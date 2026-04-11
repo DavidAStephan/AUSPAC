@@ -33,28 +33,28 @@ end
 if strcmp(model_name, 'ib_tcm')
     % AR
     AR = zeros(1, 1, 1);
-    AR(1, 1, 1) = params(54);
+    AR(1, 1, 1) = params(55);
 
     % A0
     A0 = zeros(1, 1);
 
     % A0star
     A0star = zeros(1, 1);
-    A0star(1, 1) = (-params(53));
+    A0star(1, 1) = (-params(54));
     return
 end
 
 if strcmp(model_name, 'ih_tcm')
     % AR
     AR = zeros(1, 1, 1);
-    AR(1, 1, 1) = params(63);
+    AR(1, 1, 1) = params(64);
 
     % A0
     A0 = zeros(1, 1);
 
     % A0star
     A0star = zeros(1, 1);
-    A0star(1, 1) = (-params(62));
+    A0star(1, 1) = (-params(63));
     return
 end
 
