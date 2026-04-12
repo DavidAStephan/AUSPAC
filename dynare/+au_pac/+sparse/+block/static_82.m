@@ -1,9 +1,8 @@
 function [y, T, residual, g1] = static_82(y, x, params, sparse_rowval, sparse_colval, sparse_colptr, T)
 residual=NaN(1, 1);
-  residual(1)=(y(123))-(x(12)+y(87)+y(1)*params(49)+y(9)*params(48)+params(45)*(y(82)-y(112))+params(46)*y(124)+y(131));
+  residual(1)=(y(44))-(y(42)+y(44)-y(41));
 if nargout > 3
-    g1_v = NaN(1, 1);
-g1_v(1)=params(45);
+    g1_v = NaN(0, 1);
     if ~isoctave && matlab_ver_less_than('9.8')
         sparse_rowval = double(sparse_rowval);
         sparse_colval = double(sparse_colval);
