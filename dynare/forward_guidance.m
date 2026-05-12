@@ -47,7 +47,9 @@ fprintf('  AU-PAC: %d eigenvalues > 1, T=%d\n\n', sum(abs(oo_.dr.eigval) > 1), T
 
 %% Step 4: Forward guidance — superposition
 % For N-quarter rate cut, superpose N shifted single-period IRFs
-max_N = 8;
+% Phase L extension (2026-05-11): extended from N=8 to N=12 to fully cover
+% the FR-BDF §6.3 forward-guidance puzzle test horizon (12-quarter rate hold).
+max_N = 12;
 
 peak_y_nk = zeros(max_N, 1);
 peak_y_disc = zeros(max_N, 1);
