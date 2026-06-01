@@ -6,7 +6,8 @@
 // =========================================================================
 
 var
-    yhat_au         pi_au_gap       i_gap           u_gap
+    yhat_au         yhat_b
+    pi_au_gap       i_gap           u_gap
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
     piQ             pi_m            dln_pcom
@@ -68,7 +69,7 @@ beta_pac        = 0.98;
 
 var_model(model_name = esat_housing_inv,
     eqtags = [
-        'var_yhat_au', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+        'var_yhat_b', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -79,19 +80,27 @@ pac_model(auxiliary_model_name = esat_housing_inv, discount = beta_pac, model_na
 
 model;
 
-    [name = 'var_yhat_au']
-    yhat_au = lambda_q*yhat_au(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+    // P3.1 (overlap demote/alias): the belief-VAR state is yhat_b (a clean AR
+    // following yhat_au's law); the structural aggregate yhat_au is DEMOTED to a
+    // non-var_model variable (identity below) so it can appear contemporaneously
+    // in the PAC host without being a var_model self-reference. Bit-identical now;
+    // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
+    [name = 'var_yhat_b']
+    yhat_b = lambda_q*yhat_b(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+
+    [name = 'def_yhat_au']
+    yhat_au = yhat_b;
 
     [name = 'var_i_gap']
-    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*yhat_au(-1)) + eps_i;
+    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*yhat_b(-1)) + eps_i;
 
     [name = 'var_pi_au_gap']
-    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*yhat_au(-1)
+    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*yhat_b(-1)
               + alpha_pc*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1))
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*yhat_au(-1) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*yhat_b(-1) + eps_u_gap;
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
@@ -118,7 +127,7 @@ model;
     dln_pcom = rho_pcom*dln_pcom(-1) + eps_pcom;
 
     [name = 'var_ih']
-    ih_hat = rho_ih_aux*ih_hat(-1) + a_ih_y*yhat_au(-1) + a_ih_i*i_gap(-1) + a_ih_pi*pi_au_gap(-1) + a_ih_u*u_gap(-1) + eps_var_ih;
+    ih_hat = rho_ih_aux*ih_hat(-1) + a_ih_y*yhat_b(-1) + a_ih_i*i_gap(-1) + a_ih_pi*pi_au_gap(-1) + a_ih_u*u_gap(-1) + eps_var_ih;
 
     [name = 'eq_dln_ih_pac']
     diff(ln_ih_level) = b0_ih*(ih_hat(-1) - ln_ih_level(-1))
