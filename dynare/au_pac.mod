@@ -116,6 +116,8 @@ var
 	ln_tfp_LR
 	ln_x_eq
 	ln_x_level
+	dln_x_res
+	dln_x_nonres
 	n_gap
 	n_hat
 	pQ_level
@@ -244,6 +246,9 @@ parameters
 	w_qn_dw
 	alpha_nm
 	w_k_m
+	eta_xm
+	w_x_res
+	b_xres
 	rho_qm
 	psi_qm
 	rho_pcomgap
@@ -301,7 +306,6 @@ parameters
 	b4_ib
 	b4_ih
 	b4_n
-	b4_x
 	b5_n
 	b_covid_bounce_c
 	b_covid_bounce_ib
@@ -762,7 +766,8 @@ omega_pQ = 0.46;
 alpha_k = 0.45;
 rho_tfp = 0.95;
 rho_pcom = 0.42;
-b4_x = 0.15;
+// b4_x (commodity->export channel) RETIRED in P3.3: superseded by dln_x_res = eta_xm*dln_Q_m
+// (resource exports now routed through mining VA / capacity, not a reduced-form dln_pcom term).
 alpha_pcom = 0.1;
 // Wage Phillips: AU OLS Phase L2 produced gamma_w=1.59 (>1, creates wage-
 // price spiral) violating BK conditions. Reverted to AU pre-MCMC values.
@@ -909,6 +914,10 @@ kappa_qk_m  = 1.0;      // capacity ratchet: constant returns to mining capital 
 // PHASE 3 P3.2 (non-mining capital double-count fix + CES re-slice):
 alpha_nm    = 0.35;     // non-mining-market CES capital share (GATE-1a fallback; ces_2026_calibration_nm.mat)
 w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2022-23 (market_sector_capital.csv); B1-residual weight
+// PHASE 3 P3.3 (C3 resource-export split; data/closure_shares.csv from build_io_bridge.py):
+eta_xm      = 1.1294;   // resource-export / mining-VA elasticity = 330588/292712 (VA-to-export, calibrated from I-O)
+w_x_res     = 0.513;    // resource (mining) share of total exports by gross value (mining_export_share_gross)
+b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports — calibrated 0 (wp1044; aggregate RER elasticity already insig)
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
 n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70; written back verbatim)
@@ -1566,7 +1575,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) + eps_s;
 
 	[blockname='',name='ln_x_level']
-	ln_x_level =  ln_x_level(-1) + dln_x;
+	ln_x_level =  ln_x_level(-1) + dln_x;          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
 
 	[blockname='',name='ln_m_level']
 	ln_m_level =  ln_m_level(-1) + dln_m;
@@ -1577,8 +1586,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
 
+	// === PHASE 3 P3.3 (C3 resource-export split — DECOMPOSITION; aggregate stays marginal) ===
+	// TOTAL export growth dln_x keeps the existing foreign-demand/RER ECM (only the b4_x*dln_pcom
+	// commodity term is RETIRED — it was a reduced-form stand-in; under a domestic MP shock dln_pcom~0
+	// so this is inert => the 100bp IRF stays marginal and yhat_dom still sees the SAME total dln_x).
+	// dln_x is then DECOMPOSED into RESOURCE (mining VA shipped abroad, eta_xm*dln_Q_m) and NON-RESOURCE
+	// (the residual), satisfying dln_x = w_x_res*dln_x_res + (1-w_x_res)*dln_x_nonres by construction.
+	// These two series feed NOTHING yet (reporting/decomposition); P3.6 is the atomic divergence commit
+	// that narrows yhat_dom -> yhat_dom_nm to use the non-resource stream and routes resource exports to
+	// the mining/closure side (de-double-counting mining VA, which already enters GDP via ln_QN_m). The
+	// commodity->export effect now lives structurally in dln_x_res via mining VA, superseding b4_x.
 	[blockname='',name='dln_x']
-	dln_x =  b0_x * x_gap(-1) + b1_x * dln_x(-1) + b2_x * yhat_us + b3_x * s_gap + b4_x * dln_pcom + eps_x;
+	dln_x =  b0_x * x_gap(-1) + b1_x * dln_x(-1) + b2_x * yhat_us + b3_x * s_gap + eps_x;
+
+	[blockname='',name='dln_x_res']
+	dln_x_res =  eta_xm * dln_Q_m + b_xres * s_gap;
+
+	[blockname='',name='dln_x_nonres']
+	dln_x_nonres =  (dln_x - w_x_res * dln_x_res) / (1 - w_x_res);
 
 	[blockname='',name='dln_m']
 	// Composite import growth preserved for GDP identity + backward compat.
@@ -1924,6 +1949,8 @@ steady_state_model;
 
     // Trade block (proper ECM, all level deviations zero at SS)
     dln_x          = 0;       // zero export growth in stationary model
+    dln_x_res      = 0;       // P3.3 resource export growth (decomposition)
+    dln_x_nonres   = 0;       // P3.3 non-resource export growth (residual decomposition)
     ln_x_level     = 0;
     ln_x_eq        = 0;       // = beta_x*0 + gamma_x*0 = 0
     x_gap          = 0;
@@ -2346,7 +2373,7 @@ shocks;
     var eps_BBB;        stderr 0.1;
     var eps_lev;        stderr 1.403;   // NFC leverage-gap AR(1) residual std (pp), AU OLS
     var eps_s;          stderr 0.1;
-    var eps_x;          stderr 1.0;
+    var eps_x;          stderr 1.0;     // total export shock (drives the dln_x ECM; resource/non-resource are a decomposition)
     // eps_m removed: dln_m is now a composite of dln_m_ne + dln_m_e (no own shock)
     var eps_m_ne;       stderr 1.0;
     var eps_m_e;        stderr 3.0;      // energy imports are more volatile
@@ -2383,4 +2410,4 @@ shocks;
     var eps_dy_bar;     stderr 0.05;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_m pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
