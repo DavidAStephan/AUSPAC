@@ -255,6 +255,8 @@ parameters
 	eta_xm
 	w_x_res
 	b_xres
+	omega_m_imp
+	w_ib_m
 	rho_qm
 	psi_qm
 	rho_pcomgap
@@ -1026,6 +1028,9 @@ w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2
 eta_xm      = 1.1294;   // resource-export / mining-VA elasticity = 330588/292712 (VA-to-export, calibrated from I-O)
 w_x_res     = 0.513;    // resource (mining) share of total exports by gross value (mining_export_share_gross)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports — calibrated 0 (wp1044; aggregate RER elasticity already insig)
+// PHASE 3 P3.5 (C2 mining-capex import nexus; wf_580af369 estimates):
+omega_m_imp = 0.174;    // import content of mining capex (LNG modules/equipment; I-O investment import content ~0.16-0.18)
+w_ib_m      = 0.169;    // mining share of business investment (flow; distinct from w_k_m=0.247 capital STOCK share)
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
 n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70; written back verbatim)
@@ -1749,9 +1754,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// --- Energy / non-energy import split (wp1044 §3.8.1) ---
 
-	// Non-energy IAD (wp1044 Eq 106)
+	// Non-energy IAD (wp1044 Eq 106).  PHASE 3 P3.5 (C2 mining-capex import nexus): mining capex is
+	// import-heavy (LNG modules/equipment, I-O import content ~17%), so a mining-investment boom must
+	// leak into IMPORTS rather than be a pure domestic GDP gain. Add the mining-capex import content
+	// EXPLICITLY: + omega_m_imp*w_ib_m*dln_ib_m (=0.174*0.169*dln_ib_m ~ 0.0294*dln_ib_m). This raises
+	// the non-energy import absorption (and so dln_m_ne SR + the LR target via ln_d_iad_ne) when eps_ib_m
+	// fires. NB the de-double-count "switch dln_ib->dln_ib_nm" in the original P3.5 plan is DEFERRED to
+	// P3.6: in the current structure dln_ib is the demand-side business-investment PAC and does NOT carry
+	// mining-investment dynamics (dln_ib_m is a separate series feeding only mining capital — they are
+	// DISJOINT, not total=mining+nonmining), so there is no mining-capex import content already in this
+	// w_iad_ne_ib*dln_ib term to double-count; the residual switch would spuriously invert the sign
+	// (mining-inv boom -> imports FALL). It becomes valid once P3.6 makes aggregate dln_ib a composite.
 	[blockname='',name='iad_ne']
-	iad =  w_iad_ne_c * dln_c + w_iad_ne_ib * dln_ib + w_iad_ne_ih * dln_ih + w_iad_ne_g * dln_g + w_iad_ne_x * dln_x;
+	iad =  w_iad_ne_c * dln_c + w_iad_ne_ib * dln_ib + w_iad_ne_ih * dln_ih + w_iad_ne_g * dln_g + w_iad_ne_x * dln_x + omega_m_imp * w_ib_m * dln_ib_m;
 
 	// Energy IAD (wp1044 Eq 107)
 	[blockname='',name='iad_e']
@@ -2553,4 +2568,4 @@ shocks;
     var eps_dy_bar;     stderr 0.05;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
