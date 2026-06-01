@@ -14,11 +14,11 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, sub-phase **P3.3**
+## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, sub-phase **P3.4**
 
 **Model:** [`dynare/au_pac.mod`](dynare/au_pac.mod) — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
-max|eig|=1.08707**, long-run money-neutral (`lambda_hyst=0`, Q200 levels ≈0). Declares **220 endogenous / 59 shocks**
-(after the industry split through Phase 2 + P3.0–P3.2). The 100bp monetary (`eps_i`) trough is now `ln_Q` **−0.113%** @Q11
+max|eig|=1.08707**, long-run money-neutral (`lambda_hyst=0`, Q200 levels ≈0). Declares **222 endogenous / 59 shocks**
+(after the industry split through Phase 2 + P3.0–P3.3). The 100bp monetary (`eps_i`) trough is `ln_Q` **−0.113%** @Q11
 (dampened from the single-sector −0.144% by the rate-insensitive mining sector **and** the P3.2 capital double-count fix +
 acyclical public/dwellings potential — ~21% total dampening; the project's headline result).
 
@@ -26,20 +26,20 @@ acyclical public/dwellings potential — ~21% total dampening; the project's hea
 (`/Applications/MATLAB_R2026a.app/bin/matlab` — full path, NOT on PATH). No `timeout` command on this shell.
 
 **Active project = the multi-industry (mining vs non-mining) split.**
-**DONE & on `main` (@`0b89cee`):** Phase 0 (data + two CES calibrations) · Phase 1a/1b (sector-potential scaffolding +
+**DONE & on `main` (@`10b7c84`):** Phase 0 (data + two CES calibrations) · Phase 1a/1b (sector-potential scaffolding +
 `yhat_au` redefined to a weighted sector-gap identity) · Phase 2 (mining SUPPLY CORE — capacity ratchet + utilisation
 gap, GATE 2 PASS) + couplings **C1** (ToT income on consumption) & **C4** (mining employment/deflator) · **P3.0**
 (dead-channel cleanup — bit-identical) · **P3.1** (belief-VAR overlap demote/alias — bit-identical) · **P3.2** (non-mining
-capital double-count fix + own nmk/dw trends — bounded bias correction).
+capital double-count fix + own nmk/dw trends — bounded bias correction) · **P3.3** (C3 resource-export split + retire `b4_x`
+— marginal decomposition).
 
 **P3.1 DONE (@`8921224`, bit-identical).** Split the dual-role `yhat_au` in the 5 belief-VARs into **`yhat_b`** (pure-VAR
-belief state w/ the AR law) + demoted structural `yhat_au` (host regressor only, via `def_yhat_au: yhat_au=yhat_b`); regen
-h-vectors match frozen `:600–748` to `max|diff|=0`. Pre-empts the P3.6 state-on-RHS. **Note for P3.6:** the main model still
-uses `h_pac_*_var_yhat_au_*·yhat_au(-1)` (frozen, identical values) while the aux side now emits `_yhat_b_` — this naming
-divergence is intentional, resolved in P3.6 when all 8 families are regenerated + written back. (`pac.print` did **not**
-actually crash standalone under Dynare 7.0; P3.1 is the pre-emptive decoupling.)
+belief state w/ the AR law) + demoted structural `yhat_au` (host regressor only). **Note for P3.6:** the main model still
+uses `h_pac_*_var_yhat_au_*·yhat_au(-1)` (frozen) while the aux side now emits `_yhat_b_` — intentional naming divergence,
+resolved in P3.6 when all 8 families are regenerated + written back. (`pac.print` did **not** crash standalone under Dynare
+7.0; P3.1 is the pre-emptive decoupling against the P3.6 state-on-RHS.)
 
-**P3.2 DONE (2026-06-02, @`0b89cee`).** First **non-inert** sub-phase (IRFs shift by design; **gap/belief block untouched** so
+**P3.2 DONE (@`0b89cee`).** First **non-inert** sub-phase (IRFs shift by design; **gap/belief block untouched** so
 the frozen `h_pac` stays consistent — governing rule satisfied). Potential-output block only: (1) **NEW `dln_k_nm =
 (dln_k − w_k_m·dln_k_m)/(1−w_k_m)`** (B1 residual, `w_k_m=0.247` = `k_mining/k_market` FY2022-23) strips MINING capital out
 of the aggregate `dln_k`; (2) `dln_y_star_nm = alpha_nm·dln_k_nm + (1−alpha_nm)·dln_n_star_bar + dln_tfp` with
@@ -55,12 +55,34 @@ harmless under nominal shocks (`dln_tfp=0`), and TFP→output is already near-de
 the aggregate CES share** (feeds `gamma_ulc/uck`, `dln_n_star_bar`); the `_nm` PAC pass-through re-slice (`gamma_ulc_nm=0.349`,
 `gamma_uck_nm=0.188`) is P3.4, not done here.
 
-**▶ RESUME AT P3.3** — **C3 resource-export split**: `dln_x_res = η_xm·dln_Q_m` (`η_xm=1.13`, `b_xres=0`), build a composite
-`dln_x = w_x_res·dln_x_res + (1−w_x_res)·dln_x_nonres` (`w_x_res≈0.513`); **`yhat_dom` still sees total `dln_x`** (no bridge
-narrowing yet — that's P3.6, so this stays belief-consistent). Retire the live **`b4_x`** commodity→export channel
-atomically here (it's superseded by `dln_x_res←dln_Q_m`). **Gate:** GATE-2 invariants hold; `var(sd_gap)` bounded; re-run the
-SA resource/non-resource `b1` decomposition (expect resource `b1∈[0.1,0.3]` — justify the split by VA-routing, not
-persistence). Then **P3.4…P3.6** per the
+**P3.3 DONE (2026-06-02, @`10b7c84`).** C3 resource-export split, implemented as a **marginal decomposition** (NOT the
+structural composite — see the pitfall below). Export block: (1) **retired `b4_x`** (commodity→export channel) from the
+total `dln_x` ECM — superseded by routing commodity→export structurally through mining VA; under a domestic MP shock
+`dln_pcom≈0` so this is **inert** (the 100bp IRF stays marginal); (2) **NEW `dln_x_res = eta_xm·dln_Q_m + b_xres·s_gap`**
+(resource exports = mining VA shipped abroad; `eta_xm=1.1294`=330588/292712 from `closure_shares.csv`, `b_xres=0`); (3)
+**NEW `dln_x_nonres = (dln_x − w_x_res·dln_x_res)/(1−w_x_res)`** (non-resource as the RESIDUAL; `w_x_res=0.513`). Composite
+identity `dln_x = w_x_res·dln_x_res + (1−w_x_res)·dln_x_nonres` holds by construction. **`dln_x` (total) keeps its existing
+foreign/RER ECM and still feeds `yhat_dom` unchanged; `dln_x_res`/`dln_x_nonres` feed NOTHING yet** (reporting/decomposition
+for P3.6). endo 220→222, no new shock. **GATE PASS:** `check_bk` `n_exp=5`, max|eig|=**1.08707** (baseline restored);
+`validate_wave1` 100bp `ln_Q` trough **−0.11341 @Q11 — BIT-IDENTICAL to P3.2** (truly marginal, headline preserved),
+`yhat_au`/`ln_N`/`ln_IB`/`s_gap` unchanged, Q200 neutral `ln_Q +0.00136`; `verify_phase2` GATE 2 unchanged (ratchet +1.3953,
+564×) = true; reconciliation `2.9e-13`; commodity (`eps_pcom`) check: `dln_x_res` +0.0695 (resource rises via mining VA),
+`dln_x` total +0.009 (inert), `ln_Q` +0.0803 (GDP rises via mining potential `ln_QN_m` +0.42, the headline channel, **not**
+the double-counted export channel). SA aggregate export `b1_x=0.092` (low) ⇒ split justified by VA-routing not persistence
+(open question #1 resolved). **⚠ PITFALL AVOIDED (read before P3.6):** the *structural* composite (`dln_x = w·dln_x_res +
+(1−w)·own-ECM-`dln_x_nonres`) was prototyped first and **DEEPENED** the trough to −0.157 @Q10 (deeper than single-sector
+−0.144 — would have INVERTED the headline), because resource exports (51%, MP-inert) stop carrying the wrong-signed `b3_x`
+RER cushioning, halving it. That divergence is real but belongs in the **P3.6** atomic commit (bridge narrowing), not P3.3.
+**`var(sd_gap)` gate:** N/A — `sd_gap` does not exist yet (it's introduced with the closure in P3.6).
+
+**▶ RESUME AT P3.4** — **create the 3 `_nm` PAC clones**: clone `pac_{pQ,n,ib}` equations to `_nm` (3 new aux files), CES
+re-slice **on `pac_pQ_nm` only** (`gamma_ulc_nm=0.349`, `gamma_uck_nm=0.188` from `ces_2026_calibration_nm.mat`); **INHERIT
+aggregate ECM speeds — do NOT re-estimate** (the "clones are ~95% ceremony" finding: non-mining doesn't cointegrate, DW=0.32;
+`σ_nm` collapsed to the aggregate, only `α_nm` moves, and it only re-slices the price pass-through). **Driver still `yhat_b`**
+(no belief rewrite yet — that's P3.6). **Gate:** fragment h-vectors match `pac.print` to machine precision; **re-solve χ** (do
+NOT inherit the employment 0.21-vs-0.40 bug — use the `chi·max|eig(Φ)|<1` bound from `verify_pac_chi_pv`); `n_exp=5`; no
+whole-model bit-identity required. Tooling: `cherrypick`→fragments only (it can't reproduce the monolith); `pac.estimate.nls`
+as a χ cross-check. Then **P3.5…P3.6** per the
 **"Phase 3 — sequenced roadmap"** section below — READ IT FIRST: the governing rule, the **atomic P3.6 divergence commit**
 (bridge narrowing + 8-family `h_pac` regen) with its triple gate + round-trip oracle, the "clones are ~95% ceremony"
 finding (inherit aggregate ECM speeds), and the phantom-`w_qn_dw` issue. **Deferred into Phase 3:** `b4_x`→P3.3; C2/C3→the
@@ -172,7 +194,7 @@ inert cleanups/refactors go first (bit-identical), C2/C3 are bounded-but-belief-
 | **P3.0** dead-channel cleanup ✅ DONE 2026-06-02 | retired the dead aggregate import ECM (`ln_d_iad`/`ln_m_eq`/`m_gap`/`beta_m`/`gamma_m`) + the Round-7 non-market reduced form (`yhat_market`/`yhat_nonmarket`/`w_market`/`rho_nonmarket`/`gamma_nonmarket`); 26 items, endo 224→219. **`b4_x` DEFERRED to P3.3** (it's a *live* commodity→export coef, not dead — retired atomically when C3's `dln_x_res←dln_Q_m` replaces it) | PASSED bit-identical for ALL shocks (`verify_phase2` numbers unchanged; `n_exp=5`, max\|eig\|=1.08707) | no |
 | **P3.1** E1 overlap refactor ✅ DONE 2026-06-02 | demoted/aliased `yhat_au→yhat_b` in the 5 belief-VARs (`yhat_b`=pure-VAR belief state w/ the AR law; `yhat_au`=demoted structural host regressor via `def_yhat_au: yhat_au=yhat_b`). Srecko's structural demote/alias, **not** the rename trick. (Note: `pac.print` did not actually crash standalone under Dynare 7.0; this pre-empts the **P3.6** state-on-RHS.) | PASSED: `pac.print` runs on all 5; h-vectors match frozen `:600–748` `max\|diff\|=0.000e+00`; `n_exp=5`, max\|eig\|=1.08707; `au_pac.mod` byte-identical | no (inert relabel) |
 | **P3.2** capital double-count + trends ✅ DONE 2026-06-02 | `dln_y_star_nm = alpha_nm·dln_k_nm + (1−alpha_nm)·dln_n_star_bar + dln_tfp` with `dln_k_nm=(dln_k−w_k_m·dln_k_m)/(1−w_k_m)` (B1 residual, `w_k_m=0.247`, `alpha_nm=0.35`); nmk/dw decoupled to own exogenous trends (`eps_y_nmk`, `eps_y_dw`≈0). endo 219→220, exo 57→59 | PASSED: `n_exp=5`, max\|eig\|=1.08707; reconciliation 1.8e-13; GATE 2 unchanged; Q200 neutral (`ln_Q +0.00136`, improved); 100bp `ln_Q` trough −0.12310→−0.11341 @Q11 (gap troughs unchanged) | yes (bias correction) |
-| **P3.3** C3 resource-export split | `dln_x_res=η_xm·dln_Q_m` (`b_xres=0`), `dln_x` composite; **`yhat_dom` still sees total `dln_x`** | GATE-2 invariants hold; `var(sd_gap)` bounded; SA resource `b1∈[0.1,0.3]` | marginal |
+| **P3.3** C3 resource-export split ✅ DONE 2026-06-02 | retired `b4_x`; `dln_x_res=eta_xm·dln_Q_m+b_xres·s_gap` (`eta_xm=1.1294`); `dln_x_nonres`=residual (`w_x_res=0.513`); composite identity holds; **total `dln_x` keeps its ECM + feeds `yhat_dom` unchanged** (marginal decomposition, NOT the structural composite which deepened the trough to −0.157). endo 220→222 | PASSED: `n_exp=5`, max\|eig\|=1.08707; 100bp `ln_Q` trough −0.11341 @Q11 **bit-identical to P3.2**; GATE 2 unchanged; reconciliation 2.9e-13; Q200 neutral; SA `b1_x`=0.092 (VA-routing). `var(sd_gap)` N/A (no `sd_gap` yet) | marginal |
 | **P3.4** create 3 `_nm` PAC clones | clone `pac_{pQ,n,ib}` equations; CES re-slice on `pac_pQ_nm` only; **driver still `yhat_b`** | fragment h-vector machine-precision; re-solve χ (don't inherit the employment 0.21-vs-0.40 bug); `n_exp=5` | no |
 | **P3.5** C2 capex import nexus | `+0.0294·dln_ib_m` to `dln_m_ne`; **switch `iad` business-inv arg `dln_ib→dln_ib_nm`** (de-double-counts the France `0.276`) | `eps_ib_m`→imports not pure GDP; `var(sd_gap)` bounded; 5 h-vectors still match | yes (re-routing) |
 | **P3.6** ⚠ DIVERGENCE COMMIT (atomic) | narrow `yhat_dom→yhat_dom_nm` (G→non-market) **+** rewrite all 8 belief-VARs to carry `yhat_nm`+`q_m_gap` **+** regen 8 `h_pac` **+** re-point the 5 forward `pv_*` recursions | **triple gate** (below) | yes — the intended divergence |
