@@ -121,11 +121,17 @@ var
 	n_gap
 	n_hat
 	pQ_level
+	pQ_level_nm
+	ln_ib_level_nm
+	ln_n_level_nm
 	pac_expectation_pac_c
 	pac_expectation_pac_ib
 	pac_expectation_pac_ih
 	pac_expectation_pac_n
 	pac_expectation_pac_pQ
+	pac_expectation_pac_pQ_nm
+	pac_expectation_pac_ib_nm
+	pac_expectation_pac_n_nm
 	ph_gap
 	piQ
 	piQ_hat
@@ -453,6 +459,56 @@ parameters
 	h_pac_pQ_var_u_gap_lag_1
 	h_pac_pQ_var_yhat_au_lag_1
 	h_pac_pQ_var_yhat_us_lag_1
+	h_pac_pQ_nm_constant
+	h_pac_pQ_nm_var_dln_pcom_lag_1
+	h_pac_pQ_nm_var_i_gap_lag_1
+	h_pac_pQ_nm_var_ibar_lag_1
+	h_pac_pQ_nm_var_piQ_hat_lag_1
+	h_pac_pQ_nm_var_piQ_lag_1
+	h_pac_pQ_nm_var_pi_au_gap_lag_1
+	h_pac_pQ_nm_var_pi_m_lag_1
+	h_pac_pQ_nm_var_pi_us_gap_lag_1
+	h_pac_pQ_nm_var_pi_w_gap_lag_1
+	h_pac_pQ_nm_var_pibar_au_lag_1
+	h_pac_pQ_nm_var_pibar_us_lag_1
+	h_pac_pQ_nm_var_tau_GST_gap_lag_1
+	h_pac_pQ_nm_var_u_gap_lag_1
+	h_pac_pQ_nm_var_yhat_au_lag_1
+	h_pac_pQ_nm_var_yhat_us_lag_1
+	h_pac_ib_nm_constant
+	h_pac_ib_nm_var_dln_pcom_lag_1
+	h_pac_ib_nm_var_i_gap_lag_1
+	h_pac_ib_nm_var_ib_hat_lag_1
+	h_pac_ib_nm_var_ibar_lag_1
+	h_pac_ib_nm_var_piQ_lag_1
+	h_pac_ib_nm_var_pi_au_gap_lag_1
+	h_pac_ib_nm_var_pi_m_lag_1
+	h_pac_ib_nm_var_pi_us_gap_lag_1
+	h_pac_ib_nm_var_pibar_au_lag_1
+	h_pac_ib_nm_var_pibar_us_lag_1
+	h_pac_ib_nm_var_rKB_hat_lag_1
+	h_pac_ib_nm_var_tau_CIT_gap_lag_1
+	h_pac_ib_nm_var_u_gap_lag_1
+	h_pac_ib_nm_var_yhat_au_lag_1
+	h_pac_ib_nm_var_yhat_us_lag_1
+	h_pac_n_nm_constant
+	h_pac_n_nm_var_dln_pcom_lag_1
+	h_pac_n_nm_var_dln_pop_bar_lag_1
+	h_pac_n_nm_var_i_gap_lag_1
+	h_pac_n_nm_var_ibar_lag_1
+	h_pac_n_nm_var_n_hat_lag_1
+	h_pac_n_nm_var_piQ_lag_1
+	h_pac_n_nm_var_pi_au_gap_lag_1
+	h_pac_n_nm_var_pi_m_lag_1
+	h_pac_n_nm_var_pi_us_gap_lag_1
+	h_pac_n_nm_var_pibar_au_lag_1
+	h_pac_n_nm_var_pibar_us_lag_1
+	h_pac_n_nm_var_u_gap_lag_1
+	h_pac_n_nm_var_yhat_au_lag_1
+	h_pac_n_nm_var_yhat_us_lag_1
+	// P3.4 non-mining CES re-slice params
+	gamma_ulc_nm
+	gamma_uck_nm
 	i_F_prem
 	i_H_prem
 	i_N_prem
@@ -743,6 +799,58 @@ h_pac_n_var_pibar_us_lag_1 = 0;
 h_pac_n_var_u_gap_lag_1 = -0.0154940038706567;
 h_pac_n_var_yhat_au_lag_1 = 0.0402910099354936;
 h_pac_n_var_yhat_us_lag_1 = 0.0082093853561637;
+// === PHASE 3 P3.4: non-mining PAC clone h-vectors (==aggregate in P3.4; shared belief yhat_b +
+// target; verified vs aux/aux_{pQ,employment,business_inv}_nm.mod to max|diff|=0). P3.6 rewrites
+// the belief in those aux files and regenerates these under yhat_nm + q_m_gap. ===
+h_pac_pQ_nm_constant = -3.265103646220e-05;
+h_pac_pQ_nm_var_dln_pcom_lag_1 = 0.0005834761778461;
+h_pac_pQ_nm_var_i_gap_lag_1 = -0.0077429082059491;
+h_pac_pQ_nm_var_ibar_lag_1 = 0;
+h_pac_pQ_nm_var_piQ_hat_lag_1 = 0.0333198755801295;
+h_pac_pQ_nm_var_piQ_lag_1 = 1.657031082840e-05;
+h_pac_pQ_nm_var_pi_au_gap_lag_1 = 0.0214973445034758;
+h_pac_pQ_nm_var_pi_m_lag_1 = -7.114789299190e-05;
+h_pac_pQ_nm_var_pi_us_gap_lag_1 = 0;
+h_pac_pQ_nm_var_pi_w_gap_lag_1 = 0.0535005700208446;
+h_pac_pQ_nm_var_pibar_au_lag_1 = 0.0001068192405030;
+h_pac_pQ_nm_var_pibar_us_lag_1 = 0;
+h_pac_pQ_nm_var_tau_GST_gap_lag_1 = 0.0144950238085219;
+h_pac_pQ_nm_var_u_gap_lag_1 = -0.0121028511321891;
+h_pac_pQ_nm_var_yhat_au_lag_1 = 0.0102046356137552;
+h_pac_pQ_nm_var_yhat_us_lag_1 = 0.0029146492981353;
+h_pac_ib_nm_constant = -1.044071835960e-05;
+h_pac_ib_nm_var_dln_pcom_lag_1 = 6.311112253490e-05;
+h_pac_ib_nm_var_i_gap_lag_1 = -0.0012355165854953;
+h_pac_ib_nm_var_ib_hat_lag_1 = 0.0236578056710401;
+h_pac_ib_nm_var_ibar_lag_1 = 0;
+h_pac_ib_nm_var_piQ_lag_1 = 2.782909362700e-06;
+h_pac_ib_nm_var_pi_au_gap_lag_1 = 0.0013839603454741;
+h_pac_ib_nm_var_pi_m_lag_1 = -6.959499892600e-06;
+h_pac_ib_nm_var_pi_us_gap_lag_1 = 0;
+h_pac_ib_nm_var_pibar_au_lag_1 = 2.088173990530e-05;
+h_pac_ib_nm_var_pibar_us_lag_1 = 0;
+h_pac_ib_nm_var_rKB_hat_lag_1 = 0;
+h_pac_ib_nm_var_tau_CIT_gap_lag_1 = -0.0020740281292533;
+h_pac_ib_nm_var_u_gap_lag_1 = 0.0007703744539961;
+h_pac_ib_nm_var_yhat_au_lag_1 = 0.0044560741581683;
+h_pac_ib_nm_var_yhat_us_lag_1 = 0.0025172221116132;
+h_pac_n_nm_constant = -2.080820899070e-05;
+h_pac_n_nm_var_dln_pcom_lag_1 = 0.0004767772473467;
+h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.5363704552150809;
+h_pac_n_nm_var_i_gap_lag_1 = -0.0196395789761458;
+h_pac_n_nm_var_ibar_lag_1 = 0;
+h_pac_n_nm_var_n_hat_lag_1 = 0.1698161673861557;
+h_pac_n_nm_var_piQ_lag_1 = 1.264732000840e-05;
+h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0177578381125727;
+h_pac_n_nm_var_pi_m_lag_1 = -5.900888048850e-05;
+h_pac_n_nm_var_pi_us_gap_lag_1 = 0;
+h_pac_n_nm_var_pibar_au_lag_1 = 7.965469486520e-05;
+h_pac_n_nm_var_pibar_us_lag_1 = 0;
+h_pac_n_nm_var_u_gap_lag_1 = -0.0154940038706567;
+h_pac_n_nm_var_yhat_au_lag_1 = 0.0402910099354936;
+h_pac_n_nm_var_yhat_us_lag_1 = 0.0082093853561637;
+gamma_ulc_nm = 0.3488;   // (1-alpha_nm)*sigma_nm non-mining ULC passthrough (ces_2026_calibration_nm.mat)
+gamma_uck_nm = 0.1878;   // alpha_nm*sigma_nm non-mining user-cost passthrough
 rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
@@ -1030,6 +1138,9 @@ varexo
 	eps_m_e
 	eps_n
 	eps_pQ
+	eps_pQ_nm
+	eps_ib_nm
+	eps_n_nm
 	eps_pc
 	eps_pcom
 	eps_q_m
@@ -1150,6 +1261,32 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='n_hat']
 	n_hat =  rho_n_aux*n_hat(-1)+yhat_au(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;
+
+	// === PHASE 3 P3.4: non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
+	// INERT scaffolding for P3.6: structural copies of the 3 factor-demand PAC blocks with their OWN
+	// level (pQ_level_nm / ln_ib_level_nm / ln_n_level_nm). They FEED NOTHING yet (leaf reporting), so
+	// the model's IRFs are unchanged. They INHERIT the aggregate ECM speeds + h-vectors (the "clones are
+	// ~95% ceremony" finding: non-mining doesn't cointegrate; sigma_nm collapsed to the aggregate). The
+	// ONLY genuine mover is the CES re-slice on pac_pQ_nm: gamma_ulc_nm / gamma_uck_nm (= (1-a_nm)*sigma,
+	// a_nm*sigma; total unchanged). Driver is still yhat_au (the P3.1 yhat_b belief). P3.6 narrows the
+	// belief (yhat_nm + q_m_gap), regenerates these h-vectors, and wires the clones into the non-mining sector.
+	[blockname='',name='pac_expectation_pac_pQ_nm']
+	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_au_lag_1*yhat_au(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
+
+	[blockname='',name='pQ_level_nm']
+	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_au*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+eps_pQ_nm;
+
+	[blockname='',name='pac_expectation_pac_ib_nm']
+	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_au_lag_1*yhat_au(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
+
+	[blockname='',name='ln_ib_level_nm']
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_au*b3_ib+eps_ib_nm;
+
+	[blockname='',name='pac_expectation_pac_n_nm']
+	pac_expectation_pac_n_nm =  h_pac_n_nm_constant + h_pac_n_nm_var_yhat_au_lag_1*yhat_au(-1) + h_pac_n_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_n_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_n_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_n_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_n_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_n_nm_var_ibar_lag_1*ibar(-1) + h_pac_n_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_n_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_n_nm_var_piQ_lag_1*piQ(-1) + h_pac_n_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_n_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_n_nm_var_dln_pop_bar_lag_1*dln_pop_bar(-1) + h_pac_n_nm_var_n_hat_lag_1*n_hat(-1);
+
+	[blockname='',name='ln_n_level_nm']
+	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+yhat_au*b5_n+eps_n_nm;
 
 	[blockname='',name='i_au']
 	i_au =  i_gap + ibar;
@@ -2009,6 +2146,7 @@ steady_state_model;
 
     // Log-level variables for PAC (zero at SS — gap model, everything demeaned)
     pQ_level       = 0;
+    pQ_level_nm    = 0;
 
     // Phase V: ECM consumer price level accumulators (zero at SS — gap form)
     p_C_level       = 0;
@@ -2043,6 +2181,7 @@ steady_state_model;
     ib_aux_l       = 0;
     ib_star_l      = 0;
     ln_ib_level    = 0;
+    ln_ib_level_nm = 0;
 
     // Household investment PAC TCM + level variables
     ih_aux_l       = 0;
@@ -2053,6 +2192,7 @@ steady_state_model;
     n_aux_l        = 0;
     n_star_l       = 0;
     ln_n_level     = 0;
+    ln_n_level_nm  = 0;
 
     // Trend level accumulators (all zero at SS)
     ln_QN          = 0;
@@ -2365,6 +2505,9 @@ shocks;
     var eps_n;          stderr 0.4852;    // employment L2 OLS residual
     var eps_c;          stderr 1.8362;    // consumption L2 OLS residual
     var eps_ib;         stderr 2.7211;    // business inv L2 OLS residual
+    var eps_pQ_nm;      stderr 0.6975;    // P3.4 non-mining VA-price clone shock (inherits aggregate; inert)
+    var eps_ib_nm;      stderr 2.7211;    // P3.4 non-mining business-inv clone shock (inherits aggregate; inert)
+    var eps_n_nm;       stderr 0.4852;    // P3.4 non-mining employment clone shock (inherits aggregate; inert)
     var eps_ih;         stderr 1.3938;    // housing inv L2 OLS residual
     var eps_10y;        stderr 0.0656;    // term-structure OLS residual
     var eps_tp;         stderr 0.05;
@@ -2410,4 +2553,4 @@ shocks;
     var eps_dy_bar;     stderr 0.05;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
