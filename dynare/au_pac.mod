@@ -101,6 +101,7 @@ var
 	dln_ib_m
 	ln_ib_m_level
 	dln_k_m
+	dln_k_nm
 	ln_K_m
 	ln_Q_m
 	dln_Q_m
@@ -241,6 +242,8 @@ parameters
 	w_qn_nm
 	w_qn_nmk
 	w_qn_dw
+	alpha_nm
+	w_k_m
 	rho_qm
 	psi_qm
 	rho_pcomgap
@@ -903,6 +906,9 @@ b1_ibm      = 0.1321;   // mining-investment growth persistence (AU OLS)
 b3_ibm      = 0.3561;   // mining-investment response to commodity-price growth dln_pcom (AU OLS, t=3.0)
 delta_k_m   = 0.0154;   // mining depreciation (PIM ~6%/yr; vs aggregate delta_k=0.0134)
 kappa_qk_m  = 1.0;      // capacity ratchet: constant returns to mining capital (theoretical restriction)
+// PHASE 3 P3.2 (non-mining capital double-count fix + CES re-slice):
+alpha_nm    = 0.35;     // non-mining-market CES capital share (GATE-1a fallback; ces_2026_calibration_nm.mat)
+w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2022-23 (market_sector_capital.csv); B1-residual weight
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
 n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70; written back verbatim)
@@ -1019,6 +1025,8 @@ varexo
 	eps_pcom
 	eps_q_m
 	eps_ib_m
+	eps_y_nmk
+	eps_y_dw
 	eps_pg
 	eps_ph
 	eps_pi
@@ -1298,13 +1306,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// -- mining capacity ratchet: potential grows with lagged mining capital (kappa_qk_m=1, h_m=4) --
 	[blockname='',name='dln_y_star_m']
 	dln_y_star_m   = kappa_qk_m * dln_k_m(-4);
-	// non-mining / non-market / dwellings potential = OLD aggregate CES (placeholder; Phase 3 -> own CES)
+	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
+	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
+	// (which is built from total business investment, so the Phase-2 placeholder double-counted
+	// mining capital — once in dln_y_star_m via dln_k_m, again inside dln_y_star_nm via dln_k).
+	// Non-market public (nmk) and ownership-of-dwellings (dw) are DECOUPLED to their own exogenous
+	// statistical trends (FR-BDF treats dwellings as a separate trend; public-services potential is
+	// near-acyclical) — they no longer inherit market business-capital dynamics. var(eps_y_dw)~=0.
+	[blockname='',name='dln_k_nm']
+	dln_k_nm = (dln_k - w_k_m * dln_k_m) / (1 - w_k_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = alpha_k * dln_k + (1 - alpha_k) * dln_n_star_bar + dln_tfp;
+	dln_y_star_nm  = alpha_nm * dln_k_nm + (1 - alpha_nm) * dln_n_star_bar + dln_tfp;
 	[blockname='',name='dln_y_star_nmk']
-	dln_y_star_nmk = dln_y_star_nm;
+	dln_y_star_nmk = eps_y_nmk;
 	[blockname='',name='dln_y_star_dw']
-	dln_y_star_dw  = dln_y_star_nm;
+	dln_y_star_dw  = eps_y_dw;
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
 	ln_Q_m = ln_QN_m + q_m_gap;
@@ -2034,6 +2050,7 @@ steady_state_model;
     dln_ib_m       = 0;
     ln_ib_m_level  = 0;
     dln_k_m        = 0;
+    dln_k_nm       = 0;
     ln_K_m         = 0;
     ln_Q_m         = 0;
     dln_Q_m        = 0;
@@ -2346,6 +2363,8 @@ shocks;
     var eps_pcom;       stderr 3.0;
     var eps_q_m;        stderr 0.03;     // mining utilisation-gap shock (calibrated; refine to OLS resid std)
     var eps_ib_m;       stderr 0.08;     // mining-investment shock (calibrated; mining capex is volatile)
+    var eps_y_nmk;      stderr 0.05;     // P3.2 non-market public potential-growth trend innovation (calibrated, small)
+    var eps_y_dw;       stderr 0.001;    // P3.2 dwellings potential-growth trend innovation (~0; dwellings is a smooth trend)
     var eps_lh;         stderr 0.1;
     var eps_ph;         stderr 0.5;
     // Round 4-8 (2026-05-20):
