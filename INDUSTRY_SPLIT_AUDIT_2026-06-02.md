@@ -1,0 +1,322 @@
+# AUSPAC industry-split audit & remediation plan
+
+**Date:** 2026-06-02
+**Branch:** `industry-split-audit-fixes`
+**Scope:** Audit of how the single-sector FR-BDF (wp736 / FR-BDF-update) production function was
+disaggregated into mining (commodities) and non-mining (non-commodities) industries in
+`dynare/au_pac.mod`, the supporting data construction in `data/`, and a comparison against the two
+closest Australian models, PEER-B (Murphy/Treasury) and PEER-A (Treasury/Outlook Economics).
+
+**Method:** 14-dimension multi-agent audit. Every material finding was independently re-checked by
+two adversarial verifiers (an algebra/accounting skeptic and an economic-intent/FR-BDF-fidelity
+skeptic). Findings both verifiers refuted were dropped to "non-bugs / open questions". Headline
+mechanical claims (#1, #2, #4, the orphaned bridge, P3.5/P3.6 commit ordering) were additionally
+re-verified by hand.
+
+---
+
+## Bottom line
+
+The **accounting skeleton** of the four-way split is sound: the GVA potential weights sum to 1.0,
+the export residual and the investment/employment composites close, `ln_QN_recon == ln_QN` holds by
+construction, and the `lambda_hyst = 0` long-run-neutrality switch is wired consistently across its
+three gated channels. The **flagship 100bp monetary IRF (−0.112% ln_Q @Q11) is essentially intact**,
+because mining was deliberately built near-rate-insensitive.
+
+But the disaggregation has a cluster of genuine defects **concentrated in exactly the mining/commodity
+channel the split exists to create**, and they share one root cause: **P3.6 turned aggregate
+investment into a mining-bearing composite (`au_pac.mod:1257`) but several downstream equations and
+comments were never reconciled to that change.** These bite commodity / terms-of-trade scenarios, not
+the monetary headline — so they stayed hidden.
+
+### IRF evidence (`dynare/paper_irf_peaks.txt`, hand-verified)
+
+| Shock | ln_Q | yhat_au | pi_au | dln_c | dln_ib | dln_n | piQ |
+|---|---|---|---|---|---|---|---|
+| 100bp monetary | −0.112% @Q11 | −0.076% | −0.003% | −0.036% | −0.051% | −0.009% | +0.012% |
+| 1pp foreign demand | +0.130% @Q4 | +0.093% | +0.009% | +0.015% | +0.093% | +0.008% | +0.013% |
+| **+10% commodity** | **−0.441% @Q13** | **−0.389%** | **+0.808%** | **+0.101%** | **+0.567%** | **+0.029%** | **+1.294%** |
+| 1pp govt | +1.212% @Q11 | +0.813% | −0.001% | −0.056% | +0.510% | +0.050% | −0.007% |
+
+The commodity row is the smoking gun: **GDP falls while consumption, investment, employment and
+inflation all rise** — internally incoherent and the wrong sign for a commodity exporter.
+
+---
+
+## How the split was built (architecture recap)
+
+Four-way GVA potential-output partition (FY2022-23 chain-volume shares, `au_pac.mod:1020-1025`):
+
+```
+w_qn_m   = 0.1180   mining            -> thin SUPPLY block (no PAC, no FOC, no hysteresis)
+w_qn_nm  = 0.6043   non-mining market -> CES + factor FOC + the PAC core
+w_qn_nmk = 0.1849   non-market public -> exogenous statistical trend (placeholder gap = yhat_nm)
+w_qn_dw  = 0.0928   dwellings         -> exogenous statistical trend (placeholder gap = yhat_nm)
+```
+
+Aggregate gap identity (`:1342`): `yhat_au = w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap
++ w_qn_dw*yhat_dw_gap`, with the nmk/dw gaps set equal to `yhat_nm` ⇒ effectively
+`yhat_au = 0.118*q_m_gap + 0.882*yhat_nm`.
+
+Non-mining gap law ("additive narrowing", `:1358`): `yhat_nm = yhat_nm(-1) + yhat_dom -
+w_x*w_x_res*dln_x_res - w_ib*w_ib_m*dln_ib_m + eps_q`. This replaced an earlier *renormalised* design
+(`÷ w_qn_nm`) that broke Blanchard-Kahn.
+
+Mining supply block (`:1456-1517`): commodity/ToT gap → lumpy mining investment ECM → mining capital
+(PIM) → capacity ratchet `dln_y_star_m = dln_k_m(-4)` → mining potential; plus a supply-driven
+utilisation gap `q_m_gap`, thin output-derived employment, and a world-price-taker deflator
+`pi_Q_m = dln_pcom`.
+
+Post-P3.6 the three aggregate factor-demand PAC blocks were retired into composites of a non-mining
+clone + the mining leg: `ln_ib_level = w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level` (`:1257`),
+`ln_n_level = share_n_nm*ln_n_level_nm + share_n_m*ln_N_m` (`:1278`), and `pQ_level =
+w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level` (`:1224`).
+
+---
+
+## Confirmed issues (ranked)
+
+### Core problem cluster — mining → GDP transmission
+
+#### #1 [HIGH] A terms-of-trade boom contracts GDP (wrong sign)
+**Where:** `au_pac.mod:1358` (yhat_nm), `:1342` (yhat_au), `:1364` (q_m_gap), `:1762`/`:1765` (dln_x vs
+dln_x_res); `dynare/paper_irf_peaks.txt`.
+**What:** `yhat_nm` is a random-walk accumulator that permanently subtracts mining-specific demand. The
+mining-CAPEX subtraction `-w_ib*w_ib_m*dln_ib_m` correctly cancels (it is already in `yhat_dom` via the
+post-P3.6 composite `dln_ib`). But the RESOURCE-EXPORT subtraction `-w_x*w_x_res*dln_x_res` is
+**one-sided**: `dln_x_res` (`:1765`, `eta_xm*dln_Q_m`) appears on a RHS *only* at `:1358`. It does NOT
+enter `dln_x` (`:1762`, foreign-demand/RER only — the commodity term `b4_x` was retired) and does NOT
+enter `yhat_dom`. So a commodity boom raises `dln_x_res`, which accumulates as a permanent drag on the
+0.882-weighted non-mining gap, while the only positive commodity→GDP channel, `w_qn_m*q_m_gap`, is
+negligible (`psi_qm = 0.0199`, t=0.94, insignificant). Issue #4 makes `ln_QN` itself fall too, so
+`ln_Q` (−0.44%) is more negative than `yhat_au` (−0.39%).
+**Why it matters:** AUSPAC exists to run commodity-vs-monetary scenarios for a commodity exporter. A
+contractionary ToT boom is a first-order, sign-level defect in the headline use case and contradicts
+peer AU models and RBA priors. Invisible under the 100bp MP shock (`dln_pcom ≈ 0`).
+**Fix (chosen):** remove the one-sided phantom drag — let mining VA reach GDP through the supply side
+(`ln_QN_m` potential + `q_m_gap` utilisation, weighted `w_qn_m`). Keep the mining-capex subtraction.
+*Note on no-calibration discipline:* the two channels that would make the boom **strongly** expansionary
+— the ToT income effect `lambda_toti = 0.00957` (t=1.23) and the commodity→utilisation `psi_qm = 0.0199`
+(t=0.94) — are already the verbatim AU OLS estimates and are genuinely weak in AU data. They must not be
+calibrated up. Making the boom *robustly* expansionary therefore depends on **re-estimation on a proper
+ex-mining basis** (see decision Q2 / issue #3), not on hand-tuning. The structural fix removes the bug;
+the magnitude of the expansion is then whatever the honestly-estimated channels deliver.
+
+#### #2 [HIGH] Mining-capex IMPORT double-count (~2.59×)
+**Where:** `au_pac.mod:1789` (iad), `:1257`/`:1432` (composite dln_ib), `:1467` (ln_ib_m_level),
+`:1782-1787` (now-false comment); `:1793` (iad_e, minor).
+**What:** Post-P3.6 `dln_ib = w_ib_nm*Δln_ib_level_nm + w_ib_m*dln_ib_m`, so the generic term
+`w_iad_ne_ib*dln_ib` already absorbs `0.276*0.169 = 0.0466` of `dln_ib_m`, and the explicit add-on
+`omega_m_imp*w_ib_m*dln_ib_m` adds another `0.174*0.169 = 0.0294`. Effective mining-capex import content
+= `0.276 + 0.174 = 0.450` vs the intended I-O content ~0.174 — a **2.59× overstatement**. The defending
+comment asserts `dln_ib` is mining-free and that the fix "becomes valid once P3.6 makes aggregate dln_ib
+a composite" — git confirms P3.5 (`949ffb9`) preceded P3.6 (`eabb965`), the precondition was met, but the
+fix was never applied. Propagates into both the SR import flow (`dln_m_ne`, `:1813`) and the LR import
+target (`ln_d_iad_ne` → `ln_m_ne_eq`, `:1801`/`:1805`).
+**Why it matters:** over-leaks ~2.6× too much of a mining-investment boom into imports, biasing the
+net-export / GDP response to commodity & mining-capex shocks downward — the exact channel P3.5 was built
+to capture. Negligible under the 100bp MP shock.
+**Fix (chosen):** apply the deferred de-double-count — replace `w_iad_ne_ib*dln_ib` with the non-mining
+flow `w_iad_ne_ib*(dln_ib - w_ib_m*dln_ib_m)` and keep `omega_m_imp*w_ib_m*dln_ib_m` as the sole
+mining-capex import channel ⇒ mining gets exactly 0.174. Apply the same strip to `iad_e` (`:1793`,
+negligible). Rewrite the false comment.
+
+#### #3 [HIGH] The "non-mining" investment leg is estimated on TOTAL business investment
+**Where:** `au_pac.mod:1257`/`:1300-1301`; `data/pac_blocks/estimate_pac_business_inv.m:56`;
+`dynare/aux/aux_business_inv_nm.mod`.
+**What:** the composite adds a mining leg on top of `ln_ib_level_nm` treated as non-mining, but
+`ln_ib_level_nm` is estimated on `ext.au_gfcf_nondwelling` = TOTAL non-dwelling business GFCF (mining
+included), and no non-mining-only series exists in `data/`. Verifiers downgraded the original
+"critical / 1.83× double-count" to provenance/fidelity (the production block responds via the
+non-mining gap `yhat_nm*b3_ib`, so it does not mechanically replay total investment). It remains a leg
+labelled `_nm` with total-GFCF adjustment dynamics and no non-mining series behind it.
+**Fix:** build a genuine ex-mining series (`au_gfcf_nondwelling − mining_investment_quarterly_cvm` on a
+common chain-volume base) and re-estimate `ln_ib_level_nm`; OR keep it as the TOTAL PAC and drop the
+`+w_ib_m*ln_ib_m_level` composite term — not both. **Enabled by decision Q2 (build the series). NOT in
+this commit batch — scheduled as the follow-on to #1/#2/#4.**
+
+#### #4 [HIGH] Stock-vs-flow share mismatch makes potential output fall in a mining boom
+**Where:** `au_pac.mod:1488` (dln_k_nm), `:1441` (dln_k from composite dln_ib), `:1490`/`:1559`;
+`w_k_m = 0.247` (`:1039`), `w_ib_m = 0.169` (`:1046`).
+**What:** `dln_k` (`:1441`) is a single PIM filter of the composite `dln_ib`, so mining enters at the
+FLOW share `w_ib_m = 0.169`. The residual `dln_k_nm = (dln_k - w_k_m*dln_k_m)/(1-w_k_m)` strips mining
+at the STOCK share `w_k_m = 0.247`. The net steady-state coefficient on mining-investment growth in
+`dln_k_nm` is `(0.169-0.247)/0.753 = -0.1036` (should be 0) and on non-mining `1.1036` (should be 1).
+This leaks `-0.1036*alpha_nm*w_qn_nm = -0.0219` into aggregate potential per unit mining-capital growth,
+so measured non-mining potential FALLS during a mining boom (backwards), and mining's net potential
+contribution is understated ~18.6%. `ln_QN_recon == ln_QN` does NOT catch this — it holds by
+identical-weight construction regardless of the (wrong) contents of `dln_y_star_nm`, so `ln_QN` itself
+is biased. Contributes to #1 (makes `ln_Q` more negative than `yhat_au`).
+**Fix (chosen):** strip mining using the FLOW weight it actually entered with:
+`dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1-w_ib_m)`. (Cleaner long-run alternative: build `dln_k_nm` from
+its own non-mining PIM — deferred, it adds a state.) A small transition-only residual from
+`delta_k = 0.0134` vs `delta_k_m = 0.0154` integrates to ~0.
+
+### Secondary internal-consistency issues
+
+#### #5 [MEDIUM] Clone ECM targets keyed to the wrong gap
+`piQ_hat`/`ib_hat`/`n_hat` load on `yhat_au` (`:1227`/`:1260`/`:1281`) while the belief VARs that
+generated the frozen clone h-vectors load them on `yhat_nm` (`aux_pQ_nm.mod:187`,
+`aux_business_inv_nm.mod:151`, `aux_employment_nm.mod:151`). Since the aggregate hosts were retired,
+these targets now anchor only the non-mining clones, contaminating the realised target by
+`0.118*q_m_gap`. The belief was re-pointed at P3.6; the production target laws were missed.
+**Fix:** change the three target laws to `yhat_nm(-1)`; leave `c_hat`/`ih_hat` on `yhat_au`.
+
+#### #6 [MEDIUM] Mining-investment ECM is mostly calibrated under an "estimated" label
+`au_pac.mod:1463-1465`. The AU OLS is a pure growth regression with ONE significant forcing coefficient
+(`comgap`=+0.1873, t=2.29), no level/EC term and no rate term. The model factors it into
+`b0_ibm=0.10 × theta_ibm=1.873` (both calibrated) and bolts on a level mean-reversion and a rate channel
+`sigma_ibm=0.05` — neither estimated. **Fix:** re-estimate in the actual ECM form (include
+`ln_ib_m_level(-1)` and an `i_gap` regressor) so the three loadings are jointly identified, or collapse
+to the estimated growth form `b0_ibm*comgap(-1)` with `b0_ibm=0.1873`.
+
+#### #7 [MEDIUM] No GDP-E = GDP-P closure / missing double-count guard
+`au_pac.mod:1342`/`:1358`/`:1364`; `next_session.md:52-53`. `yhat_au` is now a hybrid supply/demand gap;
+the dropped mining demand `Σ(M)` is re-expressed only via supply-driven `q_m_gap`, and nothing enforces
+that they match. The intended `sd_gap` reconciliation diagnostic (GATE-2 guard) is unimplemented (no
+`sd_gap`/`yhat_E` anywhere). This is precisely the guard that would have caught #1.
+**Fix:** add a no-feedback accumulator `yhat_E = yhat_E(-1) + yhat_dom; sd_gap = yhat_E - yhat_au` and
+bound its variance against the ABS GDP-P/GDP-E discrepancy. Document that `yhat_au` no longer equals
+accumulated `yhat_dom`.
+
+#### #8 [MEDIUM] `pcom_gap` units/construction mismatch (~100× on the q_m_gap forcing)
+`au_pac.mod:1457`/`:1364`/`:1463`; `data/pac_blocks/estimate_mining_supply.py`;
+`results_coupling1_toti.txt`. The model's `pcom_gap` is a pp-scaled AR(0.92) accumulator of `dln_pcom`,
+but `psi_qm`/`theta_ibm` were estimated against a decimal-log HP-gap. Dormant under MP (insignificant
+worst channel) but corrupts commodity scenarios; a ~100×-amplified `theta_ibm` into mining investment is
+consistent with the oversized `dln_ib +0.57%` in the backwards commodity IRF. **Fix:** pin the
+pp-vs-decimal convention and rebuild `pcom_gap` to match the OLS basis (rescale `psi_qm`/`theta_ibm` by
+100, or rebuild `pcom_gap` as the HP-gap of the pp-scaled log level); re-check `eps_q_m=0.03` scaling.
+
+### Provenance & documentation (relevant to the "nothing calibrated" principle)
+
+#### #9 [LOW] `eta_xm` is a nominal level ratio used as a real-volume growth elasticity
+`au_pac.mod:1041`/`:1765`; `build_io_bridge.py:242`. `eta_xm=1.1294 = 330588/292712` is a ratio of two
+nominal gross-value levels used as the elasticity of resource-export VOLUME growth to mining-VA VOLUME
+growth. Natural volume value ~1.0; the ~13% overstatement over-subtracts resource exports (compounds
+#1). **Fix:** justify ~1.0 under near-full export of mining output, or estimate `d ln(resource export
+vol)/d ln(mining VA vol)` on ABS chain-volume; document the 1.13 as a base-year level ratio.
+
+#### #10 [LOW] Provenance mislabels in the CES/employment split
+`au_pac.mod:1055`/`:867-868`/`:1038`; `data/estimate_ces_2026_sector.m`. (1) `n_q_m=0.2241` is tagged
+"AU OLS t=1.70" but no script estimates it. (2) `sigma_nm` was estimated at ~0.12–0.29, FAILED its
+GATE-1a [0.4,0.6] band (DW=0.32, no cointegration) and fell back to the aggregate `sigma_ces=0.5366`,
+so `gamma_ulc_nm=0.3488=(1-0.35)*0.5366` and `gamma_uck_nm=0.1878=0.35*0.5366` differ from the aggregate
+ONLY through the calibrated `alpha_nm=0.35` gap — the price-side sector split adds no
+substitution-elasticity information. (3) `alpha_nm=0.35` is a hardcoded prior. The low `sigma_nm` may be
+an artifact of using the aggregate GDP IPD (not a sector VA deflator) as the slope-identifying regressor.
+**Fix:** relabel to actual provenance; optionally compute `alpha_nm` from non-mining GOS/VA and re-run
+the CES with an ex-mining VA deflator before trusting the `sigma_nm` rejection.
+
+#### #11 [LOW] Orphaned I-O VA-content bridge weights
+`data/build_io_bridge.py:520-604`, `io_bridge_coefficients.csv:2-7`. Six VA-content routing weights
+(`w_nm_c=0.8168`, `w_nm_ib=0.6929`, `w_nm_ih`, `w_nm_g=0.886`, `w_nm_xnr=0.680`, `w_nm_m`) labelled
+"single source of truth" are NEVER read by `au_pac.mod` (grep returns zero matches) — the additive
+narrowing abandoned VA-content routing and uses raw expenditure weights. Benign now, but a maintainer
+re-wiring them into `yhat_dom` would silently re-break BK (the renormalised design's known failure mode).
+**Fix:** add a header note to `build_io_bridge.py` / `io_bridge_coefficients.csv` stating `w_nm_*` are
+NOT consumed by the current additive-narrowing model (only `w_x_res`/`eta_xm`/`w_qn_*`/`w_pq_*` are live).
+
+#### #12 [LOW] Small SS residuals + stale comments
+`au_pac.mod:703`/`767`/`817`/`834`/`851` (h_pac constants). The active PAC expectation equations
+evaluate at the declared SS to their non-zero constants (up to `-3.265e-5`), leaving SS residuals above
+Dynare's 1e-6 default tolerance (the model still BK-solves and is Q200-neutral). Several clone/regen
+comments are stale, and the `project_additive_vs_renorm_narrowing` memory conflates the additive step
+(no regen) with the belief rewrite (which DID need a regen). **Fix:** confirm via `resid;` /
+`model_diagnostics` in Dynare 7.0; if non-trivial, zero the PAC expectation constants or assign them in
+`steady_state_model`. Refresh the stale headers and correct the memory note.
+
+---
+
+## Two findings the verifiers REFUTED (do NOT chase)
+
+- **Deflator composite `pQ_level` summing to 0.7188 is NOT a 28% under-statement bug** (`:1224`). The
+  three nominal VA shares (0.602/0.117/0.281) sum to exactly 1.0; dropping the zero-deviation non-market
+  term is the algebraically correct production-weighted deflator under the documented assumption. A
+  `÷0.7188` renormalisation would INJECT error. Residual (documentation only): whether public/dwelling
+  VA deflators should carry mild procyclicality rather than exactly zero.
+- **Non-energy IAD weights summing to 1.073 is NOT a 7.3% over-response bug.** These are FR-BDF import-
+  CONTENT shares (FR-BDF's own non-energy IAD sums to 1.192 because exports re-export ~33% imported
+  content). AU's 1.073 is more conservative than source. Residual: a one-line comment clarifying they are
+  import-content (not expenditure) shares.
+
+---
+
+## Reference comparison
+
+**PEER-B** (Murphy et al., Treasury) — closest published AU multi-sector benchmark. Disaggregates
+non-commodities / mining / agriculture + a housing quasi-industry, each with a unified CES/CET
+production-and-trade technology and an industry-specific FIXED FACTOR (mineral resources for mining,
+land for agriculture/dwellings). Mining is flexible-price/supply-determined but still RATE-SENSITIVE: a
+full Tobin's-q investment equation whose cost of capital uses the real 10-year bond rate; output pinned
+to capital + the fixed factor; terms-of-trade (P^X/P^M) is the long-run driver of relative output
+prices. Commodity export VOLUMES are NOT exogenous — the fixed factor + a CET give an upward-sloping
+export supply curve, so volumes respond to relative prices/RER. Housing is a rent-clearing quasi-industry
+with a mortgage-rate investment channel.
+
+**PEER-A** (TRYM lineage, ECM) — ~8 supply industries via an inverted I-O table (`[I-A]^-1 D`) through an
+Almost-Ideal-Demand-System. Each supply variable depends on I-O-weighted demand, relative prices,
+total-demand change and a stochastic trend. Mining has its own derived potential/capacity utilisation, a
+production function JOINTLY estimated across employment + investment + output-price (shared marginal-
+product parameters), disaggregated mining exports/prices responding to world prices and demand, and
+stock-building. A ToT improvement is expansionary, propagating through household real income, mining-
+exposed profits/investment and government revenue. A single internally-consistent import propensity per
+industry (cost-minimisation) makes a mining-capex import double-count structurally impossible (cf. #2).
+
+**Lessons for AUSPAC (all implementable within PAC):**
+1. Make commodity booms expansionary (fix #1; the weak `lambda_toti`/`psi_qm` are honest AU estimates, so
+   robustness needs re-estimation, not calibration).
+2. Make mining investment rate-sensitive via a real long-rate/WACC Tobin's-q (PEER-B Eq 3c), not the
+   throttled `sigma_ibm=0.05` on the short-rate gap.
+3. Give resource exports a genuine relative-price/RER elasticity through an explicit capacity/CET supply
+   curve, instead of `b_xres=0` and a fixed `eta_xm` multiple of an exogenous AR(1) gap.
+4. Add a mineral-resource FIXED FACTOR so mining capacity has decreasing returns to capital —
+   `kappa_qk_m=1` (constant returns, 4q time-to-build) implies implausibly elastic, fast mining supply.
+5. Give dwellings (and ideally non-market) real structural blocks — the "four-sector" framing is
+   effectively two-sector for gap dynamics (`yhat_dw_gap = yhat_nmk_gap = yhat_nm`, zero non-market price
+   deviation). A minimal rent/mortgage dwelling block (PEER-B Eq 4) would restore a housing monetary channel.
+6. Adopt PEER-A's joint-estimation discipline for the mining block (employment + investment + output-price);
+   real LNG/iron-ore build lags are far longer and lumpier than 4 quarters.
+
+AUSPAC's PAC + forward-looking-expectations core is genuinely SUPERIOR to PEER-A's backward ECMs for an
+identified monetary-transmission tool — keep it.
+
+---
+
+## Decisions (from the user, 2026-06-02)
+
+- **Q1 — Should a commodity boom be expansionary?** YES. Drives the #1 fix toward removing the phantom
+  drag (and, where the magnitude proves too weak, re-estimating the genuine channels rather than
+  calibrating them up).
+- **Q2 — Can we build an ex-mining business-investment series and a sector VA deflator from ABS?** YES.
+  Enables the #3 re-estimation of `ln_ib_level_nm` and the #10 re-test of the gate-failed `sigma_nm`
+  (`au_gfcf_nondwelling − mining_investment_quarterly_cvm`; ABS 5204/5206 industry deflators).
+
+---
+
+## Implementation plan
+
+**This commit batch (#1, #2, #4 — pure structural/accounting fixes, no calibration changes):**
+
+1. **#1** — `au_pac.mod:1358`: drop the one-sided `- w_x*w_x_res*dln_x_res` phantom drag from `yhat_nm`.
+   Mining VA reaches GDP via the supply side (`ln_QN_m` + `q_m_gap`). The resource-export decomposition
+   (`dln_x_res`/`dln_x_nonres`) remains as reporting.
+2. **#2** — `au_pac.mod:1789`/`:1793`: replace `w_iad_ne_ib*dln_ib` → `w_iad_ne_ib*(dln_ib -
+   w_ib_m*dln_ib_m)` and `w_iad_e_ib*dln_ib` → `w_iad_e_ib*(dln_ib - w_ib_m*dln_ib_m)`; keep the explicit
+   `omega_m_imp*w_ib_m*dln_ib_m`. Rewrite the false comment at `:1782-1787`.
+3. **#4** — `au_pac.mod:1488`: `dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m)`.
+
+**REQUIRED verification (cannot be run in this environment — needs MATLAB R2026a + Dynare 7.0):**
+- `check_bk.m` / `diag_eig_mode.m` — confirm Blanchard-Kahn still holds (unique stable solution).
+- `regen_all_artifacts.m` → regenerate `paper_irf_peaks.txt`; **confirm the +10% commodity IRF is now
+  net-expansionary (`ln_Q > 0`)** and that the 100bp monetary IRF is materially unchanged (~−0.112% @Q11).
+- Spot-check `ln_QN_recon == ln_QN` still holds after the #4 change.
+
+**Follow-on (next batch, gated on Q2 data build — NOT in this commit):**
+- #3: build the ex-mining investment series and re-estimate `ln_ib_level_nm`.
+- #5: re-point clone ECM targets (`piQ_hat`/`ib_hat`/`n_hat`) to `yhat_nm`.
+- #7: add the `sd_gap` GDP-E=GDP-P diagnostic guard.
+- #6/#8: re-estimate the mining-investment ECM in its actual form; fix the `pcom_gap` scale.
+- If after #1 the commodity boom is positive-but-weak: re-estimate `lambda_toti` / `psi_qm` on a proper
+  basis (do NOT calibrate). #9/#10/#11/#12: relabel provenance, annotate the orphaned bridge, refresh
+  stale comments, resolve SS residuals.
