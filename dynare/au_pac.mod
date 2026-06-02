@@ -1044,11 +1044,23 @@ psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS
                         // placeholder std, and the model's pcom_gap is an AR(rho_pcomgap) ACCUMULATOR whereas the OLS
                         // comgap was an HP-gap (construction mismatch) — re-estimate on the model's pcom_gap basis in #6.
 rho_pcomgap = 0.92;     // commodity-price (terms-of-trade) gap persistence (calibrated)
-theta_ibm   = 1.873;    // mining-investment target loading on the commodity gap (b0_ibm*theta = AU 0.187)
-sigma_ibm   = 0.05;     // mining-investment response to the domestic rate gap i_gap (small => near rate-insensitive)
-b0_ibm      = 0.10;     // mining-investment ECM speed toward the commodity-driven target (calibrated; lumpy, R2~0.08)
-b1_ibm      = 0.1321;   // mining-investment growth persistence (AU OLS)
-b3_ibm      = 0.3561;   // mining-investment response to commodity-price growth dln_pcom (AU OLS, t=3.0)
+// P3.7 audit #6 (2026-06-02): mining-investment ECM RE-ESTIMATED jointly in the model's own ECM form
+// (data/pac_blocks/estimate_mining_investment_ecm.py -> results_mining_investment_ecm.txt), replacing the
+// prior split of one estimated number into two calibrated params + a bolted-on level-EC and rate term.
+// Restricted ECM (rate term dropped — see sigma_ibm), model-consistent comgap = AR(rho_pcomgap) accumulator
+// (folds in #8), pp units, N=151: a1(comgap(-1))=+0.133 t=3.2, a3(ibm_gap(-1))=-0.141 t=-2.9 (level-EC
+// SIGNIFICANT & right-signed -> error-correction IS supported), b1=+0.029, b3=+0.121. Recovered b0_ibm=-a3,
+// theta_ibm=-a1/a3. The data commodity loading b0*theta=0.133 is ~29% BELOW the old 0.187, and b3 0.121 vs
+// 0.356 -> AU mining investment is LESS commodity-sensitive than the calibration assumed (so the commodity
+// IRF shrinks, honestly).
+theta_ibm   = 0.9444;   // mining-investment target loading on the commodity gap (AU ECM; b0_ibm*theta=0.133)
+sigma_ibm   = 0.0;      // mining-investment domestic-rate sensitivity: DROPPED. The rate gap was insignificant
+                        // (t=0.92) and WRONG-signed in the full ECM; its implied sigma_ibm=-27.8 is absurd and
+                        // destabilising (the "write insig verbatim unless Dynare fails" exception). Mining capex
+                        // is confirmed rate-insensitive => no i_gap channel.
+b0_ibm      = 0.1408;   // mining-investment ECM speed (AU ECM, =-a3, t=-2.9; was calibrated 0.10)
+b1_ibm      = 0.0289;   // mining-investment growth persistence (AU ECM, t=0.35 insig; verbatim, was 0.1321)
+b3_ibm      = 0.1207;   // mining-investment response to commodity-price growth dln_pcom (AU ECM, t=1.20; was 0.3561)
 delta_k_m   = 0.0154;   // mining depreciation (PIM ~6%/yr; vs aggregate delta_k=0.0134)
 kappa_qk_m  = 1.0;      // capacity ratchet: constant returns to mining capital (theoretical restriction)
 // PHASE 3 P3.2 (non-mining capital double-count fix + CES re-slice):
