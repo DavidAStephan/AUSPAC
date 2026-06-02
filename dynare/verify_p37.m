@@ -95,6 +95,12 @@ vlines{end+1} = sprintf('COMMODITY +10%%: ln_Q max(1:40) %+.4f%% @Q%d, min(1:40)
 vlines{end+1} = sprintf('COMMODITY +10%%: ln_Q @Q13=%+.4f%% (pre-fix -0.4407), @Q40=%+.4f%%, @Q200=%+.4f%%', lnQ_c(13), lnQ_c(40), lnQ_c(200));
 vlines{end+1} = sprintf('COMMODITY +10%%: yhat_au @Q16=%+.4f%% (pre-fix -0.3889)', yhat_c(16));
 vlines{end+1} = sprintf('RECON guard   : max|ln_QN_recon - ln_QN| over eps_pcom IRF = %.2e (expect ~0)', recon_irf_err);
+% audit #7 GDP-E=GDP-P diagnostic: sd_gap = yhat_E - yhat_au (reporting-only)
+if isfield(irfs,'sd_gap_eps_i') && isfield(irfs,'sd_gap_eps_pcom')
+    sd_m = irfs.sd_gap_eps_i(1:40)*sc_m; sd_c = irfs.sd_gap_eps_pcom*sc_c;
+    [~,im]=max(abs(sd_m)); [~,ic]=max(abs(sd_c(1:40)));
+    vlines{end+1} = sprintf('SD_GAP (#7)   : monetary max|sd_gap|=%.4f%% @Q%d (expect ~0, mining inert); commodity sd_gap @Q40=%+.4f%%', abs(sd_m(im)), im, sd_c(40));
+end
 % expansionary if ln_Q is positive at its dominant turning point AND not net-negative early
 if mx_c >= abs(mn_c) && lnQ_c(13) > 0
     vlines{end+1} = '>>> COMMODITY: NET-EXPANSIONARY  => FIX #1 PASS';

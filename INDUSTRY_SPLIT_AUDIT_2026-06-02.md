@@ -174,6 +174,13 @@ these targets now anchor only the non-mining clones, contaminating the realised 
 `0.118*q_m_gap`. The belief was re-pointed at P3.6; the production target laws were missed.
 **Fix:** change the three target laws to `yhat_nm(-1)`; leave `c_hat`/`ih_hat` on `yhat_au`.
 
+**RESOLVED 2026-06-02** (branch `audit-fix-5-7-wiring`). Re-pointed `piQ_hat` (au_pac.mod:1240), `ib_hat`
+(:1273), `n_hat` (:1294) from `yhat_au(-1)` to `yhat_nm(-1)` — now consistent with the belief VARs that
+generated the frozen clone h-vectors (so **no `h_pac` regen** needed; it removes the `0.118*q_m_gap` mining
+contamination the belief excluded). `c_hat`/`ih_hat`/`yh_ratio_hat` left on `yhat_au`. SS-invariant.
+Dynare-verified: BK n_exp=5 / max|eig|=1.08707; monetary ln_Q −0.1110% @Q11 (was −0.1114%), commodity
++0.1855% @Q13 — headline preserved, commodity still expansionary.
+
 #### #6 [MEDIUM] Mining-investment ECM is mostly calibrated under an "estimated" label
 `au_pac.mod:1463-1465`. The AU OLS is a pure growth regression with ONE significant forcing coefficient
 (`comgap`=+0.1873, t=2.29), no level/EC term and no rate term. The model factors it into
@@ -190,6 +197,14 @@ that they match. The intended `sd_gap` reconciliation diagnostic (GATE-2 guard) 
 **Fix:** add a no-feedback accumulator `yhat_E = yhat_E(-1) + yhat_dom; sd_gap = yhat_E - yhat_au` and
 bound its variance against the ABS GDP-P/GDP-E discrepancy. Document that `yhat_au` no longer equals
 accumulated `yhat_dom`.
+
+**RESOLVED 2026-06-02** (branch `audit-fix-5-7-wiring`). Added `yhat_E` (pure expenditure-gap accumulator =
+the old single-sector `yhat_au`) and `sd_gap = yhat_E − yhat_au`, both REPORTING-ONLY (feed nothing). The
+`yhat_E` unit root did NOT break BK (n_exp=5, max|eig|=1.08707 unchanged — it joins the existing I(1)
+reporting accumulators). The guard is now live: **monetary `max|sd_gap|=0.0103%`** (≈0 — mining inert, so
+GDP-E≈GDP-P as it should be) and **commodity `sd_gap @Q40=+0.069%`** (a small, bounded expenditure-vs-
+production wedge from the supply-side routing of mining VA — the large drift this guard is meant to catch is
+absent now that #1 is fixed). Declared at au_pac.mod, SS=0; reported in `stoch_simul`.
 
 #### #8 [MEDIUM] `pcom_gap` units/construction mismatch (~100× on the q_m_gap forcing)
 `au_pac.mod:1457`/`:1364`/`:1463`; `data/pac_blocks/estimate_mining_supply.py`;

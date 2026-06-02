@@ -95,6 +95,8 @@ var
 	q_m_gap
 	yhat_nmk_gap
 	yhat_dw_gap
+	yhat_E
+	sd_gap
 	pcom_gap
 	tot_gap
 	ib_m_hat
@@ -1236,8 +1238,15 @@ model;
 	// wp1044 §4.3.1 factor-price-frontier; γ_ULC=(1-α)σ=0.295, γ_UCK=ασ=0.241.
 	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level;
 
+	// P3.7 audit #5 (2026-06-02): the THREE non-mining-clone ECM-target belief processes (piQ_hat, ib_hat,
+	// n_hat) now load on the NON-MINING gap yhat_nm(-1), not the aggregate yhat_au(-1). These targets anchor
+	// ONLY the retired-aggregate clones (pQ_level_nm / ln_ib_level_nm / ln_n_level_nm), and the frozen clone
+	// h-vectors (h_pac_pQ_nm/ib_nm/n_nm) were generated from belief VARs (aux/aux_*_nm.mod) that ALREADY load
+	// these targets on yhat_nm — so re-pointing makes the REALIZED target consistent with the belief (no h_pac
+	// regen needed; it removes the 0.118*q_m_gap mining contamination the belief excluded). The non-cloned
+	// c_hat/ih_hat/yh_ratio_hat stay on yhat_au (their hosts ln_c_level/ln_ih_level are economy-wide). SS-invariant.
 	[blockname='',name='piQ_hat']
-	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_au(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
+	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_nm(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
 
 	[blockname='',name='pac_expectation_pac_c']
 	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*c_hat(-1);
@@ -1270,7 +1279,7 @@ model;
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
 
 	[blockname='',name='ib_hat']
-	ib_hat =  rho_ib_aux*ib_hat(-1)+yhat_au(-1)*a_ib_y+pi_au_gap(-1)*a_ib_pi+u_gap(-1)*a_ib_u+tau_CIT_gap(-1)*a_ib_CIT+eps_var_ib;
+	ib_hat =  rho_ib_aux*ib_hat(-1)+yhat_nm(-1)*a_ib_y+pi_au_gap(-1)*a_ib_pi+u_gap(-1)*a_ib_u+tau_CIT_gap(-1)*a_ib_CIT+eps_var_ib;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
 
 	[blockname='',name='rKB_hat']
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
@@ -1291,7 +1300,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_n_level =  share_n_nm*ln_n_level_nm + share_n_m*ln_N_m;
 
 	[blockname='',name='n_hat']
-	n_hat =  rho_n_aux*n_hat(-1)+yhat_au(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;
+	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
 
 	// === PHASE 3 P3.4: non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
 	// INERT scaffolding for P3.6: structural copies of the 3 factor-demand PAC blocks with their OWN
@@ -1925,6 +1934,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_dom']
 	yhat_dom =  w_c * dln_c + w_ib * dln_ib + w_ih * dln_ih + w_g * dln_g + w_x * dln_x - w_m * dln_m;
 
+	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
+	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
+	// single-sector model (yhat_au = yhat_au(-1) + yhat_dom). sd_gap is the statistical-discrepancy gap
+	// between that and the post-split production/demand-HYBRID yhat_au. Both are REPORTING-ONLY (feed
+	// nothing — no feedback), so they cannot affect BK/IRFs of the live model; they just make the wedge
+	// the disaggregation opens between expenditure-GDP and the weighted sector-gap identity OBSERVABLE
+	// (and bound it against the ABS GDP-E/GDP-P discrepancy). Under a pure monetary shock mining is inert
+	// so sd_gap ~ 0; under a commodity shock it exposes any demand/supply leak (cf. the audit #1 sign bug).
+	[blockname='',name='yhat_E']
+	yhat_E = yhat_E(-1) + yhat_dom;
+	[blockname='',name='sd_gap']
+	sd_gap = yhat_E - yhat_au;
+
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
 
@@ -2293,6 +2315,8 @@ steady_state_model;
     q_m_gap        = 0;
     yhat_nmk_gap   = 0;
     yhat_dw_gap    = 0;
+    yhat_E         = 0;       // P3.7 #7 demand-side (expenditure) gap accumulator (diagnostic)
+    sd_gap         = 0;       // P3.7 #7 GDP-E minus GDP-P discrepancy (diagnostic)
     pcom_gap       = 0;
     tot_gap        = 0;
     ib_m_hat       = 0;
@@ -2633,4 +2657,4 @@ shocks;
     var eps_dy_bar;     stderr 0.05;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E;
