@@ -1,6 +1,6 @@
 # next_session.md — AUSPAC single entry point (authoritative)
 
-**As of 2026-06-02 (`main` @ `f7033ec`).** This is the ONE file to read first next
+**As of 2026-06-02 LATE (`main` @ `94496d0`) — P3.7 AUDIT + COMMODITY-TRANSMISSION DIAGNOSIS complete; read §0.P3.7 immediately below (the P3.6 `## 0` block further down is now HISTORICAL).** This is the ONE file to read first next
 session. The repo was consolidated on 2026-06-01: every standalone status/design/audit markdown was folded into this
 file or moved to [`archive/`](archive/) (recover any of it via git — see the Archive index near the end). Everything
 you need — current state, how to run, the active multi-industry project (full design + phase status), the base-model
@@ -14,7 +14,123 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ PHASE 3 **P3.6 step 3 SOLVED** via an additive-narrowing redesign (BK-stable, full monetary IRF, MARTIN differentiation; the renormalised bridge + the atomic belief-regen were both abandoned)
+## 0.P3.7 — Current state (2026-06-02 LATE) — POST-MERGE AUDIT (12 issues fixed + verified), STRUCTURAL LEVERS tested vs 2 AU DSGEs, and the COMMODITY-TRANSMISSION DIAGNOSIS. ⏸ PAUSED at one open decision.
+
+> ## ▶▶ START HERE (P3.7) — `main` @ `94496d0`. The merged industry split (P3.6) was AUDITED and the audit's findings were
+> fixed + Dynare-verified + merged. Then the commodity-shock transmission was benchmarked against two AU DSGEs, which
+> exposed WHY a commodity boom is only weakly expansionary for AU. **We PAUSED at one open decision (the CPI fix — see end).**
+> Full report: [`INDUSTRY_SPLIT_AUDIT_2026-06-02.md`](INDUSTRY_SPLIT_AUDIT_2026-06-02.md) (root). One-compile verify driver:
+> [`dynare/verify_p37.m`](dynare/verify_p37.m). Current verified state: **BK `n_exp=5`, max|eig|=1.08707; 100bp monetary
+> `ln_Q` trough −0.110% @Q11; recon `ln_QN_recon==ln_QN` ~1e-13.** `main` is ~50 commits ahead of `origin` — **NOT pushed**.
+>
+> ### What the audit found & fixed (all merged to `main`, each Dynare-verified)
+> A 14-dimension adversarially-verified audit (each finding re-checked by 2 skeptics). Root cause of most issues: P3.6 made
+> `ln_ib_level` a mining-bearing composite (`au_pac.mod:1257`) but downstream eqs/comments weren't reconciled. **12 confirmed
+> issues, all resolved:**
+> - **#1 [HIGH] commodity boom CONTRACTED GDP** (ln_Q −0.44%@Q13 while C/IB/N rose). One-sided phantom resource-export drag
+>   in `yhat_nm` (`-w_x*w_x_res*dln_x_res`, which fed nothing else). **Removed** → boom flipped expansionary.
+> - **#2 [HIGH] mining-capex IMPORT double-count (2.59×)** — stale P3.5 comment after P3.6 made `dln_ib` a composite. Fixed
+>   `iad`/`iad_e` to use the non-mining flow `(dln_ib - w_ib_m*dln_ib_m)` + the explicit `omega_m_imp` term.
+> - **#3 [HIGH] "non-mining" investment leg fit on TOTAL GFCF.** Built a genuine ex-mining series
+>   (`data/build_nonmining_investment_quarterly.py`→`data/nonmining_investment_quarterly_cvm.csv`, ABS 5204 T64 + 5625
+>   Denton); re-estimated (`estimate_pac_business_inv_nm.m`) → REJECTS PAC too → wp1044 calibration retained but now
+>   validated on the RIGHT series. Comment-only `.mod` change.
+> - **#4 [HIGH] stock-vs-flow capital strip** made non-mining/aggregate POTENTIAL fall in a mining boom. `dln_k_nm` now strips
+>   mining at the FLOW share `w_ib_m`, not the STOCK share `w_k_m`.
+> - **#5 [MED] clone ECM targets** `piQ_hat`/`ib_hat`/`n_hat` re-pointed `yhat_au→yhat_nm` (consistent with the frozen
+>   belief h-vectors; no regen).
+> - **#6 [MED] mining-investment ECM re-estimated** in model form (`estimate_mining_investment_ecm.py`): level-EC significant,
+>   rate term insig → `b0_ibm 0.10→0.1408`, `theta_ibm 1.873→0.9444`, `sigma_ibm 0.05→0` (rate-insensitive), `b1_ibm→0.029`,
+>   `b3_ibm→0.121`. AU mining capex is LESS commodity-sensitive than the prior calibration (commodity loading 0.133 vs 0.187).
+> - **#7 [MED] `sd_gap` GDP-E=GDP-P diagnostic** added (`yhat_E=yhat_E(-1)+yhat_dom`; `sd_gap=yhat_E-yhat_au`; reporting-only).
+> - **#8 [MED] `pcom_gap` scale** — investigated: NO 100× bug (log-on-log slopes are scale-invariant); the AR-vs-HP construction
+>   caveat folded into #6's re-estimation. `eps_q_m=0.03` is still a placeholder std (minor, open).
+> - **#9 [LOW] `eta_xm` 1.1294→1.0** (a nominal level ratio mis-used as a volume elasticity; reporting-only post-#1).
+> - **#10 [LOW] `sigma_nm` gate-fail was a DEFLATOR ARTIFACT.** Using a domestic (export-free) deflator instead of the
+>   mining-contaminated GDP IPD, the non-mining CES sigma jumps 0.12→**0.545** (`estimate_ces_nm_deflator_retest.m` +
+>   `data/au_domestic_deflators_q.csv`) → `gamma_ulc_nm 0.3488→0.3543`, `gamma_uck_nm 0.1878→0.1908`. Vindicates the fallback value.
+> - **#11/#12 [LOW]** orphaned I-O bridge `w_nm_*` annotated; stale clone/self-consistency comments refreshed; SS PAC-constant
+>   residuals (~3e-5) acknowledged immaterial; `additive-vs-renorm` memory corrected.
+> - **open-Q `w_ib_m` 0.169→0.21** (data-grounded mining share of business GFCF flow, ABS 5204 T64 FY22-23).
+>
+> ### Structural levers (peer AU models comparison) — tested as HYPOTHESES on AU data, not imposed
+> - **L1 rate-sensitive mining investment (PEER-B Tobin's-q): REJECTED** — mining capex insensitive to the policy rate (#6) AND
+>   the real long rate (t=−0.76). `sigma_ibm=0`.
+> - **L2 resource-export RER elasticity (`b_xres`): not warranted** — reporting-only post-#1; AU resource volumes are
+>   price-taker/capacity-bound. `b_xres=0`.
+> - **L3 decreasing returns to mining capital: DONE the PEER-A way.** ⚠ PEER-A has NO fixed factor (only PEER-B does) — verified
+>   from the Outlook Economics *Equation Listing* docx (mining = CRS-CES `csmin`/`ckmin`/`clmin` + capital-augmenting
+>   efficiency `effminc`). Estimated the mining capital elasticity WITH labour (`estimate_mining_capital_elasticity.py`):
+>   levels `kK=0.514`, rent-netted income share 0.42–0.59 → **`kappa_qk_m 1.0→0.51`** and ratchet now
+>   `dln_y_star_m = kappa_qk_m*(dln_k_m(-4) + dln_tfp)` (the `+dln_tfp` = the PEER-A `effminc` K-augmenting productivity term).
+>
+> ### Commodity-IRF trajectory (10% commodity-price shock, `ln_Q`)
+> −0.44% (the #1 bug) → +0.51% (#1/#2/#4) → +0.19% (#6, honest mining-inv) → +0.18% (L3) → MIXED/MUTED with `lambda_toti=0`
+> (small early dip then ~0) → +commodity-currency channel: AUD appreciates but GDP slightly MORE contractionary. **Net: a 10%
+> commodity-price boom is roughly NEUTRAL-to-mildly-positive for AU GDP, mostly transitory.**
+>
+> ### DSGE benchmark comparison (references/dsge-aus.pdf = Gibbs-Hambur-Nodari RDP 2018-04; references/dsge-aus-smaller.pdf = Rees-Smith-Hall RDP 2015-07)
+> Both AU DSGEs show a 10% commodity shock is EXPANSIONARY: **GDP +0.25–0.35% hump @Q2-3, fading to ~0; real exchange rate
+> appreciates ~+1.4%; inflation small/near-zero-or-NEGATIVE; mild cash-rate rise; tradeable sector contracts (Dutch disease).**
+> Our model matched the long-run fade and investment, but was muted/mistimed, and the standout gap was the EXCHANGE RATE
+> (ours +0.11% vs +1.4%).
+>
+> ### Commodity-currency channel — ADDED (estimated), and what it revealed
+> Our `s_gap` was pure UIP (no terms-of-trade term). Estimated the commodity-currency elasticity of the real AUD on the
+> WORLD (US$) commodity price `GRCPAIUSD` — **NOT** the A$ index (which embeds the exchange rate and gives a spurious
+> negative): +0.0624 (t=3.1) on the model's `pcom_gap` [HP-gap +0.22 t=5.9; cointegrating levels +0.107 t=6.7]
+> (`data/pac_blocks/estimate_rer_commodity.m`). Wired `beta_s_tot=0.0624` into `s_gap` as `- beta_s_tot*pcom_gap` (s_gap up =
+> DEPRECIATION, so a boom → appreciation). **MERGED** (`94496d0`). AUD now appreciates **−2.87% @Q8** (correct sign, plausible
+> upper-end magnitude); BK intact. BUT GDP got slightly MORE contractionary (gap −0.095% vs −0.054%) and CPI stayed hot
+> (`pi_au +0.81%`).
+>
+> ### ★ THE KEY DIAGNOSIS (the core finding to carry forward)
+> **In AUSPAC the exchange rate barely passes through to domestic prices, so the terms-of-trade real-income gain to
+> households never occurs.** The chain a boom needs (appreciation → cheaper imports → lower CPI → higher real income → more
+> consumption) is broken: `s_gap→import prices beta_pm_ne=0.09` (small), `import prices→pi_c beta_pc_m=−0.0042 ≈ 0` (AU OLS;
+> was wp1044 0.10), `VA→pi_c alpha_pc=0.0006 ≈ 0`, and **food CPI has NO FX term** (`au_pac.mod:2093`). So FX→CPI ≈ 0 — the
+> appreciation doesn't lower consumer prices → no real-income gain. This is EMPIRICAL (low AU exchange-rate pass-through is a
+> documented fact), NOT a bug. Combined with **mining ~80% foreign-owned + import-heavy capex** (windfall leaks abroad; this
+> is why every `lambda_toti` household-ToT estimate came out ≈0 → `lambda_toti` SET TO 0) and the **fiscal windfall not
+> recycled** procyclically (CIT-revenue gap on commodity +0.24 t=3.8, but `dln_g`~commodity t=−1.1 wrong-signed), a commodity
+> boom is a genuinely WEAK event for AU household demand. The representative-agent DSGEs overstate it (they assume a domestic
+> resource owner + meaningful FX pass-through). **The model now correctly reflects the weak AU transmission.**
+> ASYMMETRY worth noting: commodity-price RISES pass through to headline CPI strongly (`delta_food_piQ=0.65` via the
+> mining-inflated `piQ`; `delta_energy_pcom=0.60`) but the FX appreciation does NOT offset → a commodity boom is
+> simultaneously inflationary (`pi_au +0.81%`) AND non-expansionary.
+>
+> ### ⏸ OPEN DECISION — where we PAUSED (pick one next session)
+> 1. **Symmetric CPI fix** — make the FX appreciation offset the food/energy commodity pass-through (add an `s_gap` term to
+>    `pi_au_food`/`pi_au_energy`, the way `pi_au_trad` already has `delta_trad_s=−0.10`), and route `pi_au_food` + the `pi_c`
+>    VA-price term off the **non-mining** VA deflator (`pQ_level_nm` / a `piQ_nm`) instead of the mining-export-inflated
+>    composite `piQ` (consistent with the deflator LR targets, which already use `pQ_level_nm`; CPI shouldn't track mining
+>    EXPORT prices). This tames the hot `pi_au` to the empirically-consistent small/negative — but will NOT make GDP
+>    expansionary (the FX→real-income channel is genuinely weak in AU). Relevant lines: `pi_au_food` 2093, `pi_au_energy` 2096,
+>    `pi_c` 1972, `piQ` 1525-1526; coefficients `delta_food_piQ=0.65`, `delta_food_pcom=0.20`, `delta_energy_pm=0.50`,
+>    `delta_energy_pcom=0.60`, `alpha_pc=0.0006`, `beta_pc_m=−0.0042`. After any change re-run `dynare/verify_p37.m` (BK +
+>    commodity IRF; check `pi_au` falls toward small/neg and BK `n_exp=5` holds).
+> 2. **Stop** — the commodity-currency channel is merged, the diagnosis is documented, and the honest conclusion is that AU's
+>    commodity→household transmission is weak (low pass-through + ~80% foreign-owned mining + fiscal saving), which the
+>    representative-agent DSGEs overstate. The model now reflects this; no further change.
+>
+> ### Artifacts & data built this session (all under `data/pac_blocks/` unless noted)
+> `INDUSTRY_SPLIT_AUDIT_2026-06-02.md` (full per-issue report, peer AU models comparison, batch resolutions);
+> `dynare/verify_p37.m` (verify driver); estimation scripts: `estimate_pac_business_inv_nm.m` (#3),
+> `estimate_mining_investment_ecm.py` (#6), `estimate_mining_structural_tests.py` (L1/L2/L3),
+> `estimate_mining_capital_elasticity.py` (L3 kappa), `estimate_ces_nm_deflator_retest.m` (#10),
+> `estimate_tot_fiscal_channels.py` (ToT-income, CIT, govt-spending recycling), `estimate_rer_commodity.m` (commodity-currency);
+> data: `data/nonmining_investment_quarterly_cvm.csv` (#3), `data/au_domestic_deflators_q.csv` (#10),
+> `data/build_nonmining_investment_quarterly.py`. References added: `references/dsge-aus.pdf`, `references/dsge-aus-smaller.pdf`,
+> `references/PEER-A Doc - Equation Listing EV.docx`, `references/PEER-A Doc - Database Listing.docx`. The per-issue branches
+> (`audit-fix-*`, `audit-L3-*`, `audit-tot-income-channel`, `audit-commodity-currency`) are retained for history; all merged.
+> NB results `.txt`/`.mat`/charts under `dynare/` are gitignored build artifacts (regenerated by `verify_p37.m`).
+>
+> **NO push done** — `main` is local-only (~50 commits ahead of `origin`). The PAPER is still single-sector (unchanged — the
+> P3.6 backlog item below still stands, now also needing the P3.7 audit-fix + commodity-transmission story).
+
+---
+
+## 0. Current state (2026-06-02) [HISTORICAL — superseded by §0.P3.7 above; read only for the P3.6 design/rationale] — ⏯ PHASE 3 **P3.6 step 3 SOLVED** via an additive-narrowing redesign (BK-stable, full monetary IRF, MARTIN differentiation; the renormalised bridge + the atomic belief-regen were both abandoned)
 
 > ## ▶▶ START HERE — P3.6 step 3 is SOLVED and **MERGED to `main`** (merge `00aa810`, redesign `b22a479`, Phase-4 regen `50de58d`)
 > **`main` now carries the full industry split incl. P3.6** (steps 1–3 + the `diag_eig_mode.m` tool, merged 2026-06-02). The
