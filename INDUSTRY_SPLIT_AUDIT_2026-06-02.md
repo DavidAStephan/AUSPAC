@@ -278,6 +278,16 @@ comments are stale, and the `project_additive_vs_renorm_narrowing` memory confla
 
 ---
 
+## Batch-1 resolutions (low-hanging items, 2026-06-02, branch `audit-fix-batch1`)
+
+- **#8 (`pcom_gap` scale) — DOCUMENTED, no value change.** Investigation showed there is **no 100× bug**: `psi_qm`/`theta_ibm`/`b3_ibm` are log-on-log slopes → **scale-invariant**, so the decimal-HP-gap fit applies unchanged to the model's pp-scaled `pcom_gap`, and the `q_m_gap` equation is dimensionally pp-consistent (the stricter audit verifier was wrong on the 100×). The genuine residuals — `eps_q_m=0.03` is a placeholder std, and the model's `pcom_gap` is an **AR(0.92) accumulator** vs the OLS **HP-gap** (a *construction* mismatch) — are documented at au_pac.mod and **deferred to #6** (the mining-block re-estimation, where the model's own `pcom_gap` basis will be used).
+- **#9 (`eta_xm`) — FIXED.** `1.1294` (a nominal gross-value level ratio misused as a volume-growth elasticity) → **`1.0`** (volume elasticity under near-full export of mining output). REPORTING-ONLY since the #1 fix removed `dln_x_res` from `yhat_nm` (it now feeds only the `dln_x_nonres` decomposition) — no real-economy/IRF impact; Dynare-confirmed.
+- **#6-openQ (`w_ib_m`) — FIXED with data provenance.** `0.169` (unsourced) → **`0.21`** = mining/(mining+non-mining-market) GFCF flow from ABS 5204 T64 (FY2019–23 = 0.198/0.214/0.214/0.218/0.204; FY2022–23 avg 0.211), `w_ib_nm`→0.79. Flows through the composite, narrowing, import-nexus and the #4 capital strip via the shared param. Dynare-verified: BK n_exp=5, monetary −0.1101% @Q11, commodity still expansionary (+0.14% @Q13; slightly trimmed as more mining capex is netted/imported), `sd_gap` 0.090%.
+- **#11 (orphaned I-O bridge) — DOCUMENTED.** Prominent header note added to `build_io_bridge.py`: the per-component VA-content weights `w_nm_*` are NOT consumed by the additive-narrowing model (only `w_x_res`/`eta_xm`/`w_qn_*`/`w_pq_*` are live); do not re-wire them (the renormalised design they belong to broke BK).
+- **#12 (SS residuals + stale comments) — DOCUMENTED.** The ~3.3e-5 SS residuals from non-zero PAC expectation constants are immaterial (model BK-solves, Q200-neutral) — the PAC constants were **not** touched (they are part of the frozen h-vectors). Refreshed the stale P3.4 clone-block comment (it described the clones as "inert scaffolding for P3.6"; they are now live), annotated the self-consistency caveat for the #5/#10 partial closure, and corrected the `additive-vs-renorm-narrowing` memory (distinguishing the belief-rewrite+regen step from the additive-narrowing step).
+
+---
+
 ## Two findings the verifiers REFUTED (do NOT chase)
 
 - **Deflator composite `pQ_level` summing to 0.7188 is NOT a 28% under-statement bug** (`:1224`). The

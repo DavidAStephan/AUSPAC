@@ -1037,7 +1037,12 @@ w_qn_nmk = 0.1849;   // non-market public services (pubadm + edu + health)
 w_qn_dw  = 0.0928;   // ownership of dwellings (separate statistical trend)
 // PHASE 2 mining supply block (data/pac_blocks/estimate_mining_supply.py + spec calibration):
 rho_qm      = 0.6274;   // mining utilisation-gap AR persistence (AU OLS, t=10.5)
-psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS, t=0.94 insig; verbatim)
+psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS, t=0.94 insig; verbatim).
+                        // P3.7 audit #8 (2026-06-02): this is a LOG-ON-LOG slope => SCALE-INVARIANT — the decimal
+                        // HP-gap fit applies unchanged to the model's pp-scaled pcom_gap (NO 100x rescale; the q_m_gap
+                        // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
+                        // placeholder std, and the model's pcom_gap is an AR(rho_pcomgap) ACCUMULATOR whereas the OLS
+                        // comgap was an HP-gap (construction mismatch) — re-estimate on the model's pcom_gap basis in #6.
 rho_pcomgap = 0.92;     // commodity-price (terms-of-trade) gap persistence (calibrated)
 theta_ibm   = 1.873;    // mining-investment target loading on the commodity gap (b0_ibm*theta = AU 0.187)
 sigma_ibm   = 0.05;     // mining-investment response to the domestic rate gap i_gap (small => near rate-insensitive)
@@ -1050,16 +1055,23 @@ kappa_qk_m  = 1.0;      // capacity ratchet: constant returns to mining capital 
 alpha_nm    = 0.35;     // non-mining-market CES capital share (GATE-1a fallback; ces_2026_calibration_nm.mat)
 w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2022-23 (market_sector_capital.csv); B1-residual weight
 // PHASE 3 P3.3 (C3 resource-export split; data/closure_shares.csv from build_io_bridge.py):
-eta_xm      = 1.1294;   // resource-export / mining-VA elasticity = 330588/292712 (VA-to-export, calibrated from I-O)
+eta_xm      = 1.0;      // resource-export VOLUME / mining-VA VOLUME growth elasticity. P3.7 audit #9 (2026-06-02):
+                        // was 1.1294 = a NOMINAL gross-value LEVEL ratio (330588/292712) misused as a real-volume
+                        // growth elasticity; under near-full export of mining output the volume elasticity is ~1.0.
+                        // REPORTING-ONLY: the #1 fix removed dln_x_res from yhat_nm, so eta_xm now feeds only the
+                        // dln_x_nonres reporting decomposition (no IRF/real-economy impact).
 w_x_res     = 0.513;    // resource (mining) share of total exports by gross value (mining_export_share_gross)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports — calibrated 0 (wp1044; aggregate RER elasticity already insig)
 // PHASE 3 P3.5 (C2 mining-capex import nexus; wf_580af369 estimates):
 omega_m_imp = 0.174;    // import content of mining capex (LNG modules/equipment; I-O investment import content ~0.16-0.18)
-w_ib_m      = 0.169;    // mining share of business investment (flow; distinct from w_k_m=0.247 capital STOCK share)
+w_ib_m      = 0.21;     // mining share of business investment FLOW = mining/(mining+non-mining-market) GFCF, CVM.
+                        // P3.7 audit #6 (2026-06-02): was an UNSOURCED 0.169; now data-grounded from ABS 5204 T64
+                        // (FY2019-23 = 0.198/0.214/0.214/0.218/0.204; FY2022-23 avg 0.211, matching the w_qn_* base) —
+                        // cross-checked in data/build_nonmining_investment_quarterly.py. Distinct from w_k_m=0.247 STOCK.
 // PHASE 3 P3.6 (sector composites — aggregate factor-demand blocks RETIRED into clone+mining composites):
 w_pq_nm     = 0.6022;   // non-mining-market weight in composite VA-price level (io_bridge w_pq_nm)
 w_pq_m      = 0.1166;   // mining weight in composite VA-price level (non-market 0.281 has 0 deviation)
-w_ib_nm     = 0.831;    // non-mining share of business investment (=1-w_ib_m)
+w_ib_nm     = 0.79;     // non-mining share of business investment (=1-w_ib_m; P3.7 #6: 1-0.21)
 share_n_nm  = 0.98;     // non-mining-market share of employment
 share_n_m   = 0.02;     // mining share of employment
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
@@ -1302,14 +1314,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='n_hat']
 	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
 
-	// === PHASE 3 P3.4: non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
-	// INERT scaffolding for P3.6: structural copies of the 3 factor-demand PAC blocks with their OWN
-	// level (pQ_level_nm / ln_ib_level_nm / ln_n_level_nm). They FEED NOTHING yet (leaf reporting), so
-	// the model's IRFs are unchanged. They INHERIT the aggregate ECM speeds + h-vectors (the "clones are
-	// ~95% ceremony" finding: non-mining doesn't cointegrate; sigma_nm collapsed to the aggregate). The
-	// ONLY genuine mover is the CES re-slice on pac_pQ_nm: gamma_ulc_nm / gamma_uck_nm (= (1-a_nm)*sigma,
-	// a_nm*sigma; total unchanged). Driver is still yhat_au (the P3.1 yhat_b belief). P3.6 narrows the
-	// belief (yhat_nm + q_m_gap), regenerates these h-vectors, and wires the clones into the non-mining sector.
+	// === PHASE 3 non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
+	// STATUS post-P3.6 + P3.7 audit (comment refreshed 2026-06-02, audit #12 — the old P3.4 text described
+	// these as inert scaffolding "for P3.6"; that is DONE): the 3 clones are now LIVE — each has its OWN level
+	// (pQ_level_nm / ln_ib_level_nm / ln_n_level_nm) and they ARE wired into the aggregate via the P3.6
+	// composites (pQ_level / ln_ib_level / ln_n_level, above). Belief = yhat_nm + q_m_gap (frozen h-vectors).
+	// SR driver = yhat_nm (b2_pQ/b3_ib/b5_n); ECM targets piQ_hat/ib_hat/n_hat now also load yhat_nm (audit #5).
+	// Provenance settled: ln_ib_level_nm REJECTS estimation -> inherits wp1044 ECM speeds, validated on the
+	// ex-mining series (#3); gamma_ulc_nm/gamma_uck_nm = (1-a_nm)*sigma_nm / a_nm*sigma_nm with sigma_nm=0.545
+	// sector-estimated via a domestic deflator (#10). No h_pac regen was needed for #5/#10 (targets/contemp
+	// cost-push are outside the belief VAR).
 	[blockname='',name='pac_expectation_pac_pQ_nm']
 	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_pQ_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
 
@@ -2462,6 +2476,11 @@ b_PAC_c      =  1.4663;  // PAC growth-neutrality (L2 OLS re-run β_PAC)
 // the runtime *_hat process. Full consistency requires re-templating
 // the aux .mod files from these posteriors and re-running
 // cherrypick + aggregate.
+// P3.7 audit (2026-06-02) PARTIAL CLOSURE of this caveat for the non-mining clones: the clone ECM-target
+// drivers piQ_hat/ib_hat/n_hat were re-pointed to yhat_nm (#5) to MATCH the belief VAR (aux/aux_*_nm.mod)
+// that generated h_pac_pQ_nm/ib_nm/n_nm, and sigma_nm/gamma's are now sector-estimated (#10) — so for the
+// three clones the runtime target driver and the belief are aligned (no regen needed). The broader
+// L2-posterior-vs-pac.print mismatch above still stands for the aggregate aux processes.
 // ====================================================================
 
 // VA-price PAC auxiliary (calibration.inc:310-315)
