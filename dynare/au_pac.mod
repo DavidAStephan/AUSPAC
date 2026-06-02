@@ -211,14 +211,13 @@ var
 	yhat_au
 	yhat_dom
 	yhat_us
-	// --- P-C: FR-BDF FX-bearing price-level infrastructure (inert until P-B/P-D wire it) ---
-	dln_pcm_f
-	dln_e_perm
+	// --- P-C/P-D: FR-BDF FX-bearing price-level infrastructure ---
 	pcm_f_level
 	e_level
 	pcm_aud_level
 	p_oil_usd_level
 	p_oil_aud_level
+	p_M_ne_star_level
 ;
 
 parameters
@@ -660,8 +659,9 @@ parameters
 	alpha_wtH_tau
 	b_HtM
 	b_PAC_c
-	rho_pcm_f
-	rho_e_perm
+	beta0_pm
+	b_ECM_pm_ne
+	b_sr_pm
 ;
 
 a_pQ_GST = 0.05;
@@ -976,13 +976,9 @@ beta_uip = 0.92;
 // +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
 // commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
 beta_s_tot = 0.0624;
-// --- P-C (FR-BDF pricing port): persistence of the PERMANENT FX / foreign-price drivers.
-// Backward AR(1) flow drivers feeding the FX-bearing price levels (idiom of lambda_ibar=0.985).
-// NOT a literal unit root (rho=1 on the flow would stack a 2nd unit root and is BK-fragile);
-// the accumulator-state eigenvalue of exactly 1 is BK-tolerated (cf. ln_P_star:1665). Orthogonal
-// to eps_i, so the permanent FX channel never moves under a monetary shock (preserves Q200 neutrality).
-rho_pcm_f = 0.98;
-rho_e_perm = 0.98;
+// --- P-C/P-D (FR-BDF pricing port): the FX-bearing levels are random walks (pcm_f_level, e_level),
+// single unit root each (BK-tolerated, cf. ln_P_star:1665), driven only by eps_pcm_f/eps_e_perm
+// (orthogonal to eps_i) so the permanent FX channel never moves under a monetary shock (Q200 neutral).
 // --- Trade quantity coefficients (Phase L2 OLS; re-estimated on SA data §6.13 2026-05-30) ---
 // Exports OLS: N=121, R²=0.20 (sample 1993Q3..2023Q3)
 // One-step ECM on ABS 5206 exports vol (SEASONALLY ADJUSTED) + FRED yhat_us + RBA F11 TWI gap + RBA I02 dln_pcom
@@ -1191,7 +1187,12 @@ b1_m_e     = 0.38;
 // Non-energy import deflator (AU OLS from aggregate pi_m, 95% share)
 rho_pm_ne  =  0.2230;   // AU OLS (was 0.28)
 alpha_pm_ne =  0.0568;  // AU OLS, insig (was 0.38)
-beta_pm_ne =  0.09;     // AU OLS gave -8.59 (wrong sign) — reverted to wp1044
+beta_pm_ne =  0.09;     // (P-D) flow term RETIRED — replaced by the two-step ECM (kept declared for compat)
+// P-D (FR-BDF pricing port): non-energy import two-step Engle-Granger ECM (estimate_import_price_ecm.m, AU 1970-2025).
+beta0_pm    =  0.44;    // VA-price weight in import LR target (AU EG est 0.43 ~= FR-BDF 0.56/0.44 split);
+                        // (1-beta0_pm)=0.56 = long-run FX pass-through via pcm_aud_level (AU unconstrained 0.96 => conservative)
+b_ECM_pm_ne =  0.0255;  // ECM speed, AUSPAC convention +(target-level) (AU est -0.026 on (level-target), t=-2.3; FR-BDF ~0.07)
+b_sr_pm     =  0.5494;  // short-run FX pass-through on d(pcm_aud) (FR-BDF Eq 89 beta0*piCM; AU est -0.55 on Dlog TWI, t=-15.1 — fast at-the-dock ERPT)
 // Energy import deflator
 rho_pm_e   = 0.10;      // less persistent (energy prices move fast)
 alpha_pm_e = 0.05;      // small VA-price passthrough (energy is a global price)
@@ -1697,17 +1698,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// permanent FX movement => Q200 monetary neutrality is preserved. pcm_aud_level / p_oil_aud_level will
 	// enter ONLY the new deflator ECM cointegrating TARGETS (P-B/P-D), as a level inside a stationary
 	// error-correction difference — never on a jumper/gap/belief-VAR RHS (keeps n_exp=5).
-	[blockname='',name='dln_pcm_f']
-	dln_pcm_f =  rho_pcm_f * dln_pcm_f(-1) + eps_pcm_f;
-
-	[blockname='',name='dln_e_perm']
-	dln_e_perm =  rho_e_perm * dln_e_perm(-1) + eps_e_perm;
-
+	// Random-walk permanent levels (single unit root each, like ln_P_star; clean 1:1 scaling, and an
+	// FX level is naturally a random walk — faithful to FR-BDF's long-run-RW nominal exchange rate).
 	[blockname='',name='pcm_f_level']
-	pcm_f_level =  pcm_f_level(-1) + dln_pcm_f;
+	pcm_f_level =  pcm_f_level(-1) + eps_pcm_f;
 
 	[blockname='',name='e_level']
-	e_level =  e_level(-1) + dln_e_perm + (s_gap - s_gap(-1));
+	e_level =  e_level(-1) + eps_e_perm + (s_gap - s_gap(-1));
 
 	[blockname='',name='pcm_aud_level']
 	pcm_aud_level =  pcm_f_level + e_level;
@@ -2002,8 +1999,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_m_e = b0_m_e * m_e_gap(-1) + b1_m_e * dln_m_e(-1) + iad_e + eps_m_e;
 
 	// Non-energy import deflator (wp1044 §3.8.2 Eq 115)
+	// P-D (FR-BDF pricing port): two-step ECM. The import price now error-corrects to a cointegrating
+	// LEVEL target embedding the FX-bearing competitors' price pcm_aud_level (FR-BDF Eq 88-89), replacing
+	// the perverse flow term beta_pm_ne*s_gap (contemporaneous OLS gave -8.59). AU two-step Engle-Granger
+	// (estimate_import_price_ecm.m): VA weight beta0_pm=0.44 (est 0.43~=FR-BDF), b_ECM_pm_ne=0.026 (est,
+	// t=-2.3); AU long-run FX pass-through into import prices is strong (unconstrained 0.96, so the FR-BDF
+	// (1-beta0)=0.56 weight on pcm_aud is conservative). Permanent under eps_pcm_f/eps_e_perm; transitory
+	// (reverts) under eps_i, so Q200 monetary neutrality holds.
+	[blockname='',name='p_M_ne_star_level']
+	p_M_ne_star_level = beta0_pm * pQ_level_nm + (1 - beta0_pm) * pcm_aud_level;
+
 	[blockname='',name='pi_m_ne']
-	pi_m_ne = rho_pm_ne * pi_m_ne(-1) + alpha_pm_ne * piQ + (1 - rho_pm_ne - alpha_pm_ne) * pibar_au + beta_pm_ne * s_gap + eps_pm_ne;
+	pi_m_ne = rho_pm_ne * pi_m_ne(-1) + alpha_pm_ne * piQ + (1 - rho_pm_ne - alpha_pm_ne) * pibar_au + b_sr_pm * (pcm_aud_level - pcm_aud_level(-1)) + b_ECM_pm_ne * (p_M_ne_star_level(-1) - p_M_ne_level(-1)) + eps_pm_ne;
 
 	// Energy import deflator — driven mainly by commodity prices
 	[blockname='',name='pi_m_e']
@@ -2391,6 +2398,7 @@ steady_state_model;
     pi_m_ne         = pi_ss_au;
     pi_m_e          = pi_ss_au;
     p_M_ne_level    = 0;
+    p_M_ne_star_level = 0;
 
     // Consumption PAC TCM + level variables
     c_aux_l        = 0;
@@ -2458,9 +2466,7 @@ steady_state_model;
     ln_P_star      = 0;
     ln_P           = 0;
 
-    // P-C: FX-bearing price-level infrastructure (gap-model SS = 0, cf. p_M_level)
-    dln_pcm_f       = 0;
-    dln_e_perm      = 0;
+    // P-C/P-D: FX-bearing price-level infrastructure (gap-model SS = 0, cf. p_M_level)
     pcm_f_level     = 0;
     e_level         = 0;
     pcm_aud_level   = 0;
@@ -2790,4 +2796,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level;
