@@ -318,18 +318,27 @@ test, not values to impose** (`data/pac_blocks/estimate_mining_structural_tests.
   price-taker / capacity-bound (RER-insensitive short-run; the ToT effect is a *price/revenue* channel,
   already in `lambda_toti`). Making `b_xres` bite would need a CET redesign of mining output. `b_xres=0`
   retained. (A full volume-vs-TWI test needs the pre-2009 TWI splice — low value given the reporting-only status.)
-- **L3 — mineral-resource fixed factor (decreasing returns to mining capital).** Directionally supported but
-  not safely estimable simply. The mining VA–capital elasticity comes out **~0.10–0.16 ≪ 1** (consistent with
-  a binding fixed factor, the PEER-B design and the audit's `kappa_qk_m=1` critique) — BUT the estimate is
-  fragile: spurious levels regression (DW=0.3–0.6), a wrong-signed commodity control, and implausibly low vs
-  the 0.84 mining capital share. **Not written back.** A reliable value needs a structured mining production
-  function with the resource fixed factor made explicit (a genuine multi-session redesign) — flagged as the
-  priority future structural item.
+- **L3 — decreasing returns to mining capital — RESOLVED 2026-06-02 (the PEER-A, NOT PEER-B, route).** The first
+  pass mis-estimated this (a labour-less levels regression gave a spurious ~0.10–0.16) and the lever was wrongly
+  framed as needing a multi-session PEER-B *fixed-factor* redesign. **Correction (user):** PEER-A has **no fixed
+  factor** — each industry is a CRS-CES with capital share `ck`, labour share `cl`, substitution `cs`, and a
+  **capital-augmenting efficiency `eff<ind>c`** (mining: `effminc`); the capacity elasticity w.r.t. capital is
+  just the capital share, and a fixed factor is one (PEER-B) micro-foundation but unnecessary. Re-estimated
+  *with labour* (`data/pac_blocks/estimate_mining_capital_elasticity.py`): levels production-fn capital
+  elasticity **`kK=0.514`** (cointegrating, labour + commodity-cycle controls), growth-form 0.33. Income-share
+  cross-check: PEER-A lumps resource rent into `ck` (~0.84), but the elasticity of the *reproducible* capital
+  `dln_k_m` actually measures, net of rent, is ~0.42–0.59 — and **0.51 sits right there.** **Written back:**
+  `kappa_qk_m` 1.0 → **0.51**, and the ratchet is now `dln_y_star_m = kappa_qk_m·(dln_k_m(-4) + dln_tfp)` — the
+  `+dln_tfp` is the PEER-A `effminc` capital-augmenting productivity term (the user's K-augmenting-productivity
+  route to the fixed-factor effect, no fixed-factor state). Dynare-verified: BK n_exp=5; monetary −0.1102% @Q11
+  (unchanged); commodity ln_Q peak +0.18% @Q6, +0.10% @Q13, fading to ~0 (tiny −0.015% dip @Q26) — still
+  net-expansionary, now with a realistic ~0.5 capacity elasticity; recon 7.95e-14.
 
-**Bottom line:** AU's resource sector really is commodity/supply-driven and rate/RER-insensitive, so the
-modest commodity IRF is the honest data-grounded magnitude — not an artifact to be "fixed" by importing PEER-B
-structure the AU data rejects. The one place data questions the design is the constant-returns `kappa_qk_m=1`
-(L3), which is the candidate for a future structured fixed-factor redesign.
+**Bottom line:** AU's resource sector really is commodity/supply-driven, rate/RER-insensitive (L1/L2), and only
+~0.5-elastic to capital (L3). So a 10% commodity boom is **modestly, mostly-transitorily expansionary (~+0.18%
+peak)** — the honest data-grounded magnitude after replacing the optimistic calibrations (constant returns,
+high commodity sensitivity) with AU estimates. NOT an artifact to be inflated by importing PEER-B structure the
+data rejects.
 
 ---
 
@@ -360,23 +369,30 @@ export supply curve, so volumes respond to relative prices/RER. Housing is a ren
 with a mortgage-rate investment channel.
 
 **PEER-A** (TRYM lineage, ECM) — ~8 supply industries via an inverted I-O table (`[I-A]^-1 D`) through an
-Almost-Ideal-Demand-System. Each supply variable depends on I-O-weighted demand, relative prices,
-total-demand change and a stochastic trend. Mining has its own derived potential/capacity utilisation, a
-production function JOINTLY estimated across employment + investment + output-price (shared marginal-
-product parameters), disaggregated mining exports/prices responding to world prices and demand, and
-stock-building. A ToT improvement is expansionary, propagating through household real income, mining-
-exposed profits/investment and government revenue. A single internally-consistent import propensity per
-industry (cost-minimisation) makes a mining-capex import double-count structurally impossible (cf. #2).
+Almost-Ideal-Demand-System. Each industry's production function is a **CRS-CES — NO fixed factor** (verified
+from the Outlook Economics *Equation Listing*, mining block A2: substitution `csmin`, capital/labour shares
+`ckmin`/`clmin`, a labour-augmenting efficiency `effmin` and a **capital-augmenting efficiency `effminc`**) —
+jointly estimated across employment + investment (`IMIN`) + output-price equations via the shared
+marginal-product parameters. The capacity elasticity w.r.t. capital is the CES capital share `ckmin` (which
+lumps the resource rent into capital, vs PEER-B's separate fixed factor); a `qres` resource-equity term and the
+required return `rrminta` (off the bond rate) drive investment. So **the PEER-A-equivalent of PEER-B's fixed
+factor is the CES capital share < 1 plus the capital-augmenting efficiency trend** — exactly the route taken
+for audit L3 (`kappa_qk_m=0.51` + `dln_tfp`). A ToT improvement is expansionary via household real income,
+mining profits/investment and government revenue. A single cost-minimising import propensity per industry
+makes a mining-capex import double-count structurally impossible (cf. #2).
 
 **Lessons for AUSPAC (all implementable within PAC):**
 1. Make commodity booms expansionary (fix #1; the weak `lambda_toti`/`psi_qm` are honest AU estimates, so
    robustness needs re-estimation, not calibration).
 2. Make mining investment rate-sensitive via a real long-rate/WACC Tobin's-q (PEER-B Eq 3c), not the
-   throttled `sigma_ibm=0.05` on the short-rate gap.
-3. Give resource exports a genuine relative-price/RER elasticity through an explicit capacity/CET supply
-   curve, instead of `b_xres=0` and a fixed `eta_xm` multiple of an exogenous AR(1) gap.
-4. Add a mineral-resource FIXED FACTOR so mining capacity has decreasing returns to capital —
-   `kappa_qk_m=1` (constant returns, 4q time-to-build) implies implausibly elastic, fast mining supply.
+   throttled `sigma_ibm` on the short-rate gap. → **TESTED (batch 3, L1): REJECTED on AU data** — mining capex
+   is insensitive to both the policy rate (#6) and the real long rate (t=−0.76). `sigma_ibm=0`.
+3. Give resource exports a genuine relative-price/RER elasticity (PEER-B's CET) instead of `b_xres=0`. →
+   **TESTED (batch 3, L2): not warranted** — `dln_x_res` is reporting-only post-#1 and AU resource *volumes*
+   are price-taker/capacity-bound. `b_xres=0` retained.
+4. Make mining capacity have decreasing returns to capital. PEER-B does this with a mineral-resource **fixed
+   factor**; **PEER-A (no fixed factor) does it with a CES capital share < 1 + capital-augmenting efficiency**.
+   → **DONE (batch 3, L3, the PEER-A route):** `kappa_qk_m` 1.0 → 0.51 (estimated) + `dln_tfp` augmenting term.
 5. Give dwellings (and ideally non-market) real structural blocks — the "four-sector" framing is
    effectively two-sector for gap dynamics (`yhat_dw_gap = yhat_nmk_gap = yhat_nm`, zero non-market price
    deviation). A minimal rent/mortgage dwelling block (PEER-B Eq 4) would restore a housing monetary channel.

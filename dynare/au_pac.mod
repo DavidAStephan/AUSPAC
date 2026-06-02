@@ -1062,7 +1062,16 @@ b0_ibm      = 0.1408;   // mining-investment ECM speed (AU ECM, =-a3, t=-2.9; wa
 b1_ibm      = 0.0289;   // mining-investment growth persistence (AU ECM, t=0.35 insig; verbatim, was 0.1321)
 b3_ibm      = 0.1207;   // mining-investment response to commodity-price growth dln_pcom (AU ECM, t=1.20; was 0.3561)
 delta_k_m   = 0.0154;   // mining depreciation (PIM ~6%/yr; vs aggregate delta_k=0.0134)
-kappa_qk_m  = 1.0;      // capacity ratchet: constant returns to mining capital (theoretical restriction)
+kappa_qk_m  = 0.51;     // mining capacity: OUTPUT ELASTICITY w.r.t. reproducible capital. P3.7 audit L3
+                        // (2026-06-02): was 1.0 (constant returns -> implausibly elastic mining supply). PEER-A
+                        // (NOT PEER-B) route: each industry is a CRS-CES (capital share ck, labour share cl,
+                        // substitution cs) with a CAPITAL-AUGMENTING efficiency effminc — no fixed factor; the
+                        // capacity elasticity w.r.t. capital is the capital share. Estimated on AU mining data
+                        // (data/pac_blocks/estimate_mining_capital_elasticity.py): levels production-fn capital
+                        // elasticity kK=0.514 (with labour kL & commodity-cycle controls; cointegrating), growth-
+                        // form kK=0.33. Income-share cross-check: PEER-A lumps resource rent into ck (~0.84) but the
+                        // elasticity of REPRODUCIBLE capital (= what dln_k_m measures) net of rent is ~0.42-0.59
+                        // (PEER-B fixed-factor share) — the estimate 0.51 sits squarely there. => kappa_qk_m=0.51.
 // PHASE 3 P3.2 (non-mining capital double-count fix + CES re-slice):
 alpha_nm    = 0.35;     // non-mining-market CES capital share (GATE-1a fallback; ces_2026_calibration_nm.mat)
 w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2022-23 (market_sector_capital.csv); B1-residual weight
@@ -1544,9 +1553,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_K_m']
 	ln_K_m = ln_K_m(-1) + dln_k_m;
 
-	// -- mining capacity ratchet: potential grows with lagged mining capital (kappa_qk_m=1, h_m=4) --
+	// -- mining capacity ratchet: potential grows with lagged mining capital (kappa_qk_m=0.51, h_m=4) --
+	// P3.7 audit L3 (2026-06-02): two changes vs the old kappa*dln_k_m(-4) constant-returns form.
+	// (1) kappa_qk_m=0.51<1 => decreasing returns to reproducible mining capital (PEER-A CRS-CES capital share,
+	//     estimated; see the param comment). (2) + dln_tfp = a CAPITAL-AUGMENTING productivity term (PEER-A's
+	//     effminc), so effective mining capital = K·z with z the economy TFP trend — the user's K-augmenting-
+	//     productivity route to the fixed-factor effect WITHOUT an explicit fixed-factor state. SS-invariant
+	//     (dln_k_m=dln_tfp=0 at SS); under commodity/MP shocks dln_tfp~=0 so the IRF is governed by kappa*dln_k_m.
 	[blockname='',name='dln_y_star_m']
-	dln_y_star_m   = kappa_qk_m * dln_k_m(-4);
+	dln_y_star_m   = kappa_qk_m * (dln_k_m(-4) + dln_tfp);
 	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
 	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
 	// (which is built from total business investment, so the Phase-2 placeholder double-counted
