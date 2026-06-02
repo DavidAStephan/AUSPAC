@@ -8,7 +8,7 @@
 // =========================================================================
 
 var
-    yhat_au         yhat_b
+    yhat_au         yhat_nm         q_m_gap
     pi_au_gap       i_gap           u_gap
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
@@ -24,6 +24,7 @@ varexo
     eps_u_gap       eps_piQ         eps_pi_m        eps_pcom
     eps_tau_CIT
     eps_var_ib      eps_var_rKB     eps_ib
+    eps_q_m
 ;
 
 parameters
@@ -41,6 +42,7 @@ parameters
     rho_rKB_aux     a_rKB_i
     b0_ib           b1_ib           b2_ib           b3_ib
     beta_pac
+    w_qn_m          rho_qm          psi_qm
 ;
 
 // E-SAT structural (unchanged)
@@ -76,10 +78,11 @@ b2_ib           = 0.11;         // wp1044 Table 3.5.13 override (depth-2 PAC)
 b3_ib           = 0.69;         // wp1044 Table 3.5.13 override
 
 beta_pac        = 0.98;
+w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0199;
 
 var_model(model_name = esat_business_inv,
     eqtags = [
-        'var_yhat_b', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+        'var_yhat_nm', 'var_q_m_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -96,22 +99,26 @@ model;
     // non-var_model variable (identity below) so it can appear contemporaneously
     // in the PAC host without being a var_model self-reference. Bit-identical now;
     // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
-    [name = 'var_yhat_b']
-    yhat_b = lambda_q*yhat_b(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+    // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
+    [name = 'var_yhat_nm']
+    yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+
+    [name = 'var_q_m_gap']
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
 
     [name = 'def_yhat_au']
-    yhat_au = yhat_b;
+    yhat_au = w_qn_m*q_m_gap + (1 - w_qn_m)*yhat_nm;
 
     [name = 'var_i_gap']
-    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*yhat_b(-1)) + eps_i;
+    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))) + eps_i;
 
     [name = 'var_pi_au_gap']
-    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*yhat_b(-1)
+    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))
               + alpha_pc*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1))
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*yhat_b(-1) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1)) + eps_u_gap;
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
@@ -141,7 +148,7 @@ model;
     tau_CIT_gap = rho_tau_CIT*tau_CIT_gap(-1) + eps_tau_CIT;
 
     [name = 'var_ib']
-    ib_hat = rho_ib_aux*ib_hat(-1) + a_ib_y*yhat_b(-1) + a_ib_pi*pi_au_gap(-1) + a_ib_u*u_gap(-1) + a_ib_CIT*tau_CIT_gap(-1) + eps_var_ib;
+    ib_hat = rho_ib_aux*ib_hat(-1) + a_ib_y*yhat_nm(-1) + a_ib_pi*pi_au_gap(-1) + a_ib_u*u_gap(-1) + a_ib_CIT*tau_CIT_gap(-1) + eps_var_ib;
 
     [name = 'var_rKB']
     rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_i*i_gap(-1) + a_rKB_CIT*tau_CIT_gap(-1) + eps_var_rKB;
@@ -173,6 +180,7 @@ shocks;
     var eps_var_ib;     stderr 0.01;
     var eps_var_rKB;    stderr 0.01;
     var eps_ib;         stderr 2.78;
+    var eps_q_m;        stderr 0.03;
 end;
 
 pac.initialize('pac_ib_nm');
