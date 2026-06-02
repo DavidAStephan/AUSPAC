@@ -189,6 +189,20 @@ Dynare-verified: BK n_exp=5 / max|eig|=1.08707; monetary ln_Q −0.1110% @Q11 (w
 `ln_ib_m_level(-1)` and an `i_gap` regressor) so the three loadings are jointly identified, or collapse
 to the estimated growth form `b0_ibm*comgap(-1)` with `b0_ibm=0.1873`.
 
+**RESOLVED 2026-06-02 (batch 2, branch `audit-fix-6-mining-ecm`).** Re-estimated jointly in the model's ECM
+form (`data/pac_blocks/estimate_mining_investment_ecm.py` → `results_mining_investment_ecm.txt`), in pp,
+with the model's own `pcom_gap = AR(0.92)` accumulator as the commodity regressor (this also discharges
+#8's deferred construction caveat). **The level-EC term is significant & right-signed** (`a3=−0.141`,
+t=−2.9) — so error-correction IS supported (not a pure growth process). **The rate term is insignificant
+and wrong-signed** (t=0.92) — mining capex confirmed rate-insensitive. Restricted ECM (rate dropped),
+N=151: **`b0_ibm=0.141`** (was 0.10), **`theta_ibm=0.944`** (was 1.873), **`sigma_ibm=0`** (was 0.05;
+the implied −27.8 is absurd/destabilising → the "verbatim unless Dynare fails" exception), **`b1_ibm=0.029`**
+(was 0.1321), **`b3_ibm=0.121`** (was 0.3561). Commodity loading `b0·theta=0.133` is ~29% below the old
+0.187 → **AU mining investment is genuinely less commodity-sensitive than the calibration assumed.**
+Dynare-verified: BK n_exp=5; monetary −0.1102% @Q11 (unchanged); **commodity ln_Q peak +0.19%** (down from
++0.51%, and now peaking early @Q6 as the weaker capacity ratchet recedes) — still expansionary throughout;
+recon 2.72e-13. So #8's only live concern (eps_q_m placeholder std) is the lone remaining mining-block item.
+
 #### #7 [MEDIUM] No GDP-E = GDP-P closure / missing double-count guard
 `au_pac.mod:1342`/`:1358`/`:1364`; `next_session.md:52-53`. `yhat_au` is now a hybrid supply/demand gap;
 the dropped mining demand `Σ(M)` is re-expressed only via supply-driven `q_m_gap`, and nothing enforces
