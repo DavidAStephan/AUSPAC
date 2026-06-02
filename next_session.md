@@ -78,7 +78,26 @@ requires they move together). Sub-steps (all in one atomic commit):
 non-mining `ln_Q` peak to 100bp within **15%** of the old `−0.14420 @Q11`; `var(sd_gap)` in the ABS GDP-P/GDP-E discrepancy
 band. **DE-RISK HANDLE (do this FIRST):** re-print the 5 EXISTING families under the rewritten belief with the bridge
 **collapsed** (`yhat_dom_nm := yhat_dom`) and prove they reproduce the frozen `:600–748` vectors to machine precision — this
-round-trips the *machinery* before flipping on the new *economics*. Effort 2–4 sessions. **READ the**
+round-trips the *machinery* before flipping on the new *economics*. Effort 2–4 sessions.
+
+**✅ MACHINERY DE-RISKED (2026-06-02, prototype, NOT committed — `main` still @`fec6e2f`/P3.5).** The single biggest P3.6
+unknown (R1: does `pac.print` survive the belief rewrite?) is **RESOLVED**. Prototyped the rewrite on `aux_pQ`: belief-VAR
+carrying **`yhat_nm` + `q_m_gap`** as states, with `yhat_au` a **non-`var_model` linear-combination alias** `yhat_au =
+w_qn_m*q_m_gap + (1−w_qn_m)*yhat_nm` (extends the P3.1 `def_yhat_au` pattern); policy/Phillips (`var_i_gap`/`var_pi_au_gap`/
+`var_u_gap`) load on the **aggregate combination lagged** `(w_qn_m*q_m_gap(-1)+(1−w_qn_m)*yhat_nm(-1))`; the VA-price target
+`piQ_hat` loads on the **non-mining gap `yhat_nm(-1)`**. **`pac.print` RAN cleanly** and produced sensible h-vectors: the
+frozen `yhat_au` loading (0.010205) **split** into `yhat_nm` 0.010103 (bulk) + `q_m_gap` 0.0000965 (small, via the policy
+channel); `piQ_hat`+`u_gap` entries reproduced frozen exactly; `i_gap`/`pi_au_gap`/`yhat_us` shifted ~5e-6 (because
+`q_m_gap`'s real mining AR ≠ `yhat_nm`'s law — the intended divergence). **Takeaways for the real commit:** (a) the
+combination-alias approach is sound — no state-on-RHS crash, h-vectors well-behaved; (b) for a BIT-IDENTICAL round-trip
+oracle, collapse `q_m_gap` to `yhat_nm`'s law (then the split sums back to frozen); (c) each PAC target must load on the
+RIGHT gap — `_nm` clones → `yhat_nm`; non-cloned `pac_c`/`pac_ih` → the aggregate combination. Remaining P3.6 work (the
+2–4 session bulk): all-8 rewrite + writeback (resolve `_yhat_b_`/`_yhat_au_` naming), bridge narrowing, `pv_*` re-point,
+clone wiring, C2 part-2, `sd_gap`, triple gate. **OPEN DESIGN Q to resolve first:** do the aggregate `pac_pQ`/`pac_n`/
+`pac_ib` blocks STAY (with aggregate = sector composite) or get RETIRED in favour of the `_nm` clones + mining? (§2.2/§2.5
+imply the aggregate VA-price/employment/investment become composites of the non-mining clone + the mining block.)
+
+**READ the**
 **"Phase 3 — sequenced roadmap"** section below — READ IT FIRST: the governing rule, the **atomic P3.6 divergence commit**
 (bridge narrowing + 8-family `h_pac` regen) with its triple gate + round-trip oracle, the "clones are ~95% ceremony"
 finding (inherit aggregate ECM speeds), and the phantom-`w_qn_dw` issue. **Deferred into Phase 3:** `b4_x`→P3.3; C2/C3→the
