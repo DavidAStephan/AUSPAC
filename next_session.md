@@ -14,52 +14,46 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (R3 DIAGNOSED → fiscal-stabiliser loss + bridge renormalisation, NOT R1/belief; a stable compromise narrowing exists; the fix is a modelling decision)**
+## 0. Current state (2026-06-02) — ⏯ PHASE 3 **P3.6 step 3 SOLVED** via an additive-narrowing redesign (BK-stable, full monetary IRF, MARTIN differentiation; the renormalised bridge + the atomic belief-regen were both abandoned)
 
-> ## ▶▶ START HERE — P3.6 is mid-flight on branch `phase3-p36-divergence-commit` (NOT on `main`)
-> **`main` is clean at P3.5** (`@48f04ac`; the model below describes `main`/P3.5). The P3.6 atomic divergence commit is
-> **2/3 done + verified on the branch**, blocked on the 3rd step. **To resume: `git checkout phase3-p36-divergence-commit`.**
+> ## ▶▶ START HERE — P3.6 step 3 is SOLVED on branch `phase3-p36-divergence-commit` (@`b22a479`, NOT yet on `main`)
+> **`main` is clean at P3.5** (the model below describes `main`/P3.5). The branch has **steps 1–3 done + verified** — P3.6 is
+> functionally complete. **To resume / merge: `git checkout phase3-p36-divergence-commit`.**
 > - ✅ **Step 1 — belief rewrite** (`0eef3a5`): 5 belief-VARs carry `yhat_nm`+`q_m_gap`; h-vectors re-pointed. BK `n_exp=5`.
 > - ✅ **Step 2 — retire aggregate → sector composites** (`eabb965`): `pac_pQ/n/ib` retired, clones live off `yhat_nm`,
 >   `pQ_level`/`ln_n_level`/`ln_ib_level` are composites; deflators→`pQ_level_nm`. **VERIFIED:** BK `n_exp=5`,
 >   max|eig|=1.08707, 100bp trough −0.11195 @Q11, Q200 neutral +0.00126, GATE 2, reconciliation 3.1e-13, belief-consistent.
-> - 🔬 **Step 3 — narrowing REPRODUCED + R3 DIAGNOSED (2026-06-02; not committed; ALL cheap fixes ruled out).** Built a
->   **validated** eigenvalue-MODE tool [`dynare/diag_eig_mode.m`](dynare/diag_eig_mode.m) (rebuilds the quadratic eigenproblem
->   from Dynare 7.0's sparse Jacobian; recovers `oo_.dr.eigval`'s explosive set EXACTLY; maps each mode → top variable +
->   equation loadings). Result: the narrowing gives **`n_exp=6`, max|eig|=1.073**; the **6th root is the wage / non-mining-
->   investment / financial-accelerator nexus** (`ln_ib_level_nm`=1.0, `w_H`, `ib_gap`, `lev_nfc_gap`, `ph_gap`) riding
->   **`pv_r_lh_gap`/`pv_i`** — **NOT** `pv_yh`, **NOT** `nmk/dw`, **NOT** the demand-accumulator/consumption channel the old
->   text guessed (ALL DISPROVEN — that is exactly why the `pv_yh` re-point + `nmk/dw` decouple did nothing). Mechanism: the
->   marginal real mode at **1.032** (jumper-paired, BK-OK in Groups 1+2) splits into an explosive **complex pair**.
-> - ⛔ **Cheap structural fixes RULED OUT** — 4 independent levers each still give `n_exp=6`: (i) lag the WHOLE bridge (not a
->   contemporaneous simultaneity), (ii) zero `w_dnm_ib`, (iii) feed composite `dln_ib` not the clone, (iv) hard-detune `b3_ib`
->   0.69→0.15. ⇒ NOT a tunable structural-gain artifact.
-> - 🎯 **TRUE ROOT CAUSE = loss of the COUNTERCYCLICAL FISCAL stabiliser + the bridge renormalisation (NOT R1/belief).** A
->   17-config ablation ledger (2026-06-02 transcript) isolates it. The narrowing routes **G to non-market** (`dln_g` excluded
->   from `yhat_dom_nm`), but `dln_g = rho_g·dln_g(-1) + phi_g·yhat_au + eps_g` is an **endogenous countercyclical rule**
->   (`phi_g=−0.1`, `w_g=0.24`) that was DAMPING the market gap. Dropping ONLY `dln_g` from the stable baseline → `n_exp=6`; the
->   component swaps (`dln_ib→dln_ib_nm`, `dln_x→dln_x_nonres`) are individually AND jointly **inert** (stay `n_exp=5`) as long as
->   old weights + full G are kept. **The earlier R1/regen verdict is WITHDRAWN** — the belief is a fixed, data-estimated
->   forecaster, so `pac.print` reproduces the frozen h_pac (the docs' own "7e-5 divergent-h" result confirms it); a regen
->   cannot fix a structural feedback-balance shift.
-> - ⛔ **NO single-lever fix for the FULL economically-correct narrowing** (renormalised `÷w_qn_nm` weights + G routed by VA
->   content). The renormalisation and the fiscal routing interact **non-monotonically**: with OLD weights, restoring G stabilises
->   (present=5, absent=6); with RENORM weights, adding G makes it WORSE (`+G@0.045→n_exp=7`, `+G@0.27→7`), and renorm-without-G
->   is also 6. So the destabilisation is a **non-separable interaction** of {renormalised demand feedback ×1.66, fiscal-stabiliser
->   removal, the investment accelerator} through the PAC machinery — the "atomic" instinct was right, but for a STRUCTURAL (not
->   belief) reason. (This also resolves the eigenvector puzzle: investment was the *resonator*, the fiscal loss was the *cause*.)
-> - ✅ **A STABLE compromise narrowing EXISTS** (`n_exp=5`): the two component swaps + **old (un-renormalised) bridge weights +
->   full `w_g·dln_g`**. It captures the substantive non-mining economics (clone investment, non-resource exports) while keeping
->   the stabilising structure. The "purity" features that break BK are the `÷w_qn_nm` renormalisation and the G-by-VA-content
->   routing.
-> **First action next session = a MODELLING DECISION on the economic-correctness ⇄ stability tension, then build incrementally**
-> (verify each step with `diag_eig_mode.m`; `n_exp` must stay 5). Options: **(a)** ship the stable compromise as P3.6 v1 (old
-> weights + full G), defer renormalisation/G-split as documented refinements; **(b)** keep the renormalisation but re-route the
-> fiscal stabiliser so the market gap retains adequate countercyclical damping (e.g. `dln_g` feeds `yhat_nm` at sufficient
-> weight); **(c)** anchor the market gap with another stabiliser (monetary/interest channel). The 5-edit re-apply recipe + the
-> full ablation ledger are in the 2026-06-02 transcript. ⚠ The **"⏳ P3.6 IMPLEMENTATION IN PROGRESS"** block below is
-> **SUPERSEDED** (its demand-accumulator/consumption story AND the R1 framing are both wrong) — keep it only for the `w_dnm_*`
-> bridge weights and the Group-1/2 verification numbers.
+> - ✅ **Step 3 — narrowing SOLVED via REDESIGN** (`b22a479`; new tool [`dynare/diag_eig_mode.m`](dynare/diag_eig_mode.m)
+>   @`fe748e4` rebuilds the quadratic eigenproblem from Dynare 7.0's sparse Jacobian, recovers `oo_.dr.eigval` EXACTLY, maps
+>   each explosive mode → top variable+equation loadings — this is what cracked it). The original spec (make `yhat_nm` a
+>   **renormalised free demand accumulator**, `yhat_nm(-1)+(1/w_qn_nm)·Σ w_nm_j·w_j·dln_j`) was **ABANDONED**: a 17-config
+>   eigenvalue-mode ablation proved it fails TWO independent ways (below). **THE REDESIGN (one line, no belief regen, endo
+>   stays 226):** `yhat_nm = yhat_nm(-1) + yhat_dom − w_x·w_x_res·dln_x_res − w_ib·w_ib_m·dln_ib_m + eps_q`. Keep the STABLE
+>   aggregate demand `yhat_dom` (fiscal G intact) and **subtract the mining-specific demand** (resource exports + mining
+>   investment) ADDITIVELY. No `÷w_qn_nm` renorm ⇒ no feedback amplification (BK-stable); exports SUBTRACTED not amplified ⇒
+>   no IRF inversion; stabiliser inherited from the aggregate; mining terms are rate-insensitive ⇒ the monetary IRF is
+>   preserved while a mining boom pulls non-mining up LESS (the MARTIN point). **VERIFIED:** BK `n_exp=5`, max|eig|=1.08707;
+>   `validate_wave1` 100bp `ln_Q` trough **−0.11172 @Q11**, Q200 **+0.00123** (neutral ⇒ h_pac NOT corrupted ⇒ the dreaded
+>   belief-rewrite / 8-family `pac.print` regen is **NOT needed at all**); GATE 2 (ratchet, 564×, reconciliation) PASS;
+>   differentiation under `eps_pcom`: `q_m_gap`+0.099 / `yhat_au`−0.117 / `yhat_nm`−0.145 (ratio 1.25).
+> - 🔬 **Why the original spec failed (do NOT re-try the renormalised bridge or the belief regen).** The `÷w_qn_nm`=×1.66 renorm
+>   amplified the investment / financial-accelerator feedback → BK `n_exp=6` (the R3 6th root = a complex-pair split of the
+>   1.032 mode), via loss of the countercyclical FISCAL stabiliser (`dln_g = rho_g·dln_g(-1)+phi_g·yhat_au`, `phi_g=−0.1`,
+>   `w_g=0.24`) that the narrowing routes to non-market (dropping only `dln_g` from the stable baseline → `n_exp=6`). **NO
+>   stabiliser fixed BK without gutting the headline IRF:** gap mean-reversion at the highest stable λ=0.90 → trough only
+>   **−0.061**; a direct real-rate (IS-curve) term → a 7th oscillatory root at any strength; the un-renorm+full-G "compromise"
+>   was BK-stable but the ×2-amplified `dln_x_nonres` export routing **INVERTED** the IRF (**+0.09**). The **R1/belief-regen
+>   verdict was WITHDRAWN** — the belief is data-estimated/fixed, so `pac.print` reproduces the frozen h_pac (the docs' own
+>   "7e-5 divergent-h" finding confirms a regen is a near-no-op). Investment was the *resonator*; the fiscal loss was the *cause*.
+> - ⛔ **Deferred refinements (optional, NOT blockers).** **C2 part-2** (iad arg `dln_ib→dln_ib_nm` de-double-count): tested and
+>   **REJECTED for now** — it routes the rate-sensitive clone investment into the import IAD and damps the headline trough to
+>   **−0.046**; the current composite + `omega_m_imp` block is defensible as average + mining-excess import content.
+>   **`sd_gap`/`tau_prod_gap`** closure not added (would need a GDP-E accumulator `yhat_E=yhat_E(-1)+yhat_dom`, then
+>   `sd_gap=yhat_E−yhat_au` = the accumulated mining terms; diagnostic-only).
+> **First action next session:** P3.6 is functionally DONE — **merge the branch to `main`**, then Phase 4 (regen artifacts +
+> paper §7 IRFs + the new real-GDP-vs-real-GDI section), OR add the deferred refinements first. ⚠ The **"⏳ P3.6 IMPLEMENTATION
+> IN PROGRESS"** block below AND the renormalised-bridge / atomic-belief-regen parts of the **"Phase 3 roadmap"** are
+> **SUPERSEDED** by this redesign — read them only for history (`w_dnm_*` weights, the Group-1/2 numbers).
 
 **Model (this describes `main`/P3.5; the branch differs — see START HERE above):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
 — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
