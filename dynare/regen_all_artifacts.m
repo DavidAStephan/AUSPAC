@@ -9,12 +9,13 @@ save('saved_irfs_hybrid_writeback.mat', 'irfs');
 
 % ---- peaks ----
 fid = fopen('paper_irf_peaks.txt', 'w');
-pk_shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ','eps_g','eps_tp'};
+pk_shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp'};  % eps_pQ retired in P3.6 step2 -> clone eps_pQ_nm is the live cost-push
 pk_lbl = {'100bp monetary','1pp foreign demand','10pct commodity','1pp cost-push','1pp govt','100bp term premium'};
 pk_targets = [0.25, 1.0, 10.0, 1.0, 1.0, 0.25];
 pk_vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','dln_n','s_gap','i_10y','piQ','pi_w','pi_c'};
 for s = 1:length(pk_shocks)
     idx = find(strcmp(M_.exo_names, pk_shocks{s}));
+    if isempty(idx), fprintf('  [skip] shock %s not in model\n', pk_shocks{s}); continue; end
     stderr = sqrt(M_.Sigma_e(idx,idx)); scale = pk_targets(s)/stderr;
     fprintf(fid, '\n=== %s (scale=%.2f) ===\n', pk_lbl{s}, scale);
     for k = 1:length(pk_vars)
@@ -32,13 +33,13 @@ fclose(fid); fprintf('Wrote paper_irf_peaks.txt\n');
 % ---- charts ----
 art_dir = 'paper_artifacts';
 shocks = {'eps_i','100bp monetary tightening',0.25;'eps_q_us','1pp foreign demand',1.0; ...
-    'eps_pcom','10% commodity price',10.0;'eps_pQ','1pp cost-push',1.0; ...
+    'eps_pcom','10% commodity price',10.0;'eps_pQ_nm','1pp cost-push',1.0; ...
     'eps_g','1pp govt spending',1.0;'eps_tp','100bp term premium',0.25};
 panel_vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','s_gap','i_10y','piQ','pi_w','pi_c','dln_n'};
 panel_lbl  = {'ln Q (real GDP)','Output gap','CPI inflation','\Delta ln C','\Delta ln I_B','\Delta ln I_H','s gap (AUD)','10Y yield','\pi_Q (VA price)','\pi_w (wages)','\pi_c (CPI deflator)','\Delta ln N'};
 for s = 1:size(shocks,1)
     shock=shocks{s,1}; lbl=shocks{s,2}; target=shocks{s,3};
-    idx=find(strcmp(M_.exo_names,shock)); scale=target/sqrt(M_.Sigma_e(idx,idx));
+    idx=find(strcmp(M_.exo_names,shock)); if isempty(idx), continue; end; scale=target/sqrt(M_.Sigma_e(idx,idx));
     fh=figure('visible','off','Position',[100 100 1200 700]);
     for v=1:min(12,length(panel_vars))
         subplot(3,4,v); fn=[panel_vars{v} '_' shock];
@@ -55,7 +56,7 @@ end
 fh=figure('visible','off','Position',[100 100 900 400]); colors=lines(6);
 for s=1:size(shocks,1)
     shock=shocks{s,1}; target=shocks{s,3};
-    idx=find(strcmp(M_.exo_names,shock)); scale=target/sqrt(M_.Sigma_e(idx,idx));
+    idx=find(strcmp(M_.exo_names,shock)); if isempty(idx), continue; end; scale=target/sqrt(M_.Sigma_e(idx,idx));
     fn=['yhat_au_' shock];
     if isfield(irfs,fn), x=irfs.(fn)(1:min(40,length(irfs.(fn))))*scale;
         plot(0:length(x)-1,x,'LineWidth',1.3,'Color',colors(s,:)); hold on; end
