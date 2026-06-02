@@ -14,9 +14,26 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, sub-phase **P3.6** (the atomic divergence commit)
+## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (MID-FLIGHT, on a branch, BLOCKED on R3)**
 
-**Model:** [`dynare/au_pac.mod`](dynare/au_pac.mod) — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
+> ## ▶▶ START HERE — P3.6 is mid-flight on branch `phase3-p36-divergence-commit` (NOT on `main`)
+> **`main` is clean at P3.5** (`@48f04ac`; the model below describes `main`/P3.5). The P3.6 atomic divergence commit is
+> **2/3 done + verified on the branch**, blocked on the 3rd step. **To resume: `git checkout phase3-p36-divergence-commit`.**
+> - ✅ **Step 1 — belief rewrite** (`0eef3a5`): 5 belief-VARs carry `yhat_nm`+`q_m_gap`; h-vectors re-pointed. BK `n_exp=5`.
+> - ✅ **Step 2 — retire aggregate → sector composites** (`eabb965`): `pac_pQ/n/ib` retired, clones live off `yhat_nm`,
+>   `pQ_level`/`ln_n_level`/`ln_ib_level` are composites; deflators→`pQ_level_nm`. **VERIFIED:** BK `n_exp=5`,
+>   max|eig|=1.08707, 100bp trough −0.11195 @Q11, Q200 neutral +0.00126, GATE 2, reconciliation 3.1e-13, belief-consistent.
+> - ⛔ **Step 3 — demand bridge narrowing: BLOCKED on R3.** Narrowing `yhat_nm = yhat_nm(-1)+yhat_dom_nm` gives a **6th
+>   explosive root** (`n_exp=6`). The `pv_yh` re-point and the `yhat_nmk/dw` decouple did **not** fix it (details +
+>   diagnosis + the 3 things to try next in the **"⏳ P3.6 IMPLEMENTATION IN PROGRESS"** block below (search that title) — READ IT).
+> **First action next session:** check out the branch, re-run `check_bk` to confirm Groups 1+2 (`n_exp=5`), then re-apply
+> the Step-3 narrowing and do an **eigenvalue-MODE diagnosis** (inspect `oo_.dr` / the unstable eigenvector) to pin the
+> equation driving the 6th root — do **not** keep guessing fixes (R1 silent-corruption risk). The **"REMAINING EXECUTION (full recipe)"**
+> block below lists steps **a–g**: **a–c are the DONE Groups 1–2** (c = deflator routing, folded into Step 2);
+> **d** = the BLOCKED narrowing; **e** = C2 part-2, **f** = `pv_*` re-point, **g** = `sd_gap` + triple gate (all remain).
+
+**Model (this describes `main`/P3.5; the branch differs — see START HERE above):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
+— self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
 max|eig|=1.08707**, long-run money-neutral (`lambda_hyst=0`, Q200 levels ≈0). Declares **238 endogenous / 62 shocks**
 (after the industry split through Phase 2 + P3.0–P3.5). The 100bp monetary (`eps_i`) trough is `ln_Q` **−0.113%** @Q11
 (dampened from the single-sector −0.144% by the rate-insensitive mining sector **and** the P3.2 capital double-count fix +
@@ -154,7 +171,7 @@ h-vectors + bridge weights all green); remaining is pure execution.
   the consumption/investment contemporaneous response needs the sector split too. Then finish: `sd_gap`/`tau_prod_gap` +
   triple gate. **To resume:** `git checkout phase3-p36-divergence-commit` (Groups 1+2 are there, verified).
 
-**REMAINING EXECUTION (full recipe; steps a–b DONE on the branch, c–g remain):**
+**REMAINING EXECUTION (full recipe; steps a–c DONE+verified on the branch [= Groups 1–2 in START HERE]; d–g remain, d BLOCKED on R3):**
 - **a. Belief rewrite (8 aux):** carry `yhat_nm`+`q_m_gap` (`q_m_gap = rho_qm·q_m_gap(-1)+psi_qm·dln_pcom(-1)+eps_q_m`),
   `yhat_au` = combination alias, policy/Phillips on the combination. **Targets:** `pac_c`/`pac_ih` (survivors) → combination;
   the 3 clones (`pac_*_nm`) → **`yhat_nm`** (this is the one diff from the oracle/belief-layer script, which put all on the
