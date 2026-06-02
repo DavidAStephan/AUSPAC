@@ -1297,6 +1297,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pac_expectation_pac_ib_nm']
 	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
 
+	// P3.7 audit #3 (2026-06-02): PROVENANCE RESOLVED. This non-mining-MARKET investment leg uses the
+	// wp1044 Option-1 calibration (b0_ib/b1_ib/b2_ib/b3_ib, shared with the retired aggregate). The audit
+	// flagged that calibration as having been validated/rejected only against TOTAL (mining-inclusive)
+	// au_gfcf_nondwelling. It is now re-tested on a GENUINE ex-mining series:
+	// data/nonmining_investment_quarterly_cvm.csv (ABS 5204 T64 non-mining-market industry GFCF, chain
+	// volume, + 5625 capex disaggregation), via data/pac_blocks/estimate_pac_business_inv_nm.m. RESULT:
+	// non-mining REJECTS the PAC restriction too (R^2=0.185, beta_3 t=-0.57 insig, no valid chi root,
+	// b0/b1/b2 hit explosive bounds) — see results_business_inv_nm.txt. So wp1044 Option-1 is the correct
+	// fallback for the _nm clone, now validated on the RIGHT series; coefficients UNCHANGED. The SR demand
+	// driver here is the NON-MINING gap yhat_nm*b3_ib (correct). NB the ECM target ib_hat still loads on
+	// yhat_au (audit #5, deferred); and the data flow-share of mining is ~0.20 (FY19-23) vs the model's
+	// w_ib_m=0.169 (audit open-Q #6) — both flagged, not changed here.
 	[blockname='',name='ln_ib_level_nm']
 	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
 
