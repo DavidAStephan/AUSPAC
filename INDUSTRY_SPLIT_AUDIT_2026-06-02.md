@@ -306,11 +306,28 @@ identified monetary-transmission tool — keep it.
    `omega_m_imp*w_ib_m*dln_ib_m`. Rewrite the false comment at `:1782-1787`.
 3. **#4** — `au_pac.mod:1488`: `dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m)`.
 
-**REQUIRED verification (cannot be run in this environment — needs MATLAB R2026a + Dynare 7.0):**
-- `check_bk.m` / `diag_eig_mode.m` — confirm Blanchard-Kahn still holds (unique stable solution).
-- `regen_all_artifacts.m` → regenerate `paper_irf_peaks.txt`; **confirm the +10% commodity IRF is now
-  net-expansionary (`ln_Q > 0`)** and that the 100bp monetary IRF is materially unchanged (~−0.112% @Q11).
-- Spot-check `ln_QN_recon == ln_QN` still holds after the #4 change.
+**VERIFICATION — DONE & PASSED (2026-06-02, MATLAB R2026a + Dynare 7.0, `dynare/verify_p37.m`):**
+
+| Check | Pre-fix | Post-fix | Verdict |
+|---|---|---|---|
+| Blanchard-Kahn | n_exp=5, max\|eig\|=1.08707 | n_exp=5, max\|eig\|=1.08707 | ✅ unbroken (identical) |
+| #1 commodity ln_Q @Q13 | −0.4407% | **+0.1789%** | ✅ sign flipped → expansionary |
+| #1 commodity ln_Q peak | (trough −0.44%) | **+0.5052% @Q40** | ✅ positive throughout |
+| #1 commodity yhat_au @Q16 | −0.3889% | −0.0370% | ✅ no longer a deep drag |
+| 100bp monetary ln_Q trough | −0.1117% @Q11 | **−0.1114% @Q11** | ✅ headline preserved |
+| #4 recon `max\|ln_QN_recon−ln_QN\|` | — | **1.05e-13** over commodity IRF | ✅ identity holds |
+
+The +10% commodity IRF is now fully coherent: ln_Q, dln_c (+0.079%), dln_ib (+0.601%), dln_n (+0.033%)
+and pi_au (+0.809%) all rise together. Real GDP is driven up mainly via the mining **capacity** channel
+(ln_Q builds to +0.51% @Q40 as the 4q-lagged mining capital ratchets potential, then reverts to +0.059%
+@Q200), with a small transient demand gap (yhat_au +0.093% @Q5). This is the intended supply-side routing
+of mining VA. The expansion is modest — consistent with the honest, genuinely-weak AU ToT income /
+utilisation channels (not calibrated up); a larger response would require the #3 re-estimation, not tuning.
+
+Diagnostic driver: `dynare/verify_p37.m` (one-compile: BK tally + peaks + charts + verdict). Artifacts
+regenerated: `paper_irf_peaks.txt`, `paper_artifacts/irf_*_v3.png`, `saved_irfs_hybrid_writeback.mat`
+(`.mat`/report `.txt` are gitignored build artifacts; the verdict is captured here and in
+`verify_p37_report.txt`).
 
 **Follow-on (next batch, gated on Q2 data build — NOT in this commit):**
 - #3: build the ex-mining investment series and re-estimate `ln_ib_level_nm`.
