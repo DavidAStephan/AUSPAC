@@ -287,6 +287,7 @@ parameters
 	alpha_pm
 	alpha_px
 	alpha_s
+	beta_s_tot
 	b0_c
 	b0_ib
 	b0_ih
@@ -957,6 +958,14 @@ s_BBB_ss = 0.05;
 rho_s = 0.775;
 alpha_s = 0.15;
 beta_uip = 0.92;
+// P3.7 (2026-06-02): commodity-currency term — the AUD appreciates with WORLD commodity prices (the DSGE
+// benchmark RER appreciates ~1.4% on a 10% commodity shock; our pure-UIP s_gap missed this). Estimated
+// elasticity of the real AUD (log TWI HP-gap) to the model's pcom_gap, using the WORLD (US$) commodity price
+// GRCPAIUSD — NOT the A$ index, which embeds the exchange rate and gives a spurious negative
+// (data/pac_blocks/estimate_rer_commodity.m): +0.0624 (t=3.1) on the AR(0.92) accumulator [HP-gap consistent
+// +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
+// commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
+beta_s_tot = 0.0624;
 // --- Trade quantity coefficients (Phase L2 OLS; re-estimated on SA data §6.13 2026-05-30) ---
 // Exports OLS: N=121, R²=0.20 (sample 1993Q3..2023Q3)
 // One-step ECM on ABS 5206 exports vol (SEASONALLY ADJUSTED) + FRED yhat_us + RBA F11 TWI gap + RBA I02 dln_pcom
@@ -1840,7 +1849,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pv_i_uip =  (i_au - ibar) + beta_uip * pv_i_uip(+1);
 
 	[blockname='',name='s_gap']
-	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) + eps_s;
+	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // P3.7: commodity-currency term (AUD appreciates with world commodity prices); see beta_s_tot
 
 	[blockname='',name='ln_x_level']
 	ln_x_level =  ln_x_level(-1) + dln_x;          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
