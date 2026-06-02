@@ -16,9 +16,10 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ## 0. Current state (2026-06-02) — ⏯ PHASE 3 **P3.6 step 3 SOLVED** via an additive-narrowing redesign (BK-stable, full monetary IRF, MARTIN differentiation; the renormalised bridge + the atomic belief-regen were both abandoned)
 
-> ## ▶▶ START HERE — P3.6 step 3 is SOLVED on branch `phase3-p36-divergence-commit` (@`b22a479`, NOT yet on `main`)
-> **`main` is clean at P3.5** (the model below describes `main`/P3.5). The branch has **steps 1–3 done + verified** — P3.6 is
-> functionally complete. **To resume / merge: `git checkout phase3-p36-divergence-commit`.**
+> ## ▶▶ START HERE — P3.6 step 3 is SOLVED and **MERGED to `main`** (merge `00aa810`, redesign `b22a479`, Phase-4 regen `50de58d`)
+> **`main` now carries the full industry split incl. P3.6** (steps 1–3 + the `diag_eig_mode.m` tool, merged 2026-06-02). The
+> branch `phase3-p36-divergence-commit` is retained for history. P3.6 is functionally complete; remaining work = the PAPER
+> (still single-sector — queued) + OPTIONAL refinements. **No merge needed — it's done.**
 > - ✅ **Step 1 — belief rewrite** (`0eef3a5`): 5 belief-VARs carry `yhat_nm`+`q_m_gap`; h-vectors re-pointed. BK `n_exp=5`.
 > - ✅ **Step 2 — retire aggregate → sector composites** (`eabb965`): `pac_pQ/n/ib` retired, clones live off `yhat_nm`,
 >   `pQ_level`/`ln_n_level`/`ln_ib_level` are composites; deflators→`pQ_level_nm`. **VERIFIED:** BK `n_exp=5`,
@@ -50,15 +51,17 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 >   **−0.046**; the current composite + `omega_m_imp` block is defensible as average + mining-excess import content.
 >   **`sd_gap`/`tau_prod_gap`** closure not added (would need a GDP-E accumulator `yhat_E=yhat_E(-1)+yhat_dom`, then
 >   `sd_gap=yhat_E−yhat_au` = the accumulated mining terms; diagnostic-only).
-> **First action next session:** P3.6 is functionally DONE — **merge the branch to `main`**, then Phase 4 (regen artifacts +
-> paper §7 IRFs + the new real-GDP-vs-real-GDI section), OR add the deferred refinements first. ⚠ The **"⏳ P3.6 IMPLEMENTATION
+> **First action next session:** P3.6 + Phase-4 artifact regen are DONE & merged. Remaining = the **paper revision** (still
+> single-sector — 180/53 dims, −0.144% numbers, a self-contradicting "split no longer required" line; needs the two-sector
+> rewrite + new mining-supply / additive-narrowing / GDP-vs-GDI sections) + OPTIONAL refinements (C2 part-2, `sd_gap`, nmk/dw
+> gap placeholders). The 2026-06-02 transcript has the full 56-item backlog survey. ⚠ The **"⏳ P3.6 IMPLEMENTATION
 > IN PROGRESS"** block below AND the renormalised-bridge / atomic-belief-regen parts of the **"Phase 3 roadmap"** are
 > **SUPERSEDED** by this redesign — read them only for history (`w_dnm_*` weights, the Group-1/2 numbers).
 
-**Model (this describes `main`/P3.5; the branch differs — see START HERE above):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
+**Model (`main` now carries the merged P3.6 redesign):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
 — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
-max|eig|=1.08707**, long-run money-neutral (`lambda_hyst=0`, Q200 levels ≈0). Declares **238 endogenous / 62 shocks**
-(after the industry split through Phase 2 + P3.0–P3.5). The 100bp monetary (`eps_i`) trough is `ln_Q` **−0.113%** @Q11
+max|eig|=1.08707**, long-run money-neutral (`lambda_hyst=0`, Q200 levels ≈0). Declares **226 endogenous / 59 shocks**
+(after the full industry split incl. P3.6). The 100bp monetary (`eps_i`) trough is `ln_Q` **−0.112%** @Q11
 (dampened from the single-sector −0.144% by the rate-insensitive mining sector **and** the P3.2 capital double-count fix +
 acyclical public/dwellings potential — ~21% total dampening; the project's headline result).
 
