@@ -100,6 +100,7 @@ var
 	ib_m_hat
 	dln_ib_m
 	ln_ib_m_level
+	p_Qm_level
 	dln_k_m
 	dln_k_nm
 	ln_K_m
@@ -125,10 +126,7 @@ var
 	ln_ib_level_nm
 	ln_n_level_nm
 	pac_expectation_pac_c
-	pac_expectation_pac_ib
 	pac_expectation_pac_ih
-	pac_expectation_pac_n
-	pac_expectation_pac_pQ
 	pac_expectation_pac_pQ_nm
 	pac_expectation_pac_ib_nm
 	pac_expectation_pac_n_nm
@@ -257,6 +255,11 @@ parameters
 	b_xres
 	omega_m_imp
 	w_ib_m
+	w_pq_nm
+	w_pq_m
+	w_ib_nm
+	share_n_nm
+	share_n_m
 	rho_qm
 	psi_qm
 	rho_pcomgap
@@ -1041,6 +1044,12 @@ b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports — calibr
 // PHASE 3 P3.5 (C2 mining-capex import nexus; wf_580af369 estimates):
 omega_m_imp = 0.174;    // import content of mining capex (LNG modules/equipment; I-O investment import content ~0.16-0.18)
 w_ib_m      = 0.169;    // mining share of business investment (flow; distinct from w_k_m=0.247 capital STOCK share)
+// PHASE 3 P3.6 (sector composites — aggregate factor-demand blocks RETIRED into clone+mining composites):
+w_pq_nm     = 0.6022;   // non-mining-market weight in composite VA-price level (io_bridge w_pq_nm)
+w_pq_m      = 0.1166;   // mining weight in composite VA-price level (non-market 0.281 has 0 deviation)
+w_ib_nm     = 0.831;    // non-mining share of business investment (=1-w_ib_m)
+share_n_nm  = 0.98;     // non-mining-market share of employment
+share_n_m   = 0.02;     // mining share of employment
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
 n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70; written back verbatim)
@@ -1145,14 +1154,11 @@ varexo
 	eps_c
 	eps_g
 	eps_i
-	eps_ib
 	eps_ibar
 	eps_ih
 	eps_lh
 	eps_m_ne
 	eps_m_e
-	eps_n
-	eps_pQ
 	eps_pQ_nm
 	eps_ib_nm
 	eps_n_nm
@@ -1209,14 +1215,13 @@ varexo
 
 model;
 
-	[blockname='',name='pac_expectation_pac_pQ']
-	pac_expectation_pac_pQ =  h_pac_pQ_constant + h_pac_pQ_var_yhat_au_lag_1*yhat_au(-1) + h_pac_pQ_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_var_ibar_lag_1*ibar(-1) + h_pac_pQ_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_var_piQ_lag_1*piQ(-1) + h_pac_pQ_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_var_piQ_hat_lag_1*piQ_hat(-1);
+	// P3.6: aggregate VA-price PAC RETIRED -> composite of non-mining clone + mining VA-price level.
 
 	[blockname='',name='pQ_level']
 	// CES dual cost-function channels: γ_ULC·(dln_ulc - π̄) + γ_UCK·dln_uc_k
 	// Gap forms ensure SS neutrality: dln_ulc = π̄ and dln_uc_k = 0 at SS.
 	// wp1044 §4.3.1 factor-price-frontier; γ_ULC=(1-α)σ=0.295, γ_UCK=ασ=0.241.
-	diff(pQ_level) =  b0_pQ*(piQ_hat(-1)-pQ_level(-1))+b1_pQ*diff(pQ_level(-1))+pac_expectation_pac_pQ+yhat_au*b2_pQ+gamma_ulc*(dln_ulc-pibar_au)+gamma_uck*dln_uc_k+eps_pQ;
+	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level;
 
 	[blockname='',name='piQ_hat']
 	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_au(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
@@ -1246,11 +1251,10 @@ model;
 	[blockname='',name='c_hat']
 	c_hat =  rho_c_aux*c_hat(-1)+yhat_au(-1)*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
 
-	[blockname='',name='pac_expectation_pac_ib']
-	pac_expectation_pac_ib =  h_pac_ib_constant + h_pac_ib_var_yhat_au_lag_1*yhat_au(-1) + h_pac_ib_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_var_ibar_lag_1*ibar(-1) + h_pac_ib_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_var_piQ_lag_1*piQ(-1) + h_pac_ib_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_var_rKB_hat_lag_1*rKB_hat(-1);
+	// P3.6: aggregate business-inv PAC RETIRED -> composite of non-mining clone + mining inv.
 
 	[blockname='',name='ln_ib_level']
-	diff(ln_ib_level) =  b0_ib*(ib_hat(-1)-ln_ib_level(-1))+b1_ib*diff(ln_ib_level(-1))+b2_ib*diff(ln_ib_level(-2))+pac_expectation_pac_ib+yhat_au*b3_ib+eps_ib;
+	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
 
 	[blockname='',name='ib_hat']
 	ib_hat =  rho_ib_aux*ib_hat(-1)+yhat_au(-1)*a_ib_y+pi_au_gap(-1)*a_ib_pi+u_gap(-1)*a_ib_u+tau_CIT_gap(-1)*a_ib_CIT+eps_var_ib;
@@ -1268,11 +1272,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ih_hat']
 	ih_hat =  rho_ih_aux*ih_hat(-1)+yhat_au(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
 
-	[blockname='',name='pac_expectation_pac_n']
-	pac_expectation_pac_n =  h_pac_n_constant + h_pac_n_var_yhat_au_lag_1*yhat_au(-1) + h_pac_n_var_i_gap_lag_1*i_gap(-1) + h_pac_n_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_n_var_u_gap_lag_1*u_gap(-1) + h_pac_n_var_yhat_us_lag_1*yhat_us(-1) + h_pac_n_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_n_var_ibar_lag_1*ibar(-1) + h_pac_n_var_pibar_au_lag_1*pibar_au(-1) + h_pac_n_var_pibar_us_lag_1*pibar_us(-1) + h_pac_n_var_piQ_lag_1*piQ(-1) + h_pac_n_var_pi_m_lag_1*pi_m(-1) + h_pac_n_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_n_var_dln_pop_bar_lag_1*dln_pop_bar(-1) + h_pac_n_var_n_hat_lag_1*n_hat(-1);
+	// P3.6: aggregate employment PAC RETIRED -> composite of non-mining clone + mining employment.
 
 	[blockname='',name='ln_n_level']
-	diff(ln_n_level) =  b0_n*(n_hat(-1)-ln_n_level(-1))+b1_n*diff(ln_n_level(-1))+b2_n*diff(ln_n_level(-2))+b3_n*diff(ln_n_level(-3))+b4_n*diff(ln_n_level(-4))+pac_expectation_pac_n+yhat_au*b5_n+eps_n;
+	ln_n_level =  share_n_nm*ln_n_level_nm + share_n_m*ln_N_m;
 
 	[blockname='',name='n_hat']
 	n_hat =  rho_n_aux*n_hat(-1)+yhat_au(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;
@@ -1289,19 +1292,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_pQ_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
 
 	[blockname='',name='pQ_level_nm']
-	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_au*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+eps_pQ_nm;
+	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+eps_pQ_nm;
 
 	[blockname='',name='pac_expectation_pac_ib_nm']
 	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
 
 	[blockname='',name='ln_ib_level_nm']
-	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_au*b3_ib+eps_ib_nm;
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
 	pac_expectation_pac_n_nm =  h_pac_n_nm_constant + h_pac_n_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_n_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_n_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_n_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_n_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_n_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_n_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_n_nm_var_ibar_lag_1*ibar(-1) + h_pac_n_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_n_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_n_nm_var_piQ_lag_1*piQ(-1) + h_pac_n_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_n_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_n_nm_var_dln_pop_bar_lag_1*dln_pop_bar(-1) + h_pac_n_nm_var_n_hat_lag_1*n_hat(-1);
 
 	[blockname='',name='ln_n_level_nm']
-	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+yhat_au*b5_n+eps_n_nm;
+	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+yhat_nm*b5_n+eps_n_nm;
 
 	[blockname='',name='i_au']
 	i_au =  i_gap + ibar;
@@ -1383,21 +1386,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 [blockname='',name='def_p_C_star_level']
 	// CPI LR target uses non-energy import price (wp1044 Eq 52; energy enters via gamma_oil)
-	p_C_star_level = (1 - omega_pc) * pQ_level + omega_pc * p_M_ne_level;
+	p_C_star_level = (1 - omega_pc) * pQ_level_nm + omega_pc * p_M_ne_level;
 
 	// BI deflator level accumulator + LR target (wp1044 §3.6.3 Eq 55)
 	[blockname='',name='def_p_IB_level']
 	p_IB_level = p_IB_level(-1) + (pi_ib - pibar_au);
 
 	[blockname='',name='def_p_IB_star_level']
-	p_IB_star_level = omega_pib * pQ_level + (1 - omega_pib) * p_M_level;
+	p_IB_star_level = omega_pib * pQ_level_nm + (1 - omega_pib) * p_M_level;
 
 	// Housing-inv deflator level accumulator + LR target (wp1044 §3.6.2 Eq 54)
 	[blockname='',name='def_p_IH_level']
 	p_IH_level = p_IH_level(-1) + (pi_ih - pibar_au);
 
 	[blockname='',name='def_p_IH_star_level']
-	p_IH_star_level = omega_pih * pQ_level + (1 - omega_pih) * p_M_level;
+	p_IH_star_level = omega_pih * pQ_level_nm + (1 - omega_pih) * p_M_level;
 
 	[blockname='',name='yhat_us']
 	yhat_us =  lambda_q_us * yhat_us(-1) + eps_q_us;
@@ -1457,6 +1460,8 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_level(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * dln_pcom + eps_ib_m;
 	[blockname='',name='ln_ib_m_level']
 	ln_ib_m_level = ln_ib_m_level(-1) + dln_ib_m;
+	[blockname='',name='p_Qm_level']
+	p_Qm_level = p_Qm_level(-1) + pi_Q_m;
 
 	// -- mining capital (perpetual inventory, mining depreciation delta_k_m) --
 	[blockname='',name='dln_k_m']
@@ -2241,6 +2246,7 @@ steady_state_model;
     ib_m_hat       = 0;
     dln_ib_m       = 0;
     ln_ib_m_level  = 0;
+    p_Qm_level     = 0;
     dln_k_m        = 0;
     dln_k_nm       = 0;
     ln_K_m         = 0;
@@ -2525,11 +2531,8 @@ shocks;
     var eps_ibar;       stderr 0.01;
     var eps_pibar_au;   stderr 0.01;
     var eps_pibar_us;   stderr 0.01;
-    var eps_pQ;         stderr 0.6975;    // VA-price PAC L2 iterative-OLS residual (estimate_pac_va_price)
     var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (AU WPI)
-    var eps_n;          stderr 0.4852;    // employment L2 OLS residual
     var eps_c;          stderr 1.8362;    // consumption L2 OLS residual
-    var eps_ib;         stderr 2.7211;    // business inv L2 OLS residual
     var eps_pQ_nm;      stderr 0.6975;    // P3.4 non-mining VA-price clone shock (inherits aggregate; inert)
     var eps_ib_nm;      stderr 2.7211;    // P3.4 non-mining business-inv clone shock (inherits aggregate; inert)
     var eps_n_nm;       stderr 0.4852;    // P3.4 non-mining employment clone shock (inherits aggregate; inert)
