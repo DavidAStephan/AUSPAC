@@ -1503,7 +1503,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_au = w_cpi_food * pi_au_food + w_cpi_energy * pi_au_energy + (1 - w_cpi_food - w_cpi_energy) * pi_au_core;
 
 [blockname='',name='def_p_C_level']
-	p_C_level = p_C_level(-1) + pi_au_gap;
+	// P-A (FR-BDF pricing port): p_C_level now accumulates the CONSUMPTION-deflator gap
+	// (was the dead headline pi_au_gap) so pi_c can error-correct to its own price LEVEL
+	// target p_C_star_level (FR-BDF Eq 80: pC error-corrects to p*C).
+	p_C_level = p_C_level(-1) + (pi_c - pibar_au);
 
 [blockname='',name='def_p_M_level']
 	p_M_level = p_M_level(-1) + (pi_m - pibar_au);
@@ -2017,7 +2020,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pi_c']
 	// wp1044 §3.6.1 Eq 51: consumption deflator uses NON-ENERGY import price
 	// (pi_m_ne) rather than total pi_m.  Energy enters separately via gamma_oil·dln_pcom.
-	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + eps_pc;
+	// P-A (FR-BDF pricing port): activate the (previously dead) ECM toward the consumption-price LR
+	// target p_C_star_level = (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level (omega_pc=0.23 = FR-BDF
+	// Eq 79 import weight). b_ECM_pc=0.07 (wp1044; AU two-step ECM speed TBD in estimate_cpi_phillips).
+	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
 
 	[blockname='',name='pi_ib']
 	// wp1044 §3.6.3: BI deflator with ECM term pulling toward LR target p*_IB
