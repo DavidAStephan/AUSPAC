@@ -211,6 +211,14 @@ var
 	yhat_au
 	yhat_dom
 	yhat_us
+	// --- P-C: FR-BDF FX-bearing price-level infrastructure (inert until P-B/P-D wire it) ---
+	dln_pcm_f
+	dln_e_perm
+	pcm_f_level
+	e_level
+	pcm_aud_level
+	p_oil_usd_level
+	p_oil_aud_level
 ;
 
 parameters
@@ -652,6 +660,8 @@ parameters
 	alpha_wtH_tau
 	b_HtM
 	b_PAC_c
+	rho_pcm_f
+	rho_e_perm
 ;
 
 a_pQ_GST = 0.05;
@@ -966,6 +976,13 @@ beta_uip = 0.92;
 // +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
 // commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
 beta_s_tot = 0.0624;
+// --- P-C (FR-BDF pricing port): persistence of the PERMANENT FX / foreign-price drivers.
+// Backward AR(1) flow drivers feeding the FX-bearing price levels (idiom of lambda_ibar=0.985).
+// NOT a literal unit root (rho=1 on the flow would stack a 2nd unit root and is BK-fragile);
+// the accumulator-state eigenvalue of exactly 1 is BK-tolerated (cf. ln_P_star:1665). Orthogonal
+// to eps_i, so the permanent FX channel never moves under a monetary shock (preserves Q200 neutrality).
+rho_pcm_f = 0.98;
+rho_e_perm = 0.98;
 // --- Trade quantity coefficients (Phase L2 OLS; re-estimated on SA data §6.13 2026-05-30) ---
 // Exports OLS: N=121, R²=0.20 (sample 1993Q3..2023Q3)
 // One-step ECM on ABS 5206 exports vol (SEASONALLY ADJUSTED) + FRED yhat_us + RBA F11 TWI gap + RBA I02 dln_pcom
@@ -1274,6 +1291,8 @@ varexo
 	eps_MAPU
 	eps_wtH
 	eps_dy_bar
+	eps_pcm_f
+	eps_e_perm
 ;
 
 @#ifdef InvertModel
@@ -1666,6 +1685,35 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='ln_P']
 	ln_P =  ln_P_star + pQ_level;
+
+	// === P-C (FR-BDF pricing port): FX-bearing price-level infrastructure (INERT — feeds nothing yet) ===
+	// A permanent foreign-price / nominal-FX level, built as backward accumulators OFF the gap manifold
+	// (idiom of ln_P_star:1665). It carries a PERMANENT component so a foreign-price/FX shock permanently
+	// shifts import & consumer price LEVELS (FR-BDF-faithful pass-through). Driven ONLY by eps_pcm_f /
+	// eps_e_perm (orthogonal to eps_i) plus the transitory s_gap delta, so a MONETARY shock produces zero
+	// permanent FX movement => Q200 monetary neutrality is preserved. pcm_aud_level / p_oil_aud_level will
+	// enter ONLY the new deflator ECM cointegrating TARGETS (P-B/P-D), as a level inside a stationary
+	// error-correction difference — never on a jumper/gap/belief-VAR RHS (keeps n_exp=5).
+	[blockname='',name='dln_pcm_f']
+	dln_pcm_f =  rho_pcm_f * dln_pcm_f(-1) + eps_pcm_f;
+
+	[blockname='',name='dln_e_perm']
+	dln_e_perm =  rho_e_perm * dln_e_perm(-1) + eps_e_perm;
+
+	[blockname='',name='pcm_f_level']
+	pcm_f_level =  pcm_f_level(-1) + dln_pcm_f;
+
+	[blockname='',name='e_level']
+	e_level =  e_level(-1) + dln_e_perm + (s_gap - s_gap(-1));
+
+	[blockname='',name='pcm_aud_level']
+	pcm_aud_level =  pcm_f_level + e_level;
+
+	[blockname='',name='p_oil_usd_level']
+	p_oil_usd_level =  p_oil_usd_level(-1) + dln_pcom;
+
+	[blockname='',name='p_oil_aud_level']
+	p_oil_aud_level =  p_oil_usd_level + e_level;
 
 	[blockname='',name='dln_y_star']
 	// PHASE 2: aggregate potential growth = VA-weighted sum of the four sector potentials (mining
@@ -2404,6 +2452,15 @@ steady_state_model;
     ln_P_star      = 0;
     ln_P           = 0;
 
+    // P-C: FX-bearing price-level infrastructure (gap-model SS = 0, cf. p_M_level)
+    dln_pcm_f       = 0;
+    dln_e_perm      = 0;
+    pcm_f_level     = 0;
+    e_level         = 0;
+    pcm_aud_level   = 0;
+    p_oil_usd_level = 0;
+    p_oil_aud_level = 0;
+
     // Round 1.1: HICP reporting block — all components at SS = pi_ss_au
     // (identity-preserving: weighted averages of pi_ss_au equal pi_ss_au)
     pi_au_food     = pi_ss_au;
@@ -2722,6 +2779,9 @@ shocks;
     var eps_wtH;        stderr 0.012;  // Round 1.2: household wage+transfer income shock
     // Phase L1.3a: random-walk innovation for HP-filtered trend GDP growth.
     var eps_dy_bar;     stderr 0.05;
+    // P-C (FR-BDF pricing port): PERMANENT FX / foreign-price innovations (inert until P-B/P-D wire them).
+    var eps_pcm_f;      stderr 1.0;
+    var eps_e_perm;     stderr 1.0;
 end;
 
 stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E;
