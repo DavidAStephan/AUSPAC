@@ -3,7 +3,18 @@
 """
 build_io_bridge.py  -- AUSPAC industry-split Phase 0, spec NEXT_PROJECT_industry_split.md s3.3
 
-SINGLE SOURCE OF TRUTH for the Input-Output value-added bridge
+*** P3.7 audit #11 (2026-06-02) — WHICH OUTPUTS ARE ACTUALLY CONSUMED BY au_pac.mod ***
+The final model uses the ADDITIVE-narrowing design (P3.6), NOT the renormalised VA-content
+bridge this script was written for. So the per-component VA-content routing weights
+w_nm_c / w_nm_ib / w_nm_ih / w_nm_g / w_nm_xnr / w_nm_m are ORPHANED — they are emitted to
+io_bridge_coefficients.csv but NOT referenced anywhere in dynare/au_pac.mod (grep confirms).
+Only w_x_res, eta_xm, w_qn_m/nm/nmk and w_pq_m/nm/nmk from this script are LIVE in the model.
+Do NOT re-wire the w_nm_* weights into yhat_dom without re-deriving the belief VAR: the
+renormalised (÷share) design they belong to broke Blanchard-Kahn (the ×1/share feedback
+amplification). Kept for reference/analysis only.
+
+SINGLE SOURCE OF TRUTH for the Input-Output value-added bridge (analysis; see the note above
+for which coefficients the model actually consumes)
 
         B = V_hat (I - A)^{-1}
 
