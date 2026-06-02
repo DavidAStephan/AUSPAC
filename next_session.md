@@ -116,9 +116,35 @@ levels become **sector composites** (wiring traced from the live model):
 combination), **fully collapsed** (`q_m_gap` follows `yhat_nm`'s = old `yhat_b` law). `pac.print` ran on all 5; verified:
 `h_yhat_nm + h_q_m_gap` reconstructs the frozen `yhat_au` entry to **1.0e-16** (split exactly proportional
 `w_qn_m`/`1−w_qn_m`), and **every other entry reproduces frozen to `0.00e+00`**. ⇒ the rewrite+regen+combination-alias
-machinery is verified end-to-end; flipping `q_m_gap` to its real mining AR (+ narrowing `yhat_nm`) then diverges the
-h-vectors as intended. **The atomic commit is now fully de-risked** — remaining is execution (economics flip + writeback +
-main-model composites/surgery + triple gate).
+machinery is verified end-to-end.
+(3) **Divergent h-vectors regenerated (real `q_m_gap` mining AR `rho_qm=0.6274`, `psi_qm·dln_pcom(-1)`).** Re-ran the 5
+existing families with the REAL belief (not collapsed): the agg-equiv `h_yhat_nm+h_q_m_gap` drifts from frozen by only
+**7e-5…3e-4**, other entries by **3e-4…1e-3**. ⇒ **the belief layer is a SMALL, bounded change** (q_m_gap's loading is
+small, `w_qn_m=0.118`); the headline economic divergence will come from the STRUCTURAL surgery, and the named-scalar 15%
+gate is easy at the belief level. **The atomic commit is now FULLY de-risked** (machinery + design + oracle + divergent
+h-vectors + bridge weights all green); remaining is pure execution.
+
+**REMAINING EXECUTION (the focused next session — ~100 delicate edits, BK-checked at each step; recipe):**
+- **a. Belief rewrite (8 aux):** carry `yhat_nm`+`q_m_gap` (`q_m_gap = rho_qm·q_m_gap(-1)+psi_qm·dln_pcom(-1)+eps_q_m`),
+  `yhat_au` = combination alias, policy/Phillips on the combination. **Targets:** `pac_c`/`pac_ih` (survivors) → combination;
+  the 3 clones (`pac_*_nm`) → **`yhat_nm`** (this is the one diff from the oracle/belief-layer script, which put all on the
+  combination). Regen → writeback: re-point each `pac_expectation` from `…var_yhat_au_lag_1*yhat_au(-1)` to
+  `…var_yhat_nm_lag_1*yhat_nm(-1) + …var_q_m_gap_lag_1*q_m_gap(-1)`; swap the params; update all entries to the regen values.
+- **b. Retire aggregate `pac_pQ`/`pac_n`/`pac_ib`** (delete host + `pac_expectation`); redefine the levels as composites:
+  `pQ_level = w_pq_nm·pQ_level_nm + w_pq_m·p_Qm_level + w_pq_nmk·pi_Q_nmk-accumulator` (need a `p_Qm_level=∫pi_Q_m` and a
+  non-market VA-price trend); `ln_n_level = share_n_nm·ln_n_level_nm + share_n_m·ln_N_m` (`share_n_m≈0.02`);
+  `ln_ib_level = w_ib_nm·ln_ib_level_nm + w_ib_m·ln_ib_m_level` (`w_ib_m=0.169`). The clones (`pac_*_nm`) become LIVE drivers.
+- **c. Deflator routing:** `p_C/IB/IH_star_level` and the PAC targets use `pQ_level_nm` (smooth) not the composite `pQ_level`.
+- **d. Bridge narrowing** `yhat_nm = yhat_nm(-1) + yhat_dom_nm + eps_q`: **build `yhat_dom_nm` weights** — io_bridge has the
+  per-$ VA-content `w_nm_*` (`w_nm_c=0.817`, `w_nm_ib=0.693`, `w_nm_ih=0.693`, `w_nm_xnr=0.680`, `w_nm_m=0.172`; **G→non-market,
+  excluded**), but they must be combined with expenditure shares + renormalised by `w_qn_nm` to get the actual `yhat_dom_nm`
+  loadings (a construction step — extend `build_io_bridge.py` to emit them, or derive by hand). Use `dln_x_nonres` (P3.3) and
+  `dln_ib_nm`/`dln_m_nm`.
+- **e. C2 part-2:** `iad` business-inv arg `dln_ib → dln_ib_nm = diff(ln_ib_level_nm)` (now non-disjoint).
+- **f. `pv_yh`/`pv_u_gap` re-point** (R3): they discount `yhat_au`:1622/`u_gap`. Trace BK; if a 6th explosive root appears,
+  keep `pv_yh` on `yhat_nm`.
+- **g. `sd_gap`** closure (diagnostic-only) + `tau_prod_gap`. **Triple gate:** BK `n_exp=5`/max|eig|=1.08707; `validate_wave1`
+  Q200≈0; non-mining `ln_Q` peak within 15% of `−0.14420`; `var(sd_gap)` bounded. Commit atomically only if all 3 pass.
 
 **READ the**
 **"Phase 3 — sequenced roadmap"** section below — READ IT FIRST: the governing rule, the **atomic P3.6 divergence commit**
