@@ -1350,7 +1350,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// yhat_dw_gap with trend processes; Phase 3 narrows yhat_nm's driver from yhat_dom to the
 	// I-O-bridge yhat_dom_nm. (The L2.A comment above describes yhat_nm's role, not yhat_au's.)
 	[blockname='',name='yhat_nm']
-	yhat_nm = yhat_nm(-1) + yhat_dom + eps_q;
+	// P3.6 REDESIGN (additive narrowing): non-mining-market gap accumulates the STABLE aggregate demand
+	// yhat_dom MINUS the mining-specific demand (resource exports + mining investment). No ÷w_qn_nm
+	// renormalisation (=> no feedback amplification, BK-stable) and exports are SUBTRACTED not amplified
+	// (=> no IRF inversion). Mining terms are commodity/supply-driven (rate-insensitive), so the monetary
+	// IRF is preserved while a mining boom pulls non-mining up LESS (the MARTIN differentiation).
+	yhat_nm = yhat_nm(-1) + yhat_dom - w_x*w_x_res*dln_x_res - w_ib*w_ib_m*dln_ib_m + eps_q;
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
