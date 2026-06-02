@@ -14,7 +14,7 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (R3 DIAGNOSED → it's really R1; the atomic h_pac regen is now provably required)**
+## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (R3 DIAGNOSED → fiscal-stabiliser loss + bridge renormalisation, NOT R1/belief; a stable compromise narrowing exists; the fix is a modelling decision)**
 
 > ## ▶▶ START HERE — P3.6 is mid-flight on branch `phase3-p36-divergence-commit` (NOT on `main`)
 > **`main` is clean at P3.5** (`@48f04ac`; the model below describes `main`/P3.5). The P3.6 atomic divergence commit is
@@ -34,19 +34,32 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 > - ⛔ **Cheap structural fixes RULED OUT** — 4 independent levers each still give `n_exp=6`: (i) lag the WHOLE bridge (not a
 >   contemporaneous simultaneity), (ii) zero `w_dnm_ib`, (iii) feed composite `dln_ib` not the clone, (iv) hard-detune `b3_ib`
 >   0.69→0.15. ⇒ NOT a tunable structural-gain artifact.
-> - 🎯 **ROOT CAUSE = R1 (belief inconsistency), not R3.** The aux belief-VARs encode `yhat_nm = lambda_q·yhat_nm(-1) − …`
->   (**mean-reverting λ_q≈0.70**), but the realized law is a **unit-root accumulator** `yhat_nm = yhat_nm(-1) + yhat_dom_nm`.
->   The frozen h_pac (computed against the λ_q belief) is what tames the accelerator; the narrowing moves realized `yhat_au`
->   out from under that frozen damping. A *projection* inconsistency cannot be fixed by structural coefficients — so the
->   narrowing **cannot** be BK-stable with the frozen h_pac. **VERDICT: the atomic fusion (narrowing + belief/h_pac regen) is
->   MANDATORY — the governing rule, now DEMONSTRATED, not assumed.**
-> **First action next session = the atomic h_pac REGEN (no more cheap-fix hunting).** Crux to settle FIRST: the belief's
-> effective `yhat_nm` persistence (currently λ_q mean-reversion) must be **re-derived to match the narrowed accumulator**
-> before `pac.print` on the 8 families → write back → triple gate. **Verify every regen attempt** with `diag_eig_mode.m`: the
-> 6th root must vanish and the cluster drop back to the tamed **1.032**. The re-apply recipe (5 edits: `yhat_dom_nm` bridge,
-> `dln_ib_nm`, `w_dnm_*` params, narrowed `yhat_nm`, C2-part-2 `iad`) is in the 2026-06-02 transcript. ⚠ The **"⏳ P3.6
-> IMPLEMENTATION IN PROGRESS"** block below is **SUPERSEDED on the R3 diagnosis** (its demand-accumulator / consumption-weight
-> story is WRONG) — keep it only for the bridge weights `w_dnm_*` and the Group-1/2 verification numbers.
+> - 🎯 **TRUE ROOT CAUSE = loss of the COUNTERCYCLICAL FISCAL stabiliser + the bridge renormalisation (NOT R1/belief).** A
+>   17-config ablation ledger (2026-06-02 transcript) isolates it. The narrowing routes **G to non-market** (`dln_g` excluded
+>   from `yhat_dom_nm`), but `dln_g = rho_g·dln_g(-1) + phi_g·yhat_au + eps_g` is an **endogenous countercyclical rule**
+>   (`phi_g=−0.1`, `w_g=0.24`) that was DAMPING the market gap. Dropping ONLY `dln_g` from the stable baseline → `n_exp=6`; the
+>   component swaps (`dln_ib→dln_ib_nm`, `dln_x→dln_x_nonres`) are individually AND jointly **inert** (stay `n_exp=5`) as long as
+>   old weights + full G are kept. **The earlier R1/regen verdict is WITHDRAWN** — the belief is a fixed, data-estimated
+>   forecaster, so `pac.print` reproduces the frozen h_pac (the docs' own "7e-5 divergent-h" result confirms it); a regen
+>   cannot fix a structural feedback-balance shift.
+> - ⛔ **NO single-lever fix for the FULL economically-correct narrowing** (renormalised `÷w_qn_nm` weights + G routed by VA
+>   content). The renormalisation and the fiscal routing interact **non-monotonically**: with OLD weights, restoring G stabilises
+>   (present=5, absent=6); with RENORM weights, adding G makes it WORSE (`+G@0.045→n_exp=7`, `+G@0.27→7`), and renorm-without-G
+>   is also 6. So the destabilisation is a **non-separable interaction** of {renormalised demand feedback ×1.66, fiscal-stabiliser
+>   removal, the investment accelerator} through the PAC machinery — the "atomic" instinct was right, but for a STRUCTURAL (not
+>   belief) reason. (This also resolves the eigenvector puzzle: investment was the *resonator*, the fiscal loss was the *cause*.)
+> - ✅ **A STABLE compromise narrowing EXISTS** (`n_exp=5`): the two component swaps + **old (un-renormalised) bridge weights +
+>   full `w_g·dln_g`**. It captures the substantive non-mining economics (clone investment, non-resource exports) while keeping
+>   the stabilising structure. The "purity" features that break BK are the `÷w_qn_nm` renormalisation and the G-by-VA-content
+>   routing.
+> **First action next session = a MODELLING DECISION on the economic-correctness ⇄ stability tension, then build incrementally**
+> (verify each step with `diag_eig_mode.m`; `n_exp` must stay 5). Options: **(a)** ship the stable compromise as P3.6 v1 (old
+> weights + full G), defer renormalisation/G-split as documented refinements; **(b)** keep the renormalisation but re-route the
+> fiscal stabiliser so the market gap retains adequate countercyclical damping (e.g. `dln_g` feeds `yhat_nm` at sufficient
+> weight); **(c)** anchor the market gap with another stabiliser (monetary/interest channel). The 5-edit re-apply recipe + the
+> full ablation ledger are in the 2026-06-02 transcript. ⚠ The **"⏳ P3.6 IMPLEMENTATION IN PROGRESS"** block below is
+> **SUPERSEDED** (its demand-accumulator/consumption story AND the R1 framing are both wrong) — keep it only for the `w_dnm_*`
+> bridge weights and the Group-1/2 verification numbers.
 
 **Model (this describes `main`/P3.5; the branch differs — see START HERE above):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
 — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
