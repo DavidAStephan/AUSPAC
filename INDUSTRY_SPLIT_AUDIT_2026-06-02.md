@@ -356,6 +356,46 @@ data rejects.
 
 ---
 
+## Terms-of-trade income channel — investigated & re-specified (2026-06-02, branch `audit-tot-income-channel`)
+
+Sought a stronger/more-persistent commodity response via the ToT-income channel (the remaining demand-side lever).
+A 4-strand investigation (existing estimation, the PEER-A docx, the RBA transmission PDF, data inventory) +
+`data/pac_blocks/estimate_tot_fiscal_channels.py` found **no clean expansionary demand-side channel exists in AU
+data** — and exposed that the prior "expansionary" commodity IRF was partly a mis-specification artifact:
+
+- **Household ToT→consumption channel is statistically ZERO and was mis-specified.** The old `lambda_toti=0.00957`
+  was a consumption-GAP-on-HP-gap coefficient applied to a consumption-GROWTH equation, conditioned on the endogenous
+  `ygap`. Re-estimated **matched** (`100*dln(au_consumption)` on the AR(0.92) commodity accumulator the model feeds,
+  no `ygap`): **−0.0047, t=−0.50** (zero). Worse, the spec is structurally unsound — a *persistent* gap (`pcom_gap`
+  accumulator) in a *growth* equation drifts the consumption level without bound, so any noisy ~0 coefficient amplifies
+  into a spurious IRF (the +0.00957 silently **inflated** the commodity IRF with a phantom +push; the matched −0.0047
+  flipped it contractionary). **Set `lambda_toti = 0`** (channel absent — the honest, no-phantom value). PEER-A agrees:
+  household income `ynz` = labour + benefits, ToT excluded. (AU mining is ~foreign-owned + import-heavy, so the ToT
+  windfall leaks abroad rather than to household income.)
+- **Fiscal windfall is real but not recycled.** CIT-revenue gap on the commodity gap = **+0.24 (t=3.8)** — the windfall
+  genuinely accrues to the fiscal sector (PEER-A routes it to company tax on mining GOS). BUT AU **government spending
+  does not rise procyclically** with commodities (`dln_g`~commodity t=−1.1, **wrong-signed**) — the windfall is
+  saved/used for surpluses & tax-cuts, not procyclical spending. So there is **no estimable expansionary fiscal
+  recycling leg**; wiring one would be calibration, not estimation.
+- **Mining-profit→investment: already in the model** (full commodity pass-through `pi_Q_m` + the estimated mining-inv
+  ECM); adding more would double-count.
+
+**Honest commodity-IRF, phantom removed (`lambda_toti=0`, Dynare-verified):** BK n_exp=5; monetary −0.1102% @Q11
+(unchanged); recon 9.8e-14; commodity ln_Q **mixed/muted** — a small early dip (−0.067% @Q9, the policy/RER offset to
+commodity-driven inflation) then mildly positive via the slow mining-capacity build (+0.137% @Q36, +0.014% @Q200).
+**This supersedes the earlier "+0.18% expansionary" reading, which was partly the `lambda_toti` phantom.** The truthful
+result: a 10% commodity-price boom is roughly neutral-to-mildly-positive for AU GDP — domestic commodity transmission
+is genuinely weak/slow (foreign-owned & import-heavy mining, dead household income channel, fiscal saving) and the
+boom's CPI spike triggers a policy/exchange-rate offset.
+
+**Open question this raised (not the ToT-income channel — a separate lever):** the small early *contraction* is the
+Taylor rule tightening on commodity-driven (terms-of-trade/supply-side) headline inflation. If the policy rule should
+"look through" ToT inflation (respond to underlying, not headline), the early dip would shrink and the boom would read
+cleaner-expansionary — a legitimate **policy-reaction-function** refinement, distinct from (and not resolved by) the
+income channel.
+
+---
+
 ## Reference comparison
 
 **PEER-B** (Murphy et al., Treasury) — closest published AU multi-sector benchmark. Disaggregates

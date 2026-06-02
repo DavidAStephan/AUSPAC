@@ -1096,7 +1096,19 @@ w_ib_nm     = 0.79;     // non-mining share of business investment (=1-w_ib_m; P
 share_n_nm  = 0.98;     // non-mining-market share of employment
 share_n_m   = 0.02;     // mining share of employment
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
-lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
+lambda_toti = 0.0;      // ToT income effect on consumption: SET TO ZERO (channel absent). P3.7 (2026-06-02): the old
+                        // 0.00957 was a consumption-GAP-on-HP-gap coefficient mis-applied to this consumption-GROWTH
+                        // equation (conditioned on an endogenous ygap control). Re-estimated MATCHED (100*dln(au_
+                        // consumption) on the SAME AR(0.92) accumulator the model feeds, no ygap, data/pac_blocks/
+                        // estimate_tot_fiscal_channels.py) => -0.0047 (t=-0.50): STATISTICALLY ZERO. The spec is also
+                        // structurally unsound — a PERSISTENT gap (pcom_gap accumulator) in a GROWTH equation drifts the
+                        // consumption LEVEL without bound, so any noisy ~0 coefficient gets amplified into a spurious
+                        // IRF (the +0.00957 silently INFLATED the commodity IRF with a phantom +push; -0.0047 flipped it
+                        // contractionary). Honest value = 0 (channel dead) — removes the phantom and lets the commodity
+                        // IRF reflect the genuine channels. The ToT windfall accrues to mining profits (already in pi_Q_m
+                        // + the mining-inv ECM) and the FISCAL sector (CIT-revenue gap on commodity +0.24 t=3.8), but AU
+                        // govt spending does NOT recycle it procyclically (dln_g~commodity t=-1.1, wrong-signed) => no
+                        // clean expansionary demand leg (one would be calibration). PEER-A agrees: household income excludes ToT.
 n_q_m       = 0.2241;   // mining employment elasticity to mining VA. PROVENANCE CORRECTED (audit #10, 2026-06-02):
                         // labelled "AU OLS t=1.70" but no script produces 0.2241 — it is CALIBRATED (low, as mining
                         // is capital-intensive). Reporting-only: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC,
