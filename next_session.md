@@ -14,7 +14,7 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 
 ---
 
-## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (MID-FLIGHT, on a branch, BLOCKED on R3)**
+## 0. Current state (2026-06-02) — ⏯ RESUME AT PHASE 3, **P3.6 step 3 (R3 DIAGNOSED → it's really R1; the atomic h_pac regen is now provably required)**
 
 > ## ▶▶ START HERE — P3.6 is mid-flight on branch `phase3-p36-divergence-commit` (NOT on `main`)
 > **`main` is clean at P3.5** (`@48f04ac`; the model below describes `main`/P3.5). The P3.6 atomic divergence commit is
@@ -23,14 +23,30 @@ cleanup `7995ce7`; any LMD / Laplace number in old text is **historical**.
 > - ✅ **Step 2 — retire aggregate → sector composites** (`eabb965`): `pac_pQ/n/ib` retired, clones live off `yhat_nm`,
 >   `pQ_level`/`ln_n_level`/`ln_ib_level` are composites; deflators→`pQ_level_nm`. **VERIFIED:** BK `n_exp=5`,
 >   max|eig|=1.08707, 100bp trough −0.11195 @Q11, Q200 neutral +0.00126, GATE 2, reconciliation 3.1e-13, belief-consistent.
-> - ⛔ **Step 3 — demand bridge narrowing: BLOCKED on R3.** Narrowing `yhat_nm = yhat_nm(-1)+yhat_dom_nm` gives a **6th
->   explosive root** (`n_exp=6`). The `pv_yh` re-point and the `yhat_nmk/dw` decouple did **not** fix it (details +
->   diagnosis + the 3 things to try next in the **"⏳ P3.6 IMPLEMENTATION IN PROGRESS"** block below (search that title) — READ IT).
-> **First action next session:** check out the branch, re-run `check_bk` to confirm Groups 1+2 (`n_exp=5`), then re-apply
-> the Step-3 narrowing and do an **eigenvalue-MODE diagnosis** (inspect `oo_.dr` / the unstable eigenvector) to pin the
-> equation driving the 6th root — do **not** keep guessing fixes (R1 silent-corruption risk). The **"REMAINING EXECUTION (full recipe)"**
-> block below lists steps **a–g**: **a–c are the DONE Groups 1–2** (c = deflator routing, folded into Step 2);
-> **d** = the BLOCKED narrowing; **e** = C2 part-2, **f** = `pv_*` re-point, **g** = `sd_gap` + triple gate (all remain).
+> - 🔬 **Step 3 — narrowing REPRODUCED + R3 DIAGNOSED (2026-06-02; not committed; ALL cheap fixes ruled out).** Built a
+>   **validated** eigenvalue-MODE tool [`dynare/diag_eig_mode.m`](dynare/diag_eig_mode.m) (rebuilds the quadratic eigenproblem
+>   from Dynare 7.0's sparse Jacobian; recovers `oo_.dr.eigval`'s explosive set EXACTLY; maps each mode → top variable +
+>   equation loadings). Result: the narrowing gives **`n_exp=6`, max|eig|=1.073**; the **6th root is the wage / non-mining-
+>   investment / financial-accelerator nexus** (`ln_ib_level_nm`=1.0, `w_H`, `ib_gap`, `lev_nfc_gap`, `ph_gap`) riding
+>   **`pv_r_lh_gap`/`pv_i`** — **NOT** `pv_yh`, **NOT** `nmk/dw`, **NOT** the demand-accumulator/consumption channel the old
+>   text guessed (ALL DISPROVEN — that is exactly why the `pv_yh` re-point + `nmk/dw` decouple did nothing). Mechanism: the
+>   marginal real mode at **1.032** (jumper-paired, BK-OK in Groups 1+2) splits into an explosive **complex pair**.
+> - ⛔ **Cheap structural fixes RULED OUT** — 4 independent levers each still give `n_exp=6`: (i) lag the WHOLE bridge (not a
+>   contemporaneous simultaneity), (ii) zero `w_dnm_ib`, (iii) feed composite `dln_ib` not the clone, (iv) hard-detune `b3_ib`
+>   0.69→0.15. ⇒ NOT a tunable structural-gain artifact.
+> - 🎯 **ROOT CAUSE = R1 (belief inconsistency), not R3.** The aux belief-VARs encode `yhat_nm = lambda_q·yhat_nm(-1) − …`
+>   (**mean-reverting λ_q≈0.70**), but the realized law is a **unit-root accumulator** `yhat_nm = yhat_nm(-1) + yhat_dom_nm`.
+>   The frozen h_pac (computed against the λ_q belief) is what tames the accelerator; the narrowing moves realized `yhat_au`
+>   out from under that frozen damping. A *projection* inconsistency cannot be fixed by structural coefficients — so the
+>   narrowing **cannot** be BK-stable with the frozen h_pac. **VERDICT: the atomic fusion (narrowing + belief/h_pac regen) is
+>   MANDATORY — the governing rule, now DEMONSTRATED, not assumed.**
+> **First action next session = the atomic h_pac REGEN (no more cheap-fix hunting).** Crux to settle FIRST: the belief's
+> effective `yhat_nm` persistence (currently λ_q mean-reversion) must be **re-derived to match the narrowed accumulator**
+> before `pac.print` on the 8 families → write back → triple gate. **Verify every regen attempt** with `diag_eig_mode.m`: the
+> 6th root must vanish and the cluster drop back to the tamed **1.032**. The re-apply recipe (5 edits: `yhat_dom_nm` bridge,
+> `dln_ib_nm`, `w_dnm_*` params, narrowed `yhat_nm`, C2-part-2 `iad`) is in the 2026-06-02 transcript. ⚠ The **"⏳ P3.6
+> IMPLEMENTATION IN PROGRESS"** block below is **SUPERSEDED on the R3 diagnosis** (its demand-accumulator / consumption-weight
+> story is WRONG) — keep it only for the bridge weights `w_dnm_*` and the Group-1/2 verification numbers.
 
 **Model (this describes `main`/P3.5; the branch differs — see START HERE above):** [`dynare/au_pac.mod`](dynare/au_pac.mod)
 — self-contained, BK-stable: **`n_exp=5` explosive eigenvalues,
