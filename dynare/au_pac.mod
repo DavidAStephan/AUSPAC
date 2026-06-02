@@ -1351,11 +1351,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// I-O-bridge yhat_dom_nm. (The L2.A comment above describes yhat_nm's role, not yhat_au's.)
 	[blockname='',name='yhat_nm']
 	// P3.6 REDESIGN (additive narrowing): non-mining-market gap accumulates the STABLE aggregate demand
-	// yhat_dom MINUS the mining-specific demand (resource exports + mining investment). No ÷w_qn_nm
-	// renormalisation (=> no feedback amplification, BK-stable) and exports are SUBTRACTED not amplified
-	// (=> no IRF inversion). Mining terms are commodity/supply-driven (rate-insensitive), so the monetary
-	// IRF is preserved while a mining boom pulls non-mining up LESS (the MARTIN differentiation).
-	yhat_nm = yhat_nm(-1) + yhat_dom - w_x*w_x_res*dln_x_res - w_ib*w_ib_m*dln_ib_m + eps_q;
+	// yhat_dom MINUS the mining-specific demand. No ÷w_qn_nm renormalisation (=> no feedback amplification,
+	// BK-stable). Mining terms are commodity/supply-driven (rate-insensitive), so the monetary IRF is
+	// preserved while a mining boom pulls non-mining up LESS (the MARTIN differentiation).
+	// P3.7 FIX #1 (2026-06-02, audit INDUSTRY_SPLIT_AUDIT_2026-06-02.md): the resource-export term
+	// - w_x*w_x_res*dln_x_res was a ONE-SIDED phantom drag. dln_x_res (=eta_xm*dln_Q_m, supply-driven) is
+	// NOT in dln_x (b4_x retired) and NOT in yhat_dom, so subtracting it removed demand that was never
+	// added => a +10% commodity boom CONTRACTED GDP (ln_Q -0.44% @Q13) while C/IB/N rose (wrong sign for a
+	// commodity exporter). Mining VA reaches GDP via the SUPPLY side only — w_qn_m*ln_QN_m (capacity
+	// ratchet) + w_qn_m*q_m_gap (utilisation) — so the demand-side subtraction was double-removal. REMOVED.
+	// The mining-CAPEX term - w_ib*w_ib_m*dln_ib_m is KEPT: it correctly cancels the mining capex that
+	// yhat_dom's +w_ib*dln_ib carries via the post-P3.6 composite dln_ib (au_pac.mod:1257/1432).
+	// dln_x_res/dln_x_nonres remain as reporting-only decomposition. NB the channels that would make the
+	// boom STRONGLY expansionary (lambda_toti=0.00957 t=1.23; psi_qm=0.0199 t=0.94) are verbatim AU OLS and
+	// genuinely weak — robustness needs re-estimation (issue #3, ex-mining basis), not calibration.
+	yhat_nm = yhat_nm(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q;
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
@@ -1484,8 +1494,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Non-market public (nmk) and ownership-of-dwellings (dw) are DECOUPLED to their own exogenous
 	// statistical trends (FR-BDF treats dwellings as a separate trend; public-services potential is
 	// near-acyclical) — they no longer inherit market business-capital dynamics. var(eps_y_dw)~=0.
+	// P3.7 FIX #4 (2026-06-02, audit): strip mining at the FLOW weight w_ib_m, not the STOCK weight w_k_m.
+	// dln_k (au_pac.mod:1441) is a single PIM filter of the composite dln_ib, so mining enters dln_k at the
+	// investment-FLOW share w_ib_m=0.169. Subtracting it at the capital-STOCK share w_k_m=0.247 over-removed
+	// mining: the net coeff on mining-capital growth was (0.169-0.247)/0.753 = -0.104 (should be 0),
+	// leaking -0.104*alpha_nm*w_qn_nm = -0.022 into aggregate potential per unit mining-capital growth, so
+	// non-mining (and aggregate) POTENTIAL fell during a mining boom — backwards, and ln_QN_recon==ln_QN did
+	// NOT catch it (it holds by identical-weight construction regardless of dln_y_star_nm's contents). Using
+	// w_ib_m makes the non-mining coeff exactly 1 and the mining coeff 0 (a small transition-only residual
+	// from delta_k=0.0134 vs delta_k_m=0.0154 integrates to ~0).
 	[blockname='',name='dln_k_nm']
-	dln_k_nm = (dln_k - w_k_m * dln_k_m) / (1 - w_k_m);
+	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
 	dln_y_star_nm  = alpha_nm * dln_k_nm + (1 - alpha_nm) * dln_n_star_bar + dln_tfp;
 	[blockname='',name='dln_y_star_nmk']
@@ -1776,21 +1795,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy IAD (wp1044 Eq 106).  PHASE 3 P3.5 (C2 mining-capex import nexus): mining capex is
 	// import-heavy (LNG modules/equipment, I-O import content ~17%), so a mining-investment boom must
-	// leak into IMPORTS rather than be a pure domestic GDP gain. Add the mining-capex import content
-	// EXPLICITLY: + omega_m_imp*w_ib_m*dln_ib_m (=0.174*0.169*dln_ib_m ~ 0.0294*dln_ib_m). This raises
-	// the non-energy import absorption (and so dln_m_ne SR + the LR target via ln_d_iad_ne) when eps_ib_m
-	// fires. NB the de-double-count "switch dln_ib->dln_ib_nm" in the original P3.5 plan is DEFERRED to
-	// P3.6: in the current structure dln_ib is the demand-side business-investment PAC and does NOT carry
-	// mining-investment dynamics (dln_ib_m is a separate series feeding only mining capital — they are
-	// DISJOINT, not total=mining+nonmining), so there is no mining-capex import content already in this
-	// w_iad_ne_ib*dln_ib term to double-count; the residual switch would spuriously invert the sign
-	// (mining-inv boom -> imports FALL). It becomes valid once P3.6 makes aggregate dln_ib a composite.
+	// leak into IMPORTS rather than be a pure domestic GDP gain via the explicit term
+	// + omega_m_imp*w_ib_m*dln_ib_m (=0.174*0.169*dln_ib_m ~ 0.0294*dln_ib_m).
+	// P3.7 FIX #2 (2026-06-02, audit): de-double-count now APPLIED. The P3.5 comment claimed dln_ib was
+	// mining-free so the generic w_iad_ne_ib*dln_ib carried no mining-capex content — but P3.6 made
+	// ln_ib_level (au_pac.mod:1257) a composite, so dln_ib = w_ib_nm*Δln_ib_level_nm + w_ib_m*dln_ib_m DOES
+	// carry mining. Left uncorrected, mining capex was leaked at w_iad_ne_ib + omega_m_imp = 0.276+0.174 =
+	// 0.450 (2.59x the intended ~0.174). The non-mining-only flow (dln_ib - w_ib_m*dln_ib_m) =
+	// w_ib_nm*Δln_ib_level_nm carries the generic content; omega_m_imp*w_ib_m*dln_ib_m is the SOLE mining
+	// channel => mining capex now leaks at exactly 0.174. (P3.5's feared sign-inversion was for the renorm
+	// design; the additive subtraction here is safe.)
 	[blockname='',name='iad_ne']
-	iad =  w_iad_ne_c * dln_c + w_iad_ne_ib * dln_ib + w_iad_ne_ih * dln_ih + w_iad_ne_g * dln_g + w_iad_ne_x * dln_x + omega_m_imp * w_ib_m * dln_ib_m;
+	iad =  w_iad_ne_c * dln_c + w_iad_ne_ib * (dln_ib - w_ib_m * dln_ib_m) + w_iad_ne_ih * dln_ih + w_iad_ne_g * dln_g + w_iad_ne_x * dln_x + omega_m_imp * w_ib_m * dln_ib_m;
 
-	// Energy IAD (wp1044 Eq 107)
+	// Energy IAD (wp1044 Eq 107). P3.7 FIX #2: strip mining capex from the generic dln_ib term too —
+	// mining capex (capital equipment) has no ENERGY-good import content; its full import content is the
+	// omega_m_imp term in the non-energy IAD above.
 	[blockname='',name='iad_e']
-	iad_e =  w_iad_e_c * dln_c + w_iad_e_ib * dln_ib + w_iad_e_ih * dln_ih + w_iad_e_g * dln_g + w_iad_e_x * dln_x;
+	iad_e =  w_iad_e_c * dln_c + w_iad_e_ib * (dln_ib - w_ib_m * dln_ib_m) + w_iad_e_ih * dln_ih + w_iad_e_g * dln_g + w_iad_e_x * dln_x;
 
 	// Non-energy import level accumulator
 	[blockname='',name='ln_m_ne_level']
