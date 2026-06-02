@@ -864,8 +864,18 @@ h_pac_n_nm_var_u_gap_lag_1 = -0.0154940038706567;
 h_pac_n_nm_var_yhat_nm_lag_1 = 0.0401652225338707;
 h_pac_n_nm_var_q_m_gap_lag_1 = 0.0001219995633881;
 h_pac_n_nm_var_yhat_us_lag_1 = 0.0081991822411177;
-gamma_ulc_nm = 0.3488;   // (1-alpha_nm)*sigma_nm non-mining ULC passthrough (ces_2026_calibration_nm.mat)
-gamma_uck_nm = 0.1878;   // alpha_nm*sigma_nm non-mining user-cost passthrough
+// P3.7 audit #10 (2026-06-02): sigma_nm is now SECTOR-ESTIMATED, not the aggregate fallback. The
+// earlier non-mining labour-FOC gate-failed (sigma~0.12, DW=0.32) and fell back to sigma_ces=0.5366 —
+// but that was a DEFLATOR ARTIFACT: the FOC slope regressor used the aggregate GDP IPD, which carries
+// mining/commodity EXPORT-price swings (production-side) that do not belong in a non-mining-MARKET VA
+// deflator. Re-run with a DOMESTIC (export/ToT-free) deflator — ABS 5206 Domestic Final Demand IPD —
+// gives sigma_nm=0.545 (t=12.9, R^2=0.61, GATE-1a sigma-band PASS), GNE gives 0.558. See
+// data/estimate_ces_nm_deflator_retest.m / results_ces_nm_deflator_retest.txt. The fallback VALUE was
+// ~right (0.5366 vs 0.545); now it is data-justified for the sector. gamma's recomputed at sigma_nm=0.545,
+// alpha_nm=0.35. (gamma_ulc_nm/gamma_uck_nm are CONTEMPORANEOUS cost-push terms in pQ_level_nm, NOT in the
+// belief VAR, so no h_pac_pQ_nm regen needed — SS-invariant: dln_ulc=pibar_au & dln_uc_k=0 at SS.)
+gamma_ulc_nm = 0.3543;   // (1-alpha_nm)*sigma_nm = 0.65*0.545; non-mining ULC passthrough (sector-estimated, DFD-deflated)
+gamma_uck_nm = 0.1908;   // alpha_nm*sigma_nm = 0.35*0.545; non-mining user-cost passthrough
 rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
@@ -1052,7 +1062,10 @@ share_n_nm  = 0.98;     // non-mining-market share of employment
 share_n_m   = 0.02;     // mining share of employment
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.00957;  // ToT income effect on consumption (AU OLS, t=1.23 insig; verbatim — c-gap vs ToT gap)
-n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70; written back verbatim)
+n_q_m       = 0.2241;   // mining employment elasticity to mining VA. PROVENANCE CORRECTED (audit #10, 2026-06-02):
+                        // labelled "AU OLS t=1.70" but no script produces 0.2241 — it is CALIBRATED (low, as mining
+                        // is capital-intensive). Reporting-only: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC,
+                        // no IRF/identity impact. Could now be estimated on supply_data_sector (n_m vs Q_m) if wanted.
 alpha_pQm   = 1.0;      // mining VA deflator: full commodity pass-through (calibrated — world-price taker)
 rho_pQm     = 0.0;      // mining VA deflator persistence (calibrated 0 => pi_Q_m = dln_pcom, no domestic anchor)
 // lambda_hyst: long-run-neutrality switch on every "transitory gap integrated into a

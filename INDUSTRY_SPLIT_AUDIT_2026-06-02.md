@@ -220,6 +220,29 @@ an artifact of using the aggregate GDP IPD (not a sector VA deflator) as the slo
 **Fix:** relabel to actual provenance; optionally compute `alpha_nm` from non-mining GOS/VA and re-run
 the CES with an ex-mining VA deflator before trusting the `sigma_nm` rejection.
 
+**RESOLVED 2026-06-02 (the `sigma_nm` re-test — the substantive part).** ABS publishes quarterly industry
+GVA only in chain volume (no quarterly current-price industry GVA → no clean quarterly VA deflator), but
+the contamination the audit suspected is the mining/commodity EXPORT-price swing in the production-side GDP
+IPD. The expenditure-side **domestic** deflators (Domestic Final Demand / GNE) exclude exactly that export
+channel. Re-ran the labour-FOC `sigma` (`data/estimate_ces_nm_deflator_retest.m` →
+`results_ces_nm_deflator_retest.txt`) swapping only `log_PQ`:
+
+| `log_PQ` | σ(level) | t | DW | R² | σ(FD) |
+|---|---|---|---|---|---|
+| GDP IPD (baseline, contaminated) | 0.118 | 4.5 | 0.32 | 0.16 | 0.29 |
+| Domestic Final Demand | **0.545** | 12.9 | 0.39 | 0.61 | 0.77 |
+| Gross National Expenditure | **0.558** | 12.9 | 0.40 | 0.62 | 0.71 |
+
+**Verdict: the low `sigma_nm` was a DEFLATOR ARTIFACT.** With a domestic (export-free) deflator σ_nm jumps
+0.12→**~0.55** (R² 0.16→0.61, t=12.9), passing the GATE-1a σ-band — and ~0.545 ≈ the fallback 0.5366, so
+the fallback *value* was right; only its provenance was wrong. **Written back:** `sigma_nm=0.545` →
+`gamma_ulc_nm` 0.3488→**0.3543**, `gamma_uck_nm` 0.1878→**0.1908** (au_pac.mod:867-868). These are
+contemporaneous cost-push terms in `pQ_level_nm`, NOT in the belief VAR → **no `h_pac_pQ_nm` regen** needed;
+SS-invariant. Re-verified in Dynare 7.0: BK n_exp=5, max|eig|=1.08707, commodity +0.18%@Q13, monetary
+−0.1114%@Q11, recon 2.66e-14 — all unchanged (the <2% change is innocuous). `n_q_m` provenance corrected
+in-code (calibrated, not "AU OLS"; reporting-only). `alpha_nm=0.35` remains a calibrated prior (its comment
+already says so); computing it from non-mining GOS/VA is a minor optional follow-up.
+
 #### #11 [LOW] Orphaned I-O VA-content bridge weights
 `data/build_io_bridge.py:520-604`, `io_bridge_coefficients.csv:2-7`. Six VA-content routing weights
 (`w_nm_c=0.8168`, `w_nm_ib=0.6929`, `w_nm_ih`, `w_nm_g=0.886`, `w_nm_xnr=0.680`, `w_nm_m`) labelled
