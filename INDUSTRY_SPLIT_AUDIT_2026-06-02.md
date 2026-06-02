@@ -302,6 +302,37 @@ comments are stale, and the `project_additive_vs_renorm_narrowing` memory confla
 
 ---
 
+## Batch-3: structural commodity-magnitude levers — TESTED against AU data (2026-06-02, branch `audit-fix-batch3-structural-tests`)
+
+The peer AU models reference comparison suggested three structural levers that could strengthen the (now modest,
++0.19% post-#6) commodity IRF. Per the estimation-over-calibration rule these were treated as **hypotheses to
+test, not values to impose** (`data/pac_blocks/estimate_mining_structural_tests.py` →
+`results_mining_structural_tests.txt`). **Verdict: largely NOT supported on AU data → no model changes.**
+
+- **L1 — rate-sensitive mining investment (PEER-B Tobin's-q on the real long rate).** REJECTED. #6 already
+  found mining capex insensitive to the policy rate; re-tested against the **real 10y long rate** (the
+  cost-of-capital PEER-B uses): `real_i10_gap` coefficient **t=−0.76, insignificant**. AU mining capex is
+  commodity/global-driven, not domestic-rate-driven. `sigma_ibm=0` stands; **no change.**
+- **L2 — resource-export RER elasticity (`b_xres`).** Not warranted. After audit #1, `dln_x_res` is
+  reporting-only (it feeds the `dln_x_nonres` decomposition, not GDP), and AU resource-export *volumes* are
+  price-taker / capacity-bound (RER-insensitive short-run; the ToT effect is a *price/revenue* channel,
+  already in `lambda_toti`). Making `b_xres` bite would need a CET redesign of mining output. `b_xres=0`
+  retained. (A full volume-vs-TWI test needs the pre-2009 TWI splice — low value given the reporting-only status.)
+- **L3 — mineral-resource fixed factor (decreasing returns to mining capital).** Directionally supported but
+  not safely estimable simply. The mining VA–capital elasticity comes out **~0.10–0.16 ≪ 1** (consistent with
+  a binding fixed factor, the PEER-B design and the audit's `kappa_qk_m=1` critique) — BUT the estimate is
+  fragile: spurious levels regression (DW=0.3–0.6), a wrong-signed commodity control, and implausibly low vs
+  the 0.84 mining capital share. **Not written back.** A reliable value needs a structured mining production
+  function with the resource fixed factor made explicit (a genuine multi-session redesign) — flagged as the
+  priority future structural item.
+
+**Bottom line:** AU's resource sector really is commodity/supply-driven and rate/RER-insensitive, so the
+modest commodity IRF is the honest data-grounded magnitude — not an artifact to be "fixed" by importing PEER-B
+structure the AU data rejects. The one place data questions the design is the constant-returns `kappa_qk_m=1`
+(L3), which is the candidate for a future structured fixed-factor redesign.
+
+---
+
 ## Two findings the verifiers REFUTED (do NOT chase)
 
 - **Deflator composite `pQ_level` summing to 0.7188 is NOT a 28% under-statement bug** (`:1224`). The
