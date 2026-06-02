@@ -124,7 +124,37 @@ small, `w_qn_m=0.118`); the headline economic divergence will come from the STRU
 gate is easy at the belief level. **The atomic commit is now FULLY de-risked** (machinery + design + oracle + divergent
 h-vectors + bridge weights all green); remaining is pure execution.
 
-**REMAINING EXECUTION (the focused next session — ~100 delicate edits, BK-checked at each step; recipe):**
+**⏳ P3.6 IMPLEMENTATION IN PROGRESS (2026-06-02) — branch `phase3-p36-divergence-commit`, NOT merged; `main` still
+@`1d8465c`/P3.5.** Two of three steps DONE + verified on the branch; step 3 (demand narrowing) BLOCKED on R3.
+- **Step 1 — belief rewrite (commit `0eef3a5`).** The 5 LIVE belief-VARs (`aux_consumption`, `aux_housing_inv` + the 3
+  clones) rewritten to carry `yhat_nm`+`q_m_gap`; survivors `pac_c`/`pac_ih` discount the combination, clones' TARGET on
+  `yhat_nm`. Regen + writeback (5 `pac_expectation`s re-pointed `yhat_au(-1)`→`yhat_nm(-1)+q_m_gap(-1)`). BK `n_exp=5`,
+  trough −0.11315, Q200 +0.00136.
+- **Step 2 — retire aggregate → sector composites (commit `eabb965`).** `pac_pQ`/`pac_n`/`pac_ib` RETIRED; clones LIVE
+  (key off `yhat_nm`); `pQ_level=w_pq_nm·pQ_level_nm+w_pq_m·p_Qm_level`, `ln_n_level=share_n_nm·ln_n_level_nm+share_n_m·ln_N_m`,
+  `ln_ib_level=w_ib_nm·ln_ib_level_nm+w_ib_m·ln_ib_m_level`; NEW `p_Qm_level=p_Qm_level(-1)+pi_Q_m` (**not** `−pibar_au` —
+  `pi_Q_m` is already a deviation, SS=0); demand deflators + targets → `pQ_level_nm` (smooth), composite `pQ_level` → only
+  `piQ`/`ln_P`; retired `eps_pQ/n/ib`. Params `w_pq_nm=0.6022, w_pq_m=0.1166, w_ib_nm=0.831, share_n_nm=0.98, share_n_m=0.02`.
+  **VERIFIED:** BK `n_exp=5`, max|eig|=1.08707; trough **−0.11195 @Q11**; Q200 neutral **+0.00126**; GATE 2 (ratchet +1.3953,
+  564×); reconciliation 3.1e-13. Belief-consistent (`yhat_nmk_gap`/`yhat_dw_gap` still `= yhat_nm` ⇒ realized `yhat_au` =
+  `0.882·yhat_nm + 0.118·q_m_gap` MATCHES the belief combination). endo 238→226.
+- **⛔ Step 3 — demand bridge narrowing: BLOCKED on R3 (the anticipated blocking risk).** Narrowing
+  `yhat_nm = yhat_nm(-1) + yhat_dom_nm` (weights `w_dnm_c=0.7463, w_dnm_ib=0.1496, w_dnm_ih=0.0691, w_dnm_xnr=0.1375,
+  w_dnm_m=0.0657` = `w_j·w_nm_j/w_qn_nm`, G→non-market; + C2 part-2 `iad` arg `dln_ib_nm`) produces a **6th explosive root**
+  (`n_exp=6`, max|eig|≈1.073–1.081). **Two fixes did NOT resolve it:** (a) re-pointing `pv_yh` to `yhat_nm` (the documented
+  R3 fallback) — eigenvalues unchanged (the recursion eigenvalue is `1/beta_c` regardless of the discounted variable); (b)
+  decoupling `yhat_nmk_gap`/`yhat_dw_gap` to 0 — moved the root but didn't kill it, AND it changes `yhat_au`'s composition
+  (0.882→0.602 weight on `yhat_nm`) so it **violates belief-consistency** unless the belief combination is re-derived (R1).
+  **Diagnosis:** the demand-multiplier accumulator `yhat_nm=yhat_nm(-1)+yhat_dom_nm` goes explosive because the renormalised
+  `yhat_dom_nm` weights (÷`w_qn_nm`=÷0.602) inflate the contemporaneous feedback (esp. `w_dnm_c=0.7463` vs old `w_c=0.55`),
+  pushing the accumulator coefficient `1/(1−k)>1`. **NEEDS (next session):** (i) eigenvalue-MODE diagnosis (`oo_.dr` / the
+  unstable eigenvector) to pin the exact driving equation; (ii) co-derive the belief `yhat_au` combination to match whatever
+  `yhat_nmk_gap`/`yhat_dw_gap` decoupling is chosen (regen the h-vectors); (iii) tame the demand loop — likely the
+  `yhat_dom_nm` weights shouldn't be fully ÷`w_qn_nm` renormalised (the contemporaneous-feedback piece is the culprit), or
+  the consumption/investment contemporaneous response needs the sector split too. Then finish: `sd_gap`/`tau_prod_gap` +
+  triple gate. **To resume:** `git checkout phase3-p36-divergence-commit` (Groups 1+2 are there, verified).
+
+**REMAINING EXECUTION (full recipe; steps a–b DONE on the branch, c–g remain):**
 - **a. Belief rewrite (8 aux):** carry `yhat_nm`+`q_m_gap` (`q_m_gap = rho_qm·q_m_gap(-1)+psi_qm·dln_pcom(-1)+eps_q_m`),
   `yhat_au` = combination alias, policy/Phillips on the combination. **Targets:** `pac_c`/`pac_ih` (survivors) → combination;
   the 3 clones (`pac_*_nm`) → **`yhat_nm`** (this is the one diff from the oracle/belief-layer script, which put all on the
