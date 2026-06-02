@@ -130,10 +130,22 @@ included), and no non-mining-only series exists in `data/`. Verifiers downgraded
 "critical / 1.83× double-count" to provenance/fidelity (the production block responds via the
 non-mining gap `yhat_nm*b3_ib`, so it does not mechanically replay total investment). It remains a leg
 labelled `_nm` with total-GFCF adjustment dynamics and no non-mining series behind it.
-**Fix:** build a genuine ex-mining series (`au_gfcf_nondwelling − mining_investment_quarterly_cvm` on a
-common chain-volume base) and re-estimate `ln_ib_level_nm`; OR keep it as the TOTAL PAC and drop the
-`+w_ib_m*ln_ib_m_level` composite term — not both. **Enabled by decision Q2 (build the series). NOT in
-this commit batch — scheduled as the follow-on to #1/#2/#4.**
+**Fix:** build a genuine ex-mining series and re-estimate `ln_ib_level_nm`; OR keep it as the TOTAL PAC
+and drop the `+w_ib_m*ln_ib_m_level` composite term — not both. **Enabled by decision Q2 (build the series).**
+
+**RESOLVED 2026-06-02 (provenance).** Built a genuine ex-mining series:
+`data/build_nonmining_investment_quarterly.py` → `data/nonmining_investment_quarterly_cvm.csv` — non-mining-MARKET
+non-dwelling business GFCF (chain volume, 1987Q3–2025Q4, 154q). Annual benchmark = ABS 5204 T64 industry GFCF (sum of
+the 15 market industries, excl mining / public-services / dwellings); disaggregated by Denton-PFD with the ABS 5625
+"Non-Mining" capex indicator (annual constraint exact to 2e-16; indicator corr 0.955). Re-estimated the PAC on it
+(`data/pac_blocks/estimate_pac_business_inv_nm.m` → `results_business_inv_nm.txt`): **non-mining REJECTS the PAC
+restriction too** (R²=0.185, `beta_3` t=−0.57 insig, no valid χ root, b0/b1/b2 driven to explosive bounds). So the
+wp1044 Option-1 calibration is the correct fallback for the `_nm` clone — now validated on the RIGHT (ex-mining)
+series, not total GFCF. **`.mod` coefficients UNCHANGED** (comment-only update at the `ln_ib_level_nm` block; no Dynare
+re-run needed). Two findings spun off: (a) the ECM target `ib_hat` still loads on `yhat_au` not `yhat_nm` (audit #5);
+(b) the data mining flow-share of business GFCF is **~0.20** (FY19–23, from T64) vs the model's `w_ib_m=0.169`
+(open-Q #6) — `w_ib_m` looks ~low; changing it ripples through the composite, narrowing, import-nexus and the #4
+capital strip, so it needs its own re-verification before any change.
 
 #### #4 [HIGH] Stock-vs-flow share mismatch makes potential output fall in a mining boom
 **Where:** `au_pac.mod:1488` (dln_k_nm), `:1441` (dln_k from composite dln_ib), `:1490`/`:1559`;
