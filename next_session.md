@@ -93,9 +93,32 @@ combination-alias approach is sound — no state-on-RHS crash, h-vectors well-be
 oracle, collapse `q_m_gap` to `yhat_nm`'s law (then the split sums back to frozen); (c) each PAC target must load on the
 RIGHT gap — `_nm` clones → `yhat_nm`; non-cloned `pac_c`/`pac_ih` → the aggregate combination. Remaining P3.6 work (the
 2–4 session bulk): all-8 rewrite + writeback (resolve `_yhat_b_`/`_yhat_au_` naming), bridge narrowing, `pv_*` re-point,
-clone wiring, C2 part-2, `sd_gap`, triple gate. **OPEN DESIGN Q to resolve first:** do the aggregate `pac_pQ`/`pac_n`/
-`pac_ib` blocks STAY (with aggregate = sector composite) or get RETIRED in favour of the `_nm` clones + mining? (§2.2/§2.5
-imply the aggregate VA-price/employment/investment become composites of the non-mining clone + the mining block.)
+clone wiring, C2 part-2, `sd_gap`, triple gate.
+
+**✅ DESIGN Q RESOLVED + FULL ROUND-TRIP ORACLE PASSED (2026-06-02; aux-only, NOT committed — `main` still @`fec6e2f`/P3.5).**
+(1) **Aggregate-vs-clone — RETIRE → composite.** The 3 aggregate factor-demand PAC blocks `pac_pQ`/`pac_n`/`pac_ib` are
+**RETIRED**; the `_nm` clones become **live** (keyed off `yhat_nm`) and drive the non-mining levels, and the aggregate
+levels become **sector composites** (wiring traced from the live model):
+  - **VA price:** `pac_pQ_nm`→`pQ_level_nm` (non-mining "smooth markup" price) **replaces `pQ_level` in the 3 demand
+    deflators** (`p_C_star_level`:1376, `p_IB_star_level`:1383, `p_IH_star_level`:1390) **and PAC targets**; the aggregate
+    `pQ_level` becomes the commodity-contaminated composite `w_pq_nm·pQ_level_nm + w_pq_m·(cumsum pi_Q_m) + w_pq_nmk·(nmk)`
+    → report-only, feeds `piQ`:1408 + `ln_P`:1533 (GDP deflator). Needs a non-market VA-price trend `pi_Q_nmk`.
+  - **Employment:** `pac_n_nm`→`ln_n_level_nm`; aggregate `ln_n_level = share_n_nm·ln_n_level_nm + share_n_m·ln_N_m`
+    (`ln_N_m`:1485 exists) so `u_gap=−ln_n_level`:1591, `dln_n`:1420, `ln_N`:1524 use the composite. Need `share_n_m`(~0.02).
+  - **Business inv:** `pac_ib_nm`→`ln_ib_level_nm`; aggregate `ln_ib_level = w_ib_nm·ln_ib_level_nm + w_ib_m·ln_ib_m_level`
+    (`ln_ib_m_level`:1449 exists) so `dln_ib`:1414→`yhat_dom`/`dln_k` use the composite. C2 part-2: `iad` arg →
+    `dln_ib_nm`=`diff(ln_ib_level_nm)` (now non-disjoint ⇒ no longer backfires).
+  - **`pac_c`/`pac_ih` STAY aggregate** (households consume/build regardless of sector), discount `yhat_au` (combination),
+    use `pQ_level_nm` for their deflator. So "8 families": `pac_c`,`pac_ih` (aggregate) + 3 `_nm` clones are the LIVE 5;
+    `pac_pQ`/`pac_n`/`pac_ib` (aggregate) retired (re-printed only for the oracle below).
+(2) **Round-trip oracle — PASS (all 5 existing families).** Rewrote the 5 existing belief-VARs to the new structure
+(`yhat_nm`+`q_m_gap` states, `yhat_au`=`w_qn_m·q_m_gap+(1−w_qn_m)·yhat_nm` alias, policy+targets load on the aggregate
+combination), **fully collapsed** (`q_m_gap` follows `yhat_nm`'s = old `yhat_b` law). `pac.print` ran on all 5; verified:
+`h_yhat_nm + h_q_m_gap` reconstructs the frozen `yhat_au` entry to **1.0e-16** (split exactly proportional
+`w_qn_m`/`1−w_qn_m`), and **every other entry reproduces frozen to `0.00e+00`**. ⇒ the rewrite+regen+combination-alias
+machinery is verified end-to-end; flipping `q_m_gap` to its real mining AR (+ narrowing `yhat_nm`) then diverges the
+h-vectors as intended. **The atomic commit is now fully de-risked** — remaining is execution (economics flip + writeback +
+main-model composites/surgery + triple gate).
 
 **READ the**
 **"Phase 3 — sequenced roadmap"** section below — READ IT FIRST: the governing rule, the **atomic P3.6 divergence commit**
