@@ -1,5 +1,68 @@
 # next_session.md — AUSPAC single entry point (authoritative)
 
+**As of 2026-06-03 (`main`, FR-BDF pricing port merged) — the FR-BDF two-step ECM DEFLATOR SYSTEM with PERMANENT
+exchange-rate pass-through is COMPLETE and merged. Read §0.FRBDF immediately below; the §0.P3.7
+commodity-transmission diagnosis under it is still valid CONTEXT, but its "FX→CPI ≈ 0" finding is now SUPERSEDED
+(the pass-through is fixed in the model).**
+
+---
+
+## 0.FRBDF — FR-BDF pricing port COMPLETE (2026-06-03)
+
+> ## ▶▶ START HERE. The low FX→price pass-through diagnosed in §0.P3.7 is now FIXED. All 8 deflators are FR-BDF
+> two-step ECMs; a permanent FX move passes through **permanently** to prices, while **BK (`n_exp=5`,
+> max|eig|≈1.0873) and Q200 monetary neutrality** are preserved throughout.
+>
+> **Commits on `main`:** `b44c418` (P-C), `0ca6280` (P-A), `b451887` (P-D), `8c58c18` (P-B/E/G), merge `1a33255`;
+> `0683fb1` (P-F), merge `1ad4f24`; `9ce6c13` (b_ECM_pc follow-up). Full plan: `~/.claude/plans/cuddly-conjuring-dawn.md`.
+>
+> ### What changed (each Dynare-verified)
+> - **P-C** — FX-bearing price **LEVEL** infrastructure (the thing AUSPAC's gap model lacked): random-walk
+>   `pcm_aud_level` / `e_level` / `p_oil_aud_level` **off the gap manifold** (idiom of `ln_P_star`), driven by
+>   `eps_pcm_f`/`eps_e_perm` **orthogonal to `eps_i`** (so the permanent FX channel never moves under a monetary
+>   shock ⇒ Q200 neutrality holds). They enter ONLY ECM cointegrating-target *differences* (stationary) — never a
+>   jumper/gap/belief-VAR RHS ⇒ `n_exp` stays 5.
+> - **P-A** — activated the (previously dead) `pi_c` consumption-deflator ECM toward `p_C_star` (`omega_pc=0.23`).
+>   `b_ECM_pc` AU-estimated **0.089** (t=9.6; was wp1044 0.07; `estimate_consumption_deflator_ecm.m`). AU Step-1
+>   import weight 0.20 ≈ 0.23 ⇒ AU validates the FR-BDF consumption-deflator import weight.
+> - **P-D** — non-energy import two-step ECM (`estimate_import_price_ecm.m`): target `0.44*pQ_level_nm +
+>   0.56*pcm_aud_level`; short-run `b_sr_pm=0.55` (t=−15) + ECM `b_ECM_pm_ne=0.026` (t=−2.3). **Replaced the
+>   perverse flow `beta_pm_ne*s_gap`** (the contemporaneous OLS −8.59 pathology).
+> - **P-B / P-E / P-G** — energy import ECM onto oil-in-AUD (`p_oil_aud_level`); export ECM onto commodity-in-AUD
+>   (`estimate_export_price_ecm.m`); mechanical govt deflator (FR-BDF Eq 92, `0.54*(pi_w−dln_prod)+0.46*pibar_au`).
+> - **P-F** — VA-price↔real-RER closure as a **BACKWARD ECM term** `theta_rer=0.0067` (t=5.0;
+>   `estimate_va_price_rer_ecm.m`) added to `pQ_level_nm`: `+theta_rer*(pcm_aud_level(-1)−pQ_level_nm(-1))`. It
+>   **bypasses `piQ_hat` and the belief VAR**, so **NO 8-family `pac.print` regen and NO 6th explosive root** (the
+>   documented P3.6 danger avoided). The FR-BDF "real RER pins the VA-price level" closure, the low-risk way.
+>
+> ### Verified results
+> **Permanent FX pass-through** (`eps_e_perm` +1pp depreciation, @Q200): import **+0.56**, energy **+0.80**, export
+> **+0.68**, VA **+0.025**, consumer **+0.15** price levels — all permanent; `ln_Q` & `s_gap` revert (real-neutral).
+> **Monetary** 100bp: `ln_Q` trough ≈ **−0.115% @Q10**, CPI `pi_au` ≈ **−0.024%** (was a broken −0.003%); Q200≈0.
+>
+> ### ★ KEY FINDING (refines the §0.P3.7 diagnosis)
+> **AU exchange-rate pass-through is FAST and near-COMPLETE *at the border*** (import short-run 0.55 / long-run
+> 0.56; energy & export commodity-driven), and it is **only at the consumer level that pass-through is low** (the
+> 0.23 import weight in `pi_c`, AU-validated). So §0.P3.7's "FX→CPI ≈ 0" was a *downstream-of-the-border*
+> phenomenon — the model now carries it correctly (permanent FX→CPI ≈ 0.15). **For the commodity-boom story:** a
+> boom's AUD appreciation now DOES pass through to cheaper imports/consumer prices, so the disinflation/real-income
+> channel is partially restored — but the household real-income gain is still muted by `lambda_toti=0` (dead
+> ToT-income channel) + ~80%-foreign-owned mining (those §0.P3.7 conclusions stand).
+>
+> ### Design lesson (reusable) & open items
+> The FR-BDF *level-cointegration* deflator architecture fits AUSPAC's *gap* model by carrying FX-bearing price
+> LEVELS as backward random-walk accumulators off the gap manifold (like `ln_P_star`), entering only ECM target
+> differences. Permanent pass-through and monetary neutrality coexist because the permanent FX channel is
+> orthogonal to `eps_i`. **OPEN:** (1) the paper is still single-sector AND now also needs the FR-BDF-pricing
+> rewrite; (2) optional P-F belief-consistency upgrade (route RER into `piQ_hat` + regen ONLY the `pQ_nm` h-family)
+> — deferred, low value over the backward-ECM version; (3) the cointegration EG-ADFs are borderline (the ~55-yr
+> foreign-price trend), so the LR weights are FR-BDF-anchored where AU can't separate them — the ECM *speeds* and
+> *short-run* pass-throughs ARE AU-estimated and strongly significant. New scripts under `data/pac_blocks/`:
+> `estimate_import_price_ecm.m`, `estimate_export_price_ecm.m`, `estimate_va_price_rer_ecm.m`,
+> `estimate_consumption_deflator_ecm.m`.
+
+---
+
 **As of 2026-06-02 LATE (`main` @ `94496d0`) — P3.7 AUDIT + COMMODITY-TRANSMISSION DIAGNOSIS complete; read §0.P3.7 immediately below (the P3.6 `## 0` block further down is now HISTORICAL).** This is the ONE file to read first next
 session. The repo was consolidated on 2026-06-01: every standalone status/design/audit markdown was folded into this
 file or moved to [`archive/`](archive/) (recover any of it via git — see the Archive index near the end). Everything
