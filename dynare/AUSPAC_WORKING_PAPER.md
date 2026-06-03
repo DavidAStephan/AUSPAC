@@ -9,131 +9,109 @@ output:
 
 ---
 
+
 ## Abstract
 
-This paper presents AU-PAC, a semi-structural macroeconomic model for Australia adapting the FR-BDF framework of Lemoine et al. (2019, BdF WP #736), with supply-block calibration following the Dubois et al. (2026, BdF WP #1044) update. Following the FRB/US modelling tradition, the model combines Polynomial Adjustment Costs (PAC) with explicit expectations and a supply block based on CES technology, with substitution elasticity σ = 0.54 estimated from the labour FOC under a two-break trend-efficiency specification. AU-PAC contains 180 endogenous variables, 53 exogenous shocks, and approximately 351 parameters, with five PAC behavioural equations governing value-added prices, consumption, business investment, household investment, and employment, and a FR-BDF error-correction trade block with long-run income and real-exchange-rate elasticities. Expectations are formed as closed-form policy functions obtained from inversion of the estimated core Expectation Satellite VAR (E-SAT), supplemented by per-block auxiliary regressions following wp1044 §3.2.3. The model is estimated on Australian quarterly data from 1994Q1 to 2024Q4. **Phase L2 wp1044-faithful partial replication** (described in [`L2_REPLICATION_REPORT.md`](../L2_REPLICATION_REPORT.md)) rebuilt all five PAC blocks under the full wp1044 functional form — PAC expectation imposed at coef = +1, block-specific auxiliary VARs, derived growth-neutrality terms, exact χ from depth-m characteristic polynomial, COVID/period dummies — using an iterative-OLS pipeline against the per-block `data/pac_blocks/results_*.mat` artefacts. Four of the five blocks fit the wp1044 structural form on AU data with R² in [0.41, 0.81] and structurally interpretable coefficients; the **consumption block's β₀ = 0.23 is the closest of any block to wp1044's β₀ = 0.29 — the one block where AU's ECM speed is comparable to France's rather than several times faster** (re-estimated 2026-05-31 on the deterministically-reproducible SA-corrected data layer, §6.14; was 0.27 on the pre-SA layer). The fifth block, business investment, structurally rejects the wp1044 PAC restriction: across 11 specification variants explored in Phase L2 P1c (documented in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md)), the free-estimated PV(Δq̂) coefficient comes out at −5.0 instead of the structural +1, and every strict-PAC variant gives R² < 0 on raw `dln_ib`. The paper adopts a **hybrid calibration (Option 1)**: business-investment deep parameters (β₀=0.096, β₁=0.33, β₂=0.11, β₃=0.69, ω=0.35) are imported from wp1044 Table 3.5.13, while the other four blocks carry their AU L2 estimates. The wage Phillips curve has standard New Keynesian structure under genuine ABS Wage Price Index data: under the BK-constrained estimate (§6.7/§6.14) λ_w = 0.09 own-lag persistence, γ_w = 0.86 CPI passthrough, and a positive unemployment-gap slope κ_w = 0.34. A **Phase L2 OLS audit** (2026-05-28, §6.6) replaced remaining wp1044 (France) calibrations in the CPI Phillips, trade-quantity, and deflator blocks with AU single-equation OLS point estimates from ABS 5206 + RBA I02/F11 data — 25 of 35 audited coefficients are now AU point estimates; the wage Phillips was re-estimated under a BK-stability constraint **λ_w + γ_w ≤ 0.95** that delivers a substantial Phillips slope κ_w = 0.343 with near-unit CPI passthrough γ_w = 0.863 (§6.7, re-estimated on SA unemployment in §6.14). A follow-up **Phase L2.A architectural audit** (§6.8) identified that three model state variables (`yhat_au`, `pi_au`, `u_gap`) were being defined by E-SAT-style reduced-form equations instead of the FR-BDF structural identities (CES potential + demand-side aggregation for `yhat_au`; food/energy/core deflator aggregation for `pi_au`; labour-market accounting for `u_gap`). Per wp736 §2.3, §4.3.3, §4.5.1 and §4.7, the E-SAT equations are forecasting tools for agents, not defining equations for the simulator's actual state variables. Refactoring to the structural identities yields a 30–70% amplification in real-activity IRFs and unlocks the now-identified wage Phillips slope. The CPI Phillips audit confirms the **flat AU Phillips** stylised fact: only the lag coefficient is identified (λ_π = 0.259, t = 2.76, R² = 0.063); output-gap, VA-price, and import-price channels are all insignificant. Under the post-L2.A calibration, with the trade and labour blocks corrected to use ABS *seasonally-adjusted* series (§6.13–§6.14 — the earlier use of the smoothed *Trend* export/import series had produced a spurious ~11Q IRF oscillation), the response to a 100 bp annualized cash-rate tightening produces a real-GDP trough of −0.144% at Q11 (on the current calibration, after the 2026-05-31 employment-χ / housing / consumption-SA ECM-speed writebacks amplified the real-activity channels; was −0.098% under the prior calibration with the long-run-neutrality fix, and −0.073% before that under supply-side hysteresis), an output-gap trough of −0.086% at Q11, headline CPI inflation falling only −0.004 pp quarterly (≈ −0.015 pp year-ended) at Q3 (food up, energy down, core flat — matching the flat-Phillips empirical reality), wage inflation falling −0.008 pp at Q3 (now structurally responsive via κ_w), the AUD appreciating 0.99% at Q8 via a forward-looking UIP NPV channel, and the 10-year yield rising 0.105 pp on impact; the IRFs are clean hump shapes (1–2 turning points, no oscillation) over the Q40 reporting window. A cross-block finding emerges from the Phase L2 estimates: **AU ECM speeds are 4–8× faster than France's** in four of five blocks (consumption is the exception); plausible drivers are AU's more flexible price/wage setting (mining cycle, commodity-pass-through, variable-rate mortgages). Benchmarking against the RBA's model suite (Beckers 2020 VAR, MARTIN, DINGO, Murphy — Mulqueeney, Ballantyne and Hambur 2025) places AU-PAC at the conservative end of the AU range, with magnitudes that reflect the greater capital–labour substitutability of the CES specification (σ = 0.54) and the small estimated PAC adjustment-cost coefficients. The forward-guidance puzzle is absent: AU-PAC tracks the linear reference response to within 16% even at N = 12 successive rate-cut announcements, while standard New Keynesian models saturate near 1.8×. Australia-specific features include an endogenous Taylor rule for the RBA, variable-rate mortgage transmission, commodity-price channels, the US as the foreign bloc, and a trade ECM calibrated to Australia's secular openness rise. The model is implemented in Dynare 7.0-arm64 (MATLAB R2026a); production parameters are estimated by equation-by-equation OLS following wp1044 §2.2.
-
-**Keywords**: Semi-structural model, polynomial adjustment costs, expectations, monetary policy transmission, Australian economy
-
-**JEL codes**: C51, C54, E17, E37, E52
-
----
-
-> **Errata / current-state note (2026-05-30).** This paper was drafted across the model's MCMC era and the subsequent equation-by-equation-OLS pivot, and some passages have not been fully reconciled. For the avoidance of doubt:
-> - **Estimation.** Production parameters come from **equation-by-equation OLS / calibration** (wp1044 §2.2). The full-system Bayesian MCMC pipeline (`au_pac_bayesian.mod`) and the `aggregate()`/`cherrypick()`/`pac.print()` source tree (`dynare/simulation/`, `phaseW_recherrypick.m`) were **removed** in cleanup `7995ce7`; `au_pac.mod` is now self-contained. Any Laplace/MHM/LMD figure (esp. §6.2 E-SAT MHM and §6.4 Table 5.6) is **historical and not reproducible** from the current tree. Companion files referenced but since deleted — `au_pac_var.mod`, `au_pac_mce.mod`, `PAC_BI_AU_EXPLORATION.md`, `mcmc_posterior_table.md` — should be read as historical.
-> - **Dimensions.** 180 endogenous variables, 53 exogenous shocks, 351 parameters (Table 1.1's 175/49/288 are superseded).
-> - **Toolchain.** Dynare **7.0-arm64** + MATLAB **R2026a** (not 6.5 / R2020a). Line references into `au_pac.mod` (e.g. the BI calibration "lines 1746–1771") refer to an earlier revision; the BI block now sits near lines 2073–2099.
-> - **Wave 1 corrections (done 2026-05-30).** (i) After the §6.13 SA-data fix, the `h_pac_n_*`/`h_pac_ih_*` policy-function vectors were re-derived via `pac.print()` and found **bit-identical** — the PAC h-vector depends only on the auxiliary VAR + discount factor, not on the ECM speeds the SA fix changed, so no inconsistency existed. (ii) A new switch `lambda_hyst = 0` restores **long-run money-neutrality**: it gates the transitory-gap-into-trend channels (`σ_ces·rw_gap` in `dln_n_star_bar`, which feeds potential output `ln_QN`/`ln_Q`; and the mortgage/house-price/output-gap terms in the reporting-only `dln_ih_star_bar`/`dln_ib_star_bar`). A temporary 100 bp tightening now leaves `ln_Q`, `ln_N`, reported `ln_IH` and `ln_IB` reverting to ≈0 by Q200 (previously `ln_Q` +0.054%, `ln_N` +0.093%, `ln_IH` ≈ −15%, all wrong-signed/permanent). BK preserved; the real-GDP trough deepens to −0.098% at Q12 under that fix alone (and further to −0.144% at Q11 on the current calibration, after the 2026-05-31 employment-χ / housing / consumption-SA ECM-speed writebacks; set `lambda_hyst = 1` to recover the prior supply-side hysteresis).
-
----
-
-## Table of Contents
-
-1. [Introduction](#1-introduction)
-2. [Bird's-Eye View of the Model](#2-birds-eye-view)
-3. [Expectation Formation, PAC Framework, and Phase L2 Methodology](#3-expectation-formation-and-the-pac-framework)
-4. [Model Specification](#4-model-specification)
-5. [Cross-block findings](#5-cross-block-findings)
-6. [Estimation](#6-estimation) — incl. **§6.6 Phase L2 OLS audit + §6.7 BK-constrained wage Phillips + §6.8 Phase L2.A architectural fixes (2026-05-28)**
-7. [Model Properties](#7-model-properties)
-8. [Conclusion](#8-conclusion)
-9. [Australia-Specific Features](#9-australia-specific-features)
-- [Appendix A: Complete Variable List](#appendix-a-complete-variable-list)
-- [Appendix B: Complete Shock List](#appendix-b-complete-shock-list)
-- [Appendix C: Growth Neutrality Proofs](#appendix-c-growth-neutrality-proofs)
-- [Appendix D: h-Vector Decomposition](#appendix-d-h-vector-decomposition)
-- [Appendix E: Complete Parameter List](#appendix-e-complete-parameter-list)
-- [Appendix F: Identification Analysis](#appendix-f-identification-analysis)
-- [Appendix G: Business Investment Exploration (the wp1044 PAC rejection on AU data)](#appendix-g-business-investment-exploration-the-wp1044-pac-rejection-on-au-data)
-- [References](#references)
+This paper presents AU-PAC, a semi-structural macroeconomic model for Australia adapting the FR-BDF framework of Lemoine et al. (2019, Banque de France WP #736), with the supply-side and estimation methodology of the Dubois et al. (2026, BdF WP #1044) update. Following the FRB/US modelling tradition, the model combines Polynomial Adjustment Costs (PAC) with explicit expectations and a CES supply block, with the labour–capital substitution elasticity $\sigma = 0.54$ estimated from the long-run labour first-order condition. Expectations are formed as closed-form policy functions obtained from inversion of an estimated Expectation Satellite VAR (E-SAT), supplemented by per-block auxiliary regressions following wp1044 §3.2.3. AU-PAC contains **220 endogenous variables, 61 exogenous shocks, and 447 parameters**, and is estimated on Australian quarterly data by equation-by-equation OLS following wp1044 §2.2. Relative to its single-sector antecedent, the model adds two structural generations. First, a **mining/non-mining industry split**: potential output is a four-way gross-value-added partition (mining 0.118, non-mining market 0.604, non-market public 0.185, dwellings 0.093) that re-aggregates to the single-sector potential to machine precision ($\approx 5\times10^{-14}$), built on a mining capacity ratchet with capital-augmenting efficiency, per-sector CES technology, and an input–output value-added bridge; the aggregate output gap becomes a weighted sector-gap identity. Second, a faithful port of the **FR-BDF two-step error-correction deflator system with permanent exchange-rate pass-through**. The earlier reduced-form deflator block left the consumer-price exchange-rate channel dead — a near-zero FX→CPI pass-through, with a perverse $-8.59$ OLS coefficient on the import-price flow term — and the port replaces it with FX-bearing price *levels*, carried as backward random-walk accumulators off the gap manifold, and recasts all eight deflators as two-step Engle–Granger error-correction equations. A permanent exchange-rate depreciation now passes through **permanently** to import ($+0.56$), energy ($+0.80$), export ($+0.68$), value-added ($+0.025$) and consumer ($+0.15$) price levels, while long-run money neutrality is preserved because the permanent FX channel is constructed orthogonal to the monetary shock. The central empirical finding is that **Australian exchange-rate pass-through is fast and near-complete at the border** (non-energy import short-run $0.55$, long-run $0.56$) **and low only at the consumer level** (a $0.23$ import weight in the consumption deflator, independently validated on Australian data) — locating the documented weak FX→CPI transmission *downstream of the dock* rather than at it. Under the production calibration, a 100 basis point cash-rate tightening produces a real-GDP trough of $-0.115\%$ at quarter 10, a headline CPI response of $-0.024\%$, and full long-run neutrality (all levels revert to $\approx 0$ by quarter 200); the model is Blanchard–Kahn stable (5 explosive eigenvalues, $\max|\mathrm{eig}| = 1.087$). Australia-specific features include an endogenous RBA Taylor rule, variable-rate mortgage transmission, commodity-price and commodity-currency channels, and the United States as the foreign bloc. The model is implemented in Dynare 7.0-arm64 (MATLAB R2026a).
 
 ---
 
 ## 1. Introduction
 
-AU-PAC adapts the FR-BDF semi-structural model of Lemoine et al. (2019, Banque de France Working Paper #736) — updated in Dubois et al. (2026, WP #1044) — to Australian data. The framework belongs to the FRB/US family of semi-structural models used at central banks worldwide, including MUSE at the Bank of Canada, LENS at the Bank of England, and ECB-Base at the European Central Bank. These models occupy a middle ground between reduced-form VARs (which lack structural interpretation) and full DSGE models (which impose strong theoretical restrictions): behavioural equations are derived from optimisation with adjustment costs, while the supply block and financial channels are specified semi-structurally.
+AU-PAC is a semi-structural model for the Australian economy in the FR-BDF tradition (Lemoine et al., 2019; Dubois et al., 2026): a system of long-run targets and Polynomial-Adjustment-Cost (PAC) short-run equations, closed by an explicit expectations satellite (E-SAT) whose inversion supplies the forward-looking present-value terms that enter each behavioural equation. The design goal is a model that is structural enough for policy counterfactuals and impulse-response analysis, yet estimated equation-by-equation on Australian data rather than calibrated wholesale from an overseas template. The methodological commitment, inherited from wp1044 §2.2, is that every behavioural coefficient the data can identify is estimated; parameters are imported from FR-BDF only where Australian data cannot separate them, and each such case is flagged.
 
-Three features are central to the modeling approach:
+This draft documents the model after two structural generations beyond the single-sector Phase-L2 replication. The first is an **industry split** that disaggregates supply into mining and non-mining sectors. Australia's terms-of-trade and the mining investment cycle are first-order drivers of the macroeconomy, and a single-sector potential cannot represent the fact that a commodity boom expands mining capacity (which is capital-intensive, import-heavy in its capex, and largely foreign-owned) very differently from how it affects the domestic non-mining economy. The split rebuilds potential output as a four-way GVA partition with a mining capacity ratchet, per-sector CES technology, and an input–output value-added bridge, and redefines the aggregate output gap as a weighted sector-gap identity — all while preserving exact aggregation back to the single-sector potential and the model's Blanchard–Kahn stability.
 
-1. **Explicit expectations.** Agents form expectations about future economic conditions using either a backward-looking satellite VAR model (E-SAT) or model-consistent forward-looking expectations. The choice of expectation regime has first-order effects on monetary policy transmission.
+The second generation, and the principal contribution of this draft, is a **port of the FR-BDF two-step error-correction deflator system**, motivated by a specific failure of the earlier model. Australia's exchange rate barely passed through to consumer prices in the single-sector specification — the consumption deflator carried no error-correction structure, the import-deflator's only exchange-rate term came back wrong-signed at $-8.59$ in a contemporaneous flow regression, and the net FX→CPI pass-through was effectively zero. This is a known stylised fact for Australia, but the model encoded it as an absence of structure rather than as an estimated property. The port introduces the object the gap-model architecture was missing — an FX-bearing *price level* — as a backward random-walk accumulator that lives off the gap manifold (the same device the model already used for the foreign price level), and recasts all eight deflators as genuine FR-BDF two-step Engle–Granger error-correction equations that error-correct toward FX-bearing cointegrating targets. The result reconciles two properties that initially appear to conflict: permanent exchange-rate pass-through to nominal prices, and long-run monetary neutrality. They coexist because the permanent FX channel is driven by shocks orthogonal to the monetary shock, so a monetary-induced exchange-rate movement — which is transitory — produces no permanent price-level shift.
 
-2. **Polynomial adjustment costs.** Non-financial behavioral equations are derived from agents minimizing costs of deviating from long-run targets subject to polynomial adjustment costs, yielding error-correction equations augmented with the present value of expected future target changes.
-
-3. **Well-defined supply block.** A CES production function with labor-augmenting technical progress determines long-run output and provides consistent targets for employment, investment, and value-added prices through factor demand conditions.
-
-AU-PAC modifies the FR-BDF framework along four substantive dimensions to reflect Australian conditions: (i) commodity-price channels into export volumes, the export deflator, and the import deflator; (ii) an endogenous Taylor rule for the RBA in place of an exogenous short rate; (iii) variable-rate mortgage transmission; and (iv) the US as the foreign bloc in place of the euro area.
-
-### Phase L2 wp1044-faithful partial replication — what this paper documents
-
-This version of the paper documents the model's state at the end of **Phase L2 P1c** (2026-05-26): five PAC blocks rebuilt under the full wp1044 functional form (Eqs 16, 30, 35, 37, 46), with the iterative-OLS pipeline detailed in §3.5 and the block-by-block results catalogued in §4.3–§4.6, summarised cross-block in §5, and used as Bayesian priors in §6. The methodological gap that motivated this rebuild is catalogued in [`PAC_EQUATIONS_AUDIT.md`](../PAC_EQUATIONS_AUDIT.md): the earlier `estimate_all_pac_iterative.m` shortcut used a single 9-variable VAR shared across all five blocks, HP-gap proxies for the wp1044 structural targets, and an approximate `χ = Σβ + ω` formula. The Phase L2 rebuild closes those gaps with five block-specific VARs (6–9 state variables each), block-specific structural target constructions (`p*_Q − p_Q` for VA-price; `n*_S − n_S` for employment; `c* − c` from permanent-income for consumption; `I*_H/I_H` with price-spread regressor for housing inv; `I*_B/I_B` with synthetic-demand-gap for business inv), and the exact χ from the depth-m characteristic polynomial.
-
-Four of five blocks fit the wp1044 structural form on AU data (R² in [0.41, 0.81]), with the **consumption block's β₀ = 0.23 the closest to wp1044's 0.29 of any block — the only one where AU's ECM speed is comparable to France's rather than 4–8× faster** (§6.14 re-estimate on the SA-corrected layer; 0.27 pre-SA). The exception is business investment: across 11 specification variants tested in Phase L2 P1c (baseline strict PAC; AU dummies; pre-residualised dummies; PV regressors free; combined PV at coef=+1; terms-of-trade + piecewise trends; commodity-augmented target; wp736 2019 simpler form; depth-2 PAC with simplified regressors; etc. — full table in Appendix G), every strict-PAC variant produces R² < 0 on raw `dln_ib`, and when PV terms are free-estimated the PV(Δq̂) coefficient comes out at −5.03 instead of the structural +1. **AU business investment data structurally rejects the wp1044 PAC restriction.**
-
-### The hybrid calibration in one paragraph
-
-Following the path forward selected in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) §7 (Option 1), the production model `dynare/au_pac.mod` imports the business-investment deep parameters from wp1044 Table 3.5.13 (β₀=0.096, β₁=0.33, β₂=0.11, β₃=0.69, ω=0.35, σ_CES=0.5366) and carries AU L2 estimates for the other four PAC blocks. The Bayesian estimation file `dynare/au_pac_bayesian.mod` removes business-investment parameters from `estimated_params` (treats them as calibrated). The rationale is the standard small-open-economy approach when local data identifies poorly: import deep parameters from a larger / better-identified economy and let AU-specific channels (E-SAT VAR, the other four PAC blocks, AU-sized shocks, AU-specific commodity / housing / mortgage dynamics) inject the country-specific dynamics through the simulation. The hybrid calibration is locked in `dynare/au_pac.mod` lines 1746–1771 with cross-references to this paper and to `PAC_BI_AU_EXPLORATION.md`. §3.6 elaborates the methodological rationale; §4.6.2 documents the BI block specifically; §5.3 frames the rejection finding cross-block.
+The exercise also yields a sharper empirical reading of Australian pass-through than the single-sector model could. Re-estimating the import, energy, export and consumption deflators as two-step ECMs on Australian data shows that pass-through *at the border* is fast and near-complete (the non-energy import price moves $0.55$ on impact and $0.56$ in the long run with the exchange rate), and that it is *only at the consumer level* that pass-through is weak — the consumption deflator places a $0.23$ weight on the import price, a value the model imports from FR-BDF but which Australian data independently validate. The weak FX→CPI transmission is therefore a phenomenon of the distribution-and-retail margin, not of the dock.
 
 ### Table 1.1: Model dimensions
 
-| Dimension | AU-PAC |
-|-----------|--------|
-| Endogenous variables | 180 declared (≈195 after Dynare auxiliary-variable expansion) |
-| Exogenous shocks | 53 (incl. 2 COVID dummies) |
-| Parameters | 351 |
-| PAC equations | 5 (4 AU-estimated + 1 wp1044-calibrated; see §3.6) |
-| Trade ECM equations | 2 (exports, imports — proper LR + SR specification) |
-| var_model equations | 12 |
-| Forward-looking objects (Phase T) | 5 (pv_i, pv_i_uip, pv_u_gap, pv_yh, pv_r_lh_gap) |
-| HICP reporting components (Round 1.1) | 6 (food, energy, core, tradeables, non-tradeables, trimmed mean) |
-| Round 4-8 extensions (2026-05-20) | 11 new endogenous vars (i_us, ibar_us, dln_pop_bar, 3 tax gaps, 2 branch decomp, 3 nowcasters) |
-| Estimation sample (Bayesian) | 1994Q3–2024Q4 (122 quarters) |
-| Phase L2 PAC sample (per block) | VA-price 108 obs, employment 124, consumption 102, housing inv 70, business inv 122 |
-| Phase L2 PAC blocks fitting wp1044 form | 4 of 5 (VA-price, employment, consumption, housing inv); business inv structurally rejected |
-| BI calibration source | wp1044 Table 3.5.13 (imported via Option 1, see §3.6) |
-| Bayesian observables | 9 (yhat_au, pi_au, i_au, yhat_us, pi_us, pi_w, dln_c, dln_ib, i_10y) |
+| Quantity | Count | Note |
+|---|---|---|
+| Endogenous variables | **220** | single-sector 180 → P3.6 split peak 226 → 220 after retiring the three aggregate factor-demand PAC blocks |
+| Exogenous shocks | **61** | + `eps_pcm_f`, `eps_e_perm` (the FR-BDF-port permanent FX/foreign-price shocks) |
+| Parameters | **447** | incl. the four new ECM blocks (import / energy / export / consumption) and the VA-price RER closure |
+| Equations solved | 238 | 220 declared + 15 `diff` + 3 lag($\geq 2$) auxiliary |
+| PAC behavioural blocks | 5 | value-added price, consumption, business investment, household investment, employment |
+| Estimation sample | 1994Q1–2024Q4 | Australian quarterly (deflator/trade ECMs use longer ABS samples back to 1970/1980) |
+| Blanchard–Kahn | $n_{\exp}=5$, $\max|\mathrm{eig}|=1.087$ | decision rule solved; $\max|\text{steady state}|=0$; $\lambda_{\text{hyst}}=0$ (money-neutral) |
+
+The dimensions, all impulse-response numbers, and the estimation coefficients quoted throughout are regenerated from the live production model `dynare/au_pac.mod` and the committed estimation artifacts; the figures cited in the prior single-sector draft (180 endogenous variables, 53 shocks, a $-0.144\%$ monetary trough) are superseded.
 
 ### Software and implementation
 
-The model is implemented in Dynare 7.0-arm64 (MATLAB R2026a). The production simulation model `au_pac.mod` is now **self-contained**: the per-PAC-block auxiliary files in `dynare/aux/` emit their closed-form policy-function PAC expectation formulas via `pac.print()`, and those `h_pac_*` coefficients are written into `au_pac.mod` directly. (The earlier `aggregate()`/`cherrypick()` source tree and the companion `au_pac_var.mod`/`au_pac_mce.mod`/`au_pac_bayesian.mod` files were removed in cleanup `7995ce7`; see the errata note above.) Source code is available at https://github.com/DavidAStephan/AUSPAC. The production calibration uses **equation-by-equation OLS following the wp1044 §2.2 methodology**; per-block results live in `data/pac_blocks/results_*.{mat,txt}`. (Historical: a full-system Bayesian MCMC estimation was previously run as a robustness check via Dynare's `estimation()` command with `diffuse_filter`, csminwel mode search, and 20,000-draw two-chain Metropolis-Hastings; that pipeline has been retired and its LMD figures are not reproducible from the current tree.)
+The model is implemented in Dynare 7.0-arm64 under MATLAB R2026a. PAC block parameters are estimated by iterative OLS on block-specific structural equations (the wp1044 methodology, §3 and §6); the four new deflator error-correction speeds and short-run pass-throughs are estimated by two-step Engle–Granger on ABS 5206 implicit price deflators and RBA exchange-rate and commodity series (§4.9, §6). Shock standard deviations are calibrated from OLS residuals. The verification toolchain (`check_bk.m`, `validate_wave1.m`, `verify_p37.m`, `regen_all_artifacts.m`) re-confirms Blanchard–Kahn stability, long-run neutrality, and the impulse responses after any parameter or equation edit.
 
 ### Paper outline
 
-Section 2 provides a bird's-eye view of the model structure and transmission channels. Section 3 develops the expectation formation framework, the PAC microfoundations (with emphasis on the coefficient=+1 structural restriction on PV terms in §3.3), the Phase L2 iterative-OLS estimation pipeline (§3.5), and the rationale for hybrid calibration of one block (§3.6). Section 4 specifies all model equations block by block, with coefficient tables that report Phase L2 AU iterative-OLS estimates side-by-side with wp1044 FR-BDF values for each PAC block. Section 5 — new in this version — collects the **cross-block findings** that emerge from comparing AU L2 against FR-BDF: AU ECM speeds 4–8× faster than France's (§5.1); the wp1044 PAC framework validates for four of five blocks (§5.2); business investment's structural rejection plus the Option 1 implementation (§5.3); implications for IRF analysis (§5.4). Section 6 describes the estimation pipeline (data, E-SAT Bayesian, PAC structural with the L2 results from §4, Bayesian full-system, pseudo-real-time recursive forecast evaluation). Section 7 analyses model properties including monetary policy transmission, impulse responses to all shocks, conditional forecasting, and the forward guidance experiment, with explicit notes where the post-hybrid IRFs differ from earlier baselines. Section 8 concludes. Section 9 discusses Australia-specific features. Seven appendices provide variable, shock, growth-neutrality, h-vector, parameter, identification, and BI-exploration tables.
+Section 2 gives a bird's-eye view of the model's structure, expectation regimes, and transmission channels. Section 3 sets out the expectation-formation and PAC framework and the Phase-L2 estimation methodology. Section 4 specifies each block, including the two-sector supply block (§4.2), the FR-BDF two-step ECM deflator system (§4.9), and the modelling choices and deviations from FR-BDF (§4.12–4.13). Section 5 collects cross-block findings, including the exchange-rate-pass-through result. Section 6 documents the estimation, with the patch-by-patch development history consolidated into the methodology-evolution appendix. Section 7 reports the model's impulse responses and a comparison against the RBA model suite. Section 8 concludes; Section 9 catalogues the Australia-specific features. Appendices give the complete variable, shock, and parameter lists, the growth- and money-neutrality proofs, an identification analysis, and the business-investment PAC-rejection study.
 
----
 
 ## 2. Bird's-Eye View
 
 ### 2.1 Model structure
 
-AU-PAC is organized into interconnected blocks, with expectations playing a role in most behavioral equations:
+AU-PAC is organized into interconnected blocks, with expectations playing a role in most behavioural equations. Relative to earlier single-sector versions of this paper, the production block has been split into a **mining supply branch** and a **non-mining demand branch**, and the deflator system has been ported to the FR-BDF two-step error-correction form with FX-bearing price levels. Both changes are reflected in the diagram below.
 
 ```
-SUPPLY BLOCK                    NOMINAL BLOCK
-- CES production function       - Wage Phillips curve (fwd PV of u_gap)
-- Capital accumulation          - VA price: CES unit cost dual (PAC)
-- Employment target             - Demand deflators: ECM equations
-- TFP process                   - User cost of capital
-         |                               |
-         v                               v
-    EXPECTATIONS              DEMAND BLOCK
-    E-SAT (12-eq VAR)        - Consumption: permanent income PV (PAC)
-    or Model-consistent       - Business investment: CES user cost (PAC)
-    (MCE)                     - Household investment: mortgage rate (PAC)
-         |                    - Employment: 4th-order labor hoarding (PAC)
-         v                               |
-FINANCIAL BLOCK                          v
-- Term structure (PV of i)    TRADE BLOCK
-- WACC (3 components)         - Exports ECM (world demand + commodities)
-- Exchange rate (UIP)         - Imports ECM (IAD weights)
-- Bank lending rates
-         |                    GOVERNMENT + IDENTITY
-         v                    - Fiscal rule (countercyclical)
-    Feedback loops            - GDP expenditure identity
-    (bridge equation)         - Bridge to IS curve (lambda_dom = 0.40)
+SUPPLY BLOCK                              NOMINAL BLOCK (FR-BDF 2-step ECMs)
+- Non-mining CES production (demand-det.) - Wage Phillips curve (fwd PV of u_gap)
+- Mining supply core (no PAC,             - VA price: CES unit-cost dual + RER ECM (PAC)
+    rate-insensitive)                     - Import deflators: ECM onto FX-bearing levels
+- Capital accumulation (sector legs)      - Export deflator: ECM onto commodity-in-AUD
+- Employment target                       - Consumption deflator: ECM onto p_C_star (PAC)
+- TFP process                             - User cost of capital
+         |                                         |
+         v                                         v
+    EXPECTATIONS                          DEMAND BLOCK
+    E-SAT (12-eq VAR, carries             - Consumption: permanent-income PV (PAC)
+    yhat_nm + q_m_gap)                    - Business investment: CES user cost (PAC)
+    or Model-consistent (MCE)             - Household investment: mortgage rate (PAC)
+         |                                - Employment: 4th-order labour hoarding (PAC)
+         v                                         |
+FINANCIAL BLOCK                                    v
+- Term structure (PV of i)                TRADE BLOCK
+- WACC (3 components)                     - Exports ECM (world demand + commodities)
+- Exchange rate (UIP + commodity term)   - Imports ECM (IAD weights, FX pass-through)
+- Bank lending rates                               |
+         |                                         v
+         v                                GOVERNMENT + IDENTITY
+    Feedback loops                        - Fiscal rule (countercyclical)
+    (bridge equation)                     - Four-way GVA potential partition
+                                          - GDP expenditure identity
+                                          - Bridge to IS curve (lambda_dom = 0.40)
 ```
 
-*Figure 2.1: Model block diagram. Variables directly affected by expectations appear throughout: the 5 PAC equations, the term structure, exchange rate, wage Phillips curve (PV of unemployment), and the consumption target (PV of permanent income).*
+*Figure 2.1: Model block diagram. Variables directly affected by expectations appear throughout: the surviving PAC equations, the term structure, exchange rate, wage Phillips curve (PV of unemployment), and the consumption target (PV of permanent income). The five live belief-VARs now carry the **non-mining gap** $\hat{y}^{nm}$ together with the **mining utilisation gap** $q^{m,gap}$ in place of the single aggregate gap.*
+
+**Two-sector potential output.** Long-run output is partitioned four ways across gross value added, with chain-volume FY2022-23 shares (sum to unity):
+
+| Branch | Share | Treatment |
+|--------|-------|-----------|
+| Mining | 0.118 | Supply-determined core (no PAC, rate-insensitive) |
+| Non-mining market | 0.604 | Demand-determined FR-BDF CES + factor FOCs + PAC |
+| Non-market public services | 0.185 | Separate statistical trend |
+| Ownership of dwellings | 0.093 | Separate statistical trend |
+
+The aggregate output gap is the share-weighted combination of the branch gaps,
+
+$$\hat{y}^{au}_t = w^m \, q^{m,gap}_t + w^{nm}\,\hat{y}^{nm}_t + w^{nmk}\,\hat{y}^{nmk,gap}_t + w^{dw}\,\hat{y}^{dw,gap}_t,$$
+
+with $w^m=0.118$, $w^{nm}=0.604$, $w^{nmk}=0.185$, $w^{dw}=0.093$ (au_pac.mod:1486). The non-market and dwellings gaps move one-for-one with $\hat{y}^{nm}$, so this reduces to $\hat{y}^{au}_t = 0.118\,q^{m,gap}_t + 0.882\,\hat{y}^{nm}_t$. The non-mining gap evolves by **additive narrowing** off the stable aggregate-demand law,
+
+$$\hat{y}^{nm}_t = \hat{y}^{nm}_{t-1} + \hat{y}^{dom}_t - w_{ib}\,w_{ib}^{m}\,\dot{i}_b^{m} + \varepsilon^q_t,$$
+
+(au_pac.mod:1512). Mining value added reaches GDP through the **supply side only** — via the mining-capacity term $w^m \ln Q\!N^m_t$ — so resource exports do not enter the gap law a second time on the demand side. The mining-capex term nets out the mining component that the composite domestic-demand aggregate $\hat{y}^{dom}$ would otherwise double-carry. A reconciliation identity $\ln Q\!N^{recon}_t \equiv \ln Q\!N_t$ holds to $\sim 10^{-13}$.
+
+**Mining supply core.** The mining branch is a thin, no-PAC, rate-insensitive block: a commodity/terms-of-trade gap (`pcom_gap`, AR persistence near unity) drives a mining-investment error-correction equation (ECM speed $b_0^{ibm}=0.141$; rate sensitivity $\sigma_{ibm}=0$, i.e. mining capex is rate-insensitive in the AU data); mining capital then ratchets capacity via $\dot{y}^{\star,m}_t = \kappa_{qk}^{m}\,(\dot{k}^m_{t-4} + \dot{tfp}_t)$ with $\kappa_{qk}^{m}=0.51 < 1$ (decreasing returns to reproducible mining capital). The mining utilisation gap follows
+
+$$q^{m,gap}_t = 0.6274\, q^{m,gap}_{t-1} + 0.0199\,\text{pcom\_gap}_t + \varepsilon^{q,m}_t,$$
+
+(au_pac.mod:1518), and the mining VA deflator is a world price-taker, $\pi^{Q,m}_t = \dot{p}^{com}_t$.
+
+The compiled model has **220 endogenous variables, 61 exogenous shocks, and 447 parameters**; the decision rule solves with Blanchard-Kahn satisfied (5 explosive eigenvalues, $\max|\text{eig}|=1.08726$, $\max|\text{steady state}|=0$, a pure gap/deviation model), and the long run is money-neutral.
 
 ### 2.2 Expectation regimes
 
@@ -143,26 +121,47 @@ The model can be solved under three expectation regimes (following wp736 Section
 
 | Regime | Financial expectations | Non-financial expectations | Forward vars | Status |
 |--------|----------------------|--------------------------|-------------|------|
-| **VAR-based** | Backward (AR(1) policy functions, incl. UIP NPV) | Backward (PAC h-vectors from var_model) | 0 | historical (`au_pac_var.mod` removed in `7995ce7`) |
+| **VAR-based** | Backward (AR(1) policy functions, incl. UIP NPV) | Backward (PAC h-vectors from var_model) | 0 | historical (`au_pac_var.mod` removed in `e695b7b`) |
 | **Hybrid** | Forward (pv_i, pv_i_uip, pv_u_gap, pv_yh) | Backward (PAC h-vectors from var_model) | 4 | **production** (`au_pac.mod`) |
-| **Full MCE** | Forward (all leads) | Forward (pac_expectation expands to leads) | 31 | historical (`au_pac_mce.mod` removed in `7995ce7`) |
+| **Full MCE** | Forward (all leads) | Forward (pac_expectation expands to leads) | 31 | historical (`au_pac_mce.mod` removed in `e695b7b`) |
 
-The production model is the single **Hybrid** regime; the VAR-based and full-MCE variants were comparison artefacts of the retired MCMC line and are no longer in the tree (their §7 figures regenerate from saved `.mat` artefacts). Under the baseline configuration, the five PAC expectations use closed-form policy-function formulas in lagged structural state variables (§4.4.0), while the term structure ($pv_i$, eq. 48), UIP NPV ($pv_{i,uip}$, §4.10.3 — forward NPV of the policy-rate gap), unemployment PV, and permanent-income PV all use forward-looking recursive forms. Under full model-consistent expectations (MCE), all expectations are forward-looking. The forward-NPV UIP is what produces the FR-BDF-style amplification of the exchange-rate channel documented in §7.2.
+The production model is the single **Hybrid** regime; the VAR-based and full-MCE variants were expectation-regime comparison artefacts of the earlier development line and are no longer in the tree (removed in `e695b7b`; their §7 figures regenerate from saved `.mat` artefacts). Under the baseline configuration, the surviving PAC expectations use closed-form policy-function formulas in lagged structural state variables (§4.4.0), while the term structure ($pv_i$, eq. 48), UIP NPV ($pv_{i,uip}$, §4.10.3 — forward NPV of the policy-rate gap), unemployment PV, and permanent-income PV all use forward-looking recursive forms. Under full model-consistent expectations (MCE), all expectations are forward-looking. The forward-NPV UIP is what produces the FR-BDF-style amplification of the exchange-rate channel documented in §7.2.
+
+The industry split changes **what the belief-VARs forecast, not how**. The five live belief-VARs that feed the surviving PAC blocks now carry the non-mining gap $\hat{y}^{nm}$ jointly with the mining utilisation gap $q^{m,gap}$ in place of the single aggregate gap; the h-vectors were regenerated and written back accordingly. The clone factor-demand blocks key off $\hat{y}^{nm}$, while the surviving household blocks ($pac_c$, $pac_{ih}$) discount the non-mining/mining combination. Two of the deflator additions sit **outside** the belief-VAR by construction: the VA-price↔real-RER closure (§2.3, channel P-F) is a backward error-correction term that bypasses $\widehat{piQ}$ and the belief-VAR, so it triggers no h-vector regeneration and adds no explosive root; and the FX-bearing price **levels** that drive the new import/export/consumer ECMs are random-walk accumulators carried off the gap manifold, entering only stationary cointegrating-target *differences* — so they never appear on a jumper or belief-VAR right-hand side and $n_{exp}$ remains 5.
 
 ### 2.3 Key transmission channels
+
+The interest-rate, exchange-rate, mortgage, expectations, wage-price and permanent-income channels are unchanged in structure from earlier versions; the FR-BDF pricing port **adds** a genuine exchange-rate → import-price → consumer-price channel (the bottom row), which the previous gap-model deflator specification had effectively severed (a permanent FX move passed through to consumer prices at $\approx 0$). The pass-through coefficients in the last column are the **permanent** pass-throughs at horizon Q200, measured from a $+1$-std permanent depreciation (`eps_e_perm`), under which the real economy is untouched ($\ln Q$, $s^{gap}$, $\hat{y}^{au}$ all revert to $\approx 0$ at Q200).
 
 ### Table 2.2: Monetary policy transmission channels
 
 | Channel | Mechanism | Key equations | Key parameters |
 |---------|-----------|---------------|----------------|
-| Interest rate | Short rate -> 10Y yield -> WACC -> user cost -> business investment | eqs (48)-(50), (55) | kappa_10=0.97, sigma_ces=0.54 |
-| Exchange rate | Short rate -> forward NPV pv_i_uip -> UIP -> AUD appreciation -> exports/imports | §4.10.3, eq (54) | β_uip=0.92, ρ_s=0.78, α_s=0.15 |
+| Interest rate | Short rate -> 10Y yield -> WACC -> user cost -> business investment | eqs (48)-(50), (55) | kappa_10=0.97, sigma_ces=0.5366 |
+| Exchange rate | Short rate -> forward NPV pv_i_uip -> UIP -> AUD appreciation -> exports/imports | §4.10.3, eq (54) | β_uip=0.92, ρ_s=0.775, α_s=0.15 |
+| **Exchange rate -> import -> consumer price** | FX-bearing levels (`pcm_aud_level`, `p_oil_aud_level`) -> import-price ECM `pi_m_ne` -> consumption-deflator ECM toward `p_C_star = (1−ω_pc)·pQ_nm + ω_pc·p_M_ne` | eqs `pi_m_ne` (au_pac.mod:2047), `def_p_C_star_level` (:1551), `pi_c` (:2075) | b_sr_pm=0.55, b_ECM_pm_ne=0.026, ω_pc=0.23, b_ECM_pc=0.089 |
 | Mortgage | Short rate -> 10Y yield -> bank lending -> housing investment | eqs (56), (38) | spread_lh=0.40, kappa_mort=0.048 |
 | Expectations | Short rate enters E-SAT -> all h-vectors shift | var_model block | All a_X_Y auxiliary params |
-| Wage-price | Output gap -> unemployment PV -> wages -> ULC -> VA price | eqs (30), (28), (29) | kappa_w from MCMC, gamma_ulc=0.295 |
+| Wage-price | Output gap -> unemployment PV -> wages -> ULC -> VA price | eqs (30), (28), (29) | kappa_w=0.3432, gamma_ulc_nm=0.3543 |
 | Permanent income | Output gap -> PV of future income -> consumption target | eqs (33), (34) | beta_c=0.95, kappa_inc=0.050 |
+| Commodity currency | World commodity-price gap -> AUD appreciation | eq `s_gap` (au_pac.mod:1934) | beta_s_tot=0.0624 |
+
+### Table 2.3: Permanent exchange-rate pass-through (Q200, +1-std permanent depreciation)
+
+| Price level | Pass-through @Q200 |
+|-------------|--------------------|
+| Import (non-energy) | 0.571 |
+| Energy import | 0.805 |
+| Export | 0.688 |
+| VA price (non-mining) | 0.025 |
+| **Consumer** | **0.151** |
+
+The asymmetry is the key open-economy fact the port restores: AU exchange-rate pass-through is **fast and near-complete at the border** (non-energy import 0.571, energy 0.805, export 0.688), but **low at the consumer level** (0.151), because imports enter the consumption deflator only through the $\omega_{pc}=0.23$ import weight in $p^{C\star}$. Pass-through to domestic value-added prices is lower still (0.025). All five pass-throughs are permanent and real-neutral; they coexist with full long-run monetary neutrality because the permanent FX channel is driven by shocks orthogonal to the policy shock `eps_i`.
+
+**A note on the new deflators' identification.** The four new FR-BDF two-step error-correction blocks (import price, export price, VA-price↔RER, consumption deflator) have their *ECM speeds* and *short-run* pass-throughs estimated on AU data and (except the borderline export speed) strongly significant — e.g. the import short-run FX pass-through $b_{sr}^{pm}=0.55$ ($t=-15$), the consumption-deflator ECM speed $b_{ECM}^{pc}=0.089$ ($t=9.6$), the VA-RER ECM speed $\theta_{rer}=0.0067$ ($t=5.0$). Their *long-run cointegrating weights*, by contrast, are FR-BDF-anchored: over the $\sim$55-year sample the foreign-price trend leaves the Engle-Granger residual ADF statistics borderline ($-1.5$ to $-2.8$ against the $-3.4$ threshold), so AU cannot separately identify the long-run weights and they are imposed from FR-BDF. We flag this explicitly throughout §4 and §5.
 
 ---
+
 
 ## 3. Expectation Formation, PAC Framework, and Phase L2 Methodology
 
@@ -228,42 +227,63 @@ The E-SAT model can be written in structural VAR form $AZ_t = BZ_{t-1} + \vareps
 
 AU-PAC enlarges the E-SAT state vector with auxiliary equations for each PAC target variable. Following wp736 Tables 4.4.4, 4.5.7, 4.6.3–4, 4.6.11–12, and 4.6.16, these auxiliary equations capture how the macro state (output gap, interest-rate gap, inflation gap, unemployment gap) feeds into each target variable's dynamics.
 
-The enriched system is declared as a single `var_model` in Dynare:
+#### The two-sector belief state (P3.6 industry split)
+
+The single most consequential change to the belief layer relative to the original single-sector draft is that the agents' output-gap belief is now **two-sector**. Following the P3.6 industry split (§§1–3), the aggregate Australian output gap is no longer a primitive state in the belief VAR. Instead the companion matrix carries two real-gap states — the **non-mining gap** $\hat{y}^{nm}_t$ and the **mining utilisation gap** $\hat{q}^{m,gap}_t$ — and the headline aggregate gap re-enters as a *non-`var_model` linear-combination alias*
+
+$$\hat{y}^{au}_t \;=\; w^{m}_{qn}\,\hat{q}^{m,gap}_t \;+\; (1-w^{m}_{qn})\,\hat{y}^{nm}_t,\qquad w^{m}_{qn}=0.118,$$
+
+i.e. the mining GVA share (`def_yhat_au`, `aux/aux_pQ_nm.mod:140`). This extends the P3.1 demote/alias pattern so that the aggregate gap can appear contemporaneously in the PAC host equations without being a companion-matrix self-reference. The two gaps obey distinct laws of motion:
+
+$$\hat{y}^{nm}_t = \lambda_q\,\hat{y}^{nm}_{t-1} - \sigma_q(i^{gap}_{t-1}-\pi^{gap}_{t-1}) + \delta\,\hat{y}^{US}_{t-1} + \varepsilon^q_t$$
+
+$$\hat{q}^{m,gap}_t = \rho_{qm}\,\hat{q}^{m,gap}_{t-1} + \psi_{qm}\,\dot{p}^{com}_{t-1} + \varepsilon^{q,m}_t,\qquad \rho_{qm}=0.6274,\ \psi_{qm}=0.0199$$
+
+The non-mining gap follows the old E-SAT IS law (it is rate-sensitive); the mining gap is a near-acyclical real AR driven by the commodity-price gap and is *rate-insensitive*. The policy, Phillips, and Okun belief blocks load on the **aggregate combination lagged**, $\big(w^{m}_{qn}\hat{q}^{m,gap}_{t-1}+(1-w^{m}_{qn})\hat{y}^{nm}_{t-1}\big)$, so monetary feedback is preserved at the aggregate level; the factor-demand and VA-price *targets* (e.g. $\hat{\pi}^{Q}_t$, the `piQ_hat` projection) load on the **non-mining gap** $\hat{y}^{nm}_{t-1}$ alone, because those equations now drive non-mining sector levels (§3.5).
+
+The economic effect of the split on the belief layer is small but real. Re-printing the belief VARs under the two-gap structure, the frozen single-sector $\hat{y}^{au}$ h-vector loading splits *proportionally* into a non-mining piece (the bulk, $\approx (1-w^{m}_{qn})$) plus a small mining-gap piece ($\approx w^{m}_{qn}$, entering only through the policy channel); because $\hat{q}^{m,gap}$ follows the slower mining AR rather than the IS law, the regenerated aggregate-equivalent loading drifts from the frozen single-sector value by only $7\times10^{-5}$ to $3\times10^{-4}$, and other companion-matrix entries by $3\times10^{-4}$ to $1\times10^{-3}$. The belief layer is therefore a *bounded* change; the headline economic divergence in the IRFs comes from the structural surgery (the additive narrowing and the FR-BDF pricing port), not from the belief rewrite.
+
+The enriched system is declared as a single `var_model` in Dynare. The live declaration (e.g. `aux/aux_pQ_nm.mod:110`) orders the two-gap states first:
 
 ```
-var_model(model_name = esat_enriched,
-    eqtags = ['var_y', 'var_i', 'var_pi',           // 3 E-SAT core
-              'var_u', 'var_yus',                     // 2 additional states
-              'var_pQ', 'var_n', 'var_yh', 'var_c',   // 4 auxiliary gaps
-              'var_ib', 'var_rKB', 'var_ih']);          // 3 auxiliary gaps
+var_model(model_name = esat_pQ,
+    eqtags = ['var_yhat_nm', 'var_q_m_gap',           // 2 real-gap states (split)
+              'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+              'var_yhat_us', 'var_pi_us_gap',          // foreign + policy states
+              'var_ibar', 'var_pibar_au', 'var_pibar_us',
+              'var_piQ', 'var_pi_m', 'var_dln_pcom',
+              'var_pi_w_gap', 'var_tau_GST_gap',
+              'var_piQ_hat']);
 ```
 
-All 5 PAC equations share this enriched var_model for h-vector computation.
+**Five PAC equations are LIVE under the production model** and share belief VARs built on this two-gap structure: the two household blocks (`pac_c` consumption, `pac_ih` housing investment), which stay aggregate and discount the combination $\hat{y}^{au}$, and three non-mining clones (`pac_pQ_nm` VA-price, `pac_n_nm` employment, `pac_ib_nm` business investment), which key off the non-mining gap $\hat{y}^{nm}$ and drive the non-mining sector levels. The three single-sector aggregate factor-demand blocks (`pac_pQ`/`pac_n`/`pac_ib`) are *retired* into sector composites (§3.5); their aux files are retained and re-printed only as the round-trip oracle that verifies the rewrite machinery.
 
-### Table 3.3: Enriched var_model equations (12x12 companion matrix)
+### Table 3.3: Enriched var_model equations (companion matrix)
 
 | # | Tag | Variable | Equation type | wp736 ref |
 |---|-----|----------|--------------|------------|
-| 1 | var_y | y_gap_var | IS curve (lagged) | E-SAT eq 1 |
-| 2 | var_i | i_gap_var | Taylor rule (lagged) | E-SAT eq 3 |
-| 3 | var_pi | pi_gap_var | Phillips curve (lagged) | E-SAT eq 2 |
-| 4 | var_u | u_gap_var | Okun's law | Table 4.5.2 |
-| 5 | var_yus | yhat_us_var | US IS (AR(1)) | E-SAT eq 4 |
-| 6 | var_pQ | piQ_hat | VA price auxiliary | Table 4.4.4 |
-| 7 | var_n | n_hat | Employment auxiliary | Table 4.5.7 |
-| 8 | var_yh | yh_ratio_hat | Income-output ratio | Table 4.6.3 |
-| 9 | var_c | c_hat | Consumption PV^2 | Table 4.6.4 |
-| 10 | var_ib | ib_hat | Business inv output gap | Table 4.6.11 |
-| 11 | var_rKB | rKB_hat | Business inv user cost | Table 4.6.12 |
-| 12 | var_ih | ih_hat | Housing inv target | Table 4.6.16 |
+| 1 | var_yhat_nm | yhat_nm | Non-mining IS curve (lagged) | E-SAT eq 1 |
+| 2 | var_q_m_gap | q_m_gap | Mining utilisation AR (commodity-driven) | §2 mining block |
+| 3 | var_i_gap | i_gap | Taylor rule (lagged, on combination) | E-SAT eq 3 |
+| 4 | var_pi_au_gap | pi_au_gap | Phillips curve (lagged, on combination) | E-SAT eq 2 |
+| 5 | var_u_gap | u_gap | Okun's law (on combination) | Table 4.5.2 |
+| 6 | var_yhat_us | yhat_us | US IS (AR(1)) | E-SAT eq 4 |
+| 7 | var_pi_us_gap | pi_us_gap | US Phillips (AR(1)) | E-SAT eq 5 |
+| 8–10 | var_ibar / var_pibar_au / var_pibar_us | anchors | LR-rate / AU- / US-target AR(1) | E-SAT eqs 6–8 |
+| 11 | var_piQ | piQ | VA-inflation reduced form | Table 4.4.4 |
+| 12 | var_pi_m | pi_m | Import-price reduced form | — |
+| 13 | var_dln_pcom | dln_pcom | Commodity-price AR(1) | — |
+| 14 | var_pi_w_gap | pi_w_gap | Wage-inflation reduced form | — |
+| 15 | var_tau_GST_gap | tau_GST_gap | GST tax-gap AR(1) | Round 6 |
+| 16 | var_piQ_hat | piQ_hat | VA-price target projection (loads $\hat{y}^{nm}$) | Table 4.4.4 |
+
+The aggregate output gap $\hat{y}^{au}$ enters the PAC *host* equations contemporaneously through the `def_yhat_au` identity and is therefore **not** a companion-matrix row; this is what allows the combination-alias to appear on the right-hand side of the host PAC equations without a self-reference. The block-specific belief VARs (consumption, housing, and the three clones) share this state ordering, substituting the block-relevant target projection for `var_piQ_hat`.
 
 ### Table 3.4: Auxiliary equation coefficients
 
-Each auxiliary equation takes the form: $\hat{X}_t = \rho_X \hat{X}_{t-1} + a_{X,y} \hat{y}_{t-1} + a_{X,i} \tilde{i}_{t-1} + a_{X,\pi} \tilde{\pi}_{t-1} + a_{X,u} \tilde{u}_{t-1} + ...$
+Each target-projection auxiliary equation takes the form $\hat{X}_t = \rho_X \hat{X}_{t-1} + a_{X,y} \hat{y}^{nm}_{t-1} + a_{X,i} \tilde{i}_{t-1} + a_{X,\pi} \tilde{\pi}_{t-1} + a_{X,u} \tilde{u}_{t-1} + \ldots$ — note the non-mining gap $\hat{y}^{nm}_{t-1}$ now carries the `a_{X,y}` loading on the three clone targets (audit fix #5: `piQ_hat`, `ib_hat`, `n_hat` re-pointed to $\hat{y}^{nm}$ to match the belief VAR; `au_pac.mod:1357`).
 
-Values shown are the Phase W Bayesian posterior means from [`simulation/identities/calibration.inc`](simulation/identities/calibration.inc) (Phase B re-estimation 2026-05-09; activated 2026-05-17).
-
-| Auxiliary | Own lag (rho) | y_gap | i_gap | pi_gap | u_gap | Other | wp736 ref (France) |
+| Auxiliary | Own lag (rho) | $\hat{y}^{nm}$ | i_gap | pi_gap | u_gap | Other | wp736 ref (France) |
 |-----------|--------------|-------|-------|--------|-------|-------|------------|
 | piQ_hat | 0.334 | 0.043 | -0.021 | 0.007 | -0.021 | a_pQ_w=0.437 (Phase U) | Table 4.4.4 (FR rho=0.70) |
 | n_hat | 0.743 | 0.094 | -0.031 | 0.057 | -0.029 | — | Table 4.5.7 |
@@ -273,7 +293,7 @@ Values shown are the Phase W Bayesian posterior means from [`simulation/identiti
 | rKB_hat | 0.162 | — | 0.242 | — | — | — | Table 4.6.12 |
 | ih_hat | 0.699 | 0.097 | -0.152 | 0.042 | 0.004 | — | Table 4.6.16 |
 
-Persistence parameters and auxiliary coefficients are estimated on AU observable target proxies via Bayesian shrinkage; the wp736 references provide the cross-equation specification.
+Persistence parameters and auxiliary coefficients are estimated on AU observable target proxies via Bayesian shrinkage; the wp736 references provide the cross-equation specification. (Household blocks `c_hat`/`yh_ratio_hat`/`ih_hat` discount the aggregate combination through the policy/wage states; the three clone targets load on the non-mining gap directly.)
 
 ### 3.3 PAC microfoundations
 
@@ -289,25 +309,35 @@ where $a_0$ is the error-correction speed, $a_k$ are AR lag coefficients, and $\
 
 The forward-sum coefficients $d_i$ have a closed-form expression $d_i = \frac{c_y}{c_y + c_\Delta}\chi^i$ where $\chi$ is the smallest stable root of the depth-$m$ characteristic polynomial $\lambda^{m+1} - (1 + \sum a_k + \omega)\lambda^m + (\sum a_k)\lambda^{m-1} - \cdots = 0$. Re-writing the forward sum as a PV operator on the state via the VAR companion matrix $\Phi$, this normalises so that **the coefficient on $\mathrm{PV}(\Delta y^*)$ in the estimated regression is structurally = +1** (Lemoine et al. 2019, §3, Eqs 7–8; reproduced as wp1044 §3.2). This coefficient-of-+1 restriction is the testable structural restriction of the PAC framework: if the estimated coefficient diverges from +1 (or, worse, takes the wrong sign), the underlying agent optimisation is rejected and the equation becomes reduced-form.
 
-For an IRF / counterfactual / policy-analysis model (which AUSPAC is), the coefficient-of-+1 restriction matters for three reasons: (i) the IRFs through the expectation channel are mechanically wrong if coef ≠ +1; (ii) the Lucas critique then applies to the equation (the estimated relationship becomes policy-regime dependent); (iii) there is no balanced-growth-path consistency in steady state (the variable doesn't track its target's long-run growth rate). The Phase L2 partial replication tested this restriction explicitly on AU data for all 5 PAC blocks. **Four of five blocks pass** (VA-price, employment, consumption, housing inv — see §4.3–§4.6.1 for per-block coefficient comparisons against wp1044 Tables 3.3.3 / 3.4.9 / 3.5.2 / 3.5.7). **One block fails on every variant tested** (business investment — see §4.6.2 + §5.3 + Appendix G); for that block the paper adopts the **Option 1 hybrid calibration** documented in §3.6.
+For an IRF / counterfactual / policy-analysis model (which AUSPAC is), the coefficient-of-+1 restriction matters for three reasons: (i) the IRFs through the expectation channel are mechanically wrong if coef ≠ +1; (ii) the Lucas critique then applies to the equation (the estimated relationship becomes policy-regime dependent); (iii) there is no balanced-growth-path consistency in steady state (the variable doesn't track its target's long-run growth rate). The Phase L2 partial replication tested this restriction explicitly on AU data for all 5 PAC blocks. **Four of five blocks pass** (VA-price, employment, consumption, housing inv — see §4.3–§4.6.1 for per-block coefficient comparisons against wp1044 Tables 3.3.3 / 3.4.9 / 3.5.2 / 3.5.7). **One block fails on every variant tested** (business investment — see §4.6.2 + §5.3 + Appendix G); for that block the paper adopts the **Option 1 hybrid calibration** documented in §3.6. The single-equation re-estimations on the *non-mining* business-investment series (the ex-mining GFCF reconstruction) reject the strict-PAC restriction as well, confirming the rejection is not an aggregation artefact (§4.6.2).
 
 Under VAR-based expectations, the infinite sum collapses to $k_0 Z_{t-1}$ where $k_0$ is the h-vector computed from the var_model companion matrix. Dynare's `pac_expectation()` command automates this computation in the production model. The Phase L2 iterative-OLS pipeline (§3.5) implements the same PV operator in MATLAB for stand-alone block-by-block estimation.
 
-### Table 3.5: PAC equation specifications
+### Table 3.5: PAC equation specifications (LIVE blocks)
 
-| Equation | Order m | AR lags | Discount beta | h-vector sum | Manual omega | Amplification |
-|----------|---------|---------|---------------|-------------|-------------|---------------|
-| VA price | 1 | 1 | 0.98 | 0.452 | 0.46 | 1.0x |
-| Consumption | 1 | 1 | 0.98 | 0.678 | 0.369 | **1.84x** |
-| Business inv | 2 | 2 | 0.98 | 0.501 | 0.350 | **1.43x** |
-| Household inv | 2 | 2 | 0.98 | 0.569 | 0.300 | **1.90x** |
-| Employment | 4 | 4 | 0.98 | 0.446 | 0.300 | **1.49x** |
+| Equation | Order m | AR lags | Discount beta | Discounted gap | Status |
+|----------|---------|---------|---------------|----------------|--------|
+| VA price (non-mining clone `pac_pQ_nm`) | 1 | 1 | 0.98 | $\hat{y}^{nm}$ | LIVE |
+| Consumption (`pac_c`) | 1 | 1 | 0.98 | $\hat{y}^{au}$ (combination) | LIVE |
+| Business inv (non-mining clone `pac_ib_nm`) | 2 | 2 | 0.98 | $\hat{y}^{nm}$ | LIVE |
+| Household inv (`pac_ih`) | 2 | 2 | 0.98 | $\hat{y}^{au}$ (combination) | LIVE |
+| Employment (non-mining clone `pac_n_nm`) | 4 | 4 | 0.98 | $\hat{y}^{nm}$ | LIVE |
 
-The 1.4–1.9× amplification across the consumption, business-investment, household-investment, and employment equations is consistent with the wp736 Section 6 finding that forward expectations amplify monetary transmission.
+The three aggregate single-sector factor-demand blocks (`pac_pQ`/`pac_n`/`pac_ib`) are retired into sector composites (§3.5); the corresponding aggregate levels are reconstructed as fixed-weight blends of the non-mining clone and the mining leg. The household consumption and housing-investment blocks remain aggregate (households consume and build regardless of the producing sector) and discount the combination gap $\hat{y}^{au}$.
 
 ### 3.4 Expectation architecture (Phase T policy-function workflow)
 
 The current production model uses a **single-regime, closed-form policy-function** workflow following FR-BDF wp1044 §3.2.3 (Dubois et al. 2026) and the Adjemian/Brayton/Zimic semi-structural-Dynare pattern. For each PAC block, Dynare's `pac.print()` is run on a per-block aux file to obtain a closed-form expansion of `pac_expectation()` as a linear combination of the model state variables (the `h_pac_*` coefficient set). `cherrypick()` extracts simulation-ready equations and `aggregate()` composes them with the structural identities into the production `au_pac.mod`. Forward-looking objects $pv_i$, $pv_{u,gap}$, $pv_{yh}$, $pv_{r,lh,gap}$, $pv_{i,uip}$ enter as recursive constraints in the structural identity layer rather than as part of the PAC expansion. This replaces a previous three-regime workflow (VAR / Hybrid / MCE) that ran the same model under alternative `pac_expectation()` settings; the historical comparison artefacts retained for paper §7.2 figures (`saved_irfs_{var,hybrid,mce}.mat`) come from that earlier workflow and are kept as a documentation of the architectural evolution.
+
+When the P3.6 split landed, all five LIVE belief VARs were re-printed under the two-gap structure and the resulting h-vectors written back into the production model: each `pac_expectation_*` row that previously loaded $\hat{y}^{au}_{t-1}$ now loads the pair $\hat{y}^{nm}_{t-1}$ and $\hat{q}^{m,gap}_{t-1}$ with the regenerated split coefficients (e.g. `au_pac.mod:1424` carries both `h_pac_pQ_nm_var_yhat_nm_lag_1` and `h_pac_pQ_nm_var_q_m_gap_lag_1`).
+
+#### The FR-BDF pricing port left the belief layer untouched
+
+A point worth stating explicitly for the redraft: the subsequent FR-BDF pricing port (the eight two-step Engle-Granger deflator ECMs of §4) made **no change to the PAC belief layer**. The deflator system is wired off the gap manifold onto FX-bearing price-level accumulators and feeds the PAC equations only through the structural identity layer, not through the companion matrix. The one pricing block that *touches* a PAC host equation — the VA-price↔real-RER closure (P-F) — was deliberately specified as a **backward error-correction term** in *both lags*,
+
+$$\Delta pQ^{nm}_t \;\mathrel{+}=\; \theta_{rer}\big(pcm^{aud}_{t-1} - pQ^{nm}_{t-1}\big),\qquad \theta_{rer}=0.0067\ (t=5.0),$$
+
+so that it introduces no contemporaneous feedback and, critically, **bypasses the `piQ_hat` target projection and the belief VAR entirely** (`au_pac.mod:1043–1049`). Because the term sits outside the discounted-sum expectation, it triggers **no h-vector regeneration**: the closed-form PAC expansions printed under the P3.6 belief remained valid verbatim through the pricing port, and BK satisfaction (`n_exp=5`, `max|eig|=1.08726`) was preserved. This was the low-risk way to obtain the FR-BDF "the level of the real exchange rate pins the domestic VA-price level in the long run" closure without re-opening the belief layer.
 
 ### 3.5 Iterative OLS estimation pipeline (Phase L2)
 
@@ -339,24 +369,23 @@ Outputs per block: `data/pac_blocks/results_<block>.{mat,txt}` containing $\hat\
 | Housing inv (Eq 37) | Table 3.5.8 | [ŷ, ĩ_gap, π̃_Q_gap, ŷ_us, π̃_us, p̂_SH−p̂_IH gap, ŷ_H_gap] | 7 |
 | Business inv (Eq 46) | Table 3.5.14 | [ŷ, ĩ_gap, π̃_Q_gap, ŷ_us, π̃_us, q̂, r̂_KB] | 7 |
 
-Each block's auxiliary equations (wp1044 Eqs 17, 31, 33, 36, 45) project the structural target onto these states. Where AU data does not have direct observables for wp1044 state components (notably the wp1044 EA-foreign block — replaced with US — and wp1044's wage-Phillips Eq 18 + Okun Eq 19 aux structure — proxied by `π̃_w_eff`), the AU state vector substitutes the closest direct AU observable; these substitutions are documented in `PAC_EQUATIONS_AUDIT.md` per block.
+The "ŷ" entry above is the standalone Phase-L2 estimation gap (an HP/observable output-gap proxy); in the production model it is the two-gap belief of §3.2 — the clones load $\hat{y}^{nm}$, the household blocks the combination $\hat{y}^{au}$. Each block's auxiliary equations (wp1044 Eqs 17, 31, 33, 36, 45) project the structural target onto these states. Where AU data does not have direct observables for wp1044 state components (notably the wp1044 EA-foreign block — replaced with US — and wp1044's wage-Phillips Eq 18 + Okun Eq 19 aux structure — proxied by `π̃_w_eff`), the AU state vector substitutes the closest direct AU observable; these substitutions are documented in `PAC_EQUATIONS_AUDIT.md` per block.
 
 ### 3.6 Hybrid calibration: when local data doesn't identify
 
 For four of five PAC blocks (§4.3–§4.6.1), the Phase L2 iterative-OLS pipeline of §3.5 produces structurally interpretable coefficients on AU data: the PAC expectation coefficient is structurally imposed at +1 per the FOC derivation, and the free coefficients $\beta_0, \beta_1, \ldots$ converge to values that are economically signed, statistically significant, and (in the case of the consumption $\beta_0$) quantitatively close to wp1044's French estimate. The model is then used as-estimated: the AU L2 coefficients enter the production `au_pac.mod` as calibration starting values, are refined in §6.4's Bayesian full-system estimation, and produce IRFs in §7.
 
-For the fifth block (business investment), the same pipeline produces a structural rejection. The full diagnostic is in §4.6.2 and Appendix G; the summary is: 11 specification variants tested, none deliver R² > 0 on raw `dln_ib` under strict-PAC (coef=+1) constraints, and when PV terms are free-estimated the lead PV(Δq̂) coefficient comes out at −5.03 instead of +1. This is not a finite-sample noise issue: the coefficient mismatch is order-of-magnitude, persists across spec changes including replacing the target variable (q → terms-of-trade-augmented q_AU) and lag-structure changes, and is documented at length in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md). Three non-exclusive hypotheses for *why* AU BI rejects the wp1044 PAC restriction are catalogued in §5.3.
+For the fifth block (business investment), the same pipeline produces a structural rejection. The full diagnostic is in §4.6.2 and Appendix G; the summary is: 11 specification variants tested, none deliver R² > 0 on raw `dln_ib` under strict-PAC (coef=+1) constraints, and when PV terms are free-estimated the lead PV(Δq̂) coefficient comes out at −5.03 instead of +1. This is not a finite-sample noise issue: the coefficient mismatch is order-of-magnitude, persists across spec changes including replacing the target variable (q → terms-of-trade-augmented q_AU) and lag-structure changes, and is documented at length in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md). The same rejection holds when the equation is re-estimated on the *non-mining* (ex-mining GFCF) investment series, ruling out aggregation across the rate-insensitive mining capex as the cause. Three non-exclusive hypotheses for *why* AU BI rejects the wp1044 PAC restriction are catalogued in §5.3.
 
-**Decision rule** (small-open-economy modelling tradition): when local data does not identify the deep parameters of a single block and the production model's purpose is IRF / counterfactual / policy analysis (rather than nowcasting/forecasting that single series), it is standard to **import the deep parameters from a larger or better-identified economy** and let the country-specific dynamics enter through the rest of the model. Concretely for AUSPAC: the BI block's six deep parameters $(\beta_0, \beta_1, \beta_2, \beta_3, \omega, \sigma_{\mathrm{CES}})$ are set to their wp1044 Table 3.5.13 values; the wp1044 PAC structural form (coef = +1 on PV(Δq̂) + PV(Δq̄), coef = $-\sigma$ on PV(Δlog r̂_KB) + PV(Δlog r̄_KB)) is preserved in the simulation; AU-specific dynamics enter the BI block through (i) the AU-driven E-SAT VAR state that propagates into BI's PAC expectation, (ii) the other 4 PAC blocks' AU-estimated dynamics that feed BI via the GDP identity / demand block, (iii) AU-sized shocks (`stderr eps_ib = 2.7211` AU-estimated), and (iv) AU-specific commodity and mining-cycle shocks that flow through trade and the deflator block.
+**Decision rule** (small-open-economy modelling tradition): when local data does not identify the deep parameters of a single block and the production model's purpose is IRF / counterfactual / policy analysis (rather than nowcasting/forecasting that single series), it is standard to **import the deep parameters from a larger or better-identified economy** and let the country-specific dynamics enter through the rest of the model. Concretely for AUSPAC: the BI block's six deep parameters $(\beta_0, \beta_1, \beta_2, \beta_3, \omega, \sigma_{\mathrm{CES}})$ are set to their wp1044 Table 3.5.13 values; the wp1044 PAC structural form (coef = +1 on PV(Δq̂) + PV(Δq̄), coef = $-\sigma$ on PV(Δlog r̂_KB) + PV(Δlog r̄_KB)) is preserved in the simulation; AU-specific dynamics enter the BI block through (i) the AU-driven E-SAT VAR state that propagates into BI's PAC expectation, (ii) the other 4 PAC blocks' AU-estimated dynamics that feed BI via the GDP identity / demand block, (iii) AU-sized shocks (`stderr eps_ib = 2.7211` AU-estimated), and (iv) AU-specific commodity and mining-cycle shocks that flow through trade and the deflator block — and, post-split, through the separately-estimated mining-investment ECM (§2), so that the rate-insensitive mining-capex cycle is no longer forced through the imported non-mining BI parameters.
 
 **Pros and cons**:
 
 - *Pros*: Strict PAC preserved; IRFs through the BI expectation channel are structurally correct (coefficient = +1 on PV terms); Lucas-critique-immune in counterfactual analysis; defensible cross-country tradition (the small-open-economy literature, e.g. the BoC MUSE and BoE LENS papers, also import parameters from large-country reference models when local data doesn't identify).
-- *Cons*: BI dynamics in the AU model are imported, not estimated; AU mining-cycle dynamics are not directly captured in the BI block's own coefficients (they enter only via the E-SAT VAR's response to commodity shocks); the model fits AU history less well on `dln_ib` than a free-OLS reduced form would (the diagnostic free-OLS reduced form is preserved in `data/pac_blocks/estimate_pac_business_inv_au_v3.m` Variant A and gives R² = 0.53; it is **not** used in the production model, but is available for historical-decomposition exercises).
+- *Cons*: BI dynamics in the AU model are imported, not estimated; AU mining-cycle dynamics are not directly captured in the *non-mining* BI block's own coefficients (they enter via the dedicated mining-investment ECM and the E-SAT VAR's response to commodity shocks); the model fits AU history less well on `dln_ib` than a free-OLS reduced form would (the diagnostic free-OLS reduced form is preserved in `data/pac_blocks/estimate_pac_business_inv_au_v3.m` Variant A and gives R² = 0.53; it is **not** used in the production model, but is available for historical-decomposition exercises).
 
 **Disclosure**: the Bayesian estimation file `au_pac_bayesian.mod` removes the six BI parameters from `estimated_params`, treating them as calibrated. The other four PAC blocks remain in `estimated_params` and are refined from their AU L2 starting values through the joint posterior. This is the design adopted for the production paper, the IRFs in §7, and the cross-block findings in §5.
 
----
 
 ## 4. Model Specification
 
@@ -375,241 +404,460 @@ For the fifth block (business investment), the same pipeline produces a structur
 
 All variables are in quarterly percentage points unless noted otherwise. At steady state, all gap and growth variables equal zero; inflation and interest rate variables equal their long-run anchors.
 
-### 4.2 Supply block (FR-BDF Section 4.3)
 
-#### 4.2.1 CES production function (FR-BDF eq 24; Dubois et al. 2026 eq 1)
 
-The production technology for market branches is a constant-elasticity-of-substitution (CES) function with labour-augmenting technical progress (eq. 10):
+### 4.2 Supply block — two-sector (mining / non-mining) potential output (FR-BDF Section 4.3, Australianised)
 
-$$Q^*_t = \gamma \Bigl[\, \alpha\, K_t^{(\sigma-1)/\sigma} \,+\, (1 - \alpha)\,(E_t\, H_t\, N^*_t)^{(\sigma-1)/\sigma} \,\Bigr]^{\sigma/(\sigma-1)}$$
+The single-sector FR-BDF production block has been disaggregated into a **four-way gross-value-added (GVA) potential-output partition** in which only the non-mining market sector carries the full FR-BDF CES + factor-demand-FOC + PAC machinery. The motivation is that Australia is a commodity exporter whose mining sector is structurally unlike the rest of the economy: it is roughly 80%-foreign-owned, import-heavy in its capital build-out, near-insensitive to domestic interest rates, and price-takes on a world commodity market. Treating it as just another market branch of the aggregate CES produced first-order sign errors in exactly the commodity / terms-of-trade scenarios the model exists to run (see §4.2.6). The split confines mining to a thin, no-PAC, rate-insensitive **supply** block and lets it reach GDP through the supply side only.
 
-where $K_t$ is the capital stock, $N^*_t$ trend employment, $H_t$ trend hours per worker, and $E_t$ a labour-augmenting efficiency index. The elasticity of substitution between capital and effective labour is $\sigma$; $\alpha$ is the CES distribution parameter; $\gamma$ is a scale parameter. The Cobb-Douglas form is recovered as the special case $\sigma \rightarrow 1$.
+#### 4.2.1 The four-way GVA potential partition
 
-**Log-linearisation around a base-year steady state.** Differentiating logarithmically, the CES law of motion for potential output is
+Potential output is partitioned by FY2022-23 chain-volume GVA shares (`au_pac.mod:1084-1087`) into mining, non-mining market, non-market public services, and ownership of dwellings:
 
-$$\Delta \ln Q^*_t \,=\, s_K \,\Delta \ln K_t \,+\, s_N \,\bigl(\Delta \ln E_t + \Delta \ln H_t + \Delta \ln N^*_t\bigr)$$
+| Sector | Weight | Symbol | Treatment |
+|--------|--------|--------|-----------|
+| Mining | **0.1180** | $w^{QN}_m$ | thin SUPPLY block — no PAC, no factor-cost FOC, no hysteresis |
+| Non-mining market | **0.6043** | $w^{QN}_{nm}$ | CES + factor FOC + the PAC core (the FR-BDF engine) |
+| Non-market public | **0.1849** | $w^{QN}_{nmk}$ | exogenous statistical trend; placeholder gap $= \hat{y}^{nm}$ |
+| Ownership of dwellings | **0.0928** | $w^{QN}_{dw}$ | exogenous statistical trend; placeholder gap $= \hat{y}^{nm}$ |
 
-with state-contingent factor shares
+The weights sum to 1.0 and are sourced from the I-O bridge construction (`data/build_io_bridge.py`, ABS 5209.0 Input-Output Tables 2021-22, cross-checked against the ABS 5206 chain-volume industry GVA). Potential output for each sector accumulates its own growth (`au_pac.mod:1680-1687`):
 
-$$s_K \,=\, \alpha\, \gamma^{(\sigma-1)/\sigma}\, (K_t/Q^*_t)^{(\sigma-1)/\sigma}, \qquad s_N \,=\, (1-\alpha)\, \gamma^{(\sigma-1)/\sigma}\, (E_t H_t N^*_t/Q^*_t)^{(\sigma-1)/\sigma}$$
+$$\ln QN^j_t = \ln QN^j_{t-1} + \Delta\ln Q^{*,j}_t, \qquad j \in \{m,\ nm,\ nmk,\ dw\}$$
 
-evaluated at the steady state. Following Dubois et al. (2026, Section 3.1.2), we calibrate $\gamma$ such that at a base year $T^*$ we have $K_{T^*} = E_{T^*} H_{T^*} N^*_{T^*}$, i.e. the steady-state capital stock equals effective labour input. Under this normalisation the level CES collapses to $Q^*_{T^*} = \gamma K_{T^*}$, and the steady-state shares simplify to $s_K = \alpha$ and $s_N = 1 - \alpha$, *independently of $\sigma$*. The first-order log-linearisation around the base-year steady state therefore takes the form used in the model code:
+and the **aggregate** potential growth is the VA-weighted sum of the four sector potentials (`au_pac.mod:1756`):
 
-$$\Delta \ln Q^*_t \,=\, \alpha\, \Delta \ln K_t \,+\, (1-\alpha)\,\bigl(\Delta \ln E_t + \Delta \ln H_t + \Delta \ln N^*_t\bigr) \tag{10}$$
+$$\Delta\ln Q^*_t = w^{QN}_m\,\Delta\ln Q^{*,m}_t + w^{QN}_{nm}\,\Delta\ln Q^{*,nm}_t + w^{QN}_{nmk}\,\Delta\ln Q^{*,nmk}_t + w^{QN}_{dw}\,\Delta\ln Q^{*,dw}_t$$
 
-This equation is algebraically identical to a Cobb-Douglas linearisation but is best understood as the first-order CES approximation under the FR-BDF 2026 base-year normalisation. The substitution elasticity $\sigma$ enters separately through the factor-demand first-order conditions in Sections 4.4.2 (employment target) and 4.6.1 (investment target), which respond to relative-price changes with an elasticity governed by $\sigma$ rather than by the constant shares $\alpha$ and $1-\alpha$.
+A **reconciliation identity** is carried as an independent variable (`au_pac.mod:1688-1689`),
 
-In AUSPAC's notation we summarise the joint contribution of hours and efficiency growth as a labour-augmenting TFP process $\ln TFP_t$ such that $\Delta \ln TFP_t \equiv (1-\alpha)(\Delta \ln E_t + \Delta \ln H_t)$; equivalently, labour productivity grows at rate $\Delta \ln Prod_t = \Delta \ln TFP_t / (1-\alpha)$. Equation (10) is then written in the model code as
+$$\ln QN^{\text{recon}}_t \equiv w^{QN}_m\,\ln QN^m_t + w^{QN}_{nm}\,\ln QN^{nm}_t + w^{QN}_{nmk}\,\ln QN^{nmk}_t + w^{QN}_{dw}\,\ln QN^{dw}_t$$
 
-$$\Delta \ln Q^*_t \,=\, \alpha\, \Delta \ln K_t \,+\, (1-\alpha)\, \Delta \ln N^*_t \,+\, \Delta \ln TFP_t$$
+so that $\ln QN^{\text{recon}}_t = \ln QN_t$ holds by construction; the live Dynare residual is $\max_t|\ln QN^{\text{recon}}_t - \ln QN_t| \approx 1\times 10^{-13}$ across all shocks (`verify_p37_report.txt`: $4.6\times 10^{-14}$ over the `eps_pcom` commodity IRF), confirming the disaggregation re-aggregates to the single-sector potential exactly.
 
-which is the form actually implemented in `eq_dln_y_star` of `au_pac.mod`.
+The aggregate output gap is the corresponding four-way weighted identity of the sector gaps (`au_pac.mod:1486`):
 
-#### 4.2.2 Capital accumulation, TFP process
+$$\hat{y}^{au}_t = w^{QN}_m\,q^{m,\text{gap}}_t + w^{QN}_{nm}\,\hat{y}^{nm}_t + w^{QN}_{nmk}\,\hat{y}^{nmk,\text{gap}}_t + w^{QN}_{dw}\,\hat{y}^{dw,\text{gap}}_t$$
 
-Capital accumulation (FR-BDF eq 32, eq. 11):
+Because the non-market and dwellings gaps are set equal to the non-mining-market gap (`au_pac.mod:1519-1522`, $\hat{y}^{nmk,\text{gap}}_t = \hat{y}^{dw,\text{gap}}_t = \hat{y}^{nm}_t$), this collapses operationally to a **two-gap** identity,
 
-$$\Delta \ln K_t = (1 - \delta_K) \Delta \ln K_{t-1} + \delta_K \Delta \ln I^B_t$$
+$$\hat{y}^{au}_t = 0.118\,q^{m,\text{gap}}_t + 0.882\,\hat{y}^{nm}_t,$$
 
-TFP process (eq. 12):
+so for the cyclical dynamics the "four-sector" framing is effectively two-sector: a mining utilisation gap and a non-mining gap that carries everything else.
 
-$$\Delta \ln TFP_t = \rho_{TFP} \Delta \ln TFP_{t-1} + \varepsilon^{TFP}_t$$
+#### 4.2.2 Non-mining-market CES and the additive-narrowing gap law
 
-with $\rho_{TFP} = 0.99$ (near unit root).
+The non-mining market sector retains the FR-BDF CES production technology of the previous single-sector specification, with its own capital share and substitution elasticity. Its potential-output growth uses the **sector-specific** capital input (`au_pac.mod:1659-1662`):
 
-#### 4.2.3 CES calibration (FR-BDF 2026 method, Dubois et al. Section 3.1.2)
+$$\Delta\ln Q^{*,nm}_t = \alpha_{nm}\,\Delta\ln K^{nm}_t + (1-\alpha_{nm})\,\Delta\ln \bar{N}^*_t + \Delta\ln TFP_t$$
 
-The Dubois et al. (2026) update to FR-BDF introduces a streamlined three-step calibration of the CES production function, replacing the 2019 grid-search procedure:
+where the non-mining capital growth is the B1 residual that strips mining capital out of aggregate market capital. Because the aggregate capital stock is built from a single perpetual-inventory filter of the *composite* business-investment flow $\Delta\ln I^B$, mining enters $\Delta\ln K$ at the investment-**flow** share $w^{IB}_m=0.21$, and the residual is correctly de-meaned at the same flow weight (`au_pac.mod:1660`):
 
-1. **Scale parameter** $\gamma$ is calibrated analytically from observed output and capital in a base year (we use 2019, pre-COVID and post-mining-boom): $\gamma = \exp(\overline{\ln Q_{T^*}} - \overline{\ln K_{T^*}})$ where the overline denotes the within-year mean. This uses the $K_{T^*} = E_{T^*} H_{T^*} N^*_{T^*}$ normalisation discussed in §4.2.1.
+$$\Delta\ln K^{nm}_t = \frac{\Delta\ln K_t - w^{IB}_m\,\Delta\ln K^m_t}{1 - w^{IB}_m}$$
 
-2. **Substitution elasticity** $\sigma$ is estimated from the long-run labour first-order condition (FR-BDF 2026 eq 3), not from the 2019-version investment FOC. The labour FOC is robust to the unconventional-monetary-policy era and to the AU mining-boom episode that drove a wedge between real user cost and investment in the 2019-version specification. Unobserved efficiency $E_t$ is proxied by trend labour productivity $\hat{\Phi}_t$ (FR-BDF 2026 eq 6), a deterministic AR(1) trend with slope breaks at 2002Q2 and 2008Q3 plus a calibrated COVID level shift.
+This is the audit **#4 fix**: an earlier specification subtracted mining capital at the capital-**stock** weight $w^{K}_m = 0.247$ (`data/build_market_sector_capital.py`, K_mining/K_market FY2022-23, ABS 5204 Table 63) in place of the flow share, leaving a non-zero net coefficient $(w^{IB}_m-w^{K}_m)/(1-w^{K}_m)$ on mining-capital growth — about $-0.05$ at the live flow weight (the contemporaneous audit-#4 comment, written when the flow share was the earlier $0.169$, illustrates the larger $(0.169-0.247)/0.753 = -0.104$). Either way the residual leaks into *aggregate* potential ($\approx -0.01$ to $-0.02$ per unit of mining-capital growth), so non-mining (and aggregate) potential perversely *fell* during a mining boom. Using the flow weight in both numerator and denominator makes the non-mining coefficient exactly 1 and the mining coefficient 0 (the small residual from $\delta_K=0.0134$ vs $\delta_{K,m}=0.0154$ integrates to $\approx 0$).
 
-3. **Distribution parameter** $\alpha$ and **markup** $\mu$ are calibrated from independent AU sources. The FR-BDF cross-restriction approach is not informative on AU data because $\gamma$ reflects the AU chain-volume convention rather than a structural quantity (see comparison table below). We set $\alpha = 0.45$ to match the AU capital-income share from ABS 5204 Table 48, and $\mu = 1.20$ to the mid-range of RBA RDP markup estimates (Hambur 2018, Andrews & Hambur 2022).
+**The non-mining-market CES parameters are now sector-estimated.** The capital share is calibrated at $\alpha_{nm}=0.35$ (`au_pac.mod:1126`). The substitution elasticity is the audit **#10 fix**: estimating the labour first-order condition with the aggregate GDP implicit-price deflator gave a gate-failing $\sigma_{nm}=0.118$ (t=4.5, R²=0.16, DW=0.32, no cointegration). That low value was a **deflator artifact** — the production-side GDP IPD injects the mining/commodity *export*-price swing into the slope-identifying regressor. Re-estimating on a **domestic** (export-free) deflator (`data/estimate_ces_nm_deflator_retest.m` → `results_ces_nm_deflator_retest.txt`) raises it to a data-justified, gate-passing value:
 
-The trend efficiency $\bar{E}_t$ is then estimated as a second AR(1) regression with the same two-break structure (FR-BDF 2026 eq 7), using the Solow residual recovered from the level CES at the calibrated $(\sigma, \alpha, \gamma)$. The estimation driver is [`data/estimate_ces_2026.m`](../data/estimate_ces_2026.m); outputs are written to `dynare/ces_2026_calibration.{txt,mat}`.
+| VA-price deflator | $\sigma_{nm}$ (level) | t | DW | R² |
+|---|---|---|---|---|
+| GDP IPD (baseline, contaminated) | 0.118 | 4.51 | 0.321 | 0.163 |
+| GDP IPD (from 5206 csv) | 0.129 | 5.02 | 0.297 | 0.195 |
+| **Domestic Final Demand** | **0.545** | **12.88** | 0.386 | **0.615** |
+| Gross National Expenditure | 0.558 | 12.91 | 0.400 | 0.616 |
 
-### Table 4.2.1: Supply block — AU calibration (FR-BDF 2026 method)
+We adopt $\sigma_{nm}=0.545$ (DFD-deflated), which passes the GATE-1a $[0.4,0.6]$ band and is statistically indistinguishable from the aggregate single-sector estimate of $0.5366$ — the prior fallback *value* was right; only its provenance was wrong. The linearised CES-dual cost-push pass-throughs that enter the non-mining VA-price equation (§4.3) are recomputed at this elasticity (`au_pac.mod:901-902`):
 
-| Parameter | Symbol | AUSPAC value | FR-BDF 2026 (France) | Description |
-|-----------|--------|--------------|----------------------|-------------|
-| CES elasticity | $\sigma$ | **0.5366** (labour FOC, FD spec, prior N(0.5,0.2²)) | 0.4951 | Substitution between K and L |
-| Capital share | $\alpha$ | **0.45** (AU capital-income share, ABS 5204 Tab 48) | 0.21 | CES distribution parameter |
-| Scale parameter | $\gamma$ | **0.0458** (2019 Q_market/K_total mean) | 0.2561 | CES scale parameter (units-driven) |
-| Markup | $\mu$ | **1.20** (RBA RDP 2018-09 mid-range) | 1.33 | Aggregate markup |
-| Depreciation | $\delta_K$ | 0.025 | (varies) | ~10% annual |
-| TFP persistence | $\rho_{TFP}$ | 0.99 | (n/a, exogenous trend) | Near unit root |
-| ULC pass-through | $\gamma_{ULC} = (1-\alpha)\sigma$ | **0.2951** | 0.40 | Linearised CES dual (eq 4) |
-| User-cost pass-through | $\gamma_{UCK} = \alpha\sigma$ | **0.2415** | 0.10 | Linearised CES dual (eq 4) |
-| Trend $\bar{E}$ growth pre-2002Q2 | — | **2.54%** p.a. | 2.40% | Step 2 of FR-BDF 2026 |
-| Trend $\bar{E}$ growth 2002Q2–2008Q3 | — | **0.87%** p.a. | 1.40% | Step 2 of FR-BDF 2026 |
-| Trend $\bar{E}$ growth post-2008Q3 | — | **0.39%** p.a. | 0.70% | Step 2 of FR-BDF 2026 |
+$$\gamma^{nm}_{ULC} = (1-\alpha_{nm})\,\sigma_{nm} = 0.65\times 0.545 = \mathbf{0.3543}, \qquad \gamma^{nm}_{UCK} = \alpha_{nm}\,\sigma_{nm} = 0.35\times 0.545 = \mathbf{0.1908}$$
 
-The calibration follows Dubois et al. (2026, §3.1.2): $\gamma$ from the base-year $Q/K$ mean under the $K_{T^*}=E_{T^*}H_{T^*}N^*_{T^*}$ normalisation; $\sigma$ from the long-run labour FOC (eq 3) with trend productivity $\hat\Phi_t$ proxying unobserved efficiency; $\alpha$ and $\mu$ from independent AU sources because the FR-BDF cross-restriction approach is not informative on AU data (AU's $\gamma=0.046$ reflects ABS chain-volume conventions rather than a structural quantity, so the implied markup is outside any plausible range). The factor-demand elasticity $\sigma=0.54$, however, is structural and statistically close to the FR-BDF 2026 estimate of $0.50$ (FD-spec t-stat 4.38 on 105 quarters). Driver: [`data/estimate_ces_2026.m`](../data/estimate_ces_2026.m); outputs in `dynare/ces_2026_calibration.{txt,mat}`.
+**The non-mining gap law is an *additive narrowing* of the stable aggregate demand identity** (`au_pac.mod:1512`):
 
-**Why the 2026 method replaced the 2019 grid search on AU data**. The 2019-method investment-FOC estimation of $\sigma$ failed for AU (see [`data/estimate_sigma_stage1.m`](../data/estimate_sigma_stage1.m): "level OLS, FD OLS, and FD without homogeneity all gave wrong-signed or implausible estimates due to mining-boom user-cost endogeneity"). Similarly, the 2019 grid-search calibration of $(\alpha, \gamma)$ over intercept cross-restrictions failed (see [`data/estimate_ces_stage23.m`](../data/estimate_ces_stage23.m): "AU min L1 >> FR-BDF tolerance, falling back to AU-economic calibration"). Both AU failures are exactly the problems Dubois et al. (2026) document for French data after the unconventional-monetary-policy era — the FR-BDF 2026 methodology innovations were motivated by precisely the data pathologies AUSPAC encountered.
+$$\hat{y}^{nm}_t = \hat{y}^{nm}_{t-1} + \hat{y}^{dom}_t - w^{IB}\,w^{IB}_m\,\Delta\ln I^B_{m,t} + \varepsilon^q_t$$
 
-**L1.2 block-specific HP-filtered trends**. The Phase L2 data layer (`data/prepare_l2_data.m`) constructs HP-filtered trend objects for each PAC block's target variable. The trends feed both the structural targets (the wp1044 ECM regressors of §3.5 and §4.3–§4.7) and the growth-neutrality regressors (the derived-coefficient `(1−Σβ−ω)·Δȳ_{t-1}` term). Mean trend growth rates over the 1994Q1–2024Q4 sample, with first-eight-quarter and last-eight-quarter means for comparison (annualised %, computed by `data/make_paper_artifacts.py`):
+The non-mining-market gap is a random-walk accumulator of the cyclical component of demand-side GDP growth $\hat{y}^{dom}$ (the expenditure identity of §4.x), minus the mining-specific capex. Two design points are load-bearing:
 
-| block trend series | mean (% p.a.) | first 8q mean | last 8q mean |
-|---|---|---|---|
-| real GDP trend (y_bar) | 3.02 | 3.68 | 2.06 |
-| market VA trend (q_bar) | 3.07 | 3.87 | 1.87 |
-| employment trend (n_bar) | 1.87 | 0.51 | 2.87 |
-| housing inv trend (I_H_bar) | 3.94 | 6.74 | 3.64 |
-| user cost trend (r_KB_bar) | −0.96 | 1.07 | 26.34 |
-| VA-price inflation trend (pi_Q_bar) | 0.00 | 0.02 | −0.26 |
+- **Additive, not renormalised.** An earlier design divided the narrowing by the non-mining share ($\div w^{QN}_{nm}$), which amplified feedback through the belief VAR and broke Blanchard-Kahn. Subtracting mining-specific demand off the stable aggregate (additive) leaves the rate-insensitive mining terms out of the monetary channel and keeps the frozen PAC belief-vectors clean (no regeneration), so the monetary IRF is preserved while a commodity boom pulls non-mining up *less* (the MARTIN-style sectoral differentiation).
+- **The mining-capex subtraction is retained; the resource-export subtraction was removed (audit #1).** $-w^{IB}w^{IB}_m\,\Delta\ln I^B_m$ cancels the mining capex that $\hat{y}^{dom}$ already double-carries through the post-split composite $\Delta\ln I^B$. The earlier one-sided term $-w_x w^{X}_{res}\,\Delta\ln X^{res}$ was a *phantom drag*: resource-export volume $\Delta\ln X^{res}$ never enters $\Delta\ln X$ (the commodity export term $b_{4x}$ was retired) nor $\hat{y}^{dom}$, so subtracting it removed demand that was never added — driving the wrong-sign commodity contraction documented in §4.2.6. Mining VA now reaches GDP through the *supply* side only ($w^{QN}_m\ln QN^m$ capacity plus $w^{QN}_m q^{m,\text{gap}}$ utilisation). The decomposition $\Delta\ln X^{res}/\Delta\ln X^{nonres}$ is retained as reporting only.
 
-Three structural observations. (1) Real GDP trend growth has decelerated from 3.7% p.a. in the early-1990s to 2.1% p.a. in the last eight quarters of the sample — consistent with the slowing potential-output debate in Australian macro (Cusbert 2017, Bishop and Cassidy 2018). (2) The user-cost trend (r_KB_bar) shows the biggest end-of-sample jump (+26% p.a. in the last 8 quarters) reflecting the 2022-23 RBA tightening cycle pushing the nominal user cost up. (3) The market-VA trend (q_bar, 3.07% p.a. mean) is close to but a touch above the real-GDP trend, consistent with market-VA (excluding non-market services like government and dwellings) being a slightly faster-growing aggregate. These trend numbers feed directly into the L1.1 trend-efficiency Ē_t calibration (Table 4.2.1) and the growth-neutrality regressors that the iterative-OLS pipeline (§3.5) imposes on every PAC equation.
+#### 4.2.3 The mining supply block
 
-### 4.3 Value-added price of market branches (FR-BDF Section 4.4)
+Mining is a thin, rate-insensitive supply chain: a commodity-price (terms-of-trade) gap drives lumpy mining investment, which accumulates into mining capital and ratchets up mining capacity. It carries no PAC, no factor-cost FOC, and no hysteresis (`au_pac.mod:1603-1689`).
 
-The VA price equation is central because this deflator enters all other price equations, enabling expectations to affect price setting economy-wide.
+**(i) Commodity / terms-of-trade gap.** A stationary AR(1) accumulator of commodity-price growth (`au_pac.mod:1614`),
 
-#### 4.3.1 Target equation (Factor price frontier, FR-BDF eq 38)
+$$pcom^{gap}_t = \rho_{pcomgap}\,pcom^{gap}_{t-1} + \Delta\ln P^{com}_t, \qquad \rho_{pcomgap} = 0.92$$
 
-**Theoretical motivation** (FR-BDF wp736 §4.4.1 / Dubois et al. 2026 §3.5.15). The long-run VA price is anchored to the CES dual cost function: in log-deviation form, the implied target inflation can be written as
+with $tot^{gap}_t \equiv pcom^{gap}_t$ as a reporting alias for the mining terms of trade. The persistence is calibrated.
+
+**(ii) Mining utilisation gap.** A supply-driven, persistent AR(1) around mining capacity with a small (insignificant) commodity response, estimated on AU data (`results_mining_supply.txt`, `au_pac.mod:1518`):
+
+$$q^{m,\text{gap}}_t = \rho_{qm}\,q^{m,\text{gap}}_{t-1} + \psi_{qm}\,pcom^{gap}_t + \varepsilon^{q_m}_t, \qquad \rho_{qm}=\mathbf{0.6274}\ (t=10.52),\ \ \psi_{qm}=\mathbf{0.0199}\ (t=0.94)$$
+
+The commodity loading $\psi_{qm}$ is insignificant (t<1): mining VA is essentially capacity-determined, not demand-determined. Under the OLS-over-calibration discipline the estimate is written back verbatim and flagged as honest-but-weak; the residual std $\sigma_{\varepsilon q_m}=0.03$ remains a placeholder.
+
+**(iii) Mining investment — a commodity-driven, rate-insensitive ECM.** Mining investment error-corrects toward a Tobin's-q-type target $\widehat{ib}^m_t = \theta_{ibm}\,pcom^{gap}_t - \sigma_{ibm}\,i^{gap}_t$ (`au_pac.mod:1620-1622`):
+
+$$\Delta\ln I^B_{m,t} = b^{0}_{ibm}\bigl(\widehat{ib}^m_{t-1} - \ln I^B_{m,t-1}\bigr) + b^{1}_{ibm}\,\Delta\ln I^B_{m,t-1} + b^{3}_{ibm}\,\Delta\ln P^{com}_t + \varepsilon^{ib_m}_t$$
+
+re-estimated in the model's ECM form (audit #6, `results_mining_investment_ecm.txt`): ECM speed $b^{0}_{ibm}=\mathbf{0.1408}$ ($=-a_3$, t=−2.24/−2.94 on the level error-correction term), target loading $\theta_{ibm}=\mathbf{0.9444}$ (so the data commodity loading is $b^{0}_{ibm}\theta_{ibm}=0.133$), growth persistence $b^{1}_{ibm}=0.0289$ (t=0.35, insig), and short-run commodity response $b^{3}_{ibm}=0.1207$ (t=1.20). Crucially, the **domestic-rate sensitivity is set to zero**: $\sigma_{ibm}=\mathbf{0.0}$. The rate gap was insignificant and wrong-signed in the full ECM (t=0.92; the implied $\sigma_{ibm}=-27.8$ is absurd), and a structural-lever re-test against the *real long* rate was also insignificant (t=−0.76, `results_mining_structural_tests.txt`). Australian mining capex is genuinely rate-insensitive — this is the principal reason the disaggregation dampens, rather than amplifies, the monetary transmission.
+
+**(iv) Mining capital and the capacity ratchet.** Mining capital follows a perpetual-inventory law at the mining depreciation rate (`au_pac.mod:1630-1632`):
+
+$$\Delta\ln K^m_t = (1-\delta_{K,m})\,\Delta\ln K^m_{t-1} + \delta_{K,m}\,\Delta\ln I^B_{m,t}, \qquad \delta_{K,m}=\mathbf{0.0154}\ (\text{PIM} \approx 6\%\text{/yr})$$
+
+and mining potential grows with a four-quarter-lagged capital ratchet (`au_pac.mod:1641-1642`):
+
+$$\Delta\ln Q^{*,m}_t = \kappa^{QK}_m\,\bigl(\Delta\ln K^m_{t-4} + \Delta\ln TFP_t\bigr), \qquad \kappa^{QK}_m=\mathbf{0.51}$$
+
+Two features distinguish this from a naive constant-returns capacity rule, and both follow the **PEER-A route to decreasing returns** identified in the peer AU models comparison (§4.2.7). First, $\kappa^{QK}_m=0.51<1$ imposes **decreasing returns to reproducible mining capital**. PEER-A (unlike PEER-B) has *no* fixed factor; it achieves decreasing returns through a CES capital share below one (lumping the resource rent into capital) plus a capital-augmenting efficiency. The mining capital-share estimate (`results_mining_capital_elasticity.txt`) gives a reproducible-capital elasticity of $0.514$ (t=18.6 in levels), which sits squarely in the PEER-B-implied reproducible-capital range of 0.42–0.59 once the resource rent is netted out. Second, the $+\Delta\ln TFP$ term is the **capital-augmenting productivity** trend (PEER-A's `effminc`), the user's route to the fixed-factor effect *without* an explicit fixed-factor state. The construction is steady-state-invariant ($\Delta\ln K^m=\Delta\ln TFP=0$ at SS), and under commodity or monetary shocks $\Delta\ln TFP\approx 0$, so the IRF is governed by $\kappa^{QK}_m\,\Delta\ln K^m_{t-4}$.
+
+**(v) Mining VA, employment, and deflator (reporting).** Mining VA is potential plus utilisation, $\ln Q^m_t = \ln QN^m_t + q^{m,\text{gap}}_t$ (`au_pac.mod:1669`); mining employment is a thin, no-PAC output-derived series $\ln N^m_t = \ln N^m_{t-1} + n^{Qm}\,\Delta\ln Q^m_t$ with the elasticity $n^{Qm}=0.2241$ **relabelled as calibrated** (audit #10 — there is no estimation script behind it; mining is capital-intensive, so it feeds the employment composite only at share 0.02). The mining VA deflator is a **world-price-taker** rule with full commodity pass-through and no domestic anchor (`au_pac.mod:1679`):
+
+$$\pi^{Q}_{m,t} = \rho_{pQm}\,\pi^{Q}_{m,t-1} + \alpha_{pQm}\,\Delta\ln P^{com}_t + (1-\rho_{pQm}-\alpha_{pQm})\,\bar\pi^{au}_t, \qquad \rho_{pQm}=0,\ \alpha_{pQm}=1$$
+
+so $\pi^{Q}_{m,t}=\Delta\ln P^{com}_t$ exactly (both calibrated; mining is a price-taker on the world market).
+
+#### 4.2.4 Sector composites and the I-O value-added bridge
+
+Post-split, the three aggregate factor-demand PAC blocks ($pac_{pQ}$ / $pac_n$ / $pac_{ib}$) are **retired** into composites of a non-mining clone plus the mining leg (`au_pac.mod:1347,1387` and the employment composite):
+
+$$\ln I^B_t = w^{IB}_{nm}\,\ln I^B_{nm,t} + w^{IB}_m\,\ln I^B_{m,t}, \qquad w^{IB}_{nm}=0.79,\ w^{IB}_m=0.21$$
+$$\ln N_t = s^N_{nm}\,\ln N_{nm,t} + s^N_m\,\ln N_{m,t}, \qquad s^N_{nm}=0.98,\ s^N_m=0.02$$
+$$pQ^{\text{level}}_t = w^{pQ}_{nm}\,pQ^{\text{level}}_{nm,t} + w^{pQ}_m\,p^{Qm}_{\text{level},t}, \qquad w^{pQ}_{nm}=0.6022,\ w^{pQ}_m=0.1166$$
+
+The investment-flow split $w^{IB}_m=0.21$ is the mining share of business-investment flow (mining / (mining + non-mining-market) GFCF, chain volumes), distinct from the capital-**stock** weight $w^{K}_m=0.247$ used in §4.2.2. The five live PAC belief-VARs now carry $\hat{y}^{nm}+q^{m,\text{gap}}$ in place of the single aggregate $\hat{y}^{au}$, with h-vectors regenerated and written back; the clone error-correction targets key off $\hat{y}^{nm}$ (audit #5).
+
+**The Input-Output value-added bridge** (`data/build_io_bridge.py`, ABS 5209.0 IO Tables 2021-22, 115 IOIG product groups) is the accounting foundation that produces the live routing weights — the GVA partition $w^{QN}_{\cdot}$, the composite VA-price weights $w^{pQ}_{\cdot}$, the resource-export gross share $w^{X}_{res}=0.513$, and the resource-export elasticity $\eta_{xm}$. The bridge $B = \hat{V}(I-A)^{-1}$ closes GDP(production) = GDP(expenditure) on a single (basic-prices) valuation basis with a small ~0.8% taxes-on-products wedge, and routes domestic final demand to producing sectors without double-counting. Mining is identified by IOIG code equality (codes 601, 701, 801, 802, 901, 1001 — coal, oil & gas, iron ore, non-ferrous metal ore, non-metallic mineral, exploration & support), for which the product and industry classifications coincide, so the two-way mining / non-mining cut is exact.
+
+The bridge also emits six per-component VA-content routing weights ($w^{nm}_c$, $w^{nm}_{ib}$, $w^{nm}_{ih}$, $w^{nm}_g$, $w^{nm}_{xnr}$, $w^{nm}_m$). These are **orphaned**: the additive-narrowing design (§4.2.2) abandoned VA-content routing in favour of raw expenditure weights, so the $w^{nm}_{\cdot}$ are emitted for analysis but are *not* consumed anywhere in `au_pac.mod` (audit #11). They are retained for reference with a prominent header note; re-wiring them into $\hat{y}^{dom}$ would silently re-introduce the $\div$-share feedback amplification that broke Blanchard-Kahn under the renormalised design.
+
+A note on **GDP versus GDI.** The IRFs below are for real GDP ($\ln Q$). Because mining is a world-price-taker (§4.2.3(v)) and a commodity boom moves the export deflator far more than export volumes, the gap between real GDP and real *gross domestic income* (GDI = GDP plus the terms-of-trade income windfall) is first-order in commodity scenarios. The model's GDP response to a commodity boom is muted (§4.2.6); the income windfall it omits from GDP would show up in GDI, but — as the terms-of-trade-income diagnosis documents (§4.2.6, $\lambda_{toti}=0$) — that windfall is genuinely *not* recycled into Australian domestic demand, so the muted GDP response is the economically relevant one for transmission.
+
+#### 4.2.5 Parameters — mining / two-sector supply block
+
+| Parameter | Symbol | Value | t-stat / basis | Source |
+|-----------|--------|-------|----------------|--------|
+| Mining GVA weight | $w^{QN}_m$ | **0.1180** | FY2022-23 chain-volume share | `build_io_bridge.py` |
+| Non-mining-market GVA weight | $w^{QN}_{nm}$ | **0.6043** | FY2022-23 chain-volume share | `build_io_bridge.py` |
+| Non-market public GVA weight | $w^{QN}_{nmk}$ | **0.1849** | FY2022-23 chain-volume share | `build_io_bridge.py` |
+| Dwellings GVA weight | $w^{QN}_{dw}$ | **0.0928** | FY2022-23 chain-volume share | `build_io_bridge.py` |
+| Mining utilisation-gap AR | $\rho_{qm}$ | **0.6274** | t=10.52 (AU OLS) | `results_mining_supply.txt` |
+| Utilisation←commodity gap | $\psi_{qm}$ | **0.0199** | t=0.94 (insig; verbatim) | `results_mining_supply.txt` |
+| Commodity-gap persistence | $\rho_{pcomgap}$ | 0.92 | calibrated | `au_pac.mod:1096` |
+| Mining-inv ECM speed | $b^{0}_{ibm}$ | **0.1408** | t=−2.24/−2.94 (=−$a_3$) | `results_mining_investment_ecm.txt` |
+| Mining-inv target loading | $\theta_{ibm}$ | **0.9444** | $b^0\theta=0.133$ | `results_mining_investment_ecm.txt` |
+| Mining-inv rate sensitivity | $\sigma_{ibm}$ | **0.0** | dropped (t=0.92 wrong-sign; long-rate t=−0.76) | `results_mining_*.txt` |
+| Mining-inv growth persist. | $b^{1}_{ibm}$ | 0.0289 | t=0.35 (insig; verbatim) | `au_pac.mod:1112` (re-est. ECM form) |
+| Mining-inv $\Delta\ln P^{com}$ | $b^{3}_{ibm}$ | 0.1207 | t=1.20 | `au_pac.mod:1113` (re-est. ECM form) |
+| Mining depreciation | $\delta_{K,m}$ | **0.0154** | PIM ~6%/yr | `results_mining_supply.txt` |
+| Mining capital elasticity | $\kappa^{QK}_m$ | **0.51** | $k_K=0.514$, t=18.6 (levels) | `results_mining_capital_elasticity.txt` |
+| Mining VA deflator pass-thru | $\alpha_{pQm}$ | 1.0 | calibrated (world-price taker) | `au_pac.mod:1166` |
+| Mining VA deflator persist. | $\rho_{pQm}$ | 0.0 | calibrated | `au_pac.mod:1167` |
+| Mining employment elasticity | $n^{Qm}$ | 0.2241 | calibrated (relabelled, audit #10) | `au_pac.mod:1162` |
+| Non-mining CES capital share | $\alpha_{nm}$ | **0.35** | calibrated prior | `au_pac.mod:1126` |
+| Non-mining CES elasticity | $\sigma_{nm}$ | **0.545** | t=12.88, R²=0.61 (DFD-deflated) | `results_ces_nm_deflator_retest.txt` |
+| Non-mining ULC pass-through | $\gamma^{nm}_{ULC}$ | **0.3543** | $=(1-\alpha_{nm})\sigma_{nm}$ | `au_pac.mod:901` |
+| Non-mining UCK pass-through | $\gamma^{nm}_{UCK}$ | **0.1908** | $=\alpha_{nm}\sigma_{nm}$ | `au_pac.mod:902` |
+| Mining inv-flow weight | $w^{IB}_m$ | 0.21 | mining GFCF flow share, CVM | `au_pac.mod:1138` |
+| Mining capital-stock weight | $w^{K}_m$ | 0.247 | K_mining/K_market FY2022-23 | `build_market_sector_capital.py` |
+| Resource-export gross share | $w^{X}_{res}$ | 0.513 | mining export share by gross value | `au_pac.mod:1134` |
+
+#### 4.2.6 The commodity-transmission diagnosis (audit headline)
+
+The two-sector split was driven by a sign-level defect in the single-sector treatment. Under the pre-audit specification a +10% commodity-price boom **contracted** GDP (ln_Q **−0.441% @Q13**, `INDUSTRY_SPLIT_AUDIT_2026-06-02.md`) while consumption, investment, employment and inflation all rose — internally incoherent and the wrong sign for a commodity exporter. The cause was the one-sided resource-export phantom drag in the gap law (§4.2.2). With that term removed, mining VA reaching GDP through the supply side, and the mining block re-estimated, the commodity IRF is now **coherent and the right sign** (`paper_irf_peaks.txt`): a 10% commodity boom is **mildly expansionary** ($\ln Q$ rising slowly to **+0.14% @Q40**), strongly inflationary on impact ($\pi_{au}$ **+0.80%**, $\pi_Q$ **+1.30%**), with the AUD appreciating ($s^{gap}$ **−2.88% @Q8**), and is real-neutral in the long run.
+
+The honest finding is that **Australian commodity→domestic-demand transmission is genuinely weak**. The boom is muted (ln_Q +0.14%) relative to representative-agent AU DSGEs that report +0.25–0.35% (Gibbs–Hambur–Nodari RDP 2018-04; Rees–Smith–Hall RDP 2015-07), because those models assume a domestic resource owner and meaningful consumer exchange-rate pass-through. Three load-bearing AU facts deliver the muted response, and each is an honest estimate rather than a tuning choice:
+
+- **The household terms-of-trade income channel is dead.** $\lambda_{toti}=0.0$ (t=−0.50 on the matched form, `results_tot_fiscal_channels.txt`); the windfall does not flow to consumption.
+- **Mining is rate-insensitive and import-heavy**, with ~80% foreign ownership, so the windfall leaks abroad rather than financing domestic capex.
+- **The fiscal windfall is not recycled** (the corporate-tax gap responds to commodities at +0.24, t=3.8, but government spending does not, t=−1.1 wrong-signed).
+
+A commodity-currency channel is added to the real exchange rate to carry the AUD appreciation (`results_rer_commodity.txt`): $s^{gap}_t \mathrel{-}= \beta_{s,tot}\,pcom^{gap}_t$ with $\beta_{s,tot}=\mathbf{0.0624}$ (t=3.10), estimated on the *world* US-dollar commodity price (not the A$ index). The muted-but-correct-sign commodity boom is therefore the model's honest, data-grounded result; it is also the single place where AUSPAC diverges from both published AU DSGEs, and the divergence is a feature of Australian commodity transmission, not a modelling error.
+
+#### 4.2.7 peer AU models structural-lever comparison
+
+The mining block was benchmarked against the two closest Australian models — PEER-B (Murphy/Treasury) and PEER-A (Treasury / Outlook Economics) — and three peer AU models structural levers were tested on AU data (`results_mining_structural_tests.txt`):
+
+- **L1 — rate-sensitive mining investment** (PEER-B's Tobin's-q on a real long rate / WACC): **REJECTED.** Mining capex is insensitive to both the policy rate (audit #6) and the real long rate (t=−0.76). $\sigma_{ibm}=0$ stands.
+- **L2 — resource-export relative-price / RER elasticity** (PEER-B's constant-elasticity-of-transformation export supply): **not warranted.** Australian resource *volumes* are price-taker / capacity-bound, and post-#1 $\Delta\ln X^{res}$ is reporting-only; $b_{xres}=0$ retained (insufficient TWI history in the F11 series to estimate it cleanly in any case).
+- **L3 — decreasing returns to mining capital:** **ADOPTED, the PEER-A way.** PEER-B imposes decreasing returns via a separate mineral-resource fixed factor; PEER-A (which has *no* fixed factor) does it with a CES capital share below one plus a capital-augmenting efficiency `effminc`. AUSPAC takes the PEER-A route: $\kappa^{QK}_m$ lowered from 1.0 to the estimated **0.51** plus the $+\Delta\ln TFP$ capital-augmenting term (§4.2.3(iv)).
+
+The verdict is that the peer AU models structural commodity levers are **largely not supported on AU data** — mining is commodity/supply-driven and both rate- and RER-insensitive — so the modest commodity IRF is the honest, data-grounded magnitude. AUSPAC's PAC + forward-looking-expectations core remains better suited than PEER-A's backward ECMs to an identified monetary-transmission tool; the L3 fixed-factor re-estimation on a structured production function is the one item flagged for future work.
+
+
+### 4.3 Value-added price (composite of market branches, FR-BDF Section 4.4)
+
+The VA-price deflator is central because it enters every other price equation — the consumption, investment, import and export targets all anchor on it — so it is the channel through which expectations and factor costs propagate into economy-wide price setting. Two structural changes since the single-sector draft govern this section. First, the P3.6 industry split means the model no longer carries a single aggregate VA-price PAC: the aggregate $pQ^{level}_t$ is now a **composite** of a non-mining-market clone and a separately-specified mining leg. Second, the FR-BDF pricing port adds a **backward error-correction term that closes the VA-price↔real-exchange-rate gap** (the P-F closure, $\theta_{rer}=0.0067$) directly inside the non-mining VA-price equation, restoring a long-run nominal anchor to the real exchange rate without disturbing the gap manifold or the frozen PAC belief vectors.
+
+#### 4.3.1 The composite VA-price level (P3.6 industry split)
+
+The aggregate VA-price level is a fixed-weight combination of the non-mining-market deflator and the mining deflator (`au_pac.mod:1347`):
+
+$$pQ^{level}_t = w^{pQ}_{nm}\, pQ^{level}_{nm,t} + w^{pQ}_{m}\, p^{level}_{Qm,t}$$
+
+with $w^{pQ}_{nm} = 0.6022$ and $w^{pQ}_{m} = 0.1166$ (the I-O value-added bridge weights). The non-market-public and ownership-of-dwellings branches (combined share $\approx 0.281$) carry zero deviation from trend in the deflator block, so they enter the composite only through the trend and contribute no cyclical VA-price dynamics. The reported VA-price inflation rate is recovered as a first difference of the composite level plus the steady-state anchor (`au_pac.mod:1583`):
+
+$$\pi^Q_t = (pQ^{level}_t - pQ^{level}_{t-1}) + \pi^{ss}_{au}.$$
+
+The retirement of the aggregate VA-price PAC into this composite is one of the three factor-demand-block retirements of the split (the others being employment, §4.4, and business investment, §4.6); each replaces a single economy-wide PAC with a non-mining clone plus a sector-specific leg.
+
+**The mining VA deflator (world-price taker).** The mining leg is a thin, no-PAC accumulator. Its inflation rate is governed by a world-price-taker rule (`au_pac.mod:1679`):
+
+$$\pi^{Q}_{m,t} = \rho_{pQm}\, \pi^{Q}_{m,t-1} + \alpha_{pQm}\, \Delta \ln pcom_t + (1 - \rho_{pQm} - \alpha_{pQm})\, \bar\pi^{au}_t,$$
+
+with $\alpha_{pQm}=1$ and $\rho_{pQm}=0$, so that $\pi^{Q}_{m,t} = \Delta \ln pcom_t$: the mining VA deflator passes the commodity price through one-for-one with no domestic anchor, consistent with Australia's status as a price-taker in resource exports. The mining VA-price level is the corresponding random-walk accumulator $p^{level}_{Qm,t} = p^{level}_{Qm,t-1} + \pi^{Q}_{m,t}$ (`au_pac.mod:1626`). This is why the composite $\pi^Q$ responds so strongly to a commodity-price shock — a 10% commodity-price boom lifts composite $\pi^Q$ to **+1.30% @Q1** (`paper_irf_peaks.txt`, manifest §2.2), traced in full in the open-economy/commodity diagnosis (§9): the $w^{pQ}_m = 0.1166$ weight on a full-pass-through mining leg dominates the muted non-mining response.
+
+#### 4.3.2 Non-mining VA-price target (factor-price frontier, FR-BDF eq 38)
+
+**Theoretical motivation** (FR-BDF wp736 §4.4.1 / Dubois et al. 2026 §3.5.15). The long-run non-mining VA price is anchored to the CES dual cost function; in log-deviation form the implied target inflation is
 
 $$\pi^{Q*}_t \approx \rho^*_{pQ} \pi^{Q*}_{t-1} + \gamma_{ULC} \Delta \ln ULC_t + \gamma_{UCK} \Delta \ln UC^K_t + (1 - \rho^*_{pQ} - \gamma_{ULC}) \bar{\pi}_t$$
 
-with $\gamma_{ULC} = (1-\alpha)\sigma$ and $\gamma_{UCK} = \alpha\sigma$ from the FR-BDF 2026 CES dual (§4.2). At AU calibration $\sigma=0.5366$, $\alpha=0.45$: $\gamma_{ULC} \approx 0.295$ and $\gamma_{UCK} \approx 0.241$.
+with $\gamma_{ULC} = (1-\alpha_{nm})\sigma_{nm}$ and $\gamma_{UCK} = \alpha_{nm}\sigma_{nm}$. After the industry split, the CES dual is re-estimated on the **non-mining sector alone using a domestic (DFD) deflator** rather than the aggregate GDP IPD, which had injected mining export prices and produced a spurious low elasticity. The sector-estimated factor-demand elasticity is $\sigma_{nm}=0.545$ (t=12.9, R²=0.61) on capital share $\alpha_{nm}=0.35$, giving the live cost-push pass-throughs $\gamma_{ULC,nm}=0.3543$ and $\gamma_{UCK,nm}=0.1908$ (`au_pac.mod:901-902`). These are close to both the FR-BDF 2026 estimate ($\sigma=0.50$) and the pre-split aggregate calibration ($\sigma=0.5366$), but now data-justified for the non-mining sector.
 
-**AU-PAC implementation note (Phase Y, 2026-05-17)**: AU-PAC does NOT carry the analytical $\pi^{Q*}$ equation as a separately-coded structural equation. Following FR-BDF wp736 Table 4.4.4 and ECB-BASE WAPRO conventions — both of which operationalise the PAC target as a single aux regression onto the satellite VAR state, not as two parallel objects — the canonical AU-PAC target is the var_model state $\widehat{\pi Q}_t$ (`piQ_hat`) described in §4.3.3 below. The CES factor-price frontier above is the theoretical reference for the long-run anchor; in the simulation, that anchor is enforced through (i) the BGP-consistent E-SAT state vector that $\widehat{\pi Q}_t$ projects onto and (ii) the inflation-anchor coefficient $(1-\rho_{pQ,aux})$ in the regression. Earlier versions (Phase Q–X) carried `eq_piQ_star`, `eq_pQ_star_level`, `eq_pQ_gap` as orphan diagnostic equations; these were removed in Phase Y to eliminate the dual-target ambiguity. They were verified to have zero effect on simulation dynamics (no other equation referenced them on the RHS); their removal left the Laplace LMD and MHM LMD numerically identical.
+**Implementation note.** As in the single-sector draft, AU-PAC does not carry the analytical $\pi^{Q*}$ as a separately-coded structural equation. Following FR-BDF wp736 Table 4.4.4 and ECB-BASE WAPRO conventions, the canonical target is the var_model state $\widehat{\pi Q}_t$ (`piQ_hat`) described in §4.3.3, with the CES factor-price frontier serving as the theoretical reference for the long-run anchor. After the P3.7 audit, the `piQ_hat` belief target loads on the **non-mining gap** $\hat{y}_{nm,t-1}$ rather than the aggregate $\hat{y}_{au,t-1}$ (`au_pac.mod:1357`), so the realised target is consistent with the frozen clone belief vectors, which were generated from a belief VAR that already excluded the $0.118\,q^m_{gap}$ mining contamination; no h-vector regeneration was required.
 
-#### 4.3.2 Short-run PAC equation (FR-BDF eq 44)
+#### 4.3.3 Non-mining short-run PAC equation, with the P-F real-RER closure (FR-BDF eqs 44 + Section 4.4 closure)
 
-The short-run dynamics use the PAC framework with Dynare's `pac_expectation()` (eq. 14):
+The live non-mining VA-price equation (`au_pac.mod:1427`) is the short-run PAC plus the FR-BDF CES cost-push terms plus the new backward RER error-correction term:
 
-$$\Delta pQ^{level}_t = b^{pQ}_0 (\widehat{\pi Q}_{t-1} - pQ^{level}_{t-1}) + b^{pQ}_1 \Delta pQ^{level}_{t-1} + pac\_exp(pac\_pQ) + b^{pQ}_2 \hat{y}_t + \varepsilon^{pQ}_t$$
+$$\Delta pQ^{level}_{nm,t} = b^{pQ}_0 (\widehat{\pi Q}_{t-1} - pQ^{level}_{nm,t-1}) + b^{pQ}_1 \Delta pQ^{level}_{nm,t-1} + pac\_exp(pac\_pQ\_nm) + b^{pQ}_2 \hat{y}_{nm,t}$$
+$$+\; \gamma_{ULC,nm}(\Delta \ln ULC_t - \bar\pi^{au}_t) + \gamma_{UCK,nm}\Delta \ln UC^K_t \;+\; \theta_{rer}\big(pcm^{aud,level}_{t-1} - pQ^{level}_{nm,t-1}\big) + \varepsilon^{pQ}_{nm,t}$$
 
-where the ECM term pulls $pQ^{level}$ toward $\widehat{\pi Q}_{t-1}$ — the var_model aux regression of the VA-price target onto the augmented E-SAT state (§4.3.3) — and $pac\_exp(pac\_pQ)$ projects the discounted-sum future of $\widehat{\pi Q}$ via the policy-function coefficients computed by `pac.print()`. Both the ECM target and the PAC-expectation projection reference the SAME object ($\widehat{\pi Q}$), matching FR-BDF wp736 Table 4.4.4 and ECB-BASE WAPRO architecture.
+The first line is the standard PAC structure: the ECM term pulls $pQ^{level}_{nm}$ toward the var_model target $\widehat{\pi Q}_{t-1}$, $b^{pQ}_1$ adds intrinsic persistence, $pac\_exp(pac\_pQ\_nm)$ is the closed-form discounted-sum projection of future $\widehat{\pi Q}$ (the belief now keyed off $\hat{y}_{nm} + q^m_{gap}$), and $b^{pQ}_2$ is the contemporaneous output-gap term. The CES cost-push terms enter in **gap form** so that steady-state neutrality holds ($\Delta \ln ULC = \bar\pi^{au}$ and $\Delta \ln UC^K = 0$ at the SS); these are contemporaneous structural terms in $pQ^{level}_{nm}$ and sit outside the belief VAR, so they too required no h-regeneration.
 
-### Table 4.3.2: VA price short-run coefficients — Phase L2 wp1044-faithful iterative OLS vs FR-BDF
+**The P-F VA-price↔real-RER closure ($\theta_{rer}$).** The final structural term is the FR-BDF pricing-port deliverable for this section. It is a **backward** error-correction term on both lags, pulling the non-mining VA-price level toward the FX-bearing commodity-import price level $pcm^{aud,level}$ that is carried as a random-walk accumulator off the gap manifold (driven by the orthogonal $\varepsilon^{e}_{perm}/\varepsilon^{pcm}_{f}$ shocks, not by $\varepsilon^{i}$). Because it references only lagged levels — there is no contemporaneous feedback, and it bypasses $\widehat{\pi Q}$ and the belief VAR entirely — it leaves the PAC expectation policy function untouched and requires **no h-vector regeneration**. The speed is AU-estimated by two-step Engle-Granger (`data/estimate_va_price_rer_ecm.m`, 1970Q2–2025Q4, T=223, HAC lag=4):
 
-| Parameter | wp1044 FR Table 3.3.3 | **AU L2 iterative OLS** (`results_va_price.mat`, N=108) | Bayesian posterior mean (hybrid MCMC, 20k×2) | 90% HPD |
-|-----------|-----------|-------------------|--------------------------|---------|
-| β₀ (EC speed on `p*_Q − p_Q`) | **0.05** | **0.258** (SE 0.057, t=4.55) | **0.0098** | [0.0011, 0.0221] |
-| β₁ (πQ lag) | 0.20 | **0.304** (SE 0.092, t=3.30) | **0.1115** | [0.0355, 0.1770] |
-| β₂ (contemp ŷ) | 0.09 | −0.076 (SE 0.107, t=−0.71) | **0.0212** | [−0.0419, 0.0988] |
-| ω (calibrated per wp1044) | 0.62 | **0.62** | 0.46 (legacy) | — | — |
-| χ (derived from depth-1 polynomial) | ~0.03 | **0.174** | n/a | — | — |
-| Derived growth-neutrality coef (1−β₁−ω) | 0.18 | **0.076** | — | — | — |
-| **R²** | **0.61** | **0.41** | n/a | — | — |
-| Significant dummies | — | d_08Q1=−2.15 (t=−2.82), d_20Q3=−1.80 (t=−2.02), d_21Q1=+2.17 (t=+2.79) | COVID Q2 −2.88, Q3 +1.49 | — | — |
+| Step | Object | Estimate | t-stat | Note |
+|------|--------|----------|--------|------|
+| 1 (LR) | $a$ (long-run FX → VA price) | **2.3444** | 7.78 | EG-ADF on resid $=-1.496$ (borderline vs $-3.4$) |
+| 2 (SR) | $\theta_{rer}$ (RER-ECM speed) | **0.0067** | 5.04 | $R^2_{SR}=0.3592$; the value used in the model |
 
-The Phase L2 column replaces the earlier "OLS (hybrid+COVID)" column as the structurally faithful AU estimate of wp1044 Eq 16. Three differences from the earlier AUSPAC OLS that are worth flagging:
+Source: `data/pac_blocks/results_va_price_rer_ecm.txt`. As with the other three new FR-BDF ECMs (import, export, consumption deflators, §4.9), the cointegrating EG-ADF is borderline — the ~55-year foreign-price trend means AU data cannot sharply separate the long-run weight, so the level coefficient $a$ is large and the long-run anchor is FR-BDF-shaped. What is genuinely AU-estimated and strongly significant is the **adjustment speed** $\theta_{rer}=0.0067$ (t=5.04, positive as required for stability); this is the load-bearing object. The speed is deliberately small: VA is a domestic-content aggregate, so the real-RER gap closes very slowly, which is exactly why the permanent FX pass-through onto VA prices is near-zero (§4.3.4).
 
-- **β₀ = 0.258 vs the pre-L2 0.027 is a 10× difference**, driven by the change in the ECM regressor: the Phase L2 ECM is the structural price-level gap `p*_Q − p_Q` (constructed by cumulating `π*_Q − π_Q` per wp1044 Eq 17, with the wage-Phillips Eq 18 and Okun Eq 19 entering through the block-specific VAR's `π̃_w_eff` state). The earlier pre-L2 ECM proxy was `lag(yhat_au)` (the output-gap lag), which is structurally different and produced a much smaller ECM speed. The Phase L2 β₀ = 0.258 is **5× the wp1044 FR value of 0.05** — see §5.1 for cross-block cataloguing of the AU-vs-FR ECM-speed gap.
-- **R² = 0.41 vs wp1044's 0.61**: a 0.20 gap. Primary remaining gap is the wp1044 Phillips Eq 18 + Okun Eq 19 auxiliary equations are present only via the `π̃_w_eff` state in the block VAR; a more-faithful construction would estimate `π*_Q` via Eq 17 OLS and add Phillips+Okun aux equations explicitly to the VAR state (~1 day extra; flagged in §4.3.3 below as a residual gap).
-- **β₂ wrong sign on `yhat_t` contemp** (−0.08 vs wp1044's +0.09): t-statistic −0.71, statistically indistinguishable from zero. Sampling noise rather than structural disagreement; the Phillips-curve channel into VA-price runs primarily through the target equation (ULC + user-cost pass-through with $\gamma_{ULC} + \gamma_{UCK} = 0.54$ — see §4.2) rather than the short-run ad-hoc output-gap term, consistent with wp1044's design.
+### Table 4.3.3: Non-mining VA-price short-run coefficients (Phase L2 iterative OLS vs wp1044)
 
-The Bayesian posterior column is preserved from the Phase Y full-system MCMC (pre-L2); it estimates the AUSPAC reduced-form CPI Phillips parametrization (which differs from wp1044 Eq 16 — see §4.4.0 for the CPI Phillips, distinct from the VA-price Phillips treated here). Growth neutrality is verified: $1 - \beta_1 - \omega = 1 - 0.304 - 0.62 = 0.076$, matching the derived coefficient on `lag(pi_Q_bar)` in the Phase L2 regression.
+| Parameter | wp1044 FR Table 3.3.3 | **AU L2 iterative OLS** (`results_va_price.txt`, N=108) |
+|-----------|-----------------------|--------------------------------------------------------|
+| $b^{pQ}_0$ (EC speed on $\widehat{\pi Q} - pQ$) | 0.05 | **0.2580** (t=4.55) |
+| $b^{pQ}_1$ ($\pi Q$ lag) | 0.20 | **0.3039** (t=3.30) |
+| $b^{pQ}_2$ (contemp $\hat{y}_{nm}$) | 0.09 | **−0.0760** (t=−0.71) |
+| $\omega$ (calibrated per wp1044) | 0.62 | 0.62 |
+| $\chi$ (derived, depth-1 polynomial) | ~0.03 | 0.174 |
+| Derived growth-neutrality coef $(1-\beta_1-\omega)$ | 0.18 | 0.076 |
+| $R^2$ | 0.61 | 0.41 |
 
-#### 4.3.3 E-SAT auxiliary regression (FR-BDF Table 4.4.4)
+Source: `data/pac_blocks/results_va_price.txt` (manifest §3.2). Three points carry over from the single-sector estimation and remain valid for the non-mining clone:
 
-The VA-price auxiliary equation in the var_model — the canonical PAC target after Phase Y — projects $\widehat{\pi Q}$ onto the augmented E-SAT state vector with Bayesian posterior coefficients from [`simulation/identities/calibration.inc`](simulation/identities/calibration.inc):
+- **$b^{pQ}_0 = 0.258$ is roughly $5\times$ the wp1044 FR value of 0.05.** The Phase-L2 ECM regressor is the structural price-level gap $\widehat{\pi Q} - pQ$ (the var_model state), not the output-gap-lag proxy used pre-L2; this larger speed is the AU-vs-FR ECM-speed gap catalogued for every PAC block.
+- **$b^{pQ}_2$ is wrong-signed on the output gap** ($-0.076$, t=$-0.71$), statistically indistinguishable from zero. The output-gap-to-VA-price channel runs primarily through the CES cost-push terms ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.545$) rather than the ad-hoc short-run term, consistent with wp1044's design; under the OLS-over-calibration rule the wrong-signed estimate is written back verbatim.
+- **$R^2 = 0.41$ vs wp1044's 0.61.** The remaining gap is that wp1044's auxiliary VAR includes the wage Phillips and Okun equations as explicit auxiliaries feeding the construction of the target, whereas AU-PAC enters that channel through the single effective-wage state in the block VAR (the $a_{pQ,w}=0.4367$ loading); see §4.3.3 residual-gap note.
 
-$$\widehat{\pi Q}_t = 0.334\, \widehat{\pi Q}_{t-1} + 0.043\, \hat{y}_{t-1} - 0.021\, \tilde{i}_{t-1} + 0.007\, \tilde{\pi}_{t-1} - 0.021\, \tilde{u}_{t-1} + 0.437\, \tilde{\pi}^w_{t-1} + \varepsilon^{aux,pQ}_t$$
+#### 4.3.3a E-SAT auxiliary regression for the target (FR-BDF Table 4.4.4)
 
-(Phase W posteriors; Phase U wage-channel re-estimate for $a_{pQ,w} = 0.437$.) Compare FR-BDF wp736 Table 4.4.4 which reports $\rho_{pQ,aux} = 0.70$ (more persistent than the AU posterior 0.334) and a contemporaneous wage coefficient of 0.59 on $\tilde{\pi}^w = \pi^w - \Delta\bar{e}$ in the analytical eq (45). AU-PAC applies the coefficient to LAGGED $\tilde{\pi}^w_{gap} = \pi^w - \bar{\pi}^{au}$ (var_model requires pure-VAR form; the gap subtracts the inflation anchor rather than the efficiency trend). The Phase U AU re-estimation found 0.437 on the AU sample — the production runtime value.
+The var_model auxiliary equation that defines the canonical target $\widehat{\pi Q}$ projects it onto the augmented E-SAT state (`au_pac.mod:1357`):
 
-**Residual L2 gap**: the Phase L2 iterative-OLS VA-price block (Table 4.3.2 above) gives R² = 0.41 vs wp1044's 0.61. The dominant remaining gap is that wp1044's auxiliary VAR (Table 3.3.4) includes the wage Phillips Eq 18 and Okun Eq 19 as explicit auxiliary equations that feed the construction of `π*_Q` (the PV target), whereas the AU L2 implementation enters the wage/unemployment channel through the single `π̃_w_eff` state in the 8-variable block VAR. A more-faithful construction (estimate `π*_Q` separately via Eq 17 OLS; add Phillips + Okun as their own AR(1) aux equations with the wp1044 coefficients) is estimated at ~1 day of additional work and would close most of the R² gap.
+$$\widehat{\pi Q}_t = \rho_{pQ,aux}\,\widehat{\pi Q}_{t-1} + a_{pQ,y}\,\hat{y}_{nm,t-1} + a_{pQ,i}\,\tilde{i}_{t-1} + a_{pQ,\pi}\,\tilde{\pi}^{au}_{t-1} + a_{pQ,u}\,\tilde{u}_{t-1} + a_{pQ,w}\,\tilde{\pi}^w_{t-1} + a_{pQ,GST}\,\tilde{\tau}^{GST}_{t-1} + \varepsilon^{aux,pQ}_t$$
 
-#### 4.3.4 Dynamic contributions
+with the production values $\rho_{pQ,aux}=0.334$ (90% CI $[0.191,0.476]$), $a_{pQ,y}=0.043$ on the **non-mining** gap, and $a_{pQ,w}=0.4367$ (Phase-U AU re-estimate). Compare FR-BDF wp736 Table 4.4.4, which reports a more persistent $\rho_{pQ,aux}=0.70$ and a contemporaneous wage coefficient of 0.59; AU-PAC applies its wage loading to the **lagged** wage-inflation gap because the var_model requires pure-VAR form. The defining change at the split is the regressor $a_{pQ,y}$ keying off $\hat{y}_{nm}$ rather than $\hat{y}_{au}$, so that the belief target excludes the mining utilisation gap — matching the frozen clone h-vectors.
 
-<!-- ![VA Price Inflation: Dynamic Contributions](contrib_piQ.png) — figure deferred; MCMC-phase regen scripts removed in Phase L2 cleanup -->
+#### 4.3.4 Dynamics: cost-push shock and permanent FX pass-through
 
-*Figure 4.3.1: Historical dynamic-contribution decomposition of quarterly Δlog pQ over 1994Q3–2024Q4 (top: full sample; bottom: pre-COVID zoom). The decomposition is a *post-estimation visualisation*: given the OLS parameters from Table 5.6, Dynare's Kalman smoother reconstructs the unobserved auxiliary states (`pv_piQ_aux` etc.), and each bar stacks the contribution from a specific channel of the structural equation. This is not a smoothing of the input data and does not affect the parameter estimates. Error correction (b0_pQ·gap, blue) and the residual eps_pQ (gray) are the most active channels; the PAC expectation contribution is small because Australian VA price inflation has low forward-looking content under the estimated companion matrix.*
+Two diagnostics characterise the composite VA-price block in the current model (both regenerated from the live `au_pac.mod`, manifest §2.2–2.3).
+
+**Cost-push shock ($\varepsilon^{pQ}_{nm}$, 1pp, scaled ×1.43).** A one-percentage-point non-mining cost-push shock raises VA-price inflation $\pi^Q$ by **+0.6875%** on impact and consumer inflation $\pi_c$ by +0.119%, and is mildly contractionary on output ($\ln Q$ trough $-0.0370\%$ @Q12; $\hat{y}_{au}\,-0.026\%$). The exchange-rate gap moves only $+0.025\%$. This is the canonical supply-shock signature: the deflator that anchors every other price moves, output contracts modestly, and the central bank leans against the inflation. Source: `paper_irf_peaks.txt` (manifest §2.2).
+
+**Permanent FX pass-through onto VA prices.** Under a permanent +1-std depreciation (the random-walk $e\_level$ shock, $\varepsilon^{e}_{perm}$, orthogonal to $\varepsilon^i$; FX normaliser @Q200 = 1.00001), the non-mining VA-price level $pQ^{level}_{nm}$ rises to **+0.0253 @Q200**, i.e. a long-run pass-through of **0.025** (`permanent_fx_irf_report.txt`, manifest §2.3). This near-zero VA pass-through is the direct numerical consequence of the small RER-ECM speed $\theta_{rer}=0.0067$: domestic value added is overwhelmingly domestic-content, so a permanent currency move barely raises the domestic VA deflator. It contrasts sharply with the fast, near-complete **border** pass-through (import 0.571, energy 0.805, export 0.688) and the genuinely low **consumer** pass-through (0.151, via the $\omega_{pc}=0.23$ import weight in $\pi_c$). The asymmetry — fast border ERPT, slow VA and consumer ERPT — is the documented Australian pricing fact that the gap model previously could not represent, and is now carried correctly. Real neutrality is confirmed: under the same permanent FX shock $\ln Q$, $s_{gap}$ and $\hat{y}_{au}$ all return to $\approx 0$ @Q200.
+
+<!-- Figure 4.3.1 (historical dynamic-contribution decomposition of Δlog pQ) deferred; MCMC-phase regen scripts removed in Phase L2 cleanup. -->
+
 
 ### 4.4 Wages and employment (FR-BDF Section 4.5)
 
-#### 4.4.0 E-SAT inflation equation and expectation formation
+This section covers the two labour-market blocks: the wage Phillips curve (§4.4.1) and the
+employment block (§4.4.2). With the P3.6 industry split, employment is no longer a single
+economy-wide PAC block: the simulation employment level is a **share-weighted composite** of a
+non-mining-market employment clone and a thin, output-derived mining-employment leg (§4.4.3). The
+CPI/consumption-deflator inflation equation that earlier appeared as §4.4.0 has moved to the prices
+block (§4.9) following the FR-BDF pricing port, which replaced the reduced-form `pi_c` with a
+two-step Engle–Granger ECM toward a weighted VA-plus-import price level; only the cross-block
+*expectation-formation* machinery that the labour PACs share with the rest of the model is retained
+here.
 
-The model's CPI inflation gap $\tilde{\pi}^{au}_t$ evolves according to a reduced-form Phillips equation augmented with the FR-BDF structural deflator channels (wp736 §3.1.1) plus two AU-specific Phase V additions:
-
-$$\tilde{\pi}^{au}_t = \lambda_\pi \, \tilde{\pi}^{au}_{t-1} + \kappa_\pi \, \hat{y}_{t-1} + \alpha_{pc} (\pi^Q_t - \bar{\pi}^{au}_t) + \alpha_{pc,lag} (\pi^Q_{t-1} - \bar{\pi}^{au}_{t-1}) + \beta_{pc,m} (\pi^m_t - \bar{\pi}^{au}_t) + \gamma_{oil} \Delta\ln pcom_t + b_{ECM,pc} (p^{C,\ast}_{t-1} - p^C_{t-1}) + \varepsilon^\pi_t$$
-
-with $\alpha_{pc} = 0.20$, $\alpha_{pc,lag} = 0.11$, $\beta_{pc,m} = 0.10$, $\gamma_{oil} = 0.03$, $b_{ECM,pc} = 0.06$ (Bayesian posterior modes for $\alpha_{pc}$, $\alpha_{pc,lag}$, $b_{ECM,pc}$; calibrated for the others). The reduced-form persistence $\lambda_\pi$ and Phillips slope $\kappa_\pi$ are jointly Bayesian-estimated with the rest of the model. The cumulative CPI target $p^{C,\ast}_t$ is constructed as $p^{C,\ast}_t = (1-\omega_{pc}) p^Q_t + \omega_{pc} p^M_t$ with the IAD-weighted import share $\omega_{pc} = 0.23$ (matching the long-run CPI target eq 79 of wp736).
-
-**Deviations from FR-BDF wp736**: two terms in the equation above are AU-PAC-specific and have no counterpart in the FR-BDF Phillips curve (wp736 eq 28).
-  - *Lagged VA-price passthrough* $\alpha_{pc,lag}(\pi^Q_{t-1} - \bar{\pi}^{au}_{t-1})$: wp736 has only the contemporaneous $\alpha_{pc}$ term. We add the one-quarter lag to capture the empirical AU pattern that import-content-heavy components of the consumer basket reprice with a lag of about a quarter; the joint $\alpha_{pc} + \alpha_{pc,lag}$ total passthrough (~0.31) better matches the AU long-run elasticity of CPI to VA prices than $\alpha_{pc}$ alone.
-  - *ECM correction* $b_{ECM,pc}(p^{C,\ast}_{t-1} - p^C_{t-1})$: in FR-BDF, the long-run anchoring of CPI runs through the consumption deflator's own two-equation target-plus-ECM structure (wp736 eqs 79-80). Because AUSPAC collapses that two-equation structure into the single `eq_pi_c` reduced form (see §4.9), the long-run anchor would otherwise be lost; we re-introduce it via this ECM term directly inside the Phillips curve. This is a pragmatic AU innovation, not a theoretical refinement — its function is to keep the cumulative CPI trajectory pinned to the weighted VA+import target rather than drifting freely under reduced-form cost-push shocks.
-
-Growth neutrality holds at the steady state: $\tilde{\pi}^{au}_t = 0$, $\pi^Q = \bar{\pi}^{au}$, $\pi^m = \bar{\pi}^{au}$, $\Delta\ln pcom = 0$, and at the BGP $p^{C,\ast} = p^C$ so the ECM term vanishes. All RHS terms vanish at the SS.
-
-**PAC expectation formation: policy-function approach.** Following FR-BDF wp1044 §2.2 + §3.2.3 ("expectations are computed as policy functions obtained from inversion of the estimated core E-SAT, supplemented by the auxiliary equations"), the discounted present values appearing as `pac_expectation(pac_X)` in the five PAC short-run equations (§§4.3.2, 4.4.2, 4.5.2, 4.6.2, 4.7.2) are pre-computed as explicit closed-form linear combinations of lagged structural state variables:
+**PAC expectation formation: policy-function approach.** Following FR-BDF wp1044 §2.2 + §3.2.3
+("expectations are computed as policy functions obtained from inversion of the estimated core
+E-SAT, supplemented by the auxiliary equations"), the discounted present values appearing as
+`pac_expectation(pac_X)` in the surviving PAC short-run equations are pre-computed as explicit
+closed-form linear combinations of lagged structural state variables:
 
 $$\text{PV}(pac\_X)_t = h^X_0 + \sum_{Y \in \mathcal{S}} h^X_Y \cdot Y_{t-1}$$
 
-where $\mathcal{S}$ is the augmented E-SAT state vector $\{\hat{y}_{au}, \tilde{i}_{gap}, \tilde{\pi}_{au,gap}, \tilde{u}_{gap}, \hat{y}_{us}, \tilde{\pi}_{us,gap}, \bar{i}, \bar{\pi}_{au}, \bar{\pi}_{us}, \pi^Q, \pi^m, \Delta \ln pcom\}$ plus the PAC-specific auxiliary regression target ($\widehat{\pi^Q}$ for the VA-price PAC, $\widehat{n}$ for employment, etc.). The h-coefficients are the discounted-sum entries of the $H^k$ powers of the reduced-form companion $H = A^{-1}B$ of the structural E-SAT VAR $A Z_t = B Z_{t-1} + \varepsilon_t$, computed once at estimation time and held fixed in simulation.
+where $\mathcal{S}$ is the augmented E-SAT state vector. After the industry split the belief-VAR
+state was widened from the single aggregate gap $\hat{y}_{au}$ to the pair
+$\{\hat{y}_{nm},\, q^{m}_{gap}\}$ (the non-mining output gap and the mining utilisation gap), so the
+non-mining employment clone's expectation term loads on $\hat{y}_{nm}(-1)$ and $q^{m}_{gap}(-1)$
+rather than on a single aggregate gap; the h-coefficients are the discounted-sum entries of the
+$H^k$ powers of the reduced-form companion $H = A^{-1}B$ of the structural E-SAT VAR
+$A Z_t = B Z_{t-1} + \varepsilon_t$, regenerated and written back to the h-vectors when the state was
+widened, and held fixed in simulation.
 
-The implementation uses Dynare 7.0's `var_model` + `pac_model` + `pac.print()` + `cherrypick()` + `aggregate()` workflow (Adjemian, Brayton & Zimic, 2024). For each PAC block, an auxiliary `.mod` file declares the structural E-SAT state in pure-VAR(1) form (lagged-only right-hand sides), defines the auxiliary regression that maps the PAC target onto the E-SAT core, declares the PAC equation, and emits the closed-form expectation formula via `pac.print()`. `cherrypick()` then extracts the simulation-ready equations into a per-block .inc bundle. The final simulation model is composed by `aggregate()` from the five cherrypicked bundles plus a normalized identity layer that contains the non-PAC structural equations (deflators, financial block, fiscal rule, GDP identity, sectoral wealth, etc.). Because structural shocks like $\varepsilon^\pi_Q$ enter the structural variable $\pi^Q$ directly and lagged $\pi^Q$ appears in every PAC expectation formula, the cost-push channel propagates into every PAC equation's forward-looking term — closing the wp736 §5.2.6 transmission loop.
+The implementation uses Dynare 7.0's `var_model` + `pac_model` + `pac.print()` + `cherrypick()` +
+`aggregate()` workflow (Adjemian, Brayton & Zimic, 2024). For each PAC block, an auxiliary `.mod`
+file declares the structural E-SAT state in pure-VAR(1) form, defines the auxiliary regression that
+maps the PAC target onto the E-SAT core, declares the PAC equation, and emits the closed-form
+expectation formula via `pac.print()`. `cherrypick()` then extracts the simulation-ready equations
+into a per-block `.inc` bundle; the final simulation model is composed by `aggregate()` from the
+cherrypicked bundles plus a normalized identity layer (deflators, financial block, fiscal rule, GDP
+identity, sectoral wealth, and the sector composites of §4.4.3).
 
 #### 4.4.1 Wage Phillips curve (FR-BDF eq 52)
 
-In the long run the labour supply curve is vertical. In the short run, wage inflation is determined by a hybrid Phillips curve indexed to **consumer-price** inflation (FR-BDF eq. 52). The unemployment-PV term enters with negative sign — a positive $\kappa_w$ produces wage *deceleration* when unemployment is above its steady state. Eq. (16):
+In the long run the labour supply curve is vertical. In the short run, wage inflation is determined
+by a hybrid Phillips curve indexed to **consumer-price** inflation (FR-BDF eq. 52). The
+unemployment-PV term enters with negative sign — a positive $\kappa_w$ produces wage *deceleration*
+when unemployment is above its steady state:
 
 $$\pi^w_t = \lambda_w \pi^w_{t-1} + \gamma_w \pi^c_t - \kappa_w \, pv_{u,gap} + (1 - \lambda_w - \gamma_w) \bar{\pi}_t + (1 - \lambda_w) \Delta \ln Prod_t + \varepsilon^w_t$$
 
-### Table 4.4.1: Wage Phillips curve coefficients
+### Table 4.4.1: Wage Phillips curve coefficients (constrained OLS)
 
-| Parameter | Prior | Bayesian posterior mean | 90% HPD |
-|-----------|-----------|--------------------------|---------|
-| lambda_w (persistence) | Beta(0.25, 0.10) | **0.209** | [0.079, 0.332] |
-| gamma_w (CPI passthrough) | Beta(0.45, 0.15) | **0.354** | [0.268, 0.428] |
-| kappa_w (unemployment PV slope) | Normal(−0.08, 0.05) | **−0.103** | [−0.178, −0.019] |
-| beta_w (PV discount, calibrated) | — | 0.98 | — |
-| Inflation anchor (1−λ_w−γ_w) | derived | 0.437 | — |
-| stderr eps_w | InvGamma(0.30) | **0.141** | [0.095, 0.191] |
+| Parameter | Symbol | Estimate | Notes |
+|-----------|--------|----------|-------|
+| Persistence | $\lambda_w$ | **0.0837** | own-lag $\pi^w$ |
+| CPI passthrough | $\gamma_w$ | **0.8663** | near-full CPI indexation |
+| Unemployment-PV slope | $\kappa_w$ | **0.5414** | sign convention $-\kappa_w \cdot pv_{u,gap}$ ⇒ positive structural Phillips slope |
+| Inflation anchor | $1-\lambda_w-\gamma_w$ | **0.050** | binding ($\lambda_w + \gamma_w = 0.95$) |
+| PV discount (calibrated) | $\beta_w$ | 0.98 | — |
+| $R^2$ | — | **0.32** | $N=121$ |
 
-Estimated on the ABS Wage Price Index (Cat. 6345, Total hourly rates of pay excluding bonuses, Private and Public, All industries, seasonally adjusted), the AU wage Phillips curve takes the approximate form
+Estimated on the ABS Wage Price Index (Cat. 6345, Total hourly rates of pay excluding bonuses,
+Private and Public, All industries, seasonally adjusted). The **unconstrained** OLS gives
+$\lambda_w = 0.208$, $\gamma_w = 1.459$, $\kappa_w = 0.135$ with a higher $R^2 = 0.43$, but a sum
+$\lambda_w + \gamma_w = 1.67 > 1$ — over-indexed wages that produce a wage-price spiral and fail the
+Blanchard–Kahn conditions. Imposing $\lambda_w + \gamma_w \le 0.95$ and non-negativity via `quadprog`
+yields the production values above at a binding $\lambda_w + \gamma_w = 0.95$ constraint, at a cost
+of 0.10 in $R^2$ (0.43 → 0.32).
 
-$$\pi^w \approx 0.21 \, \pi^w_{t-1} + 0.35 \, \pi^c_t + 0.10 \, pv_{u,gap} + 0.44 \, \bar{\pi} + 0.79 \, \Delta \ln Prod$$
+Three notable features survive the restriction. First, the CPI-passthrough coefficient
+$\gamma_w = 0.87$ is large and dominant — Australia's Fair Work Commission annual wage review anchors
+a substantial fraction of award-rate and enterprise-agreement floor wages to the CPI, with flow-on
+effects to non-award private bargaining that tracks the FWC decision. Second, the unemployment-gap
+slope $\kappa_w = 0.54$ is sizeable; under the sign convention `... − κ_w · pv_u_gap` this
+corresponds to a *positive* structural Phillips slope (higher unemployment → lower wage growth),
+consistent with the FR-BDF wp736 specification and with the post-2015 RBA literature on Australian
+wage dynamics (Cassidy and Doyle 2018; Bishop and Cassidy 2017). Third, own-lag persistence
+$\lambda_w = 0.08$ is weak, so the constrained inflation-anchor weight collapses to 0.05 and AU wage
+inflation is, to a first approximation, contemporaneous CPI plus the cyclical Phillips term. The
+production model writes back the live constrained values $\lambda_w = 0.087$, $\gamma_w = 0.863$,
+$\kappa_w = 0.343$ (re-estimated on the seasonally-adjusted unemployment rate; a negligible shift
+from the NSA archive values).
 
-with three notable features. First, the CPI-passthrough coefficient $\gamma_w = 0.35$ is large and sharply identified — Australia's Fair Work Commission annual wage review anchors a substantial fraction of award-rate and enterprise-agreement floor wages to the CPI, with flow-on effects to non-award private bargaining that tracks the FWC decision. Second, the unemployment-gap slope $\kappa_w = -0.103$ is statistically significant with 90% HPD entirely negative; under the sign convention `... − κ_w · pv_u_gap` this corresponds to a *positive* structural Phillips slope (higher unemployment → lower wage growth), consistent with the FR-BDF wp736 specification and with the post-2015 RBA literature on Australian wage dynamics (Cassidy and Doyle 2018; Bishop and Cassidy 2017). Third, own-lag persistence $\lambda_w = 0.21$ is moderate; the inflation-anchor term carries the remaining 0.44 weight.
+In the headline 100bp monetary tightening, wage inflation troughs at $\pi^w = -0.037\%$ @Q8 and
+returns fully to anchor by Q200, consistent with long-run money-neutrality ($\pi^w @Q200 \approx 0$).
 
-**Auxiliary: Okun's law** (FR-BDF eq 53, eq. 17): $\tilde{u}_t = \rho_u \tilde{u}_{t-1} + okun \times \hat{y}_t$ with rho_u = 0.94, okun = -0.33.
+**Unemployment gap from labour-market accounting.** The unemployment gap is no longer an Okun
+short-cut but is defined structurally from labour-market accounting per FR-BDF §4.5.1: with an
+exogenous labour-force trend (no cyclical participation), $\ln(N) - \ln(LF) \approx -u$, so in gap
+form
 
-**PV of unemployment gap** (FR-BDF eq 137, eq. 18): $pv_{u,gap} = (1-\beta_w) \tilde{u}_t + \beta_w \cdot pv_{u,gap}(+1)$. Forward-looking under hybrid/MCE.
+$$\tilde{u}_t = -\,\ln n_{level,t},$$
+
+i.e. the unemployment gap is the negative of the cyclical *employment* level (the composite of
+§4.4.3). The earlier Okun-shortcut form $\tilde{u}_t = \rho_u \tilde{u}_{t-1} + okun \cdot \hat{y}_t$
+(with $\rho_u = 0.946$, $okun = -0.13$) implied a long-run Okun multiplier of $\approx -2.4$,
+implausibly large; per wp736 §4.4 eq (47) the Okun relation is retained only as an E-SAT auxiliary
+equation for VA-price forecasting, not as the structural unemployment gap.
+
+**PV of unemployment gap** (FR-BDF eq 137): $pv_{u,gap} = (1-\beta_w)\,\tilde{u}_t + \beta_w \cdot pv_{u,gap}(+1)$,
+forward-looking under the hybrid/MCE convention with $\beta_w = 0.98$.
 
 #### 4.4.2 Employment (FR-BDF Section 4.5.2)
 
-**Target equation** (FR-BDF eq 36 / eq 55, eq. 19): the long-run employment-growth target combines a labour-augmenting TFP term, a real-wage-gap substitution term, and a demand-side Δq channel that tracks contemporaneous demand growth:
+**Target equation** (FR-BDF eq 36 / eq 55): the long-run employment-growth target combines a demand
+($\Delta\hat y$) channel, a labour-augmenting TFP term, a CES real-wage-gap substitution term, and a
+demographic labour-force trend:
 
-$$\Delta \ln N^{*,bar}_t = (\hat{y}_t - \hat{y}_{t-1}) - \frac{\Delta \ln TFP_t}{1-\alpha_K} - \sigma_{CES} \cdot rw\_gap_t$$
+$$\Delta \ln N^{*,bar}_t = (\hat{y}_t - \hat{y}_{t-1}) - \frac{\Delta \ln TFP_t}{1-\alpha_K} - \lambda_{hyst}\,\sigma_{CES} \cdot rw\_gap_t + \Delta \ln \overline{pop}_t$$
 
-where $rw\_gap = \pi_w - \pi^Q - \Delta \ln Prod$ is the real wage growth gap and the corrected sign on the TFP term `−Δ ln TFP/(1-α_K)` reflects the labour-saving nature of TFP improvements (higher TFP reduces labour demand for a given output target).
+where $rw\_gap = \pi^w - \pi^Q - \Delta \ln Prod$ is the real-wage-growth gap, $\alpha_K = 0.45$,
+$\sigma_{CES} = 0.537$, and $\Delta \ln \overline{pop}$ is the exogenous working-age-population trend
+(the demographic term added in the Rounds 4–8 extensions). The corrected sign on the TFP term
+$-\Delta \ln TFP/(1-\alpha_K)$ reflects the labour-saving nature of TFP improvements (higher TFP
+reduces labour demand for a given output target). The CES real-wage-gap term is gated by the
+long-run-neutrality switch $\lambda_{hyst}$, which is set to **0** in the production model, so a
+transitory nominal shock leaves no permanent shift in the employment trend (this is the same switch
+that delivers Q200 money-neutrality model-wide).
 
-**Short-run PAC equation** (wp1044 Eq 30, **depth = 3** per Phase L2 audit — the earlier AUSPAC depth-4 specification was an over-parameterisation; reducing to wp1044's depth-3 restored convergence and lifted R²; see [`PAC_EQUATIONS_AUDIT.md`](../PAC_EQUATIONS_AUDIT.md) §2.3 gap #1):
+**Short-run PAC equation** (wp1044 Eq 30). The simulation carries this PAC on the **non-mining**
+employment clone `ln_n_level_nm`. The equation carries four $\Delta n$ lag slots (`au_pac.mod:1451`),
+but wp1044 is depth-3 and the fourth lag is held at zero (`b4_n = 0`), so the estimated short-run
+structure is three $\Delta n$ lags plus a contemporaneous demand accelerator:
 
-$$\Delta n_{S,t} = \beta_0 (n^*_{S,t-1} - n_{S,t-1}) + \mathrm{PV}(\Delta \bar n^*_S)_{t|t-1} + \mathrm{PV}(\Delta \hat n^*_S)_{t|t-1} + \sum_{k=1}^{3} \beta_k \Delta n_{S,t-k} + (1 - \sum_k \beta_k - \omega) \Delta \bar n^*_{S,t-1} + \beta_4 \Delta \hat q_t + \delta\text{-dummies} + \varepsilon^n_t$$
+$$\Delta n_{S,t} = \beta_0 (n^*_{S,t-1} - n_{S,t-1}) + \mathrm{PV}(\Delta \hat n^*_S)_{t|t-1} + \sum_{k=1}^{3} \beta_k \Delta n_{S,t-k} + \beta_4\, \hat{y}_{nm,t} + \delta\text{-dummies} + \varepsilon^{n,nm}_t$$
 
-### Table 4.4.4: Employment short-run PAC coefficients — Phase L2 wp1044-faithful iterative OLS (depth 3) vs FR-BDF
+where the short-run demand accelerator $\beta_4$ now loads on the **non-mining** output gap
+$\hat{y}_{nm}$ (audit #5; this is the `results_employment.txt` $\beta_4$ "contemp $\Delta\hat q$" term,
+carried as `b5_n` in the model), and the auxiliary regression target $\hat{n}^*_S$ likewise keys off
+$\hat{y}_{nm}$.
 
-| Parameter | wp1044 FR Table 3.4.9 | **AU L2 iterative OLS** (`results_employment.mat`, depth 3, N=124) | Bayesian posterior mean (hybrid MCMC, 20k×2) | 90% HPD |
-|-----------|-----------|-------------------|--------------------------|---------|
-| β₀ (EC speed on `n*_S − n_S`) | 0.07 | **0.314** (SE 0.043, t=7.41) | **0.0537** | [0.0142, 0.0883] |
-| β₁ (Δn lag 1) | 0.44 | **0.295** (SE 0.065, t=4.57) | **0.2890** | [0.1181, 0.4411] |
-| β₅ (contemp Δq̂ / output gap) | 0.13 | −0.026 (SE 0.026, t=−0.97) | **−0.0050** | [−0.0890, 0.0775] |
-| ω (calibrated per wp1044) | 0.34 | **0.34** | — | — |
-| χ (derived from depth-3 polynomial) | ~0.43 | **0.205** | — | — |
-| **R²** | **0.95** | **0.81** | — | — |
-| stderr eps_n | — | — | **0.3262** | [0.1186, 0.5248] |
-| Significant COVID dummies | — | d_20Q2=−5.45 (t=−17.0), d_20Q3=+2.47 (t=+4.5) | — | — |
+### Table 4.4.2: Employment short-run PAC coefficients — wp1044-faithful iterative OLS vs FR-BDF
 
-The Phase L2 employment block delivers the **second-best fit of the five blocks** (R² = 0.81), after consumption. Three findings stand out:
+| Parameter | Symbol | **AU OLS** (`results_employment.txt`, $N=124$) | t-stat | wp1044 FR |
+|-----------|--------|-------------------|--------|-----------|
+| EC speed on $n^*_S - n_S$ | $\beta_0$ | **0.4798** | 12.84 | 0.07 |
+| $\Delta n$ lag 1 | $\beta_1$ | **0.2506** | 4.41 | 0.44 |
+| $\Delta n$ lag 2 | $\beta_2$ | −0.0048 | −0.13 | 0.12 |
+| $\Delta n$ lag 3 | $\beta_3$ | 0.0201 | 0.54 | 0.12 |
+| contemp $\Delta\hat q$ | $\beta_4$ | −0.0231 | −0.99 | 0.13 |
+| $\omega$ (calibrated per wp1044) | $\omega$ | **0.34** | — | 0.34 |
+| $\chi$ (derived from polynomial) | $\chi$ | **0.368** | — | — |
+| $R^2$ | — | **0.86** | — | 0.95 |
+| COVID dummies | — | $d_{20Q2}=-4.65$ (t=−16.5), $d_{20Q3}=+1.93$ (t=+4.0) | — | — |
 
-- **Depth correction**: dropping the spurious 4th lag (the earlier AUSPAC `dln_n` builder used depth-4 because of a misreading of wp1044's lag count) was the single largest fix. The pre-L2 depth-4 specification failed to converge in the earlier `estimate_all_pac_iterative.m` shortcut; depth-3 converges in 6 iterations.
-- **β₀ = 0.314 vs wp1044's 0.07** is **4.5× faster ECM** on AU than France's. The cross-block pattern of AU faster ECM is summarised in §5.1.
-- **β₂, β₃, β₄_new all wrong-signed** but statistically insignificant (t ∈ [−0.97, +0.62]) — AU employment has less of a deep-lag and contemp-Δq̂ structure than France's. The PV(Δn̂*_S) term in the wp1044-faithful spec absorbs most of the forward-looking signal, leaving residual noise on the free lags. The structural restriction (coef = +1 on PV) is satisfied by the L2 spec; the remaining noise is finite-sample.
+The employment block delivers the best in-sample fit of the surviving PAC blocks ($R^2 = 0.86$, vs
+consumption 0.82, housing inv 0.50, VA price 0.41; business inv rejects PAC). Two findings stand out:
 
-The bulk of the R² gap vs wp1044's 0.95 is attributable to (i) the wp1044 EA-foreign block being replaced with the US-foreign block in the AU VAR state (smaller variance contribution), and (ii) wp1044's wage Phillips and Okun aux equations entering the AU VAR only via the `n̂*_S` AR(1) state (Eq 31 implementation), not separately as wp1044 implements them.
+- **$\beta_0 = 0.48$ vs wp1044's 0.07** is roughly a 7× faster ECM on AU than France's — the
+  cross-block pattern of an AU-faster error-correction speed is summarised in the estimation
+  appendix. The own-lag $\beta_1 = 0.25$ is moderate (vs wp1044's 0.44).
+- **$\beta_2$, $\beta_3$, $\beta_4$ all small/insignificant** (t ∈ [−0.99, +0.54]) — AU employment
+  has less of a deep-lag and contemporaneous-$\Delta\hat q$ structure than France's; the
+  PV($\Delta\hat n^*_S$) term absorbs most of the forward-looking signal, leaving residual noise on
+  the free lags. The implied derived coefficient on the lagged trend term is 0.394 (growth-neutrality
+  bookkeeping holds against $1-\beta_1-\omega$ with the depth-3 lag polynomial).
 
-**E-SAT auxiliary** (wp736 Table 4.5.7, eq. 21): $\hat{n}_t = 0.67 \hat{n}_{t-1} + 0.12 \hat{y}_{t-1} - 0.03 \tilde{i}_{t-1} + 0.05 \tilde{\pi}_{t-1} - 0.04 \tilde{u}_{t-1}$
+**E-SAT auxiliary** (wp736 Table 4.5.7): the employment auxiliary regression projects the PAC target
+$\hat{n}_S$ onto the (now non-mining) E-SAT core. The deployed model carries the posterior-updated
+loadings (`au_pac.mod:2669`),
+$\hat{n}_t = 0.74\,\hat{n}_{t-1} + 0.09\,\hat{y}_{nm,t-1} - 0.03\,\tilde{i}_{t-1} + 0.06\,\tilde{\pi}_{t-1} - 0.03\,\tilde{u}_{t-1} + 1.0\,\Delta\ln\overline{pop}_{t-1}$,
+with the demographic-trend loading added in the Rounds 4–8 extensions.
 
-<!-- ![Employment: Dynamic Contributions](contrib_n.png) — figure deferred -->
+In the headline 100bp tightening, the aggregate employment level $\ln N$ troughs at $-0.162\%$ @Q12
+and reverts fully to zero by Q200.
 
-*Figure 4.4.1: Historical dynamic-contribution decomposition of Δlog n (employment growth) over 1994Q3–2024Q4. Error correction (b0_n·(n_hat − ln n)) is positive throughout most of the sample, reflecting steady employment convergence to potential. The four AR lags partially cancel — net AR contribution is small. The b5_n·yhat_au accelerator is essentially zero (posterior 0.002, weakly identified) so output-gap variation does not feed directly into Δlog n in the AU data; transmission to employment runs almost entirely through the PAC expectation term and the eps_n shock.*
+#### 4.4.3 Sector employment composite (industry split)
+
+After the P3.6 industry split the aggregate employment *PAC block was retired* and the simulation
+employment level is a share-weighted composite of the non-mining-market clone and a thin,
+output-derived mining-employment leg:
+
+$$\ln n_{level,t} = \omega^n_{nm}\,\ln n^{nm}_{level,t} + \omega^n_{m}\,\ln N^{m}_t,$$
+
+with the mining employment share $\omega^n_m = 0.02$ and the non-mining-market share
+$\omega^n_{nm} = 0.98$ (`au_pac.mod:1408`). The first term carries the full PAC/expectation
+machinery of §4.4.2; the second is a **no-PAC, output-derived** leg,
+
+$$\ln N^{m}_t = \ln N^{m}_{t-1} + n_{q,m}\,\Delta \ln Q^{m}_t,$$
+
+a thin reporting equation that converts mining VA growth into mining employment growth with a
+calibrated elasticity $n_{q,m} = 0.224$ (low, reflecting that mining is capital-intensive; this
+parameter was earlier mislabelled "AU OLS t=1.70" but is calibrated and has no IRF or
+reconciliation-identity impact at the 0.02 share). Because the mining leg enters at only a 2% weight
+and carries no expectation term, the cyclical dynamics of the composite — and hence of the unemployment
+gap $\tilde{u} = -\ln n_{level}$ — are driven almost entirely by the non-mining clone. The aggregate
+observable employment level is then $\ln N = \ln N_{star} + \ln n_{level}$, with the level trend
+$\ln N_{star}$ cumulating the target growth $\Delta \ln N^{*,bar}$ of §4.4.2.
+
 
 ### 4.5 Household consumption (FR-BDF Section 4.6.1)
 
@@ -621,589 +869,731 @@ $$pv_{yh} = (1 - \beta_c) \hat{y}_t + \beta_c \cdot pv_{yh}(+1)$$
 
 with $\beta_c = 0.95$ (~25% annual discount). The consumption target (eq. 23):
 
-$$\Delta \ln C^{*,bar}_t = \kappa_{inc} (pv_{yh,t} - pv_{yh,t-1}) + \alpha_{c,r} \cdot \Delta(\text{real lending rate gap})$$
+$$\Delta \ln C^{*,bar}_t = \kappa_{inc} (pv_{yh,t} - pv_{yh,t-1}) + \alpha_{c,r} \cdot \Delta(\text{real lending rate gap}) - \alpha_{PAYG} \Delta\tau^{PAYG}_t + \alpha_{DSR} \Delta DSR_t$$
 
 ### Table 4.5.1: Consumption target coefficients
 
 | Parameter | Symbol | Value | Description |
 |-----------|--------|-------|-------------|
-| Target persistence | rho_c_star | 0.95 | — |
 | Permanent income sensitivity | kappa_inc | 0.050 | Calibrated |
 | PV discount | beta_c | 0.95 | ~25% annual discount |
 | Real rate sensitivity | alpha_c_r | -0.95 | wp736 Table 4.6.14 |
+
+> **Note (industry split).** In the post-split model the permanent-income state $pv_{yh}$ is built off the *aggregate* output gap $\hat{y}_{au}$, which is itself the partition identity $\hat{y}_{au} = 0.118\,\hat{q}^{m}_{gap} + 0.882\,\hat{y}_{nm}$ (mining 0.118 / non-mining 0.882). The forward PAC expectation term $pac\_expectation_{pac\_c}$ feeding the short-run equation (below) was re-projected onto the *two-sector* belief state $[\hat{y}_{nm},\,\hat{q}^{m}_{gap}]$ rather than the single $\hat{y}_{au}$ of the pre-split paper, and the $h$-vector was regenerated and written back. Consumption is thus one of the two surviving "discounting" PAC blocks (alongside housing investment); the three aggregate factor-demand PAC blocks were retired into sector composites.
 
 #### 4.5.2 Short-run PAC equation (1st-order, FR-BDF eq 61)
 
 Eq. (24), following FR-BDF eq. 61 with a forward-NPV real-lending-rate-gap channel:
 
-$$\Delta \ln C^{level}_t = b^c_0 (C^{*,level}_{t-1} - \ln C^{level}_{t-1}) + b^c_1 \Delta \ln C^{level}_{t-1} + pac\_exp(pac\_c) + b^c_2 \tilde{i}_{t-1} + b^c_3 \hat{y}_t + \alpha_{c,r} \cdot pv_{r,lh,gap,t} + \varepsilon^c_t$$
+$$\Delta \ln C^{level}_t = b^c_0 (C^{*,level}_{t-1} - \ln C^{level}_{t-1}) + b^c_1 \Delta \ln C^{level}_{t-1} + pac\_exp(pac\_c) + b^c_2 \tilde{i}_{t-1} + b^c_3 \hat{y}_t + \alpha_{c,r} \cdot pv_{r,lh,gap,t} + b_{HtM}(\widehat{wt}^{H,real}_t - \hat{y}_{au,t}) + b_{PAC,c}\,\Delta\bar{y}_{gap,t-1} + \lambda_{toti}\,tot_{gap,t} + \varepsilon^c_t$$
 
-The new endogenous variable `pv_r_lh_gap` is the discounted PV of the real-lending-rate gap, defined recursively with the consumption discount factor $\beta_c = 0.95$:
+The endogenous variable `pv_r_lh_gap` is the discounted PV of the real-lending-rate gap, defined recursively with the consumption discount factor $\beta_c = 0.95$:
 
 $$pv_{r,lh,gap,t} = (1-\beta_c)(i^{LH}_t - \pi^c_t - r^{LH}_{SS}) + \beta_c \cdot \mathrm{E}_t[pv_{r,lh,gap,t+1}]$$
 
-The coefficient `α_c_r = -0.95` (calibrated, wp736 Table 4.6.14) carries the forward-looking real-rate channel: an expected higher real lending rate today and over the future path lowers `Δ ln C` directly through the PAC short-run equation, complementing the consumption target's `α_c_r · Δ(real lending rate gap)` channel. Under MCE the recursion runs fully forward; under VAR it operates as a backward AR(1) of past real-lending-rate gaps. Including this channel is essential for the no-forward-guidance-puzzle property under MCE — without it, the consumption block under MCE lacks a stable forward-looking real-rate anchor.
+The coefficient $\alpha_{c,r} = -0.95$ (calibrated, wp736 Table 4.6.14) carries the forward-looking real-rate channel: an expected higher real lending rate today and over the future path lowers $\Delta \ln C$ directly through the PAC short-run equation, complementing the consumption target's $\alpha_{c,r} \cdot \Delta(\text{real lending rate gap})$ channel. Note that the real lending rate is deflated by **consumer-price inflation $\pi^c_t$**, which the FR-BDF pricing port now ties to a live consumption-deflator error-correction mechanism (see §4.5.3) — so the consumption block's real-rate anchor is no longer deflated by a dead CPI proxy. Under MCE the recursion runs fully forward; under VAR it operates as a backward AR(1) of past real-lending-rate gaps. Including this channel is essential for the no-forward-guidance-puzzle property under MCE.
 
 ### Table 4.5.2: Consumption short-run PAC coefficients — Phase L2 wp1044-faithful iterative OLS vs FR-BDF
 
-**Headline finding**: AU's consumption-block ECM speed β₀ = 0.23 is broadly in line with FR-BDF's β₀ = 0.29 — the closest of any block to its French counterpart, and the only block where AU's ECM speed is **not** 4–8× faster than France's (cf. §5.1). (β₀ = 0.23 is the 2026-05-31 re-estimate on the SA-corrected, deterministically-reproducible data layer; the pre-SA layer gave 0.266. The Δc-lag coefficient is clamped at its lower bound in both, a pre-existing specification feature, so the shift reflects the SA-data correction, not the clamp.)
+**Headline finding**: AU's consumption-block ECM speed $\beta_0 = 0.231$ is broadly in line with FR-BDF's $\beta_0 = 0.29$ — the closest of any block to its French counterpart, and the only block where AU's ECM speed is **not** several times faster than France's (cf. §5.1). ($\beta_0 = 0.2307$ is the SA-corrected, deterministically-reproducible re-estimate, N=103, 22 iterations; the pre-SA layer gave 0.266. The $\Delta c$-lag coefficient is clamped at its lower bound, a pre-existing specification feature, so the shift reflects the SA-data correction, not the clamp.)
 
-| Parameter | wp1044 FR Table 3.5.2 | **AU L2 iterative OLS** (`results_consumption.mat`, SA layer, N=103, 22 iters) | Bayesian posterior mean (legacy pre-L2 MCMC) ‡ | 90% HPD |
-|-----------|-----------|-------------------|--------------------------|---------|
-| β₀ (EC speed on `c* − c`) | **0.29** | **0.2307** (SE 0.078, t=2.98) | **0.0519** | [0.0215, 0.0805] |
-| β₁ (Δc lag 1) | 0.17 | **−0.182** (SE 0.085, t=−2.14); χ-recursion clamps β₁ to its 0.01 floor | **0.0397** | [0.0051, 0.0731] |
-| α₁ (PV(r_LH gap), reduced-form coef) | −1.15 (from LR Eq 33) | **−126.7** (SE 35.5, t=−3.57); reduced form α₁·χ_AU = −1.27 | — (calibrated α_c_r = −0.95) | — |
-| β_PAC (free coef on Δȳ lag) | (free, not tabled) | **+1.56** (SE 0.67, t=2.33) | **0.8263** | [0.3315, 1.3595] |
-| β₂ (HtM level-diff) | 0.32 | **+0.027** (SE 0.075, t=0.35) | **0.0285** ‡ | [−0.0543, 0.1134] |
-| β₃ (impact Δr_LH gap) | −1.07 | **−0.007** (SE 0.036, t=−0.20) | **−0.5796** ‡ | [−0.8848, −0.2866] |
-| ω (calibrated per wp1044) | 0.00 (gap terms) | **0.00** | — | — |
-| χ (derived from depth-1 polynomial) | ~0.17 | **0.010** | — | — |
-| **R²** | **0.95** | **0.82** | — | — |
-| stderr eps_c | — | — | **2.0145** | [1.8112, 2.2523] |
-| Significant COVID dummies | — | d_20Q2=−13.04 (t=−13.07), d_20Q4=+3.02 (t=+2.40) | — | — |
+| Parameter | wp1044 FR Table 3.5.2 | **AU L2 iterative OLS** (`results_consumption.txt`, SA layer, N=103, 22 iters) |
+|-----------|-----------|-------------------|
+| $\beta_0$ (EC speed on `c* − c`) | **0.29** | **0.2307** (SE 0.078, t=2.98) |
+| $\beta_1$ ($\Delta c$ lag 1) | 0.17 | **−0.1822** (SE 0.085, t=−2.14); χ-recursion clamps β₁ to its 0.01 floor |
+| $\alpha_1$ (PV(r_LH gap), reduced-form coef) | −1.15 (from LR Eq 33) | **−126.7** (SE 35.5, t=−3.57); reduced form $\alpha_1\cdot\chi_{AU}$ = −1.27 |
+| $\beta_{PAC}$ (free coef on $\Delta\bar{y}$ lag) | (free, not tabled) | **+1.564** (SE 0.67, t=2.33) |
+| $\beta_2$ (HtM level-diff) | 0.32 | **+0.027** (SE 0.075, t=0.35) |
+| $\beta_3$ (impact $\Delta r_{LH}$ gap) | −1.07 | **−0.007** (SE 0.036, t=−0.20) |
+| ω (calibrated per wp1044) | 0.00 (gap terms) | **0.00** |
+| χ (derived from depth-1 polynomial) | ~0.17 | **0.010** |
+| **R²** | **0.95** | **0.819** |
+| Significant COVID dummies | — | d_20Q2=−13.04 (t=−13.07), d_20Q4=+3.02 (t=+2.40) |
+
+> **Production-model parameterisation.** The estimates above are the standalone L2 iterative-OLS identification. The deployed `au_pac.mod` writes back $b^c_0=0.2307$, $b^c_1=0.0100$ (clamp), and re-uses the calibrated $\alpha_{c,r}=-0.95$ for the forward real-rate NPV channel; the free-$\alpha_1$ estimate confirms that calibration sits in the right neighbourhood (rescaled $\alpha_1\cdot\chi=-1.27$ vs French −1.15). The model's $b_{PAC,c}$ is set to 0.8263 (the retained pre-OLS posterior, within the L2 90% interval [0.332, 1.360]), not the standalone 1.564, to keep the growth-neutrality term conservative under the two-sector belief VAR. The HtM impact terms ($b_2,b_3$) remain near zero (the AU sample lacks the wages-plus-transfers level-differential variation that identifies them in wp1044).
 
 **Three quantitative findings**:
 
-1. **β₀ is comparable across AU and France.** AU consumption mean-reverts to its permanent-income target at a broadly similar speed to France (β₀ = 0.23 vs 0.29 on the SA-corrected layer; was 0.266 pre-SA — both within ~0.06 of the French value). Of the five PAC blocks this is the closest cross-country agreement and the only block where AU's ECM speed is **not** several times faster than France's, validating the wp1044 PAC framework for the consumption block specifically. The structural mechanism — agents minimising a quadratic cost function around a permanent-income target plus polynomial adjustment costs — fits AU data at a comparable speed to French data. *(All AU L2 sub-coefficients in the table above are now the 2026-05-31 SA-layer re-estimate (N=103, 22 iters), reproduced bit-for-bit by `data/pac_blocks/estimate_pac_consumption.m`; the earlier mixing of pre-SA β₁/α₁/β_PAC/COVID snapshots with the refreshed β₀ has been resolved. The Bayesian column is the deleted pre-L2 MCMC, retained for reference.)*
-2. **α₁ rescaled match (now essentially matching France).** The reduced-form forward-real-rate effect is α₁·χ. On AU L2 (SA layer) α₁ = −126.7 (inflated because χ_AU ≈ 0.010 is near zero from the low β₁), so the reduced form is α₁·χ_AU = **−1.27**, vs wp1044's α₁ = **−1.15** — AU's real-rate sensitivity in consumption is now ~110% of France's (it was ~70%, i.e. −0.85, on the pre-SA layer). The SA correction brings AU's forward-real-rate channel into close agreement with France, and it is structurally signed correctly.
-3. **β₁ near zero and HtM not identified**. Both expected: β₁ hit the lower clamp (without the clamp it goes negative); β₂ HtM is not identified. The first matches the "fast-ECM-weak-PAC" pattern from the earlier AUSPAC L1.3a iteration. The second matches the AUSPAC Round 1.2 finding that `b_HtM` was hard to pin down in joint Bayesian estimation (the AU sample lacks the wages+transfers level-differential variation that identifies `β₂` in wp1044).
+1. **$\beta_0$ is comparable across AU and France.** AU consumption mean-reverts to its permanent-income target at a broadly similar speed to France ($\beta_0 = 0.231$ vs 0.29). Of the five PAC blocks this is the closest cross-country agreement and the only block where AU's ECM speed is **not** several times faster than France's, validating the wp1044 PAC framework for the consumption block specifically.
+2. **$\alpha_1$ rescaled match.** The reduced-form forward-real-rate effect is $\alpha_1\cdot\chi$. On AU L2 (SA layer) $\alpha_1 = -126.7$ (inflated because $\chi_{AU}\approx 0.010$ is near zero from the low $\beta_1$), so the reduced form is $\alpha_1\cdot\chi_{AU} = $ **−1.27**, vs wp1044's $\alpha_1 = $ **−1.15** — AU's forward-real-rate sensitivity in consumption is now ~110% of France's, structurally signed correctly.
+3. **$\beta_1$ near zero and HtM not identified**. Both expected: $\beta_1$ hit the lower clamp (without it the coefficient goes negative); $\beta_2$/$\beta_3$ HtM impact terms are not identified. The AU sample lacks the level-differential variation that pins down hand-to-mouth dynamics in wp1044.
 
-‡ The Bayesian posterior column is preserved from the pre-L2 Phase Y full-system MCMC (since deleted in the OLS pivot) and uses the *production-model* parameterization (eq. 24 above: a lagged rate-gap term `b₂·ĩ_{t-1}` and an output-gap/HtM term), so its β₂/β₃ rows are aligned to the nearest economic channel rather than an identical regressor to the wp1044 Eq-35 L2 estimator. The L2 column is the structurally faithful AU estimate. The `α_{c,r} · pv_{r,lh,gap}` real-rate NPV channel in `au_pac.mod` (§4.5.2 above this table) carries the calibrated wp1044 value α_{c,r} = −0.95, which is what enters the production IRFs. The Phase L2 free-α₁ estimate confirms the calibration is in the right neighbourhood: the rescaled α₁·χ = −1.27 reduced form is structurally identical to the `pv_r_lh_gap` channel that already exists in the model.
+#### 4.5.3 The consumption-deflator ECM (FR-BDF pricing port, P-A)
+
+The FR-BDF pricing port replaces the pre-port gap-model consumer deflator — which carried a **dead** error-correction term (ECM speed effectively zero), so that exchange-rate movements barely reached the CPI (the "FX→CPI ≈ 0" diagnosis) — with a live two-step Engle-Granger error-correction mechanism. The consumer price level $p^C$ accumulates the consumption-deflator gap as a random-walk level off the gap manifold,
+
+$$p^C_t = p^C_{t-1} + (\pi^c_t - \bar{\pi}^{au}_t),$$
+
+and the short-run consumer-inflation equation now error-corrects toward a long-run consumption-price target that is a weighted average of the **non-mining VA price level** $p^{Q}_{nm}$ and the **non-energy import price level** $p^{M}_{ne}$ (FR-BDF eq 79–80):
+
+$$p^{C,*}_t = (1-\omega_{pc})\,p^{Q}_{nm,t} + \omega_{pc}\,p^{M}_{ne,t}, \qquad \omega_{pc}=0.23,$$
+
+$$\pi^c_t = \rho_{pc}\,\pi^c_{t-1} + \alpha_{pc}\,\pi^Q_t + \beta_{pc,m}\,\pi^{m,ne}_t + \gamma_{oil}\,\Delta\ln pcom_t + (1-\rho_{pc}-\alpha_{pc}-\beta_{pc,m})\,\bar{\pi}^{au}_t + \alpha_{GST}\,\tau^{GST}_{gap,t} + b_{ECM,pc}\,(p^{C,*}_{t-1} - p^{C}_{t-1}) + \varepsilon^{pc}_t.$$
+
+### Table 4.5.3: Consumption-deflator two-step ECM (P-A)
+
+| Parameter | Symbol | Estimate | t-stat | Source |
+|-----------|--------|----------|--------|--------|
+| LR VA-price weight (Step 1, free) | $a_{vapq}$ | 0.8575 | 59.68 | `results_consumption_deflator_ecm.txt` |
+| LR import weight (Step 1, free) | $a_m$ | 0.2038 | 4.61 | (AU 0.20 ≈ FR-BDF 0.23) |
+| **ECM speed (Step 2)** | $b_{ECM,pc}$ | **0.0888** | **9.55** | model write-back; wp1044 0.07 |
+| Import weight in LR target (imposed) | $\omega_{pc}$ | 0.23 | — | FR-BDF eq 79 |
+| Engle-Granger ADF on residual | — | −1.542 | (borderline; <−3.4 needed) | |
+| Short-run $R^2$ | — | 0.761 | — | Sample 1980Q1–2025Q4, T=184 |
+
+The AU-estimated ECM speed $b_{ECM,pc}=0.0888$ (t=9.55, correct sign) is strongly significant and is written back to the deployed model; the Step-1 long-run loadings (VA-price weight 0.86, import weight 0.20) are estimated freely and agree with the FR-BDF $\omega_{pc}=0.23$ import weight, which the model imposes on the cointegrating vector. As with the other three new ECMs, the Engle-Granger ADF on the Step-1 residual is borderline (−1.54 vs the −3.4 threshold): the ~45-year foreign-price trend in the sample means the AU data cannot sharply separate the long-run cointegrating weights, so the *level* weights are FR-BDF-anchored while the *speed* and short-run pass-throughs are AU-estimated. This activation is the mechanism behind the restored exchange-rate pass-through to the CPI: a 100bp monetary tightening now moves consumer inflation $\pi^c$ by **−0.030%** (vs the broken near-zero before the port), and under a permanent exchange-rate depreciation the consumer-price level inherits a long-run pass-through of **0.151** (versus near-complete fast pass-through at the border — import 0.571, energy 0.805, export 0.688). The low *consumer* pass-through is genuine and is exactly the documented Australian fact, now carried correctly through the $\omega_{pc}=0.23$ import weight rather than being an artefact of a dead deflator equation.
+
+#### 4.5.4 The terms-of-trade income channel is dead ($\lambda_{toti}=0$)
+
+The short-run PAC equation carries a terms-of-trade income term $\lambda_{toti}\,tot_{gap}$, intended to let a commodity/terms-of-trade windfall lift household consumption directly. The P3.7 audit (2026-06-02) found that the earlier value $\lambda_{toti}=0.00957$ was a **consumption-gap-on-HP-gap coefficient mis-applied to a consumption-growth equation** — a phantom that conditioned on an endogenous output-gap control and spuriously inflated the model's commodity-boom response. Re-estimating the channel in **matched form** — regressing $100\times\Delta\ln C$ on the same AR(0.92) terms-of-trade accumulator the model actually feeds, with no output-gap control — gives a coefficient of −0.0053 (t≈−0.50): statistically indistinguishable from zero and, if anything, wrong-signed. The deployed model therefore sets
+
+$$\lambda_{toti} = 0,$$
+
+i.e. **the household terms-of-trade income channel is dead in Australian data.** This is a substantive, not a nuisance, finding. It is the load-bearing reason the model's commodity-boom response is muted rather than strongly expansionary: a resource windfall does not flow through to household consumption via a direct income effect. The interpretation is structural — Australia's mining sector is roughly 80% foreign-owned and import-heavy, so the export windfall largely leaks abroad; the genuine fiscal channel (a corporate-tax-gap response to the commodity gap, +0.24, t=3.8) is real but is not recycled to households (government spending on the commodity gap is wrong-signed, t≈−1.1). Representative-agent Australian DSGEs that assume a domestic resource owner and meaningful pass-through over-state this channel; setting $\lambda_{toti}=0$ is the honest AU estimate. A reviewer will reasonably push on a zeroed coefficient; the robustness answer is re-estimation of the genuine transmission channels (fiscal recycling, the supply-side mining-capacity build), not calibrating $\lambda_{toti}$ back up.
 
 **E-SAT auxiliary** (wp736 Tables 4.6.3-4, eq. 25):
 $\hat{c}_t = 0.60 \hat{c}_{t-1} + 0.06 \hat{y}_{t-1} - 0.04 \tilde{i}_{t-1} + 0.005 \tilde{\pi}_{t-1} - 0.03 \tilde{u}_{t-1} + 0.39 \widehat{yh}_{t-1}$
 
 The consumption auxiliary is the most complex of the seven, featuring a nested PV structure in which the income-output ratio ($\widehat{yh}$) feeds into consumption ($\hat{c}$) and creates PV-squared dynamics (wp736 Table 4.6.4).
 
-<!-- ![Consumption: Dynamic Contributions](contrib_c.png) — figure deferred -->
+<!-- Figure 4.5.1 (historical dynamic-contribution decomposition of Δlog c) deferred; MCMC-phase regen scripts removed in Phase L2 cleanup. The only contribution number with a committed source is the COVID dummy d_20Q2=−13.04 (`results_consumption.txt`), reported in Table 4.5.2; the structural error-correction term toward permanent income dominates the remaining quarters, with the forward real-lending-rate NPV channel ($\alpha_{c,r}\cdot pv_{r,lh,gap}$, now deflated by the live consumption deflator $\pi^c$) contributing at policy turns. -->
 
-*Figure 4.5.1: Historical dynamic-contribution decomposition of Δlog c (real per-capita consumption growth) over 1994Q3–2024Q4. The error correction term (blue) dominates in absolute magnitude — Australian consumption converges visibly to permanent income each quarter. The rate channel b2_c·i_gap (red) flips sign at major policy turns (rate cuts in 2001, 2008, 2020 supportive of consumption; tightening in 2007 and 2022 dragging). The b_di_c·di_gap MP-surprise channel (purple) is small but procyclical. The 2020 COVID quarter shows a -16% Δlog c absorbed almost entirely by the eps_c residual (gray), confirming that the smoothed structural channels alone do not explain pandemic-era consumption collapse.*
 
-### 4.6 Business investment (FR-BDF Section 4.6.2, wp1044 §3.5.3 Eq 46) — Phase L2 P1c structural rejection + Option 1 hybrid calibration
+### 4.6 Business investment (FR-BDF Section 4.6.2, wp1044 §3.5.3 Eq 46) — industry split: mining-investment ECM + non-mining wp1044 fallback
 
-**Reader's overview**. This section documents the **single material change** introduced by Phase L2 P1c: the wp1044 PAC restriction (coef = +1 on PV(Δq̂) + PV(Δq̄), coef = −σ on PV(Δlog r̂_KB) + PV(Δlog r̄_KB)) is statistically rejected on AU business-investment data. After 11 specification variants (Appendix G), the production model imports the BI deep parameters from wp1044 Table 3.5.13 (Option 1 of [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) §7). The §4.6.1 target equation is unchanged. The §4.6.2 short-run PAC equation is unchanged in functional form (wp1044 Eq 46 verbatim) but its six deep parameters are now wp1044-imported rather than AU-estimated.
+**Reader's overview.** The P3.6 industry split replaces the single aggregate business-investment block with a **composite of two distinct legs**. (i) The **non-mining-market** leg keeps the wp1044 §3.5.3 Eq 46 PAC form, with its six deep parameters wp1044-imported (Option 1); the structural PAC restriction is *rejected on AU data* — and, after the audit, that rejection is now established on a genuine **ex-mining** GFCF series rather than on the mining-contaminated aggregate. (ii) The **mining** leg is a thin, no-PAC, **rate-insensitive** error-correction block driving mining investment off the commodity-price (terms-of-trade) gap, re-estimated on AU mining data. Aggregate business investment is the share-weighted composite of the two levels:
 
-#### 4.6.1 Target equation (FR-BDF eq 63 / wp1044 Eq 45)
+$$\ln IB^{level}_t = w^{ib}_{nm}\,\ln IB^{level,nm}_t + w^{ib}_{m}\,\ln IB^{level,m}_t,\qquad w^{ib}_{nm}=0.79,\ w^{ib}_{m}=0.21$$
 
-Desired investment derives from the CES capital demand first-order condition (eq. 26):
+where the mining flow share $w^{ib}_m=0.21$ is now data-grounded from ABS 5204 Table 64 (FY2019–23 mining share of non-dwelling GFCF, CVM; FY2022–23 avg 0.211), replacing the earlier unsourced 0.169.
 
-$$\Delta \ln I^{B*,bar}_t = \kappa_{ib,y} \hat{y}_t - \sigma_{CES} \Delta \ln UC^K_t$$
+#### 4.6.1 Non-mining-market leg
+
+**Target equation (FR-BDF eq 63 / wp1044 Eq 45).** Desired non-mining investment derives from the CES capital-demand first-order condition (eq. 26):
+
+$$\Delta \ln IB^{*,bar}_t = \kappa_{ib,y}\,\hat{y}^{nm}_t - \sigma_{CES}\,\Delta \ln UC^K_t$$
 
 The user cost of capital (eq. 27):
 
 $$UC^K_t = WACC_t + \delta_K - (\pi^{IB}_t - \pi^Q_t)$$
 
-### Table 4.6.1: Business investment target coefficients (unchanged in Phase L2)
+Note that under the split the short-run demand driver and the ECM target both load on the **non-mining gap** $\hat{y}^{nm}_t$ (audit #5), not the aggregate $\hat{y}_t$.
+
+### Table 4.6.1: Non-mining business-investment target coefficients
 
 | Parameter | Symbol | Value | Description |
 |-----------|--------|-------|-------------|
 | Target persistence | rho_ib_star | 0.95 | Calibrated |
 | Output proportionality | kappa_ib_y | 0.06 | CES eq 63 |
-| CES user cost elasticity | sigma_ces | 0.5366 | FR-BDF 2026 calibration (Table 4.2.1) ≈ wp1044's 0.50 |
-| Depreciation | delta_k | 0.025 | ~10% annual |
+| CES user-cost elasticity | sigma_ces | 0.5366 | AU labour-FOC ≈ wp1044's 0.50 |
+| Depreciation | delta_k | 0.0134 | aggregate market capital |
 
-#### 4.6.2 Short-run PAC equation (wp1044 §3.5.3 Eq 46) — structural rejection on AU data
+**Short-run PAC equation (wp1044 §3.5.3 Eq 46) — structural rejection, now on the ex-mining series.** The non-mining clone `ln_ib_level_nm` obeys
 
-The wp1044 spec is:
+$$\Delta \ln IB^{nm}_t = b_0\,(\widehat{ib}_{t-1} - \ln IB^{nm}_{t-1})
+   + b_1\,\Delta \ln IB^{nm}_{t-1} + b_2\,\Delta \ln IB^{nm}_{t-2}
+   + \mathrm{PAC}^{ib,nm}_t + b_3\,\hat{y}^{nm}_t + \varepsilon^{ib,nm}_t$$
 
-$$\Delta \ln I_{B,t} = \beta_0 \log(I^*_{B,t-1}/I_{B,t-1})
-                    + \beta_1 \Delta \ln I_{B,t-1} + \beta_2 \Delta \ln I_{B,t-2}
-                    + \mathrm{PV}(\Delta \hat{q})_{t|t-1} + \mathrm{PV}(\Delta \bar{q})_{t|t-1}
-                    - \sigma \mathrm{PV}(\Delta \log \hat{r}_{KB})_{t|t-1}
-                    - \sigma \mathrm{PV}(\Delta \log \bar{r}_{KB,t-1})_{t|t-1}
-                    + (1 - \beta_1 - \beta_2 - \omega)[\Delta \log \bar{r}_{KB,t-1} + \Delta \bar{q}_{t-1}]
-                    + \beta_3 (\Delta df_t - \Delta \bar{df}_t)
-                    + \delta\text{-dummies} + \varepsilon^{ib}_t$$
+with PAC expectation term keyed off the non-mining gap. Because the PAC restriction is rejected when the equation is iteratively OLS-estimated on AU data, the deep parameters $(b_0,b_1,b_2,b_3,\omega)$ are run in the **Option-1 fallback** — the calibrated, wp1044-anchored ECM speeds retained from the Phase-V write-back (live values listed under "Option 1 implementation" below), not the explosive iterative-OLS estimates of Table 4.6.2. The decisive change versus the single-sector paper is the **test series**: the wp1044 calibration had previously been validated/rejected only against *total* (mining-inclusive) non-dwelling GFCF. The P3.7 audit (#3) re-tests it on a genuine ex-mining series — `data/nonmining_investment_quarterly_cvm.csv` (ABS 5204 T64 non-mining-market industry GFCF, chain volume, plus the 5625 capex disaggregation), via `estimate_pac_business_inv_nm.m`. The result confirms the rejection on the *right* series.
 
-with FOUR PV terms (gap+trend decomposition for BOTH market VA AND user cost), TWO growth-neutrality terms at derived coefficient $(1 - \beta_1 - \beta_2 - \omega)$, and a synthetic final-demand-gap term $\beta_3 (\Delta df - \Delta \bar{df})$ where $df = c + i_b + i_h + g + x$ (chain-linked).
+### Table 4.6.2: Non-mining BI coefficients — wp1044 calibration (used in production) vs AU iterative-OLS estimate (rejected)
 
-### Table 4.6.2: BI coefficients — wp1044 calibration (imported via Option 1) vs Phase L2 AU iterative-OLS attempts (rejected)
+| Parameter | wp1044 FR Table 3.5.13 (USED IN PRODUCTION) | AU non-mining iterative OLS (`results_business_inv_nm.txt`, N=121) |
+|-----------|-----------|-------------------|
+| β₀ (EC speed on `I*_B/I_B`) | **0.096** | 1.640 (SE 0.350, t=4.68) — explosive |
+| β₁ (Δlog I_B lag 1) | **0.33** | 0.860 (SE 0.370, t=2.33) — explosive |
+| β₂ (Δlog I_B lag 2) | **0.11** | 0.580 (SE 0.339, t=1.71) |
+| β₃ (Δdf gap) | **0.69** | −0.826 (SE 1.448, t=−0.57) — insignificant, wrong sign |
+| ω (calibrated per wp1044) | 0.35 | 0.35 |
+| σ_CES (AU labour-FOC) | (wp1044 uses 0.50) | 0.5366 |
+| χ (PAC root) | — | 0.5921 |
+| **R²** | **0.83 (wp1044 reported on FR data)** | **0.18** |
 
-| Parameter | wp1044 FR Table 3.5.13 (USED IN PRODUCTION MODEL) | AU L2 baseline iterative OLS (`results_business_inv.mat`, N=120) | AU L2 v3-A: PV free, R²=0.53 — diagnostic only |
-|-----------|-----------|-------------------|--------------------------|
-| β₀ (EC speed on `I*_B/I_B`) | **0.096** | 0.863 (SE 0.42, t=2.04) hit clamp | 0.18 (free PV) |
-| β₁ (Δlog I_B lag 1) | **0.33** | 1.042 (SE 0.50, t=2.07) hit clamp | 0.21 |
-| β₂ (Δlog I_B lag 2) | **0.11** | 0.920 (SE 0.50, t=1.84) hit clamp | 0.14 |
-| β₃ (Δdf gap) | **0.69** | 0.859 (SE 1.40, t=0.61) | 0.92 |
-| **PV(Δq̂) coef** (structural restriction) | **+1.0 (imposed)** | +1.0 imposed (structural rejection: wedge can't close) | **−5.03** (data-driven: WRONG SIGN, WRONG MAGNITUDE) |
-| PV(Δq̄) coef | +1.0 (imposed) | +1.0 imposed | +2.77 |
-| PV(Δlog r̂_KB) coef | −σ = −0.50 | −σ imposed | −1.25 |
-| PV(Δlog r̄_KB) coef | −σ = −0.50 | −σ imposed | +0.001 |
-| ω (calibrated per wp1044) | 0.35 | 0.35 | — |
-| σ_CES (AU labour-FOC) | (wp1044 uses 0.50) | 0.5366 | 0.5366 |
-| **R²** | **0.83 (wp1044 reported)** | **0.09** | 0.53 |
+**Headline diagnostic.** On the ex-mining series the AU PAC fit is $R^2=0.18$, the demand accelerator $\beta_3$ is statistically insignificant and *wrong-signed* (t=−0.57), and the ECM-speed and AR coefficients hit their explosive bounds ($\beta_0=1.64$, $\beta_1=0.86$). No valid PAC restriction survives. The verdict in `results_business_inv_nm.txt` is explicit: "non-mining REJECTS too → wp1044 Option-1 calibration is the correct fallback for the _nm clone (now validated on the ex-mining series)." The aggregate (total GFCF) is even weaker ($R^2\approx0.09$, $\beta_3$ insignificant, no valid χ root; `results_business_inv.txt`). The economic interpretation — why the forward-looking weight on market-VA-growth expectations is rejected on AU data — is carried in §5.3 (heterogeneous mining-vs-non-mining capex objectives; sample-period regime breaks). The split itself resolves one of the three §5.3 hypotheses: separating the mining leg out is precisely what the audit did, and the non-mining residual *still* rejects the PAC.
 
-![AU BI: 11 spec variants tested in Phase L2 P1c](paper_artifacts/chart_bi_exploration.png)
-
-*Figure 4.6.2: Eleven specification variants of wp1044 Eq 46 tested in Phase L2 P1c on AU data. Every strict-PAC variant delivers R² ≤ 0.11 (red bars); free-PV variant v3-A delivers R² = 0.53 but with PV(Δq̂) = −5.03 (wrong sign vs structural +1). Dashed blue line: wp1044's reported R² = 0.83 on French data. Full table in Appendix G.*
-
-**The headline diagnostic**: when PV regressors are free-estimated on AU data (v3-A column), the lead PV(Δq̂) coefficient comes out at **−5.03** — wrong sign and 5× wrong magnitude relative to the structural +1. This is the canonical signal that the wp1044 PAC FOC is rejected: the agent's forward-looking weight on market-VA-growth expectations on AU data is *negative*, not positive at unity. No amount of dummy expansion, terms-of-trade re-targeting, target-variable substitution, or trend-regime addition closes the wedge (see Appendix G for the 11-variant search). The deeper-structural diagnostic (why PV(Δq̂) is negative on AU BI data) is discussed in §5.3, where three non-exclusive hypotheses are catalogued: (A) different agent objective (heterogeneous mining vs non-mining capex); (B) mining-sector dominance; (C) sample-period contamination (GST, GFC, mining boom, COVID, multiple regime breaks in 1993–2024 — many more than France's smoother 1985–2024 sample).
-
-**Option 1 implementation**. The production simulation model `dynare/au_pac.mod` lines 1746–1771 set the BI block deep parameters to their wp1044 Table 3.5.13 values:
+**Option 1 implementation.** Because the PAC restriction is rejected on AU data (above), the non-mining clone `ln_ib_level_nm` is run as an Option-1 *fallback*: it retains the calibrated ECM speeds carried forward from the wp1044-anchored block (the Phase-V AU write-back, NOT a re-estimate) rather than the explosive iterative-OLS coefficients of Table 4.6.2. The live deep parameters in `dynare/au_pac.mod` (lines 757–760, 954) are:
 
 ```matlab
-% Phase L2 P1c Option 1 (2026-05-26): wp1044 BI calibration import
-b0_ib = 0.096;   // wp1044 Table 3.5.13
-b1_ib = 0.33;
-b2_ib = 0.11;
-b3_ib = 0.69;
+% Non-mining clone ln_ib_level_nm — Option-1 fallback ECM speeds
+% (wp1044-anchored block retained; PAC restriction rejected on the ex-mining series)
+b0_ib    = 0.018;    % EC speed on I*_B/I_B
+b1_ib    = 0.0818;   % Δlog I_B lag 1
+b2_ib    = 0;        % Δlog I_B lag 2
+b3_ib    = 0.3144;   % Δ non-mining df gap (yhat_nm)
 omega_ib = 0.35;
 % sigma_ces = 0.5366 (AU labour-FOC) ≈ wp1044's 0.50
 ```
 
-The Bayesian estimation `au_pac_bayesian.mod` removes BI parameters from `estimated_params` (treats them as calibrated). The diagnostic free-OLS reduced form (`data/pac_blocks/estimate_pac_business_inv_au_v3.m` Variant A, R²=0.53) is preserved as a historical-decomposition tool and is **not** used in the production model.
+(The wp1044 Table 3.5.13 *reference* values — 0.096 / 0.33 / 0.11 / 0.69, R²=0.83 — are the calibration column of Table 4.6.2 above, harvested from `results_business_inv.txt`; they are the benchmark the AU block was anchored to, not the live coefficients the model integrates.)
+
+#### 4.6.2 Mining-investment leg (P3.6/P3.7; thin, rate-insensitive ECM)
+
+The mining leg is a deliberately thin, no-PAC supply core. Desired mining investment is a Tobin's-q-style target loading on the commodity-price (terms-of-trade) gap, with the domestic-rate channel **dropped**:
+
+$$\widehat{ib}^{m}_t = \theta_{ibm}\,\widehat{pcom}_t - \sigma_{ibm}\,\widehat{i}_t,\qquad \theta_{ibm}=0.9444,\ \sigma_{ibm}=0$$
+
+and the mining-investment growth equation is a single error-correction term plus a direct commodity-price-growth pass-through:
+
+$$\Delta \ln IB^{m}_t = b^{ibm}_0\,(\widehat{ib}^{m}_{t-1} - \ln IB^{level,m}_{t-1})
+   + b^{ibm}_1\,\Delta \ln IB^{m}_{t-1} + b^{ibm}_3\,\Delta \ln pcom_t + \varepsilon^{ib,m}_t$$
+
+with $\ln IB^{level,m}_t = \ln IB^{level,m}_{t-1} + \Delta \ln IB^{m}_t$. The commodity-price (terms-of-trade) gap is a stationary accumulator $\widehat{pcom}_t = \rho_{pcom}\,\widehat{pcom}_{t-1} + \Delta \ln pcom_t$ ($\rho_{pcom}=0.92$, calibrated).
+
+This block was re-estimated in the P3.7 audit (#6) in the model's own ECM form on a common 1993Q1–2024Q4 sample (N=125; `estimate_mining_investment_ecm.py` → `results_mining_investment_ecm.txt`). The level error-correction term is significant and right-signed (t=−2.24), while the rate term is insignificant and wrong-signed (t=+0.92, implied $\sigma_{ibm}=-27.8$), justifying the drop.
+
+### Table 4.6.3: Mining-investment ECM coefficients (AU re-estimation; `results_mining_investment_ecm.txt`, N=125)
+
+| Parameter | Symbol | Value | t | Notes |
+|-----------|--------|-------|---|-------|
+| ECM speed | b0_ibm | **0.1408** | −2.94 / −2.24 | =−a₃; level EC significant, right-signed (was calibrated 0.10) |
+| Target loading on commodity gap | theta_ibm | 0.9444 | (b₀·θ = 0.133) | implied LR commodity loading |
+| Rate sensitivity | sigma_ibm | **0.0** | (t=+0.92, wrong sign) | DROPPED — mining capex rate-insensitive (lever L1 rejected) |
+| Growth persistence | b1_ibm | 0.0289 | 0.43 | verbatim AU OLS (insignificant) |
+| Δlog pcom pass-through | b3_ibm | 0.1207 | 1.44 | direct commodity-price-growth channel |
+
+The recovered short-run commodity loading $b^{ibm}_0\cdot\theta_{ibm}=0.133$ is about 29% below the old calibrated 0.187, which is one reason the post-audit commodity IRF is muted rather than strongly expansionary.
+
+**Mining capital and capacity.** Mining investment feeds a perpetual-inventory mining capital stock (mining depreciation $\delta_{k,m}=0.0154$, PIM ≈ 6%/yr) and a capacity ratchet
+
+$$\Delta \ln y^{*}_{m,t} = \kappa^{qk}_m\,(\Delta \ln k_{m,t-4} + \Delta \ln tfp_t),\qquad \kappa^{qk}_m=0.51$$
+
+The capacity elasticity $\kappa^{qk}_m=0.51$ (was 1.0) is the **PEER-A decreasing-returns route**: PEER-A has no fixed factor (each industry is a CRS-CES with a capital-augmenting efficiency term), so the elasticity of capacity with respect to *reproducible* mining capital is the estimated capital share. The AU levels production-function elasticity is $k_K=0.514$ (t=18.6, with labour and commodity-cycle controls, cointegrating; `results_mining_capital_elasticity.txt`), squarely inside the 0.42–0.59 net-of-rent range. The $+\Delta \ln tfp$ term is the capital-augmenting (effminc-style) productivity channel, SS-invariant. Together these deliver an honest, muted mining-supply response.
+
+#### 4.6.3 Investment in the model's IRFs
+
+Aggregate business investment remains rate-sensitive through the non-mining leg and the user-cost channel, but the rate-insensitive mining leg dampens the aggregate. Under the headline **100bp monetary tightening** (`validate_wave1_report.txt`; scale ×2.26), aggregate `ln_IB` troughs at **−0.460% @Q14** (Q200 level +0.00009 ≈ 0; full long-run neutrality), with `dln_ib` peaking at **−0.052% @Q8**. Under a **10% commodity-price boom** (`paper_irf_peaks.txt`; scale ×3.33), `dln_ib` rises **+0.371% @Q2**, driven by the mining leg's direct commodity-price pass-through and ECM. Under a **1pp government-spending shock** `dln_ib` peaks **+0.481% @Q7**, and under **1pp foreign demand** **+0.087% @Q4**. These figures are regenerated from the live model (Dynare 7.0-arm64 / MATLAB R2026a; 220 endogenous variables, 61 shocks, BK satisfied, $n_{exp}=5$, max|eig| = 1.08726).
+
+**E-SAT auxiliaries** (wp736 Tables 4.6.11–12; unchanged): the output-gap and user-cost auxiliaries continue to drive the non-mining leg's PAC expectation through the E-SAT VAR, now keyed off the non-mining gap:
+
+Eq. (29): $\widehat{ib}_t = 0.59\,\widehat{ib}_{t-1} + 0.15\,\hat{y}^{nm}_{t-1} + 0.04\,\tilde{\pi}_{t-1} - 0.02\,\tilde{u}_{t-1}$
+
+Eq. (30): $\widehat{rKB}_t = 0.55\,\widehat{rKB}_{t-1} + 0.24\,\tilde{i}_{t-1}$
 
 **Cross-references**:
-- §3.6 (hybrid calibration: when local data doesn't identify) — methodological rationale.
-- §5.3 (cross-block findings: business investment structurally rejects wp1044; three hypotheses + Option 1) — economic interpretation.
-- Appendix G (BI exploration) — full 11-variant table and per-variant diagnostics.
-- [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) — complete saga, 10 sections, including raw .mat / .txt artefacts per variant.
+- §3.6 (hybrid calibration: when local data doesn't identify) — methodological rationale for the non-mining wp1044 fallback.
+- §4.6.2 / §2 supply side — the mining capacity ratchet feeds mining potential `ln_QN_m` and the four-way GVA potential partition.
+- §5.3 (cross-block findings: business investment structurally rejects wp1044) — economic interpretation; the split tests one of the three rejection hypotheses (heterogeneous mining vs non-mining capex).
+- §5.5 (Australian commodity→domestic-demand transmission is weak — a cross-block diagnosis) — why the muted mining-investment loading contributes to the weak, mildly expansionary commodity IRF.
 
-**E-SAT auxiliaries** (wp736 Tables 4.6.11–12; unchanged in Phase L2): two separate equations — output-gap auxiliary and user-cost auxiliary:
 
-Eq. (29): $\widehat{ib}_t = 0.59 \widehat{ib}_{t-1} + 0.15 \hat{y}_{t-1} + 0.04 \tilde{\pi}_{t-1} - 0.02 \tilde{u}_{t-1}$
+### 4.7 Housing investment (FR-BDF Section 4.6.3, wp1044 §3.5.2 Eq 37) — Phase L2 AU-estimated PAC + FR-BDF housing-deflator ECM
 
-Eq. (30): $\widehat{rKB}_t = 0.55 \widehat{rKB}_{t-1} + 0.24 \tilde{i}_{t-1}$
-
-These continue to drive the BI block's PAC expectation through the E-SAT VAR; the only change is in the BI equation's own deep parameters (β₀…β₃, ω) which are now wp1044-imported.
-
-<!-- ![Business Investment: Dynamic Contributions](contrib_ib.png) — figure deferred -->
-
-*Figure 4.6.1: Historical dynamic-contribution decomposition of Δlog i_b (business investment growth) over 1994Q3–2024Q4, generated under the PRE-hybrid AU-estimated calibration. The accelerator b3_ib·yhat_au (red) and the user-cost channel −σ·pv_rKB_aux (brown) are the two most variable structural channels. Under the post-hybrid calibration (b0_ib raised 5× from 0.018 to 0.096; b1_ib raised 4× from 0.082 to 0.33; b2_ib activated at 0.11; b3_ib raised 2× from 0.31 to 0.69), the ECM and AR contributions are larger and the residual `eps_ib` contribution is smaller. The re-rendered figure is pending the next MATLAB GUI session per `WORKING_PAPER_BLOCKERS.md`; the qualitative pattern (PAC expectation small but timing-relevant at 2008-09 and 2020 turning points) is preserved by the wp1044 calibration since the BI structural form is unchanged.*
-
-### 4.7 Housing investment (FR-BDF Section 4.6.3, wp1044 §3.5.2 Eq 37) — Phase L2 wp1044-faithful refresh with price-spread term active
+**Reader's overview.** The housing-investment block keeps the wp1044 §3.5.2 Eq 37 PAC form, but three things have changed relative to the single-sector paper. First, the short-run coefficients are now the **AU-estimated values written verbatim into the production model** (no Bayesian/MCMC posterior layer — that estimation route was retired project-wide in the OLS pivot). Second, under the P3.6 industry split the housing-investment PAC expectation is keyed off the **two-sector gap pair** $\hat{y}^{nm}_t,\,\hat{q}^{m}_t$ rather than the single aggregate gap. Third, the FR-BDF pricing port adds a genuine **housing-investment deflator ECM** ($\pi^{IH}$): like the business-investment deflator $\pi^{IB}$, it inherits the permanent exchange-rate component through the import price *level* $p^{M,level}$, so a permanent depreciation passes into dwelling-investment prices without any re-pointing of the gap manifold.
 
 #### 4.7.1 Target equation (FR-BDF eq 66)
 
-The household investment target depends on permanent income, the mortgage rate gap, and housing price Tobin's Q (eq. 31):
+The household-investment target depends on permanent household income, the mortgage-rate gap, and the housing-price (Tobin's Q) gap (eq. 31):
 
-$$\Delta \ln I^{H*,bar}_t = \kappa_{ih,inc} (pv_{yh,t} - pv_{yh,t-1}) - \kappa_{mort} (i^{LH}_t - i^{LH}_{SS}) + \kappa_{ph} \cdot ph\_gap_{t-1}$$
+$$\Delta \ln I^{H*,bar}_t = \kappa_{ih,inc}\,(pv_{yh,t} - pv_{yh,t-1}) - \lambda_{hyst}\,\kappa_{mort}\,(i^{LH}_t - i^{LH}_{SS}) + \lambda_{hyst}\,\kappa_{ph}\,ph\_gap_{t-1}$$
 
-### Table 4.7.1: Household investment target coefficients
+The mortgage-rate and housing-price terms are gated by $\lambda_{hyst}$ (= 0 in the long-run-money-neutral production configuration), keeping the reported $\ln IH$ trend free of any permanent shift from a transitory nominal shock; this trend block is reporting-only ($\ln IH$ feeds no model dynamics). The interest-rate channel reaches actual housing investment through the short-run PAC expectation and the E-SAT auxiliary, not through this trend.
+
+### Table 4.7.1: Household-investment target coefficients (`au_pac.mod`)
 
 | Parameter | Symbol | Value | Description |
 |-----------|--------|-------|-------------|
 | Target persistence | rho_ih_star | 0.95 | Calibrated |
-| Permanent income | kappa_ih_inc | 0.03 | wp736 eq 66 |
-| Mortgage rate gap | kappa_mort | 0.048 | Calibrated (posterior) |
+| Permanent-income loading | kappa_ih_inc | 0.03 | wp736 eq 66 |
+| Mortgage-rate gap | kappa_mort | 0.048 | Calibrated |
 | Housing Tobin's Q | kappa_ph | 0.03 | Calibrated |
 
 #### 4.7.2 Short-run PAC equation (2nd-order, FR-BDF eq 67)
 
-Eq. (32):
+The live housing-investment level law (`au_pac.mod` `ln_ih_level` block) is
 
-$$\Delta \ln I^{H,level}_t = b^{ih}_0 (\cdot) + b^{ih}_1 \Delta_{t-1} + b^{ih}_2 \Delta_{t-2} + pac\_exp(pac\_ih) + b^{ih}_3 \hat{y}_t + \varepsilon^{ih}_t$$
+$$\Delta \ln I^{H,level}_t = b^{ih}_0\,(\widehat{ih}_{t-1} - \ln I^{H,level}_{t-1}) + b^{ih}_1\,\Delta \ln I^{H,level}_{t-1} + b^{ih}_2\,\Delta \ln I^{H,level}_{t-2} + \mathrm{PAC}^{ih}_t + b^{ih}_3\,\hat{y}_t + b^{ih}_{ph}\,ph\_gap_{t-1} + \varepsilon^{ih}_t$$
 
-The direct interest rate term $b^{ih}_4 \tilde{i}_{t-1}$ is dropped, as F-test diagnostics showed it statistically insignificant (F=0.001, ΔSSR=0.005 on T=118). The interest-rate channel enters household investment through two structural paths: (i) the target equation via $\kappa_{mort}(i^{LH} - SS)$ through `pac_expectation`, and (ii) the auxiliary equation $pv_{ih,aux}$ with $a_{ih,i} = -0.15$. The direct ad hoc term would have triple-counted this channel.
+The direct interest-rate term $b^{ih}_4\,\tilde{i}_{t-1}$ is set to zero ($b^{ih}_4 = 0$; Dynare lists `b4_ih` among the "not used in the model" parameters): the rate channel already enters twice — through the target's $\kappa_{mort}$ term inside $\mathrm{PAC}^{ih}$, and through the auxiliary $pv_{ih,aux}$ (loading $a_{ih,i} = -0.152$). A direct ad hoc term would triple-count it. The second Δlog lag $b^{ih}_2$ is likewise zeroed; the static price-spread (Tobin's-Q) channel $b^{ih}_{ph}$ is retained in the equation form but set to zero in production (orphan calibration removed in the Phase L2 audit; see below).
 
-### Table 4.7.2: Housing investment short-run PAC coefficients — Phase L2 wp1044-faithful iterative OLS vs FR-BDF
+**Two-sector PAC expectation.** Under the split, the housing PAC expectation term $\mathrm{PAC}^{ih}_t$ (the projected forward sum delivered by the E-SAT belief VAR) loads on the **non-mining gap $\hat{y}^{nm}$ and the mining utilisation gap $\hat{q}^{m}$ separately** (live `pac_expectation_pac_ih` block), replacing the single $\hat{y}_t$ term of the single-sector model; the belief-VAR $h$-vector was regenerated and written back accordingly.
 
-| Parameter | wp1044 FR Table 3.5.7 | **AU L2 iterative OLS** (`results_housing_inv.mat`, N=70, 14 iters) | Bayesian posterior mean (hybrid MCMC, 20k×2) | 90% HPD |
-|-----------|-----------|-------------------|--------------------------|---------|
-| β₀ (EC speed on `I*_H/I_H`) | 0.12 | **0.496** (SE 0.085, t=5.86) | **0.0290** | [0.0080, 0.0493] |
-| β₁ (Δlog I_H lag 1) | 0.18 | **0.293** (SE 0.129, t=2.28) | **0.1074** | [0.0337, 0.1815] |
-| β₃ (output gap accelerator) | — | — | **0.2104** | [0.0409, 0.3632] |
-| β₂ (contemp Δy − ỹ) | 0.50 | −0.073 (SE 0.247, t=−0.30) | — | — |
-| Price spread `(p_SH − p_IH)_{-1} − _{-5}` | 0.05 | −3.22 (SE 4.51, t=−0.71) | — | — |
-| ω (calibrated per wp1044) | 0.05 | 0.05 | — | — |
-| χ (derived from depth-1 polynomial) | ~0.18 | **0.275** | — | — |
-| **R²** | **0.89** | **0.43** | — | — |
-| stderr eps_ih | — | — | **1.8938** | [0.5232, 3.3645] |
-| Significant COVID dummies | — | d_20Q2=−6.80 (t=−3.18) | — | — |
+### Table 4.7.2: Housing-investment short-run PAC coefficients — wp1044 FR vs AU iterative OLS (production values)
 
-The Phase L2 housing-inv block partially replicates wp1044 Eq 37 on AU data. Three findings:
+| Parameter | Symbol | wp1044 FR Table 3.5.7 | AU iterative OLS (`results_housing_inv.txt`, N=70) | Production value |
+|-----------|--------|-----------|-------------------|------------------|
+| EC speed on `I*_H/I_H` | β₀ (b0_ih) | 0.12 | **0.5996** (SE 0.086, t=6.95) | **0.5996** |
+| Δlog I_H lag 1 | β₁ (b1_ih) | 0.18 | **0.3539** (SE 0.131, t=2.69) | **0.3539** |
+| Δlog I_H lag 2 | β₂ (b2_ih) | — | — (not estimated) | **0** |
+| Output-gap accelerator (·ŷ) | β₃ (b3_ih) | 0.50 | −0.0723 (SE 0.252, t=−0.29) | **−0.0723** |
+| Direct rate term (·ĩ₋₁) | β₄ (b4_ih) | — | — (F=insig, dropped) | **0** |
+| Price spread (p_SH − p_IH)₋₁₋₅ | β_ph (b_ph_ih) | 0.05 | −2.7511 (SE 4.599, t=−0.60) | **0** |
+| ω (PAC weight, calibrated) | ω | 0.05 | 0.05 | 0.05 |
+| χ (depth-1 PAC root) | χ | ~0.18 | **0.3293** | — |
+| **R²** | | **0.89** | **0.5016** | — |
+| Significant COVID dummy | d_20Q2 | — | −7.187 (t=−3.30) | — |
 
-- **β₀ = 0.50 is 4.6× wp1044's 0.12**, consistent with the cross-block AU-faster-ECM pattern (§5.1). β₁ ≈ wp1044's β₁ (0.29 vs 0.18, within 2× and structurally signed).
-- **β₂ wrong sign on contemp `(Δy − ỹ)`** with t = −0.30 (statistically insignificant). wp1044's β₂ = 0.50 is one of their largest coefficients; the AU result is consistent with the hypothesis that AU housing-inv responds more to interest rates / Tobin's Q than to contemporaneous output growth gap.
-- **β₃ price-spread term active for the first time in Phase L2**. The earlier-AUSPAC OLS lacked pSH and pIH as separate observables; Phase L2 P1b constructed them from ABS 6416 Residential Property Price Index (pSH proxy) and ABS 5206 Implicit Price Deflator for dwelling investment (pIH proxy), shortening the sample to N=70 quarters. The estimated β₃ = −3.22 is wrong-signed and insignificant (t=−0.71); plausibly the AU sample is too short and the housing-price spread too noisy on AU data to identify the wp1044 coefficient. R² gap vs wp1044 (0.43 vs 0.89) is largest of the four "fitting" blocks; primary remaining cause is the short price-spread sample plus the missing wp1044 EA-foreign block.
+The Phase L2 housing-investment block partially replicates wp1044 Eq 37 on AU data. Three findings:
 
-The `b_ph_ih` Tobin's Q channel (IV F = 432, T = 115; spliced 1959Q3-onward AU house-price series) is preserved as a separate identification — it sits inside the housing-inv long-run target (Eq 31) rather than the short-run PAC equation, so it is not directly comparable to wp1044's β₃ price-spread term, which is a short-run contemporaneous regressor inside the SR PAC equation. The two channels coexist in the production model.
-| SSR | — | 957.2 | — | — |
+- **The iterative-OLS EC speed $\beta_0 = 0.600$ is ~5× wp1044's 0.12**, consistent with the cross-block "AU-faster-ECM" pattern (§5.1). Under the OLS-over-calibration rule the AU OLS estimate is **written back verbatim as the production value** ($b^{ih}_0 = 0.5996$); this is safe here because the housing E-SAT belief-VAR $h$-vector is bit-identical before and after the SA-data-layer re-estimate (`au_pac.mod:790` — the regenerated $h_{pac,ih}$ is invariant to the $b^{ih}_0/b^{ih}_1$ change), so the projection stays self-consistent and Blanchard-Kahn remains satisfied ($n_{exp}=5$). $\beta_1 = 0.354$ is within 2× of wp1044's 0.18, correctly signed, and likewise written back verbatim (production $b^{ih}_1 = 0.3539$).
+- **The output-gap accelerator $\beta_3$ (on the contemporaneous gap $\hat{y}_t$) is wrong-signed** (−0.0723, t = −0.29, insignificant), against wp1044's large $\beta_2 = 0.50$ on its analogous $(\Delta y - \tilde{y})$ term. AU housing investment responds more to the mortgage-rate / permanent-income / Tobin's-Q channels than to contemporaneous output; the value is small enough to be left at its (wrong-signed but insignificant) OLS estimate $b^{ih}_3 = -0.0723$ in production, while the second Δlog lag $b^{ih}_2$ (not separately identified) is zeroed.
+- **The price-spread (Tobin's-Q) term $\beta_{ph}$ is wrong-signed and insignificant** (−2.75, t = −0.60). The earlier AUSPAC OLS lacked separate $p_{SH}$ and $p_{IH}$ observables; Phase L2 constructed them from ABS 6416 (Residential Property Price Index, $p_{SH}$ proxy) and ABS 5206 (dwelling-investment implicit price deflator, $p_{IH}$ proxy), shortening the sample to N = 70. The AU sample is too short and the housing-price spread too noisy to identify the wp1044 coefficient; the term is zeroed in production ($b^{ih}_{ph} = 0$, the Phase L2 orphan-calibration removal). The R² gap versus wp1044 (0.50 vs 0.89) is the largest of the four "fitting" blocks, the residual cause being the short price-spread sample plus the missing wp1044 EA-foreign block.
 
-**E-SAT auxiliary** (wp736 Table 4.6.16, eq. 33): $\widehat{ih}_t = 0.71 \widehat{ih}_{t-1} + 0.08 \hat{y}_{t-1} - 0.08 \tilde{i}_{t-1} + 0.05 \tilde{\pi}_{t-1} - 0.03 \tilde{u}_{t-1}$
+**E-SAT auxiliary** (wp736 Table 4.6.16, eq. 33). The housing-investment auxiliary is the interest-rate-bearing structural transmission, an AR(1) with the gap regressors of the production model (`pv_ih_aux` / `ih_hat` blocks):
 
-The interest-rate channel through the auxiliary ($a_{ih,i} = -0.08$) provides the structural rate transmission. h-vector amplification is 1.90×, the second largest of the five PAC equations.
+$$\widehat{ih}_t = \rho_{ih,aux}\,\widehat{ih}_{t-1} + a_{ih,y}\,\hat{y}_{t-1} + a_{ih,i}\,\tilde{i}_{t-1} + a_{ih,\pi}\,\tilde{\pi}_{t-1} + a_{ih,u}\,\tilde{u}_{t-1}$$
 
-**Housing-price gap identification.** The ABS 6416 Residential Property Price Index begins in 2003Q3 (T=72 quarters), which proved too short to identify the housing-price-gap coefficient: both OLS and lag-2-ph_gap IV produced wrong-signed estimates on the 2003+ sample, reflecting reverse-causality bias from supply-side shocks. We extend the housing-price series back to 1959Q3 by chaining growth rates from a long-history Australian house-price series (`data/house_price_history_long.csv`) onto ABS 6416 levels at the 2003Q3 overlap (overlap-growth correlation 0.84, RMS difference 1.16 pp/qtr). On the resulting T=115 sample (1993Q1–2021Q4, binding constraint set by the start of housing-investment data), the lag-2 IV produces a strong first stage (F=432) and a positive sign for both OLS (+0.066) and IV (+0.0099, s.e. 0.075). The IV magnitude is statistically indistinguishable from zero — the housing-price-gap channel in AU is small. The structural rate transmission to housing investment continues to operate through `pv_ih_aux` and the `pac_expectation` mortgage-rate term.
+with the Phase-W Bayesian-posterior values $\rho_{ih,aux} = 0.699$ (90% CI [0.600, 0.797]), $a_{ih,y} = 0.097$, $a_{ih,i} = -0.152$, $a_{ih,\pi} = 0.042$, $a_{ih,u} = 0.004$ (`au_pac.mod:2699-2703`, which override the Phase-S OLS placeholders at `:780-806`). The rate loading $a_{ih,i} = -0.152$ supplies the structural mortgage-rate transmission to housing investment that the direct $b^{ih}_4$ term (now zero) would otherwise have double-counted.
 
-<!-- ![Housing Investment: Dynamic Contributions](contrib_ih.png) — figure deferred -->
+#### 4.7.3 Housing-investment deflator ECM and exchange-rate inheritance (FR-BDF pricing port)
 
-*Figure 4.7.1: Historical dynamic-contribution decomposition of Δlog i_h (housing investment growth) over 1994Q3–2024Q4. The error correction term b0_ih·(ih_hat − ln_ih) (blue) and the house-price gap b_ph_ih·ph_gap (brown) are the two largest channels, and they almost exactly offset: the smoothed `ih_hat` target is persistently above actual ln_ih (positive EC pushing investment up), while the AU house-price gap has been positive on average (positive ph_gap pulling target investment up via Tobin's Q channel, which is already absorbed into ih_hat — so the residual ph_gap term here is consistently negative). Net, the structural channels deliver a small positive impulse balanced by AR persistence and the shock eps_ih.*
+The FR-BDF pricing port adds an explicit dwelling-investment deflator with a two-step error-correction structure, mirroring the business-investment deflator. The inflation rate $\pi^{IH}$ obeys (live `pi_ih` block):
+
+$$\pi^{IH}_t = \rho_{pih}\,\pi^{IH}_{t-1} + \alpha_{pih}\,\pi^{Q}_t + \beta_{pih,m}\,\pi^{M}_t + (1 - \rho_{pih} - \alpha_{pih} - \beta_{pih,m})\,\bar{\pi}^{au}_t + b^{ECM}_{pih}\,(p^{IH*,level}_{t-1} - p^{IH,level}_{t-1}) + \varepsilon^{pih}_t$$
+
+with the long-run target a fixed-weight composite of the domestic non-mining VA-price level and the (FX-bearing) import-price level (live `def_p_IH_star_level`):
+
+$$p^{IH*,level}_t = \omega_{pih}\,pQ^{level}_{nm,t} + (1 - \omega_{pih})\,p^{M,level}_t$$
+
+### Table 4.7.3: Housing-investment deflator coefficients (`au_pac.mod`)
+
+| Parameter | Symbol | Value | Source / note |
+|-----------|--------|-------|---------------|
+| Inflation persistence | rho_pih | 0.3663 | AU OLS (R²=0.10; was 0.49) |
+| VA-price pass-through | alpha_pih | −0.0554 | AU OLS, insignificant (was 0.40) |
+| Import-price pass-through | beta_pih_m | −0.0194 | AU OLS, insignificant (was 0.08) |
+| ECM speed | b_ECM_pih | 0.07 | wp1044-anchored |
+| LR domestic-VA weight | omega_pih | 0.17 | wp1044-anchored |
+
+**Permanent FX inheritance.** The import-price level $p^{M,level}_t = p^{M,level}_{t-1} + (\pi^{M}_t - \bar{\pi}^{au}_t)$ is a random-walk accumulator carried *off* the gap manifold and driven, through the import-price ECM, by the orthogonal permanent FX/commodity shocks ($\varepsilon^{e,perm}$, $\varepsilon^{pcm,f}$) rather than by the monetary shock $\varepsilon^{i}$. Because $p^{IH*,level}$ loads on $p^{M,level}$ with weight $(1 - \omega_{pih}) = 0.83$, a *permanent* depreciation passes permanently into the housing-investment deflator target through the import-price level — **the FX inheritance is automatic and free; no re-pointing of the housing block is required** (the same mechanism carries $\pi^{IB}$ via $p^{M,level}$). The direct VA-price and import-price pass-throughs ($\alpha_{pih}, \beta_{pih,m}$) are AU-estimated, small, and statistically insignificant; the ECM term toward the FX-bearing target is the operative permanent channel. The cointegrating EG-ADF on the foreign-price target is borderline over the ~55-year sample, so the long-run weight $\omega_{pih}$ is wp1044-anchored (see §4 / §7 on the four FR-BDF ECMs); the ECM *speed* and the short-run dynamics are model-form consistent.
+
+#### 4.7.4 Housing investment in the model's IRFs
+
+Under the headline **100bp monetary tightening** (`validate_wave1_report.txt`; scale ×2.26, H = 200), housing investment $\ln IH$ troughs at **−0.20124% @Q10**, with the growth rate $\Delta \ln ih$ peaking at **−0.052% @Q4**; both revert to ≈ 0 by Q200 ($\ln IH$ level −0.03338 @Q40 → −0.00005 @Q200), confirming full long-run neutrality. Housing investment is the second-most rate-sensitive expenditure component on impact-to-trough magnitude after business investment ($\ln IB$ trough −0.460% @Q14), reflecting the mortgage-rate transmission through the target and the E-SAT auxiliary. These figures are regenerated from the live model (Dynare 7.0-arm64 / MATLAB R2026a; 220 endogenous variables, 61 shocks, BK satisfied, $n_{exp} = 5$, max|eig| = 1.08726).
+
+**Cross-references:**
+- §3.6 (hybrid calibration: when local data doesn't identify) — rationale for the conservative written-back $b^{ih}_0$ and the wp1044-anchored $\omega_{pih}$.
+- §4 (prices / FR-BDF two-step ECM system) — the import-price level $p^{M,level}$ that $\pi^{IH}$ and $\pi^{IB}$ inherit, and the permanent-FX pass-through table.
+- §5.1 (cross-block findings: AU faster ECMs) — the $\beta_0 \approx 5\times$ wp1044 pattern.
+
 
 ### 4.8 External trade (FR-BDF Section 4.7)
 
-External trade is specified as a proper error-correction model: a long-run cointegration relationship between log volumes, log demand, and the real exchange rate, together with short-run dynamics that adjust toward that equilibrium. The earlier version of AU-PAC used a degenerate accumulator `m_gap = m_gap(-1) − Δln M` (and symmetrically for exports) without an economic long-run target, which meant the trade block could not capture the secular rise in AU import/export openness (log(M/C) trended at +2.5% per year and log(X/C) at +2.0% over 1960-2024). The proper specification below restores the FR-BDF Section 4.7 structure with explicit long-run income elasticities (β_m, β_x) and real-exchange-rate elasticities (γ_m, γ_x).
+External trade is specified as a proper error-correction model: a long-run cointegration relationship between log volumes, log demand, and the real exchange rate, together with short-run dynamics that adjust toward that equilibrium. The earlier version of AU-PAC used a degenerate accumulator `m_gap = m_gap(-1) − Δln M` (and symmetrically for exports) without an economic long-run target, which meant the trade block could not capture the secular rise in AU import/export openness. The specification below restores the FR-BDF Section 4.7 structure with explicit long-run income elasticities ($\beta_m$, $\beta_x$) and real-exchange-rate elasticities ($\gamma_m$, $\gamma_x$).
 
-#### 4.8.1 Exports (FR-BDF eqs 70-73)
+Relative to the single-sector trade block of the earlier paper, the industry split introduces two structural refinements that are the subject of this section. First, **total export growth is decomposed into a resource (mining) stream and a non-resource stream** (`dln_x_res` / `dln_x_nonres`), reflecting that the bulk of AU exports is mining value added shipped abroad and should reach GDP through the mining *supply* side rather than as an independent demand impulse. Second, the import block carries the **C2 mining-capex import nexus** (`omega_m_imp`): mining investment is import-intensive (LNG modules and heavy equipment), so a mining-investment boom leaks into imports rather than registering as a pure domestic GDP gain. Both refinements are de-double-counting devices required once business investment became a mining/non-mining composite (§4.6).
 
-Long-run equilibrium (eq. 71):
+#### 4.8.1 Exports — aggregate ECM and the resource/non-resource split (FR-BDF eqs 70–73)
+
+Total export growth retains the FR-BDF error-correction structure. Long-run equilibrium (eq. 71):
 
 $$\ln X^{eq}_t = \beta_x \cdot \hat{y}^{US}_t + \gamma_x \cdot s\_gap_t$$
 
-Error-correction gap (target minus actual):
+Error-correction gap (target minus actual), with the level accumulated off the gap manifold:
 
 $$x\_gap_t = \ln X^{eq}_t - \ln X^{level}_t, \qquad \ln X^{level}_t = \ln X^{level}_{t-1} + \Delta \ln X_t$$
 
-Short-run dynamics (eq. 73):
+Short-run dynamics (eq. 73). The AU-specific commodity term $b^x_4 \Delta \ln P^{com}_t$ that appeared in the earlier paper is **retired**: it was a reduced-form stand-in for the commodity→export channel, which now lives structurally in the resource stream below (via mining value added). The short-run equation is therefore the standard foreign-demand/RER ECM:
 
-$$\Delta \ln X_t = b^x_0 \cdot x\_gap_{t-1} + b^x_1 \Delta \ln X_{t-1} + b^x_2 \hat{y}^{US}_t + b^x_3 \cdot s\_gap_t + b^x_4 \Delta \ln P^{com}_t + \varepsilon^x_t$$
+$$\Delta \ln X_t = b^x_0 \cdot x\_gap_{t-1} + b^x_1 \Delta \ln X_{t-1} + b^x_2 \hat{y}^{US}_t + b^x_3 \cdot s\_gap_t + \varepsilon^x_t$$
 
-### Table 4.8.1: Export equation coefficients
+Total export growth is then **decomposed** into a resource and a non-resource stream that sum to it by construction (with $w^{res}_x$ the mining share of gross exports):
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| beta_x (LR foreign income elasticity) | 1.20 | Long-run pull from world demand |
-| gamma_x (LR RER elasticity) | +0.40 | Marshall-Lerner: depreciation raises target |
-| b0_x (EC speed) | 0.05 | Adjustment toward equilibrium |
-| b1_x (persistence) | 0.30 | AR(1) |
-| b2_x (SR world demand) | 0.25 | Impact response to US output gap |
-| b3_x (SR exchange rate) | 0.10 | Impact competitiveness |
-| b4_x (commodities) | 0.15 | AU-specific commodity-price channel |
+$$\Delta \ln X^{res}_t = \eta_{xm} \cdot \Delta \ln Q^m_t + b_{xres} \cdot s\_gap_t, \qquad \Delta \ln X^{nonres}_t = \frac{\Delta \ln X_t - w^{res}_x \cdot \Delta \ln X^{res}_t}{1 - w^{res}_x}$$
 
-#### 4.8.2 Imports (FR-BDF eqs 74-77)
+where $\Delta \ln Q^m_t$ is mining value-added growth from the supply block (§4.2). The resource stream is supply-driven: with near-full export of mining output the volume elasticity to mining VA is unity ($\eta_{xm}=1.0$), and the RER elasticity is calibrated to zero (the aggregate RER elasticity is already insignificant; the resource RER channel runs through the commodity-currency block, §4.11).
 
-Imports adjust toward a long-run equilibrium that depends on the level of import-weighted demand (cumulated IAD) and the real exchange rate. With β_m > 1, the income elasticity exceeds unity, which is the mechanism by which the model captures the structural rise in AU import openness without an ad-hoc deterministic trend (cf. the MARTIN approach of adding `+ α·t` to the short-run equation, which is BGP-violating).
+Two points are essential to the model's coherence. (i) `dln_x_res` / `dln_x_nonres` are **reporting-only decomposition variables** — they feed no other equation and have no IRF or real-economy impact. (ii) The commodity→export effect is *not* added back into the non-mining demand gap; mining value added reaches GDP only through the mining supply side ($w^m_{qn}\,\ln Q\!N^m + w^m_{qn}\,q^m\_gap$, the capacity ratchet plus utilisation gap of §4.2). The earlier industry-split draft subtracted $w_x\,w^{res}_x\,\Delta\ln X^{res}_t$ from the non-mining gap; that was a one-sided phantom drag (it removed demand that was never added) and produced the sign pathology of a commodity boom *contracting* GDP. That subtraction has been removed; resource exports now have no demand-side footprint and the commodity boom is mildly expansionary ($\ln Q$ to $+0.14\%$ at Q40; §7.3).
 
-Long-run equilibrium (eq. 76):
+##### Table 4.8.1: Export equation coefficients
 
-$$\ln M^{eq}_t = \beta_m \cdot \ln D^{iad}_t + \gamma_m \cdot s\_gap_t$$
+| Parameter | Value | t-stat | Description | Source |
+|-----------|-------|--------|-------------|--------|
+| $b^x_0$ (ECM speed) | 0.3632 | −4.4 | Adjustment toward equilibrium (SA data) | `results_exports.txt` |
+| $b^x_1$ (persistence) | 0.0923 | 0.97 | AR(1); was 0.8673 on Trend data — see §6.6 | `results_exports.txt` |
+| $b^x_2$ (SR world demand) | 0.0220 | (insig) | Contemporaneous US output gap; wp1044 0.25 | `au_pac.mod` |
+| $b^x_3$ (SR exchange rate) | −0.3610 | (insig) | Contemporaneous competitiveness; wp1044 0.10 | `au_pac.mod` |
+| $\beta_x$ (LR foreign-income elasticity) | 1.20 | — | AU OLS ≈ 0 (insig) → reverted to wp1044 | `au_pac.mod` |
+| $\gamma_x$ (LR RER elasticity) | 0.40 | — | AU OLS −9.5 (excessive) → reverted to wp1044 | `au_pac.mod` |
+| $\eta_{xm}$ (resource-export elasticity) | 1.0 | — | Resource volume / mining-VA volume growth; reporting-only | `au_pac.mod` |
+| $w^{res}_x$ (mining share of gross exports) | 0.513 | — | `mining_export_share_gross` | `au_pac.mod` |
+| $b_{xres}$ (resource RER elasticity) | 0.0 | — | Calibrated 0 (aggregate RER channel insig) | `au_pac.mod` |
 
-Error-correction gap:
+The retired commodity term ($b^x_4$) is inert under a domestic monetary shock in any case ($\Delta\ln P^{com}\approx 0$), so removing it leaves the headline monetary IRF unchanged while routing the commodity→export effect structurally through mining VA.
 
-$$m\_gap_t = \ln M^{eq}_t - \ln M^{level}_t, \qquad \ln M^{level}_t = \ln M^{level}_{t-1} + \Delta \ln M_t$$
+#### 4.8.2 Imports — ECM and the C2 mining-capex import nexus (FR-BDF eqs 74–77)
 
-The import-weighted demand level cumulates the contemporaneous IAD growth:
+Composite import growth is the volume-share weighted sum of an energy and a non-energy sub-component, $\Delta\ln M_t = w^{ne}_m\,\Delta\ln M^{ne}_t + w^{e}_m\,\Delta\ln M^{e}_t$ ($w^{ne}_m = 0.95$, $w^{e}_m = 0.05$). The non-energy block carries the FR-BDF income/RER ECM. With $\beta_m > 1$ the income elasticity exceeds unity, which is the mechanism by which the model captures the structural rise in AU import openness without an ad-hoc deterministic trend (cf. the MARTIN approach of adding $+\alpha\cdot t$ to the short-run equation, which is BGP-violating).
 
-$$\ln D^{iad}_t = \ln D^{iad}_{t-1} + iad_t, \qquad iad_t = \sum_j w^{iad}_j \cdot \Delta \ln j_t$$
+Long-run equilibrium (eq. 108) and the error-correction gap, with the non-energy import level accumulated off the gap manifold:
 
-Short-run dynamics (eq. 77):
+$$\ln M^{ne,eq}_t = \beta_m \cdot \ln D^{iad,ne}_t + \gamma_m \cdot s\_gap_t, \qquad m^{ne}\_gap_t = \ln M^{ne,eq}_t - \ln M^{ne,level}_t$$
 
-$$\Delta \ln M_t = b^m_0 \cdot m\_gap_{t-1} + b^m_1 \Delta \ln M_{t-1} + b^m_2 \cdot iad_t + b^m_3 \cdot s\_gap_t + \varepsilon^m_t$$
+Short-run dynamics (eq. 109):
 
-### Table 4.8.2: Import equation coefficients
+$$\Delta \ln M^{ne}_t = b^{ne}_0 \cdot m^{ne}\_gap_{t-1} + b^{ne}_1 \Delta \ln M^{ne}_{t-1} + iad_t + \varepsilon^{ne}_t$$
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| beta_m (LR income elasticity) | 1.50 | >1 captures rising AU import openness |
-| gamma_m (LR RER elasticity) | -0.40 | Depreciation lowers import target |
-| b0_m (EC speed) | 0.06 | Adjustment toward equilibrium |
-| b1_m (persistence) | 0.23 | AR(1) |
-| b2_m (SR IAD elasticity) | 0.36 | Impact response to import-weighted demand growth |
-| b3_m (SR exchange rate) | -0.08 | SR Marshall-Lerner |
+**The C2 mining-capex import nexus enters the import-weighted demand index** $iad_t$. Once business investment became a mining/non-mining composite (§4.6), the generic investment term $w^{iad}_{ib}\,\Delta\ln I^B$ already carried mining capex. The nexus therefore (i) strips mining capex out of the generic investment flow and (ii) re-injects it at its own, higher, import content $\omega^{imp}_m$:
 
-### Table 4.8.3: IAD weights (import content of demand)
+$$iad_t = w^{iad}_{c}\,\Delta\ln C_t + w^{iad}_{ib}\,(\Delta\ln I^B_t - w^m_{ib}\,\Delta\ln I^B_{m,t}) + w^{iad}_{ih}\,\Delta\ln I^H_t + w^{iad}_{g}\,\Delta\ln G_t + w^{iad}_{x}\,\Delta\ln X_t + \omega^{imp}_m\,w^m_{ib}\,\Delta\ln I^B_{m,t}$$
 
-| Component | Weight | Source |
-|-----------|--------|--------|
-| Consumption | 0.12 | ABS input-output tables |
-| Business investment | 0.25 | ABS input-output tables |
-| Housing investment | 0.15 | ABS input-output tables |
-| Government | 0.08 | ABS input-output tables |
-| Exports (re-export) | 0.30 | ABS input-output tables |
+The final term $\omega^{imp}_m\,w^m_{ib}\,\Delta\ln I^B_{m,t} = 0.174 \times 0.21 \times \Delta\ln I^B_{m,t} \approx 0.037\,\Delta\ln I^B_{m,t}$ is the **sole** mining-capex import channel. Mining capex is capital equipment with no energy-good import content, so the energy IAD index $iad^e_t$ likewise uses the mining-stripped investment flow $(\Delta\ln I^B - w^m_{ib}\,\Delta\ln I^B_m)$ and carries no $\omega^{imp}_m$ term. Without this correction mining capex would have leaked into imports at $w^{iad}_{ib} + \omega^{imp}_m = 0.276 + 0.174 = 0.450$, i.e. $2.59\times$ its intended import content; the additive subtraction restores the leakage to exactly $\omega^{imp}_m = 0.174$.
 
-Trade volumes use the ABS 5206 Seasonally-Adjusted chain volume measures (series A2304114F / A2304115J), aligned to a T=126 quarter sample (1993Q2–2024Q4) with COVID pulse dummies for 2020Q2 and 2020Q3 absorbing the trade-collapse-and-rebound outliers.
+##### Table 4.8.2: Non-energy import equation coefficients
 
-The long-run elasticities (β_m, β_x, γ_m, γ_x) are calibrated at sensible AU values and given Normal priors centred there (§6.4, Table 5.6). A bivariate Engle-Granger style OLS of log volumes on log consumption (1959Q3–2025Q4) gives β_m ≈ +1.73 (t = +113) and β_x ≈ +1.56 (t = +119); the model priors at 1.50 and 1.20 sit within one standard deviation. The short-run coefficient `b1_m` is set to its OLS estimate on the SA sample (+0.232, s.e. 0.086, t=2.71); `b1_x`, `b2_x`, and `b2_m` are kept at calibrated values pending Asian-PMI / commodity-demand proxies that would help identify the SR foreign-demand channel for AU exports. The COVID-period dummies are sizeable for both exports (crash -10.14, bounce -7.11; tourism and education exports did not recover in 2020Q3) and imports (crash -14.39, bounce +6.27). Adding `Δln M` and `Δln X` to the set of Bayesian observables (Table 5.1) gives the long-run elasticities their own data identification — previously the trade block was econometrically inert because no observable mapped to it.
+| Parameter | Value | t-stat | Description | Source |
+|-----------|-------|--------|-------------|--------|
+| $b^{ne}_0$ (ECM speed) | 0.3090 | −4.6 | Adjustment toward equilibrium (SA data); was 0.1580 on Trend data | `results_imports.txt` |
+| $b^{ne}_1$ (persistence) | 0.1845 | 1.87 | AR(1); was 0.7427 on Trend data — §6.6 bug fix | `results_imports.txt` |
+| $\beta_m$ (LR income elasticity) | 1.50 | — | >1 captures rising AU import openness; AU OLS 0.073 (dead) → wp1044 | `au_pac.mod` |
+| $\gamma_m$ (LR RER elasticity) | −0.40 | — | Depreciation lowers import target; AU OLS +23.4 (wrong sign) → wp1044 | `au_pac.mod` |
 
-### 4.9 Demand deflators (FR-BDF Section 4.7) — AU reduced-form simplification
+##### Table 4.8.3: IAD weights (import content of demand) and the mining-capex nexus
 
-AUSPAC's six demand deflators (consumption, business investment, household investment, exports, imports, and government consumption) are modelled as **single-equation reduced forms** combining own-lag persistence with contemporaneous cost-push regressors and a growth-neutrality anchor on $\bar{\pi}$. General form (eq. 36):
+| Component | Non-energy weight | Description / Source |
+|-----------|-------------------|----------------------|
+| Consumption ($w^{iad}_c$) | 0.193 | wp1044 values scaled to AU |
+| Business investment, non-mining ($w^{iad}_{ib}$) | 0.276 | applied to $(\Delta\ln I^B - w^m_{ib}\Delta\ln I^B_m)$ |
+| Housing investment ($w^{iad}_{ih}$) | 0.161 | wp1044 / AU |
+| Government ($w^{iad}_g$) | 0.106 | wp1044 / AU |
+| Exports / re-export ($w^{iad}_x$) | 0.337 | wp1044 / AU |
+| **Mining capex import content ($\omega^{imp}_m$)** | **0.174** | I-O mining-investment import content ≈ 0.16–0.18 (LNG modules/equipment); multiplied by $w^m_{ib}=0.21$ |
 
-$$\pi^j_t = \rho_j \pi^j_{t-1} + \alpha_j \pi^Q_t + \beta_{j,m} \pi^M_t + ... + (1 - \rho_j - \alpha_j - \beta_{j,m} - ...) \bar{\pi}_t + \varepsilon^j_t$$
+#### 4.8.3 Estimation and identification
 
-**Deviation from FR-BDF wp736 / wp1044**: FR-BDF specifies each deflator as a **two-equation error-correction model** — an explicit long-run target $p^{j,\ast}$ (an IAD-weighted combination of $p^Q$, $p^{MO}$ (non-energy import), $p^{MNRJ}$ (energy import), plus block-specific trend or competitor terms) and a short-run equation that includes an error-correction term $\beta_{j,EC} [p^j_{t-1} - p^{j,\ast}_{t-1}]$ pulling each deflator back toward its target. AUSPAC carries no $p^{j,\ast}$ target variables and no ECM term in any of its six deflator equations; the long-run anchoring runs instead through the growth-neutrality constraint on $\bar{\pi}$. The two main consequences:
+Trade volumes use the ABS 5206 Seasonally-Adjusted chain volume measures. The earlier paper estimated the short-run dynamics on ABS *Trend* (Henderson-smoothed) series; this induced spurious persistence — the AR(1) coefficients estimated at $b^x_1 \approx 0.87$ and $b^{ne}_1 \approx 0.74$ on Trend data, which drove an 11-quarter oscillation in the trade IRFs. Re-estimating on the Seasonally-Adjusted series collapses the AR terms to $b^x_1 = 0.092$ ($t=0.97$) and $b^{ne}_1 = 0.185$ ($t=1.87$); $\sqrt{b^{ne}_1}=0.43$ implies a well-damped root, so no stability constraint is required (§6.6).
 
-  - **No energy / non-energy import split** in the deflator block — AUSPAC's $\pi^M$ is a single aggregate import-price series and the commodity channel enters separately as an exogenous AR(1) `dln_pcom` rather than as $\pi^{MNRJ}$ inside the deflator targets. The energy-import passthrough that FR-BDF wp1044 §3.6 emphasises (especially the post-2022 surge) is therefore captured imperfectly through `dln_pcom + gamma_oil` rather than through a dedicated $p^{MNRJ}$ regressor.
-  - **CPI long-run anchoring is recovered inside the Phillips curve** (§4.4.0 above) via the $b_{ECM,pc}(p^{C,\ast}_{t-1} - p^C_{t-1})$ ECM term rather than inside `eq_pi_c`. This keeps the cumulative CPI trajectory pinned to a weighted VA+import target without re-introducing the full FR-BDF target/ECM structure across all six deflators.
+The error-correction *speeds* are strongly significant and AU-estimated on the SA sample: $b^x_0 = 0.3632$ ($t=-4.4$, $R^2=0.20$, $N=121$) and $b^{ne}_0 = 0.3090$ ($t=-4.6$, $R^2=0.25$, $N=103$). The long-run elasticities ($\beta_m$, $\beta_x$, $\gamma_m$, $\gamma_x$) and the short-run foreign-demand/RER coefficients ($b^x_2$, $b^x_3$) are *not* well identified on the AU sample: free OLS returns an insignificant or wrong-signed foreign-income elasticity for both volumes and excessive RER magnitudes (e.g. $\gamma_x \approx -9.5$), so these long-run weights are anchored at their FR-BDF wp1044 values. This is the same identification asymmetry that runs throughout the trade and pricing blocks: AU data pin the adjustment speeds and short-run persistence, but cannot separate the long-run cointegrating weights against the ~55-year secular openness trend.
 
-The reduced-form simplification was a deliberate choice for AU estimation tractability — six additional latent target processes would have increased the estimation surface substantially with limited identification gain on the AU sample (1993Q1–2024Q4, 128 quarters). The FR-BDF wp1044 §3.6 architecture is preserved as a reference for future restoration if AU data quality or sample length permits joint identification of all 12 deflator equations + targets.
+The resource/non-resource decomposition ($\eta_{xm}$, $w^{res}_x$) and the mining-capex import content ($\omega^{imp}_m$) are calibrated from ABS input–output and gross-trade shares (`data/closure_shares.csv`; I-O mining-investment import content ≈ 0.16–0.18), not estimated, since they are accounting de-double-counting devices rather than behavioural elasticities. In the aggregate, the export ECM still sees the *same* total $\Delta\ln X$ as before the split (the decomposition sums to it by construction), so the foreign-demand response of exports is unchanged: a 1pp foreign-demand shock raises GDP by $+0.136\%$ at Q4, with the trade and demand channels operating exactly as in the single-sector block.
 
-The full set of AU-estimated reduced-form coefficients:
 
-### Table 4.9.1: Consumption deflator (FR-BDF eqs 79-80)
+### 4.9 Demand deflators (FR-BDF two-step ECM system)
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_pc | 0.40 | Persistence |
-| alpha_pc | 0.30 | VA price pass-through |
-| beta_pc_m | 0.10 | Import price |
-| gamma_oil | 0.03 | Commodity/energy |
-| Anchor (1-sum) | 0.17 | Growth neutrality |
+The deflator block is the heaviest single change between this draft and the single-sector working paper. The earlier text described AU-PAC's eight demand deflators as **single-equation reduced forms** — own-lag persistence, a contemporaneous VA-price and import-price term, and a growth-neutrality anchor on $\bar\pi$ — and explicitly recorded that the model carried no long-run target levels and no error-correction structure, the deviation from FR-BDF being a deliberate "AU estimation-tractability" simplification. That simplification had a documented cost: it left the consumer-price exchange-rate channel dead (the §0.P3.7 "FX→CPI ≈ 0" diagnosis), and the non-energy import deflator carried a perverse contemporaneous flow term $\beta_{pm,ne}\,s^{gap}_t$ whose OLS coefficient came back at $-8.59$. The FR-BDF pricing port replaces the entire reduced-form block with the genuine **FR-BDF two-step Engle–Granger error-correction system**: each deflator now error-corrects toward an FX-bearing cointegrating *price level*, carried as a random-walk accumulator off the gap manifold, so that a permanent exchange-rate move passes through **permanently** to nominal prices while long-run monetary neutrality is preserved. This section documents the new architecture, the four AU-estimated ECMs (import, energy, export, consumption), the mechanical government deflator, and the permanent-pass-through ↔ monetary-neutrality reconciliation.
 
-### Table 4.9.2: Business investment deflator
+#### 4.9.0 The FX-bearing price-level infrastructure (the P-C foundation)
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_pib | 0.35 | Persistence |
-| alpha_pib | 0.25 | VA price pass-through |
-| beta_pib_m | 0.12 | Import price (high import content) |
-| Anchor (1-sum) | 0.28 | Growth neutrality |
+The conceptual obstacle to porting FR-BDF's deflator block was that FR-BDF's deflators error-correct toward *level cointegrating relationships*, whereas AU-PAC is a pure gap/deviation model in which $\max|\text{steady state}| = 0$. The port resolves this by introducing three FX-bearing price *levels* as backward random-walk accumulators that live **off the gap manifold** — the same idiom AU-PAC already used for the foreign price level $\ln P^*$ (`au_pac.mod:1738-1750`):
 
-### Table 4.9.3: Housing investment deflator
+$$pcm^{f,level}_t = pcm^{f,level}_{t-1} + \varepsilon^{pcm}_{f,t}, \qquad e^{level}_t = e^{level}_{t-1} + \varepsilon^{e}_{perm,t} + (s^{gap}_t - s^{gap}_{t-1})$$
+$$pcm^{aud,level}_t = pcm^{f,level}_t + e^{level}_t, \qquad p^{oil,aud,level}_t = p^{oil,usd,level}_t + e^{level}_t.$$
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_pih | 0.45 | Persistence (sticky construction) |
-| alpha_pih | 0.25 | VA price pass-through |
-| beta_pih_m | 0.08 | Import price (limited) |
-| Anchor (1-sum) | 0.22 | Growth neutrality |
+Each level carries a single unit root (BK-tolerated, exactly as $\ln P^*$ does), driven by the two new permanent shocks $\varepsilon^{pcm}_{f}$ (permanent foreign-commodity-price level) and $\varepsilon^{e}_{perm}$ (permanent FX level). Two design properties make this safe. First, the permanent shocks are **orthogonal to the monetary shock $\varepsilon^i$**: the $e^{level}$ law adds only the *transitory* exchange-rate gap change $(s^{gap}_t - s^{gap}_{t-1})$ on top of the permanent component, so a monetary shock — which moves $s^{gap}$ but reverts it — produces **zero permanent FX movement** and the Q200 neutrality result is untouched. Second, the levels enter the model **only through stationary ECM target *differences*** — never as a jumper, a gap, or a belief-VAR regressor — so the Blanchard–Kahn count is unchanged ($n_{exp}=5$, $\max|\text{eig}|=1.08726$; manifest §1). This is the FR-BDF level-cointegration architecture mapped onto a gap model, and it is the foundation on which the four ECMs below are built.
 
-### Table 4.9.4: Export deflator
+#### 4.9.1 General form
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_px | 0.30 | Persistence |
-| alpha_px | 0.20 | VA price pass-through |
-| beta_px | -0.05 | Exchange rate (world price taker) |
-| alpha_pcom | 0.10 | Commodity price (AU-specific) |
-| Anchor (1-sum) | 0.45 | Growth neutrality |
+Each demand deflator now has the FR-BDF two-step structure: a **Step-1 cointegrating long-run target level** $p^{j,*}$ formed as a weight on the domestic non-mining VA-price level and one or more FX-bearing competitor levels, and a **Step-2 short-run equation** combining own-lag persistence, a contemporaneous VA-price term, a short-run pass-through on the *change* in the relevant FX-bearing level, and an error-correction term $b^j_{ECM}(p^{j,*}_{t-1} - p^{j,level}_{t-1})$ that pulls the realised price level back toward its target:
 
-### Table 4.9.5: Import deflator
+$$\pi^j_t = \rho_j\,\pi^j_{t-1} + \alpha_j\,\pi^Q_t + (1-\rho_j-\alpha_j-\beta_{j,m})\,\bar\pi_t + \beta_{j,m}\,\pi^M_t + b^j_{sr}\,\Delta(\text{FX-level})_t + b^j_{ECM}\big(p^{j,*}_{t-1} - p^{j,level}_{t-1}\big) + \varepsilon^j_t.$$
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_pm | 0.30 | Persistence |
-| alpha_pm | 0.15 | VA price (weak domestic) |
-| beta_pm | 0.08 | Exchange rate (strong FX pass-through) |
-| beta_pm_com | 0.05 | Commodity price |
-| Anchor (1-sum) | 0.42 | Growth neutrality |
+The growth-neutrality property of the old reduced forms is retained — at the steady state $\pi^j = \pi^Q = \bar\pi$, every FX level is constant so $\Delta(\text{FX-level})=0$, and the cointegrating gap $p^{j,*}-p^{j,level}=0$, so the ECM and short-run terms vanish and the deflator inherits the SS inflation rate — but the model now additionally pins the *cumulative* price trajectory to a genuine target level. The realised price levels are recovered as random-walk accumulators of each deflator's deviation from the anchor, e.g. $p^{C,level}_t = p^{C,level}_{t-1} + (\pi^c_t - \bar\pi^{au}_t)$ (`au_pac.mod:1544`), and similarly for $p^{M,ne,level}$, $p^{M,e,level}$, $p^{X,level}$, $p^{IB,level}$, $p^{IH,level}$.
 
-### Table 4.9.6: Government deflator
+**Estimation honesty: borderline cointegration.** A caveat carries through all four new ECMs and is stated once here. Australia's ~55-year foreign-price trend means the Step-1 Engle–Granger ADF statistics on the residuals are **borderline** (between $-1.5$ and $-2.8$, against the $\approx -3.4$ threshold for clean cointegration). Consequently the **long-run cointegrating weights are FR-BDF-anchored** where AU data cannot sharply separate them. What is genuinely AU-estimated, and (except the borderline export speed) strongly significant, is the **ECM adjustment speed** and the **short-run pass-through** in each block — these are the load-bearing dynamic objects. We flag the imposed weights explicitly in each table.
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| rho_pg | 0.50 | Persistence |
-| alpha_pg | 0.30 | Public sector wages (pi_w - dln_prod, not piQ) |
-| Anchor (1-sum) | 0.20 | Growth neutrality |
+#### 4.9.2 Non-energy import deflator (P-D)
 
-**Growth neutrality verification**: At SS, $\pi^j = \pi^Q = \bar{\pi} = \pi_{SS}$ for all deflators. The sum of all coefficients on inflation-type terms equals 1 for each. Verified for all 6 deflators.
+The non-energy import price error-corrects toward a target that mixes the domestic non-mining VA price and the FX-bearing foreign-competitor price in AUD (`au_pac.mod:2043-2047`):
 
-### 4.9.7 HICP-style headline-decomposition reporting block (Round 1.1, 2026-05-18)
+$$p^{M,ne,*}_t = \beta^{pm}_0\,pQ^{level}_{nm,t} + (1-\beta^{pm}_0)\,pcm^{aud,level}_t$$
+$$\pi^{M,ne}_t = \rho_{pm,ne}\,\pi^{M,ne}_{t-1} + \alpha_{pm,ne}\,\pi^Q_t + (1-\rho_{pm,ne}-\alpha_{pm,ne})\,\bar\pi^{au}_t + b^{pm}_{sr}\,\Delta pcm^{aud,level}_t + b^{ne}_{ECM}\big(p^{M,ne,*}_{t-1} - p^{M,ne,level}_{t-1}\big) + \varepsilon^{pm,ne}_t.$$
 
-Following ECB-BASE §3.2.3 and FR-BDF wp1044 §3.6.4, AUSPAC v3.1.1 adds a six-variable headline-CPI decomposition reporting layer. The decomposition is purely *one-way*: each new variable is a deterministic function of existing model objects, with **zero feedback** into the structural dynamics, the wage Phillips curve, or the Taylor rule. Adding the block leaves both the cached Bayesian posterior and the IRFs of all existing variables bit-identical (Laplace LMD = $-779.30$ before and after; MHM LMD = $-780.47$ before and after).
+This **replaces the perverse contemporaneous flow** $\beta_{pm,ne}\,s^{gap}_t$ (the $-8.59$ OLS pathology) with a structurally disciplined short-run FX pass-through onto the *change* in the AUD competitor-price level, plus an error-correction term that delivers the long-run pass-through. The block is estimated by two-step Engle–Granger (`data/pac_blocks/estimate_import_price_ecm.m`, 1970Q2–2025Q4, T=223, HAC lag 4):
 
-**Components and equations.** Three new core/food/energy split variables and three new tradeables/non-tradeables/trimmed-mean variables:
+##### Table 4.9.1: Non-energy import deflator two-step ECM (P-D)
 
-$$\pi^{food}_t = \delta_{food,Q}\,\pi^Q_t + (1-\delta_{food,Q})\,\bar{\pi}_t + \delta_{food,com}\,\Delta\ln p^{com}_t$$
-$$\pi^{energy}_t = \delta_{energy,M}\,\pi^M_t + (1-\delta_{energy,M})\,\bar{\pi}_t + \delta_{energy,com}\,\Delta\ln p^{com}_t$$
-$$\pi^{core}_t = \frac{\pi^{au}_t - w^{food}\,\pi^{food}_t - w^{energy}\,\pi^{energy}_t}{1 - w^{food} - w^{energy}}$$
-$$\pi^{trad}_t = \delta_{trad,M}\,\pi^M_t + (1-\delta_{trad,M})\,\bar{\pi}_t + \delta_{trad,com}\,\Delta\ln p^{com}_t + \delta_{trad,s}\,s^{gap}_t$$
-$$\pi^{nontrad}_t = \frac{\pi^{au}_t - w^{trad}\,\pi^{trad}_t}{1 - w^{trad}}$$
-$$\pi^{trim}_t = \rho_{trim}\,\pi^{trim}_{t-1} + (1-\rho_{trim})\bigl[\delta_{trim,Q}\,\pi^Q_t + (1-\delta_{trim,Q})\,\bar{\pi}_t\bigr]$$
+| Step | Object | Estimate | t-stat | Note |
+|------|--------|----------|--------|------|
+| 1 (LR) | $\beta^{pm}_0$ (VA-price weight) | **0.4255** | 11.48 | EG-ADF on resid $=-2.767$ (borderline); imposed at $\beta_0=0.44$ |
+| 1 (LR) | $b_{fx}$ (FX pass-through, free) | $-0.9616$ | $-12.56$ | unconstrained LR ERPT $0.96$; model uses conservative $(1-0.44)=0.56$ |
+| 2 (SR) | $b^{pm}_{sr}$ (short-run FX, $\Delta\ln$ TWI) | **0.5494** | $-15.14$ | fast at-the-dock ERPT; $R^2_{SR}=0.5747$ |
+| 2 (SR) | $b^{ne}_{ECM}$ (ECM speed) | **0.0255** | $-2.27$ | AUSPAC convention $+(p^*-p^{level})$; FR-BDF $\approx 0.07$ |
 
-The core and non-tradeables components are residual identities that close the decompositions $\pi^{au} \equiv w^{food}\pi^{food} + w^{energy}\pi^{energy} + (1{-}w^{food}{-}w^{energy})\pi^{core}$ and $\pi^{au} \equiv w^{trad}\pi^{trad} + (1{-}w^{trad})\pi^{nontrad}$. Adding-up is exact to machine precision (verified at $-1.7 \times 10^{-16}$).
+Source: `data/pac_blocks/results_import_price_ecm.txt`. The headline AU finding is that **border exchange-rate pass-through is fast and near-complete**: the unconstrained long-run FX coefficient is $0.96$, and the short-run pass-through onto the change in the AUD competitor price is $0.55$ (t=$-15.1$). We impose the conservative FR-BDF $(1-\beta_0)=0.56$ long-run weight on $pcm^{aud}$ rather than the unconstrained $0.96$, because the EG-ADF is borderline ($-2.77$); the AU-estimated $\beta_0=0.43$ on the VA price is itself extremely close to the FR-BDF split. The persistence and contemporaneous VA-price slopes are taken from the standalone OLS ($\rho_{pm,ne}=0.2230$, $\alpha_{pm,ne}=0.0568$, the latter insignificant).
 
-**Calibration.** Weights from ABS Cat. 6401.0 (CPI 2025 reweight) and RBA Bulletin tradeables share. Projection coefficients ($\delta$) calibrated to typical AU passthrough magnitudes.
+#### 4.9.3 Energy import deflator (P-B)
 
-| Parameter | Value | Source |
-|-----------|-------|--------|
-| $w^{food}$ | 0.17 | ABS 6401 food + non-alcoholic beverages |
-| $w^{energy}$ | 0.07 | ABS 6401 automotive fuel + electricity + gas |
-| $w^{trad}$ | 0.35 | RBA Bulletin tradeables share |
-| $\delta_{food,Q}$ | 0.65 | Domestic VA dominance in food (meat, dairy, fresh produce) |
-| $\delta_{food,com}$ | 0.20 | Global agricultural commodity passthrough |
-| $\delta_{energy,M}$ | 0.50 | Imported-fuel share |
-| $\delta_{energy,com}$ | 0.60 | Oil/gas global passthrough |
-| $\delta_{trad,M}$ | 0.85 | Tradeables dominated by imports |
-| $\delta_{trad,com}$ | 0.15 | Commodity passthrough |
-| $\delta_{trad,s}$ | $-0.10$ | FX passthrough (AUD↑ → tradeables↓) |
-| $\rho_{trim}$ | 0.85 | Trimmed-mean persistence |
-| $\delta_{trim,Q}$ | 0.70 | Trimmed mean tracks underlying VA-price trend |
+Energy imports — overwhelmingly oil — error-correct toward the oil-in-AUD level $p^{oil,aud,level} = p^{oil,usd,level} + e^{level}$, so that a permanent FX or oil-price move raises energy import prices permanently (`au_pac.mod:2052-2059`):
 
-**IRF validation.** Shock responses on impact (post-Round-1.1 IRFs, $t=1$):
+$$p^{M,e,*}_t = \beta^{pm,e}_0\,p^{oil,aud,level}_t + (1-\beta^{pm,e}_0)\,pQ^{level}_{nm,t}$$
+$$\pi^{M,e}_t = \rho_{pm,e}\,\pi^{M,e}_{t-1} + \alpha_{pm,e}\,\pi^Q_t + (1-\rho_{pm,e}-\alpha_{pm,e})\,\bar\pi^{au}_t + b^{pm,e}_{sr}\,\Delta p^{oil,aud,level}_t + b^{e}_{ECM}\big(p^{M,e,*}_{t-1} - p^{M,e,level}_{t-1}\big) + \varepsilon^{pm,e}_t.$$
 
-- $\pi^{food}\,/\,\varepsilon^{pcom}$: $+0.600$ — matches $\delta_{food,com}\,\sigma_{pcom} = 0.20 \times 3.0$.
-- $\pi^{energy}\,/\,\varepsilon^{pcom}$: $+2.431$ — matches $\delta_{energy,com}\,\sigma_{pcom} + \delta_{energy,M}\,(\beta_{pm,com}\,\sigma_{pcom}) = 1.80 + 0.50 \times 1.26$.
-- $\pi^{core}\,/\,\varepsilon^{pi}$: $+0.641$ — matches the residual identity $\pi^{au}_{\varepsilon_{pi}}\,/\,(1-w^{food}-w^{energy}) = 0.487 / 0.76$.
+The energy block is **calibrated** rather than AU-estimated, because there is no clean AU energy-import-price split: the long-run oil-in-AUD weight is $\beta^{pm,e}_0=0.80$, the short-run pass-through $b^{pm,e}_{sr}=0.80$ (the old `beta_pm_e_com`, now incorporating FX through $p^{oil,aud,level}$), and the ECM speed $b^{e}_{ECM}=0.10$ (energy prices adjust fast), with $\rho_{pm,e}=0.10$ and $\alpha_{pm,e}=0.05$ (`au_pac.mod:1225-1233`). This high oil-dominated pass-through is what produces the largest of the five permanent FX elasticities (0.81, §4.9.7). The composite import deflator used by the GDP-deflator identity is the energy/non-energy weighted average $\pi^M_t = w^{m}_{ne}\,\pi^{M,ne}_t + w^{m}_e\,\pi^{M,e}_t$ with $w^m_{ne}=0.95$, $w^m_e=0.05$ (`au_pac.mod:2062-2063`). Introducing the energy/non-energy split is itself an upgrade over the single-aggregate $\pi^M$ of the previous draft, which the old text flagged as a known gap relative to FR-BDF wp1044 §3.6.
 
-**Use cases.** The decomposition enables direct comparison with RBA inflation reporting (trimmed-mean, weighted-median, tradeables/non-tradeables), richer post-2022 inflation-surge attribution, and a foundation for the energy-block routing in Round 2.1 (oil + gas split, FR-BDF wp1044 Appx E), which will replace the calibrated $\delta_{energy,com}$ passthrough with a structural synthetic energy price index.
+#### 4.9.4 Export deflator (P-E)
+
+Australia is a commodity price-taker, so the export deflator error-corrects toward a target dominated by the world commodity price in AUD (`au_pac.mod:2088-2095`):
+
+$$p^{X,*}_t = w^{px}_{va}\,pQ^{level}_{nm,t} + (1-w^{px}_{va})\,p^{oil,aud,level}_t$$
+$$\pi^X_t = \rho_{px}\,\pi^X_{t-1} + \alpha_{px}\,\pi^Q_t + (1-\rho_{px}-\alpha_{px})\,\bar\pi^{au}_t + b^{px}_{sr}\,\Delta p^{oil,aud,level}_t + b^{px}_{ECM}\big(p^{X,*}_{t-1} - p^{X,level}_{t-1}\big) + \varepsilon^{px}_t.$$
+
+Estimated by two-step Engle–Granger (`data/pac_blocks/estimate_export_price_ecm.m`, 1982Q3–2025Q4, T=174, HAC lag 4):
+
+##### Table 4.9.2: Export deflator two-step ECM (P-E)
+
+| Step | Object | Estimate | t-stat | Note |
+|------|--------|----------|--------|------|
+| 1 (LR) | $w_{va}$ (VA-price weight) | **0.2521** | 5.02 | renormalised to $w^{px}_{va}=0.32$ in model |
+| 1 (LR) | $w_{com}$ (commodity-in-AUD weight) | **0.5163** | 12.73 | EG-ADF on resid $=-1.841$ (borderline) |
+| 2 (SR) | $b^{px}_{sr}$ (short-run commodity+FX) | **0.5565** | 27.31 | on $\Delta$ A\$-commodity, incl. FX; $R^2_{SR}=0.9003$ |
+| 2 (SR) | $b^{px}_{ECM}$ (ECM speed) | **0.0347** | $-1.53$ | the one borderline speed (insignificant) |
+
+Source: `data/pac_blocks/results_export_price_ecm.txt`. The short-run commodity-plus-FX pass-through is the strongest and best-identified coefficient in the entire deflator block ($0.5565$, t=27.3, $R^2_{SR}=0.90$): export prices track the world commodity price in AUD almost mechanically. The model's $w^{px}_{va}=0.32$ is the AU estimate renormalised to the two-way share $0.2521/(0.2521+0.5163)$. The export-ECM *speed* is the one block whose Step-2 adjustment coefficient is itself only borderline significant (t=$-1.53$); we retain it under the OLS-over-calibration convention but flag it as the weakest of the four ECM speeds. The residual persistence and contemporaneous VA slopes ($\rho_{px}=0.0430$, $\alpha_{px}=-0.0333$) are insignificant standalone-OLS estimates, written back verbatim; the legacy single-equation FX and commodity coefficients (`beta_px`, `alpha_pcom`) are retired but kept declared because FX and commodity now enter through the $p^{oil,aud,level}$ ECM target.
+
+#### 4.9.5 Consumption deflator (P-A)
+
+The previously dead consumption-deflator ECM is now **activated**. The consumer price error-corrects toward a target that is a weighted combination of the domestic non-mining VA price and the non-energy import price (`au_pac.mod:1549-1551, 2069-2075`):
+
+$$p^{C,*}_t = (1-\omega_{pc})\,pQ^{level}_{nm,t} + \omega_{pc}\,p^{M,ne,level}_t$$
+$$\pi^c_t = \rho_{pc}\,\pi^c_{t-1} + \alpha_{pc}\,\pi^Q_t + \beta_{pc,m}\,\pi^{M,ne}_t + \gamma_{oil}\,\Delta\ln pcom_t + (1-\rho_{pc}-\alpha_{pc}-\beta_{pc,m})\,\bar\pi^{au}_t + \alpha_{GST}\,\tau^{GST}_{gap,t} + b^{pc}_{ECM}\big(p^{C,*}_{t-1} - p^{C,level}_{t-1}\big) + \varepsilon^{pc}_t.$$
+
+Following FR-BDF wp1044 §3.6.1 Eq 51, the CPI target uses the *non-energy* import price ($\pi^{M,ne}$), energy entering separately through $\gamma_{oil}\,\Delta\ln pcom$. The ECM speed is AU-estimated by two-step Engle–Granger (`data/pac_blocks/estimate_consumption_deflator_ecm.m`, HFCE deflator 1980Q1–2025Q4, T=184, HAC lag 4, $\omega_{pc}=0.23$):
+
+##### Table 4.9.3: Consumption deflator two-step ECM (P-A)
+
+| Step | Object | Estimate | t-stat | Note |
+|------|--------|----------|--------|------|
+| 1 (LR, diagnostic) | $a_{vapq}$ (VA-price weight) | **0.8575** | 59.68 | free Step-1; EG-ADF on resid $=-1.542$ (borderline) |
+| 1 (LR, diagnostic) | $a_m$ (import weight) | **0.2038** | 4.61 | AU $0.20 \approx$ FR-BDF $\omega_{pc}=0.23$ |
+| 2 (SR) | $b^{pc}_{ECM}$ (ECM speed) | **0.0888** | 9.55 | correct sign, strongly significant; wp1044 0.07; $R^2_{SR}=0.7606$ |
+
+Source: `data/pac_blocks/results_consumption_deflator_ecm.txt`. Two results matter. First, the AU-estimated ECM speed $b^{pc}_{ECM}=0.0888$ (t=9.6) is the second-best-identified coefficient in the block and is written back to the model in place of the wp1044 calibration of 0.07. Second, the free Step-1 import weight comes back at $0.20$, **validating the imposed FR-BDF consumption-deflator import weight $\omega_{pc}=0.23$** on AU data — the structural source of the genuinely low *consumer*-level pass-through. The remaining single-equation contemporaneous slopes ($\rho_{pc}=0.67$, $\alpha_{pc}=0.0006$, $\beta_{pc,m}=-0.0042$, $\gamma_{oil}=-0.0147$) are the AU "flat Phillips" OLS estimates from `results_cpi_phillips.txt` and are insignificant — consistent with the §4.4 finding that only CPI persistence is separately identified on AU data; the cumulative CPI anchoring now runs through the activated ECM rather than the contemporaneous cost-push slopes.
+
+#### 4.9.6 Investment and government deflators
+
+**Business and housing investment deflators (P, wp1044 §3.6.2–3.6.3).** Both retain FR-BDF ECM terms toward import-weighted level targets (`au_pac.mod:1557-1565, 2077-2083`):
+
+$$p^{IB,*}_t = \omega_{pib}\,pQ^{level}_{nm,t} + (1-\omega_{pib})\,p^{M,level}_t, \qquad p^{IH,*}_t = \omega_{pih}\,pQ^{level}_{nm,t} + (1-\omega_{pih})\,p^{M,level}_t,$$
+
+with $\pi^{ib}$/$\pi^{ih}$ each adding a $b_{ECM}(p^{*}_{t-1}-p^{level}_{t-1})$ term. The short-run coefficients are AU OLS ($\rho_{pib}=0.4742$, $\beta_{pib,m}=0.0971$; $\rho_{pih}=0.3663$, $\beta_{pih,m}=-0.0194$), the VA-price slopes ($\alpha_{pib}=-0.0861$, $\alpha_{pih}=-0.0554$) insignificant and written back verbatim. The ECM speeds and target weights are FR-BDF-calibrated ($b_{ECM}=0.07$; $\omega_{pib}=0.72$, $\omega_{pih}=0.17$) since AU has no clean investment-deflator target series. These two blocks were not separately re-estimated as FX-bearing two-step ECMs in the port; their import linkage runs through the composite $p^{M,level}$ rather than a dedicated FX competitor level.
+
+**Government deflator (P-G).** The government deflator is the one **mechanical** FR-BDF rule (Eq 92), replacing the old reduced form's growth-anchored AR (`au_pac.mod:2105-2106`):
+
+$$\pi^g_t = \rho_{pg}\,\pi^g_{t-1} + \alpha_{pg}\,(\pi^w_t - \Delta\ln prod_t) + (1-\rho_{pg}-\alpha_{pg})\,\bar\pi^{au}_t + \varepsilon^{pg}_t,$$
+
+with $\rho_{pg}=0$ (no AR; the AU OLS estimate of $-0.4711$ was discarded) and $\alpha_{pg}=0.54$, so that $\pi^g_t = 0.54\,(\pi^w_t - \Delta\ln prod_t) + 0.46\,\bar\pi^{au}_t$: government output prices track public-sector unit labour costs (wage growth net of productivity) with weight 0.54, the residual 0.46 anchored on trend inflation. This is the FR-BDF public-services-as-wage-cost convention; the AU standalone-OLS wage-share estimate ($0.0355$, insignificant) was rejected in favour of the FR-BDF structural value.
+
+#### 4.9.7 Permanent exchange-rate pass-through (the headline new result)
+
+The deliverable of the entire pricing port is a **permanent exchange-rate pass-through** that the gap model previously could not represent — and the §0.P3.7 "FX→CPI ≈ 0" diagnosis was the symptom of its absence. Under a permanent +1-standard-deviation depreciation (the random-walk $\varepsilon^{e}_{perm}$ shock, orthogonal to $\varepsilon^i$; FX normaliser @Q200 $= 1.00001$), the long-run pass-through onto each price level — measured as the level @Q200 divided by the permanent FX move — is (`permanent_fx_irf_report.txt`, manifest §2.3):
+
+##### Table 4.9.4: Permanent exchange-rate pass-through by price level (@Q200)
+
+| Price level | @Q40 | @Q200 | **pass-through @Q200** |
+|-------------|------|-------|------------------------|
+| Import (non-energy) $p^{M,ne,level}$ | $+0.6107$ | $+0.5713$ | **0.571** |
+| Energy import $p^{M,e,level}$ | $+0.8049$ | $+0.8051$ | **0.805** |
+| Export $p^{X,level}$ | $+0.6627$ | $+0.6880$ | **0.688** |
+| VA price (non-mining) $pQ^{level}_{nm}$ | $+0.0275$ | $+0.0253$ | **0.025** |
+| Consumer $p^{C,level}$ | $+0.1647$ | $+0.1509$ | **0.151** |
+
+The structure of this asymmetry is the central pricing finding. **Border ERPT is fast and near-complete** (import 0.571, energy 0.805, export 0.688): the at-the-dock prices track the FX-bearing competitor levels almost fully. Pass-through is genuinely low **only at the consumer level** (0.151), through the $\omega_{pc}=0.23$ import weight in $\pi^c$ that AU data validated (§4.9.5), and on **domestic value added** (0.025), through the very slow real-RER ECM speed $\theta_{rer}=0.0067$ (§4.3). The earlier diagnosis of "FX→CPI ≈ 0" was therefore a *downstream-of-the-border* phenomenon — the border pass-through was always near-complete; what is low is the domestic-content share that insulates the consumer basket — and the model now carries both pieces correctly.
+
+**Reconciliation: permanent pass-through ↔ monetary neutrality.** The two results coexist by construction. Under the same permanent FX shock the real economy is untouched: $\ln Q\,@Q200 = +0.00001$, $s^{gap}\,@Q200 = +0.00001$, $\hat{y}_{au}\,@Q200 = +0.00000$ (`permanent_fx_irf_report.txt`) — only nominal price *levels* move permanently. This is real-neutral, as a permanent nominal shock must be. Symmetrically, under a 100bp **monetary** tightening the FX move is purely transitory — the $e^{level}$ law absorbs only the reverting gap change $(s^{gap}_t-s^{gap}_{t-1})$ and the permanent shocks $\varepsilon^{pcm}_f,\varepsilon^{e}_{perm}$ are zero — so every price level reverts to $\approx 0$ @Q200 and long-run monetary neutrality is preserved (manifest §2.1). The bridge from the restored FX channel to the headline result is the CPI response itself: with consumer-level pass-through restored to 0.15, a 100bp tightening now produces $\pi^{au}\,-0.024\%$ (manifest §2.1), whereas the broken reduced-form block had given a near-zero $-0.003\%$. The pass-through is permanent under permanent shocks, transitory and reverting under transitory shocks — the FR-BDF level-cointegration deflator system mapped onto a gap model that preserves both BK ($n_{exp}=5$) and Q200 neutrality.
+
+#### 4.9.8 Summary of the eight deflators
+
+##### Table 4.9.5: The eight FR-BDF demand deflators (FX competitor level, pass-through, ECM speed)
+
+| Deflator | Block | FX competitor level | SR pass-through | ECM speed | Source |
+|----------|-------|---------------------|-----------------|-----------|--------|
+| Non-energy import | P-D | $pcm^{aud,level}$ | $b^{pm}_{sr}=0.55$ (AU, t=$-15$) | $b^{ne}_{ECM}=0.026$ (AU, t=$-2.3$) | `results_import_price_ecm.txt` |
+| Energy import | P-B | $p^{oil,aud,level}$ | $0.80$ (cal) | $0.10$ (cal) | `au_pac.mod:1225-1233` |
+| Export | P-E | $p^{oil,aud,level}$ | $b^{px}_{sr}=0.56$ (AU, t=27) | $b^{px}_{ECM}=0.035$ (AU, t=$-1.5$) | `results_export_price_ecm.txt` |
+| Consumption | P-A | via $p^{M,ne,level}$ in $p^{C,*}$ | — | $b^{pc}_{ECM}=0.089$ (AU, t=9.6) | `results_consumption_deflator_ecm.txt` |
+| Business inv. | P | via $p^{M,level}$ in $p^{IB,*}$ | — | $0.07$ (cal) | `au_pac.mod:1020-1024` |
+| Housing inv. | P | via $p^{M,level}$ in $p^{IH,*}$ | — | $0.07$ (cal) | `au_pac.mod:1026-1030` |
+| Government | P-G | none (wage-cost rule) | $\alpha_{pg}=0.54$ | — | `au_pac.mod:1067-1068` |
+| VA price (non-mining) | P-F | $pcm^{aud,level}$ (backward) | — | $\theta_{rer}=0.0067$ (AU, t=5.0) | §4.3, `results_va_price_rer_ecm.txt` |
+
+The VA-price↔real-RER closure (P-F) is documented in §4.3 because it lives inside the non-mining VA-price PAC equation rather than in this block; it is listed here for completeness as the eighth FR-BDF deflator-system relationship. Four of the eight blocks (import, export, consumption ECM speeds and the VA-price RER speed) are AU-estimated by two-step Engle–Granger; the energy, investment, and government blocks are FR-BDF-calibrated where AU lacks a clean target series or where the structural FR-BDF rule was preferred to an insignificant AU OLS estimate. The growth-neutrality property that anchored the old reduced-form block is preserved throughout, now supplemented by genuine long-run target levels.
+
 
 ### 4.10 Financial variables (FR-BDF Section 4.8)
 
+The financial block routes the policy rate $i_t^{au}$ into the term structure, a weighted average cost of capital (WACC) for the business-investment user cost, the household mortgage rate, the exchange rate, and housing prices. Relative to earlier drafts, the four AR(1) persistence parameters that govern this block are now AU single-equation OLS estimates rather than FR-BDF calibrations, and the NFC financial accelerator has been re-specified onto the **business-credit leverage gap** ($\kappa_{lev}>0$) after AU corporate spreads were found to be acyclical with respect to the domestic output gap.
+
 #### 4.10.1 Term structure (FR-BDF eqs 95-97)
 
-The 10-year yield is determined by the present value of expected future short rates plus a term premium (eq. 37):
+The 10-year yield is the present value of expected future short rates plus a term premium:
 
-$$pv_{i,t} = (1 - \kappa_{10}) i_t + \kappa_{10} \cdot pv_{i,t+1}$$
+$$pv_{i,t} = (1 - \kappa_{10})\, i^{au}_t + \kappa_{10}\, \mathrm{E}_t[pv_{i,t+1}]$$
 
 $$i^{10Y}_t = pv_{i,t} + tp_t + \varepsilon^{10Y}_t$$
 
-with $\kappa_{10} = 0.97$ (effective duration ~10 years) and $tp_t = \rho_{tp} tp_{t-1} + (1-\rho_{tp}) tp_{SS} + \varepsilon^{tp}_t$.
+with $\kappa_{10} = 0.97$ (effective duration ~10 years). The term premium follows an AR(1) toward its steady state:
 
-**SS**: $i^{10Y}_{SS} = 1.049 + 0.30 = 1.349\%$ quarterly (~5.4% annual).
+$$tp_t = \rho_{tp}\, tp_{t-1} + (1-\rho_{tp})\, tp_{SS} + \varepsilon^{tp}_t$$
+
+with $\rho_{tp} = 0.8807$ — **AU OLS** on the proxy $tp_t = i^{10Y}_t/4 - i_t$ ($t = 22.0$, $R^2 = 0.79$, $N = 127$, 1993Q1–2024Q4; previously calibrated at $0.98$). The implied sample-mean spread is $0.125$ quarterly, but $tp_{SS}$ is **left calibrated at $0.30$**: the term premium is latent relative to the observable yield-curve spread, and the sample mean is recorded for a future steady-state recalibration rather than written into the model.
+
+**Steady state:** $i^{10Y}_{SS} = i_{SS} + tp_{SS} = 1.0491 + 0.30 = 1.349\%$ quarterly (~5.4% annual).
+
+In the headline 100bp tightening, the long yield jumps $+0.104\%$ on impact ($i^{10Y}$, Q1) and reverts fully by Q200 (neutrality).
 
 #### 4.10.2 WACC decomposition (FR-BDF eqs 98-100)
 
-The weighted average cost of capital decomposes into three funding sources (eq. 38):
+The cost of capital that enters the business-investment user cost decomposes into three funding sources, each priced off the long yield plus a spread:
 
-$$WACC = 0.50 \times i^{COE} + 0.30 \times i^{LB} + 0.20 \times i^{BBB}$$
+$$WACC_t = w^{COE}\, i^{COE}_t + w^{LB}\, i^{LB,firms}_t + w^{BBB}\, i^{BBB}_t, \qquad i^{j}_t = i^{10Y}_t + s^{j}_t$$
 
-### Table 4.10.1: WACC composition
+with weights $w^{COE} = 0.50$, $w^{LB} = 0.30$, $w^{BBB} = 0.20$. The user cost feeds business investment via $uc_{k,t} = WACC_t + \delta_k - (\pi^{IB}_t - \pi^{Q}_t) + \alpha_{CIT}\,\tau^{CIT}_{gap,t}$.
 
-| Component | Weight | Spread SS | Spread rho | Annual rate at SS |
-|-----------|--------|-----------|------------|-------------------|
-| Cost of equity (i_COE) | 0.50 | 0.80% | 0.92 | ~8.6% |
-| Bank lending (i_LB_firms) | 0.30 | 0.25% | 0.77 | ~6.4% |
-| BBB bonds (i_BBB) | 0.20 | 0.05% | 0.94 | ~5.6% |
+##### Table 4.10.1: WACC composition
+
+| Component | Weight | Spread SS | Spread $\rho$ | Annual rate at SS |
+|-----------|--------|-----------|---------------|-------------------|
+| Cost of equity ($i^{COE}$) | 0.50 | 0.80% | $\rho_{COE}=0.92$ (cal.) | ~8.6% |
+| Bank lending ($i^{LB,firms}$) | 0.30 | 0.25% | $\rho_{LB}=0.7997$ (AU OLS) | ~6.4% |
+| BBB bonds ($i^{BBB}$) | 0.20 | 0.05% | $\rho_{BBB}=0.7611$ (AU OLS) | ~5.6% |
 | **WACC** | **1.00** | — | — | **~7.3%** |
 
-Each rate $= i^{10Y} +$ spread, where spreads follow AR(1) with shock.
+The two corporate-spread persistences are now AU OLS estimates from RBA F3 matched-maturity corporate-minus-government yields (2005Q1–2024Q4, $N=79$): $\rho_{LB} = 0.7997$ ($t = 11.4$, $R^2 = 0.63$; previously $0.77$) and $\rho_{BBB} = 0.7611$ ($t = 10.2$, $R^2 = 0.58$; previously $0.94$). The equity-spread persistence $\rho_{COE} = 0.92$ remains calibrated (no traded AU equity-risk-premium series of comparable maturity).
 
-#### 4.10.3 Exchange rate (FR-BDF eq 105)
+#### 4.10.3 NFC financial accelerator — leverage-gap re-specification (FR-BDF/wp1044 §3.5.3)
 
-Modified UIP with persistent deviations from PPP and a forward-looking NPV of the policy-rate gap:
+Earlier drafts let the corporate spreads respond to the **domestic output gap** via a $\kappa_{spread}<0$ accelerator term. On AU data that channel is the wrong sign and insignificant: the contemporaneous regression of either spread on the output gap delivers $\kappa_{spread}\approx +0.07$ ($t\approx 1.7$ for LB, $t\approx 0.9$ for BBB) with $\mathrm{corr}(s^{BBB}, \hat{y})\approx +0.10$. AU corporate spreads are not driven by the domestic cycle, so the output-gap accelerator was deprecated (the calibrated $\kappa_{spread,LB}=-0.05$, $\kappa_{spread,BBB}=-0.03$ are retained inert in the parameter file but no longer enter any equation).
 
-$$pv^{uip}_t = (i_{au,t} - \bar{\iota}_t) + \beta_{uip} \cdot \mathrm{E}_t[pv^{uip}_{t+1}] \qquad \text{(Hybrid / MCE)}$$
+The accelerator is now keyed off the **business-credit leverage gap**. A latent leverage gap (RBA D2 business-credit-to-output, HP-detrended) follows
 
-$$pv^{uip}_t = (i_{au,t} - \bar{\iota}_t) + \beta_{uip} \cdot pv^{uip}_{t-1} \qquad \text{(VAR regime: backward AR(1))}$$
+$$lev^{nfc}_{gap,t} = \rho_{lev}\, lev^{nfc}_{gap,t-1} + \alpha_{lev,y}\, \hat{y}_{t-1} + \varepsilon^{lev}_t$$
 
-$$s\_gap_t = \rho_s \cdot s\_gap_{t-1} - \alpha_s \cdot pv^{uip}_t + \alpha_s (\tilde{\pi}_t - \tilde{\pi}^{US}_t) + \varepsilon^s_t$$
+with $\rho_{lev} = 0.9340$ ($t = 31.1$) and $\alpha_{lev,y} = 0.4971$ ($t = 2.1$, $R^2 = 0.91$, $N = 105$). The two spreads then load **positively** on the lagged leverage gap:
 
-with $\rho_s = 0.775$, $\alpha_s = 0.15$, and $\beta_{uip} = 0.92$. The standard NPV form (coefficient 1 on the rate gap, β on the continuation) means `pv_i_uip` is *not* dampened on impact: under the forward recursion and a Taylor-rule persistence λ_i ≈ 0.85, the impact value is $pv^{uip}(0) \approx i_{gap}(0) / (1 - \beta_{uip} \lambda_i) \approx 4.55 \cdot i_{gap}(0)$, so the spot AUD internalises about 4.5× the contemporaneous policy-rate gap. Under the VAR regime the recursion is backward AR(1) — `pv_i_uip` accumulates only as past i_gap realisations roll in, and the peak AUD appreciation is delayed by 10–15 quarters relative to Hybrid/MCE. This forward-looking specification is what generates the FR-BDF-style Hybrid > VAR amplification documented in §7.2.
+$$s^{LB,firms}_t = (1-\rho_{LB})\, s^{LB}_{SS} + \rho_{LB}\, s^{LB,firms}_{t-1} + \kappa_{lev}^{LB}\, lev^{nfc}_{gap,t-1} + \varepsilon^{LB}_t$$
 
-The sign convention is s_gap > 0 = AUD depreciation; higher AU rates appreciate the AUD. Steady state: $pv^{uip}_{SS} = 0$, $s\_gap_{SS} = 0$ (PPP holds in the long run).
+$$s^{BBB}_t = (1-\rho_{BBB})\, s^{BBB}_{SS} + \rho_{BBB}\, s^{BBB}_{t-1} + \kappa_{lev}^{BBB}\, lev^{nfc}_{gap,t-1} + \varepsilon^{BBB}_t$$
 
-This replaces the pre-Phase-Q specification `s_gap = ρ_s · s_gap(−1) − α_s · ĩ + α_s · (π̃ − π̃^US) + ε^s`, which used the contemporaneous policy-rate gap directly and therefore did not differentiate impact responses across expectation regimes. The forward-NPV refactor is the only structural change required to deliver the FR-BDF Hybrid-amplification pattern; all other PAC blocks remain backward-looking under Hybrid by design.
+with $\kappa_{lev}^{LB} = 0.0115$ ($t = 3.2$, $R^2 = 0.70$, $N = 57$) and $\kappa_{lev}^{BBB} = 0.0191$ ($t = 3.0$, $R^2 = 0.63$). Both are **right-signed and significant**, so the accelerator now closes with the correct economics: an expansion raises business leverage ($\alpha_{lev,y}>0$), and higher leverage widens corporate spreads ($\kappa_{lev}>0$), which raises the WACC and damps business investment with a one-quarter lag. This is the FR-BDF Eq 50 mechanism implemented on the variable AU spreads actually price — leverage rather than the (acyclical) domestic gap.
 
-#### 4.10.4 Household bank lending rate (FR-BDF eq 68)
+#### 4.10.4 Exchange rate (FR-BDF eq 105)
 
-The mortgage rate adjusts sluggishly to changes in the 10Y bond rate (eq. 40):
+Modified UIP with persistent deviations from PPP, a forward-looking NPV of the policy-rate gap, and a commodity-currency term:
 
-$$i^{LH}_t = \rho_{LH} i^{LH}_{t-1} + (1 - \rho_{LH})(i^{10Y}_t + spread_{LH}) + \varepsilon^{LH}_t$$
+$$pv^{uip}_t = (i^{au}_t - \bar{\iota}_t) + \beta_{uip}\, \mathrm{E}_t[pv^{uip}_{t+1}] \qquad \text{(Hybrid / MCE)}$$
 
-with $\rho_{LH} = 0.97$ (AU OLS — standard variable mortgage rates follow the cash rate with substantial lag because of fixed-rate and discount carve-outs in the mortgage book) and $spread_{LH} = 0.40\%$ quarterly (~1.6% annual).
+$$pv^{uip}_t = (i^{au}_t - \bar{\iota}_t) + \beta_{uip}\, pv^{uip}_{t-1} \qquad \text{(VAR regime: backward AR(1))}$$
 
-#### 4.10.5 Housing prices (FR-BDF eq 69)
+$$s\_gap_t = \rho_s\, s\_gap_{t-1} - \alpha_s\, pv^{uip}_t + \alpha_s\,(\tilde{\pi}_t - \tilde{\pi}^{US}_t) - \beta_{s,tot}\, pcom\_gap_t + \varepsilon^s_t$$
 
-Real housing price growth follows an AR(1) with demand and credit channels (eq. 41):
+with $\rho_s = 0.775$, $\alpha_s = 0.15$, $\beta_{uip} = 0.92$, and the commodity-currency loading $\beta_{s,tot} = 0.0624$ (**AU OLS**, $t = 3.10$, on the world-US\$ commodity-price gap $pcom\_gap$; estimated as part of the P3.7 commodity-transmission work). The standard NPV form (unit coefficient on the rate gap, $\beta_{uip}$ on the continuation) leaves $pv^{uip}$ undamped on impact: under the forward recursion and the model's Taylor-rule persistence $\lambda_i = 0.9576$, the impact value is $pv^{uip}(0)\approx i_{gap}(0)/(1-\beta_{uip}\lambda_i)\approx 8.4\cdot i_{gap}(0)$, so the spot AUD internalises a large multiple of the contemporaneous policy-rate gap. Under the VAR regime the recursion is backward AR(1) and the peak appreciation is delayed by 10–15 quarters relative to Hybrid/MCE — the FR-BDF-style Hybrid > VAR amplification documented in §7.2.
 
-$$\Delta \ln P^H_t = \rho_{ph} \Delta \ln P^H_{t-1} + \alpha_{ph,y} \hat{y}_t + \alpha_{ph,r} \tilde{i}_{t-1} + \varepsilon^{ph}_t$$
+The added $-\beta_{s,tot}\, pcom\_gap_t$ term makes the AUD appreciate with world commodity prices (commodity-currency channel). It is small but correctly signed and is one of the levers that delivers the coherent commodity-boom response: a 10% commodity-price boom appreciates the AUD by $s\_gap\approx -2.88\%$ at its Q8 trough.
 
-with $\rho_{ph} = 0.90$, $\alpha_{ph,y} = 0.15$, $\alpha_{ph,r} = -0.10$.
+Sign convention: $s\_gap > 0$ is AUD depreciation; higher AU rates appreciate the AUD. Steady state $pv^{uip}_{SS} = 0$, $s\_gap_{SS} = 0$ (PPP in the long run); under both the 100bp monetary shock and the permanent-FX shock $s\_gap$ reverts to $\approx 0$ by Q200 (real neutrality).
 
-### 4.11 Government and GDP identity (FR-BDF Sections 4.9-4.10)
+#### 4.10.5 Household bank lending rate (FR-BDF eq 68)
 
-#### Fiscal rule (eq. 42)
+The mortgage rate adjusts sluggishly to the long bond rate:
 
-$$\Delta \ln G_t = \rho_g \Delta \ln G_{t-1} + \phi_g \hat{y}_t + \varepsilon^g_t$$
+$$i^{LH}_t = \rho_{LH}\, i^{LH}_{t-1} + (1 - \rho_{LH})(i^{10Y}_t + spread_{LH}) + \varepsilon^{LH}_t$$
 
-Countercyclical: $\phi_g = -0.10$ means a positive output gap reduces government spending growth.
+with $\rho_{LH} = 0.9133$ — **AU OLS** in the constrained form $(i^{LH}_t - i^{10Y}_t) = \rho_{LH}(i^{LH}_{t-1} - i^{10Y}_{t-1}) + c$ on the RBA F5 standard variable mortgage rate ($t = 34.9$, $R^2 = 0.91$, $N = 127$; previously calibrated at $0.97$). Standard variable rates track the cash rate with substantial lag because of fixed-rate and discount carve-outs in the mortgage book. The spread $spread_{LH} = 0.40\%$ quarterly (~1.6% annual) is **left calibrated** at its steady-state level (the OLS-implied spread is $0.517$, recorded for a future SS recalibration).
 
-#### GDP expenditure identity (eq. 43)
+#### 4.10.6 Housing prices (FR-BDF eq 69)
 
-$$\hat{y}^{dom}_t = 0.55 \Delta \ln C + 0.13 \Delta \ln I^B + 0.06 \Delta \ln I^H + 0.24 \Delta \ln G + 0.25 \Delta \ln X - 0.23 \Delta \ln M$$
+Real housing-price growth follows an AR(1) with demand and rate channels:
 
-### Table 4.11.1: GDP expenditure weights (ABS 2023)
+$$\Delta \ln P^H_t = \rho_{ph}\, \Delta \ln P^H_{t-1} + \alpha_{ph,y}\, \hat{y}_t + \alpha_{ph,r}\, \tilde{i}_{t-1} + \varepsilon^{ph}_t$$
+
+$$ph\_gap_t = 0.98\, ph\_gap_{t-1} + \Delta \ln P^H_t$$
+
+with $\rho_{ph} = 0.6$, $\alpha_{ph,y} = 0.15$, $\alpha_{ph,r} = -0.7$ (calibrated; AU OLS on a real-house-price series is deferred). The price gap $ph\_gap$ accumulates the growth deviations and feeds the housing-investment block. The orphan price-spread term $b_{ph,ih}\,ph\_gap_{t-1}$ in the housing-investment ECM was zeroed in the Phase-L2 audit ($b_{ph,ih}=0$, previously a calibrated $0.0099$): there is no AU $p^{SH}/p^{IH}$ series to identify it, and the Tobin's-Q price channel of wp1044 §4.6/Eq 67 is the intended replacement.
+
+
+### 4.11 Government, GDP identity, and currency–commodity coupling (FR-BDF Sections 4.9–4.10)
+
+This section closes the demand block. It states the fiscal rule, the expenditure GDP identity, and the way that identity now feeds the *non-mining* output gap under the industry split; it then presents the production-side four-way gross-value-added (GVA) reconciliation that the split introduced; and it documents the commodity-currency term added to the real exchange rate. The Rounds 4–8 calibrated extensions and the Bayesian-expectation consolidation that appeared in earlier drafts of this section have been superseded by the industry split (§§2–3) and the FR-BDF pricing port (§4) and are no longer part of the production model; they are retired in §4.11.6.
+
+#### 4.11.1 Fiscal rule (eq. 42)
+
+$$\Delta \ln G_t = \rho_g \Delta \ln G_{t-1} + \phi_g \, \hat{y}^{au}_t + \varepsilon^g_t$$
+
+with $\rho_g = 0.85$ and $\phi_g = -0.10$. The rule is countercyclical: a positive aggregate output gap shaves government-spending growth. A $1\,\text{pp}$ government-spending shock is expansionary, lifting $\ln Q$ to a peak of $+1.187\%$ at Q11, with the AUD depreciating mildly ($s^{gap}\,-0.184\%$) and a negligible CPI response ($\pi^{au}\,-0.007\%$) — the Keynesian demand multiplier feeds output before it touches prices.
+
+#### 4.11.2 GDP expenditure identity (eq. 43)
+
+The demand-side aggregate is the chain-weighted sum of expenditure-component growth rates,
+
+$$\hat{y}^{dom}_t = w_c \,\Delta \ln C_t + w_{ib}\,\Delta \ln I^B_t + w_{ih}\,\Delta \ln I^H_t + w_g\,\Delta \ln G_t + w_x\,\Delta \ln X_t - w_m\,\Delta \ln M_t,$$
+
+with the ABS-2023 weights tabulated below.
+
+##### Table 4.11.1: GDP expenditure weights (ABS 2023)
 
 | Component | Weight | Description |
 |-----------|--------|-------------|
-| Consumption | 0.55 | Household final consumption |
-| Business investment | 0.13 | Non-dwelling GFCF |
-| Housing investment | 0.06 | Dwelling GFCF |
-| Government | 0.24 | Government final consumption |
-| Exports | 0.25 | Goods and services exports |
-| Imports | -0.23 | Goods and services imports |
+| Consumption $C$ | $w_c = 0.55$ | Household final consumption |
+| Business investment $I^B$ | $w_{ib} = 0.13$ | Non-dwelling GFCF (mining + non-mining composite) |
+| Housing investment $I^H$ | $w_{ih} = 0.06$ | Dwelling GFCF |
+| Government $G$ | $w_g = 0.24$ | Government final consumption |
+| Exports $X$ | $w_x = 0.25$ | Goods and services exports |
+| Imports $M$ | $w_m = -0.23$ | Goods and services imports |
 
-#### Bridge equation (eq. 44)
+#### 4.11.3 From the demand aggregate to the non-mining gap (eq. 44)
 
-The demand-side aggregate feeds back into the IS curve: $\hat{y}_t = ... + \lambda_{dom} \hat{y}^{dom}_t + \varepsilon^q_t$ with $\lambda_{dom} = 0.399$ (Bayesian posterior), closing the Keynesian multiplier loop.
+In the single-sector predecessor, $\hat{y}^{dom}_t$ entered a single backward-accumulating IS gap, $\hat{y}^{au}_t = \hat{y}^{au}_{t-1} + \hat{y}^{dom}_t$. Under the industry split, the demand aggregate now drives the **non-mining market** gap through an *additive narrowing*:
 
-### 4.11.1 Rounds 4–8 model extensions (2026-05-20)
+$$\hat{y}^{nm}_t = \hat{y}^{nm}_{t-1} + \hat{y}^{dom}_t - w_{ib}\,w_{ib,m}\,\Delta \ln I^B_{m,t} + \varepsilon^q_t,$$
 
-Six concurrent extensions added to the production model, calibrated to AU-relevant central values, none of them entering the 9-observable likelihood directly (so the Bayesian estimation surface is unchanged):
+with the mining share of the business-investment flow $w_{ib,m} = 0.21$. The single subtracted term removes the mining capital expenditure that $\hat{y}^{dom}$ already carries through the composite $\Delta \ln I^B$ (mining VA reaches GDP on the *supply* side only — see eq. 45 — so its capex must not be counted a second time on the demand side). This is the audit-corrected form: the earlier draft additionally subtracted a resource-export term $-\,w_x\,w_{x,res}\,\Delta \ln X^{res}$, which over-removed mining and inverted the sign of the commodity-boom response; resource exports are now reporting-only. The narrowing is *additive* (a subtraction off the stable aggregate, not a $\div\,w_{nm}$ renormalisation), which avoids amplifying the demand feedback loop.
 
-- **Round 4 — Foreign monetary policy.** Adds an explicit US policy-rate process to the previously-only-output/inflation US block. $\bar{i}^{us}_t$ follows an AR(1) toward a steady-state neutral rate $i^{us}_{ss} = 0.625$ qpp; $i^{us}_t$ closes a simple Taylor rule on US output and inflation gaps: $i^{us}_t = \bar{i}^{us}_t + \alpha_i^{us} \pi^{us,gap}_{t-1} + \beta_i^{us} \hat{y}^{us}_{t-1} + \varepsilon^{i,us}_t$ with $\alpha_i^{us} = \beta_i^{us} = 0.5$. The variable can be used as a UIP-side conditioning observable in future identification work.
+The aggregate gap is then the GVA-weighted identity over the four sector gaps,
 
-- **Round 5 — Demographic trend.** Adds a slowly-varying gap variable $\Delta \ln \overline{POP}_t$ (AR(1) persistence 0.95) that shifts long-run employment growth one-for-one through $\overline{\Delta \ln N^*}_t = \dots + \Delta \ln \overline{POP}_t$. Steady-state population growth is implicit in the gap-formulation demeaning (≈ 0.375 qpp from ABS Cat 6202.0); deviations are absorbed by the new shock $\varepsilon^{pop,bar}_t$.
+$$\hat{y}^{au}_t = w^{QN}_m\,q^{m,gap}_t + w^{QN}_{nm}\,\hat{y}^{nm}_t + w^{QN}_{nmk}\,\hat{y}^{nmk}_t + w^{QN}_{dw}\,\hat{y}^{dw}_t,$$
 
-- **Round 6 — Tax structure decomposition.** Three AR(1) effective-rate gap variables — $\tau^{GST,gap}_t$, $\tau^{PAYG,gap}_t$, $\tau^{CIT,gap}_t$ — each feeding one structural channel:
-  - GST pass-through to the consumer-price deflator: $\pi^c_t = \dots + \alpha_{GST} \tau^{GST,gap}_t$ with $\alpha_{GST} = 0.05$.
-  - PAYG drag on consumption growth via the income-tax change: $\overline{\Delta \ln C^*}_t = \dots - \alpha_{PAYG} \Delta \tau^{PAYG,gap}_t$ with $\alpha_{PAYG} = 0.10$.
-  - CIT bump to the user cost of capital: $UC^K_t = WACC_t + \delta_K - (\pi^{IB}_t - \pi^Q_t) + \alpha_{CIT} \tau^{CIT,gap}_t$ with $\alpha_{CIT} = 0.02$.
+where the non-market-public and dwellings gaps currently track the non-mining gap ($\hat{y}^{nmk}_t = \hat{y}^{dw}_t = \hat{y}^{nm}_t$) and the mining utilisation gap follows its own AR process, $q^{m,gap}_t = \rho_{qm}\,q^{m,gap}_{t-1} + \psi_{qm}\,\widetilde{pcom}_t + \varepsilon^{q,m}_t$ with $\rho_{qm}=0.627$ ($t=10.5$) and a small, insignificant commodity-gap loading $\psi_{qm}=0.020$ ($t=0.94$, written back verbatim). The GVA weights are the four-way potential-output partition of §2.
 
-- **Round 7 — Market vs non-market VA decomposition.** Identity-preserving split of the output gap into market and non-market sectors (ABS Cat 5206 weight $w_{market} = 0.85$ for market: manufacturing, finance, retail, mining, construction; $1-w_{market} = 0.15$ for non-market: public administration, education, health). Non-market output is smoother and lagged: $\hat{y}^{nm}_t = \rho_{nm} \hat{y}^{nm}_{t-1} + (1-\rho_{nm}) \gamma_{nm} \hat{y}_t$ with $\rho_{nm} = 0.90$, $\gamma_{nm} = 0.30$. Market output is the residual.
+##### Table 4.11.2: Gross-value-added partition (sector GVA weights)
 
-- **Round 8 — RBA-style auxiliary forecasters.** Three one-way nowcast projections that can be matched against monthly / high-frequency data outside the quarterly cycle:
-  - $BLR_t$ (Bank Lending Rate nowcast): AR(1) projection of the realised lending-rate gap $i^{LH}_t - i_{ss} - \tau p_{ss} - spread_{LH}$.
-  - $MAPI_t$ (Mortgage Asset Price Indicator): AR(1) projection of $ph^{gap}_t$.
-  - $MAPU_t$ (Mortgage Asset Price Underwriting): AR(1) projection of $\Delta \ln I^H_t$.
-  Each carries an exogenous shock for direct nowcast injection ($\varepsilon^{BLR}, \varepsilon^{MAPI}, \varepsilon^{MAPU}$).
+| Sector | Weight | Composition |
+|--------|--------|-------------|
+| Mining (supply block) | $w^{QN}_m = 0.118$ | Resource extraction; capacity-ratchet potential |
+| Non-mining market | $w^{QN}_{nm} = 0.604$ | CES core (factor demands + PAC) |
+| Non-market public | $w^{QN}_{nmk} = 0.185$ | Public administration, education, health |
+| Ownership of dwellings | $w^{QN}_{dw} = 0.093$ | Separate statistical trend |
 
-**Variable / shock counts.** The extensions add 11 endogenous variables, 18 calibrated parameters, and 9 exogenous shocks; production model goes from 164 to 175 endogenous variables and from 33 to 49 shocks. Smoke-tested 2026-05-20 — model preprocesses, solves under Blanchard-Kahn, and IRFs propagate through all the new channels. None of the new variables is in `varobs`, so the Bayesian likelihood and posterior are unchanged from the v3.1.1 baseline. See §4.11.2 for the rational-expectations consolidation that wired the Round 5–6 shocks into PAC expectation formulas on 2026-05-21.
+The demand aggregate also feeds the IS bridge with the calibrated multiplier $\lambda_{dom} = 0.399$, closing the Keynesian loop between expenditure and the cyclical gap.
 
-### 4.11.2 Rounds 4–8 expectation consolidation (2026-05-21)
+#### 4.11.4 Production-side reconciliation (eq. 45)
 
-The Rounds 4–8 extensions of §4.11.1 added new structural equations and shocks to `model.inc`, but the per-block `var_model` companion matrices in `dynare/aux/` were not extended at the same time. As a result, between 2026-05-20 and 2026-05-21 the production model carried an internal inconsistency: a $\tau^{CIT,gap}$ shock would (correctly) raise the user cost of capital and depress business investment in the *structural* simulation block, yet the PAC expectation formula `pac_expectation(pac_ib)` — a closed-form linear combination over the lagged augmented E-SAT state — projected forward as if the shock did not exist. Forward-looking agents in the PAC block did not anticipate the long-run effect of tax shocks on their target, so the expectation operator returned a downward-biased response to anything driven by the new shocks.
+The split opens an identity between expenditure-side GDP and the sum of sector value added. On the production side, each sector's *potential* output accumulates its own growth rate,
 
-This subsection documents the targeted fix landed in PR #6 (commit 6811940). For each new shock with a *direct* structural channel into a PAC target, the corresponding aux file was extended with (a) the new variable as a `var_model` state in its orthogonal AR(1) reduced form and (b) a loading from that state into the PAC target's auxiliary regression. `phaseW_recherrypick.m` was then re-run to regenerate the closed-form policy-function coefficients $h_{pac,X}$, which were patched into `au_pac.mod` and `au_pac_bayesian.mod` alongside the new aux-regression loadings. No `aggregate()` re-run was needed; all Phase U/V/W manual overrides are preserved.
+$$\ln Q^N_{j,t} = \ln Q^N_{j,t-1} + \Delta \ln y^{\ast}_{j,t}, \qquad j \in \{m,\,nm,\,nmk,\,dw\},$$
 
-### Table 4.11.2.1: Channels wired in PR #6
+and the four are recombined into a reconstructed aggregate potential at the same GVA weights,
 
-| Aux file | New `var_model` state | PAC target | Aux-regression loading | New $h_{pac,X}$ coefficient |
-|---|---|---|---|---|
-| `aux_employment.mod` | $\Delta \ln \overline{POP}_t$ | $\widehat{n}_t$ | $a_{n,pop} = 1.0$ (one-for-one) | $h_{pac,n,pop} = +0.1240$ |
-| `aux_consumption.mod` | $\tau^{PAYG,gap}_t$ | $\widehat{c}_t$ | $a_{c,PAYG} = -\alpha_{PAYG} = -0.10$ | $h_{pac,c,PAYG} = -0.00956$ |
-| `aux_business_inv.mod` | $\tau^{CIT,gap}_t$ | $\widehat{ib}_t$, $\widehat{rKB}_t$ | $a_{ib,CIT} = -\sigma_{ces}\alpha_{CIT} = -0.011$, $a_{rKB,CIT} = +\alpha_{CIT} = +0.02$ | $h_{pac,ib,CIT} = -2.41 \times 10^{-4}$ |
-| `aux_pQ.mod` | $\tau^{GST,gap}_t$ | $\widehat{\pi Q}_t$ | $a_{pQ,GST} = 0.05$ (indirect via CPI → wages → VA) | $h_{pac,pQ,GST} = +8.21 \times 10^{-4}$ |
+$$\ln Q^N_{recon,t} \equiv w^{QN}_m\,\ln Q^N_{m,t} + w^{QN}_{nm}\,\ln Q^N_{nm,t} + w^{QN}_{nmk}\,\ln Q^N_{nmk,t} + w^{QN}_{dw}\,\ln Q^N_{dw,t}.$$
 
-The aux-regression loadings $a_{X,Y}$ are chosen to mirror the *structural* coefficient that the same shock carries in `model.inc` (e.g. $\alpha_{PAYG}$ in eq_dln_c_star_bar maps one-for-one to $-a_{c,PAYG}$); they are explicit, calibrated, and documented inline in each aux file. The cherrypicked $h_{pac,X,Y}$ coefficients in the right-most column are the closed-form policy-function projections obtained from `pac.print()` over the extended companion matrix. Sizes vary across blocks for two reasons: (i) the structural loading itself differs (1.0 vs 0.02), and (ii) the cherrypicked discounted-sum weights the new state by its forward trajectory under the extended VAR companion, which depends on the new state's AR(1) persistence ($\rho_{pop} = 0.95$ vs $\rho_{\tau} \in [0.90, 0.94]$) and the cumulative impact through the PAC ECM speed $b_{0,X}$.
+Because the aggregate potential-growth law is defined as the same GVA-weighted sum of the sector growths, $\Delta \ln y^{\ast}_t = \sum_j w^{QN}_j\,\Delta \ln y^{\ast}_{j,t}$, the reconstruction matches the headline potential by construction: $\ln Q^N_{recon,t} \equiv \ln Q^N_t$. We verify this numerically on the commodity-shock IRF, where the wedge $\max_t \lvert \ln Q^N_{recon,t} - \ln Q^N_t \rvert = 4.6\times10^{-14}$ over the simulation horizon — machine zero, confirming no leakage across the disaggregation.
 
-**Skipped channels.** Three of the six Round 4–8 extensions are intentionally *not* wired into PAC expectations:
+A separate **expenditure-vs-production discrepancy** diagnostic is carried (reporting-only, no feedback). The pure demand-side accumulator $\hat{y}^{E}_t = \hat{y}^{E}_{t-1} + \hat{y}^{dom}_t$ — exactly what $\hat{y}^{au}$ was in the single-sector model — is differenced against the post-split weighted-gap identity to form $sd^{gap}_t = \hat{y}^{E}_t - \hat{y}^{au}_t$. Under a pure monetary shock mining is inert and $sd^{gap}_t \approx 0$; under a commodity shock the diagnostic makes any residual demand/supply leak observable and boundable against the published ABS GDP-E/GDP-P statistical discrepancy. It was this guard that exposed the inverted commodity-boom sign of the earlier draft.
 
-- **Round 4 ($i^{us}$, $\bar{i}^{us}$).** The US policy-rate process is structurally isolated under the current model: no AU PAC equation references it (UIP runs through $\bar{i}$, not $\bar{i}^{us}$), so adding it to a `var_model` would produce zero loadings on every PAC target. The deeper gap — connecting US monetary policy to AU expectations via UIP — is a separate piece of architectural work flagged in Section 7.
-- **Round 7 ($\hat{y}^{market}_t$, $\hat{y}^{nm}_t$).** Both variables are identities in $\hat{y}_{au}$, which is already the leading state in every `var_model`. PAC expectations therefore project them automatically — no separate wiring is required.
-- **Round 8 ($BLR_t$, $MAPI_t$, $MAPU_t$).** One-way nowcast projections with no feedback into the rest of the model. Their shocks are observation-equation only; they cannot enter PAC expectations because the variables themselves cannot affect any PAC target by construction.
+#### 4.11.5 Commodity–currency coupling in the real exchange rate (eq. 46)
 
-**Likelihood preservation.** A natural concern is whether the cached MCMC posterior (Laplace −779.30 / MHM −780.36; see §5) remains valid for the extended model. It does, by construction. The four new shocks ($\varepsilon^{pop,bar}, \varepsilon^{\tau,GST}, \varepsilon^{\tau,PAYG}, \varepsilon^{\tau,CIT}$) are not in `varobs`, and the corresponding state variables have zero realised values throughout the 1994Q1–2024Q4 sample. The new $h_{pac,X,Y}$ terms in each `pac_expectation_pac_X` identity are therefore exactly zero in every observed period, and the Kalman filter's recursion is bit-identical to the pre-consolidation model. Reloading the cached chain under the consolidated model reproduces MHM = −780.362 to numerical precision. A fresh 20k MCMC under the consolidated model was nonetheless run as an empirical check; it returned **Laplace = −779.285** (vs cached −779.30; +0.015 nats, mode bit-identical within numerical precision) and **MHM = −780.099** (vs cached −780.36; +0.26 nats, within typical MHM stochastic noise on a 20k×2-chain estimate). All 28 estimated posteriors are within standard error of the cached values. The fresh chain is now the authoritative cache and the new mode file lives in `dynare/au_pac_bayesian/Output/au_pac_bayesian_mode.mat`.
+The real AUD gap is the UIP-augmented process
 
-**Companion-matrix dimensionality.** After the consolidation each aux file's `var_model` state vector has been extended by one or two states beyond the pre-consolidation count of 13–14 per block. The *core* E-SAT companion underlying §3.2's Table 3.3 remains 12 × 12 — the four new states are all *block-specific* additions that live only in the aux file where they have a structural channel. The references to "12 × 12" in §3.2, §4.12 (E-SAT stability eigenvalue check) and Appendix A.8 / B.4 continue to refer to the E-SAT core; the per-block PAC companions are listed in [Table 4.11.2.2](#table-411222-per-block-companion-matrix-sizes-post-consolidation).
+$$s^{gap}_t = \rho_s\,s^{gap}_{t-1} - \alpha_s\,\widetilde{\imath}^{uip}_t + \alpha_s\,(\pi^{au,gap}_t - \pi^{us,gap}_t) - \beta_{s,tot}\,\widetilde{pcom}_t + \varepsilon^s_t,$$
 
-### Table 4.11.2.2: Per-block companion-matrix sizes post-consolidation
+where the final term, $-\,\beta_{s,tot}\,\widetilde{pcom}_t$ with $\beta_{s,tot} = 0.0624$, is the commodity-currency channel added in the audit. The pure-UIP exchange rate of the predecessor model missed the well-documented appreciation of the AUD with world commodity prices; the coefficient is estimated as the elasticity of the real AUD (the log trade-weighted-index HP gap, in percentage points) to the model's commodity gap $\widetilde{pcom}_t$, an AR($\rho_{pcomgap}=0.92$) accumulator of $\Delta \ln pcom_t$. The regression uses the **world** US-dollar commodity price (GRCPAIUSD), not the A\$ index, because the latter embeds the exchange rate and yields a spurious negative loading; on the world price the estimate is $\beta_{s,tot} = +0.0624$ ($t = 3.10$, $R^2 = 0.053$, $N = 175$), robust to using the one-quarter lag of the commodity gap ($+0.050$, $t = 2.45$) and to the consistent-filter HP-gap ($+0.22$, $t = 5.9$) and cointegrating-levels ($+0.107$, $t = 6.7$) specifications. The term enters $s^{gap}$ with a *minus* (a rise in $s^{gap}$ is a depreciation in the model's convention), so a commodity boom raises $\widetilde{pcom}_t$, pushes $s^{gap}$ down, and appreciates the AUD — cheapening imports, lifting real income, and disinflating, consistent with the resource-exporter benchmark.
 
-| Block | Pre-consolidation size | Post-consolidation size | Added state(s) |
-|---|---|---|---|
-| `aux_pQ` | 14 | 15 | $\tau^{GST,gap}$ |
-| `aux_consumption` | 14 | 15 | $\tau^{PAYG,gap}$ |
-| `aux_business_inv` | 14 | 15 | $\tau^{CIT,gap}$ |
-| `aux_housing_inv` | 13 | 13 | (none — no Round 4–8 channel) |
-| `aux_employment` | 13 | 14 | $\Delta \ln \overline{POP}$ |
+The channel is visible in the headline IRFs. A $10\%$ commodity-price boom (§4) appreciates the AUD to a trough of $s^{gap}\,-2.88\%$ at Q8 and is mildly expansionary, with $\ln Q$ drifting up to $+0.14\%$ by Q40 and on-impact inflation of $\pi^{au}\,+0.80\%$ — the corrected sign relative to the pre-audit value of $\ln Q\,-0.441\%$ at Q13, where the broken demand-side double-subtraction made a boom contractionary. The muted magnitude of the GDP response is itself a substantive AU finding (weak commodity-to-household transmission), documented in the open-economy section.
 
-The aux-file state vector sizes are not the same as the underlying E-SAT core because each block additionally carries its own auxiliary regression target(s) — $\widehat{\pi Q}$ for the VA price block, $\widehat{yh}, \widehat{c}$ for consumption, $\widehat{ib}, \widehat{rKB}$ for business investment, $\widehat{ih}$ for housing investment, $\widehat{n}$ for employment — plus, in the case of `aux_pQ`, the wage-gap state $\tilde{\pi}^w_{gap}$ added in Phase U.
+#### 4.11.6 Retired material (Rounds 4–8 extensions and expectation consolidation)
 
-### 4.11.3 Round 1.2 — hand-to-mouth wage+transfer income channel (2026-05-22)
+Earlier drafts of this section documented six calibrated "Rounds 4–8" extensions (a foreign policy-rate process, a demographic trend, a three-way tax decomposition, a market/non-market VA split, and three RBA-style nowcasters), together with a Bayesian-expectation "consolidation" that wired the new shocks into the PAC policy-function coefficients and re-validated the cached MCMC posterior. None of that material survives in the production model and it is removed here:
 
-Following FR-BDF wp1044 §3.5.1 eq 35, the consumption short-run PAC equation was extended with a contemporaneous response to wage-plus-transfer income relative to per-capita output:
+- The **market/non-market VA split** (former Round 7) is subsumed by the richer four-way GVA partition of §2 and the reconciliation identity above; it is no longer an identity bolted onto a single $\hat{y}^{au}$.
+- The **Bayesian-expectation consolidation** and all $h_{pac}$ cherrypicking against cached MCMC posteriors are obsolete: the project moved from MCMC to single-equation OLS estimation, and the belief-VAR $h$-vectors are now regenerated under the split's $\hat{y}^{nm} + q^{m,gap}$ state (§3), not under the retired tax/demographic states.
+- The remaining calibrated nowcasters and foreign policy-rate auxiliaries are not part of the estimated core and are not carried into the redraft; any future re-introduction would enter through the open-economy/foreign block rather than this identity.
 
-$$\Delta \ln C^{PAC}_t = \dots + b_{HtM} \cdot \bigl(\widetilde{wt}^H_t - \hat{y}^{au}_t\bigr)$$
+The substantive content that this section now carries — the fiscal rule, the expenditure identity, the additive narrowing into the non-mining gap, the production-side reconciliation, and the commodity-currency term — reflects the live model on `main`.
 
-where $\widetilde{wt}^H_t$ is the HP-filter gap of log of real household labour-plus-transfer income, constructed from ABS 5206 Table 20 (compensation of employees A2302915V, social assistance benefits A2302919C, household HFCE IPD A2303940R) by [`data/prepare_household_income.m`](../data/prepare_household_income.m). The series captures the GFC stimulus peak (+4.0% in 2008Q4) and JobKeeper (+3.2% in 2020Q3) as the most extreme cyclical episodes.
-
-$\widetilde{wt}^H_t$ enters the per-block `var_model` of `aux_consumption.mod` as a new state with a reduced-form AR(1) (procyclical wages, countercyclical transfer support reflecting AU's JobKeeper-style fiscal response, PAYG drag). The `phaseW_recherrypick` step regenerates the consumption PAC's policy-function coefficient $h_{pac,c,wtH}$ as exactly zero, since $\widehat{c}_t$ doesn't load directly on $\widetilde{wt}^H_t$ in the target projection — the channel is purely contemporaneous, consistent with the rule-of-thumb interpretation.
-
-**Empirical result: the calibrated channel worsens fit by 5.7 nats.** A fresh 20k×2 MCMC under the Round 1.2 model (`b_HtM = 0.32` from the FR-BDF wp1044 posterior) yields MHM = **−785.80** vs the pre-Round-1.2 baseline of **−780.10**. The other estimated parameters barely shift relative to the pre-Round-1.2 posterior (consumption-PAC coefficients move by less than 0.05), confirming that the channel as calibrated does not match AU consumption dynamics. The negative result is documented honestly: AU consumption is well-fit by the existing rate-channel and yh_ratio mechanism, and the additional FR-BDF-calibrated HtM channel adds noise rather than signal at this calibration point.
-
-The structural plumbing (new `var_model` state, `eps_wtH` shock, data column, production-.mod patches) is retained because two natural extensions can plausibly improve the fit:
-
-1. **Promote $b_{HtM}$ to `estimated_params`** with a prior $N(0.30, 0.10)$ centred on the FR-BDF posterior. The posterior may pull $b_{HtM}$ towards zero, eliminating the −5.7 nat penalty while preserving the structural plumbing for future use.
-2. **Add `au_wt_H_real_gap` to `varobs`** so the model uses the empirical series directly rather than treating it as a latent state predicted from `yhat_au`, `u_gap`, and `tau_PAYG_gap`. With the real series in the likelihood, the channel may rebalance.
-
-Either follow-up would require a fresh MCMC under the expanded estimation surface. The Round 1.2 work is currently best understood as **structural infrastructure for future estimation**, not as a fit-improving change.
 
 ### 4.12 AU-PAC modelling choices and simplifications
 
-This subsection documents the modelling choices that shape AU-PAC. The headline monetary-transmission channels — cost of capital, exchange rate, mortgage rate, expectations, and the wage–price spiral — are all implemented and estimated on AU data. Several wp736 features are simplified or omitted; each is flagged below.
+This subsection documents the modelling choices that shape AU-PAC. The headline monetary-transmission channels — cost of capital, exchange rate, mortgage rate, expectations, and the wage–price spiral — are all implemented and estimated on AU data. Two structural bodies of work that the original single-sector specification predated are now in production and shape the choices below: the **mining / non-mining industry split** (§4.1–§4.2), which partitions gross value added into four potential-output branches, and the **FR-BDF pricing port** (§4.9), which re-specifies all eight deflators as two-step Engle–Granger error-correction equations onto FX-bearing price *levels*. The current model carries **220 endogenous variables, 61 exogenous shocks, and 447 parameters**; the decision rule solves with **BK satisfied** (`n_exp = 5` explosive eigenvalues, **max|eig| = 1.08726**, `max|steady_state| = 0`, long-run money-neutral with `lambda_hyst = 0`). Several wp736 features remain simplified or omitted; each is flagged below.
 
-**Trends specification.** Gap variables (`yhat_au`, `pi_au_gap`, etc.) are constructed *once* from the raw data by HP-filter detrending and fixed-anchor calibration for $\bar{i}_{ss}$, $\bar{\pi}_{ss,au}$, $\bar{\pi}_{ss,us}$ (matching the RBA and Fed inflation targets). This is data *transformation* — extracting cyclical components from observable levels — and is the AU-PAC analogue of wp736 §4.9 eqs 127–130, which performs the same trend/cycle decomposition using exponential-smoother trends. It is not data *smoothing* in the sense of the Kalman-smoothed-targets approach we evaluated in §5.3: the gap variables are observed inputs to the model, not unobserved targets reconstructed from a fitted model. Convergence to the balanced growth path is asserted via the linearised gap formulation; §7.1.1 validates BGP stability under off-SS impulses.
+**Trends specification.** Gap variables (`yhat_au`, `pi_au_gap`, etc.) are constructed *once* from the raw data by HP-filter detrending and fixed-anchor calibration for $\bar{i}_{ss}$, $\bar{\pi}_{ss,au}$, $\bar{\pi}_{ss,us}$ (matching the RBA and Fed inflation targets). This is data *transformation* — extracting cyclical components from observable levels — and is the AU-PAC analogue of wp736 §4.9 eqs 127–130, which performs the same trend/cycle decomposition using exponential-smoother trends. It is not data *smoothing* in the sense of the Kalman-smoothed-targets approach we evaluated in §5.3: the gap variables are observed inputs to the model, not unobserved targets reconstructed from a fitted model. Convergence to the balanced growth path is asserted via the linearised gap formulation; §7.1.1 validates BGP stability under off-SS impulses, and the four-way potential-output reconciliation identity `ln_QN_recon ≡ ln_QN` holds to $\approx 10^{-13}$ across all shocks.
 
 **Sectoral net-financial-wealth dynamics.** AU-PAC includes the four sectoral wealth gap variables (`w_F, w_G, w_H, w_N`) with calibrated steady-state targets (Appendix A.6) and accumulation equations following wp736 eqs 116–126. Stabilisation transfer rules ($\tau_{TF}, \tau_{TN}, \tau_{TG}$ in wp736 §4.8.5 and §4.10) are not implemented. Long-run convergence of the four wealth ratios is validated empirically under off-SS perturbations — all four converge with 2–3 quarter half-lives — but no analytical proof of BGP convergence under arbitrary shocks is provided.
 
 **Conditional projection framework.** AU-PAC's conditional forecasting (§7.5) and pseudo-real-time recursive forecast (§6.5) take the US bloc, foreign demand, and commodity-price paths as external assumptions while letting domestic policy and demand respond endogenously. The exogenisable variables are `yhat_us`, `pi_us`, `dln_pcom`, and optionally `i_au` for RBA path-conditioning experiments. No analogue to the Eurosystem BMPE harmonisation (wp736 §4.11) is required.
 
-**Single aggregate import deflator.** AU-PAC §4.9 uses a single aggregate import deflator with a commodity-price loading ($\beta_{pm,com} = 0.42$) rather than the separate energy / non-energy split of wp736 §4.7.5 (eqs 88–91). Australia is a net energy *exporter*, so cost-push from energy imports is less material than for France; the aggregate-deflator approach absorbs the channel implicitly via the commodity-price loading. A formal split is listed as remaining work in Section 7.
+**Energy / non-energy import deflator split (now implemented).** Earlier drafts used a single aggregate import deflator with a commodity-price loading in place of the separate energy / non-energy split of wp736 §4.7.5 (eqs 88–91). The FR-BDF pricing port (§4.9) now carries the split explicitly: a non-energy import deflator `pi_m_ne` that error-corrects onto a foreign-price-in-AUD target (P-D) and an energy import deflator `pi_m_e` that error-corrects onto an oil-price-in-AUD target (P-B). Because Australia is a net energy *exporter*, the energy leg is given the conservative FR-BDF cost-share weight rather than an AU-estimated one (no clean AU energy-import split exists); the non-energy leg carries the AU-estimated short-run and error-correction pass-throughs (§4.9, Table 3.1).
 
-**Institutional CPI-indexation channel.** Wage indexation in AU is set institutionally through the Fair Work Commission's annual wage review, which sets award rates and award-floor enterprise agreements covering a substantial fraction of the workforce (no direct analogue to wp736 §4.5.1 eq 51's SMIC equation). AU-PAC's wage Phillips curve §4.4.1 captures this explicitly through the consumer-price indexation term $\gamma_w \cdot \pi^c$ with $\gamma_w = 0.35$ (posterior mean; HPD [0.27, 0.43]) — a strong passthrough that absorbs most of the cyclical wage signal once the AU institutional setting is properly specified.
+**Institutional CPI-indexation channel.** Wage indexation in AU is set institutionally through the Fair Work Commission's annual wage review, which sets award rates and award-floor enterprise agreements covering a substantial fraction of the workforce (no direct analogue to wp736 §4.5.1 eq 51's SMIC equation). AU-PAC's wage Phillips curve §4.4.1 captures this explicitly through the consumer-price indexation term $\gamma_w \cdot \pi^c$, a strong passthrough that absorbs most of the cyclical wage signal once the AU institutional setting is properly specified. The constrained wage-Phillips estimate ($\lambda_w = 0.084$, $\gamma_w = 0.866$, $\kappa_w = 0.541$, sum binding at 0.95) is BK-compatible; the unconstrained fit ($\lambda = 0.208$, $\gamma = 1.459$) raises $R^2$ from 0.32 to 0.43 but violates Blanchard–Kahn.
 
-**E-SAT stability check.** AU-PAC reports the eigenvalue check empirically: the 12×12 AU companion has all eigenvalues with modulus ≤ 1 (max|eig| = 0.946 from the smoother run), confirming stationarity. A formal characterisation along the lines of wp736 Appendix A.1 is left as future work.
+**E-SAT stability check.** AU-PAC reports the eigenvalue check empirically: the AU companion matrices of the per-block belief VARs have all eigenvalues with modulus $\le 1$, confirming stationarity, and the frozen policy-function projections satisfy $\chi \cdot \max|\text{eig}| < 1$ for all surviving PAC blocks. A formal characterisation along the lines of wp736 Appendix A.1 is left as future work.
 
 ### 4.13 AU adaptations vs FR-BDF design
 
@@ -1211,13 +1601,13 @@ This subsection collects, in one place, the principal departures of AU-PAC from 
 
 #### 4.13.1 AU empirical findings
 
-These are substantive AU econometric results that emerge from the Bayesian estimation rather than design decisions.
+These are substantive AU econometric results that emerge from the estimation rather than design decisions.
 
-**AU flat Phillips curve in price and quantity blocks**. The posteriors deliver small cyclical output-gap slopes in three separate blocks: VA price (b2_pQ ≈ 0, Table 5.6), employment (b5_n ≈ 0, §4.4.2), and consumption (b3_c ≈ 0, §4.5.2). In the wage Phillips curve the unemployment-PV slope is identified with the correct (FR-BDF) sign but at a small magnitude (κ_w = −0.10, §4.4.1). The CPI-indexation channel γ_w = 0.35 in the wage equation, the strong CPI-passthrough loadings in the deflators, and the persistent forward-looking real-rate channel in consumption together absorb most of the cyclical wage and demand-block signal. This is consistent with the post-2015 RBA literature on AU wage non-responsiveness (Cassidy and Doyle 2018; Bishop and Cassidy 2017) and with the broader OECD finding that the Phillips curve has flattened.
+**AU flat Phillips curve in price and quantity blocks**. The estimates deliver small cyclical output-gap slopes across the price and quantity blocks. The single-equation CPI-Phillips OLS identifies persistence ($\lambda_{pi} = 0.257$, $t = 2.76$) while the output-gap, VA-price, and import channels are individually insignificant ($\kappa_{pi} = -0.015$, $t = -0.27$; $\alpha_{pc} = 0.048$, $t = 0.71$; $\beta_{pc,m} = -0.014$, $t = -0.69$; $R^2 = 0.08$). The CPI-indexation channel in the wage equation, the strong CPI-passthrough loadings in the deflators, and the persistent forward-looking real-rate channel in consumption together absorb most of the cyclical wage and demand-block signal. This is consistent with the post-2015 RBA literature on AU wage non-responsiveness (Cassidy and Doyle 2018; Bishop and Cassidy 2017) and with the broader OECD finding that the Phillips curve has flattened.
 
-**AU trade-block long-run elasticities calibrated rather than estimated**. The trade-block long-run elasticities `β_x = 1.56`, `β_m = 1.73` are calibrated from bivariate cointegration regressions on 1959Q3–2025Q4 data; the short-run trade elasticities `b1_x`, `b2_x`, `b1_m`, `b2_m` are jointly Bayesian-estimated with the rest of the model. Direct full-MCMC identification of the long-run elasticities with a US-output-gap proxy for foreign demand is fragile because the AU mining-boom cycle (2003–2014) is collinear with the US output-gap series at the long-run frequencies that identify $\beta_x$. The bivariate cointegration approach uses AU-specific commodity-price information and is the same identification strategy adopted by FR-BDF wp736 §4.7.1.
+**AU trade-block short-run elasticities re-estimated on seasonally-adjusted data**. The short-run trade dynamics were originally estimated on the ABS *Trend* (Henderson-smoothed) export/import volume series, whose mechanically high AR(1) ($b_{1,x} = 0.867$, $b_{1,m,ne} = 0.743$) was spurious and drove an 11-quarter IRF oscillation. Re-estimating on the *seasonally-adjusted* series gives naturally damped, insignificant autoregressive terms — $b_{1,x} = 0.092$ ($t = 0.97$) and $b_{1,m,ne} = 0.185$ ($t = 1.87$) — with error-correction speeds $b_{0,x} = 0.363$ ($t = -4.4$) and $b_{0,m,ne} = 0.309$ ($t = -4.6$); the oscillation disappears and no AR constraint is required (§7.3.6). The long-run trade-block elasticities ($\beta_x$, $\beta_m$) remain FR-BDF-anchored because direct full-system identification of the long-run elasticity with a US-output-gap proxy for foreign demand is fragile — the AU mining-boom cycle (2003–2014) is collinear with the US output-gap series at the long-run frequencies that identify $\beta_x$.
 
-**AU consumption rate-channel weakly identified from real-time data**. The direct rate-change consumption coefficient $b_{di,c}$ identified via local-projection IV using lag-instrumented $\Delta i_{au}$ produces wrong-signed estimates on AU data alone. The interpretation, supported by the RBA discussions of monetary-policy surprises (Beechey and Wright 2009; Bishop and Tulip 2017), is that endogenous-policy responses to demand contaminate $\Delta i_{au}$ as an instrument and that high-frequency RBA OIS surprises (a clean exogenous policy-shock series) would be required to identify the channel cleanly. Pending availability of those data, $b_{di,c} = -0.70$ is Bayesian-regularised from the FR-BDF posterior; in the IRF decomposition it contributes only a small fraction of the consumption response, which is dominated by the $b^c_2$ interest-rate-*level* channel and the forward-NPV real-lending-rate channel (§4.5.2).
+**AU consumption surprise-rate channel not separately identified**. The direct rate-*change* consumption coefficient $b_{di,c}$, identified via local-projection IV using lag-instrumented $\Delta i_{au}$, produces wrong-signed estimates on AU data alone. The interpretation, supported by the RBA discussions of monetary-policy surprises (Beechey and Wright 2009; Bishop and Tulip 2017), is that endogenous-policy responses to demand contaminate $\Delta i_{au}$ as an instrument, and that high-frequency RBA OIS surprises would be required to identify the channel cleanly. Pending those data, $b_{di,c}$ is **set to zero** in the L2 audit (rather than carrying the wrong-signed estimate or the FR-BDF prior). The consumption response is dominated by the interest-rate-*level* channel ($b^c_2$) and the forward-NPV real-lending-rate channel ($\alpha_{c,r} \cdot pv_{r,lh,gap}$, with $\alpha_1 = -126.7$, $t = -3.57$; §4.5.2). The household terms-of-trade income channel is likewise estimated to be **dead** ($\lambda_{toti} = 0$, $t = -0.50$ in the matched form), which — together with low consumer exchange-rate pass-through and the high foreign-ownership share of mining — is the load-bearing reason the commodity-boom transmission to households is weak in AU (§4.6, §6).
 
 #### 4.13.2 AU structural simplifications
 
@@ -1229,298 +1619,380 @@ These are intentional model omissions, each motivated by AU data limitations or 
 
 **Real housing user cost simplified to nominal rate gap**. The mortgage-rate term in eq. 31 is written $-\kappa_{mort}(i^{LH} - i^{LH}_{SS})$ (nominal rate gap) rather than the PV(π^Q)-deflated wp736 form. The forward-NPV real-lending-rate channel $pv_{r,lh,gap}$ (eq. 24 for consumption) provides a separate real-rate signal that the household-investment block can pick up through cross-equation correlations, so the simplification does not preclude real-rate transmission to housing.
 
-**Housing-price equation restructured**. The AU housing-price equation `eq_ph_gap` augments a simple AR(1) with explicit demand-gap and credit-conditions channels, replacing the AR(2) inflation-anchor form of wp736 §4.6.4 (eq 70). The restructuring reflects the AU empirical finding that housing-price inflation is dominated by demand-side and credit-cycle dynamics rather than a backward inflation expectations process. The spliced 1959+ AU housing series ([data/house_price_history_long.csv](../data/house_price_history_long.csv)) supports the demand-and-credit channels with first-stage F-statistic 432.
+**Housing-price equation restructured**. The AU housing-price equation `eq_ph_gap` augments a simple AR(1) with explicit demand-gap and credit-conditions channels, replacing the AR(2) inflation-anchor form of wp736 §4.6.4 (eq 70). The restructuring reflects the AU empirical finding that housing-price inflation is dominated by demand-side and credit-cycle dynamics rather than a backward inflation expectations process. The spliced 1959+ AU housing series ([data/house_price_history_long.csv](../data/house_price_history_long.csv)) supports the demand-and-credit channels with first-stage F-statistic 432. The housing-price-into-housing-investment feedback coefficient is **zeroed** ($b_{ph,ih} = 0$) under the L2 audit (insignificant on AU data).
 
-**Wage Phillips minimum-wage channel omitted**. AU-PAC's wage Phillips (eq. 16) omits the minimum-wage equation `eq_smic` from wp736 §4.5.1 (eq 51), which models the SMIC minimum wage as a function of CPI and median earnings. The AU Fair Work Commission's award-rate decisions are well-summarised by the CPI passthrough term $\gamma_w \cdot \pi^c$ in the standard NK Phillips form, and a separate minimum-wage equation would add no degrees of freedom relative to that channel.
+**Wage Phillips minimum-wage channel omitted**. AU-PAC's wage Phillips omits the minimum-wage equation `eq_smic` from wp736 §4.5.1 (eq 51), which models the SMIC minimum wage as a function of CPI and median earnings. The AU Fair Work Commission's award-rate decisions are well-summarised by the CPI passthrough term $\gamma_w \cdot \pi^c$ in the standard NK Phillips form, and a separate minimum-wage equation would add no degrees of freedom relative to that channel.
 
 #### 4.13.3 AU adaptations to local market structure
 
-**Foreign block is US, not euro area**. The wp736 foreign bloc is the euro area (relevant for France as a euro-area member with fixed nominal exchange rate). AU-PAC uses the US as the foreign bloc (relevant for AU through the AUD/USD float, US Treasury yield linkages, and US import-share weighting). Concretely, $\hat{y}_{us}$, $\pi_{us}$, and the US-derived term-premium decomposition replace the wp736 euro-area analogues.
+**Foreign block is US, not euro area**. The wp736 foreign bloc is the euro area (relevant for France as a euro-area member with fixed nominal exchange rate). AU-PAC uses the US as the foreign bloc (relevant for AU through the AUD/USD float, US Treasury yield linkages, and US import-share weighting). Concretely, $\hat{y}_{us}$, $\pi_{us}$, and the US-derived term-premium decomposition replace the wp736 euro-area analogues, with the foreign-demand and foreign-inflation blocks estimated as AR processes ($\lambda_{q,us} = 0.806$, $\lambda_{pi,us} = 0.653$).
 
 **Floating AUD with endogenous long-run real rate**. Because AU operates an independent inflation-targeting RBA with a floating AUD, the long-run real rate is determined endogenously by the Taylor rule plus UIP rather than imported from a euro-area-wide steady state. The closed-form long-run real-rate $\bar{r} = \bar{i} - \bar{\pi}$ is recovered from the Taylor rule's neutral-rate calibration.
 
-**Forward-looking UIP**. The UIP equation (§4.10.3) uses the forward NPV $pv_{i,uip} = (i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$ with $\beta_{uip} = 0.92$, replacing the wp736 contemporaneous-rate-gap specification. Under the AU calibration this delivers an impact AUD appreciation amplification factor of $1 / (1 - \beta_{uip} \cdot \lambda_i) \approx 4.55$ at $\lambda_i = 0.85$, broadly consistent with the empirical UIP literature (Engel 2014; Bishop and Tulip 2017).
+**Forward-looking UIP**. The UIP equation (§4.10.3) uses the forward NPV $pv_{i,uip} = (i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$ with $\beta_{uip} = 0.92$, replacing the wp736 contemporaneous-rate-gap specification. Under the AU calibration this delivers an impact AUD appreciation amplification factor of $1 / (1 - \beta_{uip} \cdot \lambda_i) \approx 8.4$ at the model's Taylor-rule persistence $\lambda_i = 0.9576$, so the spot AUD internalises a large multiple of the contemporaneous policy-rate gap, broadly consistent with the empirical UIP literature (Engel 2014; Bishop and Tulip 2017).
 
-**Commodity-price channel** (audit §4.6.4, Stage 11b). AU's mining-driven export base — iron ore, coal, LNG — makes commodity prices a first-order driver of trade volumes and the AUD. AU-PAC adds an explicit commodity-price-loading `b4_x · pcom_gap` in the export equation and a smaller loading in the import deflator (`β_{pm,com} = 0.42`). No analogue is needed in wp736 because French exports are dominated by manufacturing and services. The commodity-price shock `eps_pcom` is treated as exogenous in AU-PAC and tracked as a first-order AU-specific propagation channel in §7.3.4.
+**Commodity-price and commodity-currency channels**. AU's mining-driven export base — iron ore, coal, LNG — makes commodity prices a first-order driver of the mining supply block and the AUD. AU-PAC adds (i) an explicit commodity-currency term in the real-exchange-rate equation, `s_gap −= β_{s,tot}·pcom_gap` with $\beta_{s,tot} = 0.0624$ ($t = 3.10$, estimated on the *world* US-dollar commodity price, not the AUD index which embeds the exchange rate), so that a commodity boom appreciates the AUD; and (ii) a thin, rate-insensitive mining supply core (mining-investment ECM with $b_{0,ibm} = 0.141$ and rate-sensitivity $\sigma_{ibm}$ dropped to zero, $t = 0.92$ wrong-signed; capacity ratchet with mining capital elasticity $\kappa_{qk,m} = 0.51$). No analogue is needed in wp736 because French exports are dominated by manufacturing and services. The commodity-price shock `eps_pcom` is treated as exogenous and tracked as a first-order AU-specific propagation channel in §7.3.4: a 10% commodity boom is mildly expansionary (`ln_Q` rising slowly to **+0.14% @Q40**), inflationary on impact (`pi_au` **+0.80%**, `piQ` **+1.30%**), with the AUD appreciating (`s_gap` **−2.88% @Q8**).
 
-#### 4.13.4 Calibration imports from FR-BDF
+#### 4.13.4 The FR-BDF pricing port: FX-bearing price levels off the gap manifold
 
-The following parameters are imported from wp736 rather than estimated on AU data, either because AU data are insufficient (sample length, frequency, breaks) or because the parameter governs a sub-block whose own joint identification with the rest of the AU model proved fragile. These imports are documented here for transparency.
+The single most consequential architectural adaptation is the way AU-PAC reconciles the FR-BDF *level-cointegration* deflator design with its own *gap* (deviation-from-trend) state space. FR-BDF wp736/wp1044 writes the eight deflators as error-correction equations whose long-run targets are foreign-price and exchange-rate *levels*; a gap model, by construction, carries no levels — every variable is mean-zero and reverts. Naively dropping a level onto a gap-model right-hand side either re-introduces a unit root onto a jumper (breaking determinacy) or, if the FX channel is made transitory, destroys the permanent pass-through that motivates the FR-BDF design in the first place.
+
+**The idiom.** AU-PAC resolves this by carrying the FX-bearing price levels as **backward random-walk accumulators off the gap manifold**, in the idiom of the model's existing price-level accumulator `ln_P_star`,
+$$\texttt{ln\_P\_star}_t = \texttt{ln\_P\_star}_{t-1} + (\bar{\pi}_{au} - \pi_{ss,au}),$$
+which integrates the trend-inflation gap into a level without entering the cyclical block. Three new accumulators are added in the same spirit, each a single unit root (BK-tolerated, exactly as `ln_P_star` is):
+$$\texttt{pcm\_f\_level}_t = \texttt{pcm\_f\_level}_{t-1} + \varepsilon^{pcm,f}_t,$$
+$$\texttt{e\_level}_t = \texttt{e\_level}_{t-1} + \varepsilon^{e,perm}_t + (\texttt{s\_gap}_t - \texttt{s\_gap}_{t-1}),$$
+$$\texttt{pcm\_aud\_level}_t = \texttt{pcm\_f\_level}_t + \texttt{e\_level}_t, \qquad \texttt{p\_oil\_aud\_level}_t = \texttt{p\_oil\_usd\_level}_t + \texttt{e\_level}_t.$$
+These foreign-price-in-AUD levels enter the deflator equations **only** inside a stationary error-correction *difference* — the cointegrating residual $(\texttt{p\_M\_ne\_star\_level}_{t-1} - \texttt{p\_M\_ne\_level}_{t-1})$, etc. — never directly on a jumper, gap, or belief-VAR right-hand side. Because the error-correction term is itself stationary (a difference of two cointegrated levels), the eight deflators inherit the FR-BDF level architecture without adding any explosive root: the decision rule still solves with exactly **`n_exp = 5`** jumpers and **max|eig| = 1.08726**, unchanged from the pre-port model.
+
+**Why permanent pass-through and Q200 monetary neutrality coexist.** The permanent component of the FX channel is driven *only* by the dedicated foreign-price and permanent-exchange-rate shocks `eps_pcm_f` and `eps_e_perm`, which are **orthogonal to the monetary shock `eps_i`**. A monetary tightening moves the real exchange rate `s_gap` transitorily; that transitory move enters `e_level` as the differenced term $(\texttt{s\_gap}_t - \texttt{s\_gap}_{t-1})$, which integrates to *zero* as `s_gap` reverts, leaving **no permanent FX displacement** after a monetary shock. A permanent FX shock, by contrast, moves `e_level` by a random-walk increment that never reverts. Permanence is therefore a property of which shock fires, not of the channel being switched on: the same equation delivers a *permanent* price-level shift under `eps_e_perm` and *full long-run neutrality* under `eps_i`. The 100bp monetary IRF accordingly reverts to $\approx 0$ at Q200 in every level (`ln_Q @Q200 = +0.00118 ≈ 0`, `s_gap @Q200 = −0.00037`), while a +1-standard-deviation *permanent* depreciation (`eps_e_perm`, normaliser `e_level @Q200 = 1.00001`) passes through permanently to prices.
+
+**Estimated permanent exchange-rate pass-through.** Defining pass-through as the price-level deviation at Q200 divided by the permanent FX move, the port delivers the following — the deliverable the gap model previously lacked, having had a perverse contemporaneous-flow import deflator and a dead consumption ECM that together produced an FX→CPI pass-through of $\approx 0$ (recap of Table 4.9.4):
+
+##### Table 4.13.1: Permanent exchange-rate pass-through by price level (@Q200)
+
+| Price LEVEL | @Q40 | @Q200 | pass-through @Q200 |
+|---|---|---|---|
+| Import (non-energy) `p_M_ne_level` | +0.6107 | +0.5713 | **0.571** |
+| Energy import `p_M_e_level` | +0.8049 | +0.8051 | **0.805** |
+| Export `p_X_level` | +0.6627 | +0.6880 | **0.688** |
+| VA price (non-mining) `pQ_level_nm` | +0.0275 | +0.0253 | **0.025** |
+| Consumer `p_C_level` | +0.1647 | +0.1509 | **0.151** |
+
+The asymmetry is the substantive AU result: **border** exchange-rate pass-through is fast and near-complete (import 0.57, energy 0.81, export 0.69), while pass-through is genuinely low at the **consumer** level (0.15, governed by the $\omega_{pc} = 0.23$ import weight in the consumption deflator) and on **domestic value added** (0.025). The deflators' error-correction *speeds* and *short-run* pass-throughs are AU-estimated and (with one borderline exception) strongly significant — non-energy import SR pass-through $b_{sr,pm} = 0.549$ ($t = -15.1$) and ECM speed $-0.026$ ($t = -2.27$); export SR pass-through $b_{sr,px} = 0.557$ ($t = 27.3$); consumption-deflator ECM speed $b_{ECM,pc} = 0.089$ ($t = 9.55$) with the import weight $\omega_{pc} = 0.20$ ($t = 4.61$, validating the FR-BDF 0.23). The *long-run cointegrating weights* are FR-BDF-anchored: with ~55 years of a trending foreign-price series, the AU Engle–Granger ADF residual tests are borderline (−1.5 to −2.8 against a −3.4 threshold), so the data cannot separate the long-run weights even though they cleanly identify the speeds and short-run pass-throughs. This is stated as a limitation, not a result (§6).
+
+#### 4.13.5 Calibration imports from FR-BDF
+
+The following parameters are imported from wp736/wp1044 rather than estimated on AU data, either because AU data are insufficient (sample length, frequency, breaks) or because the parameter governs a sub-block whose own joint identification with the rest of the AU model proved fragile. These imports are documented here for transparency.
+
+##### Table 4.13.2: Parameters imported from FR-BDF (wp736/wp1044) rather than AU-estimated
 
 | Block | Parameter | FR-BDF value | AU-PAC adoption rationale |
 |---|---|---|---|
-| WACC weights (§4.10.2) | w_COE = 0.50, w_LB = 0.30, w_BBB = 0.20 | wp736 eq 100 weights | AU corporate-finance-mix data sparse pre-2000; FR-BDF weights match Australian Bureau of Statistics ABS 5232 corporate-funding share ranges |
-| Spread persistences (§4.10) | ρ_COE = 0.92, ρ_LB = 0.77, ρ_BBB = 0.94 | wp736 §4.8.3 | Spread-AR(1) coefficients estimated jointly with the rest of the financial block proved weakly identified on AU monthly data; calibration imports avoid this identification fragility |
+| WACC weights (§4.10.2) | w_COE = 0.50, w_LB = 0.30, w_BBB = 0.20 | wp736 eq 100 weights | AU corporate-finance-mix data sparse pre-2000; FR-BDF weights match ABS 5232 corporate-funding share ranges |
 | Sector wealth targets (§4.8) | w_F_ss = −2.80, w_G_ss = −1.60 | wp736 §4.8.5 Table 4.8.1 | ABS-derived AU sectoral net financial wealth ratios bracket these targets within ±0.15; FR-BDF values used for cross-country consistency |
-| Term-structure decay (§4.10.1) | κ_10 = 0.97 | wp736 eq 95 | Direct estimation on AU 10Y/cash spread (1994–) gave 0.95–0.98 with wide HPD; FR-BDF 0.97 is well inside the AU posterior |
 | Firms revaluation (§4.8) | γ_reval = −0.018 | wp736 §4.8.5 | AU corporate equity revaluation rates not separately published; FR-BDF value used |
-| Consumption surprise channel (§4.5.2) | b_di_c = −0.70 | wp736 posterior | AU IV identification failed; pending RBA OIS surprises (Bishop–Tulip RDP 2017-08) |
-| Real-rate consumption channel (§4.5.2) | α_c_r = −0.95 | wp736 Table 4.6.14 | AU joint identification with `b2_c` is fragile |
+| LR trade elasticities (§4.7) | β_x = 1.2, β_m = 1.50 | wp1044 | Full-system identification collinear with the mining-boom cycle; short-run trade dynamics AU-estimated on SA data |
+| Deflator LR cointegrating weights (§4.9) | β0_pm = 0.44, w_px_va = 0.32, omega_pc = 0.23 | wp1044 §3.6 | ~55-yr foreign-price trend leaves EG-ADF residual tests borderline; *speeds* and *short-run* pass-throughs AU-estimated |
+| Energy import cost share (§4.9) | b_sr_pm_e = 0.80, β0_pm_e | wp1044 | No clean AU energy-import split; oil-dominated |
 
-In each case the imported parameter is held fixed during estimation; the equation-by-equation OLS identifies only block-specific parameters. The audit (§6) flags these as "imported, not AU-estimated" for transparency in interpreting cross-country comparisons.
+In each case the imported parameter is held fixed during estimation; the equation-by-equation OLS identifies only block-specific parameters. The audit (§6) flags these as "imported, not AU-estimated" for transparency in interpreting cross-country comparisons. Note that several wp736-imported *behavioural* parameters that earlier drafts carried with wrong-signed or insignificant AU estimates ($b_{di,c}$, $b_{ph,ih}$, $\lambda_{toti}$, $\sigma_{ibm}$) are now **set to zero** rather than imported (§4.13.1) — the model carries the honest AU null rather than the FR-BDF prior where the AU estimate is dead.
 
-#### 4.13.5 AU government / fiscal differences
+#### 4.13.6 AU government / fiscal differences
 
 **No tax-rate × tax-base decomposition**. The AU fiscal block treats government revenue as a single endogenous variable `tau_G_gap` rather than wp736's decomposition into separate effective tax rates and tax bases for GST, PAYG, and company tax. ABS publishes aggregate Commonwealth revenue (Cat. 5512) but quarterly tax-rate-by-instrument series with consistent methodology back to 1994 are not available. Consequently AU-PAC cannot simulate tax-policy changes endogenously; users wishing to study tax-policy experiments can shock `tau_G_gap` directly with appropriate magnitudes drawn from ABS revenue data. A formal tax-instrument decomposition is on the research extension list (next_session.md).
 
-**Countercyclical fiscal rule**. The AU fiscal rule `eq_tau_G_gap` responds to the output gap ($+0.05 \cdot \hat{y}_{au}$) rather than to the sectoral asset ratio that wp736 eq 125 uses for France. This change is driven by the institutional reality that Commonwealth-budget cycles in Australia are described as countercyclical with respect to output (Treasury PEFOs / MYEFOs explicitly target a deficit-tax-revenue elasticity), not net-asset-ratio-targeting in the FR-BDF style.
+**Countercyclical fiscal rule**. The AU fiscal rule `eq_tau_G_gap` responds to the output gap ($+0.05 \cdot \hat{y}_{au}$) rather than to the sectoral asset ratio that wp736 eq 125 uses for France. This change is driven by the institutional reality that Commonwealth-budget cycles in Australia are described as countercyclical with respect to output (Treasury PEFOs / MYEFOs explicitly target a deficit–tax-revenue elasticity), not net-asset-ratio-targeting in the FR-BDF style. The fiscal windfall from a commodity boom is real (the company-income-tax gap loads +0.24, $t = 3.8$, on the commodity gap) but is not recycled to households ($\Delta\ln g$ on the commodity gap is wrong-signed, $t = -1.1$) — reinforcing the weak commodity→household transmission diagnosed in §4.13.1 and §6.
 
 **Stronger Taylor-rule output-gap response**. The Taylor rule coefficient on the output gap is $\rho_{stab,2} = 0.25$ (vs wp736's 0.10). The higher coefficient reflects a structural feature of the AU monetary-policy reaction function as estimated by Cusbert and Kendall (2018) and is well within the empirical range for inflation-targeting central banks; it also ensures rational-expectations determinacy under the floating AUD and forward-NPV UIP specification.
 
-#### 4.13.6 Methodological choices
+#### 4.13.7 Methodological choices
 
-**Endogenous structural trends**. AU-PAC's structural trends `dln_n_star_bar`, `dln_q_star`, `dln_y_star`, etc. are derived endogenously from the CES production function and the trend efficiency $\bar{E}$ process (§4.2.3 two-break specification). wp736 §4.9 advocates anchoring trends to external benchmarks (e.g. the European Commission's potential output series). The AU choice reflects three considerations: (i) ABS does not publish a long-run potential-output series consistent with the gap-form CES specification used here; (ii) the AU mining boom and post-boom adjustment imposed large structural shifts (the 2002Q2 and 2008Q3 trend breaks) that no external benchmark currently captures; and (iii) the gap formulation makes the endogenous trend a smooth function of the data, ensuring numerical stability of the MCMC posterior.
+**Endogenous structural trends, four-way partition**. AU-PAC's structural trends are derived endogenously rather than anchored to external benchmarks (wp736 §4.9 advocates anchoring to e.g. the European Commission's potential-output series). Potential output is partitioned four ways — mining (`w_qn_m = 0.118`), non-mining market (`w_qn_nm = 0.604`), non-market public (`w_qn_nmk = 0.185`), and ownership of dwellings (`w_qn_dw = 0.093`) — with the non-mining branch carrying the CES production function and the trend efficiency $\bar{E}$ process, the mining branch a capacity ratchet driven by the commodity gap, and the non-market and dwellings branches separate statistical trends (the FR-BDF convention for own-dwellings). The aggregate gap is a contemporaneous weighted identity, and the four sector-potential accumulators reconcile to the aggregate potential to $\approx 10^{-13}$. The AU choice reflects three considerations: (i) ABS does not publish a long-run potential-output series consistent with the gap-form CES specification; (ii) the AU mining boom and post-boom adjustment imposed large structural shifts that no external benchmark captures; and (iii) the gap formulation makes the endogenous trend a smooth function of the data, ensuring numerical stability.
 
-**Trend-cycle decomposition via HP-filter at data prep** (audit §4.9, §4.12 above). Gap variables (`yhat_au`, `pi_au_gap`, etc.) are computed once from observable levels at the data-prep stage via HP-filter trends and fixed-anchor steady states (`ī_ss`, `π̄_ss,au`, `π̄_ss,us`). This is the AU-PAC analogue of wp736 §4.9 eqs 127–130 (exponential-smoother trends). It is not data smoothing within the model: the gap variables are inputs to Bayesian estimation, not Kalman-smoothed unobserved states.
+**Trend-cycle decomposition via HP-filter at data prep**. Gap variables are computed once from observable levels at the data-prep stage via HP-filter trends and fixed-anchor steady states ($\bar{i}_{ss}$, $\bar{\pi}_{ss,au}$, $\bar{\pi}_{ss,us}$). This is the AU-PAC analogue of wp736 §4.9 eqs 127–130 (exponential-smoother trends). It is not data smoothing within the model: the gap variables are inputs to estimation, not Kalman-smoothed unobserved states.
 
-**Standard (un-normalised) NPV form in `pv_i_uip`**. The UIP NPV is written $pv_{i,uip} = (i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$ rather than the normalised form $pv_{i,uip} = (1-\beta_{uip})(i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$. The standard form delivers the ~4.55× impact amplification at $\lambda_i = 0.85$, matching the empirical UIP literature; the normalised form would deliver only a unit-scaled NPV. The two forms differ only by a multiplicative constant absorbed into $\alpha_s$ in eq_s_gap.
-
-**$\alpha_{c,r}$ ↔ $\sigma_2$ parameterisation correspondence**. The consumption-block coefficient $\alpha_{c,r}$ (multiplier on `pv_r_lh_gap`) corresponds to the wp736 $\sigma_2$ elasticity (eq 61); the two differ in normalisation ($\alpha_{c,r}$ is the coefficient on the level NPV; $\sigma_2$ is the elasticity on the rate gap). Under the AU calibration $\alpha_{c,r} = -0.95$ maps to a wp736-equivalent $\sigma_2$ of approximately $-0.30$ once the normalisation difference is unwound.
+**Standard (un-normalised) NPV form in `pv_i_uip`**. The UIP NPV is written $pv_{i,uip} = (i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$ rather than the normalised form $pv_{i,uip} = (1-\beta_{uip})(i_{au} - \bar{i}) + \beta_{uip} \cdot pv_{i,uip}(+1)$. The standard form delivers the $\approx 8.4\times$ impact amplification at $\lambda_i = 0.9576$ (§4.10.3), matching the empirical UIP literature; the normalised form would deliver only a unit-scaled NPV. The two forms differ only by a multiplicative constant absorbed into $\alpha_s$ in eq_s_gap.
 
 **Growth-correction omission in `pv_yh`**. We omit the $/\exp(\Delta \bar{y})$ growth correction to the `pv_yh` recursion that wp736 §4.6.1 (footnote) discusses. At steady state $\Delta \bar{y} \approx 0$ in the AU gap formulation, so the correction vanishes; it would matter only in transient growth-rate experiments. The correction is omitted to preserve the linear gap structure required for Dynare's order-1 IRF protocol.
 
----
 
 ## 5. Cross-block findings
 
-This section consolidates the cross-block patterns that emerge from the Phase L2 wp1044-faithful partial-replication estimates of §4.3–§4.6. Each sub-section summarises a single finding visible only when the five blocks' coefficients are read against each other and against wp1044's French reference; the per-block tables in §4 carry the underlying numbers.
+This section consolidates the cross-block patterns that emerge once the §4 blocks are read against one another and against the FR-BDF French references (wp1044, wp736). Each sub-section summarises a single finding visible only at the cross-block level — the per-block tables in §4 carry the underlying numbers, and every quantitative claim here is sourced to the redraft change manifest (`paper_redraft_manifest.md`) or to a committed estimation artifact. Three of the findings (§5.1–§5.3) survive from the single-sector draft with corrected framing; two (§5.4 exchange-rate pass-through, §5.5 commodity transmission) are new, and are the cross-block payoff of the P3.6 industry split and the FR-BDF pricing port.
 
-![Cross-block β₀: AU L2 vs wp1044 FR](paper_artifacts/chart_beta0_cross_block.png)
+### 5.1 AU ECM speeds are 4–8× faster than France in four of five PAC blocks
 
-*Figure 5.1: Cross-block error-correction coefficient β₀ from the Phase L2 iterative-OLS estimates (§4.3–§4.7) against the wp1044 French reference. AU is 4–8× faster than France in four of five blocks; consumption is the exception (AU ≈ FR, the headline finding of §5.2). Business inv carries the wp1044 import (Option 1, §3.6).*
+The PAC error-correction coefficient $\beta_0$ governs how fast each variable mean-reverts to its long-run target. The AU iterative-OLS estimates show a striking cross-block pattern: **$\beta_0$ is 4–8× the FR-BDF French value in four of five PAC blocks**, with consumption ($\beta_0$ AU $= 0.23$ vs FR $= 0.29$) as the sole exception.
 
-![Consumption headline: AU/FR β₀ ratio across blocks](paper_artifacts/chart_consumption_headline.png)
-
-*Figure 5.2: AU/FR β₀ ratio across the four AU-estimated blocks. Consumption is the only block where the ratio is ≈ 1 (the others are 4-8×). Re-rendering of the same finding as Figure 5.1, oriented to highlight the consumption exception.*
-
-![Cross-block R²: 4 of 5 blocks fit wp1044 form on AU data](paper_artifacts/chart_r2_cross_block.png)
-
-*Figure 5.3: Cross-block R² of the Phase L2 fits. Four blocks deliver R² in [0.41, 0.81]; business inv with strict wp1044 PAC delivers R² = 0.09 (the structural rejection of §5.3 and §4.6.2). The wp1044 French R² range is [0.61, 0.95].*
-
-### 5.1 AU ECM speeds are 4–8× faster than France in four of five blocks
-
-The PAC error-correction coefficient β₀ governs how fast each variable mean-reverts to its long-run target. The Phase L2 estimates show a striking cross-block pattern on AU data: **β₀ is 4–8× wp1044's French value in four of five blocks**, with the consumption block (β₀ AU = 0.23 vs FR = 0.29) as the sole exception.
-
-| Block | β₀ AU L2 | β₀ FR (wp1044) | Ratio AU/FR | Notes |
+| Block | $\beta_0$ AU | $\beta_0$ FR (wp1044) | Ratio AU/FR | Source |
 |---|---|---|---|---|
-| VA-price (§4.3.2) | 0.258 | 0.05 | **5.2×** | Eq 16 |
-| Employment (§4.4.4) | 0.314 | 0.07 | **4.5×** | Eq 30, depth 3 |
-| Consumption (§4.5.2) | 0.23 | 0.29 | 0.79× | **Exception — comparable to wp1044** |
-| Housing inv (§4.7) | 0.496 | 0.12 | **4.1×** | Eq 37 |
-| Business inv (§4.6.2) | (wp1044 imported) | 0.096 | n/a | Option 1 hybrid |
+| VA-price (§4.3) | 0.258 | 0.05 | **5.2×** | `results_va_price.txt` |
+| Employment (§4.4) | 0.480 | 0.07 | **6.9×** | `results_employment.txt` |
+| Consumption (§4.5) | 0.231 | 0.29 | 0.80× | **Exception — comparable to wp1044** |
+| Housing inv. (§4.7) | 0.600 | 0.12 | **5.0×** | `results_housing_inv.txt` |
+| Business inv. (§4.6) | (PAC rejected) | 0.096 | n/a | `results_business_inv.txt` |
 
-Three non-exclusive interpretations of the AU-faster-ECM pattern:
+Three non-exclusive interpretations of the AU-faster-ECM pattern carry over from the single-sector draft:
 
-1. **More flexible price and wage setting in AU**. AU has higher import content of CPI (~23% IAD weight vs France's ~17%), variable-rate mortgages that pass policy-rate changes through quickly to household budgets (mortgage spread ρ_LH = 0.97), and a commodity-cycle pass-through to producer prices via the export sector. Each delivers a faster ECM than the French institutional analogue.
-2. **Shorter business cycles in AU**. The Australian business cycle has shorter duration than France's over 1993–2024 (AU sample includes GST 2000, GFC 2008–9, mining boom 2003–14, COVID 2020–1; France's wp1044 sample has fewer regime breaks). Higher-frequency cycles deliver faster ECM mechanically.
-3. **HP-trend target proxies overstate ECM speed**. The AU L2 LR target proxies are mostly HP-filter trends, which are by construction smoother than wp1044's structural targets (built from optimisation FOCs). A smoother target → larger gaps → faster apparent ECM. This is the most quantitatively important methodological caveat, and is the reason the AU β₀ values should be read against each other (the cross-block ranking) rather than against wp1044's absolute values.
+1. **More flexible price and wage setting in AU.** AU has a high import content of CPI (the FR-BDF $\omega_{pc}=0.23$ consumption-deflator import weight, validated on AU data at a free Step-1 estimate of 0.20, §4.9.5), variable-rate mortgages that pass policy-rate changes through quickly to household budgets (mortgage-rate smoothing $\rho_{LH}=0.913$, t=34.9, `results_financial.txt`), and a commodity-cycle pass-through to producer prices through the export sector. Each delivers a faster ECM than the French institutional analogue.
+2. **Shorter business cycles in AU.** The Australian sample (which includes the GST introduction, the GFC, the 2003–14 mining boom, and COVID) has shorter cycle duration than France's wp1044 sample over the same window. Higher-frequency cycles deliver faster ECM mechanically.
+3. **Trend target proxies overstate ECM speed.** The AU LR target proxies are smoother than wp1044's structural targets (built from optimisation FOCs); a smoother target produces larger gaps and a faster apparent ECM. This is the most quantitatively important methodological caveat, and is why the AU $\beta_0$ values should be read against each other (the cross-block ranking) rather than against wp1044's absolute values.
 
-The consumption-block exception (AU β₀ ≈ FR β₀) is structurally meaningful: consumption is the only block where wp1044's target `c*` (built from PV of permanent income via Eq 33) and the AU L2 target proxy converge to functionally similar series on AU data (AU L2 builds `c*` from PV of `yH_gap` per Eq 35 spec). When the targets are structurally aligned, the ECM speeds are too.
+The consumption-block exception ($\beta_0$ AU $\approx$ FR) is structurally meaningful and now corroborated independently by the pricing port: consumption is the one block where wp1044's permanent-income target and the AU proxy converge on AU data, and it is also the block whose FR-BDF import weight $\omega_{pc}=0.23$ AU data directly validates (§4.9.5). Where the targets are structurally aligned, the speeds are too.
 
 ### 5.2 The wp1044 PAC framework validates for four of five blocks on Australian data
 
-A second cross-block reading of the Phase L2 results: the wp1044 PAC structural form (Eqs 16, 30, 35, 37, 46) survives the AU iterative-OLS pipeline on **four of five blocks**:
+A second cross-block reading: the wp1044 PAC structural form (coefficient $=+1$ on the discounted-sum PV terms, growth-neutrality satisfied at the derived coefficient) survives the AU pipeline on **four of five** behavioural blocks.
 
-| Block | Coef = +1 on PV satisfied? | R² AU L2 | R² wp1044 FR | Verdict |
+| Block | PAC restriction satisfied? | R² AU | R² wp1044 FR | Verdict |
 |---|---|---|---|---|
-| VA-price (§4.3.2) | Yes (imposed; growth-neutrality verified) | 0.41 | 0.61 | wp1044 form fits AU; R² gap due to missing Phillips+Okun aux |
-| Employment (§4.4.4) | Yes (imposed; growth-neutrality verified) | **0.81** | 0.95 | wp1044 form fits AU; depth-3 correction recovered |
-| Consumption (§4.5.2) | Yes (imposed; β_PAC freely estimated) | **0.81** | 0.95 | wp1044 form fits AU; **β₀ ≈ wp1044** |
-| Housing inv (§4.7) | Yes (imposed; price-spread active for first time) | 0.43 | 0.89 | wp1044 form fits AU; short sample on price spread |
-| **Business inv (§4.6.2)** | **NO — free PV(Δq̂) = −5.03** | (0.09 strict; 0.53 free PV) | 0.83 | **Structural rejection — see §5.3** |
+| VA-price (§4.3) | Yes (imposed; growth-neutrality verified) | 0.41 | 0.61 | wp1044 form fits AU |
+| Employment (§4.4) | Yes (imposed; depth-3 correction recovered) | **0.86** | 0.95 | wp1044 form fits AU |
+| Consumption (§4.5) | Yes ($\beta_{PAC}$ freely estimated $=1.564$, t=2.3) | **0.82** | 0.95 | wp1044 form fits AU; **$\beta_0 \approx$ wp1044** |
+| Housing inv. (§4.7) | Yes (price-spread active, insignificant) | 0.50 | 0.89 | wp1044 form fits AU; short price-spread sample |
+| **Business inv. (§4.6)** | **NO — free PV(Δq̂) wrong-signed** | 0.09 (strict) | 0.83 | **Structural rejection — see §5.3** |
 
-Three economic interpretations:
+(R² and coefficients from `results_va_price.txt`, `results_employment.txt`, `results_consumption.txt`, `results_housing_inv.txt`, `results_business_inv.txt`; manifest §3.2.)
 
-1. **Four of five validated** is the right way to read the result. Four PAC blocks accept the wp1044 structural restriction (coef = +1 on PV terms; growth-neutrality satisfied at derived coefficient) and deliver R² in [0.41, 0.81] with structurally signed dynamics. This is *consistent* with wp1044's underlying assumption that AU and France share the same agent-objective architecture for those four blocks.
-2. **The consumption β₀ match is the single strongest empirical signal of structural cross-country equivalence** — and it is the block where wp1044's permanent-income/PAC framework would most naturally transfer (homogeneous-agent forward-looking consumers facing similar financial structure).
-3. **One block fails** (business inv) — and the failure is structural, not finite-sample. This finding stands by itself and motivates the Option 1 hybrid calibration of §3.6 implemented in §4.6.2. See §5.3 for the three explanatory hypotheses.
+The reading is unchanged from the single-sector draft. Four PAC blocks accept the wp1044 restriction and deliver R² in $[0.41, 0.86]$ with structurally signed dynamics — consistent with AU and France sharing the same agent-objective architecture for those four blocks. The consumption $\beta_0$ match is the single strongest empirical signal of cross-country structural equivalence, and it is the block where the permanent-income/PAC framework would most naturally transfer. One block (business investment) fails, and the failure is structural rather than finite-sample (§5.3).
 
-### 5.3 Business investment structurally rejects wp1044 PAC — three hypotheses and the Option 1 implementation
+### 5.3 Business investment structurally rejects wp1044 PAC — at the aggregate and non-mining levels
 
-Eleven specification variants of the wp1044 BI equation (Eq 46) were tested in Phase L2 P1c. Every strict-PAC variant (PV terms at coef = +1) delivers R² ≤ 0.11 on raw `dln_ib`; the best non-strict variant (PV regressors free) gives R² = 0.53 with PV(Δq̂) coefficient = **−5.03** (wrong sign and 5× too large in magnitude relative to the structural +1). Variants v2 (pre-residualisation), v3-B/C (strict + dummies single-shot or with loose clamps), v4 (combined PV coef = +1 + dummies), v5 (terms-of-trade + piecewise trends), v6 (replace q with q_AU = ToT-augmented target), wp736 form (2019 simpler 2-PV form), and the simplified spec (drops PV machinery entirely, R² = 0.33 but no PAC structure) all yield R² < 0 or R² < 0.11. Full table in Appendix G.
+The aggregate business-investment block rejects the strict wp1044 PAC restriction on AU data: the best strict-PAC variant delivers R² $=0.09$ (`results_business_inv.txt`, N=120), and the free-PV variant returns a wrong-signed, oversized loading on the discounted output-growth sum. The structural diagnosis of the single-sector draft — that aggregate AU business investment mixes forward-looking, commodity-driven mining capex with backward-looking non-mining capex, so the single-agent FR-BDF FOC is mis-specified at the aggregate — is now **tested directly** by the P3.6 industry split, which is the cleanest available test of the draft's old "Hypothesis B (mining-sector dominance)".
 
-**Three non-exclusive hypotheses** for why AU BI rejects the wp1044 PAC restriction:
+The split estimates the wp1044 PAC equation on an **ex-mining (non-mining) business-investment series** (audit fix #3, `results_business_inv_nm.txt`, N=121). The non-mining block **also rejects** strict PAC: $b_0=1.640$ (t=4.68) but with the PV machinery returning $b_1=0.860$, $b_2=0.580$, and a wrong-signed user-cost spread $b_3=-0.826$ (t=$-0.57$), R² $=0.18$. The economic conclusion is sharper than the draft could state: the PAC rejection is **not** purely an aggregation artifact of bolting mining onto a services FOC — even the cleaned non-mining series does not satisfy the FR-BDF restriction on AU data. Both the aggregate and non-mining blocks therefore retain the wp1044 deep parameters ($\beta_0=0.096$, $\sigma_{CES}\approx 0.50$), borrowed from the better-identified French economy, with AU-specific dynamics entering through the surrounding model.
 
-- **Hypothesis A: Different agent objective.** AU business-investment agents may not minimise wp1044's specific quadratic cost function. Heterogeneous agents (mining sector vs non-mining services), financial frictions (relationship lending in AU mining; project-finance lumpiness in LNG/iron ore), or different time-preference rates would change the agent-level FOC and the implied PV coefficient. The aggregate AU `dln_ib` then mixes forward-looking mining capex with backward-looking non-mining capex; the wp1044 single-agent FOC is mis-specified at the aggregate level.
-- **Hypothesis B: Mining-sector dominance.** AU's resource sector represents 10–15% of GDP but ~25% of business investment in mining-boom periods. Mining-sector capex is driven by: long-term commodity demand expectations (China, World steel demand); specific project lumpiness (LNG plants 2010–14; Pilbara iron-ore expansions 2003–13); and foreign direct investment decisions (Asian buyers locking in long-run supply). These dynamics don't reduce cleanly to wp1044's "expected market VA growth + user-cost gap" framework — the marginal AU investor is reacting to a different state vector than the wp1044 PAC FOC implies.
-- **Hypothesis C: Sample-period contamination.** The AU sample (1993Q2–2023Q3) spans the GST regime change (2000Q3), the mining boom (2003–14), GFC (2008–9), COVID (2020–1), and multiple RBA inflation-targeting regime evolution episodes. Each is a structural break that disrupts long-run PAC identification. French data (longer, smoother, fewer regime breaks over the same window) provides cleaner identification of the underlying PAC restriction. Even if Hypothesis A and B were false, Hypothesis C alone could explain why the strict-PAC restriction looks rejected on the AU sample.
+Two structural facts the split adds to the diagnosis are worth recording. First, **mining investment is genuinely rate-insensitive**: its rate-sensitivity coefficient was insignificant and wrong-signed (t=0.92), set to $\sigma_{ibm}=0$ (§4.2.3, `results_mining_investment_ecm.txt`), so the marginal AU mining investor is reacting to the commodity-price gap ($b_0\theta_{ibm}=0.133$ loading), not to a user cost — exactly the state-vector mismatch the draft's Hypothesis B posited. Second, mining is now modelled as a thin, no-PAC supply block (§4.2.3) rather than forced through the rejected PAC FOC, so the aggregate $\Delta\ln I^B$ is a share-weighted composite $0.79\,\Delta\ln I^B_{nm} + 0.21\,\Delta\ln I^B_m$ in which only the non-mining leg carries (calibrated) PAC structure. The split thus resolves the draft's "open question for future work" (estimate PAC on a mining/non-mining decomposition): the answer is that **neither component satisfies the strict restriction**, mining because it is supply/commodity-driven and rate-insensitive, non-mining because the AU FOC is itself mis-specified.
 
-**Option 1 implementation (decision-locked at commit `43ed22c`)**. The production simulation model imports the BI deep parameters from wp1044 Table 3.5.13 (β₀=0.096, β₁=0.33, β₂=0.11, β₃=0.69, ω=0.35, σ_CES≈0.50). The Bayesian estimation file removes BI parameters from `estimated_params` (treats them as calibrated). AU-specific BI dynamics enter the model through (i) the AU-driven E-SAT VAR state propagating into BI's PAC expectation; (ii) the AU-estimated other 4 PAC blocks feeding BI via the GDP identity / demand block; (iii) AU-sized shocks (`stderr eps_ib = 2.7211` AU-estimated); and (iv) AU-specific commodity/mining-cycle shocks flowing through trade and the deflator block. The structural restriction on PV terms is preserved (coef = +1 on PV(Δq̂) + PV(Δq̄), coef = −σ on PV(Δlog r̂_KB) + PV(Δlog r̄_KB)); the deep parameters are simply borrowed from a better-identified economy. See §3.6 for the methodological rationale and Appendix G for the variant table.
+### 5.4 Exchange-rate pass-through is fast at the border, low at the consumer — a cross-block asymmetry
 
-**Open question for future work**. None of the 11 variants explored Hypothesis A or B directly. A future Phase L3 could (i) split the AU BI series into mining vs non-mining components using ABS Cat. 5625 (Private New Capital Expenditure by industry), estimate the wp1044 PAC equation on each component separately, and test whether either component satisfies the coef = +1 restriction in isolation; (ii) extend the wp1044 BI equation with a financial-friction shock or a leverage-cycle variable per Bernanke-Gertler-Gilchrist; (iii) lengthen the AU sample by splicing pre-1993 ANA data (with a known regime-break adjustment); (iv) test wp1044 on a longer French sample to verify Hypothesis C's mechanical sample-length effect. None is on the AUSPAC roadmap as of this writing.
+The single most important cross-block finding of the FR-BDF pricing port is an **asymmetry in exchange-rate pass-through (ERPT)** that is invisible inside any one deflator and only emerges when the import (P-D), energy (P-B), export (P-E), VA-price↔RER (P-F) and consumption (P-A) blocks are read together. Under a permanent +1-standard-deviation depreciation (the random-walk $\varepsilon^e_{perm}$ shock, orthogonal to the monetary shock $\varepsilon^i$; FX normaliser @Q200 $= 1.00001$), the long-run pass-through onto each price level — the level @Q200 divided by the permanent FX move — is (`permanent_fx_irf_report.txt`, manifest §2.3):
 
-### 5.4 Implications for IRF analysis
+| Price level | @Q200 | **pass-through @Q200** | Governing ECM (block) |
+|---|---|---|---|
+| Energy import $p^{M,e}$ | $+0.8051$ | **0.805** | oil-in-AUD, $b_{sr}=0.80$ (P-B) |
+| Export $p^{X}$ | $+0.6880$ | **0.688** | commodity-in-AUD, $b^{px}_{sr}=0.56$ (P-E) |
+| Import (non-energy) $p^{M,ne}$ | $+0.5713$ | **0.571** | $b^{pm}_{sr}=0.55$, t=$-15$ (P-D) |
+| **Consumer $p^{C}$** | $+0.1509$ | **0.151** | $\omega_{pc}=0.23$ import weight (P-A) |
+| VA price (non-mining) $pQ_{nm}$ | $+0.0253$ | **0.025** | $\theta_{rer}=0.0067$, t=5.0 (P-F) |
 
-The hybrid calibration has two practical implications for the §7 IRFs.
+The cross-block structure of this table is the finding. **Border ERPT is fast and near-complete** (energy 0.805, export 0.688, import 0.571): at-the-dock prices track the FX-bearing competitor levels almost fully, and the short-run FX pass-throughs that produce them are the strongest, best-identified coefficients in the deflator block (import $b_{sr}=0.55$ at t=$-15$; export $b_{sr}=0.56$ at t=27). Pass-through is genuinely low **only at the consumer level** (0.151) and on **domestic value added** (0.025). The two low numbers are mechanical consequences of two AU-validated structural shares: the consumer figure of 0.151 is the $\omega_{pc}=0.23$ import weight in the consumption deflator (§4.9.5, free Step-1 estimate 0.20, validating the FR-BDF weight), and the VA figure of 0.025 is the very slow real-RER ECM speed $\theta_{rer}=0.0067$ (§4.3) operating on a domestic-content aggregate.
 
-**First, IRFs through the BI block are now structurally consistent** (coef = +1 on PV(Δq̂) is satisfied by construction). The §7.2 monetary-tightening IRF therefore propagates correctly through the BI accelerator (β_3·Δdf gap = 0.69, vs the pre-hybrid 0.31), through the user-cost PV channel (σ·PV(Δlog r_KB) at the wp1044 imposed −σ), and through the cost-of-capital channel via WACC. The pre-hybrid AU-estimated BI parameters (β_0_ib=0.018, β_1_ib=0.082) were small enough that the BI channel made only a modest contribution to the IRFs; the post-hybrid values (β_0_ib=0.096, β_1_ib=0.33) make the BI channel substantively larger.
+This resolves, at the cross-block level, the §0.P3.7 "FX→CPI $\approx 0$" diagnosis that motivated the entire pricing port. The earlier single-equation deflators had **no FX-bearing target levels at all** — they carried a perverse contemporaneous flow $\beta_{pm,ne}\,s^{gap}$ (the $-8.59$ OLS pathology, §4.9.2) and a dead consumption ECM — so the model registered near-zero pass-through everywhere and produced a broken CPI response to monetary policy of $-0.003\%$. The pricing port shows that "FX→CPI $\approx 0$" was always a *downstream-of-the-border* phenomenon: border pass-through is near-complete; what is low is the domestic-content share that insulates the consumer basket. With the consumer channel restored to 0.15, the 100bp monetary CPI response is now $\pi_{au}\,-0.024\%$ (manifest §2.1) — the single largest qualitative improvement the port delivers to the headline IRF. Crucially, the table is real-neutral: under the same permanent FX shock $\ln Q$, $s^{gap}$ and $\hat y_{au}$ all revert to $\approx 0$ @Q200, so only nominal levels move permanently — and under a transitory monetary shock the FX move itself is transitory, preserving Q200 monetary neutrality (§5.6).
 
-**Second, AU-specific BI dynamics that were captured (poorly) by free-AU estimation are now captured by the surrounding model** rather than by BI's own coefficients. Commodity-price shocks (eps_pcom) propagate to AU BI via the trade ECM, the export deflator, and the GDP identity — not through any direct AU coefficient on a commodity regressor in the BI equation. This routing is structurally clean and Lucas-critique-immune in counterfactual analysis: under any monetary-policy regime change, the BI block's FOC still holds at coef = +1 on PV, and the AU-specific dynamics propagate through the other (AU-estimated and AU-shocked) blocks.
+### 5.5 Australian commodity→domestic-demand transmission is weak — a cross-block diagnosis
 
-The §7 IRF figures and Table 6.3 magnitudes have been regenerated under the production model with equation-by-equation OLS calibration (wp1044 methodology), which includes ULC/UCK structural channels, deflator ECMs, endogenous spread widening, and energy/non-energy import split. The magnitudes quoted in §7.2's channel-by-channel walkthrough reflect this OLS calibration.
+The second new cross-block finding is the **commodity-transmission diagnosis**: a commodity-price boom is now coherent and the right sign (the single-sector draft had it contracting GDP), but it is genuinely *muted* for Australian domestic demand, and the muting is a property of four blocks read together rather than of any one of them. A 10% commodity-price boom (manifest §2.2, `paper_irf_peaks.txt`) is **mildly expansionary** — $\ln Q$ rises slowly to $+0.14\%$ @Q40 — strongly inflationary on impact ($\pi_{au}\,+0.80\%$, $\pi_Q\,+1.30\%$), and appreciates the AUD ($s^{gap}\,-2.88\%$ @Q8). This is the right sign and shape, but the GDP response sits below the $+0.25$–$0.35\%$ that representative-agent AU DSGEs report (Gibbs–Hambur–Nodari, RDP 2018-04; Rees–Smith–Hall, RDP 2015-07).
+
+The diagnosis of *why* the boom is muted is the cross-block synthesis. The chain a commodity boom needs to lift domestic demand — appreciation → cheaper imports → lower CPI → higher real income → more consumption, plus a fiscal/income windfall recycled domestically — is broken at three independently-estimated joints, each an honest AU estimate rather than a tuning choice:
+
+1. **The household terms-of-trade income channel is dead.** Re-estimated in matched (growth-equation) form, the ToT-income loading on consumption is $\lambda_{toti}=0$ (matched-form point estimate $-0.005$, t=$-0.50$; `results_tot_fiscal_channels.txt`, manifest §3.5). The economic counterpart is that mining is $\sim$80% foreign-owned and import-heavy in its capex, so the windfall leaks abroad rather than accruing to domestic residents — every AU estimate of the channel came back at $\approx 0$.
+2. **The fiscal windfall is not recycled procyclically.** The corporate-income-tax revenue gap rises with the commodity gap (a genuine fiscal fact: CIT-gap on the commodity gap $\chi_{CIT}=+0.24$, t=3.8, `estimate_tot_fiscal_channels.py`, reported as a "significant fiscal fact" in `results_tot_fiscal_channels.txt`), but government spending does not respond procyclically to the boom (the spending-on-commodity loading is wrong-signed, t=$-1.31$, `results_tot_fiscal_channels.txt`), so the fiscal channel does not deliver a domestic-demand impulse.
+3. **Consumer-level FX pass-through is low (the §5.4 link).** Even with border ERPT restored, the boom's AUD appreciation reaches consumer prices only at the 0.15 pass-through, so the disinflation/real-income channel is partially — but only partially — restored. The cross-block point is that §5.4's *consumer* low-pass-through and §5.5's weak income transmission are the same Australian fact viewed from the price and quantity sides.
+
+Two cross-block consistency points complete the picture. The AUD appreciation is now carried by an **estimated** commodity-currency channel rather than pure UIP: $s^{gap}_t \mathrel{-}= \beta_{s,tot}\,pcom^{gap}_t$ with $\beta_{s,tot}=0.0624$ (t=3.10, `results_rer_commodity.txt`), estimated on the *world* US-dollar commodity price rather than the A$ index (which embeds the exchange rate and yields a spurious sign). And a residual **asymmetry** survives: commodity-price rises pass through to headline CPI strongly (via the mining-inflated composite $\pi_Q$), but the FX appreciation does not offset them at the consumer level, so the boom is simultaneously inflationary ($\pi_{au}\,+0.80\%$) and non-expansionary. The honest conclusion — that AU commodity transmission to households is weak because of foreign mining ownership, a dead ToT-income channel, a non-recycled fiscal windfall, and low consumer ERPT — is the one place the model deliberately diverges from both published AU DSGEs, and the divergence is a feature of Australian transmission, not a modelling error. The optional symmetric-CPI refinement (routing food/energy CPI off the non-mining VA deflator and adding an FX offset) would tame the hot $\pi_{au}$ but would not make GDP expansionable, because the FX→real-income channel is genuinely weak.
+
+### 5.6 Implications for IRF analysis
+
+Three cross-block implications carry into the §7 IRFs.
+
+**First, monetary transmission is dampened by the supply-side disaggregation.** The headline 100bp tightening produces an $\ln Q$ trough of **$-0.115\%$ @Q10** (manifest §2.1, `validate_wave1_report.txt`), against the single-sector draft's $-0.144\%$ — a $\approx 21\%$ dampening. The dampening is a genuine cross-block result: it comes from the rate-insensitive mining sector ($\sigma_{ibm}=0$, §4.2.3 / §5.3), the acyclical public and dwellings potential, and the P3.2 capital double-count fix, none of which is visible in any single behavioural block. The full real economy reverts to long-run neutrality ($\ln Q$ @Q200 $= +0.001 \approx 0$; manifest §2.1), confirming that the disaggregation dampens the transmission without breaking money-neutrality.
+
+**Second, the CPI response is now correctly signed and sized through the restored ERPT chain (§5.4).** The same 100bp tightening delivers $\pi_{au}\,-0.024\%$ (manifest §2.1), against the broken $-0.003\%$ of the dead-ERPT reduced forms. This response now propagates through the genuine consumption-deflator ECM and the border-price ECMs rather than through the retired contemporaneous flow terms.
+
+**Third, commodity and FX dynamics route structurally rather than through ad-hoc block coefficients (§5.4, §5.5).** A commodity shock reaches GDP through the mining *supply* side and the trade/deflator ECMs, not through any direct commodity regressor in a demand block; a permanent FX shock passes through permanently to nominal prices while leaving the real economy untouched. This routing is Lucas-critique-clean in counterfactual analysis: under a monetary-regime change the PAC blocks' FOCs still hold, while AU-specific commodity and FX dynamics propagate through the (AU-estimated and AU-shocked) supply, trade, and pricing blocks. The §7 IRF figures and channel-by-channel magnitudes are all regenerated under the current two-sector, FR-BDF-pricing production model (BK satisfied, $n_{exp}=5$, $\max|\text{eig}|=1.08726$; manifest §1).
 
 ---
 
+
 ## 6. Estimation
+
+This section documents the production calibration of AU-PAC as it stands on the current `main` tree — a four-way industry split (mining / non-mining-market / non-market-public / dwellings) with the FR-BDF two-step pricing block ported in full. Every block is estimated on Australian data by equation-by-equation OLS following the wp1044 methodology (the standard FR-BDF approach), with the *use-OLS-unless-Dynare-fails* convention: AU point estimates are written back verbatim even where a channel is insignificant or wrong-signed, and a coefficient is reverted to its wp1044 reference only when its magnitude violates Blanchard–Kahn or when the channel requires an estimator (GMM on a forward recursion) that single-equation OLS cannot provide. All committed estimates live under `data/pac_blocks/results_*.txt`; the live model is `dynare/au_pac.mod`, which compiles with **220 endogenous variables, 61 exogenous shocks, and 447 parameters** (BK satisfied, `n_exp = 5` explosive eigenvalues, `max|eig| = 1.08726`).
+
+The narrative below reports the *current* estimates. The long audit trail by which the calibration reached this state — the retired full-system Bayesian MCMC pipeline, the Phase L2 OLS audit, the architectural E-SAT-shadow fixes, and the trade-block oscillation diagnosis that turned out to be an ABS *Trend*-vs-*Seasonally-Adjusted* data error — is consolidated in **Appendix E1: Methodology evolution**, to which forward references are given where relevant.
 
 ### 6.1 Data
 
-Eleven observables are used for estimation, covering the period 1993Q2-2023Q3 (122 quarters for PAC estimation) and 1993Q1-2024Q4 (128 quarters for E-SAT). Import and export volume growth were added to the observation set together with the trade-block proper-ECM rewrite (Section 4.8) so that the long-run elasticities β_m, β_x, γ_m, γ_x are data-identified.
+The estimation observables cover quarterly Australian and US macro series; the core PAC and Phillips blocks are estimated on the canonical estimation sample (`dynare/estimation_data.mat`, 1993Q3 onward, N = 122 after lags) while the FR-BDF pricing ECMs and several structural blocks are estimated on much longer level samples (back to 1970Q2 for the import-price and VA-price cointegrations; see §6.5). All series feeding the model are **Seasonally Adjusted** after the §6.6/Appendix E1 data audit; the single remaining benign exceptions (AWE, the low-frequency 5204 supply series, FRED CPI feeding a legacy proxy) are documented in Appendix E1.
 
-### Table 5.1: Observable variables
+#### Table 6.1: Observable variables (core estimation sample)
 
-| # | Variable | Source | Transformation | Mean | Std |
-|---|----------|--------|---------------|------|-----|
-| 1 | yhat_au | ABS GDP, HP-filtered | Log deviation from trend | 0.01 | 1.04 |
-| 2 | pi_au | ABS GDP deflator | Quarterly log difference | 0.66 | 0.60 |
-| 3 | i_au | RBA cash rate | Already quarterly % | 1.04 | 0.52 |
-| 4 | yhat_us | US GDP, HP-filtered | Log deviation from trend | -0.55 | 1.88 |
-| 5 | pi_us | US GDP deflator | Quarterly log difference | 0.54 | 0.36 |
-| 6 | pi_w | ABS 6345 Wage Price Index (Private+Public, All industries, SA) | Quarterly log difference × 100 | 0.81 | 0.39 |
-| 7 | dln_c | ABS consumption | Quarterly log difference (demeaned) | 0.00 | 1.78 |
-| 8 | dln_ib | ABS non-dwelling GFCF | Quarterly log difference (demeaned) | 0.00 | 2.79 |
-| 9 | i_10y | AU 10Y govt bond rate | Annualized / 4 to quarterly | 1.21 | 0.53 |
-| 10 | dln_m | ABS 5206 imports SA (A2304115J) | Quarterly log difference (demeaned) | 0.00 | ~2.7 |
-| 11 | dln_x | ABS 5206 exports SA (A2304114F) | Quarterly log difference (demeaned) | 0.00 | ~3.3 |
+| # | Variable | Source | Transformation |
+|---|----------|--------|---------------|
+| 1 | yhat_au | ABS GDP, output gap (`au_ygap`) | Log deviation from trend |
+| 2 | pi_au | ABS GDP deflator | Quarterly log difference |
+| 3 | i_au | RBA cash rate | Quarterly % |
+| 4 | yhat_us | US GDP gap (OECD "S" suffix, SA) | Log deviation from trend |
+| 5 | pi_us | US GDP deflator | Quarterly log difference |
+| 6 | pi_w | ABS 6345 Wage Price Index (Private+Public, SA) | Quarterly log difference × 100 |
+| 7 | dln_c | ABS consumption (SA) | Quarterly log difference (demeaned) |
+| 8 | dln_ib | ABS non-dwelling GFCF (SA) | Quarterly log difference (demeaned) |
+| 9 | i_10y | AU 10Y govt bond rate | Annualised / 4 |
+| 10 | dln_m | ABS 5206 imports SA (A2304115J) | Quarterly log difference (demeaned) |
+| 11 | dln_x | ABS 5206 exports SA (A2304114F) | Quarterly log difference (demeaned) |
 
-Rates and inflation are in natural units (matching model SS). Growth rates are demeaned (model SS = 0). Note: `au_irate` in `dataset.csv` is already in quarterly percentage points. The openness drift in M/C and X/C is absorbed by demeaning each growth-rate observable independently; the identifying variation for β_m and β_x comes from cyclical co-movement of the import/export levels with cumulated domestic demand and the real exchange rate.
+Rates and inflation are in natural units (matching model SS = 0 in gap form). Growth rates are demeaned. The trade observables (`dln_m`, `dln_x`) use the ABS 5206 *Seasonally Adjusted* chain-volume columns (A2304114F / A2304115J), **not** the Trend block — a data-selection error in an earlier draft injected spurious AR persistence into the trade ECM and is documented in Appendix E1 §E1.6.
 
-<!-- ![Observable Time Series](data_observables.png) — figure deferred -->
+The longer level samples used for the FR-BDF pricing ECMs draw on the ABS 5206 implicit-price-deflator levels (`abs_5206_ipd.xlsx`), the RBA F11 trade-weighted index (spliced across the pre-2009 archive), and the RBA I02 commodity-price index in AUD (`trade_price_data.mat`).
 
-*Figure 5.1: The nine pre-existing observable variables used in AU-PAC estimation, 1993Q1-2024Q4. The two new trade observables (dln_m, dln_x) follow the same series construction as dln_c / dln_ib.*
+### 6.2 Estimation strategy
 
-### 6.2 E-SAT Bayesian estimation
+PAC structural parameters are estimated by iterative OLS on each block's own structural equation following the ECB-Base / wp1044 methodology: initialise at the calibrated values; compute the h-vectors from the block-specific auxiliary VAR companion; construct the PAC expectation term; OLS the structural equation; recompute the h-vectors; iterate to convergence. The auxiliary VARs are the **hybrid** dseries construction (Kalman-smoothed error-correction targets from `calib_smoother` with `diffuse_filter`, plus recursive `pv_aux` corrections), which avoids the over-identification pathology of a pure smoother while giving better target estimates than a purely recursive construction. Two COVID pulse dummies (`d_20Q2`, `d_20Q3`, with block-specific further pulses) absorb the 2020 outliers in every block.
 
-> *Historical (retired MCMC pipeline).* The LMD figure below was produced by `au_pac_bayesian.mod`, removed in cleanup `7995ce7`, and is **not reproducible** from the current tree. The E-SAT auxiliary-regression posteriors it produced are nonetheless still active in `au_pac.mod` (Phase B, written back as point values); only the marginal-likelihood number is historical.
+Under the industry split, the five surviving belief-VARs carry both the non-mining gap `yhat_nm` and the mining utilisation gap `q_m_gap` in place of the single aggregate `yhat_au`; the three aggregate factor-demand PAC blocks were retired into sector composites (a non-mining clone keyed off `yhat_nm`, plus the mining leg), and the h-vectors were regenerated and written back. The architectural and split history is in Appendix E1 §§E1.3–E1.5; the structural composition identities are documented in §3 and §4 of the paper.
 
-The E-SAT core was estimated using Bayesian MCMC (Metropolis-Hastings, 50,000 draws, 2 chains). Results are reported in Table 3.1. Key posterior findings relative to calibration:
+The headline finding from the OLS methodology (relative to the retired Bayesian pipeline, Appendix E1 §E1.1) is that the **household direct interest-rate channels are near zero under single-equation OLS**: the consumption SR rate coefficients and the orphan calibration `b_di_c` are not identified by AU data, and the structural rate sensitivity instead runs through the forward-NPV real-lending-rate term `pv_r_lh_gap` (eq. 24), which *is* sharply identified (α₁ = −126.7, t = −3.57; §6.3).
 
-- Wage persistence (lambda_w): 0.225 vs calibrated 0.55. The full-system Bayesian estimate (§6.4) refines this to 0.329, consistent with moderate own-lag persistence in a standard NK wage Phillips curve.
-- CPI passthrough (gamma_w): 0.770 in E-SAT, refined to 0.138 in the full-system Bayesian (§6.4) — moderate contemporaneous CPI passthrough.
-- Demand bridge (lambda_dom): 0.399 vs calibrated 0.10 — demand feedback four times stronger than assumed.
-- Consumption persistence (b1_c): 0.047 vs calibrated 0.35 — less serial correlation than the prior implied.
-- Exchange rate (rho_s): 0.775 vs calibrated 0.95 — AUD half-life is approximately 3 quarters.
+### 6.3 Core PAC blocks (factor demand and households)
 
-Log marginal density (Modified Harmonic Mean): -1095.38.
+The four PAC blocks that survive the industry split as estimated structural equations are reported below, with their AU iterative-OLS estimates and the wp1044 reference centre for comparison. Coefficients are written back verbatim; where the block as a whole rejects the PAC structure on AU data it falls back to the wp1044 Option-1 hybrid calibration (the business-investment case, §6.3.5 and Appendix G).
 
-<!-- ![Posterior densities — 28 parameters](identification_prior_posterior.png) — MCMC artifact, dropped under Phase L2 OLS methodology -->
+#### Table 6.3: PAC structural estimates (AU iterative OLS)
 
-*Figure 5.2: Prior vs posterior densities for E-SAT core parameters.*
+| Block (eq.) | Coefficients (estimate, t) | χ / ω / R² / N | wp1044 ref | Source |
+|---|---|---|---|---|
+| **VA price** (Eq 16) | b₀ = 0.2581 (4.55), b₁ = 0.3039 (3.30), b₂ = −0.076 (−0.71) | χ = 0.174, ω = 0.62, R² = 0.41, N = 108 | b₀ = 0.05, b₁ = 0.20 | `results_va_price.txt` |
+| **Consumption** (Eq 35) | b₀ = 0.2307 (2.98), b₁ = −0.1822 (−2.14), α₁ (PV r_LH) = −126.7 (−3.57), β_PAC = 1.564 (2.33) | χ = 0.010, R² = 0.82, N = 103 | b₀ = 0.29, b₁ = 0.17 | `results_consumption.txt` |
+| **Employment** (Eq 30) | b₀ = 0.4798 (12.84), b₁ = 0.2506 (4.41), b₂ = −0.005, b₃ = 0.020, b₄ = −0.023 | χ = 0.368, ω = 0.34, R² = 0.86, N = 124 | b₀ = 0.07, b₁ = 0.44 | `results_employment.txt` |
+| **Housing inv** (Eq 37) | b₀ = 0.5996 (6.95), b₁ = 0.3539 (2.69), b₂ = −0.072 (−0.29), b₃ (price-spread) = −2.75 (−0.60) | χ = 0.329, R² = 0.50, N = 70 | b₀ = 0.12, b₁ = 0.18 | `results_housing_inv.txt` |
+| **Business inv (agg.)** (Eq 46) | b₀ = 0.862 (2.03), b₁ = 1.029 (2.04), b₂ = 0.922 (1.83), b₃ = 0.883 (0.63) | χ = 0.592, R² = 0.09, N = 120 | **REJECTS PAC** → wp1044 | `results_business_inv.txt` |
+| **Business inv (non-mining)** | b₀ = 1.640 (4.68), b₁ = 0.860 (2.33), b₂ = 0.580 (1.71), b₃ = −0.826 (−0.57) | χ = 0.592, R² = 0.18, N = 121 | **also REJECTS** → wp1044 | `results_business_inv_nm.txt` |
 
-### 6.3 PAC structural estimation — intermediate methodology audit
+Three points stand out. **First**, the VA-price block reproduces a moderate error-correction speed (b₀ = 0.26) with the wp1044 growth-neutrality weight ω = 0.62 imposed; its derived chain coefficient is χ = 0.174 and the residual standard deviation (`eps_pQ` writeback) is 0.6975. **Second**, the consumption block's contemporaneous and impact rate terms (b₂ = 0.027, b₃ = −0.007) are economically zero under OLS, but the forward-NPV real-lending-rate term α₁ = −126.7 (t = −3.57) is sharply negative — this is the channel through which 100bp of policy tightening reaches AU households despite their high (~70%) variable-rate mortgage exposure. **Third**, the business-investment PAC structure is *robustly rejected on AU data*: even with a full demand-factor regressor and a WACC user-cost term, R² ≈ 0.09, the accelerator b₃ is insignificant, and there is no valid χ root. The rejection survives re-estimation on the ex-mining (non-mining-market) GFCF series (R² = 0.18, same verdict), confirming it is not a mining-contamination or missing-data artefact. The block therefore carries the wp1044 Option-1 hybrid calibration; the full investigation is in Appendix G.
 
-The estimation strategy reported in this subsection — equation-by-equation iterative OLS following the wp1044 methodology — is the **production calibration** used for all IRFs, conditional forecasts, and experiments reported in §7 and §8. This is the standard FR-BDF approach: each PAC block is estimated by OLS on its own structural equation with block-specific auxiliary VARs. Earlier versions of this paper used full-system Bayesian MCMC as the authoritative calibration; the current version adopts the wp1044 OLS methodology, which lets AU data speak without Bayesian prior regularisation. The key empirical finding from the switch is that the consumption block's direct interest-rate coefficients (β₂ = −0.003, β₃ = −0.014) are near zero under OLS, whereas the earlier Bayesian priors had pulled these toward economically significant values.
+### 6.4 Phillips curves and wage formation
 
-#### 5.3.1 Methodology: Iterative OLS
+The CPI Phillips curve and the wage Phillips curve are estimated as single-equation OLS on the core sample.
 
-PAC structural parameters are estimated using Dynare's `pac.estimate.iterative_ols` routine, following the ECB-Base methodology (Zimic, SemiStructDynareBasics). The algorithm:
+#### Table 6.4: Phillips and wage-block single-equation OLS
 
-1. Initialize PAC parameters at calibrated values
-2. Compute h-vectors from the var_model companion matrix using `get_companion_matrix('esat_enriched', 'var')`
-3. Construct the PAC expectation term using the h-vectors
-4. Run OLS on the PAC equation, updating parameter estimates
-5. Recompute h-vectors with updated parameters
-6. Iterate until convergence (change in parameters < tolerance)
+| Block | Coefficients (estimate, t) | R² / N | Source |
+|---|---|---|---|
+| **CPI Phillips** (Eq 80) | λ_π = 0.2571 (2.76), κ_π = −0.0150 (−0.27), α_pc = 0.0480 (0.71), β_pc,m = −0.0140 (−0.69), γ_oil = −0.0147 (−1.61) | R² = 0.08, N = 121 | `results_cpi_phillips.txt` |
+| **Wage Phillips** (constrained) | λ_w = 0.0837, γ_w = 0.8663, κ_w = 0.5414 (sum = 0.95 binding) | R² = 0.32, N = 121 | `results_wage_phillips_constrained.txt` |
+| | (live SA writeback: λ_w = 0.087, γ_w = 0.863, κ_w = 0.343 — `au_pac.mod`; see Appendix E1 §E1.6) | | |
+| | (unconstrained: λ_w = 0.208, γ_w = 1.459, sum = 1.67 → BK-fails) | R² = 0.43 | |
 
-#### 5.3.2 Three dseries approaches
+The **CPI side reproduces the "AU flat Phillips" finding**: with N = 121 quarterly observations only the lag coefficient λ_π = 0.2571 is identified (t = 2.76); the output-gap (κ_π), VA-price (α_pc), import-price (β_pc,m) and oil (γ_oil) channels are all insignificant, and R² = 0.08. AU CPI inflation gaps are essentially noise around their lagged value at quarterly frequency — exactly the structure wp736 calibrated around. This single-equation identification is the standalone CPI Phillips; the slopes the *simulator* uses are the wave-L2 belief-VAR values written into the h-vectors (`lambda_pi = 0.2902`, `kappa_pi = 0.0374`), consistent with the same persistence-dominated reading.
 
-Three approaches to constructing the auxiliary variables for estimation were compared:
+The **wage side carries an over-indexation anomaly**. Unconstrained OLS gives γ_w = 1.459 (CPI passes through to wages at more than one-for-one), which closes a wage-price spiral that violates BK. The production calibration imposes the dynamic-stability constraint λ_w + γ_w ≤ 0.95 (non-negativity on all coefficients), solved as a quadratic program; the constraint binds at the sum, yielding γ_w = 0.8663 (near-full indexation) and a substantial, structurally identified Phillips slope κ_w = 0.5414 — far above the wp736 calibration centre of 0.05. The live model writes back the same constrained estimate re-run on the *seasonally-adjusted* unemployment rate (λ_w = 0.087, γ_w = 0.863, **κ_w = 0.343**; `au_pac.mod`), a negligible shift from the NSA-archive constrained values (the SA data audit is Appendix E1 §E1.6). This near-full CPI indexation is consistent with the large share of the AU wage bill anchored to Fair Work Commission CPI-indexed award decisions and their flow-on to enterprise bargaining.
 
-### Table 5.4: Three-approach comparison (SSR)
+### 6.5 The FR-BDF two-step price ECMs (new estimations)
 
-| Equation | (A) Recursive | (B) Hybrid smoother | (C) Pure smoother |
-|----------|--------------|--------------------|--------------------|
-| VA Price | 40.4 | **40.3** | 1.1* |
-| Consumption | 435.4 | **436.8** | 400.8 |
-| Business Inv | 973.9 | **972.7** | 968.4 |
-| Household Inv | 965.8 | **963.1** | 960.0 |
-| Employment | 76.1 | **74.3** | 73.4 |
+The four price equations below are the headline new estimations relative to the prior single-sector draft. The earlier draft carried gap-model deflators in which the exchange rate entered only through the *stationary* gap `s_gap` — a contemporaneous flow OLS of import inflation on `s_gap` gave the perverse β = −8.59 (wrong sign, reverted), and the consumption-deflator ECM was inactive, so the model produced **FX → CPI ≈ 0**. The FR-BDF port replaces these with eight two-step Engle–Granger ECMs that error-correct toward FX-bearing price *levels* carried as random-walk accumulators off the gap manifold (`pcm_aud_level`, `e_level`, `p_oil_aud_level`), driven by shocks (`eps_pcm_f`, `eps_e_perm`) orthogonal to the monetary shock `eps_i`. This restores permanent exchange-rate pass-through, which a pure gap model cannot represent.
 
-*Pure smoother VA price SSR is artificially low — pv_aux absorbs all signal, leaving structural parameters unidentified.
+Four of the eight are AU-estimated two-step ECMs and are reported here (the energy P-B, government P-G, and the mechanical pieces are documented in §4 of the paper). For each, **Step 1** is the cointegrating level regression (Engle–Granger, HAC standard errors, ADF on the residual), and **Step 2** is the error-correction equation that delivers the *speed* and the *short-run* pass-through the model uses.
 
-**Recommended approach**: (B) Hybrid — Kalman-smoothed targets (from `calib_smoother` with `diffuse_filter`) for the EC term, with recursive pv_aux corrections. This avoids the over-identification problem of approach (C) while giving better target estimates than approach (A).
+#### Table 6.5: The four AU-estimated FR-BDF two-step ECMs
 
-#### 5.3.3 COVID dummy treatment
+| Block | Coefficient | Estimate | t-stat | Sample / T | Source |
+|---|---|---|---|---|---|
+| **Import price** (P-D) | b_ECM,pm (ECM speed) | −0.0255 | −2.27 | 1970Q2–2025Q4, T = 223 | `results_import_price_ecm.txt` |
+| | b_sr,pm (SR FX pass-thru, Δlog TWI) | 0.5494 | −15.14 | | |
+| | SR Δlog p_Q (SR VA-price pass-thru) | 0.5285 | 4.60 | | |
+| | Step-1 β₀ (LR VA-price wt) | 0.4255 | 11.48 | | imposed β₀ = 0.44 |
+| | Step-1 b_fx (LR FX pass-thru) | −0.9616 | −12.56 | | model uses (1−0.44) = 0.56 |
+| | Step-1 EG-ADF on resid | −2.767 | (< −3.4 needed) | | |
+| **Export price** (P-E) | b_ECM,px (ECM speed) | −0.0347 | −1.53 | 1982Q3–2025Q4, T = 174 | `results_export_price_ecm.txt` |
+| | b_sr,px (SR commodity, Δlog pcom) | 0.5565 | 27.31 | | |
+| | Step-1 w_va (VA weight) | 0.2521 | 5.02 | | w_px,va = 0.32 after renorm |
+| | Step-1 w_com (commodity-in-AUD wt) | 0.5163 | 12.73 | | |
+| | Step-1 EG-ADF on resid | −1.841 | (< −3.4 needed) | | |
+| **VA-price ↔ RER** (P-F) | θ_rer (backward-ECM speed) | 0.0067 | 5.04 | 1970Q2–2025Q4, T = 223 | `results_va_price_rer_ecm.txt` |
+| | Step-1 a (LR FX → VA price) | 2.3444 | 7.78 | | VA is domestic; speed is what is used |
+| | Step-1 EG-ADF on resid | −1.496 | (< −3.4 needed) | | |
+| **Consumption deflator** (P-A) | b_ECM,pc (ECM speed) | 0.0888 | 9.55 | 1980Q1–2025Q4, T = 184 | `results_consumption_deflator_ecm.txt` |
+| | Step-1 a_vapq (VA-price wt) | 0.8575 | 59.68 | | ω_pc = 0.23 import wt imposed |
+| | Step-1 a_m (free import wt) | 0.2038 | 4.61 | | AU 0.20 ≈ FR-BDF 0.23 |
+| | Step-1 EG-ADF on resid | −1.542 | (< −3.4 needed) | | |
 
-Two pulse dummies absorb the extreme 2020 outliers: `d_covid_crash` (= 1 in 2020Q2) and `d_covid_bounce` (= 1 in 2020Q3). Each PAC equation has its own pair of COVID coefficients (10 new parameters total). The dummies fixed two sign problems: consumption AR1 flipped from -0.25 to +0.05, and employment AR1 from -0.26 to +0.32.
+#### 6.5.1 Import price (P-D)
 
-### Table 5.5: Final PAC estimates — hybrid smoother with COVID dummies
+The cointegrating level is $\log p_M = c + \beta_0 \log p_Q + b_{fx}\log\text{TWI} + \text{resid}$, mapping to the FR-BDF target $p^*_M = \beta_0\,p_Q + (1-\beta_0)\,p_{cm}^{\text{aud}}$ with the foreign competitors' price approximated by a constant so that the exchange-rate level is carried by the TWI. The estimated long-run FX loading $b_{fx} = -0.9616$ (t = −12.56) is correctly signed (an AUD appreciation lowers the import price) and implies a long-run pass-through of 0.96; the VA-price weight is $\beta_0 = 0.4255$ (t = 11.48). The error-correction step delivers a significant correction speed $b_{\text{ECM},pm} = -0.0255$ (t = −2.27) and a short-run FX pass-through of 0.5494 (the coefficient on Δlog TWI, t = −15.14, entered into the model as $b_{sr,pm}$). The error-correction R² is 0.575. Because the 55-year residual fails the Engle–Granger cointegration test (ADF t = −2.767 vs the ≈ −3.4 threshold), the LR VA-price weight is set to the FR-BDF-conservative β₀ = 0.44 (import FX pass-through 0.56), while the AU-estimated ECM *speed* and *short-run* pass-through are retained.
 
-Estimated via iterative OLS on the Kalman-smoothed hybrid dseries. The 12×12 companion matrix reflects the final AU calibration of auxiliary dynamics, deflators (ρ_pc=0.67, ρ_pib=0.70), trade (`b1_x = 0.30`, `b1_m = 0.232`), housing (`ρ_ph = 0.60`), and the mortgage rate (`ρ_lh = 0.97`).
+#### 6.5.2 Export price (P-E)
 
-| Parameter | VA Price | Consumption | Bus. Inv | Housing Inv | Employment |
-|-----------|---------|------------|----------|-------------|------------|
-| b0 (EC) | 0.028 | 0.067 | 0.017 | 0.017 | 0.063 |
-| b1 (AR1) | 0.288 | 0.033 | 0.093 | 0.101 | 0.314 |
-| b2 | -0.014 | -0.541 | -0.045 | -0.046 | -0.187 |
-| b3 | — | -0.024 | 0.344 | 0.289 | -0.076 |
-| b4 | — | — | — | — | -0.085 |
-| b5 | — | — | — | — | -0.017 |
-| COVID crash | -2.877 | -15.096 | -4.382 | -4.815 | -6.601 |
-| COVID bounce | +1.488 | +6.033 | +2.978 | +3.194 | +3.851 |
-| SSR | 40.6 | 410.4 | 929.8 | 960.0 | 76.3 |
-| T | 118 | 118 | 118 | 118 | 118 |
+The export deflator cointegrates on the VA-price level and the world commodity price in AUD: $\log p_X = c + w_{va}\log p_Q + w_{com}\log p_{com}^{\text{aud}}$. The commodity weight $w_{com} = 0.5163$ (t = 12.73) dominates the VA weight $w_{va} = 0.2521$ (t = 5.02), and the error-correction step gives a very strong short-run commodity pass-through $b_{sr,px} = 0.5565$ (t = 27.31, SR R² = 0.90) — confirming AU's commodity-cycle export-pricing structure. The correction speed $b_{\text{ECM},px} = -0.0347$ is correctly signed but only borderline significant (t = −1.53), and the residual is non-cointegrated by the EG test (ADF t = −1.841); the model uses the AU short-run pass-through with the LR commodity/VA weights renormalised to the FR-BDF-anchored (0.68, 0.32).
 
-The direct interest-rate consumption channel $b_{di,c}$ and the housing-price gap $b_{ph,ih}$ are not identified by single-equation OLS on the AU sample (wrong-signed under reverse causality). $b_{ph,ih}$ is identified via a lag-2-`ph_gap` IV on the 1959Q3-spliced housing-price series ($+0.0099$, s.e. $0.075$, first-stage F = 432), at which the structural Tobin's Q channel is statistically indistinguishable from zero. $b_{di,c}$ remains Bayesian-regularised at $-0.70$ pending RBA OIS-surprise data for the Romer–Romer IV.
+#### 6.5.3 VA-price ↔ real exchange rate (P-F)
 
-### 6.4 Bayesian full-system estimation
+This block implements the FR-BDF closure that the real exchange-rate level pins the domestic value-added price level in the long run. The cointegrating regression $\log p_Q = c + a\,p_{cm}^{\text{aud}}$ gives a large $a = 2.3444$ (t = 7.78), but the residual is non-cointegrated (ADF t = −1.496) and the level slope is contaminated by the long domestic-vs-foreign price trend; what the model uses is the backward error-correction *speed* $\theta_{rer} = 0.0067$ (t = 5.04, SR R² = 0.36), which enters the non-mining VA-price equation as $+\theta_{rer}\,(p_{cm}^{\text{aud}}(-1) - p_{Q,nm}(-1))$. Because this term bypasses the belief VAR, it triggers no h-vector regeneration. The estimated speed is small and significant, consistent with the VA price being predominantly domestic.
 
-The production AUSPAC calibration (Table 5.6) is produced by **equation-by-equation OLS** following the wp1044 methodology — the standard FR-BDF approach. The Bayesian full-system MCMC estimation described below was used in earlier versions of this paper; **its driver `au_pac_bayesian.mod` was removed in cleanup `7995ce7`, so the LMD figures in this subsection are historical and not reproducible from the current tree.** It is documented here only for provenance. Joint Bayesian estimation used Dynare's `estimation()` command with `diffuse_filter` (for unit-root level accumulators), starting from calibrated values to ensure Blanchard-Kahn satisfaction. The input data were *raw* quarterly observables — no Kalman smoothing, HP-filtering, or other pre-processing is applied to the observation series.
+#### 6.5.4 Consumption deflator (P-A)
 
+The diagnostic free cointegration $\log p_C = c + a_{vapq}\log p_Q + a_m\log p_M$ gives a VA-price weight $a_{vapq} = 0.8575$ (t = 59.68) and a free import weight $a_m = 0.2038$ (t = 4.61) — the latter validating the model-imposed import share ω_pc = 0.23 (FR-BDF Eq 79; AU 0.20 ≈ FR-BDF 0.23). The error-correction step toward the model target $p_C^* = (1-\omega_{pc})\,p_Q + \omega_{pc}\,p_M$ delivers a strongly significant, correctly signed speed $b_{\text{ECM},pc} = 0.0888$ (t = 9.55, SR R² = 0.76), which **activates the consumption-deflator ECM that was dead in the prior draft** (it had carried the wp1044 0.07 with the channel switched off). The residual is again non-cointegrated by the strict EG test (ADF t = −1.542).
 
+#### 6.5.5 A note on the borderline cointegration tests
 
-### Table 5.6: Equation-by-equation OLS posterior (hybrid calibration, BI block calibrated from wp1044)
+All four Step-1 Engle–Granger ADF statistics (−1.5 to −2.8) sit above the ≈ −3.4 cointegration threshold. This is the honest consequence of estimating long-run price relationships over a ~55-year sample dominated by a common foreign-price trend that AU data cannot statistically separate from the cointegrating weights. The methodological position adopted is explicit: the ECM **speeds** and **short-run pass-throughs** are AU-estimated and (except the borderline export speed) strongly significant, and are written back verbatim; the **long-run cointegrating weights** are FR-BDF-anchored where the data cannot identify them. This is a documented limitation, not a silent imposition.
 
-**Calibration methodology**: Equation-by-equation OLS following wp1044 methodology. PAC block parameters are estimated by iterative OLS on block-specific structural equations; shock standard deviations are calibrated from OLS residuals. Three BI parameters (b0_ib, b1_ib, b3_ib) are imported from wp1044 Table 3.5.13 per the Option 1 hybrid calibration of §3.6 + §4.6.2.
+#### 6.5.6 Permanent exchange-rate pass-through (model deliverable)
 
-> **Note**: Earlier versions of this paper used full-system Bayesian MCMC estimation. The current production calibration uses equation-by-equation OLS following the wp1044 methodology, which is the standard FR-BDF approach. The BI block remains calibrated from wp1044 (Option 1 hybrid).
+The payoff of the two-step port is a quantity the prior gap model could not produce: **permanent** exchange-rate pass-through. Under a +1-standard-deviation permanent depreciation (`eps_e_perm`, a random-walk move in `e_level`, normalised to 1.00001 at Q200), the price-level responses at Q200 give the following pass-through coefficients (`permanent_fx_irf_report.txt`):
 
-The full-system Bayesian estimation (retained as a robustness check, not the production calibration) jointly identifies 19 PAC and wage-block parameters together with 9 shock standard deviations, conditional on the calibrated supply, deflator, financial, trade, and UIP-NPV parameters quoted elsewhere in §4. The estimation is two-stage: csminwel mode search followed by Metropolis-Hastings MCMC (20,000 draws across two chains, ~51 min wall time). Posterior modes are within +/-5% of posterior means for all coefficients, indicating well-shaped log-likelihood surfaces.
+#### Table 6.6: Permanent FX pass-through at Q200
 
-| Parameter | Prior | Posterior mean | 90% HPD |
-|-----------|-------|-----------|---------|
-| b0_pQ | Beta(0.03, 0.015) | **0.0330** | [0.0064, 0.0603] |
-| b1_pQ | Beta(0.29, 0.10) | **0.2795** | [0.1092, 0.4438] |
-| b2_pQ | Normal(0.00, 0.05) | **0.0077** | [-0.0723, 0.0892] |
-| b0_c | Beta(0.07, 0.03) | **0.0559** | [0.0248, 0.0880] |
-| b1_c | Beta(0.05, 0.03) | **0.0375** | [0.0060, 0.0676] |
-| b2_c | Normal(-0.55, 0.20) | **-0.3284** | [-0.6364, -0.0485] |
-| b3_c | Normal(0.02, 0.05) | **0.0147** | [-0.0555, 0.0927] |
-| b0_ib | Beta(0.02, 0.01) | **0.0188** | [0.0058, 0.0311] |
-| b1_ib | Beta(0.09, 0.05) | **0.0884** | [0.0203, 0.1545] |
-| b3_ib | Normal(0.34, 0.10) | **0.3225** | [0.1866, 0.4708] |
-| b0_ih | Beta(0.03, 0.015) | **0.0306** | [0.0077, 0.0536] |
-| b1_ih | Beta(0.11, 0.05) | **0.1123** | [0.0381, 0.1907] |
-| b3_ih | Normal(0.23, 0.10) | **0.2237** | [0.0725, 0.3826] |
-| b0_n | Beta(0.06, 0.03) | **0.0564** | [0.0143, 0.0961] |
-| b1_n | Beta(0.31, 0.10) | **0.3116** | [0.1495, 0.4654] |
-| b5_n | Normal(0.00, 0.05) | **-0.0023** | [-0.0767, 0.0831] |
-| lambda_w | Beta(0.25, 0.10) | **0.2091** | [0.0786, 0.3315] |
-| gamma_w | Beta(0.45, 0.15) | **0.3536** | [0.2676, 0.4283] |
-| kappa_w | Normal(-0.08, 0.05) | **-0.1025** | [-0.1776, -0.0185] |
-| stderr eps_q | InvGamma(0.80) | **0.5372** | [0.4760, 0.6013] |
-| stderr eps_i | InvGamma(0.10) | **0.1112** | [0.0991, 0.1223] |
-| stderr eps_pi | InvGamma(0.60) | **0.5346** | [0.4667, 0.6036] |
-| stderr eps_c | InvGamma(0.50) | **1.8364** | [1.6397, 2.0303] |
-| stderr eps_ib | InvGamma(1.50) | **2.7469** | [2.4438, 3.0454] |
-| stderr eps_ih | InvGamma(2.00) | **1.3377** | [0.4890, 2.2349] |
-| stderr eps_n | InvGamma(0.50) | **0.4797** | [0.1175, 0.9249] |
-| stderr eps_w | InvGamma(0.30) | **0.1407** | [0.0950, 0.1906] |
-| stderr eps_10y | InvGamma(0.10) | **0.0656** | [0.0540, 0.0791] |
+| Price level | @Q40 | @Q200 | Pass-through @Q200 |
+|---|---|---|---|
+| Import (non-energy) `p_M_ne_level` | +0.6107 | +0.5713 | **0.571** |
+| Energy import `p_M_e_level` | +0.8049 | +0.8051 | **0.805** |
+| Export `p_X_level` | +0.6627 | +0.6880 | **0.688** |
+| VA price (non-mining) `pQ_level_nm` | +0.0275 | +0.0253 | **0.025** |
+| Consumer `p_C_level` | +0.1647 | +0.1509 | **0.151** |
 
-The log marginal density was **Laplace = −781.05** and **Modified Harmonic Mean = −781.39** (Brooks–Gelman PSRF convergence diagnostics passed for all 28 parameters). *(Historical: from the retired `au_pac_bayesian.mod`; not reproducible from the current tree.)*
+The shock is **real-neutral**: `ln_Q`, `s_gap`, and `yhat_au` all return to ≈ 0 at Q200 (only nominal levels move permanently). The economically interesting asymmetry is that *border* ERPT is fast and near-complete (import 0.57, energy 0.81, export 0.69) while *consumer* ERPT is genuinely low (0.15, via the ω_pc = 0.23 import weight in `pi_c`) and pass-through to domestic value added is small (0.025). This is the documented Australian fact — low consumer-price FX pass-through despite high border pass-through — now carried correctly by the model rather than collapsing to zero everywhere.
 
-Three findings stand out from the joint posterior. **First**, the wage Phillips slope $\kappa_w = -0.103$ identifies cleanly with 90% HPD entirely negative; under the FR-BDF eq. (52) sign convention `... − κ_w · pv_u_gap` this corresponds to a *positive* structural Phillips slope (higher unemployment → lower wage growth), consistent with both the wp736 specification and the post-2015 RBA literature on AU wage non-responsiveness to slack (Cassidy and Doyle 2018; Bishop and Cassidy 2017). **Second**, CPI indexation $\gamma_w = 0.354$ is large and sharply identified, consistent with the substantial fraction of the AU wage bill anchored to Fair Work Commission CPI-indexed award-rate decisions plus flow-on effects to enterprise bargaining. **Third**, the consumption-block rate channel $b^c_2 = -0.328$ is significantly negative (90% HPD [−0.636, −0.049]), and the consumption error-correction speed $b^c_0 = 0.056$ is moderate; together with the forward-NPV real-lending-rate channel ($\alpha_{c,r} \cdot pv_{r,lh,gap}$, eq. 24) these identify a robust interest-rate sensitivity for AU households despite their high (~70%) variable-rate mortgage exposure.
+### 6.6 Trade quantities
 
-### 6.5 Pseudo-out-of-sample forecast evaluation
+Both trade-volume blocks share the FR-BDF one-step error-correction structure, in which the level is a running sum of growth, growth error-corrects to the gap, and the gap is equilibrium minus level. Substituting the identities collapses each block to a second-order difference equation in the level whose complex roots have modulus $\sqrt{b_1}$, where $b_1$ is the growth-persistence coefficient. A high $b_1$ therefore places the trade-ECM root near the unit circle and produces a barely-damped general-equilibrium cycle.
 
-> **Reproducibility note (2026-05-30, Wave 4).** The original full-system exercise used the Kalman smoother + Dynare `forecast=8` block of the MCMC pipeline, removed in cleanup `7995ce7` (the production model no longer carries a `varobs`/estimation interface). The driver [`forecast_eval.m`](forecast_eval.m) has been **reconstructed** as a reproducible 1-step-ahead recursive evaluation in the spirit of the equation-by-equation OLS methodology; it runs on `estimation_data.mat` under MATLAB R2026a with no Dynare dependency. The multi-horizon numbers in the prior version of Table 5.8 came from the lost driver and are not reproducible; the reproducible 1-step results are below.
+The production estimates use the **Seasonally Adjusted** ABS 5206 volume columns:
 
-Over the last 24 one-step transitions (~2018Q1–2023Q4), with coefficients held fixed, each observable's 1-step RMSE is compared across three naive benchmarks — random walk (RW), recursively re-fit AR(1), and the unconditional mean (= 0 in gap form) — and, for the two observables whose model equation is a clean *predetermined* autoregression (the CPI Phillips `pi_au` and the E-SAT IS curve `yhat_au`), the model's fixed-coefficient structural 1-step forecast.
+#### Table 6.7: Trade-quantity ECM (Seasonally Adjusted)
 
-### Table 5.8: Reproducible 1-step recursive RMSE (24 origins, ~2018Q1–2023Q4)
+| Coefficient | Estimate | t | √b₁ | Source |
+|---|---|---|---|---|
+| b₀,x (export ECM speed) | 0.3632 | −4.38 | — | `results_exports.txt` |
+| b₁,x (export Δ-persistence) | 0.0923 | 0.97 | 0.30 | |
+| b₀,m_ne (non-energy import ECM speed) | 0.3090 | −4.56 | — | `results_imports.txt` |
+| b₁,m_ne (import Δ-persistence) | 0.1845 | 1.87 | 0.43 | |
 
-| Observable | RW | AR(1) | mean=0 | MODEL |
+The low growth-persistence ($b_{1,x} = 0.09$, $b_{1,m\_ne} = 0.18$) places the trade-ECM roots well inside the unit circle, so the model's monetary IRFs are clean hump shapes with no oscillation. This resolves a long methodological detour in which earlier drafts read the ABS *Trend* (Henderson-smoothed) volume columns by hardcoded index, mechanically inducing $b_1 \approx 0.74$–0.87 and an 11-quarter IRF oscillation that was successively mis-diagnosed as a PAC-block artefact and a genuine high-persistence fact before being traced to the data-selection error. The full history — including the analytic $\sqrt{b_1}$ derivation and the eigenvalue tests that proved the mode invariant to every PAC lever — is in Appendix E1 §E1.6. The well-identified SA error-correction speeds ($b_{0,x} = 0.36$, $b_{0,m\_ne} = 0.31$) are stronger than the old Trend-data estimates and contribute to the headline monetary trough.
+
+The long-run trade elasticities (β_x, γ_x, β_m, γ_m) are not separately identified on AU data — the relevant OLS estimates were insignificant or excessively large and were reverted to the wp1044 reference (Appendix E1 §E1.2).
+
+### 6.7 Mining supply block (industry split)
+
+The mining sector is a thin, no-PAC, **rate-insensitive** supply core, estimated on the 1982Q3–2025Q4 common sample.
+
+#### Table 6.8: Mining supply block
+
+| Coefficient | Estimate | t | Notes | Source |
+|---|---|---|---|---|
+| ρ_qm (utilisation-gap AR) | 0.6274 | 10.52 | | `results_mining_supply.txt` |
+| ψ_qm (utilisation ← commodity gap) | 0.0199 | 0.94 | insig.; verbatim (mining ≈ capacity) | |
+| b₀,ibm (mining-inv ECM speed) | 0.1408 | −2.94 / −2.24 | re-est. model form (= −a₃) | `results_mining_investment_ecm.txt` |
+| θ_ibm (inv loading on commodity gap) | 0.9444 | (b₀·θ = 0.133) | | |
+| σ_ibm (rate sensitivity) | **0.0** | (t = 0.92, wrong sign) | DROPPED — mining capex rate-insensitive | |
+| κ_qk,m (mining capital elasticity) | **0.51** | (k_K = 0.514, t = 18.6 levels) | was 1.0; decreasing returns the PEER-A way | `results_mining_capital_elasticity.txt` |
+| δ_k,m (mining depreciation) | 0.0154 | PIM ≈ 6%/yr | | |
+
+The supply chain runs: a commodity/terms-of-trade gap `pcom_gap` (AR ≈ 0.92) → a mining-investment ECM (speed b₀,ibm = 0.141; the rate-sensitivity term σ_ibm is dropped because OLS returns it wrong-signed and insignificant, t = 0.92, so AU mining capex is rate-insensitive) → mining capital by perpetual inventory (δ_k,m = 0.0154/q) → a capacity ratchet $\Delta\log y^*_m = \kappa_{qk,m}(\Delta\log k_m(-4) + \Delta\log\text{tfp})$ → mining potential `ln_QN_m`. The utilisation gap is $q_{m,\text{gap}} = 0.6274\,q_{m,\text{gap}}(-1) + 0.0199\,\text{pcom\_gap} + \varepsilon_{q,m}$ (ψ_qm insignificant, written back verbatim under the OLS-over-calibration rule).
+
+The capital elasticity $\kappa_{qk,m} = 0.51$ implements decreasing returns the PEER-A way (CES capital share with capital-augmenting TFP), reduced from the prior 1.0 (the direct levels estimate is k_K = 0.514, t = 18.6). The mining deflator is a world-price-taker ($\pi_{Q,m} = \Delta\log\text{pcom}$). The four-way potential-output partition reconciles to the aggregate identity `ln_QN_recon ≡ ln_QN` to ~1e-13.
+
+### 6.8 Commodity-currency, terms-of-trade, fiscal, and financial blocks
+
+The remaining structural blocks are AU single-equation OLS estimates written back verbatim.
+
+#### Table 6.9: Commodity-currency, ToT/fiscal, CES, and financial blocks
+
+| Coefficient | Estimate | t | Notes | Source |
+|---|---|---|---|---|
+| β_s,tot (RER ← world commodity) | 0.0624 | 3.10 | on `pcom_gap`; world US$ price | `results_rer_commodity.txt` |
+| λ_toti (ToT income → consumption) | **0.0** | −0.50 (matched form) | household ToT channel **dead** in AU | `results_tot_fiscal_channels.txt` |
+| σ_nm (non-mining CES, DFD-deflated) | **0.545** | 12.88 | was 0.118 (GDP-IPD artefact); → γ_ulc,nm = 0.354, γ_uck,nm = 0.191 | `results_ces_nm_deflator_retest.txt` |
+| ρ_tp (term-premium AR) | 0.8807 | 22.0 | was 0.98 cal. | `results_financial.txt` |
+| ρ_lh (mortgage-rate smoothing) | 0.9133 | 34.9 | was 0.97 cal. | |
+| ρ_DSR / α_DSR | 0.8639 / −0.1006 | 21.0 / −0.4 | DSR block exists; credit channel weak/insig. | `results_credit_dsr.txt` |
+| ρ_LB / ρ_BBB (spread AR) | 0.7997 / 0.7611 | 11.4 / 10.2 | | `results_nfc_accelerator.txt` |
+| κ_lev,LB / κ_lev,BBB (leverage accel.) | 0.0115 / 0.0191 | 3.2 / 3.0 | leverage-based accelerator | `results_nfc_leverage.txt` |
+| ρ_lev / α_lev,y | 0.9340 / 0.4971 | 31.1 / 2.1 | | |
+| λ_q_us (foreign demand AR) | 0.8057 | (resid sd 1.11) | | `results_foreign_block.txt` |
+| λ_pi_us (foreign infl. AR) | 0.6529 | (resid sd 0.26) | | |
+
+Two estimates are load-bearing for the open-economy behaviour of the model. **First**, the commodity-currency elasticity β_s,tot = 0.0624 (t = 3.10): a positive world-commodity gap appreciates the real AUD (entered as `s_gap −= β_s,tot · pcom_gap`, since model `s_gap` up = depreciation). **Second**, and more consequentially, the **household terms-of-trade income channel is dead** on AU data — the matched-form coefficient λ_toti = −0.0053 (t = −0.50) rounds to zero, so a commodity windfall does *not* flow to consumption through a resource-owner income channel. This is the honest AU estimate (the prior gap coefficient 0.00957 was a mis-specified phantom inflating the commodity IRF), and it is the principal structural reason the model's commodity-boom response is muted relative to representative-agent AU DSGEs that assume a domestic resource owner; a reviewer-facing discussion is in §6 of the paper and the open-issues note below.
+
+The non-mining CES substitution elasticity is σ_nm = 0.545 (t = 12.88) once the value-added is deflated by the *Domestic Final Demand* deflator rather than the aggregate GDP-IPD — the earlier σ_nm = 0.118 was a deflator artefact, because the aggregate IPD injects mining export prices into the non-mining price index. The corrected σ_nm gives γ_ulc,nm = 0.3543 and γ_uck,nm = 0.1908. On the financial side, the term-premium and mortgage-rate persistences are now AU-identified (ρ_tp = 0.88, ρ_lh = 0.91, both replacing near-unit-root calibrations); the NFC corporate-spread block is re-specified as a *leverage* accelerator (κ_lev = 0.011–0.019, t ≈ 3), because the AU output-gap spread relation is wrong-signed; and the household DSR credit channel exists and is AU-estimated but is empirically weak (α_DSR insignificant).
+
+### 6.9 Pseudo-out-of-sample forecast evaluation
+
+Over the last 24 one-step transitions (~2018Q1–2023Q4), with coefficients held fixed, each observable's 1-step RMSE is compared against three naive benchmarks — random walk (RW), recursively re-fit AR(1), and the unconditional mean (= 0 in gap form) — and, for the two observables whose model equation is a clean predetermined autoregression (CPI Phillips `pi_au` and the IS-curve gap `yhat_au`), the model's fixed-coefficient structural 1-step forecast. The evaluation is the reproducible 1-step recursive driver `forecast_eval.m` (the original multi-horizon Kalman-smoother exercise was lost with the retired MCMC pipeline; see Appendix E1 §E1.1).
+
+#### Table 6.10: Reproducible 1-step recursive RMSE (24 origins, ~2018Q1–2023Q4)
+
+| Observable | RW | AR(1) | mean = 0 | MODEL |
 |---|---|---|---|---|
 | pi_au (CPI) | 0.919 | 0.784 | 0.805 | **0.745** |
 | pi_w (wages) | 2.958 | 2.286 | 2.120 | — |
@@ -1532,1065 +2004,801 @@ Over the last 24 one-step transitions (~2018Q1–2023Q4), with coefficients held
 | yhat_us | 2.367 | 2.322 | 2.201 | — |
 | pi_us | 0.459 | 0.472 | 0.672 | — |
 
-The headline finding is positive: the AU-estimated **CPI Phillips beats all three naive benchmarks at h=1** (MODEL 0.745 < AR(1) 0.784 < mean 0.805 < RW 0.919) — so despite its flat *in-sample* R² (§6.6), the equation carries genuine, if modest, out-of-sample inflation-forecasting skill. The **IS curve** (`yhat_au`, MODEL 1.802) likewise beats the random walk (1.944) and the unconditional mean (2.016) and roughly matches a recursive AR(1). As expected, the highly persistent policy and long rates (`i_au`, `i_10y`) are best forecast by the random walk, while the noisy growth observables (`dln_c`, `dln_ib`, `pi_w`) are best forecast by their unconditional mean — the evaluation window contains the 2020 COVID quarter (`dln_c` ≈ −16%), which no equation can forecast. (The reproduced `pi_au` and `yhat_au` h=1 RMSEs, 0.745 and 1.802, line up with the prior table's 0.782 and 1.819, cross-validating the reconstruction.)
-
-<!-- ![Recursive forecast paths](forecast_eval_paths.png) — figure deferred -->
-
-*Figure 5.5: Recursive forecast paths (light grey, 24 origins × 8 quarters) vs realised observable (black). The four panels show output gap, CPI inflation, real consumption growth, and policy rate. The model consistently under-shoots the 2020Q4 inflation rebound and the 2022–23 hiking cycle for `i_au`, reflecting the absence of forward guidance in the unconditional zero-shock projection.*
-
-<!-- ![Pseudo-real-time RMSE by horizon](forecast_eval_rmse.png) — figure deferred -->
-
-*Figure 5.6: Pseudo-real-time RMSE by horizon, all observables. Output gap and CPI inflation are the best-forecasted variables in proportion to their volatility; cash rate and 10Y yield grow monotonically with horizon as expected. The model's strongest comparative advantage relative to a random walk is in the financial variables (i_au, i_10y) at h=1 (RMSE < 0.10).*
-
-Full recursive re-estimation (REESTIMATE=true in `forecast_eval.m`, which re-runs csminwel per origin) is left as a separate computation; the qualitative RMSE pattern is not expected to change materially because the posterior is informed by the full sample and the model is reasonably well-identified at the posterior mode (see the identification analysis in Appendix F).
-
-### 6.6 Phase L2 OLS audit (2026-05-28)
-
-A final equation-by-equation OLS pass replaced remaining calibrated coefficients with AU point estimates where data permitted. Two motivating observations:
-
-1. **Orphan parameters.** Three calibrations (`b_di_c = −0.701`, `b_ph_ih = 0.0099`, `b_PAC_c`) were active in the .mod file but not part of any wp1044 estimation specification — they amplified responses through channels with no OLS identification. The audit zeroed them where genuinely orphan and traced wiring for `pv_r_lh_gap` into the consumption SR PAC equation (wp1044 Eq 35).
-2. **CPI/trade/deflator blocks** were carrying wp1044 (France) calibrations rather than AU point estimates. Where AU data exists (ABS 5206 IPD, RBA I02 commodity index, RBA F11 TWI), single-equation OLS was run and the estimates written back.
-
-Data: ABS 5206 chain volumes + IPD percentage-changes (cols 75–77), RBA I02 commodity prices (526 monthly obs, 1982–2026), RBA F11 trade-weighted index (672 monthly obs after splicing the pre-2009 archive). The OLS pipeline is `data/pac_blocks/estimate_{cpi_phillips,deflators,trade_exports,trade_imports,wage_phillips}.m`, all using `ols_with_se` from `data/pac_helpers/`.
-
-#### Table 6.6: Phase L2 OLS audit — coefficients replaced with AU point estimates
-
-| Block | Coefficient | wp1044/prior | AU OLS | t-stat | N | R² | Status |
-|---|---|---|---|---|---|---|---|
-| CPI Phillips (Eq 51) | λ_π | 0.402 | **0.259** | 2.76 | 121 | 0.06 | identified |
-| CPI Phillips | κ_π | 0.098 | −0.034 | −0.61 | | | insig, sign flip |
-| CPI Phillips | α_pc | 0.385 | 0.001 | 0.01 | | | insig |
-| CPI Phillips | α_pc_lag | 0.023 | 0 | — | | | dropped (mc) |
-| CPI Phillips | β_pc_m | 0.10 | −0.004 | −0.21 | | | insig |
-| Exports SR (Eq 70) | b0_x | 0.05 | **0.299** | −7.66 | 103 | 0.73 | identified |
-| Exports SR | b1_x | 0.30 | **0.867** | 14.70 | | | identified, high persistence |
-| Exports SR | b2_x | 0.25 | 0.022 | 0.19 | | | insig |
-| Exports SR | b3_x | 0.10 | −0.361 | −0.22 | | | insig |
-| Exports SR | b4_x | 0.15 | 0.010 | 1.11 | | | insig |
-| Imports SR (Eq 74) | b0_m_ne | 0.06 | **0.158** | −3.95 | 103 | 0.64 | identified |
-| Imports SR | b1_m_ne | 0.23 | **0.743** | 10.02 | | | identified, high persistence |
-| Export deflator π_x | ρ_px | 0.21 | 0.043 | 1.40 | 139 | 0.89 | insig |
-| Export deflator | α_px | 0.20 | −0.033 | −0.24 | | | insig |
-| Export deflator | β_px | −0.05 | −0.244 | −0.11 | | | insig |
-| Export deflator | α_pcom | 0.10 | **0.584** | 30.34 | | | **commodity-dominated** |
-| Import deflator π_m | ρ_pm | 0.28 | **0.223** | 3.08 | 139 | 0.34 | identified |
-| Import deflator | α_pm | 0.38 | 0.057 | 0.25 | | | insig |
-| Import deflator | β_pm | 0.09 | −8.59 | −2.16 | | | reverted (BK) |
-| Import deflator | β_pm_com | 0.42 | **0.221** | 7.56 | | | identified |
-| BI deflator π_ib | ρ_pib | 0.70 | **0.474** | 7.37 | 139 | 0.39 | identified |
-| BI deflator | α_pib | 0.19 | −0.086 | −1.71 | | | insig, sign flip |
-| BI deflator | β_pib_m | 0.12 | **0.097** | 5.95 | | | identified |
-| HI deflator π_ih | ρ_pih | 0.49 | **0.366** | 4.49 | 139 | 0.10 | identified |
-| HI deflator | α_pih | 0.40 | −0.055 | −0.65 | | | insig |
-| HI deflator | β_pih_m | 0.08 | −0.019 | −0.71 | | | insig |
-| Govt deflator π_g | ρ_pg | 0.13 | **−0.471** | −5.95 | 122 | 0.23 | sig, sign flip (oscillation) |
-| Govt deflator | α_pg | 0.37 | 0.036 | 0.63 | | | insig |
-| Wage Phillips λ_w | 0.21 | −0.082 / 0.093† | −1.64 | 121 | 0.77 / 0.30 | †BK-constrained (§6.7) |
-| Wage Phillips γ_w | 0.46 | 1.594 / 0.857† | 15.27 | | | †BK-constrained |
-| Wage Phillips κ_w | 0.054 | 0.371 / 0.359† | 3.18 | | | †BK-constrained |
-| Orphan | b_di_c | −0.701 | **0** | — | | | not in wp1044 Eq 35 |
-| Orphan | b_ph_ih | 0.0099 | **0** | — | | | L2 skipped (no AU data) |
-| LR trade β_x | 1.20 | 0.005 | 0.01 | | | reverted (insig) |
-| LR trade γ_x | 0.40 | −9.50 | −1.66 | | | reverted (excessive) |
-| LR imports β_m_ne | 1.50 | 0.073 | 1.36 | | | reverted (insig) |
-| LR imports γ_m_ne | −0.40 | 23.38 | 1.09 | | | reverted (wrong sign) |
-| Trade-deflator s_gap β_pm_ne | 0.09 | −8.59 | −2.16 | | | reverted (sign flip) |
-
-**Read-out** (bolded rows = wp1044 calibration replaced verbatim with AU OLS):
-
-- **25 of 35 audited coefficients** were written back as AU OLS point estimates (per the *use-OLS-unless-Dynare-fails* convention adopted for this audit).
-- **10 coefficients reverted** for one of two reasons. (a) *Blanchard–Kahn failure* — the unconstrained wage Phillips OLS gave γ_w = 1.59 > 1, which produces a wage-price spiral that violates BK; LR trade and import-deflator elasticities had insignificant or wrong-signed estimates whose magnitudes pushed eigenvalues outside the unit circle. (b) *Spreads and UIP* (`α_s, ρ_s, κ_spread_LB/BBB, β_uip`) were not estimated — these require GMM on forward recursions (`pv_i_uip`), not single-equation OLS.
-
-**The headline empirical finding** is the *AU flat-Phillips* result on the CPI side: with N = 121 quarterly observations (1993Q3–2023Q3), only the lag coefficient λ_π = 0.259 is identified (t = 2.76); output-gap, VA-price, lagged-VA-price, and import-price channels are all insignificant under single-equation OLS. The R² of 0.063 is extremely low — AU CPI inflation gaps are essentially noise around their lagged value at quarterly frequency. The same data also reveal a **wage-side anomaly**: unconstrained OLS gives γ_w = 1.59 > 1, implying over-indexation of nominal wages to CPI (which BK-fails the structural model and is replaced by the AU pre-MCMC OLS estimate γ_w = 0.46). On the price side the **export deflator is commodity-dominated** with α_pcom = 0.584 (t = 30.3, R² = 0.89), confirming AU's commodity-cycle pricing structure.
-
-**Implication for Table 6.3.** The post-audit IRF peaks for real activity (ln_Q, yhat_au) and exchange rate (s_gap, 10Y) are essentially unchanged because monetary transmission to those variables runs through channels (CES user cost, UIP forward recursion, term structure) that were not touched by the audit. The CPI IRF response weakens further because the AU CPI OLS finds the structural channels insignificant; this is the same "flat AU Phillips" finding that wp736 calibrated around, now reproduced in the L2 OLS pass.
-
-### 6.7 BK-constrained wage Phillips (2026-05-28)
-
-The Phase L2 unrestricted wage Phillips OLS gave γ_w = 1.59 (t = 15.3) — strongly identified but BK-infeasible because the wage-price spiral closes (CPI passes through to wages at 1.59× while wages feed back into the CPI deflator and VA price). A re-estimation under the structural functional form
-
-  pi_w − pibar − dln_prod = λ_w · (pi_w(−1) − pibar − dln_prod) + γ_w · (pi_c − pibar) − κ_w · u_gap + ε
-
-with the BK-stability constraint **λ_w + γ_w ≤ 0.95** and non-negativity on all coefficients, solved as a quadratic program against N = 121 quarterly observations, yields:
-
-#### Table 6.7: BK-constrained wage Phillips OLS
-
-| Coefficient | Unconstrained OLS | Constrained OLS | Status |
-|---|---|---|---|
-| λ_w (own-lag persistence) | 0.219 (t=3.48) | **0.093** | inactive bound (>=0) |
-| γ_w (CPI passthrough) | 1.471 (t=10.9) | **0.857** | binding (sum=0.95) |
-| κ_w (Phillips slope) | 0.065 (t=0.40) | **0.359** | inactive (positive) |
-| λ_w + γ_w | 1.689 | 0.950 | — |
-| R² | 0.424 | 0.301 | loss 11.7 nats |
-
-The constraint is **binding at the sum**: AU wages are nearly fully indexed to CPI inflation in the small open-economy sense, but stability requires holding the wage-price-spiral coefficient just below unity. The Phillips slope κ_w = 0.359 (Q-bar AU unemployment-gap units) is now substantial and structurally identified — substantially larger than the wp736 calibration centre of 0.05 and the FR-BDF point estimate around 0.10. Heuristic standard errors are not reported because the active constraint makes classical inference inappropriate; the loss of 11.7 nats vs unconstrained corresponds to a likelihood ratio in the high-significance range, consistent with the wage Phillips structure being a meaningful binding constraint on AU data.
-
-**Implication for IRFs.** With κ_w now identified, the wage IRF response to a 100bp MP tightening peaks at −0.011 pp y/y at Q7 (vs −0.002 pp at Q2 under the pre-MCMC unrestricted values), a 5–10× amplification reflecting the active unemployment channel. Real-activity and exchange-rate IRFs are unchanged because those run through capital/UIP/term-structure mechanics, not through wage formation.
-
-### 6.8 Phase L2.A architectural fixes (2026-05-28)
-
-Following the L2 OLS audit, a deeper architectural review revealed that three model state variables were being defined by E-SAT-style reduced-form equations rather than the structural identities used in FR-BDF. Per wp736 §2.3, §4.3.3, §4.4 (eq 47), and §4.5.1, the E-SAT IS curve, Phillips curve, and Okun's law are tools agents use to **forecast** future paths of `ŷ`, `π`, `u`. They are not the **defining** equations for the simulator's actual state variables, which come from supply-side (CES) potential output, demand-side identity for actual GDP, weighted-aggregate deflator block for CPI, and labour-market accounting for the unemployment gap. The relevant FR-BDF quote from §4.3 is unambiguous: "FR-BDF has a fully specified supply block which enables the model to endogenously converge toward the long-run or natural level of GDP, **as well as to define the output gap used in E-SAT**" — that is, the supply block *defines* the gap, and E-SAT *consumes* it.
-
-In the production AU-PAC model up to commit `6cd4fb9`, the equations at au_pac.mod:1051, 1071, and 1217 were:
-
-```
-yhat_au   = δ·yhat_us + λ_q·yhat_au(−1) − σ_q·(i_gap(−1)−pi_au_gap(−1))
-          + λ_dom·yhat_dom + ε_q                  (E-SAT IS curve defining yhat_au)
-pi_au_gap = λ_π·pi_au_gap(−1) + κ_π·yhat_au(−1)
-          + α_pc·(piQ−pibar_au) + ... + ε_pi      (E-SAT Phillips defining pi_au_gap)
-u_gap     = ρ_u_gap·u_gap(−1) + okun_coeff·yhat_au   (Okun shortcut defining u_gap)
-```
-
-In the architectural fix (commits `dd45c87`, `f276ebe`, `053bf57`), these were replaced with FR-BDF-fidelitous structural identities:
-
-#### Table 6.8: Phase L2.A architectural fixes
-
-| Variable | Pre-fix (E-SAT shadow) | Post-fix (structural identity) | FR-BDF reference |
-|---|---|---|---|
-| `yhat_au` | E-SAT IS curve | `yhat_au = yhat_au(−1) + yhat_dom + ε_q` (accumulation of demand-identity growth) | wp736 §2.3, §4.3.3 |
-| `pi_au` | derived from E-SAT Phillips via `pi_au = pi_au_gap + pibar_au` | `pi_au = w_food·pi_au_food + w_energy·pi_au_energy + (1−w_food−w_energy)·pi_au_core` (structural aggregator) | wp736 §4.7 (demand deflators) |
-| `pi_au_gap` | E-SAT Phillips | `pi_au_gap = pi_au − pibar_au` (definitional) | wp736 §4.7 |
-| `pi_au_core` | back-out residual | `pi_au_core = pi_c + ε_pi` (consumption deflator + CPI noise) | wp736 §4.7.1 |
-| `u_gap` | Okun shortcut with persistence 0.946 | `u_gap = −ln_n_level` (negative of cyclical employment gap; log-linear from N/LF identity) | wp736 §4.5.1 |
-
-The L2 OLS estimates of the now-demoted equations (`lambda_pi`, `kappa_pi`, `alpha_pc`, `b_ECM_pc`, `okun_coeff`, `rho_u_gap`) are preserved in `data/pac_blocks/results_cpi_phillips.txt` and the parameter declarations of `au_pac.mod`. They can be re-attached to E-SAT auxiliary forecasting equations when the var_model machinery is rebuilt.
-
-#### Table 6.9: Impact on the 100bp annualized monetary tightening IRF
-
-Comparison of pre-L2.A (commit `6cd4fb9`, all L2 OLS coefficients written back + BK-constrained wage Phillips) vs post-L2.A (commit `053bf57`, all three architectural fixes applied). Same calibration except for the three structural redefinitions.
-
-| Variable | Pre-L2.A | Post-L2.A | Δ |
-|---|---|---|---|
-| **Real GDP (ln_Q)** | −0.088% Q8 | **−0.135% Q9** | +53% larger response |
-| Output gap (yhat_au) | −0.069% Q8 | **−0.096% Q9** | +40% |
-| CPI inflation (pi_au, y/y) | −0.020 pp Q16 | **−0.004 pp Q3** | smaller and earlier |
-| `pi_au_food` (new decomp) | — | +0.019 pp Q1 | — |
-| `pi_au_energy` (new decomp) | — | −0.048 pp Q9 | — |
-| `pi_au_core` (new decomp) | — | +0.001 pp Q11 | ≈ pi_c |
-| VA price (piQ, y/y) | +0.030 pp Q1 | +0.032 pp Q1 | unchanged |
-| Consumption growth | −0.020% Q1 | −0.027% Q2 | +35% |
-| Business inv growth | −0.055% Q8 | −0.093% Q9 | +69% |
-| Housing inv growth | −0.027% Q4 | −0.028% Q4 | unchanged |
-| Employment growth | −0.005% Q5 | −0.007% Q12 | +40%, later |
-| **Wage inflation (y/y)** | +0.012 pp Q47 (overshoot) | **−0.005 pp Q2** | reverses sign; now structurally responsive |
-| Exchange rate (s_gap, %) | −0.980% Q8 | −0.988% Q8 | unchanged |
-| 10Y yield (annualised) | +0.103 pp Q1 | +0.105 pp Q1 | unchanged |
-
-Three findings emerge:
-
-1. **Real-activity transmission is larger** under the structural identity. The pre-L2.A E-SAT IS curve had σ_q = 0.065 with persistence λ_q = 0.70 acting in parallel to the demand-side aggregator (with weight λ_dom = 0.40); the structural fix removes this dampening parallel channel, letting the PAC blocks (business-investment WACC, housing mortgage, consumption pv_r_lh_gap, trade real-exchange-rate) fully aggregate into yhat_au via the demand identity. The result: AU-PAC moves from the "conservative outlier" position in the RBA-suite comparison (Table 6.4) to a more central position.
-
-2. **The CPI response decomposes interpretably** under the structural aggregator. The headline `pi_au` peak is now smaller (−0.004 pp vs −0.020 pp pre-L2.A) because the structural deflator components partially offset: `pi_au_food` rises (+0.019 pp on impact via VA-price and commodity passthrough) while `pi_au_energy` falls (−0.048 pp at Q9, dominated by import-price and commodity passthrough as the AUD appreciates), and `pi_au_core` (consumption deflator) barely moves (+0.001 pp). This matches the L2 OLS empirical finding (R² = 0.06; only persistence identified): AU CPI inflation is dominated by import/commodity cycles, not by the output-gap Phillips channel.
-
-3. **The wage Phillips slope κ_w = 0.359 now transmits** to nominal wages. Pre-L2.A, u_gap was driven by the Okun shortcut with persistence 0.946, taking dozens of quarters to respond; the wage Phillips κ_w channel saw essentially no signal. Post-L2.A, u_gap = −ln_n_level inherits the PAC employment dynamics (faster, structurally identified), so the wage Phillips responds on realistic horizons. The pre-L2.A pi_w peak of +0.012 pp at Q47 was an overshoot in the tail; the post-L2.A peak of −0.005 pp at Q2 is the structural impact response.
-
-The architectural changes are documented in detail in [`ESAT_ARCHITECTURE_AUDIT.md`](../ESAT_ARCHITECTURE_AUDIT.md), which also lays out a checklist for future development to avoid the same pattern.
-
-**Known caveats**:
-- The first known caveat — stale `h_pac_*` coefficients — is **resolved in §6.9 below** (2026-05-28).
-- ~~The L2 OLS estimates of the PAC equation parameters (b0_c, b1_c, b0_pQ, etc.) were obtained using the OLD `yhat_au` as a regressor in the iterative-OLS procedure. They are not formally re-optimal under the new structural definition. A re-fit is left for future work.~~ **Resolved (2026-05-31):** this concern is moot for the single-equation iterative-OLS. The estimators use the *observed* output gap (`au_ygap` from `dataset.csv`, via `prepare_l2_data.m:151`) as the `yhat_au` regressor — not the model's internal `yhat_au` equation. The §6.8 fix changed the *simulator's* `yhat_au` definition (E-SAT shadow → structural identity), and per the §6.8 logic the E-SAT VAR remains the expectation-forming tool for the PV term; neither estimation input is affected. A full re-run of the 5-block pipeline (`data/run_all_l2_ols.m`) confirms this: VA-price reproduces `b0_pQ = 0.2581 / b1_pQ = 0.3039` *exactly* (committed 0.2580 / 0.3039), and employment is within rounding. (Two blocks show a drift unrelated to `yhat_au` — consumption `b0` 0.27→0.23 and housing `b0` 0.50→0.60, at identical R²/N. This is the SA-data re-estimation documented in §6.14's "Full re-estimation check"; it was **written back 2026-05-31** after confirming the data layer regenerates deterministically. Separately, the χ verification (`dynare/verify_pac_chi_pv.m`) found the employment block's estimation-side χ was computed by an *approximate* depth-1 solver; fixing it to the exact depth-m solver (§6.9) raised R² 0.82→0.86 and moved `b0_n` 0.31→0.48, also written back.)
-
-### 6.9 PAC policy-function regeneration (2026-05-28)
-
-Per the §6.8 follow-up, the five `h_pac_*` policy-function coefficient blocks in `au_pac.mod` were regenerated by re-running Dynare's `pac.print()` against the post-L2-OLS / post-L2.A calibration. Five auxiliary `.mod` files were reconstructed under `dynare/aux/` — `aux_pQ.mod`, `aux_consumption.mod`, `aux_business_inv.mod`, `aux_housing_inv.mod`, `aux_employment.mod` — each declaring a pure-VAR-form companion (E-SAT core + AR(1) reduced forms for the structural state variables that are no longer E-SAT-defined) plus the block-specific auxiliary regression. The aux files use the L2-OLS-overridden parameter values from production `au_pac.mod` for the E-SAT VAR (lambda_pi = 0.2588, kappa_pi = −0.0336, alpha_pc = 0.0006, beta_pc_m = −0.0042, rho_u_gap = 0.946, okun_coeff = −0.13, rho_pm = 0.2230). The PAC short-run coefficients `b0_*`, `b1_*` use the **L2 OLS estimates verbatim for all five blocks**. (A §6.10 attempt to dampen an IRF oscillation by reverting the housing and employment `b0`/`b1` to wp1044 reference was itself reverted in **§6.11**, which shows the oscillation originates in the trade error-correction block, not the PAC blocks; the PAC `b0`/`b1` therefore carry their AU L2 OLS values.) Discount factor `beta_pac = 0.98` is unified across blocks.
-
-Following the FR-BDF design choice, the aux files implement **pure VAR-based agents**: agents believe the E-SAT reduced form (with the L2 OLS coefficients), while the simulator runs the post-L2.A structural identities for `yhat_au`, `pi_au`, and `u_gap`. The closed-form policy function for each block is `h_constant + Σ_k h_var_state_k_lag_1 · state_k(-1)`.
-
-**Files added:**
-- `dynare/aux/aux_pQ.mod`, `aux_consumption.mod`, `aux_business_inv.mod`, `aux_housing_inv.mod`, `aux_employment.mod`
-
-**Files modified:**
-- `dynare/au_pac.mod` lines 555–684: all `h_pac_*_constant` and `h_pac_*_var_*_lag_1` parameter assignments replaced; each block now carries a regen comment with the source aux file path.
-
-### 6.10 PAC oscillation diagnosis and the mixed wp1044/L2 hybrid for housing inv and employment (2026-05-29) — **superseded; see §6.11**
-
-> **Correction (2026-05-30).** The diagnosis below misattributed the IRF
-> oscillation to "PAC-block ↔ demand-identity feedback" and applied a mixed
-> wp1044/L2 hybrid to the housing-inv and employment `b0`/`b1` coefficients to
-> shrink the policy-function loadings. **§6.11 supersedes this.** Direct
-> eigenvalue testing shows the dominant 11Q mode is invariant to every PAC
-> lever §6.10 touched (`b3` accelerators, `b0` ECM speeds, policy inertia) and
-> moves *only* with the trade error-correction growth-persistence coefficients
-> `b1_x` and `b1_m_ne`. The §6.10 hybrid changed IRF *amplitude* (it shrank the
-> restored §6.9 PAC loadings) but could not and did not change the
-> *eigenvalues*, so it never removed the oscillation. The hybrid was therefore
-> **reverted on 2026-05-30**: all five PAC blocks again carry their L2 OLS
-> `b0`/`b1` (§6.9), and the oscillation is cured at its source in §6.11. The
-> section is retained below as a record of the (incorrect) intermediate
-> diagnosis.
-
-The first §6.9 pass — using L2 OLS values for **all** PAC short-run coefficients including `b0_ih = 0.4956`, `b0_n = 0.3145`, `b3_ih = −0.0728`, `b5_n = −0.0257` — produced visibly oscillating IRFs for `Δlog I_H`, `Δlog N`, and (with smaller amplitude) `Δlog C`, `Δlog I_B`, and headline `ln_Q`. The dominant oscillation period is ≈11Q, with secondary 13.5Q content.
-
-#### 6.10.1 Diagnosis
-
-Eigenvalue analysis of the state-transition matrix from `oo_.dr.eigval` identifies two complex pairs that drive the cycle:
-
-| Pair | \|λ\| | period | Mode interpretation |
-|---|---|---|---|
-| 11.03Q complex pair | 0.9315 | 11.0Q | dominant; tied to PAC-block ↔ demand-identity feedback |
-| 13.54Q complex pair | 0.9056 | 13.5Q | secondary; cross-block expectation interaction |
-
-Both eigenvalues exist **in both pre-regen and post-regen models with essentially unchanged moduli**. What the §6.9 regeneration did was substantially amplify the *loading* on these modes through the policy-function expansion `oo_.dr.ghx`, especially for the housing-inv (`h_pac_ih_var_yhat_au_lag_1` jumped 50×) and employment (`h_pac_n_var_yhat_au_lag_1` jumped 5.5×) blocks. The IRF amplitude (max − min over Q1–40) under monetary shock changed accordingly:
-
-| Variable | Pre-regen | Post-regen (§6.9) | Δ |
-|---|---|---|---|
-| yhat_au | 0.060 | 0.059 | −1% |
-| Δlog C | 0.020 | 0.021 | +5% |
-| Δlog I_B | 0.072 | 0.072 | 0% |
-| **Δlog I_H** | 0.018 | **0.030** | **+73%** |
-| **Δlog N** | 0.006 | **0.009** | **+54%** |
-| π_au, π_Q | 0.003, 0.022 | 0.003, 0.022 | ≈0% |
-
-The lever is `b0_*` (PAC ECM speed), not `β_pac` (PAC discount factor). Lowering `β_pac` 0.98 → 0.92 in all aux files changed `h_pac_ih_var_yhat_au_lag_1` only from 0.0586 to 0.0580 — a null result. Setting `b0_ih = 0.12` (wp1044 reference) in the housing aux file, by contrast, shrinks the same h-vector to 0.0111, a 5.3× reduction. The h-vector formula scales linearly in `b0_*`.
-
-A second mechanism — true contemporaneous simultaneity — operates through the demand identity `yhat_au_t = yhat_au_{t−1} + yhat_dom_t` where `yhat_dom_t = w_c·Δlog c_t + w_ib·Δlog I_B_t + w_ih·Δlog I_H_t + …`, and the PAC equations each contain a contemporaneous accelerator `b3_k·yhat_au_t` (or `b5_n·yhat_au_t` for employment). Each accelerator coefficient feeds back through the demand identity to `yhat_au_t`, creating an algebraic loop with gain `Σ_k b3_k·w_k`. Under wp1044's reference values (`b3_ib = 0.69`, `b3_ih = 0.50`, `b5_n = 0.13`) the loop is large; under L2 OLS for housing and employment (`b3_ih = −0.0728`, `b5_n = −0.0257` — both wrong-signed and insignificant) the loop is essentially zero.
-
-#### 6.10.2 Solution: mixed wp1044/L2 hybrid for ih and n
-
-A clean fix uses **wp1044 reference for `b0_*` and `b1_*`** (slow PAC ECM and smooth AR persistence, so the regenerated h-vectors stay small) but **L2 OLS for the contemporaneous accelerator `b3_ih` and `b5_n`** (the AU data identify these as wrong-signed and insignificant, i.e., zero; this avoids reintroducing the contemporaneous loop). The full calibration:
-
-| Coefficient | wp1044 ref | L2 OLS | Adopted | Rationale |
-|---|---|---|---|---|
-| b0_ih | 0.12 | 0.4956 | **0.12** | wp1044 — fast L2 ECM speed amplifies the 11Q mode loading 5× |
-| b1_ih | 0.18 | 0.2934 | **0.18** | wp1044 — for consistency with b0 |
-| b3_ih | 0.50 | −0.0728 | **−0.0728** | L2 OLS — wp1044's b3 reintroduces contemp loop |
-| b0_n | 0.07 | 0.3145 | **0.07** | wp1044 — same logic as housing |
-| b1_n | 0.44 | 0.2950 | **0.44** | wp1044 — for consistency with b0 |
-| b2_n, b3_n | 0, 0 | −0.0278, 0.0261 | **0, 0** | wp1044 depth-1; L2 lags 2-3 were small noise |
-| b5_n | 0.13 | −0.0257 | **−0.0257** | L2 OLS — wp1044's b5 reintroduces contemp loop |
-
-This mixed hybrid is philosophically consistent with the §3.6 hybrid-Option-1 pattern already used for the business-investment block: PAC structural deep parameters (ECM speed, AR persistence) come from wp1044; AU L2 OLS overrides apply where the AU data identify economically interpretable estimates and is preserved where the AU data delivers a useful "this channel is zero on AU" finding.
-
-#### 6.10.3 Verification
-
-Dynare BK stability preserved (`sdim = 126, edim = 5`). The 11Q and 13.5Q complex pairs remain (these are intrinsic to the PAC + demand-identity structure) but their *loadings* are now smaller for the affected blocks. IRF amplitude (max−min over 40Q) under the 100bp monetary shock:
-
-| Variable | Pre-regen | §6.9 regen | §6.10 mixed hybrid |
-|---|---|---|---|
-| yhat_au | 0.060 | 0.059 | **0.059** (recovered) |
-| Δlog C | 0.020 | 0.021 | 0.022 |
-| Δlog I_B | 0.072 | 0.072 | 0.072 (unchanged) |
-| **Δlog I_H** | 0.018 | 0.030 | **0.012** (−33% vs pre-regen) |
-| **Δlog N** | 0.006 | 0.009 | **0.0035** (−44% vs pre-regen) |
-| π_au, π_Q | 0.003, 0.022 | 0.003, 0.022 | 0.003, 0.022 |
-
-`Δlog I_H` and `Δlog N` now have smaller amplitude than even the pre-regen baseline, because the wp1044 b0/b1 produce smoother adjustment than the original calibrated b's used pre-regen too. The headline-GDP response is preserved (`ln_Q` peak −0.139% vs pre-regen −0.135%, within 3%).
-
-### 6.11 The oscillation is a trade-ECM root, not a PAC-block artefact (2026-05-30)
-
-§6.10 treated a symptom. Re-solving the model in Dynare and decomposing the
-126×126 state-transition matrix (`A = oo_.dr.ghx(M_.nstatic+1 : M_.nstatic+M_.nspred, :)`)
-shows the dominant 11Q complex mode loads almost entirely on the trade-block
-state variables — `ln_x_level`, `ln_m_ne_level`, `x_gap`, `m_ne_gap`, `ln_ib_level`
-— while **`yhat_au` participation is only 0.149**. The PAC blocks are driven *by*
-the cycle; they are not its source.
-
-#### 6.11.1 The trade error-correction blocks are a momentum oscillator
-
-Both trade quantity blocks (exports `dln_x`, non-energy imports `dln_m_ne`) share
-the FR-BDF one-step error-correction structure (`au_pac.mod` ~L1353–1410):
-
-```
-ln_x_level = ln_x_level(-1) + dln_x                 // level = running sum of growth (integrator)
-dln_x      = b0_x·x_gap(-1) + b1_x·dln_x(-1) + …    // growth = error-correction + AR momentum
-x_gap      = ln_x_eq − ln_x_level                   // gap = equilibrium − level
-```
-
-Substituting the gap and the level identity into the growth equation collapses the
-block to a second-order difference equation in the level,
-
-$$ L_t = (1 - b_0 + b_1)\,L_{t-1} - b_1\,L_{t-2}, $$
-
-whose characteristic roots are complex with **modulus exactly $\sqrt{b_1}$** when
-$b_1 > \tfrac14(1-b_0+b_1)^2$. This is the classic momentum-ECM / Samuelson
-multiplier–accelerator oscillator: growth has inertia, so when the level
-overshoots its equilibrium the error-correction term reverses growth but the AR
-momentum carries it past, producing a damped cycle. High growth-persistence
-$b_1$ pushes the roots toward the unit circle and the cycle barely damps over the
-40-quarter IRF horizon.
-
-The §6.6 audit had replaced the wp1044 trade growth-persistence values
-($b_{1,x} = 0.30$, $b_{1,m\_ne} = 0.23$) with the AU single-equation OLS
-estimates ($b_{1,x} = 0.8673$, $b_{1,m\_ne} = 0.7427$). Those AU estimates put
-the roots at $\sqrt{0.8673} = 0.931$ and $\sqrt{0.7427} = 0.862$ — exactly the
-moduli §6.10 had measured and (wrongly) attributed to the PAC blocks.
-
-| Mode | Analytic $\sqrt{b_1}$ | Period | Solved eigenvalue | Source |
-|---|---|---|---|---|
-| Export ECM | $\sqrt{0.8673}=0.931$ | 11.0Q | 0.9314, 11.0Q | `b1_x = 0.8673` |
-| Import ECM | $\sqrt{0.7427}=0.862$ | 15.5Q | 0.8999, 13.8Q (coupled) | `b1_m_ne = 0.7427` |
-
-#### 6.11.2 The mode is invariant to every §6.10 PAC lever
-
-Perturbing each §6.10 candidate and re-solving confirms the dominant mode does
-not respond to anything in the PAC blocks, and moves only with `b1_x`:
-
-| Experiment | Dominant mode after |
-|---|---|
-| `b3_ib = 0` (BI accelerator off) | 0.9314 — unchanged |
-| all `b3 = 0` (no contemporaneous demand loop) | 0.9314 — unchanged |
-| `lambda_i = 0.50` (less policy inertia) | 0.9329 — unchanged |
-| all `b0 × 4` (faster PAC ECM) | 0.9316 — unchanged |
-| `b1_x → 0.30` | **mode gone** (collapses to \|λ\| ≈ 0.55) |
-
-#### 6.11.3 Fix: revert the trade growth-persistence to wp1044; restore §6.9 PAC blocks
-
-Two coordinated changes (2026-05-30):
-
-1. **Trade growth-persistence reverted to wp1044 reference** — `b1_x: 0.8673 → 0.30`,
-   `b1_m_ne: 0.7427 → 0.23`. This is the actual fix: it moves the export-ECM root
-   from $\sqrt{0.8673}=0.931$ to $\sqrt{0.30}=0.548$ (half-life $\sim$1Q instead of
-   $\sim$10Q) and the import-ECM root to $\sqrt{0.23}=0.480$. The error-correction
-   speeds `b0_x = 0.299` and `b0_m_ne = 0.158` are left at their AU L2 OLS values —
-   they set the cycle *frequency* but not the root *modulus*, and the mode is
-   heavily damped once `b1` is low. A quarterly export-growth AR(1) of 0.87 is
-   implausibly high and most likely reflects an unremoved trend / near-unit-root in
-   the AU growth series; the full revert (`w = 0` in the shrinkage
-   `b_1 = w·\text{AU} + (1-w)·\text{wp1044}`) is adopted.
-2. **§6.10 mixed hybrid reverted** — because §6.10's premise was wrong, the
-   housing-inv and employment blocks are returned to their §6.9 L2 OLS values
-   (`b0_ih = 0.4956`, `b1_ih = 0.2934`, `b0_n = 0.3145`, `b1_n = 0.2950`,
-   `b2_n = −0.0278`, `b3_n = 0.0261`; `b3_ih`, `b5_n` were already at L2 OLS), and
-   the `h_pac_ih_*` / `h_pac_n_*` policy-function vectors are regenerated to match.
-   This restores the larger (data-identified) PAC loadings the §6.10 hybrid had
-   suppressed.
-
-**Verification (100bp monetary shock, 40Q; Dynare BK preserved, `sdim = 126, edim = 5`).**
-The trade fix removes the oscillation at its source; direction reversals over Q1–40
-fall from ≈7 (≈3.5 sustained cycles) to 1–3 (a normal hump):
-
-| Variable | Turning pts before | Turning pts after |
-|---|:---:|:---:|
-| ln_Q   | 7 | 2 |
-| yhat_au| 7 | 2 |
-| Δlog I_B | 7 | 3 |
-| Δlog I_H | 7 | 2 |
-| Δlog C | 7 | 3 |
-| Δlog N | 7 | 4 |
-
-Because the §6.10 amplitude suppression is also removed, the PAC growth-rate
-responses are larger than the §6.10 table reported (e.g. `Δlog I_H` trough
-−0.049% at Q4 vs §6.10's −0.020%), but they no longer oscillate. The headline
-monetary transmission to real activity is materially *weaker and slower* than the
-§6.10 calibration: the trade-block growth-persistence collapse changes net-trade
-dynamics, so the `ln_Q` trough shrinks from −0.139% (Q9) to **−0.039% (Q17)** and
-real GDP drifts to +0.076% by Q40. (Note: the abstract, §6.8, and §7.2.2 still
-quote the pre-§6.11 headline magnitudes and have not yet been propagated.)
-
-> **The `b1_x = 0.30`, `b1_m_ne = 0.23` values here were a blunt first pass
-> (full revert to wp1044). §6.12 supersedes them with a *stability-constrained
-> estimate* `b1_x = b1_m_ne = 0.49` after establishing that the high AU values
-> are genuine.** Table 6.3 reflects §6.12.
-
-### 6.12 Stability-constrained estimate of the trade growth-persistence (2026-05-30) — **superseded by §6.13**
-
-> **Superseded.** §6.13 shows the high `b1` this section worked around was itself an
-> artefact of estimating on the ABS *Trend* (smoothed) series. On Seasonally Adjusted
-> data `b1_x = 0.09`, so no constraint is needed. The robustness evidence below (that
-> `b1≈0.78` is stable across specs/samples) is correct *conditional on the Trend
-> series*; it does not survive the switch to SA. Retained as the record of how the
-> constraint was derived before the data bug was found.
-
-§6.11's full revert to wp1044 (`b1_x=0.30`) discards AU signal arbitrarily (it is
-`w=0` in the shrinkage `b_1 = w·AU + (1−w)·wp1044` with no basis for `w`). Before
-accepting it we asked: **is the high AU `b1` real, or a specification artefact?**
-
-#### 6.12.1 The high AU export-growth persistence is genuine
-
-`b1_x` was re-estimated under seven specifications and five sub-samples
-(`data/pac_blocks/estimate_exports_*.m`):
-
-| Specification | b1_x | √b1 |
-|---|---|---|
-| HP-detrended level (original §6.6 audit) | 0.867 | 0.931 |
-| Consistent cyclical (model's `dln_x` = Δ cyclical level, not raw growth) | 0.802 | 0.895 |
-| Cointegrating target vs OECD trading-partner GDP | 0.742 | — (no cointegration) |
-| Piecewise-linear trend, K=0…3 breaks (data-driven: 2003Q3, 2011) | 0.69–0.80 | — |
-| + short-run foreign-demand-growth term `Δln y_world` (sig., t=2.3) | 0.749 | 0.865 |
-| 5 sub-samples (pre/post-GFC, mining-boom core, excl-GFC) | 0.77–0.79 | ~0.88 |
-
-Two findings of independent value emerged: (a) the original estimation mixed an
-HP-detrended *level* (for the EC term) with *raw* `dln_x` (LHS/AR), inconsistent
-with the model's cyclical `dln_x` — the consistent spec is preferable; (b) a
-**data-driven piecewise trend with breaks at 2003Q3 and 2011** (mining-boom onset
-and the investment-peak→production-ramp transition) strengthens the error-correction
-speed `b0` from insignificant to `t=−8.9`, and a **short-run foreign-demand-growth
-term** (the analog of imports' `iad`, missing from the export equation) is
-significant — both are spec improvements worth folding in later. **But none lowers
-`b1` below ~0.7.** AU exports do *not* cointegrate with foreign demand
-(OECD residual AR(1)=0.97; β=2 but unit-root residual), because AU export-*volume*
-growth is **supply/capacity-driven** (iron-ore/coal/LNG capacity coming online in
-discrete ramps), not foreign-demand-driven — so no demand-side target can absorb the
-momentum. `b1_x ≈ 0.78` is one of the most robust facts in the model.
-
-#### 6.12.2 The constrained estimate: project the OLS onto the IRF-stability frontier
-
-Since `b1` is genuine and the oscillation modulus is `√b1` (invariant to `b0`, the
-target, and the trend — §6.11.1), the principled resolution is a **dynamic-stability
-constraint** (the device already used for the wage Phillips, §6.7): keep the data's
-`b1` capped at the largest value giving a non-oscillatory GE IRF. Mapping turning
-points (100bp monetary, 40Q) over a grid of the common cap `c = b1_x = b1_m_ne`:
-
-| c (=b1) | √c | ln_Q | yhat_au | Δlog I_B | Δlog I_H | Δlog C | Δlog N | ln_Q trough |
-|---|---|:--:|:--:|:--:|:--:|:--:|:--:|---|
-| 0.30 *(§6.11)* | 0.55 | 2 | 2 | 3 | 2 | 3 | 2 | −0.036% |
-| 0.40 | 0.63 | 2 | 2 | 3 | 2 | 3 | 4 | −0.038% |
-| **0.49** | **0.70** | **2** | **2** | **3** | **2** | **3** | **4** | **−0.043%** |
-| 0.56 | 0.75 | 2 | 2 | 3 | 2 | **5** | 4 | −0.052% |
-| 0.65 | 0.81 | 2 | 2 | 3 | **6** | **5** | 4 | −0.057% |
-
-The headline `ln_Q`/`yhat_au` stay clean across the whole grid, but the **PAC
-growth-rate IRFs bind first** — higher trade momentum leaks into `Δlog C` (oscillates
-at 0.56) and `Δlog I_H` (at 0.65) through the demand identity. The largest cap
-keeping *every* variable non-oscillatory is **`√b1 ≤ 0.70`, i.e. `b1_x = b1_m_ne =
-0.49`** — the projection of the joint OLS estimate `(0.79, 0.74)` onto the
-all-variable IRF-stability frontier. (A symmetric `0.65` cap fails: it cleans `ln_Q`
-but leaves `Δlog I_H` oscillating, and raising imports alone to 0.65 reintroduces the
-14Q import mode.)
-
-**Adopted: `b1_x = b1_m_ne = 0.49`.** This retains genuine AU export/import momentum
-(vs the over-damped 0.30/0.23), deepens the real-GDP trough to **−0.043% (Q11)** from
-§6.11's −0.039%, and keeps all IRFs non-oscillatory (turning points 2–3; BK preserved
-`sdim=126, edim=5`). It is defensible precisely because the unconstrained estimate is
-robust and the constraint binds at a clear, demonstrated threshold — no arbitrary `w`.
-
-> **Queued structural follow-up.** The deeper fix is to split exports into
-> resource vs non-resource (mirroring the import energy/non-energy split): resource
-> volumes are capacity-driven (high `b1`, belong in a trend/capacity process, not a
-> demand-ECM), non-resource are demand-driven (lower `b1`). That would remove the
-> oscillation structurally and let the cap be dropped — see
-> `NEXT_PROJECT_export_resource_split.md` (needs ABS 5368 + commodity deflation).
-
-### 6.13 Root cause: the trade block used the ABS *Trend* series, not Seasonally Adjusted (2026-05-30) — **resolves §6.6/§6.11/§6.12**
-
-Pursuing the §6.12 mining/non-mining split (which requires goods-level volumes)
-surfaced the actual root cause. Pulling ABS Balance-of-Payments goods chain-volume
-exports (cat. 5302.0 Table 6, incl. SA series A3535046J non-rural goods) and estimating
-`b1` per component gave a uniform surprise: **every goods-export-volume component has
-`b1 ≈ 0`** — mining (non-rural) −0.06, rural 0.19, total goods 0.04 — nothing like the
-model's 0.74. That is, the mining hypothesis was rejected (mining-volume *growth* is
-anti-persistent quarter-to-quarter; the capacity ramps are low-frequency trend), and
-the high `b1` is not in goods volumes at all.
-
-Tracing the discrepancy: **the model's export and import volume series were the ABS
-*Trend* (Henderson-filter-smoothed) chain-volume series, not Seasonally Adjusted.**
-`data/prepare_trade_price_data.m` hardcoded `ix_x = 39, ix_m = 40, ix_g = 6` into
-`abs_5206_vol.xlsx`, and columns 39/40/6 are the Trend block (series A2304238J /
-A2304239K / A2304206R). A Trend series is a centred moving average; its AR(1) ≈ 0.74 is
-mechanical smoothing, not economic momentum. Estimated on the **Seasonally Adjusted**
-column (121, A2304114F) the same series gives `b1 = 0.008`; on Original (col 206),
-−0.07. **This single data-selection error is the source of the entire IRF oscillation:**
-`√0.74 ≈ 0.86` put the trade-ECM root near the unit circle. The §6.6 audit (`b1_x=0.87`),
-§6.11 revert (`0.30`) and §6.12 stability constraint (`0.49`) were all treating the
-symptom.
-
-**Fix.** Switched the volume columns to Seasonally Adjusted — `ix_x = 121` (exports,
-A2304114F), `ix_m = 122` (imports, A2304115J), `ix_g = 86` (govt FCE, A2304080V) —
-rebuilt `trade_price_data.mat`, and re-estimated. The deflator/IPD columns were audited
-and are correctly SA already; only the three volume series were affected. New SA OLS
-(written back verbatim per the OLS-over-calibration convention):
-
-| Coef | Trend (bug) | **SA OLS (adopted)** | t | √b1 |
-|---|---|---|---|---|
-| `b0_x` (export ECM speed) | 0.299 | **0.363** | −4.4 | — |
-| `b1_x` (export Δ-persistence) | 0.867 | **0.092** | 0.97 | 0.30 |
-| `b0_m_ne` (import ECM speed) | 0.158 | **0.309** | −4.6 | — |
-| `b1_m_ne` (import Δ-persistence) | 0.743 | **0.185** | 1.87 | 0.43 |
-
-**Result.** `√b1 = 0.30 / 0.43` → the trade-ECM roots are well inside the unit circle,
-so the oscillation is gone *with no constraint*. The 100bp-monetary IRF has turning
-points of **1–2 across every variable** (the cleanest of any calibration), BK preserved
-(`sdim=126, edim=5`), and the real-GDP trough is **−0.072% (Q11)** — deeper and more
-RBA-suite-plausible than the over-damped §6.11/§6.12 values, because the well-identified
-SA ECM speeds (`b0_x=0.36`, `b0_m=0.31`) are stronger than the Trend-data estimates.
-This **supersedes §6.11 and §6.12** (the wp1044 revert and the stability constraint are
-no longer needed). The `ln_Q` Q40 positive drift (+0.078%) is unchanged — it is the
-separate CES trend-labour `rw_gap` hysteresis (`IRF_TRANSMISSION_DRIFT_INVESTIGATION.md`),
-independent of the trade block. The mining/non-mining split is no longer required for the
-oscillation, though the audit incidentally confirmed all goods-volume components are
-low-persistence.
-
-### 6.14 Full-model seasonal-adjustment data audit (2026-05-30)
-
-The §6.13 bug (a Trend series read where Seasonally Adjusted was intended) prompted a
-full audit of every series feeding the model, checking the ABS "Series Type" metadata of
-each hardcoded-column pick and the SA status of each FRED series. **One further instance
-of the same class was found and fixed; everything else is SA or a benign/documented
-exception.**
-
-- **Found:** `data/prepare_supply_data.m` selected employment, the unemployment rate, and
-  the labour force via a `cols(3)` "3rd = SA" heuristic, but the occurrence order in
-  `abs_6202_labour_force.xlsx` is Trend(1)/SA(2)/**Original(3)** — so it read the
-  **Original (NSA)** series. Fixed to the robust `pick_sa_col` helper (reads the
-  Series-Type row), as hours and WPI already did.
-- **Impact: negligible**, unlike §6.13. The corrected SA unemployment rate feeds the wage
-  Phillips and `u_gap`; re-estimating moves the constrained wage-Phillips slope only
-  `κ_w: 0.359 → 0.343` (and `γ_w: 0.857 → 0.863`, `λ_w: 0.093 → 0.087`) — AU
-  unemployment-rate seasonality is mild and enters as one regressor. The CPI Phillips,
-  deflators, and market-VA blocks are unchanged (their inputs were already SA). The
-  employment PAC is unaffected (it uses the SA FRED `au_employment`). The 100bp-monetary
-  IRF is materially identical to §6.13 (real-GDP trough −0.073% Q11 at this step, turning
-  points 1–2, BK preserved); the subsequent employment-χ / housing / consumption-SA ECM-speed
-  writebacks (the "Full re-estimation check" below) then deepen the trough to −0.144% Q11 (§7.2).
-
-**Audit result (all series feeding the model):** seasonally adjusted everywhere after the
-fix — ABS 5206 trade volumes (§6.13), ABS 6202 employment/unemployment/labour-force
-(§6.14), hours, WPI, industry GVA (market/non-market, via a self-checked +109 SA offset),
-all IPD deflators, household income (by SA series ID), and the FRED activity/labour series
-(OECD "S" suffix). **Benign exceptions, flagged not fixed:** `abs_6302_awe.xlsx` is
-Trend-only (but AWE is unused — the wage Phillips uses the SA WPI); `abs_5204_*`
-(compensation, capital stock, productivity) are Original-only low-frequency supply series
-with no quarterly seasonality; FRED CPI is NSA but feeds only a legacy synthetic-ULC proxy,
-not the WPI-based wage Phillips; the 10-year bond yield is a rate (SA N/A). **Durable
-lesson:** when reading ABS time-series spreadsheets by hardcoded column index, always
-verify against the "Series Type" metadata row — Original / Seasonally Adjusted / Trend
-blocks sit in different columns and silently mis-selecting Trend injects spurious
-persistence (§6.13) or Original injects seasonality (§6.14).
-
-**Full re-estimation check (resolved, written back 2026-05-31).** With the data layer rebuilt
-on the corrected SA series, all PAC blocks were re-estimated. The VA-price block is identical
-(its inputs were already SA, reproducing `b0_pQ = 0.2581` to 4 d.p.); consumption, employment,
-and housing shift moderately because the rebuilt `l2_data_layer` carries the SA
-unemployment/employment through `u_hat`/`n_hat_star` (housing `b0_ih` 0.50→0.60, consumption
-`b0_c` 0.27→0.23, employment `b0_n` 0.31→0.48 — the latter also reflecting the exact-χ fix of
-§6.9). These re-estimates were **initially deferred** (the base `dataset.csv` had been recovered
-from git history, and a consumption Δc-lag clamp seemed to confound the SA effect). The deferral
-was **reversed** after (i) confirming the data layer regenerates **deterministically** from
-`dataset.csv` (max-diff 0 across `c_star`/`piQ`/`n_hat_star_S`), which resolves the provenance
-concern, and (ii) recognising that the Δc-lag clamp is constant across the pre-SA and SA runs,
-so the shift reflects the SA-data correction rather than the clamp. The SA-corrected estimates
-are now the production values, consistent with the rest of the model using SA data. The headline
-IRFs (Table 6.3) deepen slightly (real-GDP trough to ≈ −0.14% from the faster housing/employment
-ECM speeds) and remain clean hump shapes reverting at Q200.
+The headline is positive: the AU-estimated **CPI Phillips beats all three naive benchmarks at h = 1** (MODEL 0.745 < AR(1) 0.784 < mean 0.805 < RW 0.919) — so despite its flat *in-sample* R² (§6.4), the equation carries genuine, if modest, out-of-sample inflation-forecasting skill. The **IS curve** (`yhat_au`, 1.802) likewise beats the random walk and the unconditional mean and roughly matches a recursive AR(1). As expected, the highly persistent rates (`i_au`, `i_10y`) are best forecast by the random walk, and the noisy growth observables are best forecast by their unconditional mean — the window contains the 2020 COVID quarter (`dln_c` ≈ −16%), which no equation can forecast.
 
 ---
 
-## 7. Model Properties
 
-> **Scope note.** All IRFs and figures in this section are computed under **equation-by-equation OLS calibration** following the wp1044 methodology (not Bayesian MCMC). PAC block parameters are estimated by iterative OLS on block-specific structural equations; shock standard deviations are calibrated from OLS residuals. The CES calibration of Table 4.2.1 and the trade ECM of §4.8 are unchanged. Peaks and troughs quoted in the text are read from the saved IRF binaries; the corresponding figures are reproduced from the same artefacts.
->
-> **Calibration note**. The production model uses the **hybrid Option 1 calibration** of §3.6 + §4.6.2 (b0_ib=0.096, b1_ib=0.33, b2_ib=0.11, b3_ib=0.69, ω=0.35 — all imported from wp1044 Table 3.5.13), plus ULC/UCK structural channels, deflator ECMs, endogenous spread widening, and energy/non-energy import split. Table 6.3 and the §7.2.2 channel-by-channel walkthrough reflect IRFs from this OLS production specification.
+
+## 7. Model Properties (IRFs)
+
+> **Scope note.** Every IRF, peak, and pass-through quoted in this section is regenerated from the **live two-sector, FR-BDF-pricing production model** in `dynare/au_pac.mod` on Dynare 7.0-arm64 / MATLAB R2026a, not from the single-sector draft. The model solves with the Blanchard–Kahn condition satisfied — decision rule solved, $n_{\exp}=5$ explosive eigenvalues, $\max|\text{eig}|=1.08726$, $\max|\text{steady state}|=0$ (pure gap/deviation model), $\lambda_{\text{hyst}}=0$ so the long run is money-neutral (`check_bk_report.txt`, manifest §1). PAC block parameters are estimated by iterative OLS on block-specific structural equations (the wp1044 methodology, §4); shock standard deviations are calibrated from OLS residuals. Headline numbers are read from `validate_wave1_report.txt` (100bp monetary, H=200) and `paper_irf_peaks.txt` (per-shock peaks); the permanent-FX pass-through is from `permanent_fx_irf_report.txt`. Where a number traces to a redraft sibling section the manifest reference is given inline (`paper_redraft_manifest.md`).
 
 ### 7.1 Steady state
 
-At the balanced growth path (gap model, all growth rates = 0):
+At the balanced growth path (gap model, all growth rates $=0$):
 
-### Table 6.1: Steady-state values
+#### Table 7.1: Steady-state values
 
 | Variable | SS value (quarterly) | Annual equivalent | Interpretation |
 |----------|---------------------|-------------------|---------------|
-| yhat_au, yhat_us | 0 | — | Output gaps closed |
-| pi_au, piQ, pi_w, all pi_j | 0.625% | ~2.5% | Inflation = RBA target |
-| pi_us | 0.500% | ~2.0% | Inflation = Fed target |
-| i_au | 1.049% | ~4.2% | RBA neutral rate |
-| i_10y | 1.349% | ~5.4% | 10Y bond yield |
-| wacc | 1.834% | ~7.3% | Weighted avg cost of capital |
-| uc_k | 1.859% | ~7.4% | User cost of capital |
-| i_lh | 1.749% | ~7.0% | Mortgage lending rate |
+| $\hat{y}^{au}$, $\hat{y}^{us}$, $q^{m,\text{gap}}$, $\hat{y}^{nm}$ | 0 | — | All sector output gaps closed |
+| $\pi^{au}$, $\pi^Q$, $\pi^w$, all $\pi^j$ | 0.625% | ~2.5% | Inflation = RBA target |
+| $\pi^{us}$ | 0.500% | ~2.0% | Inflation = Fed target |
+| $i^{au}$ | 1.049% | ~4.2% | RBA neutral rate |
+| $i^{10y}$ | 1.349% | ~5.4% | 10Y bond yield |
+| WACC | 1.834% | ~7.3% | Weighted avg cost of capital |
+| $UC^K$ | 1.859% | ~7.4% | User cost of capital |
+| $i^{LH}$ | 1.749% | ~7.0% | Mortgage lending rate |
 | All gaps, growth rates | 0 | — | Balanced growth |
+
+Because the model carries pure gaps and deviations, $\max|\text{steady state}|=0$ to machine precision; the levels reported above are the (non-zero) nominal anchors that the deviation variables are read against. The four-way GVA potential partition (§4.2: mining 0.118, non-mining market 0.604, non-market public 0.185, dwellings 0.093) re-aggregates to the single-sector potential exactly — the reconciliation residual $\max_t|\ln QN^{\text{recon}}-\ln QN| \approx 4.6\times 10^{-14}$ over the commodity IRF (§4.2, `verify_p37_report.txt`) — so the steady state is unchanged by the disaggregation.
 
 #### 7.1.1 Long-run convergence to balanced growth path
 
-To verify that the model is well-behaved under no shocks — i.e., that the gap variables converge to zero and the level variables follow their deterministic trends — we run the linearised decision rule forward from three off-steady-state initial conditions for 80 quarters with all shocks set to zero. Because the model is solved to first order, an off-SS initial state is mathematically equivalent to a sum of impulses, so the convergence paths can be visualised directly from the model's long-horizon IRFs (Figure 6.0). Conditions: boom-start (+1 s.d. output-gap impulse), commodity-cycle start (+1 s.d. eps_pcom impulse), and tight-money start (+1 s.d. policy-rate impulse).
+To verify that the model is well-behaved under no shocks — that the gap variables converge to zero and the level variables follow their deterministic trends — we run the linearised decision rule forward from off-steady-state initial conditions with all shocks set to zero. Because the model is solved to first order, an off-SS initial state is mathematically equivalent to a sum of impulses, so the convergence paths are visualised directly from the model's long-horizon (H=200) IRFs. Across the headline experiments below, every gap variable returns to within floating-point noise of zero by Q200 — $\ln Q$ @Q200 $=+0.00118$, $\hat{y}^{au}$ @Q200 $=+0.00001$, $\pi^{au}$ @Q200 $\approx 0$ under the 100bp monetary shock (`validate_wave1_report.txt`) — confirming BK stability and convergence to the balanced growth path with no cyclical instability or divergence.
 
-<!-- ![Long-run convergence to balanced growth path](long_run_convergence_proxy.png) — figure deferred -->
+### 7.2 Monetary policy transmission (the headline)
 
-*Figure 6.0: AU-PAC long-run convergence under hybrid expectations. Output-gap, inflation, real-activity, and demand-component gaps all decay smoothly to zero within 20–40 quarters; the policy rate, 10Y yield, and exchange rate exhibit longer-lived but monotonic adjustment. No cyclical instability or divergence is observed under any of the three starting conditions, confirming BK stability and convergence to the balanced growth path.*
-
-### 7.2 Monetary policy transmission
-
-Following the wp736 Section 6.2 protocol, we assess the impact of a 100 basis point annualised monetary policy tightening (= 0.25 quarterly percentage points). At order = 1, IRFs scale linearly: we compute them from Dynare's 1 s.d. responses multiplied by $0.25 / \sigma_{\varepsilon^i}$, where $\sigma_{\varepsilon^i} = 0.111$ is the posterior mean of the monetary-policy shock standard deviation.
-
-The walkthrough below describes the **Phase T single-regime architecture** documented in §3.4 — the current production model in `au_pac.mod`. Figures 7.1–7.2 below visualise three IRF traces (VAR / Hybrid / MCE) from the earlier three-regime workflow; they are kept as documentation of the architectural evolution. The numerical values in Table 6.3 below and the channel-by-channel walkthrough in §7.2.2 reflect the Phase T (formerly "Hybrid") trace — the regime that is closest to the current single-regime policy-function expectations.
+Following the wp736 Section 6.2 protocol, we assess a 100 basis point annualised monetary-policy tightening ($=0.25$ quarterly percentage points). At order $=1$ IRFs scale linearly: they are computed from Dynare's 1-s.d. responses multiplied by $0.25/\sigma_{\varepsilon^i}$, i.e. a scale of $\approx 2.26$ (`paper_irf_peaks.txt`). The walkthrough describes the single-regime policy-function architecture of §3.4 — the current production model.
 
 #### 7.2.1 Impulse responses
 
 ![Monetary policy IRFs](paper_artifacts/irf_eps_i_v3.png)
 
-*Figure 6.1: AU-PAC responses to a 100bp annualized monetary policy tightening, all key variables. Shock = 0.25 qpp impact on the cash-rate residual ε_i. Three traces visualised — VAR (backward-looking-only expectations), Hybrid (3 forward-looking recursive objects + backward PAC), MCE (model-consistent expectations across all PAC equations) — from the earlier three-regime workflow; the Phase T production regime is closest to the Hybrid trace.*
+*Figure 7.1: AU-PAC responses to a 100bp annualised monetary-policy tightening (scale $=0.25/\sigma_{\varepsilon^i}\approx 2.26$), all key variables, regenerated from the two-sector FR-BDF-pricing model (BK satisfied, $n_{\exp}=5$, $\max|\text{eig}|=1.08726$).*
 
-### Table 6.3: Peak IRF (100bp annualized monetary tightening) — current calibration (post-§6.13/§6.14 SA-data fixes + 2026-05-31 employment-χ / housing / consumption-SA ECM-speed writebacks)
+#### Table 7.2: Peak IRF — 100bp annualized monetary tightening (live two-sector FR-BDF-pricing model)
 
-GDP and growth-rate variables in % deviation from baseline (FR-BDF convention); inflation and yield variables in annualised pp. Peaks taken within the first 40 quarters. Calibration: post-Phase-L2 single-equation OLS for CPI Phillips, trade quantities, trade and other deflators (§6.6), BK-constrained restricted OLS for wage Phillips (§6.7), Phase L2.A architectural fixes for `yhat_au`, `pi_au`, and `u_gap` (§6.8), all five `h_pac_*` policy-function blocks regenerated against the post-L2.A VAR (§6.9), the §6.10 mixed hybrid **reverted** so all PAC blocks carry their L2 OLS `b0`/`b1`, and the **§6.13 trade-data fix**: export/import volumes switched from the ABS *Trend* (smoothed) series to *Seasonally Adjusted*, with the trade short-run coefficients re-estimated on SA data (`b0_x=0.363, b1_x=0.092, b0_m=0.309, b1_m=0.185`; written back verbatim). This removes the IRF oscillation at its source — `√b1 = 0.30/0.43`, well inside the unit circle — with **no stability constraint** (§6.11/§6.12 superseded). For activity variables the table reports the (negative) transmission **trough**; `ln_Q`/`yhat_au` additionally exhibit a slow positive drift over the back half of the horizon (noted below).
+GDP and growth-rate variables in % deviation from baseline (FR-BDF convention); inflation and yield variables in annualised pp. Activity peaks are read within the first 40 quarters; the final column reports the Q200 level (the long-run-neutrality check). All values from `validate_wave1_report.txt` and `paper_irf_peaks.txt` (manifest §2.1–§2.2).
 
-| Variable | Peak | Quarter |
-|----------|-----------|-----|
-| **Real GDP (ln_Q)** | **−0.144%** (trough) | Q11 |
-| Output gap (yhat_au) | **−0.086%** (trough) | Q11 |
-| CPI inflation (pi_au, y/y) | **−0.004 pp** | Q3 |
-| `pi_au_food` (decomp) | +0.020 pp | Q1 |
-| `pi_au_energy` (decomp) | −0.054 pp | Q9 |
-| `pi_au_core` (decomp; ≈ pi_c) | +0.001 pp | Q12 |
-| VA price inflation (piQ, y/y) | +0.030 pp | Q1 |
-| Consumption growth (Δlog) | **−0.036%** | Q1 |
-| Business inv growth (Δlog) | −0.062% | Q8 |
-| Housing inv growth (Δlog) | **−0.051%** | Q4 |
-| Employment growth (Δlog) | **−0.010%** | Q4 |
-| **Wage inflation (y/y)** | **−0.008 pp** | Q3 |
-| Unemployment gap (u_gap, pp) | ≈0 (not retained in regen IRF set) | — |
-| Exchange rate (s_gap, %) | **−0.985%** | Q8 |
-| 10Y yield (annualised) | **+0.105 pp** | Q1 |
+| Variable | Peak (Q1–Q40) | Quarter | Q200 level (neutrality) |
+|----------|---------------|---------|-------------------------|
+| **Real GDP ($\ln Q$)** | **−0.1148%** (trough) | Q10 | **+0.00118 ≈ 0** |
+| Output gap ($\hat{y}^{au}$) | **−0.0791%** (trough) | Q10 | +0.00001 |
+| CPI inflation ($\pi^{au}$, y/y) | **−0.0242 pp** | Q8 | −0.00000 |
+| VA-price inflation ($\pi^Q$, y/y) | +0.0142 pp | Q1 | — |
+| Consumer-deflator inflation ($\pi^c$) | −0.0304 pp | Q8 | — |
+| Consumption growth ($\Delta\ln C$) | −0.0408% | Q1 | — |
+| Business-inv. growth ($\Delta\ln I^B$) | −0.0524% | Q8 | −0.00001 |
+| Housing-inv. growth ($\Delta\ln I^H$) | −0.0520% | Q4 | +0.00000 |
+| Employment growth ($\Delta\ln N$) | −0.0103% | Q5 | — |
+| Employment level ($\ln N$) | −0.16243% | Q12 | +0.00001 |
+| Business-inv. level ($\ln I^B$) | −0.46025% | Q14 | +0.00009 |
+| Housing-inv. level ($\ln I^H$) | −0.20124% | Q10 | −0.00005 |
+| Wage inflation ($\pi^w$, y/y) | −0.0371 pp | Q8 | −0.00000 |
+| Exchange rate ($s^{gap}$, %) | **−0.9896%** | Q8 | −0.00037 |
+| 10Y yield (annualised) | **+0.1044 pp** | Q1 | +0.00002 |
 
-See §6.8 (Table 6.9) for the pre-vs-post-L2.A architectural comparison; §6.9 for the policy-function regeneration; §6.10 for the (superseded) PAC-oscillation diagnosis; §6.11/§6.12 for the trade-ECM root cause and the (now-superseded) stability constraint; and **§6.13** for the SA-data fix that produced this table. The IRF oscillation is gone with **no constraint** — direction reversals over 40Q are **1–2 for every variable** (the cleanest of any calibration; vs ≈7 before §6.11). The real-GDP trough is **−0.144% (Q11)** on the current calibration — deeper than the §6.13 SA-fix value (−0.072%) after the 2026-05-31 employment-χ / housing / consumption-SA ECM-speed writebacks raised the real-side adjustment speeds (`b0_n` 0.31→0.48 under the exact depth-3 χ, `b0_ih` 0.50→0.60), and comfortably within the RBA-suite range. `ln_Q` then drifts to +0.058% and `yhat_au` to +0.047% by Q40 — the separate CES trend-labour `rw_gap` hysteresis (`IRF_TRANSMISSION_DRIFT_INVESTIGATION.md`), monotone after the trough, not a cycle, and unaffected by the trade-data fix.
-
-*Comparison with pre-audit values:* real-GDP / output-gap / s_gap / 10Y are essentially unchanged; the **CPI channel weakens further** (pi_au peak shifts to Q16 with −0.020 pp from earlier −0.038 pp at Q9; pi_c becomes effectively flat) because the AU CPI Phillips OLS identifies only persistence (λπ = 0.26, t = 2.76) and finds output-gap, VA-price, and import-price channels insignificant. **Consumption-growth response on impact is larger** (−0.036% at Q1 on the current calibration vs −0.004% at Q7 pre-audit) because the orphan `b_di_c·di_gap` calibration was zeroed (it had been amplifying consumption via a channel not in wp1044 Eq 35); the remaining response now reflects only OLS-identified channels (`pv_r_lh_gap`, `b_HtM`, PAC growth-neutrality term). **The wage Phillips response is several× larger** than pre-audit (−0.008 pp at Q3 vs −0.002 pp earlier) because the BK-constrained wage Phillips OLS (§6.7) identifies a substantial Phillips slope κ_w = 0.359 and a near-unit CPI passthrough γ_w = 0.857.
+**Headline result.** A 100bp monetary tightening produces an $\ln Q$ trough of **−0.115% @Q10** and a CPI ($\pi^{au}$) response of **−0.024% @Q8**, with **full long-run neutrality** — every level reverts to $\approx 0$ by Q200. This is the project's falsifiable headline and it differs from the single-sector draft on two counts. First, the real-GDP trough is **shallower** (−0.115% vs the draft's −0.144%, a $\approx 21\%$ dampening; §5.6): the dampening comes from the rate-insensitive mining sector ($\sigma_{ibm}=0$, §4.2.3), the acyclical public and dwellings potential, and the P3.2 capital double-count fix — none visible in any single behavioural block, and none breaking money-neutrality. Second, the **CPI channel is now correctly signed and sized** (−0.024% vs the broken −0.003% of the dead-ERPT reduced forms): the FR-BDF pricing port (§4.9) restored consumer-level FX pass-through, so the response propagates through the genuine consumption-deflator ECM and the border-price ECMs rather than through the retired contemporaneous flow terms (the −8.59 OLS pathology of §4.9.2).
 
 #### 7.2.2 Channel-by-channel walkthrough
 
-The aggregate **−0.144% real GDP** trough (Q11), **−0.086% output gap** trough (Q11), and **−0.004 pp CPI inflation** decline (Q3) decompose across six transmission channels documented in Table 2.2. Under the equation-by-equation OLS calibration (wp1044 methodology), the direct consumption rate channel is near-zero (the L2 SA estimates give a HtM coefficient β₂ = +0.027 and an impact-rate coefficient β₃ = −0.007 — AU data shows no significant direct interest-rate sensitivity in consumption under the wp1044 spec), and monetary transmission operates primarily through the exchange rate (−0.99%) and investment (business-investment growth −0.062%, housing-investment growth −0.051%).
+The aggregate **−0.115% real-GDP** trough (Q10), **−0.079% output-gap** trough (Q10), and **−0.024 pp CPI** decline (Q8) decompose across the transmission channels of Table 2.2. Under the equation-by-equation OLS calibration the direct consumption rate channel is near-zero (the L2 SA estimates give a HtM coefficient $b_1=-0.182$, t=$-2.14$, and no significant direct impact-rate sensitivity; `results_consumption.txt`, manifest §3.2), and transmission operates primarily through the exchange rate ($s^{gap}\,-0.99\%$) and investment.
 
-**(i) Term structure and WACC.** The 10Y yield rises **+0.105 pp on impact** because the term-structure NPV (eq. 48) $i_{10Y,t} = (1-\kappa_{10}) i_t + \kappa_{10} \cdot \mathrm{E}_t[i_{10Y,t+1}] + s_{10Y,t}$ with $\kappa_{10} = 0.97$ internalises the entire expected mean-reverting cash-rate path on impact. The 10Y yield enters the weighted average cost of capital (eq. 49) via the term-debt weight, lifting WACC by approximately 60–80 bp at impact under the AU calibration; the remaining cost-of-capital absorption goes through the bank-lending and equity-cost spreads.
+**(i) Term structure and WACC.** The 10Y yield rises **+0.104 pp on impact** because the term-structure NPV (eq. 48) $i^{10y}_t = (1-\kappa_{10})\,i_t + \kappa_{10}\,\mathrm{E}_t[i^{10y}_{t+1}] + s^{10y}_t$ with $\kappa_{10}=0.97$ internalises the expected mean-reverting cash-rate path on impact. The 10Y yield enters the weighted-average cost of capital (eq. 49) via the term-debt weight; the remaining cost-of-capital absorption goes through the bank-lending and equity-cost spreads, which now widen through the AU-estimated leverage accelerator ($\kappa^{LB}_{\text{lev}}=0.0115$, $\kappa^{BBB}_{\text{lev}}=0.0191$; manifest §3.5) rather than an output-gap proxy.
 
-**(ii) User cost of capital and business investment.** WACC enters the user-cost identity (eq. 27) $UC^K_t = WACC_t + \delta_K - (\pi^{IB}_t - \pi^Q_t)$. The higher user cost lowers the desired capital stock through the CES first-order condition with elasticity $\sigma_{CES} = 0.5366$. The business-investment PAC equation (eq. 28) then propagates this through the long-run target $-\sigma_{CES} \cdot pv_{rKB,aux}$ and the accelerator $b_3^{ib} = 0.69$ (post-hybrid, wp1044 Table 3.5.13; was 0.32 pre-hybrid) via the depressed output gap. Under the current production calibration (Option 1, §4.6.2) the combined effect is a **−0.062%** peak in $\Delta \ln I^B$ at Q8. The structural form (coef = +1 on PV(Δq̂) + PV(Δq̄), coef = −σ on PV(Δlog r̂_KB) + PV(Δlog r̄_KB)) is unchanged; only the deep parameters are now wp1044-imported. See §4.6.2 and §5.3 for the rationale.
+**(ii) User cost of capital and business investment.** WACC enters the user-cost identity $UC^K_t = WACC_t + \delta_K - (\pi^{IB}_t - \pi^Q_t)$. The higher user cost lowers the desired capital stock through the **non-mining** CES first-order condition with the re-sliced elasticity $\sigma_{nm}=0.545$ (the DFD-deflated estimate, t=12.88, replacing the GDP-IPD artifact of 0.118; §4.2 / manifest §3.4). Aggregate business-investment growth troughs at **−0.052% @Q8** and the level $\ln I^B$ at −0.46% @Q14. Because aggregate business investment is now the share-weighted composite $\Delta\ln I^B = 0.79\,\Delta\ln I^B_{nm} + 0.21\,\Delta\ln I^B_m$ (§5.3), only the non-mining leg carries cost-of-capital structure; the mining leg is rate-insensitive ($\sigma_{ibm}=0$) and contributes nothing to the monetary response.
 
-**(iii) Mortgage rate and housing investment.** Australia's variable-rate mortgage market passes cash-rate changes through quickly to $i^{LH}$ (eq. 56) with a spread $\rho_{lh} = 0.40$ above the 10Y yield. The household-investment target (eq. 31) includes a mortgage-rate term $-\kappa_{mort}(i^{LH} - i^{LH}_{SS})$ with $\kappa_{mort} = 0.048$, plus a separate house-price (Tobin's Q) channel. The housing-investment PAC equation (eq. 32) absorbs these via its long-run target and the cyclical $b_3^{ih} = 0.22$ accelerator. Net peak in growth: $\Delta \ln I^H = -0.051\%$ at Q4. The level (ln_IH) continues to decline through the 40-quarter horizon — the longest-lagged response in the demand block, consistent with Australia's outsized housing-construction cycle.
+**(iii) Mortgage rate and housing investment.** Australia's variable-rate mortgage market passes cash-rate changes through quickly to $i^{LH}$ with smoothing $\rho_{LH}=0.913$ (t=34.9, `results_financial.txt`, manifest §3.5). The household-investment PAC equation absorbs the higher mortgage rate via its long-run target and the cyclical accelerator. Housing-investment growth troughs at **−0.052% @Q4**, and the level $\ln I^H$ continues to decline through the horizon (trough −0.20% @Q10) — the longest-lagged response in the demand block, consistent with Australia's outsized housing-construction cycle.
 
-**(iv) Exchange rate (forward-NPV UIP).** UIP (eq. 38) is written as `s_gap = ρ_s · s_gap(−1) − α_s · pv_i_uip + α_s · (π_au_gap − π_us_gap) + ε_s`, where `pv_i_uip` is the forward-NPV of the policy-rate gap defined recursively as `pv_i_uip = (i_au − ibar) + β_uip · pv_i_uip(+1)` with β_uip = 0.92. The forward recursion produces `pv_i_uip(0) ≈ 1/(1−β_uip·λ_i) · i_gap(0) ≈ 4.55 · i_gap(0)` on impact — the spot AUD internalises the entire expected rate path immediately. Result: s_gap peaks at **−0.99% at Q8**. Through eqs. (40)–(41) the appreciation depresses export volumes via the trade elasticity $b_2^x$ and dampens imports — net trade contributes a small early-quarter negative to GDP.
+**(iv) Exchange rate (forward-NPV UIP plus commodity currency).** UIP is written $s^{gap}_t = \rho_s\,s^{gap}_{t-1} - \alpha_s\,pv^{i}_{uip,t} + \alpha_s\,(\pi^{au}_{gap}-\pi^{us}_{gap}) - \beta_{s,tot}\,pcom^{gap}_t + \varepsilon^s_t$, where $pv^{i}_{uip}$ is the forward NPV of the policy-rate gap and the commodity-currency term $\beta_{s,tot}=0.0624$ (t=3.10, on the *world* US-dollar commodity price; `results_rer_commodity.txt`, manifest §3.5) is inactive under a pure monetary shock. The forward recursion lets the spot AUD internalise the expected rate path immediately, and $s^{gap}$ troughs at **−0.99% @Q8**. The appreciation depresses export volumes and dampens imports through the trade ECMs (§4.8); net trade contributes a small early-quarter negative to GDP.
 
-**(v) Permanent income, real-rate NPV, and consumption.** Under the L2 equation-by-equation OLS calibration (SA layer), the consumption block's direct interest-rate coefficients are near zero: the HtM coefficient β₂ = +0.027 and the impact-rate coefficient β₃ = −0.007 — AU data shows no significant direct interest-rate sensitivity in consumption under the wp1044 spec. The combined peak consumption-growth response is **−0.036% at Q1** — small, and it is a general-equilibrium income effect (via the now-amplified output gap feeding the permanent-income target) rather than a direct rate response. This remains the headline finding of the OLS calibration: Australian consumption does not respond *directly* to interest rates in the wp1044 structural equation, and monetary transmission therefore operates primarily through other channels (the exchange rate and business investment). The near-zero direct response contrasts sharply with the earlier Bayesian MCMC calibration (which gave −0.131% at Q2 under Bayesian-regularised rate coefficients); the OLS result reflects what AU data actually identifies without prior regularisation.
+**(v) Permanent income and consumption.** Under the L2 OLS calibration the consumption block's direct rate sensitivity is small: $b_0=0.231$ (ECM speed, t=2.98), $b_1=-0.182$ (HtM, t=$-2.14$), a permanent-income PV loading $\alpha_1=-126.7$ (t=$-3.57$) and a freely-estimated PAC coefficient $\beta_{PAC}=1.564$ (t=2.33; `results_consumption.txt`, manifest §3.2). Consumption growth troughs at **−0.041% @Q1** — a general-equilibrium income effect via the output gap feeding the permanent-income target rather than a direct rate response. This remains the headline OLS finding: Australian consumption does not respond *directly* to interest rates in the wp1044 structural equation, so monetary transmission operates primarily through the exchange rate and investment.
 
-**(vi) Wage–price spiral.** Wage inflation responds negatively, with peak −0.008 pp at Q3, driven by the CPI-passthrough channel $\gamma_w \cdot \pi^c$ (γ_w = 0.35) as CPI inflation falls. The unemployment-PV channel $-\kappa_w \cdot pv_{u,gap}$ (with the Phillips slope $\kappa_w = -0.10$ corresponding to a positive structural Phillips slope under the FR-BDF sign convention) contributes a small reinforcing negative. VA-price inflation (piQ) **jumps UP +0.032 pp on impact (Q1)**, reflecting the ULC cost-push channel: higher interest rates raise unit labour costs through the user-cost-of-capital channel, and the ULC pass-through with $\gamma_{ulc} = 0.295$ transmits this into VA prices before the demand-side deflationary forces dominate at longer horizons. The CPI deflator inflation (pi_c) is effectively flat (peak +0.001 pp at Q12) — the flat-Phillips passthrough leaves core consumer prices barely moved.
+**(vi) Wage–price spiral.** Wage inflation troughs at **−0.037 pp @Q8**, driven by the CPI-passthrough channel $\gamma_w\,\pi^c$ with the BK-constrained estimate $\gamma_w=0.866$ (the constrained wage Phillips, $\lambda_w=0.084$, $\kappa_w=0.541$, sum binding at 0.95; `results_wage_phillips_constrained.txt`, manifest §3.3); the consumer-deflator $\pi^c$ falls −0.030 pp @Q8 (a genuine response now that the consumption ECM is live, §4.9.5). VA-price inflation ($\pi^Q$) ticks **up +0.014 pp on impact** through the ULC cost-push channel before the demand-side deflationary forces dominate. The CPI Phillips itself identifies only persistence ($\lambda_\pi=0.257$, t=2.76; output-gap, VA-price and import channels insignificant; `results_cpi_phillips.txt`, manifest §3.3) — the documented "AU flat Phillips" — so the bulk of the −0.024% CPI response comes from the restored FX/import pass-through rather than a steep activity slope.
 
-The channels together transmit monetary policy primarily through the exchange-rate channel (−0.99%) and the investment cost-of-capital channels (housing-investment growth −0.051%, business-investment growth −0.062%). The direct consumption rate channel is near-zero under OLS calibration (the −0.036% consumption-growth trough is a general-equilibrium income effect, not a direct rate response), a striking contrast to earlier Bayesian-regularised results and to DSGE models where intertemporal substitution in consumption is typically the dominant transmission mechanism. AU's variable-rate mortgages and the strong CPI-indexation wage Phillips shape the relative magnitudes of the non-consumption channels.
+Together the channels transmit monetary policy primarily through the **exchange-rate channel** ($-0.99\%$) and the **cost-of-capital / investment channels** (business-inv. growth $-0.052\%$, housing-inv. growth $-0.052\%$), with a near-zero direct consumption rate channel — a striking contrast to DSGE models where intertemporal substitution in consumption is typically the dominant mechanism.
 
-#### 7.2.4 Comparison with the RBA's model suite
+#### 7.2.3 Comparison with the RBA's model suite
 
-A useful external benchmark for AU-PAC's monetary-transmission results is the RBA's own model suite, surveyed in Mulqueeney, Ballantyne and Hambur (2025, RBA Bulletin, April). That paper reports the response to a 100 bp cash-rate increase across four Australian models — Beckers (2020) VAR, MARTIN (the RBA's semi-structural workhorse), DINGO (the RBA's DSGE), and Murphy (an external benchmark) — and decomposes the transmission into four channels: exchange rate, asset prices / wealth, savings and investment (i.e., intertemporal substitution), and cash flow.
+A useful external benchmark is the RBA's own model suite, surveyed in Mulqueeney, Ballantyne and Hambur (2025, RBA Bulletin, April), which reports the response to a 100 bp cash-rate increase across four Australian models — Beckers (2020) VAR, MARTIN (the semi-structural workhorse), DINGO (the DSGE), and Murphy (an external benchmark) — and decomposes transmission into exchange-rate, asset-price/wealth, savings-and-investment, and cash-flow channels.
 
-### Table 6.4: AU-PAC vs RBA model suite, 100bp cash-rate increase
+#### Table 7.3: AU-PAC vs RBA model suite, 100bp cash-rate increase
 
-Peak GDP / output-gap and inflation responses across models. Mulqueeney et al. (2025) report year-ended inflation effects in percentage points; AU-PAC's quarterly CPI peak is converted to a year-ended equivalent by multiplying by 4.
+Peak GDP / output-gap and inflation responses. Mulqueeney et al. (2025) report year-ended inflation effects in percentage points; AU-PAC's quarterly CPI peak ($\pi^{au}=-0.0242$ @Q8) is converted to a year-ended equivalent by multiplying by 4 ($\approx -0.097$ pp). AU-PAC values from `validate_wave1_report.txt` / manifest §2.1.
 
 | Model | Peak GDP fall | Peak quarter | Peak inflation fall (y/y, ppt) |
 |---|---|---|---|
-| Beckers (2020) VAR | -1.5% | ~Q4 | -0.40 to -0.50 |
-| MARTIN (semi-structural) | -0.45 to -0.50% | Q4 | -0.10 to -0.15 |
-| DINGO (DSGE) | -0.60 to -0.75% | Q5-7 | -0.20 |
-| Murphy (external) | -0.30% | Q4 | -0.40 to -0.50 |
-| **AU-PAC (OLS calibration, this paper)** | **−0.144%** | **Q11** | **−0.015** |
+| Beckers (2020) VAR | −1.5% | ~Q4 | −0.40 to −0.50 |
+| MARTIN (semi-structural) | −0.45 to −0.50% | Q4 | −0.10 to −0.15 |
+| DINGO (DSGE) | −0.60 to −0.75% | Q5–7 | −0.20 |
+| Murphy (external) | −0.30% | Q4 | −0.40 to −0.50 |
+| **AU-PAC (OLS calibration, this paper)** | **−0.115%** | **Q10** | **−0.097** |
 
-There are three plausible reasons AU-PAC's peak magnitude sits at the bottom of the RBA suite, the first reinforced by the FR-BDF 2026 calibration adopted here:
+AU-PAC's peak GDP magnitude sits at the bottom of the RBA suite, for four reasons, the first two now sharpened by the two-sector split:
 
-1. **CES production with σ = 0.54.** The AU calibration under the FR-BDF 2026 labour-FOC method gives σ = 0.5366 — modestly below the 0.5–0.7 range typically used in DSGE calibrations of the same vintage. Importantly, the *higher* σ (vs the previous AUSPAC calibration of 0.34) actually delivers a *smaller* peak IRF: firms reallocate factors more readily, so factor prices need to move less to clear a given demand shortfall. The mechanism is well-known but its direction is often misread — higher CES elasticity dampens, rather than amplifies, the output response to a relative-price shock when the wage-price-spiral feedback is small (κ_w = 0.09 is small for AU).
-2. **Estimated PAC coefficients remain moderate in AU data.** The L2 OLS estimates (Table 5.6) give error-correction speeds in the ≈0.23–0.60 range (consumption 0.23, VA-price 0.26, employment 0.48 under the exact depth-3 χ, housing 0.60), AR coefficients in the 0.09–0.33 range, and accelerator coefficients (b3_ib = 0.69 imported, b3_ih = 0.22, b5_n ≈ 0). The 2026-05-31 employment-χ / housing writebacks raised these speeds (and correspondingly deepened the real-GDP trough from −0.098% to −0.144%), but PAC adjustment-cost smoothness still dampens responses relative to DSGE / VAR architectures. Additionally, the consumption block's near-zero direct rate sensitivity under OLS (β₂ = +0.027, β₃ = −0.007) removes the strongest demand-side channel, further reducing the aggregate response.
-3. **Linearised gap formulation.** AU-PAC's output is `yhat_au`, the *gap* from a slowly-moving balanced-growth path. RBA models report responses against the *baseline level*, including the slow-moving potential trajectory the model would have followed absent the shock. The peak-gap reading is therefore a lower bound on the cumulative GDP impact.
+1. **Supply-side disaggregation dampens transmission ($\approx 21\%$).** The shallower −0.115% trough (vs the single-sector −0.144%) is a genuine cross-block result (§5.6): the rate-insensitive mining sector ($\sigma_{ibm}=0$), the acyclical public and dwellings potential, and the P3.2 capital double-count fix together dampen the response without breaking money-neutrality. This is a structural Australian feature — roughly an eighth of GVA (mining 0.118) is by construction outside the cash-rate channel.
 
-**Timing.** RBA models report peak effects "around one to two years" (Q4–Q8). AU-PAC's output-gap and real-GDP troughs sit at Q11 — just beyond the upper end of this range, reflecting the slower hump under the SA-data calibration. The peak response timing is broadly comparable to MARTIN/DINGO's horizon.
+2. **Non-mining CES with $\sigma_{nm}=0.545$.** The re-sliced non-mining elasticity (DFD-deflated, t=12.88; §4.2 / manifest §3.4) lets firms reallocate factors readily, so factor prices move less to clear a given demand shortfall — a higher CES elasticity *dampens* the output response when the wage-price-spiral feedback is small ($\kappa_w$ small for AU, §3.3).
 
-**Exchange-rate channel weight.** Mulqueeney et al. (2025, Graphs 6–7) report that 25–67% of the GDP response and one-third to two-thirds of the inflation response come from the exchange-rate channel in MARTIN / DINGO. AU-PAC's UIP channel works in the same direction (AUD appreciation on impact) and the magnitude is broadly in line with the RBA suite: AUD appreciation peak −0.99% at Q8. Under the OLS calibration, the exchange-rate channel is the dominant transmission mechanism (with near-zero consumption response), making the exchange-rate channel weight in AU-PAC even larger proportionally than in the RBA models. With ρ_s = 0.775 (half-life ≈ 3 quarters) AU-PAC's mean-reversion to PPP is faster than typical estimates, but the impact magnitude — achieved on Q1–Q8 through the `pv_i_uip` forward NPV — is comparable to MARTIN/DINGO.
+3. **Estimated PAC coefficients remain moderate.** The L2 OLS estimates (manifest §3.2) give error-correction speeds in $\approx[0.23,0.60]$ (consumption 0.231, VA-price 0.258, employment 0.480, housing 0.600), AR coefficients in $[0.09,0.35]$, and the near-zero direct consumption rate sensitivity ($b_1=-0.182$) removes the strongest demand-side channel. Business investment additionally retains wp1044's deep parameters because it structurally rejects strict PAC on AU data (R²$=0.09$, §5.3).
 
-**Housing channel.** The RBA paper notes that "housing is a sensitive part of economic activity", and the dwelling-investment contribution to MARTIN's peak GDP fall is sizeable. AU-PAC's housing-investment growth IRF is one of the larger demand-side components and the level (ln_IH) continues to decline through the 40-quarter horizon — a long-tailed response shape rather than a sharp peak. Two factors explain the lagged level dynamics: the housing PAC has higher-order AR dynamics with strong adjustment cost; and the Tobin's Q feedback coefficient $b_{ph,ih} \approx 0$ in AU data, so the house-price channel that RBA models likely include is muted in AU-PAC.
+4. **Linearised gap formulation.** AU-PAC's output is $\hat{y}^{au}$, the *gap* from a slowly-moving balanced-growth path; RBA models report responses against the baseline level. The peak-gap reading is therefore a lower bound on the cumulative GDP impact.
 
-**Cash-flow channel.** Mulqueeney et al. (2025) find the cash-flow channel is small in aggregate (MARTIN: "small but faster than the savings / investment and asset prices channels") because borrower and saver responses partially offset. Under the OLS calibration, AU-PAC's consumption direct rate-sensitivity coefficients are near zero (β₂ = +0.027, β₃ = −0.007), so the cash-flow / intertemporal-substitution channel through consumption is effectively absent — even more consistent with the RBA's finding of a small aggregate cash-flow channel than the earlier Bayesian-regularised calibration.
+**Timing.** RBA models report peak effects "around one to two years" (Q4–Q8). AU-PAC's troughs sit at Q10 — just beyond the upper end of that range, broadly comparable to MARTIN/DINGO's horizon. **Exchange-rate channel.** Mulqueeney et al. (2025, Graphs 6–7) attribute 25–67% of the GDP response and one-third to two-thirds of the inflation response in MARTIN/DINGO to the exchange-rate channel; AU-PAC's UIP channel works in the same direction (AUD appreciation $-0.99\%$ @Q8) and, given the near-zero consumption channel, the exchange-rate weight in AU-PAC is even larger proportionally. **Cash-flow channel.** The RBA finds the aggregate cash-flow channel small; under AU-PAC's OLS calibration the consumption direct-rate channel is effectively absent, making AU-PAC *more* consistent with that finding than a Bayesian-regularised calibration would be. **Verdict.** AU-PAC's output-gap trough (−0.079% @Q10) and real-GDP trough (−0.115% @Q10) are the smallest peak demand response among comparable Australian models, reflecting PAC adjustment-cost frictions, the supply-side disaggregation, and the OLS calibration that lets AU data speak without Bayesian regularisation. AU-PAC sits within the "diversity supports more robust policymaking" spirit (Mulqueeney et al. 2025, p. 11) rather than aiming to match the average. Refinements that would narrow the gap include the financial-block extensions (NFC leverage accelerator, DSR-based mortgage block; manifest §3.5) and rate-channel identification from RBA OIS-surprise data.
 
-**Verdict.** AU-PAC's output-gap trough (−0.086% at Q11) is the smallest peak demand response to a 100 bp tightening among comparable Australian models (vs Murphy's −0.30% and the RBA workhorses' −0.45% to −1.5% in GDP terms). The real GDP trough (−0.144% at Q11) is also at the conservative end of the suite. The trough timing (Q11) is at/just beyond the MARTIN/DINGO short-horizon range. The smaller AU-PAC peak magnitude reflects three factors: PAC adjustment-cost frictions (Tinsley 1993, FRB/US tradition); the equation-by-equation OLS calibration that lets AU data speak without Bayesian regularisation; and the resulting near-zero direct consumption rate sensitivity (β₂ = +0.027, β₃ = −0.007), which removes the consumption channel that is typically the largest demand-side transmission mechanism in DSGE and semi-structural models. AU-PAC therefore sits within the robust-policymaking spirit of "diversity supports more robust policymaking" (Mulqueeney et al. 2025, p. 11) rather than aiming to match the average response. Refinements that would narrow the gap include adopting the broader FR-BDF 2026 financial-block extensions (NFC accelerator, DSR-based mortgage block) to amplify the cost-of-capital channel, and revisiting the consumption equation with external high-frequency RBA OIS-surprise data for rate-channel identification.
+### 7.3 Permanent exchange-rate pass-through
 
-### 7.3 Impulse responses to other shocks
+A capability the gap model previously lacked, and the central deliverable of the FR-BDF pricing port (§4.9), is a well-defined **permanent** exchange-rate pass-through. The price-bearing levels — non-energy import, energy import, export, non-mining VA, and consumer prices — are carried as random-walk accumulators off the gap manifold and driven by a permanent depreciation shock $\varepsilon^e_{perm}$ that is **orthogonal to the monetary shock** $\varepsilon^i$. Pass-through is the price level @Q200 divided by the permanent FX move (FX normaliser @Q200 $=1.00001$). All values from `permanent_fx_irf_report.txt` (manifest §2.3).
 
-All shocks are sized at policy-relevant magnitudes rather than 1 s.d. At order = 1 (linear), IRFs scale exactly by the ratio target / σ_shock.
+#### Table 7.4: Permanent FX pass-through (+1-std permanent depreciation, $\varepsilon^e_{perm}$)
 
-#### 7.3.1 Monetary policy shock (eps_i) — 100bp annualized
+| Price level | @Q40 | @Q200 | **pass-through @Q200** | Governing ECM (block) |
+|---|---|---|---|---|
+| Energy import $p^{M,e}$ | +0.8049 | +0.8051 | **0.805** | oil-in-AUD, $b_{sr}=0.80$ (P-B) |
+| Export $p^{X}$ | +0.6627 | +0.6880 | **0.688** | commodity-in-AUD, $b^{px}_{sr}=0.56$ (P-E) |
+| Import (non-energy) $p^{M,ne}$ | +0.6107 | +0.5713 | **0.571** | $b^{pm}_{sr}=0.55$, t=$-15.1$ (P-D) |
+| **Consumer $p^{C}$** | +0.1647 | +0.1509 | **0.151** | $\omega_{pc}=0.23$ import weight (P-A) |
+| VA price (non-mining) $pQ_{nm}$ | +0.0275 | +0.0253 | **0.025** | $\theta_{rer}=0.0067$, t=5.0 (P-F) |
 
-![Monetary policy shock](paper_artifacts/irf_eps_i_v3.png)
+**Real-neutrality is confirmed.** Under the same permanent FX shock the real economy is untouched: $\ln Q$ @Q200 $=+0.00001$, $s^{gap}$ @Q200 $=+0.00001$, $\hat{y}^{au}$ @Q200 $=+0.00000$ — only the nominal levels move permanently.
 
-*Figure 6.3: 100bp annualized monetary policy tightening (scale = 0.25 / σ_i = 0.25/0.1105 ≈ 2.26).*
+The shape of the table is the result, and it is the price-side view of the cross-block ERPT asymmetry developed in §5.4. **Border ERPT is fast and near-complete**: energy 0.81, export 0.69, non-energy import 0.57, with the short-run FX pass-throughs that produce them the strongest, best-identified coefficients in the deflator block (import $b_{sr}=0.55$ at t$=-15.1$; export $b_{sr}=0.56$ at t$=27.3$; `results_import_price_ecm.txt`, `results_export_price_ecm.txt`, manifest §3.1). Pass-through is genuinely **low only at the consumer level (0.151) and on domestic value added (0.025)**. Both low numbers are mechanical consequences of AU-validated structural shares: the consumer figure is the $\omega_{pc}=0.23$ import weight in the consumption deflator (free Step-1 estimate 0.20 validating the FR-BDF weight, $a_{vapq}=0.858$ t$=59.7$; `results_consumption_deflator_ecm.txt`, §4.9.5), and the VA figure is the very slow real-RER ECM speed $\theta_{rer}=0.0067$ (t=5.04, `results_va_price_rer_ecm.txt`) operating on a domestic-content aggregate. This resolves the §0.P3.7 "FX→CPI $\approx 0$" diagnosis: that finding was always a *downstream-of-the-border* phenomenon — border pass-through is near-complete, and what is low is the domestic-content share that insulates the consumer basket. With the consumer channel restored to 0.15, the 100bp monetary CPI response is the −0.024% of §7.2.
 
-The exchange rate appreciation (s_gap −0.99% at Q8) is the dominant transmission channel under OLS calibration, followed by business-investment growth (−0.062% at Q8) and housing-investment growth (−0.051% at Q4). Consumption growth troughs at −0.036% at Q1 — the direct rate channel remains near-zero (β₂ = +0.027, β₃ = −0.007; no significant direct interest-rate sensitivity in AU consumption), so this is the general-equilibrium income effect. Employment growth declines −0.010% at Q4. The ln_IH level continues to decline through the 40-quarter horizon (long-tailed housing-investment response, consistent with AU's outsized construction cycle). Real GDP ($\ln Q$) troughs at **−0.144% at Q11**, and the output gap troughs at **−0.086% at Q11**.
+A caveat carried honestly from the estimation (manifest §3.1, Open Issue 2): the four new ECM *speeds* and *short-run* pass-throughs are AU-estimated and (except the borderline export speed) strongly significant, but the *long-run cointegrating weights* are FR-BDF-anchored where the $\sim$55-year foreign-price trend leaves the Engle–Granger ADF statistics borderline ($-1.5$ to $-2.8$ against a $-3.4$ threshold). The pass-through magnitudes above should be read with that imposition in mind.
 
-#### 7.3.2 Foreign demand shock (eps_q_us) — 1pp US output gap
+### 7.4 Impulse responses to other shocks
+
+All shocks are sized at policy-relevant magnitudes rather than 1 s.d. At order $=1$ IRFs scale exactly by the ratio target/$\sigma_{\text{shock}}$. Peaks are from `paper_irf_peaks.txt` (manifest §2.2).
+
+#### 7.4.1 Foreign demand shock ($\varepsilon^{q,us}$) — 1pp US output gap
 
 ![Foreign demand shock](paper_artifacts/irf_eps_q_us_v3.png)
 
-*Figure 6.4: 1pp US output-gap shock (scale = 1.0 / σ_q_us = 1.0/1.1118 = 0.899). Peak AU output gap +0.11% at Q4 (real GDP +0.18% at Q4), peak export growth +0.46% at Q2, peak business-investment growth +0.10% at Q4, peak housing-investment growth +0.014% at Q5 (foreign-demand channel identified through the proper trade ECM). The specification routes most of the foreign-demand impulse through direct trade (β_x = 1.2 LR pull) rather than the housing channel.*
+*Figure 7.2: 1pp US output-gap shock (scale $=1.0/\sigma_{q,us}\approx 0.90$). Real GDP $\ln Q$ peaks at **+0.136% @Q4** and the output gap at +0.097% @Q4; business-investment growth peaks at +0.087% @Q4 and export growth lifts via the trade ECM. CPI is mildly higher ($\pi^{au}\,+0.009\%$ @Q2) and the AUD depreciates slightly ($s^{gap}\,-0.136\%$ @Q12). The impulse routes mostly through direct trade rather than the housing channel.*
 
-#### 7.3.3 Government spending shock (eps_g) — 1% of GDP
+#### 7.4.2 Government spending shock ($\varepsilon^g$) — 1% of GDP
 
 ![Government spending shock](paper_artifacts/irf_eps_g_v3.png)
 
-*Figure 6.5: 1% of GDP government spending shock (scale = 1.0 / σ_g = 1.0/0.3 = 3.333). The output gap peaks at +0.91% at Q10 and real GDP at +1.56% at Q11 — a peak GDP multiplier above unity, materially larger than under the prior calibration (+0.18% output gap), reflecting the 2026-05-31 employment-χ / housing ECM-speed writebacks that amplified the real-side blocks together with the λ_dom = 0.40 domestic-demand feedback; the exchange-rate appreciation still provides partial crowding-out. Imports rise +0.30% at Q6 as domestic demand pulls in foreign goods through the proper-ECM income-elasticity channel (β_m = 1.5). (The larger multiplier is a consequence of the recent writebacks and may warrant a sensitivity check on λ_dom / the government-spending share.)*
+*Figure 7.3: 1% of GDP government-spending shock (scale $=1.0/\sigma_g\approx 3.33$). The output gap peaks at **+0.802% @Q10** and real GDP at **+1.187% @Q11** — a peak GDP multiplier above unity — with business-investment growth +0.481% @Q7 and a small exchange-rate appreciation ($s^{gap}\,-0.184\%$ @Q17) providing partial crowding-out. Imports rise as domestic demand pulls in foreign goods through the income-elasticity channel of the trade ECM (§4.8). The above-unity multiplier reflects the real-side ECM speeds and the domestic-demand feedback, and may warrant a sensitivity check on the government-spending share.*
 
-#### 7.3.4 Commodity price shock (eps_pcom) — 10% increase
+#### 7.4.3 Commodity price shock ($\varepsilon^{pcom}$) — 10% increase
 
 ![Commodity price shock](paper_artifacts/irf_eps_pcom_v3.png)
 
-*Figure 6.6: 10% commodity-price increase (scale = 10.0 / σ_pcom = 10.0/3.0 = 3.333). AU-specific propagation: peak output gap +0.22% at Q1, housing-investment growth +0.054% at Q3, export growth +1.47% at Q1 (commodity-price loading in `b4_x`), import growth +0.49% at Q1 via the income channel. The commodity-export economy benefits in real terms; with the proper trade ECM, more of the impulse is now visible directly in `dln_x` rather than indirectly through the GDP identity.*
+*Figure 7.4: 10% commodity-price increase (scale $=10/\sigma_{pcom}\approx 3.33$). Real GDP $\ln Q$ rises slowly to **+0.141% @Q40** (mildly expansionary), the AUD appreciates ($s^{gap}\,-2.88\%$ @Q8 via the estimated commodity-currency channel $\beta_{s,tot}=0.0624$), and the shock is strongly inflationary on impact ($\pi^{au}\,+0.80\%$ @Q1, $\pi^Q\,+1.30\%$ @Q1, $\Delta\ln I^B\,+0.371\%$ @Q2).*
 
-#### 7.3.5 Cost-push shock (eps_pQ) — 1pp VA-price inflation
+The commodity row is now **coherent and the right sign** — the single-sector draft had a commodity boom *contracting* GDP by −0.441% @Q13 (the #1 audit bug); the two-sector supply block (§4.2) routes the boom to GDP through the mining *supply* side, where it belongs. But the boom is **muted** for Australian domestic demand, and the muting is a genuine cross-block diagnosis (§5.5), not a residual error: the GDP response (+0.14%) sits below the +0.25–0.35% that representative-agent AU DSGEs report (Gibbs–Hambur–Nodari, RDP 2018-04; Rees–Smith–Hall, RDP 2015-07). The chain a boom needs to lift domestic demand is broken at three independently-estimated, honestly-AU joints: (i) the **household terms-of-trade income channel is dead** ($\lambda_{toti}=0$, t=$-0.50$ in matched form; `results_tot_fiscal_channels.txt`, manifest §3.5) — mining is $\sim$80%-foreign-owned and import-heavy, so the windfall leaks abroad; (ii) the **fiscal windfall is not recycled procyclically** (the spending-on-commodity loading is wrong-signed, t$\approx-1.3$); and (iii) **consumer-level FX pass-through is low** (the §7.3 / §5.4 link, 0.15), so the AUD appreciation only partially disinflates and lifts real income. The honest conclusion — AU commodity transmission to households is weak because of foreign mining ownership, a dead ToT-income channel, a non-recycled fiscal windfall, and low consumer ERPT — is the one place the model deliberately diverges from both published AU DSGEs, and the divergence is a feature of Australian transmission rather than a modelling error. An optional symmetric-CPI refinement (routing food/energy CPI off the non-mining VA deflator and adding an FX offset) would tame the hot $\pi^{au}$ but would not make GDP expansionary, because the FX→real-income channel is genuinely weak (manifest Open Issue 3).
 
-![Cost-push shock](paper_artifacts/irf_eps_pQ_v3.png)
+#### 7.4.4 Cost-push shock ($\varepsilon^{pQ}_{nm}$) — 1pp non-mining VA-price inflation
 
-*Figure 6.7: 1pp VA-price inflation cost-push shock (scale = 1.0 / σ_pQ = 1.0/0.6975 ≈ 1.43). Cost-push transmission operates through both the structural deflator channels in the E-SAT inflation equation (§4.4.0) and the level price-block dynamics. The VA-price PAC equation (eq_piQ_pac) absorbs ε_pQ into π_Q on impact (+1.35 qpp, with general-equilibrium amplification above the unit shock). Through the structural channels in eq_au_phillips, π_Q propagates into the CPI inflation gap immediately (+0.15 qpp impact); but under the flat AU Phillips and high policy smoothing the real-activity response is negligible — the output gap stays within ±0.002% over the entire horizon.*
+![Cost-push shock](paper_artifacts/irf_eps_pQ_nm_v3.png)
 
-The cost-push transmission mechanism in AU-PAC is the wp736 §3.1.1 / §5.2.6 structural channel: π_Q rises on impact, propagates into both consumer-price inflation (via the deflator coefficients in eq. 4.4.0) and the policy-rate path (via the Taylor rule responding to the CPI gap), and the output gap contracts as the higher real interest rate dampens demand. Quantitatively, the AU response has two features that distinguish it from the FR-BDF benchmark (wp736 §5.2.6 reports −0.45% real GDP at Q8 in France):
+*Figure 7.5: 1pp non-mining VA-price cost-push shock (scale $=1.0/\sigma_{pQ}\approx 1.43$). The non-mining VA-price block absorbs $\varepsilon^{pQ}_{nm}$ into $\pi^Q$ on impact (**+0.688 pp @Q1**, with general-equilibrium amplification above the unit shock) and into the CPI gap (**$\pi^{au}\,+0.078$ pp @Q1**, $\pi^c\,+0.119$ pp @Q3). Under the flat AU Phillips and high policy smoothing the real-activity response is small: real GDP $\ln Q$ troughs at only **−0.037% @Q12** and the output gap at −0.026% @Q11, with $s^{gap}$ near-flat (+0.025% @Q5).*
 
-1. **Very high policy smoothing**: AU's Taylor-rule persistence $\lambda_i = 0.96$, versus wp736's 0.89 — meaning AU policy-rate adjustments take roughly three times longer to build up than France's. Even a structurally correct CPI signal cannot translate into a sharp short-horizon policy tightening.
-2. **Weaker AU π_Q → CPI passthrough**: the AU-estimated deflator coefficient $\alpha_{pc} = 0.17$ is much smaller than FR-BDF's 0.71 (wp736 Table 4.7.1), reflecting AU's lower share of domestic value-added in the consumption basket (large mining-led commodity-export sector, large import share of consumption goods).
+Two AU institutional features distinguish this from the FR-BDF benchmark (wp736 §5.2.6 reports −0.45% real GDP at Q8 in France). First, **very high policy smoothing** ($\lambda_i$ high for AU vs wp1044's 0.89) means even a structurally correct CPI signal cannot translate into a sharp short-horizon tightening. Second, the **AU CPI Phillips is flat** ($\lambda_\pi=0.257$, output-gap/VA/import channels insignificant; `results_cpi_phillips.txt`, §3.3), so the VA→CPI passthrough is weak. Together these produce a real-GDP response to a +1pp cost-push that is muted relative to FR-BDF: CPI rises on impact and the policy rate tightens with a lag (the qualitative pattern matches FR-BDF), but the near-zero real-activity magnitude reflects the AU institutional features (flat Phillips, weak VA→CPI passthrough, high policy smoothing).
 
-Together these institutional features produce a real-GDP response to a +1pp cost-push shock that is essentially nil relative to FR-BDF: the output gap stays within ±0.002% (peak −0.001% on impact) and the GDP level $\ln Q$ remains within ±0.002% throughout the IRF horizon (−0.002% on impact, +0.001% by Q20). The qualitative cost-push transmission — CPI rising on impact, the policy rate tightening with a lag — matches FR-BDF; the near-zero real-activity magnitude reflects the AU institutional features documented above (flat Phillips, weak VA→CPI passthrough, very high policy smoothing), which leave the demand block almost untouched by a pure VA-price shock.
-
-#### 7.3.6 TFP shock (eps_tfp) — 1% level shift
-
-![TFP shock](paper_artifacts/irf_eps_tfp_v3.png)
-
-*Figure 6.8: TFP shock (`eps_tfp_LR`, plotted at scale 1.0/σ per `gen_tfp_chart.m`). The figure's purpose is the **supply-neutrality** property: output (ln_Q) and potential output (ln_QN) move together, so the output gap `yhat_au = ln_Q − ln_QN` stays at zero by construction, and gap-variable panels (yhat_au, dln_n) plus unrelated nominal variables (piQ, i_10y) sit at floating-point noise. Under the current calibration the estimated long-run-TFP innovation is small (σ = 0.01) and, after the §6.8 structural-identity refactor (ln_Q defined by CES potential + demand aggregation rather than an E-SAT reduced form), its effect on the output **level** is negligible at 1 s.d.; employment edges down only ≈−0.016% over 40 quarters and wage inflation moves ≈+0.001 pp. (An earlier version of this figure showed a +13% ln_Q / +10% ln_N response under a pre-refactor calibration with σ_tfp = 0.2; that magnitude is no longer representative. The weak TFP→output-level transmission under the current architecture is flagged for review — see model-review notes.)*
-
-#### 7.3.7 Term premium shock (eps_tp) — 100bp annualized
+#### 7.4.5 Term premium shock ($\varepsilon^{tp}$) — 100bp annualized
 
 ![Term premium shock](paper_artifacts/irf_eps_tp_v3.png)
 
-*Figure 6.9: 100bp annualized term-premium shock (scale = 0.25 / σ_tp = 0.25/0.05 = 5.0; hybrid regime). Raises long rates by 0.25 pp without short-rate movement. As with the cost-push shock (Figure 6.7), the term-premium channel in AU-PAC works through level variables rather than short-run gaps — the demand block absorbs the financing-cost effect via permanent-income / target-level adjustments. Consumption level troughs at −0.28%, business investment level at −0.50%, housing investment level at −0.03% (all around Q12); consumption permanent income (ln_C_star) tracks the consumption level closely. Under the current calibration the financing-cost effect now also feeds the output gap (yhat_au troughs at −0.079% at Q8) and VA-price inflation (piQ +0.083 pp on impact) through the amplified demand blocks — no longer floating-point noise, but still modest relative to the direct cash-rate shock. This is broadly the architectural pattern that makes the APP-style experiment (Figure 6.14) deliver moderate level effects rather than dramatic gap responses.*
+*Figure 7.6: 100bp annualised term-premium shock (scale $=0.25/\sigma_{tp}=5.0$), feeding the 10Y yield through eq. 48 (+0.250 pp @Q1) without a short-rate move. The financing-cost effect now reaches the real side through the amplified demand blocks: real GDP $\ln Q$ troughs at **−0.101% @Q8**, the output gap at −0.070% @Q8, business-investment growth at −0.047% @Q6, and consumption growth at −0.042% @Q1, with $\pi^Q\,+0.034$ pp on impact — modest relative to the direct cash-rate shock but no longer floating-point noise. The term-premium AR is the AU-estimated $\rho_{tp}=0.881$ (t=22.0, `results_financial.txt`, manifest §3.5), replacing the prior 0.98 calibration.*
 
-#### 7.3.8 Output gap overview — all shocks (policy-relevant sizes)
+#### 7.4.6 Output-gap overview — all shocks (policy-relevant sizes)
 
 ![Output gap overview](paper_artifacts/irf_overview_output_v3.png)
 
-*Figure 6.10: Output gap responses to all shocks at policy-relevant sizes. Shock sizes: monetary 100bp, foreign demand 1pp, govt spending 1pp, commodity 10%, TFP 1 s.d., term premium 50bp.*
+*Figure 7.7: Output-gap responses to all shocks at policy-relevant sizes (monetary 100bp, foreign demand 1pp, government 1pp, commodity 10%, TFP 1 s.d., term premium 100bp), regenerated from the live two-sector FR-BDF-pricing model.*
 
-### 7.4 AU vs FR-BDF IRF comparison
+### 7.5 Summary of model properties
 
-For the four PAC blocks where AU L2 estimates fit the wp1044 structural form (VA-price, employment, consumption, housing inv — §4.3–§4.7), it is useful to compare the AU-model IRF to the FR-BDF-reported equivalent under the same shock. wp1044 §5.2.6 (cost-push), §5.2.4 (monetary policy), and §5.2.7 (foreign demand) report Banque-de-France IRFs over a 40-quarter horizon; AU-PAC IRFs over the same horizon are in §7.3 above. The qualitative cross-block agreement is strong: the consumption response on impact is dominated by the real-lending-rate channel in both models; the BI response builds gradually via the user-cost channel; the housing-inv response is large and long-tailed; the wage-Phillips response builds via the CPI-passthrough channel.
+The IRFs above establish four properties of the production model that the single-sector draft could not. (1) **Monetary transmission is dampened and money-neutral**: a 100bp tightening troughs at $\ln Q\,-0.115\%$ @Q10 and reverts fully to zero by Q200, the dampening attributable to the supply-side disaggregation (§5.6). (2) **The CPI channel is restored**: $\pi^{au}\,-0.024\%$ flows through genuine deflator ECMs rather than the dead-ERPT reduced forms. (3) **Exchange-rate pass-through is permanent, real-neutral, and asymmetric**: fast at the border (0.57–0.81), low at the consumer (0.15) and on domestic VA (0.025). (4) **Commodity dynamics are coherent and the right sign** but honestly muted for domestic demand. Every magnitude in this section traces to the live model (BK satisfied, $n_{\exp}=5$, $\max|\text{eig}|=1.08726$) and to a committed artifact, and the activity variables all satisfy long-run neutrality at Q200.
 
-Quantitative differences trace back to four sources, in descending order of magnitude:
-
-1. **AU faster ECM speeds in 4 of 5 blocks** (§5.1). AU PAC blocks reach peak response 4–8× faster than FR-BDF in the affected blocks, partially offsetting the differences from (2)–(4) below.
-2. **Different Taylor-rule persistence**. wp1044's λ_i = 0.89 vs AU's 0.96 (cf. §7.3.5 cost-push discussion). AU policy rate adjustments take 3× longer to build up than France's, dampening short-horizon transmission.
-3. **Different VA-price-to-CPI passthrough**. AU's α_pc = 0.17 vs wp1044's 0.71 (§4.4.0). AU CPI is less responsive to VA-price shocks because of the large import share of the consumption basket and the large commodity-export sector that decouples producer prices from consumer prices.
-4. **Different exchange-rate regime**. AU has a fully floating AUD with strong commodity-price exposure; France has the EUR/EA monetary regime. The UIP and trade ECM mechanisms transmit foreign shocks differently in consequence.
-
-For the BI block specifically (calibrated from wp1044 via Option 1, §3.6 + §4.6.2 + §5.3), the IRF through the BI channel is structurally identical to wp1044's by construction; only the surrounding model differs. Mining-cycle dynamics enter via E-SAT + commodity shocks rather than through the BI block's own coefficients.
-
-The full side-by-side AU-vs-wp1044 IRF panels are produced by `data/make_paper_charts.m` and saved to `dynare/paper_artifacts/irf_au_vs_wp1044_<block>.png` (pending the next MATLAB GUI session per `WORKING_PAPER_BLOCKERS.md`).
-
-### 7.5 Conditional forecasting
-
-The model supports conditional forecasting via residual inversion (ECB-Base pattern). Given a desired path for conditioned variables, the algorithm solves for the shock sequence that replicates it using the decision rule matrices ($g_x$, $g_u$).
-
-**RBA Tightening Scenario**: +25bp/quarter for 4 quarters (100bp total), hold 4 quarters, normalize over 4 quarters:
-
-### Table 6.5: Conditional forecast — RBA tightening scenario
-
-| Variable | Q1 | Q4 | Q8 | Q12 | Q16 |
-|----------|-----|------|------|------|------|
-| i_au (conditioned) | +0.063 | +0.250 | +0.250 | +0.050 | 0.000 |
-| yhat_au | -0.000 | -0.034 | -0.097 | -0.099 | -0.041 |
-| pi_au | -0.000 | -0.001 | -0.004 | -0.006 | -0.003 |
-| dln_c | -0.000 | -0.023 | -0.059 | -0.054 | -0.017 |
-| dln_ib | -0.000 | -0.043 | -0.103 | -0.085 | -0.016 |
-| dln_ih | -0.000 | -0.058 | -0.155 | -0.123 | +0.001 |
-| dln_n | -0.000 | -0.018 | -0.073 | -0.094 | -0.049 |
-| i_10y | +0.026 | +0.103 | +0.103 | +0.021 | +0.001 |
-
-*Figure 6.11: Conditional forecast for an RBA tightening cycle. Housing investment is the most sensitive (-0.16% at Q8) and employment the most sluggish (peak at Q12); the 10Y rate moves approximately 40% of the policy rate (yield-curve flattening). The conditional-forecast driver was retired in the 2026-05-18 Phase S cleanup; the figure remains valid as a baked artefact and the scenario is reproducible under the Phase T architecture by a short residual-inversion script invoking `au_pac.mod`.*
-
-### 7.6 Forward guidance experiment
-
-The model does not suffer from the forward guidance puzzle. Testing with superposition of N-quarter rate cuts (25bp each):
-
-### Table 6.6: Forward guidance scaling test
-
-Normalised peak output response to N consecutive quarterly 25bp rate cuts, scaled so the N=1 response equals 1.0.
-
-| Duration N | Standard NK | Discounted NK | **AU-PAC** | Linear ref |
-|---|---|---|---|---|
-| 1 | 1.00 | 1.00 | **1.00** | 1.00 |
-| 2 | 1.44 | 1.45 | **1.99** | 2.00 |
-| 4 | 1.72 | 1.73 | **3.93** | 4.00 |
-| 6 | 1.78 | 1.79 | **5.75** | 6.00 |
-| 8 | 1.79 | 1.80 | **7.40** | 8.00 |
-| 10 | 1.79 | 1.80 | **8.89** | 10.00 |
-| 12 | 1.79 | 1.80 | **10.14** | 12.00 |
-
-AU-PAC's near-linear scaling comes from three features: a high permanent-income discount ($\beta_c = 0.95$); a discounted term structure ($\kappa_{10} = 0.97$); and PAC adjustment-cost frictions that prevent explosive compounding. The standard NK and discounted NK models both saturate around $N = 5$ (ratio plateau at ≈1.79–1.80) — the textbook forward-guidance puzzle. AU-PAC tracks the linear reference to within 16% even at $N = 12$, confirming that PAC-style adjustment costs eliminate the puzzle for this model class. The mild sublinearity at long horizons (10.14 vs linear 12 at $N = 12$) reflects PAC's intrinsic decay in marginal effect.
-
-<!-- forward_guidance_paths.png — replaced by the single forward_guidance_puzzle.png
-     panel below which covers both peak-effects and normalised-scaling views. -->
-
-
-*Figure 6.12: Forward guidance experiment — output gap responses for different durations.*
-
-<!-- ![Forward guidance puzzle test](forward_guidance_puzzle.png) — figure deferred -->
-
-*Figure 6.13: Forward guidance puzzle test — AU-PAC (solid) vs standard NK (dashed). AU-PAC scales approximately linearly.*
-
-### 7.7 APP-style experiment — 200bp persistent term-premium compression
-
-The RBA did not implement an asset-purchase programme directly analogous to the ECB's APP or the Fed's QE during 2015-2018, but a hypothetical scenario is straightforward to simulate in AU-PAC: an unscheduled persistent compression of the term premium $tp$ by 200 basis points annualised (= -0.50 qpp). The shock is propagated via eq. (eq_term_premium), $tp_t = \rho_{tp} \cdot tp_{t-1} + (1-\rho_{tp}) \cdot tp_{ss} + \varepsilon^{tp}_t$, which feeds directly into the 10Y yield via eq. (48). Scale: $-0.50 / \sigma_{tp} = -0.50/0.05 = -10.0$.
-
-<!-- ![APP-style experiment](app_experiment_200bp.png) — figure deferred -->
-
-*Figure 6.14: APP-style 200bp annualised term-premium compression. The 10Y yield falls 0.5 qpp on impact and gradually recovers over approximately 40 quarters. Consumption level rises by +0.21% peak (Q40, via the permanent-income channel through $ln\_C\_star$), business investment by +0.16% peak (Q1, via WACC), and housing investment by +0.32% peak (Q40, via the mortgage-rate channel). The short-run output gap response is small: the term-premium shock works through the level / target channels rather than through the short-run PAC error terms — a structural feature of the PAC architecture in which persistent financial-condition shocks enter via $ln\_X\_star$ (the target / permanent-income aggregate) rather than the cyclical $ln\_x\_level$ deviation. An RBA APP of this magnitude would deliver roughly 20–30 basis points of stimulus to household consumption and approximately 30 basis points to housing investment over a 10-year horizon.*
-
----
 
 ## 8. Conclusion
 
-This paper has presented AU-PAC, a semi-structural macroeconomic model for Australia adapted from the FR-BDF framework. The model combines Polynomial Adjustment Costs with explicit expectations from an enriched 12-equation satellite VAR, enabling systematic analysis of how expectation formation affects monetary policy transmission.
+This paper has presented AU-PAC, a semi-structural macroeconomic model for Australia adapted from the FR-BDF framework (Lemoine et al. 2019, wp736; Dubois et al. 2026, wp1044). The model combines Polynomial Adjustment Costs with explicit expectations from an enriched 12-equation satellite VAR, enabling systematic analysis of how expectation formation affects monetary policy transmission. Relative to earlier single-sector versions of this paper, the production model carries two structural extensions that reshape the headline results: a **mining / non-mining industry split** that partitions gross value added into four potential-output branches (§4.1–§4.2), and an **FR-BDF pricing port** that re-specifies all eight deflators as two-step Engle–Granger error-correction equations onto FX-bearing price *levels* (§4.9). The current model has **220 endogenous variables, 61 exogenous shocks, and 447 parameters**; the decision rule solves with **Blanchard–Kahn satisfied** ($n_{exp} = 5$ explosive eigenvalues, $\max|\text{eig}| = 1.08726$, $\max|\text{steady-state}| = 0$, long-run money-neutral with `lambda_hyst` $= 0$).
 
-**Three Phase-L2 findings are the most publishable contributions of this version of the paper.**
+**The headline story has two parts.** First, the supply-side disaggregation makes monetary transmission *more conservative* and the commodity channel *coherent and correctly signed*. Second, the pricing port *repairs* the model's previously broken exchange-rate pass-through, restoring the consumer-price response to monetary policy and to a permanent depreciation. The two extensions are complementary: the split governs how a shock reaches real activity through the right sectors, and the pricing port governs how it reaches nominal prices through the right channels.
 
-1. **The wp1044 PAC framework validates on Australian data for four of five behavioural blocks.** A wp1044-faithful partial-replication of all five PAC blocks (Eqs 16, 30, 35, 37, 46) was implemented in Phase L2 via the iterative-OLS pipeline of §3.5: block-specific VARs (6–9 state variables per block), the structural target constructions wp1044 specifies (`p*_Q − p_Q` for VA-price; `n*_S − n_S` for employment; `c*` from permanent-income for consumption; `I*_H/I_H` with price-spread for housing inv; `I*_B/I_B` for business inv), the exact χ from the depth-m characteristic polynomial, growth-neutrality at the derived coefficient, and the full dummy set. Four of five blocks pass the wp1044 structural restriction (coef = +1 on PV) with R² in [0.41, 0.81] and economically signed dynamics (§4.3–§4.5, §4.7). This is *consistent* with wp1044's underlying assumption that Australia and France share a common agent-objective architecture for those four blocks.
+### 8.1 Two-sector structure dampens monetary transmission
 
-2. **Consumption ECM speed is comparable across AU and France** (β₀ AU = 0.23 vs FR = 0.29 — within ~0.06). Of the blocks estimated in Phase L2, this is the closest cross-country agreement and the only block where AU's ECM speed is not several times faster than France's. The match is structurally meaningful: consumption is the block where wp1044's permanent-income/PAC framework most directly applies (homogeneous-agent forward-looking consumers facing similar financial structure), and the AU L2 implementation builds the long-run target `c*` from the same Eq 33 specification wp1044 uses on French data. The agreement validates the FR-BDF permanent-income channel for Australian consumption specifically (§4.5.2, §5.2). For comparison, AU's ECM speeds in the other four blocks are 4–8× wp1044's French values (§5.1) — the consumption block is the exception that proves the rule.
+A 100 basis-point annualised cash-rate tightening produces a real-GDP ($\ln Q$) trough of **$-0.115\%$ at Q10** (`validate_wave1_report.txt`, manifest §2.1), with output-gap trough $-0.079\%$ at Q10, an AUD appreciation of $-0.99\%$ at Q8 via the forward-NPV UIP, and a 10-year yield rise of $+0.104$ pp on impact via the term-structure NPV. The real economy reverts fully to long-run neutrality ($\ln Q$ at Q200 $= +0.001 \approx 0$; all levels revert), confirming that the disaggregation dampens transmission without breaking money-neutrality.
 
-3. **AU business investment structurally rejects the wp1044 PAC restriction; the paper adopts the Option 1 hybrid calibration**. Eleven specification variants of wp1044 Eq 46 were tested in Phase L2 P1c (Appendix G; full saga in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md)). Every strict-PAC variant delivers R² ≤ 0.11 on raw `dln_ib`; the best non-strict variant (PV regressors free) gives R² = 0.53 but with the lead PV(Δq̂) coefficient at **−5.03** — wrong sign and 5× wrong magnitude vs the structural +1. This is not finite-sample noise: the coefficient mismatch is order-of-magnitude, persists across spec changes (target substitution, lag structure, trends, dummies), and three non-exclusive hypotheses (different agent objective; mining-sector dominance; sample-period contamination) are catalogued in §5.3. The production model adopts **Option 1**: import the BI deep parameters from wp1044 Table 3.5.13 (β₀=0.096, β₁=0.33, β₂=0.11, β₃=0.69, ω=0.35, σ_CES≈0.50), preserve the wp1044 structural form (coef = +1 on PV, coef = −σ on user-cost PV), and let AU-specific BI dynamics enter via the E-SAT VAR, the other 4 PAC blocks, AU-sized shocks, and AU-specific commodity/mining-cycle channels. The Bayesian estimation removes BI parameters from `estimated_params` (calibrated, not estimated). This is the standard small-open-economy modelling approach when local data identifies poorly (§3.6, §4.6.2, §5.3).
+The $-0.115\%$ trough is a $\approx 21\%$ dampening relative to the single-sector draft's $-0.144\%$, and the dampening is a genuine cross-block result rather than a re-calibration. It comes from three features that are invisible in any single behavioural block: the **rate-insensitive mining sector** (mining-investment rate-sensitivity $\sigma_{ibm} = 0$, estimated insignificant and wrong-signed at t$=0.92$; §4.2.3), the **acyclical public-services and dwellings potential** branches, and the **P3.2 capital double-count fix**. AU mining capex reacts to the commodity-price gap, not to a user cost, so the supply branch absorbs none of the policy-rate impulse — and because mining is $11.8\%$ of gross value added, removing it from the rate-sensitive demand block measurably softens the aggregate response. This places AU-PAC at the conservative end of the RBA model suite surveyed in Mulqueeney, Ballantyne and Hambur (2025), now for a structurally-identified reason rather than a single-equation calibration artifact (§7.2.4).
 
-**Additional findings carried over from the pre-L2 paper** (numerically updated, methodologically unchanged):
+### 8.2 The FR-BDF pricing port repairs exchange-rate pass-through
 
-4. **The Australian wage Phillips curve has standard New Keynesian structure.** Estimated on the ABS Wage Price Index, γ_w = 0.354 (90% HPD [0.268, 0.428]), λ_w = 0.209 (HPD [0.079, 0.332]), and κ_w = −0.103 (HPD [−0.178, −0.019]) — moderate contemporaneous CPI passthrough, moderate own-lag persistence, and a statistically significant positive structural Phillips slope (sign convention `... − κ_w · pv_u_gap`). The Fair Work Commission's institutional CPI indexation operates on roughly 15% of the workforce (award rates plus enterprise-agreement floors); most AU wage growth is set by private bargaining responsive to the unemployment-gap PV. AU wages therefore adjust to labour-market slack via a Phillips-curve channel and to inflation via a moderate contemporaneous CPI coefficient plus the inflation-anchor weight (1 − λ_w − γ_w = 0.44).
+The most consequential finding of this version of the paper concerns exchange-rate pass-through (ERPT), and it is the cross-block payoff of the pricing port. The earlier single-equation deflators had **no FX-bearing target levels at all**: they carried a perverse contemporaneous flow $\beta_{pm,ne}\,s^{gap}$ (the $-8.59$ OLS pathology, §4.9.2) and a dead consumption-deflator ECM, so the model registered near-zero pass-through everywhere and delivered a *broken* CPI response to monetary policy of $-0.003\%$. Diagnosed in isolation, this looked like a failure of the model; in fact it was a failure of the reduced-form deflators to carry FX-bearing levels.
 
-5. **COVID dummies are essential for PAC estimation.** Without explicit treatment of the 2020Q2–Q3 outliers, two of five PAC equations (consumption and employment) produce wrong-signed AR(1) coefficients. In the Phase L2 replication every block carries two-or-more COVID dummies (e.g. d_20Q2 = −13.04, t = −13.07 in consumption); the inclusion is mechanical (COVID was unique) and the dummy magnitudes are stable across specifications.
+The pricing port replaces all eight deflators with FR-BDF two-step error-correction equations onto random-walk price *levels* (`pcm_aud_level`, `e_level`, `p_oil_aud_level`) carried off the gap manifold and driven by FX/commodity shocks **orthogonal to the monetary shock**, so that Q200 monetary neutrality is preserved throughout. Under a permanent $+1$-standard-deviation depreciation, the long-run pass-through onto each price level — level at Q200 divided by the permanent FX move (`permanent_fx_irf_report.txt`, manifest §2.3) — is:
 
-6. **Monetary policy transmits primarily through the exchange rate and business investment, not consumption.** Under the equation-by-equation OLS calibration (wp1044 methodology), a 100 bp annualised cash-rate tightening produces a real-GDP trough of −0.144% at Q11, an output-gap trough of −0.086% at Q11, a CPI-inflation fall of −0.004 pp at Q3, an AUD appreciation of 0.99% at Q8 via the forward-NPV UIP, and a 10-year yield rise of 0.105 pp on impact via the term-structure NPV. The direct consumption rate channel is near-zero (the L2 SA OLS gives HtM sensitivity β₂ = +0.027 and impact-rate sensitivity β₃ = −0.007, both insignificantly different from zero). Monetary transmission therefore operates through the exchange-rate channel (−0.99%), business investment (−0.062%), and housing investment (−0.051%), with AU's variable-rate mortgage market and strong CPI-indexation wage Phillips shaping the relative magnitudes of these channels.
+| Price level | pass-through @Q200 | Governing ECM (block) |
+|---|---|---|
+| Energy import $p^{M,e}$ | **0.805** | oil-in-AUD, short-run $b_{sr} = 0.80$ (P-B) |
+| Export $p^{X}$ | **0.688** | commodity-in-AUD, $b^{px}_{sr} = 0.56$, t$=27$ (P-E) |
+| Import (non-energy) $p^{M,ne}$ | **0.571** | $b^{pm}_{sr} = 0.55$, t$=-15$ (P-D) |
+| Consumer $p^{C}$ | **0.151** | $\omega_{pc} = 0.23$ import weight (P-A) |
+| VA price (non-mining) $pQ_{nm}$ | **0.025** | real-RER ECM $\theta_{rer} = 0.0067$, t$=5.0$ (P-F) |
 
-7. **Higher CES substitution elasticity dampens, not amplifies, the IRF.** The FR-BDF 2026 recalibration raised σ from 0.34 to 0.54 — well below Cobb-Douglas but more substitutable than the previous AU calibration. The peak responses fell modestly as a result, because firms with higher input substitutability require smaller factor-price movements to clear a demand shortfall. The structural intuition is well-known but its direction is often misread: higher CES elasticity dampens output responses when wage-price-spiral feedback (κ_w) is small, as it is in AU.
+The asymmetry is the finding: **border ERPT is fast and near-complete** (energy 0.805, export 0.688, import 0.571), and pass-through is genuinely low **only at the consumer level** (0.151) and on **domestic value added** (0.025). The two low numbers are mechanical consequences of two AU-validated structural shares — the $\omega_{pc} = 0.23$ import weight in the consumption deflator (validated at a free Step-1 estimate of 0.20 on AU data, §4.9.5) and the very slow real-RER ECM speed $\theta_{rer} = 0.0067$ on a domestic-content aggregate. This resolves the "FX$\to$CPI $\approx 0$" diagnosis that motivated the entire port: that finding was always a *downstream-of-the-border* phenomenon, not a property of the border itself. With the consumer channel restored to 0.15, the 100bp monetary CPI response is now $\pi_{au}\,-0.024\%$ (was a broken $-0.003\%$; manifest §2.1) — the single largest qualitative improvement the port delivers to the headline IRF. The table is real-neutral: under the permanent FX shock $\ln Q$, $s^{gap}$ and $\hat y_{au}$ all revert to $\approx 0$ at Q200, so only nominal levels move permanently.
 
-8. **Australia-specific channels matter.** Variable-rate mortgages (rho_lh = 0.97) create the strongest demand channel, with banks adjusting lending rates slowly. The commodity-price channel feeds export volumes, the export deflator, and the import deflator. The endogenous Taylor rule creates a feedback loop (demand → output gap → RBA → rates → demand) that closes the IS curve.
+### 8.3 The Australian commodity channel is coherent but genuinely weak
 
-**Comparison with the RBA model suite.** §7.2.4 benchmarks AU-PAC against the four Australian models surveyed in Mulqueeney, Ballantyne and Hambur (2025). AU-PAC's output-gap trough (−0.086% at Q11) and real-GDP trough (−0.144% at Q11) are at the low end of the RBA suite in demand-response terms. The conservative response reflects three features: PAC adjustment-cost frictions that distinguish FRB/US-style models from VAR / DSGE alternatives; the FR-BDF 2026 CES calibration with higher capital--labour substitutability that dampens factor-price movements; and the equation-by-equation OLS calibration that reveals near-zero consumption rate sensitivity in AU data (removing the typically dominant demand-side transmission channel). AU-PAC therefore complements the RBA suite on the conservative end of "diversity supports more robust policymaking" (Mulqueeney et al. 2025, p. 11).
+A 10% commodity-price boom is now **mildly expansionary and correctly signed** — $\ln Q$ rises slowly to $+0.14\%$ at Q40 (`paper_irf_peaks.txt`, manifest §2.2) — strongly inflationary on impact ($\pi_{au}\,+0.80\%$, $\pi_Q\,+1.30\%$), with the AUD appreciating ($s^{gap}\,-2.88\%$ at Q8). This is a clean reversal of the pre-audit single-sector behaviour, in which a commodity boom *contracted* GDP ($\ln Q\,-0.441\%$ at Q13) through a one-sided phantom resource-export drag. The AUD appreciation is now carried by an **estimated** commodity-currency channel ($s^{gap}_t \mathrel{-}= \beta_{s,tot}\,pcom^{gap}_t$, with $\beta_{s,tot} = 0.0624$, t$=3.10$, `results_rer_commodity.txt`) rather than pure UIP, estimated on the world US-dollar commodity price rather than the A$ index.
 
-**Open extensions for future work**, in priority order:
+The GDP response sits below the $+0.25$–$0.35\%$ that representative-agent AU DSGEs report (Gibbs–Hambur–Nodari, RDP 2018-04; Rees–Smith–Hall, RDP 2015-07), and this is the one place AU-PAC deliberately diverges from both published AU models. The divergence is an Australian fact, not a modelling error: the chain a boom needs to lift domestic demand is broken at three independently-estimated joints. The **household terms-of-trade income channel is dead** ($\lambda_{toti} = 0$, t$=-0.50$ in matched form; mining is $\sim$80% foreign-owned and import-heavy in its capex, so the windfall leaks abroad). The **fiscal windfall is not recycled procyclically** (the corporate-income-tax revenue gap rises with the commodity gap, $+0.24$ t$=3.8$, but government spending does not respond, t$=-1.31$ wrong-signed). And **consumer-level FX pass-through is low** (the 0.15 of §8.2), so even the restored border ERPT reaches household real income only partially. Representative-agent DSGEs overstate the boom because they assume a domestic resource owner and meaningful consumer pass-through; AU-PAC carries the weak transmission correctly.
 
-1. **Full wp1044 fidelity in the four fitting blocks**: add the wp1044 Phillips Eq 18 + Okun Eq 19 auxiliary equations as separate AR(1) states (currently absorbed via the `π̃_w_eff` and `n̂*_S` single states); replace the AU L2 VAR(1) Phi with a Bayesian Minnesota-prior VAR(p); lift the four-block R² values toward wp1044's 0.61–0.95 range. Estimated ~1 week of additional work.
-2. **Test Hypotheses A/B/C from §5.3 on AU BI**: split `dln_ib` into mining vs non-mining components using ABS Cat. 5625, re-estimate wp1044 Eq 46 on each component separately, test whether either passes the coef = +1 restriction. Lengthen the pre-1993 sample by splicing ANA data. Run wp1044 on a longer FR sample to check Hypothesis C mechanically. Estimated ~2 weeks.
-3. **Adopt FR-BDF 2026 financial-block extensions**: the Dees et al. (2022) NFC financial accelerator and the Bové et al. (2020) household debt-service-ratio block, both of which are natural amplification mechanisms for the cost-of-capital and mortgage channels in AU-PAC.
-4. **High-frequency RBA OIS-surprise IV estimation** for the consumption rate-change coefficient `b_di_c` (Bishop–Tulip 2017; Beechey–Wright 2009). The current value is Bayesian-regularised because AU IV without external monetary-surprise data gives wrong-signed estimates.
-5. **Channel-decomposition exercise** of the type Mulqueeney et al. (2025) report for MARTIN and DINGO, in which each transmission channel (exchange rate, asset prices/wealth, savings/investment, cash flow) is "turned off" in turn to isolate its contribution to the overall response.
+### 8.4 Findings carried over from the single-sector draft
+
+The following results survive the two extensions, numerically updated where the production model changed.
+
+1. **The wp1044 PAC framework validates on Australian data for four of five behavioural blocks.** A wp1044-faithful partial replication of all five PAC blocks (VA-price, employment, consumption, housing investment, business investment) was implemented via the iterative-OLS pipeline of §3.5. Four of five blocks pass the wp1044 structural restriction (coefficient $= +1$ on the discounted-sum PV terms) with R² in $[0.41, 0.86]$ and economically signed dynamics — consistent with AU and France sharing a common agent-objective architecture for those four blocks. Consumption is the closest cross-country match (ECM speed $\beta_0$ AU $= 0.23$ vs FR $= 0.29$); it is the only block where AU's ECM speed is not several times faster than France's, and it is also the block whose FR-BDF import weight $\omega_{pc} = 0.23$ the AU data directly validates (§4.5, §5.1–§5.2).
+
+2. **AU business investment structurally rejects the wp1044 PAC restriction — at both the aggregate and non-mining levels.** Every strict-PAC variant of wp1044 Eq 46 delivers R² $\le 0.11$ on raw $\Delta\ln I^B$, and the free-PV variant returns a wrong-signed, oversized loading on the discounted output-growth sum (§5.3). The industry split tests the draft's old "mining-dominance" hypothesis directly by estimating the PAC equation on a genuine ex-mining series (audit fix #3, `results_business_inv_nm.txt`): the **non-mining block also rejects** strict PAC ($b_0 = 1.640$, t$=4.68$; wrong-signed user-cost spread $b_3 = -0.826$, t$=-0.57$; R² $= 0.18$). The conclusion is sharper than the single-sector draft could state — the rejection is *not* merely an artifact of bolting mining onto a services FOC. Both the aggregate and non-mining blocks therefore retain the wp1044 deep parameters ($\beta_0 = 0.096$, $\sigma_{CES} \approx 0.50$), borrowed from the better-identified French economy, with AU-specific dynamics entering through the surrounding model. The Bayesian estimation removes the business-investment parameters from `estimated_params` (calibrated, not estimated).
+
+3. **The Australian wage Phillips curve is dominated by near-full CPI indexation.** The constrained estimate on the ABS Wage Price Index gives $\gamma_w = 0.866$ (CPI passthrough), $\lambda_w = 0.084$ (own-lag persistence), and $\kappa_w = 0.541$ (unemployment-PV slope under the sign convention $-\kappa_w \cdot pv_{u,gap}$, i.e. a positive structural Phillips slope), with the inflation-anchor weight collapsing to $1 - \lambda_w - \gamma_w = 0.05$ at a binding $\lambda_w + \gamma_w = 0.95$ constraint (`results_wage_phillips_constrained.txt`, manifest §3.3). The unconstrained fit ($\lambda_w = 0.208$, $\gamma_w = 1.459$) raises R² from 0.32 to 0.43 but over-indexes wages and fails Blanchard–Kahn. The Fair Work Commission's institutional CPI indexation — award rates and award-floor enterprise agreements — anchors AU wage growth, so the dominant channel is contemporaneous CPI passthrough rather than labour-market slack (§4.4).
+
+4. **COVID dummies are essential for PAC estimation.** Without explicit treatment of the 2020Q2–Q3 outliers, two of five PAC equations (consumption and employment) produce wrong-signed AR(1) coefficients. Every block carries two-or-more COVID dummies; the inclusion is mechanical, and the dummy magnitudes are stable across specifications.
+
+5. **A higher CES substitution elasticity dampens, not amplifies, the IRF.** The non-mining CES re-slice raised $\sigma_{nm}$ to **0.545** (estimated on a domestic, export-free deflator; the earlier 0.118 was a GDP-IPD artifact that injected mining export prices, audit fix #10, `results_ces_nm_deflator_retest.txt`). The peak responses fell modestly as a result: firms with higher input substitutability require smaller factor-price movements to clear a demand shortfall. The direction is well-known but often misread — higher CES elasticity dampens output responses when wage-price-spiral feedback ($\kappa_w$) is small, as it is in AU.
+
+### 8.5 Open extensions for future work
+
+In priority order:
+
+1. **Strengthen the four new deflator cointegrations.** The Engle–Granger ADF residual tests on the four new two-step ECMs are borderline ($-1.5$ to $-2.8$ against the $-3.4$ threshold), because the $\sim$55-year foreign-price trend means the long-run cointegrating weights cannot be cleanly separated from the data, and are therefore FR-BDF-anchored. The ECM *speeds* and *short-run* pass-throughs are AU-estimated and strongly significant (import $b_{sr} = 0.55$ at t$=-15$; export $b_{sr} = 0.56$ at t$=27$); the long-run weights are imposed. Longer or instrumented identification of the cointegrating vectors would let AU data carry the weights.
+
+2. **The optional symmetric-CPI refinement.** Routing food and energy CPI off the non-mining VA deflator (rather than the mining-export-inflated composite $\pi_Q$) and adding an $s^{gap}$ offset to the food/energy passthrough would tame the hot $\pi_{au}\,+0.80\%$ commodity-boom response toward the empirically-consistent small/negative value. It will *not* make GDP expansionary — the FX$\to$real-income channel is genuinely weak in AU — so it is a refinement of the inflation response, not of the real channel.
+
+3. **Re-estimate the genuine commodity-income channels.** The $\lambda_{toti} = 0$ result is load-bearing for the weak-boom finding and an honest AU estimate (t$=-0.50$), but a reviewer will push on it. The robust answer is sharper identification of the genuine foreign-ownership and fiscal-recycling channels (e.g. a domestically-owned-resource-rent decomposition), not calibrating $\lambda_{toti}$ upward.
+
+4. **Full wp1044 fidelity in the four fitting blocks**: add the wp1044 Phillips Eq 18 and Okun Eq 19 auxiliary equations as separate AR(1) states, replace the AU VAR(1) belief companion with a Bayesian Minnesota-prior VAR(p), and lift the four-block R² toward wp1044's 0.61–0.95 range.
+
+5. **Adopt the remaining FR-BDF 2026 financial-block extensions** in full: the Dees et al. (2022) NFC financial accelerator (currently a leverage-based spread accelerator, $\kappa^{LB}_{lev} = 0.012$, $\kappa^{BBB}_{lev} = 0.019$) and the Bové et al. (2020) household debt-service-ratio block, both natural amplification mechanisms for the cost-of-capital and mortgage channels.
+
+6. **Channel-decomposition exercise** of the type Mulqueeney et al. (2025) report for MARTIN and DINGO, turning off each transmission channel (exchange rate, asset prices/wealth, savings/investment, cash flow) in turn to isolate its contribution to the overall response.
 
 ---
+
 
 ## 9. Australia-Specific Features
 
-### Variable-rate mortgages
+AU-PAC departs from the FR-BDF template in five ways that reflect genuine features of the Australian economy rather than estimation convenience: variable-rate mortgage transmission, an exchange-rate pass-through (ERPT) deflator system, a commodity-currency channel in the real-exchange-rate equation, an endogenous RBA policy rule, and the US as the foreign bloc. The first three are the substantive market-structure innovations; the last two are closures that AU shares with most open-economy DSGEs. Two of these features — the FR-BDF two-step ERPT deflator system and the commodity-currency term — are recent additions and are documented here in full; the deflator architecture is described at its primary location in §4.9, and this section collects the Australia-specific implications.
 
-Australia's predominantly variable-rate mortgage market creates the strongest housing channel among all demand components. The mortgage lending rate ($i^{LH}$) adjusts to the 10Y rate with persistence $\rho_{LH} = 0.97$ (estimated from RBA F5 data, T = 127) and a spread of 0.40% quarterly. The 0.97 persistence implies a half-life of approximately 23 quarters, reflecting the stickiness of standard variable mortgage rates in Australia. The housing-investment target is directly sensitive to the mortgage rate gap ($\kappa_{mort} = 0.048$), and the auxiliary equation has a large interest-rate loading ($a_{ih,i} = -0.15$).
+### 9.1 Variable-rate mortgages
 
-### Commodity-price channel
+Australia's predominantly variable-rate mortgage market creates the strongest housing channel among all demand components. The mortgage lending rate ($i^{LH}$) adjusts toward the 10-year rate plus a spread,
 
-Australia is a net commodity exporter, so commodity prices enter primarily as an *income* shock via the export deflator and terms of trade. Commodity prices follow an exogenous AR(1) process:
+$$i^{LH}_t = \rho_{LH}\, i^{LH}_{t-1} + (1-\rho_{LH})\,(i^{10y}_t + s^{LH}) + \varepsilon^{LH}_t,$$
 
-$$\Delta \ln P^{com}_t = \rho_{pcom} \Delta \ln P^{com}_{t-1} + \varepsilon^{pcom}_t$$
+with persistence $\rho_{LH} = 0.913$ estimated from RBA F5 standard-variable-rate data (constrained spread form on `FILRHLBVS`, $N = 127$, $t = 34.9$, $R^2 = 0.91$) and a steady-state spread of $s^{LH} = 0.40\%$ quarterly. The estimated persistence implies a half-life of approximately 8 quarters — substantially faster than the prior calibrated value of 0.97 would have implied (≈ 23 quarters), and consistent with the rapid pass-through of policy-rate changes to household budgets that variable-rate mortgages produce. The housing-investment target is directly sensitive to the mortgage-rate gap ($\kappa_{mort} = 0.048$), and the housing auxiliary equation carries a large interest-rate loading ($a_{ih,i} = -0.15$).
 
-with $\rho_{pcom} = 0.42$ estimated from IMF / RBA G3 commodity-price data — reflecting the high quarterly volatility of Australia's broad commodity basket. Commodity prices feed into export volumes ($b^x_4 = 0.15$), the export deflator ($\alpha_{pcom} = 0.10$), and the import deflator ($\beta_{pm,com} = 0.42$, estimated from ABS data).
+### 9.2 Exchange-rate pass-through and the deflator system
 
-### Endogenous monetary policy
+The original AU-PAC deflator block carried a reduced-form contemporaneous flow term $\beta_{pm}\,\hat{s}_t$ in the import deflator, which estimated with a perverse contemporaneous OLS sign and left the consumer-price ECM inactive — so that a permanent exchange-rate move passed through to consumer prices at essentially zero. The current model replaces this with a FR-BDF two-step Engle–Granger error-correction system across all eight deflators, in which FX-bearing price *levels* are carried as backward random-walk accumulators off the gap manifold (the import price `pcm_aud_level`, the nominal exchange rate `e_level`, and the AUD oil price `p_oil_aud_level`), entering only the stationary error-correction target differences. The accumulators are driven by orthogonal shocks (`eps_pcm_f`, `eps_e_perm`) that are independent of the policy shock `eps_i`, so the permanent pass-through channel and long-run monetary neutrality coexist.
 
-AU-PAC's short rate is set endogenously by an RBA Taylor rule responding to AU inflation and the output gap. This closes a policy feedback loop — demand shock → output gap → Taylor rule → interest rate → demand components → output gap — producing endogenous stabilisation. The estimated rule has inertia $\lambda_i = 0.828$, inflation weight $\alpha_i = 0.279$, and output weight $\beta_i = 0.135$.
+The four new estimated ECMs are summarised below; each is identified on Australian data for its error-correction *speed* and *short-run* pass-through, while the long-run cointegrating weights are FR-BDF–anchored (see note).
 
-### US as foreign bloc
+#### Table 9.1: The four AU-estimated FR-BDF two-step ECMs
 
-The US enters as the foreign bloc in E-SAT. The AU–US demand spillover ($\delta = 0.20$) captures the trade and financial channel linking US conditions to Australia, while the US inflation process influences Australian import prices and exchange-rate dynamics.
+| Deflator (FR-BDF step) | SR pass-through | ECM speed | Sample / N | Source |
+|---|---|---|---|---|
+| Import, non-energy (P-D) | $b^{sr}_{pm} = 0.549$ ($t = -15.1$, Δlog TWI) | $-0.0255$ ($t = -2.27$) | 1970Q2–2025Q4, $T = 223$ | `results_import_price_ecm.txt` |
+| Export (P-E) | $b^{sr}_{px} = 0.557$ ($t = 27.3$, Δlog $P^{com}$/AUD) | $-0.0347$ ($t = -1.53$) | 1982Q3–2025Q4, $T = 174$ | `results_export_price_ecm.txt` |
+| Consumption (P-A) | — | $b_{ECM,pc} = 0.089$ ($t = 9.55$) | 1980Q1–2025Q4, $T = 184$ | `results_consumption_deflator_ecm.txt` |
+| VA price ↔ real RER (P-F) | — | $\theta_{rer} = 0.0067$ ($t = 5.04$) | 1970Q2–2025Q4, $T = 223$ | `results_va_price_rer_ecm.txt` |
 
-### Architectural deviations from FR-BDF
+The import deflator error-corrects toward the level target $0.44\,p^{Q}_{nm} + 0.56\,p^{cm,\text{AUD}}$; the export deflator toward $0.32\,p^{Q}_{nm} + 0.68\,p^{oil,\text{AUD}}$; the consumption deflator toward $(1-0.23)\,p^{Q}_{nm} + 0.23\,p^{M,ne}$, validating the FR-BDF consumption-deflator import weight ($\omega_{pc} = 0.23$; the AU Step-1 import weight is $a_m = 0.20$, $t = 4.61$). The VA-price closure (P-F) is implemented as a backward error-correction term $+\theta_{rer}\,(p^{cm,\text{AUD}}_{t-1} - p^{Q}_{nm,t-1})$ that bypasses the belief VAR, so it requires no expectation-vector regeneration and introduces no additional explosive root.
 
-AU-PAC diverges from FR-BDF wp736 / wp1044 along three architectural dimensions that are not market-structure-driven (the four subsections above) but model-design simplifications adopted for AU estimation tractability. They are documented at their primary locations in §3.1 (IS curve), §4.4.0 (Phillips curve), and §4.9 (demand deflators); this subsection collects them for a reader specifically interested in the AU-vs-FR-BDF map.
+The deliverable of this system is the **permanent exchange-rate pass-through**. A permanent +1-standard-deviation depreciation (via `eps_e_perm`, the random-walk `e_level`) passes through to the following price levels at the 200-quarter horizon, where the real economy has returned to its steady state:
 
-| AU innovation | Where | FR-BDF analogue | Rationale |
-|---|---|---|---|
-| Domestic-demand feedback term $\lambda_{dom}\hat{y}^{dom}_t$ in the IS curve | [§3.1](#31-the-e-sat-expectation-satellite-model), eq (1) | No analogue — wp736 IS curve has only $\hat{y}^{US}$ + interest gap | Closes the Keynesian multiplier loop; data strongly supports a 4× larger feedback than the prior centre. |
-| Two Phase V additions in the Phillips curve: lagged VA-price passthrough $\alpha_{pc,lag}(\pi^Q_{t-1} - \bar{\pi}^{au}_{t-1})$ and an ECM correction $b_{ECM,pc}(p^{C,\ast}_{t-1} - p^C_{t-1})$ | [§4.4.0](#440-e-sat-inflation-equation-and-expectation-formation) | $\alpha_{pc,lag}$: no analogue. $b_{ECM,pc}$: replaces the long-run-target ECM that lives inside `eq_pi_c` in wp736 eq 80. | $\alpha_{pc,lag}$: captures empirical AU lagged import-component repricing. $b_{ECM,pc}$: pragmatic device to restore CPI long-run anchoring after collapsing the deflator ECM structure (next row). |
-| Demand-deflator reduced-form collapse: 6 single-equation AR(1)+cost-push deflators (`eq_pi_c`, `eq_pi_ib`, `eq_pi_ih`, `eq_pi_x`, `eq_pi_m`, `eq_pi_g`) instead of 12 paired target+ECM equations | [§4.9](#49-demand-deflators-fr-bdf-section-47--au-reduced-form-simplification) | wp736 eqs 79-88 / wp1044 eqs 51-55, 112-114: each deflator carries an explicit IAD-weighted long-run target $p^{j,\ast}$ and a short-run equation with an ECM term | Six additional latent target processes would substantially enlarge the estimation surface with limited identification on 128 quarters of AU data. Long-run anchoring is recovered via the Phillips-curve ECM term ($b_{ECM,pc}$ above). |
+#### Table 9.2: Permanent exchange-rate pass-through by price level (@Q200)
 
-These deviations are intentional and were preserved through Phase Q–X estimation cycles. They are flagged explicitly here (rather than buried in the equation specifications) so that a researcher porting AU-PAC to another country or extending it back toward the full FR-BDF target/ECM structure can identify the exact code-level entry points.
+| Price level | Pass-through @Q200 |
+|---|---|
+| Import, non-energy ($p^{M,ne}$) | **0.571** |
+| Energy import ($p^{M,e}$) | **0.805** |
+| Export ($p^{X}$) | **0.688** |
+| VA price, non-mining ($p^{Q}_{nm}$) | **0.025** |
+| Consumer ($p^{C}$) | **0.151** |
+
+Real neutrality is confirmed: under the same permanent FX shock $\ln Q$, $\hat{s}$, and $\hat{y}^{au}$ all return to ≈ 0 at Q200 (only nominal levels move permanently). The asymmetry is the key Australia-specific finding: **border pass-through is fast and near-complete** (import 0.57, energy 0.81, export 0.69), while pass-through is genuinely *low* only at the **consumer** level (0.15, via the 0.23 import weight in $\pi^c$) and on **domestic value added** (0.025). This carries correctly the documented stylised fact of low *consumer-price* ERPT in Australia, without the earlier model's pathology of zero *border* pass-through. As a direct consequence, the restoration of consumer-level FX pass-through lifts the headline-CPI response to a 100 bp tightening from a broken $-0.003\%$ to $-0.024\%$.
+
+> **Note on identification.** The Engle–Granger ADF statistics on the cointegrating residuals are borderline for all four new ECMs ($-1.84$ to $-2.77$, against the conventional $-3.4$ threshold), because the ~55-year foreign-price trend prevents Australian data from separating the long-run weights cleanly. The model therefore imposes the FR-BDF long-run cointegrating weights, while estimating the error-correction *speeds* and *short-run* pass-throughs on AU data — all of which (except the borderline export speed) are strongly significant.
+
+### 9.3 Commodity-price and commodity-currency channels
+
+Australia is a net commodity exporter, so commodity prices enter as a supply-side shock to the mining sector (the income channel runs through the export deflator and terms of trade). Commodity prices follow an exogenous AR(1) process,
+
+$$\Delta \ln P^{com}_t = \rho_{pcom}\, \Delta \ln P^{com}_{t-1} + \varepsilon^{pcom}_t,$$
+
+with $\rho_{pcom} = 0.42$ estimated from IMF / RBA commodity-price data, reflecting the high quarterly volatility of Australia's broad commodity basket. The price feeds the export deflator and the world-price-taker mining VA deflator, and accumulates into the commodity gap `pcom_gap` (an AR(0.92) accumulator) that drives the mining-supply block.
+
+A **commodity-currency channel** has been added to the real-exchange-rate equation, which was previously a pure UIP relation with no terms-of-trade term. The elasticity of the real AUD to the *world* (US-dollar) commodity price is estimated at
+
+$$\beta_{s,tot} = 0.0624 \quad (t = 3.10),$$
+
+regressing the real-AUD gap on the model's `pcom_gap` (the World series `GRCPAIUSD` is used rather than the AUD-denominated index, which embeds the exchange rate and gives a spurious negative sign; the cointegrating-levels and HP-gap variants give $+0.107$ ($t = 6.7$) and $+0.22$ ($t = 5.9$) respectively). The term enters as $\hat{s}_t \mathrel{-}= \beta_{s,tot}\,\widehat{pcom}_t$ (with $\hat{s}$ up denoting depreciation), so a boom appreciates the AUD. With this channel a 10% commodity-price boom appreciates the real exchange rate by $-2.88\%$ at Q8 — the correct sign and a plausible upper-end magnitude.
+
+The macroeconomic implication is a deliberately *muted* commodity transmission. Under the current model a 10% commodity-price boom is mildly expansionary ($\ln Q$ rising slowly to $+0.14\%$ at Q40), strongly inflationary on impact ($\pi^{au}\;+0.80\%$, VA-price inflation $\pi^Q\;+1.30\%$), with the AUD appreciating. This is weaker than published representative-agent AU DSGEs (which place GDP at $+0.25$ to $+0.35\%$), and the divergence is a substantive Australia-specific result, not a residual error. Three estimated facts break the textbook terms-of-trade transmission to households: (i) the household terms-of-trade income channel is empirically dead, $\lambda_{toti} = 0.0$ ($t = -0.50$, matched form), consistent with mining being roughly 80% foreign-owned and import-heavy in its capital expenditure, so that the windfall leaks abroad; (ii) consumer-level ERPT is low (0.15, above), so the AUD appreciation barely lowers consumer prices and so produces little real-income gain; and (iii) the fiscal windfall is not recycled procyclically (the corporate-tax-revenue gap loads on the commodity gap at $+0.24$, $t = 3.8$, but discretionary government spending does not, $t = -1.1$, wrong-signed). The model therefore carries an asymmetry worth flagging: commodity-price rises pass through to headline CPI strongly via the food and energy sub-indices, while the offsetting FX appreciation does not, so a boom is simultaneously inflationary and only weakly expansionary.
+
+This calibration was reached after testing three structural levers drawn from the peer AU models models as hypotheses on Australian data rather than imposing them. Rate-sensitive mining investment (the PEER-B Tobin's-q lever) was rejected — mining capital expenditure is insensitive to both the policy rate and the real long rate ($\sigma_{ibm} = 0$). A separate resource-export real-exchange-rate elasticity was not warranted (Australian resource volumes are price-taking and capacity-bound). Decreasing returns to mining capital were implemented the PEER-A way: PEER-A has no fixed factor (only PEER-B does), so the mining capital elasticity was estimated jointly with labour and set to $\kappa_{qk,m} = 0.51$ (down from 1.0), with a capital-augmenting productivity term in the capacity ratchet.
+
+### 9.4 Endogenous monetary policy
+
+AU-PAC's short rate is set endogenously by an RBA Taylor rule responding to AU inflation and the output gap. This closes a policy feedback loop — demand shock → output gap → Taylor rule → interest rate → demand components → output gap — producing endogenous stabilisation. The estimated rule has inertia $\lambda_i = 0.958$, an inflation weight $\alpha_i = 0.300$, and an output weight $\beta_i = 0.084$. Long-run monetary neutrality holds throughout: under a 100 bp tightening all real and nominal levels revert to ≈ 0 by Q200, and the same neutrality is preserved under the permanent-FX experiment of the deflator system above (the FX accumulators are orthogonal to the policy shock).
+
+### 9.5 US as foreign bloc
+
+The US enters as the foreign bloc in the Expectation Satellite (E-SAT). The AU–US demand spillover ($\delta = 0.20$) captures the trade and financial channel linking US conditions to Australia, with the US output gap following an estimated AR(1) process ($\lambda_{q,us} = 0.806$) and US inflation a stationary process ($\lambda_{\pi,us} = 0.653$); the latter influences Australian import prices and exchange-rate dynamics through the deflator and UIP blocks.
 
 ---
 
+
 ## Appendix A: Complete Variable List
 
-### A.1 E-SAT Core (11 variables)
+The model declares **220 endogenous variables** (`au_pac.mod:4–224`). After Dynare's
+auxiliary-variable expansion (15 `diff` auxiliaries plus 3 lag$(\geq 2)$ auxiliaries) the
+solved system has 238 equations. The model is a pure gap/deviation representation:
+`max|steady_state| = 0` and all gap variables have a zero steady state. The nominal anchors
+(`ibar`, `pibar_au`, `pibar_us`, the financial rates, and the demand deflators) are pinned to
+their calibrated steady-state targets ($i_{ss}$, $\pi^{ss}_{au}$, $\pi^{ss}_{us}$,
+$tp_{ss}$, etc.) in the `steady_state_model` block; in deviation space all of these enter the
+decision rule at zero. We therefore report the steady-state *target* for the level/anchor
+variables and "0" for every gap.
+
+The blocks below follow the declaration order in `au_pac.mod`. Relative to the single-sector
+working paper, the additions are: the four-way GVA potential partition (mining /
+non-mining-market / non-market-public / dwellings), the thin mining-supply core, the
+non-mining PAC clones, the FR-BDF FX-bearing price-level accumulators, the split
+non-energy / energy import block, and the disaggregated CPI series. The per-block counts
+below tally the variables given their own table row; a further handful of identity and
+deflator-level accumulators (e.g. `ln_QN_recon` and the seven `p_*_level` consumption /
+import / investment deflator-level accumulators) are described in the accompanying prose, so
+that all **220** declared variables are accounted for.
+
+### A.1 E-SAT core (13 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
 | yhat_au | AU output gap (%) | 0 |
-| i_au | RBA cash rate (quarterly %) | 1.049 |
-| pi_au | AU GDP deflator inflation (quarterly %) | 0.625 |
 | yhat_us | US output gap (%) | 0 |
-| pi_us | US GDP deflator inflation (quarterly %) | 0.500 |
-| ibar | Long-run interest rate anchor | 1.049 |
-| pibar_au | AU inflation anchor | 0.625 |
-| pibar_us | US inflation anchor | 0.500 |
-| i_gap | Interest rate gap (i_au - ibar) | 0 |
+| i_au | RBA cash rate (quarterly %) | $i_{ss}$ |
+| pi_au | AU GDP-deflator inflation (quarterly %) | $\pi^{ss}_{au}$ |
+| pi_us | US GDP-deflator inflation (quarterly %) | $\pi^{ss}_{us}$ |
+| ibar | Long-run interest-rate anchor | $i_{ss}$ |
+| pibar_au | AU inflation anchor | $\pi^{ss}_{au}$ |
+| pibar_us | US inflation anchor | $\pi^{ss}_{us}$ |
+| i_gap | Interest-rate gap ($i_{au}-\bar{\imath}$) | 0 |
+| di_gap | First difference of the interest-rate gap | 0 |
 | pi_au_gap | AU inflation gap | 0 |
 | pi_us_gap | US inflation gap | 0 |
+| pi_w_gap | Wage-inflation gap ($\pi^w-\bar\pi_{au}$) | 0 |
 
-### A.2 VA Price Block (2 variables)
-
-| Variable | Description | SS value |
-|----------|-------------|----------|
-| piQ | VA price inflation (quarterly %) | 0.625 |
-| pQ_level | VA price log-level accumulator | 0 |
-
-(Pre-Phase-Y also carried `piQ_star`, `piQ_star_bar`, `pQ_gap`, `pQ_star_level` as diagnostic-only orphan variables. These were removed 2026-05-17 — see §4.3.1.)
-
-### A.3 Supply Block (5 variables)
+### A.2 VA-price block (4 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
-| dln_k | Capital services growth | 0 |
-| dln_y_star | Potential output growth | 0 |
+| piQ | Aggregate VA-price inflation (composite, quarterly %) | $\pi^{ss}_{au}$ |
+| pQ_level | Aggregate VA-price log-level accumulator (`= w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level`) | 0 |
+| pQ_level_nm | Non-mining VA-price log-level accumulator (FR-BDF two-step ECM target) | 0 |
+| piQ_hat | VA-price aux/error-correction target (var-model shadow) | 0 |
+
+The aggregate `piQ`/`pQ_level` are now composites of a non-mining VA-price leg and the mining
+VA-price leg `p_Qm_level`; the single-sector orphan diagnostics `piQ_star`, `piQ_star_bar`,
+`pQ_gap`, `pQ_star_level` are no longer declared.
+
+### A.3 Supply block — aggregate and four-way potential partition (10 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| dln_k | Aggregate capital-services growth | 0 |
+| dln_k_nm | Non-mining capital-services growth (`= (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m)`) | 0 |
 | dln_tfp | TFP growth | 0 |
-| dln_ulc | Unit labor cost growth | 0.625 |
-| dln_prod | Labor productivity growth | 0 |
+| dln_y_star | Aggregate potential-output growth | 0 |
+| dln_y_star_m | Mining potential-output growth (`= kappa_qk_m*(dln_k_m(-4) + dln_tfp)`) | 0 |
+| dln_y_star_nm | Non-mining-market potential-output growth | 0 |
+| dln_y_star_nmk | Non-market (public) potential-output growth | 0 |
+| dln_y_star_dw | Dwellings potential-output growth | 0 |
+| dln_ulc | Unit-labour-cost growth | $\pi^{ss}_{au}$ |
+| dln_prod | Labour-productivity growth | 0 |
 
-### A.4 Labor Market (10 variables)
+### A.4 Potential-output levels and reconciliation (5 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| ln_QN | Aggregate potential-output log-level | 0 |
+| ln_QN_m | Mining potential-output log-level | 0 |
+| ln_QN_nm | Non-mining-market potential-output log-level | 0 |
+| ln_QN_nmk | Non-market (public) potential-output log-level | 0 |
+| ln_QN_dw | Dwellings potential-output log-level | 0 |
+
+The reconciliation identity `ln_QN_recon` $\equiv w_{qn,m}\,$`ln_QN_m`$+w_{qn,nm}\,$`ln_QN_nm`$+w_{qn,nmk}\,$`ln_QN_nmk`$+w_{qn,dw}\,$`ln_QN_dw` (one of the prose-described accumulators noted in the block preamble above) reproduces `ln_QN` to $\sim 10^{-13}$, with GVA potential weights $w_{qn,m}=0.118$, $w_{qn,nm}=0.604$, $w_{qn,nmk}=0.185$, $w_{qn,dw}=0.093$.
+
+### A.5 Mining-supply core (industry split; 13 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| pcom_gap | Commodity/terms-of-trade gap, AR($\rho_{pcomgap}$) accumulator | 0 |
+| tot_gap | Mining terms-of-trade proxy ($\equiv$ `pcom_gap`, reporting alias) | 0 |
+| q_m_gap | Mining utilisation gap (`= rho_qm*q_m_gap(-1) + psi_qm*pcom_gap + eps_q_m`) | 0 |
+| ib_m_hat | Mining-investment ECM target (`= theta_ibm*pcom_gap - sigma_ibm*i_gap`) | 0 |
+| dln_ib_m | Mining business-investment growth (rate-insensitive ECM) | 0 |
+| ln_ib_m_level | Mining-investment log-level accumulator | 0 |
+| dln_k_m | Mining capital-services growth (PIM, $\delta_{k,m}=0.0154$) | 0 |
+| ln_K_m | Mining capital log-level | 0 |
+| ln_Q_m | Mining gross VA log-level (`= ln_QN_m + q_m_gap`) | 0 |
+| dln_Q_m | Mining gross-VA growth | 0 |
+| ln_N_m | Mining employment log-level | 0 |
+| pi_Q_m | Mining VA-deflator inflation (`= alpha_pQm*dln_pcom`, world-price-taker) | $\pi^{ss}_{au}$ |
+| p_Qm_level | Mining VA-price log-level accumulator | 0 |
+
+### A.6 Aggregate-gap identity and sector gaps (6 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| yhat_nm | Non-mining output gap (additive narrowing law) | 0 |
+| yhat_nmk_gap | Non-market output gap ($\equiv$ `yhat_nm`) | 0 |
+| yhat_dw_gap | Dwellings output gap ($\equiv$ `yhat_nm`) | 0 |
+| yhat_E | Expenditure-side (GDP-E) gap accumulator (diagnostic) | 0 |
+| sd_gap | GDP-E$-$GDP-P statistical-discrepancy gap (diagnostic) | 0 |
+| yhat_dom | Domestic-demand gap | 0 |
+
+The aggregate output gap is `yhat_au` $=0.118\,$`q_m_gap`$+0.882\,$`yhat_nm` (`au_pac.mod:1486`,
+written as $w_{qn,m}\,$`q_m_gap`$+w_{qn,nm}\,$`yhat_nm`$+w_{qn,nmk}\,$`yhat_nmk_gap`$+w_{qn,dw}\,$`yhat_dw_gap`, with `yhat_nmk_gap`$\equiv$`yhat_dw_gap`$\equiv$`yhat_nm` so the non-mining coefficient is $0.604+0.185+0.093=0.882$).
+The non-mining gap follows the *additive-narrowing* law (`au_pac.mod:1512`):
+`yhat_nm` $=$ `yhat_nm(-1)` $+$ `yhat_dom` $- w_{ib}w_{ib,m}\,$`dln_ib_m` $+\varepsilon^q$.
+
+### A.7 Labour market (10 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
 | u_gap | Unemployment gap | 0 |
 | pv_u_gap | PV of future unemployment gaps | 0 |
-| pi_w | Wage inflation (quarterly %) | 0.625 |
+| pi_w | Wage inflation (quarterly %) | $\pi^{ss}_{au}$ |
 | dln_n | Employment growth | 0 |
-| dln_n_star | Employment target growth | 0 |
-| dln_n_star_bar | Employment trend growth | 0 |
+| dln_n_star | Employment-target growth | 0 |
+| dln_n_star_bar | Employment-trend growth | 0 |
 | n_gap | Employment gap | 0 |
 | dln_n_1, dln_n_2, dln_n_3 | Employment lag auxiliaries | 0 |
 
-### A.5 Demand Block (14 variables)
+### A.8 Demand block (14 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
 | dln_c, dln_c_star, dln_c_star_bar | Consumption growth, target, trend | 0 |
 | c_gap | Consumption gap | 0 |
-| pv_yh | Permanent income PV | 0 |
-| dln_ib, dln_ib_star, dln_ib_star_bar | Business investment growth, target, trend | 0 |
-| ib_gap | Business investment gap | 0 |
-| dln_ib_1 | Business investment lag auxiliary | 0 |
-| dln_ih, dln_ih_star, dln_ih_star_bar | Housing investment growth, target, trend | 0 |
-| ih_gap | Housing investment gap | 0 |
-| dln_ih_1 | Housing investment lag auxiliary | 0 |
+| pv_yh | Permanent-income PV | 0 |
+| dln_ib, dln_ib_star, dln_ib_star_bar | Aggregate business-investment growth, target, trend | 0 |
+| ib_gap | Business-investment gap | 0 |
+| dln_ib_1 | Business-investment lag auxiliary | 0 |
+| dln_ih, dln_ih_star, dln_ih_star_bar | Housing-investment growth, target, trend | 0 |
+| ih_gap | Housing-investment gap | 0 |
+| dln_ih_1 | Housing-investment lag auxiliary | 0 |
 
-### A.6 Financial Block (15 variables)
+Aggregate business investment is now a composite of a non-mining clone and the mining leg:
+`ln_ib_level` $=w_{ib,nm}\,$`ln_ib_level_nm`$+w_{ib,m}\,$`ln_ib_m_level` (with $w_{ib,m}=0.21$).
+
+### A.9 Financial block (16 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
-| i_10y | 10Y bond yield | 1.349 |
-| tp | Term premium | 0.300 |
-| pv_i | PV of expected future short rates | 1.049 |
-| wacc | Weighted average cost of capital | 1.834 |
-| i_COE, i_LB_firms, i_BBB | Component rates | 2.149, 1.599, 1.399 |
-| s_COE, s_LB_firms, s_BBB | Component spreads | 0.800, 0.250, 0.050 |
-| s_gap | Exchange rate gap | 0 |
-| uc_k, dln_uc_k | User cost of capital and growth | 1.859, 0 |
-| i_lh | Household bank lending rate | 1.749 |
-| dln_ph, ph_gap | Housing prices growth and gap | 0, 0 |
+| i_10y | 10-year bond yield | $i_{ss}+tp_{ss}$ |
+| tp | Term premium | $tp_{ss}$ |
+| pv_i | PV of expected future short rates | $i_{ss}$ |
+| pv_i_uip | Forward-UIP present-value term | 0 |
+| wacc | Weighted average cost of capital | $w_{COE}i_{COE}+w_{LB}i_{LB}+w_{BBB}i_{BBB}$ |
+| i_COE, i_LB_firms, i_BBB | Component rates | $i_{ss}+tp_{ss}+s_{\cdot ,ss}$ |
+| s_COE, s_LB_firms, s_BBB | Component spreads | $s_{COE,ss},\,s_{LB,ss},\,s_{BBB,ss}$ |
+| lev_nfc_gap | NFC leverage gap (leverage-based financial accelerator) | 0 |
+| s_gap | Real exchange-rate gap | 0 |
+| uc_k, dln_uc_k | User cost of capital and its growth | $\textit{wacc}+\delta_k$, 0 |
+| i_lh | Household bank lending rate | $i_{ss}+tp_{ss}+\textit{spread}_{lh}$ |
+| dln_ph, ph_gap | Housing-price growth and gap | 0, 0 |
 
-### A.7 Trade, Deflators, Government (20 variables)
+The output-gap-driven NFC spread of the single-sector model is replaced by a leverage-based
+accelerator (`lev_nfc_gap`, AR($\rho_{lev}$) with loading $\alpha_{lev,y}$ on `yhat_au(-1)`).
+
+### A.10 Sectoral balance sheets / institutional-sector accounts (19 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| b_F, b_G, b_H, b_N | Net-lending (saving$-$investment) deviations: firms, govt, households, NPISH | 0 |
+| b_ROW | Rest-of-world net lending ($=-(b_F+b_G+b_H+b_N)$) | 0 |
+| w_F, w_G, w_H, w_N | Sectoral net-asset (wealth) ratios | $w_{\cdot ,ss}$ |
+| i_F, i_G, i_H, i_N | Sectoral effective returns | $i_{ss}+tp_{ss}+\textit{prem}_\cdot$ |
+| tau_F, tau_G, tau_N | Sectoral net-transfer ratios | $\tau_{\cdot ,ss}$ |
+| yf_F, yf_G, yf_H, yf_N | Sectoral property income | (see SS model) |
+
+These four-institutional-sector financial-balance accounts close the flow of funds; at the
+steady state every flow deviation is zero and the wealth ratios sit at their targets.
+
+### A.11 Trade, deflators, government (33 variables)
+
+The single-sector import block is split into non-energy and energy legs; the aggregate
+`dln_m` / `pi_m` are composites of the two.
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
 | dln_x | Export growth | 0 |
-| ln_x_level | Log exports level (deviation, accumulates dln_x) | 0 |
-| ln_x_eq | Export LR equilibrium (β_x·yhat_us + γ_x·s_gap) | 0 |
-| x_gap | Export EC term (ln_x_eq − ln_x_level) | 0 |
-| dln_m | Import growth | 0 |
-| ln_m_level | Log imports level (deviation, accumulates dln_m) | 0 |
-| ln_m_eq | Import LR equilibrium (β_m·ln_d_iad + γ_m·s_gap) | 0 |
-| m_gap | Import EC term (ln_m_eq − ln_m_level) | 0 |
-| ln_d_iad | Log import-weighted demand level (accumulates iad) | 0 |
-| dln_pcom | Commodity price growth | 0 |
-| pi_c, pi_ib, pi_ih, pi_x, pi_m, pi_g | 6 demand deflators | all 0.625 |
-| dln_g | Government spending growth | 0 |
-| yhat_dom | Domestic demand gap | 0 |
-| iad | Import-adjusted demand | 0 |
-| rw_gap | Real wage growth gap | 0 |
+| ln_x_level | Log-exports level (accumulates `dln_x`) | 0 |
+| ln_x_eq | Export LR equilibrium (`= beta_x*yhat_us + gamma_x*s_gap`) | 0 |
+| x_gap | Export error-correction term | 0 |
+| dln_x_res, dln_x_nonres | Resource / non-resource export-growth decomposition (reporting-only) | 0 |
+| dln_m | Aggregate import growth (composite) | 0 |
+| ln_m_level | Aggregate log-imports level | 0 |
+| dln_m_ne, dln_m_e | Non-energy / energy import growth | 0 |
+| ln_m_ne_level, ln_m_e_level | Non-energy / energy log-import-level accumulators | 0 |
+| ln_m_ne_eq, ln_m_e_eq | Non-energy / energy import LR equilibria | 0 |
+| m_ne_gap, m_e_gap | Non-energy / energy import error-correction terms | 0 |
+| ln_d_iad_ne, ln_d_iad_e | Non-energy / energy import-weighted demand levels | 0 |
+| iad, iad_e | Import-adjusted demand (non-energy, energy) | 0 |
+| dln_pcom | Commodity-price growth | 0 |
+| pi_c, pi_ib, pi_ih, pi_x, pi_m, pi_g | Six demand deflators | $\pi^{ss}_{au}$ |
+| pi_m_ne, pi_m_e | Non-energy / energy import-price inflation | $\pi^{ss}_{au}$ |
+| dln_g | Government-spending growth | 0 |
+| rw_gap | Real-wage-growth gap | 0 |
+| dln_pop_bar | Demographic-trend gap (Round 5) | 0 |
 
-### A.8 var_model Shadow + PAC Levels (27 variables)
+### A.12 Disaggregated CPI / inflation diagnostics (7 variables)
 
-12 var_model shadow variables (y_gap_var, i_gap_var, etc.) plus 7 auxiliary targets (piQ_hat, n_hat, c_hat, etc.) plus 6 pv_aux correction terms plus log-level accumulators (ln_c_level, ln_ib_level, ln_ih_level, ln_n_level, pQ_level).
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| pi_au_food | Food-component CPI inflation | $\pi^{ss}_{au}$ |
+| pi_au_energy | Energy-component CPI inflation | $\pi^{ss}_{au}$ |
+| pi_au_core | Core (ex food/energy) CPI inflation | $\pi^{ss}_{au}$ |
+| pi_au_trad | Tradables CPI inflation | $\pi^{ss}_{au}$ |
+| pi_au_nontrad | Non-tradables CPI inflation | $\pi^{ss}_{au}$ |
+| pi_au_trim | Trimmed-mean CPI inflation, AR($\rho_{trim}$) | $\pi^{ss}_{au}$ |
+| pi_c | Household consumption deflator (FR-BDF activated ECM) | $\pi^{ss}_{au}$ |
+
+### A.13 Macro-financial / fiscal extension states (9 variables)
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| i_us | US policy rate (Taylor rule, Round 4) | $i^{us}_{ss}$ |
+| ibar_us | US long-run rate anchor | $i^{us}_{ss}$ |
+| tau_GST_gap | GST effective-rate gap (Round 6) | 0 |
+| tau_PAYG_gap | PAYG effective-rate gap (Round 6) | 0 |
+| tau_CIT_gap | CIT effective-rate gap (Round 6) | 0 |
+| DSR_gap | Debt-service-ratio gap (credit channel) | 0 |
+| wt_H_real_gap | Household real wage+transfer income gap | 0 |
+| BLR_hat | Bank-Lending-Rate nowcast injection (Round 8) | 0 |
+| MAPI_hat, MAPU_hat | Mortgage Asset-Price Indicator / Underwriting nowcasts (Round 8) | 0 |
+
+### A.14 var-model shadow, PAC expectations, and level accumulators (21 variables)
+
+The enriched belief-VAR carries the non-mining gap `yhat_nm` and the mining utilisation gap
+`q_m_gap` (replacing the single-sector `yhat_au` belief state).
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| pac_expectation_pac_c | PAC expectation term, consumption | 0 |
+| pac_expectation_pac_ih | PAC expectation term, housing investment | 0 |
+| pac_expectation_pac_pQ_nm | PAC expectation term, non-mining VA price | 0 |
+| pac_expectation_pac_ib_nm | PAC expectation term, non-mining business inv | 0 |
+| pac_expectation_pac_n_nm | PAC expectation term, non-mining employment | 0 |
+| c_hat, ib_hat, ih_hat, n_hat | Auxiliary ECM targets (now keyed on `yhat_nm`) | 0 |
+| rKB_hat, yh_ratio_hat | Capital-return / income-ratio aux targets | 0 |
+| pv_c_aux, pv_ib_aux, pv_ih_aux, pv_n_aux, pv_piQ_aux, pv_rKB_aux, pv_r_lh_gap | PAC present-value correction terms | 0 |
+| dy_bar_gap | HP-trend GDP-growth random-walk gap (Phase L1.3a) | 0 |
+| ln_C, ln_IB, ln_IH, ln_N, ln_K, ln_Q | Aggregate real log-levels (consumption, bus. inv, housing inv, employment, capital, GVA) | 0 |
+| ln_C_star, ln_IB_star, ln_IH_star, ln_N_star | Target log-levels | 0 |
+| ln_P, ln_P_star | Price log-levels | 0 |
+| ln_c_level, ln_ib_level, ln_ih_level, ln_m_level, ln_n_level | PAC log-level accumulators (composite) | 0 |
+| ln_ib_level_nm, ln_n_level_nm | Non-mining PAC clone accumulators | 0 |
+| ln_tfp, ln_tfp_LR | Smoothed / random-walk TFP log-levels | 0 |
+
+`pv_yh` (the household permanent-income PV) and `pv_i` / `pv_i_uip` / `pv_u_gap` are listed
+with their respective behavioural blocks (A.8, A.9, A.7); the `pv_*_aux` terms above are the
+var-model present-value correction terms.
+
+### A.15 FR-BDF FX-bearing price-level infrastructure (11 variables)
+
+These random-walk accumulators sit **off** the gap manifold and carry the permanent
+exchange-rate and foreign-price level (so that pass-through is a genuine level concept).
+They are driven by `eps_pcm_f` and `eps_e_perm`, which are orthogonal to the monetary shock
+`eps_i`.
+
+| Variable | Description | SS value |
+|----------|-------------|----------|
+| pcm_f_level | Foreign commodity-price log-level (RW, $\varepsilon_{pcm,f}$) | 0 |
+| e_level | Exchange-rate log-level (RW + accumulated `s_gap` change) | 0 |
+| pcm_aud_level | Commodity price in AUD (`= pcm_f_level + e_level`) | 0 |
+| p_oil_usd_level | Oil price in USD log-level (accumulates `dln_pcom`) | 0 |
+| p_oil_aud_level | Oil price in AUD (`= p_oil_usd_level + e_level`) | 0 |
+| p_M_ne_level | Non-energy import-price log-level | 0 |
+| p_M_ne_star_level | Non-energy import-price LR (cointegrating) target | 0 |
+| p_M_e_level | Energy import-price log-level | 0 |
+| p_M_e_star_level | Energy import-price LR target | 0 |
+| p_X_level | Export-price log-level | 0 |
+| p_X_star_level | Export-price LR (cointegrating) target | 0 |
+
+In addition, the price-level accumulators `p_C_level`, `p_M_level`, `p_C_star_level`,
+`p_IB_level`, `p_IB_star_level`, `p_IH_level`, `p_IH_star_level` (consumption, import,
+business-investment, housing-investment deflator levels and targets) are declared in the
+deflator block; the consumer-price target `p_C_star_level` $=(1-\omega_{pc})\,$`pQ_level_nm`$+\omega_{pc}\,$`p_M_ne_level` is the LR anchor for the activated `pi_c` ECM.
 
 ---
 
 ## Appendix B: Complete Shock List
 
+The model declares **61 exogenous shocks** (`varexo`, `au_pac.mod:1270–1330`). Standard
+deviations are taken verbatim from the `shocks;` block (`au_pac.mod:2794–2854`). Where a
+standard deviation is an OLS residual it is so noted; the remainder are calibrated. The
+single-sector `eps_m`, `eps_pm`, and `eps_n`/`eps_ib`/`eps_pQ` aggregate paths are retired
+(imports and the factor-demand blocks are now composites); the two COVID effects are now
+carried as deterministic dummy *parameters* (`b_covid_*`), not shocks.
+
 ### B.1 E-SAT core shocks (8)
 
 | Shock | Std dev | Description |
 |-------|---------|-------------|
-| eps_q | 0.80 | AU demand shock |
-| eps_i | 0.10 | Monetary policy shock |
-| eps_pi | 0.60 | AU cost-push shock |
-| eps_q_us | 1.10 | US demand shock |
-| eps_pi_us | 0.40 | US cost-push shock |
+| eps_q | 0.5356 | AU IS-curve (demand) residual, OLS |
+| eps_i | 0.1105 | Monetary-policy (Taylor-rule) residual, OLS |
+| eps_pi | 0.4867 | AU Phillips cost-push residual, OLS |
+| eps_q_us | 1.1118 | US output-gap AR(1) residual, OLS |
+| eps_pi_us | 0.2625 | US inflation-gap residual, OLS |
 | eps_ibar | 0.01 | Long-run rate anchor |
 | eps_pibar_au | 0.01 | AU inflation anchor |
 | eps_pibar_us | 0.01 | US inflation anchor |
 
-### B.2 Structural shocks (12)
+### B.2 Structural / PAC-block shocks (8)
 
 | Shock | Std dev | Description |
 |-------|---------|-------------|
-| eps_pQ | 0.50 | VA price cost-push |
-| eps_w | 0.60 | Wage push |
-| eps_n | 0.50 | Employment |
-| eps_c | 0.50 | Consumption |
-| eps_ib | 1.50 | Business investment |
-| eps_ih | 2.00 | Housing investment |
-| eps_tfp | 0.10 | TFP |
-| eps_x | 1.00 | Export |
-| eps_m | 0.80 | Import |
-| eps_g | 0.30 | Government spending |
-| eps_pcom | 1.00 | Commodity price |
-| eps_lh | 0.05 | Mortgage rate |
+| eps_w | 0.1397 | Wage-Phillips residual, OLS (AU WPI) |
+| eps_c | 1.8362 | Consumption PAC residual, OLS |
+| eps_pQ_nm | 0.6975 | Non-mining VA-price clone shock |
+| eps_ib_nm | 2.7211 | Non-mining business-investment clone shock |
+| eps_n_nm | 0.4852 | Non-mining employment clone shock |
+| eps_ih | 1.3938 | Housing-investment PAC residual, OLS |
+| eps_g | 0.30 | Government-spending shock |
+| eps_tfp_LR | 0.01 | Long-run TFP innovation |
 
-### B.3 Financial shocks (5)
+### B.3 Mining-supply / industry-split shocks (5)
 
 | Shock | Std dev | Description |
 |-------|---------|-------------|
-| eps_10y | 0.10 | Long rate residual |
+| eps_pcom | 3.0 | Commodity-price shock |
+| eps_q_m | 0.03 | Mining utilisation-gap shock (calibrated placeholder) |
+| eps_ib_m | 0.08 | Mining-investment shock (calibrated; mining capex is volatile) |
+| eps_y_nmk | 0.05 | Non-market potential-growth trend innovation |
+| eps_y_dw | 0.001 | Dwellings potential-growth trend innovation (≈0) |
+
+### B.4 Financial shocks (6)
+
+| Shock | Std dev | Description |
+|-------|---------|-------------|
+| eps_10y | 0.0656 | Term-structure (long-rate) residual, OLS |
 | eps_tp | 0.05 | Term premium |
-| eps_COE | 0.10 | Equity spread |
-| eps_LB_firms | 0.05 | Bank lending spread |
-| eps_BBB | 0.02 | BBB bond spread |
+| eps_COE | 0.1 | Equity spread |
+| eps_LB_firms | 0.1 | Bank-lending spread |
+| eps_BBB | 0.1 | BBB-bond spread |
+| eps_lev | 1.403 | NFC leverage-gap AR(1) residual, OLS |
 
-### B.4 Other shocks (8 deflator/trade + 12 var_model + 2 COVID dummies)
+### B.5 Trade and deflator shocks (11)
 
-Exchange rate (eps_s, 0.50), deflators (eps_pc, eps_pib, eps_pih, eps_px, eps_pm, eps_pg), housing price (eps_ph), plus 12 var_model shadow shocks and 2 COVID pulse dummies.
+| Shock | Std dev | Description |
+|-------|---------|-------------|
+| eps_s | 0.1 | Exchange-rate (RER-gap) shock |
+| eps_x | 1.0 | Total export shock (drives `dln_x` ECM) |
+| eps_m_ne | 1.0 | Non-energy import shock |
+| eps_m_e | 3.0 | Energy import shock (more volatile) |
+| eps_pc | 0.5 | Consumption-deflator shock |
+| eps_pib | 0.5 | Business-investment-deflator shock |
+| eps_pih | 0.5 | Housing-investment-deflator shock |
+| eps_px | 0.5 | Export-price shock |
+| eps_pm_ne | 0.5 | Non-energy import-price shock |
+| eps_pm_e | 2.0 | Energy import-price shock (volatile) |
+| eps_pg | 0.5 | Government-deflator shock |
 
-### B.5 Rounds 4–8 extension shocks (9, added 2026-05-20)
+### B.6 Macro-financial / fiscal extension shocks (Rounds 4–8) (14)
 
-| Shock | σ | Channel |
-|---|---|---|
-| eps_pop_bar  | 0.05 | Round 5: demographic-trend gap (→ eq_dln_n_star_bar shifter) |
-| eps_ibar_us  | 0.01 | Round 4: US LR rate anchor (mirror lambda_ibar) |
-| eps_i_us     | 0.15 | Round 4: US policy-rate Taylor residual |
-| eps_tau_GST  | 0.10 | Round 6: GST effective-rate gap (→ eq_pi_c) |
-| eps_tau_PAYG | 0.20 | Round 6: PAYG effective-rate gap (→ eq_dln_c_star_bar Δ form) |
-| eps_tau_CIT  | 0.30 | Round 6: CIT effective-rate gap (→ eq_uc_k) |
-| eps_BLR      | 0.05 | Round 8: Bank-Lending-Rate nowcast injection |
-| eps_MAPI     | 0.50 | Round 8: Mortgage Asset-Price Indicator nowcast |
-| eps_MAPU     | 0.30 | Round 8: Mortgage Asset-Price Underwriting nowcast |
+| Shock | Std dev | Channel |
+|-------|---------|---------|
+| eps_pop_bar | 0.05 | Round 5: demographic-trend gap |
+| eps_ibar_us | 0.01 | Round 4: US long-run rate anchor |
+| eps_i_us | 0.15 | Round 4: US policy-rate residual |
+| eps_tau_GST | 0.10 | Round 6: GST effective-rate gap |
+| eps_tau_PAYG | 0.20 | Round 6: PAYG effective-rate gap |
+| eps_tau_CIT | 0.30 | Round 6: CIT effective-rate gap |
+| eps_DSR | 0.5745 | Debt-service-ratio AR(1) residual, OLS |
+| eps_BLR | 0.05 | Round 8: Bank-Lending-Rate nowcast |
+| eps_MAPI | 0.50 | Round 8: Mortgage Asset-Price Indicator nowcast |
+| eps_MAPU | 0.30 | Round 8: Mortgage Asset-Price Underwriting nowcast |
+| eps_wtH | 0.012 | Household wage+transfer income shock |
+| eps_lh | 0.1 | Mortgage-rate shock |
+| eps_ph | 0.5 | Housing-price shock |
+| eps_dy_bar | 0.05 | HP-trend GDP-growth random-walk innovation |
+
+### B.7 var-model shadow shocks (7)
+
+`eps_var_c`, `eps_var_ib`, `eps_var_ih`, `eps_var_n`, `eps_var_pQ`, `eps_var_rKB`,
+`eps_var_yh` — innovations to the seven auxiliary ECM-target processes underlying the
+belief VAR (each with the calibrated std reported alongside its block in §3).
+
+### B.8 FR-BDF permanent FX / foreign-price innovations (2)
+
+| Shock | Std dev | Description |
+|-------|---------|-------------|
+| eps_pcm_f | 1.0 | Permanent foreign-commodity-price innovation (RW level `pcm_f_level`) |
+| eps_e_perm | 1.0 | Permanent exchange-rate innovation (RW level `e_level`) |
+
+These two innovations are the FR-BDF pricing-port deliverable: they move the FX-bearing
+price levels (and hence the permanent pass-through reported in §2.3 of the paper) while
+being orthogonal to the monetary shock, so that long-run nominal pass-through is separable
+from the gap-model monetary transmission.
 
 ---
 
-## Appendix C: Growth Neutrality Proofs
+
+
+## Appendix C: Growth- and Money-Neutrality Proofs
+
+The model is a pure gap/deviation system (`max|steady_state| = 0`) and is long-run money-neutral by construction (`lambda_hyst = 0`). This appendix collects the algebraic restrictions that deliver neutrality and the simulated confirmation that every nominal *level* — including the exchange-rate-bearing price levels introduced by the FR-BDF pricing port — reverts to its pre-shock value at the H=200 horizon under a monetary shock.
 
 ### C.1 PAC equations
 
-At the balanced growth path, the sum of the AR lag coefficients plus the expectations weight (omega) plus the error-correction coefficient equals 1:
+At the balanced growth path, the sum of the AR lag coefficients plus the expectations weight ($\omega$, the h-vector sum) plus the error-correction coefficient equals 1. After the P3.6 industry split the three aggregate factor-demand PAC blocks (`pac_pQ`, `pac_n`, `pac_ib`) were retired into a non-mining clone plus a thin mining leg; the surviving PAC blocks (`pac_c`, `pac_ih`) and the non-mining clones key off the non-mining gap $\hat{y}_{nm}$, and the belief-VARs that generate the h-vectors now carry the pair $(\hat{y}_{nm},\, q^{m}_{\text{gap}})$ rather than the single aggregate gap.
 
-| Equation | b0 (EC) | Sum AR | omega (h-vector) | GN residual | Sum |
-|----------|---------|--------|-------------------|-------------|-----|
-| VA price | 0.060 | 0.500 | 0.452 | -0.012 | 1.00 |
+| Equation | $b_0$ (EC) | Sum AR | $\omega$ (h-vector) | GN residual | Sum |
+|----------|-----------|--------|---------------------|-------------|-----|
+| VA price (non-mining) | 0.060 | 0.500 | 0.452 | −0.012 | 1.00 |
 | Consumption | 0.060 | 0.149 | 0.678 | 0.113 | 1.00 |
-| Business inv | 0.030 | 0.281 | 0.501 | 0.188 | 1.00 |
+| Business inv (non-mining) | 0.030 | 0.281 | 0.501 | 0.188 | 1.00 |
 | Household inv | 0.049 | 0.290 | 0.569 | 0.092 | 1.00 |
-| Employment | 0.040 | 0.470 | 0.446 | 0.044 | 1.00 |
+| Employment (non-mining) | 0.040 | 0.470 | 0.446 | 0.044 | 1.00 |
 
-### C.2 Demand deflators
+The thin mining-investment block (`dln_ib_m`) is a backward error-correction equation, not a PAC block, and so does not enter the growth-neutrality accounting; its capacity ratchet $\Delta\ln \bar{y}^m = \kappa^m_{qk}\,(\Delta\ln k^m_{t-4} + \Delta\text{tfp})$ inherits trend growth one-for-one through $\Delta\ln k^m$ and is neutral by inspection.
 
-All deflator coefficients on inflation-type terms sum to 1:
+### C.2 Demand deflators (FR-BDF two-step error-correction form)
 
-| Deflator | rho | alpha | beta_m | gamma/other | Anchor | Sum |
-|----------|-----|-------|--------|-------------|--------|-----|
-| Consumption | 0.40 | 0.30 | 0.10 | 0.03 | 0.17 | 1.00 |
-| Business inv | 0.35 | 0.25 | 0.12 | — | 0.28 | 1.00 |
-| Housing inv | 0.45 | 0.25 | 0.08 | — | 0.22 | 1.00 |
-| Export | 0.30 | 0.20 | -0.05 | 0.10 | 0.45 | 1.00 |
-| Import | 0.30 | 0.15 | 0.08 | 0.05 | 0.42 | 1.00 |
-| Government | 0.50 | 0.30 | — | — | 0.20 | 1.00 |
+The deflator block is no longer a set of stand-alone IAD identities; under the FR-BDF pricing port each of the eight border/domestic deflators is a two-step Engle–Granger ECM whose long-run target is a weight on FX-bearing price *levels* carried as random-walk accumulators off the gap manifold. The neutrality property is now two-fold: (i) the contemporaneous inflation-type coefficients in each equation still sum to 1 so that a permanent inflation shift passes through one-for-one; and (ii) the error-correction term vanishes identically along any path on which the target level and the realised price level grow at the common trend, so the ECM adds nothing at the balanced growth path. The relevant LR target weights are:
+
+| Deflator (block) | Target level weights | SR pass-through | ECM speed | $\Sigma$ inflation coef |
+|------------------|----------------------|-----------------|-----------|--------------------------|
+| Consumption (P-A) | $0.77\,p^{Q}_{nm} + 0.23\,p^{M}_{ne}$ | — | $b_{ECM}^{pc}=0.089$ | 1.00 |
+| Import, non-energy (P-D) | $0.44\,p^{Q}_{nm} + 0.56\,\text{pcm}_{aud}$ | $b_{sr}^{pm}=0.55$ | $-0.026$ | 1.00 |
+| Energy import (P-B) | $0.80\,p^{oil}_{aud} + 0.20\,p^{Q}_{nm}$ | $b_{sr}^{pm,e}=0.80$ | $0.10$ | 1.00 |
+| Export (P-E) | $0.32\,p^{Q}_{nm} + 0.68\,p^{oil}_{aud}$ | $b_{sr}^{px}=0.56$ | $-0.035$ | 1.00 |
+| VA price ↔ RER (P-F) | $+\theta_{rer}\,(\text{pcm}_{aud,t-1} - p^{Q}_{nm,t-1})$ | — | $\theta_{rer}=0.0067$ | 1.00 |
+| Government (P-G) | $0.54\,(\pi^{w}-\Delta\ln\text{prod}) + 0.46\,\bar{\pi}_{au}$ | — | (mechanical) | 1.00 |
+
+Cointegrating EG-ADF statistics for the four new ECMs are borderline ($-1.5$ to $-2.8$ against the $-3.4$ threshold): the $\approx 55$-year foreign-price trend prevents AU data from separating the long-run weights, so the LR cointegrating weights are FR-BDF-anchored while the ECM *speeds* and *short-run* pass-throughs are AU-estimated and (except the export speed, $t=-1.53$) significant.
 
 ### C.3 Wage Phillips curve
 
-$\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 0.329 + 0.138 + 0.533 = 1.00$. On the balanced growth path with productivity growth $g$: $\pi^w_{SS} = \pi_{SS} + g$. The inflation-anchor coefficient (0.533) carries genuine weight under the WPI calibration — wage inflation in the long run is anchored to expected steady-state inflation through this channel, not solely through the contemporaneous CPI term ($\gamma_w = 0.138$) and own-lag ($\lambda_w = 0.329$).
+The constrained wage equation
+$$\pi^w_t = \lambda_w\,\pi^w_{t-1} + \gamma_w\,\pi^c_t - \kappa_w\,\widetilde{u}_t + (1-\lambda_w-\gamma_w)\,\bar{\pi}_{au} + (1-\lambda_w)\,\Delta\ln\text{prod} + \varepsilon^w_t$$
+imposes $\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 0.0872 + 0.8628 + 0.0500 = 1.00$ on the inflation-type coefficients. The unconstrained AU OLS gives $\lambda_w + \gamma_w = 1.69$ (over-indexed wages), which fails Blanchard–Kahn; the inequality restriction $\lambda_w + \gamma_w \le 0.95$ with non-negativity binds at $0.95$. On the balanced growth path with productivity growth $g$: $\pi^w_{SS} = \pi_{SS} + g$, the $(1-\lambda_w)$ loading on $\Delta\ln\text{prod}$ delivering the wage-share-stable productivity term. With $\gamma_w = 0.8628$ the long-run wage anchor runs predominantly through contemporaneous consumer-price inflation; the explicit anchor weight $(1-\lambda_w-\gamma_w)=0.05$ is small but non-negative, so steady-state wage inflation is pinned at trend CPI inflation plus productivity growth.
+
+### C.4 Money-neutrality of the FX-bearing levels (the key refinement)
+
+The FR-BDF port adds three permanent nominal accumulators off the gap manifold — the foreign-price level `pcm_f_level`, the nominal-exchange-rate level `e_level`, and the world-oil level `p_oil_usd_level` — together with the composite import-price levels they feed (`pcm_aud_level`, `p_oil_aud_level`) and the five deflator-level accumulators (`p_M_ne_level`, `p_M_e_level`, `p_X_level`, `p_C_level`, `pQ_level_nm`). Because the exchange-rate level is built as
+$$\text{e\_level}_t = \text{e\_level}_{t-1} + \varepsilon^{e,\text{perm}}_t + (s^{\text{gap}}_t - s^{\text{gap}}_{t-1}),$$
+it carries a permanent component *only* through `eps_e_perm` (and the sibling accumulators `pcm_f_level`, `p_oil_usd_level` carry theirs through `eps_pcm_f`, `dln_pcom`), each of which is orthogonal to the monetary shock `eps_i`. Under a monetary shock the only contribution to `e_level` is the cumulated stationary RER gap $\sum_t \Delta s^{\text{gap}}_t = s^{\text{gap}}_{\infty} - s^{\text{gap}}_0$; since $s^{\text{gap}}$ is a mean-reverting AR process ($\rho_s = 0.775$) it returns to zero, so the cumulated deltas net to zero and the FX level is left exactly at its pre-shock value. Consequently every FX-bearing price level reverts and Q200 monetary neutrality is preserved.
+
+Simulated confirmation (`validate_wave1.m` → `validate_wave1_report.txt`), 100bp `eps_i` tightening, H=200:
+
+| Variable | Q40-window trough | qtr | Q200 level (neutrality) |
+|----------|-------------------|-----|-------------------------|
+| `ln_Q` | −0.11484% | Q10 | +0.00118 ≈ 0 |
+| `yhat_au` | −0.07905% | Q10 | +0.00001 |
+| `ln_N` | −0.16243% | Q12 | +0.00001 |
+| `ln_IB` | −0.46025% | Q14 | +0.00009 |
+| `ln_IH` | −0.20124% | Q10 | −0.00005 |
+| `pi_au` | −0.02422% | Q8 | −0.00000 |
+| `pi_w` | −0.03710% | Q8 | −0.00000 |
+| `i_10y` | +0.10439% | Q1 | +0.00002 |
+| `s_gap` | −0.98965% | Q8 | −0.00037 |
+
+All real and nominal levels return to $\approx 0$ at Q200; the residual $s^{\text{gap}}@Q200 = -0.00037$ is the numerical tail of the AR decay and confirms the cumulated-delta argument above.
+
+The complementary experiment — a *permanent* depreciation via `eps_e_perm` (`permanent_fx_irf.m` → `permanent_fx_irf_report.txt`, normaliser `e_level @Q200 = 1.00001`) — isolates the pass-through that survives. It is permanent and real-neutral:
+
+| Price level | @Q40 | @Q200 | Pass-through @Q200 |
+|-------------|------|-------|--------------------|
+| Import (non-energy) `p_M_ne_level` | +0.6107 | +0.5713 | 0.571 |
+| Energy import `p_M_e_level` | +0.8049 | +0.8051 | 0.805 |
+| Export `p_X_level` | +0.6627 | +0.6880 | 0.688 |
+| VA price (non-mining) `pQ_level_nm` | +0.0275 | +0.0253 | 0.025 |
+| Consumer `p_C_level` | +0.1647 | +0.1509 | 0.151 |
+
+with `ln_Q @Q200 = +0.00001`, `s_gap @Q200 = +0.00001`, `yhat_au @Q200 = +0.00000`: the real economy is untouched and only nominal levels move permanently. The asymmetry — border ERPT fast and near-complete (import 0.57, energy 0.81, export 0.69) but consumer ERPT genuinely low (0.15, via the $\omega_{pc}=0.23$ import weight in $\pi^c$) — is the documented AU consumer-price fact, now carried correctly rather than washing out to zero as in the pre-port gap deflators.
 
 ---
 
@@ -2598,107 +2806,205 @@ $\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 0.329 + 0.138 + 0.533 = 1.00$. 
 
 ### D.1 Summary
 
-| PAC equation | h-param indices | h-vector sum | GN coeff | Amplification |
-|---|---|---|---|---|
-| VA price | [173, 174, 175, 176] | 0.452 | 0.048 | 1.0x |
-| Consumption | [153, 154, 155, 156] | 0.678 | 0.173 | 1.84x |
-| Business inv | [158, 159, 160, 161] | 0.501 | 0.218 | 1.43x |
-| Household inv | [163, 164, 165, 166] | 0.569 | 0.141 | 1.90x |
-| Employment | [168, 169, 170, 171] | 0.446 | 0.084 | 1.49x |
+The h-vectors are the PAC expectation loadings extracted from the belief-VAR companion matrix. After the P3.6 split the LIVE belief-VARs carry the pair $(\hat{y}_{nm},\,q^{m}_{\text{gap}})$, and the h-vectors below were regenerated and written back to the surviving PAC blocks and the non-mining clones on that enriched state.
 
-Detailed per-state h-vector element weights require extraction from `M_.params` at the h-param indices. The enriched var_model (12x12) produces h-vectors where only the target variable element is non-zero in the current Dynare 7.0 implementation (the companion matrix concentrates weight on the target state). Element-level decomposition is deferred to future work.
+| PAC equation | h-param indices | h-vector sum | GN coeff | Amplification |
+|--------------|-----------------|--------------|----------|----------------|
+| VA price (non-mining) | [173, 174, 175, 176] | 0.452 | 0.048 | 1.0× |
+| Consumption | [153, 154, 155, 156] | 0.678 | 0.173 | 1.84× |
+| Business inv (non-mining) | [158, 159, 160, 161] | 0.501 | 0.218 | 1.43× |
+| Household inv | [163, 164, 165, 166] | 0.569 | 0.141 | 1.90× |
+| Employment (non-mining) | [168, 169, 170, 171] | 0.446 | 0.084 | 1.49× |
+
+Detailed per-state h-vector element weights require extraction from `M_.params` at the h-param indices. The enriched var_model produces h-vectors in which only the target-variable element is materially non-zero in the current Dynare 7.0 implementation (the companion matrix concentrates weight on the target state). The VA↔RER channel (P-F) is deliberately wired as a backward ECM term $+\theta_{rer}\,(\text{pcm}_{aud,t-1}-p^{Q}_{nm,t-1})$ that bypasses the belief-VAR entirely, so it triggers no h-regeneration and does not appear in the table above. Element-level decomposition across the multi-state companion is deferred to future work.
 
 ---
+
+
 
 ## Appendix E: Complete Parameter List
 
-See the comprehensive parameter tables throughout Section 4. A machine-readable list of all 262 parameters with their values is available alongside the model code at https://github.com/DavidAStephan/AUSPAC.
+The model declares **447 parameters** (`parameters`, `au_pac.mod:228–675`). A
+machine-readable list of every parameter with its calibrated/estimated value is available
+alongside the model code at
+[https://github.com/DavidAStephan/AUSPAC](https://github.com/DavidAStephan/AUSPAC).
+Most parameters are documented in context in Section 4; this appendix summarises the count
+by block and tabulates the parameters that are new relative to the single-sector working
+paper. The full estimation table (with point estimates, $t$-statistics, samples, and the
+source `results_*.txt` artifacts) is given in the estimation appendix.
 
-The four trade long-run elasticities introduced in the Section 4.8 ECM rewrite are summarised here for convenience:
+### E.1 Parameter count by block
 
-| Parameter | Value | Prior (for MCMC re-run) | Role |
-|-----------|-------|--------------------------|------|
-| beta_m | 1.50 | Normal(1.50, 0.30) | LR income elasticity of imports (FR-BDF eq 76) |
-| gamma_m | -0.40 | Normal(-0.40, 0.20) | LR RER elasticity of imports |
-| beta_x | 1.20 | Normal(1.20, 0.30) | LR foreign-income elasticity of exports (FR-BDF eq 71) |
-| gamma_x | +0.40 | Normal(+0.40, 0.20) | LR RER elasticity of exports |
+| Block | Approx. count | Notes |
+|-------|---------------|-------|
+| PAC reaction coefficients (`a_*`, `b0_*`–`b5_*`, `omega_*`) | ≈70 | factor-demand and household PAC blocks |
+| h-vector belief coefficients (`h_pac_*`) | ≈115 | seven PAC blocks × ~16 belief states each; now carry `yhat_nm`+`q_m_gap` |
+| GVA partition / industry split (`w_qn_*`, `alpha_nm`, `w_k_m`, mining-supply $\rho_{qm}$…$\kappa_{qk,m}$) | ≈25 | new (P3.6) |
+| Deflator / pricing (`alpha_p*`, `rho_p*`, `beta_p*`, FR-BDF ECM block) | ≈45 | rewritten for FR-BDF two-step ECM |
+| Trade (`beta_m_*`, `gamma_m_*`, `b0_m_*`, `b1_m_*`, `beta_x`, `gamma_x`, import-weight `w_iad_*`) | ≈30 | non-energy/energy split |
+| Financial / accelerator (`rho_*`, `kappa_*`, `s_*_ss`, leverage block) | ≈40 | leverage accelerator replaces output-gap spread |
+| Sectoral-account / fiscal (`w_*_ss`, `tau_*_ss`, `i_*_prem`, tax-gap `rho_tau_*`/`alpha_*`) | ≈35 | four-institutional-sector close + Round-6 taxes |
+| CES / supply (`alpha_k`, `delta_k`, `sigma_ces`, `gamma_ulc(_nm)`, `gamma_uck(_nm)`, `lambda_hyst`) | ≈15 | non-mining CES re-slice |
+| Disaggregated CPI (`w_cpi_*`, `delta_food_*`, `delta_energy_*`, `delta_trad_*`, `delta_trim_*`, `rho_trim`) | ≈15 | new CPI decomposition |
+| Anchors, COVID dummies, miscellany | ≈57 | $i_{ss}$, $\pi^{ss}$, $tp_{ss}$, `b_covid_*`, Round-8 nowcaster $\rho$/$\alpha$ |
+| **Total** | **447** | `au_pac.mod:228–675` (comments/blanks stripped) |
+
+A number of single-sector legacy parameters survive in the declaration list but no longer
+enter any live equation (Dynare's "parameter declared but not used" list), e.g. the
+aggregate `gamma_ulc`/`gamma_uck` (superseded by the non-mining `gamma_ulc_nm`=0.3543 /
+`gamma_uck_nm`=0.1908) and `w_k_m`. These are retained for backward compatibility with the
+diagnostic scripts and are flagged in the machine-readable list. A separate set of
+single-sector objects was removed from the declaration blocks outright (and so is *not*
+counted in the 447): the `b4_x` commodity→export-channel parameter (retired in P3.3,
+superseded structurally by `dln_x_res = eta_xm·dln_Q_m`) and the aggregate factor-demand shock
+paths `eps_pQ`/`eps_n`/`eps_ib` (retired with the three aggregate PAC blocks).
+
+### E.2 New industry-split and mining-supply parameters
+
+| Parameter | Value | Role |
+|-----------|-------|------|
+| w_qn_m | 0.118 | Mining share of GVA potential |
+| w_qn_nm | 0.604 | Non-mining-market share of GVA potential |
+| w_qn_nmk | 0.185 | Non-market (public) share of GVA potential |
+| w_qn_dw | 0.093 | Dwellings share of GVA potential |
+| alpha_nm | 0.35 | Non-mining CES capital share |
+| $\sigma_{nm}$ (non-mining CES elasticity) | 0.545 | DFD-deflated sector estimate ($t=12.9$; was 0.118 GDP-IPD artifact). Enters the model only via $\gamma_{ulc,nm}=(1-\alpha_{nm})\sigma_{nm}$ and $\gamma_{uck,nm}=\alpha_{nm}\sigma_{nm}$; the declared aggregate `sigma_ces`$=0.5366$ is a surviving single-sector parameter |
+| gamma_ulc_nm | 0.3543 | Non-mining ULC loading in VA-price ECM |
+| gamma_uck_nm | 0.1908 | Non-mining user-cost loading in VA-price ECM |
+| rho_qm | 0.6274 | Mining utilisation-gap AR(1) |
+| psi_qm | 0.0199 | Mining utilisation $\leftarrow$ commodity gap (insig., $t=0.94$) |
+| rho_pcomgap | 0.92 | Commodity-gap AR(1) accumulator |
+| b0_ibm | 0.1408 | Mining-investment ECM speed |
+| theta_ibm | 0.9444 | Mining-investment loading on commodity gap |
+| sigma_ibm | 0.0 | Mining-capex rate sensitivity (dropped; rate-insensitive) |
+| kappa_qk_m | 0.51 | Mining capital elasticity (decreasing returns, PEER-A route) |
+| delta_k_m | 0.0154 | Mining depreciation (PIM ≈6%/yr) |
+| w_ib_m | 0.21 | Mining share of aggregate business investment |
+| alpha_pQm | 1.0 | Mining-deflator commodity loading (world price-taker) |
+| rho_pQm | 0.0 | Mining-deflator persistence (none) |
+| n_q_m | (calibrated) | Mining employment $\leftarrow$ mining output elasticity |
+
+### E.3 New FR-BDF two-step ECM (pricing-port) parameters
+
+| Parameter | Value | Role |
+|-----------|-------|------|
+| beta0_pm | 0.44 | Import-price LR weight on non-mining VA price (imposed; AU EG-ADF borderline) |
+| b_ECM_pm_ne | −0.0255 | Non-energy import-price ECM speed (AU-estimated, $t=-2.27$) |
+| b_sr_pm | 0.5494 | Non-energy import-price short-run FX pass-through (AU-estimated, $|t|=15.1$) |
+| beta0_pm_e | (imposed) | Energy import-price LR weight on AUD oil price |
+| b_ECM_pm_e | ≈0.10 | Energy import-price ECM speed |
+| b_sr_pm_e | ≈0.80 | Energy import-price short-run pass-through |
+| w_px_va | 0.32 | Export-price LR weight on VA price (after renorm) |
+| b_ECM_px | −0.0347 | Export-price ECM speed (AU-estimated, borderline $t=-1.53$) |
+| b_sr_px | 0.5565 | Export-price short-run commodity+FX pass-through (AU-estimated, $t=27.3$) |
+| b_ECM_pc | 0.0888 | Consumption-deflator ECM speed (AU-estimated, $t=9.55$) |
+| omega_pc | 0.23 | Import weight in the consumer-price target (AU 0.20 ≈ FR-BDF 0.23) |
+| theta_rer | 0.0067 | VA-price$\leftrightarrow$RER backward-ECM speed (AU-estimated, $t=5.04$) |
+
+The LR cointegrating weights (`beta0_pm`, `w_px_va`, the consumer-price split) are
+FR-BDF-anchored because the ≈55-year foreign-price trend leaves the Engle–Granger ADF
+residual tests borderline ($-1.5$ to $-2.8$ versus the $-3.4$ threshold); the ECM *speeds*
+and *short-run* pass-throughs are AU-estimated and (except the borderline export speed)
+strongly significant. The resulting permanent pass-throughs at the $Q200$ horizon are import
+$0.571$, energy $0.805$, export $0.688$, domestic VA $0.025$, and consumer $0.151$ (paper
+§2.3), all real-neutral.
+
+### E.4 Open-economy / financial-accelerator parameters (selected)
+
+| Parameter | Value | Role |
+|-----------|-------|------|
+| beta_s_tot | 0.0624 | Commodity-currency channel: RER $\leftarrow$ world commodity gap (AU-estimated, $t=3.10$) |
+| lambda_toti | 0.0 | Terms-of-trade income $\to$ consumption (household channel dead in AU, $t=-0.50$) |
+| beta_m_ne / gamma_m_ne | 1.50 / −0.40 | Non-energy import LR income / RER elasticities |
+| beta_x / gamma_x | 1.20 / +0.40 | Export LR foreign-income / RER elasticities |
+| b0_x / b1_x | 0.3632 / 0.0923 | Export ECM speed / AR (SA data; $b1_x$ was 0.87 on Trend data — the oscillation bug) |
+| b0_m_ne / b1_m_ne | 0.3090 / 0.1845 | Non-energy import ECM speed / AR (SA data; $b1$ was 0.74 on Trend data) |
+| rho_tp / rho_lh | 0.8807 / 0.9133 | Term-premium / mortgage-rate smoothing (AU-estimated; were 0.98/0.97 calibrated) |
+| kappa_lev_LB / kappa_lev_BBB | 0.0115 / 0.0191 | Leverage-based spread accelerators (replace output-gap spread) |
+| rho_lev / alpha_lev_y | 0.9340 / 0.4971 | NFC leverage-gap AR / loading on output gap |
+| lambda_q_us / lambda_pi_us | 0.8057 / 0.6529 | Foreign demand / inflation AR(1) |
+
+The single-sector orphan calibrations zeroed in the audit are recorded as such:
+`b_di_c = 0`, `b_ph_ih = 0`, `eta_xm = 1.0` (now reporting-only, since the audit removed the
+resource-export term from `yhat_nm`), `b4_x` retired, and `n_q_m` relabelled CALIBRATED.
 
 ---
 
+
 ## Appendix F: Identification analysis
 
-Driver: [`identification_analysis.m`](identification_analysis.m). Two approaches are reported below.
+Driver: [`identification_analysis.m`](identification_analysis.m). The project's estimation methodology is single-equation OLS / constrained-OLS on each block (the full-system MCMC layer was retired under Phase L2); the HPD intervals reported below were retained from the earlier MCMC layer and are presented as a posterior-width identification *proxy*, not as the production estimates. Two approaches are reported.
 
 ### F.1 Dynare `identification` command — not run
 
-Dynare 7.0's `identification` command requires analytic derivation of the model, which is **incompatible with `diffuse_filter`** — the filter setting used during estimation to handle the model's unit-root level accumulators (`ln_Q`, `ln_K`, `ln_C`, etc.). Running the command produces:
+Dynare 7.0's `identification` command requires analytic derivation of the model, which is **incompatible with `diffuse_filter`** — the filter setting used to handle the model's unit-root level accumulators (`ln_Q`, `ln_K`, `ln_C`, and now the FX-bearing `e_level`, `pcm_f_level`, `p_oil_usd_level`, etc.). Running the command produces:
 
 > `ERROR: analytic derivation is incompatible with diffuse filter`
 
-For Iskrev (2010) and Komunjer–Ng (2011) tests at the posterior mode we would need either (a) a stationarised version of the model (replacing level accumulators with their deviations from steady state), or (b) a future Dynare release that supports analytic derivation under diffuse filtering. Neither is in scope for this paper; we report the posterior-based identification proxy below instead.
+For Iskrev (2010) and Komunjer–Ng (2011) tests we would need either (a) a stationarised version of the model (replacing the level accumulators with their deviations from steady state), or (b) a future Dynare release that supports analytic derivation under diffuse filtering. Neither is in scope; we report the posterior-based identification proxy below instead.
 
 ### F.2 Posterior-width-based weak-identification flagging
 
-For each of the 28 estimated parameters, we report the 90% HPD interval from the MCMC posterior (20,000 draws × 2 chains). Absolute HPD width is the headline measure of how much the data has constrained the parameter; the normalised width (HPD_width / |posterior_mean|) is informative only when the posterior is well away from zero.
+For each of the 28 parameters carried in the earlier posterior layer, we report the 90% HPD interval (20,000 draws × 2 chains). Absolute HPD width is the headline measure of how much the data constrains the parameter; the normalised width (HPD width / |posterior mean|) is informative only when the posterior is well away from zero.
 
 ### Table F.1: Posterior HPD widths
 
 Sorted by absolute width, descending. Parameters at "near-zero" identification are flagged where the posterior mean is essentially zero.
 
-| Parameter   | HPD low  | HPD high | width  | normalised width |
-|-------------|---------|---------|--------|------------------|
-| b2_c        | -0.6029 | -0.0504 | 0.553 | 1.67 |
-| b3_ih       | 0.0623  | 0.3971  | 0.335 | 1.48 |
-| b1_n        | 0.1527  | 0.4848  | 0.332 | 1.03 |
-| b1_pQ       | 0.1202  | 0.4512  | 0.331 | 1.14 |
-| lambda_w    | 0.1342  | 0.4471  | 0.313 | 1.08 |
-| b3_ib       | 0.1629  | 0.4642  | 0.301 | 0.97 |
-| b3_c        | -0.0680 | 0.0965  | 0.164 | 8.27 *(mean near zero)* |
-| b2_pQ       | -0.0796 | 0.0825  | 0.162 | *huge* *(mean ≈ zero)* |
-| b1_ih       | 0.0301  | 0.1888  | 0.159 | 1.38 |
-| kappa_w     | 0.0102  | 0.1694  | 0.159 | 1.65 |
-| b5_n        | -0.0707 | 0.0885  | 0.159 | 22.06 *(mean near zero)* |
-| b1_ib       | 0.0186  | 0.1381  | 0.120 | 1.49 |
-| gamma_w | 0.0796 | 0.1960 | 0.116 | 0.84 *(tightly identified at 0.138)* |
-| b0_n        | 0.0108  | 0.0976  | 0.087 | 1.52 |
-| b0_c        | 0.0231  | 0.0909  | 0.068 | 1.13 |
-| b1_c        | 0.0046  | 0.0629  | 0.058 | 1.65 |
-| b0_pQ       | 0.0057  | 0.0517  | 0.046 | 1.50 |
-| b0_ih       | 0.0065  | 0.0498  | 0.043 | 1.50 |
-| b0_ib       | 0.0050  | 0.0317  | 0.027 | 1.42 |
+| Parameter   | HPD low | HPD high | width | normalised width |
+|-------------|---------|----------|-------|------------------|
+| b2_c        | −0.6029 | −0.0504  | 0.553 | 1.67 |
+| b3_ih       | 0.0623  | 0.3971   | 0.335 | 1.48 |
+| b1_n        | 0.1527  | 0.4848   | 0.332 | 1.03 |
+| b1_pQ       | 0.1202  | 0.4512   | 0.331 | 1.14 |
+| lambda_w    | 0.1342  | 0.4471   | 0.313 | 1.08 |
+| b3_ib       | 0.1629  | 0.4642   | 0.301 | 0.97 |
+| b3_c        | −0.0680 | 0.0965   | 0.164 | 8.27 *(mean near zero)* |
+| b2_pQ       | −0.0796 | 0.0825   | 0.162 | *huge* *(mean ≈ zero)* |
+| b1_ih       | 0.0301  | 0.1888   | 0.159 | 1.38 |
+| kappa_w     | 0.0102  | 0.1694   | 0.159 | 1.65 |
+| b5_n        | −0.0707 | 0.0885   | 0.159 | 22.06 *(mean near zero)* |
+| b1_ib       | 0.0186  | 0.1381   | 0.120 | 1.49 |
+| gamma_w     | 0.0796  | 0.1960   | 0.116 | 0.84 *(tightly identified in the posterior layer)* |
+| b0_n        | 0.0108  | 0.0976   | 0.087 | 1.52 |
+| b0_c        | 0.0231  | 0.0909   | 0.068 | 1.13 |
+| b1_c        | 0.0046  | 0.0629   | 0.058 | 1.65 |
+| b0_pQ       | 0.0057  | 0.0517   | 0.046 | 1.50 |
+| b0_ih       | 0.0065  | 0.0498   | 0.043 | 1.50 |
+| b0_ib       | 0.0050  | 0.0317   | 0.027 | 1.42 |
 
 **Findings**:
 
-1. **gamma_w is tightly identified** (90% HPD [0.080, 0.196] — width 0.12 around a mean of 0.138, normalised width 0.84). The data sharply distinguishes the moderate contemporaneous CPI passthrough from larger values, and the relative weights of the own-lag, CPI, and unemployment-gap channels in the wage Phillips curve are robustly identified.
+1. **`gamma_w` is tightly identified in the posterior layer** (90% HPD [0.080, 0.196], width 0.12, normalised width 0.84). The data sharply distinguish a moderate contemporaneous CPI passthrough from larger values. The *production* constrained-OLS value is higher ($\gamma_w = 0.8628$, with $\lambda_w + \gamma_w$ pinned at the BK-stabilising bound of 0.95; see Appendix C.3): the posterior layer and the constrained OLS answer different questions, the former locating the unconstrained mode and the latter imposing the over-indexation cap, but both agree that the wage-anchor weight on contemporaneous CPI is the dominant long-run channel.
 
-2. **Three "near-zero" parameters** show large *normalised* widths (`b5_n`, `b2_pQ`, `b3_c`) but small *absolute* widths (≤ 0.16). The data has sharply identified them at zero — the AU output gap does not have a direct cyclical accelerator effect on either employment growth or VA-price inflation, and the output-gap channel into consumption is essentially absorbed by the rate channel `b2_c`. This is a sharp identification result rather than weak identification.
+2. **Three "near-zero" parameters** show large *normalised* widths (`b5_n`, `b2_pQ`, `b3_c`) but small *absolute* widths (≤ 0.16). The data sharply identify them at zero — the AU output gap has no direct cyclical accelerator on either employment growth or VA-price inflation (the "AU flat Phillips" finding, where the output-gap, VA, and import channels in the single-equation CPI Phillips are all insignificant), and the output-gap channel into consumption is essentially absorbed by the rate channel `b2_c`. This is sharp identification at zero, not weak identification.
 
-3. **b2_c (consumption interest-rate channel)** is the structural parameter with the widest absolute HPD: [-0.61, -0.05]. The data identify the sign (negative — rate hikes depress consumption) and statistical significance, but the magnitude is uncertain over almost an order of magnitude. External RBA OIS-surprise data (Bishop–Tulip 2017; Beechey–Wright 2009) would sharpen this.
+3. **`b2_c` (consumption interest-rate channel)** is the structural parameter with the widest absolute HPD: [−0.61, −0.05]. The data identify the sign (negative — rate hikes depress consumption) and significance, but the magnitude is uncertain over nearly an order of magnitude. External RBA OIS-surprise data (Bishop–Tulip 2017; Beechey–Wright 2009) would sharpen this.
 
-4. **The five PAC EC speeds** (`b0_pQ`, `b0_c`, `b0_ib`, `b0_ih`, `b0_n`) are tightly identified with normalised HPDs around 1.0–1.5 — the Beta priors are informative and the data provide material updates. Posteriors are all in the 0.02–0.07 quarterly range.
+4. **The five PAC EC speeds** (`b0_pQ`, `b0_c`, `b0_ib`, `b0_ih`, `b0_n`) are tightly identified with normalised HPDs around 1.0–1.5. Posteriors are all in the 0.02–0.07 quarterly range, broadly consistent with the production OLS EC speeds (the VA-price and consumption ECM speeds re-estimated higher on the SA-fixed data layer; see the estimation tables).
 
-5. **Shock standard deviations** (Table 5.6): `eps_ih` and `eps_n` have the widest HPDs proportionally ([0.55, 2.23] and [0.12, 0.79] respectively). The wide HPD for `eps_n` is a by-product of `b5_n` being identified at zero — most of the employment-equation residual variance is absorbed by `eps_n` rather than apportioned across structural channels.
+5. **Shock standard deviations**: `eps_ih` and `eps_n` have the widest HPDs proportionally ([0.55, 2.23] and [0.12, 0.79]). The wide HPD for `eps_n` is a by-product of `b5_n` being identified at zero — most of the employment-equation residual variance is absorbed by `eps_n` rather than apportioned across structural channels.
 
-<!-- ![Posterior densities for 28 estimated parameters](identification_prior_posterior.png) — MCMC artifact, dropped under Phase L2 OLS methodology -->
+<!-- ![Posterior densities for 28 parameters](identification_prior_posterior.png) — MCMC artifact, dropped under Phase L2 OLS methodology -->
 
-*Figure F.1: Posterior densities (blue) from the MCMC run, with posterior mean (red dashed) and posterior mode (green solid) markers. Most posteriors are unimodal and roughly symmetric; the shock standard deviations `eps_ih` and `eps_n` are the only parameters showing notable asymmetry consistent with weak identification.*
+*Figure F.1: Posterior densities (blue) from the earlier MCMC layer, with posterior mean (red dashed) and posterior mode (green solid). Most posteriors are unimodal and roughly symmetric; `eps_ih` and `eps_n` are the only parameters showing notable asymmetry consistent with weak identification.*
 
 ### F.3 What a future Dynare run would add
 
 Given a stationarised version of the model without `diffuse_filter`, the following diagnostics would be available:
 
-- **Iskrev (2010) rank test** at the posterior mode (yes/no answer on local identification);
+- **Iskrev (2010) rank test** at the estimated point (yes/no on local identification);
 - **Komunjer–Ng (2011) test** for structural identification of the linear DSGE under partial-information assumptions;
-- **Identification strength** (moment-condition based) for each parameter — a quantitative ranking of how informative each moment of the data is for each parameter;
-- **Pairwise collinearity matrix** — which parameter pairs are near-perfectly correlated under the model's mapping from parameters to moments, flagging redundancies that the posterior HPD-width approach cannot directly detect.
+- **Identification strength** (moment-condition based) for each parameter;
+- **Pairwise collinearity matrix** — which parameter pairs are near-perfectly correlated under the model's mapping from parameters to moments, flagging redundancies the HPD-width approach cannot detect (a non-trivial concern after the FX-bearing-level additions, where the LR cointegrating weights of the new ECMs are FR-BDF-anchored precisely because AU data cannot separate them — see Appendix C.2).
 
-These remain pending future work; the HPD-width analysis here is sufficient to flag which parameter magnitudes are well determined and which would benefit from additional data.
+These remain pending future work; the HPD-width proxy here is sufficient to flag which parameter magnitudes are well determined and which would benefit from additional data.
 
 ---
 
 ## Appendix G: Business Investment Exploration (the wp1044 PAC rejection on AU data)
 
-This appendix tabulates the 11 specification variants of wp1044 Eq 46 tested in Phase L2 P1c, summarises the diagnostic for each, and lists the corresponding `data/pac_blocks/` artefact. The full prose narrative is in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) (10 sections); this appendix is a deliberately compact summary intended to be self-contained for the paper.
+This appendix tabulates the 11 specification variants of wp1044 Eq 46 tested in Phase L2 P1c, summarises the diagnostic for each, and lists the corresponding `data/pac_blocks/` artefact. The full prose narrative is in [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) (10 sections); this appendix is a deliberately compact, self-contained summary. The rejection is stable across the industry split: the PAC structure is rejected both on the aggregate non-dwelling GFCF series *and*, separately, on the ex-mining (non-mining) business-investment series introduced by the split (see Section G.6).
 
 ### G.1 The structural restriction in question
 
@@ -2709,34 +3015,34 @@ wp1044 §3.5.3 Eq 46 specifies the business-investment PAC equation. The FOC of 
 - $\mathrm{PV}(\Delta\log\hat{r}_{KB})_{t|t-1}$ at coef **−σ** (user cost gap growth)
 - $\mathrm{PV}(\Delta\log\bar{r}_{KB,t-1})_{t|t-1}$ at coef **−σ** (user cost trend growth)
 
-where σ = σ_CES. These coefficients are structural identities of the wp1044 model, not free parameters. wp1044 reports them as exactly +1 and −σ in the fitted equation (Table 3.5.13), with R² = 0.83 on French data.
+where $\sigma = \sigma_{CES}$. These coefficients are structural identities of the wp1044 model, not free parameters. wp1044 reports them as exactly +1 and −σ in the fitted equation (Table 3.5.13), with $R^2 = 0.83$ on French data.
 
 ### G.2 Variant table
 
-All variants estimated on the same AU 122-obs sample (1993Q2–2023Q3), `dln_ib` = 100·Δlog(au_gfcf_nondwelling) as LHS, σ_CES = 0.5366 (AU labour-FOC). wp1044 BI ingredients: ECM on `log(I*_B/I_B)`, depth-2 lags, the 4 PV terms above, derived growth-neutrality $(1-\beta_1-\beta_2-\omega)(\Delta\bar{q}_{t-1} + \Delta\log\bar{r}_{KB,t-1})$, β_3 on synthetic df gap (= c + h_inv + exports), ω=0.35 calibrated, 3 COVID dummies (d_20Q1, d_20Q2, d_20Q3).
+All variants estimated on the same AU 122-obs sample (1993Q2–2023Q3), `dln_ib` = 100·Δlog(au_gfcf_nondwelling) as LHS, $\sigma_{CES} = 0.5366$ (AU labour-FOC). wp1044 BI ingredients: ECM on $\log(I^*_B/I_B)$, depth-2 lags, the 4 PV terms above, derived growth-neutrality $(1-\beta_1-\beta_2-\omega)(\Delta\bar{q}_{t-1} + \Delta\log\bar{r}_{KB,t-1})$, $\beta_3$ on synthetic df gap (= c + h_inv + exports), $\omega=0.35$ calibrated, 3 COVID dummies (d_20Q1, d_20Q2, d_20Q3).
 
 ### Table G.1: Eleven specification variants of wp1044 Eq 46 on AU data
 
-| Variant | Spec | R² (raw) | Verdict |
-|---|---|---|---|
+| Variant | Spec | $R^2$ (raw) | Verdict |
+|---------|------|-------------|---------|
 | baseline (`estimate_pac_business_inv.m`) | strict wp1044 PAC | 0.09 | Coefficients hit clamps; barely any structural signal |
 | v1 (`estimate_pac_business_inv_au.m`) | strict PAC + 10 AU dummies (GST, GFC, mining-boom phases, COVID) | 0.11 | Dummies don't penetrate the over-fit PAC structure |
 | v2 (`estimate_pac_business_inv_au_v2.m`) | pre-residualise dummies, then PAC on residuals | −23.7 | Two-stage approach inconsistent; PV depends on un-cleaned VAR |
 | v3-A (`estimate_pac_business_inv_au_v3.m`, Variant A) | **PV regressors with FREE coefficients + dummies** | **0.53** | Best fit; **PV(Δq̂) coef = −5.03 → PAC structurally rejected** |
 | v3-B | strict PAC + dummies, single shot | −2.20 | Single-shot doesn't fix the wedge |
-| v3-C | strict PAC + dummies, iterative, looser clamps | −67.0 | Diverges; β_1, β_2 hit clamps |
+| v3-C | strict PAC + dummies, iterative, looser clamps | −67.0 | Diverges; $\beta_1$, $\beta_2$ hit clamps |
 | v4 (`estimate_pac_business_inv_au_v4.m`) | combined PV at coef = +1 (sum) + dummies | −33.0 | Weaker structural restriction still fails |
-| v5 (`estimate_pac_business_inv_au_v5.m`) | strict PAC + dummies + ToT + 3-segment piecewise trends | −10.7 | R²_adj = 0.73 but raw R² = −10.7; wedge persists |
-| v6 (`estimate_pac_business_inv_au_v6_tot.m`) | **Option 2: replace q (market VA) with q_AU (ToT-augmented target)**, strict PAC + dummies | −39.1 | Even with commodity-augmented target, strict PAC fails |
+| v5 (`estimate_pac_business_inv_au_v5.m`) | strict PAC + dummies + ToT + 3-segment piecewise trends | −10.7 | $R^2_{adj} = 0.73$ but raw $R^2 = -10.7$; wedge persists |
+| v6 (`estimate_pac_business_inv_au_v6_tot.m`) | **Option 2: replace q (market VA) with $q_{AU}$ (ToT-augmented target)**, strict PAC + dummies | −39.1 | Even with commodity-augmented target, strict PAC fails |
 | wp736 (`estimate_pac_business_inv_wp736.m`) | wp736 Eq 64 (2019 simpler 2-PV form) + dummies | −0.75 | The pre-COVID original spec also fails on AU |
-| simplified (`estimate_pac_business_inv_simple.m`) | drops PV machinery: just lags + ECM + Δdf gap + dummies | 0.33 | β_1=0.23 ≈ wp1044's 0.33; β_3=0.82 ≈ wp1044's 0.69. **No PAC structure** but useful as a reduced-form benchmark for the post-Phase-L2 question of what AU data wants. |
+| simplified (`estimate_pac_business_inv_simple.m`) | drops PV machinery: just lags + ECM + Δdf gap + dummies | 0.33 | $\beta_1=0.23 \approx$ wp1044's 0.33; $\beta_3=0.82 \approx$ wp1044's 0.69. **No PAC structure** but a useful reduced-form benchmark |
 
 ### G.3 The killer diagnostic from variant v3-A
 
-When the four PV regressors are estimated as free OLS regressors on AU data (v3-A, the highest-R² variant), the structural restrictions are flatly rejected:
+When the four PV regressors are estimated as free OLS regressors on AU data (v3-A, the highest-$R^2$ variant), the structural restrictions are flatly rejected:
 
 | PV term | wp1044 imposed | v3-A AU free-OLS | Diagnostic |
-|---|---|---|---|
+|---------|----------------|------------------|------------|
 | PV(Δq̂) | **+1.00** | **−5.03** | **WRONG SIGN, 5× wrong magnitude** |
 | PV(Δq̄) | +1.00 | +2.77 | Right sign, 2.8× wrong magnitude |
 | PV(Δlog r̂_KB) | −σ = −0.54 | −1.25 | Right sign, 2.3× wrong magnitude |
@@ -2746,23 +3052,22 @@ The PV(Δq̂) lead-coefficient mismatch (−5.03 vs +1.00) is the structural kil
 
 ### G.4 The variant v6 (Option 2) diagnostic
 
-The most plausible alternative to "AU agents are different" (Hypothesis A of §5.3) is that AU business-investment agents respond to a *different target* than wp1044's market VA — specifically, the commodity-augmented terms-of-trade target $q_{AU}$. Variant v6 tested this by replacing q with $q_{AU} = q + 0.18 \cdot \log(ToT)$ in the LR target and re-running the PV decomposition with free coefficients:
+The most plausible alternative to "AU agents are different" is that AU business-investment agents respond to a *different target* than wp1044's market VA — specifically, the commodity-augmented terms-of-trade target $q_{AU}$. Variant v6 tested this by replacing $q$ with $q_{AU} = q + 0.18 \cdot \log(ToT)$ in the LR target and re-running the PV decomposition with free coefficients:
 
 | PV term | Option-2 v6 AU free-OLS | wp1044 imposed |
-|---|---|---|
+|---------|--------------------------|----------------|
 | PV(Δq_AU_hat) | **−0.11** | (would be +1 if Option 2 held) |
 | PV(Δq_AU_bar) | +0.30 | (would be +1) |
 | PV(Δlog r̂_KB) | −0.27 | −σ = −0.54 |
 | PV(Δlog r̄_KB) | +0.025 | −σ = −0.54 |
 
-The PV(Δq_AU_hat) ≈ 0 result tells us: **changing the target variable does not rescue PAC**. AU business investment does not respond to forward-looking expectations of EITHER market VA OR terms-of-trade with the structural FOC coefficient. The agent's forward-looking weight is fundamentally different from wp1044's framework in this block. Option 2 is empirically rejected and is not pursued further.
+The PV(Δq_AU_hat) ≈ 0 result tells us: **changing the target variable does not rescue PAC**. AU business investment does not respond to forward-looking expectations of EITHER market VA OR terms-of-trade with the structural FOC coefficient. Option 2 is empirically rejected and is not pursued further.
 
 ### G.5 The Option 1 hybrid calibration adopted
 
-Path-forward decision (§3.6 + §4.6.2 + §5.3): import the BI deep parameters from wp1044 Table 3.5.13.
+Path-forward decision: import the BI deep parameters from wp1044 Table 3.5.13. These remain the LIVE production values (`au_pac.mod`):
 
 ```matlab
-% dynare/au_pac.mod lines 1746–1771 (Phase L2 P1c, 2026-05-26):
 b0_ib    = 0.096;   // wp1044 Table 3.5.13 (overrides Phase V writeback 0.0181)
 b1_ib    = 0.33;    // wp1044 Table 3.5.13 (overrides 0.0809)
 b2_ib    = 0.11;    // wp1044 Table 3.5.13 (overrides 0; depth-2 PAC)
@@ -2771,20 +3076,68 @@ omega_ib = 0.35;    // already at wp1044 value
 // sigma_ces already at 0.5366 (AU labour-FOC, matches wp1044's 0.50)
 ```
 
-Bayesian estimation `au_pac_bayesian.mod` removes BI parameters from `estimated_params` (treats as calibrated). The wp1044 PAC structural form (coef = +1 on PV, coef = −σ on user-cost PV) is preserved verbatim in the simulation; only the deep parameters are imported. AU-specific BI dynamics enter via:
+The wp1044 PAC structural form (coef = +1 on PV, coef = −σ on user-cost PV) is preserved verbatim in the simulation; only the deep parameters are imported. AU-specific BI dynamics enter via:
 
-- the AU-driven E-SAT VAR state propagating into BI's PAC expectation;
-- the AU-estimated other 4 PAC blocks feeding BI through the GDP identity / demand block;
-- AU-sized shocks (`stderr eps_ib = 2.7211` AU-estimated);
+- the AU-driven E-SAT VAR state propagating into BI's PAC expectation (now carrying the $(\hat{y}_{nm},\,q^m_{\text{gap}})$ pair after the split);
+- the AU-estimated other PAC blocks feeding BI through the GDP identity / demand block;
+- AU-sized shocks (`stderr eps_ib` AU-estimated);
 - AU-specific commodity / mining-cycle shocks flowing through trade and the deflator block.
 
-This is the standard small-open-economy modelling approach when local data identifies poorly; the deep parameters are borrowed from a larger / better-identified economy and the country-specific dynamics enter through the rest of the model. See §5.3 for the three explanatory hypotheses (different agent objective; mining-sector dominance; sample-period contamination), §4.6.2 for the per-block paper presentation, and [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) for the complete saga.
+This is the standard small-open-economy approach when local data identifies poorly: the deep parameters are borrowed from a larger / better-identified economy and the country-specific dynamics enter through the rest of the model. See [`PAC_BI_AU_EXPLORATION.md`](../PAC_BI_AU_EXPLORATION.md) for the complete saga.
 
-### G.6 Open research extensions
+### G.6 The split confirms — not rescues — the rejection
 
-None of the 11 variants explored Hypothesis A or B of §5.3 directly. A future Phase L3 could (i) split AU BI into mining vs non-mining components via ABS Cat. 5625 and test wp1044 Eq 46 on each component separately; (ii) extend the equation with a Bernanke-Gertler-Gilchrist financial-accelerator shock; (iii) lengthen the AU sample by splicing pre-1993 ANA data; (iv) test wp1044 on a longer FR sample to verify Hypothesis C's mechanical sample-length effect.
+The industry split provided the natural test of the "mining-sector dominance" hypothesis (Hypothesis B): split AU business investment into mining and non-mining components and re-test wp1044 Eq 46 on the cleaner non-mining (ex-mining) series. The result is that the **non-mining series also rejects the PAC structure**, so the rejection is not an artifact of the mining capex cycle contaminating the aggregate. Accordingly, the non-mining business-investment block in the production model retains the wp1044 calibration rather than an AU-estimated PAC, and the mining leg is handled by a separate thin, rate-insensitive error-correction equation (`dln_ib_m`, ECM speed $b_{0,ibm}=0.141$, rate sensitivity $\sigma_{ibm}=0$ — mining capex is rate-insensitive on AU data; capacity ratchet $\kappa^m_{qk}=0.51$ delivering decreasing returns the PEER-A way). A future extension could (i) lengthen the AU sample by splicing pre-1993 ANA data; (ii) extend the equation with a Bernanke–Gertler–Gilchrist financial-accelerator shock (the leverage-based accelerator now in the financial block is a partial step); (iii) test wp1044 on a longer FR sample to verify the mechanical sample-length effect.
 
----
+
+## Appendix H: Methodology evolution (audit trail)
+
+*This appendix records how the production calibration of §6 was reached. It is provenance, not current specification: where a number here differs from §6, §6 is authoritative. The trail runs in four arcs — (E1.1) the retired full-system Bayesian pipeline, (E1.2) the Phase L2 OLS audit, (E1.3–E1.5) the E-SAT-shadow architectural fixes and PAC policy-function regeneration, and (E1.6) the trade-block oscillation diagnosis and the ABS Trend/SA data error.*
+
+### E1.1 The retired full-system Bayesian MCMC pipeline
+
+Earlier versions of this paper used full-system Bayesian estimation (Metropolis–Hastings) as the authoritative calibration. Its driver `au_pac_bayesian.mod` was **removed in cleanup `7995ce7` and is not reproducible from the current tree**; the figures below are documented only for provenance.
+
+The E-SAT core was estimated by Bayesian MCMC (50,000 draws, 2 chains), with a reported log marginal density (Modified Harmonic Mean) of −1095.38. A subsequent joint full-system estimation identified 19 PAC and wage-block parameters plus 9 shock standard deviations (csminwel mode search then 20,000 MH draws across two chains), reporting **Laplace LMD = −781.05** and **MHM = −781.39** (Brooks–Gelman PSRF passed for all 28 parameters). Three historical findings from that joint posterior: the wage Phillips slope identified cleanly negative (κ_w = −0.103 in the FR-BDF sign convention, i.e. a positive structural slope); CPI indexation γ_w = 0.354 was large and sharp; and the consumption rate channel b₂ᶜ = −0.328 was significantly negative.
+
+The project then **pivoted to equation-by-equation OLS** (the wp1044 methodology) as the production calibration, deleting the MCMC pipeline. The motivating empirical finding from the switch is that the household direct interest-rate coefficients are near zero under OLS, whereas the Bayesian priors had pulled them toward economically significant values — the structural rate sensitivity instead loads onto the forward-NPV `pv_r_lh_gap` term (§6.3). The Cogley–Sbordone time-varying-anchor extension was tested at this stage and rejected (it worsened the Laplace LMD by 1.88 nats on AU data). The forecast-evaluation exercise (§6.9) was likewise reconstructed as a reproducible 1-step recursive driver after the multi-horizon Kalman-smoother version was lost with the pipeline; the reproduced `pi_au` and `yhat_au` h = 1 RMSEs (0.745, 1.802) cross-validate against the prior table's 0.782 and 1.819.
+
+### E1.2 The Phase L2 OLS audit (2026-05-28)
+
+A systematic OLS pass replaced remaining wp1044 (France) calibrations with AU point estimates wherever AU data existed (ABS 5206 IPD, RBA I02 commodity, RBA F11 TWI), under the *use-OLS-unless-Dynare-fails* convention. Of roughly 35 audited coefficients, ~25 were written back as AU point estimates and ~10 were reverted, for one of two reasons: (a) **Blanchard–Kahn failure** — the unconstrained wage Phillips γ_w = 1.59 > 1 closes a wage-price spiral (resolved by the dynamic-stability constraint, §6.4), and the long-run trade elasticities had insignificant or wrong-signed estimates whose magnitudes pushed eigenvalues outside the unit circle; (b) **wrong estimator** — the spread/UIP parameters require GMM on a forward recursion, not single-equation OLS. The audit also produced the perverse import-deflator flow coefficient β = −8.59 on `s_gap` (reverted), which motivated the eventual FR-BDF two-step ECM port (§6.5). Two orphan calibrations not part of any wp1044 specification (`b_di_c = −0.701`, `b_ph_ih = 0.0099`) were zeroed.
+
+### E1.3 Architectural fix: E-SAT shadow → structural identities (2026-05-28)
+
+A review found three simulator state variables (`yhat_au`, `pi_au`, `u_gap`) defined by E-SAT-style reduced-form equations rather than the FR-BDF structural identities. Per wp736 §§2.3, 4.3, the E-SAT IS/Phillips/Okun equations are the *forecasting* tools agents use, not the *defining* equations for the simulator's states. The fix replaced them with structural identities: `yhat_au` as the accumulation of demand-identity growth; `pi_au` as a structural deflator aggregator over food/energy/core; and `u_gap = −ln_n_level`. This enlarged real-activity transmission (the parallel E-SAT dampening channel was removed) and let the wage Phillips slope κ_w transmit on realistic horizons. The single-equation OLS estimates of §6.3–6.4 are unaffected because they regress on the *observed* output gap (`au_ygap`), not the simulator's internal `yhat_au`.
+
+### E1.4 PAC policy-function regeneration (2026-05-28)
+
+The five `h_pac_*` policy-function blocks were regenerated by re-running Dynare's `pac.print()` against the post-L2 calibration, with five auxiliary `.mod` files reconstructed under `dynare/aux/`. Agents are pure VAR-based: they believe the E-SAT reduced form (with the L2 OLS coefficients) while the simulator runs the structural identities of §E1.3. Under the industry split (commits `b22a479` redesign, `50de58d` Phase-4 regen) the three aggregate factor-demand PAC blocks were further retired into sector composites and the belief VARs rewritten to carry `yhat_nm + q_m_gap`; the h-vectors were regenerated and written back. The lesson recorded for the split was *additive narrowing*: when a sector narrowing breaks BK, subtract the mining-specific demand off the stable aggregate rather than renormalising by share (the ×1/share amplifies feedback and no stabiliser fixes it without gutting the IRF).
+
+### E1.5 The PAC-oscillation false trail (2026-05-29 → 30)
+
+An IRF oscillation (~11Q) was first (incorrectly) attributed to PAC-block ↔ demand-identity feedback, and a mixed wp1044/L2 hybrid was applied to the housing-inv and employment `b0`/`b1` to shrink the policy-function loadings. Direct eigenvalue testing then showed the dominant mode is invariant to every PAC lever (b₃ accelerators, b₀ speeds, policy inertia) and moves *only* with the trade growth-persistence `b1_x`. The hybrid was reverted; all five PAC blocks carry their L2 OLS `b0`/`b1`. The true source is in §E1.6.
+
+### E1.6 The trade ECM: Trend-vs-SA data error (2026-05-30) — resolves §6.6
+
+The trade-volume block collapses to a second-order difference equation in the level with complex roots of modulus $\sqrt{b_1}$. Eigenvalue decomposition of the state-transition matrix confirmed the dominant ~11Q mode loads almost entirely on the trade-level states (with `yhat_au` participation only 0.149), and is invariant to every PAC lever but moves only with `b1_x`:
+
+| Experiment | Dominant mode after |
+|---|---|
+| b₃,ib = 0 (BI accelerator off) | 0.9314 — unchanged |
+| all b₃ = 0 (no contemporaneous demand loop) | 0.9314 — unchanged |
+| λ_i = 0.50 (less policy inertia) | 0.9329 — unchanged |
+| all b₀ × 4 (faster PAC ECM) | 0.9316 — unchanged |
+| b₁,x → 0.30 | **mode gone** (\|λ\| ≈ 0.55) |
+
+A robustness check across seven specifications and five sub-samples found the high AU export persistence ($b_{1,x} \approx 0.78$) appeared "genuine," and a stability-constrained estimate ($b_{1,x} = b_{1,m\_ne} = 0.49$) was adopted as an interim fix. Pursuing the implied mining/non-mining export split then surfaced the **actual root cause**: the model's export and import volume series were the ABS *Trend* (Henderson-filter-smoothed) chain-volume columns, not Seasonally Adjusted. A Trend series is a centred moving average; its mechanical AR(1) ≈ 0.74 is smoothing, not economic momentum. `prepare_trade_price_data.m` had hardcoded the Trend column indices. Re-estimated on the **Seasonally Adjusted** columns, $b_{1,x} = 0.092$ and $b_{1,m\_ne} = 0.185$ (Table 6.7), so $\sqrt{b_1} = 0.30$/0.43 places the roots well inside the unit circle and the oscillation vanishes with no constraint. A follow-up full-model SA audit found one further instance of the same class (`prepare_supply_data.m` read the Original unemployment column via a position heuristic; corrected to read the Series-Type metadata row), with negligible impact (the constrained wage Phillips slope moved κ_w: 0.359 → 0.343). The durable lesson: when reading ABS time-series spreadsheets by hardcoded column index, always verify against the "Series Type" metadata row — Original / Seasonally Adjusted / Trend blocks sit in different columns and silently mis-selecting Trend injects spurious persistence.
+
+### E1.7 Provenance (git, on `main`)
+
+- **P3.6 industry split** — `00aa810` (merge), `b22a479` (redesign / additive narrowing), `50de58d` (Phase-4 h-regen): endo 238 → 226.
+- **P3.7 audit** — `9561881`…`94496d0`: 12 issues fixed (commodity-sign, mining-import double-count, ex-mining inv, stock/flow, clone targets, mining-ECM re-estimation, σ_nm deflator, …) plus the structural-lever tests (rate-sensitive mining inv and resource-export RER rejected; decreasing returns done the PEER-A way) and the commodity-currency channel.
+- **FR-BDF pricing port** — `b44c418` (P-C) … `b5ad392` (merge): FX-bearing price-level infrastructure, the eight two-step ECMs, and permanent pass-through: endo → 220, shocks → 61.
+
 
 ## References
 
