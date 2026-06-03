@@ -672,6 +672,7 @@ parameters
 	w_px_va
 	b_ECM_px
 	b_sr_px
+	theta_rer
 ;
 
 a_pQ_GST = 0.05;
@@ -1039,6 +1040,13 @@ alpha_pcom = 0.5843;   // (P-E) RETIRED — replaced by b_sr_px on d(p_oil_aud_l
 w_px_va   =  0.32;     // VA-price weight in export LR target (AU est 0.25/(0.25+0.52)=0.32); (1-w_px_va)=0.68 on commodity-in-AUD
 b_sr_px   =  0.5565;   // short-run pass-through on d(p_oil_aud_level) (AU est 0.56 on Dlog A$-commodity, t=27 — incl FX)
 b_ECM_px  =  0.0347;   // ECM speed +(target-level) (AU est -0.035 on (level-target), t=-1.5 borderline)
+// P-F (FR-BDF pricing port): VA-price <-> real-RER closure. The non-mining VA price error-corrects toward
+// the foreign-price-in-AUD pcm_aud_level, i.e. the real exchange rate partially pins the domestic VA-price
+// LEVEL (FR-BDF: "the level of the real exchange rate determines the VA price level in the long run"). A
+// BACKWARD ECM term (both lags) => no contemporaneous feedback, and it bypasses piQ_hat / the belief VAR
+// => NO h-vector regen. AU est (estimate_va_price_rer_ecm.m, two-step EG 1970-2025): theta_rer=0.0067
+// (t=5.0) — small (VA is domestic value added, low FX pass-through), FR-BDF-consistent, BK-safe.
+theta_rer =  0.0067;
 // pi_m OLS R²=0.34 (assigned to pi_m, beta_pm_com etc carry through to pi_m_ne):
 rho_pm    =  0.2230;   // AU OLS (was 0.28)
 alpha_pm  =  0.0568;   // AU OLS, insig (was 0.38)
@@ -1416,7 +1424,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_pQ_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
 
 	[blockname='',name='pQ_level_nm']
-	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+eps_pQ_nm;
+	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm(-1))+eps_pQ_nm;
 
 	[blockname='',name='pac_expectation_pac_ib_nm']
 	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
