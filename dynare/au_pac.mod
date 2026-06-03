@@ -2621,7 +2621,9 @@ lambda_pi    =  0.2588;  // CPI persistence (AU OLS, t=2.76; was 0.402)
 a_pQ_w       =  0.4367;  // wage→piQ_hat aux (AU OLS from Phase U) — unchanged
 alpha_pc_lag =  0;       // dropped: corr(piQ_gap_lag, pi_m_gap) = 0.9998 (was 0.023)
 beta_pc_m    = -0.0042;  // import→CPI passthrough (AU OLS; was wp1044 0.10)
-b_ECM_pc     =  0.0700;  // ECM speed (wp1044; no AU p_C_star series yet)
+b_ECM_pc     =  0.0888;  // ECM speed — AU two-step Engle-Granger (estimate_consumption_deflator_ecm.m,
+                         // HFCE deflator 1980-2025, t=9.6; was wp1044 0.07). AU Step-1 import weight 0.20
+                         // ~= omega_pc=0.23 => AU validates the FR-BDF consumption-deflator import weight.
 gamma_oil    = -0.0147;  // commodity→CPI (AU OLS: dln_pcom in CPI Phillips, t=-1.61 insig + wrong-signed; was wp1044 0.03). Flat-AU-Phillips robust to commodity passthrough. See results_cpi_phillips.txt
 b_PAC_c      =  1.4663;  // PAC growth-neutrality (L2 OLS re-run β_PAC)
 
