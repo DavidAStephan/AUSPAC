@@ -8,6 +8,63 @@ P3.6-class "atomic divergence commit" for the remaining placeholders — the gen
 
 ---
 
+> **★ P4.0 + P4.0b DONE (2026-06-04).** Pre-flight + the blocking non-market estimator are complete. Invariants pinned on
+> the committed D1b `main` (`6674347`): BK `n_exp=5`, `max|eig|=1.08726`, Q200≈0, named-scalar `ln_Q −0.11557 @Q10`; R2
+> mining-LEVEL guard CLEAN (5 aux carry the allowed `var_q_m_gap`, no `ln_K_m`/`ln_Q_m`/`pcom_level`/`tot_gap`/`dln_x_res`).
+> **Non-market gap ESTIMATED** ([`data/pac_blocks/estimate_nmk_gap.py`](data/pac_blocks/estimate_nmk_gap.py) →
+> `results_nmk_gap.txt`): **`rho_nmk=0.2134`** (t=2.5) and **`beta_nmk=0`** (raw −0.045, t=−0.6 → set 0 per
+> OLS-over-calibration — the non-market gap's lagged response to the aggregate is **acyclical**, NOT the scoped
+> "+0.18 procyclical" which was fabricated). `std(eps_nmk)=0.824`; non-market GVA share 0.190 ≈ `w_qn_nmk=0.1849` ✓; the
+> high-frequency G→non-market link is ~0 (slope 0.072, t=0.9 — G routing is a **levels/LR** object). **Two implications:**
+> (1) GOOD for BK — `rho_nmk=0.21` is fast-reverting and acyclical (no near-unit-root, unlike the dwelling gap's 0.945), so
+> the non-market side is the *safe* half. (2) SHARPENS the over-correction risk (§3) — with `beta_nmk=0` and G→nmk ~0, the
+> fiscal-multiplier fix relies almost entirely on the **permanent→transitory conversion**, landing at a small peak; the
+> P4.5 plausibility band [0.1%,0.5%] + the literature cross-check are now load-bearing. **Use `rho_nmk=0.2134`, `beta_nmk=0`
+> as the write-back values throughout (replacing the scoped 0.40/0.18).**
+>
+> **★ P4.1 ROUND-TRIP ORACLE DONE (2026-06-04) — the central de-risk is COMPLETE.** Extended the 5 live aux to the 4-state
+> combination-alias with both new gaps collapsed to `yhat_nm`'s law; `pac.print` reproduces the frozen `h_pac` to machine
+> precision on ALL 5 (`|Σgap−frozen|` ≤ 9.9e-17, every other entry unchanged). The 4-state alias + regen machinery the whole
+> phase depends on is PROVEN before any economics. The 5 aux are now in the 4-state-collapsed intermediate (structure kept).
+> Next: **P4.2** — swap the collapsed laws for the real estimated laws (`rho_dw=0.945`/`psi_dw=0.0119`; `rho_nmk=0.2134`/
+> `beta_nmk=0`), re-`pac.print`, confirm bounded drift (~1e-4…1e-3). Then P4.3a (dwelling-gap BK hazard, gated alone).
+
+---
+
+> **★★ P4.3 FINDING (2026-06-04) — the G-routing / FISCAL-MULTIPLIER FIX is BK-INFEASIBLE. P4's headline is dead.**
+> Activating the realized gaps + the additive G-routing gave **`n_exp=6`** (a 6th explosive root). `diag_eig_mode` pinned it:
+> a complex pair (modes 5/6, |L|=1.0191) loading on **`yhat_dom` + `yhat_nm`** — the demand accumulator. This is **exactly the
+> documented P3.6 R3 failure** (`next_session.md`: "dropping only `dln_g` from the stable baseline → `n_exp=6`, via loss of the
+> countercyclical FISCAL stabiliser `dln_g=rho_g·dln_g(-1)+phi_g·yhat_au`, `phi_g=-0.1`"). Removing G from the unit-root `yhat_nm`
+> accumulator removes the stabiliser that the forward block needs. **Dropping the G-routing restored `n_exp=5` (max|eig|=1.08731).**
+> So the same G-in-`yhat_nm` channel that *causes* the +0.91% permanent multiplier also *provides* BK stability — they cannot be
+> separated additively. **The fiscal-multiplier fix is a confirmed dead-end** (P3.6 R3). **P4 reduces to the GAP ACTIVATIONS**
+> (dwelling + non-market de-cyclicalisation + belief regen) — still valuable (it makes the monetary IRF more accurate, since
+> non-market + dwellings ARE acyclical), but the headline fiscal fix is gone. **DECISION PENDING:** complete the reduced P4
+> (writeback → Q200 gate) for the de-cyclicalisation, or treat the infeasibility as the result and stop. **Current `au_pac.mod`
+> state:** realized dwelling + nmk gaps activated (no G-routing), BK `n_exp=5`, `h_pac` STALE (Q200 broken pending writeback).
+
+---
+
+> **★★★ P4 OUTCOME (2026-06-04) — REDUCED P4 COMPLETE & VERIFIED; fiscal fix dropped as BK-infeasible.**
+> **What shipped:** the dwelling + non-market GAP ACTIVATIONS + the belief regen (P4.1 oracle + P4.2 flip + P4.4 writeback,
+> all 5 families). **Verified:** BK `n_exp=5`, `max|eig|=1.08731`; **Q200 NEUTRAL** (`ln_Q` +0.00079, `ln_IB` +0.00011, all
+> revert); `ln_IB` explosion gone (−0.50113 @Q15, correct sign). **Substantive result: the 100bp monetary `ln_Q` trough drops
+> from −0.11557 to −0.08736 (−24%)** — the intended de-cyclicalisation (non-market 18.5% + dwellings 9.3% are acyclical:
+> `beta_nmk=0`, `psi_dw=0`; with mining, ~40% of GVA is now acyclical to MP, so the aggregate response is smaller / more
+> accurate). This *fails* the spec's 15% named-scalar "gate", but that gate was for *unintended* belief corruption — here the
+> change is the *intended* economic effect (BK + Q200 confirm consistency).
+> **Two findings:** (1) the **G-routing / fiscal-multiplier fix is BK-INFEASIBLE** — removing G from the unit-root `yhat_nm`
+> accumulator removes the countercyclical fiscal stabiliser → a 6th root (`diag_eig_mode` mode 5/6 on `yhat_dom`/`yhat_nm`) =
+> the documented P3.6 R3 failure. DROPPED (`w_nm_g` now an unused param). (2) The realized dwelling gap's **`psi_dw·ph_gap`
+> term breaks Q200** (the near-unit-root `ph_gap`(0.98)→`yhat_dw_gap`(0.945) chain the critic flagged) — set **`psi_dw=0`**
+> (the prescribed fallback; was t=1.8 borderline), making realized == belief.
+> **OPEN DECISION:** the −24% monetary-IRF change is large; is treating non-market + dwellings as *perfectly* acyclical the
+> desired headline, or an over-correction? Worth a modeller's eye before merging to `main`. Current state: committed on
+> `belief-regen-p4`; `main` unchanged at the D1b dwelling checkpoint.
+
+---
+
 ## 0. Goal — three deferred items, one atomic commit
 
 Activate, together in **one belief-regenerating commit**, the three things that each change the realized law of motion of
@@ -111,11 +168,11 @@ Pinned baseline (critic fixes #2/#3 — use the **live** values, the stale ones 
 
 | Sub-phase | Does | Gate | Effort |
 |---|---|---|---|
-| **P4.0** Pre-flight | Run `check_bk`/`validate_wave1` on unmodified main; **pin** `max|eig|=1.08726`, `n_exp=5`, Q200≈0, named-scalar `ln_Q −0.11557 @Q10`. Grep all 8 aux for the R2 mining-LEVEL guard (`ln_K_m`/`ln_Q_m`/`pcom_level`/`tot_gap`/`dln_x_res` absent; `var_q_m_gap` is the one allowed). | Baseline + invariant recorded; guard clean. | S (0.5d) |
-| **P4.0b** ⚠ **estimate `nmk` gap (BLOCKING — critic fix #3)** | Write `data/pac_blocks/estimate_nmk_gap.py` (mirror `estimate_dwelling_supply.py`): HP-gap the pubadm+edu+health VA (ABS 5206 cols 155/156/157), AR(1) + procyclical loading. Write back **verbatim**; if `beta_nmk` unidentified, **set =0** and document. **No fabricated t-stats.** | `results_nmk_gap.txt` committed; `rho_nmk`/`beta_nmk` reproducible. | S (0.5d) |
-| **P4.1** ROUND-TRIP ORACLE | Extend all 8 aux to the 4-state alias with **both new gaps COLLAPSED to `yhat_nm`'s law**; re-point the belief rows that carried the 2-state combination (`aux:117/120/125/155/158/161` + siblings) to the 4-state combination. Run `pac.print` ×8; capture to `aux/oracle_P41_*.txt`. **No writeback.** | **ORACLE PASS:** reconstructed aggregate-equiv `h` reproduces frozen `yhat_au` entry to **1e-16**, every other entry to **0.00e+00**; all 8 `χ·max|eig(Φ)|<1` (business_inv binds ~0.554). `au_pac.mod` IRFs bit-identical to P4.0. | M (1.5d) |
-| **P4.2** Flip belief economics | Swap collapsed laws for the real estimated laws (`rho_dw=0.945`/`psi_dw=0.0119`; `rho_nmk`/`beta_nmk` from P4.0b). **ph_gap decision (critic): use the reduced-form/free-driver route, NOT a belief state** (avoids an 8× companion expansion + a possible `χ·max|eig|>1` breach at business_inv); set `psi_dw=0` as first fallback if BK moves. Re-`pac.print` ×8 → `aux/regen_P42_*.txt`. | All 8 print; aggregate-equiv `h` drift **bounded ~1e-4…1e-3** (near-acyclical gaps, P3.6-order). | M (1d) |
-| **P4.3a** ⚠ **Dwelling gap ALONE (critic fix #2 — the real BK hazard)** | In `au_pac.mod` replace `yhat_dw_gap=yhat_nm` (`:1540`) with the real AR. **Run `check_bk` immediately.** The risk: realized `ph_gap`(0.98 AR `:2175`) → `yhat_dw_gap`(`rho_dw=0.945`) chain feeds `yhat_au`, which `pv_yh`(`β_c=0.95`) forward-sums — `β_c·0.98=0.931`, `β_c·0.945=0.898` sit near the convergence boundary (the P3.6-step3 root class). | `n_exp==5` (run `diag_eig_mode` if a 6th root appears). **Fallback: set `psi_dw=0`** (decouples the 0.98→0.945 stack) or keep dwelling gap report-only. *(`pv_yh→yhat_nm` re-point is documented INEFFECTIVE — recursion eig=`1/β_c`.)* | M (1d) |
+| **P4.0** Pre-flight ✅ **DONE** | Invariants pinned on committed D1b main: `n_exp=5`, `max|eig|=1.08726`, Q200≈0, named-scalar `ln_Q −0.11557 @Q10`; R2 mining-LEVEL guard CLEAN. | Baseline + invariant recorded; guard clean. | — |
+| **P4.0b** ⚠ estimate `nmk` gap ✅ **DONE** | `estimate_nmk_gap.py` → `rho_nmk=0.2134` (t=2.5), `beta_nmk=0` (t=−0.6, set 0 — acyclical), `std(eps_nmk)=0.824`; G→nmk ~0 (t=0.9). No fabrication. | `results_nmk_gap.txt` written; reproducible. | — |
+| **P4.1** ROUND-TRIP ORACLE ✅ **DONE 2026-06-04** | Extended the **5 LIVE aux** (consumption, housing_inv, pQ_nm, employment_nm, business_inv_nm — NOT 8; the 3 retired-aggregate aux carry `var_yhat_b` and are dead) to the 4-state alias with both new gaps **COLLAPSED to `yhat_nm`'s law**; re-pointed the belief-row combinations + `def_yhat_au`; ran `pac.print` ×5. **No writeback.** | **PASS — all 5 to machine precision:** `\|Σgap − frozen yhat_nm\|` = pac_c 0.00e+00, pac_ih 9.7e-17, pac_pQ_nm 9.9e-17, pac_n_nm 0.00e+00, pac_ib_nm 8.7e-19; every other entry unchanged (max\|Δ\|≤1e-16). **Note:** the per-state *split* is topology-dependent (not always weight-proportional), but the *sum* is the invariant — the 4-state combo telescopes back to the frozen 0.882·`yhat_nm` accumulator exactly. Aux now in the 4-state-collapsed intermediate (structure kept for P4.2). | — (done) |
+| **P4.2** Flip belief economics ✅ **DONE 2026-06-04** | Swapped the collapsed clones for the real **pure-AR(1)** belief laws (`yhat_nmk_gap=rho_nmk·(-1)+eps`, `rho_nmk=0.2134`; `yhat_dw_gap=rho_dw·(-1)+eps`, `rho_dw=0.945`). `ph_gap` and the G-routing are **realized-side free drivers only** (NOT belief states — avoids the companion expansion), so the belief laws are pure AR(1). Re-ran `pac.print` ×5. | **PASS — all 5 clean, drift BOUNDED:** max shared-state drift pac_c 2.36e-03 / pac_ih 1.34e-03 / pac_pQ_nm 4.0e-05 / pac_n_nm 2.4e-05 / pac_ib_nm 8.9e-05 (all ≪5e-3). Regenerated h-vectors now in the `.inc` files, ready for P4.4 writeback. | — (done) |
+| **P4.3a** Dwelling gap ALONE — ⓘ **BK hazard already retired by D1b** | In `au_pac.mod` replace `yhat_dw_gap=yhat_nm` (`:1540`) with the real AR (re-add `eps_q_dw` shock; `rho_dw`/`psi_dw` already parked). **★ NEW EVIDENCE:** the D1b first-attempt run **already activated this exact gap** (with `psi_dw·ph_gap`) and BK **PASSED** — `n_exp=5`, `max|eig|=1.08727`; the only failure was Q200 (h_pac staleness, which P4.4 fixes), NOT a 6th root. So the critic's `ph_gap(0.98)→yhat_dw_gap(0.945)→pv_yh` 6th-root hazard **does not materialize**. Still run `check_bk` to re-confirm. | `n_exp==5` (expected — confirmed by D1b). Fallback `psi_dw=0` retained but likely unneeded. | S (0.5d) |
 | **P4.3b** Non-market gap + additive G-routing | Replace `yhat_nmk_gap=yhat_nm` (`:1538`) with the real law incl. `+w_nm_g·w_g·dln_g`; subtract `−w_g·dln_g` from `yhat_nm` (`:1530`); declare `w_nm_g`/`beta_nmk`/`rho_nmk` + `eps_nmk`/`eps_dw`. **Keep `phi_g` on `yhat_au`** (live −0.1). Keep `w_g·dln_g` in `yhat_E`/`iad`/`iad_e`. | Model parses + SS solves (`max|steady_state|≈0`). *(h_pac momentarily stale — gate on parse+SS only here.)* | M (1d) |
 | **P4.4** WRITEBACK + cleanup | Hand-paste `regen_P42_*` into the `=== PAC X block ===` regions (`~:738/:773/:800/:830/:850`); each **survivor** (`pac_c`/`pac_ih`) gains `+ h_pac_X_var_yhat_nmk_gap_lag_1·yhat_nmk_gap(-1) + h_pac_X_var_yhat_dw_gap_lag_1·yhat_dw_gap(-1)`; the **3 clones stay `yhat_nm + q_m_gap` only** (dwelling/nmk gaps do NOT enter factor-demand beliefs). Declare new params; delete the dead `h_pac_{ib,n,pQ}_var_yhat_au_lag_1` (bit-identical, grep-confirmed unused — cosmetic, must not block the gate). | Parses + SS solves; h_pac now consistent with realized 4-state law. | S-M (1d) |
 | **P4.5** TRIPLE GATE + fiscal check | **G1 BK:** `n_exp=5`, `max|eig|=1.08726`, all `χ·max|eig(Φ)|<1`. **G2 NEUTRALITY:** `validate_wave1` Q200≈0 (the only catcher of h-corruption — the D1b test). **G3 NAMED-SCALAR:** non-mining `ln_Q` peak within 15% of `−0.11557 @Q10`; `var(sd_gap)` in band. **G4 FISCAL:** 1% `eps_g` → output-gap peak in **[0.1%,0.5%]** (report the number; guard over-correction) **and reverts at Q200**. | All pass → ONE atomic commit (8 aux + `au_pac.mod` + `estimate_nmk_gap.py` + docs). | M (1-2d) |

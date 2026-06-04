@@ -9,6 +9,7 @@
 
 var
     yhat_au         yhat_nm         q_m_gap
+    yhat_nmk_gap    yhat_dw_gap
     pi_au_gap       i_gap           u_gap
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
@@ -25,6 +26,7 @@ varexo
     eps_tau_CIT
     eps_var_ib      eps_var_rKB     eps_ib
     eps_q_m
+    eps_q_nmk       eps_q_dw
 ;
 
 parameters
@@ -43,6 +45,8 @@ parameters
     b0_ib           b1_ib           b2_ib           b3_ib
     beta_pac
     w_qn_m          rho_qm          psi_qm
+    w_qn_nm         w_qn_nmk        w_qn_dw
+    rho_nmk         rho_dw
 ;
 
 // E-SAT structural (unchanged)
@@ -79,10 +83,12 @@ b3_ib           = 0.69;         // wp1044 Table 3.5.13 override
 
 beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0199;
+w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
+rho_nmk = 0.2134; rho_dw = 0.945;
 
 var_model(model_name = esat_business_inv,
     eqtags = [
-        'var_yhat_nm', 'var_q_m_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -106,19 +112,28 @@ model;
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
 
+    // P4.2 REAL belief laws: the two new gaps now follow their estimated AR(1)
+    // laws (P4.1 had them COLLAPSED onto yhat_nm's law). ph_gap & G-routing are
+    // realized-side free drivers, NOT in the belief — so the belief laws are pure AR(1).
+    [name = 'var_yhat_nmk_gap']
+    yhat_nmk_gap = rho_nmk*yhat_nmk_gap(-1) + eps_q_nmk;
+
+    [name = 'var_yhat_dw_gap']
+    yhat_dw_gap = rho_dw*yhat_dw_gap(-1) + eps_q_dw;
+
     [name = 'def_yhat_au']
-    yhat_au = w_qn_m*q_m_gap + (1 - w_qn_m)*yhat_nm;
+    yhat_au = w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap;
 
     [name = 'var_i_gap']
-    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))) + eps_i;
+    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))) + eps_i;
 
     [name = 'var_pi_au_gap']
-    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))
+    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))
               + alpha_pc*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1))
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1)) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_u_gap;
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
@@ -181,6 +196,8 @@ shocks;
     var eps_var_rKB;    stderr 0.01;
     var eps_ib;         stderr 2.78;
     var eps_q_m;        stderr 0.03;
+    var eps_q_nmk;      stderr 0.03;
+    var eps_q_dw;       stderr 0.03;
 end;
 
 pac.initialize('pac_ib_nm');
