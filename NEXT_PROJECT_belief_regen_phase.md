@@ -31,6 +31,40 @@ P3.6-class "atomic divergence commit" for the remaining placeholders — the gen
 
 ---
 
+> **★★ P4.3 FINDING (2026-06-04) — the G-routing / FISCAL-MULTIPLIER FIX is BK-INFEASIBLE. P4's headline is dead.**
+> Activating the realized gaps + the additive G-routing gave **`n_exp=6`** (a 6th explosive root). `diag_eig_mode` pinned it:
+> a complex pair (modes 5/6, |L|=1.0191) loading on **`yhat_dom` + `yhat_nm`** — the demand accumulator. This is **exactly the
+> documented P3.6 R3 failure** (`next_session.md`: "dropping only `dln_g` from the stable baseline → `n_exp=6`, via loss of the
+> countercyclical FISCAL stabiliser `dln_g=rho_g·dln_g(-1)+phi_g·yhat_au`, `phi_g=-0.1`"). Removing G from the unit-root `yhat_nm`
+> accumulator removes the stabiliser that the forward block needs. **Dropping the G-routing restored `n_exp=5` (max|eig|=1.08731).**
+> So the same G-in-`yhat_nm` channel that *causes* the +0.91% permanent multiplier also *provides* BK stability — they cannot be
+> separated additively. **The fiscal-multiplier fix is a confirmed dead-end** (P3.6 R3). **P4 reduces to the GAP ACTIVATIONS**
+> (dwelling + non-market de-cyclicalisation + belief regen) — still valuable (it makes the monetary IRF more accurate, since
+> non-market + dwellings ARE acyclical), but the headline fiscal fix is gone. **DECISION PENDING:** complete the reduced P4
+> (writeback → Q200 gate) for the de-cyclicalisation, or treat the infeasibility as the result and stop. **Current `au_pac.mod`
+> state:** realized dwelling + nmk gaps activated (no G-routing), BK `n_exp=5`, `h_pac` STALE (Q200 broken pending writeback).
+
+---
+
+> **★★★ P4 OUTCOME (2026-06-04) — REDUCED P4 COMPLETE & VERIFIED; fiscal fix dropped as BK-infeasible.**
+> **What shipped:** the dwelling + non-market GAP ACTIVATIONS + the belief regen (P4.1 oracle + P4.2 flip + P4.4 writeback,
+> all 5 families). **Verified:** BK `n_exp=5`, `max|eig|=1.08731`; **Q200 NEUTRAL** (`ln_Q` +0.00079, `ln_IB` +0.00011, all
+> revert); `ln_IB` explosion gone (−0.50113 @Q15, correct sign). **Substantive result: the 100bp monetary `ln_Q` trough drops
+> from −0.11557 to −0.08736 (−24%)** — the intended de-cyclicalisation (non-market 18.5% + dwellings 9.3% are acyclical:
+> `beta_nmk=0`, `psi_dw=0`; with mining, ~40% of GVA is now acyclical to MP, so the aggregate response is smaller / more
+> accurate). This *fails* the spec's 15% named-scalar "gate", but that gate was for *unintended* belief corruption — here the
+> change is the *intended* economic effect (BK + Q200 confirm consistency).
+> **Two findings:** (1) the **G-routing / fiscal-multiplier fix is BK-INFEASIBLE** — removing G from the unit-root `yhat_nm`
+> accumulator removes the countercyclical fiscal stabiliser → a 6th root (`diag_eig_mode` mode 5/6 on `yhat_dom`/`yhat_nm`) =
+> the documented P3.6 R3 failure. DROPPED (`w_nm_g` now an unused param). (2) The realized dwelling gap's **`psi_dw·ph_gap`
+> term breaks Q200** (the near-unit-root `ph_gap`(0.98)→`yhat_dw_gap`(0.945) chain the critic flagged) — set **`psi_dw=0`**
+> (the prescribed fallback; was t=1.8 borderline), making realized == belief.
+> **OPEN DECISION:** the −24% monetary-IRF change is large; is treating non-market + dwellings as *perfectly* acyclical the
+> desired headline, or an over-correction? Worth a modeller's eye before merging to `main`. Current state: committed on
+> `belief-regen-p4`; `main` unchanged at the D1b dwelling checkpoint.
+
+---
+
 ## 0. Goal — three deferred items, one atomic commit
 
 Activate, together in **one belief-regenerating commit**, the three things that each change the realized law of motion of
