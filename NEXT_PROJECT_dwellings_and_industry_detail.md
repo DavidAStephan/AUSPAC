@@ -254,10 +254,28 @@ activated.
 | **D. Non-market-public real behaviour** | Replace `yhat_nmk_gap=yhat_nm` (18.5% GVA!) with a near-acyclical fiscal/G-driven gap; route G to non-market (bridge weight `w_nm_g=0.886` already derived) | Additive thin block, no PAC, no CES | MED (2–3) | MODERATE (largest placeholder by weight; fixes the fiscal-shock IRF) | **NEXT** (right after B) |
 | **A. Agriculture (2nd price-taker)** | PEER-B-style Classical commodity; clone mining | Thin supply block, additive export routing | LOW-MED (2–3) | LOW-MOD (~2% GVA; richer ToT decomposition) | **LATER** (only if a commodity/ToT split needs it) |
 | **C. Full ANZSIC I-O + AIDS demand system** | PEER-A `EGi`/`EMi` weighted demand + AIDS shares + per-industry CES | The simultaneous I-O/AIDS machinery | VERY HIGH (10+) | LOW marginal (a different model) | **REJECT** (the `sfsup` ÷-share renorm is the BK-blowup the P3.6 lesson forbids; levels user-cost/PST break stationary-gap PAC; AU can't identify finer CES) |
+| **E. Construction split** (investigated 2026-06-04, `wf_6ac05c82`) | Carve construction (E) out of non-mining-market | (A) mining-thin REJECT (construction is demand-determined, must revert — a ratchet inverts the sign); (B) per-industry CES+PAC REJECT (AU-unidentifiable, calibrated); (C) report-only decomposition only | report-only LOW / real-gap HIGH | LOW marginal | **DO NOT SPLIT** (see note) |
 
-**Recommended sequence:** **B → D → A → (X1: stay coarse, reject C).** B and D are the same proven additive-narrowing +
+**Recommended sequence:** **B → D → A → (X1: stay coarse, reject C/E).** B and D are the same proven additive-narrowing +
 thin-block pattern, need almost no new data, and are BK-safe. Adopt the peer AU models **partition map**, never the simultaneous
 I-O/AIDS demand allocation.
+
+> **★ CONSTRUCTION SPLIT — investigated, verdict DO NOT SPLIT (2026-06-04, `wf_6ac05c82`; both critics confirm).** Construction
+> (ANZSIC E) is the most cyclical major industry (**7.46% of GVA / 12.3% of non-mining-market; HP-gap std 4.40% = 3.3× aggregate,
+> β=+2.30**, `data/build_construction_data.py`), BUT its cyclicality is an **INVESTMENT-FLOW phenomenon, not value-added** — and the
+> cyclical content is already in the model: **~50% residential = the `dln_ih` flow** (+ the `dln_ih→dln_k_dw` dwellings ratchet),
+> ~27% engineering = partly the mining-capex `dln_ib_m` leg (rest = demand-determined infra), only ~23% (commercial building)
+> genuinely unmodelled. **Three reasons not to:** (1) a construction VA gap re-routes demand the model already transmits and would
+> force VA to carry β>2 amplitude that belongs in the investment flows; (2) **PEER-B (which AUSPAC follows) lumps construction in
+> non-commodities** — it's PEER-A that splits it, via the `sfsup` ÷-share renorm = the forbidden P3.6 6th-root trap; (3) a real gap
+> triggers the full P4 belief-regen tax (D1b silent-`h_pac`/Q200 corruption) **plus an untested BK hazard** (a pro-cyclical β>2
+> *amplifying* gap feeding `pv_yh`, the opposite stability direction from the acyclical gaps shown safe, with ~0.087 eig headroom).
+> **Per-industry factor demands** (employment+investment+VA-price PACs) are FR-BDF-derivable (N copies of the CES-FOC stack, as in
+> peer AU models) but **NOT AU-identifiable** (no sector VA deflator, flat Phillips, finer CES unidentifiable; the existing non-mining
+> inv PAC already rejects estimation, R²=0.18, runs on wp1044 calibration) — so they'd be calibrated, violating the no-calibration
+> rule. **Dwellings link already sufficient** via `dln_ih→dln_k_dw` (residential = 50% of construction = `dln_ih`). **If construction
+> detail is ever wanted:** a report-only decomposition (recursive leaf, mirror `dln_x_res`/`dln_x_nonres`, feeds nothing into
+> `yhat_au`, ~1 day, zero BK/regen cost) + the X1 offline gate (regress construction-VA gap on `yhat_nm`; β≈1 ⇒ stop). Expect to STOP.
 
 ---
 
