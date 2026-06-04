@@ -7,6 +7,7 @@
 
 var
     yhat_au         yhat_nm         q_m_gap
+    yhat_nmk_gap    yhat_dw_gap
     pi_au_gap       i_gap           u_gap
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
@@ -21,6 +22,7 @@ varexo
     eps_u_gap       eps_piQ         eps_pi_m        eps_pcom
     eps_var_ih      eps_ih
     eps_q_m
+    eps_q_nmk       eps_q_dw
 ;
 
 parameters
@@ -37,6 +39,7 @@ parameters
     b0_ih           b1_ih           b2_ih           b3_ih
     beta_pac
     w_qn_m          rho_qm          psi_qm
+    w_qn_nm         w_qn_nmk        w_qn_dw         rho_nmk         rho_dw
 ;
 
 lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
@@ -69,10 +72,12 @@ b3_ih           = -0.0728;      // L2 OLS (was 0.2322; wrong-signed insig)
 
 beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0199;
+w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
+rho_nmk = 0.2134; rho_dw = 0.945;
 
 var_model(model_name = esat_housing_inv,
     eqtags = [
-        'var_yhat_nm', 'var_q_m_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -95,19 +100,29 @@ model;
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
 
+    // P4.2 (belief flip): the two new gaps now carry their REAL estimated AR(1)
+    // laws (were P4.1 4-state-COLLAPSED clones of yhat_nm's law). ph_gap &
+    // G-routing are realized-side free drivers, NOT in the belief, so the belief
+    // laws are pure AR(1): rho_nmk=0.2134 (near-acyclical, beta_nmk=0), rho_dw=0.945.
+    [name = 'var_yhat_nmk_gap']
+    yhat_nmk_gap = rho_nmk*yhat_nmk_gap(-1) + eps_q_nmk;
+
+    [name = 'var_yhat_dw_gap']
+    yhat_dw_gap = rho_dw*yhat_dw_gap(-1) + eps_q_dw;
+
     [name = 'def_yhat_au']
-    yhat_au = w_qn_m*q_m_gap + (1 - w_qn_m)*yhat_nm;
+    yhat_au = w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap;
 
     [name = 'var_i_gap']
-    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))) + eps_i;
+    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))) + eps_i;
 
     [name = 'var_pi_au_gap']
-    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1))
+    pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))
               + alpha_pc*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1))
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1)) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_u_gap;
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
@@ -134,7 +149,7 @@ model;
     dln_pcom = rho_pcom*dln_pcom(-1) + eps_pcom;
 
     [name = 'var_ih']
-    ih_hat = rho_ih_aux*ih_hat(-1) + a_ih_y*(w_qn_m*q_m_gap(-1) + (1 - w_qn_m)*yhat_nm(-1)) + a_ih_i*i_gap(-1) + a_ih_pi*pi_au_gap(-1) + a_ih_u*u_gap(-1) + eps_var_ih;
+    ih_hat = rho_ih_aux*ih_hat(-1) + a_ih_y*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_ih_i*i_gap(-1) + a_ih_pi*pi_au_gap(-1) + a_ih_u*u_gap(-1) + eps_var_ih;
 
     [name = 'eq_dln_ih_pac']
     diff(ln_ih_level) = b0_ih*(ih_hat(-1) - ln_ih_level(-1))
@@ -162,6 +177,8 @@ shocks;
     var eps_var_ih;     stderr 0.01;
     var eps_ih;         stderr 1.78;
     var eps_q_m;        stderr 0.03;
+    var eps_q_nmk;      stderr 0.03;
+    var eps_q_dw;       stderr 0.03;
 end;
 
 pac.initialize('pac_ih');
