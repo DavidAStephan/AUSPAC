@@ -110,6 +110,13 @@ var
 	dln_Q_m
 	ln_N_m
 	pi_Q_m
+	// dwellings quasi-industry (Milestone-A / D1): PEER-A Production-of-Rent capacity ratchet
+	dln_k_dw
+	ln_K_dw
+	dln_y_star_dw_rep
+	pi_Q_dw
+	p_Qdw_level
+	ln_Q_dw
 	ln_c_level
 	ln_ib_level
 	ln_ih_level
@@ -287,6 +294,11 @@ parameters
 	n_q_m
 	alpha_pQm
 	rho_pQm
+	delta_h
+	kappa_qh
+	rho_pdw
+	rho_dw
+	psi_dw
 	alpha_pc
 	alpha_pc_lag
 	alpha_pcom
@@ -1165,6 +1177,12 @@ n_q_m       = 0.2241;   // mining employment elasticity to mining VA. PROVENANCE
                         // no IRF/identity impact. Could now be estimated on supply_data_sector (n_m vs Q_m) if wanted.
 alpha_pQm   = 1.0;      // mining VA deflator: full commodity pass-through (calibrated — world-price taker)
 rho_pQm     = 0.0;      // mining VA deflator persistence (calibrated 0 => pi_Q_m = dln_pcom, no domestic anchor)
+// --- dwellings quasi-industry (Milestone-A / D1) — AU OLS, data/pac_blocks/estimate_dwelling_supply.py (no-calibration rule) ---
+delta_h     = 0.00718;  // dwelling depreciation (quarterly; ABS 5204 PIM 2.84%/yr; FR-BDF bound 1.8%/yr)
+kappa_qh    = 0.95;     // ownership-of-dwellings VA elasticity to dwelling capital (growth-A t=6.7 ~1 => PEER-A cre=xrcre*kdw validated)
+rho_pdw     = 0.758;    // dwelling-services (rent) VA deflator AR(1) persistence (HFCE rent CP/CVM, t=13.9)
+rho_dw      = 0.945;    // dwelling-services utilisation-gap persistence (AU OLS, t=25.6). DEFERRED: gap activation needs belief-VAR regen (R1); currently unused (yhat_dw_gap=yhat_nm)
+psi_dw      = 0.0119;   // util-gap response to house-price gap (AU OLS, t=1.8 borderline). DEFERRED with rho_dw
 // lambda_hyst: long-run-neutrality switch on every "transitory gap integrated into a
 //   trend/level accumulator" channel. = 0 makes a temporary nominal shock leave NO
 //   permanent level shift; = 1 recovers the prior FR-BDF-style hysteresis. It gates:
@@ -1288,7 +1306,7 @@ varexo
 	eps_q_m
 	eps_ib_m
 	eps_y_nmk
-	eps_y_dw
+	eps_pdw
 	eps_pg
 	eps_ph
 	eps_pi
@@ -1519,7 +1537,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nmk_gap']
 	yhat_nmk_gap = yhat_nm;
 	[blockname='',name='yhat_dw_gap']
-	yhat_dw_gap = yhat_nm;
+	yhat_dw_gap = yhat_nm;   // D1b: gap kept belief-consistent (=yhat_nm). The estimated independent near-acyclical gap (rho_dw=0.945, psi_dw=0.0119, std 0.6%) is DEFERRED: making yhat_dw_gap a free component of yhat_au changes yhat_au's law of motion and breaks the frozen h_pac (R1) -> needs the belief-VAR regen (mining-P3.6-style). The Q200 test caught this.
 
 	[blockname='',name='i_gap']
 	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i * pi_au_gap(-1) + beta_i * yhat_au(-1)) + eps_i;
@@ -1663,7 +1681,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_y_star_nmk']
 	dln_y_star_nmk = eps_y_nmk;
 	[blockname='',name='dln_y_star_dw']
-	dln_y_star_dw  = eps_y_dw;
+	dln_y_star_dw  = dln_y_star_dw_rep;   // D1b: wire Production-of-Rent ratchet into potential (mortgage->dln_ih->dwelling capacity, a live monetary channel; reverts at Q200 since dln_ih reverts)
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
 	ln_Q_m = ln_QN_m + q_m_gap;
@@ -1685,6 +1703,26 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_QN_nmk = ln_QN_nmk(-1) + dln_y_star_nmk;
 	[blockname='',name='ln_QN_dw']
 	ln_QN_dw  = ln_QN_dw(-1)  + dln_y_star_dw;
+	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
+	// All eqs below are recursive leaves: they read existing vars (dln_ih, dln_tfp, ln_QN_dw, yhat_dw_gap) and feed
+	// NOTHING in the aggregate identities, so D1 IRFs are bit-identical. D1b wires dln_y_star_dw := dln_y_star_dw_rep
+	// and replaces yhat_dw_gap=yhat_nm with the [C] AR(1). Params: estimate_dwelling_supply.py.
+	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) feeds the dwelling STOCK (mirror of dln_k_m).
+	[blockname='',name='dln_k_dw']
+	dln_k_dw = (1 - delta_h) * dln_k_dw(-1) + delta_h * dln_ih;
+	[blockname='',name='ln_K_dw']
+	ln_K_dw = ln_K_dw(-1) + dln_k_dw;
+	// [B] Production of Rent (PEER-A cre=xrcre*kdw(-1)): dwelling-services potential ~ lagged dwelling capital. h_dw=1.
+	[blockname='',name='dln_y_star_dw_rep']
+	dln_y_star_dw_rep = kappa_qh * (dln_k_dw(-1) + dln_tfp);
+	// [D] rent / dwelling-services VA deflator (AR(1), deviation space SS=0; HFCE rent CP/CVM persistence).
+	[blockname='',name='pi_Q_dw']
+	pi_Q_dw = rho_pdw * pi_Q_dw(-1) + eps_pdw;
+	[blockname='',name='p_Qdw_level']
+	p_Qdw_level = p_Qdw_level(-1) + pi_Q_dw;
+	// dwelling-services VA (reporting): EXISTING ln_QN_dw + (still-placeholder) yhat_dw_gap.
+	[blockname='',name='ln_Q_dw']
+	ln_Q_dw = ln_QN_dw + yhat_dw_gap;
 	[blockname='',name='ln_QN_recon']
 	ln_QN_recon = w_qn_m * ln_QN_m + w_qn_nm * ln_QN_nm + w_qn_nmk * ln_QN_nmk + w_qn_dw * ln_QN_dw;
 
@@ -2509,6 +2547,12 @@ steady_state_model;
     dln_Q_m        = 0;
     ln_N_m         = 0;
     pi_Q_m         = 0;
+    dln_k_dw          = 0;
+    ln_K_dw           = 0;
+    dln_y_star_dw_rep = 0;
+    pi_Q_dw           = 0;
+    p_Qdw_level       = 0;
+    ln_Q_dw           = 0;
     ln_C_star      = 0;
     ln_C           = 0;
     ln_IB_star     = 0;
@@ -2831,7 +2875,7 @@ shocks;
     var eps_q_m;        stderr 0.03;     // mining utilisation-gap shock (calibrated; refine to OLS resid std)
     var eps_ib_m;       stderr 0.08;     // mining-investment shock (calibrated; mining capex is volatile)
     var eps_y_nmk;      stderr 0.05;     // P3.2 non-market public potential-growth trend innovation (calibrated, small)
-    var eps_y_dw;       stderr 0.001;    // P3.2 dwellings potential-growth trend innovation (~0; dwellings is a smooth trend)
+    var eps_pdw;        stderr 0.365;    // D1 dwelling-services (rent) deflator shock (HFCE resid std %/q; report-only deflator)
     var eps_lh;         stderr 0.1;
     var eps_ph;         stderr 0.5;
     // Round 4-8 (2026-05-20):
@@ -2853,4 +2897,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
