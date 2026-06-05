@@ -275,3 +275,31 @@ Four ranked items were taken from the roadmap. All Dynare 7.0-verified (drivers 
   and keep PV objects model-consistent). Keep the MCE jumpers. The only genuinely informative variant is **D3**
   (measure how far the frozen-h belief departs from full rationality) on a throwaway diagnostic `.mod` — optional, a
   measurement not a production change.
+
+### 8b. Continuation (2026-06-05): C3, B1-promote, B3
+
+- **C3 — housing-inv deflator ECM, AU-estimated — DONE** (merge `fcc326b`). The `pi_ih` ECM already existed
+  with AU-estimated short-run coeffs; the wp1044-calibrated `omega_pih`/`b_ECM_pih` are now AU-estimated
+  (two-step Engle-Granger, ABS 5206 IPD, T=184). **`omega_pih` 0.17→0.96** — the dwelling-investment deflator
+  tracks the GDP deflator ~1:1 (a_vapq=1.21 t=125), i.e. dwellings are domestically produced, so wp1044's 0.17
+  (83% import content) was implausible. `b_ECM_pih` 0.07→0.0080 (t=1.38 weak, verbatim). Reporting-only → live
+  IRFs bit-identical; BK n_exp=5 unchanged.
+- **B1-promote — inventories now LIVE — DONE** (merge `f5346d4`). Moved `+ (iv_gap - iv_gap(-1))` from the
+  report-only `yhat_E` into the live `yhat_dom`. BK n_exp=5 / max|eig|=1.08731 **unchanged** (the procyclical
+  accelerator loop adds no explosive root), Q200 neutral. Monetary IRF slightly deeper (ln_Q −0.0919→−0.0937,
+  the weak accelerator); **a stockbuilding shock `eps_iv` now raises GDP +0.382% at impact** (correct sign,
+  reverts). Inventories are part of live GDP.
+- **B3 — housing-wealth → consumption — TESTED → DO NOT WIRE (b_hw=0).** Estimated the wealth-MPC
+  (`data/pac_blocks/estimate_housing_wealth_consumption.py`, real consumption growth on Δph_gap(-1) controlling
+  for income, ABS 5206 SA, N=112): **`b_hw = −0.0313 (t=−0.74)` — statistically zero AND wrong-signed** (income
+  loads strongly, b_y=1.49 t=18.5). After controlling for income, AU consumption has no identifiable housing-wealth
+  channel — consistent with the RBA literature and FR-BDF's omission of housing wealth. Adding a wrong-signed
+  "wealth" term would be economically perverse and would make `ph_gap` live for a noise coefficient, so per the
+  plan's "ship OFF by default" the channel is **not wired** (b_hw=0). Same outcome as several prior AU-rejected
+  channels (`lambda_toti=0`, `b_xres=0`). The C1 house-price block is now structurally sound regardless; if a
+  housing-wealth channel is ever wanted, the hook is `+ b_hw*(ph_gap(-1)-ph_gap(-2))` in `ln_c_level` (host-only,
+  no h_pac regen) — but AU data does not currently support it.
+
+**Session tally:** D1 (live, +27% investment channel), B1 + B1-promote (inventories live), C1 (house-price EC,
+fixes 0.98 root), C3 (deflator provenance + omega_pih fix) — all merged & verified. A1 and B3 tested → reject
+(both validate AUSPAC/FR-BDF design choices: MCE jumpers, no housing wealth). Every change kept BK n_exp=5.
