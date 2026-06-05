@@ -1001,7 +1001,17 @@ kappa_wacc = 0.038;
 delta_k = 0.0134;
 omega_ih = 0.3;
 b4_ih = 0;
-b_ph_ih = 0;       // Phase L2 audit: orphan calibration removed. L2 OLS skipped (no AU pSH/pIH data). Was 0.0099 (calibrated).
+// "Proper housing investment" (2026-06-05, ECB-plan C2 / registry rank-1): ACTIVATE the Tobin-Q house-price
+// channel b_ph_ih*ph_gap(-1) (was a dead 0) so house prices DRIVE residential construction (FR-BDF wp1044
+// Eq 67). AU OLS (data/pac_blocks/estimate_housing_investment_structural.py, residential inv on the rate-
+// sensitive house-price gap, N=113): b_ph_ih=+0.1152 (t=1.03, right-signed; written verbatim). This is the
+// identifiable housing channel — the mortgage/monetary impulse transmits THROUGH house prices (rates↑ ->
+// house prices↓ via C1's dln_ph -> construction↓), so a SEPARATE direct user-cost term is NOT added (it
+// came out wrong-signed/insig once ph_gap is controlled, since rates work via prices — would double-count).
+// Makes ph_gap LIVE for the first time (C1 made it structurally sound + mean-reverting at root 0.73) -> it
+// now feeds dln_ih -> yhat_dom + the dwelling capital stock dln_k_dw. Host-only (no h_pac regen). The target
+// ih_hat is kept (PAC accepts, chi=0.33, and it already carries a correctly-signed rate channel a_ih_i=-0.08).
+b_ph_ih = 0.1152;  // Tobin-Q: residential investment elasticity to the house-price gap (AU OLS, t=1.03; was 0)
 rho_ih_star = 0.95;
 kappa_mort = 0.048;
 rho_L = 0.9;
@@ -1319,7 +1329,14 @@ spread_lh = 0.4;
 // and EC speed lambda_ph (t=-4.24) are significant; the output channel alpha_ph_y is insig (verbatim).
 // Reporting-only (ph_gap feeds only MAPI_hat) -> live IRFs bit-identical, BK-safe.
 rho_ph = 0.5351;        // dln_ph persistence (AU OLS, t=6.44; was calibrated 0.6)
-alpha_ph_y = -0.1792;   // output-gap forcing (AU OLS, t=-1.17 insig/wrong-signed; verbatim. was 0.15)
+alpha_ph_y = 0.0;       // output-gap forcing on house prices: SET 0 (the "unless Dynare fails" exception).
+                        // AU OLS gave -0.1792 (t=-1.17, INSIG and WRONG-signed — higher output -> lower house
+                        // prices is backwards). Once the house-price Tobin-Q channel b_ph_ih is activated live
+                        // (proper housing investment), this term closes a ph_gap -> ih -> yhat_au -> dln_ph ->
+                        // ph_gap feedback loop that breaks BK (n_exp=6). Removing a wrong-signed insig term that
+                        // breaks BK is the documented exception. House prices now respond to the SIGNIFICANT
+                        // real-rate channel (alpha_ph_r=-0.75) only -> monetary -> rate -> house prices ->
+                        // construction is a clean one-directional channel.
 alpha_ph_r = -0.7537;   // REAL-rate-gap forcing i_gap-pi_au_gap (AU OLS, t=-2.58; was -0.7 on i_gap)
 lambda_ph = 0.1865;     // house-price error-correction speed to trend (AU OLS, t=-4.24; replaces 0.98 root)
 kappa_ph = 0.03;
