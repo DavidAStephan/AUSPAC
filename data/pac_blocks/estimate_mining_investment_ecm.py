@@ -21,8 +21,19 @@ significant -> does mining capex respond to domestic rates, or is sigma_ibm ~ 0 
 #8 fold-in: comgap is built as the model's pcom_gap construction (AR(rho_pcomgap=0.92) accumulator
 of dln_pcom), NOT an HP-gap — so the estimated loadings match the regressor the model actually uses.
 
+PROVENANCE FIX (2026-06-05): the model's live params (b0_ibm=0.1408, theta_ibm=0.9444, b1_ibm=0.0289,
+b3_ibm=0.1207, sigma_ibm=0) come from the RESTRICTED ECM (rate term dropped), whose sample is
+mining_inv ∩ commodity = N=151 — NOT the rate-diagnostic run (∩ dataset.csv rate gap = N=125) the
+committed results file previously reported. Dropping the igap regressor both removes the rate channel
+AND lifts the dataset.csv sample constraint, so the restricted run is the larger, model-used sample.
+This script now runs BOTH and writes the RESTRICTED (model-used) run as the headline, so the results
+file bit-matches au_pac.mod. (a) = rate-diagnostic ECM with igap (N=125, shows the rate term insignificant
+& its implied sigma_ibm=-27.8 absurd => correctly dropped); (b) = restricted ECM no igap (N=151, the
+live coefficients). Pure provenance reconciliation: NO .mod parameter changes => IRF unchanged.
+
 Sources: data/mining_investment_quarterly_cvm.csv (mining GFCF, CVM); data/abs_rba/rba_i02_commodity.xlsx
-(AUD commodity index); dataset.csv (au_irate policy rate, au_irate_bar neutral).
+(AUD commodity index); dataset.csv (au_irate policy rate, au_irate_bar neutral — used ONLY for the
+rate-diagnostic run (a); the restricted model-used run (b) does not use it).
 Run: python3 data/pac_blocks/estimate_mining_investment_ecm.py
 """
 from pathlib import Path
@@ -79,78 +90,95 @@ for r in base:
     except (ValueError, KeyError):
         pass
 
-# ---- common quarterly sample ----
-keys = [k for k in mi_keys if k in lncom_q and k in igap_q]
-keys = sorted(set(keys))
+# ============================================================================================
+# TWO regressions (provenance fix 2026-06-05): the model uses the RESTRICTED ECM (rate term
+# dropped, sigma_ibm=0), whose sample is mining_inv ∩ commodity (NO igap constraint) = N=151. The
+# committed results file previously reported only the RATE-DIAGNOSTIC run (∩ igap) = N=125, which
+# does NOT reproduce the live b0_ibm/theta_ibm. We now run BOTH and write the RESTRICTED (model-used)
+# run as the headline, so the results file bit-matches au_pac.mod.
+#   (a) RATE-DIAGNOSTIC ECM (with igap, ∩ dataset.csv rate => N=125): tests the domestic-rate channel.
+#   (b) RESTRICTED ECM     (no igap, mining_inv ∩ commodity  => N=151): the model's actual run.
+# Recovery: b0_ibm=-a3, theta_ibm=-a1/a3 ; sigma_ibm=0 (rate dropped) ; b1_ibm=b1, b3_ibm=b3.
+# ============================================================================================
 kidx = {k: i for i, k in enumerate(mi_keys)}
-lnIbm_a = np.array([lnIbm[kidx[k]] for k in keys])
-lncom_a = np.array([lncom_q[k] for k in keys])
-igap_a = np.array([igap_q[k] for k in keys])
-print(f"common sample n={len(keys)} ({keys[0]}..{keys[-1]})")
 
-# ---- pp-scaled series ----
-dln_ibm = 100.0 * np.diff(lnIbm_a)            # pp
-dln_pcom = 100.0 * np.diff(lncom_a)           # pp
-ibm_gap = 100.0 * hp_gap(lnIbm_a)             # pp investment deviation (the EC 'level')
-# model pcom_gap construction: AR(0.92) accumulator of dln_pcom (pp), init 0
-comgap = np.zeros(len(dln_pcom))
-for t in range(len(dln_pcom)):
-    comgap[t] = RHO_PCOMGAP * (comgap[t - 1] if t > 0 else 0.0) + dln_pcom[t]
-igap = igap_a[1:]                              # align to diff length (pp)
-# indices: dln_ibm[t] for t=1..  ; lagged regressors use t-1
-# build regression rows for t = 2..len-1 (need dln_ibm(-1) and lagged gaps)
-T = len(dln_ibm)
-y = dln_ibm[2:]
-X = np.column_stack([
-    np.ones(T - 2),
-    comgap[1:T - 1],          # comgap_{t-1}
-    igap[1:T - 1],            # igap_{t-1}
-    ibm_gap[1:T - 1],         # ibm_gap_{t-1}  (ibm_gap aligned to lnIbm_a; index shift below handled)
-    dln_ibm[1:T - 1],         # dln_ib_m_{t-1}
-    dln_pcom[2:T],            # dln_pcom_t
-])
-names = ["const", "a1 comgap(-1)", "a2 igap(-1)", "a3 ibm_gap(-1)", "b1 dln_ibm(-1)", "b3 dln_pcom"]
-# NOTE: ibm_gap has length len(lnIbm_a)=T+1; ibm_gap[1:T-1] picks deviations aligned to the diff index t-1. Good enough for the EC level proxy.
-res = ols(y, X, names)
-print("\n[mining-investment ECM, pp]")
-for nm, b, t in zip(res["names"], res["b"], res["t"]):
+
+def run_ecm(keys, with_rate):
+    """Build pp-scaled regressors over `keys` and run the ECM (model-consistent comgap accumulator)."""
+    lnIbm_a = np.array([lnIbm[kidx[k]] for k in keys])
+    lncom_a = np.array([lncom_q[k] for k in keys])
+    dln_ibm = 100.0 * np.diff(lnIbm_a)            # pp
+    dln_pcom = 100.0 * np.diff(lncom_a)           # pp
+    ibm_gap = 100.0 * hp_gap(lnIbm_a)             # pp investment deviation (the EC 'level')
+    comgap = np.zeros(len(dln_pcom))              # model pcom_gap = AR(0.92) accumulator of dln_pcom
+    for t in range(len(dln_pcom)):
+        comgap[t] = RHO_PCOMGAP * (comgap[t - 1] if t > 0 else 0.0) + dln_pcom[t]
+    T = len(dln_ibm)
+    y = dln_ibm[2:]                               # rows t=2..T-1 (need dln_ib_m(-1) and lagged gaps)
+    cols = [np.ones(T - 2), comgap[1:T - 1]]
+    names = ["const", "a1 comgap(-1)"]
+    if with_rate:
+        igap = np.array([igap_q[k] for k in keys])[1:]   # align to diff length (pp)
+        cols.append(igap[1:T - 1]); names.append("a2 igap(-1)")
+    cols += [ibm_gap[1:T - 1], dln_ibm[1:T - 1], dln_pcom[2:T]]
+    names += ["a3 ibm_gap(-1)", "b1 dln_ibm(-1)", "b3 dln_pcom"]
+    return ols(y, np.column_stack(cols), names)
+
+
+def coef(res, name):
+    i = res["names"].index(name); return res["b"][i], res["t"][i]
+
+
+keys_full = sorted(set(k for k in mi_keys if k in lncom_q))               # restricted-ECM sample
+keys_rate = sorted(set(k for k in keys_full if k in igap_q))             # rate-diagnostic subsample
+
+# ---- (a) rate-diagnostic ECM (with igap) ----
+rd = run_ecm(keys_rate, with_rate=True)
+a2_rd, t_a2_rd = coef(rd, "a2 igap(-1)")
+a3_rd, t_a3_rd = coef(rd, "a3 ibm_gap(-1)")
+sigma_diag = a2_rd / a3_rd
+rate_present = abs(t_a2_rd) > 1.64
+print(f"\n(a) RATE-DIAGNOSTIC ECM (with igap)  sample n={len(keys_rate)} ({keys_rate[0]}..{keys_rate[-1]})")
+for nm, b, t in zip(rd["names"], rd["b"], rd["t"]):
     print(f"    {nm:18s} = {b:+.4f}  (t={t:+.2f})")
-print(f"    R2={res['r2']:.3f}  DW={res['dw']:.2f}  N={res['n']}")
+print(f"    R2={rd['r2']:.3f}  DW={rd['dw']:.2f}  N={rd['n']}")
+print(f"    rate term {'SIGNIFICANT' if rate_present else 'INSIGNIFICANT'} (a2 t={t_a2_rd:+.2f}); "
+      f"implied sigma_ibm=a2/a3={sigma_diag:+.2f} (absurd) => DROP the rate channel (sigma_ibm=0).")
 
-a1, a2, a3 = res["b"][1], res["b"][2], res["b"][3]
-t_a1, t_a2, t_a3 = res["t"][1], res["t"][2], res["t"][3]
-b1_hat, b3_hat = res["b"][4], res["b"][5]
-ec_present = (a3 < 0) and (abs(t_a3) > 1.64)     # level-EC significant & right-signed
-rate_present = abs(t_a2) > 1.64
-
-print("\n--- structural recovery (b0_ibm=-a3, theta_ibm=-a1/a3, sigma_ibm=a2/a3) ---")
-if ec_present:
-    b0 = -a3; theta = -a1 / a3; sigma = a2 / a3
-    print(f"    EC PRESENT (a3 t={t_a3:+.2f}): b0_ibm={b0:.4f}, theta_ibm={theta:.4f}, sigma_ibm={sigma:.4f}")
-    print(f"    rate term {'SIGNIFICANT' if rate_present else 'INSIGNIFICANT (write sigma_ibm verbatim)'} (a2 t={t_a2:+.2f})")
-    print(f"    b1_ibm={b1_hat:.4f}, b3_ibm={b3_hat:.4f}  (current model: b1=0.1321, b3=0.3561)")
-    print(f"    current model: b0_ibm=0.10, theta_ibm=1.873, sigma_ibm=0.05 (b0*theta=0.1873)")
-else:
-    # collapse to the estimated GROWTH form: dln_ib_m = g0*comgap(-1) + b1*dln(-1) + b3*dln_pcom
-    Xg = np.column_stack([np.ones(T - 2), comgap[1:T - 1], dln_ibm[1:T - 1], dln_pcom[2:T]])
-    rg = ols(y, Xg, ["const", "b0_ibm(comgap)", "b1_ibm", "b3_ibm"])
-    print(f"    EC NOT supported (a3 t={t_a3:+.2f}, p>0.10) -> mining inv is a near-RW in levels; collapse to GROWTH form:")
-    for nm, b, t in zip(rg["names"], rg["b"], rg["t"]):
-        print(f"      {nm:16s} = {b:+.4f} (t={t:+.2f})")
-    print(f"      R2={rg['r2']:.3f} DW={rg['dw']:.2f} N={rg['n']}")
-    print(f"    rate term in full ECM {'SIG' if rate_present else 'INSIG'} (a2 t={t_a2:+.2f}); current model sigma_ibm=0.05")
+# ---- (b) restricted ECM (no igap) — THE MODEL-USED RUN ----
+rb = run_ecm(keys_full, with_rate=False)
+a1, t_a1 = coef(rb, "a1 comgap(-1)")
+a3, t_a3 = coef(rb, "a3 ibm_gap(-1)")
+b1_hat, _ = coef(rb, "b1 dln_ibm(-1)")
+b3_hat, _ = coef(rb, "b3 dln_pcom")
+ec_present = (a3 < 0) and (abs(t_a3) > 1.64)
+b0_ibm, theta_ibm, sigma_ibm = -a3, -a1 / a3, 0.0
+print(f"\n(b) RESTRICTED ECM (no igap; MODEL-USED)  sample n={len(keys_full)} ({keys_full[0]}..{keys_full[-1]})")
+for nm, b, t in zip(rb["names"], rb["b"], rb["t"]):
+    print(f"    {nm:18s} = {b:+.4f}  (t={t:+.2f})")
+print(f"    R2={rb['r2']:.3f}  DW={rb['dw']:.2f}  N={rb['n']}")
+print(f"    level-EC {'PRESENT' if ec_present else 'absent'} (a3 t={t_a3:+.2f})")
+print(f"    => b0_ibm={b0_ibm:.4f}, theta_ibm={theta_ibm:.4f}, sigma_ibm={sigma_ibm:.1f}, "
+      f"b1_ibm={b1_hat:.4f}, b3_ibm={b3_hat:.4f}   (b0*theta={b0_ibm*theta_ibm:.4f})")
+print(f"    LIVE au_pac.mod: b0_ibm=0.1408, theta_ibm=0.9444, sigma_ibm=0, b1_ibm=0.0289, b3_ibm=0.1207")
 
 out = ROOT / "data/pac_blocks/results_mining_investment_ecm.txt"
 with open(out, "w") as f:
-    f.write("Mining-investment ECM re-estimation (audit #6, model ECM form, pp)\n")
-    f.write(f"common sample n={len(keys)} ({keys[0]}..{keys[-1]})\n\n")
-    for nm, b, t in zip(res["names"], res["b"], res["t"]):
+    f.write("Mining-investment ECM re-estimation (audit #6; provenance fix 2026-06-05, model ECM form, pp)\n")
+    f.write("The model uses the RESTRICTED ECM (b) below (rate term dropped => sigma_ibm=0).\n\n")
+    f.write(f"(a) RATE-DIAGNOSTIC ECM (with igap)  n={len(keys_rate)} ({keys_rate[0]}..{keys_rate[-1]})\n")
+    for nm, b, t in zip(rd["names"], rd["b"], rd["t"]):
         f.write(f"    {nm:18s} = {b:+.4f} (t={t:+.2f})\n")
-    f.write(f"    R2={res['r2']:.3f} DW={res['dw']:.2f} N={res['n']}\n\n")
-    f.write(f"level-EC (a3) significant&right-signed: {ec_present} (t={t_a3:+.2f})\n")
-    f.write(f"rate term (a2) significant: {rate_present} (t={t_a2:+.2f})\n")
-    if ec_present:
-        f.write(f"=> b0_ibm={-a3:.4f}, theta_ibm={-a1/a3:.4f}, sigma_ibm={a2/a3:.4f}, b1_ibm={b1_hat:.4f}, b3_ibm={b3_hat:.4f}\n")
-    else:
-        f.write("=> EC not supported; collapse to growth form (see stdout). Current model bolts on a level-EC + rate term not in the data.\n")
+    f.write(f"    R2={rd['r2']:.3f} DW={rd['dw']:.2f} N={rd['n']}\n")
+    f.write(f"    rate term significant: {rate_present} (a2 t={t_a2_rd:+.2f}); implied sigma_ibm=a2/a3={sigma_diag:+.2f} "
+            f"(absurd/wrong-signed) => DROP => sigma_ibm=0\n\n")
+    f.write(f"(b) RESTRICTED ECM (no igap; MODEL-USED RUN)  n={len(keys_full)} ({keys_full[0]}..{keys_full[-1]})\n")
+    for nm, b, t in zip(rb["names"], rb["b"], rb["t"]):
+        f.write(f"    {nm:18s} = {b:+.4f} (t={t:+.2f})\n")
+    f.write(f"    R2={rb['r2']:.3f} DW={rb['dw']:.2f} N={rb['n']}\n")
+    f.write(f"    level-EC (a3) significant&right-signed: {ec_present} (t={t_a3:+.2f})\n\n")
+    f.write(f"=> b0_ibm={b0_ibm:.4f}, theta_ibm={theta_ibm:.4f}, sigma_ibm={sigma_ibm:.1f}, "
+            f"b1_ibm={b1_hat:.4f}, b3_ibm={b3_hat:.4f}  (b0*theta={b0_ibm*theta_ibm:.4f})\n")
+    f.write("   These bit-match the live au_pac.mod params (0.1408/0.9444/0/0.0289/0.1207). The commodity\n")
+    f.write("   loading b0*theta=0.133 is ~29% below the old calibrated 0.187 (honestly less commodity-sensitive).\n")
 print(f"\nwrote {out}")

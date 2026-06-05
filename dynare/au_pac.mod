@@ -1193,10 +1193,17 @@ lambda_toti = 0.0;      // ToT income effect on consumption: SET TO ZERO (channe
                         // + the mining-inv ECM) and the FISCAL sector (CIT-revenue gap on commodity +0.24 t=3.8), but AU
                         // govt spending does NOT recycle it procyclically (dln_g~commodity t=-1.1, wrong-signed) => no
                         // clean expansionary demand leg (one would be calibration). PEER-A agrees: household income excludes ToT.
-n_q_m       = 0.2241;   // mining employment elasticity to mining VA. PROVENANCE CORRECTED (audit #10, 2026-06-02):
-                        // labelled "AU OLS t=1.70" but no script produces 0.2241 — it is CALIBRATED (low, as mining
-                        // is capital-intensive). Reporting-only: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC,
-                        // no IRF/identity impact. Could now be estimated on supply_data_sector (n_m vs Q_m) if wanted.
+n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70). PROVENANCE RESTORED
+                        // (2026-06-05): audit #10 mislabelled this "CALIBRATED — no script produces 0.2241". A
+                        // producing script now exists (data/pac_blocks/estimate_mining_employment.py ->
+                        // results_mining_employment.txt) and reproduces it EXACTLY: the model-form OLS
+                        // dln_N_m = c + n_q_m*dln_Q_m (mining persons employment on mining VA growth,
+                        // supply_data_sector.mat, N=125 1994Q3-2025Q4) gives n_q_m=+0.2241 (t=+1.70, R2=0.023),
+                        // matching the original "AU OLS t=1.70" label. With-constant spec is model-consistent: the
+                        // constant (+0.0065/q) absorbs the mining-employment TREND, which the model carries via
+                        // ln_N_star, so ln_N_m holds only the cyclical elasticity (no-const slope 0.333 over-states).
+                        // Value UNCHANGED. Reporting-only: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC,
+                        // no IRF/identity impact (mining is capital-intensive => weak VA-to-employment pass-through).
 alpha_pQm   = 1.0;      // mining VA deflator: full commodity pass-through (calibrated — world-price taker)
 rho_pQm     = 0.0;      // mining VA deflator persistence (calibrated 0 => pi_Q_m = dln_pcom, no domestic anchor)
 // --- dwellings quasi-industry (Milestone-A / D1) — AU OLS, data/pac_blocks/estimate_dwelling_supply.py (no-calibration rule) ---
