@@ -614,6 +614,7 @@ parameters
 	rho_pcom
 	rho_pg
 	rho_ph
+	lambda_ph
 	rho_pib
 	rho_pih
 	rho_pm
@@ -1294,9 +1295,16 @@ b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level)=dln_pcom
 b_ECM_pm_e  = 0.10;     // ECM speed +(target-level) (calibrated; energy adjusts fast)
 rho_lh = 0.9133;   // Wave 2/3 AU OLS: mortgage-rate smoothing, constrained model form (i_lh-i10)=rho*(i_lh(-1)-i10)+c on RBA F5 FILRHLBVS, N=127, t=34.9, R2=0.91 (was 0.97 cal; implied spread_lh 0.517 vs 0.4). See data/au_mortgage_rate_q.csv, estimate_financial_persistence.m
 spread_lh = 0.4;
-rho_ph = 0.6;
-alpha_ph_y = 0.15;
-alpha_ph_r = -0.7;
+// ECB-MC transfer C1 (2026-06-05): house-price block now ERROR-CORRECTS to its fundamental trend
+// (estimate_houseprice_ecm.py -> results_houseprice_ecm.txt; ABS 6416 RPPI/CPI + dataset.csv, N=113).
+// Was a reduced-form growth AR feeding a 0.98 NEAR-UNIT-ROOT accumulator (a documented Q200 hazard);
+// now ph_gap mean-reverts at root 1-lambda_ph=0.81. The real-rate channel alpha_ph_r=-0.754 (t=-2.58)
+// and EC speed lambda_ph (t=-4.24) are significant; the output channel alpha_ph_y is insig (verbatim).
+// Reporting-only (ph_gap feeds only MAPI_hat) -> live IRFs bit-identical, BK-safe.
+rho_ph = 0.5351;        // dln_ph persistence (AU OLS, t=6.44; was calibrated 0.6)
+alpha_ph_y = -0.1792;   // output-gap forcing (AU OLS, t=-1.17 insig/wrong-signed; verbatim. was 0.15)
+alpha_ph_r = -0.7537;   // REAL-rate-gap forcing i_gap-pi_au_gap (AU OLS, t=-2.58; was -0.7 on i_gap)
+lambda_ph = 0.1865;     // house-price error-correction speed to trend (AU OLS, t=-4.24; replaces 0.98 root)
 kappa_ph = 0.03;
 kappa_ih_inc = 0.03;
 kappa_ib_y = 0.06;
@@ -2237,11 +2245,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='i_lh']
 	i_lh =  rho_lh * i_lh(-1) + (1 - rho_lh) * (i_10y + spread_lh) + eps_lh;
 
+	// ECB-MC C1: real-house-price growth now carries an ERROR-CORRECTION term -lambda_ph*ph_gap(-1)
+	// (mean-reversion to the fundamental trend) + the REAL-rate gap (i_gap-pi_au_gap) as the user cost.
 	[blockname='',name='dln_ph']
-	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au + alpha_ph_r * i_gap(-1) + eps_ph;
+	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * (i_gap(-1) - pi_au_gap(-1)) - lambda_ph * ph_gap(-1) + eps_ph;
 
+	// ph_gap is now a clean RW accumulator (was 0.98); the -lambda_ph*ph_gap(-1) in dln_ph provides the
+	// (estimated) mean reversion -> effective AR root 1-lambda_ph=0.81, fixing the 0.98 near-unit-root.
 	[blockname='',name='ph_gap']
-	ph_gap =  0.98 * ph_gap(-1) + dln_ph;
+	ph_gap =  ph_gap(-1) + dln_ph;
 
 	[blockname='',name='i_F']
 	i_F =  i_F_prem * (1 - rho_i_asset) + (1 - rho_i_asset) * i_10y + rho_i_asset * i_F(-1);
@@ -2950,7 +2962,7 @@ shocks;
     var eps_nmk;        stderr 0.824;    // P4.3b non-market util-gap shock (AU OLS resid, estimate_nmk_gap.py)
     var eps_iv;         stderr 0.4830;   // ECB-MC B1 inventories/stockbuilding shock (AU OLS resid, estimate_inventories_ecm.py; pp of GDP)
     var eps_lh;         stderr 0.1;
-    var eps_ph;         stderr 0.5;
+    var eps_ph;         stderr 1.6499;   // ECB-MC C1 house-price ECM resid std (estimate_houseprice_ecm.py; was calibrated 0.5)
     // Round 4-8 (2026-05-20):
     var eps_pop_bar;    stderr 0.05;
     var eps_ibar_us;    stderr 0.01;
@@ -2970,4 +2982,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
