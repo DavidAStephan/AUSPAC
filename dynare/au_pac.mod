@@ -1066,8 +1066,14 @@ omega_pib  = 0.72;     // wp1044
 rho_pih   =  0.3663;   // AU OLS (was 0.49)
 alpha_pih = -0.0554;   // AU OLS, insig (was 0.40)
 beta_pih_m = -0.0194;  // AU OLS, insig (was 0.08)
-b_ECM_pih  = 0.07;     // wp1044
-omega_pih  = 0.17;     // wp1044
+// ECB-MC C3 (2026-06-05): the only wp1044-calibrated coeffs of the (reporting-only) housing-inv deflator
+// ECM are now AU-estimated (data/pac_blocks/estimate_houseinv_deflator_ecm.py, ABS 5206 IPD two-step EG,
+// 1980-2025, T=184). omega_pih (the VA-price share of the deflator target) jumps 0.17->0.96: the data say
+// the dwelling-investment deflator tracks the GDP deflator ~1:1 (a_vapq=1.21 t=125, import loading 0.05
+// t=1.9), i.e. dwellings are domestically produced -> the wp1044 0.17 (83% import content) was implausible.
+// pi_ih/p_IH_level feed only their own ECM (reporting) -> live IRFs bit-identical, BK-safe.
+b_ECM_pih  = 0.0080;   // housing-inv deflator EC speed (AU OLS two-step EG, t=1.38 weak; verbatim; was wp1044 0.07)
+omega_pih  = 0.9626;   // VA-price share of p_IH_star target (AU OLS convex cointegration, t=107; was wp1044 0.17)
 // pi_x OLS R²=0.89 (commodity-driven):
 rho_px    =  0.0430;   // AU OLS, insig (was 0.21)
 alpha_px  = -0.0333;   // AU OLS, insig + wrong-signed (was 0.20)
