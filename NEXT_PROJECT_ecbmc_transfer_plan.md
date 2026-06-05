@@ -303,3 +303,19 @@ Four ranked items were taken from the roadmap. All Dynare 7.0-verified (drivers 
 **Session tally:** D1 (live, +27% investment channel), B1 + B1-promote (inventories live), C1 (house-price EC,
 fixes 0.98 root), C3 (deflator provenance + omega_pih fix) — all merged & verified. A1 and B3 tested → reject
 (both validate AUSPAC/FR-BDF design choices: MCE jumpers, no housing wealth). Every change kept BK n_exp=5.
+
+### 8c. B2 Phase-1 — external position (trade balance + NFA), DONE
+
+- **B2 Phase-1 — trade-balance + NFA-to-GDP reporting block — DONE.** AUSPAC had no external-position
+  stock. Added `tb_gap` (trade-balance gap = real net-export volume gaps `w_x*ln_x_level - w_m*ln_m_level`
+  + a terms-of-trade revenue term `w_x_res*w_x*pcom_gap`) and `nfa_gdp = nfa_gdp(-1) + tb_gap +
+  nfa_reval*(s_gap - s_gap(-1))` (CA flows 1:1 into NFA + FX revaluation). **BK subtlety found & fixed:**
+  the *nominal* trade balance (using the permanent I(1) price levels `p_X_level`/`p_M_level`) made `nfa_gdp`
+  I(2) → a 6th explosive root (n_exp=6); rebuilding `tb_gap` from STATIONARY objects (volume gaps that
+  error-correct + the stationary commodity gap) restored **n_exp=5** and a bounded `nfa_gdp`. Dynare 7.0
+  verified: BK n_exp=5 / max|eig|=1.08731 unchanged, monetary IRF bit-identical (reporting-only); a +10%
+  commodity boom improves the trade balance +1.85% and lifts NFA/GDP +25.8pp (converged), a monetary
+  tightening improves the trade balance +0.06% (imports cool). `nfa_reval=0.45` = RBA-measured net foreign
+  currency exposure (structural/accounting input, like the GDP shares; the repo lacks ABS 5352 IIP for a
+  proper OLS of the revaluation loading — flagged TODO). **Phase-2 (NFA → country risk premium → i_au) NOT
+  wired** — a currency-union sovereign-spread channel with no single-country floating-AUD analogue (BK-risky).
