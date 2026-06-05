@@ -47,6 +47,7 @@ parameters
     w_qn_m          rho_qm          psi_qm
     w_qn_nm         w_qn_nmk        w_qn_dw
     rho_nmk         rho_dw
+    sigma_nm
 ;
 
 // E-SAT structural (unchanged)
@@ -85,6 +86,7 @@ beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0199;
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; rho_dw = 0.945;
+sigma_nm = 0.545;   // ECB-MC D1: CES substitution elasticity (sector-estimated; user-cost target loading)
 
 var_model(model_name = esat_business_inv,
     eqtags = [
@@ -163,7 +165,11 @@ model;
     tau_CIT_gap = rho_tau_CIT*tau_CIT_gap(-1) + eps_tau_CIT;
 
     [name = 'var_ib']
-    ib_hat = rho_ib_aux*ib_hat(-1) + a_ib_y*yhat_nm(-1) + a_ib_pi*pi_au_gap(-1) + a_ib_u*u_gap(-1) + a_ib_CIT*tau_CIT_gap(-1) + eps_var_ib;
+    // ECB-MC D1 (2026-06-05): structural CES user-cost INVESTMENT TARGET (replaces the reduced-form
+    // AR-on-gaps). Long-run attractor = the FR-BDF capital FOC desired-investment level yhat_nm -
+    // sigma_nm*rKB_hat (output minus sigma times the user cost of capital); rKB_hat carries the
+    // policy-rate channel (a_rKB_i*i_gap) + CIT, so the belief now forecasts the user-cost transmission.
+    ib_hat = rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
     [name = 'var_rKB']
     rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_i*i_gap(-1) + a_rKB_CIT*tau_CIT_gap(-1) + eps_var_rKB;
