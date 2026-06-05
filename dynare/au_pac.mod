@@ -631,6 +631,7 @@ parameters
 	s_COE_ss
 	s_LB_firms_ss
 	sigma_ces
+	sigma_nm
 	lambda_hyst
 	sigma_q
 	spread_lh
@@ -888,25 +889,25 @@ h_pac_pQ_nm_var_q_m_gap_lag_1 = 0.0000965691613205;
 h_pac_pQ_nm_var_yhat_nmk_gap_lag_1 = 0.0001130267162189;
 h_pac_pQ_nm_var_yhat_dw_gap_lag_1 = 0.0000984234557353;
 h_pac_pQ_nm_var_yhat_us_lag_1 = 0.0028570723224299;
-h_pac_ib_nm_constant = -0.0000104798612048;
-h_pac_ib_nm_var_dln_pcom_lag_1 = 0.0000625683566500;
-h_pac_ib_nm_var_i_gap_lag_1 = -0.0012624393886960;
+h_pac_ib_nm_constant = -0.0000120078939007;
+h_pac_ib_nm_var_dln_pcom_lag_1 = 0.0000810277828291;
+h_pac_ib_nm_var_i_gap_lag_1 = -0.0160744625889716;
 h_pac_ib_nm_var_ib_hat_lag_1 = 0.0236578056710401;
 h_pac_ib_nm_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_piQ_lag_1 = 0.0000027946138505;
-h_pac_ib_nm_var_pi_au_gap_lag_1 = 0.0013922019731294;
-h_pac_ib_nm_var_pi_m_lag_1 = -0.0000069933888731;
+h_pac_ib_nm_var_piQ_lag_1 = 0.0000033885240419;
+h_pac_ib_nm_var_pi_au_gap_lag_1 = 0.0020335592870885;
+h_pac_ib_nm_var_pi_m_lag_1 = -0.0000091575472477;
 h_pac_ib_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_pibar_au_lag_1 = 0.0000209665529503;
+h_pac_ib_nm_var_pibar_au_lag_1 = 0.0000249816534470;
 h_pac_ib_nm_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_rKB_hat_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_tau_CIT_gap_lag_1 = -0.0020740281292533;
-h_pac_ib_nm_var_u_gap_lag_1 = 0.0007703744539961;
-h_pac_ib_nm_var_yhat_nm_lag_1 = 0.0045823619999192;
-h_pac_ib_nm_var_q_m_gap_lag_1 = -0.0000335555225761;
-h_pac_ib_nm_var_yhat_nmk_gap_lag_1 = -0.0000306520973270;
-h_pac_ib_nm_var_yhat_dw_gap_lag_1 = -0.0000533047439563;
-h_pac_ib_nm_var_yhat_us_lag_1 = 0.0025745020337080;
+h_pac_ib_nm_var_rKB_hat_lag_1 = -0.0067812729066146;
+h_pac_ib_nm_var_tau_CIT_gap_lag_1 = -0.0006340071725703;
+h_pac_ib_nm_var_u_gap_lag_1 = 0.0000000000000000;
+h_pac_ib_nm_var_yhat_nm_lag_1 = 0.0290837061259633;
+h_pac_ib_nm_var_q_m_gap_lag_1 = -0.0000255474912237;
+h_pac_ib_nm_var_yhat_nmk_gap_lag_1 = -0.0000239108196808;
+h_pac_ib_nm_var_yhat_dw_gap_lag_1 = -0.0000391664762684;
+h_pac_ib_nm_var_yhat_us_lag_1 = 0.0162308872587825;
 h_pac_n_nm_constant = -0.0000208214027111;
 h_pac_n_nm_var_dln_pcom_lag_1 = 0.0004778338977096;
 h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.5363704552150810;
@@ -937,6 +938,7 @@ h_pac_n_nm_var_yhat_us_lag_1 = 0.0081751939132512;
 // belief VAR, so no h_pac_pQ_nm regen needed — SS-invariant: dln_ulc=pibar_au & dln_uc_k=0 at SS.)
 gamma_ulc_nm = 0.3543;   // (1-alpha_nm)*sigma_nm = 0.65*0.545; non-mining ULC passthrough (sector-estimated, DFD-deflated)
 gamma_uck_nm = 0.1908;   // alpha_nm*sigma_nm = 0.35*0.545; non-mining user-cost passthrough
+sigma_nm = 0.545;        // ECB-MC D1: sector-estimated CES substitution elasticity; loads the user-cost target ib_hat (au_pac.mod:1452)
 rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
@@ -1449,7 +1451,16 @@ model;
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
 
 	[blockname='',name='ib_hat']
-	ib_hat =  rho_ib_aux*ib_hat(-1)+yhat_nm(-1)*a_ib_y+pi_au_gap(-1)*a_ib_pi+u_gap(-1)*a_ib_u+tau_CIT_gap(-1)*a_ib_CIT+eps_var_ib;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
+	// ECB-MC D1 (2026-06-05): the non-mining business-investment PAC TARGET is now the STRUCTURAL CES
+	// user-cost (inverted-MPK) desired-investment level, NOT a reduced-form AR-on-gaps. The PAC rejected
+	// AU estimation (R2=0.185) and already ran on wp1044-MARTIN-calibrated speeds; ECB-MC's discipline
+	// (calibrate the THEORY target, estimate only the dynamics) says target the FR-BDF capital FOC. Long-
+	// run attractor = yhat_nm - sigma_nm*rKB_hat (output minus sigma*user-cost-of-capital); rKB_hat carries
+	// the policy-rate channel (a_rKB_i*i_gap) so investment now error-corrects through a genuine user-cost
+	// monetary channel (vs the old reduced-form gaps). Belief regenerated to match (aux_business_inv_nm.mod
+	// var_ib + h_pac_ib_nm). Speeds b0_ib/b1_ib/b2_ib stay wp1044 (PAC still rejects estimation). a_ib_y/
+	// a_ib_pi/a_ib_u dropped (CIT now enters via rKB_hat). rho_ib_aux=0.6 = target-updating persistence.
+	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
