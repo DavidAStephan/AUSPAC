@@ -97,6 +97,7 @@ var
 	yhat_dw_gap
 	yhat_E
 	sd_gap
+	iv_gap
 	pcom_gap
 	tot_gap
 	ib_m_hat
@@ -300,6 +301,8 @@ parameters
 	rho_dw
 	psi_dw
 	rho_nmk
+	rho_iv
+	psi_iv
 	w_nm_g
 	alpha_pc
 	alpha_pc_lag
@@ -1213,6 +1216,13 @@ rho_pdw     = 0.758;    // dwelling-services (rent) VA deflator AR(1) persistenc
 rho_dw      = 0.945;    // dwelling-services utilisation-gap persistence (AU OLS, t=25.6; P4.3a activated)
 psi_dw      = 0.0;      // P4.5 FALLBACK: set 0 (was AU OLS 0.0119, t=1.8 borderline). Decouples the realized dwelling gap from ph_gap so realized == belief (pure AR(0.945)); breaks the near-unit-root ph_gap(0.98)->yhat_dw_gap(0.945) chain the critic flagged as the Q200 non-reversion hazard.
 rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; estimate_nmk_gap.py)
+// ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding. AUSPAC's yhat_dom (au_pac.mod) OMITS
+// changes-in-inventories; ECB-MC (wp3119) carries a stock/output-ratio ECM (ecb_mc_equations.txt:458).
+// AU adaptation: iv_gap = cyclical changes-in-inventories/GDP rate (pp), a mean-reverting AR(1) with a
+// weak procyclical accelerator, estimated on ABS 5206 SA (data/pac_blocks/estimate_inventories_ecm.py).
+// Wired REPORT-ONLY into yhat_E/sd_gap (live IRFs bit-identical; promotion into yhat_dom is gated).
+rho_iv      = 0.3278;   // inventory-rate gap persistence (AU OLS, t=4.68; AR(1)-only 0.350 t=5.45)
+psi_iv      = 0.0228;   // inventory accelerator: response to the output gap (AU OLS, t=0.78 insig; verbatim)
 w_nm_g      = 0.886118; // P4.3b G->non-market I-O VA-content routing share (io_bridge_coefficients.csv; routes against w_qn_nmk=0.1849)
 // lambda_hyst: long-run-neutrality switch on every "transitory gap integrated into a
 //   trend/level accumulator" channel. = 0 makes a temporary nominal shock leave NO
@@ -1340,6 +1350,7 @@ varexo
 	eps_pdw
 	eps_q_dw
 	eps_nmk
+	eps_iv
 	eps_pg
 	eps_ph
 	eps_pi
@@ -2187,8 +2198,22 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the disaggregation opens between expenditure-GDP and the weighted sector-gap identity OBSERVABLE
 	// (and bound it against the ABS GDP-E/GDP-P discrepancy). Under a pure monetary shock mining is inert
 	// so sd_gap ~ 0; under a commodity shock it exposes any demand/supply leak (cf. the audit #1 sign bug).
+	// ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding gap. iv_gap = cyclical changes-in-
+	// inventories/GDP rate (pp), the inventory contribution to the expenditure output-gap LEVEL. Mean-
+	// reverting AR(1) (rho_iv=0.3278) with a weak procyclical accelerator (psi_iv on the lagged aggregate
+	// gap). REPORT-ONLY: iv_gap reads the existing yhat_au(-1) and feeds ONLY the reporting accumulator
+	// yhat_E (below) -> the live economy (yhat_au/yhat_nm/IRFs) is bit-identical and n_exp stays 5 (iv_gap
+	// is a backward AR(1), like q_m_gap; eps_iv is orthogonal to the structural shocks). The growth
+	// contribution d(iv_gap) telescopes into yhat_E so the expenditure gap now INCLUDES stockbuilding,
+	// closing the wedge yhat_dom (au_pac.mod:2191) leaves open. PROMOTION into the live yhat_dom/yhat_nm
+	// (adding (iv_gap-iv_gap(-1)) there too) is the gated next step — it adds a procyclical accelerator
+	// loop and would move IRFs, so it needs a BK re-check + the sd_gap wedge sanity-checked first.
+	[blockname='',name='iv_gap']
+	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='yhat_E']
-	yhat_E = yhat_E(-1) + yhat_dom;
+	// yhat_E now = expenditure (GDP-E) output gap INCLUDING stockbuilding: + (iv_gap - iv_gap(-1))
+	// accumulates to yhat_E_old + iv_gap. Still REPORTING-ONLY (feeds only sd_gap).
+	yhat_E = yhat_E(-1) + yhat_dom + (iv_gap - iv_gap(-1));
 	[blockname='',name='sd_gap']
 	sd_gap = yhat_E - yhat_au;
 
@@ -2567,6 +2592,7 @@ steady_state_model;
     yhat_dw_gap    = 0;
     yhat_E         = 0;       // P3.7 #7 demand-side (expenditure) gap accumulator (diagnostic)
     sd_gap         = 0;       // P3.7 #7 GDP-E minus GDP-P discrepancy (diagnostic)
+    iv_gap         = 0;       // ECB-MC B1 inventories/stockbuilding gap (report-only, SS=0)
     pcom_gap       = 0;
     tot_gap        = 0;
     ib_m_hat       = 0;
@@ -2911,6 +2937,7 @@ shocks;
     var eps_pdw;        stderr 0.365;    // D1 dwelling-services (rent) deflator shock (HFCE resid std %/q; report-only deflator)
     var eps_q_dw;       stderr 0.239;    // P4.3a dwelling util-gap shock (AU OLS resid, estimate_dwelling_supply.py)
     var eps_nmk;        stderr 0.824;    // P4.3b non-market util-gap shock (AU OLS resid, estimate_nmk_gap.py)
+    var eps_iv;         stderr 0.4830;   // ECB-MC B1 inventories/stockbuilding shock (AU OLS resid, estimate_inventories_ecm.py; pp of GDP)
     var eps_lh;         stderr 0.1;
     var eps_ph;         stderr 0.5;
     // Round 4-8 (2026-05-20):
@@ -2932,4 +2959,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
