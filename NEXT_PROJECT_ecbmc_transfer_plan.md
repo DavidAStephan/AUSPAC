@@ -242,3 +242,36 @@ All six headline claims went through an adversarial verification pass. Five retu
 Additional cross-cutting note carried from the verifier on Claim 7 (multi-country features): the country trade matrix, country risk-premium spillover, and EA-vs-country two-layer VAR are **N/A** to single-country AUSPAC (foreign side is one exogenous US/world block; AUSPAC's only foreign machinery is a UIP wedge `beta_uip`/`pv_i_uip` and a permanent foreign-price/FX accumulator — not a two-layer or sovereign-spread object). This is reflected in B2's "leave the premium feedback OFF" and the §5 NFA/premium treatment.
 
 No surviving citation in this plan is one the verifiers flagged as wrong: the `ecb-mc.pdf:14` (not :13/:15) split cite, the PROPERTY `:691` (not ~730) anchor, the `au_pac.mod:1427` (not ~1420) consumption line, and the wp1044-is-MARTIN clarification are all applied.
+---
+
+## 8. Implementation log (2026-06-05)
+
+Four ranked items were taken from the roadmap. All Dynare 7.0-verified (drivers `dynare/verify_{b1,d1,c1}.m`).
+
+- **D1 — calibrate-target carve-out (the flagship) — DONE** (merge `c8bae62`). Re-pointed the non-mining
+  investment PAC target to the structural CES user-cost FOC `ib_hat = rho_ib_aux*ib_hat(-1) +
+  (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1))` on both the realized (`au_pac.mod`) and belief
+  (`aux_business_inv_nm.mod`) sides; regenerated `h_pac_ib_nm` via the validated aux `pac.print` pipeline.
+  BK n_exp=5 / max|eig|=1.08731 unchanged, **Q200 neutral (0.00043%)**, monetary investment channel
+  **deepened ln_IB -0.50→-0.64 (+27%)**. Resolves factor-demand audit #1. Speeds stay wp1044 (PAC still rejects).
+- **B1 — inventories / stockbuilding ECM — DONE** (merge `321e811`). New `iv_gap` AR(1) (rho_iv=0.3278,
+  ABS 5206 SA), wired report-only into `yhat_E`/`sd_gap`. Under `eps_iv` every live var = 1.4e-15 → provably
+  report-only; live IRFs bit-identical. Promotion into live `yhat_dom` remains the gated next step.
+- **C1 — house-price error-correction — DONE** (merge `930487a`). House-price block now error-corrects to its
+  fundamental trend with cyclical income + **real-rate** forcing (`lambda_ph=0.1865` t=-4.2, `alpha_ph_r=-0.7537`
+  t=-2.6; ABS 6416 RPPI, N=113). **Fixes the 0.98 near-unit-root** (ph_gap now reverts, eigenvalue modulus 0.73,
+  Q200=0.000). Reporting-only (ph_gap feeds only MAPI_hat) → live IRFs bit-identical. Engle-Granger long-run
+  income loading was insignificant/wrong-signed on the short sample → mean-reversion-to-trend spec; all coeffs verbatim.
+- **A1 — `var_expectation_model` PV cross-check — TESTED → DO NOT ADOPT.** On rigorous scoping this is a reject,
+  for a structural reason: `pv_yh = (1-beta_c)*yhat_au + beta_c*pv_yh(+1)` (au_pac.mod:1940) is a **model-consistent**
+  (full-information) forward jumper feeding *live* consumption (`dln_c_star_bar`) and housing (`dln_ih_star_bar`)
+  trends, whereas Dynare's `var_expectation_model` is the **VAR-belief (limited-information)** operator (the same
+  machinery PAC beliefs use). They are different objects *by construction* — byte-identical only if a small VAR
+  exactly reproduced the full model's reduced form for `yhat_au` (impossible), so the plan's "migrate only if
+  byte-clean" gate cannot be met. Adoption would also require **adding a `var_model` block to `au_pac.mod`** (which
+  has none — beliefs are frozen h-vectors) purely to make `pv_yh` *less* faithful. **This is a positive validation:**
+  AUSPAC's deliberate hybrid — 5 model-consistent PV jumpers (`pv_yh`/`pv_u_gap`/`pv_r_lh_gap`/`pv_i`/`pv_i_uip`) +
+  VAR-belief frozen-h PAC factor demands — **matches the ECB-MC authors' own design** (they do not MCE-ify PAC blocks
+  and keep PV objects model-consistent). Keep the MCE jumpers. The only genuinely informative variant is **D3**
+  (measure how far the frozen-h belief departs from full rationality) on a throwaway diagnostic `.mod` — optional, a
+  measurement not a production change.
