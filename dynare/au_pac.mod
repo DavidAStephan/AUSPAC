@@ -98,6 +98,8 @@ var
 	yhat_E
 	sd_gap
 	iv_gap
+	tb_gap
+	nfa_gdp
 	pcom_gap
 	tot_gap
 	ib_m_hat
@@ -621,6 +623,7 @@ parameters
 	rho_px
 	rho_rKB_aux
 	rho_s
+	nfa_reval
 	rho_stab_1
 	rho_stab_2
 	rho_tfp
@@ -1027,6 +1030,14 @@ beta_uip = 0.92;
 // +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
 // commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
 beta_s_tot = 0.0624;
+// ECB-MC transfer B2 Phase-1 (2026-06-05): net-foreign-assets / external-position REPORTING block.
+// nfa_reval = exchange-rate valuation loading on the NFA stock = Australia's net foreign currency exposure
+// (~+45% of GDP, RBA-measured, positive since the 2010s -> a real depreciation, s_gap UP, raises the AUD
+// value of net foreign assets). This is a MEASURED structural/accounting quantity (like the GDP shares
+// w_x/w_m), not a fitted behavioural parameter; the repo lacks ABS 5352 (IIP stock) for a proper OLS of
+// the revaluation loading, so it is set to the documented value and flagged for 5352 refinement. The whole
+// NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF impact, BK-safe.
+nfa_reval = 0.45;
 // --- P-C/P-D (FR-BDF pricing port): the FX-bearing levels are random walks (pcm_f_level, e_level),
 // single unit root each (BK-tolerated, cf. ln_P_star:1665), driven only by eps_pcm_f/eps_e_perm
 // (orthogonal to eps_i) so the permanent FX channel never moves under a monetary shock (Q200 neutral).
@@ -2046,6 +2057,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_m_level']
 	ln_m_level =  ln_m_level(-1) + dln_m;
 
+	// === ECB-MC transfer B2 Phase-1: external position (trade balance + NFA-to-GDP), REPORTING-ONLY ===
+	// AUSPAC had no current-account/NFA stock. tb_gap = the trade-balance (net-exports) gap, pp of GDP, built
+	// from STATIONARY objects so nfa_gdp stays a clean I(1) accumulator (BK-safe): the real net-export VOLUME
+	// gaps (w_x*ln_x_level - w_m*ln_m_level; these error-correct to stationary targets) plus the TERMS-OF-TRADE
+	// revenue term w_x_res*w_x*pcom_gap — a commodity boom raises the resource-export value via the stationary
+	// commodity gap pcom_gap (the dominant AU external driver). The NOMINAL price LEVELS p_X_level/p_M_level
+	// are deliberately NOT used: they are permanent I(1) (a temporary inflation shock permanently shifts the
+	// level), so a nominal tb_gap would make nfa_gdp I(2) and break BK (n_exp=6). nfa_gdp accumulates tb_gap
+	// (the CA flows 1:1 into NFA, an accounting identity) plus an FX REVALUATION nfa_reval*(s_gap - s_gap(-1))
+	// (s_gap UP = depreciation -> AU's positive net-FX position gains). Both feed NOTHING live -> live IRFs
+	// bit-identical; for temporary shocks tb_gap reverts so nfa_gdp converges (bounded I(1), like yhat_E,
+	// n_exp=5). NB Phase-2 (NFA -> country risk premium -> i_au) is NOT wired: a currency-union sovereign-
+	// spread channel with no single-country floating-AUD analogue (BK-risky). 5352-IIP OLS of nfa_reval = TODO.
+	[blockname='',name='tb_gap']
+	tb_gap =  w_x * ln_x_level - w_m * ln_m_level + w_x_res * w_x * pcom_gap;
+	[blockname='',name='nfa_gdp']
+	nfa_gdp =  nfa_gdp(-1) + tb_gap + nfa_reval * (s_gap - s_gap(-1));
+
 	[blockname='',name='ln_x_eq']
 	ln_x_eq =  beta_x * yhat_us + gamma_x * s_gap;
 
@@ -2627,6 +2656,8 @@ steady_state_model;
     yhat_E         = 0;       // P3.7 #7 demand-side (expenditure) gap accumulator (diagnostic)
     sd_gap         = 0;       // P3.7 #7 GDP-E minus GDP-P discrepancy (diagnostic)
     iv_gap         = 0;       // ECB-MC B1 inventories/stockbuilding gap (report-only, SS=0)
+    tb_gap         = 0;       // ECB-MC B2 trade-balance (net-exports) gap (report-only, SS=0)
+    nfa_gdp        = 0;       // ECB-MC B2 NFA-to-GDP accumulator (report-only, SS=0)
     pcom_gap       = 0;
     tot_gap        = 0;
     ib_m_hat       = 0;
@@ -2993,4 +3024,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
