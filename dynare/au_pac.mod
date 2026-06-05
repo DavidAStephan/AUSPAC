@@ -2212,8 +2212,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
 
+	// ECB-MC B1-PROMOTE (2026-06-05): the changes-in-inventories contribution + (iv_gap - iv_gap(-1))
+	// is now LIVE in the expenditure identity (was report-only in yhat_E). yhat_dom feeds yhat_nm
+	// (au_pac.mod) so a stockbuilding shock eps_iv now moves real GDP, and the (weak, psi_iv=0.0228)
+	// inventory accelerator on yhat_au(-1) enters the cycle. yhat_E reverts to yhat_E(-1)+yhat_dom (no
+	// double-count). The accelerator is one-period-lagged (no contemporaneous loop) and small -> BK-safe.
 	[blockname='',name='yhat_dom']
-	yhat_dom =  w_c * dln_c + w_ib * dln_ib + w_ih * dln_ih + w_g * dln_g + w_x * dln_x - w_m * dln_m;
+	yhat_dom =  w_c * dln_c + w_ib * dln_ib + w_ih * dln_ih + w_g * dln_g + w_x * dln_x - w_m * dln_m + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
 	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
@@ -2236,9 +2241,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='iv_gap']
 	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='yhat_E']
-	// yhat_E now = expenditure (GDP-E) output gap INCLUDING stockbuilding: + (iv_gap - iv_gap(-1))
-	// accumulates to yhat_E_old + iv_gap. Still REPORTING-ONLY (feeds only sd_gap).
-	yhat_E = yhat_E(-1) + yhat_dom + (iv_gap - iv_gap(-1));
+	// yhat_E = expenditure (GDP-E) output gap. Stockbuilding now enters via yhat_dom (B1-PROMOTE), so the
+	// explicit iv term is removed here (no double-count). yhat_E stays a reporting accumulator (feeds sd_gap).
+	yhat_E = yhat_E(-1) + yhat_dom;
 	[blockname='',name='sd_gap']
 	sd_gap = yhat_E - yhat_au;
 
