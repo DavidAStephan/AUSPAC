@@ -393,3 +393,21 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   Route A (offline-paste): add the `growth_neutrality_correction*dln_pop_bar` forward-anticipation term to the live
   host (capability within deviation form) then map the trend-state h-loadings — the de-risked continuation the pilot
   enables. **Decision-gated** for the user before committing to the architectural change.
+
+- **Tier-2 §3.1 Route A — DONE (housing forward dwelling-stock anticipation, deviation-form-feasible).** USER DECISION:
+  "attempt Route A." First built the offline housing `dd` trend_component_model (`aux/aux_housing_trend.mod`, LIVE
+  housing AR structure b0_ih/b1_ih/b2_ih + discount) to extract the growth-neutrality coefficient → it came out
+  **NEGATIVE** (`pac_iht_growth_neutrality=-0.0054`): the fast housing EC speed (b0_ih=0.4956) means the EC term does
+  the catch-up, so the standalone residual correction flips sign and **cannot be grafted onto the `ll` PAC** (the `dd`
+  growth-neutrality is a within-`dd` correction that works WITH the `dd` h-vector loading +0.71 on the trend LEVEL,
+  which deviation form lacks). So the literal machinery-graft Route A is infeasible without the full `dd` conversion.
+  **Delivered the §3.1 CAPABILITY instead via a theory-grounded FR-BDF demographic accelerator**: the desired dwelling
+  stock trends with population (dwellings-per-capita ~ constant, `kappa_qh=0.95~1` validates VA ∝ dwelling capital),
+  so housing-investment growth tracks desired-stock growth at UNIT pass-through ⇒ added `+ kappa_ih_pop*dln_pop_bar`
+  (`kappa_ih_pop=1.0`) to the live host. Because `dln_pop_bar` is EXOGENOUS (`eps_pop_bar` only), this is **provably
+  monetary-IRF-NEUTRAL** (full 200q diff: **0 of 91 `eps_i` IRFs moved**, all <1e-12) and BK-safe (edim=5,
+  max|eig|=1.08708, SS=0 — all unchanged). Verified the NEW capability on a demographic shock (1 s.d. `eps_pop_bar`):
+  `dln_ih +0.0499 @Q1` (~unit forward response, was 0 before — housing never responded to demographics), `ln_IH +0.092`,
+  `ln_Q +0.36` (output grows with population) — the forward dwelling-stock anticipation the stationary gap target muted.
+  Branch `dl-tier2-housing-trend-routeA`. **The full native trending target (`dd` h-vector + growth-neutrality) still
+  needs the trend-level state ⇒ the deferred levels-SS (§4.1); Route A delivers the economic capability now.**
