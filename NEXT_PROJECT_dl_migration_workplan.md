@@ -310,3 +310,33 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   target), not magnitude — and it lays the groundwork for the eventual trending-target pilot.
 
 ### Net so far (merged to main): imports (full dl, clean win) · exports (target confirmed via US GDP; LR speed too slow → stable speed kept) · housing (D1-style structural target). Cross-block lesson: the theory **target** is the durable, often data-confirmable `dl` win; the cointegration **speed** is frequently too slow on AU data (residual AR≈0.9) and must be calibrated. Deferred/remaining: housing trending-target pilot (native machinery), deflator ECMs (already dl-style), consumption/employment (low priority, already estimate well / impose).
+
+---
+
+## EXECUTION LOG — remaining-blocks plan (`NEXT_PROJECT_dl_remaining_blocks.md`), 2026-06-06
+
+- **Tier-1 §2.1 deflators — VERIFIED already `dl`; no model change.** Audited all six deflator ECMs
+  (`pi_m_ne`/`pi_m_e`/`pi_c`/`pi_ib`/`pi_ih`/`pi_x`) + the mining VA deflator `pi_Q_m`. Every `*_star_level`
+  target is a theory/cost-share-weighted cointegration (not a reduced-form fit): `beta0_pm=0.44` (AU EG 0.43),
+  `omega_pc=0.23` (FR-BDF eq79; AU 0.20✓), `omega_pib=0.72` (wp1044), `omega_pih=0.9626` (AU t=107),
+  `beta0_pm_e=0.80` (oil cost share), `w_px_va=0.32` (AU 0.25/0.77); `pi_Q_m`=`dln_pcom` (price-taker identity).
+  Every EC speed is right-signed under the AUSPAC `+(target−level)` convention (all `b_ECM_p*>0`); 3+ are
+  AU-estimated & identify (`b_ECM_pm_ne` t=−2.3, `b_ECM_pc` t=9.6, plus `pih`/`px` borderline-but-right-signed),
+  the rest theory/wp1044-calibrated. Conclusion exactly as the plan predicted: **deflators already `dl`;
+  verified, no edit.** BK untouched.
+
+- **Tier-1 §2.2 investment user-cost reconciliation — DONE (re-point; reporting-only, core IRFs bit-identical).**
+  Two capital-FOC user-cost objects coexisted: the live D1 `rKB_hat`+`sigma_nm=0.545` (feeds the PAC target
+  `ib_hat = yhat_nm − sigma_nm·rKB_hat`, `au_pac.mod:1646`), and a legacy `uc_k`/`sigma_ces=0.5366` chain driving
+  the reported investment trend `dln_ib_star_bar` (`:2176`). **Re-pointed** the reported trend's user-cost growth
+  term `−sigma_ces·Δuc_k → −sigma_nm·Δ(rKB_hat)` so the reported `ln_IB` trend uses the SAME objects as the live
+  target (single source of truth). `uc_k`/`dln_uc_k` RETAINED unchanged (they still feed the live non-market VA
+  price `pQ_level_nm`, `:1687`). Verified **reporting-only**: the chain `dln_ib_star_bar → {ln_IB_star→ln_IB,
+  dln_ib_star→ib_gap}` feeds no behavioral equation (`ln_IB` only in the `stoch_simul` output; `ib_gap` only
+  self-accumulates). Full 200q monetary-IRF diff: **only `ln_IB` moved** (max|Δ|=7.4e−2, intended); every core
+  var bit-identical (`yhat_au −0.0386%` unchanged; largest non-`ln_IB` diff = `nfa_gdp` 4.6e−12, machine noise).
+  Bonus fidelity fix: the old trend teleported on impact (−0.074%, because `uc_k` carries `wacc` which jumps with
+  the policy rate); the re-pointed trend has impact −0.0004% = `dln_ib`'s impact, and reverts via the mean-zero
+  `rKB_hat` gap (no spurious permanent investment-level shift). BK `edim=5`/`max|eig|=1.08701`/SS=0 (the crude
+  `n_exp` count jittered 5→6 as a unit-circle reporting-accumulator mode crossed the 1+1e-9 threshold; `edim` and
+  `max|eig|` — the authoritative signals — unchanged). Branch `dl-phase4-investment-reconcile`.
