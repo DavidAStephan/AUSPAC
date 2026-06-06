@@ -1509,7 +1509,54 @@ varexo
     @#endif
 @#endif
 
+// === INSULATED BELIEF VAR (Phase-0 T0.1 falsification pilot, REGIME=0 only) ====================
+// Shadow copies of the 8 GE-feedback belief-VAR states. Under the pure-VAR regime the 5 pv_*_var
+// objects read THESE (b_*) instead of the live endogenous gaps, so the belief expectation is formed
+// from a self-contained, STABLE, policy/GE-DECOUPLED companion (the FR-BDF E-SAT / ECB-MC design) —
+// breaking the live i_gap->pv->s_gap->trade->yhat_au->Taylor->i_gap resonance loop that makes the
+// un-insulated pure-VAR blow up (yhat_au -12.3%, s_gap -95%). Laws replicate aux_consumption.mod's
+// esat_consumption belief VAR EXACTLY (the same companion Phi that generated the pasted h-vectors),
+// using the belief (aux) param values where they differ from the live GE block (lambda_pi/kappa_pi/
+// alpha_pc/gamma_oil) so b_* evolves per the h-generating Phi. piQ/pi_m/dln_pcom/ibar reads in the
+// pv objects stay live (negligible loadings). Inert under REGIME=1 (not compiled).
+@#if REGIME == 0
+var
+    b_yhat_nm   b_q_m_gap   b_yhat_nmk_gap   b_yhat_dw_gap
+    b_i_gap     b_pi_au_gap b_u_gap          b_yhat_us
+;
+@#endif
+
 model;
+
+// === INSULATED BELIEF VAR equations (Phase-0 T0.1; REGIME=0 only) ==============================
+@#if REGIME == 0
+    [blockname='',name='b_yhat_nm']
+    b_yhat_nm = lambda_q*b_yhat_nm(-1) - sigma_q*(b_i_gap(-1) - b_pi_au_gap(-1)) + delta*b_yhat_us(-1) + eps_q;
+
+    [blockname='',name='b_q_m_gap']
+    b_q_m_gap = rho_qm*b_q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+
+    [blockname='',name='b_yhat_nmk_gap']
+    b_yhat_nmk_gap = rho_nmk*b_yhat_nmk_gap(-1);                         // acyclical (beta_nmk=0; eps_q_nmk absent in au_pac)
+
+    [blockname='',name='b_yhat_dw_gap']
+    b_yhat_dw_gap = rho_dw*b_yhat_dw_gap(-1) + eps_q_dw;
+
+    [blockname='',name='b_i_gap']
+    b_i_gap = lambda_i*b_i_gap(-1) + (1-lambda_i)*(alpha_i*b_pi_au_gap(-1) + beta_i*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1))) + eps_i;
+
+    [blockname='',name='b_pi_au_gap']
+    // belief Phillips: aux values lambda_pi=0.2588, kappa_pi=-0.0336, alpha_pc=0.0006, gamma_oil=0.03
+    // (NOT the live GE-block 0.2902/0.0374/0.17/-0.0147) so b_* matches the h-generating companion and
+    // stays decoupled from live piQ/pi_m (weight ~6e-4); beta_pc_m matches the live param (-0.0042).
+    b_pi_au_gap = 0.2588*b_pi_au_gap(-1) + (-0.0336)*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1)) + 0.0006*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1)) + 0.03*dln_pcom(-1) + eps_pi;
+
+    [blockname='',name='b_u_gap']
+    b_u_gap = rho_u_gap*b_u_gap(-1) + okun_coeff*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1));   // eps_u_gap absent in au_pac
+
+    [blockname='',name='b_yhat_us']
+    b_yhat_us = lambda_q_us*b_yhat_us(-1) + eps_q_us;
+@#endif
 
 	// P3.6: aggregate VA-price PAC RETIRED -> composite of non-mining clone + mining VA-price level.
 
@@ -2029,7 +2076,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_u_gap']
 @#if PVMODE_ugap == 0
-	pv_u_gap = -0.067011473361*yhat_nm(-1) -0.010804449273*q_m_gap(-1) -0.008244820067*yhat_nmk_gap(-1) -0.044284506805*yhat_dw_gap(-1) +0.069136609766*i_gap(-1) -0.004546475242*pi_au_gap(-1) +0.259462424575*u_gap(-1) -0.062077667886*yhat_us(-1) -0.000016007949*piQ(-1) +0.000023946577*pi_m(-1) -0.000585273185*dln_pcom(-1);
+	pv_u_gap = -0.067011473361*b_yhat_nm(-1) -0.010804449273*b_q_m_gap(-1) -0.008244820067*b_yhat_nmk_gap(-1) -0.044284506805*b_yhat_dw_gap(-1) +0.069136609766*b_i_gap(-1) -0.004546475242*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.062077667886*b_yhat_us(-1) -0.000016007949*piQ(-1) +0.000023946577*pi_m(-1) -0.000585273185*dln_pcom(-1);
 @#else
 	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
 @#endif
@@ -2061,7 +2108,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.061288404856*yhat_nm(-1) +0.009039324759*q_m_gap(-1) +0.002376192046*yhat_nmk_gap(-1) +0.042498223773*yhat_dw_gap(-1) -0.063478580006*i_gap(-1) +0.006581689541*pi_au_gap(-1) +0.074985672739*yhat_us(-1) +0.000019488639*piQ(-1) -0.000033319725*pi_m(-1) +0.000791807964*dln_pcom(-1);
+	pv_yh = +0.061288404856*b_yhat_nm(-1) +0.009039324759*b_q_m_gap(-1) +0.002376192046*b_yhat_nmk_gap(-1) +0.042498223773*b_yhat_dw_gap(-1) -0.063478580006*b_i_gap(-1) +0.006581689541*b_pi_au_gap(-1) +0.074985672739*b_yhat_us(-1) +0.000019488639*piQ(-1) -0.000033319725*pi_m(-1) +0.000791807964*dln_pcom(-1);
 @#else
 	pv_yh =  (1 - beta_c) * yhat_au + beta_c * pv_yh(+1);
 @#endif
@@ -2070,7 +2117,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_rlh == 0
 	// Option A (ECB-MC/FR-BDF-faithful): the real lending-rate gap is forecast via the real POLICY-rate
 	// gap (i_gap - pi_au_gap); the mortgage spread + term premium are held fixed (built outside the VAR).
-	pv_r_lh_gap = +0.006889238142*yhat_nm(-1) +0.001128539222*q_m_gap(-1) +0.000896014944*yhat_nmk_gap(-1) +0.003506456246*yhat_dw_gap(-1) +0.525652398095*i_gap(-1) -0.007327002405*pi_au_gap(-1) +0.005549186832*yhat_us(-1) -0.000177539695*piQ(-1) +0.000303539605*pi_m(-1) -0.002807794567*dln_pcom(-1);
+	pv_r_lh_gap = +0.006889238142*b_yhat_nm(-1) +0.001128539222*b_q_m_gap(-1) +0.000896014944*b_yhat_nmk_gap(-1) +0.003506456246*b_yhat_dw_gap(-1) +0.525652398095*b_i_gap(-1) -0.007327002405*b_pi_au_gap(-1) +0.005549186832*b_yhat_us(-1) -0.000177539695*piQ(-1) +0.000303539605*pi_m(-1) -0.002807794567*dln_pcom(-1);
 @#else
 	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
 @#endif
@@ -2129,7 +2176,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
 	// long rate = anchor ibar (passes 1:1) + VAR-PV of the policy-rate gap i_gap
-	pv_i = +0.002326166691*yhat_nm(-1) +0.000377118328*q_m_gap(-1) +0.000291677878*yhat_nmk_gap(-1) +0.001392782289*yhat_dw_gap(-1) +0.401835936150*i_gap(-1) +0.007326928823*pi_au_gap(-1) +0.002054251220*yhat_us(-1) +1.000000000000*ibar(-1) +0.000024297849*piQ(-1) -0.000038088923*pi_m(-1) +0.000372077529*dln_pcom(-1);
+	pv_i = +0.002326166691*b_yhat_nm(-1) +0.000377118328*b_q_m_gap(-1) +0.000291677878*b_yhat_nmk_gap(-1) +0.001392782289*b_yhat_dw_gap(-1) +0.401835936150*b_i_gap(-1) +0.007326928823*b_pi_au_gap(-1) +0.002054251220*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000024297849*piQ(-1) -0.000038088923*pi_m(-1) +0.000372077529*dln_pcom(-1);
 @#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
 @#endif
@@ -2168,7 +2215,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_i_uip']
 @#if PVMODE_iuip == 0
-	pv_i_uip = +0.042529832590*yhat_nm(-1) +0.007066814405*q_m_gap(-1) +0.005825410213*yhat_nmk_gap(-1) +0.017991742993*yhat_dw_gap(-1) +8.025212939469*i_gap(-1) +0.143332040721*pi_au_gap(-1) +0.030076400184*yhat_us(-1) +0.000362932507*piQ(-1) -0.000696788040*pi_m(-1) +0.006657991464*dln_pcom(-1);
+	pv_i_uip = +0.042529832590*b_yhat_nm(-1) +0.007066814405*b_q_m_gap(-1) +0.005825410213*b_yhat_nmk_gap(-1) +0.017991742993*b_yhat_dw_gap(-1) +8.025212939469*b_i_gap(-1) +0.143332040721*b_pi_au_gap(-1) +0.030076400184*b_yhat_us(-1) +0.000362932507*piQ(-1) -0.000696788040*pi_m(-1) +0.006657991464*dln_pcom(-1);
 @#else
 	pv_i_uip =  (i_au - ibar) + beta_uip * pv_i_uip(+1);
 @#endif
@@ -2859,6 +2906,12 @@ steady_state_model;
 
     // Phase L1.3a (HP-filtered trend GDP growth, demeaned)
     dy_bar_gap     = 0;
+
+    // Insulated belief VAR shadow states (Phase-0 T0.1, REGIME=0 only): all gaps -> 0 at SS
+@#if REGIME == 0
+    b_yhat_nm = 0; b_q_m_gap = 0; b_yhat_nmk_gap = 0; b_yhat_dw_gap = 0;
+    b_i_gap = 0; b_pi_au_gap = 0; b_u_gap = 0; b_yhat_us = 0;
+@#endif
 end;
 
 
