@@ -61,6 +61,29 @@ eigenvalues `n_exp = 5` (`oo_.dr.edim = 5`); **max|eig| = 1.08726**; `max|steady
 
 ## 2. AUTHORITATIVE IRFs (regenerated from the live model)
 
+> **★ dl-MIGRATION RE-PIN (2026-06-06).** The §2.1/§2.2 numbers below are SUPERSEDED by the dl-migration
+> (imports/exports/housing unit-elasticity targets + Phase-4 investment-reconcile/employment/consumption
+> structural targets). Regenerated fresh from the live `au_pac.mod` (`regen_all_artifacts.m` →
+> `paper_irf_peaks.txt`; `extract_irf_numbers.m` → `irf_numbers_for_paper.txt`):
+>
+> | 100bp monetary `eps_i` (×2.26) | **current (2026-06-06)** | was (this table) |
+> |---|---|---|
+> | **ln_Q** trough | **−0.0601% @Q15** | −0.1148% @Q10 |
+> | **yhat_au** trough | **−0.0370% @Q13** | −0.0791% @Q10 |
+> | dln_c trough | −0.0406% @Q1 | — |
+> | dln_ib trough | −0.0392% @Q9 | −0.0524% |
+> | dln_ih trough | −0.0743% @Q5 | — |
+> | pi_au trough | −0.0238% @Q8 | −0.0242% |
+> | pi_c trough | −0.0299% @Q8 | −0.0304% |
+> | s_gap trough | −0.9941% @Q8 | −0.9896% |
+> | i_10y peak | +0.1046% @Q1 | — |
+>
+> The monetary real-activity response is now **shallower** (yhat_au trough −0.037% vs the pre-migration
+> −0.079%): the dl structural targets (unit trade elasticities; ECB-Base consumption tracking permanent
+> income − real user cost with current-income/u_gap proxies dropped; trend-labour-FOC employment) are
+> firmer attractors that damp the transient. CPI (−0.024%) and long-run neutrality (all levels → ≈0 @Q200)
+> are preserved. BK `edim=5`/`max|eig|=1.08708`. The §2.1/§2.2 tables below are the pre-migration record.
+
 ### 2.1 Headline monetary + Q200 neutrality (`validate_wave1.m` → `validate_wave1_report.txt`)
 
 100bp `eps_i` tightening (scaled `0.25/σ_eps_i`, IRF horizon H=200):

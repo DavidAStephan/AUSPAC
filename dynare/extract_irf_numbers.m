@@ -40,11 +40,12 @@ report(irfs, scaleof('eps_g',1.0), 'eps_g', {'yhat_au','ln_Q','dln_m','dln_c','d
 fprintf('\n==== Commodity eps_pcom (10%% = scale %.3f) ====\n', scaleof('eps_pcom',10.0));
 report(irfs, scaleof('eps_pcom',10.0), 'eps_pcom', {'yhat_au','dln_ih','dln_x','dln_m','pi_au'});
 
-fprintf('\n==== Cost-push eps_pQ (1pp = scale %.3f) ====\n', scaleof('eps_pQ',1.0));
-report(irfs, scaleof('eps_pQ',1.0), 'eps_pQ', {'piQ','pi_au','pi_c','ln_Q','yhat_au','i_au'});
-s = scaleof('eps_pQ',1.0);
+% eps_pQ retired in P3.6 step2 -> clone eps_pQ_nm is the live cost-push shock
+fprintf('\n==== Cost-push eps_pQ_nm (1pp = scale %.3f) ====\n', scaleof('eps_pQ_nm',1.0));
+report(irfs, scaleof('eps_pQ_nm',1.0), 'eps_pQ_nm', {'piQ','pi_au','pi_c','ln_Q','yhat_au','i_au'});
+s = scaleof('eps_pQ_nm',1.0);
 fprintf('  piQ impact(Q1) = %+.4f ; pi_au impact(Q1) = %+.4f ; ln_Q@Q2 = %+.4f ; ln_Q@Q20 = %+.4f\n', ...
-        irfs.piQ_eps_pQ(1)*s, irfs.pi_au_eps_pQ(1)*s, irfs.ln_Q_eps_pQ(2)*s, irfs.ln_Q_eps_pQ(20)*s);
+        irfs.piQ_eps_pQ_nm(1)*s, irfs.pi_au_eps_pQ_nm(1)*s, irfs.ln_Q_eps_pQ_nm(2)*s, irfs.ln_Q_eps_pQ_nm(20)*s);
 
 fprintf('\n==== TFP eps_tfp_LR (1 s.d. = scale 1.0) ====\n');
 report(irfs, 1.0, 'eps_tfp_LR', {'ln_Q','ln_QN','ln_N','yhat_au','pi_w'});
