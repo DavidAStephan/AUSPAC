@@ -261,6 +261,8 @@ var
 	pcm_f_level
 	e_level
 	de_level
+	ln_G
+	dln_G_rep
 	pcm_aud_level
 	p_oil_usd_level
 	p_oil_aud_level
@@ -2089,6 +2091,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='de_level']
 	de_level =  (pi_ss_au - pi_ss_us) + (s_gap - s_gap(-1));
 
+	// Phase-2 (ll->dd) FISCAL reporting companions (device-F scaffold; feed NOTHING live -> BK-neutral).
+	// HONEST SCOPE: the substantive fiscal real drift (dln_g SS=g_y) is BK-INFEASIBLE standalone and is
+	// DEFERRED to the atomic Phase 3. Proven (4 break paths): (1) dln_g SS=g_y makes yhat_dom SS=w_g*g_y
+	// (:2515, w_g=0.24) -> breaks the yhat_nm/yhat_E unit-root accumulators (sec.0 showstopper); (2/3) it
+	// shifts b_G (:2600, -w_g*dln_g) -> displaces the w_G bounded-AR fixed point; (4) routing it via the
+	// ln_QN great-ratio fails because ln_QN (:1900) is itself a unit-root accumulator and the sector
+	// drifts don't sum to g_y (GAP-1). So dln_g STAYS a stationary gap (SS=0); the g_y drift is only
+	// recorded here for offline reporting and is ACTIVATED in Phase 3.
+	// ln_G: Fix-C balanced-growth LEVEL for govt spending -- cumulates ONLY the stationary dln_g gap
+	//   (drift is NOT in the level law -> SS=0, static residual 0; reported offline as ln_G + g_y*t via
+	//   report_levels.m). This is the e_level idiom.
+	// dln_G_rep: report-only realized govt-spending growth = stationary gap dln_g + the g_y drift (SS=g_y).
+	//   This is the de_level idiom. Neither feeds any live equation, so yhat_dom/yhat_nm/yhat_E/b_G/w_G/
+	//   ln_QN are byte-identical -> edim/max|eig|/monetary-IRF unchanged.
+	[blockname='',name='ln_G']
+	ln_G =  ln_G(-1) + dln_g;
+	[blockname='',name='dln_G_rep']
+	dln_G_rep =  dln_g + g_y;
+
 	[blockname='',name='pcm_aud_level']
 	pcm_aud_level =  pcm_f_level + e_level;
 
@@ -2961,6 +2982,8 @@ steady_state_model;
     pcm_f_level     = 0;
     e_level         = 0;
     de_level        = pi_ss_au - pi_ss_us;   // Phase-1 PPP nominal-depreciation drift = 0.125 %/q (symbolic, percent-scaled)
+    ln_G            = 0;                      // Phase-2 fiscal device-F level (Fix-C, SS=0; drift reported off-model as ln_G + g_y*t, mirrors e_level=0)
+    dln_G_rep       = g_y;                    // Phase-2 report-only realized govt-spending growth at SS = dln_g(0) + g_y = 0.75 %/q (mirrors de_level)
     pcm_aud_level   = 0;
     p_oil_usd_level = 0;
     p_oil_aud_level = 0;
@@ -3312,4 +3335,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
