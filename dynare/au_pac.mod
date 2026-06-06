@@ -608,6 +608,7 @@ parameters
 	kappa_10
 	kappa_ib_y
 	kappa_ih_inc
+	kappa_ih_pop
 	kappa_inc
 	kappa_mort
 	kappa_ph
@@ -1443,6 +1444,18 @@ alpha_ph_r = -0.7537;   // REAL-rate-gap forcing i_gap-pi_au_gap (AU OLS, t=-2.5
 lambda_ph = 0.1865;     // house-price error-correction speed to trend (AU OLS, t=-4.24; replaces 0.98 root)
 kappa_ph = 0.03;
 kappa_ih_inc = 0.03;
+// dl §3.1 Route A (2026-06-06): housing forward dwelling-stock anticipation. The desired dwelling stock
+// trends with population (dwellings-per-capita ~ constant in the long run; kappa_qh=0.95~1 validates VA ∝
+// dwelling capital), so its trend growth = population growth, and housing investment growth tracks the
+// desired-stock growth at UNIT pass-through (I_H ≈ (δ_h+g)K* ⇒ dln_I_H ≈ dln_K* = dln_pop). This is the
+// deviation-form-feasible version of the trending desired-stock target: the genuine native dd
+// trend_component_model loads on the trend LEVEL (which the all-gaps model lacks) and its growth-neutrality
+// coefficient came out wrong-signed for the fast housing EC speed when grafted standalone onto the ll PAC
+// (aux/aux_housing_trend.mod: pac_iht_growth_neutrality=-0.0054) — so the forward-anticipation is added as
+// this calibrated FR-BDF demographic accelerator instead. dln_pop_bar is EXOGENOUS (eps_pop_bar only), so
+// this is monetary-IRF-NEUTRAL (zero under every non-demographic shock) and BK-safe; it activates housing's
+// forward response ONLY to demographic/migration shocks — the capability the stationary gap target muted.
+kappa_ih_pop = 1.0;     // unit pass-through of population-driven desired-stock growth to housing investment
 kappa_ib_y = 0.06;
 w_F_ss = -2.8;
 w_G_ss = -1.6;
@@ -1661,7 +1674,7 @@ model;
 
 	[blockname='',name='ln_ih_level']
 	// b_ph_ih·ph_gap(-1) was orphan-defined; wp1044 §4.6/Eq 67 has Tobin's Q price channel.
-diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*ph_gap(-1)+eps_ih;
+diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*ph_gap(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;
 
 	[blockname='',name='ih_hat']
 	ih_hat =  rho_ih_aux*ih_hat(-1)+yhat_au(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
