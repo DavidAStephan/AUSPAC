@@ -12,8 +12,33 @@
 
 ## 1. EXACT MODEL DIMENSIONS (pinned from a clean compile)
 
-`check_bk.m` → `check_bk_report.txt`, plus a literal count of the `var` / `varexo` / `parameters`
-declaration blocks of `au_pac.mod` (comments and blank lines stripped):
+> **★ PHASE 0 RE-PIN (2026-06-06, paper-revision plan).** The 2026-06-03 numbers below are SUPERSEDED.
+> The current model (post dwellings quasi-industry + non-market employment leg + NEMIN accelerator) was
+> compiled fresh under Dynare 7.0 / MATLAB R2026a (`M_.endo_nbr` / `M_.exo_nbr` / `M_.param_nbr`):
+>
+> | Dimension | **Current (2026-06-06)** | was (2026-06-03) | Source |
+> |---|---|---|---|
+> | **Endogenous** (`M_.endo_nbr`) | **250** | 220 | live compile |
+> | **Exogenous shocks** (`M_.exo_nbr`) | **64** | 61 | live compile |
+> | **Parameters** (`M_.param_nbr`) | **472** | 447 | live compile |
+> | Auxiliary vars (`M_.aux_vars`) | 18 | — | live compile |
+>
+> **Blanchard-Kahn (live):** Decision rule SOLVED → **BK SATISFIED**; `oo_.dr.edim = 5`;
+> `n_exp(>1+1e-6) = 5`; **max|eig| = 1.08730**; `max|steady_state| = 0.000e+00`.
+>
+> **Belief VAR (h_pac) — VERIFIED SELF-CONSISTENT.** All 5 live PAC belief vectors were re-generated via
+> `pac.print` on the current `aux/aux_{consumption,housing_inv,pQ_nm,business_inv_nm,employment_nm}.mod`
+> and diffed against the committed `h_pac_*` literals: **bit-identical, max|diff| = 0.00e+00 each**. The
+> chi/PV operator is machine-precision faithful (`verify_pac_chi_pv.m`, op-vs-geomsum ~1e-15, convergent).
+> The prior "h_pac stale after the SA fix" concern is CLOSED — h_pac depends only on the belief-VAR
+> companion + discount, not the ECM speeds, and the dwellings/non-market/NEMIN additions are backward
+> leaves outside the belief VAR. (Note: `verify_pac_chi_pv.m`'s hardcoded "employment chi 0.21 vs 0.40"
+> verdict paragraph is STALE — the live table shows employment chi = 0.3679, reproduced 0.3680.)
+>
+> §2's IRF numbers below are NOT yet re-pinned — that is Part B of the revision plan (regenerate all
+> standard IRFs under the VAR-based baseline). The dims / BK / belief-VAR above ARE current.
+
+The 2026-06-03 figures (now superseded — kept for the change trail):
 
 | Dimension | Count | Source |
 |---|---|---|
@@ -22,14 +47,15 @@ declaration blocks of `au_pac.mod` (comments and blank lines stripped):
 | **Parameters** (`parameters`) | **447** | `au_pac.mod:228-675` |
 | Equations solved (after aux) | 238 | Dynare: 220 declared + 15 `diff` aux + 3 lag(≥2) aux |
 
-**Blanchard-Kahn / steady state (live):** Decision rule SOLVED → **BK SATISFIED**; explosive
+**Blanchard-Kahn / steady state (2026-06-03):** Decision rule SOLVED → **BK SATISFIED**; explosive
 eigenvalues `n_exp = 5` (`oo_.dr.edim = 5`); **max|eig| = 1.08726**; `max|steady_state| = 0.000e+00`
 (pure gap/deviation model). Long-run money-neutral (`lambda_hyst = 0`).
 
 > NB the prior paper cites **180 endo / 53 shocks** and a single-sector **−0.144%** monetary trough.
-> Both are STALE. The split + FR-BDF port took endo 180→226→**220** and shocks 53→59→**61** (the
-> P3.6 retirement of the 3 aggregate factor-demand PAC blocks net-reduced endo from the 226 peak;
-> `eps_pcm_f` + `eps_e_perm` were the last two shocks added by the FR-BDF port P-C).
+> Both are STALE. Progression: endo 180→226→220 (2026-06-03)→**250** (2026-06-06); shocks
+> 53→59→61→**64**; params →**472**. The P3.6 retirement of the 3 aggregate factor-demand PAC blocks
+> net-reduced endo from the 226 peak; dwellings + the non-market employment leg (`ln_Q_nmk`, `dln_Q_nmk`,
+> `ln_N_nmk` + carve-out) + NEMIN then took it to 250.
 
 ---
 

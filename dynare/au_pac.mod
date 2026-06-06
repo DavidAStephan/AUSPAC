@@ -1,5 +1,37 @@
 // --+ options: stochastic,json=compute +--
 
+// === EXPECTATION REGIME (paper-revision Part B/C) ===========================================
+// REGIME selects how the 5 present-value objects (pv_yh, pv_r_lh_gap, pv_u_gap, pv_i, pv_i_uip)
+// form expectations. Set externally per run: dynare au_pac.mod -DREGIME=0/1/2.
+//   0 = VAR        : genuine VAR-based expectations (frozen-h on the esat_consumption belief VAR);
+//                    fully backward (no forward jumper) -> n_exp=0. THE PAPER BASELINE (FR-BDF/ECB-MC
+//                    convention: VAR-based for standard IRFs). h-vectors from aux/build_pv_var.m.
+//   1 = HYBRID     : the 5 PV objects are model-consistent forward jumpers (the current model). n_exp=5.
+//   2 = MCE        : same PV jumpers as hybrid PLUS model-consistent PAC blocks (wired in Part C).
+// Default = 1 (hybrid) so an un-flagged compile reproduces the existing model exactly.
+@#ifndef REGIME
+@#define REGIME = 1
+@#endif
+// Per-object control (each PV object: 0=VAR-based, 1=jumper). Default to the master REGIME, but each
+// can be overridden individually (e.g. dynare ... -DPVMODE_iuip=0) for the stability diagnostic that
+// isolates which feedback loop drives the pure-VAR instability. Mixed configs keep >=1 forward jumper,
+// so stoch_simul still solves them.
+@#ifndef PVMODE_yh
+@#define PVMODE_yh = REGIME
+@#endif
+@#ifndef PVMODE_ugap
+@#define PVMODE_ugap = REGIME
+@#endif
+@#ifndef PVMODE_i
+@#define PVMODE_i = REGIME
+@#endif
+@#ifndef PVMODE_iuip
+@#define PVMODE_iuip = REGIME
+@#endif
+@#ifndef PVMODE_rlh
+@#define PVMODE_rlh = REGIME
+@#endif
+
 var
 	b_F
 	b_G
@@ -1996,7 +2028,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	u_gap = -ln_n_level;
 
 	[blockname='',name='pv_u_gap']
+@#if PVMODE_ugap == 0
+	pv_u_gap = -0.067011473361*yhat_nm(-1) -0.010804449273*q_m_gap(-1) -0.008244820067*yhat_nmk_gap(-1) -0.044284506805*yhat_dw_gap(-1) +0.069136609766*i_gap(-1) -0.004546475242*pi_au_gap(-1) +0.259462424575*u_gap(-1) -0.062077667886*yhat_us(-1) -0.000016007949*piQ(-1) +0.000023946577*pi_m(-1) -0.000585273185*dln_pcom(-1);
+@#else
 	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
+@#endif
 
 	[blockname='',name='pi_w']
 	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + eps_w;
@@ -2024,10 +2060,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_c_star =  rho_c_star * dln_c_star(-1) + (1 - rho_c_star) * dln_c_star_bar;
 
 	[blockname='',name='pv_yh']
+@#if PVMODE_yh == 0
+	pv_yh = +0.061288404856*yhat_nm(-1) +0.009039324759*q_m_gap(-1) +0.002376192046*yhat_nmk_gap(-1) +0.042498223773*yhat_dw_gap(-1) -0.063478580006*i_gap(-1) +0.006581689541*pi_au_gap(-1) +0.074985672739*yhat_us(-1) +0.000019488639*piQ(-1) -0.000033319725*pi_m(-1) +0.000791807964*dln_pcom(-1);
+@#else
 	pv_yh =  (1 - beta_c) * yhat_au + beta_c * pv_yh(+1);
+@#endif
 
 	[blockname='',name='pv_r_lh_gap']
+@#if PVMODE_rlh == 0
+	// Option A (ECB-MC/FR-BDF-faithful): the real lending-rate gap is forecast via the real POLICY-rate
+	// gap (i_gap - pi_au_gap); the mortgage spread + term premium are held fixed (built outside the VAR).
+	pv_r_lh_gap = +0.006889238142*yhat_nm(-1) +0.001128539222*q_m_gap(-1) +0.000896014944*yhat_nmk_gap(-1) +0.003506456246*yhat_dw_gap(-1) +0.525652398095*i_gap(-1) -0.007327002405*pi_au_gap(-1) +0.005549186832*yhat_us(-1) -0.000177539695*piQ(-1) +0.000303539605*pi_m(-1) -0.002807794567*dln_pcom(-1);
+@#else
 	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
+@#endif
 
 	[blockname='',name='dln_c_star_bar']
 	// Round 6 (2026-05-20): - alpha_PAYG · Δtau_PAYG_gap — income-tax drag.
@@ -2081,7 +2127,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tp =  rho_tp * tp(-1) + (1 - rho_tp) * tp_ss + eps_tp;
 
 	[blockname='',name='pv_i']
+@#if PVMODE_i == 0
+	// long rate = anchor ibar (passes 1:1) + VAR-PV of the policy-rate gap i_gap
+	pv_i = +0.002326166691*yhat_nm(-1) +0.000377118328*q_m_gap(-1) +0.000291677878*yhat_nmk_gap(-1) +0.001392782289*yhat_dw_gap(-1) +0.401835936150*i_gap(-1) +0.007326928823*pi_au_gap(-1) +0.002054251220*yhat_us(-1) +1.000000000000*ibar(-1) +0.000024297849*piQ(-1) -0.000038088923*pi_m(-1) +0.000372077529*dln_pcom(-1);
+@#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
+@#endif
 
 	[blockname='',name='i_10y']
 	i_10y =  pv_i + tp + eps_10y;
@@ -2116,7 +2167,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	wacc =  w_COE * i_COE + w_LB_firms * i_LB_firms + w_BBB * i_BBB;
 
 	[blockname='',name='pv_i_uip']
+@#if PVMODE_iuip == 0
+	pv_i_uip = +0.042529832590*yhat_nm(-1) +0.007066814405*q_m_gap(-1) +0.005825410213*yhat_nmk_gap(-1) +0.017991742993*yhat_dw_gap(-1) +8.025212939469*i_gap(-1) +0.143332040721*pi_au_gap(-1) +0.030076400184*yhat_us(-1) +0.000362932507*piQ(-1) -0.000696788040*pi_m(-1) +0.006657991464*dln_pcom(-1);
+@#else
 	pv_i_uip =  (i_au - ibar) + beta_uip * pv_i_uip(+1);
+@#endif
 
 	[blockname='',name='s_gap']
 	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // P3.7: commodity-currency term (AUD appreciates with world commodity prices); see beta_s_tot
