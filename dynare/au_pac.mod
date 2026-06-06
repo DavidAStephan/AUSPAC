@@ -260,6 +260,7 @@ var
 	// --- P-C/P-D: FR-BDF FX-bearing price-level infrastructure ---
 	pcm_f_level
 	e_level
+	de_level
 	pcm_aud_level
 	p_oil_usd_level
 	p_oil_aud_level
@@ -2072,6 +2073,22 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='e_level']
 	e_level =  e_level(-1) + eps_e_perm + (s_gap - s_gap(-1));
 
+	// Phase-1 (ll->dd) Fix-C PPP-drift companion for the nominal AUD/USD rate.
+	// de_level = realized nominal FX growth = balanced-growth PPP drift (pi_ss_au - pi_ss_us,
+	// =0.125 %/q in the live percent scale; formed SYMBOLICALLY so it tracks the live params)
+	// + the stationary cyclical FX-growth term (s_gap - s_gap(-1)). REPORTING-ONLY: de_level is
+	// referenced by NO live equation, carries no (+1) lead and no shock of its own, and the
+	// e_level level law ABOVE is left byte-identical -> the drift never leaks into any accumulator,
+	// ECM difference, RER gap or jumper, so edim/max|eig|/monetary-IRF are unchanged (BK-neutral).
+	// de_level is a function of s_gap ONLY (never references e_level) and e_level never references
+	// de_level -> the pair is rank-non-deficient (no GOTCHA-2 info=30 collinearity). This is a NEW
+	// construction (NOT the scratch_levels prototype's e_level-derived-from-de_level coupled form,
+	// which dropped eps_e_perm); the prototype only corroborates that a stationary de_level companion
+	// solves at edim=5. The balanced-growth level is reported offline as e_level + (pi_ss_au-pi_ss_us)*t
+	// (see report_levels.m). Drift pass-through to deflator LEVELS is the deferred Phase-4 task.
+	[blockname='',name='de_level']
+	de_level =  (pi_ss_au - pi_ss_us) + (s_gap - s_gap(-1));
+
 	[blockname='',name='pcm_aud_level']
 	pcm_aud_level =  pcm_f_level + e_level;
 
@@ -2943,6 +2960,7 @@ steady_state_model;
     // P-C/P-D: FX-bearing price-level infrastructure (gap-model SS = 0, cf. p_M_level)
     pcm_f_level     = 0;
     e_level         = 0;
+    de_level        = pi_ss_au - pi_ss_us;   // Phase-1 PPP nominal-depreciation drift = 0.125 %/q (symbolic, percent-scaled)
     pcm_aud_level   = 0;
     p_oil_usd_level = 0;
     p_oil_aud_level = 0;
@@ -3294,4 +3312,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
