@@ -1102,8 +1102,17 @@ b0_x   =  0.3632;   // ECM speed (SA OLS, t=-4.4; was 0.2990 on Trend data)
 b1_x   =  0.0923;   // dln_x AR(1) (SA OLS, t=0.97; was 0.8673 on Trend data — see §6.13)
 b2_x   =  0.0220;   // yhat_us contemp (AU OLS, insig; wp1044 0.25)
 b3_x   = -0.3610;   // s_gap contemp (AU OLS, insig; wp1044 0.10)
-beta_x =  1.2;      // AU OLS gave ~0 (insig) — reverted to wp1044
-gamma_x =  0.4;     // AU OLS gave -9.5 (excessive magnitude) — reverted to wp1044
+// dl MIGRATION (Phase 3, 2026-06-06): impose the FR-BDF/ECB-MC THEORY unit elasticity of export
+// demand to foreign activity (was 1.2 wp1044; AU OLS ~0/-0.27 dead). NB this is a PARTIAL dl step:
+// AUSPAC exports are gap-form (target keys off the foreign output GAP yhat_us, a stationary AR(1)),
+// so there is no trending world-demand LEVEL to cointegrate to — a FULL ECB-MC dl exports block
+// (DE_OXTR cointegrating to trading-partner GDP) is BLOCKED on a trading-partner GDP level series the
+// repo lacks (data task). Partly mitigated already: resource exports track the trending mining-capacity
+// supply via dln_x_res = eta_xm*dln_Q_m. gamma_x kept calibrated (AU can't identify the RER elasticity:
+// OLS +10.4/-9.5, wrong-signed/excessive). Speed b0_x kept (SA-OLS identified, t=-4.4; beta scales a
+// stationary regressor so the EC speed is unaffected). See estimate_exports_trendbreaks.m.
+beta_x =  1.0;      // dl: THEORY unit foreign-demand elasticity IMPOSED (was 1.2 wp1044)
+gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (OLS +10.4 wrong-signed/excessive)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
 b1_m   =  0.7427;   // AR(1) (AU OLS; wp1044 0.23)

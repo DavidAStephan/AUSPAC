@@ -262,3 +262,27 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
 ---
 
 **Files this workplan touches (all absolute):** `/Users/davidstephan/Documents/AUSPAC/dynare/au_pac.mod` (hosts `:1549/1582/1613/1631/1637`; targets `:1555/1572/1585/1597/1530`; jumpers `:2034/2066/2075/2134/2173`; Taylor `:1711`; trends `:1915-1936/2045/2083/2102/2118`; `lambda_hyst` `:1334`; SS `:2564-2862`; REGIME/PVMODE `:3-33`); `/Users/davidstephan/Documents/AUSPAC/dynare/aux/build_pv_var.m` (`:11,54` — architecture-track locus); `/Users/davidstephan/Documents/AUSPAC/dynare/aux/aux_housing_inv.mod` (Phase-2 pilot); `/Users/davidstephan/Documents/AUSPAC/dynare/gen_var_irfs.m`, `check_bk.m`, `diag_eig_mode.m` (verification); `/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_exports_trendbreaks.m:30-58`, `estimate_trade_ecm_refit.m:52` (trend-break machinery); `/Users/davidstephan/Documents/AUSPAC/.scratch_refs/ecb_mc_equations.txt` (`:73/237/510/773/822/832` targets; `:62/234/445/495/730/771` growth-neutrality; `:112/305` var_expectation_model); `/Users/davidstephan/Documents/AUSPAC/references/wp736.pdf` p.138 (FR-BDF VAR-stability proof), `ecb-mc.pdf` pp.13-15; `/Users/davidstephan/Documents/AUSPAC/archive/PAC_GAP_VS_GROWTH_DESIGN.md:117-126` (verdict being revisited).
+---
+
+## EXECUTION LOG (2026-06-06)
+
+- **Phase 0 (falsification pilot) — DONE.** Faithful insulated belief VAR built + tested → does NOT cure
+  the pure-VAR blow-up (insulation ≠ amputation; cause is the VAR present-value coefficient magnitude).
+  Instability-cure motivation for `dl` is **killed**; `dl` proceeds on fidelity grounds only. Merged to
+  main (`faa4bb9`). Details: `PHASE0_FALSIFICATION_RESULTS.md`.
+- **Phase 3 imports — DONE.** Imposed theory unit demand elasticity `beta_m_ne 1.5→1.0`; re-estimated
+  dynamics by 2-step EG on the unit-elasticity cointegration (`b0=0.062` t=−2.24 right-signed, `b1=0.232`;
+  `gamma=−0.40` kept calibrated). BK `edim=5`/`max|eig|=1.08701`; monetary `yhat_au −0.064%→−0.039%`.
+  Merged to main (`46c6d6f`). Provenance: `data/pac_blocks/estimate_trade_imports_dl.m`.
+- **Phase 3 exports — PARTIAL + ⚠ WORKPLAN CORRECTION.** The per-block table assumed exports mirrored
+  imports, but **AUSPAC exports are GAP-FORM**: the target keys off the foreign output *gap* `yhat_us`
+  (a stationary AR(1)), so there is **no trending world-demand LEVEL to cointegrate to**. Confirmed no
+  trading-partner GDP level exists in the repo data (`trade_price_data.mat`/`estimation_data.mat` carry
+  only `yhat_us` and `x_vol`). So a FULL ECB-MC `dl` exports block (`DE_OXTR` ↔ trading-partner GDP) is
+  **BLOCKED on a trading-partner GDP level series (data task)**. Mitigant already present: resource
+  exports track the trending mining-capacity supply via `dln_x_res = eta_xm·dln_Q_m`. Applied the
+  defensible **partial** step: imposed the theory unit foreign-demand elasticity `beta_x 1.2→1.0` (kept
+  `gamma_x=0.4` calibrated — AU OLS +10.4 wrong-signed; speed `b0_x=0.363` already SA-identified). BK
+  `edim=5`/`max|eig|=1.08701`; foreign-demand `dln_x +0.45%→+0.38%` (−16%, the unit-elasticity effect),
+  `yhat_au +0.072%→+0.067%`. **Next for exports:** acquire export-weighted trading-partner GDP (OECD/RBA)
+  to build the level cointegration; until then exports remains gap-form with the theory elasticity.
