@@ -1359,10 +1359,18 @@ w_iad_e_ih  = 0.001;
 w_iad_e_g   = 0.009;
 w_iad_e_x   = 0.014;
 // Non-energy import ECM parameters (AU OLS Phase L2 2026-05-28; 95% of imports)
-beta_m_ne  =  1.50;     // AU OLS gave 0.073 (income elasticity dead) — reverted to wp1044
-gamma_m_ne = -0.40;     // AU OLS gave +23.4 (wrong sign + insig) — reverted to wp1044
-b0_m_ne    =  0.3090;   // SA OLS ECM speed, t=-4.6 (§6.13; was 0.1580 on Trend data)
-b1_m_ne    =  0.1845;   // dln_m AR(1) (SA OLS, t=1.87; was 0.7427 on Trend data — §6.13 bug fix). sqrt(b1)=0.43 → damped, no constraint needed.
+// dl MIGRATION (Phase 3, 2026-06-06): the imports LR target is now the FR-BDF/ECB-MC
+// THEORY cointegrating vector — UNIT income elasticity on domestic demand (the canonical
+// "long-run coef of 1 on the domestic-demand variable in the imports eqn"). beta IMPOSED;
+// only the dynamics (speed b0, AR b1) estimated. AU cannot identify the relative-price
+// elasticity (2-step EG gives gamma=+55.9, wrong-signed) -> gamma kept at the right-signed
+// wp1044 calibration. Provenance: data/pac_blocks/{estimate_trade_imports_dl.m,results_imports_dl.txt}.
+// (The secular import-penetration trend delta=1.04%/q is an estimation device to identify the
+//  speed on a stationary residual; the deviation-form model SS has imports tracking demand 1:1.)
+beta_m_ne  =  1.00;     // dl: THEORY unit demand elasticity IMPOSED (was 1.50 wp1044; AU OLS 0.073 dead)
+gamma_m_ne = -0.40;     // calibrated (wp1044): AU can't identify relative price (dl 2-step EG gamma=+55.9 wrong-signed)
+b0_m_ne    =  0.0618;   // dl: EC speed on the unit-elasticity demand cointegration (2-step EG, t=-2.24, right-signed; was 0.3090 on an HP-detrended target)
+b1_m_ne    =  0.2320;   // dln_m AR(1) (dl 2-step EG, t=2.54; was 0.1845)
 // Energy import ECM parameters (5% of imports — kept at wp1044 calibration; no AU split)
 beta_m_e   = 1.00;
 gamma_m_e  = -0.19;
