@@ -136,3 +136,30 @@ GVA-at-basic-prices=162, Taxes-less-subsidies=163, Stat-disc(P)=164, GDP=165.
 - abs_6345_wpi_by_industry_mining_total_original.csv (Mining + Total WPI, Original)
 - abs_6345_wpi_total_sa.csv                       (All-Industries WPI, SA; reference)
 - PHASE0_sector_labour_deflator_README.md         (this file)
+
+## ADDENDUM 2026-06-06 — non-market (O+P+Q) employment download (non-market-employment leg)
+
+For the non-market employment leg (NEXT_PROJECT_nonmarket_employment_and_peera_mining.md §2,
+roadmap #1) AUSPAC needed public-services employment, which was NOT in-repo (only mining B and
+TOTAL were pulled). Same `LABOUR_ACCT_Q` flow, same dimension order, divisions O+P+Q, SA:
+
+```
+# abs_labour_acct_q_nonmarket_OPQ_sa.csv  (M19 persons + M28 hours, O+P+Q, SA)
+https://data.api.abs.gov.au/rest/data/ABS,LABOUR_ACCT_Q/M19+M28.AUS.O+P+Q.20.Q?startPeriod=1994-Q1
+```
+- LABOURACCT_IND: `O` = Public administration & safety, `P` = Education & training,
+  `Q` = Health care & social assistance (the three non-market divisions).
+- Coverage: M19/M28 x {O,P,Q}, SA, n=127 each, 1994-Q3..2026-Q1. Non-market N_nmk = O+P+Q persons.
+- **Non-market PERSONS share of TOTAL employment = ~23% (1994) -> ~31% (2025), mean ~25%.** This is
+  MUCH larger than the VA share `w_qn_nmk`=0.185 (non-market services are labour-intensive). The
+  scoping doc sized the eventual `ln_n_level` carve-out weight `share_n_nmk`~=0.19 to the VA share —
+  that is WRONG for an EMPLOYMENT carve-out; use the persons share (~0.30).
+- Elasticity estimated by `data/pac_blocks/estimate_nmk_employment.py` ->
+  `results_nmk_employment.txt`: **n_q_nmk = +0.2538 (t=+2.93)** (CVM-SA O+P+Q GVA from
+  abs_5206_industry_gva.xlsx). The PEER-A Leontief unit-elastic prior (~1) is REJECTED as a SHORT-RUN
+  quarterly object (public hiring is budget-driven/smooth) — mirrors mining n_q_m=0.24. Written back
+  verbatim per the no-calibration rule. (The estimation reads O+P+Q GVA from source, like
+  estimate_nmk_gap.py, so adding q_nmk_lvl to supply_data_sector.mat is NOT required for the leg.)
+
+### Files added 2026-06-06
+- abs_labour_acct_q_nonmarket_OPQ_sa.csv          (O+P+Q employment+hours, SA; the new input)
