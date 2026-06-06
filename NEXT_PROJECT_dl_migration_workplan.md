@@ -411,3 +411,30 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   `ln_Q +0.36` (output grows with population) — the forward dwelling-stock anticipation the stationary gap target muted.
   Branch `dl-tier2-housing-trend-routeA`. **The full native trending target (`dd` h-vector + growth-neutrality) still
   needs the trend-level state ⇒ the deferred levels-SS (§4.1); Route A delivers the economic capability now.**
+
+- **Phase 5 §4.1 levels-SS — ASSESSED & CLOSED as counterproductive (NOT a "deferred TODO" — a deliberate non-goal).**
+  Inspected the `steady_state_model` (305 lines) + the ~30 I(1) accumulators. The model is a DELIBERATELY detrended
+  gap form: every real growth rate is 0 at SS (`dln_y_star=dln_tfp=dln_k=dln_n=0`; only nominal trends run at
+  inflation). A balanced-growth levels SS would set those nonzero, but then `ln_QN = ln_QN(-1) + dln_y_star` has NO
+  FIXED POINT — incompatible with `stoch_simul` unless the ENTIRE model is rewritten into ratio/detrended form with
+  Dynare's balanced-growth machinery. That is a full gap→levels rewrite that is **IRF-neutral** (the gap form already
+  IS the correctly-detrended balanced-growth representation — the cyclical IRFs, the deliverable, are identical),
+  high-risk, and exactly why the project chose gap-form and deferred this repeatedly. **Verdict: not worth doing**;
+  genuine levels output (if ever needed) is a re-trending REPORTING layer, not a model rewrite. This closes the §4.1
+  question with evidence (was "decision-gated/optional").
+
+- **Phase 5 CONSOLIDATION — dl end-state VALIDATED & SIGNED OFF (the migration's definition-of-done).** Ran the full
+  validation suite on consolidated `main`:
+  1. **BK** SATISFIED, `edim=5`, `max|eig|=1.08708`, `SS=0`.
+  2. **Q200 long-run neutrality** (`validate_wave1.m`): every real variable reverts to ≈0 by Q200 (`ln_Q −0.00003`,
+     `yhat_au −0.00001`, `ln_N −0.00001`, `ln_IH −0.00009`, `pi_au −0.00000`) — the consumption/employment/housing
+     target restructures introduced **NO permanent shift / hysteresis bug**.
+  3. **Belief-VAR self-consistency** (`verify_pac_chi_pv.m`): all 5 PAC PV operators convergent (`chi·max|eig(Φ)|<1`:
+     consumption 0.0094, employment 0.3406, housing 0.3085), operator mathematically exact (op-vs-geomsum ~1e-15),
+     production h-vectors from `pac.print` (bit-identical). The dl target restructures kept every companion stationary.
+  4. **All-shock IRF suite** regenerated (`regen_all_artifacts.m` / `extract_irf_numbers.m`) — sensible, no oscillation.
+
+  **dl-MIGRATION COMPLETE.** End-state = STABLE HYBRID-`dl` (every behavioral target theory/structural; AU stability
+  respected via calibrated elasticities where unit destabilises; monetary transmission preserved & slightly damped by
+  the firmer attractors; housing has forward dwelling-stock anticipation). The genuine remaining frontier (full native
+  trending PAC) is gated on a levels-SS that is itself a deliberate non-goal — so the migration is done.
