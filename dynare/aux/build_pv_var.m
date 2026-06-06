@@ -1,0 +1,79 @@
+% build_pv_var.m — compute VAR-based-expectation h-vectors for the 5 PV objects
+% (full VAR baseline, Option A / ECB-MC-faithful). Forms each PV object as a frozen-h
+% linear combination of the lagged esat_consumption belief-VAR state:
+%   pv^VAR_t = weight * e_flow' * (I - beta*Phi)^{-1} * Phi * state(-1)
+% where Phi is the production belief-VAR companion (same one the PAC blocks use).
+% Output: pv_var_hvectors.txt with ready-to-paste Dynare expressions. One-off; deletable.
+addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+dynare aux_consumption.mod nograph nolog
+
+% --- production belief-VAR matrices (Option A keeps these unchanged) ---
+[A0, A0star, AR, B] = get_companion_matrix('esat_consumption', 'var');
+names = M_.var.esat_consumption.list_of_variables_in_companion_var;
+names = cellfun(@(x) strtrim(char(x)), names, 'UniformOutput', false);
+k = numel(names);
+if ndims(AR) == 3, AR1 = AR(:,:,1); else, AR1 = AR; end   % VAR(1) AR matrix
+AR1 = AR1(1:k, 1:k);                                       % drop any constant augmentation
+if isempty(A0), A0 = eye(k); end
+A0 = A0(1:k, 1:k);
+Phi = A0 \ AR1;                                            % reduced-form transition (A0=I expected)
+fprintf('\nesat_consumption: %d vars, A0==I? %d, max|eig(Phi)|=%.4f\n', ...
+    k, isequal(round(A0,8), eye(k)), max(abs(eig(Phi))));
+if ~isempty(B), fprintf('VAR intercept max|B| = %.3e (expect ~0 for gap states)\n', max(abs(B(:)))); end
+fprintf('belief-VAR variables (%d): %s\n', k, strjoin(names, ', '));
+
+idx = @(nm) find(strcmp(names, nm), 1);
+
+% --- discount factors + yhat_au weights (verbatim from au_pac.mod) ---
+beta_c = 0.95; beta_w = 0.98; kappa_10 = 0.97; beta_uip = 0.92;
+w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
+
+% Anchors (near-unit-root level states) are forecast OUT of the GAP PV and passed
+% through 1:1, so each pv object's SS matches its jumper (pv_i->i_ss, gaps->0).
+anchors = {'ibar','pibar_au','pibar_us'};
+ai = cellfun(idx, anchors);
+
+% --- per-object: name, discount, weight, GAP flow selector, explicit anchor passthrough ---
+sel = @(pairs) build_sel(pairs, idx, k);
+objs = {
+ 'pv_yh',       beta_c,   (1-beta_c),  sel({'yhat_nm',w_qn_nm; 'q_m_gap',w_qn_m; 'yhat_nmk_gap',w_qn_nmk; 'yhat_dw_gap',w_qn_dw}), '';
+ 'pv_u_gap',    beta_w,   (1-beta_w),  sel({'u_gap',1}),                          '';
+ 'pv_i',        kappa_10, (1-kappa_10),sel({'i_gap',1}),                          'ibar';   % long rate: anchor passes 1:1
+ 'pv_i_uip',    beta_uip, 1.0,         sel({'i_gap',1}),                          '';       % weight 1
+ 'pv_r_lh_gap', beta_c,   (1-beta_c),  sel({'i_gap',1; 'pi_au_gap',-1}),          '';       % Option A: real POLICY-rate gap
+};
+
+% SS state: gaps=0, anchors at SS (only needed to confirm SS; gaps drop out)
+fid = fopen('pv_var_hvectors.txt','w');
+fprintf(fid, 'VAR-based-expectation h-vectors for the 5 PV objects (full VAR baseline, Option A / ECB-MC-faithful).\n');
+fprintf(fid, 'pv^VAR_t = weight*e_gapflow''*(I-beta*Phi)^{-1}*Phi*state(-1) [+ anchor(-1)], esat_consumption companion.\n');
+fprintf(fid, 'Anchors (ibar,pibar) forecast out of the gap PV and passed 1:1 so SS matches the jumper (pv_i->i_ss,\n');
+fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Belief-VAR companion UNCHANGED -> no h_pac regen.\n\n');
+for o = 1:size(objs,1)
+    nm = objs{o,1}; beta = objs{o,2}; wt = objs{o,3}; e_flow = objs{o,4}; anch = objs{o,5};
+    h = wt * (e_flow' / (eye(k) - beta*Phi)) * Phi;     % 1 x k row
+    h(ai) = 0;                                          % zero anchor loadings (forecast out)
+    if ~isempty(anch), h(idx(anch)) = h(idx(anch)) + 1; end   % pass anchor through 1:1
+    terms = {};
+    for j = 1:k
+        if abs(h(j)) > 1e-12
+            terms{end+1} = sprintf('%+0.12f*%s(-1)', h(j), names{j}); %#ok<AGROW>
+        end
+    end
+    expr = sprintf('%s_var = %s;', nm, strjoin(terms, ' '));
+    fprintf(fid, '// %s : beta=%.2f weight=%.4f anchor=%s  (%d terms)\n%s\n\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), expr);
+    fprintf('  %-12s beta=%.2f wt=%.4f anchor=%-5s -> %d terms, ||h||=%.4f\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), norm(h));
+end
+fclose(fid);
+fprintf('\nwrote dynare/aux/pv_var_hvectors.txt\n');
+
+function r = ternary(c,a,b), if c, r=a; else, r=b; end, end
+
+function s = build_sel(pairs, idx, k)
+    s = zeros(k,1);
+    for r = 1:size(pairs,1)
+        i = idx(pairs{r,1});
+        if isempty(i), error('flow variable not in companion: %s', pairs{r,1}); end
+        s(i) = pairs{r,2};
+    end
+end
