@@ -303,6 +303,9 @@ parameters
 	alpha_c_r
 	alpha_i
 	alpha_k
+	// --- Phase-0 (ll->dd levels conversion) balanced-growth trend rates, %/quarter. ---
+	// Declared+assigned but UNUSED by any equation in Phase 0 (BK-neutral scaffold).
+	g_tfp g_pop g_prod g_y
 	w_qn_m
 	w_qn_nm
 	w_qn_nmk
@@ -1012,6 +1015,20 @@ pi_ss_us = 0.5;
 lambda_dom = 0.399;
 omega_pQ = 0.46;
 alpha_k = 0.45;
+// === Phase-0 balanced-growth trend rates (ll->dd conversion scaffold) ====================
+// Units: PERCENT per quarter (live model scale: pi_ss_au=0.625, i_ss=1.0491 are %/q, NOT
+// decimal). The workplan's decimal figures (g_y~0.0075 etc.) are 100x too small for live.
+// Master Harrod-neutral rate g_y = g_tfp/(1-alpha_k) + g_pop. g_prod/g_y are written as
+// expressions so the BGP identity is self-checking against alpha_k (=0.45, assigned above).
+//   g_tfp =0.22 %/q (0.88%/yr) ; g_pop =0.35 %/q (1.40%/yr, AU data) ;
+//   g_prod=0.40 %/q (1.60%/yr) ; g_y   =0.75 %/q (3.00%/yr).
+// PHASE-0 INVARIANT: these must NOT appear on the RHS of any model-block equation yet -> the
+// compiled model is bit-identical, so check_bk.m must still give edim=5/max|eig|=1.08708.
+g_tfp  = 0.22;
+g_pop  = 0.35;
+g_prod = g_tfp/(1-alpha_k);   // = 0.22/0.55 = 0.40
+g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
+// ========================================================================================
 rho_tfp = 0.95;
 rho_pcom = 0.42;
 // b4_x (commodity->export channel) RETIRED in P3.3: superseded by dln_x_res = eta_xm*dln_Q_m
