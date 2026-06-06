@@ -951,24 +951,28 @@ h_pac_ib_nm_var_q_m_gap_lag_1 = -0.0000255474912237;
 h_pac_ib_nm_var_yhat_nmk_gap_lag_1 = -0.0000239108196808;
 h_pac_ib_nm_var_yhat_dw_gap_lag_1 = -0.0000391664762684;
 h_pac_ib_nm_var_yhat_us_lag_1 = 0.0162308872587825;
-h_pac_n_nm_constant = -0.0000208214027111;
-h_pac_n_nm_var_dln_pcom_lag_1 = 0.0004778338977096;
-h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.5363704552150810;
-h_pac_n_nm_var_i_gap_lag_1 = -0.0196302243881537;
-h_pac_n_nm_var_ibar_lag_1 = 0.0000000000000000;
+// dl MIGRATION (Phase 4 §2.4, 2026-06-06): h_pac_n_nm regenerated from aux_employment_nm.mod after the
+// trend-labour-FOC target restructure (unit output elasticity a_n_y=0.257; cyclical proxies a_n_i/a_n_pi/a_n_u
+// dropped). Consistency checks: dln_pop_bar loading + n_hat self-loading UNCHANGED (a_n_pop, rho_n_aux fixed);
+// u_gap loading -> exactly 0 (no path into n_hat once the direct loading is dropped); yhat_nm scaled ~2.7x.
+h_pac_n_nm_constant = -2.078054348689803e-06;
+h_pac_n_nm_var_dln_pcom_lag_1 = 9.654791625959029e-05;
+h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.536370455215081;
+h_pac_n_nm_var_i_gap_lag_1 = -0.007831523628134633;
+h_pac_n_nm_var_ibar_lag_1 = 0;
 h_pac_n_nm_var_n_hat_lag_1 = 0.1698161673861558;
-h_pac_n_nm_var_piQ_lag_1 = 0.0000126483062397;
-h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0177459588134630;
-h_pac_n_nm_var_pi_m_lag_1 = -0.0000589989956275;
-h_pac_n_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_pibar_au_lag_1 = 0.0000796649337255;
-h_pac_n_nm_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_u_gap_lag_1 = -0.0154940038706567;
-h_pac_n_nm_var_yhat_nm_lag_1 = 0.0398692041395664;
-h_pac_n_nm_var_q_m_gap_lag_1 = 0.0001219988999917;
-h_pac_n_nm_var_yhat_nmk_gap_lag_1 = 0.0001563151665670;
-h_pac_n_nm_var_yhat_dw_gap_lag_1 = 0.0001074972448888;
-h_pac_n_nm_var_yhat_us_lag_1 = 0.0081751939132512;
+h_pac_n_nm_var_piQ_lag_1 = 2.234392509693546e-06;
+h_pac_n_nm_var_pi_au_gap_lag_1 = 0.005164529883651498;
+h_pac_n_nm_var_pi_m_lag_1 = -1.241621430935305e-05;
+h_pac_n_nm_var_pi_us_gap_lag_1 = 0;
+h_pac_n_nm_var_pibar_au_lag_1 = 1.350670875756317e-05;
+h_pac_n_nm_var_pibar_us_lag_1 = 0;
+h_pac_n_nm_var_u_gap_lag_1 = 0;
+h_pac_n_nm_var_yhat_nm_lag_1 = 0.1071616727103191;
+h_pac_n_nm_var_q_m_gap_lag_1 = -1.55626641065197e-05;
+h_pac_n_nm_var_yhat_nmk_gap_lag_1 = -2.071631662692808e-05;
+h_pac_n_nm_var_yhat_dw_gap_lag_1 = -1.289966134186721e-05;
+h_pac_n_nm_var_yhat_us_lag_1 = 0.02220522272866675;
 // P3.7 audit #10 (2026-06-02): sigma_nm is now SECTOR-ESTIMATED, not the aggregate fallback. The
 // earlier non-mining labour-FOC gate-failed (sigma~0.12, DW=0.32) and fell back to sigma_ces=0.5366 —
 // but that was a DEFLATOR ARTIFACT: the FOC slope regressor used the aggregate GDP IPD, which carries
@@ -3053,11 +3057,16 @@ a_pQ_u       = -0.021;   // posterior 90% CI [-0.069, 0.027]; was 0
 // a_pQ_w already overridden at line 1425 to AU posterior 0.4367.
 
 // Employment PAC auxiliary (calibration.inc:317-322)
+// dl MIGRATION (Phase 4 §2.4, 2026-06-06): STRUCTURAL trend-labour-FOC target (FR-BDF DE_OLNN) — desired
+// employment tracks output (UNIT long-run elasticity, theory) + demographic trend; the three reduced-form
+// cyclical proxies (i_gap/pi_au_gap/u_gap) are dropped. Level labour-FOC DW=0.32 (no coint) => IMPOSE.
+// Synced to the belief aux_employment_nm.mod var_n; h_pac_n_nm regenerated. b0_n=0.4798 (strong) kept.
+//   a_n_y = (1-rho_n_aux)*1.0 = 0.257 (unit output elasticity; was 0.094 reduced-form); a_n_pop=1.0 kept.
 rho_n_aux    =  0.743;   // posterior 90% CI [0.669, 0.817]; was 0.67
-a_n_y        =  0.094;   // posterior 90% CI [0.036, 0.152]; was 0.12
-a_n_i        = -0.031;   // posterior 90% CI [-0.080, 0.018]; was -0.03
-a_n_pi       =  0.057;   // posterior 90% CI [0.013, 0.100]; was 0.05
-a_n_u        = -0.029;   // posterior 90% CI [-0.076, 0.019]; was -0.04
+a_n_y        =  0.257;   // dl: (1-rho_n_aux)*1.0 — UNIT output elasticity (theory; was 0.094 reduced-form)
+a_n_i        =  0.0;     // dl: drop reduced-form interest-gap loading from the labour-FOC target (was -0.031)
+a_n_pi       =  0.0;     // dl: drop reduced-form inflation-gap loading (was 0.057)
+a_n_u        =  0.0;     // dl: drop reduced-form unemployment loading (tautological w/ u_gap=-ln_n; was -0.029)
 
 // Household income-output ratio auxiliary (calibration.inc:324-328)
 rho_yh_aux   =  0.93;    // AU smoother (s.e. 0.002); was 0.6
