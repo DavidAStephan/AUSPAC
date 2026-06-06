@@ -284,5 +284,15 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   defensible **partial** step: imposed the theory unit foreign-demand elasticity `beta_x 1.2→1.0` (kept
   `gamma_x=0.4` calibrated — AU OLS +10.4 wrong-signed; speed `b0_x=0.363` already SA-identified). BK
   `edim=5`/`max|eig|=1.08701`; foreign-demand `dln_x +0.45%→+0.38%` (−16%, the unit-elasticity effect),
-  `yhat_au +0.072%→+0.067%`. **Next for exports:** acquire export-weighted trading-partner GDP (OECD/RBA)
-  to build the level cointegration; until then exports remains gap-form with the theory elasticity.
+  `yhat_au +0.072%→+0.067%`.
+- **Phase 3 exports FULL dl — investigated with US GDP (FRED GDPC1).** Built the genuine level cointegration
+  (AU export volume ↔ US real GDP, unit elasticity imposed, 2-step EG + capacity trend; `estimate_trade_
+  exports_dl.m`). **Unit elasticity CONFIRMED** (EC term `z(-1)` t=−2.02, right-signed) — `beta_x=1.0` is now
+  data-confirmed, not merely imposed. **Finding:** the genuine LR cointegration speed `b0_x=0.051` (residual
+  AR 0.93) is **too slow for the cyclical model** — it couples the export gap to a pre-existing near-unit-root
+  mode (`stable|eig|=0.993`) and flips the monetary IRF wrong-signed (`yhat_au +0.24%@Q21`). So the model keeps
+  the SA-identified cyclical reversion speed `b0_x=0.363` (calibrate the dynamics where the LR speed breaks the
+  model). Net model change vs the partial step: **none** (params identical; comment/evidence only). Lesson for
+  the migration: where the genuine cointegration is slow (residual AR≈0.9), the LR speed is unusable in the
+  cyclical model and the dynamics must be calibrated — the theory *target* is the durable `dl` win, the *speed*
+  often isn't. (Resource exports separately track trending mining capacity via `dln_x_res`.)
