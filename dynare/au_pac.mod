@@ -861,23 +861,23 @@ b3_ih = 0.2322;
 // === PAC ih block policy function (regenerated 2026-05-28 from aux/aux_housing_inv.mod) ===
 // Re-verified 2026-05-30: re-ran pac.print() on the post-SA-fix aux_housing_inv.mod;
 // h_pac vector BIT-IDENTICAL (max|diff|=0) — invariant to the b0_ih/b1_ih SA-fix changes.
-h_pac_ih_constant = 0.0000018887160814;
-h_pac_ih_var_dln_pcom_lag_1 = 0.0004261789263313;
-h_pac_ih_var_i_gap_lag_1 = -0.1022502469207525;
+h_pac_ih_constant = 0.0000055183682478;
+h_pac_ih_var_dln_pcom_lag_1 = 0.0008696958312;
+h_pac_ih_var_i_gap_lag_1 = -0.0548074342332;
 h_pac_ih_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_ih_var_ih_hat_lag_1 = 0.2929624107599776;
-h_pac_ih_var_piQ_lag_1 = 0.0000068233104860;
-h_pac_ih_var_pi_au_gap_lag_1 = 0.0210413588886084;
-h_pac_ih_var_pi_m_lag_1 = -0.0000492566138715;
+h_pac_ih_var_ih_hat_lag_1 = 0.2929624107600;
+h_pac_ih_var_piQ_lag_1 = 0.0000123187421;
+h_pac_ih_var_pi_au_gap_lag_1 = 0.0412291255673;
+h_pac_ih_var_pi_m_lag_1 = -0.0000917918626;
 h_pac_ih_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_pibar_au_lag_1 = 0.0000394113576553;
+h_pac_ih_var_pibar_au_lag_1 = 0.0000706437313;
 h_pac_ih_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_ih_var_u_gap_lag_1 = 0.0026614020587275;
-h_pac_ih_var_yhat_nm_lag_1 = 0.0354086531412826;
-h_pac_ih_var_q_m_gap_lag_1 = 0.0067010695737577;
-h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0083886082792449;
-h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0059384278829581;
-h_pac_ih_var_yhat_us_lag_1 = 0.0029148694073715;
+h_pac_ih_var_u_gap_lag_1 = 0.0000000000000000;
+h_pac_ih_var_yhat_nm_lag_1 = 0.1105811999100;
+h_pac_ih_var_q_m_gap_lag_1 = 0.0209357923619;
+h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0262652561325;
+h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0185167929156;
+h_pac_ih_var_yhat_us_lag_1 = 0.0089637254792;
 rho_ih_aux = 0.71;
 a_n_i = -0.03;
 a_n_pi = 0.05;
@@ -3073,10 +3073,14 @@ a_rKB_i      =  0.242;   // posterior 90% CI [0.057, 0.428]; was 0.24
 
 // Housing-investment PAC auxiliary (calibration.inc:348-353)
 rho_ih_aux   =  0.699;   // posterior 90% CI [0.600, 0.797]; was 0.71
-a_ih_y       =  0.097;   // posterior 90% CI [0.016, 0.178]; was 0.08
-a_ih_i       = -0.152;   // posterior 90% CI [-0.276, -0.029]; was -0.08
-a_ih_pi      =  0.042;   // posterior 90% CI [-0.007, 0.092]; was 0.05
-a_ih_u       =  0.004;   // posterior 90% CI [-0.045, 0.053]; was -0.03
+// dl MIGRATION (Phase 4, 2026-06-06): STRUCTURAL housing target (D1 template / FR-BDF flexible accelerator
+// wp1044 Eq 67): ih_hat = rho*ih_hat(-1) + (1-rho)*(1.0*income - sigma_h*(i_gap-pi_au_gap)), sigma_h=0.26
+// (AU-identified user-cost/income ratio, results_housing_investment_structural.txt). a_ih_i=-a_ih_pi makes
+// the user cost the REAL policy-rate gap. h_pac_ih regenerated from aux_housing_inv.mod (proven D1 pipeline).
+a_ih_y       =  0.3010;  // dl: (1-rho_ih_aux)*1.0 — UNIT income elasticity (theory; was 0.097 reduced-form)
+a_ih_i       = -0.0783;  // dl: -(1-rho)*sigma_h, sigma_h=0.26 real user cost (was -0.152)
+a_ih_pi      =  0.0783;  // dl: +(1-rho)*sigma_h (a_ih_i=-a_ih_pi => real rate i_gap-pi_au_gap; was 0.042)
+a_ih_u       =  0.0;     // dl: drop reduced-form unemployment loading (was 0.004)
 
 // ====================================================================
 // Round 1.1 (2026-05-18): HICP-style headline-decomposition reporting
