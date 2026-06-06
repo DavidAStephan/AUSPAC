@@ -2173,7 +2173,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// lambda_hyst gates the transitory output-gap term (same reporting-trend neutrality as ln_IH):
 	// integrating kappa_ib_y*yhat_au into ln_IB_star permanently shifted reported ln_IB after a
 	// temporary shock. With lambda_hyst=0 only the neutral user-cost difference remains; ln_IB reverts.
-	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au - sigma_ces * dln_uc_k;
+	// dl-reconcile (2026-06-06): the reported-trend user-cost term now uses the SINGLE live D1
+	// capital-FOC objects — sigma_nm and the live user-cost gap rKB_hat — instead of the legacy
+	// sigma_ces*dln_uc_k chain, so the reported ln_IB trend is consistent with the live PAC target
+	// ib_hat = yhat_nm - sigma_nm*rKB_hat (au_pac.mod:1646). This is the growth of that desired level's
+	// user-cost component: -sigma_nm*Δ(rKB_hat). Since rKB_hat is a mean-zero AR(1) gap, ln_IB_star
+	// telescopes back to zero after a transitory shock (no spurious permanent level shift). The
+	// legacy uc_k/dln_uc_k objects are RETAINED (they feed the live non-market VA price pQ_level_nm,
+	// au_pac.mod:1687, gamma_uck_nm*dln_uc_k) but no longer drive the reported investment trend.
+	// This chain (dln_ib_star_bar -> dln_ib_star/ln_IB_star -> ib_gap/ln_IB) is reporting-only:
+	// ln_IB appears only in the stoch_simul output list, ib_gap only in its own accumulation; neither
+	// feeds any behavioral equation, so the core IRFs are bit-identical to the pre-reconcile baseline.
+	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au - sigma_nm * (rKB_hat - rKB_hat(-1));
 
 	[blockname='',name='ib_gap']
 	ib_gap =  ib_gap(-1) + dln_ib_star - dln_ib;
