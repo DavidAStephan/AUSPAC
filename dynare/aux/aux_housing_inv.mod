@@ -57,9 +57,15 @@ beta_pc_m       = -0.0042;
 rho_u_gap       =  0.946;
 okun_coeff      = -0.13;
 
-// Aux regression coefficients (Phase W posteriors)
-rho_ih_aux      = 0.699;        a_ih_y          = 0.097;        a_ih_i          = -0.152;
-a_ih_pi         = 0.042;        a_ih_u          = 0.004;
+// dl MIGRATION (Phase 4, 2026-06-06): STRUCTURAL housing target (D1 template / FR-BDF flexible
+// accelerator wp1044 Eq 67): ih_hat = rho*ih_hat(-1) + (1-rho)*(1.0*income - sigma_h*real-user-cost),
+// sigma_h=0.26 (the AU-identified user-cost/income elasticity ratio, results_housing_investment_
+// structural.txt). Encoded via the existing slots: a_ih_y=(1-rho)*1.0 (UNIT income elasticity, theory),
+// a_ih_i=-(1-rho)*sigma_h and a_ih_pi=+(1-rho)*sigma_h (so a_ih_i=-a_ih_pi => real rate i_gap-pi_au_gap),
+// a_ih_u=0 (drop the reduced-form unemployment loading). Tobin-Q stays in the host (b_ph_ih). h_pac_ih
+// regenerated from this companion (the proven D1 pipeline).
+rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.0783;
+a_ih_pi         = 0.0783;       a_ih_u          = 0.0;
 
 // AR(1) reduced forms
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;

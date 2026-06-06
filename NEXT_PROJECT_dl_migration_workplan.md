@@ -296,3 +296,17 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   the migration: where the genuine cointegration is slow (residual AR≈0.9), the LR speed is unusable in the
   cyclical model and the dynamics must be calibrated — the theory *target* is the durable `dl` win, the *speed*
   often isn't. (Resource exports separately track trending mining capacity via `dln_x_res`.)
+- **Phase 4 housing — DONE (D1-style structural target; full trending dl deferred).** Housing is a PAC block
+  whose belief companion must be stationary, so the genuine *trending* desired-dwelling-stock target needs
+  native `trend_component_model` + `growth=` and stays **deferred to a synthetic-data pilot** (PAC_GAP_VS_GROWTH
+  §5). Did the feasible D1-style step: replaced the reduced-form AR(1) `ih_hat` with the FR-BDF flexible
+  accelerator `ih_hat = ρ·ih_hat(-1) + (1−ρ)·(1.0·income − σ_h·(i_gap−pi_au_gap))`, σ_h=0.26 (AU-identified
+  user-cost/income ratio), unit income elasticity (theory), real-rate user cost (`a_ih_i=−a_ih_pi`), dropped
+  unemployment. AU structural estimation is wrong-signed (income `a_y=−0.81`, user-cost `a_uc=+0.21`) →
+  theory-calibrated. **h_pac_ih REGENERATED** via the proven D1 offline pipeline (17 literals re-pasted).
+  Tobin-Q kept in the host (adding to the target needs a belief-companion expansion — follow-up). BK
+  `edim=5`/`max|eig|=1.08701`; monetary `yhat_au −0.039%` (unchanged, housing ~6% of GDP), `dln_ih −0.075%`
+  (baseline −0.098%; structural target active), all right-signed. Gain is **fidelity** (theory-consistent
+  target), not magnitude — and it lays the groundwork for the eventual trending-target pilot.
+
+### Net so far (merged to main): imports (full dl, clean win) · exports (target confirmed via US GDP; LR speed too slow → stable speed kept) · housing (D1-style structural target). Cross-block lesson: the theory **target** is the durable, often data-confirmable `dl` win; the cointegration **speed** is frequently too slow on AU data (residual AR≈0.9) and must be calibrated. Deferred/remaining: housing trending-target pilot (native machinery), deflator ECMs (already dl-style), consumption/employment (low priority, already estimate well / impose).
