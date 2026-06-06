@@ -375,3 +375,21 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   was already realised in the host (the `pv_r_lh_gap` real-rate jumper, t=−3.57); this hardens the **target** to the
   ECB-Base form. Branch `dl-phase4-consumption`. **Lesson:** the AU cyclical model cannot carry a unit
   consumption-permanent-income elasticity — the structural target is the durable win, the elasticity is calibrated.
+
+- **Tier-2 §3.1 housing-trending — SYNTHETIC PILOT PASSED (Step 2A done); live wiring (2B–2D) scoped & decision-gated.**
+  USER DECISION: proceed with the synthetic-first pilot. Built a minimal VECM (`dynare/scratch_pilot/pilot.mod`):
+  `kstar` an I(1) random-walk-with-drift TREND (the desired-stock PAC target), `kbel` a belief EC cointegrated with
+  it, host `k` error-corrects to `kstar`. Dynare 7.0 `trend_component_model` + `pac_model(growth=)` **works** and
+  generated the growth-neutrality coefficient `pac_k_pac_growth_neutrality_correction = 0.018344` (finite ⇒
+  `kind='dd'` auto-inferred, NOT the `ll` NaN) + the h-vector `h_pac_k_var_kstar_lag_1 = 0.7817`. The host expansion
+  is `…EC + AR + Σh·states + growth_neutrality_correction*g_pop` — the forward-anticipation drift the stationary gap
+  lacks. Syntax gotchas learned & documented (`PILOT_FINDINGS.md`): `pac_expectation(NAME)`; the host must NOT be in
+  the `trend_component_model` eqtags; `targets`=I(1) random-walk trends, non-targets must be diff-form EC with each
+  lagged level a separate additive term; the host needs ≥1 AR lag (`a2alpha` needs ≥2 PAC params).
+  **LIVE-WIRING BARRIER (the genuine 1–2 session task):** the machinery is proven, but mapping it onto AUSPAC's
+  deviation-form (all-stationary-gaps, analytic `SS=0`) architecture requires I(1) trend infrastructure (a
+  population/permanent-income LEVEL trend — AUSPAC has only `dln_pop_bar`, a stationary growth GAP) that breaks the
+  `SS=0` invariant and adds a unit root the BK gate must accommodate; it couples to the DEFERRED §4.1 levels-SS.
+  Route A (offline-paste): add the `growth_neutrality_correction*dln_pop_bar` forward-anticipation term to the live
+  host (capability within deviation form) then map the trend-state h-loadings — the de-risked continuation the pilot
+  enables. **Decision-gated** for the user before committing to the architectural change.
