@@ -356,4 +356,22 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   Monetary `yhat_au −0.0386%→−0.0397%` (right-signed, small); employment feeds back broadly (`u_gap=−ln_n`) but
   every flow change <0.01pp — the predicted **fidelity, not magnitude** outcome. Imposing unit elasticity did NOT
   destabilise (the `u_gap` resonance concern was manageable; no fallback to the identified 0.366 needed). Branch
-  `dl-phase4-employment`.
+  `dl-phase4-employment`. Merged to main.
+
+- **Tier-1 §2.3 consumption — DONE (ECB-BASE structural form; unit elasticity broke BK → calibrated fallback).**
+  USER DECISION: "follow the approach of ECB-Base but maintain the ability to fall back if it explodes." Converted
+  the reduced-form AR(1) `c_hat` to the ECB-MC `DE_HH_OCOR` / Ando-Modigliani PIH form: desired consumption tracks
+  **permanent income** (`yh_ratio_hat`, the human-resources analogue) minus the **real user cost** (`i_gap−pi_au_gap`,
+  made symmetric `a_c_i=−a_c_pi=−0.043`), keeping the tax/transfer disposable-income channel (`a_c_PAYG`, the
+  `DE_HH_DIRT` analogue), and **dropping** the reduced-form current-income (`a_c_y`) and unemployment (`a_c_u`)
+  proxies from the target. The ECB-Base **UNIT** permanent-income elasticity `(1−rho_c_aux)·1.0=0.419` **BROKE
+  Blanchard-Kahn** (`edim 5→7`, decision rule unsolved) — `yh_ratio_hat` is a strongly-amplifying object (output
+  gain ~1.71), so a unit loading creates an explosive ~1.7 consumption-output multiplier on the 55%-of-GDP block.
+  **Fell back** (per the user mandate + the export-block lesson): kept the structural FORM but **calibrated** the
+  income elasticity to the AU-identified `a_c_yh=0.10`. Result STABLE: BK `edim=5`/`max|eig|=1.08708`/SS=0; strong
+  speed `b0_c=0.2307` (t=2.98) kept; `h_pac_c` regenerated (`c_hat`/`tau_PAYG`/`yh_ratio_hat` loadings bit-identical
+  since those params unchanged). Monetary `yhat_au −0.0397%→−0.0370%` (shallower: dropping the current-income/u_gap
+  proxies lowers the consumption multiplier; right-signed, all flow changes <0.01pp). The structural PIH transmission
+  was already realised in the host (the `pv_r_lh_gap` real-rate jumper, t=−3.57); this hardens the **target** to the
+  ECB-Base form. Branch `dl-phase4-consumption`. **Lesson:** the AU cyclical model cannot carry a unit
+  consumption-permanent-income elasticity — the structural target is the durable win, the elasticity is calibrated.

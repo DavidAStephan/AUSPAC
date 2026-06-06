@@ -62,9 +62,22 @@ rho_u_gap       =  0.946;
 okun_coeff      = -0.13;
 
 // Aux regression coefficients (L2 / Phase B posterior — already in production)
+// dl MIGRATION (Phase 4 §2.3, 2026-06-06): ECB-BASE structural consumption target (ECB-MC DE_HH_OCOR /
+// Ando-Modigliani PIH): desired consumption tracks PERMANENT INCOME (the human-resources analogue,
+// yh_ratio_hat) minus the REAL user cost (i_gap-pi_au_gap), keeping the tax/transfer disposable-income
+// channel (a_c_PAYG, the DE_HH_DIRT analogue), and dropping the reduced-form current-income/unemployment
+// proxies. Encoded via the existing slots:
+//   a_c_i = -0.043, a_c_pi = +0.043 (a_c_i=-a_c_pi => real rate; rate sensitivity = identified -0.043 kept).
+//   a_c_y = 0 (drop current income; PIH tracks permanent — HtM current-income is in the host b_HtM).
+//   a_c_u = 0 (drop reduced-form unemployment). Strong speed b0_c=0.2307 kept. h_pac_c regenerated here.
+//   a_c_yh = 0.10 (income elasticity CALIBRATED to the AU-identified value): the ECB-Base UNIT elasticity
+//   (1-rho)*1.0=0.419 BREAKS Blanchard-Kahn (edim 5->7) — yh_ratio_hat is a strongly-amplifying object
+//   (output gain ~1.71), so a unit loading gives an explosive ~1.7 consumption-output multiplier on the
+//   55%-of-GDP block. The cyclical model admits the structural FORM but requires the magnitude calibrated
+//   (the export-block lesson: genuine target, calibrated speed/elasticity where the cyclical model resists).
 rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
-rho_c_aux       =  0.581;       a_c_y           = 0.058;        a_c_i           = -0.043;
-a_c_pi          =  0.010;       a_c_u           = -0.036;       a_c_yh          =  0.10;
+rho_c_aux       =  0.581;       a_c_y           = 0.0;          a_c_i           = -0.043;
+a_c_pi          =  0.043;       a_c_u           = 0.0;          a_c_yh          =  0.10;
 
 // AR(1) reduced forms for VAR (agents' beliefs)
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
