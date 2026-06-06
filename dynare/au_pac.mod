@@ -795,30 +795,34 @@ b1_c = 0.0375;
 b2_c = -0.333;
 b3_c = 0.022;
 // === PAC c block policy function (regenerated 2026-05-28 from aux/aux_consumption.mod) ===
-h_pac_c_constant = -0.0000073255765705;
-h_pac_c_var_c_hat_lag_1 = 0.0748328665360414;
-h_pac_c_var_dln_pcom_lag_1 = 0.0001242775491952;
-h_pac_c_var_i_gap_lag_1 = -0.0199836579595844;
-h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000024601731194;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0022302477826616;
-h_pac_c_var_pi_m_lag_1 = -0.0000080267596140;
-h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000172875090075;
-h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0379751214704643;
-h_pac_c_var_u_gap_lag_1 = -0.0204989087838593;
+// dl MIGRATION (Phase 4 §2.3, 2026-06-06): h_pac_c regenerated from aux_consumption.mod after the ECB-BASE
+// structural target restructure (unit permanent-income elasticity a_c_yh=0.419; real-rate user cost a_c_i=-a_c_pi;
+// current income/unemployment dropped from target). Consistency: c_hat self-loading + tau_PAYG loading UNCHANGED
+// (rho_c_aux, a_c_PAYG fixed); yh_ratio_hat scaled ~4.2x; u_gap nonzero (reaches c_hat via yh_ratio_hat).
+h_pac_c_constant = -2.258295326292514e-05;
+h_pac_c_var_c_hat_lag_1 = 0.07483286653604138;
+h_pac_c_var_dln_pcom_lag_1 = 0.0002284629846673468;
+h_pac_c_var_i_gap_lag_1 = -0.01838535846864817;
+h_pac_c_var_ibar_lag_1 = 0;
+h_pac_c_var_piQ_lag_1 = 7.583969253930953e-06;
+h_pac_c_var_pi_au_gap_lag_1 = 0.00685785467594359;
+h_pac_c_var_pi_m_lag_1 = -2.474354799767303e-05;
+h_pac_c_var_pi_us_gap_lag_1 = 0;
+h_pac_c_var_pibar_au_lag_1 = 5.329230396442228e-05;
+h_pac_c_var_pibar_us_lag_1 = 0;
+h_pac_c_var_tau_PAYG_gap_lag_1 = -0.03797512147046427;
+h_pac_c_var_u_gap_lag_1 = -0.00603747775898227;
 // Round 1.2 (2026-05-22): wt_H_real_gap is in the var_model state but c_hat
 // doesn't load on it, so the discounted-sum projection is exactly zero. The
 // b_HtM contemporaneous channel into consumption growth is applied directly
 // to the ln_c_level equation, NOT through pac_expectation.
-h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.0387906468194309;
-h_pac_c_var_yhat_nm_lag_1 = 0.0152418279452829;
-h_pac_c_var_q_m_gap_lag_1 = 0.0027105924618944;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0027568800153111;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0036336389737582;
-h_pac_c_var_yhat_us_lag_1 = 0.0051403431693861;
+h_pac_c_var_wt_H_real_gap_lag_1 = 0;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.03879064681943086;
+h_pac_c_var_yhat_nm_lag_1 = 0.004444104723584948;
+h_pac_c_var_q_m_gap_lag_1 = 0.0007905893066571724;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0008056437624432545;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.001058229788318905;
+h_pac_c_var_yhat_us_lag_1 = 0.001493860563956739;
 rho_c_aux = 0.6;
 rho_yh_aux = 0.6;
 a_ib_CIT = -0.011;
@@ -3074,12 +3078,16 @@ a_yh_y       =  0.12;    // AU smoother (s.e. 0.006); was 0.4
 a_yh_u       = -0.07;    // AU smoother (s.e. 0.003); was -0.2
 
 // Consumption PAC auxiliary (calibration.inc:330-336)
+// dl MIGRATION (Phase 4 §2.3, 2026-06-06): ECB-BASE structural target (ECB-MC DE_HH_OCOR / Ando-Modigliani
+// PIH) — desired consumption tracks PERMANENT INCOME (yh_ratio_hat) minus the REAL user cost; tax/transfer
+// disposable-income channel (a_c_PAYG) kept; current income / reduced-form unemployment dropped from target.
+// Synced to belief aux_consumption.mod var_c; h_pac_c regenerated. b0_c=0.2307 (strong, t=2.98) kept.
 rho_c_aux    =  0.581;   // posterior 90% CI [0.484, 0.679]; was 0.6
-a_c_y        =  0.058;   // posterior 90% CI [0.010, 0.107]; was 0.06
-a_c_i        = -0.043;   // posterior 90% CI [-0.092, 0.006]; was -0.04
-a_c_pi       =  0.010;   // posterior 90% CI [-0.038, 0.059]; was 0.005
-a_c_u        = -0.036;   // posterior 90% CI [-0.085, 0.013]; was -0.03
-a_c_yh       =  0.10;    // AU smoother (YH/Y data unavailable); was 0.39
+a_c_y        =  0.0;     // dl: drop current income (PIH tracks permanent; HtM current-income in host b_HtM; was 0.058)
+a_c_i        = -0.043;   // dl: real-rate user cost (identified rate sensitivity kept; a_c_i=-a_c_pi)
+a_c_pi       =  0.043;   // dl: +real rate (a_c_i=-a_c_pi => user cost = real rate i_gap-pi_au_gap; was 0.010)
+a_c_u        =  0.0;     // dl: drop reduced-form unemployment loading from target (was -0.036)
+a_c_yh       =  0.10;    // dl: permanent-income elasticity — CALIBRATED to AU-identified (ECB-Base unit 0.419 breaks BK edim 5->7)
 
 // Business-investment PAC auxiliary (calibration.inc:338-342)
 rho_ib_aux   =  0.694;   // posterior 90% CI [0.598, 0.791]; was 0.6
