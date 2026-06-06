@@ -113,6 +113,10 @@ var
 	dln_Q_m
 	ln_N_m
 	pi_Q_m
+	// non-market public services (O+P+Q) VA level + PEER-A HUC Leontief employment leaf
+	ln_Q_nmk
+	dln_Q_nmk
+	ln_N_nmk
 	// dwellings quasi-industry (Milestone-A / D1): PEER-A Production-of-Rent capacity ratchet
 	dln_k_dw
 	ln_K_dw
@@ -283,6 +287,7 @@ parameters
 	w_ib_nm
 	share_n_nm
 	share_n_m
+	share_n_nmk
 	rho_qm
 	psi_qm
 	rho_pcomgap
@@ -295,6 +300,8 @@ parameters
 	kappa_qk_m
 	lambda_toti
 	n_q_m
+	a3_nem
+	n_q_nmk
 	alpha_pQm
 	rho_pQm
 	delta_h
@@ -1210,8 +1217,18 @@ w_ib_m      = 0.21;     // mining share of business investment FLOW = mining/(mi
 w_pq_nm     = 0.6022;   // non-mining-market weight in composite VA-price level (io_bridge w_pq_nm)
 w_pq_m      = 0.1166;   // mining weight in composite VA-price level (non-market 0.281 has 0 deviation)
 w_ib_nm     = 0.79;     // non-mining share of business investment (=1-w_ib_m; P3.7 #6: 1-0.21)
-share_n_nm  = 0.98;     // non-mining-market share of employment
-share_n_m   = 0.02;     // mining share of employment
+share_n_nm  = 0.98;     // non-mining-market share of employment (additive carve-out: the EFFECTIVE clone weight
+                        // is (share_n_nm - share_n_nmk)=0.73 once non-market public is split out; this stays 0.98
+                        // so the three-way composite (0.73 + share_n_nmk + share_n_m) still sums to 1.0).
+share_n_m   = 0.02;     // mining share of employment (~recent mining persons share 1.5%, rounded)
+share_n_nmk = 0.25;     // non-market public (O+P+Q) share of TOTAL employment. From the new ABS Labour Account
+                        // download (abs_labour_acct_q_nonmarket_OPQ_sa.csv, M19 persons, 1994Q3-2025Q4): FULL-SAMPLE
+                        // MEAN = 0.2525 -> 0.25 (the sample-average basis; the share TRENDS up over the sample, so
+                        // the recent value is higher: last-5yr mean 0.297, latest 2025-Q4 0.309). NOTE this is the
+                        // PERSONS share (~25% mean), MUCH larger than the VA share w_qn_nmk=0.185 (non-market services
+                        // are labour-intensive) — the scoping doc's 0.19 (sized to the VA share) was wrong for an
+                        // EMPLOYMENT carve-out. Carve-out is value-preserving (weights sum to 1.0) but NOT IRF-neutral:
+                        // ln_N_nmk has its own dynamics vs the clone it replaces, feeding u_gap=-ln_n_level -> wage Phillips.
 // PHASE 2 couplings (data/pac_blocks workflow estimates):
 lambda_toti = 0.0;      // ToT income effect on consumption: SET TO ZERO (channel absent). P3.7 (2026-06-02): the old
                         // 0.00957 was a consumption-GAP-on-HP-gap coefficient mis-applied to this consumption-GROWTH
@@ -1226,17 +1243,35 @@ lambda_toti = 0.0;      // ToT income effect on consumption: SET TO ZERO (channe
                         // + the mining-inv ECM) and the FISCAL sector (CIT-revenue gap on commodity +0.24 t=3.8), but AU
                         // govt spending does NOT recycle it procyclically (dln_g~commodity t=-1.1, wrong-signed) => no
                         // clean expansionary demand leg (one would be calibration). PEER-A agrees: household income excludes ToT.
-n_q_m       = 0.2241;   // mining employment elasticity to mining VA (AU OLS, t=1.70). PROVENANCE RESTORED
-                        // (2026-06-05): audit #10 mislabelled this "CALIBRATED — no script produces 0.2241". A
-                        // producing script now exists (data/pac_blocks/estimate_mining_employment.py ->
-                        // results_mining_employment.txt) and reproduces it EXACTLY: the model-form OLS
-                        // dln_N_m = c + n_q_m*dln_Q_m (mining persons employment on mining VA growth,
-                        // supply_data_sector.mat, N=125 1994Q3-2025Q4) gives n_q_m=+0.2241 (t=+1.70, R2=0.023),
-                        // matching the original "AU OLS t=1.70" label. With-constant spec is model-consistent: the
-                        // constant (+0.0065/q) absorbs the mining-employment TREND, which the model carries via
-                        // ln_N_star, so ln_N_m holds only the cyclical elasticity (no-const slope 0.333 over-states).
-                        // Value UNCHANGED. Reporting-only: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC,
-                        // no IRF/identity impact (mining is capital-intensive => weak VA-to-employment pass-through).
+n_q_m       = 0.2414;   // mining employment elasticity to mining VA (AU OLS, t=2.07). JOINT estimate with
+                        // a3_nem (2026-06-06): now that ln_N_m carries the PEER-A NEMIN short-run accelerator
+                        // a3_nem*(dln_ib_m-dln_k_m), the model-form OLS is two-regressor
+                        // dln_N_m = c + n_q_m*dln_Q_m + a3_nem*(dln_ib_m-dln_k_m) (supply_data_sector.mat +
+                        // mining_investment_quarterly_cvm.csv, N=125 1994Q3-2025Q4), giving n_q_m=+0.2414 (t=+2.07),
+                        // a3_nem=+0.1762 (t=+6.02), R2=0.246, DW=1.90. Producer of record:
+                        // data/pac_blocks/estimate_mining_employment_accelerator.py -> results_mining_employment_accelerator.txt.
+                        // (estimate_mining_employment.py is retained as the OUTPUT-ONLY baseline: n_q_m=+0.2241,
+                        // t=+1.70, R2=0.023 — the pre-accelerator value.) With-constant spec is model-consistent: the
+                        // constant (+0.0068/q) absorbs the mining-employment TREND, which the model carries via ln_N_star.
+                        // Reporting-only branch: feeds ln_N_m -> ln_n_level at share_n_m=0.02, no PAC, near-zero IRF.
+a3_nem      = 0.1762;   // PEER-A NEMIN short-run investment-rate accelerator (peera_equations.txt:209, a3nemin*
+                        // Delta(imin/kmin)): build-phase mining hiring loads on the log investment-rate change
+                        // Delta log(I/K) = dln_ib_m - dln_k_m, which AUSPAC computes natively (au_pac.mod:1737/:1745).
+                        // AU OLS (joint with n_q_m, see above): +0.1762 (t=+6.02), right-signed, strongly significant;
+                        // lifts the employment-leaf R2 0.023->0.246 and DW 1.55->1.90. Adopted as the ONLY PEER-A NEMIN
+                        // piece AU identifies — the long-run MPL=w/p FOC (csmin/clmin/effmin) stays BLOCKED (wrong-
+                        // signed/spurious on the single 2003-2012 boom; results_mining_capital_elasticity.txt). Backward
+                        // leaf (reads predetermined dln_ib_m, dln_k_m): no forward jumper, n_exp stays 5, no h_pac regen.
+n_q_nmk     = 0.2538;   // non-market public (O+P+Q) employment elasticity to non-market VA (AU OLS, t=2.93).
+                        // PEER-A HUC Leontief employment leg (nehuceq, peera_equations.txt:986-994): ln_N_nmk error-
+                        // corrects employment to output with NO factor-price term (public services don't substitute).
+                        // Producer: data/pac_blocks/estimate_nmk_employment.py -> results_nmk_employment.txt, model-form
+                        // OLS dln_N_nmk = c + n_q_nmk*dln_Q_nmk (O+P+Q persons, abs_labour_acct_q_nonmarket_OPQ_sa.csv,
+                        // on O+P+Q CVM-SA GVA, abs_5206_industry_gva.xlsx; N=125 1994Q4-2025Q4) => +0.2538 (t=+2.93,
+                        // R2=0.065). The PEER-A Leontief UNIT-ELASTIC prior (~1) is REJECTED as a SHORT-RUN quarterly
+                        // object (public hiring is budget-driven/smooth; the ~1 is a long-run/levels relation) — mirrors
+                        // mining n_q_m=0.24. Written back VERBATIM per the no-calibration rule. With-constant spec
+                        // (const +0.0052/q absorbs the public-employment trend, carried by ln_N_star).
 alpha_pQm   = 1.0;      // mining VA deflator: full commodity pass-through (calibrated — world-price taker)
 rho_pQm     = 0.0;      // mining VA deflator persistence (calibrated 0 => pi_Q_m = dln_pcom, no domestic anchor)
 // --- dwellings quasi-industry (Milestone-A / D1) — AU OLS, data/pac_blocks/estimate_dwelling_supply.py (no-calibration rule) ---
@@ -1520,7 +1555,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// P3.6: aggregate employment PAC RETIRED -> composite of non-mining clone + mining employment.
 
 	[blockname='',name='ln_n_level']
-	ln_n_level =  share_n_nm*ln_n_level_nm + share_n_m*ln_N_m;
+	// Additive carve-out (P3.6 idiom — SUBTRACT the non-market share off the clone weight, never renormalise):
+	// non-market public (O+P+Q) employment ln_N_nmk is split out of the 0.98 clone slice at share_n_nmk=0.25.
+	// The three weights (share_n_nm - share_n_nmk)=0.73, share_n_nmk=0.25, share_n_m=0.02 still sum to 1.0
+	// (value-preserving), but ln_N_nmk's Leontief dynamics differ from the clone => NOT bit-identical / NOT IRF-neutral.
+	ln_n_level =  (share_n_nm - share_n_nmk)*ln_n_level_nm + share_n_nmk*ln_N_nmk + share_n_m*ln_N_m;
 
 	[blockname='',name='n_hat']
 	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
@@ -1788,8 +1827,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// world-price-taker mining VA deflator (full commodity pass-through, no domestic anchor).
 	[blockname='',name='dln_Q_m']
 	dln_Q_m = ln_Q_m - ln_Q_m(-1);
+	// + PEER-A NEMIN short-run investment-rate accelerator a3_nem*(dln_ib_m-dln_k_m) = a3nemin*Delta(imin/kmin)
+	//   (peera_equations.txt:209): build-phase mining hiring leads the VA it eventually produces. Backward leaf
+	//   (dln_ib_m, dln_k_m are predetermined) => no forward jumper, n_exp stays 5. Joint OLS n_q_m/a3_nem above.
 	[blockname='',name='ln_N_m']
-	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m;
+	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);
 	[blockname='',name='pi_Q_m']
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * dln_pcom + (1 - rho_pQm - alpha_pQm) * pibar_au;
 	[blockname='',name='ln_QN_m']
@@ -1798,6 +1840,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_QN_nm  = ln_QN_nm(-1)  + dln_y_star_nm;
 	[blockname='',name='ln_QN_nmk']
 	ln_QN_nmk = ln_QN_nmk(-1) + dln_y_star_nmk;
+	// === NON-MARKET public (O+P+Q) VA level + PEER-A HUC Leontief employment leaf ===
+	// Three recursive backward leaves (mirror the mining ln_Q_m/dln_Q_m/ln_N_m group): non-market VA =
+	// potential + the AR(1) public utilisation gap; employment error-corrects to VA (Leontief, no factor price).
+	// All read predetermined/contemporaneous states (ln_QN_nmk, yhat_nmk_gap AR(1), own lag) => no forward
+	// jumper, n_exp stays 5. ln_N_nmk feeds ln_n_level at share_n_nmk (additive carve-out) => NOT IRF-neutral.
+	[blockname='',name='ln_Q_nmk']
+	ln_Q_nmk = ln_QN_nmk + yhat_nmk_gap;
+	[blockname='',name='dln_Q_nmk']
+	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
+	[blockname='',name='ln_N_nmk']
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk;
 	[blockname='',name='ln_QN_dw']
 	ln_QN_dw  = ln_QN_dw(-1)  + dln_y_star_dw;
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
@@ -2688,6 +2741,9 @@ steady_state_model;
     dln_Q_m        = 0;
     ln_N_m         = 0;
     pi_Q_m         = 0;
+    ln_Q_nmk       = 0;
+    dln_Q_nmk      = 0;
+    ln_N_nmk       = 0;
     dln_k_dw          = 0;
     ln_K_dw           = 0;
     dln_y_star_dw_rep = 0;
@@ -3041,4 +3097,4 @@ shocks;
     var eps_e_perm;     stderr 1.0;
 end;
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
