@@ -2,8 +2,11 @@
 % Reports, per variable, the max abs difference over the full horizon, so a
 % "reporting-only" edit can be proven: every CORE var diff ~ 1e-15, only the
 % intended reported var(s) move.
-A = load('irf_base.mat');
-B = load('irf_new.mat');
+fa = getenv('CMP_A'); if isempty(fa), fa = 'irf_base.mat'; end
+fb = getenv('CMP_B'); if isempty(fb), fb = 'irf_new.mat'; end
+A = load(fa);
+B = load(fb);
+fprintf('comparing %s (A) vs %s (B)\n', fa, fb);
 fn = fieldnames(A);
 rows = {};
 for i = 1:numel(fn)

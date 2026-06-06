@@ -339,4 +339,21 @@ Only after both pilots pass does Phase 2B touch the live monolith, and then stri
   the policy rate); the re-pointed trend has impact −0.0004% = `dln_ib`'s impact, and reverts via the mean-zero
   `rKB_hat` gap (no spurious permanent investment-level shift). BK `edim=5`/`max|eig|=1.08701`/SS=0 (the crude
   `n_exp` count jittered 5→6 as a unit-circle reporting-accumulator mode crossed the 1+1e-9 threshold; `edim` and
-  `max|eig|` — the authoritative signals — unchanged). Branch `dl-phase4-investment-reconcile`.
+  `max|eig|` — the authoritative signals — unchanged). Branch `dl-phase4-investment-reconcile`. Merged to main.
+
+- **Tier-1 §2.4 employment — DONE (structural trend-labour-FOC target; h_pac_n_nm regen; impose unit elasticity).**
+  Replaced the reduced-form AR(1) `n_hat` target (loaded on `yhat_nm, i_gap, pi_au_gap, u_gap, dln_pop_bar`) with
+  the FR-BDF `DE_OLNN` trend-labour FOC: desired employment tracks **output (unit long-run elasticity) + the
+  demographic trend** only. Level labour-FOC DW=0.32 (no cointegration) → **imposed**, not estimated:
+  `a_n_y = (1−rho_n_aux)·1.0 = 0.257` (unit output elasticity; was 0.094 reduced-form), `a_n_pop=1.0` kept (unit
+  demographic). The three reduced-form cyclical proxies dropped from the target (`a_n_i=a_n_pi=a_n_u=0`): they are
+  not structural labour-FOC drivers, and `a_n_u·u_gap` was tautological since `u_gap=−ln_n_level` (`au_pac.mod:2102`).
+  Labour hoarding (sub-unit short-run response) is carried by the slow EC speed `b0_n=0.4798` (t=12.8, KEPT) and the
+  short-run `b5_n·yhat` term, NOT the target elasticity. **h_pac_n_nm REGENERATED** from `aux_employment_nm.mod`
+  (18 literals re-pasted); regen consistency confirmed: `dln_pop_bar` loading + `n_hat` self-loading bit-identical
+  (`a_n_pop`/`rho_n_aux` unchanged), `u_gap` loading → exactly 0 (no path into `n_hat`), `yhat_nm` scaled ~2.7×.
+  BK `edim=5`/`max|eig|=1.08701→1.08704`/SS=0 (tiny eig rise = the stronger output→employment→`u_gap` link).
+  Monetary `yhat_au −0.0386%→−0.0397%` (right-signed, small); employment feeds back broadly (`u_gap=−ln_n`) but
+  every flow change <0.01pp — the predicted **fidelity, not magnitude** outcome. Imposing unit elasticity did NOT
+  destabilise (the `u_gap` resonance concern was manageable; no fallback to the identified 0.366 needed). Branch
+  `dl-phase4-employment`.

@@ -61,8 +61,18 @@ rho_u_gap       =  0.946;
 okun_coeff      = -0.13;
 
 // Aux regression coefficients (Phase W posteriors)
-rho_n_aux       = 0.743;        a_n_y           = 0.094;        a_n_i           = -0.031;
-a_n_pi          = 0.057;        a_n_u           = -0.029;
+// dl MIGRATION (Phase 4 §2.4, 2026-06-06): STRUCTURAL trend-labour-FOC target (FR-BDF DE_OLNN).
+// Desired employment tracks output + the demographic trend only (the MPL=w/p relation is double-pinned
+// via the wage Phillips, so the real-wage term lives there, not here). The level labour-FOC does NOT
+// cointegrate on AU data (DW=0.32) so the elasticity is IMPOSED, not estimated:
+//   a_n_y = (1-rho_n_aux)*1.0 = 0.257  -> UNIT long-run output elasticity (theory; was 0.094 reduced-form).
+// Labour hoarding (sub-unit short-run response) is carried by the slow EC speed b0_n and the short-run
+// b5_n*yhat term, NOT by the target elasticity. The three reduced-form cyclical proxies are dropped from
+// the target (they are not structural labour-FOC drivers): a_n_i=a_n_pi=a_n_u=0. a_n_pop=1.0 kept (unit
+// demographic). h_pac_n_nm regenerated from this file (proven D1/housing offline pipeline). Strong speed
+// b0_n=0.4798 (t=12.8) kept — do NOT write back a slow LR speed (the export-block lesson).
+rho_n_aux       = 0.743;        a_n_y           = 0.257;        a_n_i           = 0.0;
+a_n_pi          = 0.0;          a_n_u           = 0.0;
 
 // AR(1) reduced forms
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
