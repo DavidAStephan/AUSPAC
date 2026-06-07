@@ -47,9 +47,24 @@ The defensible, ECB-BASE/ECB-MC-faithful end-state (now SHIPPED, `04c6448`):
 
 The new gate `check_bk.m` (rewritten) = general BK (`#explosive==#forward`) **+ the IRF-MAGNITUDE bound** the plan
 called for: O2 PASSES, full-MCE correctly FAILS. The §2 P-NEG1/P0 belief-re-spec items below are thus DONE; §3
-blocker (ii) is resolved (for VAR) / characterized-as-intrinsic (for forward MCE). Remaining roadmap items (NFA
-levels-share P1, supply/deflator P2, the genuine levels-SS solve incl. the deferred growth-neutrality cascade on
-`dln_*_star_bar`/`dln_pop_bar`, fiscal, wealth) stand. `main` UNCHANGED (legacy `edim==5` hybrid).
+blocker (ii) is resolved (for VAR) / characterized-as-intrinsic (for forward MCE).
+
+**(3) MERGED TO MAIN + O2 CHARACTERIZED + LEVELS-SS DONE (2026-06-07).** `ecbbase-p0` was merged into `main`
+(merge `344541d`, pushed; origin synced) — **`main` IS the rebuild now** (REGIME=0 VAR-`dl` production + O2 hybrid +
+the REGIME-aware `check_bk.m`); the legacy `edim==5` all-`ll` hybrid is retired. Two follow-ups:
+- **O2-vs-VAR multi-shock check** (`dynare/compare_irf.m`): REAL transmission (output/consumption/employment) is
+  *identical* O2≈VAR for every shock, but the **nominal side (inflation, FX) differs materially** (sign-flips on
+  fiscal/demand) via the surviving MCE object `pv_u_gap` in the wage Phillips curve. So O2 is a **meaningful MCE
+  option for inflation/wage analysis** — not redundant with the VAR (which stays production).
+- **Levels-SS solve** (`dynare/levels_ss.m`): in-model growing levels are infeasible (singular Jacobian), so the genuine
+  levels SS is an **offline great-ratios computation** (peer of `report_levels.m`, zero BK impact): hard-asserts the BGP
+  identities (NA share-sum, sector weights, drift split, capital accumulation, employment carve-out — all PASS) +
+  base-anchored levels. **Finding:** a genuine **94% K/Y wedge** (accumulation 9.09q vs Jorgenson 17.65q) from `alpha_k`
+  being a *gross* VA share vs a risk-laden `wacc` — surfaced as a WARN; a future calibration item.
+
+Remaining roadmap items (NFA levels-share P1, supply/deflator P2, fiscal, wealth, the K/Y-wedge calibration
+reconciliation) stand. The genuine levels-SS *artifact* is done; the deferred in-model growth-neutrality cascade on
+`dln_*_star_bar`/`dln_pop_bar` (and removing the demote-config `nocheck`) is a separate, larger milestone.
 
 ---
 
