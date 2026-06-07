@@ -1609,7 +1609,10 @@ varexo
 // using the belief (aux) param values where they differ from the live GE block (lambda_pi/kappa_pi/
 // alpha_pc/gamma_oil) so b_* evolves per the h-generating Phi. piQ/pi_m/dln_pcom/ibar reads in the
 // pv objects stay live (negligible loadings). Inert under REGIME=1 (not compiled).
-@#if REGIME == 0
+// b_* belief VAR compiles whenever ANY PV object reads it (REGIME=0, OR a per-object VAR demote
+// PVMODE_x=0 under REGIME=1/2 -- e.g. the stable-HYBRID-dl config -DPVMODE_iuip=0). The VAR-branch
+// pv_* literals bake the tamed lambda_i_belief=0.1, so a demoted jumper inherits the tamed belief.
+@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
 var
     b_yhat_nm   b_q_m_gap   b_yhat_nmk_gap   b_yhat_dw_gap
     b_i_gap     b_pi_au_gap b_u_gap          b_yhat_us
@@ -1619,7 +1622,7 @@ var
 model;
 
 // === INSULATED BELIEF VAR equations (Phase-0 T0.1; REGIME=0 only) ==============================
-@#if REGIME == 0
+@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
     [blockname='',name='b_yhat_nm']
     b_yhat_nm = lambda_q*b_yhat_nm(-1) - sigma_q*(b_i_gap(-1) - b_pi_au_gap(-1)) + delta*b_yhat_us(-1) + eps_q;
 
@@ -2130,7 +2133,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_G']
 	ln_G =  ln_G(-1) + (dln_g - g_g);
 	[blockname='',name='dln_G_rep']
-	dln_G_rep =  dln_g + g_y;
+	dln_G_rep =  (dln_g - g_g) + g_y;   // de_level idiom: realized govt growth = stationary part (dln_g-g_g) + g_y drift; SS=g_y (dln_g now drift-inclusive SS=g_g, so the old dln_g+g_y double-counted the drift)
 
 	[blockname='',name='pcm_aud_level']
 	pcm_aud_level =  pcm_f_level + e_level;
@@ -2217,7 +2220,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_n_star_bar =  (yhat_au - yhat_au(-1)) - dln_tfp / (1 - alpha_k) - lambda_hyst * sigma_ces * rw_gap + dln_pop_bar;
 
 	[blockname='',name='n_gap']
-	n_gap =  n_gap(-1) + dln_n_star - dln_n;
+	n_gap =  n_gap(-1) + dln_n_star - (dln_n - g_pop);   // Fix-C de-drift (employment grows at g_pop)
 
 	[blockname='',name='dln_n_1']
 	dln_n_1 =  dln_n(-1);
@@ -2255,7 +2258,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * (DSR_gap - DSR_gap(-1));
 
 	[blockname='',name='c_gap']
-	c_gap =  c_gap(-1) + dln_c_star - dln_c;
+	c_gap =  c_gap(-1) + dln_c_star - (dln_c - g_c);   // Fix-C: de-drift actual growth so the level gap is stationary at BGP (dln_c SS=g_c vs dln_c_star SS=0; additive g_c -> REGIME=0 bit-identical, reporting-only)
 
 	[blockname='',name='dln_ib_star']
 	dln_ib_star =  rho_ib_star * dln_ib_star(-1) + (1 - rho_ib_star) * dln_ib_star_bar;
@@ -2285,7 +2288,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au - sigma_nm * (rKB_hat - rKB_hat(-1));
 
 	[blockname='',name='ib_gap']
-	ib_gap =  ib_gap(-1) + dln_ib_star - dln_ib;
+	ib_gap =  ib_gap(-1) + dln_ib_star - (dln_ib - g_ib);   // Fix-C de-drift (see c_gap)
 
 	[blockname='',name='dln_ib_1']
 	dln_ib_1 =  dln_ib(-1);
@@ -2301,7 +2304,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + tp_ss + spread_lh)) + lambda_hyst * kappa_ph * ph_gap(-1);
 
 	[blockname='',name='ih_gap']
-	ih_gap =  ih_gap(-1) + dln_ih_star - dln_ih;
+	ih_gap =  ih_gap(-1) + dln_ih_star - (dln_ih - g_ih);   // Fix-C de-drift (see c_gap)
 
 	[blockname='',name='dln_ih_1']
 	dln_ih_1 =  dln_ih(-1);
@@ -2766,8 +2769,12 @@ steady_state_model;
     pi_us_gap = 0;
 
     // Production function (Section 4.3)
-    dln_k        = 0;         // zero capital growth at SS (gap model)
+    dln_k        = 0;         // zero capital growth at SS (gap model; Fix-C, dln_ib-g_ib forcing -> 0)
+@#if REGIME == 0
     dln_y_star   = 0;         // zero potential output growth at SS (gap model)
+@#else
+    dln_y_star   = g_y;       // dl/BGP: aggregate potential grows at g_y (REGIME=1/2 consistent SS)
+@#endif
     dln_tfp      = 0;         // zero TFP growth at SS
     ln_tfp_LR    = 0;         // FR-BDF Ē_t residual at baseline (gap model)
     ln_tfp       = 0;         // smoothed TFP level converges to ln_tfp_LR = 0 at SS
@@ -2786,18 +2793,32 @@ steady_state_model;
     pi_w_gap     = 0;         // Phase U: SS deviation of pi_w from pibar_au
 
     // Employment PAC
+@#if REGIME == 0
     dln_n          = 0;       // zero employment growth in stationary model
+@#else
+    dln_n          = g_pop;   // dl/BGP: employment grows at g_pop (output g_y, productivity g_prod netted)
+@#endif
     dln_n_star     = 0;
     dln_n_star_bar = 0;
     n_gap          = 0;
+@#if REGIME == 0
     dln_n_1        = 0;
     dln_n_2        = 0;
     dln_n_3        = 0;
+@#else
+    dln_n_1        = g_pop;   // dl/BGP: lag-of-dln_n siblings at the employment drift
+    dln_n_2        = g_pop;
+    dln_n_3        = g_pop;
+@#endif
 
     // Household consumption PAC
     pv_yh          = 0;       // permanent income PV = 0 at SS (gap model)
     pv_r_lh_gap    = 0;       // real lending rate PV = 0 at SS (audit #26, FR-BDF eq 61)
+@#if REGIME == 0
     dln_c          = 0;       // zero consumption growth in stationary model
+@#else
+    dln_c          = g_c;     // dl/BGP: consumption grows at g_c=g_y (REGIME=1/2 consistent SS)
+@#endif
     dln_c_star     = 0;
     dln_c_star_bar = 0;
     c_gap          = 0;
@@ -2807,18 +2828,34 @@ steady_state_model;
     dln_uc_k       = 0;            // user cost constant at SS
 
     // Business investment PAC
+@#if REGIME == 0
     dln_ib         = 0;       // zero investment growth in stationary model
+@#else
+    dln_ib         = g_ib;    // dl/BGP: business investment grows at g_ib=g_y (REGIME=1/2 consistent SS)
+@#endif
     dln_ib_star    = 0;
     dln_ib_star_bar = 0;
     ib_gap         = 0;
+@#if REGIME == 0
     dln_ib_1       = 0;
+@#else
+    dln_ib_1       = g_ib;   // dl/BGP: lag-of-dln_ib at the investment drift
+@#endif
 
     // Household investment PAC
+@#if REGIME == 0
     dln_ih         = 0;       // zero housing investment growth in stationary model
+@#else
+    dln_ih         = g_ih;    // dl/BGP: housing investment grows at g_ih=g_y (REGIME=1/2 consistent SS)
+@#endif
     dln_ih_star    = 0;
     dln_ih_star_bar = 0;
     ih_gap         = 0;
+@#if REGIME == 0
     dln_ih_1       = 0;
+@#else
+    dln_ih_1       = g_ih;   // dl/BGP: lag-of-dln_ih at the housing-investment drift
+@#endif
 
     // Financial block
     tp             = tp_ss;                         // term premium at SS
@@ -2843,7 +2880,11 @@ steady_state_model;
     ln_wdr         = 0;
     dln_wdr        = g_world;
     x_gap          = 0;
+@#if REGIME == 0
     dln_m          = 0;       // zero import growth in stationary model
+@#else
+    dln_m          = g_m;     // dl/BGP: imports grow at g_m=g_y (REGIME=1/2 consistent SS)
+@#endif
     ln_m_level     = 0;
 
     // Demand deflators: all converge to pi_ss_au at SS
@@ -2857,7 +2898,11 @@ steady_state_model;
     dln_pcom       = 0;       // zero commodity price growth at SS
 
     // Government
+@#if REGIME == 0
     dln_g          = 0;       // zero government spending growth in stationary model
+@#else
+    dln_g          = g_g;     // dl/BGP: govt spending grows at g_g=g_y (REGIME=1/2 consistent SS)
+@#endif
     pi_g           = pi_ss_au;
 
     // GDP identity
@@ -2954,11 +2999,18 @@ steady_state_model;
     // Trend level accumulators (all zero at SS)
     ln_QN          = 0;
     ln_Q           = 0;
-    // PHASE 1a sector potential-output reporting aggregates (gap model, all SS=0)
-    dln_y_star_m   = 0;
+    // PHASE 1a sector potential-output reporting aggregates
+@#if REGIME == 0
+    dln_y_star_m   = 0;       // gap model: all sector potential growths SS=0
     dln_y_star_nm  = 0;
     dln_y_star_nmk = 0;
     dln_y_star_dw  = 0;
+@#else
+    dln_y_star_m   = g_y;     // dl/BGP: each sector potential grows at g_y (Harrod-neutral; REGIME=1/2 consistent SS)
+    dln_y_star_nm  = g_y;
+    dln_y_star_nmk = g_y;
+    dln_y_star_dw  = g_y;
+@#endif
     ln_QN_m        = 0;
     ln_QN_nm       = 0;
     ln_QN_nmk      = 0;
@@ -3054,7 +3106,7 @@ steady_state_model;
     dy_bar_gap     = 0;
 
     // Insulated belief VAR shadow states (Phase-0 T0.1, REGIME=0 only): all gaps -> 0 at SS
-@#if REGIME == 0
+@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
     b_yhat_nm = 0; b_q_m_gap = 0; b_yhat_nmk_gap = 0; b_yhat_dw_gap = 0;
     b_i_gap = 0; b_pi_au_gap = 0; b_u_gap = 0; b_yhat_us = 0;
 @#endif
