@@ -1706,7 +1706,7 @@ model;
 	// monetary channel (vs the old reduced-form gaps). Belief regenerated to match (aux_business_inv_nm.mod
 	// var_ib + h_pac_ib_nm). Speeds b0_ib/b1_ib/b2_ib stay wp1044 (PAC still rejects estimation). a_ib_y/
 	// a_ib_pi/a_ib_u dropped (CIT now enters via rKB_hat). rho_ib_aux=0.6 = target-updating persistence.
-	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
+	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
