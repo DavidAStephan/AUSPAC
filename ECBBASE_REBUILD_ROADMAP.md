@@ -1,0 +1,153 @@
+# AUSPAC → ECB-BASE rebuild — ROADMAP (2026-06-07, ultracode scope)
+
+**Goal (user):** rebuild AUSPAC so the **ECB-BASE authors would not be surprised** by what they find — trending `dl`
+PAC targets (theory-imposed long-run coefficients + AU-estimated dynamics), VAR-based expectations, a genuine levels
+steady state on a balanced-growth path, an expectations-hypothesis term structure + housing/financial-wealth channel,
+and NFA in levels. Coefficient policy (the now-active rule, = ECB-BASE's own): **impose the target, estimate the
+dynamics, calibrate only where AU can't identify.**
+
+Scoped by a 12-agent ultracode workflow (`wf_0714d237-9d1`: 5 ECB-BASE subsystem mappers → 3 rebuild designers →
+3 adversarial critics → synthesis). The bk-resolution critic returned **flawed** on all three designs and the synthesis
+was rebuilt around the corrected root cause. Every load-bearing fact below was re-verified against the live files.
+
+---
+
+## 0. THE CORRECTED KEYSTONE (the one thing that changes the plan)
+
+All three designers proposed the same keystone: *"demote the 5 MCE jumpers to VAR-belief and the saddle resonance
+dissolves; then `dl` targets land with slack."* **This is FALSIFIED by the project's own minted evidence:**
+
+- `PHASE0_FALSIFICATION_RESULTS.md` (2026-06-06) already built + ran the faithful insulated belief-VAR: **yhat_au
+  −12.43% / s_gap −95.9%**, essentially identical to the un-insulated **−12.31% / −95.0%**. Insulation does NOT cure it.
+  (The dl-migration panel's claimed −1.27% "cure" was *amputation* — zeroing the `i_gap` loadings — a different op.)
+- The instability is the **MAGNITUDE of the VAR present-value coefficient on the policy-rate gap**, not the jumper-ness:
+  `pv_i_uip = +8.025·b_i_gap(-1)` is pasted **verbatim** in the VAR-belief branch (`au_pac.mod:2345`). That `+8.025` =
+  `1/(1−β_uip·λ_i) = 1/(1−0.92·0.9576) ≈ 8.40` — an `(I−βΦ)⁻¹` artefact of the **near-unit-root belief rate
+  `lambda_i=0.9576`** (`au_pac.mod:1010`). **Demoting the jumper preserves this coefficient exactly** → the keystone phase
+  is predicted to fail on the −12% transient, not just the BK gate.
+- Removing the jumpers also removes the **nominal anchor**: the Taylor rule `alpha_i=0.3001 < 1` reacts to *lagged*
+  inflation (`:1840`); determinacy currently lives in the forward jumpers. A pure-backward core is indeterminate.
+- `REGIME=0` does **not** currently produce a working decision rule (no `ghx`/`eigval`) — it is unbuilt engineering, NOT
+  a one-line default flip.
+
+**Corrected keystone (P0):** *re-specify the BELIEF COMPANION* — lower `lambda_i` in the belief VAR rate row
+(`au_pac.mod:1628`) so the `+8.025`/`+0.526` PV loadings **shrink** when `h` is regenerated via `aux/build_pv_var.m`;
+build the **correct** 3-state Base VAR `{inflation, rate LEVEL, output gap}` with random-walk attractors (AUSPAC's current
+`REGIME=0` VAR is 8 stationary GE-decoupled gaps — the *opposite*, a NEW build); and **supply a backward-world nominal
+anchor**. The end-state is the **STABLE HYBRID-dl that ECB-MC actually runs** (frozen-h on PAC blocks + model-consistent on
+the income/rate present-value objects), NOT a pure-backward demand-labour core.
+
+---
+
+## 1. Target architecture (ECB-BASE-aligned, in-place dual-headed in `au_pac.mod`)
+
+Built **in place** (not a clean new file — preserves the gated `check_bk`/`diag_eig_mode`/aux-`pac.print` tooling and the
+~60% of ECB-BASE structure already present), under a dual-headed `REGIME` scheme: `REGIME=1` stays the frozen legacy MCE
+oracle for IRF regression until `P-FINAL`.
+
+- **(A) Expectations** — stable HYBRID-dl: frozen-h VAR beliefs on PAC target-growth legs; the correct 3-state RW-attractor
+  Base VAR block-exogenized into each equation's Final VAR; MCE retained only on the income/rate PV objects (or their
+  belief rate re-specified fast + an explicit nominal anchor). VAR(2) depth to match ECB-MC.
+- **(B) `dl` demand/labour PAC blocks** — EC to trending theory targets with imposed long-run coefficients (Σelasticity=1
+  consumption; unit trade elasticities — already imposed; Cobb-Douglas housing; capital-FOC business-inv; employment FOC)
+  + the Dynare growth-neutrality term on smoothed potential-output growth.
+- **(C) Supply/potential** — Cobb-Douglas `y*` with nonzero BGP drift `g_y`; `ln_QN` promoted to the trending I(1) anchor;
+  capital as a true level state; keep the 4-sector partition; add self-employed; `lambda_hyst` default OFF for fidelity.
+- **(D) Fiscal/government (NEW — missing from all designs)** — revenue via implicit tax rates; gov spending as `dl` to
+  `Sg·nominal-potential` **routed via a separate accounting identity** (NOT the `w_g` term in `yhat_dom`/`yhat_nm`, to dodge
+  the proven 4-break-path showstopper); gov investment non-optimizing; fiscal deflators.
+- **(E) Deflator/price system (NEW)** — GDP+import deflator chain to `dl` (carrying `g_y+pi`); other deflators EC to it;
+  enforce the reals-at-`g_y` / nominals-at-`g_y+pi` split. (= the deferred levels-Phase-4; fold in, don't defer.)
+- **(F) Financial** — expectations-hypothesis term structure → balance-sheet-weighted lending composite + long-rate UMP
+  channel; keep the AU leverage accelerator (right-signed where ECB's output-gap loading is wrong-signed); + the NEW
+  wealth/property-income sub-block feeding the permanent-income consumption target (human wealth discounted at `R+phi`).
+- **(G) External/NFA in levels** — NFA as a GDP-SHARE accumulator: `nfa_share = nfa_share(-1) + d_nfa_share −
+  g_nom·nfa_share(-1)`; TB/GDP stationary via the imposed unit elasticities → clean I(1). The one structural fix
+  independent of the (corrected) expectation rework.
+
+---
+
+## 2. Phase roadmap (ordered, gated; one-directional)
+
+- **P-NEG1 — Author the new gate FIRST.** Add to `check_bk.m` (alongside the old assert): bounded `max|eig(T)|≲1.0`,
+  BGP route-ii zero-residual convergence, and **critically an IRF-MAGNITUDE bound** (`|yhat_au|<0.5%`, `|s_gap|<5%` for
+  100bp). VALIDATE it against the falsified `REGIME=0` model — it **must fail** the −12% model. (Without the magnitude
+  bound, `max|eig|≤1.0 + BGP` passes the −12% model — the unit-circle accumulators sit at 1.0.)
+- **P0 — Re-specify the belief companion (the make-or-break keystone).** Lower `lambda_i` (belief VAR, `:1628`); regenerate
+  all 5 h-vectors via `aux/build_pv_var.m`; **diff the literals to confirm `+8.025`/`+0.526` shrank**; build the correct
+  3-state RW-attractor Base VAR; supply the nominal anchor. **GATE: finite `ghx` AND `yhat_au` peak <0.5% for 100bp** (not
+  merely "solves"/"bounded"). **If this gate cannot be met, STOP and report** — the ECB-BASE-VAR premise needs a deeper
+  belief re-architecture (or a calibrated just-passes-BK closure).
+- **P1 — External/NFA in levels-share (parallel, independent of P0).** Replace the raw `nfa_gdp` accumulator (`:2376`).
+  GATE: `nfa_share` clean I(1) under a PERMANENT export shock (the test BELIEF_REGEN never ran); `−g_nom` de-drift
+  right-signed (housing GN minted wrong-signed before — verify). Resolves blocker (i). Mint FIRST + standalone.
+- **P2 — Supply/potential trending + deflator system.** Promote `ln_QN` to `g_y`; capital level state; self-employed;
+  deflator chain to `dl`. GATE: BGP convergence + IRF bound.
+- **P3 — Fiscal/government (NEW, high-risk).** Empirical first-check: does routing G via a separate accounting identity let
+  `dln_g` SS=`g_y` land WITHOUT the 6th root? If not, fiscal stays `ll` and is disclosed.
+- **P4 — Wealth/property-income (NEW, BLOCKED-ON-DATA: ABS 5232 + 5204).** Report-only first; NFA-share→net interest.
+- **P5 — `dl` demand targets, easiest-first:** P5a trade → P5b business-inv (promote the D1 CES target) → P5c house-price
+  ECM → **P5d residential-inv (LATE — most BK-fragile; housing GN was wrong-signed; gate hard on GN sign)**.
+- **P6 — Consumption `dl` (heaviest; the WEAKEST blocker resolution).** `c*` = permanent-income level (Σelasticity=1)
+  using P4 wealth, human wealth discounted at `R+phi`. GATE: edim does NOT go 5→7. Fallback: calibrate `a_c_yh` (already
+  0.419→0.10 in the hybrid). May re-break — do not promise clean resolution.
+- **P7 — WAPRO supply satellite as a SYSTEM** (carve the genuine RE leads into a small self-contained state-space; keep
+  decoupled so it can't re-couple the resonance). Decide two-country vs exogenous foreign block.
+- **P-FINAL — Levels SS + gate finalization + retire `REGIME=1`.** Levels SS solved 3 ECB-BASE-consistent ways;
+  ratio benchmarking; retire the `edim==5` assert (now safe).
+
+**Recommended first move = P-NEG1 + P0 as a two-step empirical proof-of-concept**, with P1 + data-collection started in
+parallel. P0's gate decides whether the whole ECB-BASE-VAR premise is viable.
+
+---
+
+## 3. BK-blocker resolutions (corrected)
+
+| Blocker | Resolution | Confidence |
+|---|---|---|
+| (ii) saddle/resonance | **Re-specify the beliefs** (lower `lambda_i` → shrink the PV loadings) + nominal anchor. NOT jumper-demotion (falsified). | the dominant risk; theory-grounded but UNMINTED — P0 is the proof point |
+| (i) external I(2) | GDP-share NFA recursion; TB/GDP stationary via imposed unit elasticities. | strongest fix, but empirically unminted (mint first) |
+| (iii) consumption edim 5→7 | permanent-income level discounted at `R+phi` + the (P0) fast belief rate; fallback calibrate `a_c_yh`. | WEAKEST — likely re-breaks at P6 |
+| (iv) fiscal `dl` (NEW) | route G via a separate accounting identity, not the `yhat_nm` accumulator. | untested; may remain a showstopper |
+
+**New BK gate:** `edim==5/max|eig|<=1.08719` is an `ll`+MCE artefact, retired at P-FINAL — replaced by bounded companion
++ BGP convergence + **IRF-magnitude bound** (validated against the falsified −12% model first).
+
+---
+
+## 4. Reuse vs rebuild
+
+- **Reused verbatim:** all AU OLS dynamics (EC speeds, AR lags, accelerators, spread persistences); imposed unit trade
+  elasticities; the D1 CES `ib_hat` target; the AU leverage accelerator (an improvement on ECB); the pcom/ToT external
+  channel; the 4-sector partition; FR-BDF deflators; tax decomposition; dwellings; all AU data; the `check_bk`/aux tooling;
+  the Phase-0..3 `g_*` de-drift infrastructure; `build_pv_var.m` (reused to regenerate the *shrunk* loadings).
+- **Genuinely rebuilt:** the belief companion rate row (`:1628`); the Base VAR (NEW — current one is stationary gaps, not
+  I(1)); the nominal anchor (absent); the NFA recursion; the `steady_state_model` (all-gaps → levels-BGP).
+- **Genuinely NEW (data-gated):** wealth/property-income (ABS 5232+5204); fiscal block re-architected; deflator `dl`
+  system; self-employed; WAPRO as a system; lending-rate maturity weights (RBA/APRA).
+
+---
+
+## 5. Open questions for the user (decisions the rebuild needs)
+
+1. **Keystone acceptance:** accept that the true first move is re-specifying the belief companion (lowering `lambda_i`,
+   regenerating h) + a nominal anchor — NOT "flip REGIME + convert targets"? If P0's gate can't be met, stop-and-reassess
+   vs a calibrated just-passes-BK closure?
+2. **Stable HYBRID-dl vs pure-VAR:** target the ECB-MC-faithful hybrid (frozen-h on PAC + MCE on income/rate PV objects)
+   rather than a pure-backward core (which has no nominal anchor on AUSPAC's specifics)?
+3. **IRF behavioural change:** accept that VAR-based expectations will materially move the monetary IRF (loss of forward-UIP
+   amplification; delayed long-rate/FX peak)? Intended ECB-BASE faithfulness, but a substantive change.
+4. **Data acquisition:** able to collect ABS 5232 + 5204 (wealth), RBA/APRA maturity shares (lending composite), ABS 5352
+   IIP (NFA revaluation)? These gate the permanent-income consumption target + the lending composite.
+5. **Fiscal `dl`:** attempt the separate-accounting-identity fix (untested) or accept gov spending staying `ll` + disclose?
+6. **`lambda_hyst`:** keep as a switch defaulting OFF for ECB-BASE fidelity (changes prior hysteresis results)?
+7. **WAPRO:** build the supply leads as a small Bayesian/Kalman SYSTEM or keep single-equation OLS + disclose? Foreign block
+   exogenous AR or a two-country ROW analogue?
+8. **Self-employed:** add the block or document the omission?
+
+---
+
+*Full agent output: workflow `wf_0714d237-9d1`. Verified facts: `PHASE0_FALSIFICATION_RESULTS.md`; `au_pac.mod:2345`
+(`+8.025·b_i_gap`), `:1010` (`lambda_i=0.9576`), `:13` (`REGIME`), `:1628` (belief rate row). The acceptance test is
+achievable, but the rebuild is materially larger than "convert the targets" — the real work is re-specifying the beliefs +
+two new subsystems (fiscal, deflator) + the correct Base VAR.*
