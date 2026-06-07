@@ -1045,13 +1045,13 @@ g_prod = g_tfp/(1-alpha_k);   // = 0.22/0.55 = 0.40
 g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
 // Phase-3 per-component expenditure de-drift params, ALL = 0 (=> bit-identical). Each block's
 // mint_<block>.mod flips ONLY its own to that block's host_ss = GN*g/(1-Sum AR lags) at conversion.
-g_c  = 0;   // consumption   drift; flips to ln_c_level host_ss at consumption mint
-g_ib = 0;   // business-inv  drift; flips to ln_ib_level_nm host_ss at Phase-7 mint
-g_ih = 0;   // housing-inv   drift; flips to ln_ih_level host_ss at housing mint
-g_x  = g_world;   // exports drift = world-demand drift (dl: EC to trending ln_wdr, unit-elastic)
+g_c  = g_y; // BGP drift (REGIME=0 reporting; de-drifted in yhat_dom/iad)
+g_ib = g_y; // BGP drift
+g_ih = g_y; // BGP drift
 g_world = g_y;   // world trading-partner demand BGP drift (= g_y balanced; refine to FRED GDPC1 mean). Sets ln_wdr/export trend.
-g_m  = 0;   // imports       drift; flips to its EC host_ss at Phase-5 mint
-g_g  = 0;   // govt-spending drift; flips to its host_ss when the deferred fiscal drift activates
+g_x  = g_world;   // exports drift = world-demand drift (dl: EC to trending ln_wdr, unit-elastic)
+g_m  = g_y; // BGP drift
+g_g  = g_y; // BGP drift
 // ========================================================================================
 rho_tfp = 0.95;
 rho_pcom = 0.42;
@@ -1906,22 +1906,22 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	piQ =  (pQ_level - pQ_level(-1)) + pi_ss_au;
 
 	[blockname='',name='dln_c']
-	dln_c =  ln_c_level - ln_c_level(-1);
+	dln_c =  (ln_c_level - ln_c_level(-1)) + g_y;   // BGP reporting drift
 
 	[blockname='',name='dln_ib']
-	dln_ib =  ln_ib_level - ln_ib_level(-1);
+	dln_ib =  (ln_ib_level - ln_ib_level(-1)) + g_y;   // BGP
 
 	[blockname='',name='dln_ih']
-	dln_ih =  ln_ih_level - ln_ih_level(-1);
+	dln_ih =  (ln_ih_level - ln_ih_level(-1)) + g_y;   // BGP
 
 	[blockname='',name='dln_n']
-	dln_n =  ln_n_level - ln_n_level(-1);
+	dln_n =  (ln_n_level - ln_n_level(-1)) + g_pop;   // BGP: employment grows at g_pop (output=g_y, productivity g_prod netted)
 
 	[blockname='',name='dln_k']
 	dln_k =  (1 - delta_k) * dln_k(-1) + delta_k * (dln_ib - g_ib);
 
 	[blockname='',name='ln_QN']
-	ln_QN =  ln_QN(-1) + dln_y_star;
+	ln_QN =  ln_QN(-1) + (dln_y_star - g_y);   // Fix-C de-drift
 
 	// === PHASE 2 (industry split): sector potential-output growth + the MINING supply block ===
 	// Mining is a thin SUPPLY block: a commodity-price (ToT) gap drives lumpy mining investment ->
@@ -1962,7 +1962,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//     productivity route to the fixed-factor effect WITHOUT an explicit fixed-factor state. SS-invariant
 	//     (dln_k_m=dln_tfp=0 at SS); under commodity/MP shocks dln_tfp~=0 so the IRF is governed by kappa*dln_k_m.
 	[blockname='',name='dln_y_star_m']
-	dln_y_star_m   = kappa_qk_m * (dln_k_m(-4) + dln_tfp);
+	dln_y_star_m   = g_y + kappa_qk_m * (dln_k_m(-4) + dln_tfp);   // BGP: +g_y
 	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
 	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
 	// (which is built from total business investment, so the Phase-2 placeholder double-counted
@@ -1982,11 +1982,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = alpha_nm * dln_k_nm + (1 - alpha_nm) * dln_n_star_bar + dln_tfp;
+	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * dln_n_star_bar + dln_tfp;   // BGP: +g_y
 	[blockname='',name='dln_y_star_nmk']
-	dln_y_star_nmk = eps_y_nmk;
+	dln_y_star_nmk = g_y + eps_y_nmk;   // BGP: +g_y
 	[blockname='',name='dln_y_star_dw']
-	dln_y_star_dw  = dln_y_star_dw_rep;   // D1b: wire Production-of-Rent ratchet into potential (mortgage->dln_ih->dwelling capacity, a live monetary channel; reverts at Q200 since dln_ih reverts)
+	dln_y_star_dw  = g_y + dln_y_star_dw_rep;   // BGP: +g_y   // D1b: wire Production-of-Rent ratchet into potential (mortgage->dln_ih->dwelling capacity, a live monetary channel; reverts at Q200 since dln_ih reverts)
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
 	ln_Q_m = ln_QN_m + q_m_gap;
@@ -2004,11 +2004,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pi_Q_m']
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * dln_pcom + (1 - rho_pQm - alpha_pQm) * pibar_au;
 	[blockname='',name='ln_QN_m']
-	ln_QN_m   = ln_QN_m(-1)   + dln_y_star_m;
+	ln_QN_m   = ln_QN_m(-1)   + (dln_y_star_m - g_y);
 	[blockname='',name='ln_QN_nm']
-	ln_QN_nm  = ln_QN_nm(-1)  + dln_y_star_nm;
+	ln_QN_nm  = ln_QN_nm(-1)  + (dln_y_star_nm - g_y);
 	[blockname='',name='ln_QN_nmk']
-	ln_QN_nmk = ln_QN_nmk(-1) + dln_y_star_nmk;
+	ln_QN_nmk = ln_QN_nmk(-1) + (dln_y_star_nmk - g_y);
 	// === NON-MARKET public (O+P+Q) VA level + PEER-A HUC Leontief employment leaf ===
 	// Three recursive backward leaves (mirror the mining ln_Q_m/dln_Q_m/ln_N_m group): non-market VA =
 	// potential + the AR(1) public utilisation gap; employment error-corrects to VA (Leontief, no factor price).
@@ -2021,7 +2021,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_N_nmk']
 	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk;
 	[blockname='',name='ln_QN_dw']
-	ln_QN_dw  = ln_QN_dw(-1)  + dln_y_star_dw;
+	ln_QN_dw  = ln_QN_dw(-1)  + (dln_y_star_dw - g_y);
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
 	// All eqs below are recursive leaves: they read existing vars (dln_ih, dln_tfp, ln_QN_dw, yhat_dw_gap) and feed
 	// NOTHING in the aggregate identities, so D1 IRFs are bit-identical. D1b wires dln_y_star_dw := dln_y_star_dw_rep
@@ -2416,7 +2416,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_m']
 	// Composite import growth preserved for GDP identity + backward compat.
 	// Now driven by non-energy + energy sub-components.
-	dln_m =  w_m_ne * dln_m_ne + w_m_e * dln_m_e;
+	dln_m =  w_m_ne * dln_m_ne + w_m_e * dln_m_e + g_y;   // BGP
 
 	// --- Energy / non-energy import split (wp1044 §3.8.1) ---
 
@@ -2549,7 +2549,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_pcom =  rho_pcom * dln_pcom(-1) + 0.10 * yhat_us + eps_pcom;
 
 	[blockname='',name='dln_g']
-	dln_g =  rho_g * dln_g(-1) + phi_g * yhat_au + eps_g;
+	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR
 
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
