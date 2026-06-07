@@ -309,6 +309,12 @@ parameters
 	// --- Phase-0 (ll->dd levels conversion) balanced-growth trend rates, %/quarter. ---
 	// Declared+assigned but UNUSED by any equation in Phase 0 (BK-neutral scaffold).
 	g_tfp g_pop g_prod g_y
+	// --- Phase-3 (ll->dd) PER-COMPONENT expenditure de-drift params, %/quarter. ALL = 0 now so every
+	// (dln_* - g_*_comp) == dln_* -> bit-identical. Each per-block phase (4-8) flips ONLY ITS OWN param
+	// from 0 to that block's F3 host_ss (= GN*g/(1-Sum AR lags), NOT g_y) when it converts to a trending
+	// dd-PAC target, so yhat_dom/yhat_nm/yhat_E/iad/iad_e/b_F/b_G/b_H/dln_k/dln_k_dw/MAPU_hat/ln_x_level/
+	// ln_m_level/ln_G auto-de-drift and steady still solves. DO NOT paste g_y here (F3: over-subtracts).
+	g_c g_ib g_ih g_x g_m g_g
 	w_qn_m
 	w_qn_nm
 	w_qn_nmk
@@ -1031,6 +1037,14 @@ g_tfp  = 0.22;
 g_pop  = 0.35;
 g_prod = g_tfp/(1-alpha_k);   // = 0.22/0.55 = 0.40
 g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
+// Phase-3 per-component expenditure de-drift params, ALL = 0 (=> bit-identical). Each block's
+// mint_<block>.mod flips ONLY its own to that block's host_ss = GN*g/(1-Sum AR lags) at conversion.
+g_c  = 0;   // consumption   drift; flips to ln_c_level host_ss at consumption mint
+g_ib = 0;   // business-inv  drift; flips to ln_ib_level_nm host_ss at Phase-7 mint
+g_ih = 0;   // housing-inv   drift; flips to ln_ih_level host_ss at housing mint
+g_x  = 0;   // exports       drift; flips to its EC host_ss at Phase-5 mint
+g_m  = 0;   // imports       drift; flips to its EC host_ss at Phase-5 mint
+g_g  = 0;   // govt-spending drift; flips to its host_ss when the deferred fiscal drift activates
 // ========================================================================================
 rho_tfp = 0.95;
 rho_pcom = 0.42;
@@ -1896,7 +1910,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_n =  ln_n_level - ln_n_level(-1);
 
 	[blockname='',name='dln_k']
-	dln_k =  (1 - delta_k) * dln_k(-1) + delta_k * dln_ib;
+	dln_k =  (1 - delta_k) * dln_k(-1) + delta_k * (dln_ib - g_ib);
 
 	[blockname='',name='ln_QN']
 	ln_QN =  ln_QN(-1) + dln_y_star;
@@ -2006,7 +2020,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// and replaces yhat_dw_gap=yhat_nm with the [C] AR(1). Params: estimate_dwelling_supply.py.
 	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) feeds the dwelling STOCK (mirror of dln_k_m).
 	[blockname='',name='dln_k_dw']
-	dln_k_dw = (1 - delta_h) * dln_k_dw(-1) + delta_h * dln_ih;
+	dln_k_dw = (1 - delta_h) * dln_k_dw(-1) + delta_h * (dln_ih - g_ih);
 	[blockname='',name='ln_K_dw']
 	ln_K_dw = ln_K_dw(-1) + dln_k_dw;
 	// [B] Production of Rent (PEER-A cre=xrcre*kdw(-1)): dwelling-services potential ~ lagged dwelling capital. h_dw=1.
@@ -2106,7 +2120,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//   This is the de_level idiom. Neither feeds any live equation, so yhat_dom/yhat_nm/yhat_E/b_G/w_G/
 	//   ln_QN are byte-identical -> edim/max|eig|/monetary-IRF unchanged.
 	[blockname='',name='ln_G']
-	ln_G =  ln_G(-1) + dln_g;
+	ln_G =  ln_G(-1) + (dln_g - g_g);
 	[blockname='',name='dln_G_rep']
 	dln_G_rep =  dln_g + g_y;
 
@@ -2338,10 +2352,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // P3.7: commodity-currency term (AUD appreciates with world commodity prices); see beta_s_tot
 
 	[blockname='',name='ln_x_level']
-	ln_x_level =  ln_x_level(-1) + dln_x;          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
+	ln_x_level =  ln_x_level(-1) + (dln_x - g_x);          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
 
 	[blockname='',name='ln_m_level']
-	ln_m_level =  ln_m_level(-1) + dln_m;
+	ln_m_level =  ln_m_level(-1) + (dln_m - g_m);
 
 	// === ECB-MC transfer B2 Phase-1: external position (trade balance + NFA-to-GDP), REPORTING-ONLY ===
 	// AUSPAC had no current-account/NFA stock. tb_gap = the trade-balance (net-exports) gap, pp of GDP, built
@@ -2406,13 +2420,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// channel => mining capex now leaks at exactly 0.174. (P3.5's feared sign-inversion was for the renorm
 	// design; the additive subtraction here is safe.)
 	[blockname='',name='iad_ne']
-	iad =  w_iad_ne_c * dln_c + w_iad_ne_ib * (dln_ib - w_ib_m * dln_ib_m) + w_iad_ne_ih * dln_ih + w_iad_ne_g * dln_g + w_iad_ne_x * dln_x + omega_m_imp * w_ib_m * dln_ib_m;
+	iad =  w_iad_ne_c * (dln_c - g_c) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (dln_x - g_x) + omega_m_imp * w_ib_m * dln_ib_m;
 
 	// Energy IAD (wp1044 Eq 107). P3.7 FIX #2: strip mining capex from the generic dln_ib term too —
 	// mining capex (capital equipment) has no ENERGY-good import content; its full import content is the
 	// omega_m_imp term in the non-energy IAD above.
 	[blockname='',name='iad_e']
-	iad_e =  w_iad_e_c * dln_c + w_iad_e_ib * (dln_ib - w_ib_m * dln_ib_m) + w_iad_e_ih * dln_ih + w_iad_e_g * dln_g + w_iad_e_x * dln_x;
+	iad_e =  w_iad_e_c * (dln_c - g_c) + w_iad_e_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_e_ih * (dln_ih - g_ih) + w_iad_e_g * (dln_g - g_g) + w_iad_e_x * (dln_x - g_x);
 
 	// Non-energy import level accumulator
 	[blockname='',name='ln_m_ne_level']
@@ -2533,7 +2547,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// inventory accelerator on yhat_au(-1) enters the cycle. yhat_E reverts to yhat_E(-1)+yhat_dom (no
 	// double-count). The accelerator is one-period-lagged (no contemporaneous loop) and small -> BK-safe.
 	[blockname='',name='yhat_dom']
-	yhat_dom =  w_c * dln_c + w_ib * dln_ib + w_ih * dln_ih + w_g * dln_g + w_x * dln_x - w_m * dln_m + (iv_gap - iv_gap(-1));
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
 	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
@@ -2615,13 +2629,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss + 0.05 * yhat_au;
 
 	[blockname='',name='b_F']
-	b_F =  -w_ib * dln_ib - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;
+	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;
 
 	[blockname='',name='b_G']
-	b_G =  -w_g * dln_g + 0.30 * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) * w_G_ss;
+	b_G =  -w_g * (dln_g - g_g) + 0.30 * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) * w_G_ss;
 
 	[blockname='',name='b_H']
-	b_H =  w_c * (yhat_au - dln_c) - w_ih * dln_ih + (i_H - (i_ss + tp_ss + i_H_prem)) * (-(w_F_ss+w_G_ss+w_N_ss));
+	b_H =  w_c * (yhat_au - (dln_c - g_c)) - w_ih * (dln_ih - g_ih) + (i_H - (i_ss + tp_ss + i_H_prem)) * (-(w_F_ss+w_G_ss+w_N_ss));
 
 	[blockname='',name='b_N']
 	b_N =  (i_N - (i_ss + tp_ss + i_N_prem)) * w_N_ss;
@@ -2710,7 +2724,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	MAPI_hat = rho_MAPI * MAPI_hat(-1) + (1 - rho_MAPI) * ph_gap + eps_MAPI;
 
 	[blockname='',name='MAPU_hat']
-	MAPU_hat = rho_MAPU * MAPU_hat(-1) + (1 - rho_MAPU) * dln_ih + eps_MAPU;
+	MAPU_hat = rho_MAPU * MAPU_hat(-1) + (1 - rho_MAPU) * (dln_ih - g_ih) + eps_MAPU;
 
 	// Phase L1.3a (2026-05-25): wp1044 Eq 35 growth-neutrality trend.
 	// In the production model dy_bar_gap follows a RW around zero with
