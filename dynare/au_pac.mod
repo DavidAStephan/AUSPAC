@@ -2379,7 +2379,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// n_exp=5). NB Phase-2 (NFA -> country risk premium -> i_au) is NOT wired: a currency-union sovereign-
 	// spread channel with no single-country floating-AUD analogue (BK-risky). 5352-IIP OLS of nfa_reval = TODO.
 	[blockname='',name='tb_gap']
-	tb_gap =  w_x * ln_x_level - w_m * ln_m_level + w_x_res * w_x * pcom_gap;
+	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // NFA FIX: built from STATIONARY cointegrating residuals (x_gap=ln_x_eq-ln_x_level, m_*_gap) not raw I(1) levels -> tb_gap stationary -> nfa_gdp clean I(1). Sign: x_gap=target-actual, so export-vol deviation = -x_gap. Unit elasticities (beta_x=beta_m_ne=beta_m_e=1) make the residuals stationary. nfa_gdp reporting-only; live IRFs bit-identical.
 	[blockname='',name='nfa_gdp']
 	nfa_gdp =  nfa_gdp(-1) + tb_gap + nfa_reval * (s_gap - s_gap(-1));
 

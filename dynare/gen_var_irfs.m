@@ -36,7 +36,7 @@ fprintf('max|eig(T)| = %.5f (expect <=1: unit roots for I(1) levels, rest statio
 % --- propagate IRFs (per 1-std shock) into an oo_.irfs-compatible struct ---
 H = 200;
 stdv = sqrt(diag(M_.Sigma_e));
-shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp'};
+shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp','eps_wdr'};
 irfs = struct();
 for sj = 1:numel(shocks)
     j = find(strcmp(M_.exo_names, shocks{sj}), 1);
