@@ -8,9 +8,12 @@
 //                    convention: VAR-based for standard IRFs). h-vectors from aux/build_pv_var.m.
 //   1 = HYBRID     : the 5 PV objects are model-consistent forward jumpers (the current model). n_exp=5.
 //   2 = MCE        : same PV jumpers as hybrid PLUS model-consistent PAC blocks (wired in Part C).
-// Default = 1 (hybrid) so an un-flagged compile reproduces the existing model exactly.
+// Default = 0 (VAR) — ECB-BASE rebuild committed default (2026-06-07): full-P0 beliefs (fresh,
+// self-consistent h_pac + pv_* re-specified at lambda_i_belief). Gate with check_bk_var.m (REGIME=0
+// is backward, so check_bk.m's edim==5 BK test does NOT apply — run check_bk.m only for the LEGACY
+// REGIME=1 hybrid, which is now BK-broken under the self-consistent h_pac and is being retired).
 @#ifndef REGIME
-@#define REGIME = 1
+@#define REGIME = 0
 @#endif
 // Per-object control (each PV object: 0=VAR-based, 1=jumper). Default to the master REGIME, but each
 // can be overridden individually (e.g. dynare ... -DPVMODE_iuip=0) for the stability diagnostic that
