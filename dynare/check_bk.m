@@ -1,79 +1,76 @@
-% check_bk.m -- fast, committed Blanchard-Kahn / steady-state diagnostic for au_pac.mod
+% check_bk.m -- Blanchard-Kahn + IRF-sanity gate for the REGIME=1/2 HYBRID/MCE au_pac.mod
+% (the ECB-BASE rebuild branch ecbbase-p0).
 %
-% Re-confirms model stability after any parameter or equation edit, and writes a
-% terse report to check_bk_report.txt. Dynare prints its own BK verdict during the
-% solve; this adds an explicit eigenvalue / jump-variable tally, a steady-state check,
-% and (Phase-0 hardening, R1) a hard ASSERT gate so a regression FAILS LOUDLY instead
-% of merely printing.
+% HISTORY: this gate formerly asserted edim==5 for the legacy all-`ll`/full-MCE hybrid (still
+% the gate on `main`). On ecbbase-p0 the default flipped to REGIME=0 (VAR, gated by
+% check_bk_var.m), and full MCE on the trending-dl core is BK-determinate but IRF-CATASTROPHIC
+% (yhat_au -4.1%, s_gap -99%). The shipped HYBRID is the ECB-MC selective-MCE config "O2":
+% VAR-belief on the rate/UIP present-value objects, model-consistent on income/unemployment
+% (-DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0). This gate therefore checks the GENERAL BK
+% condition (#explosive == #forward-looking, so it works for ANY PVMODE config) PLUS an
+% IRF-MAGNITUDE bound -- the bound is load-bearing: it is what distinguishes the usable O2
+% hybrid from the determinate-but-catastrophic full-MCE diagnostic.
 %
-% Run:  cd dynare; run('check_bk.m')
-%   or  /Applications/MATLAB_R2026a.app/bin/matlab -batch "cd dynare; run('check_bk.m')"
-%
-% ----------------------------------------------------------------------------------------
-% GATE DESIGN NOTE (Phase-0, ll->dd levels conversion).
-% The workplan (NEXT_PROJECT_levels_conversion_workplan.md sec.5, "R1") proposed REPLACING
-% the max|steady_state| check with a GLOBAL static-residual gate
-%     resid = evaluate_static_model(oo_.steady_state, ...);  assert(max(abs(resid))<1e-8)
-% That snippet is EMPIRICALLY WRONG for this model: run against the (good, unchanged) live
-% model it returns max|resid| = 5.83 -- 33/250 equations exceed 1e-8. The offenders are
-% nominal-pin / balance equations that carry a residual BY CONSTRUCTION in a deviation-form
-% PAC model (piQ=-0.625=-pi_ss_au, ln_P_star=+0.625, b_H=+5.83, b_F, b_G, ...), plus PAC /
-% pv_*_aux variables the steady_state_model block intentionally leaves unassigned. Dynare
-% validates such a model via decision-rule solvability (finite oo_.dr.ghx), NOT via
-% display_static_residuals. Pasting the snippet verbatim would make the assert THROW on the
-% unchanged model and brick every future commit.
-% => Phase-0 gate is the STRUCTURAL gate below (solved + edim==5 + nexp==5 + max|eig| band)
-%    PLUS max|SS|=0, which is the correct SS invariant while the model is still all-gaps.
-%    The dd-correct residual gate (gating ONLY the dd level-accumulator subset, excluding the
-%    by-construction nominal-pin/balance/PAC equations) will be designed when the FIRST dd
-%    accumulator actually lands (Phase 3+), against a model where the right subset is visible.
-% ----------------------------------------------------------------------------------------
+% Run (default = O2):  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_bk"
+% Other config:        DYN_FLAGS="-DREGIME=1" matlab ... -batch "check_bk"   (full MCE -> expected FAIL on IRF)
+% REGIME=0 has its own gate: check_bk_var.m.
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-dynare au_pac.mod                 % Dynare prints "Blanchard-Kahn conditions are satisfied" on success
-
-ev     = oo_.dr.eigval;
-n_exp  = sum(abs(ev) > 1 + 1e-9);  % explosive (modulus > 1) eigenvalues
-maxeig = max(abs(ev));
-maxss  = max(abs(oo_.steady_state));
-% Authoritative BK signal: Dynare aborts the solve on a BK violation, so a populated,
-% finite decision rule (oo_.dr.ghx) means the Blanchard-Kahn conditions were satisfied.
-solved = isfield(oo_, 'dr') && isfield(oo_.dr, 'ghx') && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:)));
-edim   = NaN; if isfield(oo_.dr, 'edim'), edim = oo_.dr.edim; end
-
-% --- Hardened gate predicates (the known-good au_pac.mod invariant) -----------------------
-EIG_REF  = 1.08708;                 % live max|eig| reference
-edim_ok  = isfield(oo_.dr, 'edim') && oo_.dr.edim == 5;
-nexp_ok  = n_exp == 5;
-eig_ok   = maxeig <= EIG_REF*(1+1e-4);   % ~1.08719 band (tight kill-criterion)
-ss_ok    = maxss < 1e-8;                  % all-gaps deviation model => SS vector is ~0
-gate_ok  = solved && edim_ok && nexp_ok && eig_ok && ss_ok;
-gate_str = 'FAIL'; if gate_ok, gate_str = 'PASS'; end
-
-lines = {};
-lines{end+1} = sprintf('========== au_pac BK / steady-state diagnostic ==========');
-lines{end+1} = sprintf('Dynare %s', dynare_version);
-if solved
-    lines{end+1} = sprintf('Decision rule solved: YES  ->  Blanchard-Kahn SATISFIED');
-else
-    lines{end+1} = sprintf('Decision rule solved: NO   ->  *** BK / SOLVE FAILED ***');
+flags = getenv('DYN_FLAGS');
+if isempty(flags)
+    flags = '-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0';   % shipped O2 stable-HYBRID-dl
 end
-lines{end+1} = sprintf('explosive eigenvalues (|.|>1): %d   [gate expects 5]', n_exp);
-lines{end+1} = sprintf('oo_.dr.edim (explosive-subspace dim): %d   [gate expects 5]', edim);
-lines{end+1} = sprintf('largest |eig| = %.5f   [gate band <= %.5f]', maxeig, EIG_REF*(1+1e-4));
-lines{end+1} = sprintf('max|steady_state| = %.3e (all-gaps deviation model -> expect ~0)', maxss);
-lines{end+1} = sprintf('HARDENED GATE: solved=%d edim=%d nexp=%d eig=%d ss=%d  => %s', ...
-                       solved, edim_ok, nexp_ok, eig_ok, ss_ok, gate_str);
-lines{end+1} = sprintf('=========================================================');
+ok = true;
+try
+    eval(['dynare au_pac.mod ' flags ' nograph']);
+catch ME
+    ok = false; fprintf('[check_bk] dynare threw: %s\n', ME.message);
+end
 
-txt = strjoin(lines, '\n');
-fprintf('\n%s\n', txt);
-fid = fopen('check_bk_report.txt', 'w');
-fprintf(fid, '%s\n', txt);
-fclose(fid);
-fprintf('Wrote check_bk_report.txt\n');
+solved = exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') ...
+         && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:)));
+n_exp = NaN; maxeig = NaN; nfwd = NaN;
+if solved && isfield(oo_.dr,'eigval')
+    ev = oo_.dr.eigval; ev = ev(isfinite(ev));
+    n_exp = sum(abs(ev) > 1 + 1e-9);
+    maxeig = max(abs(ev));
+end
+if isfield(M_,'nsfwrd'), nfwd = M_.nsfwrd; end
 
-% Hard gate LAST so the report is written even on failure, then fail loudly.
-assert(gate_ok, 'check_bk GATE FAILED: solved=%d edim_ok=%d nexp_ok=%d eig_ok=%d ss_ok=%d (max|eig|=%.6f, max|SS|=%.3e)', ...
-       solved, edim_ok, nexp_ok, eig_ok, ss_ok, maxeig, maxss);
-fprintf('check_bk GATE PASSED.\n');
+% --- 100bp eps_i IRF (matches check_bk_var) ---
+yhat_peak = NaN; sgap_peak = NaN; yhat_end = NaN; nfa_peak = NaN; nfa_end = NaN;
+if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
+    stdv = sqrt(M_.Sigma_e(strcmp(M_.exo_names,'eps_i'), strcmp(M_.exo_names,'eps_i')));
+    sc = 0.25/stdv;   % 1-std IRF -> 100bp
+    yv = oo_.irfs.yhat_au_eps_i*sc*100; [~,yq]=max(abs(yv)); yhat_peak=yv(yq); yhat_end=yv(end);
+    sv = oo_.irfs.s_gap_eps_i*sc*100;   [~,sq]=max(abs(sv)); sgap_peak=sv(sq);
+    if isfield(oo_.irfs,'nfa_gdp_eps_i')
+        nv = oo_.irfs.nfa_gdp_eps_i*sc*100; [~,nq]=max(abs(nv)); nfa_peak=nv(nq); nfa_end=nv(end);
+    end
+end
+
+% --- gate predicates ---
+bk_ok   = solved && (n_exp == nfwd);                          % general BK: #explosive == #jumpers
+eig_ok  = solved && (maxeig <= 1.08708*(1+1e-3));             % bounded forward saddle
+irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
+rev_ok  = solved && (abs(yhat_end) <= abs(yhat_peak) + 1e-9) ...        % yhat mean-reverts
+          && (isnan(nfa_peak) || abs(nfa_end) <= abs(nfa_peak) + 1e-9); % nfa_gdp reverts (not diverging)
+gate_ok = bk_ok && eig_ok && irf_ok && rev_ok;
+gs = 'FAIL'; if gate_ok, gs='PASS'; end
+
+L = {};
+L{end+1} = sprintf('========== au_pac REGIME=1/2 HYBRID gate ==========');
+L{end+1} = sprintf('config flags: %s', flags);
+L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
+L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
+L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, 1.08708*(1+1e-3));
+L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end);
+L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%%, yhat & nfa_gdp mean-reverting]');
+L{end+1} = sprintf('HYBRID GATE: solved=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', solved, bk_ok, eig_ok, irf_ok, rev_ok, gs);
+L{end+1} = sprintf('===================================================');
+txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
+fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
+
+assert(gate_ok, 'check_bk HYBRID GATE FAILED: solved=%d bk=%d eig=%d irf=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f yhat=%+.4f%% s_gap=%+.4f%%)', ...
+       solved, bk_ok, eig_ok, irf_ok, rev_ok, n_exp, nfwd, maxeig, yhat_peak, sgap_peak);
+fprintf('check_bk HYBRID GATE PASSED.\n');

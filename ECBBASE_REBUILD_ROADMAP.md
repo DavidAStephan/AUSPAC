@@ -12,6 +12,47 @@ was rebuilt around the corrected root cause. Every load-bearing fact below was r
 
 ---
 
+---
+
+## STATUS UPDATE 2026-06-07 — VAR-dl DONE; HYBRID/MCE phase RESOLVED (branch `ecbbase-p0`)
+
+The rebuild is **underway and well past the keystone**. Two milestones since this plan was written:
+
+**(1) REGIME=0 VAR-`dl` model is built and is the production default** (commits through `37d5cd6`): every block
+error-corrects to a trending I(1) target, NFA is clean I(1), drifts are balanced. Gate `check_bk_var.m` PASS:
+`max|eig(T)|=1.0`, `yhat_au −1.40%@Q11` reverting, `s_gap −0.39%`. **The corrected keystone (re-specify the belief
+companion, `lambda_i_belief=0.1`) WORKED** — it tamed the pure-VAR FX/UIP blow-up (s_gap −95.94% → −0.39%).
+
+**(2) HYBRID/MCE phase RESOLVED** (commits `645fd92` + `04c6448`; workflow `wf_9cc47eff-99e`). The handoff's premise
+was **stale/wrong**: REGIME=1 is **NOT BK-broken** — Dynare `check()` gives `n_exp=5`, max|eig|=1.087, order+rank
+verified (the `n_exp=6` predated the NFA fix `256b67e`, which removed the `nfa_gdp` I(2) break path). The real blockers:
+- **BK-blocker (ii) "saddle/resonance" is RESOLVED for the VAR regime by the belief re-spec** (as planned). For the
+  FORWARD regime, the forward UIP jumper `pv_i_uip` has **no** such taming (it sums the persistent live rate), so full
+  MCE on the trending-`dl` core is **BK-determinate but IRF-CATASTROPHIC** (`yhat_au −4.10%`, `s_gap −99%`, nfa
+  diverging). This is intrinsic, not a bug.
+- **A NEW masked blocker surfaced & was FIXED:** the BGP-drift activation (`37d5cd6`) left the `steady_state_model`
+  inconsistent (~26 eqs with ±g_y residual) so REGIME=1/2 could not compute a SS at all — invisible to the REGIME=0
+  gate (which forces ss=0). Fixed in `645fd92` (drift primitives + Fix-C de-drift of the gap accumulators +
+  `dln_G_rep` double-drift), REGIME=0 bit-identical.
+
+**VERDICT (decisive, empirical):** **full MCE is NOT achievable on trending-`dl` targets without a catastrophic IRF.**
+The defensible, ECB-BASE/ECB-MC-faithful end-state (now SHIPPED, `04c6448`):
+- **VAR-based (REGIME=0) = production default** (the ECB-BASE documented default).
+- **O2 = the ECB-MC selective-MCE option** (frozen-h VAR on the rate/UIP PV objects, model-consistent on
+  income+unemployment): `dynare au_pac.mod -DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0`. SANE
+  (`yhat_au −1.41%`, `s_gap −0.39%`) but **observationally ≈ the VAR** — on AU trending-`dl` the MCE channels that
+  would differ (rate/UIP) are exactly the ones that must be tamed to VAR. (Demoting *only* the UIP jumper — "O1" —
+  is NOT sane: `yhat_au −6.5%`.)
+- **Full MCE (all 5 jumpers) = a determinate-but-catastrophic DIAGNOSTIC only.**
+
+The new gate `check_bk.m` (rewritten) = general BK (`#explosive==#forward`) **+ the IRF-MAGNITUDE bound** the plan
+called for: O2 PASSES, full-MCE correctly FAILS. The §2 P-NEG1/P0 belief-re-spec items below are thus DONE; §3
+blocker (ii) is resolved (for VAR) / characterized-as-intrinsic (for forward MCE). Remaining roadmap items (NFA
+levels-share P1, supply/deflator P2, the genuine levels-SS solve incl. the deferred growth-neutrality cascade on
+`dln_*_star_bar`/`dln_pop_bar`, fiscal, wealth) stand. `main` UNCHANGED (legacy `edim==5` hybrid).
+
+---
+
 ## 0. THE CORRECTED KEYSTONE (the one thing that changes the plan)
 
 All three designers proposed the same keystone: *"demote the 5 MCE jumpers to VAR-belief and the saddle resonance
