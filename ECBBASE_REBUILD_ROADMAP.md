@@ -71,6 +71,36 @@ So: **the ECB-BASE-VAR premise is viable.** P0's first sub-step (the `pv_*` half
 remaining, well-understood work. Recommended next action: execute the full P0 (all belief vectors) under the dual-headed
 REGIME scheme, gate on `yhat_au` in the sane band (target [0.1%, 0.5%]) + `s_gap` sane.
 
+### FULL P0 EXECUTED (2026-06-07) — branch `ecbbase-p0` (commit 5d110ca); main kept clean
+
+Regenerated ALL 5 `h_pac_*` (via per-aux `dynare` → `pac-*-parameters.inc`) **and** the 5 `pv_*` (via `build_pv_var.m`)
+at `lambda_i_belief=0.1` (live policy rule kept 0.9576; shadow `b_i_gap` decoupled). 93 h_pac literals + 5 pv_* + the
+param pasted into `au_pac.mod`. Discovery: the live `h_pac` were **stale** (74/93 literals changed on regen; e.g. live
+`h_pac_c_var_i_gap_lag_1` −0.0184 vs fresh −0.0062), and `h_pac` is **`lambda_i`-INSENSITIVE** (the consumption target
+`c_hat` mean-reverts fast), so its lever is the **staleness fix**, while `pv_*`/λ fixes `s_gap`.
+
+| @100bp | pure-VAR baseline | **FULL P0** | hybrid ref |
+|---|---|---|---|
+| `s_gap` | −95.94% | **−0.39%** (246×) | sane |
+| `dln_c` | −12.32% | **−0.48%** (26×) | — |
+| `yhat_au` | −9.26% | **−1.25%** (7.4×) | −0.037% |
+
+**VERDICT — full P0 works for the rebuild target, with two honest results:**
+1. ✅ **REGIME=0 (the VAR rebuild target) is now a sane, usable model** — the catastrophic blow-up is cured. The
+   ECB-BASE-VAR premise is confirmed end-to-end.
+2. ⚠ `yhat_au −1.25%` is above the proposed [0.1,0.5] band — a plausible-but-strong transmission. The residual is the
+   `yhat_nm` unit-root accumulator integrating the **persistent LIVE policy rate** (a structural feature, NOT a belief
+   artefact; lowering λ further won't help — `s_gap`/`dln_c` are already sane). Tightening it needs the deeper P0
+   (nominal anchor + correct 3-state Base VAR) or accepting −1.25% as the VAR transmission.
+3. ⚠ **KEY: fresh self-consistent `h_pac` BREAKS the legacy hybrid (REGIME=1) BK → n_exp=6** (the hybrid IRF barely
+   moves, yhat_au −0.0346% vs −0.0370%, but a near-unit root crosses 1). The hybrid's stability was relying on the
+   *stale* `h_pac`. So **the rebuild must COMMIT to REGIME=0 (retire the hybrid) to adopt self-consistent beliefs** — which
+   is the ECB-BASE direction anyway. `lambda_i_belief` is REGIME=0-only (shadow VAR), so it's the h_pac change alone.
+
+**Net:** full P0 delivers a sane VAR model (REGIME=0) and forces the hybrid's retirement. Next: the deeper P0 (nominal
+anchor + 3-state Base VAR) to bring `yhat_au` into the band, then P1 (NFA in levels) etc. Decision for the user: commit
+to REGIME=0 as the default (retiring the MCE hybrid)?
+
 ---
 
 ## 1. Target architecture (ECB-BASE-aligned, in-place dual-headed in `au_pac.mod`)
