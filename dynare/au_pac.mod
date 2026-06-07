@@ -167,6 +167,8 @@ var
 	ln_tfp
 	ln_tfp_LR
 	ln_x_eq
+	ln_wdr
+	dln_wdr
 	ln_x_level
 	dln_x_res
 	dln_x_nonres
@@ -317,7 +319,7 @@ parameters
 	// from 0 to that block's F3 host_ss (= GN*g/(1-Sum AR lags), NOT g_y) when it converts to a trending
 	// dd-PAC target, so yhat_dom/yhat_nm/yhat_E/iad/iad_e/b_F/b_G/b_H/dln_k/dln_k_dw/MAPU_hat/ln_x_level/
 	// ln_m_level/ln_G auto-de-drift and steady still solves. DO NOT paste g_y here (F3: over-subtracts).
-	g_c g_ib g_ih g_x g_m g_g
+	g_c g_ib g_ih g_x g_m g_g g_world
 	w_qn_m
 	w_qn_nm
 	w_qn_nmk
@@ -1046,7 +1048,8 @@ g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
 g_c  = 0;   // consumption   drift; flips to ln_c_level host_ss at consumption mint
 g_ib = 0;   // business-inv  drift; flips to ln_ib_level_nm host_ss at Phase-7 mint
 g_ih = 0;   // housing-inv   drift; flips to ln_ih_level host_ss at housing mint
-g_x  = 0;   // exports       drift; flips to its EC host_ss at Phase-5 mint
+g_x  = g_world;   // exports drift = world-demand drift (dl: EC to trending ln_wdr, unit-elastic)
+g_world = g_y;   // world trading-partner demand BGP drift (= g_y balanced; refine to FRED GDPC1 mean). Sets ln_wdr/export trend.
 g_m  = 0;   // imports       drift; flips to its EC host_ss at Phase-5 mint
 g_g  = 0;   // govt-spending drift; flips to its host_ss when the deferred fiscal drift activates
 // ========================================================================================
@@ -1561,6 +1564,7 @@ varexo
 	eps_px
 	eps_q
 	eps_q_us
+	eps_wdr
 	eps_s
 	eps_tfp_LR
 	eps_tp
@@ -2379,8 +2383,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='nfa_gdp']
 	nfa_gdp =  nfa_gdp(-1) + tb_gap + nfa_reval * (s_gap - s_gap(-1));
 
+	[blockname='',name='dln_wdr']
+	dln_wdr =  g_world + eps_wdr;          // world demand growth (SS=g_world)
+	[blockname='',name='ln_wdr']
+	ln_wdr =  ln_wdr(-1) + (dln_wdr - g_world);   // Fix-C: I(1) world-demand TREND (cumulate stationary part)
+
 	[blockname='',name='ln_x_eq']
-	ln_x_eq =  beta_x * yhat_us + gamma_x * s_gap;
+	ln_x_eq =  beta_x * ln_wdr + gamma_x * s_gap;   // dl: TRENDING target (I(1) world demand, unit-elastic beta_x=1) + RER
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2396,7 +2405,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the mining/closure side (de-double-counting mining VA, which already enters GDP via ln_QN_m). The
 	// commodity->export effect now lives structurally in dln_x_res via mining VA, superseding b4_x.
 	[blockname='',name='dln_x']
-	dln_x =  b0_x * x_gap(-1) + b1_x * dln_x(-1) + b2_x * yhat_us + b3_x * s_gap + eps_x;
+	dln_x =  g_x + b0_x * x_gap(-1) + b1_x * (dln_x(-1) - g_x) + b2_x * yhat_us + b3_x * s_gap + eps_x;   // dl: drift g_x + deviation-form AR (EC to trending ln_wdr)
 
 	[blockname='',name='dln_x_res']
 	dln_x_res =  eta_xm * dln_Q_m + b_xres * s_gap;
@@ -2826,11 +2835,13 @@ steady_state_model;
     pv_i_uip       = 0;                             // forward UIP PV = 0 at SS (i_au = ibar)
 
     // Trade block (proper ECM, all level deviations zero at SS)
-    dln_x          = 0;       // zero export growth in stationary model
+    dln_x          = g_x;     // dl: host_ss = g_x (= g_world)
     dln_x_res      = 0;       // P3.3 resource export growth (decomposition)
-    dln_x_nonres   = 0;       // P3.3 non-resource export growth (residual decomposition)
+    dln_x_nonres   = g_x / (1 - w_x_res);   // dl: (dln_x - w_x_res*dln_x_res_ss)/(1-w_x_res), dln_x_res_ss=0
     ln_x_level     = 0;
     ln_x_eq        = 0;       // = beta_x*0 + gamma_x*0 = 0
+    ln_wdr         = 0;
+    dln_wdr        = g_world;
     x_gap          = 0;
     dln_m          = 0;       // zero import growth in stationary model
     ln_m_level     = 0;
@@ -3310,6 +3321,7 @@ shocks;
     var eps_BBB;        stderr 0.1;
     var eps_lev;        stderr 1.403;   // NFC leverage-gap AR(1) residual std (pp), AU OLS
     var eps_s;          stderr 0.1;
+    var eps_wdr;        stderr 0.5;     // world-demand trend innovation (dl exports)
     var eps_x;          stderr 1.0;     // total export shock (drives the dln_x ECM; resource/non-resource are a decomposition)
     // eps_m removed: dln_m is now a composite of dln_m_ne + dln_m_e (no own shock)
     var eps_m_ne;       stderr 1.0;
