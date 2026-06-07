@@ -72,6 +72,9 @@ assert(abs(IK*KY_acc - (w_ib+w_ih)) < TOL, 'levels_ss: I/K * K/Y != (w_ib+w_ih)'
 ruc       = (wacc - pi_ss_au)/100 + delta_k;     % real user cost (fraction/q)
 KY_jorg   = alpha_k / ruc;                        % Jorgenson K/Y (quarters)
 ruc_impl  = alpha_k / KY_acc;                     % real user cost that WOULD reconcile (fraction/q)
+alpha_net = KY_acc * ruc;                         % NET capital share that reconciles Jorgenson to the
+                                                  %   accumulation K/Y at the live real user cost (the
+                                                  %   gross alpha_k=0.45 vs this net share IS the wedge)
 wedge     = abs(KY_acc - KY_jorg) / KY_acc;
 if wedge > 0.10
     warns{end+1} = sprintf(['K/Y closures disagree by %.0f%%: accumulation %.2fq vs Jorgenson %.2fq.\n' ...
@@ -118,6 +121,8 @@ L{end+1} = sprintf('   I/K = g_y/100 + delta_k = %.4f /q  (%.2f %%/q)', IK, 100*
 L{end+1} = sprintf('   K/Y [accumulation closure (w_ib+w_ih)/(I/K)] = %.2f q  (%.2f yr)', KY_acc, KY_acc/4);
 L{end+1} = sprintf('   K/Y [Jorgenson alpha_k/real-uc]              = %.2f q  (%.2f yr)', KY_jorg, KY_jorg/4);
 L{end+1} = sprintf('   implied real uc to reconcile = %.4f %%/q  ;  wedge = %.0f%%', 100*ruc_impl, 100*wedge);
+L{end+1} = sprintf('   reconciling NET capital share = %.3f (vs GROSS alpha_k=%.2f) -> the closures AGREE under a', alpha_net, alpha_k);
+L{end+1} = sprintf('     net capital share ~%.2f; the wedge is the gross-VA-share vs net-accumulation asymmetry.', alpha_net);
 L{end+1} = '';
 L{end+1} = '-- Employment (carve-out identity sum=1: PASS) --';
 L{end+1} = sprintf('   shares: nm-mkt(eff)=%.2f non-mkt=%.2f mining=%.2f ; level grows at g_pop=%.2f (base free)', ...
@@ -144,6 +149,6 @@ fid = fopen('levels_ss_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 % return struct for programmatic use
 ss = struct('CY',w_c,'IBY',w_ib,'IHY',w_ih,'GY',w_g,'XY',w_x,'MY',w_m, ...
             'g_y',g_y,'g_pop',g_pop,'nom_trend',nom_trend,'real_short',real_short, ...
-            'wacc',wacc,'uc_k',uc_k,'IK',IK,'KY_acc',KY_acc,'KY_jorg',KY_jorg, ...
+            'wacc',wacc,'uc_k',uc_k,'IK',IK,'KY_acc',KY_acc,'KY_jorg',KY_jorg,'alpha_net',alpha_net, ...
             'labour_share',labour_share,'warns',{warns});
 fprintf('\nlevels_ss: done (struct ss returned; report -> levels_ss_report.txt).\n');
