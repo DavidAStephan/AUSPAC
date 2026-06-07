@@ -1,6 +1,30 @@
 # NEXT-SESSION HANDOFF — AUSPAC → ECB-BASE rebuild, Phase: fix HYBRID/MCE expectations (2026-06-07)
 
+> ## ★ THIS PHASE IS RESOLVED (2026-06-07, commits `645fd92` + `04c6448` on `ecbbase-p0`)
+>
+> **The premise below was STALE.** REGIME=1 is **not** BK-broken: Dynare `check()` gives `n_exp=5`, max|eig|=1.087,
+> order+rank verified (the `n_exp=6` predated the NFA fix `256b67e`). Two real issues were found & handled:
+> 1. **Masked BGP-drift SS regression** (commit `37d5cd6` left `steady_state_model` inconsistent → REGIME=1/2 could
+>    not compute a SS; REGIME=0's gate is blind to it). **FIXED** in `645fd92` (drift primitives + Fix-C de-drift of
+>    the gap accumulators + `dln_G_rep` double-drift), REGIME=0 **bit-identical**.
+> 2. **Full MCE is BK-determinate but IRF-CATASTROPHIC** on the trending-`dl` core (`yhat_au −4.1%`, `s_gap −99%`,
+>    nfa diverging) — the forward UIP jumper sums the persistent (`λ_i=0.9576`) rate gap. Intrinsic, not a bug.
+>
+> **VERDICT (empirical):** full MCE is **not achievable** on trending-`dl` targets without a catastrophic IRF.
+> Shipped end-state (`04c6448`): **VAR (REGIME=0) = production**; **O2 = the ECB-MC selective-MCE option**
+> (`-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0`; SANE `yhat −1.41%/s_gap −0.39%` but observationally
+> ≈ the VAR); **full MCE = a diagnostic-only regime**. (O1 = demote UIP only is NOT sane: `yhat −6.5%`.) `check_bk.m`
+> rewritten = general BK + IRF-magnitude bound (O2 PASS, full-MCE FAIL). Gates: REGIME=0 `check_bk_var`; REGIME=1/2
+> `check_bk` (default O2). Full write-up: memory `project_ecbbase_rebuild` + `ECBBASE_REBUILD_ROADMAP.md` STATUS block.
+>
+> **NEXT candidates:** P1 NFA-in-levels-share refinement · P2 supply/potential trending + deflator `dl` · the genuine
+> levels-SS solve (incl. the deferred growth-neutrality cascade on `dln_*_star_bar`/`dln_pop_bar`) · paper write-up
+> of the MCE verdict & the 3-regime IRF comparison. `main` UNCHANGED (legacy `edim==5` hybrid).
+
+---
+
 Paste the "READY-TO-PASTE PROMPT" at the bottom into a fresh session. The rest is the detail it points to.
+(NB: the prompt below is now HISTORICAL — see the RESOLVED banner above.)
 
 ---
 
