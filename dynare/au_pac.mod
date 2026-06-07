@@ -1689,7 +1689,7 @@ model;
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
 
 	[blockname='',name='c_hat']
-	c_hat =  rho_c_aux*c_hat(-1)+yhat_au(-1)*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
+	c_hat =  rho_c_aux*c_hat(-1)+ln_QN(-1)*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
 
 	// P3.6: aggregate business-inv PAC RETIRED -> composite of non-mining clone + mining inv.
 
@@ -1719,7 +1719,7 @@ model;
 diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*ph_gap(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;
 
 	[blockname='',name='ih_hat']
-	ih_hat =  rho_ih_aux*ih_hat(-1)+yhat_au(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
+	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
 
 	// P3.6: aggregate employment PAC RETIRED -> composite of non-mining clone + mining employment.
 
@@ -1731,7 +1731,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_n_level =  (share_n_nm - share_n_nmk)*ln_n_level_nm + share_n_nmk*ln_N_nmk + share_n_m*ln_N_m;
 
 	[blockname='',name='n_hat']
-	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
+	n_hat =  rho_n_aux*n_hat(-1)+ln_QN_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
 
 	// === PHASE 3 non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
 	// STATUS post-P3.6 + P3.7 audit (comment refreshed 2026-06-02, audit #12 — the old P3.4 text described
@@ -3183,7 +3183,7 @@ a_yh_u       = -0.07;    // AU smoother (s.e. 0.003); was -0.2
 // disposable-income channel (a_c_PAYG) kept; current income / reduced-form unemployment dropped from target.
 // Synced to belief aux_consumption.mod var_c; h_pac_c regenerated. b0_c=0.2307 (strong, t=2.98) kept.
 rho_c_aux    =  0.581;   // posterior 90% CI [0.484, 0.679]; was 0.6
-a_c_y        =  0.0;     // dl: drop current income (PIH tracks permanent; HtM current-income in host b_HtM; was 0.058)
+a_c_y        =  0.419;   // dl REGIME=0: UNIT permanent-income/output elasticity restored (=1-rho_c_aux; broke hybrid edim 5->7, BK-safe backward)
 a_c_i        = -0.043;   // dl: real-rate user cost (identified rate sensitivity kept; a_c_i=-a_c_pi)
 a_c_pi       =  0.043;   // dl: +real rate (a_c_i=-a_c_pi => user cost = real rate i_gap-pi_au_gap; was 0.010)
 a_c_u        =  0.0;     // dl: drop reduced-form unemployment loading from target (was -0.036)
