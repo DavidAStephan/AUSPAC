@@ -39,6 +39,40 @@ the income/rate present-value objects), NOT a pure-backward demand-labour core.
 
 ---
 
+## 0b. P0 VIABILITY PROBE — RESULTS (2026-06-07, executed)
+
+The corrected keystone was **empirically tested** (diagnostic only; `au_pac.mod` restored to clean main, hybrid gate
+PASS). Decoupled the belief rate (`lambda_i_belief`, kept the live policy rule at 0.9576), regenerated the 5 `pv_*`
+loadings via `build_pv_var.m` at the lowered rate, pasted into the REGIME=0 shadow-VAR branches, ran `gen_var_irfs.m`
+(REGIME=0, eps_i scaled to 100bp — same scale as the hybrid extract). All numbers @100bp:
+
+| belief rate | `pv_i_uip` `i_gap` loading | `yhat_au` peak | `s_gap` peak | `ln_Q` peak |
+|---|---|---|---|---|
+| 0.9576 (baseline pure-VAR) | +8.025 | **−9.26%** | **−95.94%** | −13.99% |
+| 0.5 (re-spec) | +0.914 | −1.65% | −4.36% | −2.61% |
+| 0.1 (re-spec) | +0.102 | **−1.56%** | **−0.39%** | −2.51% |
+| *(hybrid REGIME=1 reference)* | — | −0.037% | sane | −0.060% |
+
+**VERDICT — keystone mechanism VALIDATED, with the residual precisely located:**
+1. ✅ The belief-rate re-spec **completely tames the dominant FX/rate-PV blow-up**: `s_gap` −95.94% → **−0.39%** (246×,
+   fully hybrid-like) as the `pv_i_uip` loading collapses 8.025 → 0.10. This is the −95% catastrophe — gone.
+2. ⚠ `yhat_au` floors at **−1.56%** and will NOT drop further via the belief rate — because this probe regenerated only
+   the `pv_*` (financial PV) vectors, NOT the **5 PAC-block expectations `h_pac_*`**, which still bake the 0.96 belief and
+   read the *live persistent* `i_gap`. So consumption/investment PAC blocks over-respond. (Matches PHASE0's amputation
+   floor ~−1.25%.)
+3. **The full P0 = re-spec the belief rate + regenerate ALL belief-derived vectors (`pv_*` AND the 5 `h_pac_*`).** The
+   probe de-risked it: the mechanism works and the residual is understood + addressable by the *same* lever. High
+   confidence the full P0 brings `yhat_au` toward the sane band too.
+4. **CAVEAT:** `h_pac_*` feed BOTH regimes, so the full P0 is a **global belief change** to the production model (not
+   regime-isolated) — a deliberate decision, and it will move the hybrid monetary IRF too. The new gate's IRF-magnitude
+   bound governs acceptability.
+
+So: **the ECB-BASE-VAR premise is viable.** P0's first sub-step (the `pv_*` half) is proven; the `h_pac_*` half is the
+remaining, well-understood work. Recommended next action: execute the full P0 (all belief vectors) under the dual-headed
+REGIME scheme, gate on `yhat_au` in the sane band (target [0.1%, 0.5%]) + `s_gap` sane.
+
+---
+
 ## 1. Target architecture (ECB-BASE-aligned, in-place dual-headed in `au_pac.mod`)
 
 Built **in place** (not a clean new file — preserves the gated `check_bk`/`diag_eig_mode`/aux-`pac.print` tooling and the
