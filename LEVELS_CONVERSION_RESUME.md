@@ -16,6 +16,13 @@ The conversion was run as an **ultracode** sequence: one design→adversarial-ve
 edits applied in the main loop, gated against `check_bk.m` + the live IRF baseline, then merged. The adversarial
 critics caught a real issue every single phase (see §5). **Continue in the same style.**
 
+> ### ★★★ SESSION UPDATE 2026-06-07 — Phase 5 (Trade) + belief-regen = GATED; ECB-MC `dl` goal NOT achievable. READ `BELIEF_REGEN_FINDINGS_2026-06-07.md`.
+> The conversion has hit its honest terminal state: **every genuine trending-target (`dl`/`dd`) conversion breaks Blanchard-Kahn.**
+> - **Phase 5 Trade:** exports genuine-dd → `n_exp=6` via `tb_gap`(:2374 raw level)/`nfa_gdp`(:2376) I(2) (proven: `check_nonfa`→5). Imports already-dd-in-levels (free I(1) `ln_d_iad_ne`) but drift-gated. Only a bit-identical deterministic `g_x=g_y` scaffold (Design-3) is BK-safe — NOT IRF-moving. NOT committed (user chose belief-regen instead).
+> - **Belief-regen (5 PAC hosts):** only VA-price was a candidate; consumption (unit elasticity → edim 5→7), housing (wrong-signed GN), business-inv (PAC rejected on AU data), employment (forward-jumper `pv_u_gap` BK fail + needs structural `ln_lfn` add) are all `ll`-retentions.
+> - **VA-price executed + verified BK-infeasible:** (a) Dynare `trend_component_model` needs an ALL-I(1) companion → the rich ~18-state stationary belief can't be a dd object (mint in `dynare/aux/aux_pQ_nm_dd.mod`: GN +0.0115367, h_pq_star 0.6846). (b) a strong cointegration of `pQ_level_nm` to its only AU-estimated I(1) target `pcm_aud_level` → `n_exp=6` (bumping `theta_rer` 0.0067→0.30 alone fails BK at max|eig|=1.08785). The dd forward weight 0.6846 is ~100× the tolerated speed.
+> - **Root cause:** MCE jumpers + unit-root accumulators = a tight saddle (the 1.08708 resonance at the edge); strong trending cointegration pushes a root past the threshold. AUSPAC is fundamentally `ll`. **Genuine ECB-MC `dl` needs a model RE-ARCHITECTURE** (replace MCE jumpers w/ VAR-expectation; rework `nfa_gdp`) — a separate, user-gated rebuild, not an incremental phase. **`au_pac.mod` UNCHANGED this session** (verified bit-identical, gate PASS). The hybrid `ll` is the terminal state.
+
 ---
 
 ## 1. WHAT'S DONE (merged commits on `main`)
