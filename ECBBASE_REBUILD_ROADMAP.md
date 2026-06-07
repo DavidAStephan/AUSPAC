@@ -62,9 +62,25 @@ the REGIME-aware `check_bk.m`); the legacy `edim==5` all-`ll` hybrid is retired.
   base-anchored levels. **Finding:** a genuine **94% K/Y wedge** (accumulation 9.09q vs Jorgenson 17.65q) from `alpha_k`
   being a *gross* VA share vs a risk-laden `wacc` — surfaced as a WARN; a future calibration item.
 
-Remaining roadmap items (NFA levels-share P1, supply/deflator P2, fiscal, wealth, the K/Y-wedge calibration
-reconciliation) stand. The genuine levels-SS *artifact* is done; the deferred in-model growth-neutrality cascade on
-`dln_*_star_bar`/`dln_pop_bar` (and removing the demote-config `nocheck`) is a separate, larger milestone.
+**(4) ALL REMAINING PHASES ASSESSED — REBUILD FUNCTIONALLY COMPLETE (2026-06-07, workflow `wf_74437d7a-f8d`).**
+There is **no remaining feasible, BK-safe, IRF-moving phase.** Per-phase:
+- **DONE:** P1 NFA (clean I(1); the GDP-share variant is BK-infeasible — a *resolved decision*), P2 supply/deflators/
+  capital-state (ln_QN I(1), Fix-C deflators, `ln_K` :2087; self-employed deliberately omitted), P3 fiscal (`dln_g`
+  grows at g_y in-equation, de-drifted in the level law; drift-in-state is BK-infeasible), P5 dl demand targets,
+  P-NEG1/P0/P-FINAL.
+- **BLOCKED-DATA:** P4 wealth/property-income (needs **ABS 5232.0** household wealth + **ABS 5352.0** IIP — not in repo;
+  housing-wealth proxy already tested & rejected), P6 consumption permanent-income re-arch (blocked on P4 + edim 5→7).
+- **INFEASIBLE:** P7 WAPRO-as-system (no AU supply-lead VAR data; multi-week fork; risks re-coupling the resonance).
+- **DEFER→DOCUMENTED:** the K/Y wedge — re-calibrating `alpha_k` cascades into g_prod/g_y/production, so instead
+  `levels_ss.m` now reports the implied **net capital share 0.232** under which the closures agree (vs gross 0.45);
+  `nocheck` kept (fragile to remove). **CATCH:** the assessment's lone "feasible" item (in-model growth-neutrality on
+  `dln_*_star_bar`) is **actually infeasible** — `ln_*_star` are raw integrators, so a drift input gives the singular-
+  Jacobian failure `report_levels.m:16` proves; reported-level BGP growth stays offline via `report_levels`.
+
+**Bottom line: the ECB-BASE rebuild is functionally complete** (VAR-`dl` production + O2 MCE option + levels-SS artifact).
+The only genuinely-open work is **data-gated** (P4/P6: ABS 5232+5352) or **research-grade re-architecture** (P7; in-model
+trending levels / full MCE). The real next step is the **paper write-up** (3-regime VAR/O2/full-MCE comparison + the MCE
+verdict + the levels-SS great ratios + the disclosed divergences).
 
 ---
 
