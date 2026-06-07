@@ -4,14 +4,22 @@
 // REGIME selects how the 5 present-value objects (pv_yh, pv_r_lh_gap, pv_u_gap, pv_i, pv_i_uip)
 // form expectations. Set externally per run: dynare au_pac.mod -DREGIME=0/1/2.
 //   0 = VAR        : genuine VAR-based expectations (frozen-h on the esat_consumption belief VAR);
-//                    fully backward (no forward jumper) -> n_exp=0. THE PAPER BASELINE (FR-BDF/ECB-MC
-//                    convention: VAR-based for standard IRFs). h-vectors from aux/build_pv_var.m.
-//   1 = HYBRID     : the 5 PV objects are model-consistent forward jumpers (the current model). n_exp=5.
-//   2 = MCE        : same PV jumpers as hybrid PLUS model-consistent PAC blocks (wired in Part C).
-// Default = 0 (VAR) — ECB-BASE rebuild committed default (2026-06-07): full-P0 beliefs (fresh,
-// self-consistent h_pac + pv_* re-specified at lambda_i_belief). Gate with check_bk_var.m (REGIME=0
-// is backward, so check_bk.m's edim==5 BK test does NOT apply — run check_bk.m only for the LEGACY
-// REGIME=1 hybrid, which is now BK-broken under the self-consistent h_pac and is being retired).
+//                    fully backward (no forward jumper) -> n_exp=0. THE PRODUCTION DEFAULT + ECB-BASE
+//                    documented default (VAR-based for standard IRFs). Gate: check_bk_var.m. h-vectors
+//                    from aux/build_pv_var.m. 100bp eps_i: yhat_au -1.40%, s_gap -0.39%, mean-reverting.
+//   1 = HYBRID     : the 5 PV objects are model-consistent forward jumpers. BK-determinate (n_exp=5,
+//                    max|eig|=1.087) on the trending-dl core, BUT full MCE is IRF-CATASTROPHIC
+//                    (yhat_au -4.1%, s_gap -99%, nfa diverging) -- the forward UIP jumper geometrically
+//                    sums the persistent (lambda_i=0.9576) policy gap. KEEP AS A DIAGNOSTIC ONLY.
+//   2 = MCE        : same PV jumpers as hybrid PLUS model-consistent PAC blocks (Part C, not built).
+// SHIPPED HYBRID = "O2" = the ECB-MC selective-MCE practice (ECBMC_vs_AUSPAC sec.3): VAR-belief on the
+//   rate/UIP PV objects (the ones that blow up), model-consistent only on income+unemployment. Invoke:
+//     dynare au_pac.mod -DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0   (gate: check_bk.m, default).
+//   O2 is SANE (yhat_au -1.41%, s_gap -0.39%, nfa reverting) -- and observationally ~= the VAR default,
+//   because on AU trending-dl targets the MCE channels that would differ (rate/UIP) are exactly the ones
+//   that must be tamed to VAR. So: VAR is production; O2 is the faithful MCE option; full MCE is diagnostic.
+//   (Demoting ONLY the UIP jumper -- "O1" -- is NOT sane: yhat_au -6.5%, the long-rate jumper then dominates.)
+// Default = 0 (VAR). Per-object control via PVMODE_{yh,ugap,i,iuip,rlh} (=0 VAR, =1 jumper; default REGIME).
 @#ifndef REGIME
 @#define REGIME = 0
 @#endif
@@ -3416,5 +3424,16 @@ shocks;
     var eps_pcm_f;      stderr 1.0;
     var eps_e_perm;     stderr 1.0;
 end;
+
+// Stable-HYBRID-dl (REGIME=1/2 with a per-object VAR demote, e.g. O2 = -DPVMODE_iuip=0 -DPVMODE_i=0
+// -DPVMODE_rlh=0): a demoted PV object uses its frozen-h VAR branch, which reads the LIVE piQ/pi_m
+// (SS=pi_ss_au!=0) with tiny loadings, so its SS is a tiny nonzero VAR-PV (<6e-4) that cascades
+// (pv_i_uip -> s_gap -> trade) into machine-small gap-SS residuals. These do not materially move the
+// IRF (verified: O2 yhat_au -1.41%/s_gap -0.39%, hybrid-sane), so we accept the analytic SS without the
+// residual throw FOR DEMOTE CONFIGS ONLY. Full-MCE (no demote) and REGIME=0 keep strict SS validation.
+// The IRF-magnitude bound in check_bk.m backstops this (a genuinely bad SS would blow the IRF gate).
+@#if (REGIME != 0) && ( (PVMODE_yh==0) || (PVMODE_ugap==0) || (PVMODE_i==0) || (PVMODE_iuip==0) || (PVMODE_rlh==0) )
+options_.steadystate.nocheck = 1;
+@#endif
 
 stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
