@@ -1,0 +1,140 @@
+# NEXT-SESSION WORKPLAN — s_gap re-spec + the sectoral-mapping audit method (2026-06-09)
+
+> **One-line status:** `main` (merge `5d06467`) PASSES the full non-monetary gate **10/10** (BK-safe,
+> monetary preserved). The "non-monetary blow-up" the project had called an *intrinsic resonance needing a
+> re-architecture* was actually **path-B (one real structural fix) + three sectoral disaggregation/mapping
+> errors** — each hiding behind a coefficient the code had flagged *insignificant* or *unused*. This plan
+> continues that exact logic on the remaining FX (s_gap) specification and the broader follow-up list.
+
+---
+
+## 0. READ FIRST (in this order)
+1. This file.
+2. Memory `project_var_fix_implementation.md` (the full blow-by-blow; the ★★★ 10/10 block at the end).
+3. Repo docs: `VAR_FIX_IMPLEMENTATION_2026-06-08.md`, `CURE_NONMONETARY_INVESTIGATION_2026-06-08.md`,
+   `PATHB_REARCHITECTURE_PLAN_2026-06-08.md`.
+4. The 4 fix commits on `main`: `cb044c8` (path-B merge), `6bfb524` (fiscal I-O), `1481854` (export split),
+   `3135b54` (mining psi_qm=0), `5d06467` (final merge).
+
+## 1. THE GATE RECIPE (run after EVERY edit)
+```
+# Full non-monetary gate (the 10/10 bar). PASS = "GATE PASSED.", nonmon=1.
+NONMON=1 /Applications/MATLAB_R2026a.app/bin/matlab -sd /Users/davidstephan/Documents/AUSPAC/dynare -batch "check_bk_var"
+# Production (monetary-only) gate: default (no NONMON).  REGIME=1/2 hybrid: check_bk.m.
+```
+Toolchain: MATLAB R2026a + Dynare 7.0-arm64 (`matlab` NOT on PATH; check_bk_var.m has the addpath).
+Bands (check_bk_var.m): yhat_au<2%, s_gap<6%, all 5 non-mon shocks {eps_g,eps_pcom,eps_q,eps_q_us,eps_wdr}
+× {yhat_au,s_gap}, all mean-reverting; monetary SANE; backward=1, max|eig(T)|≤1, max|SS|<1e-8.
+Diagnostics: `dynare/trace_pcom.m` (channel decomposition — COPY THIS for any breaching pair),
+`dynare/diag_resonance2.m` (Schur modal), `dynare/audit_norm.m` (shock-size audit), `dynare/diag_eig_mode.m`.
+
+---
+
+## 2. THE METHOD (the logic to keep following)
+This is what worked — apply it to ANY remaining/returning breach:
+1. **Gate** (NONMON=1) → note which pair(s) breach and the magnitude.
+2. **TRACE the channel**: copy `dynare/trace_pcom.m`, point it at the breaching shock, and print the peak of
+   the candidate drivers (the yhat_dom expenditure components, the sector gaps q_m_gap/yhat_nm/yhat_nmk_gap,
+   s_gap and its terms, the relevant levels). Find WHICH variable carries the breach.
+3. **Diagnose the ECONOMIC mis-mapping** — the recurring root cause is: *the demand side mis-attributing
+   SUPPLY-CONSTRAINED sector output to a DEMAND shock*, OR a shared/mis-scaled coefficient. Look for:
+   - a coefficient flagged *insignificant / unused / verbatim* in the code (these hid every culprit so far:
+     `psi_qm`, the I-O `w_nm_g`, the full-base export elasticity);
+   - a supply-constrained sector (mining, govt own-production) responding to a demand/price shock;
+   - one parameter doing double duty across two economic channels.
+4. **Fix it economically** (route to the correct sector / split the coefficient / zero the spurious
+   supply-response), NOT by tuning to "just pass".
+5. **Gate** → confirm the pair clears, BK holds, monetary preserved, and SS=0. Commit per fix with the
+   before/after IRF numbers in the message.
+
+The 4 solved instances (the template):
+- govt OWN-PRODUCTION counted as market demand → route 88.6% (`w_nm_g`) out of the market gap.
+- world-demand elasticity on supply-constrained mining exports → split resource (→capacity) vs non-resource (→demand).
+- commodity PRICE driving mining UTILISATION → `psi_qm=0` (supply-constrained; channel runs via investment→capacity).
+
+---
+
+## 3. IMMEDIATE TASK — re-specify the s_gap (exchange-rate) equation
+**Why:** the two FX "amputations" (`beta_s_tot`, `alpha_s`) were investigated 2026-06-09 (branch
+`amputation-review`, NOT merged). Findings:
+- `beta_s_tot=0.003` is **the correct value** (restoring the original 0.0624 → commodity→s_gap **−137%**,
+  absurd; 0.003 → realistic −5.5%, correct sign). **KEEP ~0.003.**
+- `alpha_s=0.05` is **entangled and is a symptom**, not a clean answer. The live equation (`au_pac.mod:2389`):
+  ```
+  s_gap = rho_s*s_gap(-1) - alpha_s*pv_i_uip + alpha_s*(pi_au_gap - pi_us_gap) - beta_s_tot*pcom_gap + eps_s
+  ```
+  **`alpha_s` multiplies BOTH the UIP term AND the inflation-differential term** (a restriction). Restoring
+  `alpha_s=0.15` makes the commodity→AU-inflation→s_gap term dominate → eps_pcom→s_gap **+9.15%** (AUD
+  *depreciates* on a commodity boom — economically BACKWARDS — and gate fails). The amputation to 0.05 keeps
+  the commodity→s_gap correctly signed/in-band BUT understates the monetary→FX response
+  (s_gap −0.13% vs the realistic −0.39%).
+
+**The fix (do this):**
+1. **Split `alpha_s` into two parameters**: `alpha_s_uip` (on `-...*pv_i_uip`) and `alpha_s_pi` (on
+   `+...*(pi_au_gap - pi_us_gap)`). Declare both (params block ~:330s + assignments ~:1135).
+2. Set `alpha_s_uip ≈ 0.15` (restore the genuine UIP/FX strength → realistic monetary→AUD), and SWEEP
+   `alpha_s_pi` (start small / 0) so the commodity→inflation→s_gap term does NOT flip the commodity-currency
+   sign. Target: monetary s_gap ≈ −0.39% (realistic) AND eps_pcom→s_gap stays a SMALL APPRECIATION (negative,
+   in band).
+3. **Check the commodity-inflation SIGN**: economically a commodity boom → terms-of-trade gain → AUD
+   APPRECIATES (the `-beta_s_tot*pcom_gap` term). The inflation-differential term currently fights it
+   (depreciation). Confirm the sign/magnitude is right; a commodity boom should net-appreciate the AUD.
+4. Gate (NONMON=1) — must stay 10/10 with the better monetary FX. **Watch:** `alpha_s` feeds the MONETARY
+   channel (s_gap under eps_i), so re-check monetary after every change; and `pv_i_uip` is the tamed
+   belief-VAR object (lambda_i_belief=0.1) — don't disturb that.
+5. Commit. Optionally then revisit whether `beta_s_tot` can rise slightly (toward a stronger, still-realistic
+   commodity-currency) once the inflation term no longer fights it.
+
+**SS note:** all the s_gap terms are gaps (=0 at SS), so splitting `alpha_s` is SS-preserving. Belief regen
+not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
+
+---
+
+## 4. OTHER FOLLOW-UPS (same method; priority order)
+1. **Hysteresis removal — revisit.** Path-B removed the `(yhat_au-yhat_au(-1))` hysteresis from OUTPUT
+   potential (`dln_y_star_nm`, ~:2014; employment trend preserved). It was IRF-neutral when tested, but now
+   the demand side is fixed — re-check whether partial hysteresis should return (LR money non-neutrality,
+   `project_potential_output_hysteresis`). Gate-test.
+2. **Units/scale reconciliation.** Estimation data (`au_pac_model_data.csv`: au_ygap, au_irate) is in
+   PERCENT (~±0.4–2). The gate's `*100` and the project's documented IRF scale (monetary "−1.4%", govt
+   "+72.9%") may OVER-state absolute magnitudes by ~100× (the govt-vs-monetary RATIO is scale-invariant, so
+   it didn't affect the cure, but the ABSOLUTE numbers matter for the paper). Reconcile yhat_au's model scale
+   vs the data + the documented IRFs; settle whether the gate band (2%/6%) and the headline IRFs need rescaling.
+3. **Shock-experiment normalization (finish the audit).** `eps_q`/`eps_q_us` were 100× mis-sized (fixed in
+   the gate: log-unit gap shocks at target 0.01). `dynare/audit_norm.m` shows each shock's driver response —
+   confirm eps_g (1pp govt growth → permanent +5.9% govt level is AGGRESSIVE; a transitory 1%-of-GDP fiscal
+   experiment is the standard), eps_pcom (10%), eps_wdr (1%) are the experiments you want for the paper.
+4. **rho_pcomgap=0.60** (commodity-gap persistence, calibrated): a 10% shock → pcom_gap +10.2. Confirm this
+   accumulation is right (it's the input to the s_gap and mining channels).
+5. **Mining capacity → exports** (the new `w_x_res*ln_QN_m` term in `ln_x_eq`, :2421): verify the slow
+   commodity→mining-capacity→resource-export channel is economically sensible over the full horizon.
+6. **REGIME=1/2 (O2 hybrid)** — the path-B + mapping changes are REGIME-independent (host equations). Re-run
+   `check_bk.m` to confirm O2 still solves; the edim count may have shifted (expected; O2 is a diagnostic,
+   production is REGIME=0/VAR).
+7. **Paper update.** The headline finding (the blow-up was sectoral mapping, not intrinsic resonance) and the
+   now-sane non-monetary IRFs supersede the §7.5 "candid limitation" framing — the paper can now PRESENT
+   non-monetary IRFs as production output, not diagnostics.
+
+---
+
+## 5. STATE / SAFETY
+- **`main`** = the 10/10 model (merge `5d06467`). Key live params: `rho_ynm=0.30` (path-B gap AR),
+  `lambda_qn=0.10` (unused, legacy), `w_nm_g=0.886` (fiscal I-O, now LIVE), `w_x_res=0.513` (export split,
+  now LIVE), `psi_qm=0.0` (mining supply), `beta_s_tot=0.003`, `alpha_s=0.05`. CORE: `au_pac.mod:1863`
+  (`yhat_nm = rho_ynm*yhat_nm(-1) + (yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q)`).
+- **main is ahead of origin/main by ~22 — NOT pushed.** Push is the user's call.
+- **Recoverable legacy:** Architecture B (`var-exp-fix-impl`), path-B intermediate (`path-b-rearch`),
+  the s_gap experiment (`amputation-review`), the legacy edim==5 hybrid (git history).
+- **Standing coefficient policy:** impose theory targets, estimate/calibrate dynamics, calibrate where
+  unidentified. Branch-isolate, gate every edit, commit per verified step. Keep `main` production.
+
+## 6. READY-TO-PASTE PROMPT
+> Continue the AUSPAC non-monetary work. Read `NEXT_SESSION_sgap_and_mapping_audit.md` first, then memory
+> `project_var_fix_implementation.md`. `main` PASSES the full non-monetary gate 10/10 — the "blow-up" was
+> sectoral disaggregation/mapping errors (govt own-production, mining export/utilisation supply-constraints),
+> not an intrinsic resonance. THIS SESSION: re-specify the s_gap exchange-rate equation (`au_pac.mod:2389`) —
+> split the shared `alpha_s` into `alpha_s_uip` (UIP) and `alpha_s_pi` (inflation differential) so the genuine
+> UIP/FX strength (realistic monetary→AUD ≈ −0.39%) can be restored WITHOUT flipping the commodity→AUD sign
+> (a commodity boom must net-APPRECIATE the AUD); keep `beta_s_tot≈0.003`. Use the method in §2 (trace →
+> diagnose the economic mis-mapping → fix → gate). Gate with `NONMON=1 ... check_bk_var` after every edit;
+> must stay 10/10, BK-safe, monetary preserved, SS=0. Branch off main, commit per verified step, don't push.
