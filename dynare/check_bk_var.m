@@ -46,13 +46,49 @@ yhat = gv('yhat_au')*100; sgap = gv('s_gap')*100;
 yhat_peak = yhat(yq); sgap_peak = sgap(sq);
 yhat_end  = yhat(end);
 
+% --- G1 + S2.0: NON-MONETARY shock coverage at ECONOMIC normalisation (feature-flagged; OFF default) ---
+% S2.0 (2026-06-08): shocks are scaled to POLICY-RELEVANT sizes (the gen_var_irf_charts.m convention:
+% impulse = R(:,j)*target), so "in-band" means "the IRF to a STANDARD shock is economically sane" —
+% NOT the earlier arbitrary 1-std detector. Targets: eps_g=1pp govt spending, eps_pcom=10% commodity,
+% eps_q=1pp domestic demand, eps_q_us=1pp foreign demand, eps_wdr=1pp world demand. Bands are economic:
+% a single standard shock should not move the output gap >2% or the AUD(RER) gap >6% (cf. 100bp monetary
+% moves yhat_au ~1.4%). The blow-up at economic scale: 1pp govt -> yhat_au +72.9% (legacy). MAGNITUDE is
+% the binding signal (gaps revert at max|eig(T)|=1.0); reversion kept as a secondary stationarity guard.
+% Gap-target set ONLY (never the I(1) levels ln_x_level/ln_m_level/ln_wdr/nfa_gdp). Stage 1 ships OFF.
+NONMON = str2double(getenv('NONMON')); if isnan(NONMON), NONMON = 0; end
+nonmon_ok = true; nm_lines = {};                     % vacuously PASS when OFF -> bit-identical
+if NONMON
+    Hn = 400; frev = 0.10;
+    yhat_band = 2.0; sgap_band = 6.0;                % ECONOMIC gap-target peak bands (S2.0)
+    gap_targets = {'yhat_au','s_gap'};
+    % {shock, label, economic target size}
+    nm_shocks = {'eps_g',1.0;  'eps_pcom',10.0;  'eps_q',1.0;  'eps_q_us',1.0;  'eps_wdr',1.0};
+    for k = 1:size(nm_shocks,1)
+        jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
+        if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
+        Yk = zeros(n,Hn); Yk(:,1) = R(:,jk)*tgt; for t=2:Hn, Yk(:,t)=T*Yk(:,t-1); end   % ECONOMIC impulse
+        for g = 1:numel(gap_targets)
+            row = find(strcmp(M_.endo_names, gap_targets{g}),1);
+            if isempty(row), continue; end
+            band = sgap_band; if strcmp(gap_targets{g},'yhat_au'), band = yhat_band; end
+            s = Yk(row,:)*100; [pk,pq] = max(abs(s)); endv = s(end);
+            mag_ok = pk < band;
+            revert = (pk < 1e-9) || (abs(endv) < frev*pk);
+            ok = mag_ok && revert;
+            nonmon_ok = nonmon_ok && ok;
+            nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d', ...
+                nm_shocks{k,1}, tgt, gap_targets{g}, s(pq), pq, endv, band, mag_ok, revert);
+        end
+    end
+end
+
 % --- gate predicates ---
 back_ok = backward;
 ss_ok   = maxss < 1e-8;
 eig_ok  = maxeig <= 1 + 1e-6;                 % bounded transition (unit roots OK, none > 1)
 irf_ok  = abs(yhat_peak) < 2.0 && abs(sgap_peak) < 5.0;   % SANE magnitude (catches the -9%/-95% blow-up)
 rev_ok  = abs(yhat_end) <= abs(yhat_peak);    % mean-reverting (not growing past peak)
-gate_ok = back_ok && ss_ok && eig_ok && irf_ok && rev_ok;
+gate_ok = back_ok && ss_ok && eig_ok && irf_ok && rev_ok && (~NONMON || nonmon_ok);
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 lines = {};
@@ -62,12 +98,17 @@ lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]
 lines{end+1} = sprintf('max|steady_state| = %.3e', maxss);
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
 lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; mean-reverting]');
-lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d revert=%d  => %s', back_ok, ss_ok, eig_ok, irf_ok, rev_ok, gs);
+if NONMON
+    lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
+    for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end
+    lines{end+1} = sprintf('  nonmon_ok (all gap-targets revert): %d', nonmon_ok);
+end
+lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d revert=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, rev_ok, nonmon_ok, NONMON, gs);
 lines{end+1} = sprintf('================================================');
 txt = strjoin(lines,'\n');
 fprintf('\n%s\n', txt);
 fid=fopen('check_bk_var_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d revert=%d (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%)', ...
-    back_ok, ss_ok, eig_ok, irf_ok, rev_ok, maxeig, yhat_peak, sgap_peak);
+assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d revert=%d nonmon=%d(flag=%d) (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%)', ...
+    back_ok, ss_ok, eig_ok, irf_ok, rev_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak);
 fprintf('check_bk_var GATE PASSED.\n');
