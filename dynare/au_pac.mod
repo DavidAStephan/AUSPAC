@@ -1275,7 +1275,7 @@ w_qn_nmk = 0.1849;   // non-market public services (pubadm + edu + health)
 w_qn_dw  = 0.0928;   // ownership of dwellings (separate statistical trend)
 // PHASE 2 mining supply block (data/pac_blocks/estimate_mining_supply.py + spec calibration):
 rho_qm      = 0.6274;   // mining utilisation-gap AR persistence (AU OLS, t=10.5)
-psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS, t=0.94 insig; verbatim).
+psi_qm      = 0.0;      // mining utilisation response to commodity PRICE -> SET TO ZERO (2026-06-09): mining is SUPPLY/capacity-constrained, so a commodity price rise cannot push output above capacity in the SR (the comment's own 'mining VA ~ capacity'). Was 0.0199 (AU OLS t=0.94 INSIGNIFICANT). It x the large pcom_gap (+10.2 for a 10% shock) gave q_m_gap +0.36 -> a spurious +4% GDP. The commodity->mining channel now runs ONLY through investment (ib_m_hat=theta_ibm*pcom_gap) -> capacity (ln_QN_m) -> output, the correct supply route.
                         // P3.7 audit #8 (2026-06-02): this is a LOG-ON-LOG slope => SCALE-INVARIANT — the decimal
                         // HP-gap fit applies unchanged to the model's pp-scaled pcom_gap (NO 100x rescale; the q_m_gap
                         // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
@@ -2418,7 +2418,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_wdr =  ln_wdr(-1) + (dln_wdr - g_world);   // Fix-C: I(1) world-demand TREND (cumulate stationary part)
 
 	[blockname='',name='ln_x_eq']
-	ln_x_eq =  beta_x * ln_wdr + gamma_x * s_gap;   // dl: TRENDING target (I(1) world demand, unit-elastic beta_x=1) + RER
+	// EXPORT RESOURCE/NON-RESOURCE SPLIT (2026-06-09): the unit world-demand elasticity (beta_x=1) now applies
+	// ONLY to the NON-RESOURCE share (1-w_x_res=48.7%); the RESOURCE (mining) share (w_x_res=51.3%) is
+	// SUPPLY-driven and tracks mining capacity ln_QN_m (capacity-constrained -> does NOT respond to a world-DEMAND
+	// shock in the SR). Previously beta_x*ln_wdr applied to the FULL export base, so a world-demand shock spuriously
+	// moved the supply-constrained mining 51% too (the eps_wdr over-response). RER (gamma_x) applies to both.
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2589,7 +2594,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// inventory accelerator on yhat_au(-1) enters the cycle. yhat_E reverts to yhat_E(-1)+yhat_dom (no
 	// double-count). The accelerator is one-period-lagged (no contemporaneous loop) and small -> BK-safe.
 	[blockname='',name='yhat_dom']
-	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
+	// FISCAL I-O ROUTING (2026-06-09): only the MARKET-input share of govt spending (1-w_nm_g=11.4%) drives the
+	// non-mining-MARKET output gap. The 88.6% (w_nm_g, I-O VA-content share) is govt OWN-PRODUCTION (non-market GVA,
+	// measured at cost => output==potential => ~no gap), so it must NOT open a market demand gap. This removes the
+	// spurious ~10x fiscal multiplier (G was being treated as full market demand). Re-enables the dropped P4.3b
+	// I-O routing, now BK-safe post-path-B (the free accumulator that broke BK at P3.6 R3 is gone). b_G :2677 untouched.
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
 	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
