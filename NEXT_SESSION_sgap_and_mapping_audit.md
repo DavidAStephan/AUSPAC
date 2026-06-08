@@ -145,14 +145,23 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
    already-percent inflation/price rows are 100× over-stated (e.g. commodity pi_au reported +80.89, TRUE +0.81%/q
    = the paper text's +0.80%). FIX (reporting-only, gated): per-variable scale map — ×100 only the fraction vars;
    i_10y + dln_* need per-var confirmation first. **→ user DEFERRED the fix into §4.7 (do it WITH the paper regen).**
-3. **Shock-experiment normalization (finish the audit).** `eps_q`/`eps_q_us` were 100× mis-sized (fixed in
-   the gate: log-unit gap shocks at target 0.01). `dynare/audit_norm.m` shows each shock's driver response —
-   confirm eps_g (1pp govt growth → permanent +5.9% govt level is AGGRESSIVE; a transitory 1%-of-GDP fiscal
-   experiment is the standard), eps_pcom (10%), eps_wdr (1%) are the experiments you want for the paper.
-4. **rho_pcomgap=0.60** (commodity-gap persistence, calibrated): a 10% shock → pcom_gap +10.2. Confirm this
-   accumulation is right (it's the input to the s_gap and mining channels).
-5. **Mining capacity → exports** (the new `w_x_res*ln_QN_m` term in `ln_x_eq`, :2421): verify the slow
-   commodity→mining-capacity→resource-export channel is economically sensible over the full horizon.
+3. **Shock-experiment normalization.** ⏳ **AUDITED 2026-06-09 (`audit_norm.m`); ONE user decision open.**
+   Characterized: eps_i (100bp ✓), eps_pcom (tgt 10 → +17% CUMULATIVE commodity price level; report as "10%
+   boom"), eps_wdr (+1% world demand → yhat_au +1.8%, a large export multiplier — note for paper), eps_q (1%
+   gap ✓ post-fix). **eps_g = a PERMANENT +6.65% govt-spending expansion** (dln_g is a persistent AR(0.85)
+   growth-GAP → the level ratchets; ≈ +1.6% of GDP permanent), NOT a transitory impulse. DECISION (user, for the
+   paper): (a) report eps_g AS a permanent fiscal expansion (state +6.65% govt / +1.6%GDP), or (b) ALSO/instead
+   show a standard transitory +1%-of-GDP impulse. MINOR FIX: `audit_norm.m` still uses eps_q_us tgt=1.0 (stale)
+   vs the gate's 0.01 — sync. (Folds into §4.7 paper experiment-design.)
+4. **rho_pcomgap=0.60.** ✅ **CONFIRMED 2026-06-09 (`probe_45.m`).** Commodity-price gap peaks +10.2 on a 10%
+   shock, half-life ~2-3q from peak, fully reverts by ~Q20 (≈5y); the dln_pcom AR(0.42) layer decays in ~1q.
+   Sensible persistence for a commodity-price GAP (transitory spike); the downstream effects are persistent via
+   capacity (§4.5), not via the price gap. No change.
+5. **Mining capacity → exports.** ✅ **CONFIRMED 2026-06-09 (`probe_45.m`).** commodity → mining investment
+   surges immediately (ib_m_hat≈pcom_gap) → mining capacity ln_QN_m builds SLOWLY (≈0 for ~6q, peak +0.34% @Q21,
+   then depreciates) → resource exports rise lagged (ln_x_eq +0.17% @Q21). q_m_gap≈0 throughout (confirms the
+   psi_qm=0 supply-constraint cure — channel runs via capacity, not utilisation). Economically sound gestation
+   lag. No change.
 6. **REGIME=1/2 (O2 hybrid)** — the path-B + mapping changes are REGIME-independent (host equations). Re-run
    `check_bk.m` to confirm O2 still solves; the edim count may have shifted (expected; O2 is a diagnostic,
    production is REGIME=0/VAR).

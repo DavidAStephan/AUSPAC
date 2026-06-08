@@ -19,7 +19,7 @@ S = { 'eps_i',0.25,'i_au',0,'100bp monetary';
       'eps_g',1.0,'dln_g',1,'1pp govt spending growth';
       'eps_pcom',10.0,'dln_pcom',1,'10% commodity price';
       'eps_q',0.01,'yhat_nm',0,'1% output (IS) gap';
-      'eps_q_us',1.0,'yhat_us',0,'1pp foreign output';
+      'eps_q_us',0.01,'yhat_us',0,'1% foreign output gap';   % synced to gate (was stale 1.0=100x; eps_q/eps_q_us are log-unit gap shocks)
       'eps_wdr',1.0,'dln_wdr',1,'1pp world demand growth'; };
 
 fprintf('\n================= SHOCK NORMALIZATION AUDIT =================\n');
