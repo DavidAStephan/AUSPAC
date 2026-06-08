@@ -58,6 +58,50 @@ commodity IRF) and still fails the band. This is a genuine go/no-go decision poi
   `lambda_qn` scaffold are the de-risking groundwork. Shock-normalization (S2.0) would also right-size
   the eps_q "blow-up" honestly.
 
+## Architecture B — IMPLEMENTED & PROVEN BK-FEASIBLE (user-chosen path)
+Redefine `yhat_nm` as the cointegrating gap `ln_q_nm_real − ln_QN_nm`, where a NEW realized-level state
+error-corrects to the EXISTING potential `ln_QN_nm` (:2020). The 4 edits (reproducible):
+1. `var` block (:137): add `ln_q_nm_real`.
+2. Replace the `yhat_nm` law (:1849) with:
+   `ln_q_nm_real = ln_q_nm_real(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q - lambda_qn*yhat_nm(-1);`
+   `yhat_nm = ln_q_nm_real - ln_QN_nm;`
+3. `steady_state_model` (:3039): add `ln_q_nm_real = 0;`.
+4. `lambda_qn` = EC speed (>0).
+
+**Result — the structural reform WORKS (BK-feasible; no mode 5/6):** `backward=1, max|eig(T)|=1.0` at every
+λ tested. Trade-off frontier (NONMON=1; bands yhat<6%, s_gap<10%, 1-std):
+
+| Config | monetary | eps_g→yhat | eps_pcom→s_gap | eps_q_us→s_gap | eps_q→yhat (Q1) |
+|---|---|---|---|---|---|
+| Legacy (free I(1)) | −1.40% | +21.9% | −85.7% | −17.6% | +34.1% |
+| Arch B λ_qn=0.10 | −0.68% | +9.6% | −85.6% (ch.2 untouched) | −17.6% | +22.1% |
+| Arch B λ_qn=0.15 + rho_pcomgap=0.55 | −0.62% | +8.4% | −37.8% | **−9.9% (in band)** | +22.1% |
+
+**Three findings that pin the decision:**
+1. **Arch B tames the output-gap channel better than Arch A** (eps_g 21.9→9.6 vs 12.6) AND is BK-feasible.
+2. **The monetary multiplier SHRINKS as the gap is tamed** (−1.40→−0.62%). This is FUNDAMENTAL, not a bug:
+   mean-reverting gaps inherently give smaller, more transient monetary output peaks (the −1.40% is partly
+   an artifact of the over-amplifying free accumulator). Arch B does NOT preserve monetary better than A —
+   it damps it slightly more (hysteresis closes the gap faster). The plan's "preserves monetary" claim is
+   empirically refuted.
+3. **eps_q→yhat +22% is a Q1 IMPACT artifact** (std(eps_q) is huge): invariant to λ_qn → it is a
+   shock-NORMALIZATION issue (S2.0), NOT amplification. Do not chase it with λ_qn.
+4. **Channel 2 (commodity) needs rho_pcomgap pushed hard** (0.92→~0.35 to get eps_pcom s_gap <10%), which
+   substantially weakens the commodity/RER transmission you tuned in the industry-split work.
+
+**So the fix is ACHIEVABLE but it RE-CALIBRATES the model's economic properties:** a smaller monetary
+multiplier (~−0.6%) and weaker commodity transmission. That is a modelling/identification decision needing
+EXTERNAL targets (RBA output-gap half-life for λ_qn; commodity pass-through estimates for rho_pcomgap) and
+your ratification — plus the `h_pac` regen (the 5 PAC beliefs read yhat_nm(-1), now redefined) and the
+`b_yhat_nm`/`eps_q` belief-block decision. These are the genuine multi-session Stage-2 tasks.
+
+NOT committed to the branch (Arch B at any λ changes the gap definition → not bit-identical, un-ratified,
+stale h_pac). The branch HEAD stays the bit-identical Arch-A scaffold (λ=0). Arch B is preserved as the
+4-edit patch above + this frontier.
+
 ## State
-Branch `var-exp-fix-impl`, 3 commits, production preserved (lambda_qn=0, gate PASS bit-identical).
-`main` untouched. Next decision is the user's: Architecture B (multi-session) vs accept-and-document.
+Branch `var-exp-fix-impl`, production preserved (lambda_qn=0 Arch-A scaffold, gate PASS bit-identical).
+`main` untouched. Architecture B proven BK-feasible + frontier mapped. **Next (multi-session): ratify the
+λ_qn / rho_pcomgap calibration against external targets, regen h_pac, decide the belief block, pin shock
+normalization (S2.0).** The economic trade-off (smaller monetary multiplier + weaker commodity pass-through
+for a tamed non-monetary model) is the user's to ratify.
