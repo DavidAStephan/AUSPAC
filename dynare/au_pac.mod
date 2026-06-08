@@ -2418,7 +2418,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_wdr =  ln_wdr(-1) + (dln_wdr - g_world);   // Fix-C: I(1) world-demand TREND (cumulate stationary part)
 
 	[blockname='',name='ln_x_eq']
-	ln_x_eq =  beta_x * ln_wdr + gamma_x * s_gap;   // dl: TRENDING target (I(1) world demand, unit-elastic beta_x=1) + RER
+	// EXPORT RESOURCE/NON-RESOURCE SPLIT (2026-06-09): the unit world-demand elasticity (beta_x=1) now applies
+	// ONLY to the NON-RESOURCE share (1-w_x_res=48.7%); the RESOURCE (mining) share (w_x_res=51.3%) is
+	// SUPPLY-driven and tracks mining capacity ln_QN_m (capacity-constrained -> does NOT respond to a world-DEMAND
+	// shock in the SR). Previously beta_x*ln_wdr applied to the FULL export base, so a world-demand shock spuriously
+	// moved the supply-constrained mining 51% too (the eps_wdr over-response). RER (gamma_x) applies to both.
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
