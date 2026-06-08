@@ -1,9 +1,67 @@
 # next_session.md — AUSPAC single entry point (authoritative)
 
-**As of 2026-06-03 (`main`, FR-BDF pricing port merged) — the FR-BDF two-step ECM DEFLATOR SYSTEM with PERMANENT
-exchange-rate pass-through is COMPLETE and merged. Read §0.FRBDF immediately below; the §0.P3.7
-commodity-transmission diagnosis under it is still valid CONTEXT, but its "FX→CPI ≈ 0" finding is now SUPERSEDED
-(the pass-through is fixed in the model).**
+> ## ▶▶ CURRENT STATE — 2026-06-09 (`main`, PUSHED to `origin` @ `d57a031`, 0 ahead / 0 behind)
+> The active workplan is **[`NEXT_SESSION_sgap_and_mapping_audit.md`](NEXT_SESSION_sgap_and_mapping_audit.md)** —
+> read that FIRST; the §0.PAPER block below is now historical (see note).
+>
+> **What's landed on `main` since the 2026-06-04 paper redraft:**
+> - **Non-monetary blow-up CURED — full gate 10/10** (`5d06467`). The long-assumed "intrinsic trending-dl
+>   resonance" was actually **path-B (free demand accumulator → stationary AR gap) + three sectoral-mapping fixes**
+>   (govt own-production mis-counted as market demand; world-demand elasticity on supply-constrained mining
+>   exports; commodity price driving supply-constrained mining utilisation). Model is now non-monetary-validated,
+>   not monetary-only.
+> - **s_gap (FX) re-spec** (`833b0dc`): split the entangled `alpha_s` → `alpha_s_uip=0.15` (UIP restored →
+>   monetary AUD −0.13%→−0.39%) + `alpha_s_pi=0.05`; re-balanced `beta_s_tot` 0.003→0.0012 (it was double-counting
+>   the monetary-reaction commodity appreciation once UIP was restored). Gate 10/10 + hybrid PASS.
+> - **§4 verification queue CLOSED** (`ad45a06`/`5206da1`/`62e5262`/`cbad1a3`): commodity magnitude (keep
+>   `beta_s_tot`); **no hysteresis** (verified LR-neutral, ECB-BASE/ECB-MC-aligned); units/scale reconciled (gate
+>   ×100 is correct — but the IRF chart/table generators have a **100× over-statement on the percent-scale
+>   inflation rows**, fix pending); commodity-gap persistence + mining-capacity→export channel confirmed.
+> - Full record in memory `project_var_fix_implementation.md` + `UNITS_SCALE_RECONCILIATION_2026-06-09.md`.
+>
+> **⏳ THE ONE OPEN ITEM — paper refresh (workplan §4.7):** the working paper is now TWO generations stale (it
+> predates the cure + s_gap). Needed: apply the IRF-generator per-variable scale fix, regenerate the IRF
+> tables/charts at the live model state, update the s_gap eq + commodity narrative (−5.41%, not −2.88%), reframe
+> the eps_g experiment, and reframe §7.5 (non-monetary IRFs are now production output, not a "candid limitation").
+
+**As of 2026-06-04 (`main`) — HISTORICAL (superseded by the cure + s_gap work above; the redrafted paper now
+needs another refresh — see §4.7) — the FR-BDF pricing port is merged AND the WORKING PAPER has been
+REDRAFTED to match it. Read §0.PAPER then §0.FRBDF (the pricing port). The §0.P3.7
+commodity-transmission diagnosis below remains valid CONTEXT, but its "FX→CPI ≈ 0" finding is SUPERSEDED.**
+
+---
+
+## 0.PAPER — Working-paper redraft COMPLETE (2026-06-04) — HISTORICAL (the redraft below happened, but the model has since changed substantially via the non-monetary cure + s_gap; the paper needs ANOTHER refresh — see the CURRENT STATE banner at top + workplan §4.7)
+
+> ## ▶▶ (2026-06-04, now superseded). [`dynare/AUSPAC_WORKING_PAPER.md`](dynare/AUSPAC_WORKING_PAPER.md) was **redrafted from
+> the single-sector L2 model to the then-current two-sector + FR-BDF-pricing `main`** (it was two generations stale).
+> Builds clean (`pandoc` → `tectonic`, **170 pp**, exit 0). This **resolves the long-standing "paper still
+> single-sector" open item** that recurs throughout this file.
+>
+> **Commits (on `main`, pushed):** `47dd64c` redraft + merge `8b27b0c`; reference materials `1da191b` + merge
+> `75146c6` (PEER-A / AU-DSGE / PEER-B PDFs). Final synced range pushed: `530ad93..75146c6`.
+>
+> **How it was produced:** a parallel-agent workflow ([`dynare/paper_redraft_workflow.js`](dynare/paper_redraft_workflow.js),
+> design in [`PAPER_REDRAFT_PLAN.md`](PAPER_REDRAFT_PLAN.md)): Phase 0 pinned the authoritative dims/IRFs/estimates
+> into [`dynare/paper_redraft_manifest.md`](dynare/paper_redraft_manifest.md) (the single source of numbers); ~20
+> section agents rewrote each section against it → [`dynare/paper_redraft/`](dynare/paper_redraft/)`*.md`; 3
+> adversarial agents cross-checked. The final assembly was done **deterministically** (the mega-assembly agent
+> overloaded trying to read 20 files + write one 400 KB paper): wrote the Abstract+§1, stitched Abstract → §1–9 →
+> Appendices A–H → References, fixed a duplicate Appendix E + a misplaced methodology appendix (→ Appendix H) + 10
+> fragile `$math$`-adjacent-`` `code` `` table cells that crashed LaTeX, rebuilt the PDF.
+>
+> **What the paper now carries:** 220 endo / 61 shocks / 447 params (was 180/53/351); two-sector supply (§4.2);
+> the FR-BDF two-step ECM deflator system w/ permanent FX pass-through (§4.9 — import +0.56, energy +0.80, export
+> +0.68, VA +0.025, consumer +0.15); the border-vs-consumer ERPT finding (§5); the 4 new ECM estimations (§6);
+> refreshed IRFs (§7 — 100bp monetary trough −0.115% @Q10, CPI −0.024%, Q200-neutral); the Round 1–8 / §6.6–6.14
+> patch log consolidated into a methodology-evolution appendix (Appendix H).
+>
+> **⏳ OPEN (the one remaining paper item):** the Phase-2 **cross-consistency verdicts were NOT auto-applied** (the
+> assembly agent died before applying them), so **table renumbering, internal §/Table cross-references, and
+> abstract↔body↔conclusion number agreement still need a light consistency pass + a human read** before the paper
+> is "final." Re-run patterns: a focused 3-agent consistency workflow (numeric-traceability / cross-ref /
+> narrative), or do it by hand against the manifest. The section sources in `dynare/paper_redraft/*.md` allow
+> per-section edits + re-stitch without re-running the whole workflow.
 
 ---
 
