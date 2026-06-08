@@ -99,9 +99,47 @@ NOT committed to the branch (Arch B at any λ changes the gap definition → not
 stale h_pac). The branch HEAD stays the bit-identical Arch-A scaffold (λ=0). Arch B is preserved as the
 4-edit patch above + this frontier.
 
+## S2.0 (economic shock-normalization) + h_pac regen — DONE (2026-06-08 cont.)
+**S2.0 shipped** (`fbc414f`): the NONMON gate now scales shocks to policy-relevant sizes (impulse=R*target;
+eps_g=1pp govt, eps_pcom=10% commodity, eps_q/eps_q_us/eps_wdr=1pp), bands yhat_au<2% / s_gap<6%. This
+exposed the TRUE scale and produced three decisive findings:
+
+| | 1pp govt → yhat_au | 10% commodity → s_gap | monetary yhat_au |
+|---|---|---|---|
+| Legacy | +72.9% | −285% | −1.40% |
+| Arch B v1 (λ_qn=0.10, ρ_pcom=0.60) | **+31.9%** | **−137%** | −0.68% |
+| Arch B λ_qn=0.30 | +20.6% | −137% | −0.48% |
+
+1. **λ_qn is the WRONG lever for the govt blow-up.** 0.10→0.30 moved eps_g only +31.9→+20.6% while
+   crushing monetary −0.68→−0.48%. The output-gap EC speed barely dents the feedback peak.
+2. **The investment/housing accelerators b3_ib/b3_ih are INERT** (non-mining clones; don't feed the
+   aggregate `dln_ib` in `yhat_dom`): zeroing both → byte-identical IRF. The govt blow-up is a
+   **distributed feedback resonance at the unit-root edge** — the project's documented trending-`dl`
+   resonance — not any single coefficient.
+3. **h_pac regen = NO-OP.** The belief VAR already models `yhat_nm` as a stationary AR(λ_q=0.6959) gap
+   (aux_consumption :121); regen from the unchanged belief companion reproduces the same vectors.
+   Architecture B made the STRUCTURAL `yhat_nm` stationary too, **resolving the legacy free-I(1)-vs-
+   stationary-belief mismatch** — the h_pac were always built for a stationary `yhat_nm`. (The plan's
+   feared "ill-posed regen" doesn't bite: belief ≠ structural is the ECB-MC design; the belief is a
+   separate, valid forecasting model.)
+
+## Final verdict
+The **2-lever (λ_qn, rho_pcomgap) calibration CANNOT make the non-monetary IRFs economically sane** — the
+blow-up is the intrinsic trending-`dl` unit-root resonance, excited by demand/commodity shocks, which a
+gap-EC speed + a commodity-persistence knob cannot tame without destroying the monetary multiplier. This
+matches the project's standing conclusion (BELIEF_REGEN / dl-migration): a full cure needs a **path-B
+re-architecture** (all-I(1) companion / restructured demand-accumulation), out of incremental scope.
+
+**What Architecture B DID deliver (committed, `f5a2a68` + `fbc414f`, recommended grounded values
+λ_qn=0.10 / rho_pcomgap=0.60):** a BK-safe, production-gate-PASS model where (a) the output gap MEAN-REVERTS
+(ECB-MC output-gap target=0) instead of free-integrating; (b) the non-monetary blow-up is ~halved; (c) the
+structural `yhat_nm` is now CONSISTENT with the belief VAR (h_pac valid, no regen needed); at the cost of
+(d) a smaller monetary multiplier (−1.40→−0.68%, arguably more realistic — the −1.40% was partly
+free-accumulator over-amplification). A genuine partial improvement + a faithfulness gain, not a full cure.
+
 ## State
-Branch `var-exp-fix-impl`, production preserved (lambda_qn=0 Arch-A scaffold, gate PASS bit-identical).
-`main` untouched. Architecture B proven BK-feasible + frontier mapped. **Next (multi-session): ratify the
-λ_qn / rho_pcomgap calibration against external targets, regen h_pac, decide the belief block, pin shock
-normalization (S2.0).** The economic trade-off (smaller monetary multiplier + weaker commodity pass-through
-for a tamed non-monetary model) is the user's to ratify.
+Branch `var-exp-fix-impl` (7 commits), `main` untouched. Architecture B committed at λ_qn=0.10 /
+rho_pcomgap=0.60; S2.0 economic gate shipped; h_pac confirmed valid (no regen needed). **The remaining gap
+(full non-monetary sanity) requires the path-B re-architecture of the demand-accumulation resonance — a
+separate research project, not a calibration.** Decision for the user: merge Architecture B to main as the
+improved-but-partial production model, or keep it on-branch pending the path-B work.
