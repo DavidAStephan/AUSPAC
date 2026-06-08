@@ -134,6 +134,7 @@ var
 	ln_QN_nmk
 	ln_QN_dw
 	ln_QN_recon
+	ln_q_nm_real
 	yhat_nm
 	q_m_gap
 	yhat_nmk_gap
@@ -1021,7 +1022,7 @@ rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
-lambda_qn = 0.0;   // S2A SCAFFOLD (default OFF = bit-identical legacy free I(1) accumulator). >0 damps the yhat_nm OUTPUT-GAP toward mean-reversion (ECB-MC output-gap target=0). EMPIRICAL (2026-06-08): lambda_qn=0.10 tames eps_g (+21.9->+12.6%) but COSTS monetary (yhat_au -1.40->-0.93%) and does NOT touch the s_gap commodity blow-up (channel 2 = rho_pcomgap=0.92 accumulator) nor fully fix eps_q. Calibration trades monetary fidelity vs non-monetary taming -> deferred to user/economist ratification (S2.0 go/no-go).
+lambda_qn = 0.10;   // S2B Arch-B EC speed of realized non-mining output to potential ln_QN_nm; output-gap half-life ~1.6yr (1-0.10=0.90). Channel-2 = rho_pcomgap. CALIBRATION v1 (user-gated; override-able).
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
@@ -1278,7 +1279,7 @@ psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS
                         // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
                         // placeholder std, and the model's pcom_gap is an AR(rho_pcomgap) ACCUMULATOR whereas the OLS
                         // comgap was an HP-gap (construction mismatch) — re-estimate on the model's pcom_gap basis in #6.
-rho_pcomgap = 0.92;     // commodity-price (terms-of-trade) gap persistence (calibrated)
+rho_pcomgap = 0.60;     // commodity-price (terms-of-trade) gap persistence (calibrated)
 // P3.7 audit #6 (2026-06-02): mining-investment ECM RE-ESTIMATED jointly in the model's own ECM form
 // (data/pac_blocks/estimate_mining_investment_ecm.py -> results_mining_investment_ecm.txt), replacing the
 // prior split of one estimated number into two calibrated params + a bolted-on level-EC and rate term.
@@ -1845,7 +1846,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// dln_x_res/dln_x_nonres remain as reporting-only decomposition. NB the channels that would make the
 	// boom STRONGLY expansionary (lambda_toti=0.00957 t=1.23; psi_qm=0.0199 t=0.94) are verbatim AU OLS and
 	// genuinely weak — robustness needs re-estimation (issue #3, ex-mining basis), not calibration.
-	yhat_nm = (1 - lambda_qn) * yhat_nm(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q;   // S2A (Architecture-A leak): the yhat_nm(-1) coefficient is damped from 1.0 to (1-lambda_qn) so the non-mining OUTPUT GAP mean-reverts to zero (ECB-MC: output-gap target=0) instead of free-integrating persistent demand -> kills the regime-agnostic non-monetary blow-up. G STAYS in yhat_dom (removing it -> mode 5/6 6th root, P3.6 R3); damping the AR root moves a unit root INWARD (stabilising), a different & BK-safe mechanism. lambda_qn=0 recovers the legacy free I(1) accumulator.
+	// S2B ARCHITECTURE B (ECB-MC gap-vs-external-target): realized non-mining output (dev from BGP) accumulates
+	// the demand flow AND error-corrects to the EXISTING potential ln_QN_nm; yhat_nm is the cointegrating gap
+	// realized-minus-potential. Demand shock opens the gap; EC + hysteresis (potential rises via dln_n_star_bar)
+	// CLOSE it -> gap mean-reverts (kills the non-monetary blow-up) while the LEVEL persists. G stays in yhat_dom
+	// (removing it -> mode 5/6, P3.6 R3). GOTCHA-1: EC enters as the gap yhat_nm(-1)=realized(-1)-potential(-1).
+	// h_pac read yhat_nm(-1) (now redefined) -> belief self-consistency REGEN is the remaining Stage-2 step.
+	ln_q_nm_real = ln_q_nm_real(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q - lambda_qn * yhat_nm(-1);
+	yhat_nm = ln_q_nm_real - ln_QN_nm;
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
@@ -3026,6 +3034,7 @@ steady_state_model;
     ln_QN_nmk      = 0;
     ln_QN_dw       = 0;
     ln_QN_recon    = 0;
+    ln_q_nm_real   = 0;
     yhat_nm        = 0;
     q_m_gap        = 0;
     yhat_nmk_gap   = 0;
