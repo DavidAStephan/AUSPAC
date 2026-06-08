@@ -125,10 +125,16 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
    justify the magnitude on AU commodity-transmission grounds — and obtain USER RATIFICATION of the
    commodity-exporter feature trade-off (per `CURE_NONMONETARY_INVESTIGATION_2026-06-08.md`). `beta_s_tot=0.0012`
    is a WORKING value, not final. (Adversarial-review blocker, addressed by disclosure; tracked here.)
-1. **Hysteresis removal — revisit.** Path-B removed the `(yhat_au-yhat_au(-1))` hysteresis from OUTPUT
-   potential (`dln_y_star_nm`, ~:2014; employment trend preserved). It was IRF-neutral when tested, but now
-   the demand side is fixed — re-check whether partial hysteresis should return (LR money non-neutrality,
-   `project_potential_output_hysteresis`). Gate-test.
+1. **Hysteresis — revisit.** ✅ **RESOLVED 2026-06-09 (user: NO hysteresis; ECB-BASE/ECB-MC are LR-neutral).**
+   DO NOT restore it. The explicit switches are already OFF (`lambda_hyst=0` au_pac.mod:1446 — CES real-wage→
+   trend-labour channel; path-B `-(yhat_au-yhat_au(-1))` cancellation in `dln_y_star_nm` au_pac.mod:2044).
+   VERIFIED LR-neutral (`hyst_check.m`): a temporary 100bp monetary shock leaves potential ln_QN −0.607% @Q40 →
+   −0.297% @Q200 → −0.002% @Q1000 → **−0.000% @Q2000** (and ln_Q likewise; govt identically →0). So NO permanent
+   hysteresis — the slow ~150q-half-life dip is the endogenous CAPITAL channel (investment dip → capital →
+   potential, then rebuilds), which is ECB-BASE-consistent (ECB-BASE has endogenous capital in potential). gap
+   yhat_au + employment trend ln_N_star revert fast. No edit. (Note: the −0.6% @Q40 potential dip is larger/slower
+   than the pre-cure model's; legitimate capital dynamics, not hysteresis. A faster/more-exogenous potential block
+   would be a separate DESIGN choice, not required for neutrality.)
 2. **Units/scale reconciliation.** ✅ **RESOLVED 2026-06-09 (`UNITS_SCALE_RECONCILIATION_2026-06-09.md`).** The
    model is MIXED-SCALE: prices/rates/commodity (pi_au, piQ, i_gap, pcom_gap, dln_pcom) are PERCENT/q (anchored by
    i_ss=1.0491, pi_ss_au=0.625, au_pac.mod:1048); real quantities (yhat_au, s_gap, ln_Q, dln_*) are FRACTIONS.
