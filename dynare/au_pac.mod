@@ -2589,7 +2589,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// inventory accelerator on yhat_au(-1) enters the cycle. yhat_E reverts to yhat_E(-1)+yhat_dom (no
 	// double-count). The accelerator is one-period-lagged (no contemporaneous loop) and small -> BK-safe.
 	[blockname='',name='yhat_dom']
-	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
+	// FISCAL I-O ROUTING (2026-06-09): only the MARKET-input share of govt spending (1-w_nm_g=11.4%) drives the
+	// non-mining-MARKET output gap. The 88.6% (w_nm_g, I-O VA-content share) is govt OWN-PRODUCTION (non-market GVA,
+	// measured at cost => output==potential => ~no gap), so it must NOT open a market demand gap. This removes the
+	// spurious ~10x fiscal multiplier (G was being treated as full market demand). Re-enables the dropped P4.3b
+	// I-O routing, now BK-safe post-path-B (the free accumulator that broke BK at P3.6 R3 is gone). b_G :2677 untouched.
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
 	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
