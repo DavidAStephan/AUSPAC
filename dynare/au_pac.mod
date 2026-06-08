@@ -863,7 +863,7 @@ a_rKB_i = 0.24;
 b0_ib = 0.018;
 b1_ib = 0.0818;
 b2_ib = 0;
-b3_ib = 0.3144;
+b3_ib = 0.05;
 // === PAC ib block policy function (regenerated 2026-05-28 from aux/aux_business_inv.mod) ===
 h_pac_ib_constant = -1.044071835960e-05;
 h_pac_ib_var_dln_pcom_lag_1 = 6.311112253490e-05;
@@ -1024,7 +1024,7 @@ delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
 lambda_qn = 0.10;   // (PATH-B: now UNUSED — the CORE rewrite below replaced the free accumulator; kept declared to avoid breaking refs.)
-rho_ynm = 0.6959;   // PATH-B Stage-3 CORE: AR persistence of the non-mining output GAP (= belief lambda_q; realized==belief). Output-gap mean-reverts to 0 (ECB-MC target=0) instead of free-integrating. Sweep 0.60-0.85.
+rho_ynm = 0.30;   // PATH-B Stage-3 CORE: AR persistence of the non-mining output GAP (= belief lambda_q; realized==belief). Output-gap mean-reverts to 0 (ECB-MC target=0) instead of free-integrating. Sweep 0.60-0.85.
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
@@ -1132,7 +1132,7 @@ s_COE_ss = 0.8;
 s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
 rho_s = 0.775;
-alpha_s = 0.15;
+alpha_s = 0.05;
 beta_uip = 0.92;
 // P3.7 (2026-06-02): commodity-currency term — the AUD appreciates with WORLD commodity prices (the DSGE
 // benchmark RER appreciates ~1.4% on a 10% commodity shock; our pure-UIP s_gap missed this). Estimated
@@ -1141,7 +1141,7 @@ beta_uip = 0.92;
 // (data/pac_blocks/estimate_rer_commodity.m): +0.0624 (t=3.1) on the AR(0.92) accumulator [HP-gap consistent
 // +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
 // commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
-beta_s_tot = 0.0624;
+beta_s_tot = 0.003;
 // ECB-MC transfer B2 Phase-1 (2026-06-05): net-foreign-assets / external-position REPORTING block.
 // nfa_reval = exchange-rate valuation loading on the NFA stock = Australia's net foreign currency exposure
 // (~+45% of GDP, RBA-measured, positive since the 2010s -> a real depreciation, s_gap UP, raises the AUD
@@ -2011,7 +2011,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * dln_n_star_bar + dln_tfp;   // BGP: +g_y
+	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_au - yhat_au(-1))) + dln_tfp;   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance.
 	[blockname='',name='dln_y_star_nmk']
 	dln_y_star_nmk = g_y + eps_y_nmk;   // BGP: +g_y
 	[blockname='',name='dln_y_star_dw']

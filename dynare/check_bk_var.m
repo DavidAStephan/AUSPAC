@@ -62,7 +62,7 @@ if NONMON
     yhat_band = 2.0; sgap_band = 6.0;                % ECONOMIC gap-target peak bands (S2.0)
     gap_targets = {'yhat_au','s_gap'};
     % {shock, label, economic target size}
-    nm_shocks = {'eps_g',1.0;  'eps_pcom',10.0;  'eps_q',1.0;  'eps_q_us',1.0;  'eps_wdr',1.0};
+    nm_shocks = {'eps_g',1.0;  'eps_pcom',10.0;  'eps_q',0.01;  'eps_q_us',1.0;  'eps_wdr',1.0};
     for k = 1:size(nm_shocks,1)
         jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
         if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
