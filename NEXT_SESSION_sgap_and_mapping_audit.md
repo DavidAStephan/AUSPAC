@@ -54,7 +54,18 @@ The 4 solved instances (the template):
 
 ---
 
-## 3. IMMEDIATE TASK — re-specify the s_gap (exchange-rate) equation
+## 3. IMMEDIATE TASK — re-specify the s_gap (exchange-rate) equation  ✅ DONE (2026-06-09, commit 833b0dc, branch sgap-respec)
+> **OUTCOME:** Split `alpha_s` -> `alpha_s_uip=0.15` (UIP, restored) + `alpha_s_pi=0.05` (PPP, kept). Monetary
+> s_gap -0.13% -> **-0.385%** (target ~-0.39%). A TRACE (`trace_sgap.m`) showed restoring UIP turns on a 2nd
+> commodity-appreciation channel (commodity -> AU inflation -> RBA hike -> pv_i_uip +18.5 vs +2.6 monetary),
+> revealing `beta_s_tot=0.003` was DOUBLE-COUNTING (it had absorbed the suppressed monetary-reaction appreciation
+> when UIP was amputated). Re-balanced **beta_s_tot 0.003 -> 0.0012** to hold the commodity appreciation at the
+> ratified gate magnitude (eps_pcom->s_gap **-5.414%**, magnitude-NEUTRAL vs main's -5.55%). Gate **10/10 PASS**,
+> BK-safe, SS=0, monetary preserved. Adversarially verified (3 lenses: sign-logic SOUND, completeness SOUND,
+> calibration flagged a disclosure blocker -> ADDRESSED: commit + code comment now disclose the structural fix is
+> done but the ABSOLUTE commodity magnitude is open -> see new §4.0). NOT merged to main; NOT pushed.
+
+## 3-ARCHIVE. ORIGINAL TASK SPEC — re-specify the s_gap (exchange-rate) equation
 **Why:** the two FX "amputations" (`beta_s_tot`, `alpha_s`) were investigated 2026-06-09 (branch
 `amputation-review`, NOT merged). Findings:
 - `beta_s_tot=0.003` is **the correct value** (restoring the original 0.0624 → commodity→s_gap **−137%**,
@@ -91,6 +102,17 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
 ---
 
 ## 4. OTHER FOLLOW-UPS (same method; priority order)
+0. **★ NEW — commodity-currency MAGNITUDE calibration (deferred OUT of the s_gap commit 833b0dc).** The s_gap
+   re-spec fixed the STRUCTURAL double-counting but is MAGNITUDE-NEUTRAL on the commodity pair: the gate-scale
+   eps_pcom->s_gap = **-5.414%** is ~1.9× the paper's documented hybrid value (s_gap **-2.88% @Q8**,
+   `AUSPAC_WORKING_PAPER.md:1473` / `paper_irf_peaks.txt`) and ~3.8× the ~1.4% DSGE benchmark cited in the
+   `beta_s_tot` comment. This is entangled with §4.2 (units/scale: the gate's *100 and the eps_pcom=10% norm) —
+   the -5.4% vs -2.88% gap may be a SCALE artifact, not a real over-response. RESOLVE BY: (a) reconcile the
+   gate-scale vs the paper/`paper_irf_peaks.txt` scale FIRST (do §4.2); then (b) if a genuine over-response
+   remains, either re-run `data/pac_blocks/estimate_rer_commodity.m` (alt drivers/lags/rho/orthogonalization) or
+   justify the magnitude on AU commodity-transmission grounds — and obtain USER RATIFICATION of the
+   commodity-exporter feature trade-off (per `CURE_NONMONETARY_INVESTIGATION_2026-06-08.md`). `beta_s_tot=0.0012`
+   is a WORKING value, not final. (Adversarial-review blocker, addressed by disclosure; tracked here.)
 1. **Hysteresis removal — revisit.** Path-B removed the `(yhat_au-yhat_au(-1))` hysteresis from OUTPUT
    potential (`dln_y_star_nm`, ~:2014; employment trend preserved). It was IRF-neutral when tested, but now
    the demand side is fixed — re-check whether partial hysteresis should return (LR money non-neutrality,
