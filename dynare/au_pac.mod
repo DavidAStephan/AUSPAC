@@ -383,7 +383,8 @@ parameters
 	alpha_pih
 	alpha_pm
 	alpha_px
-	alpha_s
+	alpha_s_uip
+	alpha_s_pi
 	beta_s_tot
 	b0_c
 	b0_ib
@@ -1132,7 +1133,20 @@ s_COE_ss = 0.8;
 s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
 rho_s = 0.775;
-alpha_s = 0.05;
+// s_gap re-spec (2026-06-09, branch sgap-respec): the legacy single alpha_s multiplied BOTH the UIP term
+// (-pv_i_uip) and the relative-inflation term (+(pi_au_gap-pi_us_gap)) — a restriction. Restoring alpha_s=0.15
+// for a realistic monetary->AUD (s_gap ~ -0.39%) ALSO scaled up the inflation-differential term, which under a
+// commodity boom (pcom -> AU inflation up) flipped eps_pcom->s_gap to a DEPRECIATION (+9.15%, backwards). The
+// 2026-06-08 amputation to 0.05 fixed the commodity sign but understated monetary FX (s_gap -0.13%). Split into:
+//   alpha_s_uip = genuine UIP/FX strength (interest-rate-gap channel; restored to ~0.15 -> realistic monetary).
+//   alpha_s_pi  = relative-inflation/PPP loading (short-run gap PPP; SWEPT down so a commodity boom net-
+//                 appreciates the AUD, i.e. the -beta_s_tot*pcom_gap term wins over the inflation term).
+// Both terms are gaps (=0 at SS) -> SS-preserving; pv_i_uip belief literal unchanged -> no belief regen.
+alpha_s_uip = 0.15;   // UIP / interest-rate-differential FX strength (restored from the 0.05 amputation)
+alpha_s_pi  = 0.05;   // relative-inflation (PPP) loading; KEPT = the ratified amputated value (unchanged from main).
+                      // Swept {0,0.02,0.05,0.08,0.12,0.15} (sweep_sgap.m): sign is correct PPP (higher AU inflation
+                      // -> depreciation); the commodity-currency sign FLIPS to depreciation at a_pi~=0.10, so 0.05
+                      // sits safely on the appreciation side and is NOT raised symmetrically with alpha_s_uip.
 beta_uip = 0.92;
 // P3.7 (2026-06-02): commodity-currency term — the AUD appreciates with WORLD commodity prices (the DSGE
 // benchmark RER appreciates ~1.4% on a 10% commodity shock; our pure-UIP s_gap missed this). Estimated
@@ -1141,7 +1155,23 @@ beta_uip = 0.92;
 // (data/pac_blocks/estimate_rer_commodity.m): +0.0624 (t=3.1) on the AR(0.92) accumulator [HP-gap consistent
 // +0.22 t=5.9, cointegrating levels +0.107 t=6.7]. Enters s_gap with a MINUS (s_gap up=DEPRECIATION), so a
 // commodity boom -> pcom_gap>0 -> s_gap DOWN -> AUD appreciation -> cheaper imports/real income + disinflation.
-beta_s_tot = 0.003;
+// RE-BALANCED 2026-06-09 (sgap-respec): 0.003 -> 0.0012. The 0.003 was calibrated with UIP AMPUTATED
+// (alpha_s=0.05), so this direct ToT term was standing in for the suppressed monetary-policy-reaction
+// appreciation. Restoring genuine UIP (alpha_s_uip=0.15) turns that channel back on (trace_sgap.m: a 10%
+// commodity boom -> AU inflation -> RBA hike -> pv_i_uip +18.5 -> ~-2.8%/q UIP appreciation, vs +2.6 for a
+// 100bp monetary shock), so 0.003 then DOUBLE-COUNTS -> eps_pcom->s_gap -12.5% (breach). 0.0012 holds the
+// TOTAL commodity->AUD appreciation at the ratified gate-scale magnitude (-5.55% on main -> -5.41% here, i.e.
+// MAGNITUDE-NEUTRAL on the commodity pair), now correctly decomposed into direct-ToT + monetary-reaction, while
+// monetary FX is fixed (s_gap -0.13% -> -0.39%).
+//   ** SCOPE / DISCLOSURE: this change FIXES the STRUCTURAL double-counting only. The ABSOLUTE commodity
+//   appreciation magnitude is NOT resolved and NOT claimed correct: the gate-scale -5.4% is ~1.9x the paper's
+//   documented hybrid value (s_gap -2.88% @Q8, paper_irf_peaks.txt / AUSPAC_WORKING_PAPER.md:1473) and ~3.8x the
+//   ~1.4% DSGE benchmark cited above. That discrepancy is the OPEN §4.2 units/scale + commodity-magnitude
+//   calibration item (deferred; per CURE_NONMONETARY_INVESTIGATION_2026-06-08.md it needs USER RATIFICATION of
+//   the commodity-exporter feature trade-off and/or re-running estimate_rer_commodity.m). beta_s_tot=0.0012 is a
+//   sane WORKING value that holds the ratified gate magnitude and passes the gate; it is NOT the final calibrated
+//   loading. **
+beta_s_tot = 0.0012;
 // ECB-MC transfer B2 Phase-1 (2026-06-05): net-foreign-assets / external-position REPORTING block.
 // nfa_reval = exchange-rate valuation loading on the NFA stock = Australia's net foreign currency exposure
 // (~+45% of GDP, RBA-measured, positive since the 2010s -> a real depreciation, s_gap UP, raises the AUD
@@ -2386,7 +2416,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#endif
 
 	[blockname='',name='s_gap']
-	s_gap =  rho_s * s_gap(-1) - alpha_s * pv_i_uip + alpha_s * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // P3.7: commodity-currency term (AUD appreciates with world commodity prices); see beta_s_tot
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // s_gap re-spec 2026-06-09: alpha_s SPLIT into alpha_s_uip (UIP) + alpha_s_pi (relative-inflation/PPP) so genuine UIP/FX can be restored without flipping the commodity-currency sign. Commodity-currency term -beta_s_tot*pcom_gap (AUD appreciates with world commodity prices); see beta_s_tot.
 
 	[blockname='',name='ln_x_level']
 	ln_x_level =  ln_x_level(-1) + (dln_x - g_x);          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
