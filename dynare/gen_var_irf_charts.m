@@ -21,6 +21,11 @@ shocks = { 'eps_i','100bp monetary tightening',0.25;
            'eps_tp','100bp term premium',0.25; };
 panel_vars={'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','s_gap','i_10y','piQ','pi_w','pi_c','dln_n'};
 panel_lbl ={'ln Q (real GDP)','Output gap','CPI inflation','\Delta ln C','\Delta ln I_B','\Delta ln I_H','s gap (AUD)','10Y yield','\pi_Q (VA price)','\pi_w (wages)','\pi_c (CPI defl.)','\Delta ln N'};
+% UNITS FIX (2026-06-09, §4.2): MIXED-SCALE model -- rate/inflation vars (pi_*, i_*) are PERCENT/q (display x1);
+% quantity levels/gaps/growths are FRACTIONS (display x100). Prior blanket *100 over-stated inflation/rate rows
+% 100x (pi_au +80.89 vs TRUE +0.81%/q). Per-variable scale below.
+isPercent=@(v) startsWith(v,'pi') || startsWith(v,'i_');
+scl      =@(v) 100 - 99*isPercent(v);
 
 fprintf('\n===== VAR-dl (REGIME=0) caption peaks (policy-relevant scales) =====\n');
 for s=1:size(shocks,1)
@@ -34,8 +39,9 @@ for s=1:size(shocks,1)
     for v=1:numel(panel_vars)
         subplot(3,4,v); ii=find(strcmp(M_.endo_names,panel_vars{v}),1);
         if ~isempty(ii)
-            x=Y(ii,1:40)*100; plot(0:39,x,'b-','LineWidth',1.3); hold on; yline(0,'k:');
-            grid on; title(panel_lbl{v},'FontSize',9); xlabel('Q'); ylabel('%');
+            x=Y(ii,1:40)*scl(panel_vars{v}); plot(0:39,x,'b-','LineWidth',1.3); hold on; yline(0,'k:');
+            grid on; title(panel_lbl{v},'FontSize',9); xlabel('Q');
+            if isPercent(panel_vars{v}), ylabel('%/q'); else, ylabel('%'); end
         end
     end
     sgtitle(sprintf('AU-PAC IRFs -- %s (production VAR trending-dl)',lbl),'FontSize',11);
@@ -44,8 +50,9 @@ for s=1:size(shocks,1)
     fprintf('-- %s (%s, scale %.3f) --\n', sh, lbl, scale);
     for v=1:numel(panel_vars)
         ii=find(strcmp(M_.endo_names,panel_vars{v}),1); if isempty(ii), continue; end
-        x=Y(ii,1:40)*100; [~,q]=max(abs(x));
-        fprintf('   %-8s %+9.4f @Q%-2d\n', panel_vars{v}, x(q), q);
+        x=Y(ii,1:40)*scl(panel_vars{v}); [~,q]=max(abs(x));
+        u='%'; if isPercent(panel_vars{v}), u='%/q'; end
+        fprintf('   %-8s %+9.4f %-3s @Q%-2d\n', panel_vars{v}, x(q), u, q);
     end
     fprintf('  wrote irf_%s_v3.png\n', sh);
 end
