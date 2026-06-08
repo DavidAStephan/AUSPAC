@@ -334,6 +334,7 @@ parameters
 	w_qn_nmk
 	w_qn_dw
 	lambda_qn
+	rho_ynm
 	alpha_nm
 	w_k_m
 	eta_xm
@@ -1022,7 +1023,8 @@ rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
-lambda_qn = 0.10;   // S2B Arch-B EC speed of realized non-mining output to potential ln_QN_nm; output-gap half-life ~1.6yr (1-0.10=0.90). Channel-2 = rho_pcomgap. CALIBRATION v1 (user-gated; override-able).
+lambda_qn = 0.10;   // (PATH-B: now UNUSED — the CORE rewrite below replaced the free accumulator; kept declared to avoid breaking refs.)
+rho_ynm = 0.6959;   // PATH-B Stage-3 CORE: AR persistence of the non-mining output GAP (= belief lambda_q; realized==belief). Output-gap mean-reverts to 0 (ECB-MC target=0) instead of free-integrating. Sweep 0.60-0.85.
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
@@ -1852,8 +1854,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// CLOSE it -> gap mean-reverts (kills the non-monetary blow-up) while the LEVEL persists. G stays in yhat_dom
 	// (removing it -> mode 5/6, P3.6 R3). GOTCHA-1: EC enters as the gap yhat_nm(-1)=realized(-1)-potential(-1).
 	// h_pac read yhat_nm(-1) (now redefined) -> belief self-consistency REGEN is the remaining Stage-2 step.
-	ln_q_nm_real = ln_q_nm_real(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q - lambda_qn * yhat_nm(-1);
-	yhat_nm = ln_q_nm_real - ln_QN_nm;
+	// PATH-B Stage-3 CORE (ECB-MC passive-GDP / output-gap=realized-minus-exogenous-potential, target=0):
+	// the FREE near-unit-root demand accumulator is REPLACED by a STATIONARY AR(rho_ynm) gap with LAGGED
+	// forcing (the lag breaks the within-period yhat_dom->yhat_au->demand->yhat_dom cycle -> no singular J0;
+	// matches the belief's lag-1 timing). No trend subtraction (yhat_dom is already de-drifted -> avoids the
+	// SS double-count). The gap now MEAN-REVERTS to 0 instead of integrating persistent demand -> kills the
+	// non-monetary resonance. ln_q_nm_real demoted to a passive reporting identity (read nowhere live).
+	yhat_nm = rho_ynm * yhat_nm(-1) + (yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q);
+	ln_q_nm_real = ln_QN_nm + yhat_nm;
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
