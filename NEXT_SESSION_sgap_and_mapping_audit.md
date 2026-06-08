@@ -109,7 +109,11 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
    the commodity→AUD appreciation. So −5.41% is the genuine post-cure value, controlled by `beta_s_tot=0.0012`
    (UIP-alone, beta→0, gives ≈ −2.9% ≈ the old paper number). REMAINING DECISION (user): KEEP −5.41% (disclosed
    honest value) / re-calibrate beta_s_tot to an AU empirical anchor (needs ratification) / regen paper VAR numbers
-   first then decide. NOT a units bug. — original framing below:
+   first then decide. NOT a units bug. **✅ DECIDED 2026-06-09 (user): KEEP beta_s_tot=0.0012 / −5.41% as the
+   honest post-cure value (retains the genuine direct terms-of-trade channel; zeroing it would mis-attribute ALL
+   commodity-currency to the rate channel). The −5.4% being high-vs-empirical is downstream of the strong
+   commodity→inflation→RBA→UIP pass-through, NOT beta_s_tot; revisit there if ever needed. Paper to be regenerated
+   at the live model state (§4.7).** — original framing below:
 0-orig. The s_gap
    re-spec fixed the STRUCTURAL double-counting but is MAGNITUDE-NEUTRAL on the commodity pair: the gate-scale
    eps_pcom->s_gap = **-5.414%** is ~1.9× the paper's documented hybrid value (s_gap **-2.88% @Q8**,
@@ -133,8 +137,8 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
    monetary" was pre-path-B (now −0.36%) — model-state, not scale. **ONE REAL BUG FOUND:** the IRF chart/table
    generators (`gen_var_irf_charts.m:37,47`, `extract_var_table72.m:15`) `*100` EVERY variable, so the
    already-percent inflation/price rows are 100× over-stated (e.g. commodity pi_au reported +80.89, TRUE +0.81%/q
-   = the paper text's +0.80%). FIX (reporting-only, gated, user-greenlit): per-variable scale map — ×100 only the
-   fraction vars. i_10y + dln_* need per-var confirmation first.
+   = the paper text's +0.80%). FIX (reporting-only, gated): per-variable scale map — ×100 only the fraction vars;
+   i_10y + dln_* need per-var confirmation first. **→ user DEFERRED the fix into §4.7 (do it WITH the paper regen).**
 3. **Shock-experiment normalization (finish the audit).** `eps_q`/`eps_q_us` were 100× mis-sized (fixed in
    the gate: log-unit gap shocks at target 0.01). `dynare/audit_norm.m` shows each shock's driver response —
    confirm eps_g (1pp govt growth → permanent +5.9% govt level is AGGRESSIVE; a transitory 1%-of-GDP fiscal
@@ -149,6 +153,11 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
 7. **Paper update.** The headline finding (the blow-up was sectoral mapping, not intrinsic resonance) and the
    now-sane non-monetary IRFs supersede the §7.5 "candid limitation" framing — the paper can now PRESENT
    non-monetary IRFs as production output, not diagnostics.
+   **INCLUDES (user-deferred from §4.2): the IRF-reporting 100× fix** — apply the per-variable scale map in
+   `gen_var_irf_charts.m` / `extract_var_table72.m` (×100 only fraction vars; confirm i_10y/dln_* first), THEN
+   regenerate `paper_irf_peaks.txt` / Table 7.2 at the live post-cure model state. Also update the s_gap eq in the
+   paper (`:1471`/`:1568`: old single `alpha_s=0.15` / `beta_s_tot=0.0624` → `alpha_s_uip=0.15`, `alpha_s_pi=0.05`,
+   `beta_s_tot=0.0012`) and the commodity-currency narrative (post-cure s_gap −5.41%, not the stale −2.88%).
 
 ---
 
