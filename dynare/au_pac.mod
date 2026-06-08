@@ -1275,7 +1275,7 @@ w_qn_nmk = 0.1849;   // non-market public services (pubadm + edu + health)
 w_qn_dw  = 0.0928;   // ownership of dwellings (separate statistical trend)
 // PHASE 2 mining supply block (data/pac_blocks/estimate_mining_supply.py + spec calibration):
 rho_qm      = 0.6274;   // mining utilisation-gap AR persistence (AU OLS, t=10.5)
-psi_qm      = 0.0199;   // utilisation response to the commodity/ToT gap (AU OLS, t=0.94 insig; verbatim).
+psi_qm      = 0.0;      // mining utilisation response to commodity PRICE -> SET TO ZERO (2026-06-09): mining is SUPPLY/capacity-constrained, so a commodity price rise cannot push output above capacity in the SR (the comment's own 'mining VA ~ capacity'). Was 0.0199 (AU OLS t=0.94 INSIGNIFICANT). It x the large pcom_gap (+10.2 for a 10% shock) gave q_m_gap +0.36 -> a spurious +4% GDP. The commodity->mining channel now runs ONLY through investment (ib_m_hat=theta_ibm*pcom_gap) -> capacity (ln_QN_m) -> output, the correct supply route.
                         // P3.7 audit #8 (2026-06-02): this is a LOG-ON-LOG slope => SCALE-INVARIANT — the decimal
                         // HP-gap fit applies unchanged to the model's pp-scaled pcom_gap (NO 100x rescale; the q_m_gap
                         // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
