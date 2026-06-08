@@ -332,6 +332,7 @@ parameters
 	w_qn_nm
 	w_qn_nmk
 	w_qn_dw
+	lambda_qn
 	alpha_nm
 	w_k_m
 	eta_xm
@@ -1020,6 +1021,7 @@ rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
+lambda_qn = 0.0;   // S2A SCAFFOLD (default OFF = bit-identical legacy free I(1) accumulator). >0 damps the yhat_nm OUTPUT-GAP toward mean-reversion (ECB-MC output-gap target=0). EMPIRICAL (2026-06-08): lambda_qn=0.10 tames eps_g (+21.9->+12.6%) but COSTS monetary (yhat_au -1.40->-0.93%) and does NOT touch the s_gap commodity blow-up (channel 2 = rho_pcomgap=0.92 accumulator) nor fully fix eps_q. Calibration trades monetary fidelity vs non-monetary taming -> deferred to user/economist ratification (S2.0 go/no-go).
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
@@ -1843,7 +1845,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// dln_x_res/dln_x_nonres remain as reporting-only decomposition. NB the channels that would make the
 	// boom STRONGLY expansionary (lambda_toti=0.00957 t=1.23; psi_qm=0.0199 t=0.94) are verbatim AU OLS and
 	// genuinely weak — robustness needs re-estimation (issue #3, ex-mining basis), not calibration.
-	yhat_nm = yhat_nm(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q;   // P4: G-routing DROPPED. Removing G from this unit-root accumulator removes the countercyclical fiscal stabiliser (dln_g, phi_g=-0.1) -> a 6th explosive root (diag_eig_mode mode 5/6: complex pair on yhat_dom/yhat_nm) = the documented P3.6 R3 failure. G stays here; the fiscal-multiplier fix is BK-INFEASIBLE via this route.
+	yhat_nm = (1 - lambda_qn) * yhat_nm(-1) + yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q;   // S2A (Architecture-A leak): the yhat_nm(-1) coefficient is damped from 1.0 to (1-lambda_qn) so the non-mining OUTPUT GAP mean-reverts to zero (ECB-MC: output-gap target=0) instead of free-integrating persistent demand -> kills the regime-agnostic non-monetary blow-up. G STAYS in yhat_dom (removing it -> mode 5/6 6th root, P3.6 R3); damping the AR root moves a unit root INWARD (stabilising), a different & BK-safe mechanism. lambda_qn=0 recovers the legacy free I(1) accumulator.
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
