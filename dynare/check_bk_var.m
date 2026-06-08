@@ -46,31 +46,27 @@ yhat = gv('yhat_au')*100; sgap = gv('s_gap')*100;
 yhat_peak = yhat(yq); sgap_peak = sgap(sq);
 yhat_end  = yhat(end);
 
-% --- G1: NON-MONETARY shock coverage (feature-flagged; default OFF = gate bit-identical) ---
-% The blow-up is REGIME-agnostic and lives in the free unit-root accumulator yhat_nm (:1846),
-% which integrates persistent demand to a non-reverting plateau (1% govt -> yhat_au +72.9%).
-% The robust, normalisation-free detector is MEAN-REVERSION on the STATIONARY gap targets only
-% (never the I(1) levels ln_x_level/ln_m_level/ln_wdr/nfa_gdp, which legitimately do not revert):
-% a sane gap decays to ~0 by Q400; a blown-up accumulator plateaus (|end| ~ |peak|).
-% Stage 1 ships this OFF (NONMON=0); Stage 2 turns it ON as the bar. Set: NONMON=1 matlab ...
+% --- G1 + S2.0: NON-MONETARY shock coverage at ECONOMIC normalisation (feature-flagged; OFF default) ---
+% S2.0 (2026-06-08): shocks are scaled to POLICY-RELEVANT sizes (the gen_var_irf_charts.m convention:
+% impulse = R(:,j)*target), so "in-band" means "the IRF to a STANDARD shock is economically sane" —
+% NOT the earlier arbitrary 1-std detector. Targets: eps_g=1pp govt spending, eps_pcom=10% commodity,
+% eps_q=1pp domestic demand, eps_q_us=1pp foreign demand, eps_wdr=1pp world demand. Bands are economic:
+% a single standard shock should not move the output gap >2% or the AUD(RER) gap >6% (cf. 100bp monetary
+% moves yhat_au ~1.4%). The blow-up at economic scale: 1pp govt -> yhat_au +72.9% (legacy). MAGNITUDE is
+% the binding signal (gaps revert at max|eig(T)|=1.0); reversion kept as a secondary stationarity guard.
+% Gap-target set ONLY (never the I(1) levels ln_x_level/ln_m_level/ln_wdr/nfa_gdp). Stage 1 ships OFF.
 NONMON = str2double(getenv('NONMON')); if isnan(NONMON), NONMON = 0; end
 nonmon_ok = true; nm_lines = {};                     % vacuously PASS when OFF -> bit-identical
 if NONMON
-    % EMPIRICAL (2026-06-08): the blow-up is a huge TRANSIENT that DOES revert (gaps are stationary
-    % at max|eig(T)|=1.0), so MAGNITUDE is the binding signal, not reversion. 1-std peaks on main:
-    % eps_g->yhat_au +21.9%, eps_q->yhat_au +34.1%, eps_pcom->s_gap -85.7%, eps_q_us->s_gap -17.6%
-    % (these scale to the report's 1%-govt +72.9% / 10%-commodity -285% under shock normalisation).
-    % Bands below are PROVISIONAL 1-std-shock detector thresholds; S2.0 economist-ratifies + pins the
-    % shock normalisation before they become the Stage-2 acceptance bar. Reversion kept as a secondary
-    % guard (catches any future loss of stationarity). Gap-target set ONLY (never the I(1) levels).
     Hn = 400; frev = 0.10;
-    yhat_band = 6.0; sgap_band = 10.0;               % 1-std gap-target peak bands (PROVISIONAL)
+    yhat_band = 2.0; sgap_band = 6.0;                % ECONOMIC gap-target peak bands (S2.0)
     gap_targets = {'yhat_au','s_gap'};
-    nm_shocks   = {'eps_g','eps_pcom','eps_wdr','eps_q_us','eps_q'};
-    for k = 1:numel(nm_shocks)
-        jk = find(strcmp(M_.exo_names, nm_shocks{k}),1);
-        if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k}); continue; end
-        Yk = zeros(n,Hn); Yk(:,1) = R(:,jk)*stdv(jk); for t=2:Hn, Yk(:,t)=T*Yk(:,t-1); end
+    % {shock, label, economic target size}
+    nm_shocks = {'eps_g',1.0;  'eps_pcom',10.0;  'eps_q',1.0;  'eps_q_us',1.0;  'eps_wdr',1.0};
+    for k = 1:size(nm_shocks,1)
+        jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
+        if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
+        Yk = zeros(n,Hn); Yk(:,1) = R(:,jk)*tgt; for t=2:Hn, Yk(:,t)=T*Yk(:,t-1); end   % ECONOMIC impulse
         for g = 1:numel(gap_targets)
             row = find(strcmp(M_.endo_names, gap_targets{g}),1);
             if isempty(row), continue; end
@@ -80,8 +76,8 @@ if NONMON
             revert = (pk < 1e-9) || (abs(endv) < frev*pk);
             ok = mag_ok && revert;
             nonmon_ok = nonmon_ok && ok;
-            nm_lines{end+1} = sprintf('  %-9s -> %-7s peak %+9.3f%% @Q%-3d end %+9.3f%%  mag<%.0f=%d revert=%d', ...
-                nm_shocks{k}, gap_targets{g}, s(pq), pq, endv, band, mag_ok, revert);
+            nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d', ...
+                nm_shocks{k,1}, tgt, gap_targets{g}, s(pq), pq, endv, band, mag_ok, revert);
         end
     end
 end
