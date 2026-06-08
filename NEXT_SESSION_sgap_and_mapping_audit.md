@@ -102,7 +102,15 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
 ---
 
 ## 4. OTHER FOLLOW-UPS (same method; priority order)
-0. **★ NEW — commodity-currency MAGNITUDE calibration (deferred OUT of the s_gap commit 833b0dc).** The s_gap
+0. **★ NEW — commodity-currency MAGNITUDE calibration (deferred OUT of the s_gap commit 833b0dc).**
+   ✅ **DIAGNOSED 2026-06-09 (`UNITS_SCALE_RECONCILIATION_2026-06-09.md`, probe_units2.m):** the −5.41% is REAL,
+   NOT a scale artifact. `paper_irf_peaks.txt` (−2.8977%) was generated at the IDENTICAL shock (R*10.0) and regime
+   (REGIME=0 VAR) on **Jun 6 (pre-cure)**; the cure (path-B + sectoral mapping + s_gap re-spec) roughly DOUBLED
+   the commodity→AUD appreciation. So −5.41% is the genuine post-cure value, controlled by `beta_s_tot=0.0012`
+   (UIP-alone, beta→0, gives ≈ −2.9% ≈ the old paper number). REMAINING DECISION (user): KEEP −5.41% (disclosed
+   honest value) / re-calibrate beta_s_tot to an AU empirical anchor (needs ratification) / regen paper VAR numbers
+   first then decide. NOT a units bug. — original framing below:
+0-orig. The s_gap
    re-spec fixed the STRUCTURAL double-counting but is MAGNITUDE-NEUTRAL on the commodity pair: the gate-scale
    eps_pcom->s_gap = **-5.414%** is ~1.9× the paper's documented hybrid value (s_gap **-2.88% @Q8**,
    `AUSPAC_WORKING_PAPER.md:1473` / `paper_irf_peaks.txt`) and ~3.8× the ~1.4% DSGE benchmark cited in the
@@ -117,11 +125,16 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
    potential (`dln_y_star_nm`, ~:2014; employment trend preserved). It was IRF-neutral when tested, but now
    the demand side is fixed — re-check whether partial hysteresis should return (LR money non-neutrality,
    `project_potential_output_hysteresis`). Gate-test.
-2. **Units/scale reconciliation.** Estimation data (`au_pac_model_data.csv`: au_ygap, au_irate) is in
-   PERCENT (~±0.4–2). The gate's `*100` and the project's documented IRF scale (monetary "−1.4%", govt
-   "+72.9%") may OVER-state absolute magnitudes by ~100× (the govt-vs-monetary RATIO is scale-invariant, so
-   it didn't affect the cure, but the ABSOLUTE numbers matter for the paper). Reconcile yhat_au's model scale
-   vs the data + the documented IRFs; settle whether the gate band (2%/6%) and the headline IRFs need rescaling.
+2. **Units/scale reconciliation.** ✅ **RESOLVED 2026-06-09 (`UNITS_SCALE_RECONCILIATION_2026-06-09.md`).** The
+   model is MIXED-SCALE: prices/rates/commodity (pi_au, piQ, i_gap, pcom_gap, dln_pcom) are PERCENT/q (anchored by
+   i_ss=1.0491, pi_ss_au=0.625, au_pac.mod:1048); real quantities (yhat_au, s_gap, ln_Q, dln_*) are FRACTIONS.
+   **The GATE `*100` is CORRECT** (it reports only the fraction gaps yhat_au/s_gap → percent); bands 2%/6% are
+   sound, NO gate rescaling needed. The legacy "+72.9% govt" was the pre-cure blow-up (now +0.23%); "−1.4%
+   monetary" was pre-path-B (now −0.36%) — model-state, not scale. **ONE REAL BUG FOUND:** the IRF chart/table
+   generators (`gen_var_irf_charts.m:37,47`, `extract_var_table72.m:15`) `*100` EVERY variable, so the
+   already-percent inflation/price rows are 100× over-stated (e.g. commodity pi_au reported +80.89, TRUE +0.81%/q
+   = the paper text's +0.80%). FIX (reporting-only, gated, user-greenlit): per-variable scale map — ×100 only the
+   fraction vars. i_10y + dln_* need per-var confirmation first.
 3. **Shock-experiment normalization (finish the audit).** `eps_q`/`eps_q_us` were 100× mis-sized (fixed in
    the gate: log-unit gap shocks at target 0.01). `dynare/audit_norm.m` shows each shock's driver response —
    confirm eps_g (1pp govt growth → permanent +5.9% govt level is AGGRESSIVE; a transitory 1%-of-GDP fiscal
