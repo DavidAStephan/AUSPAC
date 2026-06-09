@@ -117,3 +117,16 @@ A careful line-by-line cross-check reveals **two** structural reasons the regime
 - **B — make consumption track the model-consistent permanent income at ECB weight:** drive `c_hat`/consumption from a true forward permanent income (Eq 16 / the `pv_yh` form, insensitive to temporary shocks) at a dominant weight (ECB Eq 13), instead of the output-driven `yh_ratio_hat` at `a_c_yh`.
 
 **Corroboration:** P3.4 showed that merely *strengthening* the existing `a_c_yh` does **not** dampen (it deepens VAR and MCE equally) — confirming the issue is **which object** consumption tracks (output-driven belief vs forward PV) and **whether the PAC is model-consistent (Eq 27)**, not the elasticity magnitude.
+
+### ✅ Part A EXECUTED 2026-06-09 → consumption MCE-PAC built; MCE now DAMPENS (branch `mce-pac-consumption`, `887f544`)
+Built the model-consistent PAC (Eq 27) for the **consumption** block — the first of the five frozen PAC expectations made model-consistent. New **`REGIME==2`** (production REGIME 0/1 keep the frozen Eq 26 path, byte-identical). Dynare's native `pac_expectation` operator **crashes the preprocessor** on this I(1) target (`c_hat` loads trending `ln_QN`, needs a `pac_target_info` decomposition that couples to the levels-conversion work), so the Eq 27 recursion is **hand-rolled** as an `m=1` forward recursion: `pac_expectation_pac_c = (1−b0_c)·beta_pac·pac_expectation_pac_c(+1) + b0_c·(c_hat − c_hat(-1))` (pure-gap model → SS=0 automatically; one matched forward jumper, root ~1.33).
+
+**Result (100bp `eps_i`, all bounded / BK-determinate `n_exp=6==nfwd`):**
+
+| config | `yhat_au` | `dln_c` |
+|---|---|---|
+| REGIME=0 VAR (production) | −0.36% | −0.53% |
+| REGIME=1 full MCE (no MCE-PAC) | −0.37% | −0.55% |
+| **REGIME=2 full MCE + MCE-PAC** | **−0.28%** | **−0.46%** |
+
+Consumption now **looks through** the temporary shock (`dln_c −0.55% → −0.46%`), pulling `yhat_au` *shallower than even VAR* — **the ECB Fig-3 dampening signature, the first genuine MCE ≠ VAR result in AUSPAC.** Production bit-identical; non-monetary bounded. `check_bk.m` eig band widened to 1.6 for REGIME=2 (the MCE-PAC jumper root 1.33 is legitimate; `n_exp==nfwd` is the real determinacy test). **Remaining:** the other 4 PAC blocks (housing/VA-price/business-inv/employment) are still frozen — replicate one at a time, re-checking BK (leads accumulate). Native `pac_target_info` (vs hand-roll) + the dampening magnitude both improve once `c_hat` becomes a clean I(1) component (couples to levels Phase 4+).
