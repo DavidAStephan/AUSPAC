@@ -96,3 +96,24 @@ AUSPAC's consumption carried a direct real-rate present-value term `alpha_c_r ·
 **Belief regen recipe** (for any `a_c_*` change): edit `aux/aux_consumption.mod` + `au_pac.mod`, run `dynare aux_consumption.mod`, paste `aux/aux_consumption/model/pac-expectations/pac_c-parameters.inc` into the `au_pac.mod` `h_pac_c` block.
 
 **Key lines** (`au_pac.mod`): `pv_i_uip` jumper `:2415`; `s_gap` host `:2419`; `alpha_c_r` `:1099`; `a_c_yh` `:3313`; `h_pac_c` block `:832–851`.
+
+---
+
+## 8. Why full MCE ≈ VAR — structural diagnosis (cross-check of ECB-(RE)BASE §2.2–2.3 vs AUSPAC code, 2026-06-09)
+
+A careful line-by-line cross-check reveals **two** structural reasons the regimes coincide — and pins where ECB's dampening actually originates: the **consumption/PAC core**, *not* the financial block.
+
+### Where ECB-(RE)BASE's dampening comes from (two model-consistent channels, both in consumption/PAC)
+1. **Model-consistent permanent income (Eq 16):** `EY^j_t = (1−β̆)·Y^j_t + β̆·E_t(EY^j_{t+1})`, with `β̆ = (1+g)/(1+r+φ₀) ≈ 1`. Under MCE this is a *true forward recursive PV* — a long-horizon average that **looks through** a temporary shock, so consumption barely moves. The paper: permanent-income smoothing "generates the most significant difference" for the monetary shock.
+2. **Model-consistent PAC adjustment (Eq 27):** the PAC decision rule's forward term `Z_t = E_t Σ d_j Δy*_{t+j}` is evaluated either as the frozen VAR projection (**Eq 26**, `Z_t = h'·x_{t-1}`) *or* the model-consistent recursive finite-lead form (**Eq 27**). In full MCE the consumption/investment/house-price PAC equations switch to Eq 27 (Table 1: PAC-VAR → ✓), so the adjustment anticipates the *actual* (smoother) future target path instead of the VAR's restricted-information forecast.
+
+### What AUSPAC's "full MCE" actually switches — and what it leaves backward
+- **The PAC adjustment terms `pac_expectation_pac_*` are frozen-VAR (Eq 26) in EVERY regime.** All five — consumption `:1716`, housing `:1761`, VA-price `:1793`, business-inv `:1799`, employment `:1817` — are hand-pasted `h_pac_*·(lagged states)` expressions with **no `@#if` guard**, hence identical under VAR, O2 and "full MCE." The REGIME header is explicit: *"2 = MCE : … plus model-consistent PAC blocks (**Part C, not built**)."* **So Eq 27 — ECB's main dampening channel — is not implemented.** AUSPAC's "full MCE" only switches the **5 auxiliary PV objects** (`pv_yh`, `pv_u_gap`, `pv_i`, `pv_i_uip`, `pv_r_lh_gap`).
+- **The forward permanent-income object has negligible weight.** `pv_yh` (the one switching object that is ECB-Eq-16-shaped, and which *does* look through a temporary shock) reaches consumption only via `kappa_inc=0.05` (`:2314`) and housing via `kappa_ih_inc=0.03`. The *dominant* consumption driver — the PAC error-correction to `c_hat`, plus `c_hat` itself — runs on the frozen belief-VAR (`c_hat ← yh_ratio_hat`, the **output-driven AR belief that never switches**). So the permanent-income channel ECB leans on is both **weak** and **not model-consistent** in AUSPAC.
+- **The one large forward channel we had (`alpha_c_r·pv_r_lh_gap`) was removed in D1/P3.1** — correctly (ECB has no real-rate Euler) — which is *why* the regimes collapsed to ≈ once it was gone: the only remaining MCE-vs-VAR difference is the tiny `pv_yh` (0.05) plus the deliberately-tamed financial PVs.
+
+### The path to genuine dampening (both structural, not parameter tweaks)
+- **A — build the MCE-PAC (Eq 27), the unbuilt "Part C":** re-wire the PAC blocks from the hand-pasted frozen `h_pac` (Eq 26) to Dynare's native forward `pac_expectation` in MCE mode (no auxiliary-model link → Dynare uses Eq 27, §2.4). Makes the *core adjustment dynamics* model-consistent — the main lever. The aux files already declare `pac_model`, so it is feasible in principle; the work is replacing the pasted vectors with live forward operators + re-checking BK.
+- **B — make consumption track the model-consistent permanent income at ECB weight:** drive `c_hat`/consumption from a true forward permanent income (Eq 16 / the `pv_yh` form, insensitive to temporary shocks) at a dominant weight (ECB Eq 13), instead of the output-driven `yh_ratio_hat` at `a_c_yh`.
+
+**Corroboration:** P3.4 showed that merely *strengthening* the existing `a_c_yh` does **not** dampen (it deepens VAR and MCE equally) — confirming the issue is **which object** consumption tracks (output-driven belief vs forward PV) and **whether the PAC is model-consistent (Eq 27)**, not the elasticity magnitude.
