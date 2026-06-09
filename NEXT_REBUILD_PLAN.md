@@ -37,6 +37,14 @@ Substituting `cgap` back gives `c_hat = rho_c_aux*c_hat(-1) + a_c_y*ln_QN(-1) + 
 
 **Remaining monolith steps for consumption (next):** (a) apply the exact `c_hat = ln_QN + cgap` restructuring globally; (b) wire the native machinery for REGIME==2; (c) **growth-neutrality** — `ln_QN` carries drift `g_y`, so the `kind dd` component likely needs the `pac_model(..., growth=…)` correction (the proto used a driftless RW; this is the one untested piece); (d) BK + measure (expected larger dampening than the `m=1` hand-roll). The other 4 targets each need the same decomposition (check each one's `a_*_y` vs `1−rho_*_aux`; if not unit, the `ln_QN` coefficient is `a_*_y/(1−rho_*_aux)`).
 
+### ⚠ MONOLITH WALL HIT 2026-06-09 (native conversion attempted in full, then reverted)
+Wired the complete native path in `au_pac.mod` (REGIME==2): restructured `c_hat = ln_QN + c_hat_gap` (**Stage 1 confirmed EXACT in the monolith** — REGIME=2 reproduced `−0.2653%` identically, so the restructuring algebra holds at scale), added `pac_model` / `pac_target_info(component ln_QN kind dd, component c_hat_gap kind ll)` / `pac.initialize` / `pac.mce.parameters`, host → `pac_expectation(pac_c)`. **The Dynare 7.0 preprocessor CRASHES** with `std::optional<int> … Assertion '_M_is_engaged()' failed` (after "Substitution of Diff operator: added 15 aux variables"). Tried `pac_target_info` (vs the auto-detect crash) and the component `growth (ln_QN − ln_QN(-1))` correction — **both still crash**. The identical structure compiles + solves in the **clean-RW prototype** (`/tmp/mcepac/proto_chat2.mod`), so this is a **monolith-specific Dynare preprocessor bug**, almost certainly the native PAC target-resolution colliding with `ln_QN`'s many `diff`/lead contexts across the big model (`ln_QN` is a complex potential-output accumulator, not a clean RW). Reverted; the hand-rolled `m=1` Part A remains the working MCE-PAC on `main`.
+
+**Next-step options to break the wall (pick one):**
+1. **Dedicated clean I(1) trend state.** Introduce a *new* consumption-trend state `c_trend` that is a clean RW copy of `ln_QN`'s growth (`c_trend = c_trend(-1) + (ln_QN − ln_QN(-1))`), and use `c_trend` (not `ln_QN`) as the `kind dd` component — mimicking the prototype's clean `pcstar`. Most promising; isolates the PAC target from `ln_QN`'s entanglements.
+2. **Minimal-repro + report the preprocessor bug** to Dynare (the `optional<int>` assertion is an internal bug, not a `.mod` error).
+3. **Stay on the hand-rolled `m=1`** (working, shipped) and treat Path B native as blocked pending (1) or (2).
+
 ### Relationship to the current state
 - The hand-rolled `m=1` MCE-PAC (Part A) is a **shippable interim** — it dampens, it is BK-safe, and production is untouched. Path B *replaces* it (per block) once the target is a clean I(1).
 - Path B's prerequisite (targets as clean I(1)) is a deliverable you want anyway for the `dl` goal — so the effort compounds.
