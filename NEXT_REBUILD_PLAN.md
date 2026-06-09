@@ -21,6 +21,22 @@ Native `pac_target_info` requires each PAC **target to be a clean I(1) component
 - **B2 — replicate for the other 4 targets**, one at a time (re-check BK; leads accumulate).
 - **B3 — this is the ECB-MC trending-target `dl` model** — the project's stated ultimate goal (a model the ECB-BASE authors would recognise). Path B is therefore not just "better consumption MCE"; it advances the whole architecture toward `dl`.
 
+### ★ B0/B1 FEASIBILITY PROVEN + EXACT RECIPE (consumption, 2026-06-09)
+Prototype confirmed (`/tmp/mcepac/proto_chat2.mod`): native `pac_expectation` + `pac_target_info` **compiles and solves** (5 jumpers, BK-determinate) for AUSPAC's `c_hat` structure — *once* `c_hat` is restructured into a clean linear combination of declared components. Two requirements found:
+1. **Decompose the target, no self-reference.** Dynare rejects an AR target (`c_hat = rho*c_hat(-1)+…`) — every variable in the target equation must be a declared `component`. So split into an I(1) component + a stationary gap.
+2. **Need ≥1 host lag (`m≥2`).** With only `b0_c` (`m=1`) `pac.mce.parameters` errors in `a2alpha`; AUSPAC's host already has `b1_c*diff(ln_c_level(-1))`, so this is satisfied.
+
+**Exact restructuring of `c_hat` (algebra verified — reproduces the original AR law identically):** because `a_c_y = 0.419 = 1−rho_c_aux`, `c_hat` has **unit** long-run elasticity to `ln_QN`, so
+```
+c_hat = ln_QN + cgap;                                  // target = I(1) ln_QN (kind dd) + stationary cgap (kind ll)
+cgap  = rho_c_aux*cgap(-1) - (ln_QN - ln_QN(-1))       // = - dln_QN (de-drifts the trend out)
+        + i_gap(-1)*a_c_i + pi_au_gap(-1)*a_c_pi + u_gap(-1)*a_c_u
+        + yh_ratio_hat(-1)*a_c_yh + tau_PAYG_gap(-1)*a_c_PAYG + eps_var_c;
+```
+Substituting `cgap` back gives `c_hat = rho_c_aux*c_hat(-1) + a_c_y*ln_QN(-1) + gaps` — **identical** to today's `c_hat`, so making this restructuring GLOBAL leaves REGIME 0/1 (frozen) **bit-identical**, and REGIME==2 then uses the native operator. Native wiring (REGIME==2): `pac_model(discount=beta_pac, model_name=pac_c)` + `pac_target_info(pac_c){ target c_hat; component ln_QN kind dd; component cgap kind ll; }` + `pac.initialize`/`pac.mce.parameters`, host uses `pac_expectation(pac_c)` (replacing the Part A hand-roll).
+
+**Remaining monolith steps for consumption (next):** (a) apply the exact `c_hat = ln_QN + cgap` restructuring globally; (b) wire the native machinery for REGIME==2; (c) **growth-neutrality** — `ln_QN` carries drift `g_y`, so the `kind dd` component likely needs the `pac_model(..., growth=…)` correction (the proto used a driftless RW; this is the one untested piece); (d) BK + measure (expected larger dampening than the `m=1` hand-roll). The other 4 targets each need the same decomposition (check each one's `a_*_y` vs `1−rho_*_aux`; if not unit, the `ln_QN` coefficient is `a_*_y/(1−rho_*_aux)`).
+
 ### Relationship to the current state
 - The hand-rolled `m=1` MCE-PAC (Part A) is a **shippable interim** — it dampens, it is BK-safe, and production is untouched. Path B *replaces* it (per block) once the target is a clean I(1).
 - Path B's prerequisite (targets as clean I(1)) is a deliverable you want anyway for the `dl` goal — so the effort compounds.
