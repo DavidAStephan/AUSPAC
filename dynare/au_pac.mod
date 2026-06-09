@@ -1713,7 +1713,21 @@ model;
 	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_nm(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
 
 	[blockname='',name='pac_expectation_pac_c']
+@#if REGIME == 2
+	// Part A (MCE-PAC, ECB-(RE)BASE Eq27 / Brayton-Davis-Tulip 2000 eq.10): hand-rolled model-consistent forward
+	// recursion for the consumption PAC expectation, replacing the frozen Eq26 VAR projection (@#else below). The
+	// native pac_expectation operator crashes the preprocessor on this I(1) target (c_hat loads trending ln_QN), so
+	// the Eq27 recursion is written explicitly. m=2: alpha1=b0_c-b1_c-1, alpha2=b1_c; discount beta_pac. Target = c_hat
+	// AUSPAC is a PURE-GAP model (all SS=0), so diff(c_hat) SS=0 and pac_expectation_pac_c SS=0 automatically — NO
+	// de-drift term needed (the BGP drift is handled by the Fix-C gap representation + report_levels). m=1 form
+	// (alpha1=b0_c-1): ONE forward lead pac_expectation_pac_c(+1), one matched jumper root ~1/(beta_pac*(1-b0_c))~1.33.
+	// The full m=2 form added a 2nd lead + a c_hat(+1) lead (coeff ~b1_c*beta^2~0.0096, negligible since b1_c=0.01 hit
+	// a clamp) which created an unmatched jumper + a spurious 78x root; dropping them gives a clean determinate MCE-PAC.
+	// This forward Z = sum of expected future target changes -> consumption looks through temporary shocks (ECB dampening).
+	pac_expectation_pac_c =  -(b0_c - 1)*beta_pac*pac_expectation_pac_c(+1) + b0_c*(c_hat - c_hat(-1));
+@#else
 	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*c_hat(-1);
+@#endif
 
 	[blockname='',name='ln_c_level']
 	// Round 1.2 (2026-05-22): + b_HtM*(wt_H_real_gap - yhat_au) = hand-to-mouth

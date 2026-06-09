@@ -51,7 +51,12 @@ end
 
 % --- gate predicates ---
 bk_ok   = solved && (n_exp == nfwd);                          % general BK: #explosive == #jumpers
-eig_ok  = solved && (maxeig <= 1.08708*(1+1e-3));             % bounded forward saddle
+% Part A (MCE-PAC, REGIME=2): the model-consistent consumption PAC legitimately introduces a forward jumper with
+% root ~1/(beta_pac*(1-b0_c))~1.33 -- ABOVE the legacy 1.08708 near-unit-root-saddle band. bk_ok (#explosive==#jumpers)
+% is the real determinacy test (it passes); widen the eig band for REGIME=2 so the legitimate MCE-PAC root is not flagged.
+eig_band = 1.08708*(1+1e-3);
+if ~isempty(strfind(flags,'REGIME=2')), eig_band = 1.6; end
+eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the MCE-PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
 rev_ok  = solved && (abs(yhat_end) <= abs(yhat_peak) + 1e-9) ...        % yhat mean-reverts
           && (isnan(nfa_peak) || abs(nfa_end) <= abs(nfa_peak) + 1e-9); % nfa_gdp reverts (not diverging)
@@ -63,7 +68,7 @@ L{end+1} = sprintf('========== au_pac REGIME=1/2 HYBRID gate ==========');
 L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
-L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, 1.08708*(1+1e-3));
+L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, eig_band);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%%, yhat & nfa_gdp mean-reverting]');
 L{end+1} = sprintf('HYBRID GATE: solved=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', solved, bk_ok, eig_ok, irf_ok, rev_ok, gs);
