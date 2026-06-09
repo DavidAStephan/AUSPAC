@@ -1,6 +1,18 @@
-All key facts confirmed: `ols_with_se.m` returns `[b,se,tstat,R2,rss,n]` (no DW), `estimate_rer_commodity.m` has the `ols(y,X)→[b,t,r2,dw]` and `hp_trend(y,lam)` helpers plus `coerce`/`qavg`, and `estimate_consumption_deflator_ecm.m` has the exact hand-rolled EG-ADF (p=4, t_eg) plus HAC. The disk shows 29 `.m` estimators / 39 results files (survey said 56; I'll note the verified count). Producing the plan now.
-
 # AUSPAC Estimation Port to MATLAB — Sequenced Porting Plan
+
+> ## ⏸ STATUS — paused 2026-06-09 · branch `estimation-to-matlab`
+>
+> | Phase | State | Commit |
+> |---|---|---|
+> | **0 — shared MATLAB infrastructure** (data loaders + numerics helpers) | ✅ **DONE & VALIDATED** (17/17 checks; template reproduces its committed result byte-identically) | `17b46bb` |
+> | **1 — Mining batch** (6 scripts; `inventories_ecm` template **done**, 5 remain) | ⬜ remaining | — |
+> | **2 — Non-market batch** (`nmk_employment`, `nmk_gap`) | ⬜ remaining | — |
+> | **3 — Housing batch** (`houseinv_deflator_ecm`, `houseprice_ecm`, `housing_investment_structural`, `dwelling_supply`) | ⬜ remaining | — |
+> | **4 — Exploratory/rejected** (`housing_wealth_consumption`, `coupling1_toti`, `mining_structural_tests`, `tot_fiscal_channels`) | ⬜ remaining (optional; 0 live coeffs) | — |
+>
+> **Progress: 1 of 16 estimators ported** (`estimate_inventories_ecm.m`, the Phase-1 template). 15 remain — see §4 for the per-script plan, gotchas, and order.
+>
+> **Resume:** `git checkout estimation-to-matlab`. Phase-0 helpers live in `data/pac_helpers/` (numerics) and `data/pac_blocks/matlab_io/` (loaders). Re-run the gate: `matlab -sd data/pac_blocks/matlab_io -batch test_phase0`. Port the next batch by copying the `estimate_inventories_ecm.m` skeleton; validate each with the §5 diff harness (write `results_X.matport.txt`, compare to the committed `results_X.txt`, tol 5e-5, N exact).
 
 > Scope note (verified on disk 2026-06-09): `/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/` currently holds **29** `estimate_*.m`, **16** `estimate_*.py`, **39** `results_*.txt`, and the helper library `/Users/davidstephan/Documents/AUSPAC/data/pac_helpers/` (`ols_with_se.m`, `lag1.m`, `lagn.m`, `build_block_var.m`, `build_block_var_p.m`, `compute_pv_term.m`, `solve_pac_chi_exact.m`). Survey prose saying "56 .m" overcounts — treat **29 existing .m** as the convention corpus. The `ols(y,X)→[b,t,r2,dw]` + `hp_trend(y,lam)` + `coerce`/`qavg` helpers in `estimate_rer_commodity.m`, and the hand-rolled EG-ADF (`p=4`, `t_eg`) in `estimate_consumption_deflator_ecm.m`, are all confirmed present and are the canonical templates.
 
