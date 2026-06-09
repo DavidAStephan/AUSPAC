@@ -39,8 +39,14 @@
 >   production byte-identical): normalized the `pv_i_uip` jumper (loading 8.4→1.0) + clean `s_gap` jumper path (no
 >   `rho_s`/commodity). Full-MCE monetary `s_gap −99.10% → −2.51%` (PASS, n_exp=5==nfwd=5); `nfa_gdp +822% → +16.3%`
 >   (reverts). Production bit-identical (REGIME=0 VAR `−0.3559%/−0.3845%`; O2 `−0.3560%/−0.3849%`). Residual: full-MCE
->   `nfa_gdp +16.3%` reverts slowly (separate dl item). Full MCE bounded but still *amplifying* vs VAR — **NEXT = P3
->   (D1: demote `alpha_c_r`) to make it *dampen*** (ECB Fig 3). Driver `dynare/p0_1_nonmon.m`; details in workplan §P2.
+>   `nfa_gdp +16.3%` reverts slowly (separate dl item).
+> - **★★ P3.1 (D1 — demote `alpha_c_r −0.95 → 0`) DONE 2026-06-09 → amplification REMOVED; full MCE now ≈ VAR.**
+>   Full-MCE `yhat −1.43% → −0.37%` (`dln_c −3.38% → −0.55%`); production VAR essentially unchanged (`−0.3559% →
+>   −0.3646%`, ~0.01pp — production-neutral). **VAR ≈ O2 ≈ full MCE ≈ −0.36%, all gates PASS, BK determinate** — the
+>   ECB-(RE)BASE "all expectation settings mutually consistent" picture, ECB-faithful (no real-rate Euler + clean UIP).
+>   **P2+P3.1 committed to branch `ecb-rebase-d2-uip`** (off `main`; `main` untouched). RESIDUAL: full MCE is ≈VAR
+>   (non-amplifying) but not yet *shallower-than-VAR dampening* — that needs **P3.4** (`a_c_yh 0.10→0.419` + `h_pac_c`
+>   regen, the make-or-break BK test; may break `edim 5→7`), a riskier regen step to checkpoint. Workplan §P3.
 >
 > **⏳ THE ONE OPEN ITEM — paper refresh (workplan §4.7):** the working paper is now TWO generations stale (it
 > predates the cure + s_gap). Needed: apply the IRF-generator per-variable scale fix, regenerate the IRF

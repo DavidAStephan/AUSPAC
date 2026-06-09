@@ -135,6 +135,19 @@ Everything from P0.3 onward is **base-agnostic** — it applies to whichever bas
 
 ## P3 — D1: invert real-rate vs permanent-income dominance (the *dampening* lever)
 
+> ### ✅ P3.1 EXECUTED 2026-06-09 → SUCCESS (amplification removed; full MCE now ≈ VAR)
+> Demoted `alpha_c_r −0.95 → 0` (`:1099`) — the ECB-faithful "no real-rate Euler term" (removes both the forward `pv_r_lh_gap` amplifier in the host PAC `:1732` and the Δ(real-rate) term in `dln_c_star_bar :2314`). Results (100bp `eps_i`, **all gates PASS**):
+>
+> | config | `yhat_au` before→after | `dln_c` before→after | gate |
+> |---|---|---|---|
+> | **Full MCE** | **−1.43% → −0.37%** | −3.38% → −0.55% | ✅ PASS (5==5, `s_gap −2.51%`) |
+> | REGIME=0 VAR (production) | −0.3559% → **−0.3646%** | −0.53% → −0.56% | ✅ PASS (essentially unchanged) |
+> | O2 | −0.3560% → −0.3647% | — | ✅ PASS |
+>
+> **Net: VAR ≈ O2 ≈ full MCE ≈ −0.36%** on the monetary output response — all bounded, gate-passing, ECB-faithful (no real-rate Euler + clean UIP). The amplification is gone; the tamed-belief real-rate channel contributed only ~0.01pp to production, so global demotion is **production-neutral** (a trivial §4.7 refresh at most). This is the ECB-(RE)BASE "all expectation settings mutually consistent" picture.
+>
+> **RESIDUAL (the dampening stretch, P3.4 — NOT done, checkpoint before attempting):** full MCE is now ≈VAR (non-amplifying) but **not yet shallower-than-VAR DAMPENING** (ECB Fig 3). Genuine dampening needs the permanent-income channel strengthened — `a_c_yh 0.10→0.419` + **`h_pac_c` belief regen** — the make-or-break BK test the verifier flagged (may break `edim 5→7`; the budget-freeing hypothesis "may free zero budget"). Riskier, regen-requiring; gate it. Current state (≈VAR, bounded) is itself a complete, defensible result. *(`P3.2` orphan hygiene — `pv_r_lh_gap`'s sole consumer is now `alpha_c_r=0` so it is a harmless decoupled stable jumper; optionally set `-DPVMODE_rlh=0` or delete its def+SS `:2882`.)*
+
 **Objective:** move consumption from real-rate-dominated to permanent-income-dominated (ECB Eq 13, no direct real-rate Euler term) so that — once D2 has bounded full MCE — the MCE **DAMPENS** (output trough shallower, consumption smoother). **D1 is a quality lever, NOT a determinacy prerequisite** (O1 already runs `alpha_c_r*pv_r_lh_gap` forward, bounded).
 
 **Sub-step ladder (each one `check_bk` run; controlled deltas):**
