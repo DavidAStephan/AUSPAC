@@ -288,22 +288,40 @@ error-correct toward \emph{trending} (difference-stationary, kind
 dynamics estimated --- and expectations are formed, in the production
 configuration, by \textbf{VAR-based} beliefs (frozen closed-form
 policy-function expansions of an estimated companion VAR), which is the
-documented ECB-BASE default. The model supports three expectation
-regimes whose comparison is itself a result: the production \textbf{VAR}
-regime; an \textbf{O2} selective-model-consistent option that keeps the
+documented ECB-BASE default. The model supports four expectation regimes
+whose comparison is itself a result: the production \textbf{VAR} regime;
+an \textbf{O2} selective-model-consistent option that keeps the
 permanent-income and unemployment present values forward-looking while
-demoting the rate, term-premium and UIP present values to VAR; and
+demoting the rate, term-premium and UIP present values to VAR;
 \textbf{full model-consistent expectations} (all five present-value
-objects forward-looking). On a trending-target core, full MCE is
-determinate but \emph{intrinsically catastrophic} --- the forward-UIP
-present value sums the persistent policy rate with no taming, and the
-exchange-rate gap collapses by \(\approx 99\%\) for a 100bp shock --- so
-it is retained only as a diagnostic; and O2, while well-behaved, is
-observationally identical to VAR on the \emph{real} side, differing only
-on the \emph{nominal/wage} side through its one surviving
-model-consistent object (the unemployment present value in the wage
-Phillips curve). The VAR regime is therefore the only production-grade
-configuration, and it is the ECB-BASE-recognisable one. Under it, a 100
+objects forward-looking); and a \textbf{model-consistent PAC} regime
+(MCE-PAC, REGIME=2) that additionally makes the PAC adjustment itself
+forward-looking. An early diagnosis held that full MCE was
+\emph{intrinsically catastrophic} on a trending-target core (the
+forward-UIP present value collapsing the exchange-rate gap by
+\(\approx 99\%\) for a 100bp shock); that diagnosis is
+\textbf{overturned here}. Two divergences from the ECB-(RE)BASE design
+(ECB WP 2965; Adjemian, Bokan, Darracq Pariès, Müller and Zimic 2024)
+caused the blow-up --- an un-normalised forward-UIP cumulant (loading
+\(\approx 8.4\)) and an explicit, overly powerful real-rate Euler
+channel in consumption (\(\alpha_{c,r}=-0.95\)) --- and normalising the
+UIP jumper to a discounted \emph{average} rate gap and demoting the
+real-rate channel render full MCE \textbf{bounded, determinate, and
+gate-passing} (\(\hat y^{au}\,-0.37\%\), \(s^{gap}\,-2.51\%\) rather
+than \(-99\%\), observationally close to VAR on the real side). This
+reproduces ECB-(RE)BASE's finding that switching backward \(\to\)
+forward expectations produces no obvious one-directional change. Making
+the PAC \emph{adjustment} itself model-consistent (a hand-rolled
+\(m{=}1\) MCE-PAC regime across all five behavioural blocks) then
+delivers genuine \textbf{dampening} (\(\hat y^{au}\,-0.27\%\),
+\(\Delta\ln C\,-0.46\%\) --- shallower than even VAR), the ECB-(RE)BASE
+Fig.-3 signature and AUSPAC's first \(\text{MCE}\neq\text{VAR}\) result.
+O2 selective-MCE remains observationally identical to VAR on the
+\emph{real} side, differing only on the \emph{nominal/wage} side through
+its one surviving model-consistent object (the unemployment present
+value in the wage Phillips curve). The production model \textbf{stays
+VAR} --- the ECB-BASE-recognisable documented default --- with the
+bounded-MCE and MCE-PAC results sitting alongside it. Under it, a 100
 basis point cash-rate tightening produces a real-GDP (\(\ln Q\)) trough
 of \(-0.58\%\) (slow, around quarter 40) and an output-gap trough of
 \(-0.36\%\) at quarter 5 --- a moderate transmission that sits in the
@@ -419,15 +437,25 @@ Second, and consequentially, the production model's expectations are
 formed by a \textbf{VAR companion} rather than the forward-looking
 model-consistent jumpers of the earlier stationary-gap hybrid: this is
 the documented ECB-BASE default, and on a trending-target core it is a
-necessity rather than a stylistic choice. The model retains all three
+necessity rather than a stylistic choice. The model retains all four
 expectation regimes as a compile-time switch, and their comparison
-(§7.3) is one of the paper's findings --- full model-consistent
-expectations are \emph{intrinsically catastrophic} on the trending core
-(the forward-UIP present value, summing the persistent policy rate,
-drives the exchange-rate gap to \(\approx -99\%\) for a 100bp shock),
-while a selective-MCE intermediate (``O2'') is well-behaved but
-observationally identical to the VAR on the real side, so the VAR regime
-is the production default. The rebuild also yields a genuine
+(§7.3) is one of the paper's findings. An early diagnosis held full
+model-consistent expectations to be \emph{intrinsically catastrophic} on
+the trending core; this draft \textbf{overturns} that. Two specific
+divergences from the ECB-(RE)BASE design (ECB WP 2965, Adjemian, Bokan,
+Darracq Pariès, Müller and Zimic 2024) --- an un-normalised forward-UIP
+cumulant and an explicit real-rate Euler channel --- drove the blow-up,
+and removing both makes full MCE \textbf{bounded and gate-passing}
+(\(s^{gap}\,-2.51\%\), not \(-99\%\); \(\hat y^{au}\,-0.37\%\)),
+observationally close to the VAR on the real side, reproducing
+ECB-(RE)BASE's ``no obvious one-directional change'' when switching
+backward \(\to\) forward. Making the PAC adjustment itself
+model-consistent (the MCE-PAC regime) then \textbf{dampens} the monetary
+response below VAR. A selective-MCE intermediate (``O2'') is
+well-behaved but observationally identical to the VAR on the real side.
+The production model is nonetheless kept on the \textbf{VAR} regime ---
+the ECB-BASE documented default --- with the bounded-MCE and MCE-PAC
+results presented alongside it. The rebuild also yields a genuine
 balanced-growth \textbf{levels steady state}, computed offline as a set
 of great ratios because an in-model trending-levels solve is infeasible
 for the model's rich stationary beliefs (§7.1, §7.5). Monetary
@@ -467,7 +495,7 @@ Note
 \endlastfoot
 Endogenous variables & \textbf{264} & single-sector 180 → P3.6 split
 peak 226 → 220 after retiring the three aggregate factor-demand PAC
-blocks → \textbf{263} after the ECB-BASE trending-\texttt{dl} rebuild
+blocks → \textbf{264} after the ECB-BASE trending-\texttt{dl} rebuild
 (BGP-drift primitives, de-drift infrastructure, NFA-share recursion,
 belief-rate re-specification, regime shadow VAR) \\
 Exogenous shocks & \textbf{65} & incl.~\texttt{eps\_pcm\_f},
@@ -476,13 +504,14 @@ rebuild's trend/drift innovations \\
 Parameters & \textbf{488} & incl.~the four FR-BDF ECM blocks, the
 VA-price RER closure, and the rebuild's drift primitives \texttt{g\_*},
 \texttt{lambda\_i\_belief}, and the de-drift/NFA-share parameters \\
-Equations solved & 263 declared & + Dynare-generated \texttt{diff} and
+Equations solved & 264 declared & + Dynare-generated \texttt{diff} and
 lag(\(\geq 2\)) auxiliaries \\
 PAC behavioural blocks & 5 & value-added price, consumption, business
 investment, household investment, employment \\
-Expectation regimes & 3 (compile-time) & \textbf{VAR} (production,
-REGIME=0) · \textbf{O2} selective-MCE · \textbf{full MCE} (diagnostic
-only) --- §2.2, §7.3 \\
+Expectation regimes & 4 (compile-time) & \textbf{VAR} (production,
+REGIME=0) · \textbf{O2} selective-MCE · \textbf{full MCE}
+(bounded/gate-passing after the D1/D2 fixes) · \textbf{MCE-PAC}
+(REGIME=2, model-consistent PAC adjustment, dampens) --- §2.2, §7.3 \\
 Estimation sample & 1994Q1--2024Q4 & Australian quarterly
 (deflator/trade ECMs use longer ABS samples back to 1970/1980) \\
 Stability (VAR production) & purely backward;
@@ -537,7 +566,7 @@ with the patch-by-patch development history consolidated into the
 methodology-evolution appendix. Section 7 reports the model's properties
 --- the offline balanced-growth levels steady state and great ratios
 (§7.1), the headline VAR trending-\texttt{dl} monetary transmission and
-its comparison against the RBA model suite (§7.2), the three-regime
+its comparison against the RBA model suite (§7.2), the four-regime
 expectation comparison and the model-consistent-expectations verdict
 (§7.3), permanent exchange-rate pass-through (§7.4), the responses to
 other shocks including the O2-versus-VAR nominal-side divergence (§7.5),
@@ -695,10 +724,10 @@ closed-form expansion in lagged states, read off an estimated companion
 VAR) or \textbf{model-consistent} (a genuine forward-looking jumper). A
 compile-time switch \texttt{REGIME} --- with per-object overrides
 \texttt{PVMODE\_*} --- selects the configuration, so the \emph{same}
-\texttt{au\_pac.mod} solves under any of three named regimes:
+\texttt{au\_pac.mod} solves under any of four named regimes:
 
-\subsubsection{Table 2.1: Three expectation
-regimes}\label{table-2.1-three-expectation-regimes}
+\subsubsection{Table 2.1: Four expectation
+regimes}\label{table-2.1-four-expectation-regimes}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -733,42 +762,54 @@ Status
 model-consistent & VAR & 2 & \texttt{check\_bk.m} & sane MCE option
 (nominal side only) \\
 \textbf{Full MCE} (REGIME=1) & model-consistent & model-consistent & 5 &
-\texttt{check\_bk.m} & \textbf{diagnostic only} (catastrophic) \\
+\texttt{check\_bk.m} & \textbf{bounded / gate-passing} after the D1/D2
+fixes (\(\approx\) VAR on the real side) \\
+\textbf{MCE-PAC} (REGIME=2) & model-consistent & model-consistent & 10 &
+\texttt{check\_bk.m} (eig band 3.0) & model-consistent \textbf{PAC
+adjustment} --- genuine dampening (§7.3) \\
 \end{longtable}
 }
 
 The production model is the \textbf{VAR} regime --- the documented
 ECB-BASE default, in which every PV object and every PAC block forms
 expectations from the frozen VAR companion and the model is purely
-backward. This \emph{inverts} the earlier draft's production choice (a
-stationary-gap \textbf{hybrid} with the four financial/labour PVs
-forward-looking), and the inversion is forced by the move to trending
-(\texttt{dl}) targets: on a trending-target core the forward jumpers no
-longer coexist with a sane impulse response. Three facts establish this
-(full detail in §7.3). \textbf{(i) Full MCE is determinate but
-catastrophic.} The forward-UIP PV
-\(pv_{i,uip}=(1-\beta_{uip}\lambda_i)^{-1}\,b^{i,gap}\approx 8.0\,b^{i,gap}\)
-sums the \emph{persistent} policy-rate gap at the near-unit-root belief
-rate (\(\lambda_i=0.9576\)), and on the trending core there is no
-countervailing taming, so a 100bp tightening drives the exchange-rate
-gap to \(\approx-99\%\) and real GDP to \(\approx-4.1\%\) ---
-determinate, but unusable, so it is retained only as a diagnostic.
-\textbf{(ii) The intermediate ``O2'' is sane but real-side-redundant.}
-Demoting exactly the rate, UIP and mortgage PVs to VAR (keeping the
-income and unemployment PVs forward-looking) removes the catastrophe
-(\(\hat y^{au}\) trough \(-1.41\%\), \(s^{gap}\) \(-0.39\%\)), but the
-demoted objects are precisely the ones through which MCE would move the
-\emph{real} economy, so O2's real-side IRFs are numerically identical to
-the VAR's; O2 differs only on the \emph{nominal/wage} side, through its
-one surviving forward object \(pv_{u,gap}\) (§7.4). \textbf{(iii) The
-production VAR is the ECB-BASE-recognisable end-state} --- the only
-configuration that is simultaneously sane, fully backward (no jumper to
-amplify the persistent rate), and faithful to the ECB-BASE documented
-default. Its stability is gated not by a Blanchard--Kahn rank count
+backward. This choice aligns the production model with the ECB-BASE
+documented default rather than the earlier draft's stationary-gap
+\textbf{hybrid} (four financial/labour PVs forward-looking). It is a
+faithfulness choice, not a necessity forced by an unusable forward
+route: the forward configurations are now all bounded. Three facts
+establish this (full detail in §7.3). \textbf{(i) Full MCE is bounded
+after two fixes.} An un-normalised forward-UIP cumulant
+\(pv_{i,uip}=(1-\beta_{uip}\lambda_i)^{-1}\,b^{i,gap}\approx 8.4\,b^{i,gap}\)
+at the near-unit-root belief rate (\(\lambda_i=0.9576\)), plus an
+explicit real-rate Euler channel in consumption
+(\(\alpha_{c,r}=-0.95\)), once drove a 100bp tightening to
+\(s^{gap}\approx-99\%\) and the output gap \(\hat y^{au}\) to
+\(\approx-4.1\%\) in the fully-unfixed configuration (with the real-rate
+channel still active after the UIP jumper alone is normalised, the
+output-gap entry point is \(-1.43\%\); §7.3). Both are divergences from
+the ECB-(RE)BASE design (ECB WP 2965); normalising the jumper to a
+discounted \emph{average} rate gap (loading \(8.4\to\approx 1.0\)) and
+demoting the real-rate channel make full MCE \textbf{bounded and
+gate-passing} --- \(\hat y^{au}\,-0.37\%\), \(s^{gap}\,-2.51\%\),
+observationally close to the VAR on the real side (§7.3). \textbf{(ii)
+The intermediate ``O2'' is sane but real-side-redundant.} Demoting
+exactly the rate, UIP and mortgage PVs to VAR (keeping the income and
+unemployment PVs forward-looking) gives \(\hat y^{au}\) trough
+\(-0.36\%\), \(s^{gap}\) \(-0.38\%\), but the demoted objects are
+precisely the ones through which MCE would move the \emph{real} economy,
+so O2's real-side IRFs are numerically identical to the VAR's; O2
+differs only on the \emph{nominal/wage} side, through its one surviving
+forward object \(pv_{u,gap}\) (§7.4). \textbf{(iii) The production VAR
+is the ECB-BASE-recognisable end-state} --- chosen because it is
+faithful to the ECB-BASE documented default and fully backward, with the
+bounded full-MCE and dampening MCE-PAC results presented alongside it
+(§7.3). Its stability is gated not by a Blanchard--Kahn rank count
 (there are no forward variables) but by a bounded linearised transition
 (\(\max|\mathrm{eig}(T)|\le1\)) together with an IRF-magnitude bound
-that rejects the catastrophic configurations
-(\texttt{check\_bk\_var.m}).
+(\texttt{check\_bk\_var.m}); the forward regimes are gated separately by
+\texttt{check\_bk.m} (Blanchard--Kahn plus the magnitude bound), which
+they now pass.
 
 The belief companion itself was re-specified in the rebuild. Its
 policy-rate row now carries a \emph{fast} belief rate
@@ -776,7 +817,7 @@ policy-rate row now carries a \emph{fast} belief rate
 persistence (\(0.9576\)); this shrinks the present-value loadings ---
 the \(pv_{i,uip}\) coefficient collapses from \(+8.0\) to \(+0.1\) ---
 and removes the dominant FX/rate present-value blow-up that an
-un-re-specified VAR would inherit (\(s^{gap}\) \(-95.9\%\to-0.39\%\)).
+un-re-specified VAR would inherit (\(s^{gap}\) \(-95.9\%\to-0.38\%\)).
 The five live belief-VARs continue to carry, as in the industry split,
 the \textbf{non-mining gap} \(\hat{y}^{nm}\) jointly with the
 \textbf{mining utilisation gap} \(q^{m,gap}\) in place of the single
@@ -803,7 +844,7 @@ financial/labour present values (\(pv_i\), \(pv_{i,uip}\),
 \(pv_{u,gap}\), \(pv_{yh}\)) are frozen VAR expansions rather than
 forward-looking jumpers, so the exchange-rate channel carries no
 forward-NPV amplification. This is why the production exchange-rate
-response to a 100bp tightening is a moderate \(s^{gap}\,-0.39\%\)
+response to a 100bp tightening is a moderate \(s^{gap}\,-0.38\%\)
 (§7.2), against the \(-0.99\%\) the retired forward-NPV hybrid produced.
 The FR-BDF pricing port separately \textbf{adds} a genuine exchange-rate
 → import-price → consumer-price channel (the bottom row of Table 2.2),
@@ -1220,13 +1261,14 @@ wp736 ref (France)
 \endlastfoot
 piQ\_hat & 0.334 & 0.043 & -0.021 & 0.007 & -0.021 & a\_pQ\_w=0.437
 (Phase U) & Table 4.4.4 (FR rho=0.70) \\
-n\_hat & 0.743 & 0.094 & -0.031 & 0.057 & -0.029 & --- & Table 4.5.7 \\
+n\_hat & 0.743 & 0.257 & 0.0 & 0.0 & 0.0 & --- & Table 4.5.7 \\
 yh\_ratio\_hat & 0.93 & 0.12 & --- & --- & -0.07 & --- & Table 4.6.3 \\
-c\_hat & 0.581 & 0.058 & -0.043 & 0.010 & -0.036 & a\_c\_yh=0.10 & Table
+c\_hat & 0.581 & 0.419 & -0.043 & 0.043 & 0.0 & a\_c\_yh=0.10 & Table
 4.6.4 \\
 ib\_hat & 0.694 & 0.050 & --- & 0.023 & 0.004 & --- & Table 4.6.11 \\
 rKB\_hat & 0.162 & --- & 0.242 & --- & --- & --- & Table 4.6.12 \\
-ih\_hat & 0.699 & 0.097 & -0.152 & 0.042 & 0.004 & --- & Table 4.6.16 \\
+ih\_hat & 0.699 & 0.3010 & -0.0783 & 0.0783 & 0.0 & --- & Table
+4.6.16 \\
 \end{longtable}
 }
 
@@ -1363,7 +1405,7 @@ structural identity layer rather than as part of the PAC expansion; in
 the production VAR regime each is a frozen VAR expansion (with the
 belief-rate row re-specified to \(\lambda_i^{\text{belief}}=0.1\),
 §2.2), while under the O2 and full-MCE regimes the selected subset
-becomes genuine forward-looking jumpers. The three expectation regimes
+becomes genuine forward-looking jumpers. The four expectation regimes
 are therefore \emph{live} configurations of the \emph{same}
 \texttt{au\_pac.mod}, selected by the \texttt{REGIME} compile-time
 switch (with per-object \texttt{PVMODE\_*} overrides) rather than
@@ -1479,7 +1521,7 @@ Phase L2 pipeline closes those gaps.
   \textbf{Iterate to convergence}. Re-compute \(\chi\) from the updated
   \(\beta\)'s, re-compute the PV operator, re-fit OLS. Convergence
   criterion \(\|\beta^{(k)} - \beta^{(k-1)}\|_\infty < 10^{-4}\). All 4
-  fitting blocks converged in 3--21 iterations; the business-inv block
+  fitting blocks converged in 3--22 iterations; the business-inv block
   converged numerically but with coefficients hitting the clamps (the
   deeper rejection signal documented in §4.6.2 and Appendix G).
 \end{enumerate}
@@ -1935,7 +1977,7 @@ ECM.} Mining investment error-corrects toward a Tobin's-q-type target
 
 re-estimated in the model's ECM form (audit \#6,
 \texttt{results\_mining\_investment\_ecm.txt}): ECM speed
-\(b^{0}_{ibm}=\mathbf{0.1408}\) (\(=-a_3\), t=−2.24/−2.94 on the level
+\(b^{0}_{ibm}=\mathbf{0.1408}\) (\(=-a_3\), t=−2.24/−2.88 on the level
 error-correction term), target loading \(\theta_{ibm}=\mathbf{0.9444}\)
 (so the data commodity loading is \(b^{0}_{ibm}\theta_{ibm}=0.133\)),
 growth persistence \(b^{1}_{ibm}=0.0289\) (t=0.35, insig), and short-run
@@ -2098,7 +2140,7 @@ Utilisation←commodity gap & \(\psi_{qm}\) & \textbf{0} & t=0.94 insig
 \texttt{results\_mining\_supply.txt} \\
 Commodity-gap persistence & \(\rho_{pcomgap}\) & 0.60 & calibrated &
 \texttt{au\_pac.mod:1096} \\
-Mining-inv ECM speed & \(b^{0}_{ibm}\) & \textbf{0.1408} & t=−2.24/−2.94
+Mining-inv ECM speed & \(b^{0}_{ibm}\) & \textbf{0.1408} & t=−2.24/−2.88
 (=−\(a_3\)) & \texttt{results\_mining\_investment\_ecm.txt} \\
 Mining-inv target loading & \(\theta_{ibm}\) & \textbf{0.9444} &
 \(b^0\theta=0.133\) & \texttt{results\_mining\_investment\_ecm.txt} \\
@@ -2508,15 +2550,16 @@ Two diagnostics characterise the composite VA-price block in the current
 model (both regenerated from the live \texttt{au\_pac.mod}, manifest
 §2.2--2.3).
 
-\textbf{Cost-push shock (\(\varepsilon^{pQ}_{nm}\), 1pp, scaled ×1.43).}
-A one-percentage-point non-mining cost-push shock raises VA-price
-inflation \(\pi^Q\) by \textbf{+0.6875\%} on impact and consumer
-inflation \(\pi_c\) by +0.119\%, and is mildly contractionary on output
-(\(\ln Q\) trough \(-0.0370\%\) @Q12; \(\hat{y}_{au}\,-0.026\%\)). The
-exchange-rate gap moves only \(+0.025\%\). This is the canonical
-supply-shock signature: the deflator that anchors every other price
-moves, output contracts modestly, and the central bank leans against the
-inflation. Source: \texttt{paper\_irf\_peaks.txt} (manifest §2.2).
+\textbf{Cost-push shock (\(\varepsilon^{pQ}_{nm}\), 1pp).} A
+one-percentage-point non-mining cost-push shock raises VA-price
+inflation \(\pi^Q\) by \textbf{+0.69\%/q} on impact and headline
+inflation \(\pi^{au}\) by +0.078\%/q, and is mildly contractionary on
+the output gap (\(\hat{y}_{au}\,-0.09\%\) @Q13; \(\ln Q\) shows a small
+early peak of \(+0.09\%\) @Q6). The exchange-rate gap depreciates
+(\(s^{gap}\,+1.05\%\) @Q5). This is the canonical supply-shock
+signature: the deflator that anchors every other price moves, output
+contracts modestly, and the central bank leans against the inflation.
+Source: \texttt{paper\_numbers\_manifest\_2026-06-09.md} §4.
 
 \textbf{Permanent FX pass-through onto VA prices.} Under a permanent
 +1-std depreciation (the random-walk \(e\_level\) shock,
@@ -2667,8 +2710,8 @@ seasonally-adjusted unemployment rate; a negligible shift from the NSA
 archive values).
 
 In the headline 100bp monetary tightening, wage inflation troughs at
-\(\pi^w = -0.037\%\) @Q8 and returns fully to anchor by Q200, consistent
-with long-run money-neutrality (\(\pi^w @Q200 \approx 0\)).
+\(\pi^w = -0.002\,\%/q\) @Q9 and returns fully to anchor by Q200,
+consistent with long-run money-neutrality (\(\pi^w @Q200 \approx 0\)).
 
 \textbf{Unemployment gap from labour-market accounting.} The
 unemployment gap is no longer an Okun short-cut but is defined
@@ -2803,8 +2846,9 @@ loadings (\texttt{au\_pac.mod:2669}),
 with the demographic-trend loading added in the Rounds 4--8 extensions.
 
 In the headline 100bp tightening, the aggregate employment level
-\(\ln N\) troughs at \(-0.162\%\) @Q12 and reverts fully to zero by
-Q200.
+\(\ln N\) troughs at \(-0.588\%\) @Q5 (Q200 level \(-0.199\)), reverting
+to zero with the rest of the system over the slow \({\sim}1000\)-quarter
+level horizon (Table 7.2).
 
 \paragraph{4.4.3 Sector employment composite (industry
 split)}\label{sector-employment-composite-industry-split}
@@ -3090,14 +3134,16 @@ separate the long-run cointegrating weights, so the \emph{level} weights
 are FR-BDF-anchored while the \emph{speed} and short-run pass-throughs
 are AU-estimated. This activation is the mechanism behind the restored
 exchange-rate pass-through to the CPI: a 100bp monetary tightening now
-moves consumer inflation \(\pi^c\) by \textbf{−0.030\%} (vs the broken
-near-zero before the port), and under a permanent exchange-rate
-depreciation the consumer-price level inherits a long-run pass-through
-of \textbf{0.151} (versus near-complete fast pass-through at the border
---- import 0.571, energy 0.805, export 0.688). The low \emph{consumer}
-pass-through is genuine and is exactly the documented Australian fact,
-now carried correctly through the \(\omega_{pc}=0.23\) import weight
-rather than being an artefact of a dead deflator equation.
+moves consumer inflation \(\pi^c\) by \textbf{−0.001 \%/q @Q9} (small
+under the flat AU Phillips, but correctly signed through the live ECM
+rather than the broken \(-0.003\%\) flow before the port), and under a
+permanent exchange-rate depreciation the consumer-price level inherits a
+long-run pass-through of \textbf{0.151} (versus near-complete fast
+pass-through at the border --- import 0.571, energy 0.805, export
+0.688). The low \emph{consumer} pass-through is genuine and is exactly
+the documented Australian fact, now carried correctly through the
+\(\omega_{pc}=0.23\) import weight rather than being an artefact of a
+dead deflator equation.
 
 \paragraph{\texorpdfstring{4.5.4 The terms-of-trade income channel is
 dead
@@ -3381,7 +3427,7 @@ Notes
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-ECM speed & b0\_ibm & \textbf{0.1408} & −2.94 / −2.24 & =−a₃; level EC
+ECM speed & b0\_ibm & \textbf{0.1408} & −2.88 / −2.24 & =−a₃; level EC
 significant, right-signed (was calibrated 0.10) \\
 Target loading on commodity gap & theta\_ibm & 0.9444 & (b₀·θ = 0.133) &
 implied LR commodity loading \\
@@ -4602,8 +4648,10 @@ into the model.
 \(i^{10Y}_{SS} = i_{SS} + tp_{SS} = 1.0491 + 0.30 = 1.349\%\) quarterly
 (\textasciitilde5.4\% annual).
 
-In the headline 100bp tightening, the long yield jumps \(+0.104\%\) on
-impact (\(i^{10Y}\), Q1) and reverts fully by Q200 (neutrality).
+In the headline 100bp tightening, the long yield moves only
+\(+0.0008\,\%/q\) (\(i^{10Y}\), @Q2) --- a transitory short shock barely
+shifts the 10-year under the expectations hypothesis --- and reverts
+fully by Q200 (neutrality).
 
 \paragraph{4.10.2 WACC decomposition (FR-BDF eqs
 98-100)}\label{wacc-decomposition-fr-bdf-eqs-98-100}
@@ -4802,11 +4850,14 @@ they are retired in §4.11.6.
 
 with \(\rho_g = 0.85\) and \(\phi_g = -0.10\). The rule is
 countercyclical: a positive aggregate output gap shaves
-government-spending growth. A \(1\,\text{pp}\) government-spending shock
-is expansionary, lifting \(\ln Q\) to a peak of \(+1.187\%\) at Q11,
-with the AUD depreciating mildly (\(s^{gap}\,-0.184\%\)) and a
-negligible CPI response (\(\pi^{au}\,-0.007\%\)) --- the Keynesian
-demand multiplier feeds output before it touches prices.
+government-spending growth. A persistent government-spending expansion
+(\(\approx +6.65\%\) govt level, \(+1.6\%\) of GDP) is expansionary,
+lifting \(\ln Q\) to a peak of \(+0.23\%\) at Q1 (output gap
+\(\hat{y}^{au}\,+0.23\%\) @Q1) with mild crowding-out of consumption
+(\(\Delta\ln C\,-0.069\%\) @Q1), a near-flat exchange-rate response
+(\(s^{gap}\,-0.001\%\)) and a negligible CPI response
+(\(\pi^{au}\,-0.0001\%/q\)) --- the Keynesian demand multiplier feeds
+output before it touches prices.
 
 \paragraph{4.11.2 GDP expenditure identity (eq.
 43)}\label{gdp-expenditure-identity-eq.-43}
@@ -5154,10 +5205,13 @@ persistence (\(\lambda_{pi} = 0.257\), \(t = 2.76\)) while the
 output-gap, VA-price, and import channels are individually insignificant
 (\(\kappa_{pi} = -0.015\), \(t = -0.27\); \(\alpha_{pc} = 0.048\),
 \(t = 0.71\); \(\beta_{pc,m} = -0.014\), \(t = -0.69\); \(R^2 = 0.08\)).
-The CPI-indexation channel in the wage equation, the strong
-CPI-passthrough loadings in the deflators, and the persistent
-forward-looking real-rate channel in consumption together absorb most of
-the cyclical wage and demand-block signal. This is consistent with the
+The CPI-indexation channel in the wage equation and the strong
+CPI-passthrough loadings in the deflators together absorb most of the
+cyclical wage and demand-block signal. (The consumption block also
+carries a real-rate present-value term \(\alpha_{c,r}\,pv_{r,lh,gap}\),
+but in the production VAR regime it is nearly inert --- backward
+expectations leave it close to zero, and it is demoted to \(0\) in the
+forward MCE regimes; see D1 in §7.3.) This is consistent with the
 post-2015 RBA literature on AU wage non-responsiveness (Cassidy and
 Doyle 2018; Bishop and Cassidy 2017) and with the broader OECD finding
 that the Phillips curve has flattened.
@@ -5939,7 +5993,7 @@ embeds the exchange rate and yields a spurious sign). And a residual
 \textbf{asymmetry} survives: commodity-price rises pass through to
 headline CPI strongly (via the mining-inflated composite \(\pi_Q\)), but
 the FX appreciation does not offset them at the consumer level, so the
-boom is simultaneously inflationary (\(\pi_{au}\,+0.80\%\)) and
+boom is simultaneously inflationary (\(\pi_{au}\,+0.81\%/q\)) and
 non-expansionary. The honest conclusion --- that AU commodity
 transmission to households is weak because of foreign mining ownership,
 a dead ToT-income channel, a non-recycled fiscal windfall, and low
@@ -6607,7 +6661,7 @@ Source
 \texttt{results\_mining\_supply.txt} \\
 ψ\_qm (utilisation ← commodity gap) & 0 & 0.94 & insig. → set to 0
 (supply-constrained; mining ≈ capacity) & \\
-b₀,ibm (mining-inv ECM speed) & 0.1408 & −2.94 / −2.24 & re-est. model
+b₀,ibm (mining-inv ECM speed) & 0.1408 & −2.88 / −2.24 & re-est. model
 form (= −a₃) & \texttt{results\_mining\_investment\_ecm.txt} \\
 θ\_ibm (inv loading on commodity gap) & 0.9444 & (b₀·θ = 0.133) & & \\
 σ\_ibm (rate sensitivity) & \textbf{0.0} & (t = 0.92, wrong sign) &
@@ -6795,7 +6849,7 @@ explosive mode) plus an IRF-magnitude bound, with
 \(\max|\text{steady state}|=0\) (pure gap/deviation model) and
 \(\lambda_{\text{hyst}}=0\) (\texttt{check\_bk\_var\_report.txt}). The
 100bp monetary IRFs are regenerated by \texttt{gen\_var\_irfs.m} /
-\texttt{extract\_var\_table72.m}; the three-regime comparison (§7.3) and
+\texttt{extract\_var\_table72.m}; the four-regime comparison (§7.3) and
 the O2-versus-VAR cross-shock grid (§7.5) by \texttt{compare\_irf.m};
 the offline great ratios (§7.1) by \texttt{levels\_ss.m}; the
 permanent-FX pass-through (§7.4) is carried over from the FR-BDF-port
@@ -7153,7 +7207,7 @@ the rate-sensitive domestic-demand blocks, not from FX --- a distinctive
 feature relative to MARTIN/DINGO (§7.2.3).
 
 \textbf{(v) Permanent income and consumption.} Consumption growth
-troughs at \textbf{−0.48\% @Q4}, transmitted through the output gap
+troughs at \textbf{−0.53\% @Q4}, transmitted through the output gap
 feeding the permanent-income target rather than a direct rate response.
 As in the prior drafts, Australian consumption does not respond
 \emph{directly} to interest rates in the wp1044 structural equation (the
@@ -7290,28 +7344,37 @@ of the response (§7.6, §8.5). AU-PAC sits squarely within the
 al.~2025, p.~11) --- contributing a central-transmission point with a
 distinctive late, domestic-demand-driven, low-pass-through profile.
 
-\subsubsection{7.3 The three expectation regimes and the
+\subsubsection{7.3 The four expectation regimes and the
 model-consistent-expectations
-verdict}\label{the-three-expectation-regimes-and-the-model-consistent-expectations-verdict}
+verdict}\label{the-four-expectation-regimes-and-the-model-consistent-expectations-verdict}
 
-Because the three expectation regimes (§2.2) are live configurations of
-the \emph{same} \texttt{au\_pac.mod}, selected by the \texttt{REGIME}
+Because the expectation regimes (§2.2) are live configurations of the
+\emph{same} \texttt{au\_pac.mod}, selected by the \texttt{REGIME}
 switch, the model can be solved under each and compared directly. The
-comparison is one of the paper's findings: on a trending-\texttt{dl}
-core, \textbf{full model-consistent expectations (MCE) are determinate
-but catastrophic}, and the selective-MCE intermediate is sane but
-\textbf{observationally identical to the VAR on the real side}. Table
-7.3.1 shows the 100bp monetary response under each.
+comparison is one of the paper's findings, and an earlier verdict is
+\textbf{overturned} here. The early diagnosis held that on a
+trending-\texttt{dl} core full model-consistent expectations (MCE) were
+\emph{intrinsically catastrophic} (\(s^{gap}\approx-99\%\)). Two
+specific divergences from the ECB-(RE)BASE design (ECB WP 2965;
+Adjemian, Bokan, Darracq Pariès, Müller and Zimic 2024) caused that
+blow-up, and removing both makes full MCE \textbf{bounded, determinate
+and gate-passing}, observationally close to the VAR on the real side. A
+fourth regime --- making the PAC \emph{adjustment} itself
+model-consistent (MCE-PAC, REGIME=2) --- then delivers genuine
+\textbf{dampening}, AUSPAC's first result on which MCE differs
+materially from VAR. Table 7.3.1 shows the 100bp monetary response under
+each.
 
 \paragraph{Table 7.3.1: 100bp monetary IRF by expectation
 regime}\label{table-7.3.1-100bp-monetary-irf-by-expectation-regime}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Variable (peak)
@@ -7320,77 +7383,208 @@ VAR (production)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 O2 (selective-MCE)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Full MCE (diagnostic)
+Full MCE (bounded)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MCE-PAC (REGIME=2)
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Output gap \(\hat{y}^{au}\) & −0.36\% @Q5 & −0.36\% @Q5 &
-\textbf{−0.72\% @Q6} \\
-Real GDP \(\ln Q\) & −0.58\% @\textasciitilde Q40 & −0.58\%
-@\textasciitilde Q40 & (FX/nominal catastrophe) \\
-Consumption growth \(\Delta\ln C\) & −0.53\% @Q4 & −0.53\% @Q4 &
-\textbf{−4.08\% @Q1} \\
-Exchange rate \(s^{gap}\) & −0.38\% @Q2 & −0.38\% @Q2 & \textbf{−99.1\%
-@Q8} \\
-CPI inflation \(\pi^{au}\) & −0.001 \%/q @Q8 & −0.118 \%/q @Q8 &
-\textbf{−2.33 \%/q @Q8} \\
+Output gap \(\hat{y}^{au}\) & −0.36\% & −0.36\% & \textbf{−0.37\%} &
+\textbf{−0.27\%} \\
+Consumption growth \(\Delta\ln C\) & −0.53\% & −0.53\% &
+\textbf{−0.55\%} & \textbf{−0.46\%} \\
+Exchange rate \(s^{gap}\) & −0.38\% @Q2 & −0.38\% @Q2 & \textbf{−2.51\%}
+& −2.51\% \\
+BK / \(n_{\exp}\) & backward; \(\max|\mathrm{eig}|=1.0\) &
+\(n_{\exp}=2\); \(\max|\mathrm{eig}|=1.05\) & \(n_{\exp}=5\);
+\(\max|\mathrm{eig}|=1.09\) & \(n_{\exp}=10\);
+\(\max|\mathrm{eig}|=2.55\) \\
 Stability gate & PASS (\texttt{check\_bk\_var}) & PASS
-(\texttt{check\_bk}) & FAIL (IRF-magnitude bound) \\
+(\texttt{check\_bk}) & PASS (\texttt{check\_bk}) & PASS
+(\texttt{check\_bk}, eig band 3.0) \\
 \end{longtable}
 }
 
 (O2 = REGIME=1 with the rate, UIP and mortgage present values demoted to
-VAR; all values from \texttt{compare\_irf.m}, scaled to 100bp.)
+VAR; Full MCE = REGIME=1 after the D1/D2 fixes; MCE-PAC = REGIME=2, the
+model-consistent PAC adjustment of all five blocks. All values from
+\texttt{compare\_irf.m}, scaled to 100bp. The real side is
+observationally close across VAR / O2 / full MCE --- reproducing
+ECB-(RE)BASE's ``no obvious one-directional change'' on switching
+backward \(\to\) forward --- while MCE-PAC pulls the real side
+\emph{shallower} than even VAR.)
 
-\textbf{Full MCE is intrinsically catastrophic on the trending core.}
-With all five present-value objects forward-looking, the exchange-rate
-gap collapses by \(\approx-99\%\) and consumption growth by \(-4.1\%\)
-for a 100bp shock (the output gap is a more moderate \(-0.72\%\), since
-the path-B cure tamed the real accumulator, but the FX/nominal side
-still blows up) --- determinate (the Blanchard--Kahn rank condition is
-\emph{satisfied}) but unusable. The mechanism is the forward-UIP present
-value \(pv_{i,uip}=(1-\beta_{uip}\lambda_i)^{-1}b^{i,gap}\): at the
-near-unit-root belief rate \(\lambda_i=0.9576\) the coefficient is
-\(\approx 8.0\), so the jumper sums the \emph{persistent} policy-rate
-gap with no countervailing taming. On the earlier stationary-gap model
-this coexisted with a sane IRF; on the trending core, where the gap is a
-near-unit-root accumulator, it does not. Demoting \emph{only} the UIP
-jumper (an ``O1'' configuration) is not enough --- it still leaves the
-forward FX/nominal side badly distorted --- because the term-structure
-and mortgage present values carry the same persistent rate. Full MCE is
-therefore retained only as a diagnostic, never as a production
-configuration.
+\textbf{Full MCE is bounded after two fixes --- the catastrophe was not
+intrinsic.} With all five present-value objects forward-looking, an
+earlier configuration collapsed the exchange-rate gap by
+\(\approx-99\%\) and consumption growth by \(\approx-3.4\%\) for a 100bp
+shock (and \texttt{nfa\_gdp} by \(+822\%\)). The Blanchard--Kahn rank
+condition was \emph{satisfied} throughout, so the blow-up was a
+magnitude pathology, not indeterminacy --- and it traced to two specific
+divergences from the ECB-(RE)BASE design (ECB WP 2965), each addressed
+below in the D1/D2 subsection. Correcting both makes full MCE
+\textbf{bounded, determinate and gate-passing}:
+\(\hat y^{au}\,-0.37\%\), \(\Delta\ln C\,-0.55\%\), \(s^{gap}\,-2.51\%\)
+(\texttt{nfa\_gdp} \(+16\%\), reverting slowly). The real side is then
+\emph{observationally close} to the VAR --- \(\hat y^{au}\,-0.37\%\) vs
+\(-0.36\%\), \(\Delta\ln C\,-0.55\%\) vs \(-0.53\%\) --- reproducing
+ECB-(RE)BASE's finding that switching backward \(\to\) forward
+expectations produces no obvious one-directional change; MCE does not
+amplify the monetary shock. The residual difference is the FX/nominal
+side: full MCE has a \emph{larger but bounded} \(s^{gap}\) response
+(\(-2.51\%\) vs \(-0.38\%\)) because the forward UIP jumper prices the
+full expected rate-differential path. The amplifier was a single
+un-normalised present value, not the PAC family.
 
 \textbf{O2 is sane but real-side-redundant.} Demoting exactly the rate,
 UIP and mortgage present values to VAR (keeping the permanent-income
 \(pv_{yh}\) and unemployment \(pv_{u,gap}\) present values
-model-consistent) removes the catastrophe: \(\hat{y}^{au}\) troughs at
-\(-0.36\%\) and \(s^{gap}\) at \(-0.38\%\), both within floating-point
-of the VAR. This is not a coincidence --- the demoted objects are
-precisely the ones through which model-consistent expectations would
-move the \emph{real} economy (the cost of capital, the exchange rate,
-the mortgage rate), so once they are tamed to VAR there is nothing left
-for the surviving forward objects to do on the real side. O2 and the VAR
-are therefore \textbf{numerically identical on every real variable}, for
-the monetary shock and (§7.5) for every other shock. Where they differ
-is the \emph{nominal/wage} side, through the one surviving forward
-object \(pv_{u,gap}\) in the wage Phillips curve: the O2 CPI response is
-\(-0.118\) \%/q against the VAR's near-flat \(-0.001\) \%/q, and on
-demand and fiscal shocks the two regimes can differ in \emph{sign} on
-inflation and the exchange rate (§7.5). So O2 is a meaningful
-model-consistent option \textbf{for inflation/wage analysis
-specifically}, not a different model for the real economy.
+model-consistent) gives \(\hat{y}^{au}\) troughing at \(-0.36\%\) and
+\(s^{gap}\) at \(-0.38\%\), both within floating-point of the VAR. This
+is not a coincidence --- the demoted objects are precisely the ones
+through which model-consistent expectations would move the \emph{real}
+economy (the cost of capital, the exchange rate, the mortgage rate), so
+once they are tamed to VAR there is nothing left for the surviving
+forward objects to do on the real side. O2 and the VAR are therefore
+\textbf{numerically identical on every real variable}, for the monetary
+shock and (§7.5) for every other shock. Where they differ is the
+\emph{nominal/wage} side, through the one surviving forward object
+\(pv_{u,gap}\) in the wage Phillips curve: the O2 CPI response is
+modestly deeper than the VAR's near-flat \(-0.001\) \%/q --- the
+surviving forward wage present value roughly doubles it in relative
+terms, but both are tiny under the flat AU Phillips --- and on demand
+and fiscal shocks the two regimes can differ in \emph{sign} on inflation
+and the exchange rate (§7.5). So O2 is a meaningful model-consistent
+option \textbf{for inflation/wage analysis specifically}, not a
+different model for the real economy.
 
-\textbf{The verdict.} On AUSPAC's trending-\texttt{dl} core there is no
-production-grade \emph{forward-looking} configuration: full MCE is
-catastrophic, and the only sane selective-MCE option is
-real-side-identical to the VAR. The VAR regime is therefore the
-production default --- which is also the ECB-BASE documented default.
-Model-consistent expectations survive in the paper as the O2
-inflation/wage option (§7.5) and as the full-MCE diagnostic that
-demonstrates \emph{why} the forward route fails on a trending target.
+\textbf{The verdict.} On AUSPAC's trending-\texttt{dl} core, full MCE is
+\textbf{achievable and bounded} once the two ECB-(RE)BASE divergences
+are removed; it is observationally close to the VAR on the real side
+(reproducing ECB-(RE)BASE), so demoting the financial present values
+alone makes MCE \emph{non-amplifying} but not dampening. The genuine
+dampening --- the ECB-(RE)BASE monetary signature --- comes from making
+the PAC \emph{adjustment} itself model-consistent (the MCE-PAC regime
+below). The production model nonetheless \textbf{stays VAR},
+byte-identically, because that is the ECB-BASE documented default and
+the recognisable end-state; the bounded full-MCE and dampening MCE-PAC
+results sit alongside it rather than replacing it. Model-consistent
+expectations thus survive in the paper as a \emph{family} of usable
+configurations: the O2 inflation/wage option (§7.5), the bounded
+full-MCE benchmark, and the dampening MCE-PAC regime.
+
+\paragraph{7.3.1 The two fixes that bounded full MCE (D1 and
+D2)}\label{the-two-fixes-that-bounded-full-mce-d1-and-d2}
+
+The catastrophe was two specific divergences from ECB-(RE)BASE (ECB WP
+2965), not a property intrinsic to the PAC family. ECB-(RE)BASE keeps
+its present-value resolvent \((I-\beta\Phi)^{-1}\) bounded with three
+structural devices: (A) the trend is pulled \emph{out} of every
+present-value sum, so the resolvent acts only on stationary gaps (zero
+along the balanced-growth path); (B) it carries \emph{no} explicit
+real-interest-rate Euler channel in spending --- the absence of a
+forward-guidance puzzle is why its MCE dampens rather than amplifies;
+and (C) even its ``full MCE'' keeps the term-premium VAR-based and the
+foreign block exogenous. AUSPAC's blow-up came from violating (B) and
+(C), and the two fixes restore them. Both are \textbf{regime-gated}, so
+the production VAR is byte-identical.
+
+\textbf{D2 --- clean ECB one-period UIP jumper (the binding amplifier).}
+The dominant pathology was the forward-UIP present value \(pv_{i,uip}\):
+an \emph{un-normalised} cumulant of the policy-rate gap with loading
+\((1-\beta_{uip}\lambda_i)^{-1}\approx 1/(1-0.92\cdot0.9576)\approx 8.4\),
+fed into a backward-inertial host (\(\rho_s=0.775\)) that also carried a
+commodity term and a general-equilibrium feedback loop. Two edits to the
+forward \(s^{gap}\) path (\texttt{au\_pac.mod:2415,2419}): (1) normalise
+the jumper to a discounted \emph{average} rate gap,
+\((1-\beta_{uip})(i^{au}-\bar\imath)+\beta_{uip}\,pv_{i,uip}(+1)\),
+collapsing the loading \(8.4\to\approx 1.0\); and (2) use the clean ECB
+one-period UIP path for the forward regime (WP 2965 Eq 10) --- no
+\(\rho_s\) inertia and no commodity term, so the forward FX is a pure
+expected rate differential (the foreign block stays exogenous, device
+C). Production keeps \emph{both} terms. The effect on full-MCE monetary
+\(s^{gap}\) was \(-99.1\%\to-7.98\%\) (normalise) \(\to-2.51\%\) (clean
+path), with \texttt{nfa\_gdp} \(+822\%\to+16\%\) (commit
+\texttt{6c2cf64}).
+
+\textbf{D1 --- demote the real-rate Euler channel.} Consumption carried
+a direct real-rate present-value term \(\alpha_{c,r}\,pv_{r,lh,gap}\)
+with \(\alpha_{c,r}=-0.95\) --- exactly the ``explicit and overly
+powerful real-interest-rate channel'' ECB-(RE)BASE avoids (device B).
+Demoting it to \(0\) (\texttt{au\_pac.mod:1099}) took full-MCE
+\(\hat y^{au}\) from \(-1.43\%\) to \(-0.37\%\) (\(\Delta\ln C\) from
+\(-3.38\%\) to \(-0.55\%\)). Production is essentially unchanged
+(\(-0.3559\%\to-0.3646\%\), \(\approx 0.01\)pp) --- the channel is
+nearly inert under backward expectations, and only becomes explosive
+once the real rate is priced forward (commit \texttt{320ec58}).
+
+\paragraph{7.3.2 MCE-PAC: making the PAC adjustment model-consistent
+(genuine
+dampening)}\label{mce-pac-making-the-pac-adjustment-model-consistent-genuine-dampening}
+
+In every regime above, the five PAC \emph{adjustment} terms
+(\(pac\_expectation\_pac\_*\)) are still frozen-VAR --- the Eq-26
+projection \(Z_t = h'x_{t-1}\). ECB-(RE)BASE's monetary dampening comes
+mainly from making the PAC adjustment \emph{itself} model-consistent
+(its Eq 27). AUSPAC now builds this. A fourth regime
+(\texttt{REGIME==2}) replaces the frozen Eq-26 path of all \textbf{five}
+behavioural blocks (consumption, housing, VA-price, business investment,
+employment) with a hand-rolled \(m{=}1\) forward recursion of Eq 27,
+e.g.~for consumption
+
+\[pac\_expectation\_pac_c \;=\; (1-b^c_0)\,\beta_{pac}\,pac\_expectation\_pac_c(+1) \;+\; b^c_0\,(\hat c - \hat c_{-1}),\]
+
+and likewise per block; regimes 0/1 keep the frozen Eq-26 path
+byte-identically. The result is bounded and Blanchard--Kahn-determinate
+(\(n_{\exp}=10=n_{\text{fwd}}\), \(\max|\mathrm{eig}|=2.55\) ---
+housing's legitimate jumper root; the \texttt{check\_bk} eigenvalue band
+is widened to \(3.0\) for REGIME==2), gate-passing, with production
+bit-identical and the non-monetary responses bounded.
+
+\paragraph{Table 7.3.2: MCE-PAC dampening --- 100bp monetary IRF (peaks,
+\%)}\label{table-7.3.2-mce-pac-dampening-100bp-monetary-irf-peaks}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Block & REGIME=0 VAR & REGIME=1 full MCE & REGIME=2 MCE-PAC \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Output gap \(\hat y^{au}\) & −0.36 & −0.37 & \textbf{−0.27} \\
+Consumption growth \(\Delta\ln C\) & −0.53 & −0.55 & \textbf{−0.46} \\
+Business-inv. growth \(\Delta\ln I^B\) & --- & −0.78 & \textbf{−0.54} \\
+Employment growth \(\Delta\ln N\) & --- & −0.07 & \textbf{−0.01} \\
+Housing-inv. growth \(\Delta\ln I^H\) & --- & −7.08 & \textbf{−5.63} \\
+\end{longtable}
+}
+
+Every block dampens: making the PAC adjustment model-consistent lets
+consumption (and each block) \textbf{look through} the temporary shock,
+pulling the output gap \emph{shallower than even the VAR} --- the
+ECB-(RE)BASE Fig.-3 signature, and the \textbf{first genuine
+\(\text{MCE}\neq\text{VAR}\) result in AUSPAC}. This is the channel
+ECB-(RE)BASE itself identifies as the source of monetary dampening, and
+it confirms that AUSPAC's permanent-income proxy is too weak to carry it
+(the proxy \(yh\_ratio\_hat\) is output-driven and reaches consumption
+only at \(\kappa_{inc}=0.05\), so the financial present values alone do
+not dampen; the dampening is from the PAC adjustment, not the spending
+Euler channels).
+
+\textbf{Path B (deferred future work).} The \(m{=}1\) hand-roll is a
+one-period truncation of Eq 27. The exact native operator --- Dynare's
+\texttt{pac\_expectation} with \texttt{pac\_target\_info} --- crashes
+the Dynare 7.0 preprocessor on the monolith (an upstream
+\texttt{optional\textless{}int\textgreater{}} assertion), because the
+PAC targets load the trending potential-output accumulator \(\ln Q^N\)
+and are not yet clean I(1) components. The native path is therefore
+deferred; it is expected to give roughly half-again the dampening with a
+genuine difference-stationary target, and it is the bridge to the
+project's stated ultimate goal --- the ECB-MC trending-target
+kind-\texttt{dl} model (§8.5).
 
 \subsubsection{7.4 Permanent exchange-rate
 pass-through}\label{permanent-exchange-rate-pass-through}
@@ -7566,7 +7760,11 @@ the backward VAR's. This makes O2 a \textbf{meaningful model-consistent
 option for inflation and wage analysis} --- the one dimension on which
 it is not redundant with the production VAR --- while the VAR remains
 the production default for the real economy. The \emph{signs} and the
-real-side identity are the result.
+real-side identity are the result; the \(\pi^{au}\) entries are 1-std
+peaks on the model's legacy quarterly reporting convention
+(\(\times 100\) relative to the units-fixed \%/q magnitudes of
+§7.2/§7.3), so it is the VAR-versus-O2 \emph{sign pattern}, not the
+absolute inflation magnitude, that this table establishes.
 
 \subsubsection{7.6 Disclosed divergences from
 ECB-BASE}\label{disclosed-divergences-from-ecb-base}
@@ -7645,15 +7843,18 @@ after the path-B cure and the three sectoral-mapping fixes, so the
 government, commodity, foreign-demand, cost-push and term-premium
 responses are presented results, not diagnostics (§7.5). (3) \textbf{The
 expectation-regime comparison is itself a result}: full MCE is
-catastrophic on the trending core, O2 selective-MCE is
-real-side-identical to the VAR and differs only on the nominal/wage
-side, so the VAR is the production default (§7.3). (4) \textbf{The CPI
-channel is restored and exchange-rate pass-through is permanent,
-real-neutral, and asymmetric} (border 0.57--0.81, consumer 0.15, VA
-0.025; §7.4) --- the \emph{monetary} FX channel is small (\(-0.38\%\)).
-(5) \textbf{The model carries an explicit balanced-growth levels steady
-state} as offline great ratios (§7.1.1), with the capital-share wedge
-and the offline-levels divergence from ECB-BASE disclosed in §7.6. Every
+\emph{bounded and gate-passing} after two ECB-(RE)BASE-diagnosed fixes
+(D1/D2), observationally close to the VAR on the real side, and making
+the PAC adjustment model-consistent (MCE-PAC) \emph{dampens} the
+monetary response below VAR --- the first genuine
+\(\text{MCE}\neq\text{VAR}\) result; the production model nonetheless
+stays VAR, the ECB-BASE default (§7.3). (4) \textbf{The CPI channel is
+restored and exchange-rate pass-through is permanent, real-neutral, and
+asymmetric} (border 0.57--0.81, consumer 0.15, VA 0.025; §7.4) --- the
+\emph{monetary} FX channel is small (\(-0.38\%\)). (5) \textbf{The model
+carries an explicit balanced-growth levels steady state} as offline
+great ratios (§7.1.1), with the capital-share wedge and the
+offline-levels divergence from ECB-BASE disclosed in §7.6. Every
 magnitude traces to the live model under its production VAR default and
 to a committed artifact.
 
@@ -7684,29 +7885,44 @@ neutrality (\texttt{lambda\_hyst} \(= 0\)).
 \textbf{The headline story has three parts.} First, the ECB-BASE rebuild
 makes the model's monetary transmission \emph{moderate and slow} and
 establishes the expectation-regime verdict (full model-consistent
-expectations are catastrophic on a trending core; the VAR is the
-production default). Second, the supply-side disaggregation routes
-shocks through the right sectors and keeps the commodity diagnosis
-coherent. Third, the pricing port \emph{repairs} the previously broken
-exchange-rate pass-through. The three are complementary: the rebuild
-governs \emph{how expectations are formed}, the split governs
-\emph{which sectors a shock reaches}, and the pricing port governs
-\emph{how it reaches nominal prices}.
+expectations are \emph{bounded and gate-passing} after two
+ECB-(RE)BASE-diagnosed fixes, and a model-consistent PAC adjustment
+\emph{dampens} the response below VAR; the production model nonetheless
+stays VAR, the ECB-BASE default). Second, the supply-side disaggregation
+routes shocks through the right sectors and keeps the commodity
+diagnosis coherent. Third, the pricing port \emph{repairs} the
+previously broken exchange-rate pass-through. The three are
+complementary: the rebuild governs \emph{how expectations are formed},
+the split governs \emph{which sectors a shock reaches}, and the pricing
+port governs \emph{how it reaches nominal prices}.
 
 \subsubsection{\texorpdfstring{8.1 The ECB-BASE rebuild: a VAR
 trending-\texttt{dl} production model, and the MCE
 verdict}{8.1 The ECB-BASE rebuild: a VAR trending-dl production model, and the MCE verdict}}\label{the-ecb-base-rebuild-a-var-trending-dl-production-model-and-the-mce-verdict}
 
 The rebuild's central choice is the expectation regime. On a
-trending-\texttt{dl} core the model supports three regimes (§2.2, §7.3),
-and their comparison is a result in itself: \textbf{full
-model-consistent expectations are determinate but catastrophic} --- the
-forward-UIP present value sums the persistent policy rate and drives the
-exchange-rate gap to \(\approx -99\%\) for a 100bp shock --- while the
-only sane selective-MCE intermediate (O2) is \textbf{numerically
-identical to the VAR on every real variable}, differing only on the
-nominal/wage side. The production model is therefore the \textbf{VAR}
-regime, which is also the ECB-BASE documented default.
+trending-\texttt{dl} core the model supports four regimes (§2.2, §7.3),
+and their comparison is a result in itself --- and one that
+\emph{overturns} an earlier verdict. An early diagnosis held full
+model-consistent expectations to be intrinsically catastrophic
+(\(s^{gap}\approx-99\%\)); this draft shows the blow-up was two specific
+divergences from the ECB-(RE)BASE design (ECB WP 2965) --- an
+un-normalised forward-UIP cumulant (D2) and an explicit real-rate Euler
+channel in consumption (D1). Removing both renders \textbf{full MCE
+bounded, determinate and gate-passing} (\(\hat y^{au}\,-0.37\%\),
+\(s^{gap}\,-2.51\%\)), observationally close to the VAR on the real side
+and reproducing ECB-(RE)BASE's ``no obvious one-directional change'' on
+switching backward \(\to\) forward. Making the PAC \emph{adjustment}
+itself model-consistent (the hand-rolled MCE-PAC regime, all five
+blocks) then \textbf{dampens} the monetary response below VAR
+(\(\hat y^{au}\,-0.27\%\), \(\Delta\ln C\,-0.46\%\)) --- the
+ECB-(RE)BASE Fig.-3 signature and AUSPAC's first genuine
+\(\text{MCE}\neq\text{VAR}\) result. The selective-MCE intermediate (O2)
+remains \textbf{numerically identical to the VAR on every real
+variable}, differing only on the nominal/wage side. The production model
+nonetheless stays the \textbf{VAR} regime, byte-identically --- the
+ECB-BASE documented default --- with the bounded-MCE and dampening
+MCE-PAC results sitting alongside it.
 
 Under it, a 100 basis-point annualised cash-rate tightening produces a
 real-GDP (\(\ln Q\)) trough of \textbf{\(-0.58\%\) around Q40}
@@ -7975,6 +8191,22 @@ open:
   Neither is load-bearing: the full non-monetary stability gate already
   passes 10 of 10.
 \item
+  \textbf{Path B: the native model-consistent PAC adjustment (the exact
+  Eq 27).} The MCE-PAC dampening result (§7.3.2) is built on a
+  hand-rolled \(m{=}1\) truncation of the Eq-27 forward recursion
+  because Dynare's native \texttt{pac\_expectation} operator with
+  \texttt{pac\_target\_info} crashes the Dynare 7.0 preprocessor on the
+  monolith (an upstream \texttt{optional\textless{}int\textgreater{}}
+  assertion), since the PAC targets load the trending potential-output
+  accumulator \(\ln Q^N\) and are not yet clean I(1) components.
+  Restructuring the targets so the operator accepts them --- and thereby
+  running the exact Eq 27 with a genuine difference-stationary
+  (\texttt{dl}) target --- is the immediate next step. It is expected to
+  deepen the dampening by roughly half again and is the direct bridge to
+  the project's stated ultimate goal, the ECB-MC trending-target
+  kind-\texttt{dl} model. This subsumes the in-model-trending-levels gap
+  below: both require the same belief-layer re-architecture.
+\item
   \textbf{In-model trending levels and the self-employed sector.}
   AUSPAC's levels are reconstructed offline because an in-model
   trending-levels solve is infeasible for its rich stationary beliefs (a
@@ -8083,7 +8315,7 @@ implied (≈ 23 quarters), and consistent with the rapid pass-through of
 policy-rate changes to household budgets that variable-rate mortgages
 produce. The housing-investment target is directly sensitive to the
 mortgage-rate gap (\(\kappa_{mort} = 0.048\)), and the housing auxiliary
-equation carries a large interest-rate loading (\(a_{ih,i} = -0.15\)).
+equation carries a large interest-rate loading (\(a_{ih,i} = -0.08\)).
 
 \subsubsection{9.2 Exchange-rate pass-through and the deflator
 system}\label{exchange-rate-pass-through-and-the-deflator-system}
@@ -8336,7 +8568,7 @@ List}\label{appendix-a-complete-variable-list}
 
 The production model declares \textbf{264 endogenous variables}; the
 catalogue below documents the \textbf{220 pre-rebuild core}, with the
-ECB-BASE rebuild's further 43 (BGP-drift primitives, the de-drift level
+ECB-BASE rebuild's further 44 (BGP-drift primitives, the de-drift level
 accumulators, the NFA-share recursion, and the regime shadow VAR)
 declared in the live \texttt{au\_pac.mod} but not individually listed
 here. The model is a pure gap/deviation representation:
@@ -9354,10 +9586,10 @@ Variable & Q1--40 peak & qtr & Q200 level \\
 }
 
 Under the trending-\texttt{dl} model the \emph{cyclical} and
-\emph{inflation} variables revert by Q200 (\(\hat{y}^{au}\,+0.012\),
+\emph{inflation} variables revert by Q200 (\(\hat{y}^{au}\,+0.001\),
 \(\pi^{au}\,+0.000\), \(s^{gap}\,+0.000\)), while the \emph{real levels}
 complete reversion only over a \({\sim}1000\)-quarter horizon (\(\ln Q\)
-reverts \(-0.231\%\) @Q200 \(\to -0.024\%\) @Q500 \(\to \approx 0\) by
+reverts \(-0.296\%\) @Q200 \(\to -0.044\%\) @Q500 \(\to \approx 0\) by
 Q1000--2000; §7.1.2). The cumulated-delta argument above guarantees
 there is no \emph{permanent} level shift --- money neutrality holds in
 levels, just slowly.
@@ -9523,8 +9755,8 @@ Anchors, COVID dummies, miscellany & ≈57 & \(i_{ss}\), \(\pi^{ss}\),
 \(\rho\)/\(\alpha\) \\
 ECB-BASE rebuild (\texttt{g\_*} drift primitives,
 \texttt{lambda\_i\_belief}, de-drift \texttt{g\_*\_comp}, NFA-share,
-regime) & ≈38 & new (trending-\texttt{dl} rebuild) \\
-\textbf{Total} & \textbf{485} & live \texttt{au\_pac.mod} at REGIME=0 \\
+regime) & ≈41 & new (trending-\texttt{dl} rebuild) \\
+\textbf{Total} & \textbf{488} & live \texttt{au\_pac.mod} at REGIME=0 \\
 \end{longtable}
 }
 
@@ -10364,6 +10596,18 @@ semi-structural models with Dynare.'' Dynare reference manual and
 workflow notes for the \texttt{pac\_expectation} / \texttt{cherrypick} /
 \texttt{aggregate} pipeline used to build \texttt{dynare/au\_pac.mod}
 from per-block auxiliary \texttt{.mod} files (§3.4).
+
+Adjemian, S., Bokan, N., Darracq Pariès, M., Müller, G., and Zimic, S.
+(2024). ``ECB-(RE)BASE: Heterogeneity in expectation formation and
+macroeconomic dynamics.'' \emph{European Central Bank Working Paper}
+No.~2965. (Cited as ``ECB WP 2965'' / ``ECB-(RE)BASE''. The
+model-consistent variant of ECB-BASE by the same ECB-BASE/Dynare-PAC
+team; runs bounded full and hybrid model-consistent expectations, with
+the monetary shock \emph{dampening} (Figs 1, 3). Its three
+present-value-resolvent-bounding devices --- trend pulled out of every
+PV sum, no explicit real-rate Euler channel, term-premium/foreign block
+kept exogenous --- are the diagnostic basis for the D1/D2 fixes and the
+MCE-PAC regime of §7.3.)
 
 Dees, S., Henrot, M., and Vourc'h, A. (2022). ``The financial
 accelerator in the non-financial corporate sector: Evidence and
