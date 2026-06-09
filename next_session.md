@@ -44,9 +44,15 @@
 >   Full-MCE `yhat −1.43% → −0.37%` (`dln_c −3.38% → −0.55%`); production VAR essentially unchanged (`−0.3559% →
 >   −0.3646%`, ~0.01pp — production-neutral). **VAR ≈ O2 ≈ full MCE ≈ −0.36%, all gates PASS, BK determinate** — the
 >   ECB-(RE)BASE "all expectation settings mutually consistent" picture, ECB-faithful (no real-rate Euler + clean UIP).
->   **P2+P3.1 committed to branch `ecb-rebase-d2-uip`** (off `main`; `main` untouched). RESIDUAL: full MCE is ≈VAR
->   (non-amplifying) but not yet *shallower-than-VAR dampening* — that needs **P3.4** (`a_c_yh 0.10→0.419` + `h_pac_c`
->   regen, the make-or-break BK test; may break `edim 5→7`), a riskier regen step to checkpoint. Workplan §P3.
+>   **P2+P3.1 MERGED to `main`** (`6c2cf64`+`320ec58`; `main` 2 ahead of origin, unpushed=user's call).
+> - **P3.4 ATTEMPTED 2026-06-09 → BK-safe but NO dampening (REVERTED; production preserved).** Tested `a_c_yh 0.10→0.419`
+>   self-consistently (live + aux + `h_pac_c` regen). The make-or-break BK test **PASSED** (full MCE `n_exp=5`; the legacy
+>   "edim 5→7 break" is GONE → the ECB unit perm-income elasticity is now *imposable*), but it gives **NO dampening**
+>   (full MCE ≈ VAR; AUSPAC's output-driven perm-income proxy `yh_ratio_hat` can't look *through* a temporary shock) and
+>   deepens production ~0.10pp. Reverted to clean P2+P3.1. Genuine dampening needs a perm-income-belief **re-architecture**
+>   (out of scope). **END-STATE: VAR ≈ O2 ≈ full MCE ≈ −0.36%, all bounded / gate-passing / ECB-faithful — the 3-regime
+>   ECB-(RE)BASE picture.** Optional: adopt `a_c_yh=0.419` (ECB-faithful unit elasticity, BK-safe) if accepting the
+>   production shift + §4.7 refresh. Workplan §P3.
 >
 > **⏳ THE ONE OPEN ITEM — paper refresh (workplan §4.7):** the working paper is now TWO generations stale (it
 > predates the cure + s_gap). Needed: apply the IRF-generator per-variable scale fix, regenerate the IRF
