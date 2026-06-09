@@ -165,14 +165,17 @@ not needed (s_gap basis unchanged; pv_i_uip literal unchanged).
 6. **REGIME=1/2 (O2 hybrid)** — the path-B + mapping changes are REGIME-independent (host equations). Re-run
    `check_bk.m` to confirm O2 still solves; the edim count may have shifted (expected; O2 is a diagnostic,
    production is REGIME=0/VAR).
-7. **Paper update.** The headline finding (the blow-up was sectoral mapping, not intrinsic resonance) and the
-   now-sane non-monetary IRFs supersede the §7.5 "candid limitation" framing — the paper can now PRESENT
-   non-monetary IRFs as production output, not diagnostics.
-   **INCLUDES (user-deferred from §4.2): the IRF-reporting 100× fix** — apply the per-variable scale map in
-   `gen_var_irf_charts.m` / `extract_var_table72.m` (×100 only fraction vars; confirm i_10y/dln_* first), THEN
-   regenerate `paper_irf_peaks.txt` / Table 7.2 at the live post-cure model state. Also update the s_gap eq in the
-   paper (`:1471`/`:1568`: old single `alpha_s=0.15` / `beta_s_tot=0.0624` → `alpha_s_uip=0.15`, `alpha_s_pi=0.05`,
-   `beta_s_tot=0.0012`) and the commodity-currency narrative (post-cure s_gap −5.41%, not the stale −2.88%).
+7. **Paper update.** ✅ **DONE 2026-06-09 (Stage-0 fix `65dd9c6` + refresh `cf90d5f`; PDF rebuilds clean).** The
+   whole `AUSPAC_WORKING_PAPER.md` (~120 targeted edits) refreshed to the post-cure production model. ★ HEADLINE
+   THESIS REVERSAL (discovered during the refresh): the cure changed the MONETARY response too — it is now
+   MODERATE & CENTRAL in the RBA suite (real-GDP −0.58%, output gap −0.36% @Q5; was the pre-cure −2.35%/−1.40%),
+   NOT "strong/upper-end"; and ALL non-monetary IRFs are PRODUCTION-GRADE (10/10), NOT "a disclosed limitation".
+   Also: IRF-generator 100× fix (per-variable scale map); dims 264/65/488; s_gap split eq; beta_s_tot 0.0012 (OLS
+   0.0624 labelled); rho_pcomgap 0.60; psi_qm 0; commodity −5.41%/+4.00%; §7.3 regime table regen (compare_irf:
+   VAR/O2 real-side identical, full-MCE catastrophic s_gap −99% / real gap tamed to −0.72%); monetary-CPI honestly
+   recast (port repaired the ERPT machinery, but monetary CPI −0.001%/q is small under the flat AU Phillips).
+   Adversarially verified (4-check workflow; 4 blockers fixed). Durable record:
+   `dynare/{paper_numbers_manifest,paper_reframe_spec}_2026-06-09.md`. **★★ ENTIRE §4 QUEUE NOW CLOSED.**
 
 ---
 
