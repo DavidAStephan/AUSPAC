@@ -18,6 +18,29 @@
 >   ×100 is correct — but the IRF chart/table generators have a **100× over-statement on the percent-scale
 >   inflation rows**, fix pending); commodity-gap persistence + mining-capacity→export channel confirmed.
 > - Full record in memory `project_var_fix_implementation.md` + `UNITS_SCALE_RECONCILIATION_2026-06-09.md`.
+> - **NEW 2026-06-09 — ECB-(RE)BASE (ECB WP 2965) read + MCE-fix workplan:**
+>   [`ECB_REBASE_vs_AUSPAC_expectations_2026-06-09.md`](ECB_REBASE_vs_AUSPAC_expectations_2026-06-09.md) — the SAME
+>   ECB-BASE/Dynare-PAC team builds & RUNS **bounded, dampening** full+hybrid MCE, so AUSPAC's full-MCE blow-up is
+>   **not intrinsic** but **3 divergences**: D1 consumption real-rate channel `alpha_c_r=-0.95` ≫ perm-income
+>   `kappa_inc=0.05` (→ AUSPAC MCE amplifies where ECB dampens); D2 `s_gap` = `rho_s` + un-normalized `pv_i_uip` +
+>   commodity + GE loop vs ECB clean one-period UIP; D3 the core target architecture (ll vs dl). **Phased fix workplan
+>   DONE → [`ECB_REBASE_MCE_FIX_WORKPLAN_2026-06-09.md`](ECB_REBASE_MCE_FIX_WORKPLAN_2026-06-09.md)** (ultracode
+>   `wf_f4f9501f-323`; verifiers ran the model live). **Key live corrections:** full-MCE failure is an **IRF-magnitude
+>   catastrophe, NOT a BK-rank failure**; the **sole binding amplifier is `pv_i_uip` (FX/UIP)** — **O1 (all PV objects
+>   forward except UIP) PASSES TODAY** at `yhat -1.43%` with zero code change, so **D2 alone gates the prize, D1 is a
+>   dampening-quality lever**; the historical `O1=-6.5%` and full-MCE `-4.1%` numbers are **stale** (model drifted).
+>   **Base decision is CONDITIONAL** (workplan §1): `main` IS the dl rebuild (not ll); the workflow recommended
+>   re-basing to ll@`7f16989` because "dl blows up non-monetary," but `project_var_fix_implementation` says that was
+>   **cured on main** (`5d06467`). **P0.1 RUN 2026-06-09 (`dynare/p0_1_nonmon.m`, VAR + O2) → PATH A confirmed:** the
+>   cure HOLDS on HEAD (`eps_g +0.23%`, `eps_pcom s_gap −5.41%`, `eps_q_us s_gap −4.41%` — all single-digit, vs pre-cure
+>   +72.9%/−285%/−15.8%). **Stay on `main`, no re-base.**
+> - **★★ P2 (D2 — clean ECB UIP jumper) DONE 2026-06-09 → FULL MCE NOW PASSES THE GATE** (the "full MCE NOT
+>   achievable" verdict is **overturned by D2 alone**). Two regime-gated `au_pac.mod` edits (**uncommitted on `main`**;
+>   production byte-identical): normalized the `pv_i_uip` jumper (loading 8.4→1.0) + clean `s_gap` jumper path (no
+>   `rho_s`/commodity). Full-MCE monetary `s_gap −99.10% → −2.51%` (PASS, n_exp=5==nfwd=5); `nfa_gdp +822% → +16.3%`
+>   (reverts). Production bit-identical (REGIME=0 VAR `−0.3559%/−0.3845%`; O2 `−0.3560%/−0.3849%`). Residual: full-MCE
+>   `nfa_gdp +16.3%` reverts slowly (separate dl item). Full MCE bounded but still *amplifying* vs VAR — **NEXT = P3
+>   (D1: demote `alpha_c_r`) to make it *dampen*** (ECB Fig 3). Driver `dynare/p0_1_nonmon.m`; details in workplan §P2.
 >
 > **⏳ THE ONE OPEN ITEM — paper refresh (workplan §4.7):** the working paper is now TWO generations stale (it
 > predates the cure + s_gap). Needed: apply the IRF-generator per-variable scale fix, regenerate the IRF

@@ -2412,11 +2412,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_iuip == 0
 	pv_i_uip = +0.117830865158*b_yhat_nm(-1) +0.019578935645*b_q_m_gap(-1) +0.016139568003*b_yhat_nmk_gap(-1) +0.049846954795*b_yhat_dw_gap(-1) +0.102395809629*b_i_gap(-1) +0.397108037682*b_pi_au_gap(-1) +0.083328055595*b_yhat_us(-1) +0.001005521270*piQ(-1) -0.001930483440*pi_m(-1) +0.018446272806*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
 @#else
-	pv_i_uip =  (i_au - ibar) + beta_uip * pv_i_uip(+1);
+	pv_i_uip =  (1 - beta_uip) * (i_au - ibar) + beta_uip * pv_i_uip(+1);   // D2/P2 (ECB-RE-BASE WP2965): (1-beta_uip) prefactor -> DISCOUNTED-AVERAGE rate gap (loading ~1) instead of the un-normalized cumulant 1/(1-beta_uip*lambda)~8.4 that blew full-MCE monetary s_gap to -99%. Production O2/VAR uses the @#if VAR branch above (untouched -> bit-identical); alpha_s_uip kept 0.15 (VAR loading ~1.10 ~= normalized jumper ~1.0 -> O2 & full-MCE s_gap now agree).
 @#endif
 
 	[blockname='',name='s_gap']
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // s_gap re-spec 2026-06-09: alpha_s SPLIT into alpha_s_uip (UIP) + alpha_s_pi (relative-inflation/PPP) so genuine UIP/FX can be restored without flipping the commodity-currency sign. Commodity-currency term -beta_s_tot*pcom_gap (AUD appreciates with world commodity prices); see beta_s_tot.
+@#if PVMODE_iuip == 0
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // production / O2 / VAR (UNCHANGED): AU FX inertia rho_s + commodity-currency. s_gap re-spec 2026-06-09: alpha_s SPLIT into alpha_s_uip (UIP) + alpha_s_pi (PPP); -beta_s_tot*pcom_gap (AUD appreciates with world commodity prices).
+@#else
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) + eps_s;   // D2/P2 clean ECB one-period UIP jumper (ECB-RE-BASE WP2965 Eq10): NO rho_s backward inertia, NO commodity term (foreign exogenous; FX = pure forward rate differential). Removes the ~1/(1-rho_s)~4.4x inertia amplification that left full-MCE s_gap at -8% after the jumper normalization alone.
+@#endif
 
 	[blockname='',name='ln_x_level']
 	ln_x_level =  ln_x_level(-1) + (dln_x - g_x);          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
