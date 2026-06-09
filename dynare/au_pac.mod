@@ -1772,7 +1772,11 @@ model;
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
 
 	[blockname='',name='pac_expectation_pac_ih']
+@#if REGIME == 2
+	pac_expectation_pac_ih =  (1 - b0_ih)*beta_pac*pac_expectation_pac_ih(+1) + b0_ih*(ih_hat - ih_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), housing investment. Target ih_hat; jumper root ~1/(beta_pac*(1-b0_ih)).
+@#else
 	pac_expectation_pac_ih =  h_pac_ih_constant + h_pac_ih_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ih_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ih_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ih_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ih_var_i_gap_lag_1*i_gap(-1) + h_pac_ih_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ih_var_u_gap_lag_1*u_gap(-1) + h_pac_ih_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ih_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ih_var_ibar_lag_1*ibar(-1) + h_pac_ih_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ih_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ih_var_piQ_lag_1*piQ(-1) + h_pac_ih_var_pi_m_lag_1*pi_m(-1) + h_pac_ih_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ih_var_ih_hat_lag_1*ih_hat(-1);
+@#endif
 
 	[blockname='',name='ln_ih_level']
 	// b_ph_ih·ph_gap(-1) was orphan-defined; wp1044 §4.6/Eq 67 has Tobin's Q price channel.
@@ -1804,13 +1808,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// sector-estimated via a domestic deflator (#10). No h_pac regen was needed for #5/#10 (targets/contemp
 	// cost-push are outside the belief VAR).
 	[blockname='',name='pac_expectation_pac_pQ_nm']
+@#if REGIME == 2
+	pac_expectation_pac_pQ_nm =  (1 - b0_pQ)*beta_pac*pac_expectation_pac_pQ_nm(+1) + b0_pQ*(piQ_hat - piQ_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market VA price. PRIMARY ECM target piQ_hat (the theta_rer pcm_aud_level term is a separate additive channel, not the PAC target).
+@#else
 	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_pQ_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_pQ_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_pQ_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
+@#endif
 
 	[blockname='',name='pQ_level_nm']
 	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm(-1))+eps_pQ_nm;
 
 	[blockname='',name='pac_expectation_pac_ib_nm']
+@#if REGIME == 2
+	pac_expectation_pac_ib_nm =  (1 - b0_ib)*beta_pac*pac_expectation_pac_ib_nm(+1) + b0_ib*(ib_hat - ib_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market business investment. Target ib_hat (CES user-cost).
+@#else
 	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
+@#endif
 
 	// P3.7 audit #3 (2026-06-02): PROVENANCE RESOLVED. This non-mining-MARKET investment leg uses the
 	// wp1044 Option-1 calibration (b0_ib/b1_ib/b2_ib/b3_ib, shared with the retired aggregate). The audit
@@ -1828,7 +1840,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
+@#if REGIME == 2
+	pac_expectation_pac_n_nm =  (1 - b0_n)*beta_pac*pac_expectation_pac_n_nm(+1) + b0_n*(n_hat - n_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market employment. Target n_hat.
+@#else
 	pac_expectation_pac_n_nm =  h_pac_n_nm_constant + h_pac_n_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_n_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_n_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_n_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_n_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_n_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_n_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_n_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_n_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_n_nm_var_ibar_lag_1*ibar(-1) + h_pac_n_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_n_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_n_nm_var_piQ_lag_1*piQ(-1) + h_pac_n_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_n_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_n_nm_var_dln_pop_bar_lag_1*dln_pop_bar(-1) + h_pac_n_nm_var_n_hat_lag_1*n_hat(-1);
+@#endif
 
 	[blockname='',name='ln_n_level_nm']
 	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+yhat_nm*b5_n+eps_n_nm;

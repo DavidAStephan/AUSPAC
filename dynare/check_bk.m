@@ -55,7 +55,7 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 % root ~1/(beta_pac*(1-b0_c))~1.33 -- ABOVE the legacy 1.08708 near-unit-root-saddle band. bk_ok (#explosive==#jumpers)
 % is the real determinacy test (it passes); widen the eig band for REGIME=2 so the legitimate MCE-PAC root is not flagged.
 eig_band = 1.08708*(1+1e-3);
-if ~isempty(strfind(flags,'REGIME=2')), eig_band = 1.6; end
+if ~isempty(strfind(flags,'REGIME=2')), eig_band = 3.0; end   % Part A all-5-PAC-blocks: fastest ECM (housing b0_ih=0.60) gives a legitimate jumper root ~1/(beta_pac*(1-b0))~2.55; n_exp==nfwd remains the real determinacy test.
 eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the MCE-PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
 rev_ok  = solved && (abs(yhat_end) <= abs(yhat_peak) + 1e-9) ...        % yhat mean-reverts
