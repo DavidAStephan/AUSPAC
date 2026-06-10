@@ -1,0 +1,15 @@
+Inventories / stockbuilding ECM (ECB-MC transfer B1, model form, fraction-of-GDP units)
+iv_gap = HP-gap(changes-in-inventories / GDP), SA (ABS 5206 cols 118/123)
+
+sample n=206  iv_y mean=0.0024  iv_gap std=0.52359
+
+[iv_gap = c + rho_iv*iv_gap(-1) + psi_iv*ygap(-1)]
+   c=-0.007451 (t=-0.22)
+   rho_iv=+0.3278 (t=+4.68)
+   psi_iv=+0.0228 (t=+0.78)  [procyclical accelerator — weak/insignificant]
+   R2=0.130 DW=2.00 N=205  std(eps_iv)=0.4830 (pp of GDP)
+
+[AR(1) only]  rho_iv=+0.3498 (t=+5.45) R2=0.128
+
+Write-back (verbatim): rho_iv, psi_iv, std(eps_iv). Wired REPORT-ONLY into yhat_E/sd_gap
+(au_pac.mod) => live IRFs bit-identical, n_exp=5. Promotion into yhat_dom (live) is gated.
