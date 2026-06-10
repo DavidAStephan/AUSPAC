@@ -1,0 +1,18 @@
+Mining supply block — AU estimates (estimate_mining_supply.py)
+common sample n=174 (1982-09-01 .. 2025-12-01)
+
+[1] utilisation gap  q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*comgap
+    rho_qm         = +0.6274 (t=+10.52)
+    psi_qm         = +0.0199 (t=+0.94)
+    R2=0.394 DW=1.91 N=173  std(eps_qm)=0.0255
+    NOTE: psi_qm insignificant (t<1) — mining VA ~ capacity; written back verbatim (OLS-over-calibration).
+
+[2] mining investment  dln_ib_m = b1*dln_ib_m(-1) + b3*dln_pcom + b0*comgap(-1)
+    b1_ibm             = +0.1321 (t=+1.62)
+    b3_ibm(dpcom)      = +0.3561 (t=+2.95)
+    b0_ibm(comgap)     = +0.1873 (t=+2.29)
+    R2=0.080 DW=2.11 N=151
+
+[3] delta_k_m = 0.0604/yr -> 0.0154/q  (PIM median, n=65)
+
+CALIBRATED (spec): kappa_qk_m=1, h_m=4, alpha_m=0.84, mining deflator alpha_pQm=1/rho_pQm=0.

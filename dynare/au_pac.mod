@@ -1333,14 +1333,14 @@ rho_pcomgap = 0.60;     // commodity-price (terms-of-trade) gap persistence (cal
 // theta_ibm=-a1/a3. The data commodity loading b0*theta=0.133 is ~29% BELOW the old 0.187, and b3 0.121 vs
 // 0.356 -> AU mining investment is LESS commodity-sensitive than the calibration assumed (so the commodity
 // IRF shrinks, honestly).
-theta_ibm   = 0.9444;   // mining-investment target loading on the commodity gap (AU ECM; b0_ibm*theta=0.133)
+theta_ibm   = 0.8583;   // mining-investment target loading on the commodity gap (AU ECM re-est M9 2026-06-11 under rho_pcomgap=0.60 — the live regressor; b0*theta=0.111; 0.92-vintage was 0.9444)
 sigma_ibm   = 0.0;      // mining-investment domestic-rate sensitivity: DROPPED. The rate gap was insignificant
                         // (t=0.92) and WRONG-signed in the full ECM; its implied sigma_ibm=-27.8 is absurd and
                         // destabilising (the "write insig verbatim unless Dynare fails" exception). Mining capex
                         // is confirmed rate-insensitive => no i_gap channel.
-b0_ibm      = 0.1408;   // mining-investment ECM speed (AU ECM, =-a3, t=-2.9; was calibrated 0.10)
-b1_ibm      = 0.0289;   // mining-investment growth persistence (AU ECM, t=0.35 insig; verbatim, was 0.1321)
-b3_ibm      = 0.1207;   // mining-investment response to commodity-price growth dln_pcom (AU ECM, t=1.20; was 0.3561)
+b0_ibm      = 0.1291;   // mining-investment ECM speed (AU ECM re-est M9, =-a3; 0.92-vintage was 0.1408)
+b1_ibm      = 0.0898;   // mining-investment growth persistence (AU ECM re-est M9, insig verbatim; 0.92-vintage 0.0289)
+b3_ibm      = 0.0891;   // mining-investment response to dln_pcom (AU ECM re-est M9, insig verbatim; 0.92-vintage 0.1207)
 delta_k_m   = 0.0154;   // mining depreciation (PIM ~6%/yr; vs aggregate delta_k=0.0134)
 kappa_qk_m  = 0.51;     // mining capacity: OUTPUT ELASTICITY w.r.t. reproducible capital. P3.7 audit L3
                         // (2026-06-02): was 1.0 (constant returns -> implausibly elastic mining supply). PEER-A
@@ -3517,8 +3517,8 @@ shocks;
     var eps_pg;         stderr 0.5;
     var eps_tfp_LR;     stderr 0.01;
     var eps_pcom;       stderr 3.0;
-    var eps_q_m;        stderr 0.03;     // mining utilisation-gap shock (calibrated; refine to OLS resid std)
-    var eps_ib_m;       stderr 0.08;     // mining-investment shock (calibrated; mining capex is volatile)
+    var eps_q_m;        stderr 0.0255;   // AUDIT L8 (2026-06-11): OLS residual std from results_mining_supply.txt [1] (decimal-log gap units, matching the transplanted scale-invariant law; the old 0.03 calibration was unknowingly at the right scale)
+    var eps_ib_m;       stderr 0.0776;   // AUDIT L8 (2026-06-11): OLS residual std 7.7558pp (results_mining_investment_ecm.txt) at the model's working fraction scale (/100 — see the scale-convention finding in DEEP_AUDIT addendum; the old 0.08 calibration was unknowingly at this scale)
     var eps_y_nmk;      stderr 0.05;     // P3.2 non-market public potential-growth trend innovation (calibrated, small)
     var eps_pdw;        stderr 0.365;    // D1 dwelling-services (rent) deflator shock (HFCE resid std %/q; report-only deflator)
     var eps_q_dw;       stderr 0.239;    // P4.3a dwelling util-gap shock (AU OLS resid, estimate_dwelling_supply.py)

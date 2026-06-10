@@ -104,7 +104,7 @@ L{end+1} = '[1] utilisation gap  q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*comgap';
 for j = 1:2
     L{end+1} = sprintf('    %-14s = %+.4f (t=%+.2f)', names1{j}, res1.b(j), res1.tstat(j)); %#ok<AGROW>
 end
-L{end+1} = sprintf('    R2=%.3f DW=%.2f N=%d', res1.R2, res1.dw, res1.n);
+L{end+1} = sprintf('    R2=%.3f DW=%.2f N=%d  std(eps_qm)=%.4f', res1.R2, res1.dw, res1.n, res1.sd);   % std added 2026-06-11 (audit L8: eps_q_m shock-std provenance)
 L{end+1} = '    NOTE: psi_qm insignificant (t<1) — mining VA ~ capacity; written back verbatim (OLS-over-calibration).';
 L{end+1} = '';
 L{end+1} = '[2] mining investment  dln_ib_m = b1*dln_ib_m(-1) + b3*dln_pcom + b0*comgap(-1)';

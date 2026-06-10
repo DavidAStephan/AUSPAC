@@ -1,11 +1,11 @@
 function res = estimate_mining_investment_ecm(outfile)
 %ESTIMATE_MINING_INVESTMENT_ECM  MATLAB port of estimate_mining_investment_ecm.py
-%   (audit fix #6 + #8 residual; provenance fix 2026-06-05). Reproduces
+%   (audit fix #6 + #8 residual; provenance fix 2026-06-05; M9 re-estimation
+%   2026-06-11 under the model's rho_pcomgap=0.60). Produces
 %   results_mining_investment_ecm.txt — the producer of record for the LIVE
-%   au_pac.mod params b0_ibm=0.1408, theta_ibm=0.9444, sigma_ibm=0,
-%   b1_ibm=0.0289, b3_ibm=0.1207.
+%   au_pac.mod params b0_ibm/theta_ibm/sigma_ibm/b1_ibm/b3_ibm + eps_ib_m std.
 %
-%   Two ECM runs in pp gap-space (comgap = the MODEL's pcom_gap AR(0.92)
+%   Two ECM runs in pp gap-space (comgap = the MODEL's pcom_gap AR(rho_pcomgap)
 %   accumulator of 100*dln_pcom, NOT an HP gap; the EC level is the HP gap of
 %   log mining investment, per-sample — HP is endpoint-dependent so each run
 %   rebuilds its own regressors):
@@ -19,7 +19,12 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_investment_ecm.matport.txt');
 end
-RHO_PCOMGAP = 0.92;       % model pcom_gap persistence (au_pac.mod)
+RHO_PCOMGAP = 0.60;       % model pcom_gap persistence (au_pac.mod rho_pcomgap). AUDIT M9 2026-06-11:
+                          % was 0.92 — the model moderated rho_pcomgap 0.92->0.60 in the Architecture-B
+                          % calibration (f5a2a68, 2026-06-08) but the ECM was never re-estimated, so the
+                          % live loadings were fit to a regressor the model no longer feeds. Re-estimated
+                          % here under 0.60 (regressor-consistency is the POINT of the #8 fold-in).
+                          % Pre-M9 vintage (0.92): b0=0.1408 theta=0.9444 b1=0.0289 b3=0.1207 (git history).
 
 root = auspac_root();
 
@@ -81,13 +86,14 @@ L{end+1} = sprintf('(b) RESTRICTED ECM (no igap; MODEL-USED RUN)  n=%d (%s..%s)'
 for j = 1:numel(names_rb)
     L{end+1} = sprintf('    %-18s = %+.4f (t=%+.2f)', names_rb{j}, rb.b(j), rb.tstat(j)); %#ok<AGROW>
 end
-L{end+1} = sprintf('    R2=%.3f DW=%.2f N=%d', rb.R2, rb.dw, rb.n);
+L{end+1} = sprintf('    R2=%.3f DW=%.2f N=%d  std(eps_ibm)=%.4f', rb.R2, rb.dw, rb.n, rb.sd);
 L{end+1} = sprintf('    level-EC (a3) significant&right-signed: %s (t=%+.2f)', py_bool(ec_present), t_a3);
 L{end+1} = '';
 L{end+1} = sprintf('=> b0_ibm=%.4f, theta_ibm=%.4f, sigma_ibm=%.1f, b1_ibm=%.4f, b3_ibm=%.4f  (b0*theta=%.4f)', ...
                    b0_ibm, theta_ibm, sigma_ibm, b1_hat, b3_hat, b0_ibm*theta_ibm);
-L{end+1} = '   These bit-match the live au_pac.mod params (0.1408/0.9444/0/0.0289/0.1207). The commodity';
-L{end+1} = '   loading b0*theta=0.133 is ~29% below the old calibrated 0.187 (honestly less commodity-sensitive).';
+L{end+1} = '   M9 re-estimation vintage (2026-06-11): comgap regressor = AR(0.60) accumulator, matching the';
+L{end+1} = '   model rho_pcomgap=0.60 (Architecture-B f5a2a68); the 0.92-vintage loadings (0.1408/0.9444/0/';
+L{end+1} = '   0.0289/0.1207) are in git history. std(eps_ibm) is the eps_ib_m shock std (audit L8).';
 
 write_results(outfile, L);
 
