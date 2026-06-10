@@ -78,8 +78,9 @@ okun_coeff      = -0.13;
 //   55%-of-GDP block. The cyclical model admits the structural FORM but requires the magnitude calibrated
 //   (the export-block lesson: genuine target, calibrated speed/elasticity where the cyclical model resists).
 rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
-rho_c_aux       =  0.581;       a_c_y           = 0.0;          a_c_i           = -0.043;
-a_c_pi          =  0.043;       a_c_u           = 0.0;          a_c_yh          =  0.10;
+rho_c_aux       =  0.581;       a_c_y           = 0.0;          a_c_i           = -0.0048;     % EXPERIMENT: mirrors live effective loading a_c_i/100 = -0.48/100
+a_c_pi          =  0.0048;     % EXPERIMENT: pair of a_c_i
+a_c_u           = 0.0;          a_c_yh          =  0.10;
 
 // AR(1) reduced forms for VAR (agents' beliefs)
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;

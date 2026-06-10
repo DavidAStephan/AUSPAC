@@ -750,16 +750,16 @@ a_c_PAYG = -0.1;
 // structural target restructure (unit permanent-income elasticity a_c_yh=0.419; real-rate user cost a_c_i=-a_c_pi;
 // current income/unemployment dropped from target). Consistency: c_hat self-loading + tau_PAYG loading UNCHANGED
 // (rho_c_aux, a_c_PAYG fixed); yh_ratio_hat scaled ~4.2x; u_gap nonzero (reaches c_hat via yh_ratio_hat).
-h_pac_c_constant = -0.0000178970118464;
+h_pac_c_constant = -0.0000027722263375;
 h_pac_c_var_c_hat_lag_1 = 0.0589041366661075;
-h_pac_c_var_dln_pcom_lag_1 = 0.0001467666288080;
-h_pac_c_var_i_gap_lag_1 = -0.0049343160152085;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000227346863083;
+h_pac_c_var_i_gap_lag_1 = -0.0007661644752581;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000055559564812;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0044181227156583;
-h_pac_c_var_pi_m_lag_1 = -0.0000168959348405;
+h_pac_c_var_piQ_lag_1 = 0.0000008606253210;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0006862041145760;
+h_pac_c_var_pi_m_lag_1 = -0.0000026172593833;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000399751973136;
+h_pac_c_var_pibar_au_lag_1 = 0.0000061921962023;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0330146168011832;
 h_pac_c_var_u_gap_lag_1 = -0.0061596035050438;
@@ -769,11 +769,11 @@ h_pac_c_var_u_gap_lag_1 = -0.0061596035050438;
 // to the ln_c_level equation, NOT through pac_expectation.
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
 h_pac_c_var_yh_ratio_hat_lag_1 = 0.0338389873836143;
-h_pac_c_var_yhat_nm_lag_1 = 0.0041332164251561;
-h_pac_c_var_q_m_gap_lag_1 = 0.0007285832980826;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007189981105963;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0010436041464635;
-h_pac_c_var_yhat_us_lag_1 = 0.0015629672291699;
+h_pac_c_var_yhat_nm_lag_1 = 0.0045547201020000;
+h_pac_c_var_q_m_gap_lag_1 = 0.0008028834225817;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007923178168231;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011500330460171;
+h_pac_c_var_yhat_us_lag_1 = 0.0017223678408695;
 a_ib_CIT = -0.011;
 a_rKB_CIT = 0.02;
 b2_ih = 0;
@@ -3262,14 +3262,14 @@ a_yh_u       = -0.07;    // AU smoother (s.e. 0.003); was -0.2
 // Synced to belief aux_consumption.mod var_c; h_pac_c regenerated. b0_c=0.2307 (strong, t=2.98) kept.
 rho_c_aux    =  0.581;   // posterior 90% CI [0.484, 0.679]; was 0.6
 a_c_y        =  0.419;   // dl REGIME=0: UNIT permanent-income/output elasticity restored (=1-rho_c_aux; broke hybrid edim 5->7, BK-safe backward)
-a_c_i        = -4.3;     // target real-rate semi-elasticity, DISPLAY SPACE (x100 of the percent-world
+a_c_i        = -0.48;   // EXPERIMENT: FR-BDF anchor (alpha1=-1.15/q-decimal => LR -0.29%/100bp; was -4.3)     // target real-rate semi-elasticity, DISPLAY SPACE (x100 of the percent-world
                          // posterior -0.043; /100 now explicit in the equation — bit-identical). LR loading
                          // a_c_i/(1-rho_c_aux) = -10.3 => -2.6% consumption target per 100bp(ann) permanent
                          // rate gap, vs FR-BDF alpha1=-1.15 (~-0.29%/100bp): ~9x the FR-BDF anchor on the
                          // LR thought experiment (realized IRFs are consensus because i_gap mean-reverts).
                          // CALIBRATION-BY-ACCIDENT made explicit; re-tuning = re-opening the ratified
                          // monetary transmission (user decision). a_c_i = -a_c_pi (real rate).
-a_c_pi       =  4.3;     // display space (see a_c_i); a_c_i=-a_c_pi => user cost = real rate (i_gap-pi_au_gap)/100
+a_c_pi       =  0.48;   // EXPERIMENT: pair of a_c_i (real rate)     // display space (see a_c_i); a_c_i=-a_c_pi => user cost = real rate (i_gap-pi_au_gap)/100
 a_c_u        =  0.0;     // dl: drop reduced-form unemployment loading from target (was -0.036)
 a_c_yh       =  0.10;    // dl: permanent-income elasticity — CALIBRATED to AU-identified (ECB-Base unit 0.419 breaks BK edim 5->7)
 
