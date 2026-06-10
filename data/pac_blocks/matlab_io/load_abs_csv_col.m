@@ -8,50 +8,52 @@ function [yq, vals, seriesType] = load_abs_csv_col(file, colIndex, requireSA)
 %   [yq, vals, seriesType] = load_abs_csv_col(...)
 %
 %   colIndex is 1-BASED MATLAB (= Python 0-based index + 1). Rows are returned
-%   from the first data row (first row whose column 1 is a DD/MM/YYYY date)
-%   to the end, with vals carrying NaN where a cell is blank/non-numeric, so two
-%   columns read from the same file stay ROW-ALIGNED and the caller masks jointly
-%   (mirrors the Python col()/mask pattern in estimate_inventories_ecm.py).
+%   from the first data row (column 1 matches D/MM/YYYY) to the end, with vals
+%   carrying NaN where a cell is blank/non-numeric, so two columns read from the
+%   same file stay ROW-ALIGNED and the caller masks jointly (mirrors the Python
+%   col()/mask pattern in estimate_inventories_ecm.py).
+%
+%   IMPLEMENTATION NOTE: parses the raw text (readlines + comma split), NOT
+%   readcell — readcell auto-converts the ambiguous 'D/MM/YYYY' ABS dates with
+%   MONTH-FIRST (US) semantics, which mislabels every quarter ('1/09/1959' ->
+%   Jan 9 -> Q1) and silently breaks any cross-file quarter join. ABS data rows
+%   are unquoted plain CSV, so the naive comma split is exact where it matters.
 if nargin < 3, requireSA = true; end
-C = readcell(file);
-nrow = size(C, 1);
+lines = readlines(file);
+nline = numel(lines);
 
-% locate the Series-Type row (column 1 == 'Series Type'; fallback to row 3)
+% locate the Series-Type row (first field == 'Series Type'; fallback to line 3)
 st = 3;
-for i = 1:min(15, nrow)
-    if (ischar(C{i,1}) || isstring(C{i,1})) && strcmpi(strtrim(string(C{i,1})), 'Series Type')
-        st = i; break;
-    end
+for i = 1:min(15, nline)
+    f1 = first_field(lines(i));
+    if strcmpi(strtrim(erase(f1, '"')), 'Series Type'), st = i; break; end
 end
-seriesType = cell2str_safe(C{st, colIndex});
+stf = split(lines(st), ',');
+assert(numel(stf) >= colIndex, 'load_abs_csv_col: col %d beyond Series-Type row width (%s)', colIndex, file);
+seriesType = char(strtrim(erase(stf(colIndex), '"')));
 if requireSA
     assert(contains(seriesType, 'Seasonally Adjusted'), ...
         'load_abs_csv_col: col %d Series-Type = "%s" is not Seasonally Adjusted (%s)', ...
         colIndex, seriesType, file);
 end
 
-% first data row: column 1 is a date (datetime, or 'DD/MM/YYYY' with two slashes)
-d0 = 0;
-for i = 1:nrow
-    x = C{i,1};
-    if isdatetime(x) || ((ischar(x) || isstring(x)) && count(string(x), '/') == 2)
-        d0 = i; break;
+% data rows: first field is a D/MM/YYYY date — parsed DAY-FIRST, as the Python
+% csv.reader ports do (year = parts[2], month = parts[1])
+yq = nan(nline, 1); vals = nan(nline, 1);
+for i = 1:nline
+    tok = regexp(first_field(lines(i)), '^(\d{1,2})/(\d{1,2})/(\d{4})$', 'tokens', 'once');
+    if isempty(tok), continue; end
+    mo = str2double(tok{2}); yy = str2double(tok{3});
+    yq(i) = yy*4 + floor((mo-1)/3) + 1;
+    f = split(lines(i), ',');
+    if numel(f) >= colIndex
+        vals(i) = str2double(f(colIndex));   % blank/non-numeric -> NaN
     end
 end
-assert(d0 > 0, 'load_abs_csv_col: no data rows found in %s', file);
-
-rows = d0:nrow;
-yq = nan(numel(rows), 1); vals = nan(numel(rows), 1);
-for j = 1:numel(rows)
-    x = C{rows(j), 1};
-    if isdatetime(x), dt = x;
-    elseif ischar(x) || isstring(x), dt = datetime(string(x), 'InputFormat', 'dd/MM/yyyy');
-    else, dt = NaT; end
-    if ~isnat(dt), yq(j) = year(dt)*4 + quarter(dt); end
-    y = C{rows(j), colIndex};
-    if isnumeric(y) && isscalar(y) && ~isnan(y), vals(j) = y;
-    elseif ischar(y) || isstring(y), vals(j) = str2double(y); end
-end
-keep = ~isnan(yq);          % drop trailing/blank rows with no parseable date
+keep = ~isnan(yq);
 yq = yq(keep); vals = vals(keep);
+end
+
+function s = first_field(line)
+s = char(extractBefore(line + ",", ','));
 end

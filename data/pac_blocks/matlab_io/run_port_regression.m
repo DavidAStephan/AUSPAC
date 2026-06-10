@@ -33,6 +33,10 @@ if nargin < 1 || isempty(names)
         'houseprice_ecm'
         'housing_investment_structural'
         'dwelling_supply'
+        'housing_wealth_consumption'
+        'coupling1_toti'
+        'tot_fiscal_channels'
+        'mining_structural_tests'
         };
 end
 if ischar(names), names = {names}; end

@@ -1,0 +1,11 @@
+Housing-wealth -> consumption MPC (ECB-MC B3, pp)
+dln_c = c + rho*dln_c(-1) + b_y*dln_gdp + b_hw*Dph_gap(-1)
+
+sample n=115 ((1993, 2)..(2021, 4))
+   const              = -0.2593 (t=-2.35)
+   rho(dln_c-1)       = -0.1427 (t=-2.94)
+   b_y(dln_gdp)       = +1.4928 (t=+18.52)
+   b_hw(Dph_gap-1)    = -0.0313 (t=-0.74)
+   R2=0.768 DW=2.38 N=112
+=> b_hw = -0.0313 (t=-0.74); weak/insig (verbatim; ship OFF if BK moves)
+Wired host-only: + b_hw*(ph_gap(-1)-ph_gap(-2)) in ln_c_level (no c_hat belief change -> no h_pac regen).
