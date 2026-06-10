@@ -3362,69 +3362,88 @@ b3_ib       = 0.69;    // wp1044 Table 3.5.13 (overrides 0.3120; coef on Δdf ga
 // E-SAT: from OLS residuals on AU sample. PAC blocks: from L2 iterative-OLS.
 // Non-PAC: calibrated from wp1044 reference or AU OLS where available.
 shocks;
-    var eps_q;          stderr 0.5356;    // E-SAT IS curve OLS residual
-    var eps_i;          stderr 0.1105;    // E-SAT Taylor rule OLS residual
-    var eps_pi;         stderr 0.4867;    // E-SAT Phillips OLS residual
-    var eps_q_us;       stderr 1.1118;    // US output-gap AR(1) OLS residual (estimate_foreign_block)
-    var eps_pi_us;      stderr 0.2625;    // US inflation-gap OLS residual (estimate_foreign_block)
-    var eps_ibar;       stderr 0.01;
+// ============================ SHOCK-STD UNITS DOCTRINE (2026-06-11) =============================
+// Audit scale-finding resolution. The model is a TWO-CLASS system (classify_scale.m doctrine):
+//   PERCENT/q  : rates, inflation, price growth (i_*, pi_*, tp, spreads, dln_pcom) — display x1.
+//   FRACTION   : real-quantity log-deviations & growth deviations (yhat_*, q_m_gap, dln_c/ib/ih/
+//                x/m/g/n deviations, s_gap, ph_gap, ln_*-levels) — display x100.
+// The estimation layer (estimation_data.mat, the pac_blocks goldens, E-SAT) works in PERCENT
+// (x100 log-diffs/HP-gaps: data stds dln_c=1.78, yhat_au=1.04). Estimated residual stds entering
+// FRACTION-class equations are therefore converted /100 below (coefficients are scale-invariant
+// within blocks and unaffected). Without the conversion, 1-std eps_nmk moved yhat_au 40x the
+// 100bp-monetary peak and S2.0/NONMON had to normalize impulses to work around it.
+// CAVEAT (documented, out of scope here): cross-class couplings estimated percent-on-percent
+// (b2_c, kappa_pi, sigma_q, okun_coeff, a_c_PAYG, ...) are implicitly reinterpreted as
+// percent-rate -> fraction-quantity under this doctrine — i.e. ~100x stronger than their literal
+// OLS provenance. That reinterpretation IS the project's displayed/published transmission
+// (monetary -0.35% etc.) and all FX/trade calibrations were tuned in this world; re-estimating
+// the demand block natively in fraction units is the eventual clean-up (DEEP_AUDIT addendum).
+// Per-shock IRFs are shape-invariant to stds; this fixes STOCHASTIC moments/variance decomps.
+// ================================================================================================
+    // --- E-SAT core: eps_i/eps_pi are PERCENT-class (i_gap, pi_au). eps_q enters the LIVE
+    //     fraction-class demand bracket (yhat_nm :1810) AND the shadow belief — converted /100
+    //     (E-SAT residual 0.5356 was percent; the shadow now runs at live fraction scale,
+    //     consistent with the LIVE states the h_pac/pv literals read).
+    var eps_q;          stderr 0.005356;  // E-SAT IS residual 0.5356% -> fraction (/100)
+    var eps_i;          stderr 0.1105;    // E-SAT Taylor rule OLS residual (percent class)
+    var eps_pi;         stderr 0.4867;    // E-SAT Phillips OLS residual (percent class)
+    var eps_q_us;       stderr 0.011118;  // US output-gap AR residual 1.1118% -> fraction (/100; S2.0 doctrine eps_q_us target 0.01)
+    var eps_pi_us;      stderr 0.2625;    // US inflation-gap OLS residual (percent class)
+    var eps_ibar;       stderr 0.01;      // percent-class anchor drift (calibrated)
     var eps_pibar_au;   stderr 0.01;
     var eps_pibar_us;   stderr 0.01;
-    var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (AU WPI)
-    var eps_c;          stderr 1.8362;    // consumption L2 OLS residual
-    var eps_pQ_nm;      stderr 0.6975;    // P3.4 non-mining VA-price clone shock (inherits aggregate; inert)
-    var eps_ib_nm;      stderr 2.7211;    // P3.4 non-mining business-inv clone shock (inherits aggregate; inert)
-    var eps_n_nm;       stderr 0.4852;    // P3.4 non-mining employment clone shock (inherits aggregate; inert)
-    var eps_ih;         stderr 1.3938;    // housing inv L2 OLS residual
-    var eps_10y;        stderr 0.0656;    // term-structure OLS residual
-    var eps_tp;         stderr 0.05;
+    var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (percent class)
+    var eps_c;          stderr 0.018362;  // consumption L2 OLS residual 1.8362% -> fraction (/100)
+    var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent class)
+    var eps_ib_nm;      stderr 0.027211;  // business-inv L2 residual 2.7211% -> fraction (/100)
+    var eps_n_nm;       stderr 0.004852;  // employment L2 residual 0.4852% -> fraction (/100)
+    var eps_ih;         stderr 0.013938;  // housing-inv L2 residual 1.3938% -> fraction (/100)
+    var eps_10y;        stderr 0.0656;    // term-structure OLS residual (percent class)
+    var eps_tp;         stderr 0.05;      // (percent class, calibrated)
     var eps_COE;        stderr 0.1;
     var eps_LB_firms;   stderr 0.1;
     var eps_BBB;        stderr 0.1;
-    var eps_lev;        stderr 1.403;   // NFC leverage-gap AR(1) residual std (pp), AU OLS
-    var eps_s;          stderr 0.1;
-    var eps_wdr;        stderr 0.5;     // world-demand trend innovation (dl exports)
-    var eps_x;          stderr 1.0;     // total export shock (drives the dln_x ECM; resource/non-resource are a decomposition)
-    // eps_m removed: dln_m is now a composite of dln_m_ne + dln_m_e (no own shock)
-    var eps_m_ne;       stderr 1.0;
-    var eps_m_e;        stderr 3.0;      // energy imports are more volatile
-    var eps_pc;         stderr 0.5;
+    var eps_lev;        stderr 1.403;     // NFC leverage-gap AR residual (pp; self-contained reporting satellite)
+    var eps_s;          stderr 0.03;      // FX/RER shock: fraction class (s_gap). Was calibrated 0.1 (=10%/q!);
+                                          // set to ~AUD-TWI quarterly log-change innovation std ~3% (data anchor; calibrated)
+    var eps_wdr;        stderr 0.005;     // world-demand trend innovation 0.5% -> fraction (/100)
+    var eps_x;          stderr 0.01;      // export shock: was pp-minded 1.0 -> fraction (/100)
+    var eps_m_ne;       stderr 0.01;      // non-energy import shock -> fraction (/100)
+    var eps_m_e;        stderr 0.03;      // energy import shock (volatile) -> fraction (/100)
+    var eps_pc;         stderr 0.5;       // deflator inflations: percent class
     var eps_pib;        stderr 0.5;
     var eps_pih;        stderr 0.5;
     var eps_px;         stderr 0.5;
-    // eps_pm removed: pi_m is now a composite of pi_m_ne + pi_m_e (no own shock)
     var eps_pm_ne;      stderr 0.5;
-    var eps_pm_e;       stderr 2.0;      // energy import prices are volatile
-    var eps_g;          stderr 0.3;
-    var eps_pg;         stderr 0.5;
-    var eps_tfp_LR;     stderr 0.01;
-    var eps_pcom;       stderr 3.0;
-    var eps_q_m;        stderr 0.0255;   // AUDIT L8 (2026-06-11): OLS residual std from results_mining_supply.txt [1] (decimal-log gap units, matching the transplanted scale-invariant law; the old 0.03 calibration was unknowingly at the right scale)
-    var eps_ib_m;       stderr 0.0776;   // AUDIT L8 (2026-06-11): OLS residual std 7.7558pp (results_mining_investment_ecm.txt) at the model's working fraction scale (/100 — see the scale-convention finding in DEEP_AUDIT addendum; the old 0.08 calibration was unknowingly at this scale)
-    var eps_y_nmk;      stderr 0.05;     // P3.2 non-market public potential-growth trend innovation (calibrated, small)
-    var eps_pdw;        stderr 0.365;    // D1 dwelling-services (rent) deflator shock (HFCE resid std %/q; report-only deflator)
-    var eps_q_dw;       stderr 0.239;    // P4.3a dwelling util-gap shock (AU OLS resid, estimate_dwelling_supply.py)
-    var eps_nmk;        stderr 0.824;    // P4.3b non-market util-gap shock (AU OLS resid, estimate_nmk_gap.py)
-    var eps_iv;         stderr 0.4830;   // ECB-MC B1 inventories/stockbuilding shock (AU OLS resid, estimate_inventories_ecm.py; pp of GDP)
-    var eps_lh;         stderr 0.1;
-    var eps_ph;         stderr 1.6499;   // ECB-MC C1 house-price ECM resid std (estimate_houseprice_ecm.py; was calibrated 0.5)
-    // Round 4-8 (2026-05-20):
-    var eps_pop_bar;    stderr 0.05;
-    var eps_ibar_us;    stderr 0.01;
-    var eps_i_us;       stderr 0.15;
-    var eps_tau_GST;    stderr 0.10;
-    var eps_tau_PAYG;   stderr 0.20;
-    var eps_tau_CIT;    stderr 0.30;
-    var eps_DSR;        stderr 0.5745;   // DSR-gap AR(1) residual std (pp), AU OLS
+    var eps_pm_e;       stderr 2.0;       // energy import prices are volatile (percent class)
+    var eps_g;          stderr 0.003;     // govt-spending growth shock: was pp-minded 0.3 -> fraction (/100)
+    var eps_pg;         stderr 0.5;       // (percent class)
+    var eps_tfp_LR;     stderr 0.001;     // permanent TFP level innovation: fraction class (was 0.01 = 1%/q permanent — pp-minded)
+    var eps_pcom;       stderr 3.0;       // commodity-price growth (percent class; ~3%/q data std)
+    var eps_q_m;        stderr 0.0255;    // mining util-gap residual (results_mining_supply [1]; decimal-log = FRACTION — already correct)
+    var eps_ib_m;       stderr 0.0776;    // mining-inv residual 7.7558pp -> fraction (results_mining_investment_ecm)
+    var eps_y_nmk;      stderr 0.0005;    // non-market potential-growth innovation: was pp-minded 0.05 -> fraction (/100)
+    var eps_pdw;        stderr 0.365;     // dwelling rent-deflator shock (percent class, %/q)
+    var eps_q_dw;       stderr 0.00239;   // dwelling util-gap residual 0.239pp -> fraction (/100; estimate_dwelling_supply)
+    var eps_nmk;        stderr 0.00824;   // non-market util-gap residual 0.824pp -> fraction (/100; estimate_nmk_gap)
+    var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)
+    var eps_lh;         stderr 0.1;       // lending rate (percent class)
+    var eps_ph;         stderr 0.016499;  // house-price residual 1.6499pp -> fraction (/100; keeps the pp-estimated
+                                          // b_ph_ih/lambda_ph couplings internally consistent at fraction scale)
+    var eps_pop_bar;    stderr 0.0005;    // population trend growth: was pp-minded 0.05 -> fraction (/100)
+    var eps_ibar_us;    stderr 0.01;      // (percent class)
+    var eps_i_us;       stderr 0.15;      // US policy rate (percent class)
+    var eps_tau_GST;    stderr 0.001;     // tax-rate gaps feed c_hat (fraction class) -> /100 from the pp-minded 0.10/0.20/0.30
+    var eps_tau_PAYG;   stderr 0.002;
+    var eps_tau_CIT;    stderr 0.003;
+    var eps_DSR;        stderr 0.5745;    // DSR-gap AR residual (pp; self-contained reporting satellite)
     var eps_BLR;        stderr 0.05;
     var eps_MAPI;       stderr 0.50;
     var eps_MAPU;       stderr 0.30;
-    var eps_wtH;        stderr 0.012;  // Round 1.2: household wage+transfer income shock
-    // Phase L1.3a: random-walk innovation for HP-filtered trend GDP growth.
-    var eps_dy_bar;     stderr 0.05;
-    // P-C (FR-BDF pricing port): PERMANENT FX / foreign-price innovations (inert until P-B/P-D wire them).
-    var eps_pcm_f;      stderr 1.0;
-    var eps_e_perm;     stderr 1.0;
+    var eps_wtH;        stderr 0.012;     // household wage+transfer income gap (fraction class — already correct: 1.2%)
+    var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap: estimation std 0.16% -> fraction-consistent small (was 0.05 pp-minded)
+    var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent class; inert until P-B/P-D)
+    var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level is fraction class (accumulates ds_gap) -> was 1.0 (=100%!)
 end;
 
 // Stable-HYBRID-dl (REGIME=1/2 with a per-object VAR demote, e.g. O2 = -DPVMODE_iuip=0 -DPVMODE_i=0

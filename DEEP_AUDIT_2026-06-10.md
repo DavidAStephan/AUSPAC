@@ -40,7 +40,34 @@
 >   is 1.278); 47 dead h_pac params deleted + 58 shadowed duplicate assignments removed (the H1
 >   pattern); stale psi_dw/w_ib_m comments fixed; F5 m=1 note extended to all four MCE recursions.
 >
-> ## ⚠ NEW FINDING (2026-06-11, OPEN — needs a user decision): internal scale convention
+> ## ✅ SCALE-CONVENTION FINDING RESOLVED (2026-06-11, second pass) — shock stds set properly
+> **Diagnosis confirmed and sharpened.** The model is a deliberate TWO-CLASS system (per the repo's own
+> `classify_scale.m` + S2.0 doctrine): real-quantity deviations are FRACTION-scale (display ×100),
+> nominal rates/inflation are PERCENT/q (display ×1). The estimation layer is uniformly PERCENT
+> (`estimation_data.mat`: dln_c std 1.78, yhat_au std 1.04 — matching pp data), so every estimated
+> residual std transplanted into a FRACTION-class equation was ×100 too large — exactly why 1-std
+> eps_nmk moved yhat_au 40× the monetary peak and S2.0 had to normalize NONMON impulses to absolute
+> sizes as a workaround. **Fix (shocks block fully rewritten with per-line provenance): /100 on all
+> percent-estimated stds in fraction slots** — eps_q, eps_q_us, eps_c, eps_ib_nm, eps_n_nm, eps_ih,
+> eps_nmk, eps_q_dw, eps_iv, eps_ph, eps_x/m_ne/m_e, eps_g, eps_wdr, eps_y_nmk, eps_pop_bar,
+> eps_dy_bar, eps_tfp_LR, eps_tau_*, eps_e_perm; eps_s set to the AUD-TWI data anchor (0.03).
+> Percent-class (nominal) stds unchanged; mining pair (0.0255/0.0776) confirmed correct.
+> **Validation:** new `check_moments.m` diagnostic (the moments test the stochastic structure never
+> had): simulated vs data stds now O(1) — yhat_au 1.40, dln_c 1.32, pi_au 1.30, yhat_us 1.00,
+> pi_w 0.61. IRFs and all gates bit-identical (stds are IRF-shape-invariant).
+> **Remaining, DISCLOSED (per-shock variance decomposition; ratified-IRF couplings NOT rescaled):**
+> (i) dln_ib sim-std ~5× data — eps_pcom propagating through the PERCENT-internal mining ECM into
+> the fraction composite (the same hot seam that produces the validated commodity IRF; fixing the
+> moment would rescale the ratified commodity transmission ×100); (ii) s_gap ~4× — percent-class
+> nominal states entering the FX equation at the ratified alpha_s_uip/alpha_s_pi; (iii) i_au ~3× —
+> eps_i 0.1105 with λ=0.9576 smoothing (estimated; weak endogenous rule feedback); (iv) i_10y 0.26× —
+> tamed beliefs suppress long-rate variance. The cross-class coefficient reinterpretation (b2_c,
+> kappa_pi, sigma_q estimated percent-on-percent, applied percent→fraction = ×100 stronger than
+> their literal OLS provenance) is the project's displayed/published transmission and is now
+> explicitly documented in the shocks-block header; re-estimating the demand block natively in
+> fraction units is the eventual clean-up.
+>
+> ## ~~⚠ ORIGINAL FINDING TEXT (superseded by the resolution above)~~: internal scale convention
 > A raw-units probe (batch C) shows the model's gap/growth deviations operate at a scale where the
 > 100bp-monetary `yhat_au` response is 0.0035 raw units, while the PP-units ESTIMATED shock stds were
 > transplanted unscaled: 1-std `eps_nmk` (0.824) moves `yhat_au` **40× the monetary peak**; `eps_q_dw`
