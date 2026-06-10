@@ -3262,14 +3262,18 @@ a_yh_u       = -0.07;    // AU smoother (s.e. 0.003); was -0.2
 // Synced to belief aux_consumption.mod var_c; h_pac_c regenerated. b0_c=0.2307 (strong, t=2.98) kept.
 rho_c_aux    =  0.581;   // posterior 90% CI [0.484, 0.679]; was 0.6
 a_c_y        =  0.419;   // dl REGIME=0: UNIT permanent-income/output elasticity restored (=1-rho_c_aux; broke hybrid edim 5->7, BK-safe backward)
-a_c_i        = -0.48;   // EXPERIMENT: FR-BDF anchor (alpha1=-1.15/q-decimal => LR -0.29%/100bp; was -4.3)     // target real-rate semi-elasticity, DISPLAY SPACE (x100 of the percent-world
+a_c_i        = -0.48;   // ADOPTED 2026-06-11 (user-ratified): FR-BDF theory anchor (wp1044 alpha1=-1.15
+                        // per quarterly-decimal rate => LR -0.29%/100bp). Supersedes the accidental-x100
+                        // effective -4.3 (9x anchor). Whole-model monetary trough moves -0.35% -> -0.18%,
+                        // landing AT FR-BDF's own benchmark (-0.21%/100bp, wp1044 p.95); moments improve
+                        // (dln_c sim/data 1.32->1.08). h_pac_c regenerated under the mirrored belief.     // target real-rate semi-elasticity, DISPLAY SPACE (x100 of the percent-world
                          // posterior -0.043; /100 now explicit in the equation — bit-identical). LR loading
                          // a_c_i/(1-rho_c_aux) = -10.3 => -2.6% consumption target per 100bp(ann) permanent
                          // rate gap, vs FR-BDF alpha1=-1.15 (~-0.29%/100bp): ~9x the FR-BDF anchor on the
                          // LR thought experiment (realized IRFs are consensus because i_gap mean-reverts).
                          // CALIBRATION-BY-ACCIDENT made explicit; re-tuning = re-opening the ratified
                          // monetary transmission (user decision). a_c_i = -a_c_pi (real rate).
-a_c_pi       =  0.48;   // EXPERIMENT: pair of a_c_i (real rate)     // display space (see a_c_i); a_c_i=-a_c_pi => user cost = real rate (i_gap-pi_au_gap)/100
+a_c_pi       =  0.48;   // pair of a_c_i (user cost = real rate (i_gap-pi_au_gap)/100); ADOPTED 2026-06-11     // display space (see a_c_i); a_c_i=-a_c_pi => user cost = real rate (i_gap-pi_au_gap)/100
 a_c_u        =  0.0;     // dl: drop reduced-form unemployment loading from target (was -0.036)
 a_c_yh       =  0.10;    // dl: permanent-income elasticity — CALIBRATED to AU-identified (ECB-Base unit 0.419 breaks BK edim 5->7)
 
