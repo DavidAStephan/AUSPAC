@@ -64,8 +64,21 @@
 > tamed beliefs suppress long-rate variance. The cross-class coefficient reinterpretation (b2_c,
 > kappa_pi, sigma_q estimated percent-on-percent, applied percent→fraction = ×100 stronger than
 > their literal OLS provenance) is the project's displayed/published transmission and is now
-> explicitly documented in the shocks-block header; re-estimating the demand block natively in
-> fraction units is the eventual clean-up.
+> explicitly documented in the shocks-block header.
+>
+> ## ✅ CROSS-CLASS FOLLOW-UP RESOLVED (2026-06-11, third pass) — dimensional-honesty pass
+> **Re-estimation judged NOT worth it, with evidence:** the L2 vintage had already run the FR-BDF
+> β₃-form regression (impact Δr_LH) and got −0.0071 vs wp1044's −1.07 — single-equation rate
+> sensitivities are attenuation-biased to ~zero on AU data (rates rise in booms), so a native-units
+> re-estimation can only deliver honest-but-dead transmission. Instead, the accidental-×100
+> mechanism was made EXPLICIT and bit-identical: the live percent→fraction couplings now carry
+> an explicit /100 conversion with display-space coefficients declared as theory-anchored
+> CALIBRATIONS — `b2_c = −0.71` (vs FR-BDF anchor −1.07 ✓; provenance note records both the
+> attenuated OLS and the regressor-form mismatch), `a_c_i/a_c_pi = ∓4.3` (LR ≈ −2.6%/100bp vs
+> FR-BDF −0.29% — the ~9× flagged; re-tuning = re-opening the ratified monetary transmission,
+> a user decision), `rKB_hat` documented as approximately-correct CES by scale coincidence
+> (loading 0.289 vs honest 1/uc_ss = 0.39). All 3 regime gates bit-identical
+> (−0.3507%/−0.3863%); the tau-channel seam was already healed by the eps_tau conversion.
 >
 > ## ~~⚠ ORIGINAL FINDING TEXT (superseded by the resolution above)~~: internal scale convention
 > A raw-units probe (batch C) shows the model's gap/growth deviations operate at a scale where the

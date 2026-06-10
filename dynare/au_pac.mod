@@ -1611,7 +1611,7 @@ model;
 	// path is loaded only by au_pac_bayesian.mod via varobs).
 	// wp1044 Eq 35: α₁·PV(r_LH gap) + b_di_c·di_gap entered the SR PAC equation.
 	// Both pv_r_lh_gap and b_di_c·di_gap were orphan-defined; now wired in.
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+i_gap(-1)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;   // PHASE 2 coupling 1: terms-of-trade income effect (AU OLS lambda_toti=0.00957, t=1.23 insig; verbatim)
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;   // PHASE 2 coupling 1: terms-of-trade income effect (AU OLS lambda_toti=0.00957, t=1.23 insig; verbatim)
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -1625,7 +1625,11 @@ model;
 	// stand-in for FR-BDF's debt-stabilising transfer rule (wp1044 p.74/p.98: their stricter rule
 	// crowds consumption OUT on impact). It also exactly CLOSES the phi_g->ln_QN_g->c_hat loop:
 	// the G-driven parts of ln_QN and ln_QN_g cancel inside c_hat.
-	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN(-1)-ln_QN_g(-1))*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
+	// DIMENSIONAL-HONESTY PASS (2026-06-11, behavior bit-identical): i_gap/pi_au_gap are PERCENT-class,
+	// c_hat is FRACTION-class — the conversion is now EXPLICIT (rate/100) and a_c_i/a_c_pi are declared
+	// in display space. The old form applied the percent-world Bayesian posterior (-0.043) "hot" to
+	// fraction targets — an accidental x100 that WAS the model's main consumption-rate channel.
+	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
 
 	// P3.6: aggregate business-inv PAC RETIRED -> composite of non-mining clone + mining inv.
 
@@ -1651,6 +1655,11 @@ model;
 	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
+	// DIMENSIONAL NOTE (2026-06-11): i_gap (percent) -> rKB_hat read as a fraction-class log-user-cost
+	// deviation by ib_hat (sigma_nm*rKB_hat against fraction ln_QN_nm). This "hot" seam is APPROXIMATELY
+	// the correct CES algebra by coincidence of scale: the honest form is sigma_nm*dln(uc) =
+	// sigma_nm*(i_gap/uc_ss) with uc_ss ~ 2.55 %/q, i.e. loading 1/2.55 = 0.39; the estimated LR loading
+	// a_rKB_i/(1-rho_rKB_aux) = 0.242/0.838 = 0.289 — within ~25%. Left as estimated; documented.
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
 
 	[blockname='',name='pac_expectation_pac_ih']
@@ -3142,7 +3151,14 @@ b2_pQ       = -0.0760;  // yhat_au contemp (L2 OLS; wp1044: 0.09; AU wrong-signe
 // --- Consumption PAC (L2 OLS re-run 2026-05-28, wp1044 Eq 35, N=103, R²=0.81) ---
 b0_c        = 0.2307;   // ECM speed on c*-c (L2 OLS reproducible re-run 2026-05-31; was 0.2661 pre-SA-data-layer; wp1044: 0.29 — still broadly in line)
 b1_c        = 0.0100;   // Δc lag (L2 OLS, hit clamp; wp1044: 0.17) — unchanged
-b2_c        = -0.0071;  // impact Δr_LH (L2 OLS β₃; was -0.0137; wp1044: -1.07)
+b2_c        = -0.71;    // SR rate semi-elasticity, DISPLAY SPACE (x100 of the L2 OLS -0.0071 it
+                        // bit-identically replaces — see the /100 in the equation). HONEST PROVENANCE:
+                        // the L2 estimate was the FR-BDF beta3 form (impact Δr_LH) and came out -0.0071
+                        // (attenuated ~150x below wp1044's -1.07 — single-equation rate sensitivities
+                        // are unidentified on AU data; rates rise in booms). The model RETAINS the
+                        // accidental-x100 effective value -0.71 as a CALIBRATION: it sits right at the
+                        // FR-BDF anchor (-1.07) and carries the validated monetary IRF. NB the live
+                        // regressor is the i_gap LEVEL, not the Δr_LH the L2 regression used.
 b3_c        =  0.0265;  // HtM level-diff (L2 OLS β₂; was -0.0005; wp1044: 0.32; AU not identified)
 
 // --- BI PAC (wp1044 Table 3.5.13, Option 1 — unchanged) ---
@@ -3246,8 +3262,14 @@ a_yh_u       = -0.07;    // AU smoother (s.e. 0.003); was -0.2
 // Synced to belief aux_consumption.mod var_c; h_pac_c regenerated. b0_c=0.2307 (strong, t=2.98) kept.
 rho_c_aux    =  0.581;   // posterior 90% CI [0.484, 0.679]; was 0.6
 a_c_y        =  0.419;   // dl REGIME=0: UNIT permanent-income/output elasticity restored (=1-rho_c_aux; broke hybrid edim 5->7, BK-safe backward)
-a_c_i        = -0.043;   // dl: real-rate user cost (identified rate sensitivity kept; a_c_i=-a_c_pi)
-a_c_pi       =  0.043;   // dl: +real rate (a_c_i=-a_c_pi => user cost = real rate i_gap-pi_au_gap; was 0.010)
+a_c_i        = -4.3;     // target real-rate semi-elasticity, DISPLAY SPACE (x100 of the percent-world
+                         // posterior -0.043; /100 now explicit in the equation — bit-identical). LR loading
+                         // a_c_i/(1-rho_c_aux) = -10.3 => -2.6% consumption target per 100bp(ann) permanent
+                         // rate gap, vs FR-BDF alpha1=-1.15 (~-0.29%/100bp): ~9x the FR-BDF anchor on the
+                         // LR thought experiment (realized IRFs are consensus because i_gap mean-reverts).
+                         // CALIBRATION-BY-ACCIDENT made explicit; re-tuning = re-opening the ratified
+                         // monetary transmission (user decision). a_c_i = -a_c_pi (real rate).
+a_c_pi       =  4.3;     // display space (see a_c_i); a_c_i=-a_c_pi => user cost = real rate (i_gap-pi_au_gap)/100
 a_c_u        =  0.0;     // dl: drop reduced-form unemployment loading from target (was -0.036)
 a_c_yh       =  0.10;    // dl: permanent-income elasticity — CALIBRATED to AU-identified (ECB-Base unit 0.419 breaks BK edim 5->7)
 
