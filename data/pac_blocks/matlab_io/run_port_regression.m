@@ -29,6 +29,10 @@ if nargin < 1 || isempty(names)
         'mining_employment'
         'nmk_employment'
         'nmk_gap'
+        'houseinv_deflator_ecm'
+        'houseprice_ecm'
+        'housing_investment_structural'
+        'dwelling_supply'
         };
 end
 if ischar(names), names = {names}; end
