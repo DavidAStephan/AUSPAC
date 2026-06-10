@@ -7,11 +7,16 @@ dynare au_pac.mod;
 irfs = oo_.irfs;
 save('saved_irfs_hybrid_writeback.mat', 'irfs');
 
+% class-aware DISPLAY scaling (2026-06-11, = extract_var_table72 convention): rate/inflation vars
+% (pi_*, i_*) are PERCENT/q (x1); quantity levels/gaps/growths are FRACTION (x100).
+isPercent = @(v) startsWith(v,'pi') || startsWith(v,'i_');
+dispscl   = @(v) 100 - 99*isPercent(v);
+
 % ---- peaks ----
 fid = fopen('paper_irf_peaks.txt', 'w');
 pk_shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp'};  % eps_pQ retired in P3.6 step2 -> clone eps_pQ_nm is the live cost-push
 pk_lbl = {'100bp monetary','1pp foreign demand','10pct commodity','1pp cost-push','1pp govt','100bp term premium'};
-pk_targets = [0.25, 1.0, 10.0, 1.0, 1.0, 0.25];
+pk_targets = [0.25, 0.01, 10.0, 1.0, 0.01, 0.25];   % DOCTRINE-HONEST scales (2026-06-11): eps_q_us/eps_g are FRACTION-class => 1pp = 0.01 (the old 1.0 was a 100x impulse); eps_pcom/eps_pQ_nm/eps_i/eps_tp are percent-class, unchanged
 pk_vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','dln_n','s_gap','i_10y','piQ','pi_w','pi_c'};
 for s = 1:length(pk_shocks)
     idx = find(strcmp(M_.exo_names, pk_shocks{s}));
@@ -21,7 +26,7 @@ for s = 1:length(pk_shocks)
     for k = 1:length(pk_vars)
         fn = [pk_vars{k} '_' pk_shocks{s}];
         if isfield(irfs, fn)
-            x = irfs.(fn)*scale;
+            x = irfs.(fn)*scale*dispscl(pk_vars{k});
             [mn, qi] = min(x(1:min(40,length(x)))); [mx, qm] = max(x(1:min(40,length(x))));
             if abs(mn) > abs(mx), fprintf(fid, '  %-12s  %+.4f%%  Q%d\n', pk_vars{k}, mn, qi);
             else, fprintf(fid, '  %-12s  %+.4f%%  Q%d\n', pk_vars{k}, mx, qm); end
@@ -32,9 +37,9 @@ fclose(fid); fprintf('Wrote paper_irf_peaks.txt\n');
 
 % ---- charts ----
 art_dir = 'paper_artifacts';
-shocks = {'eps_i','100bp monetary tightening',0.25;'eps_q_us','1pp foreign demand',1.0; ...
+shocks = {'eps_i','100bp monetary tightening',0.25;'eps_q_us','1pp foreign demand',0.01; ...
     'eps_pcom','10% commodity price',10.0;'eps_pQ_nm','1pp cost-push',1.0; ...
-    'eps_g','1pp govt spending',1.0;'eps_tp','100bp term premium',0.25};
+    'eps_g','1pp govt spending growth',0.01;'eps_tp','100bp term premium',0.25};   % doctrine-honest scales 2026-06-11
 panel_vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','s_gap','i_10y','piQ','pi_w','pi_c','dln_n'};
 panel_lbl  = {'ln Q (real GDP)','Output gap','CPI inflation','\Delta ln C','\Delta ln I_B','\Delta ln I_H','s gap (AUD)','10Y yield','\pi_Q (VA price)','\pi_w (wages)','\pi_c (CPI deflator)','\Delta ln N'};
 for s = 1:size(shocks,1)
@@ -44,12 +49,13 @@ for s = 1:size(shocks,1)
     for v=1:min(12,length(panel_vars))
         subplot(3,4,v); fn=[panel_vars{v} '_' shock];
         if isfield(irfs,fn)
-            x=irfs.(fn)(1:min(40,length(irfs.(fn))))*scale;
+            x=irfs.(fn)(1:min(40,length(irfs.(fn))))*scale*dispscl(panel_vars{v});
             plot(0:length(x)-1,x,'b-','LineWidth',1.3); hold on; yline(0,'k:');
-            grid on; title(panel_lbl{v},'FontSize',9); xlabel('Q'); ylabel('%');
+            grid on; title(panel_lbl{v},'FontSize',9); xlabel('Q');
+            if isPercent(panel_vars{v}), ylabel('%/q'); else, ylabel('%'); end
         end
     end
-    sgtitle(sprintf('AU-PAC IRFs — %s (Phase L2 OLS audit)',lbl),'FontSize',11);
+    sgtitle(sprintf('AU-PAC IRFs — %s (production VAR, post-audit 2026-06-11)',lbl),'FontSize',11);
     saveas(fh,fullfile(art_dir,sprintf('irf_%s_v3.png',shock))); close(fh);
     fprintf('  wrote irf_%s_v3.png\n',shock);
 end
@@ -58,7 +64,7 @@ for s=1:size(shocks,1)
     shock=shocks{s,1}; target=shocks{s,3};
     idx=find(strcmp(M_.exo_names,shock)); if isempty(idx), continue; end; scale=target/sqrt(M_.Sigma_e(idx,idx));
     fn=['yhat_au_' shock];
-    if isfield(irfs,fn), x=irfs.(fn)(1:min(40,length(irfs.(fn))))*scale;
+    if isfield(irfs,fn), x=irfs.(fn)(1:min(40,length(irfs.(fn))))*scale*100;   % yhat_au fraction -> %
         plot(0:length(x)-1,x,'LineWidth',1.3,'Color',colors(s,:)); hold on; end
 end
 yline(0,'k:'); grid on; legend(shocks(:,2),'Location','best','FontSize',8);
