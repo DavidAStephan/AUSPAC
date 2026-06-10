@@ -1,5 +1,23 @@
 # Deep audit — AUSPAC vs ECB-MC / ECB-(RE)BASE / FR-BDF-update · 2026-06-10
 
+> ## ✅ ALL THREE HIGH CLUSTERS REMEDIATED (same day)
+> - **H3 → `9e854c6`**: REGIME-0 SS branches collapsed to BGP values (36 violations → 0; the Phase-0
+>   residual-gate hit was a confirmed true positive); both gates rebuilt (static-residual assert at
+>   `oo_.dr.ys`, tol 1e-6 = machine precision post-H1; windowed reversion; nfa convergence test;
+>   exception no longer swallowed). IRFs bit-identical in all 3 regimes.
+> - **H1 → `846574f`**: all 93 h_pac params + 5 pv literals regenerated from generators synced to
+>   production speeds with the belief vintage (λ_i=0.1, psi_qm=0) made explicit and reproducible
+>   (`aux/regen_hpac.m` + `aux/patch_hpac.py`, idempotent); pv literals now SS-exact (deviation form);
+>   false "BIT-IDENTICAL" comments replaced. Monetary trough −0.3646% → −0.3503%. During the work the
+>   new gate caught a splice-truncation bug (max|eig|=6.27) — the hardened gates already paid for themselves.
+> - **H2 → `491e41f`**: own-production G routed into non-market potential (θ_g_nmk = w_nm_g·w_g/w_qn_nmk);
+>   expenditure identity restored (GDP +1.57% for the +6.7%-G experiment vs +0.03% before); c_hat
+>   permanent-income base netted of the tax-financed slice (`ln_QN − ln_QN_g`, the balanced-budget
+>   stand-in for FR-BDF's transfer rule) — without netting the gap breached the NONMON band (+4.85%).
+>   All gates incl. NONMON pass; monetary IRF Δ ≈ 0.0003pp.
+>
+> MED/LOW findings remain open (M1–M9 + L-list below).
+
 **Scope:** `dynare/au_pac.mod` (production VAR regime + O2 hybrid), the expectations machinery (`dynare/aux/*`, frozen `h_pac`/PV weights, `data/pac_helpers/*`), the gates (`check_bk.m`, `check_bk_var.m`), `levels_ss.m`, and parameter provenance vs `data/pac_blocks/results_*.txt`.
 **References:** `references/ecb-mc.pdf` (WP 3119), `references/ecb-re-base.pdf` (WP 2965), `references/FR-BDF-update.pdf` (BdF WP 1044, 2026), `references/wp736.pdf`.
 **Method:** five parallel audit passes (2 paper-spec extractions + 3 model audits), all load-bearing findings independently re-verified line-by-line; the h_pac claims were verified by live regeneration under Dynare 7.0's own `pac.update.expectation` (frozen vectors reproduce ONLY under `lambda_i=0.1`, `psi_qm=0.0199`, max|diff| 4.9e-17).
