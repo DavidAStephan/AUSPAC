@@ -2870,11 +2870,9 @@ steady_state_model;
 
     // Production function (Section 4.3)
     dln_k        = 0;         // zero capital growth at SS (gap model; Fix-C, dln_ib-g_ib forcing -> 0)
-@#if REGIME == 0
-    dln_y_star   = 0;         // zero potential output growth at SS (gap model)
-@#else
-    dln_y_star   = g_y;       // dl/BGP: aggregate potential grows at g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_y_star   = g_y;       // BGP: potential grows at g_y in ALL regimes — the dl conversion hard-coded
+                              // g_y into the equation, so the old REGIME=0 "=0" branch violated it (static
+                              // resid +0.75; the retired Phase-0 residual gate was a TRUE positive). 2026-06-10.
     dln_tfp      = 0;         // zero TFP growth at SS
     ln_tfp_LR    = 0;         // FR-BDF Ē_t residual at baseline (gap model)
     ln_tfp       = 0;         // smoothed TFP level converges to ln_tfp_LR = 0 at SS
@@ -2893,32 +2891,18 @@ steady_state_model;
     pi_w_gap     = 0;         // Phase U: SS deviation of pi_w from pibar_au
 
     // Employment PAC
-@#if REGIME == 0
-    dln_n          = 0;       // zero employment growth in stationary model
-@#else
-    dln_n          = g_pop;   // dl/BGP: employment grows at g_pop (output g_y, productivity g_prod netted)
-@#endif
+    dln_n          = g_pop;   // BGP (all regimes): employment grows at g_pop (eq forces it; SS-fix 2026-06-10)
     dln_n_star     = 0;
     dln_n_star_bar = 0;
     n_gap          = 0;
-@#if REGIME == 0
-    dln_n_1        = 0;
-    dln_n_2        = 0;
-    dln_n_3        = 0;
-@#else
-    dln_n_1        = g_pop;   // dl/BGP: lag-of-dln_n siblings at the employment drift
+    dln_n_1        = g_pop;   // lag-of-dln_n siblings at the employment drift (all regimes)
     dln_n_2        = g_pop;
     dln_n_3        = g_pop;
-@#endif
 
     // Household consumption PAC
     pv_yh          = 0;       // permanent income PV = 0 at SS (gap model)
     pv_r_lh_gap    = 0;       // real lending rate PV = 0 at SS (audit #26, FR-BDF eq 61)
-@#if REGIME == 0
-    dln_c          = 0;       // zero consumption growth in stationary model
-@#else
-    dln_c          = g_c;     // dl/BGP: consumption grows at g_c=g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_c          = g_c;     // BGP (all regimes): consumption grows at g_c=g_y (eq forces it; SS-fix 2026-06-10)
     dln_c_star     = 0;
     dln_c_star_bar = 0;
     c_gap          = 0;
@@ -2928,34 +2912,18 @@ steady_state_model;
     dln_uc_k       = 0;            // user cost constant at SS
 
     // Business investment PAC
-@#if REGIME == 0
-    dln_ib         = 0;       // zero investment growth in stationary model
-@#else
-    dln_ib         = g_ib;    // dl/BGP: business investment grows at g_ib=g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_ib         = g_ib;    // BGP (all regimes): business investment grows at g_ib=g_y (SS-fix 2026-06-10)
     dln_ib_star    = 0;
     dln_ib_star_bar = 0;
     ib_gap         = 0;
-@#if REGIME == 0
-    dln_ib_1       = 0;
-@#else
-    dln_ib_1       = g_ib;   // dl/BGP: lag-of-dln_ib at the investment drift
-@#endif
+    dln_ib_1       = g_ib;   // lag-of-dln_ib at the investment drift (all regimes)
 
     // Household investment PAC
-@#if REGIME == 0
-    dln_ih         = 0;       // zero housing investment growth in stationary model
-@#else
-    dln_ih         = g_ih;    // dl/BGP: housing investment grows at g_ih=g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_ih         = g_ih;    // BGP (all regimes): housing investment grows at g_ih=g_y (SS-fix 2026-06-10)
     dln_ih_star    = 0;
     dln_ih_star_bar = 0;
     ih_gap         = 0;
-@#if REGIME == 0
-    dln_ih_1       = 0;
-@#else
-    dln_ih_1       = g_ih;   // dl/BGP: lag-of-dln_ih at the housing-investment drift
-@#endif
+    dln_ih_1       = g_ih;   // lag-of-dln_ih at the housing-investment drift (all regimes)
 
     // Financial block
     tp             = tp_ss;                         // term premium at SS
@@ -2980,11 +2948,7 @@ steady_state_model;
     ln_wdr         = 0;
     dln_wdr        = g_world;
     x_gap          = 0;
-@#if REGIME == 0
-    dln_m          = 0;       // zero import growth in stationary model
-@#else
-    dln_m          = g_m;     // dl/BGP: imports grow at g_m=g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_m          = g_m;     // BGP (all regimes): imports grow at g_m=g_y (eq forces it; SS-fix 2026-06-10)
     ln_m_level     = 0;
 
     // Demand deflators: all converge to pi_ss_au at SS
@@ -2998,11 +2962,7 @@ steady_state_model;
     dln_pcom       = 0;       // zero commodity price growth at SS
 
     // Government
-@#if REGIME == 0
-    dln_g          = 0;       // zero government spending growth in stationary model
-@#else
-    dln_g          = g_g;     // dl/BGP: govt spending grows at g_g=g_y (REGIME=1/2 consistent SS)
-@#endif
+    dln_g          = g_g;     // BGP (all regimes): govt spending grows at g_g=g_y (eq forces it; SS-fix 2026-06-10)
     pi_g           = pi_ss_au;
 
     // GDP identity
@@ -3100,17 +3060,10 @@ steady_state_model;
     ln_QN          = 0;
     ln_Q           = 0;
     // PHASE 1a sector potential-output reporting aggregates
-@#if REGIME == 0
-    dln_y_star_m   = 0;       // gap model: all sector potential growths SS=0
-    dln_y_star_nm  = 0;
-    dln_y_star_nmk = 0;
-    dln_y_star_dw  = 0;
-@#else
-    dln_y_star_m   = g_y;     // dl/BGP: each sector potential grows at g_y (Harrod-neutral; REGIME=1/2 consistent SS)
+    dln_y_star_m   = g_y;     // BGP (all regimes): each sector potential grows at g_y (Harrod-neutral; SS-fix 2026-06-10)
     dln_y_star_nm  = g_y;
     dln_y_star_nmk = g_y;
     dln_y_star_dw  = g_y;
-@#endif
     ln_QN_m        = 0;
     ln_QN_nm       = 0;
     ln_QN_nmk      = 0;

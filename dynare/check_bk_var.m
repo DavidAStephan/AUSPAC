@@ -17,13 +17,23 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph
 
 n  = M_.endo_nbr; ne = M_.exo_nbr;
-ss = zeros(n,1);
-if isfield(oo_,'steady_state') && numel(oo_.steady_state)==n, ss = oo_.steady_state(:); end
-maxss = max(abs(ss));
 
-% --- linearised dynamic Jacobian at SS (sparse 7.0 API) ---
-yy0 = repmat(ss,3,1); x0 = zeros(1,ne);
-g1  = full(au_pac.dynamic_g1(yy0, x0, M_.params, ss, ...
+% --- steady state: oo_.dr.ys is the SS the solver actually used (oo_.steady_state is
+% NEVER populated by stoch_simul — the old gate read it, got the driver's zeros vector,
+% and the "max|steady_state| = 0" check could not fail; audit H3 2026-06-10). The real
+% test is the STATIC RESIDUAL at dr.ys: the model equations must hold there. ---
+ys = oo_.dr.ys;
+res_stat = au_pac.static_resid(ys, zeros(ne,1), M_.params);
+maxres = max(abs(res_stat));
+% tol 1e-3 (not 1e-8): the frozen pv_* VAR literals reference raw inflation levels
+% (piQ/pi_m, SS=0.625) instead of deviations, leaking <= 5.8e-4. TIGHTEN to 1e-6 once
+% the H1 h_pac/pv regen rewrites the literals in deviation form.
+ss_ok = maxres < 1e-3;
+
+% --- linearised dynamic Jacobian at the true SS (sparse 7.0 API; for an exactly linear
+% model the Jacobian is point-independent, but evaluate at dr.ys for correctness) ---
+yy0 = repmat(ys,3,1); x0 = zeros(1,ne);
+g1  = full(au_pac.dynamic_g1(yy0, x0, M_.params, ys, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
 Jm1  = g1(:,        1 :   n);
 J0   = g1(:,    n + 1 : 2*n);
@@ -84,10 +94,14 @@ end
 
 % --- gate predicates ---
 back_ok = backward;
-ss_ok   = maxss < 1e-8;
 eig_ok  = maxeig <= 1 + 1e-6;                 % bounded transition (unit roots OK, none > 1)
 irf_ok  = abs(yhat_peak) < 2.0 && abs(sgap_peak) < 5.0;   % SANE magnitude (catches the -9%/-95% blow-up)
-rev_ok  = abs(yhat_end) <= abs(yhat_peak);    % mean-reverting (not growing past peak)
+% reversion: the old test compared |end| to the abs-max of the SAME vector, which holds
+% identically (a diverging IRF passes). Real test: peak over an EARLY window, end must
+% come back inside frev*peak (current model: |end|/|peak| ~ 0.003, 30x headroom).
+Wrev = 40; frev = 0.10;
+yp_early = max(abs(yhat(1:min(Wrev,numel(yhat)))));
+rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 gate_ok = back_ok && ss_ok && eig_ok && irf_ok && rev_ok && (~NONMON || nonmon_ok);
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
@@ -95,9 +109,9 @@ lines = {};
 lines{end+1} = sprintf('========== au_pac REGIME=0 (VAR) gate ==========');
 lines{end+1} = sprintf('backward (max|Jp1|<1e-10): %d', back_ok);
 lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]', maxeig);
-lines{end+1} = sprintf('max|steady_state| = %.3e', maxss);
+lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-3; pv_* literal leakage until H1 regen]   max|ys| = %.3f', maxres, max(abs(ys)));
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
-lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; mean-reverting]');
+lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
 if NONMON
     lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
     for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end

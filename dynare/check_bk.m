@@ -20,6 +20,7 @@ flags = getenv('DYN_FLAGS');
 if isempty(flags)
     flags = '-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0';   % shipped O2 stable-HYBRID-dl
 end
+clear oo_ M_;          % never grade a stale workspace's results (interactive-session hazard)
 ok = true;
 try
     eval(['dynare au_pac.mod ' flags ' nograph']);
@@ -27,8 +28,19 @@ catch ME
     ok = false; fprintf('[check_bk] dynare threw: %s\n', ME.message);
 end
 
-solved = exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') ...
+solved = ok && exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') ...
          && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:)));
+
+% --- steady-state residual check (load-bearing here: the demote configs set
+% options_.steadystate.nocheck=1, so Dynare's own SS verification is OFF for the
+% shipped O2 hybrid — this is its replacement; audit H3 2026-06-10). oo_.dr.ys is
+% the SS actually used. tol 1e-3 until the H1 pv-literal regen (leakage <= 5.8e-4). ---
+maxres = NaN;
+if solved
+    res_stat = au_pac.static_resid(oo_.dr.ys, zeros(M_.exo_nbr,1), M_.params);
+    maxres = max(abs(res_stat));
+end
+ss_ok = solved && (maxres < 1e-3);
 n_exp = NaN; maxeig = NaN; nfwd = NaN;
 if solved && isfield(oo_.dr,'eigval')
     ev = oo_.dr.eigval; ev = ev(isfinite(ev));
@@ -39,13 +51,17 @@ if isfield(M_,'nsfwrd'), nfwd = M_.nsfwrd; end
 
 % --- 100bp eps_i IRF (matches check_bk_var) ---
 yhat_peak = NaN; sgap_peak = NaN; yhat_end = NaN; nfa_peak = NaN; nfa_end = NaN;
+yp_early = NaN; nfa_tail_drift = NaN;
+Wrev = 40; frev = 0.10;
 if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
     stdv = sqrt(M_.Sigma_e(strcmp(M_.exo_names,'eps_i'), strcmp(M_.exo_names,'eps_i')));
     sc = 0.25/stdv;   % 1-std IRF -> 100bp
     yv = oo_.irfs.yhat_au_eps_i*sc*100; [~,yq]=max(abs(yv)); yhat_peak=yv(yq); yhat_end=yv(end);
+    yp_early = max(abs(yv(1:min(Wrev,numel(yv)))));
     sv = oo_.irfs.s_gap_eps_i*sc*100;   [~,sq]=max(abs(sv)); sgap_peak=sv(sq);
     if isfield(oo_.irfs,'nfa_gdp_eps_i')
         nv = oo_.irfs.nfa_gdp_eps_i*sc*100; [~,nq]=max(abs(nv)); nfa_peak=nv(nq); nfa_end=nv(end);
+        nfa_tail_drift = abs(nv(end) - nv(max(1,end-8)));   % nfa is I(1): test CONVERGENCE, not reversion
     end
 end
 
@@ -58,9 +74,13 @@ eig_band = 1.08708*(1+1e-3);
 if ~isempty(strfind(flags,'REGIME=2')), eig_band = 3.0; end   % Part A all-5-PAC-blocks: fastest ECM (housing b0_ih=0.60) gives a legitimate jumper root ~1/(beta_pac*(1-b0))~2.55; n_exp==nfwd remains the real determinacy test.
 eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the MCE-PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
-rev_ok  = solved && (abs(yhat_end) <= abs(yhat_peak) + 1e-9) ...        % yhat mean-reverts
-          && (isnan(nfa_peak) || abs(nfa_end) <= abs(nfa_peak) + 1e-9); % nfa_gdp reverts (not diverging)
-gate_ok = bk_ok && eig_ok && irf_ok && rev_ok;
+% reversion: the old test compared |end| to the abs-max of the SAME vector (holds
+% identically — a diverging IRF passed). Real tests: yhat must come back inside
+% frev x its EARLY-window peak; nfa_gdp is I(1) so it must CONVERGE (flat tail,
+% |last - last-8| small), not revert to zero (it legitimately shifts level).
+rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
+          && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
+gate_ok = ok && bk_ok && eig_ok && irf_ok && rev_ok && ss_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 L = {};
@@ -69,13 +89,14 @@ L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
 L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, eig_band);
-L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end);
-L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%%, yhat & nfa_gdp mean-reverting]');
-L{end+1} = sprintf('HYBRID GATE: solved=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', solved, bk_ok, eig_ok, irf_ok, rev_ok, gs);
+L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-3; replaces the nocheck-disabled Dynare SS check]', maxres);
+L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
+L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
+L{end+1} = sprintf('HYBRID GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, rev_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_bk HYBRID GATE FAILED: solved=%d bk=%d eig=%d irf=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f yhat=%+.4f%% s_gap=%+.4f%%)', ...
-       solved, bk_ok, eig_ok, irf_ok, rev_ok, n_exp, nfwd, maxeig, yhat_peak, sgap_peak);
+assert(gate_ok, 'check_bk HYBRID GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%%)', ...
+       ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak);
 fprintf('check_bk HYBRID GATE PASSED.\n');
