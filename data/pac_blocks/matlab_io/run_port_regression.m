@@ -27,6 +27,8 @@ if nargin < 1 || isempty(names)
         'mining_investment_ecm'
         'mining_supply'
         'mining_employment'
+        'nmk_employment'
+        'nmk_gap'
         };
 end
 if ischar(names), names = {names}; end

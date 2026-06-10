@@ -1,0 +1,16 @@
+Non-market (public services O+P+Q) employment elasticity to non-market VA  n_q_nmk
+intended au_pac.mod leaf: ln_N_nmk = ln_N_nmk(-1) + n_q_nmk*dln_Q_nmk  (PEER-A HUC Leontief, nehuceq)
+model form: dln_N_nmk = c + n_q_nmk*dln_Q_nmk, O+P+Q persons employment on O+P+Q CVM-SA GVA growth
+data: abs_labour_acct_q_nonmarket_OPQ_sa.csv (M19 persons, SA) + abs_5206_industry_gva.xlsx (CVM SA)
+
+[persons, with const]  n_q_nmk = +0.2538 (t=+2.93)  const = +0.0052 (t=+4.42)  R2=0.065 DW=2.25 N=125
+[persons, no const]    n_q_nmk = +0.4700 (t=+6.12)  R2=-0.083 DW=2.09 N=125
+[hours-incl, w const]  elas    = +0.2779 (t=+2.68)  R2=0.055 N=125
+
+=> n_q_nmk = 0.2538  (headline = with-constant slope; the constant absorbs the non-market
+   employment TREND, which the model carries via ln_N_star, so ln_N_nmk holds the cyclical elasticity
+   only. Written back VERBATIM per the no-calibration rule. The PEER-A Leontief prior (n_q_nmk~1, unit-
+   elastic) is TESTED here, not asserted.
+   SHARE NOTE: non-market PERSONS share of total employment ~25% mean / ~31% latest (>> VA share 0.185,
+   labour-intensive services) => the eventual ln_n_level carve-out weight share_n_nmk must be the
+   persons share (~0.30), not the scoping doc's 0.19 (which was sized to the VA share).
