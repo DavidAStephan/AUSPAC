@@ -37,6 +37,11 @@ TOL = 1e-9;
 warns = {};
 
 % (a) expenditure great ratios -- HARD assert the national-accounts identity ------------------
+% NB (audit H2 2026-06-10): the LIVE yhat_dom routes only the market-input slice of G
+% ((1-w_nm_g)*w_g) into the demand GAP; the own-production slice (w_nm_g*w_g) enters GDP via
+% non-market POTENTIAL (dln_y_star_nmk, theta_g_nmk). The full-weight identity asserted here
+% remains the correct NATIONAL-ACCOUNTS identity — the live model now carries all of it again
+% (market gap + non-market level), so this assert and the model agree about G/Y.
 na_resid = w_c + w_ib + w_ih + w_g + w_x - w_m - 1;
 assert(abs(na_resid) < TOL, 'levels_ss: NA identity C+IB+IH+G+X-M != 1 (resid %.3e)', na_resid);
 

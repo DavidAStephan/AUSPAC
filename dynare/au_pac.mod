@@ -132,6 +132,7 @@ var
 	ln_QN_m
 	ln_QN_nm
 	ln_QN_nmk
+	ln_QN_g
 	ln_QN_dw
 	ln_QN_recon
 	ln_q_nm_real
@@ -373,6 +374,7 @@ parameters
 	rho_iv
 	psi_iv
 	w_nm_g
+	theta_g_nmk
 	alpha_pc
 	alpha_pc_lag
 	alpha_pcom
@@ -1443,6 +1445,10 @@ rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; esti
 rho_iv      = 0.3278;   // inventory-rate gap persistence (AU OLS, t=4.68; AR(1)-only 0.350 t=5.45)
 psi_iv      = 0.0228;   // inventory accelerator: response to the output gap (AU OLS, t=0.78 insig; verbatim)
 w_nm_g      = 0.886118; // P4.3b G->non-market I-O VA-content routing share (io_bridge_coefficients.csv; routes against w_qn_nmk=0.1849)
+theta_g_nmk = w_nm_g * w_g / w_qn_nmk;   // AUDIT H2 (2026-06-10): own-production G -> non-market VA growth
+                                         // loading (= 1.1502): converts pp-of-G growth into pp-of-non-market-VA
+                                         // growth so the GDP-P contribution w_qn_nmk*theta = w_nm_g*w_g exactly
+                                         // restores the slice yhat_dom routes out of market demand.
 // lambda_hyst: long-run-neutrality switch on every "transitory gap integrated into a
 //   trend/level accumulator" channel. = 0 makes a temporary nominal shock leave NO
 //   permanent level shift; = 1 recovers the prior FR-BDF-style hysteresis. It gates:
@@ -1759,7 +1765,15 @@ model;
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
 
 	[blockname='',name='c_hat']
-	c_hat =  rho_c_aux*c_hat(-1)+ln_QN(-1)*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
+	// AUDIT H2 (2026-06-10): the income base is potential NET of the tax-financed own-production
+	// G slice (ln_QN - ln_QN_g). AUSPAC has no fiscal-financing feedback (the wealth satellite is
+	// reporting-only), so without the netting a permanent G expansion read as a FREE 1:1 private
+	// permanent-income gain (a_c_y encodes UNIT LR elasticity: 0.419/(1-0.581)=1) and the gap
+	// response blew through the NONMON eps_g band (+4.85% vs 2.0). Netting = the balanced-budget
+	// stand-in for FR-BDF's debt-stabilising transfer rule (wp1044 p.74/p.98: their stricter rule
+	// crowds consumption OUT on impact). It also exactly CLOSES the phi_g->ln_QN_g->c_hat loop:
+	// the G-driven parts of ln_QN and ln_QN_g cancel inside c_hat.
+	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN(-1)-ln_QN_g(-1))*a_c_y+i_gap(-1)*a_c_i+pi_au_gap(-1)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
 
 	// P3.6: aggregate business-inv PAC RETIRED -> composite of non-mining clone + mining inv.
 
@@ -1939,7 +1953,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='q_m_gap']
 	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + eps_q_m;
 	[blockname='',name='yhat_nmk_gap']
-	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + eps_nmk;   // P4: realized non-market gap, pure AR(1) (rho_nmk=0.2134, acyclical) matching the belief. G-routing dropped (BK: P3.6 R3). w_nm_g now unused.
+	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + eps_nmk;   // P4: realized non-market gap, pure AR(1) (rho_nmk=0.2134, acyclical) matching the belief. NO G argument BY DESIGN: own-production G moves non-market POTENTIAL (dln_y_star_nmk, theta_g_nmk — audit H2 2026-06-10), not the gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
 	[blockname='',name='yhat_dw_gap']
 	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + eps_q_dw;   // P4.3a: realized dwelling util gap (rho_dw=0.945, psi_dw=0.0119; ph_gap a free driver). Matching belief AR(1) in aux; h_pac regenerated in P4.4.
 
@@ -2083,7 +2097,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_y_star_nm']
 	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_au - yhat_au(-1))) + dln_tfp;   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance.
 	[blockname='',name='dln_y_star_nmk']
-	dln_y_star_nmk = g_y + eps_y_nmk;   // BGP: +g_y
+	// AUDIT H2 (2026-06-10): government OWN-PRODUCTION leg of the fiscal I-O routing. The
+	// 2026-06-09 routing removed w_nm_g (88.6%) of G from MARKET demand (correct — own-production
+	// opens no market gap) but never landed it anywhere: GDP lost 88.6% of G and the effective
+	// expenditure weights summed to 0.787. Non-market output is measured at cost (output ==
+	// inputs == potential), so own-production G raises non-market ACTUAL AND POTENTIAL VA
+	// one-for-one with NO gap: theta_g_nmk = w_nm_g*w_g/w_qn_nmk converts pp-of-G growth into
+	// pp-of-non-market-VA growth; the GDP-P contribution is w_qn_nmk*theta_g_nmk = w_nm_g*w_g
+	// — exactly the slice yhat_dom routes out. yhat_nmk_gap stays a pure AR (no G argument).
+	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + eps_y_nmk;   // BGP: +g_y (G term = 0 at SS)
+	[blockname='',name='ln_QN_g']
+	// cumulated GDP-P contribution of the own-production G slice (= w_nm_g*w_g per pp of G growth);
+	// subtracted from ln_QN inside c_hat (tax-financed provision is not net private income — see c_hat).
+	ln_QN_g = ln_QN_g(-1) + w_qn_nmk * theta_g_nmk * (dln_g - g_g);
 	[blockname='',name='dln_y_star_dw']
 	dln_y_star_dw  = g_y + dln_y_star_dw_rep;   // BGP: +g_y   // D1b: wire Production-of-Rent ratchet into potential (mortgage->dln_ih->dwelling capacity, a live monetary channel; reverts at Q200 since dln_ih reverts)
 	// mining VA (reporting) = mining potential + utilisation gap
@@ -2673,6 +2699,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// measured at cost => output==potential => ~no gap), so it must NOT open a market demand gap. This removes the
 	// spurious ~10x fiscal multiplier (G was being treated as full market demand). Re-enables the dropped P4.3b
 	// I-O routing, now BK-safe post-path-B (the free accumulator that broke BK at P3.6 R3 is gone). b_G :2677 untouched.
+	// AUDIT H2 (2026-06-10): the routed-out 88.6% now LANDS in non-market POTENTIAL (dln_y_star_nmk,
+	// theta_g_nmk = w_nm_g*w_g/w_qn_nmk) — before this fix it landed nowhere and the effective expenditure
+	// weights summed to 0.787 (G was ~output-inert: long-run GDP +0.03% for a +6.7% permanent G expansion).
+	// The full identity is restored as: market slice here (gap) + own-production slice in GDP-P (level, no
+	// gap). The iad G debit stays on FULL G (w_iad_ne_g=0.106 is wp1044's TOTAL-G import content; the I-O
+	// bridge decomposition VA-content 0.886 + import-content ~0.106 ~= 1 — consistent total-content bases).
 	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
@@ -3077,6 +3109,7 @@ steady_state_model;
     ln_QN_m        = 0;
     ln_QN_nm       = 0;
     ln_QN_nmk      = 0;
+    ln_QN_g        = 0;   // cumulated own-production-G GDP contribution (audit H2)
     ln_QN_dw       = 0;
     ln_QN_recon    = 0;
     ln_q_nm_real   = 0;
