@@ -17,10 +17,10 @@
 %
 % UNITS: rates (i_ss, pi_ss_au, wacc, spreads, g_*) are PERCENT per quarter; delta_k is a
 % FRACTION per quarter. Ratios that mix them divide the %/q rates by 100 (-> fraction/q); uc_k
-% MIRRORS the compiled SS (au_pac.mod: uc_k = wacc + delta_k) for the bit-equal cross-check.
+% MIRRORS the compiled SS (au_pac.mod M4+M6: uc_k = wacc + 100*delta_k - pi_ss_au, real %/q).
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-dynare au_pac.mod -DREGIME=0 nograph      % preprocess only -> M_.params holds the LIVE calibration
+dynare au_pac.mod -DREGIME=0 nograph      % full run -> M_.params live calibration + oo_.dr.ys for the cross-check
 gp = @(nm) M_.params(find(strcmp(M_.param_names, nm), 1));   % param by name
 
 % ---- pull the live calibration --------------------------------------------------------------
@@ -57,21 +57,22 @@ real_short = i_ss - pi_ss_au;          % real SS short rate (%/q)
 
 % (d) WACC / user cost SS -- mirror the compiled SS (au_pac.mod) ------------------------------
 wacc = w_COE*(i_ss+tp_ss+s_COE) + w_LB*(i_ss+tp_ss+s_LB) + w_BBB*(i_ss+tp_ss+s_BBB);  % nominal %/q
-uc_k = wacc + delta_k;                 % compiled uc_k (model's own mixed-unit form)
-% bit-equal cross-check against the solved SS if available
-if exist('oo_','var') && isfield(oo_,'steady_state') && numel(oo_.steady_state)==M_.endo_nbr
+uc_k = wacc + 100*delta_k - pi_ss_au;  % compiled uc_k (M4+M6 2026-06-11: real, uniform %/q; == 100*ruc below)
+% bit-equal cross-check against the solved SS (oo_.dr.ys — oo_.steady_state is never
+% populated by stoch_simul; the old guard read zeros and silently skipped, audit H3 class)
+if exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ys')
     iu = find(strcmp(M_.endo_names,'uc_k'),1);
-    if ~isempty(iu) && oo_.steady_state(iu)~=0
-        assert(abs(uc_k - oo_.steady_state(iu)) < 1e-9, 'levels_ss: uc_k != model SS');
-    end
+    assert(~isempty(iu) && abs(uc_k - oo_.dr.ys(iu)) < 1e-9, 'levels_ss: uc_k != model SS (dr.ys)');
 end
 
 % (e) capital accumulation closure -- the I/K great ratio (fractions/q) -----------------------
 IK = g_y/100 + delta_k;                % K grows at g_y => I/K = g_y(frac) + delta_k
 assert(IK > 0, 'levels_ss: I/K <= 0');
-KY_acc = (w_ib + w_ih) / IK;           % quarters of GVA  (business+housing investment closes K)
+KY_acc = w_ib / IK;                    % quarters of GVA — BUSINESS K only (audit L6 2026-06-11:
+                                       % the model's dln_k accumulates from dln_ib alone; dwellings
+                                       % have their own dln_k_dw/delta_h stock — w_ih belonged there)
 % algebra cross-check (closure inverted correctly):
-assert(abs(IK*KY_acc - (w_ib+w_ih)) < TOL, 'levels_ss: I/K * K/Y != (w_ib+w_ih)');
+assert(abs(IK*KY_acc - w_ib) < TOL, 'levels_ss: I/K * K/Y != w_ib');
 
 % (f) K/Y -- TWO closures; REPORT + WARN, do NOT hard-assert equality (genuine wedge) ---------
 ruc       = (wacc - pi_ss_au)/100 + delta_k;     % real user cost (fraction/q)

@@ -2031,7 +2031,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_n =  (ln_n_level - ln_n_level(-1)) + g_pop;   // BGP: employment grows at g_pop (output=g_y, productivity g_prod netted)
 
 	[blockname='',name='dln_k']
-	dln_k =  (1 - delta_k) * dln_k(-1) + delta_k * (dln_ib - g_ib);
+	// AUDIT L5 (2026-06-11): exact log-linear PIM weights. K_t=(1-d)K_{t-1}+I_t differenced gives
+	// dln_k = (1-d)/(1+g)*dln_k(-1) + (I/K)/(1+g)*dln_i with BGP I/K = g+d (g = g_y/100 quarterly
+	// fraction) — the old d-only loading understated investment->capital pass-through ~36% (business),
+	// ~49% (mining), ~2x (dwellings). levels_ss.m's own IK = g_y/100 + delta_k already said so.
+	dln_k =  (1 - delta_k - g_y/100) * dln_k(-1) + (delta_k + g_y/100) * (dln_ib - g_ib);
 
 	[blockname='',name='ln_QN']
 	ln_QN =  ln_QN(-1) + (dln_y_star - g_y);   // Fix-C de-drift
@@ -2063,7 +2067,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// -- mining capital (perpetual inventory, mining depreciation delta_k_m) --
 	[blockname='',name='dln_k_m']
-	dln_k_m = (1 - delta_k_m) * dln_k_m(-1) + delta_k_m * dln_ib_m;
+	dln_k_m = (1 - delta_k_m - g_y/100) * dln_k_m(-1) + (delta_k_m + g_y/100) * dln_ib_m;   // L5: BGP I/K = g+d loading (dln_ib_m already gap-space)
 	[blockname='',name='ln_K_m']
 	ln_K_m = ln_K_m(-1) + dln_k_m;
 
@@ -2158,7 +2162,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// and replaces yhat_dw_gap=yhat_nm with the [C] AR(1). Params: estimate_dwelling_supply.py.
 	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) feeds the dwelling STOCK (mirror of dln_k_m).
 	[blockname='',name='dln_k_dw']
-	dln_k_dw = (1 - delta_h) * dln_k_dw(-1) + delta_h * (dln_ih - g_ih);
+	dln_k_dw = (1 - delta_h - g_y/100) * dln_k_dw(-1) + (delta_h + g_y/100) * (dln_ih - g_ih);   // L5: BGP I/K = g+d loading (was ~2x understated)
 	[blockname='',name='ln_K_dw']
 	ln_K_dw = ln_K_dw(-1) + dln_k_dw;
 	// [B] Production of Rent (PEER-A cre=xrcre*kdw(-1)): dwelling-services potential ~ lagged dwelling capital. h_dw=1.
@@ -2401,7 +2405,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='uc_k']
 	// Round 6 (2026-05-20): + alpha_CIT · tau_CIT_gap — corporate income tax bump.
-	uc_k =  wacc + delta_k - (pi_ib - piQ) + alpha_CIT * tau_CIT_gap;
+	// AUDIT M4+M6 (2026-06-11): Jorgenson REAL user cost in uniform %/q units —
+	// (i) FISHER: deduct expected inflation (pibar_au anchor); the old form deducted only the
+	//     RELATIVE-price term (pi_ib - piQ), so a balanced inflation rise left uc_k unchanged
+	//     while the true real user cost fell (inflation-expectations channel of transmission
+	//     was absent from business pricing/investment);
+	// (ii) UNITS: delta_k is a FRACTION/q (0.0134) added to a %/q wacc — scale by 100 (the SS
+	//     was 1.85 instead of ~2.55; levels_ss.m's Jorgenson side already converted correctly).
+	// dln_uc_k consumers are diffs (constants drop); the -pibar_au term activates the expected-
+	// inflation margin. SS = wacc_ss + 100*delta_k - pi_ss_au.
+	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ) + alpha_CIT * tau_CIT_gap;
 
 	[blockname='',name='dln_uc_k']
 	dln_uc_k =  uc_k - uc_k(-1);
@@ -2968,7 +2981,7 @@ steady_state_model;
     c_gap          = 0;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (pi_ib = piQ at SS)
-    uc_k           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + delta_k;
+    uc_k           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // M4+M6: real, %/q (pi_ib=piQ at SS)
     dln_uc_k       = 0;            // user cost constant at SS
 
     // Business investment PAC
