@@ -48,19 +48,35 @@ fid = fopen('pv_var_hvectors.txt','w');
 fprintf(fid, 'VAR-based-expectation h-vectors for the 5 PV objects (full VAR baseline, Option A / ECB-MC-faithful).\n');
 fprintf(fid, 'pv^VAR_t = weight*e_gapflow''*(I-beta*Phi)^{-1}*Phi*state(-1) [+ anchor(-1)], esat_consumption companion.\n');
 fprintf(fid, 'Anchors (ibar,pibar) forecast out of the gap PV and passed 1:1 so SS matches the jumper (pv_i->i_ss,\n');
-fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Belief-VAR companion UNCHANGED -> no h_pac regen.\n\n');
+fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Companion = synced belief vintage (lambda_i=0.1, psi_qm=0,\nproduction PAC speeds); piQ/pi_m emitted in DEVIATION form so the pasted literals are SS-exact (audit H1).\n\n');
 for o = 1:size(objs,1)
     nm = objs{o,1}; beta = objs{o,2}; wt = objs{o,3}; e_flow = objs{o,4}; anch = objs{o,5};
     h = wt * (e_flow' / (eye(k) - beta*Phi)) * Phi;     % 1 x k row
     h(ai) = 0;                                          % zero anchor loadings (forecast out)
     if ~isempty(anch), h(idx(anch)) = h(idx(anch)) + 1; end   % pass anchor through 1:1
+    % paste-ready translation (audit H1 2026-06-10):
+    %  - gap states with a shadow belief law in au_pac.mod -> b_* names;
+    %  - states with NONZERO SS (piQ, pi_m: SS = pi_ss_au) -> DEVIATION form, so the
+    %    pasted literal is exact at SS (the old raw-level paste leaked <= 5.8e-4 into
+    %    the static residuals).
+    shadow = containers.Map( ...
+        {'yhat_nm','q_m_gap','yhat_nmk_gap','yhat_dw_gap','i_gap','pi_au_gap','u_gap','yhat_us'}, ...
+        {'b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap','b_i_gap','b_pi_au_gap','b_u_gap','b_yhat_us'});
+    devss = containers.Map({'piQ','pi_m'}, {'pi_ss_au','pi_ss_au'});
     terms = {};
     for j = 1:k
         if abs(h(j)) > 1e-12
-            terms{end+1} = sprintf('%+0.12f*%s(-1)', h(j), names{j}); %#ok<AGROW>
+            nmj = names{j};
+            if isKey(shadow, nmj)
+                terms{end+1} = sprintf('%+0.12f*%s(-1)', h(j), shadow(nmj)); %#ok<AGROW>
+            elseif isKey(devss, nmj)
+                terms{end+1} = sprintf('%+0.12f*(%s(-1)-%s)', h(j), nmj, devss(nmj)); %#ok<AGROW>
+            else
+                terms{end+1} = sprintf('%+0.12f*%s(-1)', h(j), nmj); %#ok<AGROW>
+            end
         end
     end
-    expr = sprintf('%s_var = %s;', nm, strjoin(terms, ' '));
+    expr = sprintf('%s = %s;', nm, strjoin(terms, ' '));
     fprintf(fid, '// %s : beta=%.2f weight=%.4f anchor=%s  (%d terms)\n%s\n\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), expr);
     fprintf('  %-12s beta=%.2f wt=%.4f anchor=%-5s -> %d terms, ||h||=%.4f\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), norm(h));
 end

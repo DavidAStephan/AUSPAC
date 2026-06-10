@@ -34,13 +34,13 @@ solved = ok && exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') 
 % --- steady-state residual check (load-bearing here: the demote configs set
 % options_.steadystate.nocheck=1, so Dynare's own SS verification is OFF for the
 % shipped O2 hybrid — this is its replacement; audit H3 2026-06-10). oo_.dr.ys is
-% the SS actually used. tol 1e-3 until the H1 pv-literal regen (leakage <= 5.8e-4). ---
+% the SS actually used. tol 1e-6 (the H1 regen made the pv literals SS-exact). ---
 maxres = NaN;
 if solved
     res_stat = au_pac.static_resid(oo_.dr.ys, zeros(M_.exo_nbr,1), M_.params);
     maxres = max(abs(res_stat));
 end
-ss_ok = solved && (maxres < 1e-3);
+ss_ok = solved && (maxres < 1e-6);
 n_exp = NaN; maxeig = NaN; nfwd = NaN;
 if solved && isfield(oo_.dr,'eigval')
     ev = oo_.dr.eigval; ev = ev(isfinite(ev));
@@ -89,7 +89,7 @@ L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
 L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, eig_band);
-L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-3; replaces the nocheck-disabled Dynare SS check]', maxres);
+L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the nocheck-disabled Dynare SS check]', maxres);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
 L{end+1} = sprintf('HYBRID GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, rev_ok, gs);

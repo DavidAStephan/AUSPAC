@@ -824,35 +824,37 @@ b0_c = 0.0736;
 b1_c = 0.0375;
 b2_c = -0.333;
 b3_c = 0.022;
-// === PAC c block policy function (regenerated 2026-05-28 from aux/aux_consumption.mod) ===
+// === PAC c block policy function (REGENERATED 2026-06-10 from aux/aux_consumption.mod, audit H1:
+// production speed b0_c=0.2307 synced into the generator — the frozen vector had been generated
+// under the stale 0.2661 — and the tamed belief companion lambda_i=0.1/psi_qm=0 made explicit) ===
 // dl MIGRATION (Phase 4 §2.3, 2026-06-06): h_pac_c regenerated from aux_consumption.mod after the ECB-BASE
 // structural target restructure (unit permanent-income elasticity a_c_yh=0.419; real-rate user cost a_c_i=-a_c_pi;
 // current income/unemployment dropped from target). Consistency: c_hat self-loading + tau_PAYG loading UNCHANGED
 // (rho_c_aux, a_c_PAYG fixed); yh_ratio_hat scaled ~4.2x; u_gap nonzero (reaches c_hat via yh_ratio_hat).
-h_pac_c_constant = -0.0000183687667984;
-h_pac_c_var_c_hat_lag_1 = 0.0748328665360414;
-h_pac_c_var_dln_pcom_lag_1 = 0.0001877023653513;
-h_pac_c_var_i_gap_lag_1 = -0.0061763972616917;
+h_pac_c_constant = -0.0000178970118464;
+h_pac_c_var_c_hat_lag_1 = 0.0589041366661075;
+h_pac_c_var_dln_pcom_lag_1 = 0.0001467666288080;
+h_pac_c_var_i_gap_lag_1 = -0.0049343160152085;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000061686396508;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0055667526299426;
-h_pac_c_var_pi_m_lag_1 = -0.0000201255363571;
+h_pac_c_var_piQ_lag_1 = 0.0000055559564812;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0044181227156583;
+h_pac_c_var_pi_m_lag_1 = -0.0000168959348405;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000433469235838;
+h_pac_c_var_pibar_au_lag_1 = 0.0000399751973136;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0379751214704643;
-h_pac_c_var_u_gap_lag_1 = -0.0060374777589823;
+h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0330146168011832;
+h_pac_c_var_u_gap_lag_1 = -0.0061596035050438;
 // Round 1.2 (2026-05-22): wt_H_real_gap is in the var_model state but c_hat
 // doesn't load on it, so the discounted-sum projection is exactly zero. The
 // b_HtM contemporaneous channel into consumption growth is applied directly
 // to the ln_c_level equation, NOT through pac_expectation.
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.0387906468194309;
-h_pac_c_var_yhat_nm_lag_1 = 0.0041331083941009;
-h_pac_c_var_q_m_gap_lag_1 = 0.0007352647185718;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007492685839557;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0009841730521370;
-h_pac_c_var_yhat_us_lag_1 = 0.0013893117075081;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.0338389873836143;
+h_pac_c_var_yhat_nm_lag_1 = 0.0041332164251561;
+h_pac_c_var_q_m_gap_lag_1 = 0.0007285832980826;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007189981105963;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0010436041464635;
+h_pac_c_var_yhat_us_lag_1 = 0.0015629672291699;
 rho_c_aux = 0.6;
 rho_yh_aux = 0.6;
 a_ib_CIT = -0.011;
@@ -892,26 +894,28 @@ b0_ih = 0.0309;
 b1_ih = 0.108;
 b2_ih = 0;
 b3_ih = 0.2322;
-// === PAC ih block policy function (regenerated 2026-05-28 from aux/aux_housing_inv.mod) ===
-// Re-verified 2026-05-30: re-ran pac.print() on the post-SA-fix aux_housing_inv.mod;
-// h_pac vector BIT-IDENTICAL (max|diff|=0) — invariant to the b0_ih/b1_ih SA-fix changes.
-h_pac_ih_constant = 0.0000016863553560;
-h_pac_ih_var_dln_pcom_lag_1 = 0.0008466011643229;
-h_pac_ih_var_i_gap_lag_1 = -0.0380729979469859;
+// === PAC ih block policy function (REGENERATED 2026-06-10 from aux/aux_housing_inv.mod, audit H1) ===
+// NB the h vector DOES depend on the PAC's own EC/AR speeds (Dynare pac-tools/hVectors.m builds
+// G,alpha from them) — the earlier "BIT-IDENTICAL / invariant to b0_ih/b1_ih" claim here was false
+// (that 05-30 re-verify predated the 05-31 re-estimates it claimed to cover). Generated under
+// production speeds b0_ih=0.5996/b1_ih=0.3539 and the tamed belief companion (lambda_i=0.1, psi_qm=0).
+h_pac_ih_constant = 0.0000250131015283;
+h_pac_ih_var_dln_pcom_lag_1 = 0.0005870046606138;
+h_pac_ih_var_i_gap_lag_1 = -0.0482165963567547;
 h_pac_ih_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_ih_var_ih_hat_lag_1 = 0.2929624107599776;
-h_pac_ih_var_piQ_lag_1 = 0.0000124526290399;
-h_pac_ih_var_pi_au_gap_lag_1 = 0.0356943367209062;
-h_pac_ih_var_pi_m_lag_1 = -0.0000875021841503;
+h_pac_ih_var_ih_hat_lag_1 = 0.3876964126232213;
+h_pac_ih_var_piQ_lag_1 = 0.0000077213645705;
+h_pac_ih_var_pi_au_gap_lag_1 = 0.0459928521866322;
+h_pac_ih_var_pi_m_lag_1 = -0.0000874675921170;
 h_pac_ih_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_pibar_au_lag_1 = 0.0000723513865407;
+h_pac_ih_var_pibar_au_lag_1 = 0.0000397252651012;
 h_pac_ih_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ih_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_yhat_nm_lag_1 = 0.1096365088186536;
-h_pac_ih_var_q_m_gap_lag_1 = 0.0207505222146279;
-h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0259889384109494;
-h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0183808052001320;
-h_pac_ih_var_yhat_us_lag_1 = 0.0089941917277781;
+h_pac_ih_var_yhat_nm_lag_1 = 0.1285282651535201;
+h_pac_ih_var_q_m_gap_lag_1 = 0.0248119513428913;
+h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0337527048772137;
+h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0197642765958210;
+h_pac_ih_var_yhat_us_lag_1 = 0.0020707460035924;
 rho_ih_aux = 0.71;
 a_n_i = -0.03;
 a_n_pi = 0.05;
@@ -924,11 +928,11 @@ b2_n = -0.0048;   // L2 OLS Δn lag 2 (exact depth-3 chi; was -0.0278; wp1044 de
 b3_n =  0.0201;   // L2 OLS Δn lag 3 (exact depth-3 chi; was 0.0261; wp1044 depth-3)
 b4_n =  0;        // wp1044 is depth-3; b4 stays zero
 b5_n = -0.0007;
-// === PAC n block policy function (regenerated 2026-05-28 from aux/aux_employment.mod) ===
-// Re-verified 2026-05-30: re-ran pac.print() on the post-SA-fix aux_employment.mod;
-// the h_pac vector is BIT-IDENTICAL (max|diff|=0). The h-vector depends only on the
-// auxiliary VAR companion matrix + discount factor, NOT on the PAC ECM speeds b0_n/b1_n
-// that the SA fix changed, so no regeneration was required.
+// === PAC n block policy function (RETIRED aggregate-employment block — no pac_expectation_pac_n
+// equation consumes these; kept declared for compatibility). NB the claim formerly here ("the
+// h-vector depends only on the companion + discount, NOT on the ECM speeds") is FALSE — Dynare's
+// hVectors.m builds the weights from the PAC's own EC/AR parameters (audit H1 2026-06-10). The
+// LIVE employment block is h_pac_n_nm below.
 h_pac_n_constant = -2.080820899070e-05;
 h_pac_n_var_dln_pcom_lag_1 = 0.0004767772473467;
 h_pac_n_var_dln_pop_bar_lag_1 = 0.5363704552150809;
@@ -947,8 +951,14 @@ h_pac_n_var_yhat_us_lag_1 = 0.0082093853561637;
 // === PHASE 3 P3.4: non-mining PAC clone h-vectors (==aggregate in P3.4; shared belief yhat_b +
 // target; verified vs aux/aux_{pQ,employment,business_inv}_nm.mod to max|diff|=0). P3.6 rewrites
 // the belief in those aux files and regenerates these under yhat_nm + q_m_gap. ===
+// REGENERATED 2026-06-10 (audit H1): all three nm blocks regenerated from the synced aux files —
+// n_nm under the production exact-chi speeds b0_n=0.4798/b1_n=0.2506/b2_n=-0.0048/b3_n=0.0201
+// (the frozen vector carried the stale 0.3145/0.2950/-0.0278/0.0261 vintage); pQ_nm/ib_nm speeds
+// were already in sync (only their dln_pcom loadings moved, psi_qm 0.0199->0 belief sync). All
+// generated under the tamed belief companion lambda_i=0.1 (= lambda_i_belief), now explicit in
+// the aux files (the committed generators previously said 0.9576 and did NOT reproduce these).
 h_pac_pQ_nm_constant = -0.0000315898419358;
-h_pac_pQ_nm_var_dln_pcom_lag_1 = 0.0005649023628544;
+h_pac_pQ_nm_var_dln_pcom_lag_1 = 0.0005640856984418;
 h_pac_pQ_nm_var_i_gap_lag_1 = -0.0028189202602369;
 h_pac_pQ_nm_var_ibar_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_piQ_hat_lag_1 = 0.0333198755801295;
@@ -967,7 +977,7 @@ h_pac_pQ_nm_var_yhat_nmk_gap_lag_1 = 0.0000811666507924;
 h_pac_pQ_nm_var_yhat_dw_gap_lag_1 = 0.0000658310754101;
 h_pac_pQ_nm_var_yhat_us_lag_1 = 0.0028208239523935;
 h_pac_ib_nm_constant = -0.0000067330223405;
-h_pac_ib_nm_var_dln_pcom_lag_1 = 0.0000430378006092;
+h_pac_ib_nm_var_dln_pcom_lag_1 = 0.0000447594414076;
 h_pac_ib_nm_var_i_gap_lag_1 = -0.0036970509548432;
 h_pac_ib_nm_var_ib_hat_lag_1 = 0.0236578056710401;
 h_pac_ib_nm_var_ibar_lag_1 = 0.0000000000000000;
@@ -989,24 +999,24 @@ h_pac_ib_nm_var_yhat_us_lag_1 = 0.0161143438447067;
 // trend-labour-FOC target restructure (unit output elasticity a_n_y=0.257; cyclical proxies a_n_i/a_n_pi/a_n_u
 // dropped). Consistency checks: dln_pop_bar loading + n_hat self-loading UNCHANGED (a_n_pop, rho_n_aux fixed);
 // u_gap loading -> exactly 0 (no path into n_hat once the direct loading is dropped); yhat_nm scaled ~2.7x.
-h_pac_n_nm_constant = -0.0000021324005029;
-h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000860342820047;
-h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.5363704552150810;
-h_pac_n_nm_var_i_gap_lag_1 = -0.0047616970028123;
+h_pac_n_nm_constant = 0.0000028714073044;
+h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000285422723366;
+h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.6763675866995610;
+h_pac_n_nm_var_i_gap_lag_1 = -0.0048580225864781;
 h_pac_n_nm_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_n_hat_lag_1 = 0.1698161673861558;
-h_pac_n_nm_var_piQ_lag_1 = 0.0000020390405883;
-h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0044485743402628;
-h_pac_n_nm_var_pi_m_lag_1 = -0.0000110354184894;
+h_pac_n_nm_var_n_hat_lag_1 = 0.3032293551160008;
+h_pac_n_nm_var_piQ_lag_1 = 0.0000001218779665;
+h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0047469199262681;
+h_pac_n_nm_var_pi_m_lag_1 = -0.0000046344989829;
 h_pac_n_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_pibar_au_lag_1 = 0.0000124082187057;
+h_pac_n_nm_var_pibar_au_lag_1 = -0.0000000816306706;
 h_pac_n_nm_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_n_nm_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_yhat_nm_lag_1 = 0.1070231972670948;
-h_pac_n_nm_var_q_m_gap_lag_1 = -0.0000418433278806;
-h_pac_n_nm_var_yhat_nmk_gap_lag_1 = -0.0000546416090405;
-h_pac_n_nm_var_yhat_dw_gap_lag_1 = -0.0000357573443429;
-h_pac_n_nm_var_yhat_us_lag_1 = 0.0221950702168300;
+h_pac_n_nm_var_yhat_nm_lag_1 = 0.1557637809655324;
+h_pac_n_nm_var_q_m_gap_lag_1 = -0.0000074819708471;
+h_pac_n_nm_var_yhat_nmk_gap_lag_1 = -0.0000212397148981;
+h_pac_n_nm_var_yhat_dw_gap_lag_1 = 0.0000021355012666;
+h_pac_n_nm_var_yhat_us_lag_1 = 0.0152158105448221;
 // P3.7 audit #10 (2026-06-02): sigma_nm is now SECTOR-ESTIMATED, not the aggregate fallback. The
 // earlier non-mining labour-FOC gate-failed (sigma~0.12, DW=0.32) and fell back to sigma_ces=0.5366 —
 // but that was a DEFLATOR ARTIFACT: the FOC slope regressor used the aggregate GDP IPD, which carries
@@ -2290,7 +2300,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_u_gap']
 @#if PVMODE_ugap == 0
-	pv_u_gap = -0.066841294397*b_yhat_nm(-1) -0.010777010837*b_q_m_gap(-1) -0.008223881937*b_yhat_nmk_gap(-1) -0.044172044101*b_yhat_dw_gap(-1) +0.004705864257*b_i_gap(-1) -0.004018219798*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.061920018566*b_yhat_us(-1) -0.000014147983*piQ(-1) +0.000021164222*pi_m(-1) -0.000557968945*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
+	pv_u_gap = -0.066841294397*b_yhat_nm(-1) -0.010777010837*b_q_m_gap(-1) -0.008223881937*b_yhat_nmk_gap(-1) -0.044172044101*b_yhat_dw_gap(-1) +0.004705864257*b_i_gap(-1) -0.004018219798*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.061920018566*b_yhat_us(-1) -0.000014147983*(piQ(-1)-pi_ss_au) +0.000021164222*(pi_m(-1)-pi_ss_au) -0.000200774409*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
 @#endif
@@ -2322,7 +2332,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.060930963101*b_yhat_nm(-1) +0.008980771545*b_q_m_gap(-1) +0.002329703139*b_yhat_nmk_gap(-1) +0.042316294531*b_yhat_dw_gap(-1) -0.006308112805*b_i_gap(-1) +0.005423756611*b_pi_au_gap(-1) +0.074697758308*b_yhat_us(-1) +0.000016059955*piQ(-1) -0.000027457703*pi_m(-1) +0.000735055823*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
+	pv_yh = +0.060930963101*b_yhat_nm(-1) +0.008980771545*b_q_m_gap(-1) +0.002329703139*b_yhat_nmk_gap(-1) +0.042316294531*b_yhat_dw_gap(-1) -0.006308112805*b_i_gap(-1) +0.005423756611*b_pi_au_gap(-1) +0.074697758308*b_yhat_us(-1) +0.000016059955*(piQ(-1)-pi_ss_au) -0.000027457703*(pi_m(-1)-pi_ss_au) +0.000257199773*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_yh =  (1 - beta_c) * yhat_au + beta_c * pv_yh(+1);
 @#endif
@@ -2331,7 +2341,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_rlh == 0
 	// Option A (ECB-MC/FR-BDF-faithful): the real lending-rate gap is forecast via the real POLICY-rate
 	// gap (i_gap - pi_au_gap); the mortgage spread + term premium are held fixed (built outside the VAR).
-	pv_r_lh_gap = +0.010145499378*b_yhat_nm(-1) +0.001661953578*b_q_m_gap(-1) +0.001319524579*b_yhat_nmk_gap(-1) +0.005163814768*b_yhat_dw_gap(-1) +0.004834743711*b_i_gap(-1) +0.003221659207*b_pi_au_gap(-1) +0.008172060597*b_yhat_us(-1) -0.000146304697*piQ(-1) +0.000250137131*pi_m(-1) -0.002290787821*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
+	pv_r_lh_gap = +0.010145499378*b_yhat_nm(-1) +0.001661953578*b_q_m_gap(-1) +0.001319524579*b_yhat_nmk_gap(-1) +0.005163814768*b_yhat_dw_gap(-1) +0.004834743711*b_i_gap(-1) +0.003221659207*b_pi_au_gap(-1) +0.008172060597*b_yhat_us(-1) -0.000146304697*(piQ(-1)-pi_ss_au) +0.000250137131*(pi_m(-1)-pi_ss_au) -0.002343066078*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
 @#endif
@@ -2401,7 +2411,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
 	// long rate = anchor ibar (passes 1:1) + VAR-PV of the policy-rate gap i_gap
-	pv_i = +0.003876973662*b_yhat_nm(-1) +0.000628535276*b_q_m_gap(-1) +0.000486133456*b_yhat_nmk_gap(-1) +0.002321321285*b_yhat_dw_gap(-1) +0.003052390857*b_i_gap(-1) +0.012211639939*b_pi_au_gap(-1) +0.003423777799*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000040496720*piQ(-1) -0.000063482016*pi_m(-1) +0.000620133882*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
+	pv_i = +0.003876973662*b_yhat_nm(-1) +0.000628535276*b_q_m_gap(-1) +0.000486133456*b_yhat_nmk_gap(-1) +0.002321321285*b_yhat_dw_gap(-1) +0.003052390857*b_i_gap(-1) +0.012211639939*b_pi_au_gap(-1) +0.003423777799*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000040496720*(piQ(-1)-pi_ss_au) -0.000063482016*(pi_m(-1)-pi_ss_au) +0.000599660348*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
 @#endif
@@ -2440,7 +2450,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_i_uip']
 @#if PVMODE_iuip == 0
-	pv_i_uip = +0.117830865158*b_yhat_nm(-1) +0.019578935645*b_q_m_gap(-1) +0.016139568003*b_yhat_nmk_gap(-1) +0.049846954795*b_yhat_dw_gap(-1) +0.102395809629*b_i_gap(-1) +0.397108037682*b_pi_au_gap(-1) +0.083328055595*b_yhat_us(-1) +0.001005521270*piQ(-1) -0.001930483440*pi_m(-1) +0.018446272806*dln_pcom(-1);   // FULL P0: belief rate 0.1, regen via build_pv_var
+	pv_i_uip = +0.117830865158*b_yhat_nm(-1) +0.019578935645*b_q_m_gap(-1) +0.016139568003*b_yhat_nmk_gap(-1) +0.049846954795*b_yhat_dw_gap(-1) +0.102395809629*b_i_gap(-1) +0.397108037682*b_pi_au_gap(-1) +0.083328055595*b_yhat_us(-1) +0.001005521270*(piQ(-1)-pi_ss_au) -0.001930483440*(pi_m(-1)-pi_ss_au) +0.017862095567*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_i_uip =  (1 - beta_uip) * (i_au - ibar) + beta_uip * pv_i_uip(+1);   // D2/P2 (ECB-RE-BASE WP2965): (1-beta_uip) prefactor -> DISCOUNTED-AVERAGE rate gap (loading ~1) instead of the un-normalized cumulant 1/(1-beta_uip*lambda)~8.4 that blew full-MCE monetary s_gap to -99%. Production O2/VAR uses the @#if VAR branch above (untouched -> bit-identical); alpha_s_uip kept 0.15 (VAR loading ~1.10 ~= normalized jumper ~1.0 -> O2 & full-MCE s_gap now agree).
 @#endif

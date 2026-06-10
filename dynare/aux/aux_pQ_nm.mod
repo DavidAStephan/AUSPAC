@@ -64,7 +64,9 @@ parameters
 // trend persistences, i_ss, pi_ss_*).
 // -----------------------------------------------------------------------
 lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
-lambda_i        = 0.9576;       alpha_i         = 0.3001;       beta_i          = 0.0837;
+lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
+                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
+alpha_i         = 0.3001;       beta_i          = 0.0837;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
@@ -104,7 +106,7 @@ b1_pQ           =  0.3039;      // piQ lag (L2 OLS; was 0.2784)
 b2_pQ           = -0.0760;      // yhat_au contemp (L2 OLS, wrong-signed insig; was 0.0022)
 
 beta_pac        =  0.98;
-w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0199;
+w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; rho_dw = 0.945;   // P4.2 real AR(1) belief persistences
 

@@ -25,10 +25,9 @@ n  = M_.endo_nbr; ne = M_.exo_nbr;
 ys = oo_.dr.ys;
 res_stat = au_pac.static_resid(ys, zeros(ne,1), M_.params);
 maxres = max(abs(res_stat));
-% tol 1e-3 (not 1e-8): the frozen pv_* VAR literals reference raw inflation levels
-% (piQ/pi_m, SS=0.625) instead of deviations, leaking <= 5.8e-4. TIGHTEN to 1e-6 once
-% the H1 h_pac/pv regen rewrites the literals in deviation form.
-ss_ok = maxres < 1e-3;
+% tol 1e-6: the H1 regen (2026-06-10) rewrote the pv_* literals in deviation form,
+% so the old <=5.8e-4 raw-inflation-level leakage is gone; SS is an exact fixed point.
+ss_ok = maxres < 1e-6;
 
 % --- linearised dynamic Jacobian at the true SS (sparse 7.0 API; for an exactly linear
 % model the Jacobian is point-independent, but evaluate at dr.ys for correctness) ---
@@ -109,7 +108,7 @@ lines = {};
 lines{end+1} = sprintf('========== au_pac REGIME=0 (VAR) gate ==========');
 lines{end+1} = sprintf('backward (max|Jp1|<1e-10): %d', back_ok);
 lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]', maxeig);
-lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-3; pv_* literal leakage until H1 regen]   max|ys| = %.3f', maxres, max(abs(ys)));
+lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6]   max|ys| = %.3f', maxres, max(abs(ys)));
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
 lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
 if NONMON
