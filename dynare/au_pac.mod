@@ -509,22 +509,6 @@ parameters
 	h_pac_c_var_yhat_nmk_gap_lag_1
 	h_pac_c_var_yhat_dw_gap_lag_1
 	h_pac_c_var_yhat_us_lag_1
-	h_pac_ib_constant
-	h_pac_ib_var_dln_pcom_lag_1
-	h_pac_ib_var_i_gap_lag_1
-	h_pac_ib_var_ib_hat_lag_1
-	h_pac_ib_var_ibar_lag_1
-	h_pac_ib_var_piQ_lag_1
-	h_pac_ib_var_pi_au_gap_lag_1
-	h_pac_ib_var_pi_m_lag_1
-	h_pac_ib_var_pi_us_gap_lag_1
-	h_pac_ib_var_pibar_au_lag_1
-	h_pac_ib_var_pibar_us_lag_1
-	h_pac_ib_var_rKB_hat_lag_1
-	h_pac_ib_var_tau_CIT_gap_lag_1
-	h_pac_ib_var_u_gap_lag_1
-	h_pac_ib_var_yhat_au_lag_1
-	h_pac_ib_var_yhat_us_lag_1
 	h_pac_ih_constant
 	h_pac_ih_var_dln_pcom_lag_1
 	h_pac_ih_var_i_gap_lag_1
@@ -542,37 +526,6 @@ parameters
 	h_pac_ih_var_yhat_nmk_gap_lag_1
 	h_pac_ih_var_yhat_dw_gap_lag_1
 	h_pac_ih_var_yhat_us_lag_1
-	h_pac_n_constant
-	h_pac_n_var_dln_pcom_lag_1
-	h_pac_n_var_dln_pop_bar_lag_1
-	h_pac_n_var_i_gap_lag_1
-	h_pac_n_var_ibar_lag_1
-	h_pac_n_var_n_hat_lag_1
-	h_pac_n_var_piQ_lag_1
-	h_pac_n_var_pi_au_gap_lag_1
-	h_pac_n_var_pi_m_lag_1
-	h_pac_n_var_pi_us_gap_lag_1
-	h_pac_n_var_pibar_au_lag_1
-	h_pac_n_var_pibar_us_lag_1
-	h_pac_n_var_u_gap_lag_1
-	h_pac_n_var_yhat_au_lag_1
-	h_pac_n_var_yhat_us_lag_1
-	h_pac_pQ_constant
-	h_pac_pQ_var_dln_pcom_lag_1
-	h_pac_pQ_var_i_gap_lag_1
-	h_pac_pQ_var_ibar_lag_1
-	h_pac_pQ_var_piQ_hat_lag_1
-	h_pac_pQ_var_piQ_lag_1
-	h_pac_pQ_var_pi_au_gap_lag_1
-	h_pac_pQ_var_pi_m_lag_1
-	h_pac_pQ_var_pi_us_gap_lag_1
-	h_pac_pQ_var_pi_w_gap_lag_1
-	h_pac_pQ_var_pibar_au_lag_1
-	h_pac_pQ_var_pibar_us_lag_1
-	h_pac_pQ_var_tau_GST_gap_lag_1
-	h_pac_pQ_var_u_gap_lag_1
-	h_pac_pQ_var_yhat_au_lag_1
-	h_pac_pQ_var_yhat_us_lag_1
 	h_pac_pQ_nm_constant
 	h_pac_pQ_nm_var_dln_pcom_lag_1
 	h_pac_pQ_nm_var_i_gap_lag_1
@@ -779,53 +732,17 @@ parameters
 ;
 
 a_pQ_GST = 0.05;
-a_pQ_i = 0;
-a_pQ_pi = 0;
-a_pQ_u = 0;
-a_pQ_w = 0.59;
-a_pQ_y = 0.05;
-b0_pQ = 0.0294;
-b1_pQ = 0.2784;
-b2_pQ = 0.0022;
 // CES dual cost-function structural coefficients (§4.3.1):
 //   γ_ULC = (1-α)σ = (1-0.45)*0.5366 = 0.295
 //   γ_UCK = ασ     = 0.45*0.5366      = 0.241
 // These are NOT free parameters — they're pinned by the CES calibration.
 gamma_ulc = 0.2951;   // (1-alpha_k)*sigma_ces: ULC passthrough into VA price
 gamma_uck = 0.2415;   // alpha_k*sigma_ces: user-cost passthrough into VA price
-// === PAC pQ block policy function (regenerated 2026-05-28 from aux/aux_pQ.mod) ===
-// Drivers of magnitude change vs prior values: b0_pQ 0.0294 -> 0.2580 (L2 OLS)
-// dominates; secondary contributions from lambda_pi (0.2902 -> 0.2588),
-// kappa_pi (0.0374 -> -0.0336), alpha_pc (0.17 -> 0.0006), beta_pc_m (0.10 -> -0.0042).
-h_pac_pQ_constant = -3.265103646220e-05;
-h_pac_pQ_var_dln_pcom_lag_1 = 0.0005834761778461;
-h_pac_pQ_var_i_gap_lag_1 = -0.0077429082059491;
-h_pac_pQ_var_ibar_lag_1 = 0;
-h_pac_pQ_var_piQ_hat_lag_1 = 0.0333198755801295;
-h_pac_pQ_var_piQ_lag_1 = 1.657031082840e-05;
-h_pac_pQ_var_pi_au_gap_lag_1 = 0.0214973445034758;
-h_pac_pQ_var_pi_m_lag_1 = -7.114789299190e-05;
-h_pac_pQ_var_pi_us_gap_lag_1 = 0;
-h_pac_pQ_var_pi_w_gap_lag_1 = 0.0535005700208446;
-h_pac_pQ_var_pibar_au_lag_1 = 0.0001068192405030;
-h_pac_pQ_var_pibar_us_lag_1 = 0;
-h_pac_pQ_var_tau_GST_gap_lag_1 = 0.0144950238085219;
-h_pac_pQ_var_u_gap_lag_1 = -0.0121028511321891;
-h_pac_pQ_var_yhat_au_lag_1 = 0.0102046356137552;
-h_pac_pQ_var_yhat_us_lag_1 = 0.0029146492981353;
-rho_pQ_aux = 0.85;
+// (RETIRED aggregate pQ/ib/n PAC h-vectors DELETED 2026-06-11, audit L9: 47 dead parameters
+//  with no consuming equation — the live blocks are the *_nm clones below. The legacy duplicate
+//  early assignments of the aux/PAC coefficients were also removed: the later L2/wp1044 blocks
+//  are the single source of truth now — double assignment was the pattern that produced H1.)
 a_c_PAYG = -0.1;
-a_c_i = -0.04;
-a_c_pi = 0.005;
-a_c_u = -0.03;
-a_c_y = 0.06;
-a_c_yh = 0.39;
-a_yh_u = -0.2;
-a_yh_y = 0.4;
-b0_c = 0.0736;
-b1_c = 0.0375;
-b2_c = -0.333;
-b3_c = 0.022;
 // === PAC c block policy function (REGENERATED 2026-06-10 from aux/aux_consumption.mod, audit H1:
 // production speed b0_c=0.2307 synced into the generator — the frozen vector had been generated
 // under the stale 0.2661 — and the tamed belief companion lambda_i=0.1/psi_qm=0 made explicit) ===
@@ -857,45 +774,9 @@ h_pac_c_var_q_m_gap_lag_1 = 0.0007285832980826;
 h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007189981105963;
 h_pac_c_var_yhat_dw_gap_lag_1 = 0.0010436041464635;
 h_pac_c_var_yhat_us_lag_1 = 0.0015629672291699;
-rho_c_aux = 0.6;
-rho_yh_aux = 0.6;
 a_ib_CIT = -0.011;
-a_ib_pi = 0.04;
-a_ib_u = -0.02;
-a_ib_y = 0.15;
 a_rKB_CIT = 0.02;
-a_rKB_i = 0.24;
-b0_ib = 0.018;
-b1_ib = 0.0818;
-b2_ib = 0;
-b3_ib = 0.05;
-// === PAC ib block policy function (regenerated 2026-05-28 from aux/aux_business_inv.mod) ===
-h_pac_ib_constant = -1.044071835960e-05;
-h_pac_ib_var_dln_pcom_lag_1 = 6.311112253490e-05;
-h_pac_ib_var_i_gap_lag_1 = -0.0012355165854953;
-h_pac_ib_var_ib_hat_lag_1 = 0.0236578056710401;
-h_pac_ib_var_ibar_lag_1 = 0;
-h_pac_ib_var_piQ_lag_1 = 2.782909362700e-06;
-h_pac_ib_var_pi_au_gap_lag_1 = 0.0013839603454741;
-h_pac_ib_var_pi_m_lag_1 = -6.959499892600e-06;
-h_pac_ib_var_pi_us_gap_lag_1 = 0;
-h_pac_ib_var_pibar_au_lag_1 = 2.088173990530e-05;
-h_pac_ib_var_pibar_us_lag_1 = 0;
-h_pac_ib_var_rKB_hat_lag_1 = 0;
-h_pac_ib_var_tau_CIT_gap_lag_1 = -0.0020740281292533;
-h_pac_ib_var_u_gap_lag_1 = 0.0007703744539961;
-h_pac_ib_var_yhat_au_lag_1 = 0.0044560741581683;
-h_pac_ib_var_yhat_us_lag_1 = 0.0025172221116132;
-rho_ib_aux = 0.6;
-rho_rKB_aux = 0.55;
-a_ih_i = -0.08;
-a_ih_pi = 0.05;
-a_ih_u = -0.03;
-a_ih_y = 0.08;
-b0_ih = 0.0309;
-b1_ih = 0.108;
 b2_ih = 0;
-b3_ih = 0.2322;
 // === PAC ih block policy function (REGENERATED 2026-06-10 from aux/aux_housing_inv.mod, audit H1) ===
 // NB the h vector DOES depend on the PAC's own EC/AR speeds (Dynare pac-tools/hVectors.m builds
 // G,alpha from them) — the earlier "BIT-IDENTICAL / invariant to b0_ih/b1_ih" claim here was false
@@ -918,38 +799,13 @@ h_pac_ih_var_q_m_gap_lag_1 = 0.0248119513428913;
 h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0337527048772137;
 h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0197642765958210;
 h_pac_ih_var_yhat_us_lag_1 = 0.0020707460035924;
-rho_ih_aux = 0.71;
-a_n_i = -0.03;
-a_n_pi = 0.05;
 a_n_pop = 1;
-a_n_u = -0.04;
-a_n_y = 0.12;
-b0_n = 0.0578;
-b1_n = 0.3118;
 b2_n = -0.0048;   // L2 OLS Δn lag 2 (exact depth-3 chi; was -0.0278; wp1044 depth-3)
 b3_n =  0.0201;   // L2 OLS Δn lag 3 (exact depth-3 chi; was 0.0261; wp1044 depth-3)
 b4_n =  0;        // wp1044 is depth-3; b4 stays zero
-b5_n = -0.0007;
-// === PAC n block policy function (RETIRED aggregate-employment block — no pac_expectation_pac_n
-// equation consumes these; kept declared for compatibility). NB the claim formerly here ("the
-// h-vector depends only on the companion + discount, NOT on the ECM speeds") is FALSE — Dynare's
-// hVectors.m builds the weights from the PAC's own EC/AR parameters (audit H1 2026-06-10). The
-// LIVE employment block is h_pac_n_nm below.
-h_pac_n_constant = -2.080820899070e-05;
-h_pac_n_var_dln_pcom_lag_1 = 0.0004767772473467;
-h_pac_n_var_dln_pop_bar_lag_1 = 0.5363704552150809;
-h_pac_n_var_i_gap_lag_1 = -0.0196395789761458;
-h_pac_n_var_ibar_lag_1 = 0;
-h_pac_n_var_n_hat_lag_1 = 0.1698161673861557;
-h_pac_n_var_piQ_lag_1 = 1.264732000840e-05;
-h_pac_n_var_pi_au_gap_lag_1 = 0.0177578381125727;
-h_pac_n_var_pi_m_lag_1 = -5.900888048850e-05;
-h_pac_n_var_pi_us_gap_lag_1 = 0;
-h_pac_n_var_pibar_au_lag_1 = 7.965469486520e-05;
-h_pac_n_var_pibar_us_lag_1 = 0;
-h_pac_n_var_u_gap_lag_1 = -0.0154940038706567;
-h_pac_n_var_yhat_au_lag_1 = 0.0402910099354936;
-h_pac_n_var_yhat_us_lag_1 = 0.0082093853561637;
+// (RETIRED aggregate-employment h_pac_n_* parameters DELETED 2026-06-11 — audit L9; the LIVE
+//  employment block is h_pac_n_nm below. Historical note kept: the old claim "the h-vector does
+//  not depend on the ECM speeds" was FALSE — hVectors.m builds the weights from them.)
 // === PHASE 3 P3.4: non-mining PAC clone h-vectors (==aggregate in P3.4; shared belief yhat_b +
 // target; verified vs aux/aux_{pQ,employment,business_inv}_nm.mod to max|diff|=0). P3.6 rewrites
 // the belief in those aux files and regenerates these under yhat_nm + q_m_gap. ===
@@ -1032,7 +888,6 @@ h_pac_n_nm_var_yhat_us_lag_1 = 0.0152158105448221;
 gamma_ulc_nm = 0.3543;   // (1-alpha_nm)*sigma_nm = 0.65*0.545; non-mining ULC passthrough (sector-estimated, DFD-deflated)
 gamma_uck_nm = 0.1908;   // alpha_nm*sigma_nm = 0.35*0.545; non-mining user-cost passthrough
 sigma_nm = 0.545;        // ECB-MC D1: sector-estimated CES substitution elasticity; loads the user-cost target ib_hat (au_pac.mod:1452)
-rho_n_aux = 0.67;
 delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
@@ -1042,8 +897,6 @@ lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
 beta_i = 0.0837;
-lambda_pi = 0.2902;
-kappa_pi = 0.0374;
 lambda_q_us = 0.8057;
 lambda_pi_us = 0.6529;
 kappa_pi_us = 0.0131;
@@ -1083,7 +936,6 @@ rho_tfp = 0.95;
 rho_pcom = 0.42;
 // b4_x (commodity->export channel) RETIRED in P3.3: superseded by dln_x_res = eta_xm*dln_Q_m
 // (resource exports now routed through mining VA / capacity, not a reduced-form dln_pcom term).
-alpha_pcom = 0.1;
 // Wage Phillips: AU OLS Phase L2 produced gamma_w=1.59 (>1, creates wage-
 // price spiral) violating BK conditions. Reverted to AU pre-MCMC values.
 // Unconstrained OLS estimates archived in data/pac_blocks/results_wage_phillips.txt.
@@ -1234,10 +1086,7 @@ b1_m   =  0.7427;   // AR(1) (AU OLS; wp1044 0.23)
 b2_m   =  0.3591;   // unused in current model (energy/non-energy split)
 b3_m   = -0.08;     // unused in current model
 rho_pc = 0.67;
-alpha_pc = 0.17;     // overridden in CPI Phillips OLS block below
 // Phase V: FR-BDF eq (80) ECM-style additions to eq_au_phillips
-alpha_pc_lag = 0.16;   // overridden below
-b_ECM_pc     = 0.05;   // overridden below
 omega_pc     = 0.23;   // FR-BDF eq (79) β0_LR import weight in CPI target
 // --- Other deflator OLS (Phase L2 2026-05-28; N=139, AU sample) ---
 // pi_ib OLS R²=0.39:
@@ -1475,7 +1324,10 @@ w_iad_x = 0.3;
 w_m_ne     = 0.95;      // non-energy share of total imports (AU)
 w_m_e      = 0.05;      // energy share of total imports
 // Non-energy import IAD weights (wp1044 Eq 106 — AU adaptation)
-w_iad_ne_c  = 0.193;    // wp1044 values scaled to AU (similar structure)
+w_iad_ne_c  = 0.193;    // wp1044 values scaled to AU (similar structure). AUDIT L7 (2026-06-11):
+                        // these are IMPORT-CONTENT coefficients per demand component (wp1044 Eq 106),
+                        // NOT shares of imports — they need not (and do not) sum to 1 (here 1.073;
+                        // wp1044's own sum is 1.278). The audit's sum-to-1 expectation was mistaken.
 w_iad_ne_ib = 0.276;
 w_iad_ne_ih = 0.161;
 w_iad_ne_g  = 0.106;
@@ -1780,6 +1632,12 @@ model;
 	[blockname='',name='ln_ib_level']
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
 
+	// AUDIT M8 DISCLOSURE (2026-06-11): the realized target laws below (ib_hat, n_hat, ih_hat — and
+	// c_hat above) load the I(1) potential levels ln_QN/ln_QN_nm, but their BELIEF counterparts in
+	// aux/ load stationary gaps or nothing (a_c_y=0 etc.) — under VAR/O2 the expectation terms are
+	// BLIND to the permanent-income/potential channel. The full belief regen is BK-INFEASIBLE
+	// (BELIEF_REGEN_FINDINGS_2026-06-07.md); this extends that disclosure from yhat_nm to the four
+	// ln_QN-loading target laws. Accepted limitation of the stationary-belief architecture.
 	[blockname='',name='ib_hat']
 	// ECB-MC D1 (2026-06-05): the non-mining business-investment PAC TARGET is now the STRUCTURAL CES
 	// user-cost (inverted-MPK) desired-investment level, NOT a reduced-form AR-on-gaps. The PAC rejected
@@ -1797,6 +1655,11 @@ model;
 
 	[blockname='',name='pac_expectation_pac_ih']
 @#if REGIME == 2
+	// AUDIT F5 NOTE (2026-06-11, REGIME=2 diagnostic only): all four recursions below use the m=1
+	// (EC-speed-only) PV weights even though the hosts carry deeper AR polynomials (b1_ih, b1/b2_ib,
+	// b1..b3_n, b1_pQ) — the full BDT weights would use the whole polynomial. This was documented as
+	// a deliberate determinacy simplification for consumption; it applies equally here. Full MCE is
+	// diagnostic-only, so no production impact.
 	pac_expectation_pac_ih =  (1 - b0_ih)*beta_pac*pac_expectation_pac_ih(+1) + b0_ih*(ih_hat - ih_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), housing investment. Target ih_hat; jumper root ~1/(beta_pac*(1-b0_ih)).
 @#else
 	pac_expectation_pac_ih =  h_pac_ih_constant + h_pac_ih_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ih_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ih_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ih_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ih_var_i_gap_lag_1*i_gap(-1) + h_pac_ih_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ih_var_u_gap_lag_1*u_gap(-1) + h_pac_ih_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ih_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ih_var_ibar_lag_1*ibar(-1) + h_pac_ih_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ih_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ih_var_piQ_lag_1*piQ(-1) + h_pac_ih_var_pi_m_lag_1*pi_m(-1) + h_pac_ih_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ih_var_ih_hat_lag_1*ih_hat(-1);
@@ -1859,7 +1722,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// fallback for the _nm clone, now validated on the RIGHT series; coefficients UNCHANGED. The SR demand
 	// driver here is the NON-MINING gap yhat_nm*b3_ib (correct). NB the ECM target ib_hat still loads on
 	// yhat_au (audit #5, deferred); and the data flow-share of mining is ~0.20 (FY19-23) vs the model's
-	// w_ib_m=0.169 (audit open-Q #6) — both flagged, not changed here.
+	// w_ib_m (=0.21 live since #6-openQ; comment fixed 2026-06-11) — both flagged, not changed here.
 	[blockname='',name='ln_ib_level_nm']
 	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
 
@@ -1955,9 +1818,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nmk_gap']
 	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + eps_nmk;   // P4: realized non-market gap, pure AR(1) (rho_nmk=0.2134, acyclical) matching the belief. NO G argument BY DESIGN: own-production G moves non-market POTENTIAL (dln_y_star_nmk, theta_g_nmk — audit H2 2026-06-10), not the gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
 	[blockname='',name='yhat_dw_gap']
-	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + eps_q_dw;   // P4.3a: realized dwelling util gap (rho_dw=0.945, psi_dw=0.0119; ph_gap a free driver). Matching belief AR(1) in aux; h_pac regenerated in P4.4.
+	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + eps_q_dw;   // P4.3a: realized dwelling util gap (rho_dw=0.945; NB psi_dw=0.0 LIVE — P4.5 fallback zeroed the estimated 0.0119; comment fixed 2026-06-11 audit L10). Matching belief AR(1) in aux.
 
 	[blockname='',name='i_gap']
+	// AUDIT M5 SIGN-OFF (2026-06-11, documented — values NOT changed): alpha_i=0.3001 < 1 violates
+	// the Taylor principle (long-run real rates FALL when inflation rises; impact response ~0.013
+	// with lambda_i=0.9576). These are AU E-SAT ESTIMATES (kept per the estimation policy); nominal
+	// determinacy/anchoring is carried by the exogenous pibar_au anchor, NOT by policy — the model
+	// is a stationary-gap system so no BK issue, but inflation dynamics are anchor-driven by
+	// construction. FR-BDF's re-estimate is alpha=1.04 (wp1044 Table 3.2.1) — an explicit candidate
+	// if the rule is ever recalibrated. Related open question (scale finding, DEEP_AUDIT addendum):
+	// beta_i=0.0837 multiplies yhat_au whose working scale is ~100x smaller than pi_au_gap's,
+	// making the effective output response ~nil.
 	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i * pi_au_gap(-1) + beta_i * yhat_au(-1)) + eps_i;
 
 	// Phase L2.A architectural fix (2026-05-28): pi_au is now defined as a
@@ -2089,7 +1961,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// near-acyclical) — they no longer inherit market business-capital dynamics. var(eps_y_dw)~=0.
 	// P3.7 FIX #4 (2026-06-02, audit): strip mining at the FLOW weight w_ib_m, not the STOCK weight w_k_m.
 	// dln_k (au_pac.mod:1441) is a single PIM filter of the composite dln_ib, so mining enters dln_k at the
-	// investment-FLOW share w_ib_m=0.169. Subtracting it at the capital-STOCK share w_k_m=0.247 over-removed
+	// investment-FLOW share w_ib_m (0.21 live; was 0.169 when written). Subtracting it at the capital-STOCK share w_k_m=0.247 over-removed
 	// mining: the net coeff on mining-capital growth was (0.169-0.247)/0.753 = -0.104 (should be 0),
 	// leaking -0.104*alpha_nm*w_qn_nm = -0.022 into aggregate potential per unit mining-capital growth, so
 	// non-mining (and aggregate) POTENTIAL fell during a mining boom — backwards, and ln_QN_recon==ln_QN did
@@ -2534,6 +2406,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// bit-identical; for temporary shocks tb_gap reverts so nfa_gdp converges (bounded I(1), like yhat_E,
 	// n_exp=5). NB Phase-2 (NFA -> country risk premium -> i_au) is NOT wired: a currency-union sovereign-
 	// spread channel with no single-country floating-AUD analogue (BK-risky). 5352-IIP OLS of nfa_reval = TODO.
+	// AUDIT M7 DISCLOSURE (2026-06-11, construction kept): tb_gap is built from TARGET-minus-ACTUAL
+	// volume gaps (x_gap = ln_x_eq - ln_x_level), a deliberate stationarity design. Consequence: a
+	// depreciation RAISES the export target instantly, so measured tb_gap WORSENS on impact with no
+	// actual trade change, un-worsening as volumes converge — and the transient is locked into the
+	// nfa_gdp accumulator. nfa_gdp paths under FX/world-demand shocks are therefore NOT interpretable
+	// as current accounts (REPORTING ONLY); a flow-based construction would invert this but makes
+	// nfa diverge linearly under permanent shocks. Disclosed, accepted.
 	[blockname='',name='tb_gap']
 	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // NFA FIX: built from STATIONARY cointegrating residuals (x_gap=ln_x_eq-ln_x_level, m_*_gap) not raw I(1) levels -> tb_gap stationary -> nfa_gdp clean I(1). Sign: x_gap=target-actual, so export-vol deviation = -x_gap. Unit elasticities (beta_x=beta_m_ne=beta_m_e=1) make the residuals stationary. nfa_gdp reporting-only; live IRFs bit-identical.
 	[blockname='',name='nfa_gdp']
@@ -2584,7 +2463,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Non-energy IAD (wp1044 Eq 106).  PHASE 3 P3.5 (C2 mining-capex import nexus): mining capex is
 	// import-heavy (LNG modules/equipment, I-O import content ~17%), so a mining-investment boom must
 	// leak into IMPORTS rather than be a pure domestic GDP gain via the explicit term
-	// + omega_m_imp*w_ib_m*dln_ib_m (=0.174*0.169*dln_ib_m ~ 0.0294*dln_ib_m).
+	// + omega_m_imp*w_ib_m*dln_ib_m (=0.174*0.21*dln_ib_m ~ 0.0365*dln_ib_m; arithmetic refreshed 2026-06-11).
 	// P3.7 FIX #2 (2026-06-02, audit): de-double-count now APPLIED. The P3.5 comment claimed dln_ib was
 	// mining-free so the generic w_iad_ne_ib*dln_ib carried no mining-capex content — but P3.6 made
 	// ln_ib_level (au_pac.mod:1257) a composite, so dln_ib = w_ib_nm*Δln_ib_level_nm + w_ib_m*dln_ib_m DOES
@@ -2799,7 +2678,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yf_G =  i_G * w_G_ss;
 
 	[blockname='',name='yf_H']
-	yf_H =  i_H * (-(w_F_ss + w_G_ss + w_N_ss)) + tau_F + tau_N;
+	// AUDIT L4 (2026-06-11): + tau_G — government transfers now REACH the household sector (they
+	// previously leaked to b_ROW: tau_G had no receiving entry). Reporting-only satellite.
+	yf_H =  i_H * (-(w_F_ss + w_G_ss + w_N_ss)) + tau_F + tau_N + tau_G;
 
 	[blockname='',name='yf_N']
 	yf_N =  i_N * w_N_ss - tau_N;
@@ -2811,7 +2692,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tau_N =  (1 - rho_stab_1) * tau_N(-1) + rho_stab_1 * tau_N_ss;
 
 	[blockname='',name='tau_G']
-	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss + 0.05 * yhat_au;
+	// AUDIT L4 (2026-06-11): transfer cyclicality sign FLIPPED to -0.05 — transfers are an automatic
+	// STABILISER (rise in downturns), the old +0.05 was procyclical. NB this satellite remains
+	// REPORTING-ONLY (feeds nothing live) and is NOT stock-flow consistent (w_* decay 2%/q; b_G uses
+	// spending GROWTH; no debt-feedback rule) — a FR-BDF rho_stab-style transfer rule (wp1044 p.74,
+	// required there for BGP asset convergence) is the prerequisite if it is ever made live.
+	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au;
 
 	[blockname='',name='b_F']
 	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;
@@ -3062,7 +2948,7 @@ steady_state_model;
     tau_N          = tau_N_ss;
     yf_F           = i_F * w_F_ss - tau_F_ss;      // firms property income at SS
     yf_G           = i_G * w_G_ss;                  // government property income at SS
-    yf_H           = i_H * (-(w_F_ss+w_G_ss+w_N_ss)) + tau_F_ss + tau_N_ss;
+    yf_H           = i_H * (-(w_F_ss+w_G_ss+w_N_ss)) + tau_F_ss + tau_N_ss + tau_G_ss;   // L4: + tau_G routed to households
     yf_N           = i_N * w_N_ss - tau_N_ss;
     b_F            = 0;                             // firms balanced at SS (deviations = 0)
     b_G            = 0;                             // government balanced at SS
@@ -3260,9 +3146,6 @@ b2_c        = -0.0071;  // impact Δr_LH (L2 OLS β₃; was -0.0137; wp1044: -1.
 b3_c        =  0.0265;  // HtM level-diff (L2 OLS β₂; was -0.0005; wp1044: 0.32; AU not identified)
 
 // --- BI PAC (wp1044 Table 3.5.13, Option 1 — unchanged) ---
-b0_ib       = 0.0181;   // overridden by wp1044 import below
-b1_ib       = 0.0809;
-b3_ib       = 0.3120;
 
 // --- Housing inv PAC (L2 OLS re-run 2026-05-28, wp1044 Eq 37, N=70, R²=0.50) ---
 b0_ih       = 0.5996;   // ECM speed on I*_H/I_H (L2 OLS reproducible re-run 2026-05-31; was 0.4956 pre-rebuild; wp1044: 0.12)
@@ -3300,7 +3183,6 @@ b_ECM_pc     =  0.0888;  // ECM speed — AU two-step Engle-Granger (estimate_co
                          // HFCE deflator 1980-2025, t=9.6; was wp1044 0.07). AU Step-1 import weight 0.20
                          // ~= omega_pc=0.23 => AU validates the FR-BDF consumption-deflator import weight.
 gamma_oil    = 0.0;     // AUDIT M3 (2026-06-11): ZEROED. AU OLS gave -0.0147 (t=-1.61 insig) and WRONG-SIGNED (a commodity boom cannot lower petrol prices in pi_c); it sat stacked against the positive food/energy headline weights one level up. Precedent: psi_qm/alpha_ph_y/beta_nmk (insig+wrong-signed => 0). Belief Phillips keeps gamma_oil=0.03 (aux) — live headline commodity response is now unambiguously positive via food/energy, so belief and realization AGREE IN SIGN (closes audit L7-sign note). Was wp1044 0.03; see results_cpi_phillips.txt.
-b_PAC_c      =  1.4663;  // PAC growth-neutrality (L2 OLS re-run β_PAC)
 
 // ====================================================================
 // Phase W: calibration.inc Bayesian-posterior overrides for the

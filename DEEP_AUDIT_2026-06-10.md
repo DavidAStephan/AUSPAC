@@ -16,7 +16,42 @@
 >   stand-in for FR-BDF's transfer rule) — without netting the gap breached the NONMON band (+4.85%).
 >   All gates incl. NONMON pass; monetary IRF Δ ≈ 0.0003pp.
 >
-> MED/LOW findings remain open (M1–M9 + L-list below).
+> ## ✅ ALL MED/LOW FINDINGS CLOSED 2026-06-11 (four batches, each gate-verified in all 3 regimes + NONMON)
+> - **Batch A `520e3cc` (M1/M2/M3 + L2, L3-rejected)**: pv_i_uip is now the rate DIFFERENTIAL (realized
+>   US gap + expected-US leg; domestic loadings unchanged → monetary s_gap calibration intact; `eps_i_us`
+>   now depreciates the AUD, `eps_q_us` moves FX +0.56%); USD commodity prices converted to AUD
+>   (`dln_pcom + Δe_level`) in pi_Q_m and food/energy/tradables CPI; `gamma_oil` zeroed (insig +
+>   wrong-signed); `delta_trad_s` sign fixed. **L3 TESTED AND REJECTED**: quarterly relative PPP in
+>   e_level flips the ratified commodity-currency response (−5.3% → +4.0%) — documented at the equation.
+> - **Batch B `b7fb62d` (M4/M6 + L5/L6)**: uc_k is now the real Jorgenson user cost in uniform %/q
+>   (Fisher deduction + 100×δ scale; SS 1.85→2.55 = 100×ruc exactly); PIM loadings corrected to
+>   (1−δ−g)/(δ+g) (pass-through was understated 36%/49%/2×); levels_ss KY_acc uses w_ib only.
+>   b2_c/rKB_hat nominal regressors documented, not changed (estimated).
+> - **Batch C `17e9a69` (M9 + L8)**: mining ECM re-estimated under the LIVE rho_pcomgap=0.60 regressor
+>   (b0/θ/b1/b3 = 0.1291/0.8583/0.0898/0.0891; goldens regenerated, port harness byte-identical);
+>   eps_q_m/eps_ib_m stds now sourced (0.0255 / 0.0776) — the old calibrations were unknowingly at the
+>   model's working scale.
+> - **Batch D (M5/M7/M8 sign-offs + L4/L7/L9)**: Taylor-principle violation documented at the rule
+>   (α=0.30 estimated, kept; anchoring is pibar-driven; FR-BDF anchor 1.04 named as the recalibration
+>   candidate); tb_gap/nfa interpretability disclosure; M8 belief-blindness disclosure extended to the
+>   four ln_QN-loading target laws; fiscal satellite: transfers made countercyclical + tau_G routed to
+>   yf_H (reporting-only; FR-BDF ρ_stab rule named as the go-live prerequisite); w_iad content-
+>   coefficient semantics documented (the audit's sum-to-1 expectation was mistaken — wp1044's own sum
+>   is 1.278); 47 dead h_pac params deleted + 58 shadowed duplicate assignments removed (the H1
+>   pattern); stale psi_dw/w_ib_m comments fixed; F5 m=1 note extended to all four MCE recursions.
+>
+> ## ⚠ NEW FINDING (2026-06-11, OPEN — needs a user decision): internal scale convention
+> A raw-units probe (batch C) shows the model's gap/growth deviations operate at a scale where the
+> 100bp-monetary `yhat_au` response is 0.0035 raw units, while the PP-units ESTIMATED shock stds were
+> transplanted unscaled: 1-std `eps_nmk` (0.824) moves `yhat_au` **40× the monetary peak**; `eps_q_dw`
+> (0.239) ~6×. The 2026-06-10 audit's "shock stds verified ✓" was wrong for these — the mining pair
+> (0.03/0.08) was at the right scale and the pp-estimated ones are the ~100× outliers. Interlocking
+> evidence: `b2_c` −0.333 (pre-L2) vs −0.0137 (L2) on the same nominal i_gap regressor; the ×100
+> display convention in every gate/report; E-SAT estimated on percent-scaled data. Resolution options:
+> (a) rescale the pp-estimated shock stds /100 (changes variance decomps, not IRFs); (b) audit the
+> L2 estimation data layer's scaling end-to-end; (c) formalize the units convention per variable
+> (classify_scale.m exists). Until decided, stochastic-simulation/variance-decomposition output is
+> not trustworthy across blocks; per-shock IRFs are unaffected.
 
 **Scope:** `dynare/au_pac.mod` (production VAR regime + O2 hybrid), the expectations machinery (`dynare/aux/*`, frozen `h_pac`/PV weights, `data/pac_helpers/*`), the gates (`check_bk.m`, `check_bk_var.m`), `levels_ss.m`, and parameter provenance vs `data/pac_blocks/results_*.txt`.
 **References:** `references/ecb-mc.pdf` (WP 3119), `references/ecb-re-base.pdf` (WP 2965), `references/FR-BDF-update.pdf` (BdF WP 1044, 2026), `references/wp736.pdf`.
