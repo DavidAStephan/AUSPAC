@@ -52,6 +52,24 @@ fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Companion =
 for o = 1:size(objs,1)
     nm = objs{o,1}; beta = objs{o,2}; wt = objs{o,3}; e_flow = objs{o,4}; anch = objs{o,5};
     h = wt * (e_flow' / (eye(k) - beta*Phi)) * Phi;     % 1 x k row
+    extra = '';
+    if strcmp(nm, 'pv_i_uip')
+        % AUDIT M1 (2026-06-11): UIP rate DIFFERENTIAL — subtract the PV of the US rate gap
+        % (ECB-(RE)BASE Eq 10 i = i^F + E dS; FR-BDF eq 94 uses PV(i)-PV(i*)). The US gap flow is
+        % i_us_t - ibar_us_t = alpha_i_us*pi_us_gap(t-1) + beta_i_us*yhat_us(t-1) + eps_i_us
+        % (no own persistence, au_pac.mod). Decompose PV_us = (realized current gap, the eps_i_us
+        % surprise has no expected future) + Sum_{j>=1} beta^j E[us_{t+j}|z(-1)]
+        %                                  = (i_us - ibar_us) + e_us'[(I-beta*Phi)^{-1} - I] z(-1).
+        % Domestic leg unchanged (US block is exogenous to domestic states -> the monetary-shock
+        % s_gap IRF is bit-identical; alpha_s_uip=0.15 stays calibrated to the domestic loading).
+        alpha_i_us = 0.5; beta_i_us = 0.5;              % verbatim from au_pac.mod policy block
+        e_us = zeros(k,1);
+        e_us(idx('pi_us_gap')) = alpha_i_us;
+        e_us(idx('yhat_us'))   = beta_i_us;
+        h_us = wt * (e_us' * ((eye(k) - beta*Phi) \ eye(k) - eye(k)));   % j>=1 expected US leg
+        h = h - h_us;
+        extra = sprintf('%+0.12f*(i_us-ibar_us) ', -wt);                 % realized current US gap
+    end
     h(ai) = 0;                                          % zero anchor loadings (forecast out)
     if ~isempty(anch), h(idx(anch)) = h(idx(anch)) + 1; end   % pass anchor through 1:1
     % paste-ready translation (audit H1 2026-06-10):
@@ -76,7 +94,7 @@ for o = 1:size(objs,1)
             end
         end
     end
-    expr = sprintf('%s = %s;', nm, strjoin(terms, ' '));
+    expr = sprintf('%s = %s%s;', nm, extra, strjoin(terms, ' '));
     fprintf(fid, '// %s : beta=%.2f weight=%.4f anchor=%s  (%d terms)\n%s\n\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), expr);
     fprintf('  %-12s beta=%.2f wt=%.4f anchor=%-5s -> %d terms, ||h||=%.4f\n', nm, beta, wt, ternary(isempty(anch),'none',anch), numel(terms), norm(h));
 end

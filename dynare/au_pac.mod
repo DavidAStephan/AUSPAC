@@ -2127,7 +2127,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_N_m']
 	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);
 	[blockname='',name='pi_Q_m']
-	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * dln_pcom + (1 - rho_pQm - alpha_pQm) * pibar_au;
+	// AUDIT M2 (2026-06-11): a world-price-taker's AUD VA deflator is the USD commodity index
+	// converted at the nominal FX (dln_pcom + Δe_level) — with alpha_pQm=1/rho_pQm=0 this makes
+	// pi_Q_m track the AUD commodity price exactly (was USD-only: an FX move had ZERO effect on
+	// mining VA prices while the import side correctly used p_oil_aud_level). Live via pQ_level
+	// (w_pq_m=0.1166) -> piQ -> pi_c/pi_w.
+	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1)) + (1 - rho_pQm - alpha_pQm) * pibar_au;
 	[blockname='',name='ln_QN_m']
 	ln_QN_m   = ln_QN_m(-1)   + (dln_y_star_m - g_y);
 	[blockname='',name='ln_QN_nm']
@@ -2220,6 +2225,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pcm_f_level =  pcm_f_level(-1) + eps_pcm_f;
 
 	[blockname='',name='e_level']
+	// AUDIT L3 (2026-06-11): TESTED AND REJECTED — adding the cyclical inflation differential
+	// (pi_au_gap - pi_us_gap) here (textbook nominal = real + differential) imposes INSTANTANEOUS
+	// relative PPP at quarterly frequency and creates an inflation -> nominal-depreciation ->
+	// imported-inflation loop (via the M3 FX-aware food/energy CPI) that FLIPS the ratified
+	// commodity-currency response (eps_pcom s_gap -5.3% appreciation -> +4.0% depreciation).
+	// Quarterly PPP is counterfactual (a multi-year phenomenon); the SS differential is already
+	// carried by de_level's drift, and the cyclical adjustment lives in the REAL object s_gap.
+	// KNOWN REMAINING LIMITATION (accepted): pcm_aud/p_oil_aud pass-through is slightly mis-stated
+	// under pure inflation-differential shocks.
 	e_level =  e_level(-1) + eps_e_perm + (s_gap - s_gap(-1));
 
 	// Phase-1 (ll->dd) Fix-C PPP-drift companion for the nominal AUD/USD rate.
@@ -2326,7 +2340,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_u_gap']
 @#if PVMODE_ugap == 0
-	pv_u_gap = -0.066841294397*b_yhat_nm(-1) -0.010777010837*b_q_m_gap(-1) -0.008223881937*b_yhat_nmk_gap(-1) -0.044172044101*b_yhat_dw_gap(-1) +0.004705864257*b_i_gap(-1) -0.004018219798*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.061920018566*b_yhat_us(-1) -0.000014147983*(piQ(-1)-pi_ss_au) +0.000021164222*(pi_m(-1)-pi_ss_au) -0.000200774409*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
+	pv_u_gap = -0.066841294397*b_yhat_nm(-1) -0.010777010837*b_q_m_gap(-1) -0.008223881937*b_yhat_nmk_gap(-1) -0.044172044101*b_yhat_dw_gap(-1) +0.004705864257*b_i_gap(-1) -0.004018219798*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.061920018566*b_yhat_us(-1) -0.000014147983*(piQ(-1)-pi_ss_au) +0.000021164222*(pi_m(-1)-pi_ss_au) -0.000200774409*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
 @#endif
@@ -2358,7 +2372,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.060930963101*b_yhat_nm(-1) +0.008980771545*b_q_m_gap(-1) +0.002329703139*b_yhat_nmk_gap(-1) +0.042316294531*b_yhat_dw_gap(-1) -0.006308112805*b_i_gap(-1) +0.005423756611*b_pi_au_gap(-1) +0.074697758308*b_yhat_us(-1) +0.000016059955*(piQ(-1)-pi_ss_au) -0.000027457703*(pi_m(-1)-pi_ss_au) +0.000257199773*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
+	pv_yh = +0.060930963101*b_yhat_nm(-1) +0.008980771545*b_q_m_gap(-1) +0.002329703139*b_yhat_nmk_gap(-1) +0.042316294531*b_yhat_dw_gap(-1) -0.006308112805*b_i_gap(-1) +0.005423756611*b_pi_au_gap(-1) +0.074697758308*b_yhat_us(-1) +0.000016059955*(piQ(-1)-pi_ss_au) -0.000027457703*(pi_m(-1)-pi_ss_au) +0.000257199773*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_yh =  (1 - beta_c) * yhat_au + beta_c * pv_yh(+1);
 @#endif
@@ -2367,7 +2381,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_rlh == 0
 	// Option A (ECB-MC/FR-BDF-faithful): the real lending-rate gap is forecast via the real POLICY-rate
 	// gap (i_gap - pi_au_gap); the mortgage spread + term premium are held fixed (built outside the VAR).
-	pv_r_lh_gap = +0.010145499378*b_yhat_nm(-1) +0.001661953578*b_q_m_gap(-1) +0.001319524579*b_yhat_nmk_gap(-1) +0.005163814768*b_yhat_dw_gap(-1) +0.004834743711*b_i_gap(-1) +0.003221659207*b_pi_au_gap(-1) +0.008172060597*b_yhat_us(-1) -0.000146304697*(piQ(-1)-pi_ss_au) +0.000250137131*(pi_m(-1)-pi_ss_au) -0.002343066078*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
+	pv_r_lh_gap = +0.010145499378*b_yhat_nm(-1) +0.001661953578*b_q_m_gap(-1) +0.001319524579*b_yhat_nmk_gap(-1) +0.005163814768*b_yhat_dw_gap(-1) +0.004834743711*b_i_gap(-1) +0.003221659207*b_pi_au_gap(-1) +0.008172060597*b_yhat_us(-1) -0.000146304697*(piQ(-1)-pi_ss_au) +0.000250137131*(pi_m(-1)-pi_ss_au) -0.002343066078*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
 @#endif
@@ -2437,7 +2451,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
 	// long rate = anchor ibar (passes 1:1) + VAR-PV of the policy-rate gap i_gap
-	pv_i = +0.003876973662*b_yhat_nm(-1) +0.000628535276*b_q_m_gap(-1) +0.000486133456*b_yhat_nmk_gap(-1) +0.002321321285*b_yhat_dw_gap(-1) +0.003052390857*b_i_gap(-1) +0.012211639939*b_pi_au_gap(-1) +0.003423777799*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000040496720*(piQ(-1)-pi_ss_au) -0.000063482016*(pi_m(-1)-pi_ss_au) +0.000599660348*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
+	pv_i = +0.003876973662*b_yhat_nm(-1) +0.000628535276*b_q_m_gap(-1) +0.000486133456*b_yhat_nmk_gap(-1) +0.002321321285*b_yhat_dw_gap(-1) +0.003052390857*b_i_gap(-1) +0.012211639939*b_pi_au_gap(-1) +0.003423777799*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000040496720*(piQ(-1)-pi_ss_au) -0.000063482016*(pi_m(-1)-pi_ss_au) +0.000599660348*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
 @#endif
@@ -2476,9 +2490,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_i_uip']
 @#if PVMODE_iuip == 0
-	pv_i_uip = +0.117830865158*b_yhat_nm(-1) +0.019578935645*b_q_m_gap(-1) +0.016139568003*b_yhat_nmk_gap(-1) +0.049846954795*b_yhat_dw_gap(-1) +0.102395809629*b_i_gap(-1) +0.397108037682*b_pi_au_gap(-1) +0.083328055595*b_yhat_us(-1) +0.001005521270*(piQ(-1)-pi_ss_au) -0.001930483440*(pi_m(-1)-pi_ss_au) +0.017862095567*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen 2026-06-10 via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
+	pv_i_uip = -1.000000000000*(i_us-ibar_us) +0.117830865158*b_yhat_nm(-1) +0.019578935645*b_q_m_gap(-1) +0.016139568003*b_yhat_nmk_gap(-1) +0.049846954795*b_yhat_dw_gap(-1) +0.102395809629*b_i_gap(-1) +0.397108037682*b_pi_au_gap(-1) -1.407312550363*b_yhat_us(-1) -0.752090991957*pi_us_gap(-1) +0.001005521270*(piQ(-1)-pi_ss_au) -0.001930483440*(pi_m(-1)-pi_ss_au) +0.017862095567*dln_pcom(-1);   // belief companion regen via build_pv_var; AUDIT M1 2026-06-11: now the RATE DIFFERENTIAL — realized US gap -(i_us-ibar_us) + expected-US leg (yhat_us/pi_us_gap loadings); domestic loadings UNCHANGED (US block exogenous to domestic states -> monetary s_gap IRF bit-identical; alpha_s_uip=0.15 calibration intact). eps_i_us now depreciates the AUD.
 @#else
-	pv_i_uip =  (1 - beta_uip) * (i_au - ibar) + beta_uip * pv_i_uip(+1);   // D2/P2 (ECB-RE-BASE WP2965): (1-beta_uip) prefactor -> DISCOUNTED-AVERAGE rate gap (loading ~1) instead of the un-normalized cumulant 1/(1-beta_uip*lambda)~8.4 that blew full-MCE monetary s_gap to -99%. Production O2/VAR uses the @#if VAR branch above (untouched -> bit-identical); alpha_s_uip kept 0.15 (VAR loading ~1.10 ~= normalized jumper ~1.0 -> O2 & full-MCE s_gap now agree).
+	pv_i_uip =  (1 - beta_uip) * ((i_au - ibar) - (i_us - ibar_us)) + beta_uip * pv_i_uip(+1);   // D2/P2 (ECB-RE-BASE WP2965): (1-beta_uip) prefactor -> DISCOUNTED-AVERAGE rate gap (loading ~1) instead of the un-normalized cumulant ~8.4 that blew full-MCE monetary s_gap to -99%. AUDIT M1 (2026-06-11): now the rate DIFFERENTIAL (ECB Eq 10 i = i^F + E dS) — the foreign leg was missing in both branches. alpha_s_uip kept 0.15.
 @#endif
 
 	[blockname='',name='s_gap']
@@ -2818,11 +2832,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// tradeables/non-tradeables splits, plus a trimmed-mean smoother.
 	// Zero feedback into existing dynamics.
 
+	// AUDIT M3 (2026-06-11): world commodity prices are USD — convert to AUD growth with the nominal
+	// FX change (dln_pcom + Δe_level), as the import-price block already does via p_oil_aud_level.
+	// An AUD appreciation now damps food/energy CPI; the commodity->CPI->Taylor-rule channel is no
+	// longer FX-blind. SS unchanged (Δe_level = 0 at SS).
 	[blockname='',name='pi_au_food']
-	pi_au_food = delta_food_piQ * piQ + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * dln_pcom;
+	pi_au_food = delta_food_piQ * piQ + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1));
 
 	[blockname='',name='pi_au_energy']
-	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * dln_pcom;
+	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));
 
 	[blockname='',name='pi_au_core']
 	// Phase L2.A architectural fix (2026-05-28): pi_au_core is now defined
@@ -2834,7 +2852,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_au_core = pi_c + eps_pi;
 
 	[blockname='',name='pi_au_trad']
-	pi_au_trad = delta_trad_pm * pi_m + (1 - delta_trad_pm) * pibar_au + delta_trad_pcom * dln_pcom + delta_trad_s * s_gap;
+	pi_au_trad = delta_trad_pm * pi_m + (1 - delta_trad_pm) * pibar_au + delta_trad_pcom * (dln_pcom + e_level - e_level(-1)) + delta_trad_s * s_gap;   // M3: AUD commodity prices; L2: delta_trad_s sign fixed +0.10
 
 	[blockname='',name='pi_au_nontrad']
 	pi_au_nontrad = (pi_au - w_cpi_trad * pi_au_trad) / (1 - w_cpi_trad);
@@ -3268,7 +3286,7 @@ beta_pc_m    = -0.0042;  // import→CPI passthrough (AU OLS; was wp1044 0.10)
 b_ECM_pc     =  0.0888;  // ECM speed — AU two-step Engle-Granger (estimate_consumption_deflator_ecm.m,
                          // HFCE deflator 1980-2025, t=9.6; was wp1044 0.07). AU Step-1 import weight 0.20
                          // ~= omega_pc=0.23 => AU validates the FR-BDF consumption-deflator import weight.
-gamma_oil    = -0.0147;  // commodity→CPI (AU OLS: dln_pcom in CPI Phillips, t=-1.61 insig + wrong-signed; was wp1044 0.03). Flat-AU-Phillips robust to commodity passthrough. See results_cpi_phillips.txt
+gamma_oil    = 0.0;     // AUDIT M3 (2026-06-11): ZEROED. AU OLS gave -0.0147 (t=-1.61 insig) and WRONG-SIGNED (a commodity boom cannot lower petrol prices in pi_c); it sat stacked against the positive food/energy headline weights one level up. Precedent: psi_qm/alpha_ph_y/beta_nmk (insig+wrong-signed => 0). Belief Phillips keeps gamma_oil=0.03 (aux) — live headline commodity response is now unambiguously positive via food/energy, so belief and realization AGREE IN SIGN (closes audit L7-sign note). Was wp1044 0.03; see results_cpi_phillips.txt.
 b_PAC_c      =  1.4663;  // PAC growth-neutrality (L2 OLS re-run β_PAC)
 
 // ====================================================================
@@ -3377,7 +3395,7 @@ delta_energy_pm   = 0.50;    // Energy ← imported fuel
 delta_energy_pcom = 0.60;    // Energy ← global oil/gas passthrough
 delta_trad_pm     = 0.85;    // Tradeables ← imports (dominant)
 delta_trad_pcom   = 0.15;    // Tradeables ← commodity passthrough
-delta_trad_s      = -0.10;   // Tradeables ← FX (AUD appreciation lowers prices)
+delta_trad_s      = +0.10;   // AUDIT L2 SIGN FIX (2026-06-11): under the model's own s-up=DEPRECIATION convention a depreciation RAISES tradables prices => +0.10 (the old -0.10 implemented the opposite of its own comment). Reporting-only (trad/nontrad decomposition).
 rho_trim          = 0.85;    // Trimmed-mean persistence
 delta_trim_piQ    = 0.70;    // Trimmed mean ← underlying VA-price trend
 
