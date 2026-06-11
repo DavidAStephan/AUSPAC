@@ -217,6 +217,12 @@ var
 	MAPU_hat
 	pi_c
 	pi_g
+	pi_w_m
+	p_Qg_level
+	rev_res_gap
+	gov_debt_res
+	inc_out_gap
+	gni_gap
 	pi_ib
 	pi_ih
 	pi_m
@@ -375,6 +381,11 @@ parameters
 	psi_iv
 	w_nm_g
 	theta_g_nmk
+	dep_m
+	chi_cit_gdp
+	chi_roy_gdp
+	phi_fo
+	w_pq_nmk
 	alpha_pc
 	alpha_pc_lag
 	alpha_pcom
@@ -633,6 +644,9 @@ parameters
 	rho_ih_aux
 	rho_ih_star
 	rho_lh
+	omega_lh
+	rho_wm
+	theta_wm
 	rho_n_aux
 	rho_n_star
 	rho_pQ_aux
@@ -1226,7 +1240,7 @@ share_n_nm  = 0.98;     // non-mining-market share of employment (additive carve
                         // is (share_n_nm - share_n_nmk)=0.73 once non-market public is split out; this stays 0.98
                         // so the three-way composite (0.73 + share_n_nmk + share_n_m) still sums to 1.0).
 share_n_m   = 0.02;     // mining share of employment (~recent mining persons share 1.5%, rounded)
-share_n_nmk = 0.25;     // non-market public (O+P+Q) share of TOTAL employment. From the new ABS Labour Account
+share_n_nmk = 0.31;     // non-market public (O+P+Q) share of TOTAL employment — UPDATED to the LATEST Labour-Account persons share (roadmap T0.5, 2026-06-11; was the 0.25 sample MEAN, understating today's care-economy weight in u_gap ~24%; results_nmk_employment.txt flags latest ~31%). From the new ABS Labour Account
                         // download (abs_labour_acct_q_nonmarket_OPQ_sa.csv, M19 persons, 1994Q3-2025Q4): FULL-SAMPLE
                         // MEAN = 0.2525 -> 0.25 (the sample-average basis; the share TRENDS up over the sample, so
                         // the recent value is higher: last-5yr mean 0.297, latest 2025-Q4 0.309). NOTE this is the
@@ -1298,6 +1312,28 @@ theta_g_nmk = w_nm_g * w_g / w_qn_nmk;   // AUDIT H2 (2026-06-10): own-productio
                                          // loading (= 1.1502): converts pp-of-G growth into pp-of-non-market-VA
                                          // growth so the GDP-P contribution w_qn_nmk*theta = w_nm_g*w_g exactly
                                          // restores the slice yhat_dom routes out of market demand.
+dep_m       = 0.0;      // T0.8: resource-depletion scenario wedge on mining capacity growth (%/q; default 0)
+chi_cit_gdp = 0.011;    // T0.1 (G1): company-tax resource windfall, pp-of-GDP per pp commodity gap.
+                        // = 0.24 CIT-revenue elasticity to the matched AR(0.60) commodity accumulator
+                        // (AU OLS t=3.8, results_tot_fiscal_channels.txt) x CIT/GDP ~ 4.5%. ESTIMATED leg.
+chi_roy_gdp = 0.009;    // T0.1 (G1): royalty windfall, pp-of-GDP per pp commodity gap (lagged 1q via
+                        // volume x price contracts). CALIBRATED: royalty take ~7% of resource export value
+                        // x resource exports/GDP ~ 13% (PEER-A form: -rtres*pxmin*xmin). TODO: estimate on
+                        // ABS 5512/5506 GFS state royalties when downloaded (roadmap data list).
+phi_fo      = 0.70;     // T0.2 (G2): foreign-ownership share of mining equity (CALIBRATED, ABS 5352 IIP
+                        // ballpark ~70-80%; PEER-A D17 analogue: dividend outflows = foreign-held stock x
+                        // after-tax return). TODO: estimate the income-debits gap on the matched
+                        // accumulator from ABS 5302 primary income when downloaded.
+rho_wm      = 0.7056;   // T0.4 (G8): mining-wage persistence (AU OLS yr-ended WPI, t=15.3, R2=0.94,
+                        // results_mining_wage.txt). Satellite imposes the convex follower (1-rho_wm) on
+                        // pi_w (estimated unconstrained loading 0.447; diagnostic rho+a2=1.15).
+theta_wm    = 0.0013;   // T0.4: NEMIN build-phase wage premium (a3/4 = 0.0053/4, t=2.85 — SIGNIFICANT:
+                        // the boom premium tracks CONSTRUCTION, not output). Percent-on-percent estimate;
+                        // the equation carries the explicit x100 on the fraction-class pressure term.
+w_pq_nmk    = 0.1849;   // T0.6 (G6): non-market weight in the composite VA-price level — wires the
+                        // EXISTING pi_g (ULC cost-plus, the PEER-A PGHUC form) into pQ_level ADDITIVELY
+                        // (never renormalise — additive-narrowing lesson). The old hardwired-zero slice
+                        // was nmk+dw = 0.281; the dwelling 0.0928 leg remains for T2.6.
 // lambda_hyst: long-run-neutrality switch on every "transitory gap integrated into a
 //   trend/level accumulator" channel. = 0 makes a temporary nominal shock leave NO
 //   permanent level shift; = 1 recovers the prior FR-BDF-style hysteresis. It gates:
@@ -1375,8 +1411,13 @@ beta_pm_e_com = 0.80;   // (P-B) RETIRED — replaced by b_sr_pm_e on d(p_oil_au
 beta0_pm_e  = 0.80;     // oil-in-AUD weight in energy import LR target (oil-dominated; FR-BDF energy beta0 large)
 b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level)=dln_pcom+d(e_level) (= old beta_pm_e_com, now incl FX)
 b_ECM_pm_e  = 0.10;     // ECM speed +(target-level) (calibrated; energy adjusts fast)
-rho_lh = 0.9133;   // Wave 2/3 AU OLS: mortgage-rate smoothing, constrained model form (i_lh-i10)=rho*(i_lh(-1)-i10)+c on RBA F5 FILRHLBVS, N=127, t=34.9, R2=0.91 (was 0.97 cal; implied spread_lh 0.517 vs 0.4). See data/au_mortgage_rate_q.csv, estimate_financial_persistence.m
-spread_lh = 0.4;
+rho_lh = 0.7996;   // T0.3 re-anchor (roadmap G3, 2026-06-11; results_mortgage_anchor.txt, t=20.7, R2=0.95,
+                   // N=127): mortgage-rate smoothing in the BLENDED-anchor form below. Was 0.9133 under the
+                   // 10y-only anchor (estimate_financial_persistence.m vintage).
+omega_lh = 0.8829; // T0.3: CASH-rate share of the mortgage anchor (cash t=3.21 vs i_10y t=0.50 — AU mortgages
+                   // are variable-rate and reprice off the cash rate; the old law had omega=0, i.e. 10y-anchored,
+                   // which broke the household cash-flow channel at its first link). a2/(a2+a3) mapping.
+spread_lh = 0.6851; // T0.3: mean margin of the mortgage rate over the blended anchor (%/q ~ 2.7% annual; was 0.4 cal)
 // ECB-MC transfer C1 (2026-06-05): house-price block now ERROR-CORRECTS to its fundamental trend
 // (estimate_houseprice_ecm.py -> results_houseprice_ecm.txt; ABS 6416 RPPI/CPI + dataset.csv, N=113).
 // Was a reduced-form growth AR feeding a 0.98 NEAR-UNIT-ROOT accumulator (a documented Q200 hazard);
@@ -1448,6 +1489,7 @@ varexo
 	eps_ibar
 	eps_ih
 	eps_lh
+	eps_wm
 	eps_m_ne
 	eps_m_e
 	eps_pQ_nm
@@ -1568,7 +1610,13 @@ model;
 	// CES dual cost-function channels: γ_ULC·(dln_ulc - π̄) + γ_UCK·dln_uc_k
 	// Gap forms ensure SS neutrality: dln_ulc = π̄ and dln_uc_k = 0 at SS.
 	// wp1044 §4.3.1 factor-price-frontier; γ_ULC=(1-α)σ=0.295, γ_UCK=ασ=0.241.
-	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level;
+	// T0.6 (roadmap 2026-06-11, G6): the non-market VA-price slice is no longer hardwired to zero —
+	// pi_g (the existing govt-consumption deflator: ULC cost-plus, exactly the PEER-A PGHUC form) now
+	// carries it at w_pq_nmk=0.1849, ADDITIVELY. Government cost inflation (Baumol pressure) becomes
+	// visible to piQ -> pi_c -> pi_w. Remaining hardwired-zero slice: dwellings 0.0928 (T2.6).
+	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level + w_pq_nmk*p_Qg_level;
+	[blockname='',name='p_Qg_level']
+	p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au);   // de-drifted accumulator (pi_g SS = pi_ss_au)
 
 	// P3.7 audit #5 (2026-06-02): the THREE non-mining-clone ECM-target belief processes (piQ_hat, ib_hat,
 	// n_hat) now load on the NON-MINING gap yhat_nm(-1), not the aggregate yhat_au(-1). These targets anchor
@@ -1685,8 +1733,8 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='ln_n_level']
 	// Additive carve-out (P3.6 idiom — SUBTRACT the non-market share off the clone weight, never renormalise):
-	// non-market public (O+P+Q) employment ln_N_nmk is split out of the 0.98 clone slice at share_n_nmk=0.25.
-	// The three weights (share_n_nm - share_n_nmk)=0.73, share_n_nmk=0.25, share_n_m=0.02 still sum to 1.0
+	// non-market public (O+P+Q) employment ln_N_nmk is split out of the 0.98 clone slice at share_n_nmk=0.31.
+	// The three weights (share_n_nm - share_n_nmk)=0.67, share_n_nmk=0.31, share_n_m=0.02 still sum to 1.0
 	// (value-preserving), but ln_N_nmk's Leontief dynamics differ from the clone => NOT bit-identical / NOT IRF-neutral.
 	ln_n_level =  (share_n_nm - share_n_nmk)*ln_n_level_nm + share_n_nmk*ln_N_nmk + share_n_m*ln_N_m;
 
@@ -1960,7 +2008,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//     productivity route to the fixed-factor effect WITHOUT an explicit fixed-factor state. SS-invariant
 	//     (dln_k_m=dln_tfp=0 at SS); under commodity/MP shocks dln_tfp~=0 so the IRF is governed by kappa*dln_k_m.
 	[blockname='',name='dln_y_star_m']
-	dln_y_star_m   = g_y + kappa_qk_m * (dln_k_m(-4) + dln_tfp);   // BGP: +g_y
+	// T0.8 (roadmap 2026-06-11): dep_m = optional resource-depletion wedge for long-horizon scenarios
+	// (default 0 = bit-identical; no reference model carries a depletion stock — G10).
+	dln_y_star_m   = g_y + kappa_qk_m * (dln_k_m(-4) + dln_tfp) - dep_m;   // BGP: +g_y
 	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
 	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
 	// (which is built from total business investment, so the Phase-2 placeholder double-counted
@@ -2011,6 +2061,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//   (dln_ib_m, dln_k_m are predetermined) => no forward jumper, n_exp stays 5. Joint OLS n_q_m/a3_nem above.
 	[blockname='',name='ln_N_m']
 	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);
+	// T0.4 (roadmap G8, 2026-06-11): mining wage-premium SATELLITE (reporting; feeds nothing live —
+	// PEER-A precedent: industry wages are scalers on the aggregate; recomposing pi_w would double-count).
+	// Makes the two-speed wage premium visible: follower on pi_w + the NEMIN build-phase pressure term
+	// (x100 = fraction->percent class conversion, dimensional-honesty convention).
+	[blockname='',name='pi_w_m']
+	pi_w_m = rho_wm * pi_w_m(-1) + (1 - rho_wm) * pi_w + theta_wm * (100 * (dln_ib_m - dln_k_m)) + eps_wm;
 	[blockname='',name='pi_Q_m']
 	// AUDIT M2 (2026-06-11): a world-price-taker's AUD VA deflator is the USD commodity index
 	// converted at the nominal FX (dln_pcom + Δe_level) — with alpha_pQm=1/rho_pQm=0 this makes
@@ -2268,7 +2324,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// gap (i_gap - pi_au_gap); the mortgage spread + term premium are held fixed (built outside the VAR).
 	pv_r_lh_gap = +0.010145499378*b_yhat_nm(-1) +0.001661953578*b_q_m_gap(-1) +0.001319524579*b_yhat_nmk_gap(-1) +0.005163814768*b_yhat_dw_gap(-1) +0.004834743711*b_i_gap(-1) +0.003221659207*b_pi_au_gap(-1) +0.008172060597*b_yhat_us(-1) -0.000146304697*(piQ(-1)-pi_ss_au) +0.000250137131*(pi_m(-1)-pi_ss_au) -0.002343066078*dln_pcom(-1);   // belief companion (lambda_i=0.1, psi_qm=0) regen via build_pv_var; piQ/pi_m in DEVIATION form (SS-exact)
 @#else
-	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
+	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
 @#endif
 
 	[blockname='',name='dln_c_star_bar']
@@ -2276,7 +2332,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Credit/DSR block (2026-05-31, wp1044 §3.7.2): + alpha_DSR · Δ(DSR_gap) — debt-service drag.
 	//   alpha_DSR = -0.10 (AU OLS, Δ form, t=-0.4 insig but right-signed; written back verbatim).
 	//   Δ form keeps long-run neutrality (a temporary DSR change has only a transitory growth effect).
-	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * (DSR_gap - DSR_gap(-1));
+	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * (DSR_gap - DSR_gap(-1));
 
 	[blockname='',name='c_gap']
 	c_gap =  c_gap(-1) + dln_c_star - (dln_c - g_c);   // Fix-C: de-drift actual growth so the level gap is stationary at BGP (dln_c SS=g_c vs dln_c_star SS=0; additive g_c -> REGIME=0 bit-identical, reporting-only)
@@ -2331,7 +2387,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// integrating them into the ln_IH_star trend made a temporary shock shift reported ln_IH
 	// permanently (~-15% at Q200). With lambda_hyst=0 the trend carries only the neutral income
 	// difference term, so ln_IH reverts. This block is reporting-only (ln_IH feeds no dynamics).
-	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + tp_ss + spread_lh)) + lambda_hyst * kappa_ph * ph_gap(-1);
+	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + lambda_hyst * kappa_ph * ph_gap(-1);
 
 	[blockname='',name='ih_gap']
 	ih_gap =  ih_gap(-1) + dln_ih_star - (dln_ih - g_ih);   // Fix-C de-drift (see c_gap)
@@ -2424,8 +2480,28 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// nfa diverge linearly under permanent shocks. Disclosed, accepted.
 	[blockname='',name='tb_gap']
 	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // NFA FIX: built from STATIONARY cointegrating residuals (x_gap=ln_x_eq-ln_x_level, m_*_gap) not raw I(1) levels -> tb_gap stationary -> nfa_gdp clean I(1). Sign: x_gap=target-actual, so export-vol deviation = -x_gap. Unit elasticities (beta_x=beta_m_ne=beta_m_e=1) make the residuals stationary. nfa_gdp reporting-only; live IRFs bit-identical.
+	// T0.2 (roadmap 2026-06-11, G2): PRIMARY-INCOME leg — the dominant counterpart of every ToT boom.
+	// Foreign owners (~phi_fo of mining equity) receive the mining profit windfall as dividend/retained-
+	// earnings outflows (PEER-A D17/D22: outflows = foreign-held stock x return). Profit gap proxied by
+	// the commodity-price gap (percent class) + the mining volume gap (fraction -> x100), at the mining
+	// VA weight. REPORTING satellite (nfa_gdp feeds nothing live); closes the windfall accounting:
+	// households 0 (lambda_toti), government chi (rev_res_gap below), foreigners phi_fo (here).
+	[blockname='',name='inc_out_gap']
+	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
 	[blockname='',name='nfa_gdp']
-	nfa_gdp =  nfa_gdp(-1) + tb_gap + nfa_reval * (s_gap - s_gap(-1));
+	nfa_gdp =  nfa_gdp(-1) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // T0.2: - income outflows (was trade-only; the CA != trade balance in every AU boom)
+	// real-GDI-style gap: GDP gap + ToT trading gain (the tb_gap revenue term) - net income outflows.
+	[blockname='',name='gni_gap']
+	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_gap - inc_out_gap;
+	// T0.1 (roadmap 2026-06-11, G1): RESOURCE-FISCAL satellite — the estimated CIT windfall (t=3.8,
+	// previously documented-but-unwired) + a calibrated royalty leg. pp-of-GDP percent class. Deliberately
+	// NOT routed through tau_CIT_gap (a tax-RATE instrument feeding uc_k — booms would turn contractionary);
+	// no spending leg (the fiscal block has no financing side — roadmap non-goal); recycling stays off
+	// (tested dead, t=-1.1). gov_debt_res = CUMULATIVE resource windfall to the budget (reporting).
+	[blockname='',name='rev_res_gap']
+	rev_res_gap = chi_cit_gdp * pcom_gap + chi_roy_gdp * pcom_gap(-1);
+	[blockname='',name='gov_debt_res']
+	gov_debt_res = gov_debt_res(-1) - rev_res_gap;
 
 	[blockname='',name='dln_wdr']
 	dln_wdr =  g_world + eps_wdr;          // world demand growth (SS=g_world)
@@ -2633,13 +2709,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding gap. iv_gap = cyclical changes-in-
 	// inventories/GDP rate (pp), the inventory contribution to the expenditure output-gap LEVEL. Mean-
 	// reverting AR(1) (rho_iv=0.3278) with a weak procyclical accelerator (psi_iv on the lagged aggregate
-	// gap). REPORT-ONLY: iv_gap reads the existing yhat_au(-1) and feeds ONLY the reporting accumulator
-	// yhat_E (below) -> the live economy (yhat_au/yhat_nm/IRFs) is bit-identical and n_exp stays 5 (iv_gap
-	// is a backward AR(1), like q_m_gap; eps_iv is orthogonal to the structural shocks). The growth
-	// contribution d(iv_gap) telescopes into yhat_E so the expenditure gap now INCLUDES stockbuilding,
-	// closing the wedge yhat_dom (au_pac.mod:2191) leaves open. PROMOTION into the live yhat_dom/yhat_nm
-	// (adding (iv_gap-iv_gap(-1)) there too) is the gated next step — it adds a procyclical accelerator
-	// loop and would move IRFs, so it needs a BK re-check + the sd_gap wedge sanity-checked first.
+	// gap). NB comment fixed 2026-06-11 (roadmap T0.7 — this block previously still said REPORT-ONLY):
+	// the B1-PROMOTE (2026-06-05) made iv_gap LIVE — (iv_gap - iv_gap(-1)) enters yhat_dom directly and
+	// eps_iv moves real GDP; yhat_E accumulates the same yhat_dom (no double count). Remaining optional
+	// refinement (roadmap): re-test psi_iv on a final-sales/import-intensity regressor instead of yhat_au.
 	[blockname='',name='iv_gap']
 	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='yhat_E']
@@ -2656,7 +2729,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// as the non-energy IAD: iad = w_iad_ne_c*dln_c + ... (wp1044 Eq 106)
 
 	[blockname='',name='i_lh']
-	i_lh =  rho_lh * i_lh(-1) + (1 - rho_lh) * (i_10y + spread_lh) + eps_lh;
+	// T0.3 (roadmap G3, 2026-06-11): BLENDED anchor — omega_lh on the CASH rate (0.88; variable-rate
+	// repricing) + (1-omega_lh) on the 10y. Was i_10y-only, which made the mortgage rate respond to
+	// policy only through the (tamed) long end — the first structural break in the cash-flow channel.
+	i_lh =  rho_lh * i_lh(-1) + (1 - rho_lh) * (omega_lh * i_au + (1 - omega_lh) * i_10y + spread_lh) + eps_lh;
 
 	// ECB-MC C1: real-house-price growth now carries an ERROR-CORRECTION term -lambda_ph*ph_gap(-1)
 	// (mean-reversion to the fundamental trend) + the REAL-rate gap (i_gap-pi_au_gap) as the user cost.
@@ -2802,7 +2878,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	wt_H_real_gap = rho_wtH * wt_H_real_gap(-1) + alpha_wtH_y * yhat_au(-1) + alpha_wtH_u * u_gap(-1) + alpha_wtH_tau * tau_PAYG_gap(-1) + eps_wtH;
 
 	[blockname='',name='BLR_hat']
-	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - i_ss - tp_ss - spread_lh) + eps_BLR;
+	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_BLR;   // T0.3: blended-anchor SS
 
 	[blockname='',name='MAPI_hat']
 	MAPI_hat = rho_MAPI * MAPI_hat(-1) + (1 - rho_MAPI) * ph_gap + eps_MAPI;
@@ -2932,6 +3008,7 @@ steady_state_model;
     // Government
     dln_g          = g_g;     // BGP (all regimes): govt spending grows at g_g=g_y (eq forces it; SS-fix 2026-06-10)
     pi_g           = pi_ss_au;
+    pi_w_m         = pi_ss_au;   // T0.4 satellite
 
     // GDP identity
     yhat_dom       = 0;       // zero at SS (all components zero)
@@ -2939,7 +3016,7 @@ steady_state_model;
     // Stage 12: new variables
     rw_gap         = 0;                            // pi_w - piQ - dln_prod = pi_ss - pi_ss - 0 = 0
     iad            = 0;                            // all dln_j = 0 => iad = 0
-    i_lh           = i_ss + tp_ss + spread_lh;     // bank lending rate at SS
+    i_lh           = i_ss + (1 - omega_lh) * tp_ss + spread_lh;     // bank lending rate at SS (T0.3 blended anchor)
     dln_ph         = 0;                            // zero real housing price growth at SS
     ph_gap         = 0;                            // housing prices at trend at SS
 
@@ -3048,6 +3125,11 @@ steady_state_model;
     iv_gap         = 0;       // ECB-MC B1 inventories/stockbuilding gap (report-only, SS=0)
     tb_gap         = 0;       // ECB-MC B2 trade-balance (net-exports) gap (report-only, SS=0)
     nfa_gdp        = 0;       // ECB-MC B2 NFA-to-GDP accumulator (report-only, SS=0)
+    inc_out_gap    = 0;   // T0.2
+    gni_gap        = 0;
+    rev_res_gap    = 0;   // T0.1
+    gov_debt_res   = 0;
+    p_Qg_level     = 0;   // T0.6 (pi_g = pi_ss_au at SS -> zero increment)
     pcom_gap       = 0;
     tot_gap        = 0;
     ib_m_hat       = 0;
@@ -3453,7 +3535,8 @@ shocks;
     var eps_q_dw;       stderr 0.00239;   // dwelling util-gap residual 0.239pp -> fraction (/100; estimate_dwelling_supply)
     var eps_nmk;        stderr 0.00824;   // non-market util-gap residual 0.824pp -> fraction (/100; estimate_nmk_gap)
     var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)
-    var eps_lh;         stderr 0.1;       // lending rate (percent class)
+    var eps_lh;         stderr 0.0882;    // T0.3: OLS residual std, results_mortgage_anchor.txt (was 0.1 cal)
+    var eps_wm;         stderr 0.09;      // T0.4: mining-wage satellite (yr-ended resid 0.3565 /4 mapping; percent class)
     var eps_ph;         stderr 0.016499;  // house-price residual 1.6499pp -> fraction (/100; keeps the pp-estimated
                                           // b_ph_ih/lambda_ph couplings internally consistent at fraction scale)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth: was pp-minded 0.05 -> fraction (/100)

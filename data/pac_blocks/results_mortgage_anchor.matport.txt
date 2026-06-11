@@ -1,0 +1,15 @@
+Mortgage-rate anchor re-estimation (roadmap T0.3 / G3, 2026-06-11)
+i_lh = rho_lh*i_lh(-1) + (1-rho_lh)*(omega_lh*i_au + (1-omega_lh)*i_10y + spread_lh)
+data: au_mortgage_rate_q.csv /4, dataset.csv au_irate, extended_dataset au_i10 /4 (all %/q)
+
+   const            = +0.1941 (t=+4.34)
+   i_lh(-1)  rho_lh = +0.7996 (t=+20.65)
+   cash      a2     = +0.1280 (t=+3.21)
+   i_10y     a3     = +0.0170 (t=+0.50)
+   R2=0.949 DW=0.56 N=127   a1+a2+a3=0.945 (model constraint = 1)
+   std(eps) = 0.0882
+
+=> rho_lh=0.7996  omega_lh=0.8829  spread_lh=0.6851 %/q
+   omega_lh = a2/(a2+a3): the CASH-rate share of the mortgage anchor. The old law had
+   omega=0 (10y-anchored, rho=0.913 calibrated vintage); variable-rate AU mortgages imply
+   omega >> 0. Written back: rho_lh, omega_lh, spread_lh (au_pac.mod i_lh + SS).

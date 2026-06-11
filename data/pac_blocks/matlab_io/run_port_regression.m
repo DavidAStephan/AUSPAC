@@ -37,6 +37,8 @@ if nargin < 1 || isempty(names)
         'coupling1_toti'
         'tot_fiscal_channels'
         'mining_structural_tests'
+        'mortgage_anchor'
+        'mining_wage'
         };
 end
 if ischar(names), names = {names}; end

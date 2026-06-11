@@ -44,7 +44,10 @@ ss_ok = solved && (maxres < 1e-6);
 n_exp = NaN; maxeig = NaN; nfwd = NaN;
 if solved && isfield(oo_.dr,'eigval')
     ev = oo_.dr.eigval; ev = ev(isfinite(ev));
-    n_exp = sum(abs(ev) > 1 + 1e-9);
+    % tolerance = Dynare's qz_criterium (1e-6), NOT 1e-9: unit-root accumulators inside
+    % coupled loops evaluate with O(1e-8) QZ fuzz (e.g. p_Qg_level @1.000000015, T0.6) and
+    % are NOT explosive roots; Dynare's own BK count uses the same criterion. (2026-06-11)
+    n_exp = sum(abs(ev) > 1 + 1e-6);
     maxeig = max(abs(ev));
 end
 if isfield(M_,'nsfwrd'), nfwd = M_.nsfwrd; end
