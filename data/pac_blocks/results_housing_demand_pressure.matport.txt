@@ -1,0 +1,26 @@
+Housing demand pressure hd_gap + three legs (T1.3 / G4, roadmap 2026-06-11)
+hd_gap = rho_hd*lag + (dln_pop_bar - dln_k_dw); hd_data = -HP-gap(ln K_dw - ln pop), 1990+
+pop: ABS 3101 ERP_Q 1.3.TOT.AUS.Q (API 2026-06-11); K_dw: dwelling-supply PIM (delta inverted)
+
+[state] rho_hd=1.0069 (t=+23.43, flow coeff 1 IMPOSED = model form) N=142
+        plain AR(1) diagnostic rho=0.7140 (mixes endogenous-K reversion; NOT the model object)
+        hd_gap std=0.43pp  delta_h_q(PIM inversion)=0.00718
+
+[L1 rents]   rho_pdw=0.6857 (t=+11.17) phi_w_pdw=0.0965 (t=+3.30) phi_rd=-0.0199 (t=-0.27)
+             R2=0.573 DW=2.53 N=121 std(eps_pdw)=0.3636  [piR percent; hd enters x100 in-model]
+[L2 dw gap]  rho_dw=0.8360 (t=+18.15) psi_hd=-0.2986 (t=-5.42) R2=0.707 N=143 std=0.2774
+[L3 full, diagnostic] rho_ph=0.5021 (t=+6.04) a_ph_y=-0.1676 (t=-1.11) a_ph_r=-0.8487 (t=-2.92)
+             lambda_ph=0.1758 (t=-4.04) alpha_ph_hd=0.8395 (t=+2.17) R2=0.369 N=113 std=1.6222
+[L3 LIVE form, WRITEBACK (a_ph_y=0 BK exception)] rho_ph=0.5114 (t=+6.18) a_ph_r=-0.8253 (t=-2.85)
+             lambda_ph=0.1840 (t=-4.29) alpha_ph_hd=0.8547 (t=+2.21) R2=0.361 N=113 std=1.6239
+
+VERDICTS (2026-06-11): L1 REJECTED (phi_rd wrong-signed, t=-0.27 — HFCE rents are
+2/3 imputed owner-occupier, smoothing the vacancy signal away). L2 REJECTED
+(psi_hd wrong-signed t=-5.4 even on the utilisation construction: occupancy is
+near-full, so shortage cannot raise measured rent VOLUMES; the residual co-moves
+with new-stock composition). L3 ADOPTED (alpha_ph_hd=+0.84, t=2.2, right-signed;
+jointly re-estimated ECM written back, M9 precedent) — vacancy pressure operates
+through PRICES -> construction (b_ph_ih) -> stock, the single negative-feedback
+loop (smallest loop). rho_hd writeback = plain AR(1) 0.7140: the model-form
+regression is mechanically ~1 (cannot separate trend reversion from the flow);
+the AR(1) is the total observed reversion and is stability-conservative.

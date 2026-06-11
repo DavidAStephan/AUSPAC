@@ -165,6 +165,7 @@ var
 	// dwellings quasi-industry (Milestone-A / D1): PEER-A Production-of-Rent capacity ratchet
 	dln_k_dw
 	ln_K_dw
+	hd_gap
 	dln_y_star_dw_rep
 	pi_Q_dw
 	p_Qdw_level
@@ -389,6 +390,8 @@ parameters
 	rho_pdw
 	phi_w_pdw
 	w_cpi_rent
+	rho_hd
+	alpha_ph_hd
 	rho_dw
 	psi_dw
 	rho_nmk
@@ -1466,7 +1469,12 @@ spread_lh = 0.6851; // T0.3: mean margin of the mortgage rate over the blended a
 // now ph_gap mean-reverts at root 1-lambda_ph=0.81. The real-rate channel alpha_ph_r=-0.754 (t=-2.58)
 // and EC speed lambda_ph (t=-4.24) are significant; the output channel alpha_ph_y is insig (verbatim).
 // Reporting-only (ph_gap feeds only MAPI_hat) -> live IRFs bit-identical, BK-safe.
-rho_ph = 0.5351;        // dln_ph persistence (AU OLS, t=6.44; was calibrated 0.6)
+// T1.3 (roadmap 2026-06-11): ECM re-estimated jointly with the new alpha_ph_hd demand-pressure
+// term, LIVE form (no ygap regressor — alpha_ph_y=0 BK exception); estimate_housing_demand_pressure.m.
+rho_hd = 0.7140;        // T1.3: hd_gap persistence (plain AR(1) of the dwellings-per-capita gap; see eq)
+alpha_ph_hd = 0.8547;   // T1.3: house-price response to hd_gap(-1) (t=2.21, the 2022-24 shortage episode;
+                        // fraction-fraction). The only ADOPTED hd leg (rents/utilisation rejected, see eq).
+rho_ph = 0.5114;        // dln_ph persistence (T1.3 joint re-est, t=6.18; was 0.5351 without the hd term)
 alpha_ph_y = 0.0;       // output-gap forcing on house prices: SET 0 (the "unless Dynare fails" exception).
                         // AU OLS gave -0.1792 (t=-1.17, INSIG and WRONG-signed — higher output -> lower house
                         // prices is backwards). Once the house-price Tobin-Q channel b_ph_ih is activated live
@@ -1475,8 +1483,8 @@ alpha_ph_y = 0.0;       // output-gap forcing on house prices: SET 0 (the "unles
                         // breaks BK is the documented exception. House prices now respond to the SIGNIFICANT
                         // real-rate channel (alpha_ph_r=-0.75) only -> monetary -> rate -> house prices ->
                         // construction is a clean one-directional channel.
-alpha_ph_r = -0.7537;   // REAL-rate-gap forcing i_gap-pi_au_gap (AU OLS, t=-2.58; was -0.7 on i_gap)
-lambda_ph = 0.1865;     // house-price error-correction speed to trend (AU OLS, t=-4.24; replaces 0.98 root)
+alpha_ph_r = -0.8253;   // REAL-rate-gap forcing i_gap-pi_au_gap (T1.3 joint re-est, t=-2.85; was -0.7537)
+lambda_ph = 0.1840;     // house-price EC speed to trend (T1.3 joint re-est, t=-4.29; was 0.1865)
 kappa_ph = 0.03;
 kappa_ih_inc = 0.03;
 // dl §3.1 Route A (2026-06-06): housing forward dwelling-stock anticipation. The desired dwelling stock
@@ -2154,6 +2162,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_k_dw = (1 - delta_h - g_y/100) * dln_k_dw(-1) + (delta_h + g_y/100) * (dln_ih - g_ih);   // L5: BGP I/K = g+d loading (was ~2x understated)
 	[blockname='',name='ln_K_dw']
 	ln_K_dw = ln_K_dw(-1) + dln_k_dw;
+	// T1.3 (roadmap 2026-06-11, G4): housing demand-pressure state — the mean-reverting
+	// dwellings-per-capita gap (+ = shortage ~ inverse vacancy; PEER-A C1b-C4 backward
+	// analogue). Fraction class (accumulates fraction flows); SS=0 (both flows SS=0).
+	// rho_hd = 0.7140 = plain AR(1) of -HP-gap(ln K_dw - ln pop) on ABS 3101 ERP x the
+	// dwelling PIM stock, 1990+ (estimate_housing_demand_pressure.m; the model-form
+	// regression is mechanically ~1 — it cannot separate trend reversion from the flow —
+	// so the AR(1) total-reversion estimate is used: stability-conservative, the
+	// endogenous -dln_k_dw flow adds only second-order extra reversion).
+	// LEG VERDICTS (estimated, 2026-06-11): rents phi_rd REJECTED (wrong sign, t=-0.3);
+	// dwelling-utilisation psi_hd REJECTED (wrong sign t=-5.4: occupancy is near-full, so
+	// shortage cannot raise measured rent VOLUMES); house prices alpha_ph_hd ADOPTED
+	// (+0.85, t=2.2) — vacancy pressure operates through PRICES -> construction
+	// (b_ph_ih) -> stock, a single negative-feedback loop that CLOSES hd_gap.
+	[blockname='',name='hd_gap']
+	hd_gap = rho_hd * hd_gap(-1) + (dln_pop_bar - dln_k_dw);
 	// [B] Production of Rent (PEER-A cre=xrcre*kdw(-1)): dwelling-services potential ~ lagged dwelling capital. h_dw=1.
 	[blockname='',name='dln_y_star_dw_rep']
 	dln_y_star_dw_rep = kappa_qh * (dln_k_dw(-1) + dln_tfp);
@@ -2164,7 +2187,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (estimate_rent_cpi.m, N=121, R2=0.57: rho t=11.2, phi_w t=3.3 contemporaneous —
 	// preferred over lagged t=1.4; pi_Q_dw is strictly downstream of pi_w within-period
 	// (pi_w reads pi_c, not pi_au), so no simultaneity loop). Both legs percent %/q —
-	// no class seam. The hd_gap demand term arrives with T1.3 leg 1.
+	// no class seam. T1.3 L1 UPDATE (2026-06-11): the hd_gap demand term was TESTED and
+	// REJECTED (phi_rd wrong-signed, t=-0.27 — HFCE rents are ~2/3 imputed owner-occupier
+	// rent, which smooths the vacancy signal away; estimate_housing_demand_pressure.m).
 	pi_Q_dw = rho_pdw * pi_Q_dw(-1) + phi_w_pdw * pi_w_gap + eps_pdw;
 	[blockname='',name='p_Qdw_level']
 	p_Qdw_level = p_Qdw_level(-1) + pi_Q_dw;
@@ -2799,7 +2824,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ECB-MC C1: real-house-price growth now carries an ERROR-CORRECTION term -lambda_ph*ph_gap(-1)
 	// (mean-reversion to the fundamental trend) + the REAL-rate gap (i_gap-pi_au_gap) as the user cost.
 	[blockname='',name='dln_ph']
-	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * (i_gap(-1) - pi_au_gap(-1)) - lambda_ph * ph_gap(-1) + eps_ph;
+	// T1.3 L3 (2026-06-11): + alpha_ph_hd*hd_gap(-1) — population/vacancy pressure on house
+	// prices (the ONLY estimated-significant hd leg; +0.85, t=2.2). ECM coefficients jointly
+	// re-estimated in the LIVE form (alpha_ph_y=0 BK exception kept excluded; M9 matched-form
+	// lesson). Fraction-on-fraction (percent-space estimate carries over) — no class seam.
+	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * (i_gap(-1) - pi_au_gap(-1)) - lambda_ph * ph_gap(-1) + alpha_ph_hd * hd_gap(-1) + eps_ph;
 
 	// ph_gap is now a clean RW accumulator (was 0.98); the -lambda_ph*ph_gap(-1) in dln_ph provides the
 	// (estimated) mean reversion -> effective AR root 1-lambda_ph=0.81, fixing the 0.98 near-unit-root.
@@ -3220,6 +3249,7 @@ steady_state_model;
     ln_N_nmk       = 0;
     dln_k_dw          = 0;
     ln_K_dw           = 0;
+    hd_gap            = 0;   // T1.3 housing demand pressure (both flows SS=0)
     dln_y_star_dw_rep = 0;
     pi_Q_dw           = 0;
     p_Qdw_level       = 0;
@@ -3614,7 +3644,7 @@ shocks;
     var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)
     var eps_lh;         stderr 0.0882;    // T0.3: OLS residual std, results_mortgage_anchor.txt (was 0.1 cal)
     var eps_wm;         stderr 0.09;      // T0.4: mining-wage satellite (yr-ended resid 0.3565 /4 mapping; percent class)
-    var eps_ph;         stderr 0.016499;  // house-price residual 1.6499pp -> fraction (/100; keeps the pp-estimated
+    var eps_ph;         stderr 0.016239;  // house-price residual 1.6239pp (T1.3 joint re-est) -> fraction (/100; keeps the pp-estimated
                                           // b_ph_ih/lambda_ph couplings internally consistent at fraction scale)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth: was pp-minded 0.05 -> fraction (/100)
     var eps_ibar_us;    stderr 0.01;      // (percent class)
@@ -3643,4 +3673,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
