@@ -2837,7 +2837,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// prices (the ONLY estimated-significant hd leg; +0.85, t=2.2). ECM coefficients jointly
 	// re-estimated in the LIVE form (alpha_ph_y=0 BK exception kept excluded; M9 matched-form
 	// lesson). Fraction-on-fraction (percent-space estimate carries over) — no class seam.
-	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * (i_gap(-1) - pi_au_gap(-1)) - lambda_ph * ph_gap(-1) + alpha_ph_hd * hd_gap(-1) + eps_ph;
+	// DIMENSIONAL-HONESTY FIX (2026-06-11, T1.5 pre-step; f896960 convention): the rate
+	// forcing now carries the EXPLICIT /100 — alpha_ph_r was estimated pp-on-pp but
+	// multiplied the PERCENT-class real-rate gap straight into FRACTION-class dln_ph,
+	// a x100 cross-class coupling (ph_gap hit -385% display on a 100bp shock; the eps_ph
+	// std was already /100'd for exactly this fraction-scale consistency). Post-fix the
+	// 100bp house-price response is ~-4% cumulative — the RBA evidence range. This was
+	// one of the deep-audit "cross-class coefficient" disclosures: now closed for housing.
+	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * ((i_gap(-1) - pi_au_gap(-1)) / 100) - lambda_ph * ph_gap(-1) + alpha_ph_hd * hd_gap(-1) + eps_ph;
 
 	// ph_gap is now a clean RW accumulator (was 0.98); the -lambda_ph*ph_gap(-1) in dln_ph provides the
 	// (estimated) mean reversion -> effective AR root 1-lambda_ph=0.81, fixing the 0.98 near-unit-root.
