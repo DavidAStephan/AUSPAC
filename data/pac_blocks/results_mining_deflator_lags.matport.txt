@@ -1,0 +1,16 @@
+Mining VA-deflator pass-through timing (T2.3 / G9, roadmap 2026-06-11)
+pi_Q_m = rho_pQm*lag + a0*x + a1*x(-1),  x = A$ ICP growth (= dln_pcom + de in-model)
+data: ABS 6457 bulk EPI (SITC 28 ores + 32 coal avg, contract-level survey) vs rba_i02 A$; demeaned %/q
+[labour-defl] supply_data_sector p_q_m_lvl REJECTED as the LHS: std 0.9%/q, zero ICP
+pass-through — it is the smooth sector labour-cost deflator, not the mining IPD.
+
+   rho_pQm = +0.2226 (t=+2.88)
+   a0 x(t) = +1.2194 (t=+20.91)    a1 x(t-1) = -0.0265 (t=-0.22)
+   R2=0.823 DW=1.86 N=143  std(resid)=4.0296 %/q
+   long-run pass-through (a0+a1)/(1-rho) = 1.534  [calibrated vintage = 1.0 instant]
+   timing split a0:a1 = 1.02:-0.02  [DSGE-AUS prior 1/2:1/2]
+
+WRITEBACK: rho_pQm, alpha_pQm=a0, alpha_pQm1=a1 (new lag param); the pibar term is
+DROPPED (deviation-form SS-exact; it had zero weight under the old 1/0 calibration
+anyway). No new shock: the law stays deterministic like the calibrated vintage
+(residual std disclosed above; piQ already carries eps_piQ-class noise upstream).

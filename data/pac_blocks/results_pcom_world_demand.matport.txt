@@ -1,0 +1,13 @@
+Commodity-price world-demand law (T2.4 / G5, roadmap 2026-06-11)
+dln_pcom = rho*lag + b_us*yhat_us + b_cn*cn_gap(-1) + eps   [A$ ICP %/q; cn_gap pp]
+China: FRED CHNPRINTO01IXPYM yoy-index (1999-2023m11, OECD-MEI discontinued), HP-gap
+
+[with China] rho_pcom=0.3839 (t=+4.35)  b_us=0.2895 (t=+0.86)  b_cn=1.0014 (t=+3.22)
+             R2=0.244 DW=1.88 N=100  std(eps_pcom)=6.4933 %/q
+[no China ]  rho_pcom=0.4322 (t=+5.22)  b_us=-0.0324 (t=-0.11)  R2=0.168 N=121 std=6.3212
+[cn leaf  ]  rho_cn = 0.3650 (t=+3.88)  std(eps_cn)=2.0853 pp  AR(1) of the China IP-yoy HP-gap, N=99
+
+Writeback decision per significance: b_cn leg + cn_gap AR leaf into the PRODUCTION
+law only; the BELIEF dln_pcom stays the coarse AR at the re-estimated rho_pcom
+(beliefs already omit the yhat_us leg — same approximation class; eps_pcom is the
+residual world-demand shock, the roadmap relabel). sigma_pcom: calibrated 3.0 -> residual std.

@@ -1,0 +1,12 @@
+pcom_gap accumulator persistence (T2.1 / G5, roadmap 2026-06-11)
+fit ar_accum(dln_pcom, rho) to the RBA A$ ICP HP-gap; rho grid 0.30..0.97 by SSR
+
+   rho_pcomgap (SSR fit) = 0.745   95%-F band [0.695, 0.785]   N=175
+   fit: corr(acc, icp_gap)=0.739   projection scale=0.659 (1 = level-consistent)
+   plain AR(1) of the ICP gap = 0.791 (t=+17.0) [total persistence incl. the dln_pcom AR;
+    NOT the accumulator parameter — the model adds the dln_pcom AR(0.38) on top]
+
+Live value 0.60 = Architecture-B calibration (f5a2a68). WRITEBACK: the SSR fit;
+then the M9 mining ECM is RE-RUN JOINTLY under the new rho (RHO_PCOMGAP in
+estimate_mining_investment_ecm.m — the regressor-consistency discipline), and
+theta_ibm_cf re-mapped through s_rent_m (T1.8).
