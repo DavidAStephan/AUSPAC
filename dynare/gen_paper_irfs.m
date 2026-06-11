@@ -5,7 +5,7 @@ irfs = oo_.irfs;
 save('saved_irfs_hybrid_writeback.mat', 'irfs');
 
 fid = fopen('paper_irf_peaks.txt', 'w');
-shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ','eps_g','eps_tp'};
+shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp'};
 shock_lbl = {'100bp monetary','1pp foreign demand','10pct commodity','1pp cost-push','1pp govt','100bp term premium'};
 targets = [0.25, 1.0, 10.0, 1.0, 1.0, 0.25];
 vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','dln_n','s_gap','i_10y','piQ','pi_w','pi_c'};
