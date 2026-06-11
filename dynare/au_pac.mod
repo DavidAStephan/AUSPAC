@@ -1011,7 +1011,9 @@ b4_ih = 0;
 // Makes ph_gap LIVE for the first time (C1 made it structurally sound + mean-reverting at root 0.73) -> it
 // now feeds dln_ih -> yhat_dom + the dwelling capital stock dln_k_dw. Host-only (no h_pac regen). The target
 // ih_hat is kept (PAC accepts, chi=0.33, and it already carries a correctly-signed rate channel a_ih_i=-0.08).
-b_ph_ih = 0.1152;  // Tobin-Q: residential investment elasticity to the house-price gap (AU OLS, t=1.03; was 0)
+b_ph_ih = 0.1846;  // T1.6: Tobin-Q elasticity, PRICE-TO-COST regressor (estimate_housing_tobinq.m, t=1.52,
+                   // right-signed verbatim — the same standard the 0.1152 price-only vintage was adopted at;
+                   // R2 0.144 vs 0.134: the cost margin identifies better. Was 0.1152 on ph_gap alone.
 rho_ih_star = 0.95;
 kappa_mort = 0.048;
 rho_L = 0.9;
@@ -1774,7 +1776,14 @@ model;
 
 	[blockname='',name='ln_ih_level']
 	// b_ph_ih·ph_gap(-1) was orphan-defined; wp1044 §4.6/Eq 67 has Tobin's Q price channel.
-diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*ph_gap(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;
+// T1.6 (roadmap 2026-06-11, G4/B7): the Tobin-Q regressor is now PRICE-TO-COST
+// ph_gap - real-construction-cost deviation (p_IH_level - p_C_level, percent-class -> /100
+// EXPLICIT). True Tobin-Q = house price / construction cost: the 2021-24 cost surge is the
+// episode the price-only form mis-read (prices up, costs up faster, building unprofitable).
+// estimate_housing_tobinq.m: b_ph_ih=+0.1846 (t=1.52) vs price-only +0.1152 (t=1.03), R2
+// 0.144 vs 0.134 — the cost margin IS the better-identified object. The report-only p_IH
+// ECM becomes live ONE-WAY forcing on dln_ih (no ih->pi_ih feedback; BK-light).
+diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*(ph_gap(-1)-(p_IH_level(-1)-p_C_level(-1))/100)+kappa_ih_pop*dln_pop_bar+eps_ih;
 
 	[blockname='',name='ih_hat']
 	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;

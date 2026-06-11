@@ -1,0 +1,10 @@
+Housing Tobin-Q: price-to-COST swap in the b_ph_ih host term (T1.6 / G4-B7)
+dln_ih = c + rho*lag + a_y*ygap(-1) + b_ph_ih*X(-1) + a_uc*rmort_gap(-1)   [pp]
+qtob_gap = 100*HP-gap(ln RPPI - ln P_IH defl) (ABS 5206 dwellings IPD; CPI cancels)
+
+[X = qtob_gap, price-to-cost] b_ph_ih=+0.1846 (t=+1.52) rho=+0.231 a_y=-0.824 a_uc=+0.209 R2=0.144 N=113
+[X = ph_gap, price-only OLD ] b_ph_ih=+0.1152 (t=+1.03) rho=+0.261 a_y=-0.813 a_uc=+0.211 R2=0.134 N=113
+
+In-model regressor: ph_gap(-1) - (p_IH_level(-1) - p_C_level(-1))/100 (explicit
+/100: p_*_level percent-class, ph_gap fraction). The report-only p_IH ECM becomes
+live one-way forcing on dln_ih (no feedback ih->pi_ih: BK-light; gates verify).
