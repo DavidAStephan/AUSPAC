@@ -387,6 +387,8 @@ parameters
 	delta_h
 	kappa_qh
 	rho_pdw
+	phi_w_pdw
+	w_cpi_rent
 	rho_dw
 	psi_dw
 	rho_nmk
@@ -1332,7 +1334,11 @@ rho_pQm     = 0.0;      // mining VA deflator persistence (calibrated 0 => pi_Q_
 // --- dwellings quasi-industry (Milestone-A / D1) — AU OLS, data/pac_blocks/estimate_dwelling_supply.py (no-calibration rule) ---
 delta_h     = 0.00718;  // dwelling depreciation (quarterly; ABS 5204 PIM 2.84%/yr; FR-BDF bound 1.8%/yr)
 kappa_qh    = 0.95;     // ownership-of-dwellings VA elasticity to dwelling capital (growth-A t=6.7 ~1 => PEER-A cre=xrcre*kdw validated)
-rho_pdw     = 0.758;    // dwelling-services (rent) VA deflator AR(1) persistence (HFCE rent CP/CVM, t=13.9)
+rho_pdw     = 0.6848;   // rent-deflator persistence GIVEN the wage regressor (T1.4 re-est, t=11.2, N=121;
+                        // was 0.758 from the wage-less AR — estimate_rent_cpi.m supersedes)
+phi_w_pdw   = 0.0967;   // T1.4: contemporaneous pi_w_gap -> rent inflation pass-through (t=3.3; lagged
+                        // variant t=1.4 rejected; percent-on-percent, no class seam)
+w_cpi_rent  = 0.065;    // T1.4: CPI rent basket weight (ABS 6401 ~6-7%; calibrated like w_cpi_food/energy)
 rho_dw      = 0.945;    // dwelling-services utilisation-gap persistence (AU OLS, t=25.6; P4.3a activated)
 psi_dw      = 0.0;      // P4.5 FALLBACK: set 0 (was AU OLS 0.0119, t=1.8 borderline). Decouples the realized dwelling gap from ph_gap so realized == belief (pure AR(0.945)); breaks the near-unit-root ph_gap(0.98)->yhat_dw_gap(0.945) chain the critic flagged as the Q200 non-reversion hazard.
 rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; estimate_nmk_gap.py)
@@ -1936,7 +1942,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// re-attached if E-SAT expectations of pi_au need an explicit equation
 	// for the var_model.
 	[blockname='',name='pi_au']
-	pi_au = w_cpi_food * pi_au_food + w_cpi_energy * pi_au_energy + (1 - w_cpi_food - w_cpi_energy) * pi_au_core;
+	// T1.4 (roadmap 2026-06-11, G4): + convex RENT leg w_cpi_rent*(pibar_au + pi_Q_dw) —
+	// rents (~6.5% of the basket; the 2022-25 RBA story) were invisible to CPI/policy.
+	// pi_Q_dw is deviation-form (SS=0) so the leg's SS = pibar_au = pi_ss_au, SS-exact.
+	// This NARROWS a belief/realized inconsistency: the b_pi_au_gap belief VAR was
+	// estimated on ACTUAL CPI (rents included) — no regen needed.
+	pi_au = w_cpi_food * pi_au_food + w_cpi_energy * pi_au_energy + w_cpi_rent * (pibar_au + pi_Q_dw) + (1 - w_cpi_food - w_cpi_energy - w_cpi_rent) * pi_au_core;
 
 [blockname='',name='def_p_C_level']
 	// P-A (FR-BDF pricing port): p_C_level now accumulates the CONSUMPTION-deflator gap
@@ -2148,7 +2159,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_y_star_dw_rep = kappa_qh * (dln_k_dw(-1) + dln_tfp);
 	// [D] rent / dwelling-services VA deflator (AR(1), deviation space SS=0; HFCE rent CP/CVM persistence).
 	[blockname='',name='pi_Q_dw']
-	pi_Q_dw = rho_pdw * pi_Q_dw(-1) + eps_pdw;
+	// T1.4 (roadmap 2026-06-11, G4): STRUCTURALIZED — was a dead-end AR(1) satellite
+	// (pi_Q_dw = 0.758*lag + eps) feeding nothing. Now wage cost-pass-through
+	// (estimate_rent_cpi.m, N=121, R2=0.57: rho t=11.2, phi_w t=3.3 contemporaneous —
+	// preferred over lagged t=1.4; pi_Q_dw is strictly downstream of pi_w within-period
+	// (pi_w reads pi_c, not pi_au), so no simultaneity loop). Both legs percent %/q —
+	// no class seam. The hd_gap demand term arrives with T1.3 leg 1.
+	pi_Q_dw = rho_pdw * pi_Q_dw(-1) + phi_w_pdw * pi_w_gap + eps_pdw;
 	[blockname='',name='p_Qdw_level']
 	p_Qdw_level = p_Qdw_level(-1) + pi_Q_dw;
 	// dwelling-services VA (reporting): EXISTING ln_QN_dw + (still-placeholder) yhat_dw_gap.
@@ -3591,7 +3608,7 @@ shocks;
     var eps_q_m;        stderr 0.0255;    // mining util-gap residual (results_mining_supply [1]; decimal-log = FRACTION — already correct)
     var eps_ib_m;       stderr 0.0776;    // mining-inv residual 7.7558pp -> fraction (results_mining_investment_ecm)
     var eps_y_nmk;      stderr 0.0005;    // non-market potential-growth innovation: was pp-minded 0.05 -> fraction (/100)
-    var eps_pdw;        stderr 0.365;     // dwelling rent-deflator shock (percent class, %/q)
+    var eps_pdw;        stderr 0.3622;    // dwelling rent-deflator shock (percent class, %/q; T1.4 re-est — was 0.365 wage-less)
     var eps_q_dw;       stderr 0.00239;   // dwelling util-gap residual 0.239pp -> fraction (/100; estimate_dwelling_supply)
     var eps_nmk;        stderr 0.00824;   // non-market util-gap residual 0.824pp -> fraction (/100; estimate_nmk_gap)
     var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)

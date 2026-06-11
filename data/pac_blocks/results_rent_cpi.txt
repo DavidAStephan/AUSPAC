@@ -1,0 +1,14 @@
+Rent deflator structuralization + CPI rent leg (T1.4 / G4, roadmap 2026-06-11)
+pi_Q_dw = rho_pdw*lag + phi_w_pdw*pi_w_gap + eps_pdw   [both percent %/q, demeaned]
+data: dwelling_data_quarterly.csv rent_defl x estimation_data pi_w, 1994Q3-2024Q4
+
+[contemp wage, ADOPTED] rho_pdw=0.6848 (t=+11.22)  phi_w_pdw=0.0967 (t=+3.32)  R2=0.573 DW=2.51 N=121
+   std(eps_pdw)=0.3622  (was 0.365 from the wage-less AR)
+[lagged wage, diagnostic] rho=0.6947 (t=+10.52)  phi=0.0444 (t=+1.41)  R2=0.541
+
+WRITEBACK: rho_pdw, phi_w_pdw (contemporaneous — t=3.3 vs 1.4 lagged; pi_Q_dw is
+strictly downstream of pi_w within-period, no simultaneity loop), eps_pdw std.
+w_cpi_rent=0.065
+CALIBRATED (ABS 6401 basket weight, like w_cpi_food=0.17/w_cpi_energy=0.07).
+pi_au composition change narrows a belief/realized inconsistency: the b_pi_au_gap
+belief VAR was estimated on ACTUAL CPI (rents included) — no regen needed.

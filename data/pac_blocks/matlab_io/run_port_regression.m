@@ -41,6 +41,7 @@ if nargin < 1 || isempty(names)
         'mining_wage'
         'mining_ttb'
         'dsr_endogenous'
+        'rent_cpi'
         };
 end
 if ischar(names), names = {names}; end
