@@ -77,7 +77,15 @@ Production-of-Rent ratchet κ_qh=0.95, h_dw=1, δ_h=0.00718 (:2046-51); `yhat_dw
 | **T0.7 hygiene** | fix stale inventories comment (:2633-42); re-estimate σ(ε_q_m) on the accumulator basis (open :1171 caveat); psi_iv re-test on final sales | in-repo; rerun existing estimators |
 | **T0.8 depletion switch** (G10) | optional scenario wedge `− dep_m` in mining capacity, default 0 | none |
 
-### Tier 1 — live changes, no belief regen (host-side terms & lag structure)
+### Tier 1 — live changes, no belief regen (host-side terms & lag structure) ✅ **DONE 2026-06-11 (branch `industry-tier1`, 9 items + 1 seam fix, all gated)**
+> Results: T1.1 capacity lag = estimated 4-16q gamma decay, mean 7.8q (commodity lobe +0.63%@Q15, was +0.80%@Q13);
+> T1.2 DSR endogenized (rho 0.29/t=3.8, d2y_ss=5.91 => D/Y 1.48 = RBA E2; alpha_DSR /100 seam closed); T1.4 rents->CPI
+> (phi_w t=3.3 + w_cpi_rent=0.065; pi_au moment 1.33->1.24); T1.3 hd_gap (NEW ABS 3101 ERP; rho_hd=0.714; PRICE leg
+> +0.85 t=2.2 ADOPTED, rents/utilisation legs REJECTED wrong-signed); T1.6 Tobin-Q price-to-cost (jointly w/ T1.5:
+> b_ph_ih=0.0778); T1.5 c_eg=+0.55 t=2.5 ADOPTED + i_lh switch REJECTED + **dln_ph rate-forcing /100 SEAM FIX
+> (USER-RATIFY: monetary IRF -0.1847 -> -0.1217%)**; T1.7 NDIS leaf (differential +0.94%/yr, NDIS-era +2.04);
+> T1.8 s_rent_m=0.50 quasi-rent reparameterization (bit-identical); T1.9 public wage follower (h=0, rho=0.196,
+> NEW ABS 6345 sector WPI). Port harness 26/26 PASS. Residual cross-class item: a_ih_i (h_pac-locked) -> Tier 2.
 | Item | Fix | Risk notes |
 |---|---|---|
 | **T1.1 Distributed time-to-build** (G5) | `κ·Σ_{j=4..16} w_j·dln_k_m(−j)`, Σw=1, Almon/geometric hump peaking ~8–12q (PEER-A uses 6–7q to capacity, +ramp) | BK-trivial (lags of a predetermined state); estimation leans on one boom episode — disclose CIs; constrain κ=0.51 (timing-only) |
