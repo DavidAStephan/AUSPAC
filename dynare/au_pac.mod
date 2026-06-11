@@ -206,6 +206,7 @@ var
 	pi_au_nontrad
 	pi_au_trim
 	dln_pop_bar
+	nmk_trend
 	i_us
 	ibar_us
 	tau_GST_gap
@@ -731,6 +732,7 @@ parameters
 	rho_trim
 	delta_trim_piQ
 	rho_pop
+	rho_nt
 	lambda_ibar_us
 	i_ss_us
 	alpha_i_us
@@ -1587,6 +1589,7 @@ varexo
 	eps_w
 	eps_x
 	eps_pop_bar
+	eps_nt
 	eps_ibar_us
 	eps_i_us
 	eps_tau_GST
@@ -2122,7 +2125,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// one-for-one with NO gap: theta_g_nmk = w_nm_g*w_g/w_qn_nmk converts pp-of-G growth into
 	// pp-of-non-market-VA growth; the GDP-P contribution is w_qn_nmk*theta_g_nmk = w_nm_g*w_g
 	// — exactly the slice yhat_dom routes out. yhat_nmk_gap stays a pure AR (no G argument).
-	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + eps_y_nmk;   // BGP: +g_y (G term = 0 at SS)
+	// T1.7 (roadmap 2026-06-11, G6): + nmk_trend — the NDIS/care-economy trend leaf. The O+P+Q
+	// employment-share surge (25%->31%; trend growth differential +0.94%/yr full-sample,
+	// +2.04%/yr NDIS-era 2018+, estimate_nmk_trend.m) was unrepresentable: potential rode g_y
+	// + the G term only. rho_nt=0.95 CALIBRATED (HP-trend AR is unidentified); sigma_nt
+	// matched to the observed trend-differential std (0.0698pp/q -> /100 fraction).
+	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + nmk_trend + eps_y_nmk;   // BGP: +g_y (G+trend terms = 0 at SS)
+	[blockname='',name='nmk_trend']
+	nmk_trend = rho_nt * nmk_trend(-1) + eps_nt;
 	[blockname='',name='ln_QN_g']
 	// cumulated GDP-P contribution of the own-production G slice (= w_nm_g*w_g per pp of G growth);
 	// subtracted from ln_QN inside c_hat (tax-financed provision is not net private income — see c_hat).
@@ -2172,7 +2182,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_Q_nmk']
 	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
 	[blockname='',name='ln_N_nmk']
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk;
+	// T1.7: + (1-n_q_nmk)*nmk_trend top-up — the cyclical OLS loading n_q_nmk=0.2538 already
+	// arrives via dln_Q_nmk (which carries nmk_trend through potential), so the top-up makes
+	// the TOTAL trend->employment loading ~1 (Leontief: the care economy hires one-for-one
+	// with its trend output) while the cyclical loading stays the estimated n_q_nmk.
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk + (1 - n_q_nmk) * nmk_trend;
 	[blockname='',name='ln_QN_dw']
 	ln_QN_dw  = ln_QN_dw(-1)  + (dln_y_star_dw - g_y);
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
@@ -3316,6 +3330,7 @@ steady_state_model;
 
     // Round 5 (demographic trend gap, zero at SS)
     dln_pop_bar    = 0;
+    nmk_trend      = 0;    // T1.7 NDIS/care-economy trend leaf
 
     // Round 4 (US monetary policy block)
     ibar_us        = i_ss_us;
@@ -3539,6 +3554,8 @@ delta_trim_piQ    = 0.70;    // Trimmed mean ← underlying VA-price trend
 // auxiliary forecasters. AU-relevant central calibration.
 // ====================================================================
 rho_pop           = 0.95;    // Round 5
+rho_nt            = 0.95;    // T1.7: NDIS/care-economy trend persistence — CALIBRATED leaf convention
+                             // (the AR(1) of an HP-trend differential is unidentified ~1; estimate_nmk_trend.m)
 lambda_ibar_us    = 0.985;   // Round 4
 i_ss_us           = 0.625;
 alpha_i_us        = 0.5;
@@ -3676,6 +3693,8 @@ shocks;
     var eps_ph;         stderr 0.016239;  // house-price residual 1.6239pp (T1.3 joint re-est) -> fraction (/100; keeps the pp-estimated
                                           // b_ph_ih/lambda_ph couplings internally consistent at fraction scale)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth: was pp-minded 0.05 -> fraction (/100)
+    var eps_nt;         stderr 0.000698;  // T1.7 care-economy trend innovation: 0.0698pp/q -> fraction (/100);
+                                          // sigma matched to the Labour Account trend-differential std at rho=0.95
     var eps_ibar_us;    stderr 0.01;      // (percent class)
     var eps_i_us;       stderr 0.15;      // US policy rate (percent class)
     var eps_tau_GST;    stderr 0.001;     // tax-rate gaps feed c_hat (fraction class) -> /100 from the pp-minded 0.10/0.20/0.30

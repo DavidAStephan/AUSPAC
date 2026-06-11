@@ -1,0 +1,12 @@
+NDIS/care-economy trend leg (T1.7 / G6, roadmap 2026-06-11)
+nmk_trend = rho_nt*lag + eps_nt; data = HP-trend of (dln N_OPQ - dln N_total), pp/q
+O+P+Q persons: Labour Account M19; total: ABS 6202 au_employment (extended_dataset)
+
+   mean trend differential  = +0.94 %/yr (full sample, N=121)
+   NDIS-era (2018+) mean    = +2.04 %/yr  [roadmap prior ~+1.2]
+   std(trend dev)           = 0.2236 pp/q   AR(1) diag rho=1.028 (unidentified, smooth)
+
+=> rho_nt = 0.95 CALIBRATED (leaf convention; AR of an HP-trend cannot identify it)
+   sigma_nt = std*sqrt(1-rho^2) = 0.0698 pp/q -> 0.000698 fraction (/100) in shocks block
+Wiring: dln_y_star_nmk += nmk_trend; ln_N_nmk += (1-n_q_nmk)*nmk_trend (top-up so the
+TOTAL trend->employment loading = 1 Leontief: n_q_nmk arrives via dln_Q_nmk already).
