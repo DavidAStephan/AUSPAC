@@ -54,17 +54,17 @@ for k = 1:size(rows,1)
     L{end+1} = sprintf('%-10s %8s %12.4f %12.4f %8.2f   [%s]', ...
                        rows{k,1}, cls, sim, rows{k,4}, sim/rows{k,4}, rows{k,3});
 end
-L{end+1} = 'NB: informational. Expect ratios O(1). T2 VINTAGE (2026-06-11): eps_pcom now carries';
-L{end+1} = 'its HONEST data residual std (6.49, was the 3.0 calibration that implicitly compensated';
-L{end+1} = 'the seams) + the China leaf + rho_pcomgap 0.745 estimated. The commodity-driven ratios';
-L{end+1} = '(yhat ~2.7, dln_ib ~14x, pi_au ~1.9, pi_w ~1.8) therefore now QUANTIFY the disclosed';
-L{end+1} = 'propagation seams at honest input variance: dln_ib = eps_pcom through the percent-';
-L{end+1} = 'internal mining ECM into the fraction composite (the hot seam producing the validated';
-L{end+1} = 'commodity IRF); nominals via the alpha_pQm=1.22 pass-through. The ratified-IRF couplings';
-L{end+1} = 'are NOT rescaled (deep-audit user call) — rescaling them is the binding model-quality';
-L{end+1} = 'item now. s_gap ~4x = percent-class nominals in the fraction FX eq (ratified alpha_s_*);';
-L{end+1} = 'i_au ~3x = eps_i 0.1105 with lambda_i=0.9576 smoothing; i_10y ~0.26x = tamed beliefs';
-L{end+1} = 'kill long-rate variance. COVID inflates the data stds throughout.';
+L{end+1} = 'NB: informational. Expect ratios O(1). COUPLING-RESCALE VINTAGE (2026-06-11): the';
+L{end+1} = 'mining real block is now FRACTION-internal (the deep-audit user call, closed) — the';
+L{end+1} = 'former x100 leaks (export ln_QN_m leg, capex import content, mining employment) are';
+L{end+1} = 'seamed, so at HONEST eps_pcom (6.49) the table reads dln_ib ~1.2 (was 14x), yhat ~1.4';
+L{end+1} = '(was 2.7), pi_w ~0.6 (was 1.8). Remaining elevated rows: pi_au ~1.7 = the ESTIMATED';
+L{end+1} = 'alpha_pQm=1.22 pass-through + piQ-riding CPI legs (class-consistent, a specification';
+L{end+1} = 'question not a seam); s_gap ~4x = percent-class nominals in the fraction FX eq at the';
+L{end+1} = 'DELIBERATELY IRF-calibrated alpha_s_uip/alpha_s_pi (verdict: not a units bug — the';
+L{end+1} = 'excess FX variance is a property of the ratified UIP spec); i_au ~3x = eps_i 0.1105';
+L{end+1} = 'with lambda_i=0.9576 smoothing; i_10y ~0.26x = tamed beliefs kill long-rate variance.';
+L{end+1} = 'COVID inflates the data stds throughout.';
 L{end+1} = '===================================================================================';
 txt = strjoin(L, '\n');
 fprintf('\n%s\n', txt);

@@ -2136,12 +2136,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the measured cash-flow elasticity of mining investment (~1.7 on quasi-rents) is now the
 	// sensible structural object, and s_rent_m is a live scenario lever (rent-share shifts).
 	// Completes the fixed-factor triad: kappa_qk_m (capacity), s_rent_m (income), dep_m (depletion).
+	// COUPLING-RESCALE (2026-06-11, the deep-audit user call): the mining real block is now
+	// FRACTION-internal. It used to run at PERCENT scale (pcom_gap pp drove a pp-scale ECM)
+	// while its consumers are fraction-class: the paired carve-outs (yhat_nm, dln_k_nm)
+	// cancelled the x100 inside the demand gaps, but three ONE-SIDED legs leaked it raw —
+	// (i) resource exports w_x_res*ln_QN_m into the natural-log export target (x100: a +0.36%
+	// capacity rise pulled exports +2.4%/q — most of the commodity GDP lobe), (ii) the capex
+	// import-content leg omega_m_imp*w_ib_m*dln_ib_m in iad (imports +4.5%/q), (iii) mining
+	// employment via dln_Q_m. Meanwhile eps_ib_m's std had been /100'd to fraction (audit)
+	// while the block stayed percent — the block's own shock was de-facto DEAD (x100 too
+	// small). Normalization: /100 at the two percent INPUTS here, x100 at the capacity
+	// ratchet (its dynamics preserved EXACTLY); everything between becomes honest fraction;
+	// the paired carve-outs and the NEMIN/pi_w_m legs need no edit (their estimated
+	// coefficients were always fraction-class). eps_ib_m 0.07706 is now CONSISTENT and live.
 	[blockname='',name='cf_ibm_gap']
 	cf_ibm_gap = (1 - s_rent_m) * pcom_gap;
 	[blockname='',name='ib_m_hat']
-	ib_m_hat = theta_ibm_cf * cf_ibm_gap - sigma_ibm * i_gap;
+	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100);
 	[blockname='',name='dln_ib_m']
-	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_level(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * dln_pcom + eps_ib_m;
+	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_level(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * (dln_pcom / 100) + eps_ib_m;
 	[blockname='',name='ln_ib_m_level']
 	ln_ib_m_level = ln_ib_m_level(-1) + dln_ib_m;
 	[blockname='',name='p_Qm_level']
@@ -2165,10 +2178,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (default 0 = bit-identical; no reference model carries a depletion stock — G10).
 	// T1.1 (roadmap 2026-06-11, G5): distributed time-to-build Sum_j=4..16 w_ttbJ*dln_k_m(-j), Sum w=1
 	// (was the single calibrated dln_k_m(-4)); mean lag 7.8q. Provenance at the w_ttb4 param block.
-	dln_y_star_m   = g_y + kappa_qk_m * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
+	// COUPLING-RESCALE (2026-06-11): explicit x100 on the dln_k_m sum — dln_k_m is now honest
+	// FRACTION (see the mining ECM block) while this equation is percent-class (g_y=0.75).
+	// The x100 restores the ratchet's pre-rescale dynamics EXACTLY (timing AND magnitude).
+	dln_y_star_m   = g_y + kappa_qk_m * (100 * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
 	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
 	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
-	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16) + dln_tfp) - dep_m;   // BGP: +g_y
+	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + dln_tfp) - dep_m;   // BGP: +g_y
 	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
 	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
 	// (which is built from total business investment, so the Phase-2 placeholder double-counted
@@ -2214,7 +2230,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_y_star_dw  = g_y + dln_y_star_dw_rep;   // BGP: +g_y   // D1b: wire Production-of-Rent ratchet into potential (mortgage->dln_ih->dwelling capacity, a live monetary channel; reverts at Q200 since dln_ih reverts)
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
-	ln_Q_m = ln_QN_m + q_m_gap;
+	// COUPLING-RESCALE (2026-06-11): explicit x100 — ln_QN_m is a percent-scale log level
+	// (accumulates percent dln) while q_m_gap is fraction; the old raw sum mixed classes
+	// (the gap entered the mining VA level at 1/100 weight). ln_Q_m/dln_Q_m are PERCENT.
+	ln_Q_m = ln_QN_m + 100 * q_m_gap;
 	// PHASE 2 couplings 3/4: mining VA growth (feeds employment now; the resource-export link
 	// dln_x_res = eta_xm*dln_Q_m is wired in Phase 3 with the I-O demand bridge to avoid the
 	// resource-export double-count), thin output-derived mining employment (NO PAC), and the
@@ -2225,7 +2244,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//   (peera_equations.txt:209): build-phase mining hiring leads the VA it eventually produces. Backward leaf
 	//   (dln_ib_m, dln_k_m are predetermined) => no forward jumper, n_exp stays 5. Joint OLS n_q_m/a3_nem above.
 	[blockname='',name='ln_N_m']
-	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);
+	// COUPLING-RESCALE (2026-06-11): /100 on the dln_Q_m leg (percent -> the fraction-class
+	// employment level; n_q_m/a3_nem were estimated on natural-log diffs = fraction class —
+	// the a3 leg is honest now that dln_ib_m/dln_k_m are fraction). ln_N_m feeds ln_n_level
+	// (fraction composite) at share_n_m — previously the percent legs entered x100.
+	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m / 100) + a3_nem * (dln_ib_m - dln_k_m);
 	// T0.4 (roadmap G8, 2026-06-11): mining wage-premium SATELLITE (reporting; feeds nothing live —
 	// PEER-A precedent: industry wages are scalers on the aggregate; recomposing pi_w would double-count).
 	// Makes the two-speed wage premium visible: follower on pi_w + the NEMIN build-phase pressure term
@@ -2732,7 +2755,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// SUPPLY-driven and tracks mining capacity ln_QN_m (capacity-constrained -> does NOT respond to a world-DEMAND
 	// shock in the SR). Previously beta_x*ln_wdr applied to the FULL export base, so a world-demand shock spuriously
 	// moved the supply-constrained mining 51% too (the eps_wdr over-response). RER (gamma_x) applies to both.
-	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity
+	// COUPLING-RESCALE (2026-06-11): /100 on the mining-capacity leg — ln_QN_m is a
+	// percent-scale log level while ln_x_eq/ln_wdr/s_gap are natural-log (fraction) class.
+	// The old raw leg was THE dominant commodity-IRF coupling: a +0.36% capacity rise
+	// entered the export target as +0.185 natural-log = +18.5% exports (x100), producing
+	// most of the +0.88% GDP lobe. Honest: resource exports track mining capacity at
+	// elasticity w_x_res in consistent log units.
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * (ln_QN_m / 100) + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2751,7 +2780,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_x =  g_x + b0_x * x_gap(-1) + b1_x * (dln_x(-1) - g_x) + b2_x * yhat_us + b3_x * s_gap + eps_x;   // dl: drift g_x + deviation-form AR (EC to trending ln_wdr)
 
 	[blockname='',name='dln_x_res']
-	dln_x_res =  eta_xm * dln_Q_m + b_xres * s_gap;
+	// COUPLING-RESCALE (2026-06-11): /100 — dln_Q_m is percent, this reporting decomposition
+	// is fraction-class (it pairs with dln_x_nonres/dln_x).
+	dln_x_res =  eta_xm * (dln_Q_m / 100) + b_xres * s_gap;
 
 	[blockname='',name='dln_x_nonres']
 	dln_x_nonres =  (dln_x - w_x_res * dln_x_res) / (1 - w_x_res);
@@ -3802,7 +3833,10 @@ shocks;
     var eps_cn;         stderr 2.0853;    // T2.4: China IP-yoy gap innovation (pp, percent class)
     var eps_q_m;        stderr 0.01797;   // mining util-gap residual (T2.2 re-est w/ the world-demand leg; FRACTION;
                                           // was 0.0255 from the single-regressor AR)
-    var eps_ib_m;       stderr 0.07706;   // mining-inv residual 7.7060pp -> fraction (T2.1 re-run; was 0.0776)
+    var eps_ib_m;       stderr 0.07706;   // mining-inv residual 7.7060pp -> fraction (T2.1 re-run). COUPLING-RESCALE
+                                          // 2026-06-11: the block is now fraction-internal, so this /100'd std is
+                                          // finally CONSISTENT — it had been de-facto dead (x100 too small) against
+                                          // the old percent-internal ECM.
     var eps_y_nmk;      stderr 0.0005;    // non-market potential-growth innovation: was pp-minded 0.05 -> fraction (/100)
     var eps_pdw;        stderr 0.3622;    // dwelling rent-deflator shock (percent class, %/q; T1.4 re-est — was 0.365 wage-less)
     var eps_q_dw;       stderr 0.00239;   // dwelling util-gap residual 0.239pp -> fraction (/100; estimate_dwelling_supply)
