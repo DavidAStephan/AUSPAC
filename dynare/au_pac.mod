@@ -392,6 +392,7 @@ parameters
 	w_cpi_rent
 	rho_hd
 	alpha_ph_hd
+	c_eg
 	rho_dw
 	psi_dw
 	rho_nmk
@@ -1011,9 +1012,12 @@ b4_ih = 0;
 // Makes ph_gap LIVE for the first time (C1 made it structurally sound + mean-reverting at root 0.73) -> it
 // now feeds dln_ih -> yhat_dom + the dwelling capital stock dln_k_dw. Host-only (no h_pac regen). The target
 // ih_hat is kept (PAC accepts, chi=0.33, and it already carries a correctly-signed rate channel a_ih_i=-0.08).
-b_ph_ih = 0.1846;  // T1.6: Tobin-Q elasticity, PRICE-TO-COST regressor (estimate_housing_tobinq.m, t=1.52,
-                   // right-signed verbatim — the same standard the 0.1152 price-only vintage was adopted at;
-                   // R2 0.144 vs 0.134: the cost margin identifies better. Was 0.1152 on ph_gap alone.
+b_ph_ih = 0.0778;  // T1.6/T1.5: Tobin-Q elasticity, PRICE-TO-COST regressor, JOINTLY estimated with c_eg
+                   // (estimate_housing_capgains.m, t=0.62 right-signed verbatim; standalone T1.6 vintage was
+                   // 0.1846 t=1.52 — the c_eg momentum term absorbs part of the level-gap effect. The 0.1152
+                   // price-only vintage was adopted at the same verbatim standard.)
+c_eg    = 0.5481;  // T1.5: adaptive expected-capital-gains loading on dln_ph(-1) in the housing-investment
+                   // host (t=2.53 SIGNIFICANT; brackets the ECB-MC 0.4 prior; PEER-A carries adaptive D4 gains)
 rho_ih_star = 0.95;
 kappa_mort = 0.048;
 rho_L = 0.9;
@@ -1783,7 +1787,16 @@ model;
 // estimate_housing_tobinq.m: b_ph_ih=+0.1846 (t=1.52) vs price-only +0.1152 (t=1.03), R2
 // 0.144 vs 0.134 — the cost margin IS the better-identified object. The report-only p_IH
 // ECM becomes live ONE-WAY forcing on dln_ih (no ih->pi_ih feedback; BK-light).
-diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*(ph_gap(-1)-(p_IH_level(-1)-p_C_level(-1))/100)+kappa_ih_pop*dln_pop_bar+eps_ih;
+// T1.5 (2026-06-11): + c_eg*dln_ph(-1) — adaptive expected capital gains (ECB-MC weight
+// 0.4 prior, PEER-A D4-gains analogue): c_eg=+0.5481 (t=2.53) with b_ph_ih jointly
+// re-estimated to +0.0778 (momentum absorbs part of the level gap; matched form,
+// estimate_housing_capgains.m). Fraction-on-fraction, on the SEAM-FIXED honest-scale
+// dln_ph. The i_gap->i_lh rate switch in dln_ph was TESTED and REJECTED there (policy
+// rate fits better: prices respond to rate NEWS faster than mortgage repricing; the
+// i_lh cash-flow channel runs via DSR->consumption, T1.2). The old fragile
+// ph->ih->yhat->ph loop stays CLOSED (alpha_ph_y=0); the new c_eg loop closes through
+// K_dw->hd_gap (negative feedback). Gates verify edim + Q200 reversion.
+diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*(ph_gap(-1)-(p_IH_level(-1)-p_C_level(-1))/100)+c_eg*dln_ph(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;
 
 	[blockname='',name='ih_hat']
 	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN(-1)*a_ih_y+i_gap(-1)*a_ih_i+pi_au_gap(-1)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;

@@ -44,6 +44,7 @@ if nargin < 1 || isempty(names)
         'rent_cpi'
         'housing_demand_pressure'
         'housing_tobinq'
+        'housing_capgains'
         };
 end
 if ischar(names), names = {names}; end
