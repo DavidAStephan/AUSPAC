@@ -59,7 +59,13 @@ Production-of-Rent ratchet κ_qh=0.95, h_dw=1, δ_h=0.00718 (:2046-51); `yhat_dw
 
 > Discipline rules: (a) every new `pcom_gap`/`dln_pcom` coupling estimated in matched form on the AR(0.60) accumulator (the M9 lesson) and units-class-checked; (b) belief-touching changes (anything altering the laws of `q_m_gap`, `dln_pcom`, `piQ`, `pi_w`, `yhat_*` states) are **bundled into ONE h_pac+pv regen batch** (the pipeline is push-button: `aux/regen_hpac.m` + `patch_hpac.py` + `build_pv_var.m`); (c) reporting satellites first, live promotion second (the b_ph_ih precedent); (d) gates after every step (`check_bk_var` + NONMON + `check_bk` ×2 + `check_moments`).
 
-### Tier 0 — zero BK/regen risk, do immediately (mostly reporting + hygiene)
+### Tier 0 — zero BK/regen risk ✅ **DONE 2026-06-11 (`0d9b13d`)** — all eight items implemented & gate-verified
+> Results: 10% commodity boom → revenue +0.20pp-of-GDP peak / debt −0.86 cumulative; foreign income
+> outflows +0.84pp peak (NFA honest); i_lh now 88% cash-anchored (100bp → +0.15 @Q9, was ~0.001);
+> mining wage premium SIGNIFICANT (t=2.85) and visible; pi_g carries the nmk deflator slice;
+> share_n_nmk 0.31; dep_m switch; inventories comment fixed. Royalty leg + phi_fo remain CALIBRATED
+> pending ABS 5512/5302 downloads (TODOs in-code). One gate fix en route: check_bk n_exp tolerance
+> aligned to Dynare's qz_criterium (a new unit-root accumulator showed 1.5e-8 QZ fuzz).
 | Item | Fix | Data / estimation |
 |---|---|---|
 | **T0.1 Resource-fiscal satellite** (G1) | `rev_res_gap = χ_CIT·pcom_gap + χ_roy·pcom_gap(−1)`; `gov_bal_gap`; `gov_debt_gdp` accumulator (nfa idiom). **Do NOT route through tau_CIT_gap** (it is a rate instrument feeding uc_k — booms would turn contractionary) | χ_CIT=+0.24 in-repo (`estimate_tot_fiscal_channels.m`); royalties: ABS 5512/5506 GFS (download); pp-of-GDP percent class — seam-safe |
