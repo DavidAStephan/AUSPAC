@@ -41,7 +41,7 @@ parameters
     rho_n_aux       a_n_y           a_n_i           a_n_pi          a_n_u
     b0_n            b1_n            b2_n            b3_n            b4_n            b5_n
     beta_pac
-    w_qn_m          w_qn_nm         w_qn_nmk        w_qn_dw         rho_qm          psi_qm
+    w_qn_m          w_qn_nm         w_qn_nmk        w_qn_dw         rho_qm          psi_qm          psi_qm_wd
     rho_nmk         rho_dw
 ;
 
@@ -77,7 +77,7 @@ rho_n_aux       = 0.743;        a_n_y           = 0.257;        a_n_i           
 a_n_pi          = 0.0;          a_n_u           = 0.0;
 
 // AR(1) reduced forms
-rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
+rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Round 5: demographic trend
 rho_pop         = 0.95;         a_n_pop         = 1.0;
@@ -91,7 +91,7 @@ b4_n            =  0;           // wp1044 depth-3 — stays zero
 b5_n            = -0.0257;      // L2 OLS, was -0.0007
 
 beta_pac        = 0.98;
-w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
+w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 rho_nmk = 0.2134; rho_dw = 0.945;
 
 var_model(model_name = esat_employment,
@@ -118,7 +118,7 @@ model;
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
 
     [name = 'var_q_m_gap']
-    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
     // P4.2 belief flip: yhat_nmk_gap & yhat_dw_gap now carry their REAL estimated AR(1) laws
     // (was P4.1 COLLAPSED to yhat_nm's law). ph_gap & G-routing are realized-side free drivers,

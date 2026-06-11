@@ -19,12 +19,13 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_investment_ecm.matport.txt');
 end
-RHO_PCOMGAP = 0.60;       % model pcom_gap persistence (au_pac.mod rho_pcomgap). AUDIT M9 2026-06-11:
-                          % was 0.92 — the model moderated rho_pcomgap 0.92->0.60 in the Architecture-B
-                          % calibration (f5a2a68, 2026-06-08) but the ECM was never re-estimated, so the
-                          % live loadings were fit to a regressor the model no longer feeds. Re-estimated
-                          % here under 0.60 (regressor-consistency is the POINT of the #8 fold-in).
-                          % Pre-M9 vintage (0.92): b0=0.1408 theta=0.9444 b1=0.0289 b3=0.1207 (git history).
+RHO_PCOMGAP = 0.745;      % model pcom_gap persistence (au_pac.mod rho_pcomgap). T2.1 2026-06-11: now
+                          % ESTIMATED (estimate_pcomgap_persistence.m: SSR fit of the accumulator to the
+                          % RBA A$ ICP HP-gap, 0.745 [0.695,0.785]) — was the Architecture-B calibration
+                          % 0.60 (f5a2a68), before that 0.92. Joint re-run here under 0.745 (the M9
+                          % regressor-consistency discipline: the ECM is always re-estimated on the
+                          % accumulator the model actually feeds). 0.60-vintage loadings: b0=0.1291
+                          % theta=0.8583 b1=0.0898 b3=0.0891; 0.92-vintage in git history.
 
 root = auspac_root();
 
@@ -91,9 +92,10 @@ L{end+1} = sprintf('    level-EC (a3) significant&right-signed: %s (t=%+.2f)', p
 L{end+1} = '';
 L{end+1} = sprintf('=> b0_ibm=%.4f, theta_ibm=%.4f, sigma_ibm=%.1f, b1_ibm=%.4f, b3_ibm=%.4f  (b0*theta=%.4f)', ...
                    b0_ibm, theta_ibm, sigma_ibm, b1_hat, b3_hat, b0_ibm*theta_ibm);
-L{end+1} = '   M9 re-estimation vintage (2026-06-11): comgap regressor = AR(0.60) accumulator, matching the';
-L{end+1} = '   model rho_pcomgap=0.60 (Architecture-B f5a2a68); the 0.92-vintage loadings (0.1408/0.9444/0/';
-L{end+1} = '   0.0289/0.1207) are in git history. std(eps_ibm) is the eps_ib_m shock std (audit L8).';
+L{end+1} = '   T2.1 joint re-run vintage (2026-06-11): comgap regressor = AR(0.745) accumulator, matching the';
+L{end+1} = '   ESTIMATED model rho_pcomgap (estimate_pcomgap_persistence.m; was the 0.60 Architecture-B cal).';
+L{end+1} = '   0.60-vintage: 0.1291/0.8583/0/0.0898/0.0891; 0.92-vintage in git history. std(eps_ibm) = eps_ib_m';
+L{end+1} = '   shock std (audit L8). theta maps to the live theta_ibm_cf = theta/(1-s_rent_m) (T1.8).';
 
 write_results(outfile, L);
 

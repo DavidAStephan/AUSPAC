@@ -47,6 +47,11 @@ if nargin < 1 || isempty(names)
         'housing_capgains'
         'nmk_trend'
         'public_wage'
+        'pcom_world_demand'
+        'pcomgap_persistence'
+        'qm_world_demand'
+        'mining_deflator_lags'
+        'wage_spillover'
         };
 end
 if ischar(names), names = {names}; end

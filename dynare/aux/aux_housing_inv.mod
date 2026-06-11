@@ -38,7 +38,7 @@ parameters
     rho_ih_aux      a_ih_y          a_ih_i          a_ih_pi         a_ih_u
     b0_ih           b1_ih           b2_ih           b3_ih
     beta_pac
-    w_qn_m          rho_qm          psi_qm
+    w_qn_m          rho_qm          psi_qm          psi_qm_wd
     w_qn_nm         w_qn_nmk        w_qn_dw         rho_nmk         rho_dw
 ;
 
@@ -66,11 +66,11 @@ okun_coeff      = -0.13;
 // a_ih_i=-(1-rho)*sigma_h and a_ih_pi=+(1-rho)*sigma_h (so a_ih_i=-a_ih_pi => real rate i_gap-pi_au_gap),
 // a_ih_u=0 (drop the reduced-form unemployment loading). Tobin-Q stays in the host (b_ph_ih). h_pac_ih
 // regenerated from this companion (the proven D1 pipeline).
-rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.0783;
-a_ih_pi         = 0.0783;       a_ih_u          = 0.0;
+rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.003132;   % T2.7: effective = display -0.3132/100 (a_c_i convention; was -0.0783 raw = x25 seam)
+a_ih_pi         = 0.003132;     a_ih_u          = 0.0;   % a_ih_pi: T2.7 pair (effective; display +0.3132)
 
 // AR(1) reduced forms
-rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
+rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Housing-inv PAC short-run (L2 OLS — au_pac.mod lines 1901-1903)
 b0_ih           =  0.5996;      // PRODUCTION sync 2026-06-10 (was stale 0.4956 pre-rebuild — audit H1)
@@ -79,7 +79,7 @@ b2_ih           =  0.0;         // unchanged
 b3_ih           = -0.0728;      // L2 OLS (was 0.2322; wrong-signed insig)
 
 beta_pac        = 0.98;
-w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
+w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; rho_dw = 0.945;
 
@@ -106,7 +106,7 @@ model;
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
 
     [name = 'var_q_m_gap']
-    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
     // P4.2 (belief flip): the two new gaps now carry their REAL estimated AR(1)
     // laws (were P4.1 4-state-COLLAPSED clones of yhat_nm's law). ph_gap &

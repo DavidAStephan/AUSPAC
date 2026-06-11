@@ -44,7 +44,7 @@ parameters
     rho_rKB_aux     a_rKB_i
     b0_ib           b1_ib           b2_ib           b3_ib
     beta_pac
-    w_qn_m          rho_qm          psi_qm
+    w_qn_m          rho_qm          psi_qm          psi_qm_wd
     w_qn_nm         w_qn_nmk        w_qn_dw
     rho_nmk         rho_dw
     sigma_nm
@@ -73,7 +73,7 @@ rho_ib_aux      = 0.694;        a_ib_y          = 0.050;        a_ib_pi         
 rho_rKB_aux     = 0.162;        a_rKB_i         = 0.242;
 
 // AR(1) reduced forms
-rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
+rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Round 6: CIT tax-gap
 rho_tau_CIT     = 0.94;         a_ib_CIT        = -0.011;       a_rKB_CIT       = 0.02;
@@ -85,7 +85,7 @@ b2_ib           = 0.11;         // wp1044 Table 3.5.13 override (depth-2 PAC)
 b3_ib           = 0.69;         // wp1044 Table 3.5.13 override
 
 beta_pac        = 0.98;
-w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
+w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; rho_dw = 0.945;
 sigma_nm = 0.545;   // ECB-MC D1: CES substitution elasticity (sector-estimated; user-cost target loading)
@@ -114,7 +114,7 @@ model;
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
 
     [name = 'var_q_m_gap']
-    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
     // P4.2 REAL belief laws: the two new gaps now follow their estimated AR(1)
     // laws (P4.1 had them COLLAPSED onto yhat_nm's law). ph_gap & G-routing are

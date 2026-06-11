@@ -52,7 +52,7 @@ parameters
     rho_tau_GST     a_pQ_GST
     b0_pQ           b1_pQ           b2_pQ
     beta_pac
-    w_qn_m          rho_qm          psi_qm
+    w_qn_m          rho_qm          psi_qm          psi_qm_wd
     w_qn_nm         w_qn_nmk        w_qn_dw
     rho_nmk         rho_dw
 ;
@@ -92,7 +92,7 @@ a_pQ_w          =  0.4367;      // wage→piQ_hat (AU OLS Phase U)
 // the structural dynamics of these variables live in au_pac.mod)
 rho_piQ         =  0.85;        // piQ AR(1) — agents' belief (no production override)
 rho_pm          =  0.2230;      // AU OLS (was 0.28)
-rho_pcom        =  0.42;        // unchanged
+rho_pcom        =  0.3839;        // unchanged
 
 // Wage Phillips reduced form (agents' belief — no production override)
 rho_pi_w_gap    =  0.21;        a_w_pi          = 0.35;         a_w_u           = -0.05;
@@ -106,7 +106,7 @@ b1_pQ           =  0.3039;      // piQ lag (L2 OLS; was 0.2784)
 b2_pQ           = -0.0760;      // yhat_au contemp (L2 OLS, wrong-signed insig; was 0.0022)
 
 beta_pac        =  0.98;
-w_qn_m = 0.1180; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
+w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; rho_dw = 0.945;   // P4.2 real AR(1) belief persistences
 
@@ -143,7 +143,7 @@ model;
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
 
     [name = 'var_q_m_gap']
-    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
     // P4.2 REAL belief laws (was P4.1 4-state-COLLAPSED clones of yhat_nm's law):
     // pure AR(1). ph_gap & G-routing are realized-side free drivers, NOT in the

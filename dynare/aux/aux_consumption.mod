@@ -42,7 +42,7 @@ parameters
     rho_c_aux       a_c_y           a_c_i           a_c_pi          a_c_u           a_c_yh
     b0_c            b1_c            b2_c            b3_c
     beta_pac
-    w_qn_m          w_qn_nm         w_qn_nmk        w_qn_dw         rho_nmk         rho_dw          rho_qm          psi_qm
+    w_qn_m          w_qn_nm         w_qn_nmk        w_qn_dw         rho_nmk         rho_dw          rho_qm          psi_qm          psi_qm_wd
 ;
 
 // E-SAT structural (unchanged)
@@ -83,7 +83,7 @@ a_c_pi          =  0.0048;     % ADOPTED 2026-06-11: pair of a_c_i
 a_c_u           = 0.0;          a_c_yh          =  0.10;
 
 // AR(1) reduced forms for VAR (agents' beliefs)
-rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.42;
+rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Rounds 4-8: PAYG tax + hand-to-mouth income channels
 rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.10;
@@ -97,7 +97,7 @@ b2_c            = -0.0137;      // was -0.333
 b3_c            = -0.0005;      // was 0.022
 
 beta_pac        = 0.98;
-w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_nmk = 0.2134; rho_dw = 0.945; rho_qm = 0.6274; psi_qm = 0.0;   // synced to production (zeroed 2026-06-09)
+w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_nmk = 0.2134; rho_dw = 0.945; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 
 var_model(model_name = esat_consumption,
     eqtags = [
@@ -124,7 +124,7 @@ model;
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
 
     [name = 'var_q_m_gap']
-    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + eps_q_m;
+    q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
     // P4.2 real estimated belief laws (replaced the P4.1 collapsed clones, which proved the machinery to 1e-16):
     // nmk near-acyclical AR(1) (rho_nmk=0.2134, beta_nmk=0 acyclical); dwelling slow AR(1) (rho_dw=0.945). ph_gap and
