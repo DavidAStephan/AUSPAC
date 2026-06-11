@@ -98,7 +98,17 @@ Production-of-Rent ratchet κ_qh=0.95, h_dw=1, δ_h=0.00718 (:2046-51); `yhat_dw
 | **T1.8 PEER-B fixed-factor accounting** (G10-lite) | subtract a steady-state resource-rent share from the cash flow in the mining investment target (decreasing returns + sensible measured return, no re-architecture) | calibration (rent share from 5204 GOS split); complements κ_qk_m |
 | **T1.9 Public wage follower satellite** (G6) | `pi_w_nmk = ρ·lag + (1−ρ)·pi_w(−h) + ε` (caps-then-catch-up); feeds the T0.6 deflator eventually; additive satellite — never recompose aggregate pi_w (double-count) | ABS 6345 public/private WPI |
 
-### Tier 2 — ONE bundled belief/h_pac/pv regen batch (the expensive toll, paid once)
+### Tier 2 — ONE bundled belief/h_pac/pv regen batch (the expensive toll, paid once) ✅ **DONE 2026-06-11 (branch `industry-tier2`, a7cfb18) — one regen, all gates PASS**
+> Results: T2.1 rho_pcomgap ESTIMATED 0.745 [0.695,0.785] + joint M9 re-run (commodity loading now t=2.06);
+> T2.2 psi_qm_wd=+0.199 (t=2.2) ADOPTED in realized+belief q_m laws / phi_q REJECTED (wrong-signed);
+> T2.3 pass-through on NEW ABS 6457 bulk EPI: a0=1.22 (t=21), lag ~0 (½-½ prior NOT supported), rho=0.22;
+> T2.4 China IS the world-demand leg (b_cn=+1.00 t=3.2, new cn_gap leaf; b_us insig verbatim; rho_pcom 0.384;
+> belief stays coarse AR = the sanctioned relabel); T2.5 kappa_spill=+0.39 (t=0.6) verbatim ~0 as predicted;
+> T2.6 w_pq_dw=0.0928 wired (weights sum ~1); +T2.7 carried a_ih_i seam closed (display ±0.3132, /100 explicit,
+> h_pac_ih rate loading -0.048->-0.0044). Honest shock stds (eps_pcom 6.49 was 3.0). Monetary IRF -0.0810%
+> (T2.7 x25 correction — ratification-relevant); 10% commodity boom -1.04%@Q3 / +0.88%@Q16. MOMENTS at honest
+> input variance now QUANTIFY the not-rescaled propagation seams (yhat 2.7, dln_ib 14x) — the deep-audit
+> coupling-rescale user call is the binding model-quality item. Port harness 31/31 PASS.
 | Item | Fix |
 |---|---|
 | **T2.1 Estimate ρ_pcomgap** (G5) | fit the accumulator persistence to the RBA ICP gap; **then re-run the M9 mining ECM jointly** (one command) — ToT persistence becomes data, not a free choice |
