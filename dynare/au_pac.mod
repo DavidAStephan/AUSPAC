@@ -148,6 +148,7 @@ var
 	pcom_gap
 	tot_gap
 	ib_m_hat
+	cf_ibm_gap
 	dln_ib_m
 	ln_ib_m_level
 	p_Qm_level
@@ -360,7 +361,8 @@ parameters
 	rho_qm
 	psi_qm
 	rho_pcomgap
-	theta_ibm
+	s_rent_m
+	theta_ibm_cf
 	sigma_ibm
 	b0_ibm
 	b1_ibm
@@ -1207,7 +1209,7 @@ w_qn_nmk = 0.1849;   // non-market public services (pubadm + edu + health)
 w_qn_dw  = 0.0928;   // ownership of dwellings (separate statistical trend)
 // PHASE 2 mining supply block (data/pac_blocks/estimate_mining_supply.py + spec calibration):
 rho_qm      = 0.6274;   // mining utilisation-gap AR persistence (AU OLS, t=10.5)
-psi_qm      = 0.0;      // mining utilisation response to commodity PRICE -> SET TO ZERO (2026-06-09): mining is SUPPLY/capacity-constrained, so a commodity price rise cannot push output above capacity in the SR (the comment's own 'mining VA ~ capacity'). Was 0.0199 (AU OLS t=0.94 INSIGNIFICANT). It x the large pcom_gap (+10.2 for a 10% shock) gave q_m_gap +0.36 -> a spurious +4% GDP. The commodity->mining channel now runs ONLY through investment (ib_m_hat=theta_ibm*pcom_gap) -> capacity (ln_QN_m) -> output, the correct supply route.
+psi_qm      = 0.0;      // mining utilisation response to commodity PRICE -> SET TO ZERO (2026-06-09): mining is SUPPLY/capacity-constrained, so a commodity price rise cannot push output above capacity in the SR (the comment's own 'mining VA ~ capacity'). Was 0.0199 (AU OLS t=0.94 INSIGNIFICANT). It x the large pcom_gap (+10.2 for a 10% shock) gave q_m_gap +0.36 -> a spurious +4% GDP. The commodity->mining channel now runs ONLY through investment (ib_m_hat = theta_ibm_cf*(1-s_rent_m)*pcom_gap, T1.8 quasi-rent form) -> capacity (ln_QN_m) -> output, the correct supply route.
                         // P3.7 audit #8 (2026-06-02): this is a LOG-ON-LOG slope => SCALE-INVARIANT — the decimal
                         // HP-gap fit applies unchanged to the model's pp-scaled pcom_gap (NO 100x rescale; the q_m_gap
                         // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
@@ -1223,7 +1225,14 @@ rho_pcomgap = 0.60;     // commodity-price (terms-of-trade) gap persistence (cal
 // theta_ibm=-a1/a3. The data commodity loading b0*theta=0.133 is ~29% BELOW the old 0.187, and b3 0.121 vs
 // 0.356 -> AU mining investment is LESS commodity-sensitive than the calibration assumed (so the commodity
 // IRF shrinks, honestly).
-theta_ibm   = 0.8583;   // mining-investment target loading on the commodity gap (AU ECM re-est M9 2026-06-11 under rho_pcomgap=0.60 — the live regressor; b0*theta=0.111; 0.92-vintage was 0.9444)
+// T1.8: theta_ibm (M9 gross-price loading 0.8583) is reparameterized EXACTLY through the rent share:
+s_rent_m     = 0.50;    // resource-rent share of mining GOS accruing to the FIXED factor (calibrated; ABS 5204
+                        // GOS split / PEER-B fixed-factor range 0.42-0.59. TODO: estimate on a 5204 mining GOS
+                        // decomposition download). Scenario lever for rent-share shifts; income-side twin of
+                        // kappa_qk_m=0.51 (capacity) and dep_m (depletion).
+theta_ibm_cf = 1.7166;  // mining-investment target loading on the QUASI-RENT cash-flow gap = M9 theta_ibm
+                        // 0.8583 / (1 - s_rent_m) — bit-identical product (AU ECM re-est M9 2026-06-11 under
+                        // rho_pcomgap=0.60; b0*theta=0.111; gross-price 0.92-vintage was 0.9444)
 sigma_ibm   = 0.0;      // mining-investment domestic-rate sensitivity: DROPPED. The rate gap was insignificant
                         // (t=0.92) and WRONG-signed in the full ECM; its implied sigma_ibm=-27.8 is absurd and
                         // destabilising (the "write insig verbatim unless Dynare fails" exception). Mining capex
@@ -2065,8 +2074,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tot_gap = pcom_gap;     // mining terms-of-trade proxy = commodity-price gap (reporting alias)
 
 	// -- mining investment: ECM toward a commodity-price/Tobin's-q target; tiny domestic-rate channel --
+	// T1.8 (roadmap 2026-06-11, G10-lite — PEER-B fixed-factor accounting): the investment
+	// target now reads the quasi-rent CASH FLOW to REPRODUCIBLE capital, not the gross
+	// commodity price: s_rent_m of mining GOS is resource rent accruing to the fixed factor
+	// (calibrated 0.50; ABS 5204 GOS split, PEER-B fixed-factor share range 0.42-0.59 — the
+	// same range that grounds kappa_qk_m=0.51 on the capacity side). EXACT REPARAMETERIZATION
+	// of the M9 estimate: theta_ibm_cf = theta_ibm/(1-s_rent_m) = 0.8583/0.50 = 1.7166, so
+	// theta_ibm_cf*cf_ibm_gap == 0.8583*pcom_gap bit-identically — the IRF is unchanged, but
+	// the measured cash-flow elasticity of mining investment (~1.7 on quasi-rents) is now the
+	// sensible structural object, and s_rent_m is a live scenario lever (rent-share shifts).
+	// Completes the fixed-factor triad: kappa_qk_m (capacity), s_rent_m (income), dep_m (depletion).
+	[blockname='',name='cf_ibm_gap']
+	cf_ibm_gap = (1 - s_rent_m) * pcom_gap;
 	[blockname='',name='ib_m_hat']
-	ib_m_hat = theta_ibm * pcom_gap - sigma_ibm * i_gap;
+	ib_m_hat = theta_ibm_cf * cf_ibm_gap - sigma_ibm * i_gap;
 	[blockname='',name='dln_ib_m']
 	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_level(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * dln_pcom + eps_ib_m;
 	[blockname='',name='ln_ib_m_level']
@@ -3275,6 +3296,7 @@ steady_state_model;
     gov_debt_res   = 0;
     p_Qg_level     = 0;   // T0.6 (pi_g = pi_ss_au at SS -> zero increment)
     pcom_gap       = 0;
+    cf_ibm_gap     = 0;    // T1.8 quasi-rent cash flow to reproducible mining capital
     tot_gap        = 0;
     ib_m_hat       = 0;
     dln_ib_m       = 0;
