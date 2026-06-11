@@ -46,6 +46,7 @@ if nargin < 1 || isempty(names)
         'housing_tobinq'
         'housing_capgains'
         'nmk_trend'
+        'public_wage'
         };
 end
 if ischar(names), names = {names}; end

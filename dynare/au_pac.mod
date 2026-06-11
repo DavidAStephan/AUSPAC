@@ -221,6 +221,7 @@ var
 	pi_c
 	pi_g
 	pi_w_m
+	pi_w_nmk
 	p_Qg_level
 	rev_res_gap
 	gov_debt_res
@@ -668,6 +669,7 @@ parameters
 	rho_lh
 	omega_lh
 	rho_wm
+	rho_wnmk
 	theta_wm
 	rho_n_aux
 	rho_n_star
@@ -1386,6 +1388,8 @@ phi_fo      = 0.70;     // T0.2 (G2): foreign-ownership share of mining equity (
                         // ballpark ~70-80%; PEER-A D17 analogue: dividend outflows = foreign-held stock x
                         // after-tax return). TODO: estimate the income-debits gap on the matched
                         // accumulator from ABS 5302 primary income when downloaded.
+rho_wnmk    = 0.1957;   // T1.9 (G6): public-wage follower smoothing (ABS 6345 sector WPI quarterly, t=2.6,
+                        // R2=0.52, N=113; h=0 contemporaneous wins the 0..8q lag grid; rho+b=0.913~1 convex check)
 rho_wm      = 0.7056;   // T0.4 (G8): mining-wage persistence (AU OLS yr-ended WPI, t=15.3, R2=0.94,
                         // results_mining_wage.txt). Satellite imposes the convex follower (1-rho_wm) on
                         // pi_w (estimated unconstrained loading 0.447; diagnostic rho+a2=1.15).
@@ -1557,6 +1561,7 @@ varexo
 	eps_ih
 	eps_lh
 	eps_wm
+	eps_wnmk
 	eps_m_ne
 	eps_m_e
 	eps_pQ_nm
@@ -2180,6 +2185,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (x100 = fraction->percent class conversion, dimensional-honesty convention).
 	[blockname='',name='pi_w_m']
 	pi_w_m = rho_wm * pi_w_m(-1) + (1 - rho_wm) * pi_w + theta_wm * (100 * (dln_ib_m - dln_k_m)) + eps_wm;
+	// T1.9 (roadmap 2026-06-11, G6): PUBLIC-sector wage follower satellite (the pi_w_m/T0.4
+	// convention). ABS 6345 sector WPI (estimate_public_wage.m, N=113, R2=0.52): the public
+	// wage tracks the PRIVATE wage CONTEMPORANEOUSLY (lag grid 0..8q: h=0 wins; the
+	// caps-then-catch-up lag is episodic, not average behaviour) with rho=0.1957 smoothing;
+	// unconstrained rho+b=0.913 validates the imposed convex follower. ADDITIVE satellite —
+	// aggregate pi_w is NEVER recomposed (double-count rule); feeds the pi_g/nmk deflator at T2.6.
+	[blockname='',name='pi_w_nmk']
+	pi_w_nmk = rho_wnmk * pi_w_nmk(-1) + (1 - rho_wnmk) * pi_w + eps_wnmk;
 	[blockname='',name='pi_Q_m']
 	// AUDIT M2 (2026-06-11): a world-price-taker's AUD VA deflator is the USD commodity index
 	// converted at the nominal FX (dln_pcom + Δe_level) — with alpha_pQm=1/rho_pQm=0 this makes
@@ -3174,6 +3187,7 @@ steady_state_model;
     dln_g          = g_g;     // BGP (all regimes): govt spending grows at g_g=g_y (eq forces it; SS-fix 2026-06-10)
     pi_g           = pi_ss_au;
     pi_w_m         = pi_ss_au;   // T0.4 satellite
+    pi_w_nmk       = pi_ss_au;   // T1.9 public-wage follower satellite
 
     // GDP identity
     yhat_dom       = 0;       // zero at SS (all components zero)
@@ -3712,6 +3726,7 @@ shocks;
     var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)
     var eps_lh;         stderr 0.0882;    // T0.3: OLS residual std, results_mortgage_anchor.txt (was 0.1 cal)
     var eps_wm;         stderr 0.09;      // T0.4: mining-wage satellite (yr-ended resid 0.3565 /4 mapping; percent class)
+    var eps_wnmk;       stderr 0.1766;    // T1.9: public-wage follower residual (quarterly WPI, %/q percent class)
     var eps_ph;         stderr 0.016239;  // house-price residual 1.6239pp (T1.3 joint re-est) -> fraction (/100; keeps the pp-estimated
                                           // b_ph_ih/lambda_ph couplings internally consistent at fraction scale)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth: was pp-minded 0.05 -> fraction (/100)

@@ -1,0 +1,11 @@
+Public-sector wage follower (T1.9 / G6, roadmap 2026-06-11)
+pi_w_nmk = rho*lag + (1-rho)*pi_w(-h); ABS 6345 WPI public(2) on private(7), demeaned %/q
+
+   best catch-up lag h = 0q (grid 0..8 by R2)
+   rho_wnmk = 0.1957 (t=+2.57)   b(pi_pri(-h)) = 0.7172 (t=+8.01)
+   rho+b = 0.913 (model imposes =1: convex follower; verbatim check)
+   R2=0.522 DW=2.25 N=113   std(eps_wnmk)=0.1766 %/q
+
+WRITEBACK: rho_wnmk + lag h in the satellite (convex (1-rho) loading imposed, the
+pi_w_m/T0.4 follower convention); eps_wnmk std. ADDITIVE satellite: aggregate pi_w
+is NOT recomposed (double-count rule). Percent class throughout — no /100 seam.
