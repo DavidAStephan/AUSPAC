@@ -40,6 +40,7 @@ if nargin < 1 || isempty(names)
         'mortgage_anchor'
         'mining_wage'
         'mining_ttb'
+        'dsr_endogenous'
         };
 end
 if ischar(names), names = {names}; end

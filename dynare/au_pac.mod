@@ -736,6 +736,7 @@ parameters
 	alpha_PAYG
 	alpha_CIT
 	rho_DSR
+	d2y_ss
 	alpha_DSR
 	rho_BLR
 	rho_MAPI
@@ -2372,7 +2373,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Credit/DSR block (2026-05-31, wp1044 §3.7.2): + alpha_DSR · Δ(DSR_gap) — debt-service drag.
 	//   alpha_DSR = -0.10 (AU OLS, Δ form, t=-0.4 insig but right-signed; written back verbatim).
 	//   Δ form keeps long-run neutrality (a temporary DSR change has only a transitory growth effect).
-	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * (DSR_gap - DSR_gap(-1));
+	// T1.2 (2026-06-11): explicit /100 on the DSR term — dln_c_star_bar is FRACTION-class,
+	// DSR_gap is pp (percent-class), alpha_DSR was estimated percent-on-pp. The old raw
+	// writeback was 100x strong but inert while DSR_gap was an exogenous AR; with the
+	// endogenous DSR (cash-flow channel live) the seam must be honest.
+	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * ((DSR_gap - DSR_gap(-1)) / 100);
 
 	[blockname='',name='c_gap']
 	c_gap =  c_gap(-1) + dln_c_star - (dln_c - g_c);   // Fix-C: de-drift actual growth so the level gap is stationary at BGP (dln_c SS=g_c vs dln_c_star SS=0; additive g_c -> REGIME=0 bit-identical, reporting-only)
@@ -2904,9 +2909,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + eps_tau_PAYG;
 
 	[blockname='',name='DSR_gap']
-	// Household debt-service ratio gap (wp1044 §3.7.2). AR(1) on the AU DSR gap
-	// (RBA E2 debt-to-income × RBA F5 mortgage rate, HP-gap). Feeds dln_c_star_bar.
-	DSR_gap = rho_DSR * DSR_gap(-1) + eps_DSR;
+	// Household debt-service ratio gap (wp1044 §3.7.2; RBA E2 debt-to-income × RBA F5
+	// mortgage rate, HP-gap, pp of income). Feeds dln_c_star_bar.
+	// T1.2 (roadmap 2026-06-11, G3 step 2): ENDOGENIZED — was a pure exogenous AR(1)
+	// (rho 0.8639), so the cash rate never moved debt service (the most AU-specific
+	// monetary channel, structurally dead). Now the ECB-sanctioned cash-flow shape
+	// (NOT an Euler term — the D1 alpha_c_r demotion logic does not apply): the gap
+	// loads on the mortgage-rate deviation with long-run slope d2y_ss = 4 x annual
+	// debt-to-income (the x4 absorbs %/q->annual-rate units). Estimated natively
+	// (data/pac_blocks/estimate_dsr_endogenous.m, N=128, R2=0.84): rho=0.2897 (t=3.8) —
+	// the old 0.86 "persistence" was the mortgage RATE's persistence — gamma=4.20
+	// (t=8.5) => d2y_ss=5.91 => implied annual D/Y = 1.48 = the raw-series mean
+	// exactly (RBA E2 range 1.4-1.9). i_lh SS = i_ss+(1-omega_lh)*tp_ss+spread_lh (:3059).
+	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_DSR;
 
 	[blockname='',name='tau_CIT_gap']
 	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + eps_tau_CIT;
@@ -3458,9 +3473,14 @@ rho_tau_CIT       = 0.94;
 alpha_GST         = 0.05;
 alpha_PAYG        = 0.10;
 alpha_CIT         = 0.02;
-// Credit/DSR block (wp1044 §3.7.2) — AU-estimated (data/au_household_dsr_q.csv; estimate_credit_dsr.m)
-rho_DSR           = 0.8639;  // DSR-gap persistence (AU OLS, t=21.0, N=150)
-alpha_DSR         = -0.10;   // Δ(DSR_gap)→dln_c (AU OLS, t=-0.4 insig, right-signed; verbatim)
+// Credit/DSR block (wp1044 §3.7.2) — AU-estimated. T1.2 (roadmap 2026-06-11): ENDOGENIZED
+// (estimate_dsr_endogenous.m supersedes estimate_credit_dsr.m; provenance at the DSR_gap eq).
+rho_DSR           = 0.2897;  // DSR-gap persistence GIVEN the rate regressor (t=3.8, N=128; was 0.8639
+                             // from the rate-less AR — that persistence belonged to the mortgage rate)
+d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (gamma/(1-rho), gamma t=8.5) = 4 x annual
+                             // debt-to-income 1.48 (x4 = %/q->annual-rate units; RBA E2 range 1.4-1.9)
+alpha_DSR         = -0.1006; // Δ(DSR_gap)→dln_c, PERCENT-on-pp (re-run t=-0.38 insig, right-signed,
+                             // verbatim; cash-flow MPC ballpark). /100 seam EXPLICIT in dln_c_star_bar.
 rho_BLR           = 0.90;    // Round 8
 rho_MAPI          = 0.85;
 rho_MAPU          = 0.80;
@@ -3585,7 +3605,7 @@ shocks;
     var eps_tau_GST;    stderr 0.001;     // tax-rate gaps feed c_hat (fraction class) -> /100 from the pp-minded 0.10/0.20/0.30
     var eps_tau_PAYG;   stderr 0.002;
     var eps_tau_CIT;    stderr 0.003;
-    var eps_DSR;        stderr 0.5745;    // DSR-gap AR residual (pp; self-contained reporting satellite)
+    var eps_DSR;        stderr 0.4688;    // DSR-gap residual (pp; T1.2 endogenous law — was 0.5745 from the rate-less AR)
     var eps_BLR;        stderr 0.05;
     var eps_MAPI;       stderr 0.50;
     var eps_MAPU;       stderr 0.30;

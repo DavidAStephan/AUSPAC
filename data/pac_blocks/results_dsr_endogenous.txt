@@ -1,0 +1,16 @@
+Endogenous household DSR (T1.2 / G3 step 2, roadmap 2026-06-11)
+DSR_gap = rho_DSR*lag + (1-rho_DSR)*d2y_ss*(i_lh - ss) + eps_DSR   [pp; i_lh %/q]
+data: au_household_dsr_q.csv (RBA E2 x F5, HP-gap pp) + au_mortgage_rate_q.csv /4 HP-gap
+
+   const           = +0.0238 (t=+0.58)
+   DSR_gap(-1) rho = +0.2897 (t=+3.79)
+   i_lh_gap  gamma = +4.1976 (t=+8.48)
+   R2=0.838 DW=0.65 N=128   std(eps)=0.4688 pp
+
+=> d2y_ss = gamma/(1-rho) = +5.910 pp per %/q  => implied ANNUAL debt-to-income = 1.48
+   cross-check: mean D/Y backed out of the raw series = 1.48 (RBA E2 range ~1.4-1.9 late-sample)
+
+   alpha_DSR re-run: -0.1006 (t=-0.38) N=122  [dln_c PERCENT per pp Delta(DSR_gap)]
+   WRITEBACK: dln_c_star_bar is FRACTION-class -> the equation now carries the
+   explicit /100 seam; alpha_DSR stays in estimated (percent) space. The old
+   writeback was raw (100x strong) but inert: DSR_gap was an exogenous AR.
