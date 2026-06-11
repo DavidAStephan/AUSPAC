@@ -1,0 +1,12 @@
+CPI component legs estimated (CPI-rides-piQ closure, 2026-06-11)
+data: ABS 6401 components (API) x 5206 IPDs x 6457 bulk EPI x rba i02; demeaned %/q
+piQ_dom = (GDP-IPD - 0.1166*bulkEPI)/0.8834 (the model ex-mining domestic VA inflation)
+
+[food]   d_piQ_dom=0.2831 (t=+3.25)  d_pcom=0.0346 (t=+2.51)  R2=0.081 DW=1.71 N=142 std=0.984
+         calibrated vintage: 0.65 / 0.20  (set pre-honest-sigma, food leg on aggregate piQ)
+[energy] d_pm=0.0660 (t=+0.51)      d_pcom=0.0989 (t=+1.85)  R2=0.048 DW=2.12 N=142 std=3.401
+         calibrated vintage: 0.50 / 0.60  (energy = 0.50 fuel + 0.35 elec + 0.15 gas)
+
+Writeback rule: estimated values verbatim if right-signed (the component legs are
+reduced-form pass-throughs; the bulk-heavy single index proxies oil/rural — the
+sub-index split is roadmap T3.2).

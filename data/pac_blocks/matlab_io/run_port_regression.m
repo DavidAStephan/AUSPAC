@@ -52,6 +52,7 @@ if nargin < 1 || isempty(names)
         'qm_world_demand'
         'mining_deflator_lags'
         'wage_spillover'
+        'cpi_components'
         };
 end
 if ischar(names), names = {names}; end

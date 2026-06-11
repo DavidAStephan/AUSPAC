@@ -58,9 +58,11 @@ L{end+1} = 'NB: informational. Expect ratios O(1). COUPLING-RESCALE VINTAGE (202
 L{end+1} = 'mining real block is now FRACTION-internal (the deep-audit user call, closed) — the';
 L{end+1} = 'former x100 leaks (export ln_QN_m leg, capex import content, mining employment) are';
 L{end+1} = 'seamed, so at HONEST eps_pcom (6.49) the table reads dln_ib ~1.2 (was 14x), yhat ~1.4';
-L{end+1} = '(was 2.7), pi_w ~0.6 (was 1.8). Remaining elevated rows: pi_au ~1.7 = the ESTIMATED';
-L{end+1} = 'alpha_pQm=1.22 pass-through + piQ-riding CPI legs (class-consistent, a specification';
-L{end+1} = 'question not a seam); s_gap ~4x = percent-class nominals in the fraction FX eq at the';
+L{end+1} = '(was 2.7), pi_w ~0.6 (was 1.8). CPI-rides-piQ closure (2026-06-11): the food/trim/pi_c';
+L{end+1} = 'legs read piQ_dom (ex-mining) and the component pass-throughs are ESTIMATED on ABS 6401';
+L{end+1} = '(estimate_cpi_components.m) -> pi_au ~1.1 (was 1.7 calibrated-hot; beta_s_tot';
+L{end+1} = 're-conditioned 0.0012->0.0003 to hold the ratified -5.4% commodity appreciation).';
+L{end+1} = 's_gap ~4x = percent-class nominals in the fraction FX eq at the';
 L{end+1} = 'DELIBERATELY IRF-calibrated alpha_s_uip/alpha_s_pi (verdict: not a units bug — the';
 L{end+1} = 'excess FX variance is a property of the ratified UIP spec); i_au ~3x = eps_i 0.1105';
 L{end+1} = 'with lambda_i=0.9576 smoothing; i_10y ~0.26x = tamed beliefs kill long-rate variance.';

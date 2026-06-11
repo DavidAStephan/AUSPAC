@@ -198,6 +198,7 @@ var
 	pac_expectation_pac_n_nm
 	ph_gap
 	piQ
+	piQ_dom
 	piQ_hat
 	pi_au
 	pi_au_gap
@@ -1093,7 +1094,15 @@ beta_uip = 0.92;
 //   the commodity-exporter feature trade-off and/or re-running estimate_rer_commodity.m). beta_s_tot=0.0012 is a
 //   sane WORKING value that holds the ratified gate magnitude and passes the gate; it is NOT the final calibrated
 //   loading. **
-beta_s_tot = 0.0012;
+// CPI-rides-piQ RE-CONDITIONING (2026-06-11): 0.0012 -> 0.0003. The 0.0012 was calibrated to hold the
+// TOTAL commodity appreciation at the ratified -5.4% CONDITIONAL on the old (mis-specified) CPI reaction:
+// commodity booms spuriously raised CPI through the hot calibrated food/energy legs + the food-rides-piQ
+// wiring -> RBA hike -> the inflation-differential FX leg OFFSET part of the ToT appreciation. With the
+// CPI legs estimated honest (estimate_cpi_components.m) that offset shrank and the same 0.0012 gave -7.85%
+// (gate breach). 0.0003 restores the ratified TOTAL (-5.414% @Q4 for a 10% boom) under the corrected CPI —
+// same procedure as the 2026-06-09 sgap-respec re-balance (0.003 -> 0.0012 when UIP was restored). The
+// absolute-magnitude disclosure above still stands (open item; gate-scale ~1.9x the paper hybrid value).
+beta_s_tot = 0.0003;
 // ECB-MC transfer B2 Phase-1 (2026-06-05): net-foreign-assets / external-position REPORTING block.
 // nfa_reval = exchange-rate valuation loading on the NFA stock = Australia's net foreign currency exposure
 // (~+45% of GDP, RBA-measured, positive since the 2010s -> a real depreciation, s_gap UP, raises the AUD
@@ -2088,6 +2097,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='piQ']
 	piQ =  (pQ_level - pQ_level(-1)) + pi_ss_au;
 
+	[blockname='',name='piQ_dom']
+	// CPI-rides-piQ FIX (2026-06-11, the coupling-rescale memo's flagged spec question —
+	// audit #10 at the CPI level): DOMESTIC VA-price inflation = the pQ_level composite
+	// EXCLUDING the mining slice (w_pq_m*p_Qm_level carries 1.22x AUD commodity inflation
+	// = EXPORT prices households never pay), renormalized to a proper domestic-basket
+	// rate. Consumers: the food CPI leg (whose calibration comment always SAID "domestic
+	// VA price"), the trimmed mean (which trims commodity spikes by construction), and
+	// pi_c's SR term (consistency with its own pQ_level_nm LR target; alpha_pc=0.0006 ~ nil).
+	// Producer-side piQ consumers (pi_x, rw_gap, uc_k, pi_ib/pi_ih/pi_m_* SR legs ~0 by
+	// estimation) deliberately STAY on aggregate piQ — producers do receive mining prices.
+	piQ_dom = ((pQ_level - w_pq_m * p_Qm_level) - (pQ_level(-1) - w_pq_m * p_Qm_level(-1))) / (1 - w_pq_m) + pi_ss_au;
+
 	[blockname='',name='dln_c']
 	dln_c =  (ln_c_level - ln_c_level(-1)) + g_y;   // BGP reporting drift
 
@@ -2895,7 +2916,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// P-A (FR-BDF pricing port): activate the (previously dead) ECM toward the consumption-price LR
 	// target p_C_star_level = (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level (omega_pc=0.23 = FR-BDF
 	// Eq 79 import weight). b_ECM_pc=0.07 (wp1044; AU two-step ECM speed TBD in estimate_cpi_phillips).
-	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
+	// CPI-rides-piQ FIX (2026-06-11): the SR domestic-cost term reads piQ_dom — consistent
+	// with this equation's OWN LR target (p_C_star_level uses pQ_level_nm, domestic).
+	// Magnitude ~nil (alpha_pc=0.0006 estimated); the change is conceptual hygiene.
+	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ_dom + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
 
 	[blockname='',name='pi_ib']
 	// wp1044 §3.6.3: BI deflator with ECM term pulling toward LR target p*_IB
@@ -3097,7 +3121,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// An AUD appreciation now damps food/energy CPI; the commodity->CPI->Taylor-rule channel is no
 	// longer FX-blind. SS unchanged (Δe_level = 0 at SS).
 	[blockname='',name='pi_au_food']
-	pi_au_food = delta_food_piQ * piQ + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1));
+	// CPI-rides-piQ FIX (2026-06-11): the domestic-VA leg now reads piQ_dom (ex-mining) —
+	// the calibration's own stated intent ("meat, dairy, fresh produce"); iron-ore EXPORT
+	// prices no longer enter food CPI. The delta_food_pcom world-commodity leg stays
+	// (farm-gate rural prices DO ride the index; a rural sub-index split = roadmap T3.2).
+	pi_au_food = delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1));
 
 	[blockname='',name='pi_au_energy']
 	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));
@@ -3118,7 +3146,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_au_nontrad = (pi_au - w_cpi_trad * pi_au_trad) / (1 - w_cpi_trad);
 
 	[blockname='',name='pi_au_trim']
-	pi_au_trim = rho_trim * pi_au_trim(-1) + (1 - rho_trim) * (delta_trim_piQ * piQ + (1 - delta_trim_piQ) * pibar_au);
+	// CPI-rides-piQ FIX (2026-06-11): the trimmed mean reads piQ_dom — a trimmed mean
+	// trims exactly the commodity spikes the mining slice injects (reporting-only).
+	pi_au_trim = rho_trim * pi_au_trim(-1) + (1 - rho_trim) * (delta_trim_piQ * piQ_dom + (1 - delta_trim_piQ) * pibar_au);
 
 	// =====================================================================
 	// Round 4-8 (2026-05-20) — new model blocks
@@ -3213,6 +3243,7 @@ steady_state_model;
 
     // VA price block
     piQ          = pi_ss_au;
+    piQ_dom      = pi_ss_au;   // CPI-rides-piQ fix: domestic (ex-mining) VA inflation
 
     // Wage Phillips curve
     u_gap        = 0;         // unemployment at equilibrium at SS
@@ -3686,10 +3717,15 @@ a_ih_u       =  0.0;     // dl: drop reduced-form unemployment loading (was 0.00
 w_cpi_food        = 0.17;    // Food + non-alc bev (ABS 6401)
 w_cpi_energy      = 0.07;    // Auto fuel + electricity + gas
 w_cpi_trad        = 0.35;    // RBA tradeables share
-delta_food_piQ    = 0.65;    // Food ← domestic VA price (meat, dairy, fresh produce)
-delta_food_pcom   = 0.20;    // Food ← global agricultural commodity passthrough
-delta_energy_pm   = 0.50;    // Energy ← imported fuel
-delta_energy_pcom = 0.60;    // Energy ← global oil/gas passthrough
+// CPI-rides-piQ closure (2026-06-11): the four component legs were CALIBRATED (0.65/0.20/
+// 0.50/0.60) before eps_pcom carried its honest std — now ESTIMATED on actual ABS 6401
+// components (estimate_cpi_components.m, N=142; food leg on piQ_dom, the corrected concept):
+delta_food_piQ    = 0.2831;  // Food ← DOMESTIC VA price piQ_dom (t=3.25 SIGNIFICANT; was 0.65 cal)
+delta_food_pcom   = 0.0346;  // Food ← world-commodity passthrough (t=2.51; was 0.20 cal — 6x too hot)
+delta_energy_pm   = 0.0660;  // Energy ← imported fuel (t=0.51 insig right-signed verbatim; was 0.50 cal —
+                             // retail electricity/gas are regulated, fuel margins damp the import price)
+delta_energy_pcom = 0.0989;  // Energy ← commodity passthrough (t=1.85; was 0.60 cal — the bulk-heavy
+                             // single index is a poor petrol proxy; oil sub-index = roadmap T3.2)
 delta_trad_pm     = 0.85;    // Tradeables ← imports (dominant)
 delta_trad_pcom   = 0.15;    // Tradeables ← commodity passthrough
 delta_trad_s      = +0.10;   // AUDIT L2 SIGN FIX (2026-06-11): under the model's own s-up=DEPRECIATION convention a depreciation RAISES tradables prices => +0.10 (the old -0.10 implemented the opposite of its own comment). Reporting-only (trad/nontrad decomposition).
