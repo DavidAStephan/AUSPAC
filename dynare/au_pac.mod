@@ -365,6 +365,19 @@ parameters
 	b3_ibm
 	delta_k_m
 	kappa_qk_m
+	w_ttb4
+	w_ttb5
+	w_ttb6
+	w_ttb7
+	w_ttb8
+	w_ttb9
+	w_ttb10
+	w_ttb11
+	w_ttb12
+	w_ttb13
+	w_ttb14
+	w_ttb15
+	w_ttb16
 	lambda_toti
 	n_q_m
 	a3_nem
@@ -1215,6 +1228,28 @@ kappa_qk_m  = 0.51;     // mining capacity: OUTPUT ELASTICITY w.r.t. reproducibl
                         // form kK=0.33. Income-share cross-check: PEER-A lumps resource rent into ck (~0.84) but the
                         // elasticity of REPRODUCIBLE capital (= what dln_k_m measures) net of rent is ~0.42-0.59
                         // (PEER-B fixed-factor share) — the estimate 0.51 sits squarely there. => kappa_qk_m=0.51.
+// T1.1 (roadmap 2026-06-11, G5): distributed TIME-TO-BUILD replacing the single calibrated h_m=4 lag.
+// w_ttbJ = weight on dln_k_m(-J), Sum_j=4..16 w_j = 1 exactly (timing-only: kappa_qk_m unchanged, so the
+// cumulative capacity response to a capital path is identical — only its profile shifts). Estimated gamma
+// hump w_j ~ (j-3)^p q^(j-4), p=0.25 q=0.80 on the HP-trend capacity proxy with kappa FIXED
+// (data/pac_blocks/estimate_mining_ttb.m): a front-loaded decay from 4q with a long tail, mean lag 7.8q
+// (was: 100% at 4q). Cross-checks: raw xcorr(trend dlnQ_m, dlnK_m(-j)) plateaus j=4..7 (max 6q); PEER-A
+// anchor 6-7q-to-capacity + ramp. DISCLOSED: one-boom identification; quarterly-VA variants uninformative
+// (95% F peak set spans the whole 4-16q support); the roadmap's interior 8-12q hump prior NOT supported
+// (mode at the 4q corner; 8-12q survives only as the centre of mass). BK-trivial (lags of a predetermined state).
+w_ttb4      = 0.155344;
+w_ttb5      = 0.147789;
+w_ttb6      = 0.130844;
+w_ttb7      = 0.112481;
+w_ttb8      = 0.095147;
+w_ttb9      = 0.079667;
+w_ttb10     = 0.066238;
+w_ttb11     = 0.054789;
+w_ttb12     = 0.045141;
+w_ttb13     = 0.037077;
+w_ttb14     = 0.030377;
+w_ttb15     = 0.024836;
+w_ttb16     = 0.020270;
 // PHASE 3 P3.2 (non-mining capital double-count fix + CES re-slice):
 alpha_nm    = 0.35;     // non-mining-market CES capital share (GATE-1a fallback; ces_2026_calibration_nm.mat)
 w_k_m       = 0.247;    // mining share of MARKET capital, k_mining/k_market FY2022-23 (market_sector_capital.csv); B1-residual weight
@@ -2010,7 +2045,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_y_star_m']
 	// T0.8 (roadmap 2026-06-11): dep_m = optional resource-depletion wedge for long-horizon scenarios
 	// (default 0 = bit-identical; no reference model carries a depletion stock — G10).
-	dln_y_star_m   = g_y + kappa_qk_m * (dln_k_m(-4) + dln_tfp) - dep_m;   // BGP: +g_y
+	// T1.1 (roadmap 2026-06-11, G5): distributed time-to-build Sum_j=4..16 w_ttbJ*dln_k_m(-j), Sum w=1
+	// (was the single calibrated dln_k_m(-4)); mean lag 7.8q. Provenance at the w_ttb4 param block.
+	dln_y_star_m   = g_y + kappa_qk_m * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
+	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
+	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
+	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16) + dln_tfp) - dep_m;   // BGP: +g_y
 	// PHASE 3 P3.2: non-mining-MARKET potential now uses its OWN capital + capital share.
 	// dln_k_nm is the B1 residual that strips MINING capital growth out of the aggregate dln_k
 	// (which is built from total business investment, so the Phase-2 placeholder double-counted

@@ -1,0 +1,20 @@
+Mining time-to-build lag distribution (T1.1, kappa_qk_m=0.51 FIXED, Sum w=1, j=4..16)
+
+[A almon2] a1=-0.22408 (t=-0.95) a2=+0.01028 (t=+0.88) R2=0.030 DW=2.34 n=127
+           w(4..16)=[0.414 0.283 0.172 0.081 0.011 -0.038 -0.067 -0.075 -0.063 -0.030 0.023 0.097 0.192] peak=4q  min(w)=-0.075  ** NEGATIVE weights -> shape unusable as-is **
+[B gamma]  p=0.25 q=0.50 rss=0.051191 n=127  peak=4q  95%-F peak set=[4,16]q
+           w(4..16)=[0.436 0.259 0.143 0.077 0.041 0.021 0.011 0.006 0.003 0.002 0.001 0.000 0.000]
+[C trend]  p=0.25 q=0.80 rss=0.000937 n=127  peak=4q  95%-F peak set=[4,6]q  (capacity proxy: HP-trend dlnQ_m)
+           w(4..16)=[0.155 0.148 0.131 0.112 0.095 0.080 0.066 0.055 0.045 0.037 0.030 0.025 0.020]
+[xcorr]    corr(trend dlnQ_m(t), dlnK_m(t-j)) j=0..20: peak at j=6q; [0.77 0.79 0.81 0.82 0.83 0.84 0.84 0.84 0.83 0.82 0.81 0.79 0.77 0.74 0.72 0.69 0.66 0.62 0.59 0.55 0.51]
+
+ADOPTED: [C] gamma p=0.25 q=0.80 — a front-loaded DECAY from 4q with a long tail
+(mean lag ~7.8q vs the old single 4q spike), agreeing with the raw xcorr plateau
+(j=4..7, max 6q) and the PEER-A anchor (6-7q to capacity + ramp). The roadmap's
+interior-hump (8-12q) prior is NOT supported: every variant puts the mode at the
+4q corner; the 8-12q range survives only as the centre of mass.
+DISCLOSED: one-boom-episode identification (2003-13 capex -> 2013-16 ramp);
+quarterly-VA variants [A]/[B] are uninformative (R2=0.03, F peak set spans the
+whole support); [C]'s F set is computed on an HP-smoothed LHS so its classical
+CI is too tight — the honest timing read is the xcorr plateau. kappa held at
+0.51 (level response unchanged; this re-times it only).
