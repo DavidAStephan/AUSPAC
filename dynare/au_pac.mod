@@ -956,7 +956,7 @@ delta = 0.1989;
 lambda_q = 0.6959;
 sigma_q = 0.0648;
 lambda_qn = 0.10;   // (PATH-B: now UNUSED — the CORE rewrite below replaced the free accumulator; kept declared to avoid breaking refs.)
-rho_ynm = 0.30;   // PATH-B Stage-3 CORE: AR persistence of the non-mining output GAP (= belief lambda_q; realized==belief). Output-gap mean-reverts to 0 (ECB-MC target=0) instead of free-integrating. Sweep 0.60-0.85.
+rho_ynm = 0.30;   // PATH-B Stage-3 CORE: AR persistence of the non-mining output GAP. NB realized (0.30) != belief lambda_q (0.6959) -- they are DECOUPLED by design (audit 2026-06-14; an earlier comment wrongly claimed realized==belief). Post-F2-flip yhat_nm is the belief-only proxy the h_pac read; making it consistent with lambda_q amplifies monetary to -1.405% (the documented belief-overshoot, 6628a61). Output-gap mean-reverts to 0 (ECB-MC target=0).
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
@@ -3084,9 +3084,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_E = yhat_E(-1) + yhat_dom;
 	[blockname='',name='sd_gap']
 	sd_gap = yhat_E - yhat_au;
-	// ============================ F2 MEASUREMENT SCAFFOLD ============================
-	// Reporting-only (feeds NOTHING live) => check_bk_var bit-identical. Builds the candidate
-	// market-demand residual gap for the F2 flip. m_i = MARKET VA content per $ (io_bridge);
+	// ============================ F2 MARKET-DEMAND RESIDUAL GAP (LIVE post-flip) ============================
+	// NB post-F2-flip (4461291) this block is LIVE: yhat_nm_resid below FEEDS yhat_au (:2035), hence headline
+	// ln_Q. (It was a bit-identical reporting scaffold ONLY pre-flip; the "feeds nothing live" framing is stale.)
+	// Builds the market-demand residual gap. m_i = MARKET VA content per $ (io_bridge);
 	// NO -w_m import leg (netted inside m_i<1), NO iv_gap (full-GDP, not market-VA), govt at m_g
 	// (the I-O VA content, NOT the additive routing 1-w_nm_g). De-drifted (each leg minus g_*) => SS=0.
 	// CARVE B (f2-demand-aggregate-audit 2026-06-13): the business-investment leg uses NON-MINING investment
@@ -3106,7 +3107,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nm_resid']
 	// candidate market residual gap = market-demand VA contribution - market-potential contribution (both
 	// de-drifted, ~w_qn_nm-scaled) minus the smoothed commodity-income absorption. Cointegrates + clean hump.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + w_qn_nm * eps_q;   // F2-FULL: commodity-income absorption on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock at w_qn_nm (contribution scale, matching the old per-sector yhat_nm coeff-1 interpretation). SS=0. Pre-flip bit-identical (residual feeds nothing live).
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + w_qn_nm * eps_q;   // F2-FULL: commodity-income absorption on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock at w_qn_nm (contribution scale, matching the old per-sector yhat_nm coeff-1 interpretation). SS=0. LIVE post-flip: this is the market term of yhat_au (:2035).
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
@@ -3924,6 +3925,14 @@ shocks;
 // OLS provenance. That reinterpretation IS the project's displayed/published transmission
 // (monetary -0.35% etc.) and all FX/trade calibrations were tuned in this world; re-estimating
 // the demand block natively in fraction units is the eventual clean-up (DEEP_AUDIT addendum).
+// ADDENDUM (audit 2026-06-14): kappa_w (wage Phillips slack slope, :2622) is the MIRROR cross-class
+// case and was MISSING from this list. It was fit percent-on-percent (pp wage-inflation on pp u-rate
+// gap) but is applied to pv_u_gap, which is FRACTION-class (pv of u_gap = -ln_n_level). Because it maps
+// a fraction INPUT to a percent OUTPUT (the reverse of the couplings above), the doctrine mutes it ~100x
+// rather than amplifying it -> the wage-slack channel is ~100x WEAKER than its OLS provenance, which is
+// part of why pi_w is under-volatile (sim ~0.6 vs data ~1.8) and the "flat Phillips" reads flat. Whether
+// to re-scale kappa_w x100 (changes the wage/inflation leg of the monetary IRF -> gate-test) or keep it
+// muted (consistent with the ratified flat-AU-Phillips) is a USER CALL; documented here either way.
 // Per-shock IRFs are shape-invariant to stds; this fixes STOCHASTIC moments/variance decomps.
 // ================================================================================================
     // --- E-SAT core: eps_i/eps_pi are PERCENT-class (i_gap, pi_au). eps_q enters the LIVE
