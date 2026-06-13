@@ -146,6 +146,7 @@ var
 	dln_Q_nm_dem
 	ln_Q_nm_dem
 	yhat_nm_resid
+	qn_m_abs
 	iv_gap
 	tb_gap
 	nfa_gdp
@@ -527,6 +528,7 @@ parameters
 	beta_x
 	kappa_xq
 	kappa_mqc
+	rho_abs
 	delta
 	delta_k
 	g_nom
@@ -1180,8 +1182,15 @@ kappa_xq = 0.1125;
 // kappa_mqc=5.0 (provisional, pre-belief-regen): flip commodity yhat_au +3.69%/x10 (14x validated) -> max +1.07%
 // (within the +0.27..+1.5%/10% PEER-A/DSGE-AUS benchmark; monetary stays -0.408% bit-identical). Known timing
 // artifact: ln_QN_m peaks Q29 vs the demand's Q38 => a single driver leaves a dip(-0.56% @Q20)-then-bump(+1.07%
-// @Q44) shape; refine with a blended driver or post-belief-regen re-tune if the paper IRF needs a clean hump.
-kappa_mqc = 5.0;
+// @Q44) shape. RESOLVED: the absorption now tracks a SMOOTHED mining-capacity qn_m_abs (rho_abs, mean lag
+// ~9q -- commodity income accrues as capacity builds/operates), which peaks ~Q40 to match the demand's Q35
+// peak (raw ln_QN_m peaks Q29, leading the demand -> the dip-then-bump). kappa_mqc re-tuned for the smoothed
+// driver's attenuated peak. Shape-SSE(driver,demand) 3.45 (raw) -> 0.34 (rho_abs=0.90) => a clean commodity hump.
+// kappa_mqc=5.5 lands the (now clean, no-dip) commodity hump at ~+1.0%/10% boom (mid the +0.27..+1.5% benchmark).
+kappa_mqc = 5.5;
+// F2-FULL commodity-absorption SMOOTHING: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m. rho_abs=0.90 =>
+// mean lag rho/(1-rho)=9q; peaks ~Q40 (best shape match to the commodity demand). MP-exogenous (ln_QN_m is).
+rho_abs = 0.90;
 gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (US-GDP-coint -23.8 wrong-signed)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
@@ -3075,10 +3084,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x);
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
+	[blockname='',name='qn_m_abs']
+	qn_m_abs = rho_abs * qn_m_abs(-1) + (1 - rho_abs) * ln_QN_m;   // F2-FULL: smoothed mining capacity (commodity-income accrual proxy, mean lag ~9q) for the absorption channel; SS=0 (ln_QN_m SS=0); MP-exogenous
 	[blockname='',name='yhat_nm_resid']
-	// candidate market residual gap = market-demand VA contribution - market-potential contribution
-	// (both de-drifted, both ~w_qn_nm-scaled). Cointegrates iff cyclical market demand tracks ln_QN_nm.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (ln_QN_m / 100) + eps_q;   // F2-FULL: eps_q re-homed here as the transitory AU-demand gap shock (at the flip yhat_nm becomes a belief-only proxy). SS=0 (eps_q SS=0). Pre-flip bit-identical (residual feeds nothing live).
+	// candidate market residual gap = market-demand VA contribution - market-potential contribution (both
+	// de-drifted, ~w_qn_nm-scaled) minus the smoothed commodity-income absorption. Cointegrates + clean hump.
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + eps_q;   // F2-FULL: commodity-income absorption now on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock. SS=0. Pre-flip bit-identical (residual feeds nothing live).
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
@@ -3513,6 +3524,7 @@ steady_state_model;
     dln_Q_nm_dem   = 0;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
     ln_Q_nm_dem    = 0;       // F2 scaffold: de-drifted market-demand GDP level (SS=0)
     yhat_nm_resid  = 0;       // F2 scaffold: market residual gap (SS=0)
+    qn_m_abs       = 0;       // F2-FULL: smoothed mining-capacity absorption driver (SS=0)
     iv_gap         = 0;       // ECB-MC B1 inventories/stockbuilding gap (report-only, SS=0)
     tb_gap         = 0;       // ECB-MC B2 trade-balance (net-exports) gap (report-only, SS=0)
     nfa_gdp        = 0;       // ECB-MC B2 NFA-to-GDP accumulator (report-only, SS=0)
