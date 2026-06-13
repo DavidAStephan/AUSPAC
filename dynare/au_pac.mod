@@ -2032,7 +2032,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// housing inv mortgage channel, consumption pv_r_lh_gap channel, trade
 	// real-exchange-rate channel) and aggregates into yhat_dom via the GDP
 	// identity at line ~1428.
-	yhat_au = w_qn_m * q_m_gap + yhat_nm_resid + w_qn_nmk * yhat_nmk_gap + w_qn_dw * yhat_dw_gap;   // F2-FULL FLIP: market term = the un-damped residual gap (was w_qn_nm*yhat_nm, the damped accumulator -> now belief-only proxy)
+	yhat_au = w_qn_m * q_m_gap + yhat_nm_resid + w_qn_nmk * yhat_nmk_gap + w_qn_dw * yhat_dw_gap + iv_gap;   // F2-FULL FLIP: market term = the un-damped residual gap (was w_qn_nm*yhat_nm, the damped accumulator -> now belief-only proxy). +iv_gap (2026-06-14, audit G8): re-adds the INVENTORIES channel the flip orphaned -- yhat_nm_resid is built from FINAL demand (C+I+G+X-M) so it omits stockbuilding (production-minus-final-sales); iv_gap is the stockbuilding LEVEL contribution (= the telescoped (iv_gap-iv_gap(-1)) the old yhat_E carried). SS=0; ~market-sector so no double-count; weak procyclical accelerator psi_iv=0.0228.
 
 	// PHASE 1b (industry split): yhat_au is REDEFINED above from a backward accumulator to a
 	// contemporaneous FOUR-way weighted identity of the sector output gaps. The non-mining
@@ -3072,10 +3072,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding gap. iv_gap = cyclical changes-in-
 	// inventories/GDP rate (pp), the inventory contribution to the expenditure output-gap LEVEL. Mean-
 	// reverting AR(1) (rho_iv=0.3278) with a weak procyclical accelerator (psi_iv on the lagged aggregate
-	// gap). NB comment fixed 2026-06-11 (roadmap T0.7 — this block previously still said REPORT-ONLY):
-	// the B1-PROMOTE (2026-06-05) made iv_gap LIVE — (iv_gap - iv_gap(-1)) enters yhat_dom directly and
-	// eps_iv moves real GDP; yhat_E accumulates the same yhat_dom (no double count). Remaining optional
-	// refinement (roadmap): re-test psi_iv on a final-sales/import-intensity regressor instead of yhat_au.
+	// gap). HISTORY: B1-PROMOTE (2026-06-05) first made iv_gap LIVE via yhat_dom; the F2 FLIP (2026-06-13) then
+	// re-routed headline GDP to yhat_nm_resid (a FINAL-demand aggregate that EXCLUDES stockbuilding), orphaning
+	// iv_gap (it reached only the belief-proxy yhat_nm + report-only yhat_E). RE-ADDED 2026-06-14 (audit G8):
+	// iv_gap now enters yhat_au DIRECTLY (:2035) as the stockbuilding LEVEL contribution, so eps_iv moves real
+	// GDP again (+0.46%/1-std @Q1) -- the production-minus-final-sales wedge yhat_nm_resid omits. yhat_dom/yhat_E
+	// still carry the OLD (iv_gap-iv_gap(-1)) form but feed only the belief proxy / report-only (no double count
+	// since yhat_au reads yhat_nm_resid, not yhat_nm). Optional roadmap: re-test psi_iv on final-sales regressor.
 	[blockname='',name='iv_gap']
 	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='yhat_E']
