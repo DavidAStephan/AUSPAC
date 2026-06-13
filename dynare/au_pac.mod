@@ -525,6 +525,7 @@ parameters
 	beta_uip
 	beta_w
 	beta_x
+	kappa_xq
 	delta
 	delta_k
 	g_nom
@@ -1156,6 +1157,18 @@ b3_x   = -0.3610;   // s_gap contemp (AU OLS, insig; wp1044 0.10)
 //     eta_xm*dln_Q_m). Net model change vs the prior partial step: none (beta_x=1.0 confirmed, speed
 //     stable); the value added is the US-GDP cointegration EVIDENCE + the too-slow-LR-speed finding.
 beta_x =  1.0;      // dl: THEORY unit foreign-demand elasticity IMPOSED (was 1.2 wp1044)
+// F2 PHASE 2 — export-capacity channel into MARKET potential. A permanent world-demand level
+// shift (ln_wdr) permanently raises non-resource export DEMAND; ECB-MC-faithfully, market
+// POTENTIAL must rise to absorb it (else a permanent world-demand boom leaves a permanent
+// output gap = permanent excess demand, which is wrong). kappa_xq makes w_qn_nm*ln_QN_nm rise
+// by exactly the permanent demand leg: kappa_xq = w_x*m_x*(1-w_x_res)*beta_x / w_qn_nm
+// = 0.25*0.379963*0.487*1.0 / 0.6043 = 0.076553 is the pure-accounting value (exogenous export
+// demand only). The cointegrating value is HIGHER because raising ln_QN_nm raises the investment
+// belief ib_hat (reads ln_QN_nm) -> induces investment DEMAND that is itself capacity potential
+// must cover: a GE fixed point. Two-point solve (kappa=0 -> resid end +0.0463; kappa=0.0766 ->
+// +0.0148; gain -0.4115/unit) => zero-drift kappa_xq = 0.1125. EXOGENOUS to AU monetary policy
+// (ln_wdr only moves on eps_wdr) => the term is ZERO under eps_i => the monetary IRF stays bit-identical.
+kappa_xq = 0.1125;
 gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (US-GDP-coint -23.8 wrong-signed)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
@@ -2247,7 +2260,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_au - yhat_au(-1))) + dln_tfp;   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance.
+	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_au - yhat_au(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance. // F2 P2: +kappa_xq*(dln_wdr-g_world) = export-capacity channel; accumulates kappa_xq*ln_wdr into ln_QN_nm so a permanent world-demand boom raises market potential (cointegrates yhat_nm_resid). Zero under eps_i (ln_wdr is MP-exogenous) => monetary bit-identical.
 	[blockname='',name='dln_y_star_nmk']
 	// AUDIT H2 (2026-06-10): government OWN-PRODUCTION leg of the fiscal I-O routing. The
 	// 2026-06-09 routing removed w_nm_g (88.6%) of G from MARKET demand (correct — own-production
