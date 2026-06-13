@@ -3944,9 +3944,11 @@ shocks;
 // gap) but is applied to pv_u_gap, which is FRACTION-class (pv of u_gap = -ln_n_level). Because it maps
 // a fraction INPUT to a percent OUTPUT (the reverse of the couplings above), the doctrine mutes it ~100x
 // rather than amplifying it -> the wage-slack channel is ~100x WEAKER than its OLS provenance, which is
-// part of why pi_w is under-volatile (sim ~0.6 vs data ~1.8) and the "flat Phillips" reads flat. Whether
-// to re-scale kappa_w x100 (changes the wage/inflation leg of the monetary IRF -> gate-test) or keep it
-// muted (consistent with the ratified flat-AU-Phillips) is a USER CALL; documented here either way.
+// part of why the "flat Phillips" reads flat. RESOLUTION (TESTED 2026-06-14, kappa_w sweep): re-scaling x100
+// is REJECTED -- it makes the CPI monetary response 10x STEEPER (pi_au -0.001 -> -0.010 %/q), contradicting the
+// ratified empirical flat AU Phillips, while BARELY moving pi_w volatility (0.72 -> 0.84 vs data 1.8, so it does
+// NOT fix the under-volatility, which comes from elsewhere). i.e. the muting accidentally aligns with the
+// empirically-insignificant AU slack channel. KEPT MUTED at kappa_w=0.3432 (the right call, now evidence-based).
 // Per-shock IRFs are shape-invariant to stds; this fixes STOCHASTIC moments/variance decomps.
 // ================================================================================================
     // --- E-SAT core: eps_i/eps_pi are PERCENT-class (i_gap, pi_au). eps_q enters the LIVE
