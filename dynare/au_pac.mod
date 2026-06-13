@@ -427,7 +427,6 @@ parameters
 	alpha_ph_y
 	alpha_pib
 	alpha_pih
-	alpha_pm
 	alpha_px
 	alpha_s_uip
 	alpha_s_pi
@@ -508,7 +507,6 @@ parameters
 	b1_m_e
 	rho_pm_ne
 	alpha_pm_ne
-	beta_pm_ne
 	rho_pm_e
 	alpha_pm_e
 	beta_pm_e_com
@@ -520,7 +518,6 @@ parameters
 	beta_pc_m
 	beta_pib_m
 	beta_pih_m
-	beta_pm
 	beta_pm_com
 	beta_px
 	beta_uip
@@ -662,7 +659,6 @@ parameters
 	omega_c
 	omega_ib
 	omega_ih
-	omega_n
 	omega_pQ
 	omega_pc
 	phi_g
@@ -699,7 +695,6 @@ parameters
 	lambda_ph
 	rho_pib
 	rho_pih
-	rho_pm
 	rho_px
 	rho_rKB_aux
 	rho_s
@@ -972,7 +967,10 @@ pi_ss_au = 0.625;
 pi_ss_us = 0.5;
 lambda_dom = 0.399;
 omega_pQ = 0.46;
-alpha_k = 0.45;
+alpha_k = 0.45;   // CAVEAT (ECB-MC audit 2026-06-14): capital-share INCONSISTENCY -- alpha_k=0.45 (gross BGP anchor)
+                  // vs the CES market elasticity alpha_nm=0.35 (VA-weighted ~0.272) vs the ~0.232 net-accumulation
+                  // share that reconciles the two K/Y closures (levels_ss.m WARNs this ~94% gross-vs-net wedge).
+                  // Disclosed, not unified; ECB-MC uses one de_alpha. NB net non-mining TFP loading is counterintuitively negative.
 // === Phase-0 balanced-growth trend rates (ll->dd conversion scaffold) ====================
 // Units: PERCENT per quarter (live model scale: pi_ss_au=0.625, i_ss=1.0491 are %/q, NOT
 // decimal). The workplan's decimal figures (g_y~0.0075 etc.) are 100x too small for live.
@@ -1022,7 +1020,6 @@ kappa_w  = 0.3432;   // constrained OLS Phillips slope (§6.14 SA u-rate; was 0.
 okun_coeff = -0.13;
 rho_u_gap = 0.946;
 beta_w = 0.98;
-omega_n = 0.3;
 rho_n_star = 0.95;
 omega_c = 0.369;
 b_di_c = 0;        // Phase L2 audit: orphan calibration removed. wp1044 Eq 35 has no di_gap channel; L2 OLS did not estimate this. Was -0.701 (calibrated).
@@ -1248,9 +1245,6 @@ b_ECM_px  =  0.0347;   // ECM speed +(target-level) (AU est -0.035 on (level-tar
 // (t=5.0) — small (VA is domestic value added, low FX pass-through), FR-BDF-consistent, BK-safe.
 theta_rer =  0.0067;
 // pi_m OLS R²=0.34 (assigned to pi_m, beta_pm_com etc carry through to pi_m_ne):
-rho_pm    =  0.2230;   // AU OLS (was 0.28)
-alpha_pm  =  0.0568;   // AU OLS, insig (was 0.38)
-beta_pm   = -8.5918;   // AU OLS, t=-2.16 (was 0.09; sign flip)
 // beta_pm_com (OLS 0.2207) assigned at line ~818 (single canonical assignment)
 // Spread widening (calibrated; no spreads OLS yet):
 kappa_spread_LB  = -0.05;   // DEPRECATED (output-gap proxy, AU wrong-signed); superseded by kappa_lev_* below
@@ -1566,7 +1560,6 @@ b1_m_e     = 0.38;
 // Non-energy import deflator (AU OLS from aggregate pi_m, 95% share)
 rho_pm_ne  =  0.2230;   // AU OLS (was 0.28)
 alpha_pm_ne =  0.0568;  // AU OLS, insig (was 0.38)
-beta_pm_ne =  0.09;     // (P-D) flow term RETIRED — replaced by the two-step ECM (kept declared for compat)
 // P-D (FR-BDF pricing port): non-energy import two-step Engle-Granger ECM (estimate_import_price_ecm.m, AU 1970-2025).
 beta0_pm    =  0.44;    // VA-price weight in import LR target (AU EG est 0.43 ~= FR-BDF 0.56/0.44 split);
                         // (1-beta0_pm)=0.56 = long-run FX pass-through via pcm_aud_level (AU unconstrained 0.96 => conservative)
@@ -2822,6 +2815,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the commodity-price gap (percent class) + the mining volume gap (fraction -> x100), at the mining
 	// VA weight. REPORTING satellite (nfa_gdp feeds nothing live); closes the windfall accounting:
 	// households 0 (lambda_toti), government chi (rev_res_gap below), foreigners phi_fo (here).
+	// SEVERED WEALTH/NFA->CONSUMPTION CHANNEL (ECB-MC audit 2026-06-14): in ECB-MC, household wealth (incl. the
+	// ACTUAL NFA stock via property income, DE_HH_B_IRN reading DE_S_RW_NFAN) anchors consumption (DE_HH_OCOR).
+	// In AUSPAC this whole external/wealth block -- nfa_gdp, inc_out_gap, gni_gap, tb_gap and the yf_*/w_* wealth
+	// satellite -- is REPORT-ONLY (feeds no live equation); live consumption (:diff(ln_c_level)) carries only an
+	// INCOME gap b_HtM*(wt_H_real_gap-yhat_au), no wealth STOCK, and that gap's PAC loading is hard-zeroed
+	// (h_pac_c_var_wt_H_real_gap_lag_1=0). So there is NO wealth-to-consumption transmission live. BK-justified
+	// (trending ln_wdr -> NFA I(2) -> n_exp 5->6); wiring it needs ABS 5232/5352 + the ECB-BASE rebuild P4/P6
+	// (data-blocked). => nfa_gdp/tb_gap/gni_gap IRFs are NOT interpretable as current-account/wealth paths.
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
 	[blockname='',name='nfa_gdp']
@@ -3059,6 +3060,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// The full identity is restored as: market slice here (gap) + own-production slice in GDP-P (level, no
 	// gap). The iad G debit stays on FULL G (w_iad_ne_g=0.106 is wp1044's TOTAL-G import content; the I-O
 	// bridge decomposition VA-content 0.886 + import-content ~0.106 ~= 1 — consistent total-content bases).
+	// GOVT 3-WEIGHT RECONCILIATION (ECB-MC audit 2026-06-14): government enters three aggregates at THREE
+	// different weights, each a distinct (defensible) concept: (i) (1-w_nm_g)*w_g = 0.0273 HERE in yhat_dom (the
+	// market-input share of G); (ii) m_g*w_g = 0.0729 in the F2 demand dln_Q_nm_dem (I-O market-VA content of G);
+	// (iii) w_g = 0.24 full expenditure share. They differ ~2.67x and are NOT interchangeable -- any future edit
+	// that swaps one for another would silently jump the fiscal multiplier ~2.67x. Keep them reconciled.
 	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
@@ -3086,6 +3092,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// explicit iv term is removed here (no double-count). yhat_E stays a reporting accumulator (feeds sd_gap).
 	yhat_E = yhat_E(-1) + yhat_dom;
 	[blockname='',name='sd_gap']
+	// CAVEAT (ECB-MC audit 2026-06-14): sd_gap is NOT a clean statistical-discrepancy (ECB-MC closes that via the
+	// IVN nominal residual + res_DE_YER). Post-flip it differences yhat_E (the OLD single-weight, import-netted,
+	// iv-inclusive expenditure accumulator) against yhat_au (the double-weight w_i*m_i residual gap + supply gaps),
+	// so it conflates weight-base, import/inventory netting, persistence AND the genuine GDP-E-vs-GDP-P wedge.
+	// Use as a bounded diagnostic only; do NOT quote it as THE statistical discrepancy.
 	sd_gap = yhat_E - yhat_au;
 	// ============================ F2 MARKET-DEMAND RESIDUAL GAP (LIVE post-flip) ============================
 	// NB post-F2-flip (4461291) this block is LIVE: yhat_nm_resid below FEEDS yhat_au (:2035), hence headline
