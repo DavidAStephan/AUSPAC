@@ -526,6 +526,7 @@ parameters
 	beta_w
 	beta_x
 	kappa_xq
+	kappa_mqc
 	delta
 	delta_k
 	g_nom
@@ -1169,6 +1170,18 @@ beta_x =  1.0;      // dl: THEORY unit foreign-demand elasticity IMPOSED (was 1.
 // +0.0148; gain -0.4115/unit) => zero-drift kappa_xq = 0.1125. EXOGENOUS to AU monetary policy
 // (ln_wdr only moves on eps_wdr) => the term is ZERO under eps_i => the monetary IRF stays bit-identical.
 kappa_xq = 0.1125;
+// F2-FULL — commodity-income ABSORPTION channel into the MARKET residual gap. A commodity boom raises mining
+// capacity ln_QN_m -> national income -> SUSTAINABLE market absorption (largely terms-of-trade-funded / imported,
+// not a cyclical market-output gap). Without this, the un-damped residual treats the whole commodity-driven
+// consumption boom as a gap => +3.69%/x10 (14x the validated +0.27%/10% commodity IRF). ln_QN_m is the
+// best-timing MP-exogenous driver (peaks ~Q29, matching the residual's slow Q38 build; pcom_gap peaks Q2 = too
+// fast). ln_QN_m/100 = percent->fraction (coupling-rescale). ln_QN_m SS=0 => yhat_nm_resid SS=0 preserved.
+// ZERO under eps_i (ln_QN_m is MP-exogenous) => monetary bit-identical. Calibrated (GE fixed point) below.
+// kappa_mqc=5.0 (provisional, pre-belief-regen): flip commodity yhat_au +3.69%/x10 (14x validated) -> max +1.07%
+// (within the +0.27..+1.5%/10% PEER-A/DSGE-AUS benchmark; monetary stays -0.408% bit-identical). Known timing
+// artifact: ln_QN_m peaks Q29 vs the demand's Q38 => a single driver leaves a dip(-0.56% @Q20)-then-bump(+1.07%
+// @Q44) shape; refine with a blended driver or post-belief-regen re-tune if the paper IRF needs a clean hump.
+kappa_mqc = 5.0;
 gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (US-GDP-coint -23.8 wrong-signed)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
@@ -2001,7 +2014,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// housing inv mortgage channel, consumption pv_r_lh_gap channel, trade
 	// real-exchange-rate channel) and aggregates into yhat_dom via the GDP
 	// identity at line ~1428.
-	yhat_au = w_qn_m * q_m_gap + w_qn_nm * yhat_nm + w_qn_nmk * yhat_nmk_gap + w_qn_dw * yhat_dw_gap;
+	yhat_au = w_qn_m * q_m_gap + yhat_nm_resid + w_qn_nmk * yhat_nmk_gap + w_qn_dw * yhat_dw_gap;   // F2-FULL FLIP: market term = the un-damped residual gap (was w_qn_nm*yhat_nm, the damped accumulator -> now belief-only proxy)
 
 	// PHASE 1b (industry split): yhat_au is REDEFINED above from a backward accumulator to a
 	// contemporaneous FOUR-way weighted identity of the sector output gaps. The non-mining
@@ -3065,7 +3078,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nm_resid']
 	// candidate market residual gap = market-demand VA contribution - market-potential contribution
 	// (both de-drifted, both ~w_qn_nm-scaled). Cointegrates iff cyclical market demand tracks ln_QN_nm.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm;
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (ln_QN_m / 100) + eps_q;   // F2-FULL: eps_q re-homed here as the transitory AU-demand gap shock (at the flip yhat_nm becomes a belief-only proxy). SS=0 (eps_q SS=0). Pre-flip bit-identical (residual feeds nothing live).
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
