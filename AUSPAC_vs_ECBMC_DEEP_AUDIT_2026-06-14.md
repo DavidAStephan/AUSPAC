@@ -21,11 +21,18 @@ un-enforced "report-only" identities + a few cross-class couplings.
 - **B. Belief VAR persistence ≠ realized (`lambda_q=0.6959` vs `rho_ynm=0.30`) (HACK, HIGH) — comment FIXED `5ea9de7`.**
   The `:959` `realized==belief` comment was provably false; corrected. Deeper decision (making them consistent →
   −1.405%) already ratified against (the muted realized law is the production state). Belief regen tested immaterial.
-- **C. Wealth/NFA→consumption channel SEVERED (SHORTCUT, HIGH) — DISCLOSED `1d0090a`, data-blocked = THE OPEN ITEM.**
-  ECB-MC: wealth (incl. actual NFA stock via property income) anchors consumption. AUSPAC: `nfa_gdp`, wealth
-  satellite, `gni_gap`, `tb_gap` ALL report-only; live consumption carries only an income gap, PAC loading
-  hard-zeroed (`h_pac_c_var_wt_H_real_gap_lag_1=0`). BK-justified (trending `ln_wdr`→NFA I(2)). **→ see
-  `WEALTH_CONSUMPTION_SCOPING.md`.**
+- **C. Wealth/NFA→consumption channel — HOUSING leg WIRED LIVE 2026-06-14 (Phase B0/B1/B2, `efd32ee`).**
+  ECB-MC: wealth (incl. actual NFA stock via property income) anchors consumption. AUSPAC NOW has a LIVE
+  wealth→consumption channel: the HOUSING leg (house prices → `wealth_gap` → `diff(ln_c_level)` via
+  `alpha_c_w=0.03`, the DE_HWN→DE_HH_TWR→DE_HH_OCOR analogue), built from the bounded-stationary `ph_gap`
+  so no I(2)/n_exp break. Calibrated to the RBA MPC-out-of-housing-wealth anchor (the level-spec OLS gives
+  +0.047, t=0.69 — correct sign + RBA-range, superseding the prior wrong-signed first-difference rejection).
+  Signature: house-price boom → consumption +0.077% → output +0.049% (expansionary); 100bp tightening drags
+  consumption deeper (monetary trough −0.3267%→−0.3366%@Q10), both reverting (LR-neutral). BOTH gates PASS.
+  Still report-only (`kappa_nfa=0`): the EXTERNAL leg (`nfa_gdp`, `gni_gap`, `tb_gap`) — `nfa_gdp` permanently
+  shifts under a monetary shock (bounded I(1)) so loading it would threaten gap-reversion + it is the M7
+  reporting-artifact; the faithful SFC NFA→property-income loop (Strategy b) stays data-gated (ABS 5232/5352,
+  Phase B3). **→ `WEALTH_CONSUMPTION_SCOPING.md` (executed through B2).**
 - **D. Inventories orphaned by the flip (MEDIUM) — FIXED `c6bdf6c`.** `yhat_au += iv_gap`; `eps_iv` moves GDP +0.46%.
 - **E. Govt 3-weight discontinuity (MEDIUM) — DISCLOSED `1d0090a`.** (1−w_nm_g)·w_g=0.0273 / m_g·w_g=0.0729 /
   w_g=0.24; ~2.67× apart, latent fiscal-multiplier jump. **F. Capital-share wedge (MEDIUM) — DISCLOSED `1d0090a`.**
@@ -74,7 +81,12 @@ capital-share/wealth disclosure notes · `4554403`→`fc3bddd` kappa_w (rejected
 **Current headline:** monetary yhat_au −0.327%, CPI pi_au −0.010 %/q, commodity +0.75%, eps_iv +0.46%, gap
 stationary, both gates PASS, max|eig|=1.0.
 
-## THE ONE OPEN STRUCTURAL ITEM
-The severed **wealth/NFA→consumption channel** (A/C above; findings T1, W1, W4, W7, B4) — the single biggest
-behavioural divergence from ECB-MC. Data-blocked (ABS 5232/5352) + a re-architecture (ECB-BASE rebuild P4/P6).
-Scoping for a fresh session: **`WEALTH_CONSUMPTION_SCOPING.md`**.
+## THE ONE OPEN STRUCTURAL ITEM — HOUSING leg now CLOSED (2026-06-14)
+The **wealth/NFA→consumption channel** (A/C above; findings T1, W1, W4, W7, B4) — the single biggest
+behavioural divergence from ECB-MC — is now PARTLY CLOSED: the **HOUSING-wealth leg is LIVE** (Phase B0/B1/B2,
+`efd32ee`; house prices → `wealth_gap` → consumption at `alpha_c_w=0.03`, RBA-anchored, both gates PASS,
+expansionary house-price boom + LR-neutral). What REMAINS open is the faithful **stock-flow NFA→property-income**
+leg (Strategy b): data-blocked (ABS 5232/5352) + the ECB-BASE rebuild P4/P6 re-architecture, because the bounded
+`nfa_gdp` permanently shifts under shocks (threatens gap-reversion) — Phase B3. So AUSPAC reproduces the ECB-MC
+wealth-anchor *qualitatively* (the dominant AU housing channel); the external-stock leg is the residual divergence.
+Scoping + execution log: **`WEALTH_CONSUMPTION_SCOPING.md`** (executed through Phase B2).

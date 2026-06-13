@@ -2,9 +2,26 @@
 
 **Wiring ECB-MC's wealth / NFA -> consumption channel into AUSPAC.**
 
-Status: scoping (fresh-session-executable). Created 2026-06-14. Author: synthesizer over four
+Status: **EXECUTED through Phase B2 (2026-06-14).** Created 2026-06-14. Author: synthesizer over four
 verified strands (ECB-MC architecture, AUSPAC live-code state, ABS data, BK/stock-flow strategy).
 Deliverable named in `AUSPAC_vs_ECBMC_DEEP_AUDIT_2026-06-14.md` (lines 28, 80).
+
+> **EXECUTION LOG (2026-06-14).** Strategy (a), housing-dominant, shipped on branch `wealth-consumption-b0`.
+> - **Phase B0** (`5a72204`): `wealth_gap` state + params (`rho_w=0.90`, `kappa_ph=1`, `kappa_nfa=0`,
+>   `alpha_c_w=0`) wired INERT — model BIT-IDENTICAL under both gates (REGIME=0 yhat_au −0.3267%@Q9,
+>   REGIME=2 −0.3132%, n_exp=2==nfwd).
+> - **Phase B1/B2** (`efd32ee`): `alpha_c_w` turned ON at 0.03 (RBA MPC-out-of-housing-wealth anchor; the
+>   NEW level-spec OLS gives +0.047, t=0.69 — correct sign + RBA-range, SUPERSEDING the prior wrong-signed
+>   first-difference rejection; estimator `data/pac_blocks/estimate_wealth_consumption_level.m`). BOTH gates
+>   PASS: REGIME=0 max|eig|=1.0, yhat_au −0.3366%@Q10 (reverts), check_moments dln_c 1.64 (O(1)); REGIME=2
+>   n_exp=2==nfwd UNCHANGED, −0.3234%. Signature (`dynare/diag_wealth_channel.m`): house-price boom → ln_C
+>   +0.077% → yhat_au +0.049% (EXPANSIONARY, reverting). Housing leg = the ECB-MC DE_HWN→DE_HH_TWR→DE_HH_OCOR
+>   analogue, LIVE.
+> - **Baseline note:** the production monetary trough is **−0.3267%@Q9** (post-F2/de-muting), NOT the
+>   −0.0810%@Q4 cited from the stale tier2 memory throughout §3.4/§6 below.
+> - **OPEN (deferred, data-gated):** Phase D (ABS 5232/5302/6432 downloads), Phase B3 (the faithful SFC
+>   NFA→property-income leg via `kappa_nfa`/`r_prop` — left OFF because `nfa_gdp` permanently shifts under a
+>   monetary shock, +5.14%@100bp, which would threaten gap-reversion / LR neutrality).
 
 ---
 

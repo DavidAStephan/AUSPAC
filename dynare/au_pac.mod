@@ -2833,14 +2833,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the commodity-price gap (percent class) + the mining volume gap (fraction -> x100), at the mining
 	// VA weight. REPORTING satellite (nfa_gdp feeds nothing live); closes the windfall accounting:
 	// households 0 (lambda_toti), government chi (rev_res_gap below), foreigners phi_fo (here).
-	// SEVERED WEALTH/NFA->CONSUMPTION CHANNEL (ECB-MC audit 2026-06-14): in ECB-MC, household wealth (incl. the
-	// ACTUAL NFA stock via property income, DE_HH_B_IRN reading DE_S_RW_NFAN) anchors consumption (DE_HH_OCOR).
-	// In AUSPAC this whole external/wealth block -- nfa_gdp, inc_out_gap, gni_gap, tb_gap and the yf_*/w_* wealth
-	// satellite -- is REPORT-ONLY (feeds no live equation); live consumption (:diff(ln_c_level)) carries only an
-	// INCOME gap b_HtM*(wt_H_real_gap-yhat_au), no wealth STOCK, and that gap's PAC loading is hard-zeroed
-	// (h_pac_c_var_wt_H_real_gap_lag_1=0). So there is NO wealth-to-consumption transmission live. BK-justified
-	// (trending ln_wdr -> NFA I(2) -> n_exp 5->6); wiring it needs ABS 5232/5352 + the ECB-BASE rebuild P4/P6
-	// (data-blocked). => nfa_gdp/tb_gap/gni_gap IRFs are NOT interpretable as current-account/wealth paths.
+	// WEALTH/NFA->CONSUMPTION CHANNEL (ECB-MC audit 2026-06-14; HOUSING leg WIRED 2026-06-14, Phase B1):
+	// in ECB-MC, household wealth (incl. the ACTUAL NFA stock via property income, DE_HH_B_IRN reading
+	// DE_S_RW_NFAN) anchors consumption (DE_HH_OCOR). AUSPAC now has a LIVE wealth->consumption channel:
+	// the HOUSING leg (house prices -> wealth_gap -> diff(ln_c_level) via alpha_c_w; :wealth_gap block,
+	// the ECB-MC DE_HWN -> DE_HH_TWR -> DE_HH_OCOR analogue). This whole EXTERNAL block, by contrast --
+	// nfa_gdp, inc_out_gap, gni_gap, tb_gap and the yf_*/w_* wealth satellite -- remains REPORT-ONLY
+	// (kappa_nfa=0): the bounded-I(1) nfa_gdp permanently SHIFTS under a monetary shock (+5.14%@100bp)
+	// where the housing leg reverts, so loading it on consumption would threaten the yhat_au gap-reversion /
+	// LR-money-neutrality, plus the M7 reporting-artifact below. So nfa_gdp/tb_gap/gni_gap IRFs are still
+	// NOT interpretable as current-account/wealth paths, and the genuinely SFC NFA->property-income->wealth
+	// loop (the faithful Strategy b) stays data-gated (ABS 5232/5352; Phase B3, ECB-BASE rebuild P4/P6).
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
 	[blockname='',name='nfa_gdp']
