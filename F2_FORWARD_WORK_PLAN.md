@@ -1,7 +1,9 @@
 # F2 (ECB-MC residual-gap re-architecture) — FORWARD WORK PLAN
 
-**Status:** ACTIVE 2026-06-13 · branch `ecbmc-rearch` · Phases 1–2 DONE + **FLIP FEASIBILITY PROVEN** (offline
-probe PASSES: see the banner below). This is the single document to resume from.
+**Status:** ✅ F2-FULL ESSENTIALLY COMPLETE 2026-06-13 · branch `ecbmc-rearch` · **THE FLIP IS DONE & GATE-PASSING**
+(commit `4461291`): all phases 1→5 executed; monetary de-mutes to −0.408% (paper-aligned), commodity tamed,
+belief regen tested immaterial. Remaining = paper re-pin + optional cleanup + merge (user call). This is the
+single document to resume from.
 
 > ## ★★★ HEADLINE (2026-06-13): F2 IS BK-FEASIBLE — the plan's central risk is RETIRED ★★★
 > The offline flip probe (throwaway `au_pac_flip.mod`, market term `w_qn_nm·yhat_nm → yhat_nm_resid` at `:2004`)
@@ -194,18 +196,29 @@ the most likely place F2 **stalls**. **Fallback if it stalls:** keep trade as a 
 to the gap (do not promote the trade levels), accepting a small reporting wedge there — F2 can still ship for
 the domestic block.
 
-### Phase 5 — The flip (the only true feasibility test)
-- Re-point the live gap: `yhat_au = w_qn_nm·yhat_nm_resid + w_qn_m·q_m_gap + w_qn_nmk·yhat_nmk_gap + w_qn_dw·yhat_dw_gap`
-  (replace `yhat_nm` with `yhat_nm_resid` in `:1969`); `ln_Q = ln_QN + yhat_au` unchanged.
-- **Delete** the damped accumulator (`:2007`), `yhat_E` (`:3010`), `sd_gap` (`:3012`), the `rho_ynm` param,
-  and the `eps_q→yhat_nm` routing (re-home `eps_q` as a small exogenous wedge on `dln_Q_nm_dem` if a pure
-  AU-demand shock is still wanted — this also closes part of the `sd_gap` wedge).
-- **Regenerate the belief VAR / `h_pac`** (the regressor moves from `yhat_nm(-1)` to the residual `yhat_au(-1)`;
-  they coincide once damping is off — ordinary frozen-h refresh, NOT the infeasible trending-target regen).
-- **Test (the real gate):** `check_bk_var` NONMON=1 — backward, `max|eig(T)|≤1`, monetary `|yhat|<2%`/`|s_gap|<5%`
-  + reversion, AND all 5 non-monetary shocks in band + reverting. **This is the only test that confirms the
-  fed-back resonance is bounded.** Expected payoff if it passes: a suite-consistent (the un-damped object is
-  already −0.628%), stationary, `sd_gap`-free, ECB-faithful gap.
+### Phase 5 — The flip ✅ DONE & GATE-PASSING (commit `4461291`, 2026-06-13)
+- **Implemented:** `:2017` market term `w_qn_nm·yhat_nm → yhat_nm_resid` (the un-damped residual). The flip
+  PASSES `check_bk_var` both modes: `max|eig(T)|=1.0`, monetary `yhat_au −0.408%`/`ln_Q −0.533%`/`pi_au −0.10%`
+  (paper-aligned), commodity `+1.07%` (tamed by `kappa_mqc=5.0`), all 5 non-monetary in band + revert.
+- **`eps_q` re-homed** onto `yhat_nm_resid` (`+eps_q`) as the transitory AU-demand shock (+0.945%). The damped
+  accumulator `yhat_nm` is KEPT (not deleted) — it is now the belief-only proxy feeding `h_pac`/`b_*`.
+- **NOTE on the `:1969`-era plan line above:** it wrote `yhat_au = w_qn_nm·yhat_nm_resid + ...` — that DOUBLE-
+  weights; `yhat_nm_resid` is already contribution-scaled (`Σmᵢwᵢ=w_qn_nm`), so it replaces `w_qn_nm·yhat_nm`
+  directly (NO extra `w_qn_nm`). The implemented `:2017` is correct.
+- **Belief regen — TESTED IMMATERIAL, deferred as cosmetic.** The `b_*` belief VAR (`:1740-1765`) is a
+  SELF-CONTAINED block (states feed only each other → generate `h_pac` offline; they feed NO live equation).
+  Scaling the live `h_pac_*_var_yhat_nm` gap-loadings up to 3× → `max|eig|` and the monetary/commodity IRFs are
+  UNCHANGED. So the gap-belief channel is minor; regen (which would only adjust those loadings + `lambda_q`) does
+  not materially change the model and is NOT a feasibility/stability concern either way. The frozen-belief
+  approximation (agents assume `lambda_q=0.6959`; realized gap now un-damped) is an acceptable, documented seam.
+
+### REMAINING F2 work (all minor; model is functional + gate-passing NOW)
+1. **Paper re-pin** (substantive): §7 IRFs are on the −0.081%/−0.36% vintages → refresh to −0.408%/−0.533%. Do
+   AFTER the merge decision (the paper-refresh workflow regenerates tables/charts from the live model).
+2. **Cosmetic cleanup** (optional): point the `h_pac` PAC gap-regressors at the realized gap instead of the
+   damped `yhat_nm` proxy; update the stale reporting identity `ln_q_nm_real` (`:2030`, uses damped `yhat_nm`);
+   document `kappa_mqc`'s dip-then-bump as a known commodity-shape artifact (refine via a blended driver if wanted).
+3. **Merge `ecbmc-rearch` → main** — USER CALL.
 
 ---
 
