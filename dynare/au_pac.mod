@@ -3050,8 +3050,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// market-demand residual gap for the F2 flip. m_i = MARKET VA content per $ (io_bridge);
 	// NO -w_m import leg (netted inside m_i<1), NO iv_gap (full-GDP, not market-VA), govt at m_g
 	// (the I-O VA content, NOT the additive routing 1-w_nm_g). De-drifted (each leg minus g_*) => SS=0.
+	// CARVE B (f2-demand-aggregate-audit 2026-06-13): the business-investment leg uses NON-MINING investment
+	// ((dln_ib-g_ib) - w_ib_m*dln_ib_m), the VA-metric analogue of the live yhat_nm carve -w_ib*w_ib_m*dln_ib_m
+	// (:2042), re-weighted by m_ib because F2 attributes investment at VA content w_ib*m_ib (not raw w_ib).
+	// WHY: dln_Q_nm_dem INTEGRATES into the level gap, so an un-carved mining-capex boom cumulates
+	// 0.018556*ln_ib_m_level (~O(1) in a commodity supercycle) = the spurious +2.40% commodity over-amp.
+	// Mining capex is mining-sector demand (already netted to 0 in every live gap, coupling-rescale doctrine);
+	// stripping it nets the mining-capex level contribution to zero. dln_ib_m SS=0 => closure (Sum m_i*w_i=0.6042)
+	// and SS=0 both preserved; sigma_ibm=0 (:1303) => dln_ib_m~0 under eps_i => MONETARY BIT-IDENTICAL.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*(dln_ib-g_ib) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x);
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x);
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
 	[blockname='',name='yhat_nm_resid']
