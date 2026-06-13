@@ -2062,7 +2062,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// SS double-count). The gap now MEAN-REVERTS to 0 instead of integrating persistent demand -> kills the
 	// non-monetary resonance. ln_q_nm_real demoted to a passive reporting identity (read nowhere live).
 	yhat_nm = rho_ynm * yhat_nm(-1) + (yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q);
-	ln_q_nm_real = ln_QN_nm + yhat_nm;
+	ln_q_nm_real = ln_QN_nm + yhat_nm_resid / w_qn_nm;   // F2-FULL: realized non-mining-market output uses the per-sector gap (yhat_nm_resid is contribution-scaled => /w_qn_nm); was the now-belief-only damped yhat_nm. Reporting-only.
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
 	// small (insignificant) commodity/ToT response. AU OLS (estimate_mining_supply.py): rho_qm=0.627
 	// (t=10.5), psi_qm=0.020 (t=0.94 insig => mining VA ~ capacity; written back verbatim). Feeds
@@ -3089,7 +3089,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nm_resid']
 	// candidate market residual gap = market-demand VA contribution - market-potential contribution (both
 	// de-drifted, ~w_qn_nm-scaled) minus the smoothed commodity-income absorption. Cointegrates + clean hump.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + eps_q;   // F2-FULL: commodity-income absorption now on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock. SS=0. Pre-flip bit-identical (residual feeds nothing live).
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + w_qn_nm * eps_q;   // F2-FULL: commodity-income absorption on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock at w_qn_nm (contribution scale, matching the old per-sector yhat_nm coeff-1 interpretation). SS=0. Pre-flip bit-identical (residual feeds nothing live).
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
