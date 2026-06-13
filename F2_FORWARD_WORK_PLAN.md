@@ -1,9 +1,14 @@
 # F2 (ECB-MC residual-gap re-architecture) — FORWARD WORK PLAN
 
-**Status:** ✅ F2-FULL ESSENTIALLY COMPLETE 2026-06-13 · branch `ecbmc-rearch` · **THE FLIP IS DONE & GATE-PASSING**
-(commit `4461291`): all phases 1→5 executed; monetary de-mutes to −0.408% (paper-aligned), commodity tamed,
-belief regen tested immaterial. Remaining = paper re-pin + optional cleanup + merge (user call). This is the
-single document to resume from.
+**Status:** ✅ F2-FULL COMPLETE, REFINED & MERGED TO MAIN 2026-06-14. Final ratified calibration: **monetary
+−0.321%** (near paper −0.36%), **commodity +0.72%** (in benchmark), **gap PROPERLY STATIONARY** (all 69 shocks
+revert; trend-cointegration fix `theta_dem=0.05`, `67e51a8`), both gates PASS, max|eig|=1.0. ALL user calls made:
+commodity magnitude = keep de-muted; belief = cointegrating gap (exact belief=realized infeasible, intrinsic);
+de-muting level = keep theta_dem=0.05 (gap vol 3.46× vs data = informational de-muting cost, IRF-irrelevant).
+Commit chain: scaffold→`kappa_xq`→carve B→THE FLIP `4461291`→smoothed commodity `957e4de`→eps_q/ln_q_nm_real
+`68df67d`→belief-overshoot finding `6628a61`→**trend cointegration `67e51a8`**. REMAINING (deferred, user call):
+paper §7 re-pin to −0.321% (dropped — tokens); optional vestigial-diagnostic cleanup (yhat_E/sd_gap, harmless).
+This is the single document to resume from.
 
 > ## ★★★ HEADLINE (2026-06-13): F2 IS BK-FEASIBLE — the plan's central risk is RETIRED ★★★
 > The offline flip probe (throwaway `au_pac_flip.mod`, market term `w_qn_nm·yhat_nm → yhat_nm_resid` at `:2004`)
