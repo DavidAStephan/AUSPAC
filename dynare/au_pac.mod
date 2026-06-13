@@ -2061,6 +2061,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// matches the belief's lag-1 timing). No trend subtraction (yhat_dom is already de-drifted -> avoids the
 	// SS double-count). The gap now MEAN-REVERTS to 0 instead of integrating persistent demand -> kills the
 	// non-monetary resonance. ln_q_nm_real demoted to a passive reporting identity (read nowhere live).
+	// F2-FULL: yhat_nm is the BELIEF-ONLY proxy the h_pac PAC expectations read (realized gap = yhat_nm_resid).
+	// BELIEF-SELF-CONSISTENCY (2026-06-14): setting yhat_nm's law to the belief VAR itself (lambda_q*(-1)-sigma_q*
+	// (i_gap-pi_au_gap)+delta*yhat_us, == b_yhat_nm/aux) makes it consistent with the h_pac (generated at
+	// lambda_q=0.6959) -- but that AMPLIFIES the monetary IRF -0.408%->-1.405% (the moderate response RELIED on
+	// the damped proxy: h_pac assume 0.6959 persistence, the realized gap decayed at 0.30, the PV over-prediction
+	// offset by fast decay). -1.405% is VAR-top (vs the suite midpoint target). Kept as the damped proxy pending
+	// the user call on faithful(-1.405%)-vs-moderate(-0.408%): a faithful+moderate model needs lambda_q lowered
+	// (~0.40) AND an h_pac regen at that value. See project_gap_architecture_and_f2 belief-overshoot finding.
 	yhat_nm = rho_ynm * yhat_nm(-1) + (yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q);
 	ln_q_nm_real = ln_QN_nm + yhat_nm_resid / w_qn_nm;   // F2-FULL: realized non-mining-market output uses the per-sector gap (yhat_nm_resid is contribution-scaled => /w_qn_nm); was the now-belief-only damped yhat_nm. Reporting-only.
 	// PHASE 2: mining utilisation gap is SUPPLY-driven — persistent AR(1) around capacity with a
