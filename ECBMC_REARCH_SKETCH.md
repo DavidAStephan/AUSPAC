@@ -16,6 +16,56 @@ and the trade/NFA block is a known Blanchard-Kahn showstopper. Both are addresse
 
 ---
 
+## ⚠ 0a. FOUNDATIONAL OBSTRUCTION — found at implementation Phase 0 (2026-06-13)
+
+**Starting the implementation immediately hit a foundational obstruction that changes the project's scope, and
+must be resolved before any of the phases below.** The very first prerequisite — does the bottom-up demand GDP
+reconstruct potential's drift? — fails:
+
+- The Divisia demand aggregate `yhat_dom` (`:2988`) reconstructs only **0.787·g_y**, not `g_y`. Verified:
+  `w_c+w_ib+w_ih+w_g+w_x−w_m = 1.0000` with the FULL govt weight, but `yhat_dom` enters govt at the *market*
+  share `(1−w_nm_g)·w_g = 0.0273` (88.6% of govt is routed to the non-market sector), so the sum is **0.7873**.
+  The **missing 0.213·g_y is the 88.6% of govt that lives in a SUPPLY-driven sector.**
+- **Three of AU-PAC's four GDP sectors are SUPPLY-driven, with NO demand equation:** non-market
+  `yhat_nmk_gap = rho_nmk·yhat_nmk_gap(-1)` (`:2021`, the comment: *"NO G argument BY DESIGN: own-production G
+  moves non-market POTENTIAL, not the gap"*); mining `q_m_gap` (`:2019`, commodity/capacity, `psi_qm=0`);
+  dwellings `yhat_dw_gap` (`:2023`, `psi_dw=0`, near-pure AR). Only the market sector (`yhat_nm`) is
+  demand-driven. So they **cannot be reconstructed bottom-up from expenditure** — unlike ECB-MC, where *every*
+  component is demand-determined.
+
+**Why this obstructs the clean ECB-MC residual.** For `gap = demand-GDP − potential` to be I(0), demand GDP must
+cointegrate with potential. The two routes to close the 0.213 gap both fail:
+1. **Renormalise the market weights to sum to 1.0 (÷0.787).** AU-PAC's own prior finding
+   (`project_additive_vs_renorm_narrowing`) shows ÷share *amplifies* the gap→demand feedback (a 6th-root
+   blow-up) and **breaks BK** — it re-introduces exactly the resonance the `rho_ynm` damping suppresses. This is
+   the same resonance behind the `rho_ynm=1.0 → max|eig|=1.0146` explosive root.
+2. **Reconstruct the supply sectors from the demand side.** Impossible by design — they have no demand equation
+   (govt own-production, mining capacity, dwelling capacity drive *potential*, not a gap).
+
+**Consequence — the damped accumulator is not merely an over-correction; it is AU-PAC's structural answer to a
+shape ECB-MC does not have** (a multi-sector, partly-supply-driven, *additively-narrowed* output gap). The clean
+single-aggregate residual design of §1–§5 below is therefore **NOT cleanly implementable** as written without
+either re-introducing the resonance (renormalisation) or converting the three supply sectors to demand form (a
+far larger rebuild than scoped). This is another concrete instance of the project's standing verdict that the
+genuine ECB-MC architecture is *not achievable under the current sector architecture* (`project_belief_regen_ecbmc_dl`).
+
+**Feasible variants (for the author to choose):**
+- **(F1) Pragmatic, no rebuild (RECOMMENDED first):** take the audit's feasible levers — restore `rho_ynm`
+  toward the belief `0.6959` (gate-verified pass; gap −0.081→−0.137), strengthen the sub-Taylor rule
+  (`alpha_i` 0.30→1.04), and add the §3.3 govt level-EC closure to fix the `eps_g` drift. This moves the gap
+  *toward* the suite and makes the production gap more demand-faithful, without the obstructed full rebuild.
+- **(F2) Hybrid residual (the real project):** GDP = market-demand Divisia (the ECB-MC residual, for the
+  *market* sector only) **+ the three supply-sector LEVELS added back** (`ln_Q_nmk`, `ln_Q_m`, `ln_Q_dw`
+  already exist). Gap = market-demand-gap + the (stationary) supply-sector gaps. This avoids renormalisation
+  and reconstructs full GDP — but is a careful sector-share-accounting rebuild (the §1–§5 phases, re-scoped to
+  the market sector), still gated by the trade/NFA showstopper.
+- **(F3) Accept the current design** as the documented pragmatic answer and stop.
+
+The §1–§5 phased plan below remains valid **as the F2 market-sector-scoped design**; read it with this §0a
+correction in front of it.
+
+---
+
 ## 0. Why this is not a parameter change (the binding facts)
 
 Three results from `dynare/test_yhat_E.m` (→ `test_yhat_E_report.txt`) fix the design space:
