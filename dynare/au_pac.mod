@@ -529,6 +529,7 @@ parameters
 	kappa_xq
 	kappa_mqc
 	rho_abs
+	theta_dem
 	delta
 	delta_k
 	g_nom
@@ -1191,6 +1192,14 @@ kappa_mqc = 5.5;
 // F2-FULL commodity-absorption SMOOTHING: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m. rho_abs=0.90 =>
 // mean lag rho/(1-rho)=9q; peaks ~Q40 (best shape match to the commodity demand). MP-exogenous (ln_QN_m is).
 rho_abs = 0.90;
+// F2-FULL DEMAND-POTENTIAL COINTEGRATION: ln_Q_nm_dem was a FREE accumulator (no EC to potential), so under a
+// PERMANENT trend shock (population/TFP) it could not catch up to the permanent potential shift -> a permanent
+// residual gap (eps_pop_bar left yhat_au -0.27%, demand +0.43% vs potential-contribution +0.70%). theta_dem
+// error-corrects demand to the (absorption-adjusted) potential: dln_Q_nm_dem -= theta_dem*yhat_nm_resid(-1).
+// SS-safe (yhat_nm_resid SS=0). Makes the residual cointegrate under ALL shocks (not just transitory) -> the
+// realized gap becomes properly stationary (was near-unit-root AR 0.9975 from the trend-shock leak). Small =>
+// mostly bites the permanent wedge; modest cyclical re-muting. Tuned below.
+theta_dem = 0.05;
 gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (US-GDP-coint -23.8 wrong-signed)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
@@ -3089,7 +3098,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// stripping it nets the mining-capex level contribution to zero. dln_ib_m SS=0 => closure (Sum m_i*w_i=0.6042)
 	// and SS=0 both preserved; sigma_ibm=0 (:1303) => dln_ib_m~0 under eps_i => MONETARY BIT-IDENTICAL.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x);
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1);   // F2-FULL: -theta_dem*resid(-1) = demand error-corrects to potential => the residual cointegrates under permanent trend shocks (pop/TFP), not just transitory ones.
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
 	[blockname='',name='qn_m_abs']
