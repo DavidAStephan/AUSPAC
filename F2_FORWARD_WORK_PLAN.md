@@ -1,7 +1,33 @@
 # F2 (ECB-MC residual-gap re-architecture) — FORWARD WORK PLAN
 
-**Status:** PAUSED 2026-06-13 · branch `ecbmc-rearch` · **`au_pac.mod` UNTOUCHED** (no model edit made — every
-result this session is from analysis + param-override re-solves). This is the single document to resume from.
+**Status:** ACTIVE 2026-06-13 · branch `ecbmc-rearch` · Phases 1–2 DONE + **FLIP FEASIBILITY PROVEN** (offline
+probe PASSES: see the banner below). This is the single document to resume from.
+
+> ## ★★★ HEADLINE (2026-06-13): F2 IS BK-FEASIBLE — the plan's central risk is RETIRED ★★★
+> The offline flip probe (throwaway `au_pac_flip.mod`, market term `w_qn_nm·yhat_nm → yhat_nm_resid` at `:2004`)
+> **PASSES**: `backward=1`, **`max|eig(T)|=1.000000`** (bounded, NO resonance), monetary **de-mutes 5×**
+> (`yhat_au −0.081% → −0.408%`, `ln_Q −0.379% → −0.533%` — toward the paper −0.36%/−0.58% and the un-damped
+> target ~−0.63%), and **all 5 non-monetary shocks REVERT**. The §0/§4 pessimism ("irreducible break-risk… a real
+> chance F2 cannot be made BK-stable") is **empirically refuted**: the potential-subtraction in the residual
+> supplies the level attractor the bare `rho_ynm=1.0` accumulator lacked. The flip even passes WITHOUT belief regen
+> (beliefs still read the damped `yhat_nm`), so the dominant feedback is the `b3_*`→`yhat_au` channel and it is
+> stable — belief regen (Phase 5) is a refinement, not a feasibility prerequisite (but its added gain must still be
+> re-checked at the committed flip).
+>
+> **One open issue → in-flight audit:** the commodity shock over-amplifies — 1-std `eps_pcom` gives `yhat_au +2.40%`
+> (flip) vs `+0.171%` (damped) = **14×** (monetary only 5×), peaking Q37, FAILING the gate's 2% band. Root cause:
+> `dln_Q_nm_dem` applies `m_ib` to the FULL `dln_ib` (incl. the commodity-driven mining-capex boom `dln_ib_m`),
+> whereas the live `yhat_nm` carves it (`− w_ib·w_ib_m·dln_ib_m`, `:2042`). The I-O judgement (does the market-VA
+> construction content of mining capex belong in market demand, or does the live carve over-remove it?) is being
+> resolved by a design+verify workflow (`f2-demand-aggregate-audit`). Fix candidates: A no-carve+widen band /
+> B `−w_ib·m_ib·w_ib_m·dln_ib_m` / C `−w_ib·w_ib_m·dln_ib_m` (live-match) / D restructure to non-mining inv.
+> `dln_ib_m` SS=0 ⇒ any carve is SS-safe and preserves the `Σmᵢwᵢ=w_qn_nm` closure.
+
+---
+
+**(superseded note)** ~~PAUSED 2026-06-13 · `au_pac.mod` UNTOUCHED~~ — au_pac.mod is now edited on `ecbmc-rearch`
+(Phase 1 govt closure `77846d8`; m_i verify `e292113`; measurement scaffold `cb261fb`; Phase 2 export-capacity
+`57813f9`). Every result is now a real compile/gate, not a param-override re-solve. The single document to resume from.
 **Companions:** [ECBMC_REARCH_SKETCH.md](ECBMC_REARCH_SKETCH.md) (the design + §0a obstruction),
 [ECBMC_vs_AUSPAC_gap_architecture.md](ECBMC_vs_AUSPAC_gap_architecture.md) (why the gap is built backwards),
 [MONETARY_MUTING_AUDIT.md](MONETARY_MUTING_AUDIT.md) (the muting audit). Scripts:
@@ -129,16 +155,29 @@ state the companion reads (Phases 1–2 and the flip).
 > **Therefore re-order: verify m_i (Phase 3 head) BEFORE Phase 2.** `yhat_E` reversion is the right gauge only
 > for demand-reverting fixes (govt); for the export/foreign-trend leg, gauge the residual `ln_Q_nm_dem − w_qn_nm·ln_QN_nm`.
 
-### Phase 2 — Export / foreign-trend reconciliation (IRF-moving; POTENTIAL-side; do AFTER m_i verify)
-**Why:** `ln_x_eq` chases I(1) `ln_wdr` (`β_x=1`), so `eps_wdr` leaves a permanent export-vs-domestic-potential
-offset (+0.085%). **Open modelling judgement (not a bug):** does a permanent world-demand rise raise *sustainable
-AU output*? **Recommended (open-economy route):** add a tradables-capacity trend leg to `ln_QN` tied to
-`ln_wdr`/`ln_QN_m` so the export rise is matched in potential and nets out of the gap. Alternative (NFA route):
-force `nfa_gdp`→wealth→absorption to crowd it — but `nfa_gdp` (`:2754`) is reporting-only and the wealth
-satellite feeds nothing live, so this is the larger change. **Test:** `eps_wdr` residual reverts; gate PASS.
+### Phase 2 — Export / foreign-trend reconciliation ✅ DONE (commit `57813f9`, 2026-06-13)
+**Implemented (the recommended open-economy route):** added `kappa_xq·(dln_wdr − g_world)` to `dln_y_star_nm`
+(`:2250`), so market potential `ln_QN_nm` accumulates `kappa_xq·ln_wdr` and absorbs the permanent export demand.
+`kappa_xq = 0.1125` is the **GE fixed point** (raising potential raises the `ib_hat` investment belief → induces
+investment demand that is itself capacity; the pure-accounting value `w_x·m_x·(1−w_x_res)·β_x/w_qn_nm = 0.0766`
+undershoots). Two-point solve zeroed the drift: the candidate residual `eps_wdr` end-value **+0.0463 → +0.0001**
+(fully reverts). `ln_wdr` is MP-exogenous ⇒ the term is **0 under `eps_i`** ⇒ monetary IRF **bit-identical**
+(`yhat_au −0.0810%`, `s_gap −0.3844%`). Official gate PASS both modes. **Known transient:** the `eps_wdr` residual
+dips −0.068% @Q1 (potential jumps period-1 vs the gradual export ramp) then reverts by Q8 (I(0), gate-passing);
+refine the timing only if the committed-flip IRF needs it. The NFA-route alternative was not needed.
 
-### Phase 3 — Verify `m_i` + strengthen the policy rule + bound the relocation edges
-- **Verify `m_i`** from `build_io_bridge.py` (§2.1) — version-control them.
+### Phase 3 — Verify `m_i` (✅) + flip feasibility probe (✅ PASS) + the commodity carve (in-flight) + strengthen rule / bound edges
+- **✅ `m_i` verified** from `build_io_bridge.py` and version-controlled (commit `e292113`); closure `Σmᵢwᵢ=0.6042`.
+- **✅ FLIP FEASIBILITY PROBE — PASS** (see the headline banner). The plan staged `diag_eig_mode` on a *candidate*
+  flipped Jacobian as the first resonance test; instead the actual offline flip (`au_pac_flip.mod`) was compiled
+  and gave `max|eig(T)|=1.0` with full reversion — a stronger, direct verdict than the offline-Jacobian probe.
+- **⏳ Commodity-capex carve** (in-flight `f2-demand-aggregate-audit` workflow): resolve the +2.40%/1-std `eps_pcom`
+  amplification (mining-capex enters `dln_Q_nm_dem` un-carved). Decide carve A/B/C/D + the gate band, then re-probe.
+- **Strengthen the Taylor rule** `alpha_i` 0.30 → ~1.04 — **NOTE the probe passed at `alpha_i=0.30`**, so this is no
+  longer a *feasibility* prerequisite; reassess whether it's still wanted (it would mute the de-muted gap somewhat).
+- **Bound the relocation-edge loadings** — the probe shows the closed component-EC loop already has SR<1 at the
+  current loadings; revisit only if belief regen (Phase 5) pushes `max|eig|` toward 1.
+- **Verify `m_i`** from `build_io_bridge.py` (§2.1) — version-control them. ✅ (done, see above)
 - **Strengthen the Taylor rule:** `alpha_i` (`i_gap`, `:2035`) **0.30 → ~1.04** — the sub-Taylor rule is a
   stability prerequisite once the gap is un-damped; `rho_ynm` currently substitutes for missing
   level-cointegration AND a too-weak rule.
