@@ -112,20 +112,24 @@ Each phase: gate-tested via `/Applications/MATLAB_R2026a.app/bin/matlab -sd dyna
 (re-run `aux/*.mod` generators + `build_pv_var.m`, re-freeze `h_pac_*`) is needed at every phase that changes a
 state the companion reads (Phases 1–2 and the flip).
 
-### Phase 1 — Government level-EC closure (IRF-moving; the genuine first step)
-**Why:** govt is the dominant cointegration failure — `dln_g` (`:2966`) is a free deviation-AR with NO level
-attractor, so `eps_g` leaves a permanent demand offset (+0.14%). Fix it before anything downstream.
-**Change:** promote `ln_G` to live and add a level error-correction to a potential-share target:
-`g_hat = θ_g·(potential level)`; `dln_g = g_y + rho_g·(dln_g(-1)−g_y) + b0_g·(g_hat(-1) − ln_G(-1)) + φ_g·yhat_au + eps_g`.
-**This RE-SPECIFIES fiscal policy** (b0_g = the debt-stabilising / fiscal-reaction speed; crowds C out on
-impact — FR-BDF wp1044 transfer-rule precedent). Also resolves the `c_hat` netting hack (`:1798`).
-**Open decision:** `b0_g` — too low → still drifts; too high → multiplier collapses (the pre-H2 output-inert G).
-Pick from data or calibrate from wp1044; sweep.
-**Test:** `eps_g` `yhat_E`/`yhat_nm_resid` must now REVERT (no permanent drift); `check_bk_var` NONMON=1 PASS;
-monetary IRF still in band. **Risk:** the comment at `:2448-2454` shows putting the `g_y` drift into the level
-breaks BK via 4 paths — the closure must be the *gap*-stabilising form, not a naive level drift.
+### Phase 1 — Government level-EC closure ✅ DONE (commit `77846d8`, 2026-06-13)
+**Implemented:** `dln_g = g_y + rho_g·(dln_g(-1)−g_y) + b0_g·(ln_QN(-1)−ln_G(-1)) + phi_g·yhat_au + eps_g`,
+`b0_g=0.05` (new param; SS-neutral). **Verified:** `check_bk_var` NONMON=1 PASS (max|eig|=1.0, monetary
+−0.081% unchanged, all non-monetary in band); the `eps_g` `yhat_E` drift is FIXED — reverts (peak −0.067%
+@Q10 → end +0.0001%), was +0.14% permanent. `b0_g=0.05` is a starting value; sweep 0.02–0.20 before the flip
+(too high collapses the fiscal multiplier). Remaining drift: `eps_wdr` (+0.086%) → Phase 2.
 
-### Phase 2 — Export / foreign-trend reconciliation (IRF-moving)
+> **⚠ Refinement learned at Phase 1 (changes how Phase 2 is measured).** The `eps_g` fix worked because the
+> govt level-EC makes the *demand* (`dln_g`) revert, so the demand accumulator `yhat_E` reverts. **`eps_wdr` is
+> different:** a permanent world-demand rise *should* leave exports permanently higher (correct open-economy
+> economics), so `yhat_E` (demand-only) will ALWAYS drift there — that is NOT the failure. The genuine test for
+> Phase 2 is whether the **residual gap = demand − potential** reverts, i.e. whether a matching **potential**
+> rise nets out the permanent export demand. So (a) Phase 2 is a POTENTIAL-side fix (not demand-reversion), and
+> (b) it can only be validated once the m_i/VA scaffold exists (the residual needs the export VA content `m_x`).
+> **Therefore re-order: verify m_i (Phase 3 head) BEFORE Phase 2.** `yhat_E` reversion is the right gauge only
+> for demand-reverting fixes (govt); for the export/foreign-trend leg, gauge the residual `ln_Q_nm_dem − w_qn_nm·ln_QN_nm`.
+
+### Phase 2 — Export / foreign-trend reconciliation (IRF-moving; POTENTIAL-side; do AFTER m_i verify)
 **Why:** `ln_x_eq` chases I(1) `ln_wdr` (`β_x=1`), so `eps_wdr` leaves a permanent export-vs-domestic-potential
 offset (+0.085%). **Open modelling judgement (not a bug):** does a permanent world-demand rise raise *sustainable
 AU output*? **Recommended (open-economy route):** add a tradables-capacity trend leg to `ln_QN` tied to
