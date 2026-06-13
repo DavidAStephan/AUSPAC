@@ -658,6 +658,7 @@ parameters
 	omega_pQ
 	omega_pc
 	phi_g
+	b0_g
 	pi_ss_au
 	pi_ss_us
 	rho_BBB
@@ -1214,6 +1215,10 @@ rho_pg    =  0.0;      // no AR (FR-BDF Eq 92; AU OLS had -0.4711)
 alpha_pg  =  0.54;     // public-sector wage share (FR-BDF; AU OLS had 0.0355 insig)
 rho_g = 0.85;
 phi_g = -0.1;
+b0_g = 0.05;   // F2 Phase 1: govt level-EC speed. ln_G error-corrects to a potential share => govt is a
+               // constant share of GDP in the long run; kills the eps_g permanent demand drift (yhat_E +0.14%).
+               // SS-neutral (ln_QN=ln_G=0 at SS). Sweep 0.02-0.20: too low => still drifts, too high => fiscal
+               // multiplier collapses (FR-BDF wp1044 debt-stabilising transfer-rule speed).
 w_c = 0.55;
 w_ib = 0.13;
 w_ih = 0.06;
@@ -2963,7 +2968,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	cn_gap = rho_cn * cn_gap(-1) + eps_cn;
 
 	[blockname='',name='dln_g']
-	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR
+	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (ln_QN(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + F2-P1 level-EC: ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since ln_QN=ln_G=0 at SS; ln_QN(-1)/ln_G(-1) lagged => no within-period loop)
 
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
