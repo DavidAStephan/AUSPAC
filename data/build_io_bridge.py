@@ -568,6 +568,28 @@ w_nm_xnr = float(ivXnr[non_mining_idx].sum()) / spendXnr if spendXnr else 0.0
 # Import content per $ of consumption (for the m_nm subtraction weight)
 w_nm_m = comp_decomp["C"]["leak_share"]            # import+tax leakage of consumption
 
+# === F2 (2026-06-13): MARKET-only VA content (non-market codes carved out of non-mining) ===
+# The F2 residual-gap coefficients m_i: MARKET (non-mining-market) value-added per $ of each
+# final-demand stream, so the bottom-up market-demand GDP cointegrates with the MARKET potential
+# ln_QN_nm (share w_qn_nm). Carve the non-market product rows out of non_mining_idx.
+market_idx = [i for i in non_mining_idx if i not in nonmarket_idx]
+def market_va_per_dollar(cols):
+    f = fd_vector_multi(cols); spend = float(f.sum())
+    return float(_bridge_apply(f)[market_idx].sum()) / spend if spend else 0.0
+m_c  = market_va_per_dollar([COL_C])
+m_ib = market_va_per_dollar(COL_I)
+m_ih = m_ib
+m_g  = market_va_per_dollar([COL_G])
+m_xnr = float(_bridge_apply(fX_nonres)[market_idx].sum()) / spendXnr if spendXnr else 0.0
+_fX_all = fd_vector(COL_X); _spendX = float(_fX_all.sum())
+m_x  = float(_bridge_apply(_fX_all)[market_idx].sum()) / _spendX if _spendX else 0.0
+# closure (I-O identity): Sum_i m_i*w_i over the model's final-demand GDP shares = w_qn_nm (market VA share)
+_w = dict(c=0.55, ib=0.13, ih=0.06, g=0.24, x=0.25)
+_closure = m_c*_w['c'] + m_ib*_w['ib'] + m_ih*_w['ih'] + m_g*_w['g'] + m_x*_w['x']
+print("\n[F2] MARKET-only VA content (non-market carved out of non-mining):")
+print(f"     m_c={m_c:.4f} m_ib={m_ib:.4f} m_ih={m_ih:.4f} m_g={m_g:.4f} m_xnr={m_xnr:.4f} m_x={m_x:.4f}")
+print(f"     closure Sum m_i*w_i = {_closure:.4f}   (target w_qn_nm = {w_qn_nm:.4f}; diff {_closure-w_qn_nm:+.4f})")
+
 # Resource-export weight w_x_res = mining share of total exports (gross value)
 w_x_res = mining_export_share_gross
 
@@ -604,6 +626,12 @@ with open(OUT_BRIDGE, "w") as f:
     f.write(f"w_nm_g,{w_nm_g:.6f},nominal_basic_price,VA content per $ of government spend - ROUTE TO NON-MARKET branch (yhat_nonmarket)\n")
     f.write(f"w_nm_xnr,{w_nm_xnr:.6f},nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports\n")
     f.write(f"w_nm_m,{w_nm_m:.6f},nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)\n")
+    f.write(f"m_c,{m_c:.6f},nominal_basic_price,F2: MARKET-only VA content per $ of consumption (non-market carved out)\n")
+    f.write(f"m_ib,{m_ib:.6f},nominal_basic_price,F2: market VA content per $ of business investment\n")
+    f.write(f"m_ih,{m_ih:.6f},nominal_basic_price,F2: market VA content per $ of housing investment\n")
+    f.write(f"m_g,{m_g:.6f},nominal_basic_price,F2: market VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))\n")
+    f.write(f"m_x,{m_x:.6f},nominal_basic_price,F2: market VA content per $ of TOTAL exports\n")
+    f.write(f"m_xnr,{m_xnr:.6f},nominal_basic_price,F2: market VA content per $ of NON-RESOURCE exports\n")
     f.write(f"w_x_res,{w_x_res:.6f},gross_value,resource (mining) share of total exports - composite-export weight\n")
     f.write(f"w_qn_m,{w_qn_m:.6f},nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)\n")
     f.write(f"w_qn_nm,{w_qn_nm:.6f},nominal_va_share,non-mining-market VA share of GVA (residual)\n")
