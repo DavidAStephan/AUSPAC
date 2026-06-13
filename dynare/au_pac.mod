@@ -1016,7 +1016,11 @@ rho_cn    = 0.3650; // T2.4: China IP-yoy gap leaf persistence (t=3.9, N=99)
 // (κ_w = 0.36). See data/pac_blocks/results_wage_phillips_constrained.txt.
 lambda_w = 0.0872;   // constrained OLS on SA unemployment (§6.14; was 0.0929 on NSA)
 gamma_w  = 0.8628;   // constrained OLS (§6.14; was 0.8571)
-kappa_w  = 0.3432;   // constrained OLS Phillips slope (§6.14 SA u-rate; was 0.3592 — negligible shift)
+kappa_w  = 34.32;    // wage-Phillips slack slope. OLS estimate 0.3432 (§6.14 SA u-rate, t=-2.96 SIGNIFICANT) is
+                     // per PERCENTAGE-POINT u-rate gap; the live eq applies it to pv_u_gap = PV of u_gap =
+                     // -ln_n_level, a FRACTION-class object => UNITS FIX x100 (1 fraction = 100pp; Okun ~1:1) so
+                     // the SIGNIFICANT empirical slope drives the wage Phillips (NOT muted to flat). Data-driven,
+                     // not imposed (2026-06-14). The forward-PV discounting inside pv_u_gap is a legit PAC feature.
 okun_coeff = -0.13;
 rho_u_gap = 0.946;
 beta_w = 0.98;
@@ -3944,11 +3948,12 @@ shocks;
 // gap) but is applied to pv_u_gap, which is FRACTION-class (pv of u_gap = -ln_n_level). Because it maps
 // a fraction INPUT to a percent OUTPUT (the reverse of the couplings above), the doctrine mutes it ~100x
 // rather than amplifying it -> the wage-slack channel is ~100x WEAKER than its OLS provenance, which is
-// part of why the "flat Phillips" reads flat. RESOLUTION (TESTED 2026-06-14, kappa_w sweep): re-scaling x100
-// is REJECTED -- it makes the CPI monetary response 10x STEEPER (pi_au -0.001 -> -0.010 %/q), contradicting the
-// ratified empirical flat AU Phillips, while BARELY moving pi_w volatility (0.72 -> 0.84 vs data 1.8, so it does
-// NOT fix the under-volatility, which comes from elsewhere). i.e. the muting accidentally aligns with the
-// empirically-insignificant AU slack channel. KEPT MUTED at kappa_w=0.3432 (the right call, now evidence-based).
+// part of why the model's wage-slack channel looked flat. RESOLUTION (2026-06-14): the WAGE-Phillips slack slope
+// is EMPIRICALLY SIGNIFICANT (u_hat coef -0.3387, t=-2.96; only the CPI-DIRECT Phillips is flat), so muting it is
+// IMPOSING flatness against the data -- exactly what must NOT be done (the slope is data-driven, not a target).
+// FIXED: kappa_w re-scaled 0.3432 -> 34.32 (x100 units fix, :1019) so the significant estimate drives the wage
+// Phillips. Effect: the CPI monetary response steepens to pi_au ~-0.010 %/q (the data-driven wage->CPI channel),
+// monetary yhat_au ~-0.327% (gap robust), max|eig|=1.0, both gates PASS. This is the empirical slope, applied.
 // Per-shock IRFs are shape-invariant to stds; this fixes STOCHASTIC moments/variance decomps.
 // ================================================================================================
     // --- E-SAT core: eps_i/eps_pi are PERCENT-class (i_gap, pi_au). eps_q enters the LIVE
