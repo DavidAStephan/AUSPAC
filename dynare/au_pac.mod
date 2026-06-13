@@ -143,6 +143,9 @@ var
 	yhat_dw_gap
 	yhat_E
 	sd_gap
+	dln_Q_nm_dem
+	ln_Q_nm_dem
+	yhat_nm_resid
 	iv_gap
 	tb_gap
 	nfa_gdp
@@ -723,6 +726,12 @@ parameters
 	w_LB_firms
 	w_N_ss
 	w_c
+	m_c
+	m_ib
+	m_ih
+	m_g
+	m_x
+	m_xnr
 	w_g
 	w_iad_c
 	w_iad_g
@@ -1225,6 +1234,14 @@ w_ih = 0.06;
 w_g = 0.24;
 w_x = 0.25;
 w_m = 0.23;
+// F2 market-VA-content coefficients (data/io_bridge_coefficients.csv; B=V_hat(I-A)^-1, non-market carved out).
+// Used by the F2 market-demand residual scaffold (dln_Q_nm_dem). Closure: Sum m_i*w_i = 0.6042 ~= w_qn_nm.
+m_c  = 0.558399;
+m_ib = 0.679701;
+m_ih = 0.679701;
+m_g  = 0.303879;   // I-O market-VA content of govt (NOT the additive routing (1-w_nm_g)=0.114)
+m_x  = 0.379963;   // total-export basis (resource carve already inside)
+m_xnr = 0.606266;
 sigma_ces = 0.5366;
 // PHASE 1a/1b (industry split) — FOUR-way GVA potential-output partition (chain-volume
 // FY2022-23 shares from data/market_sector_gva_splits.csv; sum to 1.0). Ownership of
@@ -3015,6 +3032,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_E = yhat_E(-1) + yhat_dom;
 	[blockname='',name='sd_gap']
 	sd_gap = yhat_E - yhat_au;
+	// ============================ F2 MEASUREMENT SCAFFOLD ============================
+	// Reporting-only (feeds NOTHING live) => check_bk_var bit-identical. Builds the candidate
+	// market-demand residual gap for the F2 flip. m_i = MARKET VA content per $ (io_bridge);
+	// NO -w_m import leg (netted inside m_i<1), NO iv_gap (full-GDP, not market-VA), govt at m_g
+	// (the I-O VA content, NOT the additive routing 1-w_nm_g). De-drifted (each leg minus g_*) => SS=0.
+	[blockname='',name='dln_Q_nm_dem']
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*(dln_ib-g_ib) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x);
+	[blockname='',name='ln_Q_nm_dem']
+	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
+	[blockname='',name='yhat_nm_resid']
+	// candidate market residual gap = market-demand VA contribution - market-potential contribution
+	// (both de-drifted, both ~w_qn_nm-scaled). Cointegrates iff cyclical market demand tracks ln_QN_nm.
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm;
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
@@ -3446,6 +3476,9 @@ steady_state_model;
     yhat_dw_gap    = 0;
     yhat_E         = 0;       // P3.7 #7 demand-side (expenditure) gap accumulator (diagnostic)
     sd_gap         = 0;       // P3.7 #7 GDP-E minus GDP-P discrepancy (diagnostic)
+    dln_Q_nm_dem   = 0;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
+    ln_Q_nm_dem    = 0;       // F2 scaffold: de-drifted market-demand GDP level (SS=0)
+    yhat_nm_resid  = 0;       // F2 scaffold: market residual gap (SS=0)
     iv_gap         = 0;       // ECB-MC B1 inventories/stockbuilding gap (report-only, SS=0)
     tb_gap         = 0;       // ECB-MC B2 trade-balance (net-exports) gap (report-only, SS=0)
     nfa_gdp        = 0;       // ECB-MC B2 NFA-to-GDP accumulator (report-only, SS=0)
