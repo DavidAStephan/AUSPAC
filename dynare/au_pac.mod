@@ -221,6 +221,7 @@ var
 	tau_CIT_gap
 	DSR_gap
 	wt_H_real_gap
+	wealth_gap
 	BLR_hat
 	MAPI_hat
 	MAPU_hat
@@ -776,6 +777,10 @@ parameters
 	alpha_wtH_y
 	alpha_wtH_u
 	alpha_wtH_tau
+	rho_w
+	kappa_ph
+	kappa_nfa
+	alpha_c_w
 	b_HtM
 	b_PAC_c
 	beta0_pm
@@ -1840,7 +1845,16 @@ model;
 	// path is loaded only by au_pac_bayesian.mod via varobs).
 	// wp1044 Eq 35: α₁·PV(r_LH gap) + b_di_c·di_gap entered the SR PAC equation.
 	// Both pv_r_lh_gap and b_di_c·di_gap were orphan-defined; now wired in.
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;   // PHASE 2 coupling 1: terms-of-trade income effect (AU OLS lambda_toti=0.00957, t=1.23 insig; verbatim)
+	// WEALTH->CONSUMPTION CHANNEL (Phase B0, 2026-06-14, WEALTH_CONSUMPTION_SCOPING.md Strategy a):
+	// + alpha_c_w*wealth_gap = the ECB-MC wealth-anchor analogue (DE_HH_TWR -> DE_HH_OCOR). wealth_gap
+	// (:wealth_gap block) is a stationary smoothed household-wealth gap built from in-model bounded gaps
+	// (housing via ph_gap, external/financial via nfa_gdp). It enters here CONTEMPORANEOUSLY (the b_HtM
+	// precedent: directly in ln_c_level, NOT through pac_expectation_pac_c, so NO h_pac_c belief regen is
+	// needed -- wealth_gap is not a var_model state, its PAC projection is identically absent). Phase B0
+	// ships with alpha_c_w=0 (INERT, model bit-identical: the term is 0*wealth_gap); Phase B1 turns it on
+	// in REGIME=0. Addresses the one open ECB-MC structural divergence (project_ecbmc_deep_audit_2026_06_14:
+	// AUSPAC had NO live wealth-stock loading on consumption; the wealth/NFA machinery was all report-only).
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;   // PHASE 2 coupling 1: terms-of-trade income effect (AU OLS lambda_toti=0.00957, t=1.23 insig; verbatim)
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -3309,6 +3323,28 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='wt_H_real_gap']
 	wt_H_real_gap = rho_wtH * wt_H_real_gap(-1) + alpha_wtH_y * yhat_au(-1) + alpha_wtH_u * u_gap(-1) + alpha_wtH_tau * tau_PAYG_gap(-1) + eps_wtH;
 
+	// WEALTH->CONSUMPTION (Phase B0, 2026-06-14, WEALTH_CONSUMPTION_SCOPING.md §2/§5 Strategy a). The
+	// ECB-MC consumption anchor DE_HH_OCOR is a function of REAL TOTAL WEALTH DE_HH_TWR = (FWN+HWN)/COD
+	// (financial + housing). AUSPAC is a deviation-form (kind='dl', all SS=0) model: a raw trending wealth
+	// LEVEL is BK-infeasible (the I(2)/n_exp 5->6 break, project_levels_phase5_trade). So wealth_gap is a
+	// STATIONARY composite-wealth gap, built only from in-model BOUNDED gaps -> no new trending level, no
+	// new explosive root:
+	//   - HOUSING wealth  <- ph_gap(-1)   (the HWN analogue; ph_gap is a bounded RW, AR root 1-lambda_ph~0.81,
+	//                                       reverts -> LR-money-neutral safe; this is finally how house prices
+	//                                       reach consumption -- previously ph_gap fed residential investment ONLY)
+	//   - EXTERNAL wealth <- nfa_gdp(-1)  (the DE_S_RW_NFAN analogue; ECB-MC itself routes the consumption-
+	//                                       relevant NFA as an EXOGENOUS share-of-GDP, so reading the bounded
+	//                                       I(1) nfa_gdp is faithful and sidesteps the I(2) wall, §2.4).
+	// Smoother form (DC gain 1, mirrors the MAPI_hat idiom :MAPI_hat): wealth_gap tracks a (1-rho_w)-weighted
+	// blend, rho_w-smoothed (a wealth STOCK adjusts sluggishly). Inputs LAGGED (-1) so wealth is predetermined
+	// vs the current consumption decision -> the new feedback loop ph_gap->c->yhat_au->dln_ph->ph_gap passes
+	// through a lag (BK-safer; verify max|eig|<=1 REGIME=0, n_exp unchanged REGIME=1/2). kappa_nfa CAUTION
+	// (B1): nfa_gdp permanently SHIFTS under a monetary shock (+5.14%@100bp, bounded I(1)) where ph_gap reverts;
+	// a nonzero kappa_nfa injects a permanent consumption level -> threatens the yhat_au gap-reversion gate, so
+	// B1 leads housing-dominant (kappa_nfa small/0) and nfa is also the M7 reporting-artifact caveat (:nfa_gdp).
+	[blockname='',name='wealth_gap']
+	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_nfa * nfa_gdp(-1));
+
 	[blockname='',name='BLR_hat']
 	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_BLR;   // T0.3: blended-anchor SS
 
@@ -3641,6 +3677,8 @@ steady_state_model;
 
     // Round 1.2 (2026-05-22): household wage+transfer income gap, zero at SS
     wt_H_real_gap  = 0;
+    // Phase B0 (2026-06-14): household wealth gap, zero at SS (pure-gap model)
+    wealth_gap     = 0;
 
     // Round 7 (branch decomposition, both = 0 at SS)
 
@@ -3888,6 +3926,19 @@ rho_wtH           = 0.50;
 alpha_wtH_y       = 0.50;
 alpha_wtH_u       = 0.30;
 alpha_wtH_tau     = -0.40;
+// Phase B0 (2026-06-14, WEALTH_CONSUMPTION_SCOPING.md): wealth->consumption channel.
+// rho_w = wealth-stock smoothing persistence (a stock adjusts sluggishly; <1 keeps the new
+//   backward eigenvalue bounded). kappa_ph/kappa_nfa = housing vs external weights in the
+//   composite wealth gap (smoother form has DC gain 1, so they are share-like). alpha_c_w =
+//   the consumption loading (MPC-out-of-wealth analogue). B0 ships alpha_c_w=0 (INERT,
+//   bit-identical); B1 turns it on in REGIME=0 (RBA MPC-out-of-wealth ~0.03-0.04 anchor or OLS).
+//   Housing-dominant by construction (kappa_ph=1, kappa_nfa=0): ph_gap REVERTS (LR-neutral safe)
+//   and is the empirically robust AU wealth channel; nfa_gdp is bounded-I(1) PERMANENT-shifting +
+//   the M7 reporting-artifact, so it is left off (hook retained for B3 / faithful SFC upgrade).
+rho_w             = 0.90;
+kappa_ph          = 1.00;
+kappa_nfa         = 0.00;
+alpha_c_w         = 0.00;   // Phase B0: INERT (channel wired, loading off -> bit-identical)
 b_HtM             = 0.32;
 // Phase L1.3a (2026-05-25): wp1044 Eq 35 growth-neutrality coefficient on
 // HP-filtered trend GDP growth.  Initial value (1 - b1_c) at the round12
@@ -4043,4 +4094,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
