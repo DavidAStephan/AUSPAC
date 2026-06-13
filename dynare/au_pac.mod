@@ -3938,7 +3938,18 @@ alpha_wtH_tau     = -0.40;
 rho_w             = 0.90;
 kappa_ph          = 1.00;
 kappa_nfa         = 0.00;
-alpha_c_w         = 0.00;   // Phase B0: INERT (channel wired, loading off -> bit-identical)
+// Phase B1 (2026-06-14): channel turned ON in REGIME=0. alpha_c_w CALIBRATED to the RBA
+// MPC-out-of-housing-wealth anchor (~0.03-0.04; Dvornak-Kohler 2007, RBA RDP 2011-08).
+// WEAKLY IDENTIFIED on AU data: the LEVEL-spec OLS (the object actually wired here:
+// dln_c = c + rho*dln_c(-1) + b_y*dln_gdp + alpha_c_w*wealth_gap(-1), smoothed ph_gap level)
+// gives alpha_c_w=+0.047 (t=+0.69, N=113) -- CORRECT (positive) sign + RBA-range magnitude,
+// but insignificant -> calibrate. This SUPERSEDES the prior REJECTED proxy
+// (estimate_housing_wealth_consumption.m: the FIRST-DIFFERENCE Dph_gap spec gave a
+// WRONG-signed -0.031, t=-0.73): a wealth effect is a LEVEL/stock effect, and the level spec
+// flips the sign positive. 0.03 (vs the raw 0.047) is conservative re double-counting with the
+// model's existing cyclical consumption channels (b3_c*yhat_au, b_HtM income gap). Estimator:
+// data/pac_blocks/estimate_wealth_consumption_level.m.
+alpha_c_w         = 0.03;   // Phase B1: housing-wealth->consumption ON (RBA-anchored, disclosed)
 b_HtM             = 0.32;
 // Phase L1.3a (2026-05-25): wp1044 Eq 35 growth-neutrality coefficient on
 // HP-filtered trend GDP growth.  Initial value (1 - b1_c) at the round12
