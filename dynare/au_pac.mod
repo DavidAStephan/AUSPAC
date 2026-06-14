@@ -3251,13 +3251,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
-	// === ECB-MC BOTTOM-UP DIVISIA REBUILD SCAFFOLD (P0a, 2026-06-14) — the Phase-5 TARGET object, report-only ===
-	// ln_Q_div = the FREE bottom-up Divisia GDP primitive: the SAME full-coverage import-netted de-drifted Divisia
-	// as ln_Q_E (:3231) but WITHOUT the -theta_E EC anchor to ln_Q. yhat_div = ln_Q_div - ln_QN is the PURE
-	// residual-identity gap = 100*(GDP - potential) the ECB-MC end-state uses (GDP primitive, gap derived, no
-	// rho_ynm, no sd_gap). REPORT-ONLY (feeds NOTHING live) => provably bit-identical; adds one I(1) accumulator.
-	// PURPOSE: its reversion vs yhat_E (which the theta_E EC anchors to production GDP) is the Phase-5 FEASIBILITY
-	// TEST — does bottom-up demand-GDP cointegrate with potential WITHOUT the EC crutch? (diag_rebuild_state.m).
+	// === ECB-MC BOTTOM-UP DIVISIA DIAGNOSTIC (P0a, 2026-06-14) — the GROSS-EXPENDITURE residual, report-only ===
+	// ln_Q_div = the FREE gross-expenditure Divisia level: the SAME full-coverage import-netted de-drifted Divisia
+	// as ln_Q_E (:3231) but WITHOUT the -theta_E EC anchor. yhat_div = ln_Q_div - ln_QN. REPORT-ONLY (feeds NOTHING
+	// live) => provably bit-identical; adds one I(1) accumulator.
+	// ★ FINDING (diag flip-map, 2026-06-14): yhat_div does NOT match the production gap yhat_au for almost any shock,
+	// for TWO reasons -> a pure-expenditure-Divisia FLIP of yhat_au would be a REGRESSION, NOT the end-state:
+	//   (1) GROSS-vs-VA: yhat_div counts gross expenditure (full w_i), yhat_au counts VA content (m_i) -> they differ
+	//       by the gross-vs-VA wedge even for demand shocks (eps_c +0.55 vs +0.88, eps_x +0.09 vs +0.17) = sd_gap.
+	//   (2) SUPPLY SECTORS: the expenditure Divisia CANNOT see supply-driven gaps (eps_nmk +0.14 vs -0.02, eps_pcom
+	//       +0.18 vs +0.31, eps_q +0.31 vs -0.03) -> the §0a obstruction, confirmed empirically.
+	// CONCLUSION: the F2 4-sector hybrid yhat_au (:2096, market VA-Divisia residual + supply-sector gaps) IS the
+	// correct ECB-MC-faithful bottom-up residual; sd_gap is the intrinsic gross-vs-VA discrepancy (= the ABS
+	// statistical discrepancy), bounded + stationary, NOT a bug to flip away. ln_Q_div kept as the diagnostic.
 	[blockname='',name='ln_Q_div']
 	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1));
 	[blockname='',name='yhat_div']

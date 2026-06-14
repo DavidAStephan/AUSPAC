@@ -57,7 +57,8 @@ of it; the `theta_E` EC masks the last +0.012%). **This is the concrete, quantif
 | R2 | potential exogenous-trend | **DONE** | — | lambda_hyst=0 |
 | **Phase 3** | policy rule + bound SR/belief gap-loadings → spectral radius < 1 | **DONE (resolved)** | — | `diag_phase3_spectral.m` + `diag_taylor_ab.m` |
 | Phase 4 | trade+NFA atomic refactor | **TODO (optional)** | high | only if `kappa_nfa>0` SFC closure wanted; else keep report-only |
-| Phase 5 | flip `ln_Q` to Divisia primitive; `yhat_au=100·(ln_Q−ln_QN)`; retire `rho_ynm`/`sd_gap`; regen h_pac | **TODO** | **HIGH** | full check_bk NONMON=1; monetary stationary in band; no behavioural mode at 1 |
+| Phase 5 | flip `ln_Q` to a PURE expenditure-Divisia residual | **OBSOLETE — inappropriate** | — | `diag` flip-map: yhat_div ≠ yhat_au for ALL shocks |
+| Phase 5' | (optional cosmetic) re-express GDP as the explicit bottom-up SUM of sector VAs (market-Divisia + supply VAs) | **OPTIONAL** | low | ~bit-identical to current yhat_au; does NOT remove sd_gap |
 
 **★ Phase 3 RESOLVED 2026-06-14 — the "real blocker" was already cleared by F2.** Two findings:
 1. **Spectral radius < 1 ALREADY** (`diag_phase3_spectral.m`): of the ~37 modes at |eig(T)|≈1, EVERY one is a
@@ -94,17 +95,27 @@ h_pac regen at lowered `lambda_q`, and (P0a) the `eps_wdr` +0.012% cointegration
 
 ---
 
-## Recommended next phase (next session) — Phase 5 (the flip), now de-risked
+## ★ FINAL VERDICT (2026-06-14): the rebuild has reached its principled END-STATE.
 
-With Phase 3 resolved (spectral radius < 1 confirmed; `alpha_i` strengthening rejected), the remaining work is
-**Phase 5 + the two residual risks**, in order:
-1. **Close the `eps_wdr` +0.012% leak** (P0a finding) — strengthen `kappa_xq` slightly (or absorb the residual via
-   the tradables-potential leg) so the FREE Divisia `yhat_div` reverts for ALL shocks. Gate: `diag_rebuild_state.m`
-   eps_wdr → ~0. Low risk, well-localised.
-2. **Phase 5 belief regen prep** (Risk 2, the remaining real hazard): the Phase-5 flip re-points live readers from
-   the belief proxy `yhat_nm` to `yhat_nm_resid`; this needs an `h_pac` regen at a lowered `lambda_q` (~0.40) or it
-   hits the documented −1.405% overshoot (`6628a61`). Do the regen FIRST, behind `@#if`, gate, then flip.
-3. **Phase 5 the flip** — make `ln_Q = ln_Q(-1)+dln_Q` (the `ln_Q_div` scaffold promoted), `yhat_au=100·(ln_Q−ln_QN)`,
-   retire `rho_ynm`/`sd_gap`. Gate: full check_bk NONMON=1; monetary stationary in band; no behavioural mode at 1
-   (re-run `diag_phase3_spectral.m`).
-Phase 4 (trade+NFA) stays OPTIONAL/data-gated (only if `kappa_nfa>0` SFC closure is later wanted).
+The empirical flip-map (`diag`, `yhat_au` vs the pure-expenditure `yhat_div` across demand AND supply shocks)
+settles the Phase-5 question DEFINITIVELY: a pure-expenditure-Divisia flip of `yhat_au` is **INAPPROPRIATE**, on
+two independent grounds:
+1. **Gross-vs-VA:** `yhat_div` counts gross expenditure (full `w_i`); `yhat_au` counts VA content (`m_i`). They
+   differ even for demand shocks (eps_c +0.55 vs +0.88; eps_x +0.09 vs +0.17). Flipping would mismeasure every
+   shock by the gross-vs-VA wedge.
+2. **Supply sectors (§0a, confirmed empirically):** the expenditure Divisia cannot see supply-driven gaps
+   (eps_nmk +0.14 vs −0.02; eps_pcom +0.18 vs +0.31; eps_q +0.31 vs −0.03). Flipping would DROP the mining/
+   non-market/dwellings dynamics entirely.
+
+**The current F2 4-sector hybrid `yhat_au` (market VA-Divisia residual + supply-sector gaps) IS the correct
+ECB-MC-faithful bottom-up residual for a multi-sector supply/demand economy.** `sd_gap` is the intrinsic,
+bounded, stationary gross-vs-VA discrepancy — the same object the ABS reports as the statistical discrepancy —
+NOT a bug to eliminate. The monetary gap is suite-consistent (production −0.35%, expenditure −0.44%, both in the
+RBA −0.30/−0.75 band), stable, stationary, spectral radius < 1. **The substantive rebuild is DONE.**
+
+Remaining items are NON-essential:
+- **Phase 5' (optional, cosmetic):** re-express GDP as the explicit bottom-up SUM of sector VAs (market-Divisia +
+  supply VAs) so GDP reads as the primitive. ~bit-identical to the current `yhat_au`; does NOT remove `sd_gap`
+  (the gross-vs-VA wedge is real). Appearance only — user call.
+- **`eps_wdr` +0.012% leak / `eps_q` re-homing:** only relevant for the (rejected) pure flip; moot for the hybrid.
+- **Phase 4 (trade+NFA):** OPTIONAL/data-gated (only if `kappa_nfa>0` SFC closure is later wanted).
