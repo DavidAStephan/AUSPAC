@@ -1,6 +1,6 @@
 % probe_irf.m -- run au_pac.mod with the dynare flags in env var DYN_FLAGS, report whether the
-% SS computed + BK + the 100bp eps_i IRF peaks. Used to empirically compare the hybrid configs
-% (full-MCE vs O1 -DPVMODE_iuip=0 vs O2) now that the SS-consistency fix lets REGIME=1/2 solve.
+% SS computed + BK + the 100bp eps_i IRF peaks. Generic probe for the three expectation versions:
+% DYN_FLAGS="-DREGIME=0" (VAR) / "-DREGIME=1" (full-MCE) / "-DREGIME=2" (HYBRID, financial-forward).
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 flags = getenv('DYN_FLAGS');
 fprintf('\n############ CONFIG: dynare au_pac.mod %s nograph ############\n', flags);

@@ -1,46 +1,56 @@
 // --+ options: stochastic,json=compute +--
 
-// === EXPECTATION REGIME (paper-revision Part B/C) ===========================================
-// REGIME selects how the 5 present-value objects (pv_yh, pv_r_lh_gap, pv_u_gap, pv_i, pv_i_uip)
-// form expectations. Set externally per run: dynare au_pac.mod -DREGIME=0/1/2.
-//   0 = VAR        : genuine VAR-based expectations (frozen-h on the esat_consumption belief VAR);
-//                    fully backward (no forward jumper) -> n_exp=0. THE PRODUCTION DEFAULT + ECB-BASE
-//                    documented default (VAR-based for standard IRFs). Gate: check_bk_var.m. h-vectors
-//                    from aux/build_pv_var.m. 100bp eps_i: yhat_au -1.40%, s_gap -0.39%, mean-reverting.
-//   1 = HYBRID     : the 5 PV objects are model-consistent forward jumpers. BK-determinate (n_exp=5,
-//                    max|eig|=1.087) on the trending-dl core, BUT full MCE is IRF-CATASTROPHIC
-//                    (yhat_au -4.1%, s_gap -99%, nfa diverging) -- the forward UIP jumper geometrically
-//                    sums the persistent (lambda_i=0.9576) policy gap. KEEP AS A DIAGNOSTIC ONLY.
-//   2 = MCE        : same PV jumpers as hybrid PLUS model-consistent PAC blocks (Part C, not built).
-// SHIPPED HYBRID = "O2" = the ECB-MC selective-MCE practice (ECBMC_vs_AUSPAC sec.3): VAR-belief on the
-//   rate/UIP PV objects (the ones that blow up), model-consistent only on income+unemployment. Invoke:
-//     dynare au_pac.mod -DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0   (gate: check_bk.m, default).
-//   O2 is SANE (yhat_au -1.41%, s_gap -0.39%, nfa reverting) -- and observationally ~= the VAR default,
-//   because on AU trending-dl targets the MCE channels that would differ (rate/UIP) are exactly the ones
-//   that must be tamed to VAR. So: VAR is production; O2 is the faithful MCE option; full MCE is diagnostic.
-//   (Demoting ONLY the UIP jumper -- "O1" -- is NOT sane: yhat_au -6.5%, the long-rate jumper then dominates.)
-// Default = 0 (VAR). Per-object control via PVMODE_{yh,ugap,i,iuip,rlh} (=0 VAR, =1 jumper; default REGIME).
+// === EXPECTATION REGIME ============================================================================
+// REGIME selects how expectations form. EXACTLY THREE versions (set per run: dynare au_pac.mod -DREGIME=N):
+//
+//   0 = VAR    : ALL expectations backward (VAR / frozen-h beliefs on the esat_consumption companion).
+//                Purely backward, no forward jumper (n_exp=0). THE PRODUCTION DEFAULT + the ECB-BASE
+//                documented default. Gate: check_bk_var.m. 100bp eps_i: yhat_au ~-0.34%, s_gap -0.39%.
+//
+//   1 = MCE    : FULL model-consistent expectations -- all 5 present-value objects (income pv_yh,
+//                unemployment pv_u_gap, rate pv_i, UIP-FX pv_i_uip, long-rate pv_r_lh_gap) AND the PAC
+//                blocks (consumption / investment / employment / VA-price) are forward jumpers (n_exp=10).
+//                The rational-expectations BENCHMARK. BK-determinate (max|eig|=2.55, the legitimate PAC
+//                jumper root ~1/(beta_pac*(1-b0))) and -- since the 2026-06-09 s_gap re-spec tamed the
+//                forward-UIP FX channel (alpha_s_uip=0.15) -- now IRF-SANE: yhat_au -0.22%, s_gap -2.5%.
+//                The historical "full-MCE is catastrophic (s_gap -99%)" no longer holds; full-MCE is now
+//                observationally ~= the HYBRID (the financial jumpers dominate AU transmission; the real-
+//                side + PAC forward channels add determinacy, not IRF mass). Gate: check_bk.m -DREGIME=1.
+//
+//   2 = HYBRID : FINANCIAL MARKETS ONLY forward-looking -- the rate / UIP-FX / long-rate PV objects
+//                (pv_i, pv_i_uip, pv_r_lh_gap) are forward jumpers (n_exp=3); the REAL-side PV objects
+//                (income pv_yh, unemployment pv_u_gap) and ALL PAC blocks stay VAR. The LEAN forward
+//                option: forward asset markets overshoot (s_gap -2.5% vs VAR -0.39%), the real side stays
+//                tamed, BK-determinate (max|eig|=1.087) and IRF-sane. Gate: check_bk.m (default).
+//
+// (History: the pre-2026-06-14 build had a messier surface -- REGIME=1 was "PV-forward, PAC-VAR", REGIME=2
+//  added forward PAC, and the shipped hybrid "O2" was the OPPOSITE selective-MCE [real forward, financial
+//  VAR] via a -DPVMODE_* incantation. Collapsed here to the three versions above; the per-object PVMODE
+//  override is RETIRED -- PVMODE_* is now DERIVED from REGIME, no longer externally settable.)
 @#ifndef REGIME
 @#define REGIME = 0
 @#endif
-// Per-object control (each PV object: 0=VAR-based, 1=jumper). Default to the master REGIME, but each
-// can be overridden individually (e.g. dynare ... -DPVMODE_iuip=0) for the stability diagnostic that
-// isolates which feedback loop drives the pure-VAR instability. Mixed configs keep >=1 forward jumper,
-// so stoch_simul still solves them.
-@#ifndef PVMODE_yh
-@#define PVMODE_yh = REGIME
-@#endif
-@#ifndef PVMODE_ugap
-@#define PVMODE_ugap = REGIME
-@#endif
-@#ifndef PVMODE_i
-@#define PVMODE_i = REGIME
-@#endif
-@#ifndef PVMODE_iuip
-@#define PVMODE_iuip = REGIME
-@#endif
-@#ifndef PVMODE_rlh
-@#define PVMODE_rlh = REGIME
+// Per-object expectation mode, DERIVED from REGIME (0 = VAR branch, 1 = forward jumper).
+// Financial = {i, iuip, rlh}; real = {yh, ugap}.
+@#if REGIME == 0
+    @#define PVMODE_yh   = 0
+    @#define PVMODE_ugap = 0
+    @#define PVMODE_i    = 0
+    @#define PVMODE_iuip = 0
+    @#define PVMODE_rlh  = 0
+@#elseif REGIME == 1
+    @#define PVMODE_yh   = 1
+    @#define PVMODE_ugap = 1
+    @#define PVMODE_i    = 1
+    @#define PVMODE_iuip = 1
+    @#define PVMODE_rlh  = 1
+@#else
+    // REGIME == 2 : HYBRID -- financial markets forward, real side VAR
+    @#define PVMODE_yh   = 0
+    @#define PVMODE_ugap = 0
+    @#define PVMODE_i    = 1
+    @#define PVMODE_iuip = 1
+    @#define PVMODE_rlh  = 1
 @#endif
 
 var
@@ -1742,10 +1752,10 @@ varexo
 // esat_consumption belief VAR EXACTLY (the same companion Phi that generated the pasted h-vectors),
 // using the belief (aux) param values where they differ from the live GE block (lambda_pi/kappa_pi/
 // alpha_pc/gamma_oil) so b_* evolves per the h-generating Phi. piQ/pi_m/dln_pcom/ibar reads in the
-// pv objects stay live (negligible loadings). Inert under REGIME=1 (not compiled).
-// b_* belief VAR compiles whenever ANY PV object reads it (REGIME=0, OR a per-object VAR demote
-// PVMODE_x=0 under REGIME=1/2 -- e.g. the stable-HYBRID-dl config -DPVMODE_iuip=0). The VAR-branch
-// pv_* literals bake the tamed lambda_i_belief=0.1, so a demoted jumper inherits the tamed belief.
+// pv objects stay live (negligible loadings). Inert under REGIME=1 / full-MCE (not compiled).
+// b_* belief VAR compiles whenever ANY PV object uses its VAR branch: REGIME=0 (VAR, all PV) or
+// REGIME=2 (HYBRID, the real-side pv_yh/pv_u_gap). The VAR-branch pv_* literals bake the tamed
+// lambda_i_belief=0.1, so a VAR-mode object inherits the tamed belief.
 @#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
 var
     b_yhat_nm   b_q_m_gap   b_yhat_nmk_gap   b_yhat_dw_gap
@@ -1815,7 +1825,7 @@ model;
 	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_nm(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
 
 	[blockname='',name='pac_expectation_pac_c']
-@#if REGIME == 2
+@#if REGIME == 1
 	// Part A (MCE-PAC, ECB-(RE)BASE Eq27 / Brayton-Davis-Tulip 2000 eq.10): hand-rolled model-consistent forward
 	// recursion for the consumption PAC expectation, replacing the frozen Eq26 VAR projection (@#else below). The
 	// native pac_expectation operator crashes the preprocessor on this I(1) target (c_hat loads trending ln_QN), so
@@ -1881,8 +1891,8 @@ model;
 
 	// AUDIT M8 DISCLOSURE (2026-06-11): the realized target laws below (ib_hat, n_hat, ih_hat — and
 	// c_hat above) load the I(1) potential levels ln_QN/ln_QN_nm, but their BELIEF counterparts in
-	// aux/ load stationary gaps or nothing (a_c_y=0 etc.) — under VAR/O2 the expectation terms are
-	// BLIND to the permanent-income/potential channel. The full belief regen is BK-INFEASIBLE
+	// aux/ load stationary gaps or nothing (a_c_y=0 etc.) — under VAR (and the HYBRID real-side VAR
+	// branches) the expectation terms are BLIND to the permanent-income/potential channel. Full belief regen is BK-INFEASIBLE
 	// (BELIEF_REGEN_FINDINGS_2026-06-07.md); this extends that disclosure from yhat_nm to the four
 	// ln_QN-loading target laws. Accepted limitation of the stationary-belief architecture.
 	[blockname='',name='ib_hat']
@@ -1906,8 +1916,8 @@ model;
 	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
 
 	[blockname='',name='pac_expectation_pac_ih']
-@#if REGIME == 2
-	// AUDIT F5 NOTE (2026-06-11, REGIME=2 diagnostic only): all four recursions below use the m=1
+@#if REGIME == 1
+	// AUDIT F5 NOTE (2026-06-11; full-MCE / REGIME=1 diagnostic only): all four recursions below use the m=1
 	// (EC-speed-only) PV weights even though the hosts carry deeper AR polynomials (b1_ih, b1/b2_ib,
 	// b1..b3_n, b1_pQ) — the full BDT weights would use the whole polynomial. This was documented as
 	// a deliberate determinacy simplification for consumption; it applies equally here. Full MCE is
@@ -1969,7 +1979,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// sector-estimated via a domestic deflator (#10). No h_pac regen was needed for #5/#10 (targets/contemp
 	// cost-push are outside the belief VAR).
 	[blockname='',name='pac_expectation_pac_pQ_nm']
-@#if REGIME == 2
+@#if REGIME == 1
 	pac_expectation_pac_pQ_nm =  (1 - b0_pQ)*beta_pac*pac_expectation_pac_pQ_nm(+1) + b0_pQ*(piQ_hat - piQ_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market VA price. PRIMARY ECM target piQ_hat (the theta_rer pcm_aud_level term is a separate additive channel, not the PAC target).
 @#else
 	pac_expectation_pac_pQ_nm =  h_pac_pQ_nm_constant + h_pac_pQ_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_pQ_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_pQ_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_pQ_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_pQ_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_pQ_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_pQ_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_pQ_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_pQ_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_pQ_nm_var_ibar_lag_1*ibar(-1) + h_pac_pQ_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_pQ_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_pQ_nm_var_piQ_lag_1*piQ(-1) + h_pac_pQ_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_pQ_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_pQ_nm_var_pi_w_gap_lag_1*pi_w_gap(-1) + h_pac_pQ_nm_var_tau_GST_gap_lag_1*tau_GST_gap(-1) + h_pac_pQ_nm_var_piQ_hat_lag_1*piQ_hat(-1);
@@ -1979,7 +1989,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm(-1))+eps_pQ_nm;
 
 	[blockname='',name='pac_expectation_pac_ib_nm']
-@#if REGIME == 2
+@#if REGIME == 1
 	pac_expectation_pac_ib_nm =  (1 - b0_ib)*beta_pac*pac_expectation_pac_ib_nm(+1) + b0_ib*(ib_hat - ib_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market business investment. Target ib_hat (CES user-cost).
 @#else
 	pac_expectation_pac_ib_nm =  h_pac_ib_nm_constant + h_pac_ib_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_nm_var_ibar_lag_1*ibar(-1) + h_pac_ib_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_nm_var_piQ_lag_1*piQ(-1) + h_pac_ib_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_nm_var_tau_CIT_gap_lag_1*tau_CIT_gap(-1) + h_pac_ib_nm_var_ib_hat_lag_1*ib_hat(-1) + h_pac_ib_nm_var_rKB_hat_lag_1*rKB_hat(-1);
@@ -2001,7 +2011,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
-@#if REGIME == 2
+@#if REGIME == 1
 	pac_expectation_pac_n_nm =  (1 - b0_n)*beta_pac*pac_expectation_pac_n_nm(+1) + b0_n*(n_hat - n_hat(-1));   // Part A: MCE-PAC (Eq27 m=1), non-market employment. Target n_hat.
 @#else
 	pac_expectation_pac_n_nm =  h_pac_n_nm_constant + h_pac_n_nm_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_n_nm_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_n_nm_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_n_nm_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_n_nm_var_i_gap_lag_1*i_gap(-1) + h_pac_n_nm_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_n_nm_var_u_gap_lag_1*u_gap(-1) + h_pac_n_nm_var_yhat_us_lag_1*yhat_us(-1) + h_pac_n_nm_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_n_nm_var_ibar_lag_1*ibar(-1) + h_pac_n_nm_var_pibar_au_lag_1*pibar_au(-1) + h_pac_n_nm_var_pibar_us_lag_1*pibar_us(-1) + h_pac_n_nm_var_piQ_lag_1*piQ(-1) + h_pac_n_nm_var_pi_m_lag_1*pi_m(-1) + h_pac_n_nm_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_n_nm_var_dln_pop_bar_lag_1*dln_pop_bar(-1) + h_pac_n_nm_var_n_hat_lag_1*n_hat(-1);
@@ -2794,7 +2804,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // production / O2 / VAR (UNCHANGED): AU FX inertia rho_s + commodity-currency. s_gap re-spec 2026-06-09: alpha_s SPLIT into alpha_s_uip (UIP) + alpha_s_pi (PPP); -beta_s_tot*pcom_gap (AUD appreciates with world commodity prices).
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // shared across all 3 regimes (UNCHANGED eq; pv_i_uip is the forward jumper under HYBRID/MCE, the VAR projection under VAR): AU FX inertia rho_s + commodity-currency. s_gap re-spec 2026-06-09: alpha_s SPLIT into alpha_s_uip (UIP) + alpha_s_pi (PPP); -beta_s_tot*pcom_gap (AUD appreciates with world commodity prices).
 @#else
 	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) + eps_s;   // D2/P2 clean ECB one-period UIP jumper (ECB-RE-BASE WP2965 Eq10): NO rho_s backward inertia, NO commodity term (foreign exogenous; FX = pure forward rate differential). Removes the ~1/(1-rho_s)~4.4x inertia amplification that left full-MCE s_gap at -8% after the jumper normalization alone.
 @#endif
@@ -4097,12 +4107,11 @@ shocks;
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level is fraction class (accumulates ds_gap) -> was 1.0 (=100%!)
 end;
 
-// Stable-HYBRID-dl (REGIME=1/2 with a per-object VAR demote, e.g. O2 = -DPVMODE_iuip=0 -DPVMODE_i=0
-// -DPVMODE_rlh=0): a demoted PV object uses its frozen-h VAR branch, which reads the LIVE piQ/pi_m
-// (SS=pi_ss_au!=0) with tiny loadings, so its SS is a tiny nonzero VAR-PV (<6e-4) that cascades
-// (pv_i_uip -> s_gap -> trade) into machine-small gap-SS residuals. These do not materially move the
-// IRF (verified: O2 yhat_au -1.41%/s_gap -0.39%, hybrid-sane), so we accept the analytic SS without the
-// residual throw FOR DEMOTE CONFIGS ONLY. Full-MCE (no demote) and REGIME=0 keep strict SS validation.
+// HYBRID (REGIME=2): the real-side PV objects (pv_yh/pv_u_gap) use their frozen-h VAR branch, which
+// reads the LIVE piQ/pi_m (SS=pi_ss_au!=0) with tiny loadings, so the SS is a tiny nonzero VAR-PV
+// (<6e-4) that cascades (pv_i_uip -> s_gap -> trade) into machine-small gap-SS residuals. These do not
+// materially move the IRF (HYBRID-sane: s_gap -2.5%), so we accept the analytic SS without the residual
+// throw FOR THE HYBRID ONLY. Full-MCE (REGIME=1) and VAR (REGIME=0) keep strict SS validation.
 // The IRF-magnitude bound in check_bk.m backstops this (a genuinely bad SS would blow the IRF gate).
 @#if (REGIME != 0) && ( (PVMODE_yh==0) || (PVMODE_ugap==0) || (PVMODE_i==0) || (PVMODE_iuip==0) || (PVMODE_rlh==0) )
 options_.steadystate.nocheck = 1;

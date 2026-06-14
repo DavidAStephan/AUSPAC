@@ -1,4 +1,5 @@
-% diag_eig_mode_r1.m -- eigenvalue-MODE diagnosis for au_pac.mod under REGIME=1 (HYBRID).
+% diag_eig_mode_r1.m -- eigenvalue-MODE diagnosis for au_pac.mod under REGIME=1 (full-MCE,
+% post-2026-06-14 taxonomy: all PV objects + PAC forward; the HYBRID is now REGIME=2).
 %
 % Same machinery as diag_eig_mode.m but forces -DREGIME=1 so we diagnose the
 % BK-BROKEN legacy hybrid (currently n_exp=6 under the fresh self-consistent h_pac +

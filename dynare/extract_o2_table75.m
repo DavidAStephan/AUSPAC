@@ -1,10 +1,13 @@
-% extract_o2_table75.m -- UNITS-FIXED 1-std IRF peaks for the O2-vs-VAR Table 7.5.1.
+% extract_o2_table75.m -- UNITS-FIXED 1-std IRF peaks for the HYBRID-vs-VAR Table 7.5.1.
+% (NB filename is legacy: "O2" = the retired selective-MCE; the forward config is now the
+%  financial-forward HYBRID, -DREGIME=2. See au_pac.mod header for the 3-version taxonomy.)
 % s_gap is a real-quantity gap (log-dev) -> x100 to read as %; pi_au is ALREADY a rate
 % in %/q -> x1 (the old compare_irf.m multiplied EVERY row by 100, inflating the
 % inflation column ~x100 -- that is the artifact this script fixes).
 % Run once per config via DYN_FLAGS; writes a table to OUTFILE.
-%   DYN_FLAGS="-DREGIME=0"                                              (VAR / production)
-%   DYN_FLAGS="-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0"  (O2 selective-MCE)
+%   DYN_FLAGS="-DREGIME=0"   (VAR / production)
+%   DYN_FLAGS="-DREGIME=2"   (HYBRID: financial markets forward)
+%   DYN_FLAGS="-DREGIME=1"   (full-MCE benchmark)
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 flags = getenv('DYN_FLAGS'); if isempty(flags), flags = '-DREGIME=0'; end
 outfile = getenv('OUTFILE'); if isempty(outfile), outfile = 'o2_table75.txt'; end

@@ -1,10 +1,11 @@
 % paper_regime_table.m -- regenerate Tables 7.3.1 / 7.3.2: 100bp monetary IRF peaks by regime.
-% Loops the four expectation configs of the SAME au_pac.mod; quantities x100, pi x1.
+% Loops the THREE expectation versions of the SAME au_pac.mod; quantities x100, pi x1.
+% (Post-2026-06-14 taxonomy: VAR / full-MCE / HYBRID[financial-forward]. The old O2 and MCE-PAC(R2)
+%  configs are retired -- PVMODE is now derived from REGIME, see au_pac.mod header.)
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-CFG = { 'VAR (production)', '-DREGIME=0'; ...
-        'O2 selective-MCE', '-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0'; ...
-        'Full MCE',         '-DREGIME=1'; ...
-        'MCE-PAC (R2)',     '-DREGIME=2' };
+CFG = { 'VAR (production)',        '-DREGIME=0'; ...
+        'Full MCE (all forward)',  '-DREGIME=1'; ...
+        'HYBRID (financial fwd)',  '-DREGIME=2' };
 VARS = {'yhat_au',100; 'dln_c',100; 'dln_ib',100; 'dln_ih',100; 'dln_n',100; 's_gap',100; 'pi_au',1; 'nfa_gdp',100};
 OUT = {};
 for c = 1:size(CFG,1)

@@ -1,24 +1,23 @@
-% check_bk.m -- Blanchard-Kahn + IRF-sanity gate for the REGIME=1/2 HYBRID/MCE au_pac.mod
-% (the ECB-BASE rebuild branch ecbbase-p0).
+% check_bk.m -- Blanchard-Kahn + IRF-sanity gate for the HYBRID au_pac.mod (REGIME=2:
+% FINANCIAL MARKETS forward-looking -- pv_i / pv_i_uip / pv_r_lh_gap are forward jumpers,
+% the real-side PV objects (pv_yh, pv_u_gap) and ALL PAC blocks stay VAR).
 %
-% HISTORY: this gate formerly asserted edim==5 for the legacy all-`ll`/full-MCE hybrid (still
-% the gate on `main`). On ecbbase-p0 the default flipped to REGIME=0 (VAR, gated by
-% check_bk_var.m), and full MCE on the trending-dl core is BK-determinate but IRF-CATASTROPHIC
-% (yhat_au -4.1%, s_gap -99%). The shipped HYBRID is the ECB-MC selective-MCE config "O2":
-% VAR-belief on the rate/UIP present-value objects, model-consistent on income/unemployment
-% (-DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0). This gate therefore checks the GENERAL BK
-% condition (#explosive == #forward-looking, so it works for ANY PVMODE config) PLUS an
-% IRF-MAGNITUDE bound -- the bound is load-bearing: it is what distinguishes the usable O2
-% hybrid from the determinate-but-catastrophic full-MCE diagnostic.
+% This gate checks the GENERAL BK condition (#explosive == #forward-looking, so it works for the
+% HYBRID and for full-MCE alike) PLUS an IRF-MAGNITUDE bound (the bound is load-bearing: it backstops
+% a genuinely bad SS/decision-rule). Both forward regimes PASS on the current model and are nearly
+% observationally equivalent (the financial jumpers dominate AU transmission): HYBRID (REGIME=2)
+% n_exp=3, yhat_au -0.29%, s_gap -2.51%; full-MCE (REGIME=1) n_exp=10, yhat_au -0.22%, s_gap -2.52%.
+% (The historical "full-MCE catastrophic, s_gap -99%" no longer holds -- tamed by the 2026-06-09
+% s_gap re-spec, alpha_s_uip=0.15.)
 %
-% Run (default = O2):  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_bk"
-% Other config:        DYN_FLAGS="-DREGIME=1" matlab ... -batch "check_bk"   (full MCE -> expected FAIL on IRF)
-% REGIME=0 has its own gate: check_bk_var.m.
+% Run (default = HYBRID):  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_bk"
+% Full-MCE benchmark:      DYN_FLAGS="-DREGIME=1" matlab ... -batch "check_bk"
+% VAR (REGIME=0) has its own gate: check_bk_var.m.
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 flags = getenv('DYN_FLAGS');
 if isempty(flags)
-    flags = '-DREGIME=1 -DPVMODE_iuip=0 -DPVMODE_i=0 -DPVMODE_rlh=0';   % shipped O2 stable-HYBRID-dl
+    flags = '-DREGIME=2';   % HYBRID: financial markets forward (the usable forward-looking version)
 end
 clear oo_ M_;          % never grade a stale workspace's results (interactive-session hazard)
 ok = true;
@@ -33,7 +32,7 @@ solved = ok && exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') 
 
 % --- steady-state residual check (load-bearing here: the demote configs set
 % options_.steadystate.nocheck=1, so Dynare's own SS verification is OFF for the
-% shipped O2 hybrid — this is its replacement; audit H3 2026-06-10). oo_.dr.ys is
+% HYBRID — this is its replacement; audit H3 2026-06-10). oo_.dr.ys is
 % the SS actually used. tol 1e-6 (the H1 regen made the pv literals SS-exact). ---
 maxres = NaN;
 if solved
@@ -70,12 +69,13 @@ end
 
 % --- gate predicates ---
 bk_ok   = solved && (n_exp == nfwd);                          % general BK: #explosive == #jumpers
-% Part A (MCE-PAC, REGIME=2): the model-consistent consumption PAC legitimately introduces a forward jumper with
-% root ~1/(beta_pac*(1-b0_c))~1.33 -- ABOVE the legacy 1.08708 near-unit-root-saddle band. bk_ok (#explosive==#jumpers)
-% is the real determinacy test (it passes); widen the eig band for REGIME=2 so the legitimate MCE-PAC root is not flagged.
+% Full-MCE (REGIME=1): the model-consistent PAC blocks legitimately introduce forward jumpers with roots
+% ~1/(beta_pac*(1-b0))~2.55 (fastest ECM = housing b0_ih=0.60) -- ABOVE the 1.08708 near-unit-root-saddle band.
+% bk_ok (#explosive==#jumpers) is the real determinacy test; widen the eig band for full-MCE so the legitimate
+% PAC roots are not flagged. (The HYBRID, REGIME=2, has NO forward PAC -> max|eig|~1.087 fits the default band.)
 eig_band = 1.08708*(1+1e-3);
-if ~isempty(strfind(flags,'REGIME=2')), eig_band = 3.0; end   % Part A all-5-PAC-blocks: fastest ECM (housing b0_ih=0.60) gives a legitimate jumper root ~1/(beta_pac*(1-b0))~2.55; n_exp==nfwd remains the real determinacy test.
-eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the MCE-PAC jumper)
+if ~isempty(strfind(flags,'REGIME=1')), eig_band = 3.0; end   % full-MCE PAC jumpers; n_exp==nfwd remains the real determinacy test.
+eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the full-MCE PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
 % reversion: the old test compared |end| to the abs-max of the SAME vector (holds
 % identically — a diverging IRF passed). Real tests: yhat must come back inside
@@ -87,7 +87,7 @@ gate_ok = ok && bk_ok && eig_ok && irf_ok && rev_ok && ss_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 L = {};
-L{end+1} = sprintf('========== au_pac REGIME=1/2 HYBRID gate ==========');
+L{end+1} = sprintf('========== au_pac forward-regime gate (default HYBRID/REGIME=2) ==========');
 L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
