@@ -1,0 +1,12 @@
+Mining DOMESTIC-demand leg (egmin analogue) -- q_m_gap += psi_qm_dom*yhat_nm_resid(-1)
+PEER-A GMIN (A2j) responds to domestic I-O demand egmin + capacity; this adds the missing domestic leg.
+joint HP(1600) regr: mining_gap = rho*lag + psi_wd*US-GDP-gap(-1) + psi_dom*non-mining-gap(-1), 1990+
+
+   rho     = +0.6411 (t=9.3)   [cf model rho_qm=0.6352]
+   psi_wd  = +0.1886 (t=1.1)   [world-demand; cf model psi_qm_wd=0.1987]
+   psi_dom = -0.0256 (t=-0.1)   [DOMESTIC-demand, the new leg]
+   R2=0.417  n=143
+
+=> psi_qm_dom = 0.0066  CALIBRATED from I-O (domestic est insig, t=-0.1)
+Wiring: q_m_gap += psi_qm_dom*yhat_nm_resid(-1) (domestic market gap = demand for mining inputs).
+Mirrors psi_qm_wd*yhat_us (exports/world). Belief b_q_m_gap stays as-is (acyclical companion).
