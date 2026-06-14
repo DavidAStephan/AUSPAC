@@ -8,5 +8,6 @@ joint HP(1600) regr: mining_gap = rho*lag + psi_wd*US-GDP-gap(-1) + psi_dom*non-
    R2=0.417  n=143
 
 => psi_qm_dom = 0.0066  CALIBRATED from I-O (domestic est insig, t=-0.1)
-Wiring: q_m_gap += psi_qm_dom*yhat_nm_resid(-1) (domestic market gap = demand for mining inputs).
-Mirrors psi_qm_wd*yhat_us (exports/world). Belief b_q_m_gap stays as-is (acyclical companion).
+VERDICT: TESTED AND REJECTED -- NOT wired into au_pac.mod. The domestic-demand leg is insignificant
+(wrong sign) once world demand is controlled for, so AU mining stays world/commodity-driven only
+(q_m_gap = rho_qm*lag + psi_qm_wd*yhat_us). PEER-A's egmin domestic leg does not transfer to AU data.

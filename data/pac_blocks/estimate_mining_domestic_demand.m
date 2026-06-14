@@ -71,8 +71,9 @@ L{end+1} = sprintf('   psi_dom = %+.4f (t=%.1f)   [DOMESTIC-demand, the new leg]
 L{end+1} = sprintf('   R2=%.3f  n=%d', R.R2, R.n);
 L{end+1} = '';
 L{end+1} = sprintf('=> psi_qm_dom = %.4f  %s', psi_qm_dom, method);
-L{end+1} = 'Wiring: q_m_gap += psi_qm_dom*yhat_nm_resid(-1) (domestic market gap = demand for mining inputs).';
-L{end+1} = 'Mirrors psi_qm_wd*yhat_us (exports/world). Belief b_q_m_gap stays as-is (acyclical companion).';
+L{end+1} = 'VERDICT: TESTED AND REJECTED -- NOT wired into au_pac.mod. The domestic-demand leg is insignificant';
+L{end+1} = '(wrong sign) once world demand is controlled for, so AU mining stays world/commodity-driven only';
+L{end+1} = '(q_m_gap = rho_qm*lag + psi_qm_wd*yhat_us). PEER-A''s egmin domestic leg does not transfer to AU data.';
 
 write_results(outfile, L);
 end

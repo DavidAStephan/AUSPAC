@@ -398,7 +398,6 @@ parameters
 	rho_qm
 	psi_qm
 	psi_qm_wd
-	psi_qm_dom
 	rho_pcomgap
 	s_rent_m
 	theta_ibm_cf
@@ -1358,15 +1357,6 @@ rho_qm      = 0.6352;   // mining utilisation-gap AR persistence (T2.2 joint re-
 psi_qm_wd   = 0.1987;   // T2.2 (G9): QUANTITY world-demand rationing leg yhat_us(-1) -> q_m_gap (t=2.21,
                         // fraction x fraction seam-safe; NOT the rejected psi_qm price channel)
 psi_qm      = 0.0;      // mining utilisation response to commodity PRICE -> SET TO ZERO (2026-06-09): mining is SUPPLY/capacity-constrained, so a commodity price rise cannot push output above capacity in the SR (the comment's own 'mining VA ~ capacity'). Was 0.0199 (AU OLS t=0.94 INSIGNIFICANT). It x the large pcom_gap (+10.2 for a 10% shock) gave q_m_gap +0.36 -> a spurious +4% GDP. The commodity->mining channel now runs ONLY through investment (ib_m_hat = theta_ibm_cf*(1-s_rent_m)*pcom_gap, T1.8 quasi-rent form) -> capacity (ln_QN_m) -> output, the correct supply route.
-psi_qm_dom  = 0.0066;   // DOMESTIC-demand leg (the PEER-A egmin analogue): mining utilisation response to the domestic
-                        // market gap yhat_nm_resid (mining as inputs to the domestic economy). PEER-A's GMIN (A2j) responds
-                        // to domestic I-O demand egmin + capacity; AUSPAC had only the world-demand leg psi_qm_wd. ★ AU DATA
-                        // REJECT a meaningful domestic leg: estimate_mining_domestic_demand.m (mining gap on non-mining gap,
-                        // CONTROLLING for US-GDP world demand) gives psi_dom=-0.026 (t=-0.1, insig, wrong sign) -- AU mining
-                        // is export/world/commodity-driven, NOT domestic-cycle-driven (51% exported, capacity-constrained), so
-                        // AUSPAC's prior omission was DATA-SUPPORTED and PEER-A's egmin is a structural assumption AU data does
-                        // not share. CALIBRATED tiny = the I-O mining VA content of domestic final demand C+I+G (~0.0066), so
-                        // the leg is structurally present (PEER-A-faithful) but economically negligible (~1/30 of psi_qm_wd=0.1987).
                         // P3.7 audit #8 (2026-06-02): this is a LOG-ON-LOG slope => SCALE-INVARIANT — the decimal
                         // HP-gap fit applies unchanged to the model's pp-scaled pcom_gap (NO 100x rescale; the q_m_gap
                         // eq is dimensionally pp-consistent). Residual caveats deferred to #6: eps_q_m=0.03 is a
@@ -2220,7 +2210,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// which stays 0). ESTIMATED psi_qm_wd=0.1987 (t=2.21) with rho_qm jointly 0.6274->0.6352
 	// (estimate_qm_world_demand.m, N=121); eps_q_m std 0.0255 -> 0.01797 (same regression).
 	// Belief law gains the SAME leg (yhat_us is in the companion; aux mods + b_q_m_gap synced).
-	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + psi_qm_wd * yhat_us(-1) + psi_qm_dom * yhat_nm_resid(-1) + eps_q_m;   // + psi_qm_dom*yhat_nm_resid(-1) = the PEER-A egmin DOMESTIC-demand leg (mining inputs to the domestic economy), mirror of the psi_qm_wd world-demand leg. DATA-REJECTED larger value (t=-0.1) so psi_qm_dom=0.0066 tiny (I-O calibrated); realized-gap only, belief b_q_m_gap unchanged (no h_pac regen; beta_nmk_c/beta_dw_c precedent). yhat_nm_resid does NOT read q_m_gap => no loop, BK-safe.
+	// NB PEER-A's GMIN (A2j) also carries a DOMESTIC I-O demand leg (egmin); AUSPAC OMITS it BY DESIGN -- the AU
+	// data REJECT it (estimate_mining_domestic_demand.m: mining gap on the non-mining domestic gap controlling for
+	// world demand gives psi_dom=-0.026, t=-0.1, insig/wrong-sign), so AU mining is world/commodity-driven only.
+	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + psi_qm_wd * yhat_us(-1) + eps_q_m;
 	[blockname='',name='yhat_nmk_gap']
 	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + beta_nmk_c * yhat_nm_resid(-1) + eps_nmk;   // P4: realized non-market gap. + beta_nmk_c*yhat_nm_resid(-1) (2026-06-14) = the CONSUMPTION->non-market DEMAND channel (private health/edu responds to household demand; small, bounded by the acyclical evidence). + beta_nmk_xed*yhat_us = the INTERNATIONAL-EDUCATION channel: the cyclical/market slice (intl ed ~8% of nmk VA, a foreign-demand-driven services export) makes the education INDUSTRY VA move with world demand, not stay flat. Domestic public+private health/edu stay ACYCLICAL (no domestic-cycle argument; literature + AUSPAC's own beta_nmk=0). G own-production moves POTENTIAL (theta_g_nmk), not this gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
 	[blockname='',name='yhat_dw_gap']
