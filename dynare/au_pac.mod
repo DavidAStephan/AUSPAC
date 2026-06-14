@@ -422,6 +422,7 @@ parameters
 	rho_dw
 	psi_dw
 	rho_nmk
+	beta_nmk_xed
 	rho_iv
 	psi_iv
 	w_nm_g
@@ -1488,6 +1489,19 @@ w_cpi_rent  = 0.065;    // T1.4: CPI rent basket weight (ABS 6401 ~6-7%; calibra
 rho_dw      = 0.945;    // dwelling-services utilisation-gap persistence (AU OLS, t=25.6; P4.3a activated)
 psi_dw      = 0.0;      // P4.5 FALLBACK: set 0 (was AU OLS 0.0119, t=1.8 borderline). Decouples the realized dwelling gap from ph_gap so realized == belief (pure AR(0.945)); breaks the near-unit-root ph_gap(0.98)->yhat_dw_gap(0.945) chain the critic flagged as the Q200 non-reversion hazard.
 rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; estimate_nmk_gap.py)
+// INTERNATIONAL-EDUCATION channel (2026-06-14, non-market audit): the ONLY genuinely market+cyclical slice
+// of the otherwise-acyclical non-market block. Intl education is Australia's largest services EXPORT (~$40bn,
+// ~3% of GDP -> ~1.5% of GVA -> ~8% of nmk VA; COVID border closure HALVED it -- RBA Bull Dec-2020), produced
+// inside the education (P) industry. AUSPAC otherwise captures it ONLY in the trade block (X), leaving the
+// education-INDUSTRY VA flat -- inconsistent. beta_nmk_xed loads yhat_nmk_gap on the FOREIGN-DEMAND gap yhat_us
+// (the model's world-demand proxy that drives intl-student numbers) at the ~8% intl-ed share with ~unit
+// elasticity. Rationale for adding to nmk (not double-counting X): the io_bridge m_x CARVES OUT non-market VA,
+// so education-export VA is currently MISSING from yhat_au -- this fills it (verify: GDP-E reconciliation under
+// eps_q_us should improve/hold). DOMESTIC private health/education stays acyclical (literature: health/edu are
+// ACYCLICAL in developed economies, short-run income elasticity insignificant; AUSPAC's own beta_nmk=-0.045
+// t=-0.6). MONETARY BIT-IDENTICAL: yhat_us is exogenous to AU MP (AR(1) on eps_q_us). COVID-type border shocks
+// enter via eps_nmk. CALIBRATED (could be estimated on DFAT/ABS intl-education-export vs education-VA data).
+beta_nmk_xed = 0.08;
 // ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding. AUSPAC's yhat_dom (au_pac.mod) OMITS
 // changes-in-inventories; ECB-MC (wp3119) carries a stock/output-ratio ECM (ecb_mc_equations.txt:458).
 // AU adaptation: iv_gap = cyclical changes-in-inventories/GDP rate (pp), a mean-reverting AR(1) with a
@@ -2124,7 +2138,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Belief law gains the SAME leg (yhat_us is in the companion; aux mods + b_q_m_gap synced).
 	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + psi_qm_wd * yhat_us(-1) + eps_q_m;
 	[blockname='',name='yhat_nmk_gap']
-	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + eps_nmk;   // P4: realized non-market gap, pure AR(1) (rho_nmk=0.2134, acyclical) matching the belief. NO G argument BY DESIGN: own-production G moves non-market POTENTIAL (dln_y_star_nmk, theta_g_nmk — audit H2 2026-06-10), not the gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
+	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + eps_nmk;   // P4: realized non-market gap. + beta_nmk_xed*yhat_us (2026-06-14) = the INTERNATIONAL-EDUCATION channel: the cyclical/market slice (intl ed ~8% of nmk VA, a foreign-demand-driven services export) makes the education INDUSTRY VA move with world demand, not stay flat. Domestic public+private health/edu stay ACYCLICAL (no domestic-cycle argument; literature + AUSPAC's own beta_nmk=0). G own-production moves POTENTIAL (theta_g_nmk), not this gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
 	[blockname='',name='yhat_dw_gap']
 	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + eps_q_dw;   // P4.3a: realized dwelling util gap (rho_dw=0.945; NB psi_dw=0.0 LIVE — P4.5 fallback zeroed the estimated 0.0119; comment fixed 2026-06-11 audit L10). Matching belief AR(1) in aux.
 
