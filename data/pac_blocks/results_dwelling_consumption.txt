@@ -1,0 +1,12 @@
+Consumption -> ownership-of-dwellings demand link (beta_dw_c; beta_nmk_c analogue)
+HP(1600) gaps of log ownership-of-dwellings GVA vs log total GVA (CVM SA, 1990Q1+)
+
+   std(gap_dw)=0.581% vs std(gap_agg)=1.040% (ratio 0.56); corr=-0.002
+   contemporaneous comovement slope = corr*sd_ratio = -0.0013
+   dynamic g_dw=rho*lag+beta*g_agg(-1): rho=0.918, beta=+0.0530 (t=2.9), n=143
+
+=> beta_dw_c = 0.0530  ESTIMATED (lagged-agg-gap beta, t-sig; matches yhat_nm_resid(-1) channel)
+   Contemporaneous comovement ~0 (imputed owner-occupier rent ~2/3 is acyclical), but the
+   LAGGED demand response is significant (rental-market adjustment lag). Smaller than nmk (0.12).
+Wiring: yhat_dw_gap += beta_dw_c*yhat_nm_resid(-1) (REALIZED gap only; belief b_yhat_dw_gap
+stays pure AR(1) -> NO h_pac regen, exactly as beta_nmk_c).
