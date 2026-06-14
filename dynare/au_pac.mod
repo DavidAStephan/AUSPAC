@@ -152,6 +152,7 @@ var
 	yhat_nmk_gap
 	yhat_dw_gap
 	yhat_E
+	ln_Q_E
 	sd_gap
 	dln_Q_nm_dem
 	ln_Q_nm_dem
@@ -538,6 +539,7 @@ parameters
 	kappa_mqc
 	rho_abs
 	theta_dem
+	theta_E
 	delta
 	delta_k
 	g_nom
@@ -1216,6 +1218,11 @@ rho_abs = 0.90;
 // realized gap becomes properly stationary (was near-unit-root AR 0.9975 from the trend-shock leak). Small =>
 // mostly bites the permanent wedge; modest cyclical re-muting. Tuned below.
 theta_dem = 0.05;
+// GDP-E reconciliation EC speed (2026-06-14): ln_Q_E (expenditure level) error-corrects to ln_Q
+// (production level) so the GDP-E-vs-GDP-P statistical discrepancy sd_gap is STATIONARY + bounded
+// (as in ABS data), instead of the gross-vs-VA-content import wedge accumulating into an I(1) drift.
+// REPORT-ONLY (ln_Q_E feeds only yhat_E/sd_gap) so live IRFs are bit-identical regardless of theta_E.
+theta_E = 0.10;
 gamma_x =  0.4;     // calibrated (wp1044): AU can't identify RER elasticity (US-GDP-coint -23.8 wrong-signed)
 // Imports OLS: N=103, R²=0.64 (assigned to non-energy block, 95% of imports)
 b0_m   =  0.1580;   // ECM speed (AU OLS; wp1044 0.06) — kept for legacy uses
@@ -3122,16 +3129,33 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// since yhat_au reads yhat_nm_resid, not yhat_nm). Optional roadmap: re-test psi_iv on final-sales regressor.
 	[blockname='',name='iv_gap']
 	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
+	// === GDP-E (expenditure approach), REBUILT 2026-06-14 to RECONCILE with GDP-P (yhat_au) ===========
+	// The pre-2026-06-14 yhat_E was the LEGACY pre-F2-flip accumulator yhat_E(-1)+yhat_dom: a level-deviation-
+	// from-fixed-trend that did NOT subtract potential and used the MARKET-only govt weight ((1-w_nm_g)*w_g),
+	// so it diverged ~4x from the production gap under a monetary shock (the audit found the wedge was ~72%
+	// the gap-vs-level / potential-subtraction distinction + ~27% a weight/import-netting inconsistency). It is
+	// now built as a PROPER output GAP: a FULL-COVERAGE, import-netted expenditure-GDP LEVEL minus the SAME
+	// aggregate potential ln_QN that GDP-P uses -> GDP-E reconciles with GDP-P up to a small STATIONARY
+	// statistical discrepancy sd_gap. REPORT-ONLY (feeds only sd_gap; live IRFs bit-identical). NB ln_Q_E uses
+	// the FULL govt weight w_g (govt final consumption is full on the expenditure side; the market/non-market
+	// VA split is a PRODUCTION-side concept), unlike the belief-only yhat_dom which keeps (1-w_nm_g)*w_g.
+	[blockname='',name='ln_Q_E']
+	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to the production
+	// level ln_Q (the statistical discrepancy is stationary, like the ABS one; report-only -> bit-identical).
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));
 	[blockname='',name='yhat_E']
-	// yhat_E = expenditure (GDP-E) output gap. Stockbuilding now enters via yhat_dom (B1-PROMOTE), so the
-	// explicit iv term is removed here (no double-count). yhat_E stays a reporting accumulator (feeds sd_gap).
-	yhat_E = yhat_E(-1) + yhat_dom;
+	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
 	[blockname='',name='sd_gap']
-	// CAVEAT (ECB-MC audit 2026-06-14): sd_gap is NOT a clean statistical-discrepancy (ECB-MC closes that via the
-	// IVN nominal residual + res_DE_YER). Post-flip it differences yhat_E (the OLD single-weight, import-netted,
-	// iv-inclusive expenditure accumulator) against yhat_au (the double-weight w_i*m_i residual gap + supply gaps),
-	// so it conflates weight-base, import/inventory netting, persistence AND the genuine GDP-E-vs-GDP-P wedge.
-	// Use as a bounded diagnostic only; do NOT quote it as THE statistical discrepancy.
+	// sd_gap = GDP-E gap minus GDP-P gap = the genuine STATISTICAL DISCREPANCY (post-rebuild 2026-06-14): both
+	// sides are now output GAPS vs the same potential ln_QN, EC-anchored so the discrepancy is STATIONARY.
+	// SMALL + reconciling under DEMAND/MONETARY shocks (eps_i: GDP-E -0.21 vs GDP-P -0.15, corr 0.99 over 200q;
+	// eps_g/eps_c/eps_wdr aligned). ⚠ But LARGE + WRONG-SIGNED under COMMODITY/TRADE shocks (eps_pcom: GDP-E
+	// -1.48 vs GDP-P +0.47; eps_q_us opposite-signed). This is a REAL expenditure-vs-production inconsistency
+	// in the TRADE block, NOT a measurement artifact: the gross -w_m*(dln_m) import leg OVER-subtracts the
+	// commodity-boom import surge (mining-capex imports that should net against investment, + appreciation-
+	// driven consumer imports), so gross expenditure falls while VA production rises. The IO-VA-content
+	// headline yhat_au nets this correctly; the gross GDP-E does not. FLAGGED for a separate trade-block
+	// consistency fix (import response vs mining-capex/VA content). REPORT-ONLY (no feedback -> BK/IRFs intact).
 	sd_gap = yhat_E - yhat_au;
 	// ============================ F2 MARKET-DEMAND RESIDUAL GAP (LIVE post-flip) ============================
 	// NB post-F2-flip (4461291) this block is LIVE: yhat_nm_resid below FEEDS yhat_au (:2035), hence headline
@@ -3608,8 +3632,9 @@ steady_state_model;
     q_m_gap        = 0;
     yhat_nmk_gap   = 0;
     yhat_dw_gap    = 0;
-    yhat_E         = 0;       // P3.7 #7 demand-side (expenditure) gap accumulator (diagnostic)
-    sd_gap         = 0;       // P3.7 #7 GDP-E minus GDP-P discrepancy (diagnostic)
+    yhat_E         = 0;       // GDP-E output gap = ln_Q_E - ln_QN (rebuilt 2026-06-14, reconciles with GDP-P)
+    ln_Q_E         = 0;       // GDP-E (expenditure) de-drifted level accumulator (diagnostic)
+    sd_gap         = 0;       // GDP-E minus GDP-P statistical discrepancy (diagnostic)
     dln_Q_nm_dem   = 0;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
     ln_Q_nm_dem    = 0;       // F2 scaffold: de-drifted market-demand GDP level (SS=0)
     yhat_nm_resid  = 0;       // F2 scaffold: market residual gap (SS=0)
@@ -4121,4 +4146,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
