@@ -154,6 +154,9 @@ var
 	yhat_E
 	ln_Q_E
 	sd_gap
+	// ECB-MC bottom-up rebuild scaffold (P0a): the FREE Divisia GDP primitive + residual-identity gap
+	ln_Q_div
+	yhat_div
 	dln_Q_nm_dem
 	ln_Q_nm_dem
 	yhat_nm_resid
@@ -3231,6 +3234,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
+	// === ECB-MC BOTTOM-UP DIVISIA REBUILD SCAFFOLD (P0a, 2026-06-14) — the Phase-5 TARGET object, report-only ===
+	// ln_Q_div = the FREE bottom-up Divisia GDP primitive: the SAME full-coverage import-netted de-drifted Divisia
+	// as ln_Q_E (:3231) but WITHOUT the -theta_E EC anchor to ln_Q. yhat_div = ln_Q_div - ln_QN is the PURE
+	// residual-identity gap = 100*(GDP - potential) the ECB-MC end-state uses (GDP primitive, gap derived, no
+	// rho_ynm, no sd_gap). REPORT-ONLY (feeds NOTHING live) => provably bit-identical; adds one I(1) accumulator.
+	// PURPOSE: its reversion vs yhat_E (which the theta_E EC anchors to production GDP) is the Phase-5 FEASIBILITY
+	// TEST — does bottom-up demand-GDP cointegrate with potential WITHOUT the EC crutch? (diag_rebuild_state.m).
+	[blockname='',name='ln_Q_div']
+	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1));
+	[blockname='',name='yhat_div']
+	yhat_div = ln_Q_div - ln_QN;
 	[blockname='',name='sd_gap']
 	// sd_gap = GDP-E gap minus GDP-P gap = the genuine STATISTICAL DISCREPANCY (rebuilt 2026-06-14): both sides
 	// are output GAPS vs the same potential ln_QN, EC-anchored so the discrepancy is STATIONARY. SMALL +
@@ -3720,6 +3734,8 @@ steady_state_model;
     yhat_E         = 0;       // GDP-E output gap = ln_Q_E - ln_QN (rebuilt 2026-06-14, reconciles with GDP-P)
     ln_Q_E         = 0;       // GDP-E (expenditure) de-drifted level accumulator (diagnostic)
     sd_gap         = 0;       // GDP-E minus GDP-P statistical discrepancy (diagnostic)
+    ln_Q_div       = 0;       // P0a: free bottom-up Divisia GDP primitive (report-only, SS=0)
+    yhat_div       = 0;       // P0a: pure residual-identity gap ln_Q_div - ln_QN (report-only)
     dln_Q_nm_dem   = 0;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
     ln_Q_nm_dem    = 0;       // F2 scaffold: de-drifted market-demand GDP level (SS=0)
     yhat_nm_resid  = 0;       // F2 scaffold: market residual gap (SS=0)
