@@ -1293,6 +1293,10 @@ w_x = 0.25;
 w_m = 0.23;
 // F2 market-VA-content coefficients (data/io_bridge_coefficients.csv; B=V_hat(I-A)^-1, non-market carved out).
 // Used by the F2 market-demand residual scaffold (dln_Q_nm_dem). Closure: Sum m_i*w_i = 0.6042 ~= w_qn_nm.
+// ★ COMMENT-TRAP (identity audit 2026-06-14): this closure (Sum w_i*m_i == w_qn_nm) is LOAD-BEARING for the
+// GDP-P=GDP-E reconciliation -- yhat_nm_resid (:3155) subtracts w_qn_nm*ln_QN_nm from the m_i-weighted demand
+// (ln_Q_nm_dem), so if io_bridge is ever RE-ESTIMATED, RE-PIN w_qn_nm (or re-derive these m_i) so the two stay
+// equal, else yhat_nm_resid acquires a microscopic non-zero deterministic SS. Current wedge -0.000116 (immaterial).
 m_c  = 0.558399;
 m_ib = 0.679701;
 m_ih = 0.679701;
