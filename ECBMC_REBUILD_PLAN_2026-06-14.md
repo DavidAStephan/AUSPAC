@@ -55,13 +55,26 @@ of it; the `theta_E` EC masks the last +0.012%). **This is the concrete, quantif
 | Sketch P1 | govt level-EC (`b0_g`, `ln_G` live) | **DONE** | — | eps_g reverts |
 | Sketch P2 | export/foreign-trend (`kappa_xq`) | **~85%** | low | eps_wdr +0.085→+0.012 |
 | R2 | potential exogenous-trend | **DONE** | — | lambda_hyst=0 |
-| **Phase 3** | policy rule (`alpha_i`~1.04) + bound SR/belief gap-loadings → spectral radius < 1 | **TODO** | **HIGH** | `diag_eig_mode`: every behavioural mode < 1; check_bk full |
+| **Phase 3** | policy rule + bound SR/belief gap-loadings → spectral radius < 1 | **DONE (resolved)** | — | `diag_phase3_spectral.m` + `diag_taylor_ab.m` |
 | Phase 4 | trade+NFA atomic refactor | **TODO (optional)** | high | only if `kappa_nfa>0` SFC closure wanted; else keep report-only |
 | Phase 5 | flip `ln_Q` to Divisia primitive; `yhat_au=100·(ln_Q−ln_QN)`; retire `rho_ynm`/`sd_gap`; regen h_pac | **TODO** | **HIGH** | full check_bk NONMON=1; monetary stationary in band; no behavioural mode at 1 |
 
-**Critical sequencing:** Phase 3 is the REAL blocking prerequisite and MUST precede Phase 5. The resonance was
-EC-defused (`theta_dem`), not structurally eliminated; `diag_eig_mode.m` has never been run post-F2 to confirm
-every behavioural mode is strictly < 1 once the `rho_ynm` damping comes off.
+**★ Phase 3 RESOLVED 2026-06-14 — the "real blocker" was already cleared by F2.** Two findings:
+1. **Spectral radius < 1 ALREADY** (`diag_phase3_spectral.m`): of the ~37 modes at |eig(T)|≈1, EVERY one is a
+   genuine I(1) accumulator (potential/capital levels, de-drift bookkeeping `c_gap`/`ib_gap`/`ih_gap`/`n_gap`,
+   `gov_debt_res`, `nfa_gdp`, price levels, the new `ln_Q_div`). NO behavioural gap (`yhat_au`, `yhat_nm_resid`,
+   `q_m_gap`, `i_gap`...) sits at |eig|≥0.995 — they all mean-revert. The relocated resonance (Risk R1) is NOT
+   present: F2 removed the `rho_ynm` damping AND the loop stayed bounded. So the "bound the gap-loadings" task is moot.
+2. **`alpha_i` strengthening is COUNTERPRODUCTIVE — REJECTED** (`diag_taylor_ab.m`, gated behind `@#if STRONG_TAYLOR`,
+   default off = bit-identical). Raising the live-rule inflation response 0.30→1.04 (Taylor principle) MUTES the
+   monetary IRF 25× (−0.3501% → −0.0140%): the strong systematic response offsets the `eps_i` impulse fast so the
+   gap barely moves. The sub-Taylor `alpha_i=0.30` is exactly what DELIVERS the suite-consistent gap; the plan's
+   premise (sub-Taylor → muting → strengthen) was backwards for IRF magnitude (it conflated determinacy with size).
+
+**Net:** the current model is ALREADY in the state Phase 3 was meant to achieve — stable, determinate,
+suite-consistent, spectral radius < 1 — WITHOUT the prescribed changes (which would break it). **Phase 5 is
+de-risked: the spectral-radius blocker is cleared.** Remaining Phase-5 risks reduce to: (Risk 2) the belief/realized
+h_pac regen at lowered `lambda_q`, and (P0a) the `eps_wdr` +0.012% cointegration leak.
 
 ---
 
@@ -81,10 +94,17 @@ every behavioural mode is strictly < 1 once the `rho_ynm` damping comes off.
 
 ---
 
-## Recommended next phase (next session)
+## Recommended next phase (next session) — Phase 5 (the flip), now de-risked
 
-**Phase 3 first** — run `diag_eig_mode.m` on the current post-F2 model to confirm/deny the spectral-radius
-condition (the load-bearing unknown), then strengthen the policy rule (`alpha_i`→~1.04, rescaled `beta_i`) and
-bound the SR/belief gap-loadings behind an `@#if` flag, gate via `diag_eig_mode` + check_bk. This de-risks the
-Phase-5 flip. The eps_wdr +0.012% leak (P0a) is a small, well-localised Phase-2-residual to close alongside.
-Do NOT attempt Phase 5 (the flip) until Phase 3 confirms spectral radius < 1.
+With Phase 3 resolved (spectral radius < 1 confirmed; `alpha_i` strengthening rejected), the remaining work is
+**Phase 5 + the two residual risks**, in order:
+1. **Close the `eps_wdr` +0.012% leak** (P0a finding) — strengthen `kappa_xq` slightly (or absorb the residual via
+   the tradables-potential leg) so the FREE Divisia `yhat_div` reverts for ALL shocks. Gate: `diag_rebuild_state.m`
+   eps_wdr → ~0. Low risk, well-localised.
+2. **Phase 5 belief regen prep** (Risk 2, the remaining real hazard): the Phase-5 flip re-points live readers from
+   the belief proxy `yhat_nm` to `yhat_nm_resid`; this needs an `h_pac` regen at a lowered `lambda_q` (~0.40) or it
+   hits the documented −1.405% overshoot (`6628a61`). Do the regen FIRST, behind `@#if`, gate, then flip.
+3. **Phase 5 the flip** — make `ln_Q = ln_Q(-1)+dln_Q` (the `ln_Q_div` scaffold promoted), `yhat_au=100·(ln_Q−ln_QN)`,
+   retire `rho_ynm`/`sd_gap`. Gate: full check_bk NONMON=1; monetary stationary in band; no behavioural mode at 1
+   (re-run `diag_phase3_spectral.m`).
+Phase 4 (trade+NFA) stays OPTIONAL/data-gated (only if `kappa_nfa>0` SFC closure is later wanted).

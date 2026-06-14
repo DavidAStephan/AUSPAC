@@ -30,6 +30,17 @@
 @#ifndef REGIME
 @#define REGIME = 0
 @#endif
+// Phase-3 A/B (ECB-MC rebuild, 2026-06-14): STRONG_TAYLOR=1 raises the LIVE policy rule's inflation
+// response alpha_i_live 0.3001 -> 1.04 (FR-BDF wp1044 Taylor-principle), live-rule ONLY (belief b_i_gap
+// keeps alpha_i=0.3001 so the frozen h_pac stay consistent -> no regen). Default 0 = BIT-IDENTICAL.
+// ★ VERDICT: REJECTED. The plan expected a stronger rule to be a Phase-5 stability prerequisite, but (a) the
+// spectral radius is ALREADY <1 (diag_phase3_spectral.m: no behavioural gap mode at |eig|=1), so no extra
+// crowd-out is needed, and (b) alpha_i=1.04 MUTES the monetary IRF 25x (-0.3501% -> -0.0140%, diag_taylor_ab.m):
+// the strong SYSTEMATIC inflation response offsets the eps_i impulse fast, so the gap barely moves. The
+// sub-Taylor alpha_i=0.30 is what DELIVERS the suite-consistent monetary gap. Flag retained for reproducibility.
+@#ifndef STRONG_TAYLOR
+@#define STRONG_TAYLOR = 0
+@#endif
 // Per-object expectation mode, DERIVED from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
 @#if REGIME == 0
@@ -354,6 +365,7 @@ parameters
 	a_yh_y
 	alpha_c_r
 	alpha_i
+	alpha_i_live
 	alpha_k
 	// --- Phase-0 (ll->dd levels conversion) balanced-growth trend rates, %/quarter. ---
 	// Declared+assigned but UNUSED by any equation in Phase 0 (BK-neutral scaffold).
@@ -983,6 +995,11 @@ rho_ynm = 0.30;   // PATH-B Stage-3 CORE: AR persistence of the non-mining outpu
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // FULL P0: belief-VAR rate persistence (shadow + pv_*), DECOUPLED from live policy rule 0.9576
 alpha_i = 0.3001;
+@#if STRONG_TAYLOR == 1
+alpha_i_live = 1.04;     // Phase-3 A/B: Taylor-principle live inflation response (FR-BDF wp1044 Table 3.2.1)
+@#else
+alpha_i_live = alpha_i;  // = 0.3001; default -> live rule bit-identical to production
+@#endif
 beta_i = 0.0837;
 lambda_q_us = 0.8057;
 lambda_pi_us = 0.6529;
@@ -2202,7 +2219,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// if the rule is ever recalibrated. Related open question (scale finding, DEEP_AUDIT addendum):
 	// beta_i=0.0837 multiplies yhat_au whose working scale is ~100x smaller than pi_au_gap's,
 	// making the effective output response ~nil.
-	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i * pi_au_gap(-1) + beta_i * yhat_au(-1)) + eps_i;
+	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) + beta_i * yhat_au(-1)) + eps_i;   // alpha_i_live = alpha_i (0.3001) by default; STRONG_TAYLOR=1 -> 1.04 (Phase-3 A/B, live rule only)
 
 	// Phase L2.A architectural fix (2026-05-28): pi_au is now defined as a
 	// structural aggregate of food/energy/core deflator components per
