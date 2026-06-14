@@ -2145,7 +2145,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// housing inv mortgage channel, consumption pv_r_lh_gap channel, trade
 	// real-exchange-rate channel) and aggregates into yhat_dom via the GDP
 	// identity at line ~1428.
-	yhat_au = w_qn_m * q_m_gap + yhat_nm_resid + w_qn_nmk * yhat_nmk_gap + w_qn_dw * yhat_dw_gap + iv_gap;   // F2-FULL FLIP: market term = the un-damped residual gap (was w_qn_nm*yhat_nm, the damped accumulator -> now belief-only proxy). +iv_gap (2026-06-14, audit G8): re-adds the INVENTORIES channel the flip orphaned -- yhat_nm_resid is built from FINAL demand (C+I+G+X-M) so it omits stockbuilding (production-minus-final-sales); iv_gap is the stockbuilding LEVEL contribution (= the telescoped (iv_gap-iv_gap(-1)) the old yhat_E carried). SS=0; ~market-sector so no double-count; weak procyclical accelerator psi_iv=0.0228.
+	// ★ PHASE 5' (cosmetic re-expression, 2026-06-14): the output gap is now the ECB-MC RESIDUAL IDENTITY
+	// yhat_au = GDP - potential, DERIVED from the bottom-up GDP primitive ln_Q (:2581). This is the ECB-MC causal
+	// direction (GDP primitive -> gap residual) vs the prior AUSPAC form (gap 4-sector identity -> GDP derived).
+	// ~BIT-IDENTICAL: ln_Q = ln_QN_recon + (the prior 4-sector gap), so yhat_au differs from the prior
+	// w_qn_m*q_m_gap + yhat_nm_resid + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap + iv_gap ONLY by the
+	// ln_QN_recon-ln_QN accumulation residual (~1e-13, below all gate thresholds). The 4-sector decomposition is
+	// now READABLE in ln_Q's equation (:2581). sd_gap (the gross-vs-VA wedge) is UNCHANGED -- the flip is cosmetic.
+	yhat_au = ln_Q - ln_QN;
 
 	// PHASE 1b (industry split): yhat_au is REDEFINED above from a backward accumulator to a
 	// contemporaneous FOUR-way weighted identity of the sector output gaps. The non-mining
@@ -2578,7 +2585,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_QN_recon = w_qn_m * ln_QN_m + w_qn_nm * ln_QN_nm + w_qn_nmk * ln_QN_nmk + w_qn_dw * ln_QN_dw;
 
 	[blockname='',name='ln_Q']
-	ln_Q =  ln_QN + yhat_au;
+	// ★ PHASE 5' (2026-06-14): GDP is now the ECB-MC PRIMITIVE — built BOTTOM-UP as the explicit sum of the four
+	// sector VA contributions + inventories, NOT derived as potential+gap. mining (w_qn_m*ln_Q_m) + market
+	// [w_qn_nm*ln_QN_nm + yhat_nm_resid, the un-damped demand residual = market potential + its gap contribution]
+	// + non-market (w_qn_nmk*ln_Q_nmk) + dwellings (w_qn_dw*ln_Q_dw) + inventories (iv_gap, the stockbuilding level
+	// contribution that final-demand omits). == ln_QN_recon + the prior 4-sector gap => ~bit-identical (1e-13). The
+	// gap yhat_au = ln_Q - ln_QN (:2148) is now the residual. This is the ECB-MC-recognisable form: GDP = Σ sector
+	// VAs, gap = GDP - potential. sd_gap (gross-vs-VA wedge) unchanged; supply sectors carried (NOT a pure-Divisia flip).
+	ln_Q = w_qn_m * ln_Q_m + w_qn_nm * ln_QN_nm + yhat_nm_resid + w_qn_nmk * ln_Q_nmk + w_qn_dw * ln_Q_dw + iv_gap;
 
 	[blockname='',name='ln_C_star']
 	ln_C_star =  ln_C_star(-1) + dln_c_star_bar;

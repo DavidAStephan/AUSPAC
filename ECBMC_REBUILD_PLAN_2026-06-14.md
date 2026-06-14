@@ -58,7 +58,7 @@ of it; the `theta_E` EC masks the last +0.012%). **This is the concrete, quantif
 | **Phase 3** | policy rule + bound SR/belief gap-loadings → spectral radius < 1 | **DONE (resolved)** | — | `diag_phase3_spectral.m` + `diag_taylor_ab.m` |
 | Phase 4 | trade+NFA atomic refactor | **TODO (optional)** | high | only if `kappa_nfa>0` SFC closure wanted; else keep report-only |
 | Phase 5 | flip `ln_Q` to a PURE expenditure-Divisia residual | **OBSOLETE — inappropriate** | — | `diag` flip-map: yhat_div ≠ yhat_au for ALL shocks |
-| Phase 5' | (optional cosmetic) re-express GDP as the explicit bottom-up SUM of sector VAs (market-Divisia + supply VAs) | **OPTIONAL** | low | ~bit-identical to current yhat_au; does NOT remove sd_gap |
+| Phase 5' | re-express GDP as the explicit bottom-up SUM of sector VAs; gap = ln_Q − ln_QN residual identity | **DONE** | low | ~bit-identical (1e-13); gates PASS; sd_gap unchanged |
 
 **★ Phase 3 RESOLVED 2026-06-14 — the "real blocker" was already cleared by F2.** Two findings:
 1. **Spectral radius < 1 ALREADY** (`diag_phase3_spectral.m`): of the ~37 modes at |eig(T)|≈1, EVERY one is a
