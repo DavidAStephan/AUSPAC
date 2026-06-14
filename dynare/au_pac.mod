@@ -2523,8 +2523,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='hd_gap']
 	hd_gap = rho_hd * hd_gap(-1) + (dln_pop_bar - dln_k_dw);
 	// [B] Production of Rent (PEER-A cre=xrcre*kdw(-1)): dwelling-services potential ~ lagged dwelling capital. h_dw=1.
+	// AUDIT 2026-06-14: dropped the +dln_tfp term (was copied from the mining/market capacity laws). Ownership of
+	// dwellings produces housing SERVICES whose volume depends on the dwelling STOCK only — a house delivers the same
+	// shelter regardless of economy-wide TFP — so the canonical PEER-A Production-of-Rent is capital-only (cre=xrcre*kdw).
+	// dln_tfp is PURELY exogenous (only eps_tfp_LR drives ln_tfp; no endogenous/expectational feedback), so this is
+	// BIT-IDENTICAL under monetary/demand/commodity shocks (dln_tfp==0 there); it changes ONLY the permanent-TFP IRF.
 	[blockname='',name='dln_y_star_dw_rep']
-	dln_y_star_dw_rep = kappa_qh * (dln_k_dw(-1) + dln_tfp);
+	dln_y_star_dw_rep = kappa_qh * dln_k_dw(-1);
 	// [D] rent / dwelling-services VA deflator (AR(1), deviation space SS=0; HFCE rent CP/CVM persistence).
 	[blockname='',name='pi_Q_dw']
 	// T1.4 (roadmap 2026-06-11, G4): STRUCTURALIZED — was a dead-end AR(1) satellite
