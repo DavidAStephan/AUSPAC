@@ -1,0 +1,12 @@
+Public-capital -> non-market-capacity channel (Fix B / b-full, workplan 2026-06-14)
+ABS 5204 public-services industries: Public admin&safety + Education + Health care
+delta_k_g = CFC/K ; kappa_qk_g = CFC/(COE+CFC) (capital cost share = at-cost output elasticity)
+
+   window = 2021-2025 (trailing 5-yr avg)
+   CFC/K (annual depreciation)   = 0.0491 /yr  -> delta_k_g = 0.01229 /q
+   CFC/(COE+CFC) (capital share) = 0.1079      -> kappa_qk_g = 0.1079
+
+=> delta_k_g = 0.01229 CALIBRATED (data ratio; public-services CFC/K, ~4.9%/yr)
+   kappa_qk_g = 0.1079 CALIBRATED (data ratio; at-cost capital share, no public user-cost FOC)
+Wiring: new dln_k_g PIM (driver = dln_g-g_g, public investment a fixed slice of G);
+ln_K_g reporting leaf; dln_y_star_nmk += kappa_qk_g*dln_k_g(-1) (slow public-capacity hump).

@@ -179,6 +179,9 @@ var
 	ln_Q_nmk
 	dln_Q_nmk
 	ln_N_nmk
+	// b-full (Fix B, workplan 2026-06-14): public capital -> public-services capacity
+	dln_k_g
+	ln_K_g
 	// dwellings quasi-industry (Milestone-A / D1): PEER-A Production-of-Rent capacity ratchet
 	dln_k_dw
 	ln_K_dw
@@ -389,6 +392,8 @@ parameters
 	b3_ibm
 	delta_k_m
 	kappa_qk_m
+	delta_k_g
+	kappa_qk_g
 	w_ttb4
 	w_ttb5
 	w_ttb6
@@ -1378,6 +1383,15 @@ kappa_qk_m  = 0.51;     // mining capacity: OUTPUT ELASTICITY w.r.t. reproducibl
                         // form kK=0.33. Income-share cross-check: PEER-A lumps resource rent into ck (~0.84) but the
                         // elasticity of REPRODUCIBLE capital (= what dln_k_m measures) net of rent is ~0.42-0.59
                         // (PEER-B fixed-factor share) — the estimate 0.51 sits squarely there. => kappa_qk_m=0.51.
+// b-full (Fix B, GOVT_NONMARKET_WORKPLAN_2026-06-14): PUBLIC-CAPITAL -> public-services CAPACITY.
+// Public GFCF (~5% of GDP, B.0 finding: missing from the expenditure identity — w_g=0.24 is GFCE-only) is
+// proxied as a fixed slice of govt spending, so dln(I_g) ~= dln(G): the PIM dln_k_g is driven by (dln_g-g_g),
+// and a capacity term kappa_qk_g*dln_k_g(-1) feeds non-market POTENTIAL (dln_y_star_nmk). At cost — output ==
+// COE+CFC — so the capital COST SHARE is the production-fn output elasticity (no public user-cost FOC; cf.
+// project_industry_identity_audit gap row [2]). Both data-grounded from ABS 5204 public-services industries
+// (pubadm+edu+health), data/pac_blocks/estimate_public_capital.m, 2021-25 5yr-avg:
+delta_k_g   = 0.01229;  // public-services capital depreciation = CFC/K (~4.9%/yr; vs aggregate delta_k=0.0134)
+kappa_qk_g  = 0.1079;   // public-capital output elasticity = capital cost share CFC/(COE+CFC) (at-cost, no FOC)
 // T1.1 (roadmap 2026-06-11, G5): distributed TIME-TO-BUILD replacing the single calibrated h_m=4 lag.
 // w_ttbJ = weight on dln_k_m(-J), Sum_j=4..16 w_j = 1 exactly (timing-only: kappa_qk_m unchanged, so the
 // cumulative capacity response to a capital path is identical — only its profile shifts). Estimated gamma
@@ -2392,7 +2406,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// +2.04%/yr NDIS-era 2018+, estimate_nmk_trend.m) was unrepresentable: potential rode g_y
 	// + the G term only. rho_nt=0.95 CALIBRATED (HP-trend AR is unidentified); sigma_nt
 	// matched to the observed trend-differential std (0.0698pp/q -> /100 fraction).
-	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + nmk_trend + eps_y_nmk;   // BGP: +g_y (G+trend terms = 0 at SS)
+	// b-full (Fix B, 2026-06-14): + kappa_qk_g*dln_k_g(-1) = the PUBLIC-CAPITAL -> public-services CAPACITY
+	// channel (slow, persistent hump; public infrastructure raises public-services potential over time). At cost,
+	// no FOC. Distinct from the contemporaneous theta_g_nmk G-CONSUMPTION leg (current service flow). dln_k_g=0
+	// at SS so this term is 0 at SS. Reverts (dln_k_g mean-reverts; G reverts via b0_g) -> gap stays stationary.
+	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + kappa_qk_g * dln_k_g(-1) + nmk_trend + eps_y_nmk;   // BGP: +g_y (G+capital+trend terms = 0 at SS)
+	// b-full public-capital perpetual inventory + reporting leaf. Public investment proxied as a fixed slice of
+	// govt spending => driver (dln_g-g_g); PIM loading (delta_k_g+g_y/100) sets SS I/K (mirrors dln_k_m/dln_k_dw).
+	// dln_k_g = stable AR(1) (predetermined driver); ln_K_g = unit-root reporting accumulator (feeds nothing live).
+	[blockname='',name='dln_k_g']
+	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_g - g_g);
+	[blockname='',name='ln_K_g']
+	ln_K_g = ln_K_g(-1) + dln_k_g;
 	[blockname='',name='nmk_trend']
 	nmk_trend = rho_nt * nmk_trend(-1) + eps_nt;
 	[blockname='',name='ln_QN_g']
@@ -3711,6 +3736,8 @@ steady_state_model;
     ln_Q_nmk       = 0;
     dln_Q_nmk      = 0;
     ln_N_nmk       = 0;
+    dln_k_g        = 0;
+    ln_K_g         = 0;
     dln_k_dw          = 0;
     ln_K_dw           = 0;
     hd_gap            = 0;   // T1.3 housing demand pressure (both flows SS=0)
