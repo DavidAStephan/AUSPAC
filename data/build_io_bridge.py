@@ -3,15 +3,24 @@
 """
 build_io_bridge.py  -- AUSPAC industry-split Phase 0, spec NEXT_PROJECT_industry_split.md s3.3
 
-*** P3.7 audit #11 (2026-06-02) — WHICH OUTPUTS ARE ACTUALLY CONSUMED BY au_pac.mod ***
+*** P3.7 audit #11 (2026-06-02; UPDATED 2026-06-14) — WHICH OUTPUTS ARE CONSUMED BY au_pac.mod ***
 The final model uses the ADDITIVE-narrowing design (P3.6), NOT the renormalised VA-content
-bridge this script was written for. So the per-component VA-content routing weights
-w_nm_c / w_nm_ib / w_nm_ih / w_nm_g / w_nm_xnr / w_nm_m are ORPHANED — they are emitted to
-io_bridge_coefficients.csv but NOT referenced anywhere in dynare/au_pac.mod (grep confirms).
-Only w_x_res, eta_xm, w_qn_m/nm/nmk and w_pq_m/nm/nmk from this script are LIVE in the model.
-Do NOT re-wire the w_nm_* weights into yhat_dom without re-deriving the belief VAR: the
-renormalised (÷share) design they belong to broke Blanchard-Kahn (the ×1/share feedback
-amplification). Kept for reference/analysis only.
+bridge this script was originally written for. The per-component routing weights
+w_nm_c / w_nm_ib / w_nm_ih / w_nm_xnr / w_nm_m remain ORPHANED (emitted but not referenced).
+EXCEPTION: w_nm_g is now LIVE — the F2 flip (4461291) re-wired it into au_pac.mod (:1527) as the
+G->non-market routing share (theta_g_nmk = w_nm_g*w_g/w_qn_nmk). Do NOT re-wire the OTHER w_nm_*
+into yhat_dom without re-deriving the belief VAR (the renormalised ÷share design broke BK).
+m_c/m_ib/m_ih/m_g/m_x/m_xnr (F2 market-VA content), w_x_res, eta_xm, w_qn_*, w_pq_* are also LIVE.
+
+*** Fix A (GOVT_NONMARKET_WORKPLAN_2026-06-14): w_nm_g RE-DERIVED ***
+w_nm_g WAS nonmin_va_per_dollar([COL_G]) = 0.886118 = the non-MINING VA content of G (market
+non-mining + public services). The .mod consumed it as the NON-MARKET routing share, so it
+over-attributed G to non-market POTENTIAL (w_nm_g*w_g = 0.213 EXCEEDED the whole non-market
+weight w_qn_nmk=0.1849 — impossible, since govt own-production VA is a SUBSET of non-market VA,
+which also contains private health/education). It double-counted G's market non-mining VA (0.304),
+already carried by the market gap. FIXED below: w_nm_g = the PUBLIC-SERVICES VA content of G
+(excl dwellings, matching the model's w_qn_nmk) = 0.581727 -> theta_g_nmk = 0.755, GDP-P
+contribution 0.140 <= w_qn_nmk (constraint restored).
 
 SINGLE SOURCE OF TRUTH for the Input-Output value-added bridge (analysis; see the note above
 for which coefficients the model actually consumes)
@@ -355,6 +364,11 @@ NONMARKET_CODES = [
 nonmarket_idx = [codes.index(c) for c in NONMARKET_CODES]
 nonmarket_va = float(v[nonmarket_idx].sum())
 nonmarket_share = nonmarket_va / total_va
+# Fix A (2026-06-14): the model's non-market sector (au_pac.mod w_qn_nmk=0.1849) is PUBLIC
+# SERVICES ONLY -- ownership-of-dwellings is a SEPARATE w_qn_dw block. So the G->non-market
+# ROUTING coefficient w_nm_g must be the PUBLIC-SERVICES (excl dwellings) VA content of G.
+PUBSERV_CODES = [7501, 7601, 7701, 8010, 8110, 8210, 8401, 8601]  # excl dwellings 6700/6701
+pubserv_idx = [codes.index(c) for c in PUBSERV_CODES]
 
 w_qn_m = mining_va_share_direct
 w_qn_nmk = nonmarket_share
@@ -557,7 +571,15 @@ def mining_va_per_dollar(cols):
 w_nm_c = nonmin_va_per_dollar([COL_C])             # consumption -> non-mining VA content
 w_nm_ib = nonmin_va_per_dollar(COL_I)              # investment  -> non-mining VA content
 w_nm_ih = w_nm_ib                                  # housing investment ~ uses GFCF content
-w_nm_g = nonmin_va_per_dollar([COL_G])             # govt spend  -> ROUTE TO NON-MARKET branch
+# Fix A (GOVT_NONMARKET_WORKPLAN_2026-06-14): the NON-MARKET (public-services, excl dwellings) VA
+# content of G -- the slice of a govt $ that becomes public-services VA (the model's w_qn_nmk sector).
+# WAS nonmin_va_per_dollar([COL_G])=0.886118 (the non-MINING content = market 0.304 + pubserv 0.582
+# + dwell 0.0005), which over-attributed G to non-market potential. See the Fix A header note.
+def pubserv_va_per_dollar(cols):
+    f = fd_vector_multi(cols)
+    spend = float(f.sum())
+    return float(_bridge_apply(f)[pubserv_idx].sum()) / spend if spend else 0.0
+w_nm_g = pubserv_va_per_dollar([COL_G])            # = 0.581727 -> routes G to non-market POTENTIAL
 # Non-resource export VA content: full export column minus the mining (resource) rows
 fX = fd_vector(COL_X)
 fX_nonres = fX.copy()
@@ -623,7 +645,7 @@ with open(OUT_BRIDGE, "w") as f:
     f.write(f"w_nm_c,{w_nm_c:.6f},nominal_basic_price,non-mining-market VA content per $ of consumption\n")
     f.write(f"w_nm_ib,{w_nm_ib:.6f},nominal_basic_price,non-mining-market VA content per $ of business investment (GFCF)\n")
     f.write(f"w_nm_ih,{w_nm_ih:.6f},nominal_basic_price,non-mining-market VA content per $ of housing investment (=GFCF content)\n")
-    f.write(f"w_nm_g,{w_nm_g:.6f},nominal_basic_price,VA content per $ of government spend - ROUTE TO NON-MARKET branch (yhat_nonmarket)\n")
+    f.write(f"w_nm_g,{w_nm_g:.6f},nominal_basic_price,NON-MARKET (public-services excl dwellings) VA content per $ of govt spend - routes G to non-market POTENTIAL (theta_g_nmk); re-derived 2026-06-14 Fix A (was 0.886118=non-MINING content = over-attribution bug)\n")
     f.write(f"w_nm_xnr,{w_nm_xnr:.6f},nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports\n")
     f.write(f"w_nm_m,{w_nm_m:.6f},nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)\n")
     f.write(f"m_c,{m_c:.6f},nominal_basic_price,F2: MARKET-only VA content per $ of consumption (non-market carved out)\n")

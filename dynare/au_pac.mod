@@ -1309,7 +1309,9 @@ w_m = 0.23;
 m_c  = 0.558399;
 m_ib = 0.679701;
 m_ih = 0.679701;
-m_g  = 0.303879;   // I-O market-VA content of govt (NOT the additive routing (1-w_nm_g)=0.114)
+m_g  = 0.303879;   // I-O MARKET (non-mining-market) VA content of govt. Distinct from w_nm_g=0.5817 (the NON-MARKET
+                   // public-services VA content) and from (1-w_nm_g)=0.4183 (the belief-proxy routing). m_g+w_nm_g+
+                   // mining(0.006)+dwell(0.0005)+leak(0.108)=1 (the full I-O VA-content decomposition of a govt $).
 m_x  = 0.379963;   // total-export basis (resource carve already inside)
 m_xnr = 0.606266;
 sigma_ces = 0.5366;
@@ -1524,11 +1526,19 @@ beta_nmk_c = 0.12;
 // Wired REPORT-ONLY into yhat_E/sd_gap (live IRFs bit-identical; promotion into yhat_dom is gated).
 rho_iv      = 0.3278;   // inventory-rate gap persistence (AU OLS, t=4.68; AR(1)-only 0.350 t=5.45)
 psi_iv      = 0.0228;   // inventory accelerator: response to the output gap (AU OLS, t=0.78 insig; verbatim)
-w_nm_g      = 0.886118; // P4.3b G->non-market I-O VA-content routing share (io_bridge_coefficients.csv; routes against w_qn_nmk=0.1849)
+w_nm_g      = 0.581727; // G->non-market routing share = NON-MARKET (public-services excl dwellings) VA content
+                        // of G (io_bridge_coefficients.csv; B=V_hat(I-A)^-1, data/derive_w_nm_g.py). ★ COMMENT-TRAP:
+                        // keep SYNCED with io_bridge_coefficients.csv; HARD CONSTRAINT w_nm_g*w_g <= w_qn_nmk (govt
+                        // own-production VA is a SUBSET of the non-market industry, which also has private health/edu).
+                        // FIX A (GOVT_NONMARKET_WORKPLAN_2026-06-14): was 0.886118 = the non-MINING VA content of G
+                        // (market 0.304 + pubserv 0.582 + dwell 0.0005), which over-attributed G to non-market POTENTIAL
+                        // (w_nm_g*w_g = 0.213 > w_qn_nmk=0.1849, impossible) by double-counting G's MARKET non-mining VA
+                        // (already carried by the market gap). The I-O re-derivation (=0.582) also reconciles eps_g
+                        // GDP-P<->GDP-E (ln_Q_E nets G's import leakage, so 1-leak_g-m_g = 0.588 ~= 0.582).
 theta_g_nmk = w_nm_g * w_g / w_qn_nmk;   // AUDIT H2 (2026-06-10): own-production G -> non-market VA growth
-                                         // loading (= 1.1502): converts pp-of-G growth into pp-of-non-market-VA
-                                         // growth so the GDP-P contribution w_qn_nmk*theta = w_nm_g*w_g exactly
-                                         // restores the slice yhat_dom routes out of market demand.
+                                         // loading (= 0.7551 post-Fix-A; was 1.1502): converts pp-of-G growth into
+                                         // pp-of-non-market-VA growth so the GDP-P contribution w_qn_nmk*theta = w_nm_g*w_g
+                                         // (=0.1396) exactly; restores the public-services slice yhat_dom routes out of market demand.
 dep_m       = 0.0;      // T0.8: resource-depletion scenario wedge on mining capacity growth (%/q; default 0)
 chi_cit_gdp = 0.011;    // T0.1 (G1): company-tax resource windfall, pp-of-GDP per pp commodity gap.
                         // = 0.24 CIT-revenue elasticity to the matched AR(0.60) commodity accumulator
@@ -2369,13 +2379,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_au - yhat_au(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance. // F2 P2: +kappa_xq*(dln_wdr-g_world) = export-capacity channel; accumulates kappa_xq*ln_wdr into ln_QN_nm so a permanent world-demand boom raises market potential (cointegrates yhat_nm_resid). Zero under eps_i (ln_wdr is MP-exogenous) => monetary bit-identical.
 	[blockname='',name='dln_y_star_nmk']
 	// AUDIT H2 (2026-06-10): government OWN-PRODUCTION leg of the fiscal I-O routing. The
-	// 2026-06-09 routing removed w_nm_g (88.6%) of G from MARKET demand (correct — own-production
-	// opens no market gap) but never landed it anywhere: GDP lost 88.6% of G and the effective
-	// expenditure weights summed to 0.787. Non-market output is measured at cost (output ==
-	// inputs == potential), so own-production G raises non-market ACTUAL AND POTENTIAL VA
-	// one-for-one with NO gap: theta_g_nmk = w_nm_g*w_g/w_qn_nmk converts pp-of-G growth into
-	// pp-of-non-market-VA growth; the GDP-P contribution is w_qn_nmk*theta_g_nmk = w_nm_g*w_g
-	// — exactly the slice yhat_dom routes out. yhat_nmk_gap stays a pure AR (no G argument).
+	// 2026-06-09 routing removed the I-O VA-content slice of G from MARKET demand (correct — own-
+	// production opens no market gap) and lands it here in non-market POTENTIAL. Non-market output is
+	// measured at cost (output == inputs == potential), so own-production G raises non-market ACTUAL
+	// AND POTENTIAL VA one-for-one with NO gap: theta_g_nmk = w_nm_g*w_g/w_qn_nmk converts pp-of-G
+	// growth into pp-of-non-market-VA growth; the GDP-P contribution is w_qn_nmk*theta_g_nmk = w_nm_g*w_g.
+	// FIX A (2026-06-14): w_nm_g = the NON-MARKET (public-services) VA content of G = 0.5817 (was wrongly
+	// the non-MINING content 0.886, which over-attributed by routing G's MARKET non-mining VA — already in
+	// the market gap — into non-market potential too). yhat_nmk_gap stays a pure AR (no G argument).
 	// T1.7 (roadmap 2026-06-11, G6): + nmk_trend — the NDIS/care-economy trend leaf. The O+P+Q
 	// employment-share surge (25%->31%; trend growth differential +0.94%/yr full-sample,
 	// +2.04%/yr NDIS-era 2018+, estimate_nmk_trend.m) was unrepresentable: potential rode g_y
@@ -3126,22 +3137,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// inventory accelerator on yhat_au(-1) enters the cycle. yhat_E reverts to yhat_E(-1)+yhat_dom (no
 	// double-count). The accelerator is one-period-lagged (no contemporaneous loop) and small -> BK-safe.
 	[blockname='',name='yhat_dom']
-	// FISCAL I-O ROUTING (2026-06-09): only the MARKET-input share of govt spending (1-w_nm_g=11.4%) drives the
-	// non-mining-MARKET output gap. The 88.6% (w_nm_g, I-O VA-content share) is govt OWN-PRODUCTION (non-market GVA,
-	// measured at cost => output==potential => ~no gap), so it must NOT open a market demand gap. This removes the
-	// spurious ~10x fiscal multiplier (G was being treated as full market demand). Re-enables the dropped P4.3b
-	// I-O routing, now BK-safe post-path-B (the free accumulator that broke BK at P3.6 R3 is gone). b_G :2677 untouched.
-	// AUDIT H2 (2026-06-10): the routed-out 88.6% now LANDS in non-market POTENTIAL (dln_y_star_nmk,
-	// theta_g_nmk = w_nm_g*w_g/w_qn_nmk) — before this fix it landed nowhere and the effective expenditure
-	// weights summed to 0.787 (G was ~output-inert: long-run GDP +0.03% for a +6.7% permanent G expansion).
-	// The full identity is restored as: market slice here (gap) + own-production slice in GDP-P (level, no
-	// gap). The iad G debit stays on FULL G (w_iad_ne_g=0.106 is wp1044's TOTAL-G import content; the I-O
-	// bridge decomposition VA-content 0.886 + import-content ~0.106 ~= 1 — consistent total-content bases).
-	// GOVT 3-WEIGHT RECONCILIATION (ECB-MC audit 2026-06-14): government enters three aggregates at THREE
-	// different weights, each a distinct (defensible) concept: (i) (1-w_nm_g)*w_g = 0.0273 HERE in yhat_dom (the
-	// market-input share of G); (ii) m_g*w_g = 0.0729 in the F2 demand dln_Q_nm_dem (I-O market-VA content of G);
-	// (iii) w_g = 0.24 full expenditure share. They differ ~2.67x and are NOT interchangeable -- any future edit
-	// that swaps one for another would silently jump the fiscal multiplier ~2.67x. Keep them reconciled.
+	// FISCAL I-O ROUTING (2026-06-09; w_nm_g re-derived 2026-06-14): the NON-OWN-PRODUCTION share of govt spending
+	// (1-w_nm_g=41.8%) drives the belief-proxy non-mining-MARKET output gap. The OWN-PRODUCTION share (w_nm_g=58.2%,
+	// the non-MARKET public-services VA content of G) is measured at cost => output==potential => ~no gap, so it
+	// must NOT open a market demand gap. This removed the spurious ~10x fiscal multiplier (G was being treated as
+	// full market demand). BK-safe post-path-B (the free accumulator that broke BK at P3.6 R3 is gone). b_G untouched.
+	// AUDIT H2 (2026-06-10): the routed-out own-production share LANDS in non-market POTENTIAL (dln_y_star_nmk,
+	// theta_g_nmk = w_nm_g*w_g/w_qn_nmk) — before that it landed nowhere and the effective expenditure weights
+	// summed to <1 (G was ~output-inert). The full identity: market slice here (gap) + own-production slice in
+	// GDP-P (level, no gap). The iad G debit stays on FULL G (w_iad_ne_g=0.106 = wp1044's TOTAL-G import content;
+	// independent of w_nm_g — the I-O facts: non-mining VA 0.886 + import/tax ~0.106 + mining 0.006 ~= 1).
+	// GOVT 3-WEIGHT RECONCILIATION (ECB-MC audit 2026-06-14; UPDATED post-Fix-A): government enters three aggregates
+	// at THREE distinct (defensible) weights: (i) (1-w_nm_g)*w_g = 0.1004 HERE in yhat_dom (BELIEF-PROXY non-own-
+	// production share); (ii) m_g*w_g = 0.0729 in the LIVE F2 demand dln_Q_nm_dem (I-O market-VA content of G, also
+	// the live yhat_au market response — UNCHANGED by Fix A); (iii) w_g = 0.24 full expenditure share. Post-Fix-A
+	// (i)>(ii): the belief proxy routes slightly MORE of G to market than the live market-VA content (it uses the
+	// 1-w_nm_g complement, not m_g). yhat_dom is BELIEF/REPORT-ONLY (feeds yhat_nm proxy, not yhat_au), so this does
+	// NOT change the live fiscal multiplier; it shifts the belief VAR (-> a few-bp monetary IRF move). NOT
+	// interchangeable -- any future edit swapping one for another would silently jump a multiplier. Keep reconciled.
 	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
