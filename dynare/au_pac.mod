@@ -1206,7 +1206,7 @@ kappa_xq = 0.1125;
 // peak (raw ln_QN_m peaks Q29, leading the demand -> the dip-then-bump). kappa_mqc re-tuned for the smoothed
 // driver's attenuated peak. Shape-SSE(driver,demand) 3.45 (raw) -> 0.34 (rho_abs=0.90) => a clean commodity hump.
 // kappa_mqc=5.5 lands the (now clean, no-dip) commodity hump at ~+1.0%/10% boom (mid the +0.27..+1.5% benchmark).
-kappa_mqc = 5.5;
+kappa_mqc = 0.0;   // COMMODITY-RECAL 2026-06-14: RETIRED. Was 5.5, tuned to cancel the spurious consumption surge that the x100 mining-capacity-to-potential inflation created (now fixed at source: ratchet x100 removed, ln_QN_m fraction-internal). With the inflation gone there is no surge to absorb.
 // F2-FULL commodity-absorption SMOOTHING: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m. rho_abs=0.90 =>
 // mean lag rho/(1-rho)=9q; peaks ~Q40 (best shape match to the commodity demand). MP-exogenous (ln_QN_m is).
 rho_abs = 0.90;
@@ -2305,10 +2305,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (default 0 = bit-identical; no reference model carries a depletion stock — G10).
 	// T1.1 (roadmap 2026-06-11, G5): distributed time-to-build Sum_j=4..16 w_ttbJ*dln_k_m(-j), Sum w=1
 	// (was the single calibrated dln_k_m(-4)); mean lag 7.8q. Provenance at the w_ttb4 param block.
-	// COUPLING-RESCALE (2026-06-11): explicit x100 on the dln_k_m sum — dln_k_m is now honest
-	// FRACTION (see the mining ECM block) while this equation is percent-class (g_y=0.75).
-	// The x100 restores the ratchet's pre-rescale dynamics EXACTLY (timing AND magnitude).
-	dln_y_star_m   = g_y + kappa_qk_m * (100 * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
+	// COMMODITY-RECAL (2026-06-14): the x100 on the dln_k_m sum (added 2026-06-11) is REMOVED. That x100
+	// made ln_QN_m PERCENT-class, which the 4 fraction-consumers (export target, dln_x_res, ln_N_m, the
+	// kappa_mqc absorption) correctly /100'd back -- but ln_QN_recon (:2474) and dln_y_star (:2585), which
+	// build AGGREGATE potential, did NOT /100, so mining's contribution to potential was ~100x too large
+	// (potential +5.56% / consumption +5.65% from a 1-std commodity shock). That spurious surge was masked
+	// in the validated gap by the kappa_mqc dampener (now retired) but exposed by GDP-E. Removing the x100
+	// makes ln_QN_m FRACTION-internal: bit-identical for the 4 /100-consumers (their /100 also removed), and
+	// it CORRECTS potential. The honest commodity GDP response is ~+0.17%/1-std (was an inflated +0.72%),
+	// matching the coupling-rescale "honest IRF" reference. Monetary bit-identical (mining is MP-exogenous).
+	dln_y_star_m   = g_y + kappa_qk_m * ((w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
 	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
 	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
 	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + dln_tfp) - dep_m;   // BGP: +g_y
@@ -2360,7 +2366,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// COUPLING-RESCALE (2026-06-11): explicit x100 — ln_QN_m is a percent-scale log level
 	// (accumulates percent dln) while q_m_gap is fraction; the old raw sum mixed classes
 	// (the gap entered the mining VA level at 1/100 weight). ln_Q_m/dln_Q_m are PERCENT.
-	ln_Q_m = ln_QN_m + 100 * q_m_gap;
+	ln_Q_m = ln_QN_m + q_m_gap;   // COMMODITY-RECAL 2026-06-14: ln_QN_m now FRACTION-class (ratchet x100 removed) -> q_m_gap x100 removed too
 	// PHASE 2 couplings 3/4: mining VA growth (feeds employment now; the resource-export link
 	// dln_x_res = eta_xm*dln_Q_m is wired in Phase 3 with the I-O demand bridge to avoid the
 	// resource-export double-count), thin output-derived mining employment (NO PAC), and the
@@ -2375,7 +2381,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// employment level; n_q_m/a3_nem were estimated on natural-log diffs = fraction class —
 	// the a3 leg is honest now that dln_ib_m/dln_k_m are fraction). ln_N_m feeds ln_n_level
 	// (fraction composite) at share_n_m — previously the percent legs entered x100.
-	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m / 100) + a3_nem * (dln_ib_m - dln_k_m);
+	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
 	// T0.4 (roadmap G8, 2026-06-11): mining wage-premium SATELLITE (reporting; feeds nothing live —
 	// PEER-A precedent: industry wages are scalers on the aggregate; recomposing pi_w would double-count).
 	// Makes the two-speed wage premium visible: follower on pi_w + the NEMIN build-phase pressure term
@@ -2899,7 +2905,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// entered the export target as +0.185 natural-log = +18.5% exports (x100), producing
 	// most of the +0.88% GDP lobe. Honest: resource exports track mining capacity at
 	// elasticity w_x_res in consistent log units.
-	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * (ln_QN_m / 100) + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * s_gap;   // dl: non-resource->world demand, resource->mining capacity. COMMODITY-RECAL: ln_QN_m now fraction (/100 removed; bit-identical at the old kappa_qk_m)
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2920,7 +2926,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_x_res']
 	// COUPLING-RESCALE (2026-06-11): /100 — dln_Q_m is percent, this reporting decomposition
 	// is fraction-class (it pairs with dln_x_nonres/dln_x).
-	dln_x_res =  eta_xm * (dln_Q_m / 100) + b_xres * s_gap;
+	dln_x_res =  eta_xm * dln_Q_m + b_xres * s_gap;   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
 
 	[blockname='',name='dln_x_nonres']
 	dln_x_nonres =  (dln_x - w_x_res * dln_x_res) / (1 - w_x_res);
@@ -3146,16 +3152,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
 	[blockname='',name='sd_gap']
-	// sd_gap = GDP-E gap minus GDP-P gap = the genuine STATISTICAL DISCREPANCY (post-rebuild 2026-06-14): both
-	// sides are now output GAPS vs the same potential ln_QN, EC-anchored so the discrepancy is STATIONARY.
-	// SMALL + reconciling under DEMAND/MONETARY shocks (eps_i: GDP-E -0.21 vs GDP-P -0.15, corr 0.99 over 200q;
-	// eps_g/eps_c/eps_wdr aligned). ⚠ But LARGE + WRONG-SIGNED under COMMODITY/TRADE shocks (eps_pcom: GDP-E
-	// -1.48 vs GDP-P +0.47; eps_q_us opposite-signed). This is a REAL expenditure-vs-production inconsistency
-	// in the TRADE block, NOT a measurement artifact: the gross -w_m*(dln_m) import leg OVER-subtracts the
-	// commodity-boom import surge (mining-capex imports that should net against investment, + appreciation-
-	// driven consumer imports), so gross expenditure falls while VA production rises. The IO-VA-content
-	// headline yhat_au nets this correctly; the gross GDP-E does not. FLAGGED for a separate trade-block
-	// consistency fix (import response vs mining-capex/VA content). REPORT-ONLY (no feedback -> BK/IRFs intact).
+	// sd_gap = GDP-E gap minus GDP-P gap = the genuine STATISTICAL DISCREPANCY (rebuilt 2026-06-14): both sides
+	// are output GAPS vs the same potential ln_QN, EC-anchored so the discrepancy is STATIONARY. SMALL +
+	// reconciling across shocks: eps_i GDP-E -0.21 vs GDP-P -0.15; eps_pcom +0.29 vs +0.17 (SAME SIGN);
+	// eps_q_us +0.036 vs +0.034; eps_g/eps_wdr aligned. The earlier LARGE WRONG-SIGNED commodity divergence
+	// (GDP-E -1.48 vs GDP-P +0.47) was CURED by the 2026-06-14 commodity-block re-calibration: it was caused
+	// by the ~100x mining-capacity-to-potential UNITS inflation (incomplete coupling-rescale) which pumped a
+	// spurious consumption surge that kappa_mqc masked in the gap but GDP-E exposed. Fixed at source (ratchet
+	// x100 removed -> ln_QN_m fraction-internal; kappa_mqc retired). Residual discrepancy (eps_q domestic-demand,
+	// eps_c) = the genuine gross-vs-VA-content import wedge, bounded + stationary. REPORT-ONLY (BK/IRFs intact).
 	sd_gap = yhat_E - yhat_au;
 	// ============================ F2 MARKET-DEMAND RESIDUAL GAP (LIVE post-flip) ============================
 	// NB post-F2-flip (4461291) this block is LIVE: yhat_nm_resid below FEEDS yhat_au (:2035), hence headline
@@ -3180,7 +3185,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='yhat_nm_resid']
 	// candidate market residual gap = market-demand VA contribution - market-potential contribution (both
 	// de-drifted, ~w_qn_nm-scaled) minus the smoothed commodity-income absorption. Cointegrates + clean hump.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * (qn_m_abs / 100) + w_qn_nm * eps_q;   // F2-FULL: commodity-income absorption on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock at w_qn_nm (contribution scale, matching the old per-sector yhat_nm coeff-1 interpretation). SS=0. LIVE post-flip: this is the market term of yhat_au (:2035).
+	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;   // COMMODITY-RECAL 2026-06-14: qn_m_abs now fraction (/100 removed); kappa_mqc RETIRED to 0 (it was compensating the x100 potential inflation, now fixed at source)   // F2-FULL: commodity-income absorption on SMOOTHED qn_m_abs (clean hump); eps_q re-homed as the transitory AU-demand gap shock at w_qn_nm (contribution scale, matching the old per-sector yhat_nm coeff-1 interpretation). SS=0. LIVE post-flip: this is the market term of yhat_au (:2035).
 
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
