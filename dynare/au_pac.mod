@@ -423,6 +423,7 @@ parameters
 	psi_dw
 	rho_nmk
 	beta_nmk_xed
+	beta_nmk_c
 	rho_iv
 	psi_iv
 	w_nm_g
@@ -1502,6 +1503,20 @@ rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; esti
 // t=-0.6). MONETARY BIT-IDENTICAL: yhat_us is exogenous to AU MP (AR(1) on eps_q_us). COVID-type border shocks
 // enter via eps_nmk. CALIBRATED (could be estimated on DFAT/ABS intl-education-export vs education-VA data).
 beta_nmk_xed = 0.08;
+// CONSUMPTION -> NON-MARKET demand channel (2026-06-14, the demand-side mirror of the intl-education
+// supply channel). Currently a household consumption boom flows ENTIRELY into market non-mining
+// (yhat_nm_resid at the I-O market-VA content m_c=0.558); the NON-MARKET-industry content of consumption
+// -- household spending on PRIVATE health/education (out-of-pocket GP/dental/specialist, private school
+// fees, private hospital) -- is carved out by m_c and DROPPED (-> GDP-E > GDP-P under eps_c). This routes
+// the genuinely-responsive (discretionary private) slice to nmk via the domestic market-demand gap
+// yhat_nm_resid(-1) (a LEVEL gap, consumption-dominated -> persistent response; under eps_c it IS the
+// consumption response). beta_nmk_c CALIBRATED SMALL and BOUNDED BY THE ACYCLICAL EVIDENCE: the full I-O
+// nmk-VA content of consumption would imply ~0.24-0.6, but AUSPAC's own beta_nmk=-0.045 (t=-0.6, insig) +
+// the developed-economy literature (health/edu income-inelastic) cap it -- 0.12 captures ~half the
+// raw +0.295 comovement, i.e. the discretionary private part; the income-inelastic public/necessity
+// majority stays acyclical. NB this makes the MONETARY IRF slightly deeper (tightening -> lower consumption
+// -> lower private health/edu demand -> lower nmk VA) -- a small, economically-correct extra transmission.
+beta_nmk_c = 0.12;
 // ECB-MC transfer B1 (2026-06-05): inventories / stockbuilding. AUSPAC's yhat_dom (au_pac.mod) OMITS
 // changes-in-inventories; ECB-MC (wp3119) carries a stock/output-ratio ECM (ecb_mc_equations.txt:458).
 // AU adaptation: iv_gap = cyclical changes-in-inventories/GDP rate (pp), a mean-reverting AR(1) with a
@@ -2138,7 +2153,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Belief law gains the SAME leg (yhat_us is in the companion; aux mods + b_q_m_gap synced).
 	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + psi_qm_wd * yhat_us(-1) + eps_q_m;
 	[blockname='',name='yhat_nmk_gap']
-	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + eps_nmk;   // P4: realized non-market gap. + beta_nmk_xed*yhat_us (2026-06-14) = the INTERNATIONAL-EDUCATION channel: the cyclical/market slice (intl ed ~8% of nmk VA, a foreign-demand-driven services export) makes the education INDUSTRY VA move with world demand, not stay flat. Domestic public+private health/edu stay ACYCLICAL (no domestic-cycle argument; literature + AUSPAC's own beta_nmk=0). G own-production moves POTENTIAL (theta_g_nmk), not this gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
+	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + beta_nmk_c * yhat_nm_resid(-1) + eps_nmk;   // P4: realized non-market gap. + beta_nmk_c*yhat_nm_resid(-1) (2026-06-14) = the CONSUMPTION->non-market DEMAND channel (private health/edu responds to household demand; small, bounded by the acyclical evidence). + beta_nmk_xed*yhat_us = the INTERNATIONAL-EDUCATION channel: the cyclical/market slice (intl ed ~8% of nmk VA, a foreign-demand-driven services export) makes the education INDUSTRY VA move with world demand, not stay flat. Domestic public+private health/edu stay ACYCLICAL (no domestic-cycle argument; literature + AUSPAC's own beta_nmk=0). G own-production moves POTENTIAL (theta_g_nmk), not this gap; the market-input slice (1-w_nm_g)*w_g drives yhat_dom.
 	[blockname='',name='yhat_dw_gap']
 	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + eps_q_dw;   // P4.3a: realized dwelling util gap (rho_dw=0.945; NB psi_dw=0.0 LIVE — P4.5 fallback zeroed the estimated 0.0119; comment fixed 2026-06-11 audit L10). Matching belief AR(1) in aux.
 
