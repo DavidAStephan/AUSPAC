@@ -232,6 +232,7 @@ var
 	nmk_trend
 	i_us
 	ibar_us
+	ustp_gap
 	tau_GST_gap
 	tau_PAYG_gap
 	tau_CIT_gap
@@ -727,6 +728,9 @@ parameters
 	kappa_debt
 	rho_tfp
 	rho_tp
+	rho_ustp
+	beta1_tp
+	beta2_tp
 	rho_u_gap
 	rho_wacc
 	rho_yh_aux
@@ -1016,6 +1020,9 @@ rho_L = 0.9;
 kappa_10 = 0.97;
 tp_ss = 0.3;       // term premium SS (calibrated; AU mean spread ~0.125q noted for future recal)
 rho_tp = 0.8807;   // AR(1) of (au_i10/4 - au_irate), N=127, t=22, R2=0.79
+beta1_tp = 0.0;    // W6-D1 domestic cyclical TP loading on yhat_au(-1), NATIVE FRACTION units (D2 ships first; D1 sign-checked, halve-then-zero if it resonates)
+beta2_tp = 0.30;   // W6-D2 US->AU term-premium pass-through (ADOPTED; AU 10Y tracks UST; estimate_term_premium.m)
+rho_ustp = 0.90;   // W6-D2 US 10Y term-premium gap AR(1) (CALIBRATED; FRED ACMTP10 unreachable, ACM TP AR(1)~0.85-0.95)
 rho_wacc = 0.9;
 spread_ss = 0.5;
 w_COE = 0.5;
@@ -1437,6 +1444,7 @@ varexo
 	eps_nt
 	eps_ibar_us
 	eps_i_us
+	eps_ustp
 	eps_tau_GST
 	eps_tau_PAYG
 	eps_tau_CIT
@@ -2104,7 +2112,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_ih_1 =  dln_ih(-1);
 
 	[blockname='',name='tp']
-	tp =  rho_tp * tp(-1) + (1 - rho_tp) * tp_ss + eps_tp;
+	tp =  rho_tp * tp(-1) + (1 - rho_tp) * tp_ss + beta1_tp * yhat_au(-1) + beta2_tp * ustp_gap + eps_tp;   // W6: + D1 cyclical (yhat_au(-1), backward) + D2 US spillover (ustp_gap); both 0 at SS so tp_ss preserved
 
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
@@ -2543,6 +2551,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='i_us']
 	i_us = ibar_us + alpha_i_us * pi_us_gap(-1) + beta_i_us * yhat_us(-1) + eps_i_us;
 
+	[blockname='',name='ustp_gap']
+	ustp_gap = rho_ustp * ustp_gap(-1) + eps_ustp;   // W6-D2 US 10Y term-premium gap (exogenous, stationary, SS=0; feeds tp only)
+
 	[blockname='',name='tau_GST_gap']
 	tau_GST_gap = rho_tau_GST * tau_GST_gap(-1) + eps_tau_GST;
 
@@ -2907,6 +2918,7 @@ steady_state_model;
     // US monetary policy block
     ibar_us        = i_ss_us;
     i_us           = i_ss_us;
+    ustp_gap       = 0;    // W6-D2 US term-premium gap, zero at SS
 
     // Tax gaps, zero at SS
     tau_GST_gap    = 0;
@@ -3164,6 +3176,7 @@ shocks;
     var eps_ih;         stderr 0.013938;  // housing-inv L2 residual -> fraction
     var eps_10y;        stderr 0.0656;    // term-structure OLS residual (percent)
     var eps_tp;         stderr 0.05;      // (percent, calibrated)
+    var eps_ustp;       stderr 0.06;      // W6-D2 US 10Y term-premium gap (percent class, calibrated)
     var eps_COE;        stderr 0.1;
     var eps_LB_firms;   stderr 0.1;
     var eps_BBB;        stderr 0.1;
@@ -3224,4 +3237,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap;
