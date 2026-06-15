@@ -1936,6 +1936,17 @@ var
 ;
 @#endif
 
+// ===== LAYER-B PILOT (2026-06-15): ECB-BASE trending-SS form via Dynare log_trend_var/log_deflator =====
+// PROOF-OF-CONCEPT on the SELF-CONTAINED import level (ln_m_level feeds nothing live; pure GDP-identity
+// reporting). Replaces the Fix-C de-drift ln_m_level = ...(dln_m - g_m) with the ECB-BASE TRENDING form
+// ln_m_level = ...(+ dln_m): Dynare detrends ln_m_level by the declared log-trend LT_M internally, so the
+// DETRENDED system == the old de-drifted system => BIT-IDENTICAL dynamics (the dd-gateway result), but the
+// .mod now reads as a trending I(1) level (DE_MTR-style) instead of a stationarised gap. steady_state_model
+// still sets ln_m_level=0 (that is the DETRENDED SS). The offline report_all_levels DT for ln_m_level becomes
+// redundant for this var (the trend is now in-model).
+log_trend_var(log_growth_factor = g_m) LT_M;
+var(log_deflator = LT_M) ln_m_level;
+
 model;
 
 // === INSULATED BELIEF VAR equations (Phase-0 T0.1; REGIME=0 only) ==============================
@@ -3060,7 +3071,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_x_level =  ln_x_level(-1) + (dln_x - g_x);          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
 
 	[blockname='',name='ln_m_level']
-	ln_m_level =  ln_m_level(-1) + (dln_m - g_m);
+	ln_m_level =  ln_m_level(-1) + dln_m;   // LAYER-B PILOT: TRENDING form (was Fix-C de-drift "+(dln_m-g_m)"); Dynare detrends via LT_M => bit-identical detrended system, .mod now trending I(1).
 
 	// === ECB-MC transfer B2 Phase-1: external position (trade balance + NFA-to-GDP), REPORTING-ONLY ===
 	// AUSPAC had no current-account/NFA stock. tb_gap = the trade-balance (net-exports) gap, pp of GDP, built
