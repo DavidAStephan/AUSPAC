@@ -292,6 +292,7 @@ var
 	tp
 	u_gap
 	uc_k
+	uc_k_gap
 	w_F
 	w_G
 	w_H
@@ -349,6 +350,8 @@ parameters
 	a_pQ_y
 	a_rKB_CIT
 	a_rKB_i
+	a_rKB_uc
+	uc_k_ss
 	a_yh_u
 	a_yh_y
 	alpha_c_r
@@ -854,7 +857,8 @@ h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007923178168231;
 h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011500330460171;
 h_pac_c_var_yhat_us_lag_1 = 0.0020290703447814;
 a_ib_CIT = -0.011;
-a_rKB_CIT = 0.02;
+a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
+a_rKB_uc = 70.0;    // W1: business user-cost-gap loading; CALIBRATED (sweep) so the HYBRID 100bp-eps_i trough ~= baseline (yhat_au -0.304%, dln_ib -0.49%) -> monetary headline PRESERVED, value-add = investment now also responds to credit spreads / US term premium (W6) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat at 1.086957 across the grid.
 b2_ih = 0;
 // === PAC ih block policy function (from aux/aux_housing_inv.mod) ===
 h_pac_ih_constant = 0.0000049246551637;
@@ -1034,6 +1038,7 @@ rho_BBB = 0.7611;  // BBB corporate spread persistence (RBA F3 10y BBB - govt, t
 s_COE_ss = 0.8;
 s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
+uc_k_ss = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // W1: real-WACC user-cost SS (SAME expression as steady_state_model uc_k; not a literal -> cannot desync if i_ss/tp_ss/spreads/delta_k/pi_ss_au are re-anchored)
 rho_s = 0.775;
 // s_gap FX re-spec: split the legacy single alpha_s into a UIP leg and a relative-inflation/PPP leg.
 // Both terms are gaps (=0 at SS) -> SS-preserving; pv_i_uip belief literal unchanged -> no belief regen.
@@ -1573,8 +1578,12 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
-	// user-cost of capital; i_gap (percent) read "hot" as fraction-class, within ~25% of honest CES algebra
-	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
+	// W1: live business user cost now driven by the REAL WACC gap (uc_k_gap), not the policy rate alone.
+	// uc_k_gap carries i_10y (=pv_i+tp, incl. W6 US term premium) + corporate spreads (w/ live NFC accelerator
+	// lev_nfc_gap) + Fisher/relative-price terms. /100 converts percent-class uc_k_gap -> fraction-class rKB_hat.
+	// CIT flows via uc_k's alpha_CIT only (old a_rKB_CIT dropped: double-count). Belief var_rKB stays policy-rate-only
+	// (M8 seam: tp/spreads/pv_i are not belief-VAR states; h_pac_ib_nm unchanged, no regen) -- documented.
+	rKB_hat =  rho_rKB_aux*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100) + eps_var_rKB;
 
 	[blockname='',name='pac_expectation_pac_ih']
 @#if REGIME == 1
@@ -2083,6 +2092,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
 	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ) + alpha_CIT * tau_CIT_gap;
+
+	[blockname='',name='uc_k_gap']
+	uc_k_gap = uc_k - uc_k_ss;   // W1: stationary real-WACC user-cost gap (%/q) -> feeds the live business-investment user cost rKB_hat
 
 	[blockname='',name='dln_uc_k']
 	dln_uc_k =  uc_k - uc_k(-1);
@@ -2651,6 +2663,7 @@ steady_state_model;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
     uc_k           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
+    uc_k_gap       = 0;    // W1: user-cost gap zero at SS
     dln_uc_k       = 0;
 
     // Business investment PAC
