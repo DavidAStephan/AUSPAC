@@ -702,6 +702,10 @@ parameters
 	alpha_lfp_u
 	rho_h
 	alpha_h_y
+	lambda_rw
+	rho_food
+	prod_pub
+	alpha_tau
 	omega_c
 	omega_ib
 	omega_ih
@@ -1027,6 +1031,10 @@ rho_lfp = 0.85;       // W4: participation-rate gap persistence (CALIBRATED; AU 
 alpha_lfp_u = -0.15;  // W4: discouraged-worker feedback (u_gap up -> participation down); fraction-on-fraction. estimate_lfp_hours.m
 rho_h = 0.70;         // W4: hours-per-worker gap persistence (CALIBRATED)
 alpha_h_y = 0.50;     // W4: labour-hoarding accelerator (yhat_au up -> hours up; hours ~2-3x more cyclical than heads)
+lambda_rw = 0.03;     // W8(b): wage-norm EC -- real-wage-growth-gap rw_gap(-1) dampens pi_w (dis-inflationary; FR-BDF wage norm)
+rho_food  = 0.40;     // W8(c): food CPI own-lag (inertia; food=17% of headline -> Taylor). SS-invariant
+prod_pub  = 0.0;      // W8(d): public-sector productivity growth ~ 0 (Baumol) in the govt deflator
+alpha_tau = 0.05;     // W8(e): revenue-side automatic stabiliser -- tax-rate gaps load lagged yhat_au (OECD/ECB elasticity; RATE channel only until financing block live)
 rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
@@ -2081,7 +2089,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_w']
 	// kappa_spill term = aggregate mining build-phase wage spillover (estimated ~0). SS-exact; x100 = fraction->percent.
-	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + kappa_w * (u_star_gap / 100) + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) + eps_w;   // W3: +kappa_w*(u_star_gap/100) = NAIRU leg of the slack (slack = cyclical pv_u_gap - NAIRU); 0 at SS
+	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + kappa_w * (u_star_gap / 100) + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) + eps_w;   // W3: +kappa_w*(u_star_gap/100) NAIRU leg; W8(b): -lambda_rw*rw_gap(-1) wage-norm EC (real wage above productivity last q dampens pi_w; rw_gap(-1) predetermined, 0 at SS)
 
 	[blockname='',name='dln_n_star']
 	dln_n_star =  rho_n_star * dln_n_star(-1) + (1 - rho_n_star) * dln_n_star_bar;
@@ -2430,7 +2438,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_IG =  ln_IG(-1) + dln_ig;   // de-drifted govt-investment level (SS=0)
 
 	[blockname='',name='pi_g']
-	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
+	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w_nmk - prod_pub) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;   // W8(d): re-point to PUBLIC-sector wage pi_w_nmk + Baumol prod_pub~0 (was economy-wide pi_w - dln_prod); SS-invariant (pi_w_nmk=pi_ss_au at SS)
 
 	[blockname='',name='yhat_dom']
 	// FISCAL I-O ROUTING: the non-own-production share of G (1-w_nm_g) drives the belief-proxy
@@ -2598,7 +2606,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_au_food']
 	// Domestic-VA leg reads piQ_dom (ex-mining); world-commodity leg via delta_food_pcom.
-	pi_au_food = delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1));
+	pi_au_food = rho_food * pi_au_food(-1) + (1 - rho_food) * (delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1)));   // W8(c): + own-lag inertia (rho_food); SS-invariant
 
 	[blockname='',name='pi_au_energy']
 	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));
@@ -2634,10 +2642,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ustp_gap = rho_ustp * ustp_gap(-1) + eps_ustp;   // W6-D2 US 10Y term-premium gap (exogenous, stationary, SS=0; feeds tp only)
 
 	[blockname='',name='tau_GST_gap']
-	tau_GST_gap = rho_tau_GST * tau_GST_gap(-1) + eps_tau_GST;
+	tau_GST_gap = rho_tau_GST * tau_GST_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_GST;   // W8(e): +automatic-stabiliser cyclicality (lagged yhat; belief stays AR(1) -> documented seam, no regen)
 
 	[blockname='',name='tau_PAYG_gap']
-	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + eps_tau_PAYG;
+	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_PAYG;   // W8(e): +automatic-stabiliser cyclicality (lagged yhat)
 
 	[blockname='',name='DSR_gap']
 	// Household debt-service ratio gap (endogenized): loads on mortgage-rate deviation,
@@ -2645,7 +2653,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_DSR;
 
 	[blockname='',name='tau_CIT_gap']
-	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + eps_tau_CIT;
+	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_CIT;   // W8(e): +automatic-stabiliser cyclicality (distinct from the commodity-windfall chi_cit_gdp channel)
 
 	// Household wage+transfer real-income gap (AR(1) matching aux_consumption companion).
 	[blockname='',name='wt_H_real_gap']
