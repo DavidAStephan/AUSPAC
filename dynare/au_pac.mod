@@ -13,6 +13,12 @@
 @#ifndef STRONG_TAYLOR
 @#define STRONG_TAYLOR = 0
 @#endif
+// W7 OPS: operational-layer switch. 0 = PRODUCTION (unconditional stoch_simul, BYTE-IDENTICAL).
+// 1 = Kalman calib_smoother inversion (F1) + shock_decomposition (F2) on estimation_data_scaled.mat
+// (REGIME=0 only). Adds NO vars/eqs/states -> production preprocessing unchanged. Driver: run_ops_layer.m.
+@#ifndef OPS
+@#define OPS = 0
+@#endif
 // Per-object expectation mode, DERIVED from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
 @#if REGIME == 0
@@ -1494,11 +1500,9 @@ varexo
 	eps_e_perm
 ;
 
-@#ifdef InvertModel
-    @#if InvertModel
-        @#include "model-inversion-setup.inc"
-    @#endif
-@#endif
+// W7: the old model-inversion include hook was DEAD (model-inversion-setup.inc never existed in
+// git history). The operational/inversion layer is now the OPS==1 branch of the terminal driver
+// below (varobs + calib_smoother + shock_decomposition), driven by run_ops_layer.m.
 
 // === INSULATED BELIEF VAR (Phase-0 T0.1 falsification pilot, REGIME=0 only) ====================
 // Shadow copies (b_*) of the 8 GE-feedback belief-VAR states. Under pure-VAR the 5 pv_*_var objects read
@@ -3321,4 +3325,13 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
+@#if OPS == 0
 stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep;
+@#else
+// W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
+// Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
+varobs yhat_au pi_au i_au yhat_us pi_us pi_w dln_c dln_ib i_10y dy_bar_gap;
+stoch_simul(order=1, irf=0, nograph, noprint, periods=0);
+calib_smoother(datafile='estimation_data_scaled.mat', first_obs=1, diffuse_filter) yhat_au pi_au i_au pi_w s_gap ln_Q dln_c dln_ib;
+shock_decomposition(nograph) yhat_au pi_au i_au pi_w s_gap;
+@#endif
