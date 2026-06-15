@@ -683,6 +683,7 @@ parameters
 	lambda_pi
 	lambda_pi_us
 	lambda_pibar
+	omega_pibar
 	lambda_pibar_us
 	lambda_q
 	lambda_q_us
@@ -978,6 +979,7 @@ lambda_pi_us = 0.6529;
 kappa_pi_us = 0.0131;
 lambda_ibar = 0.985;
 lambda_pibar = 0.93;
+omega_pibar = 0.30;   // W5: realized-inflation weight in the anchor's LR target (de-anchoring). Effective per-q realized loading = (1-lambda_pibar)*omega_pibar = 0.021. CALIBRATED small (AU expectations well-anchored; ECB-BASE eq71). Persistence lambda_pibar unchanged -> SS-exact, eig-band-safe.
 lambda_pibar_us = 0.93;
 i_ss = 1.0491;
 pi_ss_au = 0.625;
@@ -1754,7 +1756,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ibar =  lambda_ibar * ibar(-1) + (1 - lambda_ibar) * i_ss + eps_ibar;
 
 	[blockname='',name='pibar_au']
-	pibar_au =  lambda_pibar * pibar_au(-1) + (1 - lambda_pibar) * pi_ss_au + eps_pibar_au;
+	// W5: endogenous inflation anchor (ECB-BASE eq71). The LR target the anchor reverts to is now a
+	// blend of pi_ss_au and LAGGED realized inflation pi_au(-1), so persistent inflation surprises
+	// partially de-anchor pibar_au. Persistence lambda_pibar=0.93 UNCHANGED (SS-exact since pi_au=pi_ss_au
+	// at SS; backward since pi_au(-1) is predetermined). Belief VAR still treats pibar_au as the old
+	// anchor (small documented seam; full belief-companion regen GATED -- omega kept small so the realized
+	// de-anchoring loading (1-lambda_pibar)*omega_pibar=0.021 stays well inside the thin eig band).
+	pibar_au =  lambda_pibar * pibar_au(-1) + (1 - lambda_pibar) * ((1 - omega_pibar) * pi_ss_au + omega_pibar * pi_au(-1)) + eps_pibar_au;
 
 	[blockname='',name='pibar_us']
 	pibar_us =  lambda_pibar_us * pibar_us(-1) + (1 - lambda_pibar_us) * pi_ss_us + eps_pibar_us;
