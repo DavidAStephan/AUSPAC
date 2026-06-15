@@ -757,6 +757,7 @@ parameters
 	nfa_reval
 	rho_stab_1
 	rho_stab_2
+	kappa_debt
 	rho_tfp
 	rho_tp
 	rho_u_gap
@@ -1803,6 +1804,11 @@ tau_G_ss = 0.16;
 tau_N_ss = 0.00026;
 rho_stab_1 = 0.1;
 rho_stab_2 = 0.25;
+kappa_debt = 0.05;   // Stage 3 (2026-06-15): debt-stabilising transfer-rule speed (FR-BDF wp1044 p.74 rho_stab style;
+                     // sweep 0.02-0.20 like b0_g). CALIBRATED (AU debt-to-GDP estimation needs ABS 5512, not in repo;
+                     // disclose). Makes the (report-only) financing block SFC-rule-consistent: transfers tau_G error-
+                     // correct to the debt target w_G_ss so govt debt is stabilised by an EXPLICIT rule, not just the
+                     // mechanical 0.98 AR -- the L4-comment prerequisite for ever wiring the block live.
 rho_i_asset = 0.983;
 i_F_prem = -0.0037;
 i_H_prem = -0.0007;
@@ -3528,11 +3534,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='tau_G']
 	// AUDIT L4 (2026-06-11): transfer cyclicality sign FLIPPED to -0.05 — transfers are an automatic
-	// STABILISER (rise in downturns), the old +0.05 was procyclical. NB this satellite remains
-	// REPORTING-ONLY (feeds nothing live) and is NOT stock-flow consistent (w_* decay 2%/q; b_G uses
-	// spending GROWTH; no debt-feedback rule) — a FR-BDF rho_stab-style transfer rule (wp1044 p.74,
-	// required there for BGP asset convergence) is the prerequisite if it is ever made live.
-	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au;
+	// STABILISER (rise in downturns), the old +0.05 was procyclical.
+	// ★ STAGE 3 (2026-06-15, GOVERNMENT_STAGE3_DEBT_RULE_SCOPE): added the DEBT-STABILISING transfer rule
+	// +kappa_debt*(w_G(-1)-w_G_ss) — the FR-BDF wp1044 p.74 rho_stab rule the L4 note named as the prerequisite.
+	// SIGN (negative/stabilising feedback): govt is a net debtor (w_G_ss=-1.6); debt RISING pushes w_G below w_G_ss
+	// so (w_G(-1)-w_G_ss)<0, and +kappa_debt*(negative) LOWERS tau_G (transfers cut/austerity) => b_G rises (via the
+	// -(tau_G-tau_G_ss) term) => w_G rises (debt falls back). Lagged w_G(-1) => no within-period loop; SS-neutral
+	// (w_G=w_G_ss at SS). ★ STILL REPORTING-ONLY: the financing block (tau_*/b_*/w_*) feeds NOTHING live (verified),
+	// so this is BIT-IDENTICAL — it completes the SFC RULE structure (debt now stabilised by an explicit rule, not just
+	// the mechanical 0.98 AR), readying the block to be wired live. REMAINING to go live: (3.2) the sovereign-premium
+	// debt->i_10y channel (needs kappa_sov, ABS 5512 + RBA yields); (3.3) relax the 0.98 AR to a true accumulator
+	// stabilised by this rule; the b_G level-basis SFC refinement; and the wealth/income->consumption link (the
+	// kappa_nfa channel, data-gated — nfa_gdp permanently shifts under shocks => breaks gap-reversion).
+	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au + kappa_debt * (w_G(-1) - w_G_ss);
 
 	[blockname='',name='b_F']
 	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;
