@@ -1020,7 +1020,7 @@ rho_L = 0.9;
 kappa_10 = 0.97;
 tp_ss = 0.3;       // term premium SS (calibrated; AU mean spread ~0.125q noted for future recal)
 rho_tp = 0.8807;   // AR(1) of (au_i10/4 - au_irate), N=127, t=22, R2=0.79
-beta1_tp = 0.0;    // W6-D1 domestic cyclical TP loading on yhat_au(-1), NATIVE FRACTION units (D2 ships first; D1 sign-checked, halve-then-zero if it resonates)
+beta1_tp = 1.0;    // W6-D1 domestic cyclical TP loading on yhat_au(-1), NATIVE FRACTION units (=>~1bp/q TP per 1% gap; stabilising +; sign-checked, halve-then-zero if it resonates)
 beta2_tp = 0.30;   // W6-D2 US->AU term-premium pass-through (ADOPTED; AU 10Y tracks UST; estimate_term_premium.m)
 rho_ustp = 0.90;   // W6-D2 US 10Y term-premium gap AR(1) (CALIBRATED; FRED ACMTP10 unreachable, ACM TP AR(1)~0.85-0.95)
 rho_wacc = 0.9;
