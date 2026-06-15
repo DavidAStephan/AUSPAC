@@ -706,6 +706,9 @@ parameters
 	rho_ih_star
 	rho_lh
 	omega_lh
+	omega_coe
+	omega_lb
+	omega_bbb
 	rho_wm
 	rho_wnmk
 	theta_wm
@@ -858,7 +861,7 @@ h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011500330460171;
 h_pac_c_var_yhat_us_lag_1 = 0.0020290703447814;
 a_ib_CIT = -0.011;
 a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
-a_rKB_uc = 70.0;    // W1: business user-cost-gap loading; CALIBRATED (sweep) so the HYBRID 100bp-eps_i trough ~= baseline (yhat_au -0.304%, dln_ib -0.49%) -> monetary headline PRESERVED, value-add = investment now also responds to credit spreads / US term premium (W6) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat at 1.086957 across the grid.
+a_rKB_uc = 60.0;    // W1+W2: business user-cost-gap loading; CALIBRATED (sweep, W2-active) so the combined HYBRID 100bp-eps_i trough lands ~-0.33% (modestly deeper than the -0.3032% pre-baseline, within the documented -0.32/-0.35 band). Value-add: investment now responds to credit spreads / US term premium (W6) / cash-rate (W2) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat 1.086956 across the grid.
 b2_ih = 0;
 // === PAC ih block policy function (from aux/aux_housing_inv.mod) ===
 h_pac_ih_constant = 0.0000049246551637;
@@ -1038,7 +1041,7 @@ rho_BBB = 0.7611;  // BBB corporate spread persistence (RBA F3 10y BBB - govt, t
 s_COE_ss = 0.8;
 s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
-uc_k_ss = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // W1: real-WACC user-cost SS (SAME expression as steady_state_model uc_k; not a literal -> cannot desync if i_ss/tp_ss/spreads/delta_k/pi_ss_au are re-anchored)
+// W1/W2: uc_k_ss is assigned AFTER omega_coe/omega_lb/omega_bbb (a few lines below) because it depends on them (Dynare evaluates param assignments top-to-bottom).
 rho_s = 0.775;
 // s_gap FX re-spec: split the legacy single alpha_s into a UIP leg and a relative-inflation/PPP leg.
 // Both terms are gaps (=0 at SS) -> SS-preserving; pv_i_uip belief literal unchanged -> no belief regen.
@@ -1340,6 +1343,10 @@ b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level)=dln_pcom
 b_ECM_pm_e  = 0.10;     // ECM speed +(target-level) (calibrated; energy adjusts fast)
 rho_lh = 0.7996;   // mortgage-rate smoothing, blended-anchor form (t=20.7, R2=0.95, N=127)
 omega_lh = 0.8829; // CASH-rate share of the mortgage anchor (variable-rate AU mortgages reprice off cash)
+omega_coe = 0.15;   // W2: CASH-rate share of cost-of-equity anchor (CALIBRATED; equity duration-long)
+omega_lb  = 0.5188; // W2: CASH-rate share of business-loan anchor (ESTIMATED, RBA F5 FILRLBWAV 1978-2019; cash t=6.6, i10 t=6.8, R2=0.98; estimate_corp_rate_anchor.m)
+omega_bbb = 0.10;   // W2: CASH-rate share of BBB-bond anchor (CALIBRATED; long-duration bonds)
+uc_k_ss = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // W1/W2: real-WACC user-cost SS (SAME blended expression as steady_state_model uc_k; not a literal -> cannot desync). Assigned here, after omega_* above.
 spread_lh = 0.6851; // mean margin of mortgage rate over blended anchor (%/q ~ 2.7% annual)
 // House-price block ERROR-CORRECTS to fundamental trend (estimate_houseprice_ecm.py; ABS 6416 + dataset.csv, N=113).
 // ph_gap mean-reverts at root 1-lambda_ph=0.81. Reporting-only (feeds only MAPI_hat) -> live IRFs bit-identical.
@@ -2151,13 +2158,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	s_BBB =  (1 - rho_BBB) * s_BBB_ss + rho_BBB * s_BBB(-1) + kappa_lev_BBB * lev_nfc_gap(-1) + eps_BBB;
 
 	[blockname='',name='i_COE']
-	i_COE =  i_10y + s_COE;
+	i_COE =  omega_coe*i_au + (1-omega_coe)*i_10y + s_COE;   // W2: blended cash+long anchor (mirror i_lh)
 
 	[blockname='',name='i_LB_firms']
-	i_LB_firms =  i_10y + s_LB_firms;
+	i_LB_firms =  omega_lb*i_au + (1-omega_lb)*i_10y + s_LB_firms;   // W2: blended cash+long anchor (omega_lb estimated, RBA F5)
 
 	[blockname='',name='i_BBB']
-	i_BBB =  i_10y + s_BBB;
+	i_BBB =  omega_bbb*i_au + (1-omega_bbb)*i_10y + s_BBB;   // W2: blended cash+long anchor (mirror i_lh)
 
 	[blockname='',name='wacc']
 	wacc =  w_COE * i_COE + w_LB_firms * i_LB_firms + w_BBB * i_BBB;
@@ -2662,7 +2669,7 @@ steady_state_model;
     c_gap          = 0;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
-    uc_k           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
+    uc_k           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
     uc_k_gap       = 0;    // W1: user-cost gap zero at SS
     dln_uc_k       = 0;
 
@@ -2687,10 +2694,10 @@ steady_state_model;
     s_COE          = s_COE_ss;                      // equity spread at SS
     s_LB_firms     = s_LB_firms_ss;                 // bank lending spread at SS
     s_BBB          = s_BBB_ss;                      // BBB bond spread at SS
-    i_COE          = i_ss + tp_ss + s_COE_ss;       // cost of equity at SS
-    i_LB_firms     = i_ss + tp_ss + s_LB_firms_ss;  // bank lending rate firms at SS
-    i_BBB          = i_ss + tp_ss + s_BBB_ss;        // BBB bond rate at SS
-    wacc           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss);
+    i_COE          = i_ss + (1-omega_coe)*tp_ss + s_COE_ss;       // W2 blended cost of equity at SS
+    i_LB_firms     = i_ss + (1-omega_lb)*tp_ss + s_LB_firms_ss;   // W2 blended bank lending rate firms at SS
+    i_BBB          = i_ss + (1-omega_bbb)*tp_ss + s_BBB_ss;        // W2 blended BBB bond rate at SS
+    wacc           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss);
     s_gap          = 0;                             // PPP holds at SS
     pv_i_uip       = 0;                             // forward UIP PV = 0 at SS (i_au = ibar)
 
