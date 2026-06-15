@@ -1,0 +1,12 @@
+Government debt -> AU 10y yield: sovereign-premium channel (Stage 3.2, ECB-MC DE_CP_10Y<-DE_DB2YEN)
+AU_10y = c + b*AU_2y + kappa_sov*(net_debt/GDP)  [+ spread (10y-2y) robustness]
+data: RBA F2 (AU 2y/10y, qtrly avg, 2013+); ABS 5232 T28 gen-govt NFW; nominal GDP = 5206 CVM x IPD
+
+   kappa_sov (level, ctrl AU_2y) = -0.0079  (t=-0.87)  [b_2y=0.878, R2=0.918]
+   kappa_sov (spread 10y-2y)     = +0.0053  (t=0.67)  [R2=0.009]
+   net-debt/GDP 11.1% -> 21.7% ; n=50 (2013Q2+)
+
+VERDICT: DATA-REJECTED / NEGLIGIBLE. Level spec wrong-signed+insignificant (the AU 2y explains 92% of the
+10y -- global/rate cycle dominates); spread spec right-signed but insignificant + economically trivial
+(~0.5bp per pp of net debt/GDP). Australia is AAA: AGS yields track global rates, not AU debt levels.
+=> keep kappa_sov=0 (the debt->i_10y leg is not AU-supported; calibrate tiny + disclose if ever wired).
