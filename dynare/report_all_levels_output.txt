@@ -1,0 +1,40 @@
+================= AUSPAC OFFLINE LEVELS RECONSTRUCTION (Layer 1) =================
+AUSPAC solves de-drifted (SS=0); reported level = stored path + drift*(t-t0). Bit-identical to the model.
+Drift table: 80 level variables (verified). Reported drift %/q:
+  g_y=0.75 (quantities/output) | g_pop=0.35 (employment) | pi_ss_au=0.625 (deflators) | 0.125 (FX, PPP) | 0 (RW/ratio/target)
+
+Coverage: 80/80 table vars present in the model.
+   drift +0.750 %/q : 40 vars
+   drift +0.625 %/q : 15 vars
+   drift +0.350 %/q : 7 vars
+   drift +0.125 %/q : 4 vars
+   drift +0.000 %/q : 14 vars
+
+Reconstructed LEVELS (long sim, H=7000) -- headline series: avg growth -> drift (cycle averages out):
+  var            drift%/q  sim-avg-gro
+  ln_Q              0.750        0.746
+  ln_C              0.750        0.748
+  ln_IB             0.750        0.745
+  ln_N              0.350        0.339
+  ln_G              0.750        0.746
+  ln_x_level        0.750        0.751
+  p_C_level         0.625        0.845
+  e_level           0.125        0.128
+  (avg-growth ~ drift confirms the reconstruction trends at the intended BGP rate; deviations are the cycle.
+   p_C_level sim-avg > 0.625 = the model's stochastic CPI mean running above the pibar target, NOT a drift error;
+   the DETERMINISTIC reporting drift is pi_ss_au=0.625, which matches AU CPI ~2.5%/yr.)
+
+FIT CHECK -- model drift vs ABS average log-growth (1990Q1+, SA chain-volume):
+  model var (ABS series) drift        model%/q     ABS%/q      gap
+  ln_Q (GDP)             g_y             0.750      0.704   +0.046
+  ln_C (HH cons)         g_y             0.750      0.728   +0.022
+  ln_G (govt cons)       g_y             0.750      0.857   -0.107
+  ln_IB (bus inv)        g_y             0.750      1.052   -0.302
+  ln_IH (dwellings)      g_y             0.750      0.554   +0.196
+  ln_x_level (exports)   g_y             0.750      1.061   -0.311
+  ln_m_level (imports)   g_y             0.750      1.351   -0.601
+  NB the model uses a UNIFORM g_y=0.75 BGP drift; the data show component-specific trends (govt/inv/exports
+  grew faster, dwellings slower) -- the expenditure shares shifted 1990-2025. So the offline levels track
+  GDP/consumption well but understate govt/investment/trade growth: the balanced-growth idealisation, not
+  a bug (GAP-1: the multi-sector trends are not jointly Harrod-neutral; genuine per-component dd breaks BK).
+==================================================================================
