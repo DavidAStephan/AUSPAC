@@ -291,6 +291,8 @@ var
 	tau_N
 	tp
 	u_gap
+	u_star_gap
+	nairu_rep
 	uc_k
 	uc_k_gap
 	w_F
@@ -683,6 +685,9 @@ parameters
 	lambda_q_us
 	lambda_w
 	okun_coeff
+	rho_ustar
+	kappa_unm
+	u_star_ss
 	omega_c
 	omega_ib
 	omega_ih
@@ -1000,6 +1005,9 @@ lambda_w = 0.0872;   // constrained OLS on SA unemployment (§6.14)
 gamma_w  = 0.8628;   // constrained OLS (§6.14)
 kappa_w  = 34.32;    // wage-Phillips slack slope. OLS 0.3432 (per pp u-rate, t=-2.96 SIGNIFICANT); x100 UNITS FIX because the live eq applies it to fraction-class pv_u_gap (1 fraction=100pp, Okun ~1:1). Data-driven, not muted to flat.
 okun_coeff = -0.13;
+rho_ustar = 0.97;     // W3: trend-NAIRU deviation persistence (ESTIMATED HP-trend(au_urate) AR1=0.973; <1 keeps the state stationary). estimate_okun_nairu.m
+kappa_unm = 0.65;     // W3: NAIRU->potential pass-through = 1-alpha_nm (labour share); higher NAIRU lowers potential growth
+u_star_ss = 4.5;      // W3: report-only NAIRU level (RBA ~4.5pp; sample-mean HP-trend 6.0pp 1992-2024). u_star_gap is the DEVIATION (SS=0); this only sets nairu_rep's level
 rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
@@ -1451,6 +1459,7 @@ varexo
 	eps_var_rKB
 	eps_var_yh
 	eps_w
+	eps_ustar
 	eps_x
 	eps_pop_bar
 	eps_nt
@@ -1813,7 +1822,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // dd-GATEWAY A1 intercept g_qnm; PATH-B: no hysteresis in OUTPUT potential; +kappa_xq*(dln_wdr-g_world) export-capacity channel; AG CARVE: yhat_nonfarm preserves the PATH-B cancellation (monetary bit-identical)
+	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world) - kappa_unm * (u_star_gap - u_star_gap(-1)) / 100;   // dd-GATEWAY A1 intercept g_qnm; PATH-B: no hysteresis; +kappa_xq export-capacity; AG CARVE preserves PATH-B cancellation; W3: -kappa_unm*Delta(u_star_gap)/100 = trend-NAIRU lowers potential growth (SS=0 since Delta u_star=0)
 	[blockname='',name='dln_y_star_nmk']
 	// govt OWN-PRODUCTION leg: theta_g_nmk = w_nm_g*w_g/w_qn_nmk (w_nm_g=0.5817 = non-market VA content of G);
 	// own-production raises non-market ACTUAL and POTENTIAL VA one-for-one, no gap.
@@ -2047,7 +2056,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_w']
 	// kappa_spill term = aggregate mining build-phase wage spillover (estimated ~0). SS-exact; x100 = fraction->percent.
-	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) + eps_w;
+	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + kappa_w * (u_star_gap / 100) + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) + eps_w;   // W3: +kappa_w*(u_star_gap/100) = NAIRU leg of the slack (slack = cyclical pv_u_gap - NAIRU); 0 at SS
 
 	[blockname='',name='dln_n_star']
 	dln_n_star =  rho_n_star * dln_n_star(-1) + (1 - rho_n_star) * dln_n_star_bar;
@@ -2055,6 +2064,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_n_star_bar']
 	// AG CARVE: reads the NON-FARM gap so a drought doesn't move the structural employment trend; monetary bit-identical.
 	dln_n_star_bar =  (yhat_nonfarm - yhat_nonfarm(-1)) - dln_tfp / (1 - alpha_k) - lambda_hyst * sigma_ces * rw_gap + dln_pop_bar;
+
+	[blockname='',name='u_star_gap']
+	// W3 trend-NAIRU: exogenous, STATIONARY (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Feeds the wage-Phillips
+	// slack as +kappa_w*(u_star_gap/100) (so slack = cyclical - NAIRU; NAIRU up -> less slack -> wages up) and
+	// potential output as -kappa_unm*Delta(u_star_gap)/100 (NAIRU up -> potential down). Exogenous -> not in the
+	// belief VAR -> NO regen; bit-identical for all non-eps_ustar shocks (mirror of the W6 ustp_gap seam).
+	u_star_gap = rho_ustar * u_star_gap(-1) + eps_ustar;
+
+	[blockname='',name='nairu_rep']
+	nairu_rep = u_star_ss + u_star_gap;   // W3 report-only: time-varying NAIRU level (pp)
 
 	[blockname='',name='n_gap']
 	n_gap =  n_gap(-1) + dln_n_star - (dln_n - g_pop);   // Fix-C de-drift (employment grows at g_pop)
@@ -2647,6 +2666,8 @@ steady_state_model;
 
     // Wage Phillips curve
     u_gap        = 0;
+    u_star_gap   = 0;         // W3 NAIRU deviation zero at SS
+    nairu_rep    = u_star_ss; // W3 NAIRU level at SS
     pv_u_gap     = 0;         // PV of future unemployment gaps = 0 at SS
     pi_w         = pi_ss_au;  // wages grow at LR inflation rate at SS
     pi_w_gap     = 0;
@@ -3189,6 +3210,7 @@ shocks;
     var eps_pibar_au;   stderr 0.01;
     var eps_pibar_us;   stderr 0.01;
     var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (percent)
+    var eps_ustar;      stderr 0.1;       // W3 trend-NAIRU innovation (pp class, small; calibrated)
     var eps_c;          stderr 0.018362;  // consumption L2 residual -> fraction
     var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent)
     var eps_ib_nm;      stderr 0.027211;  // business-inv L2 residual -> fraction
@@ -3257,4 +3279,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep;
