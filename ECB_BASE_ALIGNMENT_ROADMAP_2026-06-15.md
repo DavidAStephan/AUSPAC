@@ -76,15 +76,22 @@ zero IRF/BK risk; the deliverable is exports reconstructing at the full 1.061.
 
 ### Layer A — Finish the levels representation (bit-identical, cheap, do-anytime)
 Closes the last reporting gaps so AUSPAC *presents* as a complete trending-levels model.
-- **A1. Resource seam** — retrend mining capacity g_QNm→~1.06 (§1 above). Closes exports to 1.061. ~½ day.
-- **A2. Deflator trends** — the fit-check covers only 7 quantity series; component deflators are all at uniform
-  pi_ss_au=0.625. AU dwelling/services prices likely trend faster than goods prices. Add the per-deflator data trends
-  to the DT + extend the fit-check. Same one-param-per-block move. ~½ day.
+- **A1. Resource seam — ✅ DONE (`b646ba2`).** The −0.16 residual was NOT a world-demand mismatch but the resource
+  export leg (51.3%) pinned to mining capacity at g_y while AU resource volumes grew ~1.06 (China boom). Closing it
+  required the honest **two-speed reallocation** (more than "retrend mining"): `g_qm=1.06` (mining potential up) +
+  `g_qnm=0.687` (non-mining-mkt potential down, formula-based offset) so the VA-weighted aggregate `dln_y_star` stays
+  EXACTLY g_y → GDP potential bit-identical, `ln_QN_recon==ln_QN` preserved 2.3e-12. g_x 0.901→1.06; exports
+  reconstruct at 1.06 (=ABS 1.061). Bit-identical (REGIME=0/2, identities).
+- **A2. Deflator trends — ✅ DONE (`b646ba2`), as a REPORTING OVERLAY.** Added a DEFLATOR FIT CHECK (ABS component IPDs
+  vs the model's single anchor pibar_au=0.625) + overlaid the deflator DT to the IPD rates (bus-inv 0.183, imports
+  0.234, dwellings 0.841, govt 0.707, cons 0.605, exports 0.612). ★ PRINCIPLED ASYMMETRY discovered: unlike quantities,
+  this is overlay-only — a monetary model keeps ONE nominal anchor (relative prices are stationary-around-trend
+  long-run; live permanent relative-price drift feeds real allocation = a price-block/Layer-C change, NOT bit-identical).
 - **A3. Extend the fit-check** to the ~80 reconstructed levels (employment/capital/sectoral VA) to validate the full
-  drift table against ABS, not just the 7 headline series.
+  drift table against ABS, not just the 7 headline series. (still open)
 - **A4. Reconcile `report_levels.m` (param-based) with `report_all_levels.m` (DT-based)** — the recon audit flagged
-  they're decoupled; make the helper read the same drift table so the two reconstruction paths agree.
-- **Risk: none** (all offline/additive). **BK: bit-identical.**
+  they're decoupled; make the helper read the same drift table so the two reconstruction paths agree. (still open)
+- **Risk: none** (all offline/additive). **BK: bit-identical.** A1+A2 done; A3/A4 remain (minor).
 
 ### Layer B — Declare the model in trending-SS form (the "authors recognise it" move)
 The deepest *notational* gap: AUSPAC's `.mod` is de-drifted (every SS=0; trends restored offline). ECB-BASE carries
