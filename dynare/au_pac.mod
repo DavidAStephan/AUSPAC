@@ -72,6 +72,7 @@ var
 	b_ROW
 	c_gap
 	c_hat
+	g_hat
 	di_gap
 	dln_c
 	dln_c_star
@@ -1331,12 +1332,19 @@ alpha_lev_y      = 0.4971;  // leverage gap responds to output gap (t=2.1) — c
 // in history but superseded by the FR-BDF mechanical form for the full-system port.
 rho_pg    =  0.0;      // no AR (FR-BDF Eq 92; AU OLS had -0.4711)
 alpha_pg  =  0.54;     // public-sector wage share (FR-BDF; AU OLS had 0.0355 insig)
-rho_g = 0.85;
-phi_g = -0.1;
-b0_g = 0.05;   // F2 Phase 1: govt level-EC speed. ln_G error-corrects to a potential share => govt is a
-               // constant share of GDP in the long run; kills the eps_g permanent demand drift (yhat_E +0.14%).
-               // SS-neutral (ln_QN=ln_G=0 at SS). Sweep 0.02-0.20: too low => still drifts, too high => fiscal
-               // multiplier collapses (FR-BDF wp1044 debt-stabilising transfer-rule speed).
+// ★ FISCAL EC COEFFICIENTS — CALIBRATED, data-rejected as behavioural (estimate_govt_ec.m, Stage 1 2026-06-15).
+// AU govt consumption is an exogenous TRENDING policy process: the G/Y ratio rose 18.5%→23.0% (+4.5pp) over 1990+,
+// so G is NOT cointegrated 1:1 with GDP (Engle-Granger ADF t=+0.45); the EC speed (est 0.002, t=0.1), AR (est -0.19),
+// and countercyclicality (est +0.006, wrong sign, t=1.6) are all data-unidentified/rejected (Δln_G R²=0.05). The
+// de-drift framework strips the (deterministic) G/Y trend, so it cannot identify the de-drifted EC. ⇒ these stay
+// CALIBRATED structural devices (coefficient policy: calibrate where unidentified, disclose). The genuine ECB-MC
+// government alignment is the Stage-3 debt-stabilising rule, not a behavioural EC. See GOVERNMENT_LEVEL_EC_WORKPLAN.
+rho_g = 0.85;  // d(ln_G) AR — calibrated (smooth multi-year spending; data est -0.19 R²=0.05 is a quarterly-noise artifact, not adopted).
+phi_g = -0.1;  // countercyclical response to yhat_au — calibrated automatic-stabiliser (data est +0.006 wrong-sign/insig; kept small & countercyclical by assumption).
+b0_g = 0.05;   // govt level-EC speed to g_hat(=potential): ln_G a constant share of GDP in the LR; kills the eps_g
+               // permanent demand drift (yhat_E +0.14%). SS-neutral (g_hat=ln_G=0 at SS). Sweep 0.02-0.20: too low =>
+               // still drifts, too high => fiscal multiplier collapses. The REDUCED-FORM debt-stabiliser (FR-BDF
+               // wp1044 transfer-rule analogue); data cannot identify it (no cointegration) — calibrated, disclosed.
 w_c = 0.55;
 w_ib = 0.13;
 w_ih = 0.06;
@@ -3275,8 +3283,22 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// discontinued) — the leaf stays live for scenarios via eps_cn.
 	cn_gap = rho_cn * cn_gap(-1) + eps_cn;
 
+	// ★ GOVT EC TARGET (Stage 1, 2026-06-15, GOVERNMENT_LEVEL_EC_WORKPLAN): explicit potential-linked target so the
+	// fiscal block error-corrects to a named target like every other component (c_hat/ib_hat/n_hat) — the ECB-MC form.
+	// g_hat = ln_QN (de-drifted potential, unit-elastic ⇒ G a constant share of GDP IN DE-DRIFTED SPACE). Dynamically
+	// g_hat ≡ ln_QN, so this is BIT-IDENTICAL to the prior inline ln_QN — it makes the target explicit + scaffolds the
+	// Stage-3 debt rule (which would modify g_hat). ★ DATA NOTE (estimate_govt_ec.m, 2026-06-15): the behavioural
+	// level-EC is DATA-REJECTED — over 1990Q1+ the G/Y ratio TRENDED UP 18.5%→23.0% (+4.5pp, care economy/NDIS), so
+	// ABS govt consumption is NOT cointegrated 1:1 with GDP (Engle-Granger ADF t=+0.45), the EC speed is insignificant
+	// (b0_g est 0.002, t=0.1), fiscal policy is not significantly countercyclical (phi_g est +0.006 wrong-signed,
+	// t=1.6), and Δln_G is near-unpredictable (R²=0.05). The dominant feature (the deterministic G/Y rise) is STRIPPED
+	// by the de-drift framework, so it cannot identify the de-drifted EC. ⇒ b0_g/rho_g/phi_g stay CALIBRATED structural
+	// devices (coefficient policy: calibrate where unidentified, disclose); the genuine ECB-MC govt alignment is the
+	// Stage-3 debt-stabilising RULE (or carrying the G/Y trend in a levels conversion), NOT a behavioural EC.
+	[blockname='',name='g_hat']
+	g_hat = ln_QN;
 	[blockname='',name='dln_g']
-	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (ln_QN(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + F2-P1 level-EC: ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since ln_QN=ln_G=0 at SS; ln_QN(-1)/ln_G(-1) lagged => no within-period loop)
+	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above).
 
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
@@ -3844,6 +3866,8 @@ steady_state_model;
 
     // Trend level accumulators (all zero at SS)
     ln_QN          = 0;
+    g_hat          = 0;       // govt EC target = ln_QN (Stage 1 2026-06-15); SS=0
+
     ln_Q           = 0;
     // PHASE 1a sector potential-output reporting aggregates
     dln_y_star_m   = g_y;     // BGP (all regimes): each sector potential grows at g_y (Harrod-neutral; SS-fix 2026-06-10)
@@ -4391,4 +4415,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;

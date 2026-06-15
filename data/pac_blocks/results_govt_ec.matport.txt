@@ -1,0 +1,15 @@
+Government-consumption error-correction (AUS-PAC fiscal block, Stage 1)
+PEER-A/ECB-MC form: G error-corrects in LEVELS to potential (G a constant share of GDP, unit-elastic)
+data: ABS 5206 chain-volume SA, General government FCE vs GDP, HP(1600) gap, 1990Q1+
+
+   cointegrating elasticity ln_G~ln_Y  = 1.106   (theory=1.0 imposed; data near 1 justifies it)
+   Engle-Granger ADF t on ec=ln_Y-ln_G  = 0.45   (cointegrated if < ~-2.9)
+
+   b0_g  = 0.0017   (level-EC speed; t=0.1) [model was calibrated 0.05]
+   rho_g = -0.1921   (d(ln_G) AR; t=-2.3) [model was calibrated 0.85]
+   phi_g = 0.0056   (countercyclical, contemporaneous gap; t=1.6) [model was calibrated -0.10]
+   phi_g(lagged-gap robustness) = 0.0056 (t=1.6)
+   R2=0.054  n=142
+
+Wiring (Stage 1): introduce g_hat = ln_QN (explicit potential-linked target, SS=0); dln_g error-corrects
+to g_hat(-1). phi_g sign: <0 = countercyclical (G up when gap<0). If phi_g insignificant, calibrate small + disclose.
