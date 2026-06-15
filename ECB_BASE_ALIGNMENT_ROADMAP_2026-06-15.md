@@ -130,9 +130,21 @@ re-derivation**: re-base the level laws from Fix-C `ln_X = ln_X(-1) + (dln_X −
   fix + cyclical belief companions + the `balanced_growth_test_tol`/`ss_ok` route did it without touching the F2 scaling.
   **(a)-periphery finding:** the only *free self-contained* level is the pilot `ln_m_level` (free ⟺ constant-param de-drift
   + no live EC; the deflators de-drift by the **time-varying `pibar_au`**, so they're not deterministically deflatable ⇒
-  not free; everything else is live-coupled). **Remaining (optional, not blocking):** the F2 contribution-scaling REFACTOR
-  would remove the `balanced_growth_test_tol` override (cosmetic cleanliness, touches live F2 scaling); the **deflator/FX
-  blocks** (the `pibar_au` time-varying de-drift) are separate conversions for full price-side recognisability.
+  not free; everything else is live-coupled). **Remaining (optional, not blocking):**
+  - **F2 refactor / retire the override — NOT ACHIEVABLE (tested).** The override is INTRINSIC to the multi-sector
+    trending model, not just F2: the VA-sum `ln_Q = Σ wᵢ·ln_QN_i` aggregates sectors at DIFFERENT trend rates
+    (g_qm/g_qnm/g_y), and Dynare's `balanced_growth_test` checks each trend-var cross-partial INDIVIDUALLY — so it
+    can't verify the cross-trend-var cancellation (the A1 offset). Removing the override flags `yhat_nm_resid`, then
+    `ln_Q` (cross-partial 11.74), then `ln_QN_recon`… A `qn_nm_pot` single-trend-var refactor fixes `yhat_nm_resid`
+    but NOT the VA-sums. The override + `ss_ok` (static resid 2.2e-16) is the correct, verified way to run a
+    multi-sector trending model — it is not a hack.
+  - **Deflator/FX block — a substantial delicate FOLLOW-UP (not a quick win).** The price levels de-drift by the
+    TIME-VARYING `pibar_au` and are PERVASIVELY interconnected with DRIFTLESS commodity prices (`p_Qm_level`,
+    `p_Qdw_level`, `p_oil_aud_level`, `pcm_aud_level` all RW) mixed into the composites (`pQ_level`, the foreign
+    `p_*_star = blend(domestic, commodity)`). So most deflators would trend at BLEND rates < pi_ss_au and the price
+    ECMs (`b_ECM·(p_star − p_level)`) mismatch throughout (foreign-commodity vs domestic). Convertible (per-deflator
+    blend-rate deflators + the override + cyclical companions / respec for the commodity legs, gate-bit-identical under
+    eps_i since commodity prices/pibar don't move), but it is a core-pass-class effort — a clean follow-up project.
 
 ### Layer C — Live SFC external sector (path-B) — the genuine architectural gap
 ECB-BASE has a live current account / NFA stock feeding wealth → consumption. AUSPAC's external block is **report-only
