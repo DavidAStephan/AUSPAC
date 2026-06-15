@@ -293,6 +293,9 @@ var
 	u_gap
 	u_star_gap
 	nairu_rep
+	lfp_gap
+	h_gap
+	u_meas_rep
 	uc_k
 	uc_k_gap
 	w_F
@@ -688,6 +691,10 @@ parameters
 	rho_ustar
 	kappa_unm
 	u_star_ss
+	rho_lfp
+	alpha_lfp_u
+	rho_h
+	alpha_h_y
 	omega_c
 	omega_ib
 	omega_ih
@@ -1008,6 +1015,10 @@ okun_coeff = -0.13;
 rho_ustar = 0.97;     // W3: trend-NAIRU deviation persistence (ESTIMATED HP-trend(au_urate) AR1=0.973; <1 keeps the state stationary). estimate_okun_nairu.m
 kappa_unm = 0.65;     // W3: NAIRU->potential pass-through = 1-alpha_nm (labour share); higher NAIRU lowers potential growth
 u_star_ss = 4.5;      // W3: report-only NAIRU level (RBA ~4.5pp; sample-mean HP-trend 6.0pp 1992-2024). u_star_gap is the DEVIATION (SS=0); this only sets nairu_rep's level
+rho_lfp = 0.85;       // W4: participation-rate gap persistence (CALIBRATED; AU participation trend-dominated)
+alpha_lfp_u = -0.15;  // W4: discouraged-worker feedback (u_gap up -> participation down); fraction-on-fraction. estimate_lfp_hours.m
+rho_h = 0.70;         // W4: hours-per-worker gap persistence (CALIBRATED)
+alpha_h_y = 0.50;     // W4: labour-hoarding accelerator (yhat_au up -> hours up; hours ~2-3x more cyclical than heads)
 rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
@@ -1460,6 +1471,8 @@ varexo
 	eps_var_yh
 	eps_w
 	eps_ustar
+	eps_lfp
+	eps_h
 	eps_x
 	eps_pop_bar
 	eps_nt
@@ -2075,6 +2088,22 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='nairu_rep']
 	nairu_rep = u_star_ss + u_star_gap;   // W3 report-only: time-varying NAIRU level (pp)
 
+	[blockname='',name='lfp_gap']
+	// W4-B2 participation-rate gap (FRACTION, SS=0): discouraged-worker feedback from the lagged
+	// employment/unemployment gap (alpha_lfp_u<0). Stationary AR(1)+lagged forcing. DRIVEN LEAF:
+	// feeds only the report-only u_meas_rep (live feedback into the wage-slack u_gap is GATED).
+	lfp_gap = rho_lfp * lfp_gap(-1) + alpha_lfp_u * u_gap(-1) + eps_lfp;
+
+	[blockname='',name='h_gap']
+	// W4-B3 hours-per-worker gap (FRACTION, SS=0): labour hoarding (yhat_au(-1), alpha_h_y>0).
+	// Purely cyclical (reads the lagged output gap only -> no leak into the heads trend/potential). DRIVEN LEAF.
+	h_gap = rho_h * h_gap(-1) + alpha_h_y * yhat_au(-1) + eps_h;
+
+	[blockname='',name='u_meas_rep']
+	// W4 report-only: participation-adjusted measured unemployment-rate gap (pp). Discouraged-worker
+	// withdrawal (lfp_gap<0 in a downturn) lowers measured u below the heads-only -100*ln_n_level.
+	u_meas_rep = 100 * (-ln_n_level + lfp_gap);
+
 	[blockname='',name='n_gap']
 	n_gap =  n_gap(-1) + dln_n_star - (dln_n - g_pop);   // Fix-C de-drift (employment grows at g_pop)
 
@@ -2668,6 +2697,9 @@ steady_state_model;
     u_gap        = 0;
     u_star_gap   = 0;         // W3 NAIRU deviation zero at SS
     nairu_rep    = u_star_ss; // W3 NAIRU level at SS
+    lfp_gap      = 0;         // W4 participation gap zero at SS
+    h_gap        = 0;         // W4 hours gap zero at SS
+    u_meas_rep   = 0;         // W4 measured-u gap zero at SS
     pv_u_gap     = 0;         // PV of future unemployment gaps = 0 at SS
     pi_w         = pi_ss_au;  // wages grow at LR inflation rate at SS
     pi_w_gap     = 0;
@@ -3211,6 +3243,8 @@ shocks;
     var eps_pibar_us;   stderr 0.01;
     var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (percent)
     var eps_ustar;      stderr 0.1;       // W3 trend-NAIRU innovation (pp class, small; calibrated)
+    var eps_lfp;        stderr 0.001;     // W4 participation-gap innovation (fraction class; calibrated)
+    var eps_h;          stderr 0.005;     // W4 hours-per-worker-gap innovation (fraction class; calibrated)
     var eps_c;          stderr 0.018362;  // consumption L2 residual -> fraction
     var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent)
     var eps_ib_nm;      stderr 0.027211;  // business-inv L2 residual -> fraction
@@ -3279,4 +3313,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep;
