@@ -78,6 +78,8 @@ var
 	dln_c_star
 	dln_c_star_bar
 	dln_g
+	dln_ig
+	ln_IG
 	dln_ib
 	dln_ib_1
 	dln_ib_star
@@ -787,6 +789,10 @@ parameters
 	m_x
 	m_xnr
 	w_g
+	w_gc
+	w_gi
+	rho_ig
+	b_ig
 	w_iad_c
 	w_iad_g
 	w_iad_ib
@@ -1348,22 +1354,34 @@ b0_g = 0.05;   // govt level-EC speed to g_hat(=potential): ln_G a constant shar
 w_c = 0.55;
 w_ib = 0.13;
 w_ih = 0.06;
-w_g = 0.24;
+w_g = 0.24;    // TOTAL government demand weight (= w_gc + w_gi). Stage 2 (2026-06-15) splits it into consumption + investment.
+// ★ GOVT CONSUMPTION/INVESTMENT SPLIT (Stage 2, GOVERNMENT_LEVEL_EC_WORKPLAN): data reconciliation (ABS 5206 CVM SA,
+// FY2022-23) — w_g=0.24 ≈ govt CONSUMPTION (GFCE 21.8%); public GFCF (general govt 4.0%) was MISSING from the
+// expenditure identity (smeared into the rounded weights). Split the 0.24 total into GFCE + public GFCF per the data
+// ratio, keeping the C+Ib+Ih+G+X−M=1 sum EXACT (no other weight changes). Govt investment is now a distinct demand
+// component (ECB-MC DE_GO_ITR analogue) routing to the GFCF market-VA content m_ib (construction/machinery), and it
+// drives public capital ln_K_g with the REAL flow (was the dln_g proxy).
+w_gc = 0.20;   // govt CONSUMPTION (GFCE) expenditure weight (≈ 0.24*0.82, data GFCE/[GFCE+pubGFCF])
+w_gi = 0.04;   // govt INVESTMENT (general-government GFCF) expenditure weight (≈ 4.0% of GDP, FY22-23)
+rho_ig = 0.85; // govt investment growth AR — CALIBRATED (exogenous-trending policy process, like rho_g; Stage-1 lesson: fiscal demand structure is data-weak).
+b_ig = 0.05;   // govt investment level-EC speed to g_hat(=potential) — CALIBRATED reduced-form (mirror b0_g; data-unidentified, debt-stabiliser/BK device).
 w_x = 0.25;
 w_m = 0.23;
 // F2 market-VA-content coefficients (data/io_bridge_coefficients.csv; B=V_hat(I-A)^-1, NON-MARKET *and*
 // AGRICULTURE carved out of non-mining -- ag carve Phase 2, 2026-06-15). Used by the F2 market-demand residual
-// scaffold (dln_Q_nm_dem). Closure: Sum m_i*w_i = 0.5800 (was 0.6042 pre-ag-carve).
-// ★ COMMENT-TRAP (identity audit 2026-06-14; agriculture carve 2026-06-15): this closure (Sum w_i*m_i ~= w_qn_nm)
-// is LOAD-BEARING for the GDP-P=GDP-E reconciliation -- yhat_nm_resid (:~3357) subtracts w_qn_nm*ln_QN_nm from the
-// m_i-weighted demand (ln_Q_nm_dem), so if io_bridge is RE-ESTIMATED, RE-PIN w_qn_nm (or re-derive these m_i) so the
-// two stay close, else yhat_nm_resid acquires a non-zero RESPONSE under PERMANENT trend shocks (pop/TFP; theta_dem
-// still pulls it back so transitory headline IRFs revert exactly). ★ THE WEDGE GREW with the ag carve: closure
-// 0.5800 vs chain-volume w_qn_nm 0.5830 = -0.0030 (was -0.000116). This is the NOMINAL-vs-CHAIN-VOLUME measurement
-// gap -- the m_i are NOMINAL I-O VA content, w_qn_nm is the CHAIN-VOLUME potential share, and the demand-weighted ag
-// VA content removed from the closure (0.0242) exceeds the chain-volume ag share (0.0213). Immaterial for the
-// transitory headline IRFs; under eps_pop/eps_tfp the residual settles at ~wedge*trend/theta_dem (second-order). If
-// permanent-trend fidelity ever matters, split w_qn_nm: use 0.580455 (nominal market-ex-ag) on ln_QN_nm here only.
+// scaffold (dln_Q_nm_dem). Closure: Sum w_i*m_i = 0.5948 (govt term = w_gc*m_g + w_gi*m_ib; was 0.5800 pre-Stage-2,
+// 0.6042 pre-ag-carve).
+// ★ COMMENT-TRAP (identity audit 2026-06-14; ag carve + govt-investment split 2026-06-15): this closure (Sum w_i*m_i
+// ~= w_qn_nm) is LOAD-BEARING for the GDP-P=GDP-E reconciliation -- yhat_nm_resid (:~3357) subtracts w_qn_nm*ln_QN_nm
+// from the m_i-weighted demand (ln_Q_nm_dem), so if io_bridge is RE-ESTIMATED, RE-PIN w_qn_nm (or re-derive these m_i)
+// so the two stay close, else yhat_nm_resid acquires a non-zero RESPONSE under PERMANENT trend shocks (pop/TFP;
+// theta_dem still pulls it back so transitory headline IRFs revert exactly). ★ TWO WEDGE SOURCES: (a) NOMINAL(m_i)
+// vs CHAIN-VOLUME(w_qn_nm) measurement gap (ag carve, -0.003); (b) STAGE-2 govt-investment carve RAISES the closure
+// +0.012 because public investment routes to the GFCF market-VA content m_ib(0.671) >> govt-consumption m_g(0.300) --
+// the SAME total govt demand (w_gc+w_gi=w_g=0.24) now correctly attributes its investment portion to market
+// construction VA. Net closure 0.5948 vs w_qn_nm 0.5830 = +0.012. IMMATERIAL for transitory headline IRFs; under
+// permanent shocks the residual settles at ~wedge*trend/theta_dem (verified ag-case <=8e-7%; +0.012 is ~4x => ~3e-6%).
+// If permanent-trend fidelity ever matters, DE-SMEAR the expenditure weights to data shares (the broad re-derivation).
 m_c  = 0.535742;   // market-EX-AGRICULTURE (non-market + agriculture both carved out of non-mining)
 m_ib = 0.670678;
 m_ih = 0.670678;
@@ -1624,7 +1642,7 @@ w_nm_g      = 0.581727; // G->non-market routing share = NON-MARKET (public-serv
                         // (w_nm_g*w_g = 0.213 > w_qn_nmk=0.1849, impossible) by double-counting G's MARKET non-mining VA
                         // (already carried by the market gap). The I-O re-derivation (=0.582) also reconciles eps_g
                         // GDP-P<->GDP-E (ln_Q_E nets G's import leakage, so 1-leak_g-m_g = 0.588 ~= 0.582).
-theta_g_nmk = w_nm_g * w_g / w_qn_nmk;   // AUDIT H2 (2026-06-10): own-production G -> non-market VA growth
+theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // Stage 2: own-production is govt CONSUMPTION (w_gc, was w_g). AUDIT H2 (2026-06-10): own-production G -> non-market VA growth
                                          // loading (= 0.7551 post-Fix-A; was 1.1502): converts pp-of-G growth into
                                          // pp-of-non-market-VA growth so the GDP-P contribution w_qn_nmk*theta = w_nm_g*w_g
                                          // (=0.1396) exactly; restores the public-services slice yhat_dom routes out of market demand.
@@ -1812,6 +1830,7 @@ varexo
 	eps_lev
 	eps_c
 	eps_g
+	eps_ig
 	eps_i
 	eps_ibar
 	eps_ih
@@ -2506,7 +2525,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// govt spending => driver (dln_g-g_g); PIM loading (delta_k_g+g_y/100) sets SS I/K (mirrors dln_k_m/dln_k_dw).
 	// dln_k_g = stable AR(1) (predetermined driver); ln_K_g = unit-root reporting accumulator (feeds nothing live).
 	[blockname='',name='dln_k_g']
-	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_g - g_g);
+	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_ig - g_g);   // Stage 2: PIM driven by the REAL govt-INVESTMENT flow (dln_ig), was the dln_g proxy
 	[blockname='',name='ln_K_g']
 	ln_K_g = ln_K_g(-1) + dln_k_g;
 	[blockname='',name='nmk_trend']
@@ -3298,7 +3317,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='g_hat']
 	g_hat = ln_QN;
 	[blockname='',name='dln_g']
-	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above).
+	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above). dln_g is now govt CONSUMPTION (Stage 2 split).
+
+	// ★ GOVT INVESTMENT (Stage 2, 2026-06-15): distinct public-GFCF demand flow (ECB-MC DE_GO_ITR analogue). Exogenous-
+	// trending policy process anchored to potential (g_hat), like dln_g; own shock eps_ig (infrastructure scenarios).
+	// Drives public capital ln_K_g with the REAL flow (was the dln_g proxy). rho_ig/b_ig CALIBRATED (govt demand
+	// structure is data-weak — Stage 1). SS-neutral (g_hat=ln_IG=0 at SS => dln_ig SS=g_y).
+	[blockname='',name='dln_ig']
+	dln_ig =  g_y + rho_ig * (dln_ig(-1) - g_y) + b_ig * (g_hat(-1) - ln_IG(-1)) + eps_ig;
+	[blockname='',name='ln_IG']
+	ln_IG =  ln_IG(-1) + (dln_ig - g_g);   // de-drifted govt-investment level (SS=0)
 
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
@@ -3327,7 +3355,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// 1-w_nm_g complement, not m_g). yhat_dom is BELIEF/REPORT-ONLY (feeds yhat_nm proxy, not yhat_au), so this does
 	// NOT change the live fiscal multiplier; it shifts the belief VAR (-> a few-bp monetary IRF move). NOT
 	// interchangeable -- any future edit swapping one for another would silently jump a multiplier. Keep reconciled.
-	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_g * (dln_g - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));   // Stage 2: govt = consumption market-input slice ((1-w_nm_g)*w_gc) + investment (w_gi, all market)
 
 	// P3.7 audit #7 (2026-06-02): GDP-E = GDP-P reconciliation DIAGNOSTIC (the deferred GATE-2 guard).
 	// yhat_E is the pure demand-side (expenditure) output-gap accumulator — what yhat_au WAS in the
@@ -3362,7 +3390,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_Q_E']
 	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to the production
 	// level ln_Q (the statistical discrepancy is stationary, like the ABS one; report-only -> bit-identical).
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));   // Stage 2: govt = consumption (w_gc) + investment (w_gi) demand components
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
 	// === ECB-MC BOTTOM-UP DIVISIA DIAGNOSTIC (P0a, 2026-06-14) — the GROSS-EXPENDITURE residual, report-only ===
@@ -3379,7 +3407,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// correct ECB-MC-faithful bottom-up residual; sd_gap is the intrinsic gross-vs-VA discrepancy (= the ABS
 	// statistical discrepancy), bounded + stationary, NOT a bug to flip away. ln_Q_div kept as the diagnostic.
 	[blockname='',name='ln_Q_div']
-	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_g*(dln_g-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1));
+	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1));   // Stage 2: govt consumption (w_gc) + investment (w_gi)
 	[blockname='',name='yhat_div']
 	yhat_div = ln_Q_div - ln_QN;
 	[blockname='',name='sd_gap']
@@ -3423,7 +3451,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// stripping it nets the mining-capex level contribution to zero. dln_ib_m SS=0 => closure (Sum m_i*w_i=0.6042)
 	// and SS=0 both preserved; sigma_ibm=0 (:1303) => dln_ib_m~0 under eps_i => MONETARY BIT-IDENTICAL.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_g*m_g*(dln_g-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1);   // F2-FULL: -theta_dem*resid(-1) = demand error-corrects to potential => the residual cointegrates under permanent trend shocks (pop/TFP), not just transitory ones.
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1);   // Stage 2: govt consumption (w_gc*m_g) + govt investment (w_gi*m_ib, GFCF market-VA content) ; F2-FULL: -theta_dem*resid(-1) = demand error-corrects to potential => residual cointegrates under permanent trend shocks.
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
 	[blockname='',name='qn_m_abs']
@@ -3510,7 +3538,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;
 
 	[blockname='',name='b_G']
-	b_G =  -w_g * (dln_g - g_g) + 0.30 * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) * w_G_ss;
+	b_G =  -w_gc * (dln_g - g_g) - w_gi * (dln_ig - g_g) + 0.30 * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) * w_G_ss;   // Stage 2: govt spends on consumption (w_gc) + investment (w_gi)
 
 	[blockname='',name='b_H']
 	b_H =  w_c * (yhat_au - (dln_c - g_c)) - w_ih * (dln_ih - g_ih) + (i_H - (i_ss + tp_ss + i_H_prem)) * (-(w_F_ss+w_G_ss+w_N_ss));
@@ -3768,7 +3796,9 @@ steady_state_model;
     cn_gap         = 0;       // T2.4 China IP-yoy gap leaf
 
     // Government
-    dln_g          = g_g;     // BGP (all regimes): govt spending grows at g_g=g_y (eq forces it; SS-fix 2026-06-10)
+    dln_g          = g_g;     // BGP (all regimes): govt consumption grows at g_g=g_y (eq forces it; SS-fix 2026-06-10)
+    dln_ig         = g_g;     // Stage 2: govt investment grows at g_g=g_y at SS
+    ln_IG          = 0;       // Stage 2: de-drifted govt-investment level, SS=0
     pi_g           = pi_ss_au;
     pi_w_m         = pi_ss_au;   // T0.4 satellite
     pi_w_nmk       = pi_ss_au;   // T1.9 public-wage follower satellite
@@ -4363,7 +4393,8 @@ shocks;
     var eps_px;         stderr 0.5;
     var eps_pm_ne;      stderr 0.5;
     var eps_pm_e;       stderr 2.0;       // energy import prices are volatile (percent class)
-    var eps_g;          stderr 0.003;     // govt-spending growth shock: was pp-minded 0.3 -> fraction (/100)
+    var eps_g;          stderr 0.003;     // govt-CONSUMPTION growth shock: was pp-minded 0.3 -> fraction (/100)
+    var eps_ig;         stderr 0.006;     // govt-INVESTMENT growth shock (Stage 2 2026-06-15): ~2x eps_g (public GFCF is lumpier than GFCE); calibrated, disclosed. Infrastructure-scenario lever.
     var eps_pg;         stderr 0.5;       // (percent class)
     var eps_tfp_LR;     stderr 0.001;     // permanent TFP level innovation: fraction class (was 0.01 = 1%/q permanent — pp-minded)
     var eps_pcom;       stderr 6.4933;    // T2.4: residual world-demand shock (percent class; the honest A$ ICP
@@ -4415,4 +4446,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;

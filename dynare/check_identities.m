@@ -25,8 +25,8 @@ fprintf('(4) VA weights  w_qn = [%.4f %.4f %.4f %.4f %.4f]  sum = %.6f  (want 1)
 exp_w = P('w_c')+P('w_ib')+P('w_ih')+P('w_g')+P('w_x')-P('w_m');
 fprintf('    Expend C+Ib+Ih+G+X-M = %.4f+%.4f+%.4f+%.4f+%.4f-%.4f = %.6f  (want 1)\n', ...
         P('w_c'),P('w_ib'),P('w_ih'),P('w_g'),P('w_x'),P('w_m'), exp_w);
-mclose = P('w_c')*P('m_c')+P('w_ib')*P('m_ib')+P('w_ih')*P('m_ih')+P('w_g')*P('m_g')+P('w_x')*P('m_x');
-fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want close; ag-carve wedge ~-0.003 = nominal-vs-chainvol)\n', mclose, P('w_qn_nm'));
+mclose = P('w_c')*P('m_c')+P('w_ib')*P('m_ib')+P('w_ih')*P('m_ih')+P('w_gc')*P('m_g')+P('w_gi')*P('m_ib')+P('w_x')*P('m_x');   % Stage 2: govt split = w_gc*m_g (consumption) + w_gi*m_ib (investment)
+fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want close; Stage-2 govt-inv carve raises it ~+0.012 vs ag-carve -0.003 -- m_ib>m_g, immaterial via theta_dem)\n', mclose, P('w_qn_nm'));
 
 % --- stochastic simulation (fixed seed) ---
 rng(12345); H = 6000; burn = 1000;
