@@ -22,8 +22,8 @@ DT = {
   'ln_N_ag',0.35; 'ln_Q',0.75; 'ln_QN',0.75; 'ln_QN_recon',0.75; 'ln_QN_m',0.75; 'ln_Q_m',0.75; 'ln_K_m',0.75;
   'ln_QN_nm',0.75; 'ln_QN_nmk',0.75; 'ln_Q_nmk',0.75; 'ln_QN_ag',0.75; 'ln_Q_ag',0.75; 'ln_QN_dw',0.75;
   'ln_Q_dw',0.75; 'ln_K_dw',0.75; 'ln_K_g',0.75; 'ln_K',0.75; 'ln_QN_g',0.00; 'ln_G',0.75; 'ln_IG',0.75;
-  'ln_x_level',0.75; 'ln_m_level',0.75; 'ln_m_ne_level',0.75; 'ln_m_e_level',0.75; 'ln_d_iad_ne',0.75;
-  'ln_d_iad_e',0.75; 'ln_wdr',0.75; 'ln_q_nm_real',0.75; 'ln_Q_E',0.75; 'ln_Q_div',0.75; 'ln_Q_nm_dem',0.75;
+  'ln_x_level',0.901; 'ln_m_level',0.75; 'ln_m_ne_level',0.75; 'ln_m_e_level',0.75; 'ln_d_iad_ne',0.75;   % dd-GATEWAY 2026-06-15: ln_x_level 0.75->0.901 = model g_x (F3 blend 0.487*g_world(1.06)+0.513*g_y); reconstruction stays coherent with the de-drift (matches what the model removed). Imports stay g_y in BOTH model+report (g_m extension gated on the :3160/:3798 SS-consistency fix).
+  'ln_d_iad_e',0.75; 'ln_wdr',1.06; 'ln_q_nm_real',0.75; 'ln_Q_E',0.75; 'ln_Q_div',0.75; 'ln_Q_nm_dem',0.75;   % dd-GATEWAY: ln_wdr 0.75->1.06 = model g_world (world-demand trend; the non-resource export driver, unit-elastic EC).
   'e_level',0.125; 'de_level',0.125; 'p_C_level',0.625; 'p_C_star_level',0.625; 'p_M_level',0.625;
   'p_M_ne_level',0.625; 'p_M_ne_star_level',0.625; 'p_M_e_level',0.625; 'p_M_e_star_level',0.125;
   'p_X_level',0.625; 'p_X_star_level',0.125; 'p_IB_level',0.625; 'p_IB_star_level',0.625; 'p_IH_level',0.625;
@@ -87,7 +87,7 @@ fits = {  % {model var, model drift, mustHave, mustNot}
   'ln_G (govt cons)',0.75,{'General government','Final consumption'},{'National','State','Defence','Percentage','Trend'};
   'ln_IB (bus inv)',0.75,{'Total private business'},{'Percentage','Trend'};
   'ln_IH (dwellings)',0.75,{'Dwellings - Total'},{'Percentage','Trend','Alterations'};
-  'ln_x_level (exports)',0.75,{'Exports of goods and services'},{'Percentage','Trend'};
+  'ln_x_level (exports)',0.901,{'Exports of goods and services'},{'Percentage','Trend'};
   'ln_m_level (imports)',0.75,{'Imports of goods and services'},{'Percentage','Trend'};
 };
 for i = 1:size(fits,1)
@@ -95,15 +95,20 @@ for i = 1:size(fits,1)
         [yq,vv] = load_abs_series(vol,'Data1',fits{i,3},[fits{i,4}],saM);
         k = yq >= 1990*4+1; lv = log(vv(k)); ag = 100*mean(diff(lv));
         md = fits{i,2};
-        L{end+1} = sprintf('  %-22s %-10s %10.3f %10.3f %+8.3f', fits{i,1}, 'g_y', md, ag, md-ag);
+        L{end+1} = sprintf('  %-22s %-10s %10.3f %10.3f %+8.3f', fits{i,1}, sprintf('%.3f',md), md, ag, md-ag);
     catch e
         L{end+1} = sprintf('  %-22s  (load failed: %s)', fits{i,1}, e.message);
     end
 end
-L{end+1} = '  NB the model uses a UNIFORM g_y=0.75 BGP drift; the data show component-specific trends (govt/inv/exports';
-L{end+1} = '  grew faster, dwellings slower) -- the expenditure shares shifted 1990-2025. So the offline levels track';
-L{end+1} = '  GDP/consumption well but understate govt/investment/trade growth: the balanced-growth idealisation, not';
-L{end+1} = '  a bug (GAP-1: the multi-sector trends are not jointly Harrod-neutral; genuine per-component dd breaks BK).';
+L{end+1} = '  dd-GATEWAY 2026-06-15: EXPORTS converted to a genuine non-uniform dd trend -- g_world 0.75->1.06, g_x 0.75->0.901';
+L{end+1} = '  (F3 blend: non-resource leg tracks world demand 1.06, resource leg pinned to mining-capacity g_y=0.75). This is';
+L{end+1} = '  BIT-IDENTICAL under REGIME=0 (de-drift + stationary-residual tb_gap => the drift is additive, never touches the';
+L{end+1} = '  transition matrix; nfa_gdp stays bounded I(1), verified probe_nfa_dd.m). So the GAP-1 claim "per-component dd breaks';
+L{end+1} = '  BK" is REFUTED for the production REGIME=0 (it was a FORWARD-regime saddle-point result). Exports now reconstruct';
+L{end+1} = '  at 0.901 (gap to ABS 1.061 = -0.16, the resource seam: half the base is capacity-bound to g_y). The other';
+L{end+1} = '  components (govt/inv/dwellings/imports) still de-drift at g_y in BOTH model and report -- converting them is the';
+L{end+1} = '  same one-param-per-block move (imports need the :3160/:3798 g_m SS-consistency fix first). The LIVE-flow external';
+L{end+1} = '  accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B constraint, separate from REGIME=0.';
 L{end+1} = '==================================================================================';
 
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);

@@ -1059,8 +1059,8 @@ g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
 g_c  = g_y; // BGP drift (REGIME=0 reporting; de-drifted in yhat_dom/iad)
 g_ib = g_y; // BGP drift
 g_ih = g_y; // BGP drift
-g_world = g_y;   // world trading-partner demand BGP drift (= g_y balanced; refine to FRED GDPC1 mean). Sets ln_wdr/export trend.
-g_x  = g_world;   // exports drift = world-demand drift (dl: EC to trending ln_wdr, unit-elastic)
+g_world = 1.06;  // dd-GATEWAY TEST 2026-06-15: world trading-partner / non-resource-export demand drift, refined from g_y=0.75 to the ABS export-volume rate (1.061 %/q, report_all_levels FIT CHECK). Sets ln_wdr/export trend. NB ADDITIVE constant => REGIME=0 dynamics BIT-IDENTICAL (de-drift + stationary-residual-tb_gap architecture); only the deterministic SS (dln_wdr=g_world) + the OFFLINE levels reconstruction shift.
+g_x  = 0.901;    // dd-GATEWAY TEST: F3 cointegration blend g_x = (1-w_x_res)*beta_x*g_world + w_x_res*g_QNm = 0.487*1.0*1.06 + 0.513*0.75 = 0.901 (resource export leg pinned to mining-capacity trend g_y; non-resource leg tracks g_world). Exports now trend FASTER than g_y but NOT the full 1.061 -- the residual 0.16 %/q is the resource seam (closing it needs g_QNm>g_y). Was g_x=g_world (balanced BGP).
 g_m  = g_y; // BGP drift
 g_g  = g_y; // BGP drift
 // ========================================================================================
