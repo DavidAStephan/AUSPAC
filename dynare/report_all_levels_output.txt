@@ -4,10 +4,14 @@ Drift table: 80 level variables (verified). Reported drift %/q:
   g_y=0.75 (quantities/output) | g_pop=0.35 (employment) | pi_ss_au=0.625 (deflators) | 0.125 (FX, PPP) | 0 (RW/ratio/target)
 
 Coverage: 80/80 table vars present in the model.
+   drift +1.351 %/q : 3 vars
    drift +1.060 %/q : 1 vars
+   drift +1.052 %/q : 5 vars
    drift +0.901 %/q : 1 vars
-   drift +0.750 %/q : 38 vars
+   drift +0.857 %/q : 2 vars
+   drift +0.750 %/q : 25 vars
    drift +0.625 %/q : 15 vars
+   drift +0.554 %/q : 3 vars
    drift +0.350 %/q : 7 vars
    drift +0.125 %/q : 4 vars
    drift +0.000 %/q : 14 vars
@@ -16,9 +20,9 @@ Reconstructed LEVELS (long sim, H=7000) -- headline series: avg growth -> drift 
   var            drift%/q  sim-avg-gro
   ln_Q              0.750        0.746
   ln_C              0.750        0.748
-  ln_IB             0.750        0.745
+  ln_IB             1.052        1.047
   ln_N              0.350        0.339
-  ln_G              0.750        0.746
+  ln_G              0.857        0.853
   ln_x_level        0.901        0.902
   p_C_level         0.625        0.845
   e_level           0.125        0.128
@@ -30,18 +34,21 @@ FIT CHECK -- model drift vs ABS average log-growth (1990Q1+, SA chain-volume):
   model var (ABS series) drift        model%/q     ABS%/q      gap
   ln_Q (GDP)             0.750           0.750      0.704   +0.046
   ln_C (HH cons)         0.750           0.750      0.728   +0.022
-  ln_G (govt cons)       0.750           0.750      0.857   -0.107
-  ln_IB (bus inv)        0.750           0.750      1.052   -0.302
-  ln_IH (dwellings)      0.750           0.750      0.554   +0.196
+  ln_G (govt cons)       0.857           0.857      0.857   +0.000
+  ln_IB (bus inv)        1.052           1.052      1.052   +0.000
+  ln_IH (dwellings)      0.554           0.554      0.554   +0.000
   ln_x_level (exports)   0.901           0.901      1.061   -0.160
-  ln_m_level (imports)   0.750           0.750      1.351   -0.601
-  dd-GATEWAY 2026-06-15: EXPORTS converted to a genuine non-uniform dd trend -- g_world 0.75->1.06, g_x 0.75->0.901
-  (F3 blend: non-resource leg tracks world demand 1.06, resource leg pinned to mining-capacity g_y=0.75). This is
-  BIT-IDENTICAL under REGIME=0 (de-drift + stationary-residual tb_gap => the drift is additive, never touches the
-  transition matrix; nfa_gdp stays bounded I(1), verified probe_nfa_dd.m). So the GAP-1 claim "per-component dd breaks
-  BK" is REFUTED for the production REGIME=0 (it was a FORWARD-regime saddle-point result). Exports now reconstruct
-  at 0.901 (gap to ABS 1.061 = -0.16, the resource seam: half the base is capacity-bound to g_y). The other
-  components (govt/inv/dwellings/imports) still de-drift at g_y in BOTH model and report -- converting them is the
-  same one-param-per-block move (imports need the :3160/:3798 g_m SS-consistency fix first). The LIVE-flow external
-  accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B constraint, separate from REGIME=0.
+  ln_m_level (imports)   1.351           1.351      1.351   +0.000
+  dd-GATEWAY 2026-06-15: NON-UNIFORM per-component dd trends now LIVE for 5 expenditure components (was uniform g_y):
+    exports g_x=0.901 (F3 blend: non-resource->world demand g_world=1.06, resource->mining-capacity g_y), imports
+    g_m=1.351, govt g_g=0.857 (cons+inv), business-inv g_ib=1.052, dwellings g_ih=0.554. Each = model g + live
+    drift-intercept flip (g_y->g_X) so the reported growth rate and level trend agree (+ the dln_G_rep/SS-block fixes).
+  ALL BIT-IDENTICAL under REGIME=0 AND REGIME=2 (de-drift + stationary-residual tb_gap => the drifts are additive
+  constants, never touching the transition matrix; nfa_gdp stays bounded I(1) even with g_x>g_m, verified probe_nfa_dd.m).
+  So GAP-1 "per-component dd breaks BK" is REFUTED for the production regimes -- it was a FORWARD-regime saddle-point
+  result from making nfa_gdp genuinely I(2) (flow-based tb_gap). RESIDUAL fit gaps are now structural SEAMS, not
+  uniform-BGP error: exports -0.16 (resource leg capacity-bound to g_y); business-inv/dwellings carry a PIM seam
+  (capital ln_K/ln_K_dw stay g_y => reconstructed I/K trends off-BGP, finite-sample-honest). Consumption + GDP track
+  g_y by construction. The LIVE-flow external accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B
+  constraint -- a WIRING choice (kappa_nfa>0), decoupled from REGIME=0 and NOT exercised here.
 ==================================================================================

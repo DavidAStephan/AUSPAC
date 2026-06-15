@@ -1057,12 +1057,12 @@ g_y    = g_prod + g_pop;      // = 0.40 + 0.35 = 0.75
 // Phase-3 per-component expenditure de-drift params, ALL = 0 (=> bit-identical). Each block's
 // mint_<block>.mod flips ONLY its own to that block's host_ss = GN*g/(1-Sum AR lags) at conversion.
 g_c  = g_y; // BGP drift (REGIME=0 reporting; de-drifted in yhat_dom/iad)
-g_ib = g_y; // BGP drift
-g_ih = g_y; // BGP drift
+g_ib = 1.052;   // dd-GATEWAY rollout 2026-06-15: business-investment drift 0.75->1.052 (ABS total-private-business-investment rate). Live intercept :2391 g_y->g_ib in tandem. PIM seam: capital ln_K stays g_y, so reconstructed I/K rises (off-BGP finite-sample, same class as the exports resource seam). Bit-identical (additive).
+g_ih = 0.554;   // dd-GATEWAY rollout: dwellings-investment drift 0.75->0.554 (ABS dwellings rate; SLOWER than GDP). Live intercept :2394 g_y->g_ih. Dwelling capital/output ln_K_dw/dln_y_star_dw stay g_y. Bit-identical (additive).
 g_world = 1.06;  // dd-GATEWAY TEST 2026-06-15: world trading-partner / non-resource-export demand drift, refined from g_y=0.75 to the ABS export-volume rate (1.061 %/q, report_all_levels FIT CHECK). Sets ln_wdr/export trend. NB ADDITIVE constant => REGIME=0 dynamics BIT-IDENTICAL (de-drift + stationary-residual-tb_gap architecture); only the deterministic SS (dln_wdr=g_world) + the OFFLINE levels reconstruction shift.
 g_x  = 0.901;    // dd-GATEWAY TEST: F3 cointegration blend g_x = (1-w_x_res)*beta_x*g_world + w_x_res*g_QNm = 0.487*1.0*1.06 + 0.513*0.75 = 0.901 (resource export leg pinned to mining-capacity trend g_y; non-resource leg tracks g_world). Exports now trend FASTER than g_y but NOT the full 1.061 -- the residual 0.16 %/q is the resource seam (closing it needs g_QNm>g_y). Was g_x=g_world (balanced BGP).
-g_m  = g_y; // BGP drift
-g_g  = g_y; // BGP drift
+g_m  = 1.351;   // dd-GATEWAY rollout 2026-06-15: imports drift 0.75->1.351 (ABS import-volume rate; rising import penetration). Clean final-demand flow (no stock coupling); ln_m_level=...(dln_m-g_m) mirrors exports. Live intercept :3160 g_y->g_m in tandem (else (dln_m-g_m)!=0 at SS). Bit-identical (additive).
+g_g  = 0.857;   // dd-GATEWAY rollout: govt-consumption drift 0.75->0.857 (ABS general-govt final-consumption rate; rising govt share). Shared by govt investment (dln_ig de-drifts by g_g). Live intercepts :3325/:3333 g_y->g_g in tandem. Bit-identical (additive).
 // ========================================================================================
 rho_tfp = 0.95;
 rho_pcom = 0.3839;  // T2.4 (2026-06-11): re-estimated jointly with the China leg (t=4.4; was 0.42 OLS
@@ -2388,10 +2388,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_c =  (ln_c_level - ln_c_level(-1)) + g_y;   // BGP reporting drift
 
 	[blockname='',name='dln_ib']
-	dln_ib =  (ln_ib_level - ln_ib_level(-1)) + g_y;   // BGP
+	dln_ib =  (ln_ib_level - ln_ib_level(-1)) + g_ib;   // dd-GATEWAY: intercept g_y->g_ib so dln_ib SS=g_ib (matches SS-block :3762 + (dln_ib-g_ib) consumers). Was +g_y.
 
 	[blockname='',name='dln_ih']
-	dln_ih =  (ln_ih_level - ln_ih_level(-1)) + g_y;   // BGP
+	dln_ih =  (ln_ih_level - ln_ih_level(-1)) + g_ih;   // dd-GATEWAY: intercept g_y->g_ih so dln_ih SS=g_ih (matches SS-block :3769 + (dln_ih-g_ih) consumers). Was +g_y.
 
 	[blockname='',name='dln_n']
 	dln_n =  (ln_n_level - ln_n_level(-1)) + g_pop;   // BGP: employment grows at g_pop (output=g_y, productivity g_prod netted)
@@ -2789,7 +2789,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_G']
 	ln_G =  ln_G(-1) + (dln_g - g_g);
 	[blockname='',name='dln_G_rep']
-	dln_G_rep =  (dln_g - g_g) + g_y;   // de_level idiom: realized govt growth = stationary part (dln_g-g_g) + g_y drift; SS=g_y (dln_g now drift-inclusive SS=g_g, so the old dln_g+g_y double-counted the drift)
+	dln_G_rep =  (dln_g - g_g) + g_g;   // dd-GATEWAY: drift g_y->g_g so realized govt growth reports SS=g_g=0.857 (the new govt trend), not the stale g_y. de_level idiom: stationary part (dln_g-g_g) + g_g drift.
 
 	[blockname='',name='pcm_aud_level']
 	pcm_aud_level =  pcm_f_level + e_level;
@@ -3157,7 +3157,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_m']
 	// Composite import growth preserved for GDP identity + backward compat.
 	// Now driven by non-energy + energy sub-components.
-	dln_m =  w_m_ne * dln_m_ne + w_m_e * dln_m_e + g_y;   // BGP
+	dln_m =  w_m_ne * dln_m_ne + w_m_e * dln_m_e + g_m;   // dd-GATEWAY: intercept g_y->g_m so dln_m SS=g_m (matches SS-block :3798 and the (dln_m-g_m) de-drift consumers). Was +g_y (consistent only when g_m=g_y).
 
 	// --- Energy / non-energy import split (wp1044 §3.8.1) ---
 
@@ -3323,14 +3323,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='g_hat']
 	g_hat = ln_QN;
 	[blockname='',name='dln_g']
-	dln_g =  g_y + rho_g * (dln_g(-1) - g_y) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above). dln_g is now govt CONSUMPTION (Stage 2 split).
+	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // dd-GATEWAY: drift+AR-deviation g_y->g_g so dln_g SS=g_g (matches SS-block :3813 + (dln_g-g_g) consumers). BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above). dln_g is now govt CONSUMPTION (Stage 2 split).
 
 	// ★ GOVT INVESTMENT (Stage 2, 2026-06-15): distinct public-GFCF demand flow (ECB-MC DE_GO_ITR analogue). Exogenous-
 	// trending policy process anchored to potential (g_hat), like dln_g; own shock eps_ig (infrastructure scenarios).
 	// Drives public capital ln_K_g with the REAL flow (was the dln_g proxy). rho_ig/b_ig CALIBRATED (govt demand
 	// structure is data-weak — Stage 1). SS-neutral (g_hat=ln_IG=0 at SS => dln_ig SS=g_y).
 	[blockname='',name='dln_ig']
-	dln_ig =  g_y + rho_ig * (dln_ig(-1) - g_y) + b_ig * (g_hat(-1) - ln_IG(-1)) + eps_ig;
+	dln_ig =  g_g + rho_ig * (dln_ig(-1) - g_g) + b_ig * (g_hat(-1) - ln_IG(-1)) + eps_ig;   // dd-GATEWAY: g_y->g_g so dln_ig SS=g_g (matches SS-block :3814 + (dln_ig-g_g) de-drift :3335; govt investment shares the govt-consumption drift)
 	[blockname='',name='ln_IG']
 	ln_IG =  ln_IG(-1) + (dln_ig - g_g);   // de-drifted govt-investment level (SS=0)
 
@@ -3999,7 +3999,7 @@ steady_state_model;
     e_level         = 0;
     de_level        = pi_ss_au - pi_ss_us;   // Phase-1 PPP nominal-depreciation drift = 0.125 %/q (symbolic, percent-scaled)
     ln_G            = 0;                      // Phase-2 fiscal device-F level (Fix-C, SS=0; drift reported off-model as ln_G + g_y*t, mirrors e_level=0)
-    dln_G_rep       = g_y;                    // Phase-2 report-only realized govt-spending growth at SS = dln_g(0) + g_y = 0.75 %/q (mirrors de_level)
+    dln_G_rep       = g_g;                    // dd-GATEWAY: SS = g_g=0.857 (live :2792 now reports the govt trend g_g, not stale g_y). Report-only realized govt-spending growth.
     pcm_aud_level   = 0;
     p_oil_usd_level = 0;
     p_oil_aud_level = 0;

@@ -16,13 +16,13 @@ addpath(fullfile('..','data','pac_blocks','pac_helpers'));
 
 % ---- per-variable reported drift (%/q), verified ----  {name, drift_pctq}
 DT = {
-  'ln_C',0.75; 'ln_C_star',0.75; 'ln_c_level',0.75; 'ln_IB',0.75; 'ln_IB_star',0.75; 'ln_ib_level',0.75;
-  'ln_ib_level_nm',0.75; 'ln_ib_m_level',0.75; 'ln_IH',0.75; 'ln_IH_star',0.75; 'ln_ih_level',0.75;
+  'ln_C',0.75; 'ln_C_star',0.75; 'ln_c_level',0.75; 'ln_IB',1.052; 'ln_IB_star',1.052; 'ln_ib_level',1.052;   % dd-GATEWAY rollout: ln_IB+companions 0.75->1.052 = model g_ib. Consumption stays g_y (tracks GDP).
+  'ln_ib_level_nm',1.052; 'ln_ib_m_level',1.052; 'ln_IH',0.554; 'ln_IH_star',0.554; 'ln_ih_level',0.554;   % dd-GATEWAY rollout: biz-inv sub-components follow g_ib=1.052; dwellings ln_IH+companions 0.75->0.554 = model g_ih (slower than GDP).
   'ln_N',0.35; 'ln_N_star',0.35; 'ln_n_level',0.35; 'ln_n_level_nm',0.35; 'ln_N_nmk',0.35; 'ln_N_m',0.35;
   'ln_N_ag',0.35; 'ln_Q',0.75; 'ln_QN',0.75; 'ln_QN_recon',0.75; 'ln_QN_m',0.75; 'ln_Q_m',0.75; 'ln_K_m',0.75;
   'ln_QN_nm',0.75; 'ln_QN_nmk',0.75; 'ln_Q_nmk',0.75; 'ln_QN_ag',0.75; 'ln_Q_ag',0.75; 'ln_QN_dw',0.75;
-  'ln_Q_dw',0.75; 'ln_K_dw',0.75; 'ln_K_g',0.75; 'ln_K',0.75; 'ln_QN_g',0.00; 'ln_G',0.75; 'ln_IG',0.75;
-  'ln_x_level',0.901; 'ln_m_level',0.75; 'ln_m_ne_level',0.75; 'ln_m_e_level',0.75; 'ln_d_iad_ne',0.75;   % dd-GATEWAY 2026-06-15: ln_x_level 0.75->0.901 = model g_x (F3 blend 0.487*g_world(1.06)+0.513*g_y); reconstruction stays coherent with the de-drift (matches what the model removed). Imports stay g_y in BOTH model+report (g_m extension gated on the :3160/:3798 SS-consistency fix).
+  'ln_Q_dw',0.75; 'ln_K_dw',0.75; 'ln_K_g',0.75; 'ln_K',0.75; 'ln_QN_g',0.00; 'ln_G',0.857; 'ln_IG',0.857;   % dd-GATEWAY rollout: ln_G/ln_IG 0.75->0.857 = model g_g (govt cons+inv share the drift). Public capital ln_K_g stays g_y (PIM seam: govt inv 0.857 vs capital 0.75 = off-BGP finite-sample, documented).
+  'ln_x_level',0.901; 'ln_m_level',1.351; 'ln_m_ne_level',1.351; 'ln_m_e_level',1.351; 'ln_d_iad_ne',0.75;   % dd-GATEWAY 2026-06-15: ln_x_level 0.75->0.901 = model g_x (F3 blend 0.487*g_world(1.06)+0.513*g_y). ln_m_level 0.75->1.351 = model g_m (ABS import rate; :3160 intercept g_y->g_m fixed); sub-component levels follow. ln_d_iad_ne (import-content demand index) stays g_y.
   'ln_d_iad_e',0.75; 'ln_wdr',1.06; 'ln_q_nm_real',0.75; 'ln_Q_E',0.75; 'ln_Q_div',0.75; 'ln_Q_nm_dem',0.75;   % dd-GATEWAY: ln_wdr 0.75->1.06 = model g_world (world-demand trend; the non-resource export driver, unit-elastic EC).
   'e_level',0.125; 'de_level',0.125; 'p_C_level',0.625; 'p_C_star_level',0.625; 'p_M_level',0.625;
   'p_M_ne_level',0.625; 'p_M_ne_star_level',0.625; 'p_M_e_level',0.625; 'p_M_e_star_level',0.125;
@@ -84,11 +84,11 @@ saM = {'$ Millions','Seasonally Adjusted'};
 fits = {  % {model var, model drift, mustHave, mustNot}
   'ln_Q (GDP)',0.75,{'GROSS DOMESTIC PRODUCT'},{'per capita','Per capita','income','Income','Current','Percentage','Trend'};
   'ln_C (HH cons)',0.75,{'Households','Final consumption'},{'Trend','Percentage','Revision'};
-  'ln_G (govt cons)',0.75,{'General government','Final consumption'},{'National','State','Defence','Percentage','Trend'};
-  'ln_IB (bus inv)',0.75,{'Total private business'},{'Percentage','Trend'};
-  'ln_IH (dwellings)',0.75,{'Dwellings - Total'},{'Percentage','Trend','Alterations'};
+  'ln_G (govt cons)',0.857,{'General government','Final consumption'},{'National','State','Defence','Percentage','Trend'};
+  'ln_IB (bus inv)',1.052,{'Total private business'},{'Percentage','Trend'};
+  'ln_IH (dwellings)',0.554,{'Dwellings - Total'},{'Percentage','Trend','Alterations'};
   'ln_x_level (exports)',0.901,{'Exports of goods and services'},{'Percentage','Trend'};
-  'ln_m_level (imports)',0.75,{'Imports of goods and services'},{'Percentage','Trend'};
+  'ln_m_level (imports)',1.351,{'Imports of goods and services'},{'Percentage','Trend'};
 };
 for i = 1:size(fits,1)
     try
@@ -100,15 +100,18 @@ for i = 1:size(fits,1)
         L{end+1} = sprintf('  %-22s  (load failed: %s)', fits{i,1}, e.message);
     end
 end
-L{end+1} = '  dd-GATEWAY 2026-06-15: EXPORTS converted to a genuine non-uniform dd trend -- g_world 0.75->1.06, g_x 0.75->0.901';
-L{end+1} = '  (F3 blend: non-resource leg tracks world demand 1.06, resource leg pinned to mining-capacity g_y=0.75). This is';
-L{end+1} = '  BIT-IDENTICAL under REGIME=0 (de-drift + stationary-residual tb_gap => the drift is additive, never touches the';
-L{end+1} = '  transition matrix; nfa_gdp stays bounded I(1), verified probe_nfa_dd.m). So the GAP-1 claim "per-component dd breaks';
-L{end+1} = '  BK" is REFUTED for the production REGIME=0 (it was a FORWARD-regime saddle-point result). Exports now reconstruct';
-L{end+1} = '  at 0.901 (gap to ABS 1.061 = -0.16, the resource seam: half the base is capacity-bound to g_y). The other';
-L{end+1} = '  components (govt/inv/dwellings/imports) still de-drift at g_y in BOTH model and report -- converting them is the';
-L{end+1} = '  same one-param-per-block move (imports need the :3160/:3798 g_m SS-consistency fix first). The LIVE-flow external';
-L{end+1} = '  accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B constraint, separate from REGIME=0.';
+L{end+1} = '  dd-GATEWAY 2026-06-15: NON-UNIFORM per-component dd trends now LIVE for 5 expenditure components (was uniform g_y):';
+L{end+1} = '    exports g_x=0.901 (F3 blend: non-resource->world demand g_world=1.06, resource->mining-capacity g_y), imports';
+L{end+1} = '    g_m=1.351, govt g_g=0.857 (cons+inv), business-inv g_ib=1.052, dwellings g_ih=0.554. Each = model g + live';
+L{end+1} = '    drift-intercept flip (g_y->g_X) so the reported growth rate and level trend agree (+ the dln_G_rep/SS-block fixes).';
+L{end+1} = '  ALL BIT-IDENTICAL under REGIME=0 AND REGIME=2 (de-drift + stationary-residual tb_gap => the drifts are additive';
+L{end+1} = '  constants, never touching the transition matrix; nfa_gdp stays bounded I(1) even with g_x>g_m, verified probe_nfa_dd.m).';
+L{end+1} = '  So GAP-1 "per-component dd breaks BK" is REFUTED for the production regimes -- it was a FORWARD-regime saddle-point';
+L{end+1} = '  result from making nfa_gdp genuinely I(2) (flow-based tb_gap). RESIDUAL fit gaps are now structural SEAMS, not';
+L{end+1} = '  uniform-BGP error: exports -0.16 (resource leg capacity-bound to g_y); business-inv/dwellings carry a PIM seam';
+L{end+1} = '  (capital ln_K/ln_K_dw stay g_y => reconstructed I/K trends off-BGP, finite-sample-honest). Consumption + GDP track';
+L{end+1} = '  g_y by construction. The LIVE-flow external accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B';
+L{end+1} = '  constraint -- a WIRING choice (kappa_nfa>0), decoupled from REGIME=0 and NOT exercised here.';
 L{end+1} = '==================================================================================';
 
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
