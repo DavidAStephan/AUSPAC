@@ -1,0 +1,13 @@
+Household FINANCIAL-wealth -> consumption MPC (new SFC-data leg; ABS 5232 Table 35)
+LEVEL/stock spec (mirror estimate_wealth_consumption_level.m), controlling for the housing-wealth gap
+dln_c = c + rho*dln_c(-1) + b_y*dln_gdp + alpha_c_w*hous_gap(-1) + alpha_c_fw*fin_gap(-1)
+
+   alpha_c_fw = -0.0172   (financial-wealth MPC, joint w/ housing; t=-0.2)
+   alpha_c_w  = +0.0494   (housing-wealth MPC, joint; t=0.7) [model live value 0.03]
+   alpha_c_fw (financial-only, no housing control) = -0.0106 (t=-0.2)
+   R2=0.767  n=113
+   household financial-assets/GDP: 0% (start) -> 0% (end)
+
+Wiring: add kappa_fw*fin_wealth_gap to wealth_gap (au_pac.mod :3680), a NEW leg alongside kappa_ph (housing,
+live) and kappa_nfa (external, OFF). Financial wealth is domestic/mean-reverting => no nfa_gdp BK problem.
+If alpha_c_fw insignificant, calibrate to the RBA financial-wealth-MPC anchor (~0.03-0.06) + disclose.

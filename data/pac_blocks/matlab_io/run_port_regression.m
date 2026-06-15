@@ -55,6 +55,7 @@ if nargin < 1 || isempty(names)
         'mining_domestic_demand'
         'farm_gap'
         'govt_ec'
+        'fin_wealth_consumption'
         'mining_deflator_lags'
         'wage_spillover'
         'cpi_components'
