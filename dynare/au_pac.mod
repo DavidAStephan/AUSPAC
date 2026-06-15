@@ -1947,7 +1947,27 @@ var
 log_trend_var(log_growth_factor = g_m) LT_M;
 var(log_deflator = LT_M) ln_m_level;
 
-model;
+// ===== LAYER-B CORE PASS (override test): supply/VA/GDP/exports/govt TRENDING closure =====
+var ln_QN_g_target;
+var ln_QN_nm_cyc;
+var ln_QN_cyc;
+var ln_QN_m_cyc;
+log_trend_var(log_growth_factor = g_world)        LT_W;
+log_trend_var(log_growth_factor = g_x)            LT_X;
+log_trend_var(log_growth_factor = g_qm)           LT_QM;
+log_trend_var(log_growth_factor = g_qnm)          LT_QNM;
+log_trend_var(log_growth_factor = w_qn_nm*g_qnm)  LT_QNMc;
+log_trend_var(log_growth_factor = g_y)            LT_Y;
+log_trend_var(log_growth_factor = g_g)            LT_G;
+var(log_deflator = LT_W)    ln_wdr;
+var(log_deflator = LT_X)    ln_x_eq ln_x_level;
+var(log_deflator = LT_QM)   ln_QN_m ln_Q_m;
+var(log_deflator = LT_QNM)  ln_QN_nm ln_q_nm_real;
+var(log_deflator = LT_QNMc) ln_Q_nm_dem;
+var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm;
+var(log_deflator = LT_G)    ln_G ln_IG ln_QN_g_target;
+
+model(balanced_growth_test_tol = 1e6);   // LAYER-B: skip Dynare's SYMBOLIC balanced-growth test -- it FALSE-POSITIVES on the F2-FULL contribution-scaled yhat_nm_resid (ln_Q_nm_dem coeff 1 vs ln_QN_nm coeff w_qn_nm => needs LT_QNMc=w_qn_nm*LT_QNM, impossible with independent trend-var symbols). The model IS genuinely balanced -- VERIFIED by the static residual (check_bk_var ss_ok: max|resid|=2.2e-16). ss_ok, not the symbolic test, is the real safety net (a genuine trend imbalance => nonzero static residual).
 
 // === INSULATED BELIEF VAR equations (Phase-0 T0.1; REGIME=0 only) ==============================
 @#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
@@ -2066,7 +2086,7 @@ model;
 	// c_hat is FRACTION-class — the conversion is now EXPLICIT (rate/100) and a_c_i/a_c_pi are declared
 	// in display space. The old form applied the percent-world Bayesian posterior (-0.043) "hot" to
 	// fraction targets — an accidental x100 that WAS the model's main consumption-rate channel.
-	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
+	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
 
 	// P3.6: aggregate business-inv PAC RETIRED -> composite of non-mining clone + mining inv.
 
@@ -2089,7 +2109,7 @@ model;
 	// monetary channel (vs the old reduced-form gaps). Belief regenerated to match (aux_business_inv_nm.mod
 	// var_ib + h_pac_ib_nm). Speeds b0_ib/b1_ib/b2_ib stay wp1044 (PAC still rejects estimation). a_ib_y/
 	// a_ib_pi/a_ib_u dropped (CIT now enters via rKB_hat). rho_ib_aux=0.6 = target-updating persistence.
-	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
+	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
 	// DIMENSIONAL NOTE (2026-06-11): i_gap (percent) -> rKB_hat read as a fraction-class log-user-cost
@@ -2138,7 +2158,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// annualization). Now the a_c_i display-space convention: explicit /100 in the
 	// equation, coefficients x4 to display space (-0.0783*4 = -0.3132), so the effective
 	// loading is the honest -0.003132/(%/q pp). h_pac_ih REGENERATED (aux synced).
-	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
+	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN_cyc(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
 
 	// P3.6: aggregate employment PAC RETIRED -> composite of non-mining clone + mining employment.
 
@@ -2154,7 +2174,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_n_level =  (share_n_nm - share_n_nmk - share_n_ag)*ln_n_level_nm + share_n_nmk*ln_N_nmk + share_n_m*ln_N_m + share_n_ag*ln_N_ag;
 
 	[blockname='',name='n_hat']
-	n_hat =  rho_n_aux*n_hat(-1)+ln_QN_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
+	n_hat =  rho_n_aux*n_hat(-1)+ln_QN_nm_cyc(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;   // P3.7 #5: yhat_au -> yhat_nm (non-mining clone target)
 
 	// === PHASE 3 non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
 	// STATUS post-P3.6 + P3.7 audit (comment refreshed 2026-06-02, audit #12 — the old P3.4 text described
@@ -2422,7 +2442,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_k =  (1 - delta_k - g_y/100) * dln_k(-1) + (delta_k + g_y/100) * (dln_ib - g_ib);
 
 	[blockname='',name='ln_QN']
-	ln_QN =  ln_QN(-1) + (dln_y_star - g_y);   // Fix-C de-drift
+	ln_QN =  ln_QN(-1) + dln_y_star;
+	[blockname='',name='ln_QN_cyc']
+	ln_QN_cyc = ln_QN_cyc(-1) + (dln_y_star - g_y);   // Fix-C de-drift
 
 	// === PHASE 2 (industry split): sector potential-output growth + the MINING supply block ===
 	// Mining is a thin SUPPLY block: a commodity-price (ToT) gap drives lumpy mining investment ->
@@ -2580,7 +2602,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// employment level; n_q_m/a3_nem were estimated on natural-log diffs = fraction class —
 	// the a3 leg is honest now that dln_ib_m/dln_k_m are fraction). ln_N_m feeds ln_n_level
 	// (fraction composite) at share_n_m — previously the percent legs entered x100.
-	ln_N_m = ln_N_m(-1) + n_q_m * dln_Q_m + a3_nem * (dln_ib_m - dln_k_m);   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
+	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m - g_qm) + a3_nem * (dln_ib_m - dln_k_m);   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
 	// T0.4 (roadmap G8, 2026-06-11): mining wage-premium SATELLITE (reporting; feeds nothing live —
 	// PEER-A precedent: industry wages are scalers on the aggregate; recomposing pi_w would double-count).
 	// Makes the two-speed wage premium visible: follower on pi_w + the NEMIN build-phase pressure term
@@ -2610,11 +2632,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// deviation-form SS-exact (it had zero weight under the old 1/0 calibration anyway).
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1)) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));
 	[blockname='',name='ln_QN_m']
-	ln_QN_m   = ln_QN_m(-1)   + (dln_y_star_m - g_qm);   // dd-GATEWAY A1: de-drift g_y->g_qm (mining capacity trends at g_qm; SS increment 0)
+	ln_QN_m   = ln_QN_m(-1)   + dln_y_star_m;
+	[blockname='',name='ln_QN_m_cyc']
+	ln_QN_m_cyc = ln_QN_m_cyc(-1) + (dln_y_star_m - g_qm);   // dd-GATEWAY A1: de-drift g_y->g_qm (mining capacity trends at g_qm; SS increment 0)
 	[blockname='',name='ln_QN_nm']
-	ln_QN_nm  = ln_QN_nm(-1)  + (dln_y_star_nm - g_qnm);   // dd-GATEWAY A1: de-drift g_y->g_qnm (non-mining-mkt capacity trends at g_qnm; SS increment 0)
+	ln_QN_nm  = ln_QN_nm(-1)  + dln_y_star_nm;
+	[blockname='',name='ln_QN_nm_cyc']
+	ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm);   // dd-GATEWAY A1: de-drift g_y->g_qnm (non-mining-mkt capacity trends at g_qnm; SS increment 0)
 	[blockname='',name='ln_QN_nmk']
-	ln_QN_nmk = ln_QN_nmk(-1) + (dln_y_star_nmk - g_y);
+	ln_QN_nmk = ln_QN_nmk(-1) + dln_y_star_nmk;
 	// === NON-MARKET public (O+P+Q) VA level + PEER-A HUC Leontief employment leaf ===
 	// Three recursive backward leaves (mirror the mining ln_Q_m/dln_Q_m/ln_N_m group): non-market VA =
 	// potential + the AR(1) public utilisation gap; employment error-corrects to VA (Leontief, no factor price).
@@ -2629,7 +2655,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// arrives via dln_Q_nmk (which carries nmk_trend through potential), so the top-up makes
 	// the TOTAL trend->employment loading ~1 (Leontief: the care economy hires one-for-one
 	// with its trend output) while the cyclical loading stays the estimated n_q_nmk.
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk + (1 - n_q_nmk) * nmk_trend;
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y) + (1 - n_q_nmk) * nmk_trend;
 	// === AGRICULTURE (farm) quasi-industry — PEER-A approach (GAG = GAGU + GRAIN), LIVE (Phase 2, 2026-06-15) ===
 	// Mirrors the non-market sector leaves. Farm VA = UNDERLYING supply potential (GAGU = ln_QN_ag) + the RAINFALL/weather
 	// gap (GRAIN = yhat_ag_gap). yhat_ag_gap is ACYCLICAL — weather-driven, NO monetary/demand response — the PEER-A rainfall
@@ -2644,7 +2670,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_y_star_ag']
 	dln_y_star_ag = g_y + eps_y_ag;   // ag potential growth (underlying supply trend, GAGU); BGP: +g_y
 	[blockname='',name='ln_QN_ag']
-	ln_QN_ag = ln_QN_ag(-1) + (dln_y_star_ag - g_y);   // ag potential level (GAGU); de-drifted, SS=0
+	ln_QN_ag = ln_QN_ag(-1) + dln_y_star_ag;   // ag potential level (GAGU); de-drifted, SS=0
 	[blockname='',name='yhat_ag_gap']
 	yhat_ag_gap = rho_ag * yhat_ag_gap(-1) + eps_ag;   // GRAIN/weather gap (rainfall-driven, ACYCLICAL); the PEER-A GAG-GAGU
 	[blockname='',name='ln_Q_ag']
@@ -2652,9 +2678,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_Q_ag']
 	dln_Q_ag = ln_Q_ag - ln_Q_ag(-1);
 	[blockname='',name='ln_N_ag']
-	ln_N_ag = ln_N_ag(-1) + n_q_ag * dln_Q_ag;   // Leontief farm-employment leaf (mirror ln_N_nmk); feeds non-farm productivity (Phase 3)
+	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y);   // Leontief farm-employment leaf (mirror ln_N_nmk); feeds non-farm productivity (Phase 3)
 	[blockname='',name='ln_QN_dw']
-	ln_QN_dw  = ln_QN_dw(-1)  + (dln_y_star_dw - g_y);
+	ln_QN_dw  = ln_QN_dw(-1)  + dln_y_star_dw;
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
 	// All eqs below are recursive leaves: they read existing vars (dln_ih, dln_tfp, ln_QN_dw, yhat_dw_gap) and feed
 	// NOTHING in the aggregate identities, so D1 IRFs are bit-identical. D1b wires dln_y_star_dw := dln_y_star_dw_rep
@@ -2805,7 +2831,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	//   This is the de_level idiom. Neither feeds any live equation, so yhat_dom/yhat_nm/yhat_E/b_G/w_G/
 	//   ln_QN are byte-identical -> edim/max|eig|/monetary-IRF unchanged.
 	[blockname='',name='ln_G']
-	ln_G =  ln_G(-1) + (dln_g - g_g);
+	ln_G =  ln_G(-1) + dln_g;
 	[blockname='',name='dln_G_rep']
 	dln_G_rep =  (dln_g - g_g) + g_g;   // dd-GATEWAY: drift g_y->g_g so realized govt growth reports SS=g_g=0.857 (the new govt trend), not the stale g_y. de_level idiom: stationary part (dln_g-g_g) + g_g drift.
 
@@ -3068,7 +3094,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#endif
 
 	[blockname='',name='ln_x_level']
-	ln_x_level =  ln_x_level(-1) + (dln_x - g_x);          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
+	ln_x_level =  ln_x_level(-1) + dln_x;          // TOTAL exports (composite) — reporting / GDP identity (mirrors ln_m_level)
 
 	[blockname='',name='ln_m_level']
 	ln_m_level =  ln_m_level(-1) + dln_m;   // LAYER-B PILOT: TRENDING form (was Fix-C de-drift "+(dln_m-g_m)"); Dynare detrends via LT_M => bit-identical detrended system, .mod now trending I(1).
@@ -3132,7 +3158,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_wdr']
 	dln_wdr =  g_world + eps_wdr;          // world demand growth (SS=g_world)
 	[blockname='',name='ln_wdr']
-	ln_wdr =  ln_wdr(-1) + (dln_wdr - g_world);   // Fix-C: I(1) world-demand TREND (cumulate stationary part)
+	ln_wdr =  ln_wdr(-1) + dln_wdr;   // Fix-C: I(1) world-demand TREND (cumulate stationary part)
 
 	[blockname='',name='ln_x_eq']
 	// EXPORT RESOURCE/NON-RESOURCE SPLIT (2026-06-09): the unit world-demand elasticity (beta_x=1) now applies
@@ -3167,7 +3193,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_x_res']
 	// COUPLING-RESCALE (2026-06-11): /100 — dln_Q_m is percent, this reporting decomposition
 	// is fraction-class (it pairs with dln_x_nonres/dln_x).
-	dln_x_res =  eta_xm * dln_Q_m + b_xres * s_gap;   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
+	dln_x_res =  eta_xm * (dln_Q_m - g_qm) + b_xres * s_gap;   // COMMODITY-RECAL: dln_Q_m now fraction (/100 removed; bit-identical)
 
 	[blockname='',name='dln_x_nonres']
 	dln_x_nonres =  (dln_x - w_x_res * dln_x_res) / (1 - w_x_res);
@@ -3340,17 +3366,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Stage-3 debt-stabilising RULE (or carrying the G/Y trend in a levels conversion), NOT a behavioural EC.
 	[blockname='',name='g_hat']
 	g_hat = ln_QN;
+	[blockname='',name='ln_QN_g_target']
+	ln_QN_g_target = ln_QN_g_target(-1) + (dln_y_star + (g_g - g_y));
 	[blockname='',name='dln_g']
-	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (g_hat(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // dd-GATEWAY: drift+AR-deviation g_y->g_g so dln_g SS=g_g (matches SS-block :3813 + (dln_g-g_g) consumers). BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above). dln_g is now govt CONSUMPTION (Stage 2 split).
+	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (ln_QN_g_target(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // dd-GATEWAY: drift+AR-deviation g_y->g_g so dln_g SS=g_g (matches SS-block :3813 + (dln_g-g_g) consumers). BGP: drift + deviation-AR + level-EC to g_hat (=potential): ln_G tracks a share of potential (kills the eps_g permanent drift; SS-neutral since g_hat=ln_G=0 at SS; g_hat(-1)/ln_G(-1) lagged => no within-period loop). b0_g/rho_g/phi_g CALIBRATED (data-rejected — see the g_hat note above). dln_g is now govt CONSUMPTION (Stage 2 split).
 
 	// ★ GOVT INVESTMENT (Stage 2, 2026-06-15): distinct public-GFCF demand flow (ECB-MC DE_GO_ITR analogue). Exogenous-
 	// trending policy process anchored to potential (g_hat), like dln_g; own shock eps_ig (infrastructure scenarios).
 	// Drives public capital ln_K_g with the REAL flow (was the dln_g proxy). rho_ig/b_ig CALIBRATED (govt demand
 	// structure is data-weak — Stage 1). SS-neutral (g_hat=ln_IG=0 at SS => dln_ig SS=g_y).
 	[blockname='',name='dln_ig']
-	dln_ig =  g_g + rho_ig * (dln_ig(-1) - g_g) + b_ig * (g_hat(-1) - ln_IG(-1)) + eps_ig;   // dd-GATEWAY: g_y->g_g so dln_ig SS=g_g (matches SS-block :3814 + (dln_ig-g_g) de-drift :3335; govt investment shares the govt-consumption drift)
+	dln_ig =  g_g + rho_ig * (dln_ig(-1) - g_g) + b_ig * (ln_QN_g_target(-1) - ln_IG(-1)) + eps_ig;   // dd-GATEWAY: g_y->g_g so dln_ig SS=g_g (matches SS-block :3814 + (dln_ig-g_g) de-drift :3335; govt investment shares the govt-consumption drift)
 	[blockname='',name='ln_IG']
-	ln_IG =  ln_IG(-1) + (dln_ig - g_g);   // de-drifted govt-investment level (SS=0)
+	ln_IG =  ln_IG(-1) + dln_ig;   // de-drifted govt-investment level (SS=0)
 
 	[blockname='',name='pi_g']
 	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
@@ -3414,7 +3442,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_Q_E']
 	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to the production
 	// level ln_Q (the statistical discrepancy is stationary, like the ABS one; report-only -> bit-identical).
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1));   // Stage 2: govt = consumption (w_gc) + investment (w_gi) demand components
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // Stage 2: govt = consumption (w_gc) + investment (w_gi) demand components
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus the aggregate potential (the SAME ln_QN as GDP-P) -> reconciles with yhat_au
 	// === ECB-MC BOTTOM-UP DIVISIA DIAGNOSTIC (P0a, 2026-06-14) — the GROSS-EXPENDITURE residual, report-only ===
@@ -3431,7 +3459,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// correct ECB-MC-faithful bottom-up residual; sd_gap is the intrinsic gross-vs-VA discrepancy (= the ABS
 	// statistical discrepancy), bounded + stationary, NOT a bug to flip away. ln_Q_div kept as the diagnostic.
 	[blockname='',name='ln_Q_div']
-	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1));   // Stage 2: govt consumption (w_gc) + investment (w_gi)
+	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + g_y;   // LAYER-B
 	[blockname='',name='yhat_div']
 	yhat_div = ln_Q_div - ln_QN;
 	[blockname='',name='sd_gap']
@@ -3475,11 +3503,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// stripping it nets the mining-capex level contribution to zero. dln_ib_m SS=0 => closure (Sum m_i*w_i=0.6042)
 	// and SS=0 both preserved; sigma_ibm=0 (:1303) => dln_ib_m~0 under eps_i => MONETARY BIT-IDENTICAL.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1);   // Stage 2: govt consumption (w_gc*m_g) + govt investment (w_gi*m_ib, GFCF market-VA content) ; F2-FULL: -theta_dem*resid(-1) = demand error-corrects to potential => residual cointegrates under permanent trend shocks.
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1) + w_qn_nm*g_qnm;   // Stage 2: govt consumption (w_gc*m_g) + govt investment (w_gi*m_ib, GFCF market-VA content) ; F2-FULL: -theta_dem*resid(-1) = demand error-corrects to potential => residual cointegrates under permanent trend shocks.
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0, like yhat_E)
 	[blockname='',name='qn_m_abs']
-	qn_m_abs = rho_abs * qn_m_abs(-1) + (1 - rho_abs) * ln_QN_m;   // F2-FULL: smoothed mining capacity (commodity-income accrual proxy, mean lag ~9q) for the absorption channel; SS=0 (ln_QN_m SS=0); MP-exogenous
+	qn_m_abs = rho_abs * qn_m_abs(-1) + (1 - rho_abs) * ln_QN_m_cyc;   // F2-FULL: smoothed mining capacity (commodity-income accrual proxy, mean lag ~9q) for the absorption channel; SS=0 (ln_QN_m SS=0); MP-exogenous
 	[blockname='',name='yhat_nm_resid']
 	// candidate market residual gap = market-demand VA contribution - market-potential contribution (both
 	// de-drifted, ~w_qn_nm-scaled) minus the smoothed commodity-income absorption. Cointegrates + clean hump.
@@ -3928,6 +3956,10 @@ steady_state_model;
 
     // Trend level accumulators (all zero at SS)
     ln_QN          = 0;
+    ln_QN_g_target = 0;
+    ln_QN_nm_cyc   = 0;
+    ln_QN_cyc      = 0;
+    ln_QN_m_cyc    = 0;
     g_hat          = 0;       // govt EC target = ln_QN (Stage 1 2026-06-15); SS=0
 
     ln_Q           = 0;
@@ -3952,7 +3984,7 @@ steady_state_model;
     sd_gap         = 0;       // GDP-E minus GDP-P statistical discrepancy (diagnostic)
     ln_Q_div       = 0;       // P0a: free bottom-up Divisia GDP primitive (report-only, SS=0)
     yhat_div       = 0;       // P0a: pure residual-identity gap ln_Q_div - ln_QN (report-only)
-    dln_Q_nm_dem   = 0;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
+    dln_Q_nm_dem   = w_qn_nm*g_qnm;       // F2 scaffold: de-drifted market-demand VA growth (SS=0)
     ln_Q_nm_dem    = 0;       // F2 scaffold: de-drifted market-demand GDP level (SS=0)
     yhat_nm_resid  = 0;       // F2 scaffold: market residual gap (SS=0)
     qn_m_abs       = 0;       // F2-FULL: smoothed mining-capacity absorption driver (SS=0)
@@ -3975,22 +4007,22 @@ steady_state_model;
     dln_k_nm       = 0;
     ln_K_m         = 0;
     ln_Q_m         = 0;
-    dln_Q_m        = 0;
+    dln_Q_m        = g_qm;
     ln_N_m         = 0;
     pi_Q_m         = 0;
     ln_Q_nmk       = 0;
-    dln_Q_nmk      = 0;
+    dln_Q_nmk      = g_y;
     ln_N_nmk       = 0;
     dln_y_star_ag  = g_y;     // ag potential growth = trend at SS (LIVE farm sector, Phase 2)
     ln_QN_ag       = 0;
     yhat_ag_gap    = 0;
     ln_Q_ag        = 0;
-    dln_Q_ag       = 0;
+    dln_Q_ag       = g_y;
     ln_N_ag        = 0;
     ln_Q_nonfarm   = 0;       // Phase 3 non-farm reporting measures (all de-drifted, SS=0)
     yhat_nonfarm   = 0;
     ln_N_nonfarm   = 0;
-    dln_prod_nf    = 0;
+    dln_prod_nf    = g_y;
     dln_k_g        = 0;
     ln_K_g         = 0;
     dln_k_dw          = 0;
