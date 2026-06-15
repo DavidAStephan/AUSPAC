@@ -244,6 +244,7 @@ var
 	tau_CIT_gap
 	DSR_gap
 	wt_H_real_gap
+	tr_H_real_gap
 	wealth_gap
 	BLR_hat
 	MAPI_hat
@@ -706,6 +707,11 @@ parameters
 	rho_food
 	prod_pub
 	alpha_tau
+	b_HtM_tr
+	rho_tr
+	alpha_tr_u
+	alpha_tr_tau
+	alpha_s_rlong
 	omega_c
 	omega_ib
 	omega_ih
@@ -1035,6 +1041,11 @@ lambda_rw = 0.03;     // W8(b): wage-norm EC -- real-wage-growth-gap rw_gap(-1) 
 rho_food  = 0.40;     // W8(c): food CPI own-lag (inertia; food=17% of headline -> Taylor). SS-invariant
 prod_pub  = 0.0;      // W8(d): public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // W8(e): revenue-side automatic stabiliser -- tax-rate gaps load lagged yhat_au (OECD/ECB elasticity; RATE channel only until financing block live)
+b_HtM_tr  = 0.05;     // W8(a): EXTRA MPC on the transfer-income gap (transfers have higher MPC than the average b_HtM=0.32; transfer-source differential channel)
+rho_tr    = 0.50;     // W8(a): transfer real-income gap persistence
+alpha_tr_u   = 0.30;  // W8(a): COUNTERcyclical transfers (u_gap up -> benefits up -> transfer income up)
+alpha_tr_tau = -0.40; // W8(a): higher PAYG tax lowers net transfer income
+alpha_s_rlong = 0.02; // W8(f): real LONG-rate UIP leg on s_gap (small; AU FX is short-rate/commodity dominated). Lagged, gap-form -> SS-neutral; zeroed if it breaches the eig band
 rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
@@ -1489,6 +1500,7 @@ varexo
 	eps_ustar
 	eps_lfp
 	eps_h
+	eps_tr
 	eps_x
 	eps_pop_bar
 	eps_nt
@@ -1603,7 +1615,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, b_PAC_c growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -2246,9 +2258,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // shared all 3 regimes: AU FX inertia rho_s, UIP (alpha_s_uip) + PPP (alpha_s_pi) + commodity-currency (-beta_s_tot*pcom_gap)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // W8(f): + real LONG-rate UIP gap leg (lagged, gap-form, SS=0; AU real-long > US -> AUD appreciation -> s_gap down)
 @#else
-	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10): no rho_s inertia, no commodity term (foreign exogenous)
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10) + W8(f) real-long UIP gap leg (lagged, gap-form)
 @#endif
 
 	[blockname='',name='ln_x_level']
@@ -2659,6 +2671,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='wt_H_real_gap']
 	wt_H_real_gap = rho_wtH * wt_H_real_gap(-1) + alpha_wtH_y * yhat_au(-1) + alpha_wtH_u * u_gap(-1) + alpha_wtH_tau * tau_PAYG_gap(-1) + eps_wtH;
 
+	[blockname='',name='tr_H_real_gap']
+	// W8(a): transfer real-income gap (COUNTERcyclical benefits: u_gap up -> transfers up). Feeds consumption
+	// with the higher transfer MPC b_HtM_tr (transfer-source differential, on top of the combined b_HtM=0.32).
+	// Stationary AR(1)+lagged forcing, SS=0. Not in the belief VAR (small documented seam, no regen).
+	tr_H_real_gap = rho_tr * tr_H_real_gap(-1) + alpha_tr_u * u_gap(-1) + alpha_tr_tau * tau_PAYG_gap(-1) + eps_tr;
+
 	// WEALTH->CONSUMPTION: stationary composite-wealth gap built only from bounded in-model gaps
 	// (housing ph_gap, external nfa_gdp). Inputs LAGGED so wealth is predetermined; rho_w-smoothed.
 	// CAUTION: kappa_nfa>0 injects a permanent consumption level (nfa_gdp shifts under shocks) ->
@@ -3022,6 +3040,7 @@ steady_state_model;
 
     // Household wage+transfer income gap, zero at SS
     wt_H_real_gap  = 0;
+    tr_H_real_gap  = 0;    // W8(a) transfer-income gap zero at SS
     // Household wealth gap, zero at SS (pure-gap model)
     wealth_gap     = 0;
 
@@ -3319,6 +3338,7 @@ shocks;
     var eps_MAPI;       stderr 0.50;
     var eps_MAPU;       stderr 0.30;
     var eps_wtH;        stderr 0.012;     // household wage+transfer income gap (fraction class, 1.2%)
+    var eps_tr;         stderr 0.008;     // W8(a) transfer-income gap innovation (fraction class; calibrated)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert until P-B/P-D)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
@@ -3334,7 +3354,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
