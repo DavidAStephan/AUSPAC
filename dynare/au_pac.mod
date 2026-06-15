@@ -156,6 +156,7 @@ var
 	iv_gap
 	tb_gap
 	nfa_gdp
+	ca_gap
 	pcom_gap
 	tot_gap
 	ib_m_hat
@@ -758,6 +759,8 @@ parameters
 	rho_rKB_aux
 	rho_s
 	nfa_reval
+	theta_nfa
+	nfa_gdp_ss
 	rho_stab_1
 	rho_stab_2
 	kappa_debt
@@ -1106,6 +1109,8 @@ beta_s_tot = 0.0003;
 // (~+45% of GDP net foreign currency exposure, RBA-measured); MEASURED accounting quantity, not fitted (lacks
 // ABS 5352 for OLS). Whole NFA block REPORTING-ONLY (feeds nothing live) -> zero IRF, BK-safe.
 nfa_reval = 0.45;
+theta_nfa = 0.05;     // W9 Stage B: stock-EC on NIIP/GDP -> nfa_gdp root 1.0->0.95 (stationary, BK-IMPROVING; half-life ~14q). Calibrated to complete reversion within the 200q gate window (theta=0.02 left it still drifting at Q200). REPORT-ONLY block stays kappa_nfa=0.
+nfa_gdp_ss = 0.0;     // W9: NIIP/GDP gap reverts to 0 (gap form)
 // FX-bearing levels pcm_f_level/e_level are random walks (single unit root each, BK-tolerated, cf. ln_P_star:1665),
 // driven only by eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is Q200-neutral under eps_i.
 // --- Trade quantity coefficients (re-estimated on SA data §6.13 2026-05-30) ---
@@ -2280,7 +2285,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
 	[blockname='',name='nfa_gdp']
-	nfa_gdp =  nfa_gdp(-1) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // T0.2: - income outflows (CA != trade balance)
+	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // T0.2 + W9 Stage B: -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (root 0.98, stationary). REPORT-ONLY (kappa_nfa=0).
+
+	[blockname='',name='ca_gap']
+	// W9: current-account/GDP gap = trade-balance gap minus net income outflows (the flow nfa_gdp accumulates).
+	// Stationary by construction (tb_gap, inc_out_gap both stationary). REPORT-ONLY -- feeds nothing live; NOT
+	// consumption (C3 NFA->C is AU-rejected). pp-of-GDP class (inherits the existing external block's convention).
+	ca_gap = tb_gap - inc_out_gap;
 	// real-GDI-style gap: GDP gap + ToT trading gain - net income outflows.
 	[blockname='',name='gni_gap']
 	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_gap - inc_out_gap;
@@ -2951,6 +2962,7 @@ steady_state_model;
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
     tb_gap         = 0;       // trade-balance (net-exports) gap (report-only)
     nfa_gdp        = 0;       // NFA-to-GDP accumulator (report-only)
+    ca_gap         = 0;       // W9 current-account/GDP gap (report-only)
     inc_out_gap    = 0;
     gni_gap        = 0;
     rev_res_gap    = 0;
@@ -3354,7 +3366,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
