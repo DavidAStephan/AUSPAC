@@ -100,11 +100,32 @@ re-derivation**: re-base the level laws from Fix-C `ln_X = ln_X(-1) + (dln_X −
 (SS=g_X), e.g. via Dynare's `trend_var`/`growth` annotation or an explicit deterministic trend, so the compiled model
 *looks like* an ECB-BASE trending-levels model.
 - **Value:** this is what makes "the ECB-BASE authors recognise it" literally true — the headline alignment criterion.
-- **Effort:** large/mechanical (touches every level law + the SS block), but **low-risk** (bit-identical by the
-  dd-gateway logic — gate after each block).
-- **Caveat (lesson P2, memory `project_levels_conversion`):** a drift in a level law `ln_X=ln_X(-1)+dln_X+g_X` gives a
-  singular Jacobian → FAIL. The trending-SS form must use Dynare's trend machinery (`trend_component_model` / declared
-  `growth`), not a raw additive drift in the transition. Pilot one block (exports — already dl-form) before the sweep.
+- **★ PILOT DONE (`aa66f06`, bit-identical):** `ln_m_level` (self-contained import level) converted to the trending
+  form via Dynare `log_trend_var(log_growth_factor=g_m) LT_M; var(log_deflator=LT_M) ln_m_level; ln_m_level=...+dln_m`.
+  Gates bit-identical (REGIME=0 −0.3492%@Q10). The mechanism + the ECB-MC side-by-side (`.scratch_refs/ecb_mc_equations.txt:810-833`,
+  `DE_XTR`/`DE_OXTR` ↔ `ln_x_level`/`ln_x_eq`) confirm the structures are ~1:1.
+- **★★ CORE PASS ATTEMPTED + REVERTED — the live core is NOT a mechanical relabel (corrects the "low-risk/bit-identical"
+  claim above).** Executing the supply/VA/GDP/exports/govt trending closure empirically surfaced 3 walls, in order:
+  1. **GDP identities** (`ln_QN_recon`, `ln_Q`): balance FINE — the A1 offset makes `Σ wᵢ·gᵢ = g_y` exactly. ✓ solved.
+  2. **Live EC-to-trending-target offsets — SOLVED but NOT free.** The de-drift was actively ZEROING every EC's SS gap.
+     Trending a target makes the gap settle at `−drift/speed`. For the LIVE slow demand EC (`theta_dem=0.05`,
+     `yhat_nm_resid→yhat_au`) that is **≈ −8%** — catastrophic. FIX (= the ECB-MC form): add the EXPLICIT intrinsic
+     trend to each EC-driven deviation-accumulator's growth (`DE_H_Q_YER/100 + DE_TREND_AUX` pattern), so the level
+     grows at trend intrinsically and the EC handles only cyclical → gap stays 0. Verified the fix balances; it's an
+     additive constant (bit-identical dynamics). The lesson: **the de-drift does real economic work, not just relabeling.**
+  3. **PAC belief targets** (`ib_hat`/`n_hat` read potentials → `h_pac`): worked around cleanly with a de-drifted
+     CYCLICAL companion `ln_QN_nm_cyc` (beliefs project the GAP, not the trend) → no belief regen. ✓ contained.
+  4. **THE WALL: the F2-FULL contribution-scaled `yhat_nm_resid = ln_Q_nm_dem − w_qn_nm·ln_QN_nm`** (the LIVE market
+     term of `yhat_au`). It is *genuinely stationary* (both grow at `w_qn_nm·g_qnm`), but Dynare's `balanced_growth_test`
+     CANNOT verify it: `ln_Q_nm_dem` enters with coeff 1, `ln_QN_nm` with coeff `w_qn_nm`, so cancellation needs Dynare
+     to know `LT_QNMc = w_qn_nm·LT_QNM` — impossible with independent trend-var symbols. Clean fix = re-architect the
+     F2 contribution-scaling (remove the coeff mismatch) — a delicate change to the **live monetary core**, IRF-risk.
+- **Revised verdict:** the trending form is **bit-identical + free ONLY for self-contained / report-only levels**
+  (pilot done; the GDP-E diagnostics, financing block, deflator-overlay levels can follow). The **LIVE core** (potentials
+  → `yhat_au` via the F2-FULL contribution-scaled gap) requires (a) the explicit-intrinsic-trend EC fix [solved], (b) the
+  belief cyclical-companion [solved], and (c) **re-architecting the F2 contribution-scaling** [the remaining wall — a
+  deliberate live-core modeling project, not a relabel]. So full "authors recognise it" for the live core ⇒ a focused
+  F2-rework, decoupled from this roadmap's low-risk periphery.
 
 ### Layer C — Live SFC external sector (path-B) — the genuine architectural gap
 ECB-BASE has a live current account / NFA stock feeding wealth → consumption. AUSPAC's external block is **report-only
