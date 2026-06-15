@@ -5,16 +5,18 @@ w_nm_ih,0.692919,nominal_basic_price,non-mining-market VA content per $ of housi
 w_nm_g,0.581727,nominal_basic_price,NON-MARKET (public-services excl dwellings) VA content per $ of govt spend - routes G to non-market POTENTIAL (theta_g_nmk); re-derived 2026-06-14 Fix A (was 0.886118=non-MINING content = over-attribution bug)
 w_nm_xnr,0.679932,nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports
 w_nm_m,0.171851,nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)
-m_c,0.558399,nominal_basic_price,F2: MARKET-only VA content per $ of consumption (non-market carved out)
-m_ib,0.679701,nominal_basic_price,F2: market VA content per $ of business investment
-m_ih,0.679701,nominal_basic_price,F2: market VA content per $ of housing investment
-m_g,0.303879,nominal_basic_price,F2: market VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))
-m_x,0.379963,nominal_basic_price,F2: market VA content per $ of TOTAL exports
-m_xnr,0.606266,nominal_basic_price,F2: market VA content per $ of NON-RESOURCE exports
+m_c,0.535742,nominal_basic_price,F2: MARKET-EX-AG VA content per $ of consumption (non-market + agriculture carved out; Phase 2 2026-06-15)
+m_ib,0.670678,nominal_basic_price,F2: market-ex-ag VA content per $ of business investment
+m_ih,0.670678,nominal_basic_price,F2: market-ex-ag VA content per $ of housing investment
+m_g,0.299821,nominal_basic_price,F2: market-ex-ag VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))
+m_x,0.343808,nominal_basic_price,F2: market-ex-ag VA content per $ of TOTAL exports
+m_xnr,0.533312,nominal_basic_price,F2: market-ex-ag VA content per $ of NON-RESOURCE exports
 w_x_res,0.513029,gross_value,resource (mining) share of total exports - composite-export weight
 w_qn_m,0.116556,nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)
 w_qn_nm,0.602179,nominal_va_share,non-mining-market VA share of GVA (residual)
 w_qn_nmk,0.281265,nominal_va_share,non-market VA share of GVA
+w_qn_ag,0.021724,nominal_va_share,agriculture VA share of GVA (NOMINAL cross-check; .mod pins chain-volume 0.0213 from estimate_farm_gap.m) - Phase 2 carve
+w_qn_nm_exag,0.580455,nominal_va_share,non-mining-market EX-AGRICULTURE VA share (= w_qn_nm - w_qn_ag; the m_i closure target after the Phase 2 carve)
 w_pq_m,0.116556,nominal_va_share,mining weight in composite VA deflator piQ
 w_pq_nm,0.602179,nominal_va_share,non-mining-market weight in composite VA deflator piQ
 w_pq_nmk,0.281265,nominal_va_share,non-market weight in composite VA deflator piQ

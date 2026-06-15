@@ -2,7 +2,7 @@
 % GDP = sum of VAs = sum of expenditure (to some approximation). Production VAR (REGIME=0).
 %  (1) ln_QN_recon == ln_QN          -- VA-weighted sector potential == aggregate potential (by construction)
 %  (2) ln_Q == ln_QN + yhat_au       -- realised GDP decomposition
-%  (3) yhat_au == w_qn_m*q_m_gap + yhat_nm_resid + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap + iv_gap
+%  (3) yhat_au == w_qn_m*q_m_gap + yhat_nm_resid + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap + iv_gap + w_qn_ag*yhat_ag_gap
 %  (4) weight closures: sum(w_qn)=1 ; C+I+G+X-M=1 ; sum(w_i*m_i)=w_qn_nm (market-VA content closure)
 %  (5) sd_gap = yhat_E - yhat_au     -- the production(P)-vs-expenditure(E) wedge: quantify std + per-shock peaks
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
@@ -20,13 +20,13 @@ T=-(J0\Jm1); R=-(J0\Jexo); stdv=sqrt(diag(M_.Sigma_e));
 fprintf('\n================= AUSPAC GDP-IDENTITY CHECK (REGIME=0) =================\n');
 
 % --- (4) weight closures (static, from params) ---
-wqn = [P('w_qn_m') P('w_qn_nm') P('w_qn_nmk') P('w_qn_dw')];
-fprintf('(4) VA weights  w_qn = [%.4f %.4f %.4f %.4f]  sum = %.6f  (want 1)\n', wqn, sum(wqn));
+wqn = [P('w_qn_m') P('w_qn_nm') P('w_qn_nmk') P('w_qn_dw') P('w_qn_ag')];   % 5-way (agriculture carved Phase 2 2026-06-15)
+fprintf('(4) VA weights  w_qn = [%.4f %.4f %.4f %.4f %.4f]  sum = %.6f  (want 1)\n', wqn, sum(wqn));
 exp_w = P('w_c')+P('w_ib')+P('w_ih')+P('w_g')+P('w_x')-P('w_m');
 fprintf('    Expend C+Ib+Ih+G+X-M = %.4f+%.4f+%.4f+%.4f+%.4f-%.4f = %.6f  (want 1)\n', ...
         P('w_c'),P('w_ib'),P('w_ih'),P('w_g'),P('w_x'),P('w_m'), exp_w);
 mclose = P('w_c')*P('m_c')+P('w_ib')*P('m_ib')+P('w_ih')*P('m_ih')+P('w_g')*P('m_g')+P('w_x')*P('m_x');
-fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want equal)\n', mclose, P('w_qn_nm'));
+fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want close; ag-carve wedge ~-0.003 = nominal-vs-chainvol)\n', mclose, P('w_qn_nm'));
 
 % --- stochastic simulation (fixed seed) ---
 rng(12345); H = 6000; burn = 1000;
@@ -38,7 +38,7 @@ gv = @(v) Y(row(v),:);
 id1 = gv('ln_QN_recon') - gv('ln_QN');
 id2 = gv('ln_Q') - (gv('ln_QN') + gv('yhat_au'));
 id3 = gv('yhat_au') - ( P('w_qn_m')*gv('q_m_gap') + gv('yhat_nm_resid') + P('w_qn_nmk')*gv('yhat_nmk_gap') ...
-        + P('w_qn_dw')*gv('yhat_dw_gap') + gv('iv_gap') );
+        + P('w_qn_dw')*gv('yhat_dw_gap') + gv('iv_gap') + P('w_qn_ag')*gv('yhat_ag_gap') );   % Phase 2: + agriculture weather gap
 fprintf('\n(1) max|ln_QN_recon - ln_QN|                = %.3e   (VA-sum == potential)\n', max(abs(id1)));
 fprintf('(2) max|ln_Q - (ln_QN + yhat_au)|          = %.3e   (GDP decomposition)\n', max(abs(id2)));
 fprintf('(3) max|yhat_au - sum(sector gaps + iv)|   = %.3e   (production-gap aggregation)\n', max(abs(id3)));

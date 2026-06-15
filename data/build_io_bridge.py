@@ -97,6 +97,10 @@ OUT_BRIDGE = os.path.join(HERE, "io_bridge_coefficients.csv")
 OUT_CLOSURE = os.path.join(HERE, "closure_shares.csv")
 
 MINING_CODES = [601, 701, 801, 802, 901, 1001]
+# Agriculture (ANZSIC Division A: Agriculture, forestry & fishing) — the 7 IOIG product
+# codes immediately BEFORE mining (601). Carved out of the non-mining-MARKET sector in
+# Phase 2 (AGRICULTURE_SECTOR handoff 2026-06-15) so the model can report non-farm GVA/gap.
+AGRICULTURE_CODES = [101, 102, 103, 201, 301, 401, 501]
 
 # Table 2 final-demand columns (python 0-based indices into the row tuple)
 COL_INTERMED = 116   # total intermediate use
@@ -369,16 +373,27 @@ nonmarket_share = nonmarket_va / total_va
 # ROUTING coefficient w_nm_g must be the PUBLIC-SERVICES (excl dwellings) VA content of G.
 PUBSERV_CODES = [7501, 7601, 7701, 8010, 8110, 8210, 8401, 8601]  # excl dwellings 6700/6701
 pubserv_idx = [codes.index(c) for c in PUBSERV_CODES]
+# Agriculture (Phase 2, 2026-06-15): the ag product rows, carved out of the non-mining-MARKET
+# sector so the .mod can split a weather-driven farm sector (ln_QN_ag + yhat_ag_gap) and report
+# NON-FARM measures. agri VA share is the NOMINAL cross-check on the chain-volume w_qn_ag=0.0213
+# the .mod pins (estimate_farm_gap.m); the LIVE consequence is the ag-excluded m_i below.
+agri_idx = [codes.index(c) for c in AGRICULTURE_CODES]
+agri_va = float(v[agri_idx].sum())
+w_qn_ag = agri_va / total_va
 
 w_qn_m = mining_va_share_direct
 w_qn_nmk = nonmarket_share
-w_qn_nm = 1.0 - w_qn_m - w_qn_nmk   # non-mining MARKET as the residual
+w_qn_nm = 1.0 - w_qn_m - w_qn_nmk   # non-mining MARKET as the residual (still INCLUDES agriculture; see w_qn_nm_exag)
+w_qn_nm_exag = w_qn_nm - w_qn_ag    # non-mining MARKET excluding agriculture (the m_i closure target, Phase 2)
 
 print("\n[6] Three-way GVA partition (nominal/current-price basis, ABS 5209 2021-22):")
 print(f"    w_qn_m   (mining)              = {w_qn_m:.4f}   VA={mining_va_direct:,.0f}")
-print(f"    w_qn_nm  (non-mining market)   = {w_qn_nm:.4f}   (residual)")
+print(f"    w_qn_nm  (non-mining market)   = {w_qn_nm:.4f}   (residual, incl agriculture)")
 print(f"    w_qn_nmk (non-market)          = {w_qn_nmk:.4f}   VA={nonmarket_va:,.0f}")
 print(f"    sum = {w_qn_m + w_qn_nm + w_qn_nmk:.6f}")
+print(f"    [Phase 2 ag carve] w_qn_ag (agriculture, NOMINAL) = {w_qn_ag:.4f}   VA={agri_va:,.0f}"
+      f"   -> w_qn_nm_exag (market ex-ag) = {w_qn_nm_exag:.4f}"
+      f"   (.mod pins chain-volume w_qn_ag=0.0213, w_qn_nm=0.5830)")
 # Per-component non-market breakdown (so the next phase can reconcile membership
 # against market_sector_capital.csv's q_pubadm/q_edu/q_health/q_dwellings columns)
 _nm_labels = {7501: "pub admin/reg", 7601: "defence", 7701: "public order",
@@ -594,7 +609,11 @@ w_nm_m = comp_decomp["C"]["leak_share"]            # import+tax leakage of consu
 # The F2 residual-gap coefficients m_i: MARKET (non-mining-market) value-added per $ of each
 # final-demand stream, so the bottom-up market-demand GDP cointegrates with the MARKET potential
 # ln_QN_nm (share w_qn_nm). Carve the non-market product rows out of non_mining_idx.
-market_idx = [i for i in non_mining_idx if i not in nonmarket_idx]
+# Phase 2 (2026-06-15): ALSO carve AGRICULTURE out of the market rows so the m_i route only
+# MARKET-EX-AGRICULTURE VA. Farm VA is now its own weather-driven sector (w_qn_ag*ln_Q_ag in the
+# .mod), so leaving ag in m_i would double-count it (once in the market demand residual, once in
+# the explicit ag block) and would mean yhat_nm_resid keeps the farm weather noise it is meant to shed.
+market_idx = [i for i in non_mining_idx if i not in nonmarket_idx and i not in agri_idx]
 def market_va_per_dollar(cols):
     f = fd_vector_multi(cols); spend = float(f.sum())
     return float(_bridge_apply(f)[market_idx].sum()) / spend if spend else 0.0
@@ -605,12 +624,14 @@ m_g  = market_va_per_dollar([COL_G])
 m_xnr = float(_bridge_apply(fX_nonres)[market_idx].sum()) / spendXnr if spendXnr else 0.0
 _fX_all = fd_vector(COL_X); _spendX = float(_fX_all.sum())
 m_x  = float(_bridge_apply(_fX_all)[market_idx].sum()) / _spendX if _spendX else 0.0
-# closure (I-O identity): Sum_i m_i*w_i over the model's final-demand GDP shares = w_qn_nm (market VA share)
+# closure (I-O identity): Sum_i m_i*w_i over the model's final-demand GDP shares = market-ex-ag VA share.
+# Phase 2: target is now w_qn_nm_exag (= w_qn_nm - w_qn_ag), since agriculture has been carved out.
 _w = dict(c=0.55, ib=0.13, ih=0.06, g=0.24, x=0.25)
 _closure = m_c*_w['c'] + m_ib*_w['ib'] + m_ih*_w['ih'] + m_g*_w['g'] + m_x*_w['x']
-print("\n[F2] MARKET-only VA content (non-market carved out of non-mining):")
+print("\n[F2] MARKET-EX-AGRICULTURE VA content (non-market + agriculture carved out of non-mining):")
 print(f"     m_c={m_c:.4f} m_ib={m_ib:.4f} m_ih={m_ih:.4f} m_g={m_g:.4f} m_xnr={m_xnr:.4f} m_x={m_x:.4f}")
-print(f"     closure Sum m_i*w_i = {_closure:.4f}   (target w_qn_nm = {w_qn_nm:.4f}; diff {_closure-w_qn_nm:+.4f})")
+print(f"     closure Sum m_i*w_i = {_closure:.4f}   (target w_qn_nm_exag = {w_qn_nm_exag:.4f}; diff {_closure-w_qn_nm_exag:+.4f})")
+print(f"     (.mod chain-volume target w_qn_nm = 0.5830; closure-vs-mod-weight diff {_closure-0.5830:+.4f})")
 
 # Resource-export weight w_x_res = mining share of total exports (gross value)
 w_x_res = mining_export_share_gross
@@ -630,6 +651,9 @@ bridge = {
     "w_qn_m": w_qn_m,
     "w_qn_nm": w_qn_nm,
     "w_qn_nmk": w_qn_nmk,
+    # Phase 2 agriculture carve (nominal cross-check; .mod pins chain-volume 0.0213)
+    "w_qn_ag": w_qn_ag,
+    "w_qn_nm_exag": w_qn_nm_exag,
     # deflator composite weights (nominal VA shares)
     "w_pq_m": w_qn_m,
     "w_pq_nm": w_qn_nm,
@@ -648,16 +672,18 @@ with open(OUT_BRIDGE, "w") as f:
     f.write(f"w_nm_g,{w_nm_g:.6f},nominal_basic_price,NON-MARKET (public-services excl dwellings) VA content per $ of govt spend - routes G to non-market POTENTIAL (theta_g_nmk); re-derived 2026-06-14 Fix A (was 0.886118=non-MINING content = over-attribution bug)\n")
     f.write(f"w_nm_xnr,{w_nm_xnr:.6f},nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports\n")
     f.write(f"w_nm_m,{w_nm_m:.6f},nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)\n")
-    f.write(f"m_c,{m_c:.6f},nominal_basic_price,F2: MARKET-only VA content per $ of consumption (non-market carved out)\n")
-    f.write(f"m_ib,{m_ib:.6f},nominal_basic_price,F2: market VA content per $ of business investment\n")
-    f.write(f"m_ih,{m_ih:.6f},nominal_basic_price,F2: market VA content per $ of housing investment\n")
-    f.write(f"m_g,{m_g:.6f},nominal_basic_price,F2: market VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))\n")
-    f.write(f"m_x,{m_x:.6f},nominal_basic_price,F2: market VA content per $ of TOTAL exports\n")
-    f.write(f"m_xnr,{m_xnr:.6f},nominal_basic_price,F2: market VA content per $ of NON-RESOURCE exports\n")
+    f.write(f"m_c,{m_c:.6f},nominal_basic_price,F2: MARKET-EX-AG VA content per $ of consumption (non-market + agriculture carved out; Phase 2 2026-06-15)\n")
+    f.write(f"m_ib,{m_ib:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of business investment\n")
+    f.write(f"m_ih,{m_ih:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of housing investment\n")
+    f.write(f"m_g,{m_g:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))\n")
+    f.write(f"m_x,{m_x:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of TOTAL exports\n")
+    f.write(f"m_xnr,{m_xnr:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of NON-RESOURCE exports\n")
     f.write(f"w_x_res,{w_x_res:.6f},gross_value,resource (mining) share of total exports - composite-export weight\n")
     f.write(f"w_qn_m,{w_qn_m:.6f},nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)\n")
     f.write(f"w_qn_nm,{w_qn_nm:.6f},nominal_va_share,non-mining-market VA share of GVA (residual)\n")
     f.write(f"w_qn_nmk,{w_qn_nmk:.6f},nominal_va_share,non-market VA share of GVA\n")
+    f.write(f"w_qn_ag,{w_qn_ag:.6f},nominal_va_share,agriculture VA share of GVA (NOMINAL cross-check; .mod pins chain-volume 0.0213 from estimate_farm_gap.m) - Phase 2 carve\n")
+    f.write(f"w_qn_nm_exag,{w_qn_nm_exag:.6f},nominal_va_share,non-mining-market EX-AGRICULTURE VA share (= w_qn_nm - w_qn_ag; the m_i closure target after the Phase 2 carve)\n")
     f.write(f"w_pq_m,{w_qn_m:.6f},nominal_va_share,mining weight in composite VA deflator piQ\n")
     f.write(f"w_pq_nm,{w_qn_nm:.6f},nominal_va_share,non-mining-market weight in composite VA deflator piQ\n")
     f.write(f"w_pq_nmk,{w_qn_nmk:.6f},nominal_va_share,non-market weight in composite VA deflator piQ\n")

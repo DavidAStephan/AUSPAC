@@ -54,6 +54,14 @@ for k = 1:size(rows,1)
     L{end+1} = sprintf('%-10s %8s %12.4f %12.4f %8.2f   [%s]', ...
                        rows{k,1}, cls, sim, rows{k,4}, sim/rows{k,4}, rows{k,3});
 end
+% Agriculture carve (2026-06-15): the NON-FARM gap is the RBA's clean cyclical signal — it strips the
+% weather-driven farm sector that yhat_au (post-Phase-2) now correctly carries. Show the volatility it removes.
+if ~isempty(gv('yhat_nonfarm'))
+    s_au = std(acc(gv('yhat_au'),:))*100; s_nf = std(acc(gv('yhat_nonfarm'),:))*100;
+    s_ag = std(acc(gv('yhat_ag_gap'),:))*100;
+    L{end+1} = sprintf('NON-FARM (ag carve): std(yhat_au)=%.4f  std(yhat_nonfarm)=%.4f  (farm weather adds %.4f; farm-gap std=%.2f)', ...
+                       s_au, s_nf, s_au - s_nf, s_ag);
+end
 L{end+1} = 'NB: informational. Expect ratios O(1). COUPLING-RESCALE VINTAGE (2026-06-11): the';
 L{end+1} = 'mining real block is now FRACTION-internal (the deep-audit user call, closed) — the';
 L{end+1} = 'former x100 leaks (export ln_QN_m leg, capex import content, mining employment) are';
