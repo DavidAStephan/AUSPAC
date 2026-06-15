@@ -19,15 +19,15 @@ DT = {
   'ln_C',0.75; 'ln_C_star',0.75; 'ln_c_level',0.75; 'ln_IB',1.052; 'ln_IB_star',1.052; 'ln_ib_level',1.052;   % dd-GATEWAY rollout: ln_IB+companions 0.75->1.052 = model g_ib. Consumption stays g_y (tracks GDP).
   'ln_ib_level_nm',1.052; 'ln_ib_m_level',1.052; 'ln_IH',0.554; 'ln_IH_star',0.554; 'ln_ih_level',0.554;   % dd-GATEWAY rollout: biz-inv sub-components follow g_ib=1.052; dwellings ln_IH+companions 0.75->0.554 = model g_ih (slower than GDP).
   'ln_N',0.35; 'ln_N_star',0.35; 'ln_n_level',0.35; 'ln_n_level_nm',0.35; 'ln_N_nmk',0.35; 'ln_N_m',0.35;
-  'ln_N_ag',0.35; 'ln_Q',0.75; 'ln_QN',0.75; 'ln_QN_recon',0.75; 'ln_QN_m',0.75; 'ln_Q_m',0.75; 'ln_K_m',0.75;
-  'ln_QN_nm',0.75; 'ln_QN_nmk',0.75; 'ln_Q_nmk',0.75; 'ln_QN_ag',0.75; 'ln_Q_ag',0.75; 'ln_QN_dw',0.75;
+  'ln_N_ag',0.35; 'ln_Q',0.75; 'ln_QN',0.75; 'ln_QN_recon',0.75; 'ln_QN_m',1.06; 'ln_Q_m',1.06; 'ln_K_m',1.06;   % dd-GATEWAY A1: mining VA/capacity/capital 0.75->1.06 = model g_qm (resource boom, off-BGP). Aggregate ln_QN/ln_QN_recon HELD at 0.75 by the g_qnm offset (two-speed reallocation).
+  'ln_QN_nm',0.6873; 'ln_QN_nmk',0.75; 'ln_Q_nmk',0.75; 'ln_QN_ag',0.75; 'ln_Q_ag',0.75; 'ln_QN_dw',0.75;   % dd-GATEWAY A1: non-mining-mkt potential 0.75->0.6873 = model g_qnm (offset for mining; the two-speed slow leg). nmk/ag/dw stay g_y.
   'ln_Q_dw',0.75; 'ln_K_dw',0.75; 'ln_K_g',0.75; 'ln_K',0.75; 'ln_QN_g',0.00; 'ln_G',0.857; 'ln_IG',0.857;   % dd-GATEWAY rollout: ln_G/ln_IG 0.75->0.857 = model g_g (govt cons+inv share the drift). Public capital ln_K_g stays g_y (PIM seam: govt inv 0.857 vs capital 0.75 = off-BGP finite-sample, documented).
-  'ln_x_level',0.901; 'ln_m_level',1.351; 'ln_m_ne_level',1.351; 'ln_m_e_level',1.351; 'ln_d_iad_ne',0.75;   % dd-GATEWAY 2026-06-15: ln_x_level 0.75->0.901 = model g_x (F3 blend 0.487*g_world(1.06)+0.513*g_y). ln_m_level 0.75->1.351 = model g_m (ABS import rate; :3160 intercept g_y->g_m fixed); sub-component levels follow. ln_d_iad_ne (import-content demand index) stays g_y.
-  'ln_d_iad_e',0.75; 'ln_wdr',1.06; 'ln_q_nm_real',0.75; 'ln_Q_E',0.75; 'ln_Q_div',0.75; 'ln_Q_nm_dem',0.75;   % dd-GATEWAY: ln_wdr 0.75->1.06 = model g_world (world-demand trend; the non-resource export driver, unit-elastic EC).
-  'e_level',0.125; 'de_level',0.125; 'p_C_level',0.625; 'p_C_star_level',0.625; 'p_M_level',0.625;
-  'p_M_ne_level',0.625; 'p_M_ne_star_level',0.625; 'p_M_e_level',0.625; 'p_M_e_star_level',0.125;
-  'p_X_level',0.625; 'p_X_star_level',0.125; 'p_IB_level',0.625; 'p_IB_star_level',0.625; 'p_IH_level',0.625;
-  'p_IH_star_level',0.625; 'pQ_level',0.625; 'pQ_level_nm',0.625; 'p_Qg_level',0.625; 'p_Qm_level',0.00;
+  'ln_x_level',1.06; 'ln_m_level',1.351; 'ln_m_ne_level',1.351; 'ln_m_e_level',1.351; 'ln_d_iad_ne',0.75;   % dd-GATEWAY A1: ln_x_level 0.901->1.06 = model g_x (resource seam CLOSED: blend 0.487*g_world(1.06)+0.513*g_qm(1.06)). ln_m_level 1.351 = model g_m (ABS import rate). ln_d_iad_ne stays g_y.
+  'ln_d_iad_e',0.75; 'ln_wdr',1.06; 'ln_q_nm_real',0.6873; 'ln_Q_E',0.75; 'ln_Q_div',0.75; 'ln_Q_nm_dem',0.6873;   % dd-GATEWAY: ln_wdr 1.06 = g_world; ln_q_nm_real/ln_Q_nm_dem 0.75->0.6873 = non-mining-mkt VA (g_qnm). ln_Q_E/ln_Q_div (GDP aggregates) stay g_y.
+  'e_level',0.125; 'de_level',0.125; 'p_C_level',0.625; 'p_C_star_level',0.625; 'p_M_level',0.234;   % dd-GATEWAY A2 OVERLAY: domestic-deflator DT set to ABS IPD rates (relative-price trends); model keeps the single pibar_au=0.625 anchor (REPORTING-ONLY overlay, see DEFLATOR FIT CHECK). p_C_level stays 0.625 (=CPI anchor). p_M_level imports 0.234.
+  'p_M_ne_level',0.234; 'p_M_ne_star_level',0.625; 'p_M_e_level',0.625; 'p_M_e_star_level',0.125;
+  'p_X_level',0.612; 'p_X_star_level',0.125; 'p_IB_level',0.183; 'p_IB_star_level',0.625; 'p_IH_level',0.841;   % A2: exports 0.612, bus-inv 0.183 (capital goods fell), dwellings 0.841 (housing rose). _star = foreign prices, unchanged.
+  'p_IH_star_level',0.625; 'pQ_level',0.625; 'pQ_level_nm',0.625; 'p_Qg_level',0.707; 'p_Qm_level',0.00;   % A2: govt deflator 0.707. pQ_level (GDP deflator) stays 0.625 (=anchor).
   'p_Qdw_level',0.00; 'ln_P_star',0.625; 'pcm_f_level',0.00; 'pcm_aud_level',0.00; 'p_oil_usd_level',0.00;
   'p_oil_aud_level',0.00; 'ln_tfp',0.00; 'ln_tfp_LR',0.00; 'nfa_gdp',0.00; 'tb_gap',0.00; 'ln_x_eq',0.00;
   'ln_m_ne_eq',0.00; 'ln_m_e_eq',0.00;
@@ -87,7 +87,7 @@ fits = {  % {model var, model drift, mustHave, mustNot}
   'ln_G (govt cons)',0.857,{'General government','Final consumption'},{'National','State','Defence','Percentage','Trend'};
   'ln_IB (bus inv)',1.052,{'Total private business'},{'Percentage','Trend'};
   'ln_IH (dwellings)',0.554,{'Dwellings - Total'},{'Percentage','Trend','Alterations'};
-  'ln_x_level (exports)',0.901,{'Exports of goods and services'},{'Percentage','Trend'};
+  'ln_x_level (exports)',1.06,{'Exports of goods and services'},{'Percentage','Trend'};
   'ln_m_level (imports)',1.351,{'Imports of goods and services'},{'Percentage','Trend'};
 };
 for i = 1:size(fits,1)
@@ -100,18 +100,45 @@ for i = 1:size(fits,1)
         L{end+1} = sprintf('  %-22s  (load failed: %s)', fits{i,1}, e.message);
     end
 end
-L{end+1} = '  dd-GATEWAY 2026-06-15: NON-UNIFORM per-component dd trends now LIVE for 5 expenditure components (was uniform g_y):';
-L{end+1} = '    exports g_x=0.901 (F3 blend: non-resource->world demand g_world=1.06, resource->mining-capacity g_y), imports';
-L{end+1} = '    g_m=1.351, govt g_g=0.857 (cons+inv), business-inv g_ib=1.052, dwellings g_ih=0.554. Each = model g + live';
-L{end+1} = '    drift-intercept flip (g_y->g_X) so the reported growth rate and level trend agree (+ the dln_G_rep/SS-block fixes).';
-L{end+1} = '  ALL BIT-IDENTICAL under REGIME=0 AND REGIME=2 (de-drift + stationary-residual tb_gap => the drifts are additive';
-L{end+1} = '  constants, never touching the transition matrix; nfa_gdp stays bounded I(1) even with g_x>g_m, verified probe_nfa_dd.m).';
-L{end+1} = '  So GAP-1 "per-component dd breaks BK" is REFUTED for the production regimes -- it was a FORWARD-regime saddle-point';
-L{end+1} = '  result from making nfa_gdp genuinely I(2) (flow-based tb_gap). RESIDUAL fit gaps are now structural SEAMS, not';
-L{end+1} = '  uniform-BGP error: exports -0.16 (resource leg capacity-bound to g_y); business-inv/dwellings carry a PIM seam';
-L{end+1} = '  (capital ln_K/ln_K_dw stay g_y => reconstructed I/K trends off-BGP, finite-sample-honest). Consumption + GDP track';
-L{end+1} = '  g_y by construction. The LIVE-flow external accumulator (flow-based tb_gap => nfa I(2)) remains the genuine path-B';
-L{end+1} = '  constraint -- a WIRING choice (kappa_nfa>0), decoupled from REGIME=0 and NOT exercised here.';
+% ---- A2: DEFLATOR fit check -- the model anchors ALL deflators to pibar_au; ABS component IPDs trend apart ----
+pibar = M_.params(strcmp(M_.param_names,'pi_ss_au'));
+L{end+1} = sprintf('\nDEFLATOR FIT CHECK -- model anchor pibar_au=%.3f (single nominal target) vs ABS component IPD (1990Q1+, SA):', pibar);
+L{end+1} = sprintf('  %-24s %-10s %10s %10s %8s', 'deflator (ABS IPD)','anchor','model%/q','ABS%/q','gap');
+ipd = fullfile('..','data','abs_rba','abs_5206_ipd.xlsx'); needI = {'Index Numbers','Seasonally Adjusted'};
+dfits = {  % {label, overlay DT drift (=ABS IPD), mustHave, mustNot}
+  'p_C_level (cons)',{'Households','Final consumption'},{'Trend','Percentage','Revision'};
+  'p_Qg_level (govt)',{'General government','Final consumption'},{'National','State','Defence','Percentage','Trend'};
+  'p_IB_level (bus inv)',{'Total private business'},{'Percentage','Trend'};
+  'p_IH_level (dwellings)',{'Dwellings - Total'},{'Percentage','Trend','Alterations'};
+  'p_X_level (exports)',{'Exports of goods and services'},{'Percentage','Trend'};
+  'p_M_level (imports)',{'Imports of goods and services'},{'Percentage','Trend'};
+};
+for i = 1:size(dfits,1)
+    try
+        [yq,vv] = load_abs_series(ipd,'Data1',dfits{i,2},[dfits{i,3}],needI);
+        k = yq >= 1990*4+1; ag = 100*mean(diff(log(vv(k))));
+        L{end+1} = sprintf('  %-24s %-10s %10.3f %10.3f %+8.3f', dfits{i,1}, sprintf('%.3f',pibar), pibar, ag, pibar-ag);
+    catch e
+        L{end+1} = sprintf('  %-24s  (load failed: %s)', dfits{i,1}, e.message);
+    end
+end
+L{end+1} = '  A2 OVERLAY: the reconstruction DT for these deflators is set to the ABS IPD rate (so the offline levels show the';
+L{end+1} = '  relative-price trends: capital-goods/import prices FELL, housing/govt prices ROSE). But UNLIKE the quantities,';
+L{end+1} = '  the MODEL keeps the single nominal anchor pibar_au (all pi_X SS=pibar_au) -- a deliberate monetary-model choice';
+L{end+1} = '  (relative prices are stationary-around-trend long-run; the sample trends are finite-sample). Carrying LIVE permanent';
+L{end+1} = '  relative-price drift would break the single anchor + feed real allocation = a price-block change (Layer C), NOT a';
+L{end+1} = '  bit-identical levels tweak. So deflator trends are a DATA-ANCHORED REPORTING OVERLAY; quantities are full model dd.';
+L{end+1} = '';
+L{end+1} = '  dd-GATEWAY 2026-06-15: NON-UNIFORM per-component dd trends now LIVE for 5 expenditure components + 2 sector potentials:';
+L{end+1} = '    exports g_x=1.06 (blend: non-resource->world demand g_world=1.06, resource->mining-capacity g_qm=1.06), imports';
+L{end+1} = '    g_m=1.351, govt g_g=0.857 (cons+inv), business-inv g_ib=1.052, dwellings g_ih=0.554. A1: RESOURCE SEAM CLOSED via the';
+L{end+1} = '    TWO-SPEED reallocation -- mining potential g_qm=1.06 (boom) + non-mining-mkt potential g_qnm=0.687 OFFSET, so the';
+L{end+1} = '    VA-weighted aggregate dln_y_star stays EXACTLY g_y (GDP potential bit-identical; ln_QN_recon==ln_QN preserved).';
+L{end+1} = '  ALL BIT-IDENTICAL under REGIME=0 AND REGIME=2 (de-drift + stationary-residual tb_gap => additive drifts never touch the';
+L{end+1} = '  transition matrix; nfa_gdp bounded I(1) even with g_x>g_m, probe_nfa_dd.m). GAP-1 "per-component dd breaks BK" REFUTED';
+L{end+1} = '  for the production regimes (it was a FORWARD-regime saddle result from flow-based nfa I(2)). Exports now reconstruct at';
+L{end+1} = '  1.06 (=ABS 1.061, seam closed). REMAINING SEAMS (off-BGP finite-sample, documented): business-inv/dwellings PIM';
+L{end+1} = '  (capital ln_K/ln_K_dw stay g_y => I/K trends); consumption+GDP track g_y. Live-flow external dd (nfa I(2)) = path-B.';
 L{end+1} = '==================================================================================';
 
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);

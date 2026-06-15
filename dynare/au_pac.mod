@@ -391,7 +391,7 @@ parameters
 	// from 0 to that block's F3 host_ss (= GN*g/(1-Sum AR lags), NOT g_y) when it converts to a trending
 	// dd-PAC target, so yhat_dom/yhat_nm/yhat_E/iad/iad_e/b_F/b_G/b_H/dln_k/dln_k_dw/MAPU_hat/ln_x_level/
 	// ln_m_level/ln_G auto-de-drift and steady still solves. DO NOT paste g_y here (F3: over-subtracts).
-	g_c g_ib g_ih g_x g_m g_g g_world
+	g_c g_ib g_ih g_x g_m g_g g_world g_qm g_qnm
 	w_qn_m
 	w_qn_nm
 	w_qn_nmk
@@ -1060,7 +1060,7 @@ g_c  = g_y; // BGP drift (REGIME=0 reporting; de-drifted in yhat_dom/iad)
 g_ib = 1.052;   // dd-GATEWAY rollout 2026-06-15: business-investment drift 0.75->1.052 (ABS total-private-business-investment rate). Live intercept :2391 g_y->g_ib in tandem. PIM seam: capital ln_K stays g_y, so reconstructed I/K rises (off-BGP finite-sample, same class as the exports resource seam). Bit-identical (additive).
 g_ih = 0.554;   // dd-GATEWAY rollout: dwellings-investment drift 0.75->0.554 (ABS dwellings rate; SLOWER than GDP). Live intercept :2394 g_y->g_ih. Dwelling capital/output ln_K_dw/dln_y_star_dw stay g_y. Bit-identical (additive).
 g_world = 1.06;  // dd-GATEWAY TEST 2026-06-15: world trading-partner / non-resource-export demand drift, refined from g_y=0.75 to the ABS export-volume rate (1.061 %/q, report_all_levels FIT CHECK). Sets ln_wdr/export trend. NB ADDITIVE constant => REGIME=0 dynamics BIT-IDENTICAL (de-drift + stationary-residual-tb_gap architecture); only the deterministic SS (dln_wdr=g_world) + the OFFLINE levels reconstruction shift.
-g_x  = 0.901;    // dd-GATEWAY TEST: F3 cointegration blend g_x = (1-w_x_res)*beta_x*g_world + w_x_res*g_QNm = 0.487*1.0*1.06 + 0.513*0.75 = 0.901 (resource export leg pinned to mining-capacity trend g_y; non-resource leg tracks g_world). Exports now trend FASTER than g_y but NOT the full 1.061 -- the residual 0.16 %/q is the resource seam (closing it needs g_QNm>g_y). Was g_x=g_world (balanced BGP).
+g_x  = 1.06;     // dd-GATEWAY A1 (resource seam CLOSED): F3 blend g_x=(1-w_x_res)*beta_x*g_world + w_x_res*g_qm = 0.487*1.0*1.06 + 0.513*1.06 = 1.06 (both export legs now at the data export rate; resource leg tracks mining capacity g_qm=1.06, retrended via the two-speed reallocation). Was 0.901 (resource leg pinned to g_y); exports now reconstruct at the full ABS 1.061 (gap -0.001).
 g_m  = 1.351;   // dd-GATEWAY rollout 2026-06-15: imports drift 0.75->1.351 (ABS import-volume rate; rising import penetration). Clean final-demand flow (no stock coupling); ln_m_level=...(dln_m-g_m) mirrors exports. Live intercept :3160 g_y->g_m in tandem (else (dln_m-g_m)!=0 at SS). Bit-identical (additive).
 g_g  = 0.857;   // dd-GATEWAY rollout: govt-consumption drift 0.75->0.857 (ABS general-govt final-consumption rate; rising govt share). Shared by govt investment (dln_ig de-drifts by g_g). Live intercepts :3325/:3333 g_y->g_g in tandem. Bit-identical (additive).
 // ========================================================================================
@@ -1597,6 +1597,13 @@ rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; esti
 w_qn_ag     = 0.0213;   // ag+forestry+fishing VA share of GVA (10yr-avg chain-volume). LIVE post-Phase-2: CARVED from
                         // w_qn_nm (0.6043->0.5830, 5-way partition sums to 1) + the m_i market VA contents re-derived
                         // EXCLUDING agriculture (build_io_bridge.py). Nominal I-O cross-check 0.0217 (io_bridge_coefficients.csv).
+// dd-GATEWAY A1 2026-06-15 (resource seam): SECTOR-POTENTIAL trends. AU grew TWO-SPEED 1990-2025 -- mining capacity
+// boomed (China) while non-mining-market lagged, GDP at trend. g_qm/g_qnm carry that (mining / non-mining-mkt
+// potential); the other 3 sectors stay g_y. The aggregate dln_y_star (VA-weighted, :2807) is HELD EXACTLY at g_y by
+// the g_qnm offset, so GDP potential is unchanged (bit-identical; check_identities ln_QN_recon==ln_QN preserved).
+// Closes the export resource seam: the resource export leg w_x_res*ln_QN_m now trends at the data resource rate.
+g_qm  = 1.06;    // mining-capacity / resource-export potential trend (was g_y=0.75; ABS resource-export rate ~1.06). Export blend g_x=(1-w_x_res)*g_world+w_x_res*g_qm=0.487*1.06+0.513*1.06=1.06. Live intercept :2486 + de-drift :2595 + SS :3917 flipped g_y->g_qm.
+g_qnm = (g_y - w_qn_m*g_qm - (w_qn_nmk + w_qn_dw + w_qn_ag)*g_y) / w_qn_nm;   // non-mining-mkt potential, OFFSET so VA-weighted dln_y_star stays EXACTLY g_y (GDP potential bit-identical). ~0.687 (two-speed: 58% of VA grew below BGP). Live intercept :2509 + de-drift :2597 + SS :3918 flipped g_y->g_qnm.
 rho_ag      = 0.6766;   // farm-VA gap AR(1) persistence (t=11.0) = the PEER-A GRAIN distributed-lag (rainfall) effect on output.
 n_q_ag      = 0.25;     // farm Leontief employment loading (CALIBRATED v1; a bumper harvest raises yield not headcount;
                         // for the non-farm-productivity measure in Phase 3). Refine via an ABS 6291 farm-employment estimate.
@@ -2483,7 +2490,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// makes ln_QN_m FRACTION-internal: bit-identical for the 4 /100-consumers (their /100 also removed), and
 	// it CORRECTS potential. The honest commodity GDP response is ~+0.17%/1-std (was an inflated +0.72%),
 	// matching the coupling-rescale "honest IRF" reference. Monetary bit-identical (mining is MP-exogenous).
-	dln_y_star_m   = g_y + kappa_qk_m * ((w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
+	dln_y_star_m   = g_qm + kappa_qk_m * ((w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
 	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
 	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
 	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + dln_tfp) - dep_m;   // BGP: +g_y
@@ -2506,7 +2513,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_y + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // BGP: +g_y // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance. // F2 P2: +kappa_xq*(dln_wdr-g_world) = export-capacity channel; accumulates kappa_xq*ln_wdr into ln_QN_nm so a permanent world-demand boom raises market potential (cointegrates yhat_nm_resid). Zero under eps_i (ln_wdr is MP-exogenous) => monetary bit-identical. // AG CARVE 2026-06-15: yhat_au->yhat_nonfarm so the PATH-B cancellation with dln_n_star_bar (also yhat_nonfarm) is PRESERVED (net effect on potential = 0, unchanged); farm weather does NOT leak into market potential. Monetary bit-identical (yhat_nonfarm==yhat_au under all non-farm shocks).
+	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // dd-GATEWAY A1: intercept g_y->g_qnm (non-mining-mkt potential offset for the two-speed reallocation; holds aggregate at g_y). BGP: +g_qnm // PATH-B: hysteresis term removed from OUTPUT potential only (ECB-MC exogenous potential, target=0); employment trend (ln_N_star/dln_n_star reading dln_n_star_bar) preserved. Kills the yhat_au->potential->target->demand slow resonance. // F2 P2: +kappa_xq*(dln_wdr-g_world) = export-capacity channel; accumulates kappa_xq*ln_wdr into ln_QN_nm so a permanent world-demand boom raises market potential (cointegrates yhat_nm_resid). Zero under eps_i (ln_wdr is MP-exogenous) => monetary bit-identical. // AG CARVE 2026-06-15: yhat_au->yhat_nonfarm so the PATH-B cancellation with dln_n_star_bar (also yhat_nonfarm) is PRESERVED (net effect on potential = 0, unchanged); farm weather does NOT leak into market potential. Monetary bit-identical (yhat_nonfarm==yhat_au under all non-farm shocks).
 	[blockname='',name='dln_y_star_nmk']
 	// AUDIT H2 (2026-06-10): government OWN-PRODUCTION leg of the fiscal I-O routing. The
 	// 2026-06-09 routing removed the I-O VA-content slice of G from MARKET demand (correct — own-
@@ -2592,9 +2599,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// deviation-form SS-exact (it had zero weight under the old 1/0 calibration anyway).
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1)) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));
 	[blockname='',name='ln_QN_m']
-	ln_QN_m   = ln_QN_m(-1)   + (dln_y_star_m - g_y);
+	ln_QN_m   = ln_QN_m(-1)   + (dln_y_star_m - g_qm);   // dd-GATEWAY A1: de-drift g_y->g_qm (mining capacity trends at g_qm; SS increment 0)
 	[blockname='',name='ln_QN_nm']
-	ln_QN_nm  = ln_QN_nm(-1)  + (dln_y_star_nm - g_y);
+	ln_QN_nm  = ln_QN_nm(-1)  + (dln_y_star_nm - g_qnm);   // dd-GATEWAY A1: de-drift g_y->g_qnm (non-mining-mkt capacity trends at g_qnm; SS increment 0)
 	[blockname='',name='ln_QN_nmk']
 	ln_QN_nmk = ln_QN_nmk(-1) + (dln_y_star_nmk - g_y);
 	// === NON-MARKET public (O+P+Q) VA level + PEER-A HUC Leontief employment leaf ===
@@ -3914,8 +3921,8 @@ steady_state_model;
 
     ln_Q           = 0;
     // PHASE 1a sector potential-output reporting aggregates
-    dln_y_star_m   = g_y;     // BGP (all regimes): each sector potential grows at g_y (Harrod-neutral; SS-fix 2026-06-10)
-    dln_y_star_nm  = g_y;
+    dln_y_star_m   = g_qm;    // dd-GATEWAY A1: mining potential SS=g_qm (two-speed; was g_y)
+    dln_y_star_nm  = g_qnm;   // dd-GATEWAY A1: non-mining-mkt potential SS=g_qnm (offset holds aggregate dln_y_star=g_y)
     dln_y_star_nmk = g_y;
     dln_y_star_dw  = g_y;
     ln_QN_m        = 0;
