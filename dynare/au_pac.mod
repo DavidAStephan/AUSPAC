@@ -193,6 +193,13 @@ var
 	ln_Q_nmk
 	dln_Q_nmk
 	ln_N_nmk
+	// AGRICULTURE (farm) quasi-industry — PEER-A GAG=GAGU+GRAIN (report-only scaffold, Phase 1 2026-06-15)
+	dln_y_star_ag
+	ln_QN_ag
+	yhat_ag_gap
+	ln_Q_ag
+	dln_Q_ag
+	ln_N_ag
 	// b-full (Fix B, workplan 2026-06-14): public capital -> public-services capacity
 	dln_k_g
 	ln_K_g
@@ -442,6 +449,9 @@ parameters
 	rho_dw
 	psi_dw
 	beta_dw_c
+	w_qn_ag
+	rho_ag
+	n_q_ag
 	rho_nmk
 	beta_nmk_xed
 	beta_nmk_c
@@ -1534,6 +1544,12 @@ beta_dw_c   = 0.0530;   // CONSUMPTION->dwellings demand link (the beta_nmk_c an
                         // g_agg(-1): beta=+0.053, t=2.9; rental-market adjustment lag). Smaller than nmk (0.12). REALIZED
                         // gap only; belief b_yhat_dw_gap (:1844) stays pure AR(1) -> NO h_pac regen (b_HtM/beta_nmk_c precedent).
 rho_nmk     = 0.2134;   // P4.3b non-market gap persistence (AU OLS, t=2.5; estimate_nmk_gap.py)
+// AGRICULTURE (farm) quasi-industry — PEER-A approach (GAG = GAGU + GRAIN). estimate_farm_gap.m (ABS 5206 CVM SA).
+w_qn_ag     = 0.0213;   // ag+forestry+fishing VA share of GVA (10yr-avg chain-volume). REPORT-ONLY in Phase 1 (NOT yet
+                        // carved from w_qn_nm); Phase 2 sets w_qn_nm -> w_qn_nm - w_qn_ag and the m_i market carve-out.
+rho_ag      = 0.6766;   // farm-VA gap AR(1) persistence (t=11.0) = the PEER-A GRAIN distributed-lag (rainfall) effect on output.
+n_q_ag      = 0.25;     // farm Leontief employment loading (CALIBRATED v1; a bumper harvest raises yield not headcount;
+                        // for the non-farm-productivity measure in Phase 3). Refine via an ABS 6291 farm-employment estimate.
 // INTERNATIONAL-EDUCATION channel (2026-06-14, non-market audit): the ONLY genuinely market+cyclical slice
 // of the otherwise-acyclical non-market block. Intl education is Australia's largest services EXPORT (~$40bn,
 // ~3% of GDP -> ~1.5% of GVA -> ~8% of nmk VA; COVID border closure HALVED it -- RBA Bull Dec-2020), produced
@@ -1785,6 +1801,8 @@ varexo
 	eps_pdw
 	eps_q_dw
 	eps_nmk
+	eps_ag
+	eps_y_ag
 	eps_iv
 	eps_pg
 	eps_ph
@@ -2534,6 +2552,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the TOTAL trend->employment loading ~1 (Leontief: the care economy hires one-for-one
 	// with its trend output) while the cyclical loading stays the estimated n_q_nmk.
 	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * dln_Q_nmk + (1 - n_q_nmk) * nmk_trend;
+	// === AGRICULTURE (farm) quasi-industry — PEER-A approach (GAG = GAGU + GRAIN), REPORT-ONLY SCAFFOLD (Phase 1, 2026-06-15) ===
+	// Mirrors the non-market sector leaves. Farm VA = UNDERLYING supply potential (GAGU = ln_QN_ag) + the RAINFALL/weather
+	// gap (GRAIN = yhat_ag_gap). yhat_ag_gap is ACYCLICAL — weather-driven, NO monetary/demand response — the PEER-A rainfall
+	// mechanism in REDUCED FORM (eps_ag = the rainfall innovation; rho_ag=0.6766 from the farm-VA gap; BOM rainfall = a
+	// later drop-in for the GRAIN distributed lag). ★ REPORT-ONLY: these vars feed NOTHING in ln_QN/ln_Q/yhat_au and ag is
+	// NOT yet carved from the market weight w_qn_nm, so the live model is BIT-IDENTICAL. Phase 2 wires it live (carve
+	// w_qn_ag from w_qn_nm + re-derive the m_i market VA contents excluding ag); Phase 3 adds the non-farm GVA/gap/productivity.
+	[blockname='',name='dln_y_star_ag']
+	dln_y_star_ag = g_y + eps_y_ag;   // ag potential growth (underlying supply trend, GAGU); BGP: +g_y
+	[blockname='',name='ln_QN_ag']
+	ln_QN_ag = ln_QN_ag(-1) + (dln_y_star_ag - g_y);   // ag potential level (GAGU); de-drifted, SS=0
+	[blockname='',name='yhat_ag_gap']
+	yhat_ag_gap = rho_ag * yhat_ag_gap(-1) + eps_ag;   // GRAIN/weather gap (rainfall-driven, ACYCLICAL); the PEER-A GAG-GAGU
+	[blockname='',name='ln_Q_ag']
+	ln_Q_ag = ln_QN_ag + yhat_ag_gap;   // realized farm VA = GAGU + GRAIN = GAG (the PEER-A decomposition)
+	[blockname='',name='dln_Q_ag']
+	dln_Q_ag = ln_Q_ag - ln_Q_ag(-1);
+	[blockname='',name='ln_N_ag']
+	ln_N_ag = ln_N_ag(-1) + n_q_ag * dln_Q_ag;   // Leontief farm-employment leaf (mirror ln_N_nmk); feeds non-farm productivity (Phase 3)
 	[blockname='',name='ln_QN_dw']
 	ln_QN_dw  = ln_QN_dw(-1)  + (dln_y_star_dw - g_y);
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity ratchet (Milestone-A / D1, REPORT-ONLY) ===
@@ -3805,6 +3842,12 @@ steady_state_model;
     ln_Q_nmk       = 0;
     dln_Q_nmk      = 0;
     ln_N_nmk       = 0;
+    dln_y_star_ag  = g_y;     // ag potential growth = trend at SS (report-only farm sector, Phase 1)
+    ln_QN_ag       = 0;
+    yhat_ag_gap    = 0;
+    ln_Q_ag        = 0;
+    dln_Q_ag       = 0;
+    ln_N_ag        = 0;
     dln_k_g        = 0;
     ln_K_g         = 0;
     dln_k_dw          = 0;
@@ -4255,6 +4298,8 @@ shocks;
     var eps_pdw;        stderr 0.3622;    // dwelling rent-deflator shock (percent class, %/q; T1.4 re-est — was 0.365 wage-less)
     var eps_q_dw;       stderr 0.00239;   // dwelling util-gap residual 0.239pp -> fraction (/100; estimate_dwelling_supply)
     var eps_nmk;        stderr 0.00824;   // non-market util-gap residual 0.824pp -> fraction (/100; estimate_nmk_gap)
+    var eps_ag;         stderr 0.05854;   // AGRICULTURE weather/GRAIN innovation (farm-VA gap std 5.854pp -> fraction; estimate_farm_gap). Report-only Phase 1.
+    var eps_y_ag;       stderr 0.002;     // ag potential-growth (GAGU) innovation (small; v1 calibrated). Report-only Phase 1.
     var eps_iv;         stderr 0.00483;   // inventories residual 0.4830pp-of-GDP -> fraction (/100; estimate_inventories_ecm)
     var eps_lh;         stderr 0.0882;    // T0.3: OLS residual std, results_mortgage_anchor.txt (was 0.1 cal)
     var eps_wm;         stderr 0.09;      // T0.4: mining-wage satellite (yr-ended resid 0.3565 /4 mapping; percent class)
@@ -4289,4 +4334,4 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;

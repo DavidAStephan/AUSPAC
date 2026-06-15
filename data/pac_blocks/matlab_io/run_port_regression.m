@@ -53,6 +53,7 @@ if nargin < 1 || isempty(names)
         'pcomgap_persistence'
         'qm_world_demand'
         'mining_domestic_demand'
+        'farm_gap'
         'mining_deflator_lags'
         'wage_spillover'
         'cpi_components'
