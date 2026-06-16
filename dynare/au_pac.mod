@@ -13,6 +13,12 @@
 @#ifndef STRONG_TAYLOR
 @#define STRONG_TAYLOR = 0
 @#endif
+// W7 OPS: operational-layer switch. 0 = PRODUCTION (unconditional stoch_simul, BYTE-IDENTICAL).
+// 1 = Kalman calib_smoother inversion (F1) + shock_decomposition (F2) on estimation_data_scaled.mat
+// (REGIME=0 only). Adds NO vars/eqs/states -> production preprocessing unchanged. Driver: run_ops_layer.m.
+@#ifndef OPS
+@#define OPS = 0
+@#endif
 // Per-object expectation mode, DERIVED from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
 @#if REGIME == 0
@@ -150,6 +156,7 @@ var
 	iv_gap
 	tb_gap
 	nfa_gdp
+	ca_gap
 	pcom_gap
 	tot_gap
 	ib_m_hat
@@ -232,11 +239,13 @@ var
 	nmk_trend
 	i_us
 	ibar_us
+	ustp_gap
 	tau_GST_gap
 	tau_PAYG_gap
 	tau_CIT_gap
 	DSR_gap
 	wt_H_real_gap
+	tr_H_real_gap
 	wealth_gap
 	BLR_hat
 	MAPI_hat
@@ -290,7 +299,13 @@ var
 	tau_N
 	tp
 	u_gap
+	u_star_gap
+	nairu_rep
+	lfp_gap
+	h_gap
+	u_meas_rep
 	uc_k
+	uc_k_gap
 	w_F
 	w_G
 	w_H
@@ -348,6 +363,8 @@ parameters
 	a_pQ_y
 	a_rKB_CIT
 	a_rKB_i
+	a_rKB_uc
+	uc_k_ss
 	a_yh_u
 	a_yh_y
 	alpha_c_r
@@ -674,11 +691,28 @@ parameters
 	lambda_pi
 	lambda_pi_us
 	lambda_pibar
+	omega_pibar
 	lambda_pibar_us
 	lambda_q
 	lambda_q_us
 	lambda_w
 	okun_coeff
+	rho_ustar
+	kappa_unm
+	u_star_ss
+	rho_lfp
+	alpha_lfp_u
+	rho_h
+	alpha_h_y
+	lambda_rw
+	rho_food
+	prod_pub
+	alpha_tau
+	b_HtM_tr
+	rho_tr
+	alpha_tr_u
+	alpha_tr_tau
+	alpha_s_rlong
 	omega_c
 	omega_ib
 	omega_ih
@@ -702,6 +736,9 @@ parameters
 	rho_ih_star
 	rho_lh
 	omega_lh
+	omega_coe
+	omega_lb
+	omega_bbb
 	rho_wm
 	rho_wnmk
 	theta_wm
@@ -722,11 +759,16 @@ parameters
 	rho_rKB_aux
 	rho_s
 	nfa_reval
+	theta_nfa
+	nfa_gdp_ss
 	rho_stab_1
 	rho_stab_2
 	kappa_debt
 	rho_tfp
 	rho_tp
+	rho_ustp
+	beta1_tp
+	beta2_tp
 	rho_u_gap
 	rho_wacc
 	rho_yh_aux
@@ -850,7 +892,8 @@ h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007923178168231;
 h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011500330460171;
 h_pac_c_var_yhat_us_lag_1 = 0.0020290703447814;
 a_ib_CIT = -0.011;
-a_rKB_CIT = 0.02;
+a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
+a_rKB_uc = 60.0;    // W1+W2: business user-cost-gap loading; CALIBRATED (sweep, W2-active) so the combined HYBRID 100bp-eps_i trough lands ~-0.33% (modestly deeper than the -0.3032% pre-baseline, within the documented -0.32/-0.35 band). Value-add: investment now responds to credit spreads / US term premium (W6) / cash-rate (W2) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat 1.086956 across the grid.
 b2_ih = 0;
 // === PAC ih block policy function (from aux/aux_housing_inv.mod) ===
 h_pac_ih_constant = 0.0000049246551637;
@@ -955,6 +998,7 @@ lambda_pi_us = 0.6529;
 kappa_pi_us = 0.0131;
 lambda_ibar = 0.985;
 lambda_pibar = 0.93;
+omega_pibar = 0.30;   // W5: realized-inflation weight in the anchor's LR target (de-anchoring). Effective per-q realized loading = (1-lambda_pibar)*omega_pibar = 0.021. CALIBRATED small (AU expectations well-anchored; ECB-BASE eq71). Persistence lambda_pibar unchanged -> SS-exact, eig-band-safe.
 lambda_pibar_us = 0.93;
 i_ss = 1.0491;
 pi_ss_au = 0.625;
@@ -989,6 +1033,22 @@ lambda_w = 0.0872;   // constrained OLS on SA unemployment (§6.14)
 gamma_w  = 0.8628;   // constrained OLS (§6.14)
 kappa_w  = 34.32;    // wage-Phillips slack slope. OLS 0.3432 (per pp u-rate, t=-2.96 SIGNIFICANT); x100 UNITS FIX because the live eq applies it to fraction-class pv_u_gap (1 fraction=100pp, Okun ~1:1). Data-driven, not muted to flat.
 okun_coeff = -0.13;
+rho_ustar = 0.97;     // W3: trend-NAIRU deviation persistence (ESTIMATED HP-trend(au_urate) AR1=0.973; <1 keeps the state stationary). estimate_okun_nairu.m
+kappa_unm = 0.65;     // W3: NAIRU->potential pass-through = 1-alpha_nm (labour share); higher NAIRU lowers potential growth
+u_star_ss = 4.5;      // W3: report-only NAIRU level (RBA ~4.5pp; sample-mean HP-trend 6.0pp 1992-2024). u_star_gap is the DEVIATION (SS=0); this only sets nairu_rep's level
+rho_lfp = 0.85;       // W4: participation-rate gap persistence (CALIBRATED; AU participation trend-dominated)
+alpha_lfp_u = -0.15;  // W4: discouraged-worker feedback (u_gap up -> participation down); fraction-on-fraction. estimate_lfp_hours.m
+rho_h = 0.70;         // W4: hours-per-worker gap persistence (CALIBRATED)
+alpha_h_y = 0.50;     // W4: labour-hoarding accelerator (yhat_au up -> hours up; hours ~2-3x more cyclical than heads)
+lambda_rw = 0.03;     // W8(b): wage-norm EC -- real-wage-growth-gap rw_gap(-1) dampens pi_w (dis-inflationary; FR-BDF wage norm)
+rho_food  = 0.40;     // W8(c): food CPI own-lag (inertia; food=17% of headline -> Taylor). SS-invariant
+prod_pub  = 0.0;      // W8(d): public-sector productivity growth ~ 0 (Baumol) in the govt deflator
+alpha_tau = 0.05;     // W8(e): revenue-side automatic stabiliser -- tax-rate gaps load lagged yhat_au (OECD/ECB elasticity; RATE channel only until financing block live)
+b_HtM_tr  = 0.05;     // W8(a): EXTRA MPC on the transfer-income gap (transfers have higher MPC than the average b_HtM=0.32; transfer-source differential channel)
+rho_tr    = 0.50;     // W8(a): transfer real-income gap persistence
+alpha_tr_u   = 0.30;  // W8(a): COUNTERcyclical transfers (u_gap up -> benefits up -> transfer income up)
+alpha_tr_tau = -0.40; // W8(a): higher PAYG tax lowers net transfer income
+alpha_s_rlong = 0.02; // W8(f): real LONG-rate UIP leg on s_gap (small; AU FX is short-rate/commodity dominated). Lagged, gap-form -> SS-neutral; zeroed if it breaches the eig band
 rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
@@ -1016,6 +1076,9 @@ rho_L = 0.9;
 kappa_10 = 0.97;
 tp_ss = 0.3;       // term premium SS (calibrated; AU mean spread ~0.125q noted for future recal)
 rho_tp = 0.8807;   // AR(1) of (au_i10/4 - au_irate), N=127, t=22, R2=0.79
+beta1_tp = 1.0;    // W6-D1 domestic cyclical TP loading on yhat_au(-1), NATIVE FRACTION units (=>~1bp/q TP per 1% gap; stabilising +; sign-checked, halve-then-zero if it resonates)
+beta2_tp = 0.30;   // W6-D2 US->AU term-premium pass-through (ADOPTED; AU 10Y tracks UST; estimate_term_premium.m)
+rho_ustp = 0.90;   // W6-D2 US 10Y term-premium gap AR(1) (CALIBRATED; FRED ACMTP10 unreachable, ACM TP AR(1)~0.85-0.95)
 rho_wacc = 0.9;
 spread_ss = 0.5;
 w_COE = 0.5;
@@ -1027,6 +1090,7 @@ rho_BBB = 0.7611;  // BBB corporate spread persistence (RBA F3 10y BBB - govt, t
 s_COE_ss = 0.8;
 s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
+// W1/W2: uc_k_ss is assigned AFTER omega_coe/omega_lb/omega_bbb (a few lines below) because it depends on them (Dynare evaluates param assignments top-to-bottom).
 rho_s = 0.775;
 // s_gap FX re-spec: split the legacy single alpha_s into a UIP leg and a relative-inflation/PPP leg.
 // Both terms are gaps (=0 at SS) -> SS-preserving; pv_i_uip belief literal unchanged -> no belief regen.
@@ -1045,6 +1109,8 @@ beta_s_tot = 0.0003;
 // (~+45% of GDP net foreign currency exposure, RBA-measured); MEASURED accounting quantity, not fitted (lacks
 // ABS 5352 for OLS). Whole NFA block REPORTING-ONLY (feeds nothing live) -> zero IRF, BK-safe.
 nfa_reval = 0.45;
+theta_nfa = 0.05;     // W9 Stage B: stock-EC on NIIP/GDP -> nfa_gdp root 1.0->0.95 (stationary, BK-IMPROVING; half-life ~14q). Calibrated to complete reversion within the 200q gate window (theta=0.02 left it still drifting at Q200). REPORT-ONLY block stays kappa_nfa=0.
+nfa_gdp_ss = 0.0;     // W9: NIIP/GDP gap reverts to 0 (gap form)
 // FX-bearing levels pcm_f_level/e_level are random walks (single unit root each, BK-tolerated, cf. ln_P_star:1665),
 // driven only by eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is Q200-neutral under eps_i.
 // --- Trade quantity coefficients (re-estimated on SA data §6.13 2026-05-30) ---
@@ -1328,6 +1394,10 @@ b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level)=dln_pcom
 b_ECM_pm_e  = 0.10;     // ECM speed +(target-level) (calibrated; energy adjusts fast)
 rho_lh = 0.7996;   // mortgage-rate smoothing, blended-anchor form (t=20.7, R2=0.95, N=127)
 omega_lh = 0.8829; // CASH-rate share of the mortgage anchor (variable-rate AU mortgages reprice off cash)
+omega_coe = 0.15;   // W2: CASH-rate share of cost-of-equity anchor (CALIBRATED; equity duration-long)
+omega_lb  = 0.5188; // W2: CASH-rate share of business-loan anchor (ESTIMATED, RBA F5 FILRLBWAV 1978-2019; cash t=6.6, i10 t=6.8, R2=0.98; estimate_corp_rate_anchor.m)
+omega_bbb = 0.10;   // W2: CASH-rate share of BBB-bond anchor (CALIBRATED; long-duration bonds)
+uc_k_ss = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // W1/W2: real-WACC user-cost SS (SAME blended expression as steady_state_model uc_k; not a literal -> cannot desync). Assigned here, after omega_* above.
 spread_lh = 0.6851; // mean margin of mortgage rate over blended anchor (%/q ~ 2.7% annual)
 // House-price block ERROR-CORRECTS to fundamental trend (estimate_houseprice_ecm.py; ABS 6416 + dataset.csv, N=113).
 // ph_gap mean-reverts at root 1-lambda_ph=0.81. Reporting-only (feeds only MAPI_hat) -> live IRFs bit-identical.
@@ -1432,11 +1502,16 @@ varexo
 	eps_var_rKB
 	eps_var_yh
 	eps_w
+	eps_ustar
+	eps_lfp
+	eps_h
+	eps_tr
 	eps_x
 	eps_pop_bar
 	eps_nt
 	eps_ibar_us
 	eps_i_us
+	eps_ustp
 	eps_tau_GST
 	eps_tau_PAYG
 	eps_tau_CIT
@@ -1450,11 +1525,9 @@ varexo
 	eps_e_perm
 ;
 
-@#ifdef InvertModel
-    @#if InvertModel
-        @#include "model-inversion-setup.inc"
-    @#endif
-@#endif
+// W7: the old model-inversion include hook was DEAD (model-inversion-setup.inc never existed in
+// git history). The operational/inversion layer is now the OPS==1 branch of the terminal driver
+// below (varobs + calib_smoother + shock_decomposition), driven by run_ops_layer.m.
 
 // === INSULATED BELIEF VAR (Phase-0 T0.1 falsification pilot, REGIME=0 only) ====================
 // Shadow copies (b_*) of the 8 GE-feedback belief-VAR states. Under pure-VAR the 5 pv_*_var objects read
@@ -1547,7 +1620,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, b_PAC_c growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -1565,8 +1638,12 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
-	// user-cost of capital; i_gap (percent) read "hot" as fraction-class, within ~25% of honest CES algebra
-	rKB_hat =  rho_rKB_aux*rKB_hat(-1)+i_gap(-1)*a_rKB_i+tau_CIT_gap(-1)*a_rKB_CIT+eps_var_rKB;
+	// W1: live business user cost now driven by the REAL WACC gap (uc_k_gap), not the policy rate alone.
+	// uc_k_gap carries i_10y (=pv_i+tp, incl. W6 US term premium) + corporate spreads (w/ live NFC accelerator
+	// lev_nfc_gap) + Fisher/relative-price terms. /100 converts percent-class uc_k_gap -> fraction-class rKB_hat.
+	// CIT flows via uc_k's alpha_CIT only (old a_rKB_CIT dropped: double-count). Belief var_rKB stays policy-rate-only
+	// (M8 seam: tp/spreads/pv_i are not belief-VAR states; h_pac_ib_nm unchanged, no regen) -- documented.
+	rKB_hat =  rho_rKB_aux*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100) + eps_var_rKB;
 
 	[blockname='',name='pac_expectation_pac_ih']
 @#if REGIME == 1
@@ -1708,7 +1785,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ibar =  lambda_ibar * ibar(-1) + (1 - lambda_ibar) * i_ss + eps_ibar;
 
 	[blockname='',name='pibar_au']
-	pibar_au =  lambda_pibar * pibar_au(-1) + (1 - lambda_pibar) * pi_ss_au + eps_pibar_au;
+	// W5: endogenous inflation anchor (ECB-BASE eq71). The LR target the anchor reverts to is now a
+	// blend of pi_ss_au and LAGGED realized inflation pi_au(-1), so persistent inflation surprises
+	// partially de-anchor pibar_au. Persistence lambda_pibar=0.93 UNCHANGED (SS-exact since pi_au=pi_ss_au
+	// at SS; backward since pi_au(-1) is predetermined). Belief VAR still treats pibar_au as the old
+	// anchor (small documented seam; full belief-companion regen GATED -- omega kept small so the realized
+	// de-anchoring loading (1-lambda_pibar)*omega_pibar=0.021 stays well inside the thin eig band).
+	pibar_au =  lambda_pibar * pibar_au(-1) + (1 - lambda_pibar) * ((1 - omega_pibar) * pi_ss_au + omega_pibar * pi_au(-1)) + eps_pibar_au;
 
 	[blockname='',name='pibar_us']
 	pibar_us =  lambda_pibar_us * pibar_us(-1) + (1 - lambda_pibar_us) * pi_ss_us + eps_pibar_us;
@@ -1789,7 +1872,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world);   // dd-GATEWAY A1 intercept g_qnm; PATH-B: no hysteresis in OUTPUT potential; +kappa_xq*(dln_wdr-g_world) export-capacity channel; AG CARVE: yhat_nonfarm preserves the PATH-B cancellation (monetary bit-identical)
+	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + dln_tfp + kappa_xq * (dln_wdr - g_world) - kappa_unm * (u_star_gap - u_star_gap(-1)) / 100;   // dd-GATEWAY A1 intercept g_qnm; PATH-B: no hysteresis; +kappa_xq export-capacity; AG CARVE preserves PATH-B cancellation; W3: -kappa_unm*Delta(u_star_gap)/100 = trend-NAIRU lowers potential growth (SS=0 since Delta u_star=0)
 	[blockname='',name='dln_y_star_nmk']
 	// govt OWN-PRODUCTION leg: theta_g_nmk = w_nm_g*w_g/w_qn_nmk (w_nm_g=0.5817 = non-market VA content of G);
 	// own-production raises non-market ACTUAL and POTENTIAL VA one-for-one, no gap.
@@ -2023,7 +2106,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_w']
 	// kappa_spill term = aggregate mining build-phase wage spillover (estimated ~0). SS-exact; x100 = fraction->percent.
-	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) + eps_w;
+	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + kappa_w * (u_star_gap / 100) + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) + eps_w;   // W3: +kappa_w*(u_star_gap/100) NAIRU leg; W8(b): -lambda_rw*rw_gap(-1) wage-norm EC (real wage above productivity last q dampens pi_w; rw_gap(-1) predetermined, 0 at SS)
 
 	[blockname='',name='dln_n_star']
 	dln_n_star =  rho_n_star * dln_n_star(-1) + (1 - rho_n_star) * dln_n_star_bar;
@@ -2031,6 +2114,32 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_n_star_bar']
 	// AG CARVE: reads the NON-FARM gap so a drought doesn't move the structural employment trend; monetary bit-identical.
 	dln_n_star_bar =  (yhat_nonfarm - yhat_nonfarm(-1)) - dln_tfp / (1 - alpha_k) - lambda_hyst * sigma_ces * rw_gap + dln_pop_bar;
+
+	[blockname='',name='u_star_gap']
+	// W3 trend-NAIRU: exogenous, STATIONARY (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Feeds the wage-Phillips
+	// slack as +kappa_w*(u_star_gap/100) (so slack = cyclical - NAIRU; NAIRU up -> less slack -> wages up) and
+	// potential output as -kappa_unm*Delta(u_star_gap)/100 (NAIRU up -> potential down). Exogenous -> not in the
+	// belief VAR -> NO regen; bit-identical for all non-eps_ustar shocks (mirror of the W6 ustp_gap seam).
+	u_star_gap = rho_ustar * u_star_gap(-1) + eps_ustar;
+
+	[blockname='',name='nairu_rep']
+	nairu_rep = u_star_ss + u_star_gap;   // W3 report-only: time-varying NAIRU level (pp)
+
+	[blockname='',name='lfp_gap']
+	// W4-B2 participation-rate gap (FRACTION, SS=0): discouraged-worker feedback from the lagged
+	// employment/unemployment gap (alpha_lfp_u<0). Stationary AR(1)+lagged forcing. DRIVEN LEAF:
+	// feeds only the report-only u_meas_rep (live feedback into the wage-slack u_gap is GATED).
+	lfp_gap = rho_lfp * lfp_gap(-1) + alpha_lfp_u * u_gap(-1) + eps_lfp;
+
+	[blockname='',name='h_gap']
+	// W4-B3 hours-per-worker gap (FRACTION, SS=0): labour hoarding (yhat_au(-1), alpha_h_y>0).
+	// Purely cyclical (reads the lagged output gap only -> no leak into the heads trend/potential). DRIVEN LEAF.
+	h_gap = rho_h * h_gap(-1) + alpha_h_y * yhat_au(-1) + eps_h;
+
+	[blockname='',name='u_meas_rep']
+	// W4 report-only: participation-adjusted measured unemployment-rate gap (pp). Discouraged-worker
+	// withdrawal (lfp_gap<0 in a downturn) lowers measured u below the heads-only -100*ln_n_level.
+	u_meas_rep = 100 * (-ln_n_level + lfp_gap);
 
 	[blockname='',name='n_gap']
 	n_gap =  n_gap(-1) + dln_n_star - (dln_n - g_pop);   // Fix-C de-drift (employment grows at g_pop)
@@ -2076,6 +2185,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
 	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ) + alpha_CIT * tau_CIT_gap;
 
+	[blockname='',name='uc_k_gap']
+	uc_k_gap = uc_k - uc_k_ss;   // W1: stationary real-WACC user-cost gap (%/q) -> feeds the live business-investment user cost rKB_hat
+
 	[blockname='',name='dln_uc_k']
 	dln_uc_k =  uc_k - uc_k(-1);
 
@@ -2104,7 +2216,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_ih_1 =  dln_ih(-1);
 
 	[blockname='',name='tp']
-	tp =  rho_tp * tp(-1) + (1 - rho_tp) * tp_ss + eps_tp;
+	tp =  rho_tp * tp(-1) + (1 - rho_tp) * tp_ss + beta1_tp * yhat_au(-1) + beta2_tp * ustp_gap + eps_tp;   // W6: + D1 cyclical (yhat_au(-1), backward) + D2 US spillover (ustp_gap); both 0 at SS so tp_ss preserved
 
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
@@ -2131,13 +2243,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	s_BBB =  (1 - rho_BBB) * s_BBB_ss + rho_BBB * s_BBB(-1) + kappa_lev_BBB * lev_nfc_gap(-1) + eps_BBB;
 
 	[blockname='',name='i_COE']
-	i_COE =  i_10y + s_COE;
+	i_COE =  omega_coe*i_au + (1-omega_coe)*i_10y + s_COE;   // W2: blended cash+long anchor (mirror i_lh)
 
 	[blockname='',name='i_LB_firms']
-	i_LB_firms =  i_10y + s_LB_firms;
+	i_LB_firms =  omega_lb*i_au + (1-omega_lb)*i_10y + s_LB_firms;   // W2: blended cash+long anchor (omega_lb estimated, RBA F5)
 
 	[blockname='',name='i_BBB']
-	i_BBB =  i_10y + s_BBB;
+	i_BBB =  omega_bbb*i_au + (1-omega_bbb)*i_10y + s_BBB;   // W2: blended cash+long anchor (mirror i_lh)
 
 	[blockname='',name='wacc']
 	wacc =  w_COE * i_COE + w_LB_firms * i_LB_firms + w_BBB * i_BBB;
@@ -2151,9 +2263,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap + eps_s;   // shared all 3 regimes: AU FX inertia rho_s, UIP (alpha_s_uip) + PPP (alpha_s_pi) + commodity-currency (-beta_s_tot*pcom_gap)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // W8(f): + real LONG-rate UIP gap leg (lagged, gap-form, SS=0; AU real-long > US -> AUD appreciation -> s_gap down)
 @#else
-	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10): no rho_s inertia, no commodity term (foreign exogenous)
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10) + W8(f) real-long UIP gap leg (lagged, gap-form)
 @#endif
 
 	[blockname='',name='ln_x_level']
@@ -2173,7 +2285,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
 	[blockname='',name='nfa_gdp']
-	nfa_gdp =  nfa_gdp(-1) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // T0.2: - income outflows (CA != trade balance)
+	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // T0.2 + W9 Stage B: -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (root 0.98, stationary). REPORT-ONLY (kappa_nfa=0).
+
+	[blockname='',name='ca_gap']
+	// W9: current-account/GDP gap = trade-balance gap minus net income outflows (the flow nfa_gdp accumulates).
+	// Stationary by construction (tb_gap, inc_out_gap both stationary). REPORT-ONLY -- feeds nothing live; NOT
+	// consumption (C3 NFA->C is AU-rejected). pp-of-GDP class (inherits the existing external block's convention).
+	ca_gap = tb_gap - inc_out_gap;
 	// real-GDI-style gap: GDP gap + ToT trading gain - net income outflows.
 	[blockname='',name='gni_gap']
 	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_gap - inc_out_gap;
@@ -2343,7 +2461,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_IG =  ln_IG(-1) + dln_ig;   // de-drifted govt-investment level (SS=0)
 
 	[blockname='',name='pi_g']
-	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w - dln_prod) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;
+	pi_g =  rho_pg * pi_g(-1) + alpha_pg * (pi_w_nmk - prod_pub) + (1 - rho_pg - alpha_pg) * pibar_au + eps_pg;   // W8(d): re-point to PUBLIC-sector wage pi_w_nmk + Baumol prod_pub~0 (was economy-wide pi_w - dln_prod); SS-invariant (pi_w_nmk=pi_ss_au at SS)
 
 	[blockname='',name='yhat_dom']
 	// FISCAL I-O ROUTING: the non-own-production share of G (1-w_nm_g) drives the belief-proxy
@@ -2511,7 +2629,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_au_food']
 	// Domestic-VA leg reads piQ_dom (ex-mining); world-commodity leg via delta_food_pcom.
-	pi_au_food = delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1));
+	pi_au_food = rho_food * pi_au_food(-1) + (1 - rho_food) * (delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1)));   // W8(c): + own-lag inertia (rho_food); SS-invariant
 
 	[blockname='',name='pi_au_energy']
 	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));
@@ -2543,11 +2661,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='i_us']
 	i_us = ibar_us + alpha_i_us * pi_us_gap(-1) + beta_i_us * yhat_us(-1) + eps_i_us;
 
+	[blockname='',name='ustp_gap']
+	ustp_gap = rho_ustp * ustp_gap(-1) + eps_ustp;   // W6-D2 US 10Y term-premium gap (exogenous, stationary, SS=0; feeds tp only)
+
 	[blockname='',name='tau_GST_gap']
-	tau_GST_gap = rho_tau_GST * tau_GST_gap(-1) + eps_tau_GST;
+	tau_GST_gap = rho_tau_GST * tau_GST_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_GST;   // W8(e): +automatic-stabiliser cyclicality (lagged yhat; belief stays AR(1) -> documented seam, no regen)
 
 	[blockname='',name='tau_PAYG_gap']
-	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + eps_tau_PAYG;
+	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_PAYG;   // W8(e): +automatic-stabiliser cyclicality (lagged yhat)
 
 	[blockname='',name='DSR_gap']
 	// Household debt-service ratio gap (endogenized): loads on mortgage-rate deviation,
@@ -2555,11 +2676,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_DSR;
 
 	[blockname='',name='tau_CIT_gap']
-	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + eps_tau_CIT;
+	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_CIT;   // W8(e): +automatic-stabiliser cyclicality (distinct from the commodity-windfall chi_cit_gdp channel)
 
 	// Household wage+transfer real-income gap (AR(1) matching aux_consumption companion).
 	[blockname='',name='wt_H_real_gap']
 	wt_H_real_gap = rho_wtH * wt_H_real_gap(-1) + alpha_wtH_y * yhat_au(-1) + alpha_wtH_u * u_gap(-1) + alpha_wtH_tau * tau_PAYG_gap(-1) + eps_wtH;
+
+	[blockname='',name='tr_H_real_gap']
+	// W8(a): transfer real-income gap (COUNTERcyclical benefits: u_gap up -> transfers up). Feeds consumption
+	// with the higher transfer MPC b_HtM_tr (transfer-source differential, on top of the combined b_HtM=0.32).
+	// Stationary AR(1)+lagged forcing, SS=0. Not in the belief VAR (small documented seam, no regen).
+	tr_H_real_gap = rho_tr * tr_H_real_gap(-1) + alpha_tr_u * u_gap(-1) + alpha_tr_tau * tau_PAYG_gap(-1) + eps_tr;
 
 	// WEALTH->CONSUMPTION: stationary composite-wealth gap built only from bounded in-model gaps
 	// (housing ph_gap, external nfa_gdp). Inputs LAGGED so wealth is predetermined; rho_w-smoothed.
@@ -2617,6 +2744,11 @@ steady_state_model;
 
     // Wage Phillips curve
     u_gap        = 0;
+    u_star_gap   = 0;         // W3 NAIRU deviation zero at SS
+    nairu_rep    = u_star_ss; // W3 NAIRU level at SS
+    lfp_gap      = 0;         // W4 participation gap zero at SS
+    h_gap        = 0;         // W4 hours gap zero at SS
+    u_meas_rep   = 0;         // W4 measured-u gap zero at SS
     pv_u_gap     = 0;         // PV of future unemployment gaps = 0 at SS
     pi_w         = pi_ss_au;  // wages grow at LR inflation rate at SS
     pi_w_gap     = 0;
@@ -2639,7 +2771,8 @@ steady_state_model;
     c_gap          = 0;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
-    uc_k           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
+    uc_k           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
+    uc_k_gap       = 0;    // W1: user-cost gap zero at SS
     dln_uc_k       = 0;
 
     // Business investment PAC
@@ -2663,10 +2796,10 @@ steady_state_model;
     s_COE          = s_COE_ss;                      // equity spread at SS
     s_LB_firms     = s_LB_firms_ss;                 // bank lending spread at SS
     s_BBB          = s_BBB_ss;                      // BBB bond spread at SS
-    i_COE          = i_ss + tp_ss + s_COE_ss;       // cost of equity at SS
-    i_LB_firms     = i_ss + tp_ss + s_LB_firms_ss;  // bank lending rate firms at SS
-    i_BBB          = i_ss + tp_ss + s_BBB_ss;        // BBB bond rate at SS
-    wacc           = w_COE*(i_ss+tp_ss+s_COE_ss) + w_LB_firms*(i_ss+tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+tp_ss+s_BBB_ss);
+    i_COE          = i_ss + (1-omega_coe)*tp_ss + s_COE_ss;       // W2 blended cost of equity at SS
+    i_LB_firms     = i_ss + (1-omega_lb)*tp_ss + s_LB_firms_ss;   // W2 blended bank lending rate firms at SS
+    i_BBB          = i_ss + (1-omega_bbb)*tp_ss + s_BBB_ss;        // W2 blended BBB bond rate at SS
+    wacc           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss);
     s_gap          = 0;                             // PPP holds at SS
     pv_i_uip       = 0;                             // forward UIP PV = 0 at SS (i_au = ibar)
 
@@ -2829,6 +2962,7 @@ steady_state_model;
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
     tb_gap         = 0;       // trade-balance (net-exports) gap (report-only)
     nfa_gdp        = 0;       // NFA-to-GDP accumulator (report-only)
+    ca_gap         = 0;       // W9 current-account/GDP gap (report-only)
     inc_out_gap    = 0;
     gni_gap        = 0;
     rev_res_gap    = 0;
@@ -2907,6 +3041,7 @@ steady_state_model;
     // US monetary policy block
     ibar_us        = i_ss_us;
     i_us           = i_ss_us;
+    ustp_gap       = 0;    // W6-D2 US term-premium gap, zero at SS
 
     // Tax gaps, zero at SS
     tau_GST_gap    = 0;
@@ -2917,6 +3052,7 @@ steady_state_model;
 
     // Household wage+transfer income gap, zero at SS
     wt_H_real_gap  = 0;
+    tr_H_real_gap  = 0;    // W8(a) transfer-income gap zero at SS
     // Household wealth gap, zero at SS (pure-gap model)
     wealth_gap     = 0;
 
@@ -3157,6 +3293,9 @@ shocks;
     var eps_pibar_au;   stderr 0.01;
     var eps_pibar_us;   stderr 0.01;
     var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (percent)
+    var eps_ustar;      stderr 0.1;       // W3 trend-NAIRU innovation (pp class, small; calibrated)
+    var eps_lfp;        stderr 0.001;     // W4 participation-gap innovation (fraction class; calibrated)
+    var eps_h;          stderr 0.005;     // W4 hours-per-worker-gap innovation (fraction class; calibrated)
     var eps_c;          stderr 0.018362;  // consumption L2 residual -> fraction
     var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent)
     var eps_ib_nm;      stderr 0.027211;  // business-inv L2 residual -> fraction
@@ -3164,6 +3303,7 @@ shocks;
     var eps_ih;         stderr 0.013938;  // housing-inv L2 residual -> fraction
     var eps_10y;        stderr 0.0656;    // term-structure OLS residual (percent)
     var eps_tp;         stderr 0.05;      // (percent, calibrated)
+    var eps_ustp;       stderr 0.06;      // W6-D2 US 10Y term-premium gap (percent class, calibrated)
     var eps_COE;        stderr 0.1;
     var eps_LB_firms;   stderr 0.1;
     var eps_BBB;        stderr 0.1;
@@ -3210,6 +3350,7 @@ shocks;
     var eps_MAPI;       stderr 0.50;
     var eps_MAPU;       stderr 0.30;
     var eps_wtH;        stderr 0.012;     // household wage+transfer income gap (fraction class, 1.2%)
+    var eps_tr;         stderr 0.008;     // W8(a) transfer-income gap innovation (fraction class; calibrated)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert until P-B/P-D)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
@@ -3224,4 +3365,13 @@ end;
 options_.steadystate.nocheck = 1;
 @#endif
 
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g;
+@#if OPS == 0
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap;
+@#else
+// W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
+// Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
+varobs yhat_au pi_au i_au yhat_us pi_us pi_w dln_c dln_ib i_10y dy_bar_gap;
+stoch_simul(order=1, irf=0, nograph, noprint, periods=0);
+calib_smoother(datafile='estimation_data_scaled.mat', first_obs=1, diffuse_filter) yhat_au pi_au i_au pi_w s_gap ln_Q dln_c dln_ib;
+shock_decomposition(nograph) yhat_au pi_au i_au pi_w s_gap;
+@#endif
