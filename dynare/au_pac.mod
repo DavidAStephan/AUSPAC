@@ -2183,7 +2183,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
-	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ) + alpha_CIT * tau_CIT_gap;
+	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ_dom) + alpha_CIT * tau_CIT_gap;   // W1-fix: deflate the NON-MINING user cost by the ex-mining VA price piQ_dom (not the commodity-inflated aggregate piQ) -> a terms-of-trade windfall no longer spikes the user cost / craters non-mining investment
 
 	[blockname='',name='uc_k_gap']
 	uc_k_gap = uc_k - uc_k_ss;   // W1: stationary real-WACC user-cost gap (%/q) -> feeds the live business-investment user cost rKB_hat
