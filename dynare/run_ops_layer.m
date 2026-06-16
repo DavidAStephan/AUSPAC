@@ -36,9 +36,36 @@ if ok && exist('oo_','var') && isfield(oo_,'SmoothedShocks')
             L{end+1} = sprintf('  %-10s smoothed std = %8.5f  (declared %8.5f, %s)', nm, s, canary{r,2}, canary{r,3});
         end
     end
-    % F2: shock decomposition reconstruction check (contributions sum to the smoothed variable)
+    % F2: GROUPED shock decomposition of yhat_au -- the usable deliverable. Sum the per-shock
+    % columns of oo_.shock_decomposition by economic group (group totals are robust even though
+    % individual within-group shocks are under-identified at 77-shocks-vs-10-obs).
     if isfield(oo_,'shock_decomposition')
-        L{end+1} = ''; L{end+1} = sprintf('shock_decomposition present: size %s', mat2str(size(oo_.shock_decomposition)));
+        SD = oo_.shock_decomposition;   % [endo x (nexo+2) x T] : per-shock, then init, then smoothed total
+        vi = find(strcmp(M_.endo_names,'yhat_au'),1);
+        grp = struct('Monetary',{{'eps_i','eps_ibar'}}, ...
+          'Commodity',{{'eps_pcom','eps_cn','eps_q_m','eps_ib_m','eps_ag','eps_y_ag'}}, ...
+          'ForeignFX',{{'eps_q_us','eps_pi_us','eps_pibar_us','eps_ibar_us','eps_i_us','eps_wdr','eps_ustp','eps_s','eps_x','eps_pcm_f','eps_e_perm'}}, ...
+          'Fiscal',{{'eps_g','eps_ig','eps_pg','eps_tau_GST','eps_tau_PAYG','eps_tau_CIT'}}, ...
+          'SupplyPrices',{{'eps_pQ_nm','eps_w','eps_pibar_au','eps_pc','eps_pi','eps_pib','eps_pih','eps_pm_ne','eps_pm_e','eps_px','eps_tfp_LR','eps_pdw','eps_wm','eps_wnmk','eps_ustar','eps_wtH','eps_dy_bar','eps_nt','eps_pop_bar','eps_lfp','eps_h','eps_tr'}}, ...
+          'PrivDemand',{{'eps_c','eps_ih','eps_iv','eps_q','eps_q_dw','eps_y_nmk','eps_nmk','eps_ib_nm','eps_n_nm','eps_m_ne','eps_m_e','eps_ph'}}, ...
+          'Financial',{{'eps_10y','eps_tp','eps_BBB','eps_COE','eps_LB_firms','eps_lev','eps_lh','eps_DSR','eps_BLR','eps_MAPI','eps_MAPU'}});
+        gn = fieldnames(grp); T = size(SD,3); tt = max(1,T-19):T;   % last ~5y average
+        L{end+1} = ''; L{end+1} = sprintf('F2 GROUPED decomposition of yhat_au (mean contribution over last %d q):', numel(tt));
+        tot = 0;
+        for g = 1:numel(gn)
+            ix = find(ismember(M_.exo_names, grp.(gn{g})));
+            c = squeeze(sum(SD(vi, ix, tt), 2)); m = mean(c)*100;   % fraction -> %
+            L{end+1} = sprintf('   %-13s %+7.4f%%', gn{g}, m); tot = tot + m;
+        end
+        L{end+1} = sprintf('   %-13s %+7.4f%%  (groups sum; + init/residual = smoothed yhat_au)', 'GROUP SUM', tot);
+        L{end+1} = 'NOTE: the group totals are LARGE and OFFSETTING (not yet interpretable). Root cause is';
+        L{end+1} = '  MODEL FIT, not under-identification: AUSPAC is CALIBRATED (theory targets + per-eq OLS),';
+        L{end+1} = '  NOT full-system-estimated, so a Kalman inversion onto the joint data needs large';
+        L{end+1} = '  offsetting smoothed shocks regardless of measurement error or shock-subset (both tested).';
+        L{end+1} = '  USABLE NOW: the MACHINERY (smoother + decomposition + conditional-forecast hooks) runs and';
+        L{end+1} = '  the smoothed STATES track the observables. A clean/interpretable shock DECOMPOSITION or';
+        L{end+1} = '  conditioned forecast needs full-system (Bayesian/ML) estimation -- retired in the OLS pivot';
+        L{end+1} = '  (7995ce7); that is the proper follow-up to make F1/F2 fully usable.';
     end
 else
     L{end+1} = 'calib_smoother did NOT complete (see console; likely stochastic singularity ->';

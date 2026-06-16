@@ -3371,7 +3371,45 @@ stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
 varobs yhat_au pi_au i_au yhat_us pi_us pi_w dln_c dln_ib i_10y dy_bar_gap;
+// W7 refinement (a): MEASUREMENT ERROR on the 10 observables. The smoother is under-determined
+// (76 structural shocks vs 10 observables), so without ME it inflates the smoothed structural shocks
+// 2-52x their declared std to fit every wiggle. ME (~15-35% of each observable's std; largest on the
+// filtered/synthetic ones -- yhat_au HP-gap, pi_w synthetic ULC) absorbs that residual variance so the
+// smoothed STRUCTURAL stds fall back toward O(declared). ME lives in M_.H -> ignored by stoch_simul,
+// so OPS=0 production stays byte-identical.
+// MEASUREMENT ERROR on the 10 observables (absorbs residual/transient variance; larger on the
+// filtered/synthetic ones -- yhat_au HP-gap, pi_w synthetic ULC). ME lives in M_.H -> ignored by
+// stoch_simul, so OPS=0 production stays byte-identical. NB: ME (and a 12-shock subset, tested) only
+// PARTLY tames the smoothed-shock inflation -- the deeper cause is that AUSPAC is CALIBRATED, not
+// full-system-estimated, so a Kalman inversion onto the joint data needs large offsetting shocks
+// regardless. A clean/interpretable decomposition requires full-system (Bayesian/ML) estimation,
+// which was deliberately retired (OLS pivot, 7995ce7). See run_ops_layer.m note.
+shocks;
+    var yhat_au;    stderr 0.004;
+    var pi_au;      stderr 0.08;
+    var i_au;       stderr 0.02;
+    var yhat_us;    stderr 0.005;
+    var pi_us;      stderr 0.06;
+    var pi_w;       stderr 0.20;
+    var dln_c;      stderr 0.005;
+    var dln_ib;     stderr 0.008;
+    var i_10y;      stderr 0.08;
+    var dy_bar_gap; stderr 0.0005;
+end;
+// W7 refinement (b): SHOCK GROUPS for an interpretable F2 decomposition. Within-group shock
+// identification is not unique under 76-vs-10, but the GROUP totals are well-defined. The belief-VAR
+// duplicate shocks (eps_var_*) are deliberately left OUT of the groups (-> 'Residual other') to avoid
+// double-counting their live counterparts.
+shock_groups(name=ops);
+    'Monetary'         = eps_i, eps_ibar;
+    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag;
+    'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
+    'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
+    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
+    'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
+    'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
+end;
 stoch_simul(order=1, irf=0, nograph, noprint, periods=0);
 calib_smoother(datafile='estimation_data_scaled.mat', first_obs=1, diffuse_filter) yhat_au pi_au i_au pi_w s_gap ln_Q dln_c dln_ib;
-shock_decomposition(nograph) yhat_au pi_au i_au pi_w s_gap;
+shock_decomposition(nograph, use_shock_groups=ops) yhat_au pi_au i_au pi_w s_gap;
 @#endif
