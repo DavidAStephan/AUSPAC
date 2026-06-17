@@ -1602,6 +1602,14 @@ var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oi
 // trending level-diffs. All four cancel in the detrended dynamics => production REGIME=0 byte-identical.
 log_trend_var(log_growth_factor = pi_ss_au) LT_P;
 var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level p_M_e_level p_X_level p_Qg_level pQ_level_nm pQ_level p_C_star_level p_IB_star_level p_IH_star_level p_M_ne_star_level p_M_e_star_level p_X_star_level;
+// §3a DEMAND-QUANTITY tranche: expenditure quantity levels -> trending I(1) (consumers = P0b reporting shares only;
+// no diff-consumer/composite coupling => clean, bit-identical via +g_X offset on each _star accumulator law).
+// C trends at g_c=g_y (LT_Y); business inv at g_ib (LT_IB); housing inv at g_ih (LT_IH).
+log_trend_var(log_growth_factor = g_ib) LT_IB;
+log_trend_var(log_growth_factor = g_ih) LT_IH;
+var(log_deflator = LT_Y)  ln_C ln_C_star;
+var(log_deflator = LT_IB) ln_IB ln_IB_star;
+var(log_deflator = LT_IH) ln_IH ln_IH_star;
 model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
@@ -2085,19 +2093,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// === end NOMINAL P*Q OVERLAY (P0) =========================================================================
 
 	[blockname='',name='ln_C_star']
-	ln_C_star =  ln_C_star(-1) + dln_c_star_bar;
+	ln_C_star =  ln_C_star(-1) + dln_c_star_bar + g_c;   // §3a trending(LT_Y): +g_c offset cancels detrend => bit-identical
 
 	[blockname='',name='ln_C']
 	ln_C =  ln_C_star + ln_c_level;
 
 	[blockname='',name='ln_IB_star']
-	ln_IB_star =  ln_IB_star(-1) + dln_ib_star_bar;
+	ln_IB_star =  ln_IB_star(-1) + dln_ib_star_bar + g_ib;   // §3a trending(LT_IB): +g_ib offset (bit-identical)
 
 	[blockname='',name='ln_IB']
 	ln_IB =  ln_IB_star + ln_ib_level;
 
 	[blockname='',name='ln_IH_star']
-	ln_IH_star =  ln_IH_star(-1) + dln_ih_star_bar;
+	ln_IH_star =  ln_IH_star(-1) + dln_ih_star_bar + g_ih;   // §3a trending(LT_IH): +g_ih offset (bit-identical)
 
 	[blockname='',name='ln_IH']
 	ln_IH =  ln_IH_star + ln_ih_level;
