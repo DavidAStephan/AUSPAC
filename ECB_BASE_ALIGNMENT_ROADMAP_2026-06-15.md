@@ -145,6 +145,19 @@ re-derivation**: re-base the level laws from Fix-C `ln_X = ln_X(-1) + (dln_X −
     ECMs (`b_ECM·(p_star − p_level)`) mismatch throughout (foreign-commodity vs domestic). Convertible (per-deflator
     blend-rate deflators + the override + cyclical companions / respec for the commodity legs, gate-bit-identical under
     eps_i since commodity prices/pibar don't move), but it is a core-pass-class effort — a clean follow-up project.
+    - **★ 2026-06-18 UPDATE (branch `ecbmc-levels-migration`, partial execution).** Attempted the deflator/FX conversion
+      (plan: `LEVELS_MIGRATION_EXECUTION_PLAN_2026-06-18.md`). **DONE:** B1 — the 7 DRIFTLESS commodity/FX leaves
+      (`pcm_f_level, e_level, pcm_aud_level, p_oil_usd_level, p_oil_aud_level, p_Qm_level, p_Qdw_level`) declared as
+      zero-drift `LT_RW` trend-vars, **BIT-IDENTICAL both regimes** (commit `d24e618`). **WALL CONFIRMED:** the NOMINAL
+      deflators are FULLY COUPLED and do NOT convert deflator-by-deflator. Two proven failures: (1) each EC
+      `b_ECM·(p_star − p_level)` differences a pi_ss_au-trending level against a target trending slower (pQ_level_nm or a
+      DRIFTLESS commodity leg) ⇒ static residual `b_ECM·pi_ss_au` (ss_ok fails; the plan's "override+ss_ok" does NOT cure
+      it — ss_ok is what breaks); (2) even the standalone govt deflator `p_Qg_level` pushes max|eig| 1.000000→1.000016
+      because it feeds the un-converted `pQ_level` GDP-deflator composite. ⇒ The conversion is ONE integrated change
+      (keystone `pQ_level_nm` + de-drifted companion routing its EC/theta_rer/belief, 8 level offsets, 6 star-targets with
+      the 3 commodity legs respec'd as real spreads, and `pQ_level` itself) that TOUCHES the deferred `h_pac` belief-regen
+      prerequisite at `pQ_level_nm`. Full corrected recipe in the plan doc §5. It is REPRESENTATIONAL only (production
+      dynamics already bit-identical); a dedicated focused session.
 
 ### Layer C — Live SFC external sector (path-B) — the genuine architectural gap
 ECB-BASE has a live current account / NFA stock feeding wealth → consumption. AUSPAC's external block is **report-only
