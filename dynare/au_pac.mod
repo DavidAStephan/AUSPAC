@@ -1537,6 +1537,7 @@ varexo
 	eps_dy_bar
 	eps_pcm_f
 	eps_e_perm
+	eps_tot_perm
 ;
 
 // W7: the old model-inversion include hook was DEAD (model-inversion-setup.inc never existed in
@@ -1927,7 +1928,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_w_nmk = rho_wnmk * pi_w_nmk(-1) + (1 - rho_wnmk) * pi_w + eps_wnmk;
 	[blockname='',name='pi_Q_m']
 	// mining VA deflator = USD commodity index at nominal FX; live via pQ_level -> piQ -> pi_c/pi_w
-	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1)) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));
+	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1) + eps_tot_perm) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));   // Phase 1: + eps_tot_perm in the contemp pass-through -> a permanent ToT shift durably lifts the mining VA deflator (full world-price-taker pass-through)
 	[blockname='',name='ln_QN_m']
 	ln_QN_m   = ln_QN_m(-1)   + dln_y_star_m;
 	[blockname='',name='ln_QN_m_cyc']
@@ -2106,7 +2107,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pcm_aud_level =  pcm_f_level + e_level;
 
 	[blockname='',name='p_oil_usd_level']
-	p_oil_usd_level =  p_oil_usd_level(-1) + dln_pcom;
+	p_oil_usd_level =  p_oil_usd_level(-1) + dln_pcom + eps_tot_perm;   // Phase 1: + eps_tot_perm = PERMANENT ToT/commodity price-LEVEL innovation, ORTHOGONAL to the transitory cycle (NOT in pcom_gap) -> permanently re-levels the export & energy-import deflator targets (p_X_star_level/p_oil_aud_level) and hence the nominal shares; real gap stays neutral
 
 	[blockname='',name='p_oil_aud_level']
 	p_oil_aud_level =  p_oil_usd_level + e_level;
@@ -3428,6 +3429,7 @@ shocks;
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert until P-B/P-D)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
+    var eps_tot_perm;   stderr 0.50;      // Phase 1 (nominal-PxQ migration): PERMANENT terms-of-trade / commodity relative-price LEVEL innovation (percent class). Feeds the price-level channels (p_oil_usd_level, pi_Q_m) NOT the real cycle (pcom_gap) -> permanent nominal-share reweighting with a neutral real gap. stderr a calibration placeholder ("start small").
 end;
 
 // HYBRID (REGIME=2): real-side PV objects use their frozen-h VAR branch reading LIVE piQ/pi_m
@@ -3476,7 +3478,7 @@ end;
 // double-counting their live counterparts.
 shock_groups(name=ops);
     'Monetary'         = eps_i, eps_ibar;
-    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag;
+    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
