@@ -167,6 +167,15 @@ re-derivation**: re-base the level laws from Fix-C `ln_X = ln_X(-1) + (dln_X −
       `n_exp=3==nfwd` held. Gates byte-identical: REGIME=0 −0.2617%@Q8/max|eig|=1.0/resid 2.22e-16; HYBRID −0.2987%/
       1.086957/resid 2.22e-16. ⇒ Layer B is now COMPLETE for the price block too. Only remaining gap-form tranche: the
       demand-side QUANTITY levels (`ln_C/IB/IH/N/K`), a clean lower-risk follow-on (no price-composite coupling).
+    - **★★ 2026-06-18 §3a DONE — expenditure quantities + capital trending (bit-identical).** `ln_C` (LT_Y), `ln_IB`
+      (LT_IB g_ib), `ln_IH` (LT_IH g_ih), `ln_K` (LT_Y g_y) converted via +g_X offsets on their `_star` accumulators;
+      byte-identical both gates. `ln_N` (employment) left de-drifted — entangled with the ag/non-farm carve
+      (`ln_N_nonfarm→yhat_nonfarm→live potential`). **⇒ LEVELS REPRESENTATION COMPLETE: the entire LIVE model now reads
+      as trending I(1) levels** (supply/VA/GDP core + deflator/FX block + expenditure quantities), except the one
+      entangled employment reconstruction. Remaining items are NON-levels structural-fidelity tranches, all gated:
+      inventory STOCK (IRF-moving, needs the nominal-P·Q hub for closure), live CA/NFA C1/C2 (HARD I(2) wall: raw
+      trending tb_gap increment `w_x·g_x − w_m·g_m ≈ −0.046` ⇒ nfa_gdp I(2); + C3 data-rejected), and the deliberate AU
+      divergences (keep-and-document). Full ledger: `LEVELS_MIGRATION_EXECUTION_PLAN_2026-06-18.md` §7.
 
 ### Layer C — Live SFC external sector (path-B) — the genuine architectural gap
 ECB-BASE has a live current account / NFA stock feeding wealth → consumption. AUSPAC's external block is **report-only

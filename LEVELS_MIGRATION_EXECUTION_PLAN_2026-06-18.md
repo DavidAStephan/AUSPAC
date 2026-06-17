@@ -216,3 +216,21 @@ The "core-pass-class wall" was surmounted in one integrated change (the §5 reci
 - **`piQ`/`piQ_dom`** subtract the constant `pi_ss_au` from the now-trending level-diffs (the Divisia reweighting stays a 2nd-order deviation×deviation product, inert at order 1).
 
 **Gates (byte-identical):** REGIME=0 `yhat_au` −0.2617%@Q8 / max|eig|=1.000000 / resid 2.22e-16; HYBRID −0.2987% / max|eig|=1.086957 / `n_exp=3==nfwd` / resid 2.22e-16. Representational only (production dynamics unchanged). **The price block is no longer in gap form.** Remaining gap-form tranche (TAIL §3a): the demand-side QUANTITY levels (`ln_C/IB/IH/N/K`) — a clean, lower-risk follow-on (no price-composite coupling).
+
+---
+
+## 7. FINAL STATUS — all tranches resolved (2026-06-18, branch `ecbmc-levels-migration`)
+
+**The levels representation is COMPLETE: the entire LIVE model is now genuine ECB-BASE trending I(1) levels** (the deflator/FX block + the expenditure-quantity block both converted, bit-identical, on top of the prior Layer-B supply/VA/GDP core). Tranche-by-tranche:
+
+| Tranche | What | Status |
+|---|---|---|
+| **B (deflator/FX)** | nominal deflators + keystone + composites + star-targets → LT_P; commodity/FX leaves → LT_RW | ✅ DONE bit-identical (`0109e8d`, `d24e618`) |
+| **§3a C/IB/IH/K** | expenditure quantities + aggregate capital → LT_Y/LT_IB/LT_IH | ✅ DONE bit-identical (`<this batch>`) |
+| **§3a ln_N** | employment level | ◐ LEFT de-drifted — entangled with the ag/non-farm carve (`ln_N_nonfarm→yhat_nonfarm→live potential`); needs ln_N_ag + the non-farm chain co-trended. Employment-as-deviation is defensible; small residual. |
+| **A3/A4** | report-only deflator fit-check extension + reconcile the two offline level scripts | ○ OPTIONAL completeness (report files only; no model/IRF/levels-form effect). Deferred — not a blocker. |
+| **§3c inventory STOCK** | replace flow-AR(1) `iv_gap` with an I(1) stock-EC; flow = stock diff | ⛔ RATIFY-FIRST (IRF-MOVING). Only the real stock-EC half is doable now — the nominal-residual-closure half needs the nominal-P·Q hub. Not a levels-representation item (a new structural state). Scoped, not executed. |
+| **§3b C1/C2 live CA/NFA** | rebuild `tb_gap` from raw trending levels; bounded live `nfa_gdp` | ⛔ GATED by a HARD I(2) WALL: raw trending `w_x·ln_x_level − w_m·ln_m_level` has deterministic increment `w_x·g_x − w_m·g_m = 0.25·1.06 − 0.23·1.351 ≈ −0.046 pp/q`, so `nfa_gdp` becomes I(2) (the W9 `theta_nfa` EC damps a level, not a flow drift). Needs a LIVE nominal-GDP denominator (nominal-P·Q hub) + path-B `nfa_gdp` rework. C3 (NFA→consumption) is AU-data-rejected. Forcing it BREAKS BK — do only as part of the nominal-P·Q go-live. |
+| **§3d keep-and-document** | active RBA Taylor rule, endogenous AUD/UIP, no sovereign premium, reduced-form consumption, severed financial-wealth→C, behavioural+gated fiscal, walls W1 (yhat_nm_resid override intrinsic) / W2 (forward-regime trending breaks BK) | ✅ DOCUMENTED divergences — deliberate AU adaptations / data-rejected; NOT converted (the cross-check established forcing them reduces fidelity). |
+
+**Net:** every BIT-IDENTICAL levels conversion is done — the price block and the expenditure-quantity block now read as trending I(1) levels, byte-identical on both gates. What remains is (a) one entangled employment reconstruction (`ln_N`, small), (b) report-only housekeeping (A3/A4, optional), and (c) the genuinely IRF-MOVING structural-fidelity tranches (inventory stock, live CA/NFA) which the plan correctly gates behind ratification + the nominal-P·Q hub + (for C1/C2) the hard I(2) wall. The nominal-P·Q go-live activation path itself is already built and verified (`solve_backward_nl.m`, `c1ccfcd`).
