@@ -1571,6 +1571,7 @@ var ln_QN_g_target;
 var ln_QN_nm_cyc;
 var ln_QN_cyc;
 var ln_QN_m_cyc;
+var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm (B2-integrated)
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -1593,6 +1594,14 @@ var(log_deflator = LT_G)    ln_G ln_IG ln_QN_g_target;
 // B1: driftless commodity/FX leaves (dln_pcom/pi_Q_m/pi_Q_dw=0 at SS) — a 0-growth detrend is a no-op.
 log_trend_var(log_growth_factor = 0) LT_RW;
 var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_Qm_level p_Qdw_level;
+// B2-INTEGRATED: ALL nominal deflators + the VA-price keystone + composites + ECM targets trend at the single
+// anchor pi_ss_au (LT_P). Bit-identical via: (i) +pi_ss_au offset on each de-drifted accumulator law; (ii) the
+// pQ_level_nm self-EC/momentum/theta_rer routed through the de-drifted companion pQ_level_nm_cyc; (iii) the
+// commodity-blended star-targets + pQ_level composite respec'd to LIFT their driftless legs to pi_ss_au via the
+// (pQ_level_nm - pQ_level_nm_cyc) trend (=0 detrended); (iv) piQ/piQ_dom subtract the constant pi_ss_au from the
+// trending level-diffs. All four cancel in the detrended dynamics => production REGIME=0 byte-identical.
+log_trend_var(log_growth_factor = pi_ss_au) LT_P;
+var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level p_M_e_level p_X_level p_Qg_level pQ_level_nm pQ_level p_C_star_level p_IB_star_level p_IH_star_level p_M_ne_star_level p_M_e_star_level p_X_star_level;
 model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
@@ -1625,9 +1634,12 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='pQ_level']
 	// CES dual-cost VA-price composite: non-mining clone + mining + govt (Baumol) + dwelling slices
-	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*p_Qm_level + w_pq_nmk*p_Qg_level + w_pq_dw*p_Qdw_level;
+	// B2-integrated: GDP-deflator composite now TRENDS at pi_ss_au (LT_P). The driftless mining/dwelling VA-price
+	// slices are LIFTED by the pi_ss_au trend (pQ_level_nm - pQ_level_nm_cyc) so the weighted blend trends at the
+	// single anchor (weights sum to 1); the lift = 0 in detrended terms => bit-identical.
+	pQ_level =  w_pq_nm*pQ_level_nm + w_pq_m*(p_Qm_level + (pQ_level_nm - pQ_level_nm_cyc)) + w_pq_nmk*p_Qg_level + w_pq_dw*(p_Qdw_level + (pQ_level_nm - pQ_level_nm_cyc));
 	[blockname='',name='p_Qg_level']
-	p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au);   // de-drifted accumulator (pi_g SS = pi_ss_au)
+	p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au) + pi_ss_au;   // B2 trending(LT_P): +pi_ss_au offset; cancels Dynare's detrend => dynamics unchanged
 
 	// non-mining-clone ECM-target beliefs (piQ_hat/ib_hat/n_hat) load yhat_nm, not yhat_au
 	[blockname='',name='piQ_hat']
@@ -1700,7 +1712,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#endif
 
 	[blockname='',name='pQ_level_nm']
-	diff(pQ_level_nm) =  b0_pQ*(piQ_hat(-1)-pQ_level_nm(-1))+b1_pQ*diff(pQ_level_nm(-1))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm(-1))+eps_pQ_nm;
+	// B2-integrated: keystone now TRENDS at pi_ss_au (LT_P). Self-EC, momentum, and theta_rer read the de-drifted
+	// companion pQ_level_nm_cyc (= production pQ_level_nm detrended) so they stay stationary; +pi_ss_au offset makes
+	// the diff SS = the trend. Detrended dynamics == production => bit-identical. Belief (pac_expectation_pac_pQ_nm)
+	// reads piQ_hat + gaps, NOT pQ_level_nm => NO h_pac regen.
+	// explicit accumulator (NOT diff(): a diff() aux on a trending var would default its SS to 0, not pi_ss_au).
+	pQ_level_nm =  pQ_level_nm(-1) + b0_pQ*(piQ_hat(-1)-pQ_level_nm_cyc(-1))+b1_pQ*(pQ_level_nm_cyc(-1)-pQ_level_nm_cyc(-2))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm_cyc(-1))+eps_pQ_nm+pi_ss_au;
+
+	[blockname='',name='pQ_level_nm_cyc']
+	pQ_level_nm_cyc =  pQ_level_nm_cyc(-1) + (pQ_level_nm - pQ_level_nm(-1) - pi_ss_au);   // de-drifted (SS=0) companion = production pQ_level_nm
 
 	[blockname='',name='pac_expectation_pac_ib_nm']
 @#if REGIME == 1
@@ -1775,10 +1795,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 [blockname='',name='def_p_C_level']
 	// accumulates consumption-deflator gap so pi_c error-corrects to p_C_star_level (FR-BDF Eq 80)
-	p_C_level = p_C_level(-1) + (pi_c - pibar_au);
+	p_C_level = p_C_level(-1) + (pi_c - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 [blockname='',name='def_p_M_level']
-	p_M_level = p_M_level(-1) + (pi_m - pibar_au);
+	p_M_level = p_M_level(-1) + (pi_m - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 [blockname='',name='def_p_C_star_level']
 	// CPI LR target uses non-energy import price (wp1044 Eq 52; energy enters via gamma_oil)
@@ -1786,14 +1806,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// BI deflator level accumulator + LR target (wp1044 §3.6.3 Eq 55)
 	[blockname='',name='def_p_IB_level']
-	p_IB_level = p_IB_level(-1) + (pi_ib - pibar_au);
+	p_IB_level = p_IB_level(-1) + (pi_ib - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='def_p_IB_star_level']
 	p_IB_star_level = omega_pib * pQ_level_nm + (1 - omega_pib) * p_M_level;
 
 	// Housing-inv deflator level accumulator + LR target (wp1044 §3.6.2 Eq 54)
 	[blockname='',name='def_p_IH_level']
-	p_IH_level = p_IH_level(-1) + (pi_ih - pibar_au);
+	p_IH_level = p_IH_level(-1) + (pi_ih - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='def_p_IH_star_level']
 	p_IH_star_level = omega_pih * pQ_level_nm + (1 - omega_pih) * p_M_level;
@@ -1826,16 +1846,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (production stays bit-identical), and goes LIVE at order>=2: a permanent ToT shift that raises a sector's nominal
 	// share then makes the GDP deflator (and, via piQ, the component deflators/CPI/beliefs) weight that sector's price more
 	// -- the FR-BDF/ECB-MC current-weighted deflator. Lagged share-weights (the plan's guard against contemporaneous loops).
-	piQ =  (pQ_level - pQ_level(-1)) + pi_ss_au
-	      + (1/100)*( share_Qnm_nom(-1) *(pQ_level_nm - pQ_level_nm(-1))
+	// B2-integrated: pQ_level now trends pi_ss_au, so (pQ_level - pQ_level(-1)) already carries pi_ss_au => drop the
+	// explicit +pi_ss_au. The Divisia diffs subtract the constant trend (pi_ss_au for the LT_P legs pQ_level_nm/p_Qg;
+	// 0 for the driftless LT_RW legs p_Qm/p_Qdw) so each is the CYCLICAL sector inflation (SS=0) => the reweighting
+	// term stays a deviation*deviation product (2nd-order, zero at order 1) exactly as before. Bit-identical.
+	piQ =  (pQ_level - pQ_level(-1))
+	      + (1/100)*( share_Qnm_nom(-1) *(pQ_level_nm - pQ_level_nm(-1) - pi_ss_au)
 	                + share_Qm_nom(-1)  *(p_Qm_level  - p_Qm_level(-1))
-	                + share_Qnmk_nom(-1)*(p_Qg_level  - p_Qg_level(-1))
+	                + share_Qnmk_nom(-1)*(p_Qg_level  - p_Qg_level(-1) - pi_ss_au)
 	                + share_Qdw_nom(-1) *(p_Qdw_level - p_Qdw_level(-1)) );
 
 	[blockname='',name='piQ_dom']
 	// DOMESTIC VA-price inflation = pQ_level EXCLUDING mining slice (export prices households never pay),
 	// renormalized to the domestic basket. Consumed by food/trimmed-mean/pi_c SR; producer-side stays on aggregate piQ.
-	piQ_dom = ((pQ_level - w_pq_m * p_Qm_level) - (pQ_level(-1) - w_pq_m * p_Qm_level(-1))) / (1 - w_pq_m) + pi_ss_au;
+	piQ_dom = ((pQ_level - pQ_level(-1) - pi_ss_au) - w_pq_m * (p_Qm_level - p_Qm_level(-1))) / (1 - w_pq_m) + pi_ss_au;   // B2-integrated: subtract the pi_ss_au trend from the now-trending pQ_level diff (p_Qm driftless) => bit-identical
 
 	[blockname='',name='dln_c']
 	dln_c =  (ln_c_level - ln_c_level(-1)) + g_y;   // BGP reporting drift
@@ -2461,7 +2485,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// cointegrating LEVEL target embedding the FX-bearing competitors' price.
 	// Permanent under eps_pcm_f/eps_e_perm; transitory under eps_i (neutrality holds).
 	[blockname='',name='p_M_ne_star_level']
-	p_M_ne_star_level = beta0_pm * pQ_level_nm + (1 - beta0_pm) * pcm_aud_level;
+	p_M_ne_star_level = pQ_level_nm + (1 - beta0_pm) * (pcm_aud_level - pQ_level_nm_cyc);   // B2: =beta0_pm*pQ_level_nm+(1-beta0_pm)*pcm_aud detrended; trends pi_ss_au so the pi_m_ne EC gap is stationary
 
 	[blockname='',name='pi_m_ne']
 	pi_m_ne = rho_pm_ne * pi_m_ne(-1) + alpha_pm_ne * piQ + (1 - rho_pm_ne - alpha_pm_ne) * pibar_au + b_sr_pm * (pcm_aud_level - pcm_aud_level(-1)) + b_ECM_pm_ne * (p_M_ne_star_level(-1) - p_M_ne_level(-1)) + eps_pm_ne;
@@ -2469,10 +2493,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Energy import deflator: two-step ECM onto oil-in-AUD (FR-BDF Eq 90-91).
 	// Permanent pass-through under permanent FX/oil shock; transitory under eps_i.
 	[blockname='',name='p_M_e_star_level']
-	p_M_e_star_level = beta0_pm_e * p_oil_aud_level + (1 - beta0_pm_e) * pQ_level_nm;
+	p_M_e_star_level = pQ_level_nm + beta0_pm_e * (p_oil_aud_level - pQ_level_nm_cyc);   // B2: =beta0_pm_e*p_oil_aud+(1-beta0_pm_e)*pQ_level_nm detrended; trends pi_ss_au
 
 	[blockname='',name='p_M_e_level']
-	p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au);
+	p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='pi_m_e']
 	pi_m_e = rho_pm_e * pi_m_e(-1) + alpha_pm_e * piQ + (1 - rho_pm_e - alpha_pm_e) * pibar_au + b_sr_pm_e * (p_oil_aud_level - p_oil_aud_level(-1)) + b_ECM_pm_e * (p_M_e_star_level(-1) - p_M_e_level(-1)) + eps_pm_e;
@@ -2483,7 +2507,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import price level (for deflator LR targets)
 	[blockname='',name='p_M_ne_level']
-	p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au);
+	p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='pi_c']
 	// Consumption deflator (wp1044 §3.6.1 Eq 51): uses NON-ENERGY import price;
@@ -2502,10 +2526,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Export deflator: two-step ECM onto commodity-in-AUD (AU is a price-taker).
 	// Permanent under permanent FX/commodity shock; transitory under eps_i.
 	[blockname='',name='p_X_star_level']
-	p_X_star_level = w_px_va * pQ_level_nm + (1 - w_px_va) * p_oil_aud_level;
+	p_X_star_level = pQ_level_nm + (1 - w_px_va) * (p_oil_aud_level - pQ_level_nm_cyc);   // B2: =w_px_va*pQ_level_nm+(1-w_px_va)*p_oil_aud detrended; trends pi_ss_au
 
 	[blockname='',name='p_X_level']
-	p_X_level = p_X_level(-1) + (pi_x - pibar_au);
+	p_X_level = p_X_level(-1) + (pi_x - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='pi_x']
 	pi_x =  rho_px * pi_x(-1) + alpha_px * piQ + (1 - rho_px - alpha_px) * pibar_au + b_sr_px * (p_oil_aud_level - p_oil_aud_level(-1)) + b_ECM_px * (p_X_star_level(-1) - p_X_level(-1)) + eps_px;
@@ -2950,6 +2974,7 @@ steady_state_model;
     // Log-level / PAC variables: zero at SS (gap model, demeaned)
     pQ_level       = 0;
     pQ_level_nm    = 0;
+    pQ_level_nm_cyc = 0;
 
     // ECM consumer price-level accumulators (gap form, SS=0)
     p_C_level       = 0;
