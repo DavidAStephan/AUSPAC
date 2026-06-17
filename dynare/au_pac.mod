@@ -584,7 +584,6 @@ parameters
 	theta_E
 	delta
 	delta_k
-	g_nom
 	gamma_oil
 	gamma_reval
 	gamma_w
@@ -1453,7 +1452,6 @@ i_F_prem = -0.0037;
 i_H_prem = -0.0007;
 i_N_prem = -0.001;
 gamma_reval = -0.018;
-g_nom = 0.002625;
 beta_pac = 0.98;
 b_covid_crash_pQ = 0;
 b_covid_crash_c = 0;
@@ -1582,6 +1580,7 @@ var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm (B2-integrated)
 var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / imports (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1)
 var iv_stock;             // §3c IRF-MOVING: cyclical inventory STOCK/GDP gap (ECB DE_SIVR); iv_gap = its flow (Delta)
+var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -1618,6 +1617,10 @@ var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level 
 log_trend_var(log_growth_factor = g_ib) LT_IB;
 log_trend_var(log_growth_factor = g_ih) LT_IH;
 var(log_deflator = LT_Y)  ln_C ln_C_star ln_K;
+// Capital side -> trending I(1) at g_y, consistent with ECB-MC (DE_SKHR residential capital PIM; DE_BU_ITR investment).
+// ln_K_m/ln_K_g/ln_K_dw are reporting-only (clean +g_y offset); ln_ib_m_level (mining capex) is in its own EC, so its
+// self-reference is routed through the de-drifted companion ln_ib_m_cyc (= production ln_ib_m_level). All bit-identical.
+var(log_deflator = LT_Y)  ln_K_m ln_K_g ln_K_dw ln_ib_m_level;
 var(log_deflator = LT_IB) ln_IB ln_IB_star;
 var(log_deflator = LT_IH) ln_IH ln_IH_star;
 // C1/C2 nominal-P*Q hub: nominal GDP/exports/imports all trend at g_y+pi_ss_au (BGP: real legs all at g_y, prices at
@@ -1928,9 +1931,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ib_m_hat']
 	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100);
 	[blockname='',name='dln_ib_m']
-	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_level(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * (dln_pcom / 100) + eps_ib_m;
+	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_cyc(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * (dln_pcom / 100) + eps_ib_m;   // EC reads the de-drifted companion (= production ln_ib_m_level) so the now-trending level doesn't blow the EC
 	[blockname='',name='ln_ib_m_level']
-	ln_ib_m_level = ln_ib_m_level(-1) + dln_ib_m;
+	ln_ib_m_level = ln_ib_m_level(-1) + dln_ib_m + g_y;   // trending I(1) at g_y (ECB DE_BU_ITR-style); +g_y offset cancels detrend
+	[blockname='',name='ln_ib_m_cyc']
+	ln_ib_m_cyc = ln_ib_m_cyc(-1) + dln_ib_m;   // de-drifted (SS=0) companion = production ln_ib_m_level (carries the EC)
 	[blockname='',name='p_Qm_level']
 	p_Qm_level = p_Qm_level(-1) + pi_Q_m;
 
@@ -1938,7 +1943,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_m']
 	dln_k_m = (1 - delta_k_m - g_y/100) * dln_k_m(-1) + (delta_k_m + g_y/100) * dln_ib_m;   // BGP I/K = g+d loading
 	[blockname='',name='ln_K_m']
-	ln_K_m = ln_K_m(-1) + dln_k_m;
+	ln_K_m = ln_K_m(-1) + dln_k_m + g_y;   // trending I(1) at g_y (ECB capital-PIM-style); reporting-only, +g_y offset (bit-identical)
 
 	// -- mining capacity ratchet: potential grows with lagged mining capital (kappa_qk_m=0.51, h_m=4) --
 	// kappa_qk_m<1 = decreasing returns to reproducible mining capital; + dln_tfp = capital-augmenting (PEER-A effminc), SS-invariant.
@@ -1965,7 +1970,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_g']
 	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_ig - g_g);
 	[blockname='',name='ln_K_g']
-	ln_K_g = ln_K_g(-1) + dln_k_g;
+	ln_K_g = ln_K_g(-1) + dln_k_g + g_y;   // trending I(1) at g_y (ECB public-capital PIM); reporting-only, +g_y offset (bit-identical)
 	[blockname='',name='nmk_trend']
 	nmk_trend = rho_nt * nmk_trend(-1) + eps_nt;
 	[blockname='',name='ln_QN_g']
@@ -2040,7 +2045,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_dw']
 	dln_k_dw = (1 - delta_h - g_y/100) * dln_k_dw(-1) + (delta_h + g_y/100) * (dln_ih - g_ih);   // BGP I/K = g+d loading
 	[blockname='',name='ln_K_dw']
-	ln_K_dw = ln_K_dw(-1) + dln_k_dw;
+	ln_K_dw = ln_K_dw(-1) + dln_k_dw + g_y;   // trending I(1) at g_y (ECB DE_SKHR residential-capital PIM); reporting-only, +g_y offset (bit-identical)
 	// housing demand-pressure: mean-reverting dwellings-per-capita gap (+ = shortage ~ inverse vacancy).
 	// Fraction class; SS=0. rho_hd=0.7140; house-price leg (alpha_ph_hd) closes the loop via construction.
 	[blockname='',name='hd_gap']
@@ -3126,6 +3131,7 @@ steady_state_model;
     ib_m_hat       = 0;
     dln_ib_m       = 0;
     ln_ib_m_level  = 0;
+    ln_ib_m_cyc    = 0;
     p_Qm_level     = 0;
     dln_k_m        = 0;
     dln_k_nm       = 0;
