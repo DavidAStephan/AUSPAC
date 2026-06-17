@@ -1607,9 +1607,12 @@ var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level 
 // C trends at g_c=g_y (LT_Y); business inv at g_ib (LT_IB); housing inv at g_ih (LT_IH).
 log_trend_var(log_growth_factor = g_ib) LT_IB;
 log_trend_var(log_growth_factor = g_ih) LT_IH;
-var(log_deflator = LT_Y)  ln_C ln_C_star;
+var(log_deflator = LT_Y)  ln_C ln_C_star ln_K;
 var(log_deflator = LT_IB) ln_IB ln_IB_star;
 var(log_deflator = LT_IH) ln_IH ln_IH_star;
+// ln_N (employment) stays de-drifted: it is entangled with the agriculture/non-farm carve (ln_N_nonfarm =
+// ln_N - share_n_ag*ln_N_ag -> yhat_nonfarm -> live potential), so trending it requires co-trending ln_N_ag +
+// the non-farm chain (a separate careful step). Employment-as-deviation is a defensible representation.
 model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
@@ -2117,7 +2120,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_N =  ln_N_star + ln_n_level;
 
 	[blockname='',name='ln_K']
-	ln_K =  ln_K(-1) + dln_k;
+	ln_K =  ln_K(-1) + dln_k + g_y;   // §3a trending(LT_Y): aggregate capital trends at g_y (K/Y constant); reporting-only (feeds nothing live) so the +g_y offset is purely representational. Bit-identical.
 
 	[blockname='',name='ln_P_star']
 	ln_P_star =  ln_P_star(-1) + (pibar_au - pi_ss_au);
