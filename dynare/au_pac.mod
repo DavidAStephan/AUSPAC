@@ -1585,6 +1585,14 @@ var(log_deflator = LT_QNM)  ln_QN_nm ln_q_nm_real;
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
 var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm;
 var(log_deflator = LT_G)    ln_G ln_IG ln_QN_g_target;
+
+// ===== LEVELS-MIGRATION (2026-06-18): DEFLATOR/FX BLOCK to ECB-BASE trending-levels =====
+// Governing design: ALL nominal deflators trend at the SINGLE anchor pi_ss_au; commodity/FX legs are
+// DRIFTLESS real-relative-price RWs (log_growth_factor=0). Keeps one nominal anchor (correct monetary-model
+// property), every ECM gap stays SS=0 => bit-identical. (LEVELS_MIGRATION_EXECUTION_PLAN_2026-06-18.md)
+// B1: driftless commodity/FX leaves (dln_pcom/pi_Q_m/pi_Q_dw=0 at SS) — a 0-growth detrend is a no-op.
+log_trend_var(log_growth_factor = 0) LT_RW;
+var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_Qm_level p_Qdw_level;
 model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
