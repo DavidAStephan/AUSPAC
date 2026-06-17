@@ -234,3 +234,28 @@ The "core-pass-class wall" was surmounted in one integrated change (the §5 reci
 | **§3d keep-and-document** | active RBA Taylor rule, endogenous AUD/UIP, no sovereign premium, reduced-form consumption, severed financial-wealth→C, behavioural+gated fiscal, walls W1 (yhat_nm_resid override intrinsic) / W2 (forward-regime trending breaks BK) | ✅ DOCUMENTED divergences — deliberate AU adaptations / data-rejected; NOT converted (the cross-check established forcing them reduces fidelity). |
 
 **Net:** every BIT-IDENTICAL levels conversion is done — the price block and the expenditure-quantity block now read as trending I(1) levels, byte-identical on both gates. What remains is (a) one entangled employment reconstruction (`ln_N`, small), (b) report-only housekeeping (A3/A4, optional), and (c) the genuinely IRF-MOVING structural-fidelity tranches (inventory stock, live CA/NFA) which the plan correctly gates behind ratification + the nominal-P·Q hub + (for C1/C2) the hard I(2) wall. The nominal-P·Q go-live activation path itself is already built and verified (`solve_backward_nl.m`, `c1ccfcd`).
+
+---
+
+## 8. RATIFIED IRF-MOVING SESSION (2026-06-18, branch `ecbmc-sfc-irf-moving`) — structural tranches
+
+After merging the bit-identical levels work to `main`, executed the ratified IRF-moving structural tranches.
+
+### ★ BGP constraint (user-directed) — bit-identical, the key enabler (`2058fda`)
+Constrained ALL real-aggregate LONG-RUN drifts to the supply BGP `g_y`: `g_x/g_m/g_world/g_qm/g_ib/g_ih/g_g` (g_qnm auto via its VA-weighted offset). The off-BGP ABS rates (exports 1.06, imports 1.351, mining 1.06, ...) were the 1990-2025 China-boom finite-sample rates; as the SS trend they made the trade balance & NIIP/GDP TREND (the deterministic I(2) wall). The boom is now a TRANSITIONAL deviation, not the BGP. Each `g_*` is de-drifted (cancels its LT trend) ⇒ **BIT-IDENTICAL gap dynamics**; the win is a stationary external sector. Trade-balance drift `w_x·g_x − w_m·g_m`: −0.046 → +0.015 (absorbed into a bounded NIIP).
+
+### C1/C2 — nominal-P·Q hub live; deterministic I(2) cured; actual-CA frontier mapped (`0c18ec3`)
+- **Nominal-P·Q HUB built & live**: `ln_YEN = ln_Q + pQ_level`, `ln_XN = ln_x_level + p_X_level`, `ln_MN = ln_m_level + p_M_level` (ECB `DE_YEN/DE_XTN/DE_MTN`) — genuine trending I(1) nominal GDP/exports/imports (`LT_YEN` at `g_y+pi_ss_au`). The model previously lacked live nominal aggregates.
+- **C1/C2 result**: the BGP constraint CURED the deterministic I(2) external trend. But a fully-ACTUAL nominal current account STILL drifts under the HYBRID forward-jumper regime — tested: nominal-price-level `tb_gap` blew `nfa_gdp` to +1136%, real-volume-share +499% (tail drift ~10 ≫ 0.05) — because the nominal price levels carry permanent monetary shifts (price-level non-neutrality) AND the real shares carry permanent FX / export-capacity→potential components under the forward jumpers. So `tb_gap` RETAINS the bounded EC-residual construction (BK-safe both regimes; `nfa_gdp` +6.57% converges). **Residual frontier**: actual nominal CA under the HYBRID forward jumpers — deeper than the deterministic I(2) trend, would need the forward-regime trend_component_model (Layer D).
+
+### §3c inventory stock-EC (ECB DE_SIVR) — IRF-MOVING, gated (`<inv commit>`)
+Replaced the flow-AR(1) `iv_gap` with a stock-EC: `iv_stock` builds procyclically + reverts (speed `lambda_iv`); the GDP flow `iv_gap = Δiv_stock` (hump-and-reverse). `eps_iv` now has NO permanent GDP level effect (cumulative flow = 0). Monetary trough slightly shallower (REGIME=0 −0.2617→−0.2567%; HYBRID −0.2987→−0.2927%) as the inventory drawdown offsets the contraction. Both gates PASS. `lambda_iv=0.20` is a CALIBRATED PLACEHOLDER — FLAG: estimate on ABS 5206 inventory stock/GDP.
+
+### IRF-MOVING SESSION — FINAL STATUS
+| Item | Status |
+|---|---|
+| BGP constraint (balanced external sector) | ✅ DONE bit-identical (`2058fda`) — cures the deterministic I(2) wall |
+| Nominal-P·Q hub (ln_YEN/XN/MN) | ✅ LIVE trending nominal aggregates (`0c18ec3`) |
+| C1/C2 live current account | ◐ deterministic I(2) CURED; `nfa_gdp` bounded; actual-nominal-CA-under-HYBRID = forward-jumper frontier (Layer D) |
+| §3c inventory stock-EC | ✅ DONE IRF-moving, gated (`<inv>`); `lambda_iv` placeholder to estimate |
+| C3 (NFA→consumption) | ⛔ AU-data-rejected (kept report-only, kappa_nfa=0) |
