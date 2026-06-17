@@ -1581,6 +1581,7 @@ var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price k
 var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / imports (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1)
 var iv_stock;             // §3c IRF-MOVING: cyclical inventory STOCK/GDP gap (ECB DE_SIVR); iv_gap = its flow (Delta)
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
+var ln_K_nm ln_N_eff ln_wdr_dd;   // FR-BDF CES inputs: non-mining capital level, effective-labour level (both trend g_y), de-drifted world-demand
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -1591,7 +1592,7 @@ log_trend_var(log_growth_factor = g_g)            LT_G;
 var(log_deflator = LT_W)    ln_wdr;
 var(log_deflator = LT_X)    ln_x_eq ln_x_level;
 var(log_deflator = LT_QM)   ln_QN_m ln_Q_m;
-var(log_deflator = LT_QNM)  ln_QN_nm ln_q_nm_real;
+var(log_deflator = LT_QNM)  ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff;   // CES inputs trend g_qnm(=g_y) with the output (ln_wdr_dd stays plain/driftless)
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
 var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm;
 var(log_deflator = LT_G)    ln_G ln_IG ln_QN_g_target;
@@ -2011,8 +2012,23 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_QN_m   = ln_QN_m(-1)   + dln_y_star_m;
 	[blockname='',name='ln_QN_m_cyc']
 	ln_QN_m_cyc = ln_QN_m_cyc(-1) + (dln_y_star_m - g_qm);   // de-drifted (mining capacity trends at g_qm; SS=0)
+	// === FR-BDF CES PRODUCTION FUNCTION (non-mining market), level form (2026-06-18) ===========================
+	// ln_QN_nm (potential VA) written as an explicit LEVEL CES of capital + EFFECTIVE labour + TFP + the export-capacity
+	// and trend-NAIRU adjustments, REPLACING the growth-accumulator. To FIRST order the CES output aggregator log-linearizes
+	// to this share-weighted level (s_K=alpha_nm, s_L=1-alpha_nm); the CES substitution elasticity sigma_nm=0.545 lives in
+	// the factor demands / VA-price frontier (gamma_ulc_nm/gamma_uck_nm, ib_hat) — already present. Effective labour ln_N_eff
+	// trends g_y (labour-augmenting), so the CES trends g_y with NO alpha_nm-vs-alpha_k wedge and NO extra trend term.
+	// BIT-IDENTICAL: each input level is the exact integral of its growth contribution in dln_y_star_nm (kept below).
+	[blockname='',name='ln_K_nm']
+	ln_K_nm  = ln_K_nm(-1)  + dln_k_nm + g_y;                                                  // non-mining-market capital LEVEL (trends g_y)
+	[blockname='',name='ln_N_eff']
+	ln_N_eff = ln_N_eff(-1) + (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + g_y;       // effective-labour LEVEL (labour-augmenting, trends g_y)
+	[blockname='',name='ln_wdr_dd']
+	ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world);                                            // de-drifted world demand (export-capacity CES leg; SS=0)
 	[blockname='',name='ln_QN_nm']
-	ln_QN_nm  = ln_QN_nm(-1)  + dln_y_star_nm;
+	ln_QN_nm  = alpha_nm * ln_K_nm + (1 - alpha_nm) * ln_N_eff + ln_tfp + kappa_xq * ln_wdr_dd - kappa_unm * u_star_gap / 100;   // LEVEL CES
+	// dln_y_star_nm (growth, kept above) still feeds the VA-weighted aggregate dln_y_star + the de-drifted companion below;
+	// ln_QN_nm - ln_QN_nm(-1) == dln_y_star_nm by construction (the level CES is the integral of the growth eq).
 	[blockname='',name='ln_QN_nm_cyc']
 	ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm);   // de-drifted (non-mining-mkt capacity trends at g_qnm; SS=0)
 	[blockname='',name='ln_QN_nmk']
@@ -3100,6 +3116,9 @@ steady_state_model;
     dln_y_star_dw  = g_y;
     ln_QN_m        = 0;
     ln_QN_nm       = 0;
+    ln_K_nm        = 0;       // CES capital input (detrended SS)
+    ln_N_eff       = 0;       // CES effective-labour input (detrended SS)
+    ln_wdr_dd      = 0;       // de-drifted world-demand (export-capacity CES leg)
     ln_QN_nmk      = 0;
     ln_QN_g        = 0;   // cumulated own-production-G GDP contribution
     ln_QN_dw       = 0;
