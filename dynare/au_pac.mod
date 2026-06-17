@@ -1578,6 +1578,7 @@ var ln_QN_nm_cyc;
 var ln_QN_cyc;
 var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm (B2-integrated)
+var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / imports (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1)
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -1616,6 +1617,10 @@ log_trend_var(log_growth_factor = g_ih) LT_IH;
 var(log_deflator = LT_Y)  ln_C ln_C_star ln_K;
 var(log_deflator = LT_IB) ln_IB ln_IB_star;
 var(log_deflator = LT_IH) ln_IH ln_IH_star;
+// C1/C2 nominal-P*Q hub: nominal GDP/exports/imports all trend at g_y+pi_ss_au (BGP: real legs all at g_y, prices at
+// pi_ss_au) -> their shares (ln_XN-ln_YEN etc.) are STATIONARY -> the actual trade-balance/GDP is bounded (cures I(2)).
+log_trend_var(log_growth_factor = g_y + pi_ss_au) LT_YEN;
+var(log_deflator = LT_YEN) ln_YEN ln_XN ln_MN;
 // ln_N (employment) stays de-drifted: it is entangled with the agriculture/non-farm carve (ln_N_nonfarm =
 // ln_N - share_n_ag*ln_N_ag -> yhat_nonfarm -> live potential), so trending it requires co-trending ln_N_ag +
 // the non-farm chain (a separate careful step). Employment-as-deviation is a defensible representation.
@@ -2393,11 +2398,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_m_level =  ln_m_level(-1) + dln_m;   // LAYER-B PILOT: TRENDING form; Dynare detrends via LT_M (bit-identical detrended system, .mod trending I(1))
 
 	// === ECB-MC transfer B2 Phase-1: external position (trade balance + NFA-to-GDP), REPORTING-ONLY (kappa_nfa=0) ===
-	// tb_gap built from STATIONARY objects (real net-export volume gaps + ToT revenue term) so nfa_gdp stays clean I(1) (BK-safe);
-	// nominal price levels deliberately NOT used (would make nfa_gdp I(2)). nfa_gdp accumulates tb_gap + FX revaluation; feeds nothing live.
-	// M7 caveat: tb_gap built target-minus-actual, so a depreciation transiently WORSENS tb_gap and locks it into nfa_gdp -> nfa_gdp paths NOT interpretable as current accounts (reporting only).
+	// === C1/C2 LIVE CURRENT ACCOUNT (2026-06-18, ratified IRF-moving) — now BK-safe via the BGP constraint ===
+	// NOMINAL-P*Q HUB: nominal GDP/exports/imports = deflator x volume (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1).
+	[blockname='',name='ln_YEN']
+	ln_YEN =  ln_Q + pQ_level;            // nominal GDP = real GDP x GDP deflator
+	[blockname='',name='ln_XN']
+	ln_XN  =  ln_x_level + p_X_level;     // nominal exports = real exports x export deflator
+	[blockname='',name='ln_MN']
+	ln_MN  =  ln_m_level + p_M_level;     // nominal imports = real imports x import deflator
+	// C1/C2 RESULT: the BGP constraint CURED the DETERMINISTIC I(2) trend (the volume wall: trade-balance/GDP no longer
+	// has the w_x*g_x - w_m*g_m deterministic drift). The nominal-P*Q hub (ln_YEN/XN/MN above, ECB DE_YEN/XTN/MTN) is now
+	// LIVE as genuine trending nominal aggregates. BUT a fully-ACTUAL nominal current account STILL drifts under the
+	// HYBRID forward-jumper regime: both the nominal price LEVELS (price-level non-neutrality) AND the real shares
+	// (ln_x_level-ln_Q carry permanent FX / export-capacity->potential components under the forward jumpers) fail to
+	// revert, blowing nfa_gdp (tested: nominal +1136%, real-share +499%, tail drift ~10 >> 0.05). So tb_gap RETAINS the
+	// bounded STATIONARY cointegrating-residual (EC-gap) construction — the only form that keeps nfa_gdp BK-safe in BOTH
+	// regimes. The residual frontier (actual nominal CA under HYBRID) is the forward-jumper permanent-component problem,
+	// deeper than the deterministic I(2) trend the BGP constraint removed. Still REPORT-ONLY (kappa_nfa=0; C3 AU-rejected).
 	[blockname='',name='tb_gap']
-	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // stationary cointegrating residuals (x_gap=target-actual); unit elasticities; reporting-only, live IRFs bit-identical
+	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // bounded EC-residual trade balance; BK-safe both regimes (nfa_gdp converges)
 	// T0.2 PRIMARY-INCOME leg: foreign owners (~phi_fo of mining equity) receive the windfall as dividend outflows; closes the accounting (households 0, government chi via rev_res_gap, foreigners phi_fo here).
 	// Wealth->consumption: HOUSING leg is wired live (alpha_c_w via wealth_gap); this whole external block stays REPORT-ONLY (kappa_nfa=0) — nfa_gdp permanently SHIFTS under a monetary shock (+5.14%@100bp) so loading it on consumption would break gap-reversion. SFC NFA->property-income loop data-gated.
 	[blockname='',name='inc_out_gap']
@@ -3079,6 +3098,9 @@ steady_state_model;
     yhat_nm_resid  = 0;       // market residual gap
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
+    ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
+    ln_XN          = 0;
+    ln_MN          = 0;
     tb_gap         = 0;       // trade-balance (net-exports) gap (report-only)
     nfa_gdp        = 0;       // NFA-to-GDP accumulator (report-only)
     ca_gap         = 0;       // W9 current-account/GDP gap (report-only)
