@@ -465,6 +465,7 @@ parameters
 	beta_nmk_c
 	rho_iv
 	psi_iv
+	lambda_iv
 	w_nm_g
 	theta_g_nmk
 	dep_m
@@ -1345,6 +1346,7 @@ beta_nmk_c = 0.12;
 // weak procyclical accelerator (estimate_inventories_ecm.py). Wired REPORT-ONLY into yhat_E/sd_gap (live IRFs bit-identical).
 rho_iv      = 0.3278;   // inventory-rate gap persistence (AU OLS, t=4.68)
 psi_iv      = 0.0228;   // inventory accelerator: response to the output gap (AU OLS, t=0.78 insig; verbatim)
+lambda_iv   = 0.20;     // §3c IRF-MOVING: inventory STOCK-EC reversion speed (ECB DE_SIVR form). CALIBRATED PLACEHOLDER (half-life ~3q) — FLAG: estimate on ABS 5206 inventory STOCK/GDP. (rho_iv, the old FLOW-AR persistence, is now superseded by the stock-EC.)
 w_nm_g      = 0.581727; // G->non-market routing share = NON-MARKET (public-services excl dwellings) VA content of G
                         // (io_bridge_coefficients.csv). ★ COMMENT-TRAP: keep SYNCED with io_bridge; HARD CONSTRAINT
                         // w_nm_g*w_g <= w_qn_nmk (govt own-production VA is a subset of the non-market industry).
@@ -1579,6 +1581,7 @@ var ln_QN_cyc;
 var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm (B2-integrated)
 var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / imports (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1)
+var iv_stock;             // §3c IRF-MOVING: cyclical inventory STOCK/GDP gap (ECB DE_SIVR); iv_gap = its flow (Delta)
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -2615,8 +2618,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// with weak procyclical accelerator psi_iv. Now enters yhat_au DIRECTLY (:2035) as the
 	// stockbuilding LEVEL contribution (eps_iv moves real GDP); yhat_dom/yhat_E carry the OLD
 	// (iv_gap-iv_gap(-1)) form but feed only belief/report-only (no double count).
+	// §3c IRF-MOVING: inventories as an ECB DE_SIVR STOCK-EC instead of a flow-AR(1). The cyclical inventory STOCK/GDP
+	// (iv_stock) builds procyclically (psi_iv accelerator) and error-corrects to its trend ratio (speed lambda_iv); the
+	// FLOW that enters GDP (iv_gap, unchanged role in ln_Q :2052 + yhat_dom growth) is the stock CHANGE. A demand pulse
+	// now builds the stock then draws it down (hump-and-reverse), so eps_iv has NO permanent GDP level effect (cumulative
+	// flow = 0 as the stock reverts) — the ECB stock-flow behaviour, vs the old flow-AR's persistent positive bump.
+	[blockname='',name='iv_stock']
+	iv_stock = (1 - lambda_iv) * iv_stock(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='iv_gap']
-	iv_gap = rho_iv * iv_gap(-1) + psi_iv * yhat_au(-1) + eps_iv;
+	iv_gap = iv_stock - iv_stock(-1);   // changes-in-inventories/GDP = the stock flow (still the ln_Q contribution)
 	// === GDP-E (expenditure approach), built as a PROPER output GAP to RECONCILE with GDP-P ====
 	// Full-coverage import-netted expenditure-GDP LEVEL minus the SAME aggregate potential ln_QN
 	// that GDP-P uses ⇒ reconciles up to a small STATIONARY discrepancy sd_gap. REPORT-ONLY (live
@@ -3097,6 +3107,7 @@ steady_state_model;
     ln_Q_nm_dem    = 0;       // de-drifted market-demand GDP level
     yhat_nm_resid  = 0;       // market residual gap
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
+    iv_stock       = 0;       // §3c inventory stock-EC (detrended SS)
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
     ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
     ln_XN          = 0;
