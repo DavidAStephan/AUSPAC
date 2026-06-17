@@ -203,3 +203,16 @@ Do ALL of the following together, then gate both regimes (expect bit-identical: 
 5. `piQ`/`piQ_dom` (inflation rates = diffs of `pQ_level`) need NO edit.
 
 **Net:** B1 banked (driftless leaves trending, bit-identical). The nominal-deflator conversion is one integrated, belief-host-touching change — a dedicated session, gated as above. It is REPRESENTATIONAL (the production dynamics are already correct/bit-identical); the value is literal ECB-BASE "authors-recognise-it" levels for the price block.
+
+---
+
+## 6. ✅ INTEGRATED CONVERSION DONE — deflator/FX block is now trending levels (commit `0109e8d`, bit-identical both regimes)
+
+The "core-pass-class wall" was surmounted in one integrated change (the §5 recipe, executed). The whole nominal-deflator/FX block now reads as genuine ECB-BASE trending I(1) levels at the single anchor `pi_ss_au`:
+- **8 deflator level laws** `+ pi_ss_au` offset; **16 vars on LT_P** (`p_C/M/IB/IH/M_ne/M_e/X/Qg_level`, `pQ_level_nm`, `pQ_level`, the 6 star-targets); **commodity/FX leaves stay LT_RW** (driftless, B1).
+- **Keystone `pQ_level_nm`**: rewritten as an EXPLICIT accumulator (a `diff()` aux on a trending var defaults its SS to 0, not `pi_ss_au` — that was the last residual); its self-EC, momentum, and `theta_rer` routed through a de-drifted companion `pQ_level_nm_cyc` (= production `pQ_level_nm` detrended).
+- **NO belief regen** — `pac_expectation_pac_pQ_nm` reads `piQ_hat` + gaps, never `pQ_level_nm`; HYBRID `n_exp=3==nfwd` held (the deferred `h_pac` prerequisite turned out NOT to bind, because the belief never referenced the keystone level).
+- **`pQ_level` composite + 3 commodity star-targets** respec'd: driftless legs LIFTED to `pi_ss_au` via the `(pQ_level_nm - pQ_level_nm_cyc)` trend (=0 detrended) so every EC gap is stationary and `pQ_level` genuinely trends `pi_ss_au` (this is also what removed the B2a eig perturbation).
+- **`piQ`/`piQ_dom`** subtract the constant `pi_ss_au` from the now-trending level-diffs (the Divisia reweighting stays a 2nd-order deviation×deviation product, inert at order 1).
+
+**Gates (byte-identical):** REGIME=0 `yhat_au` −0.2617%@Q8 / max|eig|=1.000000 / resid 2.22e-16; HYBRID −0.2987% / max|eig|=1.086957 / `n_exp=3==nfwd` / resid 2.22e-16. Representational only (production dynamics unchanged). **The price block is no longer in gap form.** Remaining gap-form tranche (TAIL §3a): the demand-side QUANTITY levels (`ln_C/IB/IH/N/K`) — a clean, lower-risk follow-on (no price-composite coupling).

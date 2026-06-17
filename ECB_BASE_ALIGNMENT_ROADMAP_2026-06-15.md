@@ -158,6 +158,15 @@ re-derivation**: re-base the level laws from Fix-C `ln_X = ln_X(-1) + (dln_X −
       the 3 commodity legs respec'd as real spreads, and `pQ_level` itself) that TOUCHES the deferred `h_pac` belief-regen
       prerequisite at `pQ_level_nm`. Full corrected recipe in the plan doc §5. It is REPRESENTATIONAL only (production
       dynamics already bit-identical); a dedicated focused session.
+    - **★★ 2026-06-18 RESOLVED — deflator/FX block CONVERTED, BIT-IDENTICAL both regimes (commit `0109e8d`).** The
+      integrated conversion landed: the whole nominal-deflator/FX block is now genuine ECB-BASE trending I(1) levels at the
+      single `pi_ss_au` anchor (16 vars on LT_P; 8 level offsets; keystone `pQ_level_nm` as an explicit accumulator with a
+      de-drifted companion `pQ_level_nm_cyc` carrying its EC/momentum/theta_rer; `pQ_level` composite + 3 commodity
+      star-targets respec'd to lift driftless legs to `pi_ss_au`; `piQ`/`piQ_dom` de-trended diffs). **The feared `h_pac`
+      belief-regen did NOT bind** — `pac_expectation_pac_pQ_nm` reads `piQ_hat`+gaps, never the keystone level, so HYBRID
+      `n_exp=3==nfwd` held. Gates byte-identical: REGIME=0 −0.2617%@Q8/max|eig|=1.0/resid 2.22e-16; HYBRID −0.2987%/
+      1.086957/resid 2.22e-16. ⇒ Layer B is now COMPLETE for the price block too. Only remaining gap-form tranche: the
+      demand-side QUANTITY levels (`ln_C/IB/IH/N/K`), a clean lower-risk follow-on (no price-composite coupling).
 
 ### Layer C — Live SFC external sector (path-B) — the genuine architectural gap
 ECB-BASE has a live current account / NFA stock feeding wealth → consumption. AUSPAC's external block is **report-only
