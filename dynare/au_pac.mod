@@ -1623,6 +1623,12 @@ var(log_deflator = LT_Y)  ln_C ln_C_star ln_K;
 var(log_deflator = LT_Y)  ln_K_m ln_K_g ln_K_dw ln_ib_m_level;
 var(log_deflator = LT_IB) ln_IB ln_IB_star;
 var(log_deflator = LT_IH) ln_IH ln_IH_star;
+// EMPLOYMENT side -> trending I(1) at g_pop (employment grows at population; output g_y = employment g_pop + productivity
+// g_prod), the trend-labour LEVEL the CES production function needs. ln_N/ln_N_star feed only ln_N_nonfarm -> dln_prod_nf
+// (reporting); the CYCLICAL ln_n_level (-> live u_gap) correctly stays a deviation. Bit-identical live; +g_pop offset on
+// ln_N_star, and dln_prod_nf now reports the CORRECT non-farm productivity g_y-g_pop=g_prod (was g_y).
+log_trend_var(log_growth_factor = g_pop) LT_N;
+var(log_deflator = LT_N) ln_N ln_N_star ln_N_nonfarm;
 // C1/C2 nominal-P*Q hub: nominal GDP/exports/imports all trend at g_y+pi_ss_au (BGP: real legs all at g_y, prices at
 // pi_ss_au) -> their shares (ln_XN-ln_YEN etc.) are STATIONARY -> the actual trade-balance/GDP is bounded (cures I(2)).
 log_trend_var(log_growth_factor = g_y + pi_ss_au) LT_YEN;
@@ -2133,7 +2139,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_IH =  ln_IH_star + ln_ih_level;
 
 	[blockname='',name='ln_N_star']
-	ln_N_star =  ln_N_star(-1) + dln_n_star_bar;
+	ln_N_star =  ln_N_star(-1) + dln_n_star_bar + g_pop;   // trending I(1) at g_pop (LT_N); +g_pop offset cancels detrend => bit-identical. dln_n_star_bar (the labour-input growth feeding the production fn) is UNCHANGED.
 
 	[blockname='',name='ln_N']
 	ln_N =  ln_N_star + ln_n_level;
@@ -3152,7 +3158,7 @@ steady_state_model;
     ln_Q_nonfarm   = 0;       // non-farm reporting measures (de-drifted, SS=0)
     yhat_nonfarm   = 0;
     ln_N_nonfarm   = 0;
-    dln_prod_nf    = g_y;
+    dln_prod_nf    = g_y - g_pop;   // = g_prod: non-farm productivity growth now CORRECT (employment ln_N trends g_pop)
     dln_k_g        = 0;
     ln_K_g         = 0;
     dln_k_dw          = 0;
