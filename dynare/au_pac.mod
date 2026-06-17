@@ -1028,12 +1028,18 @@ g_prod = g_tfp/(1-alpha_k);   // = 0.40
 g_y    = g_prod + g_pop;      // = 0.75
 // Phase-3 per-component expenditure de-drift params; each block flips ONLY its own at conversion.
 g_c  = g_y; // BGP drift (REGIME=0 reporting; de-drifted in yhat_dom/iad)
-g_ib = 1.052;   // business-investment drift (ABS rate). Live intercept :2391 in tandem. Bit-identical (additive).
-g_ih = 0.554;   // dwellings-investment drift (ABS rate). Live intercept :2394 in tandem. Bit-identical (additive).
-g_world = 1.06;  // world trading-partner / non-resource-export demand drift (ABS export-volume rate). Sets ln_wdr/export trend. Bit-identical (additive).
-g_x  = 1.06;     // F3 blend of non-resource + resource export legs, both at the data export rate.
-g_m  = 1.351;   // imports drift (ABS import-volume rate). Live intercept :3160 in tandem. Bit-identical (additive).
-g_g  = 0.857;   // govt-consumption drift (ABS rate), shared by govt investment. Live intercepts :3325/:3333 in tandem. Bit-identical (additive).
+// ★ 2026-06-18 BALANCED-GROWTH CONSTRAINT (user-directed): all real-aggregate LONG-RUN drifts pinned to the supply
+// BGP g_y, so exports/imports/investment grow IN LINE with potential. The off-BGP ABS rates (exports 1.06, imports
+// 1.351, mining 1.06, business-inv 1.052, ...) were the 1990-2025 China-boom finite-sample rates; treating them as the
+// SS trend made the trade balance & NIIP/GDP TREND (the I(2) wall) — the boom is a TRANSITIONAL deviation, not the BGP.
+// Each g_* is de-drifted (cancels its LT trend) => BIT-IDENTICAL for the gap dynamics; the win is a stationary external
+// sector (trade-balance/GDP & NIIP/GDP bounded), which UNBLOCKS the live current account (C1/C2).
+g_ib = g_y;     // BGP (was 1.052 ABS); business investment grows with potential (I/Y const). Bit-identical (additive).
+g_ih = g_y;     // BGP (was 0.554 ABS); dwellings investment grows with potential. Bit-identical (additive).
+g_world = g_y;  // BGP (was 1.06 ABS); world-demand / non-resource-export leg grows with supply BGP. Bit-identical.
+g_x  = g_y;     // BGP (was 1.06): export blend = (1-w_x_res)*beta_x*g_world + w_x_res*g_qm = g_y (all legs at g_y).
+g_m  = g_y;     // BGP (was 1.351 ABS); imports grow with potential demand (M/Y const). Bit-identical (additive).
+g_g  = g_y;     // BGP (was 0.857 ABS); govt consumption+investment grow with potential. Bit-identical (additive).
 // ========================================================================================
 rho_tfp = 0.95;
 rho_pcom = 0.3839;  // re-estimated jointly with the China leg (t=4.4). Synced into aux belief generators.
@@ -1323,7 +1329,7 @@ rho_nmk     = 0.2134;   // non-market gap persistence (AU OLS, t=2.5)
 w_qn_ag     = 0.0213;   // ag+forestry+fishing VA share of GVA (carved from w_qn_nm; nominal I-O cross-check 0.0217)
 // dd-GATEWAY A1: SECTOR-POTENTIAL trends. AU grew two-speed (mining boom / non-mining lag), GDP at trend. Aggregate
 // dln_y_star is held EXACTLY at g_y by the g_qnm offset (GDP potential bit-identical). Closes the export resource seam.
-g_qm  = 1.06;    // mining-capacity / resource-export potential trend (ABS resource-export rate ~1.06). Live intercept :2486 + de-drift :2595 + SS :3917.
+g_qm  = g_y;     // BGP (was 1.06 ABS): mining-capacity/resource-export potential grows with supply BGP (user-directed balanced growth). g_qnm below then auto-resolves to g_y (the VA-weighted offset). Live intercept :2486 + de-drift :2595 + SS :3917.
 g_qnm = (g_y - w_qn_m*g_qm - (w_qn_nmk + w_qn_dw + w_qn_ag)*g_y) / w_qn_nm;   // non-mining-mkt potential, OFFSET so VA-weighted dln_y_star stays EXACTLY g_y (~0.687). Live intercept :2509 + de-drift :2597 + SS :3918.
 rho_ag      = 0.6766;   // farm-VA gap AR(1) persistence (t=11.0) = PEER-A GRAIN distributed-lag (rainfall) effect.
 n_q_ag      = 0.25;     // farm Leontief employment loading (CALIBRATED v1; bumper harvest raises yield not headcount)
