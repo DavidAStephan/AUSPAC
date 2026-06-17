@@ -1812,7 +1812,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pibar_us =  lambda_pibar_us * pibar_us(-1) + (1 - lambda_pibar_us) * pi_ss_us + eps_pibar_us;
 
 	[blockname='',name='piQ']
-	piQ =  (pQ_level - pQ_level(-1)) + pi_ss_au;
+	// Phase 2 (nominal-PxQ GO-LIVE): DIVISIA GDP deflator — current-nominal-share-weighted sector VA inflation rather than
+	// the FIXED w_pq_* composite. The +(1/100)*Sum term is the reweighting correction = LAGGED nominal-VA-share DEVIATION
+	// (share_Q*_nom/100) x sector VA inflation. It is SECOND-ORDER (deviation x deviation) => IDENTICALLY ZERO at order=1
+	// (production stays bit-identical), and goes LIVE at order>=2: a permanent ToT shift that raises a sector's nominal
+	// share then makes the GDP deflator (and, via piQ, the component deflators/CPI/beliefs) weight that sector's price more
+	// -- the FR-BDF/ECB-MC current-weighted deflator. Lagged share-weights (the plan's guard against contemporaneous loops).
+	piQ =  (pQ_level - pQ_level(-1)) + pi_ss_au
+	      + (1/100)*( share_Qnm_nom(-1) *(pQ_level_nm - pQ_level_nm(-1))
+	                + share_Qm_nom(-1)  *(p_Qm_level  - p_Qm_level(-1))
+	                + share_Qnmk_nom(-1)*(p_Qg_level  - p_Qg_level(-1))
+	                + share_Qdw_nom(-1) *(p_Qdw_level - p_Qdw_level(-1)) );
 
 	[blockname='',name='piQ_dom']
 	// DOMESTIC VA-price inflation = pQ_level EXCLUDING mining slice (export prices households never pay),
