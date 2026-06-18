@@ -1578,7 +1578,7 @@ var ln_QN_nm_cyc;
 var ln_QN_cyc;
 var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm (B2-integrated)
-var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / imports (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1)
+var ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP/C/IB/IH/G/exports/imports (ECB DE_YEN/...) trending I(1) + nominal trade-balance/GDP (tbn_gdp, stationary)
 var iv_stock;             // §3c IRF-MOVING: cyclical inventory STOCK/GDP gap (ECB DE_SIVR); iv_gap = its flow (Delta)
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 var ln_K_nm ln_N_eff ln_wdr_dd;   // FR-BDF CES inputs: non-mining capital level, effective-labour level (both trend g_y), de-drifted world-demand
@@ -1631,10 +1631,12 @@ var(log_deflator = LT_IH) ln_IH ln_IH_star;
 // ln_N_star, and dln_prod_nf now reports the CORRECT non-farm productivity g_y-g_pop=g_prod (was g_y).
 log_trend_var(log_growth_factor = g_pop) LT_N;
 var(log_deflator = LT_N) ln_N ln_N_star ln_N_nonfarm;
-// C1/C2 nominal-P*Q hub: nominal GDP/exports/imports all trend at g_y+pi_ss_au (BGP: real legs all at g_y, prices at
-// pi_ss_au) -> their shares (ln_XN-ln_YEN etc.) are STATIONARY -> the actual trade-balance/GDP is bounded (cures I(2)).
-log_trend_var(log_growth_factor = g_y + pi_ss_au) LT_YEN;
-var(log_deflator = LT_YEN) ln_YEN ln_XN ln_MN;
+// C1/C2 nominal-P*Q hub: nominal = real LEVEL (log-class) + deflator/100. The deflators (pQ_level/p_X_level/p_M_level)
+// are PERCENT-class (=100xlog; they accumulate %/q inflation) -> /100 bridges them to the LOG-class real legs
+// (ln_Q/ln_x_level/ln_m_level) so each nominal aggregate is a CLEAN log-class object (x100 display = percent, exactly
+// like ln_Q). Trend = g_y (real, BGP) + pi_ss_au/100 (log-class inflation); shares (ln_XN-ln_YEN) stationary -> bounded.
+log_trend_var(log_growth_factor = g_y + pi_ss_au/100) LT_YEN;
+var(log_deflator = LT_YEN) ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN;   // tbn_gdp stationary -> not trended
 // ln_N (employment) stays de-drifted: it is entangled with the agriculture/non-farm carve (ln_N_nonfarm =
 // ln_N - share_n_ag*ln_N_ag -> yhat_nonfarm -> live potential), so trending it requires co-trending ln_N_ag +
 // the non-farm chain (a separate careful step). Employment-as-deviation is a defensible representation.
@@ -2456,13 +2458,27 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// === ECB-MC transfer B2 Phase-1: external position (trade balance + NFA-to-GDP), REPORTING-ONLY (kappa_nfa=0) ===
 	// === C1/C2 LIVE CURRENT ACCOUNT (2026-06-18, ratified IRF-moving) — now BK-safe via the BGP constraint ===
-	// NOMINAL-P*Q HUB: nominal GDP/exports/imports = deflator x volume (ECB DE_YEN/DE_XTN/DE_MTN), trending I(1).
+	// NOMINAL-P*Q HUB (native, first-class): nominal = real LEVEL (log-class) + deflator/100. The deflators are PERCENT-class
+	// (=100xlog) so /100 bridges them to the log-class real legs -> each is a clean log-class nominal aggregate (x100 display
+	// = percent, like ln_Q). ECB DE_YEN/XTN/MTN, trending I(1). [Earlier `+ pQ_level` (no /100) mixed classes -> 100x-inflated
+	// deflator term; fixed 2026-06-18. Report-only leaves => bit-identical to all live gates.]
 	[blockname='',name='ln_YEN']
-	ln_YEN =  ln_Q + pQ_level;            // nominal GDP = real GDP x GDP deflator
+	ln_YEN =  ln_Q + pQ_level/100;            // nominal GDP = real GDP x GDP deflator (100bp eps_i: -0.37% = real -0.25% + price -0.12%)
 	[blockname='',name='ln_XN']
-	ln_XN  =  ln_x_level + p_X_level;     // nominal exports = real exports x export deflator
+	ln_XN  =  ln_x_level + p_X_level/100;     // nominal exports = real exports x export deflator
 	[blockname='',name='ln_MN']
-	ln_MN  =  ln_m_level + p_M_level;     // nominal imports = real imports x import deflator
+	ln_MN  =  ln_m_level + p_M_level/100;     // nominal imports = real imports x import deflator
+	// nominal expenditure components (same /100 class-bridge; all real legs trend g_y under BGP -> share LT_YEN)
+	[blockname='',name='ln_CN']
+	ln_CN  =  ln_C  + p_C_level/100;          // nominal consumption
+	[blockname='',name='ln_IBN']
+	ln_IBN =  ln_IB + p_IB_level/100;         // nominal business investment
+	[blockname='',name='ln_IHN']
+	ln_IHN =  ln_IH + p_IH_level/100;         // nominal housing investment
+	[blockname='',name='ln_GN']
+	ln_GN  =  ln_G  + p_Qg_level/100;         // nominal government (govt VA deflator p_Qg_level)
+	[blockname='',name='tbn_gdp']
+	tbn_gdp =  w_x*(ln_XN - ln_YEN) - w_m*(ln_MN - ln_YEN);   // nominal trade balance / GDP (x100 = pp of GDP); SS=0
 	// C1/C2 RESULT: the BGP constraint CURED the DETERMINISTIC I(2) trend (the volume wall: trade-balance/GDP no longer
 	// has the w_x*g_x - w_m*g_m deterministic drift). The nominal-P*Q hub (ln_YEN/XN/MN above, ECB DE_YEN/XTN/MTN) is now
 	// LIVE as genuine trending nominal aggregates. BUT a fully-ACTUAL nominal current account STILL drifts under the
@@ -3171,6 +3187,11 @@ steady_state_model;
     ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
     ln_XN          = 0;
     ln_MN          = 0;
+    ln_CN          = 0;
+    ln_IBN         = 0;
+    ln_IHN         = 0;
+    ln_GN          = 0;
+    tbn_gdp        = 0;
     tb_gap         = 0;       // trade-balance (net-exports) gap (report-only)
     nfa_gdp        = 0;       // NFA-to-GDP accumulator (report-only)
     ca_gap         = 0;       // W9 current-account/GDP gap (report-only)
@@ -3595,7 +3616,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).

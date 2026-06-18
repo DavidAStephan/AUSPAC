@@ -401,5 +401,30 @@ deflator_level×1` in consistent percent units. Output (correct + economically s
 - commodity / perm-ToT: nominal GDP **+0.97% / +1.88%**, almost entirely via the **deflator** (terms-of-trade), real
   ~flat — correct for a commodity exporter. Also nominal exports/imports + per-shock CSVs with the real/price split.
 
-No model change. The proper in-model fix (reconciling the two-class seam so `ln_YEN` is correct) is part of the larger
-units cleanup, separable and not needed for reporting.
+**★ NATIVE FIRST-CLASS FIX DONE 2026-06-18 (user-requested).** The hub is now corrected in-model — nominal
+GDP/exports/imports are native, first-class, correct model variables. The fix is a **class-bridge**: the deflators are
+PERCENT-class (=100×log), so dividing by 100 converts them to LOG-class to match the real legs:
+- `ln_YEN = ln_Q + pQ_level/100`, `ln_XN = ln_x_level + p_X_level/100`, `ln_MN = ln_m_level + p_M_level/100`
+  ([au_pac.mod:2461](dynare/au_pac.mod#L2461)). Each is now a clean log-class object (×100 display = percent, like `ln_Q`).
+- `LT_YEN` trend changed `g_y + pi_ss_au` → `g_y + pi_ss_au/100` so the detrended SS still cancels (ss residual 0).
+- Added `ln_YEN/XN/MN` to the `stoch_simul` reporting list → emitted natively in `oo_.irfs`.
+
+Verified: `check_bk_var` + `check_bk` **bit-identical** (the hub vars are report-only leaves; zero live impact);
+native nominal-GDP IRF **−0.37%@Q89** under 100bp = real −0.25% + price −0.12%, **exactly matching the offline
+`report_nominal.m`** (independent cross-check). Nominal exports +0.16%, imports −0.74%. ⇒ the model now produces
+nominal aggregates natively and correctly; `report_nominal.m` remains as the real/price-decomposition report + a
+cross-validation of the native vars.
+
+NB: this is a SCOPED bridge — the nominal aggregates are now exactly as first-class as `ln_Q` (correct IRFs;
+trend = `g_y` real + log-class inflation). The deeper model-wide two-class units rescale (so the real *trend* `g_y` is
+itself log-class) remains the separate deferred seam, not needed here.
+
+**★ FULL NOMINAL EXPENDITURE LAYER DONE 2026-06-18 (user-requested round-out).** Same `/100` class-bridge for the rest of
+the expenditure decomposition (all real legs trend `g_y` under BGP → share `LT_YEN`):
+- `ln_CN = ln_C + p_C_level/100` (consumption), `ln_IBN = ln_IB + p_IB_level/100` (business inv),
+  `ln_IHN = ln_IH + p_IH_level/100` (housing inv), `ln_GN = ln_G + p_Qg_level/100` (government).
+- `tbn_gdp = w_x*(ln_XN − ln_YEN) − w_m*(ln_MN − ln_YEN)` — nominal trade balance / GDP (stationary; ×100 = pp of GDP).
+Verified bit-identical (`check_bk_var`/`check_bk` PASS, `ss=1`); textbook nominal monetary transmission (100bp): C −0.94%,
+**business inv −3.36%** (most rate-sensitive), housing −0.80%, govt −0.98%, exports +0.16%, imports −0.74%,
+**trade-balance/GDP +0.20pp** (import compression > export loss). The model now natively emits the full nominal
+expenditure decomposition (GDP / C / IB / IH / G / X / M + trade balance), all correct, all report-only leaves (zero live impact).
