@@ -260,6 +260,7 @@ var
 	DSR_gap
 	wt_H_real_gap
 	tr_H_real_gap
+	prop_H_real_gap
 	wealth_gap
 	BLR_hat
 	MAPI_hat
@@ -865,6 +866,11 @@ parameters
 	kappa_nfa
 	alpha_c_w
 	b_HtM
+	b_HtM_pr
+	rho_prop
+	alpha_prop_y
+	alpha_prop_ph
+	alpha_prop_i
 	b_PAC_c
 	beta0_pm
 	b_ECM_pm_ne
@@ -1540,6 +1546,7 @@ varexo
 	eps_MAPI
 	eps_MAPU
 	eps_wtH
+	eps_prop
 	eps_dy_bar
 	eps_pcm_f
 	eps_e_perm
@@ -1693,7 +1700,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, b_PAC_c growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -2905,6 +2912,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Stationary AR(1)+lagged forcing, SS=0. Not in the belief VAR (small documented seam, no regen).
 	tr_H_real_gap = rho_tr * tr_H_real_gap(-1) + alpha_tr_u * u_gap(-1) + alpha_tr_tau * tau_PAYG_gap(-1) + eps_tr;
 
+	// Layer A (2026-06-18): PROPERTY real-income gap = the 3rd ECB-MC income source (dividends + imputed rent + net
+	// interest received; ECB DE_HH_DINP). AR(1) + cyclical/housing/rate forcing, SS=0, mirrors wt_H/tr_H. Feeds
+	// consumption via the hand-to-mouth b_HtM_pr (A0: =0 INERT -> bit-identical). Not in the belief VAR (documented seam).
+	[blockname='',name='prop_H_real_gap']
+	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + eps_prop;
+
 	// WEALTH->CONSUMPTION: stationary composite-wealth gap built only from bounded in-model gaps
 	// (housing ph_gap, external nfa_gdp). Inputs LAGGED so wealth is predetermined; rho_w-smoothed.
 	// CAUTION: kappa_nfa>0 injects a permanent consumption level (nfa_gdp shifts under shocks) ->
@@ -3286,6 +3299,7 @@ steady_state_model;
     // Household wage+transfer income gap, zero at SS
     wt_H_real_gap  = 0;
     tr_H_real_gap  = 0;    // W8(a) transfer-income gap zero at SS
+    prop_H_real_gap = 0;   // Layer A property-income gap zero at SS
     // Nominal P*Q overlay (P0) reporting share-deviations: zero at SS (all component levels are 0 at SS)
     share_Qm_nom     = 0;
     share_Qnm_nom    = 0;
@@ -3487,6 +3501,19 @@ rho_wtH           = 0.50;
 alpha_wtH_y       = 0.50;
 alpha_wtH_u       = 0.30;
 alpha_wtH_tau     = -0.40;
+// Layer A: property-income gap (dividends + imputed rent + net interest received); calibrated placeholders
+// (A1 = estimate on ABS 5206 Household Income Account). b_HtM_pr=0 => INERT/bit-identical until A1 turns it on.
+rho_prop          = 0.644;   // A1-EST (ABS 5206 A2302916W, t=7.2): property-income gap persistence
+alpha_prop_y      = 0.377;   // A1-EST (t=1.1): procyclical (dividends/rent up in booms)
+alpha_prop_ph     = 0.256;   // A1-EST (t=3.0, SIG): housing/rent-valuation loading on ph_gap
+alpha_prop_i      = 0.50;    // interest-income loading on the rate gap (i_gap/100); KEPT conservative — the A1
+                             // reduced-form estimate (1.68, t=2.3) is CYCLE-CONFOUNDED (booms have high rates AND high
+                             // property income), so not mechanically mapped; sign robustly positive (interest received).
+b_HtM_pr          = 0.05;    // Layer A1: property-income MPC. The A1 single-eq estimate (ABS 5206) is INSIGNIFICANT
+                             // (-0.004, t=-0.26) => the direct property-income consumption channel is WEAK (low-MPC
+                             // capital-income recipients + the offsetting debt-service side already in DSR_gap). So
+                             // CALIBRATED small + positive to the theoretical low property-income MPC (cf. the housing
+                             // leg alpha_c_w=0.03, also insig-estimate-calibrated). << labour b_HtM=0.32. Minor refinement.
 // Wealth->consumption channel. rho_w = wealth-stock smoothing; kappa_ph/kappa_nfa =
 // housing vs external weights (share-like). nfa_gdp leg OFF (kappa_nfa=0): it is
 // PERMANENT-shifting (LR-unsafe); hook retained for B3 / faithful SFC upgrade.
@@ -3600,6 +3627,7 @@ shocks;
     var eps_MAPU;       stderr 0.30;
     var eps_wtH;        stderr 0.012;     // household wage+transfer income gap (fraction class, 1.2%)
     var eps_tr;         stderr 0.008;     // W8(a) transfer-income gap innovation (fraction class; calibrated)
+    var eps_prop;       stderr 0.015;     // Layer A property-income gap innovation (fraction class; more volatile than wages; placeholder, A1 re-est on ABS 5206)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert until P-B/P-D)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
@@ -3616,7 +3644,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
@@ -3655,7 +3683,7 @@ shock_groups(name=ops);
     'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
-    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
+    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
     'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
     'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
 end;
