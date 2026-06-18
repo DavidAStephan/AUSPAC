@@ -1582,6 +1582,7 @@ var ln_YEN ln_XN ln_MN;   // C1/C2 NOMINAL-P*Q HUB: nominal GDP / exports / impo
 var iv_stock;             // §3c IRF-MOVING: cyclical inventory STOCK/GDP gap (ECB DE_SIVR); iv_gap = its flow (Delta)
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 var ln_K_nm ln_N_eff ln_wdr_dd;   // FR-BDF CES inputs: non-mining capital level, effective-labour level (both trend g_y), de-drifted world-demand
+var ln_pot_trend ln_nmk_resid;    // shared g_y potential-trend intercept (level); non-market trend/shock residual level (int(nmk_trend+eps_y_nmk))
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = g_qm)           LT_QM;
@@ -1621,7 +1622,7 @@ var(log_deflator = LT_Y)  ln_C ln_C_star ln_K;
 // Capital side -> trending I(1) at g_y, consistent with ECB-MC (DE_SKHR residential capital PIM; DE_BU_ITR investment).
 // ln_K_m/ln_K_g/ln_K_dw are reporting-only (clean +g_y offset); ln_ib_m_level (mining capex) is in its own EC, so its
 // self-reference is routed through the de-drifted companion ln_ib_m_cyc (= production ln_ib_m_level). All bit-identical.
-var(log_deflator = LT_Y)  ln_K_m ln_K_g ln_K_dw ln_ib_m_level;
+var(log_deflator = LT_Y)  ln_K_m ln_K_g ln_K_dw ln_ib_m_level ln_pot_trend;   // ln_pot_trend = the g_y BGP intercept as a level (shared by the sector level-production fns)
 var(log_deflator = LT_IB) ln_IB ln_IB_star;
 var(log_deflator = LT_IH) ln_IH ln_IH_star;
 // EMPLOYMENT side -> trending I(1) at g_pop (employment grows at population; output g_y = employment g_pop + productivity
@@ -2009,7 +2010,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// mining VA deflator = USD commodity index at nominal FX; live via pQ_level -> piQ -> pi_c/pi_w
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1) + eps_tot_perm) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));   // Phase 1: + eps_tot_perm in the contemp pass-through -> a permanent ToT shift durably lifts the mining VA deflator (full world-price-taker pass-through)
 	[blockname='',name='ln_QN_m']
-	ln_QN_m   = ln_QN_m(-1)   + dln_y_star_m;
+	// LEVEL production function (mining capacity): decreasing-returns reproducible capital (kappa_qk_m<1, time-to-build
+	// smoothed) + capital-augmenting TFP; the rest of the g_qm trend via ln_pot_trend. = int(dln_y_star_m), bit-identical.
+	ln_QN_m   = kappa_qk_m * ((w_ttb4*ln_K_m(-4) + w_ttb5*ln_K_m(-5) + w_ttb6*ln_K_m(-6)
+	               + w_ttb7*ln_K_m(-7) + w_ttb8*ln_K_m(-8) + w_ttb9*ln_K_m(-9) + w_ttb10*ln_K_m(-10)
+	               + w_ttb11*ln_K_m(-11) + w_ttb12*ln_K_m(-12) + w_ttb13*ln_K_m(-13) + w_ttb14*ln_K_m(-14)
+	               + w_ttb15*ln_K_m(-15) + w_ttb16*ln_K_m(-16)) + ln_tfp) + (1 - kappa_qk_m) * ln_pot_trend
+	               + kappa_qk_m * g_y * (4*w_ttb4 + 5*w_ttb5 + 6*w_ttb6 + 7*w_ttb7 + 8*w_ttb8 + 9*w_ttb9 + 10*w_ttb10
+	                 + 11*w_ttb11 + 12*w_ttb12 + 13*w_ttb13 + 14*w_ttb14 + 15*w_ttb15 + 16*w_ttb16);   // absorbs the time-to-build lag-offsets of trending ln_K_m (constant => bit-identical); dep_m=0 default
 	[blockname='',name='ln_QN_m_cyc']
 	ln_QN_m_cyc = ln_QN_m_cyc(-1) + (dln_y_star_m - g_qm);   // de-drifted (mining capacity trends at g_qm; SS=0)
 	// === FR-BDF CES PRODUCTION FUNCTION (non-mining market), level form (2026-06-18) ===========================
@@ -2025,6 +2033,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_N_eff = ln_N_eff(-1) + (dln_n_star_bar - (yhat_nonfarm - yhat_nonfarm(-1))) + g_y;       // effective-labour LEVEL (labour-augmenting, trends g_y)
 	[blockname='',name='ln_wdr_dd']
 	ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world);                                            // de-drifted world demand (export-capacity CES leg; SS=0)
+	// shared BGP-trend intercept as a LEVEL (= g_y*t), used by the sector level-production functions below so each
+	// ln_QN_X trends g_y with the input-level contributions carrying the rest. Deterministic trend (LT_Y).
+	[blockname='',name='ln_pot_trend']
+	ln_pot_trend = ln_pot_trend(-1) + g_y;
+	// non-market trend/shock residual LEVEL = int(nmk_trend + eps_y_nmk) (the non-capital, non-govt part of nmk potential).
+	[blockname='',name='ln_nmk_resid']
+	ln_nmk_resid = ln_nmk_resid(-1) + nmk_trend + eps_y_nmk;
 	[blockname='',name='ln_QN_nm']
 	ln_QN_nm  = alpha_nm * ln_K_nm + (1 - alpha_nm) * ln_N_eff + ln_tfp + kappa_xq * ln_wdr_dd - kappa_unm * u_star_gap / 100;   // LEVEL CES
 	// dln_y_star_nm (growth, kept above) still feeds the VA-weighted aggregate dln_y_star + the de-drifted companion below;
@@ -2032,7 +2047,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_QN_nm_cyc']
 	ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm);   // de-drifted (non-mining-mkt capacity trends at g_qnm; SS=0)
 	[blockname='',name='ln_QN_nmk']
-	ln_QN_nmk = ln_QN_nmk(-1) + dln_y_star_nmk;
+	// LEVEL production function (non-market): govt own-production + public-capital capacity + the care-economy/NDIS
+	// residual; rest of the g_y trend via ln_pot_trend. = int(dln_y_star_nmk), bit-identical.
+	ln_QN_nmk = theta_g_nmk * ln_G + kappa_qk_g * ln_K_g(-1) + ln_nmk_resid + (1 - theta_g_nmk - kappa_qk_g) * ln_pot_trend + kappa_qk_g * g_y;   // +kappa_qk_g*g_y absorbs the lag-offset of trending ln_K_g(-1)
 	// === NON-MARKET public (O+P+Q) VA level + PEER-A HUC Leontief employment leaf ===
 	// Recursive backward leaves (no forward jumper; n_exp stays 5). ln_N_nmk feeds ln_n_level
 	// at share_n_nmk (additive carve-out) => NOT IRF-neutral.
@@ -2060,7 +2077,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_N_ag']
 	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y);   // Leontief farm-employment leaf (mirror ln_N_nmk)
 	[blockname='',name='ln_QN_dw']
-	ln_QN_dw  = ln_QN_dw(-1)  + dln_y_star_dw;
+	// LEVEL production function (dwellings / production-of-rent): dwelling-capital capacity (kappa_qh) + the rest of the
+	// g_y trend via ln_pot_trend. = int(dln_y_star_dw), bit-identical.
+	ln_QN_dw  = kappa_qh * ln_K_dw(-1) + (1 - kappa_qh) * ln_pot_trend + kappa_qh * g_y;   // +kappa_qh*g_y absorbs the 1-period lag-offset of trending ln_K_dw (constant => bit-identical)
 	// === DWELLINGS quasi-industry — PEER-A Production-of-Rent capacity (REPORT-ONLY, bit-identical) ===
 	// All eqs are recursive leaves feeding nothing in the aggregate identities. Params: estimate_dwelling_supply.py.
 	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) -> dwelling STOCK (mirror dln_k_m).
@@ -3122,6 +3141,8 @@ steady_state_model;
     ln_QN_nmk      = 0;
     ln_QN_g        = 0;   // cumulated own-production-G GDP contribution
     ln_QN_dw       = 0;
+    ln_pot_trend   = 0;       // BGP-trend intercept level (detrended SS)
+    ln_nmk_resid   = 0;       // non-market trend/shock residual level
     ln_QN_recon    = 0;
     ln_q_nm_real   = 0;
     yhat_nm        = 0;
