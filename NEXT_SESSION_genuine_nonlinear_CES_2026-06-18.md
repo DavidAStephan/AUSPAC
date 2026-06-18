@@ -374,3 +374,32 @@ recursions + `pv_yh`/`pv_u_gap` + the 3 financial). These need a **two-boundary 
 
 REMAINING (optional): nonlinear MOMENTS (still order-1, 2nd-order-negligible); the nominal-P·Q go-live fork (which
 would make these solves the *production* reporting path rather than diagnostics).
+
+---
+
+## 11. Nominal-P·Q reporting + a hub units bug (2026-06-18)
+
+Investigating "make nominal P·Q live for reporting" surfaced a **units bug in the in-model hub** and produced the
+correct offline reporting path.
+
+**The bug.** The hub `ln_YEN = ln_Q + pQ_level` ([au_pac.mod:2461](dynare/au_pac.mod#L2461)) adds a FRACTION-class
+real-GDP log (`ln_Q`: raw IRF ×100 = −0.2565% = `yhat_au`) to a PERCENT-class deflator level (`pQ_level`: `piQ` true
+≈ −0.01%/q) **directly** ⇒ the deflator contribution is inflated 100×. Exposing `ln_YEN` reported a wrong **−12.5%**
+nominal-GDP response to 100bp; the correct value is **−0.38%** (`ln_Q×100 + pQ_level`). Same split-class issue in
+`ln_XN`/`ln_MN`. The trend `LT_YEN = g_y + pi_ss_au` only cancels because the *trends* are percent-compatible; the
+cyclical *deviations* are split-class — the project's known two-class units seam, baked into the hub.
+- **No live-model impact**: `ln_YEN/XN/MN` are report-only leaves (nothing reads them). Reporting-list exposure was
+  REVERTED — `au_pac.mod` bit-identical.
+- **C1/C2 caveat**: the earlier nominal-CA "drift +1136%" used this hub ⇒ its magnitudes are likely ×100-contaminated
+  (qualitative drift may hold; numbers don't). Re-check if C1/C2 is revisited.
+
+**The fix = offline reporting** ([report_nominal.m](dynare/report_nominal.m)): nominal aggregation belongs in the
+reporting layer, not a model equation that tangles with the trend machinery. It rebuilds the full-state IRF from the
+backward `T/R` (so it can read any var regardless of the stoch_simul list) and combines `real_level×100 +
+deflator_level×1` in consistent percent units. Output (correct + economically sensible):
+- 100bp monetary: nominal GDP **−0.37%** (real −0.25% slow capital channel + deflator −0.12% permanent price level).
+- commodity / perm-ToT: nominal GDP **+0.97% / +1.88%**, almost entirely via the **deflator** (terms-of-trade), real
+  ~flat — correct for a commodity exporter. Also nominal exports/imports + per-shock CSVs with the real/price split.
+
+No model change. The proper in-model fix (reconciling the two-class seam so `ln_YEN` is correct) is part of the larger
+units cleanup, separable and not needed for reporting.
