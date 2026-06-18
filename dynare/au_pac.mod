@@ -2021,12 +2021,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_QN_m_cyc']
 	ln_QN_m_cyc = ln_QN_m_cyc(-1) + (dln_y_star_m - g_qm);   // de-drifted (mining capacity trends at g_qm; SS=0)
 	// === FR-BDF CES PRODUCTION FUNCTION (non-mining market), level form (2026-06-18) ===========================
-	// ln_QN_nm (potential VA) written as an explicit LEVEL CES of capital + EFFECTIVE labour + TFP + the export-capacity
-	// and trend-NAIRU adjustments, REPLACING the growth-accumulator. To FIRST order the CES output aggregator log-linearizes
-	// to this share-weighted level (s_K=alpha_nm, s_L=1-alpha_nm); the CES substitution elasticity sigma_nm=0.545 lives in
-	// the factor demands / VA-price frontier (gamma_ulc_nm/gamma_uck_nm, ib_hat) — already present. Effective labour ln_N_eff
-	// trends g_y (labour-augmenting), so the CES trends g_y with NO alpha_nm-vs-alpha_k wedge and NO extra trend term.
-	// BIT-IDENTICAL: each input level is the exact integral of its growth contribution in dln_y_star_nm (kept below).
+	// ln_QN_nm (potential VA) = the GENUINELY NONLINEAR CES (FR-BDF wp736 Eq.43), intensive/normalized form. sigma_nm=0.545
+	// now BITES IN THE AGGREGATOR (capital-labour substitution curvature), not only in the factor demands / VA-price frontier
+	// (gamma_ulc_nm/gamma_uck_nm, ib_hat). Intensive form q=Q/(E.H.N): ln q = (s/(s-1))*log[ a*k^((s-1)/s) + (1-a) ], k=K/N_eff
+	// (written below with k in logs). NORMALIZED at k*=1 (z*=ln_K_nm-ln_N_eff=0 at SS, verified ys: K=N=Q=0) so the local
+	// capital share is exactly alpha_nm and the level pins to 0 with NO extra constant (lnk_star=0, ces_const=0; if a future
+	// change makes ys K!=N, re-pin). ln_tfp (Hicks-neutral), export-capacity and trend-NAIRU stay ADDITIVE (not K-L inputs).
+	// Effective labour ln_N_eff trends g_y (labour-augmenting) => the CES trends g_y with no alpha_nm-vs-alpha_k wedge.
+	// ★ ORDER-1 BIT-IDENTICAL: g'(0)=alpha_nm => to first order this log-linearizes EXACTLY to alpha_nm*ln_K_nm +
+	// (1-alpha_nm)*ln_N_eff (the prior share-weighted form). The CES curvature is a pure 2nd-order term (wedge ~
+	// 1/2*a(1-a)*((s-1)/s)*z^2; s<1 => potential rises LESS under capital deepening than Cobb-Douglas) -- INVISIBLE to Dynare
+	// order=1 (all production gates stay bit-identical), VISIBLE only under the nonlinear backward solve (report_nl_irfs.m /
+	// check_nl.m, NL_ROWS=2). This is the P-C model change; the nonlinear reporting PATH (P-A/P-B) was built+validated+gated first.
 	[blockname='',name='ln_K_nm']
 	ln_K_nm  = ln_K_nm(-1)  + dln_k_nm + g_y;                                                  // non-mining-market capital LEVEL (trends g_y)
 	[blockname='',name='ln_N_eff']
@@ -2041,9 +2047,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_nmk_resid']
 	ln_nmk_resid = ln_nmk_resid(-1) + nmk_trend + eps_y_nmk;
 	[blockname='',name='ln_QN_nm']
-	ln_QN_nm  = alpha_nm * ln_K_nm + (1 - alpha_nm) * ln_N_eff + ln_tfp + kappa_xq * ln_wdr_dd - kappa_unm * u_star_gap / 100;   // LEVEL CES
-	// dln_y_star_nm (growth, kept above) still feeds the VA-weighted aggregate dln_y_star + the de-drifted companion below;
-	// ln_QN_nm - ln_QN_nm(-1) == dln_y_star_nm by construction (the level CES is the integral of the growth eq).
+	ln_QN_nm  = ln_N_eff + (sigma_nm/(sigma_nm - 1)) * log( alpha_nm * exp(((sigma_nm - 1)/sigma_nm) * (ln_K_nm - ln_N_eff)) + (1 - alpha_nm) ) + ln_tfp + kappa_xq * ln_wdr_dd - kappa_unm * u_star_gap / 100;   // GENUINE NONLINEAR CES (intensive, k*=1)
+	// dln_y_star_nm (growth, kept above) still feeds the VA-weighted aggregate dln_y_star + the de-drifted companion below.
+	// ln_QN_nm_cyc reads dln_y_star_nm (the LINEAR share-weighted growth), so the cyclical-gap machinery is unchanged and the
+	// CES nonlinearity is CONFINED TO THE LEVEL ln_QN_nm (matches FR-BDF: potential nonlinear, gap dynamics linear). Hence
+	// ln_QN_nm - ln_QN_nm(-1) == dln_y_star_nm to FIRST ORDER (differs only by the 2nd-order CES curvature wedge).
 	[blockname='',name='ln_QN_nm_cyc']
 	ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm);   // de-drifted (non-mining-mkt capacity trends at g_qnm; SS=0)
 	[blockname='',name='ln_QN_nmk']
