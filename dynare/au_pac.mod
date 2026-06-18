@@ -358,6 +358,10 @@ parameters
 	a_c_u
 	a_c_y
 	a_c_yh
+	a_c_w
+	beta_cl
+	beta_ct
+	beta_cp
 	a_ib_CIT
 	a_ib_pi
 	a_ib_u
@@ -696,7 +700,7 @@ parameters
 	kappa_ih_pop
 	kappa_inc
 	kappa_mort
-	kappa_ph
+	kappa_ph_hyst
 	kappa_pi
 	kappa_pi_us
 	kappa_w
@@ -1441,7 +1445,9 @@ alpha_ph_y = 0.0;       // output-gap forcing on house prices: SET 0 (BK excepti
                         // closes a ph_gap->ih->yhat->dln_ph loop that breaks BK once b_ph_ih is live)
 alpha_ph_r = -0.8253;   // REAL-rate-gap forcing i_gap-pi_au_gap (t=-2.85)
 lambda_ph = 0.1840;     // house-price EC speed to trend (t=-4.29)
-kappa_ph = 0.03;
+kappa_ph_hyst = 0.03;   // 2026-06-19: RENAMED from kappa_ph (a name collision with the wealth-composite weight
+                        // kappa_ph=1.00 -> last-assignment-wins silently set the housing-investment hysteresis term to
+                        // 1.00). Used ONLY by the lambda_hyst-gated dln_ih_star_bar; lambda_hyst=0 -> inert -> bit-identical.
 kappa_ih_inc = 0.03;
 // Housing forward dwelling-stock anticipation (dl §3.1 Route A): desired stock trends with population
 // (kappa_qh~1 validates VA ∝ dwelling capital) => dln_I_H ≈ dln_pop. dln_pop_bar is EXOGENOUS, so this
@@ -1713,7 +1719,12 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='c_hat']
 	// permanent-income target; income base NET of own-production G slice (ln_QN_cyc-ln_QN_g) = balanced-budget stand-in. i_gap/pi_au_gap rate/100 (percent->fraction)
-	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+eps_var_c;
+	// Layer C (OCOR): + a_c_w*wealth_gap (wealth anchor) + beta_c{l,t,p}*(income_gap_i - wealth_gap) (ECB deviations-from-wealth).
+	// All LAGGED (predetermined, no within-quarter loop). The new regressors are NOT c_hat belief states: the realized law
+	// loads wealth_gap/income gaps but the belief companion var_c (aux_consumption.mod) does NOT -> documented seam, the
+	// h_pac_c literals (:pac_expectation_pac_c) are UNCHANGED, no build_pv_var regen. (Mirrors the existing realized-vs-belief
+	// asymmetry: c_hat already loads I(1) ln_QN_cyc the belief omits.) C0: a_c_w=beta_c*=0 -> bit-identical.
+	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*(wt_H_real_gap(-1)-wealth_gap(-1))+beta_ct*(tr_H_real_gap(-1)-wealth_gap(-1))+beta_cp*(prop_H_real_gap(-1)-wealth_gap(-1))+eps_var_c;
 
 	[blockname='',name='ln_ib_level']
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
@@ -2402,7 +2413,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_ih_star_bar']
 	// Reporting-only (ln_IH feeds no dynamics); lambda_hyst=0 keeps only the neutral income term so ln_IH reverts.
-	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + lambda_hyst * kappa_ph * ph_gap(-1);
+	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + lambda_hyst * kappa_ph_hyst * ph_gap(-1);
 
 	[blockname='',name='ih_gap']
 	ih_gap =  ih_gap(-1) + dln_ih_star - (dln_ih - g_ih);   // Fix-C de-drift (see c_gap)
@@ -3446,6 +3457,29 @@ a_c_pi       =  0.48;    // pair of a_c_i (user cost = real rate (i_gap-pi_au_ga
 a_c_u        =  0.0;
 a_c_yh       =  0.10;    // permanent-income elasticity — calibrated (unit 0.419 breaks BK edim 5->7)
 
+// Layer C (2026-06-19): wealth-anchored OCOR consumption target legs (ECB-MC DE_HH_OCOR, App-E line 92:
+//   log(OCOR)=log(TWR)+c+Σ de_beta_cons_i*(log income_i − log TWR)+trend). C0 = all INERT (=0 -> bit-identical).
+// BOUNDED variant: wealth anchor + SMALL income legs — ECB STRUCTURE, AU MAGNITUDE. The ECB labour-dominant
+// betas (~0.8) are reversion-INFEASIBLE (wt_H_real_gap loads yhat_au=0.50 -> rebuilds the consumption->output
+// amplifier that forced a_c_yh down to 0.10; at beta_cl~0.8 the monetary IRF sign-flips +0.59%@Q31) AND 3-25x
+// the AU level-OLS (free wealth loading ~0.12-0.20, MPC ~0.6c). NOT promoted to belief states (var_c untouched)
+// -> documented seam (like tau_PAYG_gap auto-stabiliser / wt_H / fw_gap), NO h_pac_c regen. See
+// WEALTH_INCOME_CONSUMPTION_LAYERS_CD_SCOPING_2026-06-19.md §1.
+a_c_w        =  0.05;    // C1 ON: wealth anchor in the OCOR LEVEL target c_hat (replaces the retired SR alpha_c_w).
+                         // Calibrated to the level-OLS housing-wealth MPC (estimate_wealth_consumption_level.m: +0.047,
+                         // t=0.69, RBA Dvornak-Kohler 2007 range) — the SAME anchor the SR term used. With rho_c_aux=0.581
+                         // the effective cointegrating loading is a_c_w/(1-rho_c_aux)=0.12, the lower end of the OCOR-
+                         // regression free wealth loading (0.12-0.20). DATA, not BK, binds (the C-scoping sweep held BK +
+                         // reversion across a_c_w in 0..0.419 REGIME=0); kept small. wealth_gap reverts -> reversion-safe.
+beta_cl      =  0.05;    // C2 ON: labour permanent-income deviation (wt_H_real_gap - wealth_gap) in the OCOR target.
+                         // Imposes the ECB labour-DOMINANT relative SHAPE (beta_l>beta_t>beta_p, level-OLS ~0.8:0.11) but
+                         // at a SMALL ABSOLUTE loading: the ECB ~0.8 is reversion-INFEASIBLE (wt_H_real_gap loads yhat_au
+                         // at alpha_wtH_y=0.50 -> rebuilds the consumption->output amplifier; beta_cl~0.8 sign-flips the
+                         // monetary IRF +0.59%@Q31). Capped <0.10; the SR hand-to-mouth b_HtM=0.32 stays (TANK: liquidity-
+                         // constrained share in SR + small permanent-income share in LR; no double-count at small loadings).
+beta_ct      =  0.02;    // C2 ON: transfer deviation (tr_H_real_gap - wealth_gap). Smaller (transfers ~1/4 labour share); countercyclical.
+beta_cp      =  0.0;     // C2: property deviation DROPPED — wrong-signed/insignificant on AU (gross -0.008 t=-0.4; net -0.044), the same Layer-A b_HtM_pr finding.
+
 // Business-investment PAC auxiliary
 rho_ib_aux   =  0.694;
 a_ib_y       =  0.050;
@@ -3546,7 +3580,12 @@ kappa_fw          = 0.50;    // B1: financial-wealth weight in the composite wea
 // 2007). Weakly identified: level-spec OLS gives +0.047 (t=0.69, N=113), correct sign + RBA
 // magnitude, insignificant -> calibrate. A wealth effect is a LEVEL/stock effect.
 // Estimator: data/pac_blocks/estimate_wealth_consumption_level.m.
-alpha_c_w         = 0.03;   // housing-wealth->consumption ON (RBA-anchored, disclosed)
+alpha_c_w         = 0.0;    // Layer C1 (2026-06-19): RETIRED. Wealth moved from the SR consumption equation to the
+                            // LR OCOR target c_hat (a_c_w). ECB-MC puts wealth in the target only; keeping both the SR
+                            // term and the LR anchor double-counts the wealth->consumption pass-through. Was 0.03 (the
+                            // RBA housing-MPC SR effect, which fully UNWOUND because wealth_gap reverts -> zero LR effect;
+                            // the LR-target placement is what gives wealth a genuine cointegrating MPC). SR term kept in
+                            // the equation (:ln_c_level) but zeroed for traceability.
 b_HtM             = 0.32;
 // wp1044 Eq 35 growth-neutrality coefficient on HP-filtered trend GDP growth.
 b_PAC_c           = 0.8263;  // hybrid MCMC posterior [0.332, 1.360]
