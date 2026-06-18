@@ -261,6 +261,7 @@ var
 	wt_H_real_gap
 	tr_H_real_gap
 	prop_H_real_gap
+	fw_gap
 	wealth_gap
 	BLR_hat
 	MAPI_hat
@@ -871,6 +872,10 @@ parameters
 	alpha_prop_y
 	alpha_prop_ph
 	alpha_prop_i
+	rho_fw
+	alpha_fw_y
+	alpha_fw_i
+	kappa_fw
 	b_PAC_c
 	beta0_pm
 	b_ECM_pm_ne
@@ -1547,6 +1552,7 @@ varexo
 	eps_MAPU
 	eps_wtH
 	eps_prop
+	eps_fw
 	eps_dy_bar
 	eps_pcm_f
 	eps_e_perm
@@ -2922,8 +2928,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (housing ph_gap, external nfa_gdp). Inputs LAGGED so wealth is predetermined; rho_w-smoothed.
 	// CAUTION: kappa_nfa>0 injects a permanent consumption level (nfa_gdp shifts under shocks) ->
 	// threatens the gap-reversion gate; keep housing-dominant (kappa_nfa small/0).
+	// Layer B (2026-06-19): FINANCIAL-wealth gap (ECB DE_HH_FWN; equities/super/deposits) = the 2nd wealth source.
+	// AR(1) + cyclical/rate forcing, SS=0, REVERSION-SAFE (rho_fw<1 -> reverts -> wealth_gap stays bounded, unlike NFA).
+	// rho_fw/alpha_fw_i ESTIMATED on ABS 5232 (A83722657A): alpha_fw_i<0 = financial wealth FALLS with rates (equity/bond
+	// valuations) -> the wealth channel of monetary policy. Enters consumption via the composite wealth_gap (kappa_fw).
+	[blockname='',name='fw_gap']
+	fw_gap = rho_fw * fw_gap(-1) + alpha_fw_y * yhat_au(-1) + alpha_fw_i * (i_gap(-1)/100) + eps_fw;
 	[blockname='',name='wealth_gap']
-	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_nfa * nfa_gdp(-1));
+	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_fw * fw_gap(-1) + kappa_nfa * nfa_gdp(-1));
 
 	[blockname='',name='BLR_hat']
 	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_BLR;
@@ -3300,6 +3312,7 @@ steady_state_model;
     wt_H_real_gap  = 0;
     tr_H_real_gap  = 0;    // W8(a) transfer-income gap zero at SS
     prop_H_real_gap = 0;   // Layer A property-income gap zero at SS
+    fw_gap         = 0;    // Layer B financial-wealth gap zero at SS
     // Nominal P*Q overlay (P0) reporting share-deviations: zero at SS (all component levels are 0 at SS)
     share_Qm_nom     = 0;
     share_Qnm_nom    = 0;
@@ -3520,6 +3533,15 @@ b_HtM_pr          = 0.05;    // Layer A1: property-income MPC. The A1 single-eq 
 rho_w             = 0.90;
 kappa_ph          = 1.00;
 kappa_nfa         = 0.00;
+// Layer B: financial-wealth gap process (ABS 5232 A83722657A) + its composite weight kappa_fw.
+rho_fw            = 0.802;   // B-EST (t=13.7): financial-wealth gap persistence (high — equities/super sticky)
+alpha_fw_y        = 0.10;    // procyclical prior (equities rise in booms; B-EST -0.08 insig -> small positive)
+alpha_fw_i        = -0.675;  // B-EST (t=-2.56, SIG): financial wealth FALLS with rates (equity/bond valuations) -> the
+                             // wealth channel of monetary policy. Verified IRF-sane (B1); same (i_gap/100) convention as alpha_prop_i.
+kappa_fw          = 0.50;    // B1: financial-wealth weight in the composite wealth_gap. The single-eq MPC alpha_c_fw is
+                             // INSIGNIFICANT (-0.031, t=-0.42, joint w/ housing; ABS 5232) like housing/property, so
+                             // CALIBRATED conservative (effective fin-wealth MPC = alpha_c_w*kappa_fw = 0.015, < housing
+                             // 0.03; reflects super illiquidity). REVERSION-SAFE: fw_gap reverts (rho_fw<1), unlike kappa_nfa.
 // alpha_c_w CALIBRATED to RBA MPC-out-of-housing-wealth anchor (~0.03-0.04; Dvornak-Kohler
 // 2007). Weakly identified: level-spec OLS gives +0.047 (t=0.69, N=113), correct sign + RBA
 // magnitude, insignificant -> calibrate. A wealth effect is a LEVEL/stock effect.
@@ -3628,6 +3650,7 @@ shocks;
     var eps_wtH;        stderr 0.012;     // household wage+transfer income gap (fraction class, 1.2%)
     var eps_tr;         stderr 0.008;     // W8(a) transfer-income gap innovation (fraction class; calibrated)
     var eps_prop;       stderr 0.015;     // Layer A property-income gap innovation (fraction class; more volatile than wages; placeholder, A1 re-est on ABS 5206)
+    var eps_fw;         stderr 0.020;     // Layer B financial-wealth gap innovation (fraction class; equities volatile; placeholder)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert until P-B/P-D)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
@@ -3644,7 +3667,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fw_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
@@ -3683,7 +3706,7 @@ shock_groups(name=ops);
     'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
-    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
+    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_h, eps_tr;
     'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
     'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
 end;

@@ -66,6 +66,17 @@ Completes the income decomposition to 3-of-3 sources, mirroring the labour/trans
   random-walk content is smoothed; the SR (not LR-target) wiring keeps it reversion-safe (the housing-leg precedent).
 - **Output:** AUSPAC consumption = full income decomposition (labour + transfer + property) + housing wealth.
 
+> **★ STATUS 2026-06-19: LAYER B DONE (B0 + B1 + B-est on ABS 5232).** Financial-wealth gap built, wired, DATA-PINNED;
+> both gates PASS, **REVERSION-SAFE**. Estimator `data/pac_blocks/estimate_fin_wealth_layerB.m` (ABS 5232 `A83722657A`
+> Financial assets, FW/GDP 265%, n=114): fw_gap process `rho_fw=0.802`(t=13.7) / `alpha_fw_i=−0.675`(t=−2.6, SIG —
+> financial wealth FALLS with rates = the equity wealth channel) / `alpha_fw_y`≈0 (est −0.08 insig → +0.10 prior). The
+> MPC `alpha_c_fw` is INSIGNIFICANT (−0.031, t=−0.42, joint w/ housing) ⇒ `kappa_fw=0.50` conservative (effective
+> fin-wealth MPC = `alpha_c_w·kappa_fw` = 0.015 < housing 0.03). New endogenous `fw_gap` = AR(1) on yhat_au + i_gap
+> (reversion-safe, `rho_fw<1`), added to the composite `wealth_gap` (housing `kappa_ph` + financial `kappa_fw` + NFA OFF)
+> = ECB `TWR = FWN + HWN`. RESULT: monetary trough `−0.2606 → −0.2625%` (~0.7% deeper); `eps_fw +1pp → wealth_gap +0.14%
+> → ln_C +0.014% → yhat_au +0.0033%` (expansionary, reverts). ★ REVERSION PRESERVED (`revert=1`) — financial wealth is
+> mean-reverting *as a gap*, so it AVOIDS the `kappa_nfa` wall. ⇒ **domestic wealth side COMPLETE (housing + financial).**
+
 ### Layer B — Financial wealth → consumption  ·  *risk MED–HIGH · completes the wealth side*
 - **Data:** ABS **5232.0** Finance and Wealth (household financial assets/liabilities, net financial wealth) + RBA
   **B20** (Household Balance Sheet). Quarterly.
