@@ -322,6 +322,55 @@ exactly at SS where the local capital share is exactly `alpha_nm`). Validation (
 
 **STATUS: P-A / P-B / P-C ALL DONE.** The non-mining-market potential is now the genuine FR-BDF nonlinear CES
 (wp736 Eq.43); σ_nm=0.545 bites in the aggregator, VISIBLE under the nonlinear backward solve, order-1 production gates
-bit-identical. New/changed files (NOT committed): [au_pac.mod](dynare/au_pac.mod) (CES eq + comments),
-[report_nl_irfs.m](dynare/report_nl_irfs.m), [check_nl.m](dynare/check_nl.m). REMAINING (optional, P-D): nonlinear
-MOMENTS; forward-regime perfect-foresight (the nominal-P·Q go-live fork).
+bit-identical. New/changed files (committed `f2d1614`): [au_pac.mod](dynare/au_pac.mod) (CES eq + comments),
+[report_nl_irfs.m](dynare/report_nl_irfs.m), [check_nl.m](dynare/check_nl.m).
+
+---
+
+## 10. Forward-looking (perfect-foresight) nonlinear solve — P-D
+
+The backward harness (P-A) only covers REGIME=0 (purely backward). The forward regimes have leads — HYBRID (REGIME=2):
+3 financial jumpers (`pv_i`/`pv_i_uip`/`pv_r_lh_gap`); full-MCE (REGIME=1): all 10 forward (5 `pac_expectation_*(+1)`
+recursions + `pv_yh`/`pv_u_gap` + the 3 financial). These need a **two-boundary stacked-time perfect-foresight Newton**
+(y₀=SS, y_{H+1}=SS) — exactly FR-BDF's MCE method (wp736 p.117 "solved under perfect foresight").
+
+### 10.1 Feasibility spike DONE 2026-06-18 ([solve_forward_nl_probe.m](dynare/solve_forward_nl_probe.m), HYBRID, eps_i)
+
+- **Bespoke stacked-time PF Newton works** — converges in 3 iterations, ~2.5 s/solve, reuses the compiled
+  `dynamic_resid`/`dynamic_g1` (lag/contemp/**lead** blocks), no `.mod` changes. `nsfwrd=3`, `max|lead Jac|=0.97`.
+- **Validated against Dynare's BK solution:** the linear-PF path (1st Newton step from SS) matches `oo_.irfs` to all
+  digits (e.g. `yhat_au` −0.00293=−0.00293, `s_gap` −0.02615=−0.02615). The solver is correct.
+- **Methodology fix:** compare **nl-PF vs lin-PF at the SAME horizon** (lin-PF = the 1st Newton step), NOT vs
+  `oo_.irfs`. The naive-vs-`oo_.irfs` comparison conflates the nonlinearity with the **finite-H truncation error**
+  (linear, ∝shock → ratio ~10), which contaminated the slow financial jumpers (`s_gap` ratio 12.5, `i_10y` 32.4).
+  With the clean comparison ALL ratios snap to ~100 (pure 2nd-order).
+- **★ KEY FINDING — forward expectations AMPLIFY the nonlinearity ~2–4× vs backward.** eps_i 100bp, rel% (gap as %
+  of response): `yhat_au` **0.89%** (backward ~0.22%), `ln_QN_nm` CES wedge **0.60%** (backward ~0.27%), `ln_Q` 0.22%,
+  and `i_10y` **0.21%** (≈0 in backward — the long rate now carries the nonlinearity because it integrates the
+  anticipated curved path). This is the substantive payoff: the perfect-foresight solve is where nonlinearity bites
+  hardest, because model-consistent agents anticipate the curvature.
+
+### 10.2 Full forward harness — F-A + F-B DONE 2026-06-18 (HYBRID + full-MCE)
+
+- **F-A** [report_nl_irfs_fwd.m](dynare/report_nl_irfs_fwd.m): the spike generalized to all nonzero-variance shocks ×
+  all vars, parameterized by `REGIME` env (2=HYBRID, 1=full-MCE). Clean nl-PF vs lin-PF + 10× quadratic validation +
+  per-shock CSVs. **Quasi-Newton optimization**: the SS stacked Jacobian (block-tridiagonal Toeplitz of the lag/
+  contemp/lead blocks) is built + factored ONCE (`decomposition`) and reused as a modified Newton — runtime ~19 s for
+  all 71 shocks × 2 (the full Newton would be ~6 min). **RESULT: VALIDATION PASS both regimes** — HYBRID (nsfwrd=3) and
+  full-MCE (nsfwrd=10), each 71 shocks, **0 CHECK**, 2 nonlinear rows `[piQ, ln_QN_nm]`.
+- **F-B** [check_nl_fwd.m](dynare/check_nl_fwd.m): the forward-path gate. Asserts forward (`max|Jp1|>1e-10`),
+  nonlinear-row count, PF-Newton convergence, **lin-PF ≡ Dynare BK** (`oo_.irfs`) for fast vars (harness correctness),
+  and gap quadratic. **RESULT: PASS both regimes** — R2 (BK match 5e-5), R1 (BK match ~2%, finite-H truncation on
+  full-MCE's slow jumpers; threshold 5%). The lin-PF≡BK check independently confirms the bespoke stacked solver is
+  correct.
+- **Verdict-logic fix** (carry-forward): the "negligible" test must use the **1-std** gap (`mg1<NOISE`), not the 10×
+  gap. Under the modified Newton (tol 1e-10), tiny shocks' 1-std correction underflows to exactly 0 (Newton stops at
+  the linear step) while 10× resolves ~1e-6 → ratio NaN → 4 spurious CHECKs. A genuine 1st-order leak shows
+  `mg1≈mg10/10`, not `mg1=0`, so the 1-std-based test is both correct and robust.
+
+⇒ The nonlinear solve is now the faithful FR-BDF reporting path for **all three regimes**: backward REGIME=0
+(`report_nl_irfs.m`/`check_nl.m`) and forward HYBRID/full-MCE (`report_nl_irfs_fwd.m`/`check_nl_fwd.m`). The genuine CES
++ Divisia `piQ` reweighting are captured under each, and **forward expectations amplify the nonlinearity ~2–4×** (§10.1).
+
+REMAINING (optional): nonlinear MOMENTS (still order-1, 2nd-order-negligible); the nominal-P·Q go-live fork (which
+would make these solves the *production* reporting path rather than diagnostics).
