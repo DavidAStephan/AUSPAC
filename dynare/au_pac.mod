@@ -261,8 +261,9 @@ var
 	wt_H_real_gap
 	tr_H_real_gap
 	prop_H_real_gap
-	fw_gap
+	fwstock_gap
 	wealth_gap
+	s_H_gap
 	BLR_hat
 	MAPI_hat
 	MAPU_hat
@@ -870,6 +871,11 @@ parameters
 	kappa_ph
 	kappa_nfa
 	alpha_c_w
+	w_sav_L
+	w_sav_T
+	w_sav_P
+	c_share_sav
+	omega_sav
 	b_HtM
 	b_HtM_pr
 	rho_prop
@@ -1719,12 +1725,16 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='c_hat']
 	// permanent-income target; income base NET of own-production G slice (ln_QN_cyc-ln_QN_g) = balanced-budget stand-in. i_gap/pi_au_gap rate/100 (percent->fraction)
-	// Layer C (OCOR): + a_c_w*wealth_gap (wealth anchor) + beta_c{l,t,p}*(income_gap_i - wealth_gap) (ECB deviations-from-wealth).
+	// Layer C (OCOR): + a_c_w*wealth_gap (wealth anchor) + beta_c{l,t,p}*income_gap_i (permanent-income legs).
+	// ADDITIVE form (NOT the ECB log(income_i)-log(TWR) deviation): the ECB "(income - wealth)" subtraction is a LEVELS
+	// homogeneity-degree-1 normalisation; in AUSPAC's gap space every term is already a detrended SS=0 deviation, so the
+	// subtraction is unnecessary AND it entangles the wealth sign (net wealth loading would become a_c_w-Σβ<0, flipping
+	// the wealth->target response negative — caught by diag_ocor_signature). Additive gives wealth a clean +a_c_w loading.
 	// All LAGGED (predetermined, no within-quarter loop). The new regressors are NOT c_hat belief states: the realized law
 	// loads wealth_gap/income gaps but the belief companion var_c (aux_consumption.mod) does NOT -> documented seam, the
 	// h_pac_c literals (:pac_expectation_pac_c) are UNCHANGED, no build_pv_var regen. (Mirrors the existing realized-vs-belief
 	// asymmetry: c_hat already loads I(1) ln_QN_cyc the belief omits.) C0: a_c_w=beta_c*=0 -> bit-identical.
-	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*(wt_H_real_gap(-1)-wealth_gap(-1))+beta_ct*(tr_H_real_gap(-1)-wealth_gap(-1))+beta_cp*(prop_H_real_gap(-1)-wealth_gap(-1))+eps_var_c;
+	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*wt_H_real_gap(-1)+beta_ct*tr_H_real_gap(-1)+beta_cp*prop_H_real_gap(-1)+eps_var_c;
 
 	[blockname='',name='ln_ib_level']
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
@@ -2940,13 +2950,29 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// CAUTION: kappa_nfa>0 injects a permanent consumption level (nfa_gdp shifts under shocks) ->
 	// threatens the gap-reversion gate; keep housing-dominant (kappa_nfa small/0).
 	// Layer B (2026-06-19): FINANCIAL-wealth gap (ECB DE_HH_FWN; equities/super/deposits) = the 2nd wealth source.
-	// AR(1) + cyclical/rate forcing, SS=0, REVERSION-SAFE (rho_fw<1 -> reverts -> wealth_gap stays bounded, unlike NFA).
 	// rho_fw/alpha_fw_i ESTIMATED on ABS 5232 (A83722657A): alpha_fw_i<0 = financial wealth FALLS with rates (equity/bond
 	// valuations) -> the wealth channel of monetary policy. Enters consumption via the composite wealth_gap (kappa_fw).
-	[blockname='',name='fw_gap']
-	fw_gap = rho_fw * fw_gap(-1) + alpha_fw_y * yhat_au(-1) + alpha_fw_i * (i_gap(-1)/100) + eps_fw;
+	// Layer D-lite-2 (2026-06-19): fwstock_gap = the SFC financial-wealth STOCK (was Layer B's fw_gap). Keeps Layer B's
+	// revaluation dynamics (rho_fw=0.802 persistence + alpha_fw_i/alpha_fw_y equity/bond valuation — DOMINANT at business-
+	// cycle frequency, so the sign stays right: tightening -> fwstock_gap FALLS) and ADDS the household SAVING inflow
+	// omega_sav*s_H_gap(-1) — the ECB DE_HH_FWN = revalued lag + net lending B9N accounting tie that Layer B's pure
+	// reduced-form gap lacked. omega_sav SMALL by design: per-quarter valuation moves (~0.7%/100bp) >> saving flows
+	// (~0.06%), so saving is the slow secular accumulation, NOT the cyclical driver. (A separate root-0.95 accumulator was
+	// REJECTED: saving rises in a downturn -> a saving-dominated stock rises under tightening, wrong sign + a slow tail
+	// that broke HYBRID reversion.) Reverts at root rho_fw=0.802 -> reversion-safe both regimes (Layer B precedent).
+	[blockname='',name='fwstock_gap']
+	fwstock_gap = rho_fw * fwstock_gap(-1) + alpha_fw_y * yhat_au(-1) + alpha_fw_i * (i_gap(-1)/100) + omega_sav * s_H_gap(-1) + eps_fw;
+
 	[blockname='',name='wealth_gap']
-	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_fw * fw_gap(-1) + kappa_nfa * nfa_gdp(-1));
+	// D-lite-2: the financial leg reads the SFC stock fwstock_gap (Layer B revaluation + saving inflow) = ECB TWR=FWN+HWN.
+	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_fw * fwstock_gap(-1) + kappa_nfa * nfa_gdp(-1));
+
+	// Layer D-lite-0 (2026-06-19): household SAVING gap = disposable-income gap MINUS consumption gap
+	// (ECB-MC GSN = DIN − CON, in deviation/share-of-GDP form) — the income→savings accounting tie the model
+	// lacked. A sum of REVERTING gaps -> s_H_gap reverts -> bounded (reversion-safe by construction). REPORT-ONLY
+	// leaf: nothing reads it (D-lite-0 bit-identical); D-lite-2's fwstock_gap reads s_H_gap(-1). Not a belief state.
+	[blockname='',name='s_H_gap']
+	s_H_gap = w_sav_L * wt_H_real_gap + w_sav_T * tr_H_real_gap + w_sav_P * prop_H_real_gap - c_share_sav * ln_c_level;
 
 	[blockname='',name='BLR_hat']
 	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_BLR;
@@ -3323,7 +3349,7 @@ steady_state_model;
     wt_H_real_gap  = 0;
     tr_H_real_gap  = 0;    // W8(a) transfer-income gap zero at SS
     prop_H_real_gap = 0;   // Layer A property-income gap zero at SS
-    fw_gap         = 0;    // Layer B financial-wealth gap zero at SS
+    fwstock_gap    = 0;    // Layer D-lite-2 SFC financial-wealth stock (Layer B fw_gap + saving inflow) zero at SS
     // Nominal P*Q overlay (P0) reporting share-deviations: zero at SS (all component levels are 0 at SS)
     share_Qm_nom     = 0;
     share_Qnm_nom    = 0;
@@ -3342,6 +3368,7 @@ steady_state_model;
     share_E_sum_nom  = 0;
     // Household wealth gap, zero at SS (pure-gap model)
     wealth_gap     = 0;
+    s_H_gap        = 0;    // Layer D-lite household saving gap zero at SS
 
 
     // Auxiliary forecasters, zero at SS
@@ -3471,14 +3498,15 @@ a_c_w        =  0.05;    // C1 ON: wealth anchor in the OCOR LEVEL target c_hat 
                          // the effective cointegrating loading is a_c_w/(1-rho_c_aux)=0.12, the lower end of the OCOR-
                          // regression free wealth loading (0.12-0.20). DATA, not BK, binds (the C-scoping sweep held BK +
                          // reversion across a_c_w in 0..0.419 REGIME=0); kept small. wealth_gap reverts -> reversion-safe.
-beta_cl      =  0.05;    // C2 ON: labour permanent-income deviation (wt_H_real_gap - wealth_gap) in the OCOR target.
-                         // Imposes the ECB labour-DOMINANT relative SHAPE (beta_l>beta_t>beta_p, level-OLS ~0.8:0.11) but
-                         // at a SMALL ABSOLUTE loading: the ECB ~0.8 is reversion-INFEASIBLE (wt_H_real_gap loads yhat_au
-                         // at alpha_wtH_y=0.50 -> rebuilds the consumption->output amplifier; beta_cl~0.8 sign-flips the
-                         // monetary IRF +0.59%@Q31). Capped <0.10; the SR hand-to-mouth b_HtM=0.32 stays (TANK: liquidity-
-                         // constrained share in SR + small permanent-income share in LR; no double-count at small loadings).
-beta_ct      =  0.02;    // C2 ON: transfer deviation (tr_H_real_gap - wealth_gap). Smaller (transfers ~1/4 labour share); countercyclical.
-beta_cp      =  0.0;     // C2: property deviation DROPPED — wrong-signed/insignificant on AU (gross -0.008 t=-0.4; net -0.044), the same Layer-A b_HtM_pr finding.
+beta_cl      =  0.03;    // C2 ON: labour permanent-income leg (beta_cl*wt_H_real_gap) in the OCOR target (additive form).
+                         // Imposes the ECB labour-DOMINANT relative SHAPE (beta_l>beta_t>beta_p, level-OLS ~0.8:0.11) at a
+                         // SMALL ABSOLUTE loading: the ECB ~0.8 is reversion-INFEASIBLE (wt_H_real_gap loads yhat_au at
+                         // alpha_wtH_y=0.50 -> rebuilds the consumption->output amplifier; beta_cl~0.8 sign-flips the monetary
+                         // IRF +0.59%@Q31). Trimmed 0.05->0.03 at D-lite finalisation to restore HYBRID reversion margin
+                         // (the labour leg's yhat_au persistence is amplified by the forward jumpers). SR hand-to-mouth
+                         // b_HtM=0.32 stays (TANK: liquidity-constrained share in SR + small permanent-income share in LR).
+beta_ct      =  0.02;    // C2 ON: transfer leg (beta_ct*tr_H_real_gap), additive. Smaller (transfers ~1/4 labour share); countercyclical.
+beta_cp      =  0.0;     // C2: property leg DROPPED — wrong-signed/insignificant on AU (gross -0.008 t=-0.4; net -0.044), the same Layer-A b_HtM_pr finding.
 
 // Business-investment PAC auxiliary
 rho_ib_aux   =  0.694;
@@ -3576,6 +3604,24 @@ kappa_fw          = 0.50;    // B1: financial-wealth weight in the composite wea
                              // INSIGNIFICANT (-0.031, t=-0.42, joint w/ housing; ABS 5232) like housing/property, so
                              // CALIBRATED conservative (effective fin-wealth MPC = alpha_c_w*kappa_fw = 0.015, < housing
                              // 0.03; reflects super illiquidity). REVERSION-SAFE: fw_gap reverts (rho_fw<1), unlike kappa_nfa.
+// Layer D-lite (2026-06-19): household SAVING identity (the income->savings accounting tie ECB-MC has,
+// AUSPAC lacked) + a bounded domestic wealth-STOCK accumulator. s_H_gap = Σ w_sav_i*income_gap_i -
+// c_share_sav*ln_c_level = disposable-income gap MINUS consumption gap (ECB GSN=DIN-CON, deviation/share form).
+// w_sav_* = household income-source shares of GDP; c_share_sav = consumption share. D-lite-0 = report-only
+// leaf (nothing reads s_H_gap -> bit-identical). D-lite-1 pins to ABS 5206/5232 saving-ratio data.
+// D-lite-1 (2026-06-19): CALIBRATED to ABS 5206 shares of GROSS DISPOSABLE INCOME (the ABS household-saving-ratio
+// denominator), estimate_sfc_saving_lite.m (n=239, 1959Q3-2019Q1): labour(comp A2302888X + GMI A2302887W)/GDI=0.713,
+// transfers(A2302924W)/GDI=0.119, property(A2302916W)/GDI=0.101. The saving-ratio GAP is STATIONARY (AR(1)=0.732<1)
+// -> safe to feed the D-lite-2 stock. c_share_sav anchored to 0.88 (= 1 - the published AU ~12% saving ratio), NOT the
+// raw estimate 0.653: that is biased low by a chain-volume-consumption vs current-price-GDI level mismatch (implies a
+// 35% saving ratio, implausible). 0.88 also makes a uniform income+consumption rise leave the saving gap ~flat (correct).
+w_sav_L           = 0.71;    // labour-income share of GDI (compensation + gross mixed income)
+w_sav_T           = 0.12;    // transfer-income share of GDI (total secondary income receivable)
+w_sav_P           = 0.10;    // property-income share of GDI (dividends/rent/net interest received)
+c_share_sav       = 0.88;    // consumption share of GDI (= 1 - AU saving ratio ~0.12)
+omega_sav         = 0.10;    // D-lite-2: SAVING-inflow weight into the fin-wealth stock fwstock_gap. SMALL by design
+                             // (valuation moves ~0.7%/100bp >> saving flows ~0.06%) -> revaluation stays the cyclical
+                             // driver (correct sign), saving is the slow secular accumulation (the SFC flow->stock tie).
 // alpha_c_w CALIBRATED to RBA MPC-out-of-housing-wealth anchor (~0.03-0.04; Dvornak-Kohler
 // 2007). Weakly identified: level-spec OLS gives +0.047 (t=0.69, N=113), correct sign + RBA
 // magnitude, insignificant -> calibrate. A wealth effect is a LEVEL/stock effect.
@@ -3706,7 +3752,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fw_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom;
 @#else
 // W7 OPS==1: Kalman-smoother inversion (F1) + shock decomposition (F2). REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (run_ops_layer.m divides the 5 fraction-class observables by 100).
