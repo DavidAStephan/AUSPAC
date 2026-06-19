@@ -1740,6 +1740,13 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 	[blockname='',name='c_hat']
 	// permanent-income target; income base NET of own-production G slice (ln_QN_cyc-ln_QN_g) = balanced-budget stand-in. i_gap/pi_au_gap rate/100 (percent->fraction)
 	// Layer C (OCOR): + a_c_w*wealth_gap (wealth anchor) + beta_c{l,t,p}*income_gap_i (permanent-income legs).
+	// ★ C3 (forward per-source income PVs = ECB EDIRL/EDIRP) ASSESSED & NOT BUILT 2026-06-19: the income gaps are AR(1), so
+	// their forward PV (1-beta_c)/(1-beta_c*rho) is a CONSTANT rescaling already absorbed in beta_cl — the contemporaneous
+	// leg ALREADY encodes the permanent-income content in the production regimes (REGIME 0/2 run the consumption belief on
+	// VAR, PVMODE_yh=0). An explicit pv_wt/pv_tr adds only cross-variable forecasting (scoped negligible) + new forward
+	// objects + promoting wt_H/tr_H to belief-companion members + a literal re-paste => cosmetic complexity. C3a verified the
+	// build_pv_var regen pipeline is FAITHFUL (the 5 pv_* literals reproduce byte-identical, so C3 stays BUILDABLE if ever
+	// wanted for the formal ECB EDIRL/EDIRP placement). C3-FULL (self-referential belief) refuted (beyond ECB, BK-hostile).
 	// ADDITIVE form (NOT the ECB log(income_i)-log(TWR) deviation): the ECB "(income - wealth)" subtraction is a LEVELS
 	// homogeneity-degree-1 normalisation; in AUSPAC's gap space every term is already a detrended SS=0 deviation, so the
 	// subtraction is unnecessary AND it entangles the wealth sign (net wealth loading would become a_c_w-Σβ<0, flipping
