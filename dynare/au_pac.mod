@@ -734,6 +734,7 @@ parameters
 	alpha_tr_u
 	alpha_tr_tau
 	alpha_s_rlong
+	alpha_s_nfa
 	omega_c
 	omega_ib
 	omega_ih
@@ -1152,6 +1153,15 @@ beta_s_tot = 0.0003;
 nfa_reval = 0.45;
 theta_nfa = 0.05;     // W9 Stage B: stock-EC on NIIP/GDP -> nfa_gdp root 1.0->0.95 (stationary, BK-IMPROVING; half-life ~14q). Calibrated to complete reversion within the 200q gate window (theta=0.02 left it still drifting at Q200). REPORT-ONLY block stays kappa_nfa=0.
 nfa_gdp_ss = 0.0;     // W9: NIIP/GDP gap reverts to 0 (gap form)
+// D2 (2026-06-19): FX COMPETITIVENESS stabiliser. -alpha_s_nfa*nfa_gdp(-1) on s_gap = the ECB DE_NFAN competitiveness loop
+// AUSPAC's report-only external block lacked (worse NFA -> weaker AUD -> stronger exports via gamma_x>0 -> trade balance ->
+// NFA recovers). Sign: nfa_gdp<0 -> -alpha_s_nfa*(neg)=+ -> s_gap UP = AUD depreciation. UNIDENTIFIED on AU data (like
+// gamma_x) -> CALIBRATED small (FEER / external-sustainability anchor; same fraction class as beta_s_tot=0.0003, << the
+// dominant alpha_s_uip=0.15). NB this is a small, faithful, reversion-neutral leg on the ALREADY-CONVERGING nfa_gdp block
+// (tail-drift 0.0007); it does NOT "cure" the unbuilt actual-CA +1136%/+499% blow-up (a separate nominal-P·Q item). D2a INERT=0.
+alpha_s_nfa = 0.002;  // D2b ON: small FEER-anchored competitiveness elasticity (NFA up -> AUD appreciates -> exports down
+                      // -> tb falls -> NFA reverts = stabilising negative feedback). Fraction class (cf. beta_s_tot=0.0003),
+                      // << alpha_s_uip=0.15. CALIBRATED (unidentified on AU, like gamma_x). Reversion-neutral; verified gates.
 // FX-bearing levels pcm_f_level/e_level are random walks (single unit root each, BK-tolerated, cf. ln_P_star:1665),
 // driven only by eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is Q200-neutral under eps_i.
 // --- Trade quantity coefficients (re-estimated on SA data §6.13 2026-05-30) ---
@@ -1163,7 +1173,11 @@ b0_x   =  0.3632;   // SA-OLS cyclical reversion speed (t=-4.4). The genuine US-
                     // monetary IRF (+0.24%@Q21). So keep the stable cyclical speed. estimate_trade_exports_dl.m
 b1_x   =  0.0923;   // dln_x AR(1) (SA OLS, insig)
 b2_x   =  0.0220;   // yhat_us contemp (insig; wp1044 0.25)
-b3_x   = -0.3610;   // s_gap contemp (insig; wp1044 0.10)
+b3_x   = -0.3610;   // s_gap contemp (insig; wp1044 0.10). ⚠ D2c sign-fix (-0.361->+0.10) DEFERRED 2026-06-19: economically
+                    // correct (depreciation should RAISE exports) BUT NOT "within noise" as scoped — under HYBRID s_gap is a
+                    // large forward jumper (-2.6%), so flipping b3_x deepens the monetary IRF -0.30%->-0.43% (42%) + raises
+                    // nfa_gdp tail-drift 0.0006->0.0093. The wrong sign artificially MUTES monetary transmission; correcting it
+                    // is a material headline change that needs its own dedicated review (vs the de-muting history), not a D2 bundle.
 // FULL dl MIGRATION: AU exports cointegrate to the trading-partner demand LEVEL (US real GDP, FRED GDPC1) with
 // THEORY UNIT elasticity (EG coint, EC term z(-1) t=-2.02), so beta_x=1.0 is DATA-CONFIRMED. Kept the SA cyclical
 // speed (the genuine LR speed b0_x=0.051 is too slow, flips the IRF wrong-signed); the foreign-demand trend is
@@ -2479,9 +2493,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // W8(f): + real LONG-rate UIP gap leg (lagged, gap-form, SS=0; AU real-long > US -> AUD appreciation -> s_gap down)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // W8(f): + real LONG-rate UIP gap leg; D2: - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
 @#else
-	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10) + W8(f) real-long UIP gap leg (lagged, gap-form)
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // clean ECB one-period UIP jumper (WP2965 Eq10) + W8(f) real-long UIP gap leg + D2 FX competitiveness stabiliser (lagged)
 @#endif
 
 	[blockname='',name='ln_x_level']
@@ -2949,6 +2963,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (housing ph_gap, external nfa_gdp). Inputs LAGGED so wealth is predetermined; rho_w-smoothed.
 	// CAUTION: kappa_nfa>0 injects a permanent consumption level (nfa_gdp shifts under shocks) ->
 	// threatens the gap-reversion gate; keep housing-dominant (kappa_nfa small/0).
+	// ★ D3 RETIRED 2026-06-19 (kappa_nfa stays 0 PERMANENTLY): a DIRECT NFA->consumption leg is (i) reversion-unsafe
+	// (loads the live accumulator onto a consumption level; theta_nfa is a mechanical EC, NOT an economic stabiliser),
+	// (ii) AU-DATA-REJECTED (fin-wealth MPC alpha_c_fw t=-0.2 wrong-signed; property b_HtM_pr t=-0.26), (iii) double-counts
+	// inc_out_gap (the ~70%-foreign mining-dividend leak, already live). The FAITHFUL ECB channel is INDIRECT (exogenous
+	// NFA share -> net interest income B_IRN -> property income DINP -> OCOR), whose active half AUSPAC ALREADY carries via
+	// prop_H_real_gap's alpha_prop_i. RE-OPEN TRIGGER: a re-estimated NFA (or net-foreign-INTEREST) -> household-consumption
+	// MPC that returns +significant on AU data (|t|>2, right sign, controlling for housing+fin wealth). See
+	// WEALTH_CONSUMPTION_DEFERRED_C3_D2_D3_D5_SCOPING_2026-06-19.md §D3.
 	// Layer B (2026-06-19): FINANCIAL-wealth gap (ECB DE_HH_FWN; equities/super/deposits) = the 2nd wealth source.
 	// rho_fw/alpha_fw_i ESTIMATED on ABS 5232 (A83722657A): alpha_fw_i<0 = financial wealth FALLS with rates (equity/bond
 	// valuations) -> the wealth channel of monetary policy. Enters consumption via the composite wealth_gap (kappa_fw).
@@ -2971,6 +2993,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (ECB-MC GSN = DIN − CON, in deviation/share-of-GDP form) — the income→savings accounting tie the model
 	// lacked. A sum of REVERTING gaps -> s_H_gap reverts -> bounded (reversion-safe by construction). REPORT-ONLY
 	// leaf: nothing reads it (D-lite-0 bit-identical); D-lite-2's fwstock_gap reads s_H_gap(-1). Not a belief state.
+	// ★ D5 (2026-06-19): THIS line IS the ECB-MC nominal-disposable-income identity (DINL/DINT/DINP -> DIN, minus CON), in
+	// AUSPAC's deviation/share form — the three income gaps wt_H/tr_H/prop_H ARE DINL/DINT/DINP (shares 0.71/0.12/0.10 of
+	// gross disposable income), c_share_sav*ln_c_level IS CON. An accounting-grade nominal-LEVEL DIN (DE_WAN=comp/head x
+	// employees etc.) adds NO behavioural channel (c_hat/ln_c_level already read all 3 income gaps) and the OCOR target uses
+	// REAL deflated income — so D5a (a report-only DINL/DINT/DINP decomposition overlay) is DEFERRED unless a downstream
+	// report consumes a nominal DIN level; D5c (the live nominal rebuild) folds into the nominal-P·Q migration + needs D2.
+	// See WEALTH_CONSUMPTION_DEFERRED_C3_D2_D3_D5_SCOPING_2026-06-19.md §D5.
 	[blockname='',name='s_H_gap']
 	s_H_gap = w_sav_L * wt_H_real_gap + w_sav_T * tr_H_real_gap + w_sav_P * prop_H_real_gap - c_share_sav * ln_c_level;
 
@@ -3590,8 +3619,9 @@ b_HtM_pr          = 0.05;    // Layer A1: property-income MPC. The A1 single-eq 
                              // CALIBRATED small + positive to the theoretical low property-income MPC (cf. the housing
                              // leg alpha_c_w=0.03, also insig-estimate-calibrated). << labour b_HtM=0.32. Minor refinement.
 // Wealth->consumption channel. rho_w = wealth-stock smoothing; kappa_ph/kappa_nfa =
-// housing vs external weights (share-like). nfa_gdp leg OFF (kappa_nfa=0): it is
-// PERMANENT-shifting (LR-unsafe); hook retained for B3 / faithful SFC upgrade.
+// housing vs external weights (share-like). nfa_gdp leg OFF (kappa_nfa=0): PERMANENT-shifting (LR-unsafe).
+// ★ D3 RETIRED 2026-06-19 — kappa_nfa stays 0 permanently (reversion-unsafe + AU-data-rejected + double-counts
+// inc_out_gap). The hook is kept ONLY for the re-open trigger in the wealth_gap block comment; do not turn on.
 rho_w             = 0.90;
 kappa_ph          = 1.00;
 kappa_nfa         = 0.00;
