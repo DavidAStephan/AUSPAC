@@ -1173,11 +1173,16 @@ b0_x   =  0.3632;   // SA-OLS cyclical reversion speed (t=-4.4). The genuine US-
                     // monetary IRF (+0.24%@Q21). So keep the stable cyclical speed. estimate_trade_exports_dl.m
 b1_x   =  0.0923;   // dln_x AR(1) (SA OLS, insig)
 b2_x   =  0.0220;   // yhat_us contemp (insig; wp1044 0.25)
-b3_x   = -0.3610;   // s_gap contemp (insig; wp1044 0.10). ⚠ D2c sign-fix (-0.361->+0.10) DEFERRED 2026-06-19: economically
-                    // correct (depreciation should RAISE exports) BUT NOT "within noise" as scoped — under HYBRID s_gap is a
-                    // large forward jumper (-2.6%), so flipping b3_x deepens the monetary IRF -0.30%->-0.43% (42%) + raises
-                    // nfa_gdp tail-drift 0.0006->0.0093. The wrong sign artificially MUTES monetary transmission; correcting it
-                    // is a material headline change that needs its own dedicated review (vs the de-muting history), not a D2 bundle.
+b3_x   =  0.10;     // D2c (2026-06-19): SR export-vs-FX response IMPOSED to the wp1044 theory value (+0.10), like the sibling
+                    // export params gamma_x/b2_x/beta_x (all wp1044). The AU SA-OLS estimate -0.3610 was WRONG-SIGNED + insig,
+                    // and (diag_b3x_sweep.m) caused TWO genuine sign bugs: (1) depreciation (s_gap+3%) made exports FALL -1.19%
+                    // (should rise — fixed to +1.15%); (2) a commodity-price boom CONTRACTED GDP -0.027% (should expand — fixed to
+                    // +0.054%); it also INFLATED the nfa_gdp monetary response 4-5x (+6.61% -> a sensible -1.14%, the standard
+                    // tightening->appreciation->trade-deficit->NFA-down sign). The wrong sign was MUTING monetary transmission
+                    // (the project's de-muting pattern): production REGIME=0 -0.2568%->-0.2718% (modest, TOWARD the -0.36% paper
+                    // target); HYBRID -0.30%->-0.43% (the forward FX jumper ~7x larger). CONSERVATIVE ALTERNATIVE b3_x=0 (zero the
+                    // insig term, LR competitiveness via gamma_x): fixes both signs too, HYBRID -0.40%, nfa +1.42% — dial back to 0
+                    // if the SR competitiveness kick is unwanted. See WEALTH_CONSUMPTION_DEFERRED_C3_D2_D3_D5_SCOPING §D2.
 // FULL dl MIGRATION: AU exports cointegrate to the trading-partner demand LEVEL (US real GDP, FRED GDPC1) with
 // THEORY UNIT elasticity (EG coint, EC term z(-1) t=-2.02), so beta_x=1.0 is DATA-CONFIRMED. Kept the SA cyclical
 // speed (the genuine LR speed b0_x=0.051 is too slow, flips the IRF wrong-signed); the foreign-demand trend is
