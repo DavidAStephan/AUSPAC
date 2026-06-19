@@ -1,33 +1,34 @@
-% gen_paper_irfs.m — generate all IRF peaks for the paper, save to file
+% gen_paper_irfs.m — IRF peak table for the paper, from the PRODUCTION (REGIME=0 / VAR-backward)
+% baseline (same T = -J0\Jm1 construction as gen_var_irfs.m). FIXES (2026-06-19): -DREGIME=0 (was
+% solving the default HYBRID regime); values ->percent (x100, fraction-unit model); rate shocks
+% (eps_i, eps_tp) at 100bp (sc=0.25/stdv), others at 1 s.d. Writes paper_irf_peaks.txt.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-dynare au_pac.mod;
-irfs = oo_.irfs;
-save('saved_irfs_hybrid_writeback.mat', 'irfs');
+dynare au_pac.mod -DREGIME=0 nograph
 
-fid = fopen('paper_irf_peaks.txt', 'w');
+n = M_.endo_nbr; ne = M_.exo_nbr; ss = zeros(n,1);
+g1 = full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
+        M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
+T = -(g1(:,n+1:2*n) \ g1(:,1:n)); R = -(g1(:,n+1:2*n) \ g1(:,3*n+1:3*n+ne));
+stdv = sqrt(diag(M_.Sigma_e)); H = 40;
+gidx = @(v) find(strcmp(M_.endo_names, v), 1);
+
+fid = fopen('paper_irf_peaks.txt','w');
+fprintf(fid, 'AU-PAC IRF peaks — REGIME=0 production (VAR-backward); rate shocks @100bp, others @1 s.d.; %% deviation.\n');
 shocks = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp'};
-shock_lbl = {'100bp monetary','1pp foreign demand','10pct commodity','1pp cost-push','1pp govt','100bp term premium'};
-targets = [0.25, 1.0, 10.0, 1.0, 1.0, 0.25];
-vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','dln_n','s_gap','i_10y','piQ','pi_w','pi_c'};
-
-for s = 1:length(shocks)
-    idx = find(strcmp(M_.exo_names, shocks{s}));
-    stderr = sqrt(M_.Sigma_e(idx,idx));
-    scale = targets(s) / stderr;
-    fprintf(fid, '\n=== %s (scale=%.2f) ===\n', shock_lbl{s}, scale);
-    for k = 1:length(vars)
-        fn = [vars{k} '_' shocks{s}];
-        if isfield(irfs, fn)
-            x = irfs.(fn) * scale;
-            [mn, qi] = min(x(1:min(40,length(x))));
-            [mx, qm] = max(x(1:min(40,length(x))));
-            if abs(mn) > abs(mx)
-                fprintf(fid, '  %-12s  %+.4f%%  Q%d\n', vars{k}, mn, qi);
-            else
-                fprintf(fid, '  %-12s  %+.4f%%  Q%d\n', vars{k}, mx, qm);
-            end
-        end
+lbl    = {'100bp monetary','foreign demand (1sd)','commodity (1sd)','cost-push (1sd)','govt spending (1sd)','100bp term premium'};
+mode   = {'100bp','1sd','1sd','1sd','1sd','100bp'};
+vars = {'ln_Q','yhat_au','pi_au','dln_c','ln_C','dln_ib','ln_IB','dln_ih','ln_IH','dln_n','ln_N','s_gap','i_10y','piQ','pi_w','pi_c'};
+for s = 1:numel(shocks)
+    j = find(strcmp(M_.exo_names, shocks{s}),1); if isempty(j), continue; end
+    sc = strcmp(mode{s},'100bp')*(0.25/stdv(j)) + strcmp(mode{s},'1sd')*1.0;
+    Y = zeros(n,H); Y(:,1)=R(:,j)*stdv(j)*sc; for t=2:H, Y(:,t)=T*Y(:,t-1); end
+    fprintf(fid, '\n=== %s ===\n', lbl{s});
+    for k = 1:numel(vars)
+        iv = gidx(vars{k}); if isempty(iv), continue; end
+        x = Y(iv,:)*100; [mn,qi]=min(x); [mx,qm]=max(x);
+        if abs(mn)>=abs(mx), fprintf(fid,'  %-10s  %+.4f%%  Q%d\n', vars{k}, mn, qi);
+        else,                fprintf(fid,'  %-10s  %+.4f%%  Q%d\n', vars{k}, mx, qm); end
     end
 end
 fclose(fid);
-fprintf('Wrote paper_irf_peaks.txt\n');
+fprintf('wrote paper_irf_peaks.txt (REGIME=0 production)\n');
