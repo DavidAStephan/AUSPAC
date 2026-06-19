@@ -1541,6 +1541,9 @@ varexo
 	eps_iv
 	eps_pg
 	eps_ph
+	eps_tau_prop
+	eps_dep
+	eps_hstar
 	eps_pi
 	eps_pi_us
 	eps_pib
@@ -1684,6 +1687,40 @@ var(log_deflator = LT_YEN) ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN;   // tb
 // ln_N (employment) stays de-drifted: it is entangled with the agriculture/non-farm carve (ln_N_nonfarm =
 // ln_N - share_n_ag*ln_N_ag -> yhat_nonfarm -> live potential), so trending it requires co-trending ln_N_ag +
 // the non-farm chain (a separate careful step). Employment-as-deviation is a defensible representation.
+// ============================================================================
+// === W1-W5 ECB-MC App E/F gap-closure (2026-06-20, branch ecbmc-gap-closure-w1-w5) ===
+// Theory targets IMPOSED; speeds calibrated-with-anchor + // FLAG for estimation. Objects
+// land BIT-IDENTICAL first (live coefficients = 0); the live flips are a 2nd pass (R2).
+parameters
+    beta_phy beta_phuc c_eg_h rho_tau_prop a_ih_uc      // W1 housing: price-level target + composite user cost
+    omega_dep spread_dep rho_dep                         // W2 household deposit/savings rate
+    lambda_h rho_hstar phi_lfp                           // W3 trend-hours EC + participation-into-u_gap
+    theta_yed lambda_yed gamma_yed_w                     // W4 GDP-deflator activity Phillips (report-only)
+    phi_db phi_df rho_cp;                                // W5 sovereign debt->spread premium
+beta_phy     = 0.50;    // W1.1 IMPOSED (ECB DE_OS_RPPD income level). AU-REJECTED (income wrong-signed/insig, results_houseprice_ecm) -> EMPIRICAL_ISSUES_2026-06-20 Issue 1
+beta_phuc    = -2.0;    // W1.1 IMPOSED (ECB user-cost level). AU: no LR cointegration identified (real-rate SR-only via alpha_ph_r) -> EMPIRICAL_ISSUES Issue 1
+c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg; brackets ECB-MC 0.4)
+rho_tau_prop = 0.90;    // property-tax-rate gap persistence (CALIBRATED; FLAG estimate ABS 5506)
+a_ih_uc      = -0.20;   // W1.3 IMPOSED: residential-inv target loads the composite user cost. AU: level not identified (rate via a_ih_i) -> EMPIRICAL_ISSUES Issue 1
+omega_dep    = 0.70;    // CASH-rate share of the deposit-rate anchor (FLAG estimate RBA F4/F8 pass-through)
+spread_dep   = -0.15;   // mean deposit-rate margin BELOW the blended anchor (pct/q; CALIBRATED, FLAG)
+rho_dep      = 0.80;    // deposit-rate repricing smoothing (CALIBRATED; mirrors rho_lh)
+lambda_h     = 0.10;    // W3.1 CALIBRATED (AU hours trend/COVID-dominated per estimate_lfp_hours): hours-gap EC to trend-hours target (half-life ~7q); report-only
+rho_hstar    = 0.90;    // trend-hours (h_star_gap) exogenous persistence (CALIBRATED; mirror u_star_gap)
+phi_lfp      = 0.50;    // W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate_lfp_hours): small-effect participation re-activation into the live u_gap
+theta_yed    = 0.4286;  // W4 ECB DE_A_YED benchmark (report-only). AU is FLAT (kappa_pi=-0.015, t=-0.27, results_cpi_phillips) -> EMPIRICAL_ISSUES Issue 3
+lambda_yed   = 0.50;    // report-only GDP-deflator-Phillips inertia
+gamma_yed_w  = 0.30;    // wage-gap pass-through into the report-only GDP-deflator Phillips
+phi_db       = 0.02;    // W5 IMPOSED (ECB DE_CP_10Y). AU-NEGLIGIBLE/AAA (kappa_sov~0, insig, results_sovereign_premium) -> EMPIRICAL_ISSUES Issue 2
+phi_df       = 0.01;    // W5 IMPOSED deficit premium. AU: not separately identified -> EMPIRICAL_ISSUES Issue 2
+rho_cp       = 0.85;    // sovereign-premium smoothing (CALIBRATED)
+
+var ph_eq uc_h_gap tau_prop_gap;   // W1: house-price fundamentals target, composite housing user-cost gap, property-tax gap
+var i_dep;                          // W2: household deposit/savings rate (ECB DE_HH_L_DEP), report-only
+var h_star_gap;                     // W3: exogenous trend-hours-per-worker target (mirror u_star_gap)
+var piQ_phil_rep;                   // W4: report-only GDP-deflator activity Phillips (ECB DE_A_YED benchmark)
+var cp_gap;                         // W5: sovereign/country risk premium (ECB DE_CP_10Y)
+
 model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
@@ -1791,7 +1828,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='ih_hat']
 	// housing-inv target; a_ih_i/a_ih_pi in display space (i_gap/pi_au_gap /100 explicit)
-	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN_cyc(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+eps_var_ih;
+	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_QN_cyc(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+a_ih_uc*uc_h_gap(-1)+eps_var_ih;   // W1.3: +composite housing user-cost gap (a_ih_uc, R2-live)
 
 	[blockname='',name='ln_n_level']
 	// employment composite: market clone (carved) + non-market public + mining + agriculture (weights sum to 1.0)
@@ -2337,7 +2374,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// cyclical employment gap, with exogenous LF trend (ln_LF_gap=0) => u_gap = -ln_n_level. Supersedes the
 	// Okun-shortcut form (implausible LR multiplier -2.4).
 	// VA-price forecasting only; actual unemployment gap from labour-market accounting.
-	u_gap = -ln_n_level;
+	u_gap = -ln_n_level + phi_lfp * lfp_gap;   // W3.2: participation (discouraged-worker) into the live unemployment gap (phi_lfp, R2-live)
 
 	[blockname='',name='pv_u_gap']
 @#if PVMODE_ugap == 0
@@ -2376,7 +2413,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='h_gap']
 	// W4-B3 hours-per-worker gap (FRACTION, SS=0): labour hoarding (yhat_au(-1), alpha_h_y>0).
 	// Purely cyclical (reads the lagged output gap only -> no leak into the heads trend/potential). DRIVEN LEAF.
-	h_gap = rho_h * h_gap(-1) + alpha_h_y * yhat_au(-1) + eps_h;
+	h_gap = rho_h * h_gap(-1) + alpha_h_y * yhat_au(-1) - lambda_h * (h_gap(-1) - h_star_gap(-1)) + eps_h;   // W3.1: EC to trend-hours target h_star_gap (lambda_h, R2-live)
 
 	[blockname='',name='u_meas_rep']
 	// W4 report-only: participation-adjusted measured unemployment-rate gap (pp). Discouraged-worker
@@ -2469,7 +2506,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#endif
 
 	[blockname='',name='i_10y']
-	i_10y =  pv_i + tp + eps_10y;
+	i_10y =  pv_i + tp + cp_gap + eps_10y;   // W5: +sovereign/country premium cp_gap (ECB DE_YRB = OIS + CP; phi_db/phi_df R2-live)
 
 	[blockname='',name='s_COE']
 	s_COE =  (1 - rho_COE) * s_COE_ss + rho_COE * s_COE(-1) + eps_COE;
@@ -2829,7 +2866,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// t=2.2). alpha_ph_y=0 (BK exception). The rate forcing carries an EXPLICIT /100 — alpha_ph_r was
 	// estimated pp-on-pp but multiplies the PERCENT-class real-rate gap into FRACTION-class dln_ph
 	// (avoids a x100 cross-class coupling); post-fix the 100bp response is ~-4% cumulative.
-	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * ((i_gap(-1) - pi_au_gap(-1)) / 100) - lambda_ph * ph_gap(-1) + alpha_ph_hd * hd_gap(-1) + eps_ph;
+	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * ((i_gap(-1) - pi_au_gap(-1)) / 100) - lambda_ph * (ph_gap(-1) - ph_eq(-1)) + alpha_ph_hd * hd_gap(-1) + eps_ph;   // W1.1 LIVE: EC to ECB-form fundamentals target ph_eq (income+user-cost, IMPOSED). AU rejects the LR loadings -> EMPIRICAL_ISSUES Issue 1
 
 	// ph_gap is a clean RW accumulator; the -lambda_ph*ph_gap(-1) in dln_ph provides the
 	// (estimated) mean reversion ⇒ effective AR root 1-lambda_ph=0.81 (fixes the old 0.98 near-unit-root).
@@ -3028,6 +3065,39 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// varobs in au_pac_bayesian.mod (Kalman pulls it onto the HP-trend data path).
 	[blockname='',name='dy_bar_gap']
 	dy_bar_gap = dy_bar_gap(-1) + eps_dy_bar;
+
+	// ===== W1-W5 ECB-MC App E/F gap-closure equations (2026-06-20) =====
+	// W1.2 composite REAL housing user cost (ECB DE_HH_U_IHR), fraction form: mortgage-rate gap
+	//   - expected-inflation gap + property-tax gap - expected capital gain.
+	[blockname='',name='uc_h_gap']
+	uc_h_gap = (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) / 100 - pi_au_gap / 100 + tau_prop_gap - c_eg_h * dln_ph(-1);
+
+	// W1.2 property-tax / land-tax RATE gap (exogenous AR(1), fraction; ECB S_TIH housing-tax lever).
+	[blockname='',name='tau_prop_gap']
+	tau_prop_gap = rho_tau_prop * tau_prop_gap(-1) + eps_tau_prop;
+
+	// W1.1 house-price LEVEL fundamentals target (ECB DE_OS_RPPD): household real income gaps
+	//   (labour+transfer+property) + composite user cost. dln_ph error-corrects to this (live in R2).
+	[blockname='',name='ph_eq']
+	ph_eq = beta_phy * (wt_H_real_gap(-1) + tr_H_real_gap(-1) + prop_H_real_gap(-1)) + beta_phuc * uc_h_gap(-1);
+
+	// W2 household DEPOSIT/savings rate (ECB DE_HH_L_DEP): cash/long blend + below-cash spread, AR(1) repricing.
+	[blockname='',name='i_dep']
+	i_dep = rho_dep * i_dep(-1) + (1 - rho_dep) * (omega_dep * i_au + (1 - omega_dep) * i_10y + spread_dep) + eps_dep;
+
+	// W3.1 exogenous trend-hours-per-worker target (ECB DE_T_C_LNH), gap form (mirror u_star_gap).
+	[blockname='',name='h_star_gap']
+	h_star_gap = rho_hstar * h_star_gap(-1) + eps_hstar;
+
+	// W4 report-only GDP-deflator activity Phillips (ECB DE_A_YED): output-gap slope theta_yed + wage gap
+	//   + anchor. Routes NOTHING live; built for the flat-vs-sloped AU comparison (decision: test -> document).
+	[blockname='',name='piQ_phil_rep']
+	piQ_phil_rep = lambda_yed * piQ_phil_rep(-1) + (1 - lambda_yed) * pibar_au + theta_yed * yhat_au(-1) + gamma_yed_w * pi_w_gap(-1);
+
+	// W5 sovereign/country risk premium (ECB DE_CP_10Y): govt net-worth gap (debt) + budget deficit (b_G).
+	//   w_G is net worth (SS -1.6): debt up => (w_G-w_G_ss)<0 => premium up. Lagged => no within-period loop. Live in R2.
+	[blockname='',name='cp_gap']
+	cp_gap = rho_cp * cp_gap(-1) - phi_db * (w_G(-1) - w_G_ss) - phi_df * b_G(-1);
 
 end;
 
@@ -3425,6 +3495,14 @@ steady_state_model;
     b_yhat_nm = 0; b_q_m_gap = 0; b_yhat_nmk_gap = 0; b_yhat_dw_gap = 0;
     b_i_gap = 0; b_pi_au_gap = 0; b_u_gap = 0; b_yhat_us = 0;
 @#endif
+    // === W1-W5 gap-closure SS (gaps SS=0; i_dep/piQ_phil_rep at their anchors) ===
+    ph_eq          = 0;
+    uc_h_gap       = 0;
+    tau_prop_gap   = 0;
+    i_dep          = i_ss + (1 - omega_dep) * tp_ss + spread_dep;
+    h_star_gap     = 0;
+    piQ_phil_rep   = pi_ss_au;
+    cp_gap         = 0;
 end;
 
 
@@ -3763,6 +3841,9 @@ shocks;
     var eps_wm;         stderr 0.09;      // mining-wage satellite (percent class)
     var eps_wnmk;       stderr 0.1766;    // public-wage follower residual (quarterly WPI, %/q percent)
     var eps_ph;         stderr 0.016239;  // house-price residual -> fraction (keeps b_ph_ih/lambda_ph consistent)
+    var eps_tau_prop;   stderr 0.0005;    // W1 property-tax rate-gap innovation (fraction; CALIBRATED, FLAG ABS 5506)
+    var eps_dep;        stderr 0.05;      // W2 deposit-spread innovation (percent; CALIBRATED ~eps_lh scale)
+    var eps_hstar;      stderr 0.002;     // W3 trend-hours innovation (fraction; CALIBRATED, mirror eps_h)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth -> fraction
     var eps_nt;         stderr 0.000698;  // care-economy trend innovation -> fraction (Labour Account std at rho=0.95)
     var eps_ibar_us;    stderr 0.01;      // (percent class)
