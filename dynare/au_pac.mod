@@ -51,7 +51,6 @@ var
 	c_gap
 	c_hat
 	g_hat
-	di_gap
 	dln_c
 	dln_c_star
 	dln_c_star_bar
@@ -571,7 +570,6 @@ parameters
 	rho_pm_e
 	alpha_pm_e
 	beta_pm_e_com
-	b_di_c
 	b_ph_ih
 	beta_c
 	beta_i
@@ -1095,7 +1093,6 @@ rho_u_gap = 0.946;
 beta_w = 0.98;
 rho_n_star = 0.95;
 omega_c = 0.369;
-b_di_c = 0;        // orphan calibration removed (wp1044 Eq 35 has no di_gap channel). Was -0.701.
 rho_c_star = 0.95;
 kappa_inc = 0.05;
 beta_c = 0.95;
@@ -1370,7 +1367,7 @@ w_qn_ag     = 0.0213;   // ag+forestry+fishing VA share of GVA (carved from w_qn
 // dd-GATEWAY A1: SECTOR-POTENTIAL trends. AU grew two-speed (mining boom / non-mining lag), GDP at trend. Aggregate
 // dln_y_star is held EXACTLY at g_y by the g_qnm offset (GDP potential bit-identical). Closes the export resource seam.
 g_qm  = g_y;     // BGP (was 1.06 ABS): mining-capacity/resource-export potential grows with supply BGP (user-directed balanced growth). g_qnm below then auto-resolves to g_y (the VA-weighted offset). Live intercept :2486 + de-drift :2595 + SS :3917.
-g_qnm = (g_y - w_qn_m*g_qm - (w_qn_nmk + w_qn_dw + w_qn_ag)*g_y) / w_qn_nm;   // non-mining-mkt potential, OFFSET so VA-weighted dln_y_star stays EXACTLY g_y (~0.687). Live intercept :2509 + de-drift :2597 + SS :3918.
+g_qnm = (g_y - w_qn_m*g_qm - (w_qn_nmk + w_qn_dw + w_qn_ag)*g_y) / w_qn_nm;   // non-mining-mkt potential, OFFSET so VA-weighted dln_y_star stays EXACTLY g_y. With g_qm=g_y (BGP) and Sum(w)=1 this resolves to g_qnm = g_y = 0.75 EXACTLY (all 5 sector potentials share the single BGP rate). Live intercept :2509 + de-drift :2597 + SS :3918.
 rho_ag      = 0.6766;   // farm-VA gap AR(1) persistence (t=11.0) = PEER-A GRAIN distributed-lag (rainfall) effect.
 n_q_ag      = 0.25;     // farm Leontief employment loading (CALIBRATED v1; bumper harvest raises yield not headcount)
 // INTERNATIONAL-EDUCATION channel: the only genuinely market+cyclical slice of the otherwise-acyclical non-market block
@@ -1633,18 +1630,17 @@ var ln_K_nm ln_N_eff ln_wdr_dd;   // FR-BDF CES inputs: non-mining capital level
 var ln_pot_trend ln_nmk_resid;    // shared g_y potential-trend intercept (level); non-market trend/shock residual level (int(nmk_trend+eps_y_nmk))
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
-log_trend_var(log_growth_factor = g_qm)           LT_QM;
-log_trend_var(log_growth_factor = g_qnm)          LT_QNM;
 log_trend_var(log_growth_factor = w_qn_nm*g_qnm)  LT_QNMc;
 log_trend_var(log_growth_factor = g_y)            LT_Y;
-log_trend_var(log_growth_factor = g_g)            LT_G;
+// BGP COLLAPSE (2026-06-20): the sector-POTENTIAL trends LT_QM(g_qm), LT_QNM(g_qnm), LT_G(g_g) all resolve to
+// the single BGP rate g_y (g_qm=g_y; Sum(w)=1 => g_qnm=g_y; g_g=g_y) — on a balanced growth path every sector
+// potential MUST share one rate, so separate trend-var OBJECTS are redundant. Merged onto LT_Y. BIT-IDENTICAL
+// (same numeric detrend). KEPT: LT_QNMc (rate w_qn_nm*g_qnm != g_y, the share-scaled coupling object). The
+// g_qm/g_qnm/g_g params remain (= g_y), still used as the level-law +offset / de-drift / SS values.
 var(log_deflator = LT_W)    ln_wdr;
 var(log_deflator = LT_X)    ln_x_eq ln_x_level;
-var(log_deflator = LT_QM)   ln_QN_m ln_Q_m;
-var(log_deflator = LT_QNM)  ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff;   // CES inputs trend g_qnm(=g_y) with the output (ln_wdr_dd stays plain/driftless)
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
-var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm;
-var(log_deflator = LT_G)    ln_G ln_IG ln_QN_g_target;
+var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target;
 
 // ===== LEVELS-MIGRATION (2026-06-18): DEFLATOR/FX BLOCK to ECB-BASE trending-levels =====
 // Governing design: ALL nominal deflators trend at the SINGLE anchor pi_ss_au; commodity/FX legs are
@@ -1785,7 +1781,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, b_PAC_c growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+b_di_c*di_gap+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -1891,9 +1887,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='i_au']
 	i_au =  i_gap + ibar;
-
-	[blockname='',name='di_gap']
-	di_gap =  i_gap - i_gap(-1);
 
 	// pi_au from structural aggregator (food/energy/core); pi_au_gap definitional
 	[blockname='',name='pi_au_gap']
@@ -3130,7 +3123,6 @@ steady_state_model;
     pi_au    = pi_ss_au;
     pi_us    = pi_ss_us;
     i_gap    = 0;
-    di_gap   = 0;
     pi_au_gap = 0;
     pi_us_gap = 0;
 
