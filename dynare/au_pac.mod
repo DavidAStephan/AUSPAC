@@ -1544,6 +1544,7 @@ varexo
 	eps_tau_prop
 	eps_dep
 	eps_hstar
+	eps_uc_tr
 	eps_pi
 	eps_pi_us
 	eps_pib
@@ -1696,7 +1697,8 @@ parameters
     omega_dep spread_dep rho_dep                         // W2 household deposit/savings rate
     lambda_h rho_hstar phi_lfp                           // W3 trend-hours EC + participation-into-u_gap
     theta_yed lambda_yed gamma_yed_w                     // W4 GDP-deflator activity Phillips (report-only)
-    phi_db phi_df rho_cp;                                // W5 sovereign debt->spread premium
+    phi_db phi_df rho_cp                                 // W5 sovereign debt->spread premium
+    theta_uc rho_uc_tr beta_rent_ph;                     // LEVELS MIGRATION: house-price user-cost-in-levels (SS price-rent ratio)
 beta_phy     = 0.0;     // W1.1 RETIRED (Issue 1 RESOLVED): cyclical house-price LEVEL target NOT AU-identified for income OR rent/user-cost (estimate_houseprice_usercost, ext 1994-2024Q4 incl. rate-hike: gap-form b_rent t=0.96, b_uc t=-1.29, both insig). The link is a TREND not cyclical-gap phenomenon -> ph_eq inert, reverts to trend. research/HOUSE_PRICE_RESPEC_SCOPING_2026-06-20.md
 beta_phuc    = 0.0;     // W1.1 RETIRED: cyclical user-cost LEVEL target not AU-identified. The cyclical real-rate already enters dln_ph via the estimated alpha_ph_r=-0.83; the user-cost-in-LEVELS relation (theta_uc~0.08/pp est) is for the levels migration (SS price-rent ratio), NOT the gap
 c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg; brackets ECB-MC 0.4)
@@ -1714,8 +1716,17 @@ gamma_yed_w  = 0.30;    // wage-gap pass-through into the report-only GDP-deflat
 phi_db       = 0.02;    // W5 IMPOSED (ECB DE_CP_10Y). AU-NEGLIGIBLE/AAA (kappa_sov~0, insig, results_sovereign_premium) -> EMPIRICAL_ISSUES Issue 2
 phi_df       = 0.01;    // W5 IMPOSED deficit premium. AU: not separately identified -> EMPIRICAL_ISSUES Issue 2
 rho_cp       = 0.85;    // sovereign-premium smoothing (CALIBRATED)
+// --- LEVELS MIGRATION: house-price user-cost-in-LEVELS (2026-06-20; research/HOUSE_PRICE_RESPEC_SCOPING_2026-06-20.md §8) ---
+// The user-cost arbitrage P=Rent/uc is a TREND relationship (estimate_houseprice_usercost: theta_uc~0.08/pp t=-8.6 in
+// LEVELS; cyclically insignificant). uc_trend = slowly-reverting real-rate trend; ph_eq capitalizes it (+ the rent
+// p_Qdw_level) into the SS price-rent ratio. BK-safe (the de_level idiom, no belief regen): the economics live in the
+// deterministic SS slope. Bit-identical-first (loadings=0), then flip theta_uc, then beta_rent_ph (rent is I(1)).
+theta_uc     = 4.0;     // LIVE: user-cost-in-levels loading (dampened from the ~7.9 fraction-class levels estimate; user-cost puzzle). Falling trend real rate -> uc_trend down -> ph_eq up (higher SS price-rent ratio)
+rho_uc_tr    = 0.95;    // trend real-user-cost persistence (slow, reverting <1 -> BK-safe; CALIBRATED)
+beta_rent_ph = 0.0;     // RENT-CAPITALIZATION BK-INFEASIBLE (tested, reverted): loading the I(1) rent p_Qdw_level into the reverting ph_eq injects a near-unit-root mode (VAR trough -0.82%@Q32) and BREAKS full-MCE (won't solve). p_Qdw_level permanently shifts under shocks (wage->rent) -> can't anchor a reverting gap. Rent = the flat-trend capitalized base (in the constant); the user-cost TREND (uc_trend) is the active price-rent-ratio driver. A genuine rent<->price I(1) COINTEGRATION needs the full house-price-trending re-arch (the documented housing BK wall)
 
 var ph_eq uc_h_gap tau_prop_gap;   // W1: house-price fundamentals target, composite housing user-cost gap, property-tax gap
+var uc_trend;                       // LEVELS MIGRATION: slowly-reverting trend real user cost -> ph_eq SS price-rent ratio
 var i_dep;                          // W2: household deposit/savings rate (ECB DE_HH_L_DEP), report-only
 var h_star_gap;                     // W3: exogenous trend-hours-per-worker target (mirror u_star_gap)
 var piQ_phil_rep;                   // W4: report-only GDP-deflator activity Phillips (ECB DE_A_YED benchmark)
@@ -3079,7 +3090,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// W1.1 house-price LEVEL fundamentals target (ECB DE_OS_RPPD): household real income gaps
 	//   (labour+transfer+property) + composite user cost. dln_ph error-corrects to this (live in R2).
 	[blockname='',name='ph_eq']
-	ph_eq = beta_phy * (wt_H_real_gap(-1) + tr_H_real_gap(-1) + prop_H_real_gap(-1)) + beta_phuc * uc_h_gap(-1);
+	ph_eq = beta_phy * (wt_H_real_gap(-1) + tr_H_real_gap(-1) + prop_H_real_gap(-1)) + beta_phuc * uc_h_gap(-1) + beta_rent_ph * p_Qdw_level(-1) - theta_uc * uc_trend(-1);   // LEVELS MIGRATION: + rent capitalization (p_Qdw_level) - user-cost-in-levels (uc_trend). beta_phy/beta_phuc=0 (W1.1 retired); beta_rent_ph/theta_uc are the levels loadings
+
+	// LEVELS MIGRATION: trend real user cost = slowly-reverting (rho_uc_tr<1) accumulator of the real-rate gap.
+	// Captures the LOW-FREQUENCY user-cost -> price-rent-ratio channel the estimation identified (theta_uc levels-SIG,
+	// cyclically insig). Reverts -> ph_eq reverts -> ph_gap reverts (BK-safe). Feeds ph_eq only (R2-flip).
+	[blockname='',name='uc_trend']
+	uc_trend = rho_uc_tr * uc_trend(-1) + (1 - rho_uc_tr) * ((i_gap(-1) - pi_au_gap(-1)) / 100) + eps_uc_tr;
 
 	// W2 household DEPOSIT/savings rate (ECB DE_HH_L_DEP): cash/long blend + below-cash spread, AR(1) repricing.
 	[blockname='',name='i_dep']
@@ -3497,6 +3514,7 @@ steady_state_model;
 @#endif
     // === W1-W5 gap-closure SS (gaps SS=0; i_dep/piQ_phil_rep at their anchors) ===
     ph_eq          = 0;
+    uc_trend       = 0;
     uc_h_gap       = 0;
     tau_prop_gap   = 0;
     i_dep          = i_ss + (1 - omega_dep) * tp_ss + spread_dep;
@@ -3844,6 +3862,7 @@ shocks;
     var eps_tau_prop;   stderr 0.0005;    // W1 property-tax rate-gap innovation (fraction; CALIBRATED, FLAG ABS 5506)
     var eps_dep;        stderr 0.05;      // W2 deposit-spread innovation (percent; CALIBRATED ~eps_lh scale)
     var eps_hstar;      stderr 0.002;     // W3 trend-hours innovation (fraction; CALIBRATED, mirror eps_h)
+    var eps_uc_tr;      stderr 0.0005;    // levels-migration trend real-user-cost innovation (fraction; tiny, CALIBRATED)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth -> fraction
     var eps_nt;         stderr 0.000698;  // care-economy trend innovation -> fraction (Labour Account std at rho=0.95)
     var eps_ibar_us;    stderr 0.01;      // (percent class)
