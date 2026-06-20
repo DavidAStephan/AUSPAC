@@ -1697,11 +1697,11 @@ parameters
     lambda_h rho_hstar phi_lfp                           // W3 trend-hours EC + participation-into-u_gap
     theta_yed lambda_yed gamma_yed_w                     // W4 GDP-deflator activity Phillips (report-only)
     phi_db phi_df rho_cp;                                // W5 sovereign debt->spread premium
-beta_phy     = 0.50;    // W1.1 IMPOSED (ECB DE_OS_RPPD income level). AU-REJECTED (income wrong-signed/insig, results_houseprice_ecm) -> EMPIRICAL_ISSUES_2026-06-20 Issue 1
-beta_phuc    = -2.0;    // W1.1 IMPOSED (ECB user-cost level). AU: no LR cointegration identified (real-rate SR-only via alpha_ph_r) -> EMPIRICAL_ISSUES Issue 1
+beta_phy     = 0.0;     // W1.1 RETIRED (Issue 1 RESOLVED): cyclical house-price LEVEL target NOT AU-identified for income OR rent/user-cost (estimate_houseprice_usercost, ext 1994-2024Q4 incl. rate-hike: gap-form b_rent t=0.96, b_uc t=-1.29, both insig). The link is a TREND not cyclical-gap phenomenon -> ph_eq inert, reverts to trend. research/HOUSE_PRICE_RESPEC_SCOPING_2026-06-20.md
+beta_phuc    = 0.0;     // W1.1 RETIRED: cyclical user-cost LEVEL target not AU-identified. The cyclical real-rate already enters dln_ph via the estimated alpha_ph_r=-0.83; the user-cost-in-LEVELS relation (theta_uc~0.08/pp est) is for the levels migration (SS price-rent ratio), NOT the gap
 c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg; brackets ECB-MC 0.4)
 rho_tau_prop = 0.90;    // property-tax-rate gap persistence (CALIBRATED; FLAG estimate ABS 5506)
-a_ih_uc      = -0.20;   // W1.3 IMPOSED: residential-inv target loads the composite user cost. AU: level not identified (rate via a_ih_i) -> EMPIRICAL_ISSUES Issue 1
+a_ih_uc      = 0.0;     // W1.3 RETIRED: composite user-cost LEVEL not AU-identified; residential-inv rate channel is the estimated a_ih_i. uc_h_gap + tau_prop_gap kept report-only (the housing-tax lever)
 omega_dep    = 0.70;    // CASH-rate share of the deposit-rate anchor (FLAG estimate RBA F4/F8 pass-through)
 spread_dep   = -0.15;   // mean deposit-rate margin BELOW the blended anchor (pct/q; CALIBRATED, FLAG)
 rho_dep      = 0.80;    // deposit-rate repricing smoothing (CALIBRATED; mirrors rho_lh)
@@ -2866,7 +2866,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// t=2.2). alpha_ph_y=0 (BK exception). The rate forcing carries an EXPLICIT /100 — alpha_ph_r was
 	// estimated pp-on-pp but multiplies the PERCENT-class real-rate gap into FRACTION-class dln_ph
 	// (avoids a x100 cross-class coupling); post-fix the 100bp response is ~-4% cumulative.
-	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * ((i_gap(-1) - pi_au_gap(-1)) / 100) - lambda_ph * (ph_gap(-1) - ph_eq(-1)) + alpha_ph_hd * hd_gap(-1) + eps_ph;   // W1.1 LIVE: EC to ECB-form fundamentals target ph_eq (income+user-cost, IMPOSED). AU rejects the LR loadings -> EMPIRICAL_ISSUES Issue 1
+	dln_ph =  rho_ph * dln_ph(-1) + alpha_ph_y * yhat_au(-1) + alpha_ph_r * ((i_gap(-1) - pi_au_gap(-1)) / 100) - lambda_ph * (ph_gap(-1) - ph_eq(-1)) + alpha_ph_hd * hd_gap(-1) + eps_ph;   // W1.1 RESOLVED: ph_eq inert (beta_phy/beta_phuc=0) -> reverts to TREND (gap-form lambda~0.22, t=-5.4 AU-confirmed). AU-supported cyclical drivers = alpha_ph_r real-rate + alpha_ph_hd scarcity + momentum. rent/user-cost link is TREND/levels (HOUSE_PRICE_RESPEC_SCOPING_2026-06-20)
 
 	// ph_gap is a clean RW accumulator; the -lambda_ph*ph_gap(-1) in dln_ph provides the
 	// (estimated) mean reversion ⇒ effective AR root 1-lambda_ph=0.81 (fixes the old 0.98 near-unit-root).
