@@ -396,16 +396,17 @@ shocks to production grade, passing the full non-monetary stability gate
 (10 of 10). The production model is purely backward with a bounded
 linearised transition (\(\max|\mathrm{eig}(T)| = 1.0\): unit roots for
 the I(1) levels, no explosive mode; \(\max|\text{steady state}| = 0\)).
-Because a genuine \emph{in-model} trending-levels solve is infeasible
-for the model's rich stationary beliefs (a singular Jacobian, and the
-difference-stationary route breaks Blanchard--Kahn), the model is kept
-in deviation form and its balanced-growth \textbf{levels steady state}
-is reconstructed offline as a set of great ratios (expenditure shares,
-the five-way GVA partition, capital and employment closures), with one
-disclosed calibration wedge --- the gross value-added capital share
-(\(\alpha_k = 0.45\)) and the net accumulation share (\(0.232\)) that
-reconciles the two capital--output closures differ by \(94\%\) --- and
-two further disclosed divergences from ECB-BASE (an omitted
+Because the production model runs in deviation/gap form --- trending
+I(1) levels are carried alongside as bit-identical reporting companions,
+and the native trending-target solve is deferred behind an upstream
+Dynare 7.0 preprocessor limitation rather than an intrinsic
+Blanchard--Kahn property --- its balanced-growth \textbf{levels steady
+state} is reconstructed offline as a set of great ratios (expenditure
+shares, the five-way GVA partition, capital and employment closures),
+with one disclosed calibration wedge --- the gross value-added capital
+share (\(\alpha_k = 0.45\)) and the net accumulation share (\(0.232\))
+that reconciles the two capital--output closures differ by \(94\%\) ---
+and two further disclosed divergences from ECB-BASE (an omitted
 self-employed sector and the offline level reconstruction). The current
 draft also documents a post-rebuild upgrade pass (2026-06): an
 \textbf{industry-blocks upgrade} --- a resource-fiscal revenue
@@ -547,22 +548,23 @@ VAR \(-0.27\%\)). The production model is nonetheless kept on the
 \textbf{VAR} regime --- the ECB-BASE documented default --- with the
 bounded full-MCE and hybrid results presented alongside it. The rebuild
 also yields a genuine balanced-growth \textbf{levels steady state},
-computed offline as a set of great ratios because an in-model
-trending-levels solve is infeasible for the model's rich stationary
-beliefs (§7.1, §7.5). Monetary transmission is correspondingly
-re-stated: the VAR trending-\texttt{dl} model is a moderate propagator
-with a distinctive slow, domestic-demand-driven profile --- an
-output-gap trough of \(-0.272\%\) at Q8 (real GDP \(-0.270\%\) at Q8,
-exchange-rate gap \(-0.383\%\) at Q2), money-neutral with the gap and
-levels reverting over the long horizon (§7.2, §9.6). A path-B
-re-specification (a stationary output-gap AR replacing the free demand
-accumulator) together with three sectoral-mapping fixes brings the
-demand, fiscal, foreign-demand, cost-push, commodity and term-premium
-responses to production grade, passing the full non-monetary stability
-gate. We disclose the divergences this generation leaves open --- an
-omitted self-employed sector, a \(94\%\) gross-versus-net capital-share
-wedge, and the offline (rather than in-model) levels reconstruction ---
-in §7.5.
+computed offline as a set of great ratios because the production model
+runs in deviation form, with the native trending-target solve deferred
+behind an upstream Dynare 7.0 preprocessor limitation rather than an
+intrinsic Blanchard--Kahn property (§7.1, §7.6). Monetary transmission
+is correspondingly re-stated: the VAR trending-\texttt{dl} model is a
+moderate propagator with a distinctive slow, domestic-demand-driven
+profile --- an output-gap trough of \(-0.272\%\) at Q8 (real GDP
+\(-0.270\%\) at Q8, exchange-rate gap \(-0.383\%\) at Q2), money-neutral
+with the gap and levels reverting over the long horizon (§7.2, §9.6). A
+path-B re-specification (a stationary output-gap AR replacing the free
+demand accumulator) together with three sectoral-mapping fixes brings
+the demand, fiscal, foreign-demand, cost-push, commodity and
+term-premium responses to production grade, passing the full
+non-monetary stability gate. We disclose the divergences this generation
+leaves open --- an omitted self-employed sector, a \(94\%\)
+gross-versus-net capital-share wedge, and the offline (rather than
+in-model) levels reconstruction --- in §7.5.
 
 The fourth generation, and the change this draft foregrounds, is a
 \textbf{wealth- and income-driven consumption arc} that ports the ECB-MC
@@ -8562,12 +8564,13 @@ zero (\(\max|\text{steady state}|=0\) to machine precision). The
 non-zero \textbf{nominal anchors} that the deviation variables are read
 against (Table 7.1) are unchanged from the prior drafts. What the
 ECB-BASE rebuild adds is a genuine \textbf{balanced-growth levels steady
-state}: because an in-model trending-levels solve is infeasible for the
-model's rich stationary beliefs (a singular Jacobian --- see §7.6), the
-levels SS is computed \emph{offline} (\texttt{levels\_ss.m}) as a set of
-great ratios and base-anchored level paths in closed form from the live
-calibration, with the balanced-growth identities hard-asserted. Both
-objects are reported below.
+state}: because the production model runs in deviation form (the
+trending levels are carried alongside as bit-identical reporting
+companions, and the native trending-target solve is upstream-blocked ---
+see §7.6), the levels SS is computed \emph{offline}
+(\texttt{levels\_ss.m}) as a set of great ratios and base-anchored level
+paths in closed form from the live calibration, with the balanced-growth
+identities hard-asserted. Both objects are reported below.
 
 \paragraph{Table 7.1: Steady-state values (nominal
 anchors)}\label{table-7.1-steady-state-values-nominal-anchors}
@@ -9612,20 +9615,40 @@ function, so the wedge is reported and left as a calibration item rather
 than patched --- the net share \(0.232\) is the figure under which an
 ECB-BASE reviewer's accumulation and user-cost closures reconcile.
 
-\textbf{4. Offline level reconstruction, and an omitted self-employed
-sector.} AUSPAC remains a deviation/gap model: a genuine \emph{in-model}
-trending-levels solve is infeasible for its rich stationary beliefs ---
-the raw level integrators give a singular Jacobian, and the
-difference-stationary \texttt{trend\_component\_model} route breaks
-Blanchard--Kahn (the documented belief-regeneration finding). The
-balanced-growth levels are therefore reconstructed \emph{offline}
-(\texttt{levels\_ss.m}, \texttt{report\_levels.m}), a peer of the
-deviation model rather than part of it, whereas ECB-BASE solves its
-levels in-model. Separately, the supply/labour block omits a
-\textbf{self-employed sector} that ECB-BASE carries; the omission is
-documented (the AU employment carve-out covers market, non-market and
-mining labour only, §7.1.1). Both are scoped as research-grade
-extensions, not incremental edits (§8.5).
+\textbf{4. The levels representation is bit-identical scaffolding, not a
+live trending-levels solve; and the native trending-target MCE is
+upstream-blocked.} AU-PAC's production dynamics run in
+stationary-gap/deviation form: the behavioural hosts
+(\texttt{ln\_c\_level}, \texttt{ln\_ib\_level}, \texttt{ln\_n\_level},
+\ldots) are de-drifted (SS=0) and error-correct toward \emph{stationary
+reduced-form} targets rather than ECB-MC's \emph{trending structural}
+cointegrations. Trending I(1) levels are carried \emph{alongside} the
+gaps --- each reconstructed as
+\texttt{ln\_X\ =\ ln\_X\_star\ +\ (de-drifted\ host)} and declared on a
+Dynare trend-var (\texttt{log\_trend\_var}) --- but
+\textbf{bit-identically}: they are reporting/accounting companions (and
+the live equations that read a trending price level read it only in a
+\emph{stationary relative-price difference}, where the trend cancels),
+so the conversion is \textbf{not yet live}. Two things keep it deferred,
+and --- correcting earlier drafts --- \emph{neither is a blanket ``the
+difference-stationary route breaks Blanchard--Kahn'':} (i) a fully
+\textbf{native} trending-target MCE (Dynare's \texttt{pac\_expectation}
+with \texttt{pac\_target\_info} and a \texttt{trend\_component\_model}
+companion) crashes the Dynare 7.0 preprocessor on the multi-sector
+potential-output target \(\ln Q^N\) (an upstream
+\texttt{optional\textless{}int\textgreater{}} assertion) and requires an
+all-I(1) companion that AU-PAC's rich \emph{stationary} belief VARs
+cannot supply --- a hand-rolled \(m{=}1\) MCE-PAC ships as the working
+substitute (§7.3.2); and (ii) several of the per-block trending
+cointegrations (business investment, housing) are \emph{rejected on AU
+data}, so forcing them would impose structure the data does not support.
+The balanced-growth \textbf{levels steady state} (the great ratios) is
+therefore computed \emph{offline} (\texttt{levels\_ss.m},
+\texttt{report\_levels.m}), a peer of the deviation dynamics, whereas
+ECB-BASE solves its SS levels in-model. Separately, the supply/labour
+block omits a \textbf{self-employed sector} that ECB-BASE carries (the
+AU employment carve-out covers market, non-market and mining labour
+only, §7.1.1). These are scoped as research-grade extensions (§8.5).
 
 \subsubsection{7.7 Summary of model
 properties}\label{summary-of-model-properties}
@@ -10073,9 +10096,10 @@ open:
   below: both require the same belief-layer re-architecture.
 \item
   \textbf{In-model trending levels and the self-employed sector.}
-  AUSPAC's levels are reconstructed offline because an in-model
-  trending-levels solve is infeasible for its rich stationary beliefs (a
-  singular Jacobian; §7.6). The \texttt{ll}\(\to\)\texttt{dd} conversion
+  AUSPAC's levels are reconstructed offline because the production model
+  runs in deviation form and the native trending-target solve is
+  upstream-blocked (the Dynare 7.0 preprocessor crash on \(\ln Q^N\);
+  §7.6). The \texttt{ll}\(\to\)\texttt{dd} conversion
   \emph{infrastructure} is now built bit-identically through Phases 0--3
   (de-drift parameters, per-component consumer hooks, reporting
   companions; §4.12), so the remaining gap is the live turn-on (item
