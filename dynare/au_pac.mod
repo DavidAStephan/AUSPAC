@@ -886,6 +886,7 @@ parameters
 	alpha_fw_i
 	kappa_fw
 	b_PAC_c
+	kappa_c_gn
 	beta0_pm
 	b_ECM_pm_ne
 	b_sr_pm
@@ -1773,15 +1774,23 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
 
 	[blockname='',name='pac_expectation_pac_c']
 @#if REGIME == 1
-	// MCE-PAC (ECB-(RE)BASE Eq27 m=1): hand-rolled forward recursion (native pac_expectation crashes on I(1) c_hat)
+	// MCE-PAC (ECB-(RE)BASE Eq27 m=1): hand-rolled forward recursion. NOT a native pac_expectation(pac_c) because
+	// native trend-component PAC on the I(1) target is ARCHITECTURALLY blocked (verified by bisection 2026-06-20,
+	// research/STEP1_NATIVE_PAC_CRASH_BISECTION): (a) ln_QN's law uses the CONTEMPORANEOUS dln_y_star increment,
+	// which a trend_component_model target forbids ("may not have contemporaneous endogenous on RHS"); (b) the
+	// stationary belief states can't be all-I(1) companion members. The old "native pac_expectation crashes on
+	// I(1) c_hat" std::optional-SIGABRT rationale is STALE — it no longer reproduces on Dynare 7.0 (or 6.5).
 	pac_expectation_pac_c =  -(b0_c - 1)*beta_pac*pac_expectation_pac_c(+1) + b0_c*(c_hat - c_hat(-1));
 @#else
 	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*c_hat(-1);
 @#endif
 
 	[blockname='',name='ln_c_level']
-	// SR consumption PAC: b_HtM hand-to-mouth, b_PAC_c growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+b_PAC_c*dy_bar_gap(-1)+lambda_toti*tot_gap+eps_c;
+	// SR consumption PAC: b_HtM hand-to-mouth, kappa_c_gn structural growth-neutrality, pv_r_lh_gap, alpha_c_w wealth (B0: alpha_c_w=0 INERT), lambda_toti ToT
+	// GROWTH-NEUTRALITY (native-GN upgrade 2026-06-20): the forward trend-growth anticipation now loads the MINTED
+	// coefficient kappa_c_gn on the STRUCTURAL potential-output growth deviation (dln_y_star-g_y), replacing the
+	// retired estimated proxy b_PAC_c*dy_bar_gap. SS-neutral ((dln_y_star-g_y) SS=0); keeps the 18-state ll forecast.
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+lambda_toti*tot_gap+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -3764,7 +3773,15 @@ alpha_c_w         = 0.0;    // Layer C1 (2026-06-19): RETIRED. Wealth moved from
                             // the equation (:ln_c_level) but zeroed for traceability.
 b_HtM             = 0.32;
 // wp1044 Eq 35 growth-neutrality coefficient on HP-filtered trend GDP growth.
-b_PAC_c           = 0.8263;  // hybrid MCMC posterior [0.332, 1.360]
+b_PAC_c           = 0.8263;  // hybrid MCMC posterior [0.332, 1.360]. RETIRED from ln_c_level 2026-06-20:
+                             // loaded the EXOGENOUS degenerate-RW proxy dy_bar_gap. Replaced by kappa_c_gn on the
+                             // STRUCTURAL potential-growth deviation (dln_y_star-g_y). Param kept (dy_bar_gap stays
+                             // an inert observable); reinstate the term only if reverting the native-GN upgrade.
+// Consumption growth-neutrality correction MINTED from aux_consumption_dd.mod (dd trend_component_model on the
+// permanent-income target; pac_c_pac_growth_neutrality_correction). Dimensionless (percent host x percent trend
+// growth), so applies directly to (dln_y_star-g_y) with NO /100. ECB-MC-faithful: keeps the rich 18-state ll
+// forecast, swaps only the additive forward trend-growth-anticipation term off an estimated proxy onto theory.
+kappa_c_gn        = 0.0607862979381021;  // = aux_consumption_dd mint (b0_c=0.2307,b1_c=0.0100,beta_pac=0.98)
 
 // ====================================================================
 // BI block: wp1044 calibration import. AU business investment data
