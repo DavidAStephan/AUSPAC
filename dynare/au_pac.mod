@@ -862,6 +862,7 @@ parameters
 	rho_DSR
 	d2y_ss
 	alpha_DSR
+	dep2y_ss alpha_dep rho_dep_inc                        // deposit interest-income cash-flow channel (asset-side, nets DSR)
 	rho_BLR
 	rho_MAPI
 	rho_MAPU
@@ -1415,8 +1416,8 @@ beta_nmk_c = 0.12;
 // INVENTORIES / stockbuilding (ECB-MC transfer B1): iv_gap = cyclical changes-in-inventories/GDP rate (pp), AR(1) with a
 // weak procyclical accelerator (estimate_inventories_ecm.py). Wired REPORT-ONLY into yhat_E/sd_gap (live IRFs bit-identical).
 rho_iv      = 0.3278;   // inventory-rate gap persistence (AU OLS, t=4.68)
-psi_iv      = 0.0228;   // inventory accelerator: response to the output gap (AU OLS, t=0.78 insig; verbatim)
-lambda_iv   = 0.20;     // §3c IRF-MOVING: inventory STOCK-EC reversion speed (ECB DE_SIVR form). CALIBRATED PLACEHOLDER (half-life ~3q) — FLAG: estimate on ABS 5206 inventory STOCK/GDP. (rho_iv, the old FLOW-AR persistence, is now superseded by the stock-EC.)
+psi_iv      = 0.1978;   // inventory STOCK accelerator: stock-gap response to the output gap (AU OLS stock-EC, t=7.58, estimate_inventories_stock_ec.m). Was 0.0228 (the FLOW-form accelerator, insig t=0.78) — the stock-EC reveals a strong, significant accelerator the flow form missed.
+lambda_iv   = 0.2553;   // §3c IRF-MOVING: inventory STOCK-EC reversion speed (ECB DE_SIVR form). ESTIMATED on the ABS 5206 inventory STOCK/GDP gap (cumsum of changes-in-inv = the model identity iv_gap=Δiv_stock; estimate_inventories_stock_ec.m: phi=0.745 t=20.9, R2=0.79, half-life 2.4q). Was a calibrated 0.20 placeholder. (rho_iv, the old FLOW-AR persistence, is superseded by this stock-EC.)
 w_nm_g      = 0.581727; // G->non-market routing share = NON-MARKET (public-services excl dwellings) VA content of G
                         // (io_bridge_coefficients.csv). ★ COMMENT-TRAP: keep SYNCED with io_bridge; HARD CONSTRAINT
                         // w_nm_g*w_g <= w_qn_nmk (govt own-production VA is a subset of the non-market industry).
@@ -1574,6 +1575,7 @@ varexo
 	eps_ph
 	eps_tau_prop
 	eps_dep
+	eps_dep_inc
 	eps_hstar
 	eps_uc_tr
 	eps_pi
@@ -1757,7 +1759,8 @@ beta_rent_ph = 0.0;     // RENT-CAPITALIZATION BK-INFEASIBLE (tested, reverted):
 
 var ph_eq uc_h_gap tau_prop_gap;   // W1: house-price fundamentals target, composite housing user-cost gap, property-tax gap
 var uc_trend;                       // LEVELS MIGRATION: slowly-reverting trend real user cost -> ph_eq SS price-rent ratio
-var i_dep;                          // W2: household deposit/savings rate (ECB DE_HH_L_DEP), report-only
+var i_dep;                          // W2: household deposit/savings rate (ECB DE_HH_L_DEP). NOW LOAD-BEARING via dep_inc_gap (was report-only).
+var dep_inc_gap;                    // household deposit interest-income cash-flow gap (asset-side net-saver leg; loads i_dep) -> nets DSR_gap in consumption
 var h_star_gap;                     // W3: exogenous trend-hours-per-worker target (mirror u_star_gap)
 var piQ_phil_rep;                   // W4: report-only GDP-deflator activity Phillips (ECB DE_A_YED benchmark)
 var cp_gap;                         // W5: sovereign/country risk premium (ECB DE_CP_10Y)
@@ -2505,7 +2508,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_c_star_bar']
 	// + tax drag (alpha_PAYG) + debt-service drag (alpha_DSR, Δ form, /100 fraction-vs-pp seam).
-	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * ((DSR_gap - DSR_gap(-1)) / 100);
+	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * ((DSR_gap - DSR_gap(-1)) / 100) + alpha_dep * ((dep_inc_gap - dep_inc_gap(-1)) / 100);   // +alpha_dep deposit interest-income offset (asset-side net-saver cash flow; nets the DSR borrower drain)
 
 	[blockname='',name='c_gap']
 	c_gap =  c_gap(-1) + dln_c_star - (dln_c - g_c);   // Fix-C de-drift (dln_c SS=g_c); REGIME=0 bit-identical, reporting-only
@@ -3056,6 +3059,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// long-run slope d2y_ss = 4 x annual debt-to-income. Feeds dln_c_star_bar.
 	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_DSR;
 
+	[blockname='',name='dep_inc_gap']
+	// Household DEPOSIT interest-income gap (asset-side cash-flow; the saver leg of ECB DE_HH_B_IRN). Loads the
+	// DEPOSIT-rate deviation (i_dep - i_dep_ss), LR slope dep2y_ss = 4x annual deposit/income. Symmetric to DSR_gap
+	// but on the asset side; nets the borrower drain in dln_c_star_bar. This is what makes i_dep load-bearing.
+	// i_dep_ss = i_ss + (1-omega_dep)*tp_ss + spread_dep (the deposit-rate SS, matches :3576). SS=0 (gap); not a belief state.
+	dep_inc_gap = rho_dep_inc * dep_inc_gap(-1) + (1 - rho_dep_inc) * dep2y_ss * (i_dep - (i_ss + (1 - omega_dep) * tp_ss + spread_dep)) + eps_dep_inc;
+
 	[blockname='',name='tau_CIT_gap']
 	tau_CIT_gap = rho_tau_CIT * tau_CIT_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_CIT;   // W8(e): +automatic-stabiliser cyclicality (distinct from the commodity-windfall chi_cit_gdp channel)
 
@@ -3526,6 +3536,7 @@ steady_state_model;
     tau_PAYG_gap   = 0;
     tau_CIT_gap    = 0;
     DSR_gap        = 0;    // credit/DSR block
+    dep_inc_gap    = 0;    // deposit interest-income cash-flow gap (asset-side net-saver leg)
     lev_nfc_gap    = 0;    // NFC leverage gap
 
     // Household wage+transfer income gap, zero at SS
@@ -3760,6 +3771,11 @@ alpha_CIT         = 0.02;
 rho_DSR           = 0.2897;  // DSR-gap persistence GIVEN rate regressor (t=3.8, N=128)
 d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual D/Y 1.48; RBA E2 1.4-1.9)
 alpha_DSR         = -0.1006; // Δ(DSR_gap)→dln_c, PERCENT-on-pp (insig, right-signed). /100 in dln_c_star_bar.
+// Deposit interest-income cash-flow channel (asset-side net-saver leg; ECB DE_HH_B_IRN saver half). Mirrors DSR but
+// loads the DEPOSIT rate i_dep, netting the borrower drain -> wires i_dep load-bearing (was report-only).
+dep2y_ss          = 3.1939;  // LR deposit-income slope on i_dep, pp per %/q (= 4x deposit/income 0.80; ABS 5232 col20 deposits / ABS 5206 GDI, estimate_deposit_to_income.m; cf. d2y_ss=5.91 debt -> ~44% stock offset). Last-10yr mean (rising trend; conservative vs the higher current ~1.0+ ratio).
+rho_dep_inc       = 0.2897;  // deposit-income gap persistence (CALIBRATED = rho_DSR mirror; FLAG estimate ABS 5206 interest receivable).
+alpha_dep         = 0.05;    // Δ(dep_inc_gap)→dln_c, PERCENT-on-pp (>0: deposit income up -> consumption up). CALIBRATED ~0.5x|alpha_DSR|: savers' cash-flow MPC < leveraged borrowers' (Auclert 2019 redistribution channel) -> conservative net offset (~21% of the DSR drag). FLAG estimate. /100 in dln_c_star_bar.
 rho_BLR           = 0.90;
 rho_MAPI          = 0.85;
 rho_MAPU          = 0.80;
@@ -3917,13 +3933,14 @@ shocks;
     var eps_nmk;        stderr 0.00824;   // non-market util-gap residual -> fraction
     var eps_ag;         stderr 0.05854;   // AGRICULTURE weather/GRAIN innovation -> fraction (drives yhat_ag_gap)
     var eps_y_ag;       stderr 0.002;     // ag potential-growth (GAGU) innovation (small, calibrated)
-    var eps_iv;         stderr 0.00483;   // inventories residual -> fraction
+    var eps_iv;         stderr 0.00432;   // inventory STOCK-EC residual (estimate_inventories_stock_ec.m: 0.4317pp/100); was 0.00483 (legacy FLOW-AR residual). fraction class.
     var eps_lh;         stderr 0.0882;    // OLS residual std, results_mortgage_anchor.txt
     var eps_wm;         stderr 0.09;      // mining-wage satellite (percent class)
     var eps_wnmk;       stderr 0.1766;    // public-wage follower residual (quarterly WPI, %/q percent)
     var eps_ph;         stderr 0.016239;  // house-price residual -> fraction (keeps b_ph_ih/lambda_ph consistent)
     var eps_tau_prop;   stderr 0.0005;    // W1 property-tax rate-gap innovation (fraction; CALIBRATED, FLAG ABS 5506)
     var eps_dep;        stderr 0.05;      // W2 deposit-spread innovation (percent; CALIBRATED ~eps_lh scale)
+    var eps_dep_inc;    stderr 0.25;      // deposit interest-income gap residual (pp; CALIBRATED ~eps_DSR*dep2y/d2y; FLAG estimate ABS 5206)
     var eps_hstar;      stderr 0.002;     // W3 trend-hours innovation (fraction; CALIBRATED, mirror eps_h)
     var eps_uc_tr;      stderr 0.0005;    // levels-migration trend real-user-cost innovation (fraction; tiny, CALIBRATED)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth -> fraction
