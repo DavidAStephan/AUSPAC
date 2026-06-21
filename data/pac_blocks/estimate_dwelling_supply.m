@@ -160,7 +160,7 @@ L{end+1} = '';
 L{end+1} = sprintf('levels-quarterly: lnQ_dw = %+.2f + %.3f lnK_dw + %+.4f t  (t_K=%+.1f R2=%.3f DW=%.2f n=%d)', ...
                    Rl.b(1), Rl.b(2), Rl.b(3), Rl.tstat(2), Rl.R2, Rl.dw, Rl.n);
 L{end+1} = 'data: K_dw 5204 net capital stock (ALL INDUSTRIES Dwellings CVM annual); I_dw=au_gfcf_dwelling (A2304098T CVM SA);';
-L{end+1} = '      Q_dw ownership-of-dwellings GVA (A2529206X CVM SA). built by data/build_dwelling_data.py';
+L{end+1} = '      Q_dw ownership-of-dwellings GVA (A2529209F CVM SA). built by data/build_dwelling_data.py';   % DATA-AUDIT 2026-06-22 HD-1: was A2529206X (Trend); runtime uses SA A2529209F
 
 write_results(outfile, L);
 end

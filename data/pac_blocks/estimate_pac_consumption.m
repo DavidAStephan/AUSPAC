@@ -40,6 +40,12 @@ base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 
 % LHS
+% ⚠ DATA-AUDIT 2026-06-22 (GDP-F3): ext.au_consumption is the LEGACY FRED proxy (NAEXKP02AUQ189S) — it goes
+%   STALE at 2023Q3 (then NaN). The production-grade SA series is ABS 5206 HH FCE A2304081W (abs_5206_vol.csv col 87,
+%   current to 2025Q4), already used by 6 other estimators via load_abs_csv_col(...,87). REFRESH-PENDING, NOT done here:
+%   re-pointing changes b0_c -> requires syncing aux_consumption.mod:94 AND regenerating the frozen h_pac_c belief
+%   vector (regen_hpac.m + patch_hpac.py) + re-running BK + check_belief_sync.m, AND it moves the headline monetary
+%   IRF (consumption is 55% of GDP). That is a focused re-estimation, deliberately NOT bundled into the data-audit fixes.
 ext_dates = datetime(ext.date);
 ext_c = align_q(ext.au_consumption, ext_dates, L2.dates);
 dln_c = [NaN; diff(log(ext_c))] * 100;

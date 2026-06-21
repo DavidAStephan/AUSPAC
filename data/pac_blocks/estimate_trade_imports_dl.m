@@ -53,14 +53,18 @@ for t=1:T
     end
 end
 
-% dln_ih: not in estimation_data; derive from ABS 5206 vol col 12 (Dwellings - Total)
-% Use Private GFCF Dwellings Total directly from xlsx. Quickest: re-read.
-T_vol = readtable(fullfile(projectdir,'data','abs_rba','abs_5206_vol.xlsx'), ...
-                  'Sheet','Data1','VariableNamingRule','preserve');
-% wp1044 cols: 13 = "Private ; GFCF - Dwellings - Total" (1-indexed in MATLAB)
-% Earlier we saw col 39=Exports, col 40=Imports. Need to find dwellings.
-% In the prior dump: col 11 = Dwellings - Total. Let's confirm.
-ih_lvl_raw = T_vol{:, 12};  % "Private ; GFCF - Dwellings - Total ;"  (col 11 + 1 for date)
+% dln_ih: SA Private GFCF Dwellings-Total. Read BY SERIES ID (drift-proof), NOT a blind index.
+% DATA-AUDIT FIX 2026-06-22 (TX-F1): the old `{:,12}` was A2304223T "GFCF Ownership transfer costs"
+% (Series Type = TREND) mislabeled "Dwellings-Total" -> wrong series AND Trend (the b1_x bug family).
+% Correct SA series is A2304098T (was MATLAB col 91). Looked up + SA-asserted so an ABS re-layout can't drift it.
+vol_xlsx = fullfile(projectdir,'data','abs_rba','abs_5206_vol.xlsx');
+meta = readcell(vol_xlsx, 'Sheet','Data1', 'Range','1:10');   % ABS metadata: row3=Series Type, row10=Series ID
+ih_col = find(strcmp(strtrim(string(meta(10,:))), 'A2304098T'), 1);
+assert(~isempty(ih_col), 'TX-F1: A2304098T (SA Dwellings-Total) not found in abs_5206_vol.xlsx');
+assert(contains(string(meta(3,ih_col)),'Seasonally Adjusted'), ...
+       'TX-F1: A2304098T col Series Type = "%s", expected Seasonally Adjusted', string(meta(3,ih_col)));
+T_vol = readtable(vol_xlsx, 'Sheet','Data1','VariableNamingRule','preserve');
+ih_lvl_raw = T_vol{:, ih_col};  % A2304098T, SA, "Private; GFCF - Dwellings - Total"
 if iscell(ih_lvl_raw)
     ih_lvl = NaN(numel(ih_lvl_raw),1);
     for i=1:numel(ih_lvl_raw)

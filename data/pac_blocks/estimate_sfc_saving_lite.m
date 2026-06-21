@@ -10,7 +10,7 @@ function res = estimate_sfc_saving_lite()
 %     comp A2302888X + gross mixed income A2302887W  (labour)
 %     total secondary income receivable A2302924W    (transfers)
 %     total property income receivable A2302916W     (property)
-%     gross disposable income A2302898C              (denominator)
+%     gross disposable income A2302912L              (denominator; A2302898C = TOTAL GROSS INCOME was the audit bug)
 %   consumption = real HFCE (abs_5206_vol.csv col 87) x p_C (A2303940R)  ->  nominal.
 %
 %   Run:  matlab -batch "cd data/pac_blocks; estimate_sfc_saving_lite"
@@ -24,7 +24,7 @@ hh = fullfile(dr,'abs_rba','abs_5206_household_income.xlsx');
 [yq_L2,L2] = xlsx_series(hh,'A2302887W');   % gross mixed income
 [yq_T ,Tr] = xlsx_series(hh,'A2302924W');   % total secondary income receivable (transfers)
 [yq_P ,Pr] = xlsx_series(hh,'A2302916W');   % total property income receivable
-[yq_D ,Di] = xlsx_series(hh,'A2302898C');   % gross disposable income
+[yq_D ,Di] = xlsx_series(hh,'A2302912L');   % GROSS DISPOSABLE INCOME (Trend). DATA-AUDIT 2026-06-22 (HGI-01): was A2302898C = "TOTAL GROSS INCOME" (a different, ~25-30% larger series that omits income-tax/secondary-income-payable) -> biased every share down. A2302912L is GDI proper, same Trend vintage as the comp/GMI numerator legs.
 [yq_pc,pC] = xlsx_series(fullfile(dr,'abs_rba','abs_5206_ipd.xlsx'),'A2303940R');
 [yqC ,Cv ] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 87); kC=~isnan(Cv);
 

@@ -1463,8 +1463,8 @@ w_iad_e_x   = 0.014;
 // only dynamics (b0/b1) estimated. AU can't identify relative-price elasticity (EG gamma=+55.9 wrong-signed).
 beta_m_ne  =  1.00;     // dl: THEORY unit demand elasticity IMPOSED
 gamma_m_ne = -0.40;     // calibrated (wp1044): AU can't identify relative price
-b0_m_ne    =  0.0618;   // dl: EC speed on unit-elasticity demand cointegration (t=-2.24)
-b1_m_ne    =  0.2320;   // dln_m AR(1) (t=2.54)
+b0_m_ne    =  0.0625;   // dl: EC speed on unit-elasticity demand cointegration (t=-2.35). DATA-AUDIT 2026-06-22 (TX-F1): re-estimated on the CORRECTED SA Dwellings-Total (A2304098T) in iad — was 0.0618 off a Trend "ownership-transfer-costs" mis-read; EC speed robust.
+b1_m_ne    =  0.0950;   // dln_m AR(1) (t=1.25, insig — written back verbatim, cf. b1_x precedent). DATA-AUDIT 2026-06-22: was 0.2320, INFLATED by the old Trend (Henderson-smoothed) dln_ih series; the SA series gives the honest, lower persistence.
 // Energy import ECM (5% of imports — wp1044 calibration; no AU split)
 beta_m_e   = 1.00;
 gamma_m_e  = -0.19;
@@ -3824,10 +3824,10 @@ kappa_fw          = 0.50;    // B1: financial-wealth weight in the composite wea
 // -> safe to feed the D-lite-2 stock. c_share_sav anchored to 0.88 (= 1 - the published AU ~12% saving ratio), NOT the
 // raw estimate 0.653: that is biased low by a chain-volume-consumption vs current-price-GDI level mismatch (implies a
 // 35% saving ratio, implausible). 0.88 also makes a uniform income+consumption rise leave the saving gap ~flat (correct).
-w_sav_L           = 0.71;    // labour-income share of GDI (compensation + gross mixed income)
-w_sav_T           = 0.12;    // transfer-income share of GDI (total secondary income receivable)
-w_sav_P           = 0.10;    // property-income share of GDI (dividends/rent/net interest received)
-c_share_sav       = 0.88;    // consumption share of GDI (= 1 - AU saving ratio ~0.12)
+w_sav_L           = 0.899;   // labour-income share of GDI (compensation + gross mixed income). DATA-AUDIT 2026-06-22 (HGI-01): re-estimated on the CORRECTED GDI denominator (A2302912L; was 0.71 off the larger TOTAL-GROSS-INCOME A2302898C). estimate_sfc_saving_lite.m.
+w_sav_T           = 0.152;   // transfer-income share of GDI (total secondary income receivable). DATA-AUDIT 2026-06-22: was 0.12.
+w_sav_P           = 0.129;   // property-income share of GDI (dividends/rent/net interest received). DATA-AUDIT 2026-06-22: was 0.10. (Gross receivable legs sum >1 of NET GDI by taxes+payables — correct.)
+c_share_sav       = 0.88;    // consumption share of GDI (= 1 - AU published saving ratio ~0.12). ANCHORED — NOT re-estimated (the gross-basis 0.827 implies a 17% gross saving ratio; the model uses the published net anchor). Audit HGI-02.
 omega_sav         = 0.10;    // D-lite-2: SAVING-inflow weight into the fin-wealth stock fwstock_gap. SMALL by design
                              // (valuation moves ~0.7%/100bp >> saving flows ~0.06%) -> revaluation stays the cyclical
                              // driver (correct sign), saving is the slow secular accumulation (the SFC flow->stock tie).

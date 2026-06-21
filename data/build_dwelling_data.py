@@ -5,7 +5,9 @@ Assembles the three series the dwellings Production-of-Rent block needs, selecti
 FULL DESCRIPTOR MATCH (not fragile index — the trade-b1 lesson: always check the Series-Type row):
 
   Q_dw  ownership-of-dwellings VALUE ADDED, chain-volume SA, quarterly
-        <- abs_5206_industry_gva.xlsx Data1, "Ownership of dwellings ; $ Millions Seasonally Adjusted" (A2529206X)
+        <- abs_5206_industry_gva.xlsx Data1, "Ownership of dwellings ; $ Millions Seasonally Adjusted" (A2529209F)
+        [DATA-AUDIT 2026-06-22 HD-1: was mislabeled A2529206X = the TREND series; runtime correctly selects the SA
+         one via must_have=("Ownership of dwellings","Seasonally Adjusted") below — mnemonic now matches the read.]
   I_dw  private dwelling GROSS FIXED CAPITAL FORMATION (total), chain-volume SA, quarterly
         <- abs_5206_vol.xlsx Data1, "Private ; ... Dwellings - Total ; Seasonally Adjusted $ Millions"
         (this is the SAME flow the model already carries as au_gfcf_dwelling / ih)

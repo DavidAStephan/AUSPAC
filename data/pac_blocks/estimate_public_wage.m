@@ -11,6 +11,10 @@ function res = estimate_public_wage(outfile)
 %   ABS Data API WPI/1.THRPEB.2+7.TOT.20.AUS.Q, downloaded 2026-06-11;
 %   SECTOR 2 = public, 7 = private). The PRIVATE index is the market-wage
 %   driver (the model's pi_w analogue). Demeaned %/q; percent class, no seam.
+%   [DATA-AUDIT 2026-06-22 LAB-3 caveat: the regressand here is the PUBLIC WPI and the driver is the
+%   PRIVATE WPI; since the published all-sectors TOTAL WPI is (employment-weighted) endogenous to both,
+%   the public-on-private follower relation is a partial-equilibrium proxy, not a clean exogenous-driver
+%   regression. The estimated lag/pass-through is read as descriptive of public-wage catch-up, not causal.]
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
