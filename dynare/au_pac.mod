@@ -738,6 +738,8 @@ parameters
 	omega_ih
 	omega_pQ
 	omega_pc
+	w_c_nm_core
+	w_c_nmk_core
 	phi_g
 	b0_g
 	pi_ss_au
@@ -1211,7 +1213,19 @@ b1_m   =  0.7427;   // AR(1) (AU OLS; wp1044 0.23)
 b2_m   =  0.3591;   // unused in current model (energy/non-energy split)
 b3_m   = -0.08;     // unused in current model
 rho_pc = 0.67;
-omega_pc     = 0.23;   // FR-BDF eq (79) β0_LR import weight in CPI target
+omega_pc     = 0.2162; // import content of HFCE (V3 mechanical CPI weight). GROUNDED in ABS 5209 I-O tables
+                       // (data/io_tables_australia.xlsx): total (direct+indirect) import content of household
+                       // final consumption at BASIC prices = direct imported HFCE (Table 3) + indirect imports
+                       // (Table 17 P6 imports, total-requirements basis) / HFCE basic. Two methods agree to 4dp;
+                       // reproduces economy-wide imports to 0.2%. Direct-only = 0.142. (Was 0.23, FR-BDF eq79 borrow.)
+// V3 LEVEL-2 domestic-leg concordance (2026-06-21): the domestic core-CPI price is a CONSUMPTION-weighted blend
+// of the non-mining-MARKET VA inflation (pQ_level_nm diff) and the non-market-PUBLIC price inflation (pi_g),
+// NOT the VA-weighted ex-mining aggregate piQ_dom (which mis-weighted by VA share AND double-counted dwelling vs
+// the separate CPI rent leg). Weights = ABS 5209 I-O composition of CORE HFCE (ex food/energy/rent), VA-embodied
+// basis (data/decompose_hfce_domestic.py): non-mining-market 84.84%, non-market-public 15.16% (renorm to 1;
+// ag/mining residual ~3% folded to market). Direct-domestic cross-check 81/19. Sums to 1; SS-exact (all legs=pi_ss_au).
+w_c_nm_core  = 0.8484;  // core-consumption weight on non-mining-MARKET VA inflation (ABS I-O HFCE concordance)
+w_c_nmk_core = 0.1516;  // core-consumption weight on non-market-PUBLIC price pi_g (health/edu/pubadmin private HFCE)
 // --- Other deflator OLS (Phase L2 2026-05-28; N=139, AU sample) ---
 rho_pib   =  0.4742;   // AU OLS (was 0.70)
 alpha_pib = -0.0861;   // AU OLS, insig + wrong-signed (was 0.19)
@@ -2729,10 +2743,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='pi_c']
-	// Consumption deflator (wp1044 §3.6.1 Eq 51): uses NON-ENERGY import price;
-	// energy enters separately via gamma_oil*dln_pcom. ECM toward p_C_star_level.
-	// SR domestic-cost term reads piQ_dom (consistent with the domestic LR target).
-	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ_dom + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
+	// Consumption deflator — V3 MECHANICAL IDENTITY (2026-06-21): core consumer-price inflation IS the
+	// domestic-VA + import price composite, contemporaneously (the ECB-MC/FR-BDF HICP build p* = (1-ω)·py + ω·pm,
+	// wp1044 §3.6.1 Eq 51 in its degenerate full-pass-through form). REPLACES the slow estimated ECM
+	// (b_ECM_pc=0.089, half-life ~8q) that left consumer prices anchored and muted the monetary->CPI response
+	// (research/MONETARY_PRICE_IRF_COMPARISON). LEVEL-2 domestic leg (2026-06-21): consumption-weighted blend of
+	// the non-mining-MARKET VA inflation (pQ_level_nm diff) and the non-market-PUBLIC price (pi_g), weights from
+	// the ABS I-O CORE-HFCE concordance (w_c_nm_core/w_c_nmk_core) — replaces the VA-weighted ex-mining aggregate
+	// piQ_dom (which mis-weighted by VA share + double-counted dwelling vs the separate CPI rent leg). Import leg =
+	// pi_m_ne (non-energy imports; energy is a separate CPI component), weight omega_pc=0.2162 (ABS I-O HFCE import
+	// content). SS-exact: market-inf = pi_g = pi_m_ne = pi_ss_au => pi_c = pi_ss_au. RETIRED (now unused): rho_pc,
+	// alpha_pc, beta_pc_m, gamma_oil, b_ECM_pc.
+	pi_c =  (1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g)
+	      + omega_pc * pi_m_ne + alpha_GST * tau_GST_gap + eps_pc;
 
 	[blockname='',name='pi_ib']
 	// BI deflator (wp1044 §3.6.3) with ECM toward LR target p*_IB
@@ -3843,7 +3866,7 @@ shocks;
     var eps_x;          stderr 0.01;      // export shock -> fraction
     var eps_m_ne;       stderr 0.01;      // non-energy import shock -> fraction
     var eps_m_e;        stderr 0.03;      // energy import shock (volatile) -> fraction
-    var eps_pc;         stderr 0.5;       // deflator inflations: percent class
+    var eps_pc;         stderr 0.15;       // deflator inflations: percent class
     var eps_pib;        stderr 0.5;
     var eps_pih;        stderr 0.5;
     var eps_px;         stderr 0.5;
