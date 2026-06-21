@@ -706,6 +706,7 @@ parameters
 	kappa_wacc
 	lambda_dom
 	lambda_i lambda_i_belief
+	lambda_pi_belief kappa_pi_belief alpha_pc_belief beta_pc_m_belief gamma_oil_belief   // BC6 audit (2026-06-21): explicit frozen belief-Phillips vintage for b_pi_au_gap (:1770); gamma_oil_belief deliberately != live gamma_oil
 	lambda_ibar
 	lambda_pi
 	lambda_pi_us
@@ -907,6 +908,10 @@ gamma_ulc = 0.2951;   // (1-alpha_k)*sigma_ces: ULC passthrough into VA price
 gamma_uck = 0.2415;   // alpha_k*sigma_ces: user-cost passthrough into VA price
 a_c_PAYG = -0.1;
 // === PAC c block policy function (from aux/aux_consumption.mod) ===
+// VS3 audit note (2026-06-21): several states carry EXACTLY-ZERO loadings (ibar, pi_us_gap, pibar_us, wt_H_real_gap
+// below). This is structural, not a bug: anchors are forecast-out of the gap PV (ibar/pibar pass 1:1 into pv_i only),
+// and US-side / wt_H states are terminal/disconnected nodes for the consumption real-side target. The explicit zeros
+// are emitted by build_pv_var/regen_hpac so the frozen policy function stays self-documenting; do not hand-prune them.
 h_pac_c_constant = -0.0000027722263375;
 h_pac_c_var_c_hat_lag_1 = 0.0589041366661075;
 h_pac_c_var_dln_pcom_lag_1 = 0.0000218686865747;
@@ -1023,6 +1028,15 @@ lambda_qn = 0.10;   // UNUSED (replaced by the CORE accumulator rewrite); kept d
 rho_ynm = 0.30;   // AR persistence of non-mining output GAP; DECOUPLED from belief lambda_q by design. Mean-reverts to 0.
 lambda_i = 0.9576;
 lambda_i_belief = 0.1;   // belief-VAR rate persistence, decoupled from live rule 0.9576
+// BC6 audit (2026-06-21): the b_pi_au_gap belief-Phillips literals, named. These are the FROZEN aux_consumption.mod
+// vintage the h-vectors were generated under — they must equal aux_consumption.mod's Phillips coefficients, NOT the
+// live CPI-block params (which can be re-estimated independently). gamma_oil_belief=0.03 DELIBERATELY != live gamma_oil=0.0
+// (live dropped the wrong-signed direct-petrol term; the frozen companion keeps it). check_belief_sync.m guards this.
+lambda_pi_belief = 0.2588;    // == live lambda_pi today (coincides)
+kappa_pi_belief  = -0.0336;   // == live kappa_pi today (coincides)
+alpha_pc_belief  = 0.0006;    // == live alpha_pc today (coincides)
+beta_pc_m_belief = -0.0042;   // == live beta_pc_m today (coincides)
+gamma_oil_belief = 0.03;      // != live gamma_oil (=0.0): genuine belief-vs-live divergence
 alpha_i = 0.3001;
 @#if STRONG_TAYLOR == 1
 alpha_i_live = 1.04;     // Taylor-principle live inflation response (FR-BDF wp1044 Table 3.2.1)
@@ -1768,8 +1782,10 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare SYMBOLIC BGP test (false
     b_i_gap = lambda_i_belief*b_i_gap(-1) + (1-lambda_i_belief)*(alpha_i*b_pi_au_gap(-1) + beta_i*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1))) + eps_i;
 
     [blockname='',name='b_pi_au_gap']
-    // belief Phillips uses AUX values (not live GE block) so b_* matches the h-generating companion
-    b_pi_au_gap = 0.2588*b_pi_au_gap(-1) + (-0.0336)*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1)) + 0.0006*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1)) + 0.03*dln_pcom(-1) + eps_pi;
+    // belief Phillips uses the FROZEN AUX vintage (not the live GE block) so b_* matches the h-generating companion.
+    // BC6 audit (2026-06-21): bare literals -> named *_belief params (:1026). gamma_oil_belief=0.03 != live gamma_oil=0.0,
+    // and beta_pc_m_belief decouples from the live import-pass-through param. Values numerically identical to prior.
+    b_pi_au_gap = lambda_pi_belief*b_pi_au_gap(-1) + kappa_pi_belief*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1)) + alpha_pc_belief*(piQ(-1) - pibar_au(-1)) + beta_pc_m_belief*(pi_m(-1) - pibar_au(-1)) + gamma_oil_belief*dln_pcom(-1) + eps_pi;
 
     [blockname='',name='b_u_gap']
     b_u_gap = rho_u_gap*b_u_gap(-1) + okun_coeff*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1));
@@ -2383,6 +2399,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_ulc']
 	dln_ulc =  pi_w - dln_prod;
 
+	// ===== DEAD / REPORTING-ONLY (MD9 audit 2026-06-21) ==============================================
+	// The 6 pv_*_aux AR(1) accumulators below are read by NO behavioural equation (SS=0; verified in the audit).
+	// They are vestigial reduced-form belief proxies superseded by the b_*-shadow companion + frozen h-vectors.
+	// KEPT (not deleted) to avoid a BK re-verification churn and because some coefficients (e.g. a_rKB_i) are SHARED
+	// with the LIVE var_* belief laws and must stay declared. Safe to prune the equations+vars in a dedicated cleanup.
 	[blockname='',name='pv_piQ_aux']
 	pv_piQ_aux =  rho_pQ_aux * pv_piQ_aux(-1) + a_pQ_y * yhat_au(-1) + a_pQ_i * i_gap(-1) + a_pQ_pi * pi_au_gap(-1) + a_pQ_u * u_gap(-1) + a_pQ_w * pi_w_gap(-1);
 
@@ -2532,6 +2553,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pv_i']
 @#if PVMODE_i == 0
 	// long rate = anchor ibar (1:1) + VAR-PV of the policy-rate gap i_gap
+	// PV5 audit note (2026-06-21): the ibar anchor is passed through 1:1 (forecast-out-then-add). This is SS-EXACT
+	// (pv_i -> i_ss) and matches the references' RW-endpoint treatment, but it treats ibar as a pure random walk;
+	// because the live ibar mean-reverts at lambda_ibar=0.985 the true discounted-average loading on a TRANSITIONAL
+	// ibar deviation is ~0.66, not 1.0. Materiality is tiny (eps_ibar=0.01, slow decay). DO NOT change the 1:1
+	// loading (it preserves SS-exactness across the VAR-branch vs forward-jumper seam) — documented assumption only.
 	pv_i = +0.003876973662*b_yhat_nm(-1) +0.000640924031*b_q_m_gap(-1) +0.000486133456*b_yhat_nmk_gap(-1) +0.002321321285*b_yhat_dw_gap(-1) +0.003052390857*b_i_gap(-1) +0.012211639939*b_pi_au_gap(-1) +0.003989212373*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000040496720*(piQ(-1)-pi_ss_au) -0.000063482016*(pi_m(-1)-pi_ss_au) +0.000566203150*dln_pcom(-1);   // belief companion (regen via build_pv_var); DEVIATION form (SS-exact)
 @#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);

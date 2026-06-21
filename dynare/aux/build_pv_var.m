@@ -62,7 +62,11 @@ for o = 1:size(objs,1)
         %                                  = (i_us - ibar_us) + e_us'[(I-beta*Phi)^{-1} - I] z(-1).
         % Domestic leg unchanged (US block is exogenous to domestic states -> the monetary-shock
         % s_gap IRF is bit-identical; alpha_s_uip=0.15 stays calibrated to the domestic loading).
-        alpha_i_us = 0.5; beta_i_us = 0.5;              % verbatim from au_pac.mod policy block
+        % BC6/PV3 audit (2026-06-21): MUST equal au_pac.mod's i_us policy block (alpha_i_us, beta_i_us @ :3737-3738).
+        % Hardcoded here (this aux model has no US policy block). If they change in au_pac.mod, regenerating the
+        % h-vectors will silently shift pv_i_uip's US leg -> check_belief_sync.m byte-diffs the committed literal and
+        % FAILS, surfacing the desync. Keep these two lines in sync by hand.
+        alpha_i_us = 0.5; beta_i_us = 0.5;              % verbatim from au_pac.mod policy block (:3737-3738)
         e_us = zeros(k,1);
         e_us(idx('pi_us_gap')) = alpha_i_us;
         e_us(idx('yhat_us'))   = beta_i_us;

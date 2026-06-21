@@ -1,3 +1,7 @@
+// ⚠ FROZEN PROTOTYPE — DO NOT use for live regen (BC4 audit 2026-06-21). This is an OFFLINE one-shot
+// generator that does NOT feed the live model and carries historical values; regen_hpac.m does not run it.
+// NOT deleted because it is the cited Path-B trending-dl feasibility prototype (research/PATH_B_TRENDING_DL_SCOPING,
+// MODEL_HISTORY_AND_FINDINGS quotes its pac_iht_growth_neutrality=-0.0054). Preserve for that provenance.
 // aux_housing_trend.mod — OFFLINE generator for the §3.1 Route-A housing forward-anticipation term.
 // Builds a dd trend_component_model with the LIVE housing PAC AR structure (b0_ih/b1_ih/b2_ih, discount
 // beta_pac) and a TRENDING desired-dwelling-stock target, to extract the growth-neutrality coefficient

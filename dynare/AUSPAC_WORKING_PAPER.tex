@@ -1013,20 +1013,50 @@ persistence (\(0.9576\)); this shrinks the present-value loadings ---
 the \(pv_{i,uip}\) coefficient collapses from \(+8.0\) to \(+0.1\) ---
 and removes the dominant FX/rate present-value blow-up that an
 un-re-specified VAR would inherit (\(s^{gap}\) \(-95.9\%\to-0.38\%\)).
-The five live belief-VARs continue to carry, as in the industry split,
-the \textbf{non-mining gap} \(\hat{y}^{nm}\) jointly with the
-\textbf{mining utilisation gap} \(q^{m,gap}\) in place of the single
-aggregate gap; the clone factor-demand blocks key off \(\hat{y}^{nm}\),
-while the surviving household blocks (\(pac_c\), \(pac_{ih}\)) discount
-the non-mining/mining combination. Two structural objects sit
-\textbf{outside} the belief-VAR by construction: the VA-price↔real-RER
-closure (§2.3, channel P-F) is a backward error-correction term that
-bypasses \(\widehat{piQ}\) and the belief-VAR; and the FX-bearing price
-\textbf{levels} that drive the import/export/consumer deflator ECMs are
-random-walk accumulators carried off the gap manifold, entering only
-stationary cointegrating-target \emph{differences}. Neither appears on a
-jumper or belief-VAR right-hand side, so neither affects the regime
-stability count.
+This is a \textbf{deliberate departure from the FR-BDF/ECB-MC
+belief--live-consistency convention}, in which the satellite's
+policy-rate row reproduces the model's own rule (FR-BDF eq. 93 is
+literally the E-SAT core short-rate equation); here the agents' belief
+about rate persistence (\(0.1\), half-life \(0.30\)q) is detuned from
+the live RBA rule (\(0.9576\), half-life \(16\)q) precisely to break the
+\(i^{gap}\!\to\!pv_{i,uip}\!\to\!s^{gap}\!\to\!\) trade
+\(\to\hat{y}\to\) Taylor resonance that a consistent belief would
+re-ignite (\(78\)--\(131\times\) amplification of the present-value
+loadings). The detuning is internally consistent --- the belief layer is
+\textbf{one-way coupled}: the live general-equilibrium states never feed
+the companion (the eight GE-feedback gaps are read from insulated shadow
+states \(b_*\) that bake \(\lambda_i^{\text{belief}}\)), so the frozen
+\(h\)-vectors, the \(b_*\) laws and the companion are all at \(0.1\)
+together and no live equation outside the present-value chain inherits
+the belief rate. The five live belief-VARs continue to carry, as in the
+industry split, the \textbf{non-mining gap} \(\hat{y}^{nm}\) jointly
+with the \textbf{mining utilisation gap} \(q^{m,gap}\) in place of the
+single aggregate gap; the clone factor-demand blocks key off
+\(\hat{y}^{nm}\), while the surviving household blocks (\(pac_c\),
+\(pac_{ih}\)) discount the non-mining/mining combination. Two structural
+objects sit \textbf{outside} the belief-VAR by construction: the
+VA-price↔real-RER closure (§2.3, channel P-F) is a backward
+error-correction term that bypasses \(\widehat{piQ}\) and the
+belief-VAR; and the FX-bearing price \textbf{levels} that drive the
+import/export/consumer deflator ECMs are random-walk accumulators
+carried off the gap manifold, entering only stationary
+cointegrating-target \emph{differences}. Neither appears on a jumper or
+belief-VAR right-hand side, so neither affects the regime stability
+count. A third, related simplification is by design: the belief
+companion forecasts the \emph{gap} targets but \textbf{omits the
+long-run level content that the live PAC hosts error-correct toward} ---
+the I(1) potential-output term in the consumption target, the household
+wealth/permanent-income legs, and the WACC-spread + term-premium
+components of the business-investment user cost (\(rKB\)) and the
+house-price/Tobin-Q term in dwelling investment (\(ih\)). The hosts
+still error-correct toward the \emph{full realised} target levels (which
+retain that content); only the forward forecast-of-the-change is blind
+to it. Closing this seam would require the ECB device-A construction
+(the trend held external to the present-value sum), which is
+Blanchard--Kahn-infeasible to retrofit on the stationary-gap manifold;
+ECB-MC itself omits the house-price state from its
+residential-investment belief, so the simplification is within the
+reference family.
 
 \subsubsection{2.3 Key transmission
 channels}\label{key-transmission-channels}
@@ -1228,13 +1258,25 @@ Plus three anchor equations (eqs. 6-8) for the long-run interest rate,
 AU inflation target, and US inflation target, each following AR(1)
 processes toward steady state.
 
-\paragraph{Bayesian estimation}\label{bayesian-estimation}
+\paragraph{Estimation (historical Bayesian posterior; superseded by the
+OLS
+pivot)}\label{estimation-historical-bayesian-posterior-superseded-by-the-ols-pivot}
 
-E-SAT was estimated using Bayesian methods (Metropolis-Hastings, 50,000
-draws, 2 chains) on quarterly Australian data from 1993Q1 to 2024Q4.
+E-SAT was originally estimated using Bayesian methods
+(Metropolis-Hastings, 50,000 draws, 2 chains) on quarterly Australian
+data from 1993Q1 to 2024Q4; Table 3.1 reports that posterior.
+\textbf{This Bayesian/MCMC pipeline was retired project-wide in the OLS
+pivot} (§4.11.6, Appendix E1 §E1.1): the production belief-VAR
+coefficients are now equation-by-equation OLS estimates (or, where
+unidentified, calibrated), written back verbatim into
+\texttt{au\_pac.mod}. Table 3.1 is therefore the \emph{historical}
+posterior, retained for provenance --- it is \textbf{not} the production
+calibration, and several entries differ materially (see the
+reconciliation note below).
 
-\subsubsection{Table 3.1: E-SAT posterior
-estimates}\label{table-3.1-e-sat-posterior-estimates}
+\subsubsection{Table 3.1: E-SAT posterior estimates (historical MH
+pipeline --- see reconciliation
+note)}\label{table-3.1-e-sat-posterior-estimates-historical-mh-pipeline-see-reconciliation-note}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llll@{}}
@@ -1260,6 +1302,30 @@ kappa\_pi\_us & US Phillips slope & Gamma(0.02, 0.01) & 0.013 \\
 
 Convergence confirmed by Geweke tests (all p \textgreater{} 0.10) and
 Brooks-Gelman diagnostics. Acceptance rates: 46.1-46.3\%.
+
+\textbf{Reconciliation note (production calibration vs Table 3.1).}
+Under the OLS pivot the production model writes back the following
+equation-by-equation OLS / calibrated values, which differ from the
+historical MH posteriors above: \texttt{sigma\_q}
+\(0.166\to\mathbf{0.0648}\) (real-rate IS slope; note this is a
+cross-class percent-on-percent coupling re-scaled
+\textasciitilde{}\(100\times\) in the effective fraction-unit
+application, so the effective belief response is \emph{not} smaller),
+\texttt{lambda\_q} \(0.448\to\mathbf{0.6959}\), \texttt{beta\_i}
+\(0.135\to\mathbf{0.0837}\), and \texttt{kappa\_pi}
+\(+0.058\to\mathbf{-0.0336}\) (the AU OLS Phillips slope is
+insignificant and wrong-signed; it is kept under the ``never impose a
+stylised fact against the estimate'' rule, §4.11). The Taylor-inertia
+row is dual: the \emph{live} RBA rule uses
+\texttt{lambda\_i}\(=\mathbf{0.9576}\) while the \emph{belief companion}
+is detuned to \texttt{lambda\_i}\(^{\text{belief}}=\mathbf{0.1}\)
+(§2.2). \texttt{delta} (\(0.199\)), \texttt{alpha\_i}
+(\(0.279\!\approx\!0.3001\)) and \texttt{lambda\_pi}
+(\(0.263\!\approx\!0.2588\)) are effectively unchanged. The belief
+companion is thus a single-equation-OLS / calibrated reduced form,
+\textbf{not} a system-Bayesian (Normal-inverse-Wishart SUR) estimate as
+the ECB-MC / FR-BDF satellites are --- a deliberate methodological
+choice, not an oversight.
 
 \subsubsection{Table 3.2: Steady-state
 values}\label{table-3.2-steady-state-values}
@@ -1930,8 +1996,11 @@ the FOC derivation, and the free coefficients
 signed, statistically significant, and (in the case of the consumption
 \(\beta_0\)) quantitatively close to wp1044's French estimate. The model
 is then used as-estimated: the AU L2 coefficients enter the production
-\texttt{au\_pac.mod} as calibration starting values, are refined in
-§6.4's Bayesian full-system estimation, and produce IRFs in §7.
+\texttt{au\_pac.mod} \textbf{as the production values, written back
+verbatim} (the §6.4 Bayesian full-system refinement of earlier drafts
+was retired project-wide in the OLS pivot --- §4.11.6, Appendix E1 §E1.1
+--- so there is no joint-posterior layer on top), and produce IRFs in
+§7.
 
 For the fifth block (business investment), the same pipeline produces a
 structural rejection. The full diagnostic is in §4.6.2 and Appendix G;
@@ -1996,13 +2065,17 @@ imported non-mining BI parameters.
   exercises).
 \end{itemize}
 
-\textbf{Disclosure}: the Bayesian estimation file
-\texttt{au\_pac\_bayesian.mod} removes the six BI parameters from
-\texttt{estimated\_params}, treating them as calibrated. The other four
-PAC blocks remain in \texttt{estimated\_params} and are refined from
-their AU L2 starting values through the joint posterior. This is the
-design adopted for the production paper, the IRFs in §7, and the
-cross-block findings in §5.
+\textbf{Disclosure}: the historical Bayesian estimation file
+\texttt{au\_pac\_bayesian.mod} (which removed the six BI parameters from
+\texttt{estimated\_params}, treating them as calibrated, while the other
+four PAC blocks were refined through the joint posterior) was
+\textbf{retired with the MCMC pipeline in commit 7995ce7} and is no
+longer part of the build. Under the production OLS pivot the equivalent
+design holds without a posterior layer: the six BI deep parameters are
+calibrated (imported from wp1044, above), while the other four PAC
+blocks carry their AU equation-by-equation OLS estimates written back
+verbatim into \texttt{au\_pac.mod}. This is the design behind the IRFs
+in §7 and the cross-block findings in §5.
 
 \subsection{4. Model Specification}\label{model-specification}
 

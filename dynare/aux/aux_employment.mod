@@ -1,5 +1,10 @@
 // --+ options: stochastic,json=compute +--
 // =========================================================================
+// ⚠ ORPHANED / FROZEN (BC4 audit 2026-06-21): SUPERSEDED by aux_employment_nm.mod. This pre-_nm
+// generator carries HISTORICAL STALE b0/speed values and does NOT feed the live model — regen_hpac.m
+// uses aux_employment_nm, not this file. Do NOT regenerate from here (it would patch stale literals
+// into au_pac.mod). Kept for git provenance only; safe to delete in a dedicated cleanup commit.
+// =========================================================================
 // aux_employment.mod — Phase L2.A regeneration aux file for employment PAC
 // Reconstructed 2026-05-28 from commit 7995ce7^; parameter values resynced
 // to post-L2-OLS / Phase L2.A production calibration in au_pac.mod.
