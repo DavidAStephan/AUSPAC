@@ -1231,7 +1231,12 @@ rho_pib   =  0.4742;   // AU OLS (was 0.70)
 alpha_pib = -0.0861;   // AU OLS, insig + wrong-signed (was 0.19)
 beta_pib_m = 0.0971;   // AU OLS (was 0.12)
 b_ECM_pib  = 0.07;     // wp1044 (no AU p*_IB regressor)
-omega_pib  = 0.72;     // wp1044
+omega_pib  = 0.678;    // domestic-VA weight in the business-inv ECM target p_IB_star. GROUNDED in ABS 5209 I-O:
+                       // business-investment import content = 0.322 (data/decompose_finaldemand_domestic.py;
+                       // most import-intensive final-demand category — imported machinery/equipment) => VA weight
+                       // 1-0.322. Kept as a slow ECM (NOT mechanized like pi_c): no policy-rule role + high import
+                       // content => mechanizing would be the most FX-volatile deflator (see EXPENDITURE_DEFLATOR_MAPPING_SCOPING).
+                       // (Was 0.72, wp1044 borrow.)
 rho_pih   =  0.3663;   // AU OLS (was 0.49)
 alpha_pih = -0.0554;   // AU OLS, insig (was 0.40)
 beta_pih_m = -0.0194;  // AU OLS, insig (was 0.08)
