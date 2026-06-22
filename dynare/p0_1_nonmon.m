@@ -39,14 +39,21 @@ end
 H = 200;
 
 % shock -> reference size for scaling (eps_i->100bp uses 0.25 quarterly convention)
+% FIX 2026-06-22: eps_g/eps_q_us/eps_wdr are FRACTION-class (stderr ~0.003-0.011, "-> fraction"),
+% so 1pp = 0.01, NOT 1.0. The old REF=1.0 silently scaled them to 100pp shocks -> the bogus
+% "+17% s_gap / +50% ln_Q / +196% pi_au" headline numbers. Now matches check_bk_var.m's NONMON
+% convention (eps_g/eps_q_us/eps_wdr = 0.01; eps_pcom = 10.0 percent-class; eps_i = 0.25 = 100bp).
 SH = {'eps_i','eps_g','eps_pcom','eps_q_us','eps_wdr'};
-REF= [ 0.25,   1.0,    10.0,      1.0,       1.0 ];
+REF= [ 0.25,   0.01,   10.0,      0.01,      0.01 ];
 LBL= {'100bp','1%GDP','10%',      '1pp',     '1pp'};
-VARS = {'yhat_au','ln_Q','s_gap','dln_c','pi_au'};
+% {var, display scale} per the two-class units doctrine (classify_scale.m): FRACTION-class
+% quantities x100, PERCENT-class nominals (inflation/rates) x1. FIX 2026-06-22: pi_au is
+% PERCENT-class -> x1, NOT x100 (the old blanket *100 reported -0.29pp CPI as "-29%").
+VARS = {'yhat_au',100; 'ln_Q',100; 's_gap',100; 'dln_c',100; 'pi_au',1};
 
 fprintf('\n############ P0.1 non-monetary re-baseline | config: %s ############\n', flags);
 fprintf('%-9s %-7s', 'shock','scale');
-for k=1:numel(VARS), fprintf('%18s', VARS{k}); end; fprintf('\n');
+for k=1:size(VARS,1), fprintf('%18s', VARS{k,1}); end; fprintf('\n');
 for si=1:numel(SH)
     sh = SH{si}; j = sidx(sh);
     if isempty(j), fprintf('%-9s  (not in model)\n', sh); continue; end
@@ -57,8 +64,8 @@ for si=1:numel(SH)
     end
     sc = REF(si)/stdv(j);                          % 1-std series -> reference-size shock
     fprintf('%-9s %-7s', sh, LBL{si});
-    for vi=1:numel(VARS)
-        v = VARS{vi};
+    for vi=1:size(VARS,1)
+        v = VARS{vi,1}; dispsc = VARS{vi,2};   % dispsc = 100 (fraction-class) or 1 (percent-class)
         if use_irfs
             fn=[v '_' sh];
             if isfield(oo_.irfs,fn), series=oo_.irfs.(fn); else, series=[]; end
@@ -68,7 +75,7 @@ for si=1:numel(SH)
         if isempty(series), fprintf('%18s','--');
         else
             [~,q]=max(abs(series)); pk=series(q);
-            fprintf('  %+8.2f%%@%-3d', pk*sc*100, q);   % SCALED-to-reference peak, %
+            fprintf('  %+8.2f%%@%-3d', pk*sc*dispsc, q);   % SCALED-to-reference peak, % (class-correct units)
         end
     end
     fprintf('\n');
