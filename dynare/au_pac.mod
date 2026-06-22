@@ -2777,31 +2777,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au;   // B2 trending offset (LT_P)
 
 	[blockname='',name='pi_c']
-	// Consumption deflator — V3 MECHANICAL IDENTITY (2026-06-21): core consumer-price inflation IS the
-	// domestic-VA + import price composite, contemporaneously (the ECB-MC/FR-BDF HICP build p* = (1-ω)·py + ω·pm,
-	// wp1044 §3.6.1 Eq 51 in its degenerate full-pass-through form). REPLACES the slow estimated ECM
-	// (b_ECM_pc=0.089, half-life ~8q) that left consumer prices anchored and muted the monetary->CPI response
-	// (research/MONETARY_PRICE_IRF_COMPARISON). LEVEL-2 domestic leg (2026-06-21): consumption-weighted blend of
-	// the non-mining-MARKET VA inflation (pQ_level_nm diff) and the non-market-PUBLIC price (pi_g), weights from
-	// the ABS I-O CORE-HFCE concordance (w_c_nm_core/w_c_nmk_core) — replaces the VA-weighted ex-mining aggregate
-	// piQ_dom (which mis-weighted by VA share + double-counted dwelling vs the separate CPI rent leg). Import leg =
-	// pi_m_ne (non-energy imports; energy is a separate CPI component), weight omega_pc=0.2162 (ABS I-O HFCE import
-	// content). SS-exact: market-inf = pi_g = pi_m_ne = pi_ss_au => pi_c = pi_ss_au. RETIRED (now unused): rho_pc,
-	// alpha_pc, beta_pc_m, gamma_oil, b_ECM_pc.
-@#if REGIME == 1
-	// MCE-compatible deflator (2026-06-22 regression fix; bisected to b9655bc). The production V3 identity
-	// (@#else) loads the CURRENT non-mining VA price pQ_level_nm at (1-omega_pc)*w_c_nm_core ~= 0.665; under
-	// full MCE pQ_level_nm carries a forward PAC jumper (pac_expectation_pac_pQ_nm), so that large
-	// contemporaneous price-price loop makes the full-MCE decision rule degenerate (NaN SS/eig). For REGIME=1
-	// only, use the pre-b9655bc ECM deflator -- known-good under MCE (its sole contemporaneous VA coupling is
-	// alpha_pc=0.0006, negligible; pi_c(-1) and the p_C_star_level(-1) ECM are predetermined). Production
-	// (REGIME 0/2) keeps the V3 mechanical identity byte-identical. NOTE: MCE then uses a different (slow-ECM)
-	// consumer-price block than production -- a disclosed regime caveat; output-gap transmission is ~insensitive.
-	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ_dom + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
-@#else
-	pi_c =  (1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g)
-	      + omega_pc * pi_m_ne + alpha_GST * tau_GST_gap + eps_pc;
-@#endif
+	// Consumer deflator — UNIFIED FR-BDF Eq-80 ECM (2026-06-22): core consumer-price inflation = the V3
+	// fast-pass-through composite (contemporaneous non-mining-MARKET VA inflation pQ_level_nm-diff + the
+	// non-market-PUBLIC price pi_g, blended at the ABS I-O CORE-HFCE weights w_c_nm_core/w_c_nmk_core; + the
+	// non-energy import leg pi_m_ne at omega_pc=0.2162) PLUS a lagged price-LEVEL error-correction
+	// b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)). The level anchor (FR-BDF Eq-80 device #1) makes the
+	// contemporaneous V3 MCE-compatible: it pins the consumer-price LEVEL, so the forward VA-price PAC jumper
+	// can't leave it indeterminate under full MCE. SERVES ALL THREE REGIMES with one block — retiring the
+	// 2026-06-22 REGIME=1 regime-gate to the old slow-ECM deflator and its "MCE uses a different deflator"
+	// caveat. Production CPI preserved (the slow EC, b_ECM_pc=0.089, does NOT re-mute the ~0.665 contemporaneous
+	// pass-through: pi_au -0.097 vs the old V3's -0.098); MCE now shares the production deflator, so its CPI is
+	// un-muted and regime-consistent. SS-exact (the V3 legs sum to pi_ss_au; the EC term = 0 at SS). b9655bc had
+	// dropped the EC for fast pass-through — this restores the FR-BDF level anchor WITHOUT re-muting (best of
+	// both, and MCE-compatible). RETIRED (now unused): rho_pc, alpha_pc, beta_pc_m, gamma_oil.
+	pi_c =  (1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g) + omega_pc * pi_m_ne + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + alpha_GST * tau_GST_gap + eps_pc;
 
 	[blockname='',name='pi_ib']
 	// BI deflator (wp1044 §3.6.3) with ECM toward LR target p*_IB
