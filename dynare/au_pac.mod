@@ -913,27 +913,27 @@ a_c_PAYG = -0.1;
 // below). This is structural, not a bug: anchors are forecast-out of the gap PV (ibar/pibar pass 1:1 into pv_i only),
 // and US-side / wt_H states are terminal/disconnected nodes for the consumption real-side target. The explicit zeros
 // are emitted by build_pv_var/regen_hpac so the frozen policy function stays self-documenting; do not hand-prune them.
-h_pac_c_constant = -0.0000027722263375;
-h_pac_c_var_c_hat_lag_1 = 0.0589041366661075;
-h_pac_c_var_dln_pcom_lag_1 = 0.0000218686865747;
-h_pac_c_var_i_gap_lag_1 = -0.0007661644752581;
+h_pac_c_constant = -0.0000028622360388;
+h_pac_c_var_c_hat_lag_1 = 0.0392553022712836;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000183299010048;
+h_pac_c_var_i_gap_lag_1 = -0.0005936648000028;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000008606253210;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0006862041145760;
-h_pac_c_var_pi_m_lag_1 = -0.0000026172593833;
+h_pac_c_var_piQ_lag_1 = 0.0000007935056119;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0005267339109041;
+h_pac_c_var_pi_m_lag_1 = -0.0000021642286750;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000061921962023;
+h_pac_c_var_pibar_au_lag_1 = 0.0000059503007252;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0330146168011832;
-h_pac_c_var_u_gap_lag_1 = -0.0061596035050438;
+h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0257301124415751;
+h_pac_c_var_u_gap_lag_1 = -0.0061173499856379;
 // c_hat doesn't load on wt_H_real_gap (=0); b_HtM enters ln_c_level directly
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.0338389873836143;
-h_pac_c_var_yhat_nm_lag_1 = 0.0045547201020000;
-h_pac_c_var_q_m_gap_lag_1 = 0.0008118750934883;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0007923178168231;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011500330460171;
-h_pac_c_var_yhat_us_lag_1 = 0.0020290703447814;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.0265352229857318;
+h_pac_c_var_yhat_nm_lag_1 = 0.0042767612678397;
+h_pac_c_var_q_m_gap_lag_1 = 0.0007526956852709;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0006996362149905;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011926835896073;
+h_pac_c_var_yhat_us_lag_1 = 0.0022498356304570;
 a_ib_CIT = -0.011;
 a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 a_rKB_uc = 60.0;    // W1+W2: business user-cost-gap loading; CALIBRATED (sweep, W2-active) so the combined HYBRID 100bp-eps_i trough lands ~-0.33% (modestly deeper than the -0.3032% pre-baseline, within the documented -0.32/-0.35 band). Value-add: investment now responds to credit spreads / US term premium (W6) / cash-rate (W2) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat 1.086956 across the grid.
@@ -3601,7 +3601,7 @@ b1_pQ       = 0.3039;   // piQ lag
 b2_pQ       = -0.0760;  // yhat_au contemp (AU wrong-signed, insig)
 
 // --- Consumption PAC (L2 OLS, wp1044 Eq 35, N=103, R2=0.81) ---
-b0_c        = 0.2307;   // ECM speed on c*-c
+b0_c        = 0.1816;   // ECM speed on c*-c (t=2.56). DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (was 0.2307 off the FRED proxy), per ABS-for-AU-data sourcing policy; c_star re-anchored to the ABS trend. -> h_pac_c regenerated.
 b1_c        = 0.0100;   // Δc lag (hit clamp)
 b2_c        = -0.71;    // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in equation).
                         // Calibration at FR-BDF anchor (-1.07); live regressor is i_gap LEVEL.

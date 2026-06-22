@@ -40,20 +40,36 @@ base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 
 % LHS
-% ✓ DATA-AUDIT 2026-06-22 (GDP-F3): ASSESSED — LEFT ON FRED (deliberate, data-justified). ext.au_consumption is the
-%   FRED proxy NAEXKP02AUQ189S (SA), which goes STALE at 2023Q3. The production-grade series is ABS 5206 HH FCE A2304081W
-%   (col 87). They are the SAME concept: their quarterly growth correlates **0.9963** (mean|Δ|=0.057pp over 1993Q1-2023Q3).
-%   So re-pointing would change b0_c negligibly while requiring (a) a level-rebase of the L2 c_star ECM target (c_star is on
-%   the FRED scale) and (b) a full h_pac_c belief regen that perturbs the headline monetary IRF (consumption is 55% of GDP)
-%   — i.e. change-for-change's-sake for no data improvement. NOT re-pointed. (Contrast: the HOUSING block WAS re-pointed —
-%   there the old FRED series was a SYNTHETIC 30% split carrying total-investment growth, materially != measured dwelling.)
-ext_dates = datetime(ext.date);
-ext_c = align_q(ext.au_consumption, ext_dates, L2.dates);
-dln_c = [NaN; diff(log(ext_c))] * 100;
+% ✓ DATA-AUDIT 2026-06-22 (GDP-F3): SWITCHED TO ABS. Sourcing policy = ABS for all AU data, FRED only for EXTERNAL
+%   (foreign) series. AU household consumption now reads ABS 5206 HH FCE A2304081W (abs_5206_vol.csv col 87, SA-guarded),
+%   replacing the FRED proxy NAEXKP02AUQ189S (stale at 2023Q3). The two are the same concept (growth corr 0.9963), so the
+%   GROWTH/dynamics that identify the coefficients are ~unchanged; the gain is the authoritative AU source + a few fresher
+%   quarters. The L2 c_star ECM target is anchored to the FRED consumption trend (prepare_l2_data.m:296-312), so it is
+%   RECONSTRUCTED below on the ABS trend (same Eq-33 form, alpha's re-fit on the ABS cyclical deviation) — keeping the ECM
+%   (c_star - log_c) level-consistent on the ABS path, with NO FRED residue. Changing b0_c -> aux_consumption.mod synced +
+%   h_pac_c regenerated + BK re-verified.
+addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
+[yq_c, v_c] = load_abs_csv_col(fullfile(projectdir,'data','abs_rba','abs_5206_vol.csv'), 87);   % A2304081W HH FCE, asserts SA
+abs_c = nan(numel(L2.dates),1);
+lk = year(L2.dates)*4 + quarter(L2.dates);
+for ii=1:numel(L2.dates), m=find(yq_c==lk(ii),1); if ~isempty(m), abs_c(ii)=v_c(m); end; end
+lc          = log(abs_c);
+dln_c       = [NaN; diff(lc)] * 100;                % AU consumption growth from ABS (pp)
+log_c_pp    = lc * 100;                             % consumption level (pp)
+ext_c       = abs_c;                                % retained for any downstream reference
 
-% c level (pp) and c_star (already pp from l2 data layer)
-log_c_pp = log(ext_c) * 100;
-c_star = L2.c_star;
+% c_star (Eq 33 LR target) RECONSTRUCTED ON THE ABS TREND so the ECM (c_star - log_c) is level-consistent on the ABS
+% path (the prepare_l2_data L2.c_star is anchored to the FRED consumption trend — mixing it with ABS log_c would inject
+% a spurious cumulative FRED-vs-ABS level drift into the ECM). Mirrors prepare_l2_data.m:296-312 exactly, but on ABS:
+%   c* = HP-trend(log c)·100 + alpha_0 + alpha_1·real_rate_gap , with (alpha_0,alpha_1) re-fit on the ABS cyclical dev.
+lc_trend      = hp_trend_local(lc, 1600);
+real_rate_gap = L2.r_LH - (L2.i_au_trend - L2.pi_au_trend * 4);   % = (i10y-4pi) - (ibar-4pibar), per prepare_l2_data:303
+y_33          = (lc - lc_trend) * 100;                            % ABS cyclical deviation (pp)
+v33           = ~any(isnan([y_33, real_rate_gap]), 2);
+X33           = [ones(sum(v33),1), real_rate_gap(v33)];
+b33           = (X33' * X33) \ (X33' * y_33(v33));
+c_star        = lc_trend * 100 + b33(1) + b33(2) * real_rate_gap; % ABS-anchored LR target
+fprintf('Eq33 on ABS: alpha_0=%.4f alpha_1=%.4f (prepare_l2_data FRED: %.4f, %.4f)\n', b33(1), b33(2), L2.alpha_0_eq33, L2.alpha_1_eq33);
 
 % ECM term: c*_{t-1} - c_{t-1}
 ecm_lag = lag1(c_star - log_c_pp);
