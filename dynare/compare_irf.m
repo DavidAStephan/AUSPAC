@@ -14,6 +14,14 @@ VARS   = {'yhat_au','dln_c','dln_n','s_gap','pi_au'};
 H = 200;
 
 use_irfs = isfield(oo_,'irfs') && ~isempty(fieldnames(oo_.irfs));
+% GUARD (2026-06-22): T=-(J0\Jm1) DROPS the lead block (g1 cols 2n+1:3n) -> exact ONLY for a backward
+% model (maximum_lead==0). For a forward regime whose decision rule failed to solve (oo_.irfs empty /
+% ghx empty|NaN) this fallback silently zeroes the forward jumpers and emits a MYOPIC IRF posing as
+% model-consistent (the regime_irf_MCE.csv bug). Refuse it -- run check_bk.m to diagnose BK/SS.
+if M_.maximum_lead > 0 && ~use_irfs
+    has_ghx = isfield(oo_,'dr') && isfield(oo_.dr,'ghx') && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:)));
+    error('%s: forward regime (maximum_lead=%d) has NO valid forward solution (oo_.irfs empty, ghx finite=%d). Refusing the lead-dropping backward T/R fallback. Run check_bk.m to diagnose BK/SS.', mfilename, M_.maximum_lead, has_ghx);
+end
 if ~use_irfs
     % backward REGIME=0: build transition at ss=0 and propagate
     ss = zeros(n,1);
