@@ -311,7 +311,7 @@ a \textbf{HYBRID} regime (REGIME=2, the default of the BK gate) in which
 only the financial-market jumpers (the rate, UIP and real-long-rate
 present values) are forward-looking while the real side and the PAC
 adjustment stay VAR (\(n_{\mathrm{exp}}=3\),
-\(\max|\mathrm{eig}|=1.086979\)). An early diagnosis held that full MCE
+\(\max|\mathrm{eig}|=1.086982\)). An early diagnosis held that full MCE
 was \emph{intrinsically catastrophic} on a trending-target core (the
 forward-UIP present value collapsing the exchange-rate gap by
 \(\approx 99\%\) for a 100bp shock); that diagnosis is \textbf{retired}.
@@ -323,15 +323,17 @@ explicit, overly powerful real-rate Euler channel in consumption
 jumper is normalised to a discounted \emph{average} rate gap and the
 real-rate channel demoted, full MCE is \textbf{bounded, determinate, and
 gate-passing}. Under the new wealth/income consumption arc (below) the
-forward regimes no longer dampen below VAR: a 100bp tightening yields an
-output-gap trough of \(-0.2718\%\) under VAR, \(-0.3988\%\) under full
-MCE and \(-0.4278\%\) under HYBRID --- the forward financial jumpers now
-\emph{amplify} real-side transmission rather than damp it, reversing the
-earlier ``MCE-PAC dampens below VAR'' reading. The production model
-\textbf{stays VAR} --- the ECB-BASE-recognisable documented default ---
-with the bounded full-MCE and HYBRID results sitting alongside it. The
-fourth structural generation, and the largest new content of this draft,
-is a \textbf{wealth/income → consumption arc} that gives the consumption
+regime ordering is non-monotonic --- a 100bp tightening yields an
+output-gap trough of \(-0.329\%\) under VAR, \(-0.295\%\) under full MCE
+and \(-0.482\%\) under HYBRID: the forward financial-market jumpers
+\emph{amplify} transmission (HYBRID is the deepest, where only they are
+forward), while full MCE's additional real-side forward-smoothing
+offsets that amplification, leaving full MCE marginally shallower than
+the backward VAR. The production model \textbf{stays VAR} --- the
+ECB-BASE-recognisable documented default --- with the bounded full-MCE
+and HYBRID results sitting alongside it. The fourth structural
+generation, and the largest new content of this draft, is a
+\textbf{wealth/income → consumption arc} that gives the consumption
 block the full ECB-MC household income-and-wealth structure in gap
 space. Consumption now error-corrects toward an I(1) cointegrating
 target that carries wealth and permanent-income terms in ECB-MC
@@ -376,37 +378,38 @@ native first-class nominal expenditure aggregates
 balance) are carried as a report-only overlay ahead of a separate
 nominal-\(P\cdot Q\) migration. Under the production VAR regime, a 100
 basis point cash-rate tightening now produces a real-GDP (\(\ln Q\))
-trough of \(-0.27\%\) and an output-gap trough of \(-0.2718\%\), both at
-quarter 8 --- deeper and earlier than the prior draft's
+trough of \(-0.324\%\) and an output-gap trough of \(-0.329\%\), at
+quarters 7--8 --- deeper and earlier than the prior draft's
 \(-0.35\%\)/\(-0.081\%\) (quarter 40 / quarter 4), the wealth/income
-consumption arc and the \(b_{3,x}\) export fix having de-muted and
-pulled forward the real-side transmission --- a deliberately
-\emph{dimensionally honest} transmission at the conservative end of the
-RBA model suite, with the AUD appreciating \(-0.38\%\) at quarter 2, a
-near-flat CPI response of \(-0.011\) \%/q (the flat Australian Phillips
-curve), a negligible 10-year-yield move, and full long-run money
-neutrality: the cyclical and inflation variables revert to \(\approx 0\)
-by quarter 200, and the real \emph{levels} revert more slowly (to
-\(\approx 0\) by quarter 1000--2000) with no permanent hysteresis. The
-cure that delivered this profile --- replacing the free demand
-accumulator with a stationary output-gap AR, together with three
-sectoral-mapping corrections --- also brings the model's responses to
-demand, fiscal, foreign-demand, cost-push, commodity and term-premium
-shocks to production grade, passing the full non-monetary stability gate
-(10 of 10). The production model is purely backward with a bounded
-linearised transition (\(\max|\mathrm{eig}(T)| = 1.0\): unit roots for
-the I(1) levels, no explosive mode; \(\max|\text{steady state}| = 0\)).
-Because the production model runs in deviation/gap form --- trending
-I(1) levels are carried alongside as bit-identical reporting companions,
-and the native trending-target solve is deferred behind an upstream
-Dynare 7.0 preprocessor limitation rather than an intrinsic
-Blanchard--Kahn property --- its balanced-growth \textbf{levels steady
-state} is reconstructed offline as a set of great ratios (expenditure
-shares, the five-way GVA partition, capital and employment closures),
-with one disclosed calibration wedge --- the gross value-added capital
-share (\(\alpha_k = 0.45\)) and the net accumulation share (\(0.232\))
-that reconciles the two capital--output closures differ by \(94\%\) ---
-and two further disclosed divergences from ECB-BASE (an omitted
+consumption arc, the \(b_{3,x}\) export fix, and the 2026-06-22 ABS-data
+housing/consumption re-estimations having de-muted and pulled forward
+the real-side transmission --- a deliberately \emph{dimensionally
+honest} transmission in the central-to-lower part of the RBA model
+suite, with the AUD appreciating \(-0.55\%\) at quarter 5, a near-flat
+CPI response of \(-0.024\) \%/q (the flat Australian Phillips curve), a
+small 10-year-yield move, and full long-run money neutrality: the
+cyclical and inflation variables revert to \(\approx 0\) by quarter 200,
+and the real \emph{levels} revert more slowly (to \(\approx 0\) by
+quarter 1000--2000) with no permanent hysteresis. The cure that
+delivered this profile --- replacing the free demand accumulator with a
+stationary output-gap AR, together with three sectoral-mapping
+corrections --- also brings the model's responses to demand, fiscal,
+foreign-demand, cost-push, commodity and term-premium shocks to
+production grade, passing the full non-monetary stability gate (10 of
+10). The production model is purely backward with a bounded linearised
+transition (\(\max|\mathrm{eig}(T)| = 1.0\): unit roots for the I(1)
+levels, no explosive mode; \(\max|\text{steady state}| = 0\)). Because
+the production model runs in deviation/gap form --- trending I(1) levels
+are carried alongside as bit-identical reporting companions, and the
+native trending-target solve is deferred behind an upstream Dynare 7.0
+preprocessor limitation rather than an intrinsic Blanchard--Kahn
+property --- its balanced-growth \textbf{levels steady state} is
+reconstructed offline as a set of great ratios (expenditure shares, the
+five-way GVA partition, capital and employment closures), with one
+disclosed calibration wedge --- the gross value-added capital share
+(\(\alpha_k = 0.45\)) and the net accumulation share (\(0.232\)) that
+reconciles the two capital--output closures differ by \(94\%\) --- and
+two further disclosed divergences from ECB-BASE (an omitted
 self-employed sector and the offline level reconstruction). The current
 draft also documents a post-rebuild upgrade pass (2026-06): an
 \textbf{industry-blocks upgrade} --- a resource-fiscal revenue
@@ -539,32 +542,35 @@ early diagnosis held full model-consistent expectations to be
 design (ECB WP 2965, Adjemian, Bokan, Darracq Pariès, Müller and Zimic
 2024) --- an un-normalised forward-UIP cumulant and an explicit
 real-rate Euler channel --- drove the blow-up, and removing both makes
-full MCE \textbf{bounded and gate-passing} (\(\hat y^{au}\,-0.40\%\),
-\(s^{gap}\approx-2.5\%\), not \(-99\%\)). Contrary to the earlier
-reading, the forward regimes are now \emph{deeper} than the VAR rather
-than shallower: the financial-market jumpers amplify the monetary
-response (HYBRID \(\hat y^{au}\,-0.43\%\), full MCE \(-0.40\%\), versus
-VAR \(-0.27\%\)). The production model is nonetheless kept on the
-\textbf{VAR} regime --- the ECB-BASE documented default --- with the
-bounded full-MCE and hybrid results presented alongside it. The rebuild
-also yields a genuine balanced-growth \textbf{levels steady state},
-computed offline as a set of great ratios because the production model
-runs in deviation form, with the native trending-target solve deferred
-behind an upstream Dynare 7.0 preprocessor limitation rather than an
-intrinsic Blanchard--Kahn property (§7.1, §7.6). Monetary transmission
-is correspondingly re-stated: the VAR trending-\texttt{dl} model is a
-moderate propagator with a distinctive slow, domestic-demand-driven
-profile --- an output-gap trough of \(-0.272\%\) at Q8 (real GDP
-\(-0.270\%\) at Q8, exchange-rate gap \(-0.383\%\) at Q2), money-neutral
-with the gap and levels reverting over the long horizon (§7.2, §9.6). A
-path-B re-specification (a stationary output-gap AR replacing the free
-demand accumulator) together with three sectoral-mapping fixes brings
-the demand, fiscal, foreign-demand, cost-push, commodity and
-term-premium responses to production grade, passing the full
-non-monetary stability gate. We disclose the divergences this generation
-leaves open --- an omitted self-employed sector, a \(94\%\)
-gross-versus-net capital-share wedge, and the offline (rather than
-in-model) levels reconstruction --- in §7.5.
+full MCE \textbf{bounded and gate-passing} (\(\hat y^{au}\,-0.30\%\),
+\(s^{gap}\approx-2.5\%\), not \(-99\%\)). The regime ordering is
+non-monotonic --- MCE \(\lesssim\) VAR \(<\) HYBRID (HYBRID
+\(\hat y^{au}\,-0.48\%\), full MCE \(-0.30\%\), versus VAR \(-0.33\%\)):
+the financial-market jumpers amplify the monetary response (deepest in
+HYBRID, where only they are forward), while full MCE's additional
+real-side forward-smoothing offsets that amplification, leaving full MCE
+marginally shallower than the backward VAR. The production model is
+nonetheless kept on the \textbf{VAR} regime --- the ECB-BASE documented
+default --- with the bounded full-MCE and hybrid results presented
+alongside it. The rebuild also yields a genuine balanced-growth
+\textbf{levels steady state}, computed offline as a set of great ratios
+because the production model runs in deviation form, with the native
+trending-target solve deferred behind an upstream Dynare 7.0
+preprocessor limitation rather than an intrinsic Blanchard--Kahn
+property (§7.1, §7.6). Monetary transmission is correspondingly
+re-stated: the VAR trending-\texttt{dl} model is a moderate propagator
+with a distinctive slow, domestic-demand-driven profile --- an
+output-gap trough of \(-0.329\%\) at Q8 (real GDP \(-0.324\%\) at Q7,
+exchange-rate gap \(-0.550\%\) at Q5), money-neutral with the gap and
+levels reverting over the long horizon (§7.2, §9.6). A path-B
+re-specification (a stationary output-gap AR replacing the free demand
+accumulator) together with three sectoral-mapping fixes brings the
+demand, fiscal, foreign-demand, cost-push, commodity and term-premium
+responses to production grade, passing the full non-monetary stability
+gate. We disclose the divergences this generation leaves open --- an
+omitted self-employed sector, a \(94\%\) gross-versus-net capital-share
+wedge, and the offline (rather than in-model) levels reconstruction ---
+in §7.5.
 
 The fourth generation, and the change this draft foregrounds, is a
 \textbf{wealth- and income-driven consumption arc} that ports the ECB-MC
@@ -600,20 +606,21 @@ Australian data at \(-0.36\), is reset to its wp1044 theory value
 depreciation that \emph{lowered} exports, and a commodity boom that
 \emph{contracted} GDP) and had inflated the net-foreign-asset response
 to a monetary shock four- to five-fold. The fix de-mutes monetary
-transmission (production trough \(-0.257\to-0.272\%\), hybrid
-\(-0.30\to-0.43\%\)) and restores the expected commodity and
-depreciation signs. A small competitiveness stabiliser --- net foreign
-assets feeding back to the exchange rate (the ECB \texttt{DE\_NFAN}
-loop, calibrated at \(0.002\)) --- is added, while the converse
-net-foreign-asset\(\to\)consumption channel is left switched off (it is
-rejected on Australian data and would break gap reversion). The draft
-also exposes \textbf{native nominal aggregates} (\(\ln Y^{N}\),
-\(\ln C^{N}\), \(\ln I_{B}^{N}\), \(\ln I_{H}^{N}\), \(\ln G^{N}\),
-\(\ln X^{N}\), \(\ln M^{N}\) and the nominal trade balance) as a
-first-class report-only overlay, ahead of the separate
-nominal-\(P\cdot Q\) migration; trending I(1) levels are carried
-alongside the stationary gaps as bit-identical \texttt{dd}-conversion
-infrastructure (§9.6).
+transmission (it started the de-muting that the subsequent ABS-data
+re-estimations completed; production trough \(-0.257\to-0.329\%\),
+hybrid \(-0.30\to-0.48\%\) across the full 2026-06 generation) and
+restores the expected commodity and depreciation signs. A small
+competitiveness stabiliser --- net foreign assets feeding back to the
+exchange rate (the ECB \texttt{DE\_NFAN} loop, calibrated at \(0.002\))
+--- is added, while the converse net-foreign-asset\(\to\)consumption
+channel is left switched off (it is rejected on Australian data and
+would break gap reversion). The draft also exposes \textbf{native
+nominal aggregates} (\(\ln Y^{N}\), \(\ln C^{N}\), \(\ln I_{B}^{N}\),
+\(\ln I_{H}^{N}\), \(\ln G^{N}\), \(\ln X^{N}\), \(\ln M^{N}\) and the
+nominal trade balance) as a first-class report-only overlay, ahead of
+the separate nominal-\(P\cdot Q\) migration; trending I(1) levels are
+carried alongside the stationary gaps as bit-identical
+\texttt{dd}-conversion infrastructure (§9.6).
 
 These generations sit on top of a post-rebuild \textbf{industry-blocks
 upgrade and dimensional-honesty pass} (2026-06; §9.6): a three-tier
@@ -699,7 +706,7 @@ industry-blocks draft (259 / 69 / 479, a \(-0.081\%\) trough) are all
 consumption arc, and the export/FX fixes documented here, which together
 yield \textbf{373 declared endogenous variables, 80 exogenous shocks,
 and 553 parameters}, and a production monetary output-gap trough of
-\(-0.272\%\).
+\(-0.329\%\).
 
 \subsubsection{Software and
 implementation}\label{software-and-implementation}
@@ -965,7 +972,7 @@ Status
 \textbf{Full MCE} (REGIME=1) & model-consistent & model-consistent & 5 &
 1.087 & \texttt{check\_bk.m} & \textbf{bounded / gate-passing} after the
 D1/D2 fixes \\
-\textbf{HYBRID} (REGIME=2) & VAR & model-consistent & 3 & 1.086979 &
+\textbf{HYBRID} (REGIME=2) & VAR & model-consistent & 3 & 1.086982 &
 \texttt{check\_bk.m} & usable \textbf{financial-forward} option
 (\(n_{\text{exp}}{=}n_{\text{fwd}}{=}3\)) \\
 \end{longtable}
@@ -998,7 +1005,7 @@ makes full MCE \textbf{bounded and gate-passing} ---
 three financial-market PVs (\(pv_i\), \(pv_{i,uip}\), \(pv_{r,lh,gap}\))
 are forward-looking jumpers, while the real-side income/unemployment PVs
 and the PAC blocks stay VAR. It passes \texttt{check\_bk.m} with
-\(n_{\text{exp}}=n_{\text{fwd}}=3\) and \(\max|\mathrm{eig}|=1.086979\).
+\(n_{\text{exp}}=n_{\text{fwd}}=3\) and \(\max|\mathrm{eig}|=1.086982\).
 The production VAR's stability is gated not by a Blanchard--Kahn rank
 count (there are no forward variables) but by a bounded linearised
 transition (\(\max|\mathrm{eig}(T)|\le1\)) together with an
@@ -1794,7 +1801,7 @@ per-object \texttt{PVMODE\_*} modes are \emph{derived} from
   \textbf{REGIME=2 --- HYBRID (financial-markets-only forward).} Only
   the financial jumpers \(pv_i\), \(pv_{i,uip}\), \(pv_{r,lh,gap}\) are
   forward; the real side and the PAC blocks stay VAR (\(n_{exp}=\)
-  \texttt{nfwd} \(=3\), \(\max|\mathrm{eig}|=1.086979\)). Gate:
+  \texttt{nfwd} \(=3\), \(\max|\mathrm{eig}|=1.086982\)). Gate:
   \texttt{check\_bk.m} (the default gate). This is the usable forward
   regime for AU monetary transmission.
 \end{itemize}
@@ -4505,7 +4512,7 @@ trending-\texttt{dl} investment block error-correcting toward a trending
 capital target while reading the persistent policy rate (§7.2.2); the
 levels revert to ≈ 0 over the long horizon (−0.17 @Q200; §7.1.2). These
 investment-component peaks sit underneath the de-muted aggregate output
-response (the production output gap now troughs at \textbf{−0.2718\%
+response (the production output gap now troughs at \textbf{−0.329\%
 @Q8}, deepened from the prior draft's −0.081\% by the
 wealth/income→consumption arc and the \texttt{b3\_x} export-sign fix;
 §7.2). Business investment's responses to commodity, government-spending
@@ -4889,22 +4896,23 @@ IRFs}\label{housing-investment-in-the-models-irfs}
 
 Under the headline \textbf{100bp monetary tightening} in the production
 VAR (REGIME=0; scale ×2.26, H = 200), housing investment \(\ln IH\)
-troughs at \textbf{−0.82\% @Q5}, with the growth rate \(\Delta \ln ih\)
-peaking at \textbf{−0.29\% @Q3}; both revert toward ≈ 0 over the long
-horizon (\(\ln IH\) level −0.21 @Q200; §7.1.2). These component peaks
-sit beneath the de-muted aggregate output-gap trough of
-\textbf{−0.2718\% @Q8} (§7.2) --- the housing block is unchanged by the
-wealth/income→consumption arc that deepened that aggregate. Earlier
-drafts quoted housing-investment troughs of \(-29\%\) in the level and
-\(-7.4\%\) in the growth rate; those magnitudes rode the two housing
-cross-class seams (the \(dln\_ph\) rate forcing's missing \(/100\) and
-the \(a_{ih,i}\) target seam) and were removed by the 2026-06
-dimensional-honesty pass (§9.6) --- post-fix, house prices themselves
-trough \(\approx-0.6\%\) per 100bp (\({\approx}-4\%\) cumulative at
-400bp, the RBA evidence range). Housing remains an early-moving,
-rate-sensitive component --- its trough (Q3--Q5) leads business
-investment (Q6, level Q15) --- reflecting variable-rate mortgage
-transmission through the target, the E-SAT auxiliary, and the
+troughs at \textbf{−1.18\% @Q8}, with the growth rate \(\Delta \ln ih\)
+peaking at \textbf{−0.31\% @Q4}; both revert toward ≈ 0 over the long
+horizon (\(\ln IH\) level −0.43 @Q81; §7.1.2). These component peaks sit
+beneath the de-muted aggregate output-gap trough of \textbf{−0.329\%
+@Q8} (§7.2) --- the housing block's own deepening (the 2026-06-22
+re-estimation onto measured ABS dwelling investment lowered \(b^{ih}_0\)
+from 0.60 to 0.32, slowing dwelling adjustment) contributes to that
+aggregate. Earlier drafts quoted housing-investment troughs of \(-29\%\)
+in the level and \(-7.4\%\) in the growth rate; those magnitudes rode
+the two housing cross-class seams (the \(dln\_ph\) rate forcing's
+missing \(/100\) and the \(a_{ih,i}\) target seam) and were removed by
+the 2026-06 dimensional-honesty pass (§9.6) --- post-fix, house prices
+themselves trough \(\approx-0.6\%\) per 100bp (\({\approx}-4\%\)
+cumulative at 400bp, the RBA evidence range). Housing remains an
+early-moving, rate-sensitive component --- its trough (Q3--Q5) leads
+business investment (Q6, level Q15) --- reflecting variable-rate
+mortgage transmission through the target, the E-SAT auxiliary, and the
 now-cash-anchored mortgage rate (§4.10.5). These figures are regenerated
 from the live production model (Dynare 7.0-arm64 / MATLAB R2026a; purely
 backward, \(\max|\mathrm{eig}(T)| = 1.0\)).
@@ -5289,7 +5297,7 @@ stationary ECM target \emph{differences}} --- never as a jumper, a gap,
 or a belief-VAR regressor --- so the Blanchard--Kahn count is left
 unchanged in \emph{every} regime (production VAR
 \(\max|\text{eig}(T)|=1.0\), purely backward; HYBRID \(n_{exp}=3\),
-\(\max|\text{eig}|=1.086979\); full MCE \(n_{exp}=5\),
+\(\max|\text{eig}|=1.086982\); full MCE \(n_{exp}=5\),
 \(\max|\text{eig}|=1.087\)). This is the FR-BDF level-cointegration
 architecture mapped onto a gap model, and it is the foundation on which
 the four ECMs below are built.
@@ -6819,7 +6827,7 @@ architecture without adding any explosive root: in the production VAR
 regime the transition stays purely backward
 (\textbf{max\textbar eig(T)\textbar{} = 1.0}), and under the forward
 HYBRID regime the decision rule solves with
-\textbf{max\textbar eig\textbar{} = 1.086979} and the Blanchard--Kahn
+\textbf{max\textbar eig\textbar{} = 1.086982} and the Blanchard--Kahn
 count exactly matched (\(n_{exp} = n_{fwd} = 3\) jumpers), unchanged
 from the pre-port model.
 
@@ -8779,11 +8787,11 @@ model is first-order, an off-SS initial state is equivalent to a sum of
 impulses, so the convergence paths are read directly from the
 long-horizon IRFs. The trending-\texttt{dl} VAR converges: under the
 100bp monetary shock the \emph{output gap} reverts within the
-conventional window (\(\hat{y}^{au}\) troughs at \(-0.272\%\) @Q8 and is
-back through zero by \({\sim}\)Q26, reaching \(+0.053\%\) at Q81 before
+conventional window (\(\hat{y}^{au}\) troughs at \(-0.329\%\) @Q8 and is
+back through zero by \({\sim}\)Q26, reaching \(+0.059\%\) at Q81 before
 settling), while the \emph{real level} completes its reversion only over
-a few hundred quarters (\(\ln Q\) troughs at \(-0.270\%\) @Q8 and is
-still reverting at \(-0.242\%\) at Q81 \(\to \approx 0\) over several
+a few hundred quarters (\(\ln Q\) troughs at \(-0.324\%\) @Q7 and is
+still reverting at \(-0.222\%\) at Q81 \(\to \approx 0\) over several
 hundred further quarters; potential output \(\ln QN\) reverts
 identically --- the corrected \((\delta+g)\) PIM loading speeds the
 capital reversion relative to earlier drafts). Crucially there is
@@ -8804,12 +8812,14 @@ linearly, here by \(0.25/\sigma_{\varepsilon^i}\approx 2.26\)
 (\texttt{gen\_var\_irfs.m}, \texttt{regime\_irf\_VAR.csv}). The headline
 is a \textbf{moderate} contraction at the conservative-to-central part
 of the Australian model suite (§7.2.3): the trending-\texttt{dl} VAR
-troughs at \(\ln Q\,-0.270\%\) and output gap \(-0.272\%\) at Q8 ---
+troughs at \(\ln Q\,-0.324\%\) and output gap \(-0.329\%\) at Q7--Q8 ---
 well inside the band bracketed by the retired stationary-gap hybrid's
 \(-0.12\%\) and the resonant pre-cure free-accumulator VAR's \(-2.35\%\)
 that the path-B cure removed (§2.1). (Numbers throughout §7 are
-regenerated from the post-upgrade model --- 2026-06-19: the
-wealth/income\(\to\)consumption arc (the OCOR wealth-anchored target
+regenerated from the post-upgrade model --- 2026-06-22 (ABS-data
+re-estimations of the housing and consumption blocks; the inventory
+stock-EC, import Trend-fix and saving-share fixes) on top of 2026-06-19:
+the wealth/income\(\to\)consumption arc (the OCOR wealth-anchored target
 plus the three income sources and the SFC saving\(\to\)wealth loop,
 §4.5), the corrected export-vs-FX response \(b^x_3=+0.10\) (§5.4), the
 FR-BDF-anchored consumption rate channel, the corrected PIM capital
@@ -8821,7 +8831,7 @@ and pulled forward} the real-side response: the new wealth/income
 consumption arc gives the household block a genuine cyclical channel,
 and the export-vs-FX fix removed a wrong-signed leg that had been partly
 cancelling the contraction; together they deepened the gap trough to
-\(-0.272\%\) and moved it from Q4/Q40 to Q8. The non-mining gap remains
+\(-0.329\%\) and moved it from Q4/Q40 to Q8. The non-mining gap remains
 a stationary AR(\(\rho_{ynm}=0.30\)) gap rather than a free accumulator,
 so it integrates the \emph{persistent} live policy rate that the
 backward PAC beliefs read each quarter without the runaway amplification
@@ -8880,24 +8890,24 @@ Q81 level
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Real GDP (\(\ln Q\))} & \textbf{−0.270\%} (trough) & Q8 & −0.242
+\textbf{Real GDP (\(\ln Q\))} & \textbf{−0.324\%} (trough) & Q7 & −0.222
 (to 0 over several hundred q) \\
-Output gap (\(\hat{y}^{au}\)) & \textbf{−0.272\%} (trough) & Q8 &
-+0.053 \\
+Output gap (\(\hat{y}^{au}\)) & \textbf{−0.329\%} (trough) & Q8 &
++0.059 \\
 Policy rate (\(i^{au}\)) & +0.2500 \%/q & Q1 & --- \\
-CPI inflation (\(\pi^{au}\)) & \textbf{−0.0111 \%/q} & Q9 & +0.000 \\
-VA-price inflation (\(\pi^Q\)) & −0.0840 (ann pp) & Q4 & --- \\
-Wage inflation (\(\pi^w\)) & −0.0501 \%/q & Q7 & --- \\
-Consumption growth (\(\Delta\ln C\)) & −0.164\% & Q2 & --- \\
-Business-inv. growth (\(\Delta\ln I^B\)) & −0.450\% & Q6 & --- \\
-Housing-inv. growth (\(\Delta\ln I^H\)) & −0.290\% & Q3 & --- \\
-Employment growth (\(\Delta\ln N\)) & −0.080\% & Q2 & --- \\
-Exchange rate (\(s^{gap}\)) & \textbf{−0.383\%} & Q2 & +0.000 \\
-10Y yield & \textbf{−0.0160 \%/q} & Q16 & +0.000 \\
-\emph{Rate-sensitive level accumulators (see note)} & & & \\
-Employment level (\(\ln N\)) & −0.654\% & Q40 & −0.185 \\
-Business-inv. level (\(\ln I^B\)) & −3.613\% & Q15 & −0.173 \\
-Housing-inv. level (\(\ln I^H\)) & −0.825\% & Q5 & −0.209 \\
+CPI inflation (\(\pi^{au}\)) & \textbf{−0.0244 \%/q} & Q4 & +0.000 \\
+VA-price inflation (\(\pi^Q\)) & −0.1279 (ann pp) & Q4 & --- \\
+Wage inflation (\(\pi^w\)) & −0.0728 \%/q & Q4 & --- \\
+Consumption growth (\(\Delta\ln C\)) & −0.160\% & Q2 & --- \\
+Business-inv. growth (\(\Delta\ln I^B\)) & −0.298\% & Q5 & --- \\
+Housing-inv. growth (\(\Delta\ln I^H\)) & −0.305\% & Q4 & --- \\
+Employment growth (\(\Delta\ln N\)) & −0.073\% & Q2 & --- \\
+Exchange rate (\(s^{gap}\)) & \textbf{−0.550\%} & Q5 & +0.000 \\
+10Y yield & \textbf{−0.0181 \%/q} & Q16 & +0.000 \\
+\emph{Rate-sensitive level accumulators (re-pinned 2026-06-22)} & & & \\
+Employment level (\(\ln N\)) & −0.496\% & Q6 & −0.324 \\
+Business-inv. level (\(\ln I^B\)) & −3.697\% & Q10 & −0.899 \\
+Housing-inv. level (\(\ln I^H\)) & −1.184\% & Q8 & −0.430 \\
 \end{longtable}
 }
 
@@ -8913,16 +8923,16 @@ export-fix regen and are carried forward pending a fresh re-pin; the
 aggregate GDP response is the de-muted \(-0.27\%\).
 
 \textbf{Headline result.} A 100bp monetary tightening produces a
-real-GDP (\(\ln Q\)) trough of \textbf{−0.270\% @Q8} and an output-gap
-trough of \textbf{−0.272\% @Q8}, with the AUD appreciating
-\(s^{gap}\,-0.383\%\) @Q2, a near-flat CPI (\(\pi^{au}\)) response of
-\textbf{−0.0111 \%/q @Q9} (the AU flat Phillips, §3.3), and a small
-10-year-yield move of \(-0.016\) \%/q. This is the de-muted profile:
+real-GDP (\(\ln Q\)) trough of \textbf{−0.324\% @Q7} and an output-gap
+trough of \textbf{−0.329\% @Q8}, with the AUD appreciating
+\(s^{gap}\,-0.550\%\) @Q5, a near-flat CPI (\(\pi^{au}\)) response of
+\textbf{−0.0244 \%/q @Q4} (the AU flat Phillips, §3.3), and a small
+10-year-yield move of \(-0.018\) \%/q. This is the de-muted profile:
 relative to the prior draft's \(-0.35\%\)@Q40 / \(-0.081\%\)@Q4, the gap
 trough is now roughly \(3\times\) deeper and four quarters earlier, and
-the \(\ln Q\) level and the gap now trough \emph{together} at Q8 rather
-than the level lagging the gap by tens of quarters. Two structural
-changes drive the de-muting. First, the
+the \(\ln Q\) level and the gap now trough \emph{together} at Q7--Q8
+rather than the level lagging the gap by tens of quarters. Two
+structural changes drive the de-muting. First, the
 \textbf{wealth/income\(\to\)consumption arc} (§4.5) gives the household
 block a genuine cyclical channel: a tightening lowers the
 property-income gap and the financial-wealth stock (via
@@ -8964,7 +8974,7 @@ beliefs read the persistent policy-rate gap through the stationary
 AR(\(\rho_{ynm}=0.30\)) output gap.
 
 \textbf{(i) Term structure and WACC.} The 10Y yield barely moves ---
-\textbf{−0.0160 \%/q at its Q16 trough}, against the \(+25\)bp
+\textbf{−0.0181 \%/q at its Q16 trough}, against the \(+25\)bp
 (\(+0.25\) \%/q) cash-rate impulse --- because the term-structure
 present value \(pv_i\) is now a frozen VAR expansion rather than a
 forward jumper, so the yield internalises the expected mean-reverting
@@ -8981,7 +8991,7 @@ the AU-estimated leverage accelerator
 user cost lowers the desired capital stock through the
 \textbf{non-mining} CES first-order condition (\(\sigma_{nm}=0.545\),
 the DFD-deflated estimate; §4.2). Business-investment growth troughs at
-\textbf{−0.45\% @Q6} and the level \(\ln I^B\) at −3.61\% @Q15, because
+\textbf{−0.30\% @Q5} and the level \(\ln I^B\) at −3.70\% @Q10, because
 the investment block error-corrects toward a \emph{trending} capital
 target while reading a persistent rate. Only the non-mining leg carries
 cost-of-capital structure; the mining leg is rate-insensitive
@@ -9016,7 +9026,7 @@ new term is the \textbf{D2 competitiveness stabiliser}
 \(\to\) FX \(\to\) exports \(\to\) NFA loop, small and calibrated): a
 rise in net foreign assets appreciates the AUD, closing the external
 loop. With the forward-NPV amplification removed, the AUD response is
-\textbf{small}: \(s^{gap}\) troughs at \textbf{−0.383\% @Q2}. The
+\textbf{modest}: \(s^{gap}\) troughs at \textbf{−0.550\% @Q5}. The
 exchange rate is therefore a \emph{minor} contributor to the monetary
 response under the production VAR than under the forward-looking hybrid;
 the moderate aggregate response comes from the rate-sensitive
@@ -9029,7 +9039,7 @@ of \(-0.361\), §4.8.1), so the appreciation reduces exports rather than
 --- as in the bugged vintage --- raising them.
 
 \textbf{(v) The consumption channel --- now wealth- and
-income-anchored.} Consumption growth troughs at \textbf{−0.164\% @Q2}.
+income-anchored.} Consumption growth troughs at \textbf{−0.160\% @Q2}.
 The consumption block has been substantially restructured into the
 ECB-MC household income+wealth form (§4.5). The \textbf{direct real-rate
 Euler channel is demoted} (\(\alpha_{c,r}=0\), the D1 fix; it was
@@ -9056,13 +9066,13 @@ t\(=-2.56\)), the property-income and labour-income gaps weaken, and the
 saving constraint feeds back through the SFC loop
 (\(s_H^{gap}\to fwstock^{gap}\), §4.5), so the consumption contraction
 is deeper and more cyclical than the old FR-BDF-real-rate-only response
---- this is the main de-muting channel behind the new \(-0.272\%\) gap
+--- this is the main de-muting channel behind the new \(-0.329\%\) gap
 trough. The simulated consumption volatility remains near the data
 (sim/data std ratio \(1.71\) at the honest commodity input variance,
 \texttt{check\_moments.m}).
 
 \textbf{(vi) Wage--price spiral.} Wage inflation troughs at
-\textbf{−0.0501 \%/q @Q7}, driven by the CPI-passthrough channel
+\textbf{−0.0728 \%/q @Q4}, driven by the CPI-passthrough channel
 \(\gamma_w\,\pi^c\) (\(\gamma_w=0.866\); the wage Phillips, §3.3) on a
 now data-driven slack slope (\(\kappa_w=34.32\), the ×100 units fix on
 the significant OLS estimate \(0.3432\), t\(=-2.96\), §4.9); VA-price
@@ -9101,8 +9111,8 @@ increase}\label{table-7.2.3-au-pac-vs-rba-model-suite-100bp-cash-rate-increase}
 
 Peak GDP / output-gap and inflation responses. Mulqueeney et al.~(2025)
 report year-ended inflation effects in percentage points; AU-PAC's
-quarterly CPI peak (\(\pi^{au}=-0.0111\) \%/q @Q9) is near-flat,
-converting to a year-ended equivalent of \(\approx -0.04\) pp --- at the
+quarterly CPI peak (\(\pi^{au}=-0.0244\) \%/q @Q4) is near-flat,
+converting to a year-ended equivalent of \(\approx -0.10\) pp --- at the
 low end of the suite, reflecting the AU flat Phillips. AU-PAC values
 from \texttt{gen\_var\_irfs.m} / \texttt{regime\_irf\_VAR.csv}
 (post-upgrade: wealth/income consumption arc, export-vs-FX fix,
@@ -9133,7 +9143,7 @@ MARTIN (semi-structural) & −0.45 to −0.50\% & Q4 & −0.10 to −0.15 \\
 DINGO (DSGE) & −0.60 to −0.75\% & Q5--7 & −0.20 \\
 Murphy (external) & −0.30\% & Q4 & −0.40 to −0.50 \\
 \textbf{AU-PAC (production VAR trending-\texttt{dl}, this paper)} &
-\textbf{−0.27\%} & \textbf{Q8} & \textbf{−0.04} \\
+\textbf{−0.32\%} & \textbf{Q8} & \textbf{−0.10} \\
 \end{longtable}
 }
 
@@ -9141,17 +9151,17 @@ The model sits in the \emph{central-to-lower} part of the RBA suite.
 Where the stationary-gap hybrid sat at the \emph{bottom} (a \(-0.115\%\)
 trough, the smallest response), and the pre-cure free-accumulator VAR
 over-shot the \emph{top} (a resonant \(-2.35\%\) that the path-B cure
-removed), the production VAR trending-\texttt{dl} model's \(-0.27\%\)
-real-GDP trough sits just below Murphy (\(-0.30\%\)) and below MARTIN
-(\(-0.45\) to \(-0.50\%\)) --- inside the suite at its lower edge, and
-the output gap now troughs \emph{together} with the level at
-\(-0.272\%\) @Q8 rather than tens of quarters behind it. The de-muting
-relative to the prior \(-0.35\%\)@Q40 / \(-0.081\%\)@Q4 profile is
-structural, from the wealth/income consumption arc (§4.5) and the
-export-vs-FX sign fix (§5.4): both gave the real side genuine cyclical
-exposure that the earlier draft's seam-fixed channels had muted, and
-both pulled the trough forward to the suite's conventional Q4--Q8
-window. Three observations frame it:
+removed), the production VAR trending-\texttt{dl} model's \(-0.324\%\)
+real-GDP trough now sits just past Murphy (\(-0.30\%\)) and above MARTIN
+(\(-0.45\) to \(-0.50\%\)) --- solidly inside the suite (mid-to-lower),
+and the output gap troughs \emph{together} with the level at
+\(-0.329\%\) @Q7--Q8 rather than tens of quarters behind it. The
+de-muting relative to the prior \(-0.35\%\)@Q40 / \(-0.081\%\)@Q4
+profile is structural, from the wealth/income consumption arc (§4.5) and
+the export-vs-FX sign fix (§5.4): both gave the real side genuine
+cyclical exposure that the earlier draft's seam-fixed channels had
+muted, and both pulled the trough forward to the suite's conventional
+Q4--Q8 window. Three observations frame it:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -9223,15 +9233,25 @@ verdicts are \textbf{overturned} here. The early diagnosis held that on
 a trending-\texttt{dl} core full MCE was \emph{intrinsically
 catastrophic} (\(s^{gap}\approx-99\%\)): that is retired --- after two
 ECB-(RE)BASE-diagnosed fixes (D1/D2, below) full MCE is \textbf{bounded,
-determinate and gate-passing}. And the prior draft's claim that forward
-expectations \emph{dampen} the monetary response below VAR is also
-\textbf{reversed}: under the 2026-06-19 wealth/income consumption arc,
-both forward regimes are now \textbf{deeper} than the VAR --- full MCE
-\(\hat y^{au}\,-0.399\%\) and HYBRID \(-0.428\%\) against the VAR's
-\(-0.272\%\) --- so the financial-market jumpers (the UIP/rate present
-values pricing the full expected tightening path) \textbf{amplify} the
-contraction rather than smoothing it. Table 7.3.1 shows the 100bp
-monetary response under each.
+determinate and gate-passing}. And the regime ordering is \textbf{mixed,
+and sensitive to the calibration}: under the latest (2026-06-22
+ABS-data) re-estimations the VAR trough deepened to
+\(\hat y^{au}\,-0.329\%\), against which \textbf{HYBRID amplifies}
+(\(-0.482\%\)) while \textbf{full MCE is roughly neutral} (\(-0.295\%\),
+marginally shallower than the VAR). The economic reading is that the
+financial-market jumpers --- the UIP/rate present values pricing the
+full expected tightening path --- \textbf{amplify} the contraction,
+visible in pure form in HYBRID where only those jumpers are forward;
+full MCE \emph{additionally} makes the real-side present values forward,
+and that real-side forward-smoothing (agents anticipating the
+within-window reversion) offsets the financial amplification, leaving
+full MCE close to the backward VAR. So \textbf{HYBRID, not full MCE, is
+the deepest regime}. (The intermediate 2026-06-19 vintage had
+\emph{both} forward regimes deeper than VAR; the housing- and
+consumption-block ABS re-estimations since --- which deepened the VAR's
+own trough and lightened the MCE real side --- flipped full MCE back to
+the dampening side, so the ordering is now MCE \(\lesssim\) VAR \(<\)
+HYBRID.) Table 7.3.1 shows the 100bp monetary response under each.
 
 \paragraph{Table 7.3.1: 100bp monetary IRF by expectation
 regime}\label{table-7.3.1-100bp-monetary-irf-by-expectation-regime}
@@ -9256,19 +9276,19 @@ HYBRID (REGIME=2, financial-forward)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Output gap \(\hat{y}^{au}\) & \textbf{−0.272\%} @Q8 & \textbf{−0.399\%}
-@Q7 & \textbf{−0.428\%} @Q8 \\
-Real GDP \(\ln Q\) & \textbf{−0.270\%} @Q8 & \textbf{−0.397\%} @Q7 &
-\textbf{−0.430\%} @Q9 \\
-VA-price infl. \(\pi^Q\) (ann pp) & −0.0840 @Q4 & −0.1203 @Q2 & −0.0950
-@Q3 \\
-Exchange rate \(s^{gap}\) & \textbf{−0.383\%} @Q2 & \(\approx -2.5\%\) &
-\textbf{−2.613\%} @Q2 \\
-\texttt{nfa\_gdp} & (report-only) & --- & \textbf{−1.138\%} (end
-\(-0.055\%\)) \\
+Output gap \(\hat{y}^{au}\) & \textbf{−0.329\%} @Q8 & \textbf{−0.295\%}
+@Q8 & \textbf{−0.482\%} @Q8 \\
+Real GDP \(\ln Q\) & \textbf{−0.324\%} @Q7 & \textbf{−0.283\%} @Q8 &
+\textbf{−0.476\%} @Q8 \\
+VA-price infl. \(\pi^Q\) (ann pp) & −0.1279 @Q4 & −0.0302 @Q3 & −0.1486
+@Q4 \\
+Exchange rate \(s^{gap}\) & \textbf{−0.550\%} @Q5 & \(\approx -2.5\%\) &
+\textbf{−2.688\%} @Q2 \\
+\texttt{nfa\_gdp} & (report-only) & --- & \textbf{−1.167\%} (end
+\(-0.050\%\)) \\
 BK / \(n_{\exp}\) & backward; \(\max|\mathrm{eig}|=1.0\) &
 \(n_{\exp}=5\); \(\max|\mathrm{eig}|=1.087\) &
-\(n_{\exp}=n_{\text{fwd}}=3\); \(\max|\mathrm{eig}|=1.086979\) \\
+\(n_{\exp}=n_{\text{fwd}}=3\); \(\max|\mathrm{eig}|=1.086982\) \\
 Stability gate & PASS (\texttt{check\_bk\_var}) & PASS
 (\texttt{check\_bk}) & PASS (\texttt{check\_bk}) \\
 \end{longtable}
@@ -9295,30 +9315,37 @@ not indeterminacy --- and it traced to two specific divergences from the
 ECB-(RE)BASE design (ECB WP 2965; Adjemian, Bokan, Darracq Pariès,
 Müller and Zimic 2024), each addressed below in the D1/D2 subsection.
 Correcting both makes full MCE \textbf{bounded, determinate and
-gate-passing}: \(\hat y^{au}\,-0.399\%\), \(\ln Q\,-0.397\%\),
-\(\pi^Q\,-0.120\) ann pp (\(n_{\exp}=5\), \(\max|\mathrm{eig}|=1.087\)).
-The real side is no longer \emph{observationally close} to the VAR ---
-it is deeper (\(-0.399\%\) vs \(-0.272\%\)) --- because the new
-wealth/income consumption arc and the corrected export-vs-FX leg give
-the forward UIP/rate jumpers genuine real-side traction: pricing the
-full expected rate-differential path now appreciates the AUD more
-(\(s^{gap}\approx-2.5\%\)) \emph{and} subtracts from net exports with
-the correct sign. The amplifier is the forward pricing of the persistent
-tightening, not a numerical pathology.
+gate-passing}: \(\hat y^{au}\,-0.295\%\), \(\ln Q\,-0.283\%\),
+\(\pi^Q\,-0.030\) ann pp (\(n_{\exp}=5\), \(\max|\mathrm{eig}|=1.087\)).
+The real side is now \emph{roughly neutral} --- marginally
+\textbf{shallower} than the VAR (\(-0.295\%\) vs \(-0.329\%\)): pricing
+the full expected rate-differential path appreciates the AUD more
+(\(s^{gap}\approx-2.5\%\)) and subtracts from net exports with the
+correct sign (an amplification, visible in pure form in HYBRID below),
+but full MCE \emph{also} makes the real-side present values forward, and
+that real-side forward-smoothing --- agents anticipating the
+within-window reversion --- offsets the financial amplification,
+returning full MCE to within a hair of the backward VAR. (Under the
+intermediate 2026-06-19 calibration full MCE printed \(-0.399\%\),
+deeper than VAR; the 2026-06-22 housing/consumption ABS re-estimations
+deepened the VAR's own trough and lightened the MCE real side, flipping
+the ordering.) Either way the catastrophe was a magnitude pathology, not
+a property of forward expectations.
 
 \textbf{HYBRID is the usable forward regime.} Demoting everything
 \emph{except} the three financial-market present values to VAR ---
 keeping \(pv_i\), \(pv^i_{uip}\) and \(pv_{r,lh,gap}\) forward while the
 real-side spending blocks and all five PAC adjustment terms stay
 backward --- gives the HYBRID regime (REGIME=2):
-\(\hat y^{au}\,-0.428\%\) @Q8, \(\ln Q\,-0.430\%\) @Q9,
-\(s^{gap}\,-2.613\%\) @Q2, and \texttt{nfa\_gdp} \(-1.138\%\) (reverting
-to \(-0.055\%\)). It is the deepest of the three because the financial
-jumpers carry the bulk of the AU transmission (the FX and term-structure
-channels) while the real-side blocks retain their backward inertia, so
-the amplification lands without the additional forward smoothing the
-full-MCE real side would add. HYBRID is Blanchard--Kahn-determinate with
-\(n_{\exp}=n_{\text{fwd}}=3\) and \(\max|\mathrm{eig}|=1.086979\) (the
+\(\hat y^{au}\,-0.482\%\) @Q8, \(\ln Q\,-0.476\%\) @Q8,
+\(s^{gap}\,-2.688\%\) @Q2, and \texttt{nfa\_gdp} \(-1.167\%\) (reverting
+to \(-0.050\%\)). It is the \textbf{deepest of the three} precisely
+because the financial jumpers carry the bulk of the AU transmission (the
+FX and term-structure channels) while the real-side blocks retain their
+backward inertia, so the financial amplification lands \emph{without}
+the additional forward real-side smoothing that pulls full MCE back
+toward the VAR. HYBRID is Blanchard--Kahn-determinate with
+\(n_{\exp}=n_{\text{fwd}}=3\) and \(\max|\mathrm{eig}|=1.086982\) (the
 financial jumper roots), gate-passing, and is the regime
 \texttt{check\_bk.m} solves by default --- the natural forward-looking
 counterpart to the backward production VAR.
@@ -9326,18 +9353,28 @@ counterpart to the backward production VAR.
 \textbf{The verdict.} On AUSPAC's trending-\texttt{dl} core, full MCE is
 \textbf{achievable and bounded} once the two ECB-(RE)BASE divergences
 are removed, and the financial-markets-only HYBRID is the usable forward
-configuration. Both forward regimes now \textbf{amplify} the monetary
-contraction relative to the VAR (full MCE \(-0.399\%\), HYBRID
-\(-0.428\%\) vs VAR \(-0.272\%\)), reversing the prior draft's ``MCE
-dampens below VAR'' reading --- the difference traces to the
-wealth/income consumption arc and the export-vs-FX fix, which gave the
-forward financial jumpers real-side traction they previously lacked. The
-production model nonetheless \textbf{stays VAR}, byte-identically,
-because that is the ECB-BASE documented default and the recognisable
-end-state; the bounded full-MCE and the HYBRID results sit alongside it
-rather than replacing it. Model-consistent expectations thus survive in
-the paper as a \emph{family} of usable configurations: the bounded
-full-MCE benchmark and the financial-markets-only HYBRID regime.
+configuration. The regime ordering is \textbf{MCE \(\lesssim\) VAR \(<\)
+HYBRID} (full MCE \(-0.295\%\), VAR \(-0.329\%\), HYBRID \(-0.482\%\)):
+\textbf{HYBRID amplifies} the monetary contraction relative to the VAR
+while \textbf{full MCE is roughly neutral} (marginally shallower). The
+decomposition is the result: the forward financial-market jumpers
+amplify (they price the persistent expected tightening into a larger AUD
+appreciation and, via the corrected \(b^x_3\) leg, a correctly-signed
+net-export contraction) --- and in HYBRID, where \emph{only} those
+jumpers are forward, that amplification is unopposed; full MCE
+additionally makes the real-side present values forward, and the
+resulting forward-smoothing offsets the financial amplification,
+returning it to within a hair of the VAR. So forward expectations are
+neither uniformly dampening (the original draft's reading) nor uniformly
+amplifying (the 2026-06-19 reading): the \emph{channel} matters ---
+financial-jumper amplification vs real-side smoothing --- and the net
+depends on which present values are forward. The production model
+nonetheless \textbf{stays VAR}, byte-identically, because that is the
+ECB-BASE documented default and the recognisable end-state; the bounded
+full-MCE and the HYBRID results sit alongside it rather than replacing
+it. Model-consistent expectations thus survive in the paper as a
+\emph{family} of usable configurations: the bounded full-MCE benchmark
+and the financial-markets-only HYBRID regime.
 
 \paragraph{7.3.1 The two fixes that bounded full MCE (D1 and
 D2)}\label{the-two-fixes-that-bounded-full-mce-d1-and-d2}
@@ -9405,9 +9442,9 @@ making the financial-market expectations forward-looking
 \textbf{amplifies} the monetary contraction. The output gap deepens
 monotonically with the degree of forward-lookingness ---
 
-\paragraph{Table 7.3.2: Forward-expectation amplification --- 100bp
-monetary IRF (peaks,
-\%)}\label{table-7.3.2-forward-expectation-amplification-100bp-monetary-irf-peaks}
+\paragraph{Table 7.3.2: Monetary IRF by expectation regime (100bp,
+peaks,
+\%)}\label{table-7.3.2-monetary-irf-by-expectation-regime-100bp-peaks}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -9429,30 +9466,32 @@ REGIME=2 HYBRID
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Output gap \(\hat y^{au}\) & \textbf{−0.272} @Q8 & \textbf{−0.399} @Q7 &
-\textbf{−0.428} @Q8 \\
-Real GDP \(\ln Q\) & \textbf{−0.270} @Q8 & \textbf{−0.397} @Q7 &
-\textbf{−0.430} @Q9 \\
-VA-price infl. \(\pi^Q\) (ann pp) & −0.0840 @Q4 & −0.1203 @Q2 & −0.0950
-@Q3 \\
+Output gap \(\hat y^{au}\) & \textbf{−0.329} @Q8 & \textbf{−0.295} @Q8 &
+\textbf{−0.482} @Q8 \\
+Real GDP \(\ln Q\) & \textbf{−0.324} @Q7 & \textbf{−0.283} @Q8 &
+\textbf{−0.476} @Q8 \\
+VA-price infl. \(\pi^Q\) (ann pp) & −0.1279 @Q4 & −0.0302 @Q3 & −0.1486
+@Q4 \\
 \end{longtable}
 }
 
---- so the output gap goes \(-0.272\to-0.399\to-0.428\) as expectations
-move from backward (VAR) to fully forward (full MCE) to
-financial-markets-forward (HYBRID). The amplification locus is the
-financial-market jumpers (the UIP/rate present values), which now price
-the persistent expected tightening into a larger AUD appreciation and,
-via the corrected \(b^x_3\) leg, a correctly-signed net-export
-contraction; the wealth/income consumption arc then transmits the deeper
-FX/demand contraction into the household block. This reverses the
-ECB-(RE)BASE ``PAC adjustment dampens'' reading that held in pre-arc
-drafts: with the consumption block no longer running a powerful forward
-real-rate Euler term (the D1 demotion) and instead carrying cyclical
-wealth/income exposure, the dominant forward channel is FX
-amplification, not adjustment-cost smoothing. (Values from
-\texttt{regime\_irf\_\{VAR,MCE,HYBRID\}.csv}, 2026-06-19; the HYBRID
-column is the live REGIME=2, replacing the retired MCE-PAC column.)
+--- so the output gap is \textbf{non-monotonic in the degree of
+forwardness}: \(-0.295\) (full MCE) \(\lesssim -0.329\) (VAR)
+\(< -0.482\) (HYBRID). The amplification locus is the financial-market
+jumpers (the UIP/rate present values), which price the persistent
+expected tightening into a larger AUD appreciation and, via the
+corrected \(b^x_3\) leg, a correctly-signed net-export contraction; in
+HYBRID, where \emph{only} those jumpers are forward, that amplification
+is unopposed and gives the deepest trough. Full MCE additionally makes
+the \emph{real-side} present values forward, and the resulting
+forward-smoothing (agents anticipating the within-window reversion)
+offsets the financial amplification, leaving full MCE marginally
+\emph{shallower} than the backward VAR. So the dominant forward channel
+is FX amplification (it deepens HYBRID), but full-MCE real-side
+smoothing nearly cancels it --- neither the uniform dampening of the
+original draft nor the uniform amplification of the 2026-06-19 reading.
+(Values from \texttt{regime\_irf\_\{VAR,MCE,HYBRID\}.csv}, 2026-06-22;
+the HYBRID column is the live REGIME=2.)
 
 \textbf{Path B (deferred future work).} A fully native PAC adjustment
 --- Dynare's \texttt{pac\_expectation} with \texttt{pac\_target\_info}
@@ -9548,7 +9587,7 @@ domestic-content aggregate. This resolves the §0.P3.7 ``FX→CPI
 near-complete, and what is low is the domestic-content share that
 insulates the consumer basket. With the consumer channel restored to
 0.15, the 100bp monetary CPI response is the small but correctly-signed
-−0.0111 \%/q of §7.2.
+−0.0244 \%/q of §7.2.
 
 A caveat carried honestly from the estimation (manifest §3.1, Open Issue
 2): the four new ECM \emph{speeds} and \emph{short-run} pass-throughs
@@ -9648,14 +9687,14 @@ divergences remain, and we disclose them rather than paper over them.
 
 \textbf{1. A moderate, lower-edge, domestic-demand-and-wealth-driven
 monetary trough.} The production VAR's monetary trough
-(\(\ln Q\,-0.270\%\), output gap \(-0.272\%\), both @Q8) sits in the
+(\(\ln Q\,-0.324\%\) @Q7, output gap \(-0.329\%\) @Q8) sits in the
 \emph{central-to-lower} part of the RBA model suite (§7.2.3) --- between
 Murphy and MARTIN on depth. What is distinctive is the
-\emph{composition}: the FX channel is small (\(s^{gap}\,-0.38\%\),
+\emph{composition}: the FX channel is modest (\(s^{gap}\,-0.55\%\),
 against the 25--67\% FX contribution MARTIN/DINGO report), the household
 response now runs through a genuinely cyclical wealth/income channel
 (§4.5) rather than a powerful intertemporal-substitution Euler term, and
-the inflation response is near-flat (\(\pi^{au}\,{\sim}-0.011\%\)/q, the
+the inflation response is near-flat (\(\pi^{au}\,{\sim}-0.024\%\)/q, the
 AU flat Phillips). The trough timing (Q8) is now within the suite's
 conventional Q4--Q8 window, no longer the late (\(\sim\)Q40) outlier of
 the prior draft --- the wealth/income consumption arc pulled it forward.
@@ -9729,35 +9768,39 @@ properties}\label{summary-of-model-properties}
 The IRFs above establish the properties of the production VAR
 trending-\texttt{dl} model. (1) \textbf{Monetary transmission is
 moderate, central-timing, and money-neutral}: a 100bp tightening troughs
-at \(\ln Q\,-0.270\%\) and output gap \(-0.272\%\) together at Q8 (the
-wealth/income consumption arc of §4.5 plus the corrected export-vs-FX
-leg of §5.4 de-muted and pulled forward the prior \(-0.35\%\)@Q40 /
-\(-0.081\%\)@Q4 profile), with the AUD appreciating \(-0.38\%\) @Q2, a
-near-flat CPI response (\(-0.011\%\)/q, the AU flat Phillips), a small
-10-year-yield move (\(-0.016\%\)/q), and the output gap reverting within
-the window and the real level over several hundred quarters --- a
-lower-edge member of the RBA suite (§7.2.3) with a distinctive small-FX,
-wealth/income-driven, low-pass-through profile. (2) \textbf{All six
-shocks are production-grade}: the full non-monetary gate passes 10/10
-after the path-B cure and the three sectoral-mapping fixes, so the
-government, commodity, foreign-demand, cost-push and term-premium
-responses are presented results, not diagnostics (§7.5). (3) \textbf{The
+at \(\ln Q\,-0.324\%\) and output gap \(-0.329\%\) together at Q7--Q8
+(the wealth/income consumption arc of §4.5 plus the corrected
+export-vs-FX leg of §5.4, and the 2026-06-22 ABS-data
+housing/consumption re-estimations, de-muted and pulled forward the
+prior \(-0.35\%\)@Q40 / \(-0.081\%\)@Q4 profile), with the AUD
+appreciating \(-0.55\%\) @Q5, a near-flat CPI response (\(-0.024\%\)/q,
+the AU flat Phillips), a small 10-year-yield move (\(-0.018\%\)/q), and
+the output gap reverting within the window and the real level over
+several hundred quarters --- a lower-edge member of the RBA suite
+(§7.2.3) with a distinctive small-FX, wealth/income-driven,
+low-pass-through profile. (2) \textbf{All six shocks are
+production-grade}: the full non-monetary gate passes 10/10 after the
+path-B cure and the three sectoral-mapping fixes, so the government,
+commodity, foreign-demand, cost-push and term-premium responses are
+presented results, not diagnostics (§7.5). (3) \textbf{The
 expectation-regime comparison is itself a result}: the live taxonomy is
 three regimes (VAR / full MCE / HYBRID), full MCE is \emph{bounded and
-gate-passing} after two ECB-(RE)BASE-diagnosed fixes (D1/D2), and under
-the wealth/income arc both forward regimes \emph{amplify} the monetary
-response above VAR (full MCE \(-0.399\%\), HYBRID \(-0.428\%\) vs VAR
-\(-0.272\%\)) --- reversing the prior draft's ``MCE dampens below VAR''
-reading; the production model nonetheless stays VAR, the ECB-BASE
-default (§7.3). (4) \textbf{The CPI channel is restored and
-exchange-rate pass-through is permanent, real-neutral, and asymmetric}
-(border 0.57--0.81, consumer 0.15, VA 0.025; §7.4) --- the
-\emph{monetary} FX channel is small (\(-0.38\%\)). (5) \textbf{The model
-carries an explicit balanced-growth levels steady state} as offline
-great ratios over the five-way GVA partition (§7.1.1), with the
-capital-share wedge and the offline-levels divergence from ECB-BASE
-disclosed in §7.6. Every magnitude traces to the live model under its
-production VAR default and to a committed artifact.
+gate-passing} after two ECB-(RE)BASE-diagnosed fixes (D1/D2), and the
+regime ordering is \textbf{MCE \(\lesssim\) VAR \(<\) HYBRID} (full MCE
+\(-0.295\%\), VAR \(-0.329\%\), HYBRID \(-0.482\%\)): HYBRID's
+financial-market jumpers amplify the response, while full MCE's
+\emph{additional} real-side forward-smoothing offsets that
+amplification, leaving full MCE marginally shallower than the backward
+VAR; the production model nonetheless stays VAR, the ECB-BASE default
+(§7.3). (4) \textbf{The CPI channel is restored and exchange-rate
+pass-through is permanent, real-neutral, and asymmetric} (border
+0.57--0.81, consumer 0.15, VA 0.025; §7.4) --- the \emph{monetary} FX
+channel is modest (\(-0.55\%\)). (5) \textbf{The model carries an
+explicit balanced-growth levels steady state} as offline great ratios
+over the five-way GVA partition (§7.1.1), with the capital-share wedge
+and the offline-levels divergence from ECB-BASE disclosed in §7.6. Every
+magnitude traces to the live model under its production VAR default and
+to a committed artifact.
 
 \subsection{8. Conclusion}\label{conclusion}
 
@@ -9826,7 +9869,7 @@ default, purely backward, \(\max|\mathrm{eig}(T)|=1.0\)), \textbf{1 =
 full-MCE} (all present-value objects forward), and \textbf{2 = HYBRID}
 (financial-markets-only forward: the \(i\), UIP and long-rate jumpers,
 with the real side and PAC blocks left on the VAR companion;
-\(n_{exp}=3\), \(\max|\mathrm{eig}|=1.086979\)). Their comparison is a
+\(n_{exp}=3\), \(\max|\mathrm{eig}|=1.086982\)). Their comparison is a
 result in itself --- and one that \emph{overturns} an earlier verdict.
 An early diagnosis held full model-consistent expectations to be
 intrinsically catastrophic (\(s^{gap}\approx-99\%\)); that framing is
@@ -9835,18 +9878,21 @@ ECB-(RE)BASE design (ECB WP 2965) --- an un-normalised forward-UIP
 cumulant (D2) and an explicit real-rate Euler channel in consumption
 (D1, \(\alpha_{c,r}\) since demoted to 0). Removing both renders
 \textbf{full MCE bounded, determinate and gate-passing}
-(\(\hat y^{au}\,-0.399\%\) at Q7, \(s^{gap}\approx-2.5\%\)), reproducing
+(\(\hat y^{au}\,-0.295\%\) at Q8, \(s^{gap}\approx-2.5\%\)), reproducing
 ECB-(RE)BASE's ``no obvious one-directional change'' on switching
 backward \(\to\) forward. The HYBRID regime --- the usable forward
 configuration --- is similarly bounded and gate-passing
-(\(\hat y^{au}\,-0.428\%\) at Q8). The key reversal under the new
-wealth/income consumption arc is that the \textbf{forward financial
-jumpers now \emph{deepen} the monetary response relative to the VAR
-rather than dampening it} (HYBRID \(-0.428\%\) and full-MCE \(-0.399\%\)
-versus VAR \(-0.272\%\)): the earlier ``MCE-PAC dampens below VAR''
-signature no longer holds, because the forward-looking jumpers steepen
-the FX and rate channels that feed the restructured consumption block.
-The production model nonetheless stays the \textbf{VAR} regime,
+(\(\hat y^{au}\,-0.482\%\) at Q8). The expectation comparison gives a
+\textbf{non-monotonic} ordering, MCE \(\lesssim\) VAR \(<\) HYBRID
+(HYBRID \(-0.482\%\), full MCE \(-0.295\%\), VAR \(-0.329\%\)): the
+forward financial-market jumpers \textbf{amplify} the response through
+the FX/rate channels --- unopposed in HYBRID, which is the deepest ---
+while full MCE \emph{additionally} makes the real side forward, and that
+real-side forward-smoothing offsets the financial amplification, leaving
+full MCE marginally \emph{shallower} than the backward VAR. So forward
+expectations amplify through the financial channel but smooth through
+the real side; the net depends on which present values are forward. The
+production model nonetheless stays the \textbf{VAR} regime,
 byte-identically --- the ECB-BASE documented default --- with the
 bounded full-MCE and HYBRID results sitting alongside it.
 
@@ -10691,7 +10737,7 @@ expectation taxonomy from four compile-time configurations to exactly
 (REGIME=1, \emph{bounded} and gate-passing --- the earlier ``full MCE is
 intrinsically catastrophic / \(-99\%\)'' framing is retired), and HYBRID
 (REGIME=2, financial-markets-only forward jumpers; \(n_{exp}=3\),
-max\(|\)eig\(|=1.086979\)).
+max\(|\)eig\(|=1.086982\)).
 
 \textbf{New transmission content.} The resource-fiscal channel (the
 estimated CIT windfall \(\chi=0.24\), \(t=3.8\), finally wired, plus a
@@ -10781,7 +10827,7 @@ anchor) \(\to −0.12\%\) (house-price rate forcing) \(\to −0.081\%\)
 (housing investment target) on the output gap; the subsequent
 wealth/income consumption arc and the \(b^{sr}_x\) export correction
 (§9.3) then \emph{de-muted} the real-side transmission, deepening the
-production-VAR trough to its current \(−0.2718\%\) at Q8 and pulling it
+production-VAR trough to its current \(−0.329\%\) at Q8 and pulling it
 earlier. The same pass replaced the commodity-boom headline: the old
 double-lobed profile (\(−1.0\%\) early dip, \(+0.9\%\) capacity lobe)
 was substantially a \(\times100\) export/import leak artifact, and the
@@ -12145,7 +12191,7 @@ VAR) has \texttt{max\textbar{}eig(T)\textbar{}\ =\ 1.000000} (unit roots
 but no explosive root), and the two forward configurations
 (\texttt{-DREGIME=1} full-MCE, \texttt{-DREGIME=2} HYBRID
 financial-markets-only forward) are both bounded with
-\texttt{max\textbar{}eig\textbar{}\ =\ 1.086979\ ≤\ 1.088167}. The
+\texttt{max\textbar{}eig\textbar{}\ =\ 1.086982\ ≤\ 1.088167}. The
 wealth/income→consumption arc added since the prior draft introduces six
 new household gap states --- labour, transfer and property income gaps
 (\texttt{wt\_H\_real\_gap}, \texttt{tr\_H\_real\_gap},
@@ -12365,16 +12411,16 @@ end-window level (Q81)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{ln\_Q} & −0.2696\% & Q8 & −0.242 (still reverting; →0 over
+\texttt{ln\_Q} & −0.324\% & Q7 & −0.222 (still reverting; →0 over
 several hundred q) \\
-\texttt{yhat\_au} & −0.2718\% & Q8 & +0.053 (gap overshoots slightly +,
+\texttt{yhat\_au} & −0.329\% & Q8 & +0.059 (gap overshoots slightly +,
 →0) \\
-\texttt{dln\_c} & −0.1644\% & Q2 & →0 \\
+\texttt{dln\_c} & −0.160\% & Q2 & →0 \\
 \texttt{i\_au} & +0.25\%/q & Q1 & →0 (the 100bp impulse) \\
-\texttt{pi\_au} & −0.0111\%/q & Q9 & +0.000 \\
-\texttt{pi\_w} & −0.0501\%/q & Q7 & +0.000 \\
-\texttt{i\_10y} & −0.0160\%/q & Q16 & +0.000 \\
-\texttt{s\_gap} & −0.3832\% & Q2 & +0.000 \\
+\texttt{pi\_au} & −0.0244\%/q & Q4 & +0.000 \\
+\texttt{pi\_w} & −0.0728\%/q & Q4 & +0.000 \\
+\texttt{i\_10y} & −0.0181\%/q & Q16 & +0.000 \\
+\texttt{s\_gap} & −0.550\% & Q5 & +0.000 \\
 \end{longtable}
 }
 
@@ -12383,11 +12429,11 @@ Under the trending-\texttt{dl} model the \emph{cyclical} and
 (\(\hat{y}^{au}\) overshoots to \(+0.053\%\) @Q81 on its way to zero,
 \(\pi^{au}\,+0.000\), \(s^{gap}\,+0.000\)), while the \emph{real GDP
 level} completes reversion only over a multi-hundred-quarter horizon
-(\(\ln Q\) is still at \(-0.242\%\) @Q81 and reverts to \(\approx 0\)
+(\(\ln Q\) is still at \(-0.222\%\) @Q81 and reverts to \(\approx 0\)
 over several hundred quarters; §7.1.2). The cumulated-delta argument
 above guarantees there is no \emph{permanent} level shift --- money
-neutrality holds in levels, just slowly. (The trough is now at Q8 and
-roughly \(-0.27\%\) rather than the prior draft's \(-0.08\%\) @Q4 /
+neutrality holds in levels, just slowly. (The trough is now at Q7--Q8
+and roughly \(-0.33\%\) rather than the prior draft's \(-0.08\%\) @Q4 /
 \(-0.35\%\) @Q40; the de-muting follows the \texttt{b3\_x}
 export-elasticity correction \(-0.361\to+0.10\) and the wealth/income
 consumption arc --- neither of which touches the neutrality property,
@@ -13358,8 +13404,8 @@ transmission are themselves sharply identified: the non-mining-market
 CES substitution elasticity \texttt{sigma\_nm\ =\ 0.545} (\(t = 12.9\))
 and the wage-Phillips slope \texttt{kappa\_w\ =\ 34.32} (the ×100-units
 restatement of the significant OLS slope 0.3432, \(t = -2.96\)) are both
-well determined, so the de-muted monetary IRF (production −0.2718\%
-peak) does not rest on weakly-identified slopes.
+well determined, so the de-muted monetary IRF (production −0.329\% peak)
+does not rest on weakly-identified slopes.
 
 \emph{Figure F.1: Posterior densities (blue) from the earlier MCMC
 layer, with posterior mean (red dashed) and posterior mode (green
@@ -13921,7 +13967,7 @@ per-object overrides; the old ``O2'' label was retired):
   (the \texttt{pv\_i} / \texttt{pv\_i\_uip} / \texttt{pv\_r\_lh\_gap}
   jumpers), with the real side and the PAC blocks left backward-VAR;
   \texttt{n\_exp\ ==\ nfwd\ =\ 3},
-  \texttt{max\textbar{}eig\textbar{}\ =\ 1.086979}.
+  \texttt{max\textbar{}eig\textbar{}\ =\ 1.086982}.
 \end{itemize}
 
 \texttt{check\_bk.m} now defaults to \texttt{-DREGIME=2}. The O2 and
@@ -14060,23 +14106,35 @@ The production-regime stability is unchanged
 (\texttt{max\textbar{}eig(T)\textbar{}\ =\ 1.000000}, purely backward).
 
 The production-regime monetary IRF was re-pinned from a fresh compile
-(\texttt{regime\_irf\_VAR.csv}, \texttt{gen\_var\_irfs.m}, and the BK
-reports, 2026-06-19): a 100 bp \texttt{eps\_i} tightening now troughs at
-\textbf{ŷᵃᵘ = −0.2718\% @ Q8} and \textbf{ln Q = −0.2696\% @ Q8} (with
-\texttt{s\_gap\ =\ −0.3832\%\ @\ Q2}, unchanged), superseding the prior
-draft's −0.081\% gap @ Q4 / −0.346\% ln Q @ Q40. The wealth/income
-consumption arc and the \texttt{b3\_x} export fix together de-mute the
-real-side transmission and pull the trough early. The corresponding
-forward regimes are \textbf{full-MCE −0.398793\% @ Q7} and
-\textbf{HYBRID −0.427754\% @ Q8} (\texttt{s\_gap\ ≈\ −2.61\%\ @\ Q2},
-\texttt{nfa\_gdp} peak −1.14\%). This reverses the earlier §7.3
-narrative: the forward MCE/HYBRID regimes are now \emph{deeper} than the
-backward VAR (−0.43\% vs −0.27\%), so the old ``MCE-PAC dampens below
-VAR'' claim no longer holds --- the forward financial jumpers amplify,
-not dampen. The non-monetary signs are likewise now correct: a 10\%
-commodity boom is expansionary (ŷᵃᵘ +0.23\% @ Q4, slow capacity cycle
-peaking ≈ +0.27\% @ Q21, with \texttt{s\_gap\ −5.47\%\ @\ Q4}) rather
-than contractionary.
+(\texttt{regime\_irf\_VAR.csv},
+\texttt{gen\_var\_irfs.m}/\texttt{gen\_paper\_irfs.m}, and the BK
+reports), most recently \textbf{2026-06-22} after the ABS-data
+housing/consumption re-estimations (the inventory stock-EC, import
+Trend-fix and saving-share fixes): a 100 bp \texttt{eps\_i} tightening
+now troughs at \textbf{ŷᵃᵘ = −0.329\% @ Q8} and \textbf{ln Q = −0.324\%
+@ Q7} (with \texttt{s\_gap\ =\ −0.550\%\ @\ Q5}), superseding the
+2026-06-19 vintage (ŷᵃᵘ −0.2718\% / ln Q −0.2696\%, s\_gap −0.3832\%)
+and the prior draft's −0.081\% gap @ Q4 / −0.346\% ln Q @ Q40. The
+wealth/income consumption arc, the \texttt{b3\_x} export fix, and the
+ABS re-estimations together de-mute the real-side transmission and pull
+the trough early. The corresponding forward regimes are \textbf{full-MCE
+−0.295\% @ Q8} and \textbf{HYBRID −0.482\% @ Q8}
+(\texttt{s\_gap\ ≈\ −2.69\%\ @\ Q2}, \texttt{nfa\_gdp} peak −1.17\%).
+The ordering is now \textbf{MCE ≲ VAR \textless{} HYBRID}: HYBRID's
+financial-market jumpers amplify (−0.48\%, deepest), while full MCE's
+\emph{additional} real-side forward-smoothing offsets the amplification,
+leaving it marginally shallower than the backward VAR (−0.30\% vs
+−0.33\%) --- so the forward channel is amplifying through finance but
+smoothing through the real side, neither the original ``MCE dampens''
+nor the 2026-06-19 ``both forward amplify'' reading. (The 2026-06-19
+vintage had full-MCE −0.398793\% and HYBRID −0.427754\%, both deeper
+than VAR; the VAR-deepening and MCE-lightening re-estimations since
+flipped full MCE back across the VAR.) A \texttt{gen\_paper\_irfs.m}
+units fix (the percent-class rate/inflation rows were spuriously ×100)
+accompanied this re-pin. The non-monetary signs are likewise now
+correct: a 10\% commodity boom is expansionary (ŷᵃᵘ +0.23\% @ Q4, slow
+capacity cycle peaking ≈ +0.27\% @ Q21, with
+\texttt{s\_gap\ −5.47\%\ @\ Q4}) rather than contractionary.
 
 \subsubsection{\texorpdfstring{E1.7 Provenance (git, on
 \texttt{main})}{E1.7 Provenance (git, on main)}}\label{e1.7-provenance-git-on-main}
