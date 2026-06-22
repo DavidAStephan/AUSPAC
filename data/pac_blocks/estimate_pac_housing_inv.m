@@ -43,15 +43,18 @@ base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 
 % LHS + variables
-% ⚠ DATA-AUDIT 2026-06-22 (GDP-F4): ext.au_gfcf_dwelling is a SYNTHETIC 30% fixed-share split of FRED total GFCF
-%   (NAEXKP04, download_extended_data.m:169) — no measured dwelling/non-dwelling signal, and STALE at 2023Q3. The
-%   production-grade SA series is ABS 5206 Private GFCF Dwellings-Total A2304098T (abs_5206_vol.csv/.xlsx, to 2025Q4).
-%   REFRESH-PENDING, NOT done here: re-pointing changes b0_ih -> requires syncing aux_housing_inv.mod:76 + regenerating
-%   the frozen h_pac_ih belief vector + BK + check_belief_sync.m. Deliberately not bundled into the data-audit fixes.
-%   (NB: business investment is already on measured ABS via estimate_pac_business_inv_nm.m / nonmining_investment_quarterly_cvm.csv;
-%    the FRED estimate_pac_business_inv.m is legacy/diagnostic, not production.)
-ext_dates = datetime(ext.date);
-au_ih = align_q(ext.au_gfcf_dwelling, ext_dates, L2.dates);
+% ✓ DATA-AUDIT 2026-06-22 (GDP-F4 REFRESH, DONE): re-pointed off the SYNTHETIC 30%-fixed-share split of FRED total GFCF
+%   (the old ext.au_gfcf_dwelling = 0.30*NAEXKP04; since dln(0.30*total)=dln(total), it carried TOTAL-investment growth,
+%   NOT dwelling) onto the MEASURED SA ABS 5206 Private GFCF Dwellings-Total A2304098T (abs_5206_vol.csv col 91, SA-guarded
+%   via load_abs_csv_col). build_block_var.m 'ih' was re-pointed in lock-step. This changes b0_ih/b1_ih -> aux_housing_inv.mod
+%   synced + h_pac_ih regenerated + BK re-verified. (Consumption was assessed and LEFT on FRED: FRED au_consumption vs ABS
+%   HH FCE growth corr=0.9963, so re-pointing it is moot and would only perturb the headline IRF — see GDP-F3 note in
+%   estimate_pac_consumption.m.) Business inv is already on measured ABS (estimate_pac_business_inv_nm.m).
+addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
+[yq_ih, v_ih] = load_abs_csv_col(fullfile(projectdir,'data','abs_rba','abs_5206_vol.csv'), 91);   % A2304098T, asserts SA
+au_ih = nan(numel(L2.dates),1);
+lk = year(L2.dates)*4 + quarter(L2.dates);
+for ii=1:numel(L2.dates), m=find(yq_ih==lk(ii),1); if ~isempty(m), au_ih(ii)=v_ih(m); end; end
 log_ih = log(au_ih);
 dln_ih = [NaN; diff(log_ih)] * 100;
 

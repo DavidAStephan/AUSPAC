@@ -69,16 +69,18 @@ switch block_name
         % State: [yhat, i_gap, pi_gap, yhat_EA, piEA_gap, log_IH_hat_star]
         yhat_us  = align_base('us_ygap');
         pi_us    = align_base('us_pi');
-        % IH gap target -- AU proxy: HP-gap of log au_gfcf_dwelling × 100
-        % au_gfcf_dwelling is in extended_dataset (not base); read directly.
-        projdir = fileparts(fileparts(mfilename('fullpath')));
-        T_ext = readtable(fullfile(projdir, 'extended_dataset.csv'));
-        ext_dates = datetime(T_ext.date);
+        % IH gap target -- HP-gap of log dwelling investment × 100.
+        % DATA-AUDIT 2026-06-22 (GDP-F4 REFRESH): MEASURED SA ABS 5206 Private GFCF Dwellings-Total A2304098T
+        % (col 91, SA-guarded), replacing the synthetic 0.30*FRED-GFCF split (au_gfcf_dwelling), in lock-step with
+        % estimate_pac_housing_inv.m. dln(0.30*total)=dln(total)!=dln(dwelling) — the split carried total-investment growth.
+        projdir = fileparts(fileparts(mfilename('fullpath')));   % = data/
+        addpath(fullfile(projdir, 'pac_blocks', 'matlab_io'));
+        [yq_ih, v_ih] = load_abs_csv_col(fullfile(projdir, 'abs_rba', 'abs_5206_vol.csv'), 91);
         ih_target = nan(length(L2.dates), 1);
+        lk = year(L2.dates)*4 + quarter(L2.dates);
         for ii = 1:length(L2.dates)
-            m = find(year(ext_dates) == year(L2.dates(ii)) & ...
-                     quarter(ext_dates) == quarter(L2.dates(ii)), 1);
-            if ~isempty(m), ih_target(ii) = T_ext.au_gfcf_dwelling(m); end
+            m = find(yq_ih == lk(ii), 1);
+            if ~isempty(m), ih_target(ii) = v_ih(m); end
         end
         ih_target = ih_target(sample_idx);
         log_ih   = log(ih_target);

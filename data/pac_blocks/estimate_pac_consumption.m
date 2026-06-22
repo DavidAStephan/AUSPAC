@@ -40,12 +40,13 @@ base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 
 % LHS
-% ⚠ DATA-AUDIT 2026-06-22 (GDP-F3): ext.au_consumption is the LEGACY FRED proxy (NAEXKP02AUQ189S) — it goes
-%   STALE at 2023Q3 (then NaN). The production-grade SA series is ABS 5206 HH FCE A2304081W (abs_5206_vol.csv col 87,
-%   current to 2025Q4), already used by 6 other estimators via load_abs_csv_col(...,87). REFRESH-PENDING, NOT done here:
-%   re-pointing changes b0_c -> requires syncing aux_consumption.mod:94 AND regenerating the frozen h_pac_c belief
-%   vector (regen_hpac.m + patch_hpac.py) + re-running BK + check_belief_sync.m, AND it moves the headline monetary
-%   IRF (consumption is 55% of GDP). That is a focused re-estimation, deliberately NOT bundled into the data-audit fixes.
+% ✓ DATA-AUDIT 2026-06-22 (GDP-F3): ASSESSED — LEFT ON FRED (deliberate, data-justified). ext.au_consumption is the
+%   FRED proxy NAEXKP02AUQ189S (SA), which goes STALE at 2023Q3. The production-grade series is ABS 5206 HH FCE A2304081W
+%   (col 87). They are the SAME concept: their quarterly growth correlates **0.9963** (mean|Δ|=0.057pp over 1993Q1-2023Q3).
+%   So re-pointing would change b0_c negligibly while requiring (a) a level-rebase of the L2 c_star ECM target (c_star is on
+%   the FRED scale) and (b) a full h_pac_c belief regen that perturbs the headline monetary IRF (consumption is 55% of GDP)
+%   — i.e. change-for-change's-sake for no data improvement. NOT re-pointed. (Contrast: the HOUSING block WAS re-pointed —
+%   there the old FRED series was a SYNTHETIC 30% split carrying total-investment growth, materially != measured dwelling.)
 ext_dates = datetime(ext.date);
 ext_c = align_q(ext.au_consumption, ext_dates, L2.dates);
 dln_c = [NaN; diff(log(ext_c))] * 100;

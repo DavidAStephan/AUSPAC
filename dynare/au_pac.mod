@@ -939,23 +939,23 @@ a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's 
 a_rKB_uc = 60.0;    // W1+W2: business user-cost-gap loading; CALIBRATED (sweep, W2-active) so the combined HYBRID 100bp-eps_i trough lands ~-0.33% (modestly deeper than the -0.3032% pre-baseline, within the documented -0.32/-0.35 band). Value-add: investment now responds to credit spreads / US term premium (W6) / cash-rate (W2) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat 1.086956 across the grid.
 b2_ih = 0;
 // === PAC ih block policy function (from aux/aux_housing_inv.mod) ===
-h_pac_ih_constant = 0.0000049246551637;
-h_pac_ih_var_dln_pcom_lag_1 = -0.0000209890608633;
-h_pac_ih_var_i_gap_lag_1 = -0.0043962070963501;
+h_pac_ih_constant = -0.0000073202184504;
+h_pac_ih_var_dln_pcom_lag_1 = 0.0000896142817712;
+h_pac_ih_var_i_gap_lag_1 = -0.0038150351772209;
 h_pac_ih_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_ih_var_ih_hat_lag_1 = 0.3876964126232213;
-h_pac_ih_var_piQ_lag_1 = -0.0000012095897509;
-h_pac_ih_var_pi_au_gap_lag_1 = 0.0044703766342161;
-h_pac_ih_var_pi_m_lag_1 = 0.0000014376731571;
+h_pac_ih_var_ih_hat_lag_1 = 0.1407036812560154;
+h_pac_ih_var_piQ_lag_1 = 0.0000029411014403;
+h_pac_ih_var_pi_au_gap_lag_1 = 0.0034864036994281;
+h_pac_ih_var_pi_m_lag_1 = -0.0000110533941122;
 h_pac_ih_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_pibar_au_lag_1 = -0.0000081075316681;
+h_pac_ih_var_pibar_au_lag_1 = 0.0000198246421925;
 h_pac_ih_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ih_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_yhat_nm_lag_1 = 0.1296292948497970;
-h_pac_ih_var_q_m_gap_lag_1 = 0.0250760979897611;
-h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0341740917137079;
-h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0198850026285136;
-h_pac_ih_var_yhat_us_lag_1 = 0.0023509720276377;
+h_pac_ih_var_yhat_nm_lag_1 = 0.0680056495054779;
+h_pac_ih_var_q_m_gap_lag_1 = 0.0123772632969344;
+h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0130604326046890;
+h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0147841290342853;
+h_pac_ih_var_yhat_us_lag_1 = 0.0218649862822131;
 a_n_pop = 1;
 b2_n = -0.0048;   // L2 OLS Δn lag 2 (exact depth-3 chi, wp1044)
 b3_n =  0.0201;   // L2 OLS Δn lag 3 (exact depth-3 chi, wp1044)
@@ -3610,9 +3610,9 @@ b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 // --- BI PAC (wp1044 Table 3.5.13, Option 1) ---
 
 // --- Housing inv PAC (L2 OLS, wp1044 Eq 37, N=70, R2=0.50) ---
-b0_ih       = 0.5996;   // ECM speed on I*_H/I_H
-b1_ih       = 0.3539;   // Δlog I_H lag
-b3_ih       = -0.0723;  // contemp Δy-ỹ (AU wrong-signed, insig)
+b0_ih       = 0.3165;   // ECM speed on I*_H/I_H (t=4.15). DATA-AUDIT 2026-06-22 (GDP-F4 REFRESH): was 0.5996, re-estimated on MEASURED SA ABS Dwellings-Total (A2304098T) — the old synthetic 0.30*total-GFCF split carried total-investment growth, inflating the speed.
+b1_ih       = 0.0684;   // Δlog I_H lag (t=0.55, insig — written back verbatim). DATA-AUDIT 2026-06-22: was 0.3539; the synthetic split (=total-GFCF growth) was smoother/more persistent than measured dwelling investment.
+b3_ih       = 0.2179;   // contemp Δy-ỹ (t=0.70, insig but now CORRECTLY signed: output gap -> dwelling inv +). DATA-AUDIT 2026-06-22: was -0.0723 (wrong-signed) off the synthetic split.
 
 // --- Employment PAC (L2 OLS, wp1044 Eq 30, depth 3, N=124, R2=0.81) ---
 b0_n        = 0.4798;   // ECM speed on n*_S-n_S (exact depth-3 chi)

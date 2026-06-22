@@ -73,10 +73,10 @@ a_ih_pi         = 0.003132;     a_ih_u          = 0.0;   % a_ih_pi: T2.7 pair (e
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Housing-inv PAC short-run (L2 OLS — au_pac.mod lines 1901-1903)
-b0_ih           =  0.5996;      // PRODUCTION sync 2026-06-10 (was stale 0.4956 pre-rebuild — audit H1)
-b1_ih           =  0.3539;      // PRODUCTION sync 2026-06-10 (was stale 0.2934)
+b0_ih           =  0.3165;      // DATA-AUDIT 2026-06-22 (GDP-F4): re-estimated on MEASURED SA ABS Dwellings-Total A2304098T (was 0.5996 off the synthetic 0.30*total-GFCF split). Belief generator -> h_pac_ih regenerated.
+b1_ih           =  0.0684;      // DATA-AUDIT 2026-06-22: was 0.3539 (synthetic split = total-GFCF growth inflated AR persistence).
 b2_ih           =  0.0;         // unchanged
-b3_ih           = -0.0728;      // L2 OLS (was 0.2322; wrong-signed insig)
+b3_ih           =  0.2179;      // DATA-AUDIT 2026-06-22: was -0.0728 (wrong-signed off synthetic split); now correctly signed (contemp output gap -> dwelling inv +), insig. (Contemp term — does NOT affect h_pac_ih.)
 
 beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
