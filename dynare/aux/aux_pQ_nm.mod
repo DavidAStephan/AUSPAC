@@ -64,8 +64,8 @@ parameters
 // trend persistences, i_ss, pi_ss_*).
 // -----------------------------------------------------------------------
 lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
-lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
-                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
+lambda_i        = 0.9576;       // D6 (2026-06-22): belief rate persistence RESTORED to live rule (was 0.1 detuned). esat companion vintage; see EXPECTATIONS_MCE_INVESTIGATION sec.4.
+                                // The frozen h_pac/pv vectors are regenerated UNDER THIS VALUE (D6 regen 2026-06-22).
 alpha_i         = 0.3001;       beta_i          = 0.0837;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
