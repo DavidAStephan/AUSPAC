@@ -1089,7 +1089,7 @@ rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 // AU wages near-fully indexed to CPI (gamma_w~0.86), weak lag persistence (lambda_w~0.09), substantial slope.
 lambda_w = 0.0872;   // constrained OLS on SA unemployment (§6.14)
 gamma_w  = 0.8628;   // constrained OLS (§6.14)
-kappa_w  = 34.32;    // wage-Phillips slack slope. OLS 0.3432 (per pp u-rate, t=-2.96 SIGNIFICANT); x100 UNITS FIX because the live eq applies it to fraction-class pv_u_gap (1 fraction=100pp, Okun ~1:1). Data-driven, not muted to flat.
+kappa_w  = 125.0;    // wage-Phillips slack slope, SLOPE-ON-PV (2026-06-23, route #3). OLS 0.3432/pp (t=-2.96) was estimated on the CONTEMPORANEOUS u_gap but the live eq applies it to pv_u_gap (a discounted-mean ~0.27x the contemporaneous gap), so the old 34.32 MUTED the wage Phillips ~3.6x. FR-BDF (wp736:2611-2615) estimates the slope ON the PV; the consistent value = 0.343/pp / (pv_u_gap/u_gap scale ~0.275) = 1.25/pp = 125 (fraction). Reproduces the AU OLS transmission; CPI -0.10->-0.30 p.a. (peer-mid, ECB-(RE)BASE/MARTIN). All 3 regimes PASS (nom_ok=1) + agree (companion~=forward at lambda=0.1). See EXPECTATIONS_MCE_INVESTIGATION sec.8.2.
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // W3: trend-NAIRU deviation persistence (ESTIMATED HP-trend(au_urate) AR1=0.973; <1 keeps the state stationary). estimate_okun_nairu.m
 kappa_unm = 0.65;     // W3: NAIRU->potential pass-through = 1-alpha_nm (labour share); higher NAIRU lowers potential growth
