@@ -913,27 +913,27 @@ a_c_PAYG = -0.1;
 // below). This is structural, not a bug: anchors are forecast-out of the gap PV (ibar/pibar pass 1:1 into pv_i only),
 // and US-side / wt_H states are terminal/disconnected nodes for the consumption real-side target. The explicit zeros
 // are emitted by build_pv_var/regen_hpac so the frozen policy function stays self-documenting; do not hand-prune them.
-h_pac_c_constant = -0.0000028622360388;
+h_pac_c_constant = -0.0000065861987059;
 h_pac_c_var_c_hat_lag_1 = 0.0392553022712836;
-h_pac_c_var_dln_pcom_lag_1 = 0.0000183299010048;
-h_pac_c_var_i_gap_lag_1 = -0.0005936648000028;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000421795817175;
+h_pac_c_var_i_gap_lag_1 = -0.0013695093922238;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000007935056119;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0005267339109041;
-h_pac_c_var_pi_m_lag_1 = -0.0000021642286750;
+h_pac_c_var_piQ_lag_1 = 0.0000018259348797;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0012154922908560;
+h_pac_c_var_pi_m_lag_1 = -0.0000049802099178;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000059503007252;
+h_pac_c_var_pibar_au_lag_1 = 0.0000136921929674;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0257301124415751;
-h_pac_c_var_u_gap_lag_1 = -0.0061173499856379;
+h_pac_c_var_u_gap_lag_1 = -0.0256316964398229;
 // c_hat doesn't load on wt_H_real_gap (=0); b_HtM enters ln_c_level directly
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.0265352229857318;
-h_pac_c_var_yhat_nm_lag_1 = 0.0042767612678397;
-h_pac_c_var_q_m_gap_lag_1 = 0.0007526956852709;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0006996362149905;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0011926835896073;
-h_pac_c_var_yhat_us_lag_1 = 0.0022498356304570;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.1111825843102160;
+h_pac_c_var_yhat_nm_lag_1 = 0.0180487405264368;
+h_pac_c_var_q_m_gap_lag_1 = 0.0031765178912298;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0029525962565169;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0050333507367337;
+h_pac_c_var_yhat_us_lag_1 = 0.0094947341871297;
 a_ib_CIT = -0.011;
 a_rKB_CIT = 0.02;   // W1: now UNUSED in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 a_rKB_uc = 60.0;    // W1+W2: business user-cost-gap loading; CALIBRATED (sweep, W2-active) so the combined HYBRID 100bp-eps_i trough lands ~-0.33% (modestly deeper than the -0.3032% pre-baseline, within the documented -0.32/-0.35 band). Value-add: investment now responds to credit spreads / US term premium (W6) / cash-rate (W2) / expected inv-price inflation. Regime-dependent first-round response accepted (production=HYBRID). max|eig| flat 1.086956 across the grid.
@@ -1112,7 +1112,7 @@ beta_w = 0.98;
 rho_n_star = 0.95;
 omega_c = 0.369;
 rho_c_star = 0.95;
-kappa_inc = 0.05;
+kappa_inc = 1.0;     // D2-weight (2026-06-23): FR-BDF UNIT MPC out of permanent income (wp736 eq 59: c*=a0+PV(yH)+a1*rate, unit coef on PV(yH); eq 61 SR-PAC carries PV2(yH-ybar) unit). dln_c_star_bar = kappa_inc*d(pv_yh) is the differenced FR-BDF target; pv_yh (D1) = annuity PV(yH-ybar), so kappa_inc=1 imposes the theory target (was 0.05, a 20x muting). IMMATERIAL for IRFs: dln_c_star_bar->ln_C_star is WALLED OFF from yhat_au (yhat_dom reads dln_c=d(ln_c_level), the cyclical leg, not the trend) -> D1+this stay bit-identical on every gate IRF; the value only sets the reported consumption-trend's permanent-income response (now unit, FR-BDF-faithful).
 beta_c = 0.95;
 alpha_c_r = 0;   // real-rate Euler channel DEMOTED (ECB consumption has no direct real-rate term -> their MCE dampens). Was -0.95; the forward-summed amplifier is what made AUSPAC full MCE amplify.
 omega_ib = 0.35;
@@ -2493,9 +2493,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.060930963101*b_yhat_nm(-1) +0.009264631533*b_q_m_gap(-1) +0.002329703139*b_yhat_nmk_gap(-1) +0.042316294531*b_yhat_dw_gap(-1) -0.006308112805*b_i_gap(-1) +0.005423756611*b_pi_au_gap(-1) +0.087150251739*b_yhat_us(-1) +0.000016059955*(piQ(-1)-pi_ss_au) -0.000027457703*(pi_m(-1)-pi_ss_au) +0.000243315410*dln_pcom(-1);   // belief companion (regen via build_pv_var); piQ/pi_m in DEVIATION form (SS-exact)
+	pv_yh = +0.155282268729*b_yhat_nm(-1) +0.025912393858*b_q_m_gap(-1) +0.020196026102*b_yhat_nmk_gap(-1) +0.079034933878*b_yhat_dw_gap(-1) -0.010562625926*b_i_gap(-1) +0.009081814794*b_pi_au_gap(-1) -0.296573726110*b_u_gap(-1) +0.145928827991*b_yhat_us(-1) +0.000026891607*(piQ(-1)-pi_ss_au) -0.000045976579*(pi_m(-1)-pi_ss_au) +0.000407419737*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);   // belief companion (regen via build_pv_var); piQ/pi_m in DEVIATION form (SS-exact)
 @#else
-	pv_yh =  (1 - beta_c) * yhat_au + beta_c * pv_yh(+1);
+	pv_yh =  (1 - beta_c) * yh_ratio_hat + beta_c * pv_yh(+1);   // D1 (2026-06-23): discount the DISPOSABLE-INCOME gap (FR-BDF wp736 eq 60 PV(yH-ybar)), not the output gap yhat_au. yh_ratio_hat = income-to-output ratio gap. MCE jumper mirrors the VAR-companion flow (build_pv_var pv_yh row).
 @#endif
 
 	[blockname='',name='pv_r_lh_gap']
@@ -3686,7 +3686,7 @@ a_c_i        = -0.48;    // FR-BDF theory anchor (wp1044 alpha1=-1.15). DISPLAY 
                          // /100 in equation). a_c_i = -a_c_pi (real rate).
 a_c_pi       =  0.48;    // pair of a_c_i (user cost = real rate (i_gap-pi_au_gap)/100)
 a_c_u        =  0.0;
-a_c_yh       =  0.10;    // permanent-income elasticity — calibrated (unit 0.419 breaks BK edim 5->7)
+a_c_yh       =  0.419;   // D2 (2026-06-23, SHIPPED): ECB/FR-BDF UNIT perm-income elasticity (=1-rho_c_aux) on the cyclical disposable-income leg (yh_ratio_hat) of the consumption target c_hat. THEORY TARGET IMPOSED: the legacy "unit breaks BK edim 5->7" no longer binds (re-tested on the current model: VAR max|eig|=1.000, all 3 regimes PASS, nom_ok=1). Was calibrated to 0.10 for that now-defunct constraint. Effect: monetary output IRF VAR yhat -0.35->-0.39 (peer-mid, ECB/FR-BDF ~-0.4..-0.5); PRICES UNCHANGED (flat AU price-Phillips: CPI -0.30 p.a., wage -0.99 both bit-identical); dln_c moment 1.02->1.03. Re-enables a (tame, +10%) consumption->output accelerator. See EXPECTATIONS_MCE_INVESTIGATION sec.9.
 
 // Layer C (2026-06-19): wealth-anchored OCOR consumption target legs (ECB-MC DE_HH_OCOR, App-E line 92:
 //   log(OCOR)=log(TWR)+c+Σ de_beta_cons_i*(log income_i − log TWR)+trend). C0 = all INERT (=0 -> bit-identical).

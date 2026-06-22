@@ -36,7 +36,7 @@ ai = cellfun(idx, anchors);
 % --- per-object: name, discount, weight, GAP flow selector, explicit anchor passthrough ---
 sel = @(pairs) build_sel(pairs, idx, k);
 objs = {
- 'pv_yh',       beta_c,   (1-beta_c),  sel({'yhat_nm',w_qn_nm; 'q_m_gap',w_qn_m; 'yhat_nmk_gap',w_qn_nmk; 'yhat_dw_gap',w_qn_dw}), '';
+ 'pv_yh',       beta_c,   (1-beta_c),  sel({'yh_ratio_hat',1}), '';   % D1 (2026-06-23): FR-BDF permanent income discounts the DISPOSABLE-INCOME gap (yH-ybar), not the output gap. yh_ratio_hat = AUSPAC's income-to-output ratio gap = the exact analog of wp736 eq 60 PV(yH-ybar). Aggregate income (FR-BDF fn 45 rejects decomposed wage/transfer/property propensities). yh_ratio_hat is a companion member but NOT belief-shadowed -> the literal references the realized yh_ratio_hat(-1) (build_sel else-branch), consistent with the documented c_hat realized-vs-belief seam (au_pac.mod ~1850). check_belief_sync re-generates identically.
  'pv_u_gap',    beta_w,   (1-beta_w),  sel({'u_gap',1}),                          '';
  'pv_i',        kappa_10, (1-kappa_10),sel({'i_gap',1}),                          'ibar';   % long rate: anchor passes 1:1
  'pv_i_uip',    beta_uip, 1.0,         sel({'i_gap',1}),                          '';       % weight 1

@@ -72,15 +72,16 @@ okun_coeff      = -0.13;
 //   a_c_i = -0.043, a_c_pi = +0.043 (a_c_i=-a_c_pi => real rate; rate sensitivity = identified -0.043 kept).
 //   a_c_y = 0 (drop current income; PIH tracks permanent — HtM current-income is in the host b_HtM).
 //   a_c_u = 0 (drop reduced-form unemployment). Strong speed b0_c=0.2307 kept. h_pac_c regenerated here.
-//   a_c_yh = 0.10 (income elasticity CALIBRATED to the AU-identified value): the ECB-Base UNIT elasticity
-//   (1-rho)*1.0=0.419 BREAKS Blanchard-Kahn (edim 5->7) — yh_ratio_hat is a strongly-amplifying object
-//   (output gain ~1.71), so a unit loading gives an explosive ~1.7 consumption-output multiplier on the
-//   55%-of-GDP block. The cyclical model admits the structural FORM but requires the magnitude calibrated
-//   (the export-block lesson: genuine target, calibrated speed/elasticity where the cyclical model resists).
+//   a_c_yh = 0.419 (D2, 2026-06-23): ECB-Base/FR-BDF UNIT perm-income elasticity (1-rho)*1.0, IMPOSED as the
+//   theory target. HISTORY: was 0.10, calibrated down because the unit "BROKE Blanchard-Kahn (edim 5->7)"
+//   on an OLD model vintage (yh_ratio_hat output gain ~1.71 -> feared explosive consumption-output multiplier).
+//   Re-tested 2026-06-23: that constraint NO LONGER BINDS (VAR max|eig|=1.000, all 3 regimes PASS nom_ok=1).
+//   The feared amplifier is TAME (+10% on the monetary output IRF, -0.35->-0.39; prices unchanged: flat AU
+//   price-Phillips) because yh_ratio_hat is the income/output RATIO gap = WEAKLY cyclical (a_yh_y=0.12).
 rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
 rho_c_aux       =  0.581;       a_c_y           = 0.0;          a_c_i           = -0.0048;     % ADOPTED 2026-06-11: mirrors live effective loading a_c_i/100 = -0.48/100 (FR-BDF anchor)
 a_c_pi          =  0.0048;     % ADOPTED 2026-06-11: pair of a_c_i
-a_c_u           = 0.0;          a_c_yh          =  0.10;
+a_c_u           = 0.0;          a_c_yh          =  0.419;   // D2 2026-06-23 (SHIPPED): ECB/FR-BDF unit perm-income elasticity (was 0.10); synced to realized au_pac.mod so the h_pac_c forward forecast is consistent
 
 // AR(1) reduced forms for VAR (agents' beliefs)
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
