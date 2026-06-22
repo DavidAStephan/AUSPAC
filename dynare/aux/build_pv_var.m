@@ -36,10 +36,10 @@ ai = cellfun(idx, anchors);
 % --- per-object: name, discount, weight, GAP flow selector, explicit anchor passthrough ---
 sel = @(pairs) build_sel(pairs, idx, k);
 objs = {
- 'pv_yh',       beta_c,   (1-beta_c),  sel({'wt_H_real_gap',1}), '';       % D1 (2026-06-22): discount the REAL DISPOSABLE (labour) INCOME gap, not the output gap (FR-BDF/ECB permanent-income concept). wt_H_real_gap is the tax-netted, cyclically-dominant disposable-income component and a companion member; carries the medium-run income-loss signal (falls with output, rises with u_gap/tax) the old output-gap flow lacked.
+ 'pv_yh',       beta_c,   (1-beta_c),  sel({'yhat_nm',w_qn_nm; 'q_m_gap',w_qn_m; 'yhat_nmk_gap',w_qn_nmk; 'yhat_dw_gap',w_qn_dw}), '';
  'pv_u_gap',    beta_w,   (1-beta_w),  sel({'u_gap',1}),                          '';
  'pv_i',        kappa_10, (1-kappa_10),sel({'i_gap',1}),                          'ibar';   % long rate: anchor passes 1:1
- 'pv_i_uip',    beta_uip, (1-beta_uip),sel({'i_gap',1}),                          '';       % D6: NORMALIZED to (1-beta_uip) (was 1.0) -> caps loading at 1/(1-beta_uip*lambda_i)*(1-beta_uip); matches the forward-jumper prefactor and tames the lambda=0.9576 resonance (sec.4 Stage 1).
+ 'pv_i_uip',    beta_uip, 1.0,         sel({'i_gap',1}),                          '';       % weight 1
  'pv_r_lh_gap', beta_c,   (1-beta_c),  sel({'i_gap',1; 'pi_au_gap',-1}),          '';       % Option A: real POLICY-rate gap
 };
 
@@ -48,7 +48,7 @@ fid = fopen('pv_var_hvectors.txt','w');
 fprintf(fid, 'VAR-based-expectation h-vectors for the 5 PV objects (full VAR baseline, Option A / ECB-MC-faithful).\n');
 fprintf(fid, 'pv^VAR_t = weight*e_gapflow''*(I-beta*Phi)^{-1}*Phi*state(-1) [+ anchor(-1)], esat_consumption companion.\n');
 fprintf(fid, 'Anchors (ibar,pibar) forecast out of the gap PV and passed 1:1 so SS matches the jumper (pv_i->i_ss,\n');
-fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Companion = synced belief vintage (lambda_i=0.1, psi_qm=0,\nproduction PAC speeds; D6 2026-06-22 lambda_i=0.9576 RESTORED + pv_i_uip weight NORMALIZED to (1-beta_uip));\npiQ/pi_m emitted in DEVIATION form so the pasted literals are SS-exact (audit H1).\n\n');
+fprintf(fid, 'others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Companion = synced belief vintage (lambda_i=0.1, psi_qm=0,\nproduction PAC speeds); piQ/pi_m emitted in DEVIATION form so the pasted literals are SS-exact (audit H1).\n\n');
 for o = 1:size(objs,1)
     nm = objs{o,1}; beta = objs{o,2}; wt = objs{o,3}; e_flow = objs{o,4}; anch = objs{o,5};
     h = wt * (e_flow' / (eye(k) - beta*Phi)) * Phi;     % 1 x k row

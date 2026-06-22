@@ -70,13 +70,10 @@ L{end+1} = '(was 2.7), pi_w ~0.6 (was 1.8). CPI-rides-piQ closure (2026-06-11): 
 L{end+1} = 'legs read piQ_dom (ex-mining) and the component pass-throughs are ESTIMATED on ABS 6401';
 L{end+1} = '(estimate_cpi_components.m) -> pi_au ~1.1 (was 1.7 calibrated-hot; beta_s_tot';
 L{end+1} = 're-conditioned 0.0012->0.0003 to hold the ratified -5.4% commodity appreciation).';
-L{end+1} = 's_gap ~2.7x (was ~4x) = percent-class nominals in the fraction FX eq; D6 (2026-06-22)';
-L{end+1} = 'cut alpha_s_uip 0.15->0.012 / alpha_s_rlong 0.02->0.0012 (re-disciplined for the now-correct';
-L{end+1} = 'persistent-rate PVs under the restored belief lambda_i_belief=0.9576), reducing FX variance.';
-L{end+1} = 'yhat ~2.0x (was ~1.4) = the proper belief amplifies the real monetary channel (peer-consistent).';
-L{end+1} = 'i_au ~2.8x = eps_i 0.1105 with lambda_i=0.9576 smoothing; i_10y ~0.72x (was 0.26x) -- D6 RESTORED';
-L{end+1} = 'long-rate variance: the long rate now correctly tracks the persistent policy-rate path (pv_i';
-L{end+1} = 'i_gap loading 0.003->0.402). This is a D6 VALIDATION, not a regression.';
+L{end+1} = 's_gap ~4x = percent-class nominals in the fraction FX eq at the';
+L{end+1} = 'DELIBERATELY IRF-calibrated alpha_s_uip/alpha_s_pi (verdict: not a units bug — the';
+L{end+1} = 'excess FX variance is a property of the ratified UIP spec); i_au ~3x = eps_i 0.1105';
+L{end+1} = 'with lambda_i=0.9576 smoothing; i_10y ~0.26x = tamed beliefs kill long-rate variance.';
 L{end+1} = 'COVID inflates the data stds throughout.';
 L{end+1} = '===================================================================================';
 txt = strjoin(L, '\n');
