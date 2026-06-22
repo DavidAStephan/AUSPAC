@@ -2788,8 +2788,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// pi_m_ne (non-energy imports; energy is a separate CPI component), weight omega_pc=0.2162 (ABS I-O HFCE import
 	// content). SS-exact: market-inf = pi_g = pi_m_ne = pi_ss_au => pi_c = pi_ss_au. RETIRED (now unused): rho_pc,
 	// alpha_pc, beta_pc_m, gamma_oil, b_ECM_pc.
+@#if REGIME == 1
+	// MCE-compatible deflator (2026-06-22 regression fix; bisected to b9655bc). The production V3 identity
+	// (@#else) loads the CURRENT non-mining VA price pQ_level_nm at (1-omega_pc)*w_c_nm_core ~= 0.665; under
+	// full MCE pQ_level_nm carries a forward PAC jumper (pac_expectation_pac_pQ_nm), so that large
+	// contemporaneous price-price loop makes the full-MCE decision rule degenerate (NaN SS/eig). For REGIME=1
+	// only, use the pre-b9655bc ECM deflator -- known-good under MCE (its sole contemporaneous VA coupling is
+	// alpha_pc=0.0006, negligible; pi_c(-1) and the p_C_star_level(-1) ECM are predetermined). Production
+	// (REGIME 0/2) keeps the V3 mechanical identity byte-identical. NOTE: MCE then uses a different (slow-ECM)
+	// consumer-price block than production -- a disclosed regime caveat; output-gap transmission is ~insensitive.
+	pi_c =  rho_pc * pi_c(-1) + alpha_pc * piQ_dom + beta_pc_m * pi_m_ne + gamma_oil * dln_pcom + (1 - rho_pc - alpha_pc - beta_pc_m) * pibar_au + alpha_GST * tau_GST_gap + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + eps_pc;
+@#else
 	pi_c =  (1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g)
 	      + omega_pc * pi_m_ne + alpha_GST * tau_GST_gap + eps_pc;
+@#endif
 
 	[blockname='',name='pi_ib']
 	// BI deflator (wp1044 §3.6.3) with ECM toward LR target p*_IB
