@@ -10,7 +10,7 @@
 |---|---|
 | `abs_5625_07_volume_measures_seasonally_adjusted_capex.xlsx` | Chain-volume real capex, SA, by industry. Headline file for the regression. |
 | `abs_5625_04_current_prices_seasonally_adjusted_capex.xlsx` | Current-prices SA, for nominal-deflator construction. |
-| `abs_5625_19_current_prices_mining_manufacturing_subdivisions_capex.xlsx` | Within-mining sub-industry detail (coal, oil/gas, metal ores, etc.) for finer-grained analysis. |
+| `abs_5625_19_current_prices_mining_manufacturing_subdivisions_capex.xlsx` | Within-mining sub-industry detail (coal, oil/gas, metal ores, etc.) for finer-grained analysis. ⚠ **MIXED Series-Type** (data audit 2026-06-22): ~150 Original / 15 Seasonally Adjusted / **15 Trend** columns. The Trend columns are Henderson-smoothed and **must NOT be used for cyclical estimation** (inflates AR persistence — the b1_x bug family). If wired, assert `Series Type == 'Seasonally Adjusted'` on the chosen column first. (Currently STAGED/unconsumed by production.) |
 
 ## Series structure (Table 07)
 

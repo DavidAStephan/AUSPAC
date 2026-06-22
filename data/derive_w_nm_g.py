@@ -37,6 +37,10 @@ wb = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)
 ws_code = wb["code"]
 codes = [int(r[0]) for r in ws_code.iter_rows(min_row=1, max_row=200, values_only=True)
          if r[0] is not None and str(r[0]).strip() != ""]
+# DATA-AUDIT 2026-06-22 (INV-LOW-1): IO-matrix structural-integrity guard (the I-O table has no ABS Series Type, so the
+# relevant check is the industry-count/layout, not SA). All reads below assume the 115-industry layout via range(115) +
+# codes.index(c); assert it so a different I-O release can't silently mis-map columns. Mirrors decompose_*.py:53/56.
+assert len(codes) == 115, f"io_tables_australia.xlsx 'code' sheet has {len(codes)} industries, expected 115 (layout changed?)"
 t2 = list(wb["Table 2"].iter_rows(values_only=True))
 t7 = list(wb["Table 7"].iter_rows(values_only=True))
 

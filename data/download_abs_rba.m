@@ -46,7 +46,10 @@ for k = 1:size(urls, 1)
 end
 
 % Also try the housing price data from Total Value of Dwellings
-fprintf('\nDownloading ABS Total Value of Dwellings...\n');
+% ⚠ DATA-AUDIT 2026-06-22: abs_6432_tvd.xlsx is UNCONSUMED by any production estimator and is currently ABSENT on disk
+%   (this download is best-effort and was not relied upon). Kept as an optional fetch; do NOT wire it without first
+%   asserting its Series Type. The CONSUMED 6432 table is abs_6432_643201 (CPI/inflation), handled elsewhere.
+fprintf('\nDownloading ABS Total Value of Dwellings (optional, unconsumed)...\n');
 try
     url_tvd = 'https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/latest-release';
     % The actual data file URL pattern — try the xlsx download

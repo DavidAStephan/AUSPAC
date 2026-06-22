@@ -25,6 +25,9 @@ COL_C, COL_G, COL_I, COL_X, COL_TOTUSE = 117, 118, [119, 120, 121], 123, 125
 wb = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)
 codes = [int(r[0]) for r in wb["code"].iter_rows(min_row=1, max_row=200, values_only=True)
          if r[0] is not None and str(r[0]).strip() != ""]
+# DATA-AUDIT 2026-06-22 (INV-LOW-1): IO-matrix structural-integrity guard (I-O table has no ABS Series Type; the relevant
+# check is the 115-industry layout assumed by range(115) + codes.index(c) below). Mirrors decompose_*.py.
+assert len(codes) == 115, f"io_tables_australia.xlsx 'code' sheet has {len(codes)} industries, expected 115 (layout changed?)"
 t2 = list(wb["Table 2"].iter_rows(values_only=True))
 t7 = list(wb["Table 7"].iter_rows(values_only=True))
 num = lambda v: float(v) if isinstance(v, (int, float)) else 0.0
