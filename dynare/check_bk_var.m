@@ -54,6 +54,10 @@ yhat = gv('yhat_au')*100; sgap = gv('s_gap')*100;
 [yp,yq] = max(abs(yhat)); [sp,sq] = max(abs(sgap));
 yhat_peak = yhat(yq); sgap_peak = sgap(sq);
 yhat_end  = yhat(end);
+% NOMINAL-block peaks (D6, 2026-06-22): pi_*/i_* are PERCENT-class (percent/quarter) -> NO x100.
+% The yhat/s_gap bounds are blind to the price/wage block; bound peak quarterly CPI + wage too.
+pi_au_v = gv('pi_au'); [~,pq]=max(abs(pi_au_v)); pi_au_peak = pi_au_v(pq);
+pi_w_v  = gv('pi_w');  [~,wq]=max(abs(pi_w_v));  pi_w_peak  = pi_w_v(wq);
 
 % --- G1 + S2.0: NON-MONETARY shock coverage at ECONOMIC normalisation (feature-flagged; OFF default) ---
 % S2.0 (2026-06-08): shocks are scaled to POLICY-RELEVANT sizes (the gen_var_irf_charts.m convention:
@@ -95,13 +99,18 @@ end
 back_ok = backward;
 eig_ok  = maxeig <= 1 + 1e-6;                 % bounded transition (unit roots OK, none > 1)
 irf_ok  = abs(yhat_peak) < 2.0 && abs(sgap_peak) < 5.0;   % SANE magnitude (catches the -9%/-95% blow-up)
+% NOMINAL-block plausibility bounds (peer-grounded, see check_bk.m / MONETARY_PRICE_IRF_COMPARISON):
+% deepest peer CPI ~0.45 pp p.a. = ~0.11 %/q; >0.15 %/q CPI or >0.5 %/q wage per 100bp is implausibly
+% deep. Catches the D6 backward-regime nominal over-amplification the real/FX bounds are blind to.
+CPI_BOUND = 0.15; WAGE_BOUND = 0.50;   % %/quarter
+nom_ok  = abs(pi_au_peak) < CPI_BOUND && abs(pi_w_peak) < WAGE_BOUND;
 % reversion: the old test compared |end| to the abs-max of the SAME vector, which holds
 % identically (a diverging IRF passes). Real test: peak over an EARLY window, end must
 % come back inside frev*peak (current model: |end|/|peak| ~ 0.003, 30x headroom).
 Wrev = 40; frev = 0.10;
 yp_early = max(abs(yhat(1:min(Wrev,numel(yhat)))));
 rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
-gate_ok = back_ok && ss_ok && eig_ok && irf_ok && rev_ok && (~NONMON || nonmon_ok);
+gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && (~NONMON || nonmon_ok);
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 lines = {};
@@ -111,17 +120,18 @@ lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]
 lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6]   max|ys| = %.3f', maxres, max(abs(ys)));
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
 lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
+lines{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
 if NONMON
     lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
     for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end
     lines{end+1} = sprintf('  nonmon_ok (all gap-targets revert): %d', nonmon_ok);
 end
-lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d revert=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, rev_ok, nonmon_ok, NONMON, gs);
+lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, gs);
 lines{end+1} = sprintf('================================================');
 txt = strjoin(lines,'\n');
 fprintf('\n%s\n', txt);
 fid=fopen('check_bk_var_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d revert=%d nonmon=%d(flag=%d) (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%)', ...
-    back_ok, ss_ok, eig_ok, irf_ok, rev_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak);
+assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d) (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)', ...
+    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk_var GATE PASSED.\n');

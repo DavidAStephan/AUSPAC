@@ -61,6 +61,14 @@ if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
     yv = oo_.irfs.yhat_au_eps_i*sc*100; [~,yq]=max(abs(yv)); yhat_peak=yv(yq); yhat_end=yv(end);
     yp_early = max(abs(yv(1:min(Wrev,numel(yv)))));
     sv = oo_.irfs.s_gap_eps_i*sc*100;   [~,sq]=max(abs(sv)); sgap_peak=sv(sq);
+    % NOMINAL-BLOCK bound (added 2026-06-22, D6): pi_*/i_* are PERCENT-class (percent/quarter)
+    % -> scale x sc ONLY (no x100). The yhat/s_gap gate bounds the REAL/FX block but is blind to
+    % the price/wage block; the D6 belief restore over-amplified the backward-regime nominal
+    % response ~10x (CPI -0.03->-0.29 %/q, wage -0.08->-1.00 %/q, wage cumPL -1%->-35%) while
+    % yhat barely moved -> a defect the old gate sailed past. Bound peak quarterly CPI + wage.
+    pi_au_peak = NaN; pi_w_peak = NaN;
+    if isfield(oo_.irfs,'pi_au_eps_i'), pv=oo_.irfs.pi_au_eps_i*sc; [~,pq]=max(abs(pv)); pi_au_peak=pv(pq); end
+    if isfield(oo_.irfs,'pi_w_eps_i'),  wv=oo_.irfs.pi_w_eps_i*sc;  [~,wq]=max(abs(wv)); pi_w_peak=wv(wq); end
     if isfield(oo_.irfs,'nfa_gdp_eps_i')
         nv = oo_.irfs.nfa_gdp_eps_i*sc*100; [~,nq]=max(abs(nv)); nfa_peak=nv(nq); nfa_end=nv(end);
         nfa_tail_drift = abs(nv(end) - nv(max(1,end-8)));   % nfa is I(1): test CONVERGENCE, not reversion
@@ -76,14 +84,21 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 eig_band = 1.08708*(1+1e-3);
 if ~isempty(strfind(flags,'REGIME=1')), eig_band = 3.0; end   % full-MCE PAC jumpers; n_exp==nfwd remains the real determinacy test.
 eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the full-MCE PAC jumper)
-irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude
+irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
+% NOMINAL-block plausibility bounds (peer-grounded): the deepest peer CPI response is ~0.45 pp p.a.
+% (RBA Beckers VAR) = ~0.11 %/q; a 100bp shock moving quarterly CPI > 0.15 %/q (~0.6 pp p.a.) or wage
+% > 0.5 %/q is implausibly deep (see research/MONETARY_PRICE_IRF_COMPARISON). Passes all sensible
+% regimes (baseline + D6-MCE CPI ~0.03, wage ~0.08); catches the D6 backward-regime over-amplification.
+CPI_BOUND = 0.15; WAGE_BOUND = 0.50;   % %/quarter
+nom_ok  = solved && (isnan(pi_au_peak) || abs(pi_au_peak) < CPI_BOUND) ...
+                 && (isnan(pi_w_peak)  || abs(pi_w_peak)  < WAGE_BOUND);
 % reversion: the old test compared |end| to the abs-max of the SAME vector (holds
 % identically — a diverging IRF passed). Real tests: yhat must come back inside
 % frev x its EARLY-window peak; nfa_gdp is I(1) so it must CONVERGE (flat tail,
 % |last - last-8| small), not revert to zero (it legitimately shifts level).
 rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
           && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
-gate_ok = ok && bk_ok && eig_ok && irf_ok && rev_ok && ss_ok;
+gate_ok = ok && bk_ok && eig_ok && irf_ok && nom_ok && rev_ok && ss_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 L = {};
@@ -95,11 +110,12 @@ L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, eig_band);
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the nocheck-disabled Dynare SS check]', maxres);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
-L{end+1} = sprintf('HYBRID GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d revert=%d  => %s', ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, rev_ok, gs);
+L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
+L{end+1} = sprintf('HYBRID GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d nom=%d revert=%d  => %s', ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_bk HYBRID GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%%)', ...
-       ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak);
+assert(gate_ok, 'check_bk HYBRID GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d nom=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)', ...
+       ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk HYBRID GATE PASSED.\n');
