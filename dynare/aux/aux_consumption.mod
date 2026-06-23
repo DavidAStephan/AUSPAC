@@ -29,7 +29,7 @@ varexo
 parameters
     delta           lambda_q        sigma_q
     lambda_i        alpha_i         beta_i
-    a1_i            a2_i            beta_i_belief
+    a1_i            a2_i            beta_i_belief   beta_u_belief
     lambda_pi       kappa_pi
     lambda_q_us     lambda_pi_us    kappa_pi_us
     lambda_ibar     lambda_pibar    lambda_pibar_us
@@ -55,7 +55,7 @@ alpha_i         = 0.3001;       beta_i          = 0.0837;
 // state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
 // (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
 // NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
-a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;
+a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 0.769;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
@@ -146,7 +146,7 @@ model;
 
     // Fix-C: AR(2) cyclical policy-rate belief + ungated Taylor. i_gap_lag carries i_gap(-2) -> damped oscillation.
     [name = 'var_i_gap']
-    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) + beta_i_belief*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_i;
+    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) - beta_u_belief*u_gap(-1) + eps_i;
 
     [name = 'var_i_gap_lag']
     i_gap_lag = i_gap(-1);

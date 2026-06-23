@@ -572,8 +572,10 @@ parameters
 	a1_i
 	a2_i
 	beta_i_belief
+	beta_u_belief
 	beta_c
 	beta_i
+	beta_u
 	beta_pac
 	beta_pc_m
 	beta_pib_m
@@ -919,115 +921,115 @@ a_c_PAYG = -0.1;
 // Several states carry EXACTLY-ZERO loadings (ibar, pi_us_gap, pibar_us, wt_H_real_gap below): structural
 // (anchors forecast-out of the gap PV; US-side/wt_H are terminal nodes). The explicit zeros are emitted by
 // the regen pipeline so the frozen policy function stays self-documenting; do not hand-prune them.
-h_pac_c_constant = -0.0000021291415379;
+h_pac_c_constant = -0.0000020480205360;
 h_pac_c_var_c_hat_lag_1 = 0.0392553022712836;
-h_pac_c_var_dln_pcom_lag_1 = 0.0000136348838592;
-h_pac_c_var_i_gap_lag_1 = -0.0038948678458058;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000131153539464;
+h_pac_c_var_i_gap_lag_1 = -0.0037463702708213;
 h_pac_c_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000005902629206;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0003911467217212;
-h_pac_c_var_pi_m_lag_1 = -0.0000016098782748;
+h_pac_c_var_piQ_lag_1 = 0.0000005677729806;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0003761431380929;
+h_pac_c_var_pi_m_lag_1 = -0.0000015485363010;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = 0.0000044262418149;
+h_pac_c_var_pibar_au_lag_1 = 0.0000042575961780;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0257301124415751;
-h_pac_c_var_u_gap_lag_1 = -0.0256316964398229;
+h_pac_c_var_u_gap_lag_1 = -0.0161566759560483;
 // c_hat doesn't load on wt_H_real_gap (=0); b_HtM enters ln_c_level directly
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
 h_pac_c_var_yh_ratio_hat_lag_1 = 0.1111825843102160;
-h_pac_c_var_yhat_nm_lag_1 = 0.0177667525920052;
-h_pac_c_var_q_m_gap_lag_1 = 0.0031268889078496;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0029064654300140;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0049547115574915;
-h_pac_c_var_yhat_us_lag_1 = 0.0093463928010870;
+h_pac_c_var_yhat_nm_lag_1 = 0.0168494699378644;
+h_pac_c_var_q_m_gap_lag_1 = 0.0029654499980314;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0027564052949756;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0046989054698747;
+h_pac_c_var_yhat_us_lag_1 = 0.0088638528029770;
 a_ib_CIT = -0.011;
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 a_rKB_uc = 60.0;    // business user-cost-gap loading on rKB_hat (calibrated)
 b2_ih = 0;
 // === PAC ih block policy function (frozen belief-VAR projection) ===
-h_pac_ih_constant = -0.0000052519863074;
-h_pac_ih_var_dln_pcom_lag_1 = 0.0000642147044605;
-h_pac_ih_var_i_gap_lag_1 = -0.0078023023383889;
+h_pac_ih_constant = -0.0000052337258071;
+h_pac_ih_var_dln_pcom_lag_1 = 0.0000639904224930;
+h_pac_ih_var_i_gap_lag_1 = -0.0077748081927071;
 h_pac_ih_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_ih_var_ibar_lag_1 = 0.0000000000000000;
 h_pac_ih_var_ih_hat_lag_1 = 0.1407036812560154;
-h_pac_ih_var_piQ_lag_1 = 0.0000021085283990;
-h_pac_ih_var_pi_au_gap_lag_1 = 0.0024746346087521;
-h_pac_ih_var_pi_m_lag_1 = -0.0000079192564571;
+h_pac_ih_var_piQ_lag_1 = 0.0000021011770178;
+h_pac_ih_var_pi_au_gap_lag_1 = 0.0024656922875588;
+h_pac_ih_var_pi_m_lag_1 = -0.0000078915811284;
 h_pac_ih_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_pibar_au_lag_1 = 0.0000142139061500;
+h_pac_ih_var_pibar_au_lag_1 = 0.0000141643654021;
 h_pac_ih_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_ih_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_yhat_nm_lag_1 = 0.0676898381291430;
-h_pac_ih_var_q_m_gap_lag_1 = 0.0123195620606777;
-h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0129979515393771;
-h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0147165796829508;
-h_pac_ih_var_yhat_us_lag_1 = 0.0217689339947684;
+h_pac_ih_var_u_gap_lag_1 = 0.0095581701029958;
+h_pac_ih_var_yhat_nm_lag_1 = 0.0673797164057009;
+h_pac_ih_var_q_m_gap_lag_1 = 0.0122628907219818;
+h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0129365167902095;
+h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0146502952868735;
+h_pac_ih_var_yhat_us_lag_1 = 0.0216748500921623;
 a_n_pop = 1;
 b2_n = -0.0048;   // Δn lag 2
 b3_n =  0.0201;   // Δn lag 3
 b4_n =  0;        // depth-3 PAC; b4 stays zero
 // === non-mining PAC clone h-vectors (pQ_nm / ib_nm / n_nm) ===
-h_pac_pQ_nm_constant = -0.0000308390645559;
-h_pac_pQ_nm_var_dln_pcom_lag_1 = 0.0005308641091357;
-h_pac_pQ_nm_var_i_gap_lag_1 = -0.0066016874335645;
+h_pac_pQ_nm_constant = -0.0000308487458780;
+h_pac_pQ_nm_var_dln_pcom_lag_1 = 0.0005309636274781;
+h_pac_pQ_nm_var_i_gap_lag_1 = -0.0066109979428091;
 h_pac_pQ_nm_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_ibar_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_piQ_hat_lag_1 = 0.0333198755801295;
-h_pac_pQ_nm_var_piQ_lag_1 = 0.0000155327156026;
-h_pac_pQ_nm_var_pi_au_gap_lag_1 = 0.0198556480689981;
-h_pac_pQ_nm_var_pi_m_lag_1 = -0.0000664037149711;
+h_pac_pQ_nm_var_piQ_lag_1 = 0.0000155362499508;
+h_pac_pQ_nm_var_pi_au_gap_lag_1 = 0.0198567800048837;
+h_pac_pQ_nm_var_pi_m_lag_1 = -0.0000664155132810;
 h_pac_pQ_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_pi_w_gap_lag_1 = 0.0535005700208446;
-h_pac_pQ_nm_var_pibar_au_lag_1 = 0.0001002135026580;
+h_pac_pQ_nm_var_pibar_au_lag_1 = 0.0001002372567349;
 h_pac_pQ_nm_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_tau_GST_gap_lag_1 = 0.0144950238085219;
-h_pac_pQ_nm_var_u_gap_lag_1 = -0.0121028511321891;
-h_pac_pQ_nm_var_yhat_nm_lag_1 = 0.0094327366700258;
-h_pac_pQ_nm_var_q_m_gap_lag_1 = 0.0000174562400433;
-h_pac_pQ_nm_var_yhat_nmk_gap_lag_1 = 0.0000231150725570;
-h_pac_pQ_nm_var_yhat_dw_gap_lag_1 = 0.0000148690433216;
-h_pac_pQ_nm_var_yhat_us_lag_1 = 0.0027758091672646;
-h_pac_ib_nm_constant = 0.0000052993582077;
-h_pac_ib_nm_var_dln_pcom_lag_1 = -0.0000468147643552;
-h_pac_ib_nm_var_i_gap_lag_1 = -0.0116155851487154;
+h_pac_pQ_nm_var_u_gap_lag_1 = -0.0043788879155810;
+h_pac_pQ_nm_var_yhat_nm_lag_1 = 0.0094120485103535;
+h_pac_pQ_nm_var_q_m_gap_lag_1 = 0.0000122100881581;
+h_pac_pQ_nm_var_yhat_nmk_gap_lag_1 = 0.0000084321197741;
+h_pac_pQ_nm_var_yhat_dw_gap_lag_1 = 0.0000181593579316;
+h_pac_pQ_nm_var_yhat_us_lag_1 = 0.0028070956013940;
+h_pac_ib_nm_constant = 0.0000055385154548;
+h_pac_ib_nm_var_dln_pcom_lag_1 = -0.0000487615569830;
+h_pac_ib_nm_var_i_gap_lag_1 = -0.0112902032443628;
 h_pac_ib_nm_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_ib_nm_var_ib_hat_lag_1 = 0.0236578056710401;
 h_pac_ib_nm_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_piQ_lag_1 = -0.0000017558996731;
-h_pac_ib_nm_var_pi_au_gap_lag_1 = -0.0015355336927172;
-h_pac_ib_nm_var_pi_m_lag_1 = 0.0000056379234512;
+h_pac_ib_nm_var_piQ_lag_1 = -0.0000018316398685;
+h_pac_ib_nm_var_pi_au_gap_lag_1 = -0.0015961908644078;
+h_pac_ib_nm_var_pi_m_lag_1 = 0.0000058708968278;
 h_pac_ib_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_pibar_au_lag_1 = -0.0000123609969105;
+h_pac_ib_nm_var_pibar_au_lag_1 = -0.0000129008816870;
 h_pac_ib_nm_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ib_nm_var_rKB_hat_lag_1 = -0.0067812729066146;
 h_pac_ib_nm_var_tau_CIT_gap_lag_1 = -0.0006340071725703;
-h_pac_ib_nm_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_ib_nm_var_yhat_nm_lag_1 = 0.0279464386761309;
-h_pac_ib_nm_var_q_m_gap_lag_1 = -0.0002265185689622;
-h_pac_ib_nm_var_yhat_nmk_gap_lag_1 = -0.0002100303906925;
-h_pac_ib_nm_var_yhat_dw_gap_lag_1 = -0.0003414095317611;
-h_pac_ib_nm_var_yhat_us_lag_1 = 0.0156513248814894;
-h_pac_n_nm_constant = 0.0000024462477243;
-h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000415492050465;
+h_pac_ib_nm_var_u_gap_lag_1 = 0.0286957897128059;
+h_pac_ib_nm_var_yhat_nm_lag_1 = 0.0254634076563562;
+h_pac_ib_nm_var_q_m_gap_lag_1 = -0.0006695255038636;
+h_pac_ib_nm_var_yhat_nmk_gap_lag_1 = -0.0006422183580844;
+h_pac_ib_nm_var_yhat_dw_gap_lag_1 = -0.0009580284770972;
+h_pac_ib_nm_var_yhat_us_lag_1 = 0.0145678091338551;
+h_pac_n_nm_constant = 0.0000024560188925;
+h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000414273397473;
 h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.6763675866995610;
-h_pac_n_nm_var_i_gap_lag_1 = -0.0048811433931829;
+h_pac_n_nm_var_i_gap_lag_1 = -0.0048749624496457;
 h_pac_n_nm_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_n_nm_var_ibar_lag_1 = 0.0000000000000000;
 h_pac_n_nm_var_n_hat_lag_1 = 0.3032293551160008;
-h_pac_n_nm_var_piQ_lag_1 = 0.0000004284232113;
-h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0050952573849215;
-h_pac_n_nm_var_pi_m_lag_1 = -0.0000061602281329;
+h_pac_n_nm_var_piQ_lag_1 = 0.0000004244203087;
+h_pac_n_nm_var_pi_au_gap_lag_1 = 0.0050968310535240;
+h_pac_n_nm_var_pi_m_lag_1 = -0.0000061458981565;
 h_pac_n_nm_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_pibar_au_lag_1 = 0.0000018178085627;
+h_pac_n_nm_var_pibar_au_lag_1 = 0.0000017918476198;
 h_pac_n_nm_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_u_gap_lag_1 = 0.0000000000000000;
-h_pac_n_nm_var_yhat_nm_lag_1 = 0.1558607991101122;
-h_pac_n_nm_var_q_m_gap_lag_1 = 0.0000101485946304;
-h_pac_n_nm_var_yhat_nmk_gap_lag_1 = -0.0000062238845466;
-h_pac_n_nm_var_yhat_dw_gap_lag_1 = 0.0000225931931808;
-h_pac_n_nm_var_yhat_us_lag_1 = 0.0152538984780073;
+h_pac_n_nm_var_u_gap_lag_1 = -0.0020058563073727;
+h_pac_n_nm_var_yhat_nm_lag_1 = 0.1560467785332672;
+h_pac_n_nm_var_q_m_gap_lag_1 = 0.0000471563926600;
+h_pac_n_nm_var_yhat_nmk_gap_lag_1 = 0.0000525185320580;
+h_pac_n_nm_var_yhat_dw_gap_lag_1 = 0.0000467564900744;
+h_pac_n_nm_var_yhat_us_lag_1 = 0.0152336320401955;
 gamma_ulc_nm = 0.3543;   // (1-alpha_nm)*sigma_nm; non-mining ULC passthrough into VA price
 gamma_uck_nm = 0.1908;   // alpha_nm*sigma_nm; non-mining user-cost passthrough into VA price
 sigma_nm = 0.545;        // non-mining CES substitution elasticity; loads user-cost target ib_hat
@@ -1039,7 +1041,8 @@ rho_ynm = 0.30;     // AR persistence of the non-mining output gap (mean-reverts
 lambda_i = 0.9576;  // live policy-rule rate persistence
 a1_i = 0.85;             // belief rate persistence (monotone AR(1))
 a2_i = 0.0;              // belief AR(2) second-lag OFF (b_i_gap_lag inert; kept for optional re-activation)
-beta_i_belief = 0.10;    // belief Taylor output response
+beta_i_belief = 0.10;    // belief Taylor output response (B1 full-swap: now unused in the rule; retained declared)
+beta_u_belief = 0.769;   // B1 full-swap: belief Taylor UNEMPLOYMENT-gap response = impact-matched Okun-equiv (beta_i_belief/|okun_coeff|=0.10/0.13)
 lambda_i_belief = 0.1;   // unused (superseded by a1_i; kept defined for compatibility)
 // b_pi_au_gap belief-Phillips literals: the FROZEN companion vintage the h-vectors were generated under.
 // Must equal that vintage's coefficients, NOT the live CPI-block params. gamma_oil_belief != live gamma_oil.
@@ -1054,7 +1057,8 @@ alpha_i_live = 1.04;     // Taylor-principle live inflation response
 @#else
 alpha_i_live = alpha_i;  // default -> live rule bit-identical to production
 @#endif
-beta_i = 0.0837;
+beta_i = 0.0837;    // (B1 full-swap: live rule now uses beta_u on u_gap; beta_i retained declared)
+beta_u = 0.644;     // B1 full-swap: live Taylor UNEMPLOYMENT-gap response = impact-matched Okun-equiv (beta_i/|okun_coeff|=0.0837/0.13)
 lambda_q_us = 0.8057;
 lambda_pi_us = 0.6529;
 kappa_pi_us = 0.0131;
@@ -1682,7 +1686,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
     // belief policy rate: monotone AR(1) at rho=0.85 (a1_i; a2_i=0 -> b_i_gap_lag inert).
     [blockname='',name='b_i_gap']
-    b_i_gap = a1_i*b_i_gap(-1) + a2_i*b_i_gap_lag(-1) + alpha_i*b_pi_au_gap(-1) + beta_i_belief*(w_qn_m*b_q_m_gap(-1) + w_qn_nm*b_yhat_nm(-1) + w_qn_nmk*b_yhat_nmk_gap(-1) + w_qn_dw*b_yhat_dw_gap(-1)) + eps_i;
+    b_i_gap = a1_i*b_i_gap(-1) + a2_i*b_i_gap_lag(-1) + alpha_i*b_pi_au_gap(-1) - beta_u_belief*b_u_gap(-1) + eps_i;   // B1 full-swap: belief policy responds to the UNEMPLOYMENT gap (b_u_gap), matching the companion var_i_gap + the live rule
 
     [blockname='',name='b_i_gap_lag']
     b_i_gap_lag = b_i_gap(-1);
@@ -1850,7 +1854,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='i_gap']
 	// Taylor rule: alpha_i<1 (AU estimate); nominal anchoring carried by exogenous pibar_au.
-	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) + beta_i * yhat_au(-1)) + eps_i;   // alpha_i_live = alpha_i (STRONG_TAYLOR -> 1.04, live rule only)
+	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) - beta_u * u_gap(-1)) + eps_i;   // B1 full-swap: live Taylor activity leg on the UNEMPLOYMENT gap (MARTIN), not the output gap. alpha_i_live = alpha_i (STRONG_TAYLOR -> 1.04)
 
 	[blockname='',name='pi_au']
 	// CPI as structural aggregate of food/energy/core deflators + w_cpi_rent*(pibar_au + pi_Q_dw) rent leg (SS-exact).
@@ -2268,7 +2272,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_u_gap']
 @#if PVMODE_ugap == 0
-	pv_u_gap = -0.063512674600*b_yhat_nm(-1) -0.010447682332*b_q_m_gap(-1) -0.007814342049*b_yhat_nmk_gap(-1) -0.041972326968*b_yhat_dw_gap(-1) +0.024151550226*b_i_gap(-1) +0.004112690830*b_pi_au_gap(-1) +0.259462424575*b_u_gap(-1) -0.068505199028*b_yhat_us(-1) +0.000014480612*(piQ(-1)-pi_ss_au) -0.000021661807*(pi_m(-1)-pi_ss_au) +0.000193839973*dln_pcom(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
+	pv_u_gap = -0.034792459918*b_yhat_nm(-1) -0.005723276040*b_q_m_gap(-1) -0.004280723245*b_yhat_nmk_gap(-1) -0.022992583967*b_yhat_dw_gap(-1) +0.013230301644*b_i_gap(-1) +0.002252946073*b_pi_au_gap(-1) +0.122728744854*b_u_gap(-1) -0.037527381839*b_yhat_us(-1) +0.000007932529*(piQ(-1)-pi_ss_au) -0.000011866412*(pi_m(-1)-pi_ss_au) +0.000106186199*dln_pcom(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
 @#else
 	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
 @#endif
@@ -2325,7 +2329,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.149388198729*b_yhat_nm(-1) +0.024928833633*b_q_m_gap(-1) +0.019429442818*b_yhat_nmk_gap(-1) +0.076034994242*b_yhat_dw_gap(-1) -0.047773181890*b_i_gap(-1) -0.005865698381*b_pi_au_gap(-1) -0.296573726110*b_u_gap(-1) +0.140389787802*b_yhat_us(-1) -0.000017368561*(piQ(-1)-pi_ss_au) +0.000029695028*(pi_m(-1)-pi_ss_au) -0.000263141381*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
+	pv_yh = +0.104371782395*b_yhat_nm(-1) +0.017416816197*b_q_m_gap(-1) +0.013574603584*b_yhat_nmk_gap(-1) +0.053122722818*b_yhat_dw_gap(-1) -0.033377282723*b_i_gap(-1) -0.004098137605*b_pi_au_gap(-1) -0.055865198040*b_u_gap(-1) +0.098084939156*b_yhat_us(-1) -0.000012134745*(piQ(-1)-pi_ss_au) +0.000020746773*(pi_m(-1)-pi_ss_au) -0.000183846751*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
 @#else
 	pv_yh =  (1 - beta_c) * yh_ratio_hat + beta_c * pv_yh(+1);   // forward PV of the disposable-income gap (yh_ratio_hat = income-to-output ratio gap)
 @#endif
@@ -2333,7 +2337,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pv_r_lh_gap']
 @#if PVMODE_rlh == 0
 	// real lending-rate gap forecast via the real policy-rate gap; spread + term premium fixed.
-	pv_r_lh_gap = +0.042212386037*b_yhat_nm(-1) +0.007044100924*b_q_m_gap(-1) +0.005490146797*b_yhat_nmk_gap(-1) +0.021485087554*b_yhat_dw_gap(-1) +0.207280028652*b_i_gap(-1) +0.084544108857*b_pi_au_gap(-1) +0.039669719353*b_yhat_us(-1) +0.000094494244*(piQ(-1)-pi_ss_au) -0.000161556803*(pi_m(-1)-pi_ss_au) +0.001431629562*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
+	pv_r_lh_gap = +0.287125717638*b_yhat_nm(-1) +0.047913485185*b_q_m_gap(-1) +0.037343597150*b_yhat_nmk_gap(-1) +0.146140073132*b_yhat_dw_gap(-1) +0.128958653622*b_i_gap(-1) +0.074927634832*b_pi_au_gap(-1) -1.309582866766*b_u_gap(-1) +0.269830675479*b_yhat_us(-1) +0.000066019490*(piQ(-1)-pi_ss_au) -0.000112873518*(pi_m(-1)-pi_ss_au) +0.001000224451*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
 	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
 @#endif
@@ -2388,7 +2392,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_i == 0
 	// long rate = anchor ibar (1:1) + VAR-PV of the policy-rate gap i_gap. The 1:1 ibar pass-through is SS-exact
 	// (pv_i -> i_ss); keep it (preserves SS-exactness across the VAR-branch vs forward-jumper seam).
-	pv_i = +0.026040519256*b_yhat_nm(-1) +0.004304902749*b_q_m_gap(-1) +0.003265218883*b_yhat_nmk_gap(-1) +0.015591648770*b_yhat_dw_gap(-1) +0.135972633172*b_i_gap(-1) +0.067053995221*b_pi_au_gap(-1) +0.026794394462*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000222367095*(piQ(-1)-pi_ss_au) -0.000348579128*(pi_m(-1)-pi_ss_au) +0.003109015946*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
+	pv_i = +0.210584509839*b_yhat_nm(-1) +0.034812893948*b_q_m_gap(-1) +0.026405176920*b_yhat_nmk_gap(-1) +0.126086568458*b_yhat_dw_gap(-1) +0.069877493160*b_i_gap(-1) +0.056852703971*b_pi_au_gap(-1) -0.912766672405*b_u_gap(-1) +0.216680948975*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000188537172*(piQ(-1)-pi_ss_au) -0.000295547877*(pi_m(-1)-pi_ss_au) +0.002636024336*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
 @#endif
@@ -2423,7 +2427,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_i_uip']
 @#if PVMODE_iuip == 0
-	pv_i_uip = -0.080000000000*(i_us-ibar_us) +0.051993524673*b_yhat_nm(-1) +0.008788480122*b_q_m_gap(-1) +0.007121674156*b_yhat_nmk_gap(-1) +0.021995246072*b_yhat_dw_gap(-1) +0.297708046023*b_i_gap(-1) +0.143459616710*b_pi_au_gap(-1) -0.076273460858*b_yhat_us(-1) -0.060167279357*pi_us_gap(-1) +0.000363255543*(piQ(-1)-pi_ss_au) -0.000697408232*(pi_m(-1)-pi_ss_au) +0.006121539831*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
+	pv_i_uip = -0.080000000000*(i_us-ibar_us) +0.330854888459*b_yhat_nm(-1) +0.055924494997*b_q_m_gap(-1) +0.045317964561*b_yhat_nmk_gap(-1) +0.139964250001*b_yhat_dw_gap(-1) +0.221448417292*b_i_gap(-1) +0.137645138308*b_pi_au_gap(-1) -1.682528734313*b_u_gap(-1) +0.154233021309*b_yhat_us(-1) -0.060167279357*pi_us_gap(-1) +0.000348532644*(piQ(-1)-pi_ss_au) -0.000669141984*(pi_m(-1)-pi_ss_au) +0.005873431256*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
 	pv_i_uip =  (1 - beta_uip) * ((i_au - ibar) - (i_us - ibar_us)) + beta_uip * pv_i_uip(+1);   // forward PV of the rate DIFFERENTIAL ((1-beta_uip) prefactor = discounted-average rate gap)
 @#endif
