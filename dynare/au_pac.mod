@@ -2051,7 +2051,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (tax-financed provision is not net private income)
 	ln_QN_g = ln_QN_g(-1) + w_qn_nmk * theta_g_nmk * (dln_g - g_g);
 	[blockname='',name='dln_y_star_dw']
-	dln_y_star_dw  = g_y + dln_y_star_dw_rep;   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw). Overshoot (~1.14-1.21) = dwelling capital over-accumulating (under investigation).
+	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * dln_tfp;   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND-EFFICIENCY leg. LAND-PRDY (2026-06-23): the (1-kappa_qh) housing-land share grows with labour efficiency (+dln_tfp), per PEER-B ("the efficiency of housing land lambda grows with labour efficiency") -> dwellings -> 1:1 under a uniform productivity gain (was 0.95, the land share got no productivity). dln_tfp==0 ex-TFP => BIT-IDENTICAL.
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
 	ln_Q_m = ln_QN_m + q_m_gap;
@@ -2060,7 +2060,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// thin output-derived mining employment (NO PAC) + the build-phase investment-rate accelerator
 	// a3_nem*(dln_ib_m-dln_k_m). Backward leaf => no forward jumper. Feeds ln_n_level at share_n_m => NOT IRF-neutral.
 	[blockname='',name='ln_N_m']
-	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m - g_qm) + a3_nem * (dln_ib_m - dln_k_m);
+	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_tfp from the output-growth driver so a labour-augmenting
+	// productivity gain raises mining VA, NOT headcount (balanced growth / PEER-B; symmetric with the nm-market n_hat
+	// fix). Mining potential loads ln_tfp at +1 [ln_QN_m], so netting dln_tfp at +1 leaves ln_N_m INVARIANT to a
+	// pure TFP gain. dln_tfp==0 for non-TFP shocks => BIT-IDENTICAL; SS(dln_tfp)=0 => BGP/g_qm unchanged.
+	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m - g_qm - dln_tfp) + a3_nem * (dln_ib_m - dln_k_m);
 	// mining wage-premium satellite (reporting only; feeds nothing live)
 	[blockname='',name='pi_w_m']
 	pi_w_m = rho_wm * pi_w_m(-1) + (1 - rho_wm) * pi_w + theta_wm * (100 * (dln_ib_m - dln_k_m)) + eps_wm;
@@ -2124,7 +2128,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
 	[blockname='',name='ln_N_nmk']
 	// trend top-up makes the total trend->employment loading ~1 (Leontief); cyclical loading stays n_q_nmk
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y) + (1 - n_q_nmk) * nmk_trend;
+	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_tfp from the output-growth driver so a uniform productivity
+	// gain (which lifts non-market VA via the aggregate-potential drag in ln_QN_nmk) does NOT raise public-sector
+	// headcount -- govt workers share the economy-wide labour-efficiency gain (balanced growth / PEER-B). dln_tfp==0
+	// for non-TFP shocks => BIT-IDENTICAL; SS(dln_tfp)=0 => BGP unchanged. (Was the dominant +0.078 of the residual.)
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_tfp) + (1 - n_q_nmk) * nmk_trend;
 	// === AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN) ===
 	// Farm VA = supply potential (GAGU = ln_QN_ag) + the rainfall/weather gap (GRAIN = yhat_ag_gap, acyclical).
 	// w_qn_ag carved from the market weight; yhat_au inherits w_qn_ag*yhat_ag_gap; ln_N_ag wired into ln_N.
@@ -2139,11 +2147,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_Q_ag']
 	dln_Q_ag = ln_Q_ag - ln_Q_ag(-1);
 	[blockname='',name='ln_N_ag']
-	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y);   // Leontief farm-employment leaf (mirror ln_N_nmk)
+	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y - dln_tfp);   // Leontief farm-employment leaf (mirror ln_N_nmk); -dln_tfp = EMPLOYMENT-PRDY-NET (ag potential loads dln_tfp at +1 => headcount invariant to a TFP gain; bit-identical ex-TFP)
 	[blockname='',name='ln_QN_dw']
 	// LEVEL production function (dwellings / production-of-rent): dwelling-capital capacity (kappa_qh) + the rest of
 	// the g_y trend via ln_pot_trend. = int(dln_y_star_dw), bit-identical.
-	ln_QN_dw  = kappa_qh * ln_K_dw(-1) + (1 - kappa_qh) * ln_pot_trend + kappa_qh * g_y;   // PEER-B-ARCH: ACTUAL dwelling capital ln_K_dw + land trend. +kappa_qh*g_y absorbs the lag-offset of trending ln_K_dw(-1).
+	ln_QN_dw  = kappa_qh * ln_K_dw(-1) + (1 - kappa_qh) * (ln_pot_trend + ln_tfp) + kappa_qh * g_y;   // PEER-B-ARCH: ACTUAL dwelling capital ln_K_dw + land trend. LAND-PRDY (2026-06-23): +(1-kappa_qh)*ln_tfp = housing-land efficiency grows with labour efficiency (PEER-B) -> dwellings 0.95 -> 1:1 under a uniform productivity gain. Integral of dln_y_star_dw (+(1-kappa_qh)*dln_tfp), bit-identical pairing preserved. +kappa_qh*g_y absorbs the lag-offset of trending ln_K_dw(-1).
 	// === DWELLINGS quasi-industry — Production-of-Rent capacity (report-only) ===
 	// Recursive leaves feeding nothing in the aggregate identities.
 	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) -> dwelling STOCK.
