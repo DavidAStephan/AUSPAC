@@ -39,7 +39,7 @@ objs = {
  'pv_yh',       beta_c,   (1-beta_c),  sel({'yh_ratio_hat',1}), '';   % D1 (2026-06-23): FR-BDF permanent income discounts the DISPOSABLE-INCOME gap (yH-ybar), not the output gap. yh_ratio_hat = AUSPAC's income-to-output ratio gap = the exact analog of wp736 eq 60 PV(yH-ybar). Aggregate income (FR-BDF fn 45 rejects decomposed wage/transfer/property propensities). yh_ratio_hat is a companion member but NOT belief-shadowed -> the literal references the realized yh_ratio_hat(-1) (build_sel else-branch), consistent with the documented c_hat realized-vs-belief seam (au_pac.mod ~1850). check_belief_sync re-generates identically.
  'pv_u_gap',    beta_w,   (1-beta_w),  sel({'u_gap',1}),                          '';
  'pv_i',        kappa_10, (1-kappa_10),sel({'i_gap',1}),                          'ibar';   % long rate: anchor passes 1:1
- 'pv_i_uip',    beta_uip, 1.0,         sel({'i_gap',1}),                          '';       % weight 1
+ 'pv_i_uip',    beta_uip, (1-beta_uip),         sel({'i_gap',1}),                          '';       % weight 1
  'pv_r_lh_gap', beta_c,   (1-beta_c),  sel({'i_gap',1; 'pi_au_gap',-1}),          '';       % Option A: real POLICY-rate gap
 };
 
@@ -82,8 +82,8 @@ for o = 1:size(objs,1)
     %    pasted literal is exact at SS (the old raw-level paste leaked <= 5.8e-4 into
     %    the static residuals).
     shadow = containers.Map( ...
-        {'yhat_nm','q_m_gap','yhat_nmk_gap','yhat_dw_gap','i_gap','pi_au_gap','u_gap','yhat_us'}, ...
-        {'b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap','b_i_gap','b_pi_au_gap','b_u_gap','b_yhat_us'});
+        {'yhat_nm','q_m_gap','yhat_nmk_gap','yhat_dw_gap','i_gap','i_gap_lag','pi_au_gap','u_gap','yhat_us'}, ...
+        {'b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap','b_u_gap','b_yhat_us'});
     devss = containers.Map({'piQ','pi_m'}, {'pi_ss_au','pi_ss_au'});
     terms = {};
     for j = 1:k

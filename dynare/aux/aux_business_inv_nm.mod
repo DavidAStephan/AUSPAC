@@ -10,7 +10,7 @@
 var
     yhat_au         yhat_nm         q_m_gap
     yhat_nmk_gap    yhat_dw_gap
-    pi_au_gap       i_gap           u_gap
+    pi_au_gap       i_gap           i_gap_lag       u_gap
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
     piQ             pi_m            dln_pcom
@@ -32,6 +32,7 @@ varexo
 parameters
     delta           lambda_q        sigma_q
     lambda_i        alpha_i         beta_i
+    a1_i            a2_i            beta_i_belief
     lambda_pi       kappa_pi
     lambda_q_us     lambda_pi_us    kappa_pi_us
     lambda_ibar     lambda_pibar    lambda_pibar_us
@@ -55,6 +56,11 @@ lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
                                 // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
 alpha_i         = 0.3001;       beta_i          = 0.0837;
+// Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
+// state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
+// (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
+// NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
+a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
@@ -92,7 +98,7 @@ sigma_nm = 0.545;   // ECB-MC D1: CES substitution elasticity (sector-estimated;
 
 var_model(model_name = esat_business_inv,
     eqtags = [
-        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_pi_au_gap', 'var_u_gap',
+        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -129,7 +135,11 @@ model;
     yhat_au = w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap;
 
     [name = 'var_i_gap']
-    i_gap = lambda_i*i_gap(-1) + (1-lambda_i)*(alpha_i*pi_au_gap(-1) + beta_i*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))) + eps_i;
+    // Fix-C: AR(2) cyclical policy-rate belief + ungated Taylor; i_gap_lag carries i_gap(-2).
+    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) + beta_i_belief*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_i;
+
+    [name = 'var_i_gap_lag']
+    i_gap_lag = i_gap(-1);
 
     [name = 'var_pi_au_gap']
     pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))
