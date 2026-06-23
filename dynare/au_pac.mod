@@ -1151,7 +1151,7 @@ s_BBB_ss = 0.05;
 rho_s = 0.775;
 // s_gap FX re-spec: split the legacy single alpha_s into a UIP leg and a relative-inflation/PPP leg.
 // Both terms are gaps (=0 at SS) -> SS-preserving; pv_i_uip belief literal unchanged -> no belief regen.
-alpha_s_uip = 0.15;   // UIP / interest-rate-differential FX strength
+alpha_s_uip = 0.075;  // UIP / interest-rate-differential FX strength. 2026-06-23: HALVED 0.15->0.075 (FX-cooling, §9.10/§9.11). The old 0.15 was the REGIME-SHARED-COEFFICIENT over-calibration (cf. kappa_w-on-pv_u_gap, D6 FX legs): calibrated against the tame VAR belief pv_i_uip (lambda=0.1) but applied to the LARGE MCE forward pv_i_uip jumper -> MCE FX over-amplified (-3.05). The AU FX is also 4.2x too volatile (check_moments) and empirical UIP is weak (Fama puzzle). At 0.075: production VAR FX -1.44->-1.36 (NEGLIGIBLE, still in the empirical band -- the VAR FX is PPP/persistence-driven, ~insensitive to alpha_s_uip), MCE FX -3.05->-1.85 (MCE/VAR yhat 1.24->1.11, MCE no longer over-amplifies), FX vol 4.2x->2.9x. All 3 regimes PASS nom_ok=1.
 alpha_s_pi  = 0.05;   // relative-inflation (PPP) loading; ratified value (raising it FLIPS the commodity-currency sign at ~0.10)
 beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with WORLD commodity prices (DSGE RER ~1.4% on a 10% boom).
