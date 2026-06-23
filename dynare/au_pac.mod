@@ -891,6 +891,7 @@ parameters
 	alpha_prop_y
 	alpha_prop_ph
 	alpha_prop_i
+	alpha_prop_com
 	rho_fw
 	alpha_fw_y
 	alpha_fw_i
@@ -2856,7 +2857,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// PROPERTY real-income gap = the 3rd income source (dividends + imputed rent + net interest received). AR(1) +
 	// cyclical/housing/rate forcing, SS=0. Feeds consumption via the hand-to-mouth b_HtM_pr. Not in the belief VAR (seam).
 	[blockname='',name='prop_H_real_gap']
-	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + eps_prop;
+	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + alpha_prop_com * (pcom_gap(-1)/100) + eps_prop;   // +ToT income leg: commodity windfall -> domestic dividends (Option A; pcom_gap in %, /100 -> fraction; SS=0)
 
 	// FINANCIAL-wealth STOCK gap (equities/super/deposits): revaluation dynamics (alpha_fw_i<0 = financial wealth
 	// FALLS with rates, the wealth channel of monetary policy; dominant at business-cycle frequency) + a small
@@ -3487,6 +3488,7 @@ rho_prop          = 0.644;   // property-income gap persistence
 alpha_prop_y      = 0.377;   // procyclical (dividends/rent up in booms)
 alpha_prop_ph     = 0.256;   // housing/rent-valuation loading on ph_gap
 alpha_prop_i      = 0.50;    // interest-income loading on the rate gap (i_gap/100); conservative (sign robustly positive)
+alpha_prop_com    = 0.01;    // ToT income channel: commodity windfall -> domestic dividends -> household property income. Estimated on ABS 5206 household dividend income vs ABS 6457 commodity export price (data/estimate_prop_income_commodity.m): small + weakly identified (the AU foreign-ownership mute -- ~70% of mining profits leak abroad), sign-consistent with theory. On the HOUSEHOLD series so the foreign leakage is already netted. Tiny IRF effect; present for completeness + the commodity-bust income-recession scenario.
 b_HtM_pr          = 0.05;    // property-income MPC (calibrated small; the direct channel is weak, << labour b_HtM=0.32)
 // Wealth->consumption channel. rho_w = wealth-stock smoothing; kappa_ph/kappa_nfa = housing vs external weights.
 // nfa_gdp leg OFF (kappa_nfa=0): permanent-shifting (LR-unsafe); do not turn on.
