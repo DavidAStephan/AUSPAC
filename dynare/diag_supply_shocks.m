@@ -75,14 +75,56 @@ prow('u_gap', Yu,row('u_gap'), 1, qs);
 prow('i_gap', Yu,row('i_gap'), 1, qs);
 prow('pi_au_gap', Yu,row('pi_au_gap'), 1, qs);
 
+% ===================== SHOCK 3: hours +1% forever (INTENSIVE) =====================
+p3=M_.params; p3(pidx('rho_hstar'))=1.0;     % permanent trend-hours shift
+[T3,R3]=tr_from_g1(g1fun(p3), n, ne);
+jh=find(strcmp(M_.exo_names,'eps_hstar'),1);
+Yh=run_irf(T3,R3,jh,1,H,n);
+sch=1/Yh(row('h_star_gap'),H);                % normalise trend hours -> +1.00
+fprintf('\n================ (3) HOURS +1%% FOREVER (eps_hstar, rho_hstar:=1) -- INTENSIVE margin ================\n');
+fprintf('  hours/worker up -> labour INPUT & potential up; employment (PERSONS ln_N) should be FLAT\n');
+fprintf('  %-28s%s\n','horizon ->', sprintf('     Q%-5d',qs));
+prow('trend hours (h_star_gap)', Yh,row('h_star_gap'), sch, qs);
+prow('GDP (ln_Q) %', Yh,row('ln_Q'), sch, qs);
+prow('potential (ln_QN) %', Yh,row('ln_QN'), sch, qs);
+prow('  pot mining (ln_QN_m) %', Yh,row('ln_QN_m'), sch, qs);
+prow('employment ln_N % (FLAT?)', Yh,row('ln_N'), sch, qs);
+prow('  ln_N_star (headcount)', Yh,row('ln_N_star'), sch, qs);
+prow('capital nm (ln_K_nm) %', Yh,row('ln_K_nm'), sch, qs);
+prow('output gap yhat_au', Yh,row('yhat_au'), sch, qs);
+prow('u_gap', Yh,row('u_gap'), sch, qs);
+
+% ===================== SHOCK 4: participation +1% forever (EXTENSIVE) =====================
+p4=M_.params; p4(pidx('rho_lfpstar'))=1.0;    % permanent trend-participation shift
+[T4,R4]=tr_from_g1(g1fun(p4), n, ne);
+jl=find(strcmp(M_.exo_names,'eps_lfpstar'),1);
+Yl=run_irf(T4,R4,jl,1,H,n);
+scl=1/Yl(row('lfp_star_gap'),H);              % normalise trend participation -> +1.00
+fprintf('\n================ (4) PARTICIPATION +1%% FOREVER (eps_lfpstar, rho_lfpstar:=1) -- EXTENSIVE margin ================\n');
+fprintf('  labour force up -> labour input, potential AND headcount up\n');
+fprintf('  %-28s%s\n','horizon ->', sprintf('     Q%-5d',qs));
+prow('trend partic (lfp_star_gap)', Yl,row('lfp_star_gap'), scl, qs);
+prow('GDP (ln_Q) %', Yl,row('ln_Q'), scl, qs);
+prow('potential (ln_QN) %', Yl,row('ln_QN'), scl, qs);
+prow('  pot mining (ln_QN_m) %', Yl,row('ln_QN_m'), scl, qs);
+prow('employment ln_N % (+1?)', Yl,row('ln_N'), scl, qs);
+prow('  ln_N_star (headcount)', Yl,row('ln_N_star'), scl, qs);
+prow('  ln_n_level (cyclical)', Yl,row('ln_n_level'), scl, qs);
+prow('capital nm (ln_K_nm) %', Yl,row('ln_K_nm'), scl, qs);
+prow('output gap yhat_au', Yl,row('yhat_au'), scl, qs);
+prow('u_gap', Yl,row('u_gap'), scl, qs);
+
 % ===================== stability verdict at t=200 =====================
 fprintf('\n================ STABILITY @ t=200 ================\n');
-fprintf('  population : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f pi_gap=%+.5f\n', all(isfinite(Yp(:))), ...
+fprintf('  population    : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f pi_gap=%+.5f\n', all(isfinite(Yp(:))), ...
   sc*Yp(row('yhat_au'),200),sc*Yp(row('u_gap'),200),sc*Yp(row('i_gap'),200),sc*Yp(row('pi_au_gap'),200));
-fprintf('  NAIRU      : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f pi_gap=%+.5f\n', all(isfinite(Yu(:))), ...
+fprintf('  NAIRU         : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f pi_gap=%+.5f\n', all(isfinite(Yu(:))), ...
   Yu(row('yhat_au'),200),Yu(row('u_gap'),200),Yu(row('i_gap'),200),Yu(row('pi_au_gap'),200));
-fprintf('  level settle (Q200->Q800): pop GDP %.5f->%.5f ; NAIRU GDP %.5f->%.5f\n', ...
-  sc*Yp(row('ln_Q'),200),sc*Yp(row('ln_Q'),800), Yu(row('ln_Q'),200),Yu(row('ln_Q'),800));
+fprintf('  hours         : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f\n', all(isfinite(Yh(:))), ...
+  sch*Yh(row('yhat_au'),200),sch*Yh(row('u_gap'),200),sch*Yh(row('i_gap'),200));
+fprintf('  participation : finite=%d  yhat=%+.5f u_gap=%+.5f i_gap=%+.5f\n', all(isfinite(Yl(:))), ...
+  scl*Yl(row('yhat_au'),200),scl*Yl(row('u_gap'),200),scl*Yl(row('i_gap'),200));
+fprintf('  max|eig| hours=%.5f  partic=%.5f\n', max(abs(eig(T3))), max(abs(eig(T4))));
 fprintf('==================================================\n');
 
 % ----------------- local functions -----------------
