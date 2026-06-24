@@ -633,6 +633,27 @@ print(f"     m_c={m_c:.4f} m_ib={m_ib:.4f} m_ih={m_ih:.4f} m_g={m_g:.4f} m_xnr={
 print(f"     closure Sum m_i*w_i = {_closure:.4f}   (target w_qn_nm_exag = {w_qn_nm_exag:.4f}; diff {_closure-w_qn_nm_exag:+.4f})")
 print(f"     (.mod chain-volume target w_qn_nm = 0.5830; closure-vs-mod-weight diff {_closure-0.5830:+.4f})")
 
+# === NON-MARKET (public-services) VA content (NONMARKET_DEMAND_DETERMINED_SCOPING_2026-06-24) ===
+# PEER-A-style demand-determined non-market: output = I-O-weighted demand aggregate (private
+# health/edu consumption + govt consumption + govt investment + intl-edu exports) error-correcting
+# to a supply norm. The demand legs need the PUBLIC-SERVICES (excl dwellings) VA content per $ of
+# each stream -- the SAME pubserv_va_per_dollar() that produced the audited w_nm_g=0.581727 (the
+# govt-consumption leg n_gc). Closure (I-O identity): Sum_i n_i*w_i over the gross-expenditure GDP
+# shares = the public-services VA share (the model's w_qn_nmk sector, chain-volume 0.1849).
+n_c  = pubserv_va_per_dollar([COL_C])            # private health/edu consumption (chuc) content
+n_ib = pubserv_va_per_dollar(COL_I)              # business-investment pubserv content
+n_ih = n_ib                                      # housing investment ~ GFCF content
+n_g  = w_nm_g                                    # govt-consumption own-production leg (= audited w_nm_g)
+n_x  = float(_bridge_apply(_fX_all)[pubserv_idx].sum()) / _spendX if _spendX else 0.0  # intl-edu export content
+n_xnr = float(ivXnr[pubserv_idx].sum()) / spendXnr if spendXnr else 0.0
+pubserv_va = float(v[pubserv_idx].sum())
+pubserv_share = pubserv_va / total_va            # public-services VA share (excl dwellings) = closure target
+_closure_nmk = n_c*_w['c'] + n_ib*_w['ib'] + n_ih*_w['ih'] + n_g*_w['g'] + n_x*_w['x']
+print("\n[NMK] NON-MARKET (public-services excl dwellings) VA content per $ of each stream:")
+print(f"     n_c={n_c:.4f} n_ib={n_ib:.4f} n_ih={n_ih:.4f} n_g={n_g:.4f} n_x={n_x:.4f} n_xnr={n_xnr:.4f}")
+print(f"     closure Sum n_i*w_i = {_closure_nmk:.4f}   (target pubserv VA share = {pubserv_share:.4f}; diff {_closure_nmk-pubserv_share:+.4f})")
+print(f"     (.mod chain-volume target w_qn_nmk = 0.1849; closure-vs-mod-weight diff {_closure_nmk-0.1849:+.4f})")
+
 # Resource-export weight w_x_res = mining share of total exports (gross value)
 w_x_res = mining_export_share_gross
 
@@ -678,6 +699,13 @@ with open(OUT_BRIDGE, "w") as f:
     f.write(f"m_g,{m_g:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))\n")
     f.write(f"m_x,{m_x:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of TOTAL exports\n")
     f.write(f"m_xnr,{m_xnr:.6f},nominal_basic_price,F2: market-ex-ag VA content per $ of NON-RESOURCE exports\n")
+    f.write(f"n_c,{n_c:.6f},nominal_basic_price,NMK: non-market (public-services excl dwellings) VA content per $ of consumption (private health/edu chuc; demand-determined non-market 2026-06-24)\n")
+    f.write(f"n_ib,{n_ib:.6f},nominal_basic_price,NMK: non-market VA content per $ of business investment\n")
+    f.write(f"n_ih,{n_ih:.6f},nominal_basic_price,NMK: non-market VA content per $ of housing investment (=GFCF content)\n")
+    f.write(f"n_g,{n_g:.6f},nominal_basic_price,NMK: non-market VA content per $ of govt spend (= w_nm_g; govt-consumption own-production demand leg n_gc)\n")
+    f.write(f"n_x,{n_x:.6f},nominal_basic_price,NMK: non-market VA content per $ of TOTAL exports (intl-education export leg)\n")
+    f.write(f"n_xnr,{n_xnr:.6f},nominal_basic_price,NMK: non-market VA content per $ of NON-RESOURCE exports\n")
+    f.write(f"pubserv_share,{pubserv_share:.6f},nominal_va_share,public-services (excl dwellings) VA share of GVA = the n_i closure target (model w_qn_nmk chain-volume 0.1849)\n")
     f.write(f"w_x_res,{w_x_res:.6f},gross_value,resource (mining) share of total exports - composite-export weight\n")
     f.write(f"w_qn_m,{w_qn_m:.6f},nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)\n")
     f.write(f"w_qn_nm,{w_qn_nm:.6f},nominal_va_share,non-mining-market VA share of GVA (residual)\n")
