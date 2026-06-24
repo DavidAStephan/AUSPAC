@@ -1,6 +1,7 @@
 % probe_w3.m -- verify the W3 eps_ustar (trend-NAIRU) shock: direction + reversion.
-% Expect: +1std NAIRU -> u_star_gap up & reverts; nairu_rep up; pi_w UP (less slack);
-% potential dln_y_star_nm DOWN on impact (-kappa_unm*Delta), yhat_au mildly positive then reverts.
+% Expect: +1std NAIRU -> u_star_gap up & reverts; nairu_rep up. NOTE (2026-06-24): the NAIRU now enters
+% EFFECTIVE LABOUR SUPPLY (dln_emprate), so +NAIRU -> labour supply/employment/potential DOWN & revert
+% (was the retired additive -kappa_unm*Delta shifter + wage-Phillips +kappa_w*u_star leg).
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 flags = getenv('DYN_FLAGS'); if isempty(flags), flags='-DREGIME=2'; end
 eval(['dynare au_pac.mod ' flags ' nograph']);

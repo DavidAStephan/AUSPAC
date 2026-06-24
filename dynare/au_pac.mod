@@ -732,7 +732,6 @@ parameters
 	lambda_w
 	okun_coeff
 	rho_ustar
-	kappa_unm
 	u_star_ss
 	rho_lfp
 	alpha_lfp_u
@@ -1104,7 +1103,8 @@ gamma_w  = 0.8628;   // CPI-indexation weight (constrained OLS)
 kappa_w  = 24.5;   // wage-Phillips slack slope (applied to pv_u_gap)
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
-kappa_unm = 0.65;     // NAIRU->potential pass-through (= labour share); higher NAIRU lowers potential growth
+// kappa_unm RETIRED 2026-06-24: the NAIRU->potential pass-through is no longer an additive shifter; the NAIRU now
+// enters effective labour supply (dln_emprate in ln_N_eff/ln_Leff_cyc) and the CES delivers the labour-share impact.
 u_star_ss = 4.5;      // report-only NAIRU level (pp); u_star_gap is the deviation (SS=0)
 rho_lfp = 0.85;       // participation-rate gap persistence
 alpha_lfp_u = -0.15;  // discouraged-worker feedback (u_gap up -> participation down)
@@ -2372,8 +2372,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_n_star_bar =  dln_pop_bar + dln_emprate + dln_lfp_star - lambda_hyst * sigma_ces * rw_gap;   // trend employment = labour SUPPLY (HEADCOUNT) = pop x partrate x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation, EXTENSIVE). NOT dln_h_star (hours = intensive, no headcount effect). LF*(1-u*) refinement. Bit-identical ex-pop/NAIRU/participation.
 
 	[blockname='',name='u_star_gap']
-	// trend-NAIRU: exogenous, stationary (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Feeds the wage-Phillips
-	// slack as +kappa_w*(u_star_gap/100) and potential output as -kappa_unm*Delta(u_star_gap)/100.
+	// trend-NAIRU: exogenous, stationary (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Enters EFFECTIVE LABOUR
+	// SUPPLY via dln_emprate=-(Delta u_star_gap)/(100-u_star_ss) (-> employment/potential/capital); the wage-Phillips
+	// NAIRU leg and the additive -kappa_unm potential shifter were both RETIRED (2026-06-24, NAIRU-IN-LABOUR-SUPPLY).
 	// Exogenous -> not in the belief VAR (no regen); bit-identical for all non-eps_ustar shocks.
 	u_star_gap = rho_ustar * u_star_gap(-1) + eps_ustar;
 
@@ -3724,7 +3725,7 @@ shocks;
     var eps_dep;        stderr 0.05;      // deposit-spread innovation (percent; calibrated)
     var eps_dep_inc;    stderr 0.25;      // deposit interest-income gap residual (pp; calibrated)
     var eps_hstar;      stderr 0.002;     // trend-hours innovation (fraction; calibrated, mirror eps_h)
-    var eps_lfpstar;    stderr 0.001;     // trend-participation innovation (fraction; PLACEHOLDER, calibrate from ABS 6202 trend participation)
+    var eps_lfpstar;    stderr 0.0008;    // trend-participation innovation (fraction) CALIBRATED to AU trend-participation volatility ~0.05pp/q (HP-trend of the 6202 participation rate moves ~0.04-0.06pp/q around its secular drift; /partrate~0.655 -> ~0.0008 log). Smoother than the NAIRU trend (eps_ustar 0.1pp) and the hours trend (eps_hstar 0.002). REFRESH: re-estimate from ABS 6202 with verified series labels + COVID-robust HP/Kalman trend (the in-repo 6202 labels are unverified per estimate_lfp_hours).
     var eps_uc_tr;      stderr 0.0005;    // trend real-user-cost innovation (fraction; tiny, calibrated)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth -> fraction
     var eps_nt;         stderr 0.000698;  // care-economy trend innovation -> fraction

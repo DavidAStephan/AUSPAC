@@ -55,7 +55,7 @@ ju=find(strcmp(M_.exo_names,'eps_ustar'),1);
 Yu=run_irf(T2,R2,ju,-1,H,n);                  % -1 unit -> u_star_gap -> -1 (NAIRU DOWN 1pp)
 fprintf('\n================ (2) NAIRU -1pp FOREVER (eps_ustar, rho_ustar:=1) ================\n');
 fprintf('  (production rho_ustar=0.97 stationary; overridden to 1 for a permanent NAIRU level shift)\n');
-fprintf('  kappa_unm=%.2f (NAIRU->potential pass-through = labour share); additive pot += -kappa_unm*u_star/100\n', M_.params(pidx('kappa_unm')));
+fprintf('  NAIRU enters effective labour supply via dln_emprate (1-u*); employment + potential + capital respond\n');
 fprintf('  %-28s%s\n','horizon ->', sprintf('     Q%-5d',qs));
 prow('NAIRU dev (u_star_gap,pp)', Yu,row('u_star_gap'), 1, qs);
 prow('emprate (dln_emprate cum)', Yu,row('ln_N_eff'), 1, qs);   % rough: ln_N_eff dev for a NAIRU-only shock = cumulative dln_emprate (pop=0)
