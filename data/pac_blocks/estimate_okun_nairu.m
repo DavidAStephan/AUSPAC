@@ -1,10 +1,11 @@
 function res = estimate_okun_nairu(outfile)
 %ESTIMATE_OKUN_NAIRU  W3: trend-NAIRU persistence + Okun coefficient (Australia).
-%   AUSPAC W3 adds an exogenous, STATIONARY NAIRU-deviation state u_star_gap that
-%   enters the wage Phillips (slack = cyclical_u - NAIRU) and potential output:
+%   AUSPAC W3 adds an exogenous, STATIONARY NAIRU-deviation state u_star_gap.
 %     u_star_gap = rho_ustar*u_star_gap(-1) + eps_ustar          (pp class, SS=0)
-%     pi_w       += kappa_w*(u_star_gap/100)                     (NAIRU up -> less slack -> wages up)
-%     dln_y_star_nm += kappa_unm*(-(u_star_gap-u_star_gap(-1))/100)   (NAIRU up -> potential down)
+%   NOTE (2026-06-24): the original additive legs (wage-Phillips +kappa_w*(u_star/100) and potential
+%   dln_y_star_nm += kappa_unm*(-Delta u_star/100)) were RETIRED. u_star_gap now enters EFFECTIVE
+%   LABOUR SUPPLY via dln_emprate=-(Delta u_star)/(100-u_star_ss), so a NAIRU change moves employment,
+%   potential (via the CES labour input) and capital coherently; kappa_unm is gone, the wage leg removed.
 %   This script DOCUMENTS the calibration:
 %     rho_ustar  : ESTIMATED as the AR(1) of the HP-trend(au_urate) (NAIRU is near-I(1))
 %     u_star_ss  : mean HP-trend(au_urate) ~ the AU NAIRU level (RBA ~4.5pp)
@@ -48,7 +49,7 @@ L{end+1} = sprintf('  mean HP-trend             u_star_ss = %.2f pp  (~AU NAIRU 
 L{end+1} = sprintf('  Okun: d(cyc u-rate)/d(output gap) = %+.4f  (R2=%.2f) -- negative as expected', okun, R2);
 L{end+1} = '';
 L{end+1} = 'WRITEBACK (au_pac.mod W3): rho_ustar=0.97 (calibrated near-I(1), <1 keeps the state stationary),';
-L{end+1} = sprintf('  u_star_ss=%.1f (report-only NAIRU level), kappa_unm=1-alpha_nm=0.65 (imposed).', round(u_star_ss*2)/2);
+L{end+1} = sprintf('  u_star_ss=%.1f (report-only NAIRU level). kappa_unm RETIRED: NAIRU now enters effective labour supply (dln_emprate), not an additive potential shifter.', round(u_star_ss*2)/2);
 L{end+1} = '  kappa_w STAYS 34.32 (ratified 2026-06-14, t=-2.96); the NAIRU enters the wage slack as';
 L{end+1} = '  +kappa_w*(u_star_gap/100), the symmetric (cyclical - NAIRU) form, bit-identical for non-NAIRU shocks.';
 write_results(outfile, L);

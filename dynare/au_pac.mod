@@ -732,7 +732,6 @@ parameters
 	lambda_w
 	okun_coeff
 	rho_ustar
-	kappa_unm
 	u_star_ss
 	rho_lfp
 	alpha_lfp_u
@@ -1104,7 +1103,8 @@ gamma_w  = 0.8628;   // CPI-indexation weight (constrained OLS)
 kappa_w  = 24.5;   // wage-Phillips slack slope (applied to pv_u_gap)
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
-kappa_unm = 0.65;     // NAIRU->potential pass-through (= labour share); higher NAIRU lowers potential growth
+// kappa_unm RETIRED 2026-06-24: the NAIRU->potential pass-through is no longer an additive shifter; the NAIRU now
+// enters effective labour supply (dln_emprate in ln_N_eff/ln_Leff_cyc) and the CES delivers the labour-share impact.
 u_star_ss = 4.5;      // report-only NAIRU level (pp); u_star_gap is the deviation (SS=0)
 rho_lfp = 0.85;       // participation-rate gap persistence
 alpha_lfp_u = -0.15;  // discouraged-worker feedback (u_gap up -> participation down)
@@ -1992,7 +1992,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='cf_ibm_gap']
 	cf_ibm_gap = (1 - s_rent_m) * pcom_gap;
 	[blockname='',name='ib_m_hat']
-	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100);
+	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100) + ln_Leff_cyc;   // MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): + ln_Leff_cyc = desired mining capital scales with the effective labour-supply input, so capital DEEPENS with pop/NAIRU/participation/hours/tfp -> K/L constant (was capital commodity-only -> K/L fell). ln_Leff_cyc=0 ex-supply-shock => commodity/monetary IRF BIT-IDENTICAL.
 	[blockname='',name='dln_ib_m']
 	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_cyc(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * (dln_pcom / 100) + eps_ib_m;   // EC reads the de-drifted companion so the trending level doesn't blow the EC
 	[blockname='',name='ln_ib_m_level']
@@ -2021,7 +2021,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_y_star_m   = g_qm + kappa_qk_m * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
 	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
 	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
-	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star) - dep_m;   // BGP: +g_y; effective-labour-supply leg (pop + tfp + (1-u*) NAIRU margin via dln_emprate) OUTSIDE kappa_qk_m (un-attenuated, +1); pairs with ln_QN_m via ln_Leff_cyc
+	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + (1 - kappa_qk_m) * (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star) - dep_m;   // BGP: +g_y. MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): proper CRS -> effective-labour leg at the LABOUR SHARE (1-kappa_qk_m)=0.49, not 1 (was over-weighted, which scaled output +1 with NO capital deepening). Now capital (kappa_qk_m, deepens via ib_m_hat+ln_Leff_cyc) + labour (1-kappa_qk_m) both +1 -> output +1, K/L constant. Pairs with ln_QN_m.
 	// non-mining-MARKET potential uses its OWN capital + share. dln_k_nm strips mining capital out of
 	// aggregate dln_k at the investment-FLOW weight w_ib_m (not the stock weight w_k_m).
 	[blockname='',name='dln_k_nm']
@@ -2095,7 +2095,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_QN_m   = kappa_qk_m * (w_ttb4*ln_K_m(-4) + w_ttb5*ln_K_m(-5) + w_ttb6*ln_K_m(-6)
 	               + w_ttb7*ln_K_m(-7) + w_ttb8*ln_K_m(-8) + w_ttb9*ln_K_m(-9) + w_ttb10*ln_K_m(-10)
 	               + w_ttb11*ln_K_m(-11) + w_ttb12*ln_K_m(-12) + w_ttb13*ln_K_m(-13) + w_ttb14*ln_K_m(-14)
-	               + w_ttb15*ln_K_m(-15) + w_ttb16*ln_K_m(-16)) + ln_Leff_cyc + (1 - kappa_qk_m) * ln_pot_trend
+	               + w_ttb15*ln_K_m(-15) + w_ttb16*ln_K_m(-16)) + (1 - kappa_qk_m) * ln_Leff_cyc + (1 - kappa_qk_m) * ln_pot_trend
 	               + kappa_qk_m * g_y * (4*w_ttb4 + 5*w_ttb5 + 6*w_ttb6 + 7*w_ttb7 + 8*w_ttb8 + 9*w_ttb9 + 10*w_ttb10
 	                 + 11*w_ttb11 + 12*w_ttb12 + 13*w_ttb13 + 14*w_ttb14 + 15*w_ttb15 + 16*w_ttb16);   // absorbs the time-to-build lag-offsets of trending ln_K_m (constant => bit-identical); dep_m=0 default
 	[blockname='',name='ln_QN_m_cyc']
@@ -2372,8 +2372,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_n_star_bar =  dln_pop_bar + dln_emprate + dln_lfp_star - lambda_hyst * sigma_ces * rw_gap;   // trend employment = labour SUPPLY (HEADCOUNT) = pop x partrate x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation, EXTENSIVE). NOT dln_h_star (hours = intensive, no headcount effect). LF*(1-u*) refinement. Bit-identical ex-pop/NAIRU/participation.
 
 	[blockname='',name='u_star_gap']
-	// trend-NAIRU: exogenous, stationary (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Feeds the wage-Phillips
-	// slack as +kappa_w*(u_star_gap/100) and potential output as -kappa_unm*Delta(u_star_gap)/100.
+	// trend-NAIRU: exogenous, stationary (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Enters EFFECTIVE LABOUR
+	// SUPPLY via dln_emprate=-(Delta u_star_gap)/(100-u_star_ss) (-> employment/potential/capital); the wage-Phillips
+	// NAIRU leg and the additive -kappa_unm potential shifter were both RETIRED (2026-06-24, NAIRU-IN-LABOUR-SUPPLY).
 	// Exogenous -> not in the belief VAR (no regen); bit-identical for all non-eps_ustar shocks.
 	u_star_gap = rho_ustar * u_star_gap(-1) + eps_ustar;
 
@@ -3724,7 +3725,7 @@ shocks;
     var eps_dep;        stderr 0.05;      // deposit-spread innovation (percent; calibrated)
     var eps_dep_inc;    stderr 0.25;      // deposit interest-income gap residual (pp; calibrated)
     var eps_hstar;      stderr 0.002;     // trend-hours innovation (fraction; calibrated, mirror eps_h)
-    var eps_lfpstar;    stderr 0.001;     // trend-participation innovation (fraction; PLACEHOLDER, calibrate from ABS 6202 trend participation)
+    var eps_lfpstar;    stderr 0.0008;    // trend-participation innovation (fraction) CALIBRATED to AU trend-participation volatility ~0.05pp/q (HP-trend of the 6202 participation rate moves ~0.04-0.06pp/q around its secular drift; /partrate~0.655 -> ~0.0008 log). Smoother than the NAIRU trend (eps_ustar 0.1pp) and the hours trend (eps_hstar 0.002). REFRESH: re-estimate from ABS 6202 with verified series labels + COVID-robust HP/Kalman trend (the in-repo 6202 labels are unverified per estimate_lfp_hours).
     var eps_uc_tr;      stderr 0.0005;    // trend real-user-cost innovation (fraction; tiny, calibrated)
     var eps_pop_bar;    stderr 0.0005;    // population trend growth -> fraction
     var eps_nt;         stderr 0.000698;  // care-economy trend innovation -> fraction
