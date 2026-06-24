@@ -2,7 +2,7 @@
 % GDP = sum of VAs = sum of expenditure (to some approximation). Production VAR (REGIME=0).
 %  (1) ln_QN_recon == ln_QN          -- VA-weighted sector potential == aggregate potential (by construction)
 %  (2) ln_Q == ln_QN + yhat_au       -- realised GDP decomposition
-%  (3) yhat_au == w_qn_m*q_m_gap + yhat_nm_resid + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap + iv_gap + w_qn_ag*yhat_ag_gap
+%  (3) yhat_au == w_qn_m*q_m_gap + yhat_nm_resid + yhat_nmk_resid + w_qn_dw*yhat_dw_gap + iv_gap + w_qn_ag*yhat_ag_gap
 %  (4) weight closures: sum(w_qn)=1 ; C+I+G+X-M=1 ; sum(w_i*m_i)=w_qn_nm (market-VA content closure)
 %  (5) sd_gap = yhat_E - yhat_au     -- the production(P)-vs-expenditure(E) wedge: quantify std + per-shock peaks
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
@@ -37,8 +37,8 @@ gv = @(v) Y(row(v),:);
 % --- (1)(2)(3) by-construction identity residuals over the simulated path ---
 id1 = gv('ln_QN_recon') - gv('ln_QN');
 id2 = gv('ln_Q') - (gv('ln_QN') + gv('yhat_au'));
-id3 = gv('yhat_au') - ( P('w_qn_m')*gv('q_m_gap') + gv('yhat_nm_resid') + P('w_qn_nmk')*gv('yhat_nmk_gap') ...
-        + P('w_qn_dw')*gv('yhat_dw_gap') + gv('iv_gap') + P('w_qn_ag')*gv('yhat_ag_gap') );   % Phase 2: + agriculture weather gap
+id3 = gv('yhat_au') - ( P('w_qn_m')*gv('q_m_gap') + gv('yhat_nm_resid') + gv('yhat_nmk_resid') ...
+        + P('w_qn_dw')*gv('yhat_dw_gap') + gv('iv_gap') + P('w_qn_ag')*gv('yhat_ag_gap') );   % Phase 2: + agriculture weather gap. 2026-06-24: non-market now enters as the realized yhat_nmk_resid (demand-determined), not w_qn_nmk*yhat_nmk_gap (belief proxy) -- mirrors the yhat_nm_resid market term.
 fprintf('\n(1) max|ln_QN_recon - ln_QN|                = %.3e   (VA-sum == potential)\n', max(abs(id1)));
 fprintf('(2) max|ln_Q - (ln_QN + yhat_au)|          = %.3e   (GDP decomposition)\n', max(abs(id2)));
 fprintf('(3) max|yhat_au - sum(sector gaps + iv)|   = %.3e   (production-gap aggregation)\n', max(abs(id3)));

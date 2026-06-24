@@ -150,6 +150,10 @@ var
 	dln_Q_nm_dem
 	ln_Q_nm_dem
 	yhat_nm_resid
+	// demand-determined NON-MARKET (PEER-A HUC template): realized non-market gap = demand-minus-supply-norm
+	dln_Q_nmk_dem
+	ln_Q_nmk_dem
+	yhat_nmk_resid
 	qn_m_abs
 	iv_gap
 	tb_gap
@@ -476,6 +480,11 @@ parameters
 	lambda_iv
 	w_nm_g
 	theta_g_nmk
+	n_c
+	n_ib
+	n_ih
+	n_x
+	theta_dem_nmk
 	dep_m
 	chi_cit_gdp
 	chi_roy_gdp
@@ -1359,8 +1368,17 @@ lambda_iv   = 0.2553;   // inventory STOCK-EC reversion speed (supersedes the ol
 w_nm_g      = 0.581727; // G->non-market routing share = non-market (public-services ex dwellings) VA content of G.
                         // ★ keep SYNCED with io_bridge; HARD CONSTRAINT w_nm_g*w_g <= w_qn_nmk (govt own-production
                         // VA is a subset of the non-market industry).
-theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // own-production G -> non-market VA growth loading; GDP-P contribution
-                                         // w_qn_nmk*theta = w_nm_g*w_g exactly.
+theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // RETIRED from non-market potential (2026-06-24 demand-determined rebuild);
+                                         // kept only for provenance. The own-production G driver moved from POTENTIAL
+                                         // to the DEMAND aggregate as w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly).
+// === DEMAND-DETERMINED NON-MARKET (PEER-A HUC; NONMARKET_DEMAND_DETERMINED_SCOPING_2026-06-24) ===
+// Non-market VA contents per $ of each final-demand stream (data/build_io_bridge.py pubserv_va_per_dollar -> CSV).
+// Closure Sum w_i*n_i = 0.1945 ~ pubserv VA share 0.1885 (the model's w_qn_nmk sector). n_g = w_nm_g (govt leg).
+n_c          = 0.081823;  // private health/edu consumption (chuc) VA content
+n_ib         = 0.013219;  // business-investment VA content (also the govt-investment leg n_gi)
+n_ih         = 0.013219;  // housing-investment VA content (= GFCF content)
+n_x          = 0.029501;  // intl-education export VA content (total-X basis)
+theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed (starts at the market theta_dem=0.05)
 dep_m       = 0.0;      // resource-depletion scenario wedge on mining capacity growth (default 0)
 chi_cit_gdp = 0.011;    // company-tax resource windfall, pp-of-GDP per pp commodity gap
 chi_roy_gdp = 0.009;    // royalty windfall, pp-of-GDP per pp commodity gap (lagged 1q)
@@ -1593,6 +1611,7 @@ var ln_pot_trend ln_nmk_resid;    // shared g_y potential-trend intercept (level
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = w_qn_nm*g_qnm)  LT_QNMc;
+log_trend_var(log_growth_factor = w_qn_nmk*g_y)   LT_QNMKc;   // non-market demand-aggregate level (share-scaled, != g_y)
 log_trend_var(log_growth_factor = g_y)            LT_Y;
 // On a balanced growth path every sector potential shares the rate g_y (g_qm=g_y; Sum(w)=1 => g_qnm=g_y; g_g=g_y),
 // so the sector-potential trend-vars are merged onto LT_Y. KEPT separately: LT_QNMc (rate w_qn_nm*g_qnm != g_y,
@@ -1600,6 +1619,7 @@ log_trend_var(log_growth_factor = g_y)            LT_Y;
 var(log_deflator = LT_W)    ln_wdr;
 var(log_deflator = LT_X)    ln_x_eq ln_x_level;
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
+var(log_deflator = LT_QNMKc) ln_Q_nmk_dem;   // demand-determined non-market level trends at w_qn_nmk*g_y
 var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target;
 
 // ===== LEVELS-MIGRATION (2026-06-18): DEFLATOR/FX BLOCK to ECB-BASE trending-levels =====
@@ -2052,7 +2072,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the residual (1-theta_g_nmk-kappa_qk_g)=0.263 (non-govt-funded slice, e.g. private health/education) now tracks
 	// AGGREGATE potential (dln_y_star) instead of the deterministic trend, so the whole sector scales with the economy
 	// (non-market->~1:1 to a uniform productivity gain). Lagged -> predetermined, BK-safe; SS=0 deviation -> SS-neutral.
-	dln_y_star_nmk = g_y + theta_g_nmk * (dln_g - g_g) + kappa_qk_g * dln_k_g(-1) + (1 - theta_g_nmk - kappa_qk_g) * (dln_y_star(-1) - g_y) + nmk_trend + eps_y_nmk;
+	// DEMAND-DETERMINED (2026-06-24): potential is now a PURE SUPPLY NORM (capacity). The govt-cost driver
+	// theta_g_nmk*(dln_g-g_g) MOVED to the demand aggregate (dln_Q_nmk_dem). The aggregate-potential drag coefficient
+	// absorbs theta_g_nmk's share: (1-theta_g_nmk-kappa_qk_g) -> (1-kappa_qk_g), which PRESERVES the g_y trend exactly
+	// (the theta_g_nmk*g_y trend formerly from ln_G is recovered by the larger drag on ln_pot_trend) AND preserves
+	// TFP-neutrality (~1:1; capacity tracks the economy via the drag + public capital). SS growth = g_y unchanged.
+	dln_y_star_nmk = g_y + kappa_qk_g * dln_k_g(-1) + (1 - kappa_qk_g) * (dln_y_star(-1) - g_y) + nmk_trend + eps_y_nmk;
 	// public-capital PIM + reporting leaf. Driver = govt-investment flow (dln_ig); ln_K_g feeds nothing live.
 	[blockname='',name='dln_k_g']
 	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_ig - g_g);
@@ -2063,7 +2088,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_QN_g']
 	// cumulated GDP-P contribution of the own-production G slice; subtracted from ln_QN inside c_hat
 	// (tax-financed provision is not net private income)
-	ln_QN_g = ln_QN_g(-1) + w_qn_nmk * theta_g_nmk * (dln_g - g_g);
+	// INCOME-NETTING re-point (2026-06-24): subtract govt-FUNDED non-market production from private income (c_hat).
+	// govt-consumption own-production leg w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly, UNCHANGED) + govt-investment leg
+	// w_gi*n_ib (NEW: tax-financed too). Private demand legs (n_c consumption, n_x exports) are NOT netted (private income).
+	ln_QN_g = ln_QN_g(-1) + w_gc * w_nm_g * (dln_g - g_g) + w_gi * n_ib * (dln_ig - g_g);
 	[blockname='',name='dln_y_star_dw']
 	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star);   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND leg. LAND-PRDY/POPULATION/NAIRU (2026-06-23/24): the (1-kappa_qh) housing-land share grows with EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_tfp + (1-u*) margin dln_emprate), per PEER-B ("the SUPPLY of housing land FF grows with working-age POPULATION, the EFFICIENCY lambda with labour efficiency") -> dwellings -> 1:1 under a productivity, population, OR NAIRU gain. dln_pop_bar==dln_tfp==dln_emprate==0 ex-shock => BIT-IDENTICAL. pairs with ln_QN_dw via ln_Leff_cyc.
 	// mining VA (reporting) = mining potential + utilisation gap
@@ -2134,11 +2162,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_QN_nmk']
 	// LEVEL production function (non-market): govt own-production + public-capital capacity + the care-economy
 	// residual; rest of the g_y trend via ln_pot_trend. = int(dln_y_star_nmk), bit-identical.
-	ln_QN_nmk = theta_g_nmk * ln_G + kappa_qk_g * ln_K_g(-1) + ln_nmk_resid + (1 - theta_g_nmk - kappa_qk_g) * (ln_pot_trend + ln_QN_cyc(-1)) + kappa_qk_g * g_y;   // TREND-DRAG FIX (a): residual = trend (ln_pot_trend) + AGGREGATE deviation (ln_QN_cyc(-1)) so non-market tracks the economy, not a fixed trend. +kappa_qk_g*g_y absorbs the ln_K_g(-1) lag-offset.
+	// DEMAND-DETERMINED (2026-06-24): SUPPLY-NORM level (= int dln_y_star_nmk). theta_g_nmk*ln_G dropped (govt is now a
+	// DEMAND leg); residual drag (1-theta_g_nmk-kappa_qk_g)->(1-kappa_qk_g). Trend preserved EXACTLY: the dropped
+	// theta_g_nmk*ln_G trend (=theta_g_nmk*g_y) is recovered by the larger drag on ln_pot_trend, so ln_QN_nmk still
+	// trends g_y and SS deviation stays 0. +kappa_qk_g*g_y still absorbs the ln_K_g(-1) lag-offset.
+	ln_QN_nmk = kappa_qk_g * ln_K_g(-1) + ln_nmk_resid + (1 - kappa_qk_g) * (ln_pot_trend + ln_QN_cyc(-1)) + kappa_qk_g * g_y;
 	// === NON-MARKET public (O+P+Q) VA level + Leontief employment leaf ===
 	// Recursive backward leaves (no forward jumper). ln_N_nmk feeds ln_n_level at share_n_nmk => NOT IRF-neutral.
 	[blockname='',name='ln_Q_nmk']
-	ln_Q_nmk = ln_QN_nmk + yhat_nmk_gap;
+	// DEMAND-DETERMINED (2026-06-24): realized non-market output = supply norm + the DEMAND-determined gap (yhat_nmk_resid,
+	// in GDP-share units, so /w_qn_nmk to express as the sector log-deviation). w_qn_nmk*ln_Q_nmk = w_qn_nmk*ln_QN_nmk +
+	// yhat_nmk_resid, so the headline ln_Q line is unchanged. yhat_nmk_gap is now the BELIEF proxy only (feeds h_pac/PV).
+	ln_Q_nmk = ln_QN_nmk + yhat_nmk_resid / w_qn_nmk;
 	[blockname='',name='dln_Q_nmk']
 	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
 	[blockname='',name='ln_N_nmk']
@@ -2816,6 +2851,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// LIVE: the market term of yhat_au.
 	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;
 
+	// ===================== DEMAND-DETERMINED NON-MARKET (PEER-A HUC) =====================
+	// Mirror of the market dln_Q_nm_dem/yhat_nm_resid machinery with non-market VA contents n_i. Output is the I-O
+	// demand aggregate (private health/edu C + govt C + govt I + intl-edu X), error-correcting to the supply norm
+	// ln_QN_nmk. n_i derived in build_io_bridge.py; n_g = w_nm_g (govt own-production leg). De-drifted (each leg minus
+	// g_*) => SS=0; BGP offset +w_qn_nmk*g_y so the level trends with w_qn_nmk*ln_QN_nmk and yhat_nmk_resid stays SS=0.
+	[blockname='',name='dln_Q_nmk_dem']
+	dln_Q_nmk_dem = w_c*n_c*(dln_c-g_c) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*n_x*(dln_x-g_x) - theta_dem_nmk*yhat_nmk_resid(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
+	[blockname='',name='ln_Q_nmk_dem']
+	ln_Q_nmk_dem = ln_Q_nmk_dem(-1) + dln_Q_nmk_dem;   // de-drifted non-market-demand VA level (driftless I(1), SS=0 in dev)
+	[blockname='',name='yhat_nmk_resid']
+	// REALIZED non-market gap = demand VA contribution - supply-norm contribution. LIVE: feeds ln_Q_nmk -> ln_Q -> yhat_au.
+	// eps_nmk drives BOTH this (realized) and yhat_nmk_gap (belief proxy), mirroring market eps_q.
+	yhat_nmk_resid = ln_Q_nmk_dem - w_qn_nmk * ln_QN_nmk + w_qn_nmk * eps_nmk;
+
 	[blockname='',name='rw_gap']
 	rw_gap =  pi_w - piQ - dln_prod;
 
@@ -3302,6 +3351,9 @@ steady_state_model;
     dln_Q_nm_dem   = w_qn_nm*g_qnm;       // de-drifted market-demand VA growth
     ln_Q_nm_dem    = 0;       // de-drifted market-demand GDP level
     yhat_nm_resid  = 0;       // market residual gap
+    dln_Q_nmk_dem  = w_qn_nmk*g_y;        // de-drifted non-market-demand VA growth (SS = w_qn_nmk*g_y)
+    ln_Q_nmk_dem   = 0;       // de-drifted non-market-demand VA level
+    yhat_nmk_resid = 0;       // realized non-market residual gap
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
     iv_stock       = 0;       // inventory stock-EC (detrended SS)
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
