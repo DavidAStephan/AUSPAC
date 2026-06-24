@@ -58,10 +58,16 @@ fprintf('  (production rho_ustar=0.97 stationary; overridden to 1 for a permanen
 fprintf('  kappa_unm=%.2f (NAIRU->potential pass-through = labour share); additive pot += -kappa_unm*u_star/100\n', M_.params(pidx('kappa_unm')));
 fprintf('  %-28s%s\n','horizon ->', sprintf('     Q%-5d',qs));
 prow('NAIRU dev (u_star_gap,pp)', Yu,row('u_star_gap'), 1, qs);
+prow('emprate (dln_emprate cum)', Yu,row('ln_N_eff'), 1, qs);   % rough: ln_N_eff dev for a NAIRU-only shock = cumulative dln_emprate (pop=0)
 prow('GDP (ln_Q) %', Yu,row('ln_Q'), 1, qs);
 prow('potential (ln_QN) %', Yu,row('ln_QN'), 1, qs);
 prow('  pot nm (ln_QN_nm) %', Yu,row('ln_QN_nm'), 1, qs);
+prow('  pot mining (ln_QN_m) %', Yu,row('ln_QN_m'), 1, qs);
+prow('  pot nonmkt (ln_QN_nmk) %', Yu,row('ln_QN_nmk'), 1, qs);
+prow('  pot ag (ln_QN_ag) %', Yu,row('ln_QN_ag'), 1, qs);
+prow('  pot dwell (ln_QN_dw) %', Yu,row('ln_QN_dw'), 1, qs);
 prow('employment (ln_N) %', Yu,row('ln_N'), 1, qs);
+prow('  ln_n_level (cyclical)', Yu,row('ln_n_level'), 1, qs);
 prow('capital nm (ln_K_nm) %', Yu,row('ln_K_nm'), 1, qs);
 fprintf('  -- gaps (should -> 0) --\n');
 prow('output gap yhat_au', Yu,row('yhat_au'), 1, qs);
