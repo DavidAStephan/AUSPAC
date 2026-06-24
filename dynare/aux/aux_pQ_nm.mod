@@ -55,7 +55,7 @@ parameters
     beta_pac
     w_qn_m          rho_qm          psi_qm          psi_qm_wd
     w_qn_nm         w_qn_nmk        w_qn_dw
-    rho_nmk         rho_dw
+    rho_nmk         beta_nmk_xed    beta_nmk_c         rho_dw
 ;
 
 // -----------------------------------------------------------------------
@@ -114,7 +114,7 @@ b2_pQ           = -0.0760;      // yhat_au contemp (L2 OLS, wrong-signed insig; 
 beta_pac        =  0.98;
 w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
-rho_nmk = 0.2134; rho_dw = 0.945;   // P4.2 real AR(1) belief persistences
+rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;   // P4.2 real AR(1) belief persistences
 
 // -----------------------------------------------------------------------
 // var_model declaration: equation order defines the companion-matrix Φ
@@ -155,7 +155,7 @@ model;
     // pure AR(1). ph_gap & G-routing are realized-side free drivers, NOT in the
     // belief, so the nmk/dw belief laws are pure AR(1). beta_nmk=0 (near-acyclical).
     [name = 'var_yhat_nmk_gap']
-    yhat_nmk_gap = rho_nmk*yhat_nmk_gap(-1) + eps_q_nmk;
+    yhat_nmk_gap = rho_nmk*yhat_nmk_gap(-1) + beta_nmk_xed*yhat_us(-1) + beta_nmk_c*yhat_nm(-1) + eps_q_nmk;   // DEMAND-DRIVEN belief (2026-06-24 Q4): companion synced to the realized demand-determined non-market (intl-edu yhat_us + market-demand yhat_nm). Was acyclical rho_nmk*lag.
 
     [name = 'var_yhat_dw_gap']
     yhat_dw_gap = rho_dw*yhat_dw_gap(-1) + eps_q_dw;

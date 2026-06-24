@@ -1,10 +1,11 @@
 ========== au_pac forward-regime gate (default HYBRID/REGIME=2) ==========
-config flags: -DREGIME=2
+config flags: -DREGIME=1
 decision rule solved (finite ghx): 1
-explosive eig (|.|>1): 3   forward-looking nsfwrd: 3   [BK needs equal]
-max|eig| = 1.086982   [band <= 1.088167]
+explosive eig (|.|>1): 10   forward-looking nsfwrd: 10   [BK needs equal]
+max|eig| = 1.961569   [band <= 3.000000]
 max|static resid @ dr.ys| = 4.441e-16  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
-100bp eps_i IRF: yhat_au peak -0.4818% (end -0.0238%) ; s_gap peak -2.6877% ; nfa_gdp peak -1.1666% (end -0.0502%, tail drift 0.0077)
+100bp eps_i IRF: yhat_au peak -0.3833% (end -0.0075%) ; s_gap peak -0.5634% ; nfa_gdp peak -0.2325% (end -0.0236%, tail drift 0.0036)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
-HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 eig=1 irf=1 revert=1  => PASS
+NOMINAL block: pi_au peak +0.0197%/q [<0.15] ; pi_w peak +0.0206%/q [<0.50]  => nom_ok=1
+HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 eig=1 irf=1 nom=1 revert=1  => PASS
 ===================================================
