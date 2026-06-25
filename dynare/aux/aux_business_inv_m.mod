@@ -68,7 +68,7 @@ w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;
 
 // MINING-investment block (synced to au_pac.mod)
-rho_pcomgap  = 0.745;    // commodity-price gap persistence (production line 1291)
+rho_pcomgap  = 0.95;     // commodity-cycle persistence = (1-lambda_pcom) (P3, matches production pcom_level EC at lambda_pcom=0.05; half-life ~13.5q)
 rho_ibm_aux  = 0.694;    // belief-AR persistence of the mining-inv target (mirror rho_ib_aux; calibrated)
 theta_ibm_cf = 1.9898;   // target loading on the quasi-rent cash-flow gap
 s_rent_m     = 0.50;     // resource-rent share to the fixed factor
