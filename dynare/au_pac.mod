@@ -1045,8 +1045,8 @@ h_pac_ib_m_var_pibar_au_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_piQ_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pi_m_lag_1 = 0.0000000000000000;
-h_pac_ib_m_var_dln_pcom_lag_1 = 0.0009315887060258;   // P3 regen @ commodity persistence 0.95 (was 0.000497 @ 0.745)
-h_pac_ib_m_var_pcom_gap_lag_1 = 0.0007396626027821;   // P3 regen @ commodity persistence 0.95 (was 0.000392 @ 0.745)
+h_pac_ib_m_var_dln_pcom_lag_1 = 0.0007680221483445;   // P3 regen @ commodity persistence 0.90 (=1-lambda_pcom; was 0.000497 @ 0.745)
+h_pac_ib_m_var_pcom_gap_lag_1 = 0.0006086664670615;   // P3 regen @ commodity persistence 0.90 (=1-lambda_pcom; was 0.000392 @ 0.745)
 h_pac_ib_m_var_ib_m_hat_lag_1 = 0.0322672896007986;
 h_pac_n_nm_constant = 0.0000024561528710;
 h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000414281570059;
@@ -1318,7 +1318,7 @@ psi_qm_wd   = 0.1987;   // QUANTITY world-demand rationing leg yhat_us(-1) -> q_
 psi_qm      = 0.0;      // mining utilisation response to commodity PRICE = 0 (supply/capacity-constrained;
                         // commodity channel runs ONLY through investment -> capacity -> output).
 rho_pcomgap = 0.745;    // commodity-price gap persistence (legacy; the live EC speed is now lambda_pcom)
-lambda_pcom = 0.05;     // P3 (2026-06-25): EC speed of pcom_level toward the trend pcom_bar. =0.05 -> half-life ~13.5q (~3.4yr), the empirical commodity-cycle persistence (estimate_pcom_meanrev.m: HP-deviation half-lives 2.7-4.8yr; level AR near-unit-root). Was (1-rho_pcomgap)=0.255 (~0.6yr, far too fast).
+lambda_pcom = 0.10;     // P3 (2026-06-25): EC speed of pcom_level toward the trend pcom_bar. =0.10 -> half-life ~6.6q (~1.6yr): empirical range (estimate_pcom_meanrev.m: HP-deviation half-lives 1.3-4.8yr) AND moment-consistent (check_moments: at 0.05 the slower cycle over-inflated yhat_au/s_gap; 0.10 holds s_gap at its ~4x baseline). Was (1-rho_pcomgap)=0.255 (~0.6yr, far too fast).
 // MINING-investment ECM (theta_ibm reparameterized through the rent share):
 s_rent_m     = 0.50;    // resource-rent share of mining GOS accruing to the FIXED factor
 theta_ibm_cf = 1.9898;  // mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s_rent_m))
@@ -2614,7 +2614,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - beta_s_perm * pcom_bar - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // FX-COMMODITY (2026-06-25): split into TRANSITORY -beta_s_tot*pcom_gap (small; UIP carries the transitory appreciation) + PERMANENT -beta_s_perm*pcom_bar (structural Dutch-disease appreciation; UIP reverts so the permanent ToT needs the direct elasticity). Bit-identical for transitory (pcom_bar==0). UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY). PERMANENT Dutch-disease appreciation REVERTED (2026-06-25): routing I(1) pcom_bar into the stationary s_gap made s_gap I(1) -> simulated variance blew up (check_moments s_gap 49x). The permanent real appreciation belongs in a RER TREND that exports/imports read (deferred; beta_s_perm parked). UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
 @#else
 	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // clean one-period UIP jumper + real-long UIP gap leg + FX competitiveness stabiliser
 @#endif
@@ -3868,7 +3868,7 @@ shocks;
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
-    var eps_tot_perm;   stderr 0.50;      // PERMANENT terms-of-trade / commodity relative-price LEVEL innovation (percent). P2 (2026-06-25): now drives the real commodity TREND pcom_bar -> reaches MINING capex/capacity (via pcom_level) AND the nominal deflators. Fiscal/income/FX still read the transitory pcom_gap (P2-later). std 0.50 still a placeholder.
+    var eps_tot_perm;   stderr 0.05;      // PERMANENT commodity-price TREND innovation (drives pcom_bar). std 0.05 (was 0.50 placeholder): a permanent ToT shift is RARE/small; the high commodity persistence is carried by the SLOW transitory reversion (lambda_pcom), not a large permanent shock. The bigger std over-injected I(1) variance into the real channels -> inflated the simulated moments (check_moments). Drives mining/fiscal/income (I(1), correct) + nominal deflators.
 end;
 
 // HYBRID (REGIME=2): real-side PV objects use their frozen-h VAR branch reading LIVE piQ/pi_m (SS!=0) with tiny
