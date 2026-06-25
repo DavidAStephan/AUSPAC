@@ -310,6 +310,7 @@ var
 	s_COE
 	s_LB_firms
 	s_gap
+	s_bar
 	tau_F
 	tau_G
 	tau_N
@@ -500,6 +501,7 @@ parameters
 	alpha_s_pi
 	beta_s_tot
 	beta_s_perm
+	theta_rer_com
 	b0_c
 	b0_ib
 	kappa_pac_ib
@@ -1206,7 +1208,8 @@ beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
 beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by design: the UIP/monetary-reaction channel carries the transitory commodity appreciation (sweep_beta_sgap.m).
-beta_s_perm = 0.024;   // PERMANENT/structural commodity->FX (on pcom_bar): set so the LONG-RUN s_gap response beta_s_perm/(1-rho_s) = the cointegrating ln_TWI~ln_pcom levels elasticity (estimate_rer_commodity.m, 0.107) -> 0.107*(1-0.775)=0.024. Delivers the Dutch-disease real appreciation a permanent ToT should cause (UIP reverts, so the permanent leg needs the direct structural elasticity).
+beta_s_perm = 0.024;   // RETIRED (2026-06-25): the permanent commodity->FX leg via the STATIONARY s_gap made s_gap I(1) -> check_moments blew up 49x. Kept declared but UNUSED. Replaced by the RER TREND s_bar = -theta_rer_com*pcom_bar feeding ONLY the I(1) export/import LEVEL targets + e_level (see theta_rer_com below). The 0.024 was the AR(1)-adjusted 0.107*(1-rho_s) for the failed s_gap route; the TREND uses 0.107 directly (a level relationship, no 1/(1-rho_s) amplification).
+theta_rer_com = 0.107;  // PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s_bar = -theta_rer_com*pcom_bar appreciates (s_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln_TWI~ln_pcom LEVELS elasticity (estimate_rer_commodity.m). Routed into the I(1) export/import LEVEL targets (ln_x_eq/ln_m_*_eq) + e_level ONLY -> the stationary s_gap/growths are untouched (no moment blow-up).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
 // Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF.
 nfa_reval = 0.45;
@@ -2052,6 +2055,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pcom_gap']
 	pcom_gap = pcom_level - pcom_bar;   // transitory deviation from trend (== the old dampened accumulator while pcom_bar==0). Still feeds the not-yet-migrated fiscal/income/FX channels.
 
+	// RER TREND (Dutch disease, 2026-06-25): the equilibrium real exchange rate appreciates with the permanent
+	// commodity-price trend. I(1), cointegrated 1:1 (scaled) with pcom_bar; SS=0. Model sign: s up = DEPRECIATION,
+	// so a permanent ToT rise (pcom_bar>0) gives a permanent APPRECIATION (s_bar<0). Enters ONLY the I(1)
+	// export/import LEVEL targets (ln_x_eq/ln_m_*_eq) and the nominal FX e_level -- NEVER the stationary s_gap or any
+	// growth equation (routing the I(1) trend into the stationary s_gap was the reverted attempt that blew up the
+	// moments). The observed real RER read by the level targets is (s_bar + s_gap).
+	[blockname='',name='s_bar']
+	s_bar = - theta_rer_com * pcom_bar;
+
 	// -- mining investment: ECM toward a quasi-rent cash-flow target; tiny domestic-rate channel --
 	// Target reads the cash flow to REPRODUCIBLE capital (s_rent_m = resource rent to the fixed factor).
 	// Block is FRACTION-internal: /100 at the two percent inputs, x100 at the capacity ratchet.
@@ -2370,12 +2382,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='e_level']
 	// SS differential lives in de_level's drift; cyclical adjustment in the real s_gap (a quarterly-PPP leg here was rejected).
-	e_level =  e_level(-1) + eps_e_perm + (s_gap - s_gap(-1));
+	e_level =  e_level(-1) + eps_e_perm + ((s_bar + s_gap) - (s_bar(-1) + s_gap(-1)));   // nominal FX carries the FULL real RER change = trend (s_bar) + gap (s_gap): a permanent ToT appreciation (s_bar down) durably lowers e_level (AUD price of USD-priced commodities/imports). The permanent leg flows on to pcm_aud_level/p_oil_aud_level/pi_Q_m/pQ_level_nm/pi_au_trad via e_level (they read e_level, not s_gap) -> nominal consistency. Note pi_Q_m: the appreciation (-alpha_pQm*theta_rer_com*eps_tot_perm) PARTIALLY OFFSETS its explicit +alpha_pQm*eps_tot_perm USD-price lift (opposite signs -> no same-direction double-count; Dutch-disease cushion).
 
 	// de_level: PPP-drift companion = balanced-growth drift (pi_ss_au - pi_ss_us) + cyclical FX-growth term.
 	// REPORTING-ONLY (no live equation, no lead, no own shock).
 	[blockname='',name='de_level']
-	de_level =  (pi_ss_au - pi_ss_us) + (s_gap - s_gap(-1));
+	de_level =  (pi_ss_au - pi_ss_us) + ((s_bar + s_gap) - (s_bar(-1) + s_gap(-1)));   // reporting-only; mirrors e_level's cyclical+trend FX-growth term for consistency.
 
 	// FISCAL reporting companions (feed nothing live). The substantive fiscal real drift (dln_g SS=g_y) is
 	// BK-infeasible standalone, so dln_g stays a stationary gap (SS=0). ln_G cumulates only the stationary gap.
@@ -2677,7 +2689,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_x_eq']
 	// Export LR target: world-demand elasticity (beta_x) on the non-resource share; resource share (w_x_res) tracks
 	// mining capacity ln_QN_m; RER (gamma_x) on both.
-	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * s_gap;
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * (s_bar + s_gap);   // RER = trend s_bar + gap; the permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2718,7 +2730,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import LR target
 	[blockname='',name='ln_m_ne_eq']
-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * s_gap;
+	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar + s_gap);   // RER = trend + gap; permanent appreciation (s_bar<0, gamma_m_ne<0) permanently RAISES non-energy import demand (Dutch disease). I(1) level target only.
 
 	// Non-energy import ECM gap
 	[blockname='',name='m_ne_gap']
@@ -2738,7 +2750,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Energy import LR target
 	[blockname='',name='ln_m_e_eq']
-	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * s_gap;
+	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar + s_gap);   // RER = trend + gap; permanent appreciation raises energy import demand. I(1) level target only.
 
 	// Energy import ECM gap
 	[blockname='',name='m_e_gap']
@@ -3241,6 +3253,7 @@ steady_state_model;
     i_BBB          = i_ss + (1-omega_bbb)*tp_ss + s_BBB_ss;        // blended BBB bond rate at SS
     wacc           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss);
     s_gap          = 0;                             // PPP holds at SS
+    s_bar          = 0;                             // RER trend SS=0 (pcom_bar=0 at SS)
     pv_i_uip       = 0;                             // forward UIP PV = 0 at SS (i_au = ibar)
 
     // Trade block (proper ECM, all level deviations zero at SS)
