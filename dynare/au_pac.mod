@@ -259,6 +259,7 @@ var
 	tau_GST_gap
 	tau_PAYG_gap
 	tau_CIT_gap
+	tau_stamp_gap
 	DSR_gap
 	wt_H_real_gap
 	tr_H_real_gap
@@ -879,6 +880,8 @@ parameters
 	rho_tau_GST
 	rho_tau_PAYG
 	rho_tau_CIT
+	xriotc
+	rho_tau_stamp
 	alpha_GST
 	alpha_PAYG
 	alpha_CIT
@@ -1573,6 +1576,7 @@ varexo
 	eps_i_us
 	eps_ustp
 	eps_tau_GST
+	eps_stamp
 	eps_tau_PAYG
 	eps_tau_CIT
 	eps_DSR
@@ -1675,7 +1679,7 @@ parameters
     lambda_h rho_hstar rho_lfpstar phi_lfp               // trend-hours EC + trend-participation + participation-into-u_gap
     theta_yed lambda_yed gamma_yed_w                     // GDP-deflator activity Phillips (report-only)
     phi_db phi_df rho_cp                                 // sovereign debt->spread premium
-    theta_uc rho_uc_tr beta_rent_ph;                     // house-price user-cost-in-levels (SS price-rent ratio)
+    theta_uc rho_uc_tr beta_rent_ph theta_stamp;         // house-price user-cost-in-levels (SS price-rent ratio); theta_stamp = OTC-B stamp-duty capitalisation
 beta_phy     = 0.0;     // RETIRED: cyclical house-price LEVEL target not AU-identified (the link is a trend, not a gap; ph_eq reverts to trend)
 beta_phuc    = 0.0;     // RETIRED: cyclical user-cost LEVEL target not AU-identified (cyclical real-rate already enters dln_ph via alpha_ph_r)
 c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg)
@@ -1698,6 +1702,9 @@ rho_cp       = 0.85;    // sovereign-premium smoothing (CALIBRATED)
 // uc_trend = slowly-reverting real-rate trend; ph_eq capitalizes it into the SS price-rent ratio. BK-safe (the
 // economics live in the deterministic SS slope). Bit-identical-first (loadings=0), then flip theta_uc.
 theta_uc     = 4.0;     // user-cost-in-levels loading (falling trend real rate -> uc_trend down -> ph_eq up)
+theta_stamp  = 2.0;     // OTC-B: stamp-duty CAPITALISATION into the house-price target ph_eq. Higher stamp duty -> higher
+                        //   effective user cost of housing OWNERSHIP -> lower ph_eq -> housing wealth -> consumption (ECB
+                        //   user-cost-of-ownership route). 1pp stamp duty -> ~2% lower ph_eq. CALIBRATED (capitalisation est.).
 rho_uc_tr    = 0.95;    // trend real-user-cost persistence (slow, reverting <1 -> BK-safe)
 beta_rent_ph = 0.0;     // rent-capitalization OFF (BK-infeasible: loading the I(1) rent into the reverting ph_eq injects a near-unit-root mode); kept declared
 
@@ -3003,6 +3010,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='tau_PAYG_gap']
 	tau_PAYG_gap = rho_tau_PAYG * tau_PAYG_gap(-1) + alpha_tau * yhat_au(-1) + eps_tau_PAYG;   // +automatic-stabiliser cyclicality
 
+	[blockname='',name='tau_stamp_gap']
+	// OTC carve-out (Option A): stamp-duty rate gap = a PURE POLICY lever (no automatic-stabiliser term, unlike
+	// GST/PAYG/CIT). Real OTC rides on dwelling investment, iotc = xriotc*ln_IH (PEER-A template; xriotc=0.32).
+	// REPORTING-ONLY here -> feeds nothing -> BIT-IDENTICAL. Option B routes tau_stamp_gap into the house-price
+	// user cost (capitalisation): higher stamp duty -> lower house price -> lower housing wealth -> consumption.
+	tau_stamp_gap = rho_tau_stamp * tau_stamp_gap(-1) + eps_stamp;
+
 	[blockname='',name='DSR_gap']
 	// Household debt-service ratio gap (endogenized): loads on the mortgage-rate deviation,
 	// LR slope d2y_ss = 4x annual debt-to-income. Feeds dln_c_star_bar.
@@ -3073,7 +3087,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// house-price LEVEL fundamentals target: household real income gaps + composite user cost. dln_ph error-corrects to it.
 	[blockname='',name='ph_eq']
-	ph_eq = beta_phy * (wt_H_real_gap(-1) + tr_H_real_gap(-1) + prop_H_real_gap(-1)) + beta_phuc * uc_h_gap(-1) + beta_rent_ph * p_Qdw_level(-1) - theta_uc * uc_trend(-1);   // beta_phy/beta_phuc=0 (cyclical legs retired); beta_rent_ph/theta_uc are the levels loadings
+	ph_eq = beta_phy * (wt_H_real_gap(-1) + tr_H_real_gap(-1) + prop_H_real_gap(-1)) + beta_phuc * uc_h_gap(-1) + beta_rent_ph * p_Qdw_level(-1) - theta_uc * uc_trend(-1) - theta_stamp * tau_stamp_gap(-1);   // OTC-B: -theta_stamp*tau_stamp_gap = stamp-duty capitalisation (higher duty -> lower house-price target). beta_phy/beta_phuc=0 (cyclical legs retired); beta_rent_ph/theta_uc/theta_stamp are the levels loadings
 
 	// trend real user cost = slowly-reverting accumulator of the real-rate gap (the low-frequency user-cost ->
 	// price-rent-ratio channel). Reverts -> ph_eq reverts -> ph_gap reverts (BK-safe). Feeds ph_eq only.
@@ -3462,6 +3476,7 @@ steady_state_model;
 
     // Tax gaps, zero at SS
     tau_GST_gap    = 0;
+    tau_stamp_gap  = 0;
     tau_PAYG_gap   = 0;
     tau_CIT_gap    = 0;
     DSR_gap        = 0;    // credit/DSR block
@@ -3650,6 +3665,8 @@ beta_i_us         = 0.5;
 rho_tau_GST       = 0.90;
 rho_tau_PAYG      = 0.92;
 rho_tau_CIT       = 0.94;
+xriotc            = 0.32;   // OTC / dwelling-investment ratio (ABS 5206 A2304099V / A2304098T, latest; PEER-A iotc=xriotc*idw)
+rho_tau_stamp     = 0.95;   // stamp-duty rate-gap persistence (policy-durable; no automatic-stabiliser term)
 alpha_GST         = 0.05;
 alpha_PAYG        = 0.10;
 alpha_CIT         = 0.02;
@@ -3797,6 +3814,7 @@ shocks;
     var eps_tau_GST;    stderr 0.001;     // tax-rate gaps feed c_hat (fraction class) -> /100
     var eps_tau_PAYG;   stderr 0.002;
     var eps_tau_CIT;    stderr 0.003;
+    var eps_stamp;      stderr 0.001;     // stamp-duty rate-gap shock (fraction class). Reporting-only in Option A.
     var eps_DSR;        stderr 0.4688;    // DSR-gap residual (pp; endogenous law)
     var eps_BLR;        stderr 0.05;
     var eps_MAPI;       stderr 0.50;
