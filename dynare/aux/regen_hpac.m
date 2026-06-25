@@ -4,7 +4,7 @@
 % aux_*/model/pac-expectations/pac_*-parameters.inc. patch_hpac.py splices the
 % values into au_pac.mod.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-mods = {'aux_consumption'; 'aux_housing_inv'; 'aux_employment_nm'; 'aux_business_inv_nm'; 'aux_pQ_nm'};
+mods = {'aux_consumption'; 'aux_housing_inv'; 'aux_employment_nm'; 'aux_business_inv_nm'; 'aux_pQ_nm'; 'aux_business_inv_m'};
 for i = 1:numel(mods)
     fprintf('\n=== regenerating %s ===\n', mods{i});
     eval(['dynare ' mods{i} '.mod nograph']);
