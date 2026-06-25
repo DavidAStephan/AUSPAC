@@ -423,6 +423,7 @@ parameters
 	psi_qm
 	psi_qm_wd
 	rho_pcomgap
+	lambda_pcom
 	s_rent_m
 	theta_ibm_cf
 	sigma_ibm
@@ -498,6 +499,7 @@ parameters
 	alpha_s_uip
 	alpha_s_pi
 	beta_s_tot
+	beta_s_perm
 	b0_c
 	b0_ib
 	kappa_pac_ib
@@ -1043,8 +1045,8 @@ h_pac_ib_m_var_pibar_au_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_piQ_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pi_m_lag_1 = 0.0000000000000000;
-h_pac_ib_m_var_dln_pcom_lag_1 = 0.0004972345599451;
-h_pac_ib_m_var_pcom_gap_lag_1 = 0.0003918416358971;
+h_pac_ib_m_var_dln_pcom_lag_1 = 0.0009315887060258;   // P3 regen @ commodity persistence 0.95 (was 0.000497 @ 0.745)
+h_pac_ib_m_var_pcom_gap_lag_1 = 0.0007396626027821;   // P3 regen @ commodity persistence 0.95 (was 0.000392 @ 0.745)
 h_pac_ib_m_var_ib_m_hat_lag_1 = 0.0322672896007986;
 h_pac_n_nm_constant = 0.0000024561528710;
 h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000414281570059;
@@ -1203,7 +1205,8 @@ alpha_s_pi  = 0.05;   // relative-inflation (PPP) loading on s_gap
 beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
-beta_s_tot = 0.0003;
+beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by design: the UIP/monetary-reaction channel carries the transitory commodity appreciation (sweep_beta_sgap.m).
+beta_s_perm = 0.024;   // PERMANENT/structural commodity->FX (on pcom_bar): set so the LONG-RUN s_gap response beta_s_perm/(1-rho_s) = the cointegrating ln_TWI~ln_pcom levels elasticity (estimate_rer_commodity.m, 0.107) -> 0.107*(1-0.775)=0.024. Delivers the Dutch-disease real appreciation a permanent ToT should cause (UIP reverts, so the permanent leg needs the direct structural elasticity).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
 // Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF.
 nfa_reval = 0.45;
@@ -1314,7 +1317,8 @@ rho_qm      = 0.6352;   // mining utilisation-gap AR persistence
 psi_qm_wd   = 0.1987;   // QUANTITY world-demand rationing leg yhat_us(-1) -> q_m_gap
 psi_qm      = 0.0;      // mining utilisation response to commodity PRICE = 0 (supply/capacity-constrained;
                         // commodity channel runs ONLY through investment -> capacity -> output).
-rho_pcomgap = 0.745;    // commodity-price (terms-of-trade) gap persistence
+rho_pcomgap = 0.745;    // commodity-price gap persistence (legacy; the live EC speed is now lambda_pcom)
+lambda_pcom = 0.05;     // P3 (2026-06-25): EC speed of pcom_level toward the trend pcom_bar. =0.05 -> half-life ~13.5q (~3.4yr), the empirical commodity-cycle persistence (estimate_pcom_meanrev.m: HP-deviation half-lives 2.7-4.8yr; level AR near-unit-root). Was (1-rho_pcomgap)=0.255 (~0.6yr, far too fast).
 // MINING-investment ECM (theta_ibm reparameterized through the rent share):
 s_rent_m     = 0.50;    // resource-rent share of mining GOS accruing to the FIXED factor
 theta_ibm_cf = 1.9898;  // mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s_rent_m))
@@ -2044,7 +2048,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pcom_bar']
 	pcom_bar = pcom_bar(-1) + eps_tot_perm;   // long-run real commodity-price trend LEVEL (driftless RW; SS=0). Driven by the permanent ToT shock (same one that re-levels the nominal deflators) -> permanent commodity price now has a REAL channel.
 	[blockname='',name='pcom_level']
-	pcom_level = pcom_level(-1) + dln_pcom - (1 - rho_pcomgap) * (pcom_level(-1) - pcom_bar(-1));   // observed real price; level-EC to the trend at speed (1-rho_pcomgap)
+	pcom_level = pcom_level(-1) + dln_pcom - lambda_pcom * (pcom_level(-1) - pcom_bar(-1));   // observed real price; level-EC to the trend at the EMPIRICAL slow speed lambda_pcom (P3; was (1-rho_pcomgap)=0.255)
 	[blockname='',name='pcom_gap']
 	pcom_gap = pcom_level - pcom_bar;   // transitory deviation from trend (== the old dampened accumulator while pcom_bar==0). Still feeds the not-yet-migrated fiscal/income/FX channels.
 
@@ -2610,7 +2614,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_level - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // P2 (2026-06-25): real FX reads the OBSERVED commodity price level -> a permanent ToT durably appreciates (Dutch disease; s_gap cointegrates with pcom_bar). Bit-identical for transitory. UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - beta_s_perm * pcom_bar - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // FX-COMMODITY (2026-06-25): split into TRANSITORY -beta_s_tot*pcom_gap (small; UIP carries the transitory appreciation) + PERMANENT -beta_s_perm*pcom_bar (structural Dutch-disease appreciation; UIP reverts so the permanent ToT needs the direct elasticity). Bit-identical for transitory (pcom_bar==0). UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
 @#else
 	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // clean one-period UIP jumper + real-long UIP gap leg + FX competitiveness stabiliser
 @#endif
