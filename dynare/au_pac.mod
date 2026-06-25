@@ -3038,11 +3038,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	iotc_gap = a_otc_to * to_gap + a_otc_ph * ph_gap;
 
 	[blockname='',name='d2y_gap']
-	// OPTION-A endogenous LEVERAGE: the debt-to-income gap builds with house prices (kappa_d2y_ph*ph_gap) AND with housing
-	// TURNOVER (a_d2y_to*to_gap, C1: more transactions -> more new mortgages). A stamp-duty / house-price fall lowers it
-	// (linking OTC -> debt). Mean-reverting -> BK-safe. NB the leverage-LEVEL effect on the DSR (kappa_dsr_d2y) is ORDER-1;
-	// the leverage x rate INTERACTION ("debt amplifies the bust") is ORDER-2 -> vanishes at the production order=1 solve.
-	d2y_gap = rho_d2y * d2y_gap(-1) + kappa_d2y_ph * ph_gap(-1) + a_d2y_to * to_gap(-1) + eps_d2y;
+	// LEVERAGE (Option A + C2 re-architecture): new mortgage debt comes from TRANSACTIONS, so the debt-to-income gap now
+	// builds PRIMARILY via housing TURNOVER (a_d2y_to*to_gap) -- the direct price->leverage shortcut (kappa_d2y_ph*ph_gap)
+	// is RETIRED (C2): prices reach leverage only through turnover (price momentum -> more transactions -> more new lending).
+	// This is more realistic (leverage builds DURING the price rise via high turnover, then plateaus) and matches the weak/
+	// detrend-fragile direct price->leverage estimate (estimate_leverage_d2y.m, LR=0.28, insig under HP). kappa_d2y_ph now
+	// unused (kept for the OTC/dwelling-ratio provenance). Mean-reverting -> BK-safe. NB leverage-LEVEL->DSR is ORDER-1; the
+	// leverage x rate INTERACTION ("debt amplifies the bust") is ORDER-2 -> vanishes at the production order=1 solve.
+	d2y_gap = rho_d2y * d2y_gap(-1) + a_d2y_to * to_gap(-1) + eps_d2y;
 
 	[blockname='',name='DSR_gap']
 	// Household debt-service ratio gap (endogenized): loads on the mortgage-rate deviation, LR slope d2y_ss = 4x annual
@@ -3711,7 +3714,7 @@ rho_to            = 0.75;    // C1: housing-turnover gap persistence
 a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); hot markets -> more transactions
 a_to_stamp        = 1.50;    // C1: turnover <- stamp duty (the AU LOCK-IN: higher duty -> fewer transactions). KEY channel; CALIBRATED conservative -- ESTIMATE vs Treasury lock-in elasticity
 a_to_r            = 0.50;    // C1: turnover <- policy rate (affordability; rate up -> fewer buyers)
-a_d2y_to          = 0.03;    // C1: leverage <- turnover (more transactions -> more new mortgages). Small (d2y_gap is a slow rho=0.97 accumulator); CALIBRATED
+a_d2y_to          = 0.10;    // C2: leverage <- turnover (now the SOLE price->leverage route; new lending = turnover x LTV -> debt-flow/stock ~0.1). CALIBRATED (unestimable w/o turnover data)
 a_otc_to          = 1.00;    // C1: OTC <- turnover (OTC = turnover x value); reporting
 a_otc_ph          = 1.00;    // C1: OTC <- house prices (transaction value); reporting
 // Deposit interest-income cash-flow channel (asset-side saver leg): mirrors DSR but loads the deposit rate i_dep,
