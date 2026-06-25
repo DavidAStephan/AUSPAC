@@ -15,11 +15,11 @@ H=120;
 Ys=zeros(n,H); Ys(:,1)=R(:,jst)*0.01; for t=2:H,Ys(:,t)=T*Ys(:,t-1);end
 fprintf('\n=== STAMP-DUTY +1pp: lock-in -> turnover -> {OTC, debt} (the C1 unification) ===\n');
 fprintf('  %-10s %9s %9s %9s %9s\n','x100','Q2','Q4','Q8','Q20');
-for v={'tau_stamp_gap','ph_gap','to_gap','iotc_gap','d2y_gap'}
+for v={'tau_stamp_gap','ph_gap','to_gap','d2y_gap'}
   s=Ys(ri(v{1}),:)*100; fprintf('  %-10s %+9.4f %+9.4f %+9.4f %+9.4f\n', v{1}, s(2),s(4),s(8),s(20));
 end
-fprintf('  => higher stamp duty: turnover DOWN -> OTC (iotc_gap) DOWN and new debt (d2y_gap) DOWN, both from the SAME turnover drop.\n');
+fprintf('  => higher stamp duty: turnover DOWN -> new debt (d2y_gap) DOWN (and OTC, which rides on the same turnover drop).\n');
 % --- pure TURNOVER shock: both move together ---
 Yt=zeros(n,H); Yt(:,1)=R(:,jto)*stdv(jto); for t=2:H,Yt(:,t)=T*Yt(:,t-1);end
 fprintf('\n=== TURNOVER shock (eps_to): OTC and debt move TOGETHER ===\n');
-fprintf('  to_gap@Q2 %+0.3f  iotc_gap@Q2 %+0.3f  d2y_gap@Q8 %+0.3f  (both ride on turnover)\n', gp(Yt,'to_gap',2), gp(Yt,'iotc_gap',2), gp(Yt,'d2y_gap',8));
+fprintf('  to_gap@Q2 %+0.3f  d2y_gap@Q8 %+0.3f  (debt rides on turnover)\n', gp(Yt,'to_gap',2), gp(Yt,'d2y_gap',8));
