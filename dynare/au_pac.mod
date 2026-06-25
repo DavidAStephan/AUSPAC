@@ -900,6 +900,7 @@ parameters
 	alpha_wtH_tau
 	rho_w
 	kappa_ph
+	kappa_debt
 	kappa_nfa
 	alpha_c_w
 	w_sav_L
@@ -3065,7 +3066,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='wealth_gap']
 	// composite wealth gap = housing (ph_gap) + financial (fwstock_gap) + external (nfa_gdp, kappa_nfa=0). = TWR=FWN+HWN.
-	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_fw * fwstock_gap(-1) + kappa_nfa * nfa_gdp(-1));
+	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) - kappa_debt * d2y_gap(-1) + kappa_fw * fwstock_gap(-1) + kappa_nfa * nfa_gdp(-1));   // NET-EQUITY (#1): -kappa_debt*d2y_gap subtracts the mortgage-debt liability -> NET housing equity. Debt-financed booms raise net wealth less; a debt overhang reduces it (real wealth MPC a_c_w).
 
 	// household SAVING gap = disposable-income gap MINUS consumption gap (GSN = DIN - CON, deviation/share form) — the
 	// income->savings accounting tie. A sum of reverting gaps -> s_H_gap reverts. Report-only leaf (fwstock_gap reads
@@ -3713,6 +3714,7 @@ b_HtM_pr          = 0.05;    // property-income MPC (calibrated small; the direc
 // nfa_gdp leg OFF (kappa_nfa=0): permanent-shifting (LR-unsafe); do not turn on.
 rho_w             = 0.90;
 kappa_ph          = 1.00;
+kappa_debt        = 0.3;     // NET-EQUITY (#1): mortgage debt subtracted from gross housing wealth (debt ~30% of housing value -> ~30% LR muting of debt-financed booms). CALIBRATED
 kappa_nfa         = 0.00;
 // financial-wealth gap process + its composite weight kappa_fw.
 rho_fw            = 0.802;   // financial-wealth gap persistence (high — equities/super sticky)
