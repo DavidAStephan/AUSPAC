@@ -261,6 +261,7 @@ var
 	tau_CIT_gap
 	tau_stamp_gap
 	DSR_gap
+	d2y_gap
 	wt_H_real_gap
 	tr_H_real_gap
 	prop_H_real_gap
@@ -888,6 +889,7 @@ parameters
 	rho_DSR
 	d2y_ss
 	alpha_DSR
+	rho_d2y kappa_d2y_ph kappa_dsr_d2y
 	dep2y_ss alpha_dep rho_dep_inc                        // deposit interest-income cash-flow channel (asset-side, nets DSR)
 	rho_BLR
 	rho_MAPI
@@ -1580,6 +1582,7 @@ varexo
 	eps_tau_PAYG
 	eps_tau_CIT
 	eps_DSR
+	eps_d2y
 	eps_BLR
 	eps_MAPI
 	eps_MAPU
@@ -3017,10 +3020,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// user cost (capitalisation): higher stamp duty -> lower house price -> lower housing wealth -> consumption.
 	tau_stamp_gap = rho_tau_stamp * tau_stamp_gap(-1) + eps_stamp;
 
+	[blockname='',name='d2y_gap']
+	// OPTION-A (2026-06-25) endogenous LEVERAGE: the debt-to-income gap builds with house prices (kappa_d2y_ph*ph_gap)
+	// -> a housing boom raises leverage -> bigger ongoing debt-service drag (a stamp-duty / house-price fall lowers it,
+	// linking OTC -> debt). Mean-reverting (rho_d2y<1) -> BK-safe. NB the leverage-LEVEL effect on the DSR (kappa_dsr_d2y,
+	// below) is ORDER-1; the leverage x rate INTERACTION ("debt amplifies the rate-rise bust") is ORDER-2 -> vanishes at
+	// the production order=1 solve (would need a 2nd-order run to see the state-dependent amplification).
+	d2y_gap = rho_d2y * d2y_gap(-1) + kappa_d2y_ph * ph_gap(-1) + eps_d2y;
+
 	[blockname='',name='DSR_gap']
-	// Household debt-service ratio gap (endogenized): loads on the mortgage-rate deviation,
-	// LR slope d2y_ss = 4x annual debt-to-income. Feeds dln_c_star_bar.
-	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_DSR;
+	// Household debt-service ratio gap (endogenized): loads on the mortgage-rate deviation, LR slope d2y_ss = 4x annual
+	// debt-to-income; + kappa_dsr_d2y*d2y_gap = the endogenous-leverage LEVEL effect (more debt -> more service). Feeds dln_c_star_bar.
+	DSR_gap = rho_DSR * DSR_gap(-1) + (1 - rho_DSR) * d2y_ss * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + kappa_dsr_d2y * d2y_gap + eps_DSR;
 
 	[blockname='',name='dep_inc_gap']
 	// Household DEPOSIT interest-income gap (asset-side cash-flow saver leg). Loads the deposit-rate deviation,
@@ -3480,6 +3491,7 @@ steady_state_model;
     tau_PAYG_gap   = 0;
     tau_CIT_gap    = 0;
     DSR_gap        = 0;    // credit/DSR block
+    d2y_gap        = 0;    // debt-to-income (leverage) gap
     dep_inc_gap    = 0;    // deposit interest-income cash-flow gap (asset-side net-saver leg)
     lev_nfc_gap    = 0;    // NFC leverage gap
 
@@ -3674,6 +3686,9 @@ alpha_CIT         = 0.02;
 rho_DSR           = 0.2897;  // DSR-gap persistence given the rate regressor
 d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual debt/income)
 alpha_DSR         = -0.1006; // Delta(DSR_gap)->dln_c, percent-on-pp (insig, right-signed); /100 in dln_c_star_bar
+rho_d2y           = 0.97;    // OPTION-A: debt-to-income (leverage) gap persistence (leverage is very persistent)
+kappa_d2y_ph      = 0.03;    // OPTION-A: leverage response to house prices (~1:1 LR debt-to-income vs prices; CALIBRATED, estimate vs au_household_dsr/rba_e2)
+kappa_dsr_d2y     = 0.05;    // OPTION-A: DSR response to the leverage gap (1st-order debt-LEVEL -> debt-service; ~SS debt-service rate, CALIBRATED)
 // Deposit interest-income cash-flow channel (asset-side saver leg): mirrors DSR but loads the deposit rate i_dep,
 // netting the borrower drain (wires i_dep load-bearing).
 dep2y_ss          = 3.1939;  // LR deposit-income slope on i_dep, pp per %/q (= 4x deposit/income)
@@ -3816,6 +3831,7 @@ shocks;
     var eps_tau_CIT;    stderr 0.003;
     var eps_stamp;      stderr 0.001;     // stamp-duty rate-gap shock (fraction class). Reporting-only in Option A.
     var eps_DSR;        stderr 0.4688;    // DSR-gap residual (pp; endogenous law)
+    var eps_d2y;        stderr 0.5;       // OPTION-A debt-to-income (leverage) gap innovation
     var eps_BLR;        stderr 0.05;
     var eps_MAPI;       stderr 0.50;
     var eps_MAPU;       stderr 0.30;
