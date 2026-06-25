@@ -607,6 +607,7 @@ parameters
 	theta_E
 	delta
 	delta_k
+	lambda_kacc
 	gamma_oil
 	gamma_reval
 	gamma_w
@@ -1141,6 +1142,16 @@ b4_ib = -0.03;
 rho_ib_star = 0.95;
 kappa_wacc = 0.038;
 delta_k = 0.0134;
+// lambda_kacc: capital-stock ACCELERATOR (PEER-A Tobin's-Q style; ADOPTED 2026-06-25). Adds
+//   +lambda_kacc*((ln_N_eff+ln_tfp)-ln_K_nm)(-1) to the non-mining business-investment ECM = a
+//   stock-disequilibrium feedback (capital below CES-desired k*=1 -> invest more) = the PEER-A `a4*(q-1)`
+//   Tobin's-Q channel that the FR-BDF/ECB-BASE flow-target (and AUSPAC pre-2026-06-25) structurally LACK
+//   (FR-BDF documents its own ~40yr BGP convergence as the consequence). Keyed off the EXOGENOUS desired
+//   capital => gap=0 at SS (SS-neutral) AND desired excludes actual K => NO capital->output->target
+//   self-reinforcement => TFP->GDP stays 1:1 (threads the needle the 2026-06-23 k*=0 fix couldn't).
+//   =0.05 CALIBRATED: AU data weakly identifies the speed (capital-gap coef right-signed but imprecise/
+//   insignificant; estimate_capital_accelerator{,_v2}.m) so a small value -> ~5yr capital half-life (was ~7).
+lambda_kacc = 0.05;
 omega_ih = 0.3;
 b4_ih = 0;
 // Tobin-Q house-price channel b_ph_ih*ph_gap(-1): house prices drive residential construction.
@@ -1862,7 +1873,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// PAC restriction rejected on ex-mining series -> ECM speeds retained; SR driver = yhat_nm
 	[blockname='',name='ln_ib_level_nm']
-	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+eps_ib_nm;
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_tfp(-1))-ln_K_nm(-1))+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
 @#if REGIME == 1
