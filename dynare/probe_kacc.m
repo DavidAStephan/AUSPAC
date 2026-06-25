@@ -1,11 +1,11 @@
 % probe_kacc.m -- sweep the capital-stock accelerator lambda_kacc (VAR/backward T/R, recomputed
 % per value). Measures how much it speeds capital convergence after a 100bp monetary shock and
-% whether TFP->GDP stays 1:1. kc-accel keyed off EXOGENOUS desired capital (ln_N_eff+ln_tfp).
+% whether TFP->GDP stays 1:1. kc-accel keyed off EXOGENOUS desired capital (ln_N_eff+ln_lambdaN).
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph noclearall
 n=M_.endo_nbr; ne=M_.exo_nbr; ss=zeros(n,1);
 ri=@(v) find(strcmp(M_.endo_names,v),1);
-ji=find(strcmp(M_.exo_names,'eps_i'),1); jt=find(contains(M_.exo_names,'tfp'),1);
+ji=find(strcmp(M_.exo_names,'eps_i'),1); jt=find(contains(M_.exo_names,'lambdaN'),1);
 stdv=sqrt(diag(M_.Sigma_e)); sc=0.25/stdv(ji);
 fprintf('\n %-8s | %-26s | %-22s | %-14s | TFP1:1\n','lam_kacc','capital ln_K_nm','potential ln_QN','gap yhat_au');
 fprintf(' %-8s | %-26s | %-22s | %-14s |\n','','trough@Q ; half-life(yr)','trough ; Q200 ; Q500','trough@Q');
@@ -18,7 +18,7 @@ for lk=[0 0.05 0.10 0.20 0.40]
   [yt,yq]=min(YH);
   % TFP permanent 1:1
   Yt=zeros(n,H); Yt(:,1)=R(:,jt)*stdv(jt); for t=2:H,Yt(:,t)=T*Yt(:,t-1);end
-  tfp=Yt(ri('ln_tfp'),:); q=Yt(ri('ln_Q'),:); r11=q(1000)/tfp(1000);
+  tfp=Yt(ri('ln_lambdaN'),:); q=Yt(ri('ln_Q'),:); r11=q(1000)/tfp(1000);
   fprintf(' %-8.2f | %+6.3f@Q%-3d ; %5.1f yr        | %+6.3f ; %+6.3f ; %+6.3f | %+6.3f@Q%-2d | %.4f\n',...
     lk, Kmin,tmin, thalf/4, Kmin, QN(200),QN(500), yt,yq, r11);
 end

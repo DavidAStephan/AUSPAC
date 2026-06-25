@@ -29,7 +29,7 @@ DT = {
   'p_X_level',0.612; 'p_X_star_level',0.125; 'p_IB_level',0.183; 'p_IB_star_level',0.625; 'p_IH_level',0.841;   % A2: exports 0.612, bus-inv 0.183 (capital goods fell), dwellings 0.841 (housing rose). _star = foreign prices, unchanged.
   'p_IH_star_level',0.625; 'pQ_level',0.625; 'pQ_level_nm',0.625; 'p_Qg_level',0.707; 'p_Qm_level',0.00;   % A2: govt deflator 0.707. pQ_level (GDP deflator) stays 0.625 (=anchor).
   'p_Qdw_level',0.00; 'ln_P_star',0.625; 'pcm_f_level',0.00; 'pcm_aud_level',0.00; 'p_oil_usd_level',0.00;
-  'p_oil_aud_level',0.00; 'ln_tfp',0.00; 'ln_tfp_LR',0.00; 'nfa_gdp',0.00; 'tb_gap',0.00; 'ln_x_eq',0.00;
+  'p_oil_aud_level',0.00; 'ln_lambdaN',0.00; 'ln_lambdaN_LR',0.00; 'nfa_gdp',0.00; 'tb_gap',0.00; 'ln_x_eq',0.00;
   'ln_m_ne_eq',0.00; 'ln_m_e_eq',0.00;
 };
 

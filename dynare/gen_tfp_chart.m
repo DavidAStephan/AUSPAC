@@ -3,7 +3,7 @@ dynare au_pac.mod;
 irfs = oo_.irfs;
 panel_vars = {'ln_Q','yhat_au','pi_au','dln_c','dln_ib','dln_ih','s_gap','i_10y','piQ','pi_w','pi_c','dln_n'};
 panel_lbl = {'ln Q','Output gap','CPI inflation','dln C','dln I_B','dln I_H','s gap','10Y yield','piQ','pi_w','pi_c','dln N'};
-shock = 'eps_tfp_LR';
+shock = 'eps_lambdaN_LR';
 idx = find(strcmp(M_.exo_names, shock));
 stderr = sqrt(M_.Sigma_e(idx,idx));
 scale = 1.0 / stderr;

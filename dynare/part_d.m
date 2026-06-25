@@ -7,7 +7,7 @@ ak  = M_.params(strcmp(M_.param_names,'alpha_k'));
 sc  = M_.params(strcmp(M_.param_names,'sigma_ces'));
 fprintf('alpha_k=%.3f  sigma_ces=%.3f  => coef -(1-ak)*sc = %.4f\n', ak, sc, -(1-ak)*sc);
 
-vl={'ln_QN','yhat_au','rw_gap','dln_n_star_bar','dln_k','dln_tfp','dln_pop_bar','dln_ib','dln_y_star','ln_N_star'};
+vl={'ln_QN','yhat_au','rw_gap','dln_n_star_bar','dln_k','dln_lambdaN','dln_pop_bar','dln_ib','dln_y_star','ln_N_star'};
 vl=vl(ismember(vl,M_.endo_names));
 fprintf('vars present: %s\n', strjoin(vl,', '));
 [~,oo_,options_,M_]=stoch_simul(M_,options_,oo_,vl);
@@ -16,7 +16,7 @@ cum=@(nm) (isfield(G,nm) && ~isempty(G.(nm)))*0 + (isfield(G,nm))*0; % noop
 
 S=@(nm) sum(G.(nm));
 fprintf('\n-- cumulative sums over 2000Q (should pin the permanent ln_QN) --\n');
-for nm={'dln_ib','dln_k','dln_tfp','dln_pop_bar','dln_n_star_bar','rw_gap','dln_y_star'}
+for nm={'dln_ib','dln_k','dln_lambdaN','dln_pop_bar','dln_n_star_bar','rw_gap','dln_y_star'}
   v=nm{1}; if isfield(G,v)&&~isempty(G.(v)), fprintf('   sum(%-14s)=%+10.5f\n', v, sum(G.(v))); end
 end
 predict = -(1-ak)*sc*sum(G.rw_gap);

@@ -47,8 +47,8 @@ s = scaleof('eps_pQ_nm',1.0);
 fprintf('  piQ impact(Q1) = %+.4f ; pi_au impact(Q1) = %+.4f ; ln_Q@Q2 = %+.4f ; ln_Q@Q20 = %+.4f\n', ...
         irfs.piQ_eps_pQ_nm(1)*s, irfs.pi_au_eps_pQ_nm(1)*s, irfs.ln_Q_eps_pQ_nm(2)*s, irfs.ln_Q_eps_pQ_nm(20)*s);
 
-fprintf('\n==== TFP eps_tfp_LR (1 s.d. = scale 1.0) ====\n');
-report(irfs, 1.0, 'eps_tfp_LR', {'ln_Q','ln_QN','ln_N','yhat_au','pi_w'});
+fprintf('\n==== TFP eps_lambdaN_LR (1 s.d. = scale 1.0) ====\n');
+report(irfs, 1.0, 'eps_lambdaN_LR', {'ln_Q','ln_QN','ln_N','yhat_au','pi_w'});
 
 fprintf('\n==== Term premium eps_tp (100bp = scale %.3f) ====\n', scaleof('eps_tp',0.25));
 report(irfs, scaleof('eps_tp',0.25), 'eps_tp', {'ln_C','ln_IB','ln_IH','yhat_au','i_10y'});

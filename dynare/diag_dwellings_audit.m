@@ -1,7 +1,7 @@
 % diag_dwellings_audit.m -- dwellings-block audit numerics (REGIME=0).
 % (1) GDP-P/GDP-E reconciliation (sd_gap) for housing/consumption shocks -- is dwelling VA dropped
 %     from GDP-P under eps_c (the beta_nmk_c-analogue seam)?  (2) dwelling potential/VA reversion after
-%     housing shocks (eps_ih/eps_ph) -- any permanent level shift?  (3) the eps_tfp_LR -> dwelling-VA effect.
+%     housing shocks (eps_ih/eps_ph) -- any permanent level shift?  (3) the eps_lambdaN_LR -> dwelling-VA effect.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph
 n=M_.endo_nbr; ne=M_.exo_nbr; ss=zeros(n,1);
@@ -14,7 +14,7 @@ irf=@(sh,H) irf_path(T,R,stdv,M_,sh,H,n);
 pk=@(Y,v) Y(row(v), find(abs(Y(row(v),:))==max(abs(Y(row(v),:))),1))*100;
 
 % (1) reconciliation per housing/consumption shock
-shocks={'eps_c','eps_ih','eps_ph','eps_q_dw','eps_pdw','eps_tfp_LR'};
+shocks={'eps_c','eps_ih','eps_ph','eps_q_dw','eps_pdw','eps_lambdaN_LR'};
 fprintf('\n=== (1) GDP-P vs GDP-E reconciliation, housing/consumption shocks (x100%%, peaks) ===\n');
 fprintf('  %-10s | %9s %9s %9s | %10s %10s\n','shock','yhat_au','yhat_E','sd_gap','ln_Q_dw','ln_QN_dw');
 for k=1:numel(shocks)
