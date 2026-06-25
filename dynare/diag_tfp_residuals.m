@@ -1,6 +1,6 @@
-% diag_tfp_residuals.m -- trace the residual permanent rate (+0.04), employment (+0.09),
+% diag_lambdaN_residuals.m -- trace the residual permanent rate (+0.04), employment (+0.09),
 % and dwellings (0.95) under a permanent +1% labour-aug TFP shock (REGIME=0, production).
-% Scaling: divide IRF by stderr(eps_tfp_LR) so ln_tfp -> +1.0 in the LR; all readings are
+% Scaling: divide IRF by stderr(eps_lambdaN_LR) so ln_lambdaN -> +1.0 in the LR; all readings are
 % then elasticities (response per +1% TFP). Decomposes the employment LR identity and the
 % Taylor LR identity to localise each residual.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
@@ -15,19 +15,19 @@ Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
 T=-(J0\Jm1); R=-(J0\Jexo);
 fprintf('\nmax|eig(T)| = %.6f  (must be <1 for a valid backward companion)\n', max(abs(eig(T))));
 
-j=find(strcmp(M_.exo_names,'eps_tfp_LR'),1);
+j=find(strcmp(M_.exo_names,'eps_lambdaN_LR'),1);
 sd=sqrt(M_.Sigma_e(j,j));
-H=800; Y=zeros(n,H); Y(:,1)=R(:,j); for t=2:H, Y(:,t)=T*Y(:,t-1); end   % per-UNIT shock (no sd) => ln_tfp->1
+H=800; Y=zeros(n,H); Y(:,1)=R(:,j); for t=2:H, Y(:,t)=T*Y(:,t-1); end   % per-UNIT shock (no sd) => ln_lambdaN->1
 get=@(v,q) (isempty(row(v))*NaN) + (~isempty(row(v)))*Y(max(row(v),1),q);
 
 qs=[40 120 400 800];
-vars={'ln_tfp','ln_Q','ln_QN','yhat_au', ...
+vars={'ln_lambdaN','ln_Q','ln_QN','yhat_au', ...
       'ln_QN_nm','ln_QN_m','ln_QN_nmk','ln_QN_dw','ln_QN_ag', ...
       'ln_K_nm','ln_K_dw','ln_pot_trend','ln_Leff_cyc', ...
       'ln_n_level','ln_n_level_nm','n_hat','pac_expectation_pac_n_nm', ...
       'yhat_nm','u_gap','i_gap','i_au','pi_au_gap','lfp_gap', ...
       'ib_hat','ih_hat','pac_expectation_pac_ib_nm','pac_expectation_pac_ih'};
-fprintf('\n=== LR elasticities to +1%% TFP (per-unit eps_tfp_LR; ln_tfp->1.0) ===\n');
+fprintf('\n=== LR elasticities to +1%% TFP (per-unit eps_lambdaN_LR; ln_lambdaN->1.0) ===\n');
 fprintf('  %-28s', 'variable'); for q=qs, fprintf('  Q%-7d',q); end; fprintf('\n');
 for i=1:numel(vars)
   v=vars{i}; if isempty(row(v)), fprintf('  %-28s  (absent)\n',v); continue; end

@@ -9,7 +9,7 @@ flags = getenv('DYN_FLAGS'); if isempty(flags), flags = '-DREGIME=0'; end
 eval(['dynare au_pac.mod ' flags ' nograph']);
 
 n = M_.endo_nbr; ne = M_.exo_nbr;
-SHOCKS = {'eps_i','eps_g','eps_q','eps_c','eps_wtH','eps_tfp_LR','eps_wdr'};
+SHOCKS = {'eps_i','eps_g','eps_q','eps_c','eps_wtH','eps_lambdaN_LR','eps_wdr'};
 VARS   = {'yhat_au','dln_c','dln_n','s_gap','pi_au'};
 H = 200;
 

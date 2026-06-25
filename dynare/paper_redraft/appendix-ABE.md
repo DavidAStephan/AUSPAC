@@ -57,9 +57,9 @@ VA-price leg `p_Qm_level`; the single-sector orphan diagnostics `piQ_star`, `piQ
 |----------|-------------|----------|
 | dln_k | Aggregate capital-services growth | 0 |
 | dln_k_nm | Non-mining capital-services growth (`= (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m)`) | 0 |
-| dln_tfp | TFP growth | 0 |
+| dln_lambdaN | TFP growth | 0 |
 | dln_y_star | Aggregate potential-output growth | 0 |
-| dln_y_star_m | Mining potential-output growth (`= kappa_qk_m*(dln_k_m(-4) + dln_tfp)`) | 0 |
+| dln_y_star_m | Mining potential-output growth (`= kappa_qk_m*(dln_k_m(-4) + dln_lambdaN)`) | 0 |
 | dln_y_star_nm | Non-mining-market potential-output growth | 0 |
 | dln_y_star_nmk | Non-market (public) potential-output growth | 0 |
 | dln_y_star_dw | Dwellings potential-output growth | 0 |
@@ -250,7 +250,7 @@ The enriched belief-VAR carries the non-mining gap `yhat_nm` and the mining util
 | ln_P, ln_P_star | Price log-levels | 0 |
 | ln_c_level, ln_ib_level, ln_ih_level, ln_m_level, ln_n_level | PAC log-level accumulators (composite) | 0 |
 | ln_ib_level_nm, ln_n_level_nm | Non-mining PAC clone accumulators | 0 |
-| ln_tfp, ln_tfp_LR | Smoothed / random-walk TFP log-levels | 0 |
+| ln_lambdaN, ln_lambdaN_LR | Smoothed / random-walk TFP log-levels | 0 |
 
 `pv_yh` (the household permanent-income PV) and `pv_i` / `pv_i_uip` / `pv_u_gap` are listed
 with their respective behavioural blocks (A.8, A.9, A.7); the `pv_*_aux` terms above are the
@@ -317,7 +317,7 @@ carried as deterministic dummy *parameters* (`b_covid_*`), not shocks.
 | eps_n_nm | 0.4852 | Non-mining employment clone shock |
 | eps_ih | 1.3938 | Housing-investment PAC residual, OLS |
 | eps_g | 0.30 | Government-spending shock |
-| eps_tfp_LR | 0.01 | Long-run TFP innovation |
+| eps_lambdaN_LR | 0.01 | Long-run TFP innovation |
 
 ### B.3 Mining-supply / industry-split shocks (5)
 

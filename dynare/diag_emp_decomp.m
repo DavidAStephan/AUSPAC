@@ -10,7 +10,7 @@ g1=full(au_pac.dynamic_g1(repmat(ss,3,1),zeros(1,ne),M_.params,ss,...
    M_.dynamic_g1_sparse_rowval,M_.dynamic_g1_sparse_colval,M_.dynamic_g1_sparse_colptr));
 Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
 T=-(J0\Jm1); R=-(J0\Jexo);
-j=find(strcmp(M_.exo_names,'eps_tfp_LR'),1);
+j=find(strcmp(M_.exo_names,'eps_lambdaN_LR'),1);
 H=800; Y=zeros(n,H); Y(:,1)=R(:,j); for t=2:H, Y(:,t)=T*Y(:,t-1); end
 LR=@(v) Y(row(v),H);
 

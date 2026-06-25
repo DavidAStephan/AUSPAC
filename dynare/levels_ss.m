@@ -27,7 +27,7 @@ gp = @(nm) M_.params(find(strcmp(M_.param_names, nm), 1));   % param by name
 w_c=gp('w_c'); w_ib=gp('w_ib'); w_ih=gp('w_ih'); w_g=gp('w_g'); w_x=gp('w_x'); w_m=gp('w_m');
 w_qn_m=gp('w_qn_m'); w_qn_nm=gp('w_qn_nm'); w_qn_nmk=gp('w_qn_nmk'); w_qn_dw=gp('w_qn_dw');
 alpha_k=gp('alpha_k'); delta_k=gp('delta_k');
-g_tfp=gp('g_tfp'); g_pop=gp('g_pop'); g_prod=gp('g_prod'); g_y=gp('g_y');
+g_lambdaN=gp('g_lambdaN'); g_pop=gp('g_pop'); g_prod=gp('g_prod'); g_y=gp('g_y');
 i_ss=gp('i_ss'); pi_ss_au=gp('pi_ss_au'); tp_ss=gp('tp_ss');
 w_COE=gp('w_COE'); w_LB=gp('w_LB_firms'); w_BBB=gp('w_BBB');
 s_COE=gp('s_COE_ss'); s_LB=gp('s_LB_firms_ss'); s_BBB=gp('s_BBB_ss');
@@ -50,7 +50,7 @@ va_resid = w_qn_m + w_qn_nm + w_qn_nmk + w_qn_dw - 1;
 assert(abs(va_resid) < TOL, 'levels_ss: sector VA weights != 1 (resid %.3e)', va_resid);
 
 % (c) drift split -- HARD assert the Harrod-neutral identities --------------------------------
-assert(abs(g_prod - g_tfp/(1-alpha_k)) < TOL, 'levels_ss: g_prod != g_tfp/(1-alpha_k)');
+assert(abs(g_prod - g_lambdaN) < TOL, 'levels_ss: g_prod != g_lambdaN (Harrod-neutral: labour productivity = labour-augmenting rate)');
 assert(abs(g_y - (g_prod + g_pop))     < TOL, 'levels_ss: g_y != g_prod + g_pop');
 nom_trend = g_y + pi_ss_au;            % nominal aggregates grow at g_y + pi  (%/q)
 real_short = i_ss - pi_ss_au;          % real SS short rate (%/q)
@@ -116,7 +116,7 @@ L{end+1} = sprintf('   C/Y=%.3f  IB/Y=%.3f  IH/Y=%.3f  G/Y=%.3f  X/Y=%.3f  M/Y=%
 L{end+1} = sprintf('-- Sector VA weights (sum=1: PASS) --   mining=%.4f nm-mkt=%.4f non-mkt=%.4f dwell=%.4f', w_qn_m,w_qn_nm,w_qn_nmk,w_qn_dw);
 L{end+1} = '';
 L{end+1} = '-- Balanced-growth drift (%/q) --';
-L{end+1} = sprintf('   g_tfp=%.3f  g_prod=g_tfp/(1-alpha_k)=%.3f  g_pop=%.3f  g_y=g_prod+g_pop=%.3f', g_tfp,g_prod,g_pop,g_y);
+L{end+1} = sprintf('   g_lambdaN=%.3f  g_prod=g_lambdaN=%.3f  g_pop=%.3f  g_y=g_prod+g_pop=%.3f', g_lambdaN,g_prod,g_pop,g_y);
 L{end+1} = sprintf('   nominal-aggregate trend g_y+pi=%.4f   real SS short rate i_ss-pi=%.4f', nom_trend, real_short);
 L{end+1} = '';
 L{end+1} = '-- Production / cost of capital (%/q) --';

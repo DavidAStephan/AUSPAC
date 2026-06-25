@@ -2766,9 +2766,9 @@ combination of capital and effective labour, not just a Cobb–Douglas log-sum).
 |----------|-------------|----------|
 | dln_k | Aggregate capital-services growth | 0 |
 | dln_k_nm | Non-mining capital-services growth (`= (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m)`) | 0 |
-| dln_tfp | TFP growth | 0 |
+| dln_lambdaN | TFP growth | 0 |
 | dln_y_star | Aggregate potential-output growth | 0 |
-| dln_y_star_m | Mining potential-output growth (`= kappa_qk_m*(dln_k_m(-4) + dln_tfp)`) | 0 |
+| dln_y_star_m | Mining potential-output growth (`= kappa_qk_m*(dln_k_m(-4) + dln_lambdaN)`) | 0 |
 | dln_y_star_nm | Non-mining-market potential-output growth (nonlinear CES, $\sigma_{nm}=0.545$) | 0 |
 | dln_y_star_nmk | Non-market (public) potential-output growth | 0 |
 | dln_y_star_dw | Dwellings potential-output growth | 0 |
@@ -3024,7 +3024,7 @@ The enriched belief-VAR carries the non-mining gap `yhat_nm` and the mining util
 | ln_P, ln_P_star | Price log-levels | 0 |
 | ln_c_level, ln_ib_level, ln_ih_level, ln_m_level, ln_n_level | PAC log-level accumulators (composite) | 0 |
 | ln_ib_level_nm, ln_n_level_nm | Non-mining PAC clone accumulators | 0 |
-| ln_tfp, ln_tfp_LR | Smoothed / random-walk TFP log-levels | 0 |
+| ln_lambdaN, ln_lambdaN_LR | Smoothed / random-walk TFP log-levels | 0 |
 
 `pv_yh` (the household permanent-income PV) and `pv_i` / `pv_i_uip` / `pv_u_gap` are listed
 with their respective behavioural blocks (A.8, A.9, A.7); the `pv_*_aux` terms above are the
@@ -3147,7 +3147,7 @@ are divided by 100 in the block.
 | eps_ih | 0.013938 | Housing-investment PAC residual, OLS (→ fraction) |
 | eps_g | 0.003 | Government-CONSUMPTION growth shock (→ fraction) |
 | eps_ig | 0.006 | Government-INVESTMENT growth shock (≈2× eps_g; calibrated) |
-| eps_tfp_LR | 0.001 | Long-run (permanent) TFP level innovation (fraction) |
+| eps_lambdaN_LR | 0.001 | Long-run (permanent) TFP level innovation (fraction) |
 | eps_iv | 0.00483 | Inventories (stockbuild) residual, OLS (→ fraction) |
 
 ### B.3 Industry-split (five-way) supply shocks (12)
@@ -3170,7 +3170,7 @@ each block now carries its own utilisation-gap and trend innovations.
 | eps_q_dw | 0.00239 | Dwelling utilisation-gap residual, OLS (→ fraction) |
 | eps_ag | 0.05854 | Agriculture weather / GRAIN innovation, drives `yhat_ag_gap` (→ fraction) |
 | eps_y_ag | 0.002 | Agriculture potential-growth (GAGU) innovation (calibrated; → fraction) |
-| eps_tfp_LR | (see B.2) | (permanent TFP innovation; listed once under B.2) |
+| eps_lambdaN_LR | (see B.2) | (permanent TFP innovation; listed once under B.2) |
 
 ### B.4 Financial shocks (8)
 
@@ -3279,7 +3279,7 @@ The ten sub-sections above account for all **80** declared exogenous shocks:
 8 (B.1 E-SAT) + 10 (B.2 structural/PAC) + 12 (B.3 industry split) + 8 (B.4 financial) +
 12 (B.5 trade/deflator) + 12 (B.6 macro-financial/fiscal) + 5 (B.7 labour) + 4 (B.8 wealth/income
 → consumption) + 7 (B.9 var-model shadow) + 3 (B.10 permanent FX / nominal-`P·Q`) = 81 entries,
-of which one — the permanent-TFP innovation `eps_tfp_LR` — is cross-listed in both B.2 and B.3,
+of which one — the permanent-TFP innovation `eps_lambdaN_LR` — is cross-listed in both B.2 and B.3,
 giving 80 distinct shocks (`M_.exo_nbr = 80`).
 
 ---

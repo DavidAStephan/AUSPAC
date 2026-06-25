@@ -71,7 +71,7 @@ var
 	cn_gap
 	dln_ph
 	dln_prod
-	dln_tfp
+	dln_lambdaN
 	dln_uc_k
 	dln_ulc
 	dln_x
@@ -212,8 +212,8 @@ var
 	ln_ih_level
 	ln_m_level
 	ln_n_level
-	ln_tfp
-	ln_tfp_LR
+	ln_lambdaN
+	ln_lambdaN_LR
 	ln_x_eq
 	ln_wdr
 	dln_wdr
@@ -393,7 +393,7 @@ parameters
 	alpha_i_live
 	alpha_k
 	// balanced-growth trend rates, %/quarter
-	g_tfp g_pop g_prod g_y
+	g_lambdaN g_pop g_prod g_y
 	// per-component expenditure de-drift rates, %/q
 	g_c g_ib g_ih g_x g_m g_g g_world g_qm g_qnm
 	w_qn_m
@@ -799,7 +799,7 @@ parameters
 	rho_stab_1
 	rho_stab_2
 	kappa_debt
-	rho_tfp
+	rho_lambdaN
 	rho_tp
 	rho_ustp
 	beta1_tp
@@ -1080,13 +1080,14 @@ pi_ss_au = 0.625;
 pi_ss_us = 0.5;
 lambda_dom = 0.399;
 omega_pQ = 0.46;
-alpha_k = 0.45;   // gross BGP capital-share anchor (inconsistent with CES alpha_nm=0.35; disclosed, not unified)
+alpha_k = 0.45;   // gross BGP capital share; now used ONLY in the gamma_ulc/gamma_uck VA-price-passthrough comments (NO longer in g_prod/dln_prod after the 2026-06-25 Harrod-neutral unification). Differs from CES alpha_nm=0.35 (disclosed).
 // === balanced-growth trend rates (%/quarter) ============================================
-// Master Harrod-neutral g_y = g_tfp/(1-alpha_k) + g_pop. All real-aggregate LR drifts pinned to g_y
-// (balanced growth) so exports/imports/investment grow in line with potential -> stationary external sector.
-g_tfp  = 0.22;
+// Master Harrod-neutral g_y = g_lambdaN + g_pop. lambdaN = labour-augmenting (Harrod-neutral) technology, so
+// labour productivity grows at g_lambdaN (NOT g_lambdaN/(1-alpha): that Hicks conversion was retired 2026-06-25,
+// consistent with the labour-augmenting CES and the dln_prod fix). All real-aggregate LR drifts pinned to g_y.
+g_lambdaN  = 0.40;   // labour-augmenting (Harrod-neutral) tech growth = labour productivity growth (was the Hicks-residual 0.22; rescaled so g_prod stays 0.40)
 g_pop  = 0.35;
-g_prod = g_tfp/(1-alpha_k);   // = 0.40
+g_prod = g_lambdaN;          // = 0.40  (labour productivity = Harrod-neutral rate)
 g_y    = g_prod + g_pop;      // = 0.75
 g_c  = g_y;     // consumption drift = BGP
 g_ib = g_y;     // business investment drift = BGP
@@ -1096,7 +1097,7 @@ g_x  = g_y;     // export-blend drift = BGP
 g_m  = g_y;     // imports drift = BGP
 g_g  = g_y;     // govt consumption+investment drift = BGP
 // ========================================================================================
-rho_tfp = 0.95;
+rho_lambdaN = 0.95;
 rho_pcom = 0.3839;  // commodity-price persistence (estimated jointly with the China leg)
 b_us_pcom = 0.2895; // US-activity leg (insig, controlled for China)
 b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
@@ -1134,12 +1135,12 @@ b4_ib = -0.03;
 kappa_wacc = 0.038;
 delta_k = 0.0134;
 // lambda_kacc: capital-stock ACCELERATOR (PEER-A Tobin's-Q style; ADOPTED 2026-06-25). Adds
-//   +lambda_kacc*((ln_N_eff+ln_tfp)-ln_K_nm)(-1) to the non-mining business-investment ECM = a
+//   +lambda_kacc*((ln_N_eff+ln_lambdaN)-ln_K_nm)(-1) to the non-mining business-investment ECM = a
 //   stock-disequilibrium feedback (capital below CES-desired k*=1 -> invest more) = the PEER-A `a4*(q-1)`
 //   Tobin's-Q channel that the FR-BDF/ECB-BASE flow-target (and AUSPAC pre-2026-06-25) structurally LACK
 //   (FR-BDF documents its own ~40yr BGP convergence as the consequence). Keyed off the EXOGENOUS desired
 //   capital => gap=0 at SS (SS-neutral) AND desired excludes actual K => NO capital->output->target
-//   self-reinforcement => TFP->GDP stays 1:1 (threads the needle the 2026-06-23 k*=0 fix couldn't).
+//   self-reinforcement => lambdaN->GDP stays 1:1 (threads the needle the 2026-06-23 k*=0 fix couldn't).
 //   =0.05 CALIBRATED: AU data weakly identifies the speed (capital-gap coef right-signed but imprecise/
 //   insignificant; estimate_capital_accelerator{,_v2}.m) so a small value -> ~5yr capital half-life (was ~7).
 lambda_kacc = 0.05;
@@ -1540,7 +1541,7 @@ varexo
 	eps_q_us
 	eps_wdr
 	eps_s
-	eps_tfp_LR
+	eps_lambdaN_LR
 	eps_gprod
 	eps_tp
 	eps_var_c
@@ -1602,7 +1603,7 @@ var(log_deflator = LT_M) ln_m_level;
 // ===== supply/VA/GDP/exports/govt TRENDING closure =====
 var ln_QN_g_target;
 var ln_QN_nm_cyc;
-var ln_Leff_cyc;   // FR-BDF: de-drifted EXOGENOUS effective-labour deviation (population + labour-aug TFP), the trend-output anchor for the business-investment FOC target
+var ln_Leff_cyc;   // FR-BDF: de-drifted EXOGENOUS effective-labour deviation (population + labour-aug lambdaN), the trend-output anchor for the business-investment FOC target
 var ln_QN_cyc;
 var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm
@@ -1824,15 +1825,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// POPULATION-DOUBLE-COUNT FIX (2026-06-24): n_hat is the target for the CYCLICAL employment ln_n_level_nm, which
 	// feeds the cyclical aggregate ln_n_level used in u_gap=-ln_n_level and ln_N=ln_N_star(trend)+ln_n_level(cycle).
 	// For that split to be coherent ln_n_level must be a mean-zero GAP -> n_hat must be a cyclical deviation, NOT carry
-	// the labour-SUPPLY level. The prior (ln_Leff_cyc - ln_tfp)=population LEVEL term leaked the population trend into the
+	// the labour-SUPPLY level. The prior (ln_Leff_cyc - ln_lambdaN)=population LEVEL term leaked the population trend into the
 	// cyclical block: a permanent +1% population gave n_hat->+1 -> ln_n_level_nm->+1.6 (PAC n_hat-loading amplifies) ->
 	// ln_n_level->+1.1, so (a) ln_N double-counted (ln_N_star+1.0 AND ln_n_level+1.1 = +2.1) and (b) u_gap spuriously
 	// read -0.74 (not normalised by the LF trend) -> permanent Taylor rate +0.48, even with the output gap closed
 	// (Okun violated). The population/labour-supply trend is ALREADY carried by ln_N_star (= cumulative dln_pop_bar);
 	// the cyclical n_hat must not double it. Dropping the level term -> n_hat is purely cyclical (->0 in the LR; SR
 	// employment response stays via the b5_n*yhat_nm accelerator + the PAC in ln_n_level_nm). The term was identically 0
-	// for every non-population shock (TFP: ln_Leff_cyc-ln_tfp=0; all others: dln_pop_bar=0) -> BIT-IDENTICAL except
-	// eps_pop_bar. (Supersedes the 2026-06-23 tfp-netting form, which netted ln_tfp but still carried the population level.)
+	// for every non-population shock (lambdaN: ln_Leff_cyc-ln_lambdaN=0; all others: dln_pop_bar=0) -> BIT-IDENTICAL except
+	// eps_pop_bar. (Supersedes the 2026-06-23 lambdaN-netting form, which netted ln_lambdaN but still carried the population level.)
 	n_hat =  rho_n_aux*n_hat(-1)+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;
 
 	// === non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
@@ -1868,7 +1869,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// PAC restriction rejected on ex-mining series -> ECM speeds retained; SR driver = yhat_nm
 	[blockname='',name='ln_ib_level_nm']
-	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_tfp(-1))-ln_K_nm(-1))+eps_ib_nm;
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_lambdaN(-1))-ln_K_nm(-1))+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
 @#if REGIME == 1
@@ -2016,7 +2017,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='cf_ibm_gap']
 	cf_ibm_gap = (1 - s_rent_m) * pcom_gap;
 	[blockname='',name='ib_m_hat']
-	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100) + ln_Leff_cyc;   // MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): + ln_Leff_cyc = desired mining capital scales with the effective labour-supply input, so capital DEEPENS with pop/NAIRU/participation/hours/tfp -> K/L constant (was capital commodity-only -> K/L fell). ln_Leff_cyc=0 ex-supply-shock => commodity/monetary IRF BIT-IDENTICAL.
+	ib_m_hat = theta_ibm_cf * (cf_ibm_gap / 100) - sigma_ibm * (i_gap / 100) + ln_Leff_cyc;   // MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): + ln_Leff_cyc = desired mining capital scales with the effective labour-supply input, so capital DEEPENS with pop/NAIRU/participation/hours/lambdaN -> K/L constant (was capital commodity-only -> K/L fell). ln_Leff_cyc=0 ex-supply-shock => commodity/monetary IRF BIT-IDENTICAL.
 	[blockname='',name='dln_ib_m']
 	dln_ib_m = b0_ibm * (ib_m_hat(-1) - ln_ib_m_cyc(-1)) + b1_ibm * dln_ib_m(-1) + b3_ibm * (dln_pcom / 100) + eps_ib_m;   // EC reads the de-drifted companion so the trending level doesn't blow the EC
 	[blockname='',name='ln_ib_m_level']
@@ -2036,39 +2037,39 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// kappa_qk_m<1 = decreasing returns to reproducible mining capital; effective-labour-supply leg = SS-invariant.
 	[blockname='',name='dln_y_star_m']
 	// dep_m = optional resource-depletion wedge (default 0). Distributed time-to-build Sum_j=4..16 w_ttbJ*dln_k_m(-j), Sum w=1.
-	// PEER-B-ARCH: dln_tfp moved OUT of the kappa_qk_m bracket -> mining TFP passes at +1 (was attenuated to kappa_qk_m=0.51). kappa_qk_m is decreasing-returns to mining CAPITAL, not productivity.
-	// POPULATION-SCALE FIX (2026-06-24): the productivity leg is EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_tfp), not just
-	// efficiency (dln_tfp). Mining's trend g_qm=g_y=g_prod+g_pop ALREADY grows with population at full weight, but the
-	// population DEVIATION (eps_pop_bar) was not passed through (mining keyed off capital+tfp only) -> mining potential was
+	// PEER-B-ARCH: dln_lambdaN moved OUT of the kappa_qk_m bracket -> mining lambdaN passes at +1 (was attenuated to kappa_qk_m=0.51). kappa_qk_m is decreasing-returns to mining CAPITAL, not productivity.
+	// POPULATION-SCALE FIX (2026-06-24): the productivity leg is EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_lambdaN), not just
+	// efficiency (dln_lambdaN). Mining's trend g_qm=g_y=g_prod+g_pop ALREADY grows with population at full weight, but the
+	// population DEVIATION (eps_pop_bar) was not passed through (mining keyed off capital+lambdaN only) -> mining potential was
 	// INERT to a permanent population change (+0.0 vs the g_pop-consistent +1.0). +dln_pop_bar restores the balanced-growth
 	// scaling (PEER-B: industry labour grows with working-age population). dln_pop_bar==0 ex-population => BIT-IDENTICAL.
 	dln_y_star_m   = g_qm + kappa_qk_m * (w_ttb4*dln_k_m(-4) + w_ttb5*dln_k_m(-5) + w_ttb6*dln_k_m(-6)
 	               + w_ttb7*dln_k_m(-7) + w_ttb8*dln_k_m(-8) + w_ttb9*dln_k_m(-9) + w_ttb10*dln_k_m(-10)
 	               + w_ttb11*dln_k_m(-11) + w_ttb12*dln_k_m(-12) + w_ttb13*dln_k_m(-13) + w_ttb14*dln_k_m(-14)
-	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + (1 - kappa_qk_m) * (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star) - dep_m;   // BGP: +g_y. MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): proper CRS -> effective-labour leg at the LABOUR SHARE (1-kappa_qk_m)=0.49, not 1 (was over-weighted, which scaled output +1 with NO capital deepening). Now capital (kappa_qk_m, deepens via ib_m_hat+ln_Leff_cyc) + labour (1-kappa_qk_m) both +1 -> output +1, K/L constant. Pairs with ln_QN_m.
+	               + w_ttb15*dln_k_m(-15) + w_ttb16*dln_k_m(-16)) + (1 - kappa_qk_m) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) - dep_m;   // BGP: +g_y. MINING-BALANCED-GROWTH (#2 Config A, 2026-06-24): proper CRS -> effective-labour leg at the LABOUR SHARE (1-kappa_qk_m)=0.49, not 1 (was over-weighted, which scaled output +1 with NO capital deepening). Now capital (kappa_qk_m, deepens via ib_m_hat+ln_Leff_cyc) + labour (1-kappa_qk_m) both +1 -> output +1, K/L constant. Pairs with ln_QN_m.
 	// non-mining-MARKET potential uses its OWN capital + share. dln_k_nm strips mining capital out of
 	// aggregate dln_k at the investment-FLOW weight w_ib_m (not the stock weight w_k_m).
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	// TFP-FIX (2026-06-23): labour input = EXOGENOUS population trend dln_pop_bar, NOT the output-inverted employment
+	// lambdaN-FIX (2026-06-23): labour input = EXOGENOUS population trend dln_pop_bar, NOT the output-inverted employment
 	// trend (dln_n_star_bar - Delta yhat_nonfarm). The two are algebraically identical EXCEPT dln_n_star_bar embeds
-	// -dln_tfp/(1-alpha_k) (productivity backed out of OUTPUT); feeding that into the potential CES made a TFP rise
-	// SHRINK the labour input -> potential responded WRONG-SIGNED (-0.27, should be +1). dln_tfp==0 for every non-TFP
-	// shock, so this is BIT-IDENTICAL except eps_tfp_LR, which it corrects to +1. (dln_n_star_bar stays the trend
+	// -dln_lambdaN/(1-alpha_k) (productivity backed out of OUTPUT); feeding that into the potential CES made a lambdaN rise
+	// SHRINK the labour input -> potential responded WRONG-SIGNED (-0.27, should be +1). dln_lambdaN==0 for every non-lambdaN
+	// shock, so this is BIT-IDENTICAL except eps_lambdaN_LR, which it corrects to +1. (dln_n_star_bar stays the trend
 	// EMPLOYMENT object for the labour block ln_N_star, where the output-inversion is correct.)
 	// OVERSHOOT-FIX (2026-06-23): NO cyclical-capital term (dropped alpha_nm*dln_k_nm). dln_k_nm is the ACTUAL,
-	// cyclical-investment-driven capital; feeding it into potential let a TFP-induced investment boom deepen
+	// cyclical-investment-driven capital; feeding it into potential let a lambdaN-induced investment boom deepen
 	// capital and amplify potential to 1/(1-alpha)=1.54 (Solow), an OVERSHOOT for a gap-model trend. Potential
-	// capital is now the deterministic trend (ln_pot_trend, used in the level form ln_QN_nm), so TFP -> potential = +1
+	// capital is now the deterministic trend (ln_pot_trend, used in the level form ln_QN_nm), so lambdaN -> potential = +1
 	// EXACTLY. Makes potential cleanly supply-side (invariant to cyclical investment). Deterministic g_y capital growth
 	// stays in g_qnm. (Cyclical capital still drives ACTUAL output via the gap, not potential.)
-	// PEER-B-ARCH (2026-06-23): LABOUR-AUGMENTING TFP + ACTUAL capital. dln_tfp augments effective labour: (1-alpha_nm)*(dln_pop_bar+dln_tfp),
-	// NOT a Hicks-additive +dln_tfp. With ACTUAL capital (alpha_nm*dln_k_nm restored) labour-augmenting TFP -> output 1:1 in the LR (BGP Y prop A*N),
+	// PEER-B-ARCH (2026-06-23): LABOUR-AUGMENTING lambdaN + ACTUAL capital. dln_lambdaN augments effective labour: (1-alpha_nm)*(dln_pop_bar+dln_lambdaN),
+	// NOT a Hicks-additive +dln_lambdaN. With ACTUAL capital (alpha_nm*dln_k_nm restored) labour-augmenting lambdaN -> output 1:1 in the LR (BGP Y prop A*N),
 	// whereas Hicks+capital-deepening -> 1/(1-alpha)=1.54 (the overshoot). Keeps capital channel in potential for other shocks (un-does the frozen-trend side-effect on the monetary gap). PEER-B file 8: gva_trend uses actual capital x trend utilisation + labour-aug lambdaN.
-	// PEER-B-ARCH: LABOUR-AUGMENTING TFP + ACTUAL capital (alpha_nm*dln_k_nm). Labour-aug -> output 1:1 in the LR IF capital
+	// PEER-B-ARCH: LABOUR-AUGMENTING lambdaN + ACTUAL capital (alpha_nm*dln_k_nm). Labour-aug -> output 1:1 in the LR IF capital
 	// restores K/Y; residual overshoot (~1.07) = capital over-accumulating (under investigation). Keeps the capital channel in potential (monetary gap = B1 -0.49).
-	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star) + kappa_xq * (dln_wdr - g_world);   // +kappa_xq export-capacity. NAIRU-IN-LABOUR-SUPPLY (2026-06-24): NAIRU now enters the labour input as (1-alpha_nm)*dln_emprate (the (1-u*) leg), REPLACING the additive -kappa_unm*Delta(u_star_gap)/100 shifter -> the CES gives the same labour-share impact PLUS capital deepening (1:1 LR) PLUS the employment response (kappa_unm now unused). Pairs with ln_QN_nm via ln_N_eff.
+	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) + kappa_xq * (dln_wdr - g_world);   // +kappa_xq export-capacity. NAIRU-IN-LABOUR-SUPPLY (2026-06-24): NAIRU now enters the labour input as (1-alpha_nm)*dln_emprate (the (1-u*) leg), REPLACING the additive -kappa_unm*Delta(u_star_gap)/100 shifter -> the CES gives the same labour-share impact PLUS capital deepening (1:1 LR) PLUS the employment response (kappa_unm now unused). Pairs with ln_QN_nm via ln_N_eff.
 	[blockname='',name='dln_y_star_nmk']
 	// govt OWN-PRODUCTION leg (theta_g_nmk): raises non-market ACTUAL and POTENTIAL VA one-for-one, no gap.
 	// + nmk_trend = care-economy trend leaf. + kappa_qk_g*dln_k_g(-1) = public-capital -> public-services capacity (SS=0).
@@ -2080,7 +2081,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// theta_g_nmk*(dln_g-g_g) MOVED to the demand aggregate (dln_Q_nmk_dem). The aggregate-potential drag coefficient
 	// absorbs theta_g_nmk's share: (1-theta_g_nmk-kappa_qk_g) -> (1-kappa_qk_g), which PRESERVES the g_y trend exactly
 	// (the theta_g_nmk*g_y trend formerly from ln_G is recovered by the larger drag on ln_pot_trend) AND preserves
-	// TFP-neutrality (~1:1; capacity tracks the economy via the drag + public capital). SS growth = g_y unchanged.
+	// lambdaN-neutrality (~1:1; capacity tracks the economy via the drag + public capital). SS growth = g_y unchanged.
 	dln_y_star_nmk = g_y + kappa_qk_g * dln_k_g(-1) + (1 - kappa_qk_g) * (dln_y_star(-1) - g_y) + nmk_trend + eps_y_nmk;
 	// public-capital PIM + reporting leaf. Driver = govt-investment flow (dln_ig); ln_K_g feeds nothing live.
 	[blockname='',name='dln_k_g']
@@ -2097,7 +2098,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// w_gi*n_ib (NEW: tax-financed too). Private demand legs (n_c consumption, n_x exports) are NOT netted (private income).
 	ln_QN_g = ln_QN_g(-1) + w_gc * w_nm_g * (dln_g - g_g) + w_gi * n_ib * (dln_ig - g_g);
 	[blockname='',name='dln_y_star_dw']
-	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * (dln_pop_bar + dln_tfp + dln_emprate + dln_lfp_star + dln_h_star);   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND leg. LAND-PRDY/POPULATION/NAIRU (2026-06-23/24): the (1-kappa_qh) housing-land share grows with EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_tfp + (1-u*) margin dln_emprate), per PEER-B ("the SUPPLY of housing land FF grows with working-age POPULATION, the EFFICIENCY lambda with labour efficiency") -> dwellings -> 1:1 under a productivity, population, OR NAIRU gain. dln_pop_bar==dln_tfp==dln_emprate==0 ex-shock => BIT-IDENTICAL. pairs with ln_QN_dw via ln_Leff_cyc.
+	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star);   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND leg. LAND-PRDY/POPULATION/NAIRU (2026-06-23/24): the (1-kappa_qh) housing-land share grows with EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_lambdaN + (1-u*) margin dln_emprate), per PEER-B ("the SUPPLY of housing land FF grows with working-age POPULATION, the EFFICIENCY lambda with labour efficiency") -> dwellings -> 1:1 under a productivity, population, OR NAIRU gain. dln_pop_bar==dln_lambdaN==dln_emprate==0 ex-shock => BIT-IDENTICAL. pairs with ln_QN_dw via ln_Leff_cyc.
 	// mining VA (reporting) = mining potential + utilisation gap
 	[blockname='',name='ln_Q_m']
 	ln_Q_m = ln_QN_m + q_m_gap;
@@ -2106,11 +2107,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// thin output-derived mining employment (NO PAC) + the build-phase investment-rate accelerator
 	// a3_nem*(dln_ib_m-dln_k_m). Backward leaf => no forward jumper. Feeds ln_n_level at share_n_m => NOT IRF-neutral.
 	[blockname='',name='ln_N_m']
-	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_tfp from the output-growth driver so a labour-augmenting
+	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_lambdaN from the output-growth driver so a labour-augmenting
 	// productivity gain raises mining VA, NOT headcount (balanced growth / PEER-B; symmetric with the nm-market n_hat
-	// fix). Mining potential loads ln_tfp at +1 [ln_QN_m], so netting dln_tfp at +1 leaves ln_N_m INVARIANT to a
-	// pure TFP gain. dln_tfp==0 for non-TFP shocks => BIT-IDENTICAL; SS(dln_tfp)=0 => BGP/g_qm unchanged.
-	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m - g_qm - dln_tfp - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star) + a3_nem * (dln_ib_m - dln_k_m);   // net the full labour-SUPPLY trend (tfp + pop + (1-u*) via dln_emprate) so this CYCLICAL leaf -> 0 for a TFP/pop/NAIRU trend shock (trend headcount is in ln_N_star); bit-identical ex-shock
+	// fix). Mining potential loads ln_lambdaN at +1 [ln_QN_m], so netting dln_lambdaN at +1 leaves ln_N_m INVARIANT to a
+	// pure lambdaN gain. dln_lambdaN==0 for non-lambdaN shocks => BIT-IDENTICAL; SS(dln_lambdaN)=0 => BGP/g_qm unchanged.
+	ln_N_m = ln_N_m(-1) + n_q_m * (dln_Q_m - g_qm - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star) + a3_nem * (dln_ib_m - dln_k_m);   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) so this CYCLICAL leaf -> 0 for a lambdaN/pop/NAIRU trend shock (trend headcount is in ln_N_star); bit-identical ex-shock
 	// mining wage-premium satellite (reporting only; feeds nothing live)
 	[blockname='',name='pi_w_m']
 	pi_w_m = rho_wm * pi_w_m(-1) + (1 - rho_wm) * pi_w + theta_wm * (100 * (dln_ib_m - dln_k_m)) + eps_wm;
@@ -2122,8 +2123,8 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_Q_m = rho_pQm * pi_Q_m(-1) + alpha_pQm * (dln_pcom + e_level - e_level(-1) + eps_tot_perm) + alpha_pQm1 * (dln_pcom(-1) + e_level(-1) - e_level(-2));   // + eps_tot_perm: a permanent ToT shift durably lifts the mining VA deflator
 	[blockname='',name='ln_QN_m']
 	// LEVEL production function (mining capacity): decreasing-returns reproducible capital (time-to-build smoothed)
-	// + effective-labour-supply leg ln_Leff_cyc (= cumulative pop+tfp; POPULATION-SCALE FIX 2026-06-24, was ln_tfp);
-	// rest of the g_qm trend via ln_pot_trend. = int(dln_y_star_m), bit-identical pairing (d/dt ln_Leff_cyc = dln_pop_bar+dln_tfp).
+	// + effective-labour-supply leg ln_Leff_cyc (= cumulative pop+lambdaN; POPULATION-SCALE FIX 2026-06-24, was ln_lambdaN);
+	// rest of the g_qm trend via ln_pot_trend. = int(dln_y_star_m), bit-identical pairing (d/dt ln_Leff_cyc = dln_pop_bar+dln_lambdaN).
 	ln_QN_m   = kappa_qk_m * (w_ttb4*ln_K_m(-4) + w_ttb5*ln_K_m(-5) + w_ttb6*ln_K_m(-6)
 	               + w_ttb7*ln_K_m(-7) + w_ttb8*ln_K_m(-8) + w_ttb9*ln_K_m(-9) + w_ttb10*ln_K_m(-10)
 	               + w_ttb11*ln_K_m(-11) + w_ttb12*ln_K_m(-12) + w_ttb13*ln_K_m(-13) + w_ttb14*ln_K_m(-14)
@@ -2135,13 +2136,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// === CES PRODUCTION FUNCTION (non-mining market), level form ===========================
 	// ln_QN_nm (potential VA) = the genuinely nonlinear CES, intensive/normalized form: ln q = (s/(s-1))*log[
 	// a*k^((s-1)/s) + (1-a) ], k=K/N_eff. Normalized at k*=1 (ln_K_nm-ln_N_eff=0 at SS) so the local capital share
-	// is exactly alpha_nm and the level pins to 0. ln_tfp, export-capacity and trend-NAIRU stay ADDITIVE (not K-L inputs).
+	// is exactly alpha_nm and the level pins to 0. ln_lambdaN, export-capacity and trend-NAIRU stay ADDITIVE (not K-L inputs).
 	// ORDER-1 BIT-IDENTICAL: to first order this log-linearizes to alpha_nm*ln_K_nm + (1-alpha_nm)*ln_N_eff (the prior
 	// share-weighted form); the CES curvature is a pure 2nd-order term, visible only under the nonlinear backward solve.
 	[blockname='',name='ln_K_nm']
 	ln_K_nm  = ln_K_nm(-1)  + dln_k_nm + g_y;                                                  // non-mining-market capital LEVEL (trends g_y)
 	[blockname='',name='ln_N_eff']
-	ln_N_eff = ln_N_eff(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + g_y;       // CES labour INPUT LEVEL = pop x partrate x hours x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation) + dln_h_star (hours). LABOUR-SUPPLY-TRENDS (2026-06-24) -> all four margins move potential. Bit-identical ex-pop/TFP/NAIRU/participation/hours; trends g_y
+	ln_N_eff = ln_N_eff(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + g_y;       // CES labour INPUT LEVEL = pop x partrate x hours x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation) + dln_h_star (hours). LABOUR-SUPPLY-TRENDS (2026-06-24) -> all four margins move potential. Bit-identical ex-pop/lambdaN/NAIRU/participation/hours; trends g_y
 	[blockname='',name='ln_wdr_dd']
 	ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world);                                            // de-drifted world demand (export-capacity CES leg; SS=0)
 	// shared BGP-trend intercept as a LEVEL (= g_y*t), used by the sector level-production functions below so each
@@ -2152,17 +2153,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_nmk_resid']
 	ln_nmk_resid = ln_nmk_resid(-1) + nmk_trend + eps_y_nmk;
 	[blockname='',name='ln_QN_nm']
-	// PEER-B-ARCH: labour-augmenting TFP -> effective labour = (ln_N_eff + ln_tfp); ACTUAL capital ln_K_nm restored (was frozen ln_pot_trend). No separate Hicks +ln_tfp. Labour-aug + actual capital -> TFP 1:1 in LR.
-	ln_QN_nm  = (ln_N_eff + ln_tfp) + (sigma_nm/(sigma_nm - 1)) * log( alpha_nm * exp(((sigma_nm - 1)/sigma_nm) * (ln_K_nm - (ln_N_eff + ln_tfp))) + (1 - alpha_nm) ) + kappa_xq * ln_wdr_dd;   // PEER-B-ARCH: labour-aug effective labour = (ln_N_eff+ln_tfp); ACTUAL capital ln_K_nm. nonlinear CES (intensive, k*=1). NAIRU-IN-LABOUR-SUPPLY (2026-06-24): NAIRU now rides ln_N_eff (which accumulates dln_emprate=(1-u*) growth) INTO the CES; the additive -kappa_unm*u_star_gap/100 shifter is REMOVED (pairs with dln_y_star_nm, bit-identical level<->growth).
+	// PEER-B-ARCH: labour-augmenting lambdaN -> effective labour = (ln_N_eff + ln_lambdaN); ACTUAL capital ln_K_nm restored (was frozen ln_pot_trend). No separate Hicks +ln_lambdaN. Labour-aug + actual capital -> lambdaN 1:1 in LR.
+	ln_QN_nm  = (ln_N_eff + ln_lambdaN) + (sigma_nm/(sigma_nm - 1)) * log( alpha_nm * exp(((sigma_nm - 1)/sigma_nm) * (ln_K_nm - (ln_N_eff + ln_lambdaN))) + (1 - alpha_nm) ) + kappa_xq * ln_wdr_dd;   // PEER-B-ARCH: labour-aug effective labour = (ln_N_eff+ln_lambdaN); ACTUAL capital ln_K_nm. nonlinear CES (intensive, k*=1). NAIRU-IN-LABOUR-SUPPLY (2026-06-24): NAIRU now rides ln_N_eff (which accumulates dln_emprate=(1-u*) growth) INTO the CES; the additive -kappa_unm*u_star_gap/100 shifter is REMOVED (pairs with dln_y_star_nm, bit-identical level<->growth).
 	// The cyclical-gap machinery reads the LINEAR dln_y_star_nm, so the CES nonlinearity is confined to the LEVEL
 	// ln_QN_nm; ln_QN_nm - ln_QN_nm(-1) == dln_y_star_nm to first order (differs only by the 2nd-order curvature wedge).
 	[blockname='',name='ln_QN_nm_cyc']
 	ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm);   // de-drifted (non-mining-mkt capacity trends at g_qnm; SS=0)
 	[blockname='',name='ln_Leff_cyc']
-	// FR-BDF investment-target anchor: de-drifted EXOGENOUS effective-labour deviation = cumulative (population + labour-aug TFP)
+	// FR-BDF investment-target anchor: de-drifted EXOGENOUS effective-labour deviation = cumulative (population + labour-aug lambdaN)
 	// growth. Excludes the capital term (alpha*k*) that makes ln_QN_nm_cyc capital-inclusive. ib_hat keys off THIS (exogenous)
 	// instead of potential, so capital can't chase its own output contribution -> the deepening loop is broken (k*->0). SS=0.
-	ln_Leff_cyc = ln_Leff_cyc(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + dln_tfp;   // effective-labour-supply input anchor = pop x partrate x hours x (1-u*) x tfp: + dln_lfp_star (participation) + dln_h_star (hours) alongside dln_emprate (NAIRU). Moves the investment target ib_hat (capital) + mining/dwellings potential. Bit-identical ex-pop/TFP/NAIRU/participation/hours.
+	ln_Leff_cyc = ln_Leff_cyc(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + dln_lambdaN;   // effective-labour-supply input anchor = pop x partrate x hours x (1-u*) x lambdaN: + dln_lfp_star (participation) + dln_h_star (hours) alongside dln_emprate (NAIRU). Moves the investment target ib_hat (capital) + mining/dwellings potential. Bit-identical ex-pop/lambdaN/NAIRU/participation/hours.
 	[blockname='',name='ln_QN_nmk']
 	// LEVEL production function (non-market): govt own-production + public-capital capacity + the care-economy
 	// residual; rest of the g_y trend via ln_pot_trend. = int(dln_y_star_nmk), bit-identical.
@@ -2182,16 +2183,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
 	[blockname='',name='ln_N_nmk']
 	// trend top-up makes the total trend->employment loading ~1 (Leontief); cyclical loading stays n_q_nmk
-	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_tfp from the output-growth driver so a uniform productivity
+	// EMPLOYMENT-PRDY-NET (2026-06-23): subtract dln_lambdaN from the output-growth driver so a uniform productivity
 	// gain (which lifts non-market VA via the aggregate-potential drag in ln_QN_nmk) does NOT raise public-sector
-	// headcount -- govt workers share the economy-wide labour-efficiency gain (balanced growth / PEER-B). dln_tfp==0
-	// for non-TFP shocks => BIT-IDENTICAL; SS(dln_tfp)=0 => BGP unchanged. (Was the dominant +0.078 of the residual.)
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_tfp - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star) + (1 - n_q_nmk) * nmk_trend;   // net the full labour-SUPPLY trend (tfp + pop + (1-u*) via dln_emprate) -> CYCLICAL public-employment leaf -> 0 for a TFP/pop/NAIRU trend (trend govt headcount is in ln_N_star); bit-identical ex-shock
+	// headcount -- govt workers share the economy-wide labour-efficiency gain (balanced growth / PEER-B). dln_lambdaN==0
+	// for non-lambdaN shocks => BIT-IDENTICAL; SS(dln_lambdaN)=0 => BGP unchanged. (Was the dominant +0.078 of the residual.)
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star) + (1 - n_q_nmk) * nmk_trend;   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) -> CYCLICAL public-employment leaf -> 0 for a lambdaN/pop/NAIRU trend (trend govt headcount is in ln_N_star); bit-identical ex-shock
 	// === AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN) ===
 	// Farm VA = supply potential (GAGU = ln_QN_ag) + the rainfall/weather gap (GRAIN = yhat_ag_gap, acyclical).
 	// w_qn_ag carved from the market weight; yhat_au inherits w_qn_ag*yhat_ag_gap; ln_N_ag wired into ln_N.
 	[blockname='',name='dln_y_star_ag']
-	dln_y_star_ag = g_y + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + dln_tfp + eps_y_ag;   // effective-labour-supply leg = pop + (1-u*) NAIRU margin (dln_emprate) + tfp. POPULATION-SCALE (2026-06-24) + NAIRU-IN-LABOUR-SUPPLY (2026-06-24): farm potential trends g_y=g_prod+g_pop so the pop & NAIRU DEVIATIONS pass through too (were inert). dln_pop_bar==dln_emprate==0 ex-pop/NAIRU => BIT-IDENTICAL. BGP +g_y; accumulates into ln_QN_ag.
+	dln_y_star_ag = g_y + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + dln_lambdaN + eps_y_ag;   // effective-labour-supply leg = pop + (1-u*) NAIRU margin (dln_emprate) + lambdaN. POPULATION-SCALE (2026-06-24) + NAIRU-IN-LABOUR-SUPPLY (2026-06-24): farm potential trends g_y=g_prod+g_pop so the pop & NAIRU DEVIATIONS pass through too (were inert). dln_pop_bar==dln_emprate==0 ex-pop/NAIRU => BIT-IDENTICAL. BGP +g_y; accumulates into ln_QN_ag.
 	[blockname='',name='ln_QN_ag']
 	ln_QN_ag = ln_QN_ag(-1) + dln_y_star_ag;   // ag potential level (GAGU); de-drifted, SS=0
 	[blockname='',name='yhat_ag_gap']
@@ -2201,11 +2202,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_Q_ag']
 	dln_Q_ag = ln_Q_ag - ln_Q_ag(-1);
 	[blockname='',name='ln_N_ag']
-	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y - dln_tfp - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star);   // Leontief farm-employment leaf (mirror ln_N_nmk); net the full labour-SUPPLY trend (tfp + pop + (1-u*) via dln_emprate) so this CYCLICAL leaf -> 0 for a TFP/pop/NAIRU trend (trend farm headcount is in ln_N_star); bit-identical ex-shock
+	ln_N_ag = ln_N_ag(-1) + n_q_ag * (dln_Q_ag - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star);   // Leontief farm-employment leaf (mirror ln_N_nmk); net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) so this CYCLICAL leaf -> 0 for a lambdaN/pop/NAIRU trend (trend farm headcount is in ln_N_star); bit-identical ex-shock
 	[blockname='',name='ln_QN_dw']
 	// LEVEL production function (dwellings / production-of-rent): dwelling-capital capacity (kappa_qh) + the rest of
 	// the g_y trend via ln_pot_trend. = int(dln_y_star_dw), bit-identical.
-	ln_QN_dw  = kappa_qh * ln_K_dw(-1) + (1 - kappa_qh) * (ln_pot_trend + ln_Leff_cyc) + kappa_qh * g_y;   // PEER-B-ARCH: ACTUAL dwelling capital ln_K_dw + land trend. LAND-PRDY/POPULATION (2026-06-23/24): +(1-kappa_qh)*ln_Leff_cyc = housing-land FF+efficiency grows with effective labour SUPPLY (pop+tfp, PEER-B both legs) -> dwellings 0.95 -> 1:1 under a uniform productivity OR population gain. Integral of dln_y_star_dw (+(1-kappa_qh)*(dln_pop_bar+dln_tfp)), bit-identical pairing preserved (d/dt ln_Leff_cyc = dln_pop_bar+dln_tfp). +kappa_qh*g_y absorbs the lag-offset of trending ln_K_dw(-1).
+	ln_QN_dw  = kappa_qh * ln_K_dw(-1) + (1 - kappa_qh) * (ln_pot_trend + ln_Leff_cyc) + kappa_qh * g_y;   // PEER-B-ARCH: ACTUAL dwelling capital ln_K_dw + land trend. LAND-PRDY/POPULATION (2026-06-23/24): +(1-kappa_qh)*ln_Leff_cyc = housing-land FF+efficiency grows with effective labour SUPPLY (pop+lambdaN, PEER-B both legs) -> dwellings 0.95 -> 1:1 under a uniform productivity OR population gain. Integral of dln_y_star_dw (+(1-kappa_qh)*(dln_pop_bar+dln_lambdaN)), bit-identical pairing preserved (d/dt ln_Leff_cyc = dln_pop_bar+dln_lambdaN). +kappa_qh*g_y absorbs the lag-offset of trending ln_K_dw(-1).
 	// === DWELLINGS quasi-industry — Production-of-Rent capacity (report-only) ===
 	// Recursive leaves feeding nothing in the aggregate identities.
 	// [A] dwelling capital accumulator: residential construction (dln_ih PAC) -> dwelling STOCK.
@@ -2344,17 +2345,21 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// aggregate potential growth = VA-weighted sum of the sector potentials.
 	dln_y_star =  w_qn_m * dln_y_star_m + w_qn_nm * dln_y_star_nm + w_qn_nmk * dln_y_star_nmk + w_qn_dw * dln_y_star_dw + w_qn_ag * dln_y_star_ag;   // SS=g_y => aggregate trend preserved
 
-	[blockname='',name='ln_tfp_LR']
-	ln_tfp_LR =  ln_tfp_LR(-1) + eps_tfp_LR + eps_gprod;   // + eps_gprod = GLOBAL-productivity leg (market TFP); 0 unless the composite shock fires -> bit-identical otherwise
+	[blockname='',name='ln_lambdaN_LR']
+	ln_lambdaN_LR =  ln_lambdaN_LR(-1) + eps_lambdaN_LR + eps_gprod;   // + eps_gprod = GLOBAL-productivity leg (market lambdaN); 0 unless the composite shock fires -> bit-identical otherwise
 
-	[blockname='',name='ln_tfp']
-	ln_tfp =  rho_tfp * ln_tfp(-1) + (1 - rho_tfp) * ln_tfp_LR;
+	[blockname='',name='ln_lambdaN']
+	ln_lambdaN =  rho_lambdaN * ln_lambdaN(-1) + (1 - rho_lambdaN) * ln_lambdaN_LR;
 
-	[blockname='',name='dln_tfp']
-	dln_tfp =  ln_tfp - ln_tfp(-1);
+	[blockname='',name='dln_lambdaN']
+	dln_lambdaN =  ln_lambdaN - ln_lambdaN(-1);
 
 	[blockname='',name='dln_prod']
-	dln_prod =  dln_tfp / (1 - alpha_k);
+	// CONSISTENCY FIX (2026-06-25): labour productivity grows 1:1 with the labour-augmenting (Harrod-neutral)
+	// technology lambdaN. Was dln_lambdaN/(1-alpha_k) -- the Cobb-Douglas-HICKS conversion, inconsistent with the
+	// labour-augmenting CES (ln_QN_nm uses ln_N_eff+ln_lambdaN, output 1:1) -> it over-stated the wage/ULC/deflator
+	// response to a lambdaN shock by 1/(1-alpha_k)~1.82x. dln_lambdaN==0 for non-lambdaN shocks => BIT-IDENTICAL.
+	dln_prod =  dln_lambdaN;
 
 	[blockname='',name='dln_ulc']
 	dln_ulc =  pi_w - dln_prod;
@@ -2399,9 +2404,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_n_star_bar']
 	// EMPLOYMENT-TREND FIX (2026-06-23): natural/trend employment = labour SUPPLY (population trend), NOT the
-	// output-inverted "employment implied by output and productivity" (Delta yhat_nonfarm - dln_tfp/(1-alpha_k)).
-	// The old form made trend employment FALL when productivity rose (productivity outpaces output) -> a TFP rise
-	// collapsed reported employment, incoherent with full-employment labour supply. Now a TFP rise leaves trend
+	// output-inverted "employment implied by output and productivity" (Delta yhat_nonfarm - dln_lambdaN/(1-alpha_k)).
+	// The old form made trend employment FALL when productivity rose (productivity outpaces output) -> a lambdaN rise
+	// collapsed reported employment, incoherent with full-employment labour supply. Now a lambdaN rise leaves trend
 	// employment unchanged (supply-pinned); the productivity gain shows up as output/wages. REPORTING-ONLY chain
 	// (ln_N_star -> ln_N -> dln_prod_nf); u_gap/policy run off the SEPARATE cyclical ln_n_level -> ZERO IRF
 	// effect. (Optional refinement: add participation lfp + trend-NAIRU u_star for LF*(1-u*); 2nd-order, deferred.)
@@ -3117,9 +3122,9 @@ steady_state_model;
     // Production function
     dln_k        = 0;         // zero capital growth at SS (gap model)
     dln_y_star   = g_y;       // BGP: potential grows at g_y in ALL regimes
-    dln_tfp      = 0;         // zero TFP growth at SS
-    ln_tfp_LR    = 0;         // TFP residual at baseline (gap model)
-    ln_tfp       = 0;         // smoothed TFP level converges to ln_tfp_LR = 0 at SS
+    dln_lambdaN      = 0;         // zero lambdaN growth at SS
+    ln_lambdaN_LR    = 0;         // lambdaN residual at baseline (gap model)
+    ln_lambdaN       = 0;         // smoothed lambdaN level converges to ln_lambdaN_LR = 0 at SS
 
     // Wage-price spiral
     dln_prod     = 0;         // zero productivity growth at SS
@@ -3765,8 +3770,8 @@ shocks;
     var eps_g;          stderr 0.003;     // govt-CONSUMPTION growth shock -> fraction
     var eps_ig;         stderr 0.006;     // govt-INVESTMENT growth shock (~2x eps_g; calibrated, disclosed)
     var eps_pg;         stderr 0.5;       // (percent class)
-    var eps_tfp_LR;     stderr 0.001;     // permanent TFP level innovation: fraction class
-    var eps_gprod;      stderr 0.01;      // GLOBAL productivity composite: +1% to market TFP (-> nm + mining) + world demand simultaneously (1-std = 1% global). Non-market rides its share (PEER-B: no non-market TFP).
+    var eps_lambdaN_LR;     stderr 0.001;     // permanent lambdaN level innovation: fraction class
+    var eps_gprod;      stderr 0.01;      // GLOBAL productivity composite: +1% to market lambdaN (-> nm + mining) + world demand simultaneously (1-std = 1% global). Non-market rides its share (PEER-B: no non-market lambdaN).
     var eps_pcom;       stderr 6.4933;    // residual world-demand shock (percent; honest A$ ICP residual std)
     var eps_cn;         stderr 2.0853;    // China IP-yoy gap innovation (pp, percent)
     var eps_q_m;        stderr 0.01797;   // mining util-gap residual (FRACTION)
@@ -3848,7 +3853,7 @@ shock_groups(name=ops);
     'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
-    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_tfp_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
+    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
     'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
     'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
 end;

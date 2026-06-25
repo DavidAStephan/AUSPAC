@@ -257,7 +257,7 @@ pricing port.** Section-by-section:
 ### §2 Supply side / potential output → NEW SECTION (mining supply block)
 - Add the thin, no-PAC, **rate-insensitive** mining supply core: commodity/ToT gap `pcom_gap` (AR 0.92)
   → mining-investment ECM (`b0_ibm=0.141`, `sigma_ibm=0` — rate-insensitive) → mining capital (PIM,
-  `delta_k_m=0.0154`) → capacity ratchet `dln_y_star_m = kappa_qk_m·(dln_k_m(-4) + dln_tfp)`
+  `delta_k_m=0.0154`) → capacity ratchet `dln_y_star_m = kappa_qk_m·(dln_k_m(-4) + dln_lambdaN)`
   (`kappa_qk_m=0.51`, decreasing returns the PEER-A way) → mining potential `ln_QN_m`.
 - Utilisation gap `q_m_gap = 0.6274·q_m_gap(-1) + 0.0199·pcom_gap + eps_q_m`.
 - World-price-taker mining deflator `pi_Q_m = dln_pcom` (`alpha_pQm=1, rho_pQm=0`).
