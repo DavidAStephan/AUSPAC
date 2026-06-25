@@ -47,22 +47,18 @@ var
 	b_H
 	b_N
 	b_ROW
-	c_gap
 	c_hat
 	g_hat
 	dln_c
-	dln_c_star
 	dln_c_star_bar
 	dln_g
 	dln_ig
 	ln_IG
 	dln_ib
 	dln_ib_1
-	dln_ib_star
 	dln_ib_star_bar
 	dln_ih
 	dln_ih_1
-	dln_ih_star
 	dln_ih_star_bar
 	dln_k
 	dln_m
@@ -70,7 +66,6 @@ var
 	dln_n_1
 	dln_n_2
 	dln_n_3
-	dln_n_star
 	dln_n_star_bar
 	dln_pcom
 	cn_gap
@@ -112,10 +107,8 @@ var
 	pi_m_ne
 	pi_m_e
 	p_M_ne_level
-	ib_gap
 	ib_hat
 	ibar
-	ih_gap
 	ih_hat
 	ln_C
 	ln_C_star
@@ -174,7 +167,6 @@ var
 	share_ig_nom
 	share_E_sum_nom
 	pcom_gap
-	tot_gap
 	ib_m_hat
 	cf_ibm_gap
 	dln_ib_m
@@ -228,7 +220,6 @@ var
 	ln_x_level
 	dln_x_res
 	dln_x_nonres
-	n_gap
 	n_hat
 	pQ_level
 	pQ_level_nm
@@ -263,7 +254,6 @@ var
 	DSR_gap
 	d2y_gap
 	to_gap
-	iotc_gap
 	wt_H_real_gap
 	tr_H_real_gap
 	prop_H_real_gap
@@ -453,7 +443,6 @@ parameters
 	w_ttb14
 	w_ttb15
 	w_ttb16
-	lambda_toti
 	n_q_m
 	a3_nem
 	n_q_nmk
@@ -777,13 +766,10 @@ parameters
 	rho_L
 	rho_LB_firms
 	rho_c_aux
-	rho_c_star
 	rho_g
 	rho_i_asset
 	rho_ib_aux
-	rho_ib_star
 	rho_ih_aux
-	rho_ih_star
 	rho_lh
 	omega_lh
 	omega_coe
@@ -793,7 +779,6 @@ parameters
 	rho_wnmk
 	theta_wm
 	rho_n_aux
-	rho_n_star
 	rho_pQ_aux
 	rho_pc
 	rho_pcom
@@ -892,7 +877,7 @@ parameters
 	d2y_ss
 	alpha_DSR
 	rho_d2y kappa_d2y_ph kappa_dsr_d2y
-	rho_to a_to_ph a_to_stamp a_to_r a_d2y_to a_otc_to a_otc_ph
+	rho_to a_to_ph a_to_stamp a_to_r a_d2y_to
 	dep2y_ss alpha_dep rho_dep_inc                        // deposit interest-income cash-flow channel (asset-side, nets DSR)
 	rho_BLR
 	rho_MAPI
@@ -1140,15 +1125,12 @@ alpha_tr_tau = -0.40; // higher PAYG tax lowers net transfer income
 alpha_s_rlong = 0.02; // real LONG-rate UIP leg on s_gap (small; lagged, gap-form, SS-neutral)
 rho_u_gap = 0.946;
 beta_w = 0.98;
-rho_n_star = 0.95;
 omega_c = 0.369;
-rho_c_star = 0.95;
 kappa_inc = 1.0;     // unit MPC out of permanent income (FR-BDF target on the differenced pv_yh); reporting-trend only
 beta_c = 0.95;
 alpha_c_r = 0;   // direct real-rate Euler channel OFF (ECB consumption has no direct real-rate term)
 omega_ib = 0.35;
 b4_ib = -0.03;
-rho_ib_star = 0.95;
 kappa_wacc = 0.038;
 delta_k = 0.0134;
 // lambda_kacc: capital-stock ACCELERATOR (PEER-A Tobin's-Q style; ADOPTED 2026-06-25). Adds
@@ -1167,7 +1149,6 @@ b4_ih = 0;
 // Monetary impulse transmits THROUGH house prices (no separate direct user-cost term, would double-count).
 b_ph_ih = 0.0778;  // Tobin-Q (price-to-cost) elasticity of housing investment
 c_eg    = 0.5481;  // adaptive expected-capital-gains loading on dln_ph(-1)
-rho_ih_star = 0.95;
 kappa_mort = 0.048;
 rho_L = 0.9;
 kappa_10 = 0.97;
@@ -1350,7 +1331,6 @@ share_n_nm  = 0.98;     // non-mining-market share of employment (additive carve
 share_n_m   = 0.02;     // mining share of employment
 share_n_ag  = 0.026;    // AGRICULTURE (forestry & fishing) share of TOTAL employment (labour-intensive; > VA share)
 share_n_nmk = 0.31;     // non-market public (O+P+Q) share of TOTAL employment (persons). NOT IRF-neutral: feeds u_gap
-lambda_toti = 0.0;      // ToT income effect on consumption = 0 (channel absent; a persistent gap would drift the level)
 n_q_m       = 0.2414;   // mining employment elasticity to mining VA (reporting-only branch, near-zero IRF)
 a3_nem      = 0.1762;   // mining short-run investment-rate accelerator on Delta log(I/K) (backward leaf)
 n_q_nmk     = 0.2538;   // non-market public (O+P+Q) employment elasticity to non-market VA
@@ -1783,10 +1763,10 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 @#endif
 
 	[blockname='',name='ln_c_level']
-	// SR consumption PAC: b_HtM hand-to-mouth, kappa_c_gn growth-neutrality, pv_r_lh_gap, alpha_c_w wealth, lambda_toti ToT.
+	// SR consumption PAC: b_HtM hand-to-mouth, kappa_c_gn growth-neutrality, pv_r_lh_gap, alpha_c_w wealth.
 	// Growth-neutrality: the forward trend-growth anticipation loads kappa_c_gn on the structural potential-output
 	// growth deviation (dln_y_star-g_y). SS-neutral.
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+lambda_toti*tot_gap+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+eps_c;
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -2029,8 +2009,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// -- commodity-price (terms-of-trade) gap: stationary level-gap accumulator of dln_pcom --
 	[blockname='',name='pcom_gap']
 	pcom_gap = rho_pcomgap * pcom_gap(-1) + dln_pcom;
-	[blockname='',name='tot_gap']
-	tot_gap = pcom_gap;     // mining terms-of-trade proxy (reporting alias)
 
 	// -- mining investment: ECM toward a quasi-rent cash-flow target; tiny domestic-rate channel --
 	// Target reads the cash flow to REPRODUCIBLE capital (s_rent_m = resource rent to the fixed factor).
@@ -2419,16 +2397,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// wage Phillips. kappa_spill = aggregate mining build-phase wage spillover (~0).
 	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) + eps_w;   // NAIRU-IN-LABOUR-SUPPLY (2026-06-24): removed the +kappa_w*(u_star_gap/100) NAIRU leg. It converted the population-relative u_gap into the NAIRU-relative gap (u-u*); now that the NAIRU is in ln_N_star (so u_gap=-ln_n_level IS already u-u*), the slack -kappa_w*pv_u_gap is correct and the separate leg is redundant -> it had injected a PERMANENT inflation wedge (pi_au_gap -0.0069) that fed the real WACC uc_k -> rKB_hat (x60) -> capital over-deepening. Bit-identical ex-eps_ustar (u_star_gap=0). -lambda_rw*rw_gap(-1) wage-norm EC (predetermined, 0 at SS)
 
-	[blockname='',name='dln_n_star']
-	dln_n_star =  rho_n_star * dln_n_star(-1) + (1 - rho_n_star) * dln_n_star_bar;
-
 	[blockname='',name='dln_n_star_bar']
 	// EMPLOYMENT-TREND FIX (2026-06-23): natural/trend employment = labour SUPPLY (population trend), NOT the
 	// output-inverted "employment implied by output and productivity" (Delta yhat_nonfarm - dln_tfp/(1-alpha_k)).
 	// The old form made trend employment FALL when productivity rose (productivity outpaces output) -> a TFP rise
 	// collapsed reported employment, incoherent with full-employment labour supply. Now a TFP rise leaves trend
 	// employment unchanged (supply-pinned); the productivity gain shows up as output/wages. REPORTING-ONLY chain
-	// (ln_N_star -> ln_N -> dln_prod_nf, n_gap); u_gap/policy run off the SEPARATE cyclical ln_n_level -> ZERO IRF
+	// (ln_N_star -> ln_N -> dln_prod_nf); u_gap/policy run off the SEPARATE cyclical ln_n_level -> ZERO IRF
 	// effect. (Optional refinement: add participation lfp + trend-NAIRU u_star for LF*(1-u*); 2nd-order, deferred.)
 	dln_n_star_bar =  dln_pop_bar + dln_emprate + dln_lfp_star - lambda_hyst * sigma_ces * rw_gap;   // trend employment = labour SUPPLY (HEADCOUNT) = pop x partrate x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation, EXTENSIVE). NOT dln_h_star (hours = intensive, no headcount effect). LF*(1-u*) refinement. Bit-identical ex-pop/NAIRU/participation.
 
@@ -2481,9 +2456,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (lfp_gap<0 in a downturn) lowers measured u below the heads-only -100*ln_n_level.
 	u_meas_rep = 100 * (-ln_n_level + lfp_gap);
 
-	[blockname='',name='n_gap']
-	n_gap =  n_gap(-1) + dln_n_star - (dln_n - g_pop);   // de-drift (employment grows at g_pop)
-
 	[blockname='',name='dln_n_1']
 	dln_n_1 =  dln_n(-1);
 
@@ -2492,9 +2464,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_n_3']
 	dln_n_3 =  dln_n_2(-1);
-
-	[blockname='',name='dln_c_star']
-	dln_c_star =  rho_c_star * dln_c_star(-1) + (1 - rho_c_star) * dln_c_star_bar;
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
@@ -2515,12 +2484,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// + tax drag (alpha_PAYG) + debt-service drag (alpha_DSR, Δ form, /100 fraction-vs-pp seam).
 	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * ((DSR_gap - DSR_gap(-1)) / 100) + alpha_dep * ((dep_inc_gap - dep_inc_gap(-1)) / 100);   // +alpha_dep deposit interest-income offset (asset-side; nets the DSR borrower drain)
 
-	[blockname='',name='c_gap']
-	c_gap =  c_gap(-1) + dln_c_star - (dln_c - g_c);   // de-drift (dln_c SS=g_c); reporting-only
-
-	[blockname='',name='dln_ib_star']
-	dln_ib_star =  rho_ib_star * dln_ib_star(-1) + (1 - rho_ib_star) * dln_ib_star_bar;
-
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
 	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ_dom) + alpha_CIT * tau_CIT_gap;   // deflate the non-mining user cost by the ex-mining VA price piQ_dom (not aggregate piQ), so a ToT windfall doesn't spike it
@@ -2532,24 +2495,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_uc_k =  uc_k - uc_k(-1);
 
 	[blockname='',name='dln_ib_star_bar']
-	// Reporting-only (ln_IB/ib_gap feed no dynamics); lambda_hyst=0 keeps only the neutral user-cost term so ln_IB reverts.
+	// Reporting-only (ln_IB feeds no dynamics); lambda_hyst=0 keeps only the neutral user-cost term so ln_IB reverts.
 	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au - sigma_nm * (rKB_hat - rKB_hat(-1));
-
-	[blockname='',name='ib_gap']
-	ib_gap =  ib_gap(-1) + dln_ib_star - (dln_ib - g_ib);   // de-drift (see c_gap)
 
 	[blockname='',name='dln_ib_1']
 	dln_ib_1 =  dln_ib(-1);
 
-	[blockname='',name='dln_ih_star']
-	dln_ih_star =  rho_ih_star * dln_ih_star(-1) + (1 - rho_ih_star) * dln_ih_star_bar;
-
 	[blockname='',name='dln_ih_star_bar']
 	// Reporting-only (ln_IH feeds no dynamics); lambda_hyst=0 keeps only the neutral income term so ln_IH reverts.
 	dln_ih_star_bar =  kappa_ih_inc * (pv_yh - pv_yh(-1)) - lambda_hyst * kappa_mort * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + lambda_hyst * kappa_ph_hyst * ph_gap(-1);
-
-	[blockname='',name='ih_gap']
-	ih_gap =  ih_gap(-1) + dln_ih_star - (dln_ih - g_ih);   // de-drift (see c_gap)
 
 	[blockname='',name='dln_ih_1']
 	dln_ih_1 =  dln_ih(-1);
@@ -3029,13 +2983,8 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// C1 (2026-06-25) HOUSING TURNOVER: transactions rise with house-price MOMENTUM (a_to_ph*dln_ph), fall with the policy
 	// rate (a_to_r, affordability), and FALL with stamp duty (a_to_stamp*tau_stamp_gap = the AU LOCK-IN effect). Mean-reverting
 	// (rho_to<1) -> BK-safe. Unifies the two transaction-cost lines: turnover drives BOTH new mortgage lending (-> d2y_gap via
-	// a_d2y_to) AND OTC (-> iotc_gap). So stamp duty -> lower turnover -> {less OTC, less new debt}, sourced from one drop.
+	// a_d2y_to) AND ownership-transfer costs (OTC). So stamp duty -> lower turnover -> {less OTC, less new debt}, one drop.
 	to_gap = rho_to * to_gap(-1) + a_to_ph * dln_ph(-1) - a_to_stamp * tau_stamp_gap(-1) - a_to_r * (i_gap(-1)/100) + eps_to;
-
-	[blockname='',name='iotc_gap']
-	// OTC = turnover x transaction value: iotc_gap rides on turnover + house prices (the PEER-A iotc=xriotc*idw template
-	// re-pointed onto turnover, C1). Reporting gap (stationary); makes the OTC<->debt unification explicit (both on to_gap).
-	iotc_gap = a_otc_to * to_gap + a_otc_ph * ph_gap;
 
 	[blockname='',name='d2y_gap']
 	// LEVERAGE (Option A + C2 re-architecture): new mortgage debt comes from TRANSACTIONS, so the debt-to-income gap now
@@ -3197,9 +3146,7 @@ steady_state_model;
 
     // Employment PAC
     dln_n          = g_pop;   // BGP (all regimes): employment grows at g_pop
-    dln_n_star     = 0;
     dln_n_star_bar = 0;
-    n_gap          = 0;
     dln_n_1        = g_pop;   // lag-of-dln_n siblings at the employment drift
     dln_n_2        = g_pop;
     dln_n_3        = g_pop;
@@ -3208,9 +3155,7 @@ steady_state_model;
     pv_yh          = 0;       // permanent income PV = 0 at SS (gap model)
     pv_r_lh_gap    = 0;       // real lending rate PV = 0 at SS
     dln_c          = g_c;     // BGP (all regimes): consumption grows at g_c=g_y
-    dln_c_star     = 0;
     dln_c_star_bar = 0;
-    c_gap          = 0;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
     uc_k           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
@@ -3219,16 +3164,12 @@ steady_state_model;
 
     // Business investment PAC
     dln_ib         = g_ib;    // BGP (all regimes): business investment grows at g_ib=g_y
-    dln_ib_star    = 0;
     dln_ib_star_bar = 0;
-    ib_gap         = 0;
     dln_ib_1       = g_ib;   // lag-of-dln_ib at the investment drift
 
     // Household investment PAC
     dln_ih         = g_ih;    // BGP (all regimes): housing investment grows at g_ih=g_y
-    dln_ih_star    = 0;
     dln_ih_star_bar = 0;
-    ih_gap         = 0;
     dln_ih_1       = g_ih;   // lag-of-dln_ih at the housing-investment drift
 
     // Financial block
@@ -3430,7 +3371,6 @@ steady_state_model;
     p_Qg_level     = 0;   // pi_g = pi_ss_au at SS -> zero increment
     pcom_gap       = 0;
     cf_ibm_gap     = 0;    // quasi-rent cash flow to reproducible mining capital
-    tot_gap        = 0;
     ib_m_hat       = 0;
     dln_ib_m       = 0;
     ln_ib_m_level  = 0;
@@ -3512,7 +3452,6 @@ steady_state_model;
     DSR_gap        = 0;    // credit/DSR block
     d2y_gap        = 0;    // debt-to-income (leverage) gap
     to_gap         = 0;    // housing-turnover gap (C1)
-    iotc_gap       = 0;    // OTC gap (turnover-driven, C1)
     dep_inc_gap    = 0;    // deposit interest-income cash-flow gap (asset-side net-saver leg)
     lev_nfc_gap    = 0;    // NFC leverage gap
 
@@ -3599,7 +3538,7 @@ alpha_pc     =  0.0006;  // contemp VA->CPI
 kappa_pi     = -0.0336;  // Phillips slope (insig + wrong-signed)
 lambda_pi    =  0.2588;  // CPI persistence
 a_pQ_w       =  0.4367;  // wage->piQ_hat aux
-alpha_pc_lag =  0;       // dropped (collinear with pi_m_gap)
+alpha_pc_lag =  0;       // dropped (collinear with import-price inflation)
 beta_pc_m    = -0.0042;  // import->CPI passthrough
 b_ECM_pc     =  0.0888;  // ECM speed
 gamma_oil    = 0.0;      // ZEROED (AU OLS insig + wrong-signed); belief aux keeps 0.03
@@ -3715,8 +3654,6 @@ a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); h
 a_to_stamp        = 1.50;    // C1: turnover <- stamp duty (the AU LOCK-IN: higher duty -> fewer transactions). KEY channel; CALIBRATED conservative -- ESTIMATE vs Treasury lock-in elasticity
 a_to_r            = 0.50;    // C1: turnover <- policy rate (affordability; rate up -> fewer buyers)
 a_d2y_to          = 0.10;    // C2: leverage <- turnover (now the SOLE price->leverage route; new lending = turnover x LTV -> debt-flow/stock ~0.1). CALIBRATED (unestimable w/o turnover data)
-a_otc_to          = 1.00;    // C1: OTC <- turnover (OTC = turnover x value); reporting
-a_otc_ph          = 1.00;    // C1: OTC <- house prices (transaction value); reporting
 // Deposit interest-income cash-flow channel (asset-side saver leg): mirrors DSR but loads the deposit rate i_dep,
 // netting the borrower drain (wires i_dep load-bearing).
 dep2y_ss          = 3.1939;  // LR deposit-income slope on i_dep, pp per %/q (= 4x deposit/income)

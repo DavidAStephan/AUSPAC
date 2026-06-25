@@ -2793,7 +2793,6 @@ The reconciliation identity `ln_QN_recon` $\equiv w_{qn,m}\,$`ln_QN_m`$+w_{qn,nm
 | Variable | Description | SS value |
 |----------|-------------|----------|
 | pcom_gap | Commodity/terms-of-trade gap, AR($\rho_{pcomgap}$) accumulator | 0 |
-| tot_gap | Mining terms-of-trade proxy ($\equiv$ `pcom_gap`, reporting alias) | 0 |
 | q_m_gap | Mining utilisation gap (`= rho_qm*q_m_gap(-1) + psi_qm*pcom_gap + eps_q_m`) | 0 |
 | ib_m_hat | Mining-investment ECM target (`= theta_ibm*pcom_gap - sigma_ibm*i_gap`) | 0 |
 | dln_ib_m | Mining business-investment growth (rate-insensitive ECM) | 0 |
@@ -2854,23 +2853,18 @@ that farm weather does not move the labour-market trend (`dln_n_star_bar`/`dln_y
 | pv_u_gap | PV of future unemployment gaps | 0 |
 | pi_w | Wage inflation (quarterly %) | $\pi^{ss}_{au}$ |
 | dln_n | Employment growth | 0 |
-| dln_n_star | Employment-target growth | 0 |
 | dln_n_star_bar | Employment-trend growth | 0 |
-| n_gap | Employment gap | 0 |
 | dln_n_1, dln_n_2, dln_n_3 | Employment lag auxiliaries | 0 |
 
 ### A.8 Demand block (14 variables)
 
 | Variable | Description | SS value |
 |----------|-------------|----------|
-| dln_c, dln_c_star, dln_c_star_bar | Consumption growth, target, trend | 0 |
-| c_gap | Consumption gap | 0 |
+| dln_c, dln_c_star_bar | Consumption growth, trend | 0 |
 | pv_yh | Permanent-income PV | 0 |
-| dln_ib, dln_ib_star, dln_ib_star_bar | Aggregate business-investment growth, target, trend | 0 |
-| ib_gap | Business-investment gap | 0 |
+| dln_ib, dln_ib_star_bar | Aggregate business-investment growth, trend | 0 |
 | dln_ib_1 | Business-investment lag auxiliary | 0 |
-| dln_ih, dln_ih_star, dln_ih_star_bar | Housing-investment growth, target, trend | 0 |
-| ih_gap | Housing-investment gap | 0 |
+| dln_ih, dln_ih_star_bar | Housing-investment growth, trend | 0 |
 | dln_ih_1 | Housing-investment lag auxiliary | 0 |
 
 Aggregate business investment is now a composite of a non-mining clone and the mining leg:
