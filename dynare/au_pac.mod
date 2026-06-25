@@ -167,6 +167,8 @@ var
 	share_ig_nom
 	share_E_sum_nom
 	pcom_gap
+	pcom_bar
+	pcom_level
 	ib_m_hat
 	cf_ibm_gap
 	dln_ib_m
@@ -1603,6 +1605,7 @@ varexo
 	eps_pcm_f
 	eps_e_perm
 	eps_tot_perm
+	eps_pcom_bar
 ;
 
 // === INSULATED BELIEF VAR (REGIME=0 only) ====================
@@ -2031,9 +2034,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// RATCHET for mining potential. NO PAC, NO factor-cost FOC, NO hysteresis. dln_y_star = VA-weighted sum of the
 	// sector growths => ln_QN_recon == ln_QN by construction.
 
-	// -- commodity-price (terms-of-trade) gap: stationary level-gap accumulator of dln_pcom --
+	// === COMMODITY-PRICE TREND + CYCLE (P1 structural refactor, 2026-06-25) ===
+	// Explicit driftless long-run trend LEVEL (pcom_bar, zero real growth, shiftable by a permanent shock) + an
+	// OBSERVED real price LEVEL (pcom_level) that ERROR-CORRECTS to the trend + gap = level - trend. Replaces the
+	// old "pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom" dampened accumulator, which was algebraically already an
+	// EC to a FIXED 0 (Delta pcom_gap = dln_pcom - (1-rho_pcomgap)*pcom_gap(-1)). P1 keeps the trend OFF
+	// (eps_pcom_bar std 0 => pcom_bar==0) and the EC speed = (1-rho_pcomgap), so pcom_gap follows EXACTLY the old law
+	// => BIT-IDENTICAL. P2 wires the permanent shock into pcom_bar AND re-points the real channels (mining/fiscal/
+	// income/FX) from pcom_gap to pcom_level so a permanent ToT reaches them; P3 re-estimates the slow EC speed lambda_pcom.
+	[blockname='',name='pcom_bar']
+	pcom_bar = pcom_bar(-1) + eps_pcom_bar;   // long-run real commodity-price trend LEVEL (driftless RW; SS=0; OFF in P1)
+	[blockname='',name='pcom_level']
+	pcom_level = pcom_level(-1) + dln_pcom - (1 - rho_pcomgap) * (pcom_level(-1) - pcom_bar(-1));   // observed real price; level-EC to the trend at speed (1-rho_pcomgap)
 	[blockname='',name='pcom_gap']
-	pcom_gap = rho_pcomgap * pcom_gap(-1) + dln_pcom;
+	pcom_gap = pcom_level - pcom_bar;   // transitory deviation from trend (== the old dampened accumulator while pcom_bar==0)
 
 	// -- mining investment: ECM toward a quasi-rent cash-flow target; tiny domestic-rate channel --
 	// Target reads the cash flow to REPRODUCIBLE capital (s_rent_m = resource rent to the fixed factor).
@@ -3410,6 +3424,8 @@ steady_state_model;
     gov_debt_res   = 0;
     p_Qg_level     = 0;   // pi_g = pi_ss_au at SS -> zero increment
     pcom_gap       = 0;
+    pcom_bar       = 0;    // commodity trend level (P1: off)
+    pcom_level     = 0;    // observed real commodity price level
     cf_ibm_gap     = 0;    // quasi-rent cash flow to reproducible mining capital
     ib_m_hat       = 0;
     dln_ib_m       = 0;
@@ -3850,6 +3866,7 @@ shocks;
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert)
     var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
     var eps_tot_perm;   stderr 0.50;      // PERMANENT terms-of-trade / commodity relative-price LEVEL innovation (percent). Feeds the price-level channels NOT the real cycle (pcom_gap) -> nominal-share reweighting with a neutral real gap. Placeholder.
+    var eps_pcom_bar;   stderr 0.0;       // P1: commodity TREND-level innovation, OFF (=> pcom_bar==0, bit-identical). P2 turns this on (or routes eps_tot_perm here) so a permanent commodity price reaches the real channels.
 end;
 
 // HYBRID (REGIME=2): real-side PV objects use their frozen-h VAR branch reading LIVE piQ/pi_m (SS!=0) with tiny
@@ -3885,7 +3902,7 @@ end;
 // identification is not). The belief-VAR duplicate shocks (eps_var_*) are left OUT to avoid double-counting.
 shock_groups(name=ops);
     'Monetary'         = eps_i, eps_ibar;
-    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
+    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm, eps_pcom_bar;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
