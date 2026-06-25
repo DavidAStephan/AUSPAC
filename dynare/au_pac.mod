@@ -3704,8 +3704,8 @@ alpha_CIT         = 0.02;
 rho_DSR           = 0.2897;  // DSR-gap persistence given the rate regressor
 d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual debt/income)
 alpha_DSR         = -0.1006; // Delta(DSR_gap)->dln_c, percent-on-pp (insig, right-signed); /100 in dln_c_star_bar
-rho_d2y           = 0.97;    // OPTION-A: debt-to-income (leverage) gap persistence (leverage is very persistent)
-kappa_d2y_ph      = 0.03;    // OPTION-A: leverage response to house prices (~1:1 LR debt-to-income vs prices; CALIBRATED, estimate vs au_household_dsr/rba_e2)
+rho_d2y           = 0.68;    // OPTION-A: leverage-gap persistence. ESTIMATED (estimate_leverage_d2y.m, RBA E2 housing debt/income, Hamilton filter t=10.1). Detrend range 0.68-0.98.
+kappa_d2y_ph      = 0.09;    // OPTION-A: leverage <- house prices. ESTIMATED (Hamilton t=2.0; weak/fragile - insig under HP). LR=0.28 (NOT 1:1; the 1:1 link is in the TREND not the gap)
 kappa_dsr_d2y     = 0.05;    // OPTION-A: DSR response to the leverage gap (1st-order debt-LEVEL -> debt-service; ~SS debt-service rate, CALIBRATED)
 rho_to            = 0.75;    // C1: housing-turnover gap persistence
 a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); hot markets -> more transactions
