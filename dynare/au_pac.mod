@@ -2610,7 +2610,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_level - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // P2 (2026-06-25): real FX reads the OBSERVED commodity price level -> a permanent ToT durably appreciates (Dutch disease; s_gap cointegrates with pcom_bar). Bit-identical for transitory. UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
 @#else
 	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * nfa_gdp(-1) + eps_s;   // clean one-period UIP jumper + real-long UIP gap leg + FX competitiveness stabiliser
 @#endif
@@ -2649,7 +2649,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Whole external block stays REPORT-ONLY (kappa_nfa=0): nfa_gdp permanently shifts under shocks, so loading it on
 	// consumption would break gap-reversion.
 	[blockname='',name='inc_out_gap']
-	inc_out_gap = phi_fo * w_qn_m * (pcom_gap + 100 * q_m_gap);
+	inc_out_gap = phi_fo * w_qn_m * (pcom_level + 100 * q_m_gap);   // P2 (2026-06-25): foreign income outflow reads the OBSERVED price level -> permanent ToT durably lifts foreign dividend outflow. Bit-identical for transitory (pcom_level==pcom_gap).
 	[blockname='',name='nfa_gdp']
 	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary); report-only
 
@@ -2658,10 +2658,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ca_gap = tb_gap - inc_out_gap;
 	// real-GDI-style gap: GDP gap + ToT trading gain - net income outflows.
 	[blockname='',name='gni_gap']
-	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_gap - inc_out_gap;
+	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_level - inc_out_gap;   // P2: GNI trading gain reads the observed price level (permanent + transitory)
 	// RESOURCE-FISCAL satellite: CIT + royalty windfall, pp-of-GDP. Not routed through tau_CIT_gap; reporting.
 	[blockname='',name='rev_res_gap']
-	rev_res_gap = chi_cit_gdp * pcom_gap + chi_roy_gdp * pcom_gap(-1);
+	rev_res_gap = chi_cit_gdp * pcom_level + chi_roy_gdp * pcom_level(-1);   // P2 (2026-06-25): resource royalties/CIT are a FLOW proportional to the observed price LEVEL -> a permanent ToT durably lifts the resource-fiscal flow (gov_debt_res then trends = sovereign-fund accumulation; report-only). Bit-identical for transitory.
 	[blockname='',name='gov_debt_res']
 	gov_debt_res = gov_debt_res(-1) - rev_res_gap;
 
@@ -3075,7 +3075,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// PROPERTY real-income gap = the 3rd income source (dividends + imputed rent + net interest received). AR(1) +
 	// cyclical/housing/rate forcing, SS=0. Feeds consumption via the hand-to-mouth b_HtM_pr. Not in the belief VAR (seam).
 	[blockname='',name='prop_H_real_gap']
-	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + alpha_prop_com * (pcom_gap(-1)/100) + eps_prop;   // +ToT income leg: commodity windfall -> domestic dividends (Option A; pcom_gap in %, /100 -> fraction; SS=0)
+	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + alpha_prop_com * (pcom_level(-1)/100) + eps_prop;   // P2 (2026-06-25): household property income reads the OBSERVED price level -> permanent ToT windfall durably lifts dividends/consumption (channel empirically tiny). Bit-identical for transitory.   // +ToT income leg: commodity windfall -> domestic dividends (Option A; pcom_gap in %, /100 -> fraction; SS=0)
 
 	// FINANCIAL-wealth STOCK gap (equities/super/deposits): revaluation dynamics (alpha_fw_i<0 = financial wealth
 	// FALLS with rates, the wealth channel of monetary policy; dominant at business-cycle frequency) + a small
