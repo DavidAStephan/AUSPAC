@@ -807,7 +807,7 @@ parameters
 	nfa_gdp_ss
 	rho_stab_1
 	rho_stab_2
-	kappa_debt
+	kappa_debt_fiscal
 	rho_lambdaN
 	rho_tp
 	rho_ustp
@@ -1502,7 +1502,7 @@ tau_G_ss = 0.16;
 tau_N_ss = 0.00026;
 rho_stab_1 = 0.1;
 rho_stab_2 = 0.25;
-kappa_debt = 0.05;   // debt-stabilising transfer-rule speed (tau_G error-corrects to debt target w_G_ss)
+kappa_debt_fiscal = 0.05;   // debt-stabilising transfer-rule speed (tau_G error-corrects to debt target w_G_ss). RENAMED 2026-06-28 from kappa_debt to break a name collision with the housing net-equity weight (was silently overridden to 0.3 by the later au_pac.mod assignment; fiscal block is report-only).
 rho_i_asset = 0.983;
 i_F_prem = -0.0037;
 i_H_prem = -0.0007;
@@ -2966,7 +2966,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='tau_G']
 	// Transfers: automatic stabiliser (-0.05*yhat_au) + debt-stabilising rule +kappa_debt*(w_G(-1)-w_G_ss).
 	// Negative feedback (debt rising lowers tau_G -> b_G rises -> w_G recovers); lagged. Reporting-only (feeds nothing live).
-	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au + kappa_debt * (w_G(-1) - w_G_ss);
+	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au + kappa_debt_fiscal * (w_G(-1) - w_G_ss);
 
 	[blockname='',name='b_F']
 	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) * w_F_ss;

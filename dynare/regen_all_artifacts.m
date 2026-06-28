@@ -36,7 +36,7 @@ end
 fclose(fid); fprintf('Wrote paper_irf_peaks.txt\n');
 
 % ---- charts ----
-art_dir = 'paper_artifacts';
+art_dir = '../documentation/paper_artifacts';   % retargeted 2026-06-28: paper now lives under documentation/
 shocks = {'eps_i','100bp monetary tightening',0.25;'eps_q_us','1pp foreign demand',0.01; ...
     'eps_pcom','10% commodity price',10.0;'eps_pQ_nm','1pp cost-push',1.0; ...
     'eps_g','1pp govt spending growth',0.01;'eps_tp','100bp term premium',0.25};   % doctrine-honest scales 2026-06-11
@@ -55,7 +55,7 @@ for s = 1:size(shocks,1)
             if isPercent(panel_vars{v}), ylabel('%/q'); else, ylabel('%'); end
         end
     end
-    sgtitle(sprintf('AU-PAC IRFs — %s (production VAR, post-audit 2026-06-11)',lbl),'FontSize',11);
+    sgtitle(sprintf('AU-PAC IRFs — %s (production VAR, REGIME=0; 2026-06)',lbl),'FontSize',11);
     saveas(fh,fullfile(art_dir,sprintf('irf_%s_v3.png',shock))); close(fh);
     fprintf('  wrote irf_%s_v3.png\n',shock);
 end
