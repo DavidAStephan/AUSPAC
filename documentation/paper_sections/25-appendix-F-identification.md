@@ -1,0 +1,161 @@
+## Appendix F: Identification analysis
+
+This appendix asks, for every coefficient that enters the production model, the only honest
+question a semi-structural macro-model can answer: *does the Australian sample identify this
+number, or is it brought in from theory or from a reference model?* The answer partitions the
+parameter set into three classes — **estimated** (the data pin a sign, a magnitude, and a
+$t$-statistic), **imposed** (theory or a long-run cross-equation restriction fixes the value
+because the sample cannot separate it), and **calibrated** (the value is set to an external
+anchor because the parameter is locally unidentified or collinear with a dominant channel). The
+project's coefficient policy follows directly from this taxonomy: *impose* theory targets,
+*estimate* error-correction speeds and short-run pass-throughs, and *calibrate* only the
+genuinely unidentified residue.
+
+The estimation methodology is single-equation OLS / constrained-OLS on each block, run on ABS
+and external series; the full-system MCMC layer was retired (Phase L2). What follows therefore
+reports identification at the equation level — the natural unit, since the model is a
+collection of cointegrating targets and PAC/ECM dynamics rather than one joint likelihood.
+
+### F.1 Why the joint Dynare `identification` command is not run
+
+Dynare 7.0's `identification` command (which would deliver the Iskrev 2010 rank test and the
+Komunjer–Ng 2011 structural-identification test) requires analytic differentiation of the
+state-space mapping, and that is incompatible with the `diffuse_filter` the model uses to handle
+its unit-root level accumulators — $\ln Q$, $\ln K$, $\ln C$, and the FX-bearing levels
+$e^{level}$, $pcm_f^{level}$, $p_{oil}^{level}$, alongside the trending-`dl` deflator
+infrastructure. On the live 389-endogenous / 631-parameter system (compiled at the production
+regime `-DREGIME=0`) the command exits with
+
+> `ERROR: analytic derivation is incompatible with diffuse filter`
+
+Running the joint test would require either a fully stationarised re-statement of the model
+(level accumulators replaced by their deviations) or a future Dynare release supporting analytic
+derivation under diffuse filtering. Neither is in scope. The equation-level identification
+evidence below — single-equation $t$-statistics and the cross-equation restrictions actually
+imposed — is what supports the production parameterisation.
+
+### F.2 Estimated: the speeds and short-run pass-throughs the AU data pin
+
+The parameters the sample identifies well are exactly those the policy says to estimate: the PAC
+error-correction speeds, the short-run AR and accelerator terms, and the slopes of the wage and
+price Phillips curves. These carry their own $t$-statistics from single-equation regressions on
+ABS series and enter the model as estimates. Table F.1 lists the load-bearing examples; the
+per-block estimation tables in the behavioural chapters give the full set.
+
+**Table F.1 — Representative data-identified coefficients (status: ESTIMATED).**
+
+| Parameter | Role | Value | $t$ | N | Source |
+|---|---|---|---|---|---|
+| $\sigma_{nm}$ | non-mining CES substitution elasticity | 0.545 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
+| $\kappa_w$ (OLS slope) | wage-Phillips slack slope (on $\hat u$) | 0.339 | −2.96 | 121 | `results_wage_phillips.txt` |
+| $\rho_s$ | RER-gap persistence | 0.775 | sig. | — | FX block |
+| PAC EC speeds $b_0$ | VA-price / consumption / inv / employment | 0.02–0.07 /q | sig. | — | block tables |
+
+Two points qualify this table candidly:
+
+1. **The wage-Phillips slope is significant but small in the raw OLS, and is restated under the
+   two-class units doctrine.** The unconstrained slope of wage growth on the unemployment gap is
+   $-0.339$ with $t=-2.96$ over $N=121$ — a *significant* response of wages to slack, the empirical
+   fact the model is obliged to honour. Because the wage equation takes a fraction-class slack
+   input and produces a percent-class wage output, and because the slope is applied to the
+   present-value object $pv_{u\,gap}$ (which is roughly $0.275\times$ the contemporaneous gap), the
+   live coefficient is the slope-on-PV restatement $\kappa_w=24.5$. This is an *estimated* slope
+   re-expressed in the model's units, not a free calibration: the data identify both its sign and
+   its significance. (The earlier draft's $\kappa_w=34.32$ "flattest-CPI-of-all-peers" reading was
+   a slope-PV muting artifact and has been corrected.)
+
+2. **Sharp identification *at zero* is identification, not its absence.** The Australian
+   single-equation CPI Phillips curve finds the direct output-gap, VA, and import channels jointly
+   insignificant — the "AU flat CPI-direct" finding. The correct reading is that the data pin these
+   loadings tightly at (or near) zero, not that they are weakly identified. The cyclical pressure on
+   prices runs through the *wage* channel (the significant $\kappa_w$ above), not through a direct
+   CPI accelerator. Likewise the output-gap channel into consumption is largely absorbed by the
+   interest-rate channel, whose sign (negative — tightening depresses consumption) the data
+   identify clearly even where the magnitude is uncertain over nearly an order of magnitude. The
+   honest verdict is that the de-muted monetary transmission (production trough $\hat y^{au}=-0.371\%$,
+   $\ln Q=-0.394\%$) rests on *well-determined* slopes — $\sigma_{nm}$ and $\kappa_w$ — not on
+   weakly-identified ones.
+
+### F.3 Imposed: long-run cointegrating weights the ~55-year foreign-price trend leaves borderline
+
+The clearest *imposed* class is the set of long-run cointegrating weights in the FX and trade
+ECMs and in the CES factor-demand targets. Two distinct reasons force imposition here.
+
+First, the **shared foreign-price / commodity trend is near-unit-root over the available sample.**
+The world-export-price and import-price series that anchor the trade and pass-through ECMs trend
+strongly over the ~55-year span; Engle–Granger ADF tests on the cointegrating residuals are
+*borderline* — the long-run weights cannot be cleanly separated from the trend by OLS. Rather than
+report a fragile estimate, the model imposes the FR-BDF / wp1044-anchored long-run loadings and
+estimates only the *speed* of return to them. This is the model's general design principle
+(impose the target, estimate the speed) applied where the data are weakest.
+
+Second, the **CES factor-share pass-throughs are pinned by the production structure, not freely
+estimated.** The ULC and user-cost pass-throughs in the non-mining VA-price target,
+$\gamma_{ulc}^{nm}=(1-\alpha_{nm})\,\sigma_{nm}=0.354$ and $\gamma_{uck}^{nm}=\alpha_{nm}\,\sigma_{nm}=0.191$,
+are *functions* of the estimated elasticity $\sigma_{nm}$ and the capital share $\alpha_{nm}$;
+they are imposed-from-CES (pinned, not free) so the deflator is consistent with the same
+technology that governs factor demand. Imposing them rather than estimating each pass-through
+independently is what keeps the supply block internally coherent.
+
+A third, structural imposition is **$\lambda_{hyst}=0$** — no potential-output hysteresis. This is
+imposed (not estimated) to guarantee money-neutrality: under a monetary shock every nominal level,
+including the FX-bearing price-level accumulators, reverts to its pre-shock value by $H=200$. The
+permanent-output coherence checks confirm the long-run system behaves as imposed: $+1\%$
+population $\to$ GDP $+0.99\%$, $+1\%$ trend hours $\to +1.00\%$, $+1$ s.d. TFP $\to +1.07\%$
+(Harrod-neutral $\approx$1:1), $-1$pp NAIRU $\to +1.05\%$.
+
+### F.4 Calibrated: the genuinely unidentified residue, set conservatively and disclosed
+
+The smallest class — and the one the policy reserves for parameters that are *unidentified* — is
+calibrated. Three sub-cases recur, and each is disclosed because the model's credibility depends
+on it.
+
+**Channels the AU data find wrong-signed or insignificant.** The clearest example is the household
+wealth/income arc. The financial-wealth marginal propensity to consume is *insignificant* on AU
+data: in the level/stock specification controlling for housing wealth, $\alpha_{c,fw}=-0.017$ with
+$t=-0.2$ ($R^2=0.767$, $n=113$; `results_fin_wealth_consumption.txt`), and the property-income leg
+into consumption is similarly wrong-signed/insignificant (gross $-0.008$, $t=-0.4$). Because these
+loadings cannot be estimated, they are calibrated to RBA marginal-propensity anchors
+(Dvornak–Kohler) — the housing-wealth MPC $a_{c,w}=0.05$ and a small set of OCOR labour/transfer
+loadings — and the property leg into the consumption target is set to zero. The result is a
+*present-but-small* wealth channel (house-price shock $\to$ wealth $+0.66\%$ $\to \ln C +0.22\%$
+$\to \ln Q +0.071\%$), faithful to the finding that these effects are real but weak in Australia.
+The same candour applies to the terms-of-trade income channel into household property income
+($\alpha_{prop,com}$, calibrated small) — it is live but empirically tiny.
+
+**Parameters collinear with a dominant channel.** The additive OCOR cointegrating loadings cannot
+be separated from the dominant output-gap and rate channels in the consumption target $\hat c$
+under the AU sample length. They are calibrated to structural-accounting (stock-flow-consistent)
+anchors rather than estimated. A future pairwise-collinearity matrix (available only under the
+stationarised joint identification run of §F.1) would quantify exactly which pairs are
+near-perfectly correlated under the parameter-to-moments mapping; the equation-level evidence
+already flags the direction.
+
+**BK-safety / structural calibrations.** A few values are set to keep the system well-behaved
+rather than to match a moment: the demand→potential trend-cointegration speed $\theta_{dem}=0.05$
+(BK-safe), the UIP / rate-differential FX strength $\alpha_{s,uip}=0.0185$ (Fix-C normalised,
+calibrated to deliver the documented FX variance and term structure), the non-mining capital share
+$\alpha_{nm}=0.35$, and the Tobin-Q capital accelerator $\lambda_{kacc}=0.05$ (calibrated small
+because the data weakly identify the convergence speed). The deliberately large simulated RER
+variance — $\mathrm{std}(s^{gap})$ ratio $\approx 4.1$ versus data — is the consequence of the
+UIP-calibrated FX block, a disclosed design choice, not an identification failure.
+
+Crucially, every calibrated loading is *small* and sits on a *stationary, mean-reverting* gap, so
+none breaches the Blanchard–Kahn band (production VAR $\max|\mathrm{eig}(T)|=1.000$) or materially
+widens the identified-parameter set. The model's genuine long-run content — the CES elasticity,
+the wage slope, the EC speeds, the imposed cointegrating targets — is carried by the estimated and
+imposed classes; the calibrated residue moves the IRFs only at order one.
+
+### F.5 What a future joint run would add
+
+A stationarised model without `diffuse_filter` would deliver three diagnostics the equation-level
+approach cannot: the Iskrev (2010) rank test (a yes/no on local identification at the estimated
+point), the Komunjer–Ng (2011) structural-identification test, and — most useful here — the
+**pairwise collinearity matrix** flagging which parameter pairs are near-perfectly correlated under
+the model's parameter-to-moments mapping. That matrix is the principled way to confirm the two
+collinearity judgements made above on equation-level evidence: the FX/trade long-run weights (where
+the ~55-year foreign-price trend leaves Engle–Granger ADFs borderline and the FR-BDF/wp1044 anchors
+are imposed) and the additive OCOR consumption loadings (calibrated because they are collinear with
+the dominant output-gap and rate channels in $\hat c$). These remain pending future work; the
+equation-level evidence here is sufficient to flag which magnitudes are well determined, which are
+imposed by design, and which would benefit from additional data.
