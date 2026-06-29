@@ -52,7 +52,7 @@ if ~isempty(row('u_star_gap')), urate = urate + gp('u_star_gap')*100; end
 fid=fopen('forecast_baseline.txt','w');
 p=@(varargin) fprintf(fid,'%s\n',sprintf(varargin{:}))+fprintf('%s\n',sprintf(varargin{:}));
 p('================= AU-PAC UNCONDITIONAL BASELINE FORECAST =================');
-p('jump-off = last obs (~2023Q2); REGIME=0 (VAR); add-factor decay rho=%.2f; H=%d q.', rho_af, H);
+p('jump-off = latest common quarter (~2024Q4 after the dln_c/dln_ib re-point to measured ABS); REGIME=0 (VAR); add-factor decay rho=%.2f; H=%d q.', rho_af, H);
 p('Anchors: trend GDP %.1f%%, CPI %.1f%%, neutral cash %.2f%%, 10y %.2f%%, NAIRU %.1f%% (all annualised).', ...
    g_y*4, pi_ss*4, i_ss*4, (i_ss+tp_ss)*4, u_ss);
 p('');

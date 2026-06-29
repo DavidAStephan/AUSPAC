@@ -8,6 +8,21 @@ For the full 118-series **estimation** data, see [`DATA_DICTIONARY.md`](DATA_DIC
 [`../dynare/au_pac_model_data_README.md`](../dynare/au_pac_model_data_README.md) documents the original
 FRED layer (now stale/blocked — superseded by this guide for the forecast inputs).
 
+> **STATUS (2026-06-29) — legacy-vs-measured audit of all 10 observables:**
+> - **`dln_c`, `dln_ib`: RE-POINTED ✅** — `prepare_estimation_data.m` now reads the **measured ABS** series
+>   production already uses (consumption = ABS 5206 `A2304081W` col 87; non-dwelling investment =
+>   `nonmining_investment_quarterly_cvm.csv`), *off* the stale FRED `au_consumption` and the SYNTHETIC
+>   0.70×total-GFCF split. Effect: no synthetic/stale data in these two, and the common sample advanced
+>   **2023Q3 → 2024Q4**.
+> - **`pi_w`: STILL SYNTHETIC ⚠ (in production too).** The wage observable is a synthetic ULC proxy
+>   (CPI × employment), and `estimate_wage_phillips.m` reads `pi_w` from `estimation_data.mat` — so the
+>   wage Phillips was *estimated* on it. Fixing it = re-point to ABS 6345 WPI (available to 2026Q1) **and
+>   re-estimate the wage Phillips** (a model change, not a builder-only fix). Not done.
+> - **`pi_au`, `i_10y`: real but legacy FRED** (`AUSCPIALLQINMEI`, `IRLTLT01AUQ156N`); ABS 6401 / RBA F2.1
+>   are current alternatives — modernise-optional, not synthetic.
+> - **`au_ygap`, `us_ygap`, `dy_bar_gap`: constructed filters** (HP/CBO on GDP) — not raw downloads by design.
+> - **`i_au`: real RBA** (cash rate) but carries the ÷4 double-scaling (cash/16); **`us_*`: FRED** (no ABS alt).
+
 ---
 
 ## 1. The ten forecast observables (`varobs`)
