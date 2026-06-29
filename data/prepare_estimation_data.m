@@ -66,12 +66,22 @@ pi_us_raw   = T_base.us_pi;            % already quarterly %
 pi_w_raw    = T_ext.au_pi_w;           % already quarterly % (log-diff of ULC)
 i_10y_raw   = T_ext.au_i10 / 4;        % annualized -> quarterly
 
-% Consumption growth: log-difference
-cons_raw = T_ext.au_consumption;
+% Consumption growth: MEASURED ABS 5206 HH FCE A2304081W (col 87, SA-guarded).
+% Re-pointed 2026-06-29 OFF the stale FRED au_consumption (ended 2023Q3) ONTO the same measured ABS
+% series production estimate_pac_consumption.m uses -> removes stale-proxy data, extends to 2025Q4.
+addpath(fullfile(outdir,'pac_blocks','matlab_io'));   % for load_abs_csv_col
+bk = year(base_dates)*4 + quarter(base_dates);        % quarter key for cross-file alignment
+[yq_c, v_c] = load_abs_csv_col(fullfile(outdir,'abs_rba','abs_5206_vol.csv'), 87);
+cons_raw = nan(nB,1); for ii=1:nB, m=find(yq_c==bk(ii),1); if ~isempty(m), cons_raw(ii)=v_c(m); end; end
 dln_c_raw = [NaN; diff(log(cons_raw))] * 100;  % quarterly %
 
-% Business investment growth: log-difference of non-dwelling GFCF
-gfcf_nd_raw = T_ext.au_gfcf_nondwelling;
+% Business (non-dwelling) investment growth: MEASURED non-mining GFCF CVM.
+% Re-pointed 2026-06-29 OFF the SYNTHETIC 0.70 x total-GFCF split (au_gfcf_nondwelling, ended 2023Q3)
+% ONTO the measured series production estimate_pac_business_inv_nm.m uses (ABS 5204 T64 + 5625 disagg).
+NM = readtable(fullfile(outdir,'nonmining_investment_quarterly_cvm.csv'));
+nmd = NM.date; if ~isdatetime(nmd), nmd = datetime(string(nmd),'InputFormat','yyyy-MM-dd'); end
+nm_k = year(nmd)*4 + quarter(nmd);
+gfcf_nd_raw = nan(nB,1); for ii=1:nB, m=find(nm_k==bk(ii),1); if ~isempty(m), gfcf_nd_raw(ii)=NM.nm_gfcf_cvm_q(m); end; end
 dln_ib_raw = [NaN; diff(log(gfcf_nd_raw))] * 100;  % quarterly %
 
 % --- Phase L1.3: trend GDP growth from Phase L1.2 HP filter ---
