@@ -1132,15 +1132,14 @@ rho_pcom = 0.3839;  // commodity-price persistence (estimated jointly with the C
 b_us_pcom = 0.2895; // US-activity leg (insig, controlled for China)
 b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
 rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
-// Wage Phillips: re-estimated 2026-06-30 on ABS 6345 WPI (private, SA) -- pi_w now a pure wage RATE, off the
-// synthetic ULC. WPI is inertial (own AR(1) rho=0.727) with NO CPI indexation (gamma_w->0, AU real-wage rigidity /
-// anchored expectations; unconstrained gamma_w insignificant-negative). 108 obs 1998-2024.
-lambda_w = 0.727;    // wage own-lag persistence = WPI q/q raw AR(1) rho (reproduces WPI uncond std 0.218 exactly).
-                     // The gap-form constrained OLS returned 0.95 but that is dln_prod-CONTAMINATED (regressand
-                     // pi_w-pibar-dln_prod inherits productivity's persistence) -> it over-amplified wage variance ~10x.
-gamma_w  = 0.0;      // CPI-indexation weight (WPI: insignificant/wrong-signed -> 0; anchored to pibar in LR)
-kappa_w  = 17.0;   // wage-Phillips slack slope (applied to pv_u_gap); calibrated 2026-06-30 within the WPI slope-on-PV
-                   // estimated range to land CPI ~-0.18 p.a. (preserves the model's established monetary transmission);
+// Wage Phillips: re-estimated 2026-06-30 on AENA per employee (Average Earnings, National Accounts = COE/employment)
+// -- a wage RATE (total COE is a wage BILL and cannot be used). Constrained OLS, 126 obs 1993-2024. AENA q/q is
+// NOISY (bonus/redundancy/timing): low persistence (raw AR(1)=0.06, constrained own-lag 0.36), NO CPI indexation
+// (gamma_w wrong-signed -> 0), slack weak (insignificant on u_hat t=-1.6, marginal on pv t=-2.3).
+lambda_w = 0.356;    // wage own-lag persistence (constrained OLS on AENA; raw AENA AR(1) is only ~0.06 -> jumpier wage)
+gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
+kappa_w  = 17.0;   // wage-Phillips slack slope (applied to pv_u_gap); calibrated 2026-06-30 to land CPI ~-0.18 p.a.
+                   // (preserves the model's established monetary transmission);
                    // gamma_w=0 means kappa_w now carries the nominal slack response.
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
@@ -3813,7 +3812,7 @@ shocks;
     var eps_ibar;       stderr 0.01;      // percent-class anchor drift (calibrated)
     var eps_pibar_au;   stderr 0.01;
     var eps_pibar_us;   stderr 0.01;
-    var eps_w;          stderr 0.1397;    // wage Phillips OLS residual (percent)
+    var eps_w;          stderr 0.72;      // wage Phillips OLS residual on AENA per employee (percent; AENA q/q is noisy)
     var eps_ustar;      stderr 0.1;       // trend-NAIRU innovation (pp class, small; calibrated)
     var eps_lfp;        stderr 0.001;     // participation-gap innovation (fraction class; calibrated)
     var eps_h;          stderr 0.005;     // hours-per-worker-gap innovation (fraction class; calibrated)
