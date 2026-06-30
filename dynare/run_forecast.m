@@ -67,7 +67,7 @@ p=@(varargin) fprintf(fid,'%s\n',sprintf(varargin{:}))+fprintf('%s\n',sprintf(va
 hd=@() p('  %-26s | %6s %6s %6s %6s %6s %6s','horizon ->','T+1','T+2','T+4','T+6','T+8','T+12');
 rr=@(lbl,x) p('  %-26s | %6.2f %6.2f %6.2f %6.2f %6.2f %6.2f', lbl, x(2),x(3),x(5),x(7),x(9),x(13));
 p('################## AU-PAC FORECAST ROUND ##################');
-p('jump-off = latest common quarter (T=%d; ~2024Q4 after the 2026-06-29 dln_c/dln_ib re-point to measured ABS); REGIME=0 VAR; add-factor decay=%.2f; fan calibration=%.2f; N=%d.', Tn, rho, CFG.cal_fac, N);
+p('jump-off = latest common quarter (T=%d obs; current vintage via build_dataset.m + refresh_vintage.m); REGIME=0 VAR; add-factor decay=%.2f; fan calibration=%.2f; N=%d.', Tn, rho, CFG.cal_fac, N);
 p('anchors (ann): GDP %.1f%%, CPI %.1f%%, cash %.2f%%, 10y %.2f%%, NAIRU %.1f%%.', g_y*4,pi_ss*4,i_ss*4,(i_ss+tp_ss)*4,u_ss);
 p(''); p('===== (1) UNCONDITIONAL BASELINE (annualised %%) ====='); hd();
 rr('Real GDP growth',GDPg(Yb)); rr('CPI inflation',CPI(Yb)); rr('Wage growth',WAGE(Yb));
