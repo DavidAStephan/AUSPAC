@@ -1132,10 +1132,16 @@ rho_pcom = 0.3839;  // commodity-price persistence (estimated jointly with the C
 b_us_pcom = 0.2895; // US-activity leg (insig, controlled for China)
 b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
 rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
-// Wage Phillips: AU wages near-fully indexed to CPI (gamma_w~0.86), weak lag persistence, substantial slope.
-lambda_w = 0.0872;   // wage own-lag persistence (constrained OLS)
-gamma_w  = 0.8628;   // CPI-indexation weight (constrained OLS)
-kappa_w  = 24.5;   // wage-Phillips slack slope (applied to pv_u_gap)
+// Wage Phillips: re-estimated 2026-06-30 on ABS 6345 WPI (private, SA) -- pi_w now a pure wage RATE, off the
+// synthetic ULC. WPI is inertial (own AR(1) rho=0.727) with NO CPI indexation (gamma_w->0, AU real-wage rigidity /
+// anchored expectations; unconstrained gamma_w insignificant-negative). 108 obs 1998-2024.
+lambda_w = 0.727;    // wage own-lag persistence = WPI q/q raw AR(1) rho (reproduces WPI uncond std 0.218 exactly).
+                     // The gap-form constrained OLS returned 0.95 but that is dln_prod-CONTAMINATED (regressand
+                     // pi_w-pibar-dln_prod inherits productivity's persistence) -> it over-amplified wage variance ~10x.
+gamma_w  = 0.0;      // CPI-indexation weight (WPI: insignificant/wrong-signed -> 0; anchored to pibar in LR)
+kappa_w  = 17.0;   // wage-Phillips slack slope (applied to pv_u_gap); calibrated 2026-06-30 within the WPI slope-on-PV
+                   // estimated range to land CPI ~-0.18 p.a. (preserves the model's established monetary transmission);
+                   // gamma_w=0 means kappa_w now carries the nominal slack response.
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
 // kappa_unm RETIRED 2026-06-24: the NAIRU->potential pass-through is no longer an additive shifter; the NAIRU now

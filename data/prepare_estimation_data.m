@@ -63,14 +63,31 @@ yhat_us_raw = T_base.us_ygap;          % already quarterly %
 pi_us_raw   = T_base.us_pi;            % already quarterly %
 
 % --- From extended dataset ---
-pi_w_raw    = T_ext.au_pi_w;           % already quarterly % (log-diff of ULC)
 i_10y_raw   = T_ext.au_i10 / 4;        % annualized -> quarterly
+
+% --- Wage inflation: MEASURED ABS 6345 Wage Price Index (private sector, SA). ---
+% Re-pointed 2026-06-30 OFF the synthetic ULC (au_pi_w = dlog(CPI x employment); download_extended_data.m).
+% WPI is a pure wage RATE (controls for composition/hours/employment) -- the standard wage-Phillips LHS.
+% PRIVATE (SECTOR=7) is the cyclically-relevant MARKET wage; public wages are administratively set and are
+% handled by the separate public-wage follower satellite (estimate_public_wage.m, pi_w_nmk), so all-sectors
+% would double-count it and dampen the slack slope. COE was rejected on a 2026-06-30 LHS comparison: it is a
+% wage BILL (x employment) -> insignificant slack + NEGATIVE wage-Phillips R^2; WPI gives R^2=+0.33 with a
+% significant slack slope (t=2.7). pi_w = q/q WPI growth (%). NB WPI begins 1997Q3 -> shortens the sample.
+addpath(fullfile(outdir,'pac_blocks','matlab_io'));   % for load_abs_csv_col (used below too)
+bk = year(base_dates)*4 + quarter(base_dates);        % quarter key for cross-file alignment
+WPI = readtable(fullfile(outdir,'abs_6345_wpi_sector_public_private_sa.csv'));
+isP = WPI.SECTOR==7;                                   % 7 = private (2 = public)
+wtp = string(WPI.TIME_PERIOD(isP)); wval = WPI.OBS_VALUE(isP);
+wk = nan(numel(wtp),1);
+for ii=1:numel(wtp), s=char(wtp(ii)); wk(ii)=str2double(s(1:4))*4+str2double(s(7)); end
+[wk,wsi]=sort(wk); wval=wval(wsi);
+wpi_raw = nan(nB,1); for ii=1:nB, m=find(wk==bk(ii),1); if ~isempty(m), wpi_raw(ii)=wval(m); end; end
+pi_w_raw = [NaN; diff(log(wpi_raw))] * 100;            % q/q WPI growth (%)
 
 % Consumption growth: MEASURED ABS 5206 HH FCE A2304081W (col 87, SA-guarded).
 % Re-pointed 2026-06-29 OFF the stale FRED au_consumption (ended 2023Q3) ONTO the same measured ABS
 % series production estimate_pac_consumption.m uses -> removes stale-proxy data, extends to 2025Q4.
-addpath(fullfile(outdir,'pac_blocks','matlab_io'));   % for load_abs_csv_col
-bk = year(base_dates)*4 + quarter(base_dates);        % quarter key for cross-file alignment
+% (addpath + bk quarter-key are defined in the COE block above.)
 [yq_c, v_c] = load_abs_csv_col(fullfile(outdir,'abs_rba','abs_5206_vol.csv'), 87);
 cons_raw = nan(nB,1); for ii=1:nB, m=find(yq_c==bk(ii),1); if ~isempty(m), cons_raw(ii)=v_c(m); end; end
 dln_c_raw = [NaN; diff(log(cons_raw))] * 100;  % quarterly %
