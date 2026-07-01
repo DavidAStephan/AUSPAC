@@ -49,14 +49,18 @@ v1 = ~any(isnan([X1, y1]), 2);
 eps_qm([false; v1]) = R1.e;                 % residuals aligned to t = 2..end
 
 % (2) dln_pcom residual (T2.4 law: rho*lag + b_us*yhat_us + b_cn*cn_gap(-1)) on eps_qm
-[yq_c, cv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+[dcom, vcom] = get_series('GRCPAIAD');                          % A$ RBA i02 commodity index (consolidated CSV)
+yq_c = year(dcom)*4 + quarter(dcom);
+[yq_c, oc] = unique(yq_c); cv = vcom(oc);                      % one obs per quarter (already Q-averaged upstream)
+kc = ~isnan(cv); yq_c = yq_c(kc); cv = cv(kc);
 dpc_all = 100 * diff(log(cv));
 yq_d = yq_c(2:end);
-C = readtable(fullfile(root, 'data', 'fred_china_ip_yoy.csv'));
-cdt = C{:,1}; cval = double(C{:,2});
+[cdt, cval] = get_series('CHNPRINTO01IXPYM');                   % China IP y/y (consolidated CSV)
+cval = double(cval);
 yq_cn_m = year(cdt)*4 + quarter(cdt);
 uq = unique(yq_cn_m);
 cnq = arrayfun(@(q) mean(cval(yq_cn_m == q), 'omitnan'), uq);
+kcn = ~isnan(cnq); uq = uq(kcn); cnq = cnq(kcn);
 [~, gcn] = hp_filter(log(cnq), 1600);
 cn_gap = 100 * gcn;
 

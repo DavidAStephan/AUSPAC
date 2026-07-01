@@ -21,7 +21,13 @@ if nargin < 1 || isempty(outfile)
 end
 root = auspac_root();
 
-[yq_c, cv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+% RBA i02 col-2 A$ commodity index (GRCPAIAD), quarterly mean -- via get_series
+% (single source of truth). get_series returns datetimes; rebuild the year*4+quarter
+% key and drop the NaN-padded quarters so (yq_c, cv) match load_commodity_quarterly.
+[dt_c, cv] = get_series('GRCPAIAD');
+ok_c = ~isnan(cv);
+yq_c = year(dt_c(ok_c))*4 + quarter(dt_c(ok_c));
+cv   = cv(ok_c);
 dpc_all = 100 * diff(log(cv));
 yq_d = yq_c(2:end);
 
@@ -29,11 +35,13 @@ E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
 yus = E.yhat_us(:);
 yq_e = (1994*4+3:1994*4+2+numel(yus))';
 
-C = readtable(fullfile(root, 'data', 'fred_china_ip_yoy.csv'));
-cd_ = C{:,1}; cval = double(C{:,2});
-yq_cn_m = year(cd_)*4 + quarter(cd_);
-uq = unique(yq_cn_m);
-cnq = arrayfun(@(q) mean(cval(yq_cn_m == q), 'omitnan'), uq);
+% China IP yoy index (FRED CHNPRINTO01IXPYM), quarterly mean -- via get_series.
+% get_series already stores the omitnan quarterly mean (byte-identical to the old
+% monthly->quarter block); rebuild the year*4+quarter key and drop NaN-padded quarters.
+[dt_cn, v_cn] = get_series('CHNPRINTO01IXPYM');
+ok_cn = ~isnan(v_cn);
+uq  = year(dt_cn(ok_cn))*4 + quarter(dt_cn(ok_cn));
+cnq = v_cn(ok_cn);
 lncn = log(cnq);                          % yoy index (100 = flat): log ~ yoy growth
 [~, g] = hp_filter(lncn, 1600);
 cn_gap = 100 * g;                         % pp deviation of China IP yoy from trend

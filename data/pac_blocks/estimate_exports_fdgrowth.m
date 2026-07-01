@@ -5,13 +5,14 @@
 clc;
 projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
+addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir,'data','trade_price_data.mat'));
 E = load(fullfile(projectdir,'dynare','estimation_data.mat'));
 M = load(fullfile(projectdir,'dynare','estimation_meta.mat'));
-W = readtable(fullfile(projectdir,'data','fred_OECDNAEXKP01IXOBSAQ.csv'));
+[Wd,Wv] = get_series('OECDNAEXKP01IXOBSAQ');           % was: readtable(...,'fred_OECDNAEXKP01IXOBSAQ.csv')
 qkey=@(d) year(d)*10+ceil(month(d)/3); lag1=@(x)[NaN; x(1:end-1)];
 md=D.vol_dates; T=numel(md); mk=qkey(md); dln_x=D.dln_x; ln_X=log(D.x_vol)*100;
-wk=qkey(datetime(W{:,1})); wln=log(W{:,2})*100;
+wk=qkey(Wd); wln=log(Wv)*100;
 ln_y_world=NaN(T,1); for t=1:T, ix=find(wk==mk(t),1); if ~isempty(ix), ln_y_world(t)=wln(ix); end, end
 dln_y_world=[NaN; diff(ln_y_world)];
 es=M.meta.sample_start; ne=numel(E.yhat_us); ed=es+calquarters(0:ne-1); ek=qkey(ed);

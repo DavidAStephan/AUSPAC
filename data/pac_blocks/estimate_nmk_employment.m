@@ -21,16 +21,24 @@ if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_nmk_employment.matport.txt');
 end
 ABS = fullfile(auspac_root(), 'data', 'abs_rba');
+addpath(fullfile(here, '..'));                 % get_series (single source of truth)
 
 % ---- Non-market VALUE-ADDED (CVM SA $M): O+P+Q, summed ----
-gva = fullfile(ABS, 'abs_5206_industry_gva.xlsx');
-[yq_p, vp] = load_abs_series(gva, 'Data1', {'Public administration and safety', 'Seasonally Adjusted'});
-[yq_e, ve] = load_abs_series(gva, 'Data1', {'Education and training', 'Seasonally Adjusted'});
-[yq_h, vh] = load_abs_series(gva, 'Data1', {'Health care and social assistance', 'Seasonally Adjusted'});
+% Sourced from data/model_data_quarterly.csv via get_series (single source of truth).
+% abs_5206_industry_gva.xlsx Seasonally-Adjusted CVM $M series (validated byte-identical
+% to the load_abs_series header-text match): A2716192A = Public administration & safety (O),
+% A2716193C = Education & training (P), A2716194F = Health care & social assistance (Q).
+[yq_p, vp] = gs_yq('A2716192A');
+[yq_e, ve] = gs_yq('A2716193C');
+[yq_h, vh] = gs_yq('A2716194F');
 [yq_q, vpc, vec, vhc] = align_quarters(yq_p, vp, yq_e, ve, yq_h, vh);
 Qnmk = vpc + vec + vhc;
 
 % ---- Non-market EMPLOYMENT (persons) + hours: O+P+Q, summed per quarter ----
+% NOT migrated to get_series: the consolidated manifest series abs_labo_M19 / abs_labo_M28
+% store only ONE industry's value per quarter (the sdmx_measure reader does not aggregate
+% across the three LABOURACCT_IND=O/P/Q rows), whereas this leg SUMS O+P+Q per quarter via
+% accumarray below. get_series would silently halve the level, so the raw read is kept.
 T = readtable(fullfile(ABS, 'abs_labour_acct_q_nonmarket_OPQ_sa.csv'), 'VariableNamingRule', 'preserve');
 meas = string(T.('MEASURE'));
 yqL  = to_yq(T.('TIME_PERIOD'));
@@ -84,4 +92,14 @@ L{end+1} = '   labour-intensive services) => the eventual ln_n_level carve-out w
 L{end+1} = '   persons share (~0.30), not the scoping doc''s 0.19 (which was sized to the VA share).';
 
 write_results(outfile, L);
+end
+
+function [yq, v] = gs_yq(name)
+%GS_YQ  get_series(name) adapted to the (yq = year*4+quarter, value) contract that
+%   load_abs_series returned, with the same drop of non-finite rows so the quarterly
+%   intersect join (align_quarters) and log() see an identical grid.
+[d, v] = get_series(name);
+yq = year(d)*4 + quarter(d);
+keep = isfinite(v);
+yq = yq(keep); v = v(keep);
 end

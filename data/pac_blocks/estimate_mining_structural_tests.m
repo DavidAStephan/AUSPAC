@@ -17,6 +17,7 @@ function res = estimate_mining_structural_tests(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));                    % data/ dir -> get_series.m (single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_structural_tests.matport.txt');
 end
@@ -72,7 +73,8 @@ kappa_hat = Rb.b(2);
 [yq_mi, miv] = load_macro_csv(fullfile(root, 'data', 'mining_investment_quarterly_cvm.csv'), ...
                               'mining_gfcf_cvm_q');
 lnIbm_all = log(miv);
-[yq_com, comq] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+[cdq_, comq] = get_series('GRCPAIAD');            % single source of truth (was load_commodity_quarterly of rba_i02_commodity.xlsx col 2)
+km_ = ~isnan(comq); yq_com = year(cdq_(km_))*4 + quarter(cdq_(km_)); comq = comq(km_);  % (yq, vals) contract: qavg quarterly index, NaN dropped as coerce/qavg did
 lncom_all = log(comq);
 TE = readtable(fullfile(root, 'data', 'extended_dataset.csv'), 'VariableNamingRule', 'preserve');
 yq_ext = year(TE.('date'))*4 + quarter(TE.('date'));

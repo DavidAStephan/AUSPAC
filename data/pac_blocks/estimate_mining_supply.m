@@ -13,6 +13,7 @@ function res = estimate_mining_supply(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));                     % get_series (consolidated model-data, single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_supply.matport.txt');
 end
@@ -30,8 +31,16 @@ qm_dates = d(keepnz);
 lnQm = log(qmv(keepnz));
 yq_qm = year(qm_dates)*4 + quarter(qm_dates);
 
-% ---- commodity price AUD index (monthly -> quarterly average) ----
-[yq_c, cv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+% ---- commodity price AUD index (RBA i02 A$ index GRCPAIAD, quarterly-averaged) ----
+%     migrated from load_commodity_quarterly(rba_i02_commodity.xlsx) -> get_series (consolidated,
+%     already the monthly->quarterly mean of the A$ index); yq = year*4+quarter for the aligns below.
+%     Drop the NaN-padded quarters (the consolidated CSV carries GRCPAIAD on the full quarterly grid)
+%     so yq_c/cv hold only observed quarters, exactly as the raw quarterly-mean reader returned —
+%     the downstream ismember(...,yq_c) must not latch onto empty commodity quarters.
+[dc, cv] = get_series('GRCPAIAD');
+cvkeep = ~isnan(cv);
+cv   = cv(cvkeep);
+yq_c = year(dc(cvkeep))*4 + quarter(dc(cvkeep));
 
 % align mining VA quarters to commodity quarters
 [tf, loc] = ismember(yq_qm, yq_c);
@@ -68,8 +77,14 @@ kyr = double(C.('year'));
 kk = ~isnan(kmv);
 Kyears = kyr(kk); Kvals = kmv(kk);
 
-[yq_gf, gfv] = load_abs_xlsx_col(fullfile(root, 'data', 'abs_rba', 'abs_5204_gfcf_by_industry.xlsx'), ...
-                                 'Data1', 13);   % Python row[12] (0-based) -> col 13
+% Mining GFCF chain-volume, ABS 5204 Data1 col 13 (Series-ID A3347277V, Python row[12] 0-based).
+% migrated from load_abs_xlsx_col(abs_5204_gfcf_by_industry.xlsx,'Data1',13) -> get_series; drop the
+% NaN-padded quarters to recover the compacted (yq, value) vector the fixed-column reader returned.
+[dgf, gfv] = get_series('A3347277V');
+yq_gf = year(dgf)*4 + quarter(dgf);
+gfkeep = ~isnan(gfv);
+yq_gf = yq_gf(gfkeep);
+gfv   = gfv(gfkeep);
 GFyears = floor((yq_gf - 1) / 4);
 
 yrs = intersect(Kyears, GFyears);

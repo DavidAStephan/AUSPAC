@@ -63,13 +63,11 @@ for ii = 1:numel(years)
     end
 end
 
-% ---------- population: ABS 3101 quarterly ERP (API CSV; rows unsorted) ----------
-TP = readtable(fullfile(root, 'data', 'abs_3101_erp_q.csv'), 'VariableNamingRule', 'preserve');
-tps = string(TP.('TIME_PERIOD'));
-pyr = str2double(extractBefore(tps, 5));
-pqq = str2double(extractAfter(tps, '-Q'));
-[yq_p, ord] = sort(pyr*4 + pqq);
-pop = double(TP.('OBS_VALUE')); pop = pop(ord);
+% ---------- population: ABS 3101 quarterly ERP (get_series consolidated) ----------
+[pdate, pop] = get_series('abs_3101_erp');            % ABS 3101 ERP_Q 1.3.TOT.AUS.Q -> OBS_VALUE
+yq_p = year(pdate)*4 + quarter(pdate);
+pok  = ~isnan(pop);                                   % consolidated grid pads with NaN outside ERP coverage
+[yq_p, ord] = sort(yq_p(pok)); pop = pop(pok); pop = pop(ord);
 
 [tf, loc] = ismember(yq_d, yq_p);
 lnpop = nan(size(yq_d)); lnpop(tf) = log(pop(loc(tf)));

@@ -43,27 +43,20 @@ save(fullfile(here,'trend_series.mat'),'-struct','S');
 fprintf('refresh_vintage: trend_series.dlog_ybar carried to %s (%d obs)\n', datestr(S.dates(end)), numel(S.dlog_ybar));
 
 %% ===== local helpers =====
-function [k,v] = rba_f2_10y(here)
-    L = strsplit(fileread(fullfile(here,'abs_rba','rba_f2_capital_market_yields.csv')), char(10));
-    h = find(contains(L,'FCMYGBAG10D'),1); c = find(strcmp(strtrim(split(L{h},',')),'FCMYGBAG10D'),1);
-    d=[]; x=[];
-    for i=h+1:numel(L)
-        f=split(L{i},','); if numel(f)<c, continue; end
-        try dd=datetime(strtrim(f{1}),'InputFormat','dd-MMM-yyyy','Locale','en_US'); catch, continue; end
-        xx=str2double(f{c}); if isnat(dd)||isnan(xx), continue; end
-        d(end+1,1)=year(dd)*4+quarter(dd); x(end+1,1)=xx; %#ok
-    end
-    uk=unique(d); k=uk; v=arrayfun(@(q) mean(x(d==q),'omitnan'), uk);
+function [k,v] = rba_f2_10y(here) %#ok<INUSD>
+    % au_i10 (new quarters) <- RBA F2 10-yr govt bond, quarterly avg.
+    % Now read from the consolidated model-data CSV (single source of truth) via get_series;
+    % the quarterly averaging was already done by build_model_data.m (rba_f2 reader), so we just
+    % drop padded-NaN quarters and rebuild the year*4+quarter key. (Verified value+key identical
+    % to the old inline daily-average read: max|diff|~5e-15, same 53 quarters.)
+    [d,x] = get_series('FCMYGBAG10D','Q');
+    ok = ~isnan(x); k = year(d(ok))*4 + quarter(d(ok)); v = x(ok);
 end
-function [k,v] = abs6202_emp(here)
-    [~,~,r] = xlsread(fullfile(here,'abs_rba','abs_6202_labour_force.xlsx'),'Data1');
-    col=3;   % A84423043C  Employed total ; Persons ; Seasonally Adjusted (thousands)
-    d=[]; x=[];
-    for i=11:size(r,1)
-        dd=r{i,1}; xx=r{i,col};
-        if ~isnumeric(dd)||isempty(dd), continue; end
-        dt=datetime(dd,'ConvertFrom','excel');
-        if isnumeric(xx)&&~isnan(xx), d(end+1,1)=year(dt)*4+quarter(dt); x(end+1,1)=xx; end %#ok
-    end
-    uk=unique(d); k=uk; v=arrayfun(@(q) mean(x(d==q),'omitnan'), uk);
+function [k,v] = abs6202_emp(here) %#ok<INUSD>
+    % au_employment (new quarters) <- ABS 6202 A84423043C Employed total ; Persons ; SA (thousands),
+    % monthly averaged to quarterly. From the consolidated CSV via get_series (build_model_data.m
+    % absxlsx reader already averaged monthly->Q); drop padded-NaN quarters, rebuild the quarter key.
+    % (Verified value+key identical to the old inline xlsx col-3 read: max|diff|~3e-11, same 193 quarters.)
+    [d,x] = get_series('A84423043C','Q');
+    ok = ~isnan(x); k = year(d(ok))*4 + quarter(d(ok)); v = x(ok);
 end

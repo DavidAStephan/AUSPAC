@@ -21,17 +21,23 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_public_wage.matport.txt');
 end
-root = auspac_root();
+root = auspac_root(); %#ok<NASGU>
+addpath(fullfile(here, '..'));            % get_series.m (single source of truth)
 
-T = readtable(fullfile(root, 'data', 'abs_6345_wpi_sector_public_private_sa.csv'), ...
-              'VariableNamingRule', 'preserve');
-sec = double(T.('SECTOR'));
-tp  = string(T.('TIME_PERIOD'));
-yq  = str2double(extractBefore(tp, 5))*4 + str2double(extractAfter(tp, '-Q'));
-val = double(T.('OBS_VALUE'));
-kP = sec == 2; kM = sec == 7;
-[yq_p, sp] = sort(yq(kP)); vp = val(kP); vp = vp(sp);
-[yq_m, sm] = sort(yq(kM)); vm = val(kM); vm = vm(sm);
+% ABS 6345 WPI by SECTOR (SECTOR 2 = public, 7 = private) via get_series --
+% the consolidated CSVs carry these as abs_6345_wpi_public_sector2 (INDEX
+% THRPEB;SECTOR=2) and abs_6345_wpi_allsectors_sector7 (THRPEB;SECTOR=7).
+% Rebuild the year*4+quarter key from the datetime and drop the union-grid
+% NaN padding to recover the raw quarters, matching the old SDMX read byte-
+% for-byte before the sort/intersect/diff-log below.
+[dP, vpn] = get_series('abs_6345_wpi_public_sector2');
+okP = ~isnan(vpn); yqP = year(dP)*4 + quarter(dP);
+yq_p_raw = yqP(okP); vp_raw = vpn(okP);
+[dM, vmn] = get_series('abs_6345_wpi_allsectors_sector7');
+okM = ~isnan(vmn); yqM = year(dM)*4 + quarter(dM);
+yq_m_raw = yqM(okM); vm_raw = vmn(okM);
+[yq_p, sp] = sort(yq_p_raw); vp = vp_raw; vp = vp(sp);
+[yq_m, sm] = sort(yq_m_raw); vm = vm_raw; vm = vm(sm);
 [~, ip, im] = intersect(yq_p, yq_m);
 vp = vp(ip); vm = vm(im);
 

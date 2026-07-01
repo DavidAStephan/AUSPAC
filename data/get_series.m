@@ -20,6 +20,7 @@ function [dates, vals] = get_series(name, freq)
         T = readtable(p, 'VariableNamingRule','preserve');
         vn = T.Properties.VariableNames;
         j = find(strcmp(vn, name), 1);
+        if isempty(j), j = find(strcmp(vn, matlab.lang.makeValidName(name)), 1); end  % digit-leading names stored x-prefixed
         if ~isempty(j)
             dcol = vn{1};                                   % first column is the date
             dates = datetime(string(T.(dcol)), 'InputFormat','yyyy-MM-dd');
