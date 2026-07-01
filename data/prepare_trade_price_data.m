@@ -59,52 +59,16 @@ q_pcom       = pcom_qv_all(mask);
 fprintf('  I02: %d quarterly obs from %s to %s\n', numel(q_pcom), ...
         datestr(min(q_pcom_dates),'yyyy-Qq'), datestr(max(q_pcom_dates),'yyyy-Qq'));
 
-%% F11 TWI — concatenate pre-2009 history + current
-fprintf('Loading F11 exchange rates ...\n');
-T_f11a = readtable(fullfile(projectdir,'data','abs_rba','rba_f11_pre2009.xls'), ...
-                   'Sheet','Data','VariableNamingRule','preserve');
-T_f11b = readtable(fullfile(projectdir,'data','abs_rba','rba_f11_exchange.xls'), ...
-                   'Sheet','Data','VariableNamingRule','preserve');
-% pre-2009 file: col 15 = TWI; current file: col 3 = TWI
-dates_f11_raw = [T_f11a{:,1}; T_f11b{:,1}];
-twi_raw       = [T_f11a{:,15}; T_f11b{:,3}];
-if iscell(dates_f11_raw)
-    dates_f11 = NaT(numel(dates_f11_raw),1);
-    for i=1:numel(dates_f11_raw)
-        v = dates_f11_raw{i};
-        if isdatetime(v), dates_f11(i)=v;
-        elseif ischar(v) || isstring(v)
-            d = datetime(v);
-            if isnat(d)
-                d = datetime(v,'InputFormat','MMM-yyyy');
-            end
-            dates_f11(i)=d;
-        end
-    end
-elseif isdatetime(dates_f11_raw)
-    dates_f11 = dates_f11_raw;
-end
-if iscell(twi_raw)
-    twi_m = NaN(numel(twi_raw),1);
-    for i=1:numel(twi_raw)
-        v = twi_raw{i};
-        if isnumeric(v), twi_m(i)=v;
-        elseif ischar(v) || isstring(v), twi_m(i)=str2double(v);
-        end
-    end
-else
-    twi_m = twi_raw;
-end
-mask = ~isnat(dates_f11) & ~isnan(twi_m);
-dates_f11 = dates_f11(mask); twi_m = twi_m(mask);
-fprintf('  F11: %d monthly obs from %s to %s\n', numel(twi_m), ...
-        datestr(min(dates_f11),'yyyy-mm'), datestr(max(dates_f11),'yyyy-mm'));
-
-%% Quarterly aggregation helper
-quarter_avg = @(dt, x) accum_q(dt, x);
-
-% q_pcom_dates/q_pcom set above from get_series('GRCPAIAD'); TWI (not migrated) still q-avg here.
-[q_twi_dates,  q_twi]  = accum_q(dates_f11, twi_m);
+%% F11 TWI — quarterly spliced index from the model-data CSV (single source of truth).
+% FXRTWI_full = RBA F11 pre-2009 (col 15) + current (col 3), monthly q-averaged by the twi_splice reader
+% in build_model_data.m — byte-identical to the former in-line accum_q splice (max|diff| ~ 3.6e-13, an
+% averaging-order rounding). Pre-1970Q2 grid rows are NaN (TWI starts 1970Q2) and drop out on the mask.
+[twi_qd, twi_qv] = get_series('FXRTWI_full');
+tmask       = ~isnan(twi_qv);
+q_twi_dates = datetime(year(twi_qd(tmask)), (quarter(twi_qd(tmask))-1)*3+1, 1);
+q_twi       = twi_qv(tmask);
+fprintf('  F11 TWI (FXRTWI_full): %d quarterly obs from %s to %s\n', numel(q_twi), ...
+        datestr(q_twi_dates(1),'yyyy-Qq'), datestr(q_twi_dates(end),'yyyy-Qq'));
 
 fprintf('  Quarterly: pcom %d obs (%s..%s), twi %d obs (%s..%s)\n', ...
         numel(q_pcom), datestr(q_pcom_dates(1),'yyyy-Qq'), datestr(q_pcom_dates(end),'yyyy-Qq'), ...
@@ -258,20 +222,6 @@ function y = cell_to_num(c)
         y = c;
     elseif isdatetime(c)
         y = datenum(c);
-    end
-end
-
-function [q_dates, q_vals] = accum_q(monthly_dates, monthly_vals)
-    % Average within each quarter
-    qy = year(monthly_dates);
-    qq = ceil(month(monthly_dates)/3);
-    keys = qy*10 + qq;
-    [u, ~, ix] = unique(keys);
-    q_vals = accumarray(ix, monthly_vals, [], @(x) mean(x,'omitnan'));
-    q_dates = NaT(numel(u),1);
-    for k=1:numel(u)
-        yy = floor(u(k)/10); qn = mod(u(k),10);
-        q_dates(k) = datetime(yy, (qn-1)*3+1, 1);
     end
 end
 

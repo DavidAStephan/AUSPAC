@@ -7,16 +7,10 @@
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'pac_blocks', 'matlab_io'));        % to_yq
 
-% --- ABS 6432 mean price (Australia) ---
-f = fullfile(here, 'abs_rba', 'abs_6432_643201.xlsx');
-C = readcell(f, 'Sheet', 'Data1');
-jc = find(string(C(10,:)) == "A83728647F", 1);             % Mean price; Australia
-assert(~isempty(jc), 'mean-price Australia column not found');
-dr = 11:size(C,1);
-dd = reshape([C{dr,1}], [], 1);                            % datetime vector
-yq_mp = to_yq(dd);
-mp = nan(numel(dr),1);
-for i = 1:numel(dr), v = C{dr(i), jc}; if isnumeric(v) && ~any(ismissing(v)), mp(i) = double(v); end; end
+% --- ABS 6432 mean price (Australia) — from the model-data CSV (single source of truth) ---
+if isempty(which('get_series')), addpath(here); end
+[mp_d, mp] = get_series('A83728647F');                     % A83728647F: Mean dwelling price, Australia, $'000
+yq_mp = to_yq(mp_d);
 ok = isfinite(yq_mp) & isfinite(mp); yq_mp = yq_mp(ok); mp = mp(ok);
 [yq_mp, o] = sort(yq_mp); mp = mp(o);
 
