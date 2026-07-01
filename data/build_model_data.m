@@ -8,6 +8,7 @@ here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here,'pac_blocks','matlab_io'));
 qk = @(y,q) y*4+q;
 MAN = readtable(fullfile(here,'model_data_manifest.csv'), 'TextType','string','Delimiter',',');
+for c=string(MAN.Properties.VariableNames), v=MAN.(c); if isstring(v), v(ismissing(v))=""; MAN.(c)=v; end; end  % empty keys OK
 
 Q = struct('k',{{}},'n',{{}},'v',{{}}); A = Q; nok=0; nskip=0;
 for r = 1:height(MAN)
@@ -33,15 +34,26 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
   fq='';
   switch rd
     case 'abscol'
-      [k,v] = load_abs_csv_col(fl, str2double(ky));            % ABS wide csv, 1-based col; k=year*4+quarter
+      try   [k,v] = load_abs_csv_col(fl, str2double(ky));      % ABS wide csv, 1-based col; k=year*4+quarter
+      catch, [k,v] = load_abs_csv_col(fl, str2double(ky), false); end  % allow non-SA cols (e.g. 6416 rppi)
     case 'sdmx_index'
-      T=readtable(fl,'TextType','string');
-      if ismember('INDEX',T.Properties.VariableNames), m = string(T.INDEX)==string(ky);
+      T=readtable(fl,'TextType','string'); vn0=T.Properties.VariableNames;
+      kk=string(ky); sec="";                                  % compound key 'INDEX;SECTOR=n' (WPI sector file)
+      if contains(kk,"SECTOR="), sec=erase(extractAfter(kk,"SECTOR="),";"); kk=strtrim(extractBefore(kk+";",";")); end
+      if ismember('INDEX',vn0), m = string(T.INDEX)==kk;
       else, m = true(height(T),1); end
-      if ismember('REGION',T.Properties.VariableNames), m = m & (T.REGION==50 | isnan(T.REGION)); end
+      if sec~="" && ismember('SECTOR',vn0), m = m & string(T.SECTOR)==sec; end
+      if ismember('REGION',T.Properties.VariableNames)
+        reg = T.REGION;                                        % REGION may be numeric (6401: 50) or text (3101 ERP: "AUS")
+        if isnumeric(reg), m = m & (reg==50 | isnan(reg));
+        else, rs=string(reg); keep=(rs=="50")|(rs=="AUS"); if ~any(keep), keep=true(height(T),1); end; m = m & keep; end
+      end
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
     case 'sdmx_measure'
       T=readtable(fl,'TextType','string'); m = string(T.MEASURE)==string(ky);
+      [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
+    case 'sdmx_ind'
+      T=readtable(fl,'TextType','string'); m = string(T.INDUSTRY)==string(ky);  % ABS SDMX keyed on INDUSTRY (6345 WPI: B / TOT)
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
     case 'cap5204'
       [k,v]=cap5204(fl, ky); fq='A';
@@ -49,13 +61,13 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
       T=readtable(fl); d=T{:,1}; if ~isdatetime(d), d=datetime(string(d)); end
       k=qk(year(d),quarter(d)); v=T{:,2}; [k,v]=qavg(k,v,qk);
     case 'rba_f2'
-      [k,v]=rba_daily(fl, str2double(ky), qk);
+      n=str2double(ky); if isnan(n), [k,v]=rba_daily(fl, ky, qk); else, [k,v]=rba_daily(fl, n, qk); end  % key = col index OR Series-ID
     case 'rba_col'
       [k,v]=rba_daily(fl, ky, qk);                             % ky = header substring
     case 'rba_i02'
       [~,~,raw]=xlsread(fl,'Data'); dd=raw(11:end,1); vv=raw(11:end,2);
       dn=nan(numel(dd),1); x=nan(numel(vv),1);
-      for i=1:numel(dd), a=dd{i}; if isnumeric(a)&&~isempty(a)&&~isnan(a), dn(i)=datenum(datetime(a,'ConvertFrom','excel')); elseif ischar(a)||isstring(a), dn(i)=datenum(a); end; b=vv{i}; if isnumeric(b)&&~isempty(b), x(i)=b; end; end
+      for i=1:numel(dd), a=dd{i}; if isnumeric(a)&&~isempty(a)&&~isnan(a), dn(i)=datenum(datetime(a,'ConvertFrom','excel')); elseif ischar(a)||isstring(a), try dn(i)=datenum(datetime(a)); catch, end; end; b=vv{i}; if isnumeric(b)&&~isempty(b), x(i)=b; end; end
       dt=datetime(dn,'ConvertFrom','datenum'); k=qk(year(dt),quarter(dt)); [k,v]=qavg(k,x,qk);
     case 'csvcol'
       T=readtable(fl,'TextType','string'); vn=T.Properties.VariableNames;
@@ -91,11 +103,13 @@ function [k,v]=rba_daily(fl, keycol, qk)                      % RBA csv (Series 
   for i=1:min(15,numel(L)), if contains(L{i},'Series ID')||contains(lower(L{i}),'series id'), hdr=i; break; end; end
   if hdr==0, hdr=find(~cellfun(@isempty,regexp(L,'^\d')),1)-1; end
   cols=strtrim(split(L{hdr},','));
-  if ischar(keycol)||isstring(keycol), c=find(contains(cols,string(keycol)),1); else, c=keycol+1; end
+  if ischar(keycol)||isstring(keycol), c=find(contains(cols,string(keycol)),1); else, c=keycol; end   % numeric key = 1-based data col
   d=[]; x=[];
   for i=hdr+1:numel(L), f=split(L{i},','); if numel(f)<c, continue; end
      ds=strtrim(f{1}); xx=str2double(strtrim(f{c})); if isempty(ds)||isnan(xx), continue; end
-     dd=datetime(ds,'InputFormat','dd/MM/yyyy'); if isnat(dd), dd=datetime(ds,'InputFormat','dd-MMM-yyyy','Locale','en_US'); end
+     dd=NaT; try dd=datetime(ds,'InputFormat','dd/MM/yyyy'); catch, end
+     if isnat(dd), try dd=datetime(ds,'InputFormat','dd-MMM-yyyy','Locale','en_US'); catch, end; end
+     if isnat(dd), try dd=datetime(ds); catch, end; end
      if isnat(dd), continue; end; d(end+1,1)=qk(year(dd),quarter(dd)); x(end+1,1)=xx; end %#ok
   [k,v]=qavg(d,x,qk);
 end
