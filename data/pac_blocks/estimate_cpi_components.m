@@ -20,7 +20,6 @@ addpath(fullfile(here, '..'));               % data/ -- for get_series (single s
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_cpi_components.matport.txt');
 end
-root = auspac_root();
 W_PQ_M = 0.1166;
 
 % ---- CPI components (via get_series -- consolidated model_data CSVs) ----
@@ -29,23 +28,12 @@ W_PQ_M = 0.1166;
 [yq_el, vel] = gs_yq('x40055');               % electricity     (ABS 6401 INDEX 40055)
 [yq_ga, vga] = gs_yq('x115524');              % gas             (ABS 6401 INDEX 115524)
 
-% ---- GDP IPD (via get_series, A2303730T) + imports IPD (ABS 5206 raw) ----
-%   GDP-IPD (A2303730T) is in the consolidated CSVs; the imports-of-goods-&-services
-%   IPD (A2303729J) is NOT in the manifest, so it stays on the raw abs_5206_ipd.xlsx.
+% ---- GDP IPD (A2303730T) + imports-of-goods-&-services IPD (A2303729J), via get_series ----
+%   Both live in the consolidated CSVs (ABS 5206 IPD table, absxlsx reader). The imports leg
+%   was migrated off the raw abs_5206_ipd.xlsx read after confirming the absxlsx extraction is
+%   byte-identical to the old readcell 'imports of goods' column (max|diff|=0 on all 266 quarters).
 [yq_c, pq] = gs_yq('A2303730T');                       % GDP IPD
-C = readcell(fullfile(root, 'data', 'abs_rba', 'abs_5206_ipd.xlsx'), 'Sheet', 'Data1');
-nrow = size(C, 1);
-c_m = find_col(C(1,:), {'imports of goods'});
-pm = nan(nrow-1,1); yq_m = nan(nrow-1,1);
-for r = 2:nrow
-    x = C{r,1};
-    if isdatetime(x) && ~isnat(x)
-        yq_m(r-1) = year(x)*4 + ceil(month(x)/3);
-        if isnumeric(C{r,c_m}), pm(r-1) = C{r,c_m}; end
-    end
-end
-okc = ~isnan(yq_m);
-yq_m = yq_m(okc); pm = pm(okc);
+[yq_m, pm] = gs_yq('A2303729J');                       % imports of goods & services IPD (ABS 5206 A2303729J)
 
 % ---- bulk EPI (via get_series) for the mining slice ----
 [yq_o, vo] = gs_yq('x8093745');               % ABS 6457 INDEX 8093745 (iron ore)
@@ -106,16 +94,4 @@ yq = year(d)*4 + quarter(d);
 ok = ~isnan(x);
 yq = yq(ok); v = x(ok);
 [yq, o] = sort(yq); v = v(o);
-end
-
-function j = find_col(hdr, needles)
-for c = 1:numel(hdr)
-    s = lower(cell2str_safe(hdr{c}));
-    hit = true;
-    for k = 1:numel(needles)
-        if ~contains(s, lower(needles{k})), hit = false; break; end
-    end
-    if hit, j = c; return; end
-end
-error('find_col: no column matches {%s}', strjoin(needles, ','));
 end

@@ -16,19 +16,29 @@
 % DATA-LAYER MIGRATION (feat-model-data-layer): the raw commodity/IPD/volume reads
 % below are sourced from get_series() -- the single source of truth over the
 % consolidated model_data_{quarterly,annual}.csv -- instead of inline readtable of the
-% raw abs_*/rba_* files. Migrated (byte-identical, validated on common quarters):
+% raw abs_*/rba_* files. Migrated (byte-identical, validated on common quarters, max|diff|=0):
 %   GRCPAIAD   -> pcom (RBA I02, quarterly avg of monthly)
-%   A2303730T  -> p_Q_lvl (ABS 5206 IPD GDP level)
-%   A2304114F  -> x_vol   (ABS 5206 chain-volume exports)
-%   A2304115J  -> m_vol   (ABS 5206 chain-volume imports)
-% NOT migrated (kept as raw reads -- no manifest match / would change the series):
+%   ABS 5206 IPD (abs_5206_ipd.xlsx) -- all columns now via get_series/gs_align:
+%     A2303799R -> pi_x_full  (col 75, Exports deflator % chg)
+%     A2303801R -> pi_m_full  (col 76, Imports deflator % chg)
+%     A2303803V -> pi_q_full  (col 77, GDP deflator % chg)
+%     A2303739L -> pi_g_full  (col 44, General govt FCE deflator % chg)
+%     A2303773T -> pi_ib_full (col 62, Private GFCF deflator % chg)
+%     A2303769A -> pi_ih_full (col 49, Private GFCF Dwellings Total % chg)
+%     A2303728F -> p_X_lvl    (col 37, Exports IPD level)
+%     A2303729J -> p_M_lvl    (col 38, Imports IPD level)
+%     A2303730T -> p_Q_lvl    (col 39, GDP IPD level)
+%   ABS 5206 chain volumes (abs_5206_vol.xlsx) -- all columns now via get_series/gs_align:
+%     A2304114F -> x_vol      (col 121, SA exports)
+%     A2304115J -> m_vol      (col 122, SA imports)
+%     A2304080V -> g_vol      (col 86,  SA General govt FCE)
+%   Migrated columns are aligned onto the raw table's own date column + joint NaN mask
+%   (year*4+quarter key) so the exact quarter grid downstream is preserved.
+% NOT migrated (genuinely un-mappable -- would change the series):
 %   F11 TWI    -- manifest FXRTWI is built from rba_f11_exchange.csv (daily avg) with
-%                 NO pre-2009 history; this script concatenates the pre-2009 + current
-%                 monthly XLS, so the two differ (max|diff|~0.61) -> left inline.
-%   ABS 5206 IPD %-chg cols 75/76/77/44/62/49 and level cols 37/38, plus the govt
-%                 chain volume col 86 (A2304080V) -- not in the manifest -> left inline.
-%   These inline reads still use the raw table's own date column + joint NaN mask, so
-%   the migrated columns are aligned back onto that exact quarter grid.
+%                 NO pre-2009 history (starts 2023); this script concatenates the pre-2009
+%                 + current MONTHLY XLS and q-averages, so the two differ (max|diff|~0.61
+%                 on the 225 common quarters) -> left inline. See §"F11 TWI" below.
 
 clc;
 projectdir = '/Users/davidstephan/Documents/AUSPAC';
@@ -101,40 +111,23 @@ fprintf('  Quarterly: pcom %d obs (%s..%s), twi %d obs (%s..%s)\n', ...
         numel(q_twi),  datestr(q_twi_dates(1),'yyyy-Qq'),  datestr(q_twi_dates(end),'yyyy-Qq'));
 
 %% ABS 5206 IPD percentage changes (already quarterly)
+% MIGRATED: every IPD column below now comes from get_series (single source of truth) via
+% gs_align onto the raw IPD table's quarter grid (year*4+quarter key). Byte-identical to the
+% former cell_to_num(T_ipd{:,K}) on every masked row (max|diff| = 0, NaN pattern identical);
+% verified end-to-end against a rebuilt consolidated CSV. The raw table is still read only to
+% reconstruct ipd_dates (the quarter grid + joint NaN mask the migrated columns align onto).
+%   col 37 A2303728F  Exports IPD level        -> p_X_lvl   (contains rebasing jumps, older obs)
+%   col 38 A2303729J  Imports IPD level        -> p_M_lvl
+%   col 39 A2303730T  GDP IPD level            -> p_Q_lvl
+%   col 44 A2303739L  Govt FCE deflator % chg  -> pi_g_full
+%   col 49 A2303769A  Priv GFCF Dwellings % chg-> pi_ih_full
+%   col 62 A2303773T  Priv GFCF deflator % chg -> pi_ib_full
+%   col 75 A2303799R  Exports deflator % chg   -> pi_x_full
+%   col 76 A2303801R  Imports deflator % chg   -> pi_m_full
+%   col 77 A2303803V  GDP deflator % chg       -> pi_q_full
 fprintf('Loading ABS 5206 IPD ...\n');
 T_ipd = readtable(fullfile(projectdir,'data','abs_rba','abs_5206_ipd.xlsx'), ...
                   'Sheet','Data1','VariableNamingRule','preserve');
-% IPD percentage-change cols (from earlier diagnostic):
-%   75: Exports % chg
-%   76: Imports % chg
-%   77: GDP % chg
-% Levels:
-%   37: Exports
-%   38: Imports
-%   39: GDP
-% NOTE: only the GDP IPD level (col 39 = A2303730T) is in the model-data manifest and is
-% sourced from get_series below (after ipd_dates is built, aligned by quarter key). The
-% remaining IPD %-chg / level columns are NOT in the manifest, so they stay as inline
-% cell_to_num reads of the raw abs_5206_ipd.xlsx table.
-get_col = @(K) cell_to_num(T_ipd{:,K});
-pi_x_full   = get_col(75);
-pi_m_full   = get_col(76);
-pi_q_full   = get_col(77);
-p_X_lvl     = get_col(37);  % level (NB: contains rebasing jumps for older obs)
-p_M_lvl     = get_col(38);
-% p_Q_lvl (A2303730T, GDP IPD level) sourced from get_series below (migrated).
-% Government consumption deflator pct chg: col 46 (All sectors Final consumption)
-%   wait — col 46 = "All sectors Final consumption: Percentage changes"
-% For government specifically:
-%   44: General government Final consumption: Percentage changes
-pi_g_full   = get_col(44);
-% GFCF deflators: Total private GFCF % chg might be col 60 area
-% Use specific:
-%   58: Private GFCF - Machinery and equipment: Percentage changes? Need to check
-% Simpler: use Private GFCF Total = col 24 levels, then percentage from col 24+38=62
-pi_ib_full  = get_col(62);   % Private GFCF % chg (placeholder; refine if needed)
-pi_ih_full  = get_col(49);   % Private GFCF Dwellings Total % chg
-
 ipd_dates = T_ipd{:,1};
 if iscell(ipd_dates)
     dt_ipd = NaT(numel(ipd_dates),1);
@@ -146,10 +139,17 @@ if iscell(ipd_dates)
     end
     ipd_dates = dt_ipd;
 end
-% MIGRATED: GDP IPD level from get_series('A2303730T'), aligned onto the raw IPD table's
-% quarter grid (year*4+quarter key). Byte-identical to the former get_col(39) on every
-% row kept by the mask below (max|diff| = 0). NaN where absent -> masked out identically.
-p_Q_lvl = gs_align('A2303730T', ipd_dates);
+% IPD %-change columns (already quarterly), aligned onto ipd_dates by quarter key:
+pi_x_full   = gs_align('A2303799R', ipd_dates);   % Exports deflator % chg (was get_col(75))
+pi_m_full   = gs_align('A2303801R', ipd_dates);   % Imports deflator % chg (was get_col(76))
+pi_q_full   = gs_align('A2303803V', ipd_dates);   % GDP deflator % chg     (was get_col(77))
+pi_g_full   = gs_align('A2303739L', ipd_dates);   % General government FCE deflator % chg (was get_col(44))
+pi_ib_full  = gs_align('A2303773T', ipd_dates);   % Private GFCF deflator % chg (was get_col(62))
+pi_ih_full  = gs_align('A2303769A', ipd_dates);   % Private GFCF Dwellings Total % chg (was get_col(49))
+% IPD levels, aligned onto ipd_dates by quarter key:
+p_X_lvl     = gs_align('A2303728F', ipd_dates);   % Exports IPD level (was get_col(37))
+p_M_lvl     = gs_align('A2303729J', ipd_dates);   % Imports IPD level (was get_col(38))
+p_Q_lvl     = gs_align('A2303730T', ipd_dates);   % GDP IPD level     (was get_col(39))
 mask = ~isnat(ipd_dates) & ~isnan(pi_q_full);
 ipd_dates = ipd_dates(mask);
 pi_x_full = pi_x_full(mask); pi_m_full = pi_m_full(mask); pi_q_full = pi_q_full(mask);
@@ -171,20 +171,19 @@ T_vol = readtable(fullfile(projectdir,'data','abs_rba','abs_5206_vol.xlsx'), ...
 % SA export-growth AR(1) ~ 0.0 -> no oscillation. See working paper §6.13.
 ix_x = 121; ix_m = 122; ix_g = 86;
 fprintf('  Cols: X=%d M=%d G=%d\n', ix_x, ix_m, ix_g);
-% Build the raw table's date grid first (still needed for the un-migrated govt volume,
-% col 86 = A2304080V, which is not in the manifest), then align the migrated series onto it.
+% Build the raw table's date grid first, then align the migrated series onto it by quarter key.
 vol_dates = T_vol{:,1};
 if iscell(vol_dates)
     dt_vol = NaT(numel(vol_dates),1);
     for i=1:numel(vol_dates), v=vol_dates{i}; if ischar(v)||isstring(v), dt_vol(i)=datetime(v); elseif isdatetime(v), dt_vol(i)=v; end; end
     vol_dates = dt_vol;
 end
-% MIGRATED: SA chain-volume exports/imports from get_series, aligned onto vol_dates by
-% quarter key. Byte-identical to cell_to_num(T_vol{:,121/122}) on every masked row
-% (max|diff| = 0); the ~isnat & ~isnan(x_vol_full) mask below is unchanged by the swap.
+% MIGRATED: SA chain-volume exports/imports/govt-FCE from get_series, aligned onto vol_dates by
+% quarter key. Byte-identical to cell_to_num(T_vol{:,121/122/86}) on every masked row
+% (max|diff| = 0, NaN pattern identical); the ~isnat & ~isnan(x_vol_full) mask is unchanged.
 x_vol_full = gs_align('A2304114F', vol_dates);   % was cell_to_num(T_vol{:,ix_x})
 m_vol_full = gs_align('A2304115J', vol_dates);   % was cell_to_num(T_vol{:,ix_m})
-g_vol_full = cell_to_num(T_vol{:,ix_g});         % govt FCE volume -- not in manifest, kept inline
+g_vol_full = gs_align('A2304080V', vol_dates);   % govt FCE volume (was cell_to_num(T_vol{:,ix_g}))
 mask = ~isnat(vol_dates) & ~isnan(x_vol_full);
 vol_dates = vol_dates(mask); x_vol_full = x_vol_full(mask); m_vol_full = m_vol_full(mask); g_vol_full = g_vol_full(mask);
 fprintf('  ABS 5206 vol: %d obs from %s to %s\n', numel(x_vol_full), ...

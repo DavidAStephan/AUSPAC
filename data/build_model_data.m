@@ -51,7 +51,13 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
       end
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
     case 'sdmx_measure'
-      T=readtable(fl,'TextType','string'); m = string(T.MEASURE)==string(ky);
+      T=readtable(fl,'TextType','string'); kk=string(ky); ind="";           % optional compound 'MEASURE;IND=xxx'
+      if contains(kk,"IND="), ind=erase(extractAfter(kk,"IND="),";"); kk=strtrim(extractBefore(kk+";",";")); end
+      m = string(T.MEASURE)==kk;
+      if ind~=""                                                            % filter LABOURACCT_IND (fallback INDUSTRY)
+        if ismember('LABOURACCT_IND',T.Properties.VariableNames), m = m & string(T.LABOURACCT_IND)==ind;
+        elseif ismember('INDUSTRY',T.Properties.VariableNames),    m = m & string(T.INDUSTRY)==ind; end
+      end
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
     case 'sdmx_ind'
       T=readtable(fl,'TextType','string'); m = string(T.INDUSTRY)==string(ky);  % ABS SDMX keyed on INDUSTRY (6345 WPI: B / TOT)
@@ -66,7 +72,9 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
     case 'rba_col'
       [k,v]=rba_daily(fl, ky, qk);                             % ky = header substring
     case 'rba_i02'
-      [~,~,raw]=xlsread(fl,'Data'); dd=raw(11:end,1); vv=raw(11:end,2);
+      [~,~,raw]=xlsread(fl,'Data');                            % key = Series-ID (row 11); empty -> col 2 (GRCPAIAD)
+      if isempty(ky), jc=2; else, ids=string(raw(11,:)); jc=find(ids==string(ky),1); if isempty(jc), error('series "%s" not found', ky); end; end
+      dd=raw(11:end,1); vv=raw(11:end,jc);
       dn=nan(numel(dd),1); x=nan(numel(vv),1);
       for i=1:numel(dd), a=dd{i}; if isnumeric(a)&&~isempty(a)&&~isnan(a), dn(i)=datenum(datetime(a,'ConvertFrom','excel')); elseif ischar(a)||isstring(a), try dn(i)=datenum(datetime(a)); catch, end; end; b=vv{i}; if isnumeric(b)&&~isempty(b), x(i)=b; end; end
       dt=datetime(dn,'ConvertFrom','datenum'); k=qk(year(dt),quarter(dt)); [k,v]=qavg(k,x,qk);

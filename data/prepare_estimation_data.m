@@ -70,7 +70,7 @@ i_10y_raw   = T_ext.au_i10 / 4;        % annualized -> quarterly
 % COE = ABS 5206 A2302915V (compensation of employees, SA, $M); employment = au_employment. This is average
 % compensation per employee -- a wage RATE (unlike TOTAL COE = wage x employment, a wage BILL, not a wage
 % measure). NB AENA q/q is noisy (bonus/redundancy/timing); see the wage-Phillips re-estimation note in au_pac.mod.
-addpath(fullfile(outdir,'pac_blocks','matlab_io'));   % for load_abs_csv_col (used below too)
+addpath(fullfile(outdir,'pac_blocks','matlab_io'));   % consolidated-data helpers (retained; harmless if unused)
 bk = year(base_dates)*4 + quarter(base_dates);        % quarter key for cross-file alignment
 [hi_dt, W_H] = get_series('A2302915V');                % compensation of employees, SA, $M (consolidated model-data CSV)
 hi_k = year(hi_dt)*4 + quarter(hi_dt);
@@ -81,8 +81,10 @@ pi_w_raw = [NaN; diff(log(aena_raw))] * 100;          % q/q AENA-per-employee gr
 % Consumption growth: MEASURED ABS 5206 HH FCE A2304081W (col 87, SA-guarded).
 % Re-pointed 2026-06-29 OFF the stale FRED au_consumption (ended 2023Q3) ONTO the same measured ABS
 % series production estimate_pac_consumption.m uses -> removes stale-proxy data, extends to 2025Q4.
+% Sourced via get_series from the consolidated model-data CSV (manifest: abs_5206_87 = 5206_vol.csv col 87);
+% byte-identical to the old load_abs_csv_col(abs_5206_vol.csv,87) read on common quarters.
 % (addpath + bk quarter-key are defined in the COE block above.)
-[yq_c, v_c] = load_abs_csv_col(fullfile(outdir,'abs_rba','abs_5206_vol.csv'), 87);
+[dt_c, v_c] = get_series('abs_5206_87'); yq_c = year(dt_c)*4 + quarter(dt_c);
 cons_raw = nan(nB,1); for ii=1:nB, m=find(yq_c==bk(ii),1); if ~isempty(m), cons_raw(ii)=v_c(m); end; end
 dln_c_raw = [NaN; diff(log(cons_raw))] * 100;  % quarterly %
 
