@@ -19,6 +19,7 @@ function res = estimate_housing_capgains(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));               % data/ -- for get_series (single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_housing_capgains.matport.txt');
 end
@@ -40,18 +41,9 @@ dsf = fullfile(root, 'dataset.csv');
 [yq_ib, ibv] = load_macro_csv(dsf, 'au_irate_bar');
 [yq_pb, pbv] = load_macro_csv(dsf, 'pi_bar_au');
 
-C = readcell(fullfile(root, 'data', 'abs_rba', 'abs_5206_ipd.xlsx'), 'Sheet', 'Data1');
-nrow = size(C, 1);
-c_ih = find_col(C(1,:), {'dwellings', 'total'});
-pih = nan(nrow-1, 1); yq_c = nan(nrow-1, 1);
-for r = 2:nrow
-    x = C{r, 1};
-    if isdatetime(x) && ~isnat(x)
-        yq_c(r-1) = year(x)*4 + ceil(month(x)/3);
-        v = C{r, c_ih};
-        if isnumeric(v), pih(r-1) = v; end
-    end
-end
+% dwellings-total IPD (abs_5206_ipd 'Dwellings - Total' = A2303713R) via get_series
+[dc, pih] = get_series('A2303713R');
+yq_c = year(dc)*4 + ceil(month(dc)/3);
 okc = ~isnan(yq_c) & ~isnan(pih);
 
 [keys, Ic, phn, mrt, yg, pi, irate, ibar, pibar, pIH] = align_quarters( ...
@@ -93,10 +85,10 @@ for ii = 1:numel(years)
         Kq(yr == y_) = Kq(yr == y_) * (Kj(j) / Kq(j));
     end
 end
-TP = readtable(fullfile(root, 'data', 'abs_3101_erp_q.csv'), 'VariableNamingRule', 'preserve');
-tps = string(TP.('TIME_PERIOD'));
-[yq_p, ord] = sort(str2double(extractBefore(tps, 5))*4 + str2double(extractAfter(tps, '-Q')));
-pop = double(TP.('OBS_VALUE')); pop = pop(ord);
+% quarterly ERP population (abs_3101_erp OBS_VALUE) via get_series
+[dp, pop_raw] = get_series('abs_3101_erp');
+[yq_p, ord] = sort(year(dp)*4 + ceil(month(dp)/3));
+pop = pop_raw(ord);
 [tfp, locp] = ismember(yq_I, yq_p);
 lnpop = nan(size(yq_I)); lnpop(tfp) = log(pop(locp(tfp)));
 mh = ~isnan(Kq) & ~isnan(lnpop) & yr >= 1990;
@@ -161,17 +153,4 @@ L{end+1} = 'cash-flow channel already runs through DSR->consumption (T1.2). BK-f
 L{end+1} = 'protocol: alpha_ph_y=0 loop stays closed; gates verify edim + Q200 reversion.';
 
 write_results(outfile, L);
-end
-
-function j = find_col(hdr, needles)
-% FIRST column whose lowercase header contains every needle (Python find_col)
-for c = 1:numel(hdr)
-    s = lower(cell2str_safe(hdr{c}));
-    hit = true;
-    for k = 1:numel(needles)
-        if ~contains(s, lower(needles{k})), hit = false; break; end
-    end
-    if hit, j = c; return; end
-end
-error('find_col: no column matches {%s}', strjoin(needles, ','));
 end

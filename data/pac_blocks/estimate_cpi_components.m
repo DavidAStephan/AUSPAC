@@ -16,55 +16,35 @@ function res = estimate_cpi_components(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));               % data/ -- for get_series (single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_cpi_components.matport.txt');
 end
-root = auspac_root();
 W_PQ_M = 0.1166;
 
-% ---- CPI components (long CSV) ----
-T = readtable(fullfile(root, 'data', 'abs_6401_cpi_components.csv'), 'VariableNamingRule', 'preserve');
-idx = string(T.('INDEX'));
-tp = string(T.('TIME_PERIOD'));
-yq = str2double(extractBefore(tp, 5))*4 + str2double(extractAfter(tp, '-Q'));
-val = double(T.('OBS_VALUE'));
-pull = @(code) deal_sorted(yq(idx == code), val(idx == code));
-[yq_f, vf] = pull("20001");                  % food & non-alc
-[yq_fu, vfu] = pull("40081");                % automotive fuel
-[yq_el, vel] = pull("40055");                % electricity
-[yq_ga, vga] = pull("115524");               % gas
+% ---- CPI components (via get_series -- consolidated model_data CSVs) ----
+[yq_f, vf] = gs_yq('x20001');                 % food & non-alc  (ABS 6401 INDEX 20001)
+[yq_fu, vfu] = gs_yq('x40081');               % automotive fuel (ABS 6401 INDEX 40081)
+[yq_el, vel] = gs_yq('x40055');               % electricity     (ABS 6401 INDEX 40055)
+[yq_ga, vga] = gs_yq('x115524');              % gas             (ABS 6401 INDEX 115524)
 
-% ---- GDP IPD + imports IPD (ABS 5206) ----
-C = readcell(fullfile(root, 'data', 'abs_rba', 'abs_5206_ipd.xlsx'), 'Sheet', 'Data1');
-nrow = size(C, 1);
-c_q = find_col(C(1,:), {'gross domestic product'});
-c_m = find_col(C(1,:), {'imports of goods'});
-pq = nan(nrow-1,1); pm = nan(nrow-1,1); yq_c = nan(nrow-1,1);
-for r = 2:nrow
-    x = C{r,1};
-    if isdatetime(x) && ~isnat(x)
-        yq_c(r-1) = year(x)*4 + ceil(month(x)/3);
-        if isnumeric(C{r,c_q}), pq(r-1) = C{r,c_q}; end
-        if isnumeric(C{r,c_m}), pm(r-1) = C{r,c_m}; end
-    end
-end
-okc = ~isnan(yq_c);
-yq_c = yq_c(okc); pq = pq(okc); pm = pm(okc);
+% ---- GDP IPD (A2303730T) + imports-of-goods-&-services IPD (A2303729J), via get_series ----
+%   Both live in the consolidated CSVs (ABS 5206 IPD table, absxlsx reader). The imports leg
+%   was migrated off the raw abs_5206_ipd.xlsx read after confirming the absxlsx extraction is
+%   byte-identical to the old readcell 'imports of goods' column (max|diff|=0 on all 266 quarters).
+[yq_c, pq] = gs_yq('A2303730T');                       % GDP IPD
+[yq_m, pm] = gs_yq('A2303729J');                       % imports of goods & services IPD (ABS 5206 A2303729J)
 
-% ---- bulk EPI (T2.3 download) for the mining slice ----
-TE = readtable(fullfile(root, 'data', 'abs_6457_epi_ores_coal.csv'), 'VariableNamingRule', 'preserve');
-eidx = string(TE.('INDEX')); etp = string(TE.('TIME_PERIOD'));
-eyq = str2double(extractBefore(etp, 5))*4 + str2double(extractAfter(etp, '-Q'));
-ev = double(TE.('OBS_VALUE'));
-[yq_o, vo] = deal_sorted(eyq(eidx == "8093745"), ev(eidx == "8093745"));
-[yq_k, vk] = deal_sorted(eyq(eidx == "8093751"), ev(eidx == "8093751"));
+% ---- bulk EPI (via get_series) for the mining slice ----
+[yq_o, vo] = gs_yq('x8093745');               % ABS 6457 INDEX 8093745 (iron ore)
+[yq_k, vk] = gs_yq('x8093751');               % ABS 6457 INDEX 8093751 (coal)
 
-% ---- AUD ICP ----
-[yq_i, cv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+% ---- AUD ICP (via get_series, GRCPAIAD = rba i02 col-2 A$, quarterly-averaged) ----
+[yq_i, cv] = gs_yq('GRCPAIAD');
 
 % align everything on the common grid
 [keys, f_, fu_, el_, ga_, pq_, pm_, vo_, vk_, ic_] = align_quarters( ...
-    yq_f, vf, yq_fu, vfu, yq_el, vel, yq_ga, vga, yq_c, pq, yq_c, pm, ...
+    yq_f, vf, yq_fu, vfu, yq_el, vel, yq_ga, vga, yq_c, pq, yq_m, pm, ...
     yq_o, vo, yq_k, vk, yq_i, cv);
 
 dl = @(x) 100 * diff(log(x));
@@ -104,18 +84,14 @@ L{end+1} = 'sub-index split is roadmap T3.2).';
 write_results(outfile, L);
 end
 
-function [yqs, vs] = deal_sorted(yq, v)
-[yqs, o] = sort(yq); vs = v(o);
-end
-
-function j = find_col(hdr, needles)
-for c = 1:numel(hdr)
-    s = lower(cell2str_safe(hdr{c}));
-    hit = true;
-    for k = 1:numel(needles)
-        if ~contains(s, lower(needles{k})), hit = false; break; end
-    end
-    if hit, j = c; return; end
-end
-error('find_col: no column matches {%s}', strjoin(needles, ','));
+function [yq, v] = gs_yq(name)
+%GS_YQ  get_series(name) -> sorted (quarter-key, value), NaN values dropped.
+%   Adapts the consolidated-CSV (datetime, value) return to the year*4+quarter
+%   key the align_quarters inner-join expects. Dropping NaN reproduces the exact
+%   quarter coverage of the original raw reads (validated max|diff|~0).
+[d, x] = get_series(name);
+yq = year(d)*4 + quarter(d);
+ok = ~isnan(x);
+yq = yq(ok); v = x(ok);
+[yq, o] = sort(yq); v = v(o);
 end

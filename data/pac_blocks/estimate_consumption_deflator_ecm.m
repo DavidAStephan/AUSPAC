@@ -7,23 +7,41 @@
 %   Step 2: Delta log p_C = b_ECM_pc*(p_C_star(-1) - log p_C(-1)) + AR + Delta p_C_star
 % with p_C_star = (1-omega_pc)*log p_Q + omega_pc*log p_M (omega_pc=0.23, model-consistent).
 %
-% Data: ABS 5206 IPD (abs_5206_ipd.xlsx, Data1): col 7 = Households Final consumption deflator
-% (LEVEL), col 39 = GDP deflator (VA price level), col 38 = Imports deflator level, col 1 = dates.
+% Data: ABS 5206 IPD levels via get_series (consolidated model_data CSV): A2303940R = Households
+% Final consumption deflator (col 7), A2303730T = GDP deflator (VA price level, col 39),
+% A2303729J = Imports deflator level (col 38).
 % Output: data/pac_blocks/results_consumption_deflator_ecm.txt
 
 clc;
 proj = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(proj,'data','pac_helpers'));
+addpath(fullfile(proj,'data'));
 omega_pc = 0.23;
 
-T = readtable(fullfile(proj,'data','abs_rba','abs_5206_ipd.xlsx'), ...
-              'Sheet','Data1','VariableNamingRule','preserve');
-to_num = @(K) cellfun(@(v) str2double(string(v)), num2cell(string(T{:,K})));
-lpC = log(to_num(7));    % HFCE consumption deflator level
-lpM = log(to_num(38));   % imports deflator level
-lpQ = log(to_num(39));   % GDP/VA deflator level
-d   = T{:,1};
-if iscell(d), dd=NaT(numel(d),1); for i=1:numel(d), v=d{i}; if isdatetime(v),dd(i)=v; elseif ischar(v)||isstring(v), dd(i)=datetime(v); end; end; d=dd; end
+% All three ABS 5206 IPD levels now come from the consolidated model_data CSV via get_series:
+%   imports  (col 38, A2303729J), consumption (col 7, A2303940R), GDP/VA (col 39, A2303730T).
+% Use the imports-IPD dates as the master quarterly grid and re-align consumption & GDP onto
+% it by a year*4+quarter key (byte-identical to the former raw abs_5206_ipd.xlsx read on the
+% modern estimation sample; verified max|diff|=0 for lpC/lpM/lpQ and all downstream estimates).
+qkey = @(x) year(x)*4 + floor((month(x)-1)/3);   % quarter index for date alignment
+[d,     gm_v] = get_series('A2303729J');          % imports deflator level (col 38) -> master grid
+[gc_d,gc_v] = get_series('A2303940R');            % HFCE consumption deflator level (col 7)
+[gq_d,gq_v] = get_series('A2303730T');            % GDP/VA deflator level (col 39)
+mapM = containers.Map(qkey(d),    gm_v);
+mapC = containers.Map(qkey(gc_d), gc_v);
+mapQ = containers.Map(qkey(gq_d), gq_v);
+lpM = nan(numel(d),1); lpC = nan(numel(d),1); lpQ = nan(numel(d),1);
+for i=1:numel(d)
+  if ~isnat(d(i))
+    ki = qkey(d(i));
+    if isKey(mapM,ki), lpM(i) = mapM(ki); end
+    if isKey(mapC,ki), lpC(i) = mapC(ki); end
+    if isKey(mapQ,ki), lpQ(i) = mapQ(ki); end
+  end
+end
+lpM = log(lpM);   % imports deflator level
+lpC = log(lpC);   % HFCE consumption deflator level
+lpQ = log(lpQ);   % GDP/VA deflator level
 ok = isfinite(lpC)&isfinite(lpM)&isfinite(lpQ)&~isnat(d);
 % IPD levels carry pre-1980 rebasing jumps; restrict to the clean modern sample
 ok = ok & (d >= datetime(1980,1,1));

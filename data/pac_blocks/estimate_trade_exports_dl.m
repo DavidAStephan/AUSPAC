@@ -14,6 +14,7 @@
 clc;
 projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
+addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 qkey = @(d) year(d)*10 + ceil(month(d)/3);
 
@@ -22,9 +23,9 @@ ln_X  = log(D.x_vol) * 100;            % AU export volume, % log scale
 dln_x = D.dln_x;
 
 % --- US real GDP (FRED GDPC1), aligned to the export-volume quarters ---
-G = readtable(fullfile(projectdir,'data','abs_rba','fred_gdpc1.csv'), 'VariableNamingRule','preserve');
-gdates = G.observation_date; if ~isdatetime(gdates), gdates = datetime(gdates); end
-gk = qkey(gdates); gval = G.GDPC1;
+[gdates, gval] = get_series('GDPC1');   % consolidated model_data (was: abs_rba/fred_gdpc1.csv col GDPC1)
+if ~isdatetime(gdates), gdates = datetime(gdates); end
+gk = qkey(gdates);
 ln_gdp = NaN(T,1);
 for t=1:T, ix=find(gk==mk(t),1); if ~isempty(ix), ln_gdp(t)=log(gval(ix))*100; end, end
 

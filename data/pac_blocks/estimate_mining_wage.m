@@ -21,14 +21,15 @@ end
 root = auspac_root();
 
 % WPI (original, index): INDUSTRY B = mining, TOT = all industries
-T = readtable(fullfile(root, 'data', 'abs_rba', 'abs_6345_wpi_by_industry_mining_total_original.csv'), ...
-              'VariableNamingRule', 'preserve');
-ind = string(T.('INDUSTRY'));
-yqw = to_yq(T.('TIME_PERIOD'));
-val = double(T.('OBS_VALUE'));
-kB = ind == "B"; kT = ind == "TOT";
-[yq_b, ib_] = deal(yqw(kB), val(kB)); [yq_b, si] = sort(yq_b); ib_ = ib_(si);
-[yq_t, it_] = deal(yqw(kT), val(kT)); [yq_t, si] = sort(yq_t); it_ = it_(si);
+% Migrated to get_series (single source of truth) -- wpi_mining_B (INDUSTRY=B),
+% wpi_total_TOT (INDUSTRY=TOT) from abs_6345_wpi_by_industry_mining_total_original.csv.
+% get_series returns (datetime, values) on the full consolidated grid; drop the NaN
+% padding rows (the raw file has none) and re-key on year*4+quarter -> byte-identical.
+addpath(fullfile(root, 'data'));                              % get_series
+[db, vb] = get_series('wpi_mining_B');   kb = ~isnan(vb);
+yq_b = to_yq(db(kb)); ib_ = double(vb(kb)); [yq_b, si] = sort(yq_b); ib_ = ib_(si);
+[dt_, vt] = get_series('wpi_total_TOT'); kt = ~isnan(vt);
+yq_t = to_yq(dt_(kt)); it_ = double(vt(kt)); [yq_t, si] = sort(yq_t); it_ = it_(si);
 
 % mining capex pressure: Dlog4(GFCF) - Dlog4(K_m) from the PIM (delta_k_m = 0.0154)
 [yq_i, miv] = load_macro_csv(fullfile(root, 'data', 'mining_investment_quarterly_cvm.csv'), 'mining_gfcf_cvm_q');

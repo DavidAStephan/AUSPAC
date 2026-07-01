@@ -20,23 +20,30 @@ function res = estimate_mining_deflator_lags(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));               % data/ -- for get_series (single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_deflator_lags.matport.txt');
 end
-root = auspac_root();
 
-T = readtable(fullfile(root, 'data', 'abs_6457_epi_ores_coal.csv'), 'VariableNamingRule', 'preserve');
-idxc = string(T.('INDEX'));
-tp = string(T.('TIME_PERIOD'));
-yqv = str2double(extractBefore(tp, 5))*4 + str2double(extractAfter(tp, '-Q'));
-val = double(T.('OBS_VALUE'));
-kO = idxc == "8093745"; kC = idxc == "8093751";
-[yq_o, so] = sort(yqv(kO)); vo = val(kO); vo = vo(so);
-[yq_k, sk] = sort(yqv(kC)); vk = val(kC); vk = vk(sk);
+% ABS 6457 bulk EPI (SITC 28 ores INDEX 8093745, 32 coal INDEX 8093751) via
+% get_series (consolidated model_data_*.csv; the leading '8' makes the column a
+% MATLAB-invalid name so build_model_data prefixes 'x' -> x8093745 / x8093751).
+% get_series returns the full union date-grid, so drop the NaN-padded quarters
+% to recover the raw series' own coverage (matches the original per-INDEX read).
+[do_, vo_] = get_series('x8093745');          % ores EPI
+mo_ = ~isnan(vo_); yq_o = year(do_(mo_))*4 + quarter(do_(mo_)); vo_ = vo_(mo_);
+[yq_o, so] = sort(yq_o); vo = vo_(so);
+[dk_, vk_] = get_series('x8093751');          % coal EPI
+mk_ = ~isnan(vk_); yq_k = year(dk_(mk_))*4 + quarter(dk_(mk_)); vk_ = vk_(mk_);
+[yq_k, sk] = sort(yq_k); vk = vk_(sk);
 [yq_s, vo2, vk2] = align_quarters(yq_o, vo, yq_k, vk);
 pq = (log(vo2) + log(vk2)) / 2;               % bulk EPI, simple ores/coal average (log)
 
-[yq_c, cv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+% RBA i02 A$ commodity index (GRCPAIAD) via get_series (already quarterly-averaged
+% in build_model_data by the same qavg used by load_commodity_quarterly).
+[dc_, cv] = get_series('GRCPAIAD');
+mc_ = ~isnan(cv); yq_c = year(dc_(mc_))*4 + quarter(dc_(mc_)); cv = cv(mc_);
+[yq_c, sc_] = sort(yq_c); cv = cv(sc_);
 xall = 100 * diff(log(cv));
 yq_x = yq_c(2:end);
 

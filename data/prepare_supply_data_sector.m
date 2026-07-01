@@ -89,24 +89,20 @@ fprintf('   K_nonmining_market quarterly: %d valid obs\n', sum(~isnan(k_nm_q)));
 %% ------------------------------------------------------------
 %% 3. Sector labour (ABS Labour Account quarterly SA): N and H
 %% ------------------------------------------------------------
-fprintf('\n3. Reading abs_labour_acct_q_mining_total_sa.csv ...\n');
-L = readtable(fullfile(absdir, 'abs_labour_acct_q_mining_total_sa.csv'), ...
-    'TextType', 'string');
-% TIME_PERIOD like "1994-Q3"; MEASURE M19 (emp, '000 persons), M28 (hrs, '000 hrs)
-ldates = quarter_str_to_datetime(L.TIME_PERIOD);
+fprintf('\n3. Reading ABS Labour Account (via get_series) ...\n');
+% MEASURE M19 (emp, '000 persons), M28 (hrs, '000 hrs); LABOURACCT_IND B=mining,
+% TOTAL=all industries. Consolidated series (abs_labour_acct_q_mining_total_sa.csv):
+%   labo_emp_mining_B / labo_emp_total  (M19; B / TOTAL)
+%   labo_hrs_mining_B / labo_hrs_total  (M28; B / TOTAL)
+[emp_m_d, emp_m_v] = get_series('labo_emp_mining_B', 'Q');
+[emp_t_d, emp_t_v] = get_series('labo_emp_total',    'Q');
+[hrs_m_d, hrs_m_v] = get_series('labo_hrs_mining_B', 'Q');
+[hrs_t_d, hrs_t_v] = get_series('labo_hrs_total',    'Q');
 
-% employment ('000 persons)
-emp_m_full = pick_series(L, ldates, 'M19', 'B');
-emp_t_full = pick_series(L, ldates, 'M19', 'TOTAL');
-% hours ('000 hours actually worked)
-hrs_m_full = pick_series(L, ldates, 'M28', 'B');
-hrs_t_full = pick_series(L, ldates, 'M28', 'TOTAL');
-
-uld = unique(ldates);
-emp_m = align_to_q(uld, emp_m_full, dates_q);
-emp_t = align_to_q(uld, emp_t_full, dates_q);
-hrs_m = align_to_q(uld, hrs_m_full, dates_q);
-hrs_t = align_to_q(uld, hrs_t_full, dates_q);
+emp_m = align_to_q(emp_m_d, emp_m_v, dates_q);
+emp_t = align_to_q(emp_t_d, emp_t_v, dates_q);
+hrs_m = align_to_q(hrs_m_d, hrs_m_v, dates_q);
+hrs_t = align_to_q(hrs_t_d, hrs_t_v, dates_q);
 
 % Non-mining = TOTAL - mining (exact residual; the spec's "non-mining N ~ total"
 % fallback is NOT needed because the Labour Account gives mining by division).
@@ -211,32 +207,6 @@ fprintf('\nSaved to %s\n', savefile);
 fprintf('=== Done ===\n');
 
 %% ---------- helper functions ----------
-function dt = quarter_str_to_datetime(s)
-    s = string(s);
-    dt = NaT(numel(s),1);
-    for i = 1:numel(s)
-        parts = split(s(i), '-Q');
-        if numel(parts) == 2
-            yr = str2double(parts(1));
-            qq = str2double(parts(2));
-            dt(i) = datetime(yr, (qq-1)*3 + 1, 1);
-        end
-    end
-end
-
-function v = pick_series(T, dts, measure, ind)
-    % Return the OBS_VALUE for (MEASURE,IND) aligned to unique(dts).
-    mask = (string(T.MEASURE) == measure) & (string(T.LABOURACCT_IND) == ind);
-    md = dts(mask);
-    mv = T.OBS_VALUE(mask);
-    ud = unique(dts);
-    v = nan(numel(ud),1);
-    for i = 1:numel(ud)
-        j = find(md == ud(i), 1);
-        if ~isempty(j), v(i) = mv(j); end
-    end
-end
-
 function v_q = align_to_q(d_in, v_in, dates_q)
     v_q = nan(length(dates_q),1);
     for i = 1:length(dates_q)

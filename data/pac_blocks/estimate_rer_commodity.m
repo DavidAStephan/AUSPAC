@@ -16,18 +16,17 @@
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 absdir = fullfile(projectdir, 'data', 'abs_rba');
+addpath(fullfile(projectdir, 'data'));   % get_series (consolidated model-data, single source of truth)
 
-%% --- commodity (RBA i02): col2=A$ (model's pcom), col4=US$ (WORLD price, exogenous) ---
+%% --- commodity (RBA i02): col4=US$ (WORLD price, exogenous) via get_series ---
 % The A$ index embeds the exchange rate (dln A$ ~ dln world - dln AUD), so it is the WRONG driver for the
 % commodity-CURRENCY relationship (gives a spurious negative). Use the US$/world price (GRCPAIUSD, col4) for
 % the appreciation elasticity; the model's commodity shock eps_pcom represents this exogenous world boom.
-Ti = readtable(fullfile(absdir,'rba_i02_commodity.xlsx'),'Sheet','Data','VariableNamingRule','preserve');
-[dc,  pc_aud]  = coerce(Ti{:,1}, Ti{:,2});   % A$  (model pcom)
-[dcU, pc_usd]  = coerce(Ti{:,1}, Ti{:,4});   % US$ (world)
-[qdc,  qpc_aud] = qavg(dc,  pc_aud);
-[qdcU, qpc_usd] = qavg(dcU, pc_usd);
-% use the US$/world price as the commodity driver for the currency relationship
-qdc = qdcU; qpc = qpc_usd;
+% MIGRATED: get_series('GRCPAIUSD') is the consolidated quarterly average of the monthly RBA i02 US$ index
+% (reader rba_i02 col4), byte-identical to the former qavg(coerce(rba_i02 col4)). Drop NaN-padded quarters.
+[gdU, gvU] = get_series('GRCPAIUSD'); okU = ~isnan(gvU);
+qdc = datetime(year(gdU(okU)), (quarter(gdU(okU))-1)*3+1, 1);   % quarterly datetimes (first month of quarter)
+qpc = gvU(okU);                                                 % US$/world price, q-avg
 
 %% --- TWI (RBA F11: pre2009 col15 + exchange col3) -> quarterly avg ---
 Ta = readtable(fullfile(absdir,'rba_f11_pre2009.xls'),'Sheet','Data','VariableNamingRule','preserve');

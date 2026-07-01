@@ -9,17 +9,18 @@
 clc;
 projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
+addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
 M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
-W = readtable(fullfile(projectdir, 'data', 'fred_OECDNAEXKP01IXOBSAQ.csv'));
+[W_dates, W_vals] = get_series('OECDNAEXKP01IXOBSAQ');  % was: readtable(fred_OECDNAEXKP01IXOBSAQ.csv) [W{:,1}=date, W{:,2}=OECD real GDP index]
 qkey = @(d) year(d)*10 + ceil(month(d)/3);
 
 master_dates = D.vol_dates; T = numel(master_dates); mk = qkey(master_dates);
 dln_x = D.dln_x; ln_X = log(D.x_vol)*100;
 
 % world GDP (OECD real index) -> log*100, aligned by quarter
-wk = qkey(datetime(W{:,1})); wln = log(W{:,2})*100;
+wk = qkey(W_dates); wln = log(W_vals)*100;
 ln_y_world = NaN(T,1);
 for t=1:T, ix=find(wk==mk(t),1); if ~isempty(ix), ln_y_world(t)=wln(ix); end, end
 

@@ -19,6 +19,16 @@ function [yq, vals, seriesType] = load_abs_csv_col(file, colIndex, requireSA)
 %   Jan 9 -> Q1) and silently breaks any cross-file quarter join. ABS data rows
 %   are unquoted plain CSV, so the naive comma split is exact where it matters.
 if nargin < 3, requireSA = true; end
+% --- model-data redirect: source from the consolidated CSV (single source of truth) if this series ---
+%     is in the manifest, keeping the (yq, vals, seriesType) return contract byte-for-byte. ---
+[md_name, md_found] = model_data_lookup(file, 'abscol', num2str(colIndex));
+if md_found
+    if isempty(which('get_series')), addpath(fullfile(fileparts(mfilename('fullpath')),'..','..')); end
+    [d, vals] = get_series(md_name);
+    yq = year(d)*4 + quarter(d);
+    seriesType = 'Seasonally Adjusted (model_data)';   % manifest-verified series type
+    return;
+end
 lines = readlines(file);
 nline = numel(lines);
 

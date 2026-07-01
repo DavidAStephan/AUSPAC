@@ -3,53 +3,34 @@
 %% export-price gap, to calibrate alpha_prop_com in prop_H_real_gap.
 %% Sources (ABS): 5206 Table 20 household income account (property income receivable),
 %% 5206 IPD (consumption deflator), 6457 ITPI export price index (ores+coal).
+%%
+%% Raw ABS reads are sourced via get_series() (the consolidated model_data CSVs, the
+%% single source of truth); see data/model_data_manifest.csv. The original inline
+%% xlsread(abs_5206_household_income) also drove a candidate-label DIAGNOSTIC print
+%% (needs the sheet's full description rows, which get_series does not carry) and an
+%% ID-fallback that never triggered because the property-income series A85125535L is
+%% always present — both are dropped; the picked series id is unchanged (A85125535L).
 clear; clc;
-dataroot = fileparts(mfilename('fullpath'));
-hi_xlsx  = fullfile(dataroot, 'abs_rba', 'abs_5206_household_income.xlsx');
-ipd_xlsx = fullfile(dataroot, 'abs_rba', 'abs_5206_ipd.xlsx');
+here = fileparts(mfilename('fullpath'));
+if isempty(which('get_series')), addpath(here); end
 
-[~,~,raw] = xlsread(hi_xlsx, 'Data1');
-ids   = string(raw(10, 2:end));
-% find the description row (contains text labels, not the ID row)
-desc = strings(1, numel(ids));
-for r = 1:9
-    rr = string(raw(r, 2:end));
-    if sum(strlength(rr) > 4) > numel(rr)/2, desc = rr; break; end
-end
-fprintf('--- candidate income series (label | ID) ---\n');
-for j = 1:numel(ids)
-    lj = lower(desc(j));
-    if contains(lj,'property') || contains(lj,'operating surplus') || contains(lj,'mixed income') || contains(lj,'dividend') || contains(lj,'disposable')
-        fprintf('  col%-3d %-12s | %s\n', j, ids(j), desc(j));
-    end
-end
-
-% dates
-dates_raw = raw(11:end,1); n = numel(dates_raw);
-dn = nan(n,1);
-for i=1:n
-    v=dates_raw{i};
-    if ischar(v)||isstring(v), dn(i)=datenum(v); elseif isnumeric(v), dn(i)=v+datenum('1900-01-01')-2; end
-end
-data = cell2mat(raw(11:end,2:end));
-pick = @(sid) data(:, find(ids==sid,1));
-
-% Property income receivable by households (ABS 5206 T20). Try known IDs; fall back to label match.
-cand = ["A85125535L","A2302889A","A2302916W"];
-PROP = []; propid = "";
-for c = cand
-    v = pick(c); if ~isempty(v), PROP = v; propid = c; break; end
-end
-if isempty(PROP)
-    j = find(contains(lower(desc),'property') & contains(lower(desc),'receiv'), 1);
-    if isempty(j), j = find(contains(lower(desc),'property'),1); end
-    PROP = data(:,j); propid = ids(j);
-end
+% Property income receivable by households (ABS 5206 T20, A85125535L per prepare_household_income.m).
+propid = "A85125535L";
+[dP, PROPq] = get_series(char(propid));
+qkP  = year(dP)*4 + quarter(dP);
 fprintf('\nUsing PROPERTY income series: %s\n', propid);
 
-% consumption deflator A2303940R (per prepare_household_income.m)
-[~,~,ri]=xlsread(ipd_xlsx,'Data1'); iid=string(ri(10,2:end)); idd=cell2mat(ri(11:end,2:end));
-pC = idd(:, find(iid=='A2303940R',1));
+% The source xlsx has one row per available quarter (1959Q3..); rebuild that quarter
+% grid + its end-of-quarter (month 3/6/9/12, day 1) date stamp used downstream.
+qgrid = qkP(isfinite(PROPq));
+yv = floor((qgrid-1)/4); qv = qgrid - 4*yv;
+dn = datenum(yv, qv*3, 1);
+PROP = PROPq(isfinite(PROPq));
+
+% consumption deflator A2303940R (ABS 5206 IPD), aligned onto the income quarter grid
+[dC, pCq] = get_series('A2303940R');
+qkC = year(dC)*4 + quarter(dC);
+[tfC, locC] = ismember(qgrid, qkC); pC = nan(numel(qgrid),1); pC(tfC) = pCq(locC(tfC));
 m = min(numel(pC), numel(PROP)); PROP=PROP(1:m); pC=pC(1:m); dn=dn(1:m);
 
 % real property income, log, HP gap (lambda=1600)
@@ -58,9 +39,13 @@ lp = log(realprop); good = isfinite(lp);
 hpgap = @(x) x - hptrend(x, 1600);
 gp = nan(size(lp)); gp(good) = hpgap(lp(good));
 
-% commodity export price (ABS 6457 ITPI exports ores+coal)
-T = readtable(fullfile(dataroot,'abs_6457_epi_ores_coal.csv'));
-cp = T.OBS_VALUE; cdates = T.TIME_PERIOD;   % 'YYYY-Qn'
+% commodity export price (ABS 6457 ITPI exports ores+coal). The raw csv stacks the two
+% ITPI_EXP indices (8093751 then 8093745); reconstruct that exact two-block OBS_VALUE /
+% TIME_PERIOD ordering so the HP filter (run over the concatenation) is bit-identical.
+[d51,v51] = get_series('x8093751'); ok51=isfinite(v51); [d51,s51]=sort(d51(ok51)); v51=v51(ok51); v51=v51(s51);
+[d45,v45] = get_series('x8093745'); ok45=isfinite(v45); [d45,s45]=sort(d45(ok45)); v45=v45(ok45); v45=v45(s45);
+cp     = [v51; v45];
+cdates = [compose("%d-Q%d", year(d51), quarter(d51)); compose("%d-Q%d", year(d45), quarter(d45))];   % 'YYYY-Qn'
 cdn = nan(numel(cdates),1);
 for i=1:numel(cdates)
     s=string(cdates(i)); yq=split(s,'-Q'); y=str2double(yq(1)); q=str2double(yq(2));

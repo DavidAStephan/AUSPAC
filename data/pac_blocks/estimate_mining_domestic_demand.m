@@ -16,18 +16,21 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_mining_domestic_demand.matport.txt');
 end
-root = auspac_root();
-gva = fullfile(root, 'data', 'abs_rba', 'abs_5206_industry_gva.xlsx');
+root = auspac_root(); %#ok<NASGU>
+addpath(fullfile(here, '..', '..'));    % get_series (single source of truth)
 
-[yq_m, vm] = load_abs_series(gva, 'Data1', {'Mining (B)', 'Seasonally Adjusted'}, ...
-    {'Coal', 'Oil', 'Iron', 'Other mining', 'excluding', 'Exploration', 'Percentage', 'Current prices'});
-[yq_t, vt] = load_abs_series(gva, 'Data1', {'Gross value added at basic prices', 'Seasonally Adjusted'}, ...
-    {'Percentage', 'Current prices'});
+% get_series returns the full union grid NaN-padded outside each series' own coverage;
+% drop those rows to reproduce the original readers' non-missing (yq, vals) contract.
+% Mining (B), SA -> ABS 5206 Series-ID A2716163R (was load_abs_series 'Mining (B)')
+[d_m, vm] = get_series('A2716163R'); yq_m = year(d_m)*4 + quarter(d_m);
+kk = ~isnan(vm); yq_m = yq_m(kk); vm = vm(kk);
+% Gross value added at basic prices, SA -> ABS 5206 Series-ID A2303469X (was 'Gross value added at basic prices')
+[d_t, vt] = get_series('A2303469X'); yq_t = year(d_t)*4 + quarter(d_t);
+kk = ~isnan(vt); yq_t = yq_t(kk); vt = vt(kk);
 % US real GDP (FRED GDPC1) -> world-demand proxy
-T = readtable(fullfile(root, 'data', 'abs_rba', 'fred_gdpc1.csv'), 'VariableNamingRule', 'preserve');
-dcol = T.Properties.VariableNames{1}; vcol = T.Properties.VariableNames{2};
-ds = datetime(T.(dcol)); us = double(T.(vcol));
+[ds, us] = get_series('GDPC1');
 yq_u = year(ds)*4 + ceil(month(ds)/3);
+kk = ~isnan(us); yq_u = yq_u(kk); us = us(kk);
 
 [grid, vmc, vtc] = align_quarters(yq_m, vm, yq_t, vt);
 [grid2, g_min0, g_us0] = deal([]); %#ok

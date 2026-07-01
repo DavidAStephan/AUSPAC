@@ -47,23 +47,13 @@ pibar_au  = pi_au_trend_L(trim+1:end); % trend pi_au; piQ_gap = piQ - pibar_au
 
 assert(numel(piQ) == T_est, 'L2/estimation alignment mismatch');
 
-%% Load import-deflator percentage-change directly from ABS 5206 IPD col 76
+%% Load import-deflator percentage-change from ABS 5206 IPD (series A2303801R)
 % Col 38 = Imports IPD (level, index w/ re-basing jumps unsuitable for log-diff);
-% Col 76 = Imports IPD percentage changes (clean q/q %, ABS-published).
-T_ipd = readtable(fullfile(projectdir,'data','abs_rba','abs_5206_ipd.xlsx'), ...
-                  'Sheet','Data1','VariableNamingRule','preserve');
-m_ipd_raw = T_ipd{:, 76};
-if iscell(m_ipd_raw)
-    pi_m_full = NaN(numel(m_ipd_raw),1);
-    for i=1:numel(m_ipd_raw)
-        v = m_ipd_raw{i};
-        if isnumeric(v), pi_m_full(i) = v;
-        elseif ischar(v) || isstring(v), pi_m_full(i) = str2double(v);
-        end
-    end
-else
-    pi_m_full = m_ipd_raw;
-end
+% Series A2303801R = "Imports of goods and services: Percentage changes" (was col 76),
+% the clean q/q % change ABS-published series. Sourced via the consolidated data layer.
+addpath(fullfile(projectdir, 'data'));
+[~, pi_m_full] = get_series('A2303801R');    % q/q % change (import-deflator)
+pi_m_full = pi_m_full(:);
 pi_m_full = pi_m_full(~isnan(pi_m_full));   % drop header / blank rows
 % Trim to estimation sample (last 122 obs)
 if numel(pi_m_full) >= T_est

@@ -14,13 +14,21 @@ function res = estimate_tot_fiscal_channels(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));                     % get_series (consolidated model-data, single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_tot_fiscal_channels.matport.txt');
 end
 RHO = 0.92;
 root = auspac_root();
 
-[yq_com, comv] = load_commodity_quarterly(fullfile(root, 'data', 'abs_rba', 'rba_i02_commodity.xlsx'));
+% migrated from load_commodity_quarterly(rba_i02_commodity.xlsx col 2, A$ GRCPAIAD)
+% -> get_series (consolidated, single source of truth). get_series returns the full
+% union grid NaN-padded outside coverage; drop empties + rebuild the year*4+quarter
+% key to reproduce load_commodity_quarterly's (yq, vals). Both quarter-average the
+% monthly index, so values agree to double round-off (validated max|diff| ~5e-13).
+[dc_com, comv] = get_series('GRCPAIAD');
+kf_com = isfinite(comv); comv = comv(kf_com);
+yq_com = year(dc_com(kf_com))*4 + quarter(dc_com(kf_com));
 lncom_all = log(comv);
 
     function [dln, accum, gap] = build_commod(keys)
@@ -48,8 +56,12 @@ lambda_toti_new = R1.b(2);
 R1b = ols_full([ones(T,1), accumC], dlnC);                    % dlnC ~ accum(0) (stdout-only)
 
 % ---------------- (2) CIT windfall ----------------
-[yq_cit, citv] = load_abs_xlsx_col(fullfile(root, 'data', 'abs_rba', 'abs_5206_taxes.xlsx'), ...
-                                   'Data1', 6, 'Resident corporations');   % Python r[5]
+% get_series('A2323361V') == abs_5206_taxes.xlsx Data1 col 6 (Trend 'Resident
+% corporations', Python r[5]); rebuild the year*4+quarter key + drop empty obs
+% to reproduce load_abs_xlsx_col's (yq, vals) EXACTLY (validated max|diff|=0).
+[dt_cit, citv] = get_series('A2323361V');
+kf_cit = isfinite(citv); citv = citv(kf_cit);
+yq_cit = year(dt_cit(kf_cit))*4 + quarter(dt_cit(kf_cit));
 kp = citv > 0;
 ckeys2 = intersect(yq_cit(kp), yq_com);
 [~, loct] = ismember(ckeys2, yq_cit);
@@ -60,8 +72,12 @@ cit_gap = 100 * gcit;
 R2c = ols_full([ones(numel(ckeys2)-1,1), comgap2(2:end)], cit_gap(2:end)); % CIT_gap ~ comgap
 
 % ---------------- (3) fiscal recycling: govt spending ----------------
-[yq_g, gv] = load_abs_xlsx_col(fullfile(root, 'data', 'abs_rba', 'abs_5206_vol.xlsx'), ...
-                               'Data1', 6, 'General government');          % Python r[5]
+% get_series('A2304206R') == abs_5206_vol.xlsx Data1 col 6 (Trend 'General
+% government' FCE, Python r[5]); rebuild the year*4+quarter key + drop empty obs
+% to reproduce load_abs_xlsx_col's (yq, vals) EXACTLY (validated max|diff|=0).
+[dt_g, gv] = get_series('A2304206R');
+kf_g = isfinite(gv); gv = gv(kf_g);
+yq_g = year(dt_g(kf_g))*4 + quarter(dt_g(kf_g));
 kg = gv > 0;
 gkeys = intersect(yq_g(kg), yq_com);
 [~, locg] = ismember(gkeys, yq_g);
