@@ -117,3 +117,28 @@ RBA data, with the Hamilton output gap and US/national-accounts/wages imputed �
 - Legacy FRED-layer column reference: [`../dynare/au_pac_model_data_README.md`](../dynare/au_pac_model_data_README.md)
 - Forecasting scope + full audit trail: [`../research/FORECASTING_READINESS_SCOPING_2026-06-28.md`](../research/FORECASTING_READINESS_SCOPING_2026-06-28.md)
 - Saved data vintage (RBA H1 GDP, 2026Q1): `data/rba_h1_gdp_2026q1.csv`
+
+---
+
+## Manual data mode (no downloads)
+
+To avoid the fetch machinery (FRED 403s, RBA/ABS API drift) you can drive the forecast entirely from **one
+hand-maintained CSV**:
+
+- **`data/manual_data_quarterly.csv`** — the 10 RAW source series (GDP $m CVM, CPI index, cash rate, US gap, US
+  CPI q/q, 10-yr yield, employment, consumption CVM, non-mining investment CVM, compensation of employees). One
+  row per quarter. Pre-filled from the current vintage; update by pasting each new quarter's public numbers.
+- **`data/manual_data_annual.csv`** — annual-frequency inputs. The forecast pipeline is entirely quarterly, so
+  this is a placeholder template (add annual calibration series here if/when needed).
+
+**Workflow:**
+1. `matlab -batch "cd data; make_manual_data"` — (re)generate the quarterly template pre-filled from current sources (one-off).
+2. Edit `manual_data_quarterly.csv` by hand each quarter.
+3. `matlab -batch "cd data; build_from_manual"` — reads the CSV, applies the same transforms (HP(1600) gap,
+   q/q growth, AENA per employee, rate scalings, demean, common-sample) and writes `dynare/estimation_data.mat`
+   directly. **No ABS/RBA/FRED calls.**
+4. Forecast as usual (`run_forecast.m`).
+
+Validated against the fetch pipeline: 8/10 observables byte-identical; `yhat_au`/`dy_bar_gap` differ only because
+the HP gap/trend is computed on the CSV's own sample (jump-off gap identical to 0.013 pp; forecast identical).
+The fetch pipeline (`build_dataset.m` + `refresh_vintage.m` + `prepare_estimation_data.m`) remains the default.
