@@ -4,6 +4,7 @@
 % calibration + intermediate builders) can read via get_series() with NO ABS/RBA/FRED reads. Then the two
 % CSVs are maintainable BY HAND. EXTEND = add a manifest row. (Monthly/semi-annual series are averaged to Q.)
 clear; clc;
+global AUSPAC_MODELDATA_RAW; AUSPAC_MODELDATA_RAW = true;   % this script BUILDS the CSVs -> readers must read raw
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here,'pac_blocks','matlab_io'));
 qk = @(y,q) y*4+q;
