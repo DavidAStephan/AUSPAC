@@ -86,9 +86,37 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
       k=qk(year(d),quarter(d)); v=T.(col);
     case 'absxlsx'
       [k,v,fq]=absxlsx(fl, ky, qk);
+    case 'twi_splice'                                          % RBA F11 TWI: splice pre-2009 (col 15) + current (col 3), q-avg
+      d0=fileparts(fl);                                        % both .xls live in the same dir as the manifest file
+      Ta=readtable(fullfile(d0,'rba_f11_pre2009.xls'),'Sheet','Data','VariableNamingRule','preserve');
+      Tb=readtable(fullfile(d0,'rba_f11_exchange.xls'),'Sheet','Data','VariableNamingRule','preserve');
+      dts=f11_dates([Ta{:,1}; Tb{:,1}]); tm=f11_vals([Ta{:,15}; Tb{:,3}]);
+      m=~isnat(dts)&~isnan(tm); dts=dts(m); tm=tm(m);
+      k=qk(year(dts),quarter(dts)); [k,v]=qavg(k,tm,qk);       % monthly -> quarterly mean (== accum_q in prepare_trade_price_data)
     otherwise, error('reader %s not implemented', rd);
   end
   k=k(:); v=double(v(:));
+end
+
+function d=f11_dates(raw)                                      % RBA F11 date col: datetime, or cell of datetime/'MMM-yyyy'
+  if isdatetime(raw), d=raw; return; end
+  d=NaT(numel(raw),1);
+  for i=1:numel(raw)
+    v=raw{i};
+    if isdatetime(v), d(i)=v;
+    elseif ischar(v)||isstring(v)
+      dd=datetime(v); if isnat(dd), dd=datetime(v,'InputFormat','MMM-yyyy'); end
+      d(i)=dd;
+    end
+  end
+end
+function x=f11_vals(raw)                                       % RBA F11 value col: numeric, or cell of numeric/char
+  if iscell(raw)
+    x=NaN(numel(raw),1);
+    for i=1:numel(raw), v=raw{i};
+      if isnumeric(v), x(i)=v; elseif ischar(v)||isstring(v), x(i)=str2double(v); end
+    end
+  else, x=raw; end
 end
 
 function [k,v]=tp_to_qk(tp, val, qk)                          % SDMX TIME_PERIOD 'YYYY-Qn' -> quarter key

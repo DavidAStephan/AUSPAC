@@ -41,11 +41,10 @@ gap = y - hp1600(y);     % HP(1600) output gap (%). NB two-sided HP is END-POINT
                          % vs Hamilton, which is end-point-robust but runs deep -> over-aggressive catch-up).
 
 %% ---- 2. au_pi : q/q % of ABS 6401 All-groups CPI -------------------------
-C = readtable(fullfile(here,'abs_6401_cpi_components.csv'));
-isAll = C.INDEX==10001 & C.REGION==50 & C.MEASURE==1;        % All groups, weighted-avg 8 capitals, index
-ctp = string(C.TIME_PERIOD(isAll)); cv = C.OBS_VALUE(isAll);
-ck  = nan(numel(ctp),1);
-for i=1:numel(ctp), s=char(ctp(i)); ck(i)=qkey(str2double(s(1:4)), str2double(s(7))); end
+if isempty(which('get_series')), addpath(here); end
+[cpi_d, cv] = get_series('10001');                          % INDEX 10001 REGION 50 MEASURE 1: All groups, weighted-avg 8 capitals, index
+ok = ~isnan(cv); cpi_d = cpi_d(ok); cv = cv(ok);            % model-data CSV (single source of truth)
+ck  = qkey(year(cpi_d), quarter(cpi_d));
 [ck,si]=sort(ck); cv=cv(si);
 au_pi_k = ck(2:end);  au_pi_v = diff(log(cv))*100;          % q/q % on quarter-key au_pi_k
 

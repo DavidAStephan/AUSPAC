@@ -385,56 +385,43 @@ fprintf('=== Done ===\n');
 %% ---------- helper functions ----------
 function [dates, vals, headers] = read_abs(fname, sheet)
     if nargin < 2, sheet = 'Data1'; end
-    [num, txt, raw] = xlsread(fname, sheet);
-    headers = txt(1, 2:end);   % col B onward (col A is dates header)
+    [~, txt, raw] = xlsread(fname, sheet);
+    headers = txt(1, 2:end);   % col B onward (col A is the dates header)
 
-    % ABS stores dates as Excel serial numbers in col A. xlsread returns
-    % `num` with col 1 = date serial, col 2+ = data values aligned with
-    % `headers`. Strip col 1 from num so vals(:, idx) matches headers{idx}.
-    if size(num, 2) >= length(headers) + 1
-        date_serials = num(:, 1);
-        vals = num(:, 2:end);
-    else
-        % Fallback: if num doesn't have a date col (text dates),
-        % vals == num and dates parsed from raw text.
-        date_serials = nan(size(num, 1), 1);
-        vals = num;
+    % FIX 2026-07-02 (5-quarter mis-dating bug): read BOTH dates and values from the SAME `raw` grid.
+    % The old code took VALUES from xlsread's `num` matrix but DATES from `raw`. xlsread strips leading
+    % all-TEXT rows from `num` but KEEPS the numeric metadata rows (rows 6-9: Collection Month / Series Start
+    % / Series End / No.Obs), so `num` was shifted UP 5 rows relative to `raw`. Applying the same data_start
+    % offset to both paired each date with the value 5 QUARTERS LATER (dragging the 2020 COVID crash into
+    % 2019, and mis-calibrating the CES base-year Q/K). Same-row read off `raw` is the correct alignment.
+    data_start = 10;                              % first data row = spreadsheet row 11 (0-based index 10)
+    if size(raw,1) <= data_start
+        dates = NaT(0,1); vals = zeros(0, numel(headers)); return;
     end
-
-    % Take only data rows (10 metadata rows above)
-    data_start = 10;  % first data row is row 11 in spreadsheet, index 10 in 0-based
-    if size(vals, 1) > data_start
-        vals = vals(data_start+1:end, :);
-        date_serials = date_serials(data_start+1:end);
-    end
-
-    % Build datetime vector
-    nR = size(vals, 1);
-    dates = NaT(nR, 1);
-    raw_col1 = raw(data_start+1:min(data_start+nR, size(raw, 1)), 1);
-    for i = 1:length(raw_col1)
-        d = raw_col1{i};
+    dr = raw(data_start+1:end, 1);
+    vr = raw(data_start+1:end, 2:end);
+    n  = size(dr, 1);
+    dates = NaT(n, 1);
+    for i = 1:n
+        d = dr{i};
         if isnumeric(d) && ~isnan(d)
             dates(i) = datetime(d, 'ConvertFrom', 'excel');
         elseif ischar(d) || isstring(d)
             try, dates(i) = datetime(d); catch, end
         end
     end
-    % If dates from raw failed but serials available, use those
-    nat_mask = isnat(dates);
-    use_serials = nat_mask & ~isnan(date_serials(1:length(dates)));
-    if any(use_serials)
-        dates(use_serials) = datetime(date_serials(use_serials), 'ConvertFrom', 'excel');
+    vals = nan(n, size(vr, 2));                   % values from the SAME raw rows (per-column, NaN-safe)
+    for c = 1:size(vr, 2)
+        col = vr(:, c);
+        isn = cellfun(@(x) isnumeric(x) && isscalar(x) && ~isempty(x), col);
+        if any(isn), vals(isn, c) = cell2mat(col(isn)); end
     end
 
-    % Trim trailing rows where date didn't parse
-    last_valid = find(~isnat(dates), 1, 'last');
-    if ~isempty(last_valid) && last_valid < length(dates)
-        dates = dates(1:last_valid);
-        vals = vals(1:last_valid, :);
-    elseif isempty(last_valid)
-        dates = NaT(0, 1);
-        vals = zeros(0, size(vals, 2));
+    last_valid = find(~isnat(dates), 1, 'last');  % trim trailing rows where the date didn't parse
+    if isempty(last_valid)
+        dates = NaT(0, 1); vals = zeros(0, size(vr, 2));
+    else
+        dates = dates(1:last_valid); vals = vals(1:last_valid, :);
     end
 end
 

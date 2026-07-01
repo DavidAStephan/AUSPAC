@@ -1,4 +1,14 @@
 %% download_extended_data.m
+% ============================================================================================
+% DEPRECATED (2026-07-02) — DO NOT USE. No callers remain in the codebase.
+%   - Sources ALL series from FRED, violating the ABS-first data-sourcing policy (ABS for every
+%     Australian series; FRED only for genuinely-foreign data).
+%   - Superseded by the single-source-of-truth data layer: build_model_data.m consolidates the
+%     raw ABS/RBA/FRED sources into model_data_{quarterly,annual}.csv, and everything downstream
+%     reads them via get_series(). The forecast vintage is refreshed by build_dataset.m +
+%     refresh_vintage.m (see data/FORECASTING_DATA_UPDATE_GUIDE.md).
+% Retained only for historical reference.
+% ============================================================================================
 % Downloads additional Australian macro data needed for the supply block,
 % labor market, and demand equations of the full semi-structural model.
 %
