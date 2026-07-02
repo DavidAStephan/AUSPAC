@@ -2387,12 +2387,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='e_level']
 	// SS differential lives in de_level's drift; cyclical adjustment in the real s_gap (a quarterly-PPP leg here was rejected).
-	e_level =  e_level(-1) + eps_e_perm + ((s_bar + s_gap) - (s_bar(-1) + s_gap(-1)));   // nominal FX carries the FULL real RER change = trend (s_bar) + gap (s_gap): a permanent ToT appreciation (s_bar down) durably lowers e_level (AUD price of USD-priced commodities/imports). The permanent leg flows on to pcm_aud_level/p_oil_aud_level/pi_Q_m/pQ_level_nm/pi_au_trad via e_level (they read e_level, not s_gap) -> nominal consistency. Note pi_Q_m: the appreciation (-alpha_pQm*theta_rer_com*eps_tot_perm) PARTIALLY OFFSETS its explicit +alpha_pQm*eps_tot_perm USD-price lift (opposite signs -> no same-direction double-count; Dutch-disease cushion).
+	e_level =  e_level(-1) + eps_e_perm + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)));   // UNITS FIX (2026-07-03, deep-review C1): e_level is PERCENT-class -- every consumer adds it to percent-class objects (pcm_f_level, p_oil_usd_level, dln_pcom in pi_Q_m/pi_au_food/pi_au_energy/pi_au_trad). The fraction-class s_gap delta therefore needs the x100 bridge (it was entering raw, making transitory FX->import-deflator pass-through ~1/100 of the estimated b_sr_pm); s_bar is already percent-class (inherits pcom_bar) and enters raw. Economics unchanged: nominal FX carries the FULL real RER change = trend (s_bar) + gap (s_gap); a permanent ToT appreciation (s_bar down) durably lowers e_level. Note pi_Q_m: the appreciation (-alpha_pQm*theta_rer_com*eps_tot_perm) PARTIALLY OFFSETS its explicit +alpha_pQm*eps_tot_perm USD-price lift (no same-direction double-count; Dutch-disease cushion).
 
 	// de_level: PPP-drift companion = balanced-growth drift (pi_ss_au - pi_ss_us) + cyclical FX-growth term.
 	// REPORTING-ONLY (no live equation, no lead, no own shock).
 	[blockname='',name='de_level']
-	de_level =  (pi_ss_au - pi_ss_us) + ((s_bar + s_gap) - (s_bar(-1) + s_gap(-1)));   // reporting-only; mirrors e_level's cyclical+trend FX-growth term for consistency.
+	de_level =  (pi_ss_au - pi_ss_us) + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)));   // reporting-only; mirrors e_level's cyclical+trend FX-growth term for consistency (percent class; UNITS FIX 2026-07-03).
 
 	// FISCAL reporting companions (feed nothing live). The substantive fiscal real drift (dln_g SS=g_y) is
 	// BK-infeasible standalone, so dln_g stays a stationary gap (SS=0). ln_G cumulates only the stationary gap.
@@ -2694,7 +2694,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_x_eq']
 	// Export LR target: world-demand elasticity (beta_x) on the non-resource share; resource share (w_x_res) tracks
 	// mining capacity ln_QN_m; RER (gamma_x) on both.
-	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * (s_bar + s_gap);   // RER = trend s_bar + gap; the permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
+	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap. UNITS FIX (2026-07-03, deep-review C1): s_bar is PERCENT-class (inherits pcom_bar; theta_rer_com is a log-log elasticity) while this target and s_gap are FRACTION-class logs -> s_bar/100. Pre-fix a +10% permanent ToT hit the target as a 107% RER move (exports -40%). The permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2735,7 +2735,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import LR target
 	[blockname='',name='ln_m_ne_eq']
-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar + s_gap);   // RER = trend + gap; permanent appreciation (s_bar<0, gamma_m_ne<0) permanently RAISES non-energy import demand (Dutch disease). I(1) level target only.
+	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap);   // RER = trend + gap; s_bar/100 = percent->fraction bridge (UNITS FIX 2026-07-03, see ln_x_eq). Permanent appreciation (s_bar<0, gamma_m_ne<0) permanently RAISES non-energy import demand (Dutch disease). I(1) level target only.
 
 	// Non-energy import ECM gap
 	[blockname='',name='m_ne_gap']
@@ -2755,7 +2755,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Energy import LR target
 	[blockname='',name='ln_m_e_eq']
-	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar + s_gap);   // RER = trend + gap; permanent appreciation raises energy import demand. I(1) level target only.
+	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar/100 + s_gap);   // RER = trend + gap; s_bar/100 = percent->fraction bridge (UNITS FIX 2026-07-03, see ln_x_eq). Permanent appreciation raises energy import demand. I(1) level target only.
 
 	// Energy import ECM gap
 	[blockname='',name='m_e_gap']
@@ -3015,7 +3015,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pi_au_core = pi_c + eps_pi;
 
 	[blockname='',name='pi_au_trad']
-	pi_au_trad = delta_trad_pm * pi_m + (1 - delta_trad_pm) * pibar_au + delta_trad_pcom * (dln_pcom + e_level - e_level(-1)) + delta_trad_s * s_gap;
+	pi_au_trad = delta_trad_pm * pi_m + (1 - delta_trad_pm) * pibar_au + delta_trad_pcom * (dln_pcom + e_level - e_level(-1)) + delta_trad_s * (100 * s_gap);   // x100 = fraction->percent bridge (UNITS FIX 2026-07-03): delta_trad_s is per-pp; reporting-only leg
 
 	[blockname='',name='pi_au_nontrad']
 	pi_au_nontrad = (pi_au - w_cpi_trad * pi_au_trad) / (1 - w_cpi_trad);
@@ -3885,7 +3885,7 @@ shocks;
     var eps_fw;         stderr 0.020;     // financial-wealth gap innovation (fraction class; placeholder)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert)
-    var eps_e_perm;     stderr 0.01;      // permanent nominal FX level innovation: e_level fraction class
+    var eps_e_perm;     stderr 1.0;       // permanent nominal FX level innovation. UNITS FIX (2026-07-03): e_level is PERCENT class (all consumers percent) -> std 1.0 = the 1% intended by the old "0.01 fraction" label
     var eps_tot_perm;   stderr 0.05;      // PERMANENT commodity-price TREND innovation (drives pcom_bar). std 0.05 (was 0.50 placeholder): a permanent ToT shift is RARE/small; the high commodity persistence is carried by the SLOW transitory reversion (lambda_pcom), not a large permanent shock. The bigger std over-injected I(1) variance into the real channels -> inflated the simulated moments (check_moments). Drives mining/fiscal/income (I(1), correct) + nominal deflators.
 end;
 
