@@ -21,7 +21,12 @@ if nargin < 1 || isempty(outfile)
 end
 root = auspac_root();
 
-% --- RBA F2: AU 2y (csv field 2) + 10y (field 5), daily -> quarterly average ---
+% --- RBA F2: AU 2y (csv field 2) + 10y (field 5), daily -> quarterly average.
+%     KEPT RAW (not get_series): the original averages only the days on which BOTH the 2y and 10y
+%     are quoted (joint day-filter). That cannot be reproduced from the model-data CSV, which stores
+%     the per-column quarterly average, not the daily observations. Verified: migrating it shifts
+%     kappa_sov (-0.0079 -> -0.0074), so the daily read stays. The 5232/GDP legs below DO migrate. ---
+addpath(fullfile(here, 'matlab_io'));                       % get_series_yq for the 5232/GDP legs below
 F = readcell(fullfile(root, 'data', 'abs_rba', 'rba_f2_capital_market_yields.csv'));
 key = []; y2 = []; y10 = [];
 for i = 1:size(F,1)
@@ -42,17 +47,13 @@ end
 uq = unique(key); Q2 = zeros(numel(uq),1); Q10 = zeros(numel(uq),1);
 for k = 1:numel(uq), m = key==uq(k); Q2(k) = mean(y2(m)); Q10(k) = mean(y10(m)); end
 
-% --- ABS 5232 T28 general-government net financial worth (closing stock, $m) ---
-t28 = fullfile(root, 'data', 'abs_rba', 'abs_5232_gengov_fin_assets_liabilities.xlsx');
-[ya, FA] = load_abs_series(t28, 'Data1', {'Amounts outstanding at end of period','Total financial assets'}, ...
-    {'Net transactions','Liabilities','Percentage','Trend'}, {'$ Millions'});
-[yl, LI] = load_abs_series(t28, 'Data1', {'Amounts outstanding at end of period','Total financial liabilities'}, ...
-    {'Net transactions','Percentage','Trend'}, {'$ Millions'});
+% --- ABS 5232 general-government financial assets/liabilities ($m), model-data CSV ---
+[ya, FA] = get_series_yq('A3407213K'); okA=~isnan(FA); ya=ya(okA); FA=FA(okA);   % Total financial assets
+[yl, LI] = get_series_yq('A3422327R'); okL=~isnan(LI); yl=yl(okL); LI=LI(okL);   % Total financial liabilities
 
-% --- nominal GDP = CVM GDP (5206 vol.csv col 124) x GDP IPD/100 ---
+% --- nominal GDP = CVM GDP (5206 vol.csv col 124, redirected) x GDP IPD/100 ---
 [yg, GDPcvm] = load_abs_csv_col(fullfile(root,'data','abs_rba','abs_5206_vol.csv'), 124);
-[yi, IPD] = load_abs_series(fullfile(root,'data','abs_rba','abs_5206_ipd.xlsx'), 'Data1', ...
-    {'GROSS DOMESTIC PRODUCT'}, {'Percentage','Trend','Contributions'}, {'Index Numbers'});
+[yi, IPD] = get_series_yq('A2303730T'); okI=~isnan(IPD); yi=yi(okI); IPD=IPD(okI);   % GDP IPD (Index Numbers)
 
 [K, c10, c2, faa, lia, gcvm, ipd] = align_quarters(uq,Q10, uq,Q2, ya,FA, yl,LI, yg,GDPcvm, yi,IPD);
 nfw = faa - lia;                 % general-govt net financial worth ($m); negative = net debtor

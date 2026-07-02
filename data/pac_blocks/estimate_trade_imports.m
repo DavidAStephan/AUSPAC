@@ -57,34 +57,19 @@ end
 % DATA-AUDIT FIX 2026-06-22 (TX-F1): the old `{:,12}` was A2304223T "GFCF Ownership transfer costs"
 % (Series Type = TREND) mislabeled "Dwellings-Total" -> wrong series AND Trend (the b1_x bug family).
 % Correct SA series is A2304098T (was MATLAB col 91). Looked up + SA-asserted so an ABS re-layout can't drift it.
-vol_xlsx = fullfile(projectdir,'data','abs_rba','abs_5206_vol.xlsx');
-meta = readcell(vol_xlsx, 'Sheet','Data1', 'Range','1:10');   % ABS metadata: row3=Series Type, row10=Series ID
-ih_col = find(strcmp(strtrim(string(meta(10,:))), 'A2304098T'), 1);
-assert(~isempty(ih_col), 'TX-F1: A2304098T (SA Dwellings-Total) not found in abs_5206_vol.xlsx');
-assert(contains(string(meta(3,ih_col)),'Seasonally Adjusted'), ...
-       'TX-F1: A2304098T col Series Type = "%s", expected Seasonally Adjusted', string(meta(3,ih_col)));
-T_vol = readtable(vol_xlsx, 'Sheet','Data1','VariableNamingRule','preserve');
-ih_lvl_raw = T_vol{:, ih_col};  % A2304098T, SA, "Private; GFCF - Dwellings - Total"
-if iscell(ih_lvl_raw)
-    ih_lvl = NaN(numel(ih_lvl_raw),1);
-    for i=1:numel(ih_lvl_raw)
-        v=ih_lvl_raw{i}; if isnumeric(v),ih_lvl(i)=v; elseif ischar(v)||isstring(v), ih_lvl(i)=str2double(v); end
-    end
-else
-    ih_lvl = ih_lvl_raw;
-end
+% MIGRATED 2026-07-02: raw readcell/readtable of A2304098T (abs_5206_vol.xlsx) -> get_series
+% (data/model_data_quarterly.csv, single-source-of-truth). Byte-identical on common quarters.
+% The xlsx-metadata SA/Series-ID assert was a raw-read guard on ABS layout drift; the CSV manifest
+% already fixes the mapping (build_model_data.m), so it is dropped. Downstream masking/alignment kept.
+addpath(fullfile(projectdir,'data','pac_blocks','matlab_io'));
+addpath(fullfile(projectdir,'data'));
+[ih_dates_full, ih_lvl] = get_series('A2304098T');  % SA, "Private; GFCF - Dwellings - Total"
 mask = ~isnan(ih_lvl);
 dln_ih_aligned = NaN(T,1);
 % Use the same accumulated approach: index by vol_dates (same order)
 ix_in_vol = find(~isnan(D.x_vol));
 dln_ih_arr = [NaN; diff(log(ih_lvl(mask)))*100];
 % Recover positions in full master
-ih_dates_full = T_vol{:,1};
-if iscell(ih_dates_full)
-    dt = NaT(numel(ih_dates_full),1);
-    for i=1:numel(ih_dates_full), v=ih_dates_full{i}; if ischar(v)||isstring(v), dt(i)=datetime(v); elseif isdatetime(v), dt(i)=v; end; end
-    ih_dates_full = dt;
-end
 ih_dates_valid = ih_dates_full(mask);
 ihk = qkey(ih_dates_valid);
 for t=1:T

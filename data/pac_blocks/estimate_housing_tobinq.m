@@ -35,18 +35,9 @@ dsf = fullfile(root, 'dataset.csv');
 [yq_pi, piv] = load_macro_csv(dsf, 'au_pi');
 
 % dwellings GFCF deflator (ABS 5206 IPD Data1, as in estimate_houseinv_deflator_ecm)
-C = readcell(fullfile(root, 'data', 'abs_rba', 'abs_5206_ipd.xlsx'), 'Sheet', 'Data1');
-nrow = size(C, 1);
-c_ih = find_col(C(1,:), {'dwellings', 'total'});
-pih = nan(nrow-1, 1); yq_c = nan(nrow-1, 1);
-for r = 2:nrow
-    x = C{r, 1};
-    if isdatetime(x) && ~isnat(x)
-        yq_c(r-1) = year(x)*4 + ceil(month(x)/3);
-        v = C{r, c_ih};
-        if isnumeric(v), pih(r-1) = v; end
-    end
-end
+% Single-source-of-truth: get_series maps A2303713R = the "Dwellings - Total" IPD
+% level column (SA) that find_col({'dwellings','total'}) resolved to (byte-identical).
+[yq_c, pih] = get_series_yq('A2303713R');
 okc = ~isnan(yq_c) & ~isnan(pih);
 
 [keys, Ic, phn, mrt, yg, pi, pIH] = align_quarters( ...

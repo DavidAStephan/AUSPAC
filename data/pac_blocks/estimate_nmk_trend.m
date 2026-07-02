@@ -22,18 +22,12 @@ end
 root = auspac_root();
 RHO_NT = 0.95;   % calibrated (see header)
 
-% O+P+Q persons (M19), ABS Labour Account SDMX long CSV
-T = readtable(fullfile(root, 'data', 'abs_rba', 'abs_labour_acct_q_nonmarket_OPQ_sa.csv'), ...
-              'VariableNamingRule', 'preserve');
-meas = string(T.('MEASURE'));
-isP = (meas == "M19");
-tp = string(T.('TIME_PERIOD')); tp = tp(isP);
-vv = double(T.('OBS_VALUE'));   vv = vv(isP);
-yq = str2double(extractBefore(tp, 5))*4 + str2double(extractAfter(tp, '-Q'));
-[yq, ord] = sort(yq); vv = vv(ord);
-% sum duplicate quarters (if industries are stacked)
-[uq, ~, ic] = unique(yq);
-nOPQ = accumarray(ic, vv);
+% O+P+Q persons (M19) summed over the 3 stacked industries, from the model-data CSV (single source
+% of truth). abs_labo_M19_sum = sdmx_measure_sum of MEASURE==M19 per quarter -- byte-identical to
+% the former readtable + accumarray industry-sum.
+if isempty(which('get_series')), addpath(fullfile(root, 'data')); end
+[d_m19, nOPQ] = get_series('abs_labo_M19_sum');
+ok = ~isnan(nOPQ); uq = year(d_m19(ok))*4 + quarter(d_m19(ok)); nOPQ = nOPQ(ok);
 
 % total employed persons (ABS 6202 via extended_dataset.csv)
 [yq_t, ntot] = load_macro_csv(fullfile(root, 'data', 'extended_dataset.csv'), 'au_employment');

@@ -27,16 +27,13 @@ pick = @(kk,vv) arrayfun(@(t) locpick(kk,vv,K(t)), (1:n)');
 % -- raw AU levels from in-repo ABS --
 [gk,gv] = load_abs_csv_col(fullfile(here,'abs_rba','abs_5206_vol.csv'),124);  au_gdp_cvm = pick(gk,gv);
 [ck,cvv]= load_abs_csv_col(fullfile(here,'abs_rba','abs_5206_vol.csv'),87);   au_consumption_cvm = pick(ck,cvv);
-C = readtable(fullfile(here,'abs_6401_cpi_components.csv')); iA = C.INDEX==10001 & C.REGION==50 & C.MEASURE==1;
-ctp=string(C.TIME_PERIOD(iA)); cpk=arrayfun(@(s) qk(str2double(extractBefore(s,'-Q')),str2double(extractAfter(s,'-Q'))), ctp);
-au_cpi = pick(cpk, C.OBS_VALUE(iA));
+[cpk,cpv] = get_series_yq('10001');   % ABS 6401 All-groups CPI (INDEX 10001, REGION 50, MEASURE 1) via model-data CSV
+au_cpi = pick(cpk, cpv);
 NM = readtable(fullfile(here,'nonmining_investment_quarterly_cvm.csv'));
 nmd = NM.date; if ~isdatetime(nmd), nmd=datetime(string(nmd),'InputFormat','yyyy-MM-dd'); end
 au_nm_investment_cvm = pick(qk(year(nmd),quarter(nmd)), NM.nm_gfcf_cvm_q);
-[~,~,hi]=xlsread(fullfile(here,'abs_rba','abs_5206_household_income.xlsx'),'Data1');
-ids=string(hi(10,2:end)); dat=cell2mat(hi(11:end,2:end)); dr=hi(11:end,1);
-dn=nan(numel(dr),1); for i=1:numel(dr), d=dr{i}; if ischar(d)||isstring(d), dn(i)=datenum(d); elseif isnumeric(d)&&~isempty(d), dn(i)=d+datenum('1900-01-01')-2; end; end
-hdt=datetime(dn,'ConvertFrom','datenum'); au_coe = pick(qk(year(hdt),quarter(hdt)), dat(:,ids=="A2302915V"));
+[hik,hiv] = get_series_yq('A2302915V');   % ABS 5206 compensation of employees, SA, $M via model-data CSV
+au_coe = pick(hik, hiv);
 
 % -- rate/gap series from the current dataset.csv + extended_dataset.csv build --
 au_cash_rate = D.au_irate*4;  us_ygap = D.us_ygap;  us_pi = D.us_pi;

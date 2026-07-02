@@ -10,8 +10,10 @@ addpath(fullfile(here,'matlab_io')); addpath(fullfile(here,'..','pac_helpers'));
 root = auspac_root(); dr = fullfile(root,'data');
 rho_w = 0.90;
 
-[yq_fw, FW] = xlsx_series(fullfile(dr,'abs_rba','abs_5232_household_balance_sheet.xlsx'), 'A83722657A');
-[yq_pc, pC] = xlsx_series(fullfile(dr,'abs_rba','abs_5206_ipd.xlsx'),                     'A2303940R');
+[yq_fw, FW] = get_series_yq('A83722657A');   % 5232 household total financial assets (single-source model-data CSV)
+[yq_pc, pC] = get_series_yq('A2303940R');    % 5206 household consumption IPD
+kFW=~isnan(FW); yq_fw=yq_fw(kFW); FW=FW(kFW);
+kPC=~isnan(pC); yq_pc=yq_pc(kPC); pC=pC(kPC);
 [yqC, Cv] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 87);
 [yqG, Gv] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 124);
 kC=~isnan(Cv); kG=~isnan(Gv);

@@ -6,20 +6,12 @@ clear; clc;
 root = fullfile(fileparts(mfilename('fullpath')),'..','..');
 addpath(fullfile(root,'data','pac_helpers'));
 HP = @(y,l) hp_local(y,l);
-% --- housing debt-to-income (RBA E2, col 'Housing debt to income') ---
-raw = readcell(fullfile(root,'data','abs_rba','rba_e2_data.csv'));
-col=[]; for rr=1:min(12,size(raw,1)); tt=string(raw(rr,:)); c=find(contains(tt,'Housing debt to income') & ~contains(lower(tt),'owner'),1); if ~isempty(c), col=c; break; end; end
-assert(~isempty(col),'Housing debt to income column not found');
-fprintf('RBA E2: "Housing debt to income" = column %d\n', col);
-n=size(raw,1); d2y=nan(n,1); dt=NaT(n,1);
-for r=2:n
-  v=raw{r,col};
-  if isnumeric(v) && ~isnan(v)
-    d2y(r)=v;
-    ds=raw{r,1}; try, dt(r)=datetime(ds); catch, try, dt(r)=datetime(ds,'InputFormat','MMM-yyyy'); catch, end; end
-  end
-end
-ok=~isnan(d2y)&~isnat(dt); d2y=d2y(ok); dt=dt(ok);
+addpath(fullfile(root,'data','pac_blocks','matlab_io'));
+% --- housing debt-to-income (RBA E2, 'Housing debt to income' = BHFDDIH) via get_series (single source of truth) ---
+fprintf('RBA E2: "Housing debt to income" = column %d\n', 5);   % BHFDDIH (RBA E2 col 5); via get_series
+[yq,d2y]=get_series_yq('BHFDDIH');
+ok=~isnan(d2y); d2y=d2y(ok); yq=yq(ok);
+yr=floor((yq-1)/4); qq=yq-yr*4; dt=dateshift(datetime(yr,qq*3,1),'end','month');  % period-end quarter dates (matches raw RBA E2 dating)
 fprintf('debt-to-income: %d obs, %s .. %s\n', numel(d2y), string(dt(1)), string(dt(end)));
 % --- house prices (ph_long) ---
 PH = readtable(fullfile(root,'data','house_price_history_long.csv'));
