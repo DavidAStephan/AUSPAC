@@ -1138,9 +1138,13 @@ rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 // (gamma_w wrong-signed -> 0), slack weak (insignificant on u_hat t=-1.6, marginal on pv t=-2.3).
 lambda_w = 0.356;    // wage own-lag persistence (constrained OLS on AENA; raw AENA AR(1) is only ~0.06 -> jumpier wage)
 gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
-kappa_w  = 17.0;   // wage-Phillips slack slope (applied to pv_u_gap); calibrated 2026-06-30 to land CPI ~-0.18 p.a.
-                   // (preserves the model's established monetary transmission);
-                   // gamma_w=0 means kappa_w now carries the nominal slack response.
+kappa_w  = 34.32;  // wage-Phillips slack slope (applied to pv_u_gap). RESTORED to the estimation-anchored,
+                   // units-correct value (2026-07-03, deep-review M2 follow-up): 0.3432 percent-class OLS slope
+                   // x100 fraction-class rescale = 34.32 (the documented 0.34->34.32 units fix). The 2026-06-30
+                   // cut to 17.0 was an IRF-target calibration ("land CPI ~-0.18 p.a.") made INSIDE the broken
+                   // economy (dead ERPT via the e_level seam + ~nil Taylor activity leg); with C1/M2 fixed, the
+                   // estimated slope delivers a year-ended CPI trough of ~-0.11 pp p.a. (RBA band -0.1/-0.25).
+                   // gamma_w=0 means kappa_w carries the nominal slack response.
 okun_coeff = -0.13;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
 // kappa_unm RETIRED 2026-06-24: the NAIRU->potential pass-through is no longer an additive shifter; the NAIRU now
@@ -1208,7 +1212,7 @@ s_BBB_ss = 0.05;
 rho_s = 0.775;
 // s_gap FX: a UIP leg + a relative-inflation/PPP leg. Both gaps (=0 at SS) -> SS-preserving.
 alpha_s_uip = 0.0185;  // UIP / interest-rate-differential FX strength
-alpha_s_pi  = 0.05;   // relative-inflation (PPP) loading on s_gap
+alpha_s_pi  = 0.01;   // relative-inflation (PPP) loading on s_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha_s_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi_au| POSITIVE, +0.054 %/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag_sgap_loop.m sweep). alpha_s_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing).
 beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
