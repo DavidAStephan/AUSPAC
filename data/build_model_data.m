@@ -59,6 +59,10 @@ function [k,v,fq] = read_series(rd, fl, ky, qk)
         elseif ismember('INDUSTRY',T.Properties.VariableNames),    m = m & string(T.INDUSTRY)==ind; end
       end
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
+    case 'sdmx_measure_sum'                                               % MEASURE==key, SUM OBS_VALUE across the stacked industry rows per quarter (nmk O+P+Q)
+      T=readtable(fl,'TextType','string'); m = string(T.MEASURE)==string(ky);
+      [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);
+      [u,~,ic]=unique(k); v=accumarray(ic, v, [], @(x) sum(x,'omitnan')); k=u;
     case 'sdmx_ind'
       T=readtable(fl,'TextType','string'); m = string(T.INDUSTRY)==string(ky);  % ABS SDMX keyed on INDUSTRY (6345 WPI: B / TOT)
       [k,v]=tp_to_qk(T.TIME_PERIOD(m), T.OBS_VALUE(m), qk);

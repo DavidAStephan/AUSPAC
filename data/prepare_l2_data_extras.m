@@ -32,6 +32,8 @@ clear; clc;
 fprintf('=== Phase L2-extras: close 4 of 5 wp1044 data gaps ===\n\n');
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
+addpath(fullfile(projectdir, 'data'));                       % get_series (single source of truth)
+addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
 L2 = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
 S  = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
 
@@ -39,14 +41,15 @@ supply_dates = L2.dates;
 nQ = L2.nQ;
 
 %% 1. Exports + Imports (volumes, SA)
-xlsx_vol = fullfile(projectdir, 'data', 'abs_rba', 'abs_5206_vol.xlsx');
-fprintf('Reading exports/imports from %s...\n', xlsx_vol);
-ex = read_abs_series(xlsx_vol, 'A2304114F');
-im = read_abs_series(xlsx_vol, 'A2304115J');
+% Sourced from the consolidated model-data CSV (get_series, single source of
+% truth) instead of raw data/abs_rba/abs_5206_vol.xlsx.
+fprintf('Reading exports/imports via get_series (model_data CSV)...\n');
+[ex_dates, ex_vals] = get_series('A2304114F');
+[im_dates, im_vals] = get_series('A2304115J');
 
 % Align to supply_dates
-exports = align_q(ex.vals, ex.dates, supply_dates);
-imports = align_q(im.vals, im.dates, supply_dates);
+exports = align_q(ex_vals, ex_dates, supply_dates);
+imports = align_q(im_vals, im_dates, supply_dates);
 fprintf('exports: %d valid obs, mean=%.0f $M\n', sum(~isnan(exports)), mean(exports, 'omitnan'));
 fprintf('imports: %d valid obs, mean=%.0f $M\n', sum(~isnan(imports)), mean(imports, 'omitnan'));
 
@@ -63,22 +66,16 @@ Delta_df_bar_full = hp_trend(Delta_df_full, 1600);
 fprintf('df_full (c + ih + exports): %d valid obs\n', sum(~isnan(df_full)));
 
 %% 3. p_IH: new dwellings IPD (A2303713R)
-xlsx_ipd = fullfile(projectdir, 'data', 'abs_rba', 'abs_5206_ipd.xlsx');
-fprintf('Reading dwellings IPD from %s...\n', xlsx_ipd);
-ipd_dwell = read_abs_series(xlsx_ipd, 'A2303713R');
-p_IH = align_q(ipd_dwell.vals, ipd_dwell.dates, supply_dates);
+% Sourced via get_series (model_data CSV) instead of raw abs_5206_ipd.xlsx.
+fprintf('Reading dwellings IPD via get_series (model_data CSV)...\n');
+[ipd_dates, ipd_vals] = get_series('A2303713R');
+p_IH = align_q(ipd_vals, ipd_dates, supply_dates);
 fprintf('p_IH (dwellings IPD): %d valid obs\n', sum(~isnan(p_IH)));
 
-%% 4. p_SH: ABS 6416 RPPI weighted-8-cities (Index Numbers, col 10 in CSV)
-csv_rppi = fullfile(projectdir, 'data', 'abs_rba', 'abs_6416_rppi.csv');
-fprintf('Reading RPPI from %s...\n', csv_rppi);
-% Force dd/MM/uuuu parsing -- ABS RPPI uses Australian date format
-opts = detectImportOptions(csv_rppi, 'NumHeaderLines', 9);
-opts.VariableTypes{1} = 'char';      % read date as string first
-T_rppi = readtable(csv_rppi, opts);
-rppi_dates_str = T_rppi.(opts.VariableNames{1});
-rppi_dates = datetime(rppi_dates_str, 'InputFormat', 'dd/MM/uuuu');
-rppi_index = T_rppi.(opts.VariableNames{10});
+%% 4. p_SH: ABS 6416 RPPI weighted-8-cities (Index Numbers, col 10 = A83728455L)
+% Sourced via get_series (model_data CSV) instead of raw abs_6416_rppi.csv col 10.
+fprintf('Reading RPPI via get_series (model_data CSV)...\n');
+[rppi_dates, rppi_index] = get_series('A83728455L');
 p_SH = align_q(rppi_index, rppi_dates, supply_dates);
 fprintf('p_SH (RPPI 8-cities): %d valid obs (RPPI starts ~2003)\n', sum(~isnan(p_SH)));
 

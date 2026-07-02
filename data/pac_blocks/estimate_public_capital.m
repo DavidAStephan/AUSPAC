@@ -23,18 +23,14 @@ end
 root = auspac_root();
 NYR = 5;   % trailing-years average window
 
-% --- column maps (1-based MATLAB; verified against the ABS series IDs in each file) ---
-% COE (Compensation of employees): pubadm / edu / health
-coe_cols = [56 57 58];   % A3347667A / A3347707J / A3347748C
-% CFC (consumption of fixed capital / depreciation): pubadm / edu / health
-cfc_cols = [16 17 18];   % A3347655T / A3347695K / A3347736V
-% Net capital stock, CURRENT prices (nominal, to match COE/CFC): pubadm / edu / health
-k_cols   = [193 198 203]; % A3347684C / A3347724K / A3347765F
-
-abs_yearsum = @(fn, cols) local_yearsum(fullfile(root,'data','abs_rba',fn), cols);
-[yC, COE] = abs_yearsum('abs_5204_compensation.xlsx',     coe_cols);
-[yF, CFC] = abs_yearsum('abs_5204_depreciation.xlsx',     cfc_cols);
-[yK, K]   = abs_yearsum('abs_5204_net_capital_stock.xlsx', k_cols);
+% --- public-services (pubadm+edu+health) COE/CFC/K, summed over the 3 industries, from the
+%     model-data CSV (single source of truth). get_series-by-ID replaces the raw col-index read:
+%       COE = A3347667A+A3347707J+A3347748C   (5204 compensation of employees, cols 56/57/58)
+%       CFC = A3347655T+A3347695K+A3347736V   (5204 consumption of fixed capital, cols 16/17/18)
+%       K   = A3347684C+A3347724K+A3347765F   (5204 net capital stock, current prices, cols 193/198/203)
+[yC, COE] = getsum_yr({'A3347667A','A3347707J','A3347748C'});
+[yF, CFC] = getsum_yr({'A3347655T','A3347695K','A3347736V'});
+[yK, K]   = getsum_yr({'A3347684C','A3347724K','A3347765F'});
 
 % align on common years
 yrs = intersect(intersect(yC, yF), yK);
@@ -92,4 +88,20 @@ end
 % one row per year (ABS annual; guard duplicates)
 [yrs, ~, ic] = unique(yy);
 vals = accumarray(ic, ss);
+end
+
+function [yrs, vals] = getsum_yr(ids)
+% Sum the given get_series IDs by calendar year (public-services 3-industry sum), sourcing from
+% the model-data CSV (single source of truth). Byte-identical replacement for the former
+% local_yearsum() col-index read of the raw ABS 5204 workbooks (each ID is one industry column).
+    if isempty(which('get_series')), addpath(fullfile(fileparts(mfilename('fullpath')), '..')); end
+    yrs = []; vals = [];
+    for k = 1:numel(ids)
+        [d, v] = get_series(ids{k}); ok = ~isnan(v); y = year(d(ok)); v = v(ok);
+        if k == 1
+            yrs = y; vals = v;
+        else
+            [yrs, ia, ib] = intersect(yrs, y); vals = vals(ia) + v(ib);
+        end
+    end
 end

@@ -16,24 +16,40 @@ function res = estimate_houseinv_deflator_ecm(outfile)
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
+addpath(fullfile(here, '..'));   % data/ dir for get_series (single source of truth)
 if nargin < 1 || isempty(outfile)
     outfile = fullfile(here, 'results_houseinv_deflator_ecm.matport.txt');
 end
 
-C = readcell(fullfile(auspac_root(), 'data', 'abs_rba', 'abs_5206_ipd.xlsx'), 'Sheet', 'Data1');
-[nrow, ~] = size(C);
-c_ih = find_col(C(1,:), {'dwellings', 'total'});       % Private GFCF Dwellings - Total deflator
-c_m  = find_col(C(1,:), {'imports of goods'});
-c_q  = find_col(C(1,:), {'gross domestic product'});
-
-lpIH = log(series(C, c_ih));
-lpM  = log(series(C, c_m));
-lpQ  = log(series(C, c_q));
-dts  = NaT(nrow-1, 1);
-for r = 2:nrow
-    x = C{r, 1};
-    if isdatetime(x) && ~isnat(x), dts(r-1) = x; end
+% ABS 5206 IPD levels now come from the consolidated model_data CSV via get_series
+% (SINGLE SOURCE OF TRUTH) instead of a raw abs_5206_ipd.xlsx read:
+%   dwellings-total (was find_col{'dwellings','total'} = col 11 Index Numbers) = A2303713R
+%   imports-of-goods (was find_col{'imports of goods'})                        = A2303729J
+%   GDP (was find_col{'gross domestic product'})                               = A2303730T
+% NOTE: the dwellings-total IPD *level* is A2303713R (col 11 "Index Numbers"); A2303769A is the
+% col-49 "Percentage changes" companion, not the level find_col picks first.
+% Use the dwellings dates as the master quarterly grid and re-align imports & GDP onto
+% it by a year*4+quarter key, then apply the SAME >=1980 & finite mask as the raw read.
+qkey = @(x) year(x)*4 + floor((month(x)-1)/3);   % quarter index for date alignment
+[dts,  gih_v] = get_series('A2303713R');          % Private GFCF Dwellings - Total deflator (master grid)
+[gm_d, gm_v ] = get_series('A2303729J');          % Imports of goods deflator level
+[gq_d, gq_v ] = get_series('A2303730T');          % GDP/VA deflator level
+mapIH = containers.Map(qkey(dts),  gih_v);
+mapM  = containers.Map(qkey(gm_d), gm_v);
+mapQ  = containers.Map(qkey(gq_d), gq_v);
+nrow = numel(dts) + 1;   % preserve the row-count contract (data rows = nrow-1)
+lpIH = nan(numel(dts),1); lpM = nan(numel(dts),1); lpQ = nan(numel(dts),1);
+for i = 1:numel(dts)
+    if ~isnat(dts(i))
+        ki = qkey(dts(i));
+        if isKey(mapIH,ki), lpIH(i) = mapIH(ki); end
+        if isKey(mapM, ki), lpM(i)  = mapM(ki);  end
+        if isKey(mapQ, ki), lpQ(i)  = mapQ(ki);  end
+    end
 end
+lpIH = log(lpIH);
+lpM  = log(lpM);
+lpQ  = log(lpQ);
 ok = ~isnat(dts) & (year(dts) >= 1980) & isfinite(lpIH) & isfinite(lpM) & isfinite(lpQ);
 lpIH = lpIH(ok); lpM = lpM(ok); lpQ = lpQ(ok); dd = dts(ok);
 Tn = numel(lpIH);
@@ -71,8 +87,12 @@ res = struct('omega_pih', OMEGA_USE, 'b_ECM_pih', b_ECM_pih, 't_ecm', t_ecm, ...
 
 L = {};
 L{end+1} = 'Housing-inv deflator two-step ECM (ECB-MC C3, omega_pih + b_ECM_pih)';
-L{end+1} = sprintf('Sample %s..%s  T=%d', char(string(dd(1), 'yyyy-MM-dd')), ...
-                   char(string(dd(end), 'yyyy-MM-dd')), Tn);
+% get_series carries quarter-START dates (yyyy-{01,04,07,10}-01); the raw abs_5206_ipd.xlsx
+% carried the quarter-END-month label (yyyy-{03,06,09,12}-01). Shift the DISPLAY-ONLY sample
+% string by +2 months so the printed label is byte-identical to the former raw read.
+ddlab = dd + calmonths(2);
+L{end+1} = sprintf('Sample %s..%s  T=%d', char(string(ddlab(1), 'yyyy-MM-dd')), ...
+                   char(string(ddlab(end), 'yyyy-MM-dd')), Tn);
 L{end+1} = '';
 L{end+1} = sprintf('Step1a (free): a_vapq=%+.4f(t=%+.2f) a_m=%+.4f(t=%+.2f); EG-ADF t=%.3f', ...
                    R1.b(2), R1.tstat(2), R1.b(3), R1.tstat(3), t_eg);

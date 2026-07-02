@@ -20,12 +20,12 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 root = auspac_root(); dr = fullfile(root, 'data');
 hh = fullfile(dr,'abs_rba','abs_5206_household_income.xlsx');
 
-[yq_L1,L1] = xlsx_series(hh,'A2302888X');   % compensation of employees
-[yq_L2,L2] = xlsx_series(hh,'A2302887W');   % gross mixed income
-[yq_T ,Tr] = xlsx_series(hh,'A2302924W');   % total secondary income receivable (transfers)
-[yq_P ,Pr] = xlsx_series(hh,'A2302916W');   % total property income receivable
-[yq_D ,Di] = xlsx_series(hh,'A2302912L');   % GROSS DISPOSABLE INCOME (Trend). DATA-AUDIT 2026-06-22 (HGI-01): was A2302898C = "TOTAL GROSS INCOME" (a different, ~25-30% larger series that omits income-tax/secondary-income-payable) -> biased every share down. A2302912L is GDI proper, same Trend vintage as the comp/GMI numerator legs.
-[yq_pc,pC] = xlsx_series(fullfile(dr,'abs_rba','abs_5206_ipd.xlsx'),'A2303940R');
+[yq_L1,L1] = gs_masked('A2302888X');        % compensation of employees
+[yq_L2,L2] = gs_masked('A2302887W');        % gross mixed income
+[yq_T ,Tr] = gs_masked('A2302924W');        % total secondary income receivable (transfers)
+[yq_P ,Pr] = gs_masked('A2302916W');        % total property income receivable
+[yq_D ,Di] = gs_masked('A2302912L');        % GROSS DISPOSABLE INCOME (Trend). DATA-AUDIT 2026-06-22 (HGI-01): was A2302898C = "TOTAL GROSS INCOME" (a different, ~25-30% larger series that omits income-tax/secondary-income-payable) -> biased every share down. A2302912L is GDI proper, same Trend vintage as the comp/GMI numerator legs.
+[yq_pc,pC] = gs_masked('A2303940R');
 [yqC ,Cv ] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 87); kC=~isnan(Cv);
 
 [keys,L1c,L2c,Trc,Prc,Dic,pCc,Cc] = align_quarters(yq_L1,L1, yq_L2,L2, yq_T,Tr, yq_P,Pr, yq_D,Di, yq_pc,pC, yqC(kC),Cv(kC));

@@ -18,9 +18,11 @@ addpath(fullfile(here, '..', 'pac_helpers'));
 root = auspac_root();
 dr = fullfile(root, 'data');
 
-% --- property income + consumption deflator (xlsx) ---
-[yq_pr, prop] = xlsx_series(fullfile(dr,'abs_rba','abs_5206_household_income.xlsx'), 'A2302916W');
-[yq_pc, pC]   = xlsx_series(fullfile(dr,'abs_rba','abs_5206_ipd.xlsx'),             'A2303940R');
+% --- property income + consumption deflator (single-source-of-truth model-data CSV) ---
+[yq_pr, prop] = get_series_yq('A2302916W');
+[yq_pc, pC]   = get_series_yq('A2303940R');
+kPr = ~isnan(prop); yq_pr = yq_pr(kPr); prop = prop(kPr);
+kPc = ~isnan(pC);   yq_pc = yq_pc(kPc); pC   = pC(kPc);
 
 % --- real consumption + GDP (abs_5206_vol.csv: C col 87, GDP col 124; housing-estimator convention) ---
 [yqC, Cv] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 87);

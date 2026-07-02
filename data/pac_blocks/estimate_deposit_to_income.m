@@ -13,22 +13,26 @@ function res = estimate_deposit_to_income(outfile)
 here = fileparts(mfilename('fullpath'));
 if nargin < 1 || isempty(outfile), outfile = fullfile(here, 'results_deposit_to_income.txt'); end
 root = fullfile(here, '..', '..');
+addpath(fullfile(here, 'matlab_io'));   % get_series_yq (single-source-of-truth model-data layer)
 
-[dep_d, dep] = abs_col(fullfile(root,'data','abs_rba','abs_5232_household_balance_sheet.xlsx'), 20);
+% Single source of truth: read from data/model_data_*.csv via get_series (byte-identical to
+% the former raw ABS reads on every common quarter). get_series_yq returns the full CSV grid
+% with NaN where absent; mask to valid rows to reproduce the old reader's non-NaN contract.
+[dep_yq, dep] = abs_col('A83722680X', 20);
 dep = dep * 1000;   % UNIT FIX: balance sheet is $Billions, income file is $Millions -> $b*1000 = $m
-[gdi_d, gdi] = abs_col(fullfile(root,'data','abs_rba','abs_5206_household_income.xlsx'), 36);
-[rec_d, rec] = abs_col(fullfile(root,'data','abs_rba','abs_5206_household_income.xlsx'), 5);   % interest receivable
-[pay_d, pay] = abs_col(fullfile(root,'data','abs_rba','abs_5206_household_income.xlsx'), 21);  % interest payable - dwellings
+[gdi_yq, gdi] = abs_col('A2302912L', 36);
+[rec_yq, rec] = abs_col('A85125533J', 5);   % interest receivable
+[pay_yq, pay] = abs_col('A2302899F', 21);  % interest payable - dwellings
 
 % align deposit stock (5232) with GDI (5206) on common quarters
-[cd, ia, ib] = intersect(datenum(dep_d), datenum(gdi_d));
-D = dep(ia); G = gdi(ib); dts = datetime(cd,'ConvertFrom','datenum');
+[cd, ia, ib] = intersect(dep_yq, gdi_yq);
+D = dep(ia); G = gdi(ib); dts = yq2dt(cd);
 ratio = D ./ (4*G);                 % deposits / annual disposable income
 dep2y_ss = 4 * mean(ratio);         % mirror d2y_ss construction (4 x annual ratio)
 dep2y_ss_l10 = 4 * mean(ratio(end-min(39,numel(ratio)-1):end));  % last ~10yr
 
 % net interest position (on the income file's own grid)
-[ci, ja, jb] = intersect(datenum(rec_d), datenum(pay_d));
+[ci, ja, jb] = intersect(rec_yq, pay_yq);
 nrec = rec(ja); npay = pay(jb);
 net_int = nrec - npay;              % >0 = net interest receiver (saver), <0 = net payer (borrower)
 
@@ -54,18 +58,17 @@ L{end+1} = sprintf('  -> households are net interest %s; the deposit (asset) leg
 fid = fopen(outfile,'w'); fprintf(fid,'%s\n',L{:}); fclose(fid);
 fprintf('\ndep2y_ss = %.4f (full) / %.4f (last10yr)  [d2y_ss=5.91]  net-int mean = $%.0fm/q\n', dep2y_ss, dep2y_ss_l10, mean(net_int));
 
-    function [dts, x] = abs_col(fn, col)
-        C = readcell(fn, 'Sheet', 'Data1');
-        n = size(C,1); dts = NaT(n,1); x = nan(n,1);
-        for r = 1:n
-            a = C{r,1};
-            if isdatetime(a), dts(r) = a;
-            elseif (ischar(a)||isstring(a)) && ~isempty(regexp(string(a),'\d{4}','once'))
-                try, dts(r) = datetime(string(a)); catch, end
-            end
-            v = C{r,col}; if isnumeric(v) && isscalar(v), x(r) = v; end
-        end
-        m = ~isnat(dts) & ~isnan(x); dts = dts(m); x = x(m);
+    function [yq, x] = abs_col(name, col) %#ok<INUSD>
+        % get_series (single source of truth) with a year*4+quarter integer key, masked to
+        % valid (non-NaN) rows to reproduce the former raw ABS reader's contract. The 2nd arg
+        % (former xlsx column) is retained for documentation only; get_series keys on the ABS ID.
+        [yq, x] = get_series_yq(name);
+        m = ~isnan(x); yq = yq(m); x = x(m);
+    end
+    function dt = yq2dt(yq)
+        % invert yq = year*4 + quarter back to a quarter-start datetime (for datestr 'yyyyQQ')
+        y = floor((yq - 1) / 4); q = yq - y*4;
+        dt = datetime(y, 3*(q-1)+1, 1);
     end
     function r = ternary(c,a,b), if c, r=a; else, r=b; end, end
 end
