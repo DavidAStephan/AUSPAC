@@ -70,7 +70,9 @@ if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
     if isfield(oo_.irfs,'pi_au_eps_i'), pv=oo_.irfs.pi_au_eps_i*sc; [~,pq]=max(abs(pv)); pi_au_peak=pv(pq); end
     if isfield(oo_.irfs,'pi_w_eps_i'),  wv=oo_.irfs.pi_w_eps_i*sc;  [~,wq]=max(abs(wv)); pi_w_peak=wv(wq); end
     if isfield(oo_.irfs,'nfa_gdp_eps_i')
-        nv = oo_.irfs.nfa_gdp_eps_i*sc*100; [~,nq]=max(abs(nv)); nfa_peak=nv(nq); nfa_end=nv(end);
+        % UNITS FIX (2026-07-03, deep-review M4): nfa_gdp is now uniformly PERCENT-class (pp of GDP)
+        % after the tb_gap/reval x100 bridges in au_pac.mod -> scale by sc ONLY (no x100), like pi_*.
+        nv = oo_.irfs.nfa_gdp_eps_i*sc; [~,nq]=max(abs(nv)); nfa_peak=nv(nq); nfa_end=nv(end);
         nfa_tail_drift = abs(nv(end) - nv(max(1,end-8)));   % nfa is I(1): test CONVERGENCE, not reversion
     end
 end

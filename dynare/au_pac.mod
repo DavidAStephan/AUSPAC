@@ -1798,14 +1798,22 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 	// all-I(1) companion members).
 	pac_expectation_pac_c =  -(b0_c - 1)*beta_pac*pac_expectation_pac_c(+1) + b0_c*(c_hat - c_hat(-1));
 @#else
-	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*c_hat(-1);
+	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*(c_hat(-1) - (ln_QN_cyc(-1) - ln_QN_g(-1)));
 @#endif
+	// GROWTH-NEUTRALITY FIX (2026-07-03, deep-review M3): the h-vector's c_hat-lag loading is evaluated NET of the
+	// persistent potential-output anchor (ln_QN_cyc - ln_QN_g), exactly as the mining PAC (:~2087) nets its target
+	// to a cyclical proxy. c_hat's LR elasticity to the anchor is a_c_y/(1-rho_c_aux) = 0.419/0.419 = 1, so under a
+	// PERMANENT supply shift the netted term -> 0 at the new SS and ln_c_level = c_hat exactly (unit permanent-income
+	// elasticity restored). Pre-fix the frozen +0.0393*c_hat(-1) forced ln_c_level = (1+0.0393/b0_c)*c_hat = 1.216*c_hat
+	// (+22% permanent consumption overshoot) -- the same disease fixed for ib (:~1900) and ih (:~1842). Bit-identical for
+	// all shocks that leave potential untouched; near-identical for monetary (transitory capital dip in ln_QN_cyc, O(h*0.05%)).
+	// REGIME=1 (MCE) was already immune (recursion loads diff(c_hat) -> 0 at SS).
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, kappa_c_gn growth-neutrality, pv_r_lh_gap, alpha_c_w wealth.
 	// Growth-neutrality: the forward trend-growth anticipation loads kappa_c_gn on the structural potential-output
 	// growth deviation (dln_y_star-g_y). SS-neutral.
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+eps_c;
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+alpha_DSR*((DSR_gap-DSR_gap(-1))/100)+alpha_dep*((dep_inc_gap-dep_inc_gap(-1))/100)+eps_c;   // DSR WIRING (2026-07-03, deep-review M1): mortgage debt-service (alpha_DSR<0) + deposit interest-income offset (alpha_dep>0) cash-flow legs MOVED here from the reporting-only dln_c_star_bar -- the paper's advertised live mortgage cash-flow channel now actually reaches live consumption. /100 = pp->fraction bridge; both gaps stationary SS=0 (BK-safe).
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
@@ -2556,7 +2564,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_c_star_bar']
 	// + tax drag (alpha_PAYG) + debt-service drag (alpha_DSR, Δ form, /100 fraction-vs-pp seam).
-	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1)) + alpha_DSR * ((DSR_gap - DSR_gap(-1)) / 100) + alpha_dep * ((dep_inc_gap - dep_inc_gap(-1)) / 100);   // +alpha_dep deposit interest-income offset (asset-side; nets the DSR borrower drain)
+	dln_c_star_bar =  kappa_inc * (pv_yh - pv_yh(-1)) + alpha_c_r * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - (i_lh(-1) - pi_c(-1) - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au))) - alpha_PAYG * (tau_PAYG_gap - tau_PAYG_gap(-1));   // DSR/deposit cash-flow legs MOVED to the live diff(ln_c_level) PAC (2026-07-03, deep-review M1) -- keeping them here too would double-count in reported ln_C = ln_C_star + ln_c_level
 
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
@@ -2665,14 +2673,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// tb_gap retains the bounded STATIONARY cointegrating-residual (EC-gap) construction — the only form that keeps
 	// nfa_gdp BK-safe in both regimes (an actual nominal CA drifts under the HYBRID forward jumpers). Report-only.
 	[blockname='',name='tb_gap']
-	tb_gap =  -w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap) + w_x_res * w_x * pcom_gap;   // bounded EC-residual trade balance (nfa_gdp converges)
+	tb_gap =  100 * (-w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap)) + w_x_res * w_x * pcom_gap;   // bounded EC-residual trade balance (nfa_gdp converges). UNITS FIX (2026-07-03, deep-review M4): x100 = fraction->percent bridge on the VOLUME gaps so they share the pp-of-GDP class of the percent-class pcom_gap ToT leg (pattern: gni_gap/inc_out_gap below). Pre-fix the volume legs were ~1/100 of the price leg.
 	// PRIMARY-INCOME leg: foreign owners (~phi_fo of mining equity) receive the windfall as dividend outflows.
-	// Whole external block stays REPORT-ONLY (kappa_nfa=0): nfa_gdp permanently shifts under shocks, so loading it on
-	// consumption would break gap-reversion.
+	// The CONSUMPTION/wealth leg of the external block is OFF (kappa_nfa=0: loading the slow-moving NIIP on
+	// consumption would break gap-reversion). The block is NOT fully report-only: s_gap carries the live
+	// -alpha_s_nfa*nfa_gdp(-1) FEER stabiliser (2026-07-03 comment fix, deep-review).
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_level + 100 * q_m_gap);   // P2 (2026-06-25): foreign income outflow reads the OBSERVED price level -> permanent ToT durably lifts foreign dividend outflow. Bit-identical for transitory (pcom_level==pcom_gap).
 	[blockname='',name='nfa_gdp']
-	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (s_gap - s_gap(-1));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary); report-only
+	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (100 * (s_gap - s_gap(-1)));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary). UNITS FIX (2026-07-03, M4): x100 bridges the fraction-class s_gap delta into the pp-of-GDP class (1% depreciation -> +0.45pp NIIP reval, the measured FX exposure). NOTE: NOT report-only -- s_gap reads -alpha_s_nfa*nfa_gdp(-1) (live FEER stabiliser); only the kappa_nfa=0 wealth leg is off.
 
 	[blockname='',name='ca_gap']
 	// current-account/GDP gap = trade-balance gap minus net income outflows. Stationary by construction. Report-only.
