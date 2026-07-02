@@ -50,7 +50,7 @@ parameters
 lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
 lambda_i        = 0.1;
 alpha_i         = 0.3001;       beta_i          = 0.0837;
-a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 0.769;
+a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 2.73;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
