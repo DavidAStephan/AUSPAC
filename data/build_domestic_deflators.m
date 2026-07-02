@@ -11,56 +11,23 @@ function build_domestic_deflators()
 % row3 Series Type, data from row11). Direct copy, index base ~2022-23=100.
 
 HERE = fileparts(mfilename('fullpath'));
-SRC  = fullfile(HERE, 'abs_rba', 'abs_5206_ipd.xlsx');
 OUT  = fullfile(HERE, 'au_domestic_deflators_q.csv');
+if isempty(which('get_series')), addpath(HERE); end
 
-names   = {'dfd_ipd', 'gne_ipd', 'gdp_ipd'};
-sids    = {'A2303726A', 'A2303727C', 'A2303730T'};
-
-raw = readcell(SRC, 'Sheet', 'Data1');
-
-ids   = raw(10, :);   % row 10 (1-indexed) = Series ID
-stype = raw(3, :);    % row 3 (1-indexed)  = Series Type
-
-col_of = zeros(1, numel(sids));
-for t = 1:numel(sids)
-    hit = 0;
-    for j = 1:size(raw, 2)
-        v = ids{j};
-        if (ischar(v) || isstring(v)) && strcmp(strtrim(char(v)), sids{t})
-            hit = j; break;
-        end
-    end
-    assert(hit > 0, 'series %s (%s) not found in %s', sids{t}, names{t}, SRC);
-    st = strtrim(char(stype{hit}));
-    assert(contains(st, 'Seasonally Adjusted'), ...
-        '%s Series Type = %s, expected Seasonally Adjusted', sids{t}, st);
-    col_of(t) = hit;
-end
-
-% Data rows: from row 11 (1-indexed) to end. Column 1 = date.
-nrow = size(raw, 1);
-dstr = strings(0, 1);
-vals = [];
-for r = 11:nrow
-    dv = raw{r, 1};
-    if ~isdatetime(dv) || isnat(dv)
-        continue;   % dates.notna() filter
-    end
-    rowvals = zeros(1, numel(col_of));
-    ok = true;
-    for t = 1:numel(col_of)
-        x = raw{r, col_of(t)};
-        if ~isa(x, 'double') || isempty(x) || (isnumeric(x) && isnan(x))
-            ok = false; break;
-        end
-        rowvals(t) = x;
-    end
-    if ~ok
-        continue;   % out.dropna()
-    end
-    dstr(end+1, 1) = string(datestr(dv, 'yyyy-mm-01')); %#ok<AGROW>
-    vals(end+1, :) = rowvals; %#ok<AGROW>
+% Three ABS 5206 IPDs from the model-data CSV (single source of truth), selected by Series ID
+% (dfd_ipd<-A2303726A, gne_ipd<-A2303727C, gdp_ipd<-A2303730T). get_series returns the full quarterly
+% grid dated at the quarter's FIRST month; the source workbook (and hence this output CSV) dates at
+% the quarter-END month, so shift +2 months. The all-three-present mask reproduces the former
+% date.notna() + out.dropna() row filter. Byte-identical to the raw readcell port.
+[d,  v1] = get_series('A2303726A');
+[~,  v2] = get_series('A2303727C');
+[~,  v3] = get_series('A2303730T');
+vals = [v1, v2, v3];
+keep = all(~isnan(vals), 2);
+d = d(keep) + calmonths(2); vals = vals(keep, :);
+dstr = strings(numel(d), 1);
+for r = 1:numel(d)
+    dstr(r) = string(datestr(d(r), 'yyyy-mm-01'));
 end
 
 % Write CSV with CRLF, Python-repr float formatting.
