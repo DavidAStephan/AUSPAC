@@ -9,10 +9,10 @@
 % Observable mapping (10 variables):
 %   yhat_au     <- au_ygap                          (already quarterly %)
 %   pi_au       <- au_pi                            (already quarterly %)
-%   i_au        <- au_irate / 4                     (annualized -> quarterly)
+%   i_au        <- au_irate                         (column already quarterly = cash/4; double-/4 removed 2026-07-03)
 %   yhat_us     <- us_ygap                          (already quarterly %)
 %   pi_us       <- us_pi                            (already quarterly %)
-%   pi_w        <- au_pi_w                          (log-diff of synthetic ULC, quarterly %)
+%   pi_w        <- au_pi_w                          (AENA per employee = COE/employment, quarterly %; re-pointed 2026-06-30)
 %   dln_c       <- 100*dlog(au_consumption)         (log-diff)
 %   dln_ib      <- 100*dlog(au_gfcf_nondwelling)    (log-diff, non-dwelling GFCF)
 %   i_10y       <- au_i10 / 4                       (annualized -> quarterly)
@@ -58,7 +58,7 @@ fprintf('Transforming variables...\n');
 % --- From base dataset ---
 yhat_au_raw = T_base.au_ygap;          % already quarterly %
 pi_au_raw   = T_base.au_pi;            % already quarterly %
-i_au_raw    = T_base.au_irate / 4;     % annualized -> quarterly
+i_au_raw    = T_base.au_irate;         % column is ALREADY quarterly (cash/4, build_dataset.m); extra /4 removed 2026-07-03 (deep-review M7.6 / Gotcha A)
 yhat_us_raw = T_base.us_ygap;          % already quarterly %
 pi_us_raw   = T_base.us_pi;            % already quarterly %
 

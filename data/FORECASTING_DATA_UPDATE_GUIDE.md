@@ -34,7 +34,7 @@ These are the only series the forecast needs. Built by `data/prepare_estimation_
 |---|---|---|---|---|---|
 | 1 | `yhat_au` | `dataset.csv` · `au_ygap` | AU output gap (%) — **constructed**, not raw | used as-is (already %) | **Filter on real GDP.** Hamilton(2018) or HP on ABS 5206 real GDP (`A2304402X`) or RBA **H1** `GGDPCVGDP`. |
 | 2 | `pi_au` | `dataset.csv` · `au_pi` | AU headline CPI inflation (% q/q, **original**) | used as-is | ABS **6401** headline All-groups, q/q % (original). RBA **G1** also carries it. |
-| 3 | `i_au` | `dataset.csv` · `au_irate` | RBA cash rate | `i_au = au_irate / 4` ⚠ see Gotcha A | RBA **F1.1** `FIRMMCRT` (Cash Rate Target, monthly avg → quarterly avg). **Column convention: `au_irate = cash_rate_annual / 4`.** |
+| 3 | `i_au` | `dataset.csv` · `au_irate` | RBA cash rate | `i_au = au_irate` (used as-is; double-/4 removed 2026-07-03, see Gotcha A) | RBA **F1.1** `FIRMMCRT` (Cash Rate Target, monthly avg → quarterly avg). **Column convention: `au_irate = cash_rate_annual / 4`.** |
 | 4 | `yhat_us` | `dataset.csv` · `us_ygap` | US output gap (%) — **constructed** | used as-is | CBO potential `GDPPOT` vs real GDP `GDPC1` (FRED). ⚠ Gotcha B. |
 | 5 | `pi_us` | `dataset.csv` · `us_pi` | US inflation (% q/q) | used as-is | FRED `GDPDEF` (GDP deflator) q/q %, or US CPI. ⚠ Gotcha B. |
 | 6 | `pi_w` | `extended_dataset.csv` · `au_pi_w` | AU wage inflation (% q/q) | used as-is | ABS **6345** WPI, Total hourly rates excl. bonuses, all sectors, SA → q/q %. |
@@ -73,12 +73,12 @@ the `fredgraph.csv` download is blocked to automated fetches (use a browser / th
 
 ## 3. Known gotchas (read before updating)
 
-- **A — `au_irate` double-scaling (cash/16).** The convention is `au_irate = cash_rate_annual / 4`, and
-  `prepare_estimation_data.m` then divides by 4 *again* (`i_au = au_irate/4`), so the model's `i_au` sits on
-  a **cash/16** scale. Match it when extending (`au_irate_new = cash_annual_new / 4`). Consequence: the
-  cash-rate observable is under-scaled, so cash-rate *forecasts* hug neutral. **Recommended fix:** drop the
-  extra `/4` in `prepare_estimation_data.m` and set `au_irate = cash_annual` (so `i_au = cash/4 ≈ i_ss`),
-  then re-check the monetary block. Until fixed, keep the cash/16 convention for consistency.
+- **A — `au_irate` double-scaling (FIXED 2026-07-03).** The column convention is `au_irate =
+  cash_rate_annual / 4` (already quarterly), and `prepare_estimation_data.m` used to divide by 4 *again*,
+  putting the observable on a cash/16 scale (cash-rate forecasts hugged neutral). The extra `/4` has been
+  REMOVED (deep-review M7.6): `i_au = au_irate = cash/4 ≈ i_ss` scale. When extending the data, keep the
+  column convention `au_irate_new = cash_annual_new / 4`. Any conditional-forecast path built before
+  2026-07-03 conditioned on the compressed rate deviations — regenerate.
 - **B — US data + FRED.** The US observables (`us_ygap`, `us_pi`) need FRED; the CSV endpoint is 403 to
   scripts. Pull from the FRED API (key) or paste from the series pages. If a recent US quarter is missing,
   the ragged-edge replay imputes it (model-implied) — fine for a near-term AU forecast, flagged.
