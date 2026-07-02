@@ -16,8 +16,8 @@
 %           block; the b_pi_au_gap law references the NAMED params (no bare literals).
 %   Tier 2 (regen): re-run build_pv_var.m and numerically diff the 5 regenerated pv_*
 %           coefficient vectors against the committed au_pac.mod literals.
-%   Tier 3 (manual, slow): h_pac vectors — `matlab -batch regen_hpac` then `python3
-%           patch_hpac.py` then `git diff au_pac.mod` must be EMPTY. (Not automated here:
+%   Tier 3 (manual, slow): h_pac vectors — `matlab -batch regen_hpac` then `matlab -batch
+%           "patch_hpac('--write')"` then `git diff au_pac.mod` must be EMPTY. (Not automated here:
 %           5 Dynare runs ~5 min; documented for completeness.)
 % =============================================================================
 here   = fileparts(mfilename('fullpath'));
@@ -125,7 +125,7 @@ fprintf(fid, 'BELIEF-VAR REGEN-SYNC GUARD — %s\n', status);
 fprintf(fid, 'Tier 2 PV regen ran: %d\n\n', pv_ok);
 fprintf(fid, '== OK (%d) ==\n', numel(ok)); for i=1:numel(ok), fprintf(fid,'  + %s\n',ok{i}); end
 fprintf(fid, '\n== FAIL (%d) ==\n', numel(fail)); for i=1:numel(fail), fprintf(fid,'  ! %s\n',fail{i}); end
-fprintf(fid, '\nTier 3 (h_pac, manual): matlab -batch regen_hpac ; python3 patch_hpac.py ; git diff au_pac.mod  (must be EMPTY)\n');
+fprintf(fid, '\nTier 3 (h_pac, manual): matlab -batch regen_hpac ; matlab -batch "patch_hpac(''--write'')" ; git diff au_pac.mod  (must be EMPTY)\n');
 fclose(fid);
 fprintf('\n==== belief-sync guard: %s ====\n', status);
 fprintf('OK=%d  FAIL=%d   report -> %s\n', numel(ok), numel(fail), rep);
