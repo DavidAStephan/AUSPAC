@@ -228,6 +228,9 @@ Adjusted / Trend blocks sit in different columns and silently selecting Trend in
 persistence.
 
 The error-correction speeds, by contrast, are strongly significant on the SA sample
+(with one disclosed sample-stability caveat: excluding the 2020--21 border-closure quarters
+raises the export speed from 0.37 to 0.56, a 2.3-s.e. move -- COVID trade disruptions
+materially slow the estimated reversion; `results_precovid_robustness.txt`)
 ($b^x_0$: $t=-4.38$, $N=121$; $b^{ne}_0$: $t=-2.24$, $N=103$). The long-run elasticities
 ($\beta_x,\,\gamma_x,\,\beta^{ne}_m,\,\gamma^{ne}_m$) and the short-run foreign-demand/RER
 loadings are not identified: free OLS returns insignificant or wrong-signed income elasticities

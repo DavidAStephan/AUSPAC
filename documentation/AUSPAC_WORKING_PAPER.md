@@ -956,6 +956,23 @@ single-equation-OLS / calibrated reduced form — **not** the system-Bayesian
 methodological choice behind the IRFs reported in the rest of the paper, and it is disclosed
 as such, not concealed.
 
+**Robustness of the estimation layer (2026-07-03 battery).** Three checks accompany the
+single-equation OLS methodology, each with a committed artifact. (i) *Estimator algorithm*: the
+three core PAC blocks were re-estimated with Dynare's native `pac.estimate.nls` — the routine the
+Dynare manual (§4.27.4) recommends over iterative OLS — cast onto the same block auxiliary VARs and
+data; NLS lands on the production values to three decimals ($|\Delta b_0|\le 0.006$), keeps the
+error-correction speeds inside $(0,1)$ without the production clamps, and reproduces consumption's
+negative raw $b^c_1$ (so the $b^c_1=0.01$ clamp is correctly labelled a calibration against a data
+feature, not an algorithm artifact); `data/pac_blocks/nls/RESULTS_NLS_COMPARISON.md`. (ii)
+*Inference*: Newey–West HAC $t$-statistics (Bartlett kernel, $L=\lfloor 4(N/100)^{2/9}\rfloor$) for
+the headline coefficients change no significance classification — several EC speeds tighten, the
+largest widening is the export speed ($t$: 4.6 to 3.6, still strongly significant);
+`data/pac_blocks/results_hac_tstats.txt`. (iii) *Sample stability*: pre-COVID (to 2019Q4) re-runs
+of the equations estimated without pandemic dummies show the wage-Phillips and import parameters
+stable ($\le 0.4$ s.e.), with one disclosed instability — the export error-correction speed rises
+from 0.37 to 0.56 (2.3 s.e.) when the border-closure quarters are excluded (see §10);
+`data/pac_blocks/results_precovid_robustness.txt`.
+
 
 `\clearpage`{=latex}
 
@@ -3465,6 +3482,9 @@ Adjusted / Trend blocks sit in different columns and silently selecting Trend in
 persistence.
 
 The error-correction speeds, by contrast, are strongly significant on the SA sample
+(with one disclosed sample-stability caveat: excluding the 2020--21 border-closure quarters
+raises the export speed from 0.37 to 0.56, a 2.3-s.e. move -- COVID trade disruptions
+materially slow the estimated reversion; `results_precovid_robustness.txt`)
 ($b^x_0$: $t=-4.38$, $N=121$; $b^{ne}_0$: $t=-2.24$, $N=103$). The long-run elasticities
 ($\beta_x,\,\gamma_x,\,\beta^{ne}_m,\,\gamma^{ne}_m$) and the short-run foreign-demand/RER
 loadings are not identified: free OLS returns insignificant or wrong-signed income elasticities
