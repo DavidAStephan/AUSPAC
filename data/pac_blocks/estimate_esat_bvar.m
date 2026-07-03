@@ -61,7 +61,7 @@ D  = DUM(smp,:); nd = size(D,2);
 % ---- row design: {name, y, X, prior mean, prior sd (at lambda=1 base), labels} ------------
 rows = cell(6,1);
 rows{1} = mkrow('IS(yhat_nm)', Cn(ynm), [Lg(ynm), -(Lg(i_gap)-Lg(pi_gap)), Lg(us), D], ...
-    [0.6959 0.0648 0.1989 zeros(1,nd)], [0.20 0.10 0.10 10*ones(1,nd)], ...
+    [0.6959 0.0648 0.1989 zeros(1,nd)], [0.20 0.005/0.2 0.10 10*ones(1,nd)], ...
     {'lambda_q','sigma_q','delta'});
 rows{2} = mkrow('Mining(q_m)', Cn(qm), [Lg(qm), Lg(us), D], ...
     [0.6352 0.1987 zeros(1,nd)], [0.20 0.10 10*ones(1,nd)], {'rho_qm','psi_qm_wd'});
@@ -188,7 +188,7 @@ function [bm, bs, ret, keptN] = run_gibbs(rows, T, nR, kR, lam, nDraw, nBurn, ..
         Phi = companion_local(g, rho_nmk, bx, bc, rho_dw, wq, a1_i);
         if max(abs(eig(Phi))) >= 0.99, continue; end
         irf_i = irf_local(Phi, 5, 40);                        % state 5 = i
-        if any(diff(irf_i) > 1e-9) || any(irf_i < -1e-9), continue; end   % monotone decay, no reversal
+        if any(irf_i < -0.05*irf_i(1)) || irf_i(40) > 0.2*irf_i(1), continue; end   % RELAXED Fix-C filter: no material reversal (>5% of impact), decays by Q40 -- strict monotonicity was selecting near-zero rate transmission
         keptN = keptN + 1;
         for r = 1:nR, keep{r}(:, keptN) = beta(ko(r)+1:ko(r+1)); end
     end

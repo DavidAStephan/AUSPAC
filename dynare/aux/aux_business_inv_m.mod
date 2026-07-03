@@ -47,20 +47,20 @@ parameters
 ;
 
 // E-SAT structural (synced to aux_business_inv_nm.mod / production belief vintage)
-lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
+lambda_q        = 0.6831;       sigma_q         = 0.0042;       delta           = 0.0027;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;
-alpha_i         = 0.3001;       beta_i          = 0.0837;
-a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 2.73;
+alpha_i         = 0.0411;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
+a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 9.923;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
-gamma_oil       = 0.03;
-lambda_pi       =  0.2588;
-kappa_pi        = -0.0336;
-alpha_pc        =  0.0006;
-beta_pc_m       = -0.0042;
-rho_u_gap       =  0.946;
-okun_coeff      = -0.13;
+gamma_oil       = 0.0241;   // ESAT-BVAR 2026-07-03
+lambda_pi       =  0.2581;   // ESAT-BVAR 2026-07-03
+kappa_pi        =  5.1254;   // ESAT-BVAR 2026-07-03
+alpha_pc        =  0.0008;   // ESAT-BVAR 2026-07-03
+beta_pc_m       = 0.0010;    // ESAT-BVAR 2026-07-03
+rho_u_gap       =  0.9147;   // ESAT-BVAR 2026-07-03
+okun_coeff      = -0.1144;   // ESAT-BVAR 2026-07-03
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;
@@ -76,7 +76,7 @@ b0_ibm       = 0.1269;   // mining-inv ECM speed
 b1_ibm       = 0.0742;   // mining-inv growth persistence
 b3_ibm       = 0.0986;   // mining-inv SR response to dln_pcom
 
-var_model(model_name = esat_business_inv_m,
+var_model(model_name = esat_business_inv_m, structural,
     eqtags = [
         'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
@@ -106,7 +106,7 @@ model;
     yhat_au = w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap;
 
     [name = 'var_i_gap']
-    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) - beta_u_belief*u_gap(-1) + eps_i;
+    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) - beta_u_belief*u_gap + eps_i;   // ESAT-BVAR: contemp u (triangular A0)
 
     [name = 'var_i_gap_lag']
     i_gap_lag = i_gap(-1);
@@ -117,7 +117,7 @@ model;
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;

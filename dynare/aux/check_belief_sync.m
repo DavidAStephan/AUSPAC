@@ -55,7 +55,7 @@ g_bel  = num(mod_au, '\<gamma_oil_belief\>\s*=\s*([-\d.eE]+)');
 if ~isempty(g_live) && ~isempty(g_bel) && abs(g_live-g_bel) > 1e-12
     ok{end+1} = sprintf('gamma_oil_belief=%g correctly DIVERGES from live gamma_oil=%g', g_bel, g_live);
 else
-    fail{end+1} = sprintf('gamma_oil divergence lost: live=%g belief=%g (belief should be 0.03, live 0.0)', g_live, g_bel);
+    fail{end+1} = sprintf('gamma_oil divergence lost: live=%g belief=%g (belief should be 0.0240 -- ESAT-BVAR 2026-07-03 -- live 0.0)', g_live, g_bel);
 end
 
 % ---------- TIER 1b: alpha_i_us/beta_i_us hardcode == au_pac.mod policy block ----------

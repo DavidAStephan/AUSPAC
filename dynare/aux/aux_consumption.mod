@@ -47,27 +47,27 @@ parameters
 ;
 
 // E-SAT structural (unchanged)
-lambda_q        = 0.6959;       sigma_q         = 0.0648;       delta           = 0.1989;
+lambda_q        = 0.6831;       sigma_q         = 0.0042;       delta           = 0.0027;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
                                 // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
-alpha_i         = 0.3001;       beta_i          = 0.0837;
+alpha_i         = 0.0411;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
 // Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
 // state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
 // (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
 // NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
-a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 2.73;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
+a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.923;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
-gamma_oil       = 0.03;
+gamma_oil       = 0.0241;   // ESAT-BVAR 2026-07-03
 
 // L2 OLS production values (au_pac.mod lines 723-724, 1922-1929)
-lambda_pi       =  0.2588;
-kappa_pi        = -0.0336;
-alpha_pc        =  0.0006;
-beta_pc_m       = -0.0042;
-rho_u_gap       =  0.946;
-okun_coeff      = -0.13;
+lambda_pi       =  0.2581;   // ESAT-BVAR 2026-07-03
+kappa_pi        =  5.1254;   // ESAT-BVAR 2026-07-03
+alpha_pc        =  0.0008;   // ESAT-BVAR 2026-07-03
+beta_pc_m       = 0.0010;    // ESAT-BVAR 2026-07-03
+rho_u_gap       =  0.9147;   // ESAT-BVAR 2026-07-03
+okun_coeff      = -0.1144;   // ESAT-BVAR 2026-07-03
 
 // Aux regression coefficients (L2 / Phase B posterior — already in production)
 // dl MIGRATION (Phase 4 §2.3, 2026-06-06): ECB-BASE structural consumption target (ECB-MC DE_HH_OCOR /
@@ -106,7 +106,7 @@ b3_c            = -0.0005;      // was 0.022
 beta_pac        = 0.98;
 w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;   // synced to production (zeroed 2026-06-09)
 
-var_model(model_name = esat_consumption,
+var_model(model_name = esat_consumption, structural,
     eqtags = [
         'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
@@ -146,7 +146,7 @@ model;
 
     // Fix-C: AR(2) cyclical policy-rate belief + ungated Taylor. i_gap_lag carries i_gap(-2) -> damped oscillation.
     [name = 'var_i_gap']
-    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) - beta_u_belief*u_gap(-1) + eps_i;
+    i_gap = a1_i*i_gap(-1) + a2_i*i_gap_lag(-1) + alpha_i*pi_au_gap(-1) - beta_u_belief*u_gap + eps_i;   // ESAT-BVAR: contemp u (triangular A0)
 
     [name = 'var_i_gap_lag']
     i_gap_lag = i_gap(-1);
@@ -157,7 +157,7 @@ model;
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + eps_u_gap;
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
