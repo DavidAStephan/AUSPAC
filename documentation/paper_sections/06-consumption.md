@@ -311,7 +311,7 @@ $ph^{gap}\;-1.224\%$ @Q7, the wealth gap $-0.859\%$ @Q18 and property income $-0
 with consumption growth troughing at $\Delta\ln c\;-0.233\%$/q @Q2 — the wealth channel of
 monetary policy operating through both the equity revaluation ($\alpha_{fw,i}<0$) and the
 house-price$\to$net-equity$\to$OCOR route, contributing to the headline output-gap trough of
-$-0.371\%$ @Q7. The commodity-boom signature is, by design, muted on the household side: a 10%
+$-0.327\%$ @Q7. The commodity-boom signature is, by design, muted on the household side: a 10%
 commodity boom lifts property income only $+0.409\%$ and the wealth gap $+0.082\%$ (the tiny
 $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route of §6.6), even as it drives a large
 $\ln Q\;+0.449\%$ @Q40 through the supply/investment side. The contrast — a strong house-price

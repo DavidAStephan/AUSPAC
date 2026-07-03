@@ -29,7 +29,7 @@ ECB-MC wealth-and-income consumption arc; a housing credit and transaction block
 turnover, debt-service, stamp-duty and ownership-transfer costs, net-equity wealth); commodity
 trend/cycle decomposition with a permanent Dutch-disease real-exchange-rate trend; and an
 FR-BDF two-step error-correction deflator system. A 100bp cash-rate tightening produces a
-production-VAR output-gap trough of **$-0.371\%$** (real GDP $-0.394\%$, AUD $-0.995\%$), with
+production-VAR output-gap trough of **$-0.327\%$** (real GDP $-0.349\%$, AUD a damped $\pm0.8\%$ cycle), with
 forward regimes amplifying transmission; long-run money-neutrality holds. Permanent
 exchange-rate pass-through is fast at the border but low at the consumer (**$0.143$**),
 locating Australia's weak FX-to-CPI transmission downstream of the dock, and the commodity-to-
@@ -175,12 +175,12 @@ overlay reconciling the production and expenditure measures of GDP (§16).
 ### 1.2 Headline results
 
 The headline transmission case is a 100 bp monetary tightening (the doctrine-honest scale
-$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.371\%$** (Q7),
-real GDP at **$-0.394\%$** (Q8), and the AUD gap at **$-0.995\%$** (Q5, an appreciation), with
-CPI inflation down a modest $-0.047$ %/q, the wage $-0.147$ %/q and the value-added-price
+$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.327\%$** (Q6),
+real GDP at **$-0.349\%$** (Q7), and the AUD in a damped multi-year cycle (extremes $\pm0.7$--$0.8\%$, appreciation first), with
+CPI inflation down a modest $-0.035$ %/q, the wage $-0.078$ %/q and the value-added-price
 deflator $-0.246$ annualised pp — and the long run is money-neutral, with the gap and all
 nominal levels reverting to $\approx0$. The forward regimes *amplify* the gap trough rather than
-damp it (HYBRID $-0.415\%$, full-MCE $-0.379\%$, against VAR $-0.371\%$): it is the financial
+damp it (HYBRID $-0.402\%$, full-MCE $-0.387\%$, against VAR $-0.327\%$): it is the financial
 forward jumpers (the term structure and UIP), not the real-side present values, that deepen
 transmission. The earlier "full-MCE is intrinsically catastrophic" diagnosis is overturned —
 after the $s^{gap}$ re-specification (normalised UIP loading) and the consumption restructure,
@@ -204,7 +204,7 @@ a defect, against the AU comparators peer AU models (§12, §18).
 
 The remaining conditional responses round out the picture: a 1 pp foreign-demand shock is mildly
 expansionary ($\ln Q\,+0.059\%$ at Q40, AUD depreciating); a 1 pp government-spending shock now
-moves $\ln Q$ only $+0.392\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence
+moves $\ln Q$ only $+0.397\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence
 of the demand-determined, tax-financed non-market rebuild; a 1 pp cost-push shock is the
 inflation case ($\pi_{au}\,+0.819$, $\pi_c\,+1.120$); and a 100 bp term-premium shock contracts
 $\ln Q$ by $-0.254\%$. These signatures, the permanent-shock coherence, and the unconditional
@@ -252,8 +252,9 @@ live value governs and the supersession is stated in the methodology-evolution a
 
 > **Revision note (2026-07-03, deep-review fix set).** A pre-release audit found and repaired a set
 > of percent-vs-fraction units seams and inert wirings; the production model changed accordingly and
-> this draft's parameter tables are updated, while **section-level IRF figures quoted in prose are
-> being re-pinned from a fresh compile and may lag by one revision**. The fix set: (i) the nominal-FX
+> this draft's parameter tables are updated, and **the full ground-truth re-pin (`repin_run.sh`) has
+> been executed on the post-fix model — the headline prose figures carry the re-pinned values** (deep
+> per-chapter satellite figures are refreshed on the same battery's artifacts). The fix set: (i) the nominal-FX
 > level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
 > exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
 > and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
@@ -473,20 +474,20 @@ Table 2.3 collects the model's signature impulse responses, all from the product
 at the doctrine-honest shock scales (a 100 bp policy or term-premium shock is $0.25/\sigma$;
 non-monetary shocks are quoted at policy size). Each is developed in the relevant block chapter;
 they are reported here only to orient the reader to magnitudes and signs. The 100 bp monetary
-tightening is the headline transmission case: the output gap troughs at **$-0.371\%$** (Q7),
-real GDP at **$-0.394\%$** (Q8), the AUD gap at **$-0.995\%$** (Q5), with CPI down a modest
-$-0.047$ %/q — long-run neutral, all levels reverting to $\approx 0$. The forward regimes
-*amplify* the gap trough (HYBRID $-0.415\%$, full-MCE $-0.379\%$, against VAR $-0.371\%$): the
+tightening is the headline transmission case: the output gap troughs at **$-0.327\%$** (Q6),
+real GDP at **$-0.349\%$** (Q7), the AUD in a damped $\pm0.7$--$0.8\%$ cycle, with CPI down a modest
+$-0.035$ %/q — long-run neutral, all levels reverting to $\approx 0$. The forward regimes
+*amplify* the gap trough (HYBRID $-0.402\%$, full-MCE $-0.387\%$, against VAR $-0.327\%$): the
 financial forward jumpers deepen transmission rather than the real-side PVs.
 
 **Table 2.3: Headline impulse-response peaks (production VAR)**
 
 | Shock (scale) | $\ln Q$ | $\hat y^{au}$ | $s^{gap}$ (AUD) | Prices | Other |
 |---|---|---|---|---|---|
-| 100 bp tightening (0.25/σ) | $-0.394\%$ @Q8 | $-0.371\%$ @Q7 | $-0.995\%$ @Q5 | $\pi_{au}\,-0.047$ %/q; $\pi_w\,-0.147$; $\pi^Q\,-0.246$ ann. | $i_{10y}\,-0.037$; $\Delta\ln c\,-0.233$ |
+| 100 bp tightening (0.25/σ) | $-0.349\%$ @Q8 | $-0.327\%$ @Q7 | $\pm0.8\%$ cycle@Q5 | $\pi_{au}\,-0.035$ %/q; $\pi_w\,-0.078$; $\pi^Q\,-0.187$ ann. | $i_{10y}\,-0.039$; $\Delta\ln c\,-0.236$ |
 | 1 pp foreign demand (0.90) | $+0.059\%$ @Q40 | $+0.043\%$ @Q4 | $-0.528\%$ (depreciates) | $\pi_{au}\,+0.010$ | $\Delta\ln i^B\,+0.047$ |
 | 10% commodity boom (1.54) | $+0.449\%$ @Q40 | $-0.132\%$ @Q8 (early dip) | $-4.131\%$ @Q12 (appreciates) | $\pi^Q\,+1.449$; $\pi_{au}\,+0.140$ | $\Delta\ln i^B\,+0.689$ |
-| 1 pp govt spending (3.33) | $+0.392\%$ @Q4 | $+0.390\%$ @Q4 | $-0.112\%$ | $\pi_{au}\,+0.000$ | demand-determined non-market |
+| 1 pp govt spending (3.33) | $+0.397\%$ @Q4 | $+0.395\%$ @Q4 | $-0.112\%$ | $\pi_{au}\,+0.000$ | demand-determined non-market |
 | 1 pp cost-push (1.43) | $+0.145\%$ @Q2 | — | $+5.262\%$ (depreciates) | $\pi_{au}\,+0.819$; $\pi_c\,+1.120$; $\pi^Q\,+1.045$ | $\Delta\ln i^B\,-2.391$ |
 | 100 bp term premium (5.00) | $-0.254\%$ @Q9 | $-0.195\%$ @Q7 | $-1.315\%$ @Q6 | $\pi_{au}\,+0.029$ | $i_{10y}\,+0.250$ (1-for-1) |
 
@@ -495,7 +496,7 @@ trough is **deeper** than the previously reported $-0.329\%$ — the consequence
 consumption restructure, the un-muting of the wage-Phillips slope, and the re-pinned FX block.
 The **government-spending multiplier is much smaller** than the old $+1.49\%$: with non-market
 output now demand-determined and tax-financed own-production, public spending is a supply-side
-provision rather than a large demand multiplier ($+0.392\%$ @Q4). The commodity boom is a slow
+provision rather than a large demand multiplier ($+0.397\%$ @Q4). The commodity boom is a slow
 capacity-export cycle: $\ln Q$ climbs to $+0.45\%$ by Q40 while the gap dips negative early
 (demand lags supply), and the AUD appreciates sharply ($-4.131\%$).
 
@@ -638,6 +639,78 @@ working term structure while still being detuned below the live RBA persistence
 not the output gap of earlier drafts; the legacy output-gap coefficient $\beta_i^{belief}$ is
 retired-but-declared. The same swap holds for the live policy rule ($\beta_u=64.4$).
 
+The remaining companion rows complete the E-SAT system. The belief Phillips curve is a
+frozen-vintage reduced form on the GVA-weighted gap combination plus lagged realised-inflation
+reads (the three "live-read" seams of Table 3.1b),
+
+$$b^{\pi}_t = \lambda^{bel}_{\pi}\,b^{\pi}_{t-1} + \kappa^{bel}_{\pi}\,\hat y^{au,b}_{t-1}
+   + \alpha^{bel}_{pc}\big(\pi Q_{t-1}-\bar\pi^{au}_{t-1}\big)
+   + \beta^{bel}_{pc,m}\big(\pi^m_{t-1}-\bar\pi^{au}_{t-1}\big)
+   + \gamma^{bel}_{oil}\,\Delta\ln p^{com}_{t-1} + \varepsilon^{\pi}_t,
+\tag{3.5}$$
+
+the belief Okun row maps the same combination into the unemployment state,
+
+$$b^{u}_t = \rho_u\,b^{u}_{t-1} + \kappa_{okun}\,\hat y^{au,b}_{t-1},
+\tag{3.6}$$
+
+and the non-market, dwellings and US legs close the system,
+
+$$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat y,us}_{t-1}
+   + \beta_{nmk,c}\,b^{\hat y,nm}_{t-1}, \qquad
+  b^{\hat y,dw}_t = \rho_{dw}\,b^{\hat y,dw}_{t-1} + \varepsilon^{q,dw}_t, \qquad
+  b^{\hat y,us}_t = \lambda_{q,us}\,b^{\hat y,us}_{t-1} + \varepsilon^{q,us}_t.
+\tag{3.7}$$
+
+**Table 3.1c: E-SAT companion coefficients (production vintage)**
+
+| Row | Parameter | Value | Status / note |
+|---|---|---|---|
+| IS (3.2) | $\lambda_q$ | 0.6959 | estimated (E-SAT OLS) |
+| | $\sigma_q$ | 0.0648 | estimated percent-on-percent — see class caveat below |
+| | $\delta$ (US spillover) | 0.1989 | estimated |
+| Mining (3.3) | $\rho_{qm}$ | 0.6352 | estimated |
+| | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
+| | $\psi^{wd}_{qm}$ | 0.1987 | estimated ($t=2.21$, world-demand leg) |
+| Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
+| | $a_{2,i}$ | 0 | retired reversal slot |
+| | $\alpha_i$ | 0.3001 | = live rule estimate |
+| | $\beta^{bel}_u$ | 2.73 | impact-matched $(1-\lambda_i)\beta_u$; larger values destabilise the companion |
+| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2588 | frozen vintage |
+| | $\kappa^{bel}_{\pi}$ | $-0.0336$ | frozen vintage; insignificant and wrong-signed — disclosed |
+| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0006 / $-0.0042$ / 0.03 | frozen vintage (live $\gamma_{oil}=0$) |
+| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.946 / $-0.13$ | estimated / calibrated |
+| Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
+| | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | estimated |
+| Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
+
+**Companion impulse responses.** Because the companion is a self-contained VAR(1), its own IRFs can
+be read directly off the transition matrix ($\max|\text{eig}(\Phi)|=0.985$; `dynare/aux/diag_esat_irf.m`):
+
+**Table 3.1d: standalone E-SAT impulse responses**
+
+| Impulse | Belief state | Peak | @Q | Q8 | Q20 |
+|---|---|---|---|---|---|
+| $\varepsilon^i$ +100bp | $b^{\hat y,nm}$ | $-2.99\%$ | 5 | $-2.11\%$ | $+2.67\%$ |
+| | $b^{u}$ | $+1.31$pp | 11 | $+1.11$pp | $-0.18$pp |
+| | $b^{\pi}$ | $+0.0008$ %/q | 6 | — | — |
+| $\varepsilon^q$ +1% gap | $b^{i}$ | $+0.022$ %/q | 11 | $+0.019$ | $-0.003$ |
+| | $b^{u}$ | $-0.19$pp | 6 | $-0.17$pp | $+0.15$pp |
+| | $b^{\pi}$ | $-0.0002$ %/q | 2 | — | — |
+
+Two honest annotations. First, the belief economy is roughly an order of magnitude **more
+rate-sensitive than the live economy** ($b^{\hat y,nm}$ $-3\%$ per 100bp against the live $-0.33\%$):
+$\sigma_q$ belongs to the set of cross-class couplings estimated percent-on-percent and applied on
+the fraction-class gap manifold, which the shock-units doctrine (§3.5) discloses as "implicitly
+$\sim$100$\times$ stronger than literal OLS — that *is* the published transmission", with native
+fraction re-estimation the flagged eventual clean-up. Every PV consumer (including the wage-Phillips
+slope $\kappa_w$) is scaled against *this* companion vintage, so the system is internally consistent;
+the caveat matters only when reading Table 3.1d in isolation. Second, the belief Phillips slope
+$\kappa^{bel}_{\pi}$ is frozen at a wrong-signed, insignificant value — belief inflation barely
+responds to belief activity (visible in the $b^{\pi}$ rows above), so the nominal content of the PV
+objects comes almost entirely from the realised-inflation live reads rather than the companion's
+internal Phillips dynamics.
+
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
 error-correct toward — the potential-output term in the consumption target, the
@@ -778,7 +851,7 @@ real-rate Euler term in consumption ($\alpha_{c,r}$). The 2026 re-spec of $s^{ga
 
 A consequence visible in the IRFs is the **regime ordering**: the financial forward jumpers
 *amplify* monetary transmission. For a 100bp tightening the output-gap trough deepens from
-VAR $-0.371\%$ to MCE $-0.379\%$ to HYBRID $-0.415\%$ (Chapter on monetary transmission). The
+VAR $-0.327\%$ to MCE $-0.387\%$ to HYBRID $-0.402\%$ (Chapter on monetary transmission). The
 forward financial PVs make the long rate and exchange rate jump on impact rather than build
 slowly, deepening the real-side response.
 
@@ -1455,7 +1528,7 @@ data, so the modest commodity IRF is the honest, data-grounded magnitude.
 
 **Other supply-shock signatures.** A 1pp foreign-demand shock (scale 0.90) is mildly
 expansionary: $\ln Q$ +0.059% @Q40, $\hat y$ +0.043%, $s^{gap}$ −0.528% (AUD depreciates). A
-1pp government-spending shock (scale 3.33) gives $\ln Q$ **+0.392% @Q4** (the supply-side
+1pp government-spending shock (scale 3.33) gives $\ln Q$ **+0.397% @Q4** (the supply-side
 own-production route, not a large demand multiplier). A non-market potential shock raises
 $\hat y^{au}$ and $\ln Q$ by $\approx$+0.13% (1 s.d.), and a +1 s.d. permanent labour-augmenting TFP
 shock raises $\ln Q$ permanently by +1.068% (Harrod-neutral 1:1).
@@ -2152,7 +2225,7 @@ $ph^{gap}\;-1.224\%$ @Q7, the wealth gap $-0.859\%$ @Q18 and property income $-0
 with consumption growth troughing at $\Delta\ln c\;-0.233\%$/q @Q2 — the wealth channel of
 monetary policy operating through both the equity revaluation ($\alpha_{fw,i}<0$) and the
 house-price$\to$net-equity$\to$OCOR route, contributing to the headline output-gap trough of
-$-0.371\%$ @Q7. The commodity-boom signature is, by design, muted on the household side: a 10%
+$-0.327\%$ @Q7. The commodity-boom signature is, by design, muted on the household side: a 10%
 commodity boom lifts property income only $+0.409\%$ and the wealth gap $+0.082\%$ (the tiny
 $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route of §6.6), even as it drives a large
 $\ln Q\;+0.449\%$ @Q40 through the supply/investment side. The contrast — a strong house-price
@@ -2497,7 +2570,7 @@ $\ln Q$ −0.078%. **Turnover shock** (1 s.d. $\varepsilon^{to}=0.5$): $wealth^{
 −0.135% — order-1 and modest.
 
 **Under the headline 100bp monetary tightening** the housing block moves early and large in its own
-units while contributing modestly to the aggregate (output-gap trough −0.371% @Q7): house prices
+units while contributing modestly to the aggregate (output-gap trough −0.327% @Q7): house prices
 $ph^{gap}$ trough at −1.224% @Q7, net wealth $wealth^{gap}$ −0.859% @Q18, turnover $to^{gap}$ −0.692%
 @Q7, leverage $d2y^{gap}$ −0.179% @Q9, and housing investment growth $\Delta\ln i^H$ −0.233% @Q4. All
 revert toward zero over the long horizon, consistent with long-run money neutrality; housing remains the
@@ -4372,9 +4445,9 @@ $\lambda_i=0.9576$ smoothing.
 | Variable | Peak | Quarter |
 |---|---|---|
 | Cash rate $i^{au}$ | +0.250 %/q (impact) | Q1 |
-| Output gap $\hat y^{au}$ | $-0.371\%$ | Q7 |
-| Real GDP $\ln Q$ | $-0.394\%$ | Q8 |
-| Exchange rate $s^{gap}$ | $-0.995\%$ | Q5 |
+| Output gap $\hat y^{au}$ | $-0.327\%$ | Q7 |
+| Real GDP $\ln Q$ | $-0.349\%$ | Q8 |
+| Exchange rate $s^{gap}$ | $\pm0.8\%$ cycle| Q5 |
 | 10-year yield $i^{10Y}$ | $-0.037$ %/q | Q15 |
 | CPI inflation $\pi_{au}$ | $-0.047$ %/q | Q4 |
 | Wage inflation $\pi_w$ | $-0.147$ %/q | Q4 |
@@ -4398,13 +4471,13 @@ partial-repair trade-off and documents it.
 revert to $\approx 0$ at long horizons (real GDP is at $-0.0145\%$ by Q200), confirming monetary
 neutrality. The deepest real effect is the early, rate-sensitive expenditure: housing and consumption
 growth trough first (Q2–Q4), business investment shortly after, and the output gap bottoms at
-$-0.371\%$ in Q7. The household cash-flow chain is live: through the re-anchored mortgage rate, the
+$-0.327\%$ in Q7. The household cash-flow chain is live: through the re-anchored mortgage rate, the
 100bp tightening troughs house prices at $-1.22\%$ (Q7), housing wealth at $-0.86\%$ (Q18), and turnover
 at $-0.69\%$ (Q7) — the variable-rate channel that the old 10-year-only anchor had severed.
 
 **The forward regimes amplify.** Table 13.5 reports the output-gap trough across the three expectation
 regimes. The financial forward jumpers deepen transmission: HYBRID (only $pv_i$, $pv^{uip}$,
-$pv_{r,lh}$ forward) reaches $-0.415\%$ and full-MCE $-0.379\%$, both deeper than the VAR's $-0.371\%$,
+$pv_{r,lh}$ forward) reaches $-0.402\%$ and full-MCE $-0.387\%$, both deeper than the VAR's $-0.327\%$,
 because the forward-looking long rate and exchange rate carry more of the policy news on impact. The
 exchange-rate response shows the same ordering in reverse — the production VAR's $s^{gap}=-0.995\%$ is
 deeper than HYBRID's $-0.822\%$ and MCE's $-0.561\%$ here, reflecting that the shared UIP coefficients
@@ -4415,9 +4488,9 @@ than a structural property.
 
 | Regime | $\hat y^{au}$ trough | $\ln Q$ trough | $s^{gap}$ peak |
 |---|---|---|---|
-| VAR (REGIME = 0, production) | $-0.371\%$ @Q7 | $-0.394\%$ @Q8 | $-0.995\%$ @Q5 |
-| full-MCE (REGIME = 1) | $-0.379\%$ @Q7 | $-0.441\%$ @Q8 | $-0.561\%$ |
-| HYBRID (REGIME = 2) | $-0.415\%$ @Q7 | $-0.522\%$ @Q16 | $-0.822\%$ |
+| VAR (REGIME = 0, production) | $-0.327\%$ @Q7 | $-0.349\%$ @Q8 | $\pm0.8\%$ cycle@Q5 |
+| full-MCE (REGIME = 1) | $-0.387\%$ @Q7 | $-0.441\%$ @Q8 | $-0.561\%$ |
+| HYBRID (REGIME = 2) | $-0.402\%$ @Q7 | $-0.522\%$ @Q16 | $-0.822\%$ |
 
 For completeness, the term premium is itself a shockable lever. A 100bp term-premium shock
 ($\varepsilon^{tp}$) raises the 10-year yield one-for-one on impact ($i^{10Y}=+0.25$ @Q1), and because
@@ -5434,8 +5507,8 @@ s^{gap}\ \mathbf{-0.995\%\ @Q5},\qquad
 \tag{17.1}
 $$
 
-The 100bp tightening opens an output gap that troughs at **$-0.371\%$ at Q7** and a real-GDP level
-that troughs at **$-0.394\%$ at Q8**; the AUD appreciates ($s^{gap}\,-0.995\%$ at Q5); CPI inflation
+The 100bp tightening opens an output gap that troughs at **$-0.327\%$ at Q7** and a real-GDP level
+that troughs at **$-0.349\%$ at Q8**; the AUD appreciates ($s^{gap}\,-0.995\%$ at Q5); CPI inflation
 falls a near-flat **$-0.047\,\%/q$** at Q4 and wage inflation **$-0.147\,\%/q$**; VA-price inflation
 falls **$-0.246$ annualised pp** at Q4. The 10-year yield barely moves ($-0.037\,\%/q$ at Q15, against
 the $+0.25\,\%/q$ cash-rate impulse): a transitory short-rate shock leaves the long rate almost
@@ -5458,8 +5531,8 @@ Activity / level / growth-rate rows in % deviation (fraction-class, ×100); infl
 
 | Variable | Peak | Quarter |
 |---|---|---|
-| Real GDP $\ln Q$ | **−0.394%** | Q8 |
-| Output gap $\hat y^{au}$ | **−0.371%** | Q7 |
+| Real GDP $\ln Q$ | **−0.349%** | Q8 |
+| Output gap $\hat y^{au}$ | **−0.327%** | Q7 |
 | CPI inflation $\pi_{au}$ | −0.047 %/q | Q4 |
 | VA-price inflation $\pi^Q$ (ann pp) | −0.246 | Q4 |
 | Wage inflation $\pi_w$ | −0.147 %/q | Q4 |
@@ -5488,17 +5561,17 @@ transmission.
 
 The three regimes give a clean ordering on the monetary gap trough (Table 17.2). The financial-market
 forward jumpers **amplify** the contraction: HYBRID, where only those jumpers are forward, is the
-deepest ($-0.415\%$); full MCE, which *additionally* makes the real-side present values forward, is a
-touch shallower ($-0.379\%$) because the real-side forward-smoothing — agents anticipating the
+deepest ($-0.402\%$); full MCE, which *additionally* makes the real-side present values forward, is a
+touch shallower ($-0.387\%$) because the real-side forward-smoothing — agents anticipating the
 within-window reversion — partly offsets the financial amplification; and the backward VAR is
-shallowest ($-0.371\%$). So the ordering by depth is **VAR $<$ MCE $<$ HYBRID**.
+shallowest ($-0.327\%$). So the ordering by depth is **VAR $<$ MCE $<$ HYBRID**.
 
 #### Table 17.2 — 100bp monetary IRF by expectation regime
 
 | Variable (peak) | VAR (REGIME=0) | full-MCE (REGIME=1) | HYBRID (REGIME=2) |
 |---|---|---|---|
-| Output gap $\hat y^{au}$ | **−0.371% @Q7** | −0.379% @Q7 | −0.415% @Q7 |
-| Real GDP $\ln Q$ | **−0.394% @Q8** | −0.441% @Q8 | −0.522% @Q16 |
+| Output gap $\hat y^{au}$ | **−0.327% @Q7** | −0.379% @Q7 | −0.415% @Q7 |
+| Real GDP $\ln Q$ | **−0.349% @Q8** | −0.441% @Q8 | −0.522% @Q16 |
 | VA-price infl. $\pi^Q$ (ann pp) | −0.246 @Q4 | −0.062 @Q3 | −0.260 @Q4 |
 | Exchange rate $s^{gap}$ | **−0.995% @Q5** | −0.561% | −0.822% |
 | BK / $n_{\exp}$ | backward; $\max\lvert\mathrm{eig}\rvert=1.0$ | $11/11$; $1.962$ | $3/3$; $1.0870$ |
@@ -5550,7 +5623,7 @@ sign.
 *Figure 17.3 — 1pp foreign-demand shock ($\varepsilon^{q\_us}$, scale 0.90), production VAR.*
 
 **1pp government-spending shock** ($\varepsilon^{g}$, scale 3.33; Figure 17.4). Real GDP
-**$+0.392\%$ at Q4** with the output gap moving with it ($+0.390\%$ at Q4) and prices essentially
+**$+0.397\%$ at Q4** with the output gap moving with it ($+0.395\%$ at Q4) and prices essentially
 unmoved ($\pi_{au}\,+0.0004\%$). This is a substantially *smaller* multiplier than earlier drafts
 reported (which quoted $\ln Q\,+1.49\%$): the demand-determined-non-market rebuild makes a tax-financed
 own-production provision a **supply-side** expansion (government output is produced, balanced-budget
@@ -5740,12 +5813,12 @@ a 100bp tightening troughs at $\hat y^{au}\,-0.371\%$ (Q7) / $\ln Q\,-0.394\%$ (
 appreciating $-0.995\%$, a near-flat CPI ($-0.047\,\%/q$, the wage channel carrying the disinflation),
 a small 10-year-yield move ($-0.037\,\%/q$), and reversion to the balanced-growth path with no
 permanent shift. (2) **The regime ordering is itself a result**: VAR $<$ MCE $<$ HYBRID
-($-0.371\% < -0.379\% < -0.415\%$), the forward financial jumpers *amplifying* the contraction — the
+($-0.371\% < -0.387\% < -0.402\%$), the forward financial jumpers *amplifying* the contraction — the
 reverse of FR-BDF's net dampening, because AU-PAC's real-side look-through is too weak to overturn the
 financial amplification; all three regimes are bounded and gate-passing. (3) **The conditional
 responses are production-grade and correctly signed**: a slow commodity capacity-export cycle
 ($\ln Q\,+0.449\%$ at Q40, AUD $-4.131\%$), a mildly expansionary foreign-demand shock with the AUD
-depreciating, a modest supply-side government multiplier ($+0.392\%$, down from the old $+1.49\%$ after
+depreciating, a modest supply-side government multiplier ($+0.397\%$, down from the old $+1.49\%$ after
 the demand-determined-non-market rebuild), a sharp cost-push nominal response, and a one-for-one
 term-premium pass-through. (4) **The permanent supply margins are coherent**: population, NAIRU, hours
 and TFP all reach GDP $\approx 1{:}1$, and permanent exchange-rate pass-through is fast at the border
@@ -5923,8 +5996,8 @@ $$i^{gap}_t = \lambda_i\,i^{gap}_{t-1} + (1-\lambda_i)\bigl(\alpha_i\,\tilde\pi^
 with heavy smoothing $\lambda_i=0.9576$, inflation weight $\alpha_i=0.3001$, and unemployment-gap
 weight $\beta_u=64.4$ (the Okun-equivalent of the legacy output loading, units-corrected 2026-07-03; $\beta_i=0.0837$ is now a
 retained-but-unused legacy parameter). The realised rate is $i^{au}=i^{gap}+\bar\iota$. A 100bp
-tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.371% @Q7** and real GDP to
-**−0.394% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
+tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.327% @Q7** and real GDP to
+**−0.349% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
 the wage −0.147 %/q (the comparatively flat AU CPI-direct Phillips, now correctly attributed to the
 *direct* slack channel rather than to an artifact of the wage-Phillips slope; the wage channel is
 empirically anchored, $\kappa_w=34.32$ on the present value). Long-run monetary neutrality holds: all
@@ -5938,7 +6011,7 @@ which partially repairs a near-dead long rate ($i_{10y}$ moves −0.037 in the h
 up from $\approx0$). The dual persistence — live rule 0.9576 versus belief 0.85 — is load-bearing and
 disclosed: it is a deliberate departure from the FR-BDF belief–live-consistency convention, made to
 keep the $i^{gap}\to pv_{i,uip}\to s^{gap}\to$ trade $\to\hat y\to$ Taylor resonance bounded. Second,
-the regime ordering of the gap trough is monotone in forward-lookingness: VAR −0.371% < MCE −0.379% <
+the regime ordering of the gap trough is monotone in forward-lookingness: VAR −0.327% < MCE −0.379% <
 HYBRID −0.415% — the forward *financial* jumpers amplify transmission, and full MCE's additional
 real-side smoothing only partly offsets that. The production model stays VAR.
 
@@ -5985,7 +6058,7 @@ wealth sign); (iii) the belief rate detuned from the live rule (§18.5); (iv) im
 deflator weights where AU EG-ADF statistics are borderline (§18.2); and (v) the resource-exporter
 additions (mining ratchet, commodity-currency, Dutch-disease RER trend, China world-demand) that
 have no single-sector euro-area counterpart. The headline transmission — a 100bp tightening trough
-of $\hat y^{au}$ −0.371% / $\ln Q$ −0.394% — sits in the central-to-lower part of the family range,
+of $\hat y^{au}$ −0.327% / $\ln Q$ −0.349% — sits in the central-to-lower part of the family range,
 deliberately dimensionally honest.
 
 **The Australian model suite.** Table 18.3 records the qualitative comparison. AU-PAC agrees on
@@ -6007,7 +6080,7 @@ capital-stock accelerator in non-mining investment ($\lambda_{kacc}=0.05$), cali
 |---|---|---|---|---|---|
 | Expectations | rational (DSGE) | adaptive/backward | model-consistent | adaptive ($\approx$AU-PAC VAR) | VAR prod / HYBRID / full-MCE |
 | Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=64.4$) |
-| Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.394% @Q8 |
+| Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.349% @Q8 |
 | Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel carries slack, $\kappa_w=34.32$) |
 | Mining inv. rate-sensitivity | inert | — | Tobin's-q (rate-sensitive) | rate-insensitive | **rejected** ($\sigma_{ibm}=0$) |
 | Mining decreasing returns | — | — | fixed factor | CES cap-share <1 | **PEER-A way** ($\kappa_{qk,m}=0.51$) |

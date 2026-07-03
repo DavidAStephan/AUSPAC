@@ -199,20 +199,20 @@ Table 2.3 collects the model's signature impulse responses, all from the product
 at the doctrine-honest shock scales (a 100 bp policy or term-premium shock is $0.25/\sigma$;
 non-monetary shocks are quoted at policy size). Each is developed in the relevant block chapter;
 they are reported here only to orient the reader to magnitudes and signs. The 100 bp monetary
-tightening is the headline transmission case: the output gap troughs at **$-0.371\%$** (Q7),
-real GDP at **$-0.394\%$** (Q8), the AUD gap at **$-0.995\%$** (Q5), with CPI down a modest
-$-0.047$ %/q — long-run neutral, all levels reverting to $\approx 0$. The forward regimes
-*amplify* the gap trough (HYBRID $-0.415\%$, full-MCE $-0.379\%$, against VAR $-0.371\%$): the
+tightening is the headline transmission case: the output gap troughs at **$-0.327\%$** (Q6),
+real GDP at **$-0.349\%$** (Q7), the AUD in a damped $\pm0.7$--$0.8\%$ cycle, with CPI down a modest
+$-0.035$ %/q — long-run neutral, all levels reverting to $\approx 0$. The forward regimes
+*amplify* the gap trough (HYBRID $-0.402\%$, full-MCE $-0.387\%$, against VAR $-0.327\%$): the
 financial forward jumpers deepen transmission rather than the real-side PVs.
 
 **Table 2.3: Headline impulse-response peaks (production VAR)**
 
 | Shock (scale) | $\ln Q$ | $\hat y^{au}$ | $s^{gap}$ (AUD) | Prices | Other |
 |---|---|---|---|---|---|
-| 100 bp tightening (0.25/σ) | $-0.394\%$ @Q8 | $-0.371\%$ @Q7 | $-0.995\%$ @Q5 | $\pi_{au}\,-0.047$ %/q; $\pi_w\,-0.147$; $\pi^Q\,-0.246$ ann. | $i_{10y}\,-0.037$; $\Delta\ln c\,-0.233$ |
+| 100 bp tightening (0.25/σ) | $-0.349\%$ @Q8 | $-0.327\%$ @Q7 | $\pm0.8\%$ cycle@Q5 | $\pi_{au}\,-0.035$ %/q; $\pi_w\,-0.078$; $\pi^Q\,-0.187$ ann. | $i_{10y}\,-0.039$; $\Delta\ln c\,-0.236$ |
 | 1 pp foreign demand (0.90) | $+0.059\%$ @Q40 | $+0.043\%$ @Q4 | $-0.528\%$ (depreciates) | $\pi_{au}\,+0.010$ | $\Delta\ln i^B\,+0.047$ |
 | 10% commodity boom (1.54) | $+0.449\%$ @Q40 | $-0.132\%$ @Q8 (early dip) | $-4.131\%$ @Q12 (appreciates) | $\pi^Q\,+1.449$; $\pi_{au}\,+0.140$ | $\Delta\ln i^B\,+0.689$ |
-| 1 pp govt spending (3.33) | $+0.392\%$ @Q4 | $+0.390\%$ @Q4 | $-0.112\%$ | $\pi_{au}\,+0.000$ | demand-determined non-market |
+| 1 pp govt spending (3.33) | $+0.397\%$ @Q4 | $+0.395\%$ @Q4 | $-0.112\%$ | $\pi_{au}\,+0.000$ | demand-determined non-market |
 | 1 pp cost-push (1.43) | $+0.145\%$ @Q2 | — | $+5.262\%$ (depreciates) | $\pi_{au}\,+0.819$; $\pi_c\,+1.120$; $\pi^Q\,+1.045$ | $\Delta\ln i^B\,-2.391$ |
 | 100 bp term premium (5.00) | $-0.254\%$ @Q9 | $-0.195\%$ @Q7 | $-1.315\%$ @Q6 | $\pi_{au}\,+0.029$ | $i_{10y}\,+0.250$ (1-for-1) |
 
@@ -221,7 +221,7 @@ trough is **deeper** than the previously reported $-0.329\%$ — the consequence
 consumption restructure, the un-muting of the wage-Phillips slope, and the re-pinned FX block.
 The **government-spending multiplier is much smaller** than the old $+1.49\%$: with non-market
 output now demand-determined and tax-financed own-production, public spending is a supply-side
-provision rather than a large demand multiplier ($+0.392\%$ @Q4). The commodity boom is a slow
+provision rather than a large demand multiplier ($+0.397\%$ @Q4). The commodity boom is a slow
 capacity-export cycle: $\ln Q$ climbs to $+0.45\%$ by Q40 while the gap dips negative early
 (demand lags supply), and the AUD appreciates sharply ($-4.131\%$).
 

@@ -471,7 +471,7 @@ data, so the modest commodity IRF is the honest, data-grounded magnitude.
 
 **Other supply-shock signatures.** A 1pp foreign-demand shock (scale 0.90) is mildly
 expansionary: $\ln Q$ +0.059% @Q40, $\hat y$ +0.043%, $s^{gap}$ −0.528% (AUD depreciates). A
-1pp government-spending shock (scale 3.33) gives $\ln Q$ **+0.392% @Q4** (the supply-side
+1pp government-spending shock (scale 3.33) gives $\ln Q$ **+0.397% @Q4** (the supply-side
 own-production route, not a large demand multiplier). A non-market potential shock raises
 $\hat y^{au}$ and $\ln Q$ by $\approx$+0.13% (1 s.d.), and a +1 s.d. permanent labour-augmenting TFP
 shock raises $\ln Q$ permanently by +1.068% (Harrod-neutral 1:1).

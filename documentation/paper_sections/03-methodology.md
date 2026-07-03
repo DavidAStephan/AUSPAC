@@ -304,7 +304,7 @@ real-rate Euler term in consumption ($\alpha_{c,r}$). The 2026 re-spec of $s^{ga
 
 A consequence visible in the IRFs is the **regime ordering**: the financial forward jumpers
 *amplify* monetary transmission. For a 100bp tightening the output-gap trough deepens from
-VAR $-0.371\%$ to MCE $-0.379\%$ to HYBRID $-0.415\%$ (Chapter on monetary transmission). The
+VAR $-0.327\%$ to MCE $-0.387\%$ to HYBRID $-0.402\%$ (Chapter on monetary transmission). The
 forward financial PVs make the long rate and exchange rate jump on impact rather than build
 slowly, deepening the real-side response.
 

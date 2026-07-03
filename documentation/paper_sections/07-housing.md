@@ -336,7 +336,7 @@ $\ln Q$ −0.078%. **Turnover shock** (1 s.d. $\varepsilon^{to}=0.5$): $wealth^{
 −0.135% — order-1 and modest.
 
 **Under the headline 100bp monetary tightening** the housing block moves early and large in its own
-units while contributing modestly to the aggregate (output-gap trough −0.371% @Q7): house prices
+units while contributing modestly to the aggregate (output-gap trough −0.327% @Q7): house prices
 $ph^{gap}$ trough at −1.224% @Q7, net wealth $wealth^{gap}$ −0.859% @Q18, turnover $to^{gap}$ −0.692%
 @Q7, leverage $d2y^{gap}$ −0.179% @Q9, and housing investment growth $\Delta\ln i^H$ −0.233% @Q4. All
 revert toward zero over the long horizon, consistent with long-run money neutrality; housing remains the

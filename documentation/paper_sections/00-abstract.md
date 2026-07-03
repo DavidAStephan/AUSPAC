@@ -27,7 +27,7 @@ ECB-MC wealth-and-income consumption arc; a housing credit and transaction block
 turnover, debt-service, stamp-duty and ownership-transfer costs, net-equity wealth); commodity
 trend/cycle decomposition with a permanent Dutch-disease real-exchange-rate trend; and an
 FR-BDF two-step error-correction deflator system. A 100bp cash-rate tightening produces a
-production-VAR output-gap trough of **$-0.371\%$** (real GDP $-0.394\%$, AUD $-0.995\%$), with
+production-VAR output-gap trough of **$-0.327\%$** (real GDP $-0.349\%$, AUD a damped $\pm0.8\%$ cycle), with
 forward regimes amplifying transmission; long-run money-neutrality holds. Permanent
 exchange-rate pass-through is fast at the border but low at the consumer (**$0.143$**),
 locating Australia's weak FX-to-CPI transmission downstream of the dock, and the commodity-to-

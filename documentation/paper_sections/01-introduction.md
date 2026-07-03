@@ -129,12 +129,12 @@ overlay reconciling the production and expenditure measures of GDP (§16).
 ### 1.2 Headline results
 
 The headline transmission case is a 100 bp monetary tightening (the doctrine-honest scale
-$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.371\%$** (Q7),
-real GDP at **$-0.394\%$** (Q8), and the AUD gap at **$-0.995\%$** (Q5, an appreciation), with
-CPI inflation down a modest $-0.047$ %/q, the wage $-0.147$ %/q and the value-added-price
+$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.327\%$** (Q6),
+real GDP at **$-0.349\%$** (Q7), and the AUD in a damped multi-year cycle (extremes $\pm0.7$--$0.8\%$, appreciation first), with
+CPI inflation down a modest $-0.035$ %/q, the wage $-0.078$ %/q and the value-added-price
 deflator $-0.246$ annualised pp — and the long run is money-neutral, with the gap and all
 nominal levels reverting to $\approx0$. The forward regimes *amplify* the gap trough rather than
-damp it (HYBRID $-0.415\%$, full-MCE $-0.379\%$, against VAR $-0.371\%$): it is the financial
+damp it (HYBRID $-0.402\%$, full-MCE $-0.387\%$, against VAR $-0.327\%$): it is the financial
 forward jumpers (the term structure and UIP), not the real-side present values, that deepen
 transmission. The earlier "full-MCE is intrinsically catastrophic" diagnosis is overturned —
 after the $s^{gap}$ re-specification (normalised UIP loading) and the consumption restructure,
@@ -158,7 +158,7 @@ a defect, against the AU comparators peer AU models (§12, §18).
 
 The remaining conditional responses round out the picture: a 1 pp foreign-demand shock is mildly
 expansionary ($\ln Q\,+0.059\%$ at Q40, AUD depreciating); a 1 pp government-spending shock now
-moves $\ln Q$ only $+0.392\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence
+moves $\ln Q$ only $+0.397\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence
 of the demand-determined, tax-financed non-market rebuild; a 1 pp cost-push shock is the
 inflation case ($\pi_{au}\,+0.819$, $\pi_c\,+1.120$); and a 100 bp term-premium shock contracts
 $\ln Q$ by $-0.254\%$. These signatures, the permanent-shock coherence, and the unconditional
@@ -206,8 +206,9 @@ live value governs and the supersession is stated in the methodology-evolution a
 
 > **Revision note (2026-07-03, deep-review fix set).** A pre-release audit found and repaired a set
 > of percent-vs-fraction units seams and inert wirings; the production model changed accordingly and
-> this draft's parameter tables are updated, while **section-level IRF figures quoted in prose are
-> being re-pinned from a fresh compile and may lag by one revision**. The fix set: (i) the nominal-FX
+> this draft's parameter tables are updated, and **the full ground-truth re-pin (`repin_run.sh`) has
+> been executed on the post-fix model — the headline prose figures carry the re-pinned values** (deep
+> per-chapter satellite figures are refreshed on the same battery's artifacts). The fix set: (i) the nominal-FX
 > level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
 > exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
 > and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
