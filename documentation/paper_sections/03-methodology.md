@@ -115,6 +115,30 @@ Steady-state anchors used throughout are reported in Table 3.1.
 | $tp_{ss}$ | 0.30 % | — | term premium |
 | $u^{*}_{ss}$ | 4.5 pp | — | report-only NAIRU level ($u^{*,gap}$ is the SS=0 deviation) |
 
+**Which shocks update beliefs.** Insulation has an information-structure cost that should be read
+before any non-monetary scenario is run in the production regime: the companion receives its own
+copies of only six structural disturbances, plus three one-quarter-lagged reads of realised
+inflation objects. Every other shock moves the live economy while leaving the belief block — and
+hence every PV object ($pv_i$, $pv_{i,uip}$, $pv_{u,gap}$, …) — frozen at baseline.
+
+**Table 3.1b: Belief-companion shock coverage (production regime)**
+
+| Reaches beliefs | Route | Never reaches beliefs |
+|---|---|---|
+| Demand/activity ($\varepsilon_q$, $\varepsilon_{q,m}$, $\varepsilon_{q,dw}$) | own companion shock | Fiscal ($\varepsilon_g$, $\varepsilon_{ig}$, tax-rate shocks) |
+| US activity ($\varepsilon_{q,us}$) | own companion shock | FX ($\varepsilon_s$, $\varepsilon_{e,perm}$) |
+| Monetary ($\varepsilon_i$) | own companion shock | Wages ($\varepsilon_w$) and all demand-component shocks ($\varepsilon_c$, $\varepsilon_{ih}$, $\varepsilon_{ib}$, …) |
+| CPI ($\varepsilon_{\pi}$) | own companion shock | World demand ($\varepsilon_{wdr}$) |
+| VA-price, import-price, commodity surprises | lagged live reads ($\pi Q_{t-1}$, $\pi^m_{t-1}$, $\Delta\ln pcom_{t-1}$) | Permanent ToT ($\varepsilon_{tot,perm}$, except its imprint on $\pi Q$) |
+
+The practical consequences: under a **fiscal** shock in the production regime there is no
+expected-policy-path repricing of the ten-year yield (only the term-premium's activity leg moves)
+and the wage-Phillips slack PV barely responds, even though the live Taylor rule reacts to the
+realised unemployment gap; the PAC h-vector expectations, by contrast, read *live* states and do
+respond — a deliberate dual information structure. For fiscal and FX scenario work the HYBRID
+regime (financial jumpers live) is therefore the recommended configuration, and cross-regime
+differences for such shocks measure the belief-insulation wedge, not only "forwardness".
+
 ### 3.2 Present-value objects and the $\chi$ discount operator
 
 Expectations enter the structural identity layer through **five PV objects**, each a
