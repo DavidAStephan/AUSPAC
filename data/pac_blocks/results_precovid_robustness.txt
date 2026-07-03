@@ -1,0 +1,36 @@
+PRE-COVID ROBUSTNESS COLUMNS (sample cut 2019Q4) — deep-review M7.4
+Generated 03-Jul-2026 18:20:39 by report_precovid_robustness.m
+Trade + wage regressions have no COVID dummies (unlike consumption/investment/employment);
+these columns re-estimate them on data ending 2019Q4 via *_precovid.m variants that differ
+ONLY in the sample cut. Verdict per parameter: |Delta|/SE(full): <1 STABLE, 1-2 MARGINAL, >=2 UNSTABLE.
+
+----------------------------------------------------------------------------------------------------
+EXPORTS  (estimate_trade_exports vs _precovid; au_pac.mod b0_x/b1_x)
+param                       full-sample     pre-2020      Delta   SE(full)     |D|/SE
+b0_x (ECM speed)                 0.3749       0.5605     0.1856     0.0812       2.29
+b1_x (dln_x lag)                 0.0979       0.0408    -0.0571     0.0919       0.62
+beta_x (LR yhat_us)             -0.2982      -0.6540    -0.3558        n/a        n/a
+gamma_x (LR s_gap leg)          10.8107      -1.3750   -12.1858        n/a        n/a
+b2_x (yhat_us contemp)           0.3267       0.4828     0.1562     0.2109       0.74
+b3_x (s_gap contemp)            -7.5603      -5.8015     1.7588     6.6554       0.26
+b4_x (dln_pcom)                  0.0031       0.0514     0.0483     0.0354       1.36
+VERDICT: UNSTABLE (max |Delta|/SE = 2.29 on b0_x)
+Note: full N=126, pre-COVID N=106; HP centering re-run on the cut sample
+
+----------------------------------------------------------------------------------------------------
+IMPORTS dl (estimate_trade_imports_dl vs _precovid; au_pac.mod b0_m_ne/b1_m_ne)
+param                       full-sample     pre-2020      Delta   SE(full)     |D|/SE
+b0_m_ne (EC speed)               0.0480       0.0503     0.0023     0.0239       0.09
+b1_m_ne (dln_m AR1)              0.0804       0.2003     0.1199     0.0744       1.61
+VERDICT: MARGINAL (max |Delta|/SE = 1.61 on b1_m_ne)
+Note: full N=126, pre-COVID N=106 (trend-only spec, as adopted); beta_m_ne=1 IMPOSED both samples; gamma_m_ne stays calibrated (-0.40, s_gap leg wrong-signed in both samples)
+
+----------------------------------------------------------------------------------------------------
+WAGE PHILLIPS (estimate_wage_phillips_constrained vs _precovid; lambda_w/gamma_w/kappa_w)
+param                       full-sample     pre-2020      Delta   SE(full)     |D|/SE
+lambda_w (own lag)               0.3858       0.4023     0.0165     0.0820       0.20
+gamma_w (CPI indexation)         0.0000       0.0444     0.0444     0.1534       0.29
+kappa_w (slack slope)            0.0322       0.1127     0.0805     0.2003       0.40
+VERDICT: STABLE (max |Delta|/SE = 0.40, kappa_w)
+Note: full N=126, pre-COVID N=106; CONSTRAINED QP values (production), Deltas scaled by the full-sample UNCONSTRAINED OLS SEs (classical SEs do not apply where constraints bind; gamma_w sits on its >=0 boundary in both samples)
+
