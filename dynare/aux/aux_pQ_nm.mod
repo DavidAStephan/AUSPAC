@@ -107,8 +107,8 @@ rho_pi_w_gap    =  0.21;        a_w_pi          = 0.35;         a_w_u           
 rho_tau_GST     =  0.90;        a_pQ_GST        = 0.05;
 
 // VA-price PAC short-run coefficients (L2 OLS post-Phase L2)
-b0_pQ           =  0.2580;      // ECM speed (L2 OLS; was 0.0294)
-b1_pQ           =  0.3039;      // piQ lag (L2 OLS; was 0.2784)
+b0_pQ           =  0.2577;   // re-transcribed 2026-07-03 (current data chain);      // ECM speed (L2 OLS; was 0.0294)
+b1_pQ           =  0.3037;      // re-transcribed 2026-07-03 (current data chain); piQ lag (L2 OLS)
 b2_pQ           = -0.0760;      // yhat_au contemp (L2 OLS, wrong-signed insig; was 0.0022)
 
 beta_pac        =  0.98;

@@ -89,8 +89,8 @@ rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        
 rho_pop         = 0.95;         a_n_pop         = 1.0;
 
 // Employment PAC short-run (L2 OLS — au_pac.mod lines 665-672, 1906-1908)
-b0_n            =  0.4798;      // PRODUCTION sync 2026-06-10 (exact depth-3 chi re-estimate; was stale 0.3145 — audit H1)
-b1_n            =  0.2506;      // PRODUCTION sync 2026-06-10 (was stale 0.2950)
+b0_n            =  0.5034;      // re-transcribed 2026-07-03 (current data chain, deep-review C2; was 0.4798)
+b1_n            =  0.2391;      // re-transcribed 2026-07-03 (current data chain; was 0.2506)
 b2_n            = -0.0048;      // PRODUCTION sync 2026-06-10 (was stale -0.0278)
 b3_n            =  0.0201;      // PRODUCTION sync 2026-06-10 (was stale 0.0261)
 b4_n            =  0;           // wp1044 depth-3 — stays zero

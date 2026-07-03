@@ -98,8 +98,8 @@ rho_wtH         = 0.50;         alpha_wtH_y     = 0.50;
 alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;        b_HtM           = 0.32;
 
 // Consumption PAC short-run (L2 OLS — au_pac.mod lines 1890-1893)
-b0_c            =  0.1816;      // DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (t=2.56), per ABS-for-AU-data sourcing policy (was 0.2307 off the FRED proxy NAEXKP02; c_star re-anchored to the ABS trend). h_pac_c regenerated from this.
-b1_c            =  0.0100;      // was 0.0375
+b0_c            =  0.2006;   // re-transcribed 2026-07-03 (current data chain, deep-review C2);      // DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (t=2.56), per ABS-for-AU-data sourcing policy (was 0.2307 off the FRED proxy NAEXKP02; c_star re-anchored to the ABS trend). h_pac_c regenerated from this.
+b1_c            =  0.0100;      // clamp retained (current raw -0.1197); was 0.0375
 b2_c            = -0.0137;      // was -0.333
 b3_c            = -0.0005;      // was 0.022
 
