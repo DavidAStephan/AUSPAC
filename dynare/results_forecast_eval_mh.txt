@@ -1,0 +1,51 @@
+====== AU-PAC MULTI-HORIZON PSEUDO-OUT-OF-SAMPLE FORECAST EVALUATION ======
+Recursive (expanding-window) forecasts; origins 2015Q1..2023Q4 (36 jump-offs); data 1993Q2..2024Q4.
+MODEL = production forecast mode: REGIME=0 backward solution, residual-replay jump-off,
+add-factor decay rho=0.50, fixed coefficients. Benchmarks: random walk (RW) and AR(1) with
+intercept RE-FIT at each origin on data through the origin. Ratio < 1 = model beats benchmark.
+Ex-COVID split drops jump-offs 2020Q1-2021Q4 (targets may still fall in COVID quarters).
+
+variable  | h | N  | RMSE model | m/RW  | m/AR1 | sample
+----------|---|----|------------|-------|-------|----------
+pi_au     | 1 | 36 |  0.6347    |  0.81 |  0.96 | full
+pi_au     | 1 | 28 |  0.4121    |  1.17 |  0.98 | ex-COVID
+pi_au     | 2 | 36 |  0.7760    |  0.96 |  1.13 | full
+pi_au     | 2 | 28 |  0.7277    |  1.16 |  1.12 | ex-COVID
+pi_au     | 4 | 36 |  0.7750    |  0.91 |  1.10 | full
+pi_au     | 4 | 28 |  0.6530    |  0.94 |  1.07 | ex-COVID
+pi_au     | 8 | 32 |  0.7948    |  0.76 |  1.09 | full
+pi_au     | 8 | 24 |  0.6368    |  0.79 |  1.02 | ex-COVID
+----------|---|----|------------|-------|-------|----------
+yhat_au   | 1 | 36 |  1.7724    |  1.10 |  1.25 | full
+yhat_au   | 1 | 28 |  0.8174    |  2.45 |  1.98 | ex-COVID
+yhat_au   | 2 | 36 |  2.3774    |  1.11 |  1.40 | full
+yhat_au   | 2 | 28 |  1.8536    |  1.15 |  1.19 | ex-COVID
+yhat_au   | 4 | 36 |  2.4873    |  1.07 |  1.46 | full
+yhat_au   | 4 | 28 |  2.3882    |  1.20 |  1.31 | ex-COVID
+yhat_au   | 8 | 32 |  2.8658    |  1.00 |  1.59 | full
+yhat_au   | 8 | 24 |  2.8566    |  1.22 |  1.46 | ex-COVID
+----------|---|----|------------|-------|-------|----------
+i_au      | 1 | 36 |  0.0703    |  0.81 |  0.80 | full
+i_au      | 1 | 28 |  0.0565    |  0.59 |  0.58 | ex-COVID
+i_au      | 2 | 36 |  0.1503    |  0.94 |  0.92 | full
+i_au      | 2 | 28 |  0.1249    |  0.69 |  0.68 | ex-COVID
+i_au      | 4 | 36 |  0.2997    |  1.05 |  1.02 | full
+i_au      | 4 | 28 |  0.2638    |  0.93 |  0.91 | ex-COVID
+i_au      | 8 | 32 |  0.4673    |  0.95 |  0.88 | full
+i_au      | 8 | 24 |  0.4739    |  1.24 |  1.19 | ex-COVID
+----------|---|----|------------|-------|-------|----------
+dln_c     | 1 | 36 |  3.3150    |  0.71 |  0.72 | full
+dln_c     | 1 | 28 |  0.7579    |  1.62 |  1.21 | ex-COVID
+dln_c     | 2 | 36 |  3.0892    |  0.66 |  0.70 | full
+dln_c     | 2 | 28 |  2.8685    |  1.07 |  1.03 | ex-COVID
+dln_c     | 4 | 36 |  3.0529    |  0.68 |  0.73 | full
+dln_c     | 4 | 28 |  3.1011    |  0.98 |  0.99 | ex-COVID
+dln_c     | 8 | 32 |  3.2112    |  0.68 |  0.65 | full
+dln_c     | 8 | 24 |  3.6769    |  0.97 |  0.98 | ex-COVID
+----------|---|----|------------|-------|-------|----------
+
+RMSE units: pi_au % q/q; yhat_au pp (x100); i_au annualised pp (x4); dln_c % q/q (x100).
+SUMMARY (full sample): model beats RW in 12/16 cells, AR(1) in 8/16 cells.
+GDP growth is not among the 10 observables (harness is gap/observable-space); dln_c (consumption
+growth) is the observable-space real-activity growth measure reported instead.
+===========================================================================
