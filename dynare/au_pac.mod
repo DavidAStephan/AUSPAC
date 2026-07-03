@@ -2268,7 +2268,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// gain (which lifts non-market VA via the aggregate-potential drag in ln_QN_nmk) does NOT raise public-sector
 	// headcount -- govt workers share the economy-wide labour-efficiency gain (balanced growth / PEER-B). dln_lambdaN==0
 	// for non-lambdaN shocks => BIT-IDENTICAL; SS(dln_lambdaN)=0 => BGP unchanged. (Was the dominant +0.078 of the residual.)
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star) + (1 - n_q_nmk) * nmk_trend;   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) -> CYCLICAL public-employment leaf -> 0 for a lambdaN/pop/NAIRU trend (trend govt headcount is in ln_N_star); bit-identical ex-shock
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star - nmk_trend);   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) AND the care-economy trend nmk_trend -> CYCLICAL public-employment leaf -> 0 for ANY trend leg (trend govt headcount incl. the care expansion is in ln_N_star). M8 FIX (2026-07-03, deep review): the old +(1-n_q_nmk)*nmk_trend top-up ADDED the care trend to the cyclical leaf -> 1sd eps_nt permanently shifted u_gap -0.23pp and (post-M2) left the cash-rate gap +0.15 %/q PERMANENTLY (natural-rate violation). nmk_trend now gets the same full-netting treatment as population/NAIRU/participation; demand-determined cyclical employment (eps_g -> yhat_nmk_resid -> dln_Q_nmk) is UNAFFECTED. Bit-identical ex-eps_nt/eps_y_nmk.
 	// === AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN) ===
 	// Farm VA = supply potential (GAGU = ln_QN_ag) + the rainfall/weather gap (GRAIN = yhat_ag_gap, acyclical).
 	// w_qn_ag carved from the market weight; yhat_au inherits w_qn_ag*yhat_ag_gap; ln_N_ag wired into ln_N.
@@ -2491,7 +2491,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// employment unchanged (supply-pinned); the productivity gain shows up as output/wages. REPORTING-ONLY chain
 	// (ln_N_star -> ln_N -> dln_prod_nf); u_gap/policy run off the SEPARATE cyclical ln_n_level -> ZERO IRF
 	// effect. (Optional refinement: add participation lfp + trend-NAIRU u_star for LF*(1-u*); 2nd-order, deferred.)
-	dln_n_star_bar =  dln_pop_bar + dln_emprate + dln_lfp_star - lambda_hyst * sigma_ces * rw_gap;   // trend employment = labour SUPPLY (HEADCOUNT) = pop x partrate x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation, EXTENSIVE). NOT dln_h_star (hours = intensive, no headcount effect). LF*(1-u*) refinement. Bit-identical ex-pop/NAIRU/participation.
+	dln_n_star_bar =  dln_pop_bar + dln_emprate + dln_lfp_star + share_n_nmk * nmk_trend - lambda_hyst * sigma_ces * rw_gap;   // trend employment = labour SUPPLY (HEADCOUNT) = pop x partrate x (1-u*): +dln_emprate (NAIRU) + dln_lfp_star (participation, EXTENSIVE). NOT dln_h_star (hours = intensive, no headcount effect). + share_n_nmk*nmk_trend (M8 FIX 2026-07-03): the care-economy expansion is TREND headcount (netted from the cyclical leaf ln_N_nmk) so reported ln_N = ln_N_star + ln_n_level still carries it. Bit-identical ex-pop/NAIRU/participation/eps_nt.
 
 	[blockname='',name='u_star_gap']
 	// trend-NAIRU: exogenous, stationary (rho_ustar<1) NAIRU-rate deviation (pp, SS=0). Enters EFFECTIVE LABOUR
