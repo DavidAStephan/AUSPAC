@@ -129,12 +129,12 @@ overlay reconciling the production and expenditure measures of GDP (§16).
 ### 1.2 Headline results
 
 The headline transmission case is a 100 bp monetary tightening (the doctrine-honest scale
-$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.327\%$** (Q6),
-real GDP at **$-0.349\%$** (Q7), and the AUD in a damped multi-year cycle (extremes $\pm0.7$--$0.8\%$, appreciation first), with
-CPI inflation down a modest $-0.035$ %/q, the wage $-0.078$ %/q and the value-added-price
+$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.352\%$** (Q7),
+real GDP at **$-0.388\%$** (Q8), and the AUD at $-0.59\%$ (Q6, an appreciation; the estimated companion damps the old rebound cycle), with
+CPI inflation down a modest $-0.046$ %/q, the wage $-0.072$ %/q and the value-added-price
 deflator $-0.246$ annualised pp — and the long run is money-neutral, with the gap and all
 nominal levels reverting to $\approx0$. The forward regimes *amplify* the gap trough rather than
-damp it (HYBRID $-0.402\%$, full-MCE $-0.387\%$, against VAR $-0.327\%$): it is the financial
+damp it (HYBRID $-0.401\%$, full-MCE $-0.386\%$, against VAR $-0.352\%$): it is the financial
 forward jumpers (the term structure and UIP), not the real-side present values, that deepen
 transmission. The earlier "full-MCE is intrinsically catastrophic" diagnosis is overturned —
 after the $s^{gap}$ re-specification (normalised UIP loading) and the consumption restructure,
@@ -212,8 +212,8 @@ live value governs and the supersession is stated in the methodology-evolution a
 > level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
 > exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
 > and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
-> $\bar s/100$ (a $+10\%$ permanent ToT shock is now a permanent $+0.66\%$ real-GDP boom with real
-> exports $+6.1\%$, where the pre-fix model showed a spurious $-3.5\%$ recession); (ii) the Taylor
+> $\bar s/100$ (a $+10\%$ permanent ToT shock is now a permanent $+0.65\%$ real-GDP boom with real
+> exports $+6.4\%$, where the pre-fix model showed a spurious $-3.5\%$ recession); (ii) the Taylor
 > unemployment leg is rescaled to its intended per-pp strength ($\beta_u=64.4$ fraction-class
 > $=0.644$ %/q per pp, with the belief rule impact-matched at $\beta_u^{belief}=2.73$ — larger belief
 > responses destabilise the backward companion); (iii) the external block ($tb$, NIIP) is on one

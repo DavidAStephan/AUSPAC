@@ -75,8 +75,8 @@ s^{gap}\ \mathbf{-0.995\%\ @Q5},\qquad
 \tag{17.1}
 $$
 
-The 100bp tightening opens an output gap that troughs at **$-0.327\%$ at Q7** and a real-GDP level
-that troughs at **$-0.349\%$ at Q8**; the AUD appreciates ($s^{gap}\,-0.995\%$ at Q5); CPI inflation
+The 100bp tightening opens an output gap that troughs at **$-0.352\%$ at Q7** and a real-GDP level
+that troughs at **$-0.388\%$ at Q8**; the AUD appreciates ($s^{gap}\,-0.995\%$ at Q5); CPI inflation
 falls a near-flat **$-0.047\,\%/q$** at Q4 and wage inflation **$-0.147\,\%/q$**; VA-price inflation
 falls **$-0.246$ annualised pp** at Q4. The 10-year yield barely moves ($-0.037\,\%/q$ at Q15, against
 the $+0.25\,\%/q$ cash-rate impulse): a transitory short-rate shock leaves the long rate almost
@@ -99,8 +99,8 @@ Activity / level / growth-rate rows in % deviation (fraction-class, ×100); infl
 
 | Variable | Peak | Quarter |
 |---|---|---|
-| Real GDP $\ln Q$ | **−0.349%** | Q8 |
-| Output gap $\hat y^{au}$ | **−0.327%** | Q7 |
+| Real GDP $\ln Q$ | **−0.388%** | Q8 |
+| Output gap $\hat y^{au}$ | **−0.352%** | Q7 |
 | CPI inflation $\pi_{au}$ | −0.047 %/q | Q4 |
 | VA-price inflation $\pi^Q$ (ann pp) | −0.246 | Q4 |
 | Wage inflation $\pi_w$ | −0.147 %/q | Q4 |
@@ -129,17 +129,17 @@ transmission.
 
 The three regimes give a clean ordering on the monetary gap trough (Table 17.2). The financial-market
 forward jumpers **amplify** the contraction: HYBRID, where only those jumpers are forward, is the
-deepest ($-0.402\%$); full MCE, which *additionally* makes the real-side present values forward, is a
-touch shallower ($-0.387\%$) because the real-side forward-smoothing — agents anticipating the
+deepest ($-0.401\%$); full MCE, which *additionally* makes the real-side present values forward, is a
+touch shallower ($-0.386\%$) because the real-side forward-smoothing — agents anticipating the
 within-window reversion — partly offsets the financial amplification; and the backward VAR is
-shallowest ($-0.327\%$). So the ordering by depth is **VAR $<$ MCE $<$ HYBRID**.
+shallowest ($-0.352\%$). So the ordering by depth is **VAR $<$ MCE $<$ HYBRID**.
 
 #### Table 17.2 — 100bp monetary IRF by expectation regime
 
 | Variable (peak) | VAR (REGIME=0) | full-MCE (REGIME=1) | HYBRID (REGIME=2) |
 |---|---|---|---|
-| Output gap $\hat y^{au}$ | **−0.327% @Q7** | −0.379% @Q7 | −0.415% @Q7 |
-| Real GDP $\ln Q$ | **−0.349% @Q8** | −0.441% @Q8 | −0.522% @Q16 |
+| Output gap $\hat y^{au}$ | **−0.352% @Q7** | −0.379% @Q7 | −0.415% @Q7 |
+| Real GDP $\ln Q$ | **−0.388% @Q8** | −0.441% @Q8 | −0.522% @Q16 |
 | VA-price infl. $\pi^Q$ (ann pp) | −0.246 @Q4 | −0.062 @Q3 | −0.260 @Q4 |
 | Exchange rate $s^{gap}$ | **−0.995% @Q5** | −0.561% | −0.822% |
 | BK / $n_{\exp}$ | backward; $\max\lvert\mathrm{eig}\rvert=1.0$ | $11/11$; $1.962$ | $3/3$; $1.0870$ |
@@ -381,7 +381,7 @@ a 100bp tightening troughs at $\hat y^{au}\,-0.371\%$ (Q7) / $\ln Q\,-0.394\%$ (
 appreciating $-0.995\%$, a near-flat CPI ($-0.047\,\%/q$, the wage channel carrying the disinflation),
 a small 10-year-yield move ($-0.037\,\%/q$), and reversion to the balanced-growth path with no
 permanent shift. (2) **The regime ordering is itself a result**: VAR $<$ MCE $<$ HYBRID
-($-0.371\% < -0.387\% < -0.402\%$), the forward financial jumpers *amplifying* the contraction — the
+($-0.371\% < -0.386\% < -0.402\%$), the forward financial jumpers *amplifying* the contraction — the
 reverse of FR-BDF's net dampening, because AU-PAC's real-side look-through is too weak to overturn the
 financial amplification; all three regimes are bounded and gate-passing. (3) **The conditional
 responses are production-grade and correctly signed**: a slow commodity capacity-export cycle

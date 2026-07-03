@@ -253,7 +253,7 @@ The trade block's signatures are best read across four shocks (all from the prod
 REGIME=0; quote the shock size with each number).
 
 *Monetary tightening (100bp, scale 2.26).* The AUD appreciates sharply — the RER gap
-$s^{gap}$ troughs at **−0.995% @Q5** — and the export channel, with $b^x_3$ now correctly
+$s^{gap}$ troughs at **−0.59% @Q6** — and the export channel, with $b^x_3$ now correctly
 signed, transmits that appreciation into a demand drag rather than a perverse offset; this is
 part of why the de-muted production output-gap trough is **−0.371% @Q7**. The NFA satellite,
 under the forward jumpers, registers $nfa\_gdp$ at about **−0.24%** in the full-MCE regime.

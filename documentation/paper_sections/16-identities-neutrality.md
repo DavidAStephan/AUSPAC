@@ -292,7 +292,7 @@ permanent NFA level can leak into consumption.)
 
 The simulated confirmation is the headline monetary IRF. A 100bp tightening (production VAR)
 troughs at output-gap $\hat y^{au}$ **−0.371% @Q7** and real GDP **−0.394% @Q8**, with
-$s^{gap}$ **−0.995% @Q5**, CPI −0.047 %/q and the wage −0.147 %/q. All cyclical and inflation
+$s^{gap}$ **−0.59% @Q6**, CPI −0.046 %/q and the wage −0.072 %/q. All cyclical and inflation
 variables revert within the simulation window; the real-GDP *level* completes reversion only
 over a multi-hundred-quarter horizon ($\ln Q$ is at $-0.0145\%$ @Q200 and continues to zero) —
 neutrality holds in levels, just slowly. The cumulated-delta lemma guarantees there is *no

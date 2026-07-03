@@ -163,7 +163,7 @@ a 100bp belief-rate shock moves the belief gap $-0.19\%$ at peak (live GE: $\app
 belief inflation falls, and belief unemployment rises — the estimated companion has replaced both
 pathologies of the frozen vintage (the $\sim$10$\times$ over-sensitive IS and the wrong-signed
 Phillips slope), and the three expectation regimes' nominal monetary responses now nearly coincide
-($\pi_{au}$ $-0.046/-0.045/-0.043$ %/q for VAR/HYBRID/MCE). Second, the policy row's strong
+($\pi_{au}$ $-0.046/-0.044/-0.043$ %/q for VAR/HYBRID/MCE). Second, the policy row's strong
 unemployment response ($\beta^{bel}_u$ at the live rule's long-run strength) is admissible only
 because the Okun and policy rows are **contemporaneous** (triangular $A_0$, estimated as a recursive
 system with unit Jacobian): under the old one-quarter-lag feedback the same loading is an explosive
@@ -312,7 +312,7 @@ real-rate Euler term in consumption ($\alpha_{c,r}$). The 2026 re-spec of $s^{ga
 
 A consequence visible in the IRFs is the **regime ordering**: the financial forward jumpers
 *amplify* monetary transmission. For a 100bp tightening the output-gap trough deepens from
-VAR $-0.327\%$ to MCE $-0.387\%$ to HYBRID $-0.402\%$ (Chapter on monetary transmission). The
+VAR $-0.352\%$ to MCE $-0.386\%$ to HYBRID $-0.401\%$ (Chapter on monetary transmission). The
 forward financial PVs make the long rate and exchange rate jump on impact rather than build
 slowly, deepening the real-side response.
 

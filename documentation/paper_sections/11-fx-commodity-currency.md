@@ -234,7 +234,7 @@ that made the Dutch-disease channel feasible at all.
 ### 11.5 Signature dynamics
 
 **Monetary tightening.** Under a 100bp tightening ($\varepsilon^i$, scale $\approx 2.26$) the AUD
-appreciates: in the production VAR regime $s^{gap}$ troughs at **$-0.995\%$ @Q5**. The forward-
+appreciates: in the production VAR regime $s^{gap}$ troughs at **$-0.59\%$ @Q6**. The forward-
 financial regimes are shallower on FX (HYBRID $-0.822\%$, full-MCE $-0.561\%$), the mirror image of
 the gap ordering where forward jumpers *amplify* the real response — here the financial jumpers are
 re-disciplined by the normalised $pv^{uip}$, so the FX channel is a *minor* contributor to the

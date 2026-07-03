@@ -166,8 +166,8 @@ $$i^{gap}_t = \lambda_i\,i^{gap}_{t-1} + (1-\lambda_i)\bigl(\alpha_i\,\tilde\pi^
 with heavy smoothing $\lambda_i=0.9576$, inflation weight $\alpha_i=0.3001$, and unemployment-gap
 weight $\beta_u=64.4$ (the Okun-equivalent of the legacy output loading, units-corrected 2026-07-03; $\beta_i=0.0837$ is now a
 retained-but-unused legacy parameter). The realised rate is $i^{au}=i^{gap}+\bar\iota$. A 100bp
-tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.327% @Q7** and real GDP to
-**−0.349% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
+tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.352% @Q7** and real GDP to
+**−0.388% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
 the wage −0.147 %/q (the comparatively flat AU CPI-direct Phillips, now correctly attributed to the
 *direct* slack channel rather than to an artifact of the wage-Phillips slope; the wage channel is
 empirically anchored, $\kappa_w=34.32$ on the present value). Long-run monetary neutrality holds: all
@@ -181,7 +181,7 @@ which partially repairs a near-dead long rate ($i_{10y}$ moves −0.037 in the h
 up from $\approx0$). The dual persistence — live rule 0.9576 versus belief 0.85 — is load-bearing and
 disclosed: it is a deliberate departure from the FR-BDF belief–live-consistency convention, made to
 keep the $i^{gap}\to pv_{i,uip}\to s^{gap}\to$ trade $\to\hat y\to$ Taylor resonance bounded. Second,
-the regime ordering of the gap trough is monotone in forward-lookingness: VAR −0.327% < MCE −0.379% <
+the regime ordering of the gap trough is monotone in forward-lookingness: VAR −0.352% < MCE −0.379% <
 HYBRID −0.415% — the forward *financial* jumpers amplify transmission, and full MCE's additional
 real-side smoothing only partly offsets that. The production model stays VAR.
 
@@ -228,7 +228,7 @@ wealth sign); (iii) the belief rate detuned from the live rule (§18.5); (iv) im
 deflator weights where AU EG-ADF statistics are borderline (§18.2); and (v) the resource-exporter
 additions (mining ratchet, commodity-currency, Dutch-disease RER trend, China world-demand) that
 have no single-sector euro-area counterpart. The headline transmission — a 100bp tightening trough
-of $\hat y^{au}$ −0.327% / $\ln Q$ −0.349% — sits in the central-to-lower part of the family range,
+of $\hat y^{au}$ −0.352% / $\ln Q$ −0.388% — sits in the central-to-lower part of the family range,
 deliberately dimensionally honest.
 
 **The Australian model suite.** Table 18.3 records the qualitative comparison. AU-PAC agrees on
@@ -250,7 +250,7 @@ capital-stock accelerator in non-mining investment ($\lambda_{kacc}=0.05$), cali
 |---|---|---|---|---|---|
 | Expectations | rational (DSGE) | adaptive/backward | model-consistent | adaptive ($\approx$AU-PAC VAR) | VAR prod / HYBRID / full-MCE |
 | Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=64.4$) |
-| Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.349% @Q8 |
+| Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.388% @Q8 |
 | Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel carries slack, $\kappa_w=34.32$) |
 | Mining inv. rate-sensitivity | inert | — | Tobin's-q (rate-sensitive) | rate-insensitive | **rejected** ($\sigma_{ibm}=0$) |
 | Mining decreasing returns | — | — | fixed factor | CES cap-share <1 | **PEER-A way** ($\kappa_{qk,m}=0.51$) |

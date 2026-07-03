@@ -246,9 +246,9 @@ $\lambda_i=0.9576$ smoothing.
 | Variable | Peak | Quarter |
 |---|---|---|
 | Cash rate $i^{au}$ | +0.250 %/q (impact) | Q1 |
-| Output gap $\hat y^{au}$ | $-0.327\%$ | Q7 |
-| Real GDP $\ln Q$ | $-0.349\%$ | Q8 |
-| Exchange rate $s^{gap}$ | $\pm0.8\%$ cycle| Q5 |
+| Output gap $\hat y^{au}$ | $-0.352\%$ | Q7 |
+| Real GDP $\ln Q$ | $-0.388\%$ | Q8 |
+| Exchange rate $s^{gap}$ | $-0.59\%$ @Q6| Q5 |
 | 10-year yield $i^{10Y}$ | $-0.037$ %/q | Q15 |
 | CPI inflation $\pi_{au}$ | $-0.047$ %/q | Q4 |
 | Wage inflation $\pi_w$ | $-0.147$ %/q | Q4 |
@@ -272,15 +272,15 @@ partial-repair trade-off and documents it.
 revert to $\approx 0$ at long horizons (real GDP is at $-0.0145\%$ by Q200), confirming monetary
 neutrality. The deepest real effect is the early, rate-sensitive expenditure: housing and consumption
 growth trough first (Q2–Q4), business investment shortly after, and the output gap bottoms at
-$-0.327\%$ in Q7. The household cash-flow chain is live: through the re-anchored mortgage rate, the
+$-0.352\%$ in Q7. The household cash-flow chain is live: through the re-anchored mortgage rate, the
 100bp tightening troughs house prices at $-1.22\%$ (Q7), housing wealth at $-0.86\%$ (Q18), and turnover
 at $-0.69\%$ (Q7) — the variable-rate channel that the old 10-year-only anchor had severed.
 
 **The forward regimes amplify.** Table 13.5 reports the output-gap trough across the three expectation
 regimes. The financial forward jumpers deepen transmission: HYBRID (only $pv_i$, $pv^{uip}$,
-$pv_{r,lh}$ forward) reaches $-0.402\%$ and full-MCE $-0.387\%$, both deeper than the VAR's $-0.327\%$,
+$pv_{r,lh}$ forward) reaches $-0.401\%$ and full-MCE $-0.386\%$, both deeper than the VAR's $-0.352\%$,
 because the forward-looking long rate and exchange rate carry more of the policy news on impact. The
-exchange-rate response shows the same ordering in reverse — the production VAR's $s^{gap}=-0.995\%$ is
+exchange-rate response shows the same ordering in reverse — the production VAR's $s^{gap}=-0.59\%$ is
 deeper than HYBRID's $-0.822\%$ and MCE's $-0.561\%$ here, reflecting that the shared UIP coefficients
 were tuned for the production VAR; this is a disclosed cost of the regime-shared calibration rather
 than a structural property.
@@ -289,9 +289,9 @@ than a structural property.
 
 | Regime | $\hat y^{au}$ trough | $\ln Q$ trough | $s^{gap}$ peak |
 |---|---|---|---|
-| VAR (REGIME = 0, production) | $-0.327\%$ @Q7 | $-0.349\%$ @Q8 | $\pm0.8\%$ cycle@Q5 |
-| full-MCE (REGIME = 1) | $-0.387\%$ @Q7 | $-0.441\%$ @Q8 | $-0.561\%$ |
-| HYBRID (REGIME = 2) | $-0.402\%$ @Q7 | $-0.522\%$ @Q16 | $-0.822\%$ |
+| VAR (REGIME = 0, production) | $-0.352\%$ @Q7 | $-0.388\%$ @Q8 | $-0.59\%$ @Q6@Q5 |
+| full-MCE (REGIME = 1) | $-0.386\%$ @Q7 | $-0.441\%$ @Q8 | $-0.561\%$ |
+| HYBRID (REGIME = 2) | $-0.401\%$ @Q7 | $-0.522\%$ @Q16 | $-0.822\%$ |
 
 For completeness, the term premium is itself a shockable lever. A 100bp term-premium shock
 ($\varepsilon^{tp}$) raises the 10-year yield one-for-one on impact ($i^{10Y}=+0.25$ @Q1), and because
