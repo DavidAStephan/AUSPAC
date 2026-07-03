@@ -612,7 +612,7 @@ $$b^{q,m}_t = \rho_{qm}\,b^{q,m}_{t-1} + \psi_{qm}\,\Delta\ln p^{com}_{t-1}
 \tag{3.3}$$
 
 $$b^{i}_t = a_{1,i}\,b^{i}_{t-1} + a_{2,i}\,b^{i,lag}_{t-1}
-   + \alpha_i\,b^{\pi}_{t-1} - \beta^{belief}_u\,b^{u}_{t-1} + \varepsilon^i_t,
+   + \alpha_i^{bel}\,b^{\pi}_{t-1} - \beta^{bel}_u\,b^{u}_{t} + \varepsilon^i_t,
 \tag{3.4}$$
 
 with the non-market and dwellings legs near-acyclical AR(1)s ($\rho_{nmk}=0.213$,
@@ -651,7 +651,7 @@ $$b^{\pi}_t = \lambda^{bel}_{\pi}\,b^{\pi}_{t-1} + \kappa^{bel}_{\pi}\,\hat y^{a
 
 the belief Okun row maps the same combination into the unemployment state,
 
-$$b^{u}_t = \rho_u\,b^{u}_{t-1} + \kappa_{okun}\,\hat y^{au,b}_{t-1},
+$$b^{u}_t = \rho_u\,b^{u}_{t-1} + \kappa_{okun}\,\hat y^{au,b}_{t},
 \tag{3.6}$$
 
 and the non-market, dwellings and US legs close the system,
@@ -666,20 +666,20 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
 
 | Row | Parameter | Value | Status / note |
 |---|---|---|---|
-| IS (3.2) | $\lambda_q$ | 0.6959 | estimated (E-SAT OLS) |
-| | $\sigma_q$ | 0.0648 | estimated percent-on-percent — see class caveat below |
-| | $\delta$ (US spillover) | 0.1989 | estimated |
+| IS (3.2) | $\lambda_q$ | 0.6831 | ESTIMATED (NIW-SUR posterior, 2026-07-03) |
+| | $\sigma_q$ | 0.0042 | CALIBRATED live-consistent (100bp $\to$ belief gap $-0.33\%$ LR = live economy; the single-equation slope is unidentified -- gap-on-rate simultaneity, the $b^c_2$ doctrine) |
+| | $\delta$ (US spillover) | 0.0027 | ESTIMATED (system posterior collapses the direct leg) |
 | Mining (3.3) | $\rho_{qm}$ | 0.6352 | estimated |
 | | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
 | | $\psi^{wd}_{qm}$ | 0.1987 | estimated ($t=2.21$, world-demand leg) |
 | Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
 | | $a_{2,i}$ | 0 | retired reversal slot |
-| | $\alpha_i$ | 0.3001 | = live rule estimate |
-| | $\beta^{bel}_u$ | 2.73 | impact-matched $(1-\lambda_i)\beta_u$; larger values destabilise the companion |
-| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2588 | frozen vintage |
-| | $\kappa^{bel}_{\pi}$ | $-0.0336$ | frozen vintage; insignificant and wrong-signed — disclosed |
-| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0006 / $-0.0042$ / 0.03 | frozen vintage (live $\gamma_{oil}=0$) |
-| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.946 / $-0.13$ | estimated / calibrated |
+| | $\alpha_i^{bel}$ | 0.0411 | ESTIMATED (own parameter; the live $\alpha_i=0.3001$ no longer double-serves the belief row) |
+| | $\beta^{bel}_u$ | 9.923 | ESTIMATED, on the CONTEMPORANEOUS $b^u$: $\approx$ the LR-matched live response, STABLE under the triangular $A_0$ (the old lag-1 feedback exploded above 2.73) |
+| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2581 | ESTIMATED (NIW-SUR posterior) |
+| | $\kappa^{bel}_{\pi}$ | $+5.13$ | ESTIMATED (percent-native $+0.051$, posterior sd 0.010, sign-truncated $\ge 0$): the wrong-signed frozen $-0.0336$ is RETIRED -- belief inflation rises with the belief gap |
+| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0008 / 0.0010 / 0.0241 | ESTIMATED (the wrong-signed import read is gone; live $\gamma_{oil}=0$ unchanged) |
+| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.9147 / $-0.1144$ | ESTIMATED (slope now on the CONTEMPORANEOUS combination) |
 | Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
 | | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | estimated |
 | Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
@@ -687,30 +687,28 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
 **Companion impulse responses.** Because the companion is a self-contained VAR(1), its own IRFs can
 be read directly off the transition matrix ($\max|\text{eig}(\Phi)|=0.985$; `dynare/aux/diag_esat_irf.m`):
 
-**Table 3.1d: standalone E-SAT impulse responses**
+**Table 3.1d: standalone E-SAT impulse responses (estimated vintage, 2026-07-03)**
 
 | Impulse | Belief state | Peak | @Q | Q8 | Q20 |
 |---|---|---|---|---|---|
-| $\varepsilon^i$ +100bp | $b^{\hat y,nm}$ | $-2.99\%$ | 5 | $-2.11\%$ | $+2.67\%$ |
-| | $b^{u}$ | $+1.31$pp | 11 | $+1.11$pp | $-0.18$pp |
-| | $b^{\pi}$ | $+0.0008$ %/q | 6 | — | — |
-| $\varepsilon^q$ +1% gap | $b^{i}$ | $+0.022$ %/q | 11 | $+0.019$ | $-0.003$ |
-| | $b^{u}$ | $-0.19$pp | 6 | $-0.17$pp | $+0.15$pp |
-| | $b^{\pi}$ | $-0.0002$ %/q | 2 | — | — |
+| $\varepsilon^i$ +100bp | $b^{\hat y,nm}$ | $-0.19\%$ | 5 | $-0.15\%$ | $+0.02\%$ |
+| | $b^{u}$ | $+0.07$pp | 11 | $+0.07$pp | $+0.04$pp |
+| | $b^{\pi}$ | $-0.008$ %/q | 6 | $-0.008$ | — |
+| $\varepsilon^q$ +1% gap | $b^{i}$ | $+0.051$ %/q | 11 | $+0.047$ | $+0.025$ |
+| | $b^{u}$ | $-0.11$pp | 6 | $-0.10$pp | $-0.01$pp |
+| | $b^{\pi}$ | $+0.031$ %/q | 2 | $+0.005$ | $-0.002$ |
 
-Two honest annotations. First, the belief economy is roughly an order of magnitude **more
-rate-sensitive than the live economy** ($b^{\hat y,nm}$ $-3\%$ per 100bp against the live $-0.33\%$):
-$\sigma_q$ belongs to the set of cross-class couplings estimated percent-on-percent and applied on
-the fraction-class gap manifold, which the shock-units doctrine (§3.5) discloses as "implicitly
-$\sim$100$\times$ stronger than literal OLS — that *is* the published transmission", with native
-fraction re-estimation the flagged eventual clean-up. Every PV consumer (including the wage-Phillips
-slope $\kappa_w$) is scaled against *this* companion vintage, so the system is internally consistent;
-the caveat matters only when reading Table 3.1d in isolation. Second, the belief Phillips slope
-$\kappa^{bel}_{\pi}$ is frozen at a wrong-signed, insignificant value — belief inflation barely
-responds to belief activity (visible in the $b^{\pi}$ rows above), so the nominal content of the PV
-objects comes almost entirely from the realised-inflation live reads rather than the companion's
-internal Phillips dynamics.
-
+Two properties are worth stating. First, the belief economy now **transmits like the live economy**:
+a 100bp belief-rate shock moves the belief gap $-0.19\%$ at peak (live GE: $\approx-0.33\%$ trough),
+belief inflation falls, and belief unemployment rises — the estimated companion has replaced both
+pathologies of the frozen vintage (the $\sim$10$\times$ over-sensitive IS and the wrong-signed
+Phillips slope), and the three expectation regimes' nominal monetary responses now nearly coincide
+($\pi_{au}$ $-0.046/-0.045/-0.043$ %/q for VAR/HYBRID/MCE). Second, the policy row's strong
+unemployment response ($\beta^{bel}_u$ at the live rule's long-run strength) is admissible only
+because the Okun and policy rows are **contemporaneous** (triangular $A_0$, estimated as a recursive
+system with unit Jacobian): under the old one-quarter-lag feedback the same loading is an explosive
+oscillator. The wage-Phillips consumer is re-scaled against this vintage
+($\kappa_w = 34.32/0.1298 = 264.4$, the slope-on-PV restatement under the estimated companion).
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
 error-correct toward — the potential-output term in the consumption target, the
@@ -1023,11 +1021,16 @@ A few estimation outcomes from this block deserve disclosure here because they s
 whole model. The household *direct* interest-rate channels are near-zero under single-equation
 OLS (the consumption short-run rate coefficients are not identified by AU data), so monetary
 transmission to households runs through the mortgage cash-flow / DSR channels and the income /
-wealth gaps rather than a direct Euler term. The belief companion is, by design, a
-single-equation-OLS / calibrated reduced form — **not** the system-Bayesian
-(Normal-inverse-Wishart SUR) satellite that ECB-MC and FR-BDF estimate. This is the
-methodological choice behind the IRFs reported in the rest of the paper, and it is disclosed
-as such, not concealed.
+wealth gaps rather than a direct Euler term. The belief companion is, since the 2026-07-03
+re-estimation, a **system-Bayesian satellite in the ECB-MC/FR-BDF convention**: the six
+dynamics-bearing rows are estimated jointly as a Normal–inverse-Wishart SUR via two-block Gibbs,
+with Minnesota-style priors centered on the prior production laws, the policy row's prior centered
+on the live Taylor rule, a sign-truncated Phillips slope, and stationarity / Fix-C-monotonicity
+acceptance filters on the retained draws (`data/pac_blocks/estimate_esat_bvar.m`; posterior means
+transcribed, retention and prior-tightness sensitivity reported in the results file). The
+near-acyclical non-market and dwellings rows keep their dedicated single-equation estimators, and
+the belief-IS rate slope is a disclosed live-consistent calibration (the single-equation slope is
+unidentified by the same gap-on-rate simultaneity as the consumption rate elasticity).
 
 **Robustness of the estimation layer (2026-07-03 battery).** Three checks accompany the
 single-equation OLS methodology, each with a committed artifact. (i) *Estimator algorithm*: the
