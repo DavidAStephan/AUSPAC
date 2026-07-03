@@ -92,6 +92,78 @@ working term structure while still being detuned below the live RBA persistence
 not the output gap of earlier drafts; the legacy output-gap coefficient $\beta_i^{belief}$ is
 retired-but-declared. The same swap holds for the live policy rule ($\beta_u=64.4$).
 
+The remaining companion rows complete the E-SAT system. The belief Phillips curve is a
+frozen-vintage reduced form on the GVA-weighted gap combination plus lagged realised-inflation
+reads (the three "live-read" seams of Table 3.1b),
+
+$$b^{\pi}_t = \lambda^{bel}_{\pi}\,b^{\pi}_{t-1} + \kappa^{bel}_{\pi}\,\hat y^{au,b}_{t-1}
+   + \alpha^{bel}_{pc}\big(\pi Q_{t-1}-\bar\pi^{au}_{t-1}\big)
+   + \beta^{bel}_{pc,m}\big(\pi^m_{t-1}-\bar\pi^{au}_{t-1}\big)
+   + \gamma^{bel}_{oil}\,\Delta\ln p^{com}_{t-1} + \varepsilon^{\pi}_t,
+\tag{3.5}$$
+
+the belief Okun row maps the same combination into the unemployment state,
+
+$$b^{u}_t = \rho_u\,b^{u}_{t-1} + \kappa_{okun}\,\hat y^{au,b}_{t-1},
+\tag{3.6}$$
+
+and the non-market, dwellings and US legs close the system,
+
+$$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat y,us}_{t-1}
+   + \beta_{nmk,c}\,b^{\hat y,nm}_{t-1}, \qquad
+  b^{\hat y,dw}_t = \rho_{dw}\,b^{\hat y,dw}_{t-1} + \varepsilon^{q,dw}_t, \qquad
+  b^{\hat y,us}_t = \lambda_{q,us}\,b^{\hat y,us}_{t-1} + \varepsilon^{q,us}_t.
+\tag{3.7}$$
+
+**Table 3.1c: E-SAT companion coefficients (production vintage)**
+
+| Row | Parameter | Value | Status / note |
+|---|---|---|---|
+| IS (3.2) | $\lambda_q$ | 0.6959 | estimated (E-SAT OLS) |
+| | $\sigma_q$ | 0.0648 | estimated percent-on-percent — see class caveat below |
+| | $\delta$ (US spillover) | 0.1989 | estimated |
+| Mining (3.3) | $\rho_{qm}$ | 0.6352 | estimated |
+| | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
+| | $\psi^{wd}_{qm}$ | 0.1987 | estimated ($t=2.21$, world-demand leg) |
+| Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
+| | $a_{2,i}$ | 0 | retired reversal slot |
+| | $\alpha_i$ | 0.3001 | = live rule estimate |
+| | $\beta^{bel}_u$ | 2.73 | impact-matched $(1-\lambda_i)\beta_u$; larger values destabilise the companion |
+| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2588 | frozen vintage |
+| | $\kappa^{bel}_{\pi}$ | $-0.0336$ | frozen vintage; insignificant and wrong-signed — disclosed |
+| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0006 / $-0.0042$ / 0.03 | frozen vintage (live $\gamma_{oil}=0$) |
+| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.946 / $-0.13$ | estimated / calibrated |
+| Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
+| | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | estimated |
+| Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
+
+**Companion impulse responses.** Because the companion is a self-contained VAR(1), its own IRFs can
+be read directly off the transition matrix ($\max|\text{eig}(\Phi)|=0.985$; `dynare/aux/diag_esat_irf.m`):
+
+**Table 3.1d: standalone E-SAT impulse responses**
+
+| Impulse | Belief state | Peak | @Q | Q8 | Q20 |
+|---|---|---|---|---|---|
+| $\varepsilon^i$ +100bp | $b^{\hat y,nm}$ | $-2.99\%$ | 5 | $-2.11\%$ | $+2.67\%$ |
+| | $b^{u}$ | $+1.31$pp | 11 | $+1.11$pp | $-0.18$pp |
+| | $b^{\pi}$ | $+0.0008$ %/q | 6 | — | — |
+| $\varepsilon^q$ +1% gap | $b^{i}$ | $+0.022$ %/q | 11 | $+0.019$ | $-0.003$ |
+| | $b^{u}$ | $-0.19$pp | 6 | $-0.17$pp | $+0.15$pp |
+| | $b^{\pi}$ | $-0.0002$ %/q | 2 | — | — |
+
+Two honest annotations. First, the belief economy is roughly an order of magnitude **more
+rate-sensitive than the live economy** ($b^{\hat y,nm}$ $-3\%$ per 100bp against the live $-0.33\%$):
+$\sigma_q$ belongs to the set of cross-class couplings estimated percent-on-percent and applied on
+the fraction-class gap manifold, which the shock-units doctrine (§3.5) discloses as "implicitly
+$\sim$100$\times$ stronger than literal OLS — that *is* the published transmission", with native
+fraction re-estimation the flagged eventual clean-up. Every PV consumer (including the wage-Phillips
+slope $\kappa_w$) is scaled against *this* companion vintage, so the system is internally consistent;
+the caveat matters only when reading Table 3.1d in isolation. Second, the belief Phillips slope
+$\kappa^{bel}_{\pi}$ is frozen at a wrong-signed, insignificant value — belief inflation barely
+responds to belief activity (visible in the $b^{\pi}$ rows above), so the nominal content of the PV
+objects comes almost entirely from the realised-inflation live reads rather than the companion's
+internal Phillips dynamics.
+
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
 error-correct toward — the potential-output term in the consumption target, the
