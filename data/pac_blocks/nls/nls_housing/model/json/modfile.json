@@ -1,0 +1,120 @@
+{
+"endogenous": [{"name":"zih", "texName":"zih", "longName":"zih"}
+, {"name":"xih", "texName":"xih", "longName":"xih"}
+, {"name":"AUX_DIFF_9", "texName":"AUX\\_DIFF\\_9", "longName":"AUX_DIFF_9"}
+, {"name":"AUX_DIFF_LAG_13", "texName":"AUX\\_DIFF\\_LAG\\_13", "longName":"AUX_DIFF_LAG_13"}
+, {"name":"AUX_DIFF_20", "texName":"AUX\\_DIFF\\_20", "longName":"AUX_DIFF_20"}
+, {"name":"AUX_DIFF_LAG_23", "texName":"AUX\\_DIFF\\_LAG\\_23", "longName":"AUX_DIFF_LAG_23"}
+, {"name":"pac_expectation_pac_ih", "texName":"pac\\_expectation\\_pac\\_ih", "longName":"pac_expectation_pac_ih"}
+]
+, "exogenous":[{"name":"e_zih", "texName":"e\\_zih", "longName":"e_zih"}
+, {"name":"e_xih", "texName":"e\\_xih", "longName":"e_xih"}
+, {"name":"pvcal", "texName":"pvcal", "longName":"pvcal"}
+, {"name":"dyg", "texName":"dyg", "longName":"dyg"}
+, {"name":"spread", "texName":"spread", "longName":"spread"}
+, {"name":"d20q1", "texName":"d20q1", "longName":"d20q1"}
+, {"name":"d20q2", "texName":"d20q2", "longName":"d20q2"}
+, {"name":"d20q3", "texName":"d20q3", "longName":"d20q3"}
+, {"name":"d21q2", "texName":"d21q2", "longName":"d21q2"}
+, {"name":"cst", "texName":"cst", "longName":"cst"}
+]
+, "exogenous_deterministic": []
+, "parameters": [{"name":"b0_ih", "texName":"b0\\_ih", "longName":"b0_ih"}
+, {"name":"b1_ih", "texName":"b1\\_ih", "longName":"b1_ih"}
+, {"name":"b2_ih", "texName":"b2\\_ih", "longName":"b2_ih"}
+, {"name":"b3_ih", "texName":"b3\\_ih", "longName":"b3_ih"}
+, {"name":"g1_ih", "texName":"g1\\_ih", "longName":"g1_ih"}
+, {"name":"g2_ih", "texName":"g2\\_ih", "longName":"g2_ih"}
+, {"name":"g3_ih", "texName":"g3\\_ih", "longName":"g3_ih"}
+, {"name":"g4_ih", "texName":"g4\\_ih", "longName":"g4_ih"}
+, {"name":"c0_ih", "texName":"c0\\_ih", "longName":"c0_ih"}
+, {"name":"cpv_ih", "texName":"cpv\\_ih", "longName":"cpv_ih"}
+, {"name":"rho_xh", "texName":"rho\\_xh", "longName":"rho_xh"}
+, {"name":"cc_xh", "texName":"cc\\_xh", "longName":"cc_xh"}
+, {"name":"beta_pac", "texName":"beta\\_pac", "longName":"beta_pac"}
+, {"name":"pac_ih_pac_growth_neutrality_correction", "texName":"pac\\_ih\\_pac\\_growth\\_neutrality\\_correction", "longName":"pac_ih_pac_growth_neutrality_correction"}
+, {"name":"h_pac_ih_constant", "texName":"h\\_pac\\_ih\\_constant", "longName":"h_pac_ih_constant"}
+, {"name":"h_pac_ih_var_AUX_DIFF_9_lag_1", "texName":"h\\_pac\\_ih\\_var\\_AUX\\_DIFF\\_9\\_lag\\_1", "longName":"h_pac_ih_var_AUX_DIFF_9_lag_1"}
+]
+, "orig_endo_nbr": 2
+, "aux_vars": [
+{"endo_index": 3, "type": 8, "orig_index": 2, "orig_lead_lag": 0, "orig_expr": "diff(xih)"}
+, {"endo_index": 4, "type": 9, "orig_index": 3, "orig_lead_lag": -1, "orig_expr": "diff(xih(-1))"}
+, {"endo_index": 5, "type": 8, "orig_index": 1, "orig_lead_lag": 0, "orig_expr": "diff(zih)"}
+, {"endo_index": 6, "type": 9, "orig_index": 5, "orig_lead_lag": -1, "orig_expr": "diff(zih(-1))"}
+, {"endo_index": 7, "type": 12, "orig_expr": "AUX_DIFF_9*pac_ih_pac_growth_neutrality_correction+h_pac_ih_constant+AUX_DIFF_9(-1)*h_pac_ih_var_AUX_DIFF_9_lag_1"}
+]
+, "model_local_variables": [], 
+"model":[
+{"lhs": "AUX_DIFF_9", "rhs": "e_xih+cc_xh+rho_xh*AUX_DIFF_LAG_13", "line": 33, "tags": {"name": "eq_xih"}}
+, {"lhs": "AUX_DIFF_20", "rhs": "e_zih+c0_ih*cst+g4_ih*d21q2+g3_ih*d20q3+g2_ih*d20q2+g1_ih*d20q1+b3_ih*spread+b2_ih*dyg+cpv_ih*pvcal+b0_ih*(xih(-1)-zih(-1))+b1_ih*AUX_DIFF_LAG_23+pac_expectation_pac_ih", "line": 36, "tags": {"name": "eq_pac_ih"}}
+, {"lhs": "AUX_DIFF_9", "rhs": "xih-xih(-1)"}
+, {"lhs": "AUX_DIFF_LAG_13", "rhs": "AUX_DIFF_9(-1)"}
+, {"lhs": "AUX_DIFF_20", "rhs": "zih-zih(-1)"}
+, {"lhs": "AUX_DIFF_LAG_23", "rhs": "AUX_DIFF_20(-1)"}
+, {"lhs": "pac_expectation_pac_ih", "rhs": "AUX_DIFF_9*pac_ih_pac_growth_neutrality_correction+h_pac_ih_constant+AUX_DIFF_9(-1)*h_pac_ih_var_AUX_DIFF_9_lag_1"}
+
+]
+, "xrefs": {"parameters": [], "endogenous": [], "exogenous": [], "exogenous_deterministic": []}
+, "abstract_syntax_tree":[
+{ "number":0, "line":33, "tags": {"name": "eq_xih"}, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_9", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "VariableNode", "name" : "e_xih", "type" : "exogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "VariableNode", "name" : "cc_xh", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "rho_xh", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_LAG_13", "type" : "endogenous", "lag" : 0}}}}}}, { "number":1, "line":36, "tags": {"name": "eq_pac_ih"}, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_20", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "VariableNode", "name" : "e_zih", "type" : "exogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "c0_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "cst", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "g4_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "d21q2", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "g3_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "d20q3", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "g2_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "d20q2", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "g1_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "d20q1", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "b3_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "spread", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "b2_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "dyg", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "cpv_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "pvcal", "type" : "exogenous", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "b0_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "-", "arg1" : {"node_type" : "VariableNode", "name" : "xih", "type" : "endogenous", "lag" : -1}, "arg2" : {"node_type" : "VariableNode", "name" : "zih", "type" : "endogenous", "lag" : -1}}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "b1_ih", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_LAG_23", "type" : "endogenous", "lag" : 0}}}}}}}}}}}, "arg2" : {"node_type" : "VariableNode", "name" : "pac_expectation_pac_ih", "type" : "endogenous", "lag" : 0}}}}}, { "number":2, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_9", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "-", "arg1" : {"node_type" : "VariableNode", "name" : "xih", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "xih", "type" : "endogenous", "lag" : -1}}}}, { "number":3, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_LAG_13", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_9", "type" : "endogenous", "lag" : -1}}}, { "number":4, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_20", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "-", "arg1" : {"node_type" : "VariableNode", "name" : "zih", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "zih", "type" : "endogenous", "lag" : -1}}}}, { "number":5, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_LAG_23", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_20", "type" : "endogenous", "lag" : -1}}}, { "number":6, "AST": {"node_type" : "BinaryOpNode", "op" : "=", "arg1" : {"node_type" : "VariableNode", "name" : "pac_expectation_pac_ih", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_9", "type" : "endogenous", "lag" : 0}, "arg2" : {"node_type" : "VariableNode", "name" : "pac_ih_pac_growth_neutrality_correction", "type" : "parameter", "lag" : 0}}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "+", "arg1" : {"node_type" : "VariableNode", "name" : "h_pac_ih_constant", "type" : "parameter", "lag" : 0}, "arg2" : {"node_type" : "BinaryOpNode", "op" : "*", "arg1" : {"node_type" : "VariableNode", "name" : "AUX_DIFF_9", "type" : "endogenous", "lag" : -1}, "arg2" : {"node_type" : "VariableNode", "name" : "h_pac_ih_var_AUX_DIFF_9_lag_1", "type" : "parameter", "lag" : 0}}}}}}], "variable_mapping":[
+{"name": "zih", "equations":["eq_pac_ih"]}
+, {"name": "xih", "equations":["eq_xih", "eq_pac_ih"]}
+, {"name": "e_zih", "equations":["eq_pac_ih"]}
+, {"name": "e_xih", "equations":["eq_xih"]}
+, {"name": "pvcal", "equations":["eq_pac_ih"]}
+, {"name": "dyg", "equations":["eq_pac_ih"]}
+, {"name": "spread", "equations":["eq_pac_ih"]}
+, {"name": "d20q1", "equations":["eq_pac_ih"]}
+, {"name": "d20q2", "equations":["eq_pac_ih"]}
+, {"name": "d20q3", "equations":["eq_pac_ih"]}
+, {"name": "d21q2", "equations":["eq_pac_ih"]}
+, {"name": "cst", "equations":["eq_pac_ih"]}
+, {"name": "pac_expectation_pac_ih", "equations":["eq_pac_ih"]}
+], "dynamic_tmp_nbr": [0, 0, 0, 0], "dynamic_g1_sparse_rowval": [2, 5, 2, 3, 4, 7, 6, 5, 3, 1, 3, 7, 1, 4, 2, 5, 2, 6, 2, 7, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2], 
+"dynamic_g1_sparse_colval": [1, 1, 2, 2, 3, 3, 5, 8, 9, 10, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], 
+"dynamic_g1_sparse_colptr": [1, 3, 5, 7, 7, 8, 8, 8, 9, 10, 13, 15, 17, 19, 21, 21, 21, 21, 21, 21, 21, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+, "dynamic_g2_sparse_indices": []
+, "static_tmp_nbr": [0, 0, 0, 0], "static_g1_sparse_rowval": [2, 2, 1, 3, 4, 7, 1, 4, 2, 5, 6, 2, 6, 2, 7], 
+"static_g1_sparse_colval": [1, 2, 3, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7], 
+"static_g1_sparse_colptr": [1, 2, 3, 7, 9, 12, 14, 16]
+, "statements": [{"statementName": "var_model","model_name": "aux_ih","eqtags": ["eq_xih"]}, {"statementName": "pac_model","model_name": "pac_ih","auxiliary_model_name": "aux_ih","discount_index": 13,"growth_str": "diff(xih)"}
+, {"statementName": "param_init", "name": "b0_ih", "value": "0.2974"}, 
+{"statementName": "param_init", "name": "b1_ih", "value": "0.0609"}, 
+{"statementName": "param_init", "name": "b2_ih", "value": "0.6066"}, 
+{"statementName": "param_init", "name": "b3_ih", "value": "16.9043"}, 
+{"statementName": "param_init", "name": "g1_ih", "value": "(-1.7611)"}, 
+{"statementName": "param_init", "name": "g2_ih", "value": "(-4.3378)"}, 
+{"statementName": "param_init", "name": "g3_ih", "value": "(-3.3108)"}, 
+{"statementName": "param_init", "name": "g4_ih", "value": "(-0.1398)"}, 
+{"statementName": "param_init", "name": "c0_ih", "value": "(-0.0282)"}, 
+{"statementName": "param_init", "name": "cpv_ih", "value": "1.0"}, 
+{"statementName": "param_init", "name": "rho_xh", "value": "0.0"}, 
+{"statementName": "param_init", "name": "cc_xh", "value": "0.0"}, 
+{"statementName": "param_init", "name": "beta_pac", "value": "0.98"}]
+,"model_info": {"lead_lag_incidence": [[ 1, 5],[ 2, 6],[ 3, 7],[ 0, 8],[ 4, 9],[ 0, 10],[ 0, 11]], "nstatic": 3, 
+"nfwrd": 0, 
+"npred": 4, 
+"nboth": 0, 
+"nsfwrd": 0, 
+"nspred": 4, 
+"ndynamic": 4, 
+"maximum_endo_lag": 1, 
+"maximum_endo_lead": 0, 
+"maximum_exo_lag": 0, 
+"maximum_exo_lead": 0, 
+"maximum_exo_det_lag": 0, 
+"maximum_exo_det_lead": 0, 
+"maximum_lag": 1, 
+"maximum_lead": 0, 
+"orig_maximum_endo_lag": 1,
+"orig_maximum_endo_lead": 0,
+"orig_maximum_exo_lag": 0,
+"orig_maximum_exo_lead": 0,
+"orig_maximum_exo_det_lag": 0,
+"orig_maximum_exo_det_lead": 0,
+"orig_maximum_lag": 1,
+"orig_maximum_lead": 0,
+"orig_maximum_lag_with_diffs_expanded": 2}
+, "steady_state_model": 0
+}
