@@ -192,7 +192,7 @@ var
 	ln_Q_ag
 	dln_Q_ag
 	ln_N_ag
-	// NON-FARM measures = aggregate minus farm. yhat_nonfarm is LIVE (drives the employment trend);
+	// NON-FARM measures = aggregate minus farm. yhat_nonfarm is REPORT-ONLY (the employment trend is pure labour supply since 2026-06-23; comment fixed 2026-07-03 Tier-3);
 	// ln_Q_nonfarm/ln_N_nonfarm/dln_prod_nf are report-only.
 	ln_Q_nonfarm
 	yhat_nonfarm
@@ -1248,10 +1248,10 @@ theta_dem = 0.05;
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
 gamma_x =  0.4;     // export RER elasticity, calibrated (AU can't identify it)
-b0_m   =  0.1580;   // import ECM speed (kept for legacy uses)
-b1_m   =  0.7427;   // import AR(1)
-b2_m   =  0.3591;   // unused in current model (energy/non-energy split)
-b3_m   = -0.08;     // unused in current model
+b0_m   =  0.1580;   // DEAD (zero live equation uses; superseded by the ne/e split b0_m_ne/b0_m_e) -- kept declared
+b1_m   =  0.7427;   // DEAD (see b0_m)
+b2_m   =  0.3591;   // DEAD (see b0_m)
+b3_m   = -0.08;     // DEAD (see b0_m)
 rho_pc = 0.67;
 omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 5209 I-O, direct+indirect)
 // domestic core-CPI price = consumption-weighted blend of non-mining-MARKET VA inflation (pQ_level_nm diff) and
@@ -1367,7 +1367,7 @@ b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrate
 omega_m_imp = 0.174;    // import content of mining capex
 w_ib_m      = 0.21;     // mining share of business investment FLOW (distinct from stock share w_k_m=0.247)
 // Sector composites (aggregate factor-demand blocks retired into clone+mining composites):
-w_pq_nm     = 0.6022;   // non-mining-market weight in composite VA-price level
+w_pq_nm     = 0.6057;   // non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ_level_nm, as in share_Qag_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ_dom denominator (1-w_pq_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation).
 w_pq_m      = 0.1166;   // mining weight in composite VA-price level
 w_ib_nm     = 0.79;     // non-mining share of business investment (=1-w_ib_m)
 share_n_nm  = 0.98;     // non-mining-market share of employment (additive carve-out; three-way composite sums to 1.0)
@@ -1403,7 +1403,7 @@ beta_nmk_xed = 0.08;
 // CONSUMPTION -> NON-MARKET demand channel: routes the discretionary private health/education slice of consumption
 // to nmk via yhat_nm_resid(-1). Calibrated small (bounded by the acyclical evidence).
 beta_nmk_c = 0.12;
-// INVENTORIES / stockbuilding: iv_gap = cyclical changes-in-inventories/GDP rate (pp), AR(1) with a weak
+// INVENTORIES / stockbuilding: iv_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak
 // procyclical accelerator. Wired report-only into yhat_E/sd_gap.
 rho_iv      = 0.3278;   // inventory-rate gap persistence
 psi_iv      = 0.1978;   // inventory STOCK accelerator: stock-gap response to the output gap
@@ -1416,7 +1416,7 @@ theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // RETIRED from non-market potential (
                                          // to the DEMAND aggregate as w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly).
 // === DEMAND-DETERMINED NON-MARKET (PEER-A HUC; NONMARKET_DEMAND_DETERMINED_SCOPING_2026-06-24) ===
 // Non-market VA contents per $ of each final-demand stream (data/build_io_bridge.py pubserv_va_per_dollar -> CSV).
-// Closure Sum w_i*n_i = 0.1945 ~ pubserv VA share 0.1885 (the model's w_qn_nmk sector). n_g = w_nm_g (govt leg).
+// Closure Sum w_i*n_i = 0.1718 vs target w_qn_nmk = 0.1849 (WIRED value; the old 0.1945 claim assumed the govt-INVESTMENT leg at w_nm_g, but :~2914 wires w_gi*n_ib -- comment corrected 2026-07-03 Tier-3). The -0.0131 wedge decays through theta_dem_nmk=0.05 (documented, immaterial; cf the checked market closure 0.5948 vs 0.5830).
 n_c          = 0.081823;  // private health/edu consumption (chuc) VA content
 n_ib         = 0.013219;  // business-investment VA content (also the govt-investment leg n_gi)
 n_ih         = 0.013219;  // housing-investment VA content (= GFCF content)
@@ -1436,11 +1436,11 @@ w_pq_nmk    = 0.1849;   // non-market weight in composite VA-price level (wires 
 //   NO permanent level shift; =1 recovers hysteresis. Gates dln_n_star_bar (feeds dynamics) + the two reporting bars.
 lambda_hyst = 0;
 beta_pm_com = 0.2207;   // import-price commodity passthrough (from pi_m equation)
-w_iad_c = 0.12;
-w_iad_ib = 0.25;
-w_iad_ih = 0.15;
-w_iad_g = 0.08;
-w_iad_x = 0.3;
+w_iad_c = 0.12;    // DEAD (superseded by the ne/e split w_iad_ne_*/w_iad_e_*; zero live uses -- 2026-07-03 Tier-3 label)
+w_iad_ib = 0.25;   // DEAD (see w_iad_c)
+w_iad_ih = 0.15;   // DEAD (see w_iad_c)
+w_iad_g = 0.08;    // DEAD (see w_iad_c)
+w_iad_x = 0.3;     // DEAD (see w_iad_c)
 // Energy / non-energy import split. AU energy imports ~5% of total.
 w_m_ne     = 0.95;      // non-energy share of total imports
 w_m_e      = 0.05;      // energy share of total imports
@@ -1459,8 +1459,8 @@ w_iad_e_x   = 0.014;
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity (calibrated; AU can't identify it)
-b0_m_ne    =  0.0625;   // EC speed on the unit-elasticity demand cointegration
-b1_m_ne    =  0.0950;   // dln_m AR(1) (insig)
+b0_m_ne    =  0.0618;   // EC speed on the unit-elasticity demand cointegration (re-transcribed 2026-07-03 Tier-3, current data chain; was 0.0625)
+b1_m_ne    =  0.2320;   // dln_m AR(1) (re-transcribed 2026-07-03 Tier-3, current chain; the 0.0950 was a silent-drift orphan -- same C2 family; now harness-tracked)
 // Energy import ECM (5% of imports; no AU split)
 beta_m_e   = 1.00;
 gamma_m_e  = -0.19;
@@ -1831,7 +1831,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*wt_H_real_gap(-1)+beta_ct*tr_H_real_gap(-1)+beta_cp*prop_H_real_gap(-1)+eps_var_c;
 
 	[blockname='',name='ln_ib_level']
-	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_level;
+	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc;   // Tier-3 (2026-07-03): ln_ib_m_cyc is the de-drifted companion of ln_ib_m_level (identical in the detrended system) -- the stationary composite no longer blends in a declared-trending var, so it does not depend on the disabled BGP test to parse correctly
 
 	// realized targets (ib_hat/n_hat/ih_hat/c_hat) load I(1) ln_QN, beliefs do not -> documented seam (full regen BK-infeasible)
 	[blockname='',name='ib_hat']
@@ -1965,7 +1965,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + beta_dw_c * yhat_nm_resid(-1) + eps_q_dw;
 
 	[blockname='',name='i_gap']
-	// Taylor rule: alpha_i<1 (AU estimate); nominal anchoring carried by exogenous pibar_au.
+	// Taylor rule: alpha_i<1 (AU estimate); nominal anchoring carried by pibar_au (SEMI-endogenous: omega_pibar=0.30 de-anchoring weight, reverts to pi_ss at 0.93 -- comment fixed 2026-07-03).
 	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) - beta_u * u_gap(-1)) + eps_i;   // B1 full-swap: live Taylor activity leg on the UNEMPLOYMENT gap (MARTIN), not the output gap. alpha_i_live = alpha_i (STRONG_TAYLOR -> 1.04)
 
 	[blockname='',name='pi_au']
@@ -2118,7 +2118,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// kappa_qk_m<1 = decreasing returns to reproducible mining capital; effective-labour-supply leg = SS-invariant.
 	[blockname='',name='dln_y_star_m']
 	// dep_m = optional resource-depletion wedge (default 0). Distributed time-to-build Sum_j=4..16 w_ttbJ*dln_k_m(-j), Sum w=1.
-	// PEER-B-ARCH: dln_lambdaN moved OUT of the kappa_qk_m bracket -> mining lambdaN passes at +1 (was attenuated to kappa_qk_m=0.51). kappa_qk_m is decreasing-returns to mining CAPITAL, not productivity.
+	// PEER-B-ARCH (SUPERSEDED COMMENT, fixed 2026-07-03): dln_lambdaN sits INSIDE the (1-kappa_qk_m) bracket under the 2026-06-24 CRS spec; the mining lambdaN 1:1 passes via capital deepening (ib_m_hat + ln_Leff_cyc). kappa_qk_m is decreasing-returns to mining CAPITAL, not productivity.
 	// POPULATION-SCALE FIX (2026-06-24): the productivity leg is EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_lambdaN), not just
 	// efficiency (dln_lambdaN). Mining's trend g_qm=g_y=g_prod+g_pop ALREADY grows with population at full weight, but the
 	// population DEVIATION (eps_pop_bar) was not passed through (mining keyed off capital+lambdaN only) -> mining potential was
@@ -2529,7 +2529,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='lfp_gap']
 	// participation-rate gap (fraction, SS=0): discouraged-worker feedback from the lagged unemployment gap.
-	// Driven leaf: feeds only the report-only u_meas_rep (live feedback into the wage-slack u_gap is gated).
+	// Driven leaf: LIVE at phi_lfp=0.5 into u_gap (W3.2 re-activation) AND feeds the report-only u_meas_rep. (Old "gated" comment reversed the truth; fixed 2026-07-03 Tier-3.)
 	lfp_gap = rho_lfp * lfp_gap(-1) + alpha_lfp_u * u_gap(-1) + eps_lfp;
 
 	[blockname='',name='h_gap']
@@ -3623,10 +3623,12 @@ b5_n        = -0.0231;  // contemp Δq̂ (insig)
 
 // --- Wage Phillips curve --- (lambda_w/gamma_w/kappa_w declared above)
 
-// --- CPI Phillips / deflator channel (AU CPI gap; flat Phillips, only persistence identified) ---
-alpha_pc     =  0.0006;  // contemp VA->CPI
-kappa_pi     = -0.0336;  // Phillips slope (insig + wrong-signed)
-lambda_pi    =  0.2588;  // CPI persistence
+// --- CPI Phillips / deflator channel: RETIRED BLOCK (2026-07-03 Tier-3 label). alpha_pc/kappa_pi/lambda_pi/
+// alpha_pc_lag/beta_pc_m/gamma_oil below have ZERO live equation uses -- the live CPI is the component/ECM
+// system (pi_c/pi_au) and only the *_belief twins are live. Kept declared for the belief-vintage record. ---
+alpha_pc     =  0.0006;  // DEAD (retired block; live twin = alpha_pc_belief)
+kappa_pi     = -0.0336;  // DEAD (retired block; live twin = kappa_pi_belief, same wrong-signed frozen vintage)
+lambda_pi    =  0.2588;  // DEAD (retired block; live twin = lambda_pi_belief)
 a_pQ_w       =  0.4367;  // wage->piQ_hat aux
 alpha_pc_lag =  0;       // dropped (collinear with import-price inflation)
 beta_pc_m    = -0.0042;  // import->CPI passthrough
@@ -3907,6 +3909,10 @@ end;
 // IRF, so accept the analytic SS without the residual throw FOR HYBRID ONLY. VAR/MCE keep strict SS validation.
 @#if (REGIME != 0) && ( (PVMODE_yh==0) || (PVMODE_ugap==0) || (PVMODE_i==0) || (PVMODE_iuip==0) || (PVMODE_rlh==0) )
 options_.steadystate.nocheck = 1;
+@#endif
+
+@#if (OPS == 1) && (REGIME != 0)
+@#error "OPS=1 (Kalman smoother / shock decomposition) is REGIME=0-only (guard added 2026-07-03 Tier-3)"
 @#endif
 
 @#if OPS == 0

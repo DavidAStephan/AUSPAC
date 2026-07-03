@@ -6,9 +6,8 @@
 % HYBRID and for full-MCE alike) PLUS an IRF-MAGNITUDE bound (the bound is load-bearing: it backstops
 % a genuinely bad SS/decision-rule). Both forward regimes PASS on the current model and are nearly
 % observationally equivalent (the financial jumpers dominate AU transmission): HYBRID (REGIME=2)
-% n_exp=3, yhat_au -0.29%, s_gap -2.51%; full-MCE (REGIME=1) n_exp=10, yhat_au -0.22%, s_gap -2.52%.
-% (The historical "full-MCE catastrophic, s_gap -99%" no longer holds -- tamed by the 2026-06-09
-% s_gap re-spec, alpha_s_uip=0.15.)
+% n_exp=3; full-MCE (REGIME=1) n_exp=11 (5 PV roots at 1/discount + 6 PAC roots 1/((1-b0)beta_pac)). (Historical
+% dims/IRF figures removed 2026-07-03 Tier-3 -- see check_bk_report.txt for the current pin.)
 %
 % Run (default = HYBRID):  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_bk"
 % Full-MCE benchmark:      DYN_FLAGS="-DREGIME=1" matlab ... -batch "check_bk"
@@ -80,10 +79,15 @@ end
 % --- gate predicates ---
 bk_ok   = solved && (n_exp == nfwd);                          % general BK: #explosive == #jumpers
 % Full-MCE (REGIME=1): the model-consistent PAC blocks legitimately introduce forward jumpers with roots
-% ~1/(beta_pac*(1-b0))~2.55 (fastest ECM = housing b0_ih=0.60) -- ABOVE the 1.08708 near-unit-root-saddle band.
+% 1/(beta_pac*(1-b0)) (binding root = employment, ~1.96 at b0_n~0.50) -- ABOVE the UIP-root band below.
 % bk_ok (#explosive==#jumpers) is the real determinacy test; widen the eig band for full-MCE so the legitimate
 % PAC roots are not flagged. (The HYBRID, REGIME=2, has NO forward PAC -> max|eig|~1.087 fits the default band.)
-eig_band = 1.08708*(1+1e-3);
+% Tier-3 (2026-07-03): band DERIVED from parameters -- the HYBRID max eig is analytically the largest PV
+% jumper root max(1/beta_uip, 1/kappa_10, 1/beta_c, 1/beta_w) (historically 1/0.92 = 1.08696, the old
+% hardcoded 1.08708 band) -- so a legitimate discount recalibration moves the band with it.
+disc = [0.92 0.97 0.95 0.98];   % beta_uip, kappa_10, beta_c, beta_w defaults
+try, pn = M_.param_names; pv_ = M_.params; gp = @(s,d) local_getp(pn,pv_,s,d); disc = [gp('beta_uip',0.92) gp('kappa_10',0.97) gp('beta_c',0.95) gp('beta_w',0.98)]; catch, end
+eig_band = max(1./disc)*(1+1e-3);
 if ~isempty(strfind(flags,'REGIME=1')), eig_band = 3.0; end   % full-MCE PAC jumpers; n_exp==nfwd remains the real determinacy test.
 eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the full-MCE PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
@@ -121,3 +125,8 @@ fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 assert(gate_ok, 'check_bk HYBRID GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d nom=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)', ...
        ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk HYBRID GATE PASSED.\n');
+
+function v = local_getp(pn, pv, s, d)
+    ix = find(strcmp(pn, s), 1);
+    if isempty(ix), v = d; else, v = pv(ix); end
+end
