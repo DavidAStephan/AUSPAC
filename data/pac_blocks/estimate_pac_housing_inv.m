@@ -183,6 +183,16 @@ fprintf(fid, '\nwp1044 FR: b0=0.12, b1=0.18, b2=0.50, R^2=0.89\n');
 fprintf(fid, 'beta_3 price-spread (pSH-pIH) IS estimated (v2 layer) but insig/wrong-signed (t<1).\n');
 fclose(fid);
 
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the FINAL
+% design matrix + LHS so report_hac_tstats.m can re-run the inference with
+% Newey-West SEs. Estimated VALUES are untouched; default output identical.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', X, 'y', LHS, 'names', {names_free}, ...
+                  'block', 'Housing inv PAC (final-iteration OLS)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_housing_inv.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_housing_inv.mat\n');
+end
+
 fprintf('\n=== Phase L2-C4 complete ===\n');
 
 %% Helpers

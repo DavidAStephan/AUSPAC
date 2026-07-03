@@ -162,3 +162,15 @@ fprintf(fid, 'Active constraints: ');
 for k=1:numel(cn), if active(k), fprintf(fid, '[%s] ', cn{k}); end; end; fprintf(fid, '\n');
 fclose(fid);
 fprintf('\nWrote results_wage_phillips_constrained.{mat,txt}\n');
+
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the final
+% design matrix + LHS so report_hac_tstats.m can re-run the UNCONSTRAINED
+% OLS inference (the slack-slope kappa_w estimate; classical SEs don't apply
+% where the QP constraints bind) with Newey-West SEs. Values untouched.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', Xv, 'y', yv, ...
+                  'names', {{'lambda_w (pi_w lag)', 'gamma_w (pi_c indexation)', 'kappa_w (slack slope, on -u_hat)'}}, ...
+                  'block', 'Wage Phillips (unconstrained OLS; no intercept)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_wage_phillips.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_wage_phillips.mat\n');
+end

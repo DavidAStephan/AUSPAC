@@ -211,6 +211,16 @@ fprintf(fid, '\nwp1044 FR Table 3.5.2: b0=0.29, b1=0.17, b2=0.32, b3=-1.07, R^2=
 fprintf(fid, 'wp1044 alpha_1 (from LR Eq 33): -1.15\n');
 fclose(fid);
 
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the FINAL
+% design matrix + LHS so report_hac_tstats.m can re-run the inference with
+% Newey-West SEs. Estimated VALUES are untouched; default output identical.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', X, 'y', LHS, 'names', {names_free}, ...
+                  'block', 'Consumption PAC (final-iteration OLS)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_consumption.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_consumption.mat\n');
+end
+
 fprintf('\n=== Phase L2-C3 complete ===\n');
 
 %% Helpers

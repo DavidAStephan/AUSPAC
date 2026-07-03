@@ -141,6 +141,16 @@ fclose(fid);
 
 fprintf('\nWrote results_exports.mat + .txt\n');
 
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the final
+% design matrix + LHS so report_hac_tstats.m can re-run the inference with
+% Newey-West SEs. Estimated VALUES are untouched; default output identical.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', X(valid,:), 'y', y(valid), 'names', {names}, ...
+                  'block', 'Exports OLS (b0_x = -coef on ln_x_centered(-1))');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_exports.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_exports.mat\n');
+end
+
 function trend = hp_filter(y, lambda)
     n = numel(y); valid = ~isnan(y);
     if sum(valid) < 4, trend = NaN(n,1); return; end

@@ -181,6 +181,16 @@ fprintf(fid, '\nwp1044 FR Table 3.3.3: b0=0.05, b1=0.20, b2=0.09, omega=0.62, R^
 fclose(fid);
 fprintf('Saved results_va_price.txt\n');
 
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the FINAL
+% design matrix + LHS so report_hac_tstats.m can re-run the inference with
+% Newey-West SEs. Estimated VALUES are untouched; default output identical.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', X, 'y', LHS, 'names', {names_free}, ...
+                  'block', 'VA-price PAC (final-iteration OLS)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_va_price.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_va_price.mat\n');
+end
+
 fprintf('\n=== Phase L2-C1 complete ===\n');
 
 %% --- Local helper ---

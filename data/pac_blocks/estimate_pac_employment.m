@@ -175,6 +175,16 @@ fprintf(fid, 'chi=%.4f, omega=%.2f, derived_coef=%.4f, R^2=%.4f, N=%d\n', chi, o
 fprintf(fid, '\nwp1044 FR: b0=0.07, b1=0.44, b2=0.12, b3=0.12, b4=0.13, omega=0.34, R^2=0.95\n');
 fclose(fid);
 
+% HAC dump (deep-review M7.5): when AUSPAC_HAC_DUMP is set, save the FINAL
+% design matrix + LHS so report_hac_tstats.m can re-run the inference with
+% Newey-West SEs. Estimated VALUES are untouched; default output identical.
+if ~isempty(getenv('AUSPAC_HAC_DUMP'))
+    hacd = struct('X', X, 'y', LHS, 'names', {names_free}, ...
+                  'block', 'Employment PAC (final-iteration OLS)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'hac_dump_employment.mat'), '-struct', 'hacd');
+    fprintf('[HAC] dumped final X/y to hac_dump_employment.mat\n');
+end
+
 fprintf('\n=== Phase L2-C2 complete ===\n');
 
 %% Helpers
