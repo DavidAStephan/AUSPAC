@@ -52,27 +52,27 @@ parameters
 ;
 
 // E-SAT structural (unchanged)
-lambda_q        = 0.6831;       sigma_q         = 0.0042;       delta           = 0.0027;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
+lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
                                 // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
-alpha_i         = 0.0411;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
+alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
 // Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
 // state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
 // (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
 // NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
-a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.923;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
+a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.90;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
-gamma_oil       = 0.0241;   // ESAT-BVAR 2026-07-03
+gamma_oil       = 0.0239;   // ESAT-BVAR 2026-07-03
 
 // L2 OLS production values
-lambda_pi       =  0.2581;   // ESAT-BVAR 2026-07-03
-kappa_pi        =  5.1254;   // ESAT-BVAR 2026-07-03
-alpha_pc        =  0.0008;   // ESAT-BVAR 2026-07-03
-beta_pc_m       = 0.0010;    // ESAT-BVAR 2026-07-03
-rho_u_gap       =  0.9147;   // ESAT-BVAR 2026-07-03
-okun_coeff      = -0.1144;   // ESAT-BVAR 2026-07-03
+lambda_pi       =  0.2531;   // ESAT-BVAR 2026-07-03
+kappa_pi        =  5.1182;   // ESAT-BVAR 2026-07-03
+alpha_pc        =  0.0010;   // ESAT-BVAR 2026-07-03
+beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
+rho_u_gap       =  0.9123;   // ESAT-BVAR 2026-07-03
+okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
 
 // Aux regression coefficients (Phase W posteriors)
 rho_ib_aux      = 0.694;        a_ib_y          = 0.050;        a_ib_pi         = 0.023;        a_ib_u          = 0.004;
@@ -96,9 +96,14 @@ w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;
 sigma_nm = 0.545;   // ECB-MC D1: CES substitution elasticity (sector-estimated; user-cost target loading)
 
+var g_gap;                              // E4 fiscal belief state
+varexo eps_g;                           // shared with the live fiscal shock
+parameters rho_g_belief phi_g_belief;   // E4
+rho_g_belief = 0.8823; phi_g_belief = 0.0284;   // ESAT-BVAR 2026-07-03 E4
+
 var_model(model_name = esat_business_inv, structural,
     eqtags = [
-        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
+        'var_g_gap', 'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -117,7 +122,10 @@ model;
     // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
     // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
     [name = 'var_yhat_nm']
-    yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+    yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
+
+    [name = 'var_g_gap']
+    g_gap = rho_g_belief*g_gap(-1) + eps_g;
 
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
@@ -197,6 +205,7 @@ model;
 end;
 
 shocks;
+    var eps_g;          stderr 0.0030;   // E4, live-shared fiscal shock
     var eps_q;          stderr 0.527;
     var eps_i;          stderr 0.110;
     var eps_pi;         stderr 0.590;

@@ -43,6 +43,8 @@ pimdev = alignV(TP.ipd_dates,  TP.pi_m_obs) - alignT('au_pi_bar');
 dpcom  = alignV(TP.q_pcom_dates, TP.dln_pcom);    % commodity price growth (%)
 
 lq_nm = log(S.q_nm_lvl(:)); lq_m = log(S.q_m_lvl(:));
+lg   = log(TP.g_vol(:));
+ggap = alignV(TP.vol_dates, 100*(lg - hp_filter(lg, 1600)));   % govt-demand gap (pp) -- E4 fiscal state
 ynm = alignV(S.dates, 100*(lq_nm - hp_filter(lq_nm, 1600)));   % non-mining-market VA gap (pp)
 qm  = alignV(S.dates, 100*(lq_m  - hp_filter(lq_m,  1600)));   % mining utilisation gap (pp)
 
@@ -50,7 +52,7 @@ DUM = [L2.del_20Q1(:) L2.del_20Q2(:) L2.del_20Q3(:) L2.del_20Q4(:) L2.del_21Q1(:
 
 a1_i = 0.85;   % Fix-C, imposed
 % sample: rows with all series present, lags available
-allv = [yagg pi_gap i_gap us u piQdev pimdev dpcom ynm qm DUM];
+allv = [yagg pi_gap i_gap us u piQdev pimdev dpcom ynm qm ggap DUM];
 ok = ~any(isnan(allv), 2); ok(1) = false; ok = ok & [false; ~any(isnan(allv(1:end-1,:)),2)];
 smp = find(ok);
 fprintf('sample: %s..%s  N=%d\n', string(dts(smp(1))), string(dts(smp(end))), numel(smp));
@@ -59,10 +61,10 @@ Lg = @(x) x(smp-1); Cn = @(x) x(smp);   % lag / contemporaneous selectors
 D  = DUM(smp,:); nd = size(D,2);
 
 % ---- row design: {name, y, X, prior mean, prior sd (at lambda=1 base), labels} ------------
-rows = cell(6,1);
-rows{1} = mkrow('IS(yhat_nm)', Cn(ynm), [Lg(ynm), -(Lg(i_gap)-Lg(pi_gap)), Lg(us), D], ...
-    [0.6959 0.0648 0.1989 zeros(1,nd)], [0.20 0.005/0.2 0.10 10*ones(1,nd)], ...
-    {'lambda_q','sigma_q','delta'});
+rows = cell(7,1);
+rows{1} = mkrow('IS(yhat_nm)', Cn(ynm), [Lg(ynm), -(Lg(i_gap)-Lg(pi_gap)), Lg(us), Lg(ggap), D], ...
+    [0.6959 0.0648 0.1989 0.084 zeros(1,nd)], [0.20 0.005/0.2 0.10 0.05 10*ones(1,nd)], ...
+    {'lambda_q','sigma_q','delta','phi_g_belief'});
 rows{2} = mkrow('Mining(q_m)', Cn(qm), [Lg(qm), Lg(us), D], ...
     [0.6352 0.1987 zeros(1,nd)], [0.20 0.10 10*ones(1,nd)], {'rho_qm','psi_qm_wd'});
 rows{3} = mkrow('Phillips(pi)', Cn(pi_gap), [Lg(pi_gap), Lg(yagg), Lg(piQdev), Lg(pimdev), Lg(dpcom), D], ...
@@ -74,6 +76,8 @@ rows{5} = mkrow('Policy(i|a1=0.85)', Cn(i_gap) - a1_i*Lg(i_gap), [Lg(pi_gap), -C
     [0.0450 0.0966 zeros(1,nd)], [0.05 0.05 10*ones(1,nd)], {'alpha_i','beta_u_belief'});
 rows{6} = mkrow('US(yhat_us)', Cn(us), [Lg(us), D], ...
     [0.8057 zeros(1,nd)], [0.15 10*ones(1,nd)], {'lambda_q_us'});
+rows{7} = mkrow('Gov(g_gap)', Cn(ggap), [Lg(ggap), D], ...
+    [0.90 zeros(1,nd)], [0.10 10*ones(1,nd)], {'rho_g_belief'});   % E4 fiscal belief state
 
 nR = numel(rows); T = numel(smp);
 kR = cellfun(@(r) size(r.X,2), rows);
@@ -105,8 +109,8 @@ Lout{end+1} = '';
 Lout{end+1} = sprintf('%-14s %12s %10s %12s %12s %12s   %s', 'param','prior mean','prior sd','post mean','post sd','model-units','row');
 conv = containers.Map( ...
   {'lambda_q','sigma_q','delta','rho_qm','psi_qm_wd','lambda_pi','kappa_pi','alpha_pc','beta_pc_m','gamma_oil', ...
-   'rho_u','kappa_okun','alpha_i','beta_u_belief','lambda_q_us'}, ...
-  [1, 1/100, 1, 1, 1, 1, 100, 1, 1, 1, 1, 1, 1, 100, 1]);   % percent-native -> model-unit factor
+   'rho_u','kappa_okun','alpha_i','beta_u_belief','lambda_q_us','phi_g_belief','rho_g_belief'}, ...
+  [1, 1/100, 1, 1, 1, 1, 100, 1, 1, 1, 1, 1, 1, 100, 1, 1, 1]);   % percent-native -> model-unit factor
 P = RES(1);
 for r = 1:nR
     lb = rows{r}.labels;
@@ -132,6 +136,8 @@ Lout{end+1} = sprintf('  lambda_pi_belief=%.4f kappa_pi_belief=%.4f alpha_pc_bel
     P.bm{3}(1), P.bm{3}(2)*100, P.bm{3}(3), P.bm{3}(4), P.bm{3}(5));
 Lout{end+1} = sprintf('  rho_u_gap=%.4f okun_coeff=%.4f | alpha_i=%.4f beta_u_belief=%.4f (CONTEMP u; x100=%.2f model-units)', ...
     P.bm{4}(1), P.bm{4}(2), P.bm{5}(1), P.bm{5}(2), P.bm{5}(2)*100);
+Lout{end+1} = sprintf('  E4: rho_g_belief=%.4f phi_g_belief=%.4f (both fraction-native, model units unchanged)', ...
+    P.bm{7}(1), P.bm{1}(4));
 txt = strjoin(Lout, newline);
 fprintf('\n%s\n', txt);
 fid = fopen(fullfile(projectdir,'data','pac_blocks','results_esat_bvar.matport.txt'),'w');
@@ -201,9 +207,10 @@ function [bm, bs, ret, keptN] = run_gibbs(rows, T, nR, kR, lam, nDraw, nBurn, ..
 end
 
 function Phi = companion_local(g, rho_nmk, bx, bc, rho_dw, wq, a1_i)
-    % states: 1 ynm, 2 qm, 3 nmk, 4 dw, 5 i, 6 pi, 7 u, 8 us  (i_lag slot dropped, a2=0)
-    n = 8; A0 = eye(n); A1 = zeros(n);
-    A1(1,1)=g(1,1); A1(1,5)=-g(1,2); A1(1,6)=g(1,2); A1(1,8)=g(1,3);   % IS: -sigma*(i-pi)
+    % states: 1 ynm, 2 qm, 3 nmk, 4 dw, 5 i, 6 pi, 7 u, 8 us, 9 g  (E4)
+    n = 9; A0 = eye(n); A1 = zeros(n);
+    A1(1,1)=g(1,1); A1(1,5)=-g(1,2); A1(1,6)=g(1,2); A1(1,8)=g(1,3); A1(1,9)=g(1,4);   % IS: -sigma*(i-pi) + phi_g*g
+    A1(9,9)=g(7,1);   % E4 gov row
     A1(2,2)=g(2,1); A1(2,8)=g(2,2);
     A1(3,3)=rho_nmk; A1(3,8)=bx; A1(3,1)=bc;
     A1(4,4)=rho_dw;

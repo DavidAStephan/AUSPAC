@@ -82,8 +82,8 @@ for o = 1:size(objs,1)
     %    pasted literal is exact at SS (the old raw-level paste leaked <= 5.8e-4 into
     %    the static residuals).
     shadow = containers.Map( ...
-        {'yhat_nm','q_m_gap','yhat_nmk_gap','yhat_dw_gap','i_gap','i_gap_lag','pi_au_gap','u_gap','yhat_us'}, ...
-        {'b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap','b_u_gap','b_yhat_us'});
+        {'g_gap','yhat_nm','q_m_gap','yhat_nmk_gap','yhat_dw_gap','i_gap','i_gap_lag','pi_au_gap','u_gap','yhat_us'}, ...
+        {'b_g_gap','b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap','b_u_gap','b_yhat_us'});   % E4: g_gap -> b_g_gap
     devss = containers.Map({'piQ','pi_m'}, {'pi_ss_au','pi_ss_au'});
     terms = {};
     for j = 1:k

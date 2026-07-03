@@ -4,18 +4,18 @@ Anchors (ibar,pibar) forecast out of the gap PV and passed 1:1 so SS matches the
 others->0). Spread/term-premium fixed (ECB-MC/FR-BDF). Companion = synced belief vintage (lambda_i=0.1, psi_qm=0,
 production PAC speeds); piQ/pi_m emitted in DEVIATION form so the pasted literals are SS-exact (audit H1).
 
-// pv_yh : beta=0.95 weight=0.0500 anchor=none  (12 terms)
-pv_yh = +0.104556165863*b_yhat_nm(-1) +0.017195543410*b_q_m_gap(-1) +0.012777225255*b_yhat_nmk_gap(-1) +0.054244010730*b_yhat_dw_gap(-1) -0.002251392245*b_i_gap(-1) +0.000457717420*b_pi_au_gap(-1) -0.081121449830*b_u_gap(-1) +0.020205365048*b_yhat_us(-1) +0.000001807092*(piQ(-1)-pi_ss_au) +0.000000551712*(pi_m(-1)-pi_ss_au) +0.000016495392*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);
+// pv_yh : beta=0.95 weight=0.0500 anchor=none  (13 terms)
+pv_yh = +0.017845219685*b_g_gap(-1) +0.102841651831*b_yhat_nm(-1) +0.017205344084*b_q_m_gap(-1) +0.012765942632*b_yhat_nmk_gap(-1) +0.054328288379*b_yhat_dw_gap(-1) -0.002218405293*b_i_gap(-1) +0.000439866671*b_pi_au_gap(-1) -0.082575842164*b_u_gap(-1) +0.020483783682*b_yhat_us(-1) +0.000002170771*(piQ(-1)-pi_ss_au) -0.000000159059*(pi_m(-1)-pi_ss_au) +0.000015720528*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);
 
-// pv_u_gap : beta=0.98 weight=0.0200 anchor=none  (11 terms)
-pv_u_gap = -0.020325573552*b_yhat_nm(-1) -0.003043209166*b_q_m_gap(-1) -0.000859832127*b_yhat_nmk_gap(-1) -0.017813156709*b_yhat_dw_gap(-1) +0.000719237521*b_i_gap(-1) -0.000122002213*b_pi_au_gap(-1) +0.114836340189*b_u_gap(-1) -0.006113736369*b_yhat_us(-1) -0.000000572753*(piQ(-1)-pi_ss_au) -0.000000152998*(pi_m(-1)-pi_ss_au) -0.000004619349*dln_pcom(-1);
+// pv_u_gap : beta=0.98 weight=0.0200 anchor=none  (12 terms)
+pv_u_gap = -0.005836587931*b_g_gap(-1) -0.019593123499*b_yhat_nm(-1) -0.003010846849*b_q_m_gap(-1) -0.000846234089*b_yhat_nmk_gap(-1) -0.017641299081*b_yhat_dw_gap(-1) +0.000699550284*b_i_gap(-1) -0.000115154400*b_pi_au_gap(-1) +0.113776700183*b_u_gap(-1) -0.006128444198*b_yhat_us(-1) -0.000000675756*(piQ(-1)-pi_ss_au) +0.000000043323*(pi_m(-1)-pi_ss_au) -0.000004323888*dln_pcom(-1);
 
-// pv_i : beta=0.97 weight=0.0300 anchor=ibar  (12 terms)
-pv_i = +1.709158287163*b_yhat_nm(-1) +0.258158554461*b_q_m_gap(-1) +0.080877684393*b_yhat_nmk_gap(-1) +1.338093822567*b_yhat_dw_gap(-1) +0.088722831110*b_i_gap(-1) +0.019608341901*b_pi_au_gap(-1) -9.343866889920*b_u_gap(-1) +0.490238121215*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000086701272*(piQ(-1)-pi_ss_au) +0.000024269917*(pi_m(-1)-pi_ss_au) +0.000730356585*dln_pcom(-1);
+// pv_i : beta=0.97 weight=0.0300 anchor=ibar  (13 terms)
+pv_i = +0.453040394252*b_g_gap(-1) +1.650753755806*b_yhat_nm(-1) +0.255750861936*b_q_m_gap(-1) +0.080292787012*b_yhat_nmk_gap(-1) +1.325020095678*b_yhat_dw_gap(-1) +0.090261145517*b_i_gap(-1) +0.019673171234*b_pi_au_gap(-1) -9.226763672725*b_u_gap(-1) +0.491218817851*b_yhat_us(-1) +1.000000000000*ibar(-1) +0.000108734907*(piQ(-1)-pi_ss_au) -0.000007305048*(pi_m(-1)-pi_ss_au) +0.000726690209*dln_pcom(-1);
 
-// pv_i_uip : beta=0.92 weight=0.0800 anchor=none  (12 terms)
-pv_i_uip = -0.080000000000*(i_us-ibar_us) +2.829663058019*b_yhat_nm(-1) +0.435131709804*b_q_m_gap(-1) +0.145476970234*b_yhat_nmk_gap(-1) +1.558872213434*b_yhat_dw_gap(-1) +0.236921806972*b_i_gap(-1) +0.037502601076*b_pi_au_gap(-1) -17.065848520446*b_u_gap(-1) +0.585577499901*b_yhat_us(-1) -0.060167279357*pi_us_gap(-1) +0.000126614286*(piQ(-1)-pi_ss_au) +0.000043407973*(pi_m(-1)-pi_ss_au) +0.001285547688*dln_pcom(-1);
+// pv_i_uip : beta=0.92 weight=0.0800 anchor=none  (13 terms)
+pv_i_uip = -0.080000000000*(i_us-ibar_us) +0.572778541150*b_g_gap(-1) +2.741417081871*b_yhat_nm(-1) +0.431402916268*b_q_m_gap(-1) +0.144793452585*b_yhat_nmk_gap(-1) +1.544236302789*b_yhat_dw_gap(-1) +0.238766451361*b_i_gap(-1) +0.038016322884*b_pi_au_gap(-1) -16.843659472088*b_u_gap(-1) +0.586994535314*b_yhat_us(-1) -0.060167279357*pi_us_gap(-1) +0.000160435858*(piQ(-1)-pi_ss_au) -0.000013200776*(pi_m(-1)-pi_ss_au) +0.001292342918*dln_pcom(-1);
 
-// pv_r_lh_gap : beta=0.95 weight=0.0500 anchor=none  (11 terms)
-pv_r_lh_gap = +1.818426680466*b_yhat_nm(-1) +0.268147756811*b_q_m_gap(-1) +0.037795222593*b_yhat_nmk_gap(-1) +1.309942996828*b_yhat_dw_gap(-1) +0.160013700081*b_i_gap(-1) +0.009399908127*b_pi_au_gap(-1) -13.993092596910*b_u_gap(-1) +0.545346787530*b_yhat_us(-1) -0.000170680882*(piQ(-1)-pi_ss_au) -0.000052109481*(pi_m(-1)-pi_ss_au) -0.001557999203*dln_pcom(-1);
+// pv_r_lh_gap : beta=0.95 weight=0.0500 anchor=none  (12 terms)
+pv_r_lh_gap = +0.475141302333*b_g_gap(-1) +1.750275111448*b_yhat_nm(-1) +0.265188931510*b_q_m_gap(-1) +0.037613668607*b_yhat_nmk_gap(-1) +1.294811817474*b_yhat_dw_gap(-1) +0.161712647281*b_i_gap(-1) +0.010131283128*b_pi_au_gap(-1) -13.795239579309*b_u_gap(-1) +0.545394891576*b_yhat_us(-1) -0.000209741720*(piQ(-1)-pi_ss_au) +0.000015368374*(pi_m(-1)-pi_ss_au) -0.001518930916*dln_pcom(-1);
 

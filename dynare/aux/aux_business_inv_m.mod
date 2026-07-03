@@ -47,20 +47,20 @@ parameters
 ;
 
 // E-SAT structural (synced to aux_business_inv_nm.mod / production belief vintage)
-lambda_q        = 0.6831;       sigma_q         = 0.0042;       delta           = 0.0027;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
+lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;
-alpha_i         = 0.0411;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
-a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 9.923;
+alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
+a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 9.90;
 lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
-gamma_oil       = 0.0241;   // ESAT-BVAR 2026-07-03
-lambda_pi       =  0.2581;   // ESAT-BVAR 2026-07-03
-kappa_pi        =  5.1254;   // ESAT-BVAR 2026-07-03
-alpha_pc        =  0.0008;   // ESAT-BVAR 2026-07-03
-beta_pc_m       = 0.0010;    // ESAT-BVAR 2026-07-03
-rho_u_gap       =  0.9147;   // ESAT-BVAR 2026-07-03
-okun_coeff      = -0.1144;   // ESAT-BVAR 2026-07-03
+gamma_oil       = 0.0239;   // ESAT-BVAR 2026-07-03
+lambda_pi       =  0.2531;   // ESAT-BVAR 2026-07-03
+kappa_pi        =  5.1182;   // ESAT-BVAR 2026-07-03
+alpha_pc        =  0.0010;   // ESAT-BVAR 2026-07-03
+beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
+rho_u_gap       =  0.9123;   // ESAT-BVAR 2026-07-03
+okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 beta_pac        = 0.98;
 w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;
@@ -76,9 +76,14 @@ b0_ibm       = 0.1269;   // mining-inv ECM speed
 b1_ibm       = 0.0742;   // mining-inv growth persistence
 b3_ibm       = 0.0986;   // mining-inv SR response to dln_pcom
 
+var g_gap;                              // E4 fiscal belief state
+varexo eps_g;                           // shared with the live fiscal shock
+parameters rho_g_belief phi_g_belief;   // E4
+rho_g_belief = 0.8823; phi_g_belief = 0.0284;   // ESAT-BVAR 2026-07-03 E4
+
 var_model(model_name = esat_business_inv_m, structural,
     eqtags = [
-        'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
+        'var_g_gap', 'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -91,7 +96,10 @@ pac_model(auxiliary_model_name = esat_business_inv_m, discount = beta_pac, model
 model;
 
     [name = 'var_yhat_nm']
-    yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + eps_q;
+    yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
+
+    [name = 'var_g_gap']
+    g_gap = rho_g_belief*g_gap(-1) + eps_g;
 
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;
@@ -165,6 +173,7 @@ model;
 end;
 
 shocks;
+    var eps_g;          stderr 0.0030;   // E4, live-shared fiscal shock
     var eps_q;          stderr 0.527;
     var eps_i;          stderr 0.110;
     var eps_pi;         stderr 0.590;
