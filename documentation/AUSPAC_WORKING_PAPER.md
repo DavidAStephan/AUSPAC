@@ -1,4 +1,4 @@
-<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-07-03. Do NOT hand-edit; edit the section files. -->
+<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-07-04. Do NOT hand-edit; edit the section files. -->
 
 # The AU-PAC Model: A Semi-Structural Macroeconomic Model for Australia
 
@@ -579,11 +579,13 @@ shadow states breaks that loop while leaving the agents' forecasts internally co
 frozen PAC $h$-vectors, the $b_*$ laws and the companion are all minted from the same
 vintage).
 
-The companion carries nine shadow states (REGIME=0): the four cyclical **sector** gaps —
+The companion carries ten shadow states (REGIME=0): the four cyclical **sector** gaps —
 non-mining-market $b^{\hat y,nm}$, mining utilisation $b^{q,m}$, non-market (public)
 $b^{\hat y,nmk}$, dwellings $b^{\hat y,dw}$ — plus the policy-rate gap $b^{i}$ (and its
 inert second-lag slot $b^{i,lag}$), the AU inflation gap $b^{\pi}$, the unemployment gap
-$b^{u}$, and the US output gap $b^{\hat y,us}$. The five-way value-added partition is
+$b^{u}$, the US output gap $b^{\hat y,us}$, and — since the 2026-07-03 E4 extension — the
+fiscal-demand gap $b^{g}$ (driven by the *shared* live fiscal shock $\varepsilon_g$, so fiscal
+news updates beliefs). The five-way value-added partition is
 completed by agriculture, which is near-acyclical and enters the *realised* GDP identity
 directly rather than carrying its own belief state. The aggregate output gap re-enters as a
 non-companion linear-combination alias,
@@ -604,7 +606,9 @@ sector levels.
 The shadow laws of motion are, in compact form,
 
 $$b^{\hat y,nm}_t = \lambda_q\,b^{\hat y,nm}_{t-1}
-   - \sigma_q\big(b^{i}_{t-1}-b^{\pi}_{t-1}\big) + \delta\,b^{\hat y,us}_{t-1} + \varepsilon^q_t,
+   - \sigma_q\big(b^{i}_{t-1}-b^{\pi}_{t-1}\big) + \delta\,b^{\hat y,us}_{t-1}
+   + \phi^{bel}_g\,b^{g}_{t-1} + \varepsilon^q_t,
+\qquad b^{g}_t = \rho^{bel}_g\,b^{g}_{t-1} + \varepsilon^g_t,
 \tag{3.2}$$
 
 $$b^{q,m}_t = \rho_{qm}\,b^{q,m}_{t-1} + \psi_{qm}\,\Delta\ln p^{com}_{t-1}
@@ -618,7 +622,7 @@ $$b^{i}_t = a_{1,i}\,b^{i}_{t-1} + a_{2,i}\,b^{i,lag}_{t-1}
 with the non-market and dwellings legs near-acyclical AR(1)s ($\rho_{nmk}=0.213$,
 $\rho_{dw}=0.945$), the belief Phillips a frozen-vintage reduced form on the GVA-weighted
 gap combination, and a belief Okun row mapping that combination into $b^{u}$
-($\rho_{u}=0.946$, Okun slope $-0.13$). Equation (3.2) is the old E-SAT IS curve: the
+($\rho_{u}=0.912$, Okun slope $-0.114$, contemporaneous). Equation (3.2) is the old E-SAT IS curve: the
 non-mining gap is rate-sensitive. Equation (3.3) makes the mining gap a near-acyclical real
 AR with **no** direct commodity-price response ($\psi_{qm}=0$, the supply-constrained AU
 finding) driven only by a world-demand leg ($\psi^{wd}_{qm}=0.199$ on the US gap). Note that
@@ -635,12 +639,13 @@ present value of expected short rates, and a belief rate that reverses (an AR(2)
 $a_{2,i}\neq0$) kills the long rate. A peer-consistent monotone AR at $\rho<1$ preserves a
 working term structure while still being detuned below the live RBA persistence
 ($\lambda_i=0.9576$). Second, the belief Taylor rule responds to the **unemployment gap**
-($-\beta^{belief}_u\,b^{u}$, with $\beta^{belief}_u=2.73$, impact-matched to the live rule), matching MARTIN practice,
+($-\beta^{bel}_u\,b^{u}_t$, with $\beta^{bel}_u=9.90$ on the contemporaneous state — the estimated,
+LR-matched response, stable under the triangular $A_0$), matching MARTIN practice,
 not the output gap of earlier drafts; the legacy output-gap coefficient $\beta_i^{belief}$ is
 retired-but-declared. The same swap holds for the live policy rule ($\beta_u=64.4$).
 
-The remaining companion rows complete the E-SAT system. The belief Phillips curve is a
-frozen-vintage reduced form on the GVA-weighted gap combination plus lagged realised-inflation
+The remaining companion rows complete the E-SAT system. The belief Phillips curve is an
+estimated (NIW-SUR) reduced form on the GVA-weighted gap combination plus lagged realised-inflation
 reads (the three "live-read" seams of Table 3.1b),
 
 $$b^{\pi}_t = \lambda^{bel}_{\pi}\,b^{\pi}_{t-1} + \kappa^{bel}_{\pi}\,\hat y^{au,b}_{t-1}
@@ -666,20 +671,22 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
 
 | Row | Parameter | Value | Status / note |
 |---|---|---|---|
-| IS (3.2) | $\lambda_q$ | 0.6831 | ESTIMATED (NIW-SUR posterior, 2026-07-03) |
+| IS (3.2) | $\lambda_q$ | 0.6769 | ESTIMATED (NIW-SUR posterior, 2026-07-03, E4-joint run) |
 | | $\sigma_q$ | 0.0042 | CALIBRATED live-consistent (100bp $\to$ belief gap $-0.33\%$ LR = live economy; the single-equation slope is unidentified -- gap-on-rate simultaneity, the $b^c_2$ doctrine) |
-| | $\delta$ (US spillover) | 0.0027 | ESTIMATED (system posterior collapses the direct leg) |
+| | $\delta$ (US spillover) | 0.0033 | ESTIMATED (system posterior collapses the direct leg) |
+| | $\phi^{bel}_g$ (fiscal spillover) | 0.0284 | ESTIMATED (E4; prior 0.084 from the I-O market share) |
+| Fiscal (3.2) | $\rho^{bel}_g$ | 0.8823 | ESTIMATED (E4 state, shared $\varepsilon_g$) |
 | Mining (3.3) | $\rho_{qm}$ | 0.6352 | estimated |
 | | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
 | | $\psi^{wd}_{qm}$ | 0.1987 | estimated ($t=2.21$, world-demand leg) |
 | Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
 | | $a_{2,i}$ | 0 | retired reversal slot |
-| | $\alpha_i^{bel}$ | 0.0411 | ESTIMATED (own parameter; the live $\alpha_i=0.3001$ no longer double-serves the belief row) |
-| | $\beta^{bel}_u$ | 9.923 | ESTIMATED, on the CONTEMPORANEOUS $b^u$: $\approx$ the LR-matched live response, STABLE under the triangular $A_0$ (the old lag-1 feedback exploded above 2.73) |
-| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2581 | ESTIMATED (NIW-SUR posterior) |
-| | $\kappa^{bel}_{\pi}$ | $+5.13$ | ESTIMATED (percent-native $+0.051$, posterior sd 0.010, sign-truncated $\ge 0$): the wrong-signed frozen $-0.0336$ is RETIRED -- belief inflation rises with the belief gap |
-| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0008 / 0.0010 / 0.0241 | ESTIMATED (the wrong-signed import read is gone; live $\gamma_{oil}=0$ unchanged) |
-| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.9147 / $-0.1144$ | ESTIMATED (slope now on the CONTEMPORANEOUS combination) |
+| | $\alpha_i^{bel}$ | 0.0441 | ESTIMATED (own parameter; the live $\alpha_i=0.3001$ no longer double-serves the belief row) |
+| | $\beta^{bel}_u$ | 9.90 | ESTIMATED, on the CONTEMPORANEOUS $b^u$: $\approx$ the LR-matched live response, STABLE under the triangular $A_0$ (the old lag-1 feedback exploded above 2.73) |
+| Phillips (3.5) | $\lambda^{bel}_{\pi}$ | 0.2531 | ESTIMATED (NIW-SUR posterior) |
+| | $\kappa^{bel}_{\pi}$ | $+5.12$ | ESTIMATED (percent-native $+0.051$, posterior sd 0.010, sign-truncated $\ge 0$): the wrong-signed frozen $-0.0336$ is RETIRED -- belief inflation rises with the belief gap |
+| | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0010 / $-0.0003$ / 0.0239 | ESTIMATED (the wrong-signed import read is gone; live $\gamma_{oil}=0$ unchanged) |
+| Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.9123 / $-0.1143$ | ESTIMATED (slope now on the CONTEMPORANEOUS combination) |
 | Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
 | | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | estimated |
 | Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
@@ -742,16 +749,19 @@ hence every PV object ($pv_i$, $pv_{i,uip}$, $pv_{u,gap}$, …) — frozen at ba
 
 | Reaches beliefs | Route | Never reaches beliefs |
 |---|---|---|
-| Demand/activity ($\varepsilon_q$, $\varepsilon_{q,m}$, $\varepsilon_{q,dw}$) | own companion shock | Fiscal ($\varepsilon_g$, $\varepsilon_{ig}$, tax-rate shocks) |
+| Demand/activity ($\varepsilon_q$, $\varepsilon_{q,m}$, $\varepsilon_{q,dw}$) | own companion shock | Fiscal ex-$\varepsilon_g$ ($\varepsilon_{ig}$, tax-rate shocks) |
 | US activity ($\varepsilon_{q,us}$) | own companion shock | FX ($\varepsilon_s$, $\varepsilon_{e,perm}$) |
+| **Fiscal demand ($\varepsilon_g$) — E4, 2026-07-03** | own companion state $b^g$ (shared shock; $\rho_g^{bel}=0.882$, IS loading $\phi_g^{bel}=0.028$, both estimated) | |
 | Monetary ($\varepsilon_i$) | own companion shock | Wages ($\varepsilon_w$) and all demand-component shocks ($\varepsilon_c$, $\varepsilon_{ih}$, $\varepsilon_{ib}$, …) |
 | CPI ($\varepsilon_{\pi}$) | own companion shock | World demand ($\varepsilon_{wdr}$) |
 | VA-price, import-price, commodity surprises | lagged live reads ($\pi Q_{t-1}$, $\pi^m_{t-1}$, $\Delta\ln pcom_{t-1}$) | Permanent ToT ($\varepsilon_{tot,perm}$, except its imprint on $\pi Q$) |
 
-The practical consequences: under a **fiscal** shock in the production regime there is no
-expected-policy-path repricing of the ten-year yield (only the term-premium's activity leg moves)
-and the wage-Phillips slack PV barely responds, even though the live Taylor rule reacts to the
-realised unemployment gap; the PAC h-vector expectations, by contrast, read *live* states and do
+The practical consequences (largely CLOSED by the E4 fiscal state, 2026-07-03): the
+government-demand shock now carries its own companion state, so under $\varepsilon_g$ the
+ten-year yield reprices ($\approx+2$bp per 1pp-of-GDP shock — modest because the estimated
+spillover is modest, but live where it was previously exactly zero) and the wage-slack PV
+responds. The remaining belief-blind disturbances are government investment, the tax-rate
+shocks, and the FX/wage/world-demand shocks listed above; the PAC h-vector expectations, by contrast, read *live* states and do
 respond — a deliberate dual information structure. For fiscal and FX scenario work the HYBRID
 regime (financial jumpers live) is therefore the recommended configuration, and cross-regime
 differences for such shocks measure the belief-insulation wedge, not only "forwardness".
