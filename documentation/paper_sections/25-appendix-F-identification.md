@@ -59,7 +59,7 @@ Two points qualify this table candidly:
    fact the model is obliged to honour. Because the wage equation takes a fraction-class slack
    input and produces a percent-class wage output, and because the slope is applied to the
    present-value object $pv_{u\,gap}$ (which is roughly $0.275\times$ the contemporaneous gap), the
-   live coefficient is the slope-on-PV restatement $\kappa_w=24.5$. This is an *estimated* slope
+   live coefficient is the units-correct restatement $\kappa_w=34.32$. This is an *estimated* slope
    re-expressed in the model's units, not a free calibration: the data identify both its sign and
    its significance. (The earlier draft's $\kappa_w=34.32$ "flattest-CPI-of-all-peers" reading was
    a slope-PV muting artifact and has been corrected.)

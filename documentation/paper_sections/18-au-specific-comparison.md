@@ -164,13 +164,13 @@ and the RBA's dual-mandate framing — to the **unemployment gap, not the output
 $$i^{gap}_t = \lambda_i\,i^{gap}_{t-1} + (1-\lambda_i)\bigl(\alpha_i\,\tilde\pi^{au}_{t-1} - \beta_u\,u^{gap}_{t-1}\bigr) + \varepsilon^i_t, \tag{18.3}$$
 
 with heavy smoothing $\lambda_i=0.9576$, inflation weight $\alpha_i=0.3001$, and unemployment-gap
-weight $\beta_u=0.644$ (the Okun-equivalent of the legacy output loading; $\beta_i=0.0837$ is now a
+weight $\beta_u=64.4$ (the Okun-equivalent of the legacy output loading, units-corrected 2026-07-03; $\beta_i=0.0837$ is now a
 retained-but-unused legacy parameter). The realised rate is $i^{au}=i^{gap}+\bar\iota$. A 100bp
 tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.371% @Q7** and real GDP to
 **−0.394% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
 the wage −0.147 %/q (the comparatively flat AU CPI-direct Phillips, now correctly attributed to the
 *direct* slack channel rather than to an artifact of the wage-Phillips slope; the wage channel is
-empirically steep, $\kappa_w=24.5$ on the present value). Long-run monetary neutrality holds: all
+empirically anchored, $\kappa_w=34.32$ on the present value). Long-run monetary neutrality holds: all
 cyclical and inflation variables revert to $\approx0$ by Q200, real levels more slowly thereafter,
 with no permanent hysteresis ($\lambda_{hyst}=0$).
 
@@ -249,9 +249,9 @@ capital-stock accelerator in non-mining investment ($\lambda_{kacc}=0.05$), cali
 | Feature | RBA-DSGE (RDP 2015-07) | MARTIN | PEER-B | PEER-A | AU-PAC |
 |---|---|---|---|---|---|
 | Expectations | rational (DSGE) | adaptive/backward | model-consistent | adaptive ($\approx$AU-PAC VAR) | VAR prod / HYBRID / full-MCE |
-| Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=0.644$) |
+| Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=64.4$) |
 | Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.394% @Q8 |
-| Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel steep, $\kappa_w=24.5$) |
+| Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel carries slack, $\kappa_w=34.32$) |
 | Mining inv. rate-sensitivity | inert | — | Tobin's-q (rate-sensitive) | rate-insensitive | **rejected** ($\sigma_{ibm}=0$) |
 | Mining decreasing returns | — | — | fixed factor | CES cap-share <1 | **PEER-A way** ($\kappa_{qk,m}=0.51$) |
 | Variable-rate mortgage channel | — | emphasised | — | emphasised | **$\omega_{LH}=0.88$ cash-anchored** |

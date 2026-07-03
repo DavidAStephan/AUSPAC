@@ -198,9 +198,9 @@ deposit offset is $\approx 44\%$ of the debt slope) and $\rho_{dep}=0.2897$ (mir
 Households are net interest *payers* on average — the net interest position averages −$1.1bn/q — so the
 deposit leg is a genuine offset, not a wash.
 
-**Where they enter.** Both gaps enter the consumption growth target additively in $\Delta$ form,
+**Where they enter.** Both gaps enter the LIVE short-run consumption PAC additively in $\Delta$ form (moved from the reporting-only trend target on 2026-07-03, deep-review M1 -- the channel now contributes to every IRF):
 
-$$\Delta\ln c^{*,bar}_t \ \supset\ \alpha_{DSR}\,\frac{DSR^{gap}_t - DSR^{gap}_{t-1}}{100} + \alpha_{dep}\,\frac{dep^{inc}_{gap,t} - dep^{inc}_{gap,t-1}}{100} \tag{15.13}$$
+$$\Delta\ln C^{lev}_t \ \supset\ \alpha_{DSR}\,\frac{DSR^{gap}_t - DSR^{gap}_{t-1}}{100} + \alpha_{dep}\,\frac{dep^{inc}_{gap,t} - dep^{inc}_{gap,t-1}}{100} \tag{15.13}$$
 
 The $/100$ is the explicit percent$\to$fraction class seam (the consumption target is fraction-class
 while the DSR gap is pp-class). The consumption loading $\alpha_{DSR}=-0.1006$ is **the weak leg**: it

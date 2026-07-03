@@ -128,7 +128,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `a_c_y`,`a_c_yh` | 0.419 / 0.419 | IMP | consumption target: permanent-income / household-income-ratio (ECB unit elasticity) |
 | `a_c_i`,`a_c_pi` | −0.48 / 0.48 | EST | consumption target: nominal-rate / inflation gap |
 | `a_c_PAYG`,`a_c_u`,`a_c_w` | −0.1 / 0 / 0.05 | EST/CAL | PAYG-tax / unemployment / wealth target loadings |
-| `b0_c`,`b1_c`,`b2_c`,`b3_c` | 0.1816 / 0.01 / −0.71 / 0.0265 | EST | consumption ECM speed / AR / rate / output-gap |
+| `b0_c`,`b1_c`,`b2_c`,`b3_c` | 0.2006 / 0.01 / −0.71 / 0.0265 | EST | consumption ECM speed / AR / rate / output-gap |
 | `kappa_c_gn` | 0.0607863 | IMP-f | consumption growth-neutral PAC gain |
 | `kappa_inc` | 1 | CAL | permanent-income smoothing |
 | `b_PAC_c` | 0.8263 | LEG | retired consumption-PAC weight |
@@ -136,12 +136,12 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `b0_ib`,`b1_ib`,`b2_ib`,`b3_ib`,`b4_ib` | 0.096 / 0.33 / 0.11 / 0.69 / −0.03 | EST | business-inv ECM (`b4_ib` legacy) |
 | `kappa_pac_ib` | 0.0762673 | IMP-f | business-inv growth-neutral PAC gain |
 | `a_ih_y`,`a_ih_i`,`a_ih_pi`,`a_ih_u`,`a_ih_uc` | 0.301 / −0.3132 / 0.3132 / 0 / 0 | EST | household-inv target loadings |
-| `b0_ih`,`b1_ih`,`b2_ih`,`b3_ih`,`b4_ih` | 0.3165 / 0.0684 / 0 / 0.2179 / 0 | EST | household-inv ECM (`b4_ih` legacy) |
+| `b0_ih`,`b1_ih`,`b2_ih`,`b3_ih`,`b4_ih` | 0.2974 / 0.0609 / 0 / 0.2179 / 0 | EST | household-inv ECM (`b4_ih` legacy) |
 | `kappa_pac_ih` | 0.179143 | IMP-f | household-inv growth-neutral PAC gain |
 | `a_n_y`,`a_n_pop`,`a_n_i`,`a_n_pi`,`a_n_u` | 0.257 / 1 / 0 / 0 / 0 | EST/IMP | employment target loadings (`a_n_pop`=1 unit) |
-| `b0_n`,`b1_n`,`b2_n`,`b3_n`,`b4_n`,`b5_n` | 0.4798 / 0.2506 / −0.0048 / 0.0201 / 0 / −0.0231 | EST | employment ECM |
+| `b0_n`,`b1_n`,`b2_n`,`b3_n`,`b4_n`,`b5_n` | 0.5034 / 0.2391 / −0.0048 / 0.0201 / 0 / −0.0231 | EST | employment ECM |
 | `a_pQ_y`,`a_pQ_w`,`a_pQ_i`,`a_pQ_u`,`a_pQ_pi`,`a_pQ_GST` | 0.043 / 0.4367 / −0.021 / −0.021 / 0.007 / 0.05 | EST/IMP | VA-price target loadings |
-| `b0_pQ`,`b1_pQ`,`b2_pQ` | 0.258 / 0.3039 / −0.076 | EST | VA-price (deflator) ECM speed / AR / rate |
+| `b0_pQ`,`b1_pQ`,`b2_pQ` | 0.2577 / 0.3037 / −0.076 | EST | VA-price (deflator) ECM speed / AR / rate |
 | `gamma_ulc`,`gamma_uck` | 0.2951 / 0.2415 | LEG | aggregate ULC / user-cost (superseded by `_nm`) |
 | `a_yh_y`,`a_yh_u` | 0.12 / −0.07 | EST | household-income-ratio target |
 | `b_PAC_c`,`beta_pac`,`beta_c` | 0.8263 / 0.98 / 0.95 | LEG | retired PAC discounting primitives |
@@ -150,12 +150,12 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 
 | Name | Value | Status | Role |
 |------|-------|--------|------|
-| `kappa_w` | 24.5 | EST | wage-Phillips slack slope on `pv_u_gap` (OLS 0.3432, $t=-2.96$; re-scaled, slope-on-PV, Fix-C) |
-| `lambda_w`,`gamma_w` | 0.0872 / 0.8628 | EST | wage Phillips inertia / pass-through (constrained $\lambda_w+\gamma_w+\dots=1$) |
+| `kappa_w` | 34.32 | EST | wage-Phillips slack slope on `pv_u_gap` (OLS 0.3432, $t=-2.96$; x100 units-correct, 2026-07-03) |
+| `lambda_w`,`gamma_w` | 0.356 / 0.0 | EST | wage Phillips inertia / CPI-indexation (AENA constrained OLS 2026-06-30; indexation zero) |
 | `kappa_pi` | −0.0336 | EST | CPI-direct slack slope (insignificant; flat) |
 | `kappa_pi_us` | 0.0131 | EST | US Phillips slope |
-| `beta_u` | 0.644 | EST | Taylor rule on **unemployment** gap (live) |
-| `beta_u_belief` | 0.769 | EST | Taylor rule on unemployment gap (belief VAR) |
+| `beta_u` | 64.4 | CAL | Taylor rule on **unemployment** gap (live; fraction-class, = 0.644 %/q per pp; M2 units rescale 2026-07-03) |
+| `beta_u_belief` | 2.73 | CAL | Taylor rule on unemployment gap (belief VAR; impact-matched to the rescaled live rule, M2 2026-07-03) |
 | `beta_i` | 0.0837 | EST | Taylor rule smoothing/level term |
 | `lambda_i` | 0.9576 | EST | live Taylor-rule interest smoothing |
 | `lambda_i_belief` | 0.1 | LEG | belief-rate smoothing (retired detune; superseded by Fix-C) |
@@ -175,7 +175,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | Name | Value | Status | Role |
 |------|-------|--------|------|
 | `alpha_s_uip` | 0.0185 | CAL | UIP / rate-differential FX strength (Fix-C normalised) |
-| `alpha_s_pi` | 0.05 | CAL | inflation-differential FX loading |
+| `alpha_s_pi` | 0.01 | CAL | inflation-differential FX loading (0.05->0.01 2026-07-03: loop gain rose ~100x with the ERPT units repair) |
 | `alpha_s_rlong`,`alpha_s_nfa` | 0.02 / 0.002 | CAL | long-rate / NFA-stabiliser FX loadings |
 | `beta_s_tot` | 0.0003 | EST | commodity-currency RER channel (re-conditioned) |
 | `beta_s_perm` | 0.024 | CAL | permanent-FX RER-trend loading |
@@ -189,7 +189,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `rho_pm_ne`,`alpha_pm_ne`,`rho_pm_e`,`alpha_pm_e` | 0.223 / 0.0568 / 0.1 / 0.05 | EST | import-price AR / loadings |
 | `beta0_pm`,`b_ECM_pm_ne`,`b_sr_pm` | 0.44 / 0.0255 | IMP/EST | non-energy import-price LR / ECM speed / SR pass-through (`b_sr_pm`=0.5494) |
 | `beta0_pm_e`,`b_ECM_pm_e`,`b_sr_pm_e` | 0.8 / 0.1 / 0.8 | IMP | energy import-price LR / ECM / SR |
-| `b0_x`,`b1_x`,`b2_x`,`b3_x` | 0.3632 / 0.0923 / 0.022 / 0.10 | EST/IMP | export ECM (`b3_x`=+0.10, wp1044 theory) |
+| `b0_x`,`b1_x`,`b2_x`,`b3_x` | 0.3749 / 0.0979 / 0.022 / 0.10 | EST/IMP | export ECM (`b3_x`=+0.10, wp1044 theory) |
 | `beta_x`,`gamma_x`,`kappa_xq`,`eta_xm` | 1 / 0.4 / 0.1125 / 1 | IMP | export LR elasticities / capacity / resource link |
 | `w_px_va`,`b_ECM_px`,`b_sr_px` | 0.32 / 0.0347 / 0.5565 | IMP/EST | export-price LR / ECM / SR pass-through |
 | `kappa_lev_LB`,`kappa_lev_BBB` | 0.0115 / 0.0191 | EST | leverage-based spread accelerators |

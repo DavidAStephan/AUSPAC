@@ -113,7 +113,7 @@ Activity / level / growth-rate rows in % deviation (fraction-class, ×100); infl
 
 The CPI response is small because the AU CPI-direct Phillips slope is genuinely flat (the slack
 coefficient is insignificant); the disinflation that does occur runs through the wage channel — whose
-slope, $\kappa_w=24.5$, is estimated and applied slope-on-PV (the OLS slack slope $0.3432$, $t=-2.96$,
+slope, $\kappa_w=34.32$, is the estimated OLS slack slope $0.3432$ ($t=-2.96$,
 re-scaled and routed via Fix-C) — and through the FX/import pass-through. This is honest: monetary
 disinflation here is modest, the wage-to-CPI leg carrying it rather than a steep activity slope.
 

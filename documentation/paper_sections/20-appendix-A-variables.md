@@ -82,7 +82,7 @@ $\Delta emprate=-\Delta u^*_{gap}/(100-u^*_{ss})$ rather than the retired additi
 | `rw_gap` | Real-wage-growth gap | 0 |
 | `dln_pop_bar` | Demographic-trend growth gap | 0 |
 
-The aggregate wage Phillips curve applies the empirical slope $\kappa_w=24.5$ (re-scaled,
+The aggregate wage Phillips curve applies the empirical slope $\kappa_w=34.32$ (units-rescaled,
 slope-on-PV) to the present-value $pv_{u\,gap}$ of §A.12; the $+\kappa_w\!\cdot\!u^*$ NAIRU leg
 has been removed.
 
@@ -290,7 +290,7 @@ import block is split into non-energy and energy legs.
 
 ### A.13 Monetary policy, term structure, and the foreign / RoW bloc (16)
 
-The Taylor rule responds to the **unemployment gap** ($\beta_u=0.644$); the term structure is
+The Taylor rule responds to the **unemployment gap** ($\beta_u=64.4$, 0.644 %/q per pp); the term structure is
 the Fix-C repair (belief rate monotone AR $a_{1,i}=0.85$, normalised $pv_{i,uip}$).
 
 | Variable | Description | SS |

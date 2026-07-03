@@ -1,4 +1,4 @@
-<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-06-28. Do NOT hand-edit; edit the section files. -->
+<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-07-03. Do NOT hand-edit; edit the section files. -->
 
 # The AU-PAC Model: A Semi-Structural Macroeconomic Model for Australia
 
@@ -169,7 +169,7 @@ Supporting these are the open-economy closure against a single US foreign bloc w
 Chinese world-demand signal in the commodity block (§11), the financial block — term structure,
 a "Fix-C" monotone-AR(1) belief rate ($a_{1,i}=0.85$) that repairs a previously near-dead long
 yield, a blended-WACC and an NFC leverage accelerator (§15) — a Taylor rule that leans on the
-**unemployment gap** ($\beta_u=0.644$) rather than the output gap, and a native nominal-$P\cdot Q$
+**unemployment gap** ($\beta_u=64.4$ on the fraction-class gap = 0.644 %/q per pp) rather than the output gap, and a native nominal-$P\cdot Q$
 overlay reconciling the production and expenditure measures of GDP (§16).
 
 ### 1.2 Headline results
@@ -243,20 +243,34 @@ PAC-rejection study; and a methodology-evolution appendix consolidating the patc
 ### 1.4 A note on lineage and superseded numbers
 
 This is a ground-up rewrite, and several headline numbers from earlier drafts are now stale and
-should not be cited from those sources. The model dimensions move from the old 373 / 80 / 553 to
-**389 / 90 / 632**; the monetary output-gap trough deepens from the old $-0.329\%$ (real GDP
-$-0.324\%$) to **$-0.371\%$** (real GDP $-0.394\%$), the consequence of the consumption
-restructure, the un-muting of the wage-Phillips slope ($\kappa_w$ corrected from a muted $34.32$
-to the slope-on-PV value $24.5$), and the re-pinned FX block ($\alpha_{s,uip}=0.0185$). The
-"flattest CPI of all peers, deliberate" property was a slope-on-present-value muting artifact,
-now corrected; the $\lambda_i^{belief}=0.1$ belief "detune" is retired in favour of the Fix-C
-monotone AR(1); the Taylor rule now leans on the unemployment gap, not the output gap; the
-consumption permanent-income elasticity is the unit $0.419$, not $0.10$; the government
-multiplier is $+0.392\%$, not $+1.49\%$; and the consumer pass-through is $0.143$, not $0.151$.
-Every number in this paper is re-pinned from a single fresh compile of the production model and
-traces to the ground-truth manifest; where an earlier draft's claim conflicts with the live
-model, the live value governs and the supersession is stated in the methodology-evolution
-appendix.
+should not be cited from those sources. The Taylor rule leans on the unemployment gap, not the output
+gap; the "flattest CPI of all peers, deliberate" property was a muting artifact, now corrected; the
+$\lambda_i^{belief}=0.1$ belief "detune" is retired in favour of the Fix-C monotone AR(1); the
+consumption permanent-income elasticity is the unit $0.419$, not $0.10$; the government multiplier is
+$\approx+0.39\%$, not $+1.49\%$. Where an earlier draft's claim conflicts with the live model, the
+live value governs and the supersession is stated in the methodology-evolution appendix.
+
+> **Revision note (2026-07-03, deep-review fix set).** A pre-release audit found and repaired a set
+> of percent-vs-fraction units seams and inert wirings; the production model changed accordingly and
+> this draft's parameter tables are updated, while **section-level IRF figures quoted in prose are
+> being re-pinned from a fresh compile and may lag by one revision**. The fix set: (i) the nominal-FX
+> level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
+> exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
+> and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
+> $\bar s/100$ (a $+10\%$ permanent ToT shock is now a permanent $+0.66\%$ real-GDP boom with real
+> exports $+6.1\%$, where the pre-fix model showed a spurious $-3.5\%$ recession); (ii) the Taylor
+> unemployment leg is rescaled to its intended per-pp strength ($\beta_u=64.4$ fraction-class
+> $=0.644$ %/q per pp, with the belief rule impact-matched at $\beta_u^{belief}=2.73$ — larger belief
+> responses destabilise the backward companion); (iii) the external block ($tb$, NIIP) is on one
+> pp-of-GDP class; (iv) the DSR/deposit cash-flow legs moved into the LIVE consumption PAC; (v) the
+> consumption PAC is growth-neutral (the $+22\%$ permanent overshoot under permanent supply shifts is
+> removed); (vi) $\kappa_w$ returned to the estimation-anchored $34.32$ and $\alpha_{s,\pi}$ was
+> re-damped to $0.01$ under the corrected pass-through; (vii) the five core PAC/trade speeds are
+> re-transcribed to the current reproducible data chain (`data/check_estimation_vintage.m` verifies
+> all nine tracked coefficients EXACT, with the historical vintage pinned for provenance). Post-fix
+> production monetary IRF (100bp): output gap trough $\approx-0.33\%$, year-ended CPI trough
+> $\approx-0.11$ pp; HYBRID $-0.40\%$; full-MCE $-0.39\%$ with a now-live inflation response
+> ($-0.034$ %/q peak, previously $\approx 0$). All three regime gates pass.
 
 ## 2. The model at a glance
 
@@ -420,7 +434,7 @@ $i^{gap}\!\to\!pv_{i,uip}\!\to\!s^{gap}\!\to\!\text{trade}\!\to\!\hat y\!\to\!\t
 resonance that a fully consistent belief would re-ignite. The belief policy-rate row is a
 **monotone AR(1) at $a_{1,i}=0.85$** (the "Fix-C" term-structure repair, replacing the retired
 $\lambda_i^{belief}=0.1$ "detune"), with a normalised forward-UIP loading; both the live Taylor
-rule ($\beta_u = 0.644$) and the belief Taylor rule ($\beta_u^{belief}=0.769$) respond to the
+rule ($\beta_u = 64.4$) and the belief Taylor rule ($\beta_u^{belief}=2.73$, impact-matched) respond to the
 **unemployment gap**, not the output gap. Second, the belief companion forecasts the *gap*
 targets but **omits the long-run level content the live PAC hosts error-correct toward** (the
 $I(1)$ potential-output term in the consumption target, the wealth/permanent-income legs, and
@@ -507,10 +521,10 @@ relevant chapters.
 | $\sigma_{nm}$ | 0.545 | Non-mining CES substitution elasticity ($t=12.9$) | E |
 | $\sigma_{ces}$ | 0.5366 | Aggregate CES elasticity (trend-emp leg) | E |
 | $\alpha_{nm}$ | 0.35 | Non-mining CES capital share | C |
-| $\kappa_w$ | 24.5 | Wage-Phillips slack slope (on $pv_{u\,gap}$, slope-on-PV) | E |
+| $\kappa_w$ | 34.32 | Wage-Phillips slack slope (on $pv_{u\,gap}$; OLS slope x100, units-correct) | E |
 | $a_{c,yh}$ | 0.419 | Consumption permanent-income elasticity (ECB unit-elast) | I |
 | $\kappa_{inc}$ | 1.0 | Unit MPC out of permanent-income PV | I |
-| $\beta_u$ | 0.644 | Live Taylor response to unemployment gap (belief 0.769) | C |
+| $\beta_u$ | 64.4 | Live Taylor response to unemployment gap, fraction-class (= 0.644 %/q per pp; belief 2.73 impact-matched) | C |
 | $a_{1,i}$ | 0.85 | Belief policy-rate AR(1) persistence (Fix-C) | C |
 | $\alpha_{s,uip}$ | 0.0185 | UIP / rate-differential FX strength (Fix-C) | C |
 | $\rho_s$ | 0.775 | RER-gap persistence (delivers money-neutrality) | E |
@@ -620,9 +634,9 @@ present value of expected short rates, and a belief rate that reverses (an AR(2)
 $a_{2,i}\neq0$) kills the long rate. A peer-consistent monotone AR at $\rho<1$ preserves a
 working term structure while still being detuned below the live RBA persistence
 ($\lambda_i=0.9576$). Second, the belief Taylor rule responds to the **unemployment gap**
-($-\beta^{belief}_u\,b^{u}$, with $\beta^{belief}_u=0.769$), matching MARTIN practice,
+($-\beta^{belief}_u\,b^{u}$, with $\beta^{belief}_u=2.73$, impact-matched to the live rule), matching MARTIN practice,
 not the output gap of earlier drafts; the legacy output-gap coefficient $\beta_i^{belief}$ is
-retired-but-declared. The same swap holds for the live policy rule ($\beta_u=0.644$).
+retired-but-declared. The same swap holds for the live policy rule ($\beta_u=64.4$).
 
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
@@ -869,7 +883,7 @@ imposed; `results_wage_phillips_constrained.txt`). But the slope is *applied* to
 value $pv_{u,gap}$, which is roughly $0.275\times$ the contemporaneous gap, so estimating the
 slope on the contemporaneous gap and applying it to the PV muted the channel ~3.6×.
 Re-estimating the slope *on* $pv_{u,gap}$ (as FR-BDF does) un-mutes it; the production value
-is **$\kappa_w=24.5$** after the slope-on-PV correction was routed through the Fix-C rebuild.
+is **$\kappa_w=34.32$** — the estimated OLS slope in fraction-class units, used directly after the 2026-07-03 units repair (earlier 125/24.5/17 vintages were rescales inside the mis-scaled economy).
 The earlier "flattest-CPI-of-all-peers" property was therefore a slope-PV *muting artefact*,
 not a property; with the corrected slope, production CPI is peer-mid, not the flat outlier.
 (The CPI-direct slack channel is, separately and genuinely, flat: $\kappa_\pi$ is
@@ -1561,8 +1575,8 @@ consumption 0.82, housing investment 0.50, VA-price 0.41).
 
 | Parameter | Symbol | Estimate | t | Status | wp1044 FR |
 |---|---|---|---|---|---|
-| ECM speed on $\hat n-n^{nm}$ | $b^n_0$ | **0.4798** | 12.84 | ESTIMATED | 0.07 |
-| $\Delta n$ lag 1 | $b^n_1$ | 0.2506 | 4.41 | ESTIMATED | 0.44 |
+| ECM speed on $\hat n-n^{nm}$ | $b^n_0$ | **0.5034** | 13.80 | ESTIMATED (re-transcribed 2026-07-03, current data chain) | 0.07 |
+| $\Delta n$ lag 1 | $b^n_1$ | 0.2391 | 4.31 | ESTIMATED (re-transcribed 2026-07-03) | 0.44 |
 | $\Delta n$ lag 2 | $b^n_2$ | −0.0048 | −0.13 | ESTIMATED (insig) | 0.12 |
 | $\Delta n$ lag 3 | $b^n_3$ | 0.0201 | 0.54 | ESTIMATED (insig) | 0.12 |
 | $\Delta n$ lag 4 | $b^n_4$ | 0 | — | IMPOSED 0 (depth-3) | 0.13 |
@@ -1580,12 +1594,13 @@ free lags. The COVID quarters are handled with dummies in estimation but exclude
 
 ### 5.4 The wage Phillips curve
 
-Wage inflation is set by a CPI-indexed hybrid Phillips curve. It is the nominal pivot of the labour
-market: aggregate wage inflation $\pi^w$ feeds unit labour cost $\Delta\ln ulc=\pi^w-\Delta\ln Prod$
-into the VA-price Phillips and the public-wage / rent followers, and feeds the real-wage-growth gap
-$rw\_gap=\pi^w-\pi^Q-\Delta\ln Prod$ back into its own error-correction. Because Australian wages are
-near-fully CPI-indexed, this block is the main route by which a slack-driven CPI move propagates into
-and out of nominal wages:
+Wage inflation is set by a hybrid Phillips curve anchored to trend inflation. It is the nominal pivot
+of the labour market: aggregate wage inflation $\pi^w$ feeds unit labour cost
+$\Delta\ln ulc=\pi^w-\Delta\ln Prod$ into the VA-price Phillips and the public-wage / rent followers,
+and feeds the real-wage-growth gap $rw\_gap=\pi^w-\pi^Q-\Delta\ln Prod$ back into its own
+error-correction. On the national-accounts wage measure the estimated CPI-indexation weight is zero
+(see below), so the slack term $-\kappa_w\,pv_{u,gap}$ — not indexation — is the route by which labour
+market conditions move nominal wages, and through them the whole domestic price block:
 
 $$\pi^w_t = \lambda_w\,\pi^w_{t-1} + \gamma_w\,\pi^c_t - \kappa_w\,pv_{u,gap,t} + (1-\lambda_w-\gamma_w)\,\bar\pi^{au}_t + (1-\lambda_w)\,\Delta\ln Prod_t + \kappa_{spill}\,s^n_m\big[100(\Delta\ln ib^m_t-\Delta\ln k^m_t)\big] - \lambda_{rw}\,rw\_gap_{t-1} + \varepsilon^w_t. \tag{5.7}$$
 
@@ -1594,7 +1609,7 @@ so the equation is steady-state-consistent ($\pi^w=\bar\pi^{au}=\pi^{ss}_{au}$ o
 residual are zero). Slack enters with a leading minus on $\kappa_w$ applied to the **present value** of
 the unemployment gap, $pv_{u,gap}=(1-\beta_w)\,\tilde u_t+\beta_w\,pv_{u,gap,t+1}$ — the discounted
 expected sum of current and future gaps (forward jumper under MCE; read off the belief VAR in
-production, where its dominant loading $+0.1196\,b_{u,gap}(-1)$ makes the PV roughly a quarter of the
+production, where its dominant loading on $b_{u,gap}(-1)$ makes the PV a discounted fraction of the
 contemporaneous gap). Trend productivity passes through at weight $(1-\lambda_w)$, where
 $\Delta\ln Prod=\Delta\ln\lambda^N$ grows 1:1 with labour-augmenting technology (Harrod-neutral), and a
 backward wage-norm error-correction $-\lambda_{rw}\,rw\_gap_{t-1}$ disinflates when last quarter's real
@@ -1605,47 +1620,44 @@ empirically nil at the 2% mining employment share.
 
 | Parameter | Symbol | Value | t / note | Status | Source |
 |---|---|---|---|---|---|
-| Own-lag persistence | $\lambda_w$ | 0.0872 | constrained OLS | ESTIMATED | `results_wage_phillips_constrained.txt` |
-| CPI-indexation weight | $\gamma_w$ | 0.8628 | near-full indexation | ESTIMATED | as above |
-| Slack slope on $pv_{u,gap}$ | $\kappa_w$ | **24.5** | rescale of OLS slope 0.3387/pp (t=−2.96, SIG) | CALIBRATED rescale | `results_wage_phillips.txt` |
+| Own-lag persistence | $\lambda_w$ | 0.356 | constrained OLS (unconstrained value negative) | ESTIMATED (constrained) | `results_wage_phillips_constrained.txt` |
+| CPI-indexation weight | $\gamma_w$ | 0.0 | insignificant / wrong-signed on AENA → dropped | ESTIMATED (zero) | as above |
+| Slack slope on $pv_{u,gap}$ | $\kappa_w$ | **34.32** | units-correct ×100 rescale of OLS slope ≈0.34/pp (SIG) | ESTIMATED (rescaled) | `results_wage_phillips.txt` |
 | Wage-norm EC speed | $\lambda_{rw}$ | 0.03 | FR-BDF wage norm | CALIBRATED | — |
 | PV discount | $\beta_w$ | 0.98 | — | CALIBRATED | — |
-| Inflation-anchor weight | $1-\lambda_w-\gamma_w$ | 0.050 | binding ($\lambda_w+\gamma_w=0.95$) | IMPLIED | — |
-| Trend-productivity passthrough | $1-\lambda_w$ | 0.9128 | — | IMPLIED | — |
+| Inflation-anchor weight | $1-\lambda_w-\gamma_w$ | 0.644 | anchored to $\bar\pi^{au}$ | IMPLIED | — |
+| Trend-productivity passthrough | $1-\lambda_w$ | 0.644 | — | IMPLIED | — |
 | Mining wage spillover | $\kappa_{spill}$ | 0.3908 | $t=0.64$, nil at $s^n_m=0.02$ | ESTIMATED (insig) | `results_wage_spillover.txt` |
+| Shock std | $\sigma(\varepsilon_w)$ | 0.72 | AENA residual | ESTIMATED | as above |
 
-Estimated on the ABS Wage Price Index (Cat. 6345, total hourly rates of pay excluding bonuses,
-all industries, seasonally adjusted; $N=121$). The unconstrained OLS gives $\lambda_w=0.208$,
-$\gamma_w=1.459$ — a sum $1.67>1$, an over-indexed wage-price spiral that fails Blanchard–Kahn.
-Imposing $\lambda_w+\gamma_w\le 0.95$ (and non-negativity, via `quadprog`) yields the production values
-at a binding constraint, at a cost of about 0.10 in $R^2$. The dominance of $\gamma_w\approx 0.86$ is
-institutional: Australia's Fair Work Commission annual wage review anchors a substantial fraction of
-award-rate and enterprise-agreement floor wages to the CPI, with flow-on to non-award bargaining — the
-near-full CPI passthrough is the institutional analogue of the FR-BDF SMIC equation (which AU-PAC does
-not separately model). The post-2015 RBA literature on Australian wage dynamics is consistent with a
-significant, positive structural Phillips slope (Cassidy and Doyle 2018; Bishop and Cassidy 2017).
+**Data (re-pointed 2026-06-30).** The wage concept is **AENA per employee** — average earnings on the
+national-accounts basis, compensation of employees (ABS 5206 A2302915V) divided by employment — a wage
+*rate* consistent with the model's ULC and income identities ($N=126$, 1993–2024, constrained OLS).
+Two alternatives were tried and rejected: total COE (a wage *bill* — conflates rates with heads) and
+the Wage Price Index (produced negative out-of-sample forecasts through the 2022–24 episode; the WPI's
+fixed-weight construction also sits outside the national accounts, so a WPI-based $\pi^w$ breaks the
+$ulc$ identity the VA-price block consumes). On AENA the unconstrained own-lag is negative and the CPI
+term is insignificant and wrong-signed, so the production equation imposes non-negativity
+(`quadprog`): $\lambda_w=0.356$ at the constraint boundary and $\gamma_w=0$. **The earlier draft's
+"near-fully CPI-indexed Australian wages" narrative — estimated on the retired WPI construction — is
+retracted**: on the national-accounts wage rate there is no estimable CPI indexation, and nominal wages
+are anchored to trend inflation $\bar\pi^{au}$ plus productivity, with slack carrying the cyclical
+response. That reading is consistent with the flat-WPI/anchored-expectations era after 2013 and with
+the RBA evidence of a positive but modest structural slope (Cassidy and Doyle 2018; Bishop and Cassidy
+2017); the Fair Work indexation story applies to award floors, a minority of the AENA aggregate.
 
-**The $\kappa_w$ provenance (the value moved three times; the live value is 24.5).** The underlying
-empirical object is the OLS slack slope $0.3387$ per pp of unemployment ($t=-2.96$, **significant**,
-$R^2=0.77$). The live coefficient applies to the *fraction-class* PV term $pv_{u,gap}$, not to the
-percentage-point contemporaneous gap, so a scale conversion is required. (i) An early value
-$\kappa_w=34.32$ took the OLS slope $\times100$ ("fraction = 100 pp, Okun $\approx$ 1:1"). (ii) That
-still **muted** the slope $\approx 3.6\times$, because OLS was fit on the *contemporaneous* gap but the
-live equation applies $\kappa_w$ to $pv_{u,gap}$, a discounted mean $\approx 0.275\times$ the
-contemporaneous gap; FR-BDF (wp736:2611–15) estimates the slope ON the PV, giving the consistent value
-$0.343/0.275\approx 125$. (iii) When the belief-rate regime moved to the Fix-C peer-consistent backward
-belief at $\rho=0.85$ (§ the financial block), the belief $pv_{u,gap}$ grew $\approx 5.1\times$, so
-$\kappa_w$ was rescaled $125\to\mathbf{24.5}$ to keep the *realised* wage-Phillips transmission
-unchanged. So $\kappa_w=24.5$ is best classified as a **calibrated rescale of a significant estimated
-slope**, chosen jointly with the live belief regime to reproduce the AU OLS transmission.
-
-This matters for a claim the old draft made and which we now retract. The earlier "flattest CPI of all
-peers, deliberate" property was an **artifact** of the slope-PV muting, not a genuine feature: applying
-the contemporaneous-gap slope to the discounted PV under-weighted slack by $\approx 3.6\times$. With the
-slope-on-PV correction in place, production CPI runs about $-0.30\,\%/\text{q}$ annualised under
-monetary tightening (peer-mid, in line with ECB-(RE)BASE and MARTIN), not the earlier near-flat
-$\approx-0.10$. The lesson — never impose a stylised "flat Phillips" fact against a significant
-estimate — now applies to the $34.32$ muting too, not just to an even earlier $0.34$ misspecification.
+**The $\kappa_w$ provenance (now settled at the estimation-anchored value).** The underlying empirical
+object is the OLS slack slope $\approx 0.34$ per percentage point of unemployment (significant). The
+live coefficient multiplies the *fraction-class* $pv_{u,gap}$ (0.01 = 1pp), so the units-correct live
+value is $0.3432\times 100=\mathbf{34.32}$. The value moved repeatedly in earlier drafts (34.32 → 125 →
+24.5 → 17) — each move a rescale or IRF-target calibration made *inside* an economy that carried two
+units defects elsewhere (consumer exchange-rate pass-through running at $\sim$1/100 of its estimate via
+the $e$-level seam, and a policy-rule activity leg $\sim$1/100 of its intent; §13, §9.5). With those
+seams repaired (2026-07-03), the estimated slope is used directly: no target-chasing multiplier
+remains, and the equation's status is honestly ESTIMATED. Under the repaired economy this delivers a
+year-ended CPI trough of about $-0.11$ pp per 100bp tightening in the production regime — inside the
+empirical RBA band ($-0.1$ to $-0.25$), in the lower half of it, which we regard as the genuine
+data-driven answer rather than a stylised "flat Phillips" imposition.
 
 ### 5.5 The trend-employment growth aggregate
 
@@ -1767,7 +1779,7 @@ through a separate term. FR-BDF itself has an exogenous labour-force trend with 
 participation; AU adds the cyclical $lfp^{gap}$ / $h^{gap}$ leaves on top.
 
 We close with the honest limitations. The PAC, the wage-Phillips indexation weights, and the sector
-employment elasticities are estimated and significant. The slack slope $\kappa_w=24.5$ is a calibrated
+employment elasticities are estimated and significant. The slack slope $\kappa_w=34.32$ is an estimated (units-rescaled)
 rescale of a significant estimate, defensible but regime-dependent. The four slow-moving trend
 states — NAIRU, participation, hours persistences and their innovation variances — are calibrated
 against RBA/Treasury and HP-trend anchors and flagged for a data-backed ABS-6202 refresh; they are the
@@ -1912,7 +1924,7 @@ trend-component PAC on the I(1) target is architecturally blocked; see §3).
 
 | Symbol | AU value | wp1044 FR | t / N | Status |
 |---|---|---|---|---|
-| $b^c_0$ (ECM speed on $\hat c-\ln C$) | **0.1816** | 0.29 | t = 2.56, N = 108 | E (SE 0.071) |
+| $b^c_0$ (ECM speed on $\hat c-\ln C$) | **0.2006** | 0.29 | t = 2.92, N = 108 (re-transcribed 2026-07-03, current data chain) | E (SE 0.069) |
 | $b^c_1$ ($\Delta c$ lag) | 0.0100 | 0.17 | raw $-0.120$, t $=-1.40$ | E$\to$clamped (floor) |
 | $b^c_2$ (SR rate semi-elast.) | $-0.71$ | — | — | C |
 | $b^c_3$ (output-gap accelerator) | 0.0265 | $-1.07$ | raw 0.0098, t = 0.13 | E (AU not identified) |
@@ -1953,13 +1965,14 @@ $$pv^{yh}_t = (1-\beta_c)\widehat{yh}_t + \beta_c\,\mathrm{E}_t\big[pv^{yh}_{t+1
 the discounted PV of the disposable-income ratio gap (the permanent-income object, discount
 $\beta_c=0.95$). The PV in turn drives the *reporting-only* consumption trend
 $\Delta\bar c^{*}=\kappa_{inc}\Delta pv^{yh}+\ldots$ with a **unit MPC on permanent income**,
-$\kappa_{inc}=1.0$ (the FR-BDF unit-MPC theory target), plus PAYG, debt-service ($\alpha_{DSR}$)
-and deposit-income ($\alpha_{dep}$) drags. This trend accumulates into $\ln C^{*}$ and so
-reaches the *reported* level $\ln C=\ln C^{*}+\ln C^{lev}$; it does not enter the gap
-dynamics, which run entirely through $\ln C^{lev}$. The debt-service drag is right-signed but
-insignificant ($\alpha_{DSR}=-0.1006$, t $=-0.38$) and is written back verbatim; the
-$\alpha_{dep}=0.05$ deposit-interest-income leg (savers' MPC below borrowers') is new to this
-revision.
+$\kappa_{inc}=1.0$ (the FR-BDF unit-MPC theory target), plus a PAYG drag. This trend accumulates into
+$\ln C^{*}$ and so reaches the *reported* level $\ln C=\ln C^{*}+\ln C^{lev}$; it does not enter the
+gap dynamics, which run entirely through $\ln C^{lev}$. **The debt-service ($\alpha_{DSR}$) and
+deposit-income ($\alpha_{dep}$) cash-flow legs were moved out of this reporting trend and into the
+live short-run PAC $\Delta\ln C^{lev}$ on 2026-07-03** (deep-review M1), so the mortgage cash-flow
+channel now genuinely reaches GDP. The debt-service drag is right-signed but insignificant
+($\alpha_{DSR}=-0.1006$, t $=-0.38$) and is written back verbatim; the $\alpha_{dep}=0.05$
+deposit-interest-income leg (savers' MPC below borrowers') caps the borrower drain.
 
 ### 6.4 The three household income sources
 
@@ -2273,8 +2286,8 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 | Target persistence | $\rho_{ih,aux}$ | 0.699 | — | — | estimated (90% CI [0.60,0.80]) | spec |
 | Income leg (unit elastic) | $a_{ih,y}$ | 0.3010 | — | — | imposed-theory ($=1-\rho$) | spec |
 | Real-rate pair | $a_{ih,i}=-a_{ih,\pi}$ | −0.3132 | — | — | estimated | spec |
-| ECM speed | $b^{ih}_0$ | 0.3165 | 4.15 | 70 | estimated (SA-data) | `results_housing_inv.txt` |
-| $\Delta\ln I^H$ lag | $b^{ih}_1$ | 0.0684 | 0.55 | 70 | estimated (insig.) | `results_housing_inv.txt` |
+| ECM speed | $b^{ih}_0$ | 0.2974 | 3.88 | 70 | estimated (SA-data; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
+| $\Delta\ln I^H$ lag | $b^{ih}_1$ | 0.0609 | 0.49 | 70 | estimated (insig.; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
 | $\Delta\ln I^H$ lag-2 | $b^{ih}_2$ | 0 | — | — | imposed-0 (not identified) | spec |
 | Output-gap accelerator | $b^{ih}_3$ | 0.2179 | 0.70 | 70 | estimated (insig.) | `results_housing_inv.txt` |
 | Tobin-Q price-to-cost | $b^{ih}_{ph}$ | 0.0778 | 0.62 | 113 | estimated (joint w/ $c_{eg}$) | `results_housing_tobinq.txt` |
@@ -2285,7 +2298,7 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 Table 7.3: Housing-investment target and short-run PAC coefficients.
 
 The 2026-06-22 re-estimation onto seasonally adjusted ABS dwelling-investment volumes lowered the ECM
-speed from $b^{ih}_0=0.60$ to **0.3165** and re-signed the accelerator from $-0.07$ to $+0.22$ (still
+speed from $b^{ih}_0=0.60$ to **0.2974** (0.3165 pre the 2026-07-03 re-transcription) and re-signed the accelerator from $-0.07$ to $+0.22$ (still
 insignificant). The faster-ECM pattern relative to wp1044 ($b^{ih}_0=0.12$) is common across AU blocks;
 the AU OLS values are written back verbatim under the model's OLS-over-calibration rule, safely here
 because the housing E-SAT belief-vector is invariant to the $b^{ih}_0/b^{ih}_1$ change so the projection
@@ -2377,9 +2390,9 @@ The net-equity term $-\kappa_{debt}\,d2y^{gap}$ with $\kappa_{debt}=0.3$ (calibr
 housing value) is new: debt-financed booms raise net wealth less, and a debt overhang reduces it. The
 external NFA leg stays off ($\kappa_{nfa}=0$, reversion-unsafe and AU-rejected; the faithful ECB-MC
 external channel is the indirect property-income route). The two live routes by which the housing/credit
-block reaches GDP are then through consumption: the DSR/deposit cash-flow into the consumption trend
-target,
-$\Delta\ln c^{*,bar}\supset\alpha_{DSR}\,\Delta DSR^{gap}/100+\alpha_{dep}\,\Delta dep\_inc^{gap}/100$,
+block reaches GDP are then through consumption: the DSR/deposit cash-flow **into the live short-run
+consumption PAC** (moved from the reporting trend on 2026-07-03, deep-review M1),
+$\Delta\ln C^{lev}\supset\alpha_{DSR}\,\Delta DSR^{gap}/100+\alpha_{dep}\,\Delta dep\_inc^{gap}/100$,
 and the net-wealth gap into the long-run consumption target $c\_hat$ via the housing-wealth MPC
 $a_{c,w}=0.05$ (effective long-run $\approx$ 0.12; weakly identified, RBA wealth-MPC anchor).
 
@@ -2845,8 +2858,8 @@ P-F RER speed from a two-step Engle–Granger ($T=223$, 1970Q2–2025Q4):
 
 | Coefficient | Value | t | N | Status | Source |
 |---|---|---|---|---|---|
-| $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2580 | 4.55 | 108 | estimated | `results_va_price.txt` |
-| $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3039 | 3.30 | 108 | estimated | `results_va_price.txt` |
+| $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2577 | 4.55 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
+| $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3037 | 3.30 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.71 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
 | $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3543 | — | — | estimated ($\sigma_{nm}=0.545$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
 | $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1908 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
@@ -2871,7 +2884,7 @@ data cannot sharply separate the long-run weight, so $a$ is FR-BDF-shaped while 
 load-bearing object is the strongly significant **speed** $\theta_{rer}=0.0067$. The
 genuine VA-price slope to slack is therefore the cost-push, not a Phillips term — and the
 old "flattest CPI of all peers, a deliberate property" framing has been retired (it was a
-wage-slope-on-PV muting artifact, since corrected in the wage block, $\kappa_w=24.5$).
+wage-slope-on-PV muting artifact, since corrected in the wage block, $\kappa_w=34.32$).
 
 ### 9.4 The composite GDP deflator, the Divisia $\pi^Q$, and the domestic concept $\pi^{Q,dom}$
 
@@ -3288,8 +3301,8 @@ imposed at their FR-BDF wp1044 theory values or calibrated.
 
 | Coef. | Value | t-stat | N | Status | Source |
 |---|---|---|---|---|---|
-| $b^x_0$ (ECM speed) | 0.3632 | −4.38 | 121 | **Estimated** ($R^2=0.20$, SA OLS) | `results_exports.txt` |
-| $b^x_1$ (persistence, AR1) | 0.0923 | 0.97 (insig) | 121 | **Estimated** (SA-fix from 0.8673 on Trend) | `results_exports.txt` |
+| $b^x_0$ (ECM speed) | 0.3749 | −4.38 | 121 | **Estimated** ($R^2=0.20$, SA OLS; re-transcribed 2026-07-03) | `results_exports.txt` |
+| $b^x_1$ (persistence, AR1) | 0.0979 | 0.97 (insig) | 121 | **Estimated** (SA-fix from 0.8673 on Trend; re-transcribed 2026-07-03) | `results_exports.txt` |
 | $b^x_2$ (SR world demand) | 0.0220 | insig | 121 | **Estimated** | model |
 | $b^x_3$ (SR competitiveness) | **+0.10** | — | — | **Imposed-theory** (wp1044; AU OLS −7.31 wrong-signed/insig — the sign fix) | model |
 | $\beta_x$ (LR demand elast.) | 1.00 | — | — | **Imposed-theory** (unit; AU OLS $\approx$0 insig) | model |
@@ -3420,7 +3433,7 @@ momentum. The trade-volume block collapses to a second-order difference equation
 with complex roots of modulus $\sqrt{b_1}$, and an eigenvalue decomposition confirmed a
 dominant ~11-quarter mode loading almost entirely on the trade-level states, invariant to every
 PAC lever and moving only with $b_1$. Re-estimating on the **Seasonally-Adjusted** columns
-collapses the AR terms to $b^x_1=0.0923$ ($t=0.97$) and $b^{ne}_1=0.095$, so $\sqrt{b_1}$ places
+collapses the AR terms to $b^x_1=0.0979$ ($t=0.97$) and $b^{ne}_1=0.095$, so $\sqrt{b_1}$ places
 the roots well inside the unit circle and the oscillation vanishes with no stability constraint.
 The durable lesson — recorded in the methodology appendix — is to read ABS spreadsheets by the
 "Series Type" metadata row, never by hardcoded column index, since Original / Seasonally
@@ -4112,7 +4125,7 @@ unemployment gap, not the output gap.** The earlier drafts of this paper wrote t
 output-gap weight $\beta_i$; the live rule replaces that leg with $-\beta_u\,u^{gap}$, so a higher
 unemployment rate (relative to the NAIRU) cuts the cash rate. This is the MARTIN convention,
 matching the RBA's dual-mandate framing in which the labour-market (Okun) gap is the operational
-target. The loading $\beta_u = 0.644$ is **imposed** as the Okun-equivalent of the historical
+target. The loading $\beta_u = 64.4$ is **imposed** as the Okun-equivalent of the historical
 output-gap response, $\beta_u = \beta_i/|\text{okun}|$ with the retained legacy estimate
 $\beta_i = 0.0837$ and a calibrated Okun coefficient of $-0.13$; $\beta_i$ itself is now a
 retained-but-unused legacy parameter. Second, the rule is **heavily inertial**: $\lambda_i = 0.9576$
@@ -4133,7 +4146,7 @@ estimated, and is disclosed as such.
 |---|---|---|---|---|
 | $\lambda_i$ | 0.9576 | Live-rule rate persistence (smoothing) | Estimated (AU OLS; MH 0.828) | rule reconciliation |
 | $\alpha_i$ | 0.3001 | Inflation-gap response | Estimated ($\approx$ MH 0.279) | rule reconciliation |
-| $\beta_u$ | 0.644 | Unemployment-gap response | Imposed ($=\beta_i/\lvert\text{okun}\rvert=0.0837/0.13$) | B1 swap |
+| $\beta_u$ | 64.4 | Unemployment-gap response (fraction-class; = 0.644 %/q per pp $\approx$ 2.6pp annual, MARTIN-class) | Imposed ($=100\times\beta_i/\lvert\text{okun}\rvert$; x100 = the 2026-07-03 units repair -- the pre-repair 0.644 rode the percent/fraction seam at ~1/100 effective strength) | B1 swap + M2 rescale |
 | $\beta_i$ | 0.0837 | Legacy output-gap loading (declared, unused) | Estimated (legacy; MH 0.135) | — |
 | okun_coeff | $-0.13$ | Okun coefficient for $\beta_i\!\to\!\beta_u$ | Calibrated | — |
 | $\lambda_{\bar\iota}$ | 0.985 | Cash-rate anchor AR(1) | Calibrated | — |
@@ -4153,7 +4166,7 @@ $$
 
 with $a_{2,i}=0$ so that the second lag is off and the belief rate is a *monotone AR(1)* at
 $a_{1,i}=0.85$, responding (like the live rule, after the B1 swap) to the belief unemployment gap with
-$\beta_u^{belief}=0.769$.
+$\beta_u^{belief}=2.73$ (impact-matched: $(1-\lambda_i)\times 64.4$; larger values destabilise the backward companion -- see Table 13.2 note).
 
 The belief rate's persistence is deliberately **distinct from the live rule's**. The live rule
 persists at $\lambda_i = 0.9576$; the belief is the separate $a_{1,i}=0.85$. This dual persistence is
@@ -4235,7 +4248,7 @@ enters the production yield through the literal's belief states.
 | $\rho_{ustp}$ | 0.90 | US 10Y TP-gap AR(1) | Calibrated (FRED ACMTP10 unreachable) | `results_term_premium.txt` |
 | $a_{1,i}$ | 0.85 | Belief rate persistence (Fix-C, monotone AR(1)) | Calibrated (peer-consistent; was 0.1 detune) | Fix-C |
 | $a_{2,i}$ | 0.0 | Belief AR(2) reversal (off) | Calibrated-off | Fix-C |
-| $\beta_u^{belief}$ | 0.769 | Belief unemployment-gap response | Imposed ($=\beta_i^{belief}/0.13$) | B1 swap |
+| $\beta_u^{belief}$ | 2.73 | Belief unemployment-gap response | Imposed (impact-matched $(1-\lambda_i)\beta_u$; the LR-matched 9.66 and naive x100 76.9 make the belief companion explosive, max$|$eig$|$ 1.07/1.36) | M2 rescale |
 
 ### 13.4 The forward UIP present value
 
@@ -4858,9 +4871,9 @@ deposit offset is $\approx 44\%$ of the debt slope) and $\rho_{dep}=0.2897$ (mir
 Households are net interest *payers* on average — the net interest position averages −$1.1bn/q — so the
 deposit leg is a genuine offset, not a wash.
 
-**Where they enter.** Both gaps enter the consumption growth target additively in $\Delta$ form,
+**Where they enter.** Both gaps enter the LIVE short-run consumption PAC additively in $\Delta$ form (moved from the reporting-only trend target on 2026-07-03, deep-review M1 -- the channel now contributes to every IRF):
 
-$$\Delta\ln c^{*,bar}_t \ \supset\ \alpha_{DSR}\,\frac{DSR^{gap}_t - DSR^{gap}_{t-1}}{100} + \alpha_{dep}\,\frac{dep^{inc}_{gap,t} - dep^{inc}_{gap,t-1}}{100} \tag{15.13}$$
+$$\Delta\ln C^{lev}_t \ \supset\ \alpha_{DSR}\,\frac{DSR^{gap}_t - DSR^{gap}_{t-1}}{100} + \alpha_{dep}\,\frac{dep^{inc}_{gap,t} - dep^{inc}_{gap,t-1}}{100} \tag{15.13}$$
 
 The $/100$ is the explicit percent$\to$fraction class seam (the consumption target is fraction-class
 while the DSR gap is pp-class). The consumption loading $\alpha_{DSR}=-0.1006$ is **the weak leg**: it
@@ -5415,7 +5428,7 @@ Activity / level / growth-rate rows in % deviation (fraction-class, ×100); infl
 
 The CPI response is small because the AU CPI-direct Phillips slope is genuinely flat (the slack
 coefficient is insignificant); the disinflation that does occur runs through the wage channel — whose
-slope, $\kappa_w=24.5$, is estimated and applied slope-on-PV (the OLS slack slope $0.3432$, $t=-2.96$,
+slope, $\kappa_w=34.32$, is the estimated OLS slack slope $0.3432$ ($t=-2.96$,
 re-scaled and routed via Fix-C) — and through the FX/import pass-through. This is honest: monetary
 disinflation here is modest, the wage-to-CPI leg carrying it rather than a steep activity slope.
 
@@ -5811,13 +5824,13 @@ and the RBA's dual-mandate framing — to the **unemployment gap, not the output
 $$i^{gap}_t = \lambda_i\,i^{gap}_{t-1} + (1-\lambda_i)\bigl(\alpha_i\,\tilde\pi^{au}_{t-1} - \beta_u\,u^{gap}_{t-1}\bigr) + \varepsilon^i_t, \tag{18.3}$$
 
 with heavy smoothing $\lambda_i=0.9576$, inflation weight $\alpha_i=0.3001$, and unemployment-gap
-weight $\beta_u=0.644$ (the Okun-equivalent of the legacy output loading; $\beta_i=0.0837$ is now a
+weight $\beta_u=64.4$ (the Okun-equivalent of the legacy output loading, units-corrected 2026-07-03; $\beta_i=0.0837$ is now a
 retained-but-unused legacy parameter). The realised rate is $i^{au}=i^{gap}+\bar\iota$. A 100bp
 tightening (`eps_i`, scale $\approx2.26$) lowers the output gap to **−0.371% @Q7** and real GDP to
 **−0.394% @Q8**, appreciates the AUD ($s^{gap}$ **−0.995% @Q5**), and moves CPI only −0.047 %/q and
 the wage −0.147 %/q (the comparatively flat AU CPI-direct Phillips, now correctly attributed to the
 *direct* slack channel rather than to an artifact of the wage-Phillips slope; the wage channel is
-empirically steep, $\kappa_w=24.5$ on the present value). Long-run monetary neutrality holds: all
+empirically anchored, $\kappa_w=34.32$ on the present value). Long-run monetary neutrality holds: all
 cyclical and inflation variables revert to $\approx0$ by Q200, real levels more slowly thereafter,
 with no permanent hysteresis ($\lambda_{hyst}=0$).
 
@@ -5896,9 +5909,9 @@ capital-stock accelerator in non-mining investment ($\lambda_{kacc}=0.05$), cali
 | Feature | RBA-DSGE (RDP 2015-07) | MARTIN | PEER-B | PEER-A | AU-PAC |
 |---|---|---|---|---|---|
 | Expectations | rational (DSGE) | adaptive/backward | model-consistent | adaptive ($\approx$AU-PAC VAR) | VAR prod / HYBRID / full-MCE |
-| Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=0.644$) |
+| Taylor-rule activity arg | output gap | unemployment gap | output gap | U−NAIRU wage Phillips | **unemployment gap** ($\beta_u=64.4$) |
 | Monetary GDP sign/size | − , ~½ GDP | − | − | − | − , $\ln Q$ −0.394% @Q8 |
-| Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel steep, $\kappa_w=24.5$) |
+| Phillips slope (CPI-direct) | flat | flat | — | cost-plus | flat (wage channel carries slack, $\kappa_w=34.32$) |
 | Mining inv. rate-sensitivity | inert | — | Tobin's-q (rate-sensitive) | rate-insensitive | **rejected** ($\sigma_{ibm}=0$) |
 | Mining decreasing returns | — | — | fixed factor | CES cap-share <1 | **PEER-A way** ($\kappa_{qk,m}=0.51$) |
 | Variable-rate mortgage channel | — | emphasised | — | emphasised | **$\omega_{LH}=0.88$ cash-anchored** |
@@ -6192,7 +6205,7 @@ $\Delta emprate=-\Delta u^*_{gap}/(100-u^*_{ss})$ rather than the retired additi
 | `rw_gap` | Real-wage-growth gap | 0 |
 | `dln_pop_bar` | Demographic-trend growth gap | 0 |
 
-The aggregate wage Phillips curve applies the empirical slope $\kappa_w=24.5$ (re-scaled,
+The aggregate wage Phillips curve applies the empirical slope $\kappa_w=34.32$ (units-rescaled,
 slope-on-PV) to the present-value $pv_{u\,gap}$ of §A.12; the $+\kappa_w\!\cdot\!u^*$ NAIRU leg
 has been removed.
 
@@ -6400,7 +6413,7 @@ import block is split into non-energy and energy legs.
 
 ### A.13 Monetary policy, term structure, and the foreign / RoW bloc (16)
 
-The Taylor rule responds to the **unemployment gap** ($\beta_u=0.644$); the term structure is
+The Taylor rule responds to the **unemployment gap** ($\beta_u=64.4$, 0.644 %/q per pp); the term structure is
 the Fix-C repair (belief rate monotone AR $a_{1,i}=0.85$, normalised $pv_{i,uip}$).
 
 | Variable | Description | SS |
@@ -6602,7 +6615,7 @@ permanent supply trends.
 
 | Shock | Std | Class | Description | Status |
 |-------|-----|-------|-------------|--------|
-| $\varepsilon_w$ | 0.1397 | pct | Wage-Phillips residual (AU WPI) | OLS |
+| $\varepsilon_w$ | 0.72 | pct | Wage-Phillips residual (AENA per employee) | OLS |
 | $\varepsilon_c$ | 0.018362 | frac | Consumption PAC residual | OLS |
 | $\varepsilon_{pQ\_nm}$ | 0.6975 | pct | Non-mining VA-price (cost-push) shock | OLS |
 | $\varepsilon_{ib\_nm}$ | 0.027211 | frac | Non-mining business-investment residual | OLS |
@@ -6840,7 +6853,7 @@ $$\kappa^{pac}_{ib} = \frac{b_0(1-\rho_{ib})}{1-(1-b_0)\beta_{pac}\rho_{ib}} = 0
 
 **Wage Phillips.** The constrained wage equation imposes that its inflation-type coefficients sum to one,
 $$\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 1,$$
-with the slack slope $\kappa_w=24.5$ (estimated, re-scaled and applied to the present value $pv_{u\,gap}$ — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, so the wage share is stable.
+with the slack slope $\kappa_w=34.32$ (estimated, units-rescaled and applied to the present value $pv_{u\,gap}$ — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, so the wage share is stable.
 
 **Demand deflators.** Each of the eight border/domestic deflators is a two-step Engle–Granger ECM whose long-run target is a weight on FX-bearing price *levels* carried as random-walk accumulators off the gap manifold. Neutrality is two-fold: (i) the contemporaneous inflation-type coefficients in each equation sum to one, so a permanent inflation shift passes through one-for-one; and (ii) the error-correction term vanishes identically along any path on which the target level and the realised price level grow at the common trend.
 
@@ -6983,7 +6996,7 @@ $i^{gap}\!\to\! pv\!\to\! s^{gap}\!\to\!\text{trade}\!\to\!\hat y\!\to\!\text{Ta
 resonance that would otherwise destabilise an un-insulated pure VAR. Within the companion, the belief
 policy-rate row is a **monotone AR(1) at $a_{1,i}=0.85$** (the Fix-C re-specification; the old
 $\lambda_i^{belief}=0.1$ "detune" is retired and its parameter declared-but-unused) and responds to the
-**unemployment gap** ($\beta_{u}^{belief}=0.769$, the B1 swap), and the belief Phillips uses a *frozen*
+**unemployment gap** ($\beta_{u}^{belief}=2.73$, B1 swap + 2026-07-03 M2 rescale), and the belief Phillips uses a *frozen*
 coefficient vintage (`*_belief`) matching the h-vector minting vintage, deliberately distinct from the
 live CPI block.
 
@@ -7058,7 +7071,7 @@ route used to add several blocks without re-opening the belief layer.
 To be explicit about provenance: the **discount factors** ($\beta_c$, $\beta_w$, $\kappa_{10}$,
 $\beta_{uip}$, $\beta_{pac}=0.98$) are calibrated; the **belief-companion coefficients** are a mix of
 single-equation OLS estimates (e.g. $\lambda_q=0.6959$, $\alpha_i=0.3001$, $\rho_{qm}=0.6352$) and
-calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=0.769$, the GVA combination weights); and the
+calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=2.73$, the GVA combination weights); and the
 **h-vectors / VAR-branch PV literals are machine-generated** from those inputs — not estimated, not
 hand-set. AUSPAC's companion is single-equation OLS / calibrated, *not* the ECB-MC / FR-BDF
 system-Bayesian (Normal-inverse-Wishart SUR) estimate, and the dual $\lambda_i$ (live $0.9576$ vs
@@ -7198,7 +7211,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `a_c_y`,`a_c_yh` | 0.419 / 0.419 | IMP | consumption target: permanent-income / household-income-ratio (ECB unit elasticity) |
 | `a_c_i`,`a_c_pi` | −0.48 / 0.48 | EST | consumption target: nominal-rate / inflation gap |
 | `a_c_PAYG`,`a_c_u`,`a_c_w` | −0.1 / 0 / 0.05 | EST/CAL | PAYG-tax / unemployment / wealth target loadings |
-| `b0_c`,`b1_c`,`b2_c`,`b3_c` | 0.1816 / 0.01 / −0.71 / 0.0265 | EST | consumption ECM speed / AR / rate / output-gap |
+| `b0_c`,`b1_c`,`b2_c`,`b3_c` | 0.2006 / 0.01 / −0.71 / 0.0265 | EST | consumption ECM speed / AR / rate / output-gap |
 | `kappa_c_gn` | 0.0607863 | IMP-f | consumption growth-neutral PAC gain |
 | `kappa_inc` | 1 | CAL | permanent-income smoothing |
 | `b_PAC_c` | 0.8263 | LEG | retired consumption-PAC weight |
@@ -7206,12 +7219,12 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `b0_ib`,`b1_ib`,`b2_ib`,`b3_ib`,`b4_ib` | 0.096 / 0.33 / 0.11 / 0.69 / −0.03 | EST | business-inv ECM (`b4_ib` legacy) |
 | `kappa_pac_ib` | 0.0762673 | IMP-f | business-inv growth-neutral PAC gain |
 | `a_ih_y`,`a_ih_i`,`a_ih_pi`,`a_ih_u`,`a_ih_uc` | 0.301 / −0.3132 / 0.3132 / 0 / 0 | EST | household-inv target loadings |
-| `b0_ih`,`b1_ih`,`b2_ih`,`b3_ih`,`b4_ih` | 0.3165 / 0.0684 / 0 / 0.2179 / 0 | EST | household-inv ECM (`b4_ih` legacy) |
+| `b0_ih`,`b1_ih`,`b2_ih`,`b3_ih`,`b4_ih` | 0.2974 / 0.0609 / 0 / 0.2179 / 0 | EST | household-inv ECM (`b4_ih` legacy) |
 | `kappa_pac_ih` | 0.179143 | IMP-f | household-inv growth-neutral PAC gain |
 | `a_n_y`,`a_n_pop`,`a_n_i`,`a_n_pi`,`a_n_u` | 0.257 / 1 / 0 / 0 / 0 | EST/IMP | employment target loadings (`a_n_pop`=1 unit) |
-| `b0_n`,`b1_n`,`b2_n`,`b3_n`,`b4_n`,`b5_n` | 0.4798 / 0.2506 / −0.0048 / 0.0201 / 0 / −0.0231 | EST | employment ECM |
+| `b0_n`,`b1_n`,`b2_n`,`b3_n`,`b4_n`,`b5_n` | 0.5034 / 0.2391 / −0.0048 / 0.0201 / 0 / −0.0231 | EST | employment ECM |
 | `a_pQ_y`,`a_pQ_w`,`a_pQ_i`,`a_pQ_u`,`a_pQ_pi`,`a_pQ_GST` | 0.043 / 0.4367 / −0.021 / −0.021 / 0.007 / 0.05 | EST/IMP | VA-price target loadings |
-| `b0_pQ`,`b1_pQ`,`b2_pQ` | 0.258 / 0.3039 / −0.076 | EST | VA-price (deflator) ECM speed / AR / rate |
+| `b0_pQ`,`b1_pQ`,`b2_pQ` | 0.2577 / 0.3037 / −0.076 | EST | VA-price (deflator) ECM speed / AR / rate |
 | `gamma_ulc`,`gamma_uck` | 0.2951 / 0.2415 | LEG | aggregate ULC / user-cost (superseded by `_nm`) |
 | `a_yh_y`,`a_yh_u` | 0.12 / −0.07 | EST | household-income-ratio target |
 | `b_PAC_c`,`beta_pac`,`beta_c` | 0.8263 / 0.98 / 0.95 | LEG | retired PAC discounting primitives |
@@ -7220,12 +7233,12 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 
 | Name | Value | Status | Role |
 |------|-------|--------|------|
-| `kappa_w` | 24.5 | EST | wage-Phillips slack slope on `pv_u_gap` (OLS 0.3432, $t=-2.96$; re-scaled, slope-on-PV, Fix-C) |
-| `lambda_w`,`gamma_w` | 0.0872 / 0.8628 | EST | wage Phillips inertia / pass-through (constrained $\lambda_w+\gamma_w+\dots=1$) |
+| `kappa_w` | 34.32 | EST | wage-Phillips slack slope on `pv_u_gap` (OLS 0.3432, $t=-2.96$; x100 units-correct, 2026-07-03) |
+| `lambda_w`,`gamma_w` | 0.356 / 0.0 | EST | wage Phillips inertia / CPI-indexation (AENA constrained OLS 2026-06-30; indexation zero) |
 | `kappa_pi` | −0.0336 | EST | CPI-direct slack slope (insignificant; flat) |
 | `kappa_pi_us` | 0.0131 | EST | US Phillips slope |
-| `beta_u` | 0.644 | EST | Taylor rule on **unemployment** gap (live) |
-| `beta_u_belief` | 0.769 | EST | Taylor rule on unemployment gap (belief VAR) |
+| `beta_u` | 64.4 | CAL | Taylor rule on **unemployment** gap (live; fraction-class, = 0.644 %/q per pp; M2 units rescale 2026-07-03) |
+| `beta_u_belief` | 2.73 | CAL | Taylor rule on unemployment gap (belief VAR; impact-matched to the rescaled live rule, M2 2026-07-03) |
 | `beta_i` | 0.0837 | EST | Taylor rule smoothing/level term |
 | `lambda_i` | 0.9576 | EST | live Taylor-rule interest smoothing |
 | `lambda_i_belief` | 0.1 | LEG | belief-rate smoothing (retired detune; superseded by Fix-C) |
@@ -7245,7 +7258,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | Name | Value | Status | Role |
 |------|-------|--------|------|
 | `alpha_s_uip` | 0.0185 | CAL | UIP / rate-differential FX strength (Fix-C normalised) |
-| `alpha_s_pi` | 0.05 | CAL | inflation-differential FX loading |
+| `alpha_s_pi` | 0.01 | CAL | inflation-differential FX loading (0.05->0.01 2026-07-03: loop gain rose ~100x with the ERPT units repair) |
 | `alpha_s_rlong`,`alpha_s_nfa` | 0.02 / 0.002 | CAL | long-rate / NFA-stabiliser FX loadings |
 | `beta_s_tot` | 0.0003 | EST | commodity-currency RER channel (re-conditioned) |
 | `beta_s_perm` | 0.024 | CAL | permanent-FX RER-trend loading |
@@ -7259,7 +7272,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `rho_pm_ne`,`alpha_pm_ne`,`rho_pm_e`,`alpha_pm_e` | 0.223 / 0.0568 / 0.1 / 0.05 | EST | import-price AR / loadings |
 | `beta0_pm`,`b_ECM_pm_ne`,`b_sr_pm` | 0.44 / 0.0255 | IMP/EST | non-energy import-price LR / ECM speed / SR pass-through (`b_sr_pm`=0.5494) |
 | `beta0_pm_e`,`b_ECM_pm_e`,`b_sr_pm_e` | 0.8 / 0.1 / 0.8 | IMP | energy import-price LR / ECM / SR |
-| `b0_x`,`b1_x`,`b2_x`,`b3_x` | 0.3632 / 0.0923 / 0.022 / 0.10 | EST/IMP | export ECM (`b3_x`=+0.10, wp1044 theory) |
+| `b0_x`,`b1_x`,`b2_x`,`b3_x` | 0.3749 / 0.0979 / 0.022 / 0.10 | EST/IMP | export ECM (`b3_x`=+0.10, wp1044 theory) |
 | `beta_x`,`gamma_x`,`kappa_xq`,`eta_xm` | 1 / 0.4 / 0.1125 / 1 | IMP | export LR elasticities / capacity / resource link |
 | `w_px_va`,`b_ECM_px`,`b_sr_px` | 0.32 / 0.0347 / 0.5565 | IMP/EST | export-price LR / ECM / SR pass-through |
 | `kappa_lev_LB`,`kappa_lev_BBB` | 0.0115 / 0.0191 | EST | leverage-based spread accelerators |
@@ -7459,7 +7472,7 @@ Two points qualify this table candidly:
    fact the model is obliged to honour. Because the wage equation takes a fraction-class slack
    input and produces a percent-class wage output, and because the slope is applied to the
    present-value object $pv_{u\,gap}$ (which is roughly $0.275\times$ the contemporaneous gap), the
-   live coefficient is the slope-on-PV restatement $\kappa_w=24.5$. This is an *estimated* slope
+   live coefficient is the units-correct restatement $\kappa_w=34.32$. This is an *estimated* slope
    re-expressed in the model's units, not a free calibration: the data identify both its sign and
    its significance. (The earlier draft's $\kappa_w=34.32$ "flattest-CPI-of-all-peers" reading was
    a slope-PV muting artifact and has been corrected.)
@@ -7805,7 +7818,7 @@ Phase L2 OLS audit and the E-SAT-shadow architectural fixes (§H.2); the trade-b
 false trail that turned out to be an ABS *Trend*-versus-*Seasonally-Adjusted* data error (§H.3); the
 industry five-way value-added split and the four-to-three expectation-regime collapse (§H.4); the
 wealth/income consumption arc and the permanent-income restructure (§H.5); the wage-Phillips
-slope-on-PV history $\kappa_w:34.32\to125\to24.5$ (§H.6); the Fix-C term-structure repair and the
+slope history $\kappa_w:34.32\to125\to24.5\to17\to34.32$ (§H.6); the Fix-C term-structure repair and the
 Taylor-on-unemployment-gap swap (§H.7); the TFP$\to$GDP 1:1 supply rebuild (§H.8); the commodity
 trend/cycle decomposition and the permanent-FX Dutch-disease RER trend (§H.9); the housing
 credit/transaction block (§H.10); the dimension and IRF-headline lineage across drafts (§H.11); and
@@ -7959,7 +7972,7 @@ dampening verdict was negative: even at unit elasticity, full-MCE stays about 24
 the MCE/VAR wedge is FX/rate-driven, not consumption-driven, and AU's belief companion is a lagged
 smoother rather than an optimistic forecaster, so there is no optimism for forward agents to strip.
 
-### H.6 The wage-Phillips slope-on-PV history ($\kappa_w:\ 34.32\to125\to24.5$)
+### H.6 The wage-Phillips slope history ($\kappa_w:\ 34.32\to125\to24.5\to17\to34.32$)
 
 The wage-Phillips slack slope $\kappa_w$ has the most instructive lineage in the model, because each
 move corrected a *mis-application* of an estimate rather than re-estimating it.
@@ -7979,8 +7992,17 @@ move corrected a *mis-application* of an estimate rather than re-estimating it.
    *is* genuinely flat, $\kappa_{\pi}$ insignificant; the wage channel is steep. Only the latter had
    been muted.)
 3. **$24.5$.** When the belief-rate term structure was repaired (§H.7, Fix-C), the belief present
-   values changed and $\kappa_w$ was recalibrated to the new PVs, landing at **$\kappa_w=24.5$**
-   alongside $\alpha_{s,uip}:0.075\to0.0185$. This is the live production value.
+   values changed and $\kappa_w$ was recalibrated to the new PVs, landing at $\kappa_w=24.5$
+   alongside $\alpha_{s,uip}:0.075\to0.0185$.
+4. **$17$.** The 2026-06-30 AENA wage re-estimation ($\lambda_w=0.356$, $\gamma_w=0$) was followed by
+   a recalibration of $\kappa_w$ to 17 to preserve the then-current CPI transmission target
+   ($\approx-0.18$ pp p.a.) — an IRF-target calibration made inside an economy that still carried the
+   $e$-level ERPT seam and the near-nil Taylor activity leg.
+5. **$34.32$ (live).** The 2026-07-03 units repair (deep review C1/M2: consumer ERPT restored to its
+   estimated at-the-dock value; the Taylor unemployment leg rescaled to its intended per-pp response)
+   removed the reasons for target-chasing. The production value returned to the **estimation-anchored
+   units-correct** $\kappa_w=0.3432\times100=34.32$, and its status is plain ESTIMATED. Year-ended CPI
+   under 100bp lands at $\approx-0.11$ pp p.a. — the data's answer, inside the empirical RBA band.
 
 A slope-on-PV audit confirmed $\kappa_w$ was the *unique* live proxy mismatch: the consumption
 real-rate PV slope $\alpha_{c,r}$ has the same proxy origin but is deliberately set to 0 (the ECB
@@ -8011,8 +8033,8 @@ shallow; the HYBRID regime (which sums the live persistent rate forward) gives a
 retained as the IRF/scenario option.
 
 The **B1 Taylor-on-unemployment-gap swap** (merged `b540ca3`) re-pointed the policy rule's activity
-leg from the output gap to the U−NAIRU gap, in both the live rule ($\beta_u=0.644$) and the belief
-companion ($\beta_{u,belief}=0.769$), with the five PV literals and five h-vectors regenerated. All
+leg from the output gap to the U−NAIRU gap, in both the live rule ($\beta_u=64.4$ post the 2026-07-03 units rescale) and the belief
+companion ($\beta_{u,belief}=0.769$ at the time; 2.73 after the 2026-07-03 M2 rescale), with the five PV literals and five h-vectors regenerated. All
 three gates passed with **no re-tuning** of $\kappa_w$ or $\alpha_{s,uip}$. The swap left the Fix-C
 term structure intact (the HYBRID forward jumpers price the live rate, immune to the belief swap), and
 the worry that a U-responsive rule would amplify FX proved unfounded — the persistent $u^{gap}$ enters

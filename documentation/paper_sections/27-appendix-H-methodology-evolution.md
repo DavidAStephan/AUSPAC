@@ -10,7 +10,7 @@ Phase L2 OLS audit and the E-SAT-shadow architectural fixes (§H.2); the trade-b
 false trail that turned out to be an ABS *Trend*-versus-*Seasonally-Adjusted* data error (§H.3); the
 industry five-way value-added split and the four-to-three expectation-regime collapse (§H.4); the
 wealth/income consumption arc and the permanent-income restructure (§H.5); the wage-Phillips
-slope-on-PV history $\kappa_w:34.32\to125\to24.5$ (§H.6); the Fix-C term-structure repair and the
+slope history $\kappa_w:34.32\to125\to24.5\to17\to34.32$ (§H.6); the Fix-C term-structure repair and the
 Taylor-on-unemployment-gap swap (§H.7); the TFP$\to$GDP 1:1 supply rebuild (§H.8); the commodity
 trend/cycle decomposition and the permanent-FX Dutch-disease RER trend (§H.9); the housing
 credit/transaction block (§H.10); the dimension and IRF-headline lineage across drafts (§H.11); and
@@ -164,7 +164,7 @@ dampening verdict was negative: even at unit elasticity, full-MCE stays about 24
 the MCE/VAR wedge is FX/rate-driven, not consumption-driven, and AU's belief companion is a lagged
 smoother rather than an optimistic forecaster, so there is no optimism for forward agents to strip.
 
-### H.6 The wage-Phillips slope-on-PV history ($\kappa_w:\ 34.32\to125\to24.5$)
+### H.6 The wage-Phillips slope history ($\kappa_w:\ 34.32\to125\to24.5\to17\to34.32$)
 
 The wage-Phillips slack slope $\kappa_w$ has the most instructive lineage in the model, because each
 move corrected a *mis-application* of an estimate rather than re-estimating it.
@@ -184,8 +184,17 @@ move corrected a *mis-application* of an estimate rather than re-estimating it.
    *is* genuinely flat, $\kappa_{\pi}$ insignificant; the wage channel is steep. Only the latter had
    been muted.)
 3. **$24.5$.** When the belief-rate term structure was repaired (§H.7, Fix-C), the belief present
-   values changed and $\kappa_w$ was recalibrated to the new PVs, landing at **$\kappa_w=24.5$**
-   alongside $\alpha_{s,uip}:0.075\to0.0185$. This is the live production value.
+   values changed and $\kappa_w$ was recalibrated to the new PVs, landing at $\kappa_w=24.5$
+   alongside $\alpha_{s,uip}:0.075\to0.0185$.
+4. **$17$.** The 2026-06-30 AENA wage re-estimation ($\lambda_w=0.356$, $\gamma_w=0$) was followed by
+   a recalibration of $\kappa_w$ to 17 to preserve the then-current CPI transmission target
+   ($\approx-0.18$ pp p.a.) — an IRF-target calibration made inside an economy that still carried the
+   $e$-level ERPT seam and the near-nil Taylor activity leg.
+5. **$34.32$ (live).** The 2026-07-03 units repair (deep review C1/M2: consumer ERPT restored to its
+   estimated at-the-dock value; the Taylor unemployment leg rescaled to its intended per-pp response)
+   removed the reasons for target-chasing. The production value returned to the **estimation-anchored
+   units-correct** $\kappa_w=0.3432\times100=34.32$, and its status is plain ESTIMATED. Year-ended CPI
+   under 100bp lands at $\approx-0.11$ pp p.a. — the data's answer, inside the empirical RBA band.
 
 A slope-on-PV audit confirmed $\kappa_w$ was the *unique* live proxy mismatch: the consumption
 real-rate PV slope $\alpha_{c,r}$ has the same proxy origin but is deliberately set to 0 (the ECB
@@ -216,8 +225,8 @@ shallow; the HYBRID regime (which sums the live persistent rate forward) gives a
 retained as the IRF/scenario option.
 
 The **B1 Taylor-on-unemployment-gap swap** (merged `b540ca3`) re-pointed the policy rule's activity
-leg from the output gap to the U−NAIRU gap, in both the live rule ($\beta_u=0.644$) and the belief
-companion ($\beta_{u,belief}=0.769$), with the five PV literals and five h-vectors regenerated. All
+leg from the output gap to the U−NAIRU gap, in both the live rule ($\beta_u=64.4$ post the 2026-07-03 units rescale) and the belief
+companion ($\beta_{u,belief}=0.769$ at the time; 2.73 after the 2026-07-03 M2 rescale), with the five PV literals and five h-vectors regenerated. All
 three gates passed with **no re-tuning** of $\kappa_w$ or $\alpha_{s,uip}$. The swap left the Fix-C
 term structure intact (the HYBRID forward jumpers price the live rate, immune to the belief swap), and
 the worry that a U-responsive rule would amplify FX proved unfounded — the persistent $u^{gap}$ enters

@@ -46,7 +46,7 @@ $$\kappa^{pac}_{ib} = \frac{b_0(1-\rho_{ib})}{1-(1-b_0)\beta_{pac}\rho_{ib}} = 0
 
 **Wage Phillips.** The constrained wage equation imposes that its inflation-type coefficients sum to one,
 $$\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 1,$$
-with the slack slope $\kappa_w=24.5$ (estimated, re-scaled and applied to the present value $pv_{u\,gap}$ — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, so the wage share is stable.
+with the slack slope $\kappa_w=34.32$ (estimated, units-rescaled and applied to the present value $pv_{u\,gap}$ — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, so the wage share is stable.
 
 **Demand deflators.** Each of the eight border/domestic deflators is a two-step Engle–Granger ECM whose long-run target is a weight on FX-bearing price *levels* carried as random-walk accumulators off the gap manifold. Neutrality is two-fold: (i) the contemporaneous inflation-type coefficients in each equation sum to one, so a permanent inflation shift passes through one-for-one; and (ii) the error-correction term vanishes identically along any path on which the target level and the realised price level grow at the common trend.
 

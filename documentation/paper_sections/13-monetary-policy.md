@@ -43,7 +43,7 @@ unemployment gap, not the output gap.** The earlier drafts of this paper wrote t
 output-gap weight $\beta_i$; the live rule replaces that leg with $-\beta_u\,u^{gap}$, so a higher
 unemployment rate (relative to the NAIRU) cuts the cash rate. This is the MARTIN convention,
 matching the RBA's dual-mandate framing in which the labour-market (Okun) gap is the operational
-target. The loading $\beta_u = 0.644$ is **imposed** as the Okun-equivalent of the historical
+target. The loading $\beta_u = 64.4$ is **imposed** as the Okun-equivalent of the historical
 output-gap response, $\beta_u = \beta_i/|\text{okun}|$ with the retained legacy estimate
 $\beta_i = 0.0837$ and a calibrated Okun coefficient of $-0.13$; $\beta_i$ itself is now a
 retained-but-unused legacy parameter. Second, the rule is **heavily inertial**: $\lambda_i = 0.9576$
@@ -64,7 +64,7 @@ estimated, and is disclosed as such.
 |---|---|---|---|---|
 | $\lambda_i$ | 0.9576 | Live-rule rate persistence (smoothing) | Estimated (AU OLS; MH 0.828) | rule reconciliation |
 | $\alpha_i$ | 0.3001 | Inflation-gap response | Estimated ($\approx$ MH 0.279) | rule reconciliation |
-| $\beta_u$ | 0.644 | Unemployment-gap response | Imposed ($=\beta_i/\lvert\text{okun}\rvert=0.0837/0.13$) | B1 swap |
+| $\beta_u$ | 64.4 | Unemployment-gap response (fraction-class; = 0.644 %/q per pp $\approx$ 2.6pp annual, MARTIN-class) | Imposed ($=100\times\beta_i/\lvert\text{okun}\rvert$; x100 = the 2026-07-03 units repair -- the pre-repair 0.644 rode the percent/fraction seam at ~1/100 effective strength) | B1 swap + M2 rescale |
 | $\beta_i$ | 0.0837 | Legacy output-gap loading (declared, unused) | Estimated (legacy; MH 0.135) | — |
 | okun_coeff | $-0.13$ | Okun coefficient for $\beta_i\!\to\!\beta_u$ | Calibrated | — |
 | $\lambda_{\bar\iota}$ | 0.985 | Cash-rate anchor AR(1) | Calibrated | — |
@@ -84,7 +84,7 @@ $$
 
 with $a_{2,i}=0$ so that the second lag is off and the belief rate is a *monotone AR(1)* at
 $a_{1,i}=0.85$, responding (like the live rule, after the B1 swap) to the belief unemployment gap with
-$\beta_u^{belief}=0.769$.
+$\beta_u^{belief}=2.73$ (impact-matched: $(1-\lambda_i)\times 64.4$; larger values destabilise the backward companion -- see Table 13.2 note).
 
 The belief rate's persistence is deliberately **distinct from the live rule's**. The live rule
 persists at $\lambda_i = 0.9576$; the belief is the separate $a_{1,i}=0.85$. This dual persistence is
@@ -166,7 +166,7 @@ enters the production yield through the literal's belief states.
 | $\rho_{ustp}$ | 0.90 | US 10Y TP-gap AR(1) | Calibrated (FRED ACMTP10 unreachable) | `results_term_premium.txt` |
 | $a_{1,i}$ | 0.85 | Belief rate persistence (Fix-C, monotone AR(1)) | Calibrated (peer-consistent; was 0.1 detune) | Fix-C |
 | $a_{2,i}$ | 0.0 | Belief AR(2) reversal (off) | Calibrated-off | Fix-C |
-| $\beta_u^{belief}$ | 0.769 | Belief unemployment-gap response | Imposed ($=\beta_i^{belief}/0.13$) | B1 swap |
+| $\beta_u^{belief}$ | 2.73 | Belief unemployment-gap response | Imposed (impact-matched $(1-\lambda_i)\beta_u$; the LR-matched 9.66 and naive x100 76.9 make the belief companion explosive, max$|$eig$|$ 1.07/1.36) | M2 rescale |
 
 ### 13.4 The forward UIP present value
 

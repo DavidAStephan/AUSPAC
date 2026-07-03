@@ -160,7 +160,7 @@ $i^{gap}\!\to\!pv_{i,uip}\!\to\!s^{gap}\!\to\!\text{trade}\!\to\!\hat y\!\to\!\t
 resonance that a fully consistent belief would re-ignite. The belief policy-rate row is a
 **monotone AR(1) at $a_{1,i}=0.85$** (the "Fix-C" term-structure repair, replacing the retired
 $\lambda_i^{belief}=0.1$ "detune"), with a normalised forward-UIP loading; both the live Taylor
-rule ($\beta_u = 0.644$) and the belief Taylor rule ($\beta_u^{belief}=0.769$) respond to the
+rule ($\beta_u = 64.4$) and the belief Taylor rule ($\beta_u^{belief}=2.73$, impact-matched) respond to the
 **unemployment gap**, not the output gap. Second, the belief companion forecasts the *gap*
 targets but **omits the long-run level content the live PAC hosts error-correct toward** (the
 $I(1)$ potential-output term in the consumption target, the wealth/permanent-income legs, and
@@ -247,10 +247,10 @@ relevant chapters.
 | $\sigma_{nm}$ | 0.545 | Non-mining CES substitution elasticity ($t=12.9$) | E |
 | $\sigma_{ces}$ | 0.5366 | Aggregate CES elasticity (trend-emp leg) | E |
 | $\alpha_{nm}$ | 0.35 | Non-mining CES capital share | C |
-| $\kappa_w$ | 24.5 | Wage-Phillips slack slope (on $pv_{u\,gap}$, slope-on-PV) | E |
+| $\kappa_w$ | 34.32 | Wage-Phillips slack slope (on $pv_{u\,gap}$; OLS slope x100, units-correct) | E |
 | $a_{c,yh}$ | 0.419 | Consumption permanent-income elasticity (ECB unit-elast) | I |
 | $\kappa_{inc}$ | 1.0 | Unit MPC out of permanent-income PV | I |
-| $\beta_u$ | 0.644 | Live Taylor response to unemployment gap (belief 0.769) | C |
+| $\beta_u$ | 64.4 | Live Taylor response to unemployment gap, fraction-class (= 0.644 %/q per pp; belief 2.73 impact-matched) | C |
 | $a_{1,i}$ | 0.85 | Belief policy-rate AR(1) persistence (Fix-C) | C |
 | $\alpha_{s,uip}$ | 0.0185 | UIP / rate-differential FX strength (Fix-C) | C |
 | $\rho_s$ | 0.775 | RER-gap persistence (delivers money-neutrality) | E |

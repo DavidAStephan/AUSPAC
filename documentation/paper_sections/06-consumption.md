@@ -124,7 +124,7 @@ trend-component PAC on the I(1) target is architecturally blocked; see §3).
 
 | Symbol | AU value | wp1044 FR | t / N | Status |
 |---|---|---|---|---|
-| $b^c_0$ (ECM speed on $\hat c-\ln C$) | **0.1816** | 0.29 | t = 2.56, N = 108 | E (SE 0.071) |
+| $b^c_0$ (ECM speed on $\hat c-\ln C$) | **0.2006** | 0.29 | t = 2.92, N = 108 (re-transcribed 2026-07-03, current data chain) | E (SE 0.069) |
 | $b^c_1$ ($\Delta c$ lag) | 0.0100 | 0.17 | raw $-0.120$, t $=-1.40$ | E$\to$clamped (floor) |
 | $b^c_2$ (SR rate semi-elast.) | $-0.71$ | — | — | C |
 | $b^c_3$ (output-gap accelerator) | 0.0265 | $-1.07$ | raw 0.0098, t = 0.13 | E (AU not identified) |
@@ -165,13 +165,14 @@ $$pv^{yh}_t = (1-\beta_c)\widehat{yh}_t + \beta_c\,\mathrm{E}_t\big[pv^{yh}_{t+1
 the discounted PV of the disposable-income ratio gap (the permanent-income object, discount
 $\beta_c=0.95$). The PV in turn drives the *reporting-only* consumption trend
 $\Delta\bar c^{*}=\kappa_{inc}\Delta pv^{yh}+\ldots$ with a **unit MPC on permanent income**,
-$\kappa_{inc}=1.0$ (the FR-BDF unit-MPC theory target), plus PAYG, debt-service ($\alpha_{DSR}$)
-and deposit-income ($\alpha_{dep}$) drags. This trend accumulates into $\ln C^{*}$ and so
-reaches the *reported* level $\ln C=\ln C^{*}+\ln C^{lev}$; it does not enter the gap
-dynamics, which run entirely through $\ln C^{lev}$. The debt-service drag is right-signed but
-insignificant ($\alpha_{DSR}=-0.1006$, t $=-0.38$) and is written back verbatim; the
-$\alpha_{dep}=0.05$ deposit-interest-income leg (savers' MPC below borrowers') is new to this
-revision.
+$\kappa_{inc}=1.0$ (the FR-BDF unit-MPC theory target), plus a PAYG drag. This trend accumulates into
+$\ln C^{*}$ and so reaches the *reported* level $\ln C=\ln C^{*}+\ln C^{lev}$; it does not enter the
+gap dynamics, which run entirely through $\ln C^{lev}$. **The debt-service ($\alpha_{DSR}$) and
+deposit-income ($\alpha_{dep}$) cash-flow legs were moved out of this reporting trend and into the
+live short-run PAC $\Delta\ln C^{lev}$ on 2026-07-03** (deep-review M1), so the mortgage cash-flow
+channel now genuinely reaches GDP. The debt-service drag is right-signed but insignificant
+($\alpha_{DSR}=-0.1006$, t $=-0.38$) and is written back verbatim; the $\alpha_{dep}=0.05$
+deposit-interest-income leg (savers' MPC below borrowers') caps the borrower drain.
 
 ### 6.4 The three household income sources
 

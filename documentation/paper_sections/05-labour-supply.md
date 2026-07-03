@@ -140,8 +140,8 @@ consumption 0.82, housing investment 0.50, VA-price 0.41).
 
 | Parameter | Symbol | Estimate | t | Status | wp1044 FR |
 |---|---|---|---|---|---|
-| ECM speed on $\hat n-n^{nm}$ | $b^n_0$ | **0.4798** | 12.84 | ESTIMATED | 0.07 |
-| $\Delta n$ lag 1 | $b^n_1$ | 0.2506 | 4.41 | ESTIMATED | 0.44 |
+| ECM speed on $\hat n-n^{nm}$ | $b^n_0$ | **0.5034** | 13.80 | ESTIMATED (re-transcribed 2026-07-03, current data chain) | 0.07 |
+| $\Delta n$ lag 1 | $b^n_1$ | 0.2391 | 4.31 | ESTIMATED (re-transcribed 2026-07-03) | 0.44 |
 | $\Delta n$ lag 2 | $b^n_2$ | −0.0048 | −0.13 | ESTIMATED (insig) | 0.12 |
 | $\Delta n$ lag 3 | $b^n_3$ | 0.0201 | 0.54 | ESTIMATED (insig) | 0.12 |
 | $\Delta n$ lag 4 | $b^n_4$ | 0 | — | IMPOSED 0 (depth-3) | 0.13 |
@@ -159,12 +159,13 @@ free lags. The COVID quarters are handled with dummies in estimation but exclude
 
 ### 5.4 The wage Phillips curve
 
-Wage inflation is set by a CPI-indexed hybrid Phillips curve. It is the nominal pivot of the labour
-market: aggregate wage inflation $\pi^w$ feeds unit labour cost $\Delta\ln ulc=\pi^w-\Delta\ln Prod$
-into the VA-price Phillips and the public-wage / rent followers, and feeds the real-wage-growth gap
-$rw\_gap=\pi^w-\pi^Q-\Delta\ln Prod$ back into its own error-correction. Because Australian wages are
-near-fully CPI-indexed, this block is the main route by which a slack-driven CPI move propagates into
-and out of nominal wages:
+Wage inflation is set by a hybrid Phillips curve anchored to trend inflation. It is the nominal pivot
+of the labour market: aggregate wage inflation $\pi^w$ feeds unit labour cost
+$\Delta\ln ulc=\pi^w-\Delta\ln Prod$ into the VA-price Phillips and the public-wage / rent followers,
+and feeds the real-wage-growth gap $rw\_gap=\pi^w-\pi^Q-\Delta\ln Prod$ back into its own
+error-correction. On the national-accounts wage measure the estimated CPI-indexation weight is zero
+(see below), so the slack term $-\kappa_w\,pv_{u,gap}$ — not indexation — is the route by which labour
+market conditions move nominal wages, and through them the whole domestic price block:
 
 $$\pi^w_t = \lambda_w\,\pi^w_{t-1} + \gamma_w\,\pi^c_t - \kappa_w\,pv_{u,gap,t} + (1-\lambda_w-\gamma_w)\,\bar\pi^{au}_t + (1-\lambda_w)\,\Delta\ln Prod_t + \kappa_{spill}\,s^n_m\big[100(\Delta\ln ib^m_t-\Delta\ln k^m_t)\big] - \lambda_{rw}\,rw\_gap_{t-1} + \varepsilon^w_t. \tag{5.7}$$
 
@@ -173,7 +174,7 @@ so the equation is steady-state-consistent ($\pi^w=\bar\pi^{au}=\pi^{ss}_{au}$ o
 residual are zero). Slack enters with a leading minus on $\kappa_w$ applied to the **present value** of
 the unemployment gap, $pv_{u,gap}=(1-\beta_w)\,\tilde u_t+\beta_w\,pv_{u,gap,t+1}$ — the discounted
 expected sum of current and future gaps (forward jumper under MCE; read off the belief VAR in
-production, where its dominant loading $+0.1196\,b_{u,gap}(-1)$ makes the PV roughly a quarter of the
+production, where its dominant loading on $b_{u,gap}(-1)$ makes the PV a discounted fraction of the
 contemporaneous gap). Trend productivity passes through at weight $(1-\lambda_w)$, where
 $\Delta\ln Prod=\Delta\ln\lambda^N$ grows 1:1 with labour-augmenting technology (Harrod-neutral), and a
 backward wage-norm error-correction $-\lambda_{rw}\,rw\_gap_{t-1}$ disinflates when last quarter's real
@@ -184,47 +185,44 @@ empirically nil at the 2% mining employment share.
 
 | Parameter | Symbol | Value | t / note | Status | Source |
 |---|---|---|---|---|---|
-| Own-lag persistence | $\lambda_w$ | 0.0872 | constrained OLS | ESTIMATED | `results_wage_phillips_constrained.txt` |
-| CPI-indexation weight | $\gamma_w$ | 0.8628 | near-full indexation | ESTIMATED | as above |
-| Slack slope on $pv_{u,gap}$ | $\kappa_w$ | **24.5** | rescale of OLS slope 0.3387/pp (t=−2.96, SIG) | CALIBRATED rescale | `results_wage_phillips.txt` |
+| Own-lag persistence | $\lambda_w$ | 0.356 | constrained OLS (unconstrained value negative) | ESTIMATED (constrained) | `results_wage_phillips_constrained.txt` |
+| CPI-indexation weight | $\gamma_w$ | 0.0 | insignificant / wrong-signed on AENA → dropped | ESTIMATED (zero) | as above |
+| Slack slope on $pv_{u,gap}$ | $\kappa_w$ | **34.32** | units-correct ×100 rescale of OLS slope ≈0.34/pp (SIG) | ESTIMATED (rescaled) | `results_wage_phillips.txt` |
 | Wage-norm EC speed | $\lambda_{rw}$ | 0.03 | FR-BDF wage norm | CALIBRATED | — |
 | PV discount | $\beta_w$ | 0.98 | — | CALIBRATED | — |
-| Inflation-anchor weight | $1-\lambda_w-\gamma_w$ | 0.050 | binding ($\lambda_w+\gamma_w=0.95$) | IMPLIED | — |
-| Trend-productivity passthrough | $1-\lambda_w$ | 0.9128 | — | IMPLIED | — |
+| Inflation-anchor weight | $1-\lambda_w-\gamma_w$ | 0.644 | anchored to $\bar\pi^{au}$ | IMPLIED | — |
+| Trend-productivity passthrough | $1-\lambda_w$ | 0.644 | — | IMPLIED | — |
 | Mining wage spillover | $\kappa_{spill}$ | 0.3908 | $t=0.64$, nil at $s^n_m=0.02$ | ESTIMATED (insig) | `results_wage_spillover.txt` |
+| Shock std | $\sigma(\varepsilon_w)$ | 0.72 | AENA residual | ESTIMATED | as above |
 
-Estimated on the ABS Wage Price Index (Cat. 6345, total hourly rates of pay excluding bonuses,
-all industries, seasonally adjusted; $N=121$). The unconstrained OLS gives $\lambda_w=0.208$,
-$\gamma_w=1.459$ — a sum $1.67>1$, an over-indexed wage-price spiral that fails Blanchard–Kahn.
-Imposing $\lambda_w+\gamma_w\le 0.95$ (and non-negativity, via `quadprog`) yields the production values
-at a binding constraint, at a cost of about 0.10 in $R^2$. The dominance of $\gamma_w\approx 0.86$ is
-institutional: Australia's Fair Work Commission annual wage review anchors a substantial fraction of
-award-rate and enterprise-agreement floor wages to the CPI, with flow-on to non-award bargaining — the
-near-full CPI passthrough is the institutional analogue of the FR-BDF SMIC equation (which AU-PAC does
-not separately model). The post-2015 RBA literature on Australian wage dynamics is consistent with a
-significant, positive structural Phillips slope (Cassidy and Doyle 2018; Bishop and Cassidy 2017).
+**Data (re-pointed 2026-06-30).** The wage concept is **AENA per employee** — average earnings on the
+national-accounts basis, compensation of employees (ABS 5206 A2302915V) divided by employment — a wage
+*rate* consistent with the model's ULC and income identities ($N=126$, 1993–2024, constrained OLS).
+Two alternatives were tried and rejected: total COE (a wage *bill* — conflates rates with heads) and
+the Wage Price Index (produced negative out-of-sample forecasts through the 2022–24 episode; the WPI's
+fixed-weight construction also sits outside the national accounts, so a WPI-based $\pi^w$ breaks the
+$ulc$ identity the VA-price block consumes). On AENA the unconstrained own-lag is negative and the CPI
+term is insignificant and wrong-signed, so the production equation imposes non-negativity
+(`quadprog`): $\lambda_w=0.356$ at the constraint boundary and $\gamma_w=0$. **The earlier draft's
+"near-fully CPI-indexed Australian wages" narrative — estimated on the retired WPI construction — is
+retracted**: on the national-accounts wage rate there is no estimable CPI indexation, and nominal wages
+are anchored to trend inflation $\bar\pi^{au}$ plus productivity, with slack carrying the cyclical
+response. That reading is consistent with the flat-WPI/anchored-expectations era after 2013 and with
+the RBA evidence of a positive but modest structural slope (Cassidy and Doyle 2018; Bishop and Cassidy
+2017); the Fair Work indexation story applies to award floors, a minority of the AENA aggregate.
 
-**The $\kappa_w$ provenance (the value moved three times; the live value is 24.5).** The underlying
-empirical object is the OLS slack slope $0.3387$ per pp of unemployment ($t=-2.96$, **significant**,
-$R^2=0.77$). The live coefficient applies to the *fraction-class* PV term $pv_{u,gap}$, not to the
-percentage-point contemporaneous gap, so a scale conversion is required. (i) An early value
-$\kappa_w=34.32$ took the OLS slope $\times100$ ("fraction = 100 pp, Okun $\approx$ 1:1"). (ii) That
-still **muted** the slope $\approx 3.6\times$, because OLS was fit on the *contemporaneous* gap but the
-live equation applies $\kappa_w$ to $pv_{u,gap}$, a discounted mean $\approx 0.275\times$ the
-contemporaneous gap; FR-BDF (wp736:2611–15) estimates the slope ON the PV, giving the consistent value
-$0.343/0.275\approx 125$. (iii) When the belief-rate regime moved to the Fix-C peer-consistent backward
-belief at $\rho=0.85$ (§ the financial block), the belief $pv_{u,gap}$ grew $\approx 5.1\times$, so
-$\kappa_w$ was rescaled $125\to\mathbf{24.5}$ to keep the *realised* wage-Phillips transmission
-unchanged. So $\kappa_w=24.5$ is best classified as a **calibrated rescale of a significant estimated
-slope**, chosen jointly with the live belief regime to reproduce the AU OLS transmission.
-
-This matters for a claim the old draft made and which we now retract. The earlier "flattest CPI of all
-peers, deliberate" property was an **artifact** of the slope-PV muting, not a genuine feature: applying
-the contemporaneous-gap slope to the discounted PV under-weighted slack by $\approx 3.6\times$. With the
-slope-on-PV correction in place, production CPI runs about $-0.30\,\%/\text{q}$ annualised under
-monetary tightening (peer-mid, in line with ECB-(RE)BASE and MARTIN), not the earlier near-flat
-$\approx-0.10$. The lesson — never impose a stylised "flat Phillips" fact against a significant
-estimate — now applies to the $34.32$ muting too, not just to an even earlier $0.34$ misspecification.
+**The $\kappa_w$ provenance (now settled at the estimation-anchored value).** The underlying empirical
+object is the OLS slack slope $\approx 0.34$ per percentage point of unemployment (significant). The
+live coefficient multiplies the *fraction-class* $pv_{u,gap}$ (0.01 = 1pp), so the units-correct live
+value is $0.3432\times 100=\mathbf{34.32}$. The value moved repeatedly in earlier drafts (34.32 → 125 →
+24.5 → 17) — each move a rescale or IRF-target calibration made *inside* an economy that carried two
+units defects elsewhere (consumer exchange-rate pass-through running at $\sim$1/100 of its estimate via
+the $e$-level seam, and a policy-rule activity leg $\sim$1/100 of its intent; §13, §9.5). With those
+seams repaired (2026-07-03), the estimated slope is used directly: no target-chasing multiplier
+remains, and the equation's status is honestly ESTIMATED. Under the repaired economy this delivers a
+year-ended CPI trough of about $-0.11$ pp per 100bp tightening in the production regime — inside the
+empirical RBA band ($-0.1$ to $-0.25$), in the lower half of it, which we regard as the genuine
+data-driven answer rather than a stylised "flat Phillips" imposition.
 
 ### 5.5 The trend-employment growth aggregate
 
@@ -346,7 +344,7 @@ through a separate term. FR-BDF itself has an exogenous labour-force trend with 
 participation; AU adds the cyclical $lfp^{gap}$ / $h^{gap}$ leaves on top.
 
 We close with the honest limitations. The PAC, the wage-Phillips indexation weights, and the sector
-employment elasticities are estimated and significant. The slack slope $\kappa_w=24.5$ is a calibrated
+employment elasticities are estimated and significant. The slack slope $\kappa_w=34.32$ is an estimated (units-rescaled)
 rescale of a significant estimate, defensible but regime-dependent. The four slow-moving trend
 states — NAIRU, participation, hours persistences and their innovation variances — are calibrated
 against RBA/Treasury and HP-trend anchors and flagged for a data-backed ABS-6202 refresh; they are the

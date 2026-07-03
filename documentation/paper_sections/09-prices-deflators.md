@@ -132,8 +132,8 @@ P-F RER speed from a two-step Engle–Granger ($T=223$, 1970Q2–2025Q4):
 
 | Coefficient | Value | t | N | Status | Source |
 |---|---|---|---|---|---|
-| $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2580 | 4.55 | 108 | estimated | `results_va_price.txt` |
-| $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3039 | 3.30 | 108 | estimated | `results_va_price.txt` |
+| $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2577 | 4.55 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
+| $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3037 | 3.30 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.71 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
 | $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3543 | — | — | estimated ($\sigma_{nm}=0.545$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
 | $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1908 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
@@ -158,7 +158,7 @@ data cannot sharply separate the long-run weight, so $a$ is FR-BDF-shaped while 
 load-bearing object is the strongly significant **speed** $\theta_{rer}=0.0067$. The
 genuine VA-price slope to slack is therefore the cost-push, not a Phillips term — and the
 old "flattest CPI of all peers, a deliberate property" framing has been retired (it was a
-wage-slope-on-PV muting artifact, since corrected in the wage block, $\kappa_w=24.5$).
+wage-slope-on-PV muting artifact, since corrected in the wage block, $\kappa_w=34.32$).
 
 ### 9.4 The composite GDP deflator, the Divisia $\pi^Q$, and the domestic concept $\pi^{Q,dom}$
 

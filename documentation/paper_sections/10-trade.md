@@ -88,8 +88,8 @@ imposed at their FR-BDF wp1044 theory values or calibrated.
 
 | Coef. | Value | t-stat | N | Status | Source |
 |---|---|---|---|---|---|
-| $b^x_0$ (ECM speed) | 0.3632 | −4.38 | 121 | **Estimated** ($R^2=0.20$, SA OLS) | `results_exports.txt` |
-| $b^x_1$ (persistence, AR1) | 0.0923 | 0.97 (insig) | 121 | **Estimated** (SA-fix from 0.8673 on Trend) | `results_exports.txt` |
+| $b^x_0$ (ECM speed) | 0.3749 | −4.38 | 121 | **Estimated** ($R^2=0.20$, SA OLS; re-transcribed 2026-07-03) | `results_exports.txt` |
+| $b^x_1$ (persistence, AR1) | 0.0979 | 0.97 (insig) | 121 | **Estimated** (SA-fix from 0.8673 on Trend; re-transcribed 2026-07-03) | `results_exports.txt` |
 | $b^x_2$ (SR world demand) | 0.0220 | insig | 121 | **Estimated** | model |
 | $b^x_3$ (SR competitiveness) | **+0.10** | — | — | **Imposed-theory** (wp1044; AU OLS −7.31 wrong-signed/insig — the sign fix) | model |
 | $\beta_x$ (LR demand elast.) | 1.00 | — | — | **Imposed-theory** (unit; AU OLS $\approx$0 insig) | model |
@@ -220,7 +220,7 @@ momentum. The trade-volume block collapses to a second-order difference equation
 with complex roots of modulus $\sqrt{b_1}$, and an eigenvalue decomposition confirmed a
 dominant ~11-quarter mode loading almost entirely on the trade-level states, invariant to every
 PAC lever and moving only with $b_1$. Re-estimating on the **Seasonally-Adjusted** columns
-collapses the AR terms to $b^x_1=0.0923$ ($t=0.97$) and $b^{ne}_1=0.095$, so $\sqrt{b_1}$ places
+collapses the AR terms to $b^x_1=0.0979$ ($t=0.97$) and $b^{ne}_1=0.095$, so $\sqrt{b_1}$ places
 the roots well inside the unit circle and the oscillation vanishes with no stability constraint.
 The durable lesson — recorded in the methodology appendix — is to read ABS spreadsheets by the
 "Series Type" metadata row, never by hardcoded column index, since Original / Seasonally

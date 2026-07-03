@@ -123,7 +123,7 @@ Supporting these are the open-economy closure against a single US foreign bloc w
 Chinese world-demand signal in the commodity block (§11), the financial block — term structure,
 a "Fix-C" monotone-AR(1) belief rate ($a_{1,i}=0.85$) that repairs a previously near-dead long
 yield, a blended-WACC and an NFC leverage accelerator (§15) — a Taylor rule that leans on the
-**unemployment gap** ($\beta_u=0.644$) rather than the output gap, and a native nominal-$P\cdot Q$
+**unemployment gap** ($\beta_u=64.4$ on the fraction-class gap = 0.644 %/q per pp) rather than the output gap, and a native nominal-$P\cdot Q$
 overlay reconciling the production and expenditure measures of GDP (§16).
 
 ### 1.2 Headline results
@@ -197,17 +197,31 @@ PAC-rejection study; and a methodology-evolution appendix consolidating the patc
 ### 1.4 A note on lineage and superseded numbers
 
 This is a ground-up rewrite, and several headline numbers from earlier drafts are now stale and
-should not be cited from those sources. The model dimensions move from the old 373 / 80 / 553 to
-**389 / 90 / 632**; the monetary output-gap trough deepens from the old $-0.329\%$ (real GDP
-$-0.324\%$) to **$-0.371\%$** (real GDP $-0.394\%$), the consequence of the consumption
-restructure, the un-muting of the wage-Phillips slope ($\kappa_w$ corrected from a muted $34.32$
-to the slope-on-PV value $24.5$), and the re-pinned FX block ($\alpha_{s,uip}=0.0185$). The
-"flattest CPI of all peers, deliberate" property was a slope-on-present-value muting artifact,
-now corrected; the $\lambda_i^{belief}=0.1$ belief "detune" is retired in favour of the Fix-C
-monotone AR(1); the Taylor rule now leans on the unemployment gap, not the output gap; the
-consumption permanent-income elasticity is the unit $0.419$, not $0.10$; the government
-multiplier is $+0.392\%$, not $+1.49\%$; and the consumer pass-through is $0.143$, not $0.151$.
-Every number in this paper is re-pinned from a single fresh compile of the production model and
-traces to the ground-truth manifest; where an earlier draft's claim conflicts with the live
-model, the live value governs and the supersession is stated in the methodology-evolution
-appendix.
+should not be cited from those sources. The Taylor rule leans on the unemployment gap, not the output
+gap; the "flattest CPI of all peers, deliberate" property was a muting artifact, now corrected; the
+$\lambda_i^{belief}=0.1$ belief "detune" is retired in favour of the Fix-C monotone AR(1); the
+consumption permanent-income elasticity is the unit $0.419$, not $0.10$; the government multiplier is
+$\approx+0.39\%$, not $+1.49\%$. Where an earlier draft's claim conflicts with the live model, the
+live value governs and the supersession is stated in the methodology-evolution appendix.
+
+> **Revision note (2026-07-03, deep-review fix set).** A pre-release audit found and repaired a set
+> of percent-vs-fraction units seams and inert wirings; the production model changed accordingly and
+> this draft's parameter tables are updated, while **section-level IRF figures quoted in prose are
+> being re-pinned from a fresh compile and may lag by one revision**. The fix set: (i) the nominal-FX
+> level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
+> exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
+> and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
+> $\bar s/100$ (a $+10\%$ permanent ToT shock is now a permanent $+0.66\%$ real-GDP boom with real
+> exports $+6.1\%$, where the pre-fix model showed a spurious $-3.5\%$ recession); (ii) the Taylor
+> unemployment leg is rescaled to its intended per-pp strength ($\beta_u=64.4$ fraction-class
+> $=0.644$ %/q per pp, with the belief rule impact-matched at $\beta_u^{belief}=2.73$ — larger belief
+> responses destabilise the backward companion); (iii) the external block ($tb$, NIIP) is on one
+> pp-of-GDP class; (iv) the DSR/deposit cash-flow legs moved into the LIVE consumption PAC; (v) the
+> consumption PAC is growth-neutral (the $+22\%$ permanent overshoot under permanent supply shifts is
+> removed); (vi) $\kappa_w$ returned to the estimation-anchored $34.32$ and $\alpha_{s,\pi}$ was
+> re-damped to $0.01$ under the corrected pass-through; (vii) the five core PAC/trade speeds are
+> re-transcribed to the current reproducible data chain (`data/check_estimation_vintage.m` verifies
+> all nine tracked coefficients EXACT, with the historical vintage pinned for provenance). Post-fix
+> production monetary IRF (100bp): output gap trough $\approx-0.33\%$, year-ended CPI trough
+> $\approx-0.11$ pp; HYBRID $-0.40\%$; full-MCE $-0.39\%$ with a now-live inflation response
+> ($-0.034$ %/q peak, previously $\approx 0$). All three regime gates pass.

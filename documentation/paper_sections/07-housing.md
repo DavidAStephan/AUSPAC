@@ -166,8 +166,8 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 | Target persistence | $\rho_{ih,aux}$ | 0.699 | — | — | estimated (90% CI [0.60,0.80]) | spec |
 | Income leg (unit elastic) | $a_{ih,y}$ | 0.3010 | — | — | imposed-theory ($=1-\rho$) | spec |
 | Real-rate pair | $a_{ih,i}=-a_{ih,\pi}$ | −0.3132 | — | — | estimated | spec |
-| ECM speed | $b^{ih}_0$ | 0.3165 | 4.15 | 70 | estimated (SA-data) | `results_housing_inv.txt` |
-| $\Delta\ln I^H$ lag | $b^{ih}_1$ | 0.0684 | 0.55 | 70 | estimated (insig.) | `results_housing_inv.txt` |
+| ECM speed | $b^{ih}_0$ | 0.2974 | 3.88 | 70 | estimated (SA-data; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
+| $\Delta\ln I^H$ lag | $b^{ih}_1$ | 0.0609 | 0.49 | 70 | estimated (insig.; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
 | $\Delta\ln I^H$ lag-2 | $b^{ih}_2$ | 0 | — | — | imposed-0 (not identified) | spec |
 | Output-gap accelerator | $b^{ih}_3$ | 0.2179 | 0.70 | 70 | estimated (insig.) | `results_housing_inv.txt` |
 | Tobin-Q price-to-cost | $b^{ih}_{ph}$ | 0.0778 | 0.62 | 113 | estimated (joint w/ $c_{eg}$) | `results_housing_tobinq.txt` |
@@ -178,7 +178,7 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 Table 7.3: Housing-investment target and short-run PAC coefficients.
 
 The 2026-06-22 re-estimation onto seasonally adjusted ABS dwelling-investment volumes lowered the ECM
-speed from $b^{ih}_0=0.60$ to **0.3165** and re-signed the accelerator from $-0.07$ to $+0.22$ (still
+speed from $b^{ih}_0=0.60$ to **0.2974** (0.3165 pre the 2026-07-03 re-transcription) and re-signed the accelerator from $-0.07$ to $+0.22$ (still
 insignificant). The faster-ECM pattern relative to wp1044 ($b^{ih}_0=0.12$) is common across AU blocks;
 the AU OLS values are written back verbatim under the model's OLS-over-calibration rule, safely here
 because the housing E-SAT belief-vector is invariant to the $b^{ih}_0/b^{ih}_1$ change so the projection
@@ -270,9 +270,9 @@ The net-equity term $-\kappa_{debt}\,d2y^{gap}$ with $\kappa_{debt}=0.3$ (calibr
 housing value) is new: debt-financed booms raise net wealth less, and a debt overhang reduces it. The
 external NFA leg stays off ($\kappa_{nfa}=0$, reversion-unsafe and AU-rejected; the faithful ECB-MC
 external channel is the indirect property-income route). The two live routes by which the housing/credit
-block reaches GDP are then through consumption: the DSR/deposit cash-flow into the consumption trend
-target,
-$\Delta\ln c^{*,bar}\supset\alpha_{DSR}\,\Delta DSR^{gap}/100+\alpha_{dep}\,\Delta dep\_inc^{gap}/100$,
+block reaches GDP are then through consumption: the DSR/deposit cash-flow **into the live short-run
+consumption PAC** (moved from the reporting trend on 2026-07-03, deep-review M1),
+$\Delta\ln C^{lev}\supset\alpha_{DSR}\,\Delta DSR^{gap}/100+\alpha_{dep}\,\Delta dep\_inc^{gap}/100$,
 and the net-wealth gap into the long-run consumption target $c\_hat$ via the housing-wealth MPC
 $a_{c,w}=0.05$ (effective long-run $\approx$ 0.12; weakly identified, RBA wealth-MPC anchor).
 

@@ -60,7 +60,7 @@ permanent supply trends.
 
 | Shock | Std | Class | Description | Status |
 |-------|-----|-------|-------------|--------|
-| $\varepsilon_w$ | 0.1397 | pct | Wage-Phillips residual (AU WPI) | OLS |
+| $\varepsilon_w$ | 0.72 | pct | Wage-Phillips residual (AENA per employee) | OLS |
 | $\varepsilon_c$ | 0.018362 | frac | Consumption PAC residual | OLS |
 | $\varepsilon_{pQ\_nm}$ | 0.6975 | pct | Non-mining VA-price (cost-push) shock | OLS |
 | $\varepsilon_{ib\_nm}$ | 0.027211 | frac | Non-mining business-investment residual | OLS |

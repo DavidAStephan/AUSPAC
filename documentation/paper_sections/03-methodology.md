@@ -88,9 +88,9 @@ present value of expected short rates, and a belief rate that reverses (an AR(2)
 $a_{2,i}\neq0$) kills the long rate. A peer-consistent monotone AR at $\rho<1$ preserves a
 working term structure while still being detuned below the live RBA persistence
 ($\lambda_i=0.9576$). Second, the belief Taylor rule responds to the **unemployment gap**
-($-\beta^{belief}_u\,b^{u}$, with $\beta^{belief}_u=0.769$), matching MARTIN practice,
+($-\beta^{belief}_u\,b^{u}$, with $\beta^{belief}_u=2.73$, impact-matched to the live rule), matching MARTIN practice,
 not the output gap of earlier drafts; the legacy output-gap coefficient $\beta_i^{belief}$ is
-retired-but-declared. The same swap holds for the live policy rule ($\beta_u=0.644$).
+retired-but-declared. The same swap holds for the live policy rule ($\beta_u=64.4$).
 
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
@@ -337,7 +337,7 @@ imposed; `results_wage_phillips_constrained.txt`). But the slope is *applied* to
 value $pv_{u,gap}$, which is roughly $0.275\times$ the contemporaneous gap, so estimating the
 slope on the contemporaneous gap and applying it to the PV muted the channel ~3.6×.
 Re-estimating the slope *on* $pv_{u,gap}$ (as FR-BDF does) un-mutes it; the production value
-is **$\kappa_w=24.5$** after the slope-on-PV correction was routed through the Fix-C rebuild.
+is **$\kappa_w=34.32$** — the estimated OLS slope in fraction-class units, used directly after the 2026-07-03 units repair (earlier 125/24.5/17 vintages were rescales inside the mis-scaled economy).
 The earlier "flattest-CPI-of-all-peers" property was therefore a slope-PV *muting artefact*,
 not a property; with the corrected slope, production CPI is peer-mid, not the flat outlier.
 (The CPI-direct slack channel is, separately and genuinely, flat: $\kappa_\pi$ is

@@ -94,7 +94,7 @@ $i^{gap}\!\to\! pv\!\to\! s^{gap}\!\to\!\text{trade}\!\to\!\hat y\!\to\!\text{Ta
 resonance that would otherwise destabilise an un-insulated pure VAR. Within the companion, the belief
 policy-rate row is a **monotone AR(1) at $a_{1,i}=0.85$** (the Fix-C re-specification; the old
 $\lambda_i^{belief}=0.1$ "detune" is retired and its parameter declared-but-unused) and responds to the
-**unemployment gap** ($\beta_{u}^{belief}=0.769$, the B1 swap), and the belief Phillips uses a *frozen*
+**unemployment gap** ($\beta_{u}^{belief}=2.73$, B1 swap + 2026-07-03 M2 rescale), and the belief Phillips uses a *frozen*
 coefficient vintage (`*_belief`) matching the h-vector minting vintage, deliberately distinct from the
 live CPI block.
 
@@ -169,7 +169,7 @@ route used to add several blocks without re-opening the belief layer.
 To be explicit about provenance: the **discount factors** ($\beta_c$, $\beta_w$, $\kappa_{10}$,
 $\beta_{uip}$, $\beta_{pac}=0.98$) are calibrated; the **belief-companion coefficients** are a mix of
 single-equation OLS estimates (e.g. $\lambda_q=0.6959$, $\alpha_i=0.3001$, $\rho_{qm}=0.6352$) and
-calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=0.769$, the GVA combination weights); and the
+calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=2.73$, the GVA combination weights); and the
 **h-vectors / VAR-branch PV literals are machine-generated** from those inputs — not estimated, not
 hand-set. AUSPAC's companion is single-equation OLS / calibrated, *not* the ECB-MC / FR-BDF
 system-Bayesian (Normal-inverse-Wishart SUR) estimate, and the dual $\lambda_i$ (live $0.9576$ vs
