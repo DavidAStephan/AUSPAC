@@ -68,29 +68,39 @@ pi_w_v  = gv('pi_w');  [~,wq]=max(abs(pi_w_v));  pi_w_peak  = pi_w_v(wq);
 % moves yhat_au ~1.4%). The blow-up at economic scale: 1pp govt -> yhat_au +72.9% (legacy). MAGNITUDE is
 % the binding signal (gaps revert at max|eig(T)|=1.0); reversion kept as a secondary stationarity guard.
 % Gap-target set ONLY (never the I(1) levels ln_x_level/ln_m_level/ln_wdr/nfa_gdp). Stage 1 ships OFF.
-NONMON = str2double(getenv('NONMON')); if isnan(NONMON), NONMON = 0; end
+% T9 (2026-07-04 industry-PAC audit): non-monetary coverage now ON BY DEFAULT -- the monetary-only
+% gate was exactly the blind spot the VAR-dl variant fell into (demand/fiscal/commodity blow-ups
+% passed the gate). Set NONMON=0 to opt out (legacy bit-identical mode).
+NONMON = str2double(getenv('NONMON')); if isnan(NONMON), NONMON = 1; end
 nonmon_ok = true; nm_lines = {};                     % vacuously PASS when OFF -> bit-identical
 if NONMON
     Hn = 400; frev = 0.10;
     yhat_band = 2.0; sgap_band = 6.0;                % ECONOMIC gap-target peak bands (S2.0)
     gap_targets = {'yhat_au','s_gap'};
     % {shock, label, economic target size}
-    nm_shocks = {'eps_g',0.01;  'eps_pcom',10.0;  'eps_q',0.01;  'eps_q_us',0.01;  'eps_wdr',0.01};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
+    % col 3 = gap-target override (empty = default {yhat_au, s_gap}).
+    % T9 2026-07-04: + PERMANENT ToT, yhat_au ONLY -- real neutrality is the load-bearing check. s_gap is
+    % EXCLUDED for this shock by DOCUMENTED DESIGN SEAM (verified pre-existing vs 52597c2): the FEER leg
+    % -alpha_s_nfa*nfa_gdp holds a PERMANENT s_gap (~+0.68%/pp permanent pcom; NIIP settles ~-0.76pp/pp on
+    % the foreign-owner outflow) -- permanent FX content riding the stationary gap instead of s_bar.
+    % Candidate future fix: route the FEER response through the s_bar trend. GDP stays exactly real-neutral.
+    nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{'yhat_au'}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
     for k = 1:size(nm_shocks,1)
         jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
         if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
         Yk = zeros(n,Hn); Yk(:,1) = R(:,jk)*tgt; for t=2:Hn, Yk(:,t)=T*Yk(:,t-1); end   % ECONOMIC impulse
-        for g = 1:numel(gap_targets)
-            row = find(strcmp(M_.endo_names, gap_targets{g}),1);
+        gts = gap_targets; if size(nm_shocks,2) >= 3 && ~isempty(nm_shocks{k,3}), gts = nm_shocks{k,3}; end
+        for g = 1:numel(gts)
+            row = find(strcmp(M_.endo_names, gts{g}),1);
             if isempty(row), continue; end
-            band = sgap_band; if strcmp(gap_targets{g},'yhat_au'), band = yhat_band; end
+            band = sgap_band; if strcmp(gts{g},'yhat_au'), band = yhat_band; end
             s = Yk(row,:)*100; [pk,pq] = max(abs(s)); endv = s(end);
             mag_ok = pk < band;
             revert = (pk < 1e-9) || (abs(endv) < frev*pk);
             ok = mag_ok && revert;
             nonmon_ok = nonmon_ok && ok;
             nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d', ...
-                nm_shocks{k,1}, tgt, gap_targets{g}, s(pq), pq, endv, band, mag_ok, revert);
+                nm_shocks{k,1}, tgt, gts{g}, s(pq), pq, endv, band, mag_ok, revert);
         end
     end
 end

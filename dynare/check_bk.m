@@ -88,7 +88,19 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 disc = [0.92 0.97 0.95 0.98];   % beta_uip, kappa_10, beta_c, beta_w defaults
 try, pn = M_.param_names; pv_ = M_.params; gp = @(s,d) local_getp(pn,pv_,s,d); disc = [gp('beta_uip',0.92) gp('kappa_10',0.97) gp('beta_c',0.95) gp('beta_w',0.98)]; catch, end
 eig_band = max(1./disc)*(1+1e-3);
-if ~isempty(strfind(flags,'REGIME=1')), eig_band = 3.0; end   % full-MCE PAC jumpers; n_exp==nfwd remains the real determinacy test.
+if ~isempty(strfind(flags,'REGIME=1'))
+    % T9 (2026-07-04 industry-PAC audit): the 3.0 catch-all band was an admission, not a bound. The
+    % full-MCE explosive roots are the PAC jumper roots 1/(beta_pac*(1-b0_k)) (binding = employment,
+    % 1/(0.98*(1-0.5034)) = 2.0548; observed 2.0582) -- DERIVE the band from the declared speeds so a
+    % legitimate re-estimation moves it and any root BEYOND the analytic PAC set (a genuine new hot
+    % root) FAILS. 2e-3 headroom covers the observed numeric excess over the analytic root.
+    try
+        b0s = [gp('b0_c',0.20) gp('b0_n',0.50) gp('b0_pQ',0.26) gp('b0_ib',0.10) gp('b0_ih',0.30) gp('b0_ibm',0.13)];
+        eig_band = max(1./(gp('beta_pac',0.98)*(1-b0s))) * (1 + 2e-3);
+    catch
+        eig_band = 2.06;   % fallback = current analytic employment root + headroom
+    end
+end
 eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the full-MCE PAC jumper)
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
 % NOMINAL-block plausibility bounds (peer-grounded): the deepest peer CPI response is ~0.45 pp p.a.
