@@ -930,6 +930,7 @@ parameters
 	b_ECM_pm_ne
 	b_sr_pm
 	beta0_pm_e
+	beta_fp
 	b_ECM_pm_e
 	b_sr_pm_e
 	w_px_va
@@ -1538,7 +1539,8 @@ rho_pm_e   = 0.10;      // less persistent (energy prices move fast)
 alpha_pm_e = 0.05;      // small VA-price passthrough (energy is a global price)
 beta_pm_e_com = 0.80;   // RETIRED (replaced by b_sr_pm_e); kept declared
 // energy import two-step ECM onto oil-in-AUD. p_oil_aud_level = world-USD oil + e_level (FX).
-beta0_pm_e  = 0.80;     // oil-in-AUD weight in energy import LR target (oil-dominated)
+beta0_pm_e  = 0.80;     // fuel-in-AUD weight in energy import LR target (oil-dominated). S3 2026-07-04: target reads p_fuel_aud_level
+beta_fp     = 0.9253;   // S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1)
 b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level) = dln_pcom + d(e_level)
 b_ECM_pm_e  = 0.10;     // ECM speed (+target-level; energy adjusts fast)
 rho_lh = 0.7996;   // mortgage-rate smoothing (blended-anchor form)
@@ -1612,6 +1614,7 @@ varexo
 	eps_n_nm
 	eps_pc
 	eps_pcom
+	eps_pfuel
 	eps_cn
 	eps_q_m
 	eps_ib_m
@@ -1735,7 +1738,7 @@ var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_n
 // property), every ECM gap stays SS=0 => bit-identical. (LEVELS_MIGRATION_EXECUTION_PLAN_2026-06-18.md)
 // B1: driftless commodity/FX leaves (dln_pcom/pi_Q_m/pi_Q_dw=0 at SS) — a 0-growth detrend is a no-op.
 log_trend_var(log_growth_factor = 0) LT_RW;
-var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_Qm_level p_Qdw_level;
+var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_fuel_usd_level p_fuel_aud_level p_Qm_level p_Qdw_level;
 // All nominal deflators + the VA-price keystone + composites + ECM targets trend at the single anchor pi_ss_au
 // (LT_P). Bit-identical: +pi_ss_au offset on each accumulator, self-EC/momentum routed through the de-drifted
 // companions, and piQ/piQ_dom subtract the constant trend -- all cancel in the detrended dynamics.
@@ -2508,6 +2511,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='p_oil_aud_level']
 	p_oil_aud_level =  p_oil_usd_level + e_level;
 
+	// S3 FUEL SPLIT (2026-07-04 ECB-MC alignment Stage 4, comparison doc P5): the single commodity index was
+	// BOTH the export price and the energy-IMPORT price -- an iron-ore boom mechanically raised AU's imported
+	// fuel deflator 1:1. p_fuel is the import-side price: beta_fp pass-through of the commodity index
+	// (ESTIMATED 0.9253, t=6.1, ABS 6457 ITPI imports SITC-3 series 6013004, 1982Q3-2026Q1; gate G4,
+	// estimate_ecbmc_alignment_stage1) + an IDIOSYNCRATIC fuel shock eps_pfuel (resid std 11.42 %/q; refinery
+	// margins, crude-vs-bulk composition). The export side (p_X_star_level) keeps p_oil_aud_level = the full
+	// commodity index. FX leg in the estimation insignificant (b_fx t=-1.5) -> AUD conversion stays + e_level.
+	[blockname='',name='p_fuel_usd_level']
+	p_fuel_usd_level =  p_fuel_usd_level(-1) + beta_fp*(dln_pcom + eps_tot_perm) + eps_pfuel;
+
+	[blockname='',name='p_fuel_aud_level']
+	p_fuel_aud_level =  p_fuel_usd_level + e_level;
+
 	[blockname='',name='dln_y_star']
 	// aggregate potential growth = VA-weighted sum of the sector potentials.
 	dln_y_star =  w_qn_m * dln_y_star_m + w_qn_nm * dln_y_star_nm + w_qn_nmk * dln_y_star_nmk + w_qn_dw * dln_y_star_dw + w_qn_ag * dln_y_star_ag;   // SS=g_y => aggregate trend preserved
@@ -2883,13 +2899,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Energy import deflator: two-step ECM onto oil-in-AUD.
 	[blockname='',name='p_M_e_star_level']
-	p_M_e_star_level = pQ_level_nm + beta0_pm_e * (p_oil_aud_level - pQ_level_nm_cyc);   // = beta0_pm_e*p_oil_aud + (1-beta0_pm_e)*pQ_level_nm (trends pi_ss_au)
+	p_M_e_star_level = pQ_level_nm + beta0_pm_e * (p_fuel_aud_level - pQ_level_nm_cyc);   // = beta0_pm_e*p_fuel_aud + (1-beta0_pm_e)*pQ_level_nm (trends pi_ss_au). S3 2026-07-04: p_oil_aud -> p_fuel_aud
 
 	[blockname='',name='p_M_e_level']
 	p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au;   // +pi_ss_au trending offset
 
 	[blockname='',name='pi_m_e']
-	pi_m_e = rho_pm_e * pi_m_e(-1) + alpha_pm_e * piQ + (1 - rho_pm_e - alpha_pm_e) * pibar_au + b_sr_pm_e * (p_oil_aud_level - p_oil_aud_level(-1)) + b_ECM_pm_e * (p_M_e_star_level(-1) - p_M_e_level(-1)) + eps_pm_e;
+	pi_m_e = rho_pm_e * pi_m_e(-1) + alpha_pm_e * piQ + (1 - rho_pm_e - alpha_pm_e) * pibar_au + b_sr_pm_e * (p_fuel_aud_level - p_fuel_aud_level(-1)) + b_ECM_pm_e * (p_M_e_star_level(-1) - p_M_e_level(-1)) + eps_pm_e;   // S3 2026-07-04: SR + LR legs re-pointed p_oil_aud -> p_fuel_aud (import-side fuel price)
 
 	// Composite import deflator (backward compat + GDP deflator identity)
 	[blockname='',name='pi_m']
@@ -3639,6 +3655,8 @@ steady_state_model;
     pcm_aud_level   = 0;
     p_oil_usd_level = 0;
     p_oil_aud_level = 0;
+    p_fuel_usd_level = 0;
+    p_fuel_aud_level = 0;
 
     // HICP reporting block — all components at SS = pi_ss_au (identity-preserving)
     pi_au_food     = pi_ss_au;
@@ -4030,6 +4048,7 @@ shocks;
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert)
     var eps_e_perm;     stderr 1.0;       // permanent nominal FX level innovation. UNITS FIX (2026-07-03): e_level is PERCENT class (all consumers percent) -> std 1.0 = the 1% intended by the old "0.01 fraction" label
+    var eps_pfuel;      stderr 11.4180;   // S3: IDIOSYNCRATIC fuel-import price shock (percent; 6457 MPI SITC-3 residual std vs beta_fp*pcom -- refinery margins/composition). Reaches ONLY the energy-import deflator chain (w_m_e=0.05).
     var eps_tot_perm;   stderr 0.05;      // PERMANENT commodity-price TREND innovation (drives pcom_bar). std 0.05 (was 0.50 placeholder): a permanent ToT shift is RARE/small; the high commodity persistence is carried by the SLOW transitory reversion (lambda_pcom), not a large permanent shock. The bigger std over-injected I(1) variance into the real channels -> inflated the simulated moments (check_moments). Drives mining/fiscal/income (I(1), correct) + nominal deflators.
 end;
 
