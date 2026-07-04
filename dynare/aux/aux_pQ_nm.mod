@@ -43,7 +43,7 @@ parameters
     lambda_pi       kappa_pi
     lambda_q_us     lambda_pi_us    kappa_pi_us
     lambda_ibar     lambda_pibar    lambda_pibar_us
-    rho_u_gap       okun_coeff
+    rho_u_gap       okun_coeff      w_okun_nm       w_okun_nmk      w_okun_m
     alpha_pc        beta_pc_m       gamma_oil
     i_ss            pi_ss_au        pi_ss_us
     rho_pQ_aux      a_pQ_y          a_pQ_i          a_pQ_pi         a_pQ_u          a_pQ_w
@@ -85,6 +85,9 @@ beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
 gamma_oil       =  0.0239;      // ESAT-BVAR 2026-07-03 (was 0.03; missed the first sync pass -- variant spacing)
 rho_u_gap       =  0.9123;   // ESAT-BVAR 2026-07-03
 okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
+w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0.006637;   // F2 (2026-07-04 industry-PAC audit): EMPLOYMENT-relevance Okun weights, share_n x LR emp-elasticity,
+                                                                          // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
+                                                                          // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
 // Auxiliary regression for piQ_hat (Phase W posteriors, locked in production)
 rho_pQ_aux      =  0.334;
@@ -182,7 +185,7 @@ model;
     pi_au_gap = lambda_pi*pi_au_gap(-1) + kappa_pi*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + alpha_pc*(piQ(-1) - pibar_au(-1)) + beta_pc_m*(pi_m(-1) - pibar_au(-1)) + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_okun_m*q_m_gap + w_okun_nm*yhat_nm + w_okun_nmk*yhat_nmk_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;

@@ -58,6 +58,79 @@ else
     fail{end+1} = sprintf('gamma_oil divergence lost: live=%g belief=%g (belief should be 0.0240 -- ESAT-BVAR 2026-07-03 -- live 0.0)', g_live, g_bel);
 end
 
+% ---------- TIER 1a2: belief gap-combination WEIGHTS == aux companion vintage ----------
+% (2026-07-04 industry-PAC audit F4: the b_pi_au_gap/b_u_gap combinations must carry the
+%  h-generating companion's 4-way weights. Ag has no belief state, so live (w_qn_nm+w_qn_ag)
+%  must equal the PRE-CARVE aux w_qn_nm, and the 4-way mass must sum to 1.)
+wpairs = {'w_qn_m','w_qn_nmk','w_qn_dw'};
+w_au = struct(); w_ax = struct();
+for i = 1:numel(wpairs)
+    w_au.(wpairs{i}) = num(mod_au,  ['\<' wpairs{i} '\>\s*=\s*([-\d.eE]+)']);
+    w_ax.(wpairs{i}) = num(mod_aux, ['\<' wpairs{i} '\>\s*=\s*([-\d.eE]+)']);
+end
+w_au_nm = num(mod_au, '\<w_qn_nm\>\s*=\s*([-\d.eE]+)');
+w_au_ag = num(mod_au, '\<w_qn_ag\>\s*=\s*([-\d.eE]+)');
+w_ax_nm = num(mod_aux,'\<w_qn_nm\>\s*=\s*([-\d.eE]+)');
+if any(structfun(@isempty, w_au)) || any(structfun(@isempty, w_ax)) || isempty(w_au_nm) || isempty(w_au_ag) || isempty(w_ax_nm)
+    fail{end+1} = 'PARSE FAIL: belief-combination weights (w_qn_*)';
+else
+    for i = 1:numel(wpairs)
+        if abs(w_au.(wpairs{i}) - w_ax.(wpairs{i})) < 1e-12
+            ok{end+1} = sprintf('belief weight synced: %s=%g', wpairs{i}, w_au.(wpairs{i}));
+        else
+            fail{end+1} = sprintf('BELIEF-WEIGHT DESYNC: %s au_pac=%g vs aux=%g', wpairs{i}, w_au.(wpairs{i}), w_ax.(wpairs{i}));
+        end
+    end
+    if abs((w_au_nm + w_au_ag) - w_ax_nm) < 1e-12
+        ok{end+1} = sprintf('market leg folds ag correctly: (w_qn_nm+w_qn_ag)=%g == aux w_qn_nm=%g', w_au_nm+w_au_ag, w_ax_nm);
+    else
+        fail{end+1} = sprintf('BELIEF-WEIGHT DESYNC: (w_qn_nm+w_qn_ag)=%g != aux w_qn_nm=%g (companion minted pre-ag-carve)', w_au_nm+w_au_ag, w_ax_nm);
+    end
+    mass = w_au.w_qn_m + (w_au_nm + w_au_ag) + w_au.w_qn_nmk + w_au.w_qn_dw;
+    if abs(mass - 1) < 1e-12
+        ok{end+1} = sprintf('belief 4-way weight mass = %g (sums to 1)', mass);
+    else
+        fail{end+1} = sprintf('belief 4-way weight mass = %g != 1', mass);
+    end
+    % b_pi_au_gap (VA-weighted Phillips slack) must literally use the folded market leg
+    L = regexp(mod_au, 'name=''b_pi_au_gap''\][^;]*b_pi_au_gap\s*=([^;]*);', 'tokens', 'once');
+    if isempty(L)
+        fail{end+1} = 'PARSE FAIL: b_pi_au_gap law not found';
+    elseif ~isempty(regexp(L{1}, 'w_qn_nm\s*\+\s*w_qn_ag', 'once'))
+        ok{end+1} = 'b_pi_au_gap law uses the folded (w_qn_nm + w_qn_ag) market leg';
+    else
+        fail{end+1} = 'b_pi_au_gap law does NOT fold w_qn_ag into the market leg (weight mass < 1)';
+    end
+    % b_u_gap (F2 2026-07-04): EMPLOYMENT-relevance weights w_okun_* -- sync values vs aux, mass = 1
+    okw = {'w_okun_nm','w_okun_nmk','w_okun_m'};
+    okmass = 0; okparse = true;
+    for i = 1:numel(okw)
+        a = num(mod_au,  ['\<' okw{i} '\>\s*=\s*([-\d.eE]+)']);
+        b = num(mod_aux, ['\<' okw{i} '\>\s*=\s*([-\d.eE]+)']);
+        if isempty(a)||isempty(b)
+            fail{end+1} = ['PARSE FAIL: ' okw{i}]; okparse = false;
+        elseif abs(a-b) < 1e-12
+            ok{end+1} = sprintf('okun weight synced: %s=%g', okw{i}, a);
+            okmass = okmass + a;
+        else
+            fail{end+1} = sprintf('OKUN-WEIGHT DESYNC: %s au_pac=%g vs aux=%g', okw{i}, a, b);
+        end
+    end
+    if okparse && abs(okmass - 1) < 1e-6
+        ok{end+1} = sprintf('employment-Okun weight mass = %g (sums to 1)', okmass);
+    elseif okparse
+        fail{end+1} = sprintf('employment-Okun weight mass = %g != 1', okmass);
+    end
+    L = regexp(mod_au, 'name=''b_u_gap''\][^;]*b_u_gap\s*=([^;]*);', 'tokens', 'once');
+    if isempty(L)
+        fail{end+1} = 'PARSE FAIL: b_u_gap law not found';
+    elseif ~isempty(regexp(L{1}, 'w_okun_nm', 'once')) && isempty(regexp(L{1}, 'w_qn_dw', 'once'))
+        ok{end+1} = 'b_u_gap law uses w_okun_* employment weights (no dwellings leg)';
+    else
+        fail{end+1} = 'b_u_gap law not on w_okun_* employment weights (or dwellings leg present)';
+    end
+end
+
 % ---------- TIER 1b: alpha_i_us/beta_i_us hardcode == au_pac.mod policy block ----------
 for nm = {'alpha_i_us','beta_i_us'}
     a = num(mod_au,  ['\<' nm{1} '\>\s*=\s*([-\d.eE]+)']);

@@ -27,6 +27,8 @@ fprintf('    Expend C+Ib+Ih+G+X-M = %.4f+%.4f+%.4f+%.4f+%.4f-%.4f = %.6f  (want 
         P('w_c'),P('w_ib'),P('w_ih'),P('w_g'),P('w_x'),P('w_m'), exp_w);
 mclose = P('w_c')*P('m_c')+P('w_ib')*P('m_ib')+P('w_ih')*P('m_ih')+P('w_gc')*P('m_g')+P('w_gi')*P('m_ib')+P('w_x')*P('m_x');   % Stage 2: govt split = w_gc*m_g (consumption) + w_gi*m_ib (investment)
 fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want close; Stage-2 govt-inv carve raises it ~+0.012 vs ag-carve -0.003 -- m_ib>m_g, immaterial via theta_dem)\n', mclose, P('w_qn_nm'));
+nmkclose = P('w_c')*P('n_c')+P('w_ib')*P('n_ib')+P('w_ih')*P('n_ih')+P('w_gc')*P('w_nm_g')+P('w_gi')*P('n_ib')+P('w_x')*P('n_x');   % T1 (2026-07-04 industry-PAC audit): non-market demand closure, mirror of the market line
+fprintf('    Non-mkt-VA closure sum(w_i*n_i) = %.6f   vs w_qn_nmk = %.6f   (want close; -0.0131 wedge documented, decays via theta_dem_nmk)\n', nmkclose, P('w_qn_nmk'));
 
 % --- stochastic simulation (fixed seed) ---
 rng(12345); H = 6000; burn = 1000;

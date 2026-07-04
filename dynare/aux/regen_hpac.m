@@ -9,4 +9,4 @@ for i = 1:numel(mods)
     fprintf('\n=== regenerating %s ===\n', mods{i});
     eval(['dynare ' mods{i} '.mod nograph']);
 end
-fprintf('\nall 5 aux generators regenerated.\n');
+fprintf('\nall 6 aux generators regenerated.\n');

@@ -27,9 +27,11 @@ function patch_hpac(varargin)
     HERE = fileparts(mfilename('fullpath'));
     MOD  = fullfile(fileparts(HERE), 'au_pac.mod');
 
+    % 2026-07-04 (industry-PAC audit T2): pac_ib_m added -- the mining h-vector was hand-maintained
+    % outside this guard (regen_hpac runs its aux but the splice was manual; silent-drift hazard).
     blocks_aux = {'aux_consumption', 'aux_housing_inv', 'aux_employment_nm', ...
-                  'aux_business_inv_nm', 'aux_pQ_nm'};
-    blocks_pac = {'pac_c', 'pac_ih', 'pac_n_nm', 'pac_ib_nm', 'pac_pQ_nm'};
+                  'aux_business_inv_nm', 'aux_pQ_nm', 'aux_business_inv_m'};
+    blocks_pac = {'pac_c', 'pac_ih', 'pac_n_nm', 'pac_ib_nm', 'pac_pQ_nm', 'pac_ib_m'};
 
     % Matches "h_pac_<name> = <value>;" with value chars [-+0-9.eE].
     ASSIGN = '^(h_pac_\w+)\s*=\s*([-+0-9.eE]+);';

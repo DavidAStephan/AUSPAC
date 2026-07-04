@@ -33,7 +33,7 @@ parameters
     lambda_pi       kappa_pi
     lambda_q_us     lambda_pi_us    kappa_pi_us
     lambda_ibar     lambda_pibar    lambda_pibar_us
-    rho_u_gap       okun_coeff
+    rho_u_gap       okun_coeff      phi_fo      w_okun_nm       w_okun_nmk      w_okun_m
     alpha_pc        beta_pc_m       gamma_oil
     i_ss            pi_ss_au        pi_ss_us
     rho_piQ         rho_pm          rho_pcom
@@ -68,6 +68,10 @@ alpha_pc        =  0.0010;   // ESAT-BVAR 2026-07-03
 beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
 rho_u_gap       =  0.9123;   // ESAT-BVAR 2026-07-03
 okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
+phi_fo          = 0.70;        // foreign-ownership share of mining (F9; must match au_pac.mod)
+w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0.006637;   // F2 (2026-07-04 industry-PAC audit): EMPLOYMENT-relevance Okun weights, share_n x LR emp-elasticity,
+                                                                          // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
+                                                                          // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
 // Aux regression coefficients (L2 / Phase B posterior — already in production)
 // dl MIGRATION (Phase 4 §2.3, 2026-06-06): ECB-BASE structural consumption target (ECB-MC DE_HH_OCOR /
@@ -165,7 +169,7 @@ model;
               + gamma_oil*dln_pcom(-1) + eps_pi;
 
     [name = 'var_u_gap']
-    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
+    u_gap = rho_u_gap*u_gap(-1) + okun_coeff*(w_okun_m*q_m_gap + w_okun_nm*yhat_nm + w_okun_nmk*yhat_nmk_gap) + eps_u_gap;   // ESAT-BVAR: contemp combination (triangular A0)
 
     [name = 'var_yhat_us']
     yhat_us = lambda_q_us*yhat_us(-1) + eps_q_us;
@@ -201,7 +205,8 @@ model;
     yh_ratio_hat = rho_yh_aux*yh_ratio_hat(-1) + a_yh_y*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_yh_u*u_gap(-1) + eps_var_yh;
 
     [name = 'var_c']
-    c_hat = rho_c_aux*c_hat(-1) + a_c_y*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_c_i*i_gap(-1) + a_c_pi*pi_au_gap(-1) + a_c_u*u_gap(-1) + a_c_yh*yh_ratio_hat(-1) + a_c_PAYG*tau_PAYG_gap(-1) + eps_var_c;
+    // F9 2026-07-04: mining income leg nets the foreign-owned share (1-phi_fo) -- mirrors live c_hat capacity netting
+    c_hat = rho_c_aux*c_hat(-1) + a_c_y*((1-phi_fo)*w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_c_i*i_gap(-1) + a_c_pi*pi_au_gap(-1) + a_c_u*u_gap(-1) + a_c_yh*yh_ratio_hat(-1) + a_c_PAYG*tau_PAYG_gap(-1) + eps_var_c;
 
     [name = 'eq_dln_c_pac']
     diff(ln_c_level) = b0_c*(c_hat(-1) - ln_c_level(-1))
