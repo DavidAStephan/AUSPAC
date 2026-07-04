@@ -3064,7 +3064,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='tau_G']
 	// Transfers: automatic stabiliser (-0.05*yhat_au) + debt-stabilising rule +kappa_debt*(w_G(-1)-w_G_ss).
-	// Negative feedback (debt rising lowers tau_G -> b_G rises -> w_G recovers); lagged. Reporting-only (feeds nothing live).
+	// Negative feedback (debt rising lowers tau_G -> b_G rises -> w_G recovers); lagged.
+	// S9 COMMENT FIX (2026-07-04): NO LONGER reporting-only -- tau_G feeds b_G -> w_G -> cp_gap -> i_10y
+	// (live since the W5 sovereign-premium wiring; strengthened by F7 rev_res_gap and the F7b units fix).
 	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au + kappa_debt_fiscal * (w_G(-1) - w_G_ss);
 
 	[blockname='',name='b_F']

@@ -25,3 +25,11 @@ Status updated 2026-06-22 after a reconstruction pass: where a derived product c
 
 ## Note
 None of the above are confirmed data ERRORS (unlike the fixed TX-F1 import wrong-series+Trend bug and the HGI-01 saving-denominator bug). They are reproducibility/provenance items: one is now fully closed (deflators), the rest have identified sources with the residual blocker documented.
+
+## Estimation caveat: trade elasticities and missing penetration trends (S11, 2026-07-04)
+ECB-MC's trade-volume ECMs carry deterministic TREND_AUX terms (import-penetration/globalisation
+trends); AUSPAC imposes beta_x = beta_m_ne = 1 with constant drifts (g_x, g_m) instead —
+BGP-consistent in simulation, but over history import penetration grew faster than absorption.
+**Any future re-estimation of beta_x/beta_m_* on LEVELS data must include a deterministic trend
+term, or the elasticity estimates will be biased upward** (they will absorb the penetration trend).
+Source: research/ECBMC_COMPARISON_GAPS_VS_LEVELS_2026-07-04.md item T4/S11.
