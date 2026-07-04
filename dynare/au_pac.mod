@@ -412,6 +412,7 @@ parameters
 	w_k_m
 	eta_xm
 	w_x_res
+	w_x_ag
 	b_xres
 	omega_m_imp
 	w_ib_m
@@ -1424,6 +1425,7 @@ alpha_nm    = 0.35;     // non-mining-market CES capital share
 w_k_m       = 0.247;    // mining share of MARKET capital (stock)
 eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity (reporting-only)
 w_x_res     = 0.513;    // resource (mining) share of total exports by gross value
+w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrated 0; insig)
 omega_m_imp = 0.174;    // import content of mining capex
 w_ib_m      = 0.21;     // mining share of business investment FLOW (distinct from stock share w_k_m=0.247)
@@ -2814,11 +2816,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// doctrine that resource volumes are RER-inelastic (b_xres = 0, price-taker capacity exports), the IMPLIED
 	// non-resource elasticity is gamma_x/(1-w_x_res) ~ 0.82 -- inside the literature band. The C1 note below
 	// ("resources NOT hit by s_bar") describes the DECOMPOSITION allocation, not this total-basis equation.
-	// F8 DEFERRED (same audit): an agriculture slice (w_x_ag*ln_Q_ag, drought->exports) belongs here, but
-	// re-splitting the weights changes the target's TREND arithmetic (beta_x*g_world vs g_y legs) and needs a
-	// beta_x/g_x re-pin pass -- C1-class trending-closure risk, not a drive-by edit. Until then farm shocks hit
-	// GDP via VA but not export volumes (absorbed by sd_gap; disclosed).
-	ln_x_eq =  (1 - w_x_res) * beta_x * ln_wdr + w_x_res * ln_QN_m + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap. UNITS FIX (2026-07-03, deep-review C1): s_bar is PERCENT-class (inherits pcom_bar; theta_rer_com is a log-log elasticity) while this target and s_gap are FRACTION-class logs -> s_bar/100. Pre-fix a +10% permanent ToT hit the target as a 107% RER move (exports -40%). The permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
+	// F8 LANDED (2026-07-04 Stage 5): + w_x_ag*ln_Q_ag agriculture slice -- drought/harvest shocks now reach
+	// export volumes (previously absorbed by sd_gap). The trend re-split is SAFE under the maintained equal-trend
+	// imposition: ALL legs trend at g_y exactly (g_world = g_x = g_qm = g_y and ln_Q_ag trends at g_y), so any
+	// convex weights leave the target's drift at g_y; the feared beta_x/g_x re-pin is vacuous until the
+	// equal-trend assumption itself is relaxed (T10). w_x_ag = 0.10 = rural share of total exports (ABS 5368
+	// ballpark; vintage-check on re-estimation).
+	// S2-EXPORTS DEFERRED: re-pointing gamma_x at OWN trade-deflator relative prices needs a NON-RESOURCE export
+	// deflator -- p_X_level is 68% commodity (w_px_va=0.32) and is the WRONG competitiveness object for the
+	// non-resource half. RER form retained for exports; the import side IS re-pointed (see ln_m_ne_eq).
+	ln_x_eq =  (1 - w_x_res - w_x_ag) * beta_x * ln_wdr + w_x_res * ln_QN_m + w_x_ag * ln_Q_ag + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap. UNITS FIX (2026-07-03, deep-review C1): s_bar is PERCENT-class (inherits pcom_bar; theta_rer_com is a log-log elasticity) while this target and s_gap are FRACTION-class logs -> s_bar/100. Pre-fix a +10% permanent ToT hit the target as a 107% RER move (exports -40%). The permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2859,7 +2866,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import LR target
 	[blockname='',name='ln_m_ne_eq']
-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap);   // RER = trend + gap; s_bar/100 = percent->fraction bridge (UNITS FIX 2026-07-03, see ln_x_eq). Permanent appreciation (s_bar<0, gamma_m_ne<0) permanently RAISES non-energy import demand (Dutch disease). I(1) level target only.
+	// S2-IMPORTS (2026-07-04 Stage 5, comparison doc T2): competitiveness leg re-pointed from the raw RER to the
+	// MODEL'S OWN import-deflator relative price (p_M_ne_level - p_C_level)/100 -- the ECB-MC OMTR form. Import
+	// volumes now respond to import-PRICE shocks (expenditure switching) and FX reaches volumes through the
+	// ESTIMATED deflator pass-through (b_ECM_pm_ne / b_sr) instead of instantaneously. The permanent Dutch-disease
+	// channel survives: s_bar -> e_level -> pcm_aud -> p_M_ne ECM -> relative price (with realistic lags). Both
+	// deflators trend at pi_ss_au -> the difference is stationary SS=0 (trend-safe by construction; no re-pin).
+	// /100 = percent->fraction bridge (M4 pattern); gamma_m_ne = -0.40 magnitude retained (calibrated).
+	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * ((p_M_ne_level - p_C_level)/100);   // I(1) level target; relative-price form (was s_bar/100 + s_gap)
 
 	// Non-energy import ECM gap
 	[blockname='',name='m_ne_gap']
@@ -2879,7 +2893,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Energy import LR target
 	[blockname='',name='ln_m_e_eq']
-	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar/100 + s_gap);   // RER = trend + gap; s_bar/100 = percent->fraction bridge (UNITS FIX 2026-07-03, see ln_x_eq). Permanent appreciation raises energy import demand. I(1) level target only.
+	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * ((p_M_e_level - p_C_level)/100);   // S2-IMPORTS (2026-07-04): relative-price form, mirror of ln_m_ne_eq (was s_bar/100 + s_gap); fuel-volume switching on the relative fuel price (p_fuel chain), gamma_m_e = -0.19 retained
 
 	// Energy import ECM gap
 	[blockname='',name='m_e_gap']
