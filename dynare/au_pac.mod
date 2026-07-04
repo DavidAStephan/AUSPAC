@@ -305,6 +305,7 @@ var
 	pv_yh
 	rKB_hat
 	rw_gap
+	ln_rw_level
 	lev_nfc_gap
 	s_BBB
 	s_COE
@@ -755,6 +756,8 @@ parameters
 	rho_h
 	alpha_h_y
 	lambda_rw
+	lambda_rw_lvl
+	a_n_rw
 	rho_food
 	prod_pub
 	alpha_tau
@@ -1187,7 +1190,21 @@ rho_lfp = 0.85;       // participation-rate gap persistence
 alpha_lfp_u = -0.15;  // discouraged-worker feedback (u_gap up -> participation down)
 rho_h = 0.70;         // hours-per-worker gap persistence
 alpha_h_y = 0.50;     // labour-hoarding accelerator (yhat_au up -> hours up)
-lambda_rw = 0.03;     // wage-norm EC: rw_gap(-1) dampens pi_w (dis-inflationary)
+lambda_rw = 0.03;     // wage-norm EC: rw_gap(-1) dampens pi_w (dis-inflationary). FLOW leg (growth-gap) -- kept alongside the H1 LEVEL leg below.
+// H1 (2026-07-04 ECB-MC alignment Stage 2): LABOUR-SHARE LEVEL ANCHOR. Pre-fix the real-wage LEVEL relative to
+// productivity was I(1) (rw_gap is a flow; no wage-level object existed) -- a permanent wage or markup shock moved
+// the labour share forever, where ECB-MC pins the wage level to a productivity x price target (C_CER_TAR).
+// ln_rw_level cumulates rw_gap (percent-class, SS=0); pi_w error-corrects to it at lambda_rw_lvl.
+// ESTIMATION (estimate_ecbmc_alignment_stage1, gate G1 BORDERLINE): AU labour share ADF -2.36 (1993+, 10% crit
+// -2.58), EC speed 0.111 (half-life 5.9q). Evidence borderline -> landed SMALL at 0.03 (~1/4 of the point
+// estimate, same size as the flow leg); promote toward 0.111 if the cointegration firms up in future vintages.
+// One EC suffices to anchor the single I(1) labour-share wedge; the symmetric pQ-side ULC-level leg is DEFERRED
+// (would touch the central VA-price PAC/companion for the same wedge -- see the comparison doc P1).
+lambda_rw_lvl = 0.03;
+// S4 (same audit): real-wage LEVEL dents labour DEMAND (the ECB-MC -0.015*G_C_CER analog in OLNN). Estimated
+// gate G3 PASS: dlnN on lshare(-1) = -0.062 (t=-3.03); in the AR-target-law convention the LR dent is
+// a_n_rw/(1-rho_n_aux), so a_n_rw = (1-rho_n_aux)*(-0.062) = -0.0159 (LR dent -0.062; ~ECB's static -0.015).
+a_n_rw = -0.0159;
 rho_food  = 0.40;     // food CPI own-lag (inertia)
 prod_pub  = 0.0;      // public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load lagged yhat_au
@@ -1949,7 +1966,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// h_pac_n_nm was minted under -- without it the PV forecasts target growth the live target never delivers
 	// (PAC contract broken) and REGIME=1 employment cyclicality collapses. yhat_nm is mean-zero, so neither the
 	// population nor the TFP trend leak recurs (both drove LEVEL terms, not the gap leg).
-	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+eps_var_n;
+	// S4 (2026-07-04): +a_n_rw real-wage-LEVEL dent (percent->fraction /100 bridge; estimated gate G3). ln_rw_level
+	// is not a companion state -> documented belief seam (small leg, c_hat precedent); aux var_n unchanged.
+	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+(ln_rw_level(-1)/100)*a_n_rw+eps_var_n;
 
 	// === non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
 	// own levels wired into the aggregate composites; belief = yhat_nm + q_m_gap (frozen h-vectors)
@@ -2548,7 +2567,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pi_w']
 	// wage Phillips. kappa_spill = aggregate mining build-phase wage spillover (~0).
-	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) + eps_w;   // NAIRU-IN-LABOUR-SUPPLY (2026-06-24): removed the +kappa_w*(u_star_gap/100) NAIRU leg. It converted the population-relative u_gap into the NAIRU-relative gap (u-u*); now that the NAIRU is in ln_N_star (so u_gap=-ln_n_level IS already u-u*), the slack -kappa_w*pv_u_gap is correct and the separate leg is redundant -> it had injected a PERMANENT inflation wedge (pi_au_gap -0.0069) that fed the real WACC uc_k -> rKB_hat (x60) -> capital over-deepening. Bit-identical ex-eps_ustar (u_star_gap=0). -lambda_rw*rw_gap(-1) wage-norm EC (predetermined, 0 at SS)
+	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1) + eps_w;   // NAIRU-IN-LABOUR-SUPPLY (2026-06-24): removed the +kappa_w*(u_star_gap/100) NAIRU leg. It converted the population-relative u_gap into the NAIRU-relative gap (u-u*); now that the NAIRU is in ln_N_star (so u_gap=-ln_n_level IS already u-u*), the slack -kappa_w*pv_u_gap is correct and the separate leg is redundant -> it had injected a PERMANENT inflation wedge (pi_au_gap -0.0069) that fed the real WACC uc_k -> rKB_hat (x60) -> capital over-deepening. Bit-identical ex-eps_ustar (u_star_gap=0). -lambda_rw*rw_gap(-1) wage-norm EC (predetermined, 0 at SS)
 
 	[blockname='',name='dln_n_star_bar']
 	// EMPLOYMENT-TREND FIX (2026-06-23): natural/trend employment = labour SUPPLY (population trend), NOT the
@@ -3016,6 +3035,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (piQ_dom trends at pi_ss_au like piQ). Same ex-mining doctrine as uc_k/CPI.
 	rw_gap =  pi_w - piQ_dom - dln_prod;
 
+	[blockname='',name='ln_rw_level']
+	// H1 (2026-07-04): cumulated real-product-wage level relative to productivity = the model's labour-share
+	// deviation (percent-class, SS=0). Backward accumulator, BK-safe in all regimes. Anchored by the
+	// -lambda_rw_lvl leg in pi_w (and dents labour demand via a_n_rw in n_hat) -> STATIONARY, closing the
+	// I(1)-labour-share defect. NOT a belief-companion state (documented seam, c_hat wealth/income-leg
+	// precedent :~1846); promote to a companion state (E4 pattern) if lambda_rw_lvl is ever raised to the
+	// estimated 0.111.
+	ln_rw_level = ln_rw_level(-1) + rw_gap;
+
 	[blockname='',name='i_lh']
 	// Mortgage rate: BLENDED anchor — omega_lh on the CASH rate (variable-rate repricing) + (1-omega_lh) on the 10y.
 	i_lh =  rho_lh * i_lh(-1) + (1 - rho_lh) * (omega_lh * i_au + (1 - omega_lh) * i_10y + spread_lh) + eps_lh;
@@ -3402,7 +3430,8 @@ steady_state_model;
     // GDP identity
     yhat_dom       = 0;       // zero at SS (all components zero)
 
-    rw_gap         = 0;                            // pi_w - piQ - dln_prod = 0
+    rw_gap         = 0;                            // pi_w - piQ_dom - dln_prod = 0
+    ln_rw_level    = 0;                            // cumulated rw_gap (labour-share deviation) = 0 at SS
     iad            = 0;                            // all dln_j = 0 => iad = 0
     i_lh           = i_ss + (1 - omega_lh) * tp_ss + spread_lh;     // bank lending rate at SS (blended anchor)
     dln_ph         = 0;                            // zero real housing price growth at SS
