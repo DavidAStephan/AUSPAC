@@ -12,7 +12,7 @@ Polynomial-Adjustment-Cost (PAC) short-run dynamics and an explicit expectations
 It is built as a pure gap / de-drift system — every variable is either a stationary deviation
 that is zero at steady state or a trending $I(1)$ level with a de-trended companion — so
 growth- and money-neutrality follow by construction ($\lambda_{hyst}=0$). The model contains
-**394 endogenous variables, 91 exogenous shocks and 648 parameters**, and is estimated
+**398 endogenous variables, 91 exogenous shocks and 663 parameters**, and is estimated
 equation-by-equation on Australian quarterly data, with long-run coefficients imposed from
 theory and adjustment speeds and short-run dynamics estimated; parameters are calibrated only
 where the data cannot identify them, and each case is disclosed. Three expectation regimes are
@@ -78,7 +78,7 @@ imposed, and what is calibrated, together with where cointegration is borderline
 channel is empirically weak.
 
 The result is a fully gated three-regime model: a pure gap/deviation system with no numerical
-steady-state solve, carrying **394 endogenous variables, 91 exogenous shocks and 648
+steady-state solve, carrying **398 endogenous variables, 91 exogenous shocks and 663
 parameters** (46 Dynare auxiliaries). The production regime is purely backward
 ($\max|\mathrm{eig}(T)|=1.0$); the two forward regimes are Blanchard–Kahn determinate and
 gate-passing on Dynare 7.0-arm64 / MATLAB R2026a. The remainder of this introduction sets out
@@ -449,9 +449,9 @@ investment belief, so the simplification is within the reference family.
 
 ### 2.5 Dimensions and stability
 
-The compiled model has **394 endogenous variables** (348 declared plus 46 Dynare auxiliaries,
+The compiled model has **398 endogenous variables** (351 declared plus 47 Dynare auxiliaries,
 13 differences and 33 lags of order $\ge 2$), **91 exogenous shocks** (84 with an explicit
-standard error; 7 silent belief-VAR innovation slots), and **648 parameters**. The previous
+standard error; 7 silent belief-VAR innovation slots), and **663 parameters**. The previous
 draft's figures (373 / 80 / 553) are superseded throughout; the growth reflects the industry
 split, the wealth/income consumption arc, the housing credit/transaction block, the
 demand-determined non-market rebuild, the four-margin labour-supply objects, agriculture, the
@@ -581,13 +581,17 @@ shadow states breaks that loop while leaving the agents' forecasts internally co
 frozen PAC $h$-vectors, the $b_*$ laws and the companion are all minted from the same
 vintage).
 
-The companion carries ten shadow states (REGIME=0): the four cyclical **sector** gaps —
+The companion carries twelve shadow states (REGIME=0): the four cyclical **sector** gaps —
 non-mining-market $b^{\hat y,nm}$, mining utilisation $b^{q,m}$, non-market (public)
 $b^{\hat y,nmk}$, dwellings $b^{\hat y,dw}$ — plus the policy-rate gap $b^{i}$ (and its
 inert second-lag slot $b^{i,lag}$), the AU inflation gap $b^{\pi}$, the unemployment gap
 $b^{u}$, the US output gap $b^{\hat y,us}$, and — since the 2026-07-03 E4 extension — the
 fiscal-demand gap $b^{g}$ (driven by the *shared* live fiscal shock $\varepsilon_g$, so fiscal
-news updates beliefs). The five-way value-added partition is
+news updates beliefs) and — since the 2026-07-04 F5 extension — the FX gap $b^{s}$ (with its lag
+slot $b^{s,lag}$; driven by the *shared* live FX shock $\varepsilon_s$, transmitting through an
+import-price ERPT leg impact-matched to the live at-the-dock pass-through $b^{sr}_{pm}=0.5494$,
+so FX news updates import-price and hence domestic-price expectations; the PV literals reference
+the *insulated* $b^{s}$ shadow, preserving the anti-resonance insulation). The five-way value-added partition is
 completed by agriculture, which is near-acyclical and enters the *realised* GDP identity
 directly rather than carrying its own belief state. The aggregate output gap re-enters as a
 non-companion linear-combination alias,
@@ -1376,7 +1380,7 @@ I(1) export/import level targets and nominal FX — never the stationary $s^{gap
 equation (the reverted attempt to route it through $s^{gap}$ blew up the moments). A permanent
 terms-of-trade shock is therefore exactly neutral on the output *gap* — the GDP *level* carries the
 permanent mining-capacity boom (+0.72% per +10%) — and shows up as a permanent RER shift ($\bar s<0$
-plus the FEER-stabiliser wedge in $s^{gap}$, $\approx+0.68\%$ per pp; §10.3); the Dutch disease is a
+plus a *transitional* FEER wedge in $s^{gap}$ (peak $\approx+1.9\%$ per 10%, reverting — the permanent component is netted by $nfa\_bar$; §10.3); the Dutch disease is a
 relative-price phenomenon, not an output loss.
 
 **Mining investment — forward PAC.** Mining capex error-corrects to a quasi-rent cash-flow
@@ -1786,9 +1790,9 @@ $\Delta\ln Prod=\Delta\ln\lambda^N$ grows 1:1 with labour-augmenting technology 
 backward wage-norm error-correction $-\lambda_{rw}\,rw\_gap_{t-1}$ disinflates when last quarter's real
 wage outran productivity. Since 2026-07-04 the flow norm is complemented by a **wage-LEVEL
 anchor**: the cumulated labour-share deviation $\ln rw^{lvl}_t=\ln rw^{lvl}_{t-1}+rw\_gap_t$
-(percent-class, SS $=0$) error-corrects into $\pi^w$ at $\lambda_{rw,lvl}=0.03$. This closes a
+(percent-class, SS $=0$) error-corrects into $\pi^w$ at $\lambda_{rw,lvl}=0.055$ (landed 0.03 on the borderline plain ADF, promoted same day: DF-GLS on 1993+ clears 10% ($-1.89$ vs $-1.62$) and a Perron known-break test *rejects* the mining-boom-break explanation, so the pre-registered rule promotes to half the 1993+ point estimate $0.111/2$). This closes a
 previously undisclosed I(1) in the labour share — a permanent wage shock's labour-share effect
-now fully reverts (peak $+1.08\%$, half-life $\approx$18q; it was permanent). The speed is
+now fully reverts (peak $+0.96\%$, half-life 11q at the promoted $\lambda_{rw,lvl}=0.055$; it was permanent). The speed is
 deliberately gated-small: the AU labour share is only borderline stationary (ADF $-2.36$
 against the 10% critical value $-2.58$), with an estimated EC speed of $0.111$ to be promoted
 to if the cointegration firms up. The mining build-phase spillover is included for completeness but is
@@ -1802,7 +1806,7 @@ empirically nil at the 2% mining employment share.
 | CPI-indexation weight | $\gamma_w$ | 0.0 | insignificant / wrong-signed on AENA → dropped | ESTIMATED (zero) | as above |
 | Slack slope on $pv_{u,gap}$ | $\kappa_w$ | **351.7** | slope-on-$u$ 34.32 (OLS ≈0.34/pp ×100, SIG) / PV scale $\lambda=0.0976$ | ESTIMATED (rescaled) | `results_wage_phillips.txt` |
 | Wage-norm EC speed (flow) | $\lambda_{rw}$ | 0.03 | FR-BDF wage norm | CALIBRATED | — |
-| Wage-LEVEL anchor speed | $\lambda_{rw,lvl}$ | 0.03 | labour-share EC; estimated speed 0.111, landed small (ADF $-2.36$ borderline) | CALIBRATED (gated-small, 2026-07-04) | `estimate_ecbmc_alignment_stage1.m` |
+| Wage-LEVEL anchor speed | $\lambda_{rw,lvl}$ | 0.055 | labour-share EC; estimated speed 0.111, half-promoted (DF-GLS 1993+ passes 10%; break rejected) | CALIBRATED (promotion-ruled, 2026-07-04) | `estimate_lshare_break.m` |
 | PV discount | $\beta_w$ | 0.98 | — | CALIBRATED | — |
 | Inflation-anchor weight | $1-\lambda_w-\gamma_w$ | 0.644 | anchored to $\bar\pi^{au}$ | IMPLIED | — |
 | Trend-productivity passthrough | $1-\lambda_w$ | 0.644 | — | IMPLIED | — |
@@ -3380,7 +3384,7 @@ permanent-ToT shock $\varepsilon^{tot}_{perm}$ closes the loop on the Dutch-dise
 the output *gap* is exactly neutral ($\hat y^{au}\to0.0000$) while the GDP *level* carries the
 permanent mining-capacity boom (+0.72% per +10% permanent ToT at Q400), and the RER carries a
 **permanent** shift — the Dutch-disease trend $\bar s<0$ plus, in the stationary gap, the
-FEER-stabiliser wedge ($s^{gap}$ settles at $\approx+0.68\%$ per pp; the disclosed seam of
+transitional FEER wedge ($s^{gap}$ peaks $\approx+1.9\%$ per 10% and reverts — the closed seam of
 §10.3) — the resource boom shows up as a durable relative-price/RER shift, not an
 output loss. The pass-through is permanent under permanent shocks and transitory under
 transitory shocks: the FR-BDF level-cointegration deflator system mapped onto a gap model
@@ -3634,15 +3638,20 @@ NFA-to-consumption link is switched off: the link is rejected on AU data and is 
 (it would permanently shift $nfa\_gdp$ under shocks and break gap reversion). The one live
 feedback is the FEER stabiliser $-\alpha^{nfa}_s\,nfa\_gdp_{t-1}$ in the exchange-rate equation.
 
-**The FEER seam (disclosure, 2026-07-04).** Under a *permanent* terms-of-trade shock the FEER
-leg holds a **permanent** $s^{gap}$: the durable foreign-income outflow
-($inc\_out\_gap$ reads the permanent price level) settles the NIIP at $\approx-0.76$ pp of GDP
-per pp of permanent commodity price, and the $-\alpha^{nfa}_s\,nfa\_gdp$ leg then holds
-$s^{gap}\approx+0.68\%$ per pp permanently — a real depreciation wedge financing the permanent
-dividend outflow, sitting in what is nominally the *stationary* FX gap. GDP is exactly
-real-neutral ($\hat y^{au}\to0.0000$), so the seam is confined to the FX/NIIP pair; the
-candidate fix is to route the permanent FEER response through the RER *trend* $\bar s$ (where
-permanent relative-price content belongs) so $s^{gap}$ reverts for every shock class.
+**The FEER seam — CLOSED (2026-07-04, same day).** Under a *permanent* terms-of-trade shock the
+FEER leg originally held a **permanent** $s^{gap}\approx+0.68\%$ per pp (the durable
+foreign-income outflow settles the NIIP $\approx-0.76$ pp of GDP per pp, and
+$-\alpha^{nfa}_s\,nfa\_gdp$ then demanded a permanent real-depreciation wedge — permanent FX
+content riding the *stationary* gap, and contradicting the estimated $\theta_{rer,com}$ ToT–RER
+cointegration in net sign). The fix: the FEER now reads the NIIP **net of its
+commodity-trend-implied permanent level**, $nfa\_bar_t = (1-\theta_{nfa})\,nfa\_bar_{t-1} -
+\phi_{fo}\,w^m_{qn}\,\overline{pcom}_t$ — the same recursion the NIIP itself follows under the
+permanent outflow, so $(nfa\_gdp - nfa\_bar)$ nets the permanent component at *every horizon*
+(a static jump-form target was tested and rejected: it front-loaded the entire future NIIP
+decline into a $-10\%$ transitional appreciation). $nfa\_bar\equiv0$ for every shock except
+$\varepsilon^{tot,perm}$, so all other dynamics are bit-identical. Under permanent ToT,
+$s^{gap}$ now peaks $+1.9\%$ transitionally and **reverts** ($+0.03\%$ @Q400); the permanent-ToT
+line in the VAR gate carries full gap-target coverage.
 
 **Table 10.3. External-position parameters**
 
@@ -3997,7 +4006,7 @@ expansion outweighs the US-rate leg of the UIP differential.
 ($\varepsilon^{tot,perm}$) is **exactly neutral on the output gap** ($\hat y^{au}\to0.0000$) while
 the GDP *level* carries the permanent mining-capacity boom (+0.72% per +10% at Q400), and it leaves
 a **permanent real-exchange-rate footprint**: the durable Dutch-disease appreciation carried by
-$\bar s$ into the trade-level targets and $e^{level}$, plus the FEER-stabiliser wedge in the
+$\bar s$ into the trade-level targets and $e^{level}$, plus the transitional FEER wedge in the
 residual gap ($s^{gap}$ settles at $\approx+0.68\%$ per pp — the disclosed seam of §10.3). The
 Dutch disease thus shows up as a permanent relative-
 price / RER shift that reallocates activity away from non-resource tradables, *not* an output
@@ -4249,7 +4258,7 @@ permanent terms-of-trade shock (`eps_tot_perm`, perturbing the trend $\bar P^{co
 mining-capacity boom, +0.72% per +10%) and produces a **permanent real-
 exchange-rate trend**: the equilibrium RER trend $\bar s = -\theta_{rer,com}\,\bar P^{com}$
 with $\theta_{rer,com}=0.107$ (estimated on the cointegrating $\ln\mathrm{TWI}\sim\ln P^{com}$
-levels relationship) — a permanent appreciation — plus the FEER-stabiliser wedge in the residual
+levels relationship) — a permanent appreciation — plus the transitional FEER wedge in the residual
 gap ($s^{gap}\approx+0.68\%$ per pp; the disclosed seam of §10.3). The
 Dutch-disease mechanism therefore shows up in AU-PAC as a permanent relative-price / real-
 exchange-rate shift, **not** as a permanent output loss. This trend enters only the I(1)
@@ -5537,7 +5546,7 @@ documented pass-through pattern of Table 16.3 — border ERPT fast and near-comp
 consumer and domestic-VA pass-through genuinely low. A separate permanent terms-of-trade shock
 (the Dutch-disease RER trend) is exactly neutral on the output *gap* (the GDP level carries the
 permanent mining-capacity boom) and leaves a permanent
-real-exchange-rate footprint ($\bar s<0$, a permanent appreciation, plus the FEER wedge in
+real-exchange-rate footprint ($\bar s<0$, a permanent appreciation, plus the transitional FEER wedge in
 $s^{gap}$; §10.3): the
 Dutch-disease shows as a permanent relative-price shift, not an output loss.
 
@@ -5558,8 +5567,8 @@ correctly rather than washing out to zero as in the pre-port gap deflators.
 ### 16.7 Dimensions, census, and the units doctrine
 
 The closure block also owns the bookkeeping the rest of the paper quotes. The live model
-carries **394 declared endogenous variables** (348 declared $+$ 46 Dynare auxiliaries),
-**91 exogenous shocks**, and **648 parameters**. (The parameter count rose from 631 in the
+carries **398 declared endogenous variables** (351 declared $+$ 47 Dynare auxiliaries),
+**91 exogenous shocks**, and **663 parameters**. (The parameter count rose from 631 in the
 2026-06-28 `kappa_debt` name-collision fix: the fiscal transfer-rule speed was renamed
 $\kappa_{debt,fiscal}=0.05$, breaking a silent last-wins override to $0.3$ by the housing
 net-equity weight $\kappa_{debt}=0.3$; the fiscal block was report-only at the time of the rename, so all headline IRFs were
@@ -5616,8 +5625,8 @@ that is zero at steady state, or a trending $I(1)$ level whose detrended compani
 state. The steady-state model is analytic and mostly zero — gaps at $0$, nominal anchors at their
 pins, growth-rate variables at their balanced-growth drifts — with $\max|\text{static residual at }
 \mathrm{dr.ys}| = 4.441\times 10^{-16}$, so there is no numerical SS solve to converge. The model
-carries **394 endogenous variables** (348 declared + 46 Dynare auxiliaries), **91 exogenous shocks**
-and **648 parameters** (the 2026-06-28 collision fix split the fiscal transfer-rule speed off as
+carries **398 endogenous variables** (351 declared + 47 Dynare auxiliaries), **91 exogenous shocks**
+and **663 parameters** (the 2026-06-28 collision fix split the fiscal transfer-rule speed off as
 $\kappa_{debt,fiscal}=0.05$, leaving the housing net-equity weight $\kappa_{debt}=0.3$; the
 fiscal block was report-only at the time, so all headline IRFs were bit-identical to before the fix). These dimensions
 supersede the old paper's 373 / 80 / 553.
@@ -5885,7 +5894,7 @@ A second permanent channel is the **Dutch-disease RER trend**. A permanent terms
 ($\varepsilon^{tot\_perm}$) is exactly neutral on the output *gap* ($\hat y^{au}\to0.0000$; the GDP
 *level* carries the permanent mining-capacity boom, +0.72% per +10%) and carries a **permanent
 real-exchange-rate appreciation** (via the
-$s^{bar}$ permanent-FX trend, $\theta_{rer,com}=0.107$, plus the FEER-stabiliser wedge in $s^{gap}$,
+$s^{bar}$ permanent-FX trend, $\theta_{rer,com}=0.107$, plus the transitional FEER wedge in $s^{gap}$,
 $\approx+0.68\%$ per pp; §10.3). The Dutch-disease effect thus shows as a
 permanent relative-price / RER shift, not a permanent output loss — the resource-reallocation
 mechanism captured at the price margin.
@@ -6146,7 +6155,7 @@ that this trend enters *only* the I(1) export/import level targets and nominal F
 the stationary $s^{gap}$ or any growth equation (the reverted attempt to route it through $s^{gap}$
 blew up the moments). A permanent terms-of-trade shock (`eps_tot_perm`) is thus exactly neutral on
 the output *gap* (the GDP *level* carries the permanent mining-capacity boom) and leaves a permanent
-RER shift ($\bar s<0$, permanent appreciation, plus the FEER wedge in $s^{gap}$; §10.3): the Dutch
+RER shift ($\bar s<0$, permanent appreciation, plus the transitional FEER wedge in $s^{gap}$; §10.3): the Dutch
 disease shows as a permanent *relative-price* movement, not an output loss. This is the resource-exporter content closest in spirit to the Chen–Rogoff /
 RBA terms-of-trade–RER literature and to PEER-A's input-output competitiveness, but AU-PAC routes the
 *permanent* trend through the level targets only, which neither FR-BDF (a closed-ish euro-area design)
@@ -6322,8 +6331,8 @@ signal. The whole is a pure gap/deviation system — no numerical steady-state s
 ($\max|\text{static residual}| = 4.4\times10^{-16}$), long-run neutral by construction
 ($\lambda_{hyst}=0$), and gate-passing in all three expectation regimes (VAR backward,
 $\max|\mathrm{eig}(T)|=1.0$; HYBRID $n_{\exp}=3$, $\max|\mathrm{eig}|=1.087$; full-MCE
-$n_{\exp}=11$, $\max|\mathrm{eig}|=2.058$). The compiled model has **394 endogenous variables,
-91 exogenous shocks, and 648 parameters**.
+$n_{\exp}=11$, $\max|\mathrm{eig}|=2.058$). The compiled model has **398 endogenous variables,
+91 exogenous shocks, and 663 parameters**.
 
 The headline transmission case is moderate and money-neutral: a 100 bp cash-rate tightening
 ($\varepsilon^i$, scale $0.25/\sigma\approx2.26$) troughs the output gap at **−0.340% @Q7** and
@@ -6424,11 +6433,7 @@ borrowed from the better-identified French economy with AU dynamics entering thr
 surrounding model. Three further disclosures were added in the 2026-07-04 alignment pass:
 the **frozen GVA shares / equal sector trends** are an explicit model-class limitation (the
 2003–13 mining share drift is assumed away; §4.1 — the order-1 aggregation ceiling); the
-**FEER seam** — under a *permanent* ToT shock the $-\alpha^{nfa}_s\,nfa\_gdp$ leg holds a
-permanent $s^{gap}$ of $\approx+0.68\%$ per pp against the permanent foreign-income outflow
-(NIIP $\approx-0.76$ pp per pp), GDP-gap-neutral, candidate fix via $\bar s$ (§10.3); and the
-ECB-MC **wealth-LEVEL anchor is data-rejected for AU** (NW/GDP I(1), $t=0.31$), ratifying the
-reverting $wealth^{gap}$ as a data verdict rather than a gap-model defect (§6.5).
+**FEER seam — closed same day** — the $-\alpha^{nfa}_s$ leg now reads the NIIP net of its commodity-trend-implied permanent level ($nfa\_bar$, the same recursion the NIIP follows under the permanent outflow), so $s^{gap}$ reverts under permanent ToT (transitional peak $\approx+1.9\%$ per 10%); bit-identical for all other shocks
 
 ### 19.4 Directions
 
@@ -6467,10 +6472,10 @@ with their estimation status attached, which is what makes them usable.
 
 ## Appendix A: Complete variable list
 
-The production model declares **394 endogenous variables** — **348 explicitly declared in
+The production model declares **398 endogenous variables** — **351 explicitly declared in
 `au_pac.mod` plus 46 Dynare-generated auxiliaries** (13 `AUX_DIFF*` and 33 `AUX_ENDO_LAG*`
 slots minted for the model's leads and lags ≥ 2). This is the live re-pin
-(`M_.endo_nbr = 394`; the +5 over the earlier 389 pin are the E4 fiscal-belief pair `b_g_gap`/`g_dem_gap` and the 2026-07-04 additions `ln_rw_level`, `p_fuel_usd_level`, `p_fuel_aud_level`); the old single-sector and intermediate drafts (180, 220, 259, 373) are
+(`M_.endo_nbr = 398`; the +9 over the earlier 389 pin are the E4 fiscal-belief pair `b_g_gap`/`g_dem_gap`, the F5 FX-belief pair `b_s_gap`/`b_s_gap_lag`, `ln_rw_level`, `nfa_bar`, the fuel-price pair, and the 2026-07-04 additions `ln_rw_level`, `p_fuel_usd_level`, `p_fuel_aud_level`); the old single-sector and intermediate drafts (180, 220, 259, 373) are
 superseded by the five-way industry split, the labour-supply rebuild, the housing
 credit/turnover/wealth block, the commodity trend–cycle decomposition, the demand-determined
 non-market sector, the agriculture quasi-industry, the nominal $P\cdot Q$ overlay, and the
@@ -6889,7 +6894,7 @@ hold leads, lagged differences, and lags of order ≥ 2. These split into:
   (`AUX_ENDO_LAG_48_1`, `AUX_ENDO_LAG_1019_1`, `AUX_ENDO_LAG_292_1`).
 
 These auxiliaries are mechanical state-space book-keeping (not behavioural), each with a zero
-steady state, and bring the total to **394 endogenous variables** matching $M_.endo\_nbr$.
+steady state, and bring the total to **398 endogenous variables** matching $M_.endo\_nbr$.
 
 ---
 
@@ -6898,8 +6903,8 @@ number of objects (target log-levels, the import accumulator, several auxiliary 
 Divisia and inventory states) are described under their home block and merely cross-referenced
 where they would otherwise duplicate. Counting each declared variable once, the catalogue covers
 all **348 declared** objects; with the **46 Dynare auxiliaries** of §A.22 the model carries
-**394 endogenous variables** in total ($M_.endo\_nbr = 394$), against **91 exogenous shocks**
-(Appendix B) and **648 parameters** (Appendix E).
+**398 endogenous variables** in total ($M_.endo\_nbr = 398$), against **91 exogenous shocks**
+(Appendix B) and **663 parameters** (Appendix E).
 
 ## Appendix B: Complete shock list
 
@@ -7162,7 +7167,7 @@ AU-PAC is a pure gap/deviation system: every endogenous variable is either a sta
 
 2. **Money-neutrality.** The hysteresis switch $\lambda_{hyst}=0$ (imposed; mandate "DO NOT restore") shuts the only channel through which a transitory gap could leak into trend, so all nominal levels — including the FX-bearing price-level accumulators added by the FR-BDF pricing port and the native nominal expenditure aggregates — revert to their pre-shock value under a monetary shock. Permanence enters *only* through orthogonal permanent innovations.
 
-The model carries **394** declared endogenous variables (348 source-declared + 46 Dynare auxiliaries), **91** exogenous shocks and **648** declared parameters. The production solution ($-$`DREGIME=0`, backward VAR) has $\max|\mathrm{eig}(T)|=1.000000$ (unit roots but no explosive root); the two forward configurations are bounded — HYBRID ($-$`DREGIME=2`) $\max|\mathrm{eig}|=1.087466$ ($\le 1.088043$), full-MCE ($-$`DREGIME=1`) $\max|\mathrm{eig}|=2.057666$ ($\le 2.058898$, the band now *derived* from the PAC speeds as $\max 1/(\beta_{pac}(1-b_0))$, replacing the earlier $3.0$ catch-all) — and all three Blanchard–Kahn gates PASS. We state the neutrality results as propositions with sketches; the full algebra is in the per-block chapters cited.
+The model carries **398** declared endogenous variables (351 source-declared + 47 Dynare auxiliaries), **91** exogenous shocks and **648** declared parameters. The production solution ($-$`DREGIME=0`, backward VAR) has $\max|\mathrm{eig}(T)|=1.000000$ (unit roots but no explosive root); the two forward configurations are bounded — HYBRID ($-$`DREGIME=2`) $\max|\mathrm{eig}|=1.087466$ ($\le 1.088043$), full-MCE ($-$`DREGIME=1`) $\max|\mathrm{eig}|=2.057666$ ($\le 2.058898$, the band now *derived* from the PAC speeds as $\max 1/(\beta_{pac}(1-b_0))$, replacing the earlier $3.0$ catch-all) — and all three Blanchard–Kahn gates PASS. We state the neutrality results as propositions with sketches; the full algebra is in the per-block chapters cited.
 
 ### C.1 The balanced-growth construction
 
@@ -7202,7 +7207,7 @@ $$\kappa^{pac}_{ib} = \frac{b_0(1-\rho_{ib})}{1-(1-b_0)\beta_{pac}\rho_{ib}} = 0
 
 **Wage Phillips.** The constrained wage equation imposes that its inflation-type coefficients sum to one,
 $$\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w) = 1,$$
-with the slack slope $\kappa_w=351.7$ (the estimated slope-on-$u$ 34.32 applied to the present value $pv_{u\,gap}$ at its 0.0976 simulated scale — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, and since 2026-07-04 the cumulated labour-share deviation $\ln rw^{lvl}$ (SS $=0$) error-corrects into $\pi^w$ at $\lambda_{rw,lvl}=0.03$, so the wage share is stable *and stationary* (a permanent wage shock's labour-share effect fully reverts, half-life $\approx$18q).
+with the slack slope $\kappa_w=351.7$ (the estimated slope-on-$u$ 34.32 applied to the present value $pv_{u\,gap}$ at its 0.0976 simulated scale — slope-on-PV) entering only through the *stationary* unemployment-gap term, which vanishes on the BGP. On the BGP, steady-state wage inflation is pinned at trend CPI inflation plus productivity growth via the $(1-\lambda_w)$ loading on $\Delta\ln\mathrm{prod}$, and since 2026-07-04 the cumulated labour-share deviation $\ln rw^{lvl}$ (SS $=0$) error-corrects into $\pi^w$ at $\lambda_{rw,lvl}=0.055$, so the wage share is stable *and stationary* (a permanent wage shock's labour-share effect fully reverts, half-life 11q).
 
 **Demand deflators.** Each of the eight border/domestic deflators is a two-step Engle–Granger ECM whose long-run target is a weight on FX-bearing price *levels* carried as random-walk accumulators off the gap manifold. Neutrality is two-fold: (i) the contemporaneous inflation-type coefficients in each equation sum to one, so a permanent inflation shift passes through one-for-one; and (ii) the error-correction term vanishes identically along any path on which the target level and the realised price level grow at the common trend.
 
@@ -7440,7 +7445,7 @@ identical across the three expectation regimes (`-DREGIME=0` VAR-backward produc
 `2` HYBRID); only the compile-time macro switches differ. A machine-readable copy of this list ships
 alongside the model code.
 
-The headline count is **648 parameters** (alongside 394 endogenous variables and 91 exogenous
+The headline count is **663 parameters** (alongside 398 endogenous variables and 91 exogenous
 shocks). The status taxonomy follows the project coefficient policy — **IMPOSE** theory targets
 (cointegrating long-run weights, balanced-growth drifts), **ESTIMATE** error-correction speeds and
 short-run dynamics, and **CALIBRATE** only where a parameter is unidentified by Australian data. Where
@@ -7585,7 +7590,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | Name | Value | Status | Role |
 |------|-------|--------|------|
 | `kappa_w` | 351.7 | EST | wage-Phillips slack slope on `pv_u_gap` (= slope-on-$u$ 34.32, OLS 0.3432 $t=-2.96$ x100, / PV scale $\lambda=0.0976$, `diag_pv_u_scale` 2026-07-04) |
-| `lambda_rw_lvl` | 0.03 | CAL | wage-LEVEL (labour-share) anchor EC speed (gated-small; estimated 0.111, ADF −2.36 borderline; 2026-07-04) |
+| `lambda_rw_lvl` | 0.055 | CAL | wage-LEVEL (labour-share) anchor EC speed (half-promoted: DF-GLS 1993+ at 10%, break rejected; estimated 0.111; 2026-07-04) |
 | `lambda_w`,`gamma_w` | 0.356 / 0.0 | EST | wage Phillips inertia / CPI-indexation (AENA constrained OLS 2026-06-30; indexation zero) |
 | `kappa_pi` | −0.0336 | EST | CPI-direct slack slope (insignificant; flat) |
 | `kappa_pi_us` | 0.0131 | EST | US Phillips slope |
