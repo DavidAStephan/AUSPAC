@@ -575,6 +575,8 @@ parameters
 	w_iad_e_x
 	beta_m_ne
 	gamma_m_ne
+	gamma_m_pne
+	gamma_m_pe
 	b0_m_ne
 	b1_m_ne
 	beta_m_e
@@ -1522,6 +1524,8 @@ w_iad_e_x   = 0.014;
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity (calibrated; AU can't identify it)
+gamma_m_pne = -0.40;    // S2 FINAL (2026-07-04): expenditure-switching on the p_M_ne EC RESIDUAL (transitory un-passed-through import-price component; stationary SS=0 all shocks). Same calibrated scale as gamma_m_ne.
+gamma_m_pe  = -0.19;    // S2 FINAL: energy twin (p_M_e EC residual; fuel-price switching)
 b0_m_ne    =  0.0618;   // EC speed on the unit-elasticity demand cointegration (re-transcribed 2026-07-03 Tier-3, current data chain; was 0.0625)
 b1_m_ne    =  0.2320;   // dln_m AR(1) (re-transcribed 2026-07-03 Tier-3, current chain; the 0.0950 was a silent-drift orphan -- same C2 family; now harness-tracked)
 // Energy import ECM (5% of imports; no AU split)
@@ -2822,10 +2826,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// convex weights leave the target's drift at g_y; the feared beta_x/g_x re-pin is vacuous until the
 	// equal-trend assumption itself is relaxed (T10). w_x_ag = 0.10 = rural share of total exports (ABS 5368
 	// ballpark; vintage-check on re-estimation).
-	// S2-EXPORTS DEFERRED: re-pointing gamma_x at OWN trade-deflator relative prices needs a NON-RESOURCE export
-	// deflator -- p_X_level is 68% commodity (w_px_va=0.32) and is the WRONG competitiveness object for the
-	// non-resource half. RER form retained for exports; the import side IS re-pointed (see ln_m_ne_eq).
-	ln_x_eq =  (1 - w_x_res - w_x_ag) * beta_x * ln_wdr + w_x_res * ln_QN_m + w_x_ag * ln_Q_ag + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap. UNITS FIX (2026-07-03, deep-review C1): s_bar is PERCENT-class (inherits pcom_bar; theta_rer_com is a log-log elasticity) while this target and s_gap are FRACTION-class logs -> s_bar/100. Pre-fix a +10% permanent ToT hit the target as a 107% RER move (exports -40%). The permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
+	// S2-EXPORTS DEFERRED -- TESTED AND REVERTED same day (2026-07-04 close-out; the definitive rationale):
+	// re-pointing gamma_x at (pcm_aud_level - pQ_level_nm_cyc)/100 (the ECB-MC own-relative-price form, and the
+	// object the import targets use) was IMPLEMENTED and PROBE-REJECTED: under a permanent NOMINAL depreciation
+	// (eps_e_perm +10%) the belief-anchored VA-price self-EC (b0_pQ = 0.2577 toward piQ_hat ~ 0) fights the
+	// theta_rer pull (0.0067) at ~38:1, so pQ_level_nm_cyc passes through only theta_rer/(b0_pQ+theta_rer) ~ 2.5%
+	// of the nominal shock -> the wedge stays PERMANENTLY at ~+9.75% and the export LEVEL shifts +3.9% forever on
+	// a purely nominal shock (money non-neutrality in trade volumes). The import side does NOT have this defect
+	// (p_M_ne's target is pcm_aud-anchored -> full pass-through by construction). The RER (s_bar + s_gap) form IS
+	// the real-competitiveness object for exports under this architecture; a genuine own-deflator export leg
+	// needs the VA price to pass permanent nominal FX through -- i.e. the trending-target re-architecture
+	// (known-terminal). NOT the earlier "missing non-resource deflator" story (that objection was wrong; this is
+	// the real wall).
+	ln_x_eq =  (1 - w_x_res - w_x_ag) * beta_x * ln_wdr + w_x_res * ln_QN_m + w_x_ag * ln_Q_ag + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap (s_bar/100 = percent->fraction bridge, C1). Permanent Dutch-disease appreciation (s_bar<0) permanently LOWERS non-resource export competitiveness (I(1) level target only -> x_gap/dln_x stay stationary). Resource exports (w_x_res*ln_QN_m) rise via mining capacity, NOT hit by s_bar.
 
 	[blockname='',name='x_gap']
 	x_gap =  ln_x_eq - ln_x_level;
@@ -2866,14 +2879,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import LR target
 	[blockname='',name='ln_m_ne_eq']
-	// S2-IMPORTS (2026-07-04 Stage 5, comparison doc T2): competitiveness leg re-pointed from the raw RER to the
-	// MODEL'S OWN import-deflator relative price (p_M_ne_level - p_C_level)/100 -- the ECB-MC OMTR form. Import
-	// volumes now respond to import-PRICE shocks (expenditure switching) and FX reaches volumes through the
-	// ESTIMATED deflator pass-through (b_ECM_pm_ne / b_sr) instead of instantaneously. The permanent Dutch-disease
-	// channel survives: s_bar -> e_level -> pcm_aud -> p_M_ne ECM -> relative price (with realistic lags). Both
-	// deflators trend at pi_ss_au -> the difference is stationary SS=0 (trend-safe by construction; no re-pin).
-	// /100 = percent->fraction bridge (M4 pattern); gamma_m_ne = -0.40 magnitude retained (calibrated).
-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * ((p_M_ne_level - p_C_level)/100);   // I(1) level target; relative-price form (was s_bar/100 + s_gap)
+	// S2-IMPORTS FINAL FORM (2026-07-04 close-out; revises the same-day Stage-5 (p_M-p_C) form): the raw
+	// relative-price level (p_M_ne_level - p_C_level) is NOMINAL-CONTAMINATED -- under a permanent NOMINAL
+	// depreciation (eps_e_perm, the model's purely-nominal FX component: it enters e_level but NOT s_bar/s_gap)
+	// p_M_ne passes the shock through fully while p_C is ~(1-omega_pc) anchored to the belief-anchored domestic
+	// VA price (which passes only theta_rer/(b0_pQ+theta_rer) ~ 2.5%), so the wedge -- and import VOLUMES --
+	// shift PERMANENTLY on a nominal shock. Architecture-consistent split instead:
+	//   (i)  RER (s_bar + s_gap) = the REAL competitiveness object (LR switching; Dutch disease; C1 bridge);
+	//   (ii) + gamma_m_pne*(p_M_ne_level - p_M_ne_star_level)/100 = the deflator's OWN EC RESIDUAL -- stationary
+	//        SS=0 under ALL shocks by construction -- carrying the TRANSITORY un-passed-through import-price
+	//        component (expenditure switching from eps_pm_ne et al. survives; eps_e_perm neutrality restored).
+	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap) + gamma_m_pne * ((p_M_ne_level - p_M_ne_star_level)/100);
 
 	// Non-energy import ECM gap
 	[blockname='',name='m_ne_gap']
@@ -2893,7 +2909,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Energy import LR target
 	[blockname='',name='ln_m_e_eq']
-	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * ((p_M_e_level - p_C_level)/100);   // S2-IMPORTS (2026-07-04): relative-price form, mirror of ln_m_ne_eq (was s_bar/100 + s_gap); fuel-volume switching on the relative fuel price (p_fuel chain), gamma_m_e = -0.19 retained
+	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar/100 + s_gap) + gamma_m_pe * ((p_M_e_level - p_M_e_star_level)/100);   // S2 FINAL (2026-07-04): RER + own-EC-residual split, mirror of ln_m_ne_eq (fuel-price switching via the p_fuel chain residual)
 
 	// Energy import ECM gap
 	[blockname='',name='m_e_gap']
