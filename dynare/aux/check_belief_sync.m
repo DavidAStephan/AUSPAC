@@ -35,7 +35,7 @@ mod_bld = rd(fullfile(auxdir,'build_pv_var.m'));
 pairs = { ...   % {au_pac *_belief name, aux_consumption.mod name}
   'lambda_pi_belief','lambda_pi'; 'kappa_pi_belief','kappa_pi'; ...
   'alpha_pc_belief','alpha_pc';   'beta_pc_m_belief','beta_pc_m'; ...
-  'gamma_oil_belief','gamma_oil' };
+  'gamma_oil_belief','gamma_oil'; 'rho_s_belief','rho_s_belief' };   % F5 2026-07-04: FX belief-state persistence synced vs aux
 for i = 1:size(pairs,1)
     a = num(mod_au,  ['\<' pairs{i,1} '\>\s*=\s*([-\d.eE]+)']);
     b = num(mod_aux, ['\<' pairs{i,2} '\>\s*=\s*([-\d.eE]+)']);

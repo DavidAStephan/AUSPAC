@@ -79,12 +79,11 @@ if NONMON
     gap_targets = {'yhat_au','s_gap'};
     % {shock, label, economic target size}
     % col 3 = gap-target override (empty = default {yhat_au, s_gap}).
-    % T9 2026-07-04: + PERMANENT ToT, yhat_au ONLY -- real neutrality is the load-bearing check. s_gap is
-    % EXCLUDED for this shock by DOCUMENTED DESIGN SEAM (verified pre-existing vs 52597c2): the FEER leg
-    % -alpha_s_nfa*nfa_gdp holds a PERMANENT s_gap (~+0.68%/pp permanent pcom; NIIP settles ~-0.76pp/pp on
-    % the foreign-owner outflow) -- permanent FX content riding the stationary gap instead of s_bar.
-    % Candidate future fix: route the FEER response through the s_bar trend. GDP stays exactly real-neutral.
-    nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{'yhat_au'}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
+    % T9 2026-07-04: + PERMANENT ToT with FULL gap-target coverage. The FEER seam this line originally had to
+    % exclude s_gap for (the -alpha_s_nfa*nfa_gdp leg held a permanent ~+0.68%/pp s_gap wedge) was CLOSED the
+    % same day by the nfa_bar re-plumb: the FEER now reads the NIIP net of its commodity-trend-implied
+    % permanent level, so s_gap reverts under eps_tot_perm too.
+    nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
     for k = 1:size(nm_shocks,1)
         jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
         if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end

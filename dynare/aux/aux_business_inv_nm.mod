@@ -103,10 +103,16 @@ var g_gap;                              // E4 fiscal belief state
 varexo eps_g;                           // shared with the live fiscal shock
 parameters rho_g_belief phi_g_belief;   // E4
 rho_g_belief = 0.8823; phi_g_belief = 0.0284;   // ESAT-BVAR 2026-07-03 E4
+var s_gap;                              // F5 FX belief state (2026-07-04; E4 pattern)
+var s_gap_lag;                          // F5: lag state (i_gap_lag pattern) for the Delta-s ERPT leg
+varexo eps_s;                           // shared with the live FX shock
+parameters rho_s_belief b_pm_s_belief;
+rho_s_belief = 0.775;                   // = live rho_s (UIP gap persistence)
+b_pm_s_belief = 54.9;                   // Delta-s ERPT into import-price beliefs = live at-the-dock b_sr_pm (0.5494) x100 fraction->percent
 
 var_model(model_name = esat_business_inv, structural,
     eqtags = [
-        'var_g_gap', 'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
+        'var_g_gap', 'var_s_gap', 'var_s_gap_lag', 'var_yhat_nm', 'var_q_m_gap', 'var_yhat_nmk_gap', 'var_yhat_dw_gap', 'var_i_gap', 'var_i_gap_lag', 'var_pi_au_gap', 'var_u_gap',
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
@@ -129,6 +135,12 @@ model;
 
     [name = 'var_g_gap']
     g_gap = rho_g_belief*g_gap(-1) + eps_g;
+
+    [name = 'var_s_gap']
+    s_gap = rho_s_belief*s_gap(-1) + eps_s;   // F5: FX persistence visible to PAC expectations (shared live shock)
+
+    [name = 'var_s_gap_lag']
+    s_gap_lag = s_gap(-1);
 
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
@@ -179,7 +191,7 @@ model;
     piQ = rho_piQ*piQ(-1) + (1-rho_piQ)*pi_ss_au + eps_piQ;
 
     [name = 'var_pi_m']
-    pi_m = rho_pm*pi_m(-1) + (1-rho_pm)*pi_ss_au + eps_pi_m;
+    pi_m = rho_pm*pi_m(-1) + (1-rho_pm)*pi_ss_au + b_pm_s_belief*(s_gap(-1) - s_gap_lag(-1)) + eps_pi_m;   // F5: Delta-s ERPT leg -- gives the FX state a transmission channel (impact-matched to live b_sr_pm)
 
     [name = 'var_dln_pcom']
     dln_pcom = rho_pcom*dln_pcom(-1) + eps_pcom;
@@ -209,6 +221,7 @@ end;
 
 shocks;
     var eps_g;          stderr 0.0030;   // E4, live-shared fiscal shock
+    var eps_s;          stderr 0.03;     // F5, live-shared FX shock
     var eps_q;          stderr 0.527;
     var eps_i;          stderr 0.110;
     var eps_pi;         stderr 0.590;
