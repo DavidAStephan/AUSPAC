@@ -3799,6 +3799,12 @@ a_c_yh       =  0.419;   // unit perm-income elasticity (=1-rho_c_aux) on the di
 // shape, but small absolute loadings — the large betas are reversion-infeasible, rebuilding the consumption->output
 // amplifier). Not promoted to belief states -> documented seam, no h_pac_c regen.
 a_c_w        =  0.05;    // wealth anchor in the OCOR LEVEL target c_hat (housing-wealth MPC; effective LR loading ~0.12). wealth_gap reverts -> reversion-safe.
+                         // H2 VERDICT (2026-07-04 ECB-MC alignment Stage 3, gate G2 FAIL): the ECB-MC-style wealth-LEVEL
+                         // anchor (net worth/income ratio in the consumption target) is DATA-REJECTED for AU:
+                         // NW/GDP is I(1) upward-trending in-sample (ADF -0.24, financial deepening) and the dln_c
+                         // level loading is nil (t=0.31; estimate_ecbmc_alignment_stage1 G2). The REVERTING wealth_gap
+                         // design is therefore ratified, not a gap-model defect. Permanent wealth re-levels reaching
+                         // consumption would require the ratio to cointegrate with income -- it does not (yet).
 beta_cl      =  0.03;    // labour permanent-income leg (beta_cl*wt_H_real_gap), additive; small (large loadings sign-flip the monetary IRF)
 beta_ct      =  0.02;    // transfer leg (beta_ct*tr_H_real_gap), additive; smaller (countercyclical)
 beta_cp      =  0.0;     // property leg DROPPED (wrong-signed/insignificant on AU)
