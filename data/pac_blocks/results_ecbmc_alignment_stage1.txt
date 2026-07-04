@@ -1,0 +1,22 @@
+=== ECB-MC ALIGNMENT STAGE 1 — estimation gates (2026-07-04) ===
+
+-- G1: labour share ln(CoE/(P*Y)) --
+   full  1959Q3..2025Q4  n=261 : ADF t=-1.90 (5%crit -2.89, 10% -2.58), phi=-0.0314, half-life 21.7q
+   1993+                n=127 : ADF t=-2.36, phi=-0.1110, half-life 5.9q
+   GATE G1 = BORDERLINE  -> lambda_rw_lvl candidate = -phi (1993+) = 0.1110
+
+-- G2: household net worth (A83722648X) / annual nominal GDP --
+   ratio 1988Q3..2025Q4 n=145 : ADF t=-0.24, phi=-0.0022, half-life 314.1q
+   dln_c = c + rho dln_c(-1) + b_y dln_y + a_c_wl*ratio(-1):  a_c_wl=+0.00119 (t=+0.31) R2=0.697 n=148
+   GATE G2 = FAIL   (need + sign; wealth ratio ABOVE trend -> higher consumption growth)
+
+-- G3: labour demand dln_N = c + rho dln_N(-1) + b_y dln_Y + a_n_rw*lshare(-1) --
+   1994Q3..2025Q4 n=124 : a_n_rw=-0.06199 (t=-3.03) R2=0.583  [expect NEGATIVE: high real-wage level -> lower labour demand]
+   GATE G3 = PASS
+
+-- G4: dln p_fuel(AUD, 6013004) = c + beta_fp*dln pcom(USD) + b_fx*dln TWI --
+   1982Q3..2026Q1 n=174 : beta_fp=+0.9253 (t=+6.06), b_fx=-0.3236 (t=-1.49), R2=0.177
+   residual: std=11.418%/q, AR(1)=0.124   corr(dln p_fuel, dln pcom)=0.408
+   GATE G4 = PASS  -> Stage 4: p_fuel own process (beta_fp pass-through + idiosyncratic eps_pfuel std 11.418)
+
+=== SUMMARY: G1=BORDERLINE G2=FAIL G3=PASS G4=PASS ===
