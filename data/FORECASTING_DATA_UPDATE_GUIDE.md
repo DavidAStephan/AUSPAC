@@ -142,3 +142,73 @@ hand-maintained CSV**:
 Validated against the fetch pipeline: 8/10 observables byte-identical; `yhat_au`/`dy_bar_gap` differ only because
 the HP gap/trend is computed on the CSV's own sample (jump-off gap identical to 0.013 pp; forecast identical).
 The fetch pipeline (`build_dataset.m` + `refresh_vintage.m` + `prepare_estimation_data.m`) remains the default.
+
+---
+
+## Forecast mode 3: optimal-control policy analysis
+
+`run_forecast.m` covers the first two modes — **unconditional** (residual-replay projection) and **conditional**
+(solve `eps_i` to hit an imposed cash-rate path). The third mode answers the normative question: *what cash-rate
+path minimises the RBA's loss given the model?* This is the FRB/US- and ECB-BASE-style optimal-control exercise,
+and it lives in its own driver:
+
+- **`dynare/forecast_optcontrol.m`** — run with `matlab -sd dynare -batch "forecast_optcontrol"`; writes
+  `dynare/forecast_optcontrol.txt`.
+
+**Expectations regime (`CFG.regime`, replicates the FRB/US optimal-control convention).** FRB/US, FR-BDF (wp736)
+and ECB-BASE are one model family: PAC dynamics run under either VAR-based (limited-information) or model-consistent
+(rational) expectations, usable in combination. The Fed's optimal-control exercise runs under the **HYBRID** scheme —
+financial markets and price-setters forward, spending backward — and treats the announced funds-rate path as a
+credible **commitment** (agents' expectations are consistent with it). AUSPAC's stock regimes map straight onto this:
+
+- `CFG.regime = 0` — VAR / backward (the operational forecast-harness regime).
+- `CFG.regime = 1` — full MCE (all five PV objects forward; the rational upper bracket).
+- `CFG.regime = 2` — **HYBRID** (financial forward, real VAR) — the FRB/US-faithful **default**.
+
+Sweep without editing the file: `matlab -batch "OC_REGIME=0; forecast_optcontrol"` (the `OC_REGIME` variable, if
+set, overrides `CFG.regime`).
+
+**Method (finite-horizon linear-quadratic).** Reuses the same reduced form as `run_forecast` (Jacobian blocks from
+`au_pac`, the 10-observable residual replay, the same level closures). The control is the sequence of Taylor-rule
+policy-shock deviations `e_h` from the estimated reaction function — this spans every achievable cash path. The loss
+
+```
+L = sum_h beta^(h-1) [ w_pi*(pi_h - pi*)^2 + w_y*(actgap_h)^2 + w_di*(dcash_h)^2 + w_i*(cash_h - cash*)^2 ],  beta=0.99
+```
+
+is convex quadratic in `e`, so the interior optimum is closed-form `e* = -Q\c` (ELB via a bound-constrained QP). What
+changes with the regime is **how the shock-to-target multiplier matrices are built**:
+
+- **REGIME=0 (backward):** `m^v_ell = s_v'*T^ell*b` (b = `R(:,eps_i)`) gives *lower-triangular Toeplitz* maps — a
+  shock at `k` only moves targets at `t ≥ k` (causal).
+- **REGIME=1/2 (forward, commitment):** the maps are **dense** — an announced *future* cash change moves the economy
+  *today* through model-consistent expectations (forward guidance). Columns come from the exact stacked-time
+  (Fair-Taylor / Laffargue-Boucekkine-Juillard) solve of the model to a unit *anticipated* `eps_i` at each horizon —
+  the "impulse-based counterfactual" method, closed-form for a linear model (one sparse factorisation, reused). The
+  forward baseline is trend-anchored to the backward projection's terminal state (exogenous trends are
+  regime-invariant), so levels stay coherent while the forward-looking gaps adjust.
+
+**Config knobs** (top of the file): `regime` (see above), `H` report horizon (12), `Hopt` optimisation horizon (120 —
+long enough that the slow monetary IRF has reverted; the first-12 path is horizon-robust to <0.02 pp), mandate weights
+`w_pi / w_y / w_di / w_i` (**FRB/US baseline = 1,1,1,0**), activity target (`u_gap` by default — the FRB/US loss is on
+the *unemployment* gap; `yhat_au` for the output gap), inflation target (defaults to `4*pi_ss` = 2.5%), and an
+**effective-lower-bound** floor `elb_ann` enforced over `elb_window` quarters (bound-constrained QP via `quadprog`,
+with a hand-rolled active-set fallback if the Optimization Toolbox is absent).
+
+**Report sections:** optimal-vs-baseline cash/CPI/GDP/unemployment paths + policy-gap deltas; loss decomposition by
+mandate component; a mandate-sensitivity table (FRB/US eq-wt / Balanced-approach / Inflation-focused / Inertial —
+monotonic impact cash and each mandate's own loss); and an audit block (max|eig T|, IRF-decay check, a
+**forward-guidance channel** check that is 0 under backward and >0 under the forward regimes, multiplier-vs-state-space
+agreement, loss reduction vs baseline, ELB status, and a **baseline-extremeness flag**).
+
+**Regime bracket (with the on-disk vintage).** The three regimes bracket cleanly and monotonically: REGIME=0 baseline
+loss ≈ 840 with a ~23% optimal-control gain; REGIME=2 ≈ 147 / ~12%; REGIME=1 ≈ 19 / ~1%. More forward-looking
+expectations ⇒ tamer baseline ⇒ less to gain from optimal control (under full rationality the estimated rule is
+already near-optimal because forward guidance is priced in). This ordering is a sanity property of the construction,
+not of the vintage.
+
+**Caveat — levels vs. deltas.** The optimal *path*, the loss ranking, and the mandate ordering are properties of the
+model dynamics and are vintage-independent. The baseline *levels* it is compared against come from whatever vintage
+is loaded in `dynare/estimation_data.mat`; a stale/extreme endpoint gap shows through as an extreme baseline (the
+audit flags this). For realistic levels, refresh the vintage first (fetch pipeline or `build_from_manual`), exactly
+as for modes 1-2.
