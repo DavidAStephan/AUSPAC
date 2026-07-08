@@ -1234,25 +1234,34 @@ u_star_ss = 4.5;      // report-only NAIRU level (pp); u_star_gap is the deviati
 @#if BEVERIDGE >= 1
 // === SHARED matching parameters (both variants) -- see @#if BEVERIDGE block in model; ===
 parameters xi_match kappa_theta;
-xi_match    = 0.50;   // matching-fn elasticity on UNEMPLOYMENT (Petrongolo-Pissarides ~0.5); f~theta^(1-xi), q~theta^(-xi)
+xi_match    = 0.50;   // matching-fn elasticity on UNEMPLOYMENT. CALIBRATED (Petrongolo-Pissarides ~0.5) -- needs
+                      //   hires-flow data (unavailable) to estimate; f~theta^(1-xi), q~theta^(-xi). [estimate_beveridge.m]
 kappa_theta = 0.00;   // SHARED ACTIVATION KNOB: tightness -> wage curve (pp per unit theta_gap). 0 => wage curve
                       //   bit-identical (block runs recursive/diagnostic). Dial up so unmet labour demand raises wages.
 @#endif
 @#if BEVERIDGE == 1
 // === variant 1 (DMP): free-floating vacancy AR + job-finding->employment speed ===
 parameters rho_v a_v_y a_v_w b_f_n;
-rho_v       = 0.85;   // vacancy-gap persistence (backward AR; <1 keeps the state stationary -> BK-safe)
-a_v_y       = 0.60;   // labour-demand pull: output gap yhat_nm -> vacancy posting
+rho_v       = 0.6745; // vacancy-gap persistence. ESTIMATED (AR1 of HP-vacancy gap, t=10.2) [estimate_beveridge.m]
+a_v_y       = 0.60;   // labour-demand pull: output gap yhat_nm -> vacancy posting (calibrated; v1 deprecated)
 a_v_w       = 0.30;   // real-wage drag on vacancy posting (higher rw_gap -> fewer vacancies)
 b_f_n       = 0.00;   // ACTIVATION KNOB (v1): job-finding rate -> employment-ECM speed. 0 => ECM bit-identical.
 @#endif
 @#if BEVERIDGE == 2
 // === variant 2 (PEER-A buffer-stock): vacancies = unmet demand around v*; filling friction buffers employment ===
 parameters bev_slope kappa_buf b_fill_n;
-bev_slope   = 5.00;   // Beveridge slope: equilibrium vacancy gap vstar_gap = -bev_slope*u_star_gap (only bites under NAIRU shocks)
-kappa_buf   = 1.00;   // BUFFER scale: how much unmet demand (n_hat-ln_n_level) shows up as vacancies. Structural (not a feedback knob)
+bev_slope   = 0.188;  // Beveridge slope: vstar_gap = -bev_slope*u_star_gap. ESTIMATED d ln(vr_trend)/d(u_trend)
+                      //   = -0.188 (se 0.009, trend-R2 0.79; full-sample slope -0.194, t=-18.4) [estimate_beveridge.m].
+                      //   Only bites under NAIRU shocks (u_star_gap!=0). ABS 6354 vacancies + ABS 6202 u, HP(1600).
+kappa_buf   = 4.13;   // BUFFER scale: vacancies = kappa_buf*(n_hat-ln_n_level). ESTIMATED cyclical ln-vacancy gap on the
+                      //   employment gap = 4.13 (t=3.3; ex-COVID 6.44). Structural (not a feedback knob). Proxy: raw
+                      //   employment gap for the ECM gap -- if the model ECM gap is smaller, scale up to match vgap std 0.126.
 b_fill_n    = 0.00;   // ACTIVATION KNOB (v2): vacancy-filling friction q_gap -> employment-ECM speed. 0 => ECM bit-identical.
                       //   q_gap<0 when tight => slows hiring => excess demand stays as vacancies => BUFFERS unemployment.
+                      //   CALIBRATED (default 0): the reduced-form dlnE-on-q_gap(-1) coef (-1.51) is PROCYCLICALITY, not
+                      //   the structural filling friction (slack coincides with downturns) -> not identified without
+                      //   matching-flow data. Set a small POSITIVE value to activate the buffer (b_fill_n=0.10 halves the
+                      //   +100bp monetary u response, smoothly -- irf_bev2_test). Do NOT use the -1.51 reduced-form value.
 @#endif
 rho_lfp = 0.85;       // participation-rate gap persistence
 alpha_lfp_u = -0.15;  // discouraged-worker feedback (u_gap up -> participation down)
@@ -4182,7 +4191,7 @@ shocks;
     var eps_ustar;      stderr 0.1;       // trend-NAIRU innovation (pp class, small; calibrated)
     var eps_lfp;        stderr 0.001;     // participation-gap innovation (fraction class; calibrated)
 @#if BEVERIDGE >= 1
-    var eps_v;          stderr 0.02;      // vacancy-posting innovation (log-vacancy class; calibrated placeholder)
+    var eps_v;          stderr 0.089;     // vacancy-posting innovation (log-vacancy gap AR residual std; estimate_beveridge.m)
 @#endif
     var eps_h;          stderr 0.005;     // hours-per-worker-gap innovation (fraction class; calibrated)
     var eps_c;          stderr 0.018362;  // consumption L2 residual -> fraction
