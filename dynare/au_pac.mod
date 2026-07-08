@@ -28,8 +28,11 @@
 //              order 1. Right cyclical vacancy sign (a contraction lowers desired employment -> V falls).
 //   Shared objects (u_hat_bev/theta_gap/f_gap/u_meas_bev/eps_v) exist for BEVERIDGE>=1.
 //   Verify: DYN_FLAGS="-DREGIME=2 -DBEVERIDGE=2" matlab ... -batch "check_bk".
+//   DEFAULT = 2 (PEER-A buffer, PRODUCTION 2026-07-08). Recursive at knobs=0 (kappa_theta=b_fill_n=0)
+//   => core is BIT-IDENTICAL to the pre-block model in every regime; only adds the vacancy/tightness/
+//   convex-u diagnostic objects. The state-dependent buffering (u floor) lives in forecast_optcontrol.m.
 @#ifndef BEVERIDGE
-@#define BEVERIDGE = 0
+@#define BEVERIDGE = 2
 @#endif
 // Per-object expectation mode, derived from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
