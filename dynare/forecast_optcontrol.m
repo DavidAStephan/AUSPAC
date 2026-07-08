@@ -70,6 +70,18 @@ CFG.w_i       = 0.0;         % weight on the cash-rate LEVEL gap^2 (deviation fr
 CFG.elb_ann   = -Inf;        % effective lower bound on the cash rate (ANN %); -Inf = off. RBA COVID ~0.10.
 CFG.elb_window= 24;          % quarters over which the ELB is enforced (near-term floor; keeps the QP
                              %   well-conditioned -- a 30-yr-out floor is neither binding nor meaningful).
+% --- unemployment FLOOR (the buffer-stock Beveridge floor, brought into the policy QP as a 2nd
+%     inequality alongside the ELB). The u path is affine in the policy path e, so u >= u_floor is a
+%     linear constraint AU*e >= (u_floor-u_ss)-gU0 -- solved jointly with the ELB in one quadprog.
+%     Binds in BOOMS (mirror of the ELB, which binds in busts): the optimal path is held so projected
+%     unemployment does not fall below the frictional floor (excess demand would spill into vacancies).
+CFG.u_floor   = -Inf;        % unemployment-rate floor (LEVEL %); -Inf = off. AU frictional min ~2.0.
+CFG.u_floor_start  = 4;      % first horizon (q) the u-floor is enforced. UNLIKE the ELB (a bound on the
+                             %   INSTRUMENT, always feasible), the u-floor bounds an OUTCOME policy moves
+                             %   only with a lag, so the near-term (jump-off-determined) quarters are
+                             %   excluded -- else the QP is infeasible (policy can't move u ~pp in 1q).
+CFG.u_floor_window = 20;     % number of quarters (from u_floor_start) over which the u-floor is enforced.
+if exist('OC_UFLOOR','var') && ~isempty(OC_UFLOOR), CFG.u_floor=OC_UFLOOR; end  % sweep hook: `OC_UFLOOR=2.0; forecast_optcontrol`
 
 %% ---------------- SHARED PREAMBLE (mirrors run_forecast.m; regime-parametrised) ----------------
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
@@ -115,17 +127,17 @@ Yb_bwd=zeros(n,Hopt+1); Yb_bwd(:,1)=y0; for h=2:Hopt+1, Yb_bwd(:,h)=T*Yb_bwd(:,h
 
 if ~fwd
     % ---- backward (VAR) engine: causal Toeplitz multipliers ----
-    mP=zeros(Hopt,1); mA=zeros(Hopt,1); mI=zeros(Hopt,1); Tl=eye(n);
-    for l=1:Hopt, v=Tl*b; mP(l)=4*v(rP); mA(l)=actmul*v(rAct); mI(l)=4*v(rI); Tl=T*Tl; end
-    AP=tril(toeplitz(mP)); AA=tril(toeplitz(mA)); AI=tril(toeplitz(mI));
+    mP=zeros(Hopt,1); mA=zeros(Hopt,1); mI=zeros(Hopt,1); mU=zeros(Hopt,1); Tl=eye(n);
+    for l=1:Hopt, v=Tl*b; mP(l)=4*v(rP); mA(l)=actmul*v(rAct); mI(l)=4*v(rI); mU(l)=100*v(rU); Tl=T*Tl; end
+    AP=tril(toeplitz(mP)); AA=tril(toeplitz(mA)); AI=tril(toeplitz(mI)); AU=tril(toeplitz(mU));
     Yb=Yb_bwd;
     recon=@(e) bwd_recon(T,R,uT,rho,epsi,y0,n,Hopt,e);
 else
     % ---- forward (MCE / hybrid) engine: dense anticipated-shock (commitment) multipliers ----
     Ubase = uT .* (rho.^(0:Hopt-1));             % ne x Hopt : decayed add-factor forcing
     yTa   = Yb_bwd(:,Hopt+1);                     % trend-anchored terminal (regime-invariant at 30y)
-    E = fwd_engine(Jm1,J0,Jp1,Jexo,y0,Ubase,yTa,epsi,[rP rAct rI],Hopt);
-    AP=4*E.M{1}; AA=actmul*E.M{2}; AI=4*E.M{3};   % dense H x H (upper tri = forward guidance)
+    E = fwd_engine(Jm1,J0,Jp1,Jexo,y0,Ubase,yTa,epsi,[rP rAct rI rU],Hopt);
+    AP=4*E.M{1}; AA=actmul*E.M{2}; AI=4*E.M{3}; AU=100*E.M{4};   % dense H x H (upper tri = forward guidance)
     Yb=[y0, E.Yb_fwd];
     recon=E.recon;
 end
@@ -134,17 +146,20 @@ ADi=Dop*AI;
 % baseline target vectors over forecast steps h=1..Hopt (Yb columns 2..Hopt+1), ANN pp
 gP0 =(4*Yb(rP,2:Hopt+1)   + 4*pi_ss - pitar_ann).';    % inflation gap vs target
 gA0 =(actmul*Yb(rAct,2:Hopt+1)).';                     % activity gap
+gU0 =(100*Yb(rU,2:Hopt+1)).';                          % baseline unemployment gap (pp), for the u-floor
 iL0 =(4*Yb(rI,2:Hopt+1)).';                            % cash-rate level gap (dev from neutral)
 i0jump=4*Yb(rI,1);                                     % jump-off rate (dev), for the h=1 change
 gDi0=[iL0(1)-i0jump; diff(iL0)];                       % baseline quarter-on-quarter rate change
 wvec=(CFG.beta.^(0:Hopt-1)).';                         % discount weights
 
 % bundle the shared pieces for the reusable solver
-P=struct('AP',AP,'AA',AA,'ADi',ADi,'AI',AI,'wvec',wvec,'gP0',gP0,'gA0',gA0,'gDi0',gDi0,'iL0',iL0, ...
-         'Hopt',Hopt,'elb_window',min(Hopt,CFG.elb_window),'i_ss',i_ss,'recon',{{recon}});
+P=struct('AP',AP,'AA',AA,'ADi',ADi,'AI',AI,'AU',AU,'wvec',wvec,'gP0',gP0,'gA0',gA0,'gDi0',gDi0,'iL0',iL0,'gU0',gU0, ...
+         'Hopt',Hopt,'elb_window',min(Hopt,CFG.elb_window), ...
+         'uf_start',min(Hopt,CFG.u_floor_start),'uf_window',CFG.u_floor_window, ...
+         'i_ss',i_ss,'u_ss',u_ss,'recon',{{recon}});
 
 %% ---------------- PRIMARY SOLVE ----------------
-[eStar,Yo,LD,elb_status]=solve_oc(P,CFG.w_pi,CFG.w_y,CFG.w_di,CFG.w_i,CFG.elb_ann);
+[eStar,Yo,LD,con_status]=solve_oc(P,CFG.w_pi,CFG.w_y,CFG.w_di,CFG.w_i,CFG.elb_ann,CFG.u_floor);
 
 %% ---------------- AUDIT / SELF-VERIFICATION ----------------
 eigT=max(abs(eig(T)));                                  % spectral radius of the backward transition
@@ -165,7 +180,7 @@ MAND={'FRB/US eq-wt (w_y=1.0,w_di=1.0)',1.0,1.0,1.0; ...
       'Inertial   (w_di=3.0)',          1.0,1.0,3.0};
 Sens=cell(size(MAND,1),1);
 for m=1:size(MAND,1)
-    [~,Ym,LDm,~]=solve_oc(P,MAND{m,2},MAND{m,3},MAND{m,4},CFG.w_i,CFG.elb_ann);
+    [~,Ym,LDm,~]=solve_oc(P,MAND{m,2},MAND{m,3},MAND{m,4},CFG.w_i,CFG.elb_ann,CFG.u_floor);
     cs=CASH(Ym);
     Sens{m}=struct('name',MAND{m,1},'impact',cs(2),'cash4',cs(5),'cash8',cs(9), ...
                    'peakcash',max(cs(2:Hrep+1)),'loss',LDm.total);
@@ -182,8 +197,11 @@ p('################## AU-PAC OPTIMAL-CONTROL POLICY ANALYSIS ##################'
 p('jump-off = latest common quarter (T=%d obs); add-factor decay=%.2f.', Tn, rho);
 p('expectations REGIME=%s ; policy engine: %s.', regtxt, engine);
 p('loss = sum beta^t [ w_pi*pigap^2 + w_y*actgap^2 + w_di*dCash^2 + w_i*igap^2 ]  (annualised pp).');
-p('mandate: w_pi=%.2f  w_y=%.2f (%s)  w_di=%.2f  w_i=%.2f ; beta=%.3f ; target=%.2f%% ; Hopt=%dq ; ELB=%s.', ...
-   CFG.w_pi,CFG.w_y,CFG.activity,CFG.w_di,CFG.w_i,CFG.beta,pitar_ann,Hopt, ternary(isfinite(CFG.elb_ann),sprintf('%.2f%%',CFG.elb_ann),'off'));
+p('mandate: w_pi=%.2f  w_y=%.2f (%s)  w_di=%.2f  w_i=%.2f ; beta=%.3f ; target=%.2f%% ; Hopt=%dq.', ...
+   CFG.w_pi,CFG.w_y,CFG.activity,CFG.w_di,CFG.w_i,CFG.beta,pitar_ann,Hopt);
+p('constraints: ELB=%s ; u-floor=%s (both enforced jointly in the policy QP).', ...
+   ternary(isfinite(CFG.elb_ann),sprintf('%.2f%% over %dq',CFG.elb_ann,CFG.elb_window),'off'), ...
+   ternary(isfinite(CFG.u_floor),sprintf('%.2f%% over %dq',CFG.u_floor,CFG.u_floor_window),'off'));
 p('anchors (ann): GDP %.1f%%, inflation target %.2f%%, neutral cash %.2f%%, NAIRU %.1f%%.', g_y*4,pitar_ann,i_ss*4,u_ss);
 
 p(''); p('===== (1) OPTIMAL CASH-RATE PATH vs ESTIMATED-RULE BASELINE (annualised %%) =====');
@@ -229,23 +247,35 @@ cashB=CASH(Yb); wageB=WAGE(Yb);
 extreme = max(cashB(2:Hrep+1))>2*i_ss*4 || max(abs(wageB(2:Hrep+1)))>10;
 p('  jump-off sanity: baseline peak cash=%.1f%%, peak wage=%.1f%% -> %s.', max(cashB(2:Hrep+1)), max(wageB(2:Hrep+1)), ...
    ternary(extreme,'EXTREME baseline: refresh the data vintage (build_dataset/refresh_vintage or build_from_manual) before trusting LEVELS; the OPTIMAL-vs-BASELINE deltas + loss ranking remain valid','plausible'));
-p('  ELB: %s.', elb_status);
+p('  constraints (joint QP): %s.', con_status);
 p('###########################################################################');
 fclose(fid);
 
 %% ================= reusable optimal-control solver =================
-function [e,Yo,LD,elb_status]=solve_oc(P,wp,wy,wd,wi,elb_ann)
-% closed-form (unconstrained) LQ optimal control; ELB via bound-constrained QP if elb_ann finite.
+function [e,Yo,LD,status]=solve_oc(P,wp,wy,wd,wi,elb_ann,u_floor)
+% closed-form (unconstrained) LQ optimal control; ELB and/or u-floor via bound-constrained QP.
+% BOTH occasionally-binding constraints are LINEAR in the policy path e and are stacked into ONE QP:
+%   ELB:      cash level 4*i_ss + iL0 + AI*e  >= elb_ann   <=>  AI*e >= (elb_ann-4*i_ss) - iL0
+%   u-floor:  u level    u_ss   + gU0 + AU*e  >= u_floor   <=>  AU*e >= (u_floor-u_ss)  - gU0
 Q = wp*(P.AP.'*diag(P.wvec)*P.AP) + wy*(P.AA.'*diag(P.wvec)*P.AA) ...
   + wd*(P.ADi.'*diag(P.wvec)*P.ADi) + wi*(P.AI.'*diag(P.wvec)*P.AI);
 c = wp*(P.AP.'*(P.wvec.*P.gP0)) + wy*(P.AA.'*(P.wvec.*P.gA0)) ...
   + wd*(P.ADi.'*(P.wvec.*P.gDi0)) + wi*(P.AI.'*(P.wvec.*P.iL0));
 Q = (Q+Q.')/2 + 1e-8*eye(P.Hopt);                      % symmetrise + tiny ridge -> guaranteed PD
 e = -Q\c;                                              % unconstrained optimum
-elb_status='off (unconstrained)';
+% ---- stack the occasionally-binding inequalities  G e >= d ----
+G=zeros(0,P.Hopt); d=zeros(0,1); tags={}; rng=zeros(0,2); lvl={};
 if isfinite(elb_ann)
-    % cash LEVEL_h = 4*i_ss + iL0_h + (AI*e)_h >= elb_ann  <=>  (AI*e)_h >= d_h ; near window only.
-    nw = P.elb_window; G = P.AI(1:nw,:); d = (elb_ann - 4*P.i_ss) - P.iL0(1:nw);
+    nw=P.elb_window; G=[G; P.AI(1:nw,:)]; d=[d; (elb_ann-4*P.i_ss)-P.iL0(1:nw)];
+    tags{end+1}='ELB'; lvl{end+1}=elb_ann; rng(end+1,:)=[size(G,1)-nw+1, size(G,1)];
+end
+if isfinite(u_floor)
+    ix=P.uf_start:min(P.Hopt,P.uf_start+P.uf_window-1);      % medium-term window (near-term u is predetermined)
+    G=[G; P.AU(ix,:)]; d=[d; (u_floor-P.u_ss)-P.gU0(ix)];
+    tags{end+1}='u-floor'; lvl{end+1}=u_floor; rng(end+1,:)=[size(G,1)-numel(ix)+1, size(G,1)];
+end
+status='off (unconstrained)';
+if ~isempty(G)
     if exist('quadprog','file')                              % robust primary (Optimization Toolbox)
         opt=optimoptions('quadprog','Display','off');
         [eC,~,flag]=quadprog(2*Q,2*c,-G,-d,[],[],[],[],e,opt);  % min e'Qe+2c'e  s.t.  G e >= d
@@ -253,9 +283,12 @@ if isfinite(elb_ann)
     else                                                     % no-toolbox fallback: hand-rolled active set
         [eC,ok,~]=qp_activeset(2*Q,2*c,G,d); solver='active-set';
     end
-    if ok, e=eC; cw=4*P.i_ss+P.iL0(1:nw)+P.AI(1:nw,:)*e; nb=sum(abs(cw-elb_ann)<1e-4);
-        elb_status=sprintf('ON @ %.2f%% over %dq (%s): %d quarter(s) at the floor',elb_ann,nw,solver,nb);
-    else, e=-Q\c; elb_status=sprintf('ON @ %.2f%%: %s did NOT converge -> unconstrained reported',elb_ann,solver); end
+    if ok
+        e=eC; slack=G*e-d; parts=cell(1,numel(tags));
+        for k=1:numel(tags), ix=rng(k,1):rng(k,2); nb=sum(slack(ix)<1e-4);
+            parts{k}=sprintf('%s@%.2f%%: %d/%d q binding',tags{k},lvl{k},nb,numel(ix)); end
+        status=sprintf('ON (%s) -- %s',solver,strjoin(parts,' ; '));
+    else, e=-Q\c; status=sprintf('%s did NOT converge -> unconstrained reported',solver); end
 end
 % reconstruct the realised endo path under the optimal shocks (regime-appropriate recon closure)
 Yo=P.recon{1}(e);
