@@ -291,7 +291,7 @@ annualised where stated. Every response is quoted with its shock size.
 s.d.) the AUD appreciates: in the VAR (REGIME=0, production) regime $s^{gap}$ troughs at
 **$-0.627\%$ @Q6**. The forward-financial HYBRID (REGIME=2) regime is comparable on FX (trough
 **$-0.587\%$**, re-disciplined by the normalised $pv^{uip}$), a milder ordering than the *gap* trough
-where the forward jumpers *amplify* the real response (VAR $-0.339\%$ < HYBRID $-0.387\%$); here the FX
+where the forward jumpers *amplify* the real response (VAR $-0.339\%$ < HYBRID $-0.380\%$); here the FX
 channel is a *minor* contributor to the monetary response. The moderate aggregate response comes from
 the rate-sensitive domestic-demand and household-wealth blocks, not from FX — a distinctive feature
 relative to MARTIN-style models. The corrected export-vs-FX coefficient ($b_{3,x}=+0.10$, imposed at
@@ -304,7 +304,7 @@ at **$-4.11\%$ @Q13** — the bulk of the appreciation arriving through the UIP 
 channel (the boom lifts CPI inflation $\pi_{au}$ by **$+0.112$ %/q @Q1** and VA-price inflation $\pi^Q$
 by **$+1.41$ annualised pp @Q1**, the RBA tightens, and the rate differential appreciates the currency)
 rather than the small direct $\beta_{s,tot}$ leg. The boom is a slow, modest, correctly-signed
-capacity–export cycle: real GDP $\ln Q$ climbs to **$+0.595\%$ @Q40** and the aggregate output gap
+capacity–export cycle: real GDP $\ln Q$ climbs to **$+0.602\%$ @Q42** and the aggregate output gap
 $\hat y^{au}$ turns positive (**$+0.234\%$ @Q38**), after a small early dip while demand lags the
 supply build-out — the *non-mining* gap $\hat y^{nm}$, which bears the appreciation and the
 crowding-out, dips **$-0.133\%$ @Q6**. The ToT$\to$property-income$\to$consumption channel is present
@@ -316,8 +316,7 @@ of strong commodity$\to$inflation$\to$RBA pass-through.
 **Foreign demand.** A 1pp foreign-demand shock ($\varepsilon^{q,US}$; shock size $0.01 = 0.90$
 residual s.d.) is mildly expansionary and **depreciates** the AUD: in the VAR (REGIME=0, production)
 regime $s^{gap}$ peaks at **$-0.512\%$ @Q17** and the output gap $\hat y^{au}$ at **$+0.036\%$ @Q4**
-(real GDP $\ln Q$ $+0.076\%$ @Q40 [GT?] — the gate reports the output gap, not $\ln Q$, for the
-non-monetary battery). The depreciation reflects the world-demand quantity channel working through net
+(real GDP $\ln Q$ **$+0.082\%$ @Q46** at the 1pp impulse). The depreciation reflects the world-demand quantity channel working through net
 exports and NFA rather than a rate differential.
 
 **Permanent terms of trade (the Dutch-disease signature).** A permanent ToT trend shock

@@ -313,17 +313,18 @@ For the **monetary** transmission this block prices, see the headline 100bp tigh
 100bp cash-rate shock, the current production-VAR gate (REGIME=0, `check_bk_var_report.txt`) puts the
 output-gap trough at $\hat y^{au}$ **−0.339% @Q7** and $s^{gap}$ **−0.627% @Q6**, with real GDP $\ln Q$
 at **−0.367% @Q8** (from the matching `paper_irf_peaks.txt` pack). The long yield itself barely moves — it peaks at only $+0.019\%$ @Q2 and turns very
-slightly negative later (about $-0.037$ @Q15 [GT?]), because a transitory cash shock leaves the
+slightly negative later (about $-0.015$ @Q15, and only $-0.002$ by Q40, under the 100bp cash shock),
+because a transitory cash shock leaves the
 10-year almost unchanged under the expectations hypothesis. But the *blended* funding anchors — heavily
 cash-weighted on the variable-rate AU funding mix — move the WACC, the user cost, and the mortgage rate
 enough to deliver business-investment growth **−0.261% @Q4** and housing-investment growth
 **−0.229% @Q4** (peaks from `paper_irf_peaks.txt`, 2026-07-05). Transmission deepens under the forward
-financial regimes: the gap trough is **−0.380%** under full-MCE (REGIME=1, `check_bk_report.txt`) and
-**−0.387%** under the default HYBRID (REGIME=2), against the VAR's **−0.339%** — the ordering driven by
+financial regimes: the gap trough is **−0.387% @Q7** under full-MCE (REGIME=1, `check_bk_report.txt`) and
+**−0.380% @Q6** under the default HYBRID (REGIME=2), against the VAR's **−0.339% @Q7** — the ordering driven by
 the forward financial jumpers ($pv_i$, $pv_{i,uip}$) that live in this block and the FX block.
 
 > **Units caution.** $DSR^{gap}$, $d2y^{gap}$, and the leverage gap $lev^{nfc}_{gap}$ are pp-class
 > accounting/state variables; under large shock sizes they are not reported in ×100 percent terms and
 > should not be quoted as percentages without rechecking the scale. The housing-leverage peaks at
-> policy/1σ sizes (e.g. leverage $d2y^{gap}$ −0.179% @Q9 under the 100bp tightening [GT?]) are reported
+> policy/1σ sizes (e.g. leverage $d2y^{gap}$ −0.181% @Q9 under the 100bp tightening) are reported
 > in the housing chapter (§7).

@@ -142,25 +142,25 @@ populated IRF artifact at the current re-pin but qualitatively unchanged.)
 #### 17.2.1 Regime ordering and the forward-amplification verdict
 
 The three regimes give a clean ordering on the monetary gap trough (Table 17.2). The financial-market
-forward jumpers **amplify** the contraction: HYBRID, where only those jumpers are forward, is the
-deepest ($\hat y^{au}\,-0.387\%$); full MCE, which *additionally* makes the real-side present values
-forward, is a touch shallower ($-0.380\%$) because the real-side forward-smoothing — agents
-anticipating the within-window reversion — partly offsets the financial amplification; and the
-backward VAR is shallowest ($-0.339\%$). So the ordering by depth is **VAR $<$ MCE $<$ HYBRID**.
+forward jumpers **amplify** the contraction: HYBRID, where only those jumpers are forward, deepens the
+output-gap trough to $-0.380\%$; full MCE, which *additionally* makes the real-side present values
+forward, is deeper still ($\hat y^{au}\,-0.387\%$) — the real-side look-through reinforces rather than
+offsets the financial amplification; and the backward VAR is shallowest ($-0.339\%$). So the ordering
+by depth is **VAR $<$ HYBRID $<$ MCE**.
 
 #### Table 17.2 — 100bp monetary IRF by expectation regime
 
 | Variable (peak) | VAR (REGIME=0) | full-MCE (REGIME=1) | HYBRID (REGIME=2) |
 |---|---|---|---|
-| Output gap $\hat y^{au}$ | **−0.339% @Q7** | −0.380% @Q7 | −0.387% @Q7 |
-| Real GDP $\ln Q$ | **−0.367% @Q8** | deep/slow [GT?] | −0.4555% @Q19 [GT?] |
+| Output gap $\hat y^{au}$ | **−0.339% @Q7** | −0.387% @Q7 | −0.380% @Q6 |
+| Real GDP $\ln Q$ | **−0.367% @Q8** | −0.454% @Q18 (deep/slow) | −0.436% @Q8 |
 | Exchange rate $s^{gap}$ | **−0.627% @Q6** | −0.587% | −0.613% |
 | BK / $n_{\exp}$ | backward; $\max\lvert\mathrm{eig}\rvert=1.0$ | $11/11$; $2.058$ | $3/3$; $1.0875$ |
 | Stability gate | PASS | PASS | PASS |
 
 *Troughs read from the current `check_bk_var` (VAR) and `check_bk` (full-MCE / HYBRID) gate outputs.
-The real-GDP $\ln Q$ trough deepens and slows under the forward regimes; the value shown is the HYBRID
-deep-and-slow trough $-0.4555\%$ at Q19.*
+The real-GDP $\ln Q$ trough deepens under the forward regimes; the deepest-and-slowest is the full-MCE
+trough $-0.454\%$ at Q18, with HYBRID at $-0.436\%$ at Q8.*
 
 The economic reading is the financial-jumper channel. The UIP/rate present values price the persistent
 expected tightening into a larger AUD appreciation and, via the (now correctly-signed) export-vs-FX
@@ -183,9 +183,9 @@ production output, not diagnostics. Each is quoted at its policy-relevant scale 
 doctrine (a "1pp" quantity shock is $0.01$ in fraction units), and the scale is stated with each.
 
 **10% commodity-price boom** ($\varepsilon^{pcom}$, scale 1.54; Figure 17.2). A slow capacity-export
-cycle: real GDP climbs to **$+0.595\%$ at Q40** while the output gap *dips negative early* (demand lags
-the supply build-out; the early trough is $-0.217\%$ at Q9 `[GT?]` — the live gate records only the
-positive peak) before turning positive at **$+0.234\%$ at Q38**. It appreciates the AUD sharply
+cycle: real GDP climbs to **$+0.602\%$ at Q42** while the output gap *dips negative early* (demand lags
+the supply build-out; the early trough is **$-0.217\%$ at Q9**) before turning positive at
+**$+0.234\%$ at Q38**. It appreciates the AUD sharply
 (**$s^{gap}\,-4.115\%$ at Q13**). The terms-of-trade income channel reaches
 households weakly through property income (the Option-A leg, small but present, not zero), as the ABS
 estimation finds. The large commodity-currency appreciation is a deliberate commodity-exporter feature,
@@ -196,7 +196,7 @@ on the high side of external AU-DSGE comparators; we disclose it as such rather 
 *Figure 17.2 — 10% commodity-price boom ($\varepsilon^{pcom}$, scale 1.54), production VAR.*
 
 **1pp foreign-demand shock** ($\varepsilon^{q\_us}$, scale 0.90; Figure 17.3). Mildly expansionary in
-output — the output gap peaks at $+0.036\%$ (Q4) and the real level builds to $+0.076\%$ (Q40) — and
+output — the output gap peaks at $+0.036\%$ (Q4) and the real level builds to $+0.082\%$ (Q46) — and
 the AUD **depreciates** ($s^{gap}\,-0.512\%$ at Q17): a foreign-demand expansion raises expected US
 rates and the rate differential moves against the AUD, the audit-M1 UIP sign. (CPI is essentially flat,
 $-0.006\,\%/q$ at Q11; the AUD depreciation reverts, as the current non-monetary gate confirms.)
@@ -520,12 +520,12 @@ The assembled model has six properties. (1) **Monetary transmission is moderate 
 a 100bp tightening troughs at $\hat y^{au}\,-0.339\%$ (Q7) / $\ln Q\,-0.367\%$ (Q8), with the AUD
 appreciating $-0.627\%$, a near-flat CPI ($-0.058\,\%/q$, the AENA wage channel carrying the
 disinflation), a small 10-year-yield move, and reversion to the balanced-growth path with no permanent
-shift. (2) **The regime ordering is itself a result**: VAR $<$ MCE $<$ HYBRID
+shift. (2) **The regime ordering is itself a result**: VAR $<$ HYBRID $<$ MCE
 ($-0.339\% < -0.380\% < -0.387\%$), the forward financial jumpers *amplifying* the contraction — the
 reverse of FR-BDF's net dampening, because AU-PAC's real-side look-through is too weak to overturn the
 financial amplification; all three regimes are bounded and gate-passing. (3) **The conditional
 responses are production-grade and correctly signed**: a slow commodity capacity-export cycle
-($\ln Q\,+0.595\%$ at Q40, AUD $-4.115\%$), a mildly expansionary foreign-demand shock with the AUD
+($\ln Q\,+0.602\%$ at Q42, AUD $-4.115\%$), a mildly expansionary foreign-demand shock with the AUD
 depreciating, a modest supply-side government multiplier ($\hat y^{au}\,+0.394\%$, down from the old
 $\ln Q\,+1.49\%$ after the demand-determined-non-market rebuild), a sharp cost-push nominal response,
 and a one-for-one term-premium pass-through. (4) **The permanent supply margins are coherent**:

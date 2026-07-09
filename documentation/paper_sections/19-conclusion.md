@@ -52,7 +52,7 @@ The headline transmission case is moderate and money-neutral: a 100 bp cash-rate
 real GDP at **−0.367% @Q8**, appreciates the AUD ($s^{gap}$ **−0.627% @Q6**), and lowers consumer
 prices only −0.074 %/q ($\pi_c$ trough @Q4), with all levels reverting to $\approx$0 by Q200. A
 result in its own right is the regime ordering of the output-gap trough —
-**VAR (−0.339%) $\prec$ full-MCE (−0.380%) $\prec$ HYBRID (−0.387%)** — in which the forward
+**VAR (−0.339%) $\prec$ HYBRID (−0.380%) $\prec$ full-MCE (−0.387%)** — in which the forward
 *financial* jumpers amplify transmission. This is the reverse of FR-BDF, where forward
 *non-financial* dampening pulls full MCE below the backward VAR; in AU-PAC the real-side
 look-through is too weak to overturn the financial amplification, because consumption
@@ -66,9 +66,9 @@ ECB-BASE default.
 the terms of trade are textbook the dominant driver of the cycle. AU-PAC reproduces the
 *direction* but finds the transmission to *domestic demand* genuinely weak — a substantive
 result, not a residual error. A 10% commodity boom ($\varepsilon^{pcom}$, scale 1.54) raises real
-GDP only **+0.595% by Q40** on a slow capacity-driven climb (the output gap peaks at only
+GDP only **+0.602% @Q42** on a slow capacity-driven climb (the output gap peaks at only
 $\hat y^{au}$ **+0.234% @Q38**), with the gap *dipping* negative early ($\hat y^{au}$
-**−0.132% @Q8** [GT?], demand lagging the supply build), an inflationary impact ($\pi_{au}$
+**−0.217% @Q9**, demand lagging the supply build), an inflationary impact ($\pi_{au}$
 +0.112 %/q @Q1, $\pi^Q$ +1.409 ann.pp @Q1), a sharp AUD appreciation ($s^{gap}$ **−4.115% @Q13**),
 and a mining-capex jump ($\Delta\ln i^B$ +0.669% @Q2). The household arc is faint (property income
 +0.359% @Q36, $\ln C$ via wealth small). Three estimated facts carry it: the mining
@@ -150,7 +150,7 @@ loading $\beta_{s,tot}=0.0003$ is held at a calibrated working value, well below
 significant data point ($+0.107$, $t=6.7$), deliberately to avoid double-counting the UIP
 appreciation; the belief–live policy-rate detune (live $\lambda_i=0.9576$ versus belief
 $a_{1,i}=0.85$) buys bounded resonance at the cost of a still-*partial* term-structure repair
-($i_{10y}$ moves only −0.037 in the headline tightening); and several slow-moving labour-supply
+($i_{10y}$ moves only −0.015 @Q15 in the headline tightening); and several slow-moving labour-supply
 trends are calibrated against RBA/Treasury anchors rather than freshly estimated. **Offline
 levels steady state:** the model runs in pure deviation form, so its balanced-growth *levels* and
 great ratios are reconstructed offline rather than solved in-model — the native trending-target

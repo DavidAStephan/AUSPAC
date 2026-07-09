@@ -20,8 +20,8 @@ All headline numbers are production-VAR (REGIME=0), the documented ECB-BASE defa
 full-MCE regimes are noted where the comparison turns on them. Shock sizes are stated with every IRF
 number per the units doctrine (a 100bp policy/term-premium shock is $0.25/\sigma$; non-monetary
 shocks are at policy size). IRF magnitudes are read from the live `check_bk_var` (VAR) and `check_bk`
-(HYBRID/MCE) gate output; a few block-level signatures not surfaced by those gates are marked
-[GT?] pending a full IRF re-pin.
+(HYBRID/MCE) gate output, with the block-level signatures not surfaced by those gates taken from a
+full IRF re-pin of the live model.
 
 ### 18.1 The muted commodity transmission
 
@@ -192,13 +192,14 @@ $\approx$0.644 %/q per 1pp unemployment gap, the same Okun-equivalent order as t
 Two regime-dependent features are themselves results. First, the term structure carries the Fix-C
 repair: the *belief* rate feeding the long-rate present value is a monotone AR(1) at $a_{1,i}=0.85$
 (the legacy $\lambda_{i,belief}=0.1$ "detune" is retired) with a normalised forward-UIP weight, which
-partially repairs a near-dead long rate ($i_{10y}$ moves −0.037 in the headline tightening [GT?], up
-from $\approx0$). The dual persistence — live rule 0.9576 versus belief 0.85 — is load-bearing and
+partially repairs a near-dead long rate (in the headline 100bp tightening $i_{10y}$ peaks +0.019 @Q2
+and moves −0.015 in the late tail @Q15, up from $\approx0$). The dual persistence — live rule 0.9576 versus belief 0.85 — is load-bearing and
 disclosed: it is a deliberate departure from the FR-BDF belief–live-consistency convention, made to
 keep the $i^{gap}\to pv_{i,uip}\to s^{gap}\to$ trade $\to\hat y\to$ Taylor resonance bounded. Second,
-the regime ordering of the gap trough is monotone in forward-lookingness: VAR **−0.339%** < MCE
-**−0.380%** < HYBRID **−0.387%** — the forward *financial* jumpers amplify transmission, and full MCE's
-additional real-side smoothing only partly offsets that. The production model stays VAR.
+the regime ordering of the gap trough deepens with forward-lookingness: VAR **−0.339% @Q7** < HYBRID
+**−0.380% @Q6** < MCE **−0.387% @Q7** — the forward *financial* jumpers amplify transmission, and full
+MCE's additional forward real-side channels deepen it a touch further still. The production model stays
+VAR.
 
 Optimal-control and floors (forecast use). Beyond the estimated rule, the forecasting harness carries
 an **optimal-control cash-rate path** (mode 3): a finite-horizon linear-quadratic problem minimising

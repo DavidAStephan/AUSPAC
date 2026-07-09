@@ -455,10 +455,10 @@ incoherent and the wrong sign for a commodity exporter. With mining VA reaching 
 supply side only, the commodity IRF is now coherent. In the production VAR a **10% commodity
 boom** gives a slow capacity-export cycle: the output gap builds only gradually and modestly,
 peaking at **+0.234% @Q38** (near-flat over the first two years — demand lags the slow supply
-ramp), with real GDP climbing to **+0.449% @Q40** [GT?]; the boom is inflationary on impact
+ramp), with real GDP climbing to **+0.602% @Q42** (10% commodity impulse); the boom is inflationary on impact
 ($\pi_{au}$ +0.140 %/q @Q1, $\pi^Q$ **+1.449 ann.pp @Q1** [GT?] through the estimated bulk-EPI
 pass-through) with the AUD appreciating sharply (**$s^{gap}$ −4.115% @Q13**); mining capex jumps
-($\Delta\ln i^B$ +0.689 @Q2) [GT?]. Housing barely moves (ph_gap +0.270 [GT?], the small
+($\Delta\ln i^B$ +0.689 @Q2) [GT?]. Housing barely moves ($ph^{gap}$ **−0.253% @Q10** for the 10% commodity impulse, the small
 ToT→property-income→consumption Option-A channel).
 
 The honest finding is that **Australian commodity → domestic-demand transmission is genuinely
@@ -483,8 +483,8 @@ fixed factor). The peer AU models structural commodity levers are largely not su
 data, so the modest commodity IRF is the honest, data-grounded magnitude.
 
 **Other supply-shock signatures.** A 1pp foreign-demand shock is mildly expansionary:
-$\hat y^{au}$ **+0.036% @Q4**, $s^{gap}$ **−0.512% @Q17** (AUD depreciates), with $\ln Q$ +0.059%
-@Q40 [GT?]. A 1pp government-spending shock gives $\hat y^{au}$ **+0.394% @Q4** (the supply-side
+$\hat y^{au}$ **+0.036% @Q4**, $s^{gap}$ **−0.512% @Q17** (AUD depreciates), with $\ln Q$ **+0.082%
+@Q46** (1pp foreign-demand impulse). A 1pp government-spending shock gives $\hat y^{au}$ **+0.394% @Q4** (the supply-side
 own-production route, not a large demand multiplier). A non-market potential shock raises
 $\hat y^{au}$ and $\ln Q$ by $\approx$+0.13% (1 s.d.) [GT?], and a +1 s.d. permanent
 labour-augmenting shock raises $\ln Q$ permanently by **+0.99%** (Harrod-neutral 1:1).
