@@ -766,7 +766,7 @@ gap combination, and a belief Okun row mapping that combination into $b^{u}$
 non-mining gap is rate-sensitive. Equation (3.3) makes the mining gap a near-acyclical real
 AR with **no** direct commodity-price response ($\psi_{qm}=0$, the supply-constrained AU
 finding) driven only by a modest world-demand leg ($\psi^{wd}_{qm}=0.1987$ on the lagged US gap,
-OLS $t=2.2$; this is the live structural coefficient, which the belief companion shares). Note that
+OLS $t=2.2$; the belief companion uses the smaller NIW-SUR posterior $\psi^{wd,bel}_{qm}=0.0467$). Note that
 the live commodity *price* trend and cycle enter mining investment through a separate
 forward-PAC block (Chapter on the supply side); the belief mining gap captures only quantity
 utilisation.
@@ -811,11 +811,12 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
 **Table 3.1c: E-SAT companion coefficients (production vintage).** For the six dynamics-bearing
 rows the *Value* column reports the **NIW-SUR posterior mean** from the 2026-07-03 joint run
 (`data/pac_blocks/results_esat_bvar.matport.txt`), *not* the Minnesota prior mean; where the prior
-differs materially it is given in the note. Three legs are the exception: the mining $\rho_{qm}$ and
-$\psi^{wd}_{qm}$ and the US-gap $\lambda_{q,us}$ are **single parameters shared** with the structural
-equations (they carry the OLS structural value in the live model — hence no "$bel$" superscript in
-(3.3), (3.6)–(3.7)); the joint BVAR did estimate distinct posteriors for them (0.6301 / 0.0467 / 0.8954),
-but those were not separately wired, unlike the policy/Phillips/Okun belief rows. The near-acyclical
+differs materially it is given in the note. The mining $\rho_{qm}$, $\psi^{wd}_{qm}$ and the US-gap
+$\lambda_{q,us}$ enter the belief companion as **dedicated belief-companion parameters**
+($\rho_{qm}^{bel}=0.6301$, $\psi^{wd,bel}_{qm}=0.0467$, $\lambda^{bel}_{q,us}=0.8954$; wired 2026-07-09),
+distinct from the structural coefficients (0.6352 / 0.1987 / 0.8057) that the realised $q_m$-gap and
+US-gap laws (3.3) retain — so the shadow companion the $pv_\bullet$/$h^{pac}$ literals are minted from is
+self-consistent with the estimated posteriors (guarded by `check_belief_sync`). The near-acyclical
 non-market/dwellings closers and the shared-shock fiscal/FX states keep their dedicated single-equation
 estimators, and $\sigma_q$/$a_{1,i}$ are calibrated (flagged as such). All values are in the model's
 native units for the row (§3.5).
@@ -828,9 +829,9 @@ native units for the row (§3.5).
 | | $\phi^{bel}_g$ (fiscal spillover) | 0.0284 | ESTIMATED (E4; prior 0.084 from the I-O market share) |
 | Fiscal (3.2) | $\rho^{bel}_g$ | 0.8823 | ESTIMATED (E4 state, shared $\varepsilon_g$) |
 | FX | $\rho^{bel}_s$ | 0.775 | shared $\varepsilon_s$ FX belief state ($=\rho_s$, F5 2026-07-04) |
-| Mining (3.3) | $\rho_{qm}$ | 0.6352 | SHARED with the structural leg (OLS $t=9.3$); the BVAR belief posterior 0.6301 was estimated but not separately wired |
+| Mining (3.3) | $\rho^{bel}_{qm}$ | 0.6301 | ESTIMATED (NIW-SUR belief posterior, wired 2026-07-09; structural $\rho_{qm}=0.6352$, OLS $t=9.3$) |
 | | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
-| | $\psi^{wd}_{qm}$ | 0.1987 | SHARED with the structural leg (OLS $t=2.2$); the BVAR belief posterior 0.0467 (system pulls the US-gap loading down) was estimated but not separately wired |
+| | $\psi^{wd,bel}_{qm}$ | 0.0467 | ESTIMATED (NIW-SUR belief posterior, wired 2026-07-09; the system pulls the US-gap loading to under a quarter of the structural $\psi^{wd}_{qm}=0.1987$, OLS $t=2.2$) |
 | Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
 | | $a_{2,i}$ | 0 | retired reversal slot |
 | | $\alpha_i^{bel}$ | 0.0441 | ESTIMATED (own parameter; the live $\alpha_i=0.3001$ no longer double-serves the belief row) |
@@ -840,7 +841,7 @@ native units for the row (§3.5).
 | | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0010 / $-0.0003$ / 0.0239 | ESTIMATED (the wrong-signed import read is gone; live $\gamma_{oil}=0$ unchanged) |
 | Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.9123 / $-0.1143$ | ESTIMATED (slope now on the CONTEMPORANEOUS combination) |
 | Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
-| | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | $\rho_{dw}$ single-equation estimate; $\lambda_{q,us}$ SHARED with the structural US-gap AR (the BVAR belief posterior 0.8954 was estimated but not separately wired) |
+| | $\rho_{dw}$ / $\lambda^{bel}_{q,us}$ | 0.945 / 0.8954 | $\rho_{dw}$ single-equation estimate; $\lambda^{bel}_{q,us}$ NIW-SUR belief posterior, wired 2026-07-09 (structural $\lambda_{q,us}=0.8057$) |
 | Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
 
 **Companion impulse responses.** Because the companion is a self-contained VAR(1), its own IRFs can

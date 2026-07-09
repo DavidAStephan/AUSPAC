@@ -51,7 +51,7 @@ lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           
 lambda_i        = 0.1;
 alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
 a1_i            = 0.85;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 9.90;
-lambda_q_us     = 0.8057;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
+lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
 gamma_oil       = 0.0239;   // ESAT-BVAR 2026-07-03
@@ -66,7 +66,7 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 beta_pac        = 0.98;
-w_qn_m = 0.1180; rho_qm = 0.6352; psi_qm = 0.0; psi_qm_wd = 0.1987;
+w_qn_m = 0.1180; rho_qm = 0.6301; psi_qm = 0.0; psi_qm_wd = 0.0467;
 w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928;
 rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;
 
