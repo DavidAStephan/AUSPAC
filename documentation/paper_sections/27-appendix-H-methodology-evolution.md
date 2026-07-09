@@ -10,11 +10,14 @@ Phase L2 OLS audit and the E-SAT-shadow architectural fixes (§H.2); the trade-b
 false trail that turned out to be an ABS *Trend*-versus-*Seasonally-Adjusted* data error (§H.3); the
 industry five-way value-added split and the four-to-three expectation-regime collapse (§H.4); the
 wealth/income consumption arc and the permanent-income restructure (§H.5); the wage-Phillips
-slope history $\kappa_w:34.32\to125\to24.5\to17\to34.32$ (§H.6); the Fix-C term-structure repair and the
+slope history $\kappa_w:34.32\to125\to24.5\to17\to351.7$, including the 2026-06-30 switch of the wage
+series to average earnings per employee (AENA) (§H.6); the Fix-C term-structure repair and the
 Taylor-on-unemployment-gap swap (§H.7); the TFP$\to$GDP 1:1 supply rebuild (§H.8); the commodity
 trend/cycle decomposition and the permanent-FX Dutch-disease RER trend (§H.9); the housing
-credit/transaction block (§H.10); the dimension and IRF-headline lineage across drafts (§H.11); and
-the 2026-06-28 `kappa_debt` name-collision fix (§H.12). Section §H.13 collects the durable lessons.
+credit/transaction block (§H.10); the dimension and IRF-headline lineage across drafts (§H.11); the
+2026-06-28 `kappa_debt` name-collision fix (§H.12); the durable lessons (§H.13); the 2026-07-04
+ECB-MC alignment workflow (§H.14); the labour-market vacancy/Beveridge buffer-stock block (§H.15);
+and the optimal-control forecast mode with the occasionally-binding unemployment floor (§H.16).
 
 The single recurring discipline behind every arc is the one stated in the body: *never impose a
 stylized fact against a significant estimate, and never carry a stale number forward.* Several of the
@@ -109,26 +112,29 @@ read by Series-ID lookup with a Series-Type assertion, never by hardcoded column
 
 The model was single-sector, then briefly two-sector (mining versus non-mining). It is now a
 **five-way gross-value-added partition** with GDP formed as a VA-weighted sum (the reconstruction
-identity holds to $2.7\times10^{-11}$). The non-mining-market potential was promoted from a
-log-linear surrogate to a genuine nonlinear CES aggregator in which the elasticity $\sigma_{nm}=0.545$
-(t = 12.9) bites in the production function rather than only in a first-order approximation; mining,
-dwellings, non-market and agriculture were given explicit level production functions. Under the **F2
-gap-as-residual flip**, the realised output gap became the residual $\hat y^{au}=\ln Q-\ln Q^N$, a
-production/demand hybrid, with a trend-cointegration error-correction term ($\theta_{dem}=0.05$) tying
-demand to potential so that the residual gap cointegrates under permanent trend shocks. A `kappa_mqc`
-commodity-currency leak — a $\times 100$ units artifact that had earlier inflated the commodity IRF —
-was retired here, cutting the 10%-commodity GDP peak from about $+0.72\%$ to about $+0.17\%$ in the
-then-current vintage (later superseded again by the trend/cycle rebuild of §H.9).
+identity holds to $2.7\times10^{-11}$; live VA weights $w^{QN}$ = mining 0.118 / non-mining market
+0.583 / non-market 0.1849 / dwellings 0.0928 / agriculture 0.0213). The non-mining-market potential
+was promoted from a log-linear surrogate to a genuine nonlinear CES aggregator in which the elasticity
+$\sigma_{nm}=0.545$ (t = 12.9) bites in the production function rather than only in a first-order
+approximation; mining, dwellings, non-market and agriculture were given explicit level production
+functions. Under the **F2 gap-as-residual flip**, the realised output gap became the residual
+$\hat y^{au}=\ln Q-\ln Q^N$, a production/demand hybrid, with a trend-cointegration error-correction
+term ($\theta_{dem}=0.05$) tying demand to potential so that the residual gap cointegrates under
+permanent trend shocks. A `kappa_mqc` commodity-currency leak — a $\times 100$ units artifact that had
+earlier inflated the commodity IRF — was retired here, cutting the 10%-commodity GDP peak from about
+$+0.72\%$ to about $+0.17\%$ in the then-current vintage (later superseded again by the trend/cycle
+rebuild of §H.9).
 
 The expectation configurations were collapsed from **four** (VAR / O2 / Full-MCE / MCE-PAC) to
 **exactly three** selected by a single `-DREGIME=N` switch: **REGIME=0** VAR backward (production
-headline, $\max|\mathrm{eig}|=1.000$); **REGIME=1** full-MCE (every PV object forward); **REGIME=2**
-HYBRID (the financial-market jumpers `pv_i`/`pv_i_uip`/`pv_r_lh_gap` forward, the real side and PAC
-blocks backward). Two old claims were retired in the process: the "O2" label, and the characterisation
-of full-MCE as *catastrophic* (a $\approx-99\%$ blow-up). The blow-up predated the 2026-06-09 $s^{gap}$
-re-specification; once that was in place full-MCE solves cleanly and gate-passes. The genuine ordering
-— established only after the myopic-extractor artifact of §H.5 was fixed — is that the forward regimes
-*amplify* the monetary transmission, not dampen it.
+headline, $\max|\mathrm{eig}|=1.000$); **REGIME=1** full-MCE (every PV object forward,
+$n_{\exp}=11$, $\max|\mathrm{eig}|=2.058$); **REGIME=2** HYBRID (the financial-market jumpers
+`pv_i`/`pv_i_uip`/`pv_r_lh_gap` forward, the real side and PAC blocks backward, $n_{\exp}=3$,
+$\max|\mathrm{eig}|=1.0875$; the production default). Two old claims were retired in the process: the
+"O2" label, and the characterisation of full-MCE as *catastrophic* (a $\approx-99\%$ blow-up). The
+blow-up predated the 2026-06-09 $s^{gap}$ re-specification; once that was in place full-MCE solves
+cleanly and gate-passes. The genuine ordering — established only after the myopic-extractor artifact of
+§H.5 was fixed — is that the forward regimes *amplify* the monetary transmission, not dampen it.
 
 ### H.5 The wealth/income consumption arc and the permanent-income restructure
 
@@ -160,14 +166,15 @@ unit long-run elasticity); only the *redundant* `pv_yh`$\to\ln C^\star$ Beveridg
 is correctly excluded from the gap. The ToT income channel is **live but small**: a commodity windfall
 reaches household property income via $\alpha_{prop,com}\cdot pcom^{level}$, faithfully tiny because
 the AU household dividend response to commodities is empirically weak (foreign-ownership mute). The
-dampening verdict was negative: even at unit elasticity, full-MCE stays about 24% deeper than VAR —
-the MCE/VAR wedge is FX/rate-driven, not consumption-driven, and AU's belief companion is a lagged
-smoother rather than an optimistic forecaster, so there is no optimism for forward agents to strip.
+dampening verdict was negative: even at unit elasticity, full-MCE stays deeper than VAR — the MCE/VAR
+wedge is FX/rate-driven, not consumption-driven, and AU's belief companion is a lagged smoother rather
+than an optimistic forecaster, so there is no optimism for forward agents to strip.
 
-### H.6 The wage-Phillips slope history ($\kappa_w:\ 34.32\to125\to24.5\to17\to34.32$)
+### H.6 The wage-Phillips slope history ($\kappa_w:\ 34.32\to125\to24.5\to17\to351.7$) and the AENA wage switch
 
 The wage-Phillips slack slope $\kappa_w$ has the most instructive lineage in the model, because each
-move corrected a *mis-application* of an estimate rather than re-estimating it.
+move corrected a *mis-application* of an estimate (or a change of units, or of the underlying wage
+series) rather than re-estimating the economics.
 
 1. **$34.32$.** The OLS slack slope is $0.3432$ per pp of unemployment gap (t = −2.96, N = 121),
    significant. An earlier draft had imposed a near-flat slope against this estimate, on the
@@ -186,15 +193,28 @@ move corrected a *mis-application* of an estimate rather than re-estimating it.
 3. **$24.5$.** When the belief-rate term structure was repaired (§H.7, Fix-C), the belief present
    values changed and $\kappa_w$ was recalibrated to the new PVs, landing at $\kappa_w=24.5$
    alongside $\alpha_{s,uip}:0.075\to0.0185$.
-4. **$17$.** The 2026-06-30 AENA wage re-estimation ($\lambda_w=0.356$, $\gamma_w=0$) was followed by
-   a recalibration of $\kappa_w$ to 17 to preserve the then-current CPI transmission target
-   ($\approx-0.18$ pp p.a.) — an IRF-target calibration made inside an economy that still carried the
-   $e$-level ERPT seam and the near-nil Taylor activity leg.
-5. **$34.32$ (live).** The 2026-07-03 units repair (deep review C1/M2: consumer ERPT restored to its
-   estimated at-the-dock value; the Taylor unemployment leg rescaled to its intended per-pp response)
-   removed the reasons for target-chasing. The production value returned to the **estimation-anchored
-   units-correct** $\kappa_w=0.3432\times100=34.32$, and its status is plain ESTIMATED. Year-ended CPI
-   under 100bp lands at $\approx-0.11$ pp p.a. — the data's answer, inside the empirical RBA band.
+4. **$17$ (the AENA wage switch).** On 2026-06-30 the wage-inflation object $\pi_w$ was switched from a
+   synthetic unit-labour-cost proxy to **average earnings per employee (AENA)** — compensation of
+   employees divided by employment (ABS 5206). The alternatives were rejected on data grounds: the
+   total-compensation *bill* confounds hours and headcount, and the Wage Price Index produced a
+   negative forecast. The re-estimation on AENA gave own-lag persistence $\lambda_w=0.356$ and
+   CPI-indexation weight $\gamma_w=0$ (the AENA indexation term was insignificant and wrong-signed, so
+   the wage anchors to $\bar\pi_{au}$ in the long run). The important *qualitative* consequence is that
+   the real wage becomes flat / anchored under the AENA measure. $\kappa_w$ was then recalibrated to
+   17 to preserve the then-current CPI transmission target ($\approx-0.18$ pp p.a.) — an IRF-target
+   calibration made inside an economy that still carried the $e$-level ERPT seam and the near-nil
+   Taylor activity leg. (A cautionary estimation note recorded from this switch: the constrained
+   "$R^2$" reported on a gap-variance basis can turn negative — $-0.48$ here; the standard $R^2$ on
+   $\pi_w$ is the meaningful one.)
+5. **$351.7$ (live).** Two later units repairs removed the reasons for target-chasing. The 2026-07-03
+   deep review restored the consumer ERPT to its estimated at-the-dock value and rescaled the Taylor
+   unemployment leg to its intended per-pp response (§H.7). With the seam gone, $\kappa_w$ was re-landed
+   from the ESAT-BVAR estimation onto the fraction-class **PV** unemployment-gap scale, giving the live
+   $\kappa_w=351.7$ (the effective response is $\approx0.644$ %/q per 1pp of unemployment gap; its
+   status is ESTIMATED, on AENA with $\lambda_w=0.356$, $\gamma_w=0$). The bare number is large only
+   because it sits on the discounted-mean PV object in fraction-class units; the economics is the same
+   steep wage / anchored real-wage curve, and year-ended CPI under 100bp stays inside the empirical RBA
+   band.
 
 A slope-on-PV audit confirmed $\kappa_w$ was the *unique* live proxy mismatch: the consumption
 real-rate PV slope $\alpha_{c,r}$ has the same proxy origin but is deliberately set to 0 (the ECB
@@ -225,11 +245,14 @@ shallow; the HYBRID regime (which sums the live persistent rate forward) gives a
 retained as the IRF/scenario option.
 
 The **B1 Taylor-on-unemployment-gap swap** (merged `b540ca3`) re-pointed the policy rule's activity
-leg from the output gap to the U−NAIRU gap, in both the live rule ($\beta_u=64.4$ post the 2026-07-03 units rescale) and the belief
-companion ($\beta_{u,belief}=0.769$ at the time; 2.73 after the 2026-07-03 M2 rescale), with the five PV literals and five h-vectors regenerated. All
-three gates passed with **no re-tuning** of $\kappa_w$ or $\alpha_{s,uip}$. The swap left the Fix-C
-term structure intact (the HYBRID forward jumpers price the live rate, immune to the belief swap), and
-the worry that a U-responsive rule would amplify FX proved unfounded — the persistent $u^{gap}$ enters
+leg from the output gap to the U−NAIRU gap, in both the live rule and the belief companion, with the
+five PV literals and five h-vectors regenerated. All three gates passed with **no re-tuning** of
+$\kappa_w$ or $\alpha_{s,uip}$. At the swap the live coefficient was $\beta_u=0.644$ and the belief
+$\beta_{u,belief}=0.769$; both were later rescaled in the 2026-07-03 units repair to their fraction-class
+values $\beta_u=64.4$ and $\beta_{u,belief}=9.90$ (the $\times100$ bridge that gives the intended
+$\approx0.644$ %/q response per 1pp of unemployment gap — MARTIN-class). The swap left the Fix-C term
+structure intact (the HYBRID forward jumpers price the live rate, immune to the belief swap), and the
+worry that a U-responsive rule would amplify FX proved unfounded — the persistent $u^{gap}$ enters
 $pv_{i,uip}$ with a large negative loading that damps FX ($s^{gap}:-1.83\%\to-0.99\%$, VAR). The
 production CPI moved $-0.31\to-0.18$ %/q, peer-central (MARTIN-consistent). What B1 buys is structural
 faithfulness — a U-centric rule with no live/belief seam — at near-zero cost to output transmission.
@@ -285,12 +308,15 @@ targets and the FX level, **never** into the stationary $s^{gap}$ or growth rate
 make-or-break lesson, recorded prominently: routing the I(1) $pcom^{bar}$ into a *stationary* gap (the
 first FX attempt, $-\beta_{s,perm}\cdot pcom^{bar}$ in $s^{gap}$) made $s^{gap}$ itself I(1) and blew
 up its simulated variance $49\times$; reverted. With the trend kept out of the gap block, the
-permanent ToT shock is textbook Dutch disease — a permanent appreciation ($s^{gap}@Q200=+0.0725$),
-non-resource exports down and imports up permanently, resource exports up via capacity, the output
-*level* real-neutral — and the moment validation passes ($s^{gap}$ stays at $4.08\times$ data std, all
-stationary standard deviations unchanged). The repinned commodity IRF is a 10% boom $\to$ GDP
-$+0.449\%$ @Q40 with an early gap *dip* $\hat y^{au}=-0.132\%$ @Q8 (demand lags the slow capacity
-cycle) and $s^{gap}=-4.131\%$ @Q12 (AUD appreciates) — superseding all earlier commodity headlines.
+permanent ToT shock is textbook Dutch disease — a permanent appreciation, non-resource exports down and
+imports up permanently, resource exports up via capacity, the output *level* real-neutral — and the
+moment validation passes ($s^{gap}$ stays near $4\times$ data std, all stationary standard deviations
+unchanged). In the current VAR gate a 10% permanent terms-of-trade shock (`eps_tot_perm`) gives
+$\hat y^{au}=+0.125\%$ @Q12 and $s^{gap}=+1.890\%$ @Q12 (AUD appreciates, fully reverting to a
+permanent-level relationship). The transitory 10% commodity gap shock (`eps_pcom`) gives
+$\hat y^{au}=+0.234\%$ @Q38 with an early gap *dip* (demand lags the slow capacity cycle) and
+$s^{gap}=-4.115\%$ @Q13 (AUD appreciates) — superseding all earlier commodity headlines, including the
+now-retired `kappa_mqc` vintage.
 
 ### H.10 The housing credit and transaction block
 
@@ -317,21 +343,26 @@ and pay off mainly in debt-cycle and stamp-duty-reform scenarios rather than the
 
 The dimensions and the monetary trough are the figures most often transcribed stale, so their
 progression is recorded explicitly. The endogenous/shock/parameter counts ran
-$180/53/\!\sim\!351 \to 220/61/479 \to 373/80/553 \to$ **389/90/632** (the current canonical, 46
-auxiliaries), driven by the industry five-way split, the FR-BDF pricing port, the wealth/income arc,
-the housing credit block, the commodity and labour-supply rebuilds, and the `kappa_debt` split of
-§H.12. The monetary trough (100bp tightening, production VAR) ran through the vintages
+$180/53/\!\sim\!351 \to 220/61/479 \to 373/80/553 \to 389/90/632 \to$ **405/92/668** (the current
+canonical), driven by the industry five-way split, the FR-BDF pricing port, the wealth/income arc, the
+housing credit block, the commodity and labour-supply rebuilds, the `kappa_debt` split of §H.12, the
+ECB-MC labour-share and fuel-split additions of §H.14, and the Beveridge vacancy block of §H.15. The
+monetary trough (100bp tightening, production VAR) ran through the vintages
 $-0.081\%$ (gap, early) $\to -0.130\%/-0.144\%$ (post mortgage-rate and SA-data fixes) $\to$
 $-0.2718\%$ (post $b_{3,x}$ export fix) $\to -0.329\%$ (the 2026-06-22 wealth-arc vintage) $\to$
-**$\hat y^{au}=-0.371\%$ @Q7, $\ln Q=-0.394\%$ @Q8, $s^{gap}=-0.995\%$ @Q5** (current canonical).
-The old paper's $-0.329\%/-0.324\%$ headline, and the still-older $-0.2718\%$ and $-0.081\%$ figures,
-are all stale. The regime ordering by gap trough is now **VAR $-0.371\%$ $<$ MCE $-0.379\%$ $<$ HYBRID
-$-0.415\%$**: the financial forward jumpers *amplify* transmission, the opposite of the early
-"MCE shallower than VAR" reading (which was the myopic-extractor artifact of §H.5). One export/FX sign
-fix anchors much of this lineage: the short-run export-vs-FX coefficient $b_{3,x}$ was changed from a
-wrong-signed, insignificant AU OLS estimate ($-0.361$) to the wp1044 theory value $+0.10$, which had
-been making a depreciation reduce exports and a commodity boom contract GDP, and which inflated the NFA
-monetary response four-to-five-fold.
+$-0.371\%/-0.394\%$ (the 2026-06-28 re-pin) $\to$ **$\hat y^{au}=-0.3394\%$ @Q7, $s^{gap}=-0.6273\%$
+@Q6** (the current VAR gate, `check_bk_var`). The old paper's $-0.329\%/-0.324\%$ headline, and the
+still-older $-0.2718\%$ and $-0.081\%$ figures, are all stale. The regime ordering by gap trough is now
+**VAR $-0.3394\%$ $<$ MCE $-0.3798\%$ $<$ HYBRID $-0.3873\%$**: the financial forward jumpers *amplify*
+transmission, the opposite of the early "MCE shallower than VAR" reading (which was the myopic-extractor
+artifact of §H.5). One export/FX sign fix anchors much of this lineage: the short-run export-vs-FX
+coefficient $b_{3,x}$ was changed from a wrong-signed, insignificant AU OLS estimate ($-0.361$) to the
+wp1044 theory value $+0.10$, which had been making a depreciation reduce exports and a commodity boom
+contract GDP, and which inflated the NFA monetary response four-to-five-fold. (Between the 2026-06-28
+re-pin and the current gate several post-06-28 workflows — the AENA switch of §H.6, the 2026-07-03
+units repairs of §H.6–H.7, and the ECB-MC alignment of §H.14 — moved the trough; the level figures
+above are the ones verifiable against the live `check_bk`/`check_bk_var` gate output. A full numeric
+IRF re-pin of the body chapters against these artifacts is a standing follow-up item.)
 
 ### H.12 The `kappa_debt` name-collision fix (2026-06-28)
 
@@ -340,11 +371,12 @@ weight $\kappa_{debt}=0.3$ (§H.10) shared its name with the fiscal transfer-rul
 *speed*, which was intended to be $0.05$. Because both assignments used the same symbol, the last-wins
 preprocessor behaviour **silently overrode the fiscal speed from $0.05$ to $0.3$** — a 6$\times$
 unintended acceleration of the debt-stabilising transfer rule. The fix renamed the fiscal speed to
-$\kappa_{debt,fiscal}=0.05$, taking the parameter count $631\to 632$. Because the fiscal-debt channel
-is report-only (gated out of the live dynamics), **all headline IRFs are bit-identical** — verified
-$\hat y^{au}=-0.3708\%$ @Q7 and $s^{gap}=-0.9949\%$ @Q5 unchanged, gate PASS. The episode is recorded
-here as a clean instance of the class of error this appendix exists to surface: a silently-overridden
-estimate, caught only by a deliberate re-pin against the live model.
+$\kappa_{debt,fiscal}=0.05$, taking the parameter count $631\to 632$ at the time. Because the
+fiscal-debt channel is report-only (gated out of the live dynamics), **all headline IRFs were
+bit-identical** — verified $\hat y^{au}=-0.3708\%$ @Q7 and $s^{gap}=-0.9949\%$ @Q5 unchanged at that
+vintage, gate PASS. The episode is recorded here as a clean instance of the class of error this
+appendix exists to surface: a silently-overridden estimate, caught only by a deliberate re-pin against
+the live model.
 
 ### H.13 Durable lessons
 
@@ -357,6 +389,11 @@ The trail yields a short list of disciplines that the body chapters apply throug
   contemporaneous gap but applied to a present value muted the channel $3.6\times$ ($\kappa_w$, §H.6).
 - **Never impose a stylized fact against a significant estimate.** The "flat AU Phillips curve" was
   imposed against a $t=-2.96$ slack slope; the flatness was a muting artifact, not a property (§H.6).
+- **Mind units-class seams.** A fraction-class gap entering a percent-class rule (or PV) runs at
+  $\approx 1/100$ strength: the Taylor unemployment leg and the wage-PV slope both had to be $\times100$
+  rescaled ($\beta_u:0.644\to64.4$, $\kappa_w$ onto the PV scale; §H.6–H.7), and the transitory FX
+  pass-through into the import deflator needed the same bridge on the $s^{gap}$ delta (§H.14, the
+  2026-07-03 `e_level` fix).
 - **Wealth and trends are level effects.** A wealth effect rejected in first differences is
   mis-specified ($\alpha_{c,w}$, §H.5); an I(1) commodity trend routed into a stationary gap blows up
   the variance $49\times$ ($s^{bar}$, §H.9).
@@ -367,3 +404,155 @@ The trail yields a short list of disciplines that the body chapters apply throug
   near-VAR IRF because the extractor dropped the lead block (§H.5); a reused parameter name silently
   overrode a calibration (§H.12). Both were caught only by a deliberate gate or re-pin, never by the
   routine suite.
+- **A recursive add-on must be bit-identical to prove it.** Both the Beveridge block (§H.15) and the
+  optimal-control constraints (§H.16) ship with their feedback knobs at zero and are verified
+  bit-identical to the pre-block model before any knob is turned on — the add is auditable in isolation.
+
+### H.14 The ECB-MC alignment workflow (2026-07-04)
+
+A structured gap-versus-levels comparison against ECB-MC (Angelini et al. 2025, WP 3119) found two
+places where the AU model carried a cointegrating relationship only in gap space, with no level anchor:
+an I(1) labour share (no wage/ULC level error-correction anywhere — the real-wage gap $rw^{gap}$ was a
+*flow*), and no wealth *stock* in the consumption target. A seven-stage workflow was executed and
+committed the same day, under the project's estimate-before-imposition rule (impose theory targets,
+estimate speeds and short-run dynamics, calibrate only if unidentified), one stage per commit with a
+full gate battery each.
+
+The stages that landed structural change:
+
+- **H1 — labour-share level anchor.** A new log-level real-wage anchor `ln_rw_level` was added to the
+  wage-Phillips equation with speed $\lambda_{rw,lvl}$, so the labour share now reverts rather than
+  drifting. The acceptance test is that a wage cost-push $\varepsilon_w$ peaks the labour share
+  $\approx+1.08\%$ and **fully reverts** (half-life $\approx11$q; it had been permanent). The speed
+  landed *small* ($\lambda_{rw,lvl}=0.055$ live) because the labour-share cointegration is borderline
+  (DF-GLS significant at 10%, break rejected); the loading is gated-small deliberately, promotable when
+  the cointegration firms up.
+- **S4 — employment real-wage leg.** The employment auxiliary picked up a real-wage-level term
+  $a_{n,rw}=-0.0159$ (estimated), so a higher labour share drags employment.
+- **H2 / Stage 3 — wealth-level anchor DATA-REJECTED.** The ECB-MC wealth-*level* target was tested and
+  rejected for AU (the net-worth/GDP ratio is I(1) with an insignificant short-run loading); the
+  reverting `wealth_gap` design is ratified rather than re-architected. This is disclosed at
+  $\alpha_{c,w}$ with no machinery added — a stage *downgraded* by a data rejection rather than
+  blocking the pipeline.
+- **S/F — fuel split.** The import fuel-price series was split into USD and AUD legs with an estimated
+  pass-through ($\beta_{fp}=0.925$, t = 6.1) and its own shock, re-pointing the import and energy
+  deflators; the interest-rate moment fell from $8.79\times$ to $\approx5.26\times$ data std.
+- **F8 / S2 — trade deflator re-point, definitive resolution.** A close-out probe showed that raw
+  own-deflator relative-price trade legs are **nominal-contaminated**: a belief-anchored domestic VA
+  price passes only $\approx2.5\%$ of a purely-nominal permanent FX shock (`eps_e_perm`), so raw
+  relative-price levels would shift trade *volumes* permanently on a nominal shock. The final form is
+  the real-exchange-rate (RER) switching leg plus the deflator's *own* error-correction residual
+  ($(p_M-p_M^\star)/100$), which is stationary under every shock by construction and restores
+  `eps_e_perm` neutrality. The definitive wall for a genuine-level export deflator is the nominal
+  pass-through (trending-target territory), not a missing non-resource deflator.
+
+A units repair rode alongside (2026-07-03, deep-review C1): `e_level` is percent-class, so the
+fraction-class $s^{gap}$ delta feeding the import deflator needed a $\times100$ bridge (it had been
+entering at $\approx1/100$ of the estimated pass-through). Net effect of the day: every ratified-hot
+moment moved *toward* the data ($\hat y^{au}$ $2.10\to2.00$, $s^{gap}$ $3.64\to3.24$, $i_{au}$
+$8.76\to5.22$, $\pi_w$ held). The standing open item is the prose re-pin of the paper against the
+post-workflow artifacts (now also covering $\kappa_w=351.7$, the employment-Okun weights, $n_{hat}$,
+`ln_rw_level`/$a_{n,rw}$, the fuel split, and the trade re-point). The recurring lesson from this arc:
+route an I(1) object through a level error-correction, never a stationary gap; and disclose a
+data-rejected ECB-MC channel plainly rather than imposing it.
+
+### H.15 The labour-market vacancy / Beveridge buffer-stock block (2026-07-08, `BEVERIDGE=2` default)
+
+AUSPAC previously had **no** vacancies or matching: unemployment was a pure linear accounting identity
+$u^{gap}=-\widehat{\ln n}+\phi_{lfp}\,lfp^{gap}$ with no floor, so nothing stopped a large positive
+demand shock from driving measured $u$ implausibly low. A gated `@#if BEVERIDGE` block adds a
+labour-market matching layer, motivated by the PEER-A author's advice (unmet labour demand should route
+into a proper adjustment and stop $u$ from going negative). It ships in two variants selected by the
+gate value — `BEVERIDGE=1` is a DMP search-and-matching variant with free-floating vacancies;
+**`BEVERIDGE=2` is the PEER-A buffer-stock variant, the production default and the one described below**.
+
+The block is **recursive at its default activation knobs** ($\kappa_\theta=b_{fill,n}=0$): with the two
+feedback loops off it feeds nothing back into the core, so the model is **bit-identical to the
+pre-block version in every regime** (verified: `check_bk` for REGIME 0/1/2 PASS, the monetary IRF
+unchanged at $\hat y^{au}=-0.3873\%$ HYBRID, the estimation vintage reproduced exact). Until a knob is
+turned on it adds only the vacancy/tightness/convex-$u$ **diagnostic** objects. All the block's
+variables are mean-zero gaps at steady state.
+
+The buffer-stock equations, naming each object on first use, are:
+
+- **Equilibrium vacancy gap:** $vstar^{gap}=-b_{ev,slope}\,u^{*gap}$ — the equilibrium vacancy rate
+  moves inversely with the NAIRU gap $u^{*gap}$.
+- **Vacancies as unmet labour demand** (desired minus filled employment):
+  $v^{gap}=vstar^{gap}+\kappa_{buf}\,(\hat n-\widehat{\ln n})+\varepsilon_v$, where $\hat n$ is desired
+  and $\widehat{\ln n}$ realised log-employment.
+- **Tightness:** $\theta^{gap}=v^{gap}-\hat u$ (with $\hat u$ the log-unemployment gap).
+- **Cobb–Douglas matching:** job-finding $f^{gap}=(1-\xi_{match})\theta^{gap}$ and filling
+  $q^{gap}=-\xi_{match}\theta^{gap}$.
+- **Convex measured unemployment** (report-only, floored at zero):
+  $u^{bev}_{meas}=nairu_{rep}\,\exp(100\,u^{gap}/nairu_{rep})$.
+- **Feedback (default OFF):** tightness raises wages by $+\kappa_\theta\theta^{gap}$ in $\pi_w$, and
+  filling feeds employment by $+b_{fill,n}\,q^{gap}_{-1}$ in the employment ECM.
+
+Estimation is against ABS 6354 Job Vacancies (via the OECD/FRED series `LMJVTTUVAUQ647S`; the ABS SDMX
+API was unreachable), ABS 6202 unemployment/employment, HP(1600)-filtered over 1993Q1–2023Q4 (the
+2008Q3–2009Q3 survey suspension dropped, COVID dummied; `estimate_beveridge.m`, `results_beveridge.txt`):
+
+| Parameter | Value | Status | Note |
+|---|---|---|---|
+| $b_{ev,slope}$ | 0.188 (se 0.009) | estimated | trend-$R^2$ 0.79; full-sample slope −0.194, t −18.4 |
+| $\kappa_{buf}$ | 4.13 (t 3.3) | estimated | ex-COVID 6.44 (t 4.8) |
+| $\rho_v$ | 0.674 (t 10.2) | estimated | variant-1 AR persistence |
+| $\varepsilon_v$ std | 0.089 | estimated | log-vacancy-gap residual |
+| $\xi_{match}$ | 0.50 | calibrated | Petrongolo–Pissarides; hires-flow data unavailable |
+| $b_{fill,n}$ | 0 | calibrated | see below |
+
+Table H.2 — Beveridge / buffer-stock estimates (`BEVERIDGE=2`).
+
+The $b_{fill,n}=0$ default is an *identification* honesty point, not a null result. The reduced-form
+regression of employment growth on $q^{gap}_{-1}$ returns $-1.51$, but that coefficient is
+**procyclicality, not the structural filling friction**: slack coincides with downturns, so the sign
+and size reflect the cycle rather than a matching mechanism, and it is not identified without
+matching-flow data. The advice is explicit — *do not* plug in $-1.51$; a small *positive* value
+activates the buffer smoothly (e.g. $b_{fill,n}=0.10$ roughly halves the +100bp monetary $u$ response
+at order 1).
+
+Relative to PEER-A, which has an equilibrium vacancy rate (a logistic trend at $u=u^*$) and defines
+labour demand as employment plus net vacancies but has *no explicit matching function* (job-finding is
+implicit via long-term-unemployment exit rates), AUSPAC ports the buffer-stock structure faithfully:
+labour demand enters via the identity, not as a regressor.
+
+### H.16 Optimal-control forecast mode and the occasionally-binding unemployment floor (2026-07-07/08)
+
+A finite-horizon linear-quadratic **optimal-control** forecast mode was added
+(`forecast_optcontrol.m`), computing the loss-minimising cash-rate path from the current jump-off state
+— the FRB/US / RBA "optimal control" projection. The policymaker minimises
+$$L=\sum_{h=1}^{H}\beta^{h-1}\Big[w_\pi\,(\pi^{gap}_h)^2+w_y\,(act^{gap}_h)^2+w_{\Delta i}\,(\Delta i_h)^2+w_i\,(i^{gap}_h)^2\Big],$$
+with all terms in annualised pp and the FRB/US baseline weights $(w_\pi,w_y,w_{\Delta i},w_i)=(1,1,1,0)$
+on inflation, the **unemployment** gap ($act^{gap}$, the default activity target), the quarter-on-quarter
+rate change, and the rate-level gap. Each target is affine in the control $e$ (the deviation of the
+policy shock $\varepsilon_i$ from the estimated rule): $target=base+A\,e$, so $L$ is convex quadratic
+and the interior optimum has the closed form $e^*=-Q^{-1}c$. The mode carries the same **3-regime
+toggle** (`CFG.regime`: 0 VAR / 1 MCE / 2 HYBRID-default): in the backward regime the multiplier matrix
+$A$ is a causal lower-triangular Toeplitz of the `eps_i` IRF; in the forward regimes it is a *dense*
+anticipated-shock matrix built from the exact stacked-time (Fair–Taylor / LBJ) solve to a unit
+anticipated shock at each horizon — i.e. forward guidance, so under REGIME=1/2 this is optimal policy
+under commitment. A sweep hook (`OC_REGIME`) runs the same exercise across regimes.
+
+Two occasionally-binding constraints are handled inside a single bound-constrained QP (`quadprog`),
+because both are linear in the policy path $e$:
+
+- the **effective lower bound** enters as $A_I e\ge (elb-4i_{ss})-i^{L}_0$ — a bound on the
+  *instrument* (the cash rate), enforced over a near-term window and always feasible;
+- the **unemployment floor** (merged 2026-07-08) enters as $A_U e\ge (u_{floor}-u_{ss})-g^U_0$ — a
+  bound on an *outcome* that policy moves only with a lag, so it is enforced over a **medium-term
+  window** (`u_floor_start=4`, with a graceful infeasible fallback).
+
+The u-floor is the exact **mirror of the ELB**: it binds in *booms* (holding the projected path so
+unemployment does not fall through the floor), where the ELB binds in busts. Both default OFF, so the
+harness is bit-identical to the plain forecast until a bound is set.
+
+The order-1 solve cannot show state-dependence, but a toolbox-free OccBin prototype
+(`prototype_bev_occbin.m`, Guerrieri–Iacoviello guess-and-verify) demonstrates it on the estimated
+buffer-stock IRFs: the *same* expansionary shock gives different $u$ responses by distance from $u^*$.
+From a **tight** start ($u_0=3.0\%$) the unconstrained trough is an absurd $0.50\%$, the floor clips it
+to $2.00\%$ for four quarters, and the excess demand is absorbed automatically into vacancies (via the
+buffer identity $v^{gap}=\kappa_{buf}(\hat n-\widehat{\ln n})$); from a **slack** start ($u_0=6.0\%$)
+the same shock is purely linear and the floor never binds. That "distance from $u^*$" convexity is a
+genuine nonlinearity, and it is how the PAC family delivers state-dependence — occasionally-binding /
+piecewise (like the ZLB), not smooth in the expectations. The floor level (2%) and shock size in the
+prototype are illustrative, not estimated.

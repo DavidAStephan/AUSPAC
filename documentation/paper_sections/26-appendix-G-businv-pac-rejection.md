@@ -15,8 +15,10 @@ The appendix is deliberately compact and self-contained: §G.1 states the struct
 §G.2–§G.3 tabulate the eleven variants and the killer free-OLS diagnostic; §G.4 records the
 alternative-target (terms-of-trade) test; §G.5 documents the adopted calibration; §G.6 shows the
 industry split confirms rather than rescues the rejection; §G.7 closes with how the live block stands
-today, including the PEER-A capital-stock accelerator added after this investigation. The full
-narrative lives in `PAC_BI_AU_EXPLORATION.md`.
+today, including the PEER-A capital-stock accelerator added after this investigation. The live
+estimation record is `data/pac_blocks/results_business_inv.txt` (aggregate) and
+`results_business_inv_nm.txt` (ex-mining); the full narrative of the eleven-variant exploration is
+preserved in the business-investment block spec.
 
 ### G.1 The structural restriction in question
 
@@ -45,8 +47,12 @@ data are consistent with the same $+1/-\sigma$ identities.
 ### G.2 The eleven specification variants
 
 All variants are estimated on the same AU sample — $N\approx 121$ quarterly observations, 1993Q2–2023Q3
-— with $\Delta\ln IB = 100\cdot\Delta\log(\text{au\_gfcf\_nondwelling})$ as the left-hand side and
-$\sigma_{ces}=0.5366$. The wp1044 ingredients carried into each variant are: the error-correction term
+— with $\Delta\ln IB = 100\cdot\Delta\log(\text{au\_gfcf\_nondwelling})$ as the left-hand side. The
+user-cost PV coefficient is fixed at the substitution elasticity: the imposed *model* value is
+$\sigma_{ces}=0.5366$ (the aggregate labour-FOC CES elasticity that enters the simulation of Appendix
+G.1), while the OLS diagnostics were run at the block's sample-vintage estimate $\sigma=0.5178$; the two
+are within-sampling-error variants of the same elasticity and the rejection is invariant to which is
+used. The wp1044 ingredients carried into each variant are: the error-correction term
 on $\log(I^*_B/I_B)$, depth-2 own-lags, the four PV terms of (Appendix G.1), the derived
 growth-neutrality combination $(1-\beta_1-\beta_2-\omega)(\Delta\bar q_{t-1}+\Delta\log\bar r_{KB,t-1})$,
 the demand accelerator $\beta_3$ on a synthetic final-demand gap ($c+i^H+\text{exports}$), the
@@ -169,23 +175,25 @@ iterative-OLS PAC returns:
 
 | Coefficient | Estimate | t-stat | Interpretation |
 |---|---|---|---|
-| $b_0$ (ECM speed) | 1.640 | 4.68 | Explosive ($>1$); not a valid error-correction speed |
-| $b_1$ ($\Delta\ln IB$ lag-1) | 0.860 | 2.33 | Implausibly large momentum |
-| $b_2$ ($\Delta\ln IB$ lag-2) | 0.580 | 1.71 | Borderline |
-| $b_3$ ($\Delta$df gap accelerator) | −0.826 | −0.57 | **Wrong-signed and insignificant** |
+| $b_0$ (ECM speed) | 1.606 | 4.64 | Explosive ($>1$); not a valid error-correction speed |
+| $b_1$ ($\Delta\ln IB$ lag-1) | 0.830 | 2.27 | Implausibly large momentum |
+| $b_2$ ($\Delta\ln IB$ lag-2) | 0.561 | 1.68 | Borderline |
+| $b_3$ ($\Delta$df gap accelerator) | −0.828 | −0.58 | **Wrong-signed and insignificant** |
 | $\chi$ | 0.592 | — | — |
 | $R^2$ | **0.18** | — | $N=121$; rejection confirmed |
 
-*Source:* `results_business_inv_nm.txt` (iterative OLS, $\sigma=0.5366$, three COVID dummies). The
+*Source:* `results_business_inv_nm.txt` (iterative OLS, $\sigma=0.5178$, three COVID dummies). The
 aggregate total-GFCF series is even weaker — $R^2\approx 0.09$, $\beta_3$ insignificant ($t<1$), and
 no valid $\chi$ root ($N=120$; `results_business_inv.txt`). The file's own verdict is unambiguous:
 "non-mining REJECTS too $\to$ wp1044 Option-1 calibration is the correct fallback for the `_nm` clone
 (now validated on the ex-mining series)."
 
-The economic reading is the cross-block conclusion of §5.3: **neither component of AU business
-investment satisfies the strict restriction** — the mining leg because it is supply/commodity-driven
-and rate-insensitive (the mining capex domestic-rate elasticity is dropped, $\sigma_{ibm}=0$, the OLS
-estimate being insignificant $t=0.92$ and wrong-signed), and the non-mining leg because the
+The economic reading is the cross-block conclusion of the business-investment chapter: **neither
+component of AU business investment satisfies the strict restriction** — the mining leg because it is
+supply/commodity-driven
+and rate-insensitive (the mining capex domestic-rate elasticity is dropped, $\sigma_{ibm}=0$: the
+rate-term OLS coefficient is insignificant, $t=0.90$, and the implied elasticity is wrong-signed), and
+the non-mining leg because the
 forward-looking AU FOC is itself mis-specified. Accordingly, the production model keeps the wp1044
 calibration for the non-mining PAC and handles mining with a separate thin, rate-insensitive
 error-correction equation ($b_{0,ibm}=0.1269$, $t=-2.51$; capacity ratchet $\kappa^m_{qk}=0.51$,
@@ -224,9 +232,9 @@ weak-identification verdict that drove the PAC rejection in the first place, now
 capital-stock margin.
 
 The net effect on the aggregate business-investment IRF is the qualitative story carried forward from
-§4.6.3: a moderate, rate-sensitive non-mining leg combined with a damping, rate-insensitive mining leg.
-Under a 100bp policy tightening (production VAR) aggregate business-investment growth troughs at
-$\Delta\ln i^B=-0.267\%$ @Q3, contributing to the headline output-gap trough of $-0.371\%$ @Q7 — a
-muted rate channel consistent with the AU DSGE evidence (RDP 2015-07), and a direct consequence of the
-rejection documented in this appendix: the forward-looking investment FOC that would sharpen the rate
-channel is not identified on AU data, so it is not imposed.
+the business-investment chapter: a moderate, rate-sensitive non-mining leg combined with a damping,
+rate-insensitive mining leg. Under a 100bp policy tightening (production VAR) aggregate
+business-investment growth troughs at $\Delta\ln i^B=-0.261\%$ @Q4, contributing to the headline
+output-gap trough of $-0.339\%$ @Q7 — a muted rate channel consistent with the AU DSGE evidence (RDP
+2015-07), and a direct consequence of the rejection documented in this appendix: the forward-looking
+investment FOC that would sharpen the rate channel is not identified on AU data, so it is not imposed.

@@ -45,12 +45,14 @@ forward PAC), and the h-vector is bypassed.
 The production model carries **six** live h-vectors — `h_pac_c` (consumption), `h_pac_ih` (housing
 investment), `h_pac_pQ_nm` (non-mining VA-price), `h_pac_ib_nm` (non-mining business investment),
 `h_pac_n_nm` (non-mining employment), and the mining leg `h_pac_ib_m` (mining business investment).
-Each is a constant plus a block-specific set of lagged-state loadings (between roughly twenty and
-thirty per block), spanning the four cyclical sector gaps ($\hat y^{nm}$, $\hat q^{m}$, $\hat y^{nmk}$,
-$\hat y^{dw}$), the belief policy-rate / inflation / unemployment / US-gap states, the price legs
-($\pi^Q$, $\pi^m$, $\Delta\ln pcom$), and each block's own realised target-projection state (e.g.
-`c_hat`, `ib_m_hat`). Two clones (`h_pac_ib_nm`, `h_pac_ih`) carry the FR-BDF growth-neutral
-$\kappa_{pac}(X-\text{target})$ form on the VAR side rather than a frozen literal; the rest are literals.
+Each is a constant plus a block-specific set of lagged-state loadings (between twenty and twenty-three
+per block: consumption 23, non-mining VA-price 22, non-mining business investment 22, mining business
+investment 21, non-mining employment 21, housing investment 20), spanning the four cyclical sector gaps
+($\hat y^{nm}$, $\hat q^{m}$, $\hat y^{nmk}$, $\hat y^{dw}$), the belief policy-rate / inflation /
+unemployment / US-gap and FX ($s^{gap}$) states, the price legs ($\pi^Q$, $\pi^m$, $\Delta\ln pcom$),
+and each block's own realised target-projection state (e.g. `c_hat`, `ib_m_hat`). Two clones
+(`h_pac_ib_nm`, `h_pac_ih`) carry the FR-BDF growth-neutral $\kappa_{pac}(X-\text{target})$ form on the
+VAR side rather than a frozen literal; the rest are literals.
 
 ### Appendix D.2 The five PV objects and the insulated belief companion
 
@@ -79,12 +81,13 @@ belief states $b_{t-1}$ plus the three price legs:
 
 $$pv^{\bullet}_t \;=\; \mathbf{h}^{\bullet\prime}\,b_{t-1}\;+\;(\text{piQ / pi\_m / dln\_pcom legs})\;+\;(\text{realised-target lag, where present}). \tag{Appendix D.5}$$
 
-For example the consumption PV loads eight belief states plus a $+0.3991\,\widehat{yh}_{t-1}$
-target-persistence term; the term-structure PV `pv_i` carries an exact $+1.0\,\bar\imath_{t-1}$
-pass-through so the projected level is steady-state-exact ($pv^{i}\!\to\! i_{ss}$); and `pv_i_uip`
-uniquely carries a small contemporaneous $-0.08\,(i^{us}-\bar\imath^{us})$ and a `pi_us_gap` leg — the
-only PV object with explicit foreign-rate content. These literals were minted from the *same* belief
-companion vintage as the h-vectors, so the two devices are mutually consistent.
+For example the consumption PV loads eleven belief states plus a $+0.3991\,\widehat{yh}_{t-1}$
+target-persistence term on the income-to-output ratio gap (`yh_ratio_hat`); the term-structure PV
+`pv_i` carries an exact $+1.0\,\bar\imath_{t-1}$ pass-through so the projected level is
+steady-state-exact ($pv^{i}\!\to\! i_{ss}$); and `pv_i_uip` uniquely carries a small contemporaneous
+$-0.08\,(i^{us}-\bar\imath^{us})$ and a `pi_us_gap` leg ($-0.0602$) — the only PV object with explicit
+foreign-rate content. These literals were minted from the *same* belief companion vintage as the
+h-vectors, so the two devices are mutually consistent.
 
 The belief states $b_t$ are an **insulated companion VAR** — a self-contained satellite (non-mining,
 mining, non-market and dwellings gaps; belief policy rate, inflation, unemployment, and US output gap)
@@ -94,15 +97,27 @@ $i^{gap}\!\to\! pv\!\to\! s^{gap}\!\to\!\text{trade}\!\to\!\hat y\!\to\!\text{Ta
 resonance that would otherwise destabilise an un-insulated pure VAR. Within the companion, the belief
 policy-rate row is a **monotone AR(1) at $a_{1,i}=0.85$** (the Fix-C re-specification; the old
 $\lambda_i^{belief}=0.1$ "detune" is retired and its parameter declared-but-unused) and responds to the
-**unemployment gap** ($\beta_{u}^{belief}=2.73$, B1 swap + 2026-07-03 M2 rescale), and the belief Phillips uses a *frozen*
-coefficient vintage (`*_belief`) matching the h-vector minting vintage, deliberately distinct from the
-live CPI block.
+**unemployment gap** ($\beta_{u}^{belief}=9.90$ in model units — the ESAT-BVAR 2026-07-03 final,
+entering the *contemporaneous* belief unemployment gap under a triangular $A_0$; this superseded the
+earlier $2.73$ lag-feedback compromise, which was explosive under lag-1 feedback), and the belief
+Phillips uses a *frozen* coefficient vintage (`*_belief`) matching the h-vector minting vintage,
+deliberately distinct from the live CPI block.
 
 This is a knowing departure from FR-BDF / ECB-MC, where the E-SAT satellite reproduces the model's own
 policy rule (belief–live consistency). AUSPAC trades exact consistency for the insulation that bounds
 the backward regime; the cost is a documented **seam** — the belief companion forecasts blind to the
 $I(1)$ level content that each host error-corrects toward (e.g. ECB-MC likewise omits the house-price
 state from its residential-investment belief, so the seam sits within the reference family).
+
+A second, deliberate seam concerns the labour-market vacancy / Beveridge buffer-stock block (`v_gap`,
+`theta_gap`, `f_gap`, `q_gap`, `vstar_gap`, and the convex measured-unemployment object `u_meas_bev`).
+Those variables are **not** carried in the belief companion and appear in **no** h-vector or VAR-branch
+PV literal: the companion states are unchanged by the block's addition. This is consistent by design —
+the block is recursive at its activation knobs' default of zero ($\kappa_\theta=b_{fill,n}=0$), so it
+feeds nothing back into the core and the expectation machinery is untouched. The vacancy states matter
+for the forward projections only if a feedback knob is turned on (tightness→wage $\kappa_\theta$, or
+filling→employment $b_{fill,n}$), at which point a belief-companion regeneration (§D.4) would be
+required to admit them; until then the omission is a zero-cost, documented seam.
 
 ### Appendix D.3 The $\chi$ / PV operator and its machine-precision reproduction
 
@@ -114,10 +129,14 @@ closed-form operator must equal the truncated geometric sum $\sum_{h\ge 1}(\chi\
 operator must be convergent, $\chi\cdot\max|\mathrm{eig}(\Phi)|<1$.
 
 Both were verified for all five fitting blocks against an independent MATLAB re-implementation
-(`verify_pac_chi_pv.m`); Table D.1 records the result. The operator reproduces the geometric sum to
-**machine precision** (worst case $9.4\times10^{-16}$) and is convergent in every block
-($\chi\cdot\max|\mathrm{eig}(\Phi)|<1$). Where the stored lag structure permits an independent re-solve,
-$\chi$ is reproduced from the characteristic polynomial.
+(`verify_pac_chi_pv.m`, reading the estimation-side companion in `results_*.mat`); Table D.1 records the
+result. The operator reproduces the geometric sum to **machine precision** (worst case
+$9.4\times10^{-16}$) and is convergent in every block ($\chi\cdot\max|\mathrm{eig}(\Phi)|<1$). Where the
+stored lag structure permits an independent re-solve, $\chi$ is reproduced from the characteristic
+polynomial. Table D.1 is the last-recorded estimation-side verification; the production h-vector
+literals in `au_pac.mod` were subsequently regenerated from a later belief companion (see the caveats
+below the table), so the operator-faithfulness result carries over structurally while the individual
+loadings are those quoted from `au_pac.mod`.
 
 **Table D.1 — $\chi$ / PV-operator reproduction (`verify_pac_chi_pv.m`; $\beta=0.98$ calibrated; source: wp736 / wp1044 §3.3)**
 
@@ -129,11 +148,20 @@ $\chi$ is reproduced from the characteristic polynomial.
 | Housing inv. | 0.3293 | 0.3085 | $1.9\times10^{-15}$ | (n/a) | $IH^{gap}$ | 0.3048 |
 | Business inv. | 0.5921 | 0.5542 | $8.4\times10^{-15}$ | 0.5921 | $\hat q$ | −0.0029 |
 
-The construction also matches the FR-BDF source structurally. For the VA-price block the regenerated
-h-vector carries the same regressor signs and orders of magnitude as wp1044 Table 3.3.4 — rate gap
-$-0.0077$ (FR $-0.0035$), unemployment gap $-0.0121$ (FR $-0.0140$, near-identical), wage inflation
-$+0.0535$ (FR $+0.0050$), output gap $+0.0102$ (FR $-0.0021$, same order). The one large difference is
-the target-state persistence ($0.0333$ vs FR $\sim 0.62$), which traces to the lower AU target-AR
+The construction also matches the FR-BDF source structurally. The current production `h_pac_pQ_nm`
+literals (the values written into `au_pac.mod`) carry the same regressor structure and orders of
+magnitude as wp1044 Table 3.3.4 — rate gap $i^{gap}$ $-0.0059$ (FR $-0.0035$, same sign/order), wage
+inflation $\pi_w$ $+0.0534$ (FR $+0.0050$, same sign), output gap $\hat y^{nm}$ $+0.0734$ (FR $-0.0021$,
+same order of magnitude), and the unemployment gap $+0.0689$. Two caveats keep this honest. First, the
+unemployment-gap loading is now **positive** ($+0.0689$), whereas the FR value and AUSPAC's earlier
+estimation-side companion were both mildly negative ($\sim -0.014$); the sign flipped when the belief
+companion was regenerated after the Taylor-on-unemployment (B1) swap and the stronger belief-rate
+feedback ($\beta_u^{belief}=9.90$), which reordered the projected co-movement of $u$ and the VA-price
+target. Second, the standalone `verify_pac_chi_pv.m` VA-price comparison table (rate gap $-0.0077$,
+u-gap $-0.0121$, wage $+0.0535$, output $+0.0102$) reflects the **estimation-side** companion vintage
+that predates that regeneration, not the current production literals; only the wage-inflation and
+target-persistence loadings are essentially unchanged across the two. The target-state persistence
+($0.0332$ vs FR $\sim 0.62$) is the one large, stable difference, and traces to the lower AU target-AR
 $\rho_{pQ}^{aux}=0.334$ vs FR $\sim 0.95$ — an estimated AU property, not a defect.
 
 One tooling caveat is recorded for honesty: the **estimation-side** stored $\chi$ for employment
@@ -166,12 +194,13 @@ route used to add several blocks without re-opening the belief layer.
 
 ### Appendix D.5 Status and limitations
 
-To be explicit about provenance: the **discount factors** ($\beta_c$, $\beta_w$, $\kappa_{10}$,
-$\beta_{uip}$, $\beta_{pac}=0.98$) are calibrated; the **belief-companion coefficients** are a mix of
-single-equation OLS estimates (e.g. $\lambda_q=0.6959$, $\alpha_i=0.3001$, $\rho_{qm}=0.6352$) and
-calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=2.73$, the GVA combination weights); and the
-**h-vectors / VAR-branch PV literals are machine-generated** from those inputs — not estimated, not
-hand-set. AUSPAC's companion is single-equation OLS / calibrated, *not* the ECB-MC / FR-BDF
+To be explicit about provenance: the **discount factors** ($\beta_c=0.95$, $\beta_w=0.98$,
+$\kappa_{10}=0.97$, $\beta_{uip}=0.92$, $\beta_{pac}=0.98$) are calibrated; the **belief-companion
+coefficients** are a mix of single-equation OLS estimates (e.g. the belief-IS own-lag
+$\lambda_q=0.6769$, the mining utilisation-gap AR $\rho_{qm}=0.6352$, and the shared Taylor inflation
+response $\alpha_i=0.3001$) and calibrations (e.g. $a_{1,i}=0.85$, $\beta_u^{belief}=9.90$, the GVA
+combination weights); and the **h-vectors / VAR-branch PV literals are machine-generated** from those
+inputs — not estimated, not hand-set. AUSPAC's companion is single-equation OLS / calibrated, *not* the ECB-MC / FR-BDF
 system-Bayesian (Normal-inverse-Wishart SUR) estimate, and the dual $\lambda_i$ (live $0.9576$ vs
 belief $0.85$) is a load-bearing, deliberately disclosed departure. The principal limitation is the
 **belief seam** of §D.2: the frozen companion forecasts without the $I(1)$ level content the hosts

@@ -16,7 +16,8 @@ $$\ln IB^{lev}_t = w^{ib}_{nm}\,\ln IB^{nm}_t + w^{ib}_m\,\ln IB^{m}_t, \qquad w
 
 where the mining flow share $w^{ib}_m=0.21$ is data-grounded (ABS 5204 Table 64, FY2022–23
 mining share of non-dwelling GFCF, chain volume). Because the mining leg is rate-insensitive
-($\sigma_{ibm}=0$, t = 0.92 and wrong-signed on AU data — see §4), the rate-insensitive
+($\sigma_{ibm}=0$: the estimated rate term is insignificant, t = 0.90, and its implied
+elasticity is absurd and wrong-signed, so the term is dropped — see §4), the rate-insensitive
 21% mining capex *damps* the aggregate investment response to monetary policy. This matches
 the muted business-investment transmission found in AU DSGE models (RBA-DSGE, RDP 2015-07).
 
@@ -111,18 +112,18 @@ iterative-OLS estimate on a genuine **ex-mining** GFCF series.
 
 | Coefficient | wp1044 (USED IN PRODUCTION) | AU ex-mining OLS | t | Status / source |
 |---|---|---|---|---|
-| $b_0$ — ECM speed on $(\widehat{ib}-\ln IB^{nm})$ | **0.096** | 1.640 (SE 0.350) — explosive | 4.68 | wp1044-CALIBRATED; `results_business_inv_nm.txt` |
-| $b_1$ — $\Delta\ln IB^{nm}$ lag 1 | **0.33** | 0.860 (SE 0.370) — explosive | 2.33 | wp1044-CALIBRATED |
-| $b_2$ — $\Delta\ln IB^{nm}$ lag 2 | **0.11** | 0.580 (SE 0.339) | 1.71 | wp1044-CALIBRATED |
-| $b_3$ — non-mining gap accelerator (on $\hat y^{nm}$) | **0.69** | −0.826 (SE 1.448) — wrong-signed, insig. | −0.57 | wp1044-CALIBRATED |
+| $b_0$ — ECM speed on $(\widehat{ib}-\ln IB^{nm})$ | **0.096** | 1.606 (SE 0.346) — explosive | 4.64 | wp1044-CALIBRATED; `results_business_inv_nm.txt` |
+| $b_1$ — $\Delta\ln IB^{nm}$ lag 1 | **0.33** | 0.830 (SE 0.365) — explosive | 2.27 | wp1044-CALIBRATED |
+| $b_2$ — $\Delta\ln IB^{nm}$ lag 2 | **0.11** | 0.561 (SE 0.335) | 1.68 | wp1044-CALIBRATED |
+| $b_3$ — non-mining gap accelerator (on $\hat y^{nm}$) | **0.69** | −0.828 (SE 1.431) — wrong-signed, insig. | −0.58 | wp1044-CALIBRATED |
 | $\omega_{ib}$ — PAC weight | **0.35** | 0.35 | — | wp1044-CALIBRATED |
 | $\chi$ — PAC root | — | 0.5921 | — | (no valid restriction) |
 | $\sigma$ — CES elasticity | $\sigma_{nm}=0.545$ | 0.5366 | — | ESTIMATED (AU labour-FOC) |
 | **$R^2$** | **0.83 (wp1044, FR data)** | **0.18** ($N=121$) | — | — |
 
 On the ex-mining series the AU fit is $R^2=0.18$; the demand accelerator $b_3$ is statistically
-insignificant *and wrong-signed* (t = −0.57); and the ECM-speed and AR coefficients hit their
-explosive bounds ($b_0=1.64$, $b_1=0.86$). No valid PAC restriction survives. The aggregate
+insignificant *and wrong-signed* (t = −0.58); and the ECM-speed and AR coefficients hit their
+explosive bounds ($b_0=1.61$, $b_1=0.83$). No valid PAC restriction survives. The aggregate
 total-GFCF series is weaker still ($R^2\approx0.09$, $b_3$ insignificant, no valid $\chi$ root;
 `results_business_inv.txt`, $N=120$). The verdict in the results file is explicit: "non-mining
 REJECTS too $\to$ wp1044 Option-1 calibration is the correct fallback." The decisive point —
@@ -169,6 +170,14 @@ non-mining slice of aggregate capital growth, and the aggregate growth following
 log-linear perpetual-inventory recursion with $\delta_K=0.0134$/q. The non-mining CES capital
 share is $\alpha_{nm}=0.35$.
 
+> **Three structural assumptions (recap).** The block's behaviour rests on three choices made in
+> §8.2–§8.4: **(i)** the desired-investment target keys off the *exogenous* effective-labour
+> trend $\ell^{eff,cyc}$, not capital-inclusive potential; **(ii)** the Tobin's-Q accelerator is
+> keyed off *exogenous* desired capital, so its gap is zero at steady state and it adds **no**
+> self-reinforcement; and **(iii)** together these pin $k^*=0$, so a permanent labour-supply or
+> TFP shock raises GDP one-for-one and capital never chases its own output. Every result below
+> inherits these three properties.
+
 ### 8.5 Selected parameters
 
 **Table 8.2 — Key business-investment parameters**
@@ -187,6 +196,14 @@ share is $\alpha_{nm}=0.35$.
 | $\alpha_{CIT}$ | 0.02 | CIT-wedge loading in $uc^k$ | CALIBRATED |
 | $w_{COE}/w_{LB}/w_{BBB}$ | 0.5 / 0.3 / 0.2 | WACC funding-mix weights | CALIBRATED |
 | $w^{ib}_{nm}/w^{ib}_m$ | 0.79 / 0.21 | non-mining / mining flow shares | CALIBRATED (ABS 5204 T64) |
+
+In the Status column, **ESTIMATED (CES)** marks a parameter identified from the non-mining
+capital-demand first-order condition on AU factor-share data ($\sigma_{nm}$), while
+**ESTIMATED (E-SAT aux)** marks a persistence parameter estimated inside the auxiliary
+belief-VAR (E-SAT) companion that supplies the model's expectation objects — the persistent
+target and user-cost states $\widehat{ib}$ and $\widehat{rKB}$ in (8.2)–(8.3). **wp1044-CALIBRATED**
+means the value is the wp1044 (FR-BDF) short-run coefficient imported verbatim after the strict
+PAC restriction was rejected on AU data (§8.3).
 
 The business-investment deflator $\pi^{IB}$ enters $uc^k$ through a small ECM whose own
 error-correction term $\alpha_{pib}=-0.086$ is insignificant and wrong-signed; we retain it
@@ -207,27 +224,39 @@ monetary (§13) and financial-accelerator (§14) chapters.
 
 ### 8.7 Signature dynamics: the monetary investment IRF
 
-Under the headline **100bp monetary tightening** in the production VAR (REGIME = 0; scale
-$\approx$ 2.26), business-investment *growth* $\Delta\ln i^B$ troughs at **−0.267% @Q3** —
-the rate-sensitive non-mining leg reading the persistent real WACC while error-correcting
-toward a falling capital target, damped by the rate-insensitive mining leg. This sits beneath
-the aggregate output-gap trough of **−0.371% @Q7** and the real-GDP trough of **−0.394% @Q8**
-(chapter §13). The user cost moves up on impact ($uc^k$ +0.078 @Q1). All levels revert to
-$\approx 0$ over the long horizon (the model is long-run money-neutral; $\ln Q$ ends −0.014%
-@Q200), so the investment level reverts likewise — the accelerator simply gets it there
-faster.
+All IRF magnitudes in this section are the **production-VAR** responses — REGIME = 0, the
+purely backward-looking regime used to generate the model's headline dynamics — read from the
+canonical peak pack `dynare/paper_irf_peaks.txt` (cross-checked against `check_bk_var_report.txt`
+and `audit_monetary_report.txt`). Each is quoted with its shock size. Fraction-class variables
+(growth rates, gaps, log-levels) are reported as a percent; percent-class variables (inflation,
+rates) as "%/q".
 
-Business investment is also the loudest channel in the **commodity** and **term-premium**
-shocks. A 10% commodity boom (production VAR, scale 1.54) lifts $\Delta\ln i^B$ to
-**+0.689% @Q2** — the mining-capex impulse, now honestly muted after the 2026-06 coupling
-rescale removed the former $\times$100 units leak (the old "+35%" surge). A 100bp term-premium
-shock (scale 5.00) gives $\Delta\ln i^B$ **−0.573% @Q4**, and a 1pp cost-push shock
-$\Delta\ln i^B$ **−2.39% @Q3** (higher user cost and depreciated AUD). A 1pp foreign-demand
-shock lifts $\Delta\ln i^B$ only +0.047% @Q12 — mildly expansionary.
+Under the headline **100bp monetary tightening** (production VAR; policy-size impulse
+$0.25/\sigma$, scale $\approx$ 2.26), business-investment *growth* $\Delta\ln i^B$ reaches its
+most negative value of **−0.261% @Q4** — the rate-sensitive non-mining leg reading the
+persistent real WACC while error-correcting toward a falling capital target, damped by the
+rate-insensitive mining leg. This investment-growth trough sits close to (and slightly ahead
+of) the aggregate output-gap trough of **−0.339% @Q7** ($\hat y^{au}$) and the real-GDP trough
+of **−0.366% @Q8** ($\ln Q$; chapter §13). The AUD depreciates, with $s^{gap}$ peaking at
+**−0.627% @Q6**. The user cost moves up on impact ($uc^k$ +0.073 %/q @Q1). All levels revert
+to $\approx 0$ over the long horizon (the model is long-run money-neutral), so the investment
+level reverts likewise — the accelerator simply gets it there faster.
 
-In stochastic moments (REGIME = 0, $N=20{,}000$), the simulated standard deviation of
-$\Delta\ln i^B$ is 1.72$\times$ the data — within the O(1) target band and reasonable for an
-investment growth series whose data variance is inflated by COVID and the mining-capex cycle.
+Business investment is also the loudest single channel in the **commodity**, **cost-push** and
+**term-premium** shocks. A **10% commodity boom** (production VAR, scale 1.54) lifts
+$\Delta\ln i^B$ to **+0.669% @Q2** — the mining-capex impulse, now honestly muted after the
+2026-06 coupling rescale removed the former $\times$100 units leak (the old "+35%" surge). A
+**1pp cost-push shock** (the non-mining VA-price shock $\varepsilon^{pQ}_{nm}$; scale 1.43)
+gives $\Delta\ln i^B$ **−1.586% @Q3** — the largest investment response in the battery, driven
+by the jump in the real user cost and a depreciated AUD. A **100bp term-premium shock**
+($\varepsilon^{tp}$; scale 5.00) gives $\Delta\ln i^B$ **−0.672% @Q5**, working through the
+long-rate legs of the blended WACC (§8.2). A **1pp foreign-demand shock** (scale 0.90) lifts
+$\Delta\ln i^B$ only **+0.031% @Q3** — mildly expansionary.
+
+In stochastic moments (production VAR, $N=20{,}000$; `check_moments_report.txt`), the simulated
+standard deviation of $\Delta\ln i^B$ is **1.09$\times$** the data (sim 4.56 vs data 4.19,
+fraction class $\times$100) — squarely within the O(1) target band and reasonable for an
+investment-growth series whose data variance is inflated by COVID and the mining-capex cycle.
 
 The qualitative reading carries forward from the old paper: a *moderate*, rate-sensitive
 non-mining leg plus a *damping* rate-insensitive mining leg, now with a faster (accelerator-

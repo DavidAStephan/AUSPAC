@@ -1,15 +1,18 @@
 ## Appendix E: Complete parameter list
 
-This appendix tabulates **every one of the model's 632 parameters** by name and value, grouped by
+This appendix tabulates **every one of the model's 668 parameters** by name and value, grouped by
 block, with the estimated / imposed / calibrated status marked wherever the block specifications
-establish it. The list is transcribed verbatim from `dynare/repin_param_values.txt` — a live dump of
-`M_.params` at HEAD (the production re-pin, default `-DREGIME=0`). The parameter declaration is
-identical across the three expectation regimes (`-DREGIME=0` VAR-backward production, `1` full-MCE,
-`2` HYBRID); only the compile-time macro switches differ. A machine-readable copy of this list ships
-alongside the model code.
+establish it. The single source of truth is the live `dynare/au_pac.mod` at HEAD (default
+`-DREGIME=2`, HYBRID; `-DBEVERIDGE=2`, the PEER-A buffer-stock labour-market variant): the values below
+are grepped from it by parameter name, and the headline dimensions are read directly off the
+Dynare-generated `driver.m` (`M_.param_nbr`, `M_.endo_nbr`, `M_.exo_nbr`). The parameter *declaration*
+is identical across the three expectation regimes (`-DREGIME=0` VAR-backward production, `1` full-MCE,
+`2` HYBRID) and across the labour-market gate (`-DBEVERIDGE=1` DMP search-and-matching, `2`
+buffer-stock); only the compile-time macro switches and a handful of activation knobs differ. A
+machine-readable copy of the census ships alongside the model code.
 
-The headline count is **632 parameters** (alongside 389 endogenous variables and 90 exogenous
-shocks). The status taxonomy follows the project coefficient policy — **IMPOSE** theory targets
+The headline count is **668 parameters** (alongside **405 endogenous variables** and **92 exogenous
+shocks**). The status taxonomy follows the project coefficient policy — **IMPOSE** theory targets
 (cointegrating long-run weights, balanced-growth drifts), **ESTIMATE** error-correction speeds and
 short-run dynamics, and **CALIBRATE** only where a parameter is unidentified by Australian data. Where
 a value is a *computed function* of other parameters (the growth-neutral PAC gains, the CES
@@ -17,28 +20,42 @@ pass-through composites), it is marked IMPOSED-from. Detailed per-coefficient es
 ($t$-statistics, samples, `results_*.txt` source artifacts) live inside the relevant block chapters;
 this appendix is the consolidated census.
 
-### E.1 The count: 632 and the `kappa_debt` split
+### E.1 The count: 668, and how it grew from 632
 
-The model declares 632 parameter tokens. In the Dynare JSON the symbol table records 631 *unique*
-names: `kappa_debt` is declared twice in the `.mod` source (a benign duplicate the preprocessor flags
-as "Symbol `kappa_debt` declared twice"). The live token total moved from 631 to **632** on the
-2026-06-28 name-collision fix. Two distinct economic objects had collided on the single name
-`kappa_debt`:
+The preprocessor reports **668 declared parameters** (`M_.param_nbr = 668` in `driver.m`). The count
+moved from the 632 of the 2026-06-28 vintage in three tranches, all additive:
 
-- the **housing net-equity weight** $\kappa_{debt}=0.3$ (the fraction of mortgage debt netted out of
-  housing wealth in the consumption-wealth composite), and
-- the **fiscal transfer-rule speed** in the debt-stabilising government block.
+- the **labour-market vacancy / Beveridge block** (§E.4a) — nine new parameters across the two gated
+  variants (`bev_slope`, `kappa_buf`, `b_fill_n`, `kappa_theta`, `xi_match` for the buffer-stock
+  default; `rho_v`, `a_v_y`, `a_v_w`, `b_f_n` for the DMP variant);
+- the **ECB-MC alignment workflow** — the labour-share level anchor `lambda_rw_lvl` and its employment
+  cross-loading `a_n_rw`, the industry-decomposed Okun weights `w_okun_{m,nm,nmk}`, the trade
+  expenditure-switching residual loadings `gamma_m_pne`/`gamma_m_pe`, the fuel-price pass-through
+  `beta_fp`, and the agriculture export weight `w_x_ag`;
+- the **belief-VAR companion expansion** — the FX/government belief states brought in
+  `rho_s_belief`, `rho_g_belief`, `phi_g_belief`, `alpha_i_belief`, and eighteen new
+  `h_pac_*_var_{g,s}_gap_*` present-value h-vector literals (the $s^{gap}$ and $g^{gap}$ columns added
+  to the six PAC h-vector blocks).
 
-Under the old declaration the housing weight, declared last, silently overrode the fiscal speed to
-0.3 (a last-wins assignment). The fix renamed the fiscal speed to $\kappa_{debt,fiscal}=0.05$,
-restoring its intended value and lifting the token count by one (631 → 632). Because the fiscal
-debt-rule block is **report-only** (it does not feed the production real block), all headline IRFs are
-bit-identical across the fix — the monetary output-gap trough $\hat y^{au}=-0.371\%$ @Q7 and
-$s^{gap}=-0.995\%$ @Q5 are unchanged, and every gate passes. The split is purely a correctness-of-
-documentation repair, but it is the reason the canonical count is 632 rather than 631.
+The optimal-control forecast (mode 3) and the unemployment floor merged in the same window do **not**
+add `.mod` parameters: they live entirely in the forecast harness `dynare/forecast_optcontrol.m` (the
+loss weights and the ELB / u-floor bounds are configured there), so they leave the model's parameter
+census untouched. They are documented in the forecasting chapter, not here.
 
-The Dynare auxiliary-variable count (46: 13 differences + 33 lag$\geq2$ shifts) is *not* part of the
-632; auxiliaries are minted by the preprocessor and counted among the 389 endogenous variables.
+The historical `kappa_debt` name-collision fix (2026-06-28) is folded into the above: two distinct
+economic objects had collided on the single name `kappa_debt` in the `.mod` source — the **housing
+net-equity weight** $\kappa_{debt}=0.3$ (the fraction of mortgage debt netted out of housing wealth in
+the consumption-wealth composite) and the **fiscal transfer-rule speed** in the debt-stabilising
+government block. Under the old declaration the housing weight, declared last, silently overrode the
+fiscal speed to 0.3 (a last-wins assignment); the fix renamed the fiscal speed to
+$\kappa_{debt,fiscal}=0.05$, restoring its intended value. Because the fiscal debt-rule block is
+**report-only** (it does not feed the production real block), all headline IRFs are bit-identical
+across that fix.
+
+The Dynare auxiliary-variable count (**47**: 4 first-difference variables + 9 lag-of-difference
+shifts + 34 lead/lag$\geq2$ shifts, from `M_.aux_vars`) is *not* part of the 668; auxiliaries are
+minted by the preprocessor and counted among the 405 endogenous variables (which comprise 358 declared
+plus 47 auxiliaries).
 
 ### E.2 Status taxonomy and how to read the tables
 
@@ -51,7 +68,7 @@ Each table below carries a **Status** column with one of:
 | IMP-f | Imposed-from: a computed function of other parameters (CES composites, growth-neutral PAC gains) |
 | CAL | Calibrated (unidentified by AU data; set to a reference-model or steady-state value) |
 | SS | Steady-state anchor or balanced-growth drift primitive |
-| LEG | Legacy / unused — declared but does not enter any live equation (§E.10) |
+| LEG | Legacy / unused — declared but does not enter any live equation (§E.11) |
 
 Status is assigned where a block spec establishes it; entries left blank are short-run nuisance
 coefficients whose status is documented in their block chapter. The two-class units doctrine applies
@@ -102,7 +119,8 @@ growth-rate variables sit at the balanced-growth drifts.
 | `theta_dem` | 0.05 | CAL | demand→potential trend-cointegration speed (BK-safe) |
 | `rho_ynm` | 0.30 | EST | non-mining output-gap AR(1) |
 | `lambda_kacc` | 0.05 | CAL | Tobin-Q capital-stock accelerator (PEER-A route) |
-| `okun_coeff` | −0.13 | EST | Okun loading (cross-class, percent-on-percent) |
+| `okun_coeff` | −0.1143 | EST | belief-Okun slope (contemporaneous combination; ESAT-BVAR 2026-07-03) |
+| `w_okun_nm`,`w_okun_nmk`,`w_okun_m` | 0.885216 / 0.108147 / 0.006637 | IMP-f | industry-decomposition weights for the aggregate Okun loading (Σ=1) |
 | `rho_ustar` | 0.97 | CAL | NAIRU AR (ρ→1 for permanent NAIRU scenarios) |
 | `rho_lfp` | 0.85 | EST | participation-gap AR(1) |
 | `alpha_lfp_u` | −0.15 | EST | participation loading on unemployment gap |
@@ -116,6 +134,46 @@ growth-rate variables sit at the balanced-growth drifts.
 | `rho_nt` | 0.95 | CAL | net-migration / trend AR |
 | `rho_lambdaN` | 0.95 | CAL | labour-augmenting-TFP AR |
 | `alpha_k`, `g_lambdaN`, `g_prod` | 0.45 / 0.4 / 0.4 | LEG | single-sector legacy (superseded by Harrod-neutral $\lambda_N$) |
+
+#### E.4a Labour-market vacancy / Beveridge block
+
+The vacancy/matching block is new (merged 2026-07-08). Before it, unemployment was a pure linear
+accounting identity — $u^{gap}=-\widehat{\ln n}+\phi_{lfp}\,lfp^{gap}$, with no floor and no way for
+excess labour demand to spill into vacancies. A gated `@#if BEVERIDGE` block now supplies one. Two
+variants share the same diagnostic objects: `BEVERIDGE=1` is DMP search-and-matching with
+free-floating vacancies, and **`BEVERIDGE=2` (the default) is the PEER-A buffer-stock** structure, in
+which vacancies are firms' *unmet* labour demand around an equilibrium vacancy rate $v^{*gap}$ tied to
+the NAIRU. Both variants are **recursive at their activation knobs' default zero** ($\kappa_\theta =
+b_{fill,n} = b_{f,n} = 0$): the block feeds nothing back into the core, so the production model is
+**bit-identical** to the pre-block vintage in every regime, and the block adds only vacancy /
+tightness / convex-$u$ *diagnostic* objects until a knob is turned on. The wage-curve tightness leg
+$+\kappa_\theta\,\theta^{gap}$ and the employment-ECM filling legs $+b_{fill,n}\,q^{gap}_{-1}$ (v2) /
+$+b_{f,n}\,f^{gap}_{-1}$ (v1) are the switches; a small positive $b_{fill,n}$ (e.g. 0.10) activates the
+buffer and roughly halves the order-1 unemployment response to a 100bp tightening.
+
+Estimated against ABS 6354 job vacancies (via OECD/FRED `LMJVTTUVAUQ647S`, the ABS SDMX endpoint being
+unreachable), ABS 6202 unemployment/employment, HP(1600) trends, 1993Q1–2023Q4 (the 2008Q3–2009Q3
+survey suspension dropped, COVID dummied; `estimate_beveridge.m`, `results_beveridge.txt`):
+
+| Name | Value | Status | Role |
+|------|-------|--------|------|
+| `bev_slope` | 0.188 | EST | Beveridge slope: $vstar^{gap}=-b_{ev,slope}\,u^{*gap}$ (equilibrium vacancy rate vs NAIRU; se 0.009, trend-$R^2$ 0.79; full-sample slope −0.194, $t=-18.4$) |
+| `kappa_buf` | 4.13 | EST | buffer scale: $v^{gap}=vstar^{gap}+\kappa_{buf}(\hat n-\widehat{\ln n})+\varepsilon_v$ ($t=3.3$; ex-COVID 6.44) |
+| `rho_v` | 0.6745 | EST | vacancy-gap AR(1) (DMP variant-1 process; $t=10.2$) |
+| `xi_match` | 0.50 | CAL | matching-function elasticity on unemployment (Petrongolo–Pissarides; job-finding $f^{gap}=(1-\xi_{match})\theta^{gap}$, filling $q^{gap}=-\xi_{match}\theta^{gap}$; hires-flow data unavailable) |
+| `b_fill_n` | 0 | CAL | v2 activation knob: vacancy-filling friction $q^{gap}_{-1}\to$ employment-ECM speed. Default 0. The reduced-form $\Delta\ln E$-on-$q^{gap}_{-1}$ coefficient (−1.51, $t=-3.3$) is **procyclicality, not the structural filling friction** — not identified without matching-flow data, so it is **not** plugged in |
+| `kappa_theta` | 0 | CAL | shared activation knob: tightness $\theta^{gap}\to$ wage curve (pp per unit). Default 0 $\Rightarrow$ wage curve unchanged (bit-identical) |
+| `a_v_y`,`a_v_w` | 0.60 / 0.30 | CAL | DMP variant-1 labour-demand pull (output gap) / real-wage drag on vacancy posting (v1 deprecated) |
+| `b_f_n` | 0 | CAL | v1 activation knob: job-finding rate $f^{gap}_{-1}\to$ employment-ECM speed. Default 0 $\Rightarrow$ bit-identical |
+
+New endogenous variables: `v_gap, theta_gap, f_gap, u_hat_bev, u_meas_bev` (shared, `BEVERIDGE>=1`)
+plus `vstar_gap, q_gap` (variant 2). New shock: `eps_v` (std 0.089). The convex measured-unemployment
+level $u_{meas}^{bev}=nairu_{rep}\exp(100\,u^{gap}/nairu_{rep})$ is report-only and floored at zero;
+it is how the block delivers the PEER-A / ZLB-style *convexity* — the linear $u^{gap}$ maps to a
+strictly positive, asymmetric measured rate. PEER-A itself carries an equilibrium vacancy rate and
+defines labour demand as employment plus net vacancies, with no explicit matching function (job-finding
+is implicit via long-term-unemployed exit rates); AUSPAC ports that buffer-stock structure and adds the
+Cobb–Douglas matching diagnostics on top.
 
 ### E.5 PAC reaction coefficients (factor-demand and household blocks)
 
@@ -139,6 +197,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `b0_ih`,`b1_ih`,`b2_ih`,`b3_ih`,`b4_ih` | 0.2974 / 0.0609 / 0 / 0.2179 / 0 | EST | household-inv ECM (`b4_ih` legacy) |
 | `kappa_pac_ih` | 0.179143 | IMP-f | household-inv growth-neutral PAC gain |
 | `a_n_y`,`a_n_pop`,`a_n_i`,`a_n_pi`,`a_n_u` | 0.257 / 1 / 0 / 0 / 0 | EST/IMP | employment target loadings (`a_n_pop`=1 unit) |
+| `a_n_rw` | −0.0159 | EST | employment target: real-wage / labour-share level cross-loading (ECB-MC alignment) |
 | `b0_n`,`b1_n`,`b2_n`,`b3_n`,`b4_n`,`b5_n` | 0.5034 / 0.2391 / −0.0048 / 0.0201 / 0 / −0.0231 | EST | employment ECM |
 | `a_pQ_y`,`a_pQ_w`,`a_pQ_i`,`a_pQ_u`,`a_pQ_pi`,`a_pQ_GST` | 0.043 / 0.4367 / −0.021 / −0.021 / 0.007 / 0.05 | EST/IMP | VA-price target loadings |
 | `b0_pQ`,`b1_pQ`,`b2_pQ` | 0.2577 / 0.3037 / −0.076 | EST | VA-price (deflator) ECM speed / AR / rate |
@@ -150,16 +209,17 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 
 | Name | Value | Status | Role |
 |------|-------|--------|------|
-| `kappa_w` | 34.32 | EST | wage-Phillips slack slope on `pv_u_gap` (OLS 0.3432, $t=-2.96$; x100 units-correct, 2026-07-03) |
-| `lambda_w`,`gamma_w` | 0.356 / 0.0 | EST | wage Phillips inertia / CPI-indexation (AENA constrained OLS 2026-06-30; indexation zero) |
+| `kappa_w` | 351.7 | EST | wage-Phillips slack slope on `pv_u_gap` (AENA re-land, ESAT-BVAR 2026-07-03; PV-scale rescale of the OLS slope, effective $\approx$0.644 %/q per 1pp u-gap; `results_wage_phillips`) |
+| `lambda_w`,`gamma_w` | 0.356 / 0.0 | EST | wage-Phillips inertia / CPI-indexation (AENA per-employee constrained OLS 2026-06-30; indexation insignificant/wrong-signed → 0) |
 | `kappa_pi` | −0.0336 | EST | CPI-direct slack slope (insignificant; flat) |
 | `kappa_pi_us` | 0.0131 | EST | US Phillips slope |
-| `beta_u` | 64.4 | CAL | Taylor rule on **unemployment** gap (live; fraction-class, = 0.644 %/q per pp; M2 units rescale 2026-07-03) |
-| `beta_u_belief` | 2.73 | CAL | Taylor rule on unemployment gap (belief VAR; impact-matched to the rescaled live rule, M2 2026-07-03) |
-| `beta_i` | 0.0837 | EST | Taylor rule smoothing/level term |
+| `beta_u` | 64.4 | CAL | Taylor rule on **unemployment** gap (live; fraction-class rescale = 0.644 %/q per 1pp u-gap; deep-review M2 units fix 2026-07-03) |
+| `beta_u_belief` | 9.90 | CAL | Taylor rule on the unemployment gap (belief VAR; LR-matched to the rescaled live rule under the triangular-A0 contemporaneous specification, ESAT-BVAR 2026-07-03; superseded the 2.73 compromise) |
+| `beta_i` | 0.0837 | EST | Taylor rule smoothing/level term (retained declared; live rule uses `beta_u`) |
 | `lambda_i` | 0.9576 | EST | live Taylor-rule interest smoothing |
 | `lambda_i_belief` | 0.1 | LEG | belief-rate smoothing (retired detune; superseded by Fix-C) |
 | `alpha_i`,`alpha_i_live` | 0.3001 / 0.3001 | EST | Taylor response gains |
+| `alpha_i_belief` | (belief) | CAL | belief-rate inflation-gap response (own gain, no longer borrowing the live `alpha_i`; ESAT-BVAR 2026-07-03) |
 | `a1_i`,`a2_i` | 0.85 / 0 | CAL | belief-rate AR(1) (Fix-C; AR(2) leg off) |
 | `lambda_ibar`,`lambda_ibar_us` | 0.985 / 0.985 | CAL | rate-anchor smoothing |
 | `lambda_pibar`,`omega_pibar`,`lambda_pibar_us` | 0.93 / 0.3 / 0.93 | CAL | inflation-anchor smoothing |
@@ -175,7 +235,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | Name | Value | Status | Role |
 |------|-------|--------|------|
 | `alpha_s_uip` | 0.0185 | CAL | UIP / rate-differential FX strength (Fix-C normalised) |
-| `alpha_s_pi` | 0.01 | CAL | inflation-differential FX loading (0.05->0.01 2026-07-03: loop gain rose ~100x with the ERPT units repair) |
+| `alpha_s_pi` | 0.01 | CAL | inflation-differential FX loading (0.05→0.01 2026-07-03: loop gain rose ~100× with the ERPT units repair) |
 | `alpha_s_rlong`,`alpha_s_nfa` | 0.02 / 0.002 | CAL | long-rate / NFA-stabiliser FX loadings |
 | `beta_s_tot` | 0.0003 | EST | commodity-currency RER channel (re-conditioned) |
 | `beta_s_perm` | 0.024 | CAL | permanent-FX RER-trend loading |
@@ -186,11 +246,14 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `nfa_reval`,`theta_nfa` | 0.45 / 0.05 | CAL | NFA revaluation / mean-reversion |
 | `beta_m_ne`,`gamma_m_ne`,`b0_m_ne`,`b1_m_ne` | 1 / −0.4 / 0.0625 / 0.095 | IMP/EST | non-energy import LR elasticities / ECM |
 | `beta_m_e`,`gamma_m_e`,`b0_m_e`,`b1_m_e` | 1 / −0.19 / 0.11 / 0.38 | IMP/EST | energy import LR / ECM |
+| `gamma_m_pne`,`gamma_m_pe` | −0.40 / −0.19 | CAL | import expenditure-switching on the import-price EC residuals (non-energy / energy; S2 final 2026-07-04) |
 | `rho_pm_ne`,`alpha_pm_ne`,`rho_pm_e`,`alpha_pm_e` | 0.223 / 0.0568 / 0.1 / 0.05 | EST | import-price AR / loadings |
 | `beta0_pm`,`b_ECM_pm_ne`,`b_sr_pm` | 0.44 / 0.0255 | IMP/EST | non-energy import-price LR / ECM speed / SR pass-through (`b_sr_pm`=0.5494) |
 | `beta0_pm_e`,`b_ECM_pm_e`,`b_sr_pm_e` | 0.8 / 0.1 / 0.8 | IMP | energy import-price LR / ECM / SR |
+| `beta_fp` | 0.9253 | EST | fuel-import price pass-through of the commodity index (gate G4, $t=6.1$) |
 | `b0_x`,`b1_x`,`b2_x`,`b3_x` | 0.3749 / 0.0979 / 0.022 / 0.10 | EST/IMP | export ECM (`b3_x`=+0.10, wp1044 theory) |
 | `beta_x`,`gamma_x`,`kappa_xq`,`eta_xm` | 1 / 0.4 / 0.1125 / 1 | IMP | export LR elasticities / capacity / resource link |
+| `w_x_ag` | 0.10 | CAL | agriculture share of total exports (F8; drought→exports) |
 | `w_px_va`,`b_ECM_px`,`b_sr_px` | 0.32 / 0.0347 / 0.5565 | IMP/EST | export-price LR / ECM / SR pass-through |
 | `kappa_lev_LB`,`kappa_lev_BBB` | 0.0115 / 0.0191 | EST | leverage-based spread accelerators |
 | `rho_lev`,`alpha_lev_y` | 0.934 / 0.4971 | EST | NFC leverage-gap AR / output loading |
@@ -240,6 +303,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `alpha_c_w`,`alpha_c_r` | 0 / 0 | LEG | retired short-run Euler wealth / real-rate terms |
 | `beta_cl`,`beta_ct`,`beta_cp` | 0.03 / 0.02 / 0 | EST | permanent-income legs (property leg dropped) |
 | `b_HtM`,`b_HtM_pr` | 0.32 / 0.05 | EST | hand-to-mouth labour / property loadings |
+| `lambda_rw_lvl` | 0.055 | EST | labour-share (real-wage) level anchor in the wage curve (ECB-MC alignment; DF-GLS 10%, half-life $\approx$11q) |
 | `rho_wtH`,`alpha_wtH_y`,`alpha_wtH_u`,`alpha_wtH_tau` | 0.5 / 0.5 / 0.3 / −0.4 | EST | labour real-income gap process |
 | `rho_prop`,`alpha_prop_y`,`alpha_prop_ph`,`alpha_prop_i`,`alpha_prop_com` | 0.644 / 0.377 / 0.256 / 0.5 / 0.01 | EST | property-income process (ToT-income leg `alpha_prop_com`) |
 | `w_sav_L`,`w_sav_T`,`w_sav_P`,`c_share_sav` | 0.899 / 0.152 / 0.129 / 0.88 | CAL | saving-rate income shares / consumption share |
@@ -266,24 +330,28 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 The belief-VAR companion carries six estimated PAC h-vector blocks — `h_pac_c_*` (consumption),
 `h_pac_ih_*`, `h_pac_pQ_nm_*`, `h_pac_ib_nm_*`, `h_pac_ib_m_*` (mining), and `h_pac_n_nm_*`
 (employment) — each ~16–23 coefficients regressing the present-value target on the lagged belief
-states. These are individually estimated (constrained-OLS on the belief companion) and reproduce the
-PV recursion to <1e-12. They are too numerous to table individually here; the live values are in
-`repin_param_values.txt` and the construction is described in the expectations chapter. Two of the
-six blocks — `h_pac_ih_*` and `h_pac_ib_nm_*` — are carried only for self-documentation: those
-investment laws now use the FR-BDF growth-neutral PAC gain (`kappa_pac_ih`, `kappa_pac_ib`) rather
-than the frozen belief literal, so the entire `h_pac_ih_*` and `h_pac_ib_nm_*` literal sets appear in
-the Dynare "not used" list (§E.11). The belief-Phillips primitives `lambda_pi_belief`=0.2588,
+states. The companion expanded when the **FX and government belief states** were added: each of the
+six blocks now also carries $s^{gap}$ and $g^{gap}$ columns (the eighteen new
+`h_pac_*_var_{g,s}_gap_*` literals of §E.1), and the companion picked up the belief-process primitives
+`rho_s_belief`, `rho_g_belief`, `phi_g_belief`, `alpha_i_belief`, and the fiscal-block `beta_fp`. These
+are individually estimated (constrained-OLS on the belief companion) and reproduce the PV recursion to
+<1e-12. They are too numerous to table individually here; the live values are grepped from
+`au_pac.mod` by name and the construction is described in the expectations chapter. Two of the six
+blocks — `h_pac_ih_*` and `h_pac_ib_nm_*` — are carried only for self-documentation: those investment
+laws now use the FR-BDF growth-neutral PAC gain (`kappa_pac_ih`, `kappa_pac_ib`) rather than the frozen
+belief literal, so the entire `h_pac_ih_*` and `h_pac_ib_nm_*` literal sets appear in the Dynare "not
+used" list (§E.11). The belief-Phillips primitives `lambda_pi_belief`=0.2588,
 `kappa_pi_belief`=−0.0336, `alpha_pc_belief`=0.0006, `beta_pc_m_belief`=−0.0042,
 `gamma_oil_belief`=0.03, `rho_*_aux` (consumption 0.581, business-inv 0.694, household-inv 0.699,
 employment 0.743, VA-price 0.334, household-income 0.93, mining-inv 0.694) round out the companion.
 
 ### E.11 Unused / legacy parameters (the compile-warning list)
 
-The live compile flags **110 declared-but-unused parameters** in a single "Parameter(s) … not used in
-the model" warning (a further handful are inert because they multiply a zeroed leg, bringing the
-practically-dead total to roughly 115). They are retained for backward compatibility with diagnostic
-scripts and for belief-aux consistency, and are entirely inert at runtime — none enters a live
-equation, so dropping them would be bit-identical. They split into three groups:
+The live compile flags a large "Parameter(s) … not used in the model" warning (on the order of 110–130
+tokens; a further handful are inert because they multiply a zeroed leg). They are retained for
+backward compatibility with diagnostic scripts and for belief-aux consistency, and are entirely inert
+at runtime — none enters a live equation, so dropping them would be bit-identical. They split into
+three groups:
 
 1. **Frozen-belief / h-vector vintages** (the largest group): the entire `h_pac_ih_*` and
    `h_pac_ib_nm_*` literal sets (those two investment blocks moved to the FR-BDF growth-neutral PAC
@@ -300,30 +368,37 @@ equation, so dropping them would be bit-identical. They split into three groups:
    `xriotc`, `kappa_d2y_ph`, `m_xnr`, `w_g`, the `w_iad_{c,g,ib,ih,x}` import weights,
    `omega_{c,ib,ih,pQ}`, `rho_{L,pc,wacc,stab_2}`, `spread_ss`, `theta_g_nmk` (the old potential
    route), `beta_s_perm`, `rho_pcomgap`, `rho_iv`, `alpha_pc`/`alpha_pc_lag`/`alpha_pcom`,
-   `gamma_oil`, `gamma_reval`, `a_ib_CIT`/`a_rKB_CIT`.
+   `gamma_oil`, `gamma_reval`, `a_ib_CIT`/`a_rKB_CIT`. The new Beveridge and DMP activation knobs
+   (`kappa_theta`, `b_fill_n`, `b_f_n`, `a_v_y`, `a_v_w`) are *not* on this list: they are declared and
+   referenced in the model, and merely evaluate to a null contribution at their default zero.
 
-These legacy survivors are why the *declared* count (632) exceeds the count of parameters that
-*actually move the model* ($\approx$522). The retention is deliberate: the diagnostic and shock-decomposition
-scripts reference several of them, and the belief companion keeps the frozen h-vector literals as a
-provenance trail of the pre-Fix-C and pre-industry-split vintages.
+These legacy survivors are why the *declared* count (668) exceeds the count of parameters that
+*actually move the model* ($\approx$540). The retention is deliberate: the diagnostic and
+shock-decomposition scripts reference several of them, and the belief companion keeps the frozen
+h-vector literals as a provenance trail of the pre-Fix-C and pre-industry-split vintages.
 
 ### E.12 Summary
 
 | Quantity | Value |
 |----------|-------|
-| Total parameters declared | **632** (631 unique names; `kappa_debt` declared twice in source) |
-| Of which: split that raised 631→632 | `kappa_debt_fiscal`=0.05 carved from `kappa_debt`=0.3 |
+| Total parameters declared | **668** (`M_.param_nbr`) |
+| Endogenous variables | **405** (358 declared + 47 auxiliaries) |
+| Exogenous shocks | **92** |
+| Growth of the count since 06-28 | 632 → 668 (+36): Beveridge block, ECB-MC alignment, belief FX/govt states |
 | Steady-state anchors / BGP drifts (§E.3) | $\approx$40 |
+| CES supply / labour-supply margins incl. Beveridge (§E.4, E.4a) | $\approx$35 |
 | Behavioural PAC + factor-demand `a_*`/`b*_*` (§E.5) | $\approx$70 |
 | Wage/price-Phillips, policy, term structure (§E.6) | $\approx$30 |
-| Open-economy / FX / financial accelerator (§E.7) | $\approx$45 |
+| Open-economy / FX / financial accelerator (§E.7) | $\approx$50 |
 | Sectoral / industry-split / fiscal (§E.8) | $\approx$90 |
 | Consumption-wealth arc / housing credit / CPI (§E.9) | $\approx$90 |
-| Belief-VAR h-vectors and companions (§E.10) | $\approx$115 |
-| **Unused / legacy (compile warning, §E.11)** | **110** declared-but-unused ($\approx$115 practically inert) |
+| Belief-VAR h-vectors and companions (§E.10) | $\approx$130 |
+| Unused / legacy (compile warning, §E.11) | $\approx$110–130 declared-but-unused |
 
-Every value above traces to `dynare/repin_param_values.txt` at HEAD. The estimated-vs-imposed-vs-
-calibrated status is the project's published transmission: long-run cointegrating weights are imposed
-to theory, error-correction speeds and short-run dynamics are estimated on ABS data, and only the
-genuinely unidentified primitives (CES capital share, several AR-smoothing parameters, the UIP-
-calibrated FX loadings, and the report-only fiscal block) are calibrated.
+Every value above is grepped from `dynare/au_pac.mod` at HEAD by parameter name (estimation
+coefficients cross-checked against `data/pac_blocks/results_*.txt`, dimensions against
+`+au_pac/driver.m`). The estimated-vs-imposed-vs-calibrated status is the project's published
+transmission: long-run cointegrating weights are imposed to theory, error-correction speeds and
+short-run dynamics are estimated on ABS data, and only the genuinely unidentified primitives (the CES
+capital share, several AR-smoothing parameters, the UIP-calibrated FX loadings, the matching
+elasticity `xi_match`, and the report-only fiscal block) are calibrated.

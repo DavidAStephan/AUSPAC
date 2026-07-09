@@ -37,8 +37,10 @@ $$\ln Q_t = w^{QN}_m \ln Q^m_t + \big(w^{QN}_{nm}\ln Q\!N^{nm}_t + \widetilde y^
 
 Headline real GDP is the GVA-weighted sum over the five value-added branches, plus the
 non-mining-market residual gap $\widetilde y^{nm,resid}$ (already in GDP-share units, hence
-added rather than weighted), plus the inventory flow $iv\_gap$. The aggregate output gap is
-then the F2 **gap-as-residual flip** of §4 — $\hat y^{au}_t = \ln Q_t - \ln Q^N_t$ — so the
+added rather than weighted), plus the inventory flow $iv\_gap$. The five GVA weights are $w^{QN}_m=0.118$
+(mining), $w^{QN}_{nm}=0.583$ (non-mining market ex-agriculture), $w^{QN}_{nmk}=0.185$ (non-market
+public), $w^{QN}_{dw}=0.093$ (dwellings) and $w^{QN}_{ag}=0.021$ (agriculture), summing to one. The aggregate
+output gap is then the F2 **gap-as-residual flip** of §4 — $\hat y^{au}_t = \ln Q_t - \ln Q^N_t$ — so the
 realised gap is a production/demand hybrid, not its own random-walk accumulator. Equation
 (16.1) is where the farm value added, the inventory contribution and the market residual all
 enter GDP; everything else in this chapter is downstream of it.
@@ -50,13 +52,13 @@ $$\hat y^{dom}_t = w_c(\Delta\ln C_t - g_c) + w_{ib}(\Delta\ln I^B_t - g_{ib}) +
 
 with the ABS-2023 expenditure weights of Table 16.1. Three features distinguish (16.2) from the
 naïve textbook identity. First, every term is *de-drifted* (each component growth net of its
-balanced-growth drift $g_i = g_y$), so the aggregate is a stationary deviation. Second, the
+balanced-growth drift $g_i$), so the aggregate is a stationary deviation. Second, the
 government term enters at its **market-input slice** $(1-w_{nm,g})\,w_{gc}$ for consumption plus
 $w_{gi}$ for investment: because most public consumption is own-production (non-market value
 added that already reaches GDP on the supply side), only its market-input content
 $(1-w_{nm,g})$ may be counted on the demand side. Third, the inventory flow $\Delta iv\_gap$
-enters explicitly. Imports carry a *minus* (the de-drifted leakage convention), not the
-$w_m = -0.23$ signed weight of the old single-`w_g` tabulation.
+enters explicitly. Imports carry a *minus* (the de-drifted leakage convention), not a
+signed-negative weight.
 
 ##### Table 16.1: GDP expenditure weights (ABS 2023, calibrated)
 
@@ -96,8 +98,9 @@ $$sd\_gap_t = \hat y^E_t - \hat y^{au}_t, \qquad \hat y^E_t = \ln Q^E_t - \ln Q^
 
 Because $\ln Q^E$ error-corrects to $\ln Q$, $sd\_gap$ stays bounded and stationary (SS $=0$).
 Under a pure monetary shock mining is inert and $sd\_gap \approx 0$; under a commodity shock
-the diagnostic makes any residual demand/supply leak observable and boundable against the
-published ABS GDP-E/GDP-P discrepancy. This is the guard that exposed the inverted
+the two measures move together and stay close (GDP-E $+0.29\%$ versus GDP-P $+0.17\%$, same
+sign), so the diagnostic makes any residual demand/supply leak observable and boundable against
+the published ABS GDP-E/GDP-P discrepancy. This is the guard that exposed the inverted
 commodity-boom sign of an earlier draft. The reconciliation speed $\theta_E$ is
 calibrated-unidentified (it parameterises a diagnostic-only error-correction, not an estimated
 behavioural relation).
@@ -111,9 +114,8 @@ the reconstruction matches the headline potential **by construction**:
 $$\ln Q^{N,recon}_t \;\equiv\; \ln Q^N_t \tag{16.5}$$
 
 We verify this numerically: the wedge $\max_t |\ln Q^{N,recon}_t - \ln Q^N_t|$ is at machine
-zero ($\approx 4.6\times 10^{-14}$ on the commodity IRF, $\approx 10^{-13}$ across all shocks),
-confirming no leakage across the disaggregation. (16.5) is not a behavioural equation; it is a
-no-leakage audit on the five-way split.
+zero ($\sim 10^{-13}$ across all shocks), confirming no leakage across the disaggregation.
+(16.5) is not a behavioural equation; it is a no-leakage audit on the five-way split.
 
 ### 16.3 The native nominal $P\cdot Q$ overlay
 
@@ -133,7 +135,7 @@ $$tbn\_gdp_t = w_x\big(\ln X^N_t - \ln Y^{EN}_t\big) - w_m\big(\ln M^N_t - \ln Y
 Nominal GDP $\ln Y^{EN}$ trends at $g_y + \bar\pi_{au}/100$ and decomposes any IRF into its real
 and price parts; nominal government uses the government-consumption deflator $p^{Qg,lvl}$.
 
-The overlay goes further than the seven nominal levels. The model also carries **fifteen
+The overlay goes further than the seven nominal levels. The model also carries **twelve
 nominal share-deviation variables** that report, to first order, how the *nominal* composition
 of GDP reweights when relative prices and volumes move. Each follows the two-class form
 
@@ -148,17 +150,18 @@ The closures are not exactly zero — they net to the $\widetilde y^{nm,resid} +
 and a $w^{pq}$-versus-$w^{QN}$ weighting wedge on the VA side, and to the statistical
 discrepancy on the expenditure side — and that is the point: the residual *is* the diagnostic.
 
-The entire overlay — the seven nominal levels, the fifteen share deviations, the two closure
+The entire overlay — the seven nominal levels, the twelve share deviations, the two closure
 sums, and $tbn\_gdp$ — is a **report-only overlay**. It is downstream of the real volumes and
 the deflators and feeds no behavioural equation, so adding it is bit-identical to the headline
 IRFs. It is the first stage of the broader nominal-$P\cdot Q$ migration (endogenous *nominal*
 expenditure shares replacing the fixed real-volume weights of §16.1), which is scoped
 separately and is not yet live. This matters for Australia specifically because a commodity
 boom moves the export deflator far more than export volumes: the windfall shows up in nominal
-GDP and the trade balance, but the real GDP response is muted and the income windfall is not
-recycled to households (the terms-of-trade income channel is live but small, $\lambda_{toti}$
-having been retired in favour of the small property-income leg of §7). The nominal overlay is
-what makes that GDP-versus-GDI distinction legible.
+GDP and the trade balance, but the real GDP response is muted and the income windfall is largely
+not recycled to households (the terms-of-trade income channel is live but small, routed through
+the property-income leg $\alpha_{prop,com}\cdot pcom^{level}$ of §7 with the bulk of mining
+profits leaking to foreign owners). The nominal overlay is what makes that GDP-versus-GDI
+distinction legible.
 
 ### 16.4 Agriculture and inventories — the two thin contributors to GDP
 
@@ -179,8 +182,9 @@ $share^{ag}_n=0.026$ for the headcount leaf, and the **non-farm pivot**
 $\hat y^{nonfarm}_t = \hat y^{au}_t - w^{QN}_{ag}\,\hat y^{ag,gap}_t$, which (not $\hat y^{au}$)
 is what the employment trend and non-mining potential read. The result is that monetary
 transmission is bit-identical to the pre-agriculture model, and the stochastic moments confirm
-the clean split — $\mathrm{std}(\hat y^{au})=1.835$ versus $\mathrm{std}(\hat y^{nonfarm})=1.831$,
-the farm weather adding only $0.004$.
+the clean split — $\mathrm{std}(\hat y^{au})=2.220$ versus $\mathrm{std}(\hat y^{nonfarm})=2.211$,
+the farm weather adding only $0.008$ to the aggregate gap volatility while the farm-gap itself is
+some eight times as volatile as the aggregate.
 
 | Coefficient | Value | t | N | Status | Source |
 |---|---|---|---|---|---|
@@ -206,7 +210,7 @@ output across quarters but add nothing to the trend.
 | $\sigma_{iv}$ (shock std) | 0.00432 | — | — | ESTIMATED residual | `results_inventories_stock_ec.txt` |
 
 The stock accelerator ($t=7.58$) supersedes the older flow-AR estimate, whose output-gap
-loading was weak/insignificant ($t=0.78$); the legacy flow-AR parameters $\rho_{iv}$ are
+loading was weak/insignificant; the legacy flow-AR parameters $\rho_{iv}$ are
 retained in the declaration but not used in the live equation.
 
 ### 16.5 Growth-neutrality (balanced-growth-path pass-through)
@@ -215,8 +219,8 @@ The model is a pure gap/deviation system: every endogenous variable is either a 
 deviation that is zero at steady state, or a trending I(1) level whose detrended companion is
 zero at steady state. The steady state is **analytic and mostly zero** — `steady_state_model`
 writes it in closed form (gaps $=0$, anchors at their pins, growth-rate variables at their
-balanced-growth drifts) with no numerical solve, and the safety net is $\max|\text{steady\_state}|=0$
-(static residual at the deterministic SS $\approx 4.4\times 10^{-16}$).
+balanced-growth drifts) with no numerical solve, and the safety net is the static residual at
+the deterministic SS ($\max|\text{resid}| \approx 4.4\times 10^{-16}$).
 
 **Growth-neutrality** is the property that a permanent shift in trend growth raises the level
 one-for-one with no drift. It is delivered, for each of the five PAC behavioural blocks, by the
@@ -227,7 +231,7 @@ $$b_0 \;+\; \textstyle\sum_k \text{AR}_k \;+\; \omega \;+\; \text{GN} \;=\; 1 \t
 where $b_0$ is the error-correction speed, $\sum_k\text{AR}_k$ the lagged-difference
 coefficients, $\omega$ the expectation weight (the h-vector sum), and GN a minted
 growth-neutrality residual. The residual is **computed, not free**: the growth-neutral PAC
-gains ($\kappa^{pac}_{ib}, \kappa^{pac}_{ih}, \kappa_{c,gn}$) are functions of $b_0$, the
+gains ($\kappa^{pac}_{ib}=0.076, \kappa^{pac}_{ih}=0.179, \kappa_{c,gn}=0.061$) are functions of $b_0$, the
 auxiliary AR persistences, and the belief discount. Table 16.2 reports the five-block accounting.
 
 ##### Table 16.2: Growth-neutrality of the five PAC blocks ($b_0 + \sum\mathrm{AR} + \omega + \mathrm{GN} = 1$)
@@ -243,12 +247,14 @@ auxiliary AR persistences, and the belief discount. Table 16.2 reports the five-
 The non-PAC blocks are neutral by inspection: the deflator ECMs sum their contemporaneous
 inflation coefficients to 1 and their error-correction term vanishes on any common-trend path;
 the constrained wage Phillips imposes $\lambda_w + \gamma_w + (1-\lambda_w-\gamma_w)=1$ on its
-inflation-type coefficients; the mining capacity ratchet inherits trend growth one-for-one
-through $\Delta\ln k^m$. The general lemma covers everything added since the wealth/income arc
-— OTC and stamp duty, the NAIRU/participation/hours labour-supply margins, the Tobin-Q capital
-accelerator, the net-equity wealth composite: **every added regressor is a stationary deviation
-pinned to zero at steady state**, so it vanishes identically on the balanced-growth path and
-adds nothing to the GN residual.
+inflation-type coefficients (with the AENA re-estimation $\lambda_w=0.356$, $\gamma_w=0$, so the
+own-lag plus the anchor term carry the unit sum); and the mining capacity ratchet inherits trend
+growth one-for-one through $\Delta\ln k^m$. The general lemma covers everything added since the
+wealth/income arc — OTC and stamp duty, the NAIRU/participation/hours labour-supply margins, the
+Tobin-Q capital accelerator, the net-equity wealth composite, and the recursive vacancy/Beveridge
+block of §16.6: **every added regressor is a stationary deviation pinned to zero at steady
+state**, so it vanishes identically on the balanced-growth path and adds nothing to the GN
+residual.
 
 The pay-off is the long-run coherence catalogue. A permanent **+1% population** raises GDP
 **+0.991%** with per-capita output unchanged; **−1pp NAIRU** raises GDP **+1.05%** (the NAIRU
@@ -263,22 +269,40 @@ construction's pass-through verified on the model.
 **Money-neutrality** is the property that a monetary shock moves nothing permanently — every
 nominal level reverts to its pre-shock value. It rests on a single switch and a single argument.
 
+Before the argument, one bookkeeping identity feeds it. Unemployment is a linear accounting
+identity off the cyclical headcount,
+
+$$u\_gap_t = -\ln n^{level}_t + \phi_{lfp}\,lfp\_gap_t, \qquad \phi_{lfp}=0.50 \tag{16.13}$$
+
+where $\ln n^{level}$ is the cyclical (deviation) employment level and $lfp\_gap$ the
+discouraged-worker participation gap. As of the 2026 labour-market update this identity is
+**paired with a downstream vacancy/Beveridge block**: an PEER-A-style buffer-stock in which
+vacancies equal *unmet labour demand* $\kappa_{buf}(\hat n - \ln n^{level})$ around an
+equilibrium rate $vstar\_gap=-b_{ev,slope}\,u^{*gap}$, with tightness, job-finding and
+vacancy-filling gaps and a convex measured-$u$ level floored at zero. That block is **recursive at
+its default activation knobs** ($\kappa_\theta = b_{fill,n} = 0$) — it feeds nothing back into the
+core, so it is a set of diagnostic objects that leaves every headline IRF, and the neutrality
+argument below, bit-identical. Vacancies are therefore a downstream buffer object, not a driver;
+$u\_gap$ still enters wages and the belief VAR exactly as in (16.13).
+
 The switch is the hysteresis parameter $\lambda_{hyst}=0$ (the mandate is "DO NOT restore").
 This is the *only* channel through which a transitory gap could leak into trend (a
 $-\lambda_{hyst}\,\sigma_{ces}\,rw^{gap}$ term on trend employment growth and two report-only
 investment-trend bars); with it dead, no transient gap touches potential, and the model is
-long-run neutral. We verify it directly: in the production VAR, $\ln Q^{N,cyc}$ moves
-$-0.09\%$ @Q40 but returns to $-0.000\%$ by Q1000, and trend employment $\ln N^*$ is identically
-unmoved.
+long-run neutral. We verify it directly: in the production VAR, $\ln Q^{N,cyc}$ moves off trend
+during the transient but returns to zero over the long horizon, and trend employment $\ln N^*$ is
+identically unmoved by any nominal shock.
 
 The argument is the cumulated-RER-delta lemma for the FX-bearing nominal levels. The
 nominal-exchange-rate accumulator is built as a random walk off the gap manifold,
 
-$$\text{e\_level}_t = \text{e\_level}_{t-1} + \varepsilon^{e,perm}_t + \big(s^{gap}_t - s^{gap}_{t-1}\big) \tag{16.13}$$
+$$\text{e\_level}_t = \text{e\_level}_{t-1} + \varepsilon^{e,perm}_t + \big(100\,(s^{gap}_t - s^{gap}_{t-1}) + (s^{bar}_t - s^{bar}_{t-1})\big) \tag{16.14}$$
 
 so its permanent component enters **only** through the orthogonal innovation
-$\varepsilon^{e,perm}$. Under a monetary shock that term is absent and the only contribution is
-the cumulated stationary RER gap, $\sum_t \Delta s^{gap}_t = s^{gap}_\infty - s^{gap}_0$. Since
+$\varepsilon^{e,perm}$ and the RER *trend* $s^{bar}$; the cyclical contribution is the cumulated
+stationary RER gap, $\sum_t \Delta s^{gap}_t = s^{gap}_\infty - s^{gap}_0$. Under a monetary shock
+$\varepsilon^{e,perm}$ is absent and $s^{bar}$ (which is driven only by the permanent
+commodity-price trend) is unmoved, so the only contribution is the cumulated gap. Since
 $s^{gap}$ is a mean-reverting AR with $\rho_s = 0.775$, it returns to zero, the deltas net to
 zero, and the FX level is left exactly at its pre-shock value. Consequently every FX-bearing
 price level reverts; the native nominal aggregates (16.6)–(16.7), being sums of a real level —
@@ -291,24 +315,35 @@ net-foreign-asset ratio, is held out of the wealth composite by $\kappa_{nfa}=0$
 permanent NFA level can leak into consumption.)
 
 The simulated confirmation is the headline monetary IRF. A 100bp tightening (production VAR)
-troughs at output-gap $\hat y^{au}$ **−0.371% @Q7** and real GDP **−0.394% @Q8**, with
-$s^{gap}$ **−0.59% @Q6**, CPI −0.046 %/q and the wage −0.072 %/q. All cyclical and inflation
-variables revert within the simulation window; the real-GDP *level* completes reversion only
-over a multi-hundred-quarter horizon ($\ln Q$ is at $-0.0145\%$ @Q200 and continues to zero) —
-neutrality holds in levels, just slowly. The cumulated-delta lemma guarantees there is *no
-permanent* shift; only the depth and timing of the transient are model properties. The forward
-regimes amplify the transient without disturbing the neutrality (HYBRID $\hat y^{au}$ −0.415%,
-full-MCE −0.379%), because the financial forward jumpers deepen transmission but the FX and gap
+troughs at output-gap $\hat y^{au}$ **−0.339% @Q7** and real GDP $\ln Q$ **−0.367% @Q8**, with
+$s^{gap}$ **−0.627% @Q6**, CPI $\pi_{au}$ **−0.058 %/q** and the wage $\pi_w$ **−0.106 %/q** (all
+@Q4). All cyclical and inflation variables revert within the simulation window; the real-GDP
+*level* completes reversion only over a multi-hundred-quarter horizon ($\ln Q$ is at $-0.062\%$
+@Q40 and continues to zero) — neutrality holds in levels, just slowly. The cumulated-delta lemma
+guarantees there is *no permanent* shift; only the depth and timing of the transient are model
+properties. The forward regimes amplify the transient without disturbing the neutrality: the gap
+trough deepens monotonically from VAR **−0.339%** through full-MCE **−0.380%** to HYBRID
+**−0.387%**, because the financial forward jumpers deepen transmission but the FX and gap
 accumulators still revert.
 
 The complementary experiment isolates what *does* survive: a permanent FX move via
-$\varepsilon^{e,perm}$ is permanent and **real-neutral**. At Q200, $\ln Q$, $s^{gap}$ and
-$\hat y^{au}$ are all $\approx 0$, while the price levels move permanently in exactly the
-documented pass-through pattern of Table 16.3 — border ERPT fast and near-complete, but
-consumer and domestic-VA pass-through genuinely low. A separate permanent terms-of-trade shock
-(the Dutch-disease RER trend) is likewise real-neutral on the GDP *level* but leaves a permanent
-real-exchange-rate trend ($s^{gap}$ @Q200 $=+0.0725$, a permanent appreciation): the
-Dutch-disease shows as a permanent relative-price shift, not a permanent output loss.
+$\varepsilon^{e,perm}$ is permanent and **real-neutral**. At Q200, $\ln Q$ ($+0.00002$), $s^{gap}$
+($-0.00000$) and $\hat y^{au}$ ($-0.00000$) are all $\approx 0$, while the price levels move
+permanently in exactly the documented pass-through pattern of Table 16.3 — border ERPT fast and
+near-complete, but consumer and domestic-VA pass-through genuinely low.
+
+A separate permanent terms-of-trade shock (the Dutch-disease channel) is likewise real-neutral on
+the GDP *level* — $\hat y^{au}$ peaks at only $+0.125\%$ and reverts to zero, $\ln Q$ ends at zero
+— but its permanent relative-price consequence lives in the **RER trend $s^{bar}$**, not in the
+stationary $s^{gap}$. The equilibrium RER $s^{bar}=-\theta_{rer,com}\,pcom^{bar}$ (with
+$\theta_{rer,com}=0.107$, the cointegrating ln-TWI$\sim$ln-commodity elasticity) appreciates with
+the permanent commodity-price trend and feeds **only** the I(1) export/import level targets and
+$\text{e\_level}$; the transitory $s^{gap}$ reverts (it ends at $+0.03\%$ @Q400). This split is
+deliberate: routing the I(1) commodity trend directly into $s^{gap}$ would make $s^{gap}$
+non-stationary and blew the simulated variance up in an earlier draft, so the permanent
+Dutch-disease appreciation was moved out of the gap and into the trend. The Dutch disease thus
+shows as a permanent relative-price shift in the RER trend, not as a permanent output loss and not
+as a permanent gap.
 
 ##### Table 16.3: Permanent exchange-rate pass-through (permanent FX move, @Q200; real-neutral)
 
@@ -320,24 +355,21 @@ Dutch-disease shows as a permanent relative-price shift, not a permanent output 
 | VA price (non-mining) | 0.025 |
 | Consumer | 0.143 |
 
-The consumer ERPT (0.143, via the $\omega_{pc}=0.23$ import weight in the CPI) and the domestic
+The consumer ERPT (0.143, via the $\omega_{pc}=0.2162$ import weight in the CPI) and the domestic
 VA-price ERPT (0.025) are genuinely low — the documented AU consumer-price fact, now carried
 correctly rather than washing out to zero as in the pre-port gap deflators.
 
 ### 16.7 Dimensions, census, and the units doctrine
 
 The closure block also owns the bookkeeping the rest of the paper quotes. The live model
-carries **389 declared endogenous variables** (343 declared $+$ 46 Dynare auxiliaries),
-**90 exogenous shocks**, and **632 parameters**. (The parameter count rose from 631 in the
-2026-06-28 `kappa_debt` name-collision fix: the fiscal transfer-rule speed was renamed
-$\kappa_{debt,fiscal}=0.05$, breaking a silent last-wins override to $0.3$ by the housing
-net-equity weight $\kappa_{debt}=0.3$; the fiscal block is report-only, so all headline IRFs are
-bit-identical and the gate passes unchanged.) Of the 90 shocks, 83 carry an explicit standard
-error; the 7 silent ones are the belief-VAR companion innovations, deliberately zero-variance
-in production simulation. The three expectation regimes (VAR backward production, HYBRID
-financial-jumpers, full-MCE) all pass the Blanchard–Kahn gate: VAR is purely backward with
-$\max|\mathrm{eig}(T)|=1.0$, HYBRID has $\max|\mathrm{eig}|=1.0870$ with $n_{\exp}=3$, full-MCE
-$\max|\mathrm{eig}|=1.962$ with $n_{\exp}=11$.
+carries **405 declared endogenous variables** (the block-declared variables plus 46 Dynare
+auxiliaries generated for the lag and difference operators), **92 exogenous shocks**, and
+**668 parameters**. Of the 92 shocks, 85 carry an explicit standard error; the 7 silent ones are
+the belief-VAR companion innovations, deliberately zero-variance in production simulation. The
+three expectation regimes (VAR backward production, HYBRID financial-jumpers, full-MCE) all pass
+the Blanchard–Kahn gate: VAR is purely backward with $\max|\mathrm{eig}(T)|=1.0$ (trend unit
+roots only), HYBRID has $\max|\mathrm{eig}|=1.0875$ with $n_{\exp}=3$, and full-MCE
+$\max|\mathrm{eig}|=2.058$ with $n_{\exp}=11$.
 
 Estimation works in two unit classes, and the mapping into the model is governed by the
 **two-class shock-std doctrine**. *Percent-per-quarter* objects (rates, inflation, price
@@ -347,15 +379,19 @@ estimated residual standard deviations entering fraction-class equations are con
 the shocks block. The documented consequence is that cross-class couplings estimated
 percent-on-percent are implicitly $\sim 100\times$ stronger than the literal OLS coefficient —
 that *is* the published transmission, and it is stated plainly rather than buried (the
-wage-Phillips slope $\kappa_w$ is the mirror case, a fraction input mapped to a percent output,
-rescaled to apply the empirical wage-slack slope on the present-value gap).
+wage-Phillips slope $\kappa_w=351.7$ is the mirror case, a fraction input mapped to a percent
+output: the significant empirical wage-slack slope rescaled onto the present-value unemployment
+gap so it applies at its intended $\approx0.64$ %/q per 1pp of slack rather than at $1/100$ of it).
 
 The honest register applies here too. The reconciliation EC speed $\theta_E$ and the inventory
 Leontief loading $n_{q,ag}$ are calibrated-unidentified (diagnostic-only and weakly-identified
 respectively); the nominal-share overlay is report-only and explicitly *not yet* the endogenous
 $P\cdot Q$ system it is scoping toward; and the closure sums (16.9) are deliberately non-zero,
-their residual being the gross-versus-VA wedge that the diagnostic exists to expose. The
-machine-zero reconciliation (16.5), the bit-identical nominal overlay, and the verified
-$\lambda_{hyst}=0$ reversion are the three pillars that make the aggregation trustworthy: the
-disaggregation leaks nothing, the overlay disturbs nothing, and the model returns to where it
-started after any nominal shock.
+their residual being the gross-versus-VA wedge that the diagnostic exists to expose. One
+name-collision fix in the methodology-evolution record belongs here: the fiscal transfer-rule
+speed was renamed $\kappa_{debt,fiscal}=0.05$ to break a silent last-wins override to $0.3$ by the
+housing net-equity weight $\kappa_{debt}=0.3$; the fiscal block is report-only, so all headline
+IRFs stayed bit-identical and the gate passed unchanged. The machine-zero reconciliation (16.5),
+the bit-identical nominal overlay, and the verified $\lambda_{hyst}=0$ reversion are the three
+pillars that make the aggregation trustworthy: the disaggregation leaks nothing, the overlay
+disturbs nothing, and the model returns to where it started after any nominal shock.

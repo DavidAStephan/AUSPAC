@@ -214,10 +214,15 @@ $$\ln\lambda^{N,LR}_t = \ln\lambda^{N,LR}_{t-1} + \varepsilon^{\lambda N,LR}_t +
 The 2026-06-25 consistency fix replaced the old $\Delta\ln\lambda^N/(1-\alpha_k)$
 Cobb-Douglas-Hicks conversion (which over-stated the wage/ULC/deflator response by ~1.82×)
 with the clean Harrod-neutral form $\Delta\ln prod = \Delta\ln\lambda^N$. The payoff is the
-long-run coherence: a +1 s.d. TFP shock raises GDP **+1.07% ($\approx$1:1)**, with a +1% population
-shock giving **+0.99%**, a +1% trend-hours shock **+1.00%**, and a −1pp NAIRU shock **+1.05%**
-(NAIRU enters effective labour supply, $\Delta\text{emprate}\approx+0.0105$) — all in the
-production VAR.
+long-run coherence, verified in the production VAR at $Q200$: a +1 s.d. permanent
+labour-augmenting shock ($\varepsilon^{\lambda N,LR}$) raises GDP **+0.99% ($\approx$1:1)** with
+$\ln\lambda^N\!\to\!1.00$ and employment supply-pinned ($\ln N\!\to\!0$, so measured labour
+productivity $\ln Q-\ln N\!\to\!0.99$); a +1% population shock gives GDP **+1.0000%** (all five
+sectors, employment and capital converge to +1.0000, with $u^{gap}$, the policy rate and
+per-capita GDP all $\to0$); a +1% trend-hours shock **+1.00%** (employment flat, per-capita +1%);
+a +1% participation shock **+1.00%** (employment +1%); and a −1pp NAIRU shock **+1.05%** (NAIRU
+enters effective labour supply, $\Delta\text{emprate}\approx+0.0105$ — a 1pp cut raises the
+employment rate +1.047%, the $1/(1-u^*_{ss})$ correction).
 
 #### Table 4.4: Non-mining CES, factor-demand and investment parameters
 
@@ -274,23 +279,26 @@ $$\bar s_t = -\theta_{rer,com}\,\bar P^{com}_t, \qquad \theta_{rer,com}=0.107, \
 
 (model sign: $s$ up = depreciation, so $\bar s<0$ is appreciation). This trend enters only the
 I(1) export/import level targets and nominal FX — never the stationary $s^{gap}$ or any growth
-equation (the reverted attempt to route it through $s^{gap}$ blew up the moments). A permanent
-terms-of-trade shock is therefore real-neutral on the GDP *level* ($\ln Q$ @Q200 $\approx$ 0) but
-shows up as a permanent RER shift ($s^{gap}$ @Q200 = +0.0725); the Dutch disease is a
-relative-price phenomenon, not a permanent output loss.
+equation (the reverted attempt to route it through $s^{gap}$ blew up the simulated variance ~49×,
+because an I(1) trend inside a stationary gap makes the gap I(1)). The permanent appreciation
+therefore lives in the *trend* $\bar s$, while the stationary gap reverts: in the production VAR a
+permanent terms-of-trade shock (10% impulse) drives a large transitory appreciation
+($s^{gap}$ **+1.890% @Q12**) that reverts to $\approx$0 by the long horizon (end +0.034%, well inside
+the reversion band). The Dutch disease is thus a permanent *relative-price* (trend-RER)
+phenomenon, not a permanent output loss and not a permanent gap.
 
 **Mining investment — forward PAC.** Mining capex error-corrects to a quasi-rent cash-flow
 target that nets the fixed-factor resource rent and reads the observed price level, plus the
 balanced-growth labour-supply leg:
 
-$$\widehat{ib}^m_t = \theta_{ibm,cf}\,\tfrac{(1-s_{rent,m})P^{com}_t}{100} - \sigma_{ibm}\,\tfrac{i^{gap}_t}{100} + \ell^{eff,cyc}_t, \tag{4.17}$$
+$$\widehat{ib}^m_t = \theta_{ibm,cf}\,\tfrac{(1-s_{rent,m})P^{com}_t}{100} - \sigma_{ibm}\,\tfrac{i^{gap}_t}{100} + \ln L^{\text{eff,cyc}}_t, \tag{4.17}$$
 $$\Delta\ln I^B_{m,t} = b^0_{ibm}\big(\widehat{ib}^m_{t-1}-\ln I^{B,cyc}_{m,t-1}\big) + b^1_{ibm}\Delta\ln I^B_{m,t-1} + \mathcal{P}^{ib_m}_t + b^3_{ibm}\tfrac{\Delta\ln P^{com}_t}{100} + \varepsilon^{ib_m}_t. \tag{4.18}$$
 
 The forward PAC term $\mathcal{P}^{ib_m}$ is a frozen belief-VAR in production/hybrid (it
 correctly discounts the mean-reverting commodity cycle) and the analytic
 discounted-future-growth form in full-MCE. The growth-neutrality fix loads the belief
 target-lag on the *cyclical* part of $\widehat{ib}^m$ (the commodity-gap proxy the belief was
-minted on), so the persistent legs ($\bar P^{com}$, $\ell^{eff,cyc}$) get zero PAC and there is
+minted on), so the persistent legs ($\bar P^{com}$, $\ln L^{\text{eff,cyc}}$) get zero PAC and there is
 no permanent overshoot. The **domestic-rate sensitivity is zero** ($\sigma_{ibm}=0$): the rate
 gap was insignificant and wrong-signed, and a structural-lever re-test against the real long
 rate was also insignificant (t=−0.76). Australian mining capex is genuinely rate-insensitive
@@ -301,7 +309,7 @@ transmission.
 law at $\delta_{K,m}=0.0154$, and mining potential is a CRS-CES ratchet in lagged capital with
 decreasing returns plus an effective-labour-supply leg at the complementary share:
 
-$$\Delta\ln Q^{*,m}_t = g_{qm} + \kappa^{QK}_m\!\!\sum_{j=4}^{16}\! w^{ttb}_j\,\Delta\ln K^m_{t-j} + (1-\kappa^{QK}_m)\big(\Delta\ell^{pop}_t+\Delta\lambda^N_t+\Delta\text{emprate}_t+\Delta\ell^{fp}_t+\Delta h^*_t\big) - dep_m. \tag{4.19}$$
+$$\Delta\ln Q^{*,m}_t = g_{qm} + \kappa^{QK}_m\!\!\sum_{j=4}^{16}\! w^{ttb}_j\,\Delta\ln K^m_{t-j} + (1-\kappa^{QK}_m)\big(\Delta\ln\overline{pop}_t+\Delta\ln\lambda^N_t+\Delta\text{emprate}_t+\Delta\text{lfp}^*_t+\Delta h^*_t\big) - dep_m. \tag{4.19}$$
 
 Capacity grows with lagged mining capital at $\kappa^{QK}_m=0.51$ (estimated reproducible-capital
 elasticity $k_K=0.514$, t=18.6 in levels) through a distributed time-to-build profile (weights
@@ -356,7 +364,11 @@ grows with effective labour SUPPLY:
 $$\ln Q^N_{dw,t} = \kappa_{qh}\,\ln K^{dw}_{t-1} + (1-\kappa_{qh})\,(\ln pot\_trend_t + \ln L^{\text{eff,cyc}}_t) + \kappa_{qh}\,g_y, \tag{4.22}$$
 $$\Delta\ln Q^{*,dw}_t = g_y + \Delta\ln Q^{*,dw,rep}_t + (1-\kappa_{qh})\big(\Delta\ln\overline{pop}_t + \Delta\ln\lambda^N_t + \Delta\text{emprate}_t + \Delta\text{lfp}^*_t + \Delta h^*_t\big). \tag{4.23}$$
 
-The calibrated $\kappa_{qh}=0.95$ validates PEER-A's Production-of-Rent capital elasticity $\approx$1;
+Here $\ln pot\_trend_t$ is the **shared balanced-growth-path trend intercept**, carried as a level:
+it is the common $g_y$ drift accumulated once, $\ln pot\_trend_t = \ln pot\_trend_{t-1} + g_y$ (with
+detrended steady state $=0$), and read by every sector's trending *level*-production function so they
+all share a single BGP intercept rather than each re-declaring the drift. The calibrated $\kappa_{qh}=0.95$
+validates PEER-A's Production-of-Rent capital elasticity $\approx$1;
 the land leg follows PEER-B ("the supply of housing land grows with working-age population, the
 efficiency $\lambda$ with labour efficiency"), so dwellings VA scales 1:1 under a uniform
 productivity, population, or NAIRU gain. Realised dwelling VA adds a near-acyclical utilisation
@@ -411,8 +423,8 @@ government-spending expansion is expansionary: the govt-funded slice of public-s
 non-market VA, while a separate income-netting object removes the same govt-funded production
 from private (consumption) income so the demand loop closes balanced-budget. A tax-financed
 provision expansion is thus **supply-side, not a demand boom** — which is why a 1pp government
-spending shock now gives $\ln Q$ **+0.39% @Q4** (the demand-determined rebuild; the old paper's
-+1.49% reflected a pre-rebuild large demand multiplier). The non-market potential drag
+spending shock now gives $\hat y^{au}$ **+0.394% @Q4** (the demand-determined rebuild; the old
+paper's +1.49% reflected a pre-rebuild large demand multiplier). The non-market potential drag
 coefficient was re-pinned $(1-\theta_{g,nmk}-\kappa_{qk,g}) \to (1-\kappa_{qk,g})$ when the
 own-production driver moved from potential to the demand aggregate, preserving the $g_y$ trend
 exactly.
@@ -441,12 +453,13 @@ in the single-sector treatment: under the pre-audit specification a +10% commodi
 *contracted* GDP, while consumption, investment, employment and inflation all rose — internally
 incoherent and the wrong sign for a commodity exporter. With mining VA reaching GDP through the
 supply side only, the commodity IRF is now coherent. In the production VAR a **10% commodity
-boom** (scale 1.54) gives a slow capacity-export cycle: real GDP climbs to **+0.449% @Q40**
-while the output gap dips *negative* early (**−0.132% @Q8**, demand lags supply); the boom is
-inflationary on impact ($\pi_{au}$ +0.140 %/q @Q1, $\pi^Q$ **+1.449 ann.pp @Q1** through the
-estimated bulk-EPI pass-through) with the AUD appreciating sharply (**$s^{gap}$ −4.131% @Q12**);
-mining capex jumps ($\Delta\ln i^B$ +0.689 @Q2). Housing barely moves (ph_gap +0.270, the
-small ToT→property-income→consumption Option-A channel).
+boom** gives a slow capacity-export cycle: the output gap builds only gradually and modestly,
+peaking at **+0.234% @Q38** (near-flat over the first two years — demand lags the slow supply
+ramp), with real GDP climbing to **+0.449% @Q40** [GT?]; the boom is inflationary on impact
+($\pi_{au}$ +0.140 %/q @Q1, $\pi^Q$ **+1.449 ann.pp @Q1** [GT?] through the estimated bulk-EPI
+pass-through) with the AUD appreciating sharply (**$s^{gap}$ −4.115% @Q13**); mining capex jumps
+($\Delta\ln i^B$ +0.689 @Q2) [GT?]. Housing barely moves (ph_gap +0.270 [GT?], the small
+ToT→property-income→consumption Option-A channel).
 
 The honest finding is that **Australian commodity → domestic-demand transmission is genuinely
 weak**, and three load-bearing AU facts deliver it: (i) the household terms-of-trade income
@@ -469,23 +482,28 @@ capacity-bound); L3 decreasing returns to mining capital — **adopted, the PEER
 fixed factor). The peer AU models structural commodity levers are largely not supported on AU
 data, so the modest commodity IRF is the honest, data-grounded magnitude.
 
-**Other supply-shock signatures.** A 1pp foreign-demand shock (scale 0.90) is mildly
-expansionary: $\ln Q$ +0.059% @Q40, $\hat y$ +0.043%, $s^{gap}$ −0.528% (AUD depreciates). A
-1pp government-spending shock (scale 3.33) gives $\ln Q$ **+0.397% @Q4** (the supply-side
+**Other supply-shock signatures.** A 1pp foreign-demand shock is mildly expansionary:
+$\hat y^{au}$ **+0.036% @Q4**, $s^{gap}$ **−0.512% @Q17** (AUD depreciates), with $\ln Q$ +0.059%
+@Q40 [GT?]. A 1pp government-spending shock gives $\hat y^{au}$ **+0.394% @Q4** (the supply-side
 own-production route, not a large demand multiplier). A non-market potential shock raises
-$\hat y^{au}$ and $\ln Q$ by $\approx$+0.13% (1 s.d.), and a +1 s.d. permanent labour-augmenting TFP
-shock raises $\ln Q$ permanently by +1.068% (Harrod-neutral 1:1).
+$\hat y^{au}$ and $\ln Q$ by $\approx$+0.13% (1 s.d.) [GT?], and a +1 s.d. permanent
+labour-augmenting shock raises $\ln Q$ permanently by **+0.99%** (Harrod-neutral 1:1).
 
 **Long-run neutrality.** The block is long-run neutral. The hysteresis switch
 $\lambda_{hyst}=0$ is the only channel by which a transitory real-wage gap could leak into
 trend, via the trend-employment law
 
-$$\Delta\ln\bar N^*_t = \Delta\ln\overline{pop}_t + \Delta\text{emprate}_t + \Delta\ln lfp^*_t - \lambda_{hyst}\,\sigma_{ces}\,rw^{gap}_t; \tag{4.28}$$
+$$\Delta\ln\bar N^*_t = \Delta\ln\overline{pop}_t + \Delta\text{emprate}_t + \Delta\ln lfp^*_t + share^n_{nmk}\,nmk\_trend_t - \lambda_{hyst}\,\sigma_{ces}\,rw^{gap}_t; \tag{4.28}$$
 
 with $\lambda_{hyst}=0$ that last term is dead. (It also gates two reporting-only
-investment-trend bars, both inert at 0.) Trend (supply) employment growth is therefore pure
-labour-supply headcount growth — population × participation × $(1-u^*)$ — with no $\Delta\hat y$
-and no TFP inversion. Verified: in the VAR regime $\ln Q^{N,cyc}$ runs −0.09% @Q40 → $\approx$0% @Q1000
-and $\ln N^*\equiv0$; the monetary gap reverts to $\approx$0 in all three regimes. The mandate
-("DO NOT restore" the hysteresis term) is recorded with the parameter; the model is built to be
-money-neutral and supply-driven in the long run.
+investment-trend bars, both inert at 0.) Trend (supply) employment growth is therefore
+labour-supply *headcount* growth — population × participation × $(1-u^*)$ (the extensive margins;
+trend hours, being intensive, are absent) plus the care-economy trend-headcount leg
+$share^n_{nmk}\,nmk\_trend$ — with no $\Delta\hat y$ and no TFP inversion. This is the clean
+replacement for the old output-inverted form $\Delta\ln N^* = \Delta\hat y -
+\Delta\mathrm{TFP}/(1-\alpha) + \Delta\mathrm{pop}$. Verified: in the VAR regime $\ln Q^{N,cyc}$
+runs −0.09% @Q40 → $\approx$0% @Q1000, the monetary gap reverts to $\approx$0 in all three regimes,
+and a permanent TFP, population or NAIRU shock feeds trend employment only through the
+labour-supply margins (not through output). The mandate ("DO NOT restore" the hysteresis term) is
+recorded with the parameter; the model is built to be money-neutral and supply-driven in the long
+run.

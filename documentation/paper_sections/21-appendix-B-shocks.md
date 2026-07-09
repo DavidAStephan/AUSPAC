@@ -1,13 +1,15 @@
 ## Appendix B: Complete shock list
 
-The production model declares **90 exogenous shocks** ($M_.\mathrm{exo\_nbr}=90$), up from
+The production model declares **92 exogenous shocks** ($M_.\mathrm{exo\_nbr}=92$), up from
 the 80 of the prior single-arc draft. The growth reflects the structural generations added since
 that draft: the leverage/turnover and OTC/stamp-duty housing-credit block ($\varepsilon_{d2y}$,
 $\varepsilon_{to}$, $\varepsilon_{stamp}$), the deposit-income channel ($\varepsilon_{dep}$,
 $\varepsilon_{dep,inc}$), the four-margin labour-supply rebuild with trend participation and trend
 hours ($\varepsilon_{lfpstar}$, $\varepsilon_{hstar}$, $\varepsilon_{uc\_tr}$), the global-
-productivity composite ($\varepsilon_{gprod}$) and the permanent-FX Dutch-disease terms-of-trade
-trend ($\varepsilon_{tot\_perm}$). Every standard deviation below is transcribed verbatim from the
+productivity composite ($\varepsilon_{gprod}$), the permanent-FX Dutch-disease terms-of-trade
+trend ($\varepsilon_{tot\_perm}$), and — the two most recent additions — the idiosyncratic
+fuel-import price shock of the energy-deflator split ($\varepsilon_{pfuel}$) and the vacancy-posting
+innovation of the new labour-market Beveridge block ($\varepsilon_v$). Every standard deviation below is transcribed verbatim from the
 live `shocks;` block (and cross-checked against the re-pinned `repin_exo_names.txt`). Where a
 standard deviation is an OLS residual it is so noted; the remainder are calibrated. Three classes of
 historical shock were retired into composites and do not appear: the single-sector aggregate
@@ -25,7 +27,9 @@ inherit the same split:
   shocks $\varepsilon_{p*}$, …). Their stds are already in percent per quarter and enter unscaled.
 - **Fraction class (×100 for display):** innovations to real-quantity log-deviations, gaps and
   growth deviations ($\varepsilon_q$, $\varepsilon_c$, $\varepsilon_{ib\_nm}$, $\varepsilon_s$,
-  $\varepsilon_{ph}$, the level innovations $\varepsilon_{e\_perm}$, …).
+  $\varepsilon_{ph}$, the vacancy-gap innovation $\varepsilon_v$, the permanent labour-augmenting
+  level innovation $\varepsilon_{\lambda N,LR}$, …). (The permanent nominal-FX level innovation
+  $\varepsilon_{e\_perm}$ is by contrast *percent*-class — see the units note in §B.11.)
 
 Estimation is performed throughout in percent units. An OLS residual standard deviation estimated in
 percent but entering a *fraction*-class equation is divided by 100 in the `shocks;` block (so e.g.
@@ -33,8 +37,8 @@ $\varepsilon_c=0.018362$ is the 1.84 %-residual rendered as a 0.0184 log-fractio
 caveat applies to cross-class transmission *coefficients* estimated percent-on-percent and applied
 fraction-on-fraction (e.g. the wage-slack slope $\kappa_w$, the Phillips slope $\kappa_\pi$): these
 are implicitly ~100× the literal OLS magnitude, and that re-scaling *is* the published transmission,
-disclosed in the relevant block chapters. Of the 90 shocks, **83 carry an explicit `stderr`**; the
-remaining **7** are the deliberately zero-variance belief-VAR shadow innovations of §B.11.
+disclosed in the relevant block chapters. Of the 92 shocks, **85 carry an explicit `stderr`**; the
+remaining **7** are the deliberately zero-variance belief-VAR shadow innovations of §B.12.
 
 ### B.2 E-SAT core shocks (8)
 
@@ -114,10 +118,11 @@ satellite, and the three RBA-style nowcaster shocks.
 | $\varepsilon_{MAPI}$ | 0.50 | — | Mortgage Asset-Price Indicator nowcaster | calibrated |
 | $\varepsilon_{MAPU}$ | 0.30 | — | Mortgage Asset-Price Underwriting nowcaster | calibrated |
 
-### B.6 Trade, deflator and government-demand shocks (13)
+### B.6 Trade, deflator and government-demand shocks (14)
 
-The RER-gap and trade-volume innovations, the seven deflator-inflation shocks, the world-demand
-trend, and the government-consumption demand shock.
+The RER-gap and trade-volume innovations, the eight deflator-inflation shocks (including the
+idiosyncratic fuel-import price shock of the energy-deflator split), the world-demand trend, and the
+government-consumption demand shock.
 
 | Shock | Std | Class | Description | Status |
 |-------|-----|-------|-------------|--------|
@@ -132,8 +137,15 @@ trend, and the government-consumption demand shock.
 | $\varepsilon_{px}$ | 0.5 | pct | Export-price shock | calibrated |
 | $\varepsilon_{pm\_ne}$ | 0.5 | pct | Non-energy import-price shock | calibrated |
 | $\varepsilon_{pm\_e}$ | 2.0 | pct | Energy import-price shock (volatile) | calibrated |
+| $\varepsilon_{pfuel}$ | 11.4180 | pct | Idiosyncratic fuel-import price shock (6457 MPI SITC-3 residual vs $\beta_{fp}\,pcom$; refinery margins/composition) | OLS |
 | $\varepsilon_{pg}$ | 0.5 | pct | Government-deflator shock | calibrated |
 | $\varepsilon_g$ | 0.003 | frac | Government-consumption growth shock | calibrated |
+
+The fuel shock $\varepsilon_{pfuel}$ was carved from the commodity block in the ECB-MC deflator
+alignment: the energy-import deflator no longer moves one-for-one with the A\$ commodity price but
+carries a large idiosyncratic residual (11.42 %/q, the SITC-3 refined-fuel MPI residual against
+$\beta_{fp}\,pcom$). It reaches *only* the energy-import deflator chain, whose GDP-E weight
+($w_{m,e}=0.05$) is small, so its aggregate footprint is minor.
 
 ### B.7 Fiscal and tax-instrument shocks (5)
 
@@ -148,11 +160,13 @@ the property-tax rate gap).
 | $\varepsilon_{\tau,CIT}$ | 0.003 | frac | CIT effective-rate gap | calibrated |
 | $\varepsilon_{\tau,prop}$ | 0.0005 | frac | Property-tax effective-rate gap | calibrated |
 
-### B.8 Labour-supply shocks (6)
+### B.8 Labour-supply and vacancy shocks (7)
 
 The four-margin effective-labour-supply rebuild (population × participation × hours ×
 $(1-u^*)$) carries both cyclical-gap and trend innovations for the NAIRU, participation and hours
-margins, plus the population-trend innovation.
+margins, plus the population-trend innovation. The seventh member, $\varepsilon_v$, is the
+vacancy-posting innovation of the new labour-market Beveridge/vacancy block (default variant 2, the
+PEER-A buffer-stock).
 
 | Shock | Std | Class | Description | Status |
 |-------|-----|-------|-------------|--------|
@@ -162,6 +176,16 @@ margins, plus the population-trend innovation.
 | $\varepsilon_{lfpstar}$ | 0.0008 | frac | Trend-participation innovation (ABS 6202) | calibrated |
 | $\varepsilon_{hstar}$ | 0.002 | frac | Trend-hours innovation (mirror $\varepsilon_h$) | calibrated |
 | $\varepsilon_{\bar{pop}}$ | 0.0005 | frac | Population-trend growth innovation | calibrated |
+| $\varepsilon_v$ | 0.089 | frac | Vacancy-posting (unmet labour-demand) innovation — Beveridge block | OLS |
+
+The vacancy shock $\varepsilon_v$ hits the log-vacancy-rate gap $v^{gap}$; its standard deviation
+(0.089, the log-vacancy-gap AR residual from `estimate_beveridge.m` / `results_beveridge.txt`) is the
+only *estimated* std in this group. The Beveridge block is gated (`@#if BEVERIDGE`, default variant
+2) and **recursive at its default activation knobs** ($\kappa_\theta=b_{fill,n}=0$): with the knobs
+off it feeds nothing back into the core, so $\varepsilon_v$ moves only the diagnostic
+vacancy/tightness/matching objects and the core simulation is bit-identical to the pre-block model.
+The shock therefore appears in the census and the `shocks;` block, but its aggregate footprint is
+zero until a feedback knob is turned on.
 
 ### B.9 Housing, wealth and consumption-arc shocks (12)
 
@@ -201,12 +225,15 @@ permanent commodity trend, delivering the permanent exchange-rate pass-through (
 import 0.571, energy 0.805, export 0.688, consumer 0.143) and the Dutch-disease real-exchange-rate
 trend, while leaving the GDP level long-run neutral. $\varepsilon_{tot\_perm}$ drives the
 commodity-price trend $pcom^{bar}$ and, via $\bar s$, a permanent appreciation of the RER ($s^{gap}$
-@Q200 $\approx +0.07$) without a permanent output loss.
+@Q200 $\approx +0.07$) without a permanent output loss. Note that $\varepsilon_{e\_perm}$ is
+**percent**-class with std **1.0** (a 2026-07-03 units fix): its target $e^{level}$ has percent-class
+consumers throughout, so std 1.0 delivers the intended 1% permanent nominal-FX level shift — the
+earlier "0.01, fraction" label was the pre-fix mislabelling of the same 1% intent.
 
 | Shock | Std | Class | Description | Status |
 |-------|-----|-------|-------------|--------|
 | $\varepsilon_{pcm\_f}$ | 1.0 | pct | Permanent foreign-commodity-price level innovation (RW $pcm^f_{level}$) | calibrated |
-| $\varepsilon_{e\_perm}$ | 0.01 | frac | Permanent nominal-exchange-rate level innovation (RW $e^{level}$) | calibrated |
+| $\varepsilon_{e\_perm}$ | 1.0 | pct | Permanent nominal-exchange-rate level innovation (RW $e^{level}$) | calibrated |
 | $\varepsilon_{tot\_perm}$ | 0.05 | (perm) | Permanent commodity-price TREND innovation (drives $pcom^{bar}$) | calibrated |
 
 > The $\varepsilon_{tot\_perm}$ std was lowered from a 0.50 placeholder to **0.05**: a permanent
@@ -234,18 +261,18 @@ The twelve groups above partition the census exactly, with no shock listed twice
 | B.3 Supply / PAC behavioural | 10 |
 | B.4 Industry-split sectoral | 13 |
 | B.5 Financial | 11 |
-| B.6 Trade / deflator / government-demand | 13 |
+| B.6 Trade / deflator / government-demand | 14 |
 | B.7 Fiscal / tax | 5 |
-| B.8 Labour supply | 6 |
+| B.8 Labour supply / vacancy | 7 |
 | B.9 Housing / wealth / consumption arc | 12 |
 | B.10 Foreign / US bloc | 2 |
 | B.11 Permanent FX / ToT | 3 |
 | B.12 Belief-VAR shadow | 7 |
-| **Total** | **90** |
+| **Total** | **92** |
 
-Of the 90, **83 carry an explicit standard deviation** and **7** are the zero-variance shadow
+Of the 92, **85 carry an explicit standard deviation** and **7** are the zero-variance shadow
 innovations of §B.12. A separate measurement-error `shocks;` block — active only under the
 Kalman-smoother / shock-decomposition path (OPS=1) — places measurement-error standard deviations on
 the ten observables; it lives in $M_.H$, so the production simulation (OPS=0) is byte-identical with
-or without it. For the shock decomposition, the 90 shocks are aggregated into seven reporting groups
+or without it. For the shock decomposition, the 92 shocks are aggregated into seven reporting groups
 (Monetary, Commodity/mining, Foreign/FX, Fiscal, Supply/prices, Private demand, Financial).

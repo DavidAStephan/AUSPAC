@@ -32,17 +32,19 @@ imposed, and what is calibrated, together with where cointegration is borderline
 channel is empirically weak.
 
 The result is a fully gated three-regime model: a pure gap/deviation system with no numerical
-steady-state solve, carrying **389 endogenous variables, 90 exogenous shocks and 632
-parameters** (46 Dynare auxiliaries). The production regime is purely backward
-($\max|\mathrm{eig}(T)|=1.0$); the two forward regimes are Blanchard–Kahn determinate and
-gate-passing on Dynare 7.0-arm64 / MATLAB R2026a. The remainder of this introduction sets out
-what is new in this draft (§1.1), the headline results (§1.2), the structure of the paper
-(§1.3), and a brief note on how the present numbers supersede earlier drafts (§1.4).
+steady-state solve, carrying **405 endogenous variables, 92 exogenous shocks and 668
+parameters**. The production regime is purely backward ($\max|\mathrm{eig}(T)|=1.0$, trend unit
+roots only); the two forward regimes are Blanchard–Kahn determinate and gate-passing (HYBRID,
+the default, $n_{\exp}=3$, $\max|\mathrm{eig}|=1.0875$; full-MCE $n_{\exp}=11$,
+$\max|\mathrm{eig}|=2.058$) on Dynare 7.0-arm64 / MATLAB R2026a. The remainder of this
+introduction sets out what is new in this draft (§1.1), the headline results (§1.2), the
+structure of the paper (§1.3), and a brief note on how the present numbers supersede earlier
+drafts (§1.4).
 
 ### 1.1 Contributions
 
 This draft documents the model after several structural generations beyond the single-sector
-replication. Seven contributions stand out; each is developed, with its estimation table and
+replication. Nine contributions stand out; each is developed, with its estimation table and
 signature impulse response, in the chapter cited.
 
 **(i) A five-way gross-value-added supply partition.** The single-sector FR-BDF production
@@ -92,16 +94,28 @@ appreciation, not a permanent output loss. The commodity-price block is correspo
 into a full trend/cycle decomposition with forward-PAC mining investment
 ($\lambda_{pcom}=0.10$), retiring the old single dampened price gap (§11, §12).
 
-**(v) Labour-supply coherence.** Effective labour supply is built on four margins —
-population, participation, hours and the NAIRU — multiplied through a single effective-labour
-object that all five sector potentials read. The NAIRU enters via the effective employment rate
-$(1-u^*)$ rather than an additive wage-Phillips shifter (both the old $\kappa_{unm}$ shifter and
-the redundant $\kappa_w\!\cdot\!u^*$ leg are removed), and trend employment is written in
-labour-supply form rather than inverted off output. The payoff is exact long-run accounting: a
-permanent $+1\%$ population shock raises GDP $+0.99\%$ (per-capita $\approx0$), a $-1$pp NAIRU
-raises GDP $+1.05\%$, $+1\%$ trend hours gives exactly $+1.00\%$, and TFP maps to GDP exactly
-1:1 (Harrod-neutral labour-augmenting productivity, $k^*\to0$), with a Tobin-Q capital
-accelerator ($\lambda_{kacc}=0.05$) speeding convergence (§4, §5).
+**(v) Labour-supply coherence with a Beveridge-curve buffer-stock.** Effective labour supply is
+built on four margins — population, participation, hours and the NAIRU — multiplied through a
+single effective-labour object that all five sector potentials read. The NAIRU enters via the
+effective employment rate $(1-u^*)$ rather than an additive wage-Phillips shifter (both the old
+$\kappa_{unm}$ shifter and the redundant $\kappa_w\!\cdot\!u^*$ leg are removed), and trend
+employment is written in labour-supply form rather than inverted off output. The payoff is exact
+long-run accounting: a permanent $+1\%$ population shock raises GDP $+0.99\%$ (per-capita
+$\approx0$), a $-1$pp NAIRU raises GDP $+1.05\%$, $+1\%$ trend hours gives exactly $+1.00\%$, and
+TFP maps to GDP exactly 1:1 (Harrod-neutral labour-augmenting productivity, $k^*\to0$), with a
+Tobin-Q capital accelerator ($\lambda_{kacc}=0.05$) speeding convergence (§4, §5). New in this
+draft, and on the advice of the PEER-A author, the labour market gains an explicit
+**vacancy/matching layer** so that unemployment is no longer a bare linear accounting identity
+with no floor. A gated block adds an PEER-A **buffer-stock** structure (the default): equilibrium
+vacancies move with the NAIRU (Beveridge slope $b_{ev}=0.188$, s.e. $0.009$, estimated on ABS
+6354/6202); vacancies proper are firms' *unmet* labour demand — desired minus filled employment
+($\kappa_{buf}=4.13$, $t=3.3$) — and feed a Cobb-Douglas matching function (matching elasticity
+$\xi_{match}=0.50$, calibrated). The block is **recursive at its default activation knobs**
+($\kappa_\theta=b_{fill,n}=0$): it contributes only vacancy, tightness and convex-unemployment
+*diagnostics*, leaving the core model **bit-identical** in every regime until a knob is turned on.
+We deliberately do **not** plug in the reduced-form employment-on-filling coefficient ($-1.51$),
+which is procyclicality rather than the structural matching friction and is not identified
+without hires-flow data (§5).
 
 **(vi) A wealth- and income-driven consumption arc.** The consumption block, the dominant
 private-demand channel, is rebuilt onto the ECB-MC `DE_HH_OCOR` form: wealth and three household
@@ -119,26 +133,53 @@ is rebuilt from a cost-anchored statistical trend into demand-determined own-pro
 instruments and a debt-stabilising transfer rule. The consequence is a much smaller government
 multiplier than the old draft reported (§14).
 
+**(viii) An AENA-based wage Phillips curve.** The wage equation is re-anchored on **average
+earnings per employee** (compensation of employees divided by employment, ABS 5206) rather than
+the synthetic unit-labour-cost series of earlier drafts. Re-estimated on this measure, the wage
+own-lag is $\lambda_w=0.356$ (constrained OLS), CPI indexation is insignificant and set to zero
+($\gamma_w=0$, with the wage anchored to the inflation trend $\bar\pi_{au}$ in the long run), and
+the slack slope on the present-value unemployment gap is $\kappa_w=351.7$ (a fraction-class
+rescale delivering an effective ${\approx}0.64$ %/q per pp of unemployment gap). The switch makes
+the real wage flat/anchored and removes the "steep wage→CPI" artifact that the synthetic-ULC
+series had produced (§5).
+
+**(ix) An optimal-control policy harness.** Alongside the operational forecast modes
+(unconditional, conditional, stochastic), the model now carries a **finite-horizon
+linear-quadratic optimal-control** mode: the loss-minimising cash-rate path from the jump-off
+state, in the FRB/US / RBA convention. The intertemporal loss
+$L=\sum_h\beta^{h-1}\!\big[w_\pi(\pi^{gap}_h)^2+w_y(u^{gap}_h)^2+w_{\Delta i}(\Delta i_h)^2
++w_i(i^{gap}_h)^2\big]$ (annualised pp, FRB/US baseline weights $1,1,1,0$ on the inflation gap,
+the **unemployment** gap and the rate change) is minimised in closed form — each target is affine
+in the policy deviation, $target=base+A\,e$, giving the interior optimum $e^*=-Q^{-1}c$ — with an
+effective lower bound *and* an unemployment floor imposed together as two linear inequalities in a
+single bound-constrained quadratic program. The floor is the boom-side mirror of the ELB. The same
+three-regime toggle applies: backward (VAR) uses causal Toeplitz IRF multipliers, while the forward
+regimes use dense anticipated-shock (Fair–Taylor/LBJ stacked-time) multipliers — i.e. genuine
+forward guidance / commitment. Turning more of the model forward leaves progressively less for the
+policy to gain, and both new inequalities are off by default, keeping the harness bit-identical to
+the estimated-rule baseline (§13).
+
 Supporting these are the open-economy closure against a single US foreign bloc with a separate
 Chinese world-demand signal in the commodity block (§11), the financial block — term structure,
 a "Fix-C" monotone-AR(1) belief rate ($a_{1,i}=0.85$) that repairs a previously near-dead long
 yield, a blended-WACC and an NFC leverage accelerator (§15) — a Taylor rule that leans on the
-**unemployment gap** ($\beta_u=64.4$ on the fraction-class gap = 0.644 %/q per pp) rather than the output gap, and a native nominal-$P\cdot Q$
-overlay reconciling the production and expenditure measures of GDP (§16).
+**unemployment gap** ($\beta_u=64.4$ on the fraction-class gap $=0.644$ %/q per pp) rather than
+the output gap, and a native nominal-$P\cdot Q$ overlay reconciling the production and expenditure
+measures of GDP (§16).
 
 ### 1.2 Headline results
 
 The headline transmission case is a 100 bp monetary tightening (the doctrine-honest scale
-$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.352\%$** (Q7),
-real GDP at **$-0.388\%$** (Q8), and the AUD at $-0.59\%$ (Q6, an appreciation; the estimated companion damps the old rebound cycle), with
-CPI inflation down a modest $-0.046$ %/q, the wage $-0.072$ %/q and the value-added-price
-deflator $-0.246$ annualised pp — and the long run is money-neutral, with the gap and all
-nominal levels reverting to $\approx0$. The forward regimes *amplify* the gap trough rather than
-damp it (HYBRID $-0.401\%$, full-MCE $-0.386\%$, against VAR $-0.352\%$): it is the financial
-forward jumpers (the term structure and UIP), not the real-side present values, that deepen
-transmission. The earlier "full-MCE is intrinsically catastrophic" diagnosis is overturned —
-after the $s^{gap}$ re-specification (normalised UIP loading) and the consumption restructure,
-full MCE is bounded and gate-passing.
+$0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.339\%$** (Q7) and the
+AUD at $-0.627\%$ (Q6, an appreciation; the estimated companion damps the old rebound cycle), with
+CPI inflation down a modest $-0.058$ %/q and the wage $-0.106$ %/q — and the long run is
+money-neutral, with the gap and all nominal levels reverting to $\approx0$. The forward regimes
+*amplify* the gap trough rather than damp it: the $\hat y^{au}$ trough deepens from $-0.339\%$
+under VAR (REGIME=0, production) to $-0.380\%$ under full-MCE (REGIME=1) and $-0.387\%$ under
+HYBRID (REGIME=2, the default). It is the financial forward jumpers — the term structure and UIP —
+not the real-side present values, that deepen transmission. The earlier "full-MCE is intrinsically catastrophic"
+diagnosis is overturned — after the $s^{gap}$ re-specification (normalised UIP loading) and the
+consumption restructure, full MCE is bounded and gate-passing.
 
 Two results are genuinely Australia-specific. The first is an **exchange-rate-pass-through
 asymmetry that lives downstream of the border, not at the dock.** Measured at horizon $H=200$
@@ -147,22 +188,22 @@ from a permanent $+1\sigma$ depreciation, pass-through is fast and near-complete
 but collapses to **0.143** at the consumer and **0.025** on domestic value-added prices, all
 real-neutral. Weak FX→CPI transmission is therefore a property of the distribution-and-retail
 margin, not of an absent border channel. The second is **muted commodity transmission to
-domestic demand.** A 10% real commodity-price boom raises real GDP only **+0.449% by Q40**, and
-reaches it slowly through a capacity–export cycle rather than a demand surge: the output gap
-*dips* $-0.132\%$ at Q8 before supply builds, the AUD appreciates sharply ($s^{gap}\,-4.131\%$
-at Q12), and the impact is inflationary ($\pi_{au}\,+0.140$ %/q, $\pi^Q\,+1.449$ annualised pp).
-Four estimated facts deliver the muting — foreign-owned, import-heavy mining; low consumer-level
-pass-through; a live but tiny household terms-of-trade income channel; and a saved (not
-recycled) fiscal windfall — and the model defends it as a feature of the Australian economy, not
-a defect, against the AU comparators peer AU models (§12, §18).
+domestic demand.** A 10% real commodity-price boom raises real GDP only **+0.234% by Q38**, and
+reaches it slowly through a capacity–export cycle rather than a demand surge: the AUD appreciates
+sharply ($s^{gap}\,-4.115\%$ at Q13) and the impact is inflationary before supply builds. Four
+estimated facts deliver the muting — foreign-owned, import-heavy mining; low consumer-level
+pass-through; a live but tiny household terms-of-trade income channel; and a saved (not recycled)
+fiscal windfall — and the model defends it as a feature of the Australian economy, not a defect,
+against the AU comparators peer AU models (§12, §18).
 
 The remaining conditional responses round out the picture: a 1 pp foreign-demand shock is mildly
-expansionary ($\ln Q\,+0.059\%$ at Q40, AUD depreciating); a 1 pp government-spending shock now
-moves $\ln Q$ only $+0.397\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence
-of the demand-determined, tax-financed non-market rebuild; a 1 pp cost-push shock is the
-inflation case ($\pi_{au}\,+0.819$, $\pi_c\,+1.120$); and a 100 bp term-premium shock contracts
-$\ln Q$ by $-0.254\%$. These signatures, the permanent-shock coherence, and the unconditional
-second moments are assembled in §17.
+expansionary ($\hat y^{au}\,+0.036\%$ at Q4), with the AUD appreciating on the improved external
+demand ($s^{gap}\,-0.512\%$ at Q17); a 1 pp government-spending shock now moves $\hat y^{au}$ only
+$+0.394\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence of the
+demand-determined, tax-financed non-market rebuild; a permanent $+10\%$ terms-of-trade gain lifts
+$\hat y^{au}$ $+0.125\%$ at Q12 while appreciating the RER; and a domestic-demand shock lifts
+$\hat y^{au}$ $+0.547\%$ on impact. These signatures, the permanent-shock coherence, and the
+unconditional second moments are assembled in §17.
 
 ### 1.3 Structure of the paper
 
@@ -176,16 +217,16 @@ live *inside* the relevant chapter rather than in a separate empirical section.
   the estimation philosophy and two-class units doctrine.
 - **Part II — Supply and the labour market (§4–§5).** The five-way potential-output partition
   and the non-mining CES core (§4); effective labour supply across population, participation,
-  hours and the NAIRU (§5).
+  hours and the NAIRU, the AENA wage Phillips curve and the Beveridge-curve buffer-stock (§5).
 - **Part III — Domestic demand (§6–§8).** The wealth/income consumption arc (§6); the housing,
   dwellings and credit/transaction block (§7); business investment and the capital stock (§8).
 - **Part IV — Prices and the open economy (§9–§12).** The value-added price core and the
   FX-bearing deflator system (§9); external trade and the balance of payments (§10); the
   exchange rate, commodity currency and Dutch-disease RER trend (§11); and the commodity-
   transmission diagnosis (§12).
-- **Part V — Policy, finance and closure (§13–§16).** Monetary policy and the term structure
-  (§13); government, fiscal rules and taxes (§14); financial markets, the WACC and the
-  accelerator (§15); and aggregation, identities and neutrality (§16).
+- **Part V — Policy, finance and closure (§13–§16).** Monetary policy, the term structure and the
+  optimal-control harness (§13); government, fiscal rules and taxes (§14); financial markets, the
+  WACC and the accelerator (§15); and aggregation, identities and neutrality (§16).
 - **Part VI — Properties and comparison (§17–§18).** The systematic impulse-response properties
   and second moments (§17); and the Australia-specific features benchmarked against the FR-BDF/
   ECB lineage and the RBA model suite — RBA-DSGE, MARTIN, peer AU models (§18).
@@ -197,32 +238,30 @@ PAC-rejection study; and a methodology-evolution appendix consolidating the patc
 ### 1.4 A note on lineage and superseded numbers
 
 This is a ground-up rewrite, and several headline numbers from earlier drafts are now stale and
-should not be cited from those sources. The Taylor rule leans on the unemployment gap, not the output
-gap; the "flattest CPI of all peers, deliberate" property was a muting artifact, now corrected; the
-$\lambda_i^{belief}=0.1$ belief "detune" is retired in favour of the Fix-C monotone AR(1); the
-consumption permanent-income elasticity is the unit $0.419$, not $0.10$; the government multiplier is
-$\approx+0.39\%$, not $+1.49\%$. Where an earlier draft's claim conflicts with the live model, the
-live value governs and the supersession is stated in the methodology-evolution appendix.
+should not be cited from those sources. The Taylor rule leans on the unemployment gap, not the
+output gap ($\beta_u=64.4$ on the fraction-class gap $=0.644$ %/q per pp; belief rule
+$\beta_u^{belief}=9.90$). The wage curve is now built on average earnings per employee (AENA),
+with $\lambda_w=0.356$, $\gamma_w=0$ and the units-rescaled slack slope $\kappa_w=351.7$; the
+earlier synthetic-ULC "steep wage, flattest CPI of all peers, deliberate" reading was a
+measurement/units artifact, now corrected. The $\lambda_i^{belief}=0.1$ belief "detune" is retired
+in favour of the Fix-C monotone AR(1) ($a_{1,i}=0.85$); the FX UIP loading is
+$\alpha_{s,uip}=0.0185$; the consumption permanent-income elasticity is the unit $0.419$, not
+$0.10$; and the government multiplier is $\approx+0.39\%$, not $+1.49\%$. The dimensions are
+**405/92/668**, superseding the earlier 389/90/632 and the older 373/80/553. Where an earlier
+draft's claim conflicts with the live model, the live value governs and the supersession is stated
+in the methodology-evolution appendix.
 
-> **Revision note (2026-07-03, deep-review fix set).** A pre-release audit found and repaired a set
-> of percent-vs-fraction units seams and inert wirings; the production model changed accordingly and
-> this draft's parameter tables are updated, and **the full ground-truth re-pin (`repin_run.sh`) has
-> been executed on the post-fix model — the headline prose figures carry the re-pinned values** (deep
-> per-chapter satellite figures are refreshed on the same battery's artifacts). The fix set: (i) the nominal-FX
-> level $e$ now carries the fraction-class $s^{gap}$ with its $\times100$ bridge — consumer
-> exchange-rate pass-through had been running at $\sim$1/100 of its estimated at-the-dock value —
-> and the permanent Dutch-disease trend $\bar s$ enters the fraction-class trade targets as
-> $\bar s/100$ (a $+10\%$ permanent ToT shock is now a permanent $+0.65\%$ real-GDP boom with real
-> exports $+6.4\%$, where the pre-fix model showed a spurious $-3.5\%$ recession); (ii) the Taylor
-> unemployment leg is rescaled to its intended per-pp strength ($\beta_u=64.4$ fraction-class
-> $=0.644$ %/q per pp, with the belief rule impact-matched at $\beta_u^{belief}=2.73$ — larger belief
-> responses destabilise the backward companion); (iii) the external block ($tb$, NIIP) is on one
-> pp-of-GDP class; (iv) the DSR/deposit cash-flow legs moved into the LIVE consumption PAC; (v) the
-> consumption PAC is growth-neutral (the $+22\%$ permanent overshoot under permanent supply shifts is
-> removed); (vi) $\kappa_w$ returned to the estimation-anchored $34.32$ and $\alpha_{s,\pi}$ was
-> re-damped to $0.01$ under the corrected pass-through; (vii) the five core PAC/trade speeds are
-> re-transcribed to the current reproducible data chain (`data/check_estimation_vintage.m` verifies
-> all nine tracked coefficients EXACT, with the historical vintage pinned for provenance). Post-fix
-> production monetary IRF (100bp): output gap trough $\approx-0.33\%$, year-ended CPI trough
-> $\approx-0.11$ pp; HYBRID $-0.40\%$; full-MCE $-0.39\%$ with a now-live inflation response
-> ($-0.034$ %/q peak, previously $\approx 0$). All three regime gates pass.
+> **Revision note.** Successive pre-release audits repaired a set of percent-vs-fraction units
+> seams and inert wirings — most consequentially, the nominal-FX level $e$ now carries the
+> fraction-class $s^{gap}$ with its $\times100$ bridge (consumer exchange-rate pass-through had
+> been running at ${\sim}1/100$ of its estimated at-the-dock value), the permanent Dutch-disease
+> trend $\bar s$ enters the fraction-class trade targets as $\bar s/100$ (so a $+10\%$ permanent
+> ToT shock is a permanent real appreciation and a small real-GDP gain, not the pre-fix spurious
+> recession), the Taylor unemployment leg is rescaled to its intended per-pp strength
+> ($\beta_u=64.4$), the external block ($tb$, NIIP) is on one pp-of-GDP class, and the DSR/deposit
+> cash-flow legs moved into the live, growth-neutral consumption PAC. The subsequent ECB-MC
+> alignment workflow added a labour-share level anchor ($\lambda_{rw,lvl}=0.055$), the AENA wage
+> switch, and the commodity/trade re-pointing; the labour-market vacancy/Beveridge block and the
+> optimal-control mode were added last. The full ground-truth re-pin has been re-run on the
+> post-fix model and the headline prose figures carry the re-pinned values; a complete numeric IRF
+> re-pin across all satellite figures is a scheduled follow-up. All three regime gates pass.

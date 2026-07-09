@@ -32,16 +32,22 @@ shadow states breaks that loop while leaving the agents' forecasts internally co
 frozen PAC $h$-vectors, the $b_*$ laws and the companion are all minted from the same
 vintage).
 
-The companion carries ten shadow states (REGIME=0): the four cyclical **sector** gaps —
-non-mining-market $b^{\hat y,nm}$, mining utilisation $b^{q,m}$, non-market (public)
-$b^{\hat y,nmk}$, dwellings $b^{\hat y,dw}$ — plus the policy-rate gap $b^{i}$ (and its
-inert second-lag slot $b^{i,lag}$), the AU inflation gap $b^{\pi}$, the unemployment gap
-$b^{u}$, the US output gap $b^{\hat y,us}$, and — since the 2026-07-03 E4 extension — the
-fiscal-demand gap $b^{g}$ (driven by the *shared* live fiscal shock $\varepsilon_g$, so fiscal
-news updates beliefs). The five-way value-added partition is
-completed by agriculture, which is near-acyclical and enters the *realised* GDP identity
-directly rather than carrying its own belief state. The aggregate output gap re-enters as a
-non-companion linear-combination alias,
+The companion carries ten dynamics-bearing shadow states (REGIME=0), plus two inert lag
+slots: the four cyclical **sector** gaps — non-mining-market $b^{\hat y,nm}$, mining
+utilisation $b^{q,m}$, non-market (public) $b^{\hat y,nmk}$, dwellings $b^{\hat y,dw}$ — plus
+the policy-rate gap $b^{i}$ (with its inert second-lag slot $b^{i,lag}$), the AU inflation
+gap $b^{\pi}$, the unemployment gap $b^{u}$, the US output gap $b^{\hat y,us}$, and two
+*news-carrying* states added in the 2026-07 extensions: the fiscal-demand gap $b^{g}$ (E4;
+driven by the *shared* live fiscal shock $\varepsilon_g$, so fiscal news updates beliefs) and
+the exchange-rate gap $b^{s}$ (F5; driven by the shared live FX shock $\varepsilon_s$, with a
+mirror lag slot $b^{s,lag}$, so FX news updates beliefs too). Both shared-shock states follow
+the same pattern: a live shock is fed a second copy into an AR(1) belief state whose
+persistence matches its live counterpart ($\rho^{bel}_g=0.882$, $\rho^{bel}_s=0.775=\rho_s$,
+`check_belief_sync`-guarded), so the companion's PVs reprice under those disturbances where
+previously they were frozen. The five-way value-added partition is completed by agriculture,
+which is near-acyclical and enters the *realised* GDP identity directly rather than carrying
+its own belief state. The aggregate output gap re-enters as a non-companion
+linear-combination alias,
 
 $$\hat y^{au}_t = w^{m}_{qn}\,b^{q,m}_t + w^{nm}_{qn}\,b^{\hat y,nm}_t
    + w^{nmk}_{qn}\,b^{\hat y,nmk}_t + w^{dw}_{qn}\,b^{\hat y,dw}_t,
@@ -78,7 +84,8 @@ gap combination, and a belief Okun row mapping that combination into $b^{u}$
 ($\rho_{u}=0.912$, Okun slope $-0.114$, contemporaneous). Equation (3.2) is the old E-SAT IS curve: the
 non-mining gap is rate-sensitive. Equation (3.3) makes the mining gap a near-acyclical real
 AR with **no** direct commodity-price response ($\psi_{qm}=0$, the supply-constrained AU
-finding) driven only by a world-demand leg ($\psi^{wd}_{qm}=0.199$ on the US gap). Note that
+finding) driven only by a modest world-demand leg ($\psi^{wd}_{qm}=0.0467$ on the lagged US gap,
+NIW-SUR posterior — well below its $0.199$ prior). Note that
 the live commodity *price* trend and cycle enter mining investment through a separate
 forward-PAC block (Chapter on the supply side); the belief mining gap captures only quantity
 utilisation.
@@ -120,18 +127,24 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
   b^{\hat y,us}_t = \lambda_{q,us}\,b^{\hat y,us}_{t-1} + \varepsilon^{q,us}_t.
 \tag{3.7}$$
 
-**Table 3.1c: E-SAT companion coefficients (production vintage)**
+**Table 3.1c: E-SAT companion coefficients (production vintage).** For the six dynamics-bearing
+rows the *Value* column reports the **NIW-SUR posterior mean** from the 2026-07-03 joint run
+(`data/pac_blocks/results_esat_bvar.matport.txt`), *not* the Minnesota prior mean; where the prior
+differs materially it is given in the note. The near-acyclical non-market/dwellings closers and the
+shared-shock fiscal/FX states keep their dedicated single-equation estimators, and $\sigma_q$/$a_{1,i}$
+are calibrated (flagged as such). All values are in the model's native units for the row (§3.5).
 
-| Row | Parameter | Value | Status / note |
+| Row | Parameter | Value (posterior mean) | Status / note (prior mean in italics where it differs) |
 |---|---|---|---|
-| IS (3.2) | $\lambda_q$ | 0.6769 | ESTIMATED (NIW-SUR posterior, 2026-07-03, E4-joint run) |
+| IS (3.2) | $\lambda_q$ | 0.6769 | ESTIMATED (NIW-SUR posterior, 2026-07-03, E4-joint run; *prior 0.6959*) |
 | | $\sigma_q$ | 0.0042 | CALIBRATED live-consistent (100bp $\to$ belief gap $-0.33\%$ LR = live economy; the single-equation slope is unidentified -- gap-on-rate simultaneity, the $b^c_2$ doctrine) |
 | | $\delta$ (US spillover) | 0.0033 | ESTIMATED (system posterior collapses the direct leg) |
 | | $\phi^{bel}_g$ (fiscal spillover) | 0.0284 | ESTIMATED (E4; prior 0.084 from the I-O market share) |
 | Fiscal (3.2) | $\rho^{bel}_g$ | 0.8823 | ESTIMATED (E4 state, shared $\varepsilon_g$) |
-| Mining (3.3) | $\rho_{qm}$ | 0.6352 | estimated |
+| FX | $\rho^{bel}_s$ | 0.775 | shared $\varepsilon_s$ FX belief state ($=\rho_s$, F5 2026-07-04) |
+| Mining (3.3) | $\rho_{qm}$ | 0.6301 | ESTIMATED (NIW-SUR posterior; *prior 0.6352*, posterior sd 0.035) |
 | | $\psi_{qm}$ | 0 | supply-constrained AU finding (no direct price leg) |
-| | $\psi^{wd}_{qm}$ | 0.1987 | estimated ($t=2.21$, world-demand leg) |
+| | $\psi^{wd}_{qm}$ | 0.0467 | ESTIMATED (world-demand leg; *prior 0.1987*, posterior sd 0.010 — the system posterior pulls the US-gap loading to under a quarter of its prior) |
 | Policy (3.4) | $a_{1,i}$ | 0.85 | calibrated (Fix-C monotone AR) |
 | | $a_{2,i}$ | 0 | retired reversal slot |
 | | $\alpha_i^{bel}$ | 0.0441 | ESTIMATED (own parameter; the live $\alpha_i=0.3001$ no longer double-serves the belief row) |
@@ -141,7 +154,7 @@ $$b^{\hat y,nmk}_t = \rho_{nmk}\,b^{\hat y,nmk}_{t-1} + \beta_{nmk,xed}\,b^{\hat
 | | $\alpha^{bel}_{pc}$ / $\beta^{bel}_{pc,m}$ / $\gamma^{bel}_{oil}$ | 0.0010 / $-0.0003$ / 0.0239 | ESTIMATED (the wrong-signed import read is gone; live $\gamma_{oil}=0$ unchanged) |
 | Okun (3.6) | $\rho_u$ / $\kappa_{okun}$ | 0.9123 / $-0.1143$ | ESTIMATED (slope now on the CONTEMPORANEOUS combination) |
 | Closers (3.7) | $\rho_{nmk}$, $\beta_{nmk,xed}$, $\beta_{nmk,c}$ | 0.2134, 0.08, 0.12 | demand-driven belief (2026-06-24 sync) |
-| | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8057 | estimated |
+| | $\rho_{dw}$ / $\lambda_{q,us}$ | 0.945 / 0.8954 | $\rho_{dw}$ single-equation estimate; $\lambda_{q,us}$ NIW-SUR posterior (*prior 0.8057*, posterior sd 0.021) |
 | Shock stds | $\sigma(\varepsilon^q)$, $\sigma(\varepsilon^i)$, $\sigma(\varepsilon^{\pi})$, $\sigma(\varepsilon^{q,us})$, $\sigma(\varepsilon^{q,m})$, $\sigma(\varepsilon^{q,dw})$ | 0.0054, 0.11, 0.49, 0.0111, 0.0180, 0.0024 | equation OLS residuals (fraction / percent per the two-class doctrine) |
 
 **Companion impulse responses.** Because the companion is a self-contained VAR(1), its own IRFs can
@@ -159,16 +172,23 @@ be read directly off the transition matrix ($\max|\text{eig}(\Phi)|=0.985$; `dyn
 | | $b^{\pi}$ | $+0.031$ %/q | 2 | $+0.005$ | $-0.002$ |
 
 Two properties are worth stating. First, the belief economy now **transmits like the live economy**:
-a 100bp belief-rate shock moves the belief gap $-0.19\%$ at peak (live GE: $\approx-0.33\%$ trough),
-belief inflation falls, and belief unemployment rises — the estimated companion has replaced both
+a 100bp belief-rate shock moves the belief non-mining gap $b^{\hat y,nm}$ to a peak of $-0.19\%$,
+comparable in sign and order of magnitude to the live general-equilibrium output-gap trough of
+$-0.339\%$ (100bp policy shock, $\hat y^{au}$ @Q7, VAR (REGIME=0, production);
+`check_bk_var_report.txt`); belief inflation falls, and belief unemployment rises — the estimated companion has replaced both
 pathologies of the frozen vintage (the $\sim$10$\times$ over-sensitive IS and the wrong-signed
-Phillips slope), and the three expectation regimes' nominal monetary responses now nearly coincide
-($\pi_{au}$ $-0.046/-0.044/-0.043$ %/q for VAR/HYBRID/MCE). Second, the policy row's strong
+Phillips slope), and the three expectation regimes' nominal monetary responses stay close
+($\pi_{au}$ trough $-0.058/-0.052/-0.047$ %/q for VAR/HYBRID/MCE). Second, the policy row's strong
 unemployment response ($\beta^{bel}_u$ at the live rule's long-run strength) is admissible only
 because the Okun and policy rows are **contemporaneous** (triangular $A_0$, estimated as a recursive
 system with unit Jacobian): under the old one-quarter-lag feedback the same loading is an explosive
-oscillator. The wage-Phillips consumer is re-scaled against this vintage
-($\kappa_w = 34.32/0.1298 = 264.4$, the slope-on-PV restatement under the estimated companion).
+oscillator. The wage-Phillips consumer is re-scaled against this vintage: the raw
+fraction-class slope $34.32$ is applied to the present value $pv_{u,gap}$, which the companion
+carries at $\lambda\approx0.0976$ of the contemporaneous unemployment gap, so the slope-on-PV
+value is $\kappa_w = 34.32/0.0976 = 351.7$ (§3.5). The underlying $0.3432$ %/q-per-pp slope and the
+$34.32$ fraction-class object are unchanged by the 2026-07-04 industry-PAC audit; that audit only
+moved the PV normalisation (employment-weighted belief-Okun, $\lambda: 0.1298\!\to\!0.0976$), which
+lifted $\kappa_w$ from its earlier $264.4$ to the current $351.7$.
 A documented **seam** of the insulated companion is worth stating plainly: it forecasts the
 *gap* targets but is blind to the long-run I(1) *level* content that the live PAC hosts
 error-correct toward — the potential-output term in the consumption target, the
@@ -194,30 +214,36 @@ Steady-state anchors used throughout are reported in Table 3.1.
 
 **Which shocks update beliefs.** Insulation has an information-structure cost that should be read
 before any non-monetary scenario is run in the production regime: the companion receives its own
-copies of only six structural disturbances, plus three one-quarter-lagged reads of realised
-inflation objects. Every other shock moves the live economy while leaving the belief block — and
-hence every PV object ($pv_i$, $pv_{i,uip}$, $pv_{u,gap}$, …) — frozen at baseline.
+copies of only seven structural disturbances (six own-shock states plus the shared-FX state),
+plus three one-quarter-lagged reads of realised inflation objects. Every other shock moves the
+live economy while leaving the belief block — and hence every PV object ($pv_i$, $pv_{i,uip}$,
+$pv_{u,gap}$, …) — frozen at baseline.
 
 **Table 3.1b: Belief-companion shock coverage (production regime)**
 
 | Reaches beliefs | Route | Never reaches beliefs |
 |---|---|---|
 | Demand/activity ($\varepsilon_q$, $\varepsilon_{q,m}$, $\varepsilon_{q,dw}$) | own companion shock | Fiscal ex-$\varepsilon_g$ ($\varepsilon_{ig}$, tax-rate shocks) |
-| US activity ($\varepsilon_{q,us}$) | own companion shock | FX ($\varepsilon_s$, $\varepsilon_{e,perm}$) |
-| **Fiscal demand ($\varepsilon_g$) — E4, 2026-07-03** | own companion state $b^g$ (shared shock; $\rho_g^{bel}=0.882$, IS loading $\phi_g^{bel}=0.028$, both estimated) | |
-| Monetary ($\varepsilon_i$) | own companion shock | Wages ($\varepsilon_w$) and all demand-component shocks ($\varepsilon_c$, $\varepsilon_{ih}$, $\varepsilon_{ib}$, …) |
-| CPI ($\varepsilon_{\pi}$) | own companion shock | World demand ($\varepsilon_{wdr}$) |
-| VA-price, import-price, commodity surprises | lagged live reads ($\pi Q_{t-1}$, $\pi^m_{t-1}$, $\Delta\ln pcom_{t-1}$) | Permanent ToT ($\varepsilon_{tot,perm}$, except its imprint on $\pi Q$) |
+| US activity ($\varepsilon_{q,us}$) | own companion shock | Permanent FX ($\varepsilon_{e,perm}$, except via $\pi Q$/import-price reads) |
+| **Fiscal demand ($\varepsilon_g$) — E4, 2026-07-03** | own companion state $b^g$ (shared shock; $\rho_g^{bel}=0.882$, IS loading $\phi_g^{bel}=0.028$, both estimated) | Wages ($\varepsilon_w$) and all demand-component shocks ($\varepsilon_c$, $\varepsilon_{ih}$, $\varepsilon_{ib}$, …) |
+| **FX ($\varepsilon_s$) — F5, 2026-07-04** | own companion state $b^s$ (shared shock; $\rho_s^{bel}=0.775=\rho_s$; PAC $h$-vectors carry $s^{gap}$ loadings) | World demand ($\varepsilon_{wdr}$) |
+| Monetary ($\varepsilon_i$) | own companion shock | Permanent ToT ($\varepsilon_{tot,perm}$, except its imprint on $\pi Q$) |
+| CPI ($\varepsilon_{\pi}$) | own companion shock | |
+| VA-price, import-price, commodity surprises | lagged live reads ($\pi Q_{t-1}$, $\pi^m_{t-1}$, $\Delta\ln pcom_{t-1}$) | |
 
-The practical consequences (largely CLOSED by the E4 fiscal state, 2026-07-03): the
+The practical consequences (largely CLOSED by the E4 fiscal and F5 FX states): the
 government-demand shock now carries its own companion state, so under $\varepsilon_g$ the
 ten-year yield reprices ($\approx+2$bp per 1pp-of-GDP shock — modest because the estimated
 spillover is modest, but live where it was previously exactly zero) and the wage-slack PV
-responds. The remaining belief-blind disturbances are government investment, the tax-rate
-shocks, and the FX/wage/world-demand shocks listed above; the PAC h-vector expectations, by contrast, read *live* states and do
-respond — a deliberate dual information structure. For fiscal and FX scenario work the HYBRID
-regime (financial jumpers live) is therefore the recommended configuration, and cross-regime
-differences for such shocks measure the belief-insulation wedge, not only "forwardness".
+responds; the F5 close-out did the same for the FX shock, so the PAC $h$-vectors now anticipate
+its persistence rather than treating an FX surprise as belief-neutral. The remaining
+belief-blind disturbances are government investment, the tax-rate shocks, wages, world demand,
+the demand-component shocks, and the permanent-FX/permanent-ToT shocks (which reach beliefs only
+through their imprint on the lagged $\pi Q$/import-price reads); the PAC $h$-vector expectations,
+by contrast, read *live* states and do respond — a deliberate dual information structure. For
+tax and wage scenario work the HYBRID regime (financial jumpers live) remains the recommended
+configuration, and cross-regime differences for such shocks measure the belief-insulation wedge,
+not only "forwardness".
 
 ### 3.2 Present-value objects and the $\chi$ discount operator
 
@@ -238,16 +264,16 @@ the $b_*$ companion plus a few realised-price legs); in the forward branch it is
 
 $$pv_{i,t} = (1-\kappa_{10})\,i^{au}_t + \kappa_{10}\,pv_{i,t+1},
 \qquad i^{10y}_t = pv_{i,t} + tp_t + cp^{gap}_t + \varepsilon^{10y}_t,
-\tag{3.5}$$
+\tag{3.8}$$
 
 $$pv_{i,uip,t} = (1-\beta_{uip})\big[(i^{au}_t-\bar\imath_t)-(i^{us}_t-\bar\imath^{us}_t)\big]
    + \beta_{uip}\,pv_{i,uip,t+1},
-\tag{3.6}$$
+\tag{3.9}$$
 
 $$pv_{yh,t} = (1-\beta_c)\,\widehat{yh}_t + \beta_c\,pv_{yh,t+1},
 \qquad
 pv_{u,gap,t} = (1-\beta_w)\,u^{gap}_t + \beta_w\,pv_{u,gap,t+1}.
-\tag{3.7}$$
+\tag{3.10}$$
 
 The discount factors are calibrated (subjective discounts that single-equation data cannot
 identify): $\beta_c=0.95$ (consumption family, also $pv_{r,lh,gap}$), $\beta_w=0.98$
@@ -264,12 +290,12 @@ current state, computed once from the companion matrix. Writing $\Phi$ for the V
 and $\chi$ for the relevant discount root, the PV operator on the state is
 
 $$PV_z = (I-\chi\Phi)^{-1}\chi\Phi,
-\tag{3.8}$$
+\tag{3.11}$$
 
 so the row $e_X'\,PV_z$ delivers the closed-form linear combination of lagged states to
 which the agent's discounted-sum expectation reduces. The exchange-rate object illustrates
 why insulation and Fix-C matter quantitatively: at a near-unit-root belief rate the
-forward-UIP cumulant in (3.6) becomes large, so the *coupling* of $pv_{i,uip}$ into the
+forward-UIP cumulant in (3.9) becomes large, so the *coupling* of $pv_{i,uip}$ into the
 exchange rate is governed by a small calibrated loading $\alpha_{s,uip}=0.0185$ (the Fix-C
 normalised value, re-scaled down from the earlier 0.075). The UIP loading and the belief-rate
 persistence are the two levers that set the depth of the FX response; both were re-pinned in
@@ -286,11 +312,11 @@ compile-time switch `-DREGIME=N`. Per-object modes $\texttt{PVMODE}_*$ are *deri
   variables, $\max|\mathrm{eig}(T)|=1.000$ (unit roots in the I(1) levels are admissible).
   Gated by `check_bk_var.m` (a bounded-transition plus IRF-magnitude test).
 - **REGIME=1 — full MCE.** All five PV objects *and* the PAC blocks become forward-looking
-  jumpers. Blanchard–Kahn-satisfying with $n_{\exp}=11$ and $\max|\mathrm{eig}|=1.962$
-  (band $\le3.0$). Gated by `check_bk.m`.
+  jumpers. Blanchard–Kahn-satisfying with $n_{\exp}=11$ and $\max|\mathrm{eig}|=2.058$
+  (against a derived band $\le2.059$). Gated by `check_bk.m`.
 - **REGIME=2 — HYBRID (financial-markets-only forward).** Only the three financial jumpers
   $pv_i$, $pv_{i,uip}$, $pv_{r,lh,gap}$ are forward; the real-side income/unemployment PVs and
-  the PAC blocks stay VAR. $n_{\exp}=n_{\text{fwd}}=3$, $\max|\mathrm{eig}|=1.087$. Gated by
+  the PAC blocks stay VAR. $n_{\exp}=n_{\text{fwd}}=3$, $\max|\mathrm{eig}|=1.0875$. Gated by
   `check_bk.m` (the default gate).
 
 **Table 3.2: Three expectation regimes**
@@ -298,8 +324,8 @@ compile-time switch `-DREGIME=N`. Per-object modes $\texttt{PVMODE}_*$ are *deri
 | Regime | $pv_{yh}$, $pv_{u,gap}$ | $pv_i$, $pv_{i,uip}$, $pv_{r,lh,gap}$ | $n_{\exp}$ | $\max\lvert\mathrm{eig}\rvert$ | Gate | Status |
 |---|---|---|---|---|---|---|
 | **VAR** (R=0) | VAR | VAR | 0 | 1.000 | `check_bk_var.m` | **production** (ECB-BASE default) |
-| **Full MCE** (R=1) | model-consistent | model-consistent | 11 | 1.962 | `check_bk.m` | bounded / gate-passing |
-| **HYBRID** (R=2) | VAR | model-consistent | 3 | 1.087 | `check_bk.m` | usable financial-forward option |
+| **Full MCE** (R=1) | model-consistent | model-consistent | 11 | 2.058 | `check_bk.m` | bounded / gate-passing |
+| **HYBRID** (R=2) | VAR | model-consistent | 3 | 1.0875 | `check_bk.m` | usable financial-forward option |
 
 All three gates **pass** (Dynare 7.0-arm64 / MATLAB R2026a). The production model is the VAR
 regime — the documented ECB-BASE default — a *faithfulness* choice, not a necessity: both
@@ -312,7 +338,7 @@ real-rate Euler term in consumption ($\alpha_{c,r}$). The 2026 re-spec of $s^{ga
 
 A consequence visible in the IRFs is the **regime ordering**: the financial forward jumpers
 *amplify* monetary transmission. For a 100bp tightening the output-gap trough deepens from
-VAR $-0.352\%$ to MCE $-0.386\%$ to HYBRID $-0.401\%$ (Chapter on monetary transmission). The
+VAR $-0.339\%$ to MCE $-0.380\%$ to HYBRID $-0.387\%$ (Chapter on monetary transmission). The
 forward financial PVs make the long rate and exchange rate jump on impact rather than build
 slowly, deepening the real-side response.
 
@@ -324,6 +350,33 @@ departure from FR-BDF belief–live consistency: the agents' belief about rate p
 detuned from the live rule precisely to break the FX/rate present-value resonance a consistent
 belief would re-ignite.
 
+#### 3.3.1 The recursive-gating design pattern
+
+The `-DREGIME=N` switch is one instance of a design discipline used throughout `au_pac.mod`
+whenever a new block is added: **gate it behind a Dynare preprocessor `@#if`, and make it
+recursive at an activation knob of zero, so that the default configuration is bit-identical to
+the model without the block.** A gated block adds its variables and equations, but every path
+by which it could feed back into the core is multiplied by a loading parameter that defaults to
+$0$; at that default the new equations form a purely recursive appendage — they read core
+variables but write nothing back — so the decision rule, the Blanchard–Kahn eigenvalues, and
+every IRF of the pre-existing model are reproduced exactly. Turning a knob positive activates
+the feedback smoothly from that verified baseline.
+
+Two recent extensions, documented in their own chapters, follow this pattern and are worth
+flagging here as methodology because they are what let the paper's core results be stated
+without qualification. (i) The **labour-market vacancy / Beveridge block** (`@#if BEVERIDGE`,
+default the PEER-A buffer-stock variant) adds vacancies, tightness, and a convex measured-$u$
+object; its two feedbacks — tightness into the wage Phillips curve ($\kappa_\theta\,\theta^{gap}$)
+and vacancy-filling into the employment ECM ($b_{fill,n}$) — both default to $0$, so the core is
+bit-identical (verified: all three Blanchard–Kahn gates pass, the monetary IRF is unchanged, and
+the estimation vintage reproduces exactly) and the block contributes only diagnostic objects
+until a knob is turned on. (ii) The **optimal-control forecast mode** and its **unemployment
+floor** (a bound-constrained quadratic program mirroring the effective-lower-bound constraint)
+are likewise off by default. The convention is deliberate: it keeps the production model a fixed
+reference point while new structure is built and estimated against it, and it makes the
+counterfactual claim behind every gated block — "this addition does not disturb the baseline" —
+a checkable identity rather than an assertion.
+
 ### 3.4 The PAC microfoundation and the $+1$ restriction
 
 The five behavioural blocks — VA-price (non-mining), consumption, business investment
@@ -333,14 +386,14 @@ deviations from a target $y^{\star}_t$ and $m$ differences of the decision varia
 
 $$C_t=\sum_{i=0}^{\infty}\beta^{i}\Big[(y_{t+i}-y^{\star}_{t+i})^2
    +\sum_{k=1}^{m}b_k\big((1-L)^k y_{t+i}\big)^2\Big].
-\tag{3.9}$$
+\tag{3.12}$$
 
 The first-order condition yields an error-correction equation,
 
 $$\Delta y_t = a_0\,(y^{\star}_{t-1}-y_{t-1})
    + \sum_{k=1}^{m-1}a_k\,\Delta y_{t-k}
    + \sum_{i=0}^{\infty}d_i\,\Delta y^{\star}_{t+i},
-\tag{3.10}$$
+\tag{3.13}$$
 
 where $a_0$ is the error-correction speed, the $a_k$ are AR lag coefficients, and
 $\omega=\sum_i d_i$ is the weight on nonstationary expectations. **Growth neutrality** on the
@@ -351,7 +404,7 @@ vanishes on the BGP.
 The forward-sum coefficients have a closed form, $d_i=\tfrac{c_y}{c_y+c_\Delta}\chi^{\,i}$,
 where $\chi$ is the smallest stable root of the depth-$m$ characteristic polynomial
 $\lambda^{m+1}-(1+\sum a_k+\omega)\lambda^m+(\sum a_k)\lambda^{m-1}-\cdots=0$. Re-writing the
-forward sum as a PV operator on the state via (3.8) normalises so that **the coefficient on
+forward sum as a PV operator on the state via (3.11) normalises so that **the coefficient on
 $\mathrm{PV}(\Delta y^{\star})$ in the estimated regression is structurally $+1$**
 (Lemoine et al. 2019, §3; reproduced as wp1044 §3.2). This $+1$-coefficient restriction is the
 testable structural restriction of the PAC framework: if the estimated coefficient diverges
@@ -361,7 +414,7 @@ reasons: (i) the IRFs through the expectation channel are mechanically wrong if 
 coefficient $\neq+1$; (ii) the Lucas critique then applies (the relationship becomes
 regime-dependent); (iii) there is no balanced-growth consistency at steady state.
 
-Under VAR-based expectations the infinite sum in (3.10) collapses to a single linear
+Under VAR-based expectations the infinite sum in (3.13) collapses to a single linear
 combination $h_0\,Z_{t-1}$, where $h_0$ is the **$h$-vector** computed from the companion. In
 the production model these $h$-vectors are frozen, machine-generated policy-function literals
 (Dynare's `pac.print` run per block, then cherry-picked into `au_pac.mod`); they are not
@@ -377,9 +430,9 @@ speed, the AR helper persistence and $\beta_{pac}=0.98$.
 The $+1$ restriction was tested explicitly on AU data for all five blocks. **Four of five
 pass** (VA-price, consumption, employment, household investment). **One block fails on every
 variant tested — business investment.** The single-equation iterative OLS on the *non-mining*
-(ex-mining GFCF) series rejects the strict-PAC restriction too: $R^2=0.185$, the accelerator
-leg $\beta_3=-0.826$ ($t=-0.57$) is insignificant and wrong-signed, and there is no valid
-$\chi$ root (`results_business_inv_nm.txt`); the aggregate series is worse ($R^2\approx0.09$).
+(ex-mining GFCF) series rejects the strict-PAC restriction too: $R^2=0.183$, the accelerator
+leg $\beta_3=-0.828$ ($t=-0.58$, $N=121$) is insignificant and wrong-signed, and there is no
+valid $\chi$ root (`results_business_inv_nm.txt`); the aggregate series is worse ($R^2\approx0.09$).
 The rejection therefore is not an aggregation artefact across the rate-insensitive mining
 capex. For that block the production model adopts the **Option-1 hybrid calibration**: the six
 deep parameters are imported from wp1044 (so the PAC structural form, coefficient $=+1$ on the
@@ -416,7 +469,7 @@ PAC coefficients are equation-by-equation OLS estimates (or, where unidentified,
 written back verbatim into `au_pac.mod`. There is no joint-posterior layer on top. The PAC
 iterative loop is: build the block-specific auxiliary VAR(1); seed coefficients at the wp1044
 reference; solve the exact depth-$m$ characteristic polynomial for $\chi$; form the PV
-operator (3.8); subtract the structural PV terms (each at $+1$, or $-\sigma$ for user-cost
+operator (3.11); subtract the structural PV terms (each at $+1$, or $-\sigma$ for user-cost
 terms) from the LHS; OLS for the free $\beta$'s and COVID dummies; re-compute $\chi$ and
 iterate to $\|\beta^{(k)}-\beta^{(k-1)}\|_\infty<10^{-4}$. All four fitting blocks converged
 in 3–22 iterations; business investment converged onto its parameter clamps (the deeper
@@ -434,21 +487,41 @@ Blanchard–Kahn or when the channel needs an estimator (GMM on a forward recurs
 single-equation OLS cannot deliver. We disclose the estimated-vs-imposed-vs-calibrated status
 of each parameter throughout.
 
-The wage-Phillips slope illustrates the candour required. The contemporaneous-slack OLS
-gives a constrained $\kappa_w\approx0.34$ ($t=-2.96$; unconstrained CPI-indexation
-$\gamma_w=1.46$ over-indexes and fails BK, so a $\lambda_w+\gamma_w\le0.95$ constraint is
-imposed; `results_wage_phillips_constrained.txt`). But the slope is *applied* to the present
-value $pv_{u,gap}$, which is roughly $0.275\times$ the contemporaneous gap, so estimating the
-slope on the contemporaneous gap and applying it to the PV muted the channel ~3.6×.
-Re-estimating the slope *on* $pv_{u,gap}$ (as FR-BDF does) un-mutes it; the production value
-is **$\kappa_w=34.32$** — the estimated OLS slope in fraction-class units, used directly after the 2026-07-03 units repair (earlier 125/24.5/17 vintages were rescales inside the mis-scaled economy).
-The earlier "flattest-CPI-of-all-peers" property was therefore a slope-PV *muting artefact*,
-not a property; with the corrected slope, production CPI is peer-mid, not the flat outlier.
-(The CPI-direct slack channel is, separately and genuinely, flat: $\kappa_\pi$ is
-insignificant on AU data.) An analogous re-pin holds in consumption: the permanent-income
-loading is the unit-elasticity FR-BDF target ($\kappa_{inc}=1.0$, $a_{c,yh}=0.419$), not the
-$0.10$ of earlier drafts, and the direct real-rate Euler term is demoted ($\alpha_{c,r}=0$),
-consistent with ECB consumption having no direct real-rate channel.
+The wage-Phillips block illustrates both the candour required and the discipline of estimating
+against real data. The wage observable $\pi_w$ is **AENA per employee** — the national-accounts
+average earnings concept (ABS 5206 compensation of employees per employed person), taken over
+the full 1993–2024 sample. An earlier vintage of the model estimated the wage Phillips curve on
+a *synthetic* unit-labour-cost proxy (log CPI $\times$ employment) that mechanically contained
+CPI; that construction produced a spurious near-unit CPI-indexation coefficient and the
+"steepest wage / flattest-CPI-of-all-peers" property the old paper advertised. On the real
+AENA series that property disappears: CPI-indexation is insignificant and wrong-signed, so it
+is set to zero ($\gamma_w=0$; the LR anchor to $\bar\pi_{au}$ carries the trend), the own-lag
+persistence is $\lambda_w=0.356$ (the constrained-OLS value; the raw AENA AR(1) is only $\approx
+0.06$, i.e. a jumpy wage), and the slack response is weak but correctly signed (raw slope
+$-0.34$ %/q per pp of unemployment slack, $t\approx-2$; `results_wage_phillips_constrained.txt`,
+$N=126$). The cost of using a genuine national-accounts wage rather than the CPI-laden proxy is
+a noisier in-sample Phillips fit and a wider honest residual density — an accepted trade for not
+estimating against a variable that embeds the very inflation it is meant to explain.
+
+Two bookkeeping points make the live slope value legible. First, the raw contemporaneous slope
+$0.3432$ %/q per pp is a percent-per-percentage-point object; expressed in fraction-class units
+(so it multiplies the $\times100$ display gap) it is $34.32$. Second, the slope is *applied* to
+the present value $pv_{u,gap}$, which the insulated companion carries at $\lambda\approx0.0976$
+of the contemporaneous unemployment gap. Estimating the slope on the contemporaneous gap and
+applying it to the PV would mute the channel by $1/\lambda$, so — following the FR-BDF
+convention of estimating the slope *on* the object it multiplies — the production coefficient is
+$\kappa_w = 34.32/0.0976 = \mathbf{351.7}$. The 2026-07-04 industry-PAC audit re-derived the PV
+normalisation with an employment-weighted (rather than value-added-weighted) belief-Okun row, which
+shrank the scale from $\lambda\approx0.1298$ to $0.0976$ and thereby raised $\kappa_w$ from $264.4$
+to $351.7$; the underlying slope-on-the-gap of $34.32$ (i.e. $0.3432$ %/q per pp) is untouched. The
+economically meaningful magnitude is therefore unchanged ($\approx0.34$ %/q per pp of slack); $351.7$
+is that same slope carried through the fraction-class rescale and the PV normalisation, not a large
+wage response. (The CPI-*direct*
+slack channel is, separately and genuinely, flat: $\kappa_\pi$ is insignificant on AU data.) An
+analogous re-pin holds in consumption: the permanent-income loading is the unit-elasticity
+FR-BDF target ($\kappa_{inc}=1.0$, $a_{c,yh}=0.419$), not the $0.10$ of earlier drafts, and the
+direct real-rate Euler term is demoted ($\alpha_{c,r}=0$), consistent with ECB consumption
+having no direct real-rate channel.
 
 **The two-class units doctrine** governs how OLS residual standard deviations and cross-class
 couplings map into the model:

@@ -1,10 +1,11 @@
 ## Appendix A: Complete variable list
 
-The production model declares **389 endogenous variables** — **343 explicitly declared in
-`au_pac.mod` plus 46 Dynare-generated auxiliaries** (13 `AUX_DIFF*` and 33 `AUX_ENDO_LAG*`
+The production model carries **405 endogenous variables** — **358 explicitly declared in
+`au_pac.mod` plus 47 Dynare-generated auxiliaries** (13 `AUX_DIFF*` and 34 `AUX_ENDO_LAG*`
 slots minted for the model's leads and lags ≥ 2). This is the live re-pin
-(`M_.endo_nbr = 389`); the old single-sector and intermediate drafts (180, 220, 259, 373) are
-superseded by the five-way industry split, the labour-supply rebuild, the housing
+(`M_.endo_nbr = 405`, `M_.orig_endo_nbr = 358`); the old single-sector and intermediate drafts
+(180, 220, 259, 373, 389) are superseded by the five-way industry split, the labour-supply
+rebuild, the labour-market vacancy / Beveridge buffer-stock block, the housing
 credit/turnover/wealth block, the commodity trend–cycle decomposition, the demand-determined
 non-market sector, the agriculture quasi-industry, the nominal $P\cdot Q$ overlay, and the
 permanent-FX RER trend.
@@ -51,7 +52,8 @@ production/demand hybrid residual, not a free accumulator.
 | `ln_pot_trend` / `nmk_trend` | Shared potential-intercept trend; non-market potential-trend residual | 0 |
 
 The non-mining CES inputs (`ln_K_nm`, `ln_N_eff`, `ln_Leff_cyc`) and the de-drifted potential
-cyclical companions are listed under §A.13 (effective labour) and §A.14 (trending infrastructure).
+cyclical companions are listed under §A.21 (trending I(1) `dd`-levels and de-drifted cyclical
+companions).
 
 ### A.2 Labour: employment, NAIRU, participation, hours, and effective supply (29)
 
@@ -82,9 +84,43 @@ $\Delta emprate=-\Delta u^*_{gap}/(100-u^*_{ss})$ rather than the retired additi
 | `rw_gap` | Real-wage-growth gap | 0 |
 | `dln_pop_bar` | Demographic-trend growth gap | 0 |
 
-The aggregate wage Phillips curve applies the empirical slope $\kappa_w=34.32$ (units-rescaled,
-slope-on-PV) to the present-value $pv_{u\,gap}$ of §A.12; the $+\kappa_w\!\cdot\!u^*$ NAIRU leg
-has been removed.
+The aggregate wage Phillips curve applies the AENA-per-employee slope $\kappa_w=351.7$
+(fraction-class rescale on the present-value scale; effective $\approx$0.644 %/q per 1pp u-gap, with
+$\gamma_w=0$ carrying the nominal slack response) to the present-value $pv_{u\,gap}$ of §A.14;
+the retired $+\kappa_w\!\cdot\!u^*$ NAIRU leg is gone (the NAIRU now enters via effective labour
+supply). A gated tightness term $+\kappa_\theta\,\theta^{gap}$ (default $\kappa_\theta=0$) links
+in the Beveridge block of §A.2b.
+
+### A.2b Labour-market vacancy / Beveridge buffer-stock block (7)
+
+Before this block, unemployment was a pure linear accounting identity
+($u^{gap}=-\widehat{\ln n}+\phi_{lfp}\,lfp^{gap}$) with no floor. A gated `@#if BEVERIDGE` block
+now adds vacancies, tightness, a matching function and a convex measured-unemployment level. Two
+variants are compiled — `1` = DMP search-and-matching (free-floating vacancies); **`2` = the
+PEER-A buffer-stock (the default)** — with the buffer variant declaring the extra `vstar_gap`,
+`q_gap` pair. Each variant is **recursive at its activation knobs' default zero**
+($\kappa_\theta=b_{fill,n}=0$): the objects below are diagnostic and feed nothing back into the
+live transmission, so the core is bit-identical to the pre-block model in every regime. Turning a
+knob on activates the buffer (e.g. a small positive $b_{fill,n}$ holds excess labour demand as
+vacancies and damps the unemployment response). The slope $b_{ev,slope}=0.188$ and buffer scale
+$\kappa_{buf}=4.13$ are estimated against ABS 6354 job vacancies (`results_beveridge.txt`); the
+matching elasticity $\xi_{match}=0.50$ and $b_{fill,n}$ are calibrated (the reduced-form
+filling coefficient is procyclicality, not the structural friction, and is not identified without
+matching-flow data).
+
+| Variable | Description | SS |
+|---|---|---|
+| `v_gap` | Vacancies gap (firms' unmet labour demand); buffer form $vstar^{gap}+\kappa_{buf}(\hat n-\widehat{\ln n})+\varepsilon_v$ | 0 |
+| `theta_gap` | Labour-market tightness gap, $\ln(V/U)=$ `v_gap` $-$ `u_hat_bev` | 0 |
+| `f_gap` | Job-finding-rate gap from the matching function, $(1-\xi_{match})\,\theta^{gap}$ | 0 |
+| `u_hat_bev` | Log-deviation of the unemployed count, $u^{gap}/(u^*_{ss}/100)$ | 0 |
+| `u_meas_bev` | Report-only convex measured-unemployment **level** (pp), $nairu_{rep}\,e^{100\,u^{gap}/nairu_{rep}}$, floored at 0 | $u^*_{ss}$ |
+| `vstar_gap` | (variant 2) Equilibrium vacancy-rate gap consistent with $u=u^*$, $=-b_{ev,slope}\,u^{*gap}$ | 0 |
+| `q_gap` | (variant 2) Vacancy-filling-rate gap, $=-\xi_{match}\,\theta^{gap}$ (falls with tightness) | 0 |
+
+The block also introduces one shock, `eps_v` (vacancy-posting innovation, std $0.089$;
+Appendix B). The state-dependent unemployment floor that this structure motivates is enforced in
+the optimal-control forecast (`forecast_optcontrol.m`), not inside the order-1 decision rule.
 
 ### A.3 Consumption and the household wealth/income arc (20)
 
@@ -406,19 +442,20 @@ de-drifted cyclical states declared for this purpose include `ln_QN_cyc`, `ln_QN
 intercept and non-market residual level); and `ln_wdr_dd` (de-drifted world demand). At the
 detrended steady state all of these sit at $0$.
 
-### A.22 Dynare-generated auxiliary variables (46)
+### A.22 Dynare-generated auxiliary variables (47)
 
-Beyond the 343 declared variables, the Dynare preprocessor mints **46 auxiliary variables** to
+Beyond the 358 declared variables, the Dynare preprocessor mints **47 auxiliary variables** to
 hold leads, lagged differences, and lags of order ≥ 2. These split into:
 
 - **13 `AUX_DIFF*` / `AUX_DIFF_LAG*`** — auxiliary slots for lagged first differences entering
-  PAC and ECM equations (e.g. `AUX_DIFF_285`, `AUX_DIFF_LAG_288`, …).
-- **33 `AUX_ENDO_LAG*`** — extra lag-order slots, dominated by two 15-deep PAC lag chains
-  (`AUX_ENDO_LAG_130_1..15` and `AUX_ENDO_LAG_132_1..15`) plus a handful of single lags
-  (`AUX_ENDO_LAG_48_1`, `AUX_ENDO_LAG_1019_1`, `AUX_ENDO_LAG_292_1`).
+  PAC and ECM equations (4 `AUX_DIFF_*`, e.g. `AUX_DIFF_335`; 9 `AUX_DIFF_LAG_*`, e.g.
+  `AUX_DIFF_LAG_338`).
+- **34 `AUX_ENDO_LAG*`** — extra lag-order slots, dominated by two 15-deep PAC lag chains
+  (`AUX_ENDO_LAG_131_1..15` and `AUX_ENDO_LAG_133_1..15`) plus four single lags
+  (`AUX_ENDO_LAG_48_1`, `AUX_ENDO_LAG_261_1`, `AUX_ENDO_LAG_301_1`, `AUX_ENDO_LAG_1070_1`).
 
 These auxiliaries are mechanical state-space book-keeping (not behavioural), each with a zero
-steady state, and bring the total to **389 endogenous variables** matching $M_.endo\_nbr$.
+steady state, and bring the total to **405 endogenous variables** matching $M_.endo\_nbr$.
 
 ---
 
@@ -426,6 +463,6 @@ steady state, and bring the total to **389 endogenous variables** matching $M_.e
 number of objects (target log-levels, the import accumulator, several auxiliary ECM targets, the
 Divisia and inventory states) are described under their home block and merely cross-referenced
 where they would otherwise duplicate. Counting each declared variable once, the catalogue covers
-all **343 declared** objects; with the **46 Dynare auxiliaries** of §A.22 the model carries
-**389 endogenous variables** in total ($M_.endo\_nbr = 389$), against **90 exogenous shocks**
-(Appendix B) and **632 parameters** (Appendix E).
+all **358 declared** objects; with the **47 Dynare auxiliaries** of §A.22 the model carries
+**405 endogenous variables** in total ($M_.endo\_nbr = 405$), against **92 exogenous shocks**
+(Appendix B) and **668 parameters** (Appendix E).

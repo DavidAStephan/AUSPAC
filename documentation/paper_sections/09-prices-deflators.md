@@ -22,12 +22,13 @@ Second, **level cointegration on a gap manifold**. FR-BDF's deflators error-corr
 ($\max|\text{steady state}| = 0$). The port resolves this by carrying a handful of
 exchange-rate-bearing price *levels* as backward random-walk accumulators that live **off
 the gap manifold**: $e^{lvl}$ (the nominal AUD price of USD), $pcm^{f,lvl}$ (foreign
-commodity in USD), $pcm^{aud,lvl}=pcm^{f,lvl}+e^{lvl}$, and the oil pair
-$p^{oil,usd,lvl}$/$p^{oil,aud,lvl}$. Each carries a single unit root (Blanchard–Kahn
+commodity in USD), $pcm^{aud,lvl}=pcm^{f,lvl}+e^{lvl}$, the export-side oil pair
+$p^{oil,usd,lvl}$/$p^{oil,aud,lvl}$, and the import-side fuel pair
+$p^{fuel,usd,lvl}$/$p^{fuel,aud,lvl}$. Each carries a single unit root (Blanchard–Kahn
 tolerated) and enters the model **only through stationary ECM target differences** — never
 as a jumper, a gap, or a belief-VAR regressor — so the BK count is unchanged in every
 regime (VAR purely backward, $\max|\mathrm{eig}(T)|=1.0$; HYBRID $n_{\exp}=3$,
-$\max|\mathrm{eig}|=1.0870$; full-MCE $n_{\exp}=11$, $\max|\mathrm{eig}|=1.962$; all three
+$\max|\mathrm{eig}|=1.0875$; full-MCE $n_{\exp}=11$, $\max|\mathrm{eig}|=2.058$; all three
 gates pass). This is the FR-BDF level-cointegration architecture mapped onto a gap model,
 and it is what delivers the chapter's headline empirical result: a **permanent
 exchange-rate pass-through** (§9.10) that coexists by construction with long-run monetary
@@ -120,11 +121,13 @@ full-MCE recursion is the forward discounted sum
 $\mathrm{pac\_exp}_t=(1-b^{pQ}_0)\,\beta_{pac}\,\mathrm{pac\_exp}_{t+1}+b^{pQ}_0\,\Delta\widehat{\pi Q}_t$
 with $\beta_{pac}=0.98$; the production-VAR representation is the frozen
 discounted-sum **h-vector** projection onto lagged states. The largest h-vector loadings
-are the wage gap (0.0535), the target lag (0.0333), the headline-inflation gap (0.0199),
-the GST gap (0.0145), the non-mining gap (0.0094), the rate gap ($-0.0066$), and the
-unemployment gap ($-0.0044$); all remaining legs are $O(10^{-4})$ or exactly zero. The
-belief is therefore a *forward wage-and-inflation* projection, consistent with the CES
-cost-push reading of the keystone.
+are the non-mining gap (0.0734), the unemployment gap ($+0.0689$), the wage gap (0.0534),
+the target lag (0.0332), the headline-inflation gap (0.0208), the non-market gap (0.0152),
+the GST gap (0.0145), the dwelling gap (0.0139), the mining gap (0.0134), and the rate gap
+($-0.0059$); all remaining legs are $O(10^{-3})$ or exactly zero. The belief is therefore a
+*forward activity-and-wage* projection — dominated by the real-side gaps (non-mining
+output and unemployment) and the wage gap, consistent with the CES cost-push reading of the
+keystone, in which the VA price responds to slack through marginal cost.
 
 **Estimation table — the VA-price short-run coefficients.** Phase-L2 iterative OLS,
 ex-mining domestic series, $N=108$; the CES elasticity from the non-mining labour FOC; the
@@ -134,7 +137,7 @@ P-F RER speed from a two-step Engle–Granger ($T=223$, 1970Q2–2025Q4):
 |---|---|---|---|---|---|
 | $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2577 | 4.55 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3037 | 3.30 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
-| $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.71 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
+| $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.77 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
 | $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3543 | — | — | estimated ($\sigma_{nm}=0.545$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
 | $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1908 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
 | $\theta_{rer}$ (P-F real-RER EC speed) | 0.0067 | 5.04 | 223 | estimated ($R^2_{SR}=0.359$) | `results_va_price_rer_ecm.txt` |
@@ -148,7 +151,7 @@ Three points carry the honesty register. (i) $b^{pQ}_0=0.258$ is roughly $5\time
 FR-BDF wp1044 value of 0.05 — the AU ECM regressor is the structural price-level gap
 $\widehat{\pi Q}-pQ$ (the var_model state), not the FR-BDF output-gap-lag proxy; the larger
 speed is the AU-vs-FR ECM-speed gap catalogued for every PAC block. (ii) $b^{pQ}_2$ is
-wrong-signed and insignificant ($-0.076$, t = −0.71): the activity→VA-price channel runs
+wrong-signed and insignificant ($-0.076$, t = −0.77): the activity→VA-price channel runs
 through the CES cost-push ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.545$), **not** a Phillips
 slope, which is $\approx0$ here. Under the OLS-over-calibration rule the wrong-signed
 estimate is written back verbatim. (iii) For P-F, the long-run FX weight $a=2.3444$ is
@@ -158,7 +161,13 @@ data cannot sharply separate the long-run weight, so $a$ is FR-BDF-shaped while 
 load-bearing object is the strongly significant **speed** $\theta_{rer}=0.0067$. The
 genuine VA-price slope to slack is therefore the cost-push, not a Phillips term — and the
 old "flattest CPI of all peers, a deliberate property" framing has been retired (it was a
-wage-slope-on-PV muting artifact, since corrected in the wage block, $\kappa_w=34.32$).
+wage-slope-on-PV muting artifact, since corrected in the wage block). The wage inflation
+that feeds this block — through the belief loading $a_{pQ,w}$, the government deflator, and
+the rent leg — is now the AENA compensation-per-employee series (§8): the wage Phillips is
+re-estimated with intrinsic persistence $\lambda_w=0.356$, **no** backward $\gamma_w$
+consumer-price indexation ($\gamma_w=0$), and the slack slope $\kappa_w=351.7$ on the
+present-value unemployment-gap scale (a fraction-class rescale that delivers an effective
+$\approx0.644$ %/q per 1pp of unemployment gap).
 
 ### 9.4 The composite GDP deflator, the Divisia $\pi^Q$, and the domestic concept $\pi^{Q,dom}$
 
@@ -166,16 +175,21 @@ The aggregate GDP-deflator level is a fixed-weight (I-O VA-bridge) blend of four
 
 $$pQ^{lvl}_t = w^{pQ}_{nm}\,pQ^{lvl}_{nm} + w^{pQ}_m\big(p^{Qm}_{lvl}+\tau_t\big) + w^{pQ}_{nmk}\,p^{Qg}_{lvl} + w^{pQ}_{dw}\big(p^{Qdw}_{lvl}+\tau_t\big), \quad \tau_t\equiv pQ^{lvl}_{nm}-pQ^{cyc}_{nm} \tag{9.5}$$
 
-with weights $w^{pQ}_{nm}=0.6022$, $w^{pQ}_m=0.1166$, $w^{pQ}_{nmk}=0.1849$,
-$w^{pQ}_{dw}=0.0928$ (all imposed I-O VA shares). The driftless mining and dwellings slices
-are lifted by the trend $\tau_t=pQ^{lvl}_{nm}-pQ^{cyc}_{nm}$ so the composite trends
-coherently. This is a **four-slice** blend: the earlier draft wrote only two slices and
-treated the non-market and dwellings branches as inert; both now carry live weights and the
-dwellings slice carries the structuralised rent deflator (§9.9). The mining VA deflator
-itself is a thin world-price-taker accumulator with an estimated bulk-EPI pass-through
-$\alpha_{pQm}=1.2194$ (a contemporaneous overshoot above one — bulk contract prices vs the
-broad index) and persistence $\rho_{pQm}=0.2226$; it feeds $pQ^{lvl}$ via $p^{Qm}_{lvl}$ and
-is documented in the mining and commodity chapter (§4).
+with weights $w^{pQ}_{nm}=0.6057$, $w^{pQ}_m=0.1166$, $w^{pQ}_{nmk}=0.1849$,
+$w^{pQ}_{dw}=0.0928$ (all imposed I-O VA shares; the four now sum to exactly $1.0000$ after
+the non-mining weight absorbed the small agriculture price slice, which rides
+$pQ^{lvl}_{nm}$). The driftless mining and dwellings slices are lifted by the trend
+$\tau_t=pQ^{lvl}_{nm}-pQ^{cyc}_{nm}$ so the composite trends coherently. This is a
+**four-slice** blend: the earlier draft wrote only two slices and treated the non-market and
+dwellings branches as inert; both now carry live weights and the dwellings slice carries the
+structuralised rent deflator (§9.9). The mining VA deflator itself is a thin
+world-price-taker accumulator that reads the AUD commodity-price change plus a permanent-ToT
+innovation, $\pi^{Qm}_t=\rho_{pQm}\pi^{Qm}_{t-1}+\alpha_{pQm}\big(\Delta\ln pcom_t+\Delta
+e^{lvl}_t+\varepsilon^{tot}_{perm,t}\big)+\alpha^{(1)}_{pQm}(\cdot)_{t-1}$, with an estimated
+contemporaneous pass-through $\alpha_{pQm}=1.2194$ (an overshoot above one — bulk contract
+prices vs the broad index), a near-zero one-quarter contract lag
+$\alpha^{(1)}_{pQm}=-0.0265$, and persistence $\rho_{pQm}=0.2226$; it feeds $pQ^{lvl}$ via
+$p^{Qm}_{lvl}$ and is documented in the mining and commodity chapter (§4).
 
 Reported aggregate VA-price inflation $\pi^Q$ is a **Divisia** index: the fixed-weight
 first difference plus a second-order current-nominal-share reweighting correction that is
@@ -211,6 +225,14 @@ $pcm^{aud,lvl}_t = pcm^{f,lvl}_t + e^{lvl}_t$ and
 $p^{oil,aud,lvl}_t = p^{oil,usd,lvl}_t + e^{lvl}_t$, with the oil USD level accumulating the
 transitory commodity-price change plus a **permanent ToT** innovation,
 $p^{oil,usd,lvl}_t = p^{oil,usd,lvl}_{t-1} + \Delta\ln pcom_t + \varepsilon^{tot}_{perm,t}$.
+The oil pair serves the *export* target. A parallel **fuel** pair serves the *energy-import*
+target (§9.7): $p^{fuel,usd,lvl}_t = p^{fuel,usd,lvl}_{t-1} + \beta_{fp}\big(\Delta\ln pcom_t
++ \varepsilon^{tot}_{perm,t}\big) + \varepsilon^{fuel}_t$ with an estimated commodity
+pass-through $\beta_{fp}=0.9253$ (t = 6.1) and an idiosyncratic import-fuel shock
+$\varepsilon^{fuel}$ (refinery-margin/composition residual, std 11.42 %/q, reaching only the
+5%-weighted energy-import leg), and $p^{fuel,aud,lvl}_t=p^{fuel,usd,lvl}_t+e^{lvl}_t$. This
+import-side split (new since the earlier draft) separates the at-the-dock **fuel** price
+Australia pays from the broad **oil/bulk** index its exports realise.
 
 The permanent **Dutch-disease RER trend** is new (merged efb17bf, 2026-06-25) and is the
 substantive change from the earlier draft, which carried only the transitory gap in
@@ -229,10 +251,13 @@ deflator, $pQ^{lvl}_{nm}$, and the tradeable CPI leg through $e^{lvl}$ (they rea
 $e^{lvl}$, not $s^{gap}$) — nominal consistency.
 
 There are now **three** permanent nominal shocks, not the earlier draft's two:
-$\varepsilon^{e}_{perm}$ (permanent FX level, std 0.01), $\varepsilon^{tot}_{perm}$
-(permanent ToT/commodity trend, std 0.05, the live permanent channel), and
-$\varepsilon^{pcm}_f$ (permanent foreign-commodity USD level, std 1.0 but inert — secondary
-to $\varepsilon^{tot}_{perm}$).
+$\varepsilon^{e}_{perm}$ (permanent FX level, std 1.0 in the percent class — i.e. a $\approx1\%$
+permanent depreciation, after the 2026-07-03 units fix that put $e^{lvl}$ in the percent
+class alongside its consumers), $\varepsilon^{tot}_{perm}$ (permanent ToT/commodity trend,
+std 0.05, the live permanent channel — deliberately small, since a permanent terms-of-trade
+shift is rare and the high commodity persistence is carried by the slow *transitory*
+reversion, not a large permanent shock), and $\varepsilon^{pcm}_f$ (permanent
+foreign-commodity USD level, std 1.0 but inert — secondary to $\varepsilon^{tot}_{perm}$).
 
 ### 9.6 The eight two-step Engle–Granger demand deflators: general form
 
@@ -268,18 +293,24 @@ $$p^{M,ne,*}_t = \beta^{pm}_0\,pQ^{lvl}_{nm,t} + (1-\beta^{pm}_0)\,pcm^{aud,lvl}
 This replaces the perverse contemporaneous flow $\beta_{pm,ne}\,s^{gap}_t$ of the earlier
 reduced form (whose OLS coefficient came back at $-8.59$). The headline AU finding is that
 **border pass-through is fast and near-complete**: the unconstrained long-run FX coefficient
-is 0.96, and the short-run pass-through onto $\Delta pcm^{aud,lvl}$ is 0.55 (t = −15.1). We
+is 0.96, and the short-run pass-through from exchange-rate (trade-weighted-index)
+depreciation is 0.55 (t = −15.1; the estimated $\Delta\ln\mathrm{TWI}$ coefficient, distinct
+from the separate short-run VA-price leg $\Delta\ln pQ_{nm}$ in the same regression). We
 impose the conservative FR-BDF $(1-\beta^{pm}_0)=0.56$ long-run weight rather than the
 unconstrained 0.96 because the EG-ADF is borderline ($-2.77$); the AU-estimated
 $\beta^{pm}_0=0.43$ on the VA price is itself extremely close to the FR-BDF split.
 
-**P-B — Energy imports.** Overwhelmingly oil; error-corrects to oil-in-AUD,
-$p^{M,e,*}_t=\beta^{pm,e}_0\,p^{oil,aud,lvl}_t+(1-\beta^{pm,e}_0)\,pQ^{lvl}_{nm,t}$. The
-block is **calibrated** (no clean AU energy-import-price split): oil-in-AUD weight 0.80,
-short-run pass-through 0.80, ECM speed 0.10 (energy adjusts fast). This oil-dominated
-near-complete pass-through produces the largest of the permanent FX elasticities (§9.10).
-The composite import deflator is $\pi^M=w^m_{ne}\pi^{M,ne}+w^m_e\pi^{M,e}$ with
-$w^m_{ne}=0.95$, $w^m_e=0.05$.
+**P-B — Energy imports.** Overwhelmingly fuel; error-corrects to fuel-in-AUD,
+$p^{M,e,*}_t=\beta^{pm,e}_0\,p^{fuel,aud,lvl}_t+(1-\beta^{pm,e}_0)\,pQ^{lvl}_{nm,t}$, and the
+short run passes the change in the fuel level through (fast at-the-dock ERPT). The block is
+**calibrated** (no clean AU energy-import-price split): fuel-in-AUD weight 0.80, short-run
+pass-through 0.80, ECM speed 0.10 (energy adjusts fast). Both legs were re-pointed from the
+broad oil/bulk level to the dedicated import-side **fuel** level $p^{fuel,aud,lvl}$ (§9.5),
+which passes $\beta_{fp}=0.93$ of the commodity index plus an idiosyncratic fuel shock — so
+household energy prices track the fuel Australia actually imports, not export-side iron ore.
+This fuel-dominated near-complete pass-through produces the largest of the permanent FX
+elasticities (§9.10). The composite import deflator is
+$\pi^M=w^m_{ne}\pi^{M,ne}+w^m_e\pi^{M,e}$ with $w^m_{ne}=0.95$, $w^m_e=0.05$.
 
 **P-E — Exports.** Australia is a commodity price-taker, so the export price tracks
 world-commodity-in-AUD almost mechanically,
@@ -304,7 +335,7 @@ Engle–Granger, HAC lag 4:
 | P-E export | $w^{px}_{va}$ (VA-price LR weight) | 0.32 (free 0.2521, t = 5.02) | — | 174 | estimated-renormalised (EG-ADF −1.84) | `results_export_price_ecm.txt` |
 | P-E export | $b^{px}_{sr}$ (SR commodity+FX) | 0.5565 | 27.31 | 174 | estimated ($R^2=0.90$) | `results_export_price_ecm.txt` |
 | P-E export | $b^{px}_{ECM}$ (ECM speed) | 0.0347 | −1.53 | 174 | estimated (borderline) | `results_export_price_ecm.txt` |
-| P-A cons. | $\omega_{pc}$ (import content of HFCE) | 0.23 (free 0.20, t = 4.6) | — | 184 | imposed ($\approx$FR-BDF) | `results_consumption_deflator_ecm.txt` |
+| P-A cons. | $\omega_{pc}$ (import content of HFCE) | 0.2162 (free 0.20, t = 4.6) | — | 184 | imposed (ABS 5209 I-O, direct+indirect) | `results_consumption_deflator_ecm.txt` |
 | P-A cons. | $b^{pc}_{ECM}$ (ECM speed) | 0.0888 | 9.55 | 184 | estimated ($R^2=0.76$) | `results_consumption_deflator_ecm.txt` |
 
 ### 9.8 Consumption, investment, and government deflators
@@ -318,19 +349,26 @@ $$p^{C,*}_t = (1-\omega_{pc})\,pQ^{lvl}_{nm,t} + \omega_{pc}\,p^{M,ne,lvl}_t \ta
 $$\pi^c_t = (1-\omega_{pc})\big[w^{c}_{nm}\,\Delta pQ^{lvl}_{nm,t} + w^{c}_{nmk}\,\pi^g_t\big] + \omega_{pc}\,\pi^{M,ne}_t + b^{pc}_{ECM}\big(p^{C,*}_{t-1}-p^{C,lvl}_{t-1}\big) + \alpha_{GST}\,\tau^{GST}_{gap,t} + \varepsilon^{pc}_t \tag{9.13}$$
 
 This is a re-specification relative to the earlier draft. Core consumer inflation is now a
-fast-pass-through composite of contemporaneous non-mining-**market** VA inflation
-($w^{c}_{nm}=0.8484$, derived from the Step-1 a_vapq = 0.8575, t = 59.7) and the
-non-market-**public** price $\pi^g$ ($w^{c}_{nmk}=0.1516=1-w^{c}_{nm}$), blended at
-core-HFCE weights, plus the non-energy import leg at $\omega_{pc}$, plus the lagged
+fast-pass-through composite of contemporaneous non-mining-**market** VA inflation and the
+non-market-**public** price $\pi^g$, split between the two by ABS 5209 input–output
+core-HFCE composition shares: $w^{c}_{nm}=0.8484$ on the market VA leg and
+$w^{c}_{nmk}=0.1516=1-w^{c}_{nm}$ on the public leg. (These composition weights sit *inside*
+the domestic basket and are distinct from the total domestic elasticity that the Step-1
+diagnostic regression returns, $a_{vapq}=0.8575$, t = 59.7 — the latter measures the
+combined VA-price loading in the cointegrating level, not the market-vs-public split.) The
+composite is then augmented by the non-energy import leg at $\omega_{pc}$, plus the lagged
 level error-correction, plus a GST-rate-gap pass-through $\alpha_{GST}=0.05$. The earlier
 draft's own-lag $\rho_{pc}\,\pi^c_{t-1}$ and its $\gamma_{oil}\,\Delta\ln pcom$ oil leg are
-**both gone**: $\gamma_{oil}$ is retired (it survives only in the frozen belief Phillips as
-$\gamma_{oil,belief}=0.03$). Following FR-BDF wp1044 §3.6.1, the CPI target uses the
+**both gone**: $\gamma_{oil}$ is retired ($\gamma_{oil}=0$, discarded as insignificant and
+wrong-signed in AU OLS; it survives only in the frozen belief Phillips as
+$\gamma_{oil,belief}=0.0239$). Following FR-BDF wp1044 §3.6.1, the CPI target uses the
 *non-energy* import price. Two estimation results matter: the AU-estimated ECM speed
 $b^{pc}_{ECM}=0.0888$ (t = 9.6) is the second-best-identified coefficient in the block and
-replaces the wp1044 calibration of 0.07; and the free Step-1 import weight comes back at
-0.20, **validating the imposed FR-BDF $\omega_{pc}=0.23$** — the structural source of the
-genuinely low consumer-level pass-through.
+replaces the wp1044 calibration of 0.07; and the imposed import weight $\omega_{pc}=0.2162$
+is now taken from the ABS 5209 input–output tables (direct-plus-indirect import content of
+household final consumption), corroborated by the free Step-1 diagnostic weight of 0.20.
+This structurally low import content is the source of the genuinely low consumer-level FX
+pass-through documented in §9.10.
 
 **Investment deflators.** Business and housing investment deflators error-correct toward
 import-weighted level targets,
@@ -339,10 +377,14 @@ $p^{IH,*}_t=\omega_{pih}\,pQ^{lvl}_{nm}+(1-\omega_{pih})\,p^{M,lvl}$, with impor
 running through the composite $p^{M,lvl}$ rather than a dedicated FX competitor level. The
 business weight $\omega_{pib}=0.678$ (= 1 − import content 0.322) and ECM speed
 $b^{pib}_{ECM}=0.07$ are FR-BDF-calibrated. The housing weight is now **estimated** at
-$\omega_{pih}=0.9626$ (Step-1b convex weight, t = 107) — a substantive correction from the
-earlier draft's FR-BDF 0.17: dwellings are domestically produced, so the housing-investment
-deflator tracks the GDP deflator nearly one-for-one and the block is effectively
-reporting-only (ECM speed 0.0080, t = 1.38).
+$\omega_{pih}=0.9626$ — a substantive correction from the earlier draft's FR-BDF 0.17. The
+value is the convex renormalisation of the Step-1a free cointegrating coefficients
+($a_{vapq}=1.2129$, t = 125.1; $a_m=0.0472$, t = 1.87), i.e.
+$0.9626 = a_{vapq}/(a_{vapq}+a_m)$; the Step-1b directly-constrained estimate was $1.2802$
+(t = 106.9), which falls outside the convex $[0,1]$ interval and is therefore replaced by the
+renormalised weight written back to the model. Dwellings are domestically produced, so the
+housing-investment deflator tracks the GDP deflator nearly one-for-one and the block is
+effectively reporting-only (ECM speed 0.0080, t = 1.38).
 
 **P-G — Government.** The one **mechanical** FR-BDF rule (Eq 92): government output prices
 track public-sector unit labour costs,
@@ -406,28 +448,34 @@ AUD depreciates sharply ($s^{gap}$ +5.262 @Q2), business investment growth contr
 the central bank leans against the inflation. This is the canonical signature: the deflator
 that anchors every other price moves, the currency adjusts, and policy responds. (At 1
 standard deviation the same shock gives $\pi_{au}$ +0.571, $s^{gap}$ +3.670, $\pi_w$ +0.674,
-$\ln Q$ +0.101.)
+$\ln Q$ +0.101.) These cost-push magnitudes are carried from the pre-AENA-wage-switch IRF
+vintage; the qualitative signature is unchanged, but the wage-side numbers in particular are
+pending a full re-pin under the current wage Phillips ($\gamma_w=0$, so the cost-push no
+longer feeds wages through consumer-price indexation).
 
 **Permanent exchange-rate pass-through — the headline pricing result.** Under a permanent
-+1σ depreciation (the random-walk $\varepsilon^{e}_{perm}$, orthogonal to the monetary
-shock; FX normaliser $e^{lvl}$ @Q200 = 0.01000), the long-run pass-through onto each price
-level — level @Q200 divided by the permanent FX move — is:
+$+1\sigma$ depreciation (the random-walk $\varepsilon^{e}_{perm}$, orthogonal to the monetary
+shock; the shock re-levels the nominal FX $e^{lvl}$ @Q200 $=0.99959\approx1\%$, the
+normaliser), the long-run pass-through onto each price level — level @Q200 divided by the
+permanent FX move — is:
 
 **Table 9.1 — Permanent exchange-rate pass-through by price level (@Q200)**
 
 | Price level | @Q40 | @Q200 | pass-through @Q200 |
 |---|---|---|---|
-| Import (non-energy) $p^{M,ne,lvl}$ | +0.00614 | +0.00571 | **0.571** |
-| Energy import $p^{M,e,lvl}$ | +0.00806 | +0.00805 | **0.805** |
-| Export $p^{X,lvl}$ | +0.00663 | +0.00688 | **0.688** |
-| VA price (non-mining) $pQ^{lvl}_{nm}$ | +0.00025 | +0.00025 | **0.025** |
-| Consumer $p^{C,lvl}$ | +0.00148 | +0.00143 | **0.143** |
+| Import (non-energy) $p^{M,ne,lvl}$ | +0.538 | +0.571 | **0.571** |
+| Energy import $p^{M,e,lvl}$ | +0.721 | +0.805 | **0.805** |
+| Export $p^{X,lvl}$ | +0.606 | +0.688 | **0.688** |
+| VA price (non-mining) $pQ^{lvl}_{nm}$ | +0.021 | +0.025 | **0.025** |
+| Consumer $p^{C,lvl}$ | +0.130 | +0.143 | **0.143** |
 
-Source: `permanent_fx_irf_report.txt`. The structure of this asymmetry is the central
+Source: `permanent_fx_irf_report.txt` (price-level responses in percent to a $+1\sigma$,
+$\approx1\%$ permanent FX depreciation, so the level @Q200 equals the pass-through column;
+$e^{lvl}$ is now percent-class after the 2026-07-03 units fix). The structure of this asymmetry is the central
 pricing finding. **Border ERPT is fast and near-complete** (import 0.571, energy 0.805,
 export 0.688): at-the-dock prices track the FX-bearing competitor levels almost fully.
-Pass-through is genuinely low **only at the consumer level** (0.143, through the
-$\omega_{pc}=0.23$ import weight in $\pi^c$ that AU data validated) and on **domestic value
+Pass-through is genuinely low **only at the consumer level** (0.143, through the low
+$\omega_{pc}=0.2162$ import weight in $\pi^c$) and on **domestic value
 added** (0.025, through the very slow real-RER ECM speed $\theta_{rer}=0.0067$). The earlier
 "FX→CPI $\approx$ 0" diagnosis was therefore a *downstream-of-the-border* phenomenon: the border
 pass-through was always near-complete; what is low is the domestic-content share that
@@ -443,10 +491,15 @@ the reverting gap change $(s^{gap}_t-s^{gap}_{t-1})$ and the permanent shocks ar
 every price level reverts to $\approx0$ @Q200 and long-run monetary neutrality holds (the
 monetary IRF gives $\pi^Q$ −0.246 ann.pp @Q4 and CPI −0.047 %/q, both reverting). The
 permanent-ToT shock $\varepsilon^{tot}_{perm}$ closes the loop on the Dutch-disease story:
-it is real-neutral on the GDP *level* (@Q200 $\ln Q\approx0$) but produces a **permanent
-real-exchange-rate trend** ($s^{gap}$ @Q200 = +0.0725, a permanent appreciation via $\bar
-s$) — the resource boom shows up as a durable relative-price/RER shift, not a permanent
-output loss. The pass-through is permanent under permanent shocks and transitory under
+it is real-neutral on the GDP *level* and output gap (@Q200 $\ln Q\approx0$,
+$\hat y_{au}\to0$) but produces a **permanent real-exchange-rate appreciation** carried by
+the *trend* $\bar s$, not the stationary gap. A unit permanent commodity-price innovation
+(REGIME=0) leaves $\bar s\to-0.107$ permanently (a real appreciation, $\bar s<0$) and
+re-levels the nominal FX $e^{lvl}\to-0.0925$ consistently, while the stationary $s^{gap}$
+stays bounded (it settles at $\approx+0.014$, a small NFA-composition offset, and does *not*
+inherit the permanent shift). The resource boom therefore shows up as a durable
+relative-price/RER trend, not a permanent output loss. The pass-through is permanent under
+permanent shocks and transitory under
 transitory shocks: the FR-BDF level-cointegration deflator system mapped onto a gap model
 that preserves both the production VAR's bounded backward transition
 ($\max|\mathrm{eig}(T)|=1.0$) and long-run neutrality.
@@ -459,15 +512,17 @@ CPI target uses the non-energy import price (wp1044 §3.6.1); the government def
 mechanical public-services-as-wage-cost rule (Eq 92). The AU innovation is mapping FR-BDF's
 *level* cointegration onto a pure gap model via the off-manifold random-walk price levels
 (§9.5). ECB-MC (wp3119) carries comparable two-step ECM deflators; AU-PAC's $\pi^{Q,dom}$
-ex-mining concept and the explicit five-leg CPI aggregator are AU-specific, as is the
-permanent Dutch-disease RER trend $\bar s$. PEER-A runs ECM-everywhere deflators with
+ex-mining concept and the explicit four-leg CPI aggregator (food, energy, convex rent, and
+core) are AU-specific, as is the permanent Dutch-disease RER trend $\bar s$. PEER-A runs ECM-everywhere deflators with
 adaptive expectations ($\approx$ the AU-PAC VAR regime); the energy/non-energy import split and the
 rent→CPI structuralisation are AU adaptations to the ABS basket.
 
 The candid limitations, stated once: (i) the Step-1 cointegrating EG-ADF statistics are
 borderline throughout ($-1.5$ to $-2.8$ vs $-3.4$), so the long-run weights ($\beta^{pm}_0$,
-$\omega_{pc}$, the P-F level weight $a$, $\alpha_{pg}$) are FR-BDF-shaped and only the ECM
-speeds and SR pass-throughs are load-bearing AU estimates; (ii) the export-ECM speed is
+the P-F level weight $a$, $\alpha_{pg}$) are FR-BDF-shaped and only the ECM speeds and SR
+pass-throughs are load-bearing AU estimates (the consumer import weight $\omega_{pc}=0.2162$
+is the one long-run weight taken instead from the ABS 5209 input–output tables, corroborated
+by the free Step-1 value); (ii) the export-ECM speed is
 itself borderline (t = −1.53), retained under the OLS-over-calibration convention; (iii) the
 energy-import block is fully calibrated for want of a clean AU energy-import-price split;
 (iv) the VA-price activity slope $b^{pQ}_2$ is wrong-signed and insignificant, with the

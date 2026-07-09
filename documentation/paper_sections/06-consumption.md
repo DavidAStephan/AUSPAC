@@ -28,15 +28,20 @@ cycle gap, net of the own-production-G slice), the user-cost real-rate pair, the
 disposable-income ratio and the PAYG tax wedge, **plus the new wealth and income-source
 legs**:
 
-$$\hat c_t = \rho^{c}_{aux}\hat c_{t-1} + a_{c,y}\big(\ln Q^{N}_{cyc,t-1}-\ln Q^{N}_{g,t-1}\big) + a_{c,i}\tfrac{\tilde\imath_{t-1}}{100} + a_{c,\pi}\tfrac{\tilde\pi^{au}_{t-1}}{100} + a_{c,u}\tilde u_{t-1} + a_{c,yh}\widehat{yh}_{t-1} + a_{c,PAYG}\tau^{PAYG}_{gap,t-1} \tag{6.1}$$
+$$\hat c_t = \rho^{c}_{aux}\hat c_{t-1} + a_{c,y}\big(\ln Q^{N}_{cyc,t-1}-\ln Q^{N}_{g,t-1}-\phi_{fo}w^{QN}_{m}\ln Q^{N}_{m,cyc,t-1}\big) + a_{c,i}\tfrac{\tilde\imath_{t-1}}{100} + a_{c,\pi}\tfrac{\tilde\pi^{au}_{t-1}}{100} + a_{c,u}\tilde u_{t-1} + a_{c,yh}\widehat{yh}_{t-1} + a_{c,PAYG}\tau^{PAYG}_{gap,t-1} \tag{6.1}$$
 $$\qquad + \underbrace{a_{c,w}\,wealth^{gap}_{t-1} + \beta_{cl}\widehat{wt}^{H}_{t-1} + \beta_{ct}\widehat{tr}^{H}_{t-1} + \beta_{cp}\widehat{prop}^{H}_{t-1}}_{\text{ECB-MC OCOR wealth + income legs}} + \varepsilon^{var\_c}_t.$$
 
 Here $\tilde\imath$ and $\tilde\pi^{au}$ are the policy-rate and inflation gaps (in percent,
 deflated to fractions by $/100$); they enter as the user-cost real-rate pair
-$a_{c,i}=-a_{c,\pi}=-0.48$. The income base $\ln Q^{N}_{cyc}-\ln Q^{N}_{g}$ is the aggregate
-potential-output cycle gap of the five-way GVA partition net of the own-production
-government slice (a balanced-budget stand-in); $\widehat{yh}$ is the disposable-income ratio
-gap of §6.3; $wealth^{gap}$ the composite net-worth gap of §6.5; and
+$a_{c,i}=-a_{c,\pi}=-0.48$. The income base is the aggregate potential-output cycle gap of the
+five-way GVA partition, net of two slices: the own-production government slice
+$\ln Q^{N}_{g}$ (a balanced-budget stand-in) and the **foreign-owned mining slice**
+$\phi_{fo}w^{QN}_{m}\ln Q^{N}_{m,cyc}$, with $\phi_{fo}=0.70$ the foreign-ownership share of
+mining equity and $w^{QN}_{m}=0.118$ mining's GVA weight. The mining netting is a GDP$\ne$GNI
+correction: a mining cycle that accrues to foreign owners is not domestic permanent income, so
+it is stripped from the consumption anchor (the same foreign-ownership mute that makes the
+terms-of-trade channel of §6.6 tiny). $\widehat{yh}$ is the disposable-income ratio gap of
+§6.3; $wealth^{gap}$ the composite net-worth gap of §6.5; and
 $\widehat{wt}^{H},\widehat{tr}^{H},\widehat{prop}^{H}$ the labour/transfer/property income
 gaps of §6.4.
 
@@ -137,7 +142,7 @@ trend-component PAC on the I(1) target is architecturally blocked; see §3).
 | $R^2$ (AU L2 iterative OLS, N=103) | 0.819 | 0.95 | — | — |
 
 Three findings stand out. First, **$b^c_0$ is the closest-to-France ECM speed of any AU
-block** (0.18 deployed; 0.23 in the standalone L2 OLS layer, against FR-BDF's 0.29) — the one
+block** (0.20 deployed; 0.23 in the standalone L2 OLS layer, against FR-BDF's 0.29) — the one
 block where AU's adjustment speed is *not* several times faster than France's, which validates
 the wp1044 PAC framework for consumption specifically. Second, the hand-to-mouth impact terms
 are **not identified** on AU data ($b^c_3$: raw 0.0098, t = 0.13; the standalone $b_2$ HtM
@@ -231,7 +236,8 @@ and the financial-wealth *stock* gap is its revalued lag plus the saving inflow,
 
 $$fwstock^{gap}_t = \rho_{fw}fwstock^{gap}_{t-1} + \alpha_{fw,y}\hat y^{au}_{t-1} + \alpha_{fw,i}\tfrac{\tilde\imath_{t-1}}{100} + \omega_{sav}\,s^{H}_{gap,t-1} + \varepsilon^{fw}_t. \tag{6.10}$$
 
-The financial-wealth stock dynamics are **estimated** on ABS 5232: persistence
+The financial-wealth stock dynamics are **estimated** on the ABS 5232 household financial-asset
+stock (series A83722657A, HP(1600) real gap; `estimate_fin_wealth_layerB`, Reg 2): persistence
 $\rho_{fw}=0.802$ (t = 13.7) and the rate loading $\alpha_{fw,i}=-0.675$ (t $=-2.56$,
 significant) — financial wealth *falls* with the policy rate via equity/bond revaluation,
 which is the **wealth channel of monetary policy**. The saving inflow $\omega_{sav}=0.10$ is
@@ -250,8 +256,8 @@ tightening — wrong sign, plus a slow tail that broke HYBRID reversion).
 | $\kappa_{debt}$ | **0.3** | mortgage-debt subtraction (NET equity) | C ($\approx$30% of housing) |
 | $\kappa_{fw}$ | 0.50 | financial weight (FWN) | C |
 | $\kappa_{nfa}$ | 0.00 | external NFA weight (OFF) | data-rejected, reversion-unsafe |
-| $\rho_{fw}$ | 0.802 (t = 13.7) | fin-wealth persistence | E (ABS 5232) |
-| $\alpha_{fw,i}$ | $-0.675$ (t $=-2.56$) | wealth falls with rates | E (sig) |
+| $\rho_{fw}$ | 0.802 (t = 13.7) | fin-wealth persistence | E (ABS 5232 A83722657A; `estimate_fin_wealth_layerB` Reg 2) |
+| $\alpha_{fw,i}$ | $-0.675$ (t $=-2.56$) | wealth falls with rates | E (sig; same Reg 2) |
 | $\alpha_{fw,y}$ | 0.10 | procyclical fin-wealth | C |
 | $\omega_{sav}$ | 0.10 | saving inflow into stock | C (small) |
 | $w^{sav}_{L}/w^{sav}_{T}/w^{sav}_{P}$ | 0.899 / 0.152 / 0.129 | GDI income shares | C (ABS 5206) |
@@ -260,9 +266,10 @@ tightening — wrong sign, plus a slow tail that broke HYBRID reversion).
 A name-collision caveat is documented in the methodology-evolution appendix: the symbol
 `kappa_debt` was historically assigned both the housing net-equity weight (0.3, eq. 6.8) and
 the fiscal debt-stabilising transfer-rule speed (0.05), with Dynare's last-wins rule silently
-forcing both to 0.3. The 2026-06-28 fix renames the fiscal speed `kappa_debt_fiscal=0.05`
-(this is the +1 parameter that takes the count to 632); because the fiscal block is
-report-only, all headline IRFs are bit-identical across the fix.
+forcing both to 0.3. The fix renames the fiscal speed `kappa_debt_fiscal=0.05`, restoring the
+distinct debt-stabilising leg; because the fiscal block is report-only, all headline IRFs are
+bit-identical across the fix. (The current model carries 405 endogenous variables, 92
+structural shocks and 668 parameters.)
 
 ### 6.6 The terms-of-trade income channel: live, but tiny
 
@@ -287,33 +294,40 @@ estimate is a small positive $\alpha_{prop,com}$, not a calibrated-up $\lambda_{
 
 The block's signature is the **house-price$\to$wealth$\to$consumption$\to$output** arc, the
 load-bearing reason consumption now carries a long-run wealth channel. Figure 6.1 traces a
-one-standard-deviation house-price shock ($\varepsilon^{ph}$, 1 s.d. $=0.0162$, production VAR):
-the house-price gap jumps to $+2.156\%$ @Q2, lifting the composite wealth gap to
-$+0.660\%$ @Q6 and property income to $+1.118\%$; consumption rises $\ln C\;+0.219\%$ @Q9 and
-the output level $\ln Q\;+0.071\%$ @Q4, all reverting (housing investment also lifts,
-$\Delta\ln i^H\;+1.026\%$). This is the documented $+0.67\%\to+0.18\%\to+0.06\%$ signature
-through to GDP. A pure financial-wealth shock ($\varepsilon^{fw}$, 1 s.d. $=0.02$) is smaller:
-$wealth^{gap}\;+0.271\%$, $\ln C\;+0.036\%$, $\ln Q\;+0.007\%$. By contrast, the new net-equity
-construction means a leverage shock *subtracts* from wealth: a $+0.5$ s.d. debt shock pulls the
-wealth gap to $-3.03\%$ and consumption to $-0.357\%$, and a $+1$pp stamp duty (capitalising
-into house prices) gives house $-1.72\%$, wealth $-0.74\%$ and $\ln C\;-0.407\%$ @Q24 (the
-housing-transaction block, §8).
+one-standard-deviation house-price shock ($\varepsilon^{ph}$, 1 s.d. $=0.0162$; VAR, REGIME=0,
+production): the house-price gap jumps to $+2.16\%$ @Q2, lifting the composite wealth gap to
+$+0.659\%$ @Q6 and property income to $+1.12\%$ @Q5; consumption rises $\ln C\;+0.208\%$
+@Q9 and the output level $\ln Q\;+0.0713\%$ @Q4, all reverting (housing investment also lifts).
+This is the documented $+0.659\%\to+0.208\%\to+0.071\%$ signature (house-price gap $\to$ wealth
+gap $\to$ output) through to GDP. A pure financial-wealth shock ($\varepsilon^{fw}$, 1 s.d.
+$=0.02$) is smaller: $wealth^{gap}\;+0.271\%$ @Q7, $\ln C\;+0.0355\%$ @Q19, $\ln Q\;+0.00739\%$
+@Q12. By contrast, the new net-equity construction means a leverage shock *subtracts* from
+wealth: a 1 s.d. debt shock ($\varepsilon^{d2y}$, 1 s.d. $=0.5$) pulls the wealth gap to
+$-3.03\%$ @Q6 and consumption to $\ln C\;-0.351\%$ @Q17, and a $+1$pp stamp duty (capitalising
+into house prices) gives house $-1.72\%$ @Q8, wealth $-0.736\%$ @Q15 and $\ln C\;-0.372\%$ @Q24
+(the housing-transaction block, §8).
 
-*Figure 6.1. The house-price $\to$ wealth $\to$ consumption $\to$ output arc. A one-standard-deviation house-price shock lifts the composite (net-equity) wealth gap by $+0.66\%$ and property income, raising consumption ($\ln C\ +0.22\%$) and output ($\ln Q\ +0.071\%$), all reverting to the gap manifold (impulse responses in §17).*
+*Figure 6.1. The house-price $\to$ wealth $\to$ consumption $\to$ output arc. A one-standard-deviation house-price shock lifts the composite (net-equity) wealth gap by $+0.659\%$ and property income, raising consumption ($\ln C\ +0.208\%$) and output ($\ln Q\ +0.0713\%$), all reverting to the gap manifold (impulse responses in §17).*
 
-*Figure 6.1: The wealth$\to$consumption arc under a house-price shock (production VAR). Peaks
-from the ground-truth manifest §E: $ph^{gap}\,+2.156\%$, $wealth^{gap}\,+0.660\%$,
-$prop^{H}\,+1.118\%$, $\ln C\,+0.219\%$, $\ln Q\,+0.071\%$.*
+*Figure 6.1: The wealth$\to$consumption arc under a house-price shock (VAR, REGIME=0,
+production). Peaks: $wealth^{gap}\,+0.659\%$ @Q6, $\ln C\,+0.208\%$ @Q9, $\ln Q\,+0.0713\%$ @Q4;
+the finer $ph^{gap}\,+2.16\%$ @Q2 and $prop^{H}\,+1.12\%$ @Q5 sub-peaks are the current
+production-VAR values from the supplementary re-pin gate.*
 
 The arc also runs in reverse under monetary policy and supplies part of the block's
-contribution to transmission. A 100bp tightening (production VAR) moves house prices
-$ph^{gap}\;-1.224\%$ @Q7, the wealth gap $-0.859\%$ @Q18 and property income $-0.889\%$ @Q11,
-with consumption growth troughing at $\Delta\ln c\;-0.233\%$/q @Q2 — the wealth channel of
-monetary policy operating through both the equity revaluation ($\alpha_{fw,i}<0$) and the
-house-price$\to$net-equity$\to$OCOR route, contributing to the headline output-gap trough of
-$-0.352\%$ @Q7. The commodity-boom signature is, by design, muted on the household side: a 10%
-commodity boom lifts property income only $+0.409\%$ and the wealth gap $+0.082\%$ (the tiny
-$\alpha_{prop,com}$ ToT$\to$property$\to$consumption route of §6.6), even as it drives a large
-$\ln Q\;+0.449\%$ @Q40 through the supply/investment side. The contrast — a strong house-price
-channel and a weak commodity channel — is the empirical fingerprint of the AU household
-balance sheet: housing-wealth-rich and resource-windfall-poor.
+contribution to transmission. A 100bp tightening (VAR, REGIME=0, production; shock $=0.25$ %/q
+$\times 4$) moves house prices $ph^{gap}\;-1.25\%$ @Q7, the wealth gap $-0.809\%$ @Q15 and
+property income $-0.864\%$ @Q10, with consumption growth troughing at
+$\Delta\ln c\;-0.188\%$/q @Q2 — the wealth channel of monetary policy operating through both the
+equity revaluation ($\alpha_{fw,i}<0$) and the house-price$\to$net-equity$\to$OCOR route,
+contributing to the headline output-gap trough of $\hat y^{au}\;-0.339\%$ @Q7
+($\ln Q\;-0.367\%$ @Q8). The commodity-boom signature is, by design, muted on the household
+side: a 10% commodity boom (shock $=10$) lifts property income only $+0.359\%$ @Q36 and the
+wealth gap $+0.197\%$ @Q36 (the tiny $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route
+of §6.6) and turns consumption growth slightly negative ($\Delta\ln c\;-0.0413\%$/q @Q13, the
+real-rate/exchange-rate drag dominating the small windfall), even as it drives a large
+$\ln Q\;+0.595\%$ @Q40 through the supply/investment side. The contrast — a strong house-price
+channel and a weak commodity channel — is the empirical fingerprint of the AU household balance
+sheet: housing-wealth-rich and resource-windfall-poor. (All IRF peaks in this paragraph are
+current production-VAR values from the supplementary re-pin gate; the shock sizes are the
+0.25 %/q ($\times 4$ = 100bp annualised) policy impulse and the 10% commodity impulse.)

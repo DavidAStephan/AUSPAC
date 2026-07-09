@@ -27,7 +27,10 @@ housing-**land** leg that grows with effective labour supply,
 
 $$\ln QN^{dw}_t = \kappa_{qh}\,\ln K^{dw}_{t-1} + (1-\kappa_{qh})\,\big(\ln pot\_trend_t + \ln Leff^{cyc}_t\big) + \kappa_{qh}\,g_y \tag{7.1}$$
 
-with the capital elasticity $\kappa_{qh}=0.95$ **estimated** (growth specification 0.950, $t=6.7$,
+where $\ln pot\_trend_t$ is the shared balanced-growth-path trend intercept (the common $g_y$ drift
+carried as a level, $\ln pot\_trend_t=\ln pot\_trend_{t-1}+g_y$; defined once for all sector production
+functions in §4, eq. 4.22), and $\ln Leff^{cyc}_t$ is effective labour supply (below). With
+the capital elasticity $\kappa_{qh}=0.95$ **estimated** (growth specification 0.950, $t=6.7$,
 $R^2=0.578$; the levels specification 0.895, $t=16.1$; `results_dwelling_supply.txt`) — close enough to
 unity to validate the PEER-A $cre=\xi_{cre}\,k_{dw}$ form. The $(1-\kappa_{qh})\ln Leff^{cyc}$ land leg
 follows PEER-B's land-efficiency architecture ($Leff^{cyc}$ = population × participation × hours ×
@@ -44,8 +47,10 @@ demand side of that loop is the dwellings-per-capita pressure gap,
 
 $$hd^{gap}_t = \rho_{hd}\,hd^{gap}_{t-1} + (\Delta\ln\overline{pop}_t - \Delta k^{dw}_t), \tag{7.3}$$
 
-a mean-reverting ($\approx$ inverse-vacancy) state in which population growth outrunning the dwelling stock
-raises pressure; it feeds house prices through $\alpha_{ph,hd}$ (§7.2). The model-form regression of
+a mean-reverting state ($\approx$ the inverse of the *dwelling* vacancy rate — distinct from the
+labour-market vacancy $v^{gap}$ of the labour-supply chapter's Beveridge block) in which population
+growth outrunning the dwelling stock raises pressure; it feeds house prices through $\alpha_{ph,hd}$
+(§7.2). The model-form regression of
 (7.3) is mechanically near-unit-root (it cannot separate trend reversion from the flow), so the
 persistence is written back at the plain AR(1) value $\rho_{hd}=0.714$ — the total observed reversion,
 and stability-conservative. Finally, dwelling-services (rent) inflation is cost-plus pass-through of
@@ -83,13 +88,14 @@ with the gap accumulating as a random walk, $ph^{gap}_t = ph^{gap}_{t-1} + \Delt
 candidate forcing legs only the **price** leg survives joint estimation: the rents leg came back
 wrong-signed ($t=-0.27$ — HFCE rents are roughly two-thirds imputed owner-occupier, which smooths the
 vacancy signal away) and the utilisation leg wrong-signed ($t=-5.4$ — occupancy is near-full, so a
-shortage cannot raise measured rent *volumes*). Vacancy pressure therefore operates through prices →
-construction ($b^{ih}_{ph}$, §7.3) → stock, the single negative-feedback loop. The output-gap forcing
+shortage cannot raise measured rent *volumes*). Dwelling-vacancy pressure therefore operates through
+prices → construction ($b^{ih}_{ph}$, §7.3) → stock, the single negative-feedback loop. The output-gap forcing
 $\alpha_{ph,y}=0$ is a standing **imposed** Blanchard–Kahn exception (it closes a
 $ph^{gap}\!\to\!ih\!\to\!\hat y\!\to\!\Delta\ln P^H$ loop); the explicit $/100$ on the rate forcing is the
-dimensional seam fix (the rate gap is percent-class, $\Delta\ln P^H$ fraction-class), so prices now
-trough $\approx-0.6\%$ per 100bp rather than the absurd magnitudes that the missing $/100$ once
-produced. The EC *speed* $\lambda_{ph}$ is significant ($t=-4.29$): prices do mean-revert to the
+dimensional seam fix (the rate gap is percent-class, $\Delta\ln P^H$ fraction-class), so the rate leg
+now contributes a sane sub-percent house-price response per 100bp rather than the absurd magnitudes that
+the missing $/100$ once produced (the full general-equilibrium $ph^{gap}$ trough, accumulating through
+the random-walk gap and the wealth/DSR feedbacks, is −1.25% @Q7; see §7.6). The EC *speed* $\lambda_{ph}$ is significant ($t=-4.29$): prices do mean-revert to the
 fundamental trend, even where the Engle–Granger long-run income/rate loadings were not separately
 identified on the 113-quarter sample.
 
@@ -97,7 +103,9 @@ The reverting target capitalises two slow forces:
 
 $$ph^{eq}_t = \beta_{phy}\big(\widehat{wt}^H+\widehat{tr}^H+\widehat{prop}^H\big)_{t-1} + \beta_{phuc}\,uc^h_{gap,t-1} + \beta_{rent,ph}\,p^{Qdw}_{t-1} - \theta_{uc}\,uc^{trend}_{t-1} - \theta_{stamp}\,\tau^{stamp}_{gap,t-1}. \tag{7.6}$$
 
-The cyclical income and user-cost legs and rent capitalisation are **retired** ($\beta_{phy}=\beta_{phuc}=\beta_{rent,ph}=0$; not AU-identified / BK-unsafe). Two levels loadings are live: the
+Here the three income terms are the household real-income gaps that also drive consumption:
+$\widehat{wt}^H$ (wage income), $\widehat{tr}^H$ (transfer income), and $\widehat{prop}^H$ (property
+income). The cyclical income and user-cost legs and rent capitalisation are **retired** ($\beta_{phy}=\beta_{phuc}=\beta_{rent,ph}=0$; not AU-identified / BK-unsafe). Two levels loadings are live: the
 slow real-user-cost trend ($-\theta_{uc}\,uc^{trend}$ — a falling trend real rate raises the price-rent
 ratio), and the **stamp-duty capitalisation** $-\theta_{stamp}\,\tau^{stamp}_{gap}$, an
 ECB user-cost-of-ownership route by which a higher transaction tax lowers the equilibrium price. The
@@ -169,8 +177,8 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 | ECM speed | $b^{ih}_0$ | 0.2974 | 3.88 | 70 | estimated (SA-data; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
 | $\Delta\ln I^H$ lag | $b^{ih}_1$ | 0.0609 | 0.49 | 70 | estimated (insig.; re-transcribed 2026-07-03) | `results_housing_inv.txt` |
 | $\Delta\ln I^H$ lag-2 | $b^{ih}_2$ | 0 | — | — | imposed-0 (not identified) | spec |
-| Output-gap accelerator | $b^{ih}_3$ | 0.2179 | 0.70 | 70 | estimated (insig.) | `results_housing_inv.txt` |
-| Tobin-Q price-to-cost | $b^{ih}_{ph}$ | 0.0778 | 0.62 | 113 | estimated (joint w/ $c_{eg}$) | `results_housing_tobinq.txt` |
+| Output-gap accelerator | $b^{ih}_3$ | 0.2179 | [GT?] | 70 | imposed (right-signed; near the OLS $\beta_2$) | `au_pac.mod` (b3_ih); est. $\beta_2$ 0.6066/$t$ 1.21, `results_housing_inv.txt` |
+| Tobin-Q price-to-cost | $b^{ih}_{ph}$ | 0.0778 | 0.62 | 113 | estimated (joint w/ $c_{eg}$) | `results_housing_capgains.txt` |
 | Adaptive capital gains | $c_{eg}$ | 0.5481 | 2.53 | 113 | estimated | `results_housing_capgains.txt` |
 | Population pass-through | $\kappa_{ih,pop}$ | 1.0 | — | — | imposed-theory (unit) | spec |
 | Growth-neutral PAC gain | $\kappa_{pac,ih}$ | $\approx$0.179 | — | — | derived | spec |
@@ -178,8 +186,12 @@ pass-through** $\kappa_{ih,pop}\,\Delta\ln\overline{pop}$, the demand-side count
 Table 7.3: Housing-investment target and short-run PAC coefficients.
 
 The 2026-06-22 re-estimation onto seasonally adjusted ABS dwelling-investment volumes lowered the ECM
-speed from $b^{ih}_0=0.60$ to **0.2974** (0.3165 pre the 2026-07-03 re-transcription) and re-signed the accelerator from $-0.07$ to $+0.22$ (still
-insignificant). The faster-ECM pattern relative to wp1044 ($b^{ih}_0=0.12$) is common across AU blocks;
+speed from $b^{ih}_0=0.60$ to **0.2974** ($t=3.88$; 0.3165 pre the 2026-07-03 re-transcription) and
+re-signed the contemporaneous output-gap accelerator from the old draft's $-0.07$ to right-signed and
+positive: the free OLS coefficient on the $\Delta y-\tilde y$ regressor is $\beta_2=0.6066$ ($t=1.21$,
+insignificant, $N=70$; `results_housing_inv.txt`), and the live model carries the more
+conservative imposed $b^{ih}_3=0.2179$ (right-signed, still small). The faster-ECM pattern relative to
+wp1044 ($b^{ih}_0=0.12$) is common across AU blocks;
 the AU OLS values are written back verbatim under the model's OLS-over-calibration rule, safely here
 because the housing E-SAT belief-vector is invariant to the $b^{ih}_0/b^{ih}_1$ change so the projection
 stays self-consistent and Blanchard–Kahn holds. The previous draft's Table reporting
@@ -206,7 +218,7 @@ bit-identical for the gap manifold.
 ### 7.4 Stamp duty, ownership-transfer costs, and housing turnover
 
 Stamp duty is a pure exogenous **policy lever** with no automatic-stabiliser term (unlike the
-GST/PAYG/CIT instruments of §15),
+GST/PAYG/CIT instruments of §14),
 
 $$\tau^{stamp}_{gap,t}=\rho_{\tau stamp}\,\tau^{stamp}_{gap,t-1}+\varepsilon^{stamp}_t,\qquad \rho_{\tau stamp}=0.95. \tag{7.12}$$
 
@@ -225,7 +237,14 @@ rate (affordability). Turnover is the SINGLE driver of both new mortgage lending
 ownership-transfer costs, so a stamp-duty rise produces one coherent contraction in {transactions, new
 debt, OTC}. The turnover loadings are all **calibrated** — there is no AU housing-transactions series in
 the repository (the estimation script flags ABS 5601 "Lending Indicators" as the data gap), and
-$a_{to,stamp}=1.5$ rests on a Treasury micro-elasticity rather than a time series.
+$a_{to,stamp}=1.5$ rests on a stamp-duty lock-in elasticity rather than a time series.[^stampcal]
+
+[^stampcal]: The lock-in loading $a_{to,stamp}=1.5$ is a conservative calibration anchor, set to a
+    Treasury-style stamp-duty transactions elasticity, not read from a fitted regression: the model
+    lacks the state stamp-duty collections and property-transfer volumes (ABS 5601 new-loan
+    commitments / CoreLogic turnover) needed to estimate it, which the turnover/leverage estimation
+    scripts flag explicitly as the outstanding data gap. It is therefore reported as calibrated and
+    treated in §7.7 as one of the least-anchored parameters of the block.
 
 | Coef. | Symbol | Value | Status | Source |
 |---|---|---|---|---|
@@ -296,51 +315,61 @@ $a_{c,w}=0.05$ (effective long-run $\approx$ 0.12; weakly identified, RBA wealth
 Table 7.5: Credit/transaction block and net-wealth composite.
 
 **The mortgage rate** that closes the cash-flow chain is re-anchored on the cash rate rather than the
-long rate: $i^{LH}_t=\rho_{LH}\,i^{LH}_{t-1}+(1-\rho_{LH})\big(\omega_{LH}\,i^{au}_t+(1-\omega_{LH})\,i^{10Y}_t+spread_{LH}\big)+\varepsilon^{LH}_t$, with the cash-rate
-share $\omega_{LH}\approx0.88$ ($t=3.21$, against the 10-year leg's $t=0.50$), $\rho_{LH}\approx0.80$,
-and a spread of about 2.7% annual, all estimated. Australian mortgages are predominantly variable-rate
-and reprice off the cash rate; the earlier 10-year-only anchor left the cash-flow channel structurally
-broken (a 100bp tightening moved $i^{LH}$ by $\approx$ 0.001), whereas the re-anchored estimate moves it by
-about +0.15 — the first link of the DSR chain.
+long rate. It smooths toward a blended anchor of the cash rate $i^{au}$ and the 10-year rate $i^{10Y}$,
+plus a fixed margin,
+
+$$i^{LH}_t=\rho_{LH}\,i^{LH}_{t-1}+(1-\rho_{LH})\big(\omega_{LH}\,i^{au}_t+(1-\omega_{LH})\,i^{10Y}_t+spread_{LH}\big)+\varepsilon^{LH}_t, \tag{7.17}$$
+
+with the cash-rate share $\omega_{LH}=0.883$ ($t=3.21$, against the 10-year leg's $t=0.50$),
+smoothing $\rho_{LH}=0.800$ ($t=20.65$), and a margin $spread_{LH}=0.685$ %/q ($\approx2.7\%$ annual),
+all **estimated** ($R^2=0.949$, $N=127$; `results_mortgage_anchor.txt`). Australian mortgages are
+predominantly variable-rate and reprice off the cash rate; the earlier 10-year-only anchor left the
+cash-flow channel structurally broken (a 100bp tightening moved $i^{LH}$ by $\approx0.001$), whereas the
+re-anchored estimate moves it by about $+0.15$ — the first link of the DSR chain.
 
 > **Provenance note ($\kappa_{debt}$ collision).** The net-equity weight reuses the name
-> $\kappa_{debt}$ that the fiscal debt-stabilising transfer rule (§15) also carried. Both were assigned,
+> $\kappa_{debt}$ that the fiscal debt-stabilising transfer rule (§14) also carried. Both were assigned,
 > and the later assignment silently won, so the live value was **0.3 for both** the wealth composite and
-> the (report-only) fiscal transfer rule — the old §4.11.1 statement of 0.05 is stale. The 2026-06-28
-> re-pin resolved this by renaming the fiscal speed $\kappa_{debt,fiscal}=0.05$ (parameter count
-> 631→632); because the fiscal block is report-only, all headline IRFs are bit-identical. The housing
+> the (report-only) fiscal transfer rule — the earlier statement of 0.05 is stale. The 2026-06-28
+> re-pin resolved this by renaming the fiscal speed $\kappa_{debt,fiscal}=0.05$ (a distinct parameter,
+> adding one to the parameter count); because the fiscal block is report-only, all headline IRFs are
+> bit-identical. The housing
 > net-equity weight remains $\kappa_{debt}=0.3$.
 
 ### 7.6 Signature dynamics
 
 The block's load-bearing live arc is house price → net wealth → consumption → GDP, with the credit
-sub-block carrying the policy levers. All figures below are production-VAR (REGIME=0) peaks from the
-ground-truth manifest.
+sub-block carrying the policy levers. All figures below are peaks (over Q1–Q40) from the production-VAR
+regime — VAR (REGIME=0), the backward-looking production configuration — as re-pinned in the
+supplementary IRF batch (`repin_supp_report.txt`); quantities and gaps are in percent (×100), rates in
+%/q, and each shock's size is stated with it.
 
-**House-price shock** (1 s.d. $\varepsilon^{ph}=0.0162$): $ph^{gap}$ +2.156% @Q2 → $wealth^{gap}$
-+0.660% @Q6 → $\ln C$ +0.219% @Q9 → $\ln Q$ +0.071% @Q4, with housing investment $\Delta\ln i^H$ +1.026%.
-This is the documented +0.67% → +0.18% → +0.06% wealth-effect signature: a sizeable price gap, a modest
-net-wealth response (damped by smoothing and the debt subtraction), and a small but coherent GDP gain
-through the consumption MPC.
+**House-price shock** (1 s.d. $\varepsilon^{ph}=0.01624$): $ph^{gap}$ +2.16% @Q2 → $wealth^{gap}$
++0.659% @Q6 → $\ln C$ +0.208% @Q9 → $\ln Q$ +0.0713% @Q4, with housing investment growth
+$\Delta\ln i^H$ +1.03% @Q2. This is the +0.659% → +0.208% → +0.0713% (net wealth → consumption → GDP)
+wealth-effect signature: a sizeable price gap, a modest net-wealth response (damped by smoothing and the
+debt subtraction), and a small but coherent GDP gain through the consumption MPC.
 
-**+1pp stamp duty** (target $\varepsilon^{stamp}=0.01$): $ph^{gap}$ **−1.721% @Q8**, $wealth^{gap}$
-−0.739%, $\ln C$ **−0.407% @Q24**, turnover $to^{gap}$ −4.694%, leverage $d2y^{gap}$ −1.331%, $\ln I^H$
-−0.778%, $\Delta\ln i^H$ −0.271%. The capitalisation route (7.6) lowers the price target by about 1.7%,
-which feeds net wealth and then consumption; the lock-in route (7.13) drives the larger transaction and
-new-lending contractions. This is the headline policy signature: **+1pp duty → house −1.7%, C −0.41%**.
+**+1pp stamp duty** (target $\varepsilon^{stamp}=0.01$): $ph^{gap}$ **−1.72% @Q8**, $wealth^{gap}$
+−0.736% @Q15, $\ln C$ **−0.372% @Q24**, turnover $to^{gap}$ −4.69% @Q8, leverage $d2y^{gap}$
+−1.33% @Q11, $\ln I^H$ −0.797% @Q7, $\Delta\ln i^H$ −0.273% @Q5. The capitalisation route (7.6) lowers
+the price target by about 1.7%, which feeds net wealth and then consumption; the lock-in route (7.13)
+drives the larger transaction and new-lending contractions. This is the headline policy signature:
+**+1pp duty → house −1.7%, C −0.37%**.
 
-**Financial-wealth shock** (1 s.d. $\varepsilon^{fw}=0.02$): $wealth^{gap}$ +0.271%, $\ln C$ +0.036%,
-$\ln Q$ +0.007% — small, the financial leg carrying half the housing weight. **Leverage shock**
-(1 s.d. $\varepsilon^{d2y}=0.5$): $wealth^{gap}$ −3.03% (the net-equity channel), $\ln C$ −0.357%,
-$\ln Q$ −0.078%. **Turnover shock** (1 s.d. $\varepsilon^{to}=0.5$): $wealth^{gap}$ −0.991%, $\ln C$
-−0.135% — order-1 and modest.
+**Financial-wealth shock** (1 s.d. $\varepsilon^{fw}=0.02$): $wealth^{gap}$ +0.271% @Q7, $\ln C$
++0.0355% @Q19, $\ln Q$ +0.00739% @Q12 — small, the financial leg carrying half the housing weight.
+**Leverage shock** (1 s.d. $\varepsilon^{d2y}=0.5$): $wealth^{gap}$ −3.03% @Q6 (the net-equity channel),
+$\ln C$ −0.351% @Q17, $\ln Q$ −0.0805% @Q11. **Turnover shock** (1 s.d. $\varepsilon^{to}=0.5$):
+$wealth^{gap}$ −0.991% @Q10, $\ln C$ −0.132% @Q21 — order-1 and modest.
 
-**Under the headline 100bp monetary tightening** the housing block moves early and large in its own
-units while contributing modestly to the aggregate (output-gap trough −0.352% @Q7): house prices
-$ph^{gap}$ trough at −1.224% @Q7, net wealth $wealth^{gap}$ −0.859% @Q18, turnover $to^{gap}$ −0.692%
-@Q7, leverage $d2y^{gap}$ −0.179% @Q9, and housing investment growth $\Delta\ln i^H$ −0.233% @Q4. All
-revert toward zero over the long horizon, consistent with long-run money neutrality; housing remains the
-early-moving, rate-sensitive expenditure component, leading business investment.
+**Under the headline 100bp monetary tightening** (policy shock $\varepsilon^{i}=0.25$) the housing block
+moves early and large in its own units while contributing modestly to the aggregate (VAR (REGIME=0,
+production) output-gap trough −0.339% @Q7): house prices $ph^{gap}$ trough at −1.25% @Q7, net wealth
+$wealth^{gap}$ −0.809% @Q15, turnover $to^{gap}$ −0.699% @Q7, leverage $d2y^{gap}$ −0.181% @Q9, and
+housing-investment growth $\Delta\ln i^H$ −0.229% @Q4. All revert toward zero over the long horizon,
+consistent with long-run money neutrality; housing remains the early-moving, rate-sensitive expenditure
+component, leading business investment.
 
 ### 7.7 Limitations
 

@@ -23,7 +23,7 @@ Komunjer–Ng 2011 structural-identification test) requires analytic differentia
 state-space mapping, and that is incompatible with the `diffuse_filter` the model uses to handle
 its unit-root level accumulators — $\ln Q$, $\ln K$, $\ln C$, and the FX-bearing levels
 $e^{level}$, $pcm_f^{level}$, $p_{oil}^{level}$, alongside the trending-`dl` deflator
-infrastructure. On the live 389-endogenous / 631-parameter system (compiled at the production
+infrastructure. On the live 405-endogenous / 668-parameter system (compiled at the production
 regime `-DREGIME=0`) the command exits with
 
 > `ERROR: analytic derivation is incompatible with diffuse filter`
@@ -46,23 +46,29 @@ per-block estimation tables in the behavioural chapters give the full set.
 
 | Parameter | Role | Value | $t$ | N | Source |
 |---|---|---|---|---|---|
-| $\sigma_{nm}$ | non-mining CES substitution elasticity | 0.545 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
-| $\kappa_w$ (OLS slope) | wage-Phillips slack slope (on $\hat u$) | 0.339 | −2.96 | 121 | `results_wage_phillips.txt` |
+| $\sigma_{nm}$ | non-mining CES substitution elasticity (domestic-final-demand deflator) | 0.545 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
+| $\kappa_w$ (OLS slope) | wage-Phillips slack slope (on $\hat u$) | 0.322 | −2.09 | 126 | `results_wage_phillips.txt` |
+| $\rho_v$ | vacancy-gap persistence (Beveridge block) | 0.674 | 10.2 | — | `results_beveridge.txt` |
 | $\rho_s$ | RER-gap persistence | 0.775 | sig. | — | FX block |
 | PAC EC speeds $b_0$ | VA-price / consumption / inv / employment | 0.02–0.07 /q | sig. | — | block tables |
 
 Two points qualify this table candidly:
 
 1. **The wage-Phillips slope is significant but small in the raw OLS, and is restated under the
-   two-class units doctrine.** The unconstrained slope of wage growth on the unemployment gap is
-   $-0.339$ with $t=-2.96$ over $N=121$ — a *significant* response of wages to slack, the empirical
-   fact the model is obliged to honour. Because the wage equation takes a fraction-class slack
-   input and produces a percent-class wage output, and because the slope is applied to the
-   present-value object $pv_{u\,gap}$ (which is roughly $0.275\times$ the contemporaneous gap), the
-   live coefficient is the units-correct restatement $\kappa_w=34.32$. This is an *estimated* slope
+   two-class units doctrine.** The unconstrained slope of AENA (Average Earnings, National
+   Accounts = compensation of employees per employee) wage growth on the unemployment gap is
+   $-0.322$ with $t=-2.09$ over $N=126$ (1993–2024) — a *significant* response of wages to slack,
+   the empirical fact the model is obliged to honour. Because the wage equation takes a
+   fraction-class slack input and produces a percent-class wage output, and because the slope is
+   applied to the present-value object $pv_{u\,gap}$ (roughly $0.098\times$ the contemporaneous
+   gap under the employment-weighted belief companion), the live coefficient is the units-correct
+   restatement $\kappa_w=351.7$ — the same $\approx 0.34$ %/q per-pp contemporaneous slope,
+   re-expressed on the PV scale (the FR-BDF slope-on-PV convention). This is an *estimated* slope
    re-expressed in the model's units, not a free calibration: the data identify both its sign and
-   its significance. (The earlier draft's $\kappa_w=34.32$ "flattest-CPI-of-all-peers" reading was
-   a slope-PV muting artifact and has been corrected.)
+   its significance. (The old draft's $\kappa_w=34.32$ "flattest-CPI-of-all-peers deliberate
+   property" reading was a slope-PV muting artifact and has been corrected; with the AENA switch
+   CPI indexation $\gamma_w$ is insignificant/wrong-signed and imposed at zero, so $\kappa_w$
+   carries the nominal slack response alone.)
 
 2. **Sharp identification *at zero* is identification, not its absence.** The Australian
    single-equation CPI Phillips curve finds the direct output-gap, VA, and import channels jointly
@@ -107,7 +113,7 @@ population $\to$ GDP $+0.99\%$, $+1\%$ trend hours $\to +1.00\%$, $+1$ s.d. TFP 
 ### F.4 Calibrated: the genuinely unidentified residue, set conservatively and disclosed
 
 The smallest class — and the one the policy reserves for parameters that are *unidentified* — is
-calibrated. Three sub-cases recur, and each is disclosed because the model's credibility depends
+calibrated. Four sub-cases recur, and each is disclosed because the model's credibility depends
 on it.
 
 **Channels the AU data find wrong-signed or insignificant.** The clearest example is the household
@@ -122,6 +128,45 @@ loadings — and the property leg into the consumption target is set to zero. Th
 $\to \ln Q +0.071\%$), faithful to the finding that these effects are real but weak in Australia.
 The same candour applies to the terms-of-trade income channel into household property income
 ($\alpha_{prop,com}$, calibrated small) — it is live but empirically tiny.
+
+**The vacancy-filling friction is not identified by reduced form.** The labour-market Beveridge /
+buffer-stock block (default `BEVERIDGE=2`) supplies its own instance of exactly the calibration
+discipline this appendix defends, so it is worth spelling out. Two of its parameters are
+*estimated* and two are *calibrated*, and the boundary between them is an identification
+boundary. The block is estimated against ABS 6354 Job Vacancies (obtained via the OECD/FRED series
+`LMJVTTUVAUQ647S`, because the ABS SDMX API was unreachable) together with ABS 6202 unemployment
+and employment, HP(1600)-detrended over 1993Q1–2023Q4 (the 2008Q3–2009Q3 survey-suspension window
+dropped, COVID dummied; `estimate_beveridge.m`, `results_beveridge.txt`):
+
+- The **Beveridge slope $b_{ev,slope}=0.188$** (se 0.009; the full-sample trend regression gives
+  slope $-0.194$, $t=-18.4$) ties the equilibrium vacancy rate to the NAIRU,
+  $vstar^{gap}=-b_{ev,slope}\,u^{*gap}$. It is *estimated* — the trend co-movement of vacancies and
+  the NAIRU is sharply identified.
+- The **buffer scale $\kappa_{buf}=4.13$** ($t=3.3$; $6.44$ ex-COVID) is *estimated* from the
+  regression of the cyclical log-vacancy gap on the cyclical employment gap, the empirical proxy
+  for excess (unmet) labour demand in $v^{gap}=vstar^{gap}+\kappa_{buf}\,(\hat n-\widehat{\ln n})+\varepsilon_v$.
+- The **matching elasticity $\xi_{match}=0.50$** is *calibrated* to the Petrongolo–Pissarides
+  consensus, because the hires-flow (gross-matches) data that would identify the Cobb-Douglas
+  matching function are unavailable; in the estimation it is used only to construct the
+  filling-rate gap $q^{gap}=-\xi_{match}\,\theta^{gap}$.
+- The **filling friction $b_{fill,n}=0$** is *calibrated*, and this is the sharp identification
+  point. A naïve reduced form — augmenting the employment-growth ECM with the lagged filling gap,
+  $\Delta\ln E_t=c+\phi\,\Delta\ln E_{t-1}+\gamma\,\widehat{\ln E}_{t-1}+b_{fill,n}\,q^{gap}_{t-1}$ —
+  returns a coefficient of $-1.51$ ($t=-3.3$). But that coefficient is *procyclicality*, not the
+  structural filling friction: slack (a low tightness gap, hence a high filling rate) coincides
+  with downturns, so the regression picks up the business cycle, not the search externality that
+  the model's leg $+b_{fill,n}\,q^{gap}_{t-1}$ is meant to carry. Without matching-flow data the
+  structural friction cannot be separated from that cyclical correlation, so it is set to zero
+  (which makes the employment ECM bit-identical to the pre-block model), and the $-1.51$ estimate
+  is explicitly *not* plugged in. A small positive value activates the buffer smoothly — e.g.
+  $b_{fill,n}=0.10$ roughly halves the order-1 $+100$bp monetary unemployment response — but that
+  is a policy-experiment knob, not an identified number. The companion knob $\kappa_\theta$
+  (tightness $\to$ wage) is likewise a default-off activation switch, not an estimate.
+
+This is the buffer-stock structure adapted from PEER-A, which carries an equilibrium vacancy rate
+and defines labour demand as employment plus net vacancies via an accounting identity, with no
+explicit matching function; AUSPAC adds the Cobb-Douglas matching layer only to make the filling
+mechanism visible, and keeps its two structural frictions calibrated for exactly the reason above.
 
 **Parameters collinear with a dominant channel.** The additive OCOR cointegrating loadings cannot
 be separated from the dominant output-gap and rate channels in the consumption target $\hat c$
@@ -156,6 +201,9 @@ the model's parameter-to-moments mapping. That matrix is the principled way to c
 collinearity judgements made above on equation-level evidence: the FX/trade long-run weights (where
 the ~55-year foreign-price trend leaves Engle–Granger ADFs borderline and the FR-BDF/wp1044 anchors
 are imposed) and the additive OCOR consumption loadings (calibrated because they are collinear with
-the dominant output-gap and rate channels in $\hat c$). These remain pending future work; the
-equation-level evidence here is sufficient to flag which magnitudes are well determined, which are
-imposed by design, and which would benefit from additional data.
+the dominant output-gap and rate channels in $\hat c$). It would not, however, rescue the two
+Beveridge-block frictions of §F.4: $\xi_{match}$ and $b_{fill,n}$ are unidentified for want of
+matching-flow *data*, not for want of a joint likelihood, and would remain calibrated even under a
+full system run. These diagnostics remain pending future work; the equation-level evidence here is
+sufficient to flag which magnitudes are well determined, which are imposed by design, and which
+would benefit from additional data.
