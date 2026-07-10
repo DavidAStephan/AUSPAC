@@ -21,9 +21,9 @@
 % R^2 = 0.83.  σ from CES = 0.50.
 %
 % AU partial L2:
-%   - LHS: dln_ib (already in estimation_data)
-%   - I*_B target proxy: HP trend of log(au_gfcf_nondwelling)
-%   - sigma = ces_2026_calibration.mat sigma_ces (0.5366 for AU)
+%   - LHS: dln_ib from MEASURED ABS 5206 "Total private business investment"
+%          (A2304095K, CVM SA); I*_B target = HP trend of the same (log)
+%   - sigma = ces_2026_calibration.mat sigma_ces (0.5178 for AU)
 %   - q_hat, q_bar: market VA gap + trend (have q_market_lvl)
 %   - r_KB_hat, r_KB_bar: real user cost gap + trend (proxy: i_10y - pi_Q vs trend)
 %   - df = c + ih (EXPORTS MISSING per BLOCK_LIMITATIONS.md)
@@ -51,9 +51,19 @@ ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 sigma_ces = C_ces.sigma;       % AU = 0.5366
 fprintf('sigma_ces (CES capital-labour substitution): %.4f\n', sigma_ces);
 
-% LHS
-ext_dates = datetime(ext.date);
-au_ib = align_q(ext.au_gfcf_nondwelling, ext_dates, L2.dates);
+% LHS -- MEASURED private business GFCF (ABS 5206 "Total private business
+% investment", A2304095K, chain volume SA, col 106, SA-guarded), replacing the
+% synthetic 0.70 x total-GFCF proxy (au_gfcf_nondwelling, ended 2023Q3). Mirrors
+% the housing-inv migration and the dln_ib-observable re-point
+% (prepare_estimation_data.m, 2026-06-29). This is the mining-INCLUSIVE business
+% investment the aggregate block represents (the non-mining series lives in
+% estimate_pac_business_inv_nm.m).
+ext_dates = datetime(ext.date);   % still used by the i_10y r_KB fallback below
+addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
+[yq_ib, v_ib] = load_abs_csv_col(fullfile(projectdir,'data','abs_rba','abs_5206_vol.csv'), 106);  % A2304095K, asserts SA
+au_ib = nan(numel(L2.dates),1);
+lk = year(L2.dates)*4 + quarter(L2.dates);
+for ii=1:numel(L2.dates), m=find(yq_ib==lk(ii),1); if ~isempty(m), au_ib(ii)=v_ib(m); end; end
 log_ib = log(au_ib);
 dln_ib = [NaN; diff(log_ib)] * 100;
 
