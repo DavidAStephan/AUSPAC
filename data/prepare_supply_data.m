@@ -293,19 +293,19 @@ interp_annual_to_q = @(k_ann) interp_annual_q2(k_ann, k_total_dates, dates_q, nQ
 
 switch lower(K_INTERP_METHOD)
     case 'denton'
-        % Quarterly real-GFCF indicators (chain volume), built by
-        % build_{mining,nonmining}_investment_quarterly.m: ABS 5204 T64 annual
-        % GFCF benchmark x ABS 5625 quarterly capex indicator (Denton).
+        % Quarterly real-GFCF indicators (chain volume). Mining/non-mining from
+        % build_{mining,nonmining}_investment_quarterly.m (ABS 5204 T64 annual
+        % GFCF x ABS 5625 quarterly capex, Denton). Whole-economy total from ABS
+        % 5206 national accounts (All sectors GFCF, SA) -> lets k_total (which
+        % spans dwellings + public too) also go Denton.
         inv_nonmin_q = load_inv_csv(fullfile(fileparts(datadir), ...
             'nonmining_investment_quarterly_cvm.csv'), dates_q, nQ);
         inv_mining_q = load_inv_csv(fullfile(fileparts(datadir), ...
             'mining_investment_quarterly_cvm.csv'), dates_q, nQ);
         inv_market_q = inv_nonmin_q + inv_mining_q;   % market-sector business GFCF
+        inv_total_q  = load_gfcf_total(fullfile(datadir, 'abs_5206_vol.xlsx'), dates_q, nQ);
         fprintf('  K interp method: DENTON (investment-shaped PIM indicator)\n');
-        % k_total spans dwellings + public too, for which there is no clean
-        % quarterly GFCF indicator here, and it feeds only the depreciation
-        % calc downstream -> keep it on legacy linear.
-        k_total_q  = interp_annual_to_q(k_total_annual);
+        k_total_q  = denton_interp_q2(k_total_annual,            k_total_dates, inv_total_q,  dates_q, nQ);
         k_market_q = denton_interp_q2(k_market_annual,           k_total_dates, inv_market_q, dates_q, nQ);
         k_mining_q = denton_interp_q2(k_mining_annual,           k_total_dates, inv_mining_q, dates_q, nQ);
         k_nonmin_q = denton_interp_q2(k_nonmining_market_annual, k_total_dates, inv_nonmin_q, dates_q, nQ);
@@ -530,6 +530,28 @@ function inv_q = load_inv_csv(csvpath, dates_q, nQ)
     end
     T = readtable(csvpath);
     inv_q = align_to_q(datetime(T{:,1}), T{:,2}, dates_q);
+end
+
+function inv_q = load_gfcf_total(xlsxpath, dates_q, nQ)
+    % Whole-economy quarterly real GFCF indicator for k_total: ABS 5206 national
+    % accounts "All sectors ; Gross fixed capital formation" (chain volume), SA
+    % variant picked via the Series Type metadata row. Returns NaNs if absent so
+    % denton_interp_q2 falls back to legacy linear.
+    inv_q = nan(nQ, 1);
+    if ~isfile(xlsxpath)
+        warning('load_gfcf_total: not found: %s', xlsxpath);
+        return;
+    end
+    [d, v, h] = read_abs(xlsxpath);
+    cand = find(contains(h, 'All sectors') & ...
+                contains(h, 'Gross fixed capital formation') & ...
+                ~contains(h, 'Percentage'));
+    if isempty(cand)
+        warning('load_gfcf_total: All-sectors GFCF column not found');
+        return;
+    end
+    idx = pick_sa_col(xlsxpath, cand);   % Seasonally Adjusted variant
+    inv_q = align_to_q(d, v(:, idx), dates_q);
 end
 
 function k_q = denton_interp_q2(k_annual, k_dates, inv_q, dates_q, nQ)
