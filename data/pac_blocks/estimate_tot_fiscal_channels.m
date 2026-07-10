@@ -56,10 +56,9 @@ lambda_toti_new = R1.b(2);
 R1b = ols_full([ones(T,1), accumC], dlnC);                    % dlnC ~ accum(0) (stdout-only)
 
 % ---------------- (2) CIT windfall ----------------
-% get_series('A2323361V') == abs_5206_taxes.xlsx Data1 col 6 (Trend 'Resident
-% corporations', Python r[5]); rebuild the year*4+quarter key + drop empty obs
-% to reproduce load_abs_xlsx_col's (yq, vals) EXACTLY (validated max|diff|=0).
-[dt_cit, citv] = get_series('A2323361V');
+% CIT resident-corporations income tax, Seasonally Adjusted (SA-consistency
+% 2026-07-10: was Trend A2323361V; A2323360T is the SA variant, same file/series).
+[dt_cit, citv] = get_series('A2323360T');
 kf_cit = isfinite(citv); citv = citv(kf_cit);
 yq_cit = year(dt_cit(kf_cit))*4 + quarter(dt_cit(kf_cit));
 kp = citv > 0;
@@ -72,10 +71,9 @@ cit_gap = 100 * gcit;
 R2c = ols_full([ones(numel(ckeys2)-1,1), comgap2(2:end)], cit_gap(2:end)); % CIT_gap ~ comgap
 
 % ---------------- (3) fiscal recycling: govt spending ----------------
-% get_series('A2304206R') == abs_5206_vol.xlsx Data1 col 6 (Trend 'General
-% government' FCE, Python r[5]); rebuild the year*4+quarter key + drop empty obs
-% to reproduce load_abs_xlsx_col's (yq, vals) EXACTLY (validated max|diff|=0).
-[dt_g, gv] = get_series('A2304206R');
+% General government Final consumption expenditure, Seasonally Adjusted
+% (SA-consistency 2026-07-10: was Trend A2304206R; A2304080V is the SA variant).
+[dt_g, gv] = get_series('A2304080V');
 kf_g = isfinite(gv); gv = gv(kf_g);
 yq_g = year(dt_g(kf_g))*4 + quarter(dt_g(kf_g));
 kg = gv > 0;

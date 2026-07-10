@@ -4152,10 +4152,10 @@ kappa_fw          = 0.50;    // financial-wealth weight in the composite wealth_
 // household SAVING identity (income->savings accounting tie): s_H_gap = Sum w_sav_i*income_gap_i -
 // c_share_sav*ln_c_level = disposable-income gap minus consumption gap. w_sav_* = income-source shares of GDI;
 // c_share_sav = consumption share. The saving-ratio gap is stationary -> safe to feed the fin-wealth stock.
-w_sav_L           = 0.899;   // labour-income share of GDI (compensation + gross mixed income)
-w_sav_T           = 0.152;   // transfer-income share of GDI (total secondary income receivable)
-w_sav_P           = 0.129;   // property-income share of GDI (dividends/rent/net interest received)
-c_share_sav       = 0.88;    // consumption share of GDI (= 1 - the published AU saving ratio ~0.12)
+w_sav_L           = 0.896;   // labour-income share of GDI (compensation + gross mixed income)  [SA re-pin 2026-07-10: was 0.899]
+w_sav_T           = 0.154;   // transfer-income share of GDI (total secondary income receivable)  [SA re-pin 2026-07-10: was 0.152]
+w_sav_P           = 0.132;   // property-income share of GDI (dividends/rent/net interest received)  [SA re-pin 2026-07-10: was 0.129]
+c_share_sav       = 0.826;   // consumption share of GDI (1 - saving ratio; full 1959-2025 SA sample avg)  [SA re-pin 2026-07-10: was 0.88; estimate_sfc_saving_lite repaired (gs_masked) + income legs Trend->SA -> reproducible full-sample share]
 omega_sav         = 0.10;    // SAVING-inflow weight into the fin-wealth stock fwstock_gap (small; revaluation is the cyclical driver)
 // alpha_c_w: a wealth effect is a LEVEL/stock effect (calibrated to the RBA housing-wealth MPC; weakly identified).
 alpha_c_w         = 0.0;    // RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w);

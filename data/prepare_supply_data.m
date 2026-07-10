@@ -174,6 +174,12 @@ fprintf('  WPI (SA):                %d valid obs (col %d: %s)\n', sum(~isnan(wpi
 
 %% 5. ABS 6302: AWE
 % Col 9 = "Earnings; Persons; Total earnings".
+% >>> SA-CONSISTENCY EXCEPTION (2026-07-10): AWE is the ONLY ABS flow series in
+% the pipeline still read as Trend rather than Seasonally Adjusted. Unlike the
+% Govt-FCE / CIT / household-income legs (all switched to SA on 2026-07-10), the
+% SA variant is NOT present in the local workbook -> the fix is BLOCKED on a
+% re-download (abs_6302_awe.xlsx Data1 sheet, not the Trend-only sheet). Contained
+% impact: AWE only NaN-fills pre-1997 wage levels; CES uses SA WPI as primary.
 % Audit 2026-05-11: the downloaded abs_6302_awe.xlsx contains ONLY Trend
 % variants (all 9 series cols flagged Trend in the Series Type metadata).
 % This is a download-time selection issue (download_supply_data.m fetched

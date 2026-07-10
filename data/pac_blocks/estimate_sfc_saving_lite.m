@@ -7,10 +7,10 @@ function res = estimate_sfc_saving_lite()
 %                          - c_share_sav*ln_c_level  == disposable-income gap MINUS consumption gap
 %   (ECB-MC GSN = DIN - CON, in deviation form). Weights = average shares of GROSS DISPOSABLE INCOME
 %   (= the ABS "household saving ratio" denominator), all ABS 5206 Household Income Account:
-%     comp A2302888X + gross mixed income A2302887W  (labour)
-%     total secondary income receivable A2302924W    (transfers)
-%     total property income receivable A2302916W     (property)
-%     gross disposable income A2302912L              (denominator; A2302898C = TOTAL GROSS INCOME was the audit bug)
+%     comp A2302915V + gross mixed income A2302914T  (labour, SA)
+%     total secondary income receivable A2302924W    (transfers, SA)
+%     total property income receivable A2302916W     (property, SA)
+%     gross disposable income A2302939L              (denominator, SA; A2302898C = TOTAL GROSS INCOME was the audit bug)
 %   consumption = real HFCE (abs_5206_vol.csv col 87) x p_C (A2303940R)  ->  nominal.
 %
 %   Run:  matlab -batch "cd data/pac_blocks; estimate_sfc_saving_lite"
@@ -18,13 +18,18 @@ here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'matlab_io'));
 addpath(fullfile(here, '..', 'pac_helpers'));
 root = auspac_root(); dr = fullfile(root, 'data');
+addpath(dr);                                % get_series (consolidated model-data, single source of truth)
 hh = fullfile(dr,'abs_rba','abs_5206_household_income.xlsx');
 
-[yq_L1,L1] = gs_masked('A2302888X');        % compensation of employees
-[yq_L2,L2] = gs_masked('A2302887W');        % gross mixed income
-[yq_T ,Tr] = gs_masked('A2302924W');        % total secondary income receivable (transfers)
-[yq_P ,Pr] = gs_masked('A2302916W');        % total property income receivable
-[yq_D ,Di] = gs_masked('A2302912L');        % GROSS DISPOSABLE INCOME (Trend). DATA-AUDIT 2026-06-22 (HGI-01): was A2302898C = "TOTAL GROSS INCOME" (a different, ~25-30% larger series that omits income-tax/secondary-income-payable) -> biased every share down. A2302912L is GDI proper, same Trend vintage as the comp/GMI numerator legs.
+% SA-consistency 2026-07-10: ALL income legs Seasonally Adjusted (previously the
+% comp/GMI/GDI numerator+denominator legs were Trend while transfers/property
+% were already SA -> a within-identity Trend/SA mismatch). gs_masked restored as
+% the get_series wrapper the mid-migration file referenced but never defined.
+[yq_L1,L1] = gs_masked('A2302915V');        % compensation of employees (SA; was Trend A2302888X)
+[yq_L2,L2] = gs_masked('A2302914T');        % gross mixed income (SA; was Trend A2302887W)
+[yq_T ,Tr] = gs_masked('A2302924W');        % total secondary income receivable (SA)
+[yq_P ,Pr] = gs_masked('A2302916W');        % total property income receivable (SA)
+[yq_D ,Di] = gs_masked('A2302939L');        % GROSS DISPOSABLE INCOME (SA; was Trend A2302912L). HGI-01: A2302898C "TOTAL GROSS INCOME" was the earlier wrong series (~25-30% larger, omits income-tax/secondary-income-payable); A2302939L is GDI proper.
 [yq_pc,pC] = gs_masked('A2303940R');
 [yqC ,Cv ] = load_abs_csv_col(fullfile(dr,'abs_rba','abs_5206_vol.csv'), 87); kC=~isnan(Cv);
 
@@ -72,3 +77,13 @@ function q = date2yq(d)
 end
 function x = tonum(v); if isnumeric(v)&&isscalar(v), x=v; elseif ischar(v)||isstring(v), x=str2double(v); else, x=NaN; end; end
 function s = key2str(yq); s = sprintf('%dQ%d', floor((yq-1)/4), mod(yq-1,4)+1); end
+function [yq, v] = gs_masked(sid)
+    % get_series wrapper (single source of truth) -> (year*4+quarter, value)
+    % masked to valid obs. Restores the helper the mid-migration file referenced
+    % but never defined (replaces the household-income-only local xlsx_series so
+    % ANY series ID -- e.g. the pC deflator -- resolves via the manifest).
+    [d, v] = get_series(sid);
+    v = v(:); yq = year(d(:))*4 + quarter(d(:));
+    keep = ~isnan(yq) & ~isnan(v);
+    yq = yq(keep); v = v(keep);
+end
