@@ -183,17 +183,10 @@ out.n_m_lvl    = log(emp_m);
 out.h_m_lvl    = log(h_m_pw);
 out.p_q_m_lvl  = p_q_proxy;          % FLAG: mining deflator is commodity price; proxy only
 
-% Shared wage / depreciation / diagnostics
+% Shared wage / depreciation
 out.wpi_lvl  = wpi_lvl;
 out.awe_lvl  = awe_lvl;
 out.delta_q  = delta_q;
-out.mining_emp_share = mining_emp_share;
-out.mining_hrs_share = mining_hrs_share;
-
-% raw $-levels (handy for downstream gamma diagnostics)
-out.q_nm_level = q_nm;  out.q_m_level = q_mining;
-out.k_nm_level = k_nm_q; out.k_m_level = k_mining_q;
-out.n_nm_level = emp_nm; out.n_m_level = emp_m;
 
 %% ------------------------------------------------------------
 %% 6. GATE-0 / sanity checks (report, do not abort the save)

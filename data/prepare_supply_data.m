@@ -98,8 +98,6 @@ catch ME
     fprintf('  IPD file not readable: %s\n', ME.message);
     p_q_total = nan(nQ, 1);
 end
-% Market sector deflator: use total as a proxy until we have a separate market IPD
-p_q_market = p_q_total;
 
 %% 2. ABS 6202 Tab 1: Labour Force aggregates (monthly)
 % Each ABS series typically appears 3 times in succession: Original, Trend,
@@ -369,16 +367,6 @@ delta_annual = dep_q ./ k_total_cp_q;
 delta_q = delta_annual / 4;
 fprintf('  Implied annual delta:    mean=%.4f, median=%.4f\n', mean(delta_annual, 'omitnan'), median(delta_annual, 'omitnan'));
 
-% (p_q_total / p_q_market computed earlier from 5206 IPD — see above)
-
-%% Trends
-psi_bar = ones(nQ, 1);   % market employment share — placeholder
-pop_bar = exp(hp_trend(log(lf_raw), 1600));
-
-%% Total labour cost per worker (gross + ~10.5% super uplift)
-super_uplift = 1.105;
-w_total = awe * super_uplift;
-
 %% Save
 out = struct();
 out.dates = dates_q;
@@ -386,7 +374,6 @@ out.nQ = nQ;
 out.q_total_lvl = log(q_total_vol);
 out.q_market_lvl = log(q_market_vol);
 out.p_q_total_lvl = log(p_q_total);
-out.p_q_market_lvl = log(p_q_market);
 out.k_total_lvl = log(k_total_q);       % ALL-INDUSTRIES total (includes dwellings + govt) — kept for depreciation calc
 out.k_market_lvl = log(k_market_q);     % market-sector K (matched to Q_market) — USE THIS for CES γ
 out.k_mining_lvl = log(k_mining_q);     % mining (B) — for Phase L3 mining/non-mining split
@@ -398,9 +385,6 @@ out.labour_force_lvl = log(lf_raw);
 out.urate = urate;
 out.wpi_lvl = log(wpi);
 out.awe_lvl = log(awe);
-out.w_total_lvl = log(w_total);
-out.psi_bar = psi_bar;
-out.pop_bar = pop_bar;
 
 fprintf('\n--- Final supply-data summary ---\n');
 fprintf('%-22s %8s %12s %12s %12s\n', 'field', 'valid', 'first', 'mean', 'std');
