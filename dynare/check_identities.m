@@ -5,17 +5,27 @@
 %  (3) yhat_au == w_qn_m*q_m_gap + yhat_nm_resid + yhat_nmk_resid + w_qn_dw*yhat_dw_gap + iv_gap + w_qn_ag*yhat_ag_gap
 %  (4) weight closures: sum(w_qn)=1 ; C+I+G+X-M=1 ; sum(w_i*m_i)=w_qn_nm (market-VA content closure)
 %  (5) sd_gap = yhat_E - yhat_au     -- the production(P)-vs-expenditure(E) wedge: quantify std + per-shock peaks
+%
+% REBUILT 2026-07-10 (review FIX 1): the original hand-rolled backward solve T=-(J0\Jm1) assumed REGIME=0 is
+% purely backward, but au_pac.mod carries 11 always-on (+1) leads in EVERY regime (the m=1 MCE-PAC expectation
+% recursions pac_expectation_pac_c/_ih/_pQ_nm/_ib_nm/_n_nm/_ib_m + the PV states pv_u_gap/pv_yh -- architectural,
+% see project_native_pac_crash_stale). That made J0 singular / dropped the leads => identities (1)-(3) and the
+% wedge (5) simulated all-NaN. Now T,R are built from the decision rule dynare ACTUALLY solves (oo_.dr.ghx/ghu
+% via QZ), so the simulated law of motion is exact for the solved model.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph
-n = M_.endo_nbr; ne = M_.exo_nbr; ss = zeros(n,1);
+n = M_.endo_nbr; ne = M_.exo_nbr;
 P = @(nm) M_.params(strcmp(M_.param_names,nm));
 row = @(v) find(strcmp(M_.endo_names,v),1);
 
-% --- backward transition T,R ---
-g1 = full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
-      M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
-Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
-T=-(J0\Jm1); R=-(J0\Jexo); stdv=sqrt(diag(M_.Sigma_e));
+% --- transition T,R from the solved decision rule (declaration order, deviations from dr.ys) ---
+assert(isfield(oo_,'dr') && isfield(oo_.dr,'ghx') && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:))), ...
+       'check_identities: no finite decision rule in oo_.dr -- dynare did not solve');
+dr = oo_.dr;
+klag = dr.order_var(M_.nstatic + (1:M_.nspred));   % declaration-order indices of the state (lagged) variables
+T = zeros(n,n);  T(dr.order_var, klag) = dr.ghx;   % ghx/ghu rows are DR-ordered; scatter back to declaration order
+R = zeros(n,ne); R(dr.order_var, :)    = dr.ghu;
+stdv = sqrt(diag(M_.Sigma_e));
 
 fprintf('\n================= AUSPAC GDP-IDENTITY CHECK (REGIME=0) =================\n');
 
@@ -56,6 +66,7 @@ chk = max(abs([id1 id2 id3]),[],'all') < 1e-8;
 vs = 'FAIL'; if chk, vs = 'PASS'; end
 fprintf('\nBY-CONSTRUCTION IDENTITIES (1)-(3): %s (all < 1e-8)\n', vs);
 % yhat_E stationarity check (is the expenditure accumulator mean-reverting or I(1)?)
+% NB eig(T) = the state-transition eigenvalues padded with zeros for the non-state variables.
 ev = abs(eig(T)); fprintf('   NB max|eig(T)|=%.6f ; #|eig|>0.999 (unit-root accumulators incl yhat_E) = %d\n', max(ev), sum(ev>0.999));
 
 % --- per-shock IRF: yhat_au vs yhat_E vs sd_gap peaks (the E-vs-P wedge by shock) ---

@@ -64,12 +64,10 @@ var
 	b_N
 	b_ROW
 	c_hat
-	g_hat
 	dln_c
 	dln_c_star_bar
 	dln_g
 	dln_ig
-	ln_IG
 	dln_ib
 	dln_ib_1
 	dln_ib_star_bar
@@ -122,46 +120,24 @@ var
 	m_e_gap
 	pi_m_ne
 	pi_m_e
-	p_M_ne_level
 	ib_hat
 	ibar
 	ih_hat
-	ln_C
-	ln_C_star
-	ln_IB
-	ln_IB_star
-	ln_IH
-	ln_IH_star
-	ln_K
-	ln_N
-	ln_N_star
 	ln_P
 	ln_P_star
-	ln_Q
-	ln_QN
-	ln_QN_m
-	ln_QN_nm
-	ln_QN_nmk
 	ln_QN_g
-	ln_QN_dw
-	ln_QN_recon
-	ln_q_nm_real
 	yhat_nm
 	q_m_gap
 	yhat_nmk_gap
 	yhat_dw_gap
 	yhat_E
-	ln_Q_E
 	sd_gap
 	// bottom-up Divisia GDP primitive + residual-identity gap
-	ln_Q_div
 	yhat_div
 	dln_Q_nm_dem
-	ln_Q_nm_dem
 	yhat_nm_resid
 	// demand-determined NON-MARKET (PEER-A HUC template): realized non-market gap = demand-minus-supply-norm
 	dln_Q_nmk_dem
-	ln_Q_nmk_dem
 	yhat_nmk_resid
 	qn_m_abs
 	iv_gap
@@ -189,59 +165,40 @@ var
 	ib_m_hat
 	cf_ibm_gap
 	dln_ib_m
-	ln_ib_m_level
-	p_Qm_level
 	dln_k_m
 	dln_k_nm
-	ln_K_m
-	ln_Q_m
 	dln_Q_m
 	ln_N_m
 	pi_Q_m
 	// non-market public services (O+P+Q) VA level + Leontief employment leaf
-	ln_Q_nmk
 	dln_Q_nmk
 	ln_N_nmk
 	// AGRICULTURE (farm) quasi-industry
 	dln_y_star_ag
-	ln_QN_ag
 	yhat_ag_gap
-	ln_Q_ag
 	dln_Q_ag
 	ln_N_ag
 	// NON-FARM measures = aggregate minus farm. yhat_nonfarm is REPORT-ONLY (the employment trend is pure labour supply since 2026-06-23; comment fixed 2026-07-03 Tier-3);
 	// ln_Q_nonfarm/ln_N_nonfarm/dln_prod_nf are report-only.
-	ln_Q_nonfarm
 	yhat_nonfarm
-	ln_N_nonfarm
 	dln_prod_nf
 	// public capital -> public-services capacity
 	dln_k_g
-	ln_K_g
 	// dwellings quasi-industry: Production-of-Rent capacity ratchet
 	dln_k_dw
-	ln_K_dw
 	hd_gap
 	dln_y_star_dw_rep
 	pi_Q_dw
-	p_Qdw_level
-	ln_Q_dw
 	ln_c_level
 	ln_ib_level
 	ln_ih_level
-	ln_m_level
 	ln_n_level
 	ln_lambdaN
 	ln_lambdaN_LR
-	ln_x_eq
-	ln_wdr
 	dln_wdr
-	ln_x_level
 	dln_x_res
 	dln_x_nonres
 	n_hat
-	pQ_level
-	pQ_level_nm
 	ln_ib_level_nm
 	ln_n_level_nm
 	pac_expectation_pac_c
@@ -287,7 +244,6 @@ var
 	pi_g
 	pi_w_m
 	pi_w_nmk
-	p_Qg_level
 	rev_res_gap
 	gov_debt_res
 	inc_out_gap
@@ -299,13 +255,6 @@ var
 	pi_us_gap
 	pi_w
 	pi_w_gap
-	p_C_level
-	p_M_level
-	p_C_star_level
-	p_IB_level
-	p_IB_star_level
-	p_IH_level
-	p_IH_star_level
 	pi_x
 	pibar_au
 	pibar_us
@@ -371,20 +320,9 @@ var
 	yhat_dom
 	yhat_us
 	// --- FX-bearing price-level infrastructure ---
-	pcm_f_level
-	e_level
 	de_level
-	ln_G
 	dln_G_rep
 	g_dem_gap   // E4: stationary cumulated govt-demand gap (live counterpart of the g_gap companion state)
-	pcm_aud_level
-	p_oil_usd_level
-	p_oil_aud_level
-	p_M_ne_star_level
-	p_M_e_level
-	p_M_e_star_level
-	p_X_level
-	p_X_star_level
 ;
 parameters
 	a_c_i
@@ -434,7 +372,6 @@ parameters
 	w_qn_nm
 	w_qn_nmk
 	w_qn_dw
-	lambda_qn
 	rho_ynm
 	alpha_nm
 	w_k_m
@@ -522,7 +459,6 @@ parameters
 	chi_roy_gdp
 	phi_fo
 	w_pq_nmk
-	alpha_pc
 	alpha_pc_lag
 	alpha_pcom
 	alpha_pg
@@ -541,21 +477,18 @@ parameters
 	kappa_pac_ib
 	kappa_pac_ih
 	b0_ih
-	b0_m
 	b0_n
 	b0_pQ
 	b0_x
 	b1_c
 	b1_ib
 	b1_ih
-	b1_m
 	b1_n
 	b1_pQ
 	b1_x
 	b2_c
 	b2_ib
 	b2_ih
-	b2_m
 	b2_n
 	b2_pQ
 	b2_x
@@ -564,7 +497,6 @@ parameters
 	b3_c
 	b3_ib
 	b3_ih
-	b3_m
 	b3_n
 	b3_x
 	b4_ib
@@ -622,7 +554,6 @@ parameters
 	b_ph_ih
 	a1_i
 	a2_i
-	beta_i_belief
 	beta_u_belief alpha_i_belief rho_g_belief phi_g_belief
 	h_pac_c_var_g_gap_lag_1 h_pac_ih_var_g_gap_lag_1 h_pac_n_nm_var_g_gap_lag_1 h_pac_ib_nm_var_g_gap_lag_1 h_pac_ib_m_var_g_gap_lag_1 h_pac_pQ_nm_var_g_gap_lag_1
 	h_pac_c_var_s_gap_lag_1 h_pac_ih_var_s_gap_lag_1 h_pac_n_nm_var_s_gap_lag_1 h_pac_ib_nm_var_s_gap_lag_1 h_pac_ib_m_var_s_gap_lag_1 h_pac_pQ_nm_var_s_gap_lag_1 rho_s_belief
@@ -765,15 +696,13 @@ parameters
 	kappa_inc
 	kappa_mort
 	kappa_ph_hyst
-	kappa_pi
 	kappa_pi_us
 	kappa_w
 	kappa_wacc
 	lambda_dom
-	lambda_i lambda_i_belief
+	lambda_i
 	lambda_pi_belief kappa_pi_belief alpha_pc_belief beta_pc_m_belief gamma_oil_belief   // frozen belief-Phillips vintage for b_pi_au_gap (gamma_oil_belief != live gamma_oil)
 	lambda_ibar
-	lambda_pi
 	lambda_pi_us
 	lambda_pibar
 	omega_pibar
@@ -891,11 +820,6 @@ parameters
 	w_gi
 	rho_ig
 	b_ig
-	w_iad_c
-	w_iad_g
-	w_iad_ib
-	w_iad_ih
-	w_iad_x
 	w_ib
 	w_ih
 	w_m
@@ -1126,12 +1050,10 @@ sigma_nm = 0.5366;       // non-mining CES substitution elasticity; loads user-c
 delta = 0.0033;      // belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg)
 lambda_q = 0.6769;   // belief-IS own-lag (ESAT-BVAR 2026-07-03 final run; was 0.6959)
 sigma_q = 0.0042;    // belief-IS rate slope, MODEL UNITS. CALIBRATED LIVE-CONSISTENT (ESAT-BVAR 2026-07-03): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine: biased ~0 -- percent-native posterior 0.0555 even under a 0.0648-pinning prior), and the old 0.0648 percent-on-percent vintage made beliefs ~10x MORE rate-sensitive than the live economy. 0.0042 makes the belief IS transmit a 100bp rate gap to ~-0.33% LR belief gap = the LIVE economy response (belief-live transmission consistency). Disclosed as calibrated.
-lambda_qn = 0.10;   // unused; kept declared for refs
 rho_ynm = 0.30;     // AR persistence of the non-mining output gap (mean-reverts to 0)
 lambda_i = 0.9576;  // live policy-rule rate persistence
 a1_i = 0.85;             // belief rate persistence (monotone AR(1))
 a2_i = 0.0;              // belief AR(2) second-lag OFF (b_i_gap_lag inert; kept for optional re-activation)
-beta_i_belief = 0.10;    // belief Taylor output response (B1 full-swap: now unused in the rule; retained declared)
 rho_g_belief = 0.8823;  // E4 fiscal belief-state persistence (ESAT-BVAR 2026-07-03; govt-demand HP-gap AR)
 phi_g_belief = 0.0284;  // (E4)
 // E4 h-vector slots for the new g_gap companion state (values written by patch_hpac after regen):
@@ -1157,7 +1079,6 @@ h_pac_pQ_nm_var_s_gap_lag_lag_1 = 0.0001598740482300;
 rho_s_belief = 0.775;   // F5 FX belief-state persistence (= live rho_s; companion-shared, check_belief_sync-guarded)
 alpha_i_belief = 0.0441; // belief-rule inflation leg (ESAT-BVAR 2026-07-03 final; separate from live alpha_i)
 beta_u_belief = 9.90;   // ESAT-BVAR 2026-07-03 final, MODEL UNITS (percent-native 0.0992 x100), CONTEMPORANEOUS b_u_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise)
-lambda_i_belief = 0.1;   // unused (superseded by a1_i; kept defined for compatibility)
 // b_pi_au_gap belief-Phillips literals: the FROZEN companion vintage the h-vectors were generated under.
 // Must equal that vintage's coefficients, NOT the live CPI-block params. gamma_oil_belief != live gamma_oil.
 lambda_pi_belief = 0.2531;   // ESAT-BVAR 2026-07-03
@@ -1396,10 +1317,6 @@ theta_dem = 0.05;
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
 gamma_x =  0.4;     // export RER elasticity, calibrated (AU can't identify it)
-b0_m   =  0.1580;   // DEAD (zero live equation uses; superseded by the ne/e split b0_m_ne/b0_m_e) -- kept declared
-b1_m   =  0.7427;   // DEAD (see b0_m)
-b2_m   =  0.3591;   // DEAD (see b0_m)
-b3_m   = -0.08;     // DEAD (see b0_m)
 rho_pc = 0.67;
 omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 5209 I-O, direct+indirect)
 // domestic core-CPI price = consumption-weighted blend of non-mining-MARKET VA inflation (pQ_level_nm diff) and
@@ -1594,11 +1511,6 @@ w_pq_nmk    = 0.1849;   // non-market weight in composite VA-price level (wires 
 //   NO permanent level shift; =1 recovers hysteresis. Gates dln_n_star_bar (feeds dynamics) + the two reporting bars.
 lambda_hyst = 0;
 beta_pm_com = 0.2207;   // import-price commodity passthrough (from pi_m equation)
-w_iad_c = 0.12;    // DEAD (superseded by the ne/e split w_iad_ne_*/w_iad_e_*; zero live uses -- 2026-07-03 Tier-3 label)
-w_iad_ib = 0.25;   // DEAD (see w_iad_c)
-w_iad_ih = 0.15;   // DEAD (see w_iad_c)
-w_iad_g = 0.08;    // DEAD (see w_iad_c)
-w_iad_x = 0.3;     // DEAD (see w_iad_c)
 // Energy / non-energy import split. AU energy imports ~5% of total.
 w_m_ne     = 0.95;      // non-energy share of total imports
 w_m_e      = 0.05;      // energy share of total imports
@@ -1811,17 +1723,16 @@ log_trend_var(log_growth_factor = g_m) LT_M;
 var(log_deflator = LT_M) ln_m_level;
 
 // ===== supply/VA/GDP/exports/govt TRENDING closure =====
-var ln_QN_g_target;
 var ln_QN_nm_cyc;
 var ln_Leff_cyc;   // FR-BDF: de-drifted EXOGENOUS effective-labour deviation (population + labour-aug lambdaN), the trend-output anchor for the business-investment FOC target
 var ln_QN_cyc;
 var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm
-var ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp;   // nominal-PxQ hub: nominal GDP/C/IB/IH/G/exports/imports (trending I(1)) + nominal trade-balance/GDP (tbn_gdp, stationary)
+var tbn_gdp;   // nominal trade-balance/GDP (stationary). The nominal-PxQ hub levels ln_YEN..ln_GN (trending I(1)) are declared once with their LT_YEN deflator below.
 var iv_stock;             // cyclical inventory STOCK/GDP gap; iv_gap = its flow (Delta)
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
-var ln_K_nm ln_N_eff ln_wdr_dd;   // CES inputs: non-mining capital level, effective-labour level (both trend g_y), de-drifted world-demand
-var ln_pot_trend ln_nmk_resid;    // shared g_y potential-trend intercept (level); non-market trend/shock residual level
+var ln_wdr_dd;      // de-drifted world-demand. CES input levels ln_K_nm/ln_N_eff (trend g_y) are declared once with the LT_Y deflator below.
+var ln_nmk_resid;   // non-market trend/shock residual level (ln_pot_trend, the shared g_y potential-trend intercept, is declared with LT_Y below)
 log_trend_var(log_growth_factor = g_world)        LT_W;
 log_trend_var(log_growth_factor = g_x)            LT_X;
 log_trend_var(log_growth_factor = w_qn_nm*g_qnm)  LT_QNMc;
@@ -3989,12 +3900,10 @@ b5_n        = -0.0231;  // contemp Δq̂ (insig). Estimated on the AGGREGATE gap
 
 // --- Wage Phillips curve --- (lambda_w/gamma_w/kappa_w declared above)
 
-// --- CPI Phillips / deflator channel: RETIRED BLOCK (2026-07-03 Tier-3 label). alpha_pc/kappa_pi/lambda_pi/
-// alpha_pc_lag/beta_pc_m/gamma_oil below have ZERO live equation uses -- the live CPI is the component/ECM
-// system (pi_c/pi_au) and only the *_belief twins are live. Kept declared for the belief-vintage record. ---
-alpha_pc     =  0.0006;  // DEAD (retired block; live twin = alpha_pc_belief)
-kappa_pi     = -0.0336;  // DEAD (retired block; live twin = kappa_pi_belief, same wrong-signed frozen vintage)
-lambda_pi    =  0.2588;  // DEAD (retired block; live twin = lambda_pi_belief)
+// --- CPI Phillips / deflator channel: RETIRED BLOCK (2026-07-03 Tier-3 label). alpha_pc/kappa_pi/lambda_pi
+// PRUNED (2026-07-10 review FIX 3; the belief-vintage record lives in the *_belief twins). alpha_pc_lag/
+// beta_pc_m/gamma_oil below have ZERO live equation uses -- the live CPI is the component/ECM system
+// (pi_c/pi_au) and only the *_belief twins are live. Kept declared for the belief-vintage record. ---
 a_pQ_w       =  0.4367;  // wage->piQ_hat aux
 alpha_pc_lag =  0;       // dropped (collinear with import-price inflation)
 beta_pc_m    = -0.0042;  // import->CPI passthrough
