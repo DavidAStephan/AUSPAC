@@ -20,6 +20,20 @@ nQ = length(dates_q);
 fprintf('Master grid: %d quarters from %s to %s\n\n', nQ, ...
     datestr(dates_q(1)), datestr(dates_q(end)));
 
+%% Config: annual->quarterly capital-stock interpolation method
+% ABS 5204 net capital stock is annual (an end-June point-in-time level), so it
+% must be interpolated onto the quarterly grid.
+%   'denton' (default) — proportional-Denton (movement-preserving) benchmarking
+%            to a quarterly real-GFCF perpetual-inventory indicator, so the
+%            within-year path follows measured investment and the post-last-
+%            benchmark tail (the jump-off region) tracks actual quarterly
+%            investment rather than a flat linear-level extrapolation.
+%   'linear' — straight line between fiscal-Q2 anchors (legacy). Kept available
+%            for reproducing the pre-2026-07-10 estimation vintage.
+% Override with:  K_INTERP_METHOD=linear matlab -batch prepare_supply_data
+K_INTERP_METHOD = getenv('K_INTERP_METHOD');
+if isempty(K_INTERP_METHOD), K_INTERP_METHOD = 'denton'; end
+
 %% 1. ABS 5206 Tab 6: industry GVA
 % ABS 5206 Tab 6 column structure (Data1 = chain volumes, Data2 = current prices):
 %   col 1-50: industry-level volumes (ANZSIC sectors A-S)
@@ -277,10 +291,31 @@ fprintf('\nInterpolating K and depreciation to quarterly...\n');
 % Helper: interpolate an annual series aligned at Q2 to quarterly
 interp_annual_to_q = @(k_ann) interp_annual_q2(k_ann, k_total_dates, dates_q, nQ);
 
-k_total_q    = interp_annual_to_q(k_total_annual);
-k_market_q   = interp_annual_to_q(k_market_annual);
-k_mining_q   = interp_annual_to_q(k_mining_annual);
-k_nonmin_q   = interp_annual_to_q(k_nonmining_market_annual);
+switch lower(K_INTERP_METHOD)
+    case 'denton'
+        % Quarterly real-GFCF indicators (chain volume), built by
+        % build_{mining,nonmining}_investment_quarterly.m: ABS 5204 T64 annual
+        % GFCF benchmark x ABS 5625 quarterly capex indicator (Denton).
+        inv_nonmin_q = load_inv_csv(fullfile(fileparts(datadir), ...
+            'nonmining_investment_quarterly_cvm.csv'), dates_q, nQ);
+        inv_mining_q = load_inv_csv(fullfile(fileparts(datadir), ...
+            'mining_investment_quarterly_cvm.csv'), dates_q, nQ);
+        inv_market_q = inv_nonmin_q + inv_mining_q;   % market-sector business GFCF
+        fprintf('  K interp method: DENTON (investment-shaped PIM indicator)\n');
+        % k_total spans dwellings + public too, for which there is no clean
+        % quarterly GFCF indicator here, and it feeds only the depreciation
+        % calc downstream -> keep it on legacy linear.
+        k_total_q  = interp_annual_to_q(k_total_annual);
+        k_market_q = denton_interp_q2(k_market_annual,           k_total_dates, inv_market_q, dates_q, nQ);
+        k_mining_q = denton_interp_q2(k_mining_annual,           k_total_dates, inv_mining_q, dates_q, nQ);
+        k_nonmin_q = denton_interp_q2(k_nonmining_market_annual, k_total_dates, inv_nonmin_q, dates_q, nQ);
+    otherwise
+        fprintf('  K interp method: LINEAR (legacy)\n');
+        k_total_q    = interp_annual_to_q(k_total_annual);
+        k_market_q   = interp_annual_to_q(k_market_annual);
+        k_mining_q   = interp_annual_to_q(k_mining_annual);
+        k_nonmin_q   = interp_annual_to_q(k_nonmining_market_annual);
+end
 
 fprintf('  K_total quarterly:       %d valid obs\n', sum(~isnan(k_total_q)));
 fprintf('  K_market quarterly:      %d valid obs\n', sum(~isnan(k_market_q)));
@@ -482,6 +517,95 @@ function k_q = interp_annual_q2(k_annual, k_dates, dates_q, nQ)
     v_idx = find(~nan_idx);
     if length(v_idx) >= 2
         k_q(nan_idx) = interp1(v_idx, k_q(v_idx), find(nan_idx), 'linear', 'extrap');
+    end
+end
+
+function inv_q = load_inv_csv(csvpath, dates_q, nQ)
+    % Load a quarterly real-investment CSV (col1 = date, col2 = value) and
+    % align to the master grid. Returns NaNs if the file is absent.
+    inv_q = nan(nQ, 1);
+    if ~isfile(csvpath)
+        warning('load_inv_csv: indicator not found: %s', csvpath);
+        return;
+    end
+    T = readtable(csvpath);
+    inv_q = align_to_q(datetime(T{:,1}), T{:,2}, dates_q);
+end
+
+function k_q = denton_interp_q2(k_annual, k_dates, inv_q, dates_q, nQ)
+    % Proportional-Denton (movement-preserving, D1) interpolation of an annual
+    % POINT-IN-TIME stock benchmark to quarterly, shaped by a quarterly
+    % real-investment perpetual-inventory indicator.
+    %
+    % For point benchmarks the proportional first-difference objective
+    %     min sum_t ( x_t/I_t - x_{t-1}/I_{t-1} )^2   s.t. x = benchmark at anchors
+    % is solved EXACTLY by linear interpolation of the ratio z_t = x_t/I_t
+    % between anchors (a straight line minimises squared first differences with
+    % fixed endpoints), with flat-ratio extrapolation beyond the end anchors.
+    % Falls back to legacy linear-level interp if the indicator is unusable.
+
+    % 1. Place annual benchmarks at fiscal-year Q2 (same convention as legacy).
+    bench = nan(nQ, 1);
+    for i = 1:length(k_dates)
+        if isnat(k_dates(i)) || isnan(k_annual(i)), continue; end
+        idx = find(year(dates_q) == year(k_dates(i)) & quarter(dates_q) == 2, 1);
+        if ~isempty(idx), bench(idx) = k_annual(i); end
+    end
+    b_idx = find(~isnan(bench));
+
+    % 2. Build the quarterly capital indicator by cumulating investment (PIM).
+    ind = pim_indicator(inv_q, bench, b_idx, nQ);
+
+    % 3. Fall back to legacy linear-level interp if the indicator cannot span
+    %    the benchmarked range (missing/degenerate investment quarters).
+    if length(b_idx) < 2
+        k_q = interp_annual_q2(k_annual, k_dates, dates_q, nQ);
+        return;
+    end
+    span = b_idx(1):b_idx(end);
+    if any(~isfinite(ind(span))) || any(ind(span) <= 0)
+        warning('denton_interp_q2: indicator unusable over benchmark span - falling back to linear.');
+        k_q = interp_annual_q2(k_annual, k_dates, dates_q, nQ);
+        return;
+    end
+
+    % 4. Proportional-Denton D1 == linear interp of the benchmark/indicator
+    %    ratio between anchors; flat-ratio extrapolation past the ends.
+    qi = (1:nQ)';
+    z  = interp1(b_idx, bench(b_idx) ./ ind(b_idx), qi, 'linear');
+    z(qi < b_idx(1))   = bench(b_idx(1))   / ind(b_idx(1));
+    z(qi > b_idx(end)) = bench(b_idx(end)) / ind(b_idx(end));
+    k_q = z .* ind;
+end
+
+function ind = pim_indicator(inv_q, bench, b_idx, nQ)
+    % Quarterly capital indicator via perpetual inventory:
+    %   K_t = (1-dq)*K_{t-1} + I_t
+    % seeded at the first annual benchmark and run both directions. The annual
+    % depreciation is implied from consecutive benchmarks and the intervening
+    % annual investment, so the indicator trend matches the stock it benchmarks.
+    ind = nan(nQ, 1);
+    if length(b_idx) < 2, return; end
+
+    d_list = [];
+    for j = 2:length(b_idx)
+        i0 = b_idx(j-1); i1 = b_idx(j);
+        Ia = sum(inv_q((i0+1):i1), 'omitnan');   % 4 quarters of fiscal-year GFCF
+        if bench(i0) > 0 && isfinite(Ia)
+            d_ann = (bench(i0) + Ia - bench(i1)) / bench(i0);
+            if isfinite(d_ann), d_list(end+1) = d_ann; end %#ok<AGROW>
+        end
+    end
+    d_ann = median(d_list, 'omitnan');
+    if ~isfinite(d_ann) || d_ann <= 0 || d_ann >= 1, d_ann = 0.05; end  % sane default
+    dq = 1 - (1 - d_ann)^(1/4);                  % quarterly depreciation
+
+    ind(b_idx(1)) = bench(b_idx(1));             % seed at first benchmark
+    for t = (b_idx(1)+1):nQ                      % forward PIM
+        ind(t) = (1 - dq) * ind(t-1) + inv_q(t);
+    end
+    for t = (b_idx(1)-1):-1:1                     % backward PIM
+        ind(t) = (ind(t+1) - inv_q(t+1)) / (1 - dq);
     end
 end
 

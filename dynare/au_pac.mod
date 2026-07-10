@@ -977,8 +977,8 @@ parameters
 
 a_pQ_GST = 0.05;
 // CES dual cost coeffs: pinned by CES calibration, NOT free params
-gamma_ulc = 0.2951;   // (1-alpha_k)*sigma_ces: ULC passthrough into VA price
-gamma_uck = 0.2415;   // alpha_k*sigma_ces: user-cost passthrough into VA price
+gamma_ulc = 0.2848;   // (1-alpha_k)*sigma_ces: ULC passthrough into VA price  [denton-K re-pin 2026-07-10: was 0.2951]
+gamma_uck = 0.2330;   // alpha_k*sigma_ces: user-cost passthrough into VA price  [denton-K re-pin 2026-07-10: was 0.2415]
 a_c_PAYG = -0.1;
 // === PAC c block policy function (frozen belief-VAR projection) ===
 // Several states carry EXACTLY-ZERO loadings (ibar, pi_us_gap, pibar_us, wt_H_real_gap below): structural
@@ -1120,9 +1120,9 @@ h_pac_n_nm_var_q_m_gap_lag_1 = 0.0000100320257437;
 h_pac_n_nm_var_yhat_nmk_gap_lag_1 = 0.0000537097806285;
 h_pac_n_nm_var_yhat_dw_gap_lag_1 = -0.0000192794482548;
 h_pac_n_nm_var_yhat_us_lag_1 = 0.0002204764987424;
-gamma_ulc_nm = 0.3543;   // (1-alpha_nm)*sigma_nm; non-mining ULC passthrough into VA price
-gamma_uck_nm = 0.1908;   // alpha_nm*sigma_nm; non-mining user-cost passthrough into VA price
-sigma_nm = 0.545;        // non-mining CES substitution elasticity; loads user-cost target ib_hat
+gamma_ulc_nm = 0.3488;   // (1-alpha_nm)*sigma_nm; non-mining ULC passthrough into VA price  [sector re-pin 2026-07-10: was 0.3543]
+gamma_uck_nm = 0.1878;   // alpha_nm*sigma_nm; non-mining user-cost passthrough into VA price  [sector re-pin 2026-07-10: was 0.1908]
+sigma_nm = 0.5366;       // non-mining CES substitution elasticity; loads user-cost target ib_hat  [sector re-pin 2026-07-10: synced to estimate_ces_2026_sector gate-fallback, was 0.545; FD est 0.34 fails [0.4,0.6] gate both under linear and denton]
 delta = 0.0033;      // belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg)
 lambda_q = 0.6769;   // belief-IS own-lag (ESAT-BVAR 2026-07-03 final run; was 0.6959)
 sigma_q = 0.0042;    // belief-IS rate slope, MODEL UNITS. CALIBRATED LIVE-CONSISTENT (ESAT-BVAR 2026-07-03): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine: biased ~0 -- percent-native posterior 0.0555 even under a 0.0648-pinning prior), and the old 0.0648 percent-on-percent vintage made beliefs ~10x MORE rate-sensitive than the live economy. 0.0042 makes the belief IS transmit a 100bp rate gap to ~-0.33% LR belief gap = the LIVE economy response (belief-live transmission consistency). Disclosed as calibrated.
@@ -1464,7 +1464,7 @@ m_ih = 0.670678;
 m_g  = 0.299821;   // market VA content of govt (distinct from non-market content w_nm_g=0.5817)
 m_x  = 0.343808;   // market VA content of total exports (resource + ag exports excluded)
 m_xnr = 0.533312;
-sigma_ces = 0.5366;
+sigma_ces = 0.5178;   // CES substitution elasticity (estimate_ces_2026 labour FOC) [denton-K re-pin 2026-07-10: was 0.5366]
 // FIVE-way GVA potential-output partition (sum to 1.0). Dwellings is a separate statistical-trend branch;
 // non-market = public admin + education + health.
 //   mining / non-mining-market / non-market-public / dwellings / agriculture
