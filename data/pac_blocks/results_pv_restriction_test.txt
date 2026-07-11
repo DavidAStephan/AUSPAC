@@ -1,0 +1,93 @@
++1 PV-coefficient restriction test — audit finding C1 (2026-07-11)
+Generated 11-Jul-2026 14:09:14 by report_pv_restriction_tests.m
+
+Every PAC block imposes its theoretical present-value forcing-term coefficient at
+exactly +1 BY SUBTRACTION (LHS = dep.var - PV_term - other imposed terms) before
+running OLS on the remaining free regressors. This is algebraically equivalent to
+constraining the coefficient on PV_term to 1 in a regression of the ORIGINAL
+dependent variable on [free regressors, PV_term]. This report undoes ONLY that one
+subtraction per block (every other imposed structural term -- growth-neutrality
+derived coefficients, trend/user-cost PV legs -- stays imposed exactly as in the
+production spec), re-estimates with PV_term free, and tests H0: coef = 1 via a
+classical Wald test, a Newey-West HAC Wald test (Bartlett kernel,
+L = floor(4*(n/100)^(2/9))), and a nested F-test against the restricted RSS.
+PURE DIAGNOSTIC: does not alter any committed coefficient, pin, or .mod parameter.
+
+----------------------------------------------------------------------------------------------------
+VA price (pac_pQ_nm)  [estimate_pac_va_price]
+Free regressor tested: PV(pi_Q*) (production spec imposes coef = +1 by subtraction)
+N = 108, k(unrestricted) = 13
+  free coefficient        =     3.9488
+  classical SE             =     1.2094   t(vs 1) =    2.44   p = 0.0166
+  HAC (NW, L=4 ) SE       =     1.4137   t(vs 1) =    2.09   p = 0.0397
+  Wald chi2(1, classical)  =     5.9448   p = 0.0148
+  Nested F(1,95)           =     5.9448   p = 0.0166   (RSS_r=51.9945, RSS_u=48.9325)
+  R^2(PV_term ~ other regressors) = 0.2359, coef 95% CI(NW) = [1.18, 6.72]
+  VERDICT (5%): REJECTS H0: coef=1 (fails +1 restriction)
+
+----------------------------------------------------------------------------------------------------
+Consumption (pac_c)  [estimate_pac_consumption]
+Free regressor tested: PV^2(yH - ybar) (production spec imposes coef = +1 by subtraction)
+N = 108, k(unrestricted) = 12
+  free coefficient        =    48.6611
+  classical SE             =  1652.5282   t(vs 1) =    0.03   p = 0.9771
+  HAC (NW, L=4 ) SE       =  1422.7967   t(vs 1) =    0.03   p = 0.9733
+  Wald chi2(1, classical)  =     0.0008   p = 0.9770
+  Nested F(1,96)           =     0.0008   p = 0.9771   (RSS_r=67.9463, RSS_u=67.9457)
+  R^2(PV_term ~ other regressors) = 0.2199, coef 95% CI(NW) = [-2740.02, 2837.34]  <- WEAK IDENTIFICATION: freed coefficient poorly pinned down by AU data, treat verdict as low-power
+  VERDICT (5%): FAILS TO REJECT H0: coef=1 (consistent with +1 restriction)
+
+----------------------------------------------------------------------------------------------------
+Business investment, non-mining (pac_ib_nm)  [estimate_pac_business_inv_nm]
+Free regressor tested: PV(q_hat) (production spec imposes coef = +1 by subtraction)
+N = 121, k(unrestricted) = 9
+  free coefficient        =    -3.9858
+  classical SE             =     8.8888   t(vs 1) =   -0.56   p = 0.5760
+  HAC (NW, L=4 ) SE       =    12.8585   t(vs 1) =   -0.39   p = 0.6989
+  Wald chi2(1, classical)  =     0.3146   p = 0.5749
+  Nested F(1,112)           =     0.3146   p = 0.5760   (RSS_r=23451.8641, RSS_u=23386.1695)
+  R^2(PV_term ~ other regressors) = 0.4980, coef 95% CI(NW) = [-29.19, 21.22]  <- WEAK IDENTIFICATION: freed coefficient poorly pinned down by AU data, treat verdict as low-power
+  VERDICT (5%): FAILS TO REJECT H0: coef=1 (consistent with +1 restriction)
+
+----------------------------------------------------------------------------------------------------
+Household investment (pac_ih)  [estimate_pac_housing_inv]
+Free regressor tested: PV(Ihat*_H) (production spec imposes coef = +1 by subtraction)
+N = 70, k(unrestricted) = 10
+  free coefficient        =     0.1204
+  classical SE             =     3.7808   t(vs 1) =   -0.23   p = 0.8168
+  HAC (NW, L=3 ) SE       =     2.4735   t(vs 1) =   -0.36   p = 0.7234
+  Wald chi2(1, classical)  =     0.0541   p = 0.8160
+  Nested F(1,60)           =     0.0541   p = 0.8168   (RSS_r=394.8279, RSS_u=394.4720)
+  R^2(PV_term ~ other regressors) = 0.8559, coef 95% CI(NW) = [-4.73, 4.97]
+  VERDICT (5%): FAILS TO REJECT H0: coef=1 (consistent with +1 restriction)
+
+----------------------------------------------------------------------------------------------------
+Employment (pac_n_nm)  [estimate_pac_employment]
+Free regressor tested: PV(nhat*_S) (production spec imposes coef = +1 by subtraction)
+N = 124, k(unrestricted) = 9
+  free coefficient        =     2.2572
+  classical SE             =     0.1992   t(vs 1) =    6.31   p = 0.0000
+  HAC (NW, L=4 ) SE       =     0.2920   t(vs 1) =    4.31   p = 0.0000
+  Wald chi2(1, classical)  =    39.8265   p = 0.0000
+  Nested F(1,115)           =    39.8265   p = 0.0000   (RSS_r=8.0860, RSS_u=6.0060)
+  R^2(PV_term ~ other regressors) = 0.8703, coef 95% CI(NW) = [1.68, 2.83]
+  VERDICT (5%): REJECTS H0: coef=1 (fails +1 restriction)
+
+====================================================================================================
+HEADLINE SUMMARY vs paper Table 3.3 ("Four of five pass" claim)
+block                                          coef     se(NW)    t(NW)    p(NW)        N   verdict (5%, HAC)
+VA price (pac_pQ_nm)                         3.9488     1.4137     2.09   0.0397      108   REJECTS +1
+Consumption (pac_c)                         48.6611  1422.7967     0.03   0.9733      108   passes (fails to reject +1) [WEAK ID, R2=0.22]
+Business investment, non-mining (pac_ib_nm)    -3.9858    12.8585    -0.39   0.6989      121   passes (fails to reject +1) [WEAK ID, R2=0.50]
+Household investment (pac_ih)                0.1204     2.4735    -0.36   0.7234       70   passes (fails to reject +1)
+Employment (pac_n_nm)                        2.2572     0.2920     4.31   0.0000      124   REJECTS +1
+
+3 of 5 blocks fail to reject the +1 restriction at 5% (HAC); 2 of those 3 are weakly
+identified (either R^2(PV_term ~ other regressors) > 0.90, i.e. collinear with the rest of
+the design, OR the freed coefficient's own 95% HAC CI has half-width > 10, i.e. the
+PV_term itself carries almost no identifying variation -- e.g. a block whose converged
+discount chi sits at/near its lower clamp) -- a non-rejection there is low statistical
+power, not confirmatory evidence for +1.
+Table 3.3 (03-methodology.md) claims "Four of five pass" (all but business investment).
+Compare the count above to that claim; see report header for methodology, and
+pac_helpers/pv_restriction_test.m for the exact nested-test construction.

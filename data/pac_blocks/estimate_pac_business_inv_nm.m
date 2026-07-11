@@ -156,6 +156,21 @@ else
     fprintf(fid, 'VERDICT: non-mining admits a valid fit -> candidate sector writeback (GATE h_pac regen first).\n');
 end
 fclose(fid);
+
+% +1 PV-restriction test (audit C1, 2026-07-11): gated dump of the final
+% restricted design (X, LHS) + the structural demand PV term whose
+% coefficient is imposed at +1 (PV_q_hat, subtracted from the LHS above; the
+% separately-calibrated -sigma user-cost leg PV_rKB_hat is untouched/still
+% imposed -- it is not the +1 restriction under test). Consumed by
+% report_pv_restriction_tests.m. Estimated VALUES above are untouched;
+% default (AUSPAC_PV_DUMP unset) output is identical to before this change.
+if ~isempty(getenv('AUSPAC_PV_DUMP'))
+    pvd = struct('X', X, 'LHS_restricted', LHS, 'PV_term', PV_q_hat, ...
+                 'pv_name', 'PV(q_hat)', 'block', 'Business investment, non-mining (pac_ib_nm)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'pv_dump_business_inv_nm.mat'), '-struct', 'pvd');
+    fprintf('[PVTEST] dumped restricted X/LHS/PV term to pv_dump_business_inv_nm.mat\n');
+end
+
 fprintf('\nWrote results_business_inv_nm.{mat,txt}\n=== done ===\n');
 
 %% Helpers (identical to estimate_pac_business_inv.m)

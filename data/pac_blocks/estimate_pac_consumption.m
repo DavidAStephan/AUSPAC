@@ -221,6 +221,19 @@ if ~isempty(getenv('AUSPAC_HAC_DUMP'))
     fprintf('[HAC] dumped final X/y to hac_dump_consumption.mat\n');
 end
 
+% +1 PV-restriction test (audit C1, 2026-07-11): gated dump of the final
+% restricted design (X, LHS) + the structural PV term whose coefficient is
+% imposed at +1 (PV2_yH, subtracted from the LHS above). Consumed by
+% report_pv_restriction_tests.m, which frees that coefficient and runs a
+% Wald/LR test of H0: coef=1. Estimated VALUES above are untouched; default
+% (AUSPAC_PV_DUMP unset) output is identical to before this change.
+if ~isempty(getenv('AUSPAC_PV_DUMP'))
+    pvd = struct('X', X, 'LHS_restricted', LHS, 'PV_term', PV2_yH, ...
+                 'pv_name', 'PV^2(yH - ybar)', 'block', 'Consumption (pac_c)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'pv_dump_consumption.mat'), '-struct', 'pvd');
+    fprintf('[PVTEST] dumped restricted X/LHS/PV term to pv_dump_consumption.mat\n');
+end
+
 fprintf('\n=== Phase L2-C3 complete ===\n');
 
 %% Helpers

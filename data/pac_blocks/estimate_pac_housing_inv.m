@@ -193,6 +193,20 @@ if ~isempty(getenv('AUSPAC_HAC_DUMP'))
     fprintf('[HAC] dumped final X/y to hac_dump_housing_inv.mat\n');
 end
 
+% +1 PV-restriction test (audit C1, 2026-07-11): gated dump of the final
+% restricted design (X, LHS) + the structural gap-PV term whose coefficient
+% is imposed at +1 (PV_IH_gap, subtracted from the LHS above; the trend PV
+% leg PV_IH_trend, imposed at -1, stays imposed -- it is a separate
+% restriction, not under test here). Consumed by
+% report_pv_restriction_tests.m. Estimated VALUES above are untouched;
+% default (AUSPAC_PV_DUMP unset) output is identical to before this change.
+if ~isempty(getenv('AUSPAC_PV_DUMP'))
+    pvd = struct('X', X, 'LHS_restricted', LHS, 'PV_term', PV_IH_gap, ...
+                 'pv_name', 'PV(Ihat*_H)', 'block', 'Household investment (pac_ih)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'pv_dump_housing_inv.mat'), '-struct', 'pvd');
+    fprintf('[PVTEST] dumped restricted X/LHS/PV term to pv_dump_housing_inv.mat\n');
+end
+
 fprintf('\n=== Phase L2-C4 complete ===\n');
 
 %% Helpers

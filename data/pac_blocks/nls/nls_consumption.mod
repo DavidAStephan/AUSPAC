@@ -23,7 +23,17 @@ parameters b0_c b1_c a1_c bpac_c b2_c b3_c g1_c g2_c g3_c g4_c c0_c cpv2_c rho_x
 
 b0_c = 0.2006; b1_c = -0.1197; a1_c = -110.06; bpac_c = 1.0124; b2_c = 0.0037; b3_c = -0.0033;
 g1_c = -0.9727; g2_c = -13.1138; g3_c = 1.71; g4_c = 2.5784; c0_c = 0.1558;
-cpv2_c = 1.0;                    // structural coef 1 on PV^2(y_H - y_bar) -- calibrated, not estimated
+cpv2_c = 1.0;                    // structural coef 1 on PV^2(y_H - y_bar) -- calibrated, not estimated.
+                                  // AUDIT NOTE (C1, 2026-07-11): this is exactly the +1 PV-coefficient
+                                  // restriction Table 3.3 claims was "tested" for this block. Dynare's
+                                  // pac.estimate cannot free this coefficient (see file header), so the
+                                  // free-coefficient test lives in the hand estimator instead: see
+                                  // data/pac_helpers/pv_restriction_test.m, invoked from
+                                  // estimate_pac_consumption.m under AUSPAC_PV_DUMP, consolidated in
+                                  // data/pac_blocks/results_pv_restriction_test.txt /
+                                  // dynare/pv_restriction_test_report.txt. Left pinned at 1.0 here
+                                  // regardless of that test's outcome -- unpinning is a separate,
+                                  // user-gated decision, not made by this change.
 rho_xc = 0.0; cc_xc = 0.0;       // target-growth AR(1); overwritten from prep_consumption.mat before pac.initialize
 beta_pac = 0.98;                 // same discount as production au_pac.mod
 
