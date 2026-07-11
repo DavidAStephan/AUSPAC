@@ -380,6 +380,7 @@ parameters
 	w_x_ag
 	b_xres
 	omega_m_imp
+	phi_mcapex_dom
 	w_ib_m
 	w_pq_nm
 	w_pq_m
@@ -1440,6 +1441,25 @@ w_x_res     = 0.513;    // resource (mining) share of total exports by gross val
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrated 0; insig)
 omega_m_imp = 0.174;    // import content of mining capex
+// C4 (2026-07-11, mining-capex domestic-content spillover; audit Finding 4): the dln_Q_nm_dem investment leg
+// (:3146) previously subtracted w_ib_m*dln_ib_m WHOLESALE, netting mining capex's non-mining-market demand
+// contribution to exactly zero (only the import leg omega_m_imp*w_ib_m*dln_ib_m in `iad` survived). The 115-product
+// I-O table (io_tables_australia.xlsx, via build_io_bridge.m) has NO purchasing-industry axis for GFCF -- Table 2's
+// three GFCF columns are by PRODUCT TYPE aggregated across ALL investing sectors, so there is no literal
+// "mining-GFCF column" to extract; build_io_bridge.m's m_ib (=0.670678, market-ex-ag VA content per $ of the
+// ECONOMY-WIDE capital-goods bundle) is the best available I-O routing coefficient and is already used for every
+// other investment leg in dln_Q_nm_dem. phi_mcapex_dom = (1-omega_m_imp)*m_ib reuses that SAME coefficient, scaled
+// down by mining's own (already-pinned, I-O-sourced) import-content share, so mining capex is treated as an
+// average-basket investment dollar MINUS its documented extra import leakage -- conservative by construction
+// (phi_mcapex_dom < m_ib, so the domestic-content add-back at :3146 is strictly smaller than the subtraction it
+// partially offsets; net mining leakage into `iad` stays exactly omega_m_imp, unchanged). NB the sign nets out
+// POSITIVE because dln_ib itself mechanically CONTAINS w_ib_m*dln_ib_m via the aggregation identity
+// ln_ib_level = w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc (with diff(ln_ib_m_cyc) == dln_ib_m exactly): the
+// pre-existing -w_ib*m_ib*w_ib_m*dln_ib_m subtraction exactly cancels that embedded term, so the net mining-capex
+// coefficient in dln_Q_nm_dem is +w_ib*phi_mcapex_dom*w_ib_m >= 0 -- no double-count. Gated live by this
+// parameter (=0 restores the pre-C4 zero-multiplier behavior bit-identically); see research/MCAPEX_SPILLOVER_C4_NOTE.md
+// for the 2003-2012 historical-decomposition test that set the default below.
+phi_mcapex_dom = (1 - omega_m_imp) * m_ib;   // = 0.553980 (0.826*0.670678); see comment above and research/MCAPEX_SPILLOVER_C4_NOTE.md
 w_ib_m      = 0.21;     // mining share of business investment FLOW (distinct from stock share w_k_m=0.247)
 // Sector composites (aggregate factor-demand blocks retired into clone+mining composites):
 w_pq_nm     = 0.6057;   // non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ_level_nm, as in share_Qag_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ_dom denominator (1-w_pq_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation).
@@ -3141,9 +3161,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ============================ MARKET-DEMAND RESIDUAL GAP (live) ============================
 	// yhat_nm_resid below FEEDS yhat_au, hence headline ln_Q. m_i = MARKET VA content per $; no -w_m import leg
 	// (netted inside m_i), no iv_gap, govt at m_g. De-drifted (each leg minus g_*) => SS=0. The business-investment
-	// leg uses NON-MINING investment (strips the mining-capex level contribution); dln_ib_m~0 under eps_i => monetary bit-identical.
+	// leg uses NON-MINING investment (strips the mining-capex level contribution) PLUS a domestic-content spillover
+	// add-back: C4 (2026-07-11, audit Finding 4) -- +phi_mcapex_dom*w_ib_m*dln_ib_m routes the DOMESTIC-CONTENT
+	// share of mining capex growth to non-mining-market suppliers (construction/engineering services), instead of
+	// netting the whole mining-investment demand contribution to zero. phi_mcapex_dom < m_ib by construction (see
+	// param block), so the add-back is strictly smaller than the w_ib*m_ib*w_ib_m*dln_ib_m subtraction it partially
+	// offsets -- no double-count, and the `iad` import leg (omega_m_imp*w_ib_m*dln_ib_m) is untouched. dln_ib_m's
+	// own SS=0 (:3740-area steady_state_model), so this add-back is automatically SS-neutral (no re-derivation of
+	// the analytic SS block needed). phi_mcapex_dom=0 reproduces the pre-C4 equation bit-identically.
+	// dln_ib_m~0 under eps_i => monetary bit-identical either way.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0)
 	[blockname='',name='qn_m_abs']
