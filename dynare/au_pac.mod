@@ -4100,7 +4100,12 @@ alpha_c_w         = 0.0;    // RETIRED: wealth moved from the SR consumption equ
 b_HtM             = 0.32;
 b_PAC_c           = 0.8263;  // RETIRED from ln_c_level (loaded the degenerate-RW proxy dy_bar_gap; replaced by kappa_c_gn); kept declared
 // Consumption growth-neutrality correction (minted): dimensionless, applies directly to (dln_y_star-g_y) with no /100.
-kappa_c_gn        = 0.0607862979381021;
+// RE-SPLICED 2026-07-11 (C5b, AUDIT_FINDINGS.md Finding 5 / item iii): the 2026-06-20 literal below (0.0607862979381021)
+// was minted from a stale aux_consumption_dd.mod that missed the 2026-07-03 b0_c re-pin (0.2307->0.2006). Regenerated
+// at current pins (b0_c=0.2006, rho_c_aux=0.581, b1_c=0.01, beta_pac=0.98) via
+// `matlab -sd dynare/aux -batch "regen_kappa_c_gn"` -- see aux/regen_kappa_c_gn.m / aux/kappa_c_gn_regen.txt for
+// full provenance. New value +18.3% vs the stale literal; check_pac_restrictions now 17/17 (was 16/17).
+kappa_c_gn        = 0.0718817812118743;
 
 // ====================================================================
 // BI block: imported calibration. AU business investment data structurally rejects the strict PAC restriction

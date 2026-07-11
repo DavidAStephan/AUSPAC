@@ -31,8 +31,10 @@ run_gate "HYBRID (REGIME=2)"    check_bk     "-DREGIME=2" gate_R2.log
 run_gate "full-MCE (REGIME=1)"  check_bk     "-DREGIME=1" gate_R1.log
 
 # C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): check_bk.m now writes a REGIME-LABELED
-# report per run (check_bk_report_regime{0,1,2}.txt; check_bk_var.m's check_bk_var_report.txt is
-# already unambiguously REGIME=0-only) instead of the single check_bk_report.txt every regime used
+# report per run (check_bk_report_regime{1,2}.txt, i.e. REGIME=1 and REGIME=2 only -- REGIME=0 goes
+# through check_bk_var.m, which already writes its own unambiguously-REGIME=0-only
+# check_bk_var_report.txt, never a check_bk_report_regime0.txt) instead of the single
+# check_bk_report.txt every regime used
 # to clobber -- so there is no longer anything to `git checkout --` away. The three runs above
 # leave THREE distinct, correctly-labeled evidence files on disk; commit them (`git add -f` if
 # gitignored) rather than reverting them. The old revert line silently discarded the full-MCE

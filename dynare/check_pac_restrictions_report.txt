@@ -1,6 +1,6 @@
-PAC RESTRICTION + NETTING GUARD -- FAIL
+PAC RESTRICTION + NETTING GUARD -- PASS
 
-== OK (16) ==
+== OK (17) ==
   + a_c_y = 0.4190 == 1 - rho_c_aux (0.4190)  [consumption perm-income anchor]
   + a_c_yh = 0.4190 == 1 - rho_c_aux (0.4190)  [consumption disposable-income leg]
   + a_ih_y = 0.3010 == 1 - rho_ih_aux (0.3010)  [housing income anchor]
@@ -17,6 +17,6 @@ PAC RESTRICTION + NETTING GUARD -- FAIL
   + b0_pQ = 0.2577 in (0,1)  [VA price (non-mining) EC speed]
   + b0_ib = 0.0960 in (0,1)  [business investment (non-mining) EC speed]
   + b0_ibm = 0.1269 in (0,1)  [business investment (mining) EC speed]
+  + kappa_c_gn = 0.0718817812 matches fresh regen (b0_c=0.2006) -- no drift
 
-== FAIL (1) ==
-  ! KAPPA_C_GN STALE: au_pac.mod literal = 0.0607862979 but a fresh mint at the CURRENT b0_c pin (0.2006) gives 0.0718817812 (+18.3% relative) -- kappa_c_gn was minted 2026-06-20 against a b0_c since re-pinned (2026-07-03); re-splice the fresh value into au_pac.mod:~4103 (orchestrator decision -- NOT applied automatically by this check)
+== FAIL (0) ==
