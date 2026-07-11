@@ -1,0 +1,53 @@
+################## AU-PAC OPTIMAL-CONTROL POLICY ANALYSIS ##################
+jump-off = latest common quarter (T=127 obs); add-factor decay=0.50.
+expectations REGIME=2  HYBRID (financial fwd, real VAR) ; policy engine: stacked anticipated-shock (COMMITMENT).
+loss = sum beta^t [ w_pi*pigap^2 + w_y*actgap^2 + w_di*dCash^2 + w_i*igap^2 ]  (annualised pp).
+mandate: w_pi=1.00  w_y=1.00 (u_gap)  w_di=1.00  w_i=0.00 ; beta=0.990 ; target=2.50% ; Hopt=120q.
+constraints: ELB=off ; u-floor=3.00% over 20q (both enforced jointly in the policy QP).
+anchors (ann): GDP 3.0%, inflation target 2.50%, neutral cash 4.20%, NAIRU 4.5%.
+
+===== (1) OPTIMAL CASH-RATE PATH vs ESTIMATED-RULE BASELINE (annualised %) =====
+  horizon ->                   |    T+1    T+2    T+4    T+6    T+8   T+12
+  Cash rate  (optimal)         |  42.54  58.36  57.46  51.64  47.64  43.21
+  Cash rate  (est. rule)       |   4.54   4.77   5.58   6.30   6.59   6.29
+    -> policy gap (pp)         |  38.01  53.59  51.88  45.34  41.05  36.92
+  ----
+  GDP growth (optimal)         |   0.14 -14.87 -25.37 -10.42   0.71   1.37
+     -> vs baseline (pp)       |  -1.44 -13.26 -27.88 -13.79  -2.89  -2.48
+  CPI infl.  (optimal)         |  -3.00  -9.07  -5.10  -3.05  -0.46   2.65
+     -> vs baseline (pp)       |  -3.76 -11.97  -9.45  -5.46  -1.22   2.05
+  Output gap (optimal)         |  -1.22  -5.58 -18.98 -26.03 -25.89 -21.05
+     -> vs baseline (pp)       |  -0.36  -3.66 -16.59 -24.05 -24.46 -20.91
+  Unemployment (optimal)       |   0.34   0.36   3.00   8.17  10.16   7.33
+     -> vs baseline (pp)       |   0.00   0.33   2.78   6.39   6.82   2.62
+  Wage growth (optimal)        |   7.70  -0.58 -13.59 -16.41 -16.06 -10.23
+  10y yield  (optimal)         |  37.93  37.86  36.07  33.98  32.44  31.12
+
+===== (2) LOSS DECOMPOSITION (discounted, over 120q) =====
+  component                    |  est. rule    optimal
+  inflation-gap  (w_pi term)   |     41.134    474.757
+  activity-gap   (w_y  term)   |    101.173    243.988
+  rate-change    (w_di term)   |      0.803   1748.352
+  TOTAL LOSS                   |    143.111   2467.097
+  loss reduction from optimal control: -1623.9% (143.111 -> 2467.097).
+
+===== (3) MANDATE SENSITIVITY (annualised % cash, own-loss minimiser) =====
+  mandate                        | cash T+1 cash T+4 cash T+8     peak  own loss
+  FRB/US eq-wt (w_y=1.0,w_di=1.0) |    42.54    57.46    47.64    60.97    2467.1
+  Balanced-approach (w_y=3.0)    |    45.37    55.04    40.66    61.05    2837.2
+  Inflation-focused (w_y=0.3)    |    40.27    57.67    51.47    59.76    2251.7
+  Inertial   (w_di=3.0)          |    37.44    60.14    61.40    61.93    5507.9
+  (IMPACT cash T+1 is the clean monotonic read: less activity weight w_y => harder impact hike.
+   Each row minimises its OWN loss, so the loss column is not comparable across rows.)
+
+===== (4) AUDIT / VERIFICATION =====
+  backward transition spectral radius max|eig(T)| = 1.0000 (stable / trend unit roots).
+  policy IRF decayed by Hopt: |AP(end,1)|=8.74e-05 |AA(end,1)|=8.19e-03 (~0 => truncation negligible).
+  forward-guidance channel active: max|upper-tri(A_act)| = 0.0822 (>0 => a FUTURE cash change moves activity today; nnz(Jp1)=3 leads).
+  multiplier algebra vs state-space cash path: max|diff| = 3.55e-14 (~0 => linear pipeline exact).
+  baseline (e=0) feasibility vs active constraint(s): INFEASIBLE -- 4/20 enforced quarters violate the floor/ELB (worst 2.78pp violation).
+  loss(optimal) <= loss(baseline) [raw]: N/A -- baseline is infeasible under these constraints, not a valid comparator.
+  loss(optimal) <= loss(nearest-feasible point to baseline (min-norm projection onto the active constraint set)): YES (2467.0974 <= 2716.1829).
+  jump-off sanity: baseline peak cash=6.6%, peak wage=11.8% -> EXTREME baseline: refresh the data vintage (build_dataset/refresh_vintage or build_from_manual) before trusting LEVELS; the OPTIMAL-vs-BASELINE deltas + loss ranking remain valid.
+  constraints (joint QP): ON (quadprog) -- u-floor@3.00%: 1/20 q binding.
+###########################################################################

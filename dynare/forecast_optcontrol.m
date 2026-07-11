@@ -159,7 +159,7 @@ P=struct('AP',AP,'AA',AA,'ADi',ADi,'AI',AI,'AU',AU,'wvec',wvec,'gP0',gP0,'gA0',g
          'i_ss',i_ss,'u_ss',u_ss,'recon',{{recon}});
 
 %% ---------------- PRIMARY SOLVE ----------------
-[eStar,Yo,LD,con_status]=solve_oc(P,CFG.w_pi,CFG.w_y,CFG.w_di,CFG.w_i,CFG.elb_ann,CFG.u_floor);
+[eStar,Yo,LD,con_status,feasB]=solve_oc(P,CFG.w_pi,CFG.w_y,CFG.w_di,CFG.w_i,CFG.elb_ann,CFG.u_floor);
 
 %% ---------------- AUDIT / SELF-VERIFICATION ----------------
 eigT=max(abs(eig(T)));                                  % spectral radius of the backward transition
@@ -242,7 +242,17 @@ else
 p('  no anticipation (backward regime): max|upper-tri(A_act)| = %.2e (=0 => causal only).', fg);
 end
 p('  multiplier algebra vs state-space cash path: max|diff| = %.2e (~0 => linear pipeline exact).', mm_err);
-p('  loss(optimal) <= loss(baseline): %s (%.4f <= %.4f).', ternary(Lopt<=Lbase+1e-6,'YES','NO -- BUG'), Lopt, Lbase);
+if feasB.active && ~feasB.base_feasible
+    % baseline (e=0) is OUTSIDE the feasible set of the constrained QP -- "loss(optimal) <=
+    % loss(baseline)" is not a valid correctness check in this case (see solve_oc). Report the
+    % infeasibility explicitly and check against a genuine feasible reference instead.
+    p('  baseline (e=0) feasibility vs active constraint(s): INFEASIBLE -- %d/%d enforced quarters violate the floor/ELB (worst %.2fpp violation).', ...
+       feasB.nviol, feasB.ntotal, feasB.maxviol);
+    p('  loss(optimal) <= loss(baseline) [raw]: N/A -- baseline is infeasible under these constraints, not a valid comparator.');
+    p('  loss(optimal) <= loss(%s): %s (%.4f <= %.4f).', feasB.ref_label, ternary(Lopt<=feasB.ref_loss+1e-6,'YES','NO -- BUG'), Lopt, feasB.ref_loss);
+else
+    p('  loss(optimal) <= loss(baseline): %s (%.4f <= %.4f).', ternary(Lopt<=Lbase+1e-6,'YES','NO -- BUG'), Lopt, Lbase);
+end
 cashB=CASH(Yb); wageB=WAGE(Yb);
 extreme = max(cashB(2:Hrep+1))>2*i_ss*4 || max(abs(wageB(2:Hrep+1)))>10;
 p('  jump-off sanity: baseline peak cash=%.1f%%, peak wage=%.1f%% -> %s.', max(cashB(2:Hrep+1)), max(wageB(2:Hrep+1)), ...
@@ -252,7 +262,7 @@ p('###########################################################################')
 fclose(fid);
 
 %% ================= reusable optimal-control solver =================
-function [e,Yo,LD,status]=solve_oc(P,wp,wy,wd,wi,elb_ann,u_floor)
+function [e,Yo,LD,status,feas]=solve_oc(P,wp,wy,wd,wi,elb_ann,u_floor)
 % closed-form (unconstrained) LQ optimal control; ELB and/or u-floor via bound-constrained QP.
 % BOTH occasionally-binding constraints are LINEAR in the policy path e and are stacked into ONE QP:
 %   ELB:      cash level 4*i_ss + iL0 + AI*e  >= elb_ann   <=>  AI*e >= (elb_ann-4*i_ss) - iL0
@@ -273,6 +283,32 @@ if isfinite(u_floor)
     ix=P.uf_start:min(P.Hopt,P.uf_start+P.uf_window-1);      % medium-term window (near-term u is predetermined)
     G=[G; P.AU(ix,:)]; d=[d; (u_floor-P.u_ss)-P.gU0(ix)];
     tags{end+1}='u-floor'; lvl{end+1}=u_floor; rng(end+1,:)=[size(G,1)-numel(ix)+1, size(G,1)];
+end
+% ---- baseline (e=0) feasibility w.r.t. the ACTIVE constraint set, BEFORE solving ----
+% (audit fix, Finding 2 / C2: "loss(optimal) <= loss(baseline)" is only a valid correctness
+%  check if e=0 is itself inside the feasible set {e : G e >= d}. A correctly-posed convex QP
+%  cannot lose to a FEASIBLE competitor, but it can legitimately have higher loss than an
+%  INFEASIBLE one -- that is not a bug in the QP, it is an invalid comparison. Detect it here
+%  so the caller can report against a genuine feasible reference instead.)
+feas.active = ~isempty(G);
+feas.base_feasible = true; feas.nviol = 0; feas.ntotal = size(G,1); feas.maxviol = 0;
+feas.ref_e = zeros(P.Hopt,1); feas.ref_label = 'baseline (e=0)';
+if feas.active
+    viol0 = max(0, d);                                 % G*0 - d = -d ; violated rows have d>0
+    feas.nviol = sum(viol0>1e-4); feas.maxviol = max(viol0); feas.base_feasible = (feas.nviol==0);
+    if ~feas.base_feasible
+        % nearest feasible point to the baseline (min-norm projection onto {G e >= d}) --
+        % a genuine, non-trivial feasible reference distinct from the loss-optimum itself.
+        if exist('quadprog','file')
+            optP=optimoptions('quadprog','Display','off');
+            [eP,~,flagP]=quadprog(2*eye(P.Hopt),zeros(P.Hopt,1),-G,-d,[],[],[],[],e,optP);
+            okP=(flagP==1)&&~isempty(eP);
+        else
+            [eP,okP,~]=qp_activeset(2*eye(P.Hopt),zeros(P.Hopt,1),G,d);
+        end
+        if okP, feas.ref_e=eP; feas.ref_label='nearest-feasible point to baseline (min-norm projection onto the active constraint set)';
+        else,   feas.ref_e=e;  feas.ref_label='constrained optimum (no feasible baseline projection found)'; end
+    end
 end
 status='off (unconstrained)';
 if ~isempty(G)
@@ -296,6 +332,9 @@ Yo=P.recon{1}(e);
 zP=P.gP0+P.AP*e; zA=P.gA0+P.AA*e; zD=P.gDi0+P.ADi*e; zI=P.iL0+P.AI*e;
 LD.pi=wp*sum(P.wvec.*zP.^2); LD.y=wy*sum(P.wvec.*zA.^2); LD.di=wd*sum(P.wvec.*zD.^2); LD.i=wi*sum(P.wvec.*zI.^2);
 LD.total=LD.pi+LD.y+LD.di+LD.i;
+% loss at the (feasible) reference point -- same formula, only meaningful if feas.active
+zPr=P.gP0+P.AP*feas.ref_e; zAr=P.gA0+P.AA*feas.ref_e; zDr=P.gDi0+P.ADi*feas.ref_e; zIr=P.iL0+P.AI*feas.ref_e;
+feas.ref_loss = wp*sum(P.wvec.*zPr.^2)+wy*sum(P.wvec.*zAr.^2)+wd*sum(P.wvec.*zDr.^2)+wi*sum(P.wvec.*zIr.^2);
 end
 
 %% ================= forward (MCE/hybrid) stacked-time engine =================
