@@ -35,8 +35,7 @@ solved = ok && exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') 
 % the SS actually used. tol 1e-6 (the H1 regen made the pv literals SS-exact). ---
 maxres = NaN;
 if solved
-    res_stat = au_pac.static_resid(oo_.dr.ys, zeros(M_.exo_nbr,1), M_.params);
-    maxres = max(abs(res_stat));
+    maxres = assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_bk', 'assert', false);
 end
 ss_ok = solved && (maxres < 1e-6);
 n_exp = NaN; maxeig = NaN; nfwd = NaN;
@@ -119,8 +118,21 @@ rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
 gate_ok = ok && bk_ok && eig_ok && irf_ok && nom_ok && rev_ok && ss_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
+% --- C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): per-regime report filenames.
+% Previously this ALWAYS wrote the single file check_bk_report.txt regardless of which regime
+% was actually run -- gate_all_regimes.sh ran R0/R2/R1 in sequence through this same file and
+% then `git checkout --`'d it back to whatever was last committed, i.e. the full-MCE (R1) run's
+% evidence was generated then immediately discarded, and the committed file's regime provenance
+% depended entirely on which regime someone happened to run+commit last (the exact REGIME=1-vs-
+% HYBRID mislabel the audit found). Now: ALWAYS write a regime-labeled file, and additionally
+% mirror to the canonical check_bk_report.txt ONLY for the default regime (HYBRID/REGIME=2), so
+% existing "check_bk_report.txt = HYBRID" references stay valid without ever risking a silent
+% overwrite by a non-default run.
+regnum = 2; tok = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once'); if ~isempty(tok), regnum = str2double(tok{1}); end
+regname = 'HYBRID'; if regnum == 1, regname = 'full-MCE'; elseif regnum ~= 2, regname = sprintf('REGIME=%d', regnum); end
+
 L = {};
-L{end+1} = sprintf('========== au_pac forward-regime gate (default HYBRID/REGIME=2) ==========');
+L{end+1} = sprintf('========== au_pac forward-regime gate (%s / REGIME=%d) ==========', regname, regnum);
 L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
@@ -129,14 +141,17 @@ L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the noch
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
 L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
-L{end+1} = sprintf('HYBRID GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d nom=%d revert=%d  => %s', ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, gs);
+L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d nom=%d revert=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
-fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
+fid=fopen(sprintf('check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);
+if regnum == 2   % default/HYBRID: also mirror to the canonical filename (back-compat; unambiguous now that R1/R0 never touch it)
+    fid=fopen('check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
+end
 
-assert(gate_ok, 'check_bk HYBRID GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d nom=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)', ...
-       ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
-fprintf('check_bk HYBRID GATE PASSED.\n');
+assert(gate_ok, 'check_bk %s GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d nom=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)', ...
+       upper(regname), ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+fprintf('check_bk %s GATE PASSED.\n', regname);
 
 function v = local_getp(pn, pv, s, d)
     ix = find(strcmp(pn, s), 1);

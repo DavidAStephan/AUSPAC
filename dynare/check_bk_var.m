@@ -23,10 +23,9 @@ n  = M_.endo_nbr; ne = M_.exo_nbr;
 % and the "max|steady_state| = 0" check could not fail; audit H3 2026-06-10). The real
 % test is the STATIC RESIDUAL at dr.ys: the model equations must hold there. ---
 ys = oo_.dr.ys;
-res_stat = au_pac.static_resid(ys, zeros(ne,1), M_.params);
-maxres = max(abs(res_stat));
 % tol 1e-6: the H1 regen (2026-06-10) rewrote the pv_* literals in deviation form,
 % so the old <=5.8e-4 raw-inflation-level leakage is gone; SS is an exact fixed point.
+maxres = assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_bk_var', 'assert', false);
 ss_ok = maxres < 1e-6;
 
 % --- linearised dynamic Jacobian at the true SS (sparse 7.0 API; for an exactly linear

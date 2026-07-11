@@ -7,6 +7,9 @@ eval(['dynare au_pac.mod ' flags ' nograph']);
 n = M_.endo_nbr; exo0 = zeros(M_.exo_nbr,1);
 [ys, ~, check1] = feval([M_.fname '.steadystate'], zeros(n,1), exo0, M_.params);
 r = full(feval([M_.fname '.static_resid'], ys, exo0, M_.params));
+if isfield(oo_,'dr') && isfield(oo_.dr,'ys') && ~isempty(oo_.dr.ys)
+    assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'ss_resid_names', 'assert', false);   % C5: shared helper (non-fatal diagnostic); cross-check vs the steadystate() call above
+end
 
 % equation names from tags
 eqname = repmat({''},numel(r),1);

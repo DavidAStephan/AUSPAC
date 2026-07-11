@@ -30,7 +30,16 @@ run_gate "VAR (REGIME=0)"       check_bk_var "-DREGIME=0" gate_R0.log
 run_gate "HYBRID (REGIME=2)"    check_bk     "-DREGIME=2" gate_R2.log
 run_gate "full-MCE (REGIME=1)"  check_bk     "-DREGIME=1" gate_R1.log
 
-# restore the gate-report artifacts the runs overwrote (keep the working tree clean)
-git checkout -- check_bk_report.txt check_bk_var_report.txt 2>/dev/null
+# C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): check_bk.m now writes a REGIME-LABELED
+# report per run (check_bk_report_regime{0,1,2}.txt; check_bk_var.m's check_bk_var_report.txt is
+# already unambiguously REGIME=0-only) instead of the single check_bk_report.txt every regime used
+# to clobber -- so there is no longer anything to `git checkout --` away. The three runs above
+# leave THREE distinct, correctly-labeled evidence files on disk; commit them (`git add -f` if
+# gitignored) rather than reverting them. The old revert line silently discarded the full-MCE
+# (REGIME=1) run's evidence every single time this script ran -- exactly the drift the audit
+# flagged. Removed.
+echo "Per-regime evidence written: check_bk_var_report.txt (REGIME=0, VAR gate -- always unambiguous)"
+echo "                             check_bk_report_regime1.txt (full-MCE, via check_bk.m -DREGIME=1)"
+echo "                             check_bk_report_regime2.txt (HYBRID, default, via check_bk.m; also mirrored to check_bk_report.txt)"
 
 if [ $fail -ne 0 ]; then echo "GATE_ALL_REGIMES: FAILED"; exit 1; else echo "GATE_ALL_REGIMES: ALL THREE REGIMES PASS"; exit 0; fi

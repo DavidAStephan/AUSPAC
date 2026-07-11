@@ -13,6 +13,7 @@ pp('convention: 100bp eps_i = 0.25/sigma ; eps_pcom=10%% ; eps_q_us=1pp (=0.01) 
 % ---- REGIME=0 production VAR: exact backward state-space ----
 dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast
 n=M_.endo_nbr; ne=M_.exo_nbr; ss=oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'repin_irf(R0)');   % C5: fatal -- don't re-pin the paper's [GT?] numbers off a broken SS
 g1=full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
 Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
@@ -54,6 +55,7 @@ tf=0.01;
 % ---- HYBRID / full-MCE monetary ln_Q trough (forward solution via oo_.irfs) ----
 for reg=[2 1]
     eval(sprintf('dynare au_pac.mod -DREGIME=%d nograph nolog noclearall fast', reg));
+    assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', sprintf('repin_irf(R%d)', reg));   % C5: fatal
     s=0.25/sqrt(M_.Sigma_e(find(strcmp(M_.exo_names,'eps_i')),find(strcmp(M_.exo_names,'eps_i'))));
     lq=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
     [lqm,lqi]=min(lq); [yhm,yhi]=min(yh);

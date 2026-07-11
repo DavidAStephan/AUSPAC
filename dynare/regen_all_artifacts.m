@@ -3,6 +3,7 @@
 % turning points (oscillation check).
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'regen_all_artifacts');   % C5: fatal -- don't burn a paper-artifact regen on a broken SS
 
 irfs = oo_.irfs;
 save('saved_irfs_hybrid_writeback.mat', 'irfs');

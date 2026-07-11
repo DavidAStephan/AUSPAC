@@ -21,6 +21,7 @@ row = @(v) find(strcmp(M_.endo_names,v),1);
 % --- transition T,R from the solved decision rule (declaration order, deviations from dr.ys) ---
 assert(isfield(oo_,'dr') && isfield(oo_.dr,'ghx') && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:))), ...
        'check_identities: no finite decision rule in oo_.dr -- dynare did not solve');
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_identities');   % C5: fatal -- identities computed off a bad SS are meaningless
 dr = oo_.dr;
 klag = dr.order_var(M_.nstatic + (1:M_.nspred));   % declaration-order indices of the state (lagged) variables
 T = zeros(n,n);  T(dr.order_var, klag) = dr.ghx;   % ghx/ghu rows are DR-ordered; scatter back to declaration order

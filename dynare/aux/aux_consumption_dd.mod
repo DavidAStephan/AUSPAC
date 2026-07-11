@@ -36,7 +36,10 @@ parameters
 
 // ----- VERBATIM from aux_consumption.mod / au_pac.mod -----
 rho_c_aux       =  0.581;        // c_hat aux persistence -> belief-EC speed a_bel = (1-rho_c_aux) = 0.419
-b0_c            =  0.2307;       // LIVE consumption EC speed (au_pac.mod L2 OLS)
+b0_c            =  0.2006;       // re-synced 2026-07-11 (C5 verification-chain audit) to au_pac.mod's CURRENT
+                                  // b0_c pin (re-transcribed 2026-07-03, deep-review C2, ABS 5206 HH FCE A2304081W;
+                                  // this file had been left at the pre-2026-07-03 value 0.2307 -- exactly the
+                                  // drift AUDIT_FINDINGS.md Finding 5 flagged). See kappa_c_gn regen note below.
 b1_c            =  0.0100;       // LIVE host AR(1) lag (au_pac.mod)
 beta_pac        =  0.98;         // PAC discount
 

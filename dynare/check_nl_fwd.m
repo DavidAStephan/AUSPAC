@@ -24,6 +24,12 @@ ys = oo_.dr.ys; params = M_.params;
 rv = M_.dynamic_g1_sparse_rowval; cv = M_.dynamic_g1_sparse_colval; cp = M_.dynamic_g1_sparse_colptr;
 vidx = @(v) find(strcmp(M_.endo_names,v),1); sidx = @(s) find(strcmp(M_.exo_names,s),1);
 
+ss_maxres = NaN; ss_ok = ok;
+if ok
+    ss_maxres = assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_nl_fwd', 'assert', false);   % C5: folded into gate_ok below
+    ss_ok = ss_maxres < 1e-6;
+end
+
 g1ss = full(au_pac.dynamic_g1([ys;ys;ys], zeros(1,ne), params, ys, rv,cv,cp));
 A = sparse(g1ss(:,1:n)); B = sparse(g1ss(:,n+1:2*n)); C = sparse(g1ss(:,2*n+1:3*n));
 forward_ok = ok && (max(abs(g1ss(:,2*n+1:3*n)),[],'all') > 1e-10);
@@ -83,12 +89,13 @@ for s = 1:numel(SUB)
     rows{end+1} = sprintf('%-14s %12.3e %-12s %9.1f %9.1e %s', SUB{s}, mg1, ['(' M_.endo_names{iv} ')'], ratio, newt, verd);
 end
 
-gate_ok = ok && forward_ok && nlrows_ok && conv_ok && bk_ok && fo_ok;
+gate_ok = ok && forward_ok && ss_ok && nlrows_ok && conv_ok && bk_ok && fo_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 mt = 'MISMATCH'; if nlrows_ok, mt='MATCH'; end
 L = {};
 L{end+1} = sprintf('========== au_pac FORWARD nonlinear-PF gate (%s) ==========', rtag);
 L{end+1} = sprintf('ran=%d  forward(max|Jp1|>1e-10)=%d  nsfwrd=%d', ok, forward_ok, M_.nsfwrd);
+L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; assert_ss_resid, C5]  ss_ok=%d', ss_maxres, ss_ok);
 L{end+1} = sprintf('nonlinear Jacobian rows = %d  [%s]   [expect %d: %s]', numel(nlrows), nlnames, EXPECT_NLROWS, mt);
 L{end+1} = sprintf('PF Newton converges (subset, max res) = %.1e  [< 1e-9 => %d]', maxnewt, conv_ok);
 L{end+1} = sprintf('lin-PF vs Dynare BK (oo_.irfs) max rel diff = %.2e  [< 5%% => %d]', bkmax, bk_ok);
@@ -96,11 +103,11 @@ L{end+1} = sprintf('first-order agreement (subset gap quadratic) = %d', fo_ok);
 L{end+1} = '';
 L = [L, rows];
 L{end+1} = '';
-L{end+1} = sprintf('NL-FWD GATE: ran=%d forward=%d nlmatch=%d conv=%d bk=%d firstorder=%d  => %s', ok, forward_ok, nlrows_ok, conv_ok, bk_ok, fo_ok, gs);
+L{end+1} = sprintf('NL-FWD GATE: ran=%d forward=%d ss=%d nlmatch=%d conv=%d bk=%d firstorder=%d  => %s', ok, forward_ok, ss_ok, nlrows_ok, conv_ok, bk_ok, fo_ok, gs);
 L{end+1} = '==========================================================';
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen(sprintf('check_nl_fwd_report_%s.txt',rtag),'w'); fprintf(fid,'%s\n',txt); fclose(fid);
-assert(gate_ok, 'check_nl_fwd GATE FAILED (%s): forward=%d nlmatch=%d conv=%d bk=%d firstorder=%d', rtag, forward_ok, nlrows_ok, conv_ok, bk_ok, fo_ok);
+assert(gate_ok, 'check_nl_fwd GATE FAILED (%s): forward=%d ss=%d nlmatch=%d conv=%d bk=%d firstorder=%d', rtag, forward_ok, ss_ok, nlrows_ok, conv_ok, bk_ok, fo_ok);
 fprintf('check_nl_fwd GATE PASSED (%s).\n', rtag);
 
 % ===================== local functions =====================

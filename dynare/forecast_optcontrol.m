@@ -88,6 +88,7 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 HERE='/Users/davidstephan/Documents/AUSPAC/dynare'; cd(HERE);
 eval(sprintf('dynare au_pac.mod -DREGIME=%d nograph nolog noclearall;', CFG.regime));
 n=M_.endo_nbr; ne=M_.exo_nbr; ss=oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', sprintf('forecast_optcontrol(R%d)', CFG.regime));   % C5: fatal -- a policy tool off a broken SS is silent-breakage risk
 g1=full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
 Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jp1=g1(:,2*n+1:3*n); Jexo=g1(:,3*n+1:3*n+ne);

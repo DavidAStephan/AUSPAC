@@ -1,0 +1,11 @@
+========== au_pac forward-regime gate (full-MCE / REGIME=1) ==========
+config flags: -DREGIME=1
+decision rule solved (finite ghx): 1
+explosive eig (|.|>1): 11   forward-looking nsfwrd: 11   [BK needs equal]
+max|eig| = 2.057685   [band <= 2.058898]
+max|static resid @ dr.ys| = 4.441e-16  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
+100bp eps_i IRF: yhat_au peak -0.3782% (end -0.0027%) ; s_gap peak -0.5864% ; nfa_gdp peak -0.3181% (end +0.0001%, tail drift 0.0005)
+  [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
+NOMINAL block: pi_au peak -0.0463%/q [<0.15] ; pi_w peak -0.0418%/q [<0.50]  => nom_ok=1
+FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 eig=1 irf=1 nom=1 revert=1  => PASS
+===================================================

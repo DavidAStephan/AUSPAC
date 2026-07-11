@@ -14,6 +14,7 @@ dynare au_pac.mod -DREGIME=0 nograph
 
 n = M_.endo_nbr; ne = M_.exo_nbr;
 ys = oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_moments', 'assert', false);   % C5: non-fatal -- this is an informational diagnostic, not a gate
 yy0 = repmat(ys,3,1); x0 = zeros(1,ne);
 g1 = full(au_pac.dynamic_g1(yy0, x0, M_.params, ys, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));

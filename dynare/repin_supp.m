@@ -10,6 +10,7 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph
 
 n = M_.endo_nbr; ne = M_.exo_nbr; ss = oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'repin_supp', 'assert', false);   % C5: shared helper (non-fatal; this is an informational re-pin dump, not a gate)
 g1 = full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
 Jm1 = g1(:,1:n); J0 = g1(:,n+1:2*n); Jexo = g1(:,3*n+1:3*n+ne);

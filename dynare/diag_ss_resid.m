@@ -2,6 +2,7 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare au_pac.mod -DREGIME=0 nograph
 ys = oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'diag_ss_resid', 'assert', false);   % C5: shared helper (non-fatal -- this script exists to DIAGNOSE a bad SS)
 r = au_pac.static_resid(ys, zeros(M_.exo_nbr,1), M_.params);
 [~, idx] = sort(abs(r), 'descend');
 fprintf('\nTOP STATIC RESIDUALS:\n');

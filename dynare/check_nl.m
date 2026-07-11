@@ -6,14 +6,19 @@
 % the safety net for the CES rewrite (P-C): a first-order discrepancy (gap not scaling
 % quadratically), a Newton-convergence failure, or an unexpected new/lost nonlinear equation => FAIL.
 %
-% EXPECT_NLROWS = # of nonlinear dynamic-Jacobian rows.  = 1 today (the Divisia piQ reweighting).
-% After the CES aggregator rewrite (P-C) set to 2 (piQ + ln_QN_nm).  Override via env NL_ROWS.
+% EXPECT_NLROWS = # of nonlinear dynamic-Jacobian rows. Was 1 (the Divisia piQ reweighting) before
+% the CES aggregator rewrite (P-C); P-C landed (see check_nl_fwd.m, its forward-regime counterpart,
+% which was correctly bumped to 2) but this REGIME=0 gate's default was never updated to match --
+% exactly the stale-default drift AUDIT_FINDINGS.md Finding 5 flagged (2026-07-11, C5 fix): running
+% this gate with its documented/shipped default FAILED (observed nlrows=2: piQ + ln_QN_nm) even
+% though the model itself is fine. Corrected to 2 (piQ + ln_QN_nm), matching check_nl_fwd.m and
+% current reality. Override via env NL_ROWS.
 %
 % Run:  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_nl"
 % PASS = "check_nl GATE PASSED." exit 0.
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
-EXPECT_NLROWS = 1;
+EXPECT_NLROWS = 2;
 e = getenv('NL_ROWS'); if ~isempty(e), EXPECT_NLROWS = str2double(e); end
 
 ok = true;
@@ -28,6 +33,12 @@ ys = oo_.dr.ys; params = M_.params;
 rv = M_.dynamic_g1_sparse_rowval; cv = M_.dynamic_g1_sparse_colval; cp = M_.dynamic_g1_sparse_colptr;
 vidx = @(v) find(strcmp(M_.endo_names,v),1);
 sidx = @(s) find(strcmp(M_.exo_names,s),1);
+
+ss_maxres = NaN; ss_ok = ok;
+if ok
+    ss_maxres = assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_nl', 'assert', false);   % C5: folded into gate_ok below
+    ss_ok = ss_maxres < 1e-6;
+end
 
 % --- order-1 transition + the PURELY-BACKWARD assertion (max_lead=0) ---
 g1ss = full(au_pac.dynamic_g1([ys;ys;ys], zeros(1,ne), params, ys, rv,cv,cp));
@@ -80,12 +91,13 @@ for s = 1:numel(SUB)
     rows{end+1} = sprintf('%-14s %12.3e %-12s %9.1f %9.1e %s', SUB{s}, max(abs(G1(:))), ['(' M_.endo_names{iv} ')'], ratio, newt, verd);
 end
 
-gate_ok = ok && backward_ok && nlrows_ok && fo_ok && newt_ok;
+gate_ok = ok && backward_ok && ss_ok && nlrows_ok && fo_ok && newt_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 L = {};
 L{end+1} = '========== au_pac NONLINEAR-PATH gate (REGIME=0) ==========';
 L{end+1} = sprintf('ran=%d  backward(max|Jp1|<1e-10)=%d', ok, backward_ok);
+L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; assert_ss_resid, C5]  ss_ok=%d', ss_maxres, ss_ok);
 mt = 'MISMATCH'; if nlrows_ok, mt = 'MATCH'; end
 L{end+1} = sprintf('nonlinear Jacobian rows = %d  [%s]   [expect %d: %s]', numel(nlrows), nlnames, EXPECT_NLROWS, mt);
 L{end+1} = sprintf('max Newton residual (subset) = %.1e   [< 1e-10 => %d]', maxnewt, newt_ok);
@@ -93,13 +105,13 @@ L{end+1} = sprintf('first-order agreement (all subset shocks OK) = %d', fo_ok);
 L{end+1} = '';
 L = [L, rows];
 L{end+1} = '';
-L{end+1} = sprintf('NL GATE: ran=%d backward=%d nlmatch=%d newt=%d firstorder=%d  => %s', ok, backward_ok, nlrows_ok, newt_ok, fo_ok, gs);
+L{end+1} = sprintf('NL GATE: ran=%d backward=%d ss=%d nlmatch=%d newt=%d firstorder=%d  => %s', ok, backward_ok, ss_ok, nlrows_ok, newt_ok, fo_ok, gs);
 L{end+1} = '===========================================================';
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen('check_nl_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_nl GATE FAILED: ran=%d backward=%d nlrows=%d(expect %d) newt=%d firstorder=%d', ...
-       ok, backward_ok, nlrows_ok, EXPECT_NLROWS, newt_ok, fo_ok);
+assert(gate_ok, 'check_nl GATE FAILED: ran=%d backward=%d ss=%d nlrows=%d(expect %d) newt=%d firstorder=%d', ...
+       ok, backward_ok, ss_ok, nlrows_ok, EXPECT_NLROWS, newt_ok, fo_ok);
 fprintf('check_nl GATE PASSED.\n');
 
 % ===================== local functions =====================

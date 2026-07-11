@@ -1,0 +1,20 @@
+========== au_pac FORWARD nonlinear-PF gate (R2) ==========
+ran=1  forward(max|Jp1|>1e-10)=1  nsfwrd=3
+max|static resid @ dr.ys| = 4.441e-16  [< 1e-6; assert_ss_resid, C5]  ss_ok=1
+nonlinear Jacobian rows = 2  [piQ, ln_QN_nm]   [expect 2: MATCH]
+PF Newton converges (subset, max res) = 9.2e-11  [< 1e-9 => 1]
+lin-PF vs Dynare BK (oo_.irfs) max rel diff = 9.15e-06  [< 5% => 1]
+first-order agreement (subset gap quadratic) = 1
+
+shock            maxgap1std (var)           g10/g1   newtRes verdict
+eps_i             2.886e-04 (u_meas_bev)     103.5   4.1e-12 OK(quad)
+eps_q_us          9.335e-04 (piQ)            100.0   1.3e-11 OK(quad)
+eps_pcom          3.864e-02 (piQ)            100.1   9.2e-11 OK(quad)
+eps_pQ_nm         1.686e-03 (piQ)            100.0   6.0e-11 OK(quad)
+eps_g             1.410e-04 (u_meas_bev)      97.7   1.2e-11 OK(quad)
+eps_tp            1.267e-05 (share_Qnm_nom)     100.1   5.3e-12 OK(quad)
+eps_cn            7.926e-03 (piQ)            100.3   1.4e-11 OK(quad)
+eps_tot_perm      6.588e-07 (piQ)            100.0   2.6e-12 OK(quad)
+
+NL-FWD GATE: ran=1 forward=1 ss=1 nlmatch=1 conv=1 bk=1 firstorder=1  => PASS
+==========================================================

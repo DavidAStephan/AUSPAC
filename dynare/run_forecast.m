@@ -14,6 +14,7 @@ CFG.scenario_cash_ann=[3.95 3.70 3.45 3.20 3.20 3.20 3.20 3.20 3.20 3.20 3.20 3.
 
 dynare au_pac.mod -DREGIME=0 nograph nolog noclearall;
 n=M_.endo_nbr; ne=M_.exo_nbr; ss=oo_.dr.ys;
+assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'run_forecast');   % C5: fatal -- a forecast round off a broken SS is silent-breakage risk
 g1=full(au_pac.dynamic_g1(repmat(ss,3,1), zeros(1,ne), M_.params, ss, ...
         M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
 Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
