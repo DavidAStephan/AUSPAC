@@ -105,7 +105,7 @@ d20q1 = L2.del_20Q1; d20q2 = L2.del_20Q2; d20q3 = L2.del_20Q3; d20q4 = L2.del_20
 
 %% Auxiliary VAR
 sample_full = 1:L2.nQ;
-[Phi, state_names, ZL_full, ~, n_var] = build_block_var('c', L2, base, sample_full);
+[Phi, state_names, ZL_full, state_data_c, n_var] = build_block_var('c', L2, base, sample_full);
 idx_yH = find(strcmp(state_names, 'yH_gap'));
 idx_pi = find(strcmp(state_names, 'pi_gap'));
 idx_i  = find(strcmp(state_names, 'i_gap'));
@@ -124,6 +124,11 @@ history = [];
 depth = 1;
 damping = 0.5;       % avg new + old beta to prevent oscillation (wp736 recipe)
 chi_max = 0.85;      % safety clamp to keep I - chi*Phi well-conditioned
+
+% Stash the loop's INITIAL values (audit C3 bootstrap dump reads these back
+% so pac_boot_iterate_consumption.m starts from the identical seed).
+beta_0_init0 = beta_0; beta_1_init0 = beta_1; alpha_1_init0 = alpha_1;
+beta_PAC_init0 = beta_PAC; beta_2_init0 = beta_2; beta_3_init0 = beta_3;
 
 for iter = 1:max_iter
     chi = solve_pac_chi_exact([beta_1], omega_c, depth);
@@ -232,6 +237,33 @@ if ~isempty(getenv('AUSPAC_PV_DUMP'))
                  'pv_name', 'PV^2(yH - ybar)', 'block', 'Consumption (pac_c)');
     save(fullfile(projectdir, 'data', 'pac_blocks', 'pv_dump_consumption.mat'), '-struct', 'pvd');
     fprintf('[PVTEST] dumped restricted X/LHS/PV term to pv_dump_consumption.mat\n');
+end
+
+% Bootstrap dump (audit C3, 2026-07-11): gated dump of every OBSERVED
+% (non-generated) object the iterative outer loop uses, plus the first-stage
+% VAR's fitted Phi and the RAW state_data it was estimated on, plus the
+% loop's initial parameter values/tolerances. Consumed by
+% report_bootstrap_ses.m together with pac_boot_iterate_consumption.m, which
+% replicate this script's outer loop EXACTLY but with Phi/ZL_full swapped
+% for a bootstrap-redrawn first-stage VAR, holding dln_c and every other
+% column below fixed at these OBSERVED values -- i.e. only the
+% generated-regressor (PV-term) channel is re-drawn, per audit finding 3.
+% Estimated VALUES above are untouched; default (AUSPAC_BOOT_DUMP unset)
+% output is identical to before this change.
+if ~isempty(getenv('AUSPAC_BOOT_DUMP'))
+    bootd = struct('dln_c', dln_c, 'ecm_lag', ecm_lag, 'Delta_y_bar_lag', Delta_y_bar_lag, ...
+                   'HtM_term', HtM_term, 'impact_rate_gap', impact_rate_gap, ...
+                   'd20q1', d20q1, 'd20q2', d20q2, 'd20q3', d20q3, 'd20q4', d20q4, ...
+                   'nQ', L2.nQ, 'Phi', Phi, 'ZL_full', ZL_full, 'state_data', state_data_c, ...
+                   'idx_yH', idx_yH, 'idx_i', idx_i, 'idx_pi', idx_pi, ...
+                   'omega_c', omega_c, 'depth', depth, 'damping', damping, 'chi_max', chi_max, ...
+                   'max_iter', max_iter, 'tol', tol, ...
+                   'beta_0_init', beta_0_init0, 'beta_1_init', beta_1_init0, ...
+                   'alpha_1_init', alpha_1_init0, 'beta_PAC_init', beta_PAC_init0, ...
+                   'beta_2_init', beta_2_init0, 'beta_3_init', beta_3_init0, ...
+                   'names_free', {names_free}, 'block', 'Consumption (pac_c)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'boot_dump_consumption.mat'), '-struct', 'bootd');
+    fprintf('[BOOT] dumped first-stage VAR + fixed regressors to boot_dump_consumption.mat\n');
 end
 
 fprintf('\n=== Phase L2-C3 complete ===\n');

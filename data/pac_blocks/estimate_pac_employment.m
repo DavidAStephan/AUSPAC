@@ -70,7 +70,7 @@ d_20Q3 = L2.del_20Q3;
 
 %% Auxiliary VAR
 sample_full = 1:L2.nQ;
-[Phi, state_names, ZL_full, ~, n_var] = build_block_var('n', L2, base, sample_full);
+[Phi, state_names, ZL_full, state_data_n, n_var] = build_block_var('n', L2, base, sample_full);
 idx_n_hat = find(strcmp(state_names, 'n_hat_S'));
 fprintf('Aux VAR: %d obs, state [%s], Phi rho=%.4f\n\n', ...
     n_var, strjoin(state_names, ', '), max(abs(eig(Phi))));
@@ -85,6 +85,10 @@ max_iter = 50;
 tol = 1e-4;
 history = [];
 depth = 3;
+
+% Stash the loop's INITIAL values (audit C3 bootstrap dump reads these back
+% so pac_boot_iterate_employment.m starts from the identical seed).
+beta_0_init0 = beta_0; beta_lags_init0 = beta_lags; beta_4_init0 = beta_4;
 
 for iter = 1:max_iter
     % FIX 2026-05-31: was solve_pac_chi (approximate depth-1 quadratic on sum-of-betas),
@@ -197,6 +201,31 @@ if ~isempty(getenv('AUSPAC_PV_DUMP'))
                  'pv_name', 'PV(nhat*_S)', 'block', 'Employment (pac_n_nm)');
     save(fullfile(projectdir, 'data', 'pac_blocks', 'pv_dump_employment.mat'), '-struct', 'pvd');
     fprintf('[PVTEST] dumped restricted X/LHS/PV term to pv_dump_employment.mat\n');
+end
+
+% Bootstrap dump (audit C3, 2026-07-11): gated dump of every OBSERVED
+% (non-generated) object the iterative outer loop uses, plus the first-stage
+% VAR's fitted Phi and the RAW state_data it was estimated on, plus the
+% loop's initial parameter values/tolerances. Consumed by
+% report_bootstrap_ses.m together with pac_boot_iterate_employment.m, which
+% replicate this script's outer loop EXACTLY but with Phi/ZL_full swapped
+% for a bootstrap-redrawn first-stage VAR, holding Delta_n_S and every other
+% column below fixed at these OBSERVED values -- i.e. only the
+% generated-regressor (PV-term) channel is re-drawn, per audit finding 3.
+% Estimated VALUES above are untouched; default (AUSPAC_BOOT_DUMP unset)
+% output is identical to before this change.
+if ~isempty(getenv('AUSPAC_BOOT_DUMP'))
+    bootd = struct('Delta_n_S', Delta_n_S, 'n_S_target_gap', n_S_target_gap, ...
+                   'Delta_n_bar', Delta_n_bar, 'Delta_q_hat', Delta_q_hat, ...
+                   'd_20Q2', d_20Q2, 'd_20Q3', d_20Q3, ...
+                   'nQ', L2.nQ, 'Phi', Phi, 'ZL_full', ZL_full, 'state_data', state_data_n, ...
+                   'idx_n_hat', idx_n_hat, 'omega', omega, 'depth', depth, ...
+                   'max_iter', max_iter, 'tol', tol, ...
+                   'beta_0_init', beta_0_init0, 'beta_lags_init', beta_lags_init0, ...
+                   'beta_4_init', beta_4_init0, ...
+                   'names_free', {names_free}, 'block', 'Employment (pac_n_nm)');
+    save(fullfile(projectdir, 'data', 'pac_blocks', 'boot_dump_employment.mat'), '-struct', 'bootd');
+    fprintf('[BOOT] dumped first-stage VAR + fixed regressors to boot_dump_employment.mat\n');
 end
 
 fprintf('\n=== Phase L2-C2 complete ===\n');

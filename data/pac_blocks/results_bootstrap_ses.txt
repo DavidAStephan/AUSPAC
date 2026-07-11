@@ -1,0 +1,56 @@
+Bootstrap SEs for the two-stage generated-regressor chain -- audit finding 3 (2026-07-11)
+Generated 11-Jul-2026 14:59:25 by report_bootstrap_ses.m
+B = 1000 replications per scheme; moving-block length = 8 quarters; rng seed = 20260711.
+
+Chain redrawn per replication: first-stage VAR residuals (block or IID) -> recursive
+state regeneration from the observed initial condition -> Phi re-estimated -> PV terms
+recomputed -> FULL outer iterative-OLS loop re-run to convergence (chi re-solved jointly
+with the AR/ECM coefficients every iteration, exactly as production does -- NOT held
+fixed at its pinned value). Held fixed: the observed dependent variable, every other
+(non-PV) regressor including HP gaps, the VAR's observed initial condition, and the
+calibrated omega weights. See boot_resample_var.m / pac_boot_iterate_*.m for the exact
+mechanics. PURE DIAGNOSTIC: does not alter any committed coefficient, pin, or .mod
+parameter -- point estimates below are the unchanged production values.
+
+----------------------------------------------------------------------------------------------------
+Consumption (pac_c)  [estimate_pac_consumption]  param = b0_c
+N = 108, B = 1000 replications/scheme, block_len = 8
+  point estimate (production, unchanged) =     0.2006
+  SE source                            SE   t-stat SE ratio vs classical
+  classical (OLS)                  0.0686     2.92     1.00
+  HAC (Newey-West)                 0.0562     3.57     0.82
+  bootstrap (block, L=8)           0.0138    14.56     0.20
+  bootstrap (IID, robustness)      0.0135    14.92     0.20
+  bootstrap 95% percentile CI (block) = [0.2568, 0.3156]   bootstrap mean draw = 0.2805
+  bootstrap 95% percentile CI (IID)   = [0.2560, 0.3152]   bootstrap mean draw = 0.2802
+  runtime: block 0.0017s/draw (1.7s total), IID 0.0014s/draw (1.4s total)
+  chi (production) = 0.0100; share of bootstrap draws re-converging to the SAME chi: block 100.0%, IID 100.0%
+  CAVEAT: chi re-converges to the SAME value in >80% of draws -- the outer loop's own clamp(s) are binding at the same corner regardless of the resampled first-stage VAR, which mutes the redrawn PV term's dependence on Phi. Treat this block's bootstrap SE as a probable LOWER BOUND on the true first-stage-uncertainty-corrected SE, not a clean estimate of it.
+
+----------------------------------------------------------------------------------------------------
+Employment (pac_n_nm)  [estimate_pac_employment]  param = b0_n
+N = 124, B = 1000 replications/scheme, block_len = 8
+  point estimate (production, unchanged) =     0.5034
+  SE source                            SE   t-stat SE ratio vs classical
+  classical (OLS)                  0.0365    13.80     1.00
+  HAC (Newey-West)                 0.0502    10.02     1.38
+  bootstrap (block, L=8)           0.3718     1.35    10.19
+  bootstrap (IID, robustness)      0.2448     2.06     6.71
+  bootstrap 95% percentile CI (block) = [-0.0331, 1.4331]   bootstrap mean draw = 0.3159
+  bootstrap 95% percentile CI (IID)   = [0.0213, 0.8731]   bootstrap mean draw = 0.2714
+  runtime: block 0.0024s/draw (2.4s total), IID 0.0022s/draw (2.2s total)
+  chi (production) = 0.3968; share of bootstrap draws re-converging to the SAME chi: block 0.0%, IID 0.0%
+
+====================================================================================================
+HEADLINE SUMMARY (compare directly to results_hac_tstats.txt's classical/HAC columns)
+param          coef     se(cl)  t(cl)     se(NW)  t(NW) se(boot-blk) t(boot) se(boot-iid) t(iid)      N   flag
+b0_c         0.2006     0.0686   2.92     0.0562   3.57     0.0138  14.56     0.0135  14.92    108   NOT wider than HAC, but chi-clamp-pinned (see caveat above) -- SE likely UNDERSTATED
+b0_n         0.5034     0.0365  13.80     0.0502  10.02     0.3718   1.35     0.2448   2.06    124   <- bootstrap SE MATERIALLY WIDER than classical/HAC (>1.5x)
+
+Reading this table: "se(boot-blk)" is the primary (conservative, block-bootstrap) column
+to place next to results_hac_tstats.txt's se(NW). "se(boot-iid)" is a robustness
+cross-check using the same harness with IID-resampled VAR residuals. If block >> IID,
+a meaningful share of the extra uncertainty is coming from residual serial dependence
+the first-stage VAR(1) does not fully whiten, not just parameter-estimation noise.
+The joint minimum-distance shock-std-calibration question (audit finding 3, second half)
+is DEFERRED per CHANGE_PLAN.md -- not addressed by this driver.
