@@ -44,9 +44,12 @@ tc=10.0;
 yc=path('yhat_au','eps_pcom',tc); [ycpk,ycpq]=pk(yc); [ycdip,ycdq]=wtr(yc,2,20);
 pp('10%% eps_pcom: yhat_au peak %+.3f%% @Q%d ; EARLY dip %+.3f%% @Q%d', 100*ycpk,ycpq, 100*ycdip,ycdq);
 [qcv,qcq]=pk(path('ln_Q','eps_pcom',tc)); pp('10%% eps_pcom: ln_Q peak %+.3f%% @Q%d', 100*qcv,qcq);
-for v={'prop_H_real_gap','ph_gap','wealth_gap','s_gap','pi_au'}
+for v={'prop_H_real_gap','ph_gap','wealth_gap','s_gap'}   % fraction-class: x100 -> %
     if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f%% @Q%d', v{1}, 100*vv, vq); end
 end
+% pi_au is PERCENT-class (%/quarter) -- shock-scale only, NO x100 (two-class units doctrine;
+% the pre-2026-07-12 pin printed +11.163% here, a x100 display bug -- true value ~+0.112 %/q).
+if ~isempty(row('pi_au')), [vv,vq]=pk(path('pi_au','eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f %%/q @Q%d', 'pi_au', vv, vq); end
 % -- 1pp foreign demand eps_q_us --
 tf=0.01;
 [fv,fq]=pk(path('ln_Q','eps_q_us',tf)); pp('1pp eps_q_us: ln_Q peak %+.3f%% @Q%d', 100*fv, fq);
@@ -59,7 +62,13 @@ for reg=[2 1]
     s=0.25/sqrt(M_.Sigma_e(find(strcmp(M_.exo_names,'eps_i')),find(strcmp(M_.exo_names,'eps_i'))));
     lq=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
     [lqm,lqi]=min(lq); [yhm,yhi]=min(yh);
-    nm={'','HYBRID (REGIME=2)','full-MCE (REGIME=1)'};
+    % nm{reg+1}: index 2 = REGIME=1, index 3 = REGIME=2. The pre-2026-07-12 cell had the two
+    % labels SWAPPED (HYBRID numbers printed under the full-MCE header and vice versa) -- caught
+    % by cross-checking against the eigenvalue-signed check_bk_report_regime{1,2}.txt (n_exp=11
+    % is unambiguously full-MCE). True ordering: HYBRID deeper/slower (ln_Q -0.451 @Q18) than
+    % full-MCE (-0.433 @Q8) -- forward-looking real side sees through the temporary shock,
+    % matching FR-BDF wp736 Fig 6.2.2's regime ordering.
+    nm={'','full-MCE (REGIME=1)','HYBRID (REGIME=2)'};
     pp('\n== %s monetary ==', nm{reg+1});
     pp('100bp eps_i: ln_Q deep trough %+.4f%% @Q%d ; yhat_au trough %+.4f%% @Q%d', 100*lqm,lqi, 100*yhm,yhi);
 end
