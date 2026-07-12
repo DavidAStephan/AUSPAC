@@ -160,12 +160,19 @@ earlier pins and drafts.)
 | Output gap $\hat y^{au}$ | **−0.339% @Q7** | −0.378% @Q6 | −0.386% @Q7 |
 | Real GDP $\ln Q$ | **−0.366% @Q8** | −0.433% @Q8 | −0.451% @Q18 (deep/slow) |
 | Exchange rate $s^{gap}$ | **−0.624% @Q6** | −0.586% | −0.611% |
+| Unemployment gap $u^{gap}$ | **+0.105 pp @Q7** | +0.052 pp @Q5 | +0.115 pp @Q7 |
 | BK / $n_{\exp}$ | backward; $\max\lvert\mathrm{eig}\rvert=1.0$ | $11/11$; $2.058$ | $3/3$; $1.0875$ |
 | Stability gate | PASS | PASS | PASS |
 
 *Troughs read from the current `check_bk_var` (VAR) and the regime-labelled `check_bk_report_regime{1,2}.txt`
-gate outputs. The real-GDP $\ln Q$ trough deepens under the forward regimes; the deepest-and-slowest is the
-HYBRID trough $-0.451\%$ at Q18, with full-MCE at $-0.433\%$ at Q8.*
+gate outputs; the $u^{gap}$ row is the direct `oo_.irfs.u_gap_eps_i` peak (wired into the reporting
+`var_list` 2026-07-12). The real-GDP $\ln Q$ trough deepens under the forward regimes; the
+deepest-and-slowest is the HYBRID trough $-0.451\%$ at Q18, with full-MCE at $-0.433\%$ at Q8. The
+unemployment response does **not** track the output-gap ordering: full MCE's $u^{gap}$ peak (+0.052 pp)
+is the smallest and earliest (Q5), because employment is one of the blocks that becomes a
+forward-looking PAC under full MCE (REGIME=1), so it looks through the transitory shock — whereas in
+the two backward-labour regimes (VAR, HYBRID) employment error-corrects mechanically and unemployment
+rises by ~0.11 pp @Q7.*
 
 The economic reading is the financial-jumper channel. The UIP/rate present values price the persistent
 expected tightening into a larger AUD appreciation and, via the (now correctly-signed) export-vs-FX

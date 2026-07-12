@@ -8618,28 +8618,30 @@ troughs house prices \(ph^{gap}\) at \(-1.25\%\) (Q7), housing wealth
 \(-0.70\%\) (Q7) --- the variable-rate channel that the old 10-year-only
 anchor had severed.
 
-\textbf{The forward regimes amplify.} Table 13.6 reports the output-gap
-and GDP troughs across the three expectation regimes. The financial
-forward jumpers deepen transmission: full-MCE (all five present-value
-objects forward) reaches \(-0.378\%\) and HYBRID (only \(pv_i\),
-\(pv^{uip}\), \(pv_{r,lh}\) forward) reaches \(-0.386\%\), both deeper
-than the VAR's \(-0.339\%\), because the forward-looking long rate and
-exchange rate carry more of the policy news on impact. The exchange-rate
-response is broadly the same size across regimes (\(s^{gap}\) peaks
-\(-0.624\%\) VAR, \(-0.586\%\) MCE, \(-0.611\%\) HYBRID): the shared UIP
-coefficients were calibrated for the production VAR, so the forward
-regimes do not deliver a systematically larger FX jump --- a disclosed
-cost of the regime-shared calibration rather than a structural property.
+\textbf{The forward regimes amplify.} Table 13.6 reports the output-gap,
+GDP, exchange-rate and unemployment responses across the three
+expectation regimes. The financial forward jumpers deepen transmission:
+full-MCE (all five present-value objects forward) reaches \(-0.378\%\)
+and HYBRID (only \(pv_i\), \(pv^{uip}\), \(pv_{r,lh}\) forward) reaches
+\(-0.386\%\), both deeper than the VAR's \(-0.339\%\), because the
+forward-looking long rate and exchange rate carry more of the policy
+news on impact. The exchange-rate response is broadly the same size
+across regimes (\(s^{gap}\) peaks \(-0.624\%\) VAR, \(-0.586\%\) MCE,
+\(-0.611\%\) HYBRID): the shared UIP coefficients were calibrated for
+the production VAR, so the forward regimes do not deliver a
+systematically larger FX jump --- a disclosed cost of the regime-shared
+calibration rather than a structural property.
 
-\textbf{Table 13.6 --- Output-gap and GDP troughs by expectation regime
-(100bp tightening)}
+\textbf{Table 13.6 --- Monetary IRF by expectation regime (100bp
+tightening)}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Regime
@@ -8649,19 +8651,28 @@ Regime
 \(\ln Q\) trough
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \(s^{gap}\) peak
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(u^{gap}\) peak
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 VAR (REGIME = 0, production) & \(-0.339\%\) @Q7 & \(-0.366\%\) @Q8 &
-\(-0.624\%\) @Q6 \\
+\(-0.624\%\) @Q6 & \(+0.105\) pp @Q7 \\
 full-MCE (REGIME = 1) & \(-0.378\%\) @Q6 & \(-0.433\%\) @Q8 &
-\(-0.586\%\) \\
+\(-0.586\%\) & \(+0.052\) pp @Q5 \\
 HYBRID (REGIME = 2) & \(-0.386\%\) @Q7 & \(-0.451\%\) @Q18 &
-\(-0.611\%\) \\
+\(-0.611\%\) & \(+0.115\) pp @Q7 \\
 \end{longtable}
 }
+
+The unemployment-gap column breaks the output-gap ordering: full MCE's
+\(u^{gap}\) is the \emph{smallest} (+0.052 pp, and earliest at Q5)
+despite its deeper output-gap trough, because employment is a
+forward-looking PAC block under REGIME=1 and looks through the
+transitory shock, whereas the two backward-labour regimes (VAR, HYBRID)
+error-correct employment mechanically to \textasciitilde+0.11 pp @Q7.
 
 For completeness, the term premium is itself a shockable lever. A 100bp
 term-premium shock (\(\varepsilon^{tp}\), scale \(\approx 5.0\)) raises
@@ -10850,6 +10861,8 @@ Real GDP \(\ln Q\) & \textbf{−0.366\% @Q8} & −0.433\% @Q8 & −0.451\%
 @Q18 (deep/slow) \\
 Exchange rate \(s^{gap}\) & \textbf{−0.624\% @Q6} & −0.586\% &
 −0.611\% \\
+Unemployment gap \(u^{gap}\) & \textbf{+0.105 pp @Q7} & +0.052 pp @Q5 &
++0.115 pp @Q7 \\
 BK / \(n_{\exp}\) & backward; \(\max\lvert\mathrm{eig}\rvert=1.0\) &
 \(11/11\); \(2.058\) & \(3/3\); \(1.0875\) \\
 Stability gate & PASS & PASS & PASS \\
@@ -10858,9 +10871,18 @@ Stability gate & PASS & PASS & PASS \\
 
 \emph{Troughs read from the current \texttt{check\_bk\_var} (VAR) and
 the regime-labelled \texttt{check\_bk\_report\_regime\{1,2\}.txt} gate
-outputs. The real-GDP \(\ln Q\) trough deepens under the forward
-regimes; the deepest-and-slowest is the HYBRID trough \(-0.451\%\) at
-Q18, with full-MCE at \(-0.433\%\) at Q8.}
+outputs; the \(u^{gap}\) row is the direct
+\texttt{oo\_.irfs.u\_gap\_eps\_i} peak (wired into the reporting
+\texttt{var\_list} 2026-07-12). The real-GDP \(\ln Q\) trough deepens
+under the forward regimes; the deepest-and-slowest is the HYBRID trough
+\(-0.451\%\) at Q18, with full-MCE at \(-0.433\%\) at Q8. The
+unemployment response does \textbf{not} track the output-gap ordering:
+full MCE's \(u^{gap}\) peak (+0.052 pp) is the smallest and earliest
+(Q5), because employment is one of the blocks that becomes a
+forward-looking PAC under full MCE (REGIME=1), so it looks through the
+transitory shock --- whereas in the two backward-labour regimes (VAR,
+HYBRID) employment error-corrects mechanically and unemployment rises by
+\textasciitilde0.11 pp @Q7.}
 
 The economic reading is the financial-jumper channel. The UIP/rate
 present values price the persistent expected tightening into a larger

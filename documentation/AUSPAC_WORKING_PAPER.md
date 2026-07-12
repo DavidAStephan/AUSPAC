@@ -5251,8 +5251,8 @@ $prop^{gap}_{H,real}$ at $-0.86\%$ (Q10), net housing wealth $wealth^{gap}$ at $
 turnover $to^{gap}$ at $-0.70\%$ (Q7) — the variable-rate channel that the old 10-year-only anchor had
 severed.
 
-**The forward regimes amplify.** Table 13.6 reports the output-gap and GDP troughs across the three
-expectation regimes. The financial forward jumpers deepen transmission: full-MCE (all five present-value
+**The forward regimes amplify.** Table 13.6 reports the output-gap, GDP, exchange-rate and
+unemployment responses across the three expectation regimes. The financial forward jumpers deepen transmission: full-MCE (all five present-value
 objects forward) reaches $-0.378\%$ and HYBRID (only $pv_i$, $pv^{uip}$, $pv_{r,lh}$ forward) reaches
 $-0.386\%$, both deeper than the VAR's $-0.339\%$, because the forward-looking long rate and exchange
 rate carry more of the policy news on impact. The exchange-rate response is broadly the same size
@@ -5261,13 +5261,18 @@ coefficients were calibrated for the production VAR, so the forward regimes do n
 systematically larger FX jump — a disclosed cost of the regime-shared calibration rather than a
 structural property.
 
-**Table 13.6 — Output-gap and GDP troughs by expectation regime (100bp tightening)**
+**Table 13.6 — Monetary IRF by expectation regime (100bp tightening)**
 
-| Regime | $\hat y^{au}$ trough | $\ln Q$ trough | $s^{gap}$ peak |
-|---|---|---|---|
-| VAR (REGIME = 0, production) | $-0.339\%$ @Q7 | $-0.366\%$ @Q8 | $-0.624\%$ @Q6 |
-| full-MCE (REGIME = 1) | $-0.378\%$ @Q6 | $-0.433\%$ @Q8 | $-0.586\%$ |
-| HYBRID (REGIME = 2) | $-0.386\%$ @Q7 | $-0.451\%$ @Q18 | $-0.611\%$ |
+| Regime | $\hat y^{au}$ trough | $\ln Q$ trough | $s^{gap}$ peak | $u^{gap}$ peak |
+|---|---|---|---|---|
+| VAR (REGIME = 0, production) | $-0.339\%$ @Q7 | $-0.366\%$ @Q8 | $-0.624\%$ @Q6 | $+0.105$ pp @Q7 |
+| full-MCE (REGIME = 1) | $-0.378\%$ @Q6 | $-0.433\%$ @Q8 | $-0.586\%$ | $+0.052$ pp @Q5 |
+| HYBRID (REGIME = 2) | $-0.386\%$ @Q7 | $-0.451\%$ @Q18 | $-0.611\%$ | $+0.115$ pp @Q7 |
+
+The unemployment-gap column breaks the output-gap ordering: full MCE's $u^{gap}$ is the *smallest*
+(+0.052 pp, and earliest at Q5) despite its deeper output-gap trough, because employment is a
+forward-looking PAC block under REGIME=1 and looks through the transitory shock, whereas the two
+backward-labour regimes (VAR, HYBRID) error-correct employment mechanically to ~+0.11 pp @Q7.
 
 For completeness, the term premium is itself a shockable lever. A 100bp term-premium shock
 ($\varepsilon^{tp}$, scale $\approx 5.0$) raises the 10-year yield one-for-one on impact
@@ -6621,12 +6626,19 @@ earlier pins and drafts.)
 | Output gap $\hat y^{au}$ | **−0.339% @Q7** | −0.378% @Q6 | −0.386% @Q7 |
 | Real GDP $\ln Q$ | **−0.366% @Q8** | −0.433% @Q8 | −0.451% @Q18 (deep/slow) |
 | Exchange rate $s^{gap}$ | **−0.624% @Q6** | −0.586% | −0.611% |
+| Unemployment gap $u^{gap}$ | **+0.105 pp @Q7** | +0.052 pp @Q5 | +0.115 pp @Q7 |
 | BK / $n_{\exp}$ | backward; $\max\lvert\mathrm{eig}\rvert=1.0$ | $11/11$; $2.058$ | $3/3$; $1.0875$ |
 | Stability gate | PASS | PASS | PASS |
 
 *Troughs read from the current `check_bk_var` (VAR) and the regime-labelled `check_bk_report_regime{1,2}.txt`
-gate outputs. The real-GDP $\ln Q$ trough deepens under the forward regimes; the deepest-and-slowest is the
-HYBRID trough $-0.451\%$ at Q18, with full-MCE at $-0.433\%$ at Q8.*
+gate outputs; the $u^{gap}$ row is the direct `oo_.irfs.u_gap_eps_i` peak (wired into the reporting
+`var_list` 2026-07-12). The real-GDP $\ln Q$ trough deepens under the forward regimes; the
+deepest-and-slowest is the HYBRID trough $-0.451\%$ at Q18, with full-MCE at $-0.433\%$ at Q8. The
+unemployment response does **not** track the output-gap ordering: full MCE's $u^{gap}$ peak (+0.052 pp)
+is the smallest and earliest (Q5), because employment is one of the blocks that becomes a
+forward-looking PAC under full MCE (REGIME=1), so it looks through the transitory shock — whereas in
+the two backward-labour regimes (VAR, HYBRID) employment error-corrects mechanically and unemployment
+rises by ~0.11 pp @Q7.*
 
 The economic reading is the financial-jumper channel. The UIP/rate present values price the persistent
 expected tightening into a larger AUD appreciation and, via the (now correctly-signed) export-vs-FX
