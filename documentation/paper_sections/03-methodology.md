@@ -344,7 +344,7 @@ real-rate Euler term in consumption ($\alpha_{c,r}$). The 2026 re-spec of $s^{ga
 
 A consequence visible in the IRFs is the **regime ordering**: the financial forward jumpers
 *amplify* monetary transmission. For a 100bp tightening the output-gap trough deepens from
-VAR $-0.339\%$ to MCE $-0.380\%$ to HYBRID $-0.387\%$ (Chapter on monetary transmission). The
+VAR $-0.339\%$ to MCE $-0.378\%$ to HYBRID $-0.386\%$ (Chapter on monetary transmission). The
 forward financial PVs make the long rate and exchange rate jump on impact rather than build
 slowly, deepening the real-side response.
 
@@ -411,14 +411,22 @@ The forward-sum coefficients have a closed form, $d_i=\tfrac{c_y}{c_y+c_\Delta}\
 where $\chi$ is the smallest stable root of the depth-$m$ characteristic polynomial
 $\lambda^{m+1}-(1+\sum a_k+\omega)\lambda^m+(\sum a_k)\lambda^{m-1}-\cdots=0$. Re-writing the
 forward sum as a PV operator on the state via (3.11) normalises so that **the coefficient on
-$\mathrm{PV}(\Delta y^{\star})$ in the estimated regression is structurally $+1$**
-(Lemoine et al. 2019, §3; reproduced as wp1044 §3.2). This $+1$-coefficient restriction is the
-testable structural restriction of the PAC framework: if the estimated coefficient diverges
-from $+1$, or worse takes the wrong sign, the agent optimisation is rejected and the equation
-becomes reduced-form. The restriction matters for an IRF/counterfactual model for three
-reasons: (i) the IRFs through the expectation channel are mechanically wrong if the
-coefficient $\neq+1$; (ii) the Lucas critique then applies (the relationship becomes
-regime-dependent); (iii) there is no balanced-growth consistency at steady state.
+$\mathrm{PV}(\Delta y^{\star})$ is structurally $+1$**
+(Lemoine et al. 2019, §3; reproduced as wp1044 §3.2). We **impose** this $+1$ coefficient as a
+maintained structural restriction rather than free-estimating and testing it — in line with
+FR-BDF and the ECB models, in which the present-value forcing term carries no free scalar to
+estimate at all: its lead-weights $d_i$ are algebraic functions of the estimated
+adjustment-cost polynomial and the calibrated discount $\beta$, and the unit long-run
+pass-through is enforced through the growth-neutrality restriction $b_0+\sum a_k+\omega+\text{GN}=1$
+(FR-BDF: Lemoine et al. 2019, §3.2.2, which imposes $\sum a_k+\sum d_i=1$ "when the model is
+estimated"; ECB-(RE)BASE and ECB-MC: the equilibrium-correction first-order condition plus the
+$[1-\sum a_k-\sum d_i]\,g$ growth-neutrality correction, with targets calibrated and only the
+adjustment coefficients estimated — Adjemian et al. 2024, §2.3–2.4; Angelini et al. 2025, p.14).
+Imposing rather than inferring the restriction is precisely what keeps the block structural for
+IRF/counterfactual use: (i) the expectation-channel IRFs are the object of interest and are
+mechanically wrong at a coefficient $\neq+1$; (ii) a freely-fitted forward weight is not
+invariant to the policy regime (the Lucas critique); and (iii) only the unit restriction is
+consistent with balanced growth at steady state.
 
 Under VAR-based expectations the infinite sum in (3.13) collapses to a single linear
 combination $h_0\,Z_{t-1}$, where $h_0$ is the **$h$-vector** computed from the companion. In
@@ -433,13 +441,15 @@ and household investment) use the FR-BDF growth-neutral $\kappa_{pac}(X-\text{ta
 on the VAR side rather than a frozen literal, with the gain *computed* (not free) from the ECM
 speed, the AR helper persistence and $\beta_{pac}=0.98$.
 
-The $+1$ restriction was tested explicitly on AU data for all five blocks. **Four of five
-pass** (VA-price, consumption, employment, household investment). **One block fails on every
-variant tested — business investment.** The single-equation iterative OLS on the *non-mining*
-(ex-mining GFCF) series rejects the strict-PAC restriction too: $R^2=0.183$, the accelerator
+Because the $+1$ coefficient is imposed, not estimated, it is maintained across all five blocks;
+the block-level question is instead whether *single-equation* estimation can identify the PAC
+form under that restriction, or whether the imposed structure has to be carried by an imported
+calibration. Four of the five blocks estimate cleanly under the imposed restriction; **business
+investment does not.** The single-equation iterative OLS on the *non-mining* (ex-mining GFCF)
+series fails to support the strict-PAC form: $R^2=0.183$, the accelerator
 leg $\beta_3=-0.828$ ($t=-0.58$, $N=121$) is insignificant and wrong-signed, and there is no
 valid $\chi$ root (`results_business_inv_nm.txt`); the aggregate series is worse ($R^2\approx0.09$).
-The rejection therefore is not an aggregation artefact across the rate-insensitive mining
+This is not an aggregation artefact across the rate-insensitive mining
 capex. For that block the production model adopts the **Option-1 hybrid calibration**: the six
 deep parameters are imported from wp1044 (so the PAC structural form, coefficient $=+1$ on the
 demand PV terms and $-\sigma$ on the user-cost PV terms, is preserved), while AU-specific
@@ -450,15 +460,26 @@ LENS): when local data does not identify a single block and the model's purpose 
 IRF/counterfactual analysis, import the deep parameters from a better-identified economy and
 let country-specific dynamics enter through the rest of the model.
 
-**Table 3.3: LIVE PAC blocks and the $+1$ restriction**
+As a robustness diagnostic — going beyond what the reference models report — each block is also
+re-estimated with the PV coefficient *freed* and $H_0:\text{coef}=1$ tested by a Wald/HAC/nested-F
+battery (`data/pac_blocks/results_pv_restriction_test.txt`). This sets no coefficient: the $+1$
+restriction is maintained regardless, as in FR-BDF and the ECB models. The freed estimates do not
+uniformly land on unity — the well-identified VA-price and employment blocks estimate a forward
+weight above one, consumption and business investment are weakly identified (near-collinear PV
+term, very wide intervals), and household investment is consistent with unity — and they are in
+any case subject to generated-regressor bias, since the PV term is itself a first-stage VAR
+construct entered as data. We therefore impose the restriction on structural grounds, following
+the reference models, rather than inferring it from these single-equation estimates.
 
-| Block | Order $m$ | AR lags | $\beta$ | Discounted gap | $+1$ test |
+**Table 3.3: LIVE PAC blocks and the imposed $+1$ restriction**
+
+| Block | Order $m$ | AR lags | $\beta$ | Discounted gap | $+1$ coefficient |
 |---|---|---|---|---|---|
-| VA price (`pac_pQ_nm`) | 1 | 1 | 0.98 | $\hat y^{nm}$ | **passes** |
-| Consumption (`pac_c`) | 1 | 1 | 0.98 | $\hat y^{au}$ (combination) | **passes** |
-| Business inv (`pac_ib_nm`) | 2 | 2 | 0.98 | $\hat y^{nm}$ | **rejects** → wp1044 Option-1 |
-| Household inv (`pac_ih`) | 2 | 2 | 0.98 | $\hat y^{au}$ (combination) | **passes** |
-| Employment (`pac_n_nm`) | 4 | 4 | 0.98 | $\hat y^{nm}$ | **passes** |
+| VA price (`pac_pQ_nm`) | 1 | 1 | 0.98 | $\hat y^{nm}$ | imposed |
+| Consumption (`pac_c`) | 1 | 1 | 0.98 | $\hat y^{au}$ (combination) | imposed |
+| Business inv (`pac_ib_nm`) | 2 | 2 | 0.98 | $\hat y^{nm}$ | imposed (via wp1044 Option-1 — single-eq. unidentified) |
+| Household inv (`pac_ih`) | 2 | 2 | 0.98 | $\hat y^{au}$ (combination) | imposed |
+| Employment (`pac_n_nm`) | 4 | 4 | 0.98 | $\hat y^{nm}$ | imposed |
 
 The three aggregate single-sector factor-demand blocks of earlier drafts are retired into
 sector composites; the household consumption and housing-investment blocks stay aggregate

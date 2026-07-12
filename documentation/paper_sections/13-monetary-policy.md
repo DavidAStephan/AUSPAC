@@ -274,7 +274,7 @@ $\lambda_i=0.9576$ smoothing.
 | Cash rate $i^{au}$ | $+0.250$ %/q (impact) | Q1 |
 | Output gap $\hat y^{au}$ | $-0.339\%$ | Q7 |
 | Real GDP $\ln Q$ | $-0.367\%$ | Q8 |
-| Exchange rate $s^{gap}$ | $-0.627\%$ | Q6 |
+| Exchange rate $s^{gap}$ | $-0.624\%$ | Q6 |
 | 10-year yield $i^{10Y}$ | $+0.019$ %/q | Q2 |
 | CPI inflation $\pi_{au}$ | $-0.058$ %/q | Q4 |
 | Wage inflation $\pi_w$ | $-0.106$ %/q | Q4 |
@@ -307,10 +307,10 @@ severed.
 
 **The forward regimes amplify.** Table 13.6 reports the output-gap and GDP troughs across the three
 expectation regimes. The financial forward jumpers deepen transmission: full-MCE (all five present-value
-objects forward) reaches $-0.380\%$ and HYBRID (only $pv_i$, $pv^{uip}$, $pv_{r,lh}$ forward) reaches
-$-0.387\%$, both deeper than the VAR's $-0.339\%$, because the forward-looking long rate and exchange
+objects forward) reaches $-0.378\%$ and HYBRID (only $pv_i$, $pv^{uip}$, $pv_{r,lh}$ forward) reaches
+$-0.386\%$, both deeper than the VAR's $-0.339\%$, because the forward-looking long rate and exchange
 rate carry more of the policy news on impact. The exchange-rate response is broadly the same size
-across regimes ($s^{gap}$ peaks $-0.627\%$ VAR, $-0.587\%$ MCE, $-0.613\%$ HYBRID): the shared UIP
+across regimes ($s^{gap}$ peaks $-0.624\%$ VAR, $-0.586\%$ MCE, $-0.611\%$ HYBRID): the shared UIP
 coefficients were calibrated for the production VAR, so the forward regimes do not deliver a
 systematically larger FX jump — a disclosed cost of the regime-shared calibration rather than a
 structural property.
@@ -319,15 +319,15 @@ structural property.
 
 | Regime | $\hat y^{au}$ trough | $\ln Q$ trough | $s^{gap}$ peak |
 |---|---|---|---|
-| VAR (REGIME = 0, production) | $-0.339\%$ @Q7 | $-0.367\%$ @Q8 | $-0.627\%$ @Q6 |
-| full-MCE (REGIME = 1) | $-0.380\%$ @Q6 | $-0.435\%$ @Q8 | $-0.587\%$ |
-| HYBRID (REGIME = 2) | $-0.387\%$ @Q7 | $-0.454\%$ @Q18 | $-0.613\%$ |
+| VAR (REGIME = 0, production) | $-0.339\%$ @Q7 | $-0.366\%$ @Q8 | $-0.624\%$ @Q6 |
+| full-MCE (REGIME = 1) | $-0.378\%$ @Q6 | $-0.433\%$ @Q8 | $-0.586\%$ |
+| HYBRID (REGIME = 2) | $-0.386\%$ @Q7 | $-0.451\%$ @Q18 | $-0.611\%$ |
 
 For completeness, the term premium is itself a shockable lever. A 100bp term-premium shock
 ($\varepsilon^{tp}$, scale $\approx 5.0$) raises the 10-year yield one-for-one on impact
 ($i^{10Y}=+0.250$ @Q1), and because it bypasses the cash rate and bites directly on the WACC and the
 long-rate leg of the mortgage anchor, it transmits to activity comparably to a policy shock: real GDP
-troughs at $-0.326\%$ (Q9), the output gap at $-0.254\%$ (Q7), and the AUD at $s^{gap}=-1.546\%$ (Q6).
+troughs at $-0.322\%$ (Q9), the output gap at $-0.252\%$ (Q7), and the AUD at $s^{gap}=-1.546\%$ (Q6).
 This is the channel through which financial-conditions news — distinct from the policy rate — reaches
 the real economy.
 

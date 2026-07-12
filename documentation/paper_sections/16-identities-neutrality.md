@@ -316,14 +316,14 @@ permanent NFA level can leak into consumption.)
 
 The simulated confirmation is the headline monetary IRF. A 100bp tightening (production VAR)
 troughs at output-gap $\hat y^{au}$ **−0.339% @Q7** and real GDP $\ln Q$ **−0.367% @Q8**, with
-$s^{gap}$ **−0.627% @Q6**, CPI $\pi_{au}$ **−0.058 %/q** and the wage $\pi_w$ **−0.106 %/q** (all
+$s^{gap}$ **−0.624% @Q6**, CPI $\pi_{au}$ **−0.058 %/q** and the wage $\pi_w$ **−0.106 %/q** (all
 @Q4). All cyclical and inflation variables revert within the simulation window; the real-GDP
 *level* completes reversion only over a multi-hundred-quarter horizon ($\ln Q$ is at $-0.062\%$
 @Q40 and continues to zero) — neutrality holds in levels, just slowly. The cumulated-delta lemma
 guarantees there is *no permanent* shift; only the depth and timing of the transient are model
 properties. The forward regimes amplify the transient without disturbing the neutrality: the gap
-trough deepens monotonically from VAR **−0.339%** through full-MCE **−0.380%** to HYBRID
-**−0.387%**, because the financial forward jumpers deepen transmission but the FX and gap
+trough deepens monotonically from VAR **−0.339%** through full-MCE **−0.378%** to HYBRID
+**−0.386%**, because the financial forward jumpers deepen transmission but the FX and gap
 accumulators still revert.
 
 The complementary experiment isolates what *does* survive: a permanent FX move via

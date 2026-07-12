@@ -556,3 +556,26 @@ the same shock is purely linear and the floor never binds. That "distance from $
 genuine nonlinearity, and it is how the PAC family delivers state-dependence — occasionally-binding /
 piecewise (like the ZLB), not smooth in the expectations. The floor level (2%) and shock size in the
 prototype are illustrative, not estimated.
+
+### H.17 The forward-regime label transposition and the 2026-07-12 IRF re-pin
+
+A full-model evaluation (2026-07-12; `research/AUSPAC_MODEL_EVALUATION_2026-07-12.md`) found that
+`repin_irf.m`'s forward-regime section had its two label strings transposed (`nm{reg+1}` indexed a
+cell whose HYBRID and full-MCE entries were swapped), so every pin and paper draft descended from it
+carried the HYBRID numbers under the full-MCE header and vice versa — while the *gate* reports
+(`check_bk_report_regime{1,2}.txt`), which derive the regime from explicit `-DREGIME` flags and carry
+the unambiguous eigenvalue signatures ($n_{\exp}=11$ full-MCE, $n_{\exp}=3$ HYBRID), were always
+correctly labelled. Different sections had copied from different sources, so drafts were internally
+split-brained on which forward regime is deeper. The corrected assignment — **VAR $-0.339\%$ $<$
+full-MCE $-0.378\%$ (@Q6; $\ln Q$ $-0.433\%$ @Q8) $<$ HYBRID $-0.386\%$ (@Q7; $\ln Q$ $-0.451\%$
+@Q18)** — reverses the headline "full MCE is deepest" reading of earlier drafts and *aligns* AU-PAC
+with FR-BDF's regime pattern (wp736 Fig. 6.2.2: hybrid deepest, MCE shallower; the residual difference
+is that AU-PAC's MCE stays above its VAR). The same re-pin refreshed the commodity IRF to the
+post-C4-spillover / re-spliced-$\kappa^{gn}_c$ model (early gap dip $-0.217\%\to-0.081\%$ @Q9, late
+peak $+0.234\%$@Q38$\,\to\,+0.203\%$@Q36, $\ln Q$ $+0.602\%\to+0.552\%$ @Q42, $s^{gap}$
+$-4.115\%\to-4.146\%$), fixed a $\times100$ display bug in the pinned commodity CPI response (the
+"+11.163%" pin was a percent-class variable double-scaled; true $+0.112$ %/q $\approx+0.45$ pp
+annualised), and corrected three prose sign-labels on the foreign-demand FX response (the model
+convention is $s$ up $=$ depreciation, so $s^{gap}=-0.531\%$ is an *appreciation*). The durable
+lesson repeats H.13's: hand-copied labels drift exactly like hand-copied numbers — pin provenance to
+machine-labelled artifacts (the regime-stamped gate reports), never to display-layer strings.

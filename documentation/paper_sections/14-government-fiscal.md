@@ -254,7 +254,7 @@ historically assigned both the housing net-equity weight ($0.3$) and this fiscal
 ($0.05$), with Dynare's last-wins rule silently overriding the fiscal speed to $0.3$. The 2026-06-28
 fix renames the fiscal speed $\kappa_{debt,fiscal}=0.05$, restoring the intended value; because the
 premium loop's AU elasticities are negligible, the headline IRFs are effectively unchanged across the
-fix (the 100bp production-VAR (REGIME=0) monetary trough $\hat y^{au}\,-0.339\%$ @Q7 / $s^{gap}\,-0.627\%$
+fix (the 100bp production-VAR (REGIME=0) monetary trough $\hat y^{au}\,-0.339\%$ @Q7 / $s^{gap}\,-0.624\%$
 @Q6 verified essentially unmoved).
 
 ### 14.7 Signature dynamics: the government-spending IRF

@@ -49,16 +49,17 @@ $n_{\exp}=11$, $\max|\mathrm{eig}|=2.058$). The compiled model has **405 endogen
 
 The headline transmission case is moderate and money-neutral: a 100 bp cash-rate tightening
 ($\varepsilon^i$, scale $0.25/\sigma\approx2.26$) troughs the output gap at **−0.339% @Q7** and
-real GDP at **−0.367% @Q8**, appreciates the AUD ($s^{gap}$ **−0.627% @Q6**), and lowers consumer
+real GDP at **−0.366% @Q8**, appreciates the AUD ($s^{gap}$ **−0.624% @Q6**), and lowers consumer
 prices only −0.074 %/q ($\pi_c$ trough @Q4), with all levels reverting to $\approx$0 by Q200. A
 result in its own right is the regime ordering of the output-gap trough —
-**VAR (−0.339%) $\prec$ HYBRID (−0.380%) $\prec$ full-MCE (−0.387%)** — in which the forward
-*financial* jumpers amplify transmission. This is the reverse of FR-BDF, where forward
-*non-financial* dampening pulls full MCE below the backward VAR; in AU-PAC the real-side
-look-through is too weak to overturn the financial amplification, because consumption
-error-corrects to an output-driven target and the one forward income object reaches output only
-weakly. The production model nonetheless ships the VAR regime byte-identically, the documented
-ECB-BASE default.
+**VAR (−0.339%) $\prec$ full-MCE (−0.378%) $\prec$ HYBRID (−0.386%)** — in which the forward
+*financial* jumpers amplify transmission while the full-MCE real-side look-through partially
+offsets it. On the hybrid-versus-MCE axis this is the *same* pattern as FR-BDF (hybrid deepest,
+MCE shallower); the residual difference is that AU-PAC's full MCE stays deeper than its backward
+VAR — the real-side look-through is too weak to overturn the financial amplification, because
+consumption error-corrects to an output-driven target and the one forward income object reaches
+output only weakly — whereas FR-BDF's MCE falls below its VAR. The production model nonetheless
+ships the VAR regime byte-identically, the documented ECB-BASE default.
 
 ### 19.2 The central findings
 
@@ -66,10 +67,10 @@ ECB-BASE default.
 the terms of trade are textbook the dominant driver of the cycle. AU-PAC reproduces the
 *direction* but finds the transmission to *domestic demand* genuinely weak — a substantive
 result, not a residual error. A 10% commodity boom ($\varepsilon^{pcom}$, scale 1.54) raises real
-GDP only **+0.602% @Q42** on a slow capacity-driven climb (the output gap peaks at only
-$\hat y^{au}$ **+0.234% @Q38**), with the gap *dipping* negative early ($\hat y^{au}$
-**−0.217% @Q9**, demand lagging the supply build), an inflationary impact ($\pi_{au}$
-+0.112 %/q @Q1, $\pi^Q$ +1.409 ann.pp @Q1), a sharp AUD appreciation ($s^{gap}$ **−4.115% @Q13**),
+GDP only **+0.552% @Q42** on a slow capacity-driven climb (the output gap peaks at only
+$\hat y^{au}$ **+0.203% @Q36**), with the gap *dipping* negative early ($\hat y^{au}$
+**−0.081% @Q9**, demand lagging the supply build), an inflationary impact ($\pi_{au}$
++0.112 %/q @Q1, $\pi^Q$ +1.409 ann.pp @Q1), a sharp AUD appreciation ($s^{gap}$ **−4.146% @Q13**),
 and a mining-capex jump ($\Delta\ln i^B$ +0.669% @Q2). The household arc is faint (property income
 +0.359% @Q36, $\ln C$ via wealth small). Three estimated facts carry it: the mining
 supply chain is thin, rate-insensitive ($\sigma_{ibm}=0$) and ~80% foreign-owned

@@ -290,7 +290,7 @@ read on the cost-of-capital channel:
 | Variable | Peak | Quarter |
 |---|---|---|
 | 10-year yield $i^{10Y}$ | +0.250% | Q1 (one-for-one) |
-| Real GDP $\ln Q$ | −0.326% | Q9 |
+| Real GDP $\ln Q$ | −0.322% | Q9 |
 | Output gap $\hat y^{au}$ | −0.254% | Q7 |
 | Business-investment growth $\Delta\ln i^B$ | −0.672% | Q5 |
 | Exchange rate $s^{gap}$ | −1.55% (AUD appreciates) | Q6 |
@@ -311,7 +311,7 @@ consumption drag.
 
 For the **monetary** transmission this block prices, see the headline 100bp tightening of §13. Under a
 100bp cash-rate shock, the current production-VAR gate (REGIME=0, `check_bk_var_report.txt`) puts the
-output-gap trough at $\hat y^{au}$ **−0.339% @Q7** and $s^{gap}$ **−0.627% @Q6**, with real GDP $\ln Q$
+output-gap trough at $\hat y^{au}$ **−0.339% @Q7** and $s^{gap}$ **−0.624% @Q6**, with real GDP $\ln Q$
 at **−0.367% @Q8** (from the matching `paper_irf_peaks.txt` pack). The long yield itself barely moves — it peaks at only $+0.019\%$ @Q2 and turns very
 slightly negative later (about $-0.015$ @Q15, and only $-0.002$ by Q40, under the 100bp cash shock),
 because a transitory cash shock leaves the
@@ -319,8 +319,8 @@ because a transitory cash shock leaves the
 cash-weighted on the variable-rate AU funding mix — move the WACC, the user cost, and the mortgage rate
 enough to deliver business-investment growth **−0.261% @Q4** and housing-investment growth
 **−0.229% @Q4** (peaks from `paper_irf_peaks.txt`, 2026-07-05). Transmission deepens under the forward
-financial regimes: the gap trough is **−0.387% @Q7** under full-MCE (REGIME=1, `check_bk_report.txt`) and
-**−0.380% @Q6** under the default HYBRID (REGIME=2), against the VAR's **−0.339% @Q7** — the ordering driven by
+financial regimes: the gap trough is **−0.386% @Q7** under the default HYBRID (REGIME=2, `check_bk_report_regime2.txt`) and
+**−0.378% @Q6** under full-MCE (REGIME=1, `check_bk_report_regime1.txt`), against the VAR's **−0.339% @Q7** — the ordering driven by
 the forward financial jumpers ($pv_i$, $pv_{i,uip}$) that live in this block and the FX block.
 
 > **Units caution.** $DSR^{gap}$, $d2y^{gap}$, and the leverage gap $lev^{nfc}_{gap}$ are pp-class

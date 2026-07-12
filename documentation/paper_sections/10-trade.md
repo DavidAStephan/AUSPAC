@@ -315,19 +315,19 @@ The trade block's signatures are best read across four shocks (all from the prod
 REGIME=0, `check_bk_var_report.txt`; quote the shock size with each number).
 
 *Monetary tightening (100bp).* The AUD appreciates sharply — the RER gap $s^{gap}$ troughs at
-**−0.627% @Q6** — and the export channel, with $b^x_3$ now correctly signed, transmits that
+**−0.624% @Q6** — and the export channel, with $b^x_3$ now correctly signed, transmits that
 appreciation into a demand drag rather than a perverse offset; this is part of why the de-muted
 production output-gap trough is **−0.339% @Q7**. The NFA satellite, under the forward MCE
 jumpers, registers $nfa\_gdp$ at about **−0.32%** (and reverts to $\approx$0).
 
 *1pp foreign-demand shock (eps_q_us).* Mildly expansionary, with a slow capacity-export cycle:
-the output gap climbs to **+0.036% @Q4** while the AUD **depreciates** ($s^{gap}$ **−0.512% @Q17**)
-through the foreign-UIP differential — the demand and trade channels operating as in the
-single-sector block.
+the output gap climbs to **+0.042% @Q4** while the AUD **appreciates** ($s^{gap}$ **−0.531% @Q17**;
+model sign: $s$ up $=$ depreciation) on the improved external demand — the trade channel outweighing
+the foreign-UIP differential, operating as in the single-sector block.
 
 *10% commodity boom (eps_pcom).* The signature open-economy response. The AUD **appreciates**
-strongly ($s^{gap}$ **−4.115% @Q13**) and, on the slow mining capacity-export cycle, the output
-gap climbs to **+0.234% @Q38**. With $b^x_3$ corrected this is expansionary overall, not the
+strongly ($s^{gap}$ **−4.146% @Q13**) and, on the slow mining capacity-export cycle, the output
+gap climbs to **+0.203% @Q36**. With $b^x_3$ corrected this is expansionary overall, not the
 commodity-boom-contracts-GDP pathology of the antecedent, and every gap-target reverts to
 $\approx$0 by the long horizon.
 

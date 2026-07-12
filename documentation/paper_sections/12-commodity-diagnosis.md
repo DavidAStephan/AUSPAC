@@ -6,11 +6,13 @@ Australia is a net commodity exporter, so a commodity-price boom is the canonica
 "good news" shock the model exists to evaluate. The textbook terms-of-trade story is large
 and demand-led: a windfall lifts national income, the exchange rate appreciates, households
 spend, and GDP rises sharply. AU-PAC reports something quite different and substantially
-weaker. A 10% real commodity-price boom (`eps_pcom`) raises real GDP only **+0.602% by Q42** —
+weaker. A 10% real commodity-price boom (`eps_pcom`) raises real GDP only **+0.552% by Q42** —
 and gets there slowly, through a *capacity–export cycle* rather than a demand surge. The
-cyclical output gap dips modestly early ($-0.217\%$ at Q9 on the 10% boom) before the supply
+cyclical output gap dips only marginally early ($-0.081\%$ at Q9 on the 10% boom; the dip was
+halved by the 2026-07-11 mining-capex domestic-content spillover, which routes the onshore share
+of the capex surge to non-mining suppliers) before the supply
 response builds, then turns mildly positive as new mining capacity comes on line
-(**+0.234% at Q38**); the AUD appreciates strongly ($s^{gap}\,-4.115\%$ at Q13), and the
+(**+0.203% at Q36**); the AUD appreciates strongly ($s^{gap}\,-4.146\%$ at Q13), and the
 impact is inflationary (CPI inflation $\pi_{au}\,+0.112\%/q$ at Q1; the value-added-price
 deflator $\pi^Q\,+1.409$ annualised pp at Q1). These are the production-VAR response —
 "production VAR" denotes the REGIME=0 backward-looking regime, the model's default expectations
@@ -43,41 +45,41 @@ two rows the gate reports ($\hat y^{au}$ and $s^{gap}$).
 
 | Variable | Peak | Quarter | Reading |
 |---|---|---|---|
-| Real GDP $\ln Q$ | **+0.602%** | Q42 | slow capacity-driven climb |
-| Output gap $\hat y^{au}$ (late) | **+0.234%** | Q38 | capacity comes on line |
-| AUD $s^{gap}$ | **$-$4.115%** | Q13 | strong appreciation |
+| Real GDP $\ln Q$ | **+0.552%** | Q42 | slow capacity-driven climb |
+| Output gap $\hat y^{au}$ (late) | **+0.203%** | Q36 | capacity comes on line |
+| AUD $s^{gap}$ | **$-$4.146%** | Q13 | strong appreciation |
 | CPI $\pi_{au}$ | +0.112 %/q | Q1 | inflationary on impact |
 | VA-price $\pi^Q$ | +1.409 ann pp | Q1 | mining-deflator pass-through |
 | Wage $\pi_w$ | +0.059 %/q | Q3 | mild |
 | Consumer $\pi_c$ | $-$0.085 %/q | Q5 | weak (small appreciation-driven fall) |
-| Mining inv. $\Delta\ln i^B$ | +0.669% | Q2 | the live channel |
-| Output gap $\hat y^{au}$ (early) | **$-$0.217%** | Q9 | early dip (demand lags supply) |
+| Mining inv. $\Delta\ln i^B$ | +0.664% | Q2 | the live channel |
+| Output gap $\hat y^{au}$ (early) | **$-$0.081%** | Q9 | early dip (halved by the C4 capex domestic-content spillover) |
 | Property income $\widehat{prop}^H$ | **+0.359%** | Q36 | ToT-via-property (small) |
-| House price $ph^{gap}$ | **$-$0.253%** | Q10 | appreciation-driven |
-| Wealth $wealth^{gap}$ | **$-$0.307%** | Q72 | order-1 |
+| House price $ph^{gap}$ | **$-$0.265%** | Q10 | appreciation-driven |
+| Wealth $wealth^{gap}$ | **$-$0.308%** | Q72 | order-1 |
 
 *(All quantity, exchange-rate and inflation rows are from the live VAR IRF peak table
 (`paper_irf_peaks.txt`, corroborated by the `check_bk_var` gate). Percent-class inflation rows are
 quoted as %/q except $\pi^Q$, which is annualised (×4) to match the deflator-block convention.
-The consumption-block gaps ($\widehat{prop}^H\,+0.359\%$ @Q36, $ph^{gap}\,-0.253\%$ @Q10,
-$wealth^{gap}\,-0.307\%$ @Q72) and the early $\hat y^{au}$ dip ($-0.217\%$ @Q9) are the
+The consumption-block gaps ($\widehat{prop}^H\,+0.359\%$ @Q36, $ph^{gap}\,-0.265\%$ @Q10,
+$wealth^{gap}\,-0.308\%$ @Q71) and the early $\hat y^{au}$ dip ($-0.081\%$ @Q9) are the
 2026-07-09 re-pin from the live model at the production convention; the house-price and wealth
 gaps peak *negative* (the AUD appreciation lowers imported-input and asset valuations before the
-property-income leg feeds through), and the wealth gap peaks only at a very long Q72 horizon,
+property-income leg feeds through), and the wealth gap peaks only at a very long Q71 horizon,
 consistent with its order-1, slow-building character. The output-gap row records the two
-distinct extrema — the transitory early trade-exposed dip ($-0.217\%$ @Q9) and the late
-capacity-led peak ($+0.234\%$ @Q38).)*
+distinct extrema — the transitory early trade-exposed dip ($-0.081\%$ @Q9) and the late
+capacity-led peak ($+0.203\%$ @Q36).)*
 
-The economically central rows are the first three. Real GDP climbs to +0.602% only at a
+The economically central rows are the first three. Real GDP climbs to +0.552% only at a
 42-quarter horizon while the *gap* is negative early and turns positive late: the
 commodity-price rise lifts desired mining capacity, but the lumpy time-to-build investment
 process (a distributed lag over quarters 4–16, peaking at four quarters, mean lag $\approx$
 7.8q; §4) means realised capacity — and hence output — arrives years later. In the interim the
 AUD appreciation is contractionary on the trade-exposed domestic sector, which is the early
-negative gap ($-0.217\%$ @Q9); once the capacity is built, output runs slightly above trend
-(the $+0.234\%$ @Q38 peak) before reverting. This is the honest "slow capacity–export cycle".
-The *shape* — an early appreciation-driven contraction ($-0.217\%$ @Q9), then a slow
-capacity-led climb to $+0.234\%$ @Q38 — is a robust production-VAR property (the same profile
+negative gap ($-0.081\%$ @Q9); once the capacity is built, output runs slightly above trend
+(the $+0.203\%$ @Q36 peak) before reverting. This is the honest "slow capacity–export cycle".
+The *shape* — an early appreciation-driven contraction ($-0.081\%$ @Q9), then a slow
+capacity-led climb to $+0.203\%$ @Q36 — is a robust production-VAR property (the same profile
 scales down proportionately at a one-standard-deviation impulse).
 
 The inflation response is large *because the mining VA deflator is a world-price taker*. The
@@ -123,7 +125,7 @@ rather than spending fast.
 
 ### 12.4 Mechanism 2 — low consumer ERPT mutes the real-income gain
 
-A commodity boom appreciates the AUD ($s^{gap}\,-4.115\%$ at Q13). In the textbook story the
+A commodity boom appreciates the AUD ($s^{gap}\,-4.146\%$ at Q13). In the textbook story the
 appreciation cheapens imports, lowers consumer prices, and lifts household *real* income. In
 AU-PAC that real-income gain is small because **consumer-level pass-through is low**. The
 deflator system (§11) generates a staggered pass-through structure that is fast and near-
@@ -195,7 +197,7 @@ ToT-via-property channel.
 | $\alpha_{prop,com}$ | **0.01** | — | estimated (small/weak) | `estimate_prop_income_commodity.m` |
 
 In the IRF the channel shows up as $\widehat{prop}^H\,+0.359\%$ (@Q36) on a 10% boom, moving
-house prices ($ph^{gap}\,-0.253\%$ @Q10) and wealth ($wealth^{gap}\,-0.307\%$ @Q72) and
+house prices ($ph^{gap}\,-0.265\%$ @Q10) and wealth ($wealth^{gap}\,-0.308\%$ @Q71) and
 consumption modestly — order-1, not a multiplier. The house-price and wealth gaps in fact turn
 transitorily *negative*: the AUD appreciation and the early trade-exposed output dip dominate
 the small property-income lift, so the net asset-price impulse is weak and slow rather than a
@@ -329,9 +331,9 @@ the capital-share anchor and a single boom episode).
 ### 12.10 Summary of the diagnosis
 
 The simulated commodity$\to$domestic-GDP transmission in AU-PAC is genuinely muted: a 10%
-boom raises real GDP only +0.602% by Q42, with a modest early gap dip ($-0.217\%$ at
-Q9) that turns mildly positive as capacity arrives (+0.234% at Q38), a strong AUD
-appreciation ($-$4.115% at Q13), and an on-impact inflation pulse (CPI $\pi_{au}\,+0.112\%/q$,
+boom raises real GDP only +0.552% by Q42, with a modest early gap dip ($-0.081\%$ at
+Q9) that turns mildly positive as capacity arrives (+0.203% at Q36), a strong AUD
+appreciation ($-$4.146% at Q13), and an on-impact inflation pulse (CPI $\pi_{au}\,+0.112\%/q$,
 value-added-price $\pi^Q\,+1.409$ annualised pp) driven by the world-price-taker mining
 deflator. The muting
 is not a defect; it is the joint product of four estimated Australian facts — $\phi_{fo}=0.70$

@@ -268,22 +268,22 @@ at the doctrine-honest shock scales (a 100 bp policy or term-premium shock is $0
 non-monetary shocks are quoted at policy size). Each is developed in the relevant block chapter;
 they are reported here only to orient the reader to magnitudes and signs. The 100 bp monetary
 tightening is the headline transmission case: on a $0.25/\sigma$ policy-shock impulse the output
-gap $\hat y^{au}$ troughs at **$-0.339\%$** (Q7) and real GDP $\ln Q$ at **$-0.367\%$** (Q8), the
-AUD appreciates by $-0.627\%$ (Q6), and CPI eases a modest $-0.058$ %/q — long-run neutral, with
+gap $\hat y^{au}$ troughs at **$-0.339\%$** (Q7) and real GDP $\ln Q$ at **$-0.366\%$** (Q8), the
+AUD appreciates by $-0.624\%$ (Q6), and CPI eases a modest $-0.058$ %/q — long-run neutral, with
 all levels reverting to $\approx 0$. The forward regimes *amplify* the gap trough (HYBRID
-$-0.387\%$, full-MCE $-0.380\%$, against VAR $-0.339\%$): it is the financial forward jumpers,
+$-0.386\%$, full-MCE $-0.378\%$, against VAR $-0.339\%$): it is the financial forward jumpers,
 not the real-side PVs, that deepen transmission.
 
 **Table 2.3: Headline impulse-response peaks (production VAR)**
 
 | Shock (scale) | $\ln Q$ | $\hat y^{au}$ | $s^{gap}$ (AUD) | Prices | Other |
 |---|---|---|---|---|---|
-| 100 bp tightening (0.25/σ) | $-0.367\%$ @Q8 | $-0.339\%$ @Q7 | $-0.627\%$ @Q6 (appreciates) | $\pi_{au}\,-0.058$ %/q; $\pi_w\,-0.106$; $\pi^Q\,-0.079$ | $i_{10y}\,+0.019$; $\Delta\ln c\,-0.188$; $\Delta\ln i^B\,-0.261$ |
-| 1 pp foreign demand (0.90) | $+0.076\%$ @Q40 | $+0.036\%$ @Q4 | $-0.512\%$ @Q17 (depreciates) | $\pi_{au}\,-0.006$; $\pi^Q\,+0.058$ | $\Delta\ln i^B\,+0.031$ |
-| 10% commodity boom (1.54) | $+0.595\%$ @Q40 | $+0.234\%$ @Q38 | $-4.115\%$ @Q13 (appreciates) | $\pi^Q\,+1.409$; $\pi_{au}\,+0.112$ | $\Delta\ln i^B\,+0.669$; $\Delta\ln c\,-0.041$ |
+| 100 bp tightening (0.25/σ) | $-0.366\%$ @Q8 | $-0.339\%$ @Q7 | $-0.624\%$ @Q6 (appreciates) | $\pi_{au}\,-0.058$ %/q; $\pi_w\,-0.106$; $\pi^Q\,-0.079$ | $i_{10y}\,+0.019$; $\Delta\ln c\,-0.188$; $\Delta\ln i^B\,-0.260$ |
+| 1 pp foreign demand (0.90) | $+0.076\%$ @Q45 | $+0.042\%$ @Q4 | $-0.531\%$ @Q17 (appreciates) | $\pi_{au}\,-0.006$; $\pi^Q\,+0.058$ | $\Delta\ln i^B\,+0.031$ |
+| 10% commodity boom (1.54) | $+0.552\%$ @Q42 | $+0.203\%$ @Q36 | $-4.146\%$ @Q13 (appreciates) | $\pi^Q\,+1.409$; $\pi_{au}\,+0.112$ | $\Delta\ln i^B\,+0.664$; $\Delta\ln c\,-0.024$ |
 | 1 pp govt spending (3.33) | $+0.396\%$ @Q4 | $+0.394\%$ @Q4 | $-0.193\%$ @Q13 | $\pi_{au}\,+0.010$; $\pi^Q\,+0.013$ | demand-determined non-market |
 | 1 pp cost-push (1.43) | $+0.045\%$ @Q2 | $+0.058\%$ @Q7 | $+2.279\%$ @Q2 (depreciates) | $\pi_{au}\,+0.624$; $\pi_c\,+0.853$; $\pi^Q\,+0.790$ | $\Delta\ln i^B\,-1.586$ |
-| 100 bp term premium (5.00) | $-0.326\%$ @Q9 | $-0.254\%$ @Q7 | $-1.546\%$ @Q6 (appreciates) | $\pi_{au}\,-0.065$; $\pi^Q\,-0.094$ | $i_{10y}\,+0.250$ (1-for-1) |
+| 100 bp term premium (5.00) | $-0.322\%$ @Q9 | $-0.252\%$ @Q7 | $-1.546\%$ @Q6 (appreciates) | $\pi_{au}\,-0.065$; $\pi^Q\,-0.094$ | $i_{10y}\,+0.250$ (1-for-1) |
 
 Three scale features relative to the old paper are visible in Table 2.3. First, the 100 bp
 monetary gap trough is **deeper** than the old paper's $-0.329\%$ (now $-0.339\%$) — the
@@ -292,8 +292,8 @@ re-pinned FX block. Second, the **government-spending multiplier is much smaller
 $+1.49\%$ in the old paper and is now $+0.396\%$ (Q4), because non-market output is demand-
 determined tax-financed own-production, so public spending is a supply-side provision rather than
 a large demand multiplier. Third, the **commodity boom is now unambiguously expansionary for the
-gap**: $\ln Q$ climbs to $+0.595\%$ by Q40 while the output gap peaks *positive* at $+0.234\%$
-(Q38) rather than dipping early, and the AUD appreciates sharply ($-4.115\%$) — a slow
+gap**: $\ln Q$ climbs to $+0.552\%$ by Q42 while the output gap peaks *positive* at $+0.203\%$
+(Q36) with only a marginal early dip, and the AUD appreciates sharply ($-4.146\%$) — a slow
 capacity-export cycle.
 
 Permanent (long-run) coherence is the supply-side counterpart of these cyclical signatures. A

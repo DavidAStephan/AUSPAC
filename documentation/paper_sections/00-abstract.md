@@ -38,7 +38,7 @@ using average earnings per employee (AENA): CPI-indexation is insignificant and 
 ($\gamma_w=0$), and slack enters only through the present value of the unemployment gap at an
 effective slope of about $0.644$ %/q per one-point gap ($\kappa_w=351.7$ on the PV scale). A
 100bp cash-rate tightening produces, in the production regime VAR (REGIME=0), an output-gap
-trough of **$-0.339\%$ @Q7** (real GDP $-0.366\%$ @Q8, AUD a damped $-0.627\%$ @Q6), with the
+trough of **$-0.339\%$ @Q7** (real GDP $-0.366\%$ @Q8, AUD a damped $-0.624\%$ @Q6), with the
 forward regimes amplifying transmission; long-run money-neutrality holds. Permanent exchange-rate pass-through is fast at
 the border but low at the consumer (**$0.143$**), locating Australia's weak FX-to-CPI
 transmission downstream of the dock, and the commodity-to-domestic-demand channel remains

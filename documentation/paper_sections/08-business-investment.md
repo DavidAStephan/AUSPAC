@@ -237,8 +237,8 @@ most negative value of **−0.261% @Q4** — the rate-sensitive non-mining leg r
 persistent real WACC while error-correcting toward a falling capital target, damped by the
 rate-insensitive mining leg. This investment-growth trough sits close to (and slightly ahead
 of) the aggregate output-gap trough of **−0.339% @Q7** ($\hat y^{au}$) and the real-GDP trough
-of **−0.366% @Q8** ($\ln Q$; chapter §13). The AUD depreciates, with $s^{gap}$ peaking at
-**−0.627% @Q6**. The user cost moves up on impact ($uc^k$ +0.073 %/q @Q1). All levels revert
+of **−0.366% @Q8** ($\ln Q$; chapter §13). The AUD appreciates, with $s^{gap}$ peaking at
+**−0.624% @Q6**. The user cost moves up on impact ($uc^k$ +0.073 %/q @Q1). All levels revert
 to $\approx 0$ over the long horizon (the model is long-run money-neutral), so the investment
 level reverts likewise — the accelerator simply gets it there faster.
 

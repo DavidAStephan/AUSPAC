@@ -171,11 +171,11 @@ measures of GDP (§16).
 
 The headline transmission case is a 100 bp monetary tightening (the doctrine-honest scale
 $0.25/\sigma$). In the production VAR regime the output gap troughs at **$-0.339\%$** (Q7) and the
-AUD at $-0.627\%$ (Q6, an appreciation; the estimated companion damps the old rebound cycle), with
+AUD at $-0.624\%$ (Q6, an appreciation; the estimated companion damps the old rebound cycle), with
 CPI inflation down a modest $-0.058$ %/q and the wage $-0.106$ %/q — and the long run is
 money-neutral, with the gap and all nominal levels reverting to $\approx0$. The forward regimes
 *amplify* the gap trough rather than damp it: the $\hat y^{au}$ trough deepens from $-0.339\%$
-under VAR (REGIME=0, production) to $-0.380\%$ under full-MCE (REGIME=1) and $-0.387\%$ under
+under VAR (REGIME=0, production) to $-0.378\%$ under full-MCE (REGIME=1) and $-0.386\%$ under
 HYBRID (REGIME=2, the default). It is the financial forward jumpers — the term structure and UIP —
 not the real-side present values, that deepen transmission. The earlier "full-MCE is intrinsically catastrophic"
 diagnosis is overturned — after the $s^{gap}$ re-specification (normalised UIP loading) and the
@@ -188,17 +188,17 @@ from a permanent $+1\sigma$ depreciation, pass-through is fast and near-complete
 but collapses to **0.143** at the consumer and **0.025** on domestic value-added prices, all
 real-neutral. Weak FX→CPI transmission is therefore a property of the distribution-and-retail
 margin, not of an absent border channel. The second is **muted commodity transmission to
-domestic demand.** A 10% real commodity-price boom raises real GDP only **+0.234% by Q38**, and
+domestic demand.** A 10% real commodity-price boom lifts the output gap only **+0.203% by Q36**, and
 reaches it slowly through a capacity–export cycle rather than a demand surge: the AUD appreciates
-sharply ($s^{gap}\,-4.115\%$ at Q13) and the impact is inflationary before supply builds. Four
+sharply ($s^{gap}\,-4.146\%$ at Q13) and the impact is inflationary before supply builds. Four
 estimated facts deliver the muting — foreign-owned, import-heavy mining; low consumer-level
 pass-through; a live but tiny household terms-of-trade income channel; and a saved (not recycled)
 fiscal windfall — and the model defends it as a feature of the Australian economy, not a defect,
 against the AU comparators peer AU models (§12, §18).
 
 The remaining conditional responses round out the picture: a 1 pp foreign-demand shock is mildly
-expansionary ($\hat y^{au}\,+0.036\%$ at Q4), with the AUD appreciating on the improved external
-demand ($s^{gap}\,-0.512\%$ at Q17); a 1 pp government-spending shock now moves $\hat y^{au}$ only
+expansionary ($\hat y^{au}\,+0.042\%$ at Q4), with the AUD appreciating on the improved external
+demand ($s^{gap}\,-0.531\%$ at Q17); a 1 pp government-spending shock now moves $\hat y^{au}$ only
 $+0.394\%$ at Q4 — far below the old draft's $+1.49\%$, the direct consequence of the
 demand-determined, tax-financed non-market rebuild; a permanent $+10\%$ terms-of-trade gain lifts
 $\hat y^{au}$ $+0.125\%$ at Q12 while appreciating the RER; and a domestic-demand shock lifts

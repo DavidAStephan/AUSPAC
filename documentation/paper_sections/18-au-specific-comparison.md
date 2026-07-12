@@ -28,8 +28,8 @@ full IRF re-pin of the live model.
 Australia is a net commodity exporter, so the terms of trade are, in textbook accounts, the
 dominant driver of the cycle. AU-PAC reproduces the *direction* of that story but finds the
 transmission to *domestic demand* genuinely weak — a substantive result, not a residual error. A
-10% real commodity-price boom (`eps_pcom`, scale 10.0) raises the output gap only **+0.234% by
-Q38**, on a slow capacity-driven climb, and appreciates the AUD strongly ($s^{gap}$ **−4.115% @Q13**);
+10% real commodity-price boom (`eps_pcom`, scale 10.0) raises the output gap only **+0.203% by
+Q36**, on a slow capacity-driven climb, and appreciates the AUD strongly ($s^{gap}$ **−4.146% @Q13**);
 it is inflationary on impact ($\pi_{au}$ +0.112 %/q @Q1, $\pi^Q$ +1.409 ann.pp @Q1). Mining
 capex jumps ($\Delta\ln i^B$ +0.669% @Q2) but the household arc is faint. Three estimated facts
 carry the diagnosis of *why* the domestic-demand transmission is muted:
@@ -174,7 +174,7 @@ $u^{gap}$ is fraction-class (0.01 = 1pp) while $i^{gap}$ and $\pi^{au}_{gap}$ ar
 raw 0.644 operated at only ~1/100 of the intended strength (effective ~2.6bp p.a. per 1pp); 64.4
 restores the intended ~0.644 %/q per 1pp unemployment gap (MARTIN-class). The legacy output-gap loading $\beta_i=0.0837$ is retained-but-unused.
 The realised rate is $i^{au}=i^{gap}+\bar\iota$. A 100bp tightening (`eps_i`, scale $\approx2.26$)
-lowers the output gap to **−0.339% @Q7** and appreciates the AUD ($s^{gap}$ **−0.627% @Q6**), moving
+lowers the output gap to **−0.339% @Q7** and appreciates the AUD ($s^{gap}$ **−0.624% @Q6**), moving
 CPI only −0.058 %/q and the wage −0.106 %/q (the comparatively flat AU CPI-direct Phillips, now
 correctly attributed to the *direct* slack channel rather than to an artifact of the wage-Phillips
 slope). Real GDP $\ln Q$ troughs at **−0.367% @Q8**. Long-run monetary neutrality holds: all
@@ -196,9 +196,10 @@ partially repairs a near-dead long rate (in the headline 100bp tightening $i_{10
 and moves −0.015 in the late tail @Q15, up from $\approx0$). The dual persistence — live rule 0.9576 versus belief 0.85 — is load-bearing and
 disclosed: it is a deliberate departure from the FR-BDF belief–live-consistency convention, made to
 keep the $i^{gap}\to pv_{i,uip}\to s^{gap}\to$ trade $\to\hat y\to$ Taylor resonance bounded. Second,
-the regime ordering of the gap trough deepens with forward-lookingness: VAR **−0.339% @Q7** < HYBRID
-**−0.380% @Q6** < MCE **−0.387% @Q7** — the forward *financial* jumpers amplify transmission, and full
-MCE's additional forward real-side channels deepen it a touch further still. The production model stays
+the regime ordering of the gap trough: VAR **−0.339% @Q7** < full-MCE
+**−0.378% @Q6** < HYBRID **−0.386% @Q7** — the forward *financial* jumpers amplify transmission, while
+full MCE's additional forward real-side channels partially offset it (look-through), landing between
+VAR and HYBRID — the same regime pattern FR-BDF reports. The production model stays
 VAR.
 
 Optimal-control and floors (forecast use). Beyond the estimated rule, the forecasting harness carries
@@ -232,8 +233,8 @@ The AU-specific twist is that the *price* world-demand signal is carried by **Ch
 in the commodity-price law the China industrial-production gap is the significant driver
 ($b^{cn}_{pcom}=1.0014$, $t=3.22$) while the US activity leg is insignificant ($b^{us}_{pcom}=0.29$,
 $t=0.86$, kept verbatim). A 1pp foreign-demand shock (`eps_q_us`, scale 0.90) is mildly expansionary
-($\hat y^{au}$ +0.036% @Q4) and *depreciates* the AUD ($s^{gap}$ −0.512% @Q17) — US demand lifts US
-rates, widening the differential against Australia. The US stands in for "world" because AU has no
+($\hat y^{au}$ +0.042% @Q4) and *appreciates* the AUD ($s^{gap}$ −0.531% @Q17; model sign: $s$ up $=$
+depreciation) — the external-demand trade legs outweigh the US-rate UIP differential. The US stands in for "world" because AU has no
 direct observables for the wp1044 euro-area-foreign components and the AU-relevant world-demand signal
 is China-borne; there are no competitor-price indices and no bilateral trade flows, unlike ECB-MC's
 trade-weighted multi-partner external block.
@@ -318,7 +319,7 @@ block is the mechanism behind the state-dependence flagged in §18.5.
 | Mining decreasing returns | — | — | fixed factor | CES cap-share <1 | **PEER-A way** ($\kappa_{qk,m}=0.51$, $k_K=0.514$) |
 | Variable-rate mortgage channel | — | emphasised | — | emphasised | **$\omega_{LH}=0.88$ cash-anchored** |
 | Vacancies / labour-market buffer | — | — | matching | **$v^*$ + labour demand = emp + net vacancies (no matching fn)** | **PEER-A buffer-stock ported** (variant 2 default) |
-| Commodity→domestic demand | weak/muted | — | ToT-driven | I-O competitiveness | **muted** ($\hat y^{au}$ +0.234% @Q38) |
+| Commodity→domestic demand | weak/muted | — | ToT-driven | I-O competitiveness | **muted** ($\hat y^{au}$ +0.203% @Q36) |
 | Dutch-disease RER trend | — | — | — | I-O RER level | **permanent $\bar s=-0.107\,\overline{pcom}$** |
 | Foreign bloc | — | — | EA/world | trade-weighted | single US bloc; China prices |
 

@@ -324,9 +324,9 @@ contributing to the headline output-gap trough of $\hat y^{au}\;-0.339\%$ @Q7
 ($\ln Q\;-0.367\%$ @Q8). The commodity-boom signature is, by design, muted on the household
 side: a 10% commodity boom (shock $=10$) lifts property income only $+0.359\%$ @Q36 and the
 wealth gap $+0.197\%$ @Q36 (the tiny $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route
-of §6.6) and turns consumption growth slightly negative ($\Delta\ln c\;-0.0413\%$/q @Q13, the
-real-rate/exchange-rate drag dominating the small windfall), even as it drives a large
-$\ln Q\;+0.595\%$ @Q40 through the supply/investment side. The contrast — a strong house-price
+of §6.6) and turns consumption growth slightly negative ($\Delta\ln c\;-0.024\%$/q at its most
+negative, the real-rate/exchange-rate drag dominating the small windfall), even as it drives a large
+$\ln Q\;+0.552\%$ @Q42 through the supply/investment side. The contrast — a strong house-price
 channel and a weak commodity channel — is the empirical fingerprint of the AU household balance
 sheet: housing-wealth-rich and resource-windfall-poor. (All IRF peaks in this paragraph are
 current production-VAR values from the supplementary re-pin gate; the shock sizes are the
