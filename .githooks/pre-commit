@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""AUSPAC pre-commit gate: belief-VAR / PAC frozen-literal sync guard.
+
+Automates the fast, always-runnable half of the belief-sync guard flagged by the
+2026-07-14 machinery audit (research/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md, §4).
+The frozen h_pac_*/pv_* literals, the b_*_belief companion params, and kappa_c_gn in
+au_pac.mod must stay consistent with the aux generators they were minted from; when a
+belief param or a kappa_c_gn mint-input changes without regeneration, they go silently
+stale. This hook FAILS the commit on the cheap-to-detect desyncs (pure text, no MATLAB)
+and REMINDS you to run the authoritative MATLAB guard when the h-vector sources change.
+
+Only fires when belief-relevant files are staged; other commits are untouched.
+
+Blocks on:
+  A. a *_belief param in au_pac.mod != its counterpart in aux_consumption.mod
+  B. kappa_c_gn in au_pac.mod != kappa_c_gn_regen in dynare/aux/kappa_c_gn_regen.txt
+  C. a kappa_c_gn mint-input (b0_c/rho_c_aux/b1_c/beta_pac) in au_pac.mod != the value
+     recorded in kappa_c_gn_regen.txt  (=> kappa_c_gn is stale, re-run regen_kappa_c_gn)
+
+Reminds (and, with AUSPAC_FULL_SYNC=1 + matlab on PATH, runs+blocks on) the slow Tier-2/3
+h_pac regen when dynare/aux/aux_*.mod or build_pv_var.m are staged.
+
+Bypass: `AUSPAC_SKIP_HOOKS=1 git commit ...` or `git commit --no-verify`.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                      capture_output=True, text=True).stdout.strip()
+AU = os.path.join(REPO, "dynare", "au_pac.mod")
+AUX_C = os.path.join(REPO, "dynare", "aux", "aux_consumption.mod")
+KAPPA_REGEN = os.path.join(REPO, "dynare", "aux", "kappa_c_gn_regen.txt")
+
+# (au_pac.mod name, aux_consumption.mod name)  -- from check_belief_sync.m Tier 1a
+BELIEF_PAIRS = [
+    ("lambda_pi_belief", "lambda_pi"),
+    ("kappa_pi_belief",  "kappa_pi"),
+    ("alpha_pc_belief",  "alpha_pc"),
+    ("beta_pc_m_belief", "beta_pc_m"),
+    ("gamma_oil_belief", "gamma_oil"),
+    ("rho_s_belief",     "rho_s_belief"),
+]
+KAPPA_MINT_INPUTS = ["b0_c", "rho_c_aux", "b1_c", "beta_pac"]
+TOL = 1e-9
+
+GREEN, RED, YEL, RST = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
+
+
+def _strip_comment(line):
+    """Drop Dynare (// ...) and MATLAB (% ...) trailing comments."""
+    for mark in ("//", "%"):
+        i = line.find(mark)
+        if i != -1:
+            line = line[:i]
+    return line
+
+
+def assign_num(text, name):
+    """Value of the last real `name = value;` *statement* (comments stripped),
+    ignoring comment mentions and in-equation uses. None if absent."""
+    pat = re.compile(r"^\s*" + re.escape(name) + r"\s*=\s*([-+0-9.eE]+)\s*;\s*$")
+    val = None
+    for line in text.splitlines():
+        m = pat.match(_strip_comment(line))
+        if m:
+            val = float(m.group(1))   # last assignment wins (Dynare semantics)
+    return val
+
+
+def token_num(text, name):
+    """Last bare `name=value` token anywhere (for the regen.txt mint-input comment)."""
+    m = re.findall(r"(?<![\w])" + re.escape(name) + r"\s*=\s*([-+0-9.eE]+)", text)
+    return float(m[-1]) if m else None
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def staged_files():
+    out = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
+                         capture_output=True, text=True).stdout
+    return [l.strip() for l in out.splitlines() if l.strip()]
+
+
+def main():
+    if os.environ.get("AUSPAC_SKIP_HOOKS") == "1":
+        return 0
+
+    check_all = "--check-all" in sys.argv
+    staged = staged_files()
+
+    belief_literal_files = {"dynare/au_pac.mod"}
+    hvec_source_files = re.compile(r"^dynare/aux/(aux_.*\.mod|build_pv_var\.m|.*\.inc)$")
+
+    touch_literals = check_all or any(f in belief_literal_files for f in staged)
+    touch_hsources = check_all or any(hvec_source_files.match(f) for f in staged)
+
+    if not (touch_literals or touch_hsources):
+        return 0  # nothing belief-related staged
+
+    au = read(AU)
+    auxc = read(AUX_C)
+    regen = read(KAPPA_REGEN)
+    if au is None:
+        print(f"{YEL}[belief-sync] au_pac.mod unreadable; skipping (fail-open).{RST}")
+        return 0
+
+    failures, warnings = [], []
+
+    # ---- Check A: belief param sync (au_pac.mod *_belief == aux_consumption.mod) ----
+    if auxc is not None:
+        for au_name, aux_name in BELIEF_PAIRS:
+            a, b = assign_num(au, au_name), assign_num(auxc, aux_name)
+            if a is None or b is None:
+                warnings.append(f"param not found: {au_name}({a}) / {aux_name}({b})")
+            elif abs(a - b) > TOL:
+                failures.append(f"belief desync: au_pac {au_name}={a} != "
+                                f"aux_consumption {aux_name}={b}")
+    else:
+        warnings.append("aux_consumption.mod unreadable; skipped Check A")
+
+    # ---- Checks B & C: kappa_c_gn value + mint-input freshness ----
+    if regen is not None:
+        kv_au = assign_num(au, "kappa_c_gn")
+        kv_re = assign_num(regen, "kappa_c_gn_regen")
+        if kv_au is not None and kv_re is not None and abs(kv_au - kv_re) > TOL:
+            failures.append(f"kappa_c_gn desync: au_pac={kv_au} != regen cache={kv_re}")
+        # mint-input freshness: the inputs recorded in the regen comment must match au_pac
+        for name in KAPPA_MINT_INPUTS:
+            recorded = token_num(regen, name)    # 'b0_c=0.2006...' inside the regen comment
+            current = assign_num(au, name)       # the real b0_c = 0.2006; statement
+            if recorded is not None and current is not None and abs(recorded - current) > TOL:
+                failures.append(
+                    f"kappa_c_gn STALE: {name} changed ({recorded} -> {current}) "
+                    f"since kappa_c_gn was minted; re-run regen_kappa_c_gn")
+    else:
+        warnings.append("kappa_c_gn_regen.txt not found; skipped Checks B/C")
+
+    for w in warnings:
+        print(f"{YEL}[belief-sync] WARN: {w}{RST}")
+
+    if failures:
+        print(f"\n{RED}==== belief-sync gate: BLOCKED ({len(failures)} desync) ===={RST}")
+        for f in failures:
+            print(f"{RED}  ! {f}{RST}")
+        print(f"\n  Fix by regenerating the frozen literals, then re-stage au_pac.mod:")
+        print(f"    matlab -sd dynare/aux -batch \"regen_kappa_c_gn\"        # kappa_c_gn")
+        print(f"    matlab -sd dynare/aux -batch \"regen_hpac\"              # h_pac vectors")
+        print(f"    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"   # splice into au_pac.mod")
+        print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
+        return 1
+
+    # ---- Tier-2/3 h_pac reminder / optional escalation ----
+    if touch_hsources:
+        print(f"{YEL}[belief-sync] h-vector sources staged (aux_*.mod / build_pv_var.m).{RST}")
+        matlab = shutil.which("matlab")
+        if os.environ.get("AUSPAC_FULL_SYNC") == "1" and matlab:
+            print("[belief-sync] AUSPAC_FULL_SYNC=1 -> running the MATLAB guard (Tier 1+2)...")
+            subprocess.run([matlab, "-sd", os.path.join(REPO, "dynare", "aux"),
+                            "-batch", "check_belief_sync"], cwd=REPO)
+            rep = read(os.path.join(REPO, "dynare", "aux", "check_belief_sync_report.txt")) or ""
+            if rep.splitlines() and "FAIL" in rep.splitlines()[0]:
+                print(f"{RED}==== belief-sync gate: BLOCKED (MATLAB guard FAILED) ===={RST}")
+                print("  see dynare/aux/check_belief_sync_report.txt")
+                return 1
+            print(f"{GREEN}[belief-sync] MATLAB guard PASS.{RST}")
+        else:
+            print(f"{YEL}  REMINDER: before merging, run the full h_pac regen + verify:{RST}")
+            print("    matlab -sd dynare/aux -batch \"regen_hpac\"")
+            print("    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"")
+            print("    matlab -sd dynare/aux -batch \"check_belief_sync\"   # then: git diff au_pac.mod must be EMPTY")
+            print("  (or set AUSPAC_FULL_SYNC=1 to run the Tier-1/2 guard now.)")
+
+    print(f"{GREEN}[belief-sync] fast checks PASS.{RST}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:  # never brick the repo on a hook bug -> fail-open with a shout
+        print(f"{YEL}[belief-sync] hook internal error (fail-open): {exc}{RST}")
+        sys.exit(0)

@@ -919,7 +919,23 @@ the long-run level content the live PAC hosts error-correct toward} (the
 wealth/permanent-income legs, and the WACC-spread and term-premium
 components of the investment user costs); the hosts still error-correct
 toward the \emph{full realised} target levels, only the
-forecast-of-the-change is blind to that content. Closing this seam would
+forecast-of-the-change is blind to that content. In Dynare terms the
+companion is a plain \texttt{var\_model} in the stationary gap states,
+not a \texttt{trend\_component\_model} carrying random-walk attractors
+\(z^\ast\) in the error-correction form
+\(\Delta z_t=\Lambda_0(z_{t-1}-z^\ast_{t-1})+\sum_k\Lambda_k\Delta z_{t-k}\)
+that ECB-MC uses. A 2026 machinery audit confirmed that the per-block
+patches --- the persistent-anchor netting in the consumption target, the
+mining cyclical-proxy target-lag, the 1:1 anchor pass-throughs in the PV
+literals, and the additive growth-neutrality corrections --- render the
+forecast-of-the-change \emph{first-order equivalent} to an
+attractor-carrying companion for the three live permanent shocks
+(population, trend productivity/potential output, and the commodity
+terms-of-trade trend). The one residual is that under REGIME=0/2 the
+expectation terms do not \emph{anticipate} NAIRU-driven target growth
+(\(\varepsilon^{u\ast}\), a bounded \(\rho_{u\ast}=0.97\) diagnostic
+shock); the realised error-correction still adjusts fully through the
+labour-supply / potential-output channel. Closing this seam would
 require the ECB ``device-A'' construction (the trend held external to
 the PV sum), which is Blanchard-Kahn-infeasible to retrofit on the
 stationary-gap manifold; ECB-MC itself omits the house-price state from
@@ -1833,6 +1849,29 @@ un-normalised forward-UIP cumulant at a near-unit-root belief rate, and
 an explicit real-rate Euler term in consumption (\(\alpha_{c,r}\)). The
 2026 re-spec of \(s^{gap}\) (normalised UIP loading) and the demotion
 \(\alpha_{c,r}=0\) make full MCE bounded.
+
+\textbf{Implementation note --- the MCE forward terms are depth-one.}
+Under REGIME=1 the six PAC blocks' expectation terms are model-consistent
+recursions of the form
+\(\mathcal{E}_t=(1-b_0)\,\beta_{pac}\,\mathcal{E}_{t+1}+b_0\,\Delta y^\star_t\)
+--- the \(m=1\) case of the FR-BDF hybrid recursion (Lemoine et al.\ 2019,
+eq.~19), reproduced verbatim, whose theory-implied forward weights
+\(b_0\,[(1-b_0)\beta_{pac}]^{\,j}\) sum to
+\(b_0/[1-(1-b_0)\beta_{pac}]\le1\) (unity only at \(\beta_{pac}=1\); this
+discounted sum is the correct PAC value, not a normalisation defect ---
+FR-BDF's own estimated consumption block sums to \(\approx0.72\)). The
+recursion is \emph{exact} for the depth-one blocks and a deliberate
+\emph{first-order approximation} for the deeper blocks, whose
+\emph{realised} short-run dynamics retain their estimated lags
+\(b_1,\dots,b_{m-1}\) (employment \(m\approx3\); the two investment blocks
+\(m=2\)) but whose \emph{forward} term drops them; the dropped lags are
+small (\(|b_2^{\,n}|,|b_3^{\,n}|\approx0.02\)). The native depth-\(m\)
+\texttt{pac\_expectation} keyword is architecturally blocked by the
+contemporaneous \(\Delta\ln y^\star\) increment in the \(I(1)\) target
+laws (§3.2). The financial and income present-value objects
+(3.8)--(3.10) are, by contrast, exact geometric present values
+(normalised weights \((1-\kappa)\kappa^{\,j}\) summing to one, computed by
+the operator (3.11)).
 
 A consequence visible in the IRFs is the \textbf{regime ordering}: the
 financial forward jumpers \emph{amplify} monetary transmission. For a
