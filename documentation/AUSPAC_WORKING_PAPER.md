@@ -1,4 +1,4 @@
-<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-07-12. Do NOT hand-edit; edit the section files. -->
+<!-- AUSPAC_WORKING_PAPER.md — assembled from paper_sections/ by assemble_paper.py on 2026-07-17. Do NOT hand-edit; edit the section files. -->
 
 # The AU-PAC Model: A Semi-Structural Macroeconomic Model for Australia
 
@@ -111,7 +111,7 @@ block is disaggregated into five chain-volume GVA branches whose weights sum to 
 non-mining market ex-agriculture ($w^{QN}_{nm}=0.583$), mining ($0.118$), non-market public
 services ($0.185$), ownership of dwellings ($0.093$) and agriculture ($0.021$). Only the
 non-mining-market branch carries the full FR-BDF nonlinear CES aggregator plus factor first-
-order conditions plus the PAC engine (the substitution elasticity $\sigma_{nm}=0.545$,
+order conditions plus the PAC engine (the substitution elasticity $\sigma_{nm}=0.5366$,
 $t=12.9$, genuinely bites). Mining is confined to a thin, rate-insensitive supply chain that
 reaches GDP through the supply side only; the non-market sector is **demand-determined**
 own-production (the PEER-A HUC route); dwellings is a Production-of-Rent quasi-industry
@@ -606,8 +606,8 @@ not the real-side PVs, that deepen transmission.
 | Shock (scale) | $\ln Q$ | $\hat y^{au}$ | $s^{gap}$ (AUD) | Prices | Other |
 |---|---|---|---|---|---|
 | 100 bp tightening (0.25/σ) | $-0.366\%$ @Q8 | $-0.339\%$ @Q7 | $-0.624\%$ @Q6 (appreciates) | $\pi_{au}\,-0.058$ %/q; $\pi_w\,-0.106$; $\pi^Q\,-0.079$ | $i_{10y}\,+0.019$; $\Delta\ln c\,-0.188$; $\Delta\ln i^B\,-0.260$ |
-| 1 pp foreign demand (0.90) | $+0.076\%$ @Q45 | $+0.042\%$ @Q4 | $-0.531\%$ @Q17 (appreciates) | $\pi_{au}\,-0.006$; $\pi^Q\,+0.058$ | $\Delta\ln i^B\,+0.031$ |
-| 10% commodity boom (1.54) | $+0.552\%$ @Q42 | $+0.203\%$ @Q36 | $-4.146\%$ @Q13 (appreciates) | $\pi^Q\,+1.409$; $\pi_{au}\,+0.112$ | $\Delta\ln i^B\,+0.664$; $\Delta\ln c\,-0.024$ |
+| 1 pp foreign demand (0.90) | $+0.076\%$ @Q45 | $+0.042\%$ @Q4 | $-0.531\%$ @Q17 (appreciates) | $\pi_{au}\,-0.006$; $\pi^Q\,+0.059$ | $\Delta\ln i^B\,+0.031$ |
+| 10% commodity boom (1.54) | $+0.552\%$ @Q42 | $+0.203\%$ @Q36 | $-4.146\%$ @Q13 (appreciates) | $\pi^Q\,+1.409$; $\pi_{au}\,+0.112$ | $\Delta\ln i^B\,+0.664$; $\Delta\ln c\,+0.024$ |
 | 1 pp govt spending (3.33) | $+0.396\%$ @Q4 | $+0.394\%$ @Q4 | $-0.193\%$ @Q13 | $\pi_{au}\,+0.010$; $\pi^Q\,+0.013$ | demand-determined non-market |
 | 1 pp cost-push (1.43) | $+0.045\%$ @Q2 | $+0.058\%$ @Q7 | $+2.279\%$ @Q2 (depreciates) | $\pi_{au}\,+0.624$; $\pi_c\,+0.853$; $\pi^Q\,+0.790$ | $\Delta\ln i^B\,-1.586$ |
 | 100 bp term premium (5.00) | $-0.322\%$ @Q9 | $-0.252\%$ @Q7 | $-1.546\%$ @Q6 (appreciates) | $\pi_{au}\,-0.065$; $\pi^Q\,-0.094$ | $i_{10y}\,+0.250$ (1-for-1) |
@@ -643,8 +643,8 @@ relevant chapters.
 
 | Parameter | Value | Role | Status |
 |---|---|---|---|
-| $\sigma_{nm}$ | 0.545 | Non-mining CES substitution elasticity ($t=12.9$) | E |
-| $\sigma_{ces}$ | 0.5366 | Aggregate CES elasticity (trend-emp leg) | E |
+| $\sigma_{nm}$ | 0.5366 | Non-mining CES substitution elasticity ($t=12.9$) | E |
+| $\sigma_{ces}$ | 0.5178 | Aggregate CES elasticity (trend-emp leg) | E |
 | $\alpha_{nm}$ | 0.35 | Non-mining CES capital share | C |
 | $\lambda_w$ | 0.356 | Wage own-lag persistence (AENA per-employee) | E |
 | $\gamma_w$ | 0 | CPI-indexation weight (AENA: insignificant $\to$ 0; anchored to $\bar\pi$ in LR) | E |
@@ -1430,7 +1430,7 @@ CES production technology, now carried as a **genuinely nonlinear CES** in inten
 
 $$\ln Q^N_{nm,t} = (\ln N^{\text{eff}}_t + \ln\lambda^N_t) + \frac{\sigma_{nm}}{\sigma_{nm}-1}\log\!\Big[\alpha_{nm}\,e^{\frac{\sigma_{nm}-1}{\sigma_{nm}}\big(\ln K^{nm}_t - (\ln N^{\text{eff}}_t + \ln\lambda^N_t)\big)} + (1-\alpha_{nm})\Big] + \kappa_{xq}\,\ln WDR^{dd}_t. \tag{4.6}$$
 
-The substitution elasticity $\sigma_{nm}=0.545$ now *bites in the aggregator* (the term inside
+The substitution elasticity $\sigma_{nm}=0.5366$ now *bites in the aggregator* (the term inside
 the log is the only place capital and effective labour combine), with $\alpha_{nm}=0.35$ the
 capital share. The CES is **normalised at $k^*=\ln K^{nm}-\ln N^{\text{eff}}-\ln\lambda^N=0$**,
 so the local capital share is exactly $\alpha_{nm}$ and the level pins to 0 with no extra
@@ -1467,12 +1467,12 @@ provenance was wrong.
 | VA-price deflator | $\sigma_{nm}$ (level) | t | R² | status |
 |---|---|---|---|---|
 | GDP IPD (baseline, contaminated) | 0.118 | 4.51 | 0.163 | rejected (deflator artifact) |
-| **Domestic Final Demand (adopted)** | **0.545** | **12.88** | **0.615** | **ESTIMATED** |
+| **Domestic Final Demand (adopted)** | **0.5366** | **12.88** | **0.615** | **ESTIMATED** |
 | Gross National Expenditure | 0.558 | 12.91 | 0.616 | cross-check |
 
 The CES-dual cost-push pass-throughs into the non-mining VA price (Chapter 5) are pinned by
-this calibration: $\gamma^{nm}_{ULC} = (1-\alpha_{nm})\sigma_{nm} = 0.3543$ and
-$\gamma^{nm}_{UCK} = \alpha_{nm}\sigma_{nm} = 0.1908$ — derived, not free parameters.
+this calibration: $\gamma^{nm}_{ULC} = (1-\alpha_{nm})\sigma_{nm} = 0.3488$ and
+$\gamma^{nm}_{UCK} = \alpha_{nm}\sigma_{nm} = 0.1878$ — derived, not free parameters.
 
 ### 4.3 The investment FOC, user cost, and TFP → GDP exactly 1:1
 
@@ -1532,10 +1532,10 @@ employment rate +1.047%, the $1/(1-u^*_{ss})$ correction).
 
 | Parameter | Symbol | Value | Status | Source |
 |---|---|---|---|---|
-| CES substitution elasticity | $\sigma_{nm}$ | **0.545** | ESTIMATED (t=12.88, R²=0.61, DFD-deflated) | `results_ces_nm_deflator_retest.txt` |
+| CES substitution elasticity | $\sigma_{nm}$ | **0.5366** | ESTIMATED (t=12.88, R²=0.61, DFD-deflated) | `results_ces_nm_deflator_retest.txt` |
 | CES capital share | $\alpha_{nm}$ | 0.35 | CALIBRATED (prior; ≠ $\alpha_k=0.45$) | au_pac.mod |
-| ULC pass-through | $\gamma^{nm}_{ULC}$ | 0.3543 | DERIVED $=(1-\alpha_{nm})\sigma_{nm}$ | au_pac.mod |
-| UCK pass-through | $\gamma^{nm}_{UCK}$ | 0.1908 | DERIVED $=\alpha_{nm}\sigma_{nm}$ | au_pac.mod |
+| ULC pass-through | $\gamma^{nm}_{ULC}$ | 0.3488 | DERIVED $=(1-\alpha_{nm})\sigma_{nm}$ | au_pac.mod |
+| UCK pass-through | $\gamma^{nm}_{UCK}$ | 0.1878 | DERIVED $=\alpha_{nm}\sigma_{nm}$ | au_pac.mod |
 | export-capacity CES leg | $\kappa_{xq}$ | 0.1125 | CALIBRATED | au_pac.mod |
 | Tobin-Q accelerator speed | $\lambda_{kacc}$ | 0.05 | CALIBRATED-unidentified (~5yr HL) | au_pac.mod |
 | investment ECM speed | $b^0_{ib}$ | 0.096 | CALIBRATED (wp1044 Option-1; AU OLS rejects) | `results_business_inv_nm.txt` |
@@ -1760,7 +1760,7 @@ supply side only, the commodity IRF is now coherent. In the production VAR a **1
 boom** gives a slow capacity-export cycle: the output gap builds only gradually and modestly,
 peaking at **+0.203% @Q36** (near-flat over the first two years — demand lags the slow supply
 ramp), with real GDP climbing to **+0.552% @Q42** (10% commodity impulse); the boom is inflationary on impact
-($\pi_{au}$ +0.112 %/q @Q1, $\pi^Q$ **+1.449 ann.pp @Q1** [GT?] through the estimated bulk-EPI
+($\pi_{au}$ +0.112 %/q @Q1, $\pi^Q$ **+1.4091% @Q1** [GT?] through the estimated bulk-EPI
 pass-through) with the AUD appreciating sharply (**$s^{gap}$ −4.146% @Q13**); mining capex jumps
 ($\Delta\ln i^B$ +0.664 @Q2). Housing barely moves ($ph^{gap}$ **−0.265% @Q10** for the 10% commodity impulse, the small
 ToT→property-income→consumption Option-A channel).
@@ -2648,8 +2648,8 @@ $\Delta\ln c\;-0.188\%$/q @Q2 — the wealth channel of monetary policy operatin
 equity revaluation ($\alpha_{fw,i}<0$) and the house-price$\to$net-equity$\to$OCOR route,
 contributing to the headline output-gap trough of $\hat y^{au}\;-0.339\%$ @Q7
 ($\ln Q\;-0.367\%$ @Q8). The commodity-boom signature is, by design, muted on the household
-side: a 10% commodity boom (shock $=10$) lifts property income only $+0.359\%$ @Q36 and the
-wealth gap $+0.197\%$ @Q36 (the tiny $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route
+side: a 10% commodity boom (shock $=10$) lifts property income only $+0.408\%$ @Q5 and the
+wealth gap $+0.177\%$ @Q35 (the tiny $\alpha_{prop,com}$ ToT$\to$property$\to$consumption route
 of §6.6) and turns consumption growth slightly negative ($\Delta\ln c\;-0.024\%$/q at its most
 negative, the real-rate/exchange-rate drag dominating the small windfall), even as it drives a large
 $\ln Q\;+0.552\%$ @Q42 through the supply/investment side. The contrast — a strong house-price
@@ -3088,7 +3088,7 @@ trend $\ell^{eff,cyc}$ minus the elasticity-weighted user cost. As a persistent 
 $$\widehat{ib}_t = \rho_{ib}\,\widehat{ib}_{t-1} + (1-\rho_{ib})\bigl(\ell^{eff,cyc}_{t-1} - \sigma_{nm}\,\widehat{rKB}_{t-1}\bigr) + \varepsilon^{var,ib}_t \tag{8.2}$$
 
 with target persistence $\rho_{ib}=0.694$ (estimated, E-SAT auxiliary) and the non-mining CES
-substitution elasticity $\sigma_{nm}=0.545$ (estimated on the AU labour FOC). Keying the
+substitution elasticity $\sigma_{nm}=0.5366$ (estimated on the AU labour FOC). Keying the
 target off the *exogenous* labour trend — rather than the capital-inclusive potential
 $\ln Q^N_{nm}$ used in pre-2026-06 drafts — pins $k^*=0$ and breaks the
 capital$\to$output$\to$target loop, so a permanent labour-supply or TFP shock raises GDP
@@ -3167,7 +3167,7 @@ iterative-OLS estimate on a genuine **ex-mining** GFCF series.
 | $b_3$ — non-mining gap accelerator (on $\hat y^{nm}$) | **0.69** | −0.828 (SE 1.431) — wrong-signed, insig. | −0.58 | wp1044-CALIBRATED |
 | $\omega_{ib}$ — PAC weight | **0.35** | 0.35 | — | wp1044-CALIBRATED |
 | $\chi$ — PAC root | — | 0.5921 | — | (no valid restriction) |
-| $\sigma$ — CES elasticity | $\sigma_{nm}=0.545$ | 0.5366 | — | ESTIMATED (AU labour-FOC) |
+| $\sigma$ — CES elasticity | $\sigma_{nm}=0.5366$ | 0.5366 | — | ESTIMATED (AU labour-FOC) |
 | **$R^2$** | **0.83 (wp1044, FR data)** | **0.18** ($N=121$) | — | — |
 
 On the ex-mining series the AU fit is $R^2=0.18$; the demand accelerator $b_3$ is statistically
@@ -3237,7 +3237,7 @@ share is $\alpha_{nm}=0.35$.
 | $\omega_{ib}$ | 0.35 | PAC growth-neutrality weight | wp1044-CALIBRATED |
 | $\kappa^{pac}_{ib}$ | 0.0763 | growth-neutral PAC gain | DERIVED |
 | $\lambda_{kacc}$ | 0.05 | Tobin's-Q capital-stock accelerator speed | CALIBRATED (cap-gap right-signed but insig.) |
-| $\sigma_{nm}$ | 0.545 | non-mining CES elasticity (loads $\widehat{rKB}$) | ESTIMATED (CES) |
+| $\sigma_{nm}$ | 0.5366 | non-mining CES elasticity (loads $\widehat{rKB}$) | ESTIMATED (CES) |
 | $\rho_{ib}$ | 0.694 | $\widehat{ib}$ target persistence | ESTIMATED (E-SAT aux) |
 | $\rho_{rKB}$ | 0.162 | $\widehat{rKB}$ persistence | ESTIMATED (E-SAT aux) |
 | $a^{rKB}_{uc}$ | 60.0 | user-cost-gap loading on $\widehat{rKB}$ | CALIBRATED |
@@ -3380,11 +3380,11 @@ enters the realised VA-price equation directly (the $\gamma_{ULC}$ / $\gamma_{UC
 The CES dual was re-estimated **on the non-mining sector alone, using a domestic
 (DFD/GNE) deflator** rather than aggregate GDP-IPD, which had injected mining export
 prices and produced a spuriously low elasticity. The sector estimate is the substitution
-elasticity $\sigma_{nm}=0.545$ (t = 12.9, $R^2=0.61$) on a capital share
-$\alpha_{nm}=0.35$, giving the live cost-push pass-throughs $\gamma_{ULC,nm}=0.3543$ and
-$\gamma_{UCK,nm}=0.1908$ (jointly $\sigma_{nm}=0.545$). These are close to FR-BDF's 2026
+elasticity $\sigma_{nm}=0.5366$ (t = 12.9, $R^2=0.61$) on a capital share
+$\alpha_{nm}=0.35$, giving the live cost-push pass-throughs $\gamma_{ULC,nm}=0.3488$ and
+$\gamma_{UCK,nm}=0.1878$ (jointly $\sigma_{nm}=0.5366$). These are close to FR-BDF's 2026
 estimate ($\sigma\approx0.50$) and the retired pre-split aggregate calibration
-($\sigma_{ces}=0.5366$), but are now data-justified for the non-mining sector. The
+($\sigma_{ces}=0.5178$), but are now data-justified for the non-mining sector. The
 domestic-deflator gate passes; the baseline GDP-IPD gate does not.
 
 **Short-run dynamics — the PAC plus three structural augmentations.** The live keystone is
@@ -3462,8 +3462,8 @@ P-F RER speed from a two-step Engle–Granger ($T=223$, 1970Q2–2025Q4):
 | $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2577 | 4.55 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3037 | 3.30 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.77 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
-| $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3543 | — | — | estimated ($\sigma_{nm}=0.545$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
-| $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1908 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
+| $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3488 | — | — | estimated ($\sigma_{nm}=0.5366$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
+| $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1878 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
 | $\theta_{rer}$ (P-F real-RER EC speed) | 0.0067 | 5.04 | 223 | estimated ($R^2_{SR}=0.359$) | `results_va_price_rer_ecm.txt` |
 | $a$ (LR FX→VA-price weight, P-F) | 2.3444 | 7.78 | 223 | imposed-shaped (EG-ADF −1.496, borderline) | `results_va_price_rer_ecm.txt` |
 | $\rho_{pQ,aux}$ ($\widehat{\pi Q}$ persistence) | 0.334 | — | — | estimated (90% CI [0.191,0.476]) | E-SAT aux |
@@ -3476,7 +3476,7 @@ FR-BDF wp1044 value of 0.05 — the AU ECM regressor is the structural price-lev
 $\widehat{\pi Q}-pQ$ (the var_model state), not the FR-BDF output-gap-lag proxy; the larger
 speed is the AU-vs-FR ECM-speed gap catalogued for every PAC block. (ii) $b^{pQ}_2$ is
 wrong-signed and insignificant ($-0.076$, t = −0.77): the activity→VA-price channel runs
-through the CES cost-push ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.545$), **not** a Phillips
+through the CES cost-push ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.5366$), **not** a Phillips
 slope, which is $\approx0$ here. Under the OLS-over-calibration rule the wrong-signed
 estimate is written back verbatim. (iii) For P-F, the long-run FX weight $a=2.3444$ is
 strongly significant in level but the EG-ADF residual statistic is borderline ($-1.496$ vs
@@ -4643,14 +4643,14 @@ two rows the gate reports ($\hat y^{au}$ and $s^{gap}$).
 | Consumer $\pi_c$ | $-$0.085 %/q | Q5 | weak (small appreciation-driven fall) |
 | Mining inv. $\Delta\ln i^B$ | +0.664% | Q2 | the live channel |
 | Output gap $\hat y^{au}$ (early) | **$-$0.081%** | Q9 | early dip (halved by the C4 capex domestic-content spillover) |
-| Property income $\widehat{prop}^H$ | **+0.359%** | Q36 | ToT-via-property (small) |
+| Property income $\widehat{prop}^H$ | **+0.408%** | Q5 | ToT-via-property (small, front-loaded) |
 | House price $ph^{gap}$ | **$-$0.265%** | Q10 | appreciation-driven |
-| Wealth $wealth^{gap}$ | **$-$0.308%** | Q72 | order-1 |
+| Wealth $wealth^{gap}$ | **$-$0.308%** | Q71 | order-1 |
 
 *(All quantity, exchange-rate and inflation rows are from the live VAR IRF peak table
 (`paper_irf_peaks.txt`, corroborated by the `check_bk_var` gate). Percent-class inflation rows are
 quoted as %/q except $\pi^Q$, which is annualised (×4) to match the deflator-block convention.
-The consumption-block gaps ($\widehat{prop}^H\,+0.359\%$ @Q36, $ph^{gap}\,-0.265\%$ @Q10,
+The consumption-block gaps ($\widehat{prop}^H\,+0.408\%$ @Q5, $ph^{gap}\,-0.265\%$ @Q10,
 $wealth^{gap}\,-0.308\%$ @Q71) and the early $\hat y^{au}$ dip ($-0.081\%$ @Q9) are the
 2026-07-09 re-pin from the live model at the production convention; the house-price and wealth
 gaps peak *negative* (the AUD appreciation lowers imported-input and asset valuations before the
@@ -4785,11 +4785,12 @@ ToT-via-property channel.
 | $\alpha_{prop,i}$ | 0.50 | — | calibrated | conservative (reduced-form 1.68 cycle-confounded) |
 | $\alpha_{prop,com}$ | **0.01** | — | estimated (small/weak) | `estimate_prop_income_commodity.m` |
 
-In the IRF the channel shows up as $\widehat{prop}^H\,+0.359\%$ (@Q36) on a 10% boom, moving
-house prices ($ph^{gap}\,-0.265\%$ @Q10) and wealth ($wealth^{gap}\,-0.308\%$ @Q71) and
+In the IRF the channel shows up as $\widehat{prop}^H\,+0.408\%$ (@Q5) on a 10% boom —
+the property-income response is front-loaded, arriving with the commodity price jump itself and
+then fading — moving house prices ($ph^{gap}\,-0.265\%$ @Q10) and wealth ($wealth^{gap}\,-0.308\%$ @Q71) and
 consumption modestly — order-1, not a multiplier. The house-price and wealth gaps in fact turn
 transitorily *negative*: the AUD appreciation and the early trade-exposed output dip dominate
-the small property-income lift, so the net asset-price impulse is weak and slow rather than a
+the small property-income lift, so the net asset-price impulse is weak rather than a
 demand multiplier. The reason the channel stays tiny is the same foreign-ownership mute of
 §12.3: most mining dividends do not accrue to Australian households. The faithful framing is therefore "present and
 empirically tiny", not "dead" — the channel exists and is correctly signed, but Australia's
@@ -6677,7 +6678,7 @@ on the high side of external AU-DSGE comparators; we disclose it as such rather 
 output — the output gap peaks at $+0.042\%$ (Q4) and the real level builds to $+0.076\%$ (Q45) — and
 the AUD **appreciates** ($s^{gap}\,-0.531\%$ at Q17; model sign convention: $s$ up $=$ depreciation) on
 the improved external demand — the trade/demand legs outweighing the US-rate UIP differential. (CPI is
-essentially flat, $-0.006\,\%/q$ at Q11; the FX response reverts, as the current non-monetary gate confirms.)
+essentially flat, $-0.0064\,\%/q$ at Q12; the FX response reverts, as the current non-monetary gate confirms.)
 
 ![1pp foreign-demand IRFs](paper_artifacts/irf_eps_q_us_v3.png)
 
@@ -7622,7 +7623,7 @@ into the live transmission) are flagged as such.
 
 The supply core partitions gross value added **five ways** — mining, non-mining market
 (ex-agriculture), non-market (public), dwellings, agriculture — with the non-mining-market
-branch a genuine nonlinear CES aggregator ($\sigma_{nm}=0.545$). The aggregate gap is the **F2
+branch a genuine nonlinear CES aggregator ($\sigma_{nm}=0.5366$). The aggregate gap is the **F2
 gap-as-residual** flip $\hat y^{au}=\ln Q-\ln Q^N$, so the realised gap is a
 production/demand hybrid residual, not a free accumulator.
 
@@ -8380,7 +8381,7 @@ Hence a permanent shift in target growth raises the level one-for-one with no pe
 
 *Sketch.* On a path where the target $X^*$ and the realised level grow at the common trend, the error-correction argument $(X^*_{t-1}-X_{t-1})$ is constant and the difference terms equal the common drift; imposing that the steady-state growth rate equals the target drift forces (Appendix C.4). The growth-neutral gains are *computed*, not free. The two surviving discounting PAC blocks and the re-anchored investment blocks set the analytical gain so the sum holds exactly:
 $$\kappa^{pac}_{ib} = \frac{b_{0,ib}(1-\rho_{ib})}{1-(1-b_{0,ib})\beta_{pac}\rho_{ib}} = 0.0763,\qquad \kappa^{pac}_{ih} = \frac{b_{0,ih}(1-\rho_{ih})}{1-(1-b_{0,ih})\beta_{pac}\rho_{ih}} = 0.173,$$
-(from the live ECM speeds $b_{0,ib}=0.096$, $b_{0,ih}=0.2974$, the aux persistences $\rho_{ib}=0.694$, $\rho_{ih}=0.699$, and $\beta_{pac}=0.98$), and the consumption block carries an explicit minted residual $\kappa_{c,gn}=0.0608$ on $(\Delta\ln Q^*_{t-1}-g_y)$. The VA-price block error-corrects at the estimated speed $b_{0,pQ}=0.258$; its activity term $b_{2,pQ}=-0.076$ is insignificant and wrong-signed (the genuine activity$\to$VA-price slope runs through the CES cost-push $\gamma_{ULC}+\gamma_{UCK}=0.354+0.191=0.545$, not an ad-hoc Phillips term). The thin mining-investment block is a forward-PAC error-correction equation, and is neutral by inspection: its capacity ratchet inherits trend growth one-for-one through $\Delta\ln k^m$. $\square$
+(from the live ECM speeds $b_{0,ib}=0.096$, $b_{0,ih}=0.2974$, the aux persistences $\rho_{ib}=0.694$, $\rho_{ih}=0.699$, and $\beta_{pac}=0.98$), and the consumption block carries an explicit minted residual $\kappa_{c,gn}=0.0608$ on $(\Delta\ln Q^*_{t-1}-g_y)$. The VA-price block error-corrects at the estimated speed $b_{0,pQ}=0.258$; its activity term $b_{2,pQ}=-0.076$ is insignificant and wrong-signed (the genuine activity$\to$VA-price slope runs through the CES cost-push $\gamma_{ULC}+\gamma_{UCK}=0.3488+0.1878=0.5366$, not an ad-hoc Phillips term). The thin mining-investment block is a forward-PAC error-correction equation, and is neutral by inspection: its capacity ratchet inherits trend growth one-for-one through $\Delta\ln k^m$. $\square$
 
 ### C.4 Neutrality of the constrained wage Phillips curve and the deflator ECMs
 
@@ -8581,7 +8582,7 @@ loadings are those quoted from `au_pac.mod`.
 | VA-price | 0.1736 | 0.1725 | $9.4\times10^{-16}$ | (n/a) | $\hat u$ | 0.2048 |
 | Consumption | 0.0100 | 0.0094 | $6.9\times10^{-18}$ | (n/a) | $\hat u$ | 0.0104 |
 | Employment | 0.3679 | 0.3406 | $5.0\times10^{-15}$ | 0.3680 | $\hat n^{S}$ | 0.3502 |
-| Housing inv. | 0.3293 | 0.3085 | $1.9\times10^{-15}$ | (n/a) | $IH^{gap}$ | 0.3048 |
+| Housing inv. | 0.05779 | 0.05415 | $1.9\times10^{-15}$ | (n/a) | $IH^{gap}$ | 0.3048 |
 | Business inv. | 0.5921 | 0.5542 | $8.4\times10^{-15}$ | 0.5921 | $\hat q$ | −0.0029 |
 
 The construction also matches the FR-BDF source structurally. The current production `h_pac_pQ_nm`
@@ -8756,11 +8757,11 @@ growth-rate variables sit at the balanced-growth drifts.
 
 | Name | Value | Status | Role |
 |------|-------|--------|------|
-| `sigma_nm` | 0.545 | EST | non-mining CES substitution elasticity (DFD-deflated, $t=12.9$) |
-| `sigma_ces` | 0.5366 | EST | aggregate single-sector CES elasticity (legacy / reporting) |
+| `sigma_nm` | 0.5366 | EST | non-mining CES substitution elasticity (DFD-deflated, $t=12.9$) |
+| `sigma_ces` | 0.5178 | EST | aggregate single-sector CES elasticity (legacy / reporting) |
 | `alpha_nm` | 0.35 | CAL | non-mining CES capital share |
-| `gamma_ulc_nm` | 0.3543 | IMP-f | $(1-\alpha_{nm})\sigma_{nm}$ ULC pass-through |
-| `gamma_uck_nm` | 0.1908 | IMP-f | $\alpha_{nm}\sigma_{nm}$ user-cost pass-through |
+| `gamma_ulc_nm` | 0.3488 | IMP-f | $(1-\alpha_{nm})\sigma_{nm}$ ULC pass-through |
+| `gamma_uck_nm` | 0.1878 | IMP-f | $\alpha_{nm}\sigma_{nm}$ user-cost pass-through |
 | `lambda_hyst` | 0 | IMP | potential-output hysteresis OFF (money-neutral; mandate "do not restore") |
 | `theta_dem` | 0.05 | CAL | demand→potential trend-cointegration speed (BK-safe) |
 | `rho_ynm` | 0.30 | EST | non-mining output-gap AR(1) |
@@ -9097,7 +9098,7 @@ per-block estimation tables in the behavioural chapters give the full set.
 
 | Parameter | Role | Value | $t$ | N | Source |
 |---|---|---|---|---|---|
-| $\sigma_{nm}$ | non-mining CES substitution elasticity (domestic-final-demand deflator) | 0.545 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
+| $\sigma_{nm}$ | non-mining CES substitution elasticity (domestic-final-demand deflator) | 0.5366 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
 | $\kappa_w$ (OLS slope) | wage-Phillips slack slope (on $\hat u$) | 0.322 | −2.09 | 126 | `results_wage_phillips.txt` |
 | $\rho_v$ | vacancy-gap persistence (Beveridge block) | 0.674 | 10.2 | — | `results_beveridge.txt` |
 | $\rho_s$ | RER-gap persistence | 0.775 | sig. | — | FX block |
@@ -9148,7 +9149,7 @@ estimates only the *speed* of return to them. This is the model's general design
 
 Second, the **CES factor-share pass-throughs are pinned by the production structure, not freely
 estimated.** The ULC and user-cost pass-throughs in the non-mining VA-price target,
-$\gamma_{ulc}^{nm}=(1-\alpha_{nm})\,\sigma_{nm}=0.354$ and $\gamma_{uck}^{nm}=\alpha_{nm}\,\sigma_{nm}=0.191$,
+$\gamma_{ulc}^{nm}=(1-\alpha_{nm})\,\sigma_{nm}=0.3488$ and $\gamma_{uck}^{nm}=\alpha_{nm}\,\sigma_{nm}=0.1878$,
 are *functions* of the estimated elasticity $\sigma_{nm}$ and the capital share $\alpha_{nm}$;
 they are imposed-from-CES (pinned, not free) so the deflator is consistent with the same
 technology that governs factor demand. Imposing them rather than estimating each pass-through
@@ -9495,7 +9496,7 @@ capital-stock margin.
 The net effect on the aggregate business-investment IRF is the qualitative story carried forward from
 the business-investment chapter: a moderate, rate-sensitive non-mining leg combined with a damping,
 rate-insensitive mining leg. Under a 100bp policy tightening (production VAR) aggregate
-business-investment growth troughs at $\Delta\ln i^B=-0.261\%$ @Q4, contributing to the headline
+business-investment growth troughs at $\Delta\ln i^B=-0.260\%$ @Q4, contributing to the headline
 output-gap trough of $-0.339\%$ @Q7 — a muted rate channel consistent with the AU DSGE evidence (RDP
 2015-07), and a direct consequence of the rejection documented in this appendix: the forward-looking
 investment FOC that would sharpen the rate channel is not identified on AU data, so it is not imposed.
@@ -9617,7 +9618,7 @@ The model was single-sector, then briefly two-sector (mining versus non-mining).
 identity holds to $2.7\times10^{-11}$; live VA weights $w^{QN}$ = mining 0.118 / non-mining market
 0.583 / non-market 0.1849 / dwellings 0.0928 / agriculture 0.0213). The non-mining-market potential
 was promoted from a log-linear surrogate to a genuine nonlinear CES aggregator in which the elasticity
-$\sigma_{nm}=0.545$ (t = 12.9) bites in the production function rather than only in a first-order
+$\sigma_{nm}=0.5366$ (t = 12.9) bites in the production function rather than only in a first-order
 approximation; mining, dwellings, non-market and agriculture were given explicit level production
 functions. Under the **F2 gap-as-residual flip**, the realised output gap became the residual
 $\hat y^{au}=\ln Q-\ln Q^N$, a production/demand hybrid, with a trend-cointegration error-correction
@@ -9814,7 +9815,7 @@ permanent ToT shock is textbook Dutch disease — a permanent appreciation, non-
 imports up permanently, resource exports up via capacity, the output *level* real-neutral — and the
 moment validation passes ($s^{gap}$ stays near $4\times$ data std, all stationary standard deviations
 unchanged). In the current VAR gate a 10% permanent terms-of-trade shock (`eps_tot_perm`) gives
-$\hat y^{au}=+0.125\%$ @Q12 and $s^{gap}=+1.890\%$ @Q12 (AUD appreciates, fully reverting to a
+$\hat y^{au}=+0.140\%$ @Q13 and $s^{gap}=+1.894\%$ @Q12 (AUD appreciates, fully reverting to a
 permanent-level relationship). The transitory 10% commodity gap shock (`eps_pcom`) gives
 $\hat y^{au}=+0.234\%$ @Q38 with an early gap *dip* (demand lags the slow capacity cycle) and
 $s^{gap}=-4.115\%$ @Q13 (AUD appreciates) — superseding all earlier commodity headlines, including the
@@ -9855,7 +9856,7 @@ $-0.2718\%$ (post $b_{3,x}$ export fix) $\to -0.329\%$ (the 2026-06-22 wealth-ar
 $-0.371\%/-0.394\%$ (the 2026-06-28 re-pin) $\to$ **$\hat y^{au}=-0.3394\%$ @Q7, $s^{gap}=-0.6273\%$
 @Q6** (the current VAR gate, `check_bk_var`). The old paper's $-0.329\%/-0.324\%$ headline, and the
 still-older $-0.2718\%$ and $-0.081\%$ figures, are all stale. The regime ordering by gap trough is now
-**VAR $-0.3394\%$ $<$ MCE $-0.3798\%$ $<$ HYBRID $-0.3873\%$**: the financial forward jumpers *amplify*
+**VAR $-0.3394\%$ $<$ MCE $-0.3783\%$ $<$ HYBRID $-0.3861\%$**: the financial forward jumpers *amplify*
 transmission, the opposite of the early "MCE shallower than VAR" reading (which was the myopic-extractor
 artifact of §H.5). One export/FX sign fix anchors much of this lineage: the short-run export-vs-FX
 coefficient $b_{3,x}$ was changed from a wrong-signed, insignificant AU OLS estimate ($-0.361$) to the
@@ -9971,7 +9972,7 @@ gate value — `BEVERIDGE=1` is a DMP search-and-matching variant with free-floa
 The block is **recursive at its default activation knobs** ($\kappa_\theta=b_{fill,n}=0$): with the two
 feedback loops off it feeds nothing back into the core, so the model is **bit-identical to the
 pre-block version in every regime** (verified: `check_bk` for REGIME 0/1/2 PASS, the monetary IRF
-unchanged at $\hat y^{au}=-0.3873\%$ HYBRID, the estimation vintage reproduced exact). Until a knob is
+unchanged at $\hat y^{au}=-0.3861\%$ HYBRID, the estimation vintage reproduced exact). Until a knob is
 turned on it adds only the vacancy/tightness/convex-$u$ **diagnostic** objects. All the block's
 variables are mean-zero gaps at steady state.
 

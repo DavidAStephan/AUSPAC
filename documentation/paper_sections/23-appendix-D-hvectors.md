@@ -145,7 +145,7 @@ loadings are those quoted from `au_pac.mod`.
 | VA-price | 0.1736 | 0.1725 | $9.4\times10^{-16}$ | (n/a) | $\hat u$ | 0.2048 |
 | Consumption | 0.0100 | 0.0094 | $6.9\times10^{-18}$ | (n/a) | $\hat u$ | 0.0104 |
 | Employment | 0.3679 | 0.3406 | $5.0\times10^{-15}$ | 0.3680 | $\hat n^{S}$ | 0.3502 |
-| Housing inv. | 0.3293 | 0.3085 | $1.9\times10^{-15}$ | (n/a) | $IH^{gap}$ | 0.3048 |
+| Housing inv. | 0.05779 | 0.05415 | $1.9\times10^{-15}$ | (n/a) | $IH^{gap}$ | 0.3048 |
 | Business inv. | 0.5921 | 0.5542 | $8.4\times10^{-15}$ | 0.5921 | $\hat q$ | −0.0029 |
 
 The construction also matches the FR-BDF source structurally. The current production `h_pac_pQ_nm`

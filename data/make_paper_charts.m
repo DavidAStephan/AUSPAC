@@ -65,7 +65,7 @@ end
 au_b0 = [NaN NaN NaN NaN];
 labels = {'VA-price','employment','consumption','housing inv'};
 for k = 1:numel(labels)
-    sf = lower(strrep(labels{k}, ' ', '_'));
+    sf = lower(strrep(strrep(labels{k}, ' ', '_'), '-', '_'));
     R = load(fullfile(blocks_dir, ['results_' sf '.mat']));
     if isfield(R, 'beta_0'); au_b0(k) = R.beta_0; end
 end

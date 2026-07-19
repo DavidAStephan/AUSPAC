@@ -234,7 +234,7 @@ capital-stock margin.
 The net effect on the aggregate business-investment IRF is the qualitative story carried forward from
 the business-investment chapter: a moderate, rate-sensitive non-mining leg combined with a damping,
 rate-insensitive mining leg. Under a 100bp policy tightening (production VAR) aggregate
-business-investment growth troughs at $\Delta\ln i^B=-0.261\%$ @Q4, contributing to the headline
+business-investment growth troughs at $\Delta\ln i^B=-0.260\%$ @Q4, contributing to the headline
 output-gap trough of $-0.339\%$ @Q7 — a muted rate channel consistent with the AU DSGE evidence (RDP
 2015-07), and a direct consequence of the rejection documented in this appendix: the forward-looking
 investment FOC that would sharpen the rate channel is not identified on AU data, so it is not imposed.

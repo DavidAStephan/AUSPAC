@@ -56,11 +56,11 @@ enters the realised VA-price equation directly (the $\gamma_{ULC}$ / $\gamma_{UC
 The CES dual was re-estimated **on the non-mining sector alone, using a domestic
 (DFD/GNE) deflator** rather than aggregate GDP-IPD, which had injected mining export
 prices and produced a spuriously low elasticity. The sector estimate is the substitution
-elasticity $\sigma_{nm}=0.545$ (t = 12.9, $R^2=0.61$) on a capital share
-$\alpha_{nm}=0.35$, giving the live cost-push pass-throughs $\gamma_{ULC,nm}=0.3543$ and
-$\gamma_{UCK,nm}=0.1908$ (jointly $\sigma_{nm}=0.545$). These are close to FR-BDF's 2026
+elasticity $\sigma_{nm}=0.5366$ (t = 12.9, $R^2=0.61$) on a capital share
+$\alpha_{nm}=0.35$, giving the live cost-push pass-throughs $\gamma_{ULC,nm}=0.3488$ and
+$\gamma_{UCK,nm}=0.1878$ (jointly $\sigma_{nm}=0.5366$). These are close to FR-BDF's 2026
 estimate ($\sigma\approx0.50$) and the retired pre-split aggregate calibration
-($\sigma_{ces}=0.5366$), but are now data-justified for the non-mining sector. The
+($\sigma_{ces}=0.5178$), but are now data-justified for the non-mining sector. The
 domestic-deflator gate passes; the baseline GDP-IPD gate does not.
 
 **Short-run dynamics — the PAC plus three structural augmentations.** The live keystone is
@@ -138,8 +138,8 @@ P-F RER speed from a two-step Engle–Granger ($T=223$, 1970Q2–2025Q4):
 | $b^{pQ}_0$ (EC speed on $\widehat{\pi Q}-pQ$) | 0.2577 | 4.55 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_1$ ($\pi Q$ lag, persistence) | 0.3037 | 3.30 | 108 | estimated (re-transcribed 2026-07-03) | `results_va_price.txt` |
 | $b^{pQ}_2$ (contemp $\hat y_{nm}$) | −0.0760 | −0.77 | 108 | estimated (wrong-signed, insig.) | `results_va_price.txt` |
-| $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3543 | — | — | estimated ($\sigma_{nm}=0.545$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
-| $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1908 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
+| $\gamma_{ULC,nm}=(1-\alpha_{nm})\sigma_{nm}$ | 0.3488 | — | — | estimated ($\sigma_{nm}=0.5366$, t = 12.9) | `results_ces_nm_deflator_retest.txt` |
+| $\gamma_{UCK,nm}=\alpha_{nm}\sigma_{nm}$ | 0.1878 | — | — | estimated (same CES) | `results_ces_nm_deflator_retest.txt` |
 | $\theta_{rer}$ (P-F real-RER EC speed) | 0.0067 | 5.04 | 223 | estimated ($R^2_{SR}=0.359$) | `results_va_price_rer_ecm.txt` |
 | $a$ (LR FX→VA-price weight, P-F) | 2.3444 | 7.78 | 223 | imposed-shaped (EG-ADF −1.496, borderline) | `results_va_price_rer_ecm.txt` |
 | $\rho_{pQ,aux}$ ($\widehat{\pi Q}$ persistence) | 0.334 | — | — | estimated (90% CI [0.191,0.476]) | E-SAT aux |
@@ -152,7 +152,7 @@ FR-BDF wp1044 value of 0.05 — the AU ECM regressor is the structural price-lev
 $\widehat{\pi Q}-pQ$ (the var_model state), not the FR-BDF output-gap-lag proxy; the larger
 speed is the AU-vs-FR ECM-speed gap catalogued for every PAC block. (ii) $b^{pQ}_2$ is
 wrong-signed and insignificant ($-0.076$, t = −0.77): the activity→VA-price channel runs
-through the CES cost-push ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.545$), **not** a Phillips
+through the CES cost-push ($\gamma_{ULC,nm}+\gamma_{UCK,nm}=0.5366$), **not** a Phillips
 slope, which is $\approx0$ here. Under the OLS-over-calibration rule the wrong-signed
 estimate is written back verbatim. (iii) For P-F, the long-run FX weight $a=2.3444$ is
 strongly significant in level but the EG-ADF residual statistic is borderline ($-1.496$ vs

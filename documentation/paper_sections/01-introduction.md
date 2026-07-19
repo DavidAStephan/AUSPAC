@@ -52,7 +52,7 @@ block is disaggregated into five chain-volume GVA branches whose weights sum to 
 non-mining market ex-agriculture ($w^{QN}_{nm}=0.583$), mining ($0.118$), non-market public
 services ($0.185$), ownership of dwellings ($0.093$) and agriculture ($0.021$). Only the
 non-mining-market branch carries the full FR-BDF nonlinear CES aggregator plus factor first-
-order conditions plus the PAC engine (the substitution elasticity $\sigma_{nm}=0.545$,
+order conditions plus the PAC engine (the substitution elasticity $\sigma_{nm}=0.5366$,
 $t=12.9$, genuinely bites). Mining is confined to a thin, rate-insensitive supply chain that
 reaches GDP through the supply side only; the non-market sector is **demand-determined**
 own-production (the PEER-A HUC route); dwellings is a Production-of-Rent quasi-industry

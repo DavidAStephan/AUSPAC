@@ -54,14 +54,14 @@ two rows the gate reports ($\hat y^{au}$ and $s^{gap}$).
 | Consumer $\pi_c$ | $-$0.085 %/q | Q5 | weak (small appreciation-driven fall) |
 | Mining inv. $\Delta\ln i^B$ | +0.664% | Q2 | the live channel |
 | Output gap $\hat y^{au}$ (early) | **$-$0.081%** | Q9 | early dip (halved by the C4 capex domestic-content spillover) |
-| Property income $\widehat{prop}^H$ | **+0.359%** | Q36 | ToT-via-property (small) |
+| Property income $\widehat{prop}^H$ | **+0.408%** | Q5 | ToT-via-property (small, front-loaded) |
 | House price $ph^{gap}$ | **$-$0.265%** | Q10 | appreciation-driven |
-| Wealth $wealth^{gap}$ | **$-$0.308%** | Q72 | order-1 |
+| Wealth $wealth^{gap}$ | **$-$0.308%** | Q71 | order-1 |
 
 *(All quantity, exchange-rate and inflation rows are from the live VAR IRF peak table
 (`paper_irf_peaks.txt`, corroborated by the `check_bk_var` gate). Percent-class inflation rows are
 quoted as %/q except $\pi^Q$, which is annualised (×4) to match the deflator-block convention.
-The consumption-block gaps ($\widehat{prop}^H\,+0.359\%$ @Q36, $ph^{gap}\,-0.265\%$ @Q10,
+The consumption-block gaps ($\widehat{prop}^H\,+0.408\%$ @Q5, $ph^{gap}\,-0.265\%$ @Q10,
 $wealth^{gap}\,-0.308\%$ @Q71) and the early $\hat y^{au}$ dip ($-0.081\%$ @Q9) are the
 2026-07-09 re-pin from the live model at the production convention; the house-price and wealth
 gaps peak *negative* (the AUD appreciation lowers imported-input and asset valuations before the
@@ -196,11 +196,12 @@ ToT-via-property channel.
 | $\alpha_{prop,i}$ | 0.50 | — | calibrated | conservative (reduced-form 1.68 cycle-confounded) |
 | $\alpha_{prop,com}$ | **0.01** | — | estimated (small/weak) | `estimate_prop_income_commodity.m` |
 
-In the IRF the channel shows up as $\widehat{prop}^H\,+0.359\%$ (@Q36) on a 10% boom, moving
-house prices ($ph^{gap}\,-0.265\%$ @Q10) and wealth ($wealth^{gap}\,-0.308\%$ @Q71) and
+In the IRF the channel shows up as $\widehat{prop}^H\,+0.408\%$ (@Q5) on a 10% boom —
+the property-income response is front-loaded, arriving with the commodity price jump itself and
+then fading — moving house prices ($ph^{gap}\,-0.265\%$ @Q10) and wealth ($wealth^{gap}\,-0.308\%$ @Q71) and
 consumption modestly — order-1, not a multiplier. The house-price and wealth gaps in fact turn
 transitorily *negative*: the AUD appreciation and the early trade-exposed output dip dominate
-the small property-income lift, so the net asset-price impulse is weak and slow rather than a
+the small property-income lift, so the net asset-price impulse is weak rather than a
 demand multiplier. The reason the channel stays tiny is the same foreign-ownership mute of
 §12.3: most mining dividends do not accrue to Australian households. The faithful framing is therefore "present and
 empirically tiny", not "dead" — the channel exists and is correctly signed, but Australia's

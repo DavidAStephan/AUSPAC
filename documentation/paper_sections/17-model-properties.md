@@ -211,7 +211,7 @@ on the high side of external AU-DSGE comparators; we disclose it as such rather 
 output — the output gap peaks at $+0.042\%$ (Q4) and the real level builds to $+0.076\%$ (Q45) — and
 the AUD **appreciates** ($s^{gap}\,-0.531\%$ at Q17; model sign convention: $s$ up $=$ depreciation) on
 the improved external demand — the trade/demand legs outweighing the US-rate UIP differential. (CPI is
-essentially flat, $-0.006\,\%/q$ at Q11; the FX response reverts, as the current non-monetary gate confirms.)
+essentially flat, $-0.0064\,\%/q$ at Q12; the FX response reverts, as the current non-monetary gate confirms.)
 
 ![1pp foreign-demand IRFs](paper_artifacts/irf_eps_q_us_v3.png)
 

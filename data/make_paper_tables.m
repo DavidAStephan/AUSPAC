@@ -41,14 +41,18 @@ wp.business_inv   = struct('beta_0', 0.096, 'beta_1', 0.33, 'beta_2', 0.11, 'bet
 
 %% Table 1: L1.1 trend efficiency Eq 7 coefficients
 tf = load(fullfile(projectdir, 'data', 'trend_efficiency.mat'));
+% trend_efficiency.mat stores scalar fields z1..zN (post-2026-05 estimator format), not a zhat vector
+zf = fieldnames(tf); zf = zf(~cellfun(@isempty, regexp(zf, '^z\d+$')));
+[~, zi] = sort(cellfun(@(s) sscanf(s, 'z%d'), zf)); zf = zf(zi);
+zhat = cellfun(@(s) tf.(s), zf);
 T1 = table();
-T1.coef = (1:numel(tf.zhat))';
-T1.au   = tf.zhat(:);
+T1.coef = (1:numel(zhat))';
+T1.au   = zhat(:);
 % wp1044 reference (Dubois et al. Table 2 of supplementary appendix); paste-in:
 % z_1=0.092, z_2=0.030, z_3..z_9 zero or near-zero.  Use the actual values
 % from the supplementary appendix or leave blank for unknown coefs.
-T1.fr_ref = nan(numel(tf.zhat), 1);
-T1.fr_ref(1:min(2, numel(tf.zhat))) = [0.092; 0.030];
+T1.fr_ref = nan(numel(zhat), 1);
+T1.fr_ref(1:min(2, numel(zhat))) = [0.092; 0.030];
 write_table(T1, art_dir, 'table_1_trend_efficiency', ...
     'L1.1 trend efficiency E_t equation (Eq 7) coefficients: AU L2 vs wp1044 FR');
 

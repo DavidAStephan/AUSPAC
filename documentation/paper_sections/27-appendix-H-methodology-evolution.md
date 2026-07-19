@@ -115,7 +115,7 @@ The model was single-sector, then briefly two-sector (mining versus non-mining).
 identity holds to $2.7\times10^{-11}$; live VA weights $w^{QN}$ = mining 0.118 / non-mining market
 0.583 / non-market 0.1849 / dwellings 0.0928 / agriculture 0.0213). The non-mining-market potential
 was promoted from a log-linear surrogate to a genuine nonlinear CES aggregator in which the elasticity
-$\sigma_{nm}=0.545$ (t = 12.9) bites in the production function rather than only in a first-order
+$\sigma_{nm}=0.5366$ (t = 12.9) bites in the production function rather than only in a first-order
 approximation; mining, dwellings, non-market and agriculture were given explicit level production
 functions. Under the **F2 gap-as-residual flip**, the realised output gap became the residual
 $\hat y^{au}=\ln Q-\ln Q^N$, a production/demand hybrid, with a trend-cointegration error-correction
@@ -312,7 +312,7 @@ permanent ToT shock is textbook Dutch disease — a permanent appreciation, non-
 imports up permanently, resource exports up via capacity, the output *level* real-neutral — and the
 moment validation passes ($s^{gap}$ stays near $4\times$ data std, all stationary standard deviations
 unchanged). In the current VAR gate a 10% permanent terms-of-trade shock (`eps_tot_perm`) gives
-$\hat y^{au}=+0.125\%$ @Q12 and $s^{gap}=+1.890\%$ @Q12 (AUD appreciates, fully reverting to a
+$\hat y^{au}=+0.140\%$ @Q13 and $s^{gap}=+1.894\%$ @Q12 (AUD appreciates, fully reverting to a
 permanent-level relationship). The transitory 10% commodity gap shock (`eps_pcom`) gives
 $\hat y^{au}=+0.234\%$ @Q38 with an early gap *dip* (demand lags the slow capacity cycle) and
 $s^{gap}=-4.115\%$ @Q13 (AUD appreciates) — superseding all earlier commodity headlines, including the
@@ -353,7 +353,7 @@ $-0.2718\%$ (post $b_{3,x}$ export fix) $\to -0.329\%$ (the 2026-06-22 wealth-ar
 $-0.371\%/-0.394\%$ (the 2026-06-28 re-pin) $\to$ **$\hat y^{au}=-0.3394\%$ @Q7, $s^{gap}=-0.6273\%$
 @Q6** (the current VAR gate, `check_bk_var`). The old paper's $-0.329\%/-0.324\%$ headline, and the
 still-older $-0.2718\%$ and $-0.081\%$ figures, are all stale. The regime ordering by gap trough is now
-**VAR $-0.3394\%$ $<$ MCE $-0.3798\%$ $<$ HYBRID $-0.3873\%$**: the financial forward jumpers *amplify*
+**VAR $-0.3394\%$ $<$ MCE $-0.3783\%$ $<$ HYBRID $-0.3861\%$**: the financial forward jumpers *amplify*
 transmission, the opposite of the early "MCE shallower than VAR" reading (which was the myopic-extractor
 artifact of §H.5). One export/FX sign fix anchors much of this lineage: the short-run export-vs-FX
 coefficient $b_{3,x}$ was changed from a wrong-signed, insignificant AU OLS estimate ($-0.361$) to the
@@ -469,7 +469,7 @@ gate value — `BEVERIDGE=1` is a DMP search-and-matching variant with free-floa
 The block is **recursive at its default activation knobs** ($\kappa_\theta=b_{fill,n}=0$): with the two
 feedback loops off it feeds nothing back into the core, so the model is **bit-identical to the
 pre-block version in every regime** (verified: `check_bk` for REGIME 0/1/2 PASS, the monetary IRF
-unchanged at $\hat y^{au}=-0.3873\%$ HYBRID, the estimation vintage reproduced exact). Until a knob is
+unchanged at $\hat y^{au}=-0.3861\%$ HYBRID, the estimation vintage reproduced exact). Until a knob is
 turned on it adds only the vacancy/tightness/convex-$u$ **diagnostic** objects. All the block's
 variables are mean-zero gaps at steady state.
 

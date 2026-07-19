@@ -30,7 +30,7 @@ into the live transmission) are flagged as such.
 
 The supply core partitions gross value added **five ways** — mining, non-mining market
 (ex-agriculture), non-market (public), dwellings, agriculture — with the non-mining-market
-branch a genuine nonlinear CES aggregator ($\sigma_{nm}=0.545$). The aggregate gap is the **F2
+branch a genuine nonlinear CES aggregator ($\sigma_{nm}=0.5366$). The aggregate gap is the **F2
 gap-as-residual** flip $\hat y^{au}=\ln Q-\ln Q^N$, so the realised gap is a
 production/demand hybrid residual, not a free accumulator.
 

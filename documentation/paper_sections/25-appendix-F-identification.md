@@ -46,7 +46,7 @@ per-block estimation tables in the behavioural chapters give the full set.
 
 | Parameter | Role | Value | $t$ | N | Source |
 |---|---|---|---|---|---|
-| $\sigma_{nm}$ | non-mining CES substitution elasticity (domestic-final-demand deflator) | 0.545 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
+| $\sigma_{nm}$ | non-mining CES substitution elasticity (domestic-final-demand deflator) | 0.5366 | 12.9 | — | `results_ces_nm_deflator_retest.txt` |
 | $\kappa_w$ (OLS slope) | wage-Phillips slack slope (on $\hat u$) | 0.322 | −2.09 | 126 | `results_wage_phillips.txt` |
 | $\rho_v$ | vacancy-gap persistence (Beveridge block) | 0.674 | 10.2 | — | `results_beveridge.txt` |
 | $\rho_s$ | RER-gap persistence | 0.775 | sig. | — | FX block |
@@ -97,7 +97,7 @@ estimates only the *speed* of return to them. This is the model's general design
 
 Second, the **CES factor-share pass-throughs are pinned by the production structure, not freely
 estimated.** The ULC and user-cost pass-throughs in the non-mining VA-price target,
-$\gamma_{ulc}^{nm}=(1-\alpha_{nm})\,\sigma_{nm}=0.354$ and $\gamma_{uck}^{nm}=\alpha_{nm}\,\sigma_{nm}=0.191$,
+$\gamma_{ulc}^{nm}=(1-\alpha_{nm})\,\sigma_{nm}=0.3488$ and $\gamma_{uck}^{nm}=\alpha_{nm}\,\sigma_{nm}=0.1878$,
 are *functions* of the estimated elasticity $\sigma_{nm}$ and the capital share $\alpha_{nm}$;
 they are imposed-from-CES (pinned, not free) so the deflator is consistent with the same
 technology that governs factor demand. Imposing them rather than estimating each pass-through

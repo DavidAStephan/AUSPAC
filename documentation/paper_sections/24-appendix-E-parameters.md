@@ -110,11 +110,11 @@ growth-rate variables sit at the balanced-growth drifts.
 
 | Name | Value | Status | Role |
 |------|-------|--------|------|
-| `sigma_nm` | 0.545 | EST | non-mining CES substitution elasticity (DFD-deflated, $t=12.9$) |
-| `sigma_ces` | 0.5366 | EST | aggregate single-sector CES elasticity (legacy / reporting) |
+| `sigma_nm` | 0.5366 | EST | non-mining CES substitution elasticity (DFD-deflated, $t=12.9$) |
+| `sigma_ces` | 0.5178 | EST | aggregate single-sector CES elasticity (legacy / reporting) |
 | `alpha_nm` | 0.35 | CAL | non-mining CES capital share |
-| `gamma_ulc_nm` | 0.3543 | IMP-f | $(1-\alpha_{nm})\sigma_{nm}$ ULC pass-through |
-| `gamma_uck_nm` | 0.1908 | IMP-f | $\alpha_{nm}\sigma_{nm}$ user-cost pass-through |
+| `gamma_ulc_nm` | 0.3488 | IMP-f | $(1-\alpha_{nm})\sigma_{nm}$ ULC pass-through |
+| `gamma_uck_nm` | 0.1878 | IMP-f | $\alpha_{nm}\sigma_{nm}$ user-cost pass-through |
 | `lambda_hyst` | 0 | IMP | potential-output hysteresis OFF (money-neutral; mandate "do not restore") |
 | `theta_dem` | 0.05 | CAL | demand→potential trend-cointegration speed (BK-safe) |
 | `rho_ynm` | 0.30 | EST | non-mining output-gap AR(1) |

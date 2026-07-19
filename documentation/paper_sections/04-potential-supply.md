@@ -126,7 +126,7 @@ CES production technology, now carried as a **genuinely nonlinear CES** in inten
 
 $$\ln Q^N_{nm,t} = (\ln N^{\text{eff}}_t + \ln\lambda^N_t) + \frac{\sigma_{nm}}{\sigma_{nm}-1}\log\!\Big[\alpha_{nm}\,e^{\frac{\sigma_{nm}-1}{\sigma_{nm}}\big(\ln K^{nm}_t - (\ln N^{\text{eff}}_t + \ln\lambda^N_t)\big)} + (1-\alpha_{nm})\Big] + \kappa_{xq}\,\ln WDR^{dd}_t. \tag{4.6}$$
 
-The substitution elasticity $\sigma_{nm}=0.545$ now *bites in the aggregator* (the term inside
+The substitution elasticity $\sigma_{nm}=0.5366$ now *bites in the aggregator* (the term inside
 the log is the only place capital and effective labour combine), with $\alpha_{nm}=0.35$ the
 capital share. The CES is **normalised at $k^*=\ln K^{nm}-\ln N^{\text{eff}}-\ln\lambda^N=0$**,
 so the local capital share is exactly $\alpha_{nm}$ and the level pins to 0 with no extra
@@ -163,12 +163,12 @@ provenance was wrong.
 | VA-price deflator | $\sigma_{nm}$ (level) | t | R² | status |
 |---|---|---|---|---|
 | GDP IPD (baseline, contaminated) | 0.118 | 4.51 | 0.163 | rejected (deflator artifact) |
-| **Domestic Final Demand (adopted)** | **0.545** | **12.88** | **0.615** | **ESTIMATED** |
+| **Domestic Final Demand (adopted)** | **0.5366** | **12.88** | **0.615** | **ESTIMATED** |
 | Gross National Expenditure | 0.558 | 12.91 | 0.616 | cross-check |
 
 The CES-dual cost-push pass-throughs into the non-mining VA price (Chapter 5) are pinned by
-this calibration: $\gamma^{nm}_{ULC} = (1-\alpha_{nm})\sigma_{nm} = 0.3543$ and
-$\gamma^{nm}_{UCK} = \alpha_{nm}\sigma_{nm} = 0.1908$ — derived, not free parameters.
+this calibration: $\gamma^{nm}_{ULC} = (1-\alpha_{nm})\sigma_{nm} = 0.3488$ and
+$\gamma^{nm}_{UCK} = \alpha_{nm}\sigma_{nm} = 0.1878$ — derived, not free parameters.
 
 ### 4.3 The investment FOC, user cost, and TFP → GDP exactly 1:1
 
@@ -228,10 +228,10 @@ employment rate +1.047%, the $1/(1-u^*_{ss})$ correction).
 
 | Parameter | Symbol | Value | Status | Source |
 |---|---|---|---|---|
-| CES substitution elasticity | $\sigma_{nm}$ | **0.545** | ESTIMATED (t=12.88, R²=0.61, DFD-deflated) | `results_ces_nm_deflator_retest.txt` |
+| CES substitution elasticity | $\sigma_{nm}$ | **0.5366** | ESTIMATED (t=12.88, R²=0.61, DFD-deflated) | `results_ces_nm_deflator_retest.txt` |
 | CES capital share | $\alpha_{nm}$ | 0.35 | CALIBRATED (prior; ≠ $\alpha_k=0.45$) | au_pac.mod |
-| ULC pass-through | $\gamma^{nm}_{ULC}$ | 0.3543 | DERIVED $=(1-\alpha_{nm})\sigma_{nm}$ | au_pac.mod |
-| UCK pass-through | $\gamma^{nm}_{UCK}$ | 0.1908 | DERIVED $=\alpha_{nm}\sigma_{nm}$ | au_pac.mod |
+| ULC pass-through | $\gamma^{nm}_{ULC}$ | 0.3488 | DERIVED $=(1-\alpha_{nm})\sigma_{nm}$ | au_pac.mod |
+| UCK pass-through | $\gamma^{nm}_{UCK}$ | 0.1878 | DERIVED $=\alpha_{nm}\sigma_{nm}$ | au_pac.mod |
 | export-capacity CES leg | $\kappa_{xq}$ | 0.1125 | CALIBRATED | au_pac.mod |
 | Tobin-Q accelerator speed | $\lambda_{kacc}$ | 0.05 | CALIBRATED-unidentified (~5yr HL) | au_pac.mod |
 | investment ECM speed | $b^0_{ib}$ | 0.096 | CALIBRATED (wp1044 Option-1; AU OLS rejects) | `results_business_inv_nm.txt` |
@@ -456,7 +456,7 @@ supply side only, the commodity IRF is now coherent. In the production VAR a **1
 boom** gives a slow capacity-export cycle: the output gap builds only gradually and modestly,
 peaking at **+0.203% @Q36** (near-flat over the first two years — demand lags the slow supply
 ramp), with real GDP climbing to **+0.552% @Q42** (10% commodity impulse); the boom is inflationary on impact
-($\pi_{au}$ +0.112 %/q @Q1, $\pi^Q$ **+1.449 ann.pp @Q1** [GT?] through the estimated bulk-EPI
+($\pi_{au}$ +0.112 %/q @Q1, $\pi^Q$ **+1.4091% @Q1** [GT?] through the estimated bulk-EPI
 pass-through) with the AUD appreciating sharply (**$s^{gap}$ −4.146% @Q13**); mining capex jumps
 ($\Delta\ln i^B$ +0.664 @Q2). Housing barely moves ($ph^{gap}$ **−0.265% @Q10** for the 10% commodity impulse, the small
 ToT→property-income→consumption Option-A channel).

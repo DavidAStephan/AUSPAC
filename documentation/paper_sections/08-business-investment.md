@@ -39,7 +39,7 @@ trend $\ell^{eff,cyc}$ minus the elasticity-weighted user cost. As a persistent 
 $$\widehat{ib}_t = \rho_{ib}\,\widehat{ib}_{t-1} + (1-\rho_{ib})\bigl(\ell^{eff,cyc}_{t-1} - \sigma_{nm}\,\widehat{rKB}_{t-1}\bigr) + \varepsilon^{var,ib}_t \tag{8.2}$$
 
 with target persistence $\rho_{ib}=0.694$ (estimated, E-SAT auxiliary) and the non-mining CES
-substitution elasticity $\sigma_{nm}=0.545$ (estimated on the AU labour FOC). Keying the
+substitution elasticity $\sigma_{nm}=0.5366$ (estimated on the AU labour FOC). Keying the
 target off the *exogenous* labour trend — rather than the capital-inclusive potential
 $\ln Q^N_{nm}$ used in pre-2026-06 drafts — pins $k^*=0$ and breaks the
 capital$\to$output$\to$target loop, so a permanent labour-supply or TFP shock raises GDP
@@ -118,7 +118,7 @@ iterative-OLS estimate on a genuine **ex-mining** GFCF series.
 | $b_3$ — non-mining gap accelerator (on $\hat y^{nm}$) | **0.69** | −0.828 (SE 1.431) — wrong-signed, insig. | −0.58 | wp1044-CALIBRATED |
 | $\omega_{ib}$ — PAC weight | **0.35** | 0.35 | — | wp1044-CALIBRATED |
 | $\chi$ — PAC root | — | 0.5921 | — | (no valid restriction) |
-| $\sigma$ — CES elasticity | $\sigma_{nm}=0.545$ | 0.5366 | — | ESTIMATED (AU labour-FOC) |
+| $\sigma$ — CES elasticity | $\sigma_{nm}=0.5366$ | 0.5366 | — | ESTIMATED (AU labour-FOC) |
 | **$R^2$** | **0.83 (wp1044, FR data)** | **0.18** ($N=121$) | — | — |
 
 On the ex-mining series the AU fit is $R^2=0.18$; the demand accelerator $b_3$ is statistically
@@ -188,7 +188,7 @@ share is $\alpha_{nm}=0.35$.
 | $\omega_{ib}$ | 0.35 | PAC growth-neutrality weight | wp1044-CALIBRATED |
 | $\kappa^{pac}_{ib}$ | 0.0763 | growth-neutral PAC gain | DERIVED |
 | $\lambda_{kacc}$ | 0.05 | Tobin's-Q capital-stock accelerator speed | CALIBRATED (cap-gap right-signed but insig.) |
-| $\sigma_{nm}$ | 0.545 | non-mining CES elasticity (loads $\widehat{rKB}$) | ESTIMATED (CES) |
+| $\sigma_{nm}$ | 0.5366 | non-mining CES elasticity (loads $\widehat{rKB}$) | ESTIMATED (CES) |
 | $\rho_{ib}$ | 0.694 | $\widehat{ib}$ target persistence | ESTIMATED (E-SAT aux) |
 | $\rho_{rKB}$ | 0.162 | $\widehat{rKB}$ persistence | ESTIMATED (E-SAT aux) |
 | $a^{rKB}_{uc}$ | 60.0 | user-cost-gap loading on $\widehat{rKB}$ | CALIBRATED |
