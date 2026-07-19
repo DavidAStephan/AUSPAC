@@ -1,0 +1,104 @@
+% tab_hvectors.tex
+% Policy-function loadings (h-vectors) per PAC block.
+% Generated from dynare/au_pac.mod (REGIME=0 production branch).
+% Source: parameter values at lines ~908-1079 of au_pac.mod; frozen belief-VAR vintage.
+%
+% Convention: h_pac_{block}_var_{state}_lag_1 is the loading of the PAC expectation term
+%   pac_expectation_pac_{block} on the lagged belief state.  Units: all states are in
+%   model-native units (percent-class for gaps and rates; fraction-class for u_gap).
+%
+% Blocks shown: consumption (c), housing investment (ih), VA-price non-mining (pQ_nm),
+%   non-mining employment (n_nm), non-mining business investment (ib_nm), mining investment (ib_m).
+% Note: ih and ib_nm h-vectors are the frozen belief-vintage record; the live REGIME=0
+%   expectation for these blocks uses the analytical kappa form (growth-neutral).
+%
+% \input this fragment from sections/S03_expectations.tex.
+
+\begin{table}[t]
+\caption{Policy-function loadings on the belief state vector per PAC block ($h$-vectors).}
+\label{tab:hvectors}
+\small
+\sisetup{
+  table-format = -1.4,
+  table-number-alignment = center,
+  tight-spacing = true
+}
+\begin{tabular}{l *{6}{S[table-format=-1.4]}}
+\toprule
+ & \multicolumn{6}{c}{\textit{PAC block}} \\
+\cmidrule(lr){2-7}
+\textit{Belief state} $z_{t-1}$
+  & {$c$}
+  & {$i^h$}
+  & {$\pi^Q_{nm}$}
+  & {$n_{nm}$}
+  & {$i^b_{nm}$}
+  & {$i^b_m$} \\
+\midrule
+Constant              & -0.0000 & -0.0000 & -0.0000 & 0.0000  & 0.0000  & 0.0000 \\
+$\hat{y}^{nm}_{t-1}$ & 0.0155  & 0.0635  & 0.0734  & 0.1605  & -0.0005 & 0.0000 \\
+$\hat{q}^m_{t-1}$    & 0.0031  & 0.0120  & 0.0134  & 0.0000  & -0.0005 & 0.0000 \\
+$\hat{y}^{nmk}_{t-1}$& 0.0029  & 0.0125  & 0.0152  & 0.0001  & -0.0009 & 0.0000 \\
+$\hat{y}^{dw}_{t-1}$ & 0.0048  & 0.0149  & 0.0139  & -0.0000 & -0.0004 & 0.0000 \\
+$\hat{\imath}_{t-1}$ & -0.0013 & -0.0017 & -0.0059 & -0.0003 & -0.0058 & 0.0000 \\
+$\hat{\imath}_{t-2}$ & 0.0000  & 0.0000  & 0.0000  & 0.0000  & 0.0000  & 0.0000 \\
+$\hat{\pi}^{AU}_{t-1}$ & 0.0005 & 0.0008 & 0.0208  & 0.0003  & -0.0003 & 0.0000 \\
+$\hat{u}_{t-1}$      & 0.0080  & 0.0269  & 0.0689  & -0.0015 & 0.1630  & 0.0000 \\
+$\hat{y}^{US}_{t-1}$ & 0.0011  & 0.0029  & 0.0019  & 0.0002  & -0.0009 & 0.0000 \\
+$\hat{g}_{t-1}$      & 0.0010  & 0.0028  & 0.0018  & 0.0020  & -0.0008 & 0.0000 \\
+$\hat{s}_{t-1}$      & -0.0000 & -0.0000 & -0.0001 & 0.0000  & 0.0000  & 0.0000 \\
+$\hat{s}_{t-2}$      & 0.0000  & 0.0000  & 0.0002  & -0.0000 & -0.0000 & 0.0000 \\
+\midrule
+\multicolumn{7}{l}{\textit{Own-target lags (growth-neutrality anchor):}} \\
+$\hat{c}_{t-1}$ (netted)
+                     & 0.0465  & {---}   & {---}   & {---}   & {---}   & {---}  \\
+$\hat{\imath}^h_{t-1}$
+                     & {---}   & 0.1276  & {---}   & {---}   & {---}   & {---}  \\
+$\hat{\pi}^Q_{t-1}$ (level)
+                     & {---}   & {---}   & 0.0332  & {---}   & {---}   & {---}  \\
+$\hat{n}_{t-1}$      & {---}   & {---}   & {---}   & 0.3225  & {---}   & {---}  \\
+$\widehat{ib}_{nm,t-1}$
+                     & {---}   & {---}   & {---}   & {---}   & 0.0237  & {---}  \\
+$\widehat{ib}_{m,t-1}$ (cyclical)
+                     & {---}   & {---}   & {---}   & {---}   & {---}   & 0.0323 \\
+\midrule
+\multicolumn{7}{l}{\textit{Additional block-specific loadings:}} \\
+$\Delta\ln p^{com}_{t-1}$
+                     & 0.0000  & 0.0000  & 0.0004  & 0.0000  & -0.0000 & 0.0008 \\
+$\hat{\pi}^{AU}_{t-1}$ (piQ aux)
+                     & {---}   & {---}   & 0.0000  & {---}   & {---}   & {---}  \\
+$\hat{\pi}^w_{t-1}$  & {---}   & {---}   & 0.0534  & {---}   & {---}   & {---}  \\
+$\hat{\tau}^{PAYG}_{t-1}$
+                     & -0.0286 & {---}   & {---}   & {---}   & {---}   & {---}  \\
+$\hat{\tau}^{GST}_{t-1}$
+                     & {---}   & {---}   & 0.0145  & {---}   & {---}   & {---}  \\
+$\hat{\tau}^{CIT}_{t-1}$
+                     & {---}   & {---}   & {---}   & {---}   & -0.0006 & {---}  \\
+$\widehat{rKB}_{t-1}$
+                     & {---}   & {---}   & {---}   & {---}   & -0.0068 & {---}  \\
+$\hat{y}^H_{t-1}$ (ratio)
+                     & 0.1233  & {---}   & {---}   & {---}   & {---}   & {---}  \\
+$\Delta\ln N^{bar}_{t-1}$ (pop)
+                     & {---}   & {---}   & {---}   & 0.6944  & {---}   & {---}  \\
+$\hat{p}^{com}_{t-1}$ (gap)
+                     & {---}   & {---}   & {---}   & {---}   & {---}   & 0.0006 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\noindent\textit{Notes:}
+Each column gives the coefficients of the policy-function equation
+$\mathrm{pac\_expectation}_{t} = h'\,z_{t-1}$ for the indicated PAC block,
+where $z_{t-1}$ is the belief state vector (Table~\ref{tab:belief_var_A}).
+Coefficients reported directly from the frozen belief-VAR projection stored in
+\texttt{dynare/au\_pac.mod}.
+All anchor/trend loadings (ibar, pibar\_au, pibar\_us, pi\_us\_gap) are exactly zero
+(structural: trend anchors forecast out of the stationary belief gap PV).
+The $i^h$ (housing investment) and $i^b_{nm}$ (non-mining business investment) blocks
+are the frozen belief-vintage record; the live REGIME=0 expectation for these blocks
+uses the analytical $\kappa$ growth-neutral form.
+For the consumption block, $\hat{c}_{t-1}$ is evaluated net of the persistent potential-output
+anchor $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w_m\,\ln Q^N_{m,cyc})$ (growth-neutrality fix).
+For mining investment, $\widehat{ib}_{m,t-1}$ loads on the cyclical component
+$\theta_{ibm,cf}(1-s^m_{rent})\,\hat{p}^{com}/100$ only.
+\end{table}

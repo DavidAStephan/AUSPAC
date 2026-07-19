@@ -1,0 +1,236 @@
+%% F_solution.tex — Appendix F: Solution and Diagnostics
+%% Sources used in this session:
+%%   dynare/check_bk_report.txt, check_bk_report_regime1.txt, check_bk_report_regime2.txt
+%%   dynare/check_bk.m, check_bk_var.m
+%%   dynare/CURRENT_IRF_PINS.txt
+%%   paper_sections/16-identities-neutrality.md §16.2, 16.5, 16.7
+%%   paper_sections/17-model-properties.md §17.1
+%%   paper_sections/02-at-a-glance.md §2.1, 2.4, 2.5
+
+\section{Solution and Diagnostics}
+\label{app:solution}
+
+This appendix collects the technical diagnostics that underpin the three expectation
+regimes: the per-regime solution method and stability gate, the Blanchard--Kahn eigenvalue
+bounds, the identity-and-neutrality checks that confirm the five-way disaggregation is
+leak-free, and the two-class units doctrine that governs how estimated parameters enter the
+model file.
+
+\subsection{Solution method by regime}
+\label{app:solution:method}
+
+The same \texttt{au\_pac.mod} source is compiled under three expectation regimes selected by
+the preprocessor flag \texttt{-DREGIME=N}.%
+\footnote{Toolchain: Dynare~7.0-arm64, MATLAB~R2026a.
+  One-liners: \texttt{check\_bk\_var} for the VAR regime;
+  \texttt{check\_bk} (default \texttt{-DREGIME=2}) for the Hybrid; and
+  \texttt{DYN\_FLAGS="-DREGIME=1"~\ldots~check\_bk} for full MCE.}
+The three differ only in which present-value (PV) objects are formed as model-consistent
+forward jumpers rather than frozen companion-VAR expansions.
+
+\paragraph{VAR regime (\texttt{REGIME=0}, production default).}
+Every PV object and every PAC belief-expansion polynomial is computed from the insulated
+companion-VAR state vector; the model has no forward-looking variables (\texttt{maximum\_lead~=~0}).
+There is therefore no Blanchard--Kahn (BK) condition to satisfy in the conventional sense.
+The correct stability object is the linearised backward transition
+$T = -J_0^{-1}J_{-1}$, where $J_{-1}$ and $J_0$ are the blocks of the dynamic Jacobian
+evaluated at the steady state.  We require two properties: (i) $\max|\mathrm{eig}(T)|\leq 1$
+(unit roots for the $I(1)$ trend levels, with no explosive mode), and
+(ii) the 100\,bp monetary IRF is sane in magnitude and mean-reverts.
+The magnitude bound is load-bearing: $\max|\mathrm{eig}(T)|\leq 1$ alone passes a model
+with catastrophic transient dynamics, because the $I(1)$ accumulators sit at $|\mathrm{eig}|=1$
+and are indistinguishable from an explosive mode by the eigenvalue condition alone.
+The gate script \texttt{check\_bk\_var.m} implements both checks; the VAR regime passes.
+
+\paragraph{Hybrid regime (\texttt{REGIME=2}).}
+The three financial-market PV objects --- the term-structure PV $pv_i$, the forward-UIP
+exchange-rate PV $pv_{i,uip}$, and the real mortgage-rate PV $pv_{r,lh,gap}$ --- are genuine
+forward jumpers; the real-side income PV $pv_{yh}$, the unemployment-gap wage-Phillips
+PV $pv_{u,gap}$, and all five PAC belief polynomials remain VAR-formed.
+With three forward variables ($n_{\exp}=3$), the standard Blanchard--Kahn condition
+requires exactly three unstable eigenvalues of the system pencil; the gate checks equality
+and additionally bounds the monetary IRF.  The Hybrid regime passes with
+$\max|\mathrm{eig}|=1.08755$, within the pre-specified band $[\,1,\,1.08804\,]$.%
+\footnote{The upper bound in the band is the value recorded at the time the pin was set.
+  It is a documentation marker, not a tightly imposed constraint.}
+
+\paragraph{Full MCE regime (\texttt{REGIME=1}).}
+All five PV objects and the PAC belief polynomials (which collectively contribute six characteristic roots)
+are forward jumpers, giving $n_{\exp}=11$.  The gate uses the same
+\texttt{check\_bk.m} script with \texttt{DYN\_FLAGS="-DREGIME=1"} and passes with
+$\max|\mathrm{eig}|=2.05769$.
+An earlier diagnosis held that full MCE was intrinsically catastrophic on a trending-targets
+core; that finding is retired.  Two model changes resolved it: the explicit real-rate Euler
+channel in consumption was demoted, and the forward-UIP loading was normalised to a
+stationary present value.  Full MCE is bounded, determinate, and gate-passing on the current
+model.  It ships alongside the production VAR as a robustness and scenario option.
+
+Table~\ref{tab:bk_summary} records the stability outcome for all three regimes.
+
+\input{tables/tab_F_bk_summary}
+
+\subsection{Eigenvalue bounds and the steady-state check}
+\label{app:solution:eigenvalues}
+
+In all three regimes the compiled steady state satisfies
+$\max|\text{static residual at \texttt{dr.ys}}| = 4.441\times10^{-16}$,
+confirming that the analytic steady-state model (gaps at zero, nominal anchors at their pins,
+growth-rate variables at their balanced-growth drifts) is an exact fixed point of the dynamic
+system.  This test replaces the Dynare-internal steady-state check, which is disabled when
+\texttt{nocheck} is set for the forward regimes; the tolerance is $10^{-6}$.
+
+The eigenvalue summary is as follows.  The VAR regime has $\max|\mathrm{eig}(T)|=1.000$,
+reflecting only the unit roots of the $I(1)$ trend levels --- no explosive mode is present.
+The Hybrid regime has $\max|\mathrm{eig}|=1.08755$, with exactly $n_{\exp}=3$ explosive
+eigenvalues matching the three forward jumpers (BK satisfied).  Full MCE has
+$\max|\mathrm{eig}|=2.05769$, with $n_{\exp}=11$ explosive eigenvalues matching the eleven
+forward-looking objects.  All three gates pass on Dynare~7.0-arm64 / MATLAB~R2026a.
+
+The regime ordering on the monetary trough is a model result, not a calibration target:
+the output-gap trough deepens from the purely backward VAR ($\gap{y}^{au}\,-0.339\%$ at Q7)
+through full MCE ($-0.378\%$ at Q6) to the Hybrid ($-0.386\%$ at Q7), because the
+three forward financial-market jumpers amplify the contractionary impulse and that
+amplification is not offset by real-side look-through in the Hybrid.
+The regime-ordering is documented in Section~11 and the IRF pins are in
+\texttt{CURRENT\_IRF\_PINS.txt}.%
+\footnote{The correct regime identities are anchored by the eigenvalue signatures
+  ($n_{\exp}=3$ is Hybrid, $n_{\exp}=11$ is full MCE) rather than by the IRF-artifact
+  filenames, which carry a now-resolved label transposition.}
+
+\subsection{Identity checks and machine-zero reconciliation}
+\label{app:solution:identities}
+
+AU-PAC carries two identity checks at machine precision.
+
+\paragraph{No-leakage check on the five-way GVA partition.}
+Aggregate potential output $\ln Q^N_t$ is the GVA-weighted sum of the five sector
+potentials.  An independent reconciliation variable re-sums the same potentials
+at the same weights:
+\begin{equation}
+\ln Q^{N,\mathrm{recon}}_t \;\equiv\;
+  \sum_{s\in\{m,\,nm,\,nmk,\,dw,\,ag\}} w^{QN}_s\,\ln Q^{N,s}_t.
+\label{eq:F:recon}
+\end{equation}
+Because the aggregate potential-growth law is defined as the identical weighted sum,
+\eqref{eq:F:recon} holds by construction and the wedge
+$\max_t|\ln Q^{N,\mathrm{recon}}_t - \ln Q^N_t|$ is at machine zero
+($\sim 10^{-13}$ across all shocks).  This confirms that no value added leaks across sector
+boundaries in the disaggregation.
+
+\paragraph{Steady-state residual.}
+The second check is the static residual reported in Section~\ref{app:solution:eigenvalues}
+($4.441\times10^{-16}$), which verifies that the analytic
+\texttt{steady\_state\_model} block is an exact fixed point of the nonlinear equation
+system, with no residual that would ordinarily require a numerical Newton solve.
+
+\paragraph{GDP-P $=$ GDP-E reconciliation diagnostic.}
+A third diagnostic --- not a restriction --- is the statistical-discrepancy gap
+$sd\_gap_t = \gap{y}^{E}_t - \gap{y}^{au}_t$,
+where $\gap{y}^{E}$ is the expenditure-side output gap error-correcting to the
+production-side $\gap{y}^{au}$ at speed $\theta_E=0.10$.
+Because the expenditure accumulator error-corrects to the production aggregate,
+$sd\_gap$ remains bounded and stationary (steady-state zero) and constitutes an observable
+gross-versus-value-added wedge.  Under a pure monetary shock mining is inert and
+$sd\_gap\approx 0$; under the commodity shock the two measures move together and close
+--- GDP-E $+0.29\%$ versus GDP-P $+0.17\%$ --- confirming that the nominal overlay
+disturbs nothing and any residual demand/supply leak is made visible.
+
+\subsection{Growth-neutrality}
+\label{app:solution:growth_neutral}
+
+Growth-neutrality is the property that a permanent shift in trend growth raises each
+endogenous level one-for-one with no residual drift.  For the five PAC behavioural blocks
+it is delivered by the adding-up restriction
+\begin{equation}
+b_0 + \textstyle\sum_k \mathrm{AR}_k + \omega + \mathrm{GN} = 1,
+\label{eq:F:gn}
+\end{equation}
+where $b_0$ is the error-correction speed, $\sum_k\mathrm{AR}_k$ the sum of lagged-difference
+coefficients, $\omega$ the h-vector expectation weight, and $\mathrm{GN}$ a computed
+growth-neutrality residual (not a free parameter).
+Table~\ref{tab:growth_neutral} reports the five-block accounting.
+
+\input{tables/tab_F_growth_neutral}
+
+Every regressor added since the baseline construction --- the wealth and property-income
+channels, the NAIRU/participation/hours labour-supply margins, the Tobin-$Q$ capital
+accelerator, the net-equity wealth composite, and the vacancy/Beveridge diagnostic block ---
+is a stationary deviation pinned to zero at steady state, so it vanishes identically on the
+balanced-growth path and adds nothing to the GN residual.  The non-PAC blocks are neutral
+by inspection: the deflator ECMs have unit-summing contemporaneous inflation coefficients;
+the wage Phillips curve (with $\lambda_w=0.356$, $\gamma_w=0$) carries the unit sum through
+the own-lag and the inflation-anchor term; and the mining capacity ratchet inherits trend
+growth one-for-one.
+
+The long-run coherence catalogue (verified directly on the production-VAR model) is:
+a permanent $+1\%$ population raises GDP by $+0.991\%$, leaving per-capita output
+unchanged; a permanent $-1$\,pp NAIRU raises GDP by $+1.05\%$ via the effective
+labour-supply correction $(1-u^*)$; a permanent $+1\%$ in trend hours raises GDP by
+exactly $+1.000\%$; and a Harrod-neutral TFP innovation raises GDP by $+1.068\%$,
+consistent with labour-augmenting technology and a desired capital-output ratio $k^*\to 0$.
+
+\subsection{Money-neutrality}
+\label{app:solution:money_neutral}
+
+Money-neutrality rests on two constructs.  First, the hysteresis parameter is set to
+$\lambda_{hyst}=0$ and is not to be restored: with it dead, no transitory gap touches
+potential, and the model is long-run neutral by construction.
+Second, the FX-bearing price-level accumulators are built as random walks off the gap
+manifold:
+\begin{equation}
+e^{level}_t = e^{level}_{t-1} + \varepsilon^{e,perm}_t
+  + \bigl(100\,(s^{gap}_t - s^{gap}_{t-1})
+    + (s^{bar}_t - s^{bar}_{t-1})\bigr).
+\label{eq:F:elevel}
+\end{equation}
+Under a monetary shock $\varepsilon^{e,perm}$ is absent and the commodity-price trend
+$s^{bar}$ is unmoved, so the only contribution to $e^{level}$ is the cumulated stationary
+RER gap.  Because $s^{gap}$ is a mean-reverting AR with persistence $\rho_s=0.775$, the
+cumulated deltas net to zero and the FX level returns to its pre-shock value.  Every
+FX-bearing price level and every nominal aggregate then carries no permanent monetary
+level shift.
+
+Simulated confirmation: a 100\,bp tightening (production VAR) troughs at
+$\gap{y}^{au}\,-0.339\%$ at Q7 and $\ln Q\,-0.366\%$ at Q8, with all cyclical and
+inflation variables reverting within the simulation window.  At $H=200$ quarters $\ln Q$
+stands at $-0.011\%$, essentially zero.  The forward regimes deepen the transient
+monotonically --- VAR $-0.339\%$, full MCE $-0.378\%$, Hybrid $-0.386\%$ --- without
+disturbing neutrality, because the financial jumpers amplify but the RER accumulator still
+reverts.  The complementary permanent-FX experiment confirms real-neutrality: at Q200,
+$\ln Q$, $s^{gap}$ and $\gap{y}^{au}$ are all $\approx 0$, while border price levels
+move permanently at their estimated pass-through rates (border ERPT $0.57$--$0.81$,
+consumer ERPT $0.143$, domestic VA ERPT $0.025$).
+
+\subsection{The two-class units doctrine}
+\label{app:solution:units}
+
+Estimation and simulation work in two unit classes, and the mapping from estimated
+coefficients to model parameters is governed by a conversion rule applied consistently
+throughout \texttt{au\_pac.mod}.
+
+\emph{Percent-class} objects (inflation rates, nominal interest rates, yield spreads)
+are measured in percent per quarter and enter the model equations as-is ($\times 1$).
+\emph{Fraction-class} objects (real log-deviations, growth gaps, expenditure shares,
+employment gaps) are measured as fractions --- a 1\,per\,cent deviation is the number
+$0.01$ --- and are displayed at $\times 100$ for readability but enter the model equations
+undivided.
+
+A cross-class coupling --- one in which a percent-class right-hand-side variable drives a
+fraction-class left-hand-side, or vice versa --- carries an implicit $\times 100$ (or
+$\div 100$) unit bridge.  Two examples make the doctrine concrete.  The wage-Phillips
+slope $\kappa_w = 351.7$ is a fraction-input, percent-output coupling: the unemployment
+gap enters in fraction units ($0.01$ per pp), the wage-inflation response is in
+percent-per-quarter, and $351.7\times 0.01 = 3.517$\,\%/q per pp at the one-step margin
+(the actual effective slope is lower because it operates on the multi-period present-value
+$pv_{u,gap}$, giving $\approx 0.644$\,\%/q per 1\,pp of unemployment gap).
+Conversely, the live Taylor-rule response to the unemployment gap has $\beta_u = 64.4$:
+the unemployment gap is fraction-class, the cash rate is percent-class, so the effective
+response is $64.4\times 0.01 = 0.644$\,\%/q per pp, matching the belief-Taylor counterpart
+after impact-scaling.
+
+Estimated residual standard deviations entering fraction-class equations are divided by
+100 in the \texttt{shocks} block so that the shock standard deviation is in fraction units.
+Calibrated or declared parameters follow the same class convention as the equation in which
+they appear.  The doctrine is stated rather than buried because cross-class couplings are the
+natural source of numerical values that look anomalous until the unit conversion is
+recognised.

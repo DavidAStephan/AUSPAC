@@ -1,0 +1,234 @@
+%% S01_intro.tex — Section 1: Introduction
+%% DESIGN §3 row 1: motivation; FR-BDF/ECB-MC lineage; relation to MARTIN, DSGE-AUS;
+%% four contributions (industry split, PAC on AU data, 3-regime expectations, commodity
+%% trend/cycle); roadmap.  Primary old-paper sources: 01-introduction.md, 02-at-a-glance.md.
+
+\section{Introduction}
+\label{sec:intro}
+
+Australia is a small open commodity-exporting economy with structural features that are not
+merely matters of degree but reshape the signs and channels of macroeconomic transmission.
+Roughly a quarter of its export revenue comes from bulk resources sold at world prices into a
+demand cycle dominated by China.  The real Australian dollar is one of the cleanest
+``commodity currencies'' among the major floating-rate economies.  Mortgage debt is large and
+predominantly variable-rate, so the cash rate reaches household disposable income within a
+quarter rather than through the slow capital-cost channel that dominates in economies with
+fixed-rate mortgage markets.  The mining sector that drives the terms of trade is roughly 80
+per cent foreign-owned and import-heavy in its capital build-out, making it near-insensitive
+to domestic interest rates.  These properties are not decorative.  They alter the sign of the
+exchange-rate channel in a commodity boom (an appreciation crowds out tradeables before it
+lifts domestic demand), the relative weight of the cash-flow and the cost-of-capital channels
+in monetary transmission, and the first-order properties of terms-of-trade simulations when
+mining is treated as an ordinary competitive industry.  A model built for Australian policy
+analysis has to carry that structure explicitly, and to carry it in a form that is transparent
+enough to be interrogated and audited as the data evolve.
+
+This paper documents \textbf{AUSPAC}, a multi-industry semi-structural macroeconometric model
+of the Australian economy built in the tradition of FR-BDF
+\citep{lemoine2019frbdf,dubois2026frbdf} and its European successors, ECB-BASE and ECB-MC
+\citep{adjemian2024ecbrebase,angelini2025ecbmc}.  The design is a system of long-run targets
+--- cointegrating relationships imposed from economic theory --- and short-run
+Polynomial-Adjustment-Cost (PAC) error-correction equations that govern the speed and shape of
+adjustment toward those targets, closed by an explicit expectations layer whose present values
+feed each forward-looking behavioural equation.  Every behavioural coefficient the data can
+identify is estimated; theory targets are imposed where the data identify them; and a parameter
+is calibrated only where the approximately 55-year Australian sample cannot separately identify
+it.  The resulting model is a fully gated, three-regime gap system with 405 endogenous
+variables, 92 exogenous shocks and 657 parameters, carrying no numerical steady-state solve
+and achieving static-residual precision of $4.4\times10^{-16}$.
+
+\subsection{The FR-BDF/ECB-MC lineage and where AUSPAC departs}
+\label{sec:intro_lineage}
+
+The PAC framework originates with \citet{tinsley1993pac}, who derived polynomial adjustment
+costs as a microfoundation for the AR-distributed-lag dynamics common in large-scale
+macroeconometric models: an agent that minimises a cost function penalising both the deviation
+from a long-run target and the cost of adjustment solves for a decision rule that is an
+error-correction equation whose lead terms are present values formed over current beliefs about
+future states.  FR-BDF \citep{lemoine2019frbdf} applied this architecture to the French
+economy and showed that a system of such PAC equations --- each with an estimated companion
+belief VAR supplying present values --- could match French national-accounts dynamics while
+preserving the long-run accounting identities that give a model its coherence as a policy tool.
+The subsequent \citet{dubois2026frbdf} update tightened the supply block and introduced five
+PAC specifications that we replicate on Australian data.
+
+AUSPAC is a direct adaptation of this architecture.  Four structural choices from the
+FR-BDF/ECB-MC family carry over without modification: the gap/de-drift system design (all
+endogenous variables are either stationary deviations zero at steady state, or
+$I(1)$ trending levels whose detrended companion is zero at steady state); the iterative OLS
+estimation of PAC coefficients subject to a growth-neutrality restriction; the companion
+belief VAR as the default expectations mechanism; and the two-step Engle--Granger deflator
+system that achieves permanent exchange-rate pass-through at the border while preserving
+long-run monetary neutrality.  The ECB-BASE paper \citep{adjemian2024ecbrebase} and the
+ECB-MC country blocks \citep{angelini2025ecbmc} contribute the three-regime expectation
+architecture (Section~\ref{sec:intro_contributions}) and the wealth and income
+consumption-target structure that features prominently in the household block.
+
+The departures from the reference models are all motivated by Australian economic structure.
+First, the single-sector production block is replaced by a five-way value-added
+disaggregation, because a model with one aggregate supply block cannot get the signs right in
+commodity and terms-of-trade simulations.  Second, a permanent Dutch-disease real-exchange-rate
+trend is carried alongside the stationary cyclical RER gap, so that a permanent terms-of-trade
+gain leaves a durable real-appreciation mark even though it is GDP-neutral in the long run.
+Third, the housing and credit block is substantially richer than the FR-BDF residential
+investment equation, incorporating variable-rate mortgage cash flow, housing-wealth and equity
+channels, stamp duties, and an ownership-transfer-cost layer --- features that are empirically
+important in Australia but absent from the French and euro area reference models.  Fourth, the
+Taylor rule responds to the unemployment gap rather than the output gap, following the RBA
+practice documented in \citet{cusbert2018martin} and \citet{mulqueeney2025transmission}.
+
+\subsection{Relation to the Australian model literature}
+\label{sec:intro_comparators}
+
+Three models provide the most direct Australian comparators.
+
+\textbf{MARTIN} \citep{cusbert2018martin} is the RBA's main full-system macroeconometric
+model.  MARTIN is an error-correction model with adaptive expectations and a similar gap/
+trend architecture; it carries a single aggregate output gap and no industry disaggregation.
+The monetary impulse-response comparison in Section~\ref{sec:properties} shows that AUSPAC
+and MARTIN agree on the sign and broad magnitude of monetary transmission: a 100 basis-point
+tightening contracts output by a few tenths of a per cent within two years.  AUSPAC's
+contribution relative to MARTIN is the explicit PAC microfoundation, the three interchangeable
+expectation regimes, and the five-way industry structure that makes terms-of-trade and
+commodity simulations internally consistent.
+
+\textbf{PEER-A} \citep{peerA2020} is the closest comparator for industry-block design.
+PEER-A is a large input-output model with CES aggregation and error-correction dynamics
+throughout, carrying adaptive (near-backward-VAR) expectations.  AUSPAC borrows two structural
+devices from PEER-A: the demand-determined, cost-anchored treatment of the non-market public
+services sector, and the buffer-stock labour-market structure that prevents measured
+unemployment from going negative in boom states.  Both are incorporated by reference and
+credited at each point of use.
+
+\textbf{The RBA-DSGE model} \citep{mckibbin2015dsge} and the more recent PEER-B
+\citep{peerB2024} provide the micro-founded and multi-sector DSGE comparators.  The DSGE
+model is used for sign checks on the monetary IRF --- the signs agree and the broad magnitude
+is within range, as shown in \citet{mulqueeney2025transmission} and confirmed in
+Section~\ref{sec:properties}.  PEER-B, a Computable General Equilibrium model with multi-sector
+detail, is the relevant reference for commodity-transmission diagnostics; its treatment of
+mining as a nearly interest-rate-inert, foreign-owned sector is consistent with the AUSPAC
+design.
+
+AUSPAC sits in the semi-structural tradition alongside these models but is the only member of
+the Australian policy model suite to combine PAC dynamics, estimated on Australian data,
+with a three-regime expectation architecture and an explicit five-way supply disaggregation.
+
+\subsection{Four contributions}
+\label{sec:intro_contributions}
+
+Four technical contributions distinguish AUSPAC from both the reference FR-BDF/ECB models and
+the existing Australian model suite.
+
+\textbf{First, a five-way gross-value-added supply partition.}  The single-sector FR-BDF
+production block is disaggregated into five chain-volume GVA branches whose weights sum to
+unity: non-mining market excluding agriculture ($w^{QN}_{nm} = 0.583$), mining ($0.118$),
+non-market public services ($0.185$), ownership of dwellings ($0.093$) and agriculture
+($0.021$), with weights calibrated from ABS Input-Output tables \citep{abs2024na} and
+cross-checked against ABS 5206 chain-volume industry GVA.  Only the non-mining-market branch
+carries the full FR-BDF nonlinear CES aggregator, factor first-order conditions, and the PAC
+engine --- with a substitution elasticity $\sigma_{nm} = 0.5366$ (the sector-level CES
+gate-fallback: the first-difference estimate yields $0.34$, which fails the $[0.4, 0.6]$
+plausibility gate under both linear and Denton-interpolated capital series; domestic-deflator
+re-tests give estimates in the range $0.545$--$0.558$ with $t \approx 12.9$) that genuinely
+bites on the allocation between capital and labour.  Mining is confined to a thin,
+rate-insensitive supply chain; the non-market sector is demand-determined own-production in the
+PEER-A tradition; dwellings is a Production-of-Rent quasi-industry; and agriculture is a
+weather-driven, near-acyclical carve-out.  The aggregate output gap is then the production/
+demand hybrid residual $\hat{y}^{au}_t = \ln Q_t - \ln Q^N_t$, where realised GDP is built
+bottom-up from branch value-added and potential is the VA-weighted sum.  This F2 gap-as-residual
+closure, together with the hysteresis switch set to zero ($\lambda_{hyst} = 0$), ensures that
+the output gap reverts in all three expectation regimes and that a transitory gap never
+accumulates permanently into trend.
+
+\textbf{Second, PAC dynamics estimated on Australian data.}  The behavioural equations of
+FR-BDF are not recalibrated to Australian moments but re-estimated on Australian national
+accounts data, using the iterative OLS procedure of \citet{lemoine2019frbdf} subject to a
+growth-neutrality restriction that is imposed --- as in FR-BDF and ECB-BASE --- rather than
+tested.\footnote{The growth-neutrality restriction follows \citealt{lemoine2019frbdf}: for
+each PAC block the sum $b_0 + \sum_k \mathrm{AR}_k + \omega + \mathrm{GN} = 1$ is imposed so
+that a permanent shift in trend growth raises the corresponding level one-for-one, with no
+residual drift.  Appendix~A documents the restriction and its derivation.}  Estimation covers
+approximately 55 years of Australian quarterly data, with COVID quarter dummies where needed.  The wage Phillips curve is anchored on
+average earnings per employee (compensation of employees divided by employment, ABS 5206) ---
+the AENA measure --- yielding a wage own-lag of $\lambda_w = 0.356$, insignificant
+CPI-indexation ($\gamma_w = 0$), and a present-value slack slope $\kappa_w = 351.7$ on the
+fraction-class unemployment gap (equivalent to approximately $0.34$ per cent per quarter per
+percentage point of unemployment gap).  The Taylor rule is estimated on the unemployment gap
+with $\beta_u = 64.4$ on the fraction-class gap, consistent with the RBA's documented
+unemployment-gap monetary-policy reaction \citep{cusbert2018martin}.
+
+\textbf{Third, three interchangeable expectation regimes.}  Present values in each
+behavioural equation can be formed in two ways: as a frozen closed-form expansion over lagged
+states supplied by an insulated companion belief VAR, or as a genuine forward-looking model-
+consistent recursion.  A single compile-time switch selects the configuration, giving three
+named regimes that run from the same model file: the \textbf{VAR regime} (purely backward,
+the ECB-BASE production default), the \textbf{HYBRID regime} (three financial-market present
+values are model-consistent while real-side PVs remain VAR-based, $n_{\exp} = 3$,
+$\max|\mathrm{eig}| = 1.0875$), and \textbf{full-MCE} (all eleven present values are
+model-consistent, $n_{\exp} = 11$, $\max|\mathrm{eig}| = 2.058$).  All three regimes are
+Blanchard--Kahn gate-passing on Dynare 7.0-arm64 / MATLAB R2026a; the view that full
+model-consistent expectations are intrinsically catastrophic in this class of model is not
+supported once the exchange-rate present value is normalised and the consumption block is
+correctly specified \citep{adjemian2024ecbrebase}.  Under the headline 100 basis-point monetary tightening the
+output gap troughs at $-0.339$ per cent under the VAR regime (Q7), $-0.386$ per cent under
+HYBRID (Q7), and $-0.378$ per cent under full-MCE (Q6) --- the forward regimes amplify
+transmission through the financial-market present values, not through the real-side present
+values.
+
+\textbf{Fourth, a commodity trend/cycle decomposition.}  Beyond the stationary cyclical real
+exchange rate gap $s^{gap}$ (a modified uncovered interest parity process with a
+commodity-currency leg and a net-foreign-asset stabiliser), AUSPAC carries a permanent RER
+trend $\bar{s}$ that the $I(1)$ trade targets read.  A 10 per cent real commodity-price boom
+lifts the output gap by $+0.203$ per cent at Q36 and reaches it slowly through a
+capacity--export cycle, with the Australian dollar appreciating sharply ($s^{gap} = -4.146$
+per cent at Q13).  Four estimated features deliver the muted domestic demand response:
+foreign-owned, import-heavy mining; low consumer-level exchange-rate pass-through (0.143 at
+$H = 200$); a live but empirically small household terms-of-trade income channel; and a saved
+rather than recycled fiscal windfall.  The model defends this pattern as a feature of the
+Australian economy consistent with the peer AU models comparators, not a modelling artefact.
+
+\subsection{Structure of the paper}
+\label{sec:intro_roadmap}
+
+The paper is organised in six parts.
+
+Part I (Sections~\ref{sec:overview}--\ref{sec:expectations}) orients the reader.
+Section~\ref{sec:overview} describes the model at a glance --- the gap/de-drift architecture,
+the five-way industry partition, the three expectation regimes, and the model's dimensions and
+stability.  Section~\ref{sec:expectations} sets out the machinery the rest of the paper relies
+on: the companion belief VAR, the five present-value objects, the PAC microfoundation and the
+imposed $+1$ growth-neutrality restriction, and the two-class units doctrine.
+
+Part II (Sections~\ref{sec:supply}--\ref{sec:labour}) covers supply and the labour market.
+Section~\ref{sec:supply} develops the five-way potential-output partition and the non-mining
+CES core.  Section~\ref{sec:labour} presents effective labour supply across the four margins of
+population, participation, hours and the NAIRU, the AENA wage Phillips curve, and the
+buffer-stock Beveridge-curve layer.
+
+Part III (Sections~\ref{sec:households}--\ref{sec:investment}) covers domestic demand.
+Section~\ref{sec:households} presents the wealth and income consumption arc.
+Section~\ref{sec:investment} covers housing, dwellings and the credit/transaction block,
+and business investment and the capital stock.
+
+Part IV (Sections~\ref{sec:prices}--\ref{sec:trade}) covers prices and the open economy.
+Section~\ref{sec:prices} develops the value-added price core and the FX-bearing deflator
+system.  Section~\ref{sec:trade} covers external trade, the balance of payments, the exchange
+rate, the commodity-currency mechanism, and the Dutch-disease RER trend.
+
+Part V (Section~\ref{sec:fiscal_monetary}) covers policy, finance and closure: the Taylor
+rule, the term structure and the optimal-control forecast harness; the fiscal block and debt
+rule; financial-market variables; and the national accounts aggregation identities.
+
+Part VI (Section~\ref{sec:properties}) presents the model's properties: the full impulse-
+response grid across seven canonical shocks in the production VAR regime; a regime comparison
+for the monetary shock; and a peer overlay benchmarking AUSPAC against published MARTIN and
+RBA-DSGE monetary responses.  Section~\ref{sec:conclusion} concludes.
+
+Appendices provide the complete PAC derivation and growth-neutrality proof (Appendix~A), the
+full equation listing grouped by block (Appendix~B, ECB-MC pattern adapted to approximately
+359 equations), the variable glossary and units table (Appendix~C), parameter values with
+estimated/imposed/calibrated status (Appendix~D), the data catalogue with ABS and RBA
+catalogue numbers (Appendix~E), and solution diagnostics including Blanchard--Kahn
+verification by regime (Appendix~F).
+
+\FloatBarrier

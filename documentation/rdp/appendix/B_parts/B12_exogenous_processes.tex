@@ -1,0 +1,94 @@
+% ============================================================
+% Appendix B — EXOGENOUS PROCESSES
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.EX.1)--(B.EX.6); behavioural equations and
+% stochastic trend accumulators carry a residual term;
+% cross-references to equations listed in other blocks
+% (ibar_us, i_us, ustp_gap) are omitted here.
+% ============================================================
+
+\subsection*{EXOGENOUS PROCESSES}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yhat\_us}: US output gap; first-order autoregression treated as an
+  exogenous satellite process driving foreign demand, commodity prices and the
+  US Taylor rule.%
+}
+\begin{equation}\tag{B.EX.1}\label{eq:B:yhat_us}
+  \hat{y}^{US}_{t}
+  \;=\;
+  \rho_{q,US}\,\hat{y}^{US}_{t-1}
+  + \varepsilon_{q,US,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_us\_gap}: US inflation gap; first-order autoregression supplying the
+  inflation deviation from target that enters the US Taylor rule and feeds through
+  to Australian import prices via the exchange rate.%
+}
+\begin{equation}\tag{B.EX.2}\label{eq:B:pi_us_gap}
+  \pi^{US,\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{\pi,US}\,\pi^{US,\mathrm{gap}}_{t-1}
+  + \varepsilon_{\pi,US,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pibar\_au}: Australian inflation target; near-unit-root process
+  allowing the credible inflation anchor to shift slowly over the sample,
+  consistent with the RBA's flexible inflation-targeting regime.%
+}
+\begin{equation}\tag{B.EX.3}\label{eq:B:pibar_au}
+  \bar{\pi}^{AU}_{t}
+  \;=\;
+  \bar{\pi}^{AU}_{t-1}
+  + \varepsilon_{\bar{\pi},AU,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pibar\_us}: US inflation target; near-unit-root process mirroring the
+  Australian anchor specification and entering the US Taylor rule and the
+  purchasing-power-parity nominal exchange rate definition.%
+}
+\begin{equation}\tag{B.EX.4}\label{eq:B:pibar_us}
+  \bar{\pi}^{US}_{t}
+  \;=\;
+  \bar{\pi}^{US}_{t-1}
+  + \varepsilon_{\bar{\pi},US,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ibar}: Australian neutral policy rate; slow-moving trend anchor for the
+  cash rate entering the Taylor rule, the term-structure equations and the
+  household user-cost of housing.%
+}
+\begin{equation}\tag{B.EX.5}\label{eq:B:ibar}
+  \bar{i}_{t}
+  \;=\;
+  \bar{i}_{t-1}
+  + \varepsilon_{\bar{i},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_pop\_bar}: Population growth trend; autoregressive process capturing
+  the medium-run demographic impulse that shifts potential employment growth and
+  the long-run consumption target.%
+}
+\begin{equation}\tag{B.EX.6}\label{eq:B:dln_pop_bar}
+  \Delta\ln\bar{pop}_{t}
+  \;=\;
+  \rho_{pop}\,\Delta\ln\bar{pop}_{t-1}
+  + \varepsilon_{pop,t}
+\end{equation}

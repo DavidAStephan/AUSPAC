@@ -1,0 +1,28 @@
+%% tab_fiscal_demand.tex — Fiscal demand rule calibration vs OLS (Section 10)
+%% Source: paper_sections/14-government-fiscal.md, Table 14.1
+\begin{table}[htbp]
+\caption{Fiscal Demand Rule --- Calibrated Values versus OLS Estimates}
+\label{tab:fiscal_demand}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l L{4.0cm} S[table-format=2.3] L{2.8cm} L{4.0cm}}
+\toprule
+Parameter & Description & {Live value} & {OLS point ($t$)} & Status \\
+\midrule
+$\rho_g$      & Govt-consumption growth persistence  &  0.85  & {$-0.19$\ ($-2.3$)} & Calibrated (structural) \\
+$\phi_g$      & Output-gap stabiliser                & -0.10  & {$0.006$\ ($1.6$)}  & Calibrated (countercyclical; disclosed) \\
+$b_{0,g}$     & Level-EC speed (G to potential)      &  0.05  & {$0.002$\ ($0.1$)}  & Calibrated (SS-neutrality) \\
+$\rho_{ig}$   & Govt-investment growth persistence   &  0.85  &  {---}        & Calibrated (mirror of $\rho_g$) \\
+$b_{ig}$      & Level-EC speed (IG to potential)     &  0.05  &  {---}        & Calibrated (mirror of $b_{0,g}$) \\
+$w_g$         & Total govt demand share of GDP       &  0.24  &  {---}        & ABS expenditure share \\
+$w_{gc}$      & Government consumption share         &  0.20  &  {---}        & ABS expenditure share \\
+$w_{gi}$      & Government investment share          &  0.04  &  {---}        & ABS expenditure share \\
+$g_g$         & BGP drift (= $g_y$, \%/quarter)      &  0.75  &  {---}        & Imposed (balanced growth) \\
+\bottomrule
+\end{tabular}
+
+\noindent\small\textit{Note:} $N=142$, $R^2=0.054$ for the consumption-growth regression.
+The cointegrating elasticity $\ln G \sim \ln Y$ is $1.106$ (near unity but the residual
+fails to cointegrate: Engle--Granger ADF $t = 0.45$, threshold $< -2.9$;
+\texttt{results\_govt\_ec.txt}).  We impose the FR-BDF structure and disclose.
+\end{table}

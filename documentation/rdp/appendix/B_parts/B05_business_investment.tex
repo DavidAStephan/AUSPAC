@@ -1,0 +1,259 @@
+% ============================================================
+% Appendix B — BUSINESS INVESTMENT
+% Fragment: standalone-compile-safe (no preamble).
+% Source: documentation/rdp/_inventory/equations_db.md (BUSINESS INVESTMENT section)
+% Pattern: ECB-MC App E adapted per DESIGN.md §3/Appendix B spec.
+%   - Behavioural equations end with a residual term \varepsilon_{...}
+%   - Identities and trend accumulators carry no residual term
+%   - Symbolic parameters only; no numeric values
+%   - One-line italic purpose note above each equation naming the
+%     code-level equation name in \texttt{}
+% Equation count: 18
+% ============================================================
+
+\subsection*{BUSINESS INVESTMENT}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_ib\_level\_nm}: Non-mining business investment log-level;
+  PAC accumulator integrating quarterly investment growth into the stock.%
+}
+\begin{equation}\tag{B.BI.1}\label{eq:B:ln_ib_level_nm}
+  \ln IB^{nm,\mathrm{level}}_{t}
+  \;=\;
+  \ln IB^{nm,\mathrm{level}}_{t-1} + \Delta\ln ib^{nm}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ib\_hat}: Non-mining business investment PAC short-run equation;
+  polynomial adjustment cost around the de-drifted potential output target,
+  with lagged investment terms, the output gap, and an MCE expectation
+  term.%
+}
+\begin{equation}\tag{B.BI.2}\label{eq:B:ib_hat}
+  \hat{ib}^{nm}_{t}
+  \;=\;
+  b_{0}^{ib}\!\left(\ln QN^{nm,\mathrm{cyc}}_{t} - \hat{ib}^{nm}_{t-1}\right)
+  + b_{1}^{ib}\,\Delta\ln ib_{t-1}
+  + b_{2}^{ib}\,\Delta\ln ib_{t-2}
+  + b_{3}^{ib}\,\hat{y}_{nm,t}
+  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  + \varepsilon_{ib,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pac\_expectation\_pac\_ib\_nm}: MCE PAC expectation term for
+  non-mining business investment; $h$-vector linear combination of
+  belief-VAR states mapping current beliefs into the present value of
+  future investment gaps (see Appendix~A).%
+}
+\begin{equation}\tag{B.BI.3}\label{eq:B:pac_expectation_pac_ib_nm}
+  E_{t}[\cdots]_{\hat{ib}^{nm}}
+  \;=\;
+  PV_{t}(\hat{ib})
+  \;=\;
+  \sum_{k} h^{ib}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ib\_m}: Mining investment growth equation; PAC specification
+  driven by commodity prices, with own-lag persistence and an MCE
+  expectation term.%
+}
+\begin{equation}\tag{B.BI.4}\label{eq:B:dln_ib_m}
+  \Delta\ln ib^{m}_{t}
+  \;=\;
+  \rho_{ibm}\,\Delta\ln ib^{m}_{t-1}
+  + \alpha_{ibm,pcom}\,pcom^{\mathrm{gap}}_{t-1}
+  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  + \varepsilon_{ib,m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ib\_m\_hat}: Mining investment PAC short-run equation; adjustment
+  to an implicit target driven by commodity price signals and PAC
+  dynamics.%
+}
+\begin{equation}\tag{B.BI.5}\label{eq:B:ib_m_hat}
+  \hat{ib}^{m}_{t}
+  \;=\;
+  b_{0}^{ibm}\!\left(\cdots\right)
+  + \cdots
+  + \varepsilon_{ib,m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pac\_expectation\_pac\_ib\_m}: MCE PAC expectation term for mining
+  investment; $h$-vector combination of belief-VAR states forwarding the
+  commodity-price expectations relevant to mining capital spending (see
+  Appendix~A).%
+}
+\begin{equation}\tag{B.BI.6}\label{eq:B:pac_expectation_pac_ib_m}
+  E_{t}[\cdots]_{\hat{ib}^{m}}
+  \;=\;
+  PV_{t}(\hat{ib}^{m})
+  \;=\;
+  \sum_{k} h^{ib,m}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ib\_star\_bar}: Business investment ECM target growth rate;
+  calibrated to the balanced-growth-path rate of investment expansion.%
+}
+\begin{equation}\tag{B.BI.7}\label{eq:B:dln_ib_star_bar}
+  \Delta\ln ib^{*,\mathrm{bar}}_{t}
+  \;=\;
+  g_{ib}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IB\_star}: Business investment trend log-level; running
+  integral of the balanced-growth target rate.%
+}
+\begin{equation}\tag{B.BI.8}\label{eq:B:ln_IB_star}
+  \ln IB^{*}_{t}
+  \;=\;
+  \ln IB^{*}_{t-1} + \Delta\ln ib^{*,\mathrm{bar}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IB}: Business investment log-level alias; equates the
+  aggregate investment variable to the non-mining PAC accumulator for
+  national accounts consistency.%
+}
+\begin{equation}\tag{B.BI.9}\label{eq:B:ln_IB}
+  \ln IB_{t}
+  \;=\;
+  \ln IB^{nm,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{uc\_k}: Capital user cost; WACC plus economic depreciation minus
+  the expected capital gain on the non-mining value-added deflator.%
+}
+\begin{equation}\tag{B.BI.10}\label{eq:B:uc_k}
+  uc_{k,t}
+  \;=\;
+  wacc_{t} + \delta_{k} - \Delta\ln p^{Q}_{nm,t}
+  + \varepsilon_{uc,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{uc\_k\_gap}: Capital user-cost gap; deviation of the user cost
+  from its steady-state level.%
+}
+\begin{equation}\tag{B.BI.11}\label{eq:B:uc_k_gap}
+  uc^{\mathrm{gap}}_{k,t}
+  \;=\;
+  uc_{k,t} - \bar{uc}_{k}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_uc\_k}: Capital user-cost growth; first difference of the
+  user-cost level.%
+}
+\begin{equation}\tag{B.BI.12}\label{eq:B:dln_uc_k}
+  \Delta\ln uc_{k,t}
+  \;=\;
+  uc_{k,t} - uc_{k,t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{lev\_nfc\_gap}: Non-financial corporate leverage gap; AR satellite
+  tracking corporate balance-sheet conditions as a reporting variable.%
+}
+\begin{equation}\tag{B.BI.13}\label{eq:B:lev_nfc_gap}
+  lev^{nfc,\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{\mathrm{lev}}\,lev^{nfc,\mathrm{gap}}_{t-1}
+  + \varepsilon_{lev,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ib\_1}: Business investment first lag state variable;
+  carries the one-period lagged investment growth needed by the PAC
+  equations in the current period.%
+}
+\begin{equation}\tag{B.BI.14}\label{eq:B:dln_ib_1}
+  \Delta\ln ib^{1}_{t}
+  \;=\;
+  \Delta\ln ib_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ih\_1}: Housing investment first lag state variable;
+  carries the one-period lagged housing investment growth required by
+  other PAC blocks.%
+}
+\begin{equation}\tag{B.BI.15}\label{eq:B:dln_ih_1}
+  \Delta\ln ih^{1}_{t}
+  \;=\;
+  \Delta\ln ih_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_n\_1}: Employment first lag state variable; carries the
+  one-period lagged employment growth required by the PAC and Phillips
+  blocks.%
+}
+\begin{equation}\tag{B.BI.16}\label{eq:B:dln_n_1}
+  \Delta\ln n^{1}_{t}
+  \;=\;
+  \Delta\ln n_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_n\_2}: Employment second lag state variable; carries the
+  two-period lagged employment growth required by the PAC dynamics.%
+}
+\begin{equation}\tag{B.BI.17}\label{eq:B:dln_n_2}
+  \Delta\ln n^{2}_{t}
+  \;=\;
+  \Delta\ln n^{2}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_n\_3}: Employment third lag state variable; carries the
+  three-period lagged employment growth for higher-order PAC polynomial
+  terms.%
+}
+\begin{equation}\tag{B.BI.18}\label{eq:B:dln_n_3}
+  \Delta\ln n^{3}_{t}
+  \;=\;
+  \Delta\ln n^{3}_{t-1}
+\end{equation}

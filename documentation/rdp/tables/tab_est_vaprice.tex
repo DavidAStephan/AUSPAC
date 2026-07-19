@@ -1,0 +1,76 @@
+%% tab_est_vaprice.tex — Two-panel estimation table for the non-mining VA price PAC
+%% Numbers: documentation/paper_artifacts/table_3_va_price.txt;
+%%          paper_sections/09-prices-deflators.md §9.2–9.3;
+%%          dynare/au_pac.mod (b0_pQ, b1_pQ, b2_pQ, gamma_ulc_nm, gamma_uck_nm, theta_rer)
+%% \input from sections/S08_prices.tex
+
+\begin{table}[t]
+\caption{Non-mining value-added price PAC --- estimation results.}
+\label{tab:est_vaprice}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Value} & {$t$} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Short-run PAC equation (equation~\eqref{eq:pQ_sr}),
+  iterative OLS, $N = 108$}} \\
+\addlinespace[2pt]
+$b_{0}^{pQ}$ & ECM speed on $(\hat{\pi}^{Q} - pQ^{cyc}_{nm})$ & 0.2577 & 4.55
+  & Estimated \\
+$b_{1}^{pQ}$ & VA-inflation persistence (momentum lag)          & 0.3037 & 3.30
+  & Estimated \\
+$b_{2}^{pQ}$ & Contemporaneous output gap $\hat{y}_{nm}$        & -0.0760 & -0.77
+  & Estimated (wrong-signed, insig.) \\
+$\gamma_{ulc,nm}$ & ULC cost-push passthrough $(= (1-\alpha_{nm})\sigma_{nm})$
+  & 0.3488 & {---} & Estimated via CES \\
+$\gamma_{uck,nm}$ & User-cost passthrough $(= \alpha_{nm}\sigma_{nm})$
+  & 0.1878 & {---} & Estimated via CES \\
+$\theta_{rer}$    & Real-RER ECM speed (P-F leg)
+  & 0.0067 & 5.04 & Estimated ($N = 223$; $R^{2}_{SR} = 0.359$) \\
+$a$               & Long-run FX weight in P-F level target
+  & 2.3444 & 7.78 & Imposed-shaped (EG-ADF $= {-1.496}$, borderline) \\
+$\beta_{pac}$     & PAC discount factor
+  & 0.9800 & {---} & Calibrated (shared) \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Belief-target auxiliary equation~\eqref{eq:piQ_hat},
+  $N = 108$}} \\
+\addlinespace[2pt]
+$\rho_{pQ,aux}$   & $\hat{\pi}^{Q}$ persistence
+  & 0.3340 & {---} & Estimated (90\% CI $[0.191,\,0.476]$) \\
+$a_{pQ,y}$        & Non-mining gap loading
+  & 0.0430 & {---} & Estimated \\
+$a_{pQ,w}$        & Wage-inflation gap loading
+  & 0.4367 & {---} & Estimated \\
+$a_{pQ,GST}$      & GST-gap loading
+  & 0.0500 & {---} & Calibrated \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel C. CES non-mining substitution elasticity (equation~\eqref{eq:ces_nm})}} \\
+\addlinespace[2pt]
+$\sigma_{nm}$     & Non-mining CES substitution elasticity
+  & 0.5366 & {---} & Gate-fallback (FD estimate $0.34$ fails $[0.4,0.6]$ gate; domestic-deflator re-tests: $0.545$--$0.558$, $t \approx 12.9$) \\
+$\alpha_{nm}$     & Non-mining capital share
+  & 0.3500 & {---} & Calibrated (ABS 5204) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Panel A: iterative OLS (L2 phase) on the non-mining domestic
+VA-price series, 1997:Q1--2023:Q4 ($N = 108$).
+The real-RER ECM leg (P-F, $\theta_{rer}$) is estimated on the longer sample
+1970:Q2--2025:Q4 ($N = 223$) in a two-step Engle--Granger procedure.
+The long-run FX weight $a = 2.3444$ is strongly significant in levels but
+the EG-ADF residual statistic ($-1.496$) is below the clean cointegration
+threshold (${\approx}{-3.4}$), so $a$ is treated as FR-BDF-shaped and the
+load-bearing AU-identified object is the ECM speed $\theta_{rer}$.
+The contemporaneous activity slope $b_{2}^{pQ}$ is wrong-signed and
+insignificant; the genuine activity channel runs through the CES cost-push
+$\gamma_{ulc,nm} + \gamma_{uck,nm} = 0.5366$ (Panel C), not a reduced-form
+Phillips slope.
+AU estimates are ${\approx}5\times$ the FR-BDF wp1044 ECM speed ($b_{0} = 0.050$),
+reflecting that AUSPAC's ECM regressor is the structural price-level gap
+$(\hat{\pi}^{Q} - pQ^{cyc}_{nm})$ rather than the FR-BDF output-gap proxy.
+Sources: \texttt{results\_va\_price.txt}; \texttt{results\_ces\_nm\_deflator\_retest.txt};
+\texttt{results\_va\_price\_rer\_ecm.txt}; \citet{lemoine2019frbdf};
+\citet{dubois2026frbdf}.
+\end{table}

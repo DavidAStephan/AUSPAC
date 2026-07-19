@@ -1,0 +1,92 @@
+%% tab_s11_peer_comparison.tex
+%% Table: AUSPAC vs Australian peer models (qualitative comparison).
+%% Source: paper_sections/18-au-specific-comparison.md Table 18.3.
+%% \input from sections/S11_properties.tex.
+%% NOTE: Like-for-like IRF magnitudes for MARTIN and RBA-DSGE are not publicly available
+%% at a comparable shock size; this table compares on signs, structure, and mechanism.
+\begin{table}[htbp]
+\caption{AUSPAC Compared with the Australian Model Suite}
+\label{tab:peer_comparison}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}
+  L{3.2cm}
+  L{2.3cm}
+  L{2.3cm}
+  L{2.3cm}
+  L{2.5cm}
+  @{}}
+\toprule
+\textbf{Feature} &
+\textbf{RBA-DSGE} &
+\textbf{MARTIN} &
+\textbf{PEER-A} &
+\textbf{AUSPAC} \\
+\midrule
+Expectations &
+Rational (DSGE) &
+Adaptive / backward &
+Adaptive ($\approx$VAR) &
+VAR prod / Hybrid / full MCE \\[3pt]
+Taylor rule: activity &
+Output gap &
+Unemployment gap &
+U$-$NAIRU (wage Philips) &
+\textbf{Unemployment gap} ($\beta_u = 64.4$) \\[3pt]
+Monetary GDP sign / order &
+$-$, $\approx\tfrac{1}{2}$GDP &
+$-$ &
+$-$ &
+$-$; $\gap{y}^{au}$ $-0.339\%$ @Q7 \\[3pt]
+CPI-direct Phillips slope &
+Flat &
+Flat &
+Cost-plus &
+Flat; wage channel carries slack ($\kappa_w = 351.7$, eff.\ $\approx 0.34$\,\%/q per 1\,pp) \\[3pt]
+Mining inv.\ rate-sensitivity &
+Inert &
+--- &
+Rate-insensitive &
+\textbf{Rejected} ($\sigma_{ibm}=0$, $t=-0.76$) \\[3pt]
+Mining decreasing returns &
+--- &
+--- &
+CES cap-share $<1$ &
+\textbf{PEER-A way}: $\kappa_{qk,m}=0.51$, $k_K=0.514$ ($t=18.6$) \\[3pt]
+Variable-rate mortgage &
+--- &
+Emphasised &
+Emphasised &
+\textbf{$\omega_{LH}=0.88$ cash-anchored}; endogenous DSR, leverage, turnover \\[3pt]
+Vacancies / labour buffer &
+--- &
+--- &
+$v^{*}$ + labour demand $=$ emp + net vacancies (no matching fn) &
+\textbf{PEER-A buffer-stock ported} (variant~2 default; recursive, bit-identical) \\[3pt]
+Commodity $\to$ domestic demand &
+Weak / muted &
+--- &
+I-O competitiveness &
+\textbf{Muted}: $\gap{y}^{au}$ $+0.203\%$ @Q36; household arc faint \\[3pt]
+Dutch-disease RER trend &
+--- &
+--- &
+I-O RER level &
+$\trend{s}=-0.107\,\overline{pcom}$; permanent, real-neutral \\[3pt]
+Foreign bloc &
+--- &
+--- &
+Trade-weighted &
+Single US bloc; China commodity prices \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Comparison is on signs, structure, and mechanism.
+AUSPAC IRF magnitudes are production-VAR (REGIME=0) from \texttt{CURRENT\_IRF\_PINS.txt}.
+RBA-DSGE refers to \citet{mckibbin2015dsge}; MARTIN to \citet{cusbert2018martin};
+PEER-A to \citet{peerA2020}.  PEER-B is not shown separately; see \citet{peerB2024}.
+Published IRF magnitudes for MARTIN and RBA-DSGE at a common shock size are not available,
+so no direct numerical comparison is made.
+\end{table}

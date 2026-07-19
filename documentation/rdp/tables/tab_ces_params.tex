@@ -1,0 +1,74 @@
+% tab_ces_params.tex
+% Non-mining CES substitution elasticity by deflator and factor-demand parameters.
+% Numbers from paper_sections/04-potential-supply.md Tables 4.3-4.4 and au_pac.mod.
+% \input from sections/S04_supply.tex
+
+\begin{table}[t]
+\caption{Non-mining-market CES, factor-demand and investment parameters.}
+\label{tab:ces_params}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=1.4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{L{3.2cm} L{1.6cm} S[table-format=1.4] L{3.5cm} L{3.5cm}}
+\toprule
+Parameter & Symbol & {Value} & Status & Source \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. CES technology}} \\
+\addlinespace[2pt]
+CES substitution elasticity & $\sigma_\secnm$ & 0.5366 &
+  Estimated ($t=12.88$, $R^2=0.61$, DFD) &
+  \texttt{results\_ces\_nm\_deflator\_retest.txt} \\
+CES capital share & $\alpha_\secnm$ & 0.35 &
+  Calibrated (I-O prior) &
+  \texttt{au\_pac.mod} \\
+ULC pass-through & $\gamma^{\secnm}_{ULC}$ & 0.3488 &
+  Derived $(=(1-\alpha_\secnm)\sigma_\secnm)$ &
+  \texttt{au\_pac.mod} \\
+UCK pass-through & $\gamma^{\secnm}_{UCK}$ & 0.1878 &
+  Derived $(=\alpha_\secnm\sigma_\secnm)$ &
+  \texttt{au\_pac.mod} \\
+Export-capacity leg & $\kappa_{xq}$ & 0.1125 &
+  Calibrated &
+  \texttt{au\_pac.mod} \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Capital accumulation and user cost}} \\
+\addlinespace[2pt]
+Tobin-Q accelerator speed & $\lambda_{kacc}$ & 0.05 &
+  Calibrated ($\approx$5-yr half-life) &
+  \texttt{au\_pac.mod} \\
+Non-mining depreciation & $\delta_k$ & 0.0134 &
+  Calibrated (PIM) &
+  \texttt{au\_pac.mod} \\
+Dutch-disease RER elasticity & $\theta_{rer,com}$ & 0.107 &
+  Estimated (cointegrating $\ln\text{TWI}{\sim}\ln P^{com}$) &
+  \texttt{estimate\_rer\_commodity.m} \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel C. Business investment PAC (wp1044 Option~1 calibration)}} \\
+\addlinespace[2pt]
+Investment ECM speed & $b^0_{ib}$ & 0.096 &
+  Calibrated (AU OLS not reversion-feasible) &
+  \texttt{results\_business\_inv\_nm.txt} \\
+Growth persistence, lag~1 & $b^1_{ib}$ & 0.33 &
+  Calibrated (wp1044) &
+  \texttt{au\_pac.mod} \\
+Growth persistence, lag~2 & $b^2_{ib}$ & 0.11 &
+  Calibrated (wp1044) &
+  \texttt{au\_pac.mod} \\
+Output-gap accelerator & $b^3_{ib}$ & 0.69 &
+  Calibrated (AU $t=-0.57$, insig) &
+  \texttt{results\_business\_inv\_nm.txt} \\
+User-cost-gap loading & $a^{rKB}_{uc}$ & 60.0 &
+  Calibrated &
+  \texttt{au\_pac.mod} \\
+\bottomrule
+\end{tabular}}%
+\medskip\par
+\noindent\textit{Note:} $\sigma_\secnm = 0.5366$ is estimated on the Domestic Final Demand (DFD)
+deflator; re-estimation on the GDP implicit price deflator yields $\sigma_\secnm = 0.118$, a
+deflator artefact that fails the gate $[0.4, 0.6]$ and is rejected.
+The NAIRU additive potential shifter $\kappa_{unm}$ is retired; the NAIRU now enters effective
+labour supply through the employment-rate factor $\Delta\ln(1-u^*)$.
+Business investment PAC parameters are imported from \citet{dubois2026frbdf} (wp1044 Option~1)
+because AU iterative OLS yields level coefficients that are not reversion-feasible.
+\end{table}

@@ -1,0 +1,35 @@
+% tab_gva_partition.tex
+% Five-way GVA potential-output partition.
+% Numbers from au_pac.mod (lines 1389-1392, 1489) and paper_sections/04-potential-supply.md Table 4.1.
+% \input from sections/S04_supply.tex
+
+\begin{table}[t]
+\caption{Five-way gross-value-added partition
+         ($\textstyle\sum w^{QN}_j = 1$, calibrated VA shares).}
+\label{tab:gva_partition}
+\small
+\begin{tabular}{L{3.5cm} S[table-format=1.4] l L{5.5cm}}
+\toprule
+Sector & {Weight $w^{QN}_j$} & Symbol & Treatment \\
+\midrule
+Mining & 0.1180 & $w^{QN}_\secm$ &
+  Thin supply chain; capacity ratchet; forward-PAC capex \\
+Non-mining market (ex-ag) & 0.5830 & $w^{QN}_\secnm$ &
+  Full CES + factor FOC + PAC core (FR-BDF engine) \\
+Non-market public & 0.1849 & $w^{QN}_\secnmk$ &
+  Demand-determined HUC; cost-anchored supply norm \\
+Ownership of dwellings & 0.0928 & $w^{QN}_\secdw$ &
+  Production-of-Rent ratchet ($\kappa_{qh}=0.95$) \\
+Agriculture & 0.0213 & $w^{QN}_\secag$ &
+  PEER-A GAG; acyclical weather gap \\
+\midrule
+\textit{Sum} & 1.0000 & & By construction \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Shares calibrated from ABS~5206 chain-volume industry GVA
+cross-checked against ABS~5209.0 input-output tables.
+The non-mining-market share is stated ex-agriculture: the agriculture slice
+($w^{QN}_\secag = 0.0213$, input-output nominal cross-check 0.0217) was carved from
+the earlier composite 0.6043.
+\end{table}

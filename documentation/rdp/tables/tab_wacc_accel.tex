@@ -1,0 +1,38 @@
+%% tab_wacc_accel.tex — WACC composition and NFC leverage-accelerator estimates (Section 10)
+%% Sources: paper_sections/15-financial-markets.md Tables 15.2--15.3
+\begin{table}[htbp]
+\caption{WACC Composition and NFC Leverage-Accelerator Estimates}
+\label{tab:wacc_accel}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l L{3.5cm} S[table-format=1.4] S[table-format=2.1] S[table-format=3.0] l L{3.5cm}}
+\toprule
+Component / Parameter & Description & {Value} & {$t$} & {$N$} & $R^2$ & Status \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A\quad WACC composition \eqref{eq:wacc_comp}}} \\[2pt]
+$w_{COE}$       & Cost-of-equity weight               & 0.50  & {---} & {---} & ---  & FR-BDF import (ABS 5232 compatible) \\
+$w_{LB}$        & Bank-loan weight                    & 0.30  & {---} & {---} & ---  & FR-BDF import \\
+$w_{BBB}$       & BBB-bond weight                     & 0.20  & {---} & {---} & ---  & FR-BDF import \\
+$\omega_{lb}$   & Bank-loan cash-rate share           & 0.5188& {---} & {---} & ---  & Est.\,+\,adj.\ (regression 0.4702) \\
+$\omega_{coe}$  & COE cash-rate share                 & 0.15  & {---} & {---} & ---  & Calibrated (long-duration) \\
+$\omega_{bbb}$  & BBB cash-rate share                 & 0.10  & {---} & {---} & ---  & Calibrated (long-duration) \\
+$s^{LB}_{ss}$   & Bank-loan steady-state spread (\%/q)& 0.25  & {---} & {---} & ---  & Estimated (sample mean) \\
+$s^{BBB}_{ss}$  & BBB steady-state spread (\%/q)      & 0.05  & {---} & {---} & ---  & Estimated (sample mean) \\
+$\rho_{LB}$     & Bank-loan spread persistence        & 0.7997&11.4 &  79 & 0.63 & Estimated (RBA F3) \\
+$\rho_{BBB}$    & BBB spread persistence              & 0.7611&10.2 &  79 & 0.58 & Estimated (RBA F3) \\
+$\rho_{COE}$    & Equity-spread persistence           & 0.92  & {---} & {---} & ---  & Calibrated (no AU ERP series) \\[6pt]
+\multicolumn{7}{l}{\textit{Panel B\quad NFC leverage accelerator \eqref{eq:lev_gap}--\eqref{eq:spread_bbb}}} \\[2pt]
+$\rho_{lev}$       & Leverage-gap persistence         & 0.9340& 30.8& 105 & 0.91 & Estimated \\
+$\alpha_{lev,y}$   & Output-gap loading into leverage & 0.4971&  2.8& 105 &      & Estimated \\
+$\kappa^{LB}_{lev}$& Bank-spread leverage loading     & 0.0115&  3.2&  57 & 0.70 & Estimated \\
+$\kappa^{BBB}_{lev}$& BBB-spread leverage loading    & 0.0191&  3.0&  57 & 0.63 & Estimated \\
+\bottomrule
+\end{tabular}
+
+\noindent\small\textit{Note:} The output-gap accelerator loadings
+$\kappa_{spread,LB} = -0.05$ and $\kappa_{spread,BBB} = -0.03$ are deprecated-inert:
+AU corporate spreads are acyclical on the domestic output gap (regression delivers
+$+0.07$, $t \approx 1.7$ for the A-rated spread), motivating the re-specification on
+leverage.  Sources: \texttt{results\_corp\_rate\_anchor.txt},
+\texttt{results\_nfc\_leverage.txt}.
+\end{table}

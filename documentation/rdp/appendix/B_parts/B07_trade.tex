@@ -1,0 +1,434 @@
+% ============================================================
+% Appendix B — TRADE
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.TR.1)--(B.TR.33); behavioural equations carry
+% a residual term; identities and trend accumulators do not.
+% ============================================================
+
+\subsection*{TRADE}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_x\_level}: Export volume log-level accumulator (PAC state variable).%
+}
+\begin{equation}\tag{B.TR.1}\label{eq:B:ln_x_level}
+  \ln X^{\mathrm{level}}_{t}
+  \;=\;
+  \ln X^{\mathrm{level}}_{t-1} + \Delta\ln x_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_wdr}: World demand trend growth; exogenous random-walk drift driving
+  the long-run export equilibrium.%
+}
+\begin{equation}\tag{B.TR.2}\label{eq:B:dln_wdr}
+  \Delta\ln wdr_{t}
+  \;=\;
+  g_{\mathrm{world}} + \varepsilon_{wdr,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_wdr}: World demand log-level; running integral of world demand growth
+  used as the external anchor for the export equilibrium.%
+}
+\begin{equation}\tag{B.TR.3}\label{eq:B:ln_wdr}
+  \ln wdr_{t}
+  \;=\;
+  \ln wdr_{t-1} + \Delta\ln wdr_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_x\_eq}: Export equilibrium level; determined by world demand, the
+  agriculture potential-output contribution, and the real exchange rate gap.%
+}
+\begin{equation}\tag{B.TR.4}\label{eq:B:ln_x_eq}
+  \ln x^{\mathrm{eq}}_{t}
+  \;=\;
+  \beta_{x}\,\ln wdr_{t}
+  + w_{x,ag}\,\ln QN_{ag,t}
+  + \gamma_{x}\,s^{\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{x\_gap}: Export gap; log-deviation of the export level from its
+  equilibrium, which feeds the error-correction term in the dynamic export equation.%
+}
+\begin{equation}\tag{B.TR.5}\label{eq:B:x_gap}
+  x^{\mathrm{gap}}_{t}
+  \;=\;
+  \ln X^{\mathrm{level}}_{t} - \ln x^{\mathrm{eq}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x}: Export volume growth equation; error-correction to equilibrium
+  augmented by world demand growth, the real exchange rate gap, and commodity
+  price changes.%
+}
+\begin{equation}\tag{B.TR.6}\label{eq:B:dln_x}
+  \Delta\ln x_{t}
+  \;=\;
+  b_{0}^{x}\,x^{\mathrm{gap}}_{t-1}
+  + b_{1}^{x}\,\Delta\ln wdr_{t}
+  + b_{2}^{x}\,s^{\mathrm{gap}}_{t-1}
+  + b_{3}^{x}\,\Delta\ln pcom_{t}
+  + \varepsilon_{x,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_res}: Resource export volume growth; sub-equation with its own
+  error-correction to the export gap and world demand elasticity.%
+}
+\begin{equation}\tag{B.TR.7}\label{eq:B:dln_x_res}
+  \Delta\ln x^{\mathrm{res}}_{t}
+  \;=\;
+  b_{x,\mathrm{res}}\,x^{\mathrm{gap}}_{t-1}
+  + \eta_{xm}\,\Delta\ln wdr_{t}
+  + \varepsilon_{x,\mathrm{res},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_nonres}: Non-resource export volume growth; residual after netting
+  out the resource component from total export growth.%
+}
+\begin{equation}\tag{B.TR.8}\label{eq:B:dln_x_nonres}
+  \Delta\ln x^{\mathrm{nonres}}_{t}
+  \;=\;
+  \Delta\ln x_{t} - w_{x,\mathrm{res}}\,\Delta\ln x^{\mathrm{res}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{iad}: Total import absorption decomposition; sum of non-energy and energy
+  import absorption demand indices.%
+}
+\begin{equation}\tag{B.TR.9}\label{eq:B:iad}
+  iad_{t}
+  \;=\;
+  iad^{ne}_{t} + iad^{e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{iad\_ne}: Non-energy import absorption index; expenditure-weighted sum of
+  domestic demand components driving non-energy import demand.%
+}
+\begin{equation}\tag{B.TR.10}\label{eq:B:iad_ne}
+  iad^{ne}_{t}
+  \;=\;
+  w_{iad,ne,c}\,\Delta\ln c_{t}
+  + w_{iad,ne,ib}\,\Delta\ln ib_{t}
+  + \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{iad\_e}: Energy import absorption index; expenditure-weighted sum of
+  domestic demand components driving energy import demand.%
+}
+\begin{equation}\tag{B.TR.11}\label{eq:B:iad_e}
+  iad^{e}_{t}
+  \;=\;
+  w_{iad,e,c}\,\Delta\ln c_{t}
+  + w_{iad,e,ib}\,\Delta\ln ib_{t}
+  + \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_m\_ne\_level}: Non-energy import volume log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.12}\label{eq:B:ln_m_ne_level}
+  \ln m^{ne,\mathrm{level}}_{t}
+  \;=\;
+  \ln m^{ne,\mathrm{level}}_{t-1} + \Delta\ln m^{ne}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_d\_iad\_ne}: Non-energy import demand index log-level; auxiliary state
+  tracking the cumulated non-energy absorption signal.%
+}
+\begin{equation}\tag{B.TR.13}\label{eq:B:ln_d_iad_ne}
+  \ln d^{iad,ne}_{t}
+  \;=\;
+  \ln d^{iad,ne}_{t-1} + iad^{ne}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_m\_ne\_eq}: Non-energy import equilibrium level; driven by absorption,
+  the real exchange rate gap, and the relative import price change.%
+}
+\begin{equation}\tag{B.TR.14}\label{eq:B:ln_m_ne_eq}
+  \ln m^{ne,\mathrm{eq}}_{t}
+  \;=\;
+  \beta_{m,ne}\,iad^{ne}_{t}
+  + \gamma_{m,ne}\,s^{\mathrm{gap}}_{t}
+  + \gamma_{m,pne}\,\Delta\ln p^{M,ne}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{m\_ne\_gap}: Non-energy import gap; log-deviation of the non-energy import
+  level from its equilibrium, entering the error-correction dynamic equation.%
+}
+\begin{equation}\tag{B.TR.15}\label{eq:B:m_ne_gap}
+  m^{ne,\mathrm{gap}}_{t}
+  \;=\;
+  \ln m^{ne,\mathrm{level}}_{t} - \ln m^{ne,\mathrm{eq}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_m\_ne}: Non-energy import volume growth; error-correction to
+  equilibrium with a short-run absorption elasticity.%
+}
+\begin{equation}\tag{B.TR.16}\label{eq:B:dln_m_ne}
+  \Delta\ln m^{ne}_{t}
+  \;=\;
+  b_{0}^{m,ne}\,m^{ne,\mathrm{gap}}_{t-1}
+  + b_{1}^{m,ne}\,iad^{ne}_{t}
+  + \varepsilon_{m,ne,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_m\_e\_level}: Energy import volume log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.17}\label{eq:B:ln_m_e_level}
+  \ln m^{e,\mathrm{level}}_{t}
+  \;=\;
+  \ln m^{e,\mathrm{level}}_{t-1} + \Delta\ln m^{e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_d\_iad\_e}: Energy import demand index log-level; auxiliary state
+  tracking the cumulated energy absorption signal.%
+}
+\begin{equation}\tag{B.TR.18}\label{eq:B:ln_d_iad_e}
+  \ln d^{iad,e}_{t}
+  \;=\;
+  \ln d^{iad,e}_{t-1} + iad^{e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_m\_e\_eq}: Energy import equilibrium level; driven by energy absorption,
+  the real exchange rate gap, and the fuel import price change.%
+}
+\begin{equation}\tag{B.TR.19}\label{eq:B:ln_m_e_eq}
+  \ln m^{e,\mathrm{eq}}_{t}
+  \;=\;
+  \beta_{m,e}\,iad^{e}_{t}
+  + \gamma_{m,e}\,s^{\mathrm{gap}}_{t}
+  + \gamma_{m,pe}\,\Delta\ln p^{M,e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{m\_e\_gap}: Energy import gap; log-deviation of the energy import level
+  from its equilibrium.%
+}
+\begin{equation}\tag{B.TR.20}\label{eq:B:m_e_gap}
+  m^{e,\mathrm{gap}}_{t}
+  \;=\;
+  \ln m^{e,\mathrm{level}}_{t} - \ln m^{e,\mathrm{eq}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_m\_e}: Energy import volume growth; error-correction to equilibrium
+  with a short-run energy absorption elasticity.%
+}
+\begin{equation}\tag{B.TR.21}\label{eq:B:dln_m_e}
+  \Delta\ln m^{e}_{t}
+  \;=\;
+  b_{0}^{m,e}\,m^{e,\mathrm{gap}}_{t-1}
+  + b_{1}^{m,e}\,iad^{e}_{t}
+  + \varepsilon_{m,e,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_m}: Total import volume growth; expenditure-share-weighted aggregate
+  of non-energy and energy import growth.%
+}
+\begin{equation}\tag{B.TR.22}\label{eq:B:dln_m}
+  \Delta\ln m_{t}
+  \;=\;
+  w_{m,ne}\,\Delta\ln m^{ne}_{t}
+  + w_{m,e}\,\Delta\ln m^{e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_m\_level}: Total import volume log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.23}\label{eq:B:ln_m_level}
+  \ln m^{\mathrm{level}}_{t}
+  \;=\;
+  \ln m^{\mathrm{level}}_{t-1} + \Delta\ln m_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_M\_ne\_star\_level}: Non-energy import price equilibrium level; law of
+  one price in AUD combining the nominal exchange rate and the foreign non-energy
+  import price.%
+}
+\begin{equation}\tag{B.TR.24}\label{eq:B:p_M_ne_star_level}
+  p^{M,ne,*,\mathrm{level}}_{t}
+  \;=\;
+  \beta_{0,pm} + \ln e^{\mathrm{level}}_{t} + p^{M,ne,\mathrm{world}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_m\_ne}: Non-energy import price inflation; partial adjustment toward
+  the law-of-one-price equilibrium with a short-run exchange rate pass-through leg.%
+}
+\begin{multline}\tag{B.TR.25}\label{eq:B:pi_m_ne}
+  \pi^{m,ne}_{t}
+  \;=\;
+  \rho_{pm,ne}\,\pi^{m,ne}_{t-1}
+  + \alpha_{pm,ne}\,\pi^{\mathrm{world},ne}_{t}
+  + b_{sr,pm}\,\Delta\ln e_{t}\\
+  - b_{ECM,pm,ne}\!\left(p^{M,ne,\mathrm{level}}_{t-1} - p^{M,ne,*,\mathrm{level}}_{t-1}\right)
+  + \varepsilon_{pm,ne,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_M\_e\_star\_level}: Energy import price equilibrium level; law of one
+  price combining the nominal exchange rate and the USD fuel price.%
+}
+\begin{equation}\tag{B.TR.26}\label{eq:B:p_M_e_star_level}
+  p^{M,e,*,\mathrm{level}}_{t}
+  \;=\;
+  \beta_{0,pm,e} + \ln e^{\mathrm{level}}_{t} + p^{\mathrm{fuel},*,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_M\_e\_level}: Energy import price log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.27}\label{eq:B:p_M_e_level}
+  p^{M,e,\mathrm{level}}_{t}
+  \;=\;
+  p^{M,e,\mathrm{level}}_{t-1} + \pi^{m,e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_m\_e}: Energy import price inflation; partial adjustment toward the
+  fuel-price equilibrium with a short-run exchange rate pass-through leg.%
+}
+\begin{equation}\tag{B.TR.28}\label{eq:B:pi_m_e}
+  \pi^{m,e}_{t}
+  \;=\;
+  \rho_{pm,e}\,\pi^{m,e}_{t-1}
+  + \alpha_{pm,e}\,\Delta\ln p^{\mathrm{fuel},*}_{t}
+  + b_{sr,pm,e}\,\Delta\ln e_{t}
+  - b_{ECM,pm,e}\!\left(p^{M,e,\mathrm{level}}_{t-1} - p^{M,e,*,\mathrm{level}}_{t-1}\right)
+  + \varepsilon_{pm,e,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_m}: Total import price inflation; expenditure-share-weighted aggregate
+  of non-energy and energy import price inflation.%
+}
+\begin{equation}\tag{B.TR.29}\label{eq:B:pi_m}
+  \pi^{m}_{t}
+  \;=\;
+  w_{m,ne}\,\pi^{m,ne}_{t}
+  + w_{m,e}\,\pi^{m,e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_M\_ne\_level}: Non-energy import price log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.30}\label{eq:B:p_M_ne_level}
+  p^{M,ne,\mathrm{level}}_{t}
+  \;=\;
+  p^{M,ne,\mathrm{level}}_{t-1} + \pi^{m,ne}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_X\_star\_level}: Export price equilibrium level; weighted combination of
+  the domestic non-mining VA price and the commodity price level.%
+}
+\begin{equation}\tag{B.TR.31}\label{eq:B:p_X_star_level}
+  p^{X,*,\mathrm{level}}_{t}
+  \;=\;
+  w_{px,va}\,pQ^{\mathrm{level}}_{nm,t}
+  + (1-w_{px,va})\,p^{com,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_X\_level}: Export price log-level accumulator.%
+}
+\begin{equation}\tag{B.TR.32}\label{eq:B:p_X_level}
+  p^{X,\mathrm{level}}_{t}
+  \;=\;
+  p^{X,\mathrm{level}}_{t-1} + \pi^{x}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_x}: Export price inflation; partial adjustment toward the export price
+  equilibrium with short-run world inflation and exchange rate pass-through legs.%
+}
+\begin{equation}\tag{B.TR.33}\label{eq:B:pi_x}
+  \pi^{x}_{t}
+  \;=\;
+  \rho_{px}\,\pi^{x}_{t-1}
+  + \alpha_{px}\,\pi^{\mathrm{world}}_{t}
+  + b_{sr,px}\,\Delta\ln e_{t}
+  - b_{ECM,px}\!\left(p^{X,\mathrm{level}}_{t-1} - p^{X,*,\mathrm{level}}_{t-1}\right)
+  + \varepsilon_{px,t}
+\end{equation}

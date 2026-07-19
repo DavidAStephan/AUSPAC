@@ -1,0 +1,53 @@
+% tab_satellite_params.tex
+% Dwellings, agriculture and non-market sector parameters.
+% Numbers from paper_sections/04-potential-supply.md Table 4.6 and au_pac.mod.
+% \input from sections/S04_supply.tex
+
+\begin{table}[t]
+\caption{Dwellings, agriculture and non-market sector parameters.}
+\label{tab:satellite_params}
+\small
+\sisetup{table-format=1.4}
+\begin{tabular}{L{4.8cm} l S L{4.2cm}}
+\toprule
+Parameter & Symbol & {Value} & Status \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel A. Ownership of dwellings}} \\
+\addlinespace[2pt]
+Dwellings VA elasticity to capital & $\kappa_{qh}$ & 0.95 &
+  Calibrated (validates PEER-A $\approx 1$) \\
+Dwelling-gap AR & $\rho_{dw}$ & 0.945 &
+  Estimated (slow) \\
+Dwelling-gap $\leftarrow$ house price & $\psi_{dw}$ & 0.0 &
+  Calibrated (breaks near-unit-root chain) \\
+\addlinespace[4pt]
+\multicolumn{4}{l}{\textit{Panel B. Agriculture}} \\
+\addlinespace[2pt]
+Farm GVA weight & $w^{QN}_\secag$ & 0.0213 &
+  Calibrated (ABS~5206; I-O 0.0217) \\
+Farm weather-gap AR & $\rho_{ag}$ & 0.6766 &
+  Estimated ($t=11.0$, $R^2=0.46$) \\
+Farm employment share & $\mathit{share}^n_{ag}$ & 0.026 &
+  Calibrated (ABS Labour Account) \\
+Farm Leontief loading & $n_{q,ag}$ & 0.25 &
+  Calibrated (yield, not headcount) \\
+\addlinespace[4pt]
+\multicolumn{4}{l}{\textit{Panel C. Demand-determined non-market sector}} \\
+\addlinespace[2pt]
+Public-capital output elasticity & $\kappa_{qk,g}$ & 0.1079 &
+  Imposed (cost share CFC/(COE+CFC)) \\
+Demand-to-norm EC speed & $\theta_{dem,nmk}$ & 0.05 &
+  Calibrated ($=$ market $\theta_{dem}$) \\
+Govt own-production loading & $\theta_{g,nmk}$ & 0.6292 &
+  Derived ($= w_{nm,g}w_{gc}/w^{QN}_\secnmk$) \\
+Govt-to-non-market routing share & $w_{nm,g}$ & 0.5817 &
+  Calibrated (I-O VA content of $G$) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Sources: \texttt{results\_farm\_gap.txt}, \texttt{au\_pac.mod}.
+Agriculture is carved from the non-mining-market slice; the non-farm pivot
+$\hat{y}^{nonfarm}_t = \hat{y}^{au}_t - w^{QN}_\secag\,\hat{y}^{ag,gap}_t$
+is what the employment trend and non-mining potential read, so that a weather
+spike does not contaminate the labour trend or the monetary impulse response.
+\end{table}

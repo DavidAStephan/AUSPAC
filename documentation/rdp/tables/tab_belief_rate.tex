@@ -1,0 +1,42 @@
+%% tab_belief_rate.tex — Belief-rate (companion-VAR) and term-structure parameters (Section 10)
+%% Sources: paper_sections/13-monetary-policy.md Tables 13.2--13.4;
+%%          paper_sections/15-financial-markets.md Tables 15.1--15.2
+\begin{table}[htbp]
+\caption{Term Structure, Belief Rate, and Bank-Rate Parameters}
+\label{tab:term_structure}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l L{3.8cm} S[table-format=1.4] L{3.8cm} L{3.2cm}}
+\toprule
+Parameter & Description & {Value} & Status & Source \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A\quad Belief rate (Fix-C, companion VAR)}} \\[2pt]
+$a_{1,i}$              & Belief-rate AR(1) persistence (monotone) & 0.85   & Calibrated (peer-consistent) & Fix-C spec \\
+$a_{2,i}$              & Belief AR(2) reversal (switched off)     & 0.00   & Calibrated-off (kills long rate) & Fix-C spec \\
+$\alpha_i^{bel}$       & Belief inflation-gap loading             & 0.0441 & Estimated (ESAT-BVAR)        & ESAT-BVAR \\
+$\beta_u^{bel}$        & Belief unemployment-gap response (contemp.) & 9.90 & Imposed/estimated (LR-matched) & ESAT-BVAR \\[6pt]
+\multicolumn{5}{l}{\textit{Panel B\quad Ten-year yield and term premium \eqref{eq:pv_i}--\eqref{eq:term_premium}}} \\[2pt]
+$\kappa_{10}$          & Long-rate PV discount ($\approx$10-yr duration) & 0.97 & Calibrated                   & --- \\
+$\rho_{tp}$            & Term-premium AR(1) persistence          & 0.8807 & Estimated ($t=20.6$, $R^2=0.77$, $N=131$) & \texttt{results\_term\_premium.txt} \\
+$tp_{ss}$              & Term-premium steady state (\%/q)        & 0.30   & Calibrated (implied 0.18\,\%/q) & \texttt{results\_term\_premium.txt} \\
+$\beta_1^{tp}$         & TP loading on lagged output gap         & 1.0    & Calibrated                   & spec \\
+$\beta_2^{tp}$         & US$\to$AU term-premium pass-through     & 0.30   & Adopted (no clean AU latent TP series) & \texttt{results\_term\_premium.txt} \\
+$\rho_{ustp}$          & US TP-gap AR(1)                         & 0.90   & Calibrated (ACM 10Y literature) & \texttt{results\_term\_premium.txt} \\[6pt]
+\multicolumn{5}{l}{\textit{Panel C\quad Household mortgage and deposit rates \eqref{eq:mortgage_rate}}} \\[2pt]
+$\rho_{LH}$            & Mortgage-rate smoothing                 & 0.7996 & Estimated ($t=20.65$, $R^2=0.949$, $N=127$) & \texttt{results\_mortgage\_anchor.txt} \\
+$\omega_{LH}$          & Cash-rate share of mortgage anchor      & 0.8829 & Estimated (cash $t=3.21$; 10Y $t=0.50$) & \texttt{results\_mortgage\_anchor.txt} \\
+$\mathit{spread}_{LH}$ & Mortgage spread over anchor (\%/q)     & 0.6851 & Estimated (sample-mean margin) & \texttt{results\_mortgage\_anchor.txt} \\
+$\rho_{dep}$           & Deposit-rate smoothing                  & 0.80   & Calibrated                   & spec \\
+$\omega_{dep}$         & Cash-rate share of deposit anchor       & 0.70   & Calibrated                   & spec \\
+$\mathit{spread}_{dep}$& Deposit margin below anchor (\%/q)     & -0.15  & Calibrated                   & spec \\
+\bottomrule
+\end{tabular}}%
+
+\begin{minipage}{\linewidth}
+\small\noindent\textit{Note:} The steady-state long yield is
+$i^{10Y}_{ss} = i_{ss} + tp_{ss} = 1.0491 + 0.30 = 1.349$\,\%/quarter
+($\approx 5.4$\,per\,cent annual).  The forward UIP discount factor is $\beta_{uip}=0.92$
+(Section~\ref{sec:fiscal_monetary}).
+\end{minipage}
+\end{table}

@@ -1,0 +1,340 @@
+%% B01_potential_and_supply.tex — Appendix B fragment: POTENTIAL AND SUPPLY block
+%% Source: documentation/rdp/_inventory/equations_db.md, block "POTENTIAL AND SUPPLY"
+%% Pattern: ECB-MC App E adapted per DESIGN.md §3/Appendix B spec.
+%%   - Behavioural equations end with a residual term \varepsilon_{...}
+%%   - Identities carry no residual term
+%%   - Symbolic parameters only; no numeric values
+%%   - One-line italic purpose note above each equation naming the code-level name in \texttt{}
+%% Equation count: 47
+%% This file is a standalone-compile-safe fragment (no preamble, no \begin{document}).
+
+\subsection*{POTENTIAL AND SUPPLY}
+
+% ---------------------------------------------------------------------------
+% Sector-level potential output growth
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_y\_star\_nm}: Non-mining market potential output growth.}
+\begin{equation}
+  \Delta\ln y^{*}_{nm,t} = g_y + \Delta\ln\lambda^{N}_{LR,t} + \varepsilon_{y^{*},nm}
+  \label{eq:B:dln_y_star_nm}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star\_m}: Mining potential output growth.}
+\begin{equation}
+  \Delta\ln y^{*}_{m,t} = g_y + \varepsilon_{y^{*},m}
+  \label{eq:B:dln_y_star_m}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star\_nmk}: Non-market potential output growth.}
+\begin{equation}
+  \Delta\ln y^{*}_{nmk,t} = g_y + \varepsilon_{y^{*},nmk}
+  \label{eq:B:dln_y_star_nmk}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star\_dw}: Dwellings potential output growth.}
+\begin{equation}
+  \Delta\ln y^{*}_{dw,t} = g_y + \varepsilon_{y^{*},dw}
+  \label{eq:B:dln_y_star_dw}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star\_dw\_rep}: Dwellings potential growth (reporting companion).}
+\begin{equation}
+  \Delta\ln y^{*}_{dw,rep,t} = \Delta\ln y^{*}_{dw,t}
+  \label{eq:B:dln_y_star_dw_rep}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star\_ag}: Agriculture potential output growth.}
+\begin{equation}
+  \Delta\ln y^{*}_{ag,t} = g_y + \varepsilon_{y^{*},ag}
+  \label{eq:B:dln_y_star_ag}
+\end{equation}
+
+\textit{\texttt{dln\_y\_star}: Aggregate potential output growth (weighted average across five sectors).}
+\begin{equation}
+  \Delta\ln y^{*}_{t} = \sum_{s} w_{QN,s}\,\Delta\ln y^{*}_{s,t}
+  \label{eq:B:dln_y_star}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Potential output levels
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_QN\_nm}: Non-mining market potential level (log).}
+\begin{equation}
+  \ln QN_{nm,t} = \ln QN_{nm,t-1} + \Delta\ln y^{*}_{nm,t}
+  \label{eq:B:ln_QN_nm}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_m}: Mining potential level (log).}
+\begin{equation}
+  \ln QN_{m,t} = \ln QN_{m,t-1} + \Delta\ln y^{*}_{m,t}
+  \label{eq:B:ln_QN_m}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_nmk}: Non-market potential level (log).}
+\begin{equation}
+  \ln QN_{nmk,t} = \ln QN_{nmk,t-1} + \Delta\ln y^{*}_{nmk,t}
+  \label{eq:B:ln_QN_nmk}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_dw}: Dwellings potential level (log).}
+\begin{equation}
+  \ln QN_{dw,t} = \ln QN_{dw,t-1} + \Delta\ln y^{*}_{dw,t}
+  \label{eq:B:ln_QN_dw}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_ag}: Agriculture potential level (log).}
+\begin{equation}
+  \ln QN_{ag,t} = \ln QN_{ag,t-1} + \Delta\ln y^{*}_{ag,t}
+  \label{eq:B:ln_QN_ag}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_g\_target}: Government spending potential growth target.}
+\begin{equation}
+  \ln QN^{g}_{target,t} = \ln QN^{g}_{target,t-1} + g_g
+  \label{eq:B:ln_QN_g_target}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_recon}: Aggregate potential reconstruction identity.}
+\begin{equation}
+  \ln QN_{recon,t} = \sum_{s} w_{QN,s}\,\ln QN_{s,t}
+  \label{eq:B:ln_QN_recon}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Capital stock dynamics
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_k\_nm}: Non-mining capital stock growth (perpetual inventory method).}
+\begin{equation}
+  \Delta\ln k_{nm,t} = \Delta\ln y^{*}_{nm,t} + \varepsilon_{k,nm}
+  \label{eq:B:dln_k_nm}
+\end{equation}
+
+\textit{\texttt{ln\_K\_nm}: Non-mining capital log-level.}
+\begin{equation}
+  \ln K_{nm,t} = \ln K_{nm,t-1} + \Delta\ln k_{nm,t}
+  \label{eq:B:ln_K_nm}
+\end{equation}
+
+\textit{\texttt{dln\_k\_dw}: Dwellings capital growth (perpetual inventory method).}
+\begin{equation}
+  \Delta\ln k_{dw,t} = \Delta\ln y^{*}_{dw,t}
+  \label{eq:B:dln_k_dw}
+\end{equation}
+
+\textit{\texttt{ln\_K\_dw}: Dwellings capital log-level.}
+\begin{equation}
+  \ln K_{dw,t} = \ln K_{dw,t-1} + \Delta\ln k_{dw,t}
+  \label{eq:B:ln_K_dw}
+\end{equation}
+
+\textit{\texttt{ln\_K}: Aggregate capital log-level identity.}
+\begin{equation}
+  \ln K_{t} = \sum_{s} w_{s}\,\ln K_{s,t}
+  \label{eq:B:ln_K}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Productivity
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_prod}: Aggregate labour productivity growth.}
+\begin{equation}
+  \Delta\ln prod_{t} = \Delta\ln y^{*}_{t} - \Delta\ln n^{*}_{t}
+  \label{eq:B:dln_prod}
+\end{equation}
+
+\textit{\texttt{dln\_prod\_nf}: Non-farm productivity growth.}
+\begin{equation}
+  \Delta\ln prod_{nf,t} = \Delta\ln y^{*}_{nf,t} - \Delta\ln n^{*}_{nf,t}
+  \label{eq:B:dln_prod_nf}
+\end{equation}
+
+\textit{\texttt{dln\_ulc}: Unit labour cost growth.}
+\begin{equation}
+  \Delta\ln ulc_{t} = \pi^{w}_{t} - \Delta\ln prod_{t}
+  \label{eq:B:dln_ulc}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Labour-augmenting productivity
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_lambdaN\_LR}: Long-run labour-augmenting productivity growth (slow-moving AR).}
+\begin{equation}
+  \Delta\ln\lambda^{N}_{LR,t} = \rho_{\lambda}\,\Delta\ln\lambda^{N}_{LR,t-1} + \varepsilon_{\lambda,LR}
+  \label{eq:B:dln_lambdaN_LR}
+\end{equation}
+
+\textit{\texttt{ln\_lambdaN\_LR}: Labour productivity long-run level.}
+\begin{equation}
+  \ln\lambda^{N}_{LR,t} = \ln\lambda^{N}_{LR,t-1} + \Delta\ln\lambda^{N}_{LR,t}
+  \label{eq:B:ln_lambdaN_LR}
+\end{equation}
+
+\textit{\texttt{ln\_lambdaN}: Labour-augmenting productivity operational alias.}
+\begin{equation}
+  \ln\lambda^{N}_{t} = \ln\lambda^{N}_{LR,t}
+  \label{eq:B:ln_lambdaN}
+\end{equation}
+
+\textit{\texttt{dln\_lambdaN}: Labour-augmenting productivity growth alias.}
+\begin{equation}
+  \Delta\ln\lambda^{N}_{t} = \Delta\ln\lambda^{N}_{LR,t}
+  \label{eq:B:dln_lambdaN}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Sector utilisation gaps (behavioural)
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{hd\_gap}: Housing demand gap (demographic and affordability drivers).}
+\begin{equation}
+  hd^{gap}_{t} = \rho_{hd}\,hd^{gap}_{t-1}
+    + \alpha_{hd,q}\,\hat{y}_{AU,t-1}
+    + \alpha_{hd,ph}\,ph^{gap}_{t-1}
+    + \varepsilon_{hd}
+  \label{eq:B:hd_gap}
+\end{equation}
+
+\textit{\texttt{yhat\_dw\_gap}: Dwellings utilisation gap (driven by housing demand).}
+\begin{equation}
+  \hat{y}^{dw,gap}_{t} = \alpha_{dw,hd}\,hd^{gap}_{t} + \varepsilon_{q,dw}
+  \label{eq:B:yhat_dw_gap}
+\end{equation}
+
+\textit{\texttt{yhat\_ag\_gap}: Agriculture utilisation gap (weather-driven AR).}
+\begin{equation}
+  \hat{y}^{ag,gap}_{t} = \rho_{ag}\,\hat{y}^{ag,gap}_{t-1} + \varepsilon_{ag}
+  \label{eq:B:yhat_ag_gap}
+\end{equation}
+
+\textit{\texttt{yhat\_nmk\_gap}: Non-market output gap (demand-determined public sector).}
+\begin{equation}
+  \hat{y}^{nmk,gap}_{t} = \theta_{nmk}\,\hat{y}^{nmk,gap}_{t-1} + \cdots + \varepsilon_{nmk}
+  \label{eq:B:yhat_nmk_gap}
+\end{equation}
+
+\textit{\texttt{q\_m\_gap}: Mining utilisation gap (commodity price sensitive).}
+\begin{equation}
+  q^{m,gap}_{t} = \rho_{qm}\,q^{m,gap}_{t-1}
+    + \alpha_{qm,pcom}\,pcom^{gap}_{t-1}
+    + \varepsilon_{q,m}
+  \label{eq:B:q_m_gap}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Aggregate output gap identities
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{yhat\_au}: Aggregate output gap (weighted sum across five sectors).}
+\begin{equation}
+  \hat{y}_{AU,t} = \sum_{s} w_{QN,s}\,\hat{y}^{gap}_{s,t}
+  \label{eq:B:yhat_au}
+\end{equation}
+
+\textit{\texttt{yhat\_nm}: Non-mining market output gap.}
+\begin{equation}
+  \hat{y}_{nm,t} = \hat{y}^{nm,gap}_{t}
+  \label{eq:B:yhat_nm}
+\end{equation}
+
+\textit{\texttt{yhat\_nmk\_resid}: Non-market residual output gap.}
+\begin{equation}
+  \hat{y}^{nmk,resid}_{t} = \hat{y}^{nmk,gap}_{t} - \Delta\ln QN_{nmk,t}
+  \label{eq:B:yhat_nmk_resid}
+\end{equation}
+
+\textit{\texttt{yhat\_nm\_resid}: Non-mining residual output gap.}
+\begin{equation}
+  \hat{y}^{nm,resid}_{t} = \hat{y}^{nm,gap}_{t} - \Delta\ln QN_{nm,t}
+  \label{eq:B:yhat_nm_resid}
+\end{equation}
+
+\textit{\texttt{yhat\_E}: Expenditure-side output gap.}
+\begin{equation}
+  \hat{y}^{E}_{t} = \theta_{E}\,\hat{y}_{AU,t} + (1-\theta_{E})\,\hat{y}^{nm,gap}_{t}
+  \label{eq:B:yhat_E}
+\end{equation}
+
+\textit{\texttt{yhat\_div}: Supply--expenditure divergence output gap.}
+\begin{equation}
+  \hat{y}^{div}_{t} = \hat{y}^{E}_{t} - \hat{y}_{AU,t}
+  \label{eq:B:yhat_div}
+\end{equation}
+
+\textit{\texttt{yhat\_dom}: Domestic demand gap (expenditure-weighted).}
+\begin{equation}
+  \hat{y}^{dom}_{t} = w_{c}\,\hat{c}_{t}
+    + w_{ib}\,\hat{ib}_{t}
+    + w_{ih}\,\hat{ih}_{t}
+    + w_{gc}\,\hat{g}_{t}
+    + w_{gi}\,\hat{ig}_{t}
+  \label{eq:B:yhat_dom}
+\end{equation}
+
+\textit{\texttt{yhat\_nonfarm}: Non-farm output gap.}
+\begin{equation}
+  \hat{y}^{nonfarm}_{t} = \hat{y}_{AU,t} - w_{qn,ag}\,\hat{y}^{ag,gap}_{t}
+  \label{eq:B:yhat_nonfarm}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% De-drifted trend anchors
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_Leff\_cyc}: De-drifted effective labour (business investment FOC anchor).}
+\begin{equation}
+  \ln L^{eff,cyc}_{t} = \ln\lambda^{N}_{t} + \ln N^{*}_{t}
+  \label{eq:B:ln_Leff_cyc}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_nm\_cyc}: De-drifted non-mining potential (business investment ECM anchor).}
+\begin{equation}
+  \ln QN^{nm,cyc}_{t} = \ln QN_{nm,t} - \bar{\tau}^{nm}_{t}
+  \label{eq:B:ln_QN_nm_cyc}
+\end{equation}
+
+\textit{\texttt{pQ\_level\_nm\_cyc}: De-drifted non-mining VA price (PAC ECM anchor).}
+\begin{equation}
+  pQ^{level,nm,cyc}_{t} = pQ^{level}_{nm,t} - \bar{\tau}^{pQ}_{t}
+  \label{eq:B:pQ_level_nm_cyc}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_cyc}: De-drifted aggregate potential.}
+\begin{equation}
+  \ln QN^{cyc}_{t} = \ln QN_{t} - \bar{\tau}^{QN}_{t}
+  \label{eq:B:ln_QN_cyc}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_m\_cyc}: De-drifted mining potential.}
+\begin{equation}
+  \ln QN^{m,cyc}_{t} = \ln QN_{m,t} - \bar{\tau}^{QN,m}_{t}
+  \label{eq:B:ln_QN_m_cyc}
+\end{equation}
+
+\textit{\texttt{dy\_bar\_gap}: Trend potential-output growth gap (random walk).}
+\begin{equation}
+  \hat{\bar{g}}_{y,t} = \hat{\bar{g}}_{y,t-1} + \varepsilon_{\bar{g},y}
+  \label{eq:B:dy_bar_gap}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Inventories
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{iv\_stock}: Inventory stock (error-correction to equilibrium ratio); satellite demand component.}
+\begin{equation}
+  iv^{stock}_{t} = \lambda_{iv}\,iv^{stock}_{t-1}
+    + \psi_{iv}\,\hat{y}_{AU,t}
+    + \varepsilon_{iv}
+  \label{eq:B:iv_stock}
+\end{equation}
+
+\textit{\texttt{iv\_gap}: Inventory change (contribution to GDP expenditure).}
+\begin{equation}
+  iv^{gap}_{t} = iv^{stock}_{t} - iv^{stock}_{t-1}
+  \label{eq:B:iv_gap}
+\end{equation}

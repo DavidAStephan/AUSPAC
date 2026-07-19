@@ -1,0 +1,239 @@
+% ============================================================
+% Appendix B fragment: EXPECTATIONS AND BELIEFS
+% Source: documentation/rdp/_inventory/equations_db.md
+% Pattern: ECB-MC App E adapted per DESIGN.md §3/App B spec
+% Standalone-compile-safe: no \documentclass, no \begin{document}
+% ============================================================
+
+\subsection*{EXPECTATIONS AND BELIEFS}
+
+% ----- Belief-VAR companion states (B1--B11) ----- %
+
+\textit{\texttt{b\_yhat\_nm}: Non-mining output gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\hat{y},nm}_{t} = \rho_{b,1}\,b^{\hat{y},nm}_{t-1}
+    + \boldsymbol{\phi}_{b,1}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,nm}
+\end{equation}
+
+\textit{\texttt{b\_q\_m\_gap}: Mining utilisation gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{q,m}_{t} = \rho_{b,2}\,b^{q,m}_{t-1}
+    + \boldsymbol{\phi}_{b,2}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,qm}
+\end{equation}
+
+\textit{\texttt{b\_g\_gap}: Government consumption gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\hat{g}}_{t} = \rho_{b,3}\,b^{\hat{g}}_{t-1}
+    + \boldsymbol{\phi}_{b,3}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,g}
+\end{equation}
+
+\textit{\texttt{b\_s\_gap}: Real exchange rate gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{s,gap}_{t} = \rho_{b,4}\,b^{s,gap}_{t-1}
+    + \boldsymbol{\phi}_{b,4}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,s}
+\end{equation}
+
+\textit{\texttt{b\_i\_gap}: Policy rate gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{i,gap}_{t} = \rho_{b,5}\,b^{i,gap}_{t-1}
+    + \boldsymbol{\phi}_{b,5}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,i}
+\end{equation}
+
+\textit{\texttt{b\_i\_gap\_lag}: Lagged policy rate gap belief --- identity linking consecutive companion states.}
+\begin{equation}
+  b^{i,gap,lag}_{t} = b^{i,gap}_{t-1}
+\end{equation}
+
+\textit{\texttt{b\_pi\_au\_gap}: CPI inflation gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\pi,AU,gap}_{t} = \rho_{b,6}\,b^{\pi,AU,gap}_{t-1}
+    + \boldsymbol{\phi}_{b,6}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,\pi}
+\end{equation}
+
+\textit{\texttt{b\_u\_gap}: Unemployment gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{u,gap}_{t} = \rho_{b,7}\,b^{u,gap}_{t-1}
+    + \boldsymbol{\phi}_{b,7}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,u}
+\end{equation}
+
+\textit{\texttt{b\_yhat\_us}: US output gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\hat{y},US}_{t} = \rho_{b,8}\,b^{\hat{y},US}_{t-1}
+    + \boldsymbol{\phi}_{b,8}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,yUS}
+\end{equation}
+
+\textit{\texttt{b\_yhat\_nmk\_gap}: Non-market output gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\hat{y},nmk}_{t} = \rho_{b,9}\,b^{\hat{y},nmk}_{t-1}
+    + \boldsymbol{\phi}_{b,9}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,nmk}
+\end{equation}
+
+\textit{\texttt{b\_yhat\_dw\_gap}: Dwellings output gap belief --- companion state of the belief-VAR.}
+\begin{equation}
+  b^{\hat{y},dw}_{t} = \rho_{b,10}\,b^{\hat{y},dw}_{t-1}
+    + \boldsymbol{\phi}_{b,10}^{\top}\mathbf{B}_{t-1}
+    + \varepsilon_{b,dw}
+\end{equation}
+
+% ----- Present-value auxiliary terms (B12--B22) ----- %
+
+\textit{\texttt{pv\_piQ\_aux}: VA-price PAC present value --- h-vector linear combination of belief-VAR states for the non-mining value-added price.}
+\begin{equation}
+  PV_t\!\left(\hat{\pi}^{Q}_{nm}\right)
+    = \sum_{k} h^{\pi Q}_{k}\,state_{k,t}
+    + \varepsilon_{pv,\pi Q}
+\end{equation}
+
+\textit{\texttt{pv\_n\_aux}: Employment PAC present value --- h-vector linear combination of belief-VAR states for non-mining employment.}
+\begin{equation}
+  PV_t\!\left(\hat{n}_{nm}\right)
+    = \sum_{k} h^{n}_{k}\,state_{k,t}
+    + \varepsilon_{pv,n}
+\end{equation}
+
+\textit{\texttt{pv\_c\_aux}: Consumption PAC present value --- h-vector linear combination of belief-VAR states for consumption.}
+\begin{equation}
+  PV_t\!\left(\hat{c}\right)
+    = \sum_{k} h^{c}_{k}\,state_{k,t}
+    + \varepsilon_{pv,c}
+\end{equation}
+
+\textit{\texttt{pv\_ib\_aux}: Business investment PAC present value --- h-vector linear combination of belief-VAR states for non-mining business investment.}
+\begin{equation}
+  PV_t\!\left(\hat{ib}_{nm}\right)
+    = \sum_{k} h^{ib}_{k}\,state_{k,t}
+    + \varepsilon_{pv,ib}
+\end{equation}
+
+\textit{\texttt{pv\_rKB\_aux}: Capital user-cost present value --- h-vector linear combination of belief-VAR states for the rental cost of capital.}
+\begin{equation}
+  PV_t\!\left(\hat{r}^{KB}\right)
+    = \sum_{k} h^{rKB}_{k}\,state_{k,t}
+    + \varepsilon_{pv,rKB}
+\end{equation}
+
+\textit{\texttt{pv\_ih\_aux}: Housing investment PAC present value --- h-vector linear combination of belief-VAR states for housing investment.}
+\begin{equation}
+  PV_t\!\left(\hat{ih}\right)
+    = \sum_{k} h^{ih}_{k}\,state_{k,t}
+    + \varepsilon_{pv,ih}
+\end{equation}
+
+\textit{\texttt{pv\_u\_gap}: Unemployment gap present value --- h-vector combination entering the wage Phillips curve MCE term.}
+\begin{equation}
+  PV_t\!\left(u^{gap}\right)
+    = \sum_{k} h^{u}_{k}\,state_{k,t}
+    + \varepsilon_{pv,u}
+\end{equation}
+
+\textit{\texttt{pv\_yh}: Permanent household income present value --- h-vector combination entering the consumption target.}
+\begin{equation}
+  PV_t\!\left(\hat{yh}\right)
+    = \sum_{k} h^{yh}_{k}\,state_{k,t}
+    + \varepsilon_{pv,yh}
+\end{equation}
+
+\textit{\texttt{pv\_r\_lh\_gap}: Mortgage-rate present value --- h-vector combination providing the real housing user-cost forward term in the consumption equation.}
+\begin{equation}
+  PV_t\!\left(r^{lh,gap}\right)
+    = \sum_{k} h^{r_{lh}}_{k}\,state_{k,t}
+    + \varepsilon_{pv,rlh}
+\end{equation}
+
+\textit{\texttt{pv\_i}: Policy rate present value --- h-vector sum entering the term-structure arbitrage condition.}
+\begin{equation}
+  PV_t\!\left(i^{gap}\right) = \sum_{k} h^{i}_{k}\,state_{k,t}
+\end{equation}
+
+\textit{\texttt{pv\_i\_uip}: UIP-normalised rate present value --- h-vector combination entering the real exchange rate gap equation directly.}
+\begin{equation}
+  PV^{UIP}_t\!\left(i^{gap}\right) = \sum_{k} h^{uip}_{k}\,state_{k,t}
+\end{equation}
+
+% ----- PAC expectation terms (B23--B28) ----- %
+
+\textit{\texttt{pac\_expectation\_pac\_c}: MCE PAC expectation term for consumption --- derived from the $m{=}1$ recursion on the belief-VAR companion; see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{c}\right]
+    = \mu^{c}_{0}\,PV_t\!\left(\hat{c}\right)
+    + \boldsymbol{\mu}^{c\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,c}
+\end{equation}
+
+\textit{\texttt{pac\_expectation\_pac\_ih}: MCE PAC expectation term for housing investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{ih}\right]
+    = \mu^{ih}_{0}\,PV_t\!\left(\hat{ih}\right)
+    + \boldsymbol{\mu}^{ih\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,ih}
+\end{equation}
+
+\textit{\texttt{pac\_expectation\_pac\_ib\_nm}: MCE PAC expectation term for non-mining business investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{ib}_{nm}\right]
+    = \mu^{ib}_{0}\,PV_t\!\left(\hat{ib}_{nm}\right)
+    + \boldsymbol{\mu}^{ib\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,ib,nm}
+\end{equation}
+
+\textit{\texttt{pac\_expectation\_pac\_n\_nm}: MCE PAC expectation term for non-mining employment --- derived from the $m{=}1$ recursion; see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{n}_{nm}\right]
+    = \mu^{n}_{0}\,PV_t\!\left(\hat{n}_{nm}\right)
+    + \boldsymbol{\mu}^{n\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,n,nm}
+\end{equation}
+
+\textit{\texttt{pac\_expectation\_pac\_pQ\_nm}: MCE PAC expectation term for
+non-mining value-added price --- derived from the $m{=}1$ recursion;
+see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{\pi}^{Q}_{nm}\right]
+    = \mu^{\pi Q}_{0}\,PV_t\!\left(\hat{\pi}^{Q}_{nm}\right)
+    + \boldsymbol{\mu}^{\pi Q\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,\pi Q,nm}
+\end{equation}
+
+\textit{\texttt{pac\_expectation\_pac\_ib\_m}: MCE PAC expectation term for mining investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
+\begin{equation}
+  E^{PAC}_t\!\left[\hat{ib}_{m}\right]
+    = \mu^{ibm}_{0}\,PV_t\!\left(\hat{ib}_{m}\right)
+    + \boldsymbol{\mu}^{ibm\top}\mathbf{B}_{t}
+    + \varepsilon_{pac,ib,m}
+\end{equation}
+
+% ----- Satellite belief forecasters (B29--B31) ----- %
+
+\textit{\texttt{BLR\_hat}: Smoothed mortgage-rate deviation --- satellite AR forecaster providing a sluggish belief about the deviation of the lending rate from its steady-state.}
+\begin{equation}
+  \widehat{BLR}_t
+    = \rho_{BLR}\,\widehat{BLR}_{t-1}
+    + (1 - \rho_{BLR})\!\left(i_{lh,t}
+      - \left[\bar{i} + (1-\omega_{lh})\bar{tp} + spread_{lh}\right]\right)
+    + \varepsilon_{BLR}
+\end{equation}
+
+\textit{\texttt{MAPI\_hat}: House-price momentum satellite forecaster --- slow-moving AR belief about the current house-price gap.}
+\begin{equation}
+  \widehat{MAPI}_t
+    = \rho_{MAPI}\,\widehat{MAPI}_{t-1}
+    + (1 - \rho_{MAPI})\,ph^{gap}_t
+    + \varepsilon_{MAPI}
+\end{equation}
+
+\textit{\texttt{MAPU\_hat}: Housing-investment growth satellite forecaster --- slow-moving AR belief about the deviation of housing investment growth from trend.}
+\begin{equation}
+  \widehat{MAPU}_t
+    = \rho_{MAPU}\,\widehat{MAPU}_{t-1}
+    + (1 - \rho_{MAPU})\!\left(\Delta\ln ih_t - g_{ih}\right)
+    + \varepsilon_{MAPU}
+\end{equation}

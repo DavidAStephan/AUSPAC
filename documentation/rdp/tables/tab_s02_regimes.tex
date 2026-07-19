@@ -1,0 +1,35 @@
+%% tab_s02_regimes.tex
+%% Table: Three expectation regimes.  Source: paper_sections/02-at-a-glance.md §2.4 (Table 2.2)
+%%        and 03-methodology.md §3.3 (Table 3.2).
+%% \input from sections/S02_overview.tex.
+\begin{table}[htbp]
+\caption{The Three Expectation Regimes}
+\label{tab:regimes}
+\begin{center}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{2.4cm}L{2.5cm}L{2.5cm}
+                S[table-format=2.0]S[table-format=1.6]L{2.4cm}L{2.4cm}@{}}
+\toprule
+\textbf{Regime} &
+\textbf{$pv_{yh}$,~$pv_{u,gap}$} &
+\textbf{$pv_i$,~$pv_{i,\mathrm{uip}}$,\newline$pv_{r,lh}$} &
+\textbf{$n_{\exp}$} &
+\textbf{$\max|\mathrm{eig}|$} &
+\textbf{Gate} &
+\textbf{Status} \\
+\midrule
+VAR (\texttt{R=0})      & VAR          & VAR           & 0  & 1.000000 & \texttt{check\_bk\_var} & \textbf{Production} \\
+Full MCE (\texttt{R=1}) & Model-cons.  & Model-cons.   & 11 & 2.057685 & \texttt{check\_bk}      & Bounded/pass \\
+Hybrid (\texttt{R=2})   & VAR          & Model-cons.   & 3  & 1.087546 & \texttt{check\_bk}      & Financial-fwd option \\
+\bottomrule
+\end{tabular}}%
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Regime selected by compile-time switch \texttt{-DREGIME=N}; the
+same \texttt{au\_pac.mod} source file solves under all three.  $n_{\exp}$ is the number of
+forward-looking jump variables required for Blanchard--Kahn.  VAR-regime eigenvalue of 1.000
+reflects unit roots in the $I(1)$ trend levels; the production VAR is gated by a
+bounded-transition test plus an IRF-magnitude bound rather than a BK rank count.
+All three gates pass on Dynare~7.0-arm64 / MATLAB R2026a; see Appendix~F for detail.
+\end{table}

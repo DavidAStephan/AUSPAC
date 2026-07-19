@@ -1,0 +1,37 @@
+%% tab_s02_notation.tex
+%% Notation table: FR-BDF §4.2 device, per DESIGN §7.
+%% \input from sections/S02_overview.tex.
+\begin{table}[htbp]
+\caption{Notation Summary}
+\label{tab:notation}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{9.5cm}@{}}
+\toprule
+\textbf{Convention} & \textbf{Meaning / example} \\
+\midrule
+Lower-case letter $x$         & Log of the corresponding upper-case level: $x \equiv \ln X$ \\[3pt]
+$\trend{x}$, $x^N$, $x^*$    & Trend, potential, or long-run target level of $x$ \\[3pt]
+$\gap{x} \equiv x - \trend{x}$ & Gap: stationary deviation, zero at steady state; $\widehat{\ln n}$ = employment gap \\[3pt]
+$\Delta x$, $\Delta \ln X$    & First difference; $\Delta \ln X \approx$ quarterly log-growth rate \\[3pt]
+$\pi_*$, $i_*$                & Already in per cent per quarter (\%/q); not logged \\[3pt]
+$\PV_t(\cdot)$                & Date-$t$ present value; closed-form VAR expansion in production regime \\[3pt]
+$pv_{yh}$, $pv_{u,gap}$, $pv_i$, $pv_{i,\mathrm{uip}}$, $pv_{r,lh,gap}$
+                              & The five belief-based present-value objects \\[3pt]
+$h^{pac}$                     & Frozen PAC $h$-vector: closed-form belief-VAR expansion for the forward-sum target \\[3pt]
+$\varepsilon_*$               & Structural shock (zero-mean, independent) \\[3pt]
+$b_*$                         & Insulated belief-companion shadow state (prefix \texttt{b\_} in code) \\[3pt]
+$\secm$, $\secnm$, $\secnmk$, $\secdw$, $\secag$
+                              & Sector superscripts: mining, non-mining market, non-market public, dwellings, agriculture \\[3pt]
+$g_y = 0.75\%/\text{q}$      & Balanced-growth-path drift: $g_{\mathrm{prod}} + g_{\mathrm{pop}} = 0.40 + 0.35$ \\[3pt]
+$i_{ss} = 1.049\%/\text{q}$  & Neutral cash-rate steady state ($\approx 4.3\%$ p.a.) \\[3pt]
+$\bar\pi^{au} = 0.625\%/\text{q}$ & RBA inflation-target midpoint ($= 2.5\%$ p.a.) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} All real quantity gaps, growth rates, and log levels are in
+\emph{fraction class} (display $\times 100$, reported as per cent); inflation and interest
+rates are in \emph{percent class} (already in \%/q).  Cross-class couplings are flagged
+where they occur.  The full variable glossary appears in Appendix~C.
+\end{table}

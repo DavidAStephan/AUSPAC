@@ -1,0 +1,67 @@
+% tab_mining_params.tex
+% Mining sector and commodity-price parameters.
+% Numbers from paper_sections/04-potential-supply.md and au_pac.mod.
+% \input from sections/S04_supply.tex
+
+\begin{table}[t]
+\caption{Mining sector and commodity-price parameters.}
+\label{tab:mining_params}
+\small
+\sisetup{table-format=1.4}
+\begin{tabular}{L{4.5cm} l S L{4.5cm}}
+\toprule
+Parameter & Symbol & {Value} & Status \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel A. Commodity-price process}} \\
+\addlinespace[2pt]
+Commodity-price AR & $\rho_{pcom}$ & 0.3839 &
+  Estimated ($t=4.35$) \\
+China industrial-production leg & $b^{cn}_{pcom}$ & 1.0014 &
+  Estimated ($t=3.22$) \\
+US-activity leg & $b^{us}_{pcom}$ & 0.2895 &
+  Estimated ($t=0.86$; insignificant, retained) \\
+Level-to-trend EC speed & $\lambda_{pcom}$ & 0.10 &
+  Calibrated (moment-consistent; half-life $\approx 1.6$ yr) \\
+\addlinespace[4pt]
+\multicolumn{4}{l}{\textit{Panel B. Mining potential and utilisation}} \\
+\addlinespace[2pt]
+Mining capital elasticity & $\kappa^{QK}_\secm$ & 0.51 &
+  Estimated ($k_K=0.514$, $t=18.6$ in levels) \\
+Utilisation-gap AR & $\rho_{qm}$ & 0.6352 &
+  Estimated ($t=9.25$) \\
+Utilisation $\leftarrow$ world demand & $\psi_{qm,wd}$ & 0.1987 &
+  Estimated ($t=2.21$) \\
+Utilisation $\leftarrow$ commodity price & $\psi_{qm}$ & 0.0 &
+  Estimated, dropped ($t<1$; supply-constrained) \\
+Mining depreciation & $\delta_{K,\secm}$ & 0.0154 &
+  Calibrated (PIM, $\approx 6\%$/yr) \\
+\addlinespace[4pt]
+\multicolumn{4}{l}{\textit{Panel C. Mining investment}} \\
+\addlinespace[2pt]
+Resource-rent share & $s^m_{rent}$ & 0.50 &
+  Calibrated (ABS 5204) \\
+Cash-flow target loading & $\theta_{ibm,cf}$ & 1.9898 &
+  Estimated (commodity-gap $t=2.06$) \\
+Rate sensitivity & $\sigma_{ibm}$ & 0.0 &
+  Estimated, dropped (wrong sign; $t=-0.76$) \\
+Mining-investment ECM speed & $b^0_{ibm}$ & 0.1269 &
+  Estimated (EC $t=-2.51$) \\
+Foreign-ownership share & $\phi_{fo}$ & 0.70 &
+  Calibrated \\
+\addlinespace[4pt]
+\multicolumn{4}{l}{\textit{Panel D. Mining VA deflator}} \\
+\addlinespace[2pt]
+Contemporaneous pass-through & $\alpha_{pQm}$ & 1.2194 &
+  Estimated ($t=20.9$; ABS 6457) \\
+Contract lag & $\alpha_{pQm1}$ & {$-$0.0265} &
+  Estimated (near zero) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Sources: \texttt{results\_pcom\_world\_demand.txt},
+\texttt{results\_qm\_world\_demand.txt}, \texttt{results\_mining\_investment\_ecm.txt},
+\texttt{results\_mining\_capital\_elasticity.txt}, \texttt{results\_mining\_deflator\_lags.txt},
+\texttt{au\_pac.mod}.
+The time-to-build profile ($w^{ttb}_{4\ldots16}$) is a gamma-distributed weight sequence
+with mean lag $\approx 7.8$ quarters, peak at lag~4, summing to unity.
+\end{table}

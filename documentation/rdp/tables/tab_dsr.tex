@@ -1,0 +1,28 @@
+%% tab_dsr.tex — Household DSR and deposit-income offset parameters (Section 10)
+%% Source: paper_sections/15-financial-markets.md Table 15.4
+\begin{table}[htbp]
+\caption{Household Debt-Service Ratio and Deposit-Income Offset}
+\label{tab:dsr}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l L{3.5cm} S[table-format=1.4] S[table-format=2.1] S[table-format=3.0] L{3.5cm}}
+\toprule
+Parameter & Description & {Value} & {$t$} & {$N$} & Status \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A\quad Debt-service ratio \eqref{eq:dsr}}} \\[2pt]
+$\rho_{DSR}$      & DSR-gap persistence               & 0.2897 &  3.8 & 128 & Estimated ($R^2=0.84$) \\
+$d2y_{ss}$        & Long-run debt-to-income (\%)      & 5.9098 & {($\gamma$ $t=8.5$)} & 128 & Estimated (D/Y = 1.48) \\
+$\kappa_{dsr,d2y}$& Leverage level loading            & 0.05   & {---} & {---} & Calibrated (unidentified) \\
+$\alpha_{DSR}$    & DSR $\to$ consumption loading     & -0.1006& -0.38& 122 & Estimated-insignificant \\[6pt]
+\multicolumn{6}{l}{\textit{Panel B\quad Deposit-income offset \eqref{eq:dep_inc}}} \\[2pt]
+$dep2y_{ss}$      & Long-run deposit-to-income        & 3.1939 & {---} & 123 & Estimated (ABS 5232/5206) \\
+$\rho_{dep,inc}$  & Deposit-income gap persistence    & 0.2897 & {---} & {---} & Calibrated (mirror of $\rho_{DSR}$) \\
+$\alpha_{dep}$    & Deposit income $\to$ consumption  & 0.05   & {---} & {---} & Calibrated (saver MPC $<$ borrower) \\
+\bottomrule
+\end{tabular}
+
+\noindent\small\textit{Note:} $\rho_{dep,inc}$ is the deposit-income \emph{gap} persistence
+(code name \texttt{rho\_dep\_inc}); it is distinct from $\rho_{dep}=0.80$, the deposit-rate
+repricing smoothing.  Source: \texttt{results\_dsr\_endogenous.txt},
+\texttt{results\_deposit\_to\_income.txt}.
+\end{table}

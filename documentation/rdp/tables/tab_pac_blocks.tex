@@ -1,0 +1,46 @@
+%% tab_pac_blocks.tex — PAC block summary table for Appendix A
+%% Source: au_pac.mod parameter assignments (lines 3909–4119);
+%%         paper_sections/03-methodology.md Table 3.3;
+%%         paper_sections/26-appendix-G-businv-pac-rejection.md Table G.2.
+%% \input from appendix/A_pac.tex
+
+\begin{table}[htbp]
+\caption{PAC block summary --- order, estimated parameters,
+  and imposed \texorpdfstring{$+1$}{+1} present-value restriction.}
+\label{tab:pac_blocks}
+\small
+\sisetup{table-format=1.4}
+\begin{tabular}{@{}L{2.5cm} S[table-format=1.0] L{2.2cm}
+  S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] L{2.8cm}@{}}
+\toprule
+\textbf{Block} & {$m$} & \textbf{Target gap} &
+  {$b_0$ (ECM)} & {$b_1$ (lag)} & {$\chi$} & \textbf{$+1$ restriction} \\
+\midrule
+VA price ($\hat{\pi}^Q_{nm}$) & 1 & $\hat{y}^{nm}$ &
+  0.2577 & 0.3037 & 0.1736 & Imposed \\
+Consumption ($\Delta\ln c$) & 1 & $\hat{y}^{au}$ &
+  0.2006 & 0.0100 & 0.0100 & Imposed \\
+Housing inv.\ ($\Delta\ln i^h$) & 2 & $\hat{y}^{au}$ &
+  0.2974 & 0.0609 & 0.0578 & Imposed \\
+Employment ($\Delta\ln n^{nm}$) & 4 & $\hat{y}^{nm}$ &
+  0.5034 & 0.2391 & 0.3679 & Imposed \\
+Business inv.\ ($\Delta\ln i^b_{nm}$) & 2 & $\hat{y}^{nm}$ &
+  0.0960 & 0.3300 & 0.5921 & Imposed (Option-1: wp1044 calibration) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Notes:}
+All blocks share $\beta_{pac}=0.98$ (calibrated, subjective discount factor).
+The $\chi$ values are the smallest stable roots of the depth-$m$ characteristic
+polynomials, computed from the respective ECM speed $b_0$ and PAC weight $\omega$
+(consumption $\chi$ is at the lower clamp --- see note in text).
+For the business investment block, $b_0=0.096$, $b_1=0.33$, $b_2=0.11$,
+and the demand accelerator $b_3=0.69$ are imported from \citet{dubois2026frbdf}
+Table~3.5.13 (Option-1 calibration; the AU single-equation iterative OLS fails
+the restriction test, as documented in Section~\ref{sec:pac_busrej}).
+The consumption AR lag $b_1^c=0.010$ is at its lower clamp; the raw iterative-OLS
+estimate is $-0.12$ (negative, hitting the clamp), treated as calibrated.
+Sources: \texttt{au\_pac.mod} parameter assignments; \texttt{results\_va\_price.txt};
+\texttt{results\_employment.txt}; \texttt{results\_business\_inv\_nm.txt};
+\citet{lemoine2019frbdf}; \citet{dubois2026frbdf}.
+\end{table}

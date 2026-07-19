@@ -1,0 +1,89 @@
+%% tab_est_deflators.tex — Estimation table for border and consumption deflator ECMs
+%% Numbers: paper_sections/09-prices-deflators.md §9.7–9.8;
+%%          dynare/au_pac.mod (b_sr_pm, b_ECM_pm_ne, b_sr_px, b_ECM_px, omega_pc, b_ECM_pc,
+%%          omega_pib, omega_pih, rho_pdw, phi_w_pdw, beta_fp, alpha_pg, w_m_ne, w_m_e)
+%% \input from sections/S08_prices.tex
+
+\begin{table}[t]
+\caption{Border, consumption, and dwelling deflators --- ECM estimation.}
+\label{tab:est_deflators}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l l L{3.5cm} S[table-format=2.4] S[table-format=2.3] L{4.0cm}}
+\toprule
+Block & Parameter & Description & {Value} & {$t$} & Status \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A. Import and export deflators ---
+  two-step Engle--Granger, HAC lag 4}} \\
+\addlinespace[2pt]
+P-D & $\beta^{pm}_{0}$  & VA-price LR weight (non-energy imports)
+  & 0.4400 & {---}  & Imposed (free $= 0.4255$, $t = 11.5$; EG-ADF $= {-2.77}$) \\
+P-D & $b^{pm}_{sr}$     & SR FX pass-through on $\Delta pcm^{aud}$
+  & 0.5494 & -15.14 & Estimated ($N = 223$; $R^{2} = 0.575$) \\
+P-D & $b^{ne}_{ECM}$    & ECM speed (non-energy imports)
+  & 0.0255 & -2.27  & Estimated \\
+P-B & $\beta^{pm,e}_{0}$ & Fuel-in-AUD LR weight (energy imports)
+  & 0.8000 & {---}  & Calibrated (no clean AU split) \\
+P-B & $b^{pm,e}_{sr}$   & SR fuel pass-through on $\Delta p^{fuel,aud}$
+  & 0.8000 & {---}  & Calibrated \\
+P-B & $b^{e}_{ECM}$     & ECM speed (energy imports)
+  & 0.1000 & {---}  & Calibrated \\
+P-B & $\beta_{fp}$      & Commodity pass-through to fuel-USD level
+  & 0.9253 & 6.10   & Estimated \\
+P-E & $w^{px}_{va}$     & VA-price LR weight (exports)
+  & 0.3200 & {---}  & Estimated-renorm.\ (free $= 0.2521$, $t = 5.02$; EG-ADF $= {-1.84}$) \\
+P-E & $b^{px}_{sr}$     & SR commodity+FX pass-through on $\Delta p^{oil,aud}$
+  & 0.5565 & 27.31  & Estimated ($N = 174$; $R^{2} = 0.90$) \\
+P-E & $b^{px}_{ECM}$    & ECM speed (exports)
+  & 0.0347 & -1.53  & Estimated (borderline) \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\textit{Panel B. Consumption deflator ($N = 184$; $R^{2} = 0.76$)}} \\
+\addlinespace[2pt]
+P-A & $\omega_{pc}$     & Import content of HFCE (LR weight)
+  & 0.2162 & {---}  & ABS 5209 I-O (free $= 0.20$, $t = 4.6$) \\
+P-A & $w^{c}_{nm}$      & Market-VA weight in domestic basket
+  & 0.8484 & {---}  & Calibrated (ABS 5209) \\
+P-A & $w^{c}_{nmk}$     & Public-price weight in domestic basket
+  & 0.1516 & {---}  & Calibrated (ABS 5209; $= 1 - w^{c}_{nm}$) \\
+P-A & $b^{pc}_{ECM}$    & ECM speed (consumption deflator)
+  & 0.0888 & 9.55   & Estimated \\
+P-A & $\alpha_{GST}$    & GST-rate-gap pass-through
+  & 0.0500 & {---}  & Calibrated \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\textit{Panel C. Dwelling and government deflators}} \\
+\addlinespace[2pt]
+Rent & $\rho_{pdw}$      & Rent-deflator persistence
+  & 0.6848 & 11.22  & Estimated ($N = 121$; $R^{2} = 0.57$) \\
+Rent & $\phi^{w}_{pdw}$ & Contemporaneous wage-gap pass-through to rents
+  & 0.0967 & 3.32   & Estimated \\
+Govt & $\alpha_{pg}$    & Public-sector wage share in $\pi^{g}$
+  & 0.5400 & {---}  & Calibrated (FR-BDF Eq 92) \\
+Govt & $\rho_{pg}$      & Own-lag persistence of $\pi^{g}$
+  & 0.0000 & {---}  & OLS estimate $-0.471$ discarded \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\textit{Panel D. Investment deflators}} \\
+\addlinespace[2pt]
+BI  & $\omega_{pib}$    & VA-price weight in BI deflator target
+  & 0.6780 & {---}  & Calibrated (FR-BDF) \\
+HI  & $\omega_{pih}$    & VA-price weight in HI deflator target
+  & 0.9626 & {---}  & Estimated-renorm.\ ($a_{vapq} = 1.2129$, $t = 125.1$) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} All two-step Engle--Granger estimations use HAC standard errors
+with four lags.
+The long-run weights for the non-energy import (P-D) and export (P-E) deflators are
+FR-BDF-anchored because EG-ADF residual statistics are borderline ($-2.77$ and $-1.84$
+respectively, against the ${\approx}{-3.4}$ clean threshold); the strongly identified
+objects are the ECM speeds and short-run pass-throughs.
+The export ECM speed ($b^{px}_{ECM}$, $t = -1.53$) is retained under the
+OLS-over-calibration convention.
+The energy-import block (P-B) is fully calibrated for want of a clean AU energy-import
+price series.
+The housing-investment deflator ($\omega_{pih} = 0.9626$) implies near-complete
+tracking of the GDP deflator, consistent with dwellings being domestically produced.
+Sources: \texttt{results\_import\_price\_ecm.txt}; \texttt{results\_export\_price\_ecm.txt};
+\texttt{results\_consumption\_deflator\_ecm.txt}; \texttt{results\_rent\_cpi.txt};
+\citet{lemoine2019frbdf}; ABS 5209 (I-O tables); ABS 6401 (CPI basket weights).
+\end{table}

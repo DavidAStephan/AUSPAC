@@ -1,0 +1,106 @@
+%% S12_conclusion.tex — Section 12: Conclusion
+%% Source: documentation/paper_sections/19-conclusion.md
+%% IRF numbers: dynare/CURRENT_IRF_PINS.txt (authoritative)
+%% Dimensions: 405 endogenous / 92 exogenous / 668 parameters (from 19-conclusion.md §19.1)
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper has documented AUSPAC, a semi-structural macroeconometric model of the Australian
+economy built in the tradition of FR-BDF \citep{lemoine2019frbdf,dubois2026frbdf} and its
+European successors ECB-BASE and ECB-MC
+\citep{adjemian2024ecbrebase,angelini2025ecbmc}.
+The design joins polynomial-adjustment-cost behavioural equations that error-correct toward
+cointegrating targets with an explicit expectations layer --- a companion belief VAR in the
+production baseline, genuine forward recursions in the HYBRID and full-MCE regimes --- and is
+disciplined throughout by a clear mapping from each parameter to its identification status:
+estimated where the data speak, imposed from theory where the restriction is known, calibrated
+only where the approximately 55-year Australian sample cannot identify the coefficient
+separately.
+
+The model's three-way structural contribution --- a five-way gross-value-added partition adapted
+from the FR-BDF supply side, an ECB-MC household income-and-wealth arc augmented with a granular
+Australian housing credit and transaction complex, and a commodity-exporter open-economy block
+with no single-sector European counterpart --- closes in a pure gap-deviation system with 405
+endogenous variables, 92 exogenous shocks, and 657 parameters, carrying no numerical
+steady-state solve and passing the Blanchard--Kahn conditions in all three expectation regimes.
+
+The central quantitative findings across the four substantive blocks are summarised in
+Section~\ref{sec:properties} and recapitulated briefly here.  A 100 basis-point cash-rate
+tightening troughs the output gap at $-0.339$ per cent at the seventh quarter (the production-VAR
+baseline) and generates a regime ordering in which the forward financial jumpers amplify
+transmission---HYBRID trough $-0.386$ per cent, full-MCE trough $-0.378$ per cent---while the
+real-side look-through in the full-MCE configuration partially offsets the financial amplification
+without reversing it, a pattern consistent with FR-BDF.  Australia's terms-of-trade cycle
+transmits to domestic demand only weakly: a 10 per cent commodity price boom raises real GDP by
+$+0.552$ per cent at the forty-second quarter on a slow capacity-driven climb, while the output
+gap briefly dips negative early in the adjustment ($-0.081$ per cent at the ninth quarter) as
+demand lags the mining supply build; the household income arc is present but small, consistent
+with the mining sector's high foreign-ownership share and thin domestic supply chain.  Exchange-rate
+pass-through is high at the border and low at the consumer level: a permanent depreciation shock
+passes through near-completely to import and export deflators but reaches consumer prices with a
+weight of only $\omega_{pc} = 0.2162$.  The four-margin effective labour supply achieves exact
+long-run neutrality under permanent supply shocks, with a 1 per cent population increase raising
+GDP 1:1 and leaving per-capita output unchanged, consistent with the Harrod-neutral
+labour-augmenting specification.
+
+\subsection*{Disclosed limitations}
+
+The model's credibility depends on naming what it cannot cleanly identify.  Four limitations are
+material.  First, the VAR-based expectations layer is the production and default configuration
+because the trending-target \emph{dl} solve that would make the full-MCE regime a genuine
+one-step operator remains blocked upstream: the PAC targets load the trending potential
+accumulator $\ln Q^{N}$, and restructuring those targets into clean integrated-of-order-one
+components is a precondition for the native forward-PAC recursion to run stably.  The
+\texttt{ll}$\to$\texttt{dd} de-drift infrastructure is built and bit-identical through its
+scaffolding phases, but the live trending-target solve is not yet turned on.  Second, the
+Engle--Granger statistics on the AU-estimated deflator error-correction models are
+borderline (the range across the estimated deflator ECMs is $-1.50$ to $-3.16$ against the
+conventional $-3.4$ threshold, with the export-price ECM at $-1.841$ and the import-price ECM at
+$-2.767$ constituting the two weakest cointegrations; the house-investment deflator ECM reaches
+$-3.158$, close to the threshold), because
+the approximately 55-year foreign-price trend prevents the data from separating the long-run
+weights; AUSPAC therefore imposes the FR-BDF cointegrating weights and estimates only the
+ECM speeds and short-run pass-throughs, retaining the borderline export-price speed under the
+OLS-over-calibration convention.  Third, the legacy gross-value-added capital share
+($\alpha_k = 0.45$) is inconsistent with the net-accumulation share the two capital-stock
+closures imply, and a coordinated supply-block recalibration to reconcile the two --- which
+cascades into the TFP and growth drifts --- is outstanding; the live CES capital share
+($\alpha_{\secnm} = 0.35$) and the Harrod-neutral specification ($k^{*} \to 0$) are internally
+consistent, but the broader reconciliation awaits.  Fourth, the household commodity loading
+($\alpha_{prop,com} = 0.01$) rests on a weak estimate, the commodity-currency loading is held at
+a calibrated working value well below its reduced-form data point to avoid double-counting the UIP
+appreciation, and the benchmark comparison with the Australian peers MARTIN, and PEER-A
+\citep{cusbert2018martin,mulqueeney2025transmission,peerA2020} covers signs and structure
+rather than like-for-like estimated impulse responses because those models do not publish a
+comparable set of regime-identified IRFs on a common shock protocol.
+
+\subsection*{Development directions}
+
+Two structural frontiers dominate the forward agenda.  The first is the nominal $P \cdot Q$
+migration: moving the expenditure aggregates off fixed shares onto endogenous nominal
+$P_t \cdot Q_t$ aggregation, with nominal lines already carried as a report-only overlay
+reconciled to GDP-E at machine precision.  The second is the in-model levels conversion: turning
+on the live trending-target solve, which would bridge AUSPAC to its stated end-state as a
+genuine ECB-MC-style trending-target model and make the full-MCE regime the natural production
+configuration.  Around these sit supporting refinements: reconciling the capital-share wedge in
+a coordinated supply pass; sharpening the deflator cointegrations through longer or instrumented
+samples; pinning the commodity-income and debt-service loadings on microdata moments; and adding
+the self-employed sector, which is currently absorbed into the residual non-mining-market block.
+On the policy-analysis side the model has already been extended with a finite-horizon
+optimal-control projection that computes a loss-minimising cash-rate path from the jump-off
+state, with the effective lower bound and the buffer-stock unemployment floor imposed as two
+linear inequalities in a bound-constrained quadratic programme; the natural sequel is to move
+that state-dependence into an occasionally-binding treatment of the kind described by
+\citet{guerrieri2015occbin}, which would let the PAC family deliver genuine asymmetric responses
+as the economy moves between interior and constrained regimes.
+
+AUSPAC is, in the end, an exercise in disciplined fidelity: it imports a mature PAC
+architecture, adapts it to the structural facts of a commodity-exporting open economy, and is
+explicit about the boundary between what the Australian data identify and what it borrows or
+calibrates.  Its central claims --- muted commodity transmission, a downstream exchange-rate
+pass-through asymmetry, a modest but coherent wealth and income arc, and a labour-supply block
+that responds 1:1 to permanent supply --- are stated with their identification status attached,
+which is what makes them usable for policy analysis.
+
+\FloatBarrier

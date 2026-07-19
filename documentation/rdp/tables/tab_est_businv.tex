@@ -1,0 +1,57 @@
+%% tab_est_businv.tex — Two-panel estimation table for business investment PAC
+%% Numbers: table_7_business_inv_wp1044.txt; paper_sections/08-business-investment.md;
+%%          dynare/au_pac.mod (parameter block lines 4114--4119, 3993--3999)
+%% \input from sections/S06_investment.tex
+
+\begin{table}[t]
+\caption{Non-mining business investment --- target and dynamic PAC equation.}
+\label{tab:est_businv}
+\small
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.5cm} S[table-format=2.4] S[table-format=1.3] L{4.0cm}}
+\toprule
+Parameter & Description & {Value} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textit{Panel A. Target $\gap{\imath b}$ and user-cost state
+  (eqs~\eqref{eq:ib_target}--\eqref{eq:rkb_hat})}} \\
+\addlinespace[2pt]
+$\rho_{ib}$          & Target AR(1) persistence & 0.694 & {} & Estimated (E-SAT auxiliary) \\
+$\sigma_{\secnm}$    & CES substitution elasticity & 0.5366 & {} & Estimated (AU labour FOC) \\
+$\rho_{rKB}$         & User-cost state AR(1) persistence & 0.162 & {} & Estimated (E-SAT auxiliary) \\
+$a^{rKB}_{uc}$       & User-cost-gap loading on $\gap{rKB}$ & 60.0  & {} & Calibrated \\
+\addlinespace[2pt]
+$\delta_K$           & Non-mining capital depreciation (per quarter) & 0.0134 & {} & Calibrated (PIM $\approx$5.4\%/yr) \\
+$\alpha_{CIT}$       & CIT-wedge loading in $uc^k$ & 0.02  & {} & Calibrated \\
+$w_{COE}$            & WACC equity weight & 0.50  & {} & Calibrated \\
+$w_{LB}$             & WACC A-rated loan weight & 0.30  & {} & Calibrated \\
+$w_{BBB}$            & WACC BBB bond weight & 0.20  & {} & Calibrated \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l@{}}{\textit{Panel B. Dynamic PAC equation (\eqref{eq:ib_sr}),
+  wp1044-calibrated; AU $R^2 = 0.18$ ($N = 121$)}} \\
+\addlinespace[2pt]
+$b^{ib}_0$           & ECM speed $(\gap{\imath b} - \ln IB^{\secnm})$ & 0.096 & {} & wp1044-calibrated (AU: 1.606, explosive) \\
+$b^{ib}_1$           & $\Delta\ln IB^{\secnm}$ lag 1 & 0.330 & {} & wp1044-calibrated (AU: 0.830, explosive) \\
+$b^{ib}_2$           & $\Delta\ln IB^{\secnm}$ lag 2 & 0.110 & {} & wp1044-calibrated \\
+$b^{ib}_3$           & Non-mining gap accelerator on $\gap{y}^{\secnm}$ & 0.690 & {} & wp1044-calibrated (AU: $-0.828$, insig.) \\
+$\omega_{ib}$        & PAC growth-neutrality weight & 0.350 & {} & wp1044-calibrated \\
+$\kappa^{pac}_{ib}$  & Growth-neutral PAC gain (derived) & 0.0763 & {} & Derived from $b^{ib}_0$, $\rho_{ib}$, $\beta_{pac}$ \\
+$\lambda_{kacc}$     & Tobin's-Q capital-stock accelerator & 0.050 & {} & Calibrated (cap-gap right-signed, insig.) \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l@{}}{\textit{Reference: wp1044 $R^2 = 0.83$ on French data (Table~3.5.13)}} \\
+\addlinespace[2pt]
+$w^{ib}_{\secnm}$    & Non-mining investment flow share & 0.79  & {} & Calibrated (ABS 5204, T64, FY2022--23) \\
+$w^{ib}_{\secm}$     & Mining investment flow share & 0.21  & {} & Calibrated (ABS 5204, T64, FY2022--23) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\begin{minipage}{\linewidth}
+\textit{Note:} All Panel~B coefficients are imported from \citet{dubois2026frbdf}
+Table~3.5.13 (the wp1044 Option-1 calibration). AU iterative-OLS estimates are from
+\texttt{results\_business\_inv\_nm.txt} (ex-mining GFCF, $\sigma = 0.5178$, three COVID
+dummies, 1993:Q2--2023:Q3); they violate stability and sign constraints throughout.
+Blank standard errors indicate calibrated or imposed values. $\sigma_{\secnm}$ is estimated
+from the AU labour factor-demand FOC; $\rho_{ib}$ and $\rho_{rKB}$ are estimated inside
+the E-SAT belief-VAR auxiliary. Sources: \texttt{table\_7\_business\_inv\_wp1044.txt};
+\citet{dubois2026frbdf} Table~3.5.13; \citet{abs2024capitalstock}; \citet{abs2024na}.
+\end{minipage}
+\end{table}

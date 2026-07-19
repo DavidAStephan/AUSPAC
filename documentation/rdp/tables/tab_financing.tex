@@ -1,0 +1,30 @@
+%% tab_financing.tex — Government financing block: calibrated targets and sovereign premium (Section 10)
+%% Source: paper_sections/14-government-fiscal.md, Table 14.3
+\begin{table}[htbp]
+\caption{Government Financing Block --- Calibrated Targets and Sovereign-Premium Loadings}
+\label{tab:financing}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l L{4.5cm} S[table-format=1.4] L{5.0cm}}
+\toprule
+Parameter & Description & {Value} & Status \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel A\quad Debt-stabilising transfer rule \eqref{eq:transfer_rule}}} \\[2pt]
+$\rho_{s1}$            & Transfer-rule reversion speed           & 0.10   & Calibrated \\
+$\kappa_{debt,fiscal}$ & Debt-stabilising transfer speed         & 0.05   & Calibrated \\
+$w^F_{ss}$             & Firm-sector net-wealth target           & -2.80  & Calibrated \\
+$w^G_{ss}$             & Government net-wealth target            & -1.60  & Calibrated \\
+$w^N_{ss}$             & Household net-wealth target             & 0.08   & Calibrated \\[6pt]
+\multicolumn{4}{l}{\textit{Panel B\quad Sovereign risk premium \eqref{eq:sov_premium}}} \\[2pt]
+$\phi_{db}$            & Sovereign premium on net wealth         & 0.30   & Imposed (ECB-MC; AU estimation rejects) \\
+$\phi_{df}$            & Sovereign premium on budget balance     & 0.15   & Imposed (ECB-MC; AU estimation rejects) \\
+$\rho_{cp}$            & Sovereign-premium AR(1) smoothing       & 0.85   & Calibrated \\
+\bottomrule
+\end{tabular}
+
+\noindent\small\textit{Note:} AU direct estimation of the sovereign-premium channel gives
+$\kappa_{sov} = -0.008$ ($t = -0.87$), wrong-signed and insignificant; the AU 2-year rate
+explains 92\,per\,cent of the 10-year yield (\texttt{results\_sovereign\_premium.txt}).
+The loadings $\phi_{db}$ and $\phi_{df}$ are retained at their ECB-MC values for structural
+completeness but are economically negligible for Australia.
+\end{table}

@@ -1,0 +1,439 @@
+% ============================================================
+% Appendix B — NATIONAL ACCOUNTS IDENTITIES
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.NA.1)--(B.NA.35); all equations in this block
+% are identities and therefore carry no residual term.
+% ============================================================
+
+\subsection*{NATIONAL ACCOUNTS IDENTITIES}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q}: GDP log-level; GVA aggregated across five sectors using
+  steady-state expenditure weights.%
+}
+\begin{equation}\tag{B.NA.1}\label{eq:B:ln_Q}
+  \ln Q_{t}
+  \;=\;
+  \sum_{s} w_{QN,s}\,\ln Q_{s,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_nm}: Non-mining market value-added log-level; potential plus the
+  non-mining output gap.%
+}
+\begin{equation}\tag{B.NA.2}\label{eq:B:ln_Q_nm}
+  \ln Q_{nm,t}
+  \;=\;
+  \ln QN_{nm,t} + \hat{y}^{nm,\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_Q\_nm\_dem}: Non-mining market demand-side VA growth; blend of the
+  supply-side gap and the domestic demand gap, weighted by the cointegration
+  parameter $\theta_{\mathrm{dem}}$.%
+}
+\begin{equation}\tag{B.NA.3}\label{eq:B:dln_Q_nm_dem}
+  \Delta\ln Q^{nm,\mathrm{dem}}_{t}
+  \;=\;
+  \theta_{\mathrm{dem}}\,\hat{y}^{nm,\mathrm{gap}}_{t}
+  + (1-\theta_{\mathrm{dem}})\,\hat{y}^{\mathrm{dom}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_nm\_dem}: Non-mining market demand-side VA log-level accumulator.%
+}
+\begin{equation}\tag{B.NA.4}\label{eq:B:ln_Q_nm_dem}
+  \ln Q^{nm,\mathrm{dem}}_{t}
+  \;=\;
+  \ln Q^{nm,\mathrm{dem}}_{t-1} + \Delta\ln Q^{nm,\mathrm{dem}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_Q\_nmk\_dem}: Non-market sector demand-side VA growth; counterpart to
+  the non-mining demand identity for the public and community services sector.%
+}
+\begin{equation}\tag{B.NA.5}\label{eq:B:dln_Q_nmk_dem}
+  \Delta\ln Q^{nmk,\mathrm{dem}}_{t}
+  \;=\;
+  \theta_{\mathrm{dem}}\,\hat{y}^{nmk,\mathrm{gap}}_{t}
+  + (1-\theta_{\mathrm{dem}})\,\hat{y}^{\mathrm{dom}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_nmk\_dem}: Non-market sector demand-side VA log-level accumulator.%
+}
+\begin{equation}\tag{B.NA.6}\label{eq:B:ln_Q_nmk_dem}
+  \ln Q^{nmk,\mathrm{dem}}_{t}
+  \;=\;
+  \ln Q^{nmk,\mathrm{dem}}_{t-1} + \Delta\ln Q^{nmk,\mathrm{dem}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_E}: GDP expenditure-side log-level; national income accounting
+  identity aggregating consumption, investment, government spending, exports, and
+  imports in logs using steady-state nominal shares.%
+}
+\begin{multline}\tag{B.NA.7}\label{eq:B:ln_Q_E}
+  \ln Q^{E}_{t}
+  \;=\;
+    w_{c}\,\ln C^{\mathrm{level}}_{t}
+  + w_{ib}\,\ln IB_{t}
+  + w_{ih}\,\ln IH^{\mathrm{level}}_{t}
+  + w_{gc}\,\ln G_{t}\\
+  + w_{gi}\,\ln IG_{t}
+  - w_{m}\,\ln m^{\mathrm{level}}_{t}
+  + w_{x}\,\ln X^{\mathrm{level}}_{t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_div}: GDP supply--expenditure divergence; log-difference between the
+  expenditure-side and production-side measures of GDP, tracking the statistical
+  discrepancy in log-level space.%
+}
+\begin{equation}\tag{B.NA.8}\label{eq:B:ln_Q_div}
+  \ln Q^{\mathrm{div}}_{t}
+  \;=\;
+  \ln Q^{E}_{t} - \ln Q_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_nonfarm}: Non-farm GDP log-level; total GDP net of the agriculture
+  sector contribution using its steady-state GVA weight.%
+}
+\begin{equation}\tag{B.NA.9}\label{eq:B:ln_Q_nonfarm}
+  \ln Q^{\mathrm{nonfarm}}_{t}
+  \;=\;
+  \ln Q_{t} - w_{qn,ag}\,\ln Q_{ag,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_Qm\_nom}: Mining sector nominal GVA share deviation; log-linearised
+  change in the mining sector's share of nominal GDP.%
+}
+\begin{equation}\tag{B.NA.10}\label{eq:B:share_Qm_nom}
+  \mathit{share}^{\mathrm{nom}}_{Q_{m},t}
+  \;=\;
+  \Delta\!\left(\frac{p^{Q_{m}}_{t}\,Q_{m,t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_Qnm\_nom}: Non-mining market sector nominal GVA share deviation;
+  analogous to the mining share identity for the non-mining market sector.%
+}
+\begin{equation}\tag{B.NA.11}\label{eq:B:share_Qnm_nom}
+  \mathit{share}^{\mathrm{nom}}_{Q_{nm},t}
+  \;=\;
+  \Delta\!\left(\frac{p^{Q_{nm}}_{t}\,Q_{nm,t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_Qnmk\_nom}: Non-market sector nominal GVA share deviation.%
+}
+\begin{equation}\tag{B.NA.12}\label{eq:B:share_Qnmk_nom}
+  \mathit{share}^{\mathrm{nom}}_{Q_{nmk},t}
+  \;=\;
+  \Delta\!\left(\frac{p^{Q_{nmk}}_{t}\,Q_{nmk,t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_Qdw\_nom}: Dwellings sector nominal GVA share deviation.%
+}
+\begin{equation}\tag{B.NA.13}\label{eq:B:share_Qdw_nom}
+  \mathit{share}^{\mathrm{nom}}_{Q_{dw},t}
+  \;=\;
+  \Delta\!\left(\frac{p^{Q_{dw}}_{t}\,Q_{dw,t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_Qag\_nom}: Agriculture sector nominal GVA share deviation.%
+}
+\begin{equation}\tag{B.NA.14}\label{eq:B:share_Qag_nom}
+  \mathit{share}^{\mathrm{nom}}_{Q_{ag},t}
+  \;=\;
+  \Delta\!\left(\frac{p^{Q_{ag}}_{t}\,Q_{ag,t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_VA\_sum\_nom}: Nominal GVA share sum; cross-checks that sector
+  shares aggregate to the total production-side measure.%
+}
+\begin{equation}\tag{B.NA.15}\label{eq:B:share_VA_sum_nom}
+  \mathit{share}^{\mathrm{nom}}_{VA,\Sigma,t}
+  \;=\;
+  \sum_{s} \mathit{share}^{\mathrm{nom}}_{Q_{s},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_x\_nom}: Export expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.16}\label{eq:B:share_x_nom}
+  \mathit{share}^{\mathrm{nom}}_{x,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{X}_{t}\,X_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_m\_nom}: Import expenditure nominal share deviation (negative
+  contribution to GDP).%
+}
+\begin{equation}\tag{B.NA.17}\label{eq:B:share_m_nom}
+  \mathit{share}^{\mathrm{nom}}_{m,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{M}_{t}\,M_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_c\_nom}: Consumption expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.18}\label{eq:B:share_c_nom}
+  \mathit{share}^{\mathrm{nom}}_{c,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{C}_{t}\,C_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_ib\_nom}: Business investment expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.19}\label{eq:B:share_ib_nom}
+  \mathit{share}^{\mathrm{nom}}_{ib,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{IB}_{t}\,IB_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_ih\_nom}: Housing investment expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.20}\label{eq:B:share_ih_nom}
+  \mathit{share}^{\mathrm{nom}}_{ih,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{IH}_{t}\,IH_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_g\_nom}: Government consumption expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.21}\label{eq:B:share_g_nom}
+  \mathit{share}^{\mathrm{nom}}_{g,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{G}_{t}\,G_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_ig\_nom}: Government investment expenditure nominal share deviation.%
+}
+\begin{equation}\tag{B.NA.22}\label{eq:B:share_ig_nom}
+  \mathit{share}^{\mathrm{nom}}_{ig,t}
+  \;=\;
+  \Delta\!\left(\frac{p^{IG}_{t}\,IG_{t}}{GDP_{t}}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{share\_E\_sum\_nom}: Expenditure-side nominal share sum; cross-checks that
+  all expenditure components aggregate consistently on the demand side.%
+}
+\begin{equation}\tag{B.NA.23}\label{eq:B:share_E_sum_nom}
+  \mathit{share}^{\mathrm{nom}}_{E,\Sigma,t}
+  \;=\;
+  \sum_{i} \mathit{share}^{\mathrm{nom}}_{i,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_YEN}: Nominal GDP log-level; sum of real GDP and the aggregate price
+  log-level.%
+}
+\begin{equation}\tag{B.NA.24}\label{eq:B:ln_YEN}
+  \ln YEN_{t}
+  \;=\;
+  \ln Q_{t} + \ln P_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_XEN}: Nominal export log-level; sum of the real export volume and the
+  export price log-level.%
+}
+\begin{equation}\tag{B.NA.25}\label{eq:B:ln_XEN}
+  \ln XEN_{t}
+  \;=\;
+  \ln X^{\mathrm{level}}_{t} + \ln p^{X,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_MEN}: Nominal import log-level; sum of the real import volume and the
+  import price log-level.%
+}
+\begin{equation}\tag{B.NA.26}\label{eq:B:ln_MEN}
+  \ln MEN_{t}
+  \;=\;
+  \ln m^{\mathrm{level}}_{t} + \ln p^{M,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tbn\_gdp}: Trade balance as a share of nominal GDP; ratio of the nominal
+  export--import gap to GDP, expressed in percentage-point units.%
+}
+\begin{equation}\tag{B.NA.27}\label{eq:B:tbn_gdp}
+  tbn^{gdp}_{t}
+  \;=\;
+  \frac{\ln XEN_{t} - \ln MEN_{t}}{100}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tb\_gap}: Trade balance gap; export-weight times export volume growth minus
+  import-weight times import volume growth, capturing the cyclical trade balance
+  contribution to aggregate demand.%
+}
+\begin{equation}\tag{B.NA.28}\label{eq:B:tb_gap}
+  tb^{\mathrm{gap}}_{t}
+  \;=\;
+  w_{x}\,\Delta\ln x_{t}
+  - w_{m}\,\Delta\ln m_{t}
+  - \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{inc\_out\_gap}: Income outflow gap; foreign-ownership share of mining
+  output times the mining utilisation gap and the commodity price gap, capturing
+  the cyclical profit repatriation drain on GNI relative to GDP.%
+}
+\begin{equation}\tag{B.NA.29}\label{eq:B:inc_out_gap}
+  \widehat{inc}^{out}_{t}
+  \;=\;
+  \phi_{fo}\,w_{qn,m}\,q^{m,\mathrm{gap}}_{t}
+  + \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{nfa\_gdp}: Net foreign assets as a share of GDP; accumulated current
+  account gaps plus a valuation adjustment proportional to the real exchange rate
+  gap.%
+}
+\begin{equation}\tag{B.NA.30}\label{eq:B:nfa_gdp}
+  \widehat{nfa}_{t}
+  \;=\;
+  \widehat{nfa}_{t-1}
+  + ca^{\mathrm{gap}}_{t}
+  + nfa_{\mathrm{reval}}\,s^{\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{nfa\_bar}: NFA trend; permanent terms-of-trade channel accumulating the
+  long-run effect of mining commodity price trend changes through the
+  foreign-ownership income drain (FEER mechanism).%
+}
+\begin{equation}\tag{B.NA.31}\label{eq:B:nfa_bar_na}
+  nfa^{\mathrm{bar}}_{t}
+  \;=\;
+  nfa^{\mathrm{bar}}_{t-1}
+  + \phi_{fo}\,w_{qn,m}\,\Delta pcom^{\mathrm{bar}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ca\_gap}: Current account gap; trade balance gap net of the income outflow
+  gap.%
+}
+\begin{equation}\tag{B.NA.32}\label{eq:B:ca_gap}
+  ca^{\mathrm{gap}}_{t}
+  \;=\;
+  tb^{\mathrm{gap}}_{t} - \widehat{inc}^{out}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{gni\_gap}: GNI gap; aggregate output gap net of the income outflow gap,
+  reflecting that foreign-owned mining profits do not accrue to domestic residents.%
+}
+\begin{equation}\tag{B.NA.33}\label{eq:B:gni_gap}
+  gni^{\mathrm{gap}}_{t}
+  \;=\;
+  \hat{y}_{AU,t} - \widehat{inc}^{out}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{sd\_gap}: Statistical discrepancy gap; residual between the expenditure-side
+  and production-side GDP measures in gap space.%
+}
+\begin{equation}\tag{B.NA.34}\label{eq:B:sd_gap}
+  sd^{\mathrm{gap}}_{t}
+  \;=\;
+  \ln Q^{E}_{t} - \ln Q_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{qn\_m\_abs}: Mining absorption into demand identity; mining potential
+  weighted into the aggregate demand accounting framework.%
+}
+\begin{equation}\tag{B.NA.35}\label{eq:B:qn_m_abs}
+  qn^{m}_{\mathrm{abs},t}
+  \;=\;
+  w_{qn,m}\,\ln QN_{m,t}
+  + \cdots
+\end{equation}

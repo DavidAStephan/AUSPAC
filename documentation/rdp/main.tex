@@ -1,0 +1,81 @@
+%% main.tex — AUSPAC RDP document shell
+%% DESIGN §2: \input each section; compile with tectonic main.tex
+\input{preamble}
+
+\begin{document}
+
+%% =========================================================================
+%% FRONT MATTER
+%% =========================================================================
+\maketitle
+\thispagestyle{empty}
+
+%% --- Abstract (DESIGN §1: ~100 words, 5 sentences, third person) ---------
+\begin{abstract}
+\noindent
+We document AUSPAC, a semi-structural macroeconometric model of the Australian economy
+built in the FR-BDF/ECB-MC tradition, with 405 endogenous variables, 92 shocks, and
+657 parameters.
+A five-way gross-value-added partition separates mining, non-mining market, non-market
+services, dwellings, and agriculture; the non-mining-market branch carries the polynomial
+adjustment cost (PAC) engine, estimated on 55 years of Australian national-accounts data.
+Three expectation regimes --- backward VAR, hybrid financial-forward, and full
+model-consistent --- each satisfy Blanchard--Kahn conditions from the same model file.
+A commodity trend/cycle decomposition with a permanent Dutch-disease exchange-rate trend
+delivers sign-correct commodity transmission: a 10 per cent commodity boom lifts the
+output gap by 0.203 per cent at Q36 while appreciating the Australian dollar by 4.1 per cent.
+A 100 basis-point monetary tightening contracts the output gap by 0.339 per cent at Q7,
+broadly consistent with published MARTIN and RBA-DSGE responses.
+\end{abstract}
+
+\vspace{1em}
+\noindent
+\textbf{JEL Classification:} C51, C53, E17, E32, E37, E52, F41, Q33\\[0.3em]
+{\sloppy\noindent
+\textbf{Keywords:} semi-structural model; polynomial adjustment costs; industry disaggregation;
+model-consistent expectations; commodity currency; monetary policy transmission; Australian
+economy\par}
+
+\clearpage
+
+%% --- Table of contents ---------------------------------------------------
+\tableofcontents
+\clearpage
+
+%% =========================================================================
+%% MAIN TEXT SECTIONS
+%% =========================================================================
+\input{sections/S01_intro}
+\input{sections/S02_overview}
+\input{sections/S03_expectations}
+\input{sections/S04_supply}
+\input{sections/S05_households}
+\input{sections/S06_investment}
+\input{sections/S07_labour}
+\input{sections/S08_prices}
+\input{sections/S09_trade}
+\input{sections/S10_fiscal_monetary}
+\input{sections/S11_properties}
+\input{sections/S12_conclusion}
+
+%% =========================================================================
+%% APPENDICES
+%% =========================================================================
+\appendix
+%% Equation numbering resets automatically per section via \numberwithin (DESIGN §7)
+
+\input{appendix/A_pac}
+\input{appendix/B_equations}
+\input{appendix/C_variables}
+\input{appendix/D_parameters}
+\input{appendix/E_data}
+\input{appendix/F_solution}
+
+%% =========================================================================
+%% REFERENCES
+%% =========================================================================
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

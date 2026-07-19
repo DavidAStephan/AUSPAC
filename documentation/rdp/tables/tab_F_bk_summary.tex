@@ -1,0 +1,65 @@
+%% tab_F_bk_summary.tex — Blanchard–Kahn stability summary by regime (Appendix F)
+%% Sources: dynare/check_bk_report.txt (HYBRID pin),
+%%           dynare/check_bk_report_regime1.txt (full-MCE pin),
+%%           dynare/check_bk_var.m (VAR gate description),
+%%           paper_sections/02-at-a-glance.md §2.5,
+%%           paper_sections/17-model-properties.md §17.1.
+%% \input from appendix/F_solution.tex
+\begin{table}[htbp]
+\caption{Stability Gate by Expectation Regime}
+\label{tab:bk_summary}
+\begin{center}
+\small
+\begin{tabular}{@{}
+  L{3.8cm}
+  L{2.0cm}
+  S[table-format=2.0]
+  S[table-format=1.6]
+  L{3.2cm}
+  L{2.0cm}@{}}
+\toprule
+\textbf{Regime} &
+  \textbf{PV structure} &
+  {$n_{\exp}$} &
+  {$\max|\mathrm{eig}|$} &
+  \textbf{Gate} &
+  \textbf{Status} \\
+\midrule
+VAR (\texttt{REGIME=0}) &
+  Purely backward &
+  0 &
+  1.000000 &
+  \texttt{check\_bk\_var}: bounded transition $+$ IRF-magnitude bound &
+  \textbf{PASS} \\[4pt]
+Full MCE (\texttt{REGIME=1}) &
+  All PVs model-consistent &
+  11 &
+  2.057685 &
+  Blanchard--Kahn rank $+$ IRF-magnitude bound &
+  \textbf{PASS} \\[4pt]
+Hybrid (\texttt{REGIME=2}) &
+  Financial PVs forward only &
+  3 &
+  1.087546 &
+  Blanchard--Kahn rank $+$ IRF-magnitude bound &
+  \textbf{PASS} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:}
+$n_{\exp}$ is the number of forward-looking jump variables required to satisfy the
+Blanchard--Kahn condition; it must equal the number of forward-looking present-value objects
+declared in the regime.  The VAR regime has no forward variables ($n_{\exp}=0$); it is gated
+instead by the bounded-transition condition $\max|\mathrm{eig}(T)|\leq 1$ on the linearised
+backward transition $T=-J_0^{-1}J_{-1}$, supplemented by an IRF-magnitude bound, because unit
+roots from the $I(1)$ trend levels coexist with any potential explosive transient and the
+Blanchard--Kahn test alone cannot distinguish the two.
+Eigenvalue numbers for the forward regimes are read from
+\texttt{check\_bk\_report\_regime1.txt} (full MCE) and
+\texttt{check\_bk\_report\_regime2.txt} (Hybrid), both pinned 2026-07-09.
+The Hybrid gate is also reported in \texttt{check\_bk\_report.txt} (default pin at REGIME=2).
+The steady-state residual $\max|\text{static resid}|=4.441\times10^{-16}$ is common to all
+three regimes; it replaces the Dynare-internal SS check, which is disabled when
+\texttt{nocheck} is set.
+\end{table}

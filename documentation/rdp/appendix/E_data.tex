@@ -1,0 +1,130 @@
+%% E_data.tex --- Appendix E: Data Sources
+%% DESIGN §3 / App E spec: series, ABS/RBA catalogue numbers, transformations.
+%% Source: data/DATA_DICTIONARY.md (118 series, audit 2026-06-22);
+%%         data/FORECASTING_DATA_UPDATE_GUIDE.md (sourcing policy, 2026-06-28).
+%% Table fragment: tables/tab_data_series.tex
+
+\section{Data Sources}
+\label{app:data}
+
+\subsection{Sourcing policy}
+\label{app:data:policy}
+
+All Australian macroeconomic data are drawn from official ABS and RBA
+publications.  For domestic national accounts, labour market, wages, prices
+and industry-supply series, the Australian Bureau of Statistics (ABS) is the
+primary and authoritative source.  RBA statistical tables are used for
+monetary and financial series --- interest rates, exchange rates, credit
+aggregates and commodity prices --- where the RBA is the publishing body.
+Foreign-block series (US output gap, US inflation) are drawn from the US
+Federal Reserve (FRED) / OECD Main Economic Indicators.  The principle,
+followed throughout estimation, is to prefer ABS for any series for which
+ABS publishes an official seasonally adjusted (SA) quarterly series, and to
+use FRED or OECD-MEI only where no ABS equivalent exists or where the series
+is inherently foreign.  Where only Original (unadjusted) data are published
+--- for example, export price indices (ABS 6457), residential property prices
+(ABS 6416), capital stocks (ABS 5204) and balance-of-payments stocks (ABS
+5302) --- we use Original data and adopt the appropriate estimation strategy
+(year-ended growth forms, Hodrick--Prescott filtering, or level cointegration)
+to limit the influence of residual seasonality.
+
+\subsection{Sample coverage}
+\label{app:data:sample}
+
+The estimation sample for the principal behavioural equations is
+1993:Q1--2023:Q4, yielding 124 usable quarterly observations after
+end-point trimming.  The sample is bounded at the start by the availability
+of the Australian Bureau of Statistics Wage Price Index (ABS~6345, starting
+1997:Q3 for the total-hours aggregate) and by the desire to avoid
+estimation instability around the early 1990s recession and the preceding
+floating-exchange-rate adjustment; for equations that do not require the
+WPI, the sample extends back to 1980:Q1.  Capital-stock accumulation
+equations use annual data from ABS 5204 (Net Capital Stock, Table~63;
+GFCF by Industry, Table~64), disaggregated to quarterly frequency by the
+proportional Denton method using ABS 5625 (Private New Capital Expenditure)
+as the quarterly indicator series.  Industry input--output bridge weights are
+calibrated from the 2021--22 ABS 5209 Input--Output tables (the latest
+reference year available at estimation).
+
+House-price data are spliced: the ABS 6416 Residential Property Price
+Index for the weighted average of eight capital cities
+(series~\texttt{A83728455L}) provides the level from 2003:Q3 to 2021:Q4,
+when the ABS discontinued the quarterly RPPI.  Pre-2003 observations use
+growth rates from a long historical index (\texttt{house\_price\_history\_long.csv},
+1959:Q3--2018:Q2), which provides only the growth scaffold; post-2021 the
+series is extended via the ABS 6432 mean price of residential dwellings
+(\texttt{A83728647F}).  The provenance of the pre-2003 scaffold series is
+not recorded in the committed codebase.\footnote{%
+  The pre-2003 growth scaffold (\texttt{house\_price\_history\_long.csv})
+  carries no series identifier or institutional source. Only q/q growth
+  rates from that file enter the spliced series; the level is discarded by
+  the chain-link at 2003:Q3. The live cyclical gap and all estimated
+  house-price coefficients therefore rest on ABS-sourced levels from 2003
+  onwards.}
+
+For the ten forecast observables used in the Dynare estimation step
+(\texttt{dynare/estimation\_data.mat}), the common sample extends to
+2024:Q4 following a 2026-06-28 re-pointing of consumption
+(\texttt{A2304081W}) and non-mining investment (Denton series from ABS
+5625/5204) away from the earlier stale FRED proxies.  Three of the ten
+observables --- the Australian output gap (\({\hat{y}}_{\mathrm{AU}}\)),
+the US output gap (\({\hat{y}}_{\mathrm{US}}\)) and the trend-GDP growth
+deviation (\(\dot{\bar{y}}_{\mathrm{gap}}\)) --- are filter constructs
+(Hamilton or Hodrick--Prescott gaps), not raw downloads.
+
+\subsection{Known data quality flags}
+\label{app:data:flags}
+
+The data audit conducted in June~2026 identified several series where the
+production pipeline reads a series type other than the intended one.  We
+document the most consequential here; fuller detail appears in
+\texttt{data/DATA\_DICTIONARY.md}.
+
+First, the dwelling-investment series used as an absorption-demand weight in
+the imports error-correction equation
+(\texttt{estimate\_trade\_imports.m}) reads ABS column~12 of
+\texttt{abs\_5206\_vol.xlsx}, which contains the Henderson-trend series for
+Ownership Transfer Costs (\texttt{A2304223T}), not the intended SA
+Dwellings-Total series (\texttt{A2304098T}, column~91).  This is a
+wrong-series and wrong-type read; it enters the non-energy-import
+coefficients \(b_{0}^{m,ne}\) and \(b_{1}^{m,ne}\) at
+approximately 16 per cent of the absorption-demand weight.
+
+Second, the saving-ratio estimation (\texttt{estimate\_sfc\_saving\_lite.m})
+uses \texttt{A2302898C} (total gross income, Trend) as the denominator of
+the household saving ratio.  The description in the estimator mislabels this
+as gross disposable income; the correct SA GDI is \texttt{A2302939L}.  The
+resulting saving-ratio shares and the downstream wealth gap parameter
+\(\omega_{sav}\) are biased by the over-stated denominator.
+
+Third, the CPI energy sub-components (automotive fuel, electricity, gas)
+enter the piQ domestic deflator equation as Original (not seasonally
+adjusted) series, which is the only granularity ABS 6401 publishes at this
+level of disaggregation.  The estimation procedure demeaned these series
+but did not apply seasonal corrections; residual seasonality attenuates the
+estimated energy pass-through coefficients.
+
+Fourth, Average Weekly Earnings (ABS 6302, series \texttt{A84990050R})
+fills the wage-inflation observable prior to 1997:Q3, when the Wage Price
+Index begins.  The ABS 6302 file as downloaded contains only Trend variants;
+the AWE fallback therefore injects Henderson-smoothed wage growth into the
+pre-WPI portion of the wage Phillips estimation sample.  This is documented
+in the estimator header and flagged for a re-download of the non-trend 6302
+sheet.
+
+None of these flags affect the sign or broad magnitude of the principal IRF
+results reported in Section~\ref{sec:properties}.  They are documented
+here for completeness and to guide future data refresh work.
+
+\subsection{Series inventory}
+\label{app:data:inventory}
+
+Table~\ref{tab:data_series} lists the 118 series in the estimation and
+calibration pipeline, organised by domain.  Columns report the ABS or RBA
+series identifier, description, source file and catalogue reference,
+the transformation applied before estimation, and the published series type
+(Seasonally Adjusted, Original, or Trend).  Footnotes flag the instances
+where the audited type differs from the intended type, as described in
+Section~\ref{app:data:flags} above.
+
+\input{tables/tab_data_series}

@@ -1,0 +1,46 @@
+%% tab_est_exports.tex — Two-panel estimation table for export ECM
+%% Numbers: paper_sections/10-trade.md Table 10.1; dynare/au_pac.mod parameter block
+%% \input from sections/S09_trade.tex
+
+\begin{table}[t]
+\caption{Export ECM --- long-run target and dynamic equation.}
+\label{tab:est_exports}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Estimate} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Long-run export target $\ln X^{eq}$
+  (equation~\eqref{eq:x_target})}} \\
+\addlinespace[2pt]
+$\beta_x$         & LR income elasticity (unit)                   & 1.000  & {}    & Imposed (theory; AU OLS $-0.30$, wrong-signed) \\
+$\gamma_x$        & LR RER elasticity                             & 0.400  & {}    & Calibrated (AU OLS $\approx+10.8$, unidentified) \\
+$w^{\mathrm{res}}_x$ & Mining/resource share of exports           & 0.513  & {}    & Calibrated (ABS 5368 gross-trade shares) \\
+$w^{\mathrm{ag}}_x$  & Agriculture share of exports               & 0.100  & {}    & Calibrated (ABS 5368 rural share) \\
+$\eta_{xm}$       & Resource exports $\to$ mining VA elasticity   & 1.000  & {}    & Calibrated (accounting; reporting only) \\
+$b_{{xres}}$      & Resource-export RER elasticity                & 0.000  & {}    & Calibrated (price-taker capacity) \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Dynamic ECM
+  (equation~\eqref{eq:x_sr}), $N = 126$, $R^2 = 0.20$}} \\
+\addlinespace[2pt]
+$b^x_0$ & ECM speed ($x^{gap}$ error-correction)         &  0.3749 & 0.081 & Estimated ($t = -4.62$; SA series) \\
+$b^x_1$ & $\Delta\ln X$ lag AR(1)                        &  0.0979 & 0.091 & Estimated ($t = 1.07$, insig.; SA series) \\
+$b^x_2$ & Short-run world-demand loading                 &  0.0220 & {}    & Calibrated/imposed (AU OLS $+0.33$, $t=1.55$, insig.; model carries 0.0220) \\
+$b^x_3$ & Short-run RER competitiveness loading          &  0.100  & {}    & Imposed (wp1044 theory; AU OLS $-7.56$, wrong-signed) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Estimated by OLS on ABS 5206 Seasonally-Adjusted chain-volume export
+series, 1993:Q1--2023:Q4 ($N = 126$). Panel~A long-run elasticities and competitiveness weights
+are not identified on the Australian sample and are imposed at \citet{dubois2026frbdf} theory
+values or calibrated from ABS input--output and gross-trade shares. The short-run RER coefficient
+$b^x_3 = +0.10$ is imposed at the wp1044 theory value; free AU OLS returns $-7.56$ ($t = -1.14$),
+wrong-signed relative to theory and inconsistent with a standard competitiveness channel.
+The sample-stability caveat on $b^x_0$: excluding COVID quarters 2020:Q2--2020:Q3 raises
+the speed to $0.56$, a 2.3~standard-error move, reflecting border-closure disruptions.
+Blank standard errors indicate imposed or calibrated values.
+Sources: \texttt{results\_exports.txt}; \citet{dubois2026frbdf} Table~3.5.20;
+\citet{abs2024na} (ABS 5206 Table~2, Series Type: Seasonally Adjusted).
+\end{table}

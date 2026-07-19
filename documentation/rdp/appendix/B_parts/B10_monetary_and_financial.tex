@@ -1,0 +1,316 @@
+% ============================================================
+% Appendix B — MONETARY AND FINANCIAL
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.MF.1)--(B.MF.22); behavioural and policy
+% equations carry a residual term; identities do not.
+% ============================================================
+
+\subsection*{MONETARY AND FINANCIAL}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_gap}: Taylor rule; the policy rate gap is a smoothed function of the
+  inflation gap and the unemployment gap (MARTIN style on unemployment).%
+}
+\begin{equation}\tag{B.MF.1}\label{eq:B:i_gap}
+  i^{\mathrm{gap}}_{t}
+  \;=\;
+  \lambda_{i}\,i^{\mathrm{gap}}_{t-1}
+  + (1-\lambda_{i})\!\left[\alpha_{i}\,\pi^{AU,\mathrm{gap}}_{t}
+    - \beta_{u}\,u^{\mathrm{gap}}_{t}\right]
+  + \varepsilon_{i,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tp}: Australian 10Y term premium; autoregressive process shifted by the
+  US term premium and the sovereign risk premium.%
+}
+\begin{equation}\tag{B.MF.2}\label{eq:B:tp}
+  tp_{t}
+  \;=\;
+  \rho_{tp}\,tp_{t-1}
+  + \alpha_{tp,us}\,ustp^{\mathrm{gap}}_{t}
+  - \phi_{tp,cp}\,cp^{\mathrm{gap}}_{t}
+  + \varepsilon_{tp,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_i}: Policy rate present value; belief-VAR $h$-vector linear combination
+  of the companion state vector entering the term-structure arbitrage equation.%
+}
+\begin{equation}\tag{B.MF.3}\label{eq:B:pv_i}
+  PV_{t}(i^{\mathrm{gap}})
+  \;=\;
+  \sum_{k} h^{i}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_10y}: 10Y government bond yield; pure expectations hypothesis plus the
+  term premium and the sovereign risk premium.%
+}
+\begin{equation}\tag{B.MF.4}\label{eq:B:i_10y}
+  i^{10y}_{t}
+  \;=\;
+  \frac{i_{AU,t} + PV_{t}(i^{\mathrm{gap}})}{100}
+  + tp_{t}
+  + cp^{\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_lh}: Mortgage rate; blend of the short policy rate and the 10Y bond
+  yield (variable/fixed-rate mix) with a spread, smoothed by partial adjustment.%
+}
+\begin{equation}\tag{B.MF.5}\label{eq:B:i_lh}
+  i_{lh,t}
+  \;=\;
+  \rho_{lh}\,i_{lh,t-1}
+  + (1-\rho_{lh})\!\left[
+    \omega_{lh}\,i_{AU,t}
+    + (1-\omega_{lh})\,i^{10y}_{t}
+    + spread_{lh}
+  \right]
+  + \varepsilon_{lh,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_dep}: Household deposit/savings rate; blend of the short rate and the
+  10Y bond yield with a deposit spread, smoothed by partial adjustment.%
+}
+\begin{equation}\tag{B.MF.6}\label{eq:B:i_dep}
+  i_{dep,t}
+  \;=\;
+  \rho_{dep}\,i_{dep,t-1}
+  + (1-\rho_{dep})\!\left[
+    \omega_{dep}\,i_{AU,t}
+    + (1-\omega_{dep})\,i^{10y}_{t}
+    + spread_{dep}
+  \right]
+  + \varepsilon_{dep,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_F}: Financial sector discount rate; partial adjustment toward the
+  10Y bond yield augmented by a sector-specific risk premium.%
+}
+\begin{equation}\tag{B.MF.7}\label{eq:B:i_F}
+  i^{F}_{t}
+  \;=\;
+  i_{F,\mathrm{prem}}(1-\rho_{i,\mathrm{asset}})
+  + (1-\rho_{i,\mathrm{asset}})\,i^{10y}_{t}
+  + \rho_{i,\mathrm{asset}}\,i^{F}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_G}: Government sector discount rate; partial adjustment toward the
+  10Y government bond yield.%
+}
+\begin{equation}\tag{B.MF.8}\label{eq:B:i_G}
+  i^{G}_{t}
+  \;=\;
+  (1-\rho_{i,\mathrm{asset}})\,i^{10y}_{t}
+  + \rho_{i,\mathrm{asset}}\,i^{G}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_H}: Household sector discount rate; partial adjustment toward the 10Y
+  bond yield augmented by a household risk premium.%
+}
+\begin{equation}\tag{B.MF.9}\label{eq:B:i_H}
+  i^{H}_{t}
+  \;=\;
+  i_{H,\mathrm{prem}}(1-\rho_{i,\mathrm{asset}})
+  + (1-\rho_{i,\mathrm{asset}})\,i^{10y}_{t}
+  + \rho_{i,\mathrm{asset}}\,i^{H}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_N}: Non-financial private sector discount rate; partial adjustment toward
+  the 10Y bond yield augmented by a sector risk premium.%
+}
+\begin{equation}\tag{B.MF.10}\label{eq:B:i_N}
+  i^{N}_{t}
+  \;=\;
+  i_{N,\mathrm{prem}}(1-\rho_{i,\mathrm{asset}})
+  + (1-\rho_{i,\mathrm{asset}})\,i^{10y}_{t}
+  + \rho_{i,\mathrm{asset}}\,i^{N}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_COE}: Cost-of-equity spread; autoregressive process shifted by the
+  deviation of the 10Y bond yield from its steady state.%
+}
+\begin{equation}\tag{B.MF.11}\label{eq:B:s_COE}
+  s_{COE,t}
+  \;=\;
+  \rho_{COE}\,s_{COE,t-1}
+  + \alpha_{COE}\!\left(i^{10y}_{t} - \bar{i}^{10y}\right)
+  + \varepsilon_{COE,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_COE}: Cost of equity; 10Y government bond yield plus the equity
+  risk spread.%
+}
+\begin{equation}\tag{B.MF.12}\label{eq:B:i_COE}
+  i_{COE,t}
+  \;=\;
+  i^{10y}_{t} + s_{COE,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_LB\_firms}: Large-business lending spread; autoregressive process
+  shifted by the deviation of the 10Y bond yield from its steady state.%
+}
+\begin{equation}\tag{B.MF.13}\label{eq:B:s_LB_firms}
+  s^{LB,\mathrm{firms}}_{t}
+  \;=\;
+  \rho_{LB}\,s^{LB,\mathrm{firms}}_{t-1}
+  + \alpha_{LB}\!\left(i^{10y}_{t} - \bar{i}^{10y}\right)
+  + \varepsilon_{LB,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_LB\_firms}: Large-business lending rate; 10Y bond yield plus the
+  large-business lending spread.%
+}
+\begin{equation}\tag{B.MF.14}\label{eq:B:i_LB_firms}
+  i^{LB,\mathrm{firms}}_{t}
+  \;=\;
+  i^{10y}_{t} + s^{LB,\mathrm{firms}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_BBB}: BBB corporate bond spread; autoregressive process shifted by
+  the deviation of the 10Y bond yield from its steady state.%
+}
+\begin{equation}\tag{B.MF.15}\label{eq:B:s_BBB}
+  s^{BBB}_{t}
+  \;=\;
+  \rho_{BBB}\,s^{BBB}_{t-1}
+  + \alpha_{BBB}\!\left(i^{10y}_{t} - \bar{i}^{10y}\right)
+  + \varepsilon_{BBB,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_BBB}: BBB corporate bond rate; 10Y bond yield plus the BBB
+  corporate spread.%
+}
+\begin{equation}\tag{B.MF.16}\label{eq:B:i_BBB}
+  i^{BBB}_{t}
+  \;=\;
+  i^{10y}_{t} + s^{BBB}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{wacc}: Weighted average cost of capital; share-weighted blend of the
+  cost of equity, large-business lending rate, and BBB corporate bond rate.%
+}
+\begin{equation}\tag{B.MF.17}\label{eq:B:wacc}
+  wacc_{t}
+  \;=\;
+  \omega_{coe}\,i_{COE,t}
+  + \omega_{lb}\,i^{LB,\mathrm{firms}}_{t}
+  + \omega_{bbb}\,i^{BBB}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{cp\_gap}: Sovereign risk premium gap; autoregressive process tilted by
+  the government net-wealth gap and the contemporaneous fiscal balance.%
+}
+\begin{equation}\tag{B.MF.18}\label{eq:B:cp_gap}
+  cp^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{cp}\,cp^{\mathrm{gap}}_{t-1}
+  - \phi_{db}\!\left(w_{G,t-1} - \bar{w}_{G}\right)
+  - \phi_{df}\,b^{G}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ustp\_gap}: US 10Y term-premium gap; exogenous autoregressive satellite
+  entering the Australian term premium equation.%
+}
+\begin{equation}\tag{B.MF.19}\label{eq:B:ustp_gap}
+  ustp^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{ustp}\,ustp^{\mathrm{gap}}_{t-1}
+  + \varepsilon_{ustp,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{lev\_nfc\_gap}: Non-financial corporate leverage gap; autoregressive
+  satellite used for financial stability reporting.%
+}
+\begin{equation}\tag{B.MF.20}\label{eq:B:lev_nfc_gap_mf}
+  lev^{nfc,\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{lev}\,lev^{nfc,\mathrm{gap}}_{t-1}
+  + \varepsilon_{lev,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ibar\_us}: US neutral interest rate; slow-moving partial adjustment
+  toward its long-run steady-state value.%
+}
+\begin{equation}\tag{B.MF.21}\label{eq:B:ibar_us}
+  \bar{i}^{US}_{t}
+  \;=\;
+  \lambda_{\bar{i},US}\,\bar{i}^{US}_{t-1}
+  + (1-\lambda_{\bar{i},US})\,\bar{i}^{US,ss}
+  + \varepsilon_{\bar{i},US,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_us}: US Taylor rule; the US policy rate is determined by the neutral
+  rate, lagged inflation gap, and lagged output gap.%
+}
+\begin{equation}\tag{B.MF.22}\label{eq:B:i_us}
+  i^{US}_{t}
+  \;=\;
+  \bar{i}^{US}_{t}
+  + \alpha_{i,US}\,\pi^{US,\mathrm{gap}}_{t-1}
+  + \beta_{i,US}\,\hat{y}^{US}_{t-1}
+  + \varepsilon_{i,US,t}
+\end{equation}

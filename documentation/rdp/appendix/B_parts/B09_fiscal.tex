@@ -1,0 +1,394 @@
+% ============================================================
+% Appendix B --- FISCAL
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.FI.1)--(B.FI.28); behavioural and policy
+% equations carry a residual term; identities do not.
+% ============================================================
+
+\subsection*{FISCAL}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_g}: Government consumption growth; automatic stabiliser response to
+  the output gap plus error-correction toward a long-run spending target anchored
+  to non-market potential output.%
+}
+\begin{equation}\tag{B.FI.1}\label{eq:B:dln_g}
+  \Delta\ln g_{t}
+  \;=\;
+  \rho_{g}\,\Delta\ln g_{t-1}
+  + b_{0}^{g}\,\hat{y}_{AU,t-1}
+  + \phi_{g}\!\left(\ln QN^{g}_{target,t-1} - \ln QN_{nmk,t-1}\right)
+  + g_{g}
+  + \varepsilon_{g,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ig}: Government investment growth; smoothed with automatic stabiliser
+  leg and a long-run growth drift.%
+}
+\begin{equation}\tag{B.FI.2}\label{eq:B:dln_ig}
+  \Delta\ln ig_{t}
+  \;=\;
+  \rho_{ig}\,\Delta\ln ig_{t-1}
+  + b_{ig}\,\hat{y}_{AU,t-1}
+  + g_{g}
+  + \varepsilon_{ig,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IG}: Government investment log-level; running accumulator for the
+  government investment stock entering the expenditure identity.%
+}
+\begin{equation}\tag{B.FI.3}\label{eq:B:ln_IG}
+  \ln IG_{t}
+  \;=\;
+  \ln IG_{t-1} + \Delta\ln ig_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{g\_hat}: Government consumption gap; deviation of government consumption
+  growth from its trend, entering domestic demand aggregates.%
+}
+\begin{equation}\tag{B.FI.4}\label{eq:B:g_hat}
+  \hat{g}_{t}
+  \;=\;
+  \Delta\ln g_{t} - g_{g}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_G\_rep}: Government spending reporting aggregate; combined government
+  consumption and investment growth for diagnostic reporting.%
+}
+\begin{equation}\tag{B.FI.5}\label{eq:B:dln_G_rep}
+  \Delta\ln G^{rep}_{t}
+  \;=\;
+  w_{gc}\,\Delta\ln g_{t} + w_{gi}\,\Delta\ln ig_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{g\_dem\_gap}: Cumulated government demand gap; running integral of the
+  government consumption gap, providing a stationary gap measure for demand
+  accounting (ECB-MC App~E convention).%
+}
+\begin{equation}\tag{B.FI.6}\label{eq:B:g_dem_gap}
+  g^{dem,gap}_{t}
+  \;=\;
+  g^{dem,gap}_{t-1} + \hat{g}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_GST\_gap}: GST rate gap; partial adjustment to steady state with
+  automatic stabiliser response to the output gap.%
+}
+\begin{equation}\tag{B.FI.7}\label{eq:B:tau_GST_gap}
+  \tau^{GST,gap}_{t}
+  \;=\;
+  \rho_{\tau,GST}\,\tau^{GST,gap}_{t-1}
+  + \alpha_{\tau}\,\hat{y}_{AU,t-1}
+  + \varepsilon_{\tau,GST,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_PAYG\_gap}: PAYG income tax rate gap; partial adjustment with
+  automatic stabiliser response to the output gap.%
+}
+\begin{equation}\tag{B.FI.8}\label{eq:B:tau_PAYG_gap}
+  \tau^{PAYG,gap}_{t}
+  \;=\;
+  \rho_{\tau,PAYG}\,\tau^{PAYG,gap}_{t-1}
+  + \alpha_{\tau}\,\hat{y}_{AU,t-1}
+  + \varepsilon_{\tau,PAYG,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_CIT\_gap}: Corporate income tax rate gap; partial adjustment with
+  automatic stabiliser response to the output gap.%
+}
+\begin{equation}\tag{B.FI.9}\label{eq:B:tau_CIT_gap}
+  \tau^{CIT,gap}_{t}
+  \;=\;
+  \rho_{\tau,CIT}\,\tau^{CIT,gap}_{t-1}
+  + \alpha_{\tau}\,\hat{y}_{AU,t-1}
+  + \varepsilon_{\tau,CIT,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_stamp\_gap}: Stamp-duty rate gap; pure AR policy lever with no
+  automatic stabiliser leg.%
+}
+\begin{equation}\tag{B.FI.10}\label{eq:B:tau_stamp_gap}
+  \tau^{stamp,gap}_{t}
+  \;=\;
+  \rho_{\tau,stamp}\,\tau^{stamp,gap}_{t-1}
+  + \varepsilon_{stamp,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_prop\_gap}: Property and land tax rate gap; AR policy lever
+  for the housing cost channel.%
+}
+\begin{equation}\tag{B.FI.11}\label{eq:B:tau_prop_gap}
+  \hat{\tau}^{prop}_{t}
+  \;=\;
+  \rho_{\tau,prop}\,\hat{\tau}^{prop}_{t-1}
+  + \varepsilon_{\tau,prop,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{gov\_debt\_res}: Government debt residual; tracks the sovereign balance
+  accumulation by aliasing the government sector budget balance.%
+}
+\begin{equation}\tag{B.FI.12}\label{eq:B:gov_debt_res}
+  d^{G,res}_{t}
+  \;=\;
+  b^{G}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_F}: Financial sector transfer payment; partial adjustment of the
+  sector-level transfer toward its steady-state value.%
+}
+\begin{equation}\tag{B.FI.13}\label{eq:B:tau_F}
+  \tau^{F}_{t}
+  \;=\;
+  (1 - \rho_{stab,1})\,\tau^{F}_{t-1}
+  + \rho_{stab,1}\,\bar{\tau}^{F}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_N}: Non-financial sector transfer payment; partial adjustment toward
+  steady state, mirroring the financial sector transfer structure.%
+}
+\begin{equation}\tag{B.FI.14}\label{eq:B:tau_N}
+  \tau^{N}_{t}
+  \;=\;
+  (1 - \rho_{stab,1})\,\tau^{N}_{t-1}
+  + \rho_{stab,1}\,\bar{\tau}^{N}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_G}: Government transfer payment; automatic stabiliser plus a
+  debt-stabilising correction when government wealth deviates from target.%
+}
+\begin{equation}\tag{B.FI.15}\label{eq:B:tau_G}
+  \tau^{G}_{t}
+  \;=\;
+  (1 - \rho_{stab,1})\,\tau^{G}_{t-1}
+  + \rho_{stab,1}\,\bar{\tau}^{G}
+  - 0.05\,\hat{y}_{AU,t}
+  + \kappa_{debt,fiscal}(w_{G,t-1} - \bar{w}_{G})
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{b\_F}: Financial sector budget balance; investment-spending deviation,
+  transfer deviation, and interest income on financial-sector net wealth.%
+}
+\begin{equation}\tag{B.FI.16}\label{eq:B:b_F}
+\begin{aligned}
+  b^{F}_{t}
+  \;=\;&
+  -w_{ib}\!\left(\Delta\ln ib_{t} - g_{ib}\right)
+  - \left(\tau^{F}_{t} - \bar{\tau}^{F}\right) \\
+  &+ \frac{i^{F}_{t} - \left(\bar{i} + \bar{tp} + i_{F,prem}\right)}{100}\,\bar{w}_{F}
+\end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{b\_G}: Government sector budget balance; spending deviations, automatic
+  stabilisers, resource revenue windfall, government transfer deviation, and
+  interest income on government net wealth.%
+}
+\begin{equation}\tag{B.FI.17}\label{eq:B:b_G}
+\begin{aligned}
+  b^{G}_{t}
+  \;=\;&
+  -w_{gc}\!\left(\Delta\ln g_{t} - g_{g}\right)
+  - w_{gi}\!\left(\Delta\ln ig_{t} - g_{g}\right)
+  + 0.30\,\hat{y}_{AU,t} \\
+  &- \left(\tau^{G}_{t} - \bar{\tau}^{G}\right)
+  + \frac{i^{G}_{t} - \left(\bar{i} + \bar{tp}\right)}{100}\,\bar{w}_{G}
+  + \frac{rev^{res,gap}_{t}}{100}
+\end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{b\_H}: Household sector budget balance; consumption and housing investment
+  deviations from trend plus interest income on household net wealth position.%
+}
+\begin{equation}\tag{B.FI.18}\label{eq:B:b_H}
+\begin{aligned}
+  b^{H}_{t}
+  \;=\;&
+  w_{c}\!\left(\hat{y}_{AU,t} - \left(\Delta\ln c_{t} - g_{c}\right)\right)
+  - w_{ih}\!\left(\Delta\ln ih_{t} - g_{ih}\right) \\
+  &+ \frac{i^{H}_{t} - \left(\bar{i} + \bar{tp} + i_{H,prem}\right)}{100}
+    \left(-\bar{w}_{F} - \bar{w}_{G} - \bar{w}_{N}\right)
+\end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{b\_N}: Non-financial sector budget balance; interest income on
+  non-financial sector net wealth.%
+}
+\begin{equation}\tag{B.FI.19}\label{eq:B:b_N}
+  b^{N}_{t}
+  \;=\;
+  \frac{i^{N}_{t} - \left(\bar{i} + \bar{tp} + i_{N,prem}\right)}{100}\,\bar{w}_{N}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{b\_ROW}: Rest-of-world balance; residual ensuring the four domestic
+  sector balances sum to zero (sectoral accounting identity).%
+}
+\begin{equation}\tag{B.FI.20}\label{eq:B:b_ROW}
+  b^{ROW}_{t}
+  \;=\;
+  -\!\left(b^{F}_{t} + b^{G}_{t} + b^{H}_{t} + b^{N}_{t}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{w\_F}: Financial sector wealth stock; near-unit-root accumulation of
+  the sector budget balance toward its steady-state level.%
+}
+\begin{equation}\tag{B.FI.21}\label{eq:B:w_F}
+  w^{F}_{t}
+  \;=\;
+  0.98\,w^{F}_{t-1}
+  + 0.02\,\bar{w}_{F}
+  + b^{F}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{w\_G}: Government wealth stock (net debt dynamics); near-unit-root
+  accumulation of the government budget balance toward its steady-state level.%
+}
+\begin{equation}\tag{B.FI.22}\label{eq:B:w_G}
+  w^{G}_{t}
+  \;=\;
+  0.98\,w^{G}_{t-1}
+  + 0.02\,\bar{w}_{G}
+  + b^{G}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{w\_H}: Household net wealth stock; near-unit-root accumulation of
+  the household budget balance toward its steady-state position, which equals
+  the negative sum of all other sectors' steady-state wealth.%
+}
+\begin{equation}\tag{B.FI.23}\label{eq:B:w_H}
+  w^{H}_{t}
+  \;=\;
+  0.98\,w^{H}_{t-1}
+  + 0.02\!\left(-\bar{w}_{F} - \bar{w}_{G} - \bar{w}_{N}\right)
+  + b^{H}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{w\_N}: Non-financial sector wealth stock; near-unit-root accumulation
+  of the non-financial sector budget balance toward its steady-state level.%
+}
+\begin{equation}\tag{B.FI.24}\label{eq:B:w_N}
+  w^{N}_{t}
+  \;=\;
+  0.98\,w^{N}_{t-1}
+  + 0.02\,\bar{w}_{N}
+  + b^{N}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yf\_F}: Financial sector net income flow; interest income on net
+  wealth position less the sector transfer payment.%
+}
+\begin{equation}\tag{B.FI.25}\label{eq:B:yf_F}
+  yf^{F}_{t}
+  \;=\;
+  i^{F}_{t}\,\bar{w}_{F} - \tau^{F}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yf\_G}: Government net income flow; interest income on government net
+  wealth position.%
+}
+\begin{equation}\tag{B.FI.26}\label{eq:B:yf_G}
+  yf^{G}_{t}
+  \;=\;
+  i^{G}_{t}\,\bar{w}_{G}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yf\_H}: Household net income flow; interest income on the household
+  net wealth position (negative of all other sectors' wealth) plus all sector
+  transfer receipts.%
+}
+\begin{equation}\tag{B.FI.27}\label{eq:B:yf_H}
+  yf^{H}_{t}
+  \;=\;
+  i^{H}_{t}\!\left(-\bar{w}_{F} - \bar{w}_{G} - \bar{w}_{N}\right)
+  + \tau^{F}_{t} + \tau^{N}_{t} + \tau^{G}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yf\_N}: Non-financial sector net income flow; interest income on net
+  wealth position less the non-financial sector transfer payment.%
+}
+\begin{equation}\tag{B.FI.28}\label{eq:B:yf_N}
+  yf^{N}_{t}
+  \;=\;
+  i^{N}_{t}\,\bar{w}_{N} - \tau^{N}_{t}
+\end{equation}

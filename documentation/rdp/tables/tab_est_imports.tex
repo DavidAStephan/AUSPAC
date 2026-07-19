@@ -1,0 +1,55 @@
+%% tab_est_imports.tex — Two-panel estimation table for import ECM
+%% Numbers: paper_sections/10-trade.md Table 10.2; dynare/au_pac.mod parameter block
+%% \input from sections/S09_trade.tex
+
+\begin{table}[t]
+\caption{Import ECM --- long-run target and dynamic equation.}
+\label{tab:est_imports}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Estimate} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Non-energy import target $\ln M^{ne,eq}$
+  (equation~\eqref{eq:m_ne_target})}} \\
+\addlinespace[2pt]
+$\beta^{ne}_m$      & LR income elasticity (unit)              & 1.000  & {}    & Imposed (theory; AU free OLS collapsed to $\approx0$) \\
+$\gamma^{ne}_m$     & LR RER elasticity                        & -0.400 & {}    & Calibrated (AU OLS $\approx+55.9$, wrong-signed) \\
+$\gamma^{ne}_{pm}$  & Deflator EC-residual expenditure-switching & -0.400 & {}  & Calibrated (stationary; SS $= 0$ all shocks) \\
+$w^{ne}_m$          & Non-energy share of total imports        & 0.950  & {}    & Calibrated (ABS 5206) \\
+$w^{e}_m$           & Energy share of total imports            & 0.050  & {}    & Calibrated (ABS 5206) \\
+$\gamma^{e}_m$      & Energy import LR RER elasticity          & -0.190 & {}    & Calibrated \\
+$\gamma^{e}_{pm}$   & Energy deflator EC-residual switching    & -0.190 & {}    & Calibrated \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Non-energy dynamic ECM
+  (equation~\eqref{eq:m_ne_sr}), $N = 103$, sample 1997:Q1--2023:Q4}} \\
+\addlinespace[2pt]
+$b^{ne}_0$ & ECM speed ($m^{ne}\_gap$ error-correction)   & 0.0618 & 0.028 & Estimated ($t = -2.24$; SA series) \\
+$b^{ne}_1$ & $\Delta\ln M^{ne}$ lag AR(1)                 & 0.2320 & 0.091 & Estimated ($t = +2.54$; SA series) \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel C. IAD import-content weights}} \\
+\addlinespace[2pt]
+$w^{iad,ne}_{c}$    & Non-energy import content: consumption   & 0.193  & {}    & Calibrated (ABS I-O / wp1044) \\
+$w^{iad,ne}_{ib}$   & Non-energy import content: business inv. & 0.276  & {}    & Calibrated \\
+$w^{iad,ne}_{ih}$   & Non-energy import content: housing inv.  & 0.161  & {}    & Calibrated \\
+$w^{iad,ne}_{g}$    & Non-energy import content: government    & 0.106  & {}    & Calibrated \\
+$w^{iad,ne}_{x}$    & Non-energy import content: exports       & 0.337  & {}    & Calibrated \\
+$\omega^{imp}_m$    & Mining-capex import content              & 0.174  & {}    & Calibrated (ABS I-O; LNG/equipment) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Estimated by OLS on ABS 5206 Seasonally-Adjusted chain-volume import
+series. The non-energy ECM speed $b^{ne}_0 = 0.0618$ is estimated against the IAD demand index;
+the predecessor value of $0.3090$ was estimated against an HP-detrended target and is not
+comparable. The AR(1) term $b^{ne}_1 = 0.2320$ is the SA-series estimate; the earlier value of
+$0.0950$ was a silent-drift artefact corrected in the 2026 data audit. All long-run elasticities
+are imposed or calibrated: free AU OLS returns insignificant or wrong-signed income elasticities
+and excessive RER magnitudes. Deflator EC-residual switching ($\gamma^{ne}_{pm}$,
+$\gamma^{e}_{pm}$) uses the own-deflator stationary EC residual, not the raw relative price
+level, to maintain nominal neutrality; see Section~\ref{sec:rer}. Blank standard errors
+indicate imposed or calibrated values. Sources: \texttt{results\_imports\_dl.txt};
+\citet{dubois2026frbdf} Table~3.5.22; \citet{abs2024na} (ABS 5206 Table~7, Series Type:
+Seasonally Adjusted).
+\end{table}

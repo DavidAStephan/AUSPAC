@@ -1,0 +1,243 @@
+%% B02_labour_market.tex — Appendix B fragment: LABOUR MARKET block
+%% Source: documentation/rdp/_inventory/equations_db.md (LABOUR MARKET section)
+%% Pattern: ECB-MC App E adapted per DESIGN.md §3/Appendix B spec.
+%% Standalone-compile-safe fragment (no preamble). \input from B_equations.tex.
+
+\subsection*{LABOUR MARKET}
+
+% ---------------------------------------------------------------------------
+% Employment level accumulator
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_n\_level\_nm}: Non-mining employment log-level; PAC accumulator integrating
+quarterly employment growth into the stock.}
+\begin{equation}
+  \ln N^{nm,level}_{t} = \ln N^{nm,level}_{t-1} + \Delta\ln n^{nm}_{t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Employment PAC short-run equation
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{n\_hat}: Non-mining employment PAC short-run equation; polynomial adjustment cost
+dynamics around the long-run employment target.}
+\begin{align}
+  \hat{n}^{nm}_{t} &= b_{0}^{n}\!\left(\ln N^{nm,*}_{t} - \ln N^{nm,level}_{t-1}\right)
+    + b_{1}^{n}\,\Delta\ln n_{t-1}
+    + b_{5}^{n}\,\hat{y}_{nm,t} \notag \\
+  &\quad + \beta_{pac}\,E_{t}[\cdots]
+    + \varepsilon_{n}
+\end{align}
+
+% ---------------------------------------------------------------------------
+% PAC expectation term (cross-reference to EXPECTATIONS AND BELIEFS block)
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{pac\_expectation\_pac\_n\_nm}: MCE PAC expectation term for non-mining employment;
+defined in the EXPECTATIONS AND BELIEFS block (see Appendix A for derivation).}
+\begin{equation}
+  E_{t}^{pac,n}\!\left[\hat{n}^{nm}\right]
+    = \sum_{k=1}^{K} h^{n}_{k}\,\text{state}_{k,t}
+    \quad\text{(belief-VAR $h$-vector; see Appendix A)}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Employment trend growth
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_n\_star\_bar}: Employment long-run trend target level; grows at population plus
+labour-productivity rate.}
+\begin{equation}
+  \ln N^{*}_{bar,t} = \ln N^{*}_{bar,t-1} + g_{pop} + \Delta\ln\lambda^{N}_{LR,t}
+\end{equation}
+
+\textit{\texttt{dln\_n\_star\_bar}: Employment target growth rate; period-on-period increment of
+the trend employment level.}
+\begin{equation}
+  \Delta\ln n^{*}_{bar,t} = g_{pop} + \Delta\ln\lambda^{N}_{LR,t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Unemployment gap
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{u\_gap}: Unemployment gap (log-linearised); residual between employment trend and
+actual employment plus labour-supply terms.}
+\begin{equation}
+  u^{gap}_{t} = -\ln N^{nm,level}_{t} - \text{(labour supply terms)}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% NAIRU / structural unemployment
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{u\_star\_gap}: Trend NAIRU gap; slow-moving structural
+unemployment deviation from steady-state, driven by an AR process.}
+\begin{equation}
+  u^{*,gap}_{t} = \rho_{u^{*}}\,u^{*,gap}_{t-1} + \varepsilon_{u^{*}}
+\end{equation}
+
+\textit{\texttt{nairu\_rep}: NAIRU reporting level; sum of steady-state unemployment rate and
+time-varying structural gap.}
+\begin{equation}
+  nairu^{rep}_{t} = u^{*} + u^{*,gap}_{t}
+\end{equation}
+
+\textit{\texttt{u\_meas\_rep}: Measured unemployment rate (reporting); sum of steady-state rate,
+cyclical gap, and structural NAIRU gap.}
+\begin{equation}
+  u^{meas,rep}_{t} = u^{*} + u^{gap}_{t} + u^{*,gap}_{t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Employment rate growth
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_emprate}: Employment rate growth; difference between aggregate employment
+growth and labour force growth.}
+\begin{equation}
+  \Delta\ln emprate_{t} = \Delta\ln N_{t} - \Delta\ln LF_{t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Hours per worker
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_h\_star}: Hours-per-worker trend growth; exogenous drift at productivity
+trend rate with innovation.}
+\begin{equation}
+  \Delta\ln h^{*}_{t} = g_{prod} + \varepsilon_{h}
+\end{equation}
+
+\textit{\texttt{h\_gap}: Hours-per-worker cyclical gap; labour-hoarding response to unemployment
+cycle via AR with unemployment-gap loading.}
+\begin{equation}
+  h^{gap}_{t} = \rho_{h}\,h^{gap}_{t-1}
+    + \alpha_{h,u}\,u^{gap}_{t-1}
+    + \varepsilon_{h}
+\end{equation}
+
+\textit{\texttt{h\_star\_gap}: Trend hours-per-worker structural gap; slowly evolving deviation
+from trend driven by AR dynamics.}
+\begin{equation}
+  h^{*,gap}_{t} = \rho_{h^{*}}\,h^{*,gap}_{t-1} + \varepsilon_{h^{*}}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Labour force participation
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{dln\_lfp\_star}: Labour force participation trend growth; exogenous drift with
+structural innovation.}
+\begin{equation}
+  \Delta\ln lfp^{*}_{t} = g_{lfp} + \varepsilon_{lfp}
+\end{equation}
+
+\textit{\texttt{lfp\_gap}: Cyclical participation gap; discouraged-worker effect captured through
+AR dynamics with unemployment-gap loading.}
+\begin{equation}
+  lfp^{gap}_{t} = \rho_{lfp}\,lfp^{gap}_{t-1}
+    + \alpha_{lfp,u}\,u^{gap}_{t-1}
+    + \varepsilon_{lfp}
+\end{equation}
+
+\textit{\texttt{lfp\_star\_gap}: Structural participation trend gap; slow-moving deviation of
+trend participation from its own steady state.}
+\begin{equation}
+  lfp^{*,gap}_{t} = \rho_{lfp^{*}}\,lfp^{*,gap}_{t-1} + \varepsilon_{lfp^{*}}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Sectoral and aggregate employment levels (identities)
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_N\_nonfarm}: Non-farm employment log-level; aggregate employment excluding the
+agriculture sector.}
+\begin{equation}
+  \ln N^{nonfarm}_{t} = \ln N_{t} - w_{ag}\,\ln N^{ag}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_N\_nm}: Non-mining employment log-level alias; operational alias for the PAC
+accumulator.}
+\begin{equation}
+  \ln N^{nm}_{t} = \ln N^{nm,level}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_N\_nmk}: Non-market employment log-level; accumulated from sector-specific
+employment growth.}
+\begin{equation}
+  \ln N^{nmk}_{t} = \ln N^{nmk}_{t-1} + \Delta\ln n^{nmk}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_N\_ag}: Agriculture employment log-level; exogenous sectoral employment track.}
+\begin{equation}
+  \ln N^{ag}_{t} = \ln N^{ag}_{t-1} + \Delta\ln n^{ag}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_N}: Aggregate employment log-level; expenditure-share-weighted sum across all
+sectors.}
+\begin{equation}
+  \ln N_{t} = \sum_{s} w_{s}\,\ln N^{s}_{t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Employment trend level
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{ln\_N\_star}: Employment trend log-level; accumulated from the target growth rate.}
+\begin{equation}
+  \ln N^{*}_{t} = \ln N^{*}_{t-1} + \Delta\ln n^{*}_{bar,t}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% Beveridge curve block (compiled when BEVERIDGE >= 1)
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{v\_gap}: Vacancy-posting gap; buffer-stock posting rule relating desired employment
+to posted vacancies [\texttt{@\#if BEVERIDGE >= 1}].}
+\begin{equation}
+  v^{gap}_{t} = \kappa_{buf}\!\left(\hat{n}_{t} - \ln n^{level}_{t}\right)
+    + \varepsilon_{v}
+\end{equation}
+
+\textit{\texttt{theta\_gap}: Labour-market tightness gap; vacancy gap minus unemployed-count
+log-deviation [\texttt{@\#if BEVERIDGE >= 1}].}
+\begin{equation}
+  \theta^{gap}_{t} = v^{gap}_{t} - u^{hat,bev}_{t}
+\end{equation}
+
+\textit{\texttt{f\_gap}: Job-finding-rate gap; matching-function response to tightness gap
+[\texttt{@\#if BEVERIDGE >= 1}].}
+\begin{equation}
+  f^{gap}_{t} = \eta_{match}\,\theta^{gap}_{t} + \cdots
+    + \varepsilon_{f}
+\end{equation}
+
+\textit{\texttt{u\_hat\_bev}: Unemployed count log-deviation; rescaled unemployment gap used in
+Beveridge tightness calculation [\texttt{@\#if BEVERIDGE >= 1}].}
+\begin{equation}
+  u^{hat,bev}_{t} = \frac{u^{gap}_{t}}{u_{ss}}
+\end{equation}
+
+\textit{\texttt{u\_meas\_bev}: Unemployment level in percentage points, floored at zero; Beveridge
+variant of the measured unemployment rate [\texttt{@\#if BEVERIDGE >= 1}].}
+\begin{equation}
+  u^{meas,bev}_{t} = \max\!\left(0,\; u^{*} + u^{gap}_{t} + u^{*,gap}_{t}\right)
+\end{equation}
+
+% ---------------------------------------------------------------------------
+% PEER-A buffer-stock Beveridge layer (compiled when BEVERIDGE = 2)
+% ---------------------------------------------------------------------------
+
+\textit{\texttt{vstar\_gap}: Equilibrium vacancy-rate gap; PEER-A buffer-stock structural vacancy
+level [\texttt{@\#if BEVERIDGE = 2}].}
+\begin{equation}
+  v^{*,gap}_{t} = \rho_{v^{*}}\,v^{*,gap}_{t-1} + \varepsilon_{v^{*}}
+\end{equation}
+
+\textit{\texttt{q\_gap}: Vacancy-filling-rate gap; inverse matching-function response to tightness
+gap [\texttt{@\#if BEVERIDGE = 2}].}
+\begin{equation}
+  q^{gap}_{t} = -\xi_{match}\,\theta^{gap}_{t}
+    + \varepsilon_{q}
+\end{equation}

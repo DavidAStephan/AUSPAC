@@ -1,0 +1,33 @@
+% tab_bgp_rates.tex
+% Balanced-growth trend rates.
+% Numbers from au_pac.mod lines 1116-1126 and paper_sections/04-potential-supply.md Table 4.2.
+% \input from sections/S04_supply.tex
+
+\begin{table}[t]
+\caption{Balanced-growth trend rates (\%/quarter).}
+\label{tab:bgp_rates}
+\small
+\begin{tabular}{L{4.2cm} S[table-format=1.2] L{5.8cm} L{2.2cm}}
+\toprule
+Parameter & {Value} & Role & Status \\
+\midrule
+$g_{\lambda^N}$ & 0.40 &
+  Harrod-neutral technology growth; equals labour-productivity growth &
+  Calibrated \\
+$g_{pop}$ & 0.35 &
+  Population and labour-force trend & Calibrated \\
+$g_{prod}$ & 0.40 &
+  Labour-productivity growth ($= g_{\lambda^N}$) & Derived \\
+$g_y$ & 0.75 &
+  Master BGP drift ($= g_{prod} + g_{pop}$) & Derived \\
+$g_{qm} = g_g = g_c = \dots$ & 0.75 &
+  All real-aggregate LR drifts pinned to BGP & Imposed \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} $g_{\lambda^N}$ is Harrod-neutral; labour-productivity growth equals
+$g_{\lambda^N}$ directly, not $g_{\lambda^N}/(1-\alpha_k)$---the Hicks-residual conversion
+used in earlier drafts is retired.
+All real-aggregate trends ($g_c, g_{ib}, g_{ih}, g_g, g_x, g_m$) are imposed at $g_y = 0.75$
+to enforce balanced-growth consistency.
+\end{table}

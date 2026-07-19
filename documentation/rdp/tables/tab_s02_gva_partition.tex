@@ -1,0 +1,27 @@
+%% tab_s02_gva_partition.tex
+%% Table: Five-way GVA partition.  Source: documentation/paper_sections/02-at-a-glance.md §2.2.
+%% \input from sections/S02_overview.tex.
+\begin{table}[htbp]
+\caption{The Five-Way GVA Partition}
+\label{tab:gva}
+\begin{center}
+\small
+\begin{tabular}{@{}L{4.5cm}L{1.4cm}S[table-format=1.4]L{7.0cm}@{}}
+\toprule
+\textbf{Sector} & \textbf{Code} & \textbf{$w^{QN}$} & \textbf{Treatment} \\
+\midrule
+Mining                               & $\secm$   & 0.1180 & Supply-determined capacity; no PAC; rate-insensitive; world-price taker \\[2pt]
+Non-mining market (ex-agriculture)   & $\secnm$  & 0.5830 & Full FR-BDF nonlinear CES + factor FOCs + PAC; cyclical workhorse \\[2pt]
+Non-market public services           & $\secnmk$ & 0.1849 & Demand-determined own-production (PEER-A HUC route) \\[2pt]
+Ownership of dwellings               & $\secdw$  & 0.0928 & Production-of-rent quasi-industry ($\kappa_{qh}\approx0.95$) \\[2pt]
+Agriculture                          & $\secag$  & 0.0213 & Carved from $\secnm$; weather/world-price driven; near-acyclical \\[2pt]
+\midrule
+\textit{Total}                       &           & 1.0000 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Shares calibrated from the ABS~5209.0 Input-Output tables, cross-checked
+against ABS~5206 chain-volume industry GVA.  They sum to 1.0000 by construction and are
+load-bearing for the GDP production-equals-expenditure reconciliation.
+\end{table}

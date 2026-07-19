@@ -1,0 +1,67 @@
+% tab_belief_var_A.tex
+% Belief companion VAR coefficient matrix (FR-BDF Table-3.1.1 style).
+% Generated from dynare/au_pac.mod parameter values (ESAT-BVAR 2026-07-03 estimates).
+% State vector z_t = [b_yhat_nm, b_q_m_gap, b_yhat_nmk, b_yhat_dw, b_i_gap, b_pi_au, b_u_gap, b_yhat_us, b_g_gap, b_s_gap]'
+%
+% Structural form: A_0 z_t = A_1 z_{t-1} + B eps_t
+% The triangular A_0 has two contemporaneous terms off the diagonal:
+%   b_i_gap row: -beta_u_belief * b_u_gap (contemp)
+%   b_u_gap row: okun_coeff * [w_okun_m*b_q_m_gap + w_okun_nm*b_yhat_nm + w_okun_nmk*b_yhat_nmk] (contemp)
+% The reduced-form companion matrix A = A_0^{-1} A_1 is iterated in make_rdp_var_irfs.m.
+%
+% \input this fragment from sections/S03_expectations.tex.
+
+\begin{table}[t]
+\caption{Belief companion VAR --- estimated coefficient matrix.}
+\label{tab:belief_var_A}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l *{10}{S[table-format=-1.4]}}
+\toprule
+ & \multicolumn{10}{c}{\textit{Lagged state} $z_{t-1}$} \\
+\cmidrule(lr){2-11}
+\textit{Equation} ($z_t$)
+  & {$\hat{y}^{nm}$}
+  & {$\hat{q}^m$}
+  & {$\hat{y}^{nmk}$}
+  & {$\hat{y}^{dw}$}
+  & {$\hat{\imath}$}
+  & {$\hat{\pi}^{AU}$}
+  & {$\hat{u}$}
+  & {$\hat{y}^{US}$}
+  & {$\hat{g}$}
+  & {$\hat{s}$} \\
+\midrule
+$b\_\hat{y}^{nm}$   & 0.6769 & 0      & 0      & 0      & {$-$0.0042} & 0.0042 & 0      & 0.0033 & 0.0284 & 0 \\
+$b\_\hat{q}^m$      & 0      & 0.6301 & 0      & 0      & 0           & 0      & 0      & 0.0467 & 0      & 0 \\
+$b\_\hat{y}^{nmk}$  & 0.12   & 0      & 0.2134 & 0      & 0           & 0      & 0      & 0.08   & 0      & 0 \\
+$b\_\hat{y}^{dw}$   & 0      & 0      & 0      & 0.945  & 0           & 0      & 0      & 0      & 0      & 0 \\
+$b\_\hat{\imath}$   & 0      & 0      & 0      & 0      & 0.85        & 0.0441 & {$-$9.90}$^\dagger$ & 0 & 0 & 0 \\
+$b\_\hat{\pi}^{AU}$ & {$5.1182 w_{nm}^*$} & {$5.1182 w_m$} & {$5.1182 w_{nmk}$} & {$5.1182 w_{dw}$} & 0 & 0.2531 & 0 & 0 & 0 & 0 \\
+$b\_\hat{u}$        & {$-0.1012^\ddagger$} & {$-0.00076$} & {$-0.01236$} & 0 & 0 & 0 & 0.9123 & 0 & 0 & 0 \\
+$b\_\hat{y}^{US}$   & 0      & 0      & 0      & 0      & 0           & 0      & 0      & 0.8954 & 0      & 0 \\
+$b\_\hat{g}$        & 0      & 0      & 0      & 0      & 0           & 0      & 0      & 0      & 0.8823 & 0 \\
+$b\_\hat{s}$        & 0      & 0      & 0      & 0      & 0           & 0      & 0      & 0      & 0      & 0.775 \\
+\bottomrule
+\end{tabular}}%
+
+\medskip
+\noindent\textit{Notes:}
+Rows show the equation for each belief state; columns show loadings on the lagged state vector.
+The IS equation ($b\_\hat{y}^{nm}$) uses $\sigma_q = 0.0042$ (model units; calibrated for belief--live
+transmission consistency) and $\delta = 0.0033$ (US spillover).
+$^\dagger$ The policy rate equation contains a \emph{contemporaneous} unemployment-gap term
+($-\beta_u \cdot b\_\hat{u}_t$, $\beta_u = 9.90$, triangular $A_0$ structure); the row shows the
+reduced-form coefficients after solving out the contemporaneity.
+$^\ddagger$ The Okun equation also contains contemporaneous sector gaps; coefficients shown are the
+reduced-form loadings: $\kappa_{okun} \times w_j$ where $\kappa_{okun} = -0.1143$,
+$w_{nm} = 0.885$, $w_{nmk} = 0.108$, $w_m = 0.0066$.
+The inflation equation ($b\_\hat{\pi}^{AU}$) weights sector gaps by GVA shares
+$w_m = 0.1180$, $w_{nm}^* = w_{nm} + w_{ag} = 0.6043$, $w_{nmk} = 0.1849$, $w_{dw} = 0.0928$;
+the pre-multiplier $\kappa_{\pi} = 5.1182$ applies to all sector terms.
+All parameters are ESAT Bayesian VAR (NIW-SUR Gibbs, 6000 draws) estimated on 1993:Q1--2024:Q3.
+The belief rate persistence $a_1 = 0.85$ is imposed (Fix-C; see text).
+Exogenous processes: $b\_\hat{g}$ shares $\varepsilon_g$ with the live fiscal shock;
+$b\_\hat{s}$ shares $\varepsilon_s$ with the live FX shock;
+$b\_\hat{y}^{dw}$ is driven by $\varepsilon_{q,dw}$ only ($\rho_{dw} = 0.945$).
+\end{table}

@@ -1,0 +1,405 @@
+%% S02_overview.tex — Section 2: The Model at a Glance
+%% Sources: documentation/paper_sections/02-at-a-glance.md, 03-methodology.md.
+%% IRF pins: dynare/CURRENT_IRF_PINS.txt (authoritative).
+%% Voice: academic third-person; no bullet points; no audit-trail language.
+
+\section{The Model at a Glance}
+\label{sec:overview}
+
+This section orients the reader before the block-by-block detail of the sections that follow.
+We set out five organising ideas: the gap/de-drift architecture that makes AUSPAC a pure
+deviation system; the five-way gross-value-added partition of supply and the gap-as-residual
+closure that ties the production and expenditure sides together; the three interchangeable
+expectation regimes and the logic behind each; the model's dimensions and stability status;
+and the notation conventions used throughout.  The section closes with a TikZ schematic
+(Figure~\ref{fig:transmission}) that maps the principal transmission channels from shock
+origin through to the policy-feedback loop.  The two additional operational capabilities of
+the model---a labour-market vacancy layer and an optimal-control forecast mode---are introduced
+briefly here and developed fully in Sections~\ref{sec:labour} and~\ref{sec:fiscal}.
+
+\input{tables/tab_s02_notation}
+
+%---------------------------------------------------------------------------
+\subsection{A Pure Gap System on a Common Balanced-Growth Path}
+\label{sec:overview:gap}
+
+AUSPAC is a pure gap model: every endogenous variable is either a stationary deviation that
+is zero at steady state, or a trending $I(1)$ level whose detrended companion is zero at
+steady state.  There is no numerical steady-state solve.  The \texttt{steady\_state\_model}
+block writes the steady state in closed form---gaps at zero, nominal anchors at their pins
+($\bar\imath = 1.049$ per cent/quarter, $\bar\pi^{au} = 0.625$ per cent/quarter), and every
+growth-rate variable at its balanced-growth-path (BGP) drift.  The master real drift is
+\begin{equation}
+  g_y = g_{\mathrm{prod}} + g_{\mathrm{pop}} = 0.40 + 0.35 = 0.75\ \%/\text{q},
+  \label{eq:bgp}
+\end{equation}
+where $g_{\mathrm{prod}}$ is the Harrod-neutral (labour-augmenting) productivity drift and
+$g_{\mathrm{pop}}$ the population/labour-force drift.  All real expenditure aggregates---$\Delta
+\ln c$, $\Delta \ln i^B$, $\Delta \ln i^H$, $\Delta \ln x$, and $\Delta \ln g$---share this
+drift so the system sits on a common BGP.  The compiled steady state attains a maximum static
+residual of $4.4\times10^{-16}$.
+
+Two structural neutralities follow from this architecture and are established by reversion
+rather than by a separate restriction.  \textit{Growth neutrality} holds because every
+error-correction (PAC) block satisfies $b_0 + \sum_k a_k + \omega + \mathrm{GN} = 1$, so a
+permanent shift in trend growth raises the corresponding level one-for-one with no residual
+drift; every gap regressor is a stationary deviation pinned to zero at steady state and
+vanishes on the BGP.  \textit{Long-run monetary neutrality} is enforced by the hysteresis
+switch $\lambda_{hyst}=0$: no transitory gap leaks permanently into trend.  The exchange-rate
+pass-through accumulators are built as random walks \emph{off} the gap manifold, so under a
+monetary shock the only exchange-rate contribution to the level is the cumulated stationary
+real-exchange-rate gap, which---because $s^{gap}$ mean-reverts at $\hat\rho_s=0.775$---nets
+to zero.  Permanence enters only through orthogonal permanent innovations ($\varepsilon^{e,perm}$,
+$\varepsilon^{tot,perm}$).  This is verified directly: under a 100 basis-point tightening,
+real GDP $\ln Q$ reverts to approximately zero at long horizons and all nominal levels revert
+(HYBRID output gap $\hat y^{au}$ endpoint $-0.0079$ per cent at $H=200$).
+
+%---------------------------------------------------------------------------
+\subsection{Five-Way Industry Disaggregation and the Gap-as-Residual Closure}
+\label{sec:overview:gva}
+
+Australia is a net commodity exporter whose mining sector is structurally unlike the rest of
+the economy---roughly 80 per cent foreign-owned, import-heavy in its capital build-out,
+near-insensitive to domestic interest rates, and a price-taker on world commodity markets.
+Treating the entire economy as a single-sector production block generates first-order sign
+errors in the commodity and terms-of-trade scenarios the model exists to run.  AUSPAC
+therefore disaggregates the single-sector FR-BDF production block
+\citep{lemoine2019frbdf,dubois2026frbdf} into a \textbf{five-way GVA partition} whose
+chain-volume shares sum exactly to unity (Table~\ref{tab:gva}).
+
+\input{tables/tab_s02_gva_partition}
+
+Only the non-mining-market branch carries the full FR-BDF nonlinear CES plus factor first-order
+conditions plus PAC engine; the other four branches are thinner supply or statistical-trend
+blocks.  The non-market branch is demand-determined---output is own-production tax-financed by
+the government block, following the PEER-A human-use-cost convention \citep{peerA2020}---so
+a fiscal spending shock raises non-market output one-for-one through the supply side rather than
+generating a large demand multiplier.  The dwellings branch implements a production-of-rent
+structure with elasticity $\kappa_{qh}\approx0.95$ (calibrated; see Section~\ref{sec:households}).
+The agriculture branch is carved from the non-mining market and treated as near-acyclical,
+driven by weather and world prices.
+
+Aggregate potential growth is the value-added-weighted sum of the five sector potential
+growth rates,
+\begin{equation}
+  \Delta\ln Q^*_t = \sum_{s\in\{\secm,\secnm,\secnmk,\secdw,\secag\}}
+                    w^{QN}_s\,\Delta\ln Q^{*,s}_t,
+  \label{eq:potgrowth}
+\end{equation}
+and with $\sum w^{QN}_s = 1$ and each sector on the BGP, equation~\eqref{eq:potgrowth}
+equals exactly $g_y$ in steady state.  Potential is the cumulant $\ln Q^N_t = \ln
+Q^N_{t-1} + \Delta\ln Q^*_t$.  A separate reconciliation variable re-sums the level potentials
+at the same weights and agrees with $\ln Q^N$ to machine precision (approximately
+$10^{-13}$ across all shocks), serving as a no-leakage check on the disaggregation.
+
+The defining demand-side closure is the \textit{gap-as-residual construction}.  Realised GDP
+is built bottom-up from sector value-added contributions plus inventories, and the aggregate
+output gap is then the residual,
+\begin{equation}
+  \gap{y}^{au}_t = \ln Q_t - \ln Q^N_t.
+  \label{eq:gap_residual}
+\end{equation}
+The gap is therefore a production-demand hybrid residual that reconciles the bottom-up
+production aggregate with the expenditure side rather than an independent accumulator.  Its
+cyclical content is dominated by the non-mining-market residual gap $\gap{y}^{\secnm,\mathrm{resid}}$
+plus $w^{QN}_\secm q^{\secm,gap}$, with agriculture, non-market, and dwellings contributing
+little cycle.  Mining value added reaches GDP through the supply side only---via the mining
+capacity term $w^{QN}_\secm \ln Q^{N,\secm}_t$---so resource exports do not enter the gap law
+a second time on the demand side.  Together with $\lambda_{hyst}=0$, this residual closure
+ensures that $\gap{y}^{au}$ reverts in all three regimes.
+
+%---------------------------------------------------------------------------
+\subsection{Transmission Channels: A Schematic Overview}
+\label{sec:overview:schematic}
+
+Figure~\ref{fig:transmission} sketches the model's principal transmission channels.  The
+description below traces the flow from shock origins through the belief system, present-value
+objects, PAC behavioural blocks, and the GDP and inflation identities, closing with the
+Taylor-rule policy-feedback loop.
+
+\begin{figure}[htbp]
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance  = 1.4cm and 2.2cm,
+  box/.style     = {rectangle, draw, thick, rounded corners=2pt,
+                    minimum width=2.6cm, minimum height=0.75cm,
+                    align=center, font=\small},
+  shock/.style   = {box, fill=gray!12},
+  belief/.style  = {box, fill=gray!20},
+  pv/.style      = {box, fill=gray!10},
+  pac/.style     = {box, fill=gray!10},
+  agg/.style     = {box, fill=gray!15},
+  policy/.style  = {box, fill=gray!20},
+  arr/.style     = {-{Latex[length=2.2pt,width=2.2pt]}, thick},
+  arrg/.style    = {-{Latex[length=2.2pt,width=2.2pt]}, thick, gray!70},
+]
+
+%% --- Column 1: Shocks -------------------------------------------------------
+\node[shock] (sh_i)   at (0, 0)     {Monetary\\shock $\varepsilon_i$};
+\node[shock] (sh_dem) at (0,-1.6)   {Demand\\shock $\varepsilon_q$};
+\node[shock] (sh_ext) at (0,-3.2)   {External\\$\varepsilon_{q,us}$, $\varepsilon_s$};
+\node[shock] (sh_com) at (0,-4.8)   {Commodity\\shock $\varepsilon_{pcom}$};
+\node[shock] (sh_fis) at (0,-6.4)   {Fiscal\\shock $\varepsilon_g$};
+
+%% --- Column 2: Belief VAR / companion ---------------------------------------
+\node[belief] (bvar) at (3.6,-2.4)  {Insulated\\belief VAR\\$\{b_*\}$};
+
+%% --- Column 3: Present-value objects ----------------------------------------
+\node[pv] (pv_i)    at (7.2, -0.6) {$pv_i$\\term structure};
+\node[pv] (pv_uip)  at (7.2, -2.0) {$pv_{i,\mathrm{uip}}$\\exchange rate};
+\node[pv] (pv_yh)   at (7.2, -3.4) {$pv_{yh}$\\perm.\ income};
+\node[pv] (pv_u)    at (7.2, -4.8) {$pv_{u,gap}$\\wage slack};
+\node[pv] (pv_r)    at (7.2, -6.2) {$pv_{r,lh,gap}$\\mortgage rate};
+
+%% --- Column 4: PAC behavioural blocks ----------------------------------------
+\node[pac] (pac_c)   at (11.0, -0.8) {Consumption\\PAC};
+\node[pac] (pac_ib)  at (11.0, -2.2) {Business inv.\\PAC};
+\node[pac] (pac_ih)  at (11.0, -3.6) {Housing inv.\\PAC};
+\node[pac] (pac_n)   at (11.0, -5.0) {Employment\\PAC};
+\node[pac] (pac_pq)  at (11.0, -6.4) {VA-price\\PAC};
+
+%% --- Column 5: Aggregates ---------------------------------------------------
+\node[agg] (gdp)    at (14.4, -2.4) {GDP \& GVA\\$\ln Q$, $\gap{y}^{au}$};
+\node[agg] (inf)    at (14.4, -5.0) {CPI inflation\\$\pi_{au}$};
+
+%% --- Column 6: Policy rule --------------------------------------------------
+\node[policy] (taylor) at (14.4, -7.4) {Taylor rule\\$i^{gap}$};
+
+%% --- Arrows: shocks → belief VAR -------------------------------------------
+\draw[arr] (sh_i.east)   -- ++(0.8,0) |- (bvar.west);
+\draw[arr] (sh_dem.east) -- ++(0.5,0) |- (bvar.west);
+\draw[arr] (sh_ext.east) -- ++(0.3,0) |- (bvar.west);
+\draw[arr] (sh_fis.east) -- ++(0.5,0) |- (bvar.west);
+
+%% --- Commodity shock bypasses companion → directly hits supply/RER ----------
+\draw[arr] (sh_com.east) -- ++(1.4,0) node[midway, above, font=\tiny]
+    {supply/RER} -- ++(0,-0.4) -| (gdp.south west);
+
+%% --- Belief VAR → PV objects ------------------------------------------------
+\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_i.west);
+\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_uip.west);
+\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_yh.west);
+\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_u.west);
+\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_r.west);
+
+%% --- PV objects → PAC blocks -----------------------------------------------
+\draw[arr] (pv_i.east)   -- ++(0.4,0) |- (pac_c.west);
+\draw[arr] (pv_i.east)   -- ++(0.4,0) |- (pac_ib.west);
+\draw[arr] (pv_uip.east) -- ++(0.3,0) |- (pac_ib.west);
+\draw[arr] (pv_yh.east)  -- ++(0.3,0) |- (pac_c.west);
+\draw[arr] (pv_yh.east)  -- ++(0.3,0) |- (pac_ih.west);
+\draw[arr] (pv_u.east)   -- ++(0.3,0) |- (pac_n.west);
+\draw[arr] (pv_u.east)   -- ++(0.3,0) |- (pac_pq.west);
+\draw[arr] (pv_r.east)   -- ++(0.3,0) |- (pac_c.west);
+\draw[arr] (pv_r.east)   -- ++(0.3,0) |- (pac_ih.west);
+
+%% --- PAC blocks → GDP -------------------------------------------------------
+\draw[arr] (pac_c.east)  -- ++(0.3,0) |- (gdp.west);
+\draw[arr] (pac_ib.east) -- ++(0.3,0) |- (gdp.west);
+\draw[arr] (pac_ih.east) -- ++(0.3,0) |- (gdp.west);
+\draw[arr] (pac_n.east)  -- ++(0.3,0) |- (gdp.west);
+
+%% --- VA-price PAC → inflation -----------------------------------------------
+\draw[arr] (pac_pq.east) -- ++(0.3,0) |- (inf.west);
+\draw[arr] (pac_n.east)  -- ++(0.4,0) |- (inf.west);
+
+%% --- GDP / inflation → Taylor rule -----------------------------------------
+\draw[arr] (gdp.south) -- ++(0,-0.6) |- (taylor.east);
+\draw[arr] (inf.south)  -- ++(0,-0.4) |- (taylor.east);
+
+%% --- Taylor rule → belief VAR (feedback, dashed) ----------------------------
+\draw[arr, dashed] (taylor.west) -- ++(-12.8,0) |-
+    node[near start, above, font=\tiny] {policy feedback} (bvar.south);
+
+%% --- Fiscal shock → GDP (direct demand) ------------------------------------
+\draw[arr] (sh_fis.east) -- ++(1.6,0) node[midway, above, font=\tiny]
+    {direct demand} -- ++(0,4.2) -| (gdp.north);
+
+\end{tikzpicture}%
+}% end \resizebox
+\end{center}
+\caption{Transmission-Channel Flow Schematic}
+\label{fig:transmission}
+\medskip
+\noindent\small\textit{Note:} Solid arrows show contemporaneous or one-period-lagged
+transmission; dashed arrow shows the Taylor-rule policy-feedback loop.  In the production
+(VAR) regime all present-value objects are backward expansions read off the insulated belief
+companion and the arrows from the belief VAR to the PV objects carry frozen policy-function
+literals.  In the HYBRID and full-MCE regimes the three financial PV objects ($pv_i$,
+$pv_{i,\mathrm{uip}}$, $pv_{r,lh,gap}$) become genuine forward-looking jumpers while the
+real-side PVs stay VAR.  The belief companion is \emph{insulated}: live general-equilibrium
+states do not feed back into the shadow states $\{b_*\}$, deliberately breaking the
+rate--FX--trade resonance that a consistent belief would re-ignite.
+\end{figure}
+
+%---------------------------------------------------------------------------
+\subsection{Three Interchangeable Expectation Regimes}
+\label{sec:overview:regimes}
+
+Expectations are supplied to the behavioural blocks through five present-value objects and
+the PAC belief expansions ($h^{pac}$ vectors) that feed the five PAC equations.  Each PV
+object can be formed two ways: a \textit{VAR branch} (a frozen closed-form expansion in
+lagged belief-companion states, computed once from the companion matrix) or a
+\textit{model-consistent jumper} (a genuine forward-looking recursion).  A single
+compile-time switch \texttt{-DREGIME=N}, with per-object modes derived from it, selects the
+configuration so that the \textit{same} \texttt{au\_pac.mod} source file solves under any of
+three named regimes (Table~\ref{tab:regimes}).
+
+\input{tables/tab_s02_regimes}
+
+The \textbf{production model is the VAR regime}---the documented ECB-BASE default
+\citep{adjemian2024ecbrebase}---in which every PV object and every PAC block forms
+expectations from the frozen belief companion and the model is purely backward.  This is a
+faithfulness choice, not a necessity forced by an unusable forward route: both forward
+configurations pass their respective Blanchard--Kahn gates on Dynare~7.0-arm64 / MATLAB R2026a.
+The HYBRID regime makes only the three financial-market PVs ($pv_i$, $pv_{i,\mathrm{uip}}$,
+$pv_{r,lh,gap}$) forward jumpers while the real-side income and unemployment PVs and the PAC
+blocks stay VAR; it satisfies Blanchard--Kahn with $n_{\exp}=n_{\mathrm{fwd}}=3$.  The full
+model-consistent expectations (MCE) regime makes all five PV objects and the PAC belief
+expansions forward; it satisfies Blanchard--Kahn with $n_{\exp}=11$ and
+$\max|\mathrm{eig}|=2.058$.
+
+Two features of the expectation architecture determine the regime ordering visible in the
+impulse responses.  First, the belief companion is \textit{insulated}: the live
+general-equilibrium states never feed the companion's shadow states $b_*$.  This deliberately
+departs from the FR-BDF/ECB-MC belief--live-consistency convention in order to break the
+$i^{gap}\to pv_{i,\mathrm{uip}}\to s^{gap}\to\mathrm{trade}\to\gap{y}\to\mathrm{Taylor}$
+resonance that a fully consistent belief would re-ignite.  Second, the belief policy-rate row
+is a \textit{monotone AR(1)} at $a_{1,i}=0.85$ (the ``Fix-C'' calibration) rather than an
+AR(2) with a reversal lag: an AR(2) kills the ten-year yield by inverting the expected
+short-rate path, whereas a monotone AR preserves a working term structure while detuning the
+belief persistence below the live rule ($\hat\lambda_i=0.9576$, estimated).
+
+A consequence visible in the impulse responses is the \textit{amplification ordering}: the
+financial forward jumpers \textit{deepen} monetary transmission rather than dampen it.  For a
+100 basis-point tightening, the output-gap trough deepens from VAR $-0.339$ per cent (Q7) to
+full-MCE $-0.378$ per cent (Q6) to HYBRID $-0.386$ per cent (Q7).  The long rate and
+exchange rate jump on impact rather than building gradually, deepening the real-side response.
+Section~\ref{sec:expectations} develops the full expectation architecture; Appendix~F records
+the BK verification outputs by regime.
+
+%---------------------------------------------------------------------------
+\subsection{Dimensions and Stability}
+\label{sec:overview:dims}
+
+The compiled model has \textbf{405 endogenous variables}, \textbf{92 exogenous shocks}, and
+\textbf{657 parameters}.  A substantial minority of the declared parameters are
+declared-but-unused---frozen belief-vector vintages, single-sector legacy objects, and retired
+COVID dummies---retained for diagnostic-script and belief-auxiliary consistency and inert at
+runtime.
+
+The three regimes are gated separately and all pass (Appendix~F).  The production VAR has no
+forward variables and is gated by a bounded linearised transition together with an
+IRF-magnitude bound; the two forward regimes are gated by Blanchard--Kahn plus the magnitude
+bound.  In every regime $\max|\text{steady state}|=0$ (a pure gap model) and
+$\lambda_{hyst}=0$ (long-run neutral).
+
+%---------------------------------------------------------------------------
+\subsection{Two Auxiliary Capabilities}
+\label{sec:overview:aux}
+
+Two operational capabilities sit alongside the core simulation model without altering its
+equations.
+
+\textit{The labour-market vacancy and Beveridge layer.}  The core model treats unemployment
+as a linear accounting identity; on the PEER-A author's advice, AUSPAC adds a gated vacancy
+layer (compile-time switch \texttt{@\#if BEVERIDGE}).  The production default is the PEER-A
+buffer-stock form (\texttt{BEVERIDGE=2}).  Both feedback knobs default to zero so that the
+layer is recursive at default: the model is bit-identical to the pre-layer version in every
+regime, contributing only diagnostic objects---vacancies, labour-market tightness, a
+job-finding rate, and a convex measured-unemployment level.  The layer is estimated against
+ABS~6354 job-vacancy data: the Beveridge slope is $\hat b_{ev,slope}=0.188$
+(standard error 0.009) and the buffer scale is $\hat\kappa_{buf}=4.13$ ($t=3.3$); the matching
+elasticity $\xi_{match}=0.50$ is calibrated following \citet{petrongolo2001matching}.
+Section~\ref{sec:labour} develops this block fully.
+
+\textit{The optimal-control forecast mode.}  The operational forecast harness offers a
+policy-optimising mode (\texttt{forecast\_optcontrol.m}): rather than replaying an estimated
+Taylor rule, it solves for the loss-minimising cash-rate path from the current jump-off state.
+The objective is a finite-horizon linear-quadratic loss,
+\begin{equation}
+  L = \sum_{h=1}^{H}\beta^{h-1}\!
+      \left[w_\pi\,(\pi^{gap}_h)^2
+            + w_y\,(\mathrm{act}^{gap}_h)^2
+            + w_{\Delta i}\,(\Delta i_h)^2
+            + w_i\,(i^{gap}_h)^2\right],
+  \label{eq:optcontrol}
+\end{equation}
+with FRB/US baseline weights $w_\pi=w_y=w_{\Delta i}=1$, $w_i=0$, and $\beta=0.99$.  Because
+each target is affine in the policy shock, the loss is a convex quadratic with interior
+optimum in closed form; an effective lower bound on the cash rate and an unemployment floor
+can be imposed jointly as a bound-constrained quadratic programme.  This mode is a forecast
+and policy-analysis tool layered on the estimated model, not a change to it.
+Section~\ref{sec:fiscal} returns to it briefly in the context of monetary policy instruments.
+
+%---------------------------------------------------------------------------
+\subsection{Headline Transmission Properties}
+\label{sec:overview:props}
+
+To orient the reader before the block-by-block detail, Table~\ref{tab:headline_irfs}
+collects the model's signature impulse responses from the production VAR regime at
+doctrine-consistent shock scales.  Every figure is taken from
+\texttt{dynare/CURRENT\_IRF\_PINS.txt}; each is developed in the relevant section.
+
+\begin{table}[htbp]
+\caption{Headline Impulse-Response Peaks (Production VAR Regime)}
+\label{tab:headline_irfs}
+\begin{center}
+\small
+\begin{tabular}{@{}l
+                S[table-format=-1.3]
+                S[table-format=-1.3]
+                S[table-format=-1.3]
+                l@{}}
+\toprule
+\textbf{Shock (scale)} &
+\textbf{$\ln Q$ (\%)} &
+\textbf{$\gap{y}^{au}$ (\%)} &
+\textbf{$s^{gap}$ (\%)} &
+\textbf{Key price / other} \\
+\midrule
+100~bp tightening ($0.25/\sigma$)    & -0.366 & -0.339 & -0.624 &
+  $\pi_{au}\ {-0.058}$~\%/q; $\pi_w\ {-0.106}$ \\
+1~pp foreign demand ($0.90$)         & +0.076 & +0.042 & -0.531 &
+  $\pi^Q\ {+0.059}$~\%/q \\
+10\% commodity boom ($1.54$)         & +0.552 & +0.203 & -4.146 &
+  $\pi^Q\ {+1.409}$~\%/q; $\pi_{au}\ {+0.112}$ \\
+1~pp govt spending ($3.33$)          & +0.396 & +0.394 & -0.192 &
+  $\pi_{au}\ {+0.010}$~\%/q \\
+100~bp term premium ($5.00$)         & -0.322 & -0.252 & -1.546 &
+  $i_{10y}\ {+0.250}$~\%/q (1-for-1) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Peaks at the indicated horizon; HYBRID and full-MCE responses
+appear in Section~\ref{sec:properties}.  $s^{gap}<0$ denotes AUD appreciation.  Scale
+figures in parentheses are the shock standard deviations in native units.  All numbers from
+\texttt{CURRENT\_IRF\_PINS.txt} (authoritative, horizon $H=200$; the companion file
+\texttt{paper\_irf\_peaks.txt} truncates at 40 quarters and should not be used for peak
+readings).
+\end{table}
+
+Three scale features are visible in Table~\ref{tab:headline_irfs}.  First, the 100 basis-point
+monetary gap trough ($-0.339$ per cent at Q7) is comfortably within the range of published
+MARTIN and RBA-DSGE estimates and broadly consistent with the empirical estimates of
+\citet{hambur2024monetary}.  Second, the government-spending multiplier is modest ($+0.396$
+per cent at Q4): non-market output is demand-determined and tax-financed own-production, so
+public spending is primarily a supply-side provision in this model rather than a Keynesian
+demand multiplier.  Third, the commodity boom is unambiguously expansionary for the output gap:
+$\ln Q$ climbs to $+0.552$ per cent by Q42 while the output gap peaks positive at $+0.203$ per
+cent (Q36) with only a marginal early dip, and the AUD appreciates sharply ($-4.146$ per cent)
+---a slow capacity-export cycle driven by mining investment and the Dutch-disease real-exchange-rate
+appreciation \citep{abs2024na}.
+
+The forward regimes amplify monetary transmission relative to the production VAR.  The HYBRID
+trough reaches $-0.386$ per cent (Q7) and the full-MCE trough $-0.378$ per cent (Q6), against
+the production VAR's $-0.339$ per cent (Q7): financial-market present values jump on impact
+rather than building gradually, so the long rate and exchange rate channels open sooner.  The
+three price-level indicators---CPI inflation ($\pi_{au}$), value-added-price inflation
+($\pi^Q$), and wage inflation ($\pi_w$)---move in the expected direction under all shocks and
+across all regimes, confirming that the nominal block responds as a coherent price-setting
+system rather than an assembled collection of reduced-form equations.
+
+\FloatBarrier

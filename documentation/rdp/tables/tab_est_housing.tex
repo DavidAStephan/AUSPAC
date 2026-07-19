@@ -1,0 +1,47 @@
+%% tab_est_housing.tex — Two-panel estimation table for housing investment PAC
+%% Numbers: table_6_housing_inv.txt; paper_sections/07-housing.md
+%% \input from sections/S05_households.tex
+
+\begin{table}[t]
+\caption{Housing investment PAC --- target and dynamic equation.}
+\label{tab:est_housing}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Estimate} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Housing-investment target $\hat{\imath h}$
+  (equation~\eqref{eq:ih_target})}} \\
+\addlinespace[2pt]
+$\rho_{ih,\mathrm{aux}}$ & Target AR(1) persistence & 0.699 & {} & Estimated (90\% CI [0.60,\,0.80]) \\
+$a_{ih,y}$     & Income (effective-labour) leg ($= 1 - \rho_{ih,\mathrm{aux}}$) & 0.3010 & {} & Imposed (theory unit) \\
+$a_{ih,i}$     & Real-rate leg ($= -a_{ih,\pi}$) & -0.3132 & {} & Estimated \\
+$a_{ih,\pi}$   & Inflation leg & 0.3132 & {} & Estimated \\
+$a_{ih,u}$     & Unemployment leg (retired) & 0.00    & {} & Not identified \\
+$a_{ih,uc}$    & User-cost level leg (retired) & 0.00   & {} & Not identified \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Dynamic PAC equation (equation~\eqref{eq:ih_sr}),
+  $N = 70$, $R^2 = 0.363$}} \\
+\addlinespace[2pt]
+$b^{ih}_0$     & ECM speed ($\hat{\imath h} - \ln I^H$) & 0.2974 & 0.077 & Estimated ($t = 3.88$) \\
+$b^{ih}_1$     & $\Delta\ln I^H$ lag 1 & 0.0609 & {} & Estimated (insig., $t = 0.49$) \\
+$b^{ih}_2$     & $\Delta\ln I^H$ lag 2 (imposed zero) & 0.00   & {} & Imposed (not identified) \\
+$b^{ih}_3$     & Output-gap accelerator & 0.2179 & {} & Imposed (OLS $\beta_2 = 0.607$, $t = 1.21$) \\
+$b^{ih}_{ph}$  & Tobin-Q price-to-cost margin & 0.0778 & {} & Estimated (joint, $t = 0.62$) \\
+$c_{eg}$       & Adaptive capital-gains term & 0.5481 & {} & Estimated ($t = 2.53$) \\
+$\kappa_{ih,\mathrm{pop}}$ & Population pass-through (unit) & 1.00  & {} & Imposed (theory) \\
+$\kappa_{pac,ih}$ & Growth-neutral PAC gain & 0.173  & {} & Derived from $b^{ih}_0$, $\rho$, $\beta_{pac}$ \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} The FR-BDF reference ECM speed is $b^{ih}_0 = 0.12$ (\citealt{dubois2026frbdf}
+Table 3.5.7); the AU OLS estimate of 0.2974 is written back verbatim. Earlier drafts reported
+$b^{ih}_0 = 0.5996$ estimated on trend (not seasonally adjusted) dwelling volumes; re-estimation on
+seasonally adjusted ABS data lowers the speed and corrects the output-gap coefficient sign. The
+Tobin-Q margin is real RPPI relative to the dwelling-investment implicit price deflator; specification
+testing prefers this ratio over the price level alone ($R^2$ 0.144 vs 0.134). Sample 1997:Q1--2014:Q4
+(SAB). Sources: \texttt{table\_6\_housing\_inv.txt}; \citealt{dubois2026frbdf} Table 3.5.7;
+\citet{abs2024rppi}.
+\end{table}

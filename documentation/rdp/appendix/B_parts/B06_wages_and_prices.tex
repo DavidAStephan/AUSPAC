@@ -1,0 +1,369 @@
+% ============================================================
+% Appendix B — WAGES AND PRICES
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.W.1)--(B.W.23); behavioural equations carry
+% a residual term; identities and trend accumulators do not.
+% ============================================================
+
+\subsection*{WAGES AND PRICES}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_w}: Wage Phillips curve; hybrid backward-/forward-looking specification
+  on AENA per-employee wages, with unemployment gap entering contemporaneously and
+  an MCE present-value term capturing forward-looking wage-setting.%
+}
+\begin{equation}\tag{B.W.1}\label{eq:B:pi_w}
+  \pi^{w}_{t}
+  \;=\;
+  \lambda_{w}\,\pi^{w}_{t-1}
+  + (1-\lambda_{w})\,\bar{\pi}_{AU}
+  - \kappa_{w}\,u^{\mathrm{gap}}_{t-1}
+  + \gamma_{w}\,PV_{t}(u^{\mathrm{gap}})
+  + \varepsilon_{w,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_rw\_level}: Real wage log-level; accumulated from nominal wage growth
+  deflated by CPI inflation, serving as the long-run ECM anchor for nominal wages.%
+}
+\begin{equation}\tag{B.W.2}\label{eq:B:ln_rw_level}
+  \ln rw^{\mathrm{level}}_{t}
+  \;=\;
+  \ln rw^{\mathrm{level}}_{t-1}
+  + \pi^{w}_{t}
+  - \pi^{AU}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{rw\_gap}: Real wage gap; deviation of the real wage log-level from its
+  steady-state value.%
+}
+\begin{equation}\tag{B.W.3}\label{eq:B:rw_gap}
+  rw^{\mathrm{gap}}_{t}
+  \;=\;
+  \ln rw^{\mathrm{level}}_{t}
+  - \ln rw^{\mathrm{SS}}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pQ\_level\_nm}: Non-mining value-added price log-level; keystone price
+  accumulator linking the VA-price PAC to the CPI and investment deflator blocks.%
+}
+\begin{equation}\tag{B.W.4}\label{eq:B:pQ_level_nm}
+  pQ^{\mathrm{level}}_{nm,t}
+  \;=\;
+  pQ^{\mathrm{level}}_{nm,t-1}
+  + \pi^{Q}_{nm,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{piQ\_hat}: Non-mining VA-price PAC short-run equation; polynomial
+  adjustment cost dynamics around the level target, with an output-gap pressure
+  term and an MCE present-value expectation term.%
+}
+\begin{equation}\tag{B.W.5}\label{eq:B:piQ_hat}
+  \hat{\pi}^{Q}_{nm,t}
+  \;=\;
+  b_{0}^{pQ}\!\left(pQ^{\mathrm{level},nm,*}_{t} - pQ^{\mathrm{level}}_{nm,t-1}\right)
+  + b_{1}^{pQ}\,\hat{\pi}^{Q}_{nm,t-1}
+  + b_{2}^{pQ}\,\hat{y}_{nm,t}
+  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  + \varepsilon_{pQ,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pac\_expectation\_pac\_pQ\_nm}: MCE PAC expectation term for the non-mining
+  VA price; $h$-vector linear combination of belief-VAR states mapping current
+  beliefs into the present value of future VA-price gaps (see Appendix~A).%
+}
+\begin{equation}\tag{B.W.6}\label{eq:B:pac_expectation_pac_pQ_nm}
+  E_{t}[\cdots]_{\hat{\pi}^{Q}_{nm}}
+  \;=\;
+  PV_{t}(\hat{\pi}^{Q})
+  \;=\;
+  \sum_{k} h^{\pi Q}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{piQ\_dom}: Domestic VA-price inflation composite; expenditure-weighted
+  average of sector VA-price inflation rates excluding mining, feeding the
+  CPI domestic component.%
+}
+\begin{equation}\tag{B.W.7}\label{eq:B:piQ_dom}
+  \pi^{Q,\mathrm{dom}}_{t}
+  \;=\;
+  \sum_{s \neq m} w_{s}\,\pi^{Q}_{s,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_c}: CPI consumer deflator; weighted combination of import price
+  inflation and domestic VA-price inflation, with an ECM correction to the
+  price-level target and a GST pass-through term.%
+}
+\begin{equation}\tag{B.W.8}\label{eq:B:pi_c}
+  \begin{aligned}
+  \pi^{c}_{t}
+  \;=\;&\;
+  \omega_{pc}\,\pi^{m}_{t}
+  + (1-\omega_{pc})\!\left(
+      w_{c,nm,\mathrm{core}}\,\pi^{Q}_{nm,t}
+      + w_{c,nmk,\mathrm{core}}\,\pi^{Q}_{nmk,t}
+    \right)\\
+  &\;-\;
+  b_{\mathrm{ECM},pc}\!\left(p^{c,\mathrm{level}}_{t-1}
+    - p^{c,*,\mathrm{level}}_{t-1}\right)
+  + \alpha_{\mathrm{GST}}\,\tau^{GST,\mathrm{gap}}_{t}
+  + \varepsilon_{pc,t}
+  \end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_ib}: Business investment deflator; import-price pass-through with
+  a mining utilisation-gap pressure term and an ECM correction to the
+  deflator trend.%
+}
+\begin{equation}\tag{B.W.9}\label{eq:B:pi_ib}
+  \pi^{ib}_{t}
+  \;=\;
+  \rho_{pib}\,\pi^{ib}_{t-1}
+  + \alpha_{pib}\,\pi^{m}_{t}
+  + \beta_{pib,m}\,q^{m,\mathrm{gap}}_{t-1}
+  - b_{\mathrm{ECM},pib}\!\left(p^{ib,\mathrm{level}}_{t-1}
+    - p^{ib,*,\mathrm{level}}_{t-1}\right)
+  + \varepsilon_{pib,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_ih}: Housing investment deflator; analogous to the business
+  investment deflator with import pass-through, mining utilisation, and an
+  ECM correction to its trend.%
+}
+\begin{equation}\tag{B.W.10}\label{eq:B:pi_ih}
+  \pi^{ih}_{t}
+  \;=\;
+  \rho_{pih}\,\pi^{ih}_{t-1}
+  + \alpha_{pih}\,\pi^{m}_{t}
+  + \beta_{pih,m}\,q^{m,\mathrm{gap}}_{t-1}
+  - b_{\mathrm{ECM},pih}\!\left(\cdots\right)
+  + \varepsilon_{pih,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_g}: Government expenditure deflator; smoothed through to the
+  non-mining VA-price with an AR persistence term.%
+}
+\begin{equation}\tag{B.W.11}\label{eq:B:pi_g}
+  \pi^{g}_{t}
+  \;=\;
+  \rho_{pg}\,\pi^{g}_{t-1}
+  + \alpha_{pg}\,\pi^{Q}_{nm,t}
+  + \varepsilon_{pg,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_food}: CPI food component; AR dynamics around a weighted average
+  of domestic VA-price inflation and the CPI target, with a commodity-price and
+  exchange-rate pass-through term.%
+}
+\begin{equation}\tag{B.W.12}\label{eq:B:pi_au_food}
+  \begin{aligned}
+  \pi^{\mathrm{food}}_{AU,t}
+  \;=\;&\;
+  \rho_{\mathrm{food}}\,\pi^{\mathrm{food}}_{AU,t-1}\\
+  &\;+\;
+  (1-\rho_{\mathrm{food}})\!\left[
+    \delta_{\mathrm{food},\pi Q}\,\pi^{Q,\mathrm{dom}}_{t}
+    + (1-\delta_{\mathrm{food},\pi Q})\,\bar{\pi}_{AU}
+    + \delta_{\mathrm{food},pcom}\!\left(\Delta\ln pcom_{t}
+      + \Delta e^{\mathrm{level}}_{t}\right)
+  \right]
+  \end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_energy}: CPI energy component; direct pass-through of import
+  price inflation and commodity/exchange-rate movements to the inflation target.%
+}
+\begin{multline}\tag{B.W.13}\label{eq:B:pi_au_energy}
+  \pi^{\mathrm{energy}}_{AU,t}
+  \;=\;
+  \delta_{\mathrm{energy},pm}\,\pi^{m}_{t}
+  + (1-\delta_{\mathrm{energy},pm})\,\bar{\pi}_{AU}\\
+  + \delta_{\mathrm{energy},pcom}\!\left(\Delta\ln pcom_{t}
+    + \Delta e^{\mathrm{level}}_{t}\right)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_core}: CPI core (trimmed-mean proxy); the consumer deflator
+  $\pi^{c}$ plus a small noise residual, linking the deflator block to the
+  trimmed-mean reporting series.%
+}
+\begin{equation}\tag{B.W.14}\label{eq:B:pi_au_core}
+  \pi^{\mathrm{core}}_{AU,t}
+  \;=\;
+  \pi^{c}_{t}
+  + \varepsilon_{\pi,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_trad}: CPI tradables component; import price and commodity/FX
+  pass-through weighted with a real exchange rate term capturing traded-goods
+  competitiveness.%
+}
+\begin{equation}\tag{B.W.15}\label{eq:B:pi_au_trad}
+  \begin{aligned}
+  \pi^{\mathrm{trad}}_{AU,t}
+  \;=\;&\;
+  \delta_{\mathrm{trad},pm}\,\pi^{m}_{t}
+  + (1-\delta_{\mathrm{trad},pm})\,\bar{\pi}_{AU}\\
+  &\;+\;
+  \delta_{\mathrm{trad},pcom}\!\left(\Delta\ln pcom_{t}
+    + \Delta e^{\mathrm{level}}_{t}\right)
+  + \delta_{\mathrm{trad},s}\cdot 100\,s^{\mathrm{gap}}_{t}
+  \end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_nontrad}: CPI non-tradables component; residual once the
+  tradables share is removed from headline CPI inflation.%
+}
+\begin{equation}\tag{B.W.16}\label{eq:B:pi_au_nontrad}
+  \pi^{\mathrm{nontrad}}_{AU,t}
+  \;=\;
+  \frac{\pi_{AU,t} - w_{\mathrm{cpi},\mathrm{trad}}\,\pi^{\mathrm{trad}}_{AU,t}}
+       {1 - w_{\mathrm{cpi},\mathrm{trad}}}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_trim}: CPI trimmed mean; AR dynamics towards a weighted average
+  of domestic VA-price inflation and the CPI target, removing volatile components.%
+}
+\begin{equation}\tag{B.W.17}\label{eq:B:pi_au_trim}
+  \pi^{\mathrm{trim}}_{AU,t}
+  \;=\;
+  \rho_{\mathrm{trim}}\,\pi^{\mathrm{trim}}_{AU,t-1}
+  + (1-\rho_{\mathrm{trim}})\!\left[
+    \delta_{\mathrm{trim},\pi Q}\,\pi^{Q,\mathrm{dom}}_{t}
+    + (1-\delta_{\mathrm{trim},\pi Q})\,\bar{\pi}_{AU}
+  \right]
+  + \varepsilon_{\mathrm{trim},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{piQ\_phil\_rep}: GDP-deflator activity Phillips curve (report-only
+  diagnostic); backward-/forward-looking specification linking deflator inflation
+  to the aggregate output gap and the wage inflation gap.%
+}
+\begin{equation}\tag{B.W.18}\label{eq:B:piQ_phil_rep}
+  \pi^{Q,\mathrm{phil},\mathrm{rep}}_{t}
+  \;=\;
+  \lambda_{\mathrm{yed}}\,\pi^{Q,\mathrm{phil},\mathrm{rep}}_{t-1}
+  + (1-\lambda_{\mathrm{yed}})\,\bar{\pi}_{AU}
+  + \theta_{\mathrm{yed}}\,\hat{y}_{AU,t-1}
+  + \gamma_{\mathrm{yed},w}\,\pi^{w,\mathrm{gap}}_{t-1}
+  + \varepsilon_{\mathrm{phil},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_w\_gap}: Wage inflation gap; deviation of wage growth from the
+  CPI target, entering the GDP-deflator activity Phillips curve.%
+}
+\begin{equation}\tag{B.W.19}\label{eq:B:pi_w_gap}
+  \pi^{w,\mathrm{gap}}_{t}
+  \;=\;
+  \pi^{w}_{t}
+  - \bar{\pi}_{AU}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_P\_star}: Aggregate price trend log-level; accumulated at the
+  steady-state CPI inflation rate.%
+}
+\begin{equation}\tag{B.W.20}\label{eq:B:ln_P_star}
+  \ln P^{*}_{t}
+  \;=\;
+  \ln P^{*}_{t-1}
+  + \bar{\pi}_{AU}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_P}: Aggregate price log-level; accumulated from headline CPI
+  inflation and used to convert real to nominal GDP.%
+}
+\begin{equation}\tag{B.W.21}\label{eq:B:ln_P}
+  \ln P_{t}
+  \;=\;
+  \ln P_{t-1}
+  + \pi_{AU,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_u\_gap}: Unemployment gap present value; $h$-vector linear combination
+  of belief-VAR states forwarding future unemployment gap expectations into the
+  wage Phillips curve.%
+}
+\begin{equation}\tag{B.W.22}\label{eq:B:pv_u_gap}
+  PV_{t}(u^{\mathrm{gap}})
+  \;=\;
+  \sum_{k} h^{u}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_piQ\_aux}: VA-price PAC present-value auxiliary; $h$-vector linear
+  combination of belief states forwarding future VA-price gap expectations into
+  the non-mining VA-price PAC equation.%
+}
+\begin{equation}\tag{B.W.23}\label{eq:B:pv_piQ_aux}
+  PV_{t}(\hat{\pi}^{Q})
+  \;=\;
+  h^{\pi Q}_{1}\,b^{\hat{y},nm}_{t}
+  + h^{\pi Q}_{2}\,b^{\hat{y},US}_{t}
+  + \cdots
+  + h^{\pi Q}_{K}\,\mathrm{state}_{K,t}
+\end{equation}

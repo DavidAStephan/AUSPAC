@@ -1,0 +1,172 @@
+%% tab_data_series.tex --- Appendix E: Data series table
+%% Source: data/DATA_DICTIONARY.md (118 series, audit 2026-06-22).
+%% 9 domains; columns: Mnemonic (ABS/RBA series ID) | Description | File / Catalogue | Transformation | Type
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\emergencystretch}{8em}
+\sloppy
+\begin{longtable}{L{2.3cm}L{4.2cm}L{5.0cm}L{1.8cm}L{1.0cm}}
+\caption{Data series used in estimation.}
+\label{tab:data_series}\\
+\toprule
+Series ID & Description & File / Catalogue & Transform & Type \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\small\textit{Table~\ref{tab:data_series} continued}}\\
+\toprule
+Series ID & Description & File / Catalogue & Transform & Type \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{A.~National accounts --- GDP and expenditure (ABS 5206)}}\\[2pt]
+%% =================================================================
+A2304402X  & Gross domestic product, chain vol.     & 5206, \texttt{abs\_5206\_vol.csv} col~124        & log level, $\Delta\log$   & SA \\
+A2304081W  & Households final consumption expenditure & 5206, \texttt{abs\_5206\_vol.csv} col~87       & $\Delta\log$              & SA \\
+A2304112A  & Changes in inventories                 & 5206, \texttt{abs\_5206\_vol.csv} col~119        & level                     & SA \\
+A2304114F  & Exports of goods and services, chain vol. & 5206, \texttt{abs\_5206\_vol.xlsx} col~121    & log level, $\Delta\log$   & SA \\
+A2304115J  & Imports of goods and services, chain vol. & 5206, \texttt{abs\_5206\_vol.xlsx} col~122    & log level, $\Delta\log$   & SA \\
+A2304080V  & General government FCE, chain vol.     & 5206, \texttt{abs\_5206\_vol.xlsx} col~86        & $\Delta\log$              & SA \\
+A2304098T  & Private GFCF --- dwellings total, chain vol. & 5206, \texttt{abs\_5206\_vol.xlsx} col~91 & $\Delta\log$              & SA \\
+NAEXKP04\allowbreak AUQ189S$^{a}$ & AU total GFCF, chain vol.\ (OECD/FRED) & \texttt{extended\_dataset.csv}    & $0.70\times\Delta\log$    & SA$^{a}$ \\
+NAEXKP06\allowbreak AUQ189S$^{b}$ & AU export volume (OECD/FRED)           & \texttt{extended\_dataset.csv}    & (corrupt file)            & SA$^{b}$ \\
+NAEXKP07\allowbreak AUQ189S$^{b}$ & AU import volume (OECD/FRED)           & \texttt{extended\_dataset.csv}    & (corrupt file)            & SA$^{b}$ \\
+OECDNAEXKP01\allowbreak IXOBSAQ & OECD total real GDP index, SA & \texttt{fred\_\allowbreak OECDNAEXKP01\allowbreak IXOBSAQ.csv} & log level, $\Delta\log$   & SA \\
+GDPC1      & US real GDP, chained 2017\$\, SA        & \texttt{abs\_rba/fred\_gdpc1.csv}        & log level, gap            & SA \\
+A2304223T$^{c}$ & Ownership transfer costs (GFCF), Trend  & 5206, \texttt{abs\_5206\_vol.xlsx} col~12 & $\Delta\log$ (import ECM) & Trend$^{c}$ \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{B.~Household and government income / balance sheet (ABS 5206, 5232)}}\\[2pt]
+%% =================================================================
+A2302915V  & Compensation of employees, HH income   & 5206 HH income, col~43                   & $\Delta\log$, gap         & SA \\
+A2302919C  & Social assistance benefits              & 5206 HH income, col~52                   & $\Delta\log$, gap         & SA \\
+A2302939L  & Gross disposable income (GDI)           & 5206 HH income, col~75                   & log level                 & SA \\
+A2304037L  & HH final consumption, current prices    & 5206 HH income, col~76                   & log level                 & SA \\
+A2302916W  & Property income (gross)                 & 5206 HH income, col~49                   & log level, HP gap         & SA \\
+A2302888X$^{c}$ & Compensation (saving-identity, Trend)  & 5206 HH income, col~4                    & income share              & Trend$^{c}$ \\
+A2302887W$^{c}$ & Gross mixed income (Trend)              & 5206 HH income, col~3                    & income share              & Trend$^{c}$ \\
+A2302924W  & Total social assistance transfers       & 5206 HH income, col~58                   & income share              & SA \\
+A2302898C$^{d}$ & Total gross income (mislabelled GDI)   & 5206 HH income, col~20                   & saving ratio denominator  & Trend$^{d}$ \\
+A2302912L  & Gross disposable income (deposit-to-income ratio) & 5206 HH income, col~36       & level ratio               & Trend \\
+A83722657A & Financial assets, HH balance sheet      & 5232, \texttt{abs\_5232\_\allowbreak household\_\allowbreak balance\_\allowbreak sheet.xlsx} & log level, HP gap & Orig. \\
+A83722680X & Currency and deposits, HH balance sheet & 5232, col~20                             & level ratio               & Orig. \\
+A3407213K  & General-govt total financial assets     & 5232 GG, col~147                         & net-debt/GDP              & Orig. \\
+A3422327R  & General-govt total financial liabilities & 5232 GG, col~213                        & net-debt/GDP              & Orig. \\
+BHFDDIT $\times$ FILRHLBVS$^{e}$ & Household DSR (RBA E2 $\times$ F5) & \texttt{au\_household\_dsr\_q.csv} & HP gap & Orig. \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{C.~Industry, supply and capital (ABS 5206, 5204, 5209)}}\\[2pt]
+%% =================================================================
+A2716163R  & Mining GVA, chain vol.                 & 5206 industry, \texttt{abs\_5206\_industry\_gva.xlsx} & log level, gap  & SA \\
+A2716192A  & Public admin.\ GVA, chain vol.         & 5206 industry, col (py~155)              & log level, gap            & SA \\
+A2716193C  & Education GVA, chain vol.              & 5206 industry, col (py~156)              & log level, gap            & SA \\
+A2716194E  & Health GVA, chain vol.                 & 5206 industry, col (py~157)              & log level, gap            & SA \\
+A2529209F  & Ownership of dwellings GVA, chain vol. & 5206 industry, col (py~160)              & log level, gap            & SA \\
+A3347284T  & Mining net capital stock, chain vol.   & 5204, \texttt{abs\_5204\_net\_capital\_stock.xlsx} & log level, ratio & Orig.\ (annual) \\
+A2422574C  & All-industries net capital stock, chain vol. & 5204, col (py~103)               & log level, ratio          & Orig.\ (annual) \\
+A2422532F  & All-industries --- dwellings net capital stock & 5204, col (py~79)             & log level, PIM            & Orig.\ (annual) \\
+A3347277V  & Mining GFCF, chain vol.\ (annual)      & 5204, \texttt{abs\_5204\_gfcf\_by\_industry.xlsx} col~12 & depreciation rate & Orig.\ (annual) \\
+(15 series) & Non-mining-market GFCF by industry, annual & 5204 T64, NM\_MARKET\_COLS    & Denton disagg.            & Orig.\ (annual) \\
+(3 series)  & Public-sector compensation, depreciation, capital stock & 5204 T48/T47/T63 & cost-share ratios          & Orig.\ (annual) \\
+(IOIG)      & I-O bridge weights (mining, import content) & 5209.0 I-O tables           & share calibration         & NA \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{D.~Labour and population (ABS 6202, 6345, 6302, 3101; OECD/FRED)}}\\[2pt]
+%% =================================================================
+A84423043C & Employed total, persons                & 6202, \texttt{abs\_6202\_labour\_force.xlsx} col~2 & log level, $\Delta\log$ & SA \\
+A84423050A & Unemployment rate, persons             & 6202, col~65                             & level, HP trend/gap       & SA \\
+A84423047L & Labour force total, persons            & 6202, col~92                             & HP trend (population proxy) & SA \\
+A84426277X & Monthly hours worked in all jobs       & 6202, \texttt{abs\_6202\_hours.xlsx} col~2 & log level, $\Delta\log$ & SA \\
+A2713849C  & WPI total hourly rates excl.\ bonuses  & 6345, \texttt{abs\_6345\_wpi.xlsx} col~6 & $\Delta\log$ (q/q \%)     & SA \\
+A84990050R$^{c}$ & Average weekly earnings, persons total & 6302, \texttt{abs\_6302\_awe.xlsx} col~9 & $\Delta\log$ pre-1997Q3 fill & Trend$^{c}$ \\
+(SDMX)     & WPI by industry --- mining (ABS 6345)  & \texttt{abs\_6345\_\allowbreak wpi\_\allowbreak by\_\allowbreak industry\_\allowbreak mining\_\allowbreak total\_\allowbreak original.csv} & year-ended growth & Orig. \\
+(SDMX)     & WPI by sector --- public/total (ABS 6345) & \texttt{abs\_6345\_\allowbreak wpi\_\allowbreak sector\_\allowbreak public\_\allowbreak private\_\allowbreak sa.csv} & $\Delta\log$ & SA \\
+(SDMX M19/M28) & Non-market employment \& hours (O+P+Q) & Labour Account Q, \texttt{abs\_\allowbreak labour\_\allowbreak acct\_\allowbreak q\_\allowbreak nonmarket\_\allowbreak OPQ\_\allowbreak sa.csv} & $\Delta\log$ & SA \\
+(SDMX M19/M28) & Mining and total employment/hours    & Labour Account Q, \texttt{abs\_\allowbreak labour\_\allowbreak acct\_\allowbreak q\_\allowbreak mining\_\allowbreak total\_\allowbreak sa.csv} & $\Delta\log$, sector split & SA \\
+LRUNTTTTAUQ\allowbreak 156S & AU harmonised unemployment rate (OECD/FRED) & \texttt{extended\_dataset.csv} & HP trend/cycle (NAIRU) & SA \\
+LFEMTTTTAUQ\allowbreak 647S & AU employment, thousands (OECD/FRED)  & \texttt{extended\_dataset.csv}          & $\Delta\log$, HP gap      & SA \\
+ERP Q$^{f}$ & Estimated resident population (ABS 3101) & \texttt{abs\_3101\_erp\_q.csv}          & log level, slow ratio     & Orig. \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{E.~Prices, CPI, deflators and commodities (ABS 6401, 6457; RBA I2; ABS 5206 IPD)}}\\[2pt]
+%% =================================================================
+INDEX 20001 & CPI food and non-alcoholic beverages   & 6401, \texttt{abs\_6401\_cpi\_components.csv} & $\Delta\log$ (q/q)       & Orig. \\
+INDEX 40081 & CPI automotive fuel                    & 6401, same file                          & $\Delta\log$              & Orig. \\
+INDEX 40055 & CPI electricity                        & 6401, same file                          & $\Delta\log$              & Orig. \\
+INDEX 115524 & CPI gas and other household fuels     & 6401, same file                          & $\Delta\log$              & Orig. \\
+INDEX 8093745 & Export price index --- metalliferous ores & 6457 (ITPI), \texttt{abs\_6457\_epi\_ores\_coal.csv} & $\Delta\log$ & Orig. \\
+INDEX 8093751 & Export price index --- coal           & 6457 (ITPI), same file                   & $\Delta\log$              & Orig. \\
+A2303940R  & HH final consumption expenditure IPD   & 5206 IPD, \texttt{abs\_5206\_ipd.xlsx} col~7 & log level, ECM target  & SA \\
+A2303729J  & Imports of goods and services IPD      & 5206 IPD, col~38                         & log level                 & SA \\
+A2303730T  & GDP implicit price deflator             & 5206 IPD, col~39                         & log level, $\Delta\log$   & SA \\
+A2303801R  & Imports IPD percentage change          & 5206 IPD, col~76                         & used as published (\%)    & SA \\
+GRCPAIAD   & Commodity price index, A\$              & RBA I2, \texttt{rba\_\allowbreak i02\_\allowbreak commodity.xlsx} col~2 & $\Delta\log$ (mthly$\to$qtrly) & Orig. \\
+GRCPAIUSD  & Commodity price index, US\$             & RBA I2, col~4                            & $\Delta\log$ (RER elasticity) & Orig. \\
+(3 IPD)    & DFD/GNE/GDP IPDs (CES deflator retest) & \texttt{au\_domestic\_deflators\_q.csv}   & log level, FOC           & SA \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{F.~Housing and dwellings (ABS 6416, 6432, 5206)}}\\[2pt]
+%% =================================================================
+A83728455L & RPPI weighted avg.\ eight capital cities & 6416, \texttt{abs\_6416\_rppi.csv} col~9 & log level, HP gap, spliced pre-2003 & Orig. \\
+A83728647F & Mean price of residential dwellings     & 6432, \texttt{abs\_6432\_643201.xlsx} col~37 & chain-linked with RPPI (post-2021) & Orig. \\
+A2304098T  & Private GFCF dwellings --- total        & 5206 vol.\ col~91 (xlsx)                 & $\Delta\log$ (PIM accumulation) & SA \\
+A2422532F  & All-industries dwellings net capital stock & 5204 col~103 (annual)               & PIM anchoring, ratio      & Orig.\ (annual) \\
+A2302223F / A2303254R & Rent and other dwelling services (CP / CVM) & 5206 HFCE, \texttt{abs\_5206\_hfce.xlsx} & CP/CVM ratio (implicit deflator) & SA \\
+ph\_long$^{g}$ & Pre-2003 house-price growth scaffold  & \texttt{house\_price\_history\_long.csv} & q/q growth pre-2003Q3     & Unkn.$^{g}$ \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{G.~Financial rates, spreads and exchange rates (RBA F2/F3/F5/F11; OECD/FRED)}}\\[2pt]
+%% =================================================================
+IRLTLT01\allowbreak AUQ156N & AU 10-year govt bond yield (OECD/FRED) & \texttt{extended\_dataset.csv}       & level (\%/quarter $=$ annual$/4$) & Orig. \\
+FCMYGBAG10D & AU govt 10-year bond (RBA F2, daily)   & \texttt{rba\_f2\_\allowbreak capital\_market\_yields.csv} & monthly mean$\to$quarterly & Orig. \\
+FCMYGBAG2D & AU govt 2-year bond (RBA F2, daily)    & same file                                & monthly mean$\to$quarterly & Orig. \\
+FXRTWI     & Trade-weighted index                   & RBA F11, \texttt{rba\_f11\_exchange.xls} col~3 & monthly avg$\to$quarterly, log level & Indic. \\
+FILRHLBVS  & Housing loans variable standard (RBA F5) & \texttt{au\_mortgage\_rate\_q.csv}      & level (\%)                & Orig. \\
+FILRLBWAV  & Large business variable weighted avg (RBA F5) & \texttt{au\_business\_lending\_rate\_q.csv} & level (\%)           & Orig. \\
+FNFYA10M / FNFYBBB10M & NFC corporate spreads A/BBB minus 10y govt (RBA F3) & \texttt{au\_corporate\_spreads\_q.csv} & spread (pp) & Orig. \\
+DLCACBN    & Business credit (RBA D2)               & \texttt{au\_nfc\_leverage\_q.csv}        & log level, HP gap         & Orig. \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{H.~Trade and external accounts (ABS 5206, 5302; OECD/FRED)}}\\[2pt]
+%% =================================================================
+A2304114F  & Exports of goods and services (see also A) & 5206 vol.\ xlsx col~121             & log level, $\Delta\log$   & SA \\
+A2304115J  & Imports of goods and services (see also A) & 5206 vol.\ xlsx col~122             & log level, $\Delta\log$   & SA \\
+OECDNAEXKP01\allowbreak IXOBSAQ & OECD real GDP index (world demand) & \texttt{fred\_\allowbreak OECDNAEXKP01\allowbreak IXOBSAQ.csv} & log level (ECM target)  & SA \\
+CHNPRINTO01\allowbreak IXPYM & China industrial production, YoY  & \texttt{fred\_china\_ip\_yoy.csv}        & HP gap of YoY             & Orig. \\
+(5302)$^{h}$ & BoP current account / NIIP / net foreign debt & 5302, staged files          & level ratio (gated)        & Orig.$^{h}$ \\
+
+%% =================================================================
+\multicolumn{5}{l}{\textit{I.~Investment and capital expenditure (ABS 5625)}}\\[2pt]
+%% =================================================================
+A3515959C  & Mining capex, total CVM, SA (ABS 5625) & \texttt{abs\_5625\_07\ldots\_capex.xlsx} col~40 & Denton indicator & SA \\
+A124798317A & Non-mining capex indicator, CVM, SA   & same file, col~41                        & Denton indicator          & SA \\
+A3347277V  & Mining GFCF annual benchmark (see also C) & 5204 T64, col~12                   & annual Denton benchmark   & Orig.\ (annual) \\
+(15 series) & Non-mining-market GFCF annual (see also C) & 5204 T64                       & annual Denton benchmark   & Orig.\ (annual) \\
+
+\end{longtable}
+\endgroup
+
+\noindent
+\textbf{Notes.} Type abbreviations: SA = Seasonally Adjusted; Orig.\ = Original (no seasonal adjustment
+published or applicable); Trend = Henderson-trend; Indic.\ = Indicative (RBA exchange-rate designation);
+Unkn.\ = series type unrecorded (provenance gap).
+$^{a}$~Legacy FRED aggregate; production estimation uses ABS measured split (Denton, ABS 5625/5204).
+$^{b}$~File is a corrupt HTML page; exports and imports estimation uses ABS 5206 SA columns
+directly (\texttt{A2304114F}, \texttt{A2304115J}).
+$^{c}$~Trend series where SA would be preferred; documented in the data audit
+(\texttt{data/DATA\_DICTIONARY.md}).
+$^{d}$~Mislabelled: \texttt{A2302898C} is total gross income, not GDI; the saving-ratio denominator
+is therefore biased upwards.
+$^{e}$~No committed builder script; intermediate CSV is git-tracked but provenance unverifiable from
+committed code.
+$^{f}$~No SA/Trend distinction published for population stocks.
+$^{g}$~Series origin unrecorded; only q/q growth rates pre-2003Q3 enter the spliced RPPI series.
+$^{h}$~Staged for the gated external-debt leg (\(\kappa_{\mathrm{nfa}}=0\)); not consumed
+in the current production model.

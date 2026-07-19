@@ -1,0 +1,49 @@
+%% tab_est_employment.tex — Two-panel estimation table for employment PAC
+%% Numbers: results_employment.txt; paper_artifacts/table_4_employment.txt;
+%%          paper_sections/05-labour-supply.md Table 5.1
+%% \input from sections/S07_labour.tex
+
+\begin{table}[t]
+\caption{Employment PAC --- E-SAT target and dynamic equation.}
+\label{tab:est_employment}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Estimate} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Employment E-SAT target $\hat{n}$
+  (equation~\eqref{eq:n_target})}} \\
+\addlinespace[2pt]
+$\rho^{n}_{\mathrm{aux}}$ & Target AR(1) persistence & 0.743 &        & Estimated (aux VAR) \\
+$a^{n}_{pop}$             & Population-growth loading & 1.000 &        & Imposed (theory: unit) \\
+$a^{n}_{y}$               & Output-gap leg $\hat{y}^{nm}$ & 0.257 &   & Estimated ($(1-\rho^{n}_{aux})\times 1.0$; unit LR elasticity) \\
+$a^{n}_{rw}$              & Real-wage-level leg $(\ln rw^{level}/100)$ & -0.0159 & & Estimated (\texttt{au\_pac.mod} line 1221) \\
+$a^{n}_{i}$               & Rate leg                  & 0.000 &        & Calibrated (unidentified with $\tilde{u} = -\ln n$) \\
+$a^{n}_{\pi}$             & Inflation leg             & 0.000 &        & Calibrated (unidentified) \\
+$a^{n}_{u}$               & Unemployment-gap leg      & 0.000 &        & Calibrated (tautological) \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Dynamic PAC equation
+  (equation~\eqref{eq:n_sr}), $N = 124$, $R^{2} = 0.865$}} \\
+\addlinespace[2pt]
+$b^{n}_{0}$ & ECM speed ($\hat{n} - \ln n^{nm}$)      & 0.5034 & 0.037 & Estimated ($t = 13.80$) \\
+$b^{n}_{1}$ & $\Delta n^{nm}$ lag 1                    & 0.2391 & 0.056 & Estimated ($t = 4.31$) \\
+$b^{n}_{2}$ & $\Delta n^{nm}$ lag 2                    & -0.0048 & 0.037 & Live model (\texttt{au\_pac.mod} line 961; OLS-vintage $+0.0025$, sign flipped on re-estimation) \\
+$b^{n}_{3}$ & $\Delta n^{nm}$ lag 3                    & 0.0201 & 0.036 & Live model (\texttt{au\_pac.mod} line 962; OLS-vintage $+0.0234$) \\
+$b^{n}_{4}$ & $\Delta n^{nm}$ lag 4 (depth-3 PAC)      & 0.0000 &       & Imposed zero (depth-3) \\
+$b^{n}_{5}$ & Contemporaneous $\hat{y}^{nm}$ accelerator & -0.0231 & 0.023 & Live model (\texttt{au\_pac.mod} line 3927; OLS-vintage $-0.0236$) \\
+$\omega$    & Discounted-sum PAC weight                & 0.340  &       & Calibrated (wp1044 shared) \\
+$\chi$      & Depth-3 curvature                        & 0.397  &       & Derived from $b^{n}_{0}$, $\omega$, $\beta_{pac}$ \\
+$\beta_{pac}$ & PAC discount factor                    & 0.980  &       & Calibrated (shared) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Iterative OLS on 1993:Q1--2023:Q4 ($N = 124$; COVID quarters
+2020:Q2--2020:Q3 dummied in estimation, excluded from the live model). The FR-BDF reference
+ECM speed is $b^{n}_{0} = 0.07$ (\citealt{dubois2026frbdf} Table 3.4.9); the AU value of
+0.5034 is approximately seven times faster. Belief h-vectors were generated from the
+production-VAR companion; dominant loadings are on lagged population growth (0.6944) and on
+the lagged target $\hat{n}$ (0.3225). Sources: \texttt{results\_employment.txt};
+\texttt{table\_4\_employment.txt}; \citet{dubois2026frbdf} Table 3.4.9.
+\end{table}

@@ -1,0 +1,170 @@
+%% B_equations.tex --- Appendix B: Full Equation Listing
+%% DESIGN §3 / App B spec: ECB-MC App E pattern adapted.
+%% ALL-CAPS block headings with mini-ToC; equations rendered in LaTeX math,
+%% numbered (B1)…(Bn); symbolic parameters (no numeric values — those live in
+%% Appendix D); behavioural equations end with a residual term, identities
+%% do not.  ~359 equations across 13 blocks; expected ~30–40 pp.
+%%
+%% Each block is in a separate fragment under B_parts/ to support independent
+%% compilation and targeted regeneration.  This master file sets the equation
+%% counter and \inputs them in taxonomy order.
+
+\section{Full Equation Listing}
+\label{app:equations}
+
+\noindent
+This appendix lists every equation in \texttt{dynare/au\_pac.mod} in
+closed mathematical form.  The listing is organised under thirteen
+ALL-CAPS thematic blocks following the taxonomy in the DESIGN specification.
+Equations are numbered consecutively within this appendix as
+(B1), (B2), \ldots; the counter resets from~1 at the start of this
+section.  \emph{Behavioural equations} end with an explicit residual
+term~$\varepsilon$ (the estimated innovation); \emph{identities} do
+not.  All parameters are symbolic; numerical values appear in
+Appendix~\ref{app:parameters}.  Regime-conditional equations
+(BEVERIDGE, OPS, REGIME flags) are included and labelled accordingly.
+
+\allowdisplaybreaks
+\bigskip
+\noindent\textbf{Block overview:}
+\begin{enumerate}
+  \item \hyperref[sec:B:expect]{\textsc{Expectations and Beliefs}} ---
+        belief-VAR companion states, present-value auxiliary terms,
+        PAC expectation operators, and satellite forecasters
+        (\texttt{b\_*}, \texttt{pv\_*}, \texttt{pac\_expectation\_*},
+        \texttt{BLR\_hat}, \texttt{MAPI\_hat}, \texttt{MAPU\_hat}).
+  \item \hyperref[sec:B:supply]{\textsc{Potential and Supply}} ---
+        CES production function, sector potentials ($Q^N_{nm}$,
+        $Q^N_m$, $Q^N_{nmk}$, $Q^N_{dw}$, $Q^N_{ag}$), aggregate
+        potential, and trend-growth identities.
+  \item \hyperref[sec:B:labour]{\textsc{Labour Market}} ---
+        non-mining employment PAC, mining and non-market employment,
+        unemployment gap, NAIRU, participation, hours, and Beveridge
+        curve layers.
+  \item \hyperref[sec:B:cons]{\textsc{Consumption and Income}} ---
+        consumption PAC, permanent-income target, household income
+        decomposition (wages, transfers, property), wealth, saving,
+        and sector flow accounting.
+  \item \hyperref[sec:B:housing]{\textsc{Housing}} ---
+        housing investment PAC, house-price ECM, fundamental target,
+        user cost, mortgage leverage, and turnover.
+  \item \hyperref[sec:B:biz]{\textsc{Business Investment}} ---
+        non-mining business investment PAC, mining investment, capital
+        accumulation, WACC, Tobin's~Q, and NFC leverage.
+  \item \hyperref[sec:B:wages]{\textsc{Wages and Prices}} ---
+        wage Phillips curve (AENA), non-mining VA-price PAC, CPI and
+        component deflators, import/export deflator ECMs.
+  \item \hyperref[sec:B:trade]{\textsc{Trade}} ---
+        export and import ECMs (resource, non-resource, energy,
+        non-energy), absorption demand indices, import/export deflators.
+  \item \hyperref[sec:B:fx]{\textsc{FX and Commodity}} ---
+        real exchange rate gap, UIP, nominal exchange rate, commodity
+        price trend/cycle, China IP, RER trend (Dutch-disease FEER),
+        net foreign assets.
+  \item \hyperref[sec:B:fiscal]{\textsc{Fiscal}} ---
+        government consumption and investment, automatic stabilisers,
+        tax-rate gaps, debt rule, and sector transfer accounting.
+  \item \hyperref[sec:B:monetary]{\textsc{Monetary and Financial}} ---
+        Taylor rule, term structure, sector discount rates, mortgage
+        and deposit rates, WACC, cost of equity, credit spreads.
+  \item \hyperref[sec:B:gdp]{\textsc{National Accounts Identities}} ---
+        expenditure-side GDP, supply-expenditure reconciliation, sector
+        VA aggregation, nominal accounts, share deviations, and
+        inventory.
+  \item \hyperref[sec:B:exog]{\textsc{Exogenous Processes}} ---
+        AR shock processes for all 92 exogenous variables (foreign
+        economy, trends, and measurement).
+\end{enumerate}
+
+\bigskip
+
+%% ------------------------------------------------------------------
+%% Block 0: Expectations and Beliefs
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:expect}
+\input{appendix/B_parts/B00_expectations_and_beliefs}
+
+%% ------------------------------------------------------------------
+%% Block 1: Potential and Supply
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:supply}
+\input{appendix/B_parts/B01_potential_and_supply}
+
+%% ------------------------------------------------------------------
+%% Block 2: Labour Market
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:labour}
+\input{appendix/B_parts/B02_labour_market}
+
+%% ------------------------------------------------------------------
+%% Block 3: Consumption and Income
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:cons}
+\input{appendix/B_parts/B03_consumption_and_income}
+
+%% ------------------------------------------------------------------
+%% Block 4: Housing
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:housing}
+\input{appendix/B_parts/B04_housing}
+
+%% ------------------------------------------------------------------
+%% Block 5: Business Investment
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:biz}
+\input{appendix/B_parts/B05_business_investment}
+
+%% ------------------------------------------------------------------
+%% Block 6: Wages and Prices
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:wages}
+\input{appendix/B_parts/B06_wages_and_prices}
+
+%% ------------------------------------------------------------------
+%% Block 7: Trade
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:trade}
+\input{appendix/B_parts/B07_trade}
+
+%% ------------------------------------------------------------------
+%% Block 8: FX and Commodity
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:fx}
+\input{appendix/B_parts/B08_fx_and_commodity}
+
+%% ------------------------------------------------------------------
+%% Block 9: Fiscal
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:fiscal}
+\input{appendix/B_parts/B09_fiscal}
+
+%% ------------------------------------------------------------------
+%% Block 10: Monetary and Financial
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:monetary}
+\input{appendix/B_parts/B10_monetary_and_financial}
+
+%% ------------------------------------------------------------------
+%% Block 11: National Accounts Identities
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:gdp}
+\input{appendix/B_parts/B11_national_accounts_identities}
+
+%% ------------------------------------------------------------------
+%% Block 12: Exogenous Processes
+%% ------------------------------------------------------------------
+\phantomsection
+\label{sec:B:exog}
+\input{appendix/B_parts/B12_exogenous_processes}

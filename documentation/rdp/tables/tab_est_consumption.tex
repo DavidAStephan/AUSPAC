@@ -1,0 +1,49 @@
+%% tab_est_consumption.tex — Two-panel estimation table for consumption PAC
+%% Numbers: table_5_consumption.txt; paper_sections/06-consumption.md
+%% \input from sections/S05_households.tex
+
+\begin{table}[t]
+\caption{Consumption PAC --- OCOR target and dynamic equation.}
+\label{tab:est_consumption}
+\small
+\setlength{\tabcolsep}{4pt}
+\sisetup{table-format=2.4,table-space-text-post={***}}
+\begin{tabular}{l L{4.2cm} S[table-format=2.4] S[table-format=1.3] L{4.2cm}}
+\toprule
+Parameter & Description & {Estimate} & {s.e.} & Status \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. OCOR target $\hat{c}$ (equation~\eqref{eq:c_target})}} \\
+\addlinespace[2pt]
+$\rho^{c}_{\mathrm{aux}}$ & Target AR(1) persistence & 0.581 & {} & Calibrated \\
+$a_{c,y}$      & Permanent-income elasticity ($= 1 - \rho^{c}_{\mathrm{aux}}$) & 0.419 & {} & Imposed (theory) \\
+$a_{c,yh}$     & Disposable-income ratio leg ($= 1 - \rho^{c}_{\mathrm{aux}}$) & 0.419 & {} & Imposed (theory) \\
+$a_{c,i}$      & User-cost rate leg ($= -a_{c,\pi}$) & -0.48  & {} & Imposed (FR-BDF/wp1044) \\
+$a_{c,\pi}$    & User-cost inflation leg & 0.48   & {} & Imposed (FR-BDF/wp1044) \\
+$a_{c,w}$      & Housing-wealth MPC (eff.\ LR $\approx 0.12$) & 0.05   & {} & Calibrated (RBA anchor) \\
+$\beta_{cl}$   & Labour permanent-income leg & 0.03   & {} & Calibrated \\
+$\beta_{ct}$   & Transfer permanent-income leg & 0.02   & {} & Calibrated \\
+$\beta_{cp}$   & Property leg (data-rejected) & 0.00   & {} & Data-rejected \\
+$a_{c,\mathrm{PAYG}}$ & PAYG tax wedge & -0.10 & {} & Calibrated \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{Panel B. Dynamic PAC equation (equation~\eqref{eq:c_sr}), $N = 103$, $R^2 = 0.819$}} \\
+\addlinespace[2pt]
+$b^c_0$      & ECM speed ($\hat{c} - \ln C^{\mathrm{lev}}$) & 0.2006 & 0.069 & Estimated ($t = 2.92$) \\
+$b^c_1$      & $\Delta\ln C^{\mathrm{lev}}$ lag & 0.0100 & {} & Estimated, floor-clamped \\
+$b^c_3$      & Output-gap accelerator & 0.0265 & {} & Estimated (AU, not identified) \\
+$b_{HtM}$    & Labour hand-to-mouth MPC & 0.32   & {} & Imposed (wp1044 anchor) \\
+$b_{HtM,tr}$ & Transfer hand-to-mouth MPC & 0.05   & {} & Calibrated \\
+$b_{HtM,pr}$ & Property hand-to-mouth MPC & 0.05   & {} & Calibrated \\
+$\kappa_{c,gn}$ & Growth-neutrality correction & 0.0719 & {} & Derived (\texttt{regen\_kappa\_c\_gn.m}) \\
+$\alpha_{c,r}$ & Fwd real-rate PV (demoted) & 0.00   & {} & Demoted (MCE amplifier) \\
+$\alpha_{c,w}$ & Short-run wealth leg (retired) & 0.00   & {} & Retired (moved to target) \\
+\bottomrule
+\end{tabular}
+\medskip\par
+\noindent\textit{Note:} Panel A parameters feed the OCOR target $\hat{c}_{t}$; Panel B parameters govern
+the dynamic error-correction. $b^c_0 = 0.2006$ is the deployed value (standalone iterative OLS yields
+0.23; the FR-BDF reference is 0.29). Sample 1997:Q1--2023:Q4. Blank standard errors indicate imposed or
+calibrated values. The reduced-form real-rate sensitivity $\alpha_1 \cdot \chi$ is $-1.10$ in the AU
+free estimate vs $-0.20$ in FR-BDF (wp1044 Table 3.5.2); the forward channel is nonetheless demoted to
+zero to match the ECB-MC routing. Sources: \texttt{table\_5\_consumption.txt};
+\citet{dubois2026frbdf} Table 3.5.2; \citet{angelini2025ecbmc} Appendix E.
+\end{table}

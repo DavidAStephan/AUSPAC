@@ -1,0 +1,288 @@
+% ============================================================
+% Appendix B — HOUSING
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.H.1)--(B.H.20); behavioural equations carry
+% a residual term; identities and trend accumulators do not.
+% ============================================================
+
+\subsection*{HOUSING}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_ih\_level}: Housing investment log-level accumulator (PAC state
+  variable).%
+}
+\begin{equation}\tag{B.H.1}\label{eq:B:ln_ih_level}
+  \ln IH^{\mathrm{level}}_{t}
+  \;=\;
+  \ln IH^{\mathrm{level}}_{t-1} + \Delta\ln ih_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ih\_hat}: Housing investment PAC short-run equation; polynomial
+  adjustment cost around the effective labour supply target, with income
+  gap and MCE expectation terms.%
+}
+\begin{equation}\tag{B.H.2}\label{eq:B:ih_hat}
+  \hat{ih}_{t}
+  \;=\;
+  b_{0}^{ih}\!\left(\ln L^{\mathrm{eff,cyc}}_{t} - \hat{ih}_{t-1}\right)
+  + b_{1}^{ih}\,\Delta\ln ih_{t-1}
+  + b_{3}^{ih}\,\hat{y}_{AU,t}
+  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  + \varepsilon_{ih,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pac\_expectation\_pac\_ih}: MCE PAC expectation term for housing
+  investment; linear combination of belief-VAR $h$-vectors mapping current
+  belief states into the present value of future housing investment gaps
+  (see Appendix~A).%
+}
+\begin{equation}\tag{B.H.3}\label{eq:B:pac_expectation_pac_ih}
+  E_{t}[\cdots]_{\hat{ih}}
+  \;=\;
+  PV_{t}(\hat{ih})
+  \;=\;
+  \sum_{k} h^{ih}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ih\_star\_bar}: Housing investment ECM target growth rate;
+  constant balanced-growth-path drift.%
+}
+\begin{equation}\tag{B.H.4}\label{eq:B:dln_ih_star_bar}
+  \Delta\ln ih^{*,\mathrm{bar}}_{t}
+  \;=\;
+  g_{ih}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IH\_star}: Housing investment trend log-level; running integral
+  of the constant target growth rate.%
+}
+\begin{equation}\tag{B.H.5}\label{eq:B:ln_IH_star}
+  \ln IH^{*}_{t}
+  \;=\;
+  \ln IH^{*}_{t-1} + \Delta\ln ih^{*,\mathrm{bar}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IH}: Housing investment log-level alias; links the PAC
+  accumulator to the national-accounts expenditure variable.%
+}
+\begin{equation}\tag{B.H.6}\label{eq:B:ln_IH}
+  \ln IH_{t}
+  \;=\;
+  \ln IH^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_dw}: Dwellings value-added log-level; sums the potential
+  level and the utilisation gap driven by housing demand.%
+}
+\begin{equation}\tag{B.H.7}\label{eq:B:ln_Q_dw}
+  \ln Q_{dw,t}
+  \;=\;
+  \ln QN_{dw,t} + \hat{y}^{dw,\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_Q\_dw}: Dwellings value-added growth; first difference of the
+  dwellings VA log-level.%
+}
+\begin{equation}\tag{B.H.8}\label{eq:B:dln_Q_dw}
+  \Delta\ln Q_{dw,t}
+  \;=\;
+  \Delta\ln QN_{dw,t} + \Delta\hat{y}^{dw,\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_Q\_dw}: Dwellings VA-price (rental inflation) equation;
+  backward-looking AR(1) with dwellings utilisation gap feedback.%
+}
+\begin{equation}\tag{B.H.9}\label{eq:B:pi_Q_dw}
+  \Delta\ln p^{Q}_{dw,t}
+  \;=\;
+  \rho_{pdw}\,\Delta\ln p^{Q}_{dw,t-1}
+  + \alpha_{pdw,y}\,\hat{y}^{dw,\mathrm{gap}}_{t-1}
+  + \varepsilon_{pdw,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_Qdw\_level}: Dwellings VA-price log-level; running integral of
+  rental inflation.%
+}
+\begin{equation}\tag{B.H.10}\label{eq:B:p_Qdw_level}
+  p^{Qdw,\mathrm{level}}_{t}
+  \;=\;
+  p^{Qdw,\mathrm{level}}_{t-1} + \pi^{Q}_{dw,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ph}: House price growth equation; ECM toward a fundamentals
+  target capturing income, user cost, demographic demand, and stamp duty.%
+}
+\begin{multline}\tag{B.H.11}\label{eq:B:dln_ph}
+  \Delta\ln ph_{t}
+  \;=\;
+  \rho_{ph}\,\Delta\ln ph_{t-1}
+  + \alpha_{ph,y}\,\hat{y}_{AU,t-1}\\
+  + \frac{\alpha_{ph,r}}{100}\!\left(i^{\mathrm{gap}}_{t-1} - \pi^{AU,\mathrm{gap}}_{t-1}\right)
+  - \lambda_{ph}\!\left(ph^{\mathrm{gap}}_{t-1} - ph^{\mathrm{eq}}_{t-1}\right)
+  + \alpha_{ph,hd}\,hd^{\mathrm{gap}}_{t-1}
+  + \varepsilon_{ph,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ph\_gap}: House-price log-level gap; random-walk accumulator of
+  house price growth.%
+}
+\begin{equation}\tag{B.H.12}\label{eq:B:ph_gap}
+  ph^{\mathrm{gap}}_{t}
+  \;=\;
+  ph^{\mathrm{gap}}_{t-1} + \Delta\ln ph_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ph\_eq}: House-price fundamentals target; combines household
+  income components, the real user cost of housing, rental inflation,
+  the slowly-reverting user cost trend, and stamp duty.%
+}
+\begin{multline}\tag{B.H.13}\label{eq:B:ph_eq}
+  ph^{\mathrm{eq}}_{t}
+  \;=\;
+  \beta_{phy}\!\left(\hat{wt}^{H}_{t-1} + \hat{tr}^{H}_{t-1} + \hat{prop}^{H}_{t-1}\right)
+  + \beta_{phuc}\,uc_{h,t-1}^{\mathrm{gap}}\\
+  + \beta_{\mathrm{rent},ph}\,\ln p^{Qdw,\mathrm{level}}_{t-1}
+  - \theta_{uc}\,\bar{uc}_{t-1}
+  - \theta_{\mathrm{stamp}}\,\tau^{\mathrm{stamp},\mathrm{gap}}_{t-1}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{uc\_h\_gap}: Real housing user-cost gap; mortgage rate deviation
+  from steady state, net of inflation and adjusted for expected capital
+  gains and property tax.%
+}
+\begin{equation}\tag{B.H.14}\label{eq:B:uc_h_gap}
+  uc_{h,t}^{\mathrm{gap}}
+  \;=\;
+  \frac{i_{lh,t} - \!\left[\bar{\imath} + (1-\omega_{lh})\bar{tp} + spread_{lh}\right]}{100}
+  - \frac{\pi^{AU,\mathrm{gap}}_{t}}{100}
+  + \tau^{\mathrm{prop},\mathrm{gap}}_{t}
+  - c_{eg,h}\,\Delta\ln ph_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{uc\_trend}: Slowly-reverting real user cost accumulator; AR(1)
+  toward the real policy rate, capturing persistent affordability shifts.%
+}
+\begin{equation}\tag{B.H.15}\label{eq:B:uc_trend}
+  \bar{uc}_{t}
+  \;=\;
+  \rho_{uc,tr}\,\bar{uc}_{t-1}
+  + (1-\rho_{uc,tr})\,\frac{\hat{\imath}_{t-1} - \pi^{AU,\mathrm{gap}}_{t-1}}{100}
+  + \varepsilon_{uc,tr,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{to\_gap}: Housing turnover gap; driven by recent house price growth,
+  stamp duty, and the real interest rate; feeds new mortgage lending and
+  OTC activity.%
+}
+\begin{equation}\tag{B.H.16}\label{eq:B:to_gap}
+  to^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{to}\,to^{\mathrm{gap}}_{t-1}
+  + a_{to,ph}\,\Delta\ln ph_{t-1}
+  - a_{to,\mathrm{stamp}}\,\tau^{\mathrm{stamp},\mathrm{gap}}_{t-1}
+  - a_{to,r}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)
+  + \varepsilon_{to,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{d2y\_gap}: Household mortgage debt-to-income gap (leverage); driven
+  by the turnover gap with AR(1) persistence.%
+}
+\begin{equation}\tag{B.H.17}\label{eq:B:d2y_gap}
+  \hat{d2y}_{t}
+  \;=\;
+  \rho_{d2y}\,\hat{d2y}_{t-1}
+  + a_{d2y,to}\,to^{\mathrm{gap}}_{t-1}
+  + \varepsilon_{d2y,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{DSR\_gap}: Household debt-service ratio gap; combines the leverage
+  gap and the mortgage rate deviation from steady state via a flow identity.%
+}
+\begin{multline}\tag{B.H.18}\label{eq:B:DSR_gap}
+  \widehat{DSR}_{t}
+  \;=\;
+  \rho_{DSR}\,\widehat{DSR}_{t-1}\\
+  + (1-\rho_{DSR})\,d2y_{ss}\!\left(i_{lh,t} - \!\left[\bar{\imath} + (1-\omega_{lh})\bar{tp} + spread_{lh}\right]\right)
+  + \kappa_{dsr,d2y}\,\hat{d2y}_{t}
+  + \varepsilon_{DSR,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dep\_inc\_gap}: Household deposit interest-income gap (net saver
+  leg); maps the deposit rate deviation from steady state into a cyclical
+  income supplement via the steady-state deposit-to-income ratio.%
+}
+\begin{multline}\tag{B.H.19}\label{eq:B:dep_inc_gap}
+  \hat{dep}_{t}
+  \;=\;
+  \rho_{dep}\,\hat{dep}_{t-1}\\
+  + (1-\rho_{dep})\,dep2y_{ss}\!\left(i_{dep,t} - \!\left[\bar{\imath} + (1-\omega_{dep})\bar{tp} + spread_{dep}\right]\right)
+  + \varepsilon_{dep,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_Q\_ag}: Agriculture value-added log-level; sums the agriculture
+  potential level and its weather-driven utilisation gap.%
+}
+\begin{equation}\tag{B.H.20}\label{eq:B:ln_Q_ag}
+  \ln Q_{ag,t}
+  \;=\;
+  \ln QN_{ag,t} + \hat{y}^{ag,\mathrm{gap}}_{t}
+\end{equation}

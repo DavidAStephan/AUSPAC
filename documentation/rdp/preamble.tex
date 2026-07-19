@@ -1,0 +1,126 @@
+%% preamble.tex — packages, layout, and macros for AUSPAC RDP
+%% DESIGN §7: documentclass 11pt a4paper; ~2.5cm margins
+\documentclass[11pt,a4paper]{article}
+
+%% --- Page geometry -------------------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+
+%% --- Float control -------------------------------------------------------
+\usepackage{placeins}          % \FloatBarrier keeps floats in their section
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
+
+%% --- Input encoding (UTF-8 source files) ---------------------------------
+\usepackage[utf8]{inputenc}
+
+%% --- Core math -----------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+%% --- Tables --------------------------------------------------------------
+\usepackage{booktabs}      % three-rule tables; no vertical rules
+\usepackage{longtable}     % for Appendix C/D multi-page tables
+\usepackage{array}         % extended column types
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}  % left-justified p-column
+\usepackage{siunitx}       % decimal-aligned numeric columns (S column)
+\sisetup{
+  group-separator = {,},
+  group-digits = integer,
+  output-decimal-marker = {.},
+  table-format = 1.3,
+}
+
+%% --- Graphics / figures --------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}   % DESIGN §7: vector PDFs live in figures/
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+%% --- Captions (DESIGN §7) ------------------------------------------------
+%% Table captions ABOVE, bold.  Figure captions BELOW, bold.
+\usepackage{caption}
+\captionsetup[table]{
+  position  = above,
+  labelfont = bf,
+  textfont  = bf,
+  singlelinecheck = false,
+  justification   = centering,
+}
+\captionsetup[figure]{
+  position  = below,
+  labelfont = bf,
+  textfont  = bf,
+  singlelinecheck = false,
+  justification   = centering,
+}
+
+%% --- Bibliography --------------------------------------------------------
+%% natbib: author-year citations, compatible with tectonic + .bbl workflow.
+\usepackage[round,sort&compress,authoryear]{natbib}
+
+%% --- Hyperlinks (load last among most packages) --------------------------
+\usepackage[
+  colorlinks    = true,
+  linkcolor     = black,
+  citecolor     = black,
+  urlcolor      = black,
+  pdfauthor     = {},
+  pdftitle      = {AUSPAC: A Multi-Industry Semi-Structural Model of the Australian Economy},
+  hypertexnames = false,   % suppress duplicate PDF anchor warnings from \tag{} overrides
+]{hyperref}
+
+%% --- Equation numbering by section (appendix uses per-section reset) -----
+\numberwithin{equation}{section}
+
+%% --- Miscellaneous layout ------------------------------------------------
+\usepackage{microtype}   % better line breaking
+\setlength{\emergencystretch}{3em}  % absorb small paragraph overflows
+\usepackage{setspace}    % line-spacing control if needed
+\usepackage{xcolor}      % colour names for draft notes
+\usepackage{lmodern}     % LM fonts (cleaner PDF output)
+\usepackage[T1]{fontenc}
+
+%% =========================================================================
+%% NOTATION MACROS (DESIGN §7; FR-BDF §4.2 adapted)
+%% =========================================================================
+
+%% Gap / hat notation: \gap{x}  =>  \hat{x}
+\newcommand{\gap}[1]{\hat{#1}}
+
+%% Trend / bar notation: \trend{x}  =>  \bar{#1}
+\newcommand{\trend}[1]{\bar{#1}}
+
+%% Present-value operator: \PV  =>  \mathcal{PV}
+\newcommand{\PV}{\mathcal{PV}}
+
+%% Log-level shorthand (lower-case = log, per DESIGN §7 convention)
+%% Nothing to define; convention documented inline.
+
+%% Sector subscript helpers (defined as text abbreviations for use in math)
+\newcommand{\secm}{\mathrm{m}}     % mining
+\newcommand{\secnm}{\mathrm{nm}}   % non-mining market
+\newcommand{\secnmk}{\mathrm{nmk}} % non-market
+\newcommand{\secdw}{\mathrm{dw}}   % dwellings
+\newcommand{\secag}{\mathrm{ag}}   % agriculture
+
+%% Convenience: asterisk target
+\newcommand{\tgt}[1]{#1^{*}}
+
+%% Draft/todo marker (red; remove for final)
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+%% (eqref is already defined by amsmath; use \eqref{label} directly)
+
+%% =========================================================================
+%% TITLE / AUTHOR COMMANDS (populated in main.tex)
+%% =========================================================================
+\title{%
+  \textbf{AUSPAC: A Multi-Industry Semi-Structural Model\\
+  of the Australian Economy}\\[0.8em]
+  {\large RDP 2026-XX}
+}
+\author{[Author names redacted for review]}
+\date{July 2026}

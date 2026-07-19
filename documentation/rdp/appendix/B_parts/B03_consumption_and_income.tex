@@ -1,0 +1,229 @@
+% ============================================================
+% Appendix B — CONSUMPTION AND INCOME
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.C.1)--(B.C.15); behavioural equations carry
+% a residual term; identities and trend accumulators do not.
+% ============================================================
+
+\subsection*{CONSUMPTION AND INCOME}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_c\_level}: Consumption log-level accumulator (PAC state variable).%
+}
+\begin{equation}\tag{B.C.1}\label{eq:B:ln_c_level}
+  \ln C^{\mathrm{level}}_{t}
+  \;=\;
+  \ln C^{\mathrm{level}}_{t-1} + \Delta\ln c_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{c\_hat}: Consumption PAC short-run equation; polynomial adjustment cost
+  around the permanent-income target, with real interest rate and MCE expectation
+  terms.%
+}
+\begin{equation}\tag{B.C.2}\label{eq:B:c_hat}
+  \hat{c}_{t}
+  \;=\;
+  b_{0}^{c}\!\left(\ln C^{*}_{t} - \ln C^{\mathrm{level}}_{t-1}\right)
+  + b_{1}^{c}\,\Delta\ln c_{t-1}
+  + b_{2}^{c}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)
+  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  + \varepsilon_{c,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pac\_expectation\_pac\_c}: MCE PAC expectation term for consumption;
+  linear combination of belief-VAR $h$-vectors mapping current belief states into
+  the present value of future consumption gaps (see Appendix~A).%
+}
+\begin{equation}\tag{B.C.3}\label{eq:B:pac_expectation_pac_c}
+  E_{t}[\cdots]_{\hat{c}}
+  \;=\;
+  PV_{t}(\hat{c})
+  \;=\;
+  \sum_{k} h^{c}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yh\_ratio\_hat}: Household income-output ratio gap; auxiliary state
+  capturing cyclical variation in the labour income share.%
+}
+\begin{equation}\tag{B.C.4}\label{eq:B:yh_ratio_hat}
+  \hat{yh}^{\mathrm{ratio}}_{t}
+  \;=\;
+  \rho_{yh}\,\hat{yh}^{\mathrm{ratio}}_{t-1}
+  + \alpha_{yh,y}\,\hat{y}_{AU,t}
+  + \alpha_{yh,u}\,u^{\mathrm{gap}}_{t}
+  + \varepsilon_{yh,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_c\_star\_bar}: Consumption ECM target growth rate; permanent-income
+  drift adjusted for the debt-service burden and dependency-income effects.%
+}
+\begin{equation}\tag{B.C.5}\label{eq:B:dln_c_star_bar}
+  \Delta\ln c^{*,\mathrm{bar}}_{t}
+  \;=\;
+  g_{c}
+  - \alpha_{\mathrm{DSR}}\!\left(\frac{DSR^{\mathrm{gap}}_{t}}{100}\right)
+  + \alpha_{\mathrm{dep}}\!\left(\frac{\hat{dep}_{t}}{100}\right)
+  + \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_C\_star}: Consumption trend log-level; running integral of the
+  permanent-income target growth rate.%
+}
+\begin{equation}\tag{B.C.6}\label{eq:B:ln_C_star}
+  \ln C^{*}_{t}
+  \;=\;
+  \ln C^{*}_{t-1} + \Delta\ln c^{*,\mathrm{bar}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_C}: Consumption log-level alias; links the PAC accumulator to the
+  national-accounts expenditure variable.%
+}
+\begin{equation}\tag{B.C.7}\label{eq:B:ln_C}
+  \ln C_{t}
+  \;=\;
+  \ln C^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{wt\_H\_real\_gap}: Household wage-and-transfer real income gap; responds
+  to the output gap, unemployment gap, and personal income tax policy.%
+}
+\begin{equation}\tag{B.C.8}\label{eq:B:wt_H_real_gap}
+  \hat{wt}^{H}_{t}
+  \;=\;
+  \rho_{wtH}\,\hat{wt}^{H}_{t-1}
+  + \alpha_{wtH,y}\,\hat{y}_{AU,t-1}
+  + \alpha_{wtH,u}\,u^{\mathrm{gap}}_{t-1}
+  + \alpha_{wtH,\tau}\,\tau^{PAYG,\mathrm{gap}}_{t-1}
+  + \varepsilon_{wtH,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tr\_H\_real\_gap}: Countercyclical government transfer income gap; rises
+  with unemployment and fiscal loosening.%
+}
+\begin{equation}\tag{B.C.9}\label{eq:B:tr_H_real_gap}
+  \hat{tr}^{H}_{t}
+  \;=\;
+  \rho_{tr}\,\hat{tr}^{H}_{t-1}
+  + \alpha_{tr,u}\,u^{\mathrm{gap}}_{t-1}
+  + \alpha_{tr,\tau}\,\tau^{PAYG,\mathrm{gap}}_{t-1}
+  + \varepsilon_{tr,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{prop\_H\_real\_gap}: Household property income gap (dividends, imputed
+  rent); driven by output, house prices, interest rates, and commodity prices.%
+}
+\begin{multline}\tag{B.C.10}\label{eq:B:prop_H_real_gap}
+  \hat{prop}^{H}_{t}
+  \;=\;
+  \rho_{prop}\,\hat{prop}^{H}_{t-1}
+  + \alpha_{prop,y}\,\hat{y}_{AU,t-1}
+  + \alpha_{prop,ph}\,ph^{\mathrm{gap}}_{t-1}
+  + \alpha_{prop,i}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)\\
+  + \alpha_{prop,com}\!\left(\frac{pcom^{\mathrm{level}}_{t-1}}{100}\right)
+  + \varepsilon_{prop,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{fwstock\_gap}: Financial wealth stock gap (equities, superannuation,
+  deposits); accumulates from output, interest rates, and past saving.%
+}
+\begin{equation}\tag{B.C.11}\label{eq:B:fwstock_gap}
+  \hat{fw}_{t}
+  \;=\;
+  \rho_{fw}\,\hat{fw}_{t-1}
+  + \alpha_{fw,y}\,\hat{y}_{AU,t-1}
+  + \alpha_{fw,i}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)
+  + \omega_{\mathrm{sav}}\,\hat{s}_{H,t-1}
+  + \varepsilon_{fw,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{wealth\_gap}: Composite household wealth gap; combines net housing
+  equity, financial wealth, and net foreign asset positions via calibrated
+  portfolio weights.%
+}
+\begin{equation}\tag{B.C.12}\label{eq:B:wealth_gap}
+  W^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{w}\,W^{\mathrm{gap}}_{t-1}
+  + (1-\rho_{w})\!\left[
+    \kappa_{ph}\,ph^{\mathrm{gap}}_{t-1}
+    - \kappa_{\mathrm{debt}}\,\hat{d2y}_{t-1}
+    + \kappa_{fw}\,\hat{fw}_{t-1}
+    + \kappa_{\mathrm{nfa}}\,\widehat{nfa}_{t-1}
+  \right]
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_H\_gap}: Household saving gap; residual of income components net of
+  consumption, linking the income block to the financial-wealth accumulator.%
+}
+\begin{equation}\tag{B.C.13}\label{eq:B:s_H_gap}
+  \hat{s}_{H,t}
+  \;=\;
+  w_{\mathrm{sav},L}\,\hat{wt}^{H}_{t}
+  + w_{\mathrm{sav},T}\,\hat{tr}^{H}_{t}
+  + w_{\mathrm{sav},P}\,\hat{prop}^{H}_{t}
+  - c_{\mathrm{share},\mathrm{sav}}\,\ln C^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_yh}: Permanent household income present value; $h$-vector linear
+  combination of belief-VAR states forwarding the income-output ratio gap
+  (enters the consumption PAC expectation term).%
+}
+\begin{equation}\tag{B.C.14}\label{eq:B:pv_yh}
+  PV_{t}(\hat{yh})
+  \;=\;
+  \sum_{k} h^{yh}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_r\_lh\_gap}: Mortgage-rate gap present value; $h$-vector combination
+  of belief states forwarding the real user cost of housing credit into the
+  consumption block.%
+}
+\begin{equation}\tag{B.C.15}\label{eq:B:pv_r_lh_gap}
+  PV_{t}(r^{lh,\mathrm{gap}})
+  \;=\;
+  \sum_{k} h^{r_{lh}}_{k}\,\mathrm{state}_{k,t}
+\end{equation}

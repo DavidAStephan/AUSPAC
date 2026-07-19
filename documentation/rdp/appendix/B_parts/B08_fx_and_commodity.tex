@@ -1,0 +1,250 @@
+% ============================================================
+% Appendix B — FX AND COMMODITY
+% Fragment: standalone-compile-safe (no preamble).
+% Equations (B.FX.1)--(B.FX.17); behavioural equations carry
+% a residual term; identities and trend accumulators do not.
+% ============================================================
+
+\subsection*{FX AND COMMODITY}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_gap}: Real exchange rate gap; UIP-anchored behavioural equation in
+  which the gap depreciates at rate $\rho_{s}$ and is driven by the present value
+  of expected interest-rate differentials computed from belief-VAR states.%
+}
+\begin{equation}\tag{B.FX.1}\label{eq:B:s_gap}
+  s^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{s}\,s^{\mathrm{gap}}_{t-1}
+  - \alpha_{s}\,PV^{\mathrm{UIP}}_{t}(i^{\mathrm{gap}})
+  + \varepsilon_{s,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pv\_i\_uip}: UIP-normalised rate present value; $h$-vector linear
+  combination of belief-VAR states providing the forward-looking interest-rate
+  differential term entering the real exchange rate gap equation.%
+}
+\begin{equation}\tag{B.FX.2}\label{eq:B:pv_i_uip}
+  PV^{\mathrm{UIP}}_{t}(i^{\mathrm{gap}})
+  \;=\;
+  \sum_{k} h^{\mathrm{uip}}_{k}\,\mathrm{state}_{k,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{e\_level}: Nominal exchange rate log-level; running integral of the
+  nominal depreciation series used throughout the trade and price blocks.%
+}
+\begin{equation}\tag{B.FX.3}\label{eq:B:e_level}
+  e^{\mathrm{level}}_{t}
+  \;=\;
+  e^{\mathrm{level}}_{t-1}
+  + de^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{de\_level}: Nominal exchange rate change; defined by purchasing-power
+  parity plus the change in the real exchange rate gap, linking the nominal and
+  real exchange rate blocks.%
+}
+\begin{equation}\tag{B.FX.4}\label{eq:B:de_level}
+  de^{\mathrm{level}}_{t}
+  \;=\;
+  \pi_{AU,t}
+  - \pi^{US}_{t}
+  + s^{\mathrm{gap}}_{t}
+  - s^{\mathrm{gap}}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcm\_f\_level}: Foreign commodity price log-level (USD); trend
+  accumulator for the Australian dollar commodity price index in foreign-currency
+  terms.%
+}
+\begin{equation}\tag{B.FX.5}\label{eq:B:pcm_f_level}
+  pcm^{f,\mathrm{level}}_{t}
+  \;=\;
+  pcm^{f,\mathrm{level}}_{t-1}
+  + \Delta pcm^{f}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcm\_aud\_level}: Commodity price in AUD; converts the foreign-currency
+  commodity price to Australian dollars by adding the nominal exchange rate
+  log-level.%
+}
+\begin{equation}\tag{B.FX.6}\label{eq:B:pcm_aud_level}
+  pcm^{AUD,\mathrm{level}}_{t}
+  \;=\;
+  pcm^{f,\mathrm{level}}_{t}
+  + e^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_oil\_usd\_level}: Oil price USD log-level; trend accumulator for
+  crude oil prices in US dollars entering the fuel-price chain.%
+}
+\begin{equation}\tag{B.FX.7}\label{eq:B:p_oil_usd_level}
+  p^{\mathrm{oil},USD,\mathrm{level}}_{t}
+  \;=\;
+  p^{\mathrm{oil},USD,\mathrm{level}}_{t-1}
+  + \Delta p^{\mathrm{oil}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_fuel\_usd\_level}: Fuel price USD log-level; trend accumulator for
+  refined fuel prices in US dollars, distinct from crude oil for the domestic
+  energy price pass-through.%
+}
+\begin{equation}\tag{B.FX.8}\label{eq:B:p_fuel_usd_level}
+  p^{\mathrm{fuel},USD,\mathrm{level}}_{t}
+  \;=\;
+  p^{\mathrm{fuel},USD,\mathrm{level}}_{t-1}
+  + \Delta p^{\mathrm{fuel}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_fuel\_aud\_level}: Fuel price in AUD; converts the USD fuel price
+  to Australian dollars by adding the nominal exchange rate log-level.%
+}
+\begin{equation}\tag{B.FX.9}\label{eq:B:p_fuel_aud_level}
+  p^{\mathrm{fuel},AUD,\mathrm{level}}_{t}
+  \;=\;
+  p^{\mathrm{fuel},USD,\mathrm{level}}_{t}
+  + e^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcom\_bar}: Permanent commodity price trend; random-walk process
+  capturing the long-run terms-of-trade shift and entering the FEER real
+  exchange rate and NFA trend equations.%
+}
+\begin{equation}\tag{B.FX.10}\label{eq:B:pcom_bar}
+  pcom^{\mathrm{bar}}_{t}
+  \;=\;
+  pcom^{\mathrm{bar}}_{t-1}
+  + \varepsilon_{\mathrm{tot},\mathrm{perm},t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcom\_level}: Commodity price log-level; running integral of commodity
+  price growth, combining transitory and permanent components.%
+}
+\begin{equation}\tag{B.FX.11}\label{eq:B:pcom_level}
+  pcom^{\mathrm{level}}_{t}
+  \;=\;
+  pcom^{\mathrm{level}}_{t-1}
+  + \Delta\ln pcom_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcom\_gap}: Commodity price gap; transitory deviation of the commodity
+  price log-level from its permanent trend, feeding the mining utilisation gap
+  and fiscal revenue equations.%
+}
+\begin{equation}\tag{B.FX.12}\label{eq:B:pcom_gap}
+  pcom^{\mathrm{gap}}_{t}
+  \;=\;
+  pcom^{\mathrm{level}}_{t}
+  - pcom^{\mathrm{bar}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_pcom}: Commodity price growth; ECM correction back to the permanent
+  trend plus world demand drivers from the US output gap and the China
+  industrial-production gap.%
+}
+\begin{equation}\tag{B.FX.13}\label{eq:B:dln_pcom}
+  \Delta\ln pcom_{t}
+  \;=\;
+  \rho_{pcom}\!\left(pcom^{\mathrm{level}}_{t-1}
+    - pcom^{\mathrm{bar}}_{t-1}\right)
+  + b_{us,pcom}\,\hat{y}^{US}_{t}
+  + b_{cn,pcom}\,cn^{\mathrm{gap}}_{t}
+  + \varepsilon_{pcom,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{cn\_gap}: China industrial production gap; exogenous AR process
+  capturing cyclical variation in Chinese commodity demand that drives the
+  global commodity price cycle.%
+}
+\begin{equation}\tag{B.FX.14}\label{eq:B:cn_gap}
+  cn^{\mathrm{gap}}_{t}
+  \;=\;
+  \rho_{cn}\,cn^{\mathrm{gap}}_{t-1}
+  + \varepsilon_{cn,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{s\_bar}: Real exchange rate trend (FEER); updated by permanent
+  terms-of-trade shifts so that a sustained rise in the commodity price trend
+  appreciates the structural equilibrium real exchange rate via the Dutch-disease
+  channel.%
+}
+\begin{equation}\tag{B.FX.15}\label{eq:B:s_bar}
+  s^{\mathrm{bar}}_{t}
+  \;=\;
+  s^{\mathrm{bar}}_{t-1}
+  + \alpha_{s,pcom}\!\left(pcom^{\mathrm{bar}}_{t}
+    - pcom^{\mathrm{bar}}_{t-1}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{nfa\_bar}: Net foreign assets trend; accumulates the permanent income
+  effect of commodity price movements on the external balance through foreign
+  ownership of mining profits.%
+}
+\begin{equation}\tag{B.FX.16}\label{eq:B:nfa_bar}
+  nfa^{\mathrm{bar}}_{t}
+  \;=\;
+  nfa^{\mathrm{bar}}_{t-1}
+  + \phi_{fo}\,w_{qn,m}\,\Delta pcom^{\mathrm{bar}}_{t}
+  + \cdots
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{rev\_res\_gap}: Resource-revenue gap; accounting identity linking
+  cyclical commodity prices and mining utilisation to the cyclical component
+  of government resource revenues.%
+}
+\begin{equation}\tag{B.FX.17}\label{eq:B:rev_res_gap}
+  rev^{\mathrm{res},\mathrm{gap}}_{t}
+  \;=\;
+  \chi_{\mathrm{cit},gdp}\,q^{m,\mathrm{gap}}_{t}
+  + \chi_{\mathrm{roy},gdp}\,pcom^{\mathrm{gap}}_{t}
+\end{equation}
