@@ -145,7 +145,9 @@ function T = cross_block_summary_table(blocks_dir, wp)
     for k = 1:4
         R = load(fullfile(blocks_dir, ['results_' blocks{k} '.mat']));
         au_b0(k) = pickf(R, {'beta_0'});
-        au_b1(k) = pickf(R, {'beta_1'});
+        b1 = pickf(R, {'beta_1'});
+        if isnan(b1) && isfield(R, 'beta_lags'), b1 = R.beta_lags(1); end  % employment stores Delta-n lags in a vector, not a scalar beta_1
+        au_b1(k) = b1;
         au_R2(k) = pickf(R, {'R2'});
     end
     % BI: wp1044 imported, no AU estimate
