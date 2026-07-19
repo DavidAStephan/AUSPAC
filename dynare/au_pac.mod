@@ -4113,7 +4113,7 @@ kappa_c_gn        = 0.0718817812118743;
 // ====================================================================
 b0_ib       = 0.096;
 kappa_pac_ib = b0_ib*(1-rho_ib_aux)/(1-(1-b0_ib)*beta_pac*rho_ib_aux);   // FR-BDF growth-neutral PAC gain on (X - ib_hat); = 0.0763 (computed from b0_ib, rho_ib_aux, beta_pac)
-kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.179
+kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.1726 (computed from b0_ih=0.2974, rho_ih_aux=0.699, beta_pac=0.98)
 b1_ib       = 0.33;
 b2_ib       = 0.11;    // depth-2 PAC
 b3_ib       = 0.69;    // REPURPOSED coefficient (T7 provenance fix 2026-07-04): originally estimated as the coef on the Delta(df) gap; live it multiplies yhat_nm in the ib_nm clone (imported-calibration block, see :~3865 banner)
