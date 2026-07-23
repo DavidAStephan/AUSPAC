@@ -159,6 +159,17 @@ var
 	share_g_nom
 	share_ig_nom
 	share_E_sum_nom
+	tilt_cst
+	tilt_gds
+	tilt_svc
+	yhat_cst_rep
+	yhat_gds_rep
+	yhat_svc_rep
+	yhat_sat_sum_rep
+	ln_q_cst_rep
+	ln_q_gds_rep
+	ln_q_svc_rep
+	pcost_nm_rel
 	pcom_gap
 	pcom_bar
 	pcom_level
@@ -816,6 +827,24 @@ parameters
 	m_g
 	m_x
 	m_xnr
+	s_div_cst
+	s_div_gds
+	s_div_svc
+	o_cst_c
+	o_cst_ib
+	o_cst_g
+	o_cst_x
+	o_gds_c
+	o_gds_ib
+	o_gds_g
+	o_gds_x
+	o_svc_c
+	o_svc_ib
+	o_svc_g
+	o_svc_x
+	beta_cost_imp
+	beta_cost_qm
+	theta_cost
 	w_g
 	w_gc
 	w_gi
@@ -1382,6 +1411,38 @@ m_ih = 0.670678;
 m_g  = 0.299821;   // market VA content of govt (distinct from non-market content w_nm_g=0.5817)
 m_x  = 0.343808;   // market VA content of total exports (resource + ag exports excluded)
 m_xnr = 0.533312;
+// Option 0a DIVISION SATELLITE rows (report-only; build_io_division_rows.m, ABS 5209 2021-22 IxI; see
+// research/IO_LINKAGES_SCOPING_2026-07-23.md). Divisions partition market-ex-ag: cst = construction
+// (IOIG 3001-3201), gds = goods-producing ex construction (manufacturing 1101-2502 + utilities 2601-2901),
+// svc = market services (rest, incl 6702 real-estate services). The svc row and s_div_svc are EXACT
+// residuals of the pinned m_k bridge scalars / of 1, so the three divisions sum to the live aggregate to
+// machine precision (trap var yhat_sat_sum_rep verifies == 0). o_d_ih := o_d_ib (ABS 5209 GFCF columns are
+// not asset-split; same convention as the aggregate m_ih := m_ib -- construction content of housing
+// investment is therefore understated in cst, overstated in svc).
+s_div_cst = 0.129752;   // construction nominal VA share of market-ex-ag VA
+s_div_gds = 0.138829;   // goods-ex-construction (mfg + utilities) nominal VA share
+s_div_svc = 1 - s_div_cst - s_div_gds;   // market services = exact residual
+o_cst_c = 0.019555;  o_cst_ib = 0.242051;  o_cst_g = 0.022484;  o_cst_x = 0.023136;
+o_gds_c = 0.066982;  o_gds_ib = 0.080358;  o_gds_g = 0.028021;  o_gds_x = 0.058232;
+o_svc_c  = m_c - o_cst_c - o_gds_c;    // exact residuals: division rows sum to the pinned bridge scalars
+o_svc_ib = m_ib - o_cst_ib - o_gds_ib;
+o_svc_g  = m_g - o_cst_g - o_gds_g;
+o_svc_x  = m_x - o_cst_x - o_gds_x;
+// A1 INTERMEDIATE-COST PASS-THROUGH (candidate channel, DEFAULT OFF theta_cost=0 -> bit-identical).
+// I-O linkages scoping 2026-07-23 pre-test (i): external intermediate inputs of the market-ex-ag sector
+// (ABS 5209 2021-22 IxI) = 18.5% of gross output (imports 14.2%, mining 2.1%, elec/gas 1.4%, petroleum
+// products 0.9%) = 50.5% of market VA -- MATERIAL, and stable across vintages (2018-19: 18.0%).
+// pcost_nm_rel = external-input cost RELATIVE to the own VA price (stationary, SS=0), weights = the two
+// model-priced sources normalized (imports 0.1423, mining 0.0208 of GO; elec/gas+petrol have no model
+// price -- excluded, documented limitation). The EC leg theta_cost*pcost_nm_rel(-1) in pQ_level_nm mirrors
+// the theta_rer*(pcm_aud_level-pQ_level_nm_cyc) level-EC pattern (I(1)-safe: same de-drifted level infra).
+// Belief seam: pcost_nm_rel is NOT a companion state; belief reads piQ_hat + gaps (:2029 doctrine) => no
+// h_pac regen while calibrated (Tier-3 falsified 2026-07-23). PROMOTION (theta_cost>0) is a gated decision:
+// re-run the theta_cost diagnostic (research/IO_LINKAGES_SCOPING addendum), then the full artifacts/RDP
+// re-pin batch. Full cost-share pass-through scale for reference: b0_pQ*beta_go_ext/(1-beta_go_ext) ~ 0.23*b0_pQ.
+beta_cost_imp = 0.8725;   // imports weight within the external-cost index (0.1423/0.1631)
+beta_cost_qm  = 0.1275;   // mining-products weight (0.0208/0.1631)
+theta_cost    = 0;        // pass-through EC speed: DEFAULT OFF (candidate; promotion-gated)
 sigma_ces = 0.5178;   // CES substitution elasticity (estimate_ces_2026 labour FOC) [denton-K re-pin 2026-07-10: was 0.5366]
 // FIVE-way GVA potential-output partition (sum to 1.0). Dwellings is a separate statistical-trend branch;
 // non-market = public admin + education + health.
@@ -2028,7 +2089,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// pQ_level_nm_cyc so they stay stationary; +pi_ss_au offset makes the diff SS = the trend (detrended ==
 	// production, bit-identical). Belief reads piQ_hat + gaps, NOT pQ_level_nm => no h_pac regen.
 	// Explicit accumulator (not diff(): a diff() aux on a trending var would default its SS to 0, not pi_ss_au).
-	pQ_level_nm =  pQ_level_nm(-1) + b0_pQ*(piQ_hat(-1)-pQ_level_nm_cyc(-1))+b1_pQ*(pQ_level_nm_cyc(-1)-pQ_level_nm_cyc(-2))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm_cyc(-1))+eps_pQ_nm+pi_ss_au;
+	// +theta_cost A1 intermediate-cost EC leg (default theta_cost=0 -> term inert, bit-identical; see param block)
+	pQ_level_nm =  pQ_level_nm(-1) + b0_pQ*(piQ_hat(-1)-pQ_level_nm_cyc(-1))+b1_pQ*(pQ_level_nm_cyc(-1)-pQ_level_nm_cyc(-2))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm_cyc(-1))+theta_cost*pcost_nm_rel(-1)+eps_pQ_nm+pi_ss_au;
+
+	[blockname='',name='pcost_nm_rel']
+	// A1 external-intermediate-cost index RELATIVE to the own VA price (stationary; SS=0). Sources with model
+	// prices only: imports (composite ne+e, the share_m_nom deflator) and mining products (pcm_aud_level, the
+	// theta_rer level-infra). Weights = normalized ABS 5209 GO shares (param block).
+	pcost_nm_rel = beta_cost_imp*((w_m_ne*p_M_ne_level + w_m_e*p_M_e_level) - pQ_level_nm_cyc) + beta_cost_qm*(pcm_aud_level - pQ_level_nm_cyc);
 
 	[blockname='',name='pQ_level_nm_cyc']
 	pQ_level_nm_cyc =  pQ_level_nm_cyc(-1) + (pQ_level_nm - pQ_level_nm(-1) - pi_ss_au);   // de-drifted (SS=0) companion = production pQ_level_nm
@@ -3181,6 +3249,43 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// LIVE: the market term of yhat_au.
 	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;
 
+	// ============ OPTION 0a DIVISION SATELLITE (report-only, feeds nothing live) ============
+	// I-O linkages scoping 2026-07-23: attribution of the market gap to construction / goods / market-services
+	// via the division rows o_d_k of the io_bridge (build_io_division_rows.m). Each division gap is its nominal
+	// VA share s_div_d of the aggregate market gap PLUS a stationary composition "tilt" that accumulates how the
+	// division's demand mix (o_d_k legs) deviates from the market average (s_div_d x the aggregate demand legs).
+	// The aggregate demand-leg sum is recovered from the live equation as dln_Q_nm_dem - w_qn_nm*g_qnm
+	// + theta_dem*yhat_nm_resid(-1) (i.e. :3174 stripped of its EC term and BGP offset), so no leg is restated.
+	// EXACT ADDING-UP BY CONSTRUCTION: sum_d o_d_k = m_k and sum_d s_div_d = 1 (svc = residual params), so
+	// sum_d tilt_d obeys tilt = (1-theta_dem)*tilt(-1) => identically 0, and sum_d yhat_d_rep == yhat_nm_resid.
+	// The trap var yhat_sat_sum_rep prints that identity (~0 to machine precision in every IRF/simulation).
+	// C4 mining-capex spillover allocated proportional to investment content (o_d_ib/m_ib); eps_q, kappa_mqc
+	// and potential terms inherit proportionally through s_div_d*yhat_nm_resid. No leads, AR(1-theta_dem)
+	// tilts => no BK surface change; nothing reads these vars.
+	[blockname='',name='tilt_cst']
+	tilt_cst = (1-theta_dem)*tilt_cst(-1) + w_c*o_cst_c*(dln_c-g_c) + w_ib*o_cst_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_cst_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_cst_ib*(dln_ih-g_ih) + w_gc*o_cst_g*(dln_g-g_g) + w_gi*o_cst_ib*(dln_ig-g_g) + w_x*o_cst_x*(dln_x-g_x) - s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	[blockname='',name='tilt_gds']
+	tilt_gds = (1-theta_dem)*tilt_gds(-1) + w_c*o_gds_c*(dln_c-g_c) + w_ib*o_gds_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_gds_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_gds_ib*(dln_ih-g_ih) + w_gc*o_gds_g*(dln_g-g_g) + w_gi*o_gds_ib*(dln_ig-g_g) + w_x*o_gds_x*(dln_x-g_x) - s_div_gds*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	[blockname='',name='tilt_svc']
+	tilt_svc = (1-theta_dem)*tilt_svc(-1) + w_c*o_svc_c*(dln_c-g_c) + w_ib*o_svc_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_svc_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_svc_ib*(dln_ih-g_ih) + w_gc*o_svc_g*(dln_g-g_g) + w_gi*o_svc_ib*(dln_ig-g_g) + w_x*o_svc_x*(dln_x-g_x) - s_div_svc*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	[blockname='',name='yhat_cst_rep']
+	yhat_cst_rep = s_div_cst*yhat_nm_resid + tilt_cst;
+	[blockname='',name='yhat_gds_rep']
+	yhat_gds_rep = s_div_gds*yhat_nm_resid + tilt_gds;
+	[blockname='',name='yhat_svc_rep']
+	yhat_svc_rep = s_div_svc*yhat_nm_resid + tilt_svc;
+	[blockname='',name='yhat_sat_sum_rep']
+	yhat_sat_sum_rep = yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_resid;   // adding-up trap: == 0
+	// division VA levels in SECTOR log units (gap scaled out of its VA-contribution units; potential allocated
+	// proportionally -- divisions share the market potential ln_QN_nm_cyc, which is exactly the first-order
+	// content available without a live per-division supply block):
+	[blockname='',name='ln_q_cst_rep']
+	ln_q_cst_rep = ln_QN_nm_cyc + yhat_cst_rep/(s_div_cst*w_qn_nm);
+	[blockname='',name='ln_q_gds_rep']
+	ln_q_gds_rep = ln_QN_nm_cyc + yhat_gds_rep/(s_div_gds*w_qn_nm);
+	[blockname='',name='ln_q_svc_rep']
+	ln_q_svc_rep = ln_QN_nm_cyc + yhat_svc_rep/(s_div_svc*w_qn_nm);
+
 	// ===================== DEMAND-DETERMINED NON-MARKET (PEER-A HUC) =====================
 	// Mirror of the market dln_Q_nm_dem/yhat_nm_resid machinery with non-market VA contents n_i. Output is the I-O
 	// demand aggregate (private health/edu C + govt C + govt I + intl-edu X), error-correcting to the supply norm
@@ -3737,6 +3842,17 @@ steady_state_model;
     dln_Q_nm_dem   = w_qn_nm*g_qnm;       // de-drifted market-demand VA growth
     ln_Q_nm_dem    = 0;       // de-drifted market-demand GDP level
     yhat_nm_resid  = 0;       // market residual gap
+    tilt_cst       = 0;       // 0a division satellite: composition tilts (all legs de-drifted)
+    tilt_gds       = 0;
+    tilt_svc       = 0;
+    yhat_cst_rep   = 0;       // 0a division satellite: report-only division gaps
+    yhat_gds_rep   = 0;
+    yhat_svc_rep   = 0;
+    yhat_sat_sum_rep = 0;     // adding-up trap
+    ln_q_cst_rep   = 0;       // division VA levels ride ln_QN_nm_cyc (SS=0)
+    ln_q_gds_rep   = 0;
+    ln_q_svc_rep   = 0;
+    pcost_nm_rel   = 0;       // A1 external-cost index (all source levels SS=0)
     dln_Q_nmk_dem  = w_qn_nmk*g_y;        // de-drifted non-market-demand VA growth (SS = w_qn_nmk*g_y)
     ln_Q_nmk_dem   = 0;       // de-drifted non-market-demand VA level
     yhat_nmk_resid = 0;       // realized non-market residual gap
@@ -4234,7 +4350,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
 @#if BEVERIDGE >= 1
  v_gap theta_gap f_gap u_hat_bev u_meas_bev
 @#endif
