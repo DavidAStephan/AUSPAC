@@ -1,0 +1,14 @@
+============ A1 theta_cost: intermediate-cost EC leg in the VA-price ECM ============
+Sample 01-Sep-1982..01-Dec-2025  T=174   pcost = 0.8725*log(p_M) + 0.1275*log(pcom_A$)
+--- Step 1: log p_Q = c + a*pcost_emp ---
+  a (LR cost pass-through into VA price) = 2.0214 (HAC t=17.33)
+  Engle-Granger ADF t on resid(-1)       = -1.925 [cointegrated if < ~-3.4]
+--- Step 2: Dlog p_Q = c + theta_cost*EC_cost(-1) [+controls], HAC(auto) ---
+  (a) HEADLINE: +RER control, full theta=+0.0215 (HAC t=+1.80)  N=172  R2=0.172
+  (b) no RER control, full         theta=+0.0055 (HAC t=+1.87)  N=172  R2=0.163
+  (c) imports-only gap, full       theta=+0.0197 (HAC t=+1.62)  N=172  R2=0.167
+  (d) HEADLINE, EST 1993Q2+        theta=+0.0038 (HAC t=+0.24)  N=131  R2=0.139
+------------------------------------------------------------------------------------
+VERDICT: DO NOT PROMOTE (headline sig=0, robust=0). theta_cost stays 0.
+  Channel is structurally present (wired, default-off), empirically dormant in AU data --
+  consistent with theta_rer=0.0067 and the E1 relative-price precedent. No pin churn.

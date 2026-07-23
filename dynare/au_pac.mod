@@ -1437,12 +1437,17 @@ o_svc_x  = m_x - o_cst_x - o_gds_x;
 // price -- excluded, documented limitation). The EC leg theta_cost*pcost_nm_rel(-1) in pQ_level_nm mirrors
 // the theta_rer*(pcm_aud_level-pQ_level_nm_cyc) level-EC pattern (I(1)-safe: same de-drifted level infra).
 // Belief seam: pcost_nm_rel is NOT a companion state; belief reads piQ_hat + gaps (:2029 doctrine) => no
-// h_pac regen while calibrated (Tier-3 falsified 2026-07-23). PROMOTION (theta_cost>0) is a gated decision:
-// re-run the theta_cost diagnostic (research/IO_LINKAGES_SCOPING addendum), then the full artifacts/RDP
-// re-pin batch. Full cost-share pass-through scale for reference: b0_pQ*beta_go_ext/(1-beta_go_ext) ~ 0.23*b0_pQ.
+// h_pac regen while calibrated (Tier-3 falsified 2026-07-23). PROMOTION was put to the data 2026-07-23
+// (estimate_theta_cost_ecm.m, marginal EC-leg design mirroring estimate_va_price_rer_ecm.m): headline
+// theta=+0.0215 HAC t=1.80 (short of 5%), and on the ESTIMATION window 1993Q2+ theta=+0.0038 t=0.24 --
+// the full-sample near-significance is pre-inflation-targeting. VERDICT: theta_cost STAYS 0 (structurally
+// present, empirically dormant; consistent with theta_rer=0.0067 and the E1 relative-price precedent).
+// DON'T re-chase without new data or a pre-1993 regime question. If ever calibrated anyway (e.g. for
+// energy/carbon scenarios): theta <= 0.01 (the 0.02 diagnostic already doubles FX->wage pass-through),
+// then the full artifacts/RDP re-pin batch. Full pass-through scale: 0.23*b0_pQ ~ 0.059.
 beta_cost_imp = 0.8725;   // imports weight within the external-cost index (0.1423/0.1631)
 beta_cost_qm  = 0.1275;   // mining-products weight (0.0208/0.1631)
-theta_cost    = 0;        // pass-through EC speed: DEFAULT OFF (candidate; promotion-gated)
+theta_cost    = 0;        // pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default
 sigma_ces = 0.5178;   // CES substitution elasticity (estimate_ces_2026 labour FOC) [denton-K re-pin 2026-07-10: was 0.5366]
 // FIVE-way GVA potential-output partition (sum to 1.0). Dwellings is a separate statistical-trend branch;
 // non-market = public admin + education + health.
