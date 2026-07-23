@@ -6,6 +6,11 @@
 #   HYBRID  (REGIME=2) -> check_bk.m       (forward; n_exp==nfwd + IRF bound)
 #   full-MCE(REGIME=1) -> check_bk.m       (forward; n_exp==nfwd + IRF bound)
 #
+# Optional Tier-3 belief-sync leg (gated on env var, default OFF so fast gate stays fast):
+#   AUSPAC_TIER3=1 ./gate_all_regimes.sh
+# Runs dynare/aux/check_tier3_sync.sh (h_pac regen + kappa_c_gn regen; ~5 min, 7 Dynare runs).
+# The gate exits nonzero if any Tier-3 check FAIL. See dynare/aux/check_tier3_sync.sh.
+#
 # WHY THIS EXISTS: full-MCE (REGIME=1) was historically NOT in the routine suite -- only R0 and
 # the default R2 were gated -- which is how b9655bc's contemporaneous VA->CPI deflator silently
 # broke the full-MCE forward solve (NaN ghx), letting the lead-dropping myopic IRF fallback reach
@@ -43,5 +48,25 @@ run_gate "full-MCE (REGIME=1)"  check_bk     "-DREGIME=1" gate_R1.log
 echo "Per-regime evidence written: check_bk_var_report.txt (REGIME=0, VAR gate -- always unambiguous)"
 echo "                             check_bk_report_regime1.txt (full-MCE, via check_bk.m -DREGIME=1)"
 echo "                             check_bk_report_regime2.txt (HYBRID, default, via check_bk.m; also mirrored to check_bk_report.txt)"
+
+# ---- optional Tier-3 belief-sync leg ----
+if [ "${AUSPAC_TIER3:-0}" = "1" ]; then
+    echo "==== Tier-3 belief-sync (AUSPAC_TIER3=1) ===="
+    TIER3_SH="$DIR/aux/check_tier3_sync.sh"
+    if [ ! -x "$TIER3_SH" ]; then
+        echo "  >>> TIER3 ABORTED: $TIER3_SH not found or not executable"; fail=1
+    else
+        "$TIER3_SH"
+        t3ec=$?
+        grep -hE "^(TIER-3|  [+!])" "$DIR/aux/check_tier3_report.txt" 2>/dev/null | head -8 || true
+        if [ $t3ec -ne 0 ]; then
+            echo "  >>> Tier-3 FAILED (exit $t3ec) -- see dynare/aux/check_tier3_report.txt"
+            fail=1
+        else
+            echo "  >>> Tier-3 PASS"
+        fi
+    fi
+    echo
+fi
 
 if [ $fail -ne 0 ]; then echo "GATE_ALL_REGIMES: FAILED"; exit 1; else echo "GATE_ALL_REGIMES: ALL THREE REGIMES PASS"; exit 0; fi

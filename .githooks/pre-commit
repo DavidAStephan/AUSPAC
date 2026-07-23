@@ -20,6 +20,15 @@ Blocks on:
 Reminds (and, with AUSPAC_FULL_SYNC=1 + matlab on PATH, runs+blocks on) the slow Tier-2/3
 h_pac regen when dynare/aux/aux_*.mod or build_pv_var.m are staged.
 
+With AUSPAC_FULL_SYNC=1 + AUSPAC_TIER3=1: also runs dynare/aux/check_tier3_sync.sh, the
+Tier-3 gate (h_pac regen + kappa_c_gn regen, ~5 min, 7 Dynare runs).  AUSPAC_TIER3=1
+alone (without AUSPAC_FULL_SYNC=1) is a no-op in this hook.
+
+Env var summary:
+  AUSPAC_SKIP_HOOKS=1   bypass this hook entirely (not recommended)
+  AUSPAC_FULL_SYNC=1    run MATLAB Tier-1/2 guard (check_belief_sync) when aux_*.mod staged
+  AUSPAC_TIER3=1        additionally run Tier-3 gate (check_tier3_sync.sh); requires FULL_SYNC
+
 Bypass: `AUSPAC_SKIP_HOOKS=1 git commit ...` or `git commit --no-verify`.
 """
 import os
@@ -162,7 +171,8 @@ def main():
     if touch_hsources:
         print(f"{YEL}[belief-sync] h-vector sources staged (aux_*.mod / build_pv_var.m).{RST}")
         matlab = shutil.which("matlab")
-        if os.environ.get("AUSPAC_FULL_SYNC") == "1" and matlab:
+        full_sync = os.environ.get("AUSPAC_FULL_SYNC") == "1" and matlab
+        if full_sync:
             print("[belief-sync] AUSPAC_FULL_SYNC=1 -> running the MATLAB guard (Tier 1+2)...")
             subprocess.run([matlab, "-sd", os.path.join(REPO, "dynare", "aux"),
                             "-batch", "check_belief_sync"], cwd=REPO)
@@ -172,12 +182,31 @@ def main():
                 print("  see dynare/aux/check_belief_sync_report.txt")
                 return 1
             print(f"{GREEN}[belief-sync] MATLAB guard PASS.{RST}")
+
+            # ---- Tier-3: h_pac regen + kappa_c_gn regen (gated on AUSPAC_TIER3=1) ----
+            if os.environ.get("AUSPAC_TIER3") == "1":
+                tier3_sh = os.path.join(REPO, "dynare", "aux", "check_tier3_sync.sh")
+                print("[belief-sync] AUSPAC_TIER3=1 -> running Tier-3 gate (check_tier3_sync.sh)...")
+                if not os.path.isfile(tier3_sh):
+                    print(f"{RED}  Tier-3 ABORTED: {tier3_sh} not found{RST}")
+                    return 1
+                t3_result = subprocess.run([tier3_sh], cwd=REPO)
+                rep3 = read(os.path.join(REPO, "dynare", "aux", "check_tier3_report.txt")) or ""
+                if rep3.splitlines() and "FAIL" in rep3.splitlines()[0]:
+                    print(f"{RED}==== belief-sync gate: BLOCKED (Tier-3 FAILED) ===={RST}")
+                    print("  see dynare/aux/check_tier3_report.txt")
+                    return 1
+                if t3_result.returncode != 0:
+                    print(f"{RED}==== belief-sync gate: BLOCKED (Tier-3 nonzero exit) ===={RST}")
+                    return 1
+                print(f"{GREEN}[belief-sync] Tier-3 PASS.{RST}")
         else:
             print(f"{YEL}  REMINDER: before merging, run the full h_pac regen + verify:{RST}")
             print("    matlab -sd dynare/aux -batch \"regen_hpac\"")
             print("    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"")
             print("    matlab -sd dynare/aux -batch \"check_belief_sync\"   # then: git diff au_pac.mod must be EMPTY")
-            print("  (or set AUSPAC_FULL_SYNC=1 to run the Tier-1/2 guard now.)")
+            print("  Full Tier-3 automated gate: dynare/aux/check_tier3_sync.sh")
+            print("  (or set AUSPAC_FULL_SYNC=1 AUSPAC_TIER3=1 to run both guards now.)")
 
     print(f"{GREEN}[belief-sync] fast checks PASS.{RST}")
     return 0
