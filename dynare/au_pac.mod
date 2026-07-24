@@ -269,14 +269,8 @@ var
 	pi_x
 	pibar_au
 	pibar_us
-	pv_c_aux
 	pv_i
 	pv_i_uip
-	pv_ib_aux
-	pv_ih_aux
-	pv_n_aux
-	pv_piQ_aux
-	pv_rKB_aux
 	pv_r_lh_gap
 	pv_u_gap
 	pv_yh
@@ -347,9 +341,6 @@ parameters
 	beta_ct
 	beta_cp
 	a_ib_CIT
-	a_ib_pi
-	a_ib_u
-	a_ib_y
 	a_ih_i
 	a_ih_pi
 	a_ih_u
@@ -366,7 +357,6 @@ parameters
 	a_pQ_w
 	a_pQ_y
 	a_rKB_CIT
-	a_rKB_i
 	a_rKB_uc
 	uc_k_ss
 	a_yh_u
@@ -472,7 +462,6 @@ parameters
 	phi_fo
 	w_pq_nmk
 	alpha_pc_lag
-	alpha_pcom
 	alpha_pg
 	alpha_ph_r
 	alpha_ph_y
@@ -482,7 +471,6 @@ parameters
 	alpha_s_uip
 	alpha_s_pi
 	beta_s_tot
-	beta_s_perm
 	theta_rer_com
 	b0_c
 	b0_ib
@@ -530,8 +518,6 @@ parameters
 	b_ECM_pih
 	omega_pib
 	omega_pih
-	kappa_spread_LB
-	kappa_spread_BBB
 	kappa_lev_LB
 	kappa_lev_BBB
 	rho_lev
@@ -562,7 +548,6 @@ parameters
 	alpha_pm_ne
 	rho_pm_e
 	alpha_pm_e
-	beta_pm_e_com
 	b_ph_ih
 	a1_i
 	a2_i
@@ -578,7 +563,6 @@ parameters
 	beta_pib_m
 	beta_pih_m
 	beta_pm_com
-	beta_px
 	beta_uip
 	beta_w
 	beta_x
@@ -793,6 +777,9 @@ parameters
 	rho_stab_1
 	rho_stab_2
 	kappa_debt_fiscal
+	alpha_tauG_y           // automatic-stabiliser sensitivity of transfers to output gap (tau_G rule)
+	alpha_bG_y             // cyclical revenue sensitivity of budget balance to output gap (b_G equation)
+	rho_wealth_smooth      // AR(1) persistence on sector wealth laws (common 0.98 smoothing)
 	rho_lambdaN
 	rho_tp
 	rho_ustp
@@ -883,7 +870,7 @@ parameters
 	rho_DSR
 	d2y_ss
 	alpha_DSR
-	rho_d2y kappa_d2y_ph kappa_dsr_d2y
+	rho_d2y kappa_dsr_d2y
 	rho_to a_to_ph a_to_stamp a_to_r a_d2y_to
 	dep2y_ss alpha_dep rho_dep_inc                        // deposit interest-income cash-flow channel (asset-side, nets DSR)
 	rho_BLR
@@ -914,7 +901,6 @@ parameters
 	alpha_fw_y
 	alpha_fw_i
 	kappa_fw
-	b_PAC_c
 	kappa_c_gn
 	beta0_pm
 	b_ECM_pm_ne
@@ -1161,9 +1147,12 @@ b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
 rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 // Wage Phillips: re-estimated 2026-06-30 on AENA per employee (Average Earnings, National Accounts = COE/employment)
 // -- a wage RATE (total COE is a wage BILL and cannot be used). Constrained OLS, 126 obs 1993-2024. AENA q/q is
-// NOISY (bonus/redundancy/timing): low persistence (raw AR(1)=0.06, constrained own-lag 0.36), NO CPI indexation
-// (gamma_w wrong-signed -> 0), slack weak (insignificant on u_hat t=-1.6, marginal on pv t=-2.3).
-lambda_w = 0.356;    // wage own-lag persistence (constrained OLS on AENA; raw AENA AR(1) is only ~0.06 -> jumpier wage)
+// NOISY (bonus/redundancy/timing): low persistence (raw AR(1)=0.06; constrained own-lag 0.36 PRE-BUG-FIX -> 0.4979
+// after the 2026-07-24 dln_prod correction), NO CPI indexation (gamma_w wrong-signed -> 0; still bound at zero on
+// corrected code), slack weak (insignificant on u_hat t=-1.6, marginal on pv t=-2.3).
+lambda_w = 0.4979;   // wage own-lag persistence (constrained OLS on AENA, dln_prod-CORRECTED estimator 2026-07-24;
+                     // pre-fix 0.356 came from the log-of-logs dln_prod bug (fix-fleet A3; all 4 wage estimators fixed);
+                     // corrected unconstrained 0.5056 t=6.46. kappa_w chain UNTOUCHED (slope 0.3432 is ESAT-BVAR, bug-independent)
 gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
 kappa_w  = 351.7;  // wage-Phillips slack slope on pv_u_gap. ESAT-BVAR RE-LAND (2026-07-03 FINAL): estimated
                    // contemporaneous-gap slope is 0.3432 %/q per pp (x100 fraction rescale = 34.32, the documented
@@ -1316,7 +1305,6 @@ beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by desig
                        // carried by the endogenous UIP/monetary-reaction channel; even 0.0010 overshoots (-7.2%), and the
                        // AR(1)-consistent 0.024 gives -112% (the direct leg DOUBLE-COUNTS a channel that is already live).
                        // Do NOT raise this coefficient on cointegration arithmetic; sweep the TOTAL, not the leg.
-beta_s_perm = 0.024;   // RETIRED (2026-06-25): the permanent commodity->FX leg via the STATIONARY s_gap made s_gap I(1) -> check_moments blew up 49x. Kept declared but UNUSED. Replaced by the RER TREND s_bar = -theta_rer_com*pcom_bar feeding ONLY the I(1) export/import LEVEL targets + e_level (see theta_rer_com below). The 0.024 was the AR(1)-adjusted 0.107*(1-rho_s) for the failed s_gap route; the TREND uses 0.107 directly (a level relationship, no 1/(1-rho_s) amplification).
 theta_rer_com = 0.107;  // PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s_bar = -theta_rer_com*pcom_bar appreciates (s_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln_TWI~ln_pcom LEVELS elasticity (estimate_rer_commodity.m). Routed into the I(1) export/import LEVEL targets (ln_x_eq/ln_m_*_eq) + e_level ONLY -> the stationary s_gap/growths are untouched (no moment blow-up).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
 // Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF.
@@ -1367,8 +1355,6 @@ b_ECM_pih  = 0.0080;   // housing-inv deflator EC speed (weak)
 omega_pih  = 0.9626;   // VA-price share of p_IH_star target
 rho_px    =  0.0430;   // export deflator persistence (insig)
 alpha_px  = -0.0333;   // export deflator VA-price loading (insig, wrong-signed)
-beta_px   = -0.2439;   // RETIRED (FX now enters via p_oil_aud_level in the ECM target); kept declared
-alpha_pcom = 0.5843;   // RETIRED (replaced by b_sr_px on d(p_oil_aud_level)); kept declared
 // export deflator: two-step EG ECM. AU is a commodity price-taker -> "competitors' price in AUD" is the world
 // commodity in AUD (p_oil_aud_level = world-USD commodity + e_level).
 w_px_va   =  0.32;     // VA-price weight in export LR target; (1-w_px_va) on commodity-in-AUD
@@ -1377,8 +1363,6 @@ b_ECM_px  =  0.0347;   // export deflator ECM speed
 // VA-price <-> real-RER closure: non-mining VA price error-corrects toward pcm_aud_level (real RER pins the
 // VA-price LEVEL in the LR). Backward ECM -> bypasses the belief VAR, no regen.
 theta_rer =  0.0067;   // VA-price->real-RER EC speed (small; low FX pass-through on domestic VA)
-kappa_spread_LB  = -0.05;   // DEPRECATED (superseded by kappa_lev_* below)
-kappa_spread_BBB = -0.03;   // DEPRECATED (superseded by kappa_lev_* below)
 // NFC financial accelerator (AU-estimated): spreads respond to the business-credit leverage gap.
 kappa_lev_LB     = 0.0115;  // A-rated spread response to leverage gap
 kappa_lev_BBB    = 0.0191;  // BBB spread response to leverage gap
@@ -1617,8 +1601,10 @@ beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity (calibrated; AU can't identify it)
 gamma_m_pne = -0.40;    // S2 FINAL (2026-07-04): expenditure-switching on the p_M_ne EC RESIDUAL (transitory un-passed-through import-price component; stationary SS=0 all shocks). Same calibrated scale as gamma_m_ne.
 gamma_m_pe  = -0.19;    // S2 FINAL: energy twin (p_M_e EC residual; fuel-price switching)
-b0_m_ne    =  0.0618;   // EC speed on the unit-elasticity demand cointegration (re-transcribed 2026-07-03 Tier-3, current data chain; was 0.0625)
-b1_m_ne    =  0.2320;   // dln_m AR(1) (re-transcribed 2026-07-03 Tier-3, current chain; the 0.0950 was a silent-drift orphan -- same C2 family; now harness-tracked)
+b0_m_ne    =  0.0480;   // EC speed (PROMOTED 2026-07-24 fix-fleet A1: corrected A2304098T SA series, t=-2.01 N=126;
+                        // pre-fix 0.0618 was estimated on wrong series A2304223T Trend OTC, re-transcribed by 0a1c195 off a stale cache)
+b1_m_ne    =  0.0804;   // dln_m AR(1) (PROMOTED 2026-07-24 A1: corrected series, t=+1.08 full-sample -- KEPT small-but-estimated,
+                        // not zeroed (pre-COVID subsample 0.2003 t=2.23 supports nonzero); pre-fix 0.2320 was Trend-inflated)
 // Energy import ECM (5% of imports; no AU split)
 beta_m_e   = 1.00;
 gamma_m_e  = -0.19;
@@ -1634,7 +1620,6 @@ b_sr_pm     =  0.5494;  // short-run FX pass-through on d(pcm_aud) (fast at-the-
 // Energy import deflator
 rho_pm_e   = 0.10;      // less persistent (energy prices move fast)
 alpha_pm_e = 0.05;      // small VA-price passthrough (energy is a global price)
-beta_pm_e_com = 0.80;   // RETIRED (replaced by b_sr_pm_e); kept declared
 // energy import two-step ECM onto oil-in-AUD. p_oil_aud_level = world-USD oil + e_level (FX).
 beta0_pm_e  = 0.80;     // fuel-in-AUD weight in energy import LR target (oil-dominated). S3 2026-07-04: target reads p_fuel_aud_level
 beta_fp     = 0.9253;   // S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1)
@@ -1671,6 +1656,9 @@ tau_N_ss = 0.00026;
 rho_stab_1 = 0.1;
 rho_stab_2 = 0.25;
 kappa_debt_fiscal = 0.05;   // debt-stabilising transfer-rule speed (tau_G error-corrects to debt target w_G_ss). RENAMED 2026-06-28 from kappa_debt to break a name collision with the housing net-equity weight (was silently overridden to 0.3 by the later au_pac.mod assignment; fiscal block is report-only).
+alpha_tauG_y      = 0.05;   // automatic-stabiliser slope: transfers fall 0.05pp per 1pp output-gap rise (fraction class). Promotes the literal -0.05 in the tau_G rule (A6-fiscal-literal-naming 2026-07-23).
+alpha_bG_y        = 0.30;   // cyclical revenue sensitivity: budget balance improves 0.30pp per 1pp output gap (fraction class). Promotes the literal +0.30 in the b_G equation (A6-fiscal-literal-naming 2026-07-23).
+rho_wealth_smooth = 0.98;   // AR(1) persistence on all four sector net-worth laws (w_F, w_G, w_H, w_N). The complementary (1-rho_wealth_smooth)=0.02 is the steady-state pull weight. Promotes the literal 0.98/0.02 hard-coded in those equations (A6-fiscal-literal-naming 2026-07-23).
 rho_i_asset = 0.983;
 i_F_prem = -0.0037;
 i_H_prem = -0.0007;
@@ -2668,27 +2656,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_ulc']
 	dln_ulc =  pi_w - dln_prod;
 
-	// ===== DEAD / REPORTING-ONLY ==============================================
-	// The 6 pv_*_aux AR(1) accumulators below are read by NO behavioural equation (SS=0). Vestigial belief proxies
-	// superseded by the b_*-shadow companion + frozen h-vectors. Kept declared because some coefficients (e.g. a_rKB_i)
-	// are SHARED with the live var_* belief laws.
-	[blockname='',name='pv_piQ_aux']
-	pv_piQ_aux =  rho_pQ_aux * pv_piQ_aux(-1) + a_pQ_y * yhat_au(-1) + a_pQ_i * i_gap(-1) + a_pQ_pi * pi_au_gap(-1) + a_pQ_u * u_gap(-1) + a_pQ_w * pi_w_gap(-1);
-
-	[blockname='',name='pv_n_aux']
-	pv_n_aux =  rho_n_aux * pv_n_aux(-1) + a_n_y * yhat_au(-1) + a_n_i * i_gap(-1) + a_n_pi * pi_au_gap(-1) + a_n_u * u_gap(-1);
-
-	[blockname='',name='pv_c_aux']
-	pv_c_aux =  rho_c_aux * pv_c_aux(-1) + a_c_y * yhat_au(-1) + a_c_i * i_gap(-1) + a_c_pi * pi_au_gap(-1) + a_c_u * u_gap(-1);
-
-	[blockname='',name='pv_ib_aux']
-	pv_ib_aux =  rho_ib_aux * pv_ib_aux(-1) + a_ib_y * yhat_au(-1) + a_ib_pi * pi_au_gap(-1) + a_ib_u * u_gap(-1);
-
-	[blockname='',name='pv_rKB_aux']
-	pv_rKB_aux =  rho_rKB_aux * pv_rKB_aux(-1) + a_rKB_i * i_gap(-1);
-
-	[blockname='',name='pv_ih_aux']
-	pv_ih_aux =  rho_ih_aux * pv_ih_aux(-1) + a_ih_y * yhat_au(-1) + a_ih_i * i_gap(-1) + a_ih_pi * pi_au_gap(-1) + a_ih_u * u_gap(-1);
+	// ===== D27 NOTE (2026-07-23): 6 pv_*_aux AR(1) accumulators REMOVED here. They were read by NO behavioural
+	// equation. Vestigial belief proxies superseded by the b_*-shadow companion + frozen h-vectors. All their
+	// coefficients (rho_pQ_aux/rho_c_aux/rho_n_aux/rho_ih_aux/rho_ib_aux/rho_rKB_aux plus a_pQ_*/a_c_*/a_n_*/a_ih_*)
+	// are SHARED with live equations and remain. Exclusive dead params (a_ib_y/a_ib_pi/a_ib_u/a_rKB_i) pruned. =====
 
 	[blockname='',name='u_gap']
 	// unemployment gap from labour-market accounting = negative of the cyclical employment gap (exogenous LF trend)
@@ -3373,7 +3344,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Negative feedback (debt rising lowers tau_G -> b_G rises -> w_G recovers); lagged.
 	// S9 COMMENT FIX (2026-07-04): NO LONGER reporting-only -- tau_G feeds b_G -> w_G -> cp_gap -> i_10y
 	// (live since the W5 sovereign-premium wiring; strengthened by F7 rev_res_gap and the F7b units fix).
-	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - 0.05 * yhat_au + kappa_debt_fiscal * (w_G(-1) - w_G_ss);
+	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - alpha_tauG_y * yhat_au + kappa_debt_fiscal * (w_G(-1) - w_G_ss);
 
 	[blockname='',name='b_F']
 	// F7b UNITS FIX (2026-07-04 industry-PAC audit): the four (i_X - ss)*w_X_ss debt-service legs were PERCENT-class
@@ -3390,7 +3361,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// Counterparty is b_ROW (correct: rents/royalties are paid out of the largely foreign-owned mining surplus).
 	// The DISCRETIONARY spend-out (boom-era tax cuts, tr_H top-ups) stays unmodelled: it needs a behavioral
 	// parameter with no AU estimation basis here -- documented deferral, not an omission.
-	b_G =  -w_gc * (dln_g - g_g) - w_gi * (dln_ig - g_g) + 0.30 * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) / 100 * w_G_ss + rev_res_gap / 100;   // F7b: /100 on the service leg (see b_F note)
+	b_G =  -w_gc * (dln_g - g_g) - w_gi * (dln_ig - g_g) + alpha_bG_y * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) / 100 * w_G_ss + rev_res_gap / 100;   // F7b: /100 on the service leg (see b_F note)
 
 	[blockname='',name='b_H']
 	b_H =  w_c * (yhat_au - (dln_c - g_c)) - w_ih * (dln_ih - g_ih) + (i_H - (i_ss + tp_ss + i_H_prem)) / 100 * (-(w_F_ss+w_G_ss+w_N_ss));   // F7b: /100 on the service leg (see b_F note)
@@ -3399,16 +3370,16 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	b_N =  (i_N - (i_ss + tp_ss + i_N_prem)) / 100 * w_N_ss;   // F7b: /100 on the service leg (see b_F note)
 
 	[blockname='',name='w_F']
-	w_F =  0.98 * w_F(-1) + 0.02 * w_F_ss + b_F;
+	w_F =  rho_wealth_smooth * w_F(-1) + (1 - rho_wealth_smooth) * w_F_ss + b_F;
 
 	[blockname='',name='w_G']
-	w_G =  0.98 * w_G(-1) + 0.02 * w_G_ss + b_G;
+	w_G =  rho_wealth_smooth * w_G(-1) + (1 - rho_wealth_smooth) * w_G_ss + b_G;
 
 	[blockname='',name='w_H']
-	w_H =  0.98 * w_H(-1) + 0.02 * (-(w_F_ss+w_G_ss+w_N_ss)) + b_H;
+	w_H =  rho_wealth_smooth * w_H(-1) + (1 - rho_wealth_smooth) * (-(w_F_ss+w_G_ss+w_N_ss)) + b_H;
 
 	[blockname='',name='w_N']
-	w_N =  0.98 * w_N(-1) + 0.02 * w_N_ss + b_N;
+	w_N =  rho_wealth_smooth * w_N(-1) + (1 - rho_wealth_smooth) * w_N_ss + b_N;
 
 	[blockname='',name='b_ROW']
 	b_ROW =  -(b_F + b_G + b_H + b_N);
@@ -3748,10 +3719,6 @@ steady_state_model;
     b_N            = 0;                             // NPISH balanced at SS
     b_ROW          = 0;                             // ROW balanced at SS
 
-    // PAC TCM variables (zero at SS)
-    piQ_aux_l      = 0;
-    piQ_star_l     = 0;
-
     // Log-level / PAC variables: zero at SS (gap model, demeaned)
     pQ_level       = 0;
     pQ_level_nm    = 0;
@@ -3786,25 +3753,17 @@ steady_state_model;
     p_X_level         = 0;
     p_X_star_level    = 0;
 
-    // Consumption PAC TCM + level variables
-    c_aux_l        = 0;
-    c_star_l       = 0;
+    // Consumption PAC level variables
     ln_c_level     = 0;
 
-    // Business investment PAC TCM + level variables
-    ib_aux_l       = 0;
-    ib_star_l      = 0;
+    // Business investment PAC level variables
     ln_ib_level    = 0;
     ln_ib_level_nm = 0;
 
-    // Household investment PAC TCM + level variables
-    ih_aux_l       = 0;
-    ih_star_l      = 0;
+    // Household investment PAC level variables
     ln_ih_level    = 0;
 
-    // Employment PAC TCM + level variables
-    n_aux_l        = 0;
-    n_star_l       = 0;
+    // Employment PAC level variables
     ln_n_level     = 0;
     ln_n_level_nm  = 0;
 
@@ -4038,8 +3997,10 @@ b2_c        = -0.71;    // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in
 b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 
 // --- Housing inv PAC ---
-b0_ih       = 0.2974;   // ECM speed on I*_H/I_H (re-transcribed 2026-07-03, current chain; was 0.3165 -- pre-drift .mat vintage)
-b1_ih       = 0.0609;   // Dlog I_H lag (insig; re-transcribed 2026-07-03, current chain; was 0.0684)
+b0_ih       = 0.5397;   // ECM speed on I*_H/I_H (PROMOTED 2026-07-24 fix-fleet B12: sample extended 2014Q4->2023Q4,
+                        // truncation ruled accidental; N=122, t=10.27; was 0.2974 t=3.88 N=70. kappa_pac_ih recomputes live.)
+b1_ih       = 0.2910;   // Dlog I_H lag (PROMOTED 2026-07-24 B12: t=3.30 on extended sample -- apartment-boom cycle identifies
+                        // the lag; was 0.0609 insig t=0.49. Estimator-side chi_ih 0.0578->0.2723.)
 b3_ih       = 0.2179;   // contemp Δy-ỹ (insig, right-signed)
 
 // --- Employment PAC ---
@@ -4111,14 +4072,10 @@ beta_ct      =  0.02;    // transfer leg (beta_ct*tr_H_real_gap), additive; smal
 beta_cp      =  0.0;     // property leg DROPPED (wrong-signed/insignificant on AU)
 
 // Business-investment PAC auxiliary
-rho_ib_aux   =  0.694;
-a_ib_y       =  0.050;
-a_ib_pi      =  0.023;
-a_ib_u       =  0.004;
+rho_ib_aux   =  0.694;   // AR persistence of ib_hat target (used by live ib_hat eq + kappa_pac_ib formula)
 
 // Business-investment USER COST gap auxiliary
 rho_rKB_aux  =  0.162;
-a_rKB_i      =  0.242;
 
 // Housing-investment PAC auxiliary
 rho_ih_aux   =  0.699;
@@ -4150,7 +4107,11 @@ delta_trim_piQ    = 0.70;    // Trimmed mean ← underlying VA-price trend
 // ====================================================================
 // Foreign monetary policy, demographic trends, tax gaps, credit/DSR, income/wealth, forecasters.
 // ====================================================================
-rho_pop           = 0.95;
+rho_pop           = 0.5579;  // PROMOTED 2026-07-24 fix-fleet B10: AR(1) of demeaned dln(WAP/ERP) -- the one CLEAN estimate
+                             // in the labour-trend block (DW=2.6, OLS SE 0.063 valid; calibrated 0.95 sat ~6 SEs away).
+                             // NOTE: level effect of a unit eps_pop_bar shock falls 1/(1-rho): 20x -> 2.26x; pop pins re-derived.
+                             // rho_ustar/rho_lfpstar/rho_hstar NOT promoted: B10's ~0.99 estimates are double-HP
+                             // near-tautological (AR on HP-trend, DW~0.02) -- calibration audit only, not DGP identification.
 rho_nt            = 0.95;    // care-economy trend persistence
 lambda_ibar_us    = 0.985;
 i_ss_us           = 0.625;
@@ -4169,7 +4130,6 @@ rho_DSR           = 0.2897;  // DSR-gap persistence given the rate regressor
 d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual debt/income)
 alpha_DSR         = -0.1006; // Delta(DSR_gap)->dln_c, percent-on-pp (insig, right-signed); /100 in dln_c_star_bar
 rho_d2y           = 0.68;    // OPTION-A: leverage-gap persistence. ESTIMATED (estimate_leverage_d2y.m, RBA E2 housing debt/income, Hamilton filter t=10.1). Detrend range 0.68-0.98.
-kappa_d2y_ph      = 0.09;    // OPTION-A: leverage <- house prices. ESTIMATED (Hamilton t=2.0; weak/fragile - insig under HP). LR=0.28 (NOT 1:1; the 1:1 link is in the TREND not the gap)
 kappa_dsr_d2y     = 0.05;    // OPTION-A: DSR response to the leverage gap (1st-order debt-LEVEL -> debt-service; ~SS debt-service rate, CALIBRATED)
 rho_to            = 0.75;    // C1: housing-turnover gap persistence
 a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); hot markets -> more transactions
@@ -4219,7 +4179,6 @@ omega_sav         = 0.10;    // SAVING-inflow weight into the fin-wealth stock f
 alpha_c_w         = 0.0;    // RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w);
                             // keeping both would double-count. SR term kept in the equation but zeroed for traceability.
 b_HtM             = 0.32;
-b_PAC_c           = 0.8263;  // RETIRED from ln_c_level (loaded the degenerate-RW proxy dy_bar_gap; replaced by kappa_c_gn); kept declared
 // Consumption growth-neutrality correction (minted): dimensionless, applies directly to (dln_y_star-g_y) with no /100.
 // RE-SPLICED 2026-07-11 (C5b, AUDIT_FINDINGS.md Finding 5 / item iii): the 2026-06-20 literal below (0.0607862979381021)
 // was minted from a stale aux_consumption_dd.mod that missed the 2026-07-03 b0_c re-pin (0.2307->0.2006). Regenerated
@@ -4234,7 +4193,7 @@ kappa_c_gn        = 0.0718817812118743;
 // ====================================================================
 b0_ib       = 0.096;
 kappa_pac_ib = b0_ib*(1-rho_ib_aux)/(1-(1-b0_ib)*beta_pac*rho_ib_aux);   // FR-BDF growth-neutral PAC gain on (X - ib_hat); = 0.0763 (computed from b0_ib, rho_ib_aux, beta_pac)
-kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.1726 (computed from b0_ih=0.2974, rho_ih_aux=0.699, beta_pac=0.98)
+kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.2373 under promoted b0_ih=0.5397 (was 0.1726 @ b0_ih=0.2974); rho_ih_aux=0.699, beta_pac=0.98
 b1_ib       = 0.33;
 b2_ib       = 0.11;    // depth-2 PAC
 b3_ib       = 0.69;    // REPURPOSED coefficient (T7 provenance fix 2026-07-04): originally estimated as the coef on the Delta(df) gap; live it multiplies yhat_nm in the ib_nm clone (imported-calibration block, see :~3865 banner)
