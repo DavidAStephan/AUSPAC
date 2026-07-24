@@ -75,7 +75,12 @@ function [dates, vals] = load_long(path)
     vals  = zeros(0,1);
     fid = fopen(path, 'r');
     if fid < 0, error('cannot open %s', path); end
-    fgetl(fid);   % skip header
+    % Skip all comment lines (starting with #) and the header line
+    while true
+        line = fgetl(fid);
+        if ~ischar(line), error('no data found in %s', path); end
+        if ~startsWith(line, '#'), break; end  % Skip comment lines, stop at data
+    end
     while true
         line = fgetl(fid);
         if ~ischar(line), break; end
