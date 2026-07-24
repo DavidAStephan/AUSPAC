@@ -68,16 +68,21 @@ employment level.
 
 Each trend state follows an exogenous near-permanent AR(1) process. Population growth
 deviates from its BGP by $\Delta\ln\overline{pop}_{t} = \rho_{pop}\,\Delta\ln\overline{pop}_{t-1}
-+ \varepsilon^{pop}_{t}$ with $\rho_{pop} = 0.95$. Hours and participation are
++ \varepsilon^{pop}_{t}$ with $\rho_{pop} = 0.5579$ (OLS on demeaned $\Delta\ln\overline{pop}$; SE 0.063; fix-fleet B10). Hours and participation are
 characterised symmetrically with $\rho_{hstar} = 0.90$ and $\rho_{lfpstar} = 0.97$;
 the NAIRU deviation follows $u^{\star,gap}_{t} = \rho_{ustar}\,u^{\star,gap}_{t-1}
 + \varepsilon^{ustar}_{t}$ with $\rho_{ustar} = 0.97$ (near-integrated, matching the
 HP-trend of the unemployment rate; $\rho_{ustar} \to 1$ for permanent NAIRU scenarios).
-All three persistences are calibrated against RBA and Treasury anchors, and the
-corresponding innovation variances are likewise calibrated: the architecture --- the four
-margins, the extensive/intensive split, the 1:1 long-run coherence --- is the contribution;
-the trend variances are placeholders pending a data-backed refresh against
-ABS~6202 \citep{abs2024labourforce}.
+The population persistence $\rho_{pop} = 0.5579$ is now data-backed (OLS on demeaned
+$\Delta\ln\overline{pop}$, SE~0.063, DW~2.6; fix-fleet B10; see also Section~\ref{sec:labour_limits}
+below). The remaining three persistences --- NAIRU ($\rho_{ustar}=0.97$), participation
+($\rho_{lfpstar}=0.97$), and hours ($\rho_{hstar}=0.90$) --- remain calibrated against RBA and
+Treasury anchors; a data-backed estimate of each would require an AR on its HP-smoothed
+trend, which is near-tautological (AR on HP trend mechanically returns $\rho\approx1$) and
+so is not pursued. Innovation variances are likewise calibrated; the architecture ---
+the four margins, the extensive/intensive split, the 1:1 long-run coherence --- is the
+contribution, and the calibrated trend variances are placeholders for a future refresh
+against ABS~6202 \citep{abs2024labourforce}.
 
 The NAIRU enters the supply block through the log-linearised growth of the employment-rate
 factor,
@@ -385,8 +390,14 @@ so a WPI-based $\pi^{w}$ breaks the $\Delta\ln ulc$ identity that the VA-price b
 consumes. On AENA the unconstrained OLS own-lag is negative ($\hat{\lambda}_{w} = -0.110$,
 $t = -1.35$) and the CPI term is insignificant and wrong-signed ($\hat{\gamma}_{w} = -0.197$,
 $t = -1.47$). The production equation therefore imposes non-negativity via \texttt{quadprog}:
-$\gamma_{w} = 0$ binds at its lower bound and the constrained solve returns
-$\lambda_{w} = 0.3858$, rounded to the operative value 0.356.
+$\gamma_{w} = 0$ binds at its lower bound and the corrected constrained solve returns
+$\lambda_{w} = 0.4979$ (corrected unconstrained 0.5056, $t = 6.46$).
+A log-of-logs construction error in the $\Delta\ln\mathrm{prod}$ regressor --- the
+estimator scripts divided two log levels then re-logged the ratio --- biased the
+constrained estimate downward (commit 061fcb7, based on the buggy construction, gave
+$\lambda_w = 0.356$; fix-fleet A3, 2026-07-24, gives the promoted 0.4979).
+The trend-inflation anchor weight is accordingly $1-\lambda_w-\gamma_w = 0.5021$
+(previously $0.644$).
 
 The earlier narrative of near-full CPI indexation of Australian wages --- estimated on the
 retired WPI construction --- is retracted. On the national-accounts wage rate there is no
@@ -414,13 +425,12 @@ arithmetic as the FR-BDF convention \citep{dubois2026frbdf}. The raw single-equa
 OLS slope $0.3220$ ($t = -2.09$, \texttt{results\_wage\_phillips.txt}) is a distinct
 preliminary estimate and is not the multiplicand that yields 34.32.
 
-Under the repaired economy the wage Phillips delivers a year-ended CPI trough of
-approximately $-0.11$\,pp per 100\,bp tightening in the production VAR regime --- inside
-the empirical RBA band of $-0.10$ to $-0.25$\,pp and in the lower half of it, which we
-regard as the genuine data-driven answer rather than a flat-Phillips imposition.
-(Note: this figure is not yet pinned in \texttt{dynare/CURRENT\_IRF\_PINS.txt}, which
-carries monetary shocks for output and the long rate but not for $\pi^{au}$ under
-REGIME=0; it should be added to the pin file on the next IRF regeneration.)
+Under the promoted $\lambda_w = 0.4979$ the wage Phillips delivers a year-ended CPI trough
+of $-0.143$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended trough
+$-0.215$\,pp at Q6), inside the empirical RBA band of $-0.10$ to $-0.25$\,pp
+(\texttt{dynare/CURRENT\_IRF\_PINS.txt}, 2026-07-24 vintage).  The peak wage inflation
+response shifts from Q4 to Q5 ($-0.1275$\,\%/q at Q5; $-0.1251$ at Q4) under the higher
+own-lag persistence.  The previous $\lambda_w = 0.356$ vintage produced $\approx -0.11$\,pp.
 
 \begin{figure}[t]
   \centering
@@ -625,10 +635,12 @@ the sector employment elasticities are estimated and significant. The slack slop
 $\kappa_{w} = 351.7$ is an estimated-and-twice-rescaled transform of a significant
 PV-equation slope estimate ($\approx 0.34$\,\%/q per pp; see paragraph on
 $\kappa_{w}$ provenance), defensible but regime-dependent through its PV
-normalisation. The four slow-moving trend states --- NAIRU, participation, and hours
+normalisation. Three of the four slow-moving trend states --- NAIRU, participation, and hours
 persistences and their innovation variances --- are calibrated against RBA and Treasury
-anchors and are flagged for a data-backed refresh; they are the least-identified part of
-the block. The cyclical participation feedback ($\phi_{lfp} = 0.50$,
+anchors and are flagged for a data-backed refresh. The population persistence
+$\rho_{pop} = 0.5579$ is now data-backed (fix-fleet B10); for NAIRU, participation, and
+hours, AR estimation on the HP-filtered trend is near-tautological (AR on HP output
+mechanically returns $\rho\approx1$), so the calibrated values remain in force. The cyclical participation feedback ($\phi_{lfp} = 0.50$,
 $\alpha_{lfp,u} = -0.15$) is calibrated small because the Australian participation cycle
 is weak and COVID-dominated in sample. The Beveridge block's two activation knobs are
 held at zero by default and its reduced-form filling coefficient is not the structural

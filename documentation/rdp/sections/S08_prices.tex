@@ -535,9 +535,11 @@ a monetary tightening, the exchange-rate move is purely transitory: the $e^{lvl}
 (equation~\eqref{eq:elevel_acc}) absorbs only the reverting gap change
 $(s^{gap}_{t} - s^{gap}_{t-1})$ and the permanent shocks are zero, so every price level
 reverts to approximately zero at Q200. The monetary IRF produces transitory disinflationary impulses in the VA-price and CPI
-channels (specific quarter-4 peak values are not pinned in the current authoritative
-IRF record \texttt{dynare/CURRENT\_IRF\_PINS.txt} and are omitted pending a
-dedicated re-run under the $0.25/\sigma$ shock convention).
+channels.  The 2026-07-24 vintage pins these for the first time: under the production VAR
+($0.25/\sigma$ shock scale), $\pi_{au}$ troughs at $-0.0640$\,\%/q at Q4, $\pi^Q$ at
+$-0.0875$\,\%/q at Q4, and $\pi_c$ at $-0.0815$\,\%/q at Q4.  The year-ended CPI trough
+is $-0.143$\,pp at Q4 (rolling trough $-0.215$\,pp at Q6), inside the RBA benchmark
+band of $-0.10$ to $-0.25$\,pp (\texttt{CURRENT\_IRF\_PINS.txt}, 2026-07-24 vintage).
 Symmetrically, the permanent-ToT shock $\varepsilon^{tot}_{perm}$ is real-neutral on GDP
 at Q200 ($\ln Q \approx 0$, $\hat{y}_{au} \to 0$) but produces a permanent real-exchange-rate
 appreciation carried by the trend $\trend{s}$ (equation~\eqref{eq:s_bar}), not by the
@@ -567,6 +569,12 @@ borderline throughout ($-1.5$ to $-2.8$ against $-3.4$), so the long-run weights
 $\beta^{pm}_{0}$, the P-F FX weight $a$, and $\alpha_{pg}$ are FR-BDF-shaped; only the
 ECM speeds and short-run pass-throughs are load-bearing AU estimates (the consumer import
 weight $\omega_{pc} = 0.2162$ is the one long-run weight taken from ABS 5209 I-O tables).
+Fix-fleet C15 (2026-07-24) quantifies the sensitivity: freeing the two estimable Step-1
+weights (import $0.44 \to 0.4255$, export $0.32 \to 0.2521$; both EG stats still fail
+the $-3.4$ threshold, validating impose-then-estimate) moves permanent ERPT to [import
+0.586, energy 0.805, export 0.754, VA 0.025, consumer 0.147]; the border/consumer
+asymmetry \emph{sharpens} ($4.39\times \to 4.57\times$), and all model gates pass under
+free weights.  The impose-then-estimate doctrine is therefore conservative.
 Second, the export ECM speed $b^{px}_{ECM} = 0.0347$ ($t = -1.53$) is itself borderline,
 retained under the OLS-over-calibration convention. Third, the energy-import block is fully
 calibrated for want of a clean AU energy-import price split. Fourth, the VA-price activity

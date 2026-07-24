@@ -15,10 +15,10 @@ Parameter & Description & {Value} & {s.e.} & Status \\
 \midrule
 \multicolumn{5}{l}{\textit{Panel A. Structural weights (equation~\eqref{eq:pi_w})}} \\
 \addlinespace[2pt]
-$\lambda_{w}$    & Own-lag persistence (constrained OLS)         & 0.3560 &       & Estimated (constrained; raw OLS $-0.110$, $t=-1.35$) \\
+$\lambda_{w}$    & Own-lag persistence (constrained OLS)         & 0.4979 &       & Estimated (constrained; corrected, fix-fleet A3; raw unconstrained 0.5056, $t=6.46$) \\
 $\gamma_{w}$     & CPI-indexation weight                         & 0.0000 &       & Estimated (wrong-signed, binds at zero) \\
-$1-\lambda_{w}-\gamma_{w}$ & Trend-inflation anchor weight       & 0.6440 &       & Implied \\
-$1-\lambda_{w}$  & Trend-productivity passthrough                & 0.6440 &       & Implied \\
+$1-\lambda_{w}-\gamma_{w}$ & Trend-inflation anchor weight       & 0.5021 &       & Implied \\
+$1-\lambda_{w}$  & Trend-productivity passthrough                & 0.5021 &       & Implied \\
 $\kappa_{w}$     & Slack slope on $\PV(\tilde{u})$              & 351.70  &       & Estimated (rescaled; see note) \\
 $\lambda_{rw}$   & Wage-norm EC speed, flow $rw\_gap$            & 0.0300 &       & Calibrated (FR-BDF) \\
 $\lambda_{rw,lvl}$ & Wage-norm EC speed, level $\ln rw^{level}$ & 0.0550 &       & Calibrated (H1 labour-share anchor) \\
@@ -39,7 +39,8 @@ $\sigma(\varepsilon^{w})$ & AENA residual std (\%/q)            & 0.720   &     
 A2302915V, compensation of employees divided by employment), estimated on
 1993:Q1--2024:Q4 ($N = 126$). The constrained solve imposes non-negativity
 (\texttt{quadprog}); $\gamma_{w} = 0$ binds and the constrained solve returns $\lambda_{w}
-= 0.3858$, rounded to the operative 0.356. The live $\kappa_{w} = 351.7$ is a
+= 0.4979$ (corrected; log-of-logs bug in $\Delta\ln\mathrm{prod}$ biased the prior estimate
+0.3858→0.356 downward; fix-fleet A3, 2026-07-24; unconstrained 0.5056, $t=6.46$). The live $\kappa_{w} = 351.7$ is a
 two-step rescale of the PV-equation slope 0.3432 per unit unemployment gap
 (\texttt{estimate\_wage\_phillips\_pv.m} line 87; \texttt{au\_pac.mod} line 1140):
 the units-correct fraction-class rescale yields $0.3432 \times 100 = 34.32$ (\%/q per pp),

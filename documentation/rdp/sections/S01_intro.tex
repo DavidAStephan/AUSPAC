@@ -150,12 +150,14 @@ that a permanent shift in trend growth raises the corresponding level one-for-on
 residual drift.  Appendix~A documents the restriction and its derivation.}  Estimation covers
 approximately 55 years of Australian quarterly data, with COVID quarter dummies where needed.  The wage Phillips curve is anchored on
 average earnings per employee (compensation of employees divided by employment, ABS 5206) ---
-the AENA measure --- yielding a wage own-lag of $\lambda_w = 0.356$, insignificant
-CPI-indexation ($\gamma_w = 0$), and a present-value slack slope $\kappa_w = 351.7$ on the
-fraction-class unemployment gap (equivalent to approximately $0.34$ per cent per quarter per
-percentage point of unemployment gap).  The Taylor rule is estimated on the unemployment gap
-with $\beta_u = 64.4$ on the fraction-class gap, consistent with the RBA's documented
-unemployment-gap monetary-policy reaction \citep{cusbert2018martin}.
+the AENA measure --- yielding a wage own-lag of $\lambda_w = 0.4979$ (corrected from 0.356;
+a log-of-logs bug in $\Delta\ln\mathrm{prod}$ biased the constrained estimate downward,
+fix-fleet A3, 2026-07-24), insignificant CPI-indexation ($\gamma_w = 0$), and a
+present-value slack slope $\kappa_w = 351.7$ on the fraction-class unemployment gap
+(equivalent to approximately $0.34$ per cent per quarter per percentage point of
+unemployment gap).  The Taylor rule is estimated on the unemployment gap with $\beta_u = 64.4$
+on the fraction-class gap, consistent with the RBA's documented unemployment-gap
+monetary-policy reaction \citep{cusbert2018martin}.
 
 \textbf{Third, three interchangeable expectation regimes.}  Present values in each
 behavioural equation can be formed in two ways: as a frozen closed-form expansion over lagged
@@ -170,8 +172,8 @@ Blanchard--Kahn gate-passing on Dynare 7.0-arm64 / MATLAB R2026a; the view that 
 model-consistent expectations are intrinsically catastrophic in this class of model is not
 supported once the exchange-rate present value is normalised and the consumption block is
 correctly specified \citep{adjemian2024ecbrebase}.  Under the headline 100 basis-point monetary tightening the
-output gap troughs at $-0.339$ per cent under the VAR regime (Q7), $-0.386$ per cent under
-HYBRID (Q7), and $-0.378$ per cent under full-MCE (Q6) --- the forward regimes amplify
+output gap troughs at $-0.333$ per cent under the VAR regime (Q7), $-0.380$ per cent under
+HYBRID (Q6), and $-0.374$ per cent under full-MCE (Q6) --- the forward regimes amplify
 transmission through the financial-market present values, not through the real-side present
 values.
 
@@ -179,8 +181,8 @@ values.
 exchange rate gap $s^{gap}$ (a modified uncovered interest parity process with a
 commodity-currency leg and a net-foreign-asset stabiliser), AUSPAC carries a permanent RER
 trend $\bar{s}$ that the $I(1)$ trade targets read.  A 10 per cent real commodity-price boom
-lifts the output gap by $+0.203$ per cent at Q36 and reaches it slowly through a
-capacity--export cycle, with the Australian dollar appreciating sharply ($s^{gap} = -4.146$
+lifts the output gap by $+0.175$ per cent at Q37 and reaches it slowly through a
+capacity--export cycle, with the Australian dollar appreciating sharply ($s^{gap} = -4.211$
 per cent at Q13).  Four estimated features deliver the muted domestic demand response:
 foreign-owned, import-heavy mining; low consumer-level exchange-rate pass-through (0.143 at
 $H = 200$); a live but empirically small household terms-of-trade income channel; and a saved

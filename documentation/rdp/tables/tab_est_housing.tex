@@ -23,25 +23,29 @@ $a_{ih,u}$     & Unemployment leg (retired) & 0.00    & {} & Not identified \\
 $a_{ih,uc}$    & User-cost level leg (retired) & 0.00   & {} & Not identified \\
 \addlinespace[4pt]
 \multicolumn{5}{l}{\textit{Panel B. Dynamic PAC equation (equation~\eqref{eq:ih_sr}),
-  $N = 70$, $R^2 = 0.363$}} \\
+  $N = 122$, $R^2 = 0.363$}} \\
 \addlinespace[2pt]
-$b^{ih}_0$     & ECM speed ($\hat{\imath h} - \ln I^H$) & 0.2974 & 0.077 & Estimated ($t = 3.88$) \\
-$b^{ih}_1$     & $\Delta\ln I^H$ lag 1 & 0.0609 & {} & Estimated (insig., $t = 0.49$) \\
+$b^{ih}_0$     & ECM speed ($\hat{\imath h} - \ln I^H$) & 0.5397 & 0.053 & Estimated ($t = 10.27$) \\
+$b^{ih}_1$     & $\Delta\ln I^H$ lag 1 & 0.2910 & {} & Estimated ($t = 3.30$) \\
 $b^{ih}_2$     & $\Delta\ln I^H$ lag 2 (imposed zero) & 0.00   & {} & Imposed (not identified) \\
 $b^{ih}_3$     & Output-gap accelerator & 0.2179 & {} & Imposed (OLS $\beta_2 = 0.607$, $t = 1.21$) \\
 $b^{ih}_{ph}$  & Tobin-Q price-to-cost margin & 0.0778 & {} & Estimated (joint, $t = 0.62$) \\
 $c_{eg}$       & Adaptive capital-gains term & 0.5481 & {} & Estimated ($t = 2.53$) \\
 $\kappa_{ih,\mathrm{pop}}$ & Population pass-through (unit) & 1.00  & {} & Imposed (theory) \\
-$\kappa_{pac,ih}$ & Growth-neutral PAC gain & 0.173  & {} & Derived from $b^{ih}_0$, $\rho$, $\beta_{pac}$ \\
+$\kappa_{pac,ih}$ & Growth-neutral PAC gain & 0.237  & {} & Derived from $b^{ih}_0$, $\rho$, $\beta_{pac}$ \\
 \bottomrule
 \end{tabular}
 \medskip\par
 \noindent\textit{Note:} The FR-BDF reference ECM speed is $b^{ih}_0 = 0.12$ (\citealt{dubois2026frbdf}
-Table 3.5.7); the AU OLS estimate of 0.2974 is written back verbatim. Earlier drafts reported
+Table 3.5.7); the AU OLS estimate of 0.5397 (approximately 4.5 times FR-BDF) is written back verbatim.
+Sample extended 2005:Q1--2023:Q4 ($N=122$) via ABS 6432 chain-link with four COVID dummies (fix-fleet B12,
+2026-07-24); the earlier 2014:Q4 truncation was ruled accidental. The apartment-boom and rate-cycle
+episodes in the extended sample identify the higher ECM speed; Australian shorter mortgage-repricing
+periods are consistent with faster convergence than France. Earlier drafts reported
 $b^{ih}_0 = 0.5996$ estimated on trend (not seasonally adjusted) dwelling volumes; re-estimation on
-seasonally adjusted ABS data lowers the speed and corrects the output-gap coefficient sign. The
+seasonally adjusted ABS data and the corrected sample gives 0.5397 with $t=10.27$. The
 Tobin-Q margin is real RPPI relative to the dwelling-investment implicit price deflator; specification
-testing prefers this ratio over the price level alone ($R^2$ 0.144 vs 0.134). Sample 1997:Q1--2014:Q4
-(SAB). Sources: \texttt{table\_6\_housing\_inv.txt}; \citealt{dubois2026frbdf} Table 3.5.7;
-\citet{abs2024rppi}.
+testing prefers this ratio over the price level alone ($R^2$ 0.144 vs 0.134). Sources:
+\texttt{table\_6\_housing\_inv.txt}; \citealt{dubois2026frbdf} Table 3.5.7;
+\citet{abs2024rppi}; \citet{abs2024dwellings} (ABS 6432, chain-link extension).
 \end{table}

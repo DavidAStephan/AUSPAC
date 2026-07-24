@@ -24,10 +24,10 @@ $\gamma^{e}_m$      & Energy import LR RER elasticity          & -0.190 & {}    
 $\gamma^{e}_{pm}$   & Energy deflator EC-residual switching    & -0.190 & {}    & Calibrated \\
 \addlinespace[4pt]
 \multicolumn{5}{l}{\textit{Panel B. Non-energy dynamic ECM
-  (equation~\eqref{eq:m_ne_sr}), $N = 103$, sample 1997:Q1--2023:Q4}} \\
+  (equation~\eqref{eq:m_ne_sr}), $N = 126$, sample 1997:Q1--2023:Q4}} \\
 \addlinespace[2pt]
-$b^{ne}_0$ & ECM speed ($m^{ne}\_gap$ error-correction)   & 0.0618 & 0.028 & Estimated ($t = -2.24$; SA series) \\
-$b^{ne}_1$ & $\Delta\ln M^{ne}$ lag AR(1)                 & 0.2320 & 0.091 & Estimated ($t = +2.54$; SA series) \\
+$b^{ne}_0$ & ECM speed ($m^{ne}\_gap$ error-correction)   & 0.0480 & 0.024 & Estimated ($t = -2.01$; SA series, corrected) \\
+$b^{ne}_1$ & $\Delta\ln M^{ne}$ lag AR(1)                 & 0.0804 & 0.075 & Estimated ($t = 1.08$; SA series, corrected; pre-COVID 0.2003, $t=2.23$) \\
 \addlinespace[4pt]
 \multicolumn{5}{l}{\textit{Panel C. IAD import-content weights}} \\
 \addlinespace[2pt]
@@ -41,15 +41,18 @@ $\omega^{imp}_m$    & Mining-capex import content              & 0.174  & {}    
 \end{tabular}
 \medskip\par
 \noindent\textit{Note:} Estimated by OLS on ABS 5206 Seasonally-Adjusted chain-volume import
-series. The non-energy ECM speed $b^{ne}_0 = 0.0618$ is estimated against the IAD demand index;
-the predecessor value of $0.3090$ was estimated against an HP-detrended target and is not
-comparable. The AR(1) term $b^{ne}_1 = 0.2320$ is the SA-series estimate; the earlier value of
-$0.0950$ was a silent-drift artefact corrected in the 2026 data audit. All long-run elasticities
-are imposed or calibrated: free AU OLS returns insignificant or wrong-signed income elasticities
-and excessive RER magnitudes. Deflator EC-residual switching ($\gamma^{ne}_{pm}$,
-$\gamma^{e}_{pm}$) uses the own-deflator stationary EC residual, not the raw relative price
-level, to maintain nominal neutrality; see Section~\ref{sec:rer}. Blank standard errors
-indicate imposed or calibrated values. Sources: \texttt{results\_imports\_dl.txt};
-\citet{dubois2026frbdf} Table~3.5.22; \citet{abs2024na} (ABS 5206 Table~7, Series Type:
-Seasonally Adjusted).
+series. The non-energy ECM speed $b^{ne}_0 = 0.0480$ and AR(1) $b^{ne}_1 = 0.0804$ are
+estimated against the IAD demand index on the corrected series (fix-fleet A1, 2026-07-24):
+the estimator previously read ABS column~12 (Henderson-trend Ownership Transfer Costs,
+\texttt{A2304223T}) as the dwelling-investment weight; the corrected estimator reads
+\texttt{A2304098T} (SA Dwellings-Total) by series-ID lookup. The correction reduces
+$b^{ne}_0$ by 22\% ($0.0618 \to 0.0480$) and $b^{ne}_1$ by 65\% ($0.2320 \to 0.0804$).
+The pre-COVID subsample ($N=103$) gives $b^{ne}_1 = 0.2003$ ($t=2.23$), supporting a
+nonzero lag. All long-run elasticities are imposed or calibrated: free AU OLS returns
+insignificant or wrong-signed income elasticities and excessive RER magnitudes.
+Deflator EC-residual switching ($\gamma^{ne}_{pm}$, $\gamma^{e}_{pm}$) uses the
+own-deflator stationary EC residual, not the raw relative price level, to maintain nominal
+neutrality; see Section~\ref{sec:rer}. Blank standard errors indicate imposed or calibrated
+values. Sources: \texttt{results\_imports\_dl.txt}; \citet{dubois2026frbdf} Table~3.5.22;
+\citet{abs2024na} (ABS 5206 Table~7, Series Type: Seasonally Adjusted).
 \end{table}

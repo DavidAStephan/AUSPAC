@@ -81,40 +81,59 @@ document the most consequential here; fuller detail appears in
 \texttt{data/DATA\_DICTIONARY.md}.
 
 First, the dwelling-investment series used as an absorption-demand weight in
-the imports error-correction equation
-(\texttt{estimate\_trade\_imports.m}) reads ABS column~12 of
+the imports error-correction equation previously read ABS column~12 of
 \texttt{abs\_5206\_vol.xlsx}, which contains the Henderson-trend series for
 Ownership Transfer Costs (\texttt{A2304223T}), not the intended SA
-Dwellings-Total series (\texttt{A2304098T}, column~91).  This is a
-wrong-series and wrong-type read; it enters the non-energy-import
-coefficients \(b_{0}^{m,ne}\) and \(b_{1}^{m,ne}\) at
-approximately 16 per cent of the absorption-demand weight.
+Dwellings-Total series (\texttt{A2304098T}, column~91).  This wrong-series
+and wrong-type read has been \textbf{fixed and promoted} (fix-fleet A1, 2026-07-24):
+the corrected estimator reads \texttt{A2304098T} by series-ID lookup rather than
+hardcoded column index.  The correction reduces \(b_{0}^{m,ne}\) by 22\%
+(\(0.0618 \to 0.0480\)) and \(b_{1}^{m,ne}\) by 65\% (\(0.2320 \to 0.0804\)); the
+pre-COVID subsample ($N=103$) gives \(b_{1}^{m,ne}=0.2003\) ($t=2.23$), supporting
+a nonzero lag consistent with the low full-sample estimate.  The correction is
+incorporated in the 2026-07-24 promoted vintage.
 
 Second, the saving-ratio estimation (\texttt{estimate\_sfc\_saving\_lite.m})
-uses \texttt{A2302898C} (total gross income, Trend) as the denominator of
-the household saving ratio.  The description in the estimator mislabels this
-as gross disposable income; the correct SA GDI is \texttt{A2302939L}.  The
-resulting saving-ratio shares and the downstream wealth gap parameter
-\(\omega_{sav}\) are biased by the over-stated denominator.
+originally used \texttt{A2302898C} (total gross income, Trend) as the
+denominator of the household saving ratio, mislabelling it as gross
+disposable income.  Total gross income exceeds GDI by approximately 26 per
+cent on average (it does not net income taxes or secondary income payable).
+This was corrected in the 2026-07-10 data audit (commit cdaf997): the
+denominator is now \texttt{A2302939L} (Gross Disposable Income, Seasonally
+Adjusted), and the three numerator income legs were simultaneously switched
+from Trend to SA variants to achieve a fully SA-consistent identity.  The
+corrected shares are: \(w_{sav}^{L}=0.896\), \(w_{sav}^{T}=0.154\),
+\(w_{sav}^{P}=0.132\), \(c_{sav}=0.826\) (full sample 1959:Q3--2025:Q4,
+\(n=266\)).  The saving-ratio gap AR(1) root falls from approximately 0.73
+(Trend-contaminated) to 0.535 (SA), confirming that the reversion-safety
+gate for the wealth accumulator (\(\omega_{sav}=0.10\)) holds under the
+corrected data.
 
 Third, the CPI energy sub-components (automotive fuel, electricity, gas)
 enter the piQ domestic deflator equation as Original (not seasonally
 adjusted) series, which is the only granularity ABS 6401 publishes at this
-level of disaggregation.  The estimation procedure demeaned these series
-but did not apply seasonal corrections; residual seasonality attenuates the
-estimated energy pass-through coefficients.
+level of disaggregation.  The original flag hypothesised that residual
+seasonality would attenuate the estimated energy pass-through coefficients.
+Fix-fleet A4 (2026-07-24) tested this by adding quarterly seasonal dummies:
+the dummies are mostly insignificant, pass-through coefficients move by less
+than 7\%, and the attenuation hypothesis is not supported.  The flag is
+retained as a documented negative result; the production estimates are
+unchanged.
 
-Fourth, Average Weekly Earnings (ABS 6302, series \texttt{A84990050R})
-fills the wage-inflation observable prior to 1997:Q3, when the Wage Price
-Index begins.  The ABS 6302 file as downloaded contains only Trend variants;
-the AWE fallback therefore injects Henderson-smoothed wage growth into the
-pre-WPI portion of the wage Phillips estimation sample.  This is documented
-in the estimator header and flagged for a re-download of the non-trend 6302
-sheet.
+Fourth, the original flag noted that Average Weekly Earnings (ABS 6302)
+would inject Henderson-smoothed wage growth into the pre-WPI portion of the
+sample if the AWE file contained only Trend variants.  Fix-fleet A3
+(2026-07-24) refuted the premise: the ABS 6302 AWE series starts 2012:Q2
+and never fills any pre-1997 observation; the wage Phillips estimation uses
+AENA (ABS 5206 \texttt{A2302915V}) throughout the full sample
+(1993:Q1--2024:Q4).  There is no AWE-Henderson contamination.  This flag is
+retired; it is retained here as a record of the refutation.
 
-None of these flags affect the sign or broad magnitude of the principal IRF
-results reported in Section~\ref{sec:properties}.  They are documented
-here for completeness and to guide future data refresh work.
+Flags 1 and 4 have been resolved (promoted 2026-07-24 and refuted respectively);
+flags 2 and 3 are documented negative results (flag 2 corrected 2026-07-10; flag 3
+tested and attenuation hypothesis not supported).  None of these flags affects the
+sign or broad magnitude of the principal IRF results reported in
+Section~\ref{sec:properties}.
 
 \subsection{Series inventory}
 \label{app:data:inventory}

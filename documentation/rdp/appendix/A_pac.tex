@@ -158,7 +158,7 @@ to machine precision (worst case $9.4 \times 10^{-16}$) in every block.
 VA price    & 0.1736 & 0.1725 & 9.4e-16 & (n/a)  & $+0.2048$ on $\hat{u}$ \\
 Consumption & 0.0100 & 0.0094 & 6.9e-18 & (n/a)  & $+0.0104$ on $\hat{u}$ \\
 Employment  & 0.3679 & 0.3406 & 5.0e-15 & 0.3680 & $+0.3502$ on $\hat{n}^S$ \\
-Housing inv.  & 0.0578 & 0.0542 & 1.9e-15 & (n/a) & $+0.3048$ on $IH^{gap}$ \\
+Housing inv.  & 0.2723 & 0.2553 & 1.9e-15 & (n/a) & $+0.3048$ on $IH^{gap}$ \\
 Business inv. & 0.5921 & 0.5542 & 8.4e-15 & 0.5921 & $-0.0029$ on $\hat{q}$ \\
 \bottomrule
 \end{tabular}
@@ -226,8 +226,8 @@ converges and the capital-stock gap closes.
 For non-mining business investment, $b_0=0.096$, $\rho_{ib,aux}=0.694$, and
 $\beta_{pac}=0.98$ give $\kappa_{pac,ib} = 0.0763$ (as computed in
 \texttt{au\_pac.mod}).
-For housing investment, $b_0=0.2974$, $\rho_{ih,aux}=0.699$, and
-$\beta_{pac}=0.98$ give $\kappa_{pac,ih} = 0.1726$.
+For housing investment, $b_0=0.5397$, $\rho_{ih,aux}=0.699$, and
+$\beta_{pac}=0.98$ give $\kappa_{pac,ih} = 0.2373$.
 
 %% ============================================================
 \subsection{Iterative OLS algorithm}
@@ -350,9 +350,9 @@ variables, $\max|\mathrm{eig}|=1.088$.
 Both configurations pass their respective Blanchard--Kahn gates (Appendix~F).
 The qualitative consequence of the forward PAC terms is visible in the IRF
 regime comparison: the financial forward jumpers amplify monetary transmission,
-deepening the output-gap trough from $-0.339\%$ (VAR, Q7) to $-0.378\%$
-(full-MCE, Q6) to $-0.386\%$ (HYBRID, Q7) for a 100 basis-point tightening
-(production IRF pins, \texttt{CURRENT\_IRF\_PINS.txt}).
+deepening the output-gap trough from $-0.333\%$ (VAR, Q7) to $-0.374\%$
+(full-MCE, Q6) to $-0.380\%$ (HYBRID, Q6) for a 100 basis-point tightening
+(production IRF pins, \texttt{CURRENT\_IRF\_PINS.txt}, 2026-07-24 vintage).
 
 %% ============================================================
 \subsection{\texorpdfstring{$h$}{h}-vector construction}
@@ -500,7 +500,7 @@ from approximately 7.2 to 5.2 years.
 
 Under a 100 basis-point policy tightening (VAR regime), aggregate
 business-investment growth troughs at $\Delta\ln i^b = -0.260\%$ at Q4,
-contributing to the headline output-gap trough of $-0.339\%$ at Q7.
+contributing to the headline output-gap trough of $-0.333\%$ at Q7.
 This muted rate channel is a direct consequence of the rejection: the
 forward-looking investment first-order condition that would sharpen the rate
 channel is not identified on AU data and is therefore not imposed.

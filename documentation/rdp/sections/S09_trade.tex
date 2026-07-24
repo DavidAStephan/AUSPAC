@@ -295,8 +295,12 @@ the trade-volume block collapses to a second-order difference equation with comp
 modulus $\sqrt{b_1}$, and an eigenvalue analysis finds a dominant $\approx$11-quarter
 oscillatory mode loading almost entirely on trade-level states. Estimating on the
 \emph{Seasonally-Adjusted} columns reduces the AR terms to
-$b^x_1 = 0.098$ ($t = 1.07$) and $b^{ne}_1 = 0.232$ ($t = 2.54$), placing the roots well inside
-the unit circle. The durable lesson --- to read ABS spreadsheets by the ``Series Type'' metadata
+$b^x_1 = 0.098$ ($t = 1.07$) and $b^{ne}_1 = 0.080$ ($t = 1.08$), placing the roots well inside
+the unit circle.  (Under the pre-fix wrong-series read the AR term was $b^{ne}_1 = 0.232$
+($t = 2.54$); fix-fleet A1 corrects the absorption-demand series to \texttt{A2304098T} SA
+Dwellings-Total, reducing the lag coefficient by 65\% and the full-sample $t$-statistic below
+conventional significance; the pre-COVID subsample gives $b^{ne}_1 = 0.200$ ($t = 2.23$),
+supporting a nonzero lag.) The durable lesson --- to read ABS spreadsheets by the ``Series Type'' metadata
 row, not by hardcoded column index, since Original/Seasonally-Adjusted/Trend blocks occupy
 different columns and silently selecting Trend injects spurious persistence --- is recorded in
 Appendix~\ref{app:solution}.
@@ -601,14 +605,13 @@ Investment Position data), so most of the windfall accrues to foreign owners and
 as primary-income outflow rather than financing domestic demand.
 
 \textit{Fiscal channel.} The corporate-income-tax windfall from a commodity boom is real on the
-revenue side: the CIT-revenue gap loads on the commodity price at $+0.24$ ($t = 3.8$) [unverified from a regeneratable source; authoritative calibrated values are $\chi_{CIT}=0.011$ and $\chi_{roy}=0.009$], implemented
-as the resource-fiscal satellite with $\chi_{CIT} = 0.011$~pp-of-GDP per pp of commodity price
-and a royalty leg $\chi_{roy} = 0.009$. The satellite reads $pcom^{lev}$, so a permanent
-terms-of-trade shift durably lifts the revenue flow. The windfall is, however, not recycled into
-spending: discretionary government consumption does not respond procyclically to commodity prices
-(the spending-on-commodity loading was estimated wrong-signed, $t = -1.1$), so the fiscal rule
-lets the revenue accumulate as debt reduction. The fiscal windfall is a public saving flow, not a
-stimulus.
+revenue side, implemented in the model as a resource-fiscal satellite: a 1~pp rise in the commodity-price
+level lifts CIT-revenue gap by $\chi_{CIT} = 0.011$~pp-of-GDP, with a lagged royalty leg
+$\chi_{roy} = 0.009$~pp-of-GDP. The satellite reads $pcom^{lev}$, so a permanent terms-of-trade
+shift durably lifts the revenue flow. The windfall is, however, not recycled into spending:
+discretionary government consumption does not respond procyclically to commodity prices, so the
+fiscal rule lets the revenue accumulate as debt reduction. The fiscal windfall is a public saving
+flow, not a stimulus.
 
 \textit{Dutch-disease RER.} As described in Section~\ref{sec:s_bar}, a permanent commodity-price
 rise generates a permanent appreciation of the equilibrium real exchange rate, $\trend{s} =
@@ -624,14 +627,14 @@ Australia is a net commodity exporter, so a commodity boom is the canonical ``go
 the model exists to evaluate. The textbook terms-of-trade story is large and demand-led: a
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
-raises real GDP only $+0.552$~per~cent at Q42 and the output gap by $+0.203$~per~cent at Q36
-(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0). The AUD appreciates strongly
-($\gap{s}$ troughs at $-4.146$~per~cent at Q13), and the response is inflationary on impact
-(CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation $+1.409$~annualised pp at Q1), both
-driven by the world-price-taker mining deflator. The output gap dips marginally early
-($-0.081$~per~cent at Q9) while demand lags the supply build-out, before the capacity-export
-cycle lifts it mildly positive at Q36. The long run is real-neutral: both the output gap and
-$\gap{s}$ revert to approximately zero.
+raises real GDP only $+0.514$~per~cent at Q43 and the output gap by $+0.175$~per~cent at Q37
+(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, 2026-07-24 vintage). The AUD
+appreciates strongly ($\gap{s}$ troughs at $-4.211$~per~cent at Q13), and the response is
+inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
+$+1.409$~annualised pp at Q1), both driven by the world-price-taker mining deflator.
+The output gap dips marginally early ($-0.082$~per~cent at Q9) while demand lags the supply
+build-out, before the capacity-export cycle lifts it mildly positive at Q37. The long run is
+real-neutral: both the output gap and $\gap{s}$ revert to approximately zero.
 
 The muting reflects four estimated Australian facts, each a data outcome rather than a
 calibration choice. First, roughly 70~per~cent of mining equity is foreign-held, so the profit
@@ -672,7 +675,7 @@ share of the consumer price index. This is an open-economy feature of Australian
 not a calibration choice. Source: \texttt{permanent\_fx\_irf} output, current model vintage.
 \end{table}
 
-The peak gap response ($+0.203$~per~cent, slow and capacity-led) is of the same order as the
+The peak gap response ($+0.175$~per~cent, slow and capacity-led) is of the same order as the
 $+0.25$--$0.35$~per~cent that representative-agent Australian DSGE models report
 \citep{mckibbin2015dsge}, but it arrives much later and through a supply channel rather than
 demand. Those models tend to overstate the household leg of commodity transmission for two
@@ -712,20 +715,28 @@ $-0.624$~per~cent at Q6 in the production VAR. With $b^x_3$ correctly signed, th
 reduces exports, delivering the expected demand drag. The forward-financial HYBRID regime (REGIME=2)
 produces a comparable FX trough ($-0.611$~per~cent), re-disciplined by the normalised $pv^{uip}$
 weight. The moderate aggregate open-economy response --- smaller than the rate-sensitive
-domestic-demand and household-wealth channels that drive the $-0.339$~per~cent output-gap trough at
+domestic-demand and household-wealth channels that drive the $-0.333$~per~cent output-gap trough at
 Q7 --- is a distinctive feature relative to models that rely more heavily on the FX channel for
 monetary transmission.
 
 \textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.146$~per~cent at Q13. The bulk of the appreciation arrives through the UIP/monetary-reaction
+$-4.211$~per~cent at Q13. The bulk of the appreciation arrives through the UIP/monetary-reaction
 channel: the boom lifts CPI inflation by $+0.112$~\%/quarter at Q1 and VA-price inflation by
 $+1.409$~annualised~pp at Q1; the RBA tightens; and the rate differential appreciates the
 currency. The direct transitory commodity-currency loading $\beta_{s,tot} = 0.0003$ is small by
-design. The output gap climbs to $+0.203$~per~cent at Q36 after a small early dip of
-$-0.081$~per~cent at Q9, consistent with the slow capacity--export cycle.
+design (fix-fleet C16, 2026-07-23): at Q4 the total model-implied AUD/commodity-gap elasticity
+is $+0.139$, of which 78\% ($+0.108$) is attributable to the accumulated direct $\beta_{s,tot}$
+seed plus GE amplification, and 22\% ($+0.037$) to the pure endogenous UIP/rate channel
+(setting $\beta_{s,tot}=0$). The Dutch-disease trend ($\theta_{rer,com}$) has no effect on
+$\gap{s}$ for a transitory shock (counterfactual $\theta_{rer,com}=0$ is identical to BASE at
+all horizons). Note the contemporaneous reduced-form AUD/commodity-gap elasticity is $+0.062$
+($t=3.10$) while the model gives $+0.019$ at Q1 --- the endogenous channels redistribute the
+response across horizons rather than reproducing the reduced form at impact.
+The output gap climbs to $+0.175$~per~cent at Q37 after a small early dip of
+$-0.082$~per~cent at Q9, consistent with the slow capacity--export cycle.
 
 \textit{One per cent foreign-demand shock.} A 1~pp shock ($\varepsilon^{q,US}$) is mildly
-expansionary ($\gap{y}^{au}$ peaks $+0.042$~per~cent at Q4; real GDP $+0.076$~per~cent at Q45)
+expansionary ($\gap{y}^{au}$ peaks $+0.042$~per~cent at Q4; real GDP $+0.071$~per~cent at Q46)
 and appreciates the AUD: $\gap{s}$ peaks at $-0.531$~per~cent at Q17, as the world-demand
 quantity channel works through net exports and the NIIP rather than a rate differential.
 
