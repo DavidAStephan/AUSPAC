@@ -1,53 +1,51 @@
 ################## AU-PAC OPTIMAL-CONTROL POLICY ANALYSIS ##################
-jump-off = latest common quarter (T=127 obs); add-factor decay=0.50.
+jump-off = latest common quarter (T=131 obs); add-factor decay=0.50.
 expectations REGIME=2  HYBRID (financial fwd, real VAR) ; policy engine: stacked anticipated-shock (COMMITMENT).
 loss = sum beta^t [ w_pi*pigap^2 + w_y*actgap^2 + w_di*dCash^2 + w_i*igap^2 ]  (annualised pp).
 mandate: w_pi=1.00  w_y=1.00 (u_gap)  w_di=1.00  w_i=0.00 ; beta=0.990 ; target=2.50% ; Hopt=120q.
-constraints: ELB=off ; u-floor=3.00% over 20q (both enforced jointly in the policy QP).
+constraints: ELB=off ; u-floor=off (both enforced jointly in the policy QP).
 anchors (ann): GDP 3.0%, inflation target 2.50%, neutral cash 4.20%, NAIRU 4.5%.
 
 ===== (1) OPTIMAL CASH-RATE PATH vs ESTIMATED-RULE BASELINE (annualised %) =====
   horizon ->                   |    T+1    T+2    T+4    T+6    T+8   T+12
-  Cash rate  (optimal)         |  42.54  58.36  57.46  51.64  47.64  43.21
-  Cash rate  (est. rule)       |   4.54   4.77   5.58   6.30   6.59   6.29
-    -> policy gap (pp)         |  38.01  53.59  51.88  45.34  41.05  36.92
+  Cash rate  (optimal)         |   5.56   6.56   6.98   5.94   4.51   2.80
+  Cash rate  (est. rule)       |   4.04   4.21   4.80   5.30   5.53   5.39
+    -> policy gap (pp)         |   1.52   2.34   2.18   0.63  -1.02  -2.59
   ----
-  GDP growth (optimal)         |   0.14 -14.87 -25.37 -10.42   0.71   1.37
-     -> vs baseline (pp)       |  -1.44 -13.26 -27.88 -13.79  -2.89  -2.48
-  CPI infl.  (optimal)         |  -3.00  -9.07  -5.10  -3.05  -0.46   2.65
-     -> vs baseline (pp)       |  -3.76 -11.97  -9.45  -5.46  -1.22   2.05
-  Output gap (optimal)         |  -1.22  -5.58 -18.98 -26.03 -25.89 -21.05
-     -> vs baseline (pp)       |  -0.36  -3.66 -16.59 -24.05 -24.46 -20.91
-  Unemployment (optimal)       |   0.34   0.36   3.00   8.17  10.16   7.33
-     -> vs baseline (pp)       |   0.00   0.33   2.78   6.39   6.82   2.62
-  Wage growth (optimal)        |   7.70  -0.58 -13.59 -16.41 -16.06 -10.23
-  10y yield  (optimal)         |  37.93  37.86  36.07  33.98  32.44  31.12
+  GDP growth (optimal)         |   2.56   0.25   2.58   3.33   3.60   3.95
+     -> vs baseline (pp)       |  -0.03  -0.45  -0.92  -0.23   0.61   0.71
+  CPI infl.  (optimal)         |   1.70   2.37   3.44   2.61   1.59   1.48
+     -> vs baseline (pp)       |   0.05  -0.18  -0.40  -0.21   0.23   0.60
+  Output gap (optimal)         |  -0.22  -0.85  -1.18  -0.92  -0.50   0.60
+     -> vs baseline (pp)       |  -0.01  -0.12  -0.55  -0.74  -0.49   0.35
+  Unemployment (optimal)       |   0.62   0.83   1.65   2.87   3.83   4.46
+     -> vs baseline (pp)       |   0.00   0.01   0.10   0.22   0.20  -0.20
+  Wage growth (optimal)        |   4.10   6.14   7.56   5.48   2.90   0.25
+  10y yield  (optimal)         |   6.13   6.21   6.19   6.13   6.15   6.41
 
 ===== (2) LOSS DECOMPOSITION (discounted, over 120q) =====
   component                    |  est. rule    optimal
-  inflation-gap  (w_pi term)   |     41.134    474.757
-  activity-gap   (w_y  term)   |    101.173    243.988
-  rate-change    (w_di term)   |      0.803   1748.352
-  TOTAL LOSS                   |    143.111   2467.097
-  loss reduction from optimal control: -1623.9% (143.111 -> 2467.097).
+  inflation-gap  (w_pi term)   |     26.591     11.052
+  activity-gap   (w_y  term)   |     60.581     56.963
+  rate-change    (w_di term)   |      0.400      6.340
+  TOTAL LOSS                   |     87.572     74.354
+  loss reduction from optimal control: 15.1% (87.572 -> 74.354).
 
 ===== (3) MANDATE SENSITIVITY (annualised % cash, own-loss minimiser) =====
   mandate                        | cash T+1 cash T+4 cash T+8     peak  own loss
-  FRB/US eq-wt (w_y=1.0,w_di=1.0) |    42.54    57.46    47.64    60.97    2467.1
-  Balanced-approach (w_y=3.0)    |    45.37    55.04    40.66    61.05    2837.2
-  Inflation-focused (w_y=0.3)    |    40.27    57.67    51.47    59.76    2251.7
-  Inertial   (w_di=3.0)          |    37.44    60.14    61.40    61.93    5507.9
+  FRB/US eq-wt (w_y=1.0,w_di=1.0) |     5.56     6.98     4.51     7.02      74.4
+  Balanced-approach (w_y=3.0)    |     6.55     8.72     5.86     8.75     184.5
+  Inflation-focused (w_y=0.3)    |     5.10     5.94     3.38     6.07      33.5
+  Inertial   (w_di=3.0)          |     4.69     5.34     4.29     5.34      80.2
   (IMPACT cash T+1 is the clean monotonic read: less activity weight w_y => harder impact hike.
    Each row minimises its OWN loss, so the loss column is not comparable across rows.)
 
 ===== (4) AUDIT / VERIFICATION =====
   backward transition spectral radius max|eig(T)| = 1.0000 (stable / trend unit roots).
-  policy IRF decayed by Hopt: |AP(end,1)|=8.74e-05 |AA(end,1)|=8.19e-03 (~0 => truncation negligible).
-  forward-guidance channel active: max|upper-tri(A_act)| = 0.0822 (>0 => a FUTURE cash change moves activity today; nnz(Jp1)=3 leads).
-  multiplier algebra vs state-space cash path: max|diff| = 3.55e-14 (~0 => linear pipeline exact).
-  baseline (e=0) feasibility vs active constraint(s): INFEASIBLE -- 4/20 enforced quarters violate the floor/ELB (worst 2.78pp violation).
-  loss(optimal) <= loss(baseline) [raw]: N/A -- baseline is infeasible under these constraints, not a valid comparator.
-  loss(optimal) <= loss(nearest-feasible point to baseline (min-norm projection onto the active constraint set)): YES (2467.0974 <= 2716.1829).
-  jump-off sanity: baseline peak cash=6.6%, peak wage=11.8% -> EXTREME baseline: refresh the data vintage (build_dataset/refresh_vintage or build_from_manual) before trusting LEVELS; the OPTIMAL-vs-BASELINE deltas + loss ranking remain valid.
-  constraints (joint QP): ON (quadprog) -- u-floor@3.00%: 1/20 q binding.
+  policy IRF decayed by Hopt: |AP(end,1)|=6.66e-04 |AA(end,1)|=2.18e-02 (~0 => truncation negligible).
+  forward-guidance channel active: max|upper-tri(A_act)| = 0.0923 (>0 => a FUTURE cash change moves activity today; nnz(Jp1)=3 leads).
+  multiplier algebra vs state-space cash path: max|diff| = 1.78e-15 (~0 => linear pipeline exact).
+  loss(optimal) <= loss(baseline): YES (74.3544 <= 87.5717).
+  jump-off sanity: baseline peak cash=5.6%, peak wage=8.8% -> plausible.
+  constraints (joint QP): off (unconstrained).
 ###########################################################################

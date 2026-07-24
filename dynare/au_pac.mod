@@ -1226,6 +1226,9 @@ lambda_rw = 0.03;     // wage-norm EC: rw_gap(-1) dampens pi_w (dis-inflationary
 // (-1.89 vs -1.62; misses 5% by 0.06) -- the borderline plain-ADF was a POWER issue, not a masked break
 // (Perron-A break-ADF at 2005Q1 FAILS, dummy -0.0035 ~ nil). Pre-registered rule: 10% pass -> half the
 // 1993+ point estimate = 0.111/2 = 0.055. Full promotion to 0.111 still awaits a 5% pass.
+// RE-TESTED on the 2026Q1 ABS vintage (2026-07-24 refresh, n=267): DF-GLS 1993+ = -1.91 (was -1.89) --
+// closer but STILL SHORT of the 5% -1.95; verdict PROMOTE_HALF unchanged, stays 0.055 per the rule.
+// Next re-test at the next ABS vintage; if 5% ever passes, the E4 companion-state promotion below is REQUIRED.
 // One EC suffices to anchor the single I(1) labour-share wedge; the symmetric pQ-side ULC-level leg is DEFERRED
 // (would touch the central VA-price PAC/companion for the same wedge -- see the comparison doc P1).
 // pQ-side DATA VERDICT (2026-07-04 close-out, estimate_pq_ulc_ec): the price side does NOT error-correct
