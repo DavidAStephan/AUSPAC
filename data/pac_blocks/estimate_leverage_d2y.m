@@ -14,7 +14,7 @@ ok=~isnan(d2y); d2y=d2y(ok); yq=yq(ok);
 yr=floor((yq-1)/4); qq=yq-yr*4; dt=dateshift(datetime(yr,qq*3,1),'end','month');  % period-end quarter dates (matches raw RBA E2 dating)
 fprintf('debt-to-income: %d obs, %s .. %s\n', numel(d2y), string(dt(1)), string(dt(end)));
 % --- house prices (ph_long) ---
-PH = readtable(fullfile(root,'data','house_price_history_long.csv'));
+PH = readtable(fullfile(root,'data','house_price_history_long.csv'), 'CommentStyle', '#');
 phd = datetime(PH{:,1}); ph = PH.ph_long;
 % align ph to the d2y quarters
 qkey=@(x) year(x)*4+ceil(month(x)/3);

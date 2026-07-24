@@ -58,10 +58,10 @@ end
 pi_au_raw = E.pi_au(:) + pibar;        % undo gap-form for CPI
 pi_c = pi_au_raw;
 
-prod_lvl = S.q_total_lvl ./ S.n_total_lvl;
+prod_lvl = S.q_total_lvl - S.n_total_lvl;   % both are LOG levels (prepare_supply_data: log(q_total_vol)); log-productivity = difference, NOT ratio
 sdates = datetime(1990,1,1) + calquarters(0:numel(prod_lvl)-1);
 sk = qkey(sdates);
-dln_prod_arr = [NaN; diff(log(prod_lvl))*100];
+dln_prod_arr = [NaN; diff(prod_lvl)*100];   % dlog productivity %/q (pre-2026-07-24 bug: diff(log(logQ/logN)))
 dln_prod = NaN(T,1);
 for t=1:T
     ix = find(sk==ek(t),1);

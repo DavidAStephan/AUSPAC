@@ -34,10 +34,10 @@ end
 pi_c = E.pi_au(:) + pibar;
 ygap_full = E.yhat_au(:);   % output gap aligned to estimation sample
 
-% productivity growth (same as estimate_wage_phillips.m)
-prod_lvl = S.q_total_lvl ./ S.n_total_lvl;
+% productivity growth (same as estimate_wage_phillips.m; _lvl fields are LOG levels)
+prod_lvl = S.q_total_lvl - S.n_total_lvl;
 if isfield(S,'dates'), sk=qkey(S.dates); else, sk=qkey(datetime(1990,1,1)+calquarters(0:numel(prod_lvl)-1)); end
-dln_prod_arr=[NaN;diff(log(prod_lvl))*100]; dln_prod=NaN(T,1);
+dln_prod_arr=[NaN;diff(prod_lvl)*100]; dln_prod=NaN(T,1);   % (pre-2026-07-24 bug: diff(log(logQ/logN)))
 for t=1:T, ix=find(sk==ek(t),1); if ~isempty(ix), dln_prod(t)=dln_prod_arr(ix); end; end
 
 lag1=@(x)[NaN;x(1:end-1)];

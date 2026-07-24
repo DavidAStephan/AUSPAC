@@ -25,7 +25,7 @@ M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
 S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
 L = load(fullfile(projectdir, 'data', 'l2_data_layer_v2.mat'));
 
-% Build series aligned to estimation_data sample (122 obs, 1993Q2..2023Q3)
+% Build series aligned to estimation_data sample (vintage-dependent; 126 obs 1993Q3..2023Q3 on the Jul-10 chain)
 T = numel(E.pi_w);
 qkey = @(d) year(d)*10 + ceil(month(d)/3);
 est_start = M.meta.sample_start;
@@ -54,11 +54,11 @@ for t=1:T
     if ~isempty(ix), u_hat(t) = L.u_hat(ix); end
 end
 
-% dln_prod from supply (q_total / n_total)
-prod_lvl = S.q_total_lvl ./ S.n_total_lvl;
+% dln_prod from supply (log q_total - log n_total; the _lvl fields are LOG levels)
+prod_lvl = S.q_total_lvl - S.n_total_lvl;
 if isfield(S,'dates'), sk = qkey(S.dates);
 else, sdates = datetime(1990,1,1) + calquarters(0:numel(prod_lvl)-1); sk = qkey(sdates); end
-dln_prod_arr = [NaN; diff(log(prod_lvl))*100];
+dln_prod_arr = [NaN; diff(prod_lvl)*100];   % (pre-2026-07-24 bug: diff(log(logQ/logN)))
 dln_prod = NaN(T,1);
 for t=1:T
     ix = find(sk==ek(t),1);
