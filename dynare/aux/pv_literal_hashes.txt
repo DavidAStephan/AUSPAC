@@ -1,0 +1,42 @@
+# pv_literal_hashes.txt — pinned SHA-256 checksums for the five VAR-PV companion literal
+# expressions in dynare/au_pac.mod.
+#
+# WHAT IS HASHED: the RHS of each  pv_NAME = <RHS>;  line that carries the tag
+#   "// belief-companion VAR-PV literal"
+# specifically: everything between the first '=' and the ';' (stripped of leading/trailing
+# whitespace, UTF-8 encoded).  The tag comment after ';' is NOT part of the hash, so purely
+# documentary edits to the trailing comment do not trigger a false-positive.
+#
+# HOW TO REGENERATE:
+#   Run dynare/aux/build_pv_var.m (requires MATLAB + Dynare), which rewrites
+#   dynare/aux/pv_var_hvectors.txt.  Then run:
+#
+#     dynare/aux/check_pv_literals.sh --repin
+#
+#   to re-hash the fresh pv_var_hvectors.txt expressions and update this file.
+#
+# GUARD:
+#   dynare/aux/check_pv_literals.sh   (fast, no MATLAB)
+#   Integrated as Leg C in dynare/aux/check_tier3_sync.sh and as Check D in
+#   .githooks/pre-commit (always-on, no MATLAB required).
+#
+# IF THE GUARD FAILS:
+#   The literal pasted into au_pac.mod no longer matches the pinned hash. This means
+#   EITHER:
+#     (a) a digit was accidentally edited in au_pac.mod without regenerating via
+#         build_pv_var.m -- fix by restoring from pv_var_hvectors.txt and re-running
+#         patch_pv.m (the kappa_c_gn-incident pattern), OR
+#     (b) a legitimate regen was done (VAR re-estimated, companion updated) but the
+#         hashes were not updated -- fix by running:
+#           dynare/aux/check_pv_literals.sh --repin
+#         after verifying the regenerated pv_var_hvectors.txt is correct.
+#
+# Minted: 2026-07-23 (A5-pv-literal-guard workflow item)
+# Source: au_pac.mod committed at 9a295db (clean working tree)
+#
+# FORMAT: <pv_name> <SHA-256-of-RHS>
+pv_u_gap     2fd98b7bbf50036905c754752f2f298c50b7f7d968216d8f446e5b5c8bfa1193
+pv_yh        54473f14440fcefad8cebbee9f0b708e439393e319a5ba3feff9aacfcdaece1b
+pv_r_lh_gap  5c013df33e7a816f15f868082f340ea0817bef1115bd5207169ce8cb34f46b6c
+pv_i         b739e4e3ddc210510215939f965c4dba223da4d12e371f32ca09f1ee525ea306
+pv_i_uip     2d7063982eae7eef4ec598293067d8d526337335e53d248da6c8cd6e0d6ee0b8

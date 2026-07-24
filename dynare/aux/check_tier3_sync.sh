@@ -187,6 +187,33 @@ echo "  Leg B elapsed: $RUNTIME_KAPPA"
 # kappa_c_gn_regen.txt restored by the EXIT trap (always)
 
 # ============================================================
+# LEG C: PV-literal checksum guard (A5-pv-literal-guard, 2026-07-23)
+# ============================================================
+# Fast, MATLAB-free: extracts each of the five VAR-PV companion literal expressions
+# by equation name+tag (NOT line number), hashes the RHS, compares against pinned
+# hashes in pv_literal_hashes.txt. Detects stale pastes immediately, before
+# Dynare compile reveals them downstream. Runs < 1 second.
+echo ""
+echo "---- Leg C: PV-literal checksum guard (check_pv_literals.sh) ----"
+t0=$(date +%s)
+PV_GUARD="$AUXDIR/check_pv_literals.sh"
+if [ ! -x "$PV_GUARD" ]; then
+    log_fail "Leg C ABORTED: $PV_GUARD not found or not executable"
+else
+    # Use || true so set -e doesn't kill the script; we capture exit code explicitly
+    pv_guard_out="$("$PV_GUARD" 2>&1)" && pv_ec=0 || pv_ec=$?
+    echo "$pv_guard_out" | sed 's/^/  /'
+    if [ "$pv_ec" -eq 0 ]; then
+        log_ok "PV-literal Leg C PASS: all 5 literal expressions match pinned hashes"
+    else
+        log_fail "PV-literal Leg C FAIL: one or more PV literals do not match pinned hashes"
+        log_fail "  Fix: see messages above; then run check_pv_literals.sh --repin to update pins"
+    fi
+fi
+RUNTIME_PV="$(elapsed $t0)s"
+echo "  Leg C elapsed: $RUNTIME_PV"
+
+# ============================================================
 # Write report
 # ============================================================
 N_OK="${#OK_LINES[@]}"
@@ -197,8 +224,9 @@ STATUS="PASS"
 {
 printf 'TIER-3 BELIEF-SYNC GATE — %s\n' "$STATUS"
 printf 'Run: %s\n' "$(ts)"
-printf 'Leg A (h_pac) elapsed:     %s\n' "$RUNTIME_HPAC"
-printf 'Leg B (kappa_c_gn) elapsed:%s\n' "$RUNTIME_KAPPA"
+printf 'Leg A (h_pac) elapsed:        %s\n' "$RUNTIME_HPAC"
+printf 'Leg B (kappa_c_gn) elapsed:   %s\n' "$RUNTIME_KAPPA"
+printf 'Leg C (pv-literal hash) elapsed: %s\n' "${RUNTIME_PV:-n/a}"
 printf '\n== OK (%d) ==\n' "$N_OK"
 [ "${#OK_LINES[@]}" -gt 0 ] && for l in "${OK_LINES[@]}"; do printf '  + %s\n' "$l"; done
 printf '\n== FAIL (%d) ==\n' "$N_FAIL"
@@ -210,6 +238,8 @@ printf '  h_pac_ib_nm_* are DEAD belief-vintage records (T3 banner at au_pac.mod
 printf '  a non-empty diff for those parameters is expected and is NOT a bug.\n'
 printf '  kappa_c_gn desync: the decision to re-pin belongs to the orchestrator.\n'
 printf '  au_pac.mod and kappa_c_gn_regen.txt were restored to committed bytes.\n'
+printf '  Leg C (pv-literal): on FAIL, run check_pv_literals.sh --repin after legitimate regen,\n'
+printf '  or restore au_pac.mod from pv_var_hvectors.txt if the edit was accidental.\n'
 } > "$REPORT"
 
 echo ""

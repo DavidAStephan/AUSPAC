@@ -16,6 +16,11 @@ Blocks on:
   B. kappa_c_gn in au_pac.mod != kappa_c_gn_regen in dynare/aux/kappa_c_gn_regen.txt
   C. a kappa_c_gn mint-input (b0_c/rho_c_aux/b1_c/beta_pac) in au_pac.mod != the value
      recorded in kappa_c_gn_regen.txt  (=> kappa_c_gn is stale, re-run regen_kappa_c_gn)
+  D. any of the five VAR-PV companion literal expressions (pv_u_gap, pv_yh, pv_r_lh_gap,
+     pv_i, pv_i_uip) in au_pac.mod does not match its pinned SHA-256 in
+     dynare/aux/pv_literal_hashes.txt. Extracted by equation NAME+TAG (not line number);
+     fast, MATLAB-free; catches the stale-paste class (the kappa_c_gn-incident pattern)
+     before it reaches a Dynare compile. (A5-pv-literal-guard, 2026-07-23)
 
 Reminds (and, with AUSPAC_FULL_SYNC=1 + matlab on PATH, runs+blocks on) the slow Tier-2/3
 h_pac regen when dynare/aux/aux_*.mod or build_pv_var.m are staged.
@@ -153,6 +158,37 @@ def main():
     else:
         warnings.append("kappa_c_gn_regen.txt not found; skipped Checks B/C")
 
+    # ---- Check D: PV-literal checksum guard (A5-pv-literal-guard, 2026-07-23) ----
+    # Fast, MATLAB-free: hashes the RHS of each VAR-PV companion literal in au_pac.mod
+    # and compares against pinned checksums in pv_literal_hashes.txt.
+    # Runs whenever au_pac.mod is staged. Catches stale pastes (the kappa_c_gn-incident
+    # class) before they reach a Dynare compile.
+    if touch_literals:
+        pv_guard = os.path.join(REPO, "dynare", "aux", "check_pv_literals.sh")
+        hashfile = os.path.join(REPO, "dynare", "aux", "pv_literal_hashes.txt")
+        if not os.path.isfile(pv_guard):
+            warnings.append(f"check_pv_literals.sh not found at {pv_guard}; skipped Check D")
+        elif not os.path.isfile(hashfile):
+            warnings.append(f"pv_literal_hashes.txt not found at {hashfile}; "
+                            f"run check_pv_literals.sh --repin to create it; skipped Check D")
+        else:
+            result = subprocess.run(
+                [pv_guard, "--check-file", AU],
+                capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                failures.append(
+                    "PV-literal STALE: one or more VAR-PV companion literals in au_pac.mod "
+                    "do not match their pinned checksums.\n"
+                    + result.stdout.rstrip()
+                    + "\n  Fix:\n"
+                    "    (a) Accidental digit edit in au_pac.mod: restore from "
+                    "dynare/aux/pv_var_hvectors.txt, then\n"
+                    "          matlab -sd dynare/aux -batch \"patch_pv\"\n"
+                    "    (b) Legitimate regen (new VAR vintage): build_pv_var -> patch_pv -> "
+                    "check_pv_literals.sh --repin"
+                )
+
     for w in warnings:
         print(f"{YEL}[belief-sync] WARN: {w}{RST}")
 
@@ -164,6 +200,7 @@ def main():
         print(f"    matlab -sd dynare/aux -batch \"regen_kappa_c_gn\"        # kappa_c_gn")
         print(f"    matlab -sd dynare/aux -batch \"regen_hpac\"              # h_pac vectors")
         print(f"    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"   # splice into au_pac.mod")
+        print(f"    dynare/aux/check_pv_literals.sh --repin                 # PV-literal hashes (Check D)")
         print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
         return 1
 
