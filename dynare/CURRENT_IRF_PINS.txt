@@ -1,43 +1,43 @@
-CURRENT IRF PINS (2026-07-24) -- PROMOTION RE-PIN (fix-fleet cycle): lambda_w 0.356->0.4979 (dln_prod
-bug fix, A3), b0_m_ne/b1_m_ne 0.0618/0.2320->0.0480/0.0804 (corrected imports series, A1), b0_ih/b1_ih
-0.2974/0.0609->0.5397/0.2910 (extended sample, B12), rho_pop 0.95->0.5579 (B10). Gates re-run this
-vintage: VAR PASS (max|eig|=1.000000, SS 4.44e-16), HYBRID PASS (max|eig|=1.087540 <= band 1.088043),
-PV-literal guard 5/5. Previous vintage (2026-07-09 pins + 2026-07-24 A8 additions) in git history.
+CURRENT IRF PINS (2026-07-24b) -- HOUSEHOLD-INCOME PROMOTION RE-PIN on top of the 2026-07-24 fix-fleet
+vintage: rho_wtH 0.50->0.766 (B9, t_NW=14) + alpha_wtH_u 0.30->0 (wrong-signed calibration zeroed).
+Deeper real troughs vs 2026-07-24a (VAR -0.333->-0.369): the old calibration carried two artificial
+stabilisers (short income-gap memory; +u RAISING HtM income). Nominal Q4 peaks UNCHANGED to 4dp
+(belief-insulated wage/price block does not see the HtM channel). Gates re-run this vintage: VAR PASS
+(max|eig|=1.000000), HYBRID PASS (max|eig|=1.087599 <= band 1.088043). Prior vintages in git history.
 convention: 100bp eps_i = 0.25/sigma ; eps_pcom=10% ; eps_q_us=1pp (=0.01) ; horizons in quarters.
 
 == REGIME=0 (production VAR) ==
-100bp eps_i: yhat_au peak -0.333% @Q7
-100bp eps_i: ln_Q  peak -0.358% @Q7
-100bp eps_i: i_10y peak +0.019 @Q2 ; i_10y @Q15 -0.014 ; @Q40 -0.002
+100bp eps_i: yhat_au peak -0.369% @Q8
+100bp eps_i: ln_Q  peak -0.407% @Q9
+100bp eps_i: i_10y peak +0.019 @Q2 ; i_10y @Q15 -0.017 ; @Q40 -0.003
 100bp eps_i: d2y_gap peak -0.182% @Q9
-100bp eps_i: pi_au  peak -0.0640 %/q @Q4   [nominal pins re-derived post-promotion, derive_nominal_pins.m]
-100bp eps_i: pi_w   peak -0.1275 %/q @Q5   [peak shifted Q4->Q5 under lambda_w=0.4979; @Q4 -0.1251]
+100bp eps_i: pi_au  peak -0.0640 %/q @Q4   [derive_nominal_pins.m, this vintage]
+100bp eps_i: pi_w   peak -0.1275 %/q @Q5   [@Q4 -0.1251]
 100bp eps_i: piQ    peak -0.0875 %/q @Q4
 100bp eps_i: pi_c   peak -0.0815 %/q @Q4
-10% eps_pcom: yhat_au peak +0.175% @Q37 ; EARLY dip -0.082% @Q9
-10% eps_pcom: ln_Q peak +0.514% @Q43
-10% eps_pcom: prop_H_real_gap  peak +0.409% @Q5
-10% eps_pcom: ph_gap           peak -0.253% @Q10
-10% eps_pcom: wealth_gap       peak -0.271% @Q76
+10% eps_pcom: yhat_au peak +0.246% @Q39 ; EARLY dip -0.083% @Q10
+10% eps_pcom: ln_Q peak +0.599% @Q43
+10% eps_pcom: prop_H_real_gap  peak +0.410% @Q5
+10% eps_pcom: ph_gap           peak -0.254% @Q10
+10% eps_pcom: wealth_gap       peak -0.321% @Q74
 10% eps_pcom: s_gap            peak -4.211% @Q13
 10% eps_pcom: pi_au            peak +0.112 %/q @Q1
-1pp eps_q_us: ln_Q peak +0.071% @Q46
-1pp eps_q_us: yhat_au peak +0.042% @Q4
+1pp eps_q_us: ln_Q peak +0.079% @Q46
+1pp eps_q_us: yhat_au peak +0.043% @Q4
 
-== supply-side multipliers (REGIME=0, permanent shocks) ==   [re-derived 2026-07-24 under rho_pop=0.5579; derive_supply_pins.m]
-+1% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = 0.004421): ln_Q @Q40 +0.735% ; @Q200 +0.990% ; LR ratio->1.000
-  (transit FASTER than the rho_pop=0.95 vintage @Q40 +0.570 -- lower persistence front-loads the level effect)
-+1% trend hours (eps_hstar 0.01, rho_hstar:=1 permanent-step override): ln_Q @Q40 +0.789% ; @Q200 +0.992% ; LR ratio->1.000
+== supply-side multipliers (REGIME=0, permanent shocks) ==   [derive_supply_pins.m, this vintage]
++1% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = 0.004421): ln_Q @Q40 +0.713% ; @Q200 +0.990% ; LR ratio->1.000
++1% trend hours (eps_hstar 0.01, rho_hstar:=1 permanent-step override): ln_Q @Q40 +0.799% ; @Q200 +0.992% ; LR ratio->1.000
 100bp eps_i: year-ended CPI -0.143 pp @Q4 (first-year) ; rolling year-ended trough -0.215 pp @Q6
-  (was ~-0.11 @Q4 under lambda_w=0.356; both inside the RBA -0.10..-0.25 comparator band)
+  (inside the RBA -0.10..-0.25 comparator band)
 
 == HYBRID (REGIME=2) monetary ==   (label fix 2026-07-12 retained: pre-fix repin_irf swapped the two
 forward labels; regime identity anchored by n_exp=3 in check_bk_report_regime2.txt)
-100bp eps_i: ln_Q deep trough -0.4492% @Q19 ; yhat_au trough -0.3803% @Q6
+100bp eps_i: ln_Q deep trough -0.5579% @Q17 ; yhat_au trough -0.4149% @Q8
 
 == full-MCE (REGIME=1) monetary ==   (n_exp=11 signature, check_bk_report_regime1.txt)
-100bp eps_i: ln_Q deep trough -0.4246% @Q7 ; yhat_au trough -0.3743% @Q6
+100bp eps_i: ln_Q deep trough -0.4934% @Q10 ; yhat_au trough -0.4104% @Q7
 
-== regime ordering (2026-07-24 vintage) ==
-VAR -0.333 < MCE -0.3743 < HYBRID -0.3803 (yhat_au troughs) -- ordering PRESERVED through the
-promotion cycle (and robust to alpha_s_uip x{1,2,4} per fix-fleet C17).
+== regime ordering (2026-07-24b vintage) ==
+VAR -0.369 < MCE -0.4104 < HYBRID -0.4149 (yhat_au troughs) -- ordering PRESERVED through both
+promotion cycles (and robust to alpha_s_uip x{1,2,4} per fix-fleet C17).

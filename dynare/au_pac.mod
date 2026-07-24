@@ -1241,7 +1241,8 @@ rho_food  = 0.40;     // food CPI own-lag (inertia)
 prod_pub  = 0.0;      // public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load lagged yhat_au
 b_HtM_tr  = 0.05;     // extra MPC on the transfer-income gap (transfers higher MPC than the average)
-rho_tr    = 0.50;     // transfer real-income gap persistence
+rho_tr    = 0.50;     // transfer real-income gap persistence (B9 2026-07-24: est 0.21 t_NW=1.88 BORDERLINE
+                      // -- kept calibrated per pre-registered convention; revisit on next ABS vintage)
 alpha_tr_u   = 0.30;  // countercyclical transfers (u_gap up -> transfer income up)
 alpha_tr_tau = -0.40; // higher PAYG tax lowers net transfer income
 alpha_s_rlong = 0.02; // real LONG-rate UIP leg on s_gap (small; lagged, gap-form, SS-neutral)
@@ -4145,10 +4146,17 @@ rho_BLR           = 0.90;
 rho_MAPI          = 0.85;
 rho_MAPU          = 0.80;
 // Wage+transfer income channel for rule-of-thumb consumers.
-rho_wtH           = 0.50;
-alpha_wtH_y       = 0.50;
-alpha_wtH_u       = 0.30;
-alpha_wtH_tau     = -0.40;
+// B9 estimation 2026-07-24 (estimate_household_income_block.m, ABS 5206): rho promoted; the
+// three cyclical loadings adjudicated individually -- see each line.
+rho_wtH           = 0.766;   // PROMOTED (B9): t_NW=+13.98, stable across 3 specs; was 0.50 calibrated.
+alpha_wtH_y       = 0.50;    // KEPT CALIBRATED (B9): estimate sign-flips across specs (t_NW=-1.77 spec B,
+                             // +insig spec A) -- identify the trigger before promoting.
+alpha_wtH_u       = 0.0;     // ZEROED 2026-07-24 (B9): the calibrated +0.30 was economically wrong-signed
+                             // for LABOUR income (higher u -> income BELOW trend; countercyclicality belongs
+                             // to the TRANSFER leg alpha_tr_u); estimate individually insignificant at NW
+                             // in the presence of yhat -- no promotable value, so the channel is zeroed
+                             // rather than kept wrong-signed. Cycle enters via alpha_wtH_y.
+alpha_wtH_tau     = -0.40;   // KEPT CALIBRATED (B9): insignificant throughout; proxy quality uncertain.
 // property-income gap (dividends + imputed rent + net interest received).
 rho_prop          = 0.644;   // property-income gap persistence
 alpha_prop_y      = 0.377;   // procyclical (dividends/rent up in booms)
