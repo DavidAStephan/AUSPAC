@@ -1,5 +1,5 @@
 ################## AU-PAC OPTIMAL-CONTROL POLICY ANALYSIS ##################
-jump-off = latest common quarter (T=131 obs); add-factor decay=0.50.
+jump-off = latest common quarter (T=132 obs); add-factor decay=0.50.
 expectations REGIME=2  HYBRID (financial fwd, real VAR) ; policy engine: stacked anticipated-shock (COMMITMENT).
 loss = sum beta^t [ w_pi*pigap^2 + w_y*actgap^2 + w_di*dCash^2 + w_i*igap^2 ]  (annualised pp).
 mandate: w_pi=1.00  w_y=1.00 (u_gap)  w_di=1.00  w_i=0.00 ; beta=0.990 ; target=2.50% ; Hopt=120q.
@@ -8,35 +8,35 @@ anchors (ann): GDP 3.0%, inflation target 2.50%, neutral cash 4.20%, NAIRU 4.5%.
 
 ===== (1) OPTIMAL CASH-RATE PATH vs ESTIMATED-RULE BASELINE (annualised %) =====
   horizon ->                   |    T+1    T+2    T+4    T+6    T+8   T+12
-  Cash rate  (optimal)         |   5.56   6.56   6.98   5.94   4.51   2.80
-  Cash rate  (est. rule)       |   4.04   4.21   4.80   5.30   5.53   5.39
-    -> policy gap (pp)         |   1.52   2.34   2.18   0.63  -1.02  -2.59
+  Cash rate  (optimal)         |   4.63   5.05   5.38   5.11   4.70   4.46
+  Cash rate  (est. rule)       |   4.22   4.37   4.60   4.72   4.75   4.73
+    -> policy gap (pp)         |   0.41   0.68   0.77   0.39  -0.05  -0.26
   ----
-  GDP growth (optimal)         |   2.56   0.25   2.58   3.33   3.60   3.95
-     -> vs baseline (pp)       |  -0.03  -0.45  -0.92  -0.23   0.61   0.71
-  CPI infl.  (optimal)         |   1.70   2.37   3.44   2.61   1.59   1.48
-     -> vs baseline (pp)       |   0.05  -0.18  -0.40  -0.21   0.23   0.60
-  Output gap (optimal)         |  -0.22  -0.85  -1.18  -0.92  -0.50   0.60
-     -> vs baseline (pp)       |  -0.01  -0.12  -0.55  -0.74  -0.49   0.35
-  Unemployment (optimal)       |   0.62   0.83   1.65   2.87   3.83   4.46
-     -> vs baseline (pp)       |   0.00   0.01   0.10   0.22   0.20  -0.20
-  Wage growth (optimal)        |   4.10   6.14   7.56   5.48   2.90   0.25
-  10y yield  (optimal)         |   6.13   6.21   6.19   6.13   6.15   6.41
+  GDP growth (optimal)         |   5.42   5.86   3.64   2.62   2.47   2.76
+     -> vs baseline (pp)       |  -0.02  -0.17  -0.57  -0.37  -0.06  -0.03
+  CPI infl.  (optimal)         |   4.23   2.45   3.00   2.84   2.34   2.31
+     -> vs baseline (pp)       |  -0.01  -0.28  -0.17  -0.12  -0.00   0.11
+  Output gap (optimal)         |   0.23   0.86   1.22   0.89   0.48   0.03
+     -> vs baseline (pp)       |  -0.00  -0.05  -0.29  -0.48  -0.49  -0.34
+  Unemployment (optimal)       |   2.14   2.66   3.66   4.16   4.35   4.37
+     -> vs baseline (pp)       |   0.00   0.00   0.04   0.11   0.13   0.04
+  Wage growth (optimal)        |   0.80   1.95   3.54   3.05   2.17   1.61
+  10y yield  (optimal)         |   6.88   6.87   6.96   7.06   7.12   7.22
 
 ===== (2) LOSS DECOMPOSITION (discounted, over 120q) =====
   component                    |  est. rule    optimal
-  inflation-gap  (w_pi term)   |     26.591     11.052
-  activity-gap   (w_y  term)   |     60.581     56.963
-  rate-change    (w_di term)   |      0.400      6.340
-  TOTAL LOSS                   |     87.572     74.354
-  loss reduction from optimal control: 15.1% (87.572 -> 74.354).
+  inflation-gap  (w_pi term)   |      9.145      6.536
+  activity-gap   (w_y  term)   |     12.971     12.254
+  rate-change    (w_di term)   |      0.070      0.982
+  TOTAL LOSS                   |     22.186     19.772
+  loss reduction from optimal control: 10.9% (22.186 -> 19.772).
 
 ===== (3) MANDATE SENSITIVITY (annualised % cash, own-loss minimiser) =====
   mandate                        | cash T+1 cash T+4 cash T+8     peak  own loss
-  FRB/US eq-wt (w_y=1.0,w_di=1.0) |     5.56     6.98     4.51     7.02      74.4
-  Balanced-approach (w_y=3.0)    |     6.55     8.72     5.86     8.75     184.5
-  Inflation-focused (w_y=0.3)    |     5.10     5.94     3.38     6.07      33.5
-  Inertial   (w_di=3.0)          |     4.69     5.34     4.29     5.34      80.2
+  FRB/US eq-wt (w_y=1.0,w_di=1.0) |     4.63     5.38     4.70     5.38      19.8
+  Balanced-approach (w_y=3.0)    |     4.92     5.91     5.31     5.91      43.5
+  Inflation-focused (w_y=0.3)    |     4.48     5.03     4.23     5.03      11.0
+  Inertial   (w_di=3.0)          |     4.37     4.76     4.59     4.76      20.8
   (IMPACT cash T+1 is the clean monotonic read: less activity weight w_y => harder impact hike.
    Each row minimises its OWN loss, so the loss column is not comparable across rows.)
 
@@ -45,7 +45,7 @@ anchors (ann): GDP 3.0%, inflation target 2.50%, neutral cash 4.20%, NAIRU 4.5%.
   policy IRF decayed by Hopt: |AP(end,1)|=6.66e-04 |AA(end,1)|=2.18e-02 (~0 => truncation negligible).
   forward-guidance channel active: max|upper-tri(A_act)| = 0.0923 (>0 => a FUTURE cash change moves activity today; nnz(Jp1)=3 leads).
   multiplier algebra vs state-space cash path: max|diff| = 1.78e-15 (~0 => linear pipeline exact).
-  loss(optimal) <= loss(baseline): YES (74.3544 <= 87.5717).
-  jump-off sanity: baseline peak cash=5.6%, peak wage=8.8% -> plausible.
+  loss(optimal) <= loss(baseline): YES (19.7720 <= 22.1862).
+  jump-off sanity: baseline peak cash=4.8%, peak wage=3.9% -> plausible.
   constraints (joint QP): off (unconstrained).
 ###########################################################################

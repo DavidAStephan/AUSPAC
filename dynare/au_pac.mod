@@ -1574,7 +1574,10 @@ theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed (starts at 
 dep_m       = 0.0;      // resource-depletion scenario wedge on mining capacity growth (default 0)
 chi_cit_gdp = 0.011;    // company-tax resource windfall, pp-of-GDP per pp commodity gap
 chi_roy_gdp = 0.009;    // royalty windfall, pp-of-GDP per pp commodity gap (lagged 1q)
-phi_fo      = 0.70;     // foreign-ownership share of mining equity
+phi_fo      = 0.70;     // foreign-ownership share of mining equity. DATA-ANCHORED 2026-07-24: ABS 5302 Table 20
+                        // mining foreign liabilities (A3539070F, $736bn Jun-2025) vs 5204 mining net capital stock
+                        // -> implied ~0.71 (range 0.58-0.81); see research/PHIFO_ANCHOR_2026-07-24.md. (Earlier
+                        // "5352 ballpark" attribution was wrong -- 5352 has no industry split.) C19: IRFs robust 0.6-0.8.
 rho_wnmk    = 0.1957;   // public-wage follower smoothing
 rho_wm      = 0.7056;   // mining-wage persistence
 theta_wm    = 0.0013;   // mining build-phase wage premium (tracks construction, not output)

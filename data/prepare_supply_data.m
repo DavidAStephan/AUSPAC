@@ -172,29 +172,48 @@ fprintf('  WPI (SA):                %d valid obs (col %d: %s)\n', sum(~isnan(wpi
 
 %% 5. ABS 6302: AWE
 % Col 9 = "Earnings; Persons; Total earnings".
-% >>> SA-CONSISTENCY EXCEPTION (2026-07-10): AWE is the ONLY ABS flow series in
-% the pipeline still read as Trend rather than Seasonally Adjusted. Unlike the
-% Govt-FCE / CIT / household-income legs (all switched to SA on 2026-07-10), the
-% SA variant is NOT present in the local workbook -> the fix is BLOCKED on a
-% re-download (abs_6302_awe.xlsx Data1 sheet, not the Trend-only sheet). Contained
-% impact: AWE only NaN-fills pre-1997 wage levels; CES uses SA WPI as primary.
-% Audit 2026-05-11: the downloaded abs_6302_awe.xlsx contains ONLY Trend
-% variants (all 9 series cols flagged Trend in the Series Type metadata).
-% This is a download-time selection issue (download_supply_data.m fetched
-% the Trend-only sheet, not the full Original/Trend/SA workbook). The AWE
-% series is used only at half-yearly + semi-annual frequencies in the
-% supply-side calibration, so the Trend smoothing has less impact than for
-% the GVA / hours / WPI series, but it is still flagged here as a known
-% gap. To resolve, re-download abs_6302_awe.xlsx from the ABS 6302 Data1
-% sheet (not Trend-only) and update read_abs to pick the SA col explicitly.
-fprintf('\nReading abs_6302_awe.xlsx ... ');
+% >>> AWE ORIGINAL EXTENSION (2026-07-24): abs_6302_awe_original.xlsx (Table 3,
+% series A85002157R, Original series) is now read as primary. It starts 1994-11
+% (biannual) vs the Trend-only file starting 2012-05. Using Original as primary
+% fills 6 additional quarterly slots in awe_lvl that are used as WPI fallback in
+% log_W_fill (prepare_l2_data.m line 89): 1994Q4, 1995Q2, 1995Q4, 1996Q2, 1996Q4,
+% 1997Q2. The Original and Trend series agree within 0.2% in their 2012+ overlap
+% except 2020Q2 (+2.9%, Trend suppressed the COVID AWE spike). The Trend file is
+% retained as a secondary fill source for any quarters not covered by Original.
+% Downstream: wage-Phillips (AENA-based) is unaffected; only CES splice pre-sample
+% (1990Q1-1997Q2) acquires 6 non-NaN quarterly observations.
+% >>> SA-CONSISTENCY NOTE: Original replaces Trend; a proper SA variant would
+% require yet another ABS re-download. Original is preferred over Trend because
+% it extends further back and is not smoothed across the COVID wage spike.
+fprintf('\nReading abs_6302_awe_original.xlsx (Primary: Original A85002157R) ... ');
+orig_awe_path = fullfile(datadir, 'abs_6302_awe_original.xlsx');
+if isfile(orig_awe_path)
+    [d_orig, v_orig, h_orig] = read_abs(orig_awe_path);
+    fprintf('%d obs, %d series\n', length(d_orig), size(v_orig, 2));
+    idx_awe_orig = find(contains(h_orig, 'Earnings; Persons; Total earnings'), 1);
+    if isempty(idx_awe_orig), idx_awe_orig = 9; end
+    awe_orig = align_to_q(d_orig, v_orig(:, idx_awe_orig), dates_q);
+    fprintf('  AWE Persons Total (ORIGINAL, A85002157R): %d valid obs (col %d)\n', ...
+            sum(~isnan(awe_orig)), idx_awe_orig);
+else
+    warning('abs_6302_awe_original.xlsx not found — falling back to Trend only');
+    awe_orig = nan(length(dates_q), 1);
+end
+
+fprintf('Reading abs_6302_awe.xlsx (Secondary: Trend fallback) ... ');
 [d, v, h] = read_abs(fullfile(datadir, 'abs_6302_awe.xlsx'));
 fprintf('%d obs, %d series\n', length(d), size(v, 2));
 idx_awe = find(contains(h, 'Earnings; Persons; Total earnings'), 1);
 if isempty(idx_awe), idx_awe = 9; end
-awe = align_to_q(d, v(:, idx_awe), dates_q);
-fprintf('  AWE Persons Total (TREND — see comment): %d valid obs (col %d: %s)\n', ...
-        sum(~isnan(awe)), idx_awe, h{idx_awe});
+awe_trend = align_to_q(d, v(:, idx_awe), dates_q);
+fprintf('  AWE Persons Total (TREND — secondary fill): %d valid obs (col %d)\n', ...
+        sum(~isnan(awe_trend)), idx_awe);
+
+% Splice: prefer Original; fill any remaining NaN slots from Trend
+awe = awe_orig;
+still_nan = isnan(awe);
+awe(still_nan) = awe_trend(still_nan);
+fprintf('  AWE spliced (Orig primary + Trend fill): %d valid obs\n', sum(~isnan(awe)));
 
 %% 6. ABS 5204 Tab 63: Net capital stock annual
 % Col layout: chain-volumes block first (~112 cols), then current-prices block.
