@@ -483,9 +483,28 @@ to^{gap}_t = \rho_{to}\,to^{gap}_{t-1}
 \end{equation}
 %
 Transactions rise with price momentum and fall with stamp duty and the policy rate.
-The lock-in loading $a_{to,stamp} = 1.5$ is calibrated to a conservative
-Treasury-style stamp-duty transactions elasticity; the model lacks the state
-stamp-duty collections and property-transfer volumes needed to estimate it.
+The turnover persistence $\rho_{to} = 0.75$ is validated on true transfer counts:
+an AR(1) on the Hamilton$(8,4)$ gap of the log national property-transfer count
+(ABS 6432.0 Table~2, 2003:Q3--2026:Q1, $N=79$) returns $0.771$ ($t = 10.6$), so the
+imposed value is within one standard error of the count-based estimate.  The same
+count series does \emph{not} support the price-momentum loading ($a_{to,ph}$ is
+insignificant, $t \approx -0.5$), which remains calibrated.
+
+The lock-in loading $a_{to,stamp} = 1.5$ is calibrated, because identifying it
+formally requires exogenous rate variation --- a state reform-episode instrument ---
+that the model's national quarterly data cannot supply.  It is, however, conservative
+against the one verified Australian reform-episode estimate.  \citet{davidoff2013stampduty}
+report that a 10~per~cent \emph{proportional} increase in stamp duty lowers turnover by
+3~per~cent in the first year and 6~per~cent if sustained over three years, i.e.\ an
+elasticity of $-0.3$ to $-0.6$ with respect to the duty amount.  The model's long-run
+effect is $-a_{to,stamp} \times 0.01/(1-\rho_{to}) = -6.0$~per~cent per percentage point
+of duty, an elasticity of $-0.21$ to $-0.24$ at an average effective conveyance rate of
+3.5--4~per~cent.  That is \emph{below} the Davidoff--Leigh range (which converts to
+$-7.5$ to $-8.6$~per~cent per pp at one year and $-15$ to $-17$~per~cent sustained):
+roughly 70--80~per~cent of their one-year effect and 35--40~per~cent of their
+three-year effect.  Matching the sustained estimate would require $a_{to,stamp}
+\approx 3.8$--$4.3$.  The direction of any future revision is therefore up, not down,
+and the calibration understates rather than overstates the lock-in.
 Real ownership-transfer costs --- roughly 1.8 per cent of GDP, or approximately
 one-third of dwelling investment --- ride on dwelling investment via the PEER-A
 template $iotc = \xi_{iotc}\,\ln I^H$ with $\xi_{iotc} = 0.32$, calibrated to

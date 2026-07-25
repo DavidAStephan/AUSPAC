@@ -27,9 +27,9 @@ Output gap $\gap{y}^{au}$ (\%)
 Real GDP $\ln Q$ (\%)
   & -0.407 & @Q9 & -0.493 & @Q10 & -0.558 & @Q17 \\
 Unemployment gap $u^{gap}$ (pp)
-  & {+0.105} & @Q7 & {+0.052} & @Q5 & {+0.115} & @Q7 \\
+  & {+0.113} & @Q7 & {+0.058} & @Q6 & {+0.125} & @Q7 \\
 Exchange rate $s^{gap}$ (\%)
-  & -0.624 & @Q6 & -0.586 & {---} & -0.611 & {---} \\
+  & -0.674 & @Q6 & -0.594 & @Q3 & -0.609 & @Q3 \\
 \midrule
 $n_{\exp}$ (BK jumpers)
   & \multicolumn{2}{c}{0 (backward)} &
@@ -37,7 +37,7 @@ $n_{\exp}$ (BK jumpers)
     \multicolumn{2}{c}{3} \\
 $\max|\mathrm{eig}|$
   & \multicolumn{2}{c}{1.000} &
-    \multicolumn{2}{c}{2.058} &
+    \multicolumn{2}{c}{2.217} &
     \multicolumn{2}{c}{1.088} \\
 Gate
   & \multicolumn{2}{c}{\textbf{PASS}} &
@@ -48,10 +48,11 @@ Gate
 \end{center}
 \medskip
 \noindent\small\textit{Note:} Shock scale $0.25/\sigma_{\varepsilon^i} \approx 2.26$
-(100\,bp annualised).  Real GDP and output-gap troughs are read from
-\texttt{CURRENT\_IRF\_PINS.txt} (2026-07-24b vintage); eigenvalue signatures from
+(100\,bp annualised).  Every row is read from \texttt{CURRENT\_IRF\_PINS.txt}
+(2026-07-25 vintage), which now carries the unemployment-gap and exchange-rate peaks for
+all three regimes; eigenvalue signatures from
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}.
-Exchange-rate and unemployment-gap peaks are from the full regime IRF re-pin
-(paper section 17, Table~17.2); quarters not pinned in the authoritative file
-are marked `---'.  $s^{gap}$ sign convention: negative $=$ appreciation.
+$s^{gap}$ sign convention: negative $=$ appreciation.  The forward regimes appreciate
+earlier (Q3) but by less than the backward VAR at its Q6 peak, because the forward UIP
+present value prices the expected path in on impact rather than accumulating it.
 \end{table}

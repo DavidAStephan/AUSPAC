@@ -550,7 +550,7 @@ conditioned, unless stated otherwise.
 \textbf{REGIME=1 (full MCE).} All five PV objects and the PAC blocks become forward-looking
 jumpers (equations~\ref{eq:pv_i}--\ref{eq:pv_ugap} and~\ref{eq:pac_mce_m1}). Blanchard--Kahn
 conditions are satisfied with $n_{\mathrm{exp}} = 11$ forward variables and
-$\max|\mathrm{eig}| = 2.058$ (within the derived admissible bound of $\le 2.059$). Gated by
+$\max|\mathrm{eig}| = 2.217$ (within the derived admissible bound of $\le 2.221$). Gated by
 \texttt{check\_bk.m}.
 
 \textbf{REGIME=2 (HYBRID, financial-markets-only forward).} Only the three financial jumpers
@@ -573,13 +573,13 @@ Table~\ref{tab:regimes} documents the three regimes. All three gates pass under 
       & $n_{\mathrm{exp}}$ & {$\max|\mathrm{eig}|$} & Status \\
     \midrule
     VAR (R=0)      & VAR & VAR & 0 & 1.000  & production \\
-    Full MCE (R=1) & model-consistent & model-consistent & 11 & 2.058 & bounded \\
+    Full MCE (R=1) & model-consistent & model-consistent & 11 & 2.217 & bounded \\
     HYBRID (R=2)   & VAR & model-consistent & 3 & 1.0875 & bounded \\
     \bottomrule
   \end{tabular}
   \par\medskip
   \noindent\textit{Note:} Eigenvalue bounds verified by \texttt{check\_bk\_var.m} (R=0) and
-  \texttt{check\_bk.m} (R=1, R=2). The admissible bound for REGIME=1 is $\le 2.059$
+  \texttt{check\_bk.m} (R=1, R=2). The admissible bound for REGIME=1 is $\le 2.221$
   (derived; \texttt{check\_bk\_report\_regime1.txt}).
 \end{table}
 

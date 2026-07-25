@@ -1,5 +1,9 @@
 %% tab_F_growth_neutral.tex — PAC growth-neutrality accounting (Appendix F)
-%% Source: paper_sections/16-identities-neutrality.md §16.5, Table 16.2.
+%% Source: dynare/check_gn_residuals.m run against the live dynare/au_pac.mod
+%%         (regenerate with: matlab -batch "addpath('dynare'); check_gn_residuals").
+%% 2026-07-25: rebuilt on the LIVE convention. The previous numbers were carried over from
+%% paper_sections/16-identities-neutrality.md Table 16.2 on an undocumented convention that
+%% no tool in the repository reproduces for ANY row; see the note and appendix/F_solution.tex.
 %% \input from appendix/F_solution.tex
 \begin{table}[htbp]
 \caption{Growth-Neutrality of the Five PAC Blocks
@@ -9,32 +13,48 @@
 \small
 \sisetup{table-format=1.3}
 \begin{tabular}{@{}L{4.4cm}
-  S[table-format=1.3]
-  S[table-format=1.3]
-  S[table-format=1.3]
-  S[table-format=-1.3]
+  S[table-format=1.4]
+  S[table-format=-1.4]
+  S[table-format=1.4]
+  S[table-format=-1.4]
   S[table-format=1.2]@{}}
 \toprule
 \textbf{PAC block} &
-  {$b_0$ (EC)} &
+  {$b_0$ (EC speed)} &
   {$\sum\mathrm{AR}$} &
   {$\omega$ (h-vector)} &
   {GN residual} &
   {Sum} \\
 \midrule
-VA price (non-mining)   & 0.060 & 0.500 & 0.452 & -0.012 & 1.00 \\
-Consumption             & 0.060 & 0.149 & 0.678 &  0.113 & 1.00 \\
-Business inv.\ (non-mining) & 0.030 & 0.281 & 0.501 & 0.188 & 1.00 \\
-Household investment    & \multicolumn{4}{l}{\textit{(re-derivation pending under the 2026-07-24 promotion; see text)}} & 1.00 \\
-Employment (non-mining) & 0.040 & 0.470 & 0.446 &  0.044 & 1.00 \\
+VA price (non-mining)       & 0.2577 &  0.3037 & 0.3049 &  0.1337 & 1.00 \\
+Consumption                 & 0.2006 &  0.0100 & 0.1767 &  0.6127 & 1.00 \\
+Business inv.\ (non-mining) & 0.0960 &  0.4400 & 0.1690 &  0.2950 & 1.00 \\
+Household investment        & 0.5397 &  0.2910 & 0.2622 & -0.0929 & 1.00 \\
+Employment (non-mining)     & 0.5034 &  0.2544 & 1.1781 & -0.9359 & 1.00 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \medskip
 \noindent\small\textit{Note:}
-The growth-neutrality (GN) residual is computed, not freely estimated: it is the scalar that
-closes the adding-up restriction given the error-correction speed $b_0$, the lagged-difference
-AR sum $\sum\mathrm{AR}$, and the h-vector expectation weight $\omega$.  A permanent shift in
-trend growth raises the corresponding endogenous level one-for-one with no residual drift.
-Source: \texttt{paper\_sections/16-identities-neutrality.md}, Table~16.2.
+All five rows are regenerated from the live \texttt{dynare/au\_pac.mod} parameter vector by
+\texttt{dynare/check\_gn\_residuals.m}, and the identity holds to machine precision
+($<10^{-14}$) in every row.  $b_0$ is the estimated error-correction speed;
+$\sum\mathrm{AR}$ the sum of own lagged-difference coefficients ($b_1$ for consumption and
+VA price; $b_1+b_2$ for the two investment blocks; $b_1$--$b_4$ for employment);
+$\omega$ the sum of the block's $h^{pac}$ expectation weights; and GN the minted balancing
+term.  GN is \emph{computed, not freely estimated}: it is whatever value closes the
+identity, so growth neutrality is delivered by construction at any parameter vector, and
+the magnitude of GN measures how much of the adjustment the trend-growth correction must
+carry rather than whether neutrality holds.  The numerical confirmation is independent ---
+the permanent supply multipliers of Section~\ref{sec:properties:neutrality} return
+$+0.988$ to $+0.992$ per cent of GDP per $+1$ per cent permanent margin shift.
+The two large residuals have identifiable sources: employment carries a post-paper
+$h$-vector sum above one ($1.178$, of which $0.694$ is the trend-population loading and
+$0.323$ the belief-path state added with the Beveridge wiring), forcing GN negative; and
+consumption pairs a fast estimated error-correction speed with a small $h$-vector,
+leaving a large positive balancing term.
+Household investment moved from a positive to a slightly negative residual with the
+2026-07-24 promotion of $b_0^{ih}$ ($0.2974 \to 0.5397$) and $b_1^{ih}$
+($0.0609 \to 0.2910$), which together raised $b_0 + \sum\mathrm{AR}$ from $0.358$ to
+$0.831$.
 \end{table}

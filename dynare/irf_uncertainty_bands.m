@@ -105,7 +105,7 @@ pi_base   = Y0(row_pi,   :);
 ugap_base = Y0(row_ugap, :) * 100;
 
 [~, ytrough_q] = min(yhat_base);
-fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin = -0.339%% @Q7)\n', yhat_base(ytrough_q), ytrough_q);
+fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin read live from CURRENT_IRF_PINS.txt below)\n', yhat_base(ytrough_q), ytrough_q);
 
 %% --- Step 3: parameter inventory + SE table ---------------------------------
 % Transmission-relevant estimated parameters (C18 spec):
@@ -135,16 +135,31 @@ fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin = -0.339%% @Q7)\n', yhat_base
 % sigma_nm: CES sub. elasticity.   SE = 0.12 (Bayesian posterior SD; ces_2026_calibration_nm.mat)
 %           -> cascades to gamma_ulc_nm, gamma_uck_nm (alpha_nm = 0.35 fixed)
 
+% 2026-07-25 (NEXT_STEPS 1.3): baselines are now read LIVE from M_.params instead of
+% being hardcoded. The hardcoded column had gone stale at the 2026-07-24 fix-fleet
+% promotion (b0_ih 0.2974 -> 0.5397), so every draw was centred on a parameter vector the
+% production model no longer used and the fan was not centred on the production IRF. The
+% SE / floor / cap columns are estimation-side and are unaffected by promotions, so they
+% stay as literals with the provenance documented above.
 params_list = {
-%   name       baseline   SE      floor   cap
-    'b0_c',    0.2006,   0.0686,  0.01,  0.99;
-    'b0_ih',   0.2974,   0.0767,  0.01,  0.99;
-    'b0_n',    0.5034,   0.0365,  0.01,  0.99;
-    'b0_pQ',   0.2577,   0.0566,  0.01,  0.99;
-    'alpha_i', 0.3001,   0.1000,  0.05,  0.80;
-    'omega_lh',0.8829,   0.0720,  0.10,  0.99;
-    'rho_lh',  0.7996,   0.0387,  0.50,  0.99;
+%   name       baseline   SE      floor   cap     (baseline overwritten from M_.params below)
+    'b0_c',    NaN,      0.0686,  0.01,  0.99;
+    'b0_ih',   NaN,      0.0767,  0.01,  0.99;
+    'b0_n',    NaN,      0.0365,  0.01,  0.99;
+    'b0_pQ',   NaN,      0.0566,  0.01,  0.99;
+    'alpha_i', NaN,      0.1000,  0.05,  0.80;
+    'omega_lh',NaN,      0.0720,  0.10,  0.99;
+    'rho_lh',  NaN,      0.0387,  0.50,  0.99;
 };
+for k = 1:size(params_list,1)
+    j = find(strcmp(M_.param_names, params_list{k,1}), 1);
+    if isempty(j)
+        error('irf_uncertainty_bands:missingparam', ...
+              'parameter %s not in au_pac.mod -- C18 draw list is out of sync with the model', ...
+              params_list{k,1});
+    end
+    params_list{k,2} = M_.params(j);
+end
 
 % kappa_w: MULTIPLICATIVE perturbation around production value 351.7
 % rel_se = SE_raw/coef_raw = 0.2003/0.1793 ~ 1.117
@@ -191,7 +206,10 @@ fprintf('kappa_w multiplicative perturbation: baseline=%.1f, rel_se=%.4f, SD=%.0
     kappa_w_prod, kappa_w_rel_se, kappa_w_prod*kappa_w_rel_se, kappa_w_prod, kappa_w_prod*kappa_w_rel_se);
 
 %% --- Step 5: Monte Carlo draws ----------------------------------------------
-N = 50;
+% Draw count: default raised 50 -> 200 (NEXT_STEPS 1.3, 2026-07-25) so the fan is
+% publication-grade for RDP Sec 11.2. Override with AUSPAC_C18_N for a quick probe.
+N = str2double(getenv('AUSPAC_C18_N'));
+if isnan(N) || N < 1, N = 200; end
 irf_yhat = NaN(N, H);
 irf_pi   = NaN(N, H);
 irf_ugap = NaN(N, H);
@@ -322,14 +340,28 @@ for h = 1:H
         band_ugap(1,h), band_ugap(2,h), band_ugap(3,h));
 end
 
-% PIN CHECK
-pin_q   = 7;
-pin_val = -0.339;
+% PIN CHECK -- read the pin LIVE from CURRENT_IRF_PINS.txt (2026-07-25, NEXT_STEPS 1.3).
+% The old hardcoded (-0.339 @Q7) predated two promotion cycles, so the check was comparing
+% the fan against a pin the model had already superseded. Falls back to the computed
+% baseline trough if the pin file cannot be parsed, and says so in the report.
+pin_q = NaN; pin_val = NaN; pin_src = 'model baseline (pin file unreadable)';
+try
+    pt = fileread(fullfile(fileparts(mfilename('fullpath')), 'CURRENT_IRF_PINS.txt'));
+    tok = regexp(pt, '100bp eps_i:\s*yhat_au peak\s*([-+0-9.]+)%\s*@Q(\d+)', 'tokens', 'once');
+    if ~isempty(tok)
+        pin_val = str2double(tok{1}); pin_q = str2double(tok{2});
+        pin_src = 'CURRENT_IRF_PINS.txt (REGIME=0 line)';
+    end
+catch
+end
+if isnan(pin_q)
+    [pin_val, pin_q] = min(yhat_base);
+end
 yhat_at_pin = band_yhat(:, pin_q);
 pin_pctile  = 100 * mean(irf_yhat(~isnan(irf_yhat(:,pin_q)), pin_q) <= pin_val);
 pin_inside  = (pin_val >= yhat_at_pin(1)) && (pin_val <= yhat_at_pin(3));
 lines{end+1} = '';
-lines{end+1} = sprintf('=== PIN CHECK: yhat_au @Q%d (pin = %.4f%%) ===', pin_q, pin_val);
+lines{end+1} = sprintf('=== PIN CHECK: yhat_au @Q%d (pin = %.4f%%; source: %s) ===', pin_q, pin_val, pin_src);
 lines{end+1} = sprintf('  p16=%.4f%%  p50=%.4f%%  p84=%.4f%%  baseline=%.4f%%', ...
     yhat_at_pin(1), yhat_at_pin(2), yhat_at_pin(3), yhat_base(pin_q));
 lines{end+1} = sprintf('  Pin sits at p%.1f of the draw distribution', pin_pctile);

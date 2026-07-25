@@ -1,0 +1,99 @@
+%% G_oos.tex — Appendix G: Pseudo-out-of-sample forecast validation
+%% Sources: dynare/results_forecast_eval_mh.txt   (quarterly-origin scheme, 36 origins)
+%%          dynare/D26_oos_results.txt            (annual-origin scheme, 8 origins + episodes)
+%%          research/fix_workflow_2026-07-23/D26-oos-validation.md (+ three adversarial reviews)
+%% Voice: academic third person; report both schemes including the unfavourable one.
+
+\section{Pseudo-Out-of-Sample Forecast Validation}
+\label{app:oos}
+
+The impulse responses of Section~\ref{sec:properties} characterise the model's conditional
+dynamics but say nothing about unconditional forecast accuracy.  This appendix reports what
+the model does out of sample.  Two independent recursive evaluations exist, run on the same
+production forecast machinery (REGIME~=~0 backward solution, residual-replay jump-off,
+add-factor decay $\rho_{af}=0.50$, fixed coefficients) and differing only in the density of
+forecast origins.  Both are reported, including the one that is unfavourable to the model.
+
+Both schemes are \emph{pseudo}-out-of-sample rather than true real-time: they use the final
+data vintage throughout, because per-origin ABS vintages are not held.  Parameters are also
+held fixed at their full-sample estimates, so the exercise isolates the model's dynamic
+projection from parameter revision.  The benchmarks --- a random walk (RW) and an AR(1) with
+intercept, both re-fitted on an expanding window at each origin --- are re-estimated
+genuinely recursively.  A ratio below one means the model beats the benchmark.
+
+\subsection{Quarterly-origin scheme (36 origins)}
+
+The primary evaluation uses every quarter from 2015:Q1 to 2023:Q4 as a jump-off, giving 36
+origins and horizons $h \in \{1,2,4,8\}$.  Because the harness works in observable space and
+GDP growth is not among the ten observables, consumption growth $\Delta\ln c$ is reported as
+the real-activity growth measure.  Table~\ref{tab:oos_quarterly} gives the full and ex-COVID
+splits, the latter dropping the 2020:Q1--2021:Q4 jump-offs.
+
+\input{tables/tab_oos_quarterly}
+
+On the full sample the model beats the random walk in 12 of 16 cells and the AR(1) in 8 of 16.
+The gains are concentrated where the model has genuine structure to exploit: CPI inflation
+beats the RW at every horizon except $h=2$ (ratios 0.81, 0.91, 0.76 at $h=1,4,8$), the cash
+rate beats both benchmarks at three of four horizons through the Taylor rule and term
+structure, and consumption growth beats both benchmarks at every horizon by a wide margin
+(RW ratios 0.66--0.71).  The output gap is the weak variable: the model matches the RW at
+$h=8$ (ratio 1.00) and is slightly worse at shorter horizons.
+
+The ex-COVID split is materially less favourable and must be read alongside the headline.
+Dropping the pandemic jump-offs, consumption growth loses its advantage entirely (RW ratios
+0.97--1.62) and inflation beats the RW only at $h=8$.  The interpretation is that a
+structural model earns most of its forecast advantage in periods when a random walk is badly
+wrong --- large, persistent, mean-reverting deviations of the kind COVID produced --- and
+earns little in quiet periods when the random walk is close to optimal.  That is the expected
+signature of a policy model rather than a defect, but it means the 12/16 headline should not
+be read as evidence of routine forecast superiority.  The cash rate is the one variable whose
+advantage survives the split, and it strengthens (RW ratios 0.59--0.93 at $h\le 4$).
+
+\subsection{Annual-origin scheme (8 origins)}
+
+A second evaluation uses the Q4 of each year from 2015 to 2022 (8 origins) at horizons
+$h\in\{1,4,8\}$, adding an internal GDP-growth consistency metric and two episode replays.
+Table~\ref{tab:oos_annual} reports it.
+
+\input{tables/tab_oos_annual}
+
+On the two externally-validated variables the annual scheme is unambiguously unfavourable:
+the model beats the RW in 0 of 6 cells and the AR(1) in 0 of 6.  Two mechanical reasons
+account for most of the gap.  First, with eight origins each RMSE is estimated from eight
+$(\text{origin},\text{horizon})$ pairs, so the ratios are dominated by which particular Q4
+jump-offs happen to be included; the quarterly scheme averages the same period over 36
+origins.  Second, restricting jump-offs to Q4 systematically excludes the mid-year origins
+at which the residual-replay initialisation is most informative.  The annual table is
+therefore reported as a supplement, not as a competing headline, and the quarterly scheme
+remains the primary assessment.
+
+Two columns of Table~\ref{tab:oos_annual} require explicit caveats and should not be read as
+forecast skill.  The unemployment-gap ratios are structurally invalid: $u^{gap}$ is not one of
+the ten observables, so it is inferred by the model, and the RW and AR(1) benchmarks are
+built from the same inferred path rather than from measured unemployment.  Because that
+inferred path is badly miscalibrated in level against the actual unemployment gap
+($+13.7$\,pp at the 2008:Q3 jump-off), the apparently spectacular ratio of 0.12 at $h=8$
+reflects a catastrophically wrong benchmark, not model skill.  The only interpretable
+unemployment number in the table is the model RMSE itself, and at 7.52\,pp at $h=1$ it is a
+large miss.  Similarly, GDP growth is an internal consistency check: both the model and its
+benchmarks derive from the same replay $\ln Q$ path, so the ratios test state-projection
+consistency rather than external accuracy.
+
+\subsection{What the validation evidence supports}
+
+Read together, the two schemes support a narrow claim and refute a broad one.  The narrow
+claim they support is that the model's nominal block --- inflation, the cash rate, and the
+term structure --- carries genuine out-of-sample information relative to naive benchmarks,
+and that its real-activity projections are competitive when the economy is far from a random
+walk.  The broad claim they refute is that AUSPAC is a superior unconditional forecasting
+device: the output gap does not beat a random walk at any horizon under either scheme, the
+consumption-growth advantage does not survive the removal of the pandemic, and the
+unemployment gap cannot be validly evaluated at all under the current ten-observable
+residual-replay design.
+
+Two limitations bound how far any of this can be pushed.  Neither scheme is true real-time,
+so the results are free of the data-revision penalty a genuine forecast record would carry.
+And the unemployment-gap identification problem is a design consequence rather than a tuning
+failure: making $u^{gap}$ externally evaluable requires adding measured unemployment to the
+observable set, which changes the residual-replay jump-off and therefore the production
+forecast mode itself.  That change is scoped but not made here.

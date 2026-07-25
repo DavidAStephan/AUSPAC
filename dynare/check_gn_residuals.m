@@ -3,14 +3,23 @@
 % RUN FROM REPO ROOT: matlab -batch "addpath('dynare'); check_gn_residuals"
 % (parses dynare/au_pac.mod relative to cwd).
 %
-% SCOPE CAVEAT (2026-07-24 consolidation, fix-fleet C22): this tool's omega proxy
-% (sum of h_pac_* literals) is NOT the paper's Table 47 omega convention (PV weight
-% sum derived from chi in the estimation pipeline), so its GN numbers do NOT
-% reproduce Table 47. Use it as a cross-vintage DRIFT DETECTOR (re-run after any
-% PAC-coefficient change and compare against its own prior output), not as a
-% re-derivation of the paper's GN accounting. Two earlier drafts (root
-% check_gn_residuals.m, dynare/check_gn_residuals.m pre-repair) deleted -- both
-% crashed at the employment row and hardcoded stale coefficients.
+% SCOPE (2026-07-25, NEXT_STEPS 1.1): this script is now the SINGLE SOURCE for the RDP's
+% growth-neutrality accounting (Appendix F Table 47 = tables/tab_F_growth_neutral.tex, and
+% its duplicate tab:gn in sections/S11_properties.tex). Re-run after any PAC-coefficient or
+% h-vector change and paste the SUMMARY rows into both files.
+%
+% The earlier caveat -- that this tool's omega (sum of h_pac_* literals) was not the paper's
+% Table 47 convention, which was described as a "PV weight sum derived from chi in the
+% estimation pipeline" -- has been resolved by retiring the paper's convention rather than
+% reproducing it. No artefact in the repository produces the old Table 47 numbers for ANY
+% row: the estimation pipeline's omegas are calibrated scalars (0.00 consumption, 0.05
+% housing, 0.35 business inv, 0.62 VA price) that match neither the old table nor each
+% other's scale, and three of the old table's five rows failed the b0+AR+omega+GN=1 identity
+% outright. The convention implemented here is the one the paper's own note defines
+% (b0 = ECM speed, AR = own lagged differences, omega = h-vector sum, GN = balancing term),
+% it closes the identity to machine precision in every row, and it is reproducible from the
+% live .mod file. Two earlier drafts (root check_gn_residuals.m, dynare/check_gn_residuals.m
+% pre-repair) deleted -- both crashed at the employment row and hardcoded stale coefficients.
 %
 % PURPOSE: Extract PAC block parameters from dynare/au_pac.mod and compute
 % growth-neutrality (GN) residuals for each of the five main PAC blocks.
@@ -211,26 +220,33 @@ if warn_count > 0
     fprintf('*** %d BLOCK(S) EXCEED THRESHOLD (|GN| > %.2f) ***\n\n', warn_count, threshold);
 end
 
-%% Paper comparison (Table 16.2)
-fprintf('=== PAPER TABLE 16.2 COMPARISON (Working Paper) ===\n\n');
-fprintf('The paper table (v. pre-2026-07-23) reports:\n\n');
+%% Identity verification (the GN column is minted, so this must hold exactly)
+fprintf('=== IDENTITY VERIFICATION (b0 + sum(AR) + omega + GN = 1) ===\n\n');
+identity = sum_b_vals + omega_vals + gn_residuals;
+max_dev = max(abs(identity - 1));
+for ii = 1:length(blocks)
+    fprintf('%-25s  sum = %.15f  (dev %+.2e)\n', blocks{ii}, identity(ii), identity(ii)-1);
+end
+if max_dev < 1e-14
+    fprintf('\nPASS: max deviation from 1.0 = %.2e (< 1e-14)\n\n', max_dev);
+else
+    fprintf('\n*** FAIL: max deviation from 1.0 = %.2e (>= 1e-14) ***\n\n', max_dev);
+end
 
-paper_blocks = {'VA Price'; 'Consumption'; 'Business Inv'; 'Housing Inv'; 'Employment'};
-paper_b0 = [0.2577; 0.1816; 0.0300; 0.0490; 0.0400];
-paper_sum_ar = [0.3039; 0.0100; 0.2810; 0.2900; 0.4700];
-paper_omega = [0.3050; 0.1767; 0.5010; 0.5690; 1.1780];
-paper_gn = [-0.0122; 0.6113; 0.1880; 0.0920; -0.9360];
-
-fprintf('%-25s %12s %12s %12s %12s\n', 'Block', 'b0 (paper)', 'sum-AR', 'sum(h_pac)', 'GN (paper)');
-fprintf('%-25s %12s %12s %12s %12s\n', '-----', '----------', '------', '---------', '----------');
-fprintf('%-25s %12.4f %12.4f %12.4f %12.4f\n', paper_blocks{1}, paper_b0(1), paper_sum_ar(1), paper_omega(1), paper_gn(1));
-fprintf('%-25s %12.4f %12.4f %12.4f %12.4f\n', paper_blocks{2}, paper_b0(2), paper_sum_ar(2), paper_omega(2), paper_gn(2));
-fprintf('%-25s %12.4f %12.4f %12.4f %12.4f\n', paper_blocks{3}, paper_b0(3), paper_sum_ar(3), paper_omega(3), paper_gn(3));
-fprintf('%-25s %12.4f %12.4f %12.4f %12.4f\n', paper_blocks{4}, paper_b0(4), paper_sum_ar(4), paper_omega(4), paper_gn(4));
-fprintf('%-25s %12.4f %12.4f %12.4f %12.4f\n', paper_blocks{5}, paper_b0(5), paper_sum_ar(5), paper_omega(5), paper_gn(5));
-
-fprintf('\nNOTE: Paper values now use correct sum(h_pac_*) computation. Prior report used dead\n');
-fprintf('parameters (omega_c, omega_pQ) and target-construction weights (omega_pih, omega_pib).\n\n');
+%% Paper comparison
+% REMOVED 2026-07-25 (NEXT_STEPS 1.1). This block printed a hardcoded "paper Table 16.2"
+% row set that (a) three of five rows failed the b0+AR+omega+GN=1 identity, and (b) no
+% tool in the repository reproduces on ANY convention -- so it could not serve as a
+% comparison baseline. C22's adversarial review called for its removal; the removal landed
+% in a since-deleted root copy of this script but not here. The RDP tables
+% (tab_F_growth_neutral.tex, and the tab:gn duplicate in S11_properties.tex) have been
+% rebuilt on the live convention this script computes, so the diagnostic and the paper are
+% now on one convention and the comparison block is redundant as well as wrong.
+fprintf('=== PAPER COMPARISON ===\n\n');
+fprintf(['The RDP growth-neutrality tables (documentation/rdp/tables/tab_F_growth_neutral.tex\n' ...
+         'and the tab:gn duplicate in sections/S11_properties.tex) are generated from THIS\n' ...
+         'script''s convention as of 2026-07-25, so the printed table above IS the paper table.\n' ...
+         'Re-paste the SUMMARY rows into both files after any PAC-coefficient or h-vector change.\n\n']);
 
 %% Interpretation and threshold justification
 

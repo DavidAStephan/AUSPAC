@@ -148,7 +148,11 @@ b_0 + \textstyle\sum_k \mathrm{AR}_k + \omega + \mathrm{GN} = 1,
 where $b_0$ is the error-correction speed, $\sum_k\mathrm{AR}_k$ the sum of lagged-difference
 coefficients, $\omega$ the h-vector expectation weight, and $\mathrm{GN}$ a computed
 growth-neutrality residual (not a free parameter).
-Table~\ref{tab:growth_neutral} reports the five-block accounting.
+Table~\ref{tab:growth_neutral} reports the five-block accounting, regenerated from the
+live model by \texttt{dynare/check\_gn\_residuals.m}.  Because GN is the balancing term,
+the identity closes at any parameter vector and the residual's magnitude measures how much
+of the adjustment the trend-growth correction carries, not whether neutrality holds;
+the independent confirmation is the permanent-multiplier catalogue below.
 
 \input{tables/tab_F_growth_neutral}
 
@@ -162,12 +166,14 @@ the wage Phillips curve (with $\lambda_w=0.4979$, $\gamma_w=0$) carries the unit
 the own-lag and the inflation-anchor term; and the mining capacity ratchet inherits trend
 growth one-for-one.
 
-The long-run coherence catalogue (verified directly on the production-VAR model) is:
-a permanent $+1\%$ population raises GDP by $+0.990\%$, leaving per-capita output
-unchanged; a permanent $-1$\,pp NAIRU raises GDP by $+1.05\%$ via the effective
+The long-run coherence catalogue (verified directly on the production-VAR model, and
+regenerated into \texttt{CURRENT\_IRF\_PINS.txt} by \texttt{dynare/repin\_irf.m}) is:
+a permanent $+1\%$ population raises GDP by $+0.990\%$ at horizon 200, leaving per-capita
+output unchanged; a permanent $-1$\,pp NAIRU raises GDP by $+1.05\%$ via the effective
 labour-supply correction $(1-u^*)$; a permanent $+1\%$ in trend hours raises GDP by
-exactly $+1.000\%$; and a Harrod-neutral TFP innovation raises GDP by $+1.068\%$,
-consistent with labour-augmenting technology and a desired capital-output ratio $k^*\to 0$.
+$+0.992\%$; and a permanent $+1\%$ Harrod-neutral TFP innovation raises GDP by $+0.988\%$
+with long-run employment unchanged, consistent with labour-augmenting technology and a
+desired capital-output ratio $k^*\to 0$.
 
 \subsection{Money-neutrality}
 \label{app:solution:money_neutral}

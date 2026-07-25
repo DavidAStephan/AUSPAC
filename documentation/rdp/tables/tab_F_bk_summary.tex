@@ -34,13 +34,13 @@ VAR (\texttt{REGIME=0}) &
 Full MCE (\texttt{REGIME=1}) &
   All PVs model-consistent &
   11 &
-  2.057685 &
+  2.216785 &
   Blanchard--Kahn rank $+$ IRF-magnitude bound &
   \textbf{PASS} \\[4pt]
 Hybrid (\texttt{REGIME=2}) &
   Financial PVs forward only &
   3 &
-  1.087546 &
+  1.087599 &
   Blanchard--Kahn rank $+$ IRF-magnitude bound &
   \textbf{PASS} \\
 \bottomrule
@@ -57,7 +57,9 @@ roots from the $I(1)$ trend levels coexist with any potential explosive transien
 Blanchard--Kahn test alone cannot distinguish the two.
 Eigenvalue numbers for the forward regimes are read from
 \texttt{check\_bk\_report\_regime1.txt} (full MCE) and
-\texttt{check\_bk\_report\_regime2.txt} (Hybrid), both pinned 2026-07-09.
+\texttt{check\_bk\_report\_regime2.txt} (Hybrid), both re-run 2026-07-25 at the current
+parameter vector.  The full-MCE eigenvalue rose from 2.058 to 2.217 with the 2026-07-24
+promotions (the admissible bound rose in step, to 2.221), and the gate still passes.
 The Hybrid gate is also reported in \texttt{check\_bk\_report.txt} (default pin at REGIME=2).
 The steady-state residual $\max|\text{static resid}|=4.441\times10^{-16}$ is common to all
 three regimes; it replaces the Dynare-internal SS check, which is disabled when

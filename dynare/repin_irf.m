@@ -1,14 +1,42 @@
-% repin_irf.m -- regenerate the IRF numbers the paper flagged [GT?] (2026-07-09).
-% Matches the check_bk_var convention: monetary eps_i scaled to 0.25 (100bp annualised = 25bp/q);
-% non-monetary at policy size (eps_pcom=10% commodity, eps_q_us=1pp foreign demand) via target/sigma.
-% REGIME=0 (production VAR) is exact from the backward state-space (T,R); HYBRID/MCE ln_Q troughs use
-% stoch_simul oo_.irfs (proper forward solution).
+% repin_irf.m -- SINGLE-SOURCE regeneration of dynare/CURRENT_IRF_PINS.txt.
+%
+% 2026-07-25 (NEXT_STEPS 1.5 + 1.2): this script now writes the COMPLETE pins file.
+% Previously it emitted only the REGIME=0 real block plus the two forward-regime monetary
+% troughs, and the nominal (derive_nominal_pins.m) and supply (derive_supply_pins.m)
+% sections had to be hand-re-appended after every run -- which silently dropped them twice.
+% Both are now inlined, verbatim in convention and print format, so one run reproduces the
+% file end-to-end. derive_nominal_pins.m / derive_supply_pins.m are RETAINED as standalone
+% probes (they print the same numbers) but are no longer required for a re-pin.
+%
+% Also added this vintage (NEXT_STEPS 1.2):
+%   * u-gap peaks per regime (u_gap x100 and the report-only convex u_meas_rep), so the
+%     Sec 11.1 regime claims stop citing the 2026-07-09 vintage;
+%   * the five remaining conditional shocks the paper still cited from "paper section 17"
+%     (govt, cost-push, term-premium, TFP, plus the commodity/foreign-demand extras
+%     dln_ib and s_gap), at the scalings documented in extract_irf_numbers.m.
+%
+% CONVENTIONS (unchanged; two-class units doctrine)
+%   monetary eps_i and term-premium eps_tp: 100bp annualised = 0.25 per quarter;
+%   eps_pcom = 10 (per cent); eps_q_us = 0.01 (=1pp); eps_g = 1.0 (=1pp);
+%   eps_pQ_nm = 1.0 (=1pp); eps_lambdaN_LR = 1 s.d.
+%   FRACTION-class variables are printed x100 (per cent); PERCENT-class variables
+%   (pi_*, piQ, i_10y, u_meas_rep) are printed as-is.
+%   REGIME=0 is exact from the backward state-space (T,R); HYBRID/MCE use stoch_simul
+%   oo_.irfs (proper forward solution).
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 cd('/Users/davidstephan/Documents/AUSPAC/dynare');
+
+VINTAGE = getenv('AUSPAC_PIN_VINTAGE');
+if isempty(VINTAGE), VINTAGE = '2026-07-25'; end
+
 fid=fopen('CURRENT_IRF_PINS.txt','w');
 pp=@(varargin) fprintf(fid,'%s\n',sprintf(varargin{:}))+fprintf('%s\n',sprintf(varargin{:}));
-pp('CURRENT IRF PINS (2026-07-09) -- regenerated for the paper [GT?] re-pin');
-pp('convention: 100bp eps_i = 0.25/sigma ; eps_pcom=10%% ; eps_q_us=1pp (=0.01) ; horizons in quarters.');
+pp('CURRENT IRF PINS (%s) -- regenerated end-to-end by dynare/repin_irf.m (single source:', VINTAGE);
+pp('real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;');
+pp('the nominal/supply hand-re-append step is retired). Prior vintages in git history.');
+pp('convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10%% ; eps_q_us=1pp (=0.01) ;');
+pp('eps_g=1pp ; eps_pQ_nm=1pp ; eps_lambdaN_LR=1 s.d. ; horizons in quarters.');
+pp('fraction-class printed x100 (%%); percent-class (pi_*, piQ, i_10y, u_meas_rep) printed as-is.');
 
 % ---- REGIME=0 production VAR: exact backward state-space ----
 dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast
@@ -39,38 +67,151 @@ ti=0.25;
 i10=path('i_10y','eps_i',ti);              [i10p,i10pq]=pk(i10);
 pp('100bp eps_i: i_10y peak %+.3f @Q%d ; i_10y @Q15 %+.3f ; @Q40 %+.3f', i10p, i10pq, i10(15), i10(40));
 if ~isempty(row('d2y_gap')), d=path('d2y_gap','eps_i',ti); [dp,dq]=pk(d); pp('100bp eps_i: d2y_gap peak %+.3f%% @Q%d', 100*dp, dq); end
+[sv,sq]=pk(path('s_gap','eps_i',ti)); pp('100bp eps_i: s_gap peak %+.3f%% @Q%d', 100*sv, sq);
+
+% -- nominal Q4 pins (was derive_nominal_pins.m; percent-class, %/q, NO x100) --
+for nm={'pi_au','pi_w','piQ','pi_c'}
+    v=path(nm{1},'eps_i',ti); [~,q]=max(abs(v));
+    pp('100bp eps_i: %-6s peak %+.4f %%/q @Q%d   [@Q4 %+.4f]', nm{1}, v(q), q, v(4));
+end
+
+% -- u-gap per regime, REGIME=0 leg (NEXT_STEPS 1.2) --
+ug0=100*path('u_gap','eps_i',ti); [ug0p,ug0q]=pk(ug0);
+pp('100bp eps_i: u_gap peak %+.4f pp @Q%d', ug0p, ug0q);
+if ~isempty(row('u_meas_rep'))
+    um0=path('u_meas_rep','eps_i',ti); [um0p,um0q]=pk(um0);   % already pp (100* inside the eq)
+    pp('100bp eps_i: u_meas_rep peak %+.4f pp @Q%d', um0p, um0q);
+end
+
 % -- 10%% commodity eps_pcom --
 tc=10.0;
 yc=path('yhat_au','eps_pcom',tc); [ycpk,ycpq]=pk(yc); [ycdip,ycdq]=wtr(yc,2,20);
 pp('10%% eps_pcom: yhat_au peak %+.3f%% @Q%d ; EARLY dip %+.3f%% @Q%d', 100*ycpk,ycpq, 100*ycdip,ycdq);
 [qcv,qcq]=pk(path('ln_Q','eps_pcom',tc)); pp('10%% eps_pcom: ln_Q peak %+.3f%% @Q%d', 100*qcv,qcq);
-for v={'prop_H_real_gap','ph_gap','wealth_gap','s_gap'}   % fraction-class: x100 -> %
+for v={'prop_H_real_gap','ph_gap','wealth_gap','s_gap','dln_ib'}   % fraction-class: x100 -> %
     if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f%% @Q%d', v{1}, 100*vv, vq); end
 end
 % pi_au is PERCENT-class (%/quarter) -- shock-scale only, NO x100 (two-class units doctrine;
 % the pre-2026-07-12 pin printed +11.163% here, a x100 display bug -- true value ~+0.112 %/q).
-if ~isempty(row('pi_au')), [vv,vq]=pk(path('pi_au','eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f %%/q @Q%d', 'pi_au', vv, vq); end
+for v={'pi_au','piQ'}
+    if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f %%/q @Q%d', v{1}, vv, vq); end
+end
 % -- 1pp foreign demand eps_q_us --
 tf=0.01;
 [fv,fq]=pk(path('ln_Q','eps_q_us',tf)); pp('1pp eps_q_us: ln_Q peak %+.3f%% @Q%d', 100*fv, fq);
 [fyv,fyq]=pk(path('yhat_au','eps_q_us',tf)); pp('1pp eps_q_us: yhat_au peak %+.3f%% @Q%d', 100*fyv, fyq);
+[fsv,fsq]=pk(path('s_gap','eps_q_us',tf)); pp('1pp eps_q_us: s_gap peak %+.3f%% @Q%d', 100*fsv, fsq);
+pic=path('pi_au','eps_q_us',tf); [picv,picq]=pk(pic); pp('1pp eps_q_us: pi_au peak %+.4f %%/q @Q%d', picv, picq);
 
-% ---- HYBRID / full-MCE monetary ln_Q trough (forward solution via oo_.irfs) ----
+% ---- remaining conditional shocks (NEXT_STEPS 1.2: were cited from "paper section 17") ----
+% scalings per extract_irf_numbers.m: target size in native shock units.
+pp('\n== REGIME=0 other conditional shocks ==   [%s vintage; supersedes the paper-section-17 cites]', VINTAGE);
+frac={'yhat_au','ln_Q','s_gap','dln_ib','dln_c','dln_x','dln_m','ln_N'};   % x100
+pcte={'pi_au','pi_c','piQ','i_10y','i_au'};                                % as-is
+% eps_g is FRACTION-class ("govt-CONSUMPTION growth shock -> fraction", stderr 0.003), so
+% 1pp = 0.01 -- same treatment as eps_q_us. eps_pQ_nm is PERCENT-class (%/q), so 1pp = 1.0.
+% eps_tp is the annualised-rate class shared with eps_i, so 100bp = 0.25/q.
+shocks = { ...
+  'eps_g',           0.01,  '1pp govt eps_g       '; ...
+  'eps_pQ_nm',       1.00,  '1pp cost-push eps_pQ_nm'; ...
+  'eps_tp',          0.25,  '100bp term-prem eps_tp'};
+for k=1:size(shocks,1)
+    s=shocks{k,1}; tg=shocks{k,2}; lb=shocks{k,3};
+    if isempty(col(s)), pp('%s: SHOCK ABSENT from this build -- skipped', lb); continue; end
+    pp('  -- %s (scale %.3f = target/sigma) --', lb, tg/sig(s));
+    for v=frac
+        if isempty(row(v{1})), continue; end
+        y=path(v{1},s,tg); [vv,vq]=pk(y);
+        pp('%s: %-10s peak %+.3f%% @Q%d ; Q1 %+.3f%%', lb, v{1}, 100*vv, vq, 100*y(1));
+    end
+    for v=pcte
+        if isempty(row(v{1})), continue; end
+        y=path(v{1},s,tg); [vv,vq]=pk(y);
+        pp('%s: %-10s peak %+.4f %%/q @Q%d ; Q1 %+.4f', lb, v{1}, vv, vq, y(1));
+    end
+end
+
+% ---- supply-side multipliers (was derive_supply_pins.m) ----
+function [T,R] = buildTR(M_, ys, n, ne)
+    yy0 = repmat(ys,3,1); x0 = zeros(1,ne);
+    g1  = full(au_pac.dynamic_g1(yy0, x0, M_.params, ys, ...
+            M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
+    J0 = g1(:, n+1:2*n); Jm1 = g1(:, 1:n); Jexo = g1(:, 3*n+1:3*n+ne);
+    T = -(J0 \ Jm1); R = -(J0 \ Jexo);
+end
+pp('\n== supply-side multipliers (REGIME=0, permanent shocks) ==');
+iQ=row('ln_Q'); ipi=row('pi_au');
+% Exp 1: +1% permanent population level. dln_pop_bar is AR(1) in rho_pop, so a one-off
+% eps_pop_bar = 0.01*(1-rho_pop) cumulates to +1% in the level.
+rho_pop_val = M_.params(strcmp(M_.param_names,'rho_pop'));
+jp = col('eps_pop_bar'); shp = 0.01*(1-rho_pop_val);
+Y = zeros(n,H); Y(:,1) = R(:,jp)*shp; for t=2:H, Y(:,t)=T*Y(:,t-1); end
+qp = Y(iQ,:)*100;
+pp('+1%% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = %.6f): ln_Q @Q40 %+.3f%% ; @Q200 %+.3f%% ; LR ratio->%.3f', shp, qp(40), qp(200), qp(200)/1.0);
+% Exp 2: +1% permanent trend hours -- rho_hstar overridden to 1 (permanent step).
+ihp = find(strcmp(M_.param_names,'rho_hstar'),1); oldh = M_.params(ihp); M_.params(ihp) = 1.0;
+[T2,R2] = buildTR(M_, ss, n, ne);
+jh = col('eps_hstar');
+Y = zeros(n,H); Y(:,1) = R2(:,jh)*0.01; for t=2:H, Y(:,t)=T2*Y(:,t-1); end
+qh = Y(iQ,:)*100;
+pp('+1%% trend hours (eps_hstar 0.01, rho_hstar:=1 permanent-step override): ln_Q @Q40 %+.3f%% ; @Q200 %+.3f%% ; LR ratio->%.3f', qh(40), qh(200), qh(200)/1.0);
+M_.params(ihp) = oldh;
+% Exp 3: +1% permanent labour-augmenting TFP. ln_lambdaN_LR is a random walk in
+% eps_lambdaN_LR (fraction class), so a one-off 0.01 IS the permanent +1% level step.
+tfp_shock='eps_lambdaN_LR';
+if ~isempty(col(tfp_shock))
+    qt=100*path('ln_Q',tfp_shock,0.01); nt=100*path('ln_N',tfp_shock,0.01);
+    pp('+1%% perm TFP (eps_lambdaN_LR one-off 0.01, random-walk level): ln_Q @Q40 %+.3f%% ; @Q200 %+.3f%% ; LR ratio->%.3f ; ln_N @Q200 %+.3f%%', qt(40), qt(200), qt(200)/1.0, nt(200));
+else
+    pp('+1%% perm TFP: shock %s ABSENT from this build -- skipped', tfp_shock);
+end
+% year-ended CPI, 100bp eps_i (4q rolling sum of pi_au)
+piv = path('pi_au','eps_i',ti)';                      % percent-class %/q, no x100
+ye  = piv(4:end) + piv(3:end-1) + piv(2:end-2) + piv(1:end-3);
+[ym,yq2] = min(ye);
+pp('100bp eps_i: year-ended CPI %+.3f pp @Q4 (first-year) ; rolling year-ended trough %+.3f pp @Q%d', ye(1), ym, yq2+3);
+pp('  (RBA comparator band -0.10..-0.25 pp)');
+
+% ---- HYBRID / full-MCE forward regimes (oo_.irfs) ----
+trough=struct('yhat',[NaN NaN NaN],'lnQ',[NaN NaN NaN]);
+trough.yhat(1)=100*yv; trough.lnQ(1)=100*lv;   % REGIME=0 leg from above
 for reg=[2 1]
     eval(sprintf('dynare au_pac.mod -DREGIME=%d nograph nolog noclearall fast', reg));
     assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', sprintf('repin_irf(R%d)', reg));   % C5: fatal
     s=0.25/sqrt(M_.Sigma_e(find(strcmp(M_.exo_names,'eps_i')),find(strcmp(M_.exo_names,'eps_i'))));
-    lq=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
-    [lqm,lqi]=min(lq); [yhm,yhi]=min(yh);
+    lqv=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
+    [lqm,lqi]=min(lqv); [yhm,yhi]=min(yh);
+    trough.yhat(reg+1)=100*yhm; trough.lnQ(reg+1)=100*lqm;
     % nm{reg+1}: index 2 = REGIME=1, index 3 = REGIME=2. The pre-2026-07-12 cell had the two
     % labels SWAPPED (HYBRID numbers printed under the full-MCE header and vice versa) -- caught
     % by cross-checking against the eigenvalue-signed check_bk_report_regime{1,2}.txt (n_exp=11
-    % is unambiguously full-MCE). True ordering: HYBRID deeper/slower (ln_Q -0.451 @Q18) than
-    % full-MCE (-0.433 @Q8) -- forward-looking real side sees through the temporary shock,
-    % matching FR-BDF wp736 Fig 6.2.2's regime ordering.
+    % is unambiguously full-MCE). True ordering: HYBRID deeper/slower than full-MCE -- the
+    % forward-looking real side sees through the temporary shock, matching FR-BDF wp736 Fig 6.2.2.
     nm={'','full-MCE (REGIME=1)','HYBRID (REGIME=2)'};
     pp('\n== %s monetary ==', nm{reg+1});
     pp('100bp eps_i: ln_Q deep trough %+.4f%% @Q%d ; yhat_au trough %+.4f%% @Q%d', 100*lqm,lqi, 100*yhm,yhi);
+    if isfield(oo_.irfs,'u_gap_eps_i')
+        ugr=100*s*oo_.irfs.u_gap_eps_i(:); [ugv,ugq]=max(abs(ugr));
+        pp('100bp eps_i: u_gap peak %+.4f pp @Q%d', ugr(ugq), ugq);
+    end
+    if isfield(oo_.irfs,'u_meas_rep_eps_i')
+        umr=s*oo_.irfs.u_meas_rep_eps_i(:); [~,umq]=max(abs(umr));
+        pp('100bp eps_i: u_meas_rep peak %+.4f pp @Q%d', umr(umq), umq);
+    end
+    if isfield(oo_.irfs,'s_gap_eps_i')
+        sgr=100*s*oo_.irfs.s_gap_eps_i(:); [~,sgq]=max(abs(sgr));
+        pp('100bp eps_i: s_gap peak %+.3f%% @Q%d', sgr(sgq), sgq);
+    end
 end
+
+pp('\n== regime ordering (%s vintage) ==', VINTAGE);
+pp('yhat_au troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.yhat(1), trough.yhat(2), trough.yhat(3));
+pp('ln_Q  troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.lnQ(1), trough.lnQ(2), trough.lnQ(3));
+if trough.yhat(1) > trough.yhat(2) && trough.yhat(2) > trough.yhat(3)
+    pp('ordering VAR < MCE < HYBRID PRESERVED (deeper = more negative).');
+else
+    pp('*** ORDERING CHANGED -- re-read Sec 11.1 before citing. ***');
+end
+
 fclose(fid);
 fprintf('\nwrote CURRENT_IRF_PINS.txt\n');

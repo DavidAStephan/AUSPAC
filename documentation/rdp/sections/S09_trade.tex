@@ -601,7 +601,21 @@ foreign-ownership leakage. In the IRF the channel shows as $\gap{prop}^H$ peakin
 cent at Q5 on a 10~per~cent boom (read from CURRENT\_IRF\_PINS.txt), moving consumption modestly
 before reverting. It is present and correctly signed but empirically tiny: roughly 70~per~cent of
 Australian mining equity is foreign-held ($\phi_{fo} = 0.70$, calibrated from ABS International
-Investment Position data), so most of the windfall accrues to foreign owners and leaves the country
+Investment Position data),\footnote{%
+  $\phi_{fo}$ is anchored to ABS 5302.0 Table~20 (series A3539070F, ``Foreign liabilities ---
+  levels at end of period --- Mining''), which stood at \$736~billion in June~2025, or
+  approximately 62~per~cent of the mining sector's net capital stock of \$1.19~trillion
+  (ABS 5204.0 Table~48A, series A3348056J, current prices).  Table~20 aggregates all
+  instrument types, so translating a total foreign-claims ratio into the equity-only share
+  $\phi_{fo}$ requires two parameters the ABS does not publish: the equity fraction of mining
+  foreign liabilities, and the equity fraction of mining capital.  Under plausible values for
+  an equity-heavy capital-intensive sector (approximately 80 and 70~per~cent respectively) the
+  implied share is 0.71, with the range 0.60--0.80 spanning the assumption uncertainty.  ABS
+  5352.0 does \emph{not} carry an industry split (it disaggregates by counterpart country only),
+  so the earlier ``5352 ballpark'' provenance is superseded.  Because the commodity impulse
+  response is robust across $\phi_{fo}\in[0.6,0.8]$, the calibration is documentation-grade
+  rather than estimation-grade.},
+so most of the windfall accrues to foreign owners and leaves the country
 as primary-income outflow rather than financing domestic demand.
 
 \textit{Fiscal channel.} The corporate-income-tax windfall from a commodity boom is real on the
@@ -628,10 +642,10 @@ the model exists to evaluate. The textbook terms-of-trade story is large and dem
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
 raises real GDP only $+0.599$~per~cent at Q43 and the output gap by $+0.246$~per~cent at Q39
-(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, 2026-07-24b vintage). The AUD
+(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, 2026-07-25 vintage). The AUD
 appreciates strongly ($\gap{s}$ troughs at $-4.211$~per~cent at Q13), and the response is
 inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
-$+1.409$~annualised pp at Q1), both driven by the world-price-taker mining deflator.
+$+1.409$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
 The output gap dips marginally early ($-0.083$~per~cent at Q10) while demand lags the supply
 build-out, before the capacity-export cycle lifts it mildly positive at Q39. The long run is
 real-neutral: both the output gap and $\gap{s}$ revert to approximately zero.
@@ -711,9 +725,9 @@ CURRENT\_IRF\_PINS.txt or the corroborating \texttt{check\_bk\_var} gate output.
 
 \textit{Monetary tightening (100~bp).} A 100~basis-point tightening ($\varepsilon^i$; shock size
 $0.25 = 2.26$ residual standard deviations) appreciates the AUD: $\gap{s}$ troughs at
-$-0.624$~per~cent at Q6 in the production VAR. With $b^x_3$ correctly signed, the appreciation
+$-0.674$~per~cent at Q6 in the production VAR. With $b^x_3$ correctly signed, the appreciation
 reduces exports, delivering the expected demand drag. The forward-financial HYBRID regime (REGIME=2)
-produces a comparable FX trough ($-0.611$~per~cent), re-disciplined by the normalised $pv^{uip}$
+produces a comparable FX trough ($-0.609$~per~cent at Q3), re-disciplined by the normalised $pv^{uip}$
 weight. The moderate aggregate open-economy response --- smaller than the rate-sensitive
 domestic-demand and household-wealth channels that drive the $-0.369$~per~cent output-gap trough at
 Q8 --- is a distinctive feature relative to models that rely more heavily on the FX channel for

@@ -4138,9 +4138,21 @@ d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual de
 alpha_DSR         = -0.1006; // Delta(DSR_gap)->dln_c, percent-on-pp (insig, right-signed); /100 in dln_c_star_bar
 rho_d2y           = 0.68;    // OPTION-A: leverage-gap persistence. ESTIMATED (estimate_leverage_d2y.m, RBA E2 housing debt/income, Hamilton filter t=10.1). Detrend range 0.68-0.98.
 kappa_dsr_d2y     = 0.05;    // OPTION-A: DSR response to the leverage gap (1st-order debt-LEVEL -> debt-service; ~SS debt-service rate, CALIBRATED)
-rho_to            = 0.75;    // C1: housing-turnover gap persistence
-a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); hot markets -> more transactions
-a_to_stamp        = 1.50;    // C1: turnover <- stamp duty (the AU LOCK-IN: higher duty -> fewer transactions). KEY channel; CALIBRATED conservative -- ESTIMATE vs Treasury lock-in elasticity
+rho_to            = 0.75;    // C1: housing-turnover gap persistence. VALIDATED 2026-07-24 on TRUE transfer counts:
+                             // AR(1) on the Hamilton(8,4) gap of log national count (ABS 6432 T2, 2003Q3-2026Q1, N=79)
+                             // gives 0.771 (t=10.6) -- 0.75 is within 1 SE. See research/STAMP_DUTY_ELASTICITY_2026-07-24.md.
+a_to_ph           = 0.50;    // C1: turnover <- house-price MOMENTUM (dln_ph); hot markets -> more transactions.
+                             // NOT supported on true counts (t~-0.5, 2026-07-24); B11's OTC-VALUE support was proxy
+                             // contamination (the OTC value mechanically embeds prices). Stays CALIBRATED.
+a_to_stamp        = 1.50;    // C1: turnover <- stamp duty (the AU LOCK-IN: higher duty -> fewer transactions). KEY channel.
+                             // CALIBRATED CONSERVATIVE, quantified 2026-07-24 against the only verified AU reform-episode
+                             // estimate: Davidoff & Leigh (2013) find elasticity -0.3 (1yr) / -0.6 (3yr sustained) wrt the
+                             // DUTY AMOUNT. Model LR = -a_to_stamp*0.01/(1-rho_to) = -6.0%/pp, i.e. elasticity -0.21..-0.24
+                             // at an average effective rate r=3.5-4% -- BELOW D&L (-7.5..-8.6%/pp at 1yr, -15..-17%/pp
+                             // sustained). Matching D&L's 3yr figure would need a_to_stamp ~3.8-4.3, so any future revision
+                             // points UP, not down. B11's "cut to 0.75-1.0" rested on a unit-conversion error (it read D&L's
+                             // 10% PROPORTIONAL duty rise as a percentage-POINT rate rise) and is WITHDRAWN.
+                             // Formal estimation still needs exogenous rate variation (state reform-episode IV).
 a_to_r            = 0.50;    // C1: turnover <- policy rate (affordability; rate up -> fewer buyers)
 a_d2y_to          = 0.10;    // C2: leverage <- turnover (now the SOLE price->leverage route; new lending = turnover x LTV -> debt-flow/stock ~0.1). CALIBRATED (unestimable w/o turnover data)
 // Deposit interest-income cash-flow channel (asset-side saver leg): mirrors DSR but loads the deposit rate i_dep,

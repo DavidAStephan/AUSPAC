@@ -428,7 +428,7 @@ preliminary estimate and is not the multiplicand that yields 34.32.
 Under the promoted $\lambda_w = 0.4979$ the wage Phillips delivers a year-ended CPI trough
 of $-0.143$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended trough
 $-0.215$\,pp at Q6), inside the empirical RBA band of $-0.10$ to $-0.25$\,pp
-(\texttt{dynare/CURRENT\_IRF\_PINS.txt}, 2026-07-24 vintage).  The peak wage inflation
+(\texttt{dynare/CURRENT\_IRF\_PINS.txt}, 2026-07-25 vintage).  The peak wage inflation
 response shifts from Q4 to Q5 ($-0.1275$\,\%/q at Q5; $-0.1251$ at Q4) under the higher
 own-lag persistence.  The previous $\lambda_w = 0.356$ vintage produced $\approx -0.11$\,pp.
 
@@ -644,7 +644,31 @@ mechanically returns $\rho\approx1$), so the calibrated values remain in force. 
 $\alpha_{lfp,u} = -0.15$) is calibrated small because the Australian participation cycle
 is weak and COVID-dominated in sample. The Beveridge block's two activation knobs are
 held at zero by default and its reduced-form filling coefficient is not the structural
-friction. None of this undermines the block's core contribution --- a coherent four-margin
+friction.
+
+On that last point the evidence is now definitive rather than provisional. The filling
+coefficient $b_{fill,n}$ is \emph{not identified} on available Australian quarterly data,
+for three separable reasons. First, OLS returns the wrong sign in every specification
+($b_{fill,n} = -1.47$, $t = -3.1$ naive; $-2.03$, $t = -4.7$ ex-COVID), which reflects
+pro-cyclical labour demand dominating the filling-friction mechanism rather than the
+mechanism itself. Second, the obvious remedy fails: purging the business cycle with an
+HP-filtered GDP control moves the coefficient by less than one per cent, because the
+control is collinear with the vacancy gap ($\mathrm{corr} = -0.49$). Third, and decisively,
+the ABS Labour Account (cat.\ 6150.0.55.003) publishes \emph{stocks only} --- filled jobs,
+vacancies, and total jobs, 1994:Q4--2026:Q1 --- and no gross hires, separations, accessions,
+or cessations in any of its twenty-two tables. Without a gross-flow series there is no
+instrument correlated with matching efficiency but orthogonal to the cycle: ABS Job Mobility
+is annual, the vacancy stock is already the regressor, and job-advertisement counts are
+themselves pro-cyclical. Identification therefore requires a JOLTS-equivalent quarterly
+flow series (plausibly constructible from Single Touch Payroll administrative records, but
+not published as of this writing) together with a shock to matching efficiency independent
+of the cycle. Until then $b_{fill,n} = 0$ is a data verdict, not a modelling preference.
+The activation consequences are on record: in the sensitivity grid, $b_{fill,n} = 0.05$
+cuts the unemployment response to a 100~basis-point tightening by 36~per~cent and
+$b_{fill,n} = 0.10$ cuts it by 57~per~cent, with the output response essentially unchanged
+in both cases.
+
+None of this undermines the block's core contribution --- a coherent four-margin
 supply side with 1:1 long-run coherence properties, an accounting-consistent
 unemployment gap, and a convex unemployment floor --- but the trend variances should be
 read as architecture placeholders rather than estimates.
