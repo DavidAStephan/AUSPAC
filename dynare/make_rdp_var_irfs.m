@@ -76,7 +76,7 @@ rho_dw = 0.945;
 a1_i          = 0.85;
 a2_i          = 0.0;        % second lag OFF
 alpha_i_belief = 0.0441;    % inflation leg
-beta_u_belief  = 9.90;      % unemployment leg (contemporaneous, model units)
+beta_u_belief  = 9.90;      % unemployment leg (contemporaneous, EFFECTIVE model units = au_pac native 0.099 x the explicit 100* bridge, B13 Phase 1 2026-07-25; the companion A0 needs the effective loading -- keep 9.90)
 
 % Inflation (belief Phillips)
 lambda_pi_belief  = 0.2531;

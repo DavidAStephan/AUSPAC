@@ -1,0 +1,55 @@
+% kappa_w_lambda_cache.txt -- pinned lambda baseline for the kappa_w slope-on-PV normalisation.
+% Written by: dynare/aux/diag_pv_u_scale.m (exact/Lyapunov mode, --cache).
+% Read by:    dynare/aux/check_tier3_sync.sh Leg D.
+% Re-pin with: matlab -sd dynare/aux -batch "diag_pv_u_scale('--cache')"  then commit this file.
+%
+% INVARIANT GUARDED: kappa_w_literal * lambda_companion == kappa_w_effective_target (34.32),
+% where 34.32 = 0.3432 (ESAT-BVAR OLS wage-slack slope, %/q per pp) x 100 (u_gap is FRACTION class).
+% kappa_w is a DERIVED literal: kappa_w = 34.32 / lambda_companion. If the belief companion moves
+% (rho_u_gap, okun_coeff, w_okun_*, h-pac regen, new belief states), lambda moves and the effective
+% wage-Phillips slack response changes with NO change to kappa_w. That is the hazard Leg D guards.
+
+kappa_w_literal        = 351.7;          % au_pac.mod (grep '^kappa_w') -- AUTHORITATIVE, not set by this file
+kappa_w_effective_tgt  = 34.32;          % 0.3432 OLS slope x100 (fraction-class u_gap)
+lambda_companion       = 0.09800361;     % EXACT stationary-covariance slope, esat_consumption companion
+lambda_corr            = 0.665915;       % implied correlation at the exact covariance
+lambda_estimator       = exact_lyapunov; % 'exact_lyapunov' (deterministic) | 'mc_T30000' (legacy, ~0.7% rel sd)
+kappa_w_effective_now  = 34.467870;      % = kappa_w_literal * lambda_companion
+kappa_w_calib_offset   = 0.00431;         % relative: (kappa_w_effective_now - 34.32)/34.32
+
+% LEGACY-OFFSET NOTE (2026-07-25). kappa_w=351.7 was pinned 2026-07-04 off a Monte-Carlo lambda of
+% 0.0976 (diag_pv_u_scale.m, T=30000, rng(7)). That estimator has ~0.706% relative sampling sd
+% (measured across seeds 7-11: 0.098249/0.098613/0.097281/0.098565/0.097200), so 0.0976 was within
+% ~1 sd of the exact value 0.09800361. The exact-lambda equivalent literal would be
+% 34.32/0.09800361 = 350.19. THE LITERAL STAYS 351.7 -- the 0.431% offset is frozen legacy MC noise,
+% recorded here so Leg D does not fire on it. Re-pinning kappa_w is a HUMAN decision, not a gate action.
+
+% ================= REGIME NOTE (measured 2026-07-25, diag_pv_u_scale_regime.m) =================
+% lambda_companion above is a BELIEF-INTERNAL object (belief PV / belief u). The belief VAR is
+% insulated, so it is IDENTICAL under REGIME 0/1/2 -- Leg D is regime-invariant by construction and
+% guards the CALIBRATION BASIS, not any regime's realised slope.
+%
+% The live model's realised slope IS regime-dependent. Model-level measurement (exact MA/IRF
+% covariance, MATCH6 shock set = eps_q/eps_q_m/eps_q_dw/eps_q_us/eps_i/eps_pi, H=800):
+%
+%   REGIME=0 VAR      pv_u_gap = VAR literal      lambda_model = 0.106617   kappa_w*lambda = 37.4973
+%   REGIME=2 HYBRID   pv_u_gap = VAR literal      lambda_model = 0.121606   kappa_w*lambda = 42.7689   (+14.1% vs R0)
+%   REGIME=1 full-MCE pv_u_gap = forward recursion lambda_model = 0.078787  kappa_w*lambda = 27.7092   (-26.1% vs R0)
+%
+% STRUCTURAL CORRECTION to B13 2026-07-24: REGIME=2 does NOT switch pv_u_gap forward. au_pac.mod
+% L39-58 sets PVMODE_ugap=0 for BOTH REGIME=0 and REGIME=2; only REGIME=1 sets it to 1. The R2
+% differential (+14.1%) comes entirely from the changed live u_gap process under the forward
+% FINANCIAL jumpers, with a byte-identical pv_u_gap equation.
+%
+% RETIRED: the closed form lambda_HYBRID = (1-beta_w)/(1-beta_w*rho_u_gap) = 0.1888 ("+94% stronger").
+% Measured forward-branch (REGIME=1) lambda is 0.078787 -- the approximation is off by a factor 2.4
+% AND has the differential's sign backwards (the forward regime is WEAKER, not stronger). It failed
+% because it substituted the BELIEF AR(1) rho_u_gap=0.9123 for the model-solved live u_gap process,
+% and because a univariate AR(1) PV ratio is not the OLS slope. Do not re-derive from it.
+%
+% ESTIMATOR GAP (open, informational): lambda_model(REGIME=0)=0.106617 vs lambda_companion=0.09800361
+% is +8.8%. Not regime dependence -- it is belief-u vs live-u. It implies the REGIME=0 realised
+% effective slope is ~37.50, not the nominal 34.32 target. FLAGGED FOR HUMAN ADJUDICATION ONLY.
+% Leg D deliberately does NOT test this; closing it would require re-pinning kappa_w.
+% Evidence: research/long_horizon_2026-07-25/A2_kappa_w_regime2_design.md
+% ===============================================================================================

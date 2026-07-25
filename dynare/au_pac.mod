@@ -364,7 +364,6 @@ parameters
 	alpha_c_r
 	alpha_i
 	alpha_i_live
-	alpha_k
 	// balanced-growth trend rates, %/quarter
 	g_lambdaN g_pop g_prod g_y
 	// per-component expenditure de-drift rates, %/q
@@ -492,8 +491,6 @@ parameters
 	b2_n
 	b2_pQ
 	b2_x
-	gamma_ulc
-	gamma_uck
 	b3_c
 	b3_ib
 	b3_ih
@@ -917,8 +914,9 @@ parameters
 
 a_pQ_GST = 0.05;
 // CES dual cost coeffs: pinned by CES calibration, NOT free params
-gamma_ulc = 0.2848;   // (1-alpha_k)*sigma_ces: ULC passthrough into VA price  [denton-K re-pin 2026-07-10: was 0.2951]
-gamma_uck = 0.2330;   // alpha_k*sigma_ces: user-cost passthrough into VA price  [denton-K re-pin 2026-07-10: was 0.2415]
+// [D25 Stage 2 tombstone, 2026-07-25] aggregate CES duals gamma_ulc=0.2848 ((1-alpha_k)*sigma_ces) and
+// gamma_uck=0.2330 (alpha_k*sigma_ces) PRUNED: dead since the sector split -- the LIVE VA-price duals are
+// gamma_ulc_nm/gamma_uck_nm (alpha_nm=0.35, sigma_nm=0.5366). alpha_k pruned with them (see tombstone at its old calibration site).
 a_c_PAYG = -0.1;
 // === PAC c block policy function (frozen belief-VAR projection) ===
 // Several states carry EXACTLY-ZERO loadings (ibar, pi_us_gap, pibar_us, wt_H_real_gap below): structural
@@ -1065,7 +1063,7 @@ gamma_uck_nm = 0.1878;   // alpha_nm*sigma_nm; non-mining user-cost passthrough 
 sigma_nm = 0.5366;       // non-mining CES substitution elasticity; loads user-cost target ib_hat  [sector re-pin 2026-07-10: synced to estimate_ces_2026_sector gate-fallback, was 0.545; FD est 0.34 fails [0.4,0.6] gate both under linear and denton]
 delta = 0.0033;      // belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg)
 lambda_q = 0.6769;   // belief-IS own-lag (ESAT-BVAR 2026-07-03 final run; was 0.6959)
-sigma_q = 0.0042;    // belief-IS rate slope, MODEL UNITS. CALIBRATED LIVE-CONSISTENT (ESAT-BVAR 2026-07-03): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine: biased ~0 -- percent-native posterior 0.0555 even under a 0.0648-pinning prior), and the old 0.0648 percent-on-percent vintage made beliefs ~10x MORE rate-sensitive than the live economy. 0.0042 makes the belief IS transmit a 100bp rate gap to ~-0.33% LR belief gap = the LIVE economy response (belief-live transmission consistency). Disclosed as calibrated.
+sigma_q = 0.0042;    // belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma_q IV/SVAR review 2026-07-25, research/long_horizon_2026-07-25/A1_sigma_q_iv_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au_pac.mod's own equations); the AR 95% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma_q = LR*(1-lambda_q)/25 with LR*=0.3250% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. OPEN: a metric ambiguity between the sustained-gap LR (0.325%, this pin) and the shock-IRF trough (belief companion reaches only -0.19% vs the live -0.3694% pin, i.e. ~51%; matching the trough instead would roughly double sigma_q) -- unresolved, zero-data follow-up.
 rho_ynm = 0.30;     // AR persistence of the non-mining output gap (mean-reverts to 0)
 lambda_i = 0.9576;  // live policy-rule rate persistence
 a1_i = 0.85;             // belief rate persistence (monotone AR(1))
@@ -1094,11 +1092,11 @@ h_pac_ib_m_var_s_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_s_gap_lag_lag_1 = 0.0001598740482300;
 rho_s_belief = 0.775;   // F5 FX belief-state persistence (= live rho_s; companion-shared, check_belief_sync-guarded)
 alpha_i_belief = 0.0441; // belief-rule inflation leg (ESAT-BVAR 2026-07-03 final; separate from live alpha_i)
-beta_u_belief = 9.90;   // ESAT-BVAR 2026-07-03 final, MODEL UNITS (percent-native 0.0992 x100), CONTEMPORANEOUS b_u_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise)
+beta_u_belief = 0.099;   // NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b_i_gap eq (100*b_u_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b_u_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them.
 // b_pi_au_gap belief-Phillips literals: the FROZEN companion vintage the h-vectors were generated under.
 // Must equal that vintage's coefficients, NOT the live CPI-block params. gamma_oil_belief != live gamma_oil.
 lambda_pi_belief = 0.2531;   // ESAT-BVAR 2026-07-03
-kappa_pi_belief  = 5.1182;   // belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap
+kappa_pi_belief  = 5.1182;   // belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). IMPLICIT-x100 seam DELIBERATELY KEPT (B13 Phase 2 adjudicated 2026-07-25): an in-equation 100* bridge would be an algebraic identity forcing NO regen, but this literal is the FROZEN companion vintage, guard-pinned by check_belief_sync.m Tier 1a against aux_consumption.mod kappa_pi=5.1182; re-expressing it natively requires touching the insulated belief-VAR generators (no-touch) or the guard. Re-express only at the next deliberate belief regen. ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap
 alpha_pc_belief  = 0.0010;   // ESAT-BVAR 2026-07-03
 beta_pc_m_belief = -0.0003;   // ESAT-BVAR 2026-07-03
 gamma_oil_belief = 0.0239;   // ESAT-BVAR 2026-07-03
@@ -1109,7 +1107,7 @@ alpha_i_live = 1.04;     // Taylor-principle live inflation response
 alpha_i_live = alpha_i;  // default -> live rule bit-identical to production
 @#endif
 beta_i = 0.0837;    // (B1 full-swap: live rule now uses beta_u on u_gap; beta_i retained declared)
-beta_u = 64.4;      // UNITS RESCALE (2026-07-03, deep-review M2): u_gap is FRACTION-class (0.01=1pp) while i_gap/pi_au_gap are percent-class -- the B1 value 0.644 (impact-matched Okun-equiv beta_i/|okun_coeff|=0.0837/0.13, derived in PERCENT units) was riding the seam at ~1/100 strength (effective ~2.6bp p.a. per 1pp; MODEL_HISTORY:715 "effective output response ~nil"). 64.4 = 0.644 x100 restores the intended 0.644 %/q per 1pp unemployment gap (~2.6pp annual, MARTIN-class). REVERT: git (branch fix-deep-review-2026-07-03); pre-fix value 0.644.
+beta_u = 0.644;     // NATIVE OLS value, %/q per 1pp u-gap; the x100 fraction-class bridge is now EXPLICIT in the Taylor rule (100*u_gap(-1)) -- B13 Phase 1, 2026-07-25. Bit-identical to the pre-bridge literal: 0.644*100==64.4 IEEE-exact (asserted at edit). HISTORY: the B1 value 0.644 (impact-matched Okun-equiv beta_i/|okun_coeff|=0.0837/0.13, derived in PERCENT units) rode the class seam at ~1/100 strength (effective ~2.6bp p.a. per 1pp; MODEL_HISTORY:715 "effective output response ~nil"); deep-review M2 (2026-07-03) rescaled the LITERAL to 64.4 = 0.644 x100; B13 Phase 1 (2026-07-25) moved the x100 into the equation as a visible bridge and restored the OLS literal. Intended response unchanged: 0.644 %/q per 1pp (~2.6pp annual, MARTIN-class).
 lambda_q_us = 0.8057;
 lambda_q_us_belief = 0.8954;   // BELIEF-companion US-gap AR (ESAT-BVAR 2026-07-03 posterior; b_yhat_us only; structural lambda_q_us stays 0.8057)
 lambda_pi_us = 0.6529;
@@ -1123,7 +1121,16 @@ pi_ss_au = 0.625;
 pi_ss_us = 0.5;
 lambda_dom = 0.399;
 omega_pQ = 0.46;
-alpha_k = 0.45;   // gross BGP capital share; now used ONLY in the gamma_ulc/gamma_uck VA-price-passthrough comments (NO longer in g_prod/dln_prod after the 2026-06-25 Harrod-neutral unification). Differs from CES alpha_nm=0.35 (disclosed).
+// [D25 Stage 2 tombstone, 2026-07-25] alpha_k = 0.45 (gross aggregate BGP capital share, ABS 5204 T48) PRUNED:
+// dead in every live equation since the 2026-06-25 Harrod-neutral unification (g_prod = g_lambdaN) and the
+// sector-gamma takeover; its only readers were the dead aggregate gamma_ulc/gamma_uck (pruned, see their
+// tombstone) and the OFFLINE levels_ss.m Jorgenson K/Y closure, which now carries a local alpha_k_legacy=0.45.
+// Live CES share is alpha_nm = 0.35 (gross factor-payment concept, internally consistent). The Jorgenson-vs-
+// accumulation K/Y wedge (18.19q vs 6.22q) is a disclosed risk-premium feature in levels_ss_report.txt, NOT an error.
+// [PART-C correction, 2026-07-25] figure updated from the tombstone's original 17.65q: the offline
+// levels_ss.m wacc formula was missing the (1-omega_x) term-premium load factors carried in the
+// compiled SS (au_pac.mod steady_state_model, ~L3640); fixing that (unrelated to D25 pruning) moved
+// the real user cost and hence the Jorgenson K/Y from 17.65q to 18.19q. Accumulation closure (6.22q) unchanged.
 // === balanced-growth trend rates (%/quarter) ============================================
 // Master Harrod-neutral g_y = g_lambdaN + g_pop. lambdaN = labour-augmenting (Harrod-neutral) technology, so
 // labour productivity grows at g_lambdaN (NOT g_lambdaN/(1-alpha): that Hicks conversion was retired 2026-06-25,
@@ -1939,7 +1946,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
     // belief policy rate: monotone AR(1) at rho=0.85 (a1_i; a2_i=0 -> b_i_gap_lag inert).
     [blockname='',name='b_i_gap']
-    b_i_gap = a1_i*b_i_gap(-1) + a2_i*b_i_gap_lag(-1) + alpha_i_belief*b_pi_au_gap(-1) - beta_u_belief*b_u_gap + eps_i;   // ESAT-BVAR 2026-07-03: CONTEMPORANEOUS b_u_gap (triangular A0 -- see beta_u_belief comment) + own alpha_i_belief (was borrowing live alpha_i)
+    b_i_gap = a1_i*b_i_gap(-1) + a2_i*b_i_gap_lag(-1) + alpha_i_belief*b_pi_au_gap(-1) - beta_u_belief*(100*b_u_gap) + eps_i;   // ESAT-BVAR 2026-07-03: CONTEMPORANEOUS b_u_gap (triangular A0 -- see beta_u_belief comment) + own alpha_i_belief (was borrowing live alpha_i). 100* = EXPLICIT fraction->percent bridge (beta_u_belief native 0.099 -- B13 Phase 1 2026-07-25, algebraic identity).
 
     [blockname='',name='b_i_gap_lag']
     b_i_gap_lag = b_i_gap(-1);
@@ -2169,7 +2176,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='i_gap']
 	// Taylor rule: alpha_i<1 (AU estimate); nominal anchoring carried by pibar_au (SEMI-endogenous: omega_pibar=0.30 de-anchoring weight, reverts to pi_ss at 0.93 -- comment fixed 2026-07-03).
-	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) - beta_u * u_gap(-1)) + eps_i;   // B1 full-swap: live Taylor activity leg on the UNEMPLOYMENT gap (MARTIN), not the output gap. alpha_i_live = alpha_i (STRONG_TAYLOR -> 1.04)
+	i_gap =  lambda_i * i_gap(-1) + (1 - lambda_i) * (alpha_i_live * pi_au_gap(-1) - beta_u * (100*u_gap(-1))) + eps_i;   // B1 full-swap: live Taylor activity leg on the UNEMPLOYMENT gap (MARTIN), not the output gap. alpha_i_live = alpha_i (STRONG_TAYLOR -> 1.04). 100* = EXPLICIT fraction->percent bridge (u_gap 0.01=1pp; beta_u native 0.644 -- B13 Phase 1 2026-07-25, algebraic identity).
 
 	[blockname='',name='pi_au']
 	// CPI as structural aggregate of food/energy/core deflators + w_cpi_rent*(pibar_au + pi_Q_dw) rent leg (SS-exact).
@@ -2338,7 +2345,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_y_star_nm']
 	// lambdaN-FIX (2026-06-23): labour input = EXOGENOUS population trend dln_pop_bar, NOT the output-inverted employment
 	// trend (dln_n_star_bar - Delta yhat_nonfarm). The two are algebraically identical EXCEPT dln_n_star_bar embeds
-	// -dln_lambdaN/(1-alpha_k) (productivity backed out of OUTPUT); feeding that into the potential CES made a lambdaN rise
+	// -dln_lambdaN/(1-alpha_k) (productivity backed out of OUTPUT; historical formula -- alpha_k=0.45, param pruned 2026-07-25 D25-S2); feeding that into the potential CES made a lambdaN rise
 	// SHRINK the labour input -> potential responded WRONG-SIGNED (-0.27, should be +1). dln_lambdaN==0 for every non-lambdaN
 	// shock, so this is BIT-IDENTICAL except eps_lambdaN_LR, which it corrects to +1. (dln_n_star_bar stays the trend
 	// EMPLOYMENT object for the labour block ln_N_star, where the output-inversion is correct.)
@@ -2655,9 +2662,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_prod']
 	// CONSISTENCY FIX (2026-06-25): labour productivity grows 1:1 with the labour-augmenting (Harrod-neutral)
-	// technology lambdaN. Was dln_lambdaN/(1-alpha_k) -- the Cobb-Douglas-HICKS conversion, inconsistent with the
+	// technology lambdaN. Was dln_lambdaN/(1-alpha_k) (historical -- alpha_k=0.45, param pruned 2026-07-25 D25-S2) -- the Cobb-Douglas-HICKS conversion, inconsistent with the
 	// labour-augmenting CES (ln_QN_nm uses ln_N_eff+ln_lambdaN, output 1:1) -> it over-stated the wage/ULC/deflator
-	// response to a lambdaN shock by 1/(1-alpha_k)~1.82x. dln_lambdaN==0 for non-lambdaN shocks => BIT-IDENTICAL.
+	// response to a lambdaN shock by 1/(1-alpha_k)~1.82x (alpha_k=0.45, retired). dln_lambdaN==0 for non-lambdaN shocks => BIT-IDENTICAL.
 	dln_prod =  dln_lambdaN;
 
 	[blockname='',name='dln_ulc']
@@ -2690,7 +2697,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='dln_n_star_bar']
 	// EMPLOYMENT-TREND FIX (2026-06-23): natural/trend employment = labour SUPPLY (population trend), NOT the
-	// output-inverted "employment implied by output and productivity" (Delta yhat_nonfarm - dln_lambdaN/(1-alpha_k)).
+	// output-inverted "employment implied by output and productivity" (Delta yhat_nonfarm - dln_lambdaN/(1-alpha_k); historical -- alpha_k=0.45, param pruned 2026-07-25 D25-S2).
 	// The old form made trend employment FALL when productivity rose (productivity outpaces output) -> a lambdaN rise
 	// collapsed reported employment, incoherent with full-employment labour supply. Now a lambdaN rise leaves trend
 	// employment unchanged (supply-pinned); the productivity gain shows up as output/wages. REPORTING-ONLY chain
@@ -4235,8 +4242,13 @@ shocks;
 // Estimation works in PERCENT; estimated residual stds entering FRACTION-class equations are converted /100 below.
 // CAVEAT: cross-class couplings estimated percent-on-percent (b2_c, kappa_pi, sigma_q, okun_coeff, ...) are
 // implicitly ~100x stronger than literal OLS — that IS the published transmission; native fraction re-estimation
-// is the eventual clean-up. kappa_w is the mirror case (fraction input -> percent output), re-scaled to apply the
-// empirical wage-slack slope.
+// of the remainder is the eventual clean-up (sigma_q: IV/SVAR found INFEASIBLE in-repo 2026-07-25, value KEPT and
+// reclassified IMPOSED -- see its calibration comment; B13 Phase 3 CLOSED). kappa_w is the mirror case
+// (fraction input -> percent output), re-scaled to apply the empirical wage-slack slope.
+// UPDATE (2026-07-25, B13 Phase 1): the two Taylor-rule seams are now NATIVE — beta_u=0.644 and
+// beta_u_belief=0.099 carry EXPLICIT 100* bridges in their equations (bit-identical re-expression of the old
+// implicit x100 literals 64.4/9.90). kappa_pi_belief=5.1182 deliberately stays implicit-x100 (frozen companion
+// vintage, guard-pinned — see its comment at the calibration).
 // ================================================================================================
     // eps_i/eps_pi PERCENT-class; eps_q enters the live fraction-class demand bracket + shadow belief — converted /100.
     var eps_q;          stderr 0.005356;  // E-SAT IS residual -> fraction

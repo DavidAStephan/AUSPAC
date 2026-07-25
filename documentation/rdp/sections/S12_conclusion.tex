@@ -63,11 +63,17 @@ the approximately 55-year foreign-price trend prevents the data from separating 
 weights; AUSPAC therefore imposes the FR-BDF cointegrating weights and estimates only the
 ECM speeds and short-run pass-throughs, retaining the borderline export-price speed under the
 OLS-over-calibration convention.  Third, the legacy gross-value-added capital share
-($\alpha_k = 0.45$) is inconsistent with the net-accumulation share the two capital-stock
-closures imply, and a coordinated supply-block recalibration to reconcile the two --- which
-cascades into the TFP and growth drifts --- is outstanding; the live CES capital share
-($\alpha_{\secnm} = 0.35$) and the Harrod-neutral specification ($k^{*} \to 0$) are internally
-consistent, but the broader reconciliation awaits.  Fourth, the household commodity loading
+($\alpha_k = 0.45$) is no longer part of the model: it has been dead in every live equation
+since the Harrod-neutral unification closed the TFP and growth-drift cascade
+($g_{prod} = g_{\lambda N}$, with the drift itself unchanged), and the parameter has now been
+pruned, surviving only as a local constant in the offline steady-state diagnostic.  The live
+CES capital share ($\alpha_{\secnm} = 0.35$) and the Harrod-neutral specification
+($k^{*} \to 0$) are internally consistent --- the CES share is a gross factor-payment concept,
+and recalibrating it toward the net-accumulation reconciler ($\approx 0.15$) was considered
+and rejected as a concept error.  What remains is a disclosed calibration tension rather than
+an outstanding fix: the offline levels diagnostic surfaces a Jorgenson-versus-accumulation
+$K/Y$ wedge ($18.19$ against $6.22$ quarters), reflecting the risk premium in the Australian
+cost of capital, not a model error.  Fourth, the household commodity loading
 ($\alpha_{prop,com} = 0.01$) rests on a weak estimate, the commodity-currency loading is held at
 a calibrated working value well below its reduced-form data point to avoid double-counting the UIP
 appreciation, and the benchmark comparison with the Australian peers MARTIN, and PEER-A
@@ -83,9 +89,9 @@ $P_t \cdot Q_t$ aggregation, with nominal lines already carried as a report-only
 reconciled to GDP-E at machine precision.  The second is the in-model levels conversion: turning
 on the live trending-target solve, which would bridge AUSPAC to its stated end-state as a
 genuine ECB-MC-style trending-target model and make the full-MCE regime the natural production
-configuration.  Around these sit supporting refinements: reconciling the capital-share wedge in
-a coordinated supply pass; sharpening the deflator cointegrations through longer or instrumented
-samples; pinning the commodity-income and debt-service loadings on microdata moments; and adding
+configuration.  Around these sit supporting refinements: sharpening the deflator cointegrations through longer
+or instrumented samples; pinning the commodity-income and debt-service loadings on microdata
+moments; and adding
 the self-employed sector, which is currently absorbed into the residual non-mining-market block.
 On the policy-analysis side the model has already been extended with a finite-horizon
 optimal-control projection that computes a loss-minimising cash-rate path from the jump-off

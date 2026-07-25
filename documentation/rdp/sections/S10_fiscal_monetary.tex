@@ -332,7 +332,7 @@ unemployment gap:
   i^{gap}_t
   \;=\; \lambda_i\,i^{gap}_{t-1}
   \;+\; (1-\lambda_i)\,\bigl(\alpha_i\,\tilde\pi^{au}_{t-1}
-        - \beta_u\,u^{gap}_{t-1}\bigr)
+        - \beta_u\,(100\,u^{gap}_{t-1})\bigr)
   \;+\; \varepsilon^i_t,
 \end{equation}
 
@@ -356,17 +356,21 @@ Two design choices in \eqref{eq:taylor} are worth stating explicitly.  First, th
 \textbf{activity argument is the unemployment gap, not the output gap}.  This is the
 MARTIN convention \citep{cusbert2018martin,peerB2024}, matching the RBA's
 dual-mandate framing in which the labour-market Okun gap is the operational target.  The
-loading $\beta_u = 64.4$ is imposed as the Okun-equivalent of the historical output-gap
-response: $\beta_u = 100 \times \beta_i / |\text{okun}|$, with the retained legacy
-estimate $\beta_i = 0.0837$ and an Okun coefficient of $0.13$.\footnote{\label{fn:betau_units}%
-The factor of one hundred is a units doctrine repair.  The unemployment gap is
+loading is the Okun-equivalent of the historical output-gap response,
+$\beta_u = \beta_i / |\text{okun}| = 0.0837/0.13 = 0.644$\,\%/quarter per percentage point,
+with the retained legacy estimate $\beta_i = 0.0837$; the fraction-class unemployment gap
+enters through an explicit $\times 100$ bridge,
+$\beta_u\,(100\,u^{gap}_{t-1})$.\footnote{\label{fn:betau_units}%
+The visible factor of one hundred is the two-class units bridge.  The unemployment gap is
 \emph{fraction-class} ($0.01 = 1$\,pp) while the inflation and rate gaps are
-\emph{percent-class} (already in \%/quarter).  Without the rescale the uncorrected
-value $\beta_u = 0.644$ rides the percent/fraction seam at roughly $1/100$ effective
-strength --- an output response of approximately nil.  The rescaled value
-$\beta_u = 64.4$ delivers $0.644$\,\%/quarter per one-percentage-point rise in
-unemployment ($\approx 2.6$\,pp annual), the MARTIN-class response.  $\beta_i$ is
-declared and retained for documentation but enters no live equation.}  Second, the rule
+\emph{percent-class} (already in \%/quarter).  The bridge was first applied as an implicit
+literal rescale ($\beta_u = 64.4 = 0.644 \times 100$, the 2026-07-03 units repair, after the
+uncorrected value had ridden the percent/fraction seam at roughly $1/100$ effective strength
+--- an output response of approximately nil); the model now carries the bridge explicitly in
+the equation with the native value $\beta_u = 0.644$, a bit-identical re-expression.  The rule
+delivers $0.644$\,\%/quarter per one-percentage-point rise in unemployment
+($\approx 2.6$\,pp annual), the MARTIN-class response.  $\beta_i$ is declared and retained for
+documentation but enters no live equation.}  Second, the rule
 is \textbf{heavily inertial}: $\lambda_i = 0.9576$ implies a half-life of roughly sixteen
 quarters, so a transitory demand shock is met by a gradual, persistent rate path rather
 than a sharp adjustment.  The inflation loading $\alpha_i = 0.3001$ is an AU OLS estimate
@@ -553,7 +557,7 @@ $a_{1,i} = 0.85$:
   b^{i,gap}_t
   \;=\; a_{1,i}\,b^{i,gap}_{t-1}
   \;+\; \alpha_i^{bel}\,b^{\pi}_{t-1}
-  \;-\; \beta_u^{bel}\,b^{u}_{gap,t}
+  \;-\; \beta_u^{bel}\,\bigl(100\,b^{u}_{gap,t}\bigr)
   \;+\; \varepsilon^i_t,
   \qquad a_{1,i} = 0.85,\quad a_{2,i} = 0.
 \end{equation}

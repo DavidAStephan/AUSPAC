@@ -25,7 +25,11 @@ ev  = (T-NW+1):T;                      % forecast targets t; origin is t-1
 
 % Fixed AU model coefficients (from au_pac.mod)
 lambda_pi = 0.2588; kappa_pi = -0.0336;                 % CPI Phillips (var_pi_au_gap)
-lambda_q  = 0.6959; sigma_q  = 0.0648; delta = 0.1989;  % E-SAT IS curve (var_yhat_au)
+% E-SAT IS curve (var_yhat_au) -- K4 fix (A1 sigma_q IV/SVAR review, 2026-07-25): this vintage
+% was stale AND un-bridged (lambda_q=0.6959, sigma_q=0.0648 percent-native, delta=0.1989 --
+% 0.0648 is a 100x units bug, sitting where the MODEL-UNIT sigma_q=0.0042 belongs; the current
+% ESAT-BVAR 2026-07-03 final-run vintage is au_pac.mod:1065-1066/1064). Re-pinned to current.
+lambda_q  = 0.6769; sigma_q  = 0.0042; delta = 0.0033;  % E-SAT IS curve (var_yhat_au)
 
 rmse = @(e) sqrt(mean(e.^2));
 

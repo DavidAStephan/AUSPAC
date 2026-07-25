@@ -12,7 +12,7 @@ Parameter & Description & {Value} & Status & Source \\
 \multicolumn{5}{l}{\textit{Panel A\quad Live rule \eqref{eq:taylor}}} \\[2pt]
 $\lambda_i$            & Rate-smoothing persistence           & 0.9576 & Estimated (AU OLS)            & Rule reconciliation \\
 $\alpha_i$             & CPI-inflation-gap response           & 0.3001 & Estimated                     & Rule reconciliation \\
-$\beta_u$              & Unemployment-gap response$^\dagger$  & 64.4   & Imposed (Okun conversion)     & B1 swap / M2 rescale \\
+$\beta_u$              & Unemployment-gap response$^\dagger$  & 0.644  & Imposed (Okun conversion)     & B1 swap / B13 native bridge \\
 $\beta_i$              & Output-gap loading (legacy, unused)  & 0.0837 & Estimated (legacy)            & --- \\[6pt]
 \multicolumn{5}{l}{\textit{Panel B\quad Neutral-rate anchor \eqref{eq:i_anchor}}} \\[2pt]
 $\lambda_{\bar\imath}$ & Anchor AR(1) persistence             & 0.985  & Calibrated                    & --- \\
@@ -21,9 +21,10 @@ $i_{ss}$               & Steady-state cash rate               & 1.0491 & Calibra
 \end{tabular}
 \vspace{4pt}
 
-\noindent\small $^\dagger$ $\beta_u = 64.4$ is in units consistent with the fraction-class
-unemployment gap ($0.01 = 1\,\text{pp}$) and the percent-class rate gap: it delivers
-$0.644$\,\%/quarter per 1\,pp rise in unemployment ($\approx 2.6$\,pp annual), the
-MARTIN class response.  The implied output-gap weight is
-$\beta_i = \beta_u \times |\text{okun}| / 100 = 0.0837$ (\emph{see} footnote~\ref{fn:betau_units}).
+\noindent\small $^\dagger$ $\beta_u = 0.644$ is the native value in \%/quarter per percentage
+point; the fraction-class unemployment gap ($0.01 = 1\,\text{pp}$) enters the rule through an
+explicit $\times 100$ bridge, so the delivered response is $0.644$\,\%/quarter per 1\,pp rise
+in unemployment ($\approx 2.6$\,pp annual), the MARTIN class response.  The implied
+output-gap weight is $\beta_i = \beta_u \times |\text{okun}| = 0.0837$
+(\emph{see} footnote~\ref{fn:betau_units}).
 \end{table}

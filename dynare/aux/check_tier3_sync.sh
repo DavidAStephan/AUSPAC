@@ -214,6 +214,78 @@ RUNTIME_PV="$(elapsed $t0)s"
 echo "  Leg C elapsed: $RUNTIME_PV"
 
 # ============================================================
+# LEG D: kappa_w lambda-drift guard (A2, 2026-07-25)
+# ============================================================
+# Re-derives the belief-companion lambda that kappa_w=351.7 was normalised against, and asserts it
+# has not drifted from the committed pin. RED FLAG semantics: a FAIL means "a human must decide
+# whether to re-pin kappa_w", NOT "the model is broken".
+#
+# SCOPE (explicit): Leg D guards the CALIBRATION BASIS ONLY, which is REGIME-INVARIANT -- the belief
+# VAR is insulated, so the companion Phi is identical under REGIME 0/1/2. Leg D therefore says
+# NOTHING about any regime's realised effective slope. The measured per-regime differentials
+# (R2 +14.1%, R1 -26.1% vs R0) are DOCUMENTED in kappa_w_lambda_cache.txt and are NOT gated here;
+# re-measuring them costs 3 full au_pac compiles and belongs in diag_pv_u_scale_regime.m, run
+# on demand after any belief regen -- not at commit time.
+echo ""
+echo "---- Leg D: kappa_w lambda-drift guard (diag_pv_u_scale exact) ----"
+t0=$(date +%s)
+KW_CACHE="$AUXDIR/kappa_w_lambda_cache.txt"
+
+if [ "${AUSPAC_LEGD:-1}" != "1" ]; then
+    log_ok "Leg D SKIPPED (AUSPAC_LEGD=0)"
+elif [ ! -f "$KW_CACHE" ]; then
+    log_fail "Leg D ABORTED: $KW_CACHE not found (is it force-added? .gitignore *.txt ignores it)"
+else
+    lam_cache="$(sed -n 's/^lambda_companion *= *\([-0-9.eE+]*\);.*/\1/p' "$KW_CACHE" | tail -1 || true)"
+    kw_lit="$(grep -E '^kappa_w[[:space:]]+=' "$MOD" | sed 's/.*= *//;s/;.*//' | head -1 || true)"
+    echo "  cache lambda_companion:  $lam_cache"
+    echo "  au_pac.mod kappa_w:      $kw_lit"
+
+    "$M" -sd "$AUXDIR" -batch "diag_pv_u_scale" > "$AUXDIR/check_tier3_lambda.log" 2>&1 || true
+    lam_fresh="$(sed -n 's/^LAMBDA_EXACT *= *\([-0-9.eE+]*\).*/\1/p' "$AUXDIR/check_tier3_lambda.log" | tail -1 || true)"
+    echo "  fresh  lambda_exact:     $lam_fresh"
+
+    if [ -z "$lam_fresh" ]; then
+        log_fail "Leg D: could not parse LAMBDA_EXACT from check_tier3_lambda.log (diag_pv_u_scale failed?)"
+    elif [ -z "$lam_cache" ] || [ -z "$kw_lit" ]; then
+        log_fail "Leg D: could not parse lambda_companion from cache or kappa_w from au_pac.mod"
+    else
+        read -r d1_rel d2_eff d2_rel d1_verdict d2_verdict <<EOF
+$(awk -v lf="$lam_fresh" -v lc="$lam_cache" -v kw="$kw_lit" 'BEGIN{
+    d1 = (lf-lc)/lc; if (d1<0) d1=-d1;
+    eff = kw*lf; d2 = (eff-34.32)/34.32; if (d2<0) d2=-d2;
+    printf "%.3e %.6f %.5f %s %s", d1, eff, d2, (d1<1e-6?"OK":"DRIFT"), (d2<0.01?"OK":"OFFTGT");
+}')
+EOF
+        # --- D1: drift tripwire. Estimator is deterministic -> ANY change means the companion moved.
+        if [ "$d1_verdict" = "OK" ]; then
+            log_ok "Leg D/D1 lambda PINNED: fresh=$lam_fresh == cache=$lam_cache (rel dev $d1_rel < 1e-6)"
+        else
+            log_fail "Leg D/D1 lambda DRIFT: fresh=$lam_fresh vs cache=$lam_cache (rel dev $d1_rel)"
+            log_fail "  RED FLAG -- the belief companion moved (rho_u_gap / okun_coeff / w_okun_* / h-pac regen /"
+            log_fail "  new belief state). kappa_w=$kw_lit is now normalised against a stale lambda."
+            log_fail "  HUMAN DECISION required, one of:"
+            log_fail "   (a) RE-PIN:  set kappa_w = 34.32/$lam_fresh in au_pac.mod, re-run"
+            log_fail "                diag_pv_u_scale('--cache'), commit BOTH the literal and the cache,"
+            log_fail "                then re-pin IRFs (repin_run.sh) -- the wage-Phillips slope moves."
+            log_fail "   (b) ACCEPT:  keep kappa_w, run diag_pv_u_scale('--cache') to re-baseline the cache,"
+            log_fail "                and record the new kappa_w_calib_offset + rationale in the cache header."
+            log_fail "  Do NOT silently re-baseline the cache without choosing (a) or (b) on the record."
+        fi
+
+        # --- D2: calibration-consistency audit (informational; tolerant of the frozen legacy offset).
+        if [ "$d2_verdict" = "OK" ]; then
+            log_ok "Leg D/D2 invariant OK: kappa_w*lambda = $d2_eff vs target 34.32 (rel gap $d2_rel < 0.01)"
+        else
+            log_fail "Leg D/D2 invariant OFF TARGET: kappa_w*lambda = $d2_eff vs 34.32 (rel gap $d2_rel >= 0.01)"
+            log_fail "  RED FLAG -- effective wage-Phillips slack slope has left its +-1% band. Human adjudication."
+        fi
+    fi
+fi
+RUNTIME_LEGD="$(elapsed $t0)s"
+echo "  Leg D elapsed: $RUNTIME_LEGD"
+
+# ============================================================
 # Write report
 # ============================================================
 N_OK="${#OK_LINES[@]}"
@@ -227,6 +299,7 @@ printf 'Run: %s\n' "$(ts)"
 printf 'Leg A (h_pac) elapsed:        %s\n' "$RUNTIME_HPAC"
 printf 'Leg B (kappa_c_gn) elapsed:   %s\n' "$RUNTIME_KAPPA"
 printf 'Leg C (pv-literal hash) elapsed: %s\n' "${RUNTIME_PV:-n/a}"
+printf 'Leg D (kappa_w lambda) elapsed: %s\n' "${RUNTIME_LEGD:-n/a}"
 printf '\n== OK (%d) ==\n' "$N_OK"
 [ "${#OK_LINES[@]}" -gt 0 ] && for l in "${OK_LINES[@]}"; do printf '  + %s\n' "$l"; done
 printf '\n== FAIL (%d) ==\n' "$N_FAIL"
@@ -240,6 +313,11 @@ printf '  kappa_c_gn desync: the decision to re-pin belongs to the orchestrator.
 printf '  au_pac.mod and kappa_c_gn_regen.txt were restored to committed bytes.\n'
 printf '  Leg C (pv-literal): on FAIL, run check_pv_literals.sh --repin after legitimate regen,\n'
 printf '  or restore au_pac.mod from pv_var_hvectors.txt if the edit was accidental.\n'
+printf '  Leg D (kappa_w lambda): D1 is an exact-reproduction tripwire on the belief-companion lambda;\n'
+printf '  D2 audits kappa_w*lambda against 34.32 with a 1%% band (current gap +0.43%% is frozen legacy MC\n'
+printf '  noise in the 2026-07-04 pin -- documented in kappa_w_lambda_cache.txt, NOT drift).\n'
+printf '  Leg D is REGIME-INVARIANT (insulated belief VAR) and guards the calibration basis only.\n'
+printf '  Per-regime realised slopes: run diag_pv_u_scale_regime.m on demand (3 compiles, ~60s).\n'
 } > "$REPORT"
 
 echo ""

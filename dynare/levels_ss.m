@@ -13,7 +13,7 @@
 %
 % Run: /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "levels_ss"
 % Writes dynare/levels_ss_report.txt. EXPECTED: all HARD asserts pass; the K/Y closure emits a
-% WARN (accumulation 9.09q vs Jorgenson 17.65q) -- a genuine, surfaced calibration wedge, NOT a failure.
+% WARN (accumulation 6.22q vs Jorgenson 18.19q) -- a genuine, surfaced calibration wedge, NOT a failure.
 %
 % UNITS: rates (i_ss, pi_ss_au, wacc, spreads, g_*) are PERCENT per quarter; delta_k is a
 % FRACTION per quarter. Ratios that mix them divide the %/q rates by 100 (-> fraction/q); uc_k
@@ -26,11 +26,21 @@ gp = @(nm) M_.params(find(strcmp(M_.param_names, nm), 1));   % param by name
 % ---- pull the live calibration --------------------------------------------------------------
 w_c=gp('w_c'); w_ib=gp('w_ib'); w_ih=gp('w_ih'); w_g=gp('w_g'); w_x=gp('w_x'); w_m=gp('w_m');
 w_qn_m=gp('w_qn_m'); w_qn_nm=gp('w_qn_nm'); w_qn_nmk=gp('w_qn_nmk'); w_qn_dw=gp('w_qn_dw');
-alpha_k=gp('alpha_k'); delta_k=gp('delta_k');
+w_qn_ag=gp('w_qn_ag');   % PART-C fix (2026-07-25): agriculture carved from w_qn_nm (5-way VA partition,
+                         % au_pac.mod L1546); levels_ss's 4-way sum-to-1 assert predates that carve and
+                         % was reading a stale 0.6043 pre-carve w_qn_nm -- now 0.5830 + w_qn_ag=0.0213.
+alpha_k_legacy = 0.45;   % D25 Stage 2 (2026-07-25): alpha_k pruned from au_pac.mod (dead in all live equations);
+                         % kept here as the GROSS ABS 5204 T48 aggregate share -- used ONLY by the offline
+                         % Jorgenson K/Y closure and the labour-share report line below.
+alpha_k = alpha_k_legacy; delta_k=gp('delta_k');
 g_lambdaN=gp('g_lambdaN'); g_pop=gp('g_pop'); g_prod=gp('g_prod'); g_y=gp('g_y');
 i_ss=gp('i_ss'); pi_ss_au=gp('pi_ss_au'); tp_ss=gp('tp_ss');
 w_COE=gp('w_COE'); w_LB=gp('w_LB_firms'); w_BBB=gp('w_BBB');
 s_COE=gp('s_COE_ss'); s_LB=gp('s_LB_firms_ss'); s_BBB=gp('s_BBB_ss');
+omega_coe=gp('omega_coe'); omega_lb=gp('omega_lb'); omega_bbb=gp('omega_bbb');
+                         % PART-C fix (2026-07-25): the compiled SS (au_pac.mod L3640) loads the term
+                         % premium at (1-omega_x) per leg, not tp_ss flat -- this script's wacc formula
+                         % was missing that factor (pre-existing, surfaced by re-running the diagnostic).
 share_n_nm=gp('share_n_nm'); share_n_m=gp('share_n_m'); share_n_nmk=gp('share_n_nmk');
 
 TOL = 1e-9;
@@ -45,8 +55,8 @@ warns = {};
 na_resid = w_c + w_ib + w_ih + w_g + w_x - w_m - 1;
 assert(abs(na_resid) < TOL, 'levels_ss: NA identity C+IB+IH+G+X-M != 1 (resid %.3e)', na_resid);
 
-% (b) sector VA weights -- HARD assert sum to 1 ----------------------------------------------
-va_resid = w_qn_m + w_qn_nm + w_qn_nmk + w_qn_dw - 1;
+% (b) sector VA weights -- HARD assert sum to 1 (5-way: mining/nm-mkt/non-mkt/dwellings/agriculture) --
+va_resid = w_qn_m + w_qn_nm + w_qn_nmk + w_qn_dw + w_qn_ag - 1;
 assert(abs(va_resid) < TOL, 'levels_ss: sector VA weights != 1 (resid %.3e)', va_resid);
 
 % (c) drift split -- HARD assert the Harrod-neutral identities --------------------------------
@@ -56,7 +66,7 @@ nom_trend = g_y + pi_ss_au;            % nominal aggregates grow at g_y + pi  (%
 real_short = i_ss - pi_ss_au;          % real SS short rate (%/q)
 
 % (d) WACC / user cost SS -- mirror the compiled SS (au_pac.mod) ------------------------------
-wacc = w_COE*(i_ss+tp_ss+s_COE) + w_LB*(i_ss+tp_ss+s_LB) + w_BBB*(i_ss+tp_ss+s_BBB);  % nominal %/q
+wacc = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE) + w_LB*(i_ss+(1-omega_lb)*tp_ss+s_LB) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB);  % nominal %/q (mirrors au_pac.mod L3640 steady_state_model)
 uc_k = wacc + 100*delta_k - pi_ss_au;  % compiled uc_k (M4+M6 2026-06-11: real, uniform %/q; == 100*ruc below)
 % bit-equal cross-check against the solved SS (oo_.dr.ys — oo_.steady_state is never
 % populated by stoch_simul; the old guard read zeros and silently skipped, audit H3 class)
@@ -113,7 +123,7 @@ L{end+1} = 'Deviation model => great ratios + base-anchored levels; in-model lev
 L{end+1} = '';
 L{end+1} = '-- Expenditure great ratios (share of GVA) --   [NA identity C+IB+IH+G+X-M=1: PASS]';
 L{end+1} = sprintf('   C/Y=%.3f  IB/Y=%.3f  IH/Y=%.3f  G/Y=%.3f  X/Y=%.3f  M/Y=%.3f', w_c,w_ib,w_ih,w_g,w_x,w_m);
-L{end+1} = sprintf('-- Sector VA weights (sum=1: PASS) --   mining=%.4f nm-mkt=%.4f non-mkt=%.4f dwell=%.4f', w_qn_m,w_qn_nm,w_qn_nmk,w_qn_dw);
+L{end+1} = sprintf('-- Sector VA weights (sum=1: PASS) --   mining=%.4f nm-mkt=%.4f non-mkt=%.4f dwell=%.4f ag=%.4f', w_qn_m,w_qn_nm,w_qn_nmk,w_qn_dw,w_qn_ag);
 L{end+1} = '';
 L{end+1} = '-- Balanced-growth drift (%/q) --';
 L{end+1} = sprintf('   g_lambdaN=%.3f  g_prod=g_lambdaN=%.3f  g_pop=%.3f  g_y=g_prod+g_pop=%.3f', g_lambdaN,g_prod,g_pop,g_y);

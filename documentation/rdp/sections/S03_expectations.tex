@@ -125,10 +125,10 @@ unemployment-gap loading,
   \label{eq:belief_policy}
   b^{\hat{\imath}}_t \;=\; a_{1,i}\,b^{\hat{\imath}}_{t-1}
     \;+\; \alpha_i^{bel}\,b^{\hat{\pi}}_{t-1}
-    \;-\; \beta^{bel}_u\,b^{\hat{u}}_t \;+\; \varepsilon^{\hat{\imath}}_t,
+    \;-\; \beta^{bel}_u\,(100\,b^{\hat{u}}_t) \;+\; \varepsilon^{\hat{\imath}}_t,
 \end{equation}
 with $a_{1,i} = 0.85$ (calibrated, the Fix-C monotone AR discussed below), inflation loading
-$\alpha_i^{bel} = 0.0441$ (estimated), and unemployment response $\beta^{bel}_u = 9.90$
+$\alpha_i^{bel} = 0.0441$ (estimated), and unemployment response $\beta^{bel}_u = 0.099$ (native units on the explicit $\times 100$ bridge; effective model-unit loading $9.90$)
 (estimated; the contemporaneous loadings in equations \eqref{eq:belief_policy} and
 \eqref{eq:belief_okun} below form a triangular $A_0$, estimated as a recursive system with
 unit Jacobian). The belief Phillips and Okun rows are
@@ -177,7 +177,7 @@ live where the earlier companion was frozen.
 \paragraph{Two contemporaneous loadings.}
 The structural matrix $A_0$ has two off-diagonal non-zero terms, both involving contemporaneous
 links that would be explosive if lagged. First, the policy-rate row loads
-$-\beta^{bel}_u\,b^{\hat{u}}_t$ (equation~\ref{eq:belief_policy}) with $\beta^{bel}_u = 9.90$.
+$-\beta^{bel}_u\,(100\,b^{\hat{u}}_t)$ (equation~\ref{eq:belief_policy}), an effective model-unit loading of $9.90$ ($\beta^{bel}_u = 0.099$ native).
 This is the Taylor-on-unemployment design of \citet{cusbert2018martin}, implemented in the
 companion at long-run strength. Under the old one-quarter-lag feedback the same loading is
 explosive above 2.73; the contemporaneous triangular specification is admissible because the
@@ -511,7 +511,7 @@ and $-0.046$~per cent per quarter for VAR, HYBRID, and full-MCE respectively
 (\texttt{check\_bk\_var\_report.txt}; \texttt{check\_bk\_report\_regime2.txt};
 \texttt{check\_bk\_report\_regime1.txt}).
 
-Second, the policy row's strong unemployment response ($\beta^{bel}_u = 9.90$) is admissible
+Second, the policy row's strong unemployment response (effective model-unit loading $9.90$; native $\beta^{bel}_u = 0.099$ on the explicit $\times 100$ bridge) is admissible
 only because the Okun and policy rows are contemporaneous under a triangular $A_0$ with unit
 Jacobian. Under the earlier one-quarter-lag feedback, the same loading was an explosive
 oscillator above a threshold of $2.73$. The wage-Phillips consumer is re-scaled against
