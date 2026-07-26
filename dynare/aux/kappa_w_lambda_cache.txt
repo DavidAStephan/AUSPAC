@@ -4,7 +4,11 @@
 % Re-pin with: matlab -sd dynare/aux -batch "diag_pv_u_scale('--cache')"  then commit this file.
 %
 % INVARIANT GUARDED: kappa_w_literal * lambda_companion == kappa_w_effective_target (34.32),
-% where 34.32 = 0.3432 (ESAT-BVAR OLS wage-slack slope, %/q per pp) x 100 (u_gap is FRACTION class).
+% where 34.32 = 0.3432 (CALIBRATED-DISCLOSED wage-slack slope, %/q per pp; TRUE provenance:
+% constrained OLS, estimate_wage_phillips_constrained.m, commit 3829d8b, 2026-05-30, on the
+% then-current synthetic-ULC pi_w -- NOT the ESAT-BVAR, which was created 34 days later
+% (2026-07-03) and contains no wage equation; corrected 2026-07-26, see
+% research/session_2026-07-26/W1_wage_anchor_provenance.md) x 100 (u_gap is FRACTION class).
 % kappa_w is a DERIVED literal: kappa_w = 34.32 / lambda_companion. If the belief companion moves
 % (rho_u_gap, okun_coeff, w_okun_*, h-pac regen, new belief states), lambda moves and the effective
 % wage-Phillips slack response changes with NO change to kappa_w. That is the hazard Leg D guards.

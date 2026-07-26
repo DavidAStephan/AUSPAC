@@ -5,10 +5,9 @@ function map = forecast_obsmap(mode)
 %
 % 'production' (default) = 11 observables including measured unemployment
 %   (u_meas_rep <- ABS 6202 A84423050A minus HP(lambda=1e5) NAIRU trend, pp, controlled by
-%   eps_n_nm). This is the S2 machinery deliverable; NOT yet wired into any production
-%   script (run_forecast.m / forecast_currentvintage.m / forecast_backtest_mh.m /
-%   D26_oos_harness.m) -- that migration + the full 36-origin / 8-origin sweeps are the next
-%   agent's job per the orchestrator's Stage-2 scope. Proven end-to-end on one origin in
+%   eps_n_nm). This is the S2 machinery deliverable; it IS wired into all four production
+%   scripts (run_forecast.m / forecast_currentvintage.m / forecast_backtest_mh.m /
+%   D26_oos_harness.m) as of the 2026-07-26 session. Proven end-to-end on one origin in
 %   research/stages012_2026-07-25/ (see S2 implementer completion note).
 % 'legacy10' = pre-2026-07-25 mode (unchanged), kept for same-session A/B comparison. NOTE:
 %   the design's original acceptance A2 ("legacy10 reproduces the committed

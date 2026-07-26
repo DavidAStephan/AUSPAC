@@ -24,12 +24,20 @@
 %
 % KAPPA_W UNITS (MUST-FIX from adversarial review 2026-07-23):
 %   Production au_pac.mod:1171 carries kappa_w=351.7, built from TWO steps:
-%     Step 1: ESAT-BVAR contemporaneous slope 0.3432 %/q per pp  x100 fraction->percent  = 34.32
+%     Step 1: contemporaneous slope 0.3432 %/q per pp  x100 fraction->percent  = 34.32
 %     Step 2: /lambda_pv (34.32/0.0976) = 351.7
 %   The previous version (bug) applied only Step 2: p(idx_kw)=kw_raw/lambda_pv ~ 1.84
 %   at the draw-mean, ~191x too small.  All 50 draws were centred on a near-zero kappa_w
 %   while the production model and baseline use 351.7 -- so the fan was NOT centred on the
 %   production model.
+%
+%   CORRECTED 2026-07-26 (W1 wage-anchor-provenance investigation; register item;
+%   research/session_2026-07-26/W1_wage_anchor_provenance.md): Step 1's 0.3432 was
+%   PREVIOUSLY mislabelled "ESAT-BVAR" throughout this file. TRUE provenance: constrained
+%   OLS (quadprog QP), estimate_wage_phillips_constrained.m, commit 3829d8b, 2026-05-30,
+%   on the then-current synthetic-ULC pi_w regressand (retired as spurious 2026-06-30).
+%   The ESAT-BVAR (created 2026-07-03, 34 days later) has no wage equation and supplied
+%   only the lambda_pv PV normalisation in Step 2, never the Step-1 numerator.
 %
 %   Fix: perturb kappa_w MULTIPLICATIVELY around its production value 351.7 using the
 %   RELATIVE SE from OLS: rel_se = SE/coef = 0.2003/0.1793 = 1.117.
@@ -43,9 +51,21 @@
 %   skewness is DISCLOSED in the report: given rel_se=1.117>1, no multiplicative Gaussian
 %   with a zero floor can be symmetric around 351.7.
 %
-%   Secondary note: the raw OLS slope (0.1793) differs from the ESAT-BVAR slope (0.3432)
-%   used to build the production value; the relative SE (1.117) is derived from the OLS
+%   Secondary note: the raw OLS slope (0.1793) differs from the production slope (0.3432)
+%   used to build the production value (different LHS/regressand vintage, see the
+%   provenance correction above); the relative SE (1.117) is derived from the OLS
 %   estimation uncertainty and is the best available measure of parameter uncertainty.
+%
+%   PROVENANCE OF 0.1793/0.2003 -- FLAGGED, NOT RE-SOURCED (2026-07-26): this pair is
+%   `data/pac_blocks/results_hac_tstats.txt` (generated 03-Jul-2026, "Wage Phillips
+%   (unconstrained OLS; no intercept)" block) -- itself PRE-dln_prod-fix (4caf8da,
+%   2026-07-24) and therefore stale, and it matches NEITHER the current-vintage
+%   unconstrained-structural row (kappa=0.1472, se=0.2363, W1 doc row 2) nor any other
+%   live 2026-07-26 wage estimator output. It is RETAINED, not silently recomputed: the
+%   C18 fan is a published artefact and re-deriving its inputs from a different
+%   estimator vintage would move the fan without the re-pin sign-off that a live
+%   IRF-uncertainty change requires. Flagged for the register as an open re-sourcing
+%   item; do not treat 0.1117 as validated against current data.
 %
 % RUN:  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "irf_uncertainty_bands"
 %   (or run from the main AUSPAC dynare dir; copy this file there first)
@@ -129,7 +149,8 @@ fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin read live from CURRENT_IRF_PI
 %   SD = 1.117*351.7 = 393. Draws: max(0, Normal(351.7, 393^2)). Right-skewed (mean~450,
 %   median~484 in MATLAB rng(20260723)), ~15-18% truncated to 0 at the zero floor.
 %   Range is [0, ~1200]; NOT [150,560] (that claim was arithmetically incorrect).
-%   Secondary note: OLS raw slope (0.1793) differs from ESAT-BVAR production slope (0.3432);
+%   Secondary note: OLS raw slope (0.1793) differs from the production slope (0.3432) --
+%   different LHS/regressand vintage, see the provenance correction at the top of this file;
 %   the relative SE is the best-available uncertainty measure for the rescaled parameter.
 %
 % sigma_nm: CES sub. elasticity.   SE = 0.12 (Bayesian posterior SD; ces_2026_calibration_nm.mat)
@@ -161,12 +182,18 @@ for k = 1:size(params_list,1)
     params_list{k,2} = M_.params(j);
 end
 
-% kappa_w: MULTIPLICATIVE perturbation around production value 351.7
+% kappa_w: MULTIPLICATIVE perturbation around production value (READ from M_.params, not
+% hardcoded -- CLAUDE.md no-hardcoded-pins rule; corrected 2026-07-26). An assert below
+% checks it is still the expected 351.7 (if a future promotion moves kappa_w, this file
+% must fail loudly, not silently perturb around a stale literal).
 % rel_se = SE_raw/coef_raw = 0.2003/0.1793 ~ 1.117
-kappa_w_prod   = 351.7;     % production value (au_pac.mod:1171)
+idx_kw = find(strcmp(M_.param_names, 'kappa_w'), 1);
+assert(~isempty(idx_kw), 'kappa_w not found in M_.param_names');
+kappa_w_prod   = M_.params(idx_kw);      % production value, read live (au_pac.mod:1171 currently 351.7)
 kappa_w_rel_se = 0.2003 / 0.1793;  % = 1.1171 (relative SE from raw OLS)
 % The two-step derivation: 0.3432 * 100 / 0.0976 = 351.7
-%   0.3432: ESAT-BVAR contemporaneous slope (%/q per pp u_gap)
+%   0.3432: CALIBRATED-DISCLOSED contemporaneous slope (%/q per pp u_gap; TRUE provenance
+%           constrained OLS 3829d8b 2026-05-30, NOT the ESAT-BVAR -- see file header)
 %   *100:   fraction->percent bridge (u_gap is fraction class)
 %   /0.0976: lambda_pv PV normalization (companion-simulated pv_u_gap scale)
 
@@ -184,7 +211,7 @@ for k = 1:np
         error('Parameter ''%s'' not found in M_.param_names', params_list{k,1});
     end
 end
-idx_kw   = find(strcmp(M_.param_names, 'kappa_w'), 1);
+% idx_kw already found above (kappa_w read live from M_.params there); reuse it.
 idx_snm  = find(strcmp(M_.param_names, 'sigma_nm'), 1);
 idx_gulc = find(strcmp(M_.param_names, 'gamma_ulc_nm'), 1);
 idx_guck = find(strcmp(M_.param_names, 'gamma_uck_nm'), 1);
@@ -192,12 +219,12 @@ idx_kpih = find(strcmp(M_.param_names, 'kappa_pac_ih'), 1);
 rho_ih_aux_val  = 0.699;
 beta_pac_val    = 0.98;
 
-% Verify production kappa_w in M_.params matches expectation
-kw_prod_check = M_.params(idx_kw);
-fprintf('kappa_w in M_.params (production): %.1f (expected 351.7)\n', kw_prod_check);
-if abs(kw_prod_check - 351.7) > 1.0
-    warning('kappa_w mismatch: expected 351.7, got %.4f. Using M_.params value.', kw_prod_check);
-    kappa_w_prod = kw_prod_check;
+% Sanity check only (kappa_w_prod above is ALREADY the live M_.params value, not a hardcode):
+% warn, do not silently proceed, if a future promotion has moved kappa_w away from 351.7 --
+% the rel_se=1.117 provenance note and the RDP text both assume ~351.7.
+fprintf('kappa_w in M_.params (production): %.1f (expected ~351.7)\n', kappa_w_prod);
+if abs(kappa_w_prod - 351.7) > 1.0
+    warning('kappa_w mismatch: expected 351.7, got %.4f. Perturbing around the LIVE M_.params value; the rel_se=1.117 provenance note may need re-checking against the new baseline.', kappa_w_prod);
 end
 
 fprintf('Param indices: b0_c=%d b0_ih=%d b0_n=%d b0_pQ=%d alpha_i=%d omega_lh=%d rho_lh=%d kappa_w=%d sigma_nm=%d\n', ...

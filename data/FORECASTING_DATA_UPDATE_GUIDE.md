@@ -8,7 +8,7 @@ For the full 118-series **estimation** data, see [`DATA_DICTIONARY.md`](DATA_DIC
 [`../dynare/au_pac_model_data_README.md`](../dynare/au_pac_model_data_README.md) documents the original
 FRED layer (now stale/blocked — superseded by this guide for the forecast inputs).
 
-> **STATUS (2026-06-29) — legacy-vs-measured audit of all 10 observables:**
+> **STATUS (2026-07-26) — legacy-vs-measured audit of all 11 observables:**
 > - **`dln_c`, `dln_ib`: RE-POINTED ✅** — `prepare_estimation_data.m` now reads the **measured ABS** series
 >   production already uses (consumption = ABS 5206 `A2304081W` col 87; non-dwelling investment =
 >   `nonmining_investment_quarterly_cvm.csv`), *off* the stale FRED `au_consumption` and the SYNTHETIC
@@ -21,7 +21,11 @@ FRED layer (now stale/blocked — superseded by this guide for the forecast inpu
 > - **`pi_au`, `i_10y`: real but legacy FRED** (`AUSCPIALLQINMEI`, `IRLTLT01AUQ156N`); ABS 6401 / RBA F2.1
 >   are current alternatives — modernise-optional, not synthetic.
 > - **`au_ygap`, `us_ygap`, `dy_bar_gap`: constructed filters** (HP/CBO on GDP) — not raw downloads by design.
-> - **`i_au`: real RBA** (cash rate) but carries the ÷4 double-scaling (cash/16); **`us_*`: FRED** (no ABS alt).
+> - **`i_au`: real RBA** (cash rate); the `forecast_currentvintage.m` ÷4 double-scaling (cash/16) that this
+>   line used to flag was **FIXED 2026-07-26** (Gotcha E) — `i_au` is cash/4 everywhere now. **`us_*`: FRED**
+>   (no ABS alt).
+> - **`u_meas_rep`: measured ✅ (2026-07-25/26)** — ABS 6202 `A84423050A` minus a full-history HP(1e5)
+>   NAIRU trend; the 11th observable, controlling `eps_n_nm`. See §1 row 11 and Gotcha F.
 
 ---
 
@@ -34,12 +38,13 @@ the model's live unemployment state to free-drift. The canonical map now lives i
 `dynare/forecast_obsmap.m` (`forecast_obsmap('production')` returns all eleven rows;
 `forecast_obsmap('legacy10')` reproduces the pre-2026-07-25 ten-row mode for one deprecation
 cycle, same-session A/B use only — see `research/stages012_2026-07-25/S2_design_u_gap_oos.md`
-and `S2_results.md`). Two of the four production/eval scripts have been migrated to it
-(`dynare/forecast_backtest_mh.m`, `dynare/D26_oos_harness.m`); `run_forecast.m` and
-`dynare/forecast_currentvintage.m` (the latter has an unrelated pre-existing splice bug, see the
-design doc §5.2) are NOT yet migrated — they still run the ten-observable mode as of this
-writing and are flagged for the next agent. The eight other legacy diagnostic scripts also keep
-their ten-observable maps this cycle (flag-only, no re-run).
+and `S2_results.md`). **UPDATED 2026-07-26 (P1 publisher-fix plan):** all four production/eval
+scripts now run `forecast_obsmap('production')` — `dynare/forecast_backtest_mh.m` and
+`dynare/D26_oos_harness.m` were migrated 2026-07-25; `run_forecast.m` and
+`dynare/forecast_currentvintage.m` were migrated 2026-07-26, which also repaired an unrelated
+pre-existing splice bug and a cash/16 scale bug in `forecast_currentvintage.m` (Gotchas E and G)
+as a precondition. The eight other legacy diagnostic scripts still keep their ten-observable
+maps (flag-only, not re-run).
 
 These are the series the (migrated) forecast harnesses need. The original ten are built by
 `data/prepare_estimation_data.m` into `dynare/estimation_data.mat`; the eleventh
@@ -63,6 +68,15 @@ Both files are then read by the forecast drivers (`dynare/forecast_*.m`, `run_fo
 | 9 | `i_10y` | `extended_dataset.csv` · `au_i10` | AU 10-year govt bond yield | `i_10y = au_i10 / 4` (annual → quarterly) | RBA **F2.1** Australian Government 10-year bond yield (monthly → quarterly avg). `au_i10` = annual %. |
 | 10 | `dy_bar_gap` | `trend_series.mat` · `dlog_ybar` | Trend GDP-growth gap (%) — **constructed**, demeaned | `100·dlog_ybar − mean` | HP/Kalman trend of real GDP via `compute_trend_objects.m`. |
 | 11 | `u_meas_rep` | `estimation_data.mat` · `u_meas_rep` (built by `build_u_meas_rep_observable.m`) | AU measured-unemployment gap (pp) — **constructed** (data minus a slow filter) | `u_meas_rep = u_rate − NAIRU_bar`, `NAIRU_bar` = full-history two-sided HP(λ=100,000) trend | ABS **6202** SA unemployment rate `A84423050A` (already in `data/model_data_quarterly.csv` through 2026Q1) via `get_series('A84423050A')` (doctrine-compliant ABS read). Controlling shock: `eps_n_nm`. |
+
+**`forecast_currentvintage.m` reads this column differently from the other three harnesses**
+(`run_forecast.m`, `forecast_backtest_mh.m`, `D26_oos_harness.m`, which all read
+`estimation_data.mat`'s `u_meas_rep` field): it builds the observable itself, directly from
+`get_series('A84423050A')` + `dynare/nairu_bar.mat`, over its own self-pulled panel (in-sample
+*and* the hand-entered new quarters alike — see Gotcha G). Consequently a current-vintage round
+needs `build_u_meas_rep_observable.m` to have been **run at least once** (so that
+`dynare/nairu_bar.mat` exists), but does **not** need the estimation panel (`estimation_data.mat`)
+refreshed first.
 
 **Four of the eleven are CONSTRUCTED, not raw downloads** (`yhat_au`, `yhat_us`, `dy_bar_gap`,
 `u_meas_rep`): they are filter outputs (output gaps, trend growth, NAIRU-gap). Updating them
@@ -114,6 +128,54 @@ the `fredgraph.csv` download is blocked to automated fetches (use a browser / th
 - **D — ragged edges are fine.** Series arrive on different schedules (national accounts lag CPI/rates).
   `forecast_ragged.m` / `forecast_currentvintage.m` control whichever observables are present each quarter
   and impute the rest, so you do **not** need every series current to forecast.
+- **E — `i_au` scale in `forecast_currentvintage.m` (FIXED 2026-07-26).** Unlike `dataset.csv`/
+  `prepare_estimation_data.m` (fixed 2026-07-03, Gotcha A), `forecast_currentvintage.m`'s own hand-built
+  panel carried the retired cash/16 double-scaling until 2026-07-26 (`Tb.au_irate/4` at column-build time,
+  `cashA/16` in the hand-entered block) — the pipeline's ÷4 had already been removed, but this script's
+  independent panel-construction code had not been updated to match. Any `forecast_currentvintage.txt`
+  produced before 2026-07-26 has a 4×-compressed cash-rate observable and a cash path biased toward
+  neutral. **Regenerate.**
+- **F — the published unemployment level convention changed (2026-07-26).** Before: `u_star_ss +
+  100·u_gap` — a constant 4.5pp NAIRU plus the model's free-drifting `u_gap` state, which published a
+  **negative unemployment rate** in the operational round (−6.06% at T+1, 2026-07-11 committed
+  `forecast_round.txt`). After: `NAIRU_bar(T) + u_meas_rep` — anchored on ABS 6202 and **exact at the
+  jump-off** (no free parameter, no magic number). Archived rounds published under the old convention are
+  not comparable to new ones; the scenario/baseline *deltas* also change, by the participation wedge
+  (`50·Δlfp_gap`). The NAIRU trend is held **flat** over the forecast horizon (measured recent drift
+  ≈ −0.13 pp/yr — printed in each round's audit block, not hardcoded). **Known residual issue (not fixed
+  by this convention change), and RE-SCOPED 2026-07-26 to the WHOLE unconditional baseline, not just
+  URATE:** the deterministic baseline can show economically implausible paths at several horizons under
+  the current data vintage this quarter — not only negative unemployment (T+2/T+4: −1.99/−2.03pp), but
+  also a 10y yield running 9.52–11.08% annualised, wage growth swinging +7.09 → −9.34%, and the cash
+  rate reaching 8.01%. This is a pre-existing "wild baseline" artifact of the add-factor-decay
+  projection, present under EITHER URATE convention on the identical replay (measured comparably or
+  worse under the legacy convention: legacy min −3.01pp vs new min −2.03pp over the reported URATE
+  horizons). `run_forecast.m` now prints a MEASURED top-3 ranking of `|uT(k)|/sd_replay(k)` (the
+  terminal add-factor relative to its OWN replay-implied scale) in the WILD-BASELINE FLAG block —
+  **this measurement REFUTES the earlier unevidenced claim that the shock was "dominated by
+  `eps_w`/`eps_10y`, not `eps_n_nm`"**: the measured ratios this vintage are `eps_n_nm` 1.15x,
+  `eps_10y` 1.06x, `eps_w` 0.97x — all close to 1x their own replay-implied s.d., i.e. NONE is an
+  outlier terminal draw within its own distribution. The real driver is that the REPLAY-IMPLIED s.d.
+  itself is abnormally wide for several controlled shocks this vintage (see the (3b) shock-scale
+  provenance table: `eps_10y` 32.5x its declared stderr, `eps_q` 12.9x, `eps_w` 5.0x, `eps_ib_nm`
+  3.7x, `eps_n_nm` 19.1x) — a "typical" (≈1x) terminal draw from an already-inflated distribution is
+  still large in absolute/declared terms. `eps_10y` and `eps_q` are NOT yet diagnosed: `eps_10y`'s raw
+  observable (`au_i10`, 3.6–4.5% ann. over 2023–2025) shows no scale/vintage anomaly, so the inflated
+  replay sd is more likely a downstream consequence of the belief-companion `pv_i` literal's large
+  loading on `b_u_gap(-1)` (coefficient −8.1677) amplifying u-gap/wage-block noise; `eps_q` is a single
+  control shock forced to reconcile the AGGREGATE `yhat_au` against every unobserved sectoral gap, the
+  same "control shock absorbs more than its own equation" pattern already diagnosed for `eps_n_nm`
+  19x — both [inferred], not conclusively isolated. See the `run_forecast.m` audit block's
+  "WILD-BASELINE FLAG" and register §1 (new item, 2026-07-26).
+- **G — the vintage block in `forecast_currentvintage.m` is date-keyed now (FIXED 2026-07-26).** The
+  hand-entered `cashA`/`i10A`/`cpiA` vectors used to be positionally appended (`RAW=[RAW;NEW]`) regardless
+  of whether those quarters already existed in `dataset.csv`, which duplicated rows and ran the panel past
+  its true end. The script now merges by date: it **overwrites** the authoritative columns in place where
+  the quarter already exists in `dataset.csv`, and **appends** only for genuinely new quarters. Extending
+  the forecast means editing `NEW_START` and the three hand-entered vectors; the script **hard-fails** if
+  the hand-entered cash or 10y disagrees with `dataset.csv` by more than 1e-3 where they overlap (CPI may
+  legitimately differ, SA vs original — a warning, not an assert). That assert is the staleness guard — do
+  **not** relax it, refresh the block instead.
 
 ---
 
@@ -127,12 +189,58 @@ the `fredgraph.csv` download is blocked to automated fetches (use a browser / th
 2. **Rebuild the output-gap / trend objects:** re-run `data/compute_trend_objects.m` (rebuilds
    `trend_series.mat` → `dy_bar_gap`) and your output-gap filter (Hamilton/HP) for `au_ygap`/`us_ygap`.
 3. **Rebuild the observable file:** `matlab -batch "run('data/prepare_estimation_data.m')"` →
-   `dynare/estimation_data.mat` (truncates to the common no-NaN sample).
-4. **Forecast:** `matlab -sd dynare -batch "run_forecast"` (or `forecast_ragged` / `forecast_currentvintage`
-   to handle ragged recent quarters). Output: `dynare/forecast_round.txt`.
+   `dynare/estimation_data.mat` (truncates to the common no-NaN sample). Then
+   `matlab -batch "run('data/build_u_meas_rep_observable.m')"` to append the 11th observable
+   (`u_meas_rep`) non-destructively and (re)write `dynare/nairu_bar.mat` (see row 11 above).
+3b. **Refresh the OOS calibration artefact:** `matlab -sd dynare -batch "forecast_backtest_mh"` —
+   this must be re-run after ANY panel refresh, because `run_forecast.m`'s density-fan calibration
+   scalar is derived per-run from `dynare/results_forecast_eval_mh.csv` (emitted by this step) via
+   `dynare/read_oos_rmse.m`, and that reader **hard-fails** (no fallback constant) if the artefact
+   is missing, wrong-mode, or built on a different-sized panel than the current round (see §"Forecast
+   mode 1b" below).
+4. **Forecast:** `matlab -sd dynare -batch "run_forecast"` (or `forecast_currentvintage` for the
+   self-pulled current-vintage variant). Output: `dynare/forecast_round.txt` /
+   `dynare/forecast_currentvintage.txt`.
 
 **Worked example (2026Q1):** `dynare/forecast_currentvintage.m` does steps 1–4 end-to-end from self-pulled
-RBA data, with the Hamilton output gap and US/national-accounts/wages imputed — read it as the template.
+RBA/ABS data, with the Hamilton output gap and US/national-accounts/wages imputed — read it as the
+template. Its vintage-extension block (the hand-entered `cashA`/`i10A`/`cpiA`/`NEW_START`) now merges by
+date rather than positionally appending: quarters already present in `dataset.csv` are **overwritten**
+in place (and self-asserted against the pipeline value), genuinely new quarters are **appended** — see
+Gotcha G.
+
+---
+
+## Forecast mode 1b: the density fan's innovation scale (2026-07-26)
+
+`run_forecast.m`'s section (3) density fan draws shocks each Monte-Carlo quarter; two magic numbers
+that used to be bare literals are now derived per run, with printed provenance:
+
+- **Shock scale basis** (`dynare/forecast_shock_scale.m`). The 11 *controlled* shocks (the ones the
+  residual replay solves for each quarter to hit the observables) draw at their **replay-implied**
+  sample standard deviation — the actual quarter-to-quarter surprise the replay needed, not the `.mod`
+  shocks-block stderr (an *equation-residual* s.d., the correct object for `stoch_simul`/IRF bands, but
+  not for a forecast fan). The remaining shocks keep the `.mod` stderr. `eps_n_nm` (the shock controlling
+  `u_meas_rep`) is the extreme case: replay-implied s.d. ≈ 19× its declared stderr — the structural
+  finding that the employment block cannot reconcile ABS unemployment with the other ten observables
+  (register 5.12 / `S2_results.md`), not a bug. Every round's report prints all 11 declared/replay/ratio
+  values and flags any ratio outside 3×–1/3×.
+- **Calibration scalar** (was `CFG.cal_fac = 0.55`, hardcoded, undocumented provenance). Now derived
+  closed-form each run: `c = median( RMSE_oos(v,h) / sd_fan_raw(v,h) )` over the four legacy evaluated
+  variables (`pi_au`, `yhat_au`, `i_au`, `dln_c`) × h ∈ {1,2,4,8}, where `RMSE_oos` is read from
+  `dynare/results_forecast_eval_mh.csv` (emitted by `forecast_backtest_mh.m`, §4 step 3b) via the
+  self-asserting `dynare/read_oos_rmse.m` (hard-fails on a missing, wrong-mode, or stale-panel artefact —
+  **no fallback constant**). `u_meas_rep`'s own implied `c` is computed and printed as a **diagnostic
+  only**, never folded into the median (a known model failure on unemployment must not widen the CPI/cash
+  fans). The one surviving literal `0.55` (`CFG.legacy_cal_fac_archived`) is reproduced, labelled
+  HISTORICAL, only inside the same-session legacy-vs-new comparison block.
+- **Consequence:** the URATE fan is now several **pp** wide at short horizons (vs ~0.5pp before) — the
+  honest publication of the finding that `u_meas_rep` loses to a random walk by 5–8× RMSE. **Do not read
+  the URATE fan as a statement that the model forecasts unemployment well.** Each round's report prints
+  the legacy-vs-new fan-width comparison and the OOS-implied 80% interval (`2×1.2816×RMSE_oos`) as an
+  external yardstick.
+- This is a **width match against realised RMSE, not a coverage/PIT test** — no fan-coverage test exists
+  in the repo. Do not overclaim calibration precision beyond that.
 
 ---
 

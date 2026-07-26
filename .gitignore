@@ -52,6 +52,14 @@ dynare/*.png
 # --- Tracked kappa_w lambda calibration pin (force-tracked; A2 2026-07-25, Leg D reads it) ---
 !dynare/aux/kappa_w_lambda_cache.txt
 
+# --- Tracked production wage-Phillips estimator results (force-tracked 2026-07-26, W1 wage-anchor
+#     provenance investigation: these two files were the root cause of the kappa_w=0.3432 provenance
+#     gap -- *.txt above silently dropped them while a robustness sibling
+#     (results_wage_phillips_constrained_precovid.txt) was force-tracked, so the anchor's own
+#     estimator output was never retained. research/session_2026-07-26/W1_wage_anchor_provenance.md ---
+!data/pac_blocks/results_wage_phillips.txt
+!data/pac_blocks/results_wage_phillips_constrained.txt
+
 # --- Tracked source PDFs (papers in references/) ---
 # references/*.pdf are tracked
 

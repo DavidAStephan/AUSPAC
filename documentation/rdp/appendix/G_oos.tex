@@ -167,8 +167,13 @@ is itself informative: it says the model's non-market-employment block cannot re
 ABS unemployment rate with the other ten observables without an implausibly large quarterly
 innovation (19 times its declared standard error), which is a structural finding about the
 employment block, not merely a forecast-accuracy footnote (\texttt{research/stages012\_2026-07-25/S2\_results.md}
-records the shock-magnitude diagnostic and flags the consequence for the published density
-fan, which draws $\varepsilon^n_{nm}$ from its declared --- too narrow --- standard error).
+records the shock-magnitude diagnostic and flagged the consequence for the published density
+fan, which at the time of that finding drew $\varepsilon^n_{nm}$ from its declared --- too
+narrow --- standard error; the P1 publisher-fix plan corrected this 2026-07-26,
+\texttt{dynare/forecast\_shock\_scale.m}: controlled shocks now draw at their replay-implied
+standard deviation, which is $\sim$19$\times$ larger for $\varepsilon^n_{nm}$ --- the URATE fan
+is consequently several pp wide at short horizons, the honest publication of this same finding
+rather than a further defect).
 
 Three limitations bound how far any of this can be pushed.  Neither scheme is true
 real-time, so the results are free of the data-revision penalty a genuine forecast record

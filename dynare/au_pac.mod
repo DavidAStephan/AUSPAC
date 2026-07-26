@@ -34,6 +34,62 @@
 @#ifndef BEVERIDGE
 @#define BEVERIDGE = 2
 @#endif
+// COMFX: fast commodity-NEWS channel into the FX risk premium. Register 4.3 (impact-timing gap).
+//   research/session_2026-07-26/C1_commodity_timing_mechanism.md. New AR(1) state rp_com driven by
+//   dln_pcom (the commodity price GROWTH rate, not the level pcom_gap), entered into s_gap QUASI-
+//   DIFFERENCED so rho_s does not re-accumulate it (rp_com's own persistence rho_rp_com carries it,
+//   not the RER's rho_s=0.775). Two new parameters (beta_s_news, rho_rp_com), one new state, NO new
+//   shock (driven by dln_pcom, already exogenous to the AU block for eps_pcom).
+//   0 = OFF (DEFAULT) -> BIT-IDENTICAL to production: no new var, no new params, no new equation,
+//       no change to s_gap, in ANY regime. Gated via @#if (not a zero parameter) because rp_com is a
+//       NEW STATE -- a zero-coefficient default would still change the model dimension and append a
+//       root to the spectrum even when inert; @#if excises the block and guarantees literal
+//       bit-identity of the preprocessed model.
+//   1 = ON  -> adds the rp_com wedge (see the s_gap block, calibration section, steady_state_model).
+//       Activation is a LIVE IRF-MOVING change: requires the full three-regime BK battery +
+//       repin_irf + derive_*_pins + C18 + RDP re-pin before it may become the shipped default.
+//   PHASE-A ESTIMATION VERDICT (2026-07-26, data/pac_blocks/estimate_comfx_news.m / results_comfx_news.txt,
+//   local projection of the RER gap on the AU-exogenous US$ commodity-price surprise, HAC Newey-West):
+//   K4 (significance/magnitude on the 1993Q2+ sub-sample) DOES NOT fire -- b_0(1993Q2+) = +0.1838,
+//   HAC t = +2.20, comfortably inside the data band [0.062,0.166] the spec anticipated. BUT K5 FIRES:
+//   the whole-profile weighted AR-decay fit (h=0..12, inverse-HAC-variance weights) implies
+//   rho_rp_com = 0.90 > the 0.85 kill threshold (b0=0.1511; a naive h=1..8 log-linear fit is even
+//   higher / non-decaying). Per the spec's binding kill criteria (C1 report S5.4), K5 firing means
+//   the estimated impact response is NOT fast-decaying "news" -- it behaves like a PERSISTENT/LEVEL
+//   channel, i.e. beta_s_tot (a CLOSED item) in a different functional form, and the news framing is
+//   falsified on its own identifying assumption. THE SPEC'S OWN PHASE-A INSTRUCTION (S6 step 3) READS:
+//   "Evaluate K4 and K5 now. If either fires, stop and record the verdict against S4.3. Do not wire."
+//   and its S5.4 table maps K5 explicitly to ABANDON ("the ruling reverts to REJECT/do-not-wire"), as
+//   distinct from K4's DORMANT (keep block, beta=0, disclose). THIS BLOCK WAS WIRED ANYWAY, on an
+//   explicit implementer-task instruction that superseded the spec on this one point ("wire the
+//   mechanism regardless of the default... apply the kill criterion honestly and leave the channel
+//   wired-but-off with the failure documented" -- session_2026-07-26 dispatch). That instruction did
+//   not anticipate the wire/no-wire fork the spec's own K5 branch creates; readers should treat K5
+//   having fired as open tension for the principal to resolve, NOT as a closed adjudication. The
+//   calibration below carries the spec's S3.3/S4.2 activation values (beta_s_news=0.0395,
+//   rho_rp_com=0.35 -- the moment-matched residual against the RF target, S4.2) exactly as S3.5 edit
+//   site 3 specifies, so that DYN_FLAGS="-DCOMFX=1" reproduces the activation experiment reported in
+//   the session deliverable byte-for-byte. COMFX=0 (default) is bit-identical regardless of these
+//   values (the whole block, params included, is preprocessed out). DO NOT flip COMFX's default to 1
+//   without the principal first re-adjudicating the K5 finding above -- on the spec's own logic this
+//   is presently an ABANDON-grade result, not a DORMANT one, and shipping it as default-on would
+//   smuggle a re-badged beta_s_tot (closed item) past the closed-item rule.
+//   Verify (CORRECTED 2026-07-26, final-verifier pass -- the command previously written here was
+//   WRONG and produced a silent false PASS): check_bk.m does `flags = getenv('DYN_FLAGS')`, which
+//   REPLACES its default '-DREGIME=2' rather than appending to it. So
+//   `DYN_FLAGS="-DCOMFX=1" ... check_bk` runs REGIME=0 (the .mod default), reports max|eig|=1.000000,
+//   and PASSES against the HYBRID band without ever having built the HYBRID model. Always pass the
+//   regime EXPLICITLY alongside COMFX:
+//     DYN_FLAGS="-DCOMFX=1"            matlab -sd dynare -batch "check_bk_var"   (VAR / REGIME=0)
+//     DYN_FLAGS="-DREGIME=2 -DCOMFX=1" matlab -sd dynare -batch "check_bk"       (HYBRID)
+//     DYN_FLAGS="-DREGIME=1 -DCOMFX=1" matlab -sd dynare -batch "check_bk"       (full-MCE)
+//   MEASURED with COMFX=1, 2026-07-26 (all three at their committed default-off values, i.e. the
+//   block-triangularity argument -- spectrum(augmented) = spectrum(current) u {rho_rp_com} -- is now
+//   RUN, not inferred): VAR 1.000000, HYBRID 1.087599 (band <= 1.088043), full-MCE 2.216785
+//   (band <= 2.221267). K1 (gate breach on activation) DOES NOT FIRE.
+@#ifndef COMFX
+@#define COMFX = 0
+@#endif
 // Per-object expectation mode, derived from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
 @#if REGIME == 0
@@ -283,6 +339,9 @@ var
 	s_LB_firms
 	s_gap
 	s_bar
+@#if COMFX == 1
+	rp_com   // commodity-news FX risk-premium wedge (fraction class, SS=0); COMFX gate, register 4.3
+@#endif
 	tau_F
 	tau_G
 	tau_N
@@ -1159,9 +1218,32 @@ rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 // corrected code), slack weak (insignificant on u_hat t=-1.6, marginal on pv t=-2.3).
 lambda_w = 0.4979;   // wage own-lag persistence (constrained OLS on AENA, dln_prod-CORRECTED estimator 2026-07-24;
                      // pre-fix 0.356 came from the log-of-logs dln_prod bug (fix-fleet A3; all 4 wage estimators fixed);
-                     // corrected unconstrained 0.5056 t=6.46. kappa_w chain UNTOUCHED (slope 0.3432 is ESAT-BVAR, bug-independent)
+                     // corrected unconstrained 0.5056 t=6.46. kappa_w numerator UNTOUCHED by this fix (it comes from
+                     // a DIFFERENT, earlier estimator run -- see kappa_w's own comment for the true provenance and
+                     // the disclosure that lambda_w/gamma_w (this 24-Jul AENA run) and the kappa_w numerator
+                     // (30-May synthetic-ULC run) are NOT from the same estimation).
 gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
-kappa_w  = 351.7;  // wage-Phillips slack slope on pv_u_gap. ESAT-BVAR RE-LAND (2026-07-03 FINAL): estimated
+kappa_w  = 351.7;  // wage-Phillips slack slope on pv_u_gap. CLASSIFICATION: CALIBRATED-DISCLOSED (was mislabelled
+                   // ESTIMATED/ESAT-BVAR; corrected 2026-07-26, W1 wage-anchor-provenance investigation,
+                   // research/session_2026-07-26/W1_wage_anchor_provenance.md). TRUE PROVENANCE of the 0.3432
+                   // numerator: constrained OLS (quadprog QP), estimate_wage_phillips_constrained.m,
+                   // commit 3829d8b, 2026-05-30, run on the THEN-CURRENT synthetic-ULC pi_w regressand
+                   // (pi_w = diff(log(ulc))*100, retired as spurious on 2026-06-30 / 061fcb7). The ESAT-BVAR
+                   // (estimate_esat_bvar.m, created 2026-07-03, 34 days LATER, contains NO wage equation)
+                   // supplied ONLY the PV normalisation lambda_companion via diag_pv_u_scale.m -- it never
+                   // supplied this numerator. That "ESAT-BVAR" attribution was FALSE and is corrected here.
+                   // CALIBRATION TARGET (disclosed, since no current AENA estimator identifies this slope --
+                   // every current-vintage specification's 95% CI contains both 0.3432 and 0): the RBA
+                   // first-year year-ended-CPI comparator band -0.10...-0.25pp (repin_irf.m), which requires
+                   // the contemporaneous slack slope X >= 0.208 (kappa_w >= 212 under the current companion
+                   // lambda=0.09800361). 0.3432 (kappa_w=351.7) sits comfortably mid-band; every current
+                   // AENA-estimated candidate (X=0.0595-0.2591, kappa_w=61-264) either fails the band or barely
+                   // scrapes it, and the closest current candidate (row 1, X=0.2591) is also the LEAST
+                   // structurally valid specification (unrestricted OLS, returns wrong-signed lambda_w=-0.104,
+                   // gamma_w=-0.333). DISCLOSURE: lambda_w=0.4979 and gamma_w=0 above come from a DIFFERENT
+                   // estimator run (24-Jul-2026 AENA constrained) than this numerator (30-May-2026
+                   // synthetic-ULC constrained) -- the live equation mixes two estimator vintages on two
+                   // regressands, which was previously undisclosed.
                    // contemporaneous-gap slope is 0.3432 %/q per pp (x100 fraction rescale = 34.32, the documented
                    // units fix); the slope is APPLIED to the PV, and under the companion
                    // pv_u_gap = lambda x contemporaneous u (companion-simulated OLS;
@@ -1312,12 +1394,24 @@ alpha_s_pi  = 0.01;   // relative-inflation (PPP) loading on s_gap. RE-CALIBRATE
 beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
-beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by design: the UIP/monetary-reaction channel carries the transitory commodity appreciation (sweep_beta_sgap.m).
+beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by design: the DIRECT term is only ~21% of
+                       // the cumulative Q13 appreciation; most of the eventual response is carried by the
+                       // endogenous NFA/FEER stabiliser (-alpha_s_nfa*(nfa_gdp(-1)-nfa_bar(-1))), NOT the
+                       // UIP/monetary-reaction channel (sweep_beta_sgap.m).
+                       // CORRECTED 2026-07-26 (C1 commodity-timing investigation, register 4.3;
+                       // research/session_2026-07-26/C1_commodity_timing_mechanism.md S1.3): this comment
+                       // previously said "the UIP/monetary-reaction channel carries the transitory commodity
+                       // appreciation" -- that is FALSE, re-measured this session via rho_s-accumulated
+                       // term-by-term attribution of a 10pp eps_pcom IRF. Cumulative share of the Q13
+                       // appreciation: NFA/FEER 63.3%, direct beta_s_tot 21.2%, real-long UIP 10.1%, PPP 3.3%,
+                       // UIP-PV (alpha_s_uip) only 2.1%. The UIP-PV leg contributes EXACTLY ZERO on impact
+                       // (belief-VAR lag structure) and stays small throughout; it does not "carry" this channel.
                        // RE-VERIFIED 2026-07-04 (industry-PAC audit F6 -- finding REFUTED): the audit read the direct
                        // coefficient alone (~1/80 of theta_rer_com) and concluded the commodity-FX link was dead. The
                        // re-sweep shows the TOTAL response at 0.0003 is 10% pcom -> s_gap -4.66% peak (ratified band ~-5%),
-                       // carried by the endogenous UIP/monetary-reaction channel; even 0.0010 overshoots (-7.2%), and the
-                       // AR(1)-consistent 0.024 gives -112% (the direct leg DOUBLE-COUNTS a channel that is already live).
+                       // carried mostly by the endogenous NFA/FEER channel (see above, not UIP); even 0.0010 overshoots
+                       // (-7.2%), and the AR(1)-consistent 0.024 gives -112% (the direct leg DOUBLE-COUNTS a channel
+                       // that is already live).
                        // Do NOT raise this coefficient on cointegration arithmetic; sweep the TOTAL, not the leg.
 theta_rer_com = 0.107;  // PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s_bar = -theta_rer_com*pcom_bar appreciates (s_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln_TWI~ln_pcom LEVELS elasticity (estimate_rer_commodity.m). Routed into the I(1) export/import LEVEL targets (ln_x_eq/ln_m_*_eq) + e_level ONLY -> the stationary s_gap/growths are untouched (no moment blow-up).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
@@ -1328,6 +1422,38 @@ nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
 // -> trade balance -> NFA recovers). Calibrated small (unidentified on AU, like gamma_x); reversion-neutral.
 alpha_s_nfa = 0.002;  // FEER-anchored FX competitiveness elasticity (small; NFA up -> AUD appreciates)
+@#if COMFX == 1
+parameters beta_s_news rho_rp_com;
+// COMFX commodity-NEWS FX risk-premium wedge -- register 4.3 (impact-timing gap). See the @#ifndef COMFX
+// block near the top of the file for the full rationale, the exact s_gap wiring, and the PHASE-A K4/K5
+// verdict (K5 FIRES: implied rho_rp_com=0.90 from the estimated LP profile, i.e. the "news" framing is
+// NOT fast-decaying and is falsified on its own identifying assumption -- see that comment for the full
+// disclosure and the resulting DO-NOT-SHIP-AS-DEFAULT instruction).
+//
+// New state: rp_com = rho_rp_com*rp_com(-1) + beta_s_news*(dln_pcom/100);  (fraction class, SS=0). The
+// /100 is the visible percent->fraction bridge (dln_pcom is %/q; rp_com and s_gap are fraction class,
+// 0.01=1pp), per the two-class units doctrine -- NOT folded into beta_s_news.
+// Entered into s_gap QUASI-DIFFERENCED, -(rp_com - rho_s*rp_com(-1)) in the REGIME=0/PVMODE_iuip==0
+// branch, so the wedge's net contribution to s_gap is exactly -rp_com_t (decays at rho_rp_com, immune
+// to re-accumulation by rho_s=0.775); and -rp_com in the PVMODE_iuip==1 branch (REGIME=1/2), which has
+// no rho_s*s_gap(-1) term (rho_s==0 there), so the degenerate form is the correct algebra.
+//
+// CALIBRATION (moment-match, NOT a free estimate -- disclosed per spec S4.2): the model's existing
+// beta_s_tot channel already delivers a Q1 s_gap elasticity of +0.0188 pp/pp (vs the RF comparator
+// +0.0624, see beta_s_tot's own comment). beta_s_news is set to the RESIDUAL required for the total to
+// hit the RF target, given the measured within-period GE loop gain of 1.1035 (turning beta_s_tot off
+// isolates a 0.3305pp Q1 move against a mechanical 0.3000pp seed):
+//     beta_s_news = (0.0624 - 0.0188) / 1.1035 = 0.0395
+// rho_rp_com is separately identified from the SHAPE of the LP decay profile (Q1 is insensitive to it:
+// 0.35/0.50/0.65 all give Q1=0.0625 in the diagnostic superposition, c1_comfx_timing_diag.m); 0.35 was
+// the spec's pre-Phase-A working value and is also what minimises the Q4 overshoot cost. The Phase-A LP
+// (data/pac_blocks/estimate_comfx_news.m, results_comfx_news.txt) subsequently measured the ACTUAL decay
+// implied by the data at rho_rp_com=0.90 (K5 territory) rather than 0.35 -- i.e. even the shape identified
+// in the data does not support this calibration; 0.35 here reproduces the ORIGINAL spec's activation
+// experiment (S5.1 of the C1 report) exactly, for audit purposes, and is not itself a re-estimated value.
+beta_s_news = 0.0395;   // residual moment-match to RF target net of beta_s_tot's 0.0188, /1.1035 GE loop gain
+rho_rp_com  = 0.35;     // spec's pre-Phase-A working value; Phase-A LP implies ~0.90 (K5 fired -- see above)
+@#endif
 // FX-bearing levels pcm_f_level/e_level are random walks (single unit root each), driven only by
 // eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is neutral under eps_i.
 // --- Trade quantity coefficients (SA data) ---
@@ -2909,11 +3035,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pv_i_uip =  (1 - beta_uip) * ((i_au - ibar) - (i_us - ibar_us)) + beta_uip * pv_i_uip(+1);   // forward PV of the rate DIFFERENTIAL ((1-beta_uip) prefactor = discounted-average rate gap)
 @#endif
 
+@#if COMFX == 1
+	[blockname='',name='rp_com']
+	rp_com = rho_rp_com * rp_com(-1) + beta_s_news * (dln_pcom / 100);   // COMFX commodity-news FX risk-premium wedge (fraction class, SS=0); /100 = visible percent->fraction bridge on dln_pcom (%/q). Register 4.3, see @#ifndef COMFX header comment for rationale + Phase-A K4/K5 verdict (K5 fired -- gated OFF by default).
+@#endif
+
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1)) + eps_s;   // FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY). PERMANENT Dutch-disease appreciation REVERTED (2026-06-25): routing I(1) pcom_bar into the stationary s_gap made s_gap I(1) -> simulated variance blew up (check_moments s_gap 49x). The permanent real appreciation belongs in a RER TREND that exports/imports read (deferred; beta_s_perm parked). UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
+@#if COMFX == 1
+	    - ( rp_com - rho_s * rp_com(-1) )   // COMFX: commodity-news wedge, QUASI-DIFFERENCED so rho_s does not re-accumulate it -- net contribution to s_gap is exactly -rp_com(t), decaying at rho_rp_com only
+@#endif
+	    + eps_s;   // FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY). PERMANENT Dutch-disease appreciation REVERTED (2026-06-25): routing I(1) pcom_bar into the stationary s_gap made s_gap I(1) -> simulated variance blew up (check_moments s_gap 49x). The permanent real appreciation belongs in a RER TREND that exports/imports read (deferred; beta_s_perm parked). UIP FX: + real LONG-rate UIP gap leg; - alpha_s_nfa*nfa_gdp(-1) FX competitiveness stabiliser (lagged, SS=0)
 @#else
-	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1)) + eps_s;   // clean one-period UIP jumper + real-long UIP gap leg + FX competitiveness stabiliser
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
+@#if COMFX == 1
+	    - rp_com   // COMFX: commodity-news wedge; this branch (PVMODE_iuip==1, REGIME=1/2) has no rho_s*s_gap(-1) term (rho_s==0 here), so the degenerate -rp_com form is the correct algebra, not a shortcut
+@#endif
+	    + eps_s;   // clean one-period UIP jumper + real-long UIP gap leg + FX competitiveness stabiliser
 @#endif
 
 	[blockname='',name='ln_x_level']
@@ -3671,6 +3810,9 @@ steady_state_model;
     wacc           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss);
     s_gap          = 0;                             // PPP holds at SS
     s_bar          = 0;                             // RER trend SS=0 (pcom_bar=0 at SS)
+@#if COMFX == 1
+    rp_com         = 0;                             // COMFX commodity-news wedge SS=0 (dln_pcom=0 at SS)
+@#endif
     pv_i_uip       = 0;                             // forward UIP PV = 0 at SS (i_au = ibar)
 
     // Trade block (proper ECM, all level deviations zero at SS)

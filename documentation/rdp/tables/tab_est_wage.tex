@@ -19,18 +19,18 @@ $\lambda_{w}$    & Own-lag persistence (constrained OLS)         & 0.4979 &     
 $\gamma_{w}$     & CPI-indexation weight                         & 0.0000 &       & Estimated (wrong-signed, binds at zero) \\
 $1-\lambda_{w}-\gamma_{w}$ & Trend-inflation anchor weight       & 0.5021 &       & Implied \\
 $1-\lambda_{w}$  & Trend-productivity passthrough                & 0.5021 &       & Implied \\
-$\kappa_{w}$     & Slack slope on $\PV(\tilde{u})$              & 351.70  &       & Estimated (rescaled; see note) \\
+$\kappa_{w}$     & Slack slope on $\PV(\tilde{u})$              & 351.70  &       & Calibrated--disclosed (reclassified 2026-07-26; see note) \\
 $\lambda_{rw}$   & Wage-norm EC speed, flow $rw\_gap$            & 0.0300 &       & Calibrated (FR-BDF) \\
 $\lambda_{rw,lvl}$ & Wage-norm EC speed, level $\ln rw^{level}$ & 0.0550 &       & Calibrated (H1 labour-share anchor) \\
 $\kappa_{spill}$ & Mining build-phase wage spillover             & 0.3908 &       & Estimated (insig., $t = 0.64$) \\
 $\beta_{w}$      & PV discount factor                            & 0.9800 &       & Calibrated \\
 \addlinespace[4pt]
 \multicolumn{5}{l}{\textit{Panel B. Unconstrained OLS reference
-  (equation~\eqref{eq:pi_w}), $N = 126$, $R^{2} = 0.260$}} \\
+  (equation~\eqref{eq:pi_w}), $N = 126$, $R^{2} = 0.175$}} \\
 \addlinespace[2pt]
-$\hat{\lambda}_{w}$ (OLS) & Own-lag (unconstrained)             & -0.1096 & 0.081 & $t = -1.35$; sign failure $\Rightarrow$ constrained \\
-$\hat{\gamma}_{w}$ (OLS)  & CPI indexation (unconstrained)      & -0.1970 & 0.134 & $t = -1.47$; wrong-signed $\Rightarrow$ dropped \\
-$\hat{\kappa}_{w}$ (OLS)  & Slack on contemp $\tilde{u}$, \%/q & 0.3220  & 0.154 & $t = -2.09$; significant \\
+$\hat{\lambda}_{w}$ (OLS) & Own-lag (unconstrained)             & -0.1043 & 0.086 & $t = -1.21$; sign failure $\Rightarrow$ constrained \\
+$\hat{\gamma}_{w}$ (OLS)  & CPI indexation (unconstrained)      & -0.3333 & 0.136 & $t = -2.44$; wrong-signed $\Rightarrow$ dropped \\
+$\hat{\kappa}_{w}$ (OLS)  & Slack on contemp $\tilde{u}$, \%/q & 0.2591  & 0.163 & $t = -1.59$; \emph{not} significant \\
 $\sigma(\varepsilon^{w})$ & AENA residual std (\%/q)            & 0.720   &       & Estimated \\
 \bottomrule
 \end{tabular}
@@ -41,14 +41,21 @@ A2302915V, compensation of employees divided by employment), estimated on
 (\texttt{quadprog}); $\gamma_{w} = 0$ binds and the constrained solve returns $\lambda_{w}
 = 0.4979$ (corrected; log-of-logs bug in $\Delta\ln\mathrm{prod}$ biased the prior estimate
 0.3858→0.356 downward; fix-fleet A3, 2026-07-24; unconstrained 0.5056, $t=6.46$). The live $\kappa_{w} = 351.7$ is a
-two-step rescale of the PV-equation slope 0.3432 per unit unemployment gap
-(\texttt{estimate\_wage\_phillips\_pv.m} line 87; \texttt{au\_pac.mod} line 1140):
+two-step rescale of the slope 0.3432 per unit unemployment gap:
 the units-correct fraction-class rescale yields $0.3432 \times 100 = 34.32$ (\%/q per pp),
 and dividing by the companion-simulated PV scale $\approx 0.0976$ gives
 $34.32/0.0976 = 351.7$ --- the same slope, expressed per unit of the present-value
 unemployment gap.
-The raw single-equation OLS slope 0.3220 (\texttt{results\_wage\_phillips.txt}) is a
-distinct preliminary estimate and is \emph{not} the multiplicand that yields 34.32. At the mining
+Provenance of the 0.3432 multiplicand, corrected 2026-07-26
+(\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}): it is the constrained-QP
+slope from \texttt{estimate\_wage\_phillips\_constrained.m} at commit \texttt{3829d8b}
+(2026-05-30), estimated on the \emph{then-current synthetic-ULC} $\pi_w$ regressand that the
+project subsequently retired as spurious (2026-06-30). It is \emph{not} an ESAT-BVAR estimate
+(that attribution, previously carried in \texttt{au\_pac.mod} and elsewhere, was false), and it
+is not produced by \texttt{estimate\_wage\_phillips\_pv.m}, which only prints it. Panel B is the
+current-vintage AENA re-estimation and does \emph{not} reproduce 0.3432; see the disclosure
+paragraph in Section~\ref{sec:labour} for why $\kappa_w$ is nonetheless retained and is
+classified calibrated--disclosed rather than estimated. At the mining
 employment share of two per cent the aggregate spillover coefficient $\kappa_{spill} = 0.391$
 is empirically nil. Sources: \texttt{results\_wage\_phillips.txt};
 \texttt{results\_wage\_phillips\_constrained.txt}; \texttt{results\_wage\_spillover.txt};

@@ -179,6 +179,19 @@ p('legacy10 (4 vars, same panel): model beats RW %d/%d. production (4 vars): %d/
 p('===========================================================================');
 fclose(fid);
 
+% --- machine-readable emitter (P1 publisher-fix plan Item C.2, 2026-07-26): append-only, no
+% existing line above is altered. Read by dynare/read_oos_rmse.m; run_forecast.m derives its fan
+% calibration scalar from this file and self-asserts it is not stale/wrong-mode (no fallback
+% constant). ---
+fc = fopen('results_forecast_eval_mh.csv','w');
+fprintf(fc,'# mode=production,nobs=%d,origins=%d,rho_af=%.2f,generated=%s\n', Tn, numel(t0set), rho_af, datestr(now,31));
+fprintf(fc,'var,h,split,N,rmse_model_units,dsc,rmse_display,m_rw,m_ar1\n');
+for j=1:nv, for h=Hset, for s=1:2
+    fprintf(fc,'%s,%d,%s,%d,%.10g,%g,%.10g,%.6g,%.6g\n', vars{j}, h, snm{s}, CNT(j,h,s), ...
+        RM(j,h,s), dsc(j), RM(j,h,s)*dsc(j), RM(j,h,s)/max(RR(j,h,s),1e-12), RM(j,h,s)/max(RA(j,h,s),1e-12));
+end, end, end
+fclose(fc);
+
 %% ---- local functions ----
 function [YP,UV]=replay_loop(T,R,B,oi,ci,D2,ne,Tn)
     n=size(T,1); YP=zeros(n,Tn); UV=zeros(ne,Tn); yp=zeros(n,1);

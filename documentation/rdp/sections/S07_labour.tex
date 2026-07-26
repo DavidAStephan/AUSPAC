@@ -410,9 +410,16 @@ Work indexation story applies to award floors, a minority of the AENA aggregate
 
 \paragraph{The $\kappa_{w}$ provenance.}
 The live slack coefficient $\kappa_{w} = 351.7$ is a two-step rescale of the
-PV-equation slope $0.3432$ per unit unemployment gap
-(\texttt{estimate\_wage\_phillips\_pv.m}, line 87; \texttt{au\_pac.mod}, line 1140).
-The first step is a units-correct fraction-class conversion:
+slope $0.3432$ per unit unemployment gap. That multiplicand is the constrained-QP
+estimate from \texttt{estimate\_wage\_phillips\_constrained.m} at commit \texttt{3829d8b}
+(2026-05-30), run on the \emph{then-current synthetic-ULC} $\pi_w$ regressand which the
+project itself retired as spurious four weeks later (2026-06-30). This provenance was
+established by a 2026-07-26 archaeology pass
+(\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) and corrects two
+earlier attributions carried in the code and in previous drafts of this paper: the number is
+neither an ESAT-BVAR estimate (that companion was created 34 days later and contains no wage
+equation) nor an output of \texttt{estimate\_wage\_phillips\_pv.m}, which merely prints it.
+The first step of the rescale is a units-correct fraction-class conversion:
 $0.3432 \times 100 = 34.32$\,\%/q per pp, the coefficient appropriate when the slack
 term is the contemporaneous gap in percent units. The second step accounts for the
 fact that the live equation applies the slope to $\PV(\tilde{u})$, the
@@ -422,8 +429,30 @@ $34.32 / 0.0976 = 351.7$ (\texttt{au\_pac.mod}, line 1147). The economic slope o
 approximately $0.34$\,\%/q per percentage point of unemployment gap is unchanged; only
 the PV normalisation moves the printed coefficient. This is the same slope-on-PV
 arithmetic as the FR-BDF convention \citep{dubois2026frbdf}. The raw single-equation
-OLS slope $0.3220$ ($t = -2.09$, \texttt{results\_wage\_phillips.txt}) is a distinct
-preliminary estimate and is not the multiplicand that yields 34.32.
+OLS slope on the current AENA vintage is $0.2591$ ($t = -1.59$,
+\texttt{results\_wage\_phillips.txt}, regenerated 2026-07-26); it is a distinct estimate,
+is not the multiplicand that yields 34.32, and is not statistically significant.
+
+\paragraph{Disclosure: the slack slope is pinned by policy-transmission validation, not by
+Australian wage data.} A 2026-07-26 provenance investigation
+(\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) re-estimated the
+contemporaneous slack slope on the current data vintage across four specifications on the
+live AENA regressand: the estimates span $0.0595$--$0.2591$, and \emph{none is significant
+at the 5\% level} (every 95\% confidence interval contains both zero and the live
+$0.3432$). The Australian national-accounts wage rate therefore does not identify this
+slope. $\kappa_w = 351.7$ is retained not because the data prefer it, but because it is
+the value, among all current candidates, that keeps the first-year year-ended CPI response
+inside the empirical RBA comparator band of $-0.10$ to $-0.25$\,pp (requiring a
+contemporaneous slope $X \geq 0.208$); every current AENA-estimated candidate either fails
+that band or barely scrapes it. This creates a genuine tension: the one specification
+whose point estimate comes closest to the band threshold ($X = 0.2591$) is also the
+\emph{least} structurally valid of the candidates considered --- an unrestricted OLS that
+returns wrong-signed $\lambda_w = -0.104$ and $\gamma_w = -0.333$ and violates the live
+equation's structural restrictions, while the specification that correctly imposes the
+live functional form and the $\gamma_w \geq 0$ constraint returns $X = 0.0654$, well
+outside the band. $\kappa_w$ is accordingly classified CALIBRATED-DISCLOSED rather than
+ESTIMATED: it is pinned by monetary-transmission validation, and that pin and the
+data-identification evidence point in different directions.
 
 Under the promoted $\lambda_w = 0.4979$ the wage Phillips delivers a year-ended CPI trough
 of $-0.143$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended trough
@@ -632,10 +661,12 @@ NAIRU is carried in the unemployment gap rather than as a separate wage-equation
 
 The candid limitations are as follows. The PAC, the wage-Phillips structural weights, and
 the sector employment elasticities are estimated and significant. The slack slope
-$\kappa_{w} = 351.7$ is an estimated-and-twice-rescaled transform of a significant
-PV-equation slope estimate ($\approx 0.34$\,\%/q per pp; see paragraph on
-$\kappa_{w}$ provenance), defensible but regime-dependent through its PV
-normalisation. Three of the four slow-moving trend states --- NAIRU, participation, and hours
+$\kappa_{w} = 351.7$ is \emph{not} in that category. It is a twice-rescaled transform
+($\approx 0.34$\,\%/q per pp; see the paragraph on $\kappa_{w}$ provenance) of a slope
+estimated in May 2026 on a regressand the project has since retired, it is not reproduced by
+any current-vintage specification, and no current specification identifies it at conventional
+significance. It is retained as a calibrated--disclosed monetary-transmission pin, and it is
+additionally regime-dependent through its PV normalisation. Three of the four slow-moving trend states --- NAIRU, participation, and hours
 persistences and their innovation variances --- are calibrated against RBA and Treasury
 anchors and are flagged for a data-backed refresh. The population persistence
 $\rho_{pop} = 0.5579$ is now data-backed (fix-fleet B10); for NAIRU, participation, and

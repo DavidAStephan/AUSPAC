@@ -173,7 +173,11 @@ public-wage follower; au_pac.mod:3854-3855. They do not enter aggregate `pi_w`.)
 The old section 4.4.1 (AUSPAC_WORKING_PAPER.md:769-834) is materially WRONG on three counts and
 missing the regime context:
 
-1. **`kappa_w = 34.32` is STALE.** The live value is `24.5` (au_pac.mod:1138). The whole "slack-slope
+1. **`kappa_w = 34.32` is STALE.** The live value is `351.7` (au_pac.mod:1164; corrected 2026-07-26 --
+   this file previously said "the live value is 24.5", which was itself stale: `24.5` was the
+   Fix-C 2026-06-23 value, superseded 2026-07-04 by the F2 employment-weighted belief-Okun
+   re-derivation; see W1_wage_anchor_provenance.md for the full lineage and current provenance).
+   The whole "slack-slope
    units fix" narrative (paper lines 806-815, 821, 828-830) describes only the x100 units fix and
    stops at 34.32. It omits BOTH later moves: the slope-on-PV rescale `34.32 -> 125` (c1a90fe,
    correcting a ~3.6x muting because OLS was on the contemporaneous gap but applied to `pv_u_gap`)
@@ -195,7 +199,21 @@ missing the regime context:
 Minor: the paper's Table reports `kappa_w` constrained-OLS slope as `0.3432` / R2 0.32; the
 checked-in results files give the contemporaneous OLS slope `0.3387` (t=-2.96, R2=0.77, N=121,
 results_wage_phillips.txt) and the constrained slope `0.5414` (results_wage_phillips_constrained.txt) —
-reconcile which estimator/sample the new paper cites.
+**RECONCILED 2026-07-26 (W1 wage-anchor-provenance investigation;
+research/session_2026-07-26/W1_wage_anchor_provenance.md).** `0.3432` is the correct anchor and
+the ONLY one still live in `au_pac.mod` (`kappa_w = 351.7 = 100*0.3432/lambda_companion`); it is
+the constrained QP slope from `estimate_wage_phillips_constrained.m`, commit `3829d8b`,
+2026-05-30, on the THEN-current synthetic-ULC `pi_w` regressand (retired as spurious 2026-06-30,
+`061fcb7`) — not the ESAT-BVAR, which was previously (and falsely) credited in `au_pac.mod`,
+`kappa_w_lambda_cache.txt` and `irf_uncertainty_bands.m` (created 2026-07-03, 34 days later, has
+no wage equation; corrected in-tree 2026-07-26). `0.3387`/`0.5414` are earlier/different-vintage
+estimator outputs and are not the live number; do not reconcile toward them. At the CURRENT
+data vintage (post 2026-07-24 `dln_prod` fix, AENA regressand), no contemporaneous specification
+reproduces 0.3432: the span is `0.0595-0.2591` and none is significant at 5% (every 95% CI
+contains both 0.3432 and 0). W1's verdict is DOCUMENT, not repin: 0.3432/351.7 is reclassified
+from ESTIMATED to CALIBRATED-DISCLOSED, pinned to the RBA first-year year-ended-CPI comparator
+band (requires the contemporaneous slope X >= 0.208); every current AENA candidate fails or
+barely scrapes that band. See the W1 doc for the full decision rule and consequence analysis.
 
 ## Reusable framing (old-paper prose worth keeping)
 
