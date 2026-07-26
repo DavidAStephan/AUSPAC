@@ -8,7 +8,18 @@
 % file end-to-end. derive_nominal_pins.m / derive_supply_pins.m are RETAINED as standalone
 % probes (they print the same numbers) but are no longer required for a re-pin.
 %
-% Also added this vintage (NEXT_STEPS 1.2):
+% 2026-07-26 (M6 root-cause fix): per-regime commodity pins. This file previously emitted
+% eps_pcom lines for REGIME=0 ONLY, so the commodity->FX response of REGIME=1/2 -- the regimes
+% CLAUDE.md designates for IRF/scenario work -- was entirely unpinned. That is how M6 (a
+% wrong-SIGNED impact elasticity in those regimes) survived ~7 weeks in the production model
+% while every committed gate passed. Added: s_gap Q1/Q2/Q4+peak and yhat_au/ln_Q Q1+peak in the
+% forward-regime loop, the same impact lines in the REGIME=0 block for cross-regime comparability,
+% and a sign guard (see sgn_guard at the foot of this file for the counter-intuitive convention).
+% Pinning IMPACT quarters is the point, not just peaks: M6's defect was confined to Q1-Q2 and the
+% Q13 peak was sign-correct, so a peak-only pin misses it even with per-regime coverage.
+% Falsification test for the guard: dynare/m6_guard_falsify.m (fires on au_pac_m6diag.mod).
+%
+% Also added the 2026-07-25 vintage (NEXT_STEPS 1.2):
 %   * u-gap peaks per regime (u_gap x100 and the report-only convex u_meas_rep), so the
 %     Sec 11.1 regime claims stop citing the 2026-07-09 vintage;
 %   * the five remaining conditional shocks the paper still cited from "paper section 17"
@@ -96,6 +107,15 @@ end
 for v={'pi_au','piQ'}
     if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f %%/q @Q%d', v{1}, vv, vq); end
 end
+% -- commodity->FX IMPACT profile + sign guard (M6, 2026-07-26) --
+% Peaks alone do NOT pin this channel: M6 was a WRONG-SIGN impact response in the forward regimes
+% that self-corrected by Q3, while the Q13 peak stayed positive and unremarkable. A peak-only pin
+% misses that entirely, which is half of why M6 survived ~7 weeks (the other half was that this
+% file emitted no eps_pcom lines for REGIME=1/2 at all -- now fixed in the forward-regime loop).
+% So pin the early quarters explicitly and guard the sign.
+sg0=100*path('s_gap','eps_pcom',tc);
+pp('10%% eps_pcom: s_gap Q1 %+.4f pp ; Q2 %+.4f pp ; Q4 %+.4f pp', sg0(1), sg0(2), sg0(4));
+pp('10%% eps_pcom: s_gap IMPACT elasticity %+.6f pp/pp  (s_gap<0 = appreciation)   [%s]', sg0(1)/tc, sgn_guard(sg0(1)));
 % -- 1pp foreign demand eps_q_us --
 tf=0.01;
 [fv,fq]=pk(path('ln_Q','eps_q_us',tf)); pp('1pp eps_q_us: ln_Q peak %+.3f%% @Q%d', 100*fv, fq);
@@ -202,6 +222,29 @@ for reg=[2 1]
         sgr=100*s*oo_.irfs.s_gap_eps_i(:); [~,sgq]=max(abs(sgr));
         pp('100bp eps_i: s_gap peak %+.3f%% @Q%d', sgr(sgq), sgq);
     end
+    % -- 10%% commodity eps_pcom, forward regimes (M6 pin-coverage gap closed 2026-07-26) --
+    % Before this, repin_irf emitted eps_pcom lines for REGIME=0 ONLY, so the commodity->FX
+    % response of the two regimes designated for IRF/scenario work was entirely unpinned. That
+    % is the root cause of M6 (no beta_s_tot term in the PVMODE_iuip==1 s_gap branch => the AUD
+    % DEPRECIATED on a commodity boom for two quarters) surviving undetected. Pin the impact
+    % quarters and guard the sign, for the reason given in the REGIME=0 block above.
+    if isfield(oo_.irfs,'s_gap_eps_pcom')
+        sc=10.0/sig_e(M_,'eps_pcom');
+        sgc=100*sc*oo_.irfs.s_gap_eps_pcom(:); [~,sgcq]=max(abs(sgc));
+        pp('10%% eps_pcom: s_gap Q1 %+.4f pp ; Q2 %+.4f pp ; Q4 %+.4f pp ; peak %+.3f pp @Q%d', ...
+           sgc(1), sgc(2), sgc(4), sgc(sgcq), sgcq);
+        pp('10%% eps_pcom: s_gap IMPACT elasticity %+.6f pp/pp  (s_gap<0 = appreciation)   [%s]', sgc(1)/10.0, sgn_guard(sgc(1)));
+    else
+        pp('10%% eps_pcom: s_gap  -- NOT EMITTED (no s_gap_eps_pcom irf; check the shock list)');
+    end
+    for v={'yhat_au','ln_Q'}
+        f=sprintf('%s_eps_pcom', v{1});
+        if isfield(oo_.irfs, f)
+            sc=10.0/sig_e(M_,'eps_pcom');
+            yy=100*sc*oo_.irfs.(f)(:); [~,yq3]=max(abs(yy));
+            pp('10%% eps_pcom: %-8s Q1 %+.4f%% ; peak %+.3f%% @Q%d', v{1}, yy(1), yy(yq3), yq3);
+        end
+    end
 end
 
 pp('\n== regime ordering (%s vintage) ==', VINTAGE);
@@ -215,3 +258,34 @@ end
 
 fclose(fid);
 fprintf('\nwrote CURRENT_IRF_PINS.txt\n');
+
+% ---- helpers (M6 pin-coverage additions, 2026-07-26) ----
+% Sign guard on the commodity->FX impact response. This is a PIN-FILE-VISIBLE assertion, not a
+% hard error: repin_irf is the single source for the pin file and must always produce a complete
+% file, so a wrong sign is reported loudly in-band rather than aborting the run. Same philosophy
+% as the derive_*_pins self-asserts, one level softer because those verify arithmetic against an
+% existing artefact whereas this one characterises the model.
+% SIGN CONVENTION -- read this before editing the test, it is counter-intuitive and I got it wrong
+% once: s_gap UP = DEPRECIATION (au_pac.mod:1436 "model sign s up=DEPRECIATION"), and the
+% commodity term enters s_gap with a MINUS precisely because "AUD appreciates with world commodity
+% prices" (au_pac.mod:1404). So a commodity boom must drive s_gap NEGATIVE, and the correct
+% impact elasticity is NEGATIVE in every regime. The committed REGIME=0 peak of -4.211% and
+% beta_s_tot's own ratified sweep target (~-5%) are both negative for the same reason.
+% NB the M6 deliverables quote these elasticities with the sign flipped (appreciation-positive),
+% so M6's "+0.0188" and this file's "-0.018837" are the SAME response, not a discrepancy.
+function t = sgn_guard(x)
+    if x < 0
+        t = 'SIGN OK: s_gap<0 = AUD appreciates on impact';
+    else
+        t = '*** WRONG SIGN: s_gap>0 = AUD DEPRECIATES on a commodity boom -- see M6 (research/m6_2026-07-26/) before citing ***';
+    end
+end
+
+% s.d. of an exogenous shock, by name. oo_.irfs from stoch_simul are 1-s.d. responses, so a
+% target shock size of X requires scaling by X/sigma -- the same normalisation the eps_i legs use.
+function s = sig_e(M_, nm)
+    j = find(strcmp(M_.exo_names, nm), 1);
+    assert(~isempty(j), 'sig_e: shock %s not found in M_.exo_names', nm);
+    s = sqrt(M_.Sigma_e(j,j));
+    assert(s > 0, 'sig_e: shock %s has zero variance', nm);
+end

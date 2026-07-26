@@ -1,4 +1,4 @@
-CURRENT IRF PINS (2026-07-26 M6 MCE commodity-FX wiring) -- regenerated end-to-end by dynare/repin_irf.m (single source:
+CURRENT IRF PINS (2026-07-26 M6 per-regime commodity pins) -- regenerated end-to-end by dynare/repin_irf.m (single source:
 real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;
 the nominal/supply hand-re-append step is retired). Prior vintages in git history.
 convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10% ; eps_q_us=1pp (=0.01) ;
@@ -26,12 +26,14 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 10% eps_pcom: dln_ib           peak +0.665% @Q2
 10% eps_pcom: pi_au            peak +0.112 %/q @Q1
 10% eps_pcom: piQ              peak +1.409 %/q @Q1
+10% eps_pcom: s_gap Q1 -0.1884 pp ; Q2 -0.5810 pp ; Q4 -1.6935 pp
+10% eps_pcom: s_gap IMPACT elasticity -0.018837 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
 1pp eps_q_us: ln_Q peak +0.079% @Q46
 1pp eps_q_us: yhat_au peak +0.043% @Q4
 1pp eps_q_us: s_gap peak -0.551% @Q18
 1pp eps_q_us: pi_au peak -0.0073 %/q @Q12
 
-== REGIME=0 other conditional shocks ==   [2026-07-26 M6 MCE commodity-FX wiring vintage; supersedes the paper-section-17 cites]
+== REGIME=0 other conditional shocks ==   [2026-07-26 M6 per-regime commodity pins vintage; supersedes the paper-section-17 cites]
   -- 1pp govt eps_g        (scale 3.333 = target/sigma) --
 1pp govt eps_g       : yhat_au    peak +0.411% @Q4 ; Q1 +0.156%
 1pp govt eps_g       : ln_Q       peak +0.413% @Q4 ; Q1 +0.156%
@@ -87,14 +89,22 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 100bp eps_i: u_gap peak +0.1249 pp @Q7
 100bp eps_i: u_meas_rep peak +0.1061 pp @Q7
 100bp eps_i: s_gap peak -0.609% @Q3
+10% eps_pcom: s_gap Q1 -0.1952 pp ; Q2 -0.4124 pp ; Q4 -0.6807 pp ; peak -0.940 pp @Q11
+10% eps_pcom: s_gap IMPACT elasticity -0.019518 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
+10% eps_pcom: yhat_au  Q1 +0.0110% ; peak +0.185% @Q15
+10% eps_pcom: ln_Q     Q1 +0.0108% ; peak +0.388% @Q29
 
 == full-MCE (REGIME=1) monetary ==
 100bp eps_i: ln_Q deep trough -0.4934% @Q10 ; yhat_au trough -0.4104% @Q7
 100bp eps_i: u_gap peak +0.0578 pp @Q6
 100bp eps_i: u_meas_rep peak +0.0494 pp @Q5
 100bp eps_i: s_gap peak -0.594% @Q3
+10% eps_pcom: s_gap Q1 -0.1844 pp ; Q2 -0.3838 pp ; Q4 -0.7156 pp ; peak -0.880 pp @Q11
+10% eps_pcom: s_gap IMPACT elasticity -0.018437 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
+10% eps_pcom: yhat_au  Q1 +0.0272% ; peak +0.061% @Q12
+10% eps_pcom: ln_Q     Q1 +0.0268% ; peak +0.153% @Q29
 
-== regime ordering (2026-07-26 M6 MCE commodity-FX wiring vintage) ==
+== regime ordering (2026-07-26 M6 per-regime commodity pins vintage) ==
 yhat_au troughs: VAR -0.3694 | MCE -0.4104 | HYBRID -0.4149
 ln_Q  troughs: VAR -0.4074 | MCE -0.4934 | HYBRID -0.5579
 ordering VAR < MCE < HYBRID PRESERVED (deeper = more negative).
