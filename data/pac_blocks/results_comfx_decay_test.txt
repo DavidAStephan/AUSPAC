@@ -1,0 +1,1028 @@
+estimate_comfx_decay_test.m -- COMFX Phase-A DECAY TEST (register 4.3 / K5), run 2026-07-26 18:13:59
+convention: APPRECIATION-POSITIVE, pp per pp. CURRENT_IRF_PINS quotes the opposite sign.
+
+aligned sample n=176 (1982Q3 .. 2026Q2)
+DOCTRINE CHECK vs get_series(FXRTWI_full): n_overlap=176 corr(ln)=1.000000 max|100*ln diff|=0.0000 pp
+AR(1) of dln_pcom: rho_hat=+0.5151 (t=+7.88) R2=0.265 N=174 ; model rho_pcom=0.3839
+AR(1) of the surprise u: rho=+0.0687 (t=+0.90) N=173  [near-zero => spec S regressors ~orthogonal]
+
+
+
+################ SPEC D  s_proxy on dln_pcom lags [PRIMARY] ################
+y = s_proxy = 100*(ln TWI - HP1600 trend), pp
+x = dln_pcom (pp/q) ; lags j=0..12 ; HAC-NW Bartlett
+
+---------------- sub-sample: full ----------------
+
+  [L=4] N=163  R2=0.135  DW=0.460  cond(V_beta)=2.716e+01  min eig=9.482e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2215     0.1307    +1.69
+    1    +0.0906     0.0638    +1.42
+    2    -0.0365     0.0831    -0.44
+    3    +0.0096     0.0605    +0.16
+    4    -0.0130     0.0564    -0.23
+    5    +0.0539     0.0495    +1.09
+    6    +0.1058     0.0492    +2.15
+    7    +0.0715     0.0533    +1.34
+    8    -0.0143     0.0592    -0.24
+    9    +0.1225     0.0522    +2.35
+   10    +0.0054     0.0569    +0.09
+   11    +0.0033     0.0596    +0.06
+   12    +0.0629     0.0661    +0.95
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0776 (se 0.0323)  rho=0.9460 (se 0.0835)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 9.156 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1844 (se 0.1217) rho=0.3860 (se 0.4249) J=0.939 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0753            rho=0.9200 (se 0.1253) J=6.324 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.540 (A1=+0.1457) rho_medium=0.910 (A2=+0.0758) J=6.758 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.860 (A1=+0.0875 A2=+0.0827) J=8.120 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.362 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.5020 A=+0.1707 C=+0.0790 J=6.738 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 2.418 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.400 (A=+0.0440) rho_slow=0.980 (C=+0.0568) J=8.988 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.346  h<=3: 0.388  h<=4: 0.386  h<=6: 0.990  h<=8: 0.892  h<=12: 0.946 
+
+  [L=8] N=163  R2=0.135  DW=0.460  cond(V_beta)=4.927e+01  min eig=4.998e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2215     0.1256    +1.76
+    1    +0.0906     0.0489    +1.85
+    2    -0.0365     0.0799    -0.46
+    3    +0.0096     0.0578    +0.17
+    4    -0.0130     0.0502    -0.26
+    5    +0.0539     0.0417    +1.29
+    6    +0.1058     0.0507    +2.09
+    7    +0.0715     0.0527    +1.36
+    8    -0.0143     0.0561    -0.26
+    9    +0.1225     0.0447    +2.74
+   10    +0.0054     0.0517    +0.10
+   11    +0.0033     0.0502    +0.07
+   12    +0.0629     0.0641    +0.98
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0867 (se 0.0294)  rho=0.9040 (se 0.0830)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 12.067 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1767 (se 0.1171) rho=0.4500 (se 0.4011) J=1.263 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0739            rho=0.9140 (se 0.1195) J=7.389 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.560 (A1=+0.1425) rho_medium=0.890 (A2=+0.0757) J=8.528 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.800 (A1=+0.1025 A2=+0.0845) J=10.177 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.648 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.3860 A=+0.1804 C=+0.0689 J=9.141 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 2.926 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.400 (A=+0.0573) rho_slow=0.950 (C=+0.0562) J=11.683 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.400  h<=3: 0.452  h<=4: 0.450  h<=6: 0.986  h<=8: 0.332  h<=12: 0.904 
+
+  [L=16] N=163  R2=0.135  DW=0.460  cond(V_beta)=7.765e+01  min eig=2.985e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2215     0.1200    +1.84
+    1    +0.0906     0.0349    +2.59
+    2    -0.0365     0.0754    -0.48
+    3    +0.0096     0.0566    +0.17
+    4    -0.0130     0.0410    -0.32
+    5    +0.0539     0.0385    +1.40
+    6    +0.1058     0.0544    +1.95
+    7    +0.0715     0.0469    +1.52
+    8    -0.0143     0.0526    -0.27
+    9    +0.1225     0.0343    +3.57
+   10    +0.0054     0.0530    +0.10
+   11    +0.0033     0.0468    +0.07
+   12    +0.0629     0.0653    +0.96
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0939 (se 0.0284)  rho=0.8960 (se 0.0735)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 16.218 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1872 (se 0.1080) rho=0.4400 (se 0.3350) J=1.767 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0744            rho=0.9400 (se 0.0980) J=8.137 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.550 (A1=+0.1527) rho_medium=0.920 (A2=+0.0722) J=10.649 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.790 (A1=+0.1154 A2=+0.0839) J=14.236 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 3.587 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.5280 A=+0.1636 C=+0.0498 J=12.129 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 4.089 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.460 (A=+0.0897) rho_slow=0.990 (C=+0.0410) J=14.734 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.446  h<=3: 0.464  h<=4: 0.440  h<=6: 0.750  h<=8: 0.350  h<=12: 0.896 
+
+---------------- sub-sample: 1993Q2+ ----------------
+
+  [L=4] N=133  R2=0.158  DW=0.476  cond(V_beta)=2.923e+01  min eig=8.804e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1304    +1.97
+    1    +0.0908     0.0633    +1.43
+    2    -0.0421     0.0826    -0.51
+    3    -0.0128     0.0580    -0.22
+    4    -0.0024     0.0553    -0.04
+    5    +0.0481     0.0486    +0.99
+    6    +0.0552     0.0426    +1.30
+    7    +0.0556     0.0531    +1.05
+    8    -0.0601     0.0515    -1.17
+    9    +0.1208     0.0529    +2.28
+   10    -0.0109     0.0569    -0.19
+   11    -0.0229     0.0583    -0.39
+   12    +0.0153     0.0644    +0.24
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1018 (se 0.0428)  rho=0.8000 (se 0.1385)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 10.787 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.2069 (se 0.1098) rho=0.3000 (se 0.3565) J=0.791 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0322            rho=0.9200 (se 0.2993) J=9.625 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.560 (A1=+0.1431) rho_medium=0.900 (A2=+0.0349) J=9.770 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.650 (A1=+0.1308 A2=+0.0423) J=10.350 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.580 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.5200 A=+0.1553 C=+0.0410 J=9.251 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.536 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.490 (A=+0.1007) rho_slow=0.970 (C=+0.0281) J=10.347 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.310  h<=3: 0.314  h<=4: 0.300  h<=6: 0.894  h<=8: 0.370  h<=12: 0.800 
+
+  [L=8] N=133  R2=0.158  DW=0.476  cond(V_beta)=5.512e+01  min eig=4.531e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1272    +2.02
+    1    +0.0908     0.0482    +1.88
+    2    -0.0421     0.0821    -0.51
+    3    -0.0128     0.0572    -0.22
+    4    -0.0024     0.0505    -0.05
+    5    +0.0481     0.0413    +1.16
+    6    +0.0552     0.0411    +1.34
+    7    +0.0556     0.0532    +1.04
+    8    -0.0601     0.0475    -1.26
+    9    +0.1208     0.0476    +2.54
+   10    -0.0109     0.0505    -0.22
+   11    -0.0229     0.0458    -0.50
+   12    +0.0153     0.0604    +0.25
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1169 (se 0.0485)  rho=0.6900 (se 0.2060)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 13.393 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1969 (se 0.1078) rho=0.3600 (se 0.3276) J=0.864 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0220            rho=0.9140 (se 0.4145) J=12.026 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.600 (A1=+0.1276) rho_medium=0.880 (A2=+0.0219) J=12.911 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.630 (A1=+0.1262 A2=+0.0258) J=13.195 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.285 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.4860 A=+0.1448 C=+0.0339 J=11.798 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.595 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.550 (A=+0.1070) rho_slow=0.940 (C=+0.0181) J=13.183 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.358  h<=3: 0.362  h<=4: 0.360  h<=6: 0.892  h<=8: 0.322  h<=12: 0.690 
+
+  [L=16] N=133  R2=0.158  DW=0.476  cond(V_beta)=8.291e+01  min eig=2.867e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1239    +2.08
+    1    +0.0908     0.0334    +2.72
+    2    -0.0421     0.0796    -0.53
+    3    -0.0128     0.0568    -0.23
+    4    -0.0024     0.0405    -0.06
+    5    +0.0481     0.0377    +1.28
+    6    +0.0552     0.0392    +1.41
+    7    +0.0556     0.0484    +1.15
+    8    -0.0601     0.0372    -1.62
+    9    +0.1208     0.0384    +3.14
+   10    -0.0109     0.0507    -0.22
+   11    -0.0229     0.0397    -0.58
+   12    +0.0153     0.0582    +0.26
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1573 (se 0.0501)  rho=0.6160 (se 0.1786)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 18.326 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1955 (se 0.1072) rho=0.4000 (se 0.3023) J=1.136 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0167            rho=0.9740 (se 0.4091) J=16.362 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.610 (A1=+0.1497) rho_medium=0.970 (A2=+0.0173) J=17.453 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.610 (A1=+0.1584 A2=+0.0170) J=18.307 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.854 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.5200 A=+0.1633 C=+0.0272 J=15.714 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 2.612 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.530 (A=+0.1425) rho_slow=0.990 (C=+0.0135) J=17.753 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.400  h<=3: 0.400  h<=4: 0.400  h<=6: 0.696  h<=8: 0.342  h<=12: 0.616 
+
+---------------- sub-sample: ex-COVID ----------------
+
+  [L=4] N=159  R2=0.136  DW=0.453  cond(V_beta)=2.831e+01  min eig=9.554e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2270     0.1332    +1.70
+    1    +0.0812     0.0658    +1.23
+    2    -0.0495     0.0838    -0.59
+    3    +0.0217     0.0596    +0.36
+    4    -0.0162     0.0609    -0.27
+    5    +0.0569     0.0496    +1.15
+    6    +0.1106     0.0492    +2.25
+    7    +0.0562     0.0504    +1.12
+    8    +0.0028     0.0622    +0.04
+    9    +0.1241     0.0555    +2.24
+   10    +0.0068     0.0586    +0.12
+   11    -0.0139     0.0564    -0.25
+   12    +0.0763     0.0684    +1.12
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0739 (se 0.0313)  rho=0.9580 (se 0.0814)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 8.506 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1837 (se 0.1194) rho=0.3640 (se 0.4232) J=1.465 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0789            rho=0.9160 (se 0.1188) J=6.242 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.570 (A1=+0.1335) rho_medium=0.920 (A2=+0.0755) J=6.743 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.880 (A1=+0.0813 A2=+0.0817) J=7.691 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.948 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.6820 A=+0.1295 C=+0.0669 J=7.040 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.467 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.000 (A=+0.0282) rho_slow=0.970 (C=+0.0660) J=8.419 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.304  h<=3: 0.372  h<=4: 0.364  h<=6: 0.990  h<=8: 0.928  h<=12: 0.958 
+
+  [L=8] N=159  R2=0.136  DW=0.453  cond(V_beta)=4.909e+01  min eig=5.155e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2270     0.1263    +1.80
+    1    +0.0812     0.0510    +1.59
+    2    -0.0495     0.0797    -0.62
+    3    +0.0217     0.0568    +0.38
+    4    -0.0162     0.0549    -0.29
+    5    +0.0569     0.0410    +1.39
+    6    +0.1106     0.0508    +2.18
+    7    +0.0562     0.0483    +1.16
+    8    +0.0028     0.0600    +0.05
+    9    +0.1241     0.0469    +2.64
+   10    +0.0068     0.0545    +0.13
+   11    -0.0139     0.0466    -0.30
+   12    +0.0763     0.0674    +1.13
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0880 (se 0.0296)  rho=0.9100 (se 0.0785)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 10.681 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1727 (se 0.1172) rho=0.4460 (se 0.4115) J=1.965 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0813            rho=0.8860 (se 0.1167) J=7.211 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.630 (A1=+0.1294) rho_medium=0.870 (A2=+0.0813) J=8.076 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.820 (A1=+0.0993 A2=+0.0866) J=8.967 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.891 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.8340 A=+0.0980 C=+0.0378 J=9.079 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.603 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.000 (A=+0.0212) rho_slow=0.920 (C=+0.0808) J=10.602 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.354  h<=3: 0.442  h<=4: 0.446  h<=6: 0.990  h<=8: 0.880  h<=12: 0.910 
+
+  [L=16] N=159  R2=0.136  DW=0.453  cond(V_beta)=8.553e+01  min eig=2.758e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2270     0.1194    +1.90
+    1    +0.0812     0.0372    +2.18
+    2    -0.0495     0.0723    -0.68
+    3    +0.0217     0.0576    +0.38
+    4    -0.0162     0.0445    -0.36
+    5    +0.0569     0.0371    +1.53
+    6    +0.1106     0.0544    +2.03
+    7    +0.0562     0.0431    +1.30
+    8    +0.0028     0.0577    +0.05
+    9    +0.1241     0.0371    +3.34
+   10    +0.0068     0.0569    +0.12
+   11    -0.0139     0.0433    -0.32
+   12    +0.0763     0.0673    +1.13
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0949 (se 0.0286)  rho=0.9020 (se 0.0694)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 13.308 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1916 (se 0.1028) rho=0.4000 (se 0.3085) J=2.973 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0869            rho=0.8840 (se 0.1004) J=8.517 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.610 (A1=+0.1402) rho_medium=0.880 (A2=+0.0825) J=9.680 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.800 (A1=+0.1126 A2=+0.0887) J=11.170 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.490 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.7980 A=+0.1113 C=+0.0338 J=11.468 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.840 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.470 (A=+0.0396) rho_slow=0.940 (C=+0.0690) J=13.142 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.394  h<=3: 0.396  h<=4: 0.400  h<=6: 0.874  h<=8: 0.348  h<=12: 0.902 
+
+
+################ SPEC S  s_proxy on surprise u lags ################
+y = s_proxy = 100*(ln TWI - HP1600 trend), pp
+x = surprise u (pp/q) ; lags j=0..12 ; HAC-NW Bartlett
+
+---------------- sub-sample: full ----------------
+
+  [L=4] N=162  R2=0.129  DW=0.458  cond(V_beta)=5.641e+01  min eig=5.835e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2220     0.1305    +1.70
+    1    +0.2057     0.0855    +2.41
+    2    +0.0742     0.0698    +1.06
+    3    +0.0403     0.0766    +0.53
+    4    +0.0092     0.0805    +0.11
+    5    +0.0527     0.0687    +0.77
+    6    +0.1330     0.0609    +2.18
+    7    +0.1377     0.0634    +2.17
+    8    +0.0519     0.0691    +0.75
+    9    +0.1516     0.0684    +2.22
+   10    +0.0761     0.0651    +1.17
+   11    +0.0467     0.0721    +0.65
+   12    +0.0581     0.0714    +0.81
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1211 (se 0.0534)  rho=0.9580 (se 0.0780)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 10.167 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1777 (se 0.1096) rho=0.7720 (se 0.2830) J=1.303 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1031            rho=0.9700 (se 0.1294) J=7.823 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.840 (A1=+0.1460) rho_medium=0.940 (A2=+0.1121) J=9.299 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.910 (A1=+0.1307 A2=+0.1218) J=9.490 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.191 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9060 A=+0.1445 C=+0.0750 J=6.348 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 3.820 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.280 (A=-0.0677) rho_slow=0.930 (C=+0.1534) J=9.759 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.790  h<=3: 0.806  h<=4: 0.772  h<=6: 0.990  h<=8: 0.918  h<=12: 0.958 
+
+  [L=8] N=162  R2=0.129  DW=0.458  cond(V_beta)=9.117e+01  min eig=3.529e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2220     0.1260    +1.76
+    1    +0.2057     0.0770    +2.67
+    2    +0.0742     0.0667    +1.11
+    3    +0.0403     0.0750    +0.54
+    4    +0.0092     0.0749    +0.12
+    5    +0.0527     0.0648    +0.81
+    6    +0.1330     0.0658    +2.02
+    7    +0.1377     0.0661    +2.08
+    8    +0.0519     0.0695    +0.75
+    9    +0.1516     0.0620    +2.45
+   10    +0.0761     0.0601    +1.26
+   11    +0.0467     0.0639    +0.73
+   12    +0.0581     0.0667    +0.87
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1264 (se 0.0506)  rho=0.9240 (se 0.0794)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 13.206 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1773 (se 0.0978) rho=0.8000 (se 0.2478) J=2.179 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0867            rho=0.9660 (se 0.1435) J=10.192 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.850 (A1=+0.1427) rho_medium=0.910 (A2=+0.0972) J=12.596 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.890 (A1=+0.1342 A2=+0.1033) J=12.701 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.105 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9240 A=+0.1281 C=+0.0688 J=8.496 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 4.711 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.310 (A=-0.0494) rho_slow=0.900 (C=+0.1531) J=12.848 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.862  h<=3: 0.868  h<=4: 0.800  h<=6: 0.990  h<=8: 0.834  h<=12: 0.924 
+
+  [L=16] N=162  R2=0.129  DW=0.458  cond(V_beta)=1.477e+02  min eig=2.111e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2220     0.1214    +1.83
+    1    +0.2057     0.0681    +3.02
+    2    +0.0742     0.0614    +1.21
+    3    +0.0403     0.0718    +0.56
+    4    +0.0092     0.0605    +0.15
+    5    +0.0527     0.0545    +0.97
+    6    +0.1330     0.0659    +2.02
+    7    +0.1377     0.0604    +2.28
+    8    +0.0519     0.0663    +0.78
+    9    +0.1516     0.0488    +3.11
+   10    +0.0761     0.0617    +1.23
+   11    +0.0467     0.0669    +0.70
+   12    +0.0581     0.0691    +0.84
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1460 (se 0.0478)  rho=0.9100 (se 0.0704)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 18.893 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1910 (se 0.0909) rho=0.7900 (se 0.2021) J=4.405 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0821            rho=0.9720 (se 0.1344) J=14.823 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.830 (A1=+0.1640) rho_medium=0.940 (A2=+0.0877) J=18.236 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.890 (A1=+0.1531 A2=+0.0993) J=18.754 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.518 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.8820 A=+0.1570 C=+0.0633 J=13.130 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 5.763 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.190 (A=-0.0372) rho_slow=0.890 (C=+0.1675) J=18.418 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.934  h<=3: 0.906  h<=4: 0.790  h<=6: 0.906  h<=8: 0.786  h<=12: 0.910 
+
+---------------- sub-sample: 1993Q2+ ----------------
+
+  [L=4] N=133  R2=0.158  DW=0.475  cond(V_beta)=6.202e+01  min eig=5.211e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1306    +1.97
+    1    +0.2241     0.0853    +2.63
+    2    +0.0738     0.0668    +1.10
+    3    +0.0254     0.0742    +0.34
+    4    +0.0096     0.0772    +0.12
+    5    +0.0533     0.0674    +0.79
+    6    +0.0827     0.0568    +1.46
+    7    +0.0976     0.0633    +1.54
+    8    -0.0103     0.0618    -0.17
+    9    +0.1153     0.0670    +1.72
+   10    +0.0481     0.0655    +0.74
+   11    +0.0016     0.0683    +0.02
+   12    +0.0133     0.0720    +0.18
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1414 (se 0.0580)  rho=0.8840 (se 0.1015)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 11.245 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1942 (se 0.1082) rho=0.7300 (se 0.2726) J=1.361 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0611            rho=0.9280 (se 0.2636) J=9.869 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.830 (A1=+0.1556) rho_medium=0.870 (A2=+0.0824) J=11.040 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.850 (A1=+0.1511 A2=+0.0862) J=11.059 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.019 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.8480 A=+0.1552 C=+0.0251 J=10.730 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 0.515 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.170 (A=-0.0839) rho_slow=0.830 (C=+0.1952) J=10.605 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.750  h<=3: 0.736  h<=4: 0.730  h<=6: 0.968  h<=8: 0.828  h<=12: 0.884 
+
+  [L=8] N=133  R2=0.158  DW=0.475  cond(V_beta)=1.140e+02  min eig=2.751e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1275    +2.02
+    1    +0.2241     0.0785    +2.86
+    2    +0.0738     0.0657    +1.12
+    3    +0.0254     0.0750    +0.34
+    4    +0.0096     0.0740    +0.13
+    5    +0.0533     0.0642    +0.83
+    6    +0.0827     0.0588    +1.41
+    7    +0.0976     0.0643    +1.52
+    8    -0.0103     0.0586    -0.18
+    9    +0.1153     0.0605    +1.90
+   10    +0.0481     0.0597    +0.81
+   11    +0.0016     0.0556    +0.03
+   12    +0.0133     0.0640    +0.21
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1441 (se 0.0573)  rho=0.8480 (se 0.1136)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 14.276 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1892 (se 0.0999) rho=0.7680 (se 0.2475) J=1.955 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0475            rho=0.9220 (se 0.3086) J=12.225 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.850 (A1=+0.1446) rho_medium=0.820 (A2=+0.0677) J=14.254 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.840 (A1=+0.1460 A2=+0.0651) J=14.267 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.013 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.8240 A=+0.1509 C=+0.0237 J=13.620 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 0.656 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.350 (A=-0.1080) rho_slow=0.770 (C=+0.2289) J=13.501 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.822  h<=3: 0.794  h<=4: 0.768  h<=6: 0.970  h<=8: 0.774  h<=12: 0.848 
+
+  [L=16] N=133  R2=0.158  DW=0.475  cond(V_beta)=1.688e+02  min eig=1.709e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2574     0.1244    +2.07
+    1    +0.2241     0.0695    +3.22
+    2    +0.0738     0.0626    +1.18
+    3    +0.0254     0.0740    +0.34
+    4    +0.0096     0.0605    +0.16
+    5    +0.0533     0.0533    +1.00
+    6    +0.0827     0.0532    +1.55
+    7    +0.0976     0.0559    +1.74
+    8    -0.0103     0.0448    -0.23
+    9    +0.1153     0.0418    +2.76
+   10    +0.0481     0.0571    +0.84
+   11    +0.0016     0.0539    +0.03
+   12    +0.0133     0.0620    +0.21
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1776 (se 0.0572)  rho=0.8260 (se 0.0960)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 20.121 ~ chi2(11)  crit(5%) = 19.675  ->  REJECT single AR(1)
+  M1b IMPACT window j=0..4  : A=+0.1981 (se 0.0953) rho=0.7740 (se 0.2048) J=4.023 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0363            rho=0.9600 (se 0.3074) J=16.387 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.840 (A1=+0.1732) rho_medium=0.840 (A2=+0.0633) J=20.048 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.840 (A1=+0.1732 A2=+0.0633) J=20.048 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.000 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.8040 A=+0.1838 C=+0.0168 J=19.623 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 0.497 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.330 (A=-0.1348) rho_slow=0.730 (C=+0.2994) J=18.325 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.896  h<=3: 0.848  h<=4: 0.774  h<=6: 0.880  h<=8: 0.750  h<=12: 0.826 
+
+---------------- sub-sample: ex-COVID ----------------
+
+  [L=4] N=158  R2=0.128  DW=0.447  cond(V_beta)=5.796e+01  min eig=5.871e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2290     0.1331    +1.72
+    1    +0.2009     0.0874    +2.30
+    2    +0.0605     0.0705    +0.86
+    3    +0.0407     0.0759    +0.54
+    4    +0.0072     0.0839    +0.09
+    5    +0.0556     0.0692    +0.80
+    6    +0.1374     0.0609    +2.25
+    7    +0.1267     0.0623    +2.03
+    8    +0.0593     0.0709    +0.84
+    9    +0.1612     0.0700    +2.30
+   10    +0.0761     0.0654    +1.16
+   11    +0.0383     0.0716    +0.54
+   12    +0.0428     0.0740    +0.58
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1097 (se 0.0527)  rho=0.9680 (se 0.0818)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 8.981 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1692 (se 0.1124) rho=0.7800 (se 0.3031) J=1.331 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1121            rho=0.9520 (se 0.1261) J=6.936 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.870 (A1=+0.1276) rho_medium=0.930 (A2=+0.1138) J=8.126 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.920 (A1=+0.1167 A2=+0.1185) J=8.187 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.062 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9220 A=+0.1310 C=+0.0720 J=5.233 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 3.748 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.820 (A=-3.7131) rho_slow=0.830 (C=+3.7884) J=8.427 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.744  h<=3: 0.802  h<=4: 0.780  h<=6: 0.990  h<=8: 0.944  h<=12: 0.968 
+
+  [L=8] N=158  R2=0.128  DW=0.447  cond(V_beta)=9.251e+01  min eig=3.549e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2290     0.1270    +1.80
+    1    +0.2009     0.0784    +2.56
+    2    +0.0605     0.0668    +0.91
+    3    +0.0407     0.0741    +0.55
+    4    +0.0072     0.0783    +0.09
+    5    +0.0556     0.0651    +0.85
+    6    +0.1374     0.0655    +2.10
+    7    +0.1267     0.0649    +1.95
+    8    +0.0593     0.0715    +0.83
+    9    +0.1612     0.0625    +2.58
+   10    +0.0761     0.0607    +1.25
+   11    +0.0383     0.0632    +0.61
+   12    +0.0428     0.0701    +0.61
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1088 (se 0.0480)  rho=0.9460 (se 0.0802)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 11.244 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1669 (se 0.1004) rho=0.8100 (se 0.2686) J=2.080 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1017            rho=0.9360 (se 0.1358) J=8.594 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.910 (A1=+0.1161) rho_medium=0.900 (A2=+0.1052) J=10.555 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.900 (A1=+0.1184 A2=+0.1045) J=10.557 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.003 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9440 A=+0.1139 C=+0.0681 J=6.395 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 4.849 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.790 (A=-1.9604) rho_slow=0.810 (C=+2.0358) J=10.333 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.814  h<=3: 0.872  h<=4: 0.810  h<=6: 0.990  h<=8: 0.886  h<=12: 0.946 
+
+  [L=16] N=158  R2=0.128  DW=0.447  cond(V_beta)=1.664e+02  min eig=1.888e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2290     0.1213    +1.89
+    1    +0.2009     0.0703    +2.86
+    2    +0.0605     0.0580    +1.04
+    3    +0.0407     0.0718    +0.57
+    4    +0.0072     0.0635    +0.11
+    5    +0.0556     0.0540    +1.03
+    6    +0.1374     0.0651    +2.11
+    7    +0.1267     0.0605    +2.09
+    8    +0.0593     0.0688    +0.86
+    9    +0.1612     0.0468    +3.45
+   10    +0.0761     0.0627    +1.21
+   11    +0.0383     0.0668    +0.57
+   12    +0.0428     0.0735    +0.58
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1224 (se 0.0429)  rho=0.9420 (se 0.0664)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 13.873 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1802 (se 0.0953) rho=0.7900 (se 0.2268) J=4.014 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1039            rho=0.9420 (se 0.1205) J=11.669 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.900 (A1=+0.1314) rho_medium=0.930 (A2=+0.0977) J=13.611 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.920 (A1=+0.1280 A2=+0.1007) J=13.640 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.029 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9320 A=+0.1250 C=+0.0597 J=8.449 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 5.424 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.810 (A=-3.1831) rho_slow=0.820 (C=+3.2849) J=13.286 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.870  h<=3: 0.908  h<=4: 0.790  h<=6: 0.934  h<=8: 0.826  h<=12: 0.942 
+
+
+################ SPEC DT dln_twi on dln_pcom lags, cumulated [FILTER-FREE] ################
+y = 100*dln_twi (pp/q) -> profile CUMULATED to a level response
+x = dln_pcom (pp/q) ; lags j=0..12 ; HAC-NW Bartlett
+
+---------------- sub-sample: full ----------------
+
+  [L=4] N=163  R2=0.162  DW=1.830  cond(V_beta)=3.038e+02  min eig=2.816e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2584     0.0756    +3.42
+    1    +0.1196     0.0504    +2.38
+    2    +0.0229     0.1146    +0.20
+    3    +0.0664     0.0840    +0.79
+    4    +0.0664     0.0819    +0.81
+    5    +0.1445     0.0812    +1.78
+    6    +0.2060     0.0924    +2.23
+    7    +0.1831     0.0915    +2.00
+    8    +0.1145     0.0920    +1.24
+    9    +0.2545     0.0902    +2.82
+   10    +0.1435     0.1086    +1.32
+   11    +0.1681     0.1223    +1.38
+   12    +0.1877     0.1130    +1.66
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1041 (se 0.0334)  rho=0.9900 (se 0.0761)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 19.409 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1738 (se 0.0474) rho=0.9000 (se 0.1373) J=2.385 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1668            rho=0.9900 (se 0.0600) J=11.694 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.770 (A1=+0.1611) rho_medium=0.990 (A2=+0.1542) J=12.666 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.1392 A2=+0.2031) J=15.005 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 2.339 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.3440 A=+0.1777 C=+0.0693 J=13.462 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 5.947 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.000 (A=+0.0587) rho_slow=0.990 (C=+0.0852) J=18.284 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.496  h<=3: 0.508  h<=4: 0.900  h<=6: 0.990  h<=8: 0.206  h<=12: 0.990 
+
+  [L=8] N=163  R2=0.162  DW=1.830  cond(V_beta)=5.251e+02  min eig=1.554e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2584     0.0743    +3.48
+    1    +0.1196     0.0470    +2.55
+    2    +0.0229     0.1127    +0.20
+    3    +0.0664     0.0867    +0.77
+    4    +0.0664     0.0771    +0.86
+    5    +0.1445     0.0786    +1.84
+    6    +0.2060     0.0937    +2.20
+    7    +0.1831     0.0919    +1.99
+    8    +0.1145     0.0930    +1.23
+    9    +0.2545     0.0885    +2.88
+   10    +0.1435     0.1013    +1.42
+   11    +0.1681     0.1170    +1.44
+   12    +0.1877     0.1035    +1.81
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0961 (se 0.0248)  rho=0.9900 (se 0.0710)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 18.295 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1705 (se 0.0440) rho=0.8720 (se 0.1564) J=2.238 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1392            rho=0.9900 (se 0.0587) J=10.746 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.670 (A1=+0.1573) rho_medium=0.990 (A2=+0.1238) J=11.461 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.1230 A2=+0.1742) J=15.269 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 3.808 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.3980 A=+0.1508 C=+0.0461 J=14.834 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 3.461 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.240 (A=+0.0610) rho_slow=0.990 (C=+0.0620) J=17.261 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.510  h<=3: 0.596  h<=4: 0.872  h<=6: 0.990  h<=8: 0.316  h<=12: 0.990 
+
+  [L=16] N=163  R2=0.162  DW=1.830  cond(V_beta)=9.587e+02  min eig=8.805e-05
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2584     0.0743    +3.48
+    1    +0.1196     0.0452    +2.64
+    2    +0.0229     0.1098    +0.21
+    3    +0.0664     0.0922    +0.72
+    4    +0.0664     0.0700    +0.95
+    5    +0.1445     0.0789    +1.83
+    6    +0.2060     0.1038    +1.98
+    7    +0.1831     0.0915    +2.00
+    8    +0.1145     0.1035    +1.11
+    9    +0.2545     0.0917    +2.78
+   10    +0.1435     0.0982    +1.46
+   11    +0.1681     0.1131    +1.49
+   12    +0.1877     0.0982    +1.91
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1297 (se 0.0320)  rho=0.4700 (se 0.1840)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 20.894 ~ chi2(11)  crit(5%) = 19.675  ->  REJECT single AR(1)
+  M1b IMPACT window j=0..4  : A=+0.1884 (se 0.0542) rho=0.5960 (se 0.2420) J=1.900 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0969            rho=0.9900 (se 0.0721) J=12.094 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.570 (A1=+0.1705) rho_medium=0.990 (A2=+0.1024) J=12.953 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.460 (A1=+0.1378 A2=+0.0243) J=20.352 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 7.398 ~ chi2(1) crit 3.841 -> REJECT -- one AR(1) cannot span both windows
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.4860 A=+0.1420 C=+0.0252 J=18.878 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 2.016 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.140 (A=-2.2307) rho_slow=0.160 (C=+2.3563) J=19.986 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.528  h<=3: 0.600  h<=4: 0.596  h<=6: 0.990  h<=8: 0.444  h<=12: 0.470 
+
+---------------- sub-sample: 1993Q2+ ----------------
+
+  [L=4] N=133  R2=0.186  DW=1.712  cond(V_beta)=3.512e+02  min eig=2.241e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2206     0.0762    +2.90
+    1    +0.0934     0.0468    +2.00
+    2    -0.0298     0.1125    -0.27
+    3    +0.0084     0.0832    +0.10
+    4    +0.0338     0.0825    +0.41
+    5    +0.0848     0.0798    +1.06
+    6    +0.1014     0.0805    +1.26
+    7    +0.1147     0.0920    +1.25
+    8    +0.0110     0.0783    +0.14
+    9    +0.1773     0.0894    +1.98
+   10    +0.0661     0.1005    +0.66
+   11    +0.0684     0.1193    +0.57
+   12    +0.0974     0.1129    +0.86
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0810 (se 0.0454)  rho=0.3900 (se 0.3512)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 18.354 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1958 (se 0.0702) rho=0.4080 (se 0.2034) J=1.638 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.0496            rho=0.9900 (se 0.2072) J=16.453 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.580 (A1=+0.0919) rho_medium=0.990 (A2=+0.0440) J=16.906 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.0728 A2=+0.0925) J=17.985 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.078 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.4120 A=+0.0982 C=+0.0370 J=16.291 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 2.062 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.310 (A=+0.0526) rho_slow=0.990 (C=+0.0311) J=18.084 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.504  h<=3: 0.510  h<=4: 0.408  h<=6: 0.990  h<=8: 0.252  h<=12: 0.390 
+
+  [L=8] N=133  R2=0.186  DW=1.712  cond(V_beta)=5.409e+02  min eig=1.379e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2206     0.0739    +2.99
+    1    +0.0934     0.0438    +2.14
+    2    -0.0298     0.1102    -0.27
+    3    +0.0084     0.0867    +0.10
+    4    +0.0338     0.0808    +0.42
+    5    +0.0848     0.0783    +1.08
+    6    +0.1014     0.0796    +1.27
+    7    +0.1147     0.0946    +1.21
+    8    +0.0110     0.0761    +0.14
+    9    +0.1773     0.0921    +1.92
+   10    +0.0661     0.0898    +0.74
+   11    +0.0684     0.1104    +0.62
+   12    +0.0974     0.1021    +0.95
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.0893 (se 0.0373)  rho=0.5060 (se 0.2953)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 16.578 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1768 (se 0.0578) rho=0.4660 (se 0.2141) J=1.491 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=-0.0177            rho=0.5160 (se 1.6278) J=15.546 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.570 (A1=+0.0877) rho_medium=0.990 (A2=+0.0104) J=16.476 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.500 (A1=+0.0889 A2=-0.0014) J=16.556 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.080 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.4880 A=+0.0996 C=+0.0196 J=15.926 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 0.651 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.680 (A=+1.9889) rho_slow=0.690 (C=-1.8998) J=16.445 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.540  h<=3: 0.556  h<=4: 0.466  h<=6: 0.990  h<=8: 0.316  h<=12: 0.506 
+
+  [L=16] N=133  R2=0.186  DW=1.712  cond(V_beta)=1.119e+03  min eig=6.004e-05
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2206     0.0724    +3.05
+    1    +0.0934     0.0394    +2.37
+    2    -0.0298     0.1072    -0.28
+    3    +0.0084     0.0913    +0.09
+    4    +0.0338     0.0745    +0.45
+    5    +0.0848     0.0756    +1.12
+    6    +0.1014     0.0793    +1.28
+    7    +0.1147     0.0931    +1.23
+    8    +0.0110     0.0769    +0.14
+    9    +0.1773     0.0931    +1.90
+   10    +0.0661     0.0798    +0.83
+   11    +0.0684     0.0964    +0.71
+   12    +0.0974     0.0894    +1.09
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1061 (se 0.0289)  rho=0.5680 (se 0.1952)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 21.735 ~ chi2(11)  crit(5%) = 19.675  ->  REJECT single AR(1)
+  M1b IMPACT window j=0..4  : A=+0.1585 (se 0.0442) rho=0.5960 (se 0.2507) J=1.333 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=-0.0460            rho=0.6640 (se 0.5788) J=17.964 ~ chi2(6) crit 12.592 -> REJECT
+
+  M2  SEGMENTED unrestricted: rho_impact=0.550 (A1=+0.0985) rho_medium=0.640 (A2=-0.0252) J=20.266 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.570 (A1=+0.0972 A2=-0.0241) J=20.296 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 0.030 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.5560 A=+0.1137 C=+0.0159 J=20.975 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 0.760 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.610 (A=+0.1653) rho_slow=0.980 (C=-0.0598) J=20.754 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.600  h<=3: 0.624  h<=4: 0.596  h<=6: 0.990  h<=8: 0.436  h<=12: 0.568 
+
+---------------- sub-sample: ex-COVID ----------------
+
+  [L=4] N=159  R2=0.174  DW=1.792  cond(V_beta)=3.001e+02  min eig=2.870e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2694     0.0775    +3.48
+    1    +0.1184     0.0509    +2.33
+    2    +0.0154     0.1144    +0.14
+    3    +0.0815     0.0845    +0.96
+    4    +0.0690     0.0823    +0.84
+    5    +0.1495     0.0823    +1.82
+    6    +0.2133     0.0919    +2.32
+    7    +0.1733     0.0928    +1.87
+    8    +0.1323     0.0932    +1.42
+    9    +0.2655     0.0912    +2.91
+   10    +0.1464     0.1070    +1.37
+   11    +0.1585     0.1233    +1.29
+   12    +0.1989     0.1132    +1.76
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1122 (se 0.0337)  rho=0.9900 (se 0.0720)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 17.734 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1679 (se 0.0468) rho=0.9460 (se 0.1190) J=3.079 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1878            rho=0.9900 (se 0.0537) J=10.632 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.870 (A1=+0.1580) rho_medium=0.990 (A2=+0.1815) J=12.009 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.1462 A2=+0.2102) J=13.242 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.233 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.3840 A=+0.1636 C=+0.0696 J=13.272 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 4.462 ~ chi2(1) crit 3.841 -> REJECT -- a separate medium-horizon component is present
+  M4  TWO free geometrics: rho_fast=0.970 (A=-0.4500) rho_slow=0.990 (C=+0.5637) J=16.707 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.476  h<=3: 0.926  h<=4: 0.946  h<=6: 0.990  h<=8: 0.180  h<=12: 0.990 
+
+  [L=8] N=159  R2=0.174  DW=1.792  cond(V_beta)=4.581e+02  min eig=1.813e-04
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2694     0.0759    +3.55
+    1    +0.1184     0.0483    +2.45
+    2    +0.0154     0.1130    +0.14
+    3    +0.0815     0.0880    +0.93
+    4    +0.0690     0.0782    +0.88
+    5    +0.1495     0.0794    +1.88
+    6    +0.2133     0.0932    +2.29
+    7    +0.1733     0.0937    +1.85
+    8    +0.1323     0.0944    +1.40
+    9    +0.2655     0.0889    +2.99
+   10    +0.1464     0.1013    +1.45
+   11    +0.1585     0.1199    +1.32
+   12    +0.1989     0.1037    +1.92
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1165 (se 0.0266)  rho=0.9900 (se 0.0601)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 15.962 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1634 (se 0.0434) rho=0.9280 (se 0.1303) J=3.091 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1803            rho=0.9900 (se 0.0461) J=9.502 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.860 (A1=+0.1578) rho_medium=0.990 (A2=+0.1731) J=10.879 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.1423 A2=+0.1960) J=12.496 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 1.617 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9900 A=+0.1223 C=+0.0262 J=14.145 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.817 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.980 (A=-0.6438) rho_slow=0.990 (C=+0.7645) J=15.200 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.490  h<=3: 0.936  h<=4: 0.928  h<=6: 0.990  h<=8: 0.282  h<=12: 0.990 
+
+  [L=16] N=159  R2=0.174  DW=1.792  cond(V_beta)=8.868e+02  min eig=9.878e-05
+    j     beta_j     HAC_se    HAC_t
+    0    +0.2694     0.0739    +3.64
+    1    +0.1184     0.0481    +2.46
+    2    +0.0154     0.1101    +0.14
+    3    +0.0815     0.0945    +0.86
+    4    +0.0690     0.0720    +0.96
+    5    +0.1495     0.0800    +1.87
+    6    +0.2133     0.1042    +2.05
+    7    +0.1733     0.0955    +1.81
+    8    +0.1323     0.1046    +1.27
+    9    +0.2655     0.0925    +2.87
+   10    +0.1464     0.0994    +1.47
+   11    +0.1585     0.1183    +1.34
+   12    +0.1989     0.0982    +2.03
+
+  M1  SINGLE AR(1) over j=0..12 : A=+0.1276 (se 0.0185)  rho=0.9900 (se 0.0446)
+      TEST A  H0: beta_j = A*rho^j for ALL j=0..12
+              J = 16.887 ~ chi2(11)  crit(5%) = 19.675  ->  do not reject
+  M1b IMPACT window j=0..4  : A=+0.1621 (se 0.0405) rho=0.8420 (se 0.1744) J=3.991 ~ chi2(3) crit 7.815 -> do not reject
+  M1c MEDIUM window j=5..12 : A=+0.1730            rho=0.9900 (se 0.0421) J=10.061 ~ chi2(6) crit 12.592 -> do not reject
+
+  M2  SEGMENTED unrestricted: rho_impact=0.850 (A1=+0.1594) rho_medium=0.990 (A2=+0.1640) J=11.355 ~ chi2(9) crit 16.919
+  M2r SEGMENTED restricted rho_impact=rho_medium=0.990 (A1=+0.1437 A2=+0.1816) J=14.321 ~ chi2(10) crit 18.307
+      TEST C  H0: ONE AR(1) root spans BOTH windows.
+              LR = J(M2r)-J(M2) = 2.966 ~ chi2(1) crit 3.841 -> do not reject
+
+  M3  AR(1) + medium block 1{6<=j<=9}: rho=0.9900 A=+0.1323 C=+0.0150 J=15.863 ~ chi2(10) crit 18.307
+      TEST D  H0: C = 0 (the profile is a SINGLE AR(1)).
+              LR = J(M1)-J(M3) = 1.023 ~ chi2(1) crit 3.841 -> do not reject
+  M4  TWO free geometrics: rho_fast=0.980 (A=-0.6587) rho_slow=0.990 (C=+0.7887) J=15.663 ~ chi2(9) crit 16.919 [INFORMATIONAL: boundary nesting]
+
+  window-dependence of the single-AR(1) implied rho on this profile:
+      h<=2: 0.506  h<=3: 0.980  h<=4: 0.842  h<=6: 0.990  h<=8: 0.374  h<=12: 0.990 
+
+
+################ CONVOLVED NULL (spec S: the CORRECT null for a SURPRISE profile) ################
+A unit surprise makes the DRIVER follow rho_d^k, so the wedge's response to a surprise is the
+convolution f_j = A*(rho^(j+1) - rho_d^(j+1))/(rho - rho_d) [-> A*(j+1)*rho^j at rho=rho_d],
+NOT A*rho^j. rho_d = rho_hat = 0.5151 held FIXED. K5 was computed against the WRONG null for its
+own regressor: part of the "persistence" it measured is the driver's, not the wedge's.
+  full      N=162 : rho_rp_com(convolved) = 0.8780 , A = +0.0819 , J = 13.049 ~ chi2(11) crit 19.675 -> do not reject
+  1993Q2+   N=133 : rho_rp_com(convolved) = 0.6980 , A = +0.1141 , J = 13.566 ~ chi2(11) crit 19.675 -> do not reject
+  ex-COVID  N=158 : rho_rp_com(convolved) = 0.9020 , A = +0.0738 , J = 10.454 ~ chi2(11) crit 19.675 -> do not reject
+
+
+################ LP CONTINUITY LEG (reproduce the verifier window table) ################
+LP exactly as committed (surprise u, 2 own lags + s_proxy(-1) control, HAC L=h+4), then the
+diagonal inverse-variance geometric fit b_h = b0*rho^h -- the EXACT method behind the K5
+number and behind the verifier's window table.
+  LP profile (full sample): +0.2030 +0.1947 +0.0385 +0.0103 -0.0028 +0.0385 +0.1042 +0.1149 +0.0492 +0.0988 +0.0554 +0.0328 +0.0490 
+  implied rho by window (diag weights): h<=2: 0.622  h<=3: 0.588  h<=4: 0.570  h<=6: 0.716  h<=8: 0.868  h<=12: 0.904  
+  [verifier reported 0.625/0.565/0.545/0.605/0.770/0.860 -- compare]
+
+
+################ HEADLINE SUMMARY (L=8) ################
+spec                                                 subsample     N   beta_0       se  rho_all       se  J_A(df11) rho_j<=4       se     LR_C     LR_D
+D  s_proxy on dln_pcom lags [PRIMARY]                full        163  +0.2215   0.1256   0.9040   0.0830      12.07   0.4500   0.4011     1.65     2.93
+D  s_proxy on dln_pcom lags [PRIMARY]                1993Q2+     133  +0.2574   0.1272   0.6900   0.2060      13.39   0.3600   0.3276     0.28     1.59
+D  s_proxy on dln_pcom lags [PRIMARY]                ex-COVID    159  +0.2270   0.1263   0.9100   0.0785      10.68   0.4460   0.4115     0.89     1.60
+S  s_proxy on surprise u lags                        full        162  +0.2220   0.1260   0.9240   0.0794      13.21   0.8000   0.2478     0.10     4.71
+S  s_proxy on surprise u lags                        1993Q2+     133  +0.2574   0.1275   0.8480   0.1136      14.28   0.7680   0.2475     0.01     0.66
+S  s_proxy on surprise u lags                        ex-COVID    158  +0.2290   0.1270   0.9460   0.0802      11.24   0.8100   0.2686     0.00     4.85
+DT dln_twi on dln_pcom lags, cumulated [FILTER-FREE] full        163  +0.2584   0.0743   0.9900   0.0710      18.29   0.8720   0.1564     3.81     3.46
+DT dln_twi on dln_pcom lags, cumulated [FILTER-FREE] 1993Q2+     133  +0.2206   0.0739   0.5060   0.2953      16.58   0.4660   0.2141     0.08     0.65
+DT dln_twi on dln_pcom lags, cumulated [FILTER-FREE] ex-COVID    159  +0.2694   0.0759   0.9900   0.0601      15.96   0.9280   0.1303     1.62     1.82
+
+chi2 5% criticals: chi2(1)=3.841 chi2(3)=7.815 chi2(6)=12.592 chi2(9)=16.919 chi2(10)=18.307 chi2(11)=19.675
+
+IMPLIED COMFX CALIBRATION (spec D, 1993Q2+ decisive window, L=8):
+  beta_0 (total impact elasticity, apprec-positive) = +0.2574 (HAC se 0.1272, t=+2.02)
+  model base (COMFX=0, REGIME=0)                    = +0.0188
+  beta_s_news = (beta_0 - 0.0188)/1.1035            = +0.2163 (se 0.1152)
+  rho_rp_com  = impact-window root j<=4             = 0.3600 (se 0.3276)
+  [committed activation values: beta_s_news=0.0395, rho_rp_com=0.35]
+  [C1 RF-target-based residual: (0.0624-0.0188)/1.1035 = 0.0395]

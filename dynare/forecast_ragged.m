@@ -59,7 +59,7 @@ end
 p('  jump-off sanity: max|state|=%.1f (bounded => on-manifold).', max(abs(y0)));
 
 % --- forecast (add-factor decay) + level report ---
-rho=0.5; H=12; Yf=zeros(n,H+1); Yf(:,1)=y0; for h=2:H+1, Yf(:,h)=T*Yf(:,h-1)+R*(rho^(h-1))*uT; end
+rho=forecast_cfg().rho_af; H=12; Yf=zeros(n,H+1); Yf(:,1)=y0; for h=2:H+1, Yf(:,h)=T*Yf(:,h-1)+R*(rho^(h-1))*uT; end   % single-sourced (D fix)
 GDPg=(g_y+[0 diff(Yf(row('ln_Q'),:))]*100)*4; CPI=(pi_ss+Yf(row('pi_au'),:))*4;
 CASH=(i_ss+Yf(row('i_au'),:))*4; URATE=u_ss+Yf(row('u_gap'),:)*100; Y10=(i_ss+tp_ss+Yf(row('i_10y'),:))*4;
 p(''); p('FORECAST from %s (annualised %%):', datestr(dts(lastq),'yyyyQQ'));

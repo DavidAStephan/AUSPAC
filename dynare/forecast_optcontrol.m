@@ -59,7 +59,7 @@ CFG.H         = 12;          % reporting horizon (quarters)
 CFG.Hopt      = 120;         % optimisation horizon (quarters) -- long, so end-of-horizon truncation
                              %   is negligible on the reported first 12 (eps_i IRF ~decayed by 120q).
 CFG.beta      = 0.99;        % per-quarter discount factor in the loss (FRB/US uses 0.99)
-CFG.rho_af    = 0.5;         % baseline add-factor decay (matches run_forecast.m)
+CFG.rho_af    = forecast_cfg().rho_af;   % single-sourced (D fix; matches run_forecast.m)
 CFG.activity  = 'u_gap';     % activity target in the loss: 'u_gap' (FRB/US) or 'yhat_au' (output gap)
 CFG.pi_tar_ann= [];          % inflation target, ANN % ; [] => model steady 4*pi_ss_au (= 2.5, RBA midpoint)
 % --- primary mandate (loss weights, annualised-pp units; FRB/US baseline = 1,1,1,0) ---

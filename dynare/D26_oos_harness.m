@@ -3,7 +3,8 @@
 % PURPOSE
 % -------
 % Recursive pseudo-OOS harness on the production forecast machinery (REGIME=0, residual-replay
-% jump-off, add-factor decay rho_af=0.5). Evaluates forecast skill at h=1,4,8 quarters for:
+% jump-off, add-factor decay rho_af -- single-sourced from forecast_cfg.m as of 2026-07-27, was a
+% hardcoded 0.5 literal here). Evaluates forecast skill at h=1,4,8 quarters for:
 %   (1) Output gap       (yhat_au, pp, direct observable)
 %   (2) CPI inflation    (pi_au, % q/q, direct observable)
 %   (3) Unemployment     (u_meas_rep, pp gap to ABS 6202 A84423050A; DIRECT OBSERVABLE since
@@ -117,7 +118,7 @@ end
 %% ---- 5. ANNUAL JUMP-OFF OOS EVALUATION ----
 yr_range = 2015:2022;
 t0set    = arrayfun(@(y) qidx(y,4), yr_range);
-rho_af   = 0.5;
+rho_af   = forecast_cfg().rho_af;   % single-sourced (D fix)
 Hset     = [1 4 8];
 Hmax     = 8;
 
@@ -219,6 +220,7 @@ for idx = 1:numel(t0set)
     yf = YP(:, t0); uvT = UV(:, t0);
     for h = 1:Hmax
         if t0+h > Tn, break; end
+        % DELIBERATE literal: rho_af=0 sensitivity arm -- do NOT single-source.
         yf = T*yf + R*(0^h)*uvT;   % rho_af=0
         ar_u = ba_u(1) + ba_u(2)*ar_u;
         act_u = D2(k_u, t0+h);

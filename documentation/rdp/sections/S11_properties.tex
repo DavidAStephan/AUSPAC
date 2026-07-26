@@ -545,10 +545,25 @@ knob to zero --- so the block is recursive and does not alter any headline IRF u
 knob is turned on for scenario use.
 
 Two limitations bear on the peer comparison and are disclosed here.  The commodity
-currency loading ($\beta_{s,tot} = 0.0003$) is held at a calibrated value to avoid
-double-counting the UIP-channel appreciation, rather than at its significant data point
-($+0.0624$, $t = 3.10$, $N = 175$); the deliberate de-double-counting choice means the
-live commodity-currency effect is smaller than the reduced form.  (Until a 2026-07-26
+currency loading ($\beta_{s,tot} = 0.0003$) is held at a calibrated value rather than at a
+reduced-form data point, so the live commodity-currency effect is smaller than the
+reduced form.  The comparator previously printed here ($+0.0624$, $t = 3.10$, $N = 175$)
+is \textbf{retracted}: it was a static gap-on-gap regression with no lag structure and a
+Durbin--Watson statistic of $0.49$, so it is neither an impact elasticity nor a
+horizon-$h$ object, and it inherits the cointegrating level channel that
+$\theta^{com}_{rer} = 0.107$ already carries.  Two properly specified comparators replace
+it, and they are \emph{different objects that must not be substituted for one another}:
+(i) the \emph{impact} elasticity of the level of the log trade-weighted index to a $1$\,pp
+rise in the log world commodity price is $+0.22$ to $+0.27$ across all nine
+specification $\times$ sub-sample cells (tightest $+0.2206$, HAC s.e.\ $0.0739$,
+$t = 2.99$, filter-free, 1993:Q2 onwards); and (ii) the medium-horizon
+($h = 7\ldots15$) local-projection elasticity of the real-exchange-rate \emph{gap} to the
+contemporaneous commodity \emph{gap} is $+0.0673$ (full sample) / $+0.0513$
+(1993:Q2 onwards).  Only (ii) is commensurate with the model's own medium-horizon
+gap response; (i) is a nominal-TWI level object and is not a substitute for it.  Against
+(ii) the production-VAR model over-responds by a factor of $11.4$--$15.0$, which is
+recorded as an open calibration question, not as a ratified property of the model.
+(Until a 2026-07-26
 wiring correction, this loading was present only in the production-VAR branch and
 absent from the full-MCE/Hybrid branch, producing a wrong-signed forward-regime
 commodity response at short horizons; the separate absence of the $\gap{s}$

@@ -61,7 +61,7 @@ evunit ={'pp','% q/q','% q/q','% q/q','% q/q'};
 nv=numel(evnames);
 ACT=zeros(nv,Tn); ACT(1,:)=D2(1,:); ACT(2,:)=GD(4,:); ACT(3,:)=GD(1,:); ACT(4,:)=GD(2,:); ACT(5,:)=GD(3,:);
 
-rho_af=0.5; Hset=[1 2 4 8];
+CFGF=forecast_cfg(); rho_af=CFGF.rho_af; Hset=CFGF.Hset_oos;   % single-sourced (D fix)
 
 [YP0,UV0]=replay(T0,R0,B0,oi,ci,D2,n,ne,Tn);
 t0_2015 = qidx(2015,1):qidx(2023,4);

@@ -20,7 +20,7 @@
 % Run: /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "run_forecast"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 HERE='/Users/davidstephan/Documents/AUSPAC/dynare'; cd(HERE);
-CFG.rho_af=0.5; CFG.H=12; CFG.N=3000;
+CFGF=forecast_cfg(); CFG.rho_af=CFGF.rho_af; CFG.H=CFGF.H; CFG.N=CFGF.N;   % single-sourced (D fix)
 CFG.shock_scale='replay'; CFG.cal_mode='derived'; CFG.legacy_ab=true;
 CFG.legacy_cal_fac_archived=0.55;   % HISTORICAL, reproduced for the legacy A/B comparison arm only -- NOT used in production
 CFG.scenario_name='100bp of cuts over 4q, then hold';
@@ -92,72 +92,128 @@ for h=2:H+1
     e=(iau_path(h-1)-base)/R(rI,epsi_c); uv=uo; uv(epsi_c)=e; Yc(:,h)=T*Yc(:,h-1)+R*uv;
 end
 
-% --- (3) DENSITY FAN: shock-scale basis + calibration (Item C) ---
-% C.1: per-shock innovation scale -- replay-implied for controlled shocks, .mod stderr otherwise.
-[sd_repl, prov] = forecast_shock_scale('replay',   UV, ci, M_);
-[sd_decl, ~   ] = forecast_shock_scale('declared', UV, ci, M_);
+% --- (3) DENSITY FAN: shock-scale basis + calibration (Item C; D fix 2026-07-27 Step 8b) ---
+% C.1: per-shock innovation scale. Production basis is now the PERSISTENT add-factor process's
+% innovation s.d. (mode 'replay_af', estimated AT rho_af); 'replay' (level basis) is kept only
+% for the legacy A/B comparison arm, 'declared' for the legacy comparison table.
+[sd_af,   prov]     = forecast_shock_scale('replay_af', UV, ci, M_);   % production (persistent process)
+[sd_repl, prov_lvl] = forecast_shock_scale('replay',     UV, ci, M_);  %#ok<NASGU> % legacy level basis, A/B only
+[sd_decl, ~   ]     = forecast_shock_scale('declared',   UV, ci, M_);
 
 % C.2/C.7: paired ensemble -- ONE Z draw consumed by both arms so the width ratio is attributable
 % to the shock-scale basis alone (zero Monte-Carlo noise between arms).
 N=CFG.N; rng(20260628); Z = randn(ne, H, N);
 Zchk = sum(Z(:));   % AC-C7 checksum: both arms below are built from this identical Z
 
-kv_cal = {'pi_au','yhat_au','i_au','dln_c'}; r_cal = cellfun(@(v) row(v), kv_cal);
-Hset_cal = [1 2 4 8];
-arm_names = {'replay','declared'}; arm_sd = {sd_repl, sd_decl};
-FAN = struct(); DEVv_all = struct(); DEVu_all = struct();
-for a = 1:2
-    sd = arm_sd{a};
-    GD=zeros(N,H+1); CP=zeros(N,H+1); UR=zeros(N,H+1); CA=zeros(N,H+1);
-    DEVv = zeros(numel(kv_cal), H, N); DEVu = zeros(H, N);
-    for m=1:N
-        y=y0; lnq_prev=y(rQ);
-        GD(m,1)=g_y*4; CP(m,1)=(pi_ss+y(rP))*4; UR(m,1)=nb_path(1)+y(rUM); CA(m,1)=(i_ss+y(rI))*4;   % g_y*4 == GDPg(Yb)(1) (diff=0 at h=1); GDx not yet computed here
-        for h=2:H+1
-            y=T*y+R*((rho^(h-1))*uT + sd.*Z(:,h-1,m));
-            GD(m,h)=(g_y+(y(rQ)-lnq_prev)*100)*4; lnq_prev=y(rQ);
-            CP(m,h)=(pi_ss+y(rP))*4; UR(m,h)=nb_path(h)+y(rUM); CA(m,h)=(i_ss+y(rI))*4;
-            DEVv(:,h-1,m) = y(r_cal) - Yb(r_cal,h);
-            DEVu(h-1,m)   = y(rUM)   - Yb(rUM,h);
-        end
+% D fix 2026-07-27 Step 8c/8d: kv_cal now includes u_meas_rep (Object C, per-variable c). c is no
+% longer a single scalar median over 4 legacy vars; it is per-variable, HORIZON-CONSTANT, and
+% derived ANALYTICALLY (forecast_fan_var.m) rather than from Monte-Carlo ensemble s.d. -- removes
+% MC noise from c entirely and makes the round deterministic in c (design Sec.1.3).
+kv_cal = {'pi_au','yhat_au','i_au','dln_c','u_meas_rep'}; r_cal = cellfun(@(v) row(v), kv_cal);
+Hset_cal = CFGF.Hset_oos;   % [1 2 4 8]
+
+% --- 8c: PRODUCTION arm -- PERSISTENT add-factor process (Object A), sd_af basis, rho=rho_af ---
+GD=zeros(N,H+1); CP=zeros(N,H+1); UR=zeros(N,H+1); CA=zeros(N,H+1);
+DEVv = zeros(numel(kv_cal), H, N);
+for m=1:N
+    y=y0; lnq_prev=y(rQ);
+    uaf = uT;                                   % persistent add-factor state, init at u_T
+    GD(m,1)=g_y*4; CP(m,1)=(pi_ss+y(rP))*4; UR(m,1)=nb_path(1)+y(rUM); CA(m,1)=(i_ss+y(rI))*4;
+    for h=2:H+1
+        uaf(ci)  = rho*uaf(ci) + sd_af(ci).*Z(ci,h-1,m);        % controlled: AR(1) at rho
+        uoth     = sd_af.*Z(:,h-1,m); uoth(ci) = 0;             % uncontrolled: i.i.d.
+        y = T*y + R*(uaf + uoth);
+        GD(m,h)=(g_y+(y(rQ)-lnq_prev)*100)*4; lnq_prev=y(rQ);
+        CP(m,h)=(pi_ss+y(rP))*4; UR(m,h)=nb_path(h)+y(rUM); CA(m,h)=(i_ss+y(rI))*4;
+        DEVv(:,h-1,m) = y(r_cal) - Yb(r_cal,h);
     end
-    FAN.(arm_names{a}) = struct('GD',GD,'CP',CP,'UR',UR,'CA',CA);
-    DEVv_all.(arm_names{a}) = DEVv; DEVu_all.(arm_names{a}) = DEVu;
 end
+FAN.replay_af = struct('GD',GD,'CP',CP,'UR',UR,'CA',CA);
+
+% --- legacy A/B arm: OLD non-persistent recursion, declared-stderr basis (UNCHANGED -- comparison only) ---
+GDl=zeros(N,H+1); CPl=zeros(N,H+1); URl=zeros(N,H+1); CAl=zeros(N,H+1);
+for m=1:N
+    y=y0; lnq_prev=y(rQ);
+    GDl(m,1)=g_y*4; CPl(m,1)=(pi_ss+y(rP))*4; URl(m,1)=nb_path(1)+y(rUM); CAl(m,1)=(i_ss+y(rI))*4;
+    for h=2:H+1
+        y=T*y+R*((rho^(h-1))*uT + sd_decl.*Z(:,h-1,m));
+        GDl(m,h)=(g_y+(y(rQ)-lnq_prev)*100)*4; lnq_prev=y(rQ);
+        CPl(m,h)=(pi_ss+y(rP))*4; URl(m,h)=nb_path(h)+y(rUM); CAl(m,h)=(i_ss+y(rI))*4;
+    end
+end
+FAN.declared = struct('GD',GDl,'CP',CPl,'UR',URl,'CA',CAl);
+
 % AC-C7: both arms above indexed the SAME Z array (no reassignment between arms) -- assert the
 % checksum taken before the loop still matches, so a paired-draw discipline violation cannot be silent.
 assert(sum(Z(:)) == Zchk, 'AC-C7: Z was mutated during the paired ensemble -- paired-draw discipline violated');
 
-% C.2: closed-form calibration scalar c, derived from RMSE_oos / raw-ensemble s.d. (replay basis,
-% measured at its own natural scale, i.e. c=1 by construction of the ensemble above).
-OOS = read_oos_rmse('results_forecast_eval_mh.csv', Tn);
+% --- 8d: analytic per-variable, horizon-CONSTANT c (Object C) ---
+[~, Vaf] = forecast_fan_var(T, R, ci, sd_af, rho, H);
+OOS = read_oos_rmse('results_forecast_eval_mh.csv', Tn);          % now rho-guarded (Step 6.4)
 cells = zeros(numel(kv_cal), numel(Hset_cal));
 for j=1:numel(kv_cal)
-    for hi=1:numel(Hset_cal)
-        h = Hset_cal(hi);
-        rmse_oos = OOS.rmse(kv_cal{j}, h, 'full');
-        sdd = max(std(squeeze(DEVv_all.replay(j,h,:))), 1e-12);
-        cells(j,hi) = rmse_oos / sdd;
-    end
+  for hi=1:numel(Hset_cal)
+      h = Hset_cal(hi);
+      sd_an = sqrt(Vaf{h}(r_cal(j), r_cal(j)));                   % analytic, model units, no MC noise
+      cells(j,hi) = OOS.rmse(kv_cal{j}, h, 'full') / max(sd_an, 1e-12);
+  end
 end
-c = median(cells(:)); c_lo = prctile(cells(:),25); c_hi = prctile(cells(:),75);
-cells_u = zeros(1,numel(Hset_cal));
-for hi=1:numel(Hset_cal)
-    h = Hset_cal(hi);
-    cells_u(hi) = OOS.rmse('u_meas_rep', h, 'full') / max(std(DEVu_all.replay(h,:)), 1e-12);
-end
-c_u_diag = median(cells_u);
+c_v = median(cells, 2);                                           % PER VARIABLE, CONSTANT IN h
+c_pi = c_v(1); c_i = c_v(3); c_u = c_v(5);                         % pi_au, i_au, u_meas_rep
+c_lo = prctile(cells(:),25); c_hi = prctile(cells(:),75);          % diagnostic spread across all 5x4 cells
 c_legacy = CFG.legacy_cal_fac_archived;
 
-% published (production) fan = Xdet + c*DEV_replay ; legacy comparison arm = Xdet + c_legacy*DEV_declared
-% (valid because the state recursion is linear in the shock draws: scaling every draw by a constant
-% scales the resulting deviation from the deterministic baseline by that same constant, exactly).
+% --- STOP-5b: MC-vs-analytic s.d. cross-check (pi_au, i_au, u_meas_rep; h=1,2,4,8) ---
+stop5b_maxdev = 0;
+for kk=[1 3 5]
+    for h = Hset_cal
+        sd_mc = std(squeeze(DEVv(kk,h,:)));
+        sd_an = sqrt(Vaf{h}(r_cal(kk),r_cal(kk)));
+        stop5b_maxdev = max(stop5b_maxdev, abs(sd_mc/max(sd_an,1e-12) - 1));
+    end
+end
+assert(stop5b_maxdev <= 0.05, 'STOP-5b: MC/analytic s.d. mismatch %.4f > 0.05 for a published var at some h in {1,2,4,8} -- implementation bug in the persistent recursion (Step 8c).', stop5b_maxdev);
+
+% --- STOP-7: width/yardstick ratio in [0.67,1.50] at h=1,2,4,8 for CPI/Cash/URATE ---
+% ratio(h) = width(h)/yardstick(h) = c_v(j) / cells(j,hi) by construction (median-preserving identity).
+pub_idx = [1 3 5]; pub_names = {'CPI inflation','Cash rate','Unemployment rate'};
+stop7_ratios = nan(3,numel(Hset_cal)); stop7_fail = false(1,3);
+for kk=1:3
+    j = pub_idx(kk);
+    stop7_ratios(kk,:) = c_v(j) ./ cells(j,:);
+    stop7_fail(kk) = any(stop7_ratios(kk,:) < 0.67 | stop7_ratios(kk,:) > 1.50);
+end
+n_stop7_fail = sum(stop7_fail);
+assert(n_stop7_fail < 2, 'STOP-7: %d of {CPI,Cash,URATE} fall outside [0.67,1.50] x yardstick at some h -- density fan not publishable; BLOCKED.', n_stop7_fail);
+
+% published (production) fan = Xdet + c_v*DEV_replay_af (per variable); legacy comparison arm
+% unchanged (Xdet + c_legacy*DEV_declared). Valid because the state recursion is linear in the
+% shock draws: scaling every draw by a constant scales the resulting deviation from the
+% deterministic baseline by that same constant, exactly (unchanged by making c variable-specific).
 GDx=GDPg(Yb); CPx=CPI(Yb); URx=URATE(Yb); CAx=CASH(Yb);
-GD_prod=(1-c)*GDx        + c*FAN.replay.GD;          CP_prod=(1-c)*CPx        + c*FAN.replay.CP;
-UR_prod=(1-c)*URx        + c*FAN.replay.UR;          CA_prod=(1-c)*CAx        + c*FAN.replay.CA;
-GD_leg =(1-c_legacy)*GDx + c_legacy*FAN.declared.GD; CP_leg =(1-c_legacy)*CPx + c_legacy*FAN.declared.CP;
+CP_prod=(1-c_pi)*CPx + c_pi*FAN.replay_af.CP;
+CA_prod=(1-c_i )*CAx + c_i *FAN.replay_af.CA;
+UR_prod=(1-c_u )*URx + c_u *FAN.replay_af.UR;
+GD_leg =(1-c_legacy)*GDx + c_legacy*FAN.declared.GD; CP_leg =(1-c_legacy)*CPx + c_legacy*FAN.declared.CP; %#ok<NASGU>
 UR_leg =(1-c_legacy)*URx + c_legacy*FAN.declared.UR; CA_leg =(1-c_legacy)*CAx + c_legacy*FAN.declared.CA; %#ok<NASGU>
 qr=@(X,q) interp1(((1:N)-0.5)/N*100, sort(X,1), q,'linear','extrap');
+
+% --- 8e: GDP-growth fan is SUPPRESSED (no OOS row exists for it -- see report text below); the
+% raw (c=1) width is kept only as the STOP-8/A7 external-falsification diagnostic. ---
+GD_raw = FAN.replay_af.GD;   % c=1 by construction of the ensemble (no post-hoc calibration applied)
+gdpg_raw_w1 = quantile(GD_raw(:,2),0.90) - quantile(GD_raw(:,2),0.10);
+gdpg_raw_w4 = quantile(GD_raw(:,5),0.90) - quantile(GD_raw(:,5),0.10);
+gdpg_raw_w8 = quantile(GD_raw(:,9),0.90) - quantile(GD_raw(:,9),0.10);
+UR_raw = FAN.replay_af.UR;
+urate_raw_w1 = quantile(UR_raw(:,2),0.90)-quantile(UR_raw(:,2),0.10);
+urate_raw_w4 = quantile(UR_raw(:,5),0.90)-quantile(UR_raw(:,5),0.10);
+urate_raw_w8 = quantile(UR_raw(:,9),0.90)-quantile(UR_raw(:,9),0.10);
+urate_cal_w1 = quantile(UR_prod(:,2),0.90)-quantile(UR_prod(:,2),0.10);
+urate_cal_w4 = quantile(UR_prod(:,5),0.90)-quantile(UR_prod(:,5),0.10);
+urate_cal_w8 = quantile(UR_prod(:,9),0.90)-quantile(UR_prod(:,9),0.10);
+assert(gdpg_raw_w1 <= 11.63, ['STOP-8: raw GDPg 80%% width at T+1 = %.2f pp > 11.63 pp external falsification bound ' ...
+    '(h=1/4/8 evidence: GDPg_raw=[%.2f %.2f %.2f] URATE_raw=[%.2f %.2f %.2f] URATE_cal(c=%.4f)=[%.2f %.2f %.2f]).'], ...
+    gdpg_raw_w1, gdpg_raw_w1, gdpg_raw_w4, gdpg_raw_w8, urate_raw_w1, urate_raw_w4, urate_raw_w8, c_u, urate_cal_w1, urate_cal_w4, urate_cal_w8);
 
 % --- AC-B3: state-sanity A/B against the legacy10 map on the identical panel ---
 if CFG.legacy_ab
@@ -175,7 +231,12 @@ p=@(varargin) fprintf(fid,'%s\n',sprintf(varargin{:}))+fprintf('%s\n',sprintf(va
 hd=@() p('  %-26s | %6s %6s %6s %6s %6s %6s','horizon ->','T+1','T+2','T+4','T+6','T+8','T+12');
 rr=@(lbl,x) p('  %-26s | %6.2f %6.2f %6.2f %6.2f %6.2f %6.2f', lbl, x(2),x(3),x(5),x(7),x(9),x(13));
 p('################## AU-PAC FORECAST ROUND ##################');
-p('jump-off = latest common quarter (T=%d obs, 11 observables; current vintage via build_dataset.m + refresh_vintage.m); REGIME=0 VAR; add-factor decay=%.2f; fan calibration c=%.4f (derived, IQR %.4f-%.4f); N=%d.', Tn, rho, c, c_lo, c_hi, N);
+p('jump-off = latest common quarter (T=%d obs, 11 observables; current vintage via build_dataset.m + refresh_vintage.m); REGIME=0 VAR; N=%d.', Tn, N);
+p('add-factor: persistent AR(1) rho=%.2f (single-sourced, forecast_cfg.m; selected on OOS skill,', rho);
+p('  dL_full vs rho=0.50 = -0.2119, see dynare/results_forecast_rho_sweep.txt).');
+p('fan: per-variable c (CPI %.4f, cash %.4f, urate %.4f), horizon-constant, analytic basis (Sec.1.3).', c_pi, c_i, c_u);
+p('fan = three independently-calibrated MARGINAL intervals, NOT a joint density -- no joint');
+p('  probability statement may be read from it, and it must not be fed to forecast_optcontrol.m.');
 p('anchors (ann): GDP %.1f%%, CPI %.1f%%, cash %.2f%%, 10y %.2f%%; NAIRU_bar(T)=%.4f pp (URATE column uses this) vs report-only u_star_ss=%.1f pp (legacy convention).', g_y*4,pi_ss*4,i_ss*4,(i_ss+tp_ss)*4, nb_path(1), u_ss);
 p(''); p('===== (1) UNCONDITIONAL BASELINE (annualised %%) ====='); hd();
 rr('Real GDP growth',GDPg(Yb)); rr('CPI inflation',CPI(Yb)); rr('Wage growth',WAGE(Yb));
@@ -184,41 +245,81 @@ p(''); p('===== (2) SCENARIO: %s =====', CFG.scenario_name); hd();
 rr('Cash rate (scenario)',CASH(Yc)); rr('  GDP growth (scenario)',GDPg(Yc)); rr('   -> GDP effect (pp)',GDPg(Yc)-GDPg(Yb));
 rr('  CPI infl (scenario)',CPI(Yc)); rr('   -> CPI effect (pp)',CPI(Yc)-CPI(Yb));
 rr('  Unemp (scenario)',URATE(Yc)); rr('   -> Unemp effect (pp)',URATE(Yc)-URATE(Yb));
-p(''); p('===== (3) DENSITY FAN (P10/P50/P90, production calibration) =====');
-p('NOTE: the URATE fan is several pp wide at short horizons -- the honest consequence of the');
-p('eps_n_nm ~19x finding (register 5.12 / research/stages012_2026-07-25/S2_results.md): the');
-p('employment block cannot reconcile ABS unemployment with the other ten observables. Do NOT');
-p('read this fan as a statement that the model forecasts unemployment well -- u_meas_rep loses');
-p('to a random walk by 5-8x RMSE (see the OOS skill line in the audit below).');
-for vv={'Real GDP growth',GD_prod; 'CPI inflation',CP_prod; 'Unemployment rate',UR_prod; 'Cash rate',CA_prod}'
-    X=vv{2}; hd(); rr([vv{1} ' P90'],qr(X,90)); rr([vv{1} ' P50'],qr(X,50)); rr([vv{1} ' P10'],qr(X,10)); p('');
-end
-p('===== (3b) FAN CALIBRATION AND THE 2026-07-26 URATE CORRECTION =====');
-p('shock scale basis: replay-implied for the %d controlled shocks, .mod stderr otherwise.', numel(ci));
-p('  %-12s %10s %10s %8s', 'shock', 'declared', 'replay', 'ratio');
-for i=1:numel(prov.name)
-    fl = ''; if prov.ratio(i)>3 || prov.ratio(i)<1/3, fl=' <-- FLAG'; end
-    p('  %-12s %10.6f %10.4f %7.1fx%s', prov.name{i}, prov.declared(i), prov.replay(i), prov.ratio(i), fl);
-end
-p('calibration c (median over 4 legacy vars x h=1,2,4,8) = %.4f  [IQR %.4f-%.4f]', c, c_lo, c_hi);
-p('  per-cell c: %s', mat2str(cells(:).',4));
-p('  u_meas_rep implied c (diagnostic, NOT in the median) = %.4f', c_u_diag);
-p('  [AC-C7] paired-draw checksum sum(Z(:))=%.6f identical across both arms (asserted in code).', Zchk);
+p(''); p('===== (3) DENSITY FAN (P10/P50/P90, per-variable analytic calibration) =====');
+p('"Residual caveat that must be published anyway: wage growth stays at -3.9%% to -9.4%% at every');
+p('rho_af, because eps_w''s terminal residual is -13.9 pp annualised." Ship the baseline with');
+p('that one series flagged, not the whole table.');
 p('');
-w_new = qr(UR_prod,90)-qr(UR_prod,10); w_leg = qr(UR_leg,90)-qr(UR_leg,10);
-p('URATE 80%% fan width (P90-P10, pp), paired draws, same Z:');
-p('  horizon ->               |   T+1   T+2   T+4   T+6   T+8  T+12');
-p('  LEGACY (declared, c=%.2f)|  %5.2f %5.2f %5.2f %5.2f %5.2f %5.2f', c_legacy, w_leg(2),w_leg(3),w_leg(5),w_leg(7),w_leg(9),w_leg(13));
-p('  NEW    (replay,  c=%.2f)|  %5.2f %5.2f %5.2f %5.2f %5.2f %5.2f', c, w_new(2),w_new(3),w_new(5),w_new(7),w_new(9),w_new(13));
-ratio_w = w_new./w_leg;
-p('  ratio NEW/LEGACY         |  %5.2f %5.2f %5.2f %5.2f %5.2f %5.2f', ratio_w(2),ratio_w(3),ratio_w(5),ratio_w(7),ratio_w(9),ratio_w(13));
-oos_row = {'  n/a','  n/a','  n/a','  n/a'};
-oos_h=[1 2 4 8];
-for ii=1:numel(oos_h)
-    v = 2*1.2816*OOS.rmse('u_meas_rep', oos_h(ii), 'full');
-    oos_row{ii}=sprintf('%5.2f',v);
+p('"4d (disclose, do not fix): the URATE fan on the innovation basis is 0.98 pp vs a 6.10 pp OOS');
+p('yardstick -- the model is genuinely far worse at unemployment than its innovations imply. This is');
+p('the existing u_meas_rep finding and the pending .mod measurement-shock escalation. Keep the');
+p('existing caveat text."');
+p('');
+p('Real GDP growth   | FAN SUPPRESSED. There is no GDP-growth row in results_forecast_eval_mh.csv --');
+p('                  | the calibration variables are pi_au / yhat_au / i_au / dln_c / u_meas_rep, so the');
+p('                  | headline series is the ONE series with no out-of-sample yardstick anywhere in the');
+p('                  | repo. Its previously-published T+1 80%% interval (33.04 pp) exceeded the realised');
+p('                  | UNCONDITIONAL 80%% spread of AU quarterly GDP growth (9.84 pp ex-COVID / 11.63 pp');
+p('                  | full sample, RBA H1 GGDPCVGDP, 266 obs) by 2.8-3.5x. The BASELINE GDP-growth path');
+p('                  | above is unaffected and is published. Restore this fan only when a GDP-growth row');
+p('                  | exists in the OOS artefact. [diagnostic only] raw (c=1) 80%% width at T+1 = %.2f pp', gdpg_raw_w1);
+p('                  | (STOP-8 bound 11.63 pp -- %s).', ternary_pass(gdpg_raw_w1<=11.63));
+p('');
+fan_rows = {'CPI inflation',CP_prod,1; 'Cash rate',CA_prod,2; 'Unemployment rate',UR_prod,3};   % index must match pub_idx=[1 3 5]->{CPI,Cash,URATE} order (bug fix)
+for vv=fan_rows'
+    lbl=vv{1}; X=vv{2}; kk=vv{3};
+    if stop7_fail(kk)
+        p('%-18s| FAN SUPPRESSED (STOP-7: width/yardstick ratio profile = [%s], outside [0.67,1.50]', ...
+            lbl, sprintf('%.2f ',stop7_ratios(kk,:)));
+        p('%-18s| at h in {1,2,4,8}). Baseline path above is unaffected.', '');
+        p('');
+        continue;
+    end
+    hd(); rr([lbl ' P90'],qr(X,90)); rr([lbl ' P50'],qr(X,50)); rr([lbl ' P10'],qr(X,10)); p('');
 end
-p('  implied by realised OOS  |  %5s %5s %5s   n/a %5s   n/a  (= 2 x 1.2816 x RMSE_oos)', oos_row{1},oos_row{2},oos_row{3},oos_row{4});
+p('===== (3b) FAN CALIBRATION (D fix 2026-07-27: persistent add-factor + per-variable analytic c) =====');
+p('shock scale basis: PERSISTENT add-factor innovation s.d. sigma_hat(rho_af) for the %d controlled', numel(ci));
+p('shocks (mode ''replay_af'', forecast_shock_scale.m); .mod stderr otherwise.');
+p('  %-12s %10s %10s %14s %10s %8s', 'shock', 'declared', 'sd(level)', 'sd(innov@rho)', 'innov/decl', 'AR(1)');
+for i=1:numel(prov.name)
+    fl = ''; if prov.ratio_innov(i)>3 || prov.ratio_innov(i)<1/3, fl=' <-- FLAG'; end
+    p('  %-12s %10.6f %10.4f %14.4f %9.1fx %7.3f%s', prov.name{i}, prov.declared(i), prov.level(i), prov.innov(i), prov.ratio_innov(i), prov.ar1(i), fl);
+end
+p('  NOTE: sd(level) is NOT a scale statistic for a near-random-walk residual -- it is a window-');
+p('  length artefact that grows with every added vintage quarter (c_shock_diag.md Sec.6 item 1:');
+p('  thirds of sample for eps_10y AR(1): 0.435 -> 0.895 -> 0.996). FLAG fires on innov/decl only.');
+p('');
+p('per-variable c (median over h=1,2,4,8 of RMSE_oos / analytic sd, model units): CPI=%.4f  cash=%.4f  urate=%.4f', c_pi, c_i, c_u);
+p('  full 5x4 cell matrix [pi_au;yhat_au;i_au;dln_c;u_meas_rep] x [h=1,2,4,8]: %s', mat2str(cells,4));
+p('  diagnostic spread across all 20 cells: IQR %.4f-%.4f (yhat_au, dln_c have no published fan).', c_lo, c_hi);
+p('  [AC-C7] paired-draw checksum sum(Z(:))=%.6f identical across both arms (asserted in code).', Zchk);
+p('  [STOP-5b] max|MC s.d./analytic s.d. - 1| over {pi_au,i_au,u_meas_rep} x h={1,2,4,8} = %.4f (%s, threshold 0.05).', stop5b_maxdev, ternary_pass(stop5b_maxdev<=0.05));
+p('  [STOP-7] width/yardstick ratio, per series, h=1/2/4/8 (target [0.67,1.50]):');
+for kk=1:3
+    p('    %-18s %s  %s', pub_names{kk}, sprintf('%6.2f',stop7_ratios(kk,:)), ternary_pass(~stop7_fail(kk)));
+end
+p('');
+if stop7_fail(3)
+    p('URATE 80%% fan width table SUPPRESSED (STOP-7 fired for URATE -- see the ratio profile above).');
+else
+    w_new_u = qr(UR_prod,90)-qr(UR_prod,10); w_leg = qr(UR_leg,90)-qr(UR_leg,10);
+    p('URATE 80%% fan width (P90-P10, pp), paired draws, same Z:');
+    p('  horizon ->               |   T+1   T+2   T+4   T+6   T+8  T+12');
+    p('  LEGACY (declared, c=%.2f)|  %5.2f %5.2f %5.2f %5.2f %5.2f %5.2f', c_legacy, w_leg(2),w_leg(3),w_leg(5),w_leg(7),w_leg(9),w_leg(13));
+    p('  NEW    (per-var c=%.2f)  |  %5.2f %5.2f %5.2f %5.2f %5.2f %5.2f', c_u, w_new_u(2),w_new_u(3),w_new_u(5),w_new_u(7),w_new_u(9),w_new_u(13));
+    oos_row = {'  n/a','  n/a','  n/a','  n/a'};
+    oos_h=[1 2 4 8];
+    for ii=1:numel(oos_h)
+        v = 2*1.2816*OOS.rmse('u_meas_rep', oos_h(ii), 'full');
+        oos_row{ii}=sprintf('%5.2f',v);
+    end
+    p('  implied by realised OOS  |  %5s %5s %5s   n/a %5s   n/a  (= 2 x 1.2816 x RMSE_oos)', oos_row{1},oos_row{2},oos_row{3},oos_row{4});
+end
+w_raw_u1 = qr(FAN.replay_af.UR,90)-qr(FAN.replay_af.UR,10);   % raw model-implied width, c=1 (no OOS correction) -- always computable, independent of publication
+oos_w1 = 2*1.2816*OOS.rmse('u_meas_rep', 1, 'full');
+p('URATE innovation-vs-OOS gap: raw model-implied 80%% width %.2f pp at T+1 vs OOS-implied %.2f pp', w_raw_u1(2), oos_w1);
+p('  (ratio %.3f); the published URATE fan is the OOS width, reached by c_u=%.4f. A c of this size', w_raw_u1(2)/max(oos_w1,1e-12), c_u);
+p('  means the URATE fan is an OOS-error band, not a model-implied density.');
 p('');
 p('===== (4) AUDIT =====');
 fitp=0; for kk=1:no, fitp=max(fitp,max(abs(Yb(oi(kk),1)-D2(kk,end)))); end
@@ -262,3 +363,8 @@ if any(Ub([2 3 5 7 9 13]) < 0)
 end
 p('##########################################################################');
 fclose(fid);
+
+% ---- local functions (must follow all script statements; D fix 2026-07-27) ----
+function s = ternary_pass(c)
+    if c, s = 'PASS'; else, s = 'FAIL'; end
+end

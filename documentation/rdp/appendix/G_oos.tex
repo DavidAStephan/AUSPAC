@@ -1,3 +1,10 @@
+%% !! STALE AS OF 2026-07-27 !! Every RMSE / m-RW / m-AR1 cell below, and every "rho_af=0.50"
+%% statement, was measured at the SUPERSEDED production add-factor decay 0.50. Production is now
+%% rho_af=0.90 (dynare/forecast_cfg.m, selected on OOS skill -- see
+%% dynare/results_forecast_rho_sweep.txt and research/session_2026-07-27/D_forecast_device_fix.md).
+%% Regenerate from dynare/results_forecast_eval_mh.txt before the next PDF build. The rho_af=0
+%% SENSITIVITY rows are unaffected (that arm is a deliberate literal, not the production value).
+%%
 %% G_oos.tex — Appendix G: Pseudo-out-of-sample forecast validation
 %% Sources: dynare/results_forecast_eval_mh.txt   (quarterly-origin scheme, 36 origins)
 %%          dynare/D26_oos_results.txt            (annual-origin scheme, 8 origins + episodes)
@@ -18,6 +25,18 @@
 
 \section{Pseudo-Out-of-Sample Forecast Validation}
 \label{app:oos}
+
+\begin{quote}
+\textbf{Vintage warning (2026-07-27).}  Every root-mean-squared-error, model/random-walk and
+model/AR(1) cell in this appendix, and every statement of the form ``$\rho_{af}=0.50$'', was
+measured at a \emph{superseded} production add-factor decay of $0.50$.  The production setting
+is now $\rho_{af}=0.90$, selected on out-of-sample skill over a pre-registered grid; at that
+setting the model beats the random walk in $8$ of $20$ variable--horizon cells rather than $7$
+of $20$.  The tables below are therefore a lower bound on current skill and are not the
+current production numbers; they are retained unchanged pending regeneration.  The
+$\rho_{af}=0$ sensitivity rows are unaffected, that arm being a deliberate literal rather than
+the production value.
+\end{quote}
 
 The impulse responses of Section~\ref{sec:properties} characterise the model's conditional
 dynamics but say nothing about unconditional forecast accuracy.  This appendix reports what

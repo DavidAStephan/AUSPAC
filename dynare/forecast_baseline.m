@@ -36,7 +36,7 @@ end
 y0=yprev;
 
 % --- 2. forecast with add-factor decay ---
-rho_af=0.5; H=12;
+CFGF=forecast_cfg(); rho_af=CFGF.rho_af; H=CFGF.H;   % single-sourced (D fix)
 Yf=zeros(n,H+1); Yf(:,1)=y0;
 for h=2:H+1, Yf(:,h)=T*Yf(:,h-1) + R*(rho_af^(h-1))*uT; end
 gp=@(v) Yf(row(v),:);

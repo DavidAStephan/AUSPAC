@@ -460,17 +460,32 @@ $\widetilde{pcom}$ is the \emph{transitory} commodity gap from the trend--cycle 
 (Section~\ref{sec:commodity}). The loading was estimated as the elasticity of the log
 trade-weighted-index gap to the model commodity gap; identification requires using the
 world US-dollar commodity price (GRCPAIUSD), not the AUD-denominated index, which embeds the
-exchange rate and yields a spurious negative loading. On the world price the contemporaneous
-estimate is $\hat\beta_{s,tot} = +0.062$ ($t = 3.10$, $R^2 = 0.053$, $N = 175$), robust to
-the one-quarter lag ($+0.050$, $t = 2.45$) and to the cointegrating-levels specification
-($+0.107$, $t = 6.7$, $R^2 = 0.207$, $N = 176$). The in-model transitory loading is calibrated
-far below the point estimate at $\beta_{s,tot} = 0.0003$. This is not a contradiction: it allows
-the UIP/monetary-reaction channel to carry most of the transitory commodity appreciation --- a
-commodity boom raises CPI, the RBA tightens, and the rate differential appreciates the AUD ---
-rather than double-counting it through a direct loading. The estimation provenance
-($+0.062$ on the world price) provides the empirical warrant for the sign and existence of the
-channel; the $0.0003$ is the conditioning that holds the total ratified appreciation under the
-estimated CPI legs.
+exchange rate and yields a spurious negative loading. The contemporaneous static estimate
+previously reported here ($+0.062$, $t = 3.10$, $R^2 = 0.053$, $N = 175$) is
+\textbf{retracted}: with a Durbin--Watson statistic of $0.49$ it is a static gap-on-gap
+regression that mixes every horizon and double-counts the cointegrating level channel already
+carried by $\theta^{com}_{rer} = 0.107$ (which is retained, and is unaffected). Two properly
+specified comparators replace it, and they are \emph{different objects that must not be
+substituted for one another}: the \emph{impact} elasticity of the level of the log
+trade-weighted index to a $1$\,pp rise in the log world commodity price is $+0.22$ to $+0.27$
+across nine specification $\times$ sub-sample cells (tightest $+0.2206$, HAC s.e.\ $0.0739$,
+$t = 2.99$, filter-free, 1993:Q2 onwards, twelve lags controlled); the medium-horizon
+($h = 7\ldots15$) local-projection elasticity of the real-exchange-rate \emph{gap} to the
+contemporaneous commodity \emph{gap} --- the object commensurate with this equation's own
+gap response --- is $+0.0673$ (full sample) / $+0.0513$ (1993:Q2 onwards). The in-model
+transitory loading is $\beta_{s,tot} = 0.0003$, far below either figure.
+
+The rationale previously given for that gap is also corrected. It is \emph{not} the
+UIP/monetary-reaction channel that carries the transitory commodity appreciation. A
+term-by-term attribution of the cumulative Q13 response to a $10$\,pp commodity shock in the
+production-VAR regime gives: endogenous net-foreign-asset/FEER competitiveness stabiliser
+$63.3$\%, the direct $\beta_{s,tot}$ term $21.2$\%, the real long-rate UIP leg $10.1$\%, the
+relative-inflation (PPP) leg $3.3$\%, and the forward UIP present-value leg
+($\alpha^{uip}_s$) only $2.1$\% --- exactly zero of it on impact. The small direct loading is
+therefore the conditioning that holds the \emph{total} appreciation, which is dominated by the
+NFA/FEER stabiliser, inside the ratified band; it is not a hand-off to the policy-rate channel.
+The resulting medium-horizon over-response relative to the $+0.0673$ / $+0.0513$ comparator
+($11.4$--$15.0\times$) is an open calibration question, disclosed here, not a ratified property.
 
 \paragraph{A 2026-07-26 wiring correction (MCE/Hybrid branch).} Equation~\eqref{eq:s_gap} as
 printed above is the production-VAR form. The implementation in \texttt{dynare/au\_pac.mod}

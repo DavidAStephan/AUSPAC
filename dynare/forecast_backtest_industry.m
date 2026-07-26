@@ -99,7 +99,7 @@ nv=numel(evnames);
 kv_agg=cellfun(@(v)find(strcmp(map(:,1),v),1),evnames(1:4));
 ACT=zeros(nv,Tn); ACT(1:4,:)=D2(kv_agg,:); ACT(5,:)=Gm_dev; ACT(6,:)=Gqnm_dev;
 
-rho_af=0.5; Hset=[1 2 4 8]; Hmax=max(Hset);
+CFGF=forecast_cfg(); rho_af=CFGF.rho_af; Hset=CFGF.Hset_oos; Hmax=max(Hset);   % single-sourced (D fix)
 
 % --- full historical replays (single pass each), baseline and phi=0 counterfactual ---
 [YP0,UV0]=replay(T0,R0,B0,oi,ci,D2,n,ne,Tn);

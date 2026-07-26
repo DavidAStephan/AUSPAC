@@ -1415,9 +1415,9 @@ beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by desig
                        // Do NOT raise this coefficient on cointegration arithmetic; sweep the TOTAL, not the leg.
 theta_rer_com = 0.107;  // PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s_bar = -theta_rer_com*pcom_bar appreciates (s_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln_TWI~ln_pcom LEVELS elasticity (estimate_rer_commodity.m). Routed into the I(1) export/import LEVEL targets (ln_x_eq/ln_m_*_eq) + e_level ONLY -> the stationary s_gap/growths are untouched (no moment blow-up).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
-// Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF.
+// [FROZEN M6 FIXTURE -- comment-only correction 2026-07-27] The claim that once stood on this line ("Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF") is FALSE and is RETRACTED in the live spec: only the kappa_nfa=0 wealth/consumption leg is reporting-only; the alpha_s_nfa FEER stabiliser is LIVE (63.31% of the Q13 REGIME=0 commodity appreciation). See dynare/au_pac.mod :1438 and research/session_2026-07-27/B_m7_feer.md. This file is otherwise frozen at its pre-fix state for m6_cf.m / m6_guard_falsify.m; line numbers preserved.
 nfa_reval = 0.45;
-theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q); report-only
+theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q). NOT report-only: see the retraction above.
 nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
 // -> trade balance -> NFA recovers). Calibrated small (unidentified on AU, like gamma_x); reversion-neutral.

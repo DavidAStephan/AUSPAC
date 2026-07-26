@@ -1,0 +1,67 @@
+=== A. eigenvalues of T (REGIME=0) and replay state drift ===
+  top 10 |eig(T)| : 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 
+  count |eig| >= 0.9999 : 45 ; >= 0.99 : 45 ; >= 0.95 : 75
+  largest |state| at the jump-off (max|state|=63.19):
+    p_Qm_level                 y0=   -63.191  sd_replay=   68.874  |y0|/sd=  0.92
+    AUX_ENDO_LAG_1048_1        y0=   -42.764  sd_replay=   35.834  |y0|/sd=  1.19
+    p_oil_aud_level            y0=   -40.241  sd_replay=   44.952  |y0|/sd=  0.90
+    p_fuel_aud_level           y0=   -40.210  sd_replay=   44.260  |y0|/sd=  0.91
+    e_level                    y0=   -39.820  sd_replay=   36.014  |y0|/sd=  1.11
+    pcm_aud_level              y0=   -39.820  sd_replay=   36.014  |y0|/sd=  1.11
+    p_M_e_star_level           y0=   -32.332  sd_replay=   35.616  |y0|/sd=  0.91
+    p_M_e_level                y0=   -30.953  sd_replay=   36.521  |y0|/sd=  0.85
+    p_X_star_level             y0=   -27.627  sd_replay=   30.901  |y0|/sd=  0.89
+    p_X_level                  y0=   -27.452  sd_replay=   27.852  |y0|/sd=  0.99
+    pcost_nm_rel               y0=   -26.315  sd_replay=   25.440  |y0|/sd=  1.03
+    p_M_level                  y0=   -25.285  sd_replay=   25.082  |y0|/sd=  1.01
+  trend R^2 of the top states over the replay (1 = pure drift):
+    p_Qm_level                 trend R^2 = 0.341 ; slope = -1.0515 /q
+    AUX_ENDO_LAG_1048_1        trend R^2 = 0.299 ; slope = -0.5120 /q
+    p_oil_aud_level            trend R^2 = 0.344 ; slope = -0.6896 /q
+    p_fuel_aud_level           trend R^2 = 0.343 ; slope = -0.6774 /q
+    e_level                    trend R^2 = 0.313 ; slope = -0.5266 /q
+    pcm_aud_level              trend R^2 = 0.313 ; slope = -0.5266 /q
+    p_M_e_star_level           trend R^2 = 0.342 ; slope = -0.5449 /q
+    p_M_e_level                trend R^2 = 0.351 ; slope = -0.5657 /q
+
+=== B. residual stationarity: is the replay-implied shock an INNOVATION or a drifting construct? ===
+  shock         sd 1st3rd  sd 2nd3rd  sd 3rd3rd  AR(1) rho   LB(4) p~    trendR2
+  eps_q            0.0291     0.0361     0.0316      0.990      504.9      0.312
+  eps_pi           1.0355     0.7595     1.0388      0.321       25.9      0.035
+  eps_i            0.0385     0.0347     0.0230      0.777      179.3      0.053
+  eps_q_us         0.0052     0.0069     0.0156     -0.050        1.0      0.000
+  eps_pi_us        0.3000     0.6982     0.4916     -0.235       14.4      0.001
+  eps_w            1.7107     2.2089     1.2523      0.925      455.0      0.335
+  eps_c            0.0101     0.0083     0.0326      0.402       13.8      0.044
+  eps_ib_nm        0.0661     0.0776     0.0611      0.636      228.5      0.253
+  eps_10y          0.4351     0.8946     0.9961      1.002      512.7      0.394
+  eps_dy_bar       0.0004     0.0000     0.0001      0.097        3.1      0.013
+  eps_n_nm         0.0388     0.0361     0.0505      1.001      504.2      0.154
+  (LB(4) column is the Q statistic; chi2(4) 5% critical value = 9.49 -- Q above that means the
+   "shock" is serially correlated, i.e. NOT an innovation.)
+
+=== C. external yardstick for the published GDP-growth fan ===
+  candidate GDP columns in /Users/davidstephan/Documents/AUSPAC/data/dataset_estimation_vintage.csv: au_ygap, us_ygap
+  no real-GDP level column found -- yardstick not computed here.
+  PUBLISHED fan width at T+1 = 17.66 - (-15.38) = 33.04 pp.
+
+=== D. what a PER-VARIABLE calibration would publish (replay-sd basis) ===
+  T+1 : URATE own-c = 0.399 -> width 6.10 pp (published c=0.8186 gives 12.52, OOS yardstick 6.10)
+        CPI   own-c = 0.531 -> width 7.55 pp (published gives 11.64, OOS yardstick 7.55)
+        GDPg  no OOS row exists -> published width 33.10 pp, UNCALIBRATED
+  T+4 : URATE own-c = 0.664 -> width 12.64 pp (published c=0.8186 gives 15.59, OOS yardstick 12.64)
+        CPI   own-c = 0.591 -> width 11.18 pp (published gives 15.47, OOS yardstick 11.18)
+        GDPg  no OOS row exists -> published width 42.51 pp, UNCALIBRATED
+  T+8 : URATE own-c = 0.139 -> width 2.82 pp (published c=0.8186 gives 16.65, OOS yardstick 2.82)
+        CPI   own-c = 0.492 -> width 10.92 pp (published gives 18.19, OOS yardstick 10.92)
+        GDPg  no OOS row exists -> published width 42.70 pp, UNCALIBRATED
+
+=== E. pin-cascade audit: which published pins depend on M_.Sigma_e? ===
+  eps_i declared stderr = 0.110500 ; pins use ABSOLUTE 0.25/q target -> scale factor 2.262443 (invariant)
+  eps_pcom declared stderr = 6.493300 ; pins use ABSOLUTE 10 target -> scale 1.540049 (invariant)
+  eps_lambdaN_LR declared stderr = 0.001000 ; pinned at 1 s.d. -> NOT invariant
+  eps_10y        declared 0.065600 : appears in any 1-s.d.-scaled pin? (grep-verified separately)
+  eps_q          declared 0.005356 : appears in any 1-s.d.-scaled pin? (grep-verified separately)
+  eps_w          declared 0.720000 : appears in any 1-s.d.-scaled pin? (grep-verified separately)
+  eps_n_nm       declared 0.004852 : appears in any 1-s.d.-scaled pin? (grep-verified separately)
+  eps_ib_nm      declared 0.027211 : appears in any 1-s.d.-scaled pin? (grep-verified separately)

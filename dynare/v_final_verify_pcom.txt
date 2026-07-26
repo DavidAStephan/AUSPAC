@@ -1,0 +1,16 @@
+FINAL-VERIFIER independent commodity->FX impact re-measurement  2026-07-26 19:19:15
+convention: 10% eps_pcom ; elasticity = pp s_gap per pp pcom ; s_gap<0 = AUD APPRECIATES
+
+R0 route(B) exact T,R  : Q1 elast -0.018837 pp/pp ; Q13 -4.2112 pp ; peak -4.2112 pp @Q13
+R0 route(A) oo_.irfs   : Q1 elast -0.018837 pp/pp ; Q2 -0.5810 pp ; Q4 -1.6935 pp ; Q13 -4.2112 pp   [sigma(eps_pcom)=6.493300]
+   SIGN OK: s_gap<0 = AUD appreciates on impact
+R2 route(A) oo_.irfs   : Q1 elast -0.019518 pp/pp ; Q2 -0.4124 pp ; Q4 -0.6807 pp ; Q13 -0.9258 pp   [sigma(eps_pcom)=6.493300]
+   SIGN OK: s_gap<0 = AUD appreciates on impact
+R1 route(A) oo_.irfs   : Q1 elast -0.018437 pp/pp ; Q2 -0.3838 pp ; Q4 -0.7156 pp ; Q13 -0.8667 pp   [sigma(eps_pcom)=6.493300]
+   SIGN OK: s_gap<0 = AUD appreciates on impact
+
+SUMMARY (model sign, pp/pp): R0 -0.018837 | full-MCE(R1) -0.018437 | HYBRID(R2) -0.019518
+SUMMARY (appreciation-positive, pp/pp): R0 +0.018837 | full-MCE +0.018437 | HYBRID +0.019518
+R0 cross-route agreement |A-B| = 8.916e-16
+committed pins: R0 -0.018837 | R1 -0.018437 | R2 -0.019518
+deltas vs committed: R0 +1.009e-07 | R1 -2.968e-07 | R2 +4.146e-08

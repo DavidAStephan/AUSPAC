@@ -1,0 +1,38 @@
+a_comfx_activate_measure.m -- run 2026-07-26 18:17:43
+COMFX=1 activation measurement, three regimes. s_gap elasticity in MODEL sign (<0 = appreciation).
+K3 threshold: |Q4 elasticity| > 0.17 -> ABANDON.  K6: pi_au Q1 <= 0 -> re-calibrate/abandon.
+
+================ REGIME=0  VAR (REGIME=0) ================
+committed COMFX=0: max|eig| = 1.000000 ; band <= 1.000001 ; s_gap Q1 elast = -0.018837
+  COMFX gate ACTIVE: rp_com present ; endo_nbr=411 ; params=665
+  menu                                        max|eig|  n_exp   nfwd    Q1 elast    Q2 elast    Q4 elast   pi_au Q1    yhat pk
+  (a) beta=0        [inertness check]         1.000000      0      0   -0.018837   -0.058097   -0.169346    +0.1116    +0.2461
+  (b) 0.0395 / 0.35 [COMMITTED]               1.000000      0      0   -0.062352   -0.098432   -0.180227    +0.0715    +0.2473
+  (c) 0.2163 / 0.36 [DECAY-TEST estimated]    1.000000      0      0   -0.257123   -0.281352   -0.231389    -0.1082    +0.2542
+  (d) 0.2163 / 0.90 [estimated mag, K5 decay]  1.000000      0      0   -0.257123   -0.410027   -0.518956    -0.1082    +0.3646
+  (e) 0.0395 / 0.90 [committed mag, K5 decay]  1.000000      0      0   -0.062352   -0.122365   -0.233191    +0.0715    +0.2658
+
+================ REGIME=1  full-MCE (REGIME=1) ================
+committed COMFX=0: max|eig| = 2.216785 ; band <= 2.221267 ; s_gap Q1 elast = -0.018437
+  COMFX gate ACTIVE: rp_com present ; endo_nbr=397 ; params=665
+  menu                                        max|eig|  n_exp   nfwd    Q1 elast    Q2 elast    Q4 elast   pi_au Q1    yhat pk
+  (a) beta=0        [inertness check]         2.216785     11     11   -0.018437   -0.038376   -0.071562    +0.1193    +0.0607
+  (b) 0.0395 / 0.35 [COMMITTED]               2.216785     11     11   -0.061926   -0.075197   -0.074326    +0.0791    +0.0647
+  (c) 0.2163 / 0.36 [DECAY-TEST estimated]    2.216785     11     11   -0.256575   -0.242384   -0.088527    -0.1006    +0.0828
+  (d) 0.2163 / 0.90 [estimated mag, K5 decay]  2.216785     11     11   -0.256206   -0.370868   -0.336134    -0.1020    -0.1611
+  (e) 0.0395 / 0.90 [committed mag, K5 decay]  2.216785     11     11   -0.061858   -0.099095   -0.119877    +0.0789    +0.0596
+
+================ REGIME=2  HYBRID (REGIME=2) ================
+committed COMFX=0: max|eig| = 1.087599 ; band <= 1.088043 ; s_gap Q1 elast = -0.019518
+  COMFX gate ACTIVE: rp_com present ; endo_nbr=411 ; params=665
+  menu                                        max|eig|  n_exp   nfwd    Q1 elast    Q2 elast    Q4 elast   pi_au Q1    yhat pk
+  (a) beta=0        [inertness check]         1.087599      3      3   -0.019518   -0.041243   -0.068066    +0.1115    +0.1847
+  (b) 0.0395 / 0.35 [COMMITTED]               1.087599      3      3   -0.062976   -0.078063   -0.070793    +0.0714    +0.1887
+  (c) 0.2163 / 0.36 [DECAY-TEST estimated]    1.087599      3      3   -0.257489   -0.245245   -0.084833    -0.1081    +0.2077
+  (d) 0.2163 / 0.90 [estimated mag, K5 decay]  1.087599      3      3   -0.256593   -0.372399   -0.331805    -0.1074    +0.2018
+  (e) 0.0395 / 0.90 [committed mag, K5 decay]  1.087599      3      3   -0.062812   -0.101718   -0.116229    +0.0716    +0.1846
+
+NOTE on K3/K6 readings: K3 fires if |Q4 elasticity| exceeds 0.17 (base 0.1378, MODEL sign
+  -0.1378). K6 fires if pi_au Q1 turns <= 0 (base +0.1116 %/q in REGIME=0).
+NOTE: menu row (a) beta_s_news=0 should reproduce the committed COMFX=0 elasticity to ~1e-6
+  in every regime; the only spectrum difference is the appended root rho_rp_com=0.35.

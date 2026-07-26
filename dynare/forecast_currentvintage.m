@@ -177,7 +177,7 @@ for t=1:Nq
 end
 y0=yp;
 % --- forecast + level report ---
-rho=0.5; Hh=12; Yf=zeros(n,Hh+1); Yf(:,1)=y0; for h=2:Hh+1, Yf(:,h)=T*Yf(:,h-1)+R*(rho^(h-1))*uT; end
+rho=forecast_cfg().rho_af; Hh=12; Yf=zeros(n,Hh+1); Yf(:,1)=y0; for h=2:Hh+1, Yf(:,h)=T*Yf(:,h-1)+R*(rho^(h-1))*uT; end   % single-sourced (D fix)
 GDPg=(g_y+[0 diff(Yf(row('ln_Q'),:))]*100)*4; CPI=(pi_ss+Yf(row('pi_au'),:))*4;
 CASH=(i_ss+Yf(row('i_au'),:))*4; Y10=(i_ss+tp_ss+Yf(row('i_10y'),:))*4;
 

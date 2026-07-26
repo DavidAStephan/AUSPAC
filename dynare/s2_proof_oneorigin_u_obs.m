@@ -153,7 +153,7 @@ u_data = D2_11(row_u_11, :);           % pure data row, pp -- the ONLY input to 
 X = [ones(t0-1,1) u_data(1:t0-1).']; bb = X\u_data(2:t0).'; aAR=bb(1); bAR=bb(2);   % AR(1) fit, data only
 rw_val = u_data(t0);                    % RW, data only
 
-for rho_af = [0.5 0]
+for rho_af = [0.5 0]   % DELIBERATE literal: frozen two-arm historical proof (0.5 = historical constant, not the production value) -- do NOT single-source.
     yf = YP11(:,t0); uvT = UV11(:,t0);
     far = rw_val;
     for h = 1:8

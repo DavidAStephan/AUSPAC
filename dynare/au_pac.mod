@@ -1435,9 +1435,19 @@ beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by desig
                        // instruction below, which was and remains a REGIME=0 calibration methodology.
 theta_rer_com = 0.107;  // PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s_bar = -theta_rer_com*pcom_bar appreciates (s_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln_TWI~ln_pcom LEVELS elasticity (estimate_rer_commodity.m). Routed into the I(1) export/import LEVEL targets (ln_x_eq/ln_m_*_eq) + e_level ONLY -> the stationary s_gap/growths are untouched (no moment blow-up).
 // nfa_reval = FX valuation loading on the NFA stock (measured ~+45% of GDP net foreign-currency exposure).
-// Whole NFA block is REPORTING-ONLY (feeds nothing live) -> zero IRF.
+// S1 RETRACTION (2026-07-27): this comment previously claimed the "Whole NFA block is REPORTING-ONLY
+// (feeds nothing live) -> zero IRF." That is FALSE and was contradicted 30 lines below (nfa_gdp,
+// :3125) even before this fix. What IS reporting-only: the CONSUMPTION/wealth leg (kappa_nfa=0 in
+// wealth_gap, :3680) -- nfa_gdp does NOT reach consumption. What is LIVE: the alpha_s_nfa FEER
+// competitiveness stabiliser below (-alpha_s_nfa*(nfa_gdp(-1)-nfa_bar(-1)) in s_gap, both PVMODE_iuip
+// branches) is NOT reporting-only and is quantitatively dominant -- it carries 63.31% of the Q13
+// commodity appreciation in REGIME=0 and 78.09% (HYBRID) / 84.25% (full-MCE) post-M6. See
+// research/session_2026-07-27/B_m7_feer.md for the full attribution.
 nfa_reval = 0.45;
-theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q); report-only
+theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q). NOT
+                       // report-only: nfa_gdp's mean-reversion speed shapes the LIVE alpha_s_nfa FEER
+                       // leg in s_gap (see the retraction note above nfa_reval). Only the kappa_nfa=0
+                       // wealth/consumption leg is reporting-only.
 nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
 // -> trade balance -> NFA recovers). Calibrated small (unidentified on AU, like gamma_x); reversion-neutral.
@@ -1458,31 +1468,63 @@ parameters beta_s_news rho_rp_com;
 // to re-accumulation by rho_s=0.775); and -rp_com in the PVMODE_iuip==1 branch (REGIME=1/2), which has
 // no rho_s*s_gap(-1) term (rho_s==0 there), so the degenerate form is the correct algebra.
 //
-// CALIBRATION (moment-match, NOT a free estimate -- disclosed per spec S4.2): the model's existing
-// beta_s_tot channel already delivers a Q1 s_gap elasticity of +0.0188 pp/pp (vs the RF comparator
-// +0.0624, see beta_s_tot's own comment). beta_s_news is set to the RESIDUAL required for the total to
-// hit the RF target, given the measured within-period GE loop gain of 1.1035 (turning beta_s_tot off
-// isolates a 0.3305pp Q1 move against a mechanical 0.3000pp seed):
-//     beta_s_news = (0.0624 - 0.0188) / 1.1035 = 0.0395
+// CALIBRATION -- SUPERSEDED 2026-07-27 (S3 landing, Phase-A estimation). Original moment-match,
+// kept for audit history: the model's existing beta_s_tot channel delivers a Q1 s_gap elasticity of
+// +0.0188 pp/pp against an RF comparator of +0.0624; beta_s_news was set to the residual required to
+// hit that target given a measured within-period GE loop gain of 1.1035:
+//     beta_s_news = (0.0624 - 0.0188) / 1.1035 = 0.0395   [SUPERSEDED -- see beta_s_news= line below]
+// That comparator (0.0624) has since been RETRACTED (-> 0.22-0.27, impact TWI-level-per-ln-pcom
+// elasticity; the model's own undershoot is ~12x, not ~3.3x). See
+// research/session_2026-07-27/A_comfx_phaseA.md.
 // NOTE (added 2026-07-26, M6): the "+0.0188" premise above is REGIME=0-measured and was, at the time it
 // was written, silently assumed to hold everywhere. It did not: pre-M6, the PVMODE_iuip==1 branch
 // (REGIME=1 full-MCE, REGIME=2 HYBRID) had NO beta_s_tot term at all and delivered Q1 = -0.0134 (wrong
 // sign). Measured with COMFX=1 PRE-M6: R0 +0.062352 | R1 +0.028948 | R2 +0.030095 -- the residual
 // calibration hit the RF target only in REGIME=0 and under-delivered by ~52% in the two IRF/scenario
 // regimes. Measured with COMFX=1 POST-M6 (dynare/au_pac.mod L3081, the PVMODE_iuip==1 branch of [name='s_gap'], wiring fix; beta_s_tot value
-// UNCHANGED at 0.0003): R0 +0.062352 | R1 +0.061926 | R2 +0.062976 -- M6 does NOT invalidate this
-// beta_s_news calibration; it REPAIRS the premise the calibration silently assumed, making the single
-// residual value correct (to within ~1%) in all three regimes for the first time. NO NUMERIC CHANGE to
-// beta_s_news or rho_rp_com follows from this. See research/m6_2026-07-26/M6_diagnosis.md.
-// rho_rp_com is separately identified from the SHAPE of the LP decay profile (Q1 is insensitive to it:
-// 0.35/0.50/0.65 all give Q1=0.0625 in the diagnostic superposition, c1_comfx_timing_diag.m); 0.35 was
-// the spec's pre-Phase-A working value and is also what minimises the Q4 overshoot cost. The Phase-A LP
-// (data/pac_blocks/estimate_comfx_news.m, results_comfx_news.txt) subsequently measured the ACTUAL decay
-// implied by the data at rho_rp_com=0.90 (K5 territory) rather than 0.35 -- i.e. even the shape identified
-// in the data does not support this calibration; 0.35 here reproduces the ORIGINAL spec's activation
-// experiment (S5.1 of the C1 report) exactly, for audit purposes, and is not itself a re-estimated value.
-beta_s_news = 0.0395;   // residual moment-match to RF target net of beta_s_tot's 0.0188, /1.1035 GE loop gain
-rho_rp_com  = 0.35;     // spec's pre-Phase-A working value; Phase-A LP implies ~0.90 (K5 fired -- see above)
+// UNCHANGED at 0.0003): R0 +0.062352 | R1 +0.061926 | R2 +0.062976 -- M6 does NOT invalidate the OLD
+// calibration's internal logic; it REPAIRS the premise the calibration silently assumed. See
+// research/m6_2026-07-26/M6_diagnosis.md.
+//
+// S3 RE-ESTIMATION (2026-07-27, Phase-A, research/session_2026-07-27/A_comfx_phaseA.md): DIRECT
+// finite-distributed-lag estimation on dln_pcom (spec DT, filter-free cumulated dln_twi, 1993Q2+,
+// N=133) gives beta0 = 0.2206 (HAC se 0.0739, t=2.99), implying beta_s_news = 0.1829 (se 0.0670);
+// corroborated by spec D (dln_pcom lags, primary spec) at beta_s_news = 0.2163 (se 0.1152, t=2.02).
+// The committed 0.0395 is REJECTED at ~5% ((0.1829-0.0395)/0.0670 = 2.14 se) and was in any case a
+// moment-match to the now-retracted comparator. beta_s_news is repointed to the tighter-se estimate
+// (0.1829) below, for correct provenance -- but NOT SHIPPED LIVE: COMFX's default STAYS 0 (this
+// whole @#if block is preprocessor-excised at default; see the ACCEPTANCE note below), because
+// activation at this magnitude FIRES kill criterion K6 (see below).
+//
+// rho_rp_com is UNIDENTIFIED -- do NOT read 0.35 below as an estimate. K5 (the old "0.85 decay
+// threshold" test) is RETIRED as mis-specified: it fitted A*rho^h to overlapping local-projection
+// points that supply no joint covariance, hence no statistic (A_comfx_phaseA.md S5). Its
+// replacement, K5', uses a proper HAC joint covariance and FIRES: impact-window point estimates
+// 0.360 (se 0.328, spec D) / 0.466 (se 0.214, spec DT) on the decisive 1993Q2+ window; 27-cell range
+// across specs/windows/lag-lengths 0.30-0.93; whole-profile range 0.39-0.99. The 0.85 threshold and
+// the 0.35 working value BOTH sit inside nearly every 95% CI -- a threshold rule on a parameter with
+// this standard error has no power. rho_rp_com THEREFORE STAYS 0.35 numerically (unchanged, not
+// re-litigated) but is relabelled UNIDENTIFIED: never print 0.35 (or any other value) as if it were
+// an identified point estimate. MANDATORY: any future activation of this block must be swept over a
+// [0.35, 0.90] sensitivity band for rho_rp_com, not run at a single point.
+//
+// K6 KILL CRITERION FIRES at the estimated magnitude (beta_s_news=0.2163), in ALL THREE REGIMES:
+// activation flips the sign of the committed commodity->CPI impact pin, pi_au Q1 +0.1116 -> -0.1082
+// %/q (R0); +0.1193 -> -0.1006 (R1); +0.1115 -> -0.1081 (R2). K3 (Q4-elasticity ceiling) also fires
+// in REGIME=0 at this magnitude. This is the reason COMFX cannot be activated at the correctly-
+// estimated magnitude without first fixing the commodity->CPI impact pass-through (a separate,
+// larger project) -- see A_comfx_phaseA.md S9/S11 for the disposition and reopening conditions.
+//
+// ACCEPTANCE: with COMFX at its default (0), this whole @#if block is excised by the preprocessor,
+// so beta_s_news/rho_rp_com never enter the compiled model and the system stays BIT-IDENTICAL to
+// COMFX-absent. Verified 2026-07-27 (serial run, COMFX undefined): check_bk_var max|eig| = 1.000000.
+beta_s_news = 0.1829;   // S3 (2026-07-27): DIRECT estimate, spec DT, filter-free, 1993Q2+, HAC se
+                         // 0.0670, t=2.99; corroborated 0.2163 (spec D). Supersedes the 0.0395
+                         // moment-match (rejected ~5%, comparator retracted). NOT SHIPPED LIVE:
+                         // COMFX default stays 0 -- K6 fires at this magnitude (see above).
+rho_rp_com  = 0.35;     // UNCHANGED VALUE, RELABELLED: UNIDENTIFIED (K5' fires; HAC se 0.21-0.33,
+                         // 27-cell range 0.30-0.93). MANDATORY [0.35, 0.90] sensitivity band on any
+                         // future activation -- never print this as a point estimate. See above.
 @#endif
 // FX-bearing levels pcm_f_level/e_level are random walks (single unit root each), driven only by
 // eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is neutral under eps_i.
@@ -3082,7 +3124,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if COMFX == 1
 	    - rp_com   // COMFX: commodity-news wedge; this branch (PVMODE_iuip==1, REGIME=1/2) has no rho_s*s_gap(-1) term (rho_s==0 here), so the degenerate -rp_com form is the correct algebra, not a shortcut -- STILL TRUE after M6 (M6 does not add rho_s); do not quasi-difference this term
 @#endif
-	    + eps_s;   // 2026-07-26 M6 WIRING FIX: this branch was silently missing "- beta_s_tot * pcom_gap" (present in the PVMODE_iuip==0 branch above), producing a wrong-signed Q1 s_gap commodity elasticity (-0.0134, i.e. AUD depreciates on a commodity boom) in REGIME=1 (full-MCE) and REGIME=2 (HYBRID) -- the two regimes designated for IRF/scenario work. Fix: added the identical term, SAME closed value beta_s_tot=0.0003 (UNCHANGED, not re-litigated), same regressor pcom_gap, same date t, same sign as the PVMODE_iuip==0 branch above (L3075) -- verified REGIME=0 bit-identical (max|delta|=0.000e+00) and all three BK gates untouched to 9dp. The 2026-06-09 (6c2cf64) "pure forward rate differential, no commodity term (foreign exogenous)" rationale for the original omission no longer governs: 6029160 (alpha_s_rlong) and 51207b8 (alpha_s_nfa) subsequently added two backward-dated DOMESTIC legs to this same branch -- one of which (NFA/FEER) delivers 91.5% of this branch's own Q13 commodity response -- so "pure forward differential" no longer describes this equation. rho_s remains DELIBERATELY ABSENT here and is load-bearing for the full-MCE BK gate (removes ~1/(1-rho_s) inertia amplification) -- do NOT "restore symmetry" by adding rho_s back. The absence of rho_s is why the same coefficient delivers a smaller CUMULATIVE response in this branch by design (Q13 +0.148pp here vs REGIME=0's +0.891pp) -- that is intended, not a miscalibration to compensate for. See research/m6_2026-07-26/M6_diagnosis.md for full derivation and gate re-verification.
+	    + eps_s;   // 2026-07-26 M6 WIRING FIX: this branch was silently missing "- beta_s_tot * pcom_gap" (present in the PVMODE_iuip==0 branch above), producing a wrong-signed Q1 s_gap commodity elasticity (-0.0134, i.e. AUD depreciates on a commodity boom) in REGIME=1 (full-MCE) and REGIME=2 (HYBRID) -- the two regimes designated for IRF/scenario work. Fix: added the identical term, SAME closed value beta_s_tot=0.0003 (UNCHANGED, not re-litigated), same regressor pcom_gap, same date t, same sign as the PVMODE_iuip==0 branch above (L3075) -- verified REGIME=0 bit-identical (max|delta|=0.000e+00) and all three BK gates untouched to 9dp. The 2026-06-09 (6c2cf64) "pure forward rate differential, no commodity term (foreign exogenous)" rationale for the original omission no longer governs: 6029160 (alpha_s_rlong) and 51207b8 (alpha_s_nfa) subsequently added two backward-dated DOMESTIC legs to this same branch -- one of which (NFA/FEER) delivers 78.09% (REGIME=2 HYBRID) / 84.25% (REGIME=1 full-MCE) of this branch's own Q13 commodity response -- so "pure forward differential" no longer describes this equation. [S1 CORRECTION, 2026-07-27: this comment previously cited 91.5%, sourced from research/m6_2026-07-26/M6_diagnosis.md §3, which computed the REGIME=2 total WITHOUT the beta_s_tot slice this fix adds two lines above (+0.1478 at Q13) -- an apples-to-oranges pre-fix/post-fix mismatch, not a re-measurement. The correct post-M6 shares (78.09% / 84.25%) are measured against the fixed branch and reported in research/session_2026-07-27/B_m7_feer.md §1.3.] rho_s remains DELIBERATELY ABSENT here and is load-bearing for the full-MCE BK gate (removes ~1/(1-rho_s) inertia amplification) -- do NOT "restore symmetry" by adding rho_s back. The absence of rho_s is why the same coefficient delivers a smaller CUMULATIVE response in this branch by design (Q13 +0.148pp here vs REGIME=0's +0.891pp) -- that is intended, not a miscalibration to compensate for. See research/m6_2026-07-26/M6_diagnosis.md for full derivation and gate re-verification.
 @#endif
 
 	[blockname='',name='ln_x_level']
@@ -3091,7 +3133,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='ln_m_level']
 	ln_m_level =  ln_m_level(-1) + dln_m;   // TRENDING form; Dynare detrends via LT_M (bit-identical detrended system)
 
-	// === external position (trade balance + NFA-to-GDP) — REPORTING-ONLY (kappa_nfa=0) ===
+	// === external position (trade balance + NFA-to-GDP) — MOSTLY reporting-only, NOT wholly: the
+	// kappa_nfa=0 wealth/consumption leg is off, but nfa_gdp feeds the LIVE alpha_s_nfa FEER
+	// stabiliser in s_gap (63.31% of the Q13 commodity-boom appreciation in REGIME=0, 78.09%/84.25%
+	// in the forward regimes -- see the retraction note at nfa_reval, :1437, and nfa_gdp's own note
+	// below, :3125) ===
 	// NOMINAL-P*Q HUB: nominal = real LEVEL (log-class) + deflator/100. Deflators are PERCENT-class (=100xlog) so /100
 	// bridges them to the log-class real legs -> each is a clean log-class nominal aggregate (x100 display = percent).
 	[blockname='',name='ln_YEN']

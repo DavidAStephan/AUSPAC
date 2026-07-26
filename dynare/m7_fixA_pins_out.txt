@@ -1,0 +1,58 @@
+===== M7 FIX-A CANDIDATE: REGIME=0-only FEER level-elasticity re-normalisation =====
+FIX-A: in the PVMODE_iuip==0 branch only, - (1-rho_s)*alpha_s_nfa*(nfa_gdp(-1)-nfa_bar(-1)).
+       rho_s=0.775 => effective LEVEL elasticity 0.002/(1-0.775)=0.00889 -> 0.002 fraction/pp of GDP,
+       i.e. 0.889%%/pp -> 0.200%%/pp, EQUAL to what the PVMODE_iuip==1 branch already delivers.
+       REGIME=1 and REGIME=2 are BIT-IDENTICAL (branch excised) -> their pins and BK gates do not move.
+
+config                              elQ1      elQ4      elQ8     elQ13  sgap_pk@q  winElast     t_full  t_1993Q2+
+BASE 0.002 (committed)            0.0188    0.1378    0.4153    0.8551   4.211@13     0.7677      +9.17      +8.94
+FIX-A (1-rho_s)*a = 0.00045       0.0188    0.1029    0.2321    0.3542   1.947@9      0.3279      +3.41      +3.45
+a=0.0005                          0.0188    0.1040    0.2383    0.3707   2.007@9      0.3424      +3.60      +3.63
+a=0.001                           0.0188    0.1155    0.2992    0.5344   2.682@11     0.4859      +5.48      +5.43
+a=0 (leg off)                     0.0188    0.0924    0.1753    0.2047   1.488@7      0.1971      +1.70      +1.82
+
+max|eig| of the REGIME=0 transition (committed check_bk_var gate value = 1.000000):
+   BASE 0.002 (committed)         max|eig| = 1.000000000
+   FIX-A (1-rho_s)*a = 0.00045    max|eig| = 1.000000000
+   a=0.0005                       max|eig| = 1.000000000
+   a=0.001                        max|eig| = 1.000000000
+   a=0 (leg off)                  max|eig| = 1.000000000
+
+--- EXACT REGIME=0 PIN DELTAS (BASE -> FIX-A 0.00045 -> a=0) ---
+shock        var                  BASE(pk@q)    FIX-A(pk@q)      a=0(pk@q)
+eps_i        yhat_au             -0.3694@8      -0.3731@8      -0.3742@8  
+eps_i        ln_Q                -0.4074@9      -0.4114@9      -0.4126@9  
+eps_i        s_gap               -0.6741@6      -0.7212@6      -0.7357@6  
+eps_i        d2y_gap             -0.1820@9      -0.1824@9      -0.1825@9  
+eps_i        i_10y               +0.0191@2      +0.0191@2      +0.0191@2  
+eps_i        pi_au               -0.0640@4      -0.0654@4      -0.0659@4  
+eps_i        pi_w                -0.1275@5      -0.1275@5      -0.1275@5  
+eps_i        piQ                 -0.0875@4      -0.0895@4      -0.0901@4  
+eps_i        pi_c                -0.0815@4      -0.0833@4      -0.0838@4  
+eps_i        u_gap               +0.1127@7      +0.1133@8      +0.1136@8  
+eps_i        u_meas_rep          +9.6161@7      +9.6729@7      +9.6900@7  
+eps_pcom     yhat_au             +0.2461@39     +0.1583@19     +0.2063@17 
+eps_pcom     ln_Q                +0.5993@43     +0.4435@33     +0.4561@30 
+eps_pcom     prop_H_real_gap     +0.4098@5      +0.4316@6      +0.4397@6  
+eps_pcom     ph_gap              -0.2541@10     -0.1195@50     -0.1235@46 
+eps_pcom     wealth_gap          -0.3205@74     -0.1964@62     -0.2068@57 
+eps_pcom     s_gap               -4.2112@13     -1.9470@9      -1.4883@7  
+eps_pcom     dln_ib              +0.6650@2      +0.6657@2      +0.6658@2  
+eps_pcom     pi_au               +0.1116@1      +0.1116@1      +0.1116@1  
+eps_pcom     piQ                 +1.4091@1      +1.4091@1      +1.4091@1  
+eps_q_us     ln_Q                +0.0789@46     +0.0622@36     +0.0641@33 
+eps_q_us     yhat_au             +0.0430@4      +0.0434@4      +0.0435@4  
+eps_q_us     s_gap               -0.5512@18     -0.2951@15     -0.2291@14 
+eps_q_us     pi_au               -0.7287@12     -0.3978@12     -0.2988@12 
+
+BASE 0.002 (committed)         : s_gap Q1 -0.1884 Q2 -0.5810 Q4 -1.6935 pp ; IMPACT elast -0.018837 pp/pp (model sign)
+FIX-A (1-rho_s)*a = 0.00045    : s_gap Q1 -0.1884 Q2 -0.5133 Q4 -1.2646 pp ; IMPACT elast -0.018837 pp/pp (model sign)
+a=0 (leg off)                  : s_gap Q1 -0.1884 Q2 -0.4937 Q4 -1.1355 pp ; IMPACT elast -0.018837 pp/pp (model sign)
+
+--- STABILISATION EVIDENCE (100bp eps_i, REGIME=0 s_gap swing) ---
+BASE 0.002 (committed)         : s_gap min -0.6741 max +0.5949 swing 1.2690   (retains 0% of the leg's damping)
+FIX-A (1-rho_s)*a = 0.00045    : s_gap min -0.7212 max +0.6615 swing 1.3827   (retains 0% of the leg's damping)
+a=0.0005                       : s_gap min -0.7196 max +0.6589 swing 1.3784   (retains 0% of the leg's damping)
+a=0.001                        : s_gap min -0.7040 max +0.6343 swing 1.3382   (retains 0% of the leg's damping)
+a=0 (leg off)                  : s_gap min -0.7357 max +0.6856 swing 1.4212   (retains 0% of the leg's damping)
+damping retained (relative to a=0 vs BASE): FIX-A 25.3% | a=0.0005 28.1% | a=0.001 54.5%

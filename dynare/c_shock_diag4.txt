@@ -1,0 +1,50 @@
+=== A. THE CORRECT INNOVATION SCALE: sd(level) vs sd(first difference) vs declared ===
+  shock           declared   sd(level)    sd(diff)   lvl/dec   dif/dec     AR(1) DFGLS-ish
+  eps_q           0.005356      0.0691      0.0113     12.9x      2.1x     0.990     -0.78
+  eps_pi          0.486700      0.9632      1.1272      2.0x      2.3x     0.321     -8.18
+  eps_i           0.110500      0.0376      0.0243      0.3x      0.2x     0.777     -4.20
+  eps_q_us        0.011118      0.0103      0.0150      0.9x      1.4x    -0.050    -12.02
+  eps_pi_us       0.262500      0.5210      0.8219      2.0x      3.1x    -0.235    -14.49
+  eps_w           0.720000      3.5822      1.4623      5.0x      2.0x     0.925     -2.20
+  eps_c           0.018362      0.0214      0.0269      1.2x      1.5x     0.402     -7.44
+  eps_ib_nm       0.027211      0.0997      0.0920      3.7x      3.4x     0.636     -5.44
+  eps_10y         0.065600      2.1292      0.1408     32.5x      2.1x     1.002      0.27
+  eps_dy_bar      0.000500      0.0002      0.0002      0.5x      0.5x     0.097    -34.50
+  eps_n_nm        0.004852      0.0926      0.0069     19.1x      1.4x     1.001      0.24
+  (ADF-ish t on Delta u = a*u(-1): 5% no-constant critical value ~ -1.95. t > -1.95 => cannot reject a UNIT ROOT
+   in the replay residual, i.e. its LEVEL sd is a window-length artefact, not an innovation scale.)
+
+=== B. the fan on three bases (analytic, c=0.8186; widths = 2*1.2816*c*sd) ===
+  --- T+1 ---
+    declared (.mod)                GDPg    7.10  URATE    0.71  CPI    6.02  CASH    0.93
+    replay LEVEL sd (published)    GDPg   33.10  URATE   12.52  CPI   11.64  CASH    0.33
+    replay INNOVATION sd (diff)    GDPg   11.01  URATE    0.98  CPI    9.40  CASH    0.22
+    OOS yardstick (2*1.2816*RMSE)               URATE    6.10  CPI    7.55  CASH    0.22
+  --- T+4 ---
+    declared (.mod)                GDPg    8.83  URATE    1.18  CPI    6.64  CASH    1.77
+    replay LEVEL sd (published)    GDPg   42.51  URATE   15.59  CPI   15.47  CASH    3.63
+    replay INNOVATION sd (diff)    GDPg   13.06  URATE    1.75  CPI   10.47  CASH    0.57
+    OOS yardstick (2*1.2816*RMSE)               URATE   12.64  CPI   11.18  CASH    3.77
+  --- T+8 ---
+    declared (.mod)                GDPg    9.03  URATE    1.41  CPI    7.15  CASH    2.32
+    replay LEVEL sd (published)    GDPg   42.70  URATE   16.65  CPI   18.19  CASH    5.98
+    replay INNOVATION sd (diff)    GDPg   13.35  URATE    2.09  CPI   11.29  CASH    1.04
+    OOS yardstick (2*1.2816*RMSE)               URATE    2.82  CPI   10.92  CASH    7.06
+
+=== C. rho_af consistency: the residual is ~RW, so rho_af=0.5 is internally inconsistent ===
+  measured AR(1) of the 5 flagged replay residuals: see A (0.925-1.002).
+  rho_af     GDPg T+1URATEmin 10y maxpi_w mincash max
+  0.00          -3.53    -5.58    14.04   -10.48     8.38
+  0.25          -1.12    -4.22    12.60   -10.21     8.30
+  0.50           1.28    -2.03    11.08    -9.34     8.01
+  0.75           3.68     0.10     9.34    -6.21     7.29
+  0.90           5.12     3.13     6.83    -3.91     5.71
+  0.95           5.60     3.56     5.49    -5.92     4.50
+  1.00           6.08     4.48     5.00    -9.38     4.27
+  full baseline table at rho_af=1.0:
+    Real GDP growth            6.08    6.84    6.39    6.11    6.06    5.79
+    CPI inflation              4.12    3.03    1.95    2.53    4.00    6.70
+    Wage growth                0.14   -2.52   -6.73   -9.01   -9.38   -6.03
+    Unemployment rate          4.48    5.09    6.20    6.48    6.19    5.00
+    Cash rate                  4.23    4.27    4.08    3.65    3.20    2.66
+    10y yield                  5.00    4.63    4.00    3.47    3.00    2.33

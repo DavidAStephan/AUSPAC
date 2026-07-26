@@ -1,7 +1,7 @@
 ====== AU-PAC MULTI-HORIZON PSEUDO-OUT-OF-SAMPLE FORECAST EVALUATION ======
 Recursive (expanding-window) forecasts; origins 2015Q1..2023Q4 (36 jump-offs); data 1993Q2..2026Q1 (132 obs).
 MODEL = production forecast mode: REGIME=0 backward solution, residual-replay jump-off,
-add-factor decay rho=0.50, fixed coefficients. Benchmarks: random walk (RW) and AR(1) with
+add-factor decay rho=0.90, fixed coefficients. Benchmarks: random walk (RW) and AR(1) with
 intercept RE-FIT at each origin on data through the origin. Ratio < 1 = model beats benchmark.
 Ex-COVID split drops jump-offs 2020Q1-2021Q4 (targets may still fall in COVID quarters).
 
@@ -16,56 +16,56 @@ research/stages012_2026-07-25/S2_results.md for the old-vs-new reconciliation.
 
 variable    | h | N  | RMSE model | m/RW  | m/AR1 | sample
 ------------|---|----|------------|-------|-------|----------
-pi_au       | 1 | 36 |  0.7363    |  0.94 |  1.11 | full
-pi_au       | 1 | 28 |  0.5661    |  1.61 |  1.35 | ex-COVID
-pi_au       | 2 | 36 |  0.9695    |  1.20 |  1.41 | full
-pi_au       | 2 | 28 |  1.0522    |  1.68 |  1.63 | ex-COVID
-pi_au       | 4 | 36 |  1.0902    |  1.28 |  1.55 | full
-pi_au       | 4 | 28 |  1.1898    |  1.72 |  1.95 | ex-COVID
-pi_au       | 8 | 36 |  1.0655    |  1.08 |  1.52 | full
-pi_au       | 8 | 28 |  0.7907    |  1.05 |  1.33 | ex-COVID
+pi_au       | 1 | 36 |  0.6599    |  0.84 |  0.99 | full
+pi_au       | 1 | 28 |  0.4061    |  1.15 |  0.97 | ex-COVID
+pi_au       | 2 | 36 |  0.7422    |  0.92 |  1.08 | full
+pi_au       | 2 | 28 |  0.7790    |  1.25 |  1.20 | ex-COVID
+pi_au       | 4 | 36 |  0.8495    |  1.00 |  1.21 | full
+pi_au       | 4 | 28 |  0.9018    |  1.30 |  1.48 | ex-COVID
+pi_au       | 8 | 36 |  0.8950    |  0.91 |  1.28 | full
+pi_au       | 8 | 28 |  0.7157    |  0.95 |  1.20 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-yhat_au     | 1 | 36 |  2.2312    |  1.39 |  1.57 | full
-yhat_au     | 1 | 28 |  1.4950    |  4.48 |  3.55 | ex-COVID
-yhat_au     | 2 | 36 |  3.2137    |  1.51 |  1.89 | full
-yhat_au     | 2 | 28 |  2.5540    |  1.59 |  1.64 | ex-COVID
-yhat_au     | 4 | 36 |  4.0450    |  1.75 |  2.37 | full
-yhat_au     | 4 | 28 |  3.4536    |  1.73 |  1.90 | ex-COVID
-yhat_au     | 8 | 36 |  5.2110    |  1.89 |  3.05 | full
-yhat_au     | 8 | 28 |  4.5292    |  2.02 |  2.51 | ex-COVID
+yhat_au     | 1 | 36 |  2.0260    |  1.27 |  1.43 | full
+yhat_au     | 1 | 28 |  0.4748    |  1.42 |  1.13 | ex-COVID
+yhat_au     | 2 | 36 |  3.1223    |  1.47 |  1.84 | full
+yhat_au     | 2 | 28 |  1.6134    |  1.00 |  1.03 | ex-COVID
+yhat_au     | 4 | 36 |  3.8650    |  1.67 |  2.26 | full
+yhat_au     | 4 | 28 |  1.9413    |  0.97 |  1.07 | ex-COVID
+yhat_au     | 8 | 36 |  4.1359    |  1.50 |  2.42 | full
+yhat_au     | 8 | 28 |  2.8713    |  1.28 |  1.59 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-i_au        | 1 | 36 |  0.0845    |  0.98 |  0.96 | full
-i_au        | 1 | 28 |  0.0607    |  0.63 |  0.62 | ex-COVID
-i_au        | 2 | 36 |  0.2928    |  1.83 |  1.79 | full
-i_au        | 2 | 28 |  0.2762    |  1.53 |  1.50 | ex-COVID
-i_au        | 4 | 36 |  1.4692    |  5.17 |  4.98 | full
-i_au        | 4 | 28 |  1.3727    |  4.86 |  4.72 | ex-COVID
-i_au        | 8 | 36 |  2.7549    |  5.92 |  5.49 | full
-i_au        | 8 | 28 |  2.6209    |  7.31 |  7.02 | ex-COVID
+i_au        | 1 | 36 |  0.0930    |  1.07 |  1.06 | full
+i_au        | 1 | 28 |  0.0667    |  0.69 |  0.68 | ex-COVID
+i_au        | 2 | 36 |  0.2052    |  1.28 |  1.25 | full
+i_au        | 2 | 28 |  0.1513    |  0.84 |  0.82 | ex-COVID
+i_au        | 4 | 36 |  0.7032    |  2.48 |  2.38 | full
+i_au        | 4 | 28 |  0.5868    |  2.08 |  2.02 | ex-COVID
+i_au        | 8 | 36 |  1.9923    |  4.28 |  3.97 | full
+i_au        | 8 | 28 |  1.8200    |  5.08 |  4.88 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-dln_c       | 1 | 36 |  3.3406    |  0.72 |  0.73 | full
-dln_c       | 1 | 28 |  0.8463    |  1.83 |  1.36 | ex-COVID
-dln_c       | 2 | 36 |  3.1163    |  0.66 |  0.70 | full
-dln_c       | 2 | 28 |  2.9249    |  1.09 |  1.05 | ex-COVID
-dln_c       | 4 | 36 |  3.0389    |  0.68 |  0.72 | full
-dln_c       | 4 | 28 |  3.0763    |  0.97 |  0.98 | ex-COVID
-dln_c       | 8 | 36 |  3.2066    |  0.72 |  0.69 | full
-dln_c       | 8 | 28 |  3.5284    |  1.00 |  1.02 | ex-COVID
+dln_c       | 1 | 36 |  3.9468    |  0.84 |  0.86 | full
+dln_c       | 1 | 28 |  0.5616    |  1.21 |  0.90 | ex-COVID
+dln_c       | 2 | 36 |  3.5980    |  0.77 |  0.81 | full
+dln_c       | 2 | 28 |  2.8072    |  1.04 |  1.00 | ex-COVID
+dln_c       | 4 | 36 |  3.2263    |  0.72 |  0.77 | full
+dln_c       | 4 | 28 |  3.1314    |  0.99 |  1.00 | ex-COVID
+dln_c       | 8 | 36 |  3.1753    |  0.71 |  0.68 | full
+dln_c       | 8 | 28 |  3.4221    |  0.97 |  0.99 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-u_meas_rep  | 1 | 36 |  2.3817    |  6.08 |  6.23 | full
-u_meas_rep  | 1 | 28 |  2.0442    | 14.10 | 14.63 | ex-COVID
-u_meas_rep  | 2 | 36 |  4.7687    |  7.58 |  7.97 | full
-u_meas_rep  | 2 | 28 |  4.1806    | 10.48 | 10.46 | ex-COVID
-u_meas_rep  | 4 | 36 |  4.9311    |  5.29 |  5.90 | full
-u_meas_rep  | 4 | 28 |  4.4204    |  6.70 |  6.65 | ex-COVID
-u_meas_rep  | 8 | 36 |  1.1020    |  0.90 |  1.12 | full
-u_meas_rep  | 8 | 28 |  0.9228    |  1.16 |  1.22 | ex-COVID
+u_meas_rep  | 1 | 36 |  0.7818    |  2.00 |  2.05 | full
+u_meas_rep  | 1 | 28 |  0.5996    |  4.14 |  4.29 | ex-COVID
+u_meas_rep  | 2 | 36 |  1.7719    |  2.82 |  2.96 | full
+u_meas_rep  | 2 | 28 |  1.5488    |  3.88 |  3.87 | ex-COVID
+u_meas_rep  | 4 | 36 |  3.0348    |  3.26 |  3.63 | full
+u_meas_rep  | 4 | 28 |  2.7602    |  4.18 |  4.15 | ex-COVID
+u_meas_rep  | 8 | 36 |  1.8437    |  1.51 |  1.87 | full
+u_meas_rep  | 8 | 28 |  1.9351    |  2.43 |  2.56 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
 
 RMSE units: pi_au % q/q; yhat_au pp (x100); i_au annualised pp (x4); dln_c % q/q (x100); u_meas_rep pp.
-SUMMARY (full sample, all 5 vars incl. u_meas_rep): model beats RW in 7/20 cells, AR(1) in 5/20 cells.
-SUMMARY (full sample, legacy 4 vars only, production/11-obs panel): model beats RW 6/16, AR(1) 5/16.
-SUMMARY (u_meas_rep only, full sample, rho_af=0.5): model beats RW 1/4, AR(1) 0/4.
+SUMMARY (full sample, all 5 vars incl. u_meas_rep): model beats RW in 8/20 cells, AR(1) in 5/20 cells.
+SUMMARY (full sample, legacy 4 vars only, production/11-obs panel): model beats RW 8/16, AR(1) 5/16.
+SUMMARY (u_meas_rep only, full sample, rho_af=0.9): model beats RW 0/4, AR(1) 0/4.
 GDP growth is not among the observables (harness is gap/observable-space); dln_c (consumption
 growth) is the observable-space real-activity growth measure reported instead.
 
@@ -85,10 +85,10 @@ Same replay mechanics, observable = ABS u-rate minus the constant 4.5pp instead 
 HP(1e5) trend; shows the trend choice does not drive the verdict.
 h | N  | RMSE model | m/RW  | m/AR1
 --|----|------------|-------|------
-1 | 36 |  2.6659    |  6.75 |  6.82
-2 | 36 |  5.3503    |  8.40 |  8.62
-4 | 36 |  5.6115    |  5.90 |  6.23
-8 | 36 |  1.0329    |  0.81 |  0.90
+1 | 36 |  0.8275    |  2.10 |  2.12
+2 | 36 |  1.8883    |  2.97 |  3.04
+4 | 36 |  3.2364    |  3.40 |  3.59
+8 | 36 |  2.0304    |  1.60 |  1.78
 
 ===== COMPARABILITY: legacy10 vs production(11-obs) on the 4 legacy variables =====
 Same-session A/B on the CURRENT (132-obs/2026Q1) panel (verifier correction 1 withdrew the
@@ -100,21 +100,21 @@ T(oi,:)*y_{t-1} feedback -- so every legacy cell moves even though nothing about
 equations changed.
 variable    | h | RMSE legacy10 | RMSE production | delta %  | m/RW legacy10 | m/RW production
 ------------|---|----------------|------------------|----------|----------------|------------------
-pi_au       | 1 |         0.7558 |           0.7363 |    -2.6% |           0.96 |             0.94
-pi_au       | 2 |         1.0265 |           0.9695 |    -5.5% |           1.27 |             1.20
-pi_au       | 4 |         1.1836 |           1.0902 |    -7.9% |           1.39 |             1.28
-pi_au       | 8 |         1.1030 |           1.0655 |    -3.4% |           1.12 |             1.08
-yhat_au     | 1 |         2.2662 |           2.2312 |    -1.5% |           1.42 |             1.39
-yhat_au     | 2 |         3.3706 |           3.2137 |    -4.7% |           1.58 |             1.51
-yhat_au     | 4 |         4.5077 |           4.0450 |   -10.3% |           1.95 |             1.75
-yhat_au     | 8 |         5.7922 |           5.2110 |   -10.0% |           2.10 |             1.89
-i_au        | 1 |         0.3358 |           0.0845 |   -74.8% |           3.88 |             0.98
-i_au        | 2 |         0.8566 |           0.2928 |   -65.8% |           5.35 |             1.83
-i_au        | 4 |         2.0032 |           1.4692 |   -26.7% |           7.05 |             5.17
-i_au        | 8 |         2.7717 |           2.7549 |    -0.6% |           5.96 |             5.92
-dln_c       | 1 |         3.5004 |           3.3406 |    -4.6% |           0.75 |             0.72
-dln_c       | 2 |         3.3600 |           3.1163 |    -7.3% |           0.72 |             0.66
-dln_c       | 4 |         3.1891 |           3.0389 |    -4.7% |           0.71 |             0.68
-dln_c       | 8 |         3.2273 |           3.2066 |    -0.6% |           0.72 |             0.72
-legacy10 (4 vars, same panel): model beats RW 5/16. production (4 vars): 6/16 (see SUMMARY above).
+pi_au       | 1 |         0.6620 |           0.6599 |    -0.3% |           0.84 |             0.84
+pi_au       | 2 |         0.7519 |           0.7422 |    -1.3% |           0.93 |             0.92
+pi_au       | 4 |         0.8875 |           0.8495 |    -4.3% |           1.04 |             1.00
+pi_au       | 8 |         0.8910 |           0.8950 |    +0.4% |           0.90 |             0.91
+yhat_au     | 1 |         2.0255 |           2.0260 |    +0.0% |           1.27 |             1.27
+yhat_au     | 2 |         3.1241 |           3.1223 |    -0.1% |           1.47 |             1.47
+yhat_au     | 4 |         3.8717 |           3.8650 |    -0.2% |           1.67 |             1.67
+yhat_au     | 8 |         4.1175 |           4.1359 |    +0.4% |           1.49 |             1.50
+i_au        | 1 |         0.1198 |           0.0930 |   -22.4% |           1.38 |             1.07
+i_au        | 2 |         0.3115 |           0.2052 |   -34.1% |           1.94 |             1.28
+i_au        | 4 |         0.8843 |           0.7032 |   -20.5% |           3.11 |             2.48
+i_au        | 8 |         2.0680 |           1.9923 |    -3.7% |           4.44 |             4.28
+dln_c       | 1 |         3.9575 |           3.9468 |    -0.3% |           0.85 |             0.84
+dln_c       | 2 |         3.6267 |           3.5980 |    -0.8% |           0.77 |             0.77
+dln_c       | 4 |         3.2619 |           3.2263 |    -1.1% |           0.73 |             0.72
+dln_c       | 8 |         3.1927 |           3.1753 |    -0.5% |           0.71 |             0.71
+legacy10 (4 vars, same panel): model beats RW 7/16. production (4 vars): 8/16 (see SUMMARY above).
 ===========================================================================

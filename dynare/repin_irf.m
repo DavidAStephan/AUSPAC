@@ -29,7 +29,11 @@
 % CONVENTIONS (unchanged; two-class units doctrine)
 %   monetary eps_i and term-premium eps_tp: 100bp annualised = 0.25 per quarter;
 %   eps_pcom = 10 (per cent); eps_q_us = 0.01 (=1pp); eps_g = 1.0 (=1pp);
-%   eps_pQ_nm = 1.0 (=1pp); eps_lambdaN_LR = 1 s.d.
+%   eps_pQ_nm = 1.0 (=1pp); eps_lambdaN_LR = 0.01 ABSOLUTE one-off (fraction class -> the
+%   permanent +1%% TFP level step; declared stderr is 0.001, so this is 10 s.d., NOT "1 s.d." as
+%   this label previously (and wrongly) read -- corrected 2026-07-27, S1 landing; see the fire
+%   site at line ~183 ("a one-off 0.01 IS the permanent +1%% level step") and CURRENT_IRF_PINS.txt's
+%   header line, which repeats this label and needs the same fix at the next re-pin.
 %   FRACTION-class variables are printed x100 (per cent); PERCENT-class variables
 %   (pi_*, piQ, i_10y, u_meas_rep) are printed as-is.
 %   REGIME=0 is exact from the backward state-space (T,R); HYBRID/MCE use stoch_simul
@@ -46,7 +50,7 @@ pp('CURRENT IRF PINS (%s) -- regenerated end-to-end by dynare/repin_irf.m (singl
 pp('real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;');
 pp('the nominal/supply hand-re-append step is retired). Prior vintages in git history.');
 pp('convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10%% ; eps_q_us=1pp (=0.01) ;');
-pp('eps_g=1pp ; eps_pQ_nm=1pp ; eps_lambdaN_LR=1 s.d. ; horizons in quarters.');
+pp('eps_g=1pp ; eps_pQ_nm=1pp ; eps_lambdaN_LR=0.01 ABSOLUTE one-off (=10 s.d. of the declared 0.001) ; horizons in quarters.');
 pp('fraction-class printed x100 (%%); percent-class (pi_*, piQ, i_10y, u_meas_rep) printed as-is.');
 
 % ---- REGIME=0 production VAR: exact backward state-space ----

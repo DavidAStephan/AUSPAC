@@ -25,7 +25,7 @@ for k=1:no, x=D.(map{k,1})(:).'; if map{k,3}, x=x/100; end; D2(k,:)=x; end
 % replay -> jump-off + terminal add-factors
 yprev=zeros(n,1); uT=zeros(ne,1);
 for t=1:Tn, u=B\(D2(:,t)-T(oi,:)*yprev); uvec=zeros(ne,1); uvec(ci)=u; yprev=T*yprev+R*uvec; if t==Tn,uT=uvec; end; end
-y0=yprev; rho_af=0.5; H=12;
+y0=yprev; CFGF=forecast_cfg(); rho_af=CFGF.rho_af; H=CFGF.H;   % single-sourced (D fix)
 iau_r=row('i_au'); epsi_c=col('eps_i');
 
 % --- baseline: add-factors decay; cash rate follows the model ---

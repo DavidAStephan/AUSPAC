@@ -4,7 +4,8 @@
 % 2015Q1..2023Q4; benchmarks = random walk and AR(1) RE-FIT AT EACH ORIGIN on data through the
 % origin (unlike forecast_backtest.m's full-sample AR coefficient); results split FULL sample vs
 % EX-COVID (jump-off quarters 2020Q1-2021Q4 excluded). Model forecast = production practice:
-% REGIME=0 backward solution, residual-replay jump-off, add-factor decay rho_af=0.5 (run_forecast.m).
+% REGIME=0 backward solution, residual-replay jump-off, add-factor decay rho_af -- single-sourced
+% from forecast_cfg.m as of 2026-07-27 (was a hardcoded 0.5 literal here; matches run_forecast.m).
 % Coefficients of the MODEL are fixed (no per-origin re-estimation), as in the paper; only the
 % AR(1) benchmark is recursive. Output: results_forecast_eval_mh.txt.
 %
@@ -67,27 +68,28 @@ covid = qidx(2020,1):qidx(2021,4);                  % COVID jump-offs, excluded 
 assert(t0set(end)+4<=Tn, 'sample too short for h=4 from the last origin');
 
 % --- full replays: production (11-obs), legacy10 (10-obs, same session A/B), constant-NAIRU sensitivity ---
-[YP11,UV11]=replay_loop(T,R,B11,oi11,ci11,D2,ne,Tn);
-[YP10,UV10]=replay_loop(T,R,B10,oi10,ci10,D2_10,ne,Tn);
-[YPc, UVc ]=replay_loop(T,R,B11,oi11,ci11,D2_cnst,ne,Tn);
-rho_af=0.5; Hset=[1 2 4 8]; Hmax=max(Hset);
+[YP11,UV11]=forecast_replay_loop(T,R,B11,oi11,ci11,D2,ne,Tn);
+[YP10,UV10]=forecast_replay_loop(T,R,B10,oi10,ci10,D2_10,ne,Tn);
+[YPc, UVc ]=forecast_replay_loop(T,R,B11,oi11,ci11,D2_cnst,ne,Tn);
+CFGF=forecast_cfg(); rho_af=CFGF.rho_af; Hset=CFGF.Hset_oos; Hmax=max(Hset);   % single-sourced (D fix)
 
-% --- evaluation: production (5 vars incl. u_meas_rep), rho_af=0.5 (primary, production practice) ---
+% --- evaluation: production (5 vars incl. u_meas_rep), rho_af=<cfg> (primary, production practice) ---
 vars={'pi_au','yhat_au','i_au','dln_c','u_meas_rep'}; nv=numel(vars);
 kv=cellfun(@(v)find(strcmp(map11(:,1),v),1),vars);
 dsc=[1 100 4 100 1];   % display units: pi_au %q/q; yhat_au pp(x100); i_au ann.pp(x4); dln_c %q/q(x100); u_meas_rep pp
 uns={'% q/q','pp','ann. pp','% q/q','pp'};
-[RM,RR,RA,CNT]=eval_loop(YP11,UV11,T,R,D2,oi11,kv,t0set,covid,rho_af,Hset,Hmax,nv);
+[RM,RR,RA,CNT]=forecast_eval_loop(YP11,UV11,T,R,D2,oi11,kv,t0set,covid,rho_af,Hset,Hmax,nv);
 
 % --- u_meas_rep only, rho_af=0 (correction 3.ii: separate add-factor transient from dynamics) ---
-[RM0,RR0,RA0,CNT0]=eval_loop(YP11,UV11,T,R,D2,oi11,kv,t0set,covid,0,Hset,Hmax,nv);
+% DELIBERATE literal: rho_af=0 sensitivity arm -- do NOT single-source.
+[RM0,RR0,RA0,CNT0]=forecast_eval_loop(YP11,UV11,T,R,D2,oi11,kv,t0set,covid,0,Hset,Hmax,nv);
 
-% --- u_meas_rep only, constant-NAIRU(4.5) sensitivity (own replay, rho_af=0.5) ---
-[RMc,RRc,RAc,CNTc]=eval_loop(YPc,UVc,T,R,D2_cnst,oi11,kv,t0set,covid,rho_af,Hset,Hmax,nv);
+% --- u_meas_rep only, constant-NAIRU(4.5) sensitivity (own replay, rho_af=<cfg>) ---
+[RMc,RRc,RAc,CNTc]=forecast_eval_loop(YPc,UVc,T,R,D2_cnst,oi11,kv,t0set,covid,rho_af,Hset,Hmax,nv);
 
 % --- comparability block: legacy10 vs production for the 4 legacy vars (correction 4) ---
 kv10=cellfun(@(v)find(strcmp(map10(:,1),v),1),vars(1:4));
-[RM10,RR10,RA10,CNT10]=eval_loop(YP10,UV10,T,R,D2_10,oi10,kv10,t0set,covid,rho_af,Hset,Hmax,4);
+[RM10,RR10,RA10,CNT10]=forecast_eval_loop(YP10,UV10,T,R,D2_10,oi10,kv10,t0set,covid,rho_af,Hset,Hmax,4);
 
 % --- report ---
 fid=fopen('results_forecast_eval_mh.txt','w');
@@ -131,7 +133,7 @@ for j=1:4, for h=Hset, nt4=nt4+1; nb4=nb4+(RM(j,h,1)<RR(j,h,1)); nbA4=nbA4+(RM(j
 p('SUMMARY (full sample, legacy 4 vars only, production/11-obs panel): model beats RW %d/%d, AR(1) %d/%d.', nb4, nt4, nbA4, nt4);
 nbu=0; ntu=0; nbAu=0;
 for h=Hset, ntu=ntu+1; nbu=nbu+(RM(5,h,1)<RR(5,h,1)); nbAu=nbAu+(RM(5,h,1)<RA(5,h,1)); end
-p('SUMMARY (u_meas_rep only, full sample, rho_af=0.5): model beats RW %d/%d, AR(1) %d/%d.', nbu, ntu, nbAu, ntu);
+p('SUMMARY (u_meas_rep only, full sample, rho_af=%.4g): model beats RW %d/%d, AR(1) %d/%d.', rho_af, nbu, ntu, nbAu, ntu);
 p('GDP growth is not among the observables (harness is gap/observable-space); dln_c (consumption');
 p('growth) is the observable-space real-activity growth measure reported instead.');
 p('');
@@ -192,36 +194,6 @@ for j=1:nv, for h=Hset, for s=1:2
 end, end, end
 fclose(fc);
 
-%% ---- local functions ----
-function [YP,UV]=replay_loop(T,R,B,oi,ci,D2,ne,Tn)
-    n=size(T,1); YP=zeros(n,Tn); UV=zeros(ne,Tn); yp=zeros(n,1);
-    for t=1:Tn
-        u=B\(D2(:,t)-T(oi,:)*yp); uv=zeros(ne,1); uv(ci)=u;
-        yp=T*yp+R*uv; YP(:,t)=yp; UV(:,t)=uv;
-    end
-end
-
-function [RM,RR,RA,CNT]=eval_loop(YP,UV,T,R,D2,oi,kv,t0set,covid,rho_af,Hset,Hmax,nv)
-    SEm=zeros(nv,Hmax,2); SEr=zeros(nv,Hmax,2); SEa=zeros(nv,Hmax,2); CNT=zeros(nv,Hmax,2);
-    for o=t0set
-        spl=[1, 2*(~ismember(o,covid))]; spl=spl(spl>0);
-        aAR=zeros(nv,1); bAR=zeros(nv,1);
-        for j=1:nv
-            y=D2(kv(j),1:o).'; X=[ones(o-1,1) y(1:end-1)]; bb=X\y(2:end); aAR(j)=bb(1); bAR(j)=bb(2);
-        end
-        yf=YP(:,o); uvT=UV(:,o); far=D2(kv,o);
-        for h=1:Hmax
-            if o+h>size(D2,2), break; end
-            yf=T*yf + R*(rho_af^h)*uvT;
-            far=aAR + bAR.*far;
-            for j=1:nv
-                act=D2(kv(j),o+h); em=yf(oi(kv(j)))-act; er=D2(kv(j),o)-act; ea=far(j)-act;
-                for s=spl
-                    SEm(j,h,s)=SEm(j,h,s)+em^2; SEr(j,h,s)=SEr(j,h,s)+er^2;
-                    SEa(j,h,s)=SEa(j,h,s)+ea^2; CNT(j,h,s)=CNT(j,h,s)+1;
-                end
-            end
-        end
-    end
-    RM=sqrt(SEm./max(CNT,1)); RR=sqrt(SEr./max(CNT,1)); RA=sqrt(SEa./max(CNT,1));
-end
+%% ---- local functions promoted to standalone files (D fix 2026-07-27) ----
+% replay_loop -> forecast_replay_loop.m ; eval_loop -> forecast_eval_loop.m (verbatim, no logic
+% edit), so d_rho_af_oos_sweep.m provably uses the same recursion as this tracked CSV emitter.

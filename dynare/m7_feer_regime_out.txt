@@ -1,0 +1,59 @@
+===== M7 FORWARD-REGIME FEER ATTRIBUTION + alpha_s_nfa SWEEP =====
+shock: eps_pcom scaled to 10pp impact (10/sigma_eps_pcom on oo_.irfs, the 1-s.d. objects)
+sign: reported APPRECIATION-POSITIVE (= -100*s_gap); model-sign s_gap UP = depreciation
+
+================ REGIME=1 (full-MCE) ================
+BK band (check_bk.m logic) = 2.221267 ; committed value = 2.216785 <= 2.221267
+
+--- FLOW ATTRIBUTION (no rho_s in this branch => flows ARE the level) ---
+   q     UIP-PV        PPP beta_s_tot     r_long   NFA/FEER        SUM     actual  NFA_pct
+   1     0.0037    -0.1193     0.3000    -0.0000    -0.0000     0.1844     0.1844    -0.00
+   2     0.0040    -0.0490     0.3852    -0.0360     0.0796     0.3838     0.3838    20.74
+   4     0.0040     0.0086     0.3688     0.0489     0.2853     0.7156     0.7156    39.87
+   6     0.0039     0.0076     0.3071     0.0297     0.4675     0.8157     0.8157    57.31
+   8     0.0039     0.0054     0.2499     0.0034     0.5979     0.8606     0.8606    69.47
+  13     0.0044     0.0008     0.1478    -0.0166     0.7302     0.8667     0.8667    84.25
+  16     0.0049    -0.0009     0.1077    -0.0140     0.7248     0.8225     0.8225    88.11
+  20     0.0055    -0.0022     0.0707    -0.0029     0.6654     0.7366     0.7366    90.34
+SHARES @Q13 (pct): UIP-PV 0.51 | PPP 0.10 | beta_s_tot 17.05 | r_long -1.91 | NFA/FEER 84.25 | resid 1.484e-12
+peak apprec 0.8800 pp @Q11 ; Q13 elasticity 0.175970 (model sign -0.175970)
+pin cross-check: Q1 elasticity model-sign = -0.018437 (committed: R1 -0.018437 / R2 -0.019518)
+nfa_gdp decomposition @Q13 (pp GDP): tb_VOL 0.0836 | tb_ToT 10.7269 | -inc_out -6.9087 | FX_reval -0.2341 | SUM 3.6676 | actual 3.6676
+
+--- alpha_s_nfa / FEER SWEEP ---
+config                           elQ1     elQ4     elQ8    elQ13     peak@q  pi_auQ1  max|eig|    BKpass mon_swing
+BASE (alpha_s_nfa=0.002)       0.0184   0.0582   0.1033   0.1760   0.880@11    0.1193  2.216785         1    0.6006
+alpha_s_nfa=0                  0.0185   0.0309   0.0284   0.0284   0.380@4     0.1204  2.216787         1    0.6252
+alpha_s_nfa=0.0005             0.0185   0.0379   0.0472   0.0651   0.466@4     0.1201  2.216787         1    0.6178
+alpha_s_nfa=0.001              0.0185   0.0448   0.0660   0.1019   0.569@5     0.1198  2.216786         1    0.6111
+alpha_s_nfa=0.004              0.0183   0.0837   0.1768   0.3259   1.605@12    0.1183  2.216783         1    0.5993
+theta_nfa=0.10                 0.0184   0.0570   0.0927   0.1368   0.774@7     0.1197  2.216785         1    0.5958
+w_x_res=0 (kill ToT leg)       0.0187  -0.0228  -0.1112  -0.2556   0.187@1     0.1221  2.216785         1    0.6006
+
+================ REGIME=2 (HYBRID) ================
+BK band (check_bk.m logic) = 1.088043 ; committed value = 1.087599 <= 1.088043
+
+--- FLOW ATTRIBUTION (no rho_s in this branch => flows ARE the level) ---
+   q     UIP-PV        PPP beta_s_tot     r_long   NFA/FEER        SUM     actual  NFA_pct
+   1     0.0067    -0.1115     0.3000    -0.0000    -0.0000     0.1952     0.1952    -0.00
+   2     0.0073    -0.0524     0.3852    -0.0065     0.0789     0.4124     0.4124    19.12
+   4     0.0080    -0.0064     0.3688     0.0234     0.2870     0.6807     0.6807    42.17
+   6     0.0083     0.0024     0.3071     0.0103     0.4691     0.7971     0.7971    58.85
+   8     0.0087     0.0119     0.2499     0.0183     0.5973     0.8862     0.8862    67.41
+  13     0.0126     0.0116     0.1478     0.0308     0.7229     0.9258     0.9258    78.09
+  16     0.0165     0.0049     0.1077     0.0255     0.7065     0.8611     0.8611    82.04
+  20     0.0219    -0.0025     0.0707     0.0222     0.6282     0.7405     0.7405    84.84
+SHARES @Q13 (pct): UIP-PV 1.37 | PPP 1.25 | beta_s_tot 15.96 | r_long 3.33 | NFA/FEER 78.09 | resid 4.734e-13
+peak apprec 0.9404 pp @Q11 ; Q13 elasticity 0.187967 (model sign -0.187967)
+pin cross-check: Q1 elasticity model-sign = -0.019518 (committed: R1 -0.018437 / R2 -0.019518)
+nfa_gdp decomposition @Q13 (pp GDP): tb_VOL 0.0544 | tb_ToT 10.7269 | -inc_out -6.9087 | FX_reval -0.2566 | SUM 3.6160 | actual 3.6160
+
+--- alpha_s_nfa / FEER SWEEP ---
+config                           elQ1     elQ4     elQ8    elQ13     peak@q  pi_auQ1  max|eig|    BKpass mon_swing
+BASE (alpha_s_nfa=0.002)       0.0195   0.0554   0.1064   0.1880   0.940@11    0.1115  1.087599         1    0.6238
+alpha_s_nfa=0                  0.0198   0.0285   0.0318   0.0420   0.363@3     0.1113  1.087613         1    0.6444
+alpha_s_nfa=0.0005             0.0198   0.0354   0.0505   0.0783   0.435@4     0.1114  1.087609         1    0.6395
+alpha_s_nfa=0.001              0.0197   0.0422   0.0692   0.1147   0.591@10    0.1114  1.087606         1    0.6345
+alpha_s_nfa=0.004              0.0192   0.0805   0.1796   0.3363   1.662@12    0.1118  1.087586         1    0.6009
+theta_nfa=0.10                 0.0196   0.0544   0.0959   0.1490   0.807@9     0.1115  1.087603         1    0.6194
+w_x_res=0 (kill ToT leg)       0.0204  -0.0244  -0.1079  -0.2431   0.204@1     0.1109  1.087599         1    0.6238

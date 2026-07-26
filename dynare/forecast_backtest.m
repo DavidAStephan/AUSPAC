@@ -19,7 +19,7 @@ map={'yhat_au','eps_q',1;'pi_au','eps_pi',0;'i_au','eps_i',0;'yhat_us','eps_q_us
 no=size(map,1); oi=cellfun(@(v)row(v),map(:,1)); ci=cellfun(@(s)col(s),map(:,2)); B=R(oi,ci);
 D=load('estimation_data.mat'); Tn=numel(D.yhat_au); D2=zeros(no,Tn);
 for k=1:no, x=D.(map{k,1})(:).'; if map{k,3}, x=x/100; end; D2(k,:)=x; end
-rho_af=0.5; H=8;
+rho_af=forecast_cfg().rho_af; H=8;   % single-sourced (D fix)
 
 % fixed-coef AR(1) per observable (demeaned -> a~=0): b_k from full sample
 bAR=zeros(no,1); for k=1:no, y=D2(k,:).'; bAR(k)=y(1:end-1)\y(2:end); end
