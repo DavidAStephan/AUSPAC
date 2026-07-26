@@ -90,8 +90,7 @@ reconciled to GDP-E at machine precision.  The second is the in-model levels con
 on the live trending-target solve, which would bridge AUSPAC to its stated end-state as a
 genuine ECB-MC-style trending-target model and make the full-MCE regime the natural production
 configuration.  Around these sit supporting refinements: sharpening the deflator cointegrations through longer
-or instrumented samples; pinning the commodity-income and debt-service loadings on microdata
-moments; and adding
+or instrumented samples; and adding
 the self-employed sector, which is currently absorbed into the residual non-mining-market block.
 On the policy-analysis side the model has already been extended with a finite-horizon
 optimal-control projection that computes a loss-minimising cash-rate path from the jump-off
@@ -102,14 +101,17 @@ that state-dependence into an occasionally-binding treatment of the kind describ
 as the economy moves between interior and constrained regimes.
 
 A word on what the model does not claim.  Appendix~\ref{app:oos} reports two independent
-pseudo-out-of-sample evaluations against random-walk and AR(1) benchmarks.  They support a
-narrow claim --- the nominal block, and real activity in periods far from a random walk,
-carry genuine out-of-sample information --- and refute a broad one: the output gap does not
-beat a random walk at any horizon under either scheme, the consumption-growth advantage does
-not survive removing the pandemic jump-offs, and the unemployment gap cannot be validly
-evaluated at all under the current ten-observable residual-replay design.  AUSPAC is built
-for conditional policy analysis, and the forecast record is reported so that the distinction
-is on the page rather than left to inference.
+pseudo-out-of-sample evaluations against random-walk and AR(1) benchmarks, run on an
+eleven-observable production forecast mode that, since 2026-07-25, adds measured
+unemployment to the residual-replay jump-off so that it too can be externally evaluated.
+They support a narrow claim --- consumption growth and inflation carry some out-of-sample
+information in periods far from a random walk --- and refute a broad one: the output gap
+does not beat a random walk at any horizon under either scheme, the consumption-growth
+advantage does not survive removing the pandemic jump-offs at most horizons, and measured
+unemployment loses to a random walk by a wide margin at every evaluated horizon under both
+schemes once an oversized add-factor transient in the unemployment-controlling shock is
+accounted for.  AUSPAC is built for conditional policy analysis, and the forecast record is
+reported so that the distinction is on the page rather than left to inference.
 
 AUSPAC is, in the end, an exercise in disciplined fidelity: it imports a mature PAC
 architecture, adapts it to the structural facts of a commodity-exporting open economy, and is

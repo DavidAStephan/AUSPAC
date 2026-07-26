@@ -1,69 +1,98 @@
-# CLAUDE.md — Macro Model Review Project
+# CLAUDE.md — AUSPAC
 
-This project is a multi-industry, polynomial-adjustment-cost macro model of Australia (FRBUS/ECB-Base
-style), built primarily in **R**. This file tells Claude Code how to run a structured technical review of
-the model using the subagents in `.claude/agents/`.
+AUSPAC is an Australian replication of the Banque de France **FR-BDF** / ECB-MC family of
+semi-structural **polynomial adjustment cost (PAC)** macro models, multi-industry, with a
+belief/expectations layer. It is written in **MATLAB + Dynare**. There is no R in this
+repository.
 
-## How the review is organized
+> **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
+> R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.
+> That was wrong from the start — the repo has **zero** `.R` files and ~1,800 `.m` files. If you
+> are reading advice anywhere that assumes R, it is stale; the toolchain below is authoritative.
 
-There are **8 subagents** in `.claude/agents/`, each a separate context window with its own model:
+## Toolchain and how to run things
 
-| Agent | Model | Job |
-|---|---|---|
-| `orchestrator` | Fable (fallback: Opus) | Session-wide agent. Runs the review end-to-end: dispatches scanning, then each evaluator, then synthesizes. |
-| `codebase-scanner` | Haiku | Cheap, mechanical fact-gathering: what R files/functions/packages exist, what equations appear in comments/docs, what's *not* present. No judgment calls. |
-| `eval-theory-consistency` | Sonnet | Long-run structure, expectations mechanism, accounting consistency. |
-| `eval-adjustment-cost` | Opus | The polynomial adjustment cost specification itself — the hardest, most consequential judgment call in the review. |
-| `eval-industry-disaggregation` | Sonnet | Cross-industry linkages, aggregation, Australia-specific structural realism. |
-| `eval-estimation-identification` | Sonnet | Identification strategy, sample length, parameter count vs. data. |
-| `eval-solution-computation` | Sonnet | Solution method, stability, R-specific implementation quality. Uses `codebase-scanner`'s output as input rather than re-scanning. |
-| `eval-policy-validation` | Sonnet | Fitness for policy use, validation, benchmarking (e.g. vs. RBA's MARTIN model). |
+- **MATLAB R2026a**, **Dynare 7.0**. MATLAB is *not* on `PATH` — invoke it as
+  `/Applications/MATLAB_R2026a.app/bin/matlab`. Dynare is added inside scripts via
+  `addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab')`.
+- The model is a single monolith: **`dynare/au_pac.mod`**. Most scripts run as
+  `matlab -sd dynare -batch "script_name"` from the repo root.
+- **Three expectation regimes**, selected by preprocessor flag: `REGIME=0` backward VAR
+  (**production default**), `REGIME=1` full-MCE, `REGIME=2` HYBRID. Non-default regimes are
+  selected with the environment variable, e.g.
+  `DYN_FLAGS="-DREGIME=1" matlab -sd dynare -batch "check_bk"`.
+- MATLAB/Dynare runs are slow. Use generous timeouts (up to 600000 ms) or run in the
+  background and poll the log.
 
-The model tiers reflect task difficulty, not agent importance: `codebase-scanner` does high-volume,
-low-judgment lookup work (grep for function definitions, list what packages are loaded, quote what a
-docstring says) so it runs on Haiku. `eval-adjustment-cost` requires the deepest domain judgment — assessing
-whether a nonlinear functional form is theoretically sound, correctly identified, and safely
-simulable — so it runs on Opus. The rest sit in between on Sonnet. The orchestrator itself does the
-highest-level synthesis work across all six evaluations, so it's pointed at the strongest available model.
+## Start here: the register
 
-## Running the review
+**`research/open project issues.md`** (note the spaces — quote it in shell) is the single
+living record of what is open, what is waiting on a calendar, what checks to run, and what is
+closed and must not be re-chased. Read it before proposing work. It supersedes the retired
+dated `NEXT_STEPS_<date>.md` rollover; do not create a new dated register.
 
-Start the session with the orchestrator as the default agent:
+Its §3 is the **standing gate battery** to run after any parameter or data change:
 
-```
-claude --agent orchestrator
-```
+1. All three stability gates — `check_bk_var` (REGIME=0), `check_bk` (HYBRID), and
+   `DYN_FLAGS="-DREGIME=1" check_bk` (full-MCE). **Run all three**: the full-MCE report once
+   went 30 days stale across two promotion cycles.
+2. `bash dynare/aux/check_tier3_sync.sh` — four legs (h_pac regen, kappa_c_gn, PV-literal
+   hashes, kappa_w lambda drift). Requires a **clean tree**; it git-mutates and restores.
+3. `research/fix_workflow_2026-07-23/C21_fragility_register_run.m` — fragility register.
+4. `check_gn_residuals` — growth-neutrality identity, and the single source for the RDP's GN
+   tables.
+5. `repin_irf` — regenerates `dynare/CURRENT_IRF_PINS.txt` end to end; follow with
+   `derive_nominal_pins` / `derive_supply_pins`, which independently re-derive and `error()`
+   on divergence.
+6. `irf_uncertainty_bands` — the C18 fan.
 
-Then just say something like: `Review the adjustment cost model in this repo.`
+`dynare/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
+scripts or doc headers — read them from the pin file. Hardcoded baselines have silently
+decoupled from the model at least three times.
 
-The orchestrator will:
-1. Dispatch `codebase-scanner` first to build a factual inventory of the codebase (files, functions,
-   equations, packages, what's documented vs. undocumented).
-2. Dispatch each of the six `eval-*` subagents in turn, passing them the scan results plus any relevant
-   files it points them to.
-3. Merge their output using the shared contract in `.claude/docs/REVIEW_RUBRIC.md`.
-4. Produce a final synthesis: top strengths, top weaknesses (severity-ranked), cross-cutting tensions
-   between the polynomial adjustment cost spec and the industry disaggregation, a verdict, and what
-   evidence would most change that verdict.
+## Hard rules
 
-If you don't have Fable access, edit `.claude/agents/orchestrator.md`'s frontmatter to `model: opus`
-before running.
+- **Never commit, push, branch, or stash unless the user asks.** The human commits. Subagents
+  in particular must leave the tree dirty and report.
+- **Closed items — do not re-litigate** (each has a documented verdict in the register §5):
+  `theta_cost=0`, `lambda_hyst=0`, `kappa_nfa=0`, `beta_s_tot=0.0003`, `lambda_rw_lvl=0.055`,
+  `b_fill_n=0`, `a_to_stamp=1.50`, the imposed +1 PV restriction, the insulated belief VAR,
+  and the hand-rolled m=1 MCE recursion. `alpha_c_r=0` is **load-bearing**.
+- **Pinning doctrine** (ruled 2026-07-25): transmission normalisation constants pin to the
+  belief companion's own sustained/long-run moments. Realised live-simulation moments are
+  diagnostics, never pinning targets.
+- **Coefficient policy:** impose theory targets, estimate speeds and short-run dynamics,
+  calibrate only where unidentified — and disclose when you calibrate.
+- **Never impose a stylised fact against a significant estimate** (lesson, 2026-06-14).
 
-## About the "Fable" model reference
+## Conventions
 
-`claude-fable-5` is the model string for Claude Fable 5, a Mythos-tier model. It's only usable if your
-account/org has access to it — check `claude /model` or your Claude Code settings to confirm before
-relying on it. If unavailable, the orchestrator agent falls back to Opus, which is the next-strongest
-option for the synthesis role.
+- **Two unit classes.** *Percent* (`%/q`: `i_gap`, `pi_*`, `b_i_gap`, `p_*_level`) and
+  *fraction* (log-deviation, `0.01 = 1pp`: `u_gap`, `yhat_nm`, `s_gap`, `b_u_gap`). Any
+  cross-class coupling needs a **visible** `/100` or `*100` bridge in the equation — implicit
+  coefficient rescales are the seam that has caused repeated 100× errors.
+- **Data sourcing:** ABS for all Australian series, FRED only for foreign. Builders read raw
+  files; estimators read through `get_series`.
+- **Evidence discipline:** mark claims `[stated]` (directly supported by code or a run),
+  `[inferred]`, or `[assumed-absent]`. Never present an inference with the confidence of a
+  stated fact. If you cannot find something, say so rather than assuming what "should" be
+  there by FR-BDF/ECB convention.
+- **Staleness is this project's dominant failure mode.** A superseded tool that still runs is
+  a hazard; one that checks itself against the authoritative artefact is not. When you supersede
+  something, either delete it or make it self-asserting.
+- Research deliverables go in `research/<topic>_<date>/`; the paper is
+  `documentation/rdp/` (native LaTeX, built with `documentation/rdp/build.sh`).
 
-## General project conventions
+## Review subagents
 
-- All model code is R. Evaluator subagents should reference R-native tooling (`nleqslv`, `rootSolve`,
-  `bvartools`, `nloptr`, `rstan`/`cmdstanr`, etc.) rather than assuming Dynare/MATLAB/EViews conventions.
-- Evaluator subagents should distinguish `[stated]` (directly supported by the code/docs), `[inferred]`
-  (a reasonable read of what's there), and `[assumed-absent]` (flagged because nothing addresses it) —
-  see `.claude/docs/REVIEW_RUBRIC.md`. Do not let any subagent present an inference with the confidence
-  of a stated fact.
-- If a subagent can't find something it needs (an equation, a data source, an estimation script), it
-  should say so explicitly rather than guessing at what "should" be there based on generic FRBUS/ECB-Base
-  conventions.
+`.claude/agents/` holds a review fleet — `codebase-scanner` (Haiku, mechanical inventory),
+six `eval-*` evaluators (theory consistency, adjustment cost on Opus, industry
+disaggregation, estimation/identification, solution/computation, policy validation), matching
+`impl-*` implementers, `change-reviewer`, and two orchestrators. The shared output contract is
+`.claude/docs/REVIEW_RUBRIC.md`.
+
+Run a full review with `claude --agent orchestrator`, then ask for what you want reviewed.
+For most day-to-day work an orchestrated workflow with tiered models (cheap models for
+mechanical edits, strong models for the maths and adjudication, and an independent verification
+pass at the end) has been the more productive pattern — see the session reports under
+`research/` for worked examples.

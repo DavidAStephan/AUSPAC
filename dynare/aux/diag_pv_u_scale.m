@@ -78,7 +78,8 @@ corr_exact   = (h * Sx * eu') / sqrt( (h*Sx*h') * (eu*Sx*eu') );
 
 fprintf('LAMBDA_EXACT = %.8f\n', lambda_exact);
 fprintf('CORR_EXACT = %.6f\n', corr_exact);
-fprintf('kappa_w * lambda_exact = %.6f  (target 34.32)\n', 351.7*lambda_exact);
+kw_lit_print = read_kw_lit();
+fprintf('kappa_w * lambda_exact = %.6f  (target 34.32)\n', kw_lit_print*lambda_exact);
 
 if strcmp(mode,'--cache')
     write_cache(lambda_exact, corr_exact);
@@ -86,9 +87,20 @@ end
 
 end
 
+% ---- local helper: read the live kappa_w literal out of au_pac.mod (no hard-code here) ----
+function kw = read_kw_lit()
+mod_path = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'au_pac.mod');
+lines = strsplit(fileread(mod_path), '\n');
+hit = lines(~cellfun(@isempty, regexp(lines, '^kappa_w\s*=', 'once')));
+assert(~isempty(hit), 'read_kw_lit: no ''^kappa_w'' line found in %s', mod_path);
+tok = regexp(hit{1}, '=\s*([-0-9.eE+]+)\s*;', 'tokens', 'once');
+assert(~isempty(tok), 'read_kw_lit: could not parse a numeric literal from: %s', hit{1});
+kw = str2double(tok{1});
+end
+
 % ---- local helper: write dynare/aux/kappa_w_lambda_cache.txt ----
 function write_cache(lambda_exact, corr_exact)
-kw_lit = 351.7; kw_tgt = 34.32;
+kw_lit = read_kw_lit(); kw_tgt = 34.32;
 kw_eff = kw_lit * lambda_exact;
 kw_off = (kw_eff - kw_tgt) / kw_tgt;
 
@@ -134,11 +146,19 @@ fprintf(fid, '%% Measured forward-branch (REGIME=1) lambda is 0.078787 -- the ap
 fprintf(fid, '%% AND has the differential''s sign backwards (the forward regime is WEAKER, not stronger). It failed\n');
 fprintf(fid, '%% because it substituted the BELIEF AR(1) rho_u_gap=0.9123 for the model-solved live u_gap process,\n');
 fprintf(fid, '%% and because a univariate AR(1) PV ratio is not the OLS slope. Do not re-derive from it.\n%%\n');
-fprintf(fid, '%% ESTIMATOR GAP (open, informational): lambda_model(REGIME=0)=0.106617 vs lambda_companion=%.8f\n', lambda_exact);
-fprintf(fid, '%% is +8.8%%. Not regime dependence -- it is belief-u vs live-u. It implies the REGIME=0 realised\n');
-fprintf(fid, '%% effective slope is ~37.50, not the nominal 34.32 target. FLAGGED FOR HUMAN ADJUDICATION ONLY.\n');
-fprintf(fid, '%% Leg D deliberately does NOT test this; closing it would require re-pinning kappa_w.\n');
-fprintf(fid, '%% Evidence: research/long_horizon_2026-07-25/A2_kappa_w_regime2_design.md\n');
+fprintf(fid, '%% ADJUDICATED-KEEP (2026-07-25, research/stages012_2026-07-25/Q3_doctrine_ruling.md): AUSPAC pins\n');
+fprintf(fid, '%% transmission normalisation constants to the belief companion''s own sustained/long-run moments\n');
+fprintf(fid, '%% (the agents'' forecasting model), because that is the only pinning space that is deterministic,\n');
+fprintf(fid, '%% shock-mix-free, and regime-invariant; realised live-simulation moments are diagnostics whose\n');
+fprintf(fid, '%% divergence is documented as a consequence, never used as a pinning target.\n%%\n');
+fprintf(fid, '%% Reproduced realised REGIME=0 MATCH6 slope: 37.4973 (+9.26%% vs kappa_w*lambda_companion=34.32,\n');
+fprintf(fid, '%% incl. the +0.431%% frozen legacy MC offset above). LOO shock-set band [33.53, 42.01] CONTAINS\n');
+fprintf(fid, '%% 34.32. Adding the wage curve''s own shock (eps_w) gives 30.34 -- the sign of the discrepancy\n');
+fprintf(fid, '%% FLIPS. A rejected fixed-point re-pin kappa_w* = 315.771717 was computed and is recorded here\n');
+fprintf(fid, '%% precisely so it is NOT re-derived: the companion-space doctrine means it must not be adopted.\n');
+fprintf(fid, '%% lambda_model(REGIME=0)=0.106617 vs lambda_companion=%.8f (+8.8%%) is belief-u vs live-u, not\n', lambda_exact);
+fprintf(fid, '%% regime dependence; kappa_w stays 351.7. Full adjudication of record:\n');
+fprintf(fid, '%% research/stages012_2026-07-25/Q3_doctrine_ruling.md (also see A2_kappa_w_regime2_design.md).\n');
 fprintf(fid, '%% ===============================================================================================\n');
 fclose(fid);
 fprintf('Wrote kappa_w_lambda_cache.txt (lambda_companion=%.8f, offset=%.3f%%)\n', lambda_exact, kw_off*100);

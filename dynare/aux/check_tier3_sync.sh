@@ -226,6 +226,8 @@ echo "  Leg C elapsed: $RUNTIME_PV"
 # (R2 +14.1%, R1 -26.1% vs R0) are DOCUMENTED in kappa_w_lambda_cache.txt and are NOT gated here;
 # re-measuring them costs 3 full au_pac compiles and belongs in diag_pv_u_scale_regime.m, run
 # on demand after any belief regen -- not at commit time.
+# DOCTRINE (adjudicated 2026-07-25, Q3_doctrine_ruling.md): 34.32 is the belief-companion-space calibration
+# basis; the realised REGIME=0 MATCH6 slope ~37.50 is a consequence, not a target -- do not re-pin toward it.
 echo ""
 echo "---- Leg D: kappa_w lambda-drift guard (diag_pv_u_scale exact) ----"
 t0=$(date +%s)

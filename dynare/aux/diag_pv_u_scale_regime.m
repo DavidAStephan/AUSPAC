@@ -15,6 +15,11 @@
 %   DYN_FLAGS="-DREGIME=1" matlab -sd dynare -batch "diag_pv_u_scale_regime"
 % Writes/appends dynare/aux/kappa_w_lambda_regime.txt (one block per regime).
 % NOT part of the commit-time Tier-3 gate -- see Leg D (check_tier3_sync.sh), which guards REGIME=0 only.
+%
+% ADJUDICATED KEEP 2026-07-25 (research/stages012_2026-07-25/Q3_doctrine_ruling.md): the companion-space
+% pin (Leg D) is the calibration basis; the MATCH6 kappa_w*lambda printed below is a shock-mix-CONDITIONAL
+% diagnostic, not a target. Reproduced REGIME=0 MATCH6 slope 37.4973; LOO shock-set band [33.53, 42.01]
+% contains 34.32; adding the wage curve's own shock (eps_w) gives 30.34 (sign of the discrepancy flips).
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 flags = getenv('DYN_FLAGS'); if isempty(flags), flags = '-DREGIME=0'; end
@@ -36,7 +41,8 @@ assert(offd == 0, 'Sigma_e is NOT diagonal (off-diag norm %.3e) -- the MA covari
 H    = 800;      % MA truncation
 TOL  = 1e-3;     % u_gap tail/peak ratio above which a shock is treated as non-decaying
 MATCH6 = {'eps_q','eps_q_m','eps_q_dw','eps_q_us','eps_i','eps_pi'};
-KW   = 351.7;    % au_pac.mod literal -- READ-ONLY here, never re-pinned by this script
+KW   = M_.params(strcmp(M_.param_names,'kappa_w'));   % au_pac.mod literal (read from the compiled model,
+                                                       % READ-ONLY here, never re-pinned by this script)
 TGT  = 34.32;    % invariant: 0.3432 OLS slope x100 (u_gap fraction class)
 
 PU = cell(M_.exo_nbr,1); UU = cell(M_.exo_nbr,1); tail = nan(M_.exo_nbr,1);
@@ -65,7 +71,7 @@ for f = [1 fid]
 fprintf(f,'\n===== diag_pv_u_scale_regime  %s  (%s) =====\n', flags, datestr(now,'yyyy-mm-dd HH:MM:SS'));
 fprintf(f,'compile+solve %.1f s | endo=%d exo=%d nsfwrd=%d | H=%d | Sigma_e diagonal: yes\n', ...
         tcomp, M_.endo_nbr, M_.exo_nbr, M_.nsfwrd, H);
-fprintf(f,'MATCH6          lambda=%.6f  corr=%.4f  kappa_w*lambda=%.4f   (target %.2f)\n', l6, c6, KW*l6, TGT);
+fprintf(f,'MATCH6          lambda=%.6f  corr=%.4f  kappa_w*lambda=%.4f   [belief-space calibration basis -- model lambda NOT expected to hit this; adjudicated KEEP 2026-07-25]\n', l6, c6, KW*l6);
 fprintf(f,'  H-stability   H=200 %.6f | H=400 %.6f | H=800 %.6f\n', l6_200, l6_400, l6);
 fprintf(f,'STATIONARY-ALL  lambda=%.6f  corr=%.4f  kappa_w*lambda=%.4f   [SENSITIVITY]\n', lst, cst, KW*lst);
 fprintf(f,'ALL             lambda=%.6f  corr=%.4f  kappa_w*lambda=%.4f   [DIAGNOSTIC ONLY -- H-divergent]\n', lall, call, KW*lall);

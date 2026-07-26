@@ -25,10 +25,30 @@ FRED layer (now stale/blocked — superseded by this guide for the forecast inpu
 
 ---
 
-## 1. The ten forecast observables (`varobs`)
+## 1. The eleven forecast observables (production map)
 
-These are the only series the forecast needs. Built by `data/prepare_estimation_data.m` into
-`dynare/estimation_data.mat`, then read by the forecast drivers (`dynare/forecast_*.m`, `run_forecast.m`).
+**UPDATED 2026-07-25 (S2, register item 4.7): the observable count moved from ten to eleven.**
+Measured unemployment (`u_meas_rep`) joined the set so that the residual-replay jump-off — and
+therefore the production forecast — is disciplined by ABS unemployment data instead of leaving
+the model's live unemployment state to free-drift. The canonical map now lives in
+`dynare/forecast_obsmap.m` (`forecast_obsmap('production')` returns all eleven rows;
+`forecast_obsmap('legacy10')` reproduces the pre-2026-07-25 ten-row mode for one deprecation
+cycle, same-session A/B use only — see `research/stages012_2026-07-25/S2_design_u_gap_oos.md`
+and `S2_results.md`). Two of the four production/eval scripts have been migrated to it
+(`dynare/forecast_backtest_mh.m`, `dynare/D26_oos_harness.m`); `run_forecast.m` and
+`dynare/forecast_currentvintage.m` (the latter has an unrelated pre-existing splice bug, see the
+design doc §5.2) are NOT yet migrated — they still run the ten-observable mode as of this
+writing and are flagged for the next agent. The eight other legacy diagnostic scripts also keep
+their ten-observable maps this cycle (flag-only, no re-run).
+
+These are the series the (migrated) forecast harnesses need. The original ten are built by
+`data/prepare_estimation_data.m` into `dynare/estimation_data.mat`; the eleventh
+(`u_meas_rep`) is appended **non-destructively** by the companion script
+`data/build_u_meas_rep_observable.m` (the real `prepare_estimation_data.m` cannot currently be
+re-run from raw inputs without rolling the on-disk 132-obs/2026Q1 panel back to a stale
+127-obs/2024Q4 vintage — `dataset.csv` is gone; see that script's header for the full
+non-destructive-append contract and its hard bit-identity assert on the original ten fields).
+Both files are then read by the forecast drivers (`dynare/forecast_*.m`, `run_forecast.m`).
 
 | # | Model var | File · column | What it is (units) | Transform in `prepare_estimation_data.m` | Authoritative source (verified 2026-06-28) |
 |---|---|---|---|---|---|
@@ -42,10 +62,16 @@ These are the only series the forecast needs. Built by `data/prepare_estimation_
 | 8 | `dln_ib` | `extended_dataset.csv` · `au_gfcf_nondwelling` | Real non-dwelling GFCF (level, chain vol, SA) | `dln_ib = 100·Δlog(au_gfcf_nondwelling)` | ABS **5206** private business investment (total private GFCF ex-dwellings) — *not* the legacy FRED `NAEXKP04 × 0.70` synthetic split. |
 | 9 | `i_10y` | `extended_dataset.csv` · `au_i10` | AU 10-year govt bond yield | `i_10y = au_i10 / 4` (annual → quarterly) | RBA **F2.1** Australian Government 10-year bond yield (monthly → quarterly avg). `au_i10` = annual %. |
 | 10 | `dy_bar_gap` | `trend_series.mat` · `dlog_ybar` | Trend GDP-growth gap (%) — **constructed**, demeaned | `100·dlog_ybar − mean` | HP/Kalman trend of real GDP via `compute_trend_objects.m`. |
+| 11 | `u_meas_rep` | `estimation_data.mat` · `u_meas_rep` (built by `build_u_meas_rep_observable.m`) | AU measured-unemployment gap (pp) — **constructed** (data minus a slow filter) | `u_meas_rep = u_rate − NAIRU_bar`, `NAIRU_bar` = full-history two-sided HP(λ=100,000) trend | ABS **6202** SA unemployment rate `A84423050A` (already in `data/model_data_quarterly.csv` through 2026Q1) via `get_series('A84423050A')` (doctrine-compliant ABS read). Controlling shock: `eps_n_nm`. |
 
-**Three of the ten are CONSTRUCTED, not raw downloads** (`yhat_au`, `yhat_us`, `dy_bar_gap`): they are
-filter outputs (output gaps, trend growth). Updating them means re-running the filter on the extended GDP
-series, not pasting a downloaded value.
+**Four of the eleven are CONSTRUCTED, not raw downloads** (`yhat_au`, `yhat_us`, `dy_bar_gap`,
+`u_meas_rep`): they are filter outputs (output gaps, trend growth, NAIRU-gap). Updating them
+means re-running the filter on the extended GDP/unemployment series, not pasting a downloaded
+value. `u_meas_rep` additionally saves its trend object to `dynare/nairu_bar.mat` for downstream
+forecast scripts. Its controlling shock `eps_n_nm` implies a within-sample innovation standard
+deviation roughly 19× the model's declared shocks-block standard error for that shock (see
+`S2_results.md`) — a structural finding about the employment block's ability to reconcile ABS
+unemployment with the other ten observables, not a bug in the builder.
 
 ---
 
