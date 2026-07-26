@@ -472,6 +472,39 @@ rather than double-counting it through a direct loading. The estimation provenan
 channel; the $0.0003$ is the conditioning that holds the total ratified appreciation under the
 estimated CPI legs.
 
+\paragraph{A 2026-07-26 wiring correction (MCE/Hybrid branch).} Equation~\eqref{eq:s_gap} as
+printed above is the production-VAR form. The implementation in \texttt{dynare/au\_pac.mod}
+branches on how $pv^{uip}$ is formed, and the forward-expectations branch
+(\texttt{PVMODE\_iuip==1}, used by full MCE and Hybrid) differs from it in two places. One of
+those differences is deliberate and remains in force: the branch carries \emph{no}
+$\rho_s\,\gap{s}_{t-1}$ persistence term, because dropping the resulting
+$1/(1-\rho_s) \approx 4.4$ inertia amplification is what keeps the full-MCE
+Blanchard--Kahn eigenvalue inside its admissible band. That term is load-bearing and is not to be
+restored. The second difference was not deliberate: until 2026-07-26 the branch also omitted the
+commodity-currency term $-\beta_{s,tot}\,\widetilde{pcom}_t$, so the forward regimes carried
+\emph{no} direct commodity--FX loading at all. This was a wiring defect, not a re-specification
+of $\beta_{s,tot}$ itself, whose calibrated value of $0.0003$ is unchanged and is not being
+revisited here (Section~\ref{sec:trade_dynamics} and the note above). The practical consequence
+was a wrong-signed impact response: a commodity boom made the AUD \emph{depreciate} on impact in
+the forward regimes, correcting to the expected appreciation only from Q3 onward, whereas the
+production VAR appreciated from Q1. Restoring the commodity term --- and only that term --- to
+the \texttt{PVMODE\_iuip==1} branch cures this: the Q1 appreciation elasticity of $\gap{s}$ to a
+10~per~cent commodity-price boom moves from $-0.0145$ to $+0.0184$ (full MCE) and from $-0.0134$
+to $+0.0195$ (Hybrid), converging on the production-VAR value of $+0.0188$ to within
+$\pm0.0006$ --- the impact agreement expected of a single shared coefficient that had simply been
+left out of one branch. Because the forward branch still carries no $\rho_s$ accumulation, the
+same coefficient delivers a smaller \emph{cumulative} response there than in the production VAR,
+by design rather than by miscalibration. All eight stability and identity gates (\texttt{check\_bk\_var},
+\texttt{check\_bk} under both Hybrid and full-MCE, \texttt{check\_gn\_residuals}, the pin
+self-asserts, and the fragility and uncertainty-band batteries) pass unchanged after the fix, and
+every production-VAR IRF number in \texttt{CURRENT\_IRF\_PINS.txt} --- including all commodity
+numbers quoted in this section and in Section~\ref{sec:properties:other_shocks} --- is
+bit-for-bit unaffected, because the fix touches only the \texttt{PVMODE\_iuip==1} branch. No
+full-MCE or Hybrid commodity-shock response was pinned in \texttt{CURRENT\_IRF\_PINS.txt} before
+or after this correction, so no previously published number in this document was wrong; the
+defect was latent rather than visibly misreported. Full derivation, gate logs, and the complete
+before/after IRF comparison are in \texttt{research/m6\_2026-07-26/M6\_diagnosis.md}.
+
 \subsubsection{The permanent Dutch-disease RER trend}
 \label{sec:s_bar}
 

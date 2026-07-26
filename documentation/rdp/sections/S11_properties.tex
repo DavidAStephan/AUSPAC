@@ -548,7 +548,15 @@ Two limitations bear on the peer comparison and are disclosed here.  The commodi
 currency loading ($\beta_{s,tot} = 0.0003$) is held at a calibrated value to avoid
 double-counting the UIP-channel appreciation, rather than at its significant data point
 ($+0.0624$, $t = 3.10$, $N = 175$); the deliberate de-double-counting choice means the
-live commodity-currency effect is smaller than the reduced form.  And the deflator
+live commodity-currency effect is smaller than the reduced form.  (Until a 2026-07-26
+wiring correction, this loading was present only in the production-VAR branch and
+absent from the full-MCE/Hybrid branch, producing a wrong-signed forward-regime
+commodity response at short horizons; the separate absence of the $\gap{s}$
+persistence term from that branch is deliberate and remains in force; see
+Section~\ref{sec:trade}'s commodity-currency-leg discussion for the fix and the
+before/after Q1 elasticities.  Neither forward regime's commodity-shock IRF has ever
+carried a pin in \texttt{CURRENT\_IRF\_PINS.txt}, so this section's peer-comparison
+numbers, which are all production-VAR, are unaffected.)  And the deflator
 long-run cointegrating weights are imposed at FR-BDF values where the Australian
 Engle--Granger ADF statistics are borderline (Dickey-Fuller statistics $-1.54$ to
 $-2.77$ against the conventional $-3.4$ threshold), because the 55-year foreign-price
