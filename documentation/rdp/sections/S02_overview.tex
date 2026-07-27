@@ -283,8 +283,11 @@ the BK verification outputs by regime.
 \subsection{Dimensions and Stability}
 \label{sec:overview:dims}
 
-The compiled model has \textbf{405 endogenous variables}, \textbf{92 exogenous shocks}, and
-\textbf{657 parameters}.  A substantial minority of the declared parameters are
+The compiled model has \textbf{405 endogenous variables}, \textbf{93 exogenous shocks}, and
+\textbf{657 parameters}.  The ninety-third shock, $\varepsilon^{u}_{meas}$, is the residual of the
+report-only measured-unemployment \emph{measurement} equation \eqref{eq:umeasrep}; it enters no
+structural equation, loads on no state, and therefore leaves the transition matrix, the
+eigenvalues and every impulse response of the other ninety-two shocks numerically unchanged.  A substantial minority of the declared parameters are
 declared-but-unused---frozen belief-vector vintages, single-sector legacy objects, and retired
 COVID dummies---retained for diagnostic-script and belief-auxiliary consistency and inert at
 runtime.

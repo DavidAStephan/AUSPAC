@@ -15,7 +15,8 @@
 % S2_design_u_gap_oos.md + S2_design_verification.md required corrections). Unemployment moves
 % from a free-drifting latent state (u_gap, benchmarked against its OWN model-replay path --
 % "structurally INVALID for forecast skill", per the 2026-07-23 adversarial review below) to a
-% controlled, externally-benchmarked observable (u_meas_rep <- eps_n_nm, ABS 6202 data). The
+% controlled, externally-benchmarked observable (u_meas_rep <- eps_u_meas as of 2026-07-28,
+% was eps_n_nm; ABS 6202 data). The
 % INVALID markers and the "do not cite" warning for u are RETIRED -- var 3 is now a valid
 % external-skill column, reported honestly whichever way it lands (see the RMSE table).
 % The FRED extended_dataset.csv read (au_urate, stale 2024Q4, policy-noncompliant for AU data)
@@ -77,7 +78,7 @@ oi = cellfun(@(v) row_fn(v), map(:,1));
 ci = cellfun(@(s) col_fn(s), map(:,2));
 B  = R(oi, ci);
 fprintf('cond(B) = %.3e (11-obs production map)\n', cond(B));
-assert(abs(R(rUm, col_fn('eps_n_nm'))) > 1e-6, 'u_meas_rep<-eps_n_nm loading vanished');
+assert(abs(R(rUm, col_fn('eps_u_meas')) - 1) < 1e-12, 'R(u_meas_rep,eps_u_meas) must be exactly 1 (2026-07-28 measurement-shock fix)');
 assert(rcond(B) > 1e-7, 'observable/shock map near-singular');
 
 %% ---- 3. LOAD DATA ----
@@ -294,7 +295,9 @@ p('(1) yhat_au:    output gap (pp) -- EXTERNAL; in estimation_data.mat; IS curve
 p('(2) pi_au:      CPI inflation (pp q/q) -- EXTERNAL; in estimation_data.mat');
 p('(3) u_meas_rep: unemployment gap (pp) -- EXTERNAL since 2026-07-25 (S2 migration). Model,');
 p('    RW and AR(1) are ALL now built against the ABS 6202 A84423050A -derived data row; the');
-p('    controlling shock is eps_n_nm (contemporaneous loading -64.4, zero impact on the other');
+p('    controlling shock is eps_u_meas (2026-07-28 measurement-shock fix; was eps_n_nm at');
+p('    contemporaneous loading -64.4). eps_u_meas loads EXACTLY 1 on u_meas_rep and 0 on every');
+p('    other endogenous variable -- u_meas_rep is a pure leaf -- so it has zero impact on the other'); %#ok<*NASGU>
 p('    ten observables). This RETIRES the pre-2026-07-25 u_gap column, which benchmarked the');
 p('    model against its own free-drifting state (see WARNING retained below for audit trail).');
 p('(4) dln_Q:      GDP growth (avg %% q/q over h) -- INTERNAL consistency check only.');
@@ -325,9 +328,12 @@ p('NOTE: dln_Q is an internal consistency metric (actual=replay path); m/RW and 
 p('as internal-consistency ratios only, not external forecast skill.');
 p('');
 p('===== u_meas_rep SENSITIVITY: rho_af=0 (add-factor transient removed) =====');
-p('Isolates pure model dynamics from the rho_af^h*uT add-factor decay (design verifier finding:');
-p('the 11-obs replay implies an eps_n_nm shock ~19x its declared stderr, so the rho_af=0.5');
-p('column above is dominated by that transient at short horizons -- see S2_results.md).');
+p('Isolates pure model dynamics from the rho_af^h*uT add-factor decay. 2026-07-28 MEASUREMENT-');
+p('SHOCK FIX: the controlling shock is eps_u_meas (a leaf), so the replay no longer drives');
+p('eps_n_nm to ~19x its declared stderr (it is now exactly 0). SIGN REVERSAL vs the pre-fix');
+p('reading: with the dedicated measurement residual the persistent add-factor is CARRYING the');
+p('unemployment forecast, so every rho_af=0 cell below is much WORSE than the production');
+p('rho_af=0.90 table above -- read the production table, not this arm, for skill.');
 p('h | N | RMSE_model | m/RW  | m/AR1');
 p('--|---|------------|-------|------');
 for h = Hset

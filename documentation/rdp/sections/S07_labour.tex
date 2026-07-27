@@ -206,6 +206,34 @@ weak and COVID-dominated in sample. Because the NAIRU lives in $\ln N^{\star}$, 
 $\tilde{u}$ in equation~\eqref{eq:u_gap_identity} is already unemployment \emph{relative
 to the NAIRU} --- there is no separate NAIRU subtraction in the wage equation.
 
+\paragraph{The report-only measurement mapping.}
+Equation~\eqref{eq:u_gap_identity} is the model's \emph{structural} unemployment gap.  For
+reporting and for out-of-sample benchmarking against the published ABS series the model also
+carries a separate, report-only \emph{measurement} equation, which restates the same
+accounting in percentage points and at a unit participation loading,
+
+\begin{equation}
+u^{meas}_{t} = 100\left(-\ln n^{level}_{t} + lfp^{gap}_{t}\right)
+  + \varepsilon^{u}_{meas,t}.
+\label{eq:umeasrep}
+\end{equation}
+
+The variable $u^{meas}$ appears on no right-hand side anywhere in the model, at any lead or
+lag, and is not a \texttt{varobs}: the corresponding column of the transition matrix is
+identically zero, so it is a pure leaf.  Its residual $\varepsilon^{u}_{meas}$ (declared
+standard deviation $0.6569$~pp, the innovation standard deviation of the replay residual at
+the production add-factor decay $\rho_{af}=0.90$) therefore loads on $u^{meas}$ with
+coefficient exactly one and on nothing else, and adding it leaves the transition matrix,
+every eigenvalue and every other impulse response numerically unchanged.  It exists so that
+the residual-replay forecasting device has a dedicated instrument for measured unemployment;
+before it was introduced the only available instrument was the non-mining employment
+residual $\varepsilon^{n,nm}$, which the replay drove to $19.1$ times its declared standard
+deviation and which injected spurious employment shocks into every state.  The residual it
+absorbs is model \emph{misfit}, not survey error: a local-level identification on ABS 6202
+returns a positive first autocovariance of the differenced series at both the full
+($+0.054$, 193 quarters) and the recent ($+0.031$, 80 quarters) windows, so no i.i.d.\
+quarterly-frequency survey noise is identifiable in the published series.
+
 \paragraph{Short-run equation.}
 The non-mining market employment clone carries the model's only employment PAC, in the
 wp1044 form \citep{dubois2026frbdf}:
@@ -642,7 +670,7 @@ structure faithfully through equations~\eqref{eq:vstar}--\eqref{eq:vgap} and add
 Cobb--Douglas matching layer in equation~\eqref{eq:matching} that PEER-A leaves implicit.
 The block introduces the variables $v^{gap}$, $\theta^{gap}$, $f^{gap}$, $q^{gap}$,
 $\hat{u}^{bev}$, $u^{bev}_{meas}$, and $vstar^{gap}$, plus the shock $\varepsilon^{v}$
-and the parameters in Table~\ref{tab:beveridge}; none disturbs the 405/92/657 core
+and the parameters in Table~\ref{tab:beveridge}; none disturbs the 405/93/657 core
 dimensions because the block is recursive.
 
 \subsection{Reference-Model Placement and Limitations}

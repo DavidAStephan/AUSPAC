@@ -15,9 +15,9 @@ Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
 T=-(J0\Jm1); R=-(J0\Jexo);
 row=@(v) find(strcmp(M_.endo_names,v),1); col=@(s) find(strcmp(M_.exo_names,s),1);
 
-map11=forecast_obsmap('production');  % 11 rows: legacy 10 + u_meas_rep<-eps_n_nm
+map11=forecast_obsmap('production');  % 11 rows: legacy 10 + u_meas_rep<-eps_u_meas (2026-07-28)
 no11=size(map11,1); oi11=cellfun(@(v)row(v),map11(:,1)); ci11=cellfun(@(s)col(s),map11(:,2)); B11=R(oi11,ci11);
-assert(abs(R(row('u_meas_rep'),col('eps_n_nm')))>1e-6, 'u_meas_rep<-eps_n_nm loading vanished (direct check)');
+assert(abs(R(row('u_meas_rep'),col('eps_u_meas'))-1)<1e-12, 'R(u_meas_rep,eps_u_meas) must be exactly 1 (2026-07-28 measurement-shock fix)');
 assert(rcond(B11)>1e-7, 'production observable/shock map near-singular');
 
 D=load('estimation_data.mat'); Tn=numel(D.yhat_au); D2=zeros(no11,Tn);

@@ -1987,6 +1987,10 @@ varexo
 @#if BEVERIDGE >= 1
 	eps_v          // vacancy-posting (labour-demand) innovation -- Beveridge block only
 @#endif
+	// MEASUREMENT-EQUATION residual on the report-only measured-unemployment mapping (2026-07-28).
+	// Declared LAST so every pre-existing exo index is unchanged in every BEVERIDGE build.
+	// PERCENT/pp class: it enters u_meas_rep AFTER the 100* bridge (see the u_meas_rep equation).
+	eps_u_meas
 ;
 
 // === INSULATED BELIEF VAR (REGIME=0 only) ====================
@@ -2953,7 +2957,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='u_meas_rep']
 	// report-only: participation-adjusted measured unemployment-rate gap (pp). Discouraged-worker withdrawal
 	// (lfp_gap<0 in a downturn) lowers measured u below the heads-only -100*ln_n_level.
-	u_meas_rep = 100 * (-ln_n_level + lfp_gap);
+	// MEASUREMENT SHOCK (2026-07-28): eps_u_meas is the residual of this MEASUREMENT equation against the
+	// ABS 6202 observable. It sits OUTSIDE the 100* bracket, so it is PERCENT/pp class (1.0 = 1 pp of
+	// measured unemployment), matching u_meas_rep itself; a shock placed INSIDE the bracket would be
+	// fraction class and silently 100x. u_meas_rep is a pure leaf -- no state, no equation, no lead and no
+	// PAC/belief object reads it (verified: max|T(:,u_meas_rep)| = 0) -- so this shock is SPECTRUM-NEUTRAL:
+	// it adds a column to R and leaves T, every eigenvalue and every other variable's IRF untouched.
+	// PURPOSE: it gives residual-replay forecasting a dedicated instrument for measured unemployment, so
+	// eps_n_nm no longer has to be driven to 19-39 s.d. to hit ABS 6202 (research/session_2026-07-28/
+	// A_measurement_shock.md). NB the residual it absorbs is MISFIT, not survey noise -- the ABS series
+	// shows no identifiable quarterly-frequency measurement error (gamma1(diff) > 0).
+	u_meas_rep = 100 * (-ln_n_level + lfp_gap) + eps_u_meas;
 
 @#if BEVERIDGE >= 1
 	// ================= VACANCY / BEVERIDGE BLOCK =================
@@ -4491,6 +4505,21 @@ shocks;
     var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent)
     var eps_ib_nm;      stderr 0.027211;  // business-inv L2 residual -> fraction
     var eps_n_nm;       stderr 0.004852;  // employment L2 residual -> fraction
+    var eps_u_meas;     stderr 0.6569;    // measured-u MEASUREMENT-equation residual (pp/percent class).
+                                          // BASIS: innovation s.d. of the replay residual of the u_meas_rep
+                                          // equation against the ABS-6202-derived observable, estimated AT
+                                          // rho_af=0.90 -- the SAME estimator forecast_shock_scale.m mode
+                                          // 'replay_af' applies to every controlled shock. Level s.d. is
+                                          // 4.8063 pp but the residual has AR(1)=0.9992, so its level s.d. is a
+                                          // window-length artefact, not a scale (forecast_shock_scale.m note).
+                                          // [C3 2026-07-28: these two figures previously read 4.95 / 0.9993,
+                                          // which matched no run; corrected to the measured values in
+                                          // A_measurement_shock.md Sec.3. The .mod comment is the durable
+                                          // artefact and must carry the measured number.]
+                                          // NOT ABS survey error: the local-level estimator on ABS 6202
+                                          // returns sigma_meas=0 (gamma1(diff)=+0.054>0, 193q) -- there is no
+                                          // identifiable quarterly-frequency survey noise. See
+                                          // research/session_2026-07-28/A_measurement_shock.md Sec.4.
     var eps_ih;         stderr 0.013938;  // housing-inv L2 residual -> fraction
     var eps_10y;        stderr 0.0656;    // term-structure OLS residual (percent)
     var eps_tp;         stderr 0.05;      // (percent, calibrated)
@@ -4611,6 +4640,12 @@ shock_groups(name=ops);
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
     'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
     'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
+    // MEASUREMENT (2026-07-28): residuals of REPORT-ONLY measurement equations. Kept OUT of every
+    // structural group on purpose -- eps_u_meas moves no state (u_meas_rep is a leaf), so its
+    // contribution to any decomposed variable is identically zero except for u_meas_rep itself.
+    // Putting it in 'Private demand' (where eps_n_nm's measurement duty used to send it) would
+    // attribute measured-unemployment surprises to private demand, which is the defect this fixes.
+    'Measurement'      = eps_u_meas;
 end;
 stoch_simul(order=1, irf=0, nograph, noprint, periods=0);
 calib_smoother(datafile='estimation_data_scaled.mat', first_obs=1, diffuse_filter) yhat_au pi_au i_au pi_w s_gap ln_Q dln_c dln_ib;

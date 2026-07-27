@@ -7,7 +7,10 @@ Ex-COVID split drops jump-offs 2020Q1-2021Q4 (targets may still fall in COVID qu
 
 S2 MIGRATION (register 4.7, 2026-07-25): 11 observables (was 10). u_meas_rep = ABS 6202
 A84423050A SA u-rate minus a full-history two-sided HP(lambda=1e5) NAIRU trend (pp gap),
-controlled by eps_n_nm (R(u_meas_rep,eps_n_nm)=-64.4; rcond(B11)=4.473e-03). This is the FIRST
+controlled by the dedicated MEASUREMENT residual eps_u_meas (2026-07-28 fix: was eps_n_nm,
+the non-mining employment ECM residual, which the replay drove to 19.1x its declared s.d.).
+R(u_meas_rep,eps_u_meas)=1 exactly and max|R(other rows,eps_u_meas)|=1.491e-34, so u_meas_rep is a
+pure leaf and the instrument is clean. rcond(B11)=4.631e-02. This is the FIRST
 externally-benchmarked unemployment column: RW/AR(1) below are functions of the ABS-derived
 u_meas_rep data series only (no model YP/UV/T/R enters the benchmark path). Panel is the
 on-disk 132-obs/1993Q2-2026Q1 estimation_data.mat; this file is NOT bit-identical to the
@@ -16,105 +19,114 @@ research/stages012_2026-07-25/S2_results.md for the old-vs-new reconciliation.
 
 variable    | h | N  | RMSE model | m/RW  | m/AR1 | sample
 ------------|---|----|------------|-------|-------|----------
-pi_au       | 1 | 36 |  0.6599    |  0.84 |  0.99 | full
-pi_au       | 1 | 28 |  0.4061    |  1.15 |  0.97 | ex-COVID
-pi_au       | 2 | 36 |  0.7422    |  0.92 |  1.08 | full
-pi_au       | 2 | 28 |  0.7790    |  1.25 |  1.20 | ex-COVID
-pi_au       | 4 | 36 |  0.8495    |  1.00 |  1.21 | full
-pi_au       | 4 | 28 |  0.9018    |  1.30 |  1.48 | ex-COVID
-pi_au       | 8 | 36 |  0.8950    |  0.91 |  1.28 | full
-pi_au       | 8 | 28 |  0.7157    |  0.95 |  1.20 | ex-COVID
+pi_au       | 1 | 36 |  0.6620    |  0.84 |  1.00 | full
+pi_au       | 1 | 28 |  0.4130    |  1.17 |  0.99 | ex-COVID
+pi_au       | 2 | 36 |  0.7519    |  0.93 |  1.09 | full
+pi_au       | 2 | 28 |  0.8006    |  1.28 |  1.24 | ex-COVID
+pi_au       | 4 | 36 |  0.8875    |  1.04 |  1.27 | full
+pi_au       | 4 | 28 |  0.9643    |  1.39 |  1.58 | ex-COVID
+pi_au       | 8 | 36 |  0.8910    |  0.90 |  1.27 | full
+pi_au       | 8 | 28 |  0.7332    |  0.97 |  1.23 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-yhat_au     | 1 | 36 |  2.0260    |  1.27 |  1.43 | full
-yhat_au     | 1 | 28 |  0.4748    |  1.42 |  1.13 | ex-COVID
-yhat_au     | 2 | 36 |  3.1223    |  1.47 |  1.84 | full
-yhat_au     | 2 | 28 |  1.6134    |  1.00 |  1.03 | ex-COVID
-yhat_au     | 4 | 36 |  3.8650    |  1.67 |  2.26 | full
-yhat_au     | 4 | 28 |  1.9413    |  0.97 |  1.07 | ex-COVID
-yhat_au     | 8 | 36 |  4.1359    |  1.50 |  2.42 | full
-yhat_au     | 8 | 28 |  2.8713    |  1.28 |  1.59 | ex-COVID
+yhat_au     | 1 | 36 |  2.0255    |  1.27 |  1.43 | full
+yhat_au     | 1 | 28 |  0.4730    |  1.42 |  1.12 | ex-COVID
+yhat_au     | 2 | 36 |  3.1241    |  1.47 |  1.84 | full
+yhat_au     | 2 | 28 |  1.6234    |  1.01 |  1.04 | ex-COVID
+yhat_au     | 4 | 36 |  3.8717    |  1.67 |  2.27 | full
+yhat_au     | 4 | 28 |  2.0137    |  1.01 |  1.11 | ex-COVID
+yhat_au     | 8 | 36 |  4.1175    |  1.49 |  2.41 | full
+yhat_au     | 8 | 28 |  3.0876    |  1.38 |  1.71 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-i_au        | 1 | 36 |  0.0930    |  1.07 |  1.06 | full
-i_au        | 1 | 28 |  0.0667    |  0.69 |  0.68 | ex-COVID
-i_au        | 2 | 36 |  0.2052    |  1.28 |  1.25 | full
-i_au        | 2 | 28 |  0.1513    |  0.84 |  0.82 | ex-COVID
-i_au        | 4 | 36 |  0.7032    |  2.48 |  2.38 | full
-i_au        | 4 | 28 |  0.5868    |  2.08 |  2.02 | ex-COVID
-i_au        | 8 | 36 |  1.9923    |  4.28 |  3.97 | full
-i_au        | 8 | 28 |  1.8200    |  5.08 |  4.88 | ex-COVID
+i_au        | 1 | 36 |  0.1198    |  1.38 |  1.37 | full
+i_au        | 1 | 28 |  0.1009    |  1.05 |  1.03 | ex-COVID
+i_au        | 2 | 36 |  0.3115    |  1.94 |  1.90 | full
+i_au        | 2 | 28 |  0.2774    |  1.54 |  1.51 | ex-COVID
+i_au        | 4 | 36 |  0.8843    |  3.11 |  3.00 | full
+i_au        | 4 | 28 |  0.8231    |  2.91 |  2.83 | ex-COVID
+i_au        | 8 | 36 |  2.0680    |  4.44 |  4.12 | full
+i_au        | 8 | 28 |  1.9945    |  5.57 |  5.34 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-dln_c       | 1 | 36 |  3.9468    |  0.84 |  0.86 | full
-dln_c       | 1 | 28 |  0.5616    |  1.21 |  0.90 | ex-COVID
-dln_c       | 2 | 36 |  3.5980    |  0.77 |  0.81 | full
-dln_c       | 2 | 28 |  2.8072    |  1.04 |  1.00 | ex-COVID
-dln_c       | 4 | 36 |  3.2263    |  0.72 |  0.77 | full
-dln_c       | 4 | 28 |  3.1314    |  0.99 |  1.00 | ex-COVID
-dln_c       | 8 | 36 |  3.1753    |  0.71 |  0.68 | full
-dln_c       | 8 | 28 |  3.4221    |  0.97 |  0.99 | ex-COVID
+dln_c       | 1 | 36 |  3.9575    |  0.85 |  0.86 | full
+dln_c       | 1 | 28 |  0.6376    |  1.38 |  1.02 | ex-COVID
+dln_c       | 2 | 36 |  3.6267    |  0.77 |  0.82 | full
+dln_c       | 2 | 28 |  2.8575    |  1.06 |  1.02 | ex-COVID
+dln_c       | 4 | 36 |  3.2619    |  0.73 |  0.77 | full
+dln_c       | 4 | 28 |  3.1873    |  1.01 |  1.01 | ex-COVID
+dln_c       | 8 | 36 |  3.1927    |  0.71 |  0.68 | full
+dln_c       | 8 | 28 |  3.4460    |  0.98 |  0.99 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
-u_meas_rep  | 1 | 36 |  0.7818    |  2.00 |  2.05 | full
-u_meas_rep  | 1 | 28 |  0.5996    |  4.14 |  4.29 | ex-COVID
-u_meas_rep  | 2 | 36 |  1.7719    |  2.82 |  2.96 | full
-u_meas_rep  | 2 | 28 |  1.5488    |  3.88 |  3.87 | ex-COVID
-u_meas_rep  | 4 | 36 |  3.0348    |  3.26 |  3.63 | full
-u_meas_rep  | 4 | 28 |  2.7602    |  4.18 |  4.15 | ex-COVID
-u_meas_rep  | 8 | 36 |  1.8437    |  1.51 |  1.87 | full
-u_meas_rep  | 8 | 28 |  1.9351    |  2.43 |  2.56 | ex-COVID
+u_meas_rep  | 1 | 36 |  0.7108    |  1.82 |  1.86 | full
+u_meas_rep  | 1 | 28 |  0.5264    |  3.63 |  3.77 | ex-COVID
+u_meas_rep  | 2 | 36 |  1.3182    |  2.10 |  2.20 | full
+u_meas_rep  | 2 | 28 |  1.1631    |  2.91 |  2.91 | ex-COVID
+u_meas_rep  | 4 | 36 |  2.0927    |  2.25 |  2.50 | full
+u_meas_rep  | 4 | 28 |  1.8109    |  2.74 |  2.73 | ex-COVID
+u_meas_rep  | 8 | 36 |  1.3370    |  1.10 |  1.35 | full
+u_meas_rep  | 8 | 28 |  1.0644    |  1.34 |  1.41 | ex-COVID
 ------------|---|----|------------|-------|-------|----------
 
 RMSE units: pi_au % q/q; yhat_au pp (x100); i_au annualised pp (x4); dln_c % q/q (x100); u_meas_rep pp.
-SUMMARY (full sample, all 5 vars incl. u_meas_rep): model beats RW in 8/20 cells, AR(1) in 5/20 cells.
-SUMMARY (full sample, legacy 4 vars only, production/11-obs panel): model beats RW 8/16, AR(1) 5/16.
+SUMMARY (full sample, all 5 vars incl. u_meas_rep): model beats RW in 7/20 cells, AR(1) in 5/20 cells.
+SUMMARY (full sample, legacy 4 vars only, production/11-obs panel): model beats RW 7/16, AR(1) 5/16.
 SUMMARY (u_meas_rep only, full sample, rho_af=0.9): model beats RW 0/4, AR(1) 0/4.
 GDP growth is not among the observables (harness is gap/observable-space); dln_c (consumption
 growth) is the observable-space real-activity growth measure reported instead.
 
 ===== u_meas_rep SENSITIVITY 1: rho_af=0 (add-factor transient removed) =====
-The 11-obs replay implies sd(eps_n_nm)=0.0926 vs declared stderr 0.004852 (19.1x); the u_meas_rep
-is largely the rho_af^h*uT add-factor transient decaying, not forecast difficulty (design
-verifier finding, S2_design_verification.md S2.2). rho_af=0 isolates pure model dynamics:
+2026-07-28 MEASUREMENT-SHOCK FIX: u_meas_rep is controlled by eps_u_meas, not eps_n_nm.
+  replay sd(eps_n_nm)   = 0.000000  (declared 0.004852, 0.0x)   [19.1x before the fix]
+  replay sd(eps_u_meas) = 4.806252 pp (declared 0.656900, 7.3x)
+The rho_af=0 arm switches the persistent add-factor OFF, isolating pure model dynamics. NOTE
+THE SIGN REVERSAL vs the pre-2026-07-28 device: under the old eps_n_nm control the h=8 arm
+LOOKED better with rho_af=0 (the transient was inflating error), whereas with the dedicated
+measurement residual the transient is CARRYING the unemployment forecast -- every rho_af=0
+cell below is now much WORSE than the production rho_af=0.90 cells in the main table. Read
+the production table, not this arm, for skill:
 h | N  | RMSE model | m/RW  | m/AR1
 --|----|------------|-------|------
-1 | 36 |  4.5915    | 11.73 | 12.01
-2 | 36 |  6.9263    | 11.01 | 11.58
-4 | 36 |  4.1177    |  4.42 |  4.92
-8 | 36 |  1.9433    |  1.59 |  1.97
+1 | 36 |  4.3172    | 11.03 | 11.30
+2 | 36 |  3.9874    |  6.34 |  6.67
+4 | 36 |  1.4880    |  1.60 |  1.78
+8 | 36 |  2.6689    |  2.19 |  2.70
 
 ===== u_meas_rep SENSITIVITY 2: constant NAIRU = 4.5 pp (design S2.1 alternative) =====
 Same replay mechanics, observable = ABS u-rate minus the constant 4.5pp instead of the slow
 HP(1e5) trend; shows the trend choice does not drive the verdict.
 h | N  | RMSE model | m/RW  | m/AR1
 --|----|------------|-------|------
-1 | 36 |  0.8275    |  2.10 |  2.12
-2 | 36 |  1.8883    |  2.97 |  3.04
-4 | 36 |  3.2364    |  3.40 |  3.59
-8 | 36 |  2.0304    |  1.60 |  1.78
+1 | 36 |  0.7261    |  1.84 |  1.86
+2 | 36 |  1.3456    |  2.11 |  2.17
+4 | 36 |  2.1291    |  2.24 |  2.36
+8 | 36 |  1.3834    |  1.09 |  1.21
 
 ===== COMPARABILITY: legacy10 vs production(11-obs) on the 4 legacy variables =====
 Same-session A/B on the CURRENT (132-obs/2026Q1) panel (verifier correction 1 withdrew the
 original bit-identity acceptance A2 -- the committed pre-S2 file was built on a different,
 127-obs/2024Q4 panel for unrelated vintage reasons and is not reproducible from disk right
-now). The 11th shock (eps_n_nm) is contemporaneously orthogonal to the ten (impact
-attribution is untouched) but re-attributes every uncontrolled state from t=2 onward through
-T(oi,:)*y_{t-1} feedback -- so every legacy cell moves even though nothing about those four
-equations changed.
+now). 2026-07-28 MEASUREMENT-SHOCK FIX: the 11th shock is now eps_u_meas, which loads ONLY
+on the leaf u_meas_rep, so B11 is block lower-triangular and the first ten rows solve
+independently of the eleventh -- the production STATE path is the legacy10 state path and
+every legacy cell below reads +0.0%. Under the previous 11th shock (eps_n_nm, the non-mining
+employment ECM residual) the loading was NOT confined to u_meas_rep: it re-attributed every
+uncontrolled state from t=2 onward through T(oi,:)*y_{t-1} feedback, so every legacy cell
+moved even though nothing about those four equations changed.
 variable    | h | RMSE legacy10 | RMSE production | delta %  | m/RW legacy10 | m/RW production
 ------------|---|----------------|------------------|----------|----------------|------------------
-pi_au       | 1 |         0.6620 |           0.6599 |    -0.3% |           0.84 |             0.84
-pi_au       | 2 |         0.7519 |           0.7422 |    -1.3% |           0.93 |             0.92
-pi_au       | 4 |         0.8875 |           0.8495 |    -4.3% |           1.04 |             1.00
-pi_au       | 8 |         0.8910 |           0.8950 |    +0.4% |           0.90 |             0.91
-yhat_au     | 1 |         2.0255 |           2.0260 |    +0.0% |           1.27 |             1.27
-yhat_au     | 2 |         3.1241 |           3.1223 |    -0.1% |           1.47 |             1.47
-yhat_au     | 4 |         3.8717 |           3.8650 |    -0.2% |           1.67 |             1.67
-yhat_au     | 8 |         4.1175 |           4.1359 |    +0.4% |           1.49 |             1.50
-i_au        | 1 |         0.1198 |           0.0930 |   -22.4% |           1.38 |             1.07
-i_au        | 2 |         0.3115 |           0.2052 |   -34.1% |           1.94 |             1.28
-i_au        | 4 |         0.8843 |           0.7032 |   -20.5% |           3.11 |             2.48
-i_au        | 8 |         2.0680 |           1.9923 |    -3.7% |           4.44 |             4.28
-dln_c       | 1 |         3.9575 |           3.9468 |    -0.3% |           0.85 |             0.84
-dln_c       | 2 |         3.6267 |           3.5980 |    -0.8% |           0.77 |             0.77
-dln_c       | 4 |         3.2619 |           3.2263 |    -1.1% |           0.73 |             0.72
-dln_c       | 8 |         3.1927 |           3.1753 |    -0.5% |           0.71 |             0.71
-legacy10 (4 vars, same panel): model beats RW 7/16. production (4 vars): 8/16 (see SUMMARY above).
+pi_au       | 1 |         0.6620 |           0.6620 |    +0.0% |           0.84 |             0.84
+pi_au       | 2 |         0.7519 |           0.7519 |    +0.0% |           0.93 |             0.93
+pi_au       | 4 |         0.8875 |           0.8875 |    +0.0% |           1.04 |             1.04
+pi_au       | 8 |         0.8910 |           0.8910 |    +0.0% |           0.90 |             0.90
+yhat_au     | 1 |         2.0255 |           2.0255 |    +0.0% |           1.27 |             1.27
+yhat_au     | 2 |         3.1241 |           3.1241 |    +0.0% |           1.47 |             1.47
+yhat_au     | 4 |         3.8717 |           3.8717 |    +0.0% |           1.67 |             1.67
+yhat_au     | 8 |         4.1175 |           4.1175 |    +0.0% |           1.49 |             1.49
+i_au        | 1 |         0.1198 |           0.1198 |    +0.0% |           1.38 |             1.38
+i_au        | 2 |         0.3115 |           0.3115 |    +0.0% |           1.94 |             1.94
+i_au        | 4 |         0.8843 |           0.8843 |    +0.0% |           3.11 |             3.11
+i_au        | 8 |         2.0680 |           2.0680 |    +0.0% |           4.44 |             4.44
+dln_c       | 1 |         3.9575 |           3.9575 |    +0.0% |           0.85 |             0.85
+dln_c       | 2 |         3.6267 |           3.6267 |    +0.0% |           0.77 |             0.77
+dln_c       | 4 |         3.2619 |           3.2619 |    +0.0% |           0.73 |             0.73
+dln_c       | 8 |         3.1927 |           3.1927 |    +0.0% |           0.71 |             0.71
+legacy10 (4 vars, same panel): model beats RW 7/16. production (4 vars): 7/16 (see SUMMARY above).
 ===========================================================================

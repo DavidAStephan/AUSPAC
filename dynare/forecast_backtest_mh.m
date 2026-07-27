@@ -13,7 +13,8 @@
 % S2_design_u_gap_oos.md + required corrections in S2_design_verification.md): migrated to the
 % 11-observable PRODUCTION map via forecast_obsmap.m, adding u_meas_rep (ABS 6202 A84423050A
 % SA u-rate minus a full-history HP(lambda=1e5) NAIRU trend) as an externally-benchmarked
-% observable controlled by eps_n_nm. This is now THE production evaluation (not a parallel
+% observable. 2026-07-28: the controlling shock is now the dedicated measurement residual
+% eps_u_meas, NOT eps_n_nm (forecast_obsmap.m). This is now THE production evaluation (not a parallel
 % mode) -- see design S2.2. Panel: the on-disk 132-obs/1993Q2-2026Q1 estimation_data.mat
 % (verifier correction 1: this supersedes the 127-obs/2024Q4 panel the OLD committed
 % results_forecast_eval_mh.txt was built on for unrelated vintage reasons; NOT bit-identical
@@ -33,12 +34,12 @@ Jm1=g1(:,1:n); J0=g1(:,n+1:2*n); Jexo=g1(:,3*n+1:3*n+ne);
 T=-(J0\Jm1); R=-(J0\Jexo);
 row=@(v) find(strcmp(M_.endo_names,v),1); col=@(s) find(strcmp(M_.exo_names,s),1);
 
-map11=forecast_obsmap('production');  % 11 rows: legacy 10 + u_meas_rep<-eps_n_nm
+map11=forecast_obsmap('production');  % 11 rows: legacy 10 + u_meas_rep<-eps_u_meas (2026-07-28)
 map10=forecast_obsmap('legacy10');    % 10 rows: pre-2026-07-25 mode, same-session A/B only
 no11=size(map11,1); oi11=cellfun(@(v)row(v),map11(:,1)); ci11=cellfun(@(s)col(s),map11(:,2)); B11=R(oi11,ci11);
 no10=size(map10,1); oi10=cellfun(@(v)row(v),map10(:,1)); ci10=cellfun(@(s)col(s),map10(:,2)); B10=R(oi10,ci10);
-assert(abs(B11(end,end))>1e-6, 'u_meas_rep<-eps_n_nm loading vanished'); %#ok<*NASGU>
-assert(abs(R(row('u_meas_rep'),col('eps_n_nm')))>1e-6, 'u_meas_rep<-eps_n_nm loading vanished (direct check)');
+assert(abs(B11(end,end)-1)<1e-12, 'B11(end,end) must be R(u_meas_rep,eps_u_meas)=1 exactly (2026-07-28)'); %#ok<*NASGU>
+assert(abs(R(row('u_meas_rep'),col('eps_u_meas'))-1)<1e-12, 'R(u_meas_rep,eps_u_meas) must be exactly 1 (2026-07-28 measurement-shock fix)');
 assert(rcond(B11)>1e-7, 'production observable/shock map near-singular');
 assert(rcond(B10)>1e-7, 'legacy10 observable/shock map near-singular');
 
@@ -104,7 +105,11 @@ p('Ex-COVID split drops jump-offs %s-%s (targets may still fall in COVID quarter
 p('');
 p('S2 MIGRATION (register 4.7, 2026-07-25): 11 observables (was 10). u_meas_rep = ABS 6202');
 p('A84423050A SA u-rate minus a full-history two-sided HP(lambda=1e5) NAIRU trend (pp gap),');
-p('controlled by eps_n_nm (R(u_meas_rep,eps_n_nm)=-64.4; rcond(B11)=%.3e). This is the FIRST', rcond(B11));
+p('controlled by the dedicated MEASUREMENT residual eps_u_meas (2026-07-28 fix: was eps_n_nm,');
+p('the non-mining employment ECM residual, which the replay drove to 19.1x its declared s.d.).');
+rUMx=row('u_meas_rep'); cUMx=col('eps_u_meas');
+p('R(u_meas_rep,eps_u_meas)=%.12g exactly and max|R(other rows,eps_u_meas)|=%.3e, so u_meas_rep is a', R(rUMx,cUMx), max(abs(R([1:rUMx-1 rUMx+1:size(R,1)],cUMx))));
+p('pure leaf and the instrument is clean. rcond(B11)=%.3e. This is the FIRST', rcond(B11));
 p('externally-benchmarked unemployment column: RW/AR(1) below are functions of the ABS-derived');
 p('u_meas_rep data series only (no model YP/UV/T/R enters the benchmark path). Panel is the');
 p('on-disk 132-obs/1993Q2-2026Q1 estimation_data.mat; this file is NOT bit-identical to the');
@@ -138,11 +143,19 @@ p('GDP growth is not among the observables (harness is gap/observable-space); dl
 p('growth) is the observable-space real-activity growth measure reported instead.');
 p('');
 p('===== u_meas_rep SENSITIVITY 1: rho_af=0 (add-factor transient removed) =====');
-p('The 11-obs replay implies sd(eps_n_nm)=%.4f vs declared stderr %.6f (%.1fx); the u_meas_rep', ...
+p('2026-07-28 MEASUREMENT-SHOCK FIX: u_meas_rep is controlled by eps_u_meas, not eps_n_nm.');
+p('  replay sd(eps_n_nm)   = %.6f  (declared %.6f, %.1fx)   [19.1x before the fix]', ...
   std(UV11(col('eps_n_nm'),:)), M_.Sigma_e(col('eps_n_nm'),col('eps_n_nm'))^0.5, ...
   std(UV11(col('eps_n_nm'),:))/M_.Sigma_e(col('eps_n_nm'),col('eps_n_nm'))^0.5);
-p('is largely the rho_af^h*uT add-factor transient decaying, not forecast difficulty (design');
-p('verifier finding, S2_design_verification.md S2.2). rho_af=0 isolates pure model dynamics:');
+p('  replay sd(eps_u_meas) = %.6f pp (declared %.6f, %.1fx)', ...
+  std(UV11(col('eps_u_meas'),:)), M_.Sigma_e(col('eps_u_meas'),col('eps_u_meas'))^0.5, ...
+  std(UV11(col('eps_u_meas'),:))/M_.Sigma_e(col('eps_u_meas'),col('eps_u_meas'))^0.5);
+p('The rho_af=0 arm switches the persistent add-factor OFF, isolating pure model dynamics. NOTE');
+p('THE SIGN REVERSAL vs the pre-2026-07-28 device: under the old eps_n_nm control the h=8 arm');
+p('LOOKED better with rho_af=0 (the transient was inflating error), whereas with the dedicated');
+p('measurement residual the transient is CARRYING the unemployment forecast -- every rho_af=0');
+p('cell below is now much WORSE than the production rho_af=0.90 cells in the main table. Read');
+p('the production table, not this arm, for skill:');
 p('h | N  | RMSE model | m/RW  | m/AR1');
 p('--|----|------------|-------|------');
 for h=Hset
@@ -162,10 +175,13 @@ p('===== COMPARABILITY: legacy10 vs production(11-obs) on the 4 legacy variables
 p('Same-session A/B on the CURRENT (132-obs/2026Q1) panel (verifier correction 1 withdrew the');
 p('original bit-identity acceptance A2 -- the committed pre-S2 file was built on a different,');
 p('127-obs/2024Q4 panel for unrelated vintage reasons and is not reproducible from disk right');
-p('now). The 11th shock (eps_n_nm) is contemporaneously orthogonal to the ten (impact');
-p('attribution is untouched) but re-attributes every uncontrolled state from t=2 onward through');
-p('T(oi,:)*y_{t-1} feedback -- so every legacy cell moves even though nothing about those four');
-p('equations changed.');
+p('now). 2026-07-28 MEASUREMENT-SHOCK FIX: the 11th shock is now eps_u_meas, which loads ONLY');
+p('on the leaf u_meas_rep, so B11 is block lower-triangular and the first ten rows solve');
+p('independently of the eleventh -- the production STATE path is the legacy10 state path and');
+p('every legacy cell below reads +0.0%%. Under the previous 11th shock (eps_n_nm, the non-mining');
+p('employment ECM residual) the loading was NOT confined to u_meas_rep: it re-attributed every');
+p('uncontrolled state from t=2 onward through T(oi,:)*y_{t-1} feedback, so every legacy cell');
+p('moved even though nothing about those four equations changed.');
 p('variable    | h | RMSE legacy10 | RMSE production | delta %%  | m/RW legacy10 | m/RW production');
 p('------------|---|----------------|------------------|----------|----------------|------------------');
 for j=1:4

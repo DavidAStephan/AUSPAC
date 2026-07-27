@@ -6,7 +6,8 @@
 %   CFG.H, CFG.N, CFG.legacy_ab (print the legacy10 state-sanity A/B block).
 %
 % 2026-07-26 FIX (P1 publisher-fix plan, Items B+C): migrated to the 11-observable production map
-%   (forecast_obsmap('production'), adds u_meas_rep<-eps_n_nm). URATE now publishes
+%   (forecast_obsmap('production'), adds u_meas_rep<-eps_u_meas as of 2026-07-28; it was
+%   u_meas_rep<-eps_n_nm when this note was written). URATE now publishes
 %   NAIRU_bar(T) + u_meas_rep (exact at the jump-off) instead of the free-drifting u_gap -- the old
 %   convention published a NEGATIVE unemployment rate (register 4.7 / S2_results.md). The density
 %   fan's per-shock innovation scale is now DERIVED per run (forecast_shock_scale.m: controlled
@@ -40,7 +41,11 @@ g_y=prm('g_y'); g_prod=prm('g_prod'); pi_ss=prm('pi_ss_au'); i_ss=prm('i_ss'); t
 % --- observable/shock map: 11-obs production (Item B.1) ---
 map = forecast_obsmap('production');
 no=size(map,1); oi=cellfun(@(v)row(v),map(:,1)); ci=cellfun(@(s)col(s),map(:,2)); B=R(oi,ci);
-assert(abs(R(row('u_meas_rep'),col('eps_n_nm')))>1e-6, 'u_meas_rep<-eps_n_nm loading vanished');
+% 2026-07-28 measurement-shock fix: the controlling shock is eps_u_meas, and it must be a CLEAN
+% instrument -- unit loading on u_meas_rep, zero loading on every other endogenous variable.
+cUM=col('eps_u_meas');
+assert(abs(R(row('u_meas_rep'),cUM)-1)<1e-12, 'R(u_meas_rep,eps_u_meas) must be exactly 1 (pp class)');
+assert(max(abs(R([1:row('u_meas_rep')-1 row('u_meas_rep')+1:n],cUM)))<1e-12, 'eps_u_meas leaks into another variable -- u_meas_rep is no longer a leaf');
 assert(rcond(B)>1e-7, 'production observable/shock map near-singular');
 D=load('estimation_data.mat');
 assert(isfield(D,'u_meas_rep'), 'estimation_data.mat lacks u_meas_rep -- run data/build_u_meas_rep_observable.m first');

@@ -48,7 +48,12 @@ if ok && exist('oo_','var') && isfield(oo_,'SmoothedShocks')
           'Fiscal',{{'eps_g','eps_ig','eps_pg','eps_tau_GST','eps_tau_PAYG','eps_tau_CIT'}}, ...
           'SupplyPrices',{{'eps_pQ_nm','eps_w','eps_pibar_au','eps_pc','eps_pi','eps_pib','eps_pih','eps_pm_ne','eps_pm_e','eps_px','eps_lambdaN_LR','eps_pdw','eps_wm','eps_wnmk','eps_ustar','eps_wtH','eps_dy_bar','eps_nt','eps_pop_bar','eps_lfp','eps_h','eps_tr'}}, ...
           'PrivDemand',{{'eps_c','eps_ih','eps_iv','eps_q','eps_q_dw','eps_y_nmk','eps_nmk','eps_ib_nm','eps_n_nm','eps_m_ne','eps_m_e','eps_ph'}}, ...
-          'Financial',{{'eps_10y','eps_tp','eps_BBB','eps_COE','eps_LB_firms','eps_lev','eps_lh','eps_DSR','eps_BLR','eps_MAPI','eps_MAPU'}});
+          'Financial',{{'eps_10y','eps_tp','eps_BBB','eps_COE','eps_LB_firms','eps_lev','eps_lh','eps_DSR','eps_BLR','eps_MAPI','eps_MAPU'}}, ...
+          'Measurement',{{'eps_u_meas'}});   % 2026-07-28: mirrors the .mod shock_groups(name=ops) block.
+          % NB this MATLAB grp struct is a hand-maintained MIRROR of the .mod shock_groups block and is
+          % already incomplete relative to it (eps_lfpstar, eps_hstar, eps_prop, eps_fw, eps_pfuel,
+          % eps_tot_perm and the Commodity/FX permanents are missing from the lists below). It should be
+          % generated from M_.exo_names + the .mod groups rather than duplicated -- logged, not fixed here.
         gn = fieldnames(grp); T = size(SD,3); tt = max(1,T-19):T;   % last ~5y average
         L{end+1} = ''; L{end+1} = sprintf('F2 GROUPED decomposition of yhat_au (mean contribution over last %d q):', numel(tt));
         tot = 0;

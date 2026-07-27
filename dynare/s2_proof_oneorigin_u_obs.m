@@ -65,7 +65,11 @@ D2_11=zeros(no11,Tn); for k=1:no11, x=D.(map11{k,1})(:).'; if map11{k,3}, x=x/10
 row_u_11 = find(strcmp(map11(:,1),'u_meas_rep'),1);
 
 %% --- A4: invertibility + own-loading asserts ---
-assert(abs(R(row('u_meas_rep'),col('eps_n_nm'))) > 1e-6, 'u_meas_rep<-eps_n_nm loading vanished');
+% 2026-07-28: this script is a HISTORICAL proof of the 2026-07-25 S2 design, in which eps_n_nm
+% was the controlling shock. Production now uses eps_u_meas (forecast_obsmap.m). The assert below
+% is retained as written because it is a property of the model (eps_n_nm still loads -64.4 on
+% u_meas_rep through -100*ln_n_level); it is NO LONGER a check on the production instrument.
+assert(abs(R(row('u_meas_rep'),col('eps_n_nm'))) > 1e-6, 'eps_n_nm->u_meas_rep structural loading vanished (historical S2 proof)');
 assert(rcond(B11) > 1e-7, 'observable/shock map near-singular');
 p('A4 (invertibility asserts): PASS. R(u_meas_rep,eps_n_nm)=%.4f, rcond(B10)=%.4g, rcond(B11)=%.4g (cond %.1f / %.1f)', ...
     R(row('u_meas_rep'),col('eps_n_nm')), rcond(B10), rcond(B11), cond(B10), cond(B11));

@@ -1,48 +1,30 @@
-%% !! STALE AS OF 2026-07-27 !! Every RMSE / m-RW / m-AR1 cell below, and every "rho_af=0.50"
-%% statement, was measured at the SUPERSEDED production add-factor decay 0.50. Production is now
-%% rho_af=0.90 (dynare/forecast_cfg.m, selected on OOS skill -- see
-%% dynare/results_forecast_rho_sweep.txt and research/session_2026-07-27/D_forecast_device_fix.md).
-%% Regenerate from dynare/results_forecast_eval_mh.txt before the next PDF build. The rho_af=0
-%% SENSITIVITY rows are unaffected (that arm is a deliberate literal, not the production value).
-%%
 %% G_oos.tex — Appendix G: Pseudo-out-of-sample forecast validation
 %% Sources: dynare/results_forecast_eval_mh.txt   (quarterly-origin scheme, 36 origins)
 %%          dynare/D26_oos_results.txt            (annual-origin scheme, 8 origins + episodes)
 %%          research/fix_workflow_2026-07-23/D26-oos-validation.md (+ three adversarial reviews)
 %%          research/stages012_2026-07-25/S2_design_u_gap_oos.md   (S2, register item 4.7)
 %%          research/stages012_2026-07-25/S2_results.md            (old-vs-new reconciliation)
+%%          research/session_2026-07-28/SESSION_REPORT.md          (measurement-shock landing)
 %% Voice: academic third person; report both schemes including the unfavourable one.
 %%
-%% S2 MIGRATION (2026-07-25, register item 4.7): the forecast observable set grew from ten to
-%% eleven, adding measured unemployment (u_meas_rep <- ABS 6202 A84423050A, controlled by
-%% eps_n_nm) so that the unemployment column is, for the first time, externally benchmarked.
-%% This changed the production forecast mode itself (not a parallel eval-only fork -- see the
-%% design doc S2.2), so EVERY cell in this appendix was regenerated on the current
-%% (1993Q2-2026Q1, 132-obs) data panel, not merely the new unemployment row. The 12/16 and
-%% 2/9 headline counts from the pre-2026-07-25 version of this appendix are NOT reproduced
-%% here: they were measured on a different panel vintage AND a different (ten-observable) mode,
-%% so they are not a like-for-like baseline. See S2_results.md for the full reconciliation.
+%% REGENERATED 2026-07-28.  This clears the "!! STALE AS OF 2026-07-27 !!" banner and the
+%% in-text vintage warning that stood here.  Two changes are folded in, both in the same
+%% regenerated source files and NOT separable cell-by-cell in this appendix:
+%%   (i)  production add-factor decay rho_af 0.50 -> 0.90 (dynare/forecast_cfg.m);
+%%   (ii) the 2026-07-28 measurement-shock fix -- u_meas_rep is controlled by the dedicated
+%%        measurement residual eps_u_meas (a pure leaf), not by the non-mining employment ECM
+%%        residual eps_n_nm, whose replay-implied magnitude was 19.1x its declared s.d.
+%% ** PROVISIONAL: (ii) is UNCOMMITTED and awaits principal sign-off on the OOS trade-off.
+%% ** If that landing is rejected, revert this appendix and both OOS tables with it.
 
 \section{Pseudo-Out-of-Sample Forecast Validation}
 \label{app:oos}
-
-\begin{quote}
-\textbf{Vintage warning (2026-07-27).}  Every root-mean-squared-error, model/random-walk and
-model/AR(1) cell in this appendix, and every statement of the form ``$\rho_{af}=0.50$'', was
-measured at a \emph{superseded} production add-factor decay of $0.50$.  The production setting
-is now $\rho_{af}=0.90$, selected on out-of-sample skill over a pre-registered grid; at that
-setting the model beats the random walk in $8$ of $20$ variable--horizon cells rather than $7$
-of $20$.  The tables below are therefore a lower bound on current skill and are not the
-current production numbers; they are retained unchanged pending regeneration.  The
-$\rho_{af}=0$ sensitivity rows are unaffected, that arm being a deliberate literal rather than
-the production value.
-\end{quote}
 
 The impulse responses of Section~\ref{sec:properties} characterise the model's conditional
 dynamics but say nothing about unconditional forecast accuracy.  This appendix reports what
 the model does out of sample.  Two independent recursive evaluations exist, run on the same
 production forecast machinery (REGIME~=~0 backward solution, residual-replay jump-off,
-add-factor decay $\rho_{af}=0.50$, fixed coefficients) and differing only in the density of
+add-factor decay $\rho_{af}=0.90$, fixed coefficients) and differing only in the density of
 forecast origins.  Both are reported, including results that are unfavourable to the model.
 
 Both schemes are \emph{pseudo}-out-of-sample rather than true real-time: they use the final
@@ -52,19 +34,38 @@ projection from parameter revision.  The benchmarks --- a random walk (RW) and a
 intercept, both re-fitted on an expanding window at each origin --- are re-estimated
 genuinely recursively.  A ratio below one means the model beats the benchmark.
 
+\subsection{The eleventh observable and its controlling shock}
+\label{sec:oos_eleventh}
+
 As of 2026-07-25 the residual-replay jump-off is built from \textbf{eleven} observables, not
 ten: measured unemployment ($u^{meas}$, model variable \texttt{u\_meas\_rep} --- the model's
 own participation-adjusted measured-unemployment counterpart) was added, expressed as a gap
-to a slow HP($\lambda=10^5$) trend on the ABS~6202 SA rate (series \texttt{A84423050A}), and
-controlled by the non-market-employment innovation $\varepsilon^{n}_{nm}$.  This was done
-precisely to cure a defect this appendix previously reported: with unemployment absent from
-the observable set, the model's live unemployment state $u^{gap}$ free-drifted (by more than
+to a slow HP($\lambda=10^5$) trend on the ABS~6202 SA rate (series \texttt{A84423050A}).
+This cured a defect this appendix previously reported: with unemployment absent from the
+observable set, the model's live unemployment state $u^{gap}$ free-drifted (by more than
 13\,pp at the 2008:Q3 jump-off) and could only be benchmarked against itself, making every
-$u^{gap}$ ratio in the pre-2026-07-25 version of this appendix uninterpretable.  Adding the
-eleventh observable is a change to the production forecast mode --- not a parallel evaluation
-fork --- because \texttt{run\_forecast.m} already publishes an unemployment path off this same
-replay; both schemes below are re-run under the eleven-observable mode, and unemployment is
-now a genuinely external, if unflattering, column.
+$u^{gap}$ ratio in the pre-2026-07-25 version of this appendix uninterpretable.
+
+The \emph{controlling} shock for that eleventh row was initially the non-mining employment
+error-correction residual $\varepsilon^{n}_{nm}$, and that choice was itself a defect.  A
+residual-replay jump-off hits every observable exactly; using $\varepsilon^{n}_{nm}$ to hit
+$u^{meas}$ required driving it to a replay-implied standard deviation of $0.093$ --- $19.1$
+times its declared shocks-block standard error of $0.0049$, with individual quarters at
+$39.3$ times --- and injected that fictitious employment shock into every other state.  As of
+2026-07-28 the controlling shock is instead the dedicated measurement residual
+$\varepsilon^{u}_{meas}$ of equation~\eqref{eq:umeasrep}.  Its replay-implied standard
+deviation is now $0$ for $\varepsilon^{n}_{nm}$, exactly: the employment residual is no longer
+a control at all.
+
+Two consequences matter for how the tables below are read.  First, because $u^{meas}$ is a
+pure leaf, the eleven-observable shock--observable matrix is block lower-triangular: the first
+ten rows solve independently of the eleventh, so the jump-off state and every legacy column
+are now numerically \emph{identical} to the ten-observable configuration
+(Section~\ref{sec:oos_comparability}).  Second, the misfit did not disappear --- it moved.
+$\varepsilon^{u}_{meas}$ carries a replay residual with level standard deviation $4.81$\,pp,
+first-order autocorrelation $0.9992$, mean $-1.30$\,pp and a maximum of $9.48$\,pp.  That is a
+persistent, biased \emph{misfit} of the measurement mapping, not survey noise; it is now
+quarantined in a report-only equation instead of being injected into the employment block.
 
 \subsection{Quarterly-origin scheme (36 origins)}
 
@@ -76,65 +77,61 @@ ex-COVID splits, the latter dropping the 2020:Q1--2021:Q4 jump-offs.
 
 \input{tables/tab_oos_quarterly}
 
-On the full sample the model beats the random walk in 7 of 20 cells and the AR(1) in 5 of 20.
-Restricting to the four variables that were already evaluated before the S2 migration
-(inflation, output gap, cash rate, consumption growth), the model beats the RW in 6 of 16
-cells, essentially unchanged in kind from before ---
-CPI inflation is close to a coin flip against the RW (ratios 0.94--1.28, worse than the
-pre-migration table at three of four horizons), the cash rate beats the RW only at $h=1$
-(0.98) and loses badly at longer horizons (up to 5.92 at $h=8$), and consumption growth
-beats both benchmarks at short-to-medium horizons (RW ratios 0.66--0.72 at $h\le4$) before
-converging back to roughly break-even at $h=8$.  The output gap remains the weak variable,
-now losing to the RW at every reported horizon (1.39--1.89).  These four columns are
-\emph{not} a repeat of the pre-migration numbers even though nothing about the underlying
-equations changed: adding the eleventh observable moves the jump-off state and the entire
-attribution of the original ten shocks from $t=2$ onward (Section~\ref{sec:oos_comparability}
-quantifies this).  The fifth column, measured unemployment, is discussed on its own below.
+On the full sample the model beats the random walk in 7 of 20 cells and the AR(1) in 5 of 20;
+restricted to the four variables evaluated before the S2 migration (inflation, output gap,
+cash rate, consumption growth) the counts are 7 of 16 and 5 of 16.  Consumption growth is the
+one consistently favourable column, beating both benchmarks at all four horizons (RW ratios
+$0.85$, $0.77$, $0.73$, $0.71$).  CPI inflation is close to a coin flip, beating the RW at
+$h=1,2,8$ (ratios $0.84$, $0.93$, $0.90$) and losing marginally at $h=4$ ($1.04$).  The output
+gap loses to the RW at every horizon ($1.27$--$1.67$), and the cash rate loses at every
+horizon and progressively badly with distance ($1.38$ at $h=1$ rising to $4.44$ at $h=8$).
+The fifth column, measured unemployment, is discussed on its own below.
 
 \subsubsection{The unemployment column, reported honestly}
 
-The model loses to a random walk on measured unemployment by a wide margin at every horizon
-except one.  At $h=1,2,4$ the RMSE ratio to the RW is 6.08, 7.58 and 5.29 respectively ---
-five- to eight-fold worse than a naive persistence forecast --- and the AR(1) benchmark is
-beaten by an even wider margin.  Only at $h=8$ does the model appear to win (RW ratio 0.90).
+\textbf{The model does not beat a random walk on measured unemployment at any horizon.}  The
+RMSE ratios to the RW are $1.82$, $2.10$, $2.25$ and $1.10$ at $h=1,2,4,8$, and the AR(1)
+benchmark is beaten by a slightly wider margin at each.  The pre-2026-07-28 version of this
+appendix reported an apparent win at $h=8$ (RW ratio $0.90$) and argued that it was an
+artefact of the oversized $\varepsilon^{n}_{nm}$ add-factor transient; under the measurement
+shock that cell is now $1.10$ and the apparent win has simply gone, which is consistent with
+that diagnosis.
 
-That apparent win is not genuine forecast skill, and the appendix does not claim it is.  The
-residual-replay jump-off hits $u^{meas}$ \emph{exactly}, which requires driving
-$\varepsilon^n_{nm}$ to an implied standard deviation of 0.093 --- 19 times its declared
-shocks-block standard error (0.0049) --- over the full sample, with individual quarters up
-to 39 standard deviations.  The forecast at each horizon therefore carries a large add-factor
-term $\rho_{af}^h \, u_T$ that decays geometrically from that oversized initial shock rather
-than reflecting the model's estimated dynamics.  Re-running the same evaluation with the
-add-factor switched off ($\rho_{af}=0$, isolating pure model transmission) shows the $h=8$
-result reverse: the RMSE ratio to the RW rises to 1.59, i.e.\ the model loses there as well.
-There is therefore no horizon, once the add-factor artefact is accounted for, at which the
-model shows genuine skill against a random walk on measured unemployment.  A parallel check
-using a constant NAIRU (4.5\,pp, in place of the slow HP trend) gives the same qualitative
-picture (RW ratios 6.75, 8.40, 5.90, 0.81 at $h=1,2,4,8$): the choice of trend does not drive
-the verdict, and the $h=8$ figure is fragile under both conventions.
+The measurement shock nonetheless improves the column substantially in level terms: RMSE falls
+$9.1$, $25.6$, $31.0$ and $27.5$ per cent at $h=1,2,4,8$ relative to the $\varepsilon^{n}_{nm}$
+control on the same panel.  The improvement is real but does not reach the benchmark.
+
+Two sensitivity arms bound the reading.  Switching the persistent add-factor off
+($\rho_{af}=0$, isolating pure model transmission) makes every horizon much worse
+(RMSE $4.32$, $3.99$, $1.49$, $2.67$; RW ratios $11.03$, $6.34$, $1.60$, $2.19$).  This is a
+\emph{sign reversal} relative to the pre-2026-07-28 device, under which $\rho_{af}=0$ improved
+the $h=8$ cell: with a dedicated measurement residual the persistent add-factor is now
+carrying the unemployment forecast, and the model's own unemployment dynamics contribute
+little.  A parallel check using a constant NAIRU of $4.5$\,pp in place of the slow HP trend
+gives the same qualitative picture (RW ratios $1.84$, $2.11$, $2.24$, $1.09$), so the choice
+of trend does not drive the verdict.
 
 \subsection{Cross-variable comparability of the migration}
 \label{sec:oos_comparability}
 
-The eleventh shock ($\varepsilon^n_{nm}$) is contemporaneously orthogonal to the original ten
---- its impact loading on each of them is exactly zero, so the impact attribution of the
-pre-migration ten-observable system is untouched.  From the second period onward, however,
-the re-attributed unemployment state feeds back through the transition matrix into every
-other state, so all four legacy columns move even though none of their equations changed.
-A same-session comparison on the identical (current, 132-observation) data panel, holding
-everything except the observable count fixed, finds: cash rate RMSE falls 74.8\,\% at $h=1$
-and 65.8\,\% at $h=2$ (the $h=1$ RW ratio moves from a 3.88 loss to a 0.98 near-win); output
-gap RMSE falls 10.0--10.3\,\% at $h=4,8$; consumption growth RMSE falls 4.6--7.3\,\% across
-horizons; CPI inflation RMSE falls 2.6--7.9\,\%.  Every change is a reduction, and the
-legacy-four beats-RW count on the same panel rises from 5 of 16 (ten-observable mode) to 6 of
-16 (eleven-observable mode).  These movements are a mechanical consequence of the extra
-observable disciplining the jump-off state, not a claim that the underlying equations
-improved; they are reported here so that a reader comparing this table against a
-pre-2026-07-25 copy understands why every number differs, not only the unemployment row.
-Both the 5/16 and 6/16 counts are themselves \emph{lower} than the 12/16 headline this
-appendix reported before 2026-07-25 --- that earlier count was measured on a different
-(127-observation, 2024:Q4-vintage) data panel for reasons unrelated to this migration; see
-\texttt{research/stages012\_2026-07-25/S2\_results.md} for the full reconciliation.
+Since 2026-07-28 the comparability question has a trivial answer.  The eleventh shock
+$\varepsilon^{u}_{meas}$ loads with coefficient exactly one on $u^{meas}$ and, to machine
+precision ($1.5\times10^{-34}$), on nothing else; $u^{meas}$ appears on no right-hand side, so
+its column of the transition matrix is identically zero.  The eleven-observable
+shock--observable matrix is therefore block lower-triangular, its first ten rows are the
+ten-observable system unchanged, and a same-session A/B on the identical data panel finds
+\textbf{every one of the sixteen legacy cells identical to $+0.0$ per cent}.  Adding measured
+unemployment to the observable set no longer perturbs the other four columns at all.
+
+This replaces a materially different statement in the pre-2026-07-28 version of this appendix,
+which correctly reported that the then-eleventh shock $\varepsilon^{n}_{nm}$ was
+contemporaneously orthogonal to the original ten but re-attributed every uncontrolled state
+from the second period onward, moving all sixteen legacy cells.  That re-attribution was a
+consequence of using a structural employment residual as a measurement instrument, and it is
+gone.  Readers comparing against a copy of this appendix dated before 2026-07-25 should note
+that the panel itself also changed then (127 observations at a 2024:Q4 vintage, to 132 at
+2026:Q1) for unrelated reasons; \texttt{research/stages012\_2026-07-25/S2\_results.md} carries
+the full reconciliation.
 
 \subsection{Annual-origin scheme (8 origins)}
 
@@ -144,21 +141,21 @@ Table~\ref{tab:oos_annual} reports it.
 
 \input{tables/tab_oos_annual}
 
-On the three externally-validated variables the annual scheme is unambiguously unfavourable:
-the model beats the RW in 1 of 9 cells and the AR(1) in 0 of 9.  The single win is measured
-unemployment at $h=8$ (RW ratio 0.89), and --- for the same reason given in the quarterly
-discussion above --- it is not read as genuine skill: with the add-factor transient switched
-off the same cell has a RW ratio of 1.50.  Output gap and CPI inflation both lose to the RW
-at every horizon (ratios 1.23--3.40).  Two mechanical reasons account for most of the gap
-between this scheme and the quarterly one.  First, with eight origins each RMSE is estimated
-from eight $(\text{origin},\text{horizon})$ pairs, so the ratios are dominated by which
-particular Q4 jump-offs happen to be included; the quarterly scheme averages the same period
-over 36 origins.  Second, restricting jump-offs to Q4 systematically excludes the mid-year
-origins at which the residual-replay initialisation is most informative.  The annual table is
-therefore reported as a supplement, not as a competing headline, and the quarterly scheme
-remains the primary assessment.
+On the three externally-validated variables the annual scheme is mixed rather than uniformly
+unfavourable: the model beats the RW in 3 of 9 cells and the AR(1) in 2 of 9.  The wins are
+the output gap at $h=1$ (RW ratio $0.91$), CPI inflation at $h=8$ ($0.83$) and measured
+unemployment at $h=8$ ($0.71$).  The unemployment win is not read as evidence of structural
+unemployment dynamics: with the add-factor transient switched off the same cell has a RW ratio
+of $2.01$, and every horizon of that arm deteriorates.  Two mechanical reasons account for
+most of the gap between this scheme and the quarterly one.  First, with eight origins each
+RMSE is estimated from eight $(\text{origin},\text{horizon})$ pairs, so the ratios are
+dominated by which particular Q4 jump-offs happen to be included; the quarterly scheme
+averages the same period over 36 origins.  Second, restricting jump-offs to Q4 systematically
+excludes the mid-year origins at which the residual-replay initialisation is most informative.
+The annual table is therefore reported as a supplement, not as a competing headline, and the
+quarterly scheme remains the primary assessment.
 
-Measured unemployment is, as of this migration, a genuinely external and interpretable
+Measured unemployment is, since the S2 migration, a genuinely external and interpretable
 column in this table --- the pre-2026-07-25 version of this row used the model's own latent
 state $u^{gap}$ as both the forecast \emph{and} (via its RW/AR benchmarks) the yardstick,
 which this appendix flagged as structurally invalid (RMSE 7.52\,pp at $h=1$, an apparent RW
@@ -173,34 +170,40 @@ Table~\ref{tab:oos_annual} to mark that distinction.
 \subsection{What the validation evidence supports}
 
 Read together, the two schemes support a narrow claim and refute a broad one.  The narrow
-claim they support is that the model's nominal block --- inflation and consumption growth in
+claim they support is that the model's nominal block --- inflation, and consumption growth in
 periods far from a random walk --- carries some out-of-sample information relative to naive
-benchmarks, though more weakly than the pre-migration table suggested (the cash rate's
-advantage, in particular, is now confined to $h=1$).  The broad claim they refute is that
-AUSPAC is a superior unconditional forecasting device: the output gap does not beat a random
-walk at any horizon under either scheme, the consumption-growth advantage does not survive
-the removal of the pandemic at most horizons, and --- now that it can be evaluated at all ---
-measured unemployment loses to a random walk by a wide margin at every horizon under both
-schemes once the oversized add-factor transient is accounted for.  That unemployment result
-is itself informative: it says the model's non-market-employment block cannot reconcile the
-ABS unemployment rate with the other ten observables without an implausibly large quarterly
-innovation (19 times its declared standard error), which is a structural finding about the
-employment block, not merely a forecast-accuracy footnote (\texttt{research/stages012\_2026-07-25/S2\_results.md}
-records the shock-magnitude diagnostic and flagged the consequence for the published density
-fan, which at the time of that finding drew $\varepsilon^n_{nm}$ from its declared --- too
-narrow --- standard error; the P1 publisher-fix plan corrected this 2026-07-26,
-\texttt{dynare/forecast\_shock\_scale.m}: controlled shocks now draw at their replay-implied
-standard deviation, which is $\sim$19$\times$ larger for $\varepsilon^n_{nm}$ --- the URATE fan
-is consequently several pp wide at short horizons, the honest publication of this same finding
-rather than a further defect).
+benchmarks.  The broad claim they refute is that AUSPAC is a superior unconditional
+forecasting device: the output gap does not beat a random walk at any horizon in the quarterly
+scheme, the cash rate loses at every horizon and increasingly so with distance, the
+consumption-growth advantage does not survive the removal of the pandemic at most horizons,
+and measured unemployment loses to a random walk at every horizon under both schemes.
+
+The unemployment result is itself informative, and its interpretation has changed.  Before
+2026-07-28 the finding was read as a statement about the employment block: the model could not
+reconcile the ABS unemployment rate with the other ten observables without a quarterly
+employment innovation 19 times its declared standard error.  With a dedicated measurement
+residual that statement no longer holds --- the employment residual is now driven to exactly
+zero --- but the misfit itself remains, as a persistent ($\rho=0.999$), biased ($-1.30$\,pp
+mean) residual on the measurement mapping.  The correct reading is therefore weaker and more
+specific: the model's mapping from its employment and participation gaps to the published ABS
+unemployment rate is systematically off over this sample, and locating that misfit in a
+report-only measurement equation is a quarantine, not a repair.
+
+Two further consequences are recorded rather than argued.  The density fan's per-shock scale
+is derived per run from the replay (\texttt{dynare/forecast\_shock\_scale.m}), so the
+declared standard error of $\varepsilon^{u}_{meas}$ does not set any published fan width.  And
+the published unemployment fan remains \emph{suppressed}: the fan-calibration acceptance test
+requires the width/yardstick ratio to lie in $[0.67,1.50]$ at $h=1,2,4,8$, and for measured
+unemployment the profile is $1.17$, $0.84$, $0.87$, $2.47$ --- outside the band at $h=8$ both
+before and after the measurement shock.  The binding object is the shape of the out-of-sample
+RMSE profile against the model's forecast-variance profile, not the size of any shock; see
+research/session\_2026-07-28/SESSION\_REPORT.md.
 
 Three limitations bound how far any of this can be pushed.  Neither scheme is true
 real-time, so the results are free of the data-revision penalty a genuine forecast record
 would carry.  The unemployment observable's HP($\lambda=10^5$) NAIRU trend is a full-sample
 (non-recursive) filter, the same pseudo-real-time convention this appendix already applies to
 the output-gap observable $\gap{y}^{au}$ and to \texttt{dy\_bar\_gap}; a constant-NAIRU
-sensitivity check (discussed above, this appendix) shows the trend choice is not what drives
-the unemployment verdict.  And the comparability discussion in
-Section~\ref{sec:oos_comparability} means the legacy four columns in this appendix are a
-fresh measurement, not a continuation of the pre-2026-07-25 series --- future revisions to
-this appendix should compare against the 2026-07-25 numbers, not against anything earlier.
+sensitivity check (discussed above) shows the trend choice is not what drives the unemployment
+verdict.  And because the measurement-shock change is uncommitted at the time of writing, the
+numbers in this appendix are provisional on that landing.

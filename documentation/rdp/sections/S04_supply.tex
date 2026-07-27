@@ -1,4 +1,12 @@
 %% S04_supply.tex — Section 4: Supply Side and Potential Output
+%% 2026-07-28 REFRESH: the four figures in the farm-carve sentence were 2.1697 / 2.1628 /
+%% 0.0069 / 7.96, taken from a stale dynare/check_moments_report.txt.  They are now read from the
+%% regenerated report.  TWO causes, both disclosed: (i) the committed report predated the current
+%% 132-obs/2026Q1 estimation_data.mat panel -- pre-existing staleness, which alone moves
+%% std(yhat_au) 2.1697 -> 2.6124; (ii) check_moments.m draws randn(ne,1) per period, and ne went
+%% 92 -> 93 with the eps_u_meas measurement shock, shifting the fixed-seed stream -- which moves
+%% 2.6124 -> 2.6492 (+1.4%%, Monte-Carlo noise, not a dynamics change).  The qualitative claim
+%% (farm weather adds ~0.01 to aggregate output volatility) is unchanged.
 %% Sources: documentation/paper_sections/04-potential-supply.md (primary),
 %%          documentation/paper_sections/05-labour-supply.md (potential/trend parts only),
 %%          dynare/au_pac.mod (parameter values and equation structure),
@@ -589,9 +597,9 @@ Second, a non-farm pivot
 $\hat{y}^{nonfarm}_t = \hat{y}^{au}_t - w^{QN}_\secag\,\hat{y}^{\secag,gap}_t$
 is what the employment trend and non-mining potential read---so the farm weather spike
 does not contaminate the labour trend or the monetary impulse response.
-In the stochastic simulation, $\text{std}(\hat{y}^{au}) = 2.1697 \approx
-\text{std}(\hat{y}^{nonfarm}) = 2.1628$; the farm weather adds only 0.0069 to aggregate
-output volatility (farm-gap std $= 7.96$).
+In the stochastic simulation, $\text{std}(\hat{y}^{au}) = 2.6492 \approx
+\text{std}(\hat{y}^{nonfarm}) = 2.6387$; the farm weather adds only 0.0104 to aggregate
+output volatility (farm-gap std $= 8.13$).
 
 \paragraph{The demand-determined non-market sector.}
 
