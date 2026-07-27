@@ -24,6 +24,36 @@ repository.
 - MATLAB/Dynare runs are slow. Use generous timeouts (up to 600000 ms) or run in the
   background and poll the log.
 
+## dynare/ layout (restructured 2026-07-27)
+
+Top level holds **only** `au_pac.mod` (plus its `au_pac_model_data.csv` companion and
+`startup.m`). Everything else is grouped by role:
+
+| folder | what lives there |
+|---|---|
+| `gates/` | the `check_*` battery, `assert_ss_resid`, `levels_ss`, `gate_all_regimes.sh` + their `*_report.txt` |
+| `pins/` | `repin_irf`, `derive_*_pins`, `irf_uncertainty_bands`, `repin_run.sh`, **`CURRENT_IRF_PINS.txt`** |
+| `paper/` | RDP figure/table generators (`make_rdp_*`, `export_*`, `gen_*`, `extract_*`) + `paper_artifacts/` |
+| `forecast/` | `run_forecast`, the `forecast_*` harness, `D26_oos_harness`, OOS results |
+| `diagnostics/` | `c_shock_diag*`, `m7_*`, `v_final_verify_*` and the tracked evidence `.txt` they produce |
+| `aux/` | Tier-3 sync machinery (unchanged) |
+
+**Invocation is unchanged.** `matlab -sd dynare -batch "check_bk"` still works: `dynare/startup.m`
+runs automatically from the start directory and adds each subfolder to the path. Do not "fix"
+call sites by adding subfolders to them.
+
+**The CWD convention is load-bearing.** Scripts run with CWD = `dynare/`, because the Dynare
+preprocessor must find `au_pac.mod` there and writes `au_pac/` and `+au_pac/` alongside it. So a
+script in a subfolder must **prefix what it writes** and **leave bare what it loads**:
+
+```matlab
+fopen('gates/check_bk_report.txt','w')   % WRITE: explicit prefix, resolved from dynare/
+load('estimation_data.mat')              % LOAD:  bare, resolved via the MATLAB path
+```
+
+Self-locating `fullfile(fileparts(mfilename('fullpath')), 'x.txt')` is also correct and preferred
+for new code — it survives future moves.
+
 ## Start here: the register
 
 **`research/open project issues.md`** (note the spaces — quote it in shell) is the single
@@ -41,12 +71,12 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
 3. `research/fix_workflow_2026-07-23/C21_fragility_register_run.m` — fragility register.
 4. `check_gn_residuals` — growth-neutrality identity, and the single source for the RDP's GN
    tables.
-5. `repin_irf` — regenerates `dynare/CURRENT_IRF_PINS.txt` end to end; follow with
+5. `repin_irf` — regenerates `dynare/pins/CURRENT_IRF_PINS.txt` end to end; follow with
    `derive_nominal_pins` / `derive_supply_pins`, which independently re-derive and `error()`
    on divergence.
 6. `irf_uncertainty_bands` — the C18 fan.
 
-`dynare/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
+`dynare/pins/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
 scripts or doc headers — read them from the pin file. Hardcoded baselines have silently
 decoupled from the model at least three times.
 
