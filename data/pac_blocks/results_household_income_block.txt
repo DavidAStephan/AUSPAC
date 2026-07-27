@@ -1,0 +1,86 @@
+=== B9: Household income-gap block estimation (ABS 5206 SA; fraction class) ===
+wt_H/tr_H/prop_H series 1959Q3..2025Q4 (n=266). u_gap from l2 1990Q1..2024Q4.
+tau_PAYG proxy = HP-gap of log(income_tax_payable/GDI), A2302931V / A2302939L (SA)
+All gaps = fraction class (log-deviation from HP1600 trend); u_gap_frac = l2.u_hat/100.
+
+--- CURRENT CALIBRATED VALUES (au_pac.mod) ---
+  wt_H: rho_wtH=0.50  alpha_wtH_y=0.50  alpha_wtH_u=0.30  alpha_wtH_tau=-0.40
+  tr_H: rho_tr=0.50   alpha_tr_u=0.30   alpha_tr_tau=-0.40  b_HtM_tr=0.05
+  shock stds: eps_prop=0.015  eps_fw=0.020 (placeholders)
+
+=== SPEC A: wt_H_real_gap ~ AR(1) + GDP gap (full 1960Q1+) ===
+  n=265  1959Q4..2025Q4  R2=0.546  DW=2.01
+  const                  = -0.0001  (t_OLS=-0.10; t_NW=-0.09)
+  rho_wtH[A]             = +0.7085  (t_OLS=+14.49; t_NW=+12.42)
+  alpha_wtH_y[A]         = +0.0688  (t_OLS=+1.04; t_NW=+0.79)
+
+=== SPEC B: wt_H_real_gap ~ AR(1) + GDP + u_gap + tau_gap (restricted 1990Q1+) ===
+  n=140  1990Q2..2025Q1  R2=0.671  DW=1.63
+  const                    = -0.0005  (t_OLS=-0.71; t_NW=-0.59)
+  rho_wtH[B]               = +0.7656  (t_OLS=+13.72; t_NW=+13.98)
+  alpha_wtH_y[B]           = -0.1532  (t_OLS=-1.77; t_NW=-1.77)
+  alpha_wtH_u[B]           = -0.3944  (t_OLS=-2.15; t_NW=-1.45)
+  alpha_wtH_tau[B]         = -0.0223  (t_OLS=-1.48; t_NW=-1.17)
+
+=== SPEC C: wt_H_real_gap ~ AR(1) + u_gap (no tau, robustness) ===
+  n=140  1990Q2..2025Q1  R2=0.652
+  const                    = -0.0004  (t_OLS=-0.56; t_NW=-0.47)
+  rho_wtH[C]               = +0.7478  (t_OLS=+13.26; t_NW=+13.35)
+  alpha_wtH_u[C]           = -0.1643  (t_OLS=-1.08; t_NW=-0.68)
+
+=== SPEC D: tr_H_real_gap ~ AR(1) + GDP + u_gap + tau_gap ===
+  n=140  1990Q2..2025Q1  R2=0.321  DW=1.97
+  const                    = +0.0001  (t_OLS=+0.04; t_NW=+0.04)
+  rho_tr[D]                = +0.1942  (t_OLS=+2.23; t_NW=+1.85)
+  alpha_tr_gdp[D]          = -0.1755  (t_OLS=-0.39; t_NW=-0.44)
+  alpha_tr_u[D]            = +3.4440  (t_OLS=+4.16; t_NW=+2.59)
+  alpha_tr_tau[D]          = -0.0606  (t_OLS=-0.83; t_NW=-0.78)
+
+=== SPEC E: tr_H_real_gap ~ AR(1) + u_gap + tau_gap (model spec, no GDP) ===
+  n=140  1990Q2..2025Q1  R2=0.320  DW=1.98
+  const                    = +0.0002  (t_OLS=+0.06; t_NW=+0.06)
+  rho_tr[E]                = +0.2071  (t_OLS=+2.58; t_NW=+1.88)
+  alpha_tr_u[E]            = +3.6095  (t_OLS=+5.10; t_NW=+2.92)
+  alpha_tr_tau[E]          = -0.0685  (t_OLS=-0.98; t_NW=-0.94)
+
+=== SPEC F: tr_H_real_gap ~ AR(1) + u_gap (no tau, robustness) ===
+  n=140  1990Q2..2025Q1  R2=0.316
+  const                    = +0.0003  (t_OLS=+0.09; t_NW=+0.09)
+  rho_tr[F]                = +0.2202  (t_OLS=+2.79; t_NW=+2.12)
+  alpha_tr_u[F]            = +3.7031  (t_OLS=+5.28; t_NW=+3.04)
+
+=== SHOCK STD ESTIMATES (vs placeholders in au_pac.mod :4285-4286) ===
+  eps_prop std from prop AR residuals (Spec P, n=265): 0.0322  [calibrated: 0.015]
+  NOTE: Spec P regresses prop_H on AR(1)+GDP only. Model eq :3478 has richer forcing
+  (yhat_au + ph_gap + i_gap/100 + pcom_level/100). Omitting those regressors inflates
+  residual SD -> 0.032 is an UPPER BOUND on the true innovation SD, not the point est.
+  For the model-consistent prop regression use estimate_property_consumption.m (Reg 2).
+  eps_fw std: NOT estimable here (no fin-asset stock data);
+    lower bound from wt_H AR residuals: 0.0082  [calibrated: 0.020]
+
+=== OLD vs NEW DELTA TABLE ===
+  Parameter          Old (calibrated)  New (Spec B/E)   Delta   t(NW)  Verdict
+  -----------------  ----------------  ---------------  ------  -----  -------
+  rho_wtH             +0.5000            +0.7656           +0.2656   +13.98   SIGNIFICANT
+  alpha_wtH_y         +0.5000            -0.1532           -0.6532   -1.77   BORDERLINE
+  alpha_wtH_u         +0.3000            -0.3944           -0.6944   -1.45   INSIGNIF
+  alpha_wtH_tau       -0.4000            -0.0223           +0.3777   -1.17   INSIGNIF
+  rho_tr              +0.5000            +0.2071           -0.2929   +1.88   BORDERLINE
+  alpha_tr_u          +0.3000            +3.6095           +3.3095   +2.92   SIGNIFICANT
+  alpha_tr_tau        -0.4000            -0.0685           +0.3315   -0.94   INSIGNIF
+  eps_prop stderr     +0.0150            +0.0322           +0.0172   n/a    UPPER-BOUND (see note)
+
+=== IDENTIFICATION NOTES ===
+  wt_H: alpha_wtH_u requires u_gap; restricted to 1990Q1+ l2 sample (35yr, adequate).
+  tr_H: dominated by AR(1); u_gap loading is STRUCTURAL (countercyclical benefits),
+        should be POSITIVE-signed in FRACTION class (more unemployed -> more benefits ->
+        transfer income above trend). Calibrated +0.30, estimated +3.61 -- sign correct,
+        magnitude severely understated.
+  tau_PAYG proxy: log tax-share HP-gap is a fiscal-incidence proxy; not an exogenous
+        tax rate shock. Collinearity with GDP gap expected (tax revenues procyclical).
+  alpha_wtH_tau / alpha_tr_tau sign: negative = higher PAYG tax -> lower net labour/
+        transfer income. Expected negative from theory. Check sign in output.
+  b_HtM_tr=0.05 NOT re-estimated (requires consumption PAC residuals; see
+        estimate_pac_consumption.m which controls for wt_H/tr_H/prop_H simultaneously).
+  eps_fw: fwstock_gap requires ABS 5232 fin-asset stock; estimate_fin_wealth_layerB.m
+        or estimate_fin_wealth_consumption.m carries that. Use eps_wt_sd as lower bound.

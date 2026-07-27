@@ -1,0 +1,34 @@
+=== A4-cpi-energy-seasonal: seasonal-dummy estimation (2026-07-23) ===
+
+PURPOSE: ABS 6401 energy sub-components (fuel x40081, elec x40055, gas x115524) and
+         food (x20001) are Original series only — no SA version published. The baseline
+         estimator demeaned but did not remove deterministic seasonality, attenuating
+         pass-through estimates (energy d_pm insig at t=0.51 in baseline).
+FIX:     Three quarterly seasonal dummies (D1=Q1, D2=Q2, D3=Q3; Q4=reference) added to
+         both food and energy OLS. Regressors (piQ_dom, pi_m, pi_icp) are already SA.
+         Treatment consistent across all three energy sub-components (applied to the
+         composite pi_en = 0.50*fuel + 0.35*elec + 0.15*gas before regression).
+NOTE:    No X-13 binary in repo; deterministic dummies are the reproducible alternative.
+
+--- BASELINE (demeaned, no seasonal dummies) ---
+[food-BASE]   d_piQ_dom=0.2831 (t=+3.25)  d_pcom=0.0346 (t=+2.51)  R2=0.081 DW=1.71 N=142 std=0.984
+[energy-BASE] d_pm=0.0660 (t=+0.51)      d_pcom=0.0989 (t=+1.85)  R2=0.048 DW=2.12 N=142 std=3.401
+
+--- SEASONAL-CORRECTED (D1/D2/D3 dummies, Q4=reference) ---
+[food-SEAS]   d_piQ_dom=0.2695 (t=+3.02)  d_pcom=0.0320 (t=+2.28)  R2=0.099 DW=1.69 N=142 std=0.989
+              const(Q4-mean)=+0.839(t=+5.01) D1=+0.025(t=+0.10) D2=-0.287(t=-1.22) D3=-0.225(t=-0.96)
+              food residual std: 0.989 (baseline 0.984, improvement -0.5%)
+
+[energy-SEAS] d_pm=0.0654 (t=+0.49)      d_pcom=0.1010 (t=+1.85)  R2=0.079 DW=2.10 N=142 std=3.394
+              const(Q4-mean)=+0.099(t=+0.17) D1=+0.678(t=+0.81) D2=+0.934(t=+1.15) D3=+1.696(t=+2.10)
+              energy residual std: 3.394 (baseline 3.401, improvement 0.2%)
+
+--- COEFFICIENT DELTAS (seasonal minus baseline) ---
+delta d_food_piQ:  -0.0136  (0.2831 -> 0.2695)
+delta d_food_pcom: -0.0025  (0.0346 -> 0.0320)
+delta d_en_pm:     -0.0006  (0.0660 -> 0.0654)
+delta d_en_pcom:   +0.0021  (0.0989 -> 0.1010)
+
+--- PROMOTION RECOMMENDATION ---
+No automatic promotion to au_pac.mod (Hard Rule 3). Human adjudication required.
+See report: research/fix_workflow_2026-07-23/A4-cpi-energy-seasonal.md

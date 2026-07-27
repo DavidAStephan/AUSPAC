@@ -1,0 +1,11 @@
+Mining employment elasticity to mining VA  n_q_m  (au_pac.mod: ln_N_m = ln_N_m(-1) + n_q_m*dln_Q_m)
+model form: dln_N_m = c + n_q_m*dln_Q_m, mining persons employment on mining VA growth
+
+[persons, with const]  n_q_m = +0.2241 (t=+1.70)  const = +0.0065 (t=+2.17)  R2=0.023 DW=1.55 N=125
+[persons, no const]    n_q_m = +0.3330 (t=+2.68)  R2=-0.014 DW=1.50 N=125
+[hours-incl, w const]  elas  = +0.3204 (t=+1.83)  R2=0.026 N=125
+
+=> n_q_m = 0.2241  (headline = with-constant slope; constant absorbs the mining-employment
+   trend, which the model carries via ln_N_star; written back verbatim per the no-calibration rule).
+   Confirms the original 'AU OLS t=1.70' label (audit #10): 0.2241 IS the verbatim OLS estimate,
+   it merely lacked a committed producing script. Value UNCHANGED -> zero IRF/identity impact.

@@ -1,0 +1,16 @@
+================ Import-price two-step Engle-Granger ECM (P-D) ================
+Sample 01-Jun-1970..01-Dec-2025  T=223   HAC lag=4
+--- Step 1: cointegrating level  log p_M = c + beta0*log p_Q + b_fx*log TWI ---
+  const      =   6.6030
+  beta0 (pQ) =   0.4255   (t=11.48)   [VA-price weight; FR-BDF 0.56]
+  b_fx (TWI) =  -0.9616   (t=-12.56)   [expect <0: AUD up -> imports cheaper]
+  => long-run FX pass-through (-b_fx) = 0.9616   [FR-BDF (1-beta0)=0.44]
+  Engle-Granger ADF t on resid(-1)   = -2.767   [cointegrated if < ~-3.4]
+--- Step 2: error-correction  Dlog p_M = b_ECM*resid(-1) + AR + Dlog pQ + Dlog TWI ---
+  b_ECM        =  -0.0255   (t=-2.27)   [speed; must be <0; FR-BDF ~ -0.07]
+  SR Dlog pQ   =   0.5285   (t=4.60)   [short-run VA-price pass-through]
+  SR Dlog TWI  =  -0.5494   (t=-15.14)   [short-run FX; model b_sr_pm=-this=0.549]
+  R^2 (SR)     =   0.5747
+------------------------------------------------------------------------------
+VERDICT: cointegration weak / signs off -> IMPOSE FR-BDF beta0=0.44 (FX passthru 0.44);
+         estimate only b_ECM=-0.026 (if <0) else fall back to -0.07.

@@ -1,0 +1,22 @@
+dl imports re-estimation — IMPOSE unit demand elasticity (beta_m_ne = 1.0)
+Generated 23-Jul-2026 18:37:11 by run_imports_dl_withfile.m (two-step Engle-Granger)
+
+Series fix: A2304098T (SA Private GFCF Dwellings-Total) via get_series (TX-F1 fix, 9061a61/7b75083).
+Old series was A2304223T (Henderson-TREND Ownership Transfer Costs, col 12), wrong series AND Trend type.
+
+STEP 1 (levels, trend only; N=131, R^2=0.931):  (ln_m - ln_d_iad)*100
+  const   +889.39  (t=+189.0)   [absorbs level offset]
+  trend     +0.9489 (t=+0.00)   [import-penetration: imports outgrow demand 3.8%/yr]
+  s_gap    +54.82  (t=+3.26)    [gamma WRONG-SIGNED (+) -> AU cannot identify relative price]
+
+STEP 2 (ECM on z(-1); N=126, R^2=0.043):
+  z(-1)    -0.0480 (t=-2.01)   [error-correcting, SIGNIFICANT, right sign]
+  dln_m(-1) +0.0804 (t=+1.08)
+
+PROMOTION CANDIDATES (do NOT write to au_pac.mod without human adjudication):
+  b0_m_ne    = 0.0480   estimated (was 0.0618, Tier-3 re-transcription from pre-fix snapshot)
+  b1_m_ne    = 0.0804   estimated (was 0.2320, inflated by old Trend series)
+  gamma_m_ne = -0.40    KEPT calibrated (AU OLS wrong-signed; calibrate where data fails)
+
+au_pac.mod current values (pre-promotion): b0_m_ne=0.0618, b1_m_ne=0.2320
+Delta: b0_m_ne -0.0138 (-22%), b1_m_ne -0.1516 (-65%)

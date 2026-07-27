@@ -1,0 +1,11 @@
+W3 trend-NAIRU / Okun -- Australia
+sample N=128 quarters (au_urate, au_ygap from dataset.csv)
+
+  HP-trend(au_urate) AR(1)  rho_ustar = 0.9730   (NAIRU near-I(1); model CALIBRATED 0.97, <1)
+  mean HP-trend             u_star_ss = 6.04 pp  (~AU NAIRU level; RBA ~4.5)
+  Okun: d(cyc u-rate)/d(output gap) = -0.2778  (R2=0.42) -- negative as expected
+
+WRITEBACK (au_pac.mod W3): rho_ustar=0.97 (calibrated near-I(1), <1 keeps the state stationary),
+  u_star_ss=6.0 (report-only NAIRU level). kappa_unm RETIRED: NAIRU now enters effective labour supply (dln_emprate), not an additive potential shifter.
+  kappa_w STAYS 34.32 (ratified 2026-06-14, t=-2.96); the NAIRU enters the wage slack as
+  +kappa_w*(u_star_gap/100), the symmetric (cyclical - NAIRU) form, bit-identical for non-NAIRU shocks.

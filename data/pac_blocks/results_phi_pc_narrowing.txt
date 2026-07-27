@@ -1,0 +1,108 @@
+=================================================================================
+estimate_phi_pc_narrowing.m   run 2026-07-27 12:15:18
+omega_pc = 0.2162 (READ)   b_sr_pm = 0.5494 (CLOSED, read-only)
+model map: impact CPI ERPT = 0.0923 - 0.0836*phi_pc   (2026-07-28 sec 5.2)
+=================================================================================
+
+---------------- ROUTE 0: reproduce [0.48,1.00] and locate its width ----------------
+  target HFCE impact, full sample = +0.0284 (se 0.0120) -> phi = 0.7644 (se 0.1435)  95%CI [0.483, 1.046]
+  target HFCE impact, 1993Q2+   = +0.0011 (se 0.0066) -> phi = 1.0909 (se 0.0789)  95%CI [0.936, 1.246]
+  width is ENTIRELY 2*1.96*se(target)/0.0836.  |d ERPT/d phi| = 0.0836 = 7.0x the target se,
+  so the objective is NOT flat and phi is locally well identified.  The binding constraint is
+  the PRECISION OF THE DATA MOMENT, not identification.
+  a 95% width of 0.20 needs se(target) <= 0.0043, i.e. a 2.8x se reduction (~8x more obs).
+
+---------------- ROUTE A [HFCE | full | GSTdum=0] ----------------
+  N=215 | border rho=+0.128 g0=-0.5027 (t -17.06) | consumer rho=+0.549 g0=-0.0284 (t -2.37)
+  cumulative ERPT (model sign, permanent 1% depreciation), h=0..12
+    border  : +0.503 +0.677 +0.597 +0.649 +0.540 +0.512 +0.437 +0.484 +0.428 +0.421 +0.420 +0.420 +0.420 
+    consumer: +0.0284 +0.0488 +0.0683 +0.0854 +0.1107 +0.1159 +0.1145 +0.1088 +0.1114 +0.1128 +0.1136 +0.1140 +0.1142 
+    se cons :  0.0120  0.0175  0.0188  0.0202  0.0255  0.0303  0.0336  0.0342  0.0378  0.0408  0.0426  0.0437  0.0444 
+  CMD over h=0..12 : omega=0.1181 (se 0.0272)  PHI=0.7900 (se 0.0468)  95%CI [0.698, 0.882]
+    J = 12.51 on 11 df (p=0.3265)  <- tests the border-inherited-timing restriction itself
+    omega vs model omega_pc=0.2162 : -3.60 sd
+    nested phi=0 (CURRENT MODEL): omega=-0.0010  J0=33.39 on 12 df ; J0-J=20.88 on 1 df (p=0.0000)
+    implied impact CPI ERPT at phi = 0.0263 (se 0.0039)   [data moment se was 0.0120]
+
+---------------- ROUTE A [HFCE | full | GSTdum=1] ----------------
+  N=215 | border rho=+0.132 g0=-0.5040 (t -16.88) | consumer rho=+0.556 g0=-0.0279 (t -2.32)
+  cumulative ERPT (model sign, permanent 1% depreciation), h=0..12
+    border  : +0.504 +0.680 +0.601 +0.653 +0.547 +0.516 +0.440 +0.487 +0.434 +0.427 +0.426 +0.426 +0.426 
+    consumer: +0.0279 +0.0470 +0.0651 +0.0816 +0.1053 +0.1112 +0.1106 +0.1053 +0.1068 +0.1077 +0.1081 +0.1084 +0.1085 
+    se cons :  0.0120  0.0178  0.0197  0.0215  0.0273  0.0321  0.0350  0.0355  0.0394  0.0425  0.0444  0.0455  0.0462 
+  CMD over h=0..12 : omega=0.1047 (se 0.0257)  PHI=0.7800 (se 0.0374)  95%CI [0.707, 0.853]
+    J = 9.57 on 11 df (p=0.5692)  <- tests the border-inherited-timing restriction itself
+    omega vs model omega_pc=0.2162 : -4.34 sd
+    nested phi=0 (CURRENT MODEL): omega=-0.0018  J0=26.08 on 12 df ; J0-J=16.51 on 1 df (p=0.0000)
+    implied impact CPI ERPT at phi = 0.0271 (se 0.0031)   [data moment se was 0.0120]
+
+---------------- ROUTE A [HFCE | 1993Q2+ | GSTdum=1] ----------------
+  N=132 | border rho=+0.102 g0=-0.4824 (t -13.05) | consumer rho=+0.400 g0=+0.0023 (t +0.35)
+  cumulative ERPT (model sign, permanent 1% depreciation), h=0..12
+    border  : +0.482 +0.604 +0.523 +0.578 +0.490 +0.470 +0.367 +0.396 +0.360 +0.357 +0.357 +0.356 +0.356 
+    consumer: -0.0023 +0.0032 +0.0081 +0.0097 +0.0205 +0.0174 +0.0069 +0.0052 -0.0050 -0.0091 -0.0108 -0.0114 -0.0117 
+    se cons :  0.0066  0.0089  0.0137  0.0146  0.0202  0.0254  0.0293  0.0281  0.0312  0.0330  0.0339  0.0344  0.0346 
+  CMD over h=0..12 : omega=-0.0144 (se 0.0077)  PHI=0.1750 (se 0.1029)  95%CI [-0.027, 0.377]
+    J = 18.86 on 11 df (p=0.0637)  <- tests the border-inherited-timing restriction itself
+    omega vs model omega_pc=0.2162 : -30.13 sd
+    nested phi=0 (CURRENT MODEL): omega=0.0078  J0=19.21 on 12 df ; J0-J=0.35 on 1 df (p=0.5525)
+    implied impact CPI ERPT at phi = 0.0777 (se 0.0086)   [data moment se was 0.0120]
+
+---------------- ROUTE A [CPI | full | GSTdum=1] ----------------
+  N=141 | border rho=+0.084 g0=-0.4910 (t -13.04) | consumer rho=+0.148 g0=+0.0065 (t +0.46)
+  cumulative ERPT (model sign, permanent 1% depreciation), h=0..12
+    border  : +0.491 +0.625 +0.557 +0.619 +0.524 +0.498 +0.416 +0.442 +0.398 +0.394 +0.394 +0.394 +0.394 
+    consumer: -0.0065 -0.0238 -0.0058 -0.0094 -0.0031 -0.0142 -0.0117 -0.0187 -0.0166 -0.0163 -0.0162 -0.0162 -0.0162 
+    se cons :  0.0141  0.0158  0.0149  0.0191  0.0220  0.0267  0.0300  0.0312  0.0349  0.0357  0.0358  0.0358  0.0358 
+  CMD over h=0..12 : omega=-0.0373 (se 0.0217)  PHI=0.1750 (se 0.0150)  95%CI [0.146, 0.204]
+    J = 9.45 on 11 df (p=0.5807)  <- tests the border-inherited-timing restriction itself
+    omega vs model omega_pc=0.2162 : -11.69 sd
+    nested phi=0 (CURRENT MODEL): omega=-0.0152  J0=11.59 on 12 df ; J0-J=2.15 on 1 df (p=0.1429)
+    implied impact CPI ERPT at phi = 0.0777 (se 0.0013)   [data moment se was 0.0120]
+
+---------------- ROUTE B: direct Koyck-pipeline NLS on the pi_c equation ----------------
+  d p_C = c + a*d p_Q + b_EC*(p_C_star(-1)-p_C(-1)) + omega*PIPE(phi) + gst*D + e
+  PIPE_t = sum_{k=0..16} w_k d p_M_{t-k},  w_k = (1-phi)phi^k normalised
+  [HFCE full    GST1] N=208  UNRESTRICTED d p_M lags 0..8
+    coef: +0.0601 -0.0016 +0.0114 +0.0154 +0.0239 +0.0173 +0.0072 +0.0138 +0.0023 
+    t   : +4.66 -0.11 +0.61 +1.86 +1.28 +2.17 +0.77 +1.19 +0.27 
+    sum(0..8) = +0.1498 (model omega_pc 0.2162)  impact share = +0.401
+    KOYCK NLS: PHI = 0.7640 (HAC se 0.1168) 95%CI [0.535, 0.993] | omega = 0.1480 (se 0.0608)
+      impact weight omega*(1-phi) = 0.0349 | mean lag 3.24 q | R2 = 0.7792
+      implied impact CPI ERPT (model map) = 0.0284 (se 0.0098)
+      geometric restriction check, free DL minus omega*w_k: +0.0248 -0.0286 -0.0092 -0.0003 +0.0119 +0.0081 +0.0001 +0.0084 -0.0018 
+
+  [HFCE full    GST0] N=208  UNRESTRICTED d p_M lags 0..8
+    coef: +0.0595 +0.0031 +0.0104 +0.0172 +0.0246 +0.0164 +0.0047 +0.0128 +0.0049 
+    t   : +4.53 +0.22 +0.55 +2.11 +1.31 +1.96 +0.53 +1.10 +0.54 
+    sum(0..8) = +0.1535 (model omega_pc 0.2162)  impact share = +0.387
+    KOYCK NLS: PHI = 0.7580 (HAC se 0.1156) 95%CI [0.531, 0.985] | omega = 0.1503 (se 0.0601)
+      impact weight omega*(1-phi) = 0.0364 | mean lag 3.13 q | R2 = 0.7721
+      implied impact CPI ERPT (model map) = 0.0289 (se 0.0097)
+      geometric restriction check, free DL minus omega*w_k: +0.0228 -0.0248 -0.0107 +0.0012 +0.0124 +0.0072 -0.0023 +0.0075 +0.0009 
+
+  [HFCE 1993Q2+ GST1] N=132  UNRESTRICTED d p_M lags 0..8
+    coef: +0.0289 -0.0151 +0.0019 -0.0052 +0.0239 +0.0013 -0.0027 +0.0128 -0.0064 
+    t   : +2.78 -1.73 +0.25 -0.63 +2.48 +0.15 -0.44 +1.03 -0.88 
+    sum(0..8) = +0.0395 (model omega_pc 0.2162)  impact share = +0.731
+    KOYCK NLS: PHI = 0.0000 (HAC se 0.9419) 95%CI [-1.846, 1.846] | omega = 0.0238 (se 0.0158)
+      impact weight omega*(1-phi) = 0.0238 | mean lag 0.00 q | R2 = 0.5598
+      implied impact CPI ERPT (model map) = 0.0923 (se 0.0787)
+      geometric restriction check, free DL minus omega*w_k: +0.0051 -0.0151 +0.0019 -0.0052 +0.0239 +0.0013 -0.0027 +0.0128 -0.0064 
+
+  [CPI  full    GST1] N=142  UNRESTRICTED d p_M lags 0..8
+    coef: +0.0226 -0.0308 +0.0127 +0.0060 +0.0162 -0.0066 -0.0006 -0.0034 +0.0085 
+    t   : +1.04 -1.73 +0.99 +0.44 +1.40 -0.65 -0.05 -0.21 +0.62 
+    sum(0..8) = +0.0246 (model omega_pc 0.2162)  impact share = +0.920
+    KOYCK NLS: PHI = 0.0000 (HAC se 3.4097) 95%CI [-6.683, 6.683] | omega = 0.0125 (se 0.0282)
+      impact weight omega*(1-phi) = 0.0125 | mean lag 0.00 q | R2 = 0.4236
+      implied impact CPI ERPT (model map) = 0.0923 (se 0.2850)
+      geometric restriction check, free DL minus omega*w_k: +0.0101 -0.0308 +0.0127 +0.0060 +0.0162 -0.0066 -0.0006 -0.0034 +0.0085 
+
+---------------- ROUTE C: IV pipeline (d p_M instrumented by dlog TWI lags 0..8) ----------------
+  N=208  IV/GMM PHI = 0.0000 | omega = 0.0389 | impact omega*(1-phi) = 0.0389
+  J(phi) min 6.693 at phi=0.000 ; 95% criterion-inversion set [0.000, 0.730] (width 0.730)
+  J(phi) at phi=0: 6.693 ; at 0.5: 8.167 ; at 0.75: 10.864 ; at 0.9: 12.937
+
+wrote data/pac_blocks/phi_pc_dataprofile.mat
+DONE 2026-07-27 12:15:18

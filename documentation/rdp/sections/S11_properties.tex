@@ -106,14 +106,14 @@ initial build are stationary deviations that vanish on the balanced-growth path.
 
 The long-run supply-side coherence follows directly (re-derived 2026-07-24 under
 $\rho_{pop}=0.5579$).  A permanent $+1$ per cent population shock raises GDP by
-$+0.713$ per cent at Q40 and $+0.990$ per cent at Q200 (LR ratio $\to 1.000$);
+$+0.713$ per cent at Q40 and $+0.990$ per cent at Q200 (LR ratio $\to 0.990$);
 per-capita output is unchanged in the long run.  Transit is faster than the
 $\rho_{pop}=0.95$ vintage (which gave $+0.570\%$ at Q40) because lower persistence
 front-loads the level effect.  A permanent $-1$\,pp NAIRU reduces the effective
 unemployment rate, raising GDP by $+1.05$ per cent through the $(1-u^*)$
 employment-rate margin in the effective labour-supply aggregate.  A permanent $+1$ per
 cent in trend hours raises GDP by $+0.799$ per cent at Q40 and $+0.992$ per cent at
-Q200 (LR ratio $\to 1.000$).  And a permanent $+1$ per cent labour-augmenting TFP
+Q200 (LR ratio $\to 0.992$).  And a permanent $+1$ per cent labour-augmenting TFP
 innovation raises GDP $+0.608$ per cent at Q40 and $+0.988$ per cent at Q200 --- again
 approximately $1{:}1$ --- because the desired capital-output ratio
 $k^* \to 0$ ensures the capital channel does not over-accumulate relative to the TFP
@@ -149,7 +149,7 @@ remains bounded and stationary (steady-state zero), serving as a diagnostic guar
 bounds any residual demand-supply wedge against the published ABS GDP-E/GDP-P discrepancy
 and flags any sign error in the expenditure-side composition.
 The dimensions of the live model are $\mathbf{405}$ declared endogenous variables
-(359 block-declared plus 46 Dynare auxiliaries), $\mathbf{92}$ exogenous shocks, and
+(359 block-declared plus 46 Dynare auxiliaries), $\mathbf{93}$ exogenous shocks, and
 $\mathbf{657}$ parameters.
 
 %---------------------------------------------------------------------------
@@ -461,7 +461,7 @@ by the shock.
   AUD appreciates $-1.540\%$ at Q6 (\texttt{CURRENT\_IRF\_PINS.txt}, current vintage).
 \end{figure}
 
-\paragraph{1 s.d.\ TFP shock.}
+\paragraph{Permanent $+1$ per cent TFP shock.}
 A permanent labour-augmenting TFP innovation raises potential output, loosens the output
 gap, and puts mild downward pressure on inflation through the output-gap channel.
 Because $\ln\lambda^{N}_{LR}$ is a random walk in $\varepsilon^{\lambda N,LR}$
@@ -558,11 +558,19 @@ rise in the log world commodity price is $+0.22$ to $+0.27$ across all nine
 specification $\times$ sub-sample cells (tightest $+0.2206$, HAC s.e.\ $0.0739$,
 $t = 2.99$, filter-free, 1993:Q2 onwards); and (ii) the medium-horizon
 ($h = 7\ldots15$) local-projection elasticity of the real-exchange-rate \emph{gap} to the
-contemporaneous commodity \emph{gap} is $+0.0673$ (full sample) / $+0.0513$
-(1993:Q2 onwards).  Only (ii) is commensurate with the model's own medium-horizon
-gap response; (i) is a nominal-TWI level object and is not a substitute for it.  Against
-(ii) the production-VAR model over-responds by a factor of $11.4$--$15.0$, which is
-recorded as an open calibration question, not as a ratified property of the model.
+contemporaneous commodity \emph{gap} is construction-sensitive over $0.05$--$0.30$, of which
+$+0.0673$ (full sample) / $+0.0513$ (1993:Q2 onwards) is the \textbf{lower bound, not the centre}
+(RE-CORRECTED 2026-07-30, \texttt{research/session\_2026-07-30/}: the wording previously here ---
+that (ii) alone ``is commensurate with the model's own medium-horizon gap response'' --- overstated
+the case. (ii)'s numerator is a two-sided HP1600 gap of $\ln$ TWI and its denominator is a one-sided
+AR($0.92$) accumulator of commodity growth: two differently-detrended objects, not a uniquely
+commensurate one. Four independent in-repo anchors instead put this same commodity$\to$RER object
+at $0.107$--$0.221$).  (i) is a nominal-TWI level object and is not a substitute for (ii) either
+way.  Against (ii), the production-VAR model over-responds by \textbf{$2.5\times$--$15\times$}
+depending on construction ($t \in [+2.6,+9.2]$) --- the previously-printed ``$11.4$--$15.0$'' factor
+is \textbf{withdrawn} as a point estimate; it is a property of the one mismatched construction, not
+of the object generally. This remains an open calibration question, not a ratified property of the
+model.
 (Until a 2026-07-26
 wiring correction, this loading was present only in the production-VAR branch and
 absent from the full-MCE/Hybrid branch, producing a wrong-signed forward-regime

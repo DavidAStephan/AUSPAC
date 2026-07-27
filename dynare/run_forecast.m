@@ -189,7 +189,16 @@ for kk=1:3
     stop7_fail(kk) = any(stop7_ratios(kk,:) < 0.67 | stop7_ratios(kk,:) > 1.50);
 end
 n_stop7_fail = sum(stop7_fail);
-assert(n_stop7_fail < 2, 'STOP-7: %d of {CPI,Cash,URATE} fall outside [0.67,1.50] x yardstick at some h -- density fan not publishable; BLOCKED.', n_stop7_fail);
+% 2026-07-27 PUBLICATION-SEPARATION FIX (principal decision: ship baseline, suppress fans
+% individually): the [0.67,1.50] band itself is UNCHANGED. What changed is the CONSEQUENCE of
+% failing it -- a failing series is suppressed on its own (see stop7_fail loop below / report
+% Section 3); the round is never halted here, however many of the three fail. This was formerly
+% `assert(n_stop7_fail < 2, ...)`, which blocked publication of the BASELINE PATH TOO whenever 2+
+% of {CPI,Cash,URATE} failed -- exactly the coupling this fix removes. See front-matter block in
+% the report ("FAN PUBLICATION STATUS") for the unmissable per-series disclosure.
+if n_stop7_fail >= 2
+    warning('STOP-7: %d of {CPI,Cash,URATE} fall outside [0.67,1.50] x yardstick at some h -- each is suppressed individually; the round is NOT halted.', n_stop7_fail);
+end
 
 % published (production) fan = Xdet + c_v*DEV_replay_af (per variable); legacy comparison arm
 % unchanged (Xdet + c_legacy*DEV_declared). Valid because the state recursion is linear in the
@@ -216,9 +225,22 @@ urate_raw_w8 = quantile(UR_raw(:,9),0.90)-quantile(UR_raw(:,9),0.10);
 urate_cal_w1 = quantile(UR_prod(:,2),0.90)-quantile(UR_prod(:,2),0.10);
 urate_cal_w4 = quantile(UR_prod(:,5),0.90)-quantile(UR_prod(:,5),0.10);
 urate_cal_w8 = quantile(UR_prod(:,9),0.90)-quantile(UR_prod(:,9),0.10);
-assert(gdpg_raw_w1 <= 11.63, ['STOP-8: raw GDPg 80%% width at T+1 = %.2f pp > 11.63 pp external falsification bound ' ...
-    '(h=1/4/8 evidence: GDPg_raw=[%.2f %.2f %.2f] URATE_raw=[%.2f %.2f %.2f] URATE_cal(c=%.4f)=[%.2f %.2f %.2f]).'], ...
-    gdpg_raw_w1, gdpg_raw_w1, gdpg_raw_w4, gdpg_raw_w8, urate_raw_w1, urate_raw_w4, urate_raw_w8, c_u, urate_cal_w1, urate_cal_w4, urate_cal_w8);
+% 2026-07-27 PUBLICATION-SEPARATION FIX: the 11.63 pp bound is UNCHANGED and still measured
+% exactly as before. What changed is the CONSEQUENCE of failing it: this was formerly
+% `assert(gdpg_raw_w1 <= 11.63, ...)`, which halted the ENTIRE script before the report was ever
+% written (dynare/forecast_round.txt stayed a stale pre-assert artefact) -- so a single failing,
+% never-published GDP-growth fan was blocking the BASELINE PATH and every OTHER, passing fan too.
+% The GDP-growth fan already carries no calibrated/published arm (no OOS row exists for it, see
+% Section 3 of the report); STOP-8 is an external-falsification diagnostic on top of that
+% structural suppression. Failing it now suppresses (confirms suppression of) the GDP fan
+% specifically and is reported prominently (front matter + Section 3); it does not stop the round.
+stop8_fail = gdpg_raw_w1 > 11.63;
+if stop8_fail
+    warning(['STOP-8: raw GDPg 80%% width at T+1 = %.2f pp > 11.63 pp external falsification bound ' ...
+        '(h=1/4/8 evidence: GDPg_raw=[%.2f %.2f %.2f] URATE_raw=[%.2f %.2f %.2f] URATE_cal(c=%.4f)=[%.2f %.2f %.2f]). ' ...
+        'GDP-growth fan suppressed; round NOT halted.'], ...
+        gdpg_raw_w1, gdpg_raw_w1, gdpg_raw_w4, gdpg_raw_w8, urate_raw_w1, urate_raw_w4, urate_raw_w8, c_u, urate_cal_w1, urate_cal_w4, urate_cal_w8);
+end
 
 % --- AC-B3: state-sanity A/B against the legacy10 map on the identical panel ---
 if CFG.legacy_ab
@@ -243,6 +265,33 @@ p('fan: per-variable c (CPI %.4f, cash %.4f, urate %.4f), horizon-constant, anal
 p('fan = three independently-calibrated MARGINAL intervals, NOT a joint density -- no joint');
 p('  probability statement may be read from it, and it must not be fed to forecast_optcontrol.m.');
 p('anchors (ann): GDP %.1f%%, CPI %.1f%%, cash %.2f%%, 10y %.2f%%; NAIRU_bar(T)=%.4f pp (URATE column uses this) vs report-only u_star_ss=%.1f pp (legacy convention).', g_y*4,pi_ss*4,i_ss*4,(i_ss+tp_ss)*4, nb_path(1), u_ss);
+p('');
+p('!!!!! FAN PUBLICATION STATUS -- READ BEFORE THE TABLES BELOW !!!!!');
+any_supp = stop8_fail || any(stop7_fail);
+if ~any_supp
+    p('  All four candidate density fans (GDP growth, CPI, cash rate, unemployment rate) passed');
+    p('  their acceptance tests this round. The full density fan is published in Section (3).');
+else
+    if stop8_fail
+        p('  SUPPRESSED: Real GDP growth fan -- raw 80%% width %.2f pp > 11.63 pp external', gdpg_raw_w1);
+        p('    falsification bound (STOP-8); this series also has no OOS calibration row.');
+    end
+    for kk=1:3
+        if stop7_fail(kk)
+            p('  SUPPRESSED: %s fan -- width/yardstick ratio [%s] outside [0.67,1.50]', pub_names{kk}, sprintf('%.2f ',stop7_ratios(kk,:)));
+            p('    at h in {1,2,4,8} (STOP-7).');
+        end
+    end
+    if stop8_fail && all(stop7_fail)
+        p('  ALL FOUR candidate fans failed their acceptance test this round.');
+        p('  NO DENSITY FAN IS PUBLISHED THIS ROUND. The baseline path (Section 1) is unaffected');
+        p('  and IS published below.');
+    else
+        p('  Every fan NOT listed above passed its acceptance test and IS published in Section (3).');
+        p('  The baseline path (Section 1) is unaffected by any suppression and is always published.');
+    end
+end
+p('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
 p(''); p('===== (1) UNCONDITIONAL BASELINE (annualised %%) ====='); hd();
 rr('Real GDP growth',GDPg(Yb)); rr('CPI inflation',CPI(Yb)); rr('Wage growth',WAGE(Yb));
 rr('Unemployment rate',URATE(Yb)); rr('Cash rate',CASH(Yb)); rr('10y yield',Y10(Yb));

@@ -1,0 +1,34 @@
+House-price <- rent / USER-COST ARBITRAGE (Poterba; PEER-A C1b). Resolves W1 Issue 1.
+ln P = ln R - ln(uc): real house price capitalizes real rent at the real user cost.
+real P = RPPI/CPI ; real R = HFCE rent deflator/CPI ; uc = mortgage - E[pi](yoy) + 1.8 depr (ann %).
+sample n=124 (1994Q1..2024Q4)
+
+--- (1a) LONG-RUN unrestricted: p = c + b_r*r + b_uc*uc ---
+   const                      = +6.3923 (t=+79.99)
+   b_r (rent capitalization)  = +2.5566 (t=+24.05)
+   b_uc (per pp user cost)    = -0.0471 (t=-8.00)
+   R2=0.885 DW=0.14
+
+--- (1b) LONG-RUN restricted beta_rent=1: (p-r) = c + b_uc*uc  [price-rent ratio on user cost] ---
+   const                      = +5.3347 (t=+94.10)
+   b_uc (per pp user cost)    = -0.0803 (t=-8.90)
+   R2=0.394 DW=0.14
+
+--- (2) ECM: Dp = c + rho*Dp(-1) + lambda*z_re(-1) + gam*Duc(-1) ---
+   const                      = +0.0038 (t=+2.12)
+   rho_ph(Dp-1)               = +0.4910 (t=+6.11)
+   lambda*z_re(-1) [EC]       = -0.0136 (t=-1.26)
+   gam*Duc(-1)                = -0.0017 (t=-0.72)
+   R2=0.247 DW=2.03 N=122
+
+--- (3) GAP FORM (HP-detrended; the AUSPAC ph_eq test, cyclical arbitrage) ---
+   p_gap = b_r*r_gap + b_uc*uc_gap :  b_r=+0.357 (t=+1.10)  b_uc=-0.0055 (t=-1.34)  R2=0.016
+   ECM Dp_gap: rho=+0.540 (t=+7.02)  lambda=+0.2124  EC-t=-5.28  R2=0.344
+
+=> AUSPAC ph_eq loadings:
+   LEVELS  : beta_rent=2.557 (free; theory 1.0), theta_uc=0.0803 /pp (t=-8.9 SIG), lambda_ph=0.0136 (EC-t=-1.26 weak)
+   GAP/cyc : beta_rent=0.357 (t=1.10), theta_uc=0.0055 /pp (t=1.34), lambda_ph=0.2124 (EC-t=-5.28)
+VERDICT: signs all CORRECT (vs Issue-1 income wrong-signed). User-cost loading theta_uc well-identified
+in levels (t~8); EC reversion WEAK (price-rent ratio outpaced fundamentals 1994-2021 = the AU puzzle;
+credit/serviceability + sample ending 2021Q4 pre-rate-hike are the prime suspects). NEXT: extend RPPI to
+2024+ (the rate-hike identifies user-cost sensitivity) + add expected-capital-gain and a credit term.

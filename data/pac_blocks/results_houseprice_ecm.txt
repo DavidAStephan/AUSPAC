@@ -1,0 +1,18 @@
+House-price error-correction (ECB-MC transfer C1, model-form ECM, pp)
+ph_gap = HP-gap(log real house price); real = RPPI / CPI(cumprod au_pi); rrgap = i_gap - pi_au_gap
+
+overlap sample n=115 ((1993, 2)..(2021, 4))
+
+   const                  = +0.0389 (t=+0.25)
+   rho_ph(dln_ph-1)       = +0.5351 (t=+6.44)
+   alpha_ph_y(ygap-1)     = -0.1792 (t=-1.17)
+   alpha_ph_r(rrgap-1)    = -0.7537 (t=-2.58)
+   -lambda_ph(ph_gap-1)   = -0.1865 (t=-4.24)
+   R2=0.341 DW=2.24 N=113  std(eps_ph)=1.6499
+
+=> rho_ph=0.5351 alpha_ph_y=-0.1792 alpha_ph_r=-0.7537 lambda_ph=0.1865
+   effective ph_gap AR root = 1-lambda_ph = 0.8135 (replaces the 0.98 near-unit-root)
+Note: Engle-Granger long-run income/rate loadings were insignificant (income wrong-signed) on the
+115q sample; the EC SPEED lambda_ph is significant (t~-4.4) so prices DO mean-revert to the
+fundamental trend; cyclical income+real-rate enter short-run. All coeffs verbatim (no-calibration).
+Wired REPORT-ONLY (ph_gap feeds only MAPI_hat) -> live IRFs bit-identical, BK-safe.

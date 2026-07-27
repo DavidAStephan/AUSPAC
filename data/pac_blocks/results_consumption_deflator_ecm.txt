@@ -1,0 +1,10 @@
+============ Consumption-deflator two-step ECM (P-A, b_ECM_pc) ============
+Sample 01-Jan-1980..01-Oct-2025  T=184  HAC lag=4  omega_pc=0.23
+--- Step 1: log p_C = c + a_vapq*log p_Q + a_m*log p_M (free, diagnostic) ---
+  a_vapq = 0.8575 (t=59.68)   a_m = 0.2038 (t=4.61)
+  Engle-Granger ADF t on resid(-1) = -1.542 [cointegrated if < ~-3.4]
+--- Step 2: Dlog p_C = b_ECM_pc*(p_C_star(-1)-log p_C(-1)) + AR + Dp_C_star ---
+  b_ECM_pc = 0.0888 (t=9.55)  [model ECM speed; +(target-level); wp1044 0.07]
+  R^2(SR) = 0.7606
+--------------------------------------------------------------------------
+VERDICT: AU-estimated b_ECM_pc=0.0888 (sig, correct sign) -> write back.

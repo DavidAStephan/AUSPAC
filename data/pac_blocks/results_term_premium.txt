@@ -1,0 +1,19 @@
+W6 term-premium upgrades — AU re-estimation + US-leg calibration (10-Jul-2026 11:10:43)
+Sample: 1993Q1..2025Q4, N=131 (after 1 lag)
+
+[tp AR(1) re-confirm]  tp_proxy = au_i10/4 - au_irate (quarterly %)
+  rho_tp(hat)  = 0.8662  (se 0.0420, t=20.6)   [model: 0.8807 — CONFIRMED, left unchanged]
+  tp_ss(impl)  = 0.1771 q (= sample-mean spread; model tp_ss=0.30 left calibrated)
+  resid_sd     = 0.1160   R2 = 0.767
+
+[US/foreign spillover D2]  ustp_gap = rho_ustp*ustp_gap(-1) + eps_ustp ;  tp += beta2_tp*ustp_gap
+  rho_ustp  = 0.90   CALIBRATED (FRED ACMTP10 unreachable; ACM 10Y TP AR(1) ~0.85-0.95)
+  eps_ustp  = 0.06   CALIBRATED (percent class; cf eps_tp 0.05, eps_10y 0.0656)
+  beta2_tp  = 0.30   ADOPTED   (US->AU TP pass-through; AU 10Y tracks UST; no clean AU latent-TP series)
+
+[domestic cyclical D1]  tp += beta1_tp*yhat_au(-1)   (backward/predetermined — never a forward jumper)
+  beta1_tp  = 0.00   D2 ships first; D1 = a second sign-checked commit (small + prior; halve-then-zero if it resonates)
+
+UNITS: ustp_gap & eps_ustp are PERCENT class (x1), like tp/i_10y/eps_tp. beta2_tp dimensionless.
+TODO (data refresh): pull FRED ACMTP10 (+DGS10 cross-check), estimate rho_ustp + eps_ustp std,
+  and a beta2_tp regression of d(au_i10) on d(US 10Y); then write back if materially different.

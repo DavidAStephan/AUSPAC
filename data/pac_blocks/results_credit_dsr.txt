@@ -1,0 +1,9 @@
+Household credit / DSR block (wp1044 §3.7.2) — AU OLS (31-May-2026 12:07:15)
+DSR = RBA E2 debt-to-income (BHFDDIT) x RBA F5 mortgage rate (FILRHLBVS); HP-gap (pp).
+  DSR mean ~10% of income; gap std 1.155 pp
+  rho_DSR   = 0.8639   (se 0.0411, t=21.0)   R2=0.749, N=150   [eps_DSR std=0.5745 pp]
+  alpha_DSR = -0.1006   (se 0.2619, t=-0.4)   [Delta(DSR_gap)->dln_c; right-signed if <0]
+WRITEBACK (au_pac.mod): rho_DSR, alpha_DSR, eps_DSR std written back verbatim.
+NOTE: alpha_DSR is insignificant on AU data (weak credit channel) but the block now
+  EXISTS and is AU-estimated; follow-up = endogenous debt-stock ECM + aux-VAR/h_pac
+  consolidation so agents anticipate DSR shocks (cf. Round 4-8 consolidation).

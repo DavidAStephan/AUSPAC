@@ -21,6 +21,36 @@ dynare/*.txt
 !dynare/paper_irf_peaks.txt
 !dynare/au_pac_model_data_README.md
 
+# =============================================================================
+# ESTIMATOR OUTPUTS ARE EVIDENCE — TRACKED BY DEFAULT (provenance inversion, 2026-07-30;
+# WIDENED TO THE DIRECTORY 2026-07-27, F1 correction)
+# =============================================================================
+# `*.txt` at line 19 is a build-detritus rule that silently swallowed analyst EVIDENCE.
+# Seven load-bearing provenance defects in one week traced to it (see
+# research/provenance_2026-07-30/A_provenance_guard_design.md §1). Estimator OUTPUT is the
+# artefact a cited estimate must be reproducible from; it is source, not detritus.
+#
+# F1 CORRECTION (2026-07-27, this session's verifier flagged it): the original inversion was
+# anchored to three filename STEMS (results_*.txt, *_out.txt, REPRODUCTION_REPORT*.txt), so a
+# differently-named estimator output landing in this directory (measured: summary_foo.txt,
+# diag_bar.txt, phi_pc_profiles.txt) was STILL silently caught by *.txt at line 19. Widened to
+# the whole directory -- any .txt anywhere under data/pac_blocks/ is now tracked by default;
+# only .log/_log.txt run-detritus stays excluded (belt and braces below).
+#
+# Measured footprint of the ORIGINAL (stem-anchored) block at introduction: 48 files, ~82 KiB,
+# all small plain text. Largest single file 13.6 KiB (results_cpi_erpt_timing.txt). No
+# binaries, no generated data layers, no logs. The directory-wide widening adds 0 further
+# files at time of this fix (verified: no untracked non-results_/out-named .txt exists on disk
+# under data/pac_blocks/ today) -- it is prophylactic, closing the loophole before an estimator
+# uses it, not a retroactive capture.
+!data/pac_blocks/**/*.txt
+
+# Build detritus stays excluded even inside data/pac_blocks/ (belt and braces — these are
+# NOT re-included by the negation above, which is overridden here since these later patterns
+# win for any path matching both).
+data/pac_blocks/**/*.log
+data/pac_blocks/**/*_log.txt
+
 # --- MATLAB binaries ---
 *.mat
 *.asv
@@ -52,21 +82,20 @@ dynare/*.png
 # --- Tracked kappa_w lambda calibration pin (force-tracked; A2 2026-07-25, Leg D reads it) ---
 !dynare/aux/kappa_w_lambda_cache.txt
 
-# --- Tracked production wage-Phillips estimator results (force-tracked 2026-07-26, W1 wage-anchor
-#     provenance investigation: these two files were the root cause of the kappa_w=0.3432 provenance
-#     gap -- *.txt above silently dropped them while a robustness sibling
-#     (results_wage_phillips_constrained_precovid.txt) was force-tracked, so the anchor's own
-#     estimator output was never retained. research/session_2026-07-26/W1_wage_anchor_provenance.md ---
-!data/pac_blocks/results_wage_phillips.txt
-!data/pac_blocks/results_wage_phillips_constrained.txt
+# --- Tracked provenance-guard backlog pin (force-tracked; provenance inversion 2026-07-30,
+#     Leg E reads it via check_provenance.sh). Ratchet: this SET may only shrink -- see
+#     research/provenance_2026-07-30/A_provenance_guard_design.md §4.4/§5.2. ---
+!dynare/aux/provenance_backlog.txt
 
-# --- Tracked COMFX Phase-A evidence (force-tracked 2026-07-27, S3 landing: found by the same defect
-#     class as the wage-Phillips gap above -- *.txt / dynare/*.txt silently dropped analyst evidence
-#     that committed files (au_pac.mod:1480+ region, this repo's register) cite by name. The repo
-#     already force-tracks 99 results_* siblings under data/pac_blocks/, so this is a convention gap,
-#     not a policy choice. research/open project issues.md §1 (c); research/session_2026-07-27/ ---
-!data/pac_blocks/results_comfx_news.txt
-!data/pac_blocks/results_comfx_decay_test.txt
+# --- Wage-Phillips estimator results: superseded by the blanket data/pac_blocks/results_*.txt
+#     rule above (provenance inversion, 2026-07-30). These two per-file negations (originally
+#     force-tracked 2026-07-26, W1 wage-anchor provenance investigation) are now redundant;
+#     left as a pointer only. See research/session_2026-07-26/W1_wage_anchor_provenance.md ---
+#
+# --- COMFX Phase-A data/pac_blocks/ evidence: likewise superseded by the blanket rule above
+#     (originally force-tracked 2026-07-27, S3 landing). dynare/-rooted COMFX files below are a
+#     different directory, NOT covered by the data/pac_blocks/ blanket rule, and stay explicit.
+#     research/open project issues.md §1 (c); research/session_2026-07-27/ ---
 !dynare/a_comfx_activate_measure.txt
 !dynare/m7_feer_diag_out.txt
 !dynare/m7_feer_regime_out.txt

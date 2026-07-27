@@ -1,0 +1,10 @@
+W4 participation (B2) + hours (B3) gaps -- CALIBRATED (trend/COVID-dominated; see header)
+
+  lfp_gap = 0.85*lfp_gap(-1) + (-0.15)*u_gap(-1) + eps_lfp   (discouraged-worker; alpha<0)
+  h_gap   = 0.70*h_gap(-1)   + (0.50)*yhat_au(-1) + eps_h    (labour hoarding; alpha>0)
+  u_meas_rep = 100*(-ln_n_level + lfp_gap)   (report-only participation-adjusted u-rate gap, pp)
+
+  units: lfp_gap/h_gap/u_gap/yhat_au all FRACTION class -> fraction-on-fraction, no /100.
+  STAGE: driven-leaf (bit-identical for existing shocks, no regen). Live feedback into the
+         wage-slack u_gap = GATED (interacts with kappa_w=34.32 + the b_u_gap belief seam).
+  REFRESH: re-estimate on ABS 6202 (verify labels) with a COVID dummy / robustness samples.

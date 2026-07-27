@@ -1,0 +1,18 @@
+Financial-block persistence — AU single-equation OLS (Wave 2, 10-Jul-2026 11:10:32)
+Sample: 1993Q1..2025Q4, N=131 (after 1 lag)
+
+[tp] term-premium persistence  tp = rho_tp*tp(-1) + (1-rho_tp)*tp_ss + eps_tp
+  tp proxy = au_i10/4 - au_irate (quarterly %)
+  rho_tp      = 0.8662   (se 0.0420, t=20.6)   [model calibrated: 0.98]
+  tp_ss(impl) = 0.1771 q  (= sample-mean spread; model calibrated: 0.30)
+  resid_sd    = 0.1160    R2 = 0.767
+
+WRITEBACK: rho_tp = 0.8662 (dynamic coef, AU-identified). tp_ss LEFT calibrated
+  (the term premium is latent vs the observable spread; the sample-mean spread
+   0.177 is recorded for a future steady-state recalibration of tp_ss).
+
+[i_lh] mortgage-rate smoothing  (constrained model form)
+  rho_lh      = 0.9581   (se 0.0246, t=38.9)   [model calibrated: 0.97]
+  spread_lh(impl) = 0.5096 q  (model calibrated: 0.40)
+  R2 = 0.924, N = 127
+WRITEBACK: rho_lh = 0.9581 (dynamic coef). spread_lh LEFT calibrated (SS level).

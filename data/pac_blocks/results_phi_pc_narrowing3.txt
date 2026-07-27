@@ -1,0 +1,29 @@
+=============================================================================
+estimate_phi_pc_narrowing3.m  run 2026-07-27 12:25:33   DISCRIMINATING TEST
+  H_pipeline   : only the IMPORT leg is lagged (the proposed phi_pc remedy)
+  H_persistence: BOTH legs are lagged (pi_c is intrinsically sluggish; no phi_pc)
+=============================================================================
+
+[full   ] N=216   free DL on BOTH legs, lags 0..8
+  IMPORT   d p_M : coef +0.0537 -0.0031 +0.0106 +0.0021 +0.0178 +0.0089 +0.0185 +0.0091 +0.0093 
+                 : t    +4.73 -0.25 +0.74 +0.16 +1.38 +1.14 +2.30 +0.79 +1.07 
+  DOMESTIC d p_Q : coef +0.1794 +0.1120 +0.0681 -0.0036 +0.1133 +0.1314 +0.0358 -0.0033 -0.0011 
+                 : t    +4.01 +3.42 +2.15 -0.12 +3.01 +3.66 +1.36 -0.09 -0.03 
+  sum: import +0.1268 (model omega_pc 0.2162) | domestic +0.6319 (model 1-omega_pc 0.7838)
+  IMPACT SHARE  : import +0.423 | domestic +0.284
+  H0: impact shares EQUAL (=> the sluggishness is NOT import-specific): diff +0.139 (se 0.137) t +1.02
+  H0: DOMESTIC lags 1..8 all zero (the pipeline story requires this): Wald 85.78 on 8 df (p=0.0000)
+  H0: IMPORT   lags 1..8 all zero (the CURRENT model requires this): Wald 17.05 on 8 df (p=0.0296)
+
+[1993Q2+] N=132   free DL on BOTH legs, lags 0..8
+  IMPORT   d p_M : coef +0.0296 -0.0066 +0.0072 +0.0003 +0.0181 -0.0041 -0.0034 +0.0186 -0.0001 
+                 : t    +2.93 -0.71 +0.94 +0.03 +1.92 -0.54 -0.53 +1.56 -0.02 
+  DOMESTIC d p_Q : coef +0.1296 +0.0174 +0.0321 -0.0295 +0.0183 +0.1052 +0.0350 +0.0232 -0.0006 
+                 : t    +6.44 +0.76 +1.00 -1.21 +0.50 +4.60 +2.12 +0.96 -0.02 
+  sum: import +0.0597 (model omega_pc 0.2162) | domestic +0.3309 (model 1-omega_pc 0.7838)
+  IMPACT SHARE  : import +0.495 | domestic +0.392
+  H0: impact shares EQUAL (=> the sluggishness is NOT import-specific): diff +0.104 (se 0.237) t +0.44
+  H0: DOMESTIC lags 1..8 all zero (the pipeline story requires this): Wald 48.75 on 8 df (p=0.0000)
+  H0: IMPORT   lags 1..8 all zero (the CURRENT model requires this): Wald 10.13 on 8 df (p=0.2559)
+
+DONE 2026-07-27 12:25:33

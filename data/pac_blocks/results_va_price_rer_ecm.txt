@@ -1,0 +1,10 @@
+============ VA-price <-> real-RER cointegration (P-F, FR-BDF closure) ============
+Sample 01-Jun-1970..01-Dec-2025  T=223  HAC lag=4
+--- Step 1: log p_Q = c + a*pcm_aud (pcm_aud = -log TWI) ---
+  a (LR FX pass-through into VA price) = 2.3444 (t=7.78) [expect small; VA is domestic]
+  Engle-Granger ADF t on resid(-1)     = -1.496 [cointegrated if < ~-3.4]
+--- Step 2: Dlog p_Q = theta_rer*(pcm_aud(-1)-log p_Q(-1)) + AR + Dpcm_aud ---
+  theta_rer (VA-price RER ECM speed)   = 0.0067 (t=5.04) [must be >0; for au_pac.mod]
+  R^2(SR) = 0.3592
+----------------------------------------------------------------------------------
+VERDICT: VA price closes the real-RER gap (theta_rer=0.0067, sig) -> use it.

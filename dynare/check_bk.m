@@ -87,6 +87,24 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 disc = [0.92 0.97 0.95 0.98];   % beta_uip, kappa_10, beta_c, beta_w defaults
 try, pn = M_.param_names; pv_ = M_.params; gp = @(s,d) local_getp(pn,pv_,s,d); disc = [gp('beta_uip',0.92) gp('kappa_10',0.97) gp('beta_c',0.95) gp('beta_w',0.98)]; catch, end
 eig_band = max(1./disc)*(1+1e-3);
+% ⚠ TIGHT BOUND, NOT A LOOSE SANITY CHECK (recorded 2026-07-30, research/session_2026-07-30/A_3141_claim_audit.md
+% §2.3, §6): the 1e-3 headroom above the analytic max(1/disc) is small relative to how much of it the committed
+% HYBRID (REGIME=2) model already consumes. At the committed parameterisation max|eig|=1.087599179 sits
+% +0.000642657 above the analytic 1/beta_uip=1.086956522 -- i.e. 59.1% of the total 0.001086956 headroom is
+% already used up. The remaining headroom is 0.000444299, which is only 0.0409% of the eigenvalue's own
+% level -- so a structural change that displaces the beta_uip jumper root by MORE THAN +0.041% (of its
+% level) trips this gate. [FINAL-VERIFIER CORRECTION 2026-07-27: this comment previously read "as little
+% as +0.154%", which is the MEASURED rho_s displacement below, not the threshold; "as little as" wrongly
+% implied minimality and understated the tightness by ~3.8x. Recomputed from the band's own definition:
+% 1/beta_uip=1.086956522, band=1.088043478, headroom=0.001086957, used=0.000642657 (59.12%),
+% remaining=0.000444299 (40.88%) = 0.0409% of 1.087599179.] Worked example of a change that does trip it:
+% restoring rho_s to the PVMODE_iuip==1 branch moves the root to 1.089274, a +0.154% displacement, which
+% overshoots the band by 0.113% of the new level. NB the percentages have different denominators: 59.1%
+% and 40.9% are shares of the 0.001086957 headroom; 0.041%, 0.154% and 0.113% are fractions of the
+% eigenvalue's own level. Do not compare them directly. Do not assume this band has slack it does not have; a
+% future reader who takes "0.1% headroom" as "essentially unconstrained" repeats, in reverse, the mistake this
+% audit corrected (an unrelated structural change was mis-cited as breaking full-MCE determinacy when what it
+% actually broke was this tight HYBRID band).
 if ~isempty(strfind(flags,'REGIME=1'))
     % T9 (2026-07-04 industry-PAC audit): the 3.0 catch-all band was an admission, not a bound. The
     % full-MCE explosive roots are the PAC jumper roots 1/(beta_pac*(1-b0_k)) (binding = employment,

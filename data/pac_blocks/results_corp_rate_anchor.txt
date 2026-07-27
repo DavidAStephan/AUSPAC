@@ -1,0 +1,13 @@
+Corporate-rate anchor (W2) -- CASH-rate share of the WACC legs
+i_LB_firms = omega_lb*i_au + (1-omega_lb)*i_10y + s_LB_firms (and i_COE/i_BBB)
+data: RBA F5 FILRLBWAV (Large business; Variable; Weighted-average), monthly 1978-2019 -> q, /4 %/q
+
+   const          = +0.1506 (t=+4.93)
+   i_LB(-1) rho_lb = +0.5620 (t=+11.92)
+   cash     a2     = +0.2297 (t=+5.30)
+   i_10y    a3     = +0.2588 (t=+7.57)
+   R2=0.980 DW=1.14 N=106  a1+a2+a3=1.051 (model constraint=1)
+
+=> omega_lb = a2/(a2+a3) = 0.4702   (CASH-rate share of the business-loan anchor)
+   omega_coe = 0.15 , omega_bbb = 0.10  (CALIBRATED; equity/long bonds duration-long)
+   WRITEBACK: i_COE/i_LB_firms/i_BBB blended anchors + 6 SS touch-points (au_pac.mod W2).

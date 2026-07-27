@@ -1,0 +1,12 @@
+================ Export-price two-step Engle-Granger ECM (P-E) ================
+Sample 01-Sep-1982..01-Dec-2025  T=174  HAC lag=4
+--- Step 1: log p_X = c + w_va*log p_Q + w_com*log pcom(A$) ---
+  const  =   0.9524
+  w_va   =   0.2521  (t=5.02)   [VA-price weight]
+  w_com  =   0.5163  (t=12.73)   [commodity-in-AUD weight; expect >0]
+  EG-ADF t on resid(-1) = -1.841   [cointegrated if < ~-3.4]
+--- Step 2: Dlog p_X = b_ECM*resid(-1) + AR + Dlog pQ + Dlog pcom ---
+  b_ECM    =  -0.0347  (t=-1.53)   [speed; must be <0]
+  SR Dpcom =   0.5565  (t=27.31)   [short-run commodity pass-through]
+  R^2(SR)  =   0.9003
+------------------------------------------------------------------------------

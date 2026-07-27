@@ -1,0 +1,9 @@
+W5 endogenous inflation anchor (ECB-BASE eq71) -- IMPOSE structure, CALIBRATE omega
+  lambda_pibar = 0.93  (UNCHANGED anchor persistence; SS-exact)
+  omega_pibar  = 0.30  (CALIBRATED realized-inflation weight in the LR target)
+  => effective per-quarter realized-inflation loading = (1-lambda)*omega = 0.021
+
+  SANITY: AR(1) of HP-trend(au_pi) = 1.005 (N=131) ~ lambda_pibar (slow-moving anchor confirmed)
+  FOLLOW-UP: re-estimate omega on a true expectations observable (RBA G3 survey / 10y breakeven).
+  SEAM: belief VAR still treats pibar_au as the old pure-AR(1) anchor; full belief-companion
+        regen (regen_hpac + build_pv_var, pibar_au -> pi_au_gap proxy) is the GATED refinement.

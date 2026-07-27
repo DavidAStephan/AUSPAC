@@ -1,0 +1,35 @@
+Coupling 1: ToT income effect on consumption (estimate_coupling1_toti.py)
+common sample n=123 (1993-01-01 .. 2023-07-01)
+tot_gap = pcom_gap = HP-gap(log RBA i02 GRCPAIAD AUD, q-avg), lam=1600, *100 (pp)
+cgap = HP-gap(log au_consumption)*100 (pp); dlnC = 100*dln(au_consumption)
+corr(cgap,tot_gap)=+0.144
+
+[A1 cgap~tot_gap]
+    const                  = -0.00000 (se=0.16239, t=-0.00)
+    lambda_toti            = +0.02621 (se=0.01633, t=+1.61)
+    R2=0.021 DW=0.95 N=123
+
+[A2 cgap~tot_gap+ygap]
+    const                  = -0.02463 (se=0.07702, t=-0.32)
+    lambda_toti            = +0.00957 (se=0.00779, t=+1.23)
+    ygap                   = +1.52767 (se=0.07472, t=+20.44)
+    R2=0.782 DW=1.10 N=123
+
+[A3 cgap~tot_gap+cgap(-1)+ygap]
+    const                  = -0.02380 (se=0.07654, t=-0.31)
+    lambda_toti            = +0.00628 (se=0.00786, t=+0.80)
+    cgap(-1)               = +0.10638 (se=0.05021, t=+2.12)
+    ygap                   = +1.43550 (se=0.08577, t=+16.74)
+    R2=0.789 DW=1.33 N=122
+
+[B1 dlnC~tot_gap(-1)]
+    const                  = +0.77068 (se=0.16082, t=+4.79)
+    lambda_toti            = -0.01589 (se=0.01635, t=-0.97)
+    R2=0.008 DW=2.32 N=122
+
+[B2 dlnC~tot_gap+ygap]
+    const                  = +0.75927 (se=0.14853, t=+5.11)
+    lambda_toti            = -0.02179 (se=0.01495, t=-1.46)
+    ygap                   = +0.67105 (se=0.14359, t=+4.67)
+    R2=0.161 DW=2.08 N=122
+

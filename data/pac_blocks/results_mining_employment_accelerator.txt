@@ -1,0 +1,14 @@
+Mining employment leaf with PEER-A NEMIN short-run investment-rate accelerator
+au_pac.mod: ln_N_m = ln_N_m(-1) + n_q_m*dln_Q_m + a3_nem*(dln_ib_m - dln_k_m)
+model form: dln_N_m = c + n_q_m*dln_Q_m + a3_nem*(dln_ib_m - dln_k_m)
+accelerator regressor (dln_ib_m - dln_k_m) = Dlog(mining GFCF CVM) - Dlog(mining capital)
+
+[accelerator, w const] n_q_m = +0.2414 (t=+2.07)  a3_nem = +0.1762 (t=+6.02)  const = +0.0068 (t=+2.56)  R2=0.246 DW=1.90 N=125
+[output-only baseline] n_q_m = +0.2241 (t=+1.70)  R2=0.023 DW=1.55 N=125  (= estimate_mining_employment.py, pre-accelerator)
+
+=> n_q_m = 0.2414 , a3_nem = 0.1762  (joint OLS, written back verbatim per the
+   no-calibration rule). The accelerator is the ONLY PEER-A NEMIN piece AU supports: the long-run
+   MPL=w/p FOC (csmin/clmin/effmin) stays BLOCKED (wrong-signed/spurious on the single AU mining
+   boom). a3_nem is right-signed and strongly significant (t=+6.02); adding it lifts R2 0.023->0.246
+   and moves DW 1.55->1.90 (kills the residual autocorrelation of the output-only fit). The leaf is
+   fully backward (reads predetermined dln_ib_m, dln_k_m); no forward jumper, n_exp stays 5.

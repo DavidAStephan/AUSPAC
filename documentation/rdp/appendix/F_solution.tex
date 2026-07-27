@@ -50,15 +50,24 @@ PV $pv_{u,gap}$, and all five PAC belief polynomials remain VAR-formed.
 With three forward variables ($n_{\exp}=3$), the standard Blanchard--Kahn condition
 requires exactly three unstable eigenvalues of the system pencil; the gate checks equality
 and additionally bounds the monetary IRF.  The Hybrid regime passes with
-$\max|\mathrm{eig}|=1.08755$, within the pre-specified band $[\,1,\,1.08804\,]$.%
-\footnote{The upper bound in the band is the value recorded at the time the pin was set.
-  It is a documentation marker, not a tightly imposed constraint.}
+$\max|\mathrm{eig}|=1.087599$, within the pre-specified band $[\,1,\,1.088043\,]$.%
+\footnote{The bound is not a round number chosen for convenience: \texttt{check\_bk.m} sets it
+  to $\max_j(1/\delta_j)\times(1+10^{-3})$ over the model's four discount factors, whose binding
+  member is $1/\beta_{uip}=1/0.92=1.086957$, giving $1.088043$.  The admissible headroom is
+  therefore the interval between $1.086957$ and $1.088043$, of width $1.087\times10^{-3}$ --- not
+  the interval from $1$.  The band is narrow in practice: at $\max|\mathrm{eig}|=1.087599$ the
+  committed model has already consumed $59.1$ per cent of that headroom, so a displacement of the
+  binding $\beta_{uip}$ jumper root of only $0.041$ per cent of its own level exhausts the
+  remaining $40.9$ per cent and fails the gate.  Worked example: restoring $\rho_s$ to the
+  \texttt{PVMODE\_iuip==1} branch of the $s^{gap}$ equation displaces the root by $0.154$ per cent
+  (to $1.089274$), overshooting the bound by $0.113$ per cent
+  (\texttt{research/session\_2026-07-30/A\_3141\_claim\_audit.md}).}
 
 \paragraph{Full MCE regime (\texttt{REGIME=1}).}
 All five PV objects and the PAC belief polynomials (which collectively contribute six characteristic roots)
 are forward jumpers, giving $n_{\exp}=11$.  The gate uses the same
 \texttt{check\_bk.m} script with \texttt{DYN\_FLAGS="-DREGIME=1"} and passes with
-$\max|\mathrm{eig}|=2.05769$.
+$\max|\mathrm{eig}|=2.216785$, against an admissible bound of $2.221267$.
 An earlier diagnosis held that full MCE was intrinsically catastrophic on a trending-targets
 core; that finding is retired.  Two model changes resolved it: the explicit real-rate Euler
 channel in consumption was demoted, and the forward-UIP loading was normalised to a
@@ -81,9 +90,9 @@ system.  This test replaces the Dynare-internal steady-state check, which is dis
 
 The eigenvalue summary is as follows.  The VAR regime has $\max|\mathrm{eig}(T)|=1.000$,
 reflecting only the unit roots of the $I(1)$ trend levels --- no explosive mode is present.
-The Hybrid regime has $\max|\mathrm{eig}|=1.08755$, with exactly $n_{\exp}=3$ explosive
+The Hybrid regime has $\max|\mathrm{eig}|=1.087599$, with exactly $n_{\exp}=3$ explosive
 eigenvalues matching the three forward jumpers (BK satisfied).  Full MCE has
-$\max|\mathrm{eig}|=2.05769$, with $n_{\exp}=11$ explosive eigenvalues matching the eleven
+$\max|\mathrm{eig}|=2.216785$, with $n_{\exp}=11$ explosive eigenvalues matching the eleven
 forward-looking objects.  All three gates pass on Dynare~7.0-arm64 / MATLAB~R2026a.
 
 The regime ordering on the monetary trough is a model result, not a calibration target:

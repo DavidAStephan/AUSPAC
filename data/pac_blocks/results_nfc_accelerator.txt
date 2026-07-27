@@ -1,0 +1,10 @@
+NFC financial-accelerator spread block (wp1044 §3.7.3) — AU OLS (10-Jul-2026 11:10:37)
+Spreads: RBA F3 corporate 10y yield - 10y govt (matched maturity), 2005Q1-2024Q4.
+
+A (s_LB_firms)   pure AR(1): rho_LB_firms = 0.7997 (se 0.0701, t=11.4) R2=0.628 N=79  [cal 0.77] -> WRITEBACK
+BBB (s_BBB)      pure AR(1): rho_BBB = 0.7611 (se 0.0743, t=10.2) R2=0.577 N=79  [cal 0.94] -> WRITEBACK
+
+kappa_spread (spread ~ output gap), contemporaneous, with AR lag:
+  kappa_spread_LB  ~ +0.07 (t~1.7), kappa_spread_BBB ~ +0.07 (t~0.9) — POSITIVE = wrong sign
+  for an accelerator; corr(s_BBB, ygap) ~ +0.10. NOT written back (keeps calibrated <0).
+  => AU corporate spreads are not domestically-cycle driven; see WAVE3_ROADMAP §3.3.

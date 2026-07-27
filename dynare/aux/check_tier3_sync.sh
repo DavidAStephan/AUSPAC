@@ -288,6 +288,51 @@ RUNTIME_LEGD="$(elapsed $t0)s"
 echo "  Leg D elapsed: $RUNTIME_LEGD"
 
 # ============================================================
+# LEG E: provenance guard (estimate claims -> checked-in artefact)
+# ============================================================
+# Fast, MATLAB-free, no Dynare compile. Guards the defect class documented in
+# research/provenance_2026-07-30/A_provenance_guard_design.md:
+#   a number asserted in a comment as an ESTIMATE with no artefact reproducing it.
+# E1 (hard): every @prov tag resolves to a TRACKED artefact containing that exact value,
+#            and the tagged value matches the parameter's actual RHS literal.
+# E2 (ratchet): the SET of untagged estimate claims may not grow. Existing backlog WARNs.
+echo ""
+echo "---- Leg E: provenance guard (check_provenance.sh) ----"
+t0=$(date +%s)
+PROV_GUARD="$AUXDIR/check_provenance.sh"
+if [ "${AUSPAC_LEGE:-1}" -eq 0 ]; then
+    log_ok "Leg E SKIPPED (AUSPAC_LEGE=0)"
+elif [ ! -x "$PROV_GUARD" ]; then
+    log_fail "Leg E ABORTED: $PROV_GUARD not found or not executable"
+else
+    set +e
+    "$PROV_GUARD" > "$AUXDIR/check_tier3_provenance.log" 2>&1
+    prov_rc=$?
+    set -e
+    n_tag=$(grep -c '^TAG_OK '   "$AUXDIR/check_tier3_provenance.log" 2>/dev/null || echo 0)
+    n_new=$(grep -c '^NEW_UNTAGGED ' "$AUXDIR/check_tier3_provenance.log" 2>/dev/null || echo 0)
+    n_bkl=$(sed -n 's/^BACKLOG_NOW  *//p'  "$AUXDIR/check_tier3_provenance.log" | tail -1)
+    n_pin=$(sed -n 's/^BACKLOG_PIN  *//p'  "$AUXDIR/check_tier3_provenance.log" | tail -1)
+    case "$prov_rc" in
+      0) log_ok "Leg E PASS: $n_tag @prov tags resolve to tracked artefacts; \
+untagged backlog ${n_bkl:-?}/${n_pin:-?} (no new claims)"
+         if [ "${n_bkl:-0}" -lt "${n_pin:-0}" ]; then
+            log_ok "  RATCHET: backlog shrank ${n_pin}->${n_bkl}. Run check_provenance.sh --repin and commit the pin."
+         fi
+         ;;
+      2) log_ok "Leg E PASS (with WARN): untagged backlog at pinned ${n_bkl:-?} — see check_tier3_provenance.log"
+         ;;
+      *) log_fail "Leg E FAIL: provenance guard rejected (rc=$prov_rc) — see check_tier3_provenance.log"
+         [ "${n_new:-0}" -gt 0 ] && log_fail "  $n_new NEW untagged estimate claim(s): add // @prov <artefact> <value>"
+         log_fail "  Broken @prov tags: value missing from artefact, artefact untracked (check .gitignore),"
+         log_fail "  or tagged value != the parameter's RHS literal (stale tag after a re-pin)."
+         ;;
+    esac
+fi
+RUNTIME_LEGE="$(elapsed $t0)s"
+echo "  Leg E elapsed: $RUNTIME_LEGE"
+
+# ============================================================
 # Write report
 # ============================================================
 N_OK="${#OK_LINES[@]}"
@@ -302,6 +347,7 @@ printf 'Leg A (h_pac) elapsed:        %s\n' "$RUNTIME_HPAC"
 printf 'Leg B (kappa_c_gn) elapsed:   %s\n' "$RUNTIME_KAPPA"
 printf 'Leg C (pv-literal hash) elapsed: %s\n' "${RUNTIME_PV:-n/a}"
 printf 'Leg D (kappa_w lambda) elapsed: %s\n' "${RUNTIME_LEGD:-n/a}"
+printf 'Leg E (provenance) elapsed:   %s\n' "${RUNTIME_LEGE:-n/a}"
 printf '\n== OK (%d) ==\n' "$N_OK"
 [ "${#OK_LINES[@]}" -gt 0 ] && for l in "${OK_LINES[@]}"; do printf '  + %s\n' "$l"; done
 printf '\n== FAIL (%d) ==\n' "$N_FAIL"
@@ -320,6 +366,10 @@ printf '  D2 audits kappa_w*lambda against 34.32 with a 1%% band (current gap +0
 printf '  noise in the 2026-07-04 pin -- documented in kappa_w_lambda_cache.txt, NOT drift).\n'
 printf '  Leg D is REGIME-INVARIANT (insulated belief VAR) and guards the calibration basis only.\n'
 printf '  Per-regime realised slopes: run diag_pv_u_scale_regime.m on demand (3 compiles, ~60s).\n'
+printf '  Leg E (provenance): FAIL = a NEW untagged estimate claim, or a broken @prov tag.\n'
+printf '    Fix by adding  // @prov <repo-relative-artefact> <value>  and committing the artefact.\n'
+printf '    Pre-existing untagged claims WARN only and are pinned in provenance_backlog.txt;\n'
+printf '    that pin may only shrink (check_provenance.sh --repin).\n'
 } > "$REPORT"
 
 echo ""

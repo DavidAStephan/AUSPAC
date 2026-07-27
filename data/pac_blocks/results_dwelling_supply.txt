@@ -1,0 +1,12 @@
+Dwelling Production-of-Rent capacity-ratchet params (Milestone-A / D1 + D1b)
+
+[A] delta_h (qtrly) = 0.00718   [annual PIM 0.0284 reg / 0.0262 avg; FR-BDF bound 0.0045=1.8%/yr]
+[B] kappa_qh        = 0.9497    [growth-A 0.950 t=6.7 R2=0.578; levels-A 0.895 t=16.1; growth-q 0.530; ~1 => PEER-A cre=xrcre*kdw validated]
+[B] h_dw            = 1             [quarterly capital->rent lag, best fit; PEER-A kdw(-1) => 1]
+[D] rho_pdw         = 0.7580    [rent-deflator AR(1), HFCE CP/CVM 1990+; mean infl 3.29%/yr; std(eps_pdw)=0.365]
+[C] rho_dw          = 0.9453    [util-gap persistence; std(gap)=0.61% NEAR-ACYCLICAL vs multi-% non-mining placeholder]
+[C] psi_dw          = 0.0119   [ph_gap pass-through, t=1.8 borderline; write verbatim; std(eps_q_dw)=0.239]
+
+levels-quarterly: lnQ_dw = -0.39 + 0.738 lnK_dw + +0.0069 t  (t_K=+56.3 R2=0.999 DW=0.05 n=206)
+data: K_dw 5204 net capital stock (ALL INDUSTRIES Dwellings CVM annual); I_dw=au_gfcf_dwelling (A2304098T CVM SA);
+      Q_dw ownership-of-dwellings GVA (A2529206X CVM SA). built by data/build_dwelling_data.py

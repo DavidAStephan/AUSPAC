@@ -1,0 +1,17 @@
+Inventory STOCK-EC (ECB DE_SIVR form, the LIVE au_pac.mod iv_stock law) — fraction-of-GDP units
+STOCK proxy = cumsum(changes-in-inventories) [= the model identity iv_gap=iv_stock-iv_stock(-1)],
+HP-gap(1600) of stock/GDP. ABS 5206 cols 118/123 (changes-in-inv SA / GDP SA).
+
+sample n=206   iv_stock(gap) std=0.93043 pp
+
+[iv_stock_t = c + phi*iv_stock(-1) + psi_iv*ygap(-1)]   (lambda_iv = 1 - phi)
+   c        = -0.001718 (t=-0.06)
+   phi      = +0.7447 (t=+20.93)   -> lambda_iv = 0.2553  (half-life 2.4 q)
+   psi_iv   = +0.1978 (t=+7.58)   [output-gap accelerator into the stock]
+   R2=0.789 DW=1.50 N=205   std(eps_iv)=0.4317 pp  (= 0.00432 fraction)
+
+[AR(1) only]  phi=+0.8557 (t=+23.34) -> lambda_iv=0.1443   R2=0.729
+
+Write-back (verbatim, no-calibration rule): lambda_iv, psi_iv, std(eps_iv)=std/100 (fraction class).
+Replaces the calibrated placeholder lambda_iv=0.20 (au_pac.mod:1419). iv_stock is NOT a belief-VAR
+state -> no h_pac/pv regen; iv_gap feeds ln_Q so re-run check_bk_var.m + check_bk.m after write-back.

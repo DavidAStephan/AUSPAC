@@ -244,6 +244,51 @@ that used to be bare literals are now derived per run, with printed provenance:
 
 ---
 
+## Forecast mode 1c: publication is separated from fan acceptance (2026-07-27)
+
+Before this fix, `run_forecast.m` had two `assert()`-style hard stops in its density-fan section
+(**STOP-7**, the per-series width/yardstick ratio band `[0.67, 1.50]` at h ∈ {1,2,4,8}; **STOP-8**,
+the raw GDP-growth ensemble width against an **11.63 pp** external falsification bound from realised
+AU quarterly GDP growth, RBA H1 `GGDPCVGDP`, full sample) that, on failure, **halted the entire
+script** — before `dynare/forecast_round.txt` was ever (re)written. A single failing fan (most
+recently GDP growth, raw T+1 width ≈13.2–13.7pp vs the 11.63pp bound) therefore blocked the
+**baseline path** and every other, passing fan too. `forecast_round.txt` could go stale for days
+while still looking like a fresh report from an earlier run that predated the failing check.
+
+**The fix separates the two decisions.** The round-level question ("did the code run?") is now
+independent of the per-fan question ("does this specific fan meet its own published acceptance
+test?"):
+
+- **Both acceptance thresholds are unchanged** — STOP-7's `[0.67, 1.50]` band and STOP-8's 11.63pp
+  bound are the identical numbers, computed the identical way, as before. Nothing was weakened,
+  raised, or bypassed.
+- **The consequence of failing changed.** A fan that fails its test is now **suppressed
+  individually** (its table is replaced with a `FAN SUPPRESSED` block naming the measured ratio/width
+  and the bound it missed) rather than raising a fatal `assert`. The former aggregate hard stop
+  (`assert(n_stop7_fail < 2, ...)`, which halted the round whenever 2 of {CPI, cash, URATE} failed
+  STOP-7) and the GDP-growth hard stop (`assert(gdpg_raw_w1 <= 11.63, ...)`, STOP-8) are both now
+  `warning()`s that let the script continue to the report section.
+- **The baseline path (Section 1 of the report) always publishes**, regardless of how many fans fail.
+- **If all four candidate fans fail** (GDP via STOP-8, and CPI/cash/URATE all via STOP-7), the report
+  says so explicitly — `NO DENSITY FAN IS PUBLISHED THIS ROUND` — rather than silently omitting
+  Section 3 or (as before) never reaching it.
+- **An unmissable front-matter block** (`!!!!! FAN PUBLICATION STATUS !!!!!`, printed immediately after
+  the anchors line, before Section 1) names every suppressed fan and its measured reason up front, so a
+  reader skimming only the top of the report cannot mistake a suppressed fan for one that was simply
+  never computed, or for an absent problem. Section 3 repeats the same per-series notice at the point
+  where that fan's table would otherwise appear.
+- GDP growth has **never** had a calibrated, publishable fan arm (no row for it exists in
+  `results_forecast_eval_mh.csv` — see mode 1b above): STOP-8 is a diagnostic external-falsification
+  check on the *raw* (uncalibrated) ensemble on top of that pre-existing structural absence, not the
+  thing that newly suppresses it.
+
+**What this does not change:** `check_bk*`/BK-stability gates, anything in `dynare/au_pac.mod`, the
+STOP-5b implementation-correctness check (MC-vs-analytic s.d. cross-check — still a hard `assert`,
+since it tests code correctness rather than a data-dependent fan-acceptance outcome), or any pinned
+value in `research/open project issues.md` / `documentation/rdp/**`.
+
+---
+
 ## 5. Cross-references
 
 - Full estimation-data dictionary (118 series): [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md)
