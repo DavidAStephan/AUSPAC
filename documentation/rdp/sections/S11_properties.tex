@@ -148,9 +148,11 @@ $\theta_E = 0.10$.  The statistical discrepancy $sd\_gap = \gap{y}^E - \gap{y}^{
 remains bounded and stationary (steady-state zero), serving as a diagnostic guard: it
 bounds any residual demand-supply wedge against the published ABS GDP-E/GDP-P discrepancy
 and flags any sign error in the expenditure-side composition.
-The dimensions of the live model are $\mathbf{405}$ declared endogenous variables
-(359 block-declared plus 46 Dynare auxiliaries), $\mathbf{93}$ exogenous shocks, and
-$\mathbf{657}$ parameters.
+The dimensions of the live model are $\mathbf{410}$ compiled endogenous variables
+(363 declared in \texttt{au\_pac.mod} plus 47 preprocessor auxiliaries --- 34 endogenous-lag
+and 13 \texttt{diff}-operator), $\mathbf{93}$ exogenous shocks, and $\mathbf{663}$ parameters,
+read as \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and \texttt{M\_.param\_nbr} on the
+default production build.
 
 %---------------------------------------------------------------------------
 \subsection{Monetary Policy Transmission: The Headline}
@@ -196,9 +198,9 @@ production-VAR troughs for the headline tightening.
 Real GDP $\ln Q$ (\%)                        & -0.407 & Q9 \\
 Output gap $\gap{y}^{au}$ (\%)               & -0.369 & Q8 \\
 Consumption growth $\Delta\ln c$ (\%)        & -0.188 & Q2 \\
-Business-inv.\ growth $\Delta\ln i^B$ (\%)   & -0.261 & Q4 \\
-Housing-inv.\ growth $\Delta\ln i^H$ (\%)    & -0.229 & Q4 \\
-Employment growth $\Delta\ln n$ (\%)         & -0.032 & Q5 \\
+Business-inv.\ growth $\Delta\ln i^B$ (\%)   & -0.265 & Q4 \\
+Housing-inv.\ growth $\Delta\ln i^H$ (\%)    & -0.245 & Q4 \\
+Employment growth $\Delta\ln n$ (\%)         & -0.033 & Q5 \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Prices and rates}} \\[2pt]
 CPI inflation $\pi_{au}$ (\%/q)              & -0.064 & Q4 \\
@@ -254,7 +256,7 @@ $\gamma_w = 0$ --- indexation is insignificant on AENA and was zeroed, so $\kapp
 carries the full nominal slack response.  The trend-inflation anchor weight is
 $1-\lambda_w-\gamma_w = 0.5021$.
 
-The 2026-07-25 vintage adds the nominal-block pin for the first time: under the production
+The current vintage adds the nominal-block pin for the first time: under the production
 VAR (REGIME=0, $0.25/\sigma$ scale), quarterly inflation troughs are $\pi_{au}$
 $-0.0640$\,\%/q at Q4, $\pi^Q$ $-0.0875$\,\%/q at Q4, $\pi_c$ $-0.0815$\,\%/q at Q4,
 and $\pi_w$ $-0.1275$\,\%/q at Q5 (peak shifted Q4$\to$Q5 under the higher $\lambda_w$).
@@ -329,7 +331,7 @@ unemployment-gap peak is $+0.058$\,pp at Q6 --- the smallest and earliest of the
 regimes --- because employment becomes a forward-looking PAC under REGIME=1 and looks
 through the transitory shock.  In the two regimes with backward labour blocks employment
 error-corrects mechanically and unemployment rises further: $+0.113$\,pp at Q7 under the
-VAR and $+0.125$\,pp at Q7 under Hybrid.  On the report-only convex measure
+VAR and $+0.125$\,pp at Q7 under Hybrid.  On the report-only linear measure
 $u^{meas}_{rep}$ the same ordering holds at slightly smaller magnitudes ($+0.049$\,pp at
 Q5 under MCE, $+0.096$\,pp under the VAR and $+0.106$\,pp under Hybrid, both at Q7).
 All six figures are from \texttt{CURRENT\_IRF\_PINS.txt} at the current vintage.
@@ -340,7 +342,7 @@ $n_{\exp}=3$ identifies Hybrid.  All three stability gates pass.
 Long-run neutrality is preserved in all three regimes.  The output gap reverts within
 the conventional 40-quarter window in every regime, and the real GDP level reverts
 completely over a multi-hundred-quarter horizon via the slow capital and capacity
-channel (VAR: $\ln Q$ at $-0.005\%$ at horizon 200; all cyclical and inflation
+channel (VAR: $\ln Q$ at $-0.002\%$ at horizon 200; all cyclical and inflation
 variables at $\approx 0$).  No permanent shift results.
 
 \input{tables/tab_s11_regime_comparison}
@@ -361,16 +363,28 @@ reflecting that domestic demand lags the supply build-out --- before turning pos
 at $+0.246\%$ at Q39.  The AUD appreciates sharply ($s^{gap}$ $-4.211\%$ at Q13),
 consistent with Australia's commodity-currency status.  On impact, CPI inflation rises
 $+0.112$\,\%/q and VA-price inflation $+1.409$\,\%/q (Q1), driven by food and
-energy sub-indices.  Mining investment jumps ($\Delta\ln i^B$ $+0.665\%$ at Q2)
+energy sub-indices.  Aggregate business investment jumps ($\Delta\ln i^B$ $+0.665\%$ at Q2),
+driven by the mining-capex impulse (Section~\ref{sec:investment}),
 but the household arc is faint: the terms-of-trade income channel reaches households
 only weakly through property income ($\alpha_{prop,com} = 0.01$), because the bulk
 of mining profits accrues to foreign owners ($\phi_{fo} \approx 0.70$), the fiscal
 windfall is not recycled procyclically, and the offsetting AUD appreciation delivers
 little real-income gain to consumers (border pass-through 0.571--0.805, but consumer
-pass-through only 0.143).  We disclose the large AUD appreciation as a deliberate
-commodity-exporter feature rather than a defect; it is on the high side of external
-comparators but is an honest consequence of the significant reduced-form
-commodity-currency elasticity.
+pass-through only 0.143).  The large AUD appreciation is a genuine model property, but it is
+neither a consequence of the commodity-currency loading nor ratified.  It is carried by the
+NFA/FEER competitiveness stabiliser of equation~\eqref{eq:s_gap} --- $63.3\%$ of the cumulative
+Q13 response, against $21.2\%$ for the direct loading and $2.1\%$ for the forward UIP
+present-value leg --- and the two parameters that set that stabiliser's gain are both undecided
+(Section~\ref{sec:properties:peer}).  It is also specific to the production VAR.  The forward
+regimes, which have shared the same $\beta_{s,tot}$ since the 2026-07-26 wiring fix but carry no
+$\gap{s}$ persistence, appreciate far less: $\gap{s}$ peaks at $-0.940\%$ at Q11 (Hybrid) and
+$-0.880\%$ at Q11 (full MCE), roughly a fifth of the production VAR's $-4.211\%$, on an
+essentially identical impact elasticity ($+0.0195$ and $+0.0184$ against the VAR's $+0.0188$,
+quoted appreciation-positive).  Their activity responses are correspondingly milder: real GDP
+peaks $+0.388\%$ at Q29 (Hybrid) and $+0.153\%$ at Q29 (full MCE), against $+0.599\%$ at Q43 in
+the production VAR, from Q1 values of $+0.0108\%$ and $+0.0268\%$.  The regime spread on this
+shock is far wider than on the monetary shock, and it is medium-horizon FEER accumulation, not
+the shared loading, that produces it.
 
 \begin{figure}[htbp]
   \centering
@@ -380,7 +394,7 @@ commodity-currency elasticity.
   \medskip
   \noindent\small\textit{Note:} Production VAR, shock $\varepsilon^{pcom}$, scale 1.54.
   Peak GDP at Q43 ($+0.599\%$); early output-gap dip $-0.083\%$ at Q10; AUD appreciation
-  peaks $-4.211\%$ at Q13.  All from \texttt{CURRENT\_IRF\_PINS.txt} (2026-07-25 vintage).
+  peaks $-4.211\%$ at Q13.  All from \texttt{CURRENT\_IRF\_PINS.txt} (current vintage).
 \end{figure}
 
 \paragraph{1\,pp foreign-demand shock.}
@@ -491,9 +505,12 @@ horizon 200.  The pass-through to price \emph{levels} at Q200 follows the docume
 asymmetry: border pass-through is fast and near-complete (import non-energy 0.571,
 energy import 0.805, export 0.688), while consumer pass-through (0.143, via import
 weight $\omega_{pc} = 0.2162$) and domestic value-added pass-through (0.025, via the
-slow $\theta_{rer} = 0.0067$ ECM speed) are genuinely low.  The consumer ERPT of 0.143
-carries the documented Australian stylised fact without the earlier model's pathology of
-near-zero border pass-through.
+slow $\theta_{rer} = 0.0067$ ECM speed) are genuinely low.  The consumer ERPT \emph{level} of
+0.143 carries the documented Australian stylised fact without the earlier model's pathology of
+near-zero border pass-through --- but this is a statement about the long-run level only.  The
+\emph{timing} is not clean: the same $\omega_{pc}$ that sets this level also applies
+contemporaneously with no distribution lag, so the impact-quarter consumer ERPT (0.0956
+pp/pp) front-loads well ahead of the data (Section~\ref{sec:prices_limits}).
 
 %---------------------------------------------------------------------------
 \subsection{Comparison with Australian Peer Models}
@@ -544,8 +561,48 @@ against ABS 6354 job vacancies (1993:Q1--2023:Q4), while calibrating the activat
 knob to zero --- so the block is recursive and does not alter any headline IRF until the
 knob is turned on for scenario use.
 
-Two limitations bear on the peer comparison and are disclosed here.  The commodity
-currency loading ($\beta_{s,tot} = 0.0003$) is held at a calibrated value rather than at a
+Three limitations bear on the peer comparison and are disclosed here.
+
+\textbf{(1) The medium-horizon commodity appreciation is a production-VAR over-response, and the
+two parameters that set it are both undecided.}  The AUD appreciation reported in
+Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.211\%$ at Q13 under a
+10 per cent commodity boom --- is carried overwhelmingly by the NFA/FEER competitiveness
+stabiliser of equation~\eqref{eq:s_gap}, not by the commodity-currency loading and not by the
+policy-rate channel.  A term-by-term attribution of the cumulative Q13 response gives NFA/FEER
+$63.3\%$, the direct $\beta_{s,tot}$ term $21.2\%$, the real-long-rate UIP leg $10.1\%$, the
+relative-inflation (PPP) leg $3.3\%$, and the forward UIP present-value leg $2.1\%$ --- exactly
+zero of it on impact.  The stabiliser's gain is a product of two numbers, and \emph{neither has
+been estimated or swept}:
+\begin{itemize}
+  \item $\alpha^{nfa}_s = 0.002$ is declared calibrated-\emph{unidentified} in
+    \texttt{dynare/au\_pac.mod} (the Australian NFA sample is too short to identify it) and has
+    never been swept.  Its effective long-run level gain is not $0.002$ but
+    $\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per pp-of-GDP of NIIP deviation
+    in the production-VAR branch, against $0.200$~pp/pp in the forward-expectations branch, which
+    carries no $\gap{s}$ persistence.  Nobody selected $0.889$: it is the quotient of two
+    independently calibrated numbers, and the branch asymmetry is an open question rather than a
+    design choice.
+  \item $\theta_{nfa} = 0.05$, the NIIP/GDP reversion speed, multiplies the same chain by
+    $1/\theta_{nfa} = 20$.  It is \textbf{closed by omission rather than by decision}: no
+    identification claim has ever been made for it, and three independent Australian-data routes
+    now place it \emph{below} the calibrated value --- an accounting-identity drag of $0.0141$
+    (s.e.\ $0.0010$), a structural regression with the flow coefficients free at $0.0153$
+    (s.e.\ $0.0060$, $5.8\sigma$ from $0.05$), and a model-consistent gap-NLS estimate of $0.0130$
+    (s.e.\ $0.0011$, half-life $53.0$ quarters), with the residual sum of squares at $0.05$
+    running $8.0$--$8.7\times$ the profile minimum.  Its \emph{behavioural} content is not
+    identified at all: NIIP/GDP is a unit root on every augmented Dickey--Fuller specification
+    tested ($t \in [-0.54,+0.42]$ against 5 per cent critical values of $-2.88$/$-3.43$), and a
+    Bohn test finds no current-account response to the lagged NIIP ($t = +1.56$ / $-0.87$).
+    Moving $\theta_{nfa}$ toward its measured value makes the over-response \emph{worse}: the
+    long-run FEER level gain rises from $0.8116$ to $3.1214$ at $\theta_{nfa} = 0.0130$.
+\end{itemize}
+The two therefore have to be decided together --- $\theta_{nfa}$ cannot be moved toward its data
+value without simultaneously re-setting $\alpha^{nfa}_s$ --- and both are open.  Neither is changed
+in this version of the model, and the reader should treat the production-VAR medium-horizon
+commodity appreciation as disclosed-open rather than ratified.
+
+\textbf{(2) The commodity-currency loading is calibrated, and its comparators are
+object-sensitive.}  $\beta_{s,tot} = 0.0003$ is held at a calibrated value rather than at a
 reduced-form data point, so the live commodity-currency effect is smaller than the
 reduced form.  The comparator previously printed here ($+0.0624$, $t = 3.10$, $N = 175$)
 is \textbf{retracted}: it was a static gap-on-gap regression with no lag structure and a
@@ -569,17 +626,26 @@ at $0.107$--$0.221$).  (i) is a nominal-TWI level object and is not a substitute
 way.  Against (ii), the production-VAR model over-responds by \textbf{$2.5\times$--$15\times$}
 depending on construction ($t \in [+2.6,+9.2]$) --- the previously-printed ``$11.4$--$15.0$'' factor
 is \textbf{withdrawn} as a point estimate; it is a property of the one mismatched construction, not
-of the object generally. This remains an open calibration question, not a ratified property of the
-model.
+of the object generally.  Against (i) the model errs in the \emph{opposite} direction: its impact
+elasticity of $\gap{s}$ to the commodity gap is $+0.0188$ (production VAR), $+0.0195$ (Hybrid) and
+$+0.0184$ (full MCE), roughly $12\times$ \emph{below} $+0.22$--$+0.27$, uniformly across regimes.
+Too flat on impact and too steep at medium horizon is a shape defect rather than a scale defect,
+and no single value of $\beta_{s,tot}$ repairs both --- which is one reason limitation~(1), not
+this one, is where the open question sits.  This remains an open calibration question, not a
+ratified property of the model.
 (Until a 2026-07-26
 wiring correction, this loading was present only in the production-VAR branch and
 absent from the full-MCE/Hybrid branch, producing a wrong-signed forward-regime
 commodity response at short horizons; the separate absence of the $\gap{s}$
 persistence term from that branch is deliberate and remains in force; see
 Section~\ref{sec:trade}'s commodity-currency-leg discussion for the fix and the
-before/after Q1 elasticities.  Neither forward regime's commodity-shock IRF has ever
-carried a pin in \texttt{CURRENT\_IRF\_PINS.txt}, so this section's peer-comparison
-numbers, which are all production-VAR, are unaffected.)  And the deflator
+before/after Q1 elasticities.  No forward-regime commodity-shock IRF carried a pin in
+\texttt{CURRENT\_IRF\_PINS.txt} at any time while that defect was live; forward-regime commodity
+pins were created by the same 2026-07-26 correction and are reported in
+Section~\ref{sec:properties:other_shocks}.  The peer-comparison figures in this subsection are
+production-VAR throughout.)
+
+\textbf{(3) The deflator long-run cointegrating weights are imposed.}  The deflator
 long-run cointegrating weights are imposed at FR-BDF values where the Australian
 Engle--Granger ADF statistics are borderline (Dickey-Fuller statistics $-1.54$ to
 $-2.77$ against the conventional $-3.4$ threshold), because the 55-year foreign-price

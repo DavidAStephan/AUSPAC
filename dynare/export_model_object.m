@@ -1,0 +1,131 @@
+% export_model_object.m -- Stage 1 of the Appendix C/D generator pipeline
+% (research/rdp_fix_2026-07-31/C_appendix_generators.md §2.1).
+%
+% RUN FROM REPO ROOT: matlab -batch "addpath('dynare'); export_model_object"
+%
+% What it does: loads the ALREADY-COMPILED au_pac model object (dynare/+au_pac/driver.m,
+% which reflects the production flag set -- REGIME=0, BEVERIDGE=2, COMFX=0, OPS=0 -- the
+% Dynare ifndef defaults, confirmed from dynare/au_pac.log: "Calling Dynare with arguments:
+% nograph", i.e. no -D override was given at the compile that produced the artifacts
+% currently on disk) and serialises the parts of M_ the appendix generators need to
+% dynare/aux/model_object.json.
+%
+% WHY THIS DOES NOT RE-RUN THE DYNARE PREPROCESSOR: driver.m is pure generated MATLAB --
+% it builds M_ (names + M_.params, some of the latter as expressions of EARLIER M_.params
+% entries) top-to-bottom with no dependence on the Dynare preprocessor having just run --
+% and then, at the very end, calls stoch_simul to solve and simulate the model. Everything
+% this exporter needs (names, M_.aux_vars, M_.params) is fully populated BEFORE that call.
+% So this script re-executes driver.m UP TO (NOT INCLUDING) the stoch_simul call -- it does
+% not compile, does not solve, and does not touch the shared dynare/au_pac/ compiled-object
+% directory at all. This sidesteps the "SERIALISE any dynare run" hazard entirely: no dynare
+% run happens here.
+%
+% Freshness: mod_sha1 = git hash-object of the CURRENT dynare/au_pac.mod is stamped into the
+% JSON. Per the design doc's own lesson, mtime is NOT used as a freshness signal anywhere in
+% this pipeline; check_appendix_tables.sh (§4.7) re-derives this hash independently and
+% compares.
+
+repo_root = pwd;
+mod_path = fullfile(repo_root, 'dynare', 'au_pac.mod');
+driver_path = fullfile(repo_root, 'dynare', '+au_pac', 'driver.m');
+out_path = fullfile(repo_root, 'dynare', 'aux', 'model_object.json');
+
+assert(exist(mod_path, 'file') == 2, 'export_model_object: %s not found -- run from repo root', mod_path);
+assert(exist(driver_path, 'file') == 2, 'export_model_object: %s not found -- compile au_pac.mod first', driver_path);
+
+% ---- provenance: git hash-object + HEAD, computed via system(), not hand-typed ----
+[gs1, mod_sha1] = system(sprintf('git hash-object %s', mod_path));
+assert(gs1 == 0, 'export_model_object: git hash-object failed');
+mod_sha1 = strtrim(mod_sha1);
+[gs2, repo_head] = system('git rev-parse HEAD');
+assert(gs2 == 0, 'export_model_object: git rev-parse HEAD failed');
+repo_head = strtrim(repo_head);
+
+% ---- truncate driver.m before the stoch_simul call: find that line, keep everything
+% strictly before it. No local `function` definitions exist in driver.m (verified: grep
+% '^function ' returns nothing), so truncation is safe -- nothing after the cut point is
+% a dependency of anything before it. ----
+raw = fileread(driver_path);
+lines = strsplit(raw, '\n');
+cut = find(~cellfun('isempty', regexp(lines, '^\[info, oo_, options_, M_\] = stoch_simul', 'once')), 1);
+assert(~isempty(cut), 'export_model_object: could not find the stoch_simul line to truncate at -- driver.m format changed, re-inspect by hand');
+safe_lines = lines(1:cut-1);
+safe_src = strjoin(safe_lines, '\n');
+
+% ---- addpath Dynare's matlab folder (needed for global_initialization etc, exactly as
+% check_bk.m / check_bk_var.m do) ----
+addpath(genpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'));
+
+global M_ options_ oo_ estim_params_ bayestopt_ dataset_ dataset_info estimation_info
+eval(safe_src);
+
+assert(isstruct(M_) && isfield(M_, 'endo_nbr'), 'export_model_object: M_ was not populated by the truncated driver script');
+
+n_endo = M_.endo_nbr;
+n_orig_endo = M_.orig_endo_nbr;
+n_exo = M_.exo_nbr;
+n_param = M_.param_nbr;
+n_aux = numel(M_.aux_vars);
+assert(n_aux == n_endo - n_orig_endo, 'export_model_object: aux count mismatch (%d vs %d-%d)', n_aux, n_endo, n_orig_endo);
+
+fid = fopen(out_path, 'w');
+assert(fid > 0, 'export_model_object: cannot open %s for writing', out_path);
+
+esc = @(s) strrep(strrep(s, '\', '\\'), '"', '\"');
+
+fprintf(fid, '{\n');
+fprintf(fid, '  "stamp": {\n');
+fprintf(fid, '    "generated": "%s",\n', datestr(now, 'yyyy-mm-ddTHH:MM:SS'));
+fprintf(fid, '    "mod_sha1": "%s",\n', mod_sha1);
+fprintf(fid, '    "repo_head": "%s",\n', repo_head);
+fprintf(fid, '    "dynare_ver": "%s",\n', M_.dynare_version);
+fprintf(fid, '    "flags": {"REGIME": 0, "BEVERIDGE": 2, "COMFX": 0, "OPS": 0},\n');
+fprintf(fid, '    "flags_source": "dynare/au_pac.log: %s (no -D override => .mod ifndef defaults at lines 9-10/18-19/34-35/99-100)"\n', esc('Calling Dynare with arguments: nograph'));
+fprintf(fid, '  },\n');
+fprintf(fid, '  "counts": {"endo": %d, "orig_endo": %d, "aux": %d, "exo": %d, "param": %d},\n', ...
+    n_endo, n_orig_endo, n_aux, n_exo, n_param);
+
+% ---- endo (all n_endo, in M_ index order; aux = i > orig_endo_nbr) ----
+fprintf(fid, '  "endo": [\n');
+for i = 1:n_endo
+    nm = M_.endo_names{i};
+    isaux = i > n_orig_endo;
+    comma = ','; if i == n_endo, comma = ''; end
+    fprintf(fid, '    {"i": %d, "name": "%s", "aux": %s}%s\n', i, esc(nm), lower(mat2str(isaux)), comma);
+end
+fprintf(fid, '  ],\n');
+
+% ---- aux (all n_aux, M_.aux_vars order == endo_index order 364..410) ----
+fprintf(fid, '  "aux": [\n');
+for k = 1:n_aux
+    a = M_.aux_vars(k);
+    comma = ','; if k == n_aux, comma = ''; end
+    fprintf(fid, '    {"i": %d, "type": %d, "orig_index": %d, "orig_lead_lag": %d, "orig_expr": "%s"}%s\n', ...
+        a.endo_index, a.type, a.orig_index, a.orig_lead_lag, esc(a.orig_expr), comma);
+end
+fprintf(fid, '  ],\n');
+
+% ---- exo (all n_exo) ----
+fprintf(fid, '  "exo": [\n');
+for i = 1:n_exo
+    nm = M_.exo_names{i};
+    comma = ','; if i == n_exo, comma = ''; end
+    fprintf(fid, '    {"i": %d, "name": "%s"}%s\n', i, esc(nm), comma);
+end
+fprintf(fid, '  ],\n');
+
+% ---- param (all n_param, %.17g round-trip value) ----
+fprintf(fid, '  "param": [\n');
+for i = 1:n_param
+    nm = M_.param_names{i};
+    v = M_.params(i);
+    comma = ','; if i == n_param, comma = ''; end
+    fprintf(fid, '    {"i": %d, "name": "%s", "value": %s}%s\n', i, esc(nm), sprintf('%.17g', v), comma);
+end
+fprintf(fid, '  ]\n');
+fprintf(fid, '}\n');
+fclose(fid);
+
+fprintf('export_model_object: wrote %s\n', out_path);
+fprintf('  counts: endo=%d orig_endo=%d aux=%d exo=%d param=%d\n', n_endo, n_orig_endo, n_aux, n_exo, n_param);
+fprintf('  mod_sha1=%s repo_head=%s\n', mod_sha1, repo_head);

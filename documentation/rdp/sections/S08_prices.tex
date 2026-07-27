@@ -535,11 +535,11 @@ a monetary tightening, the exchange-rate move is purely transitory: the $e^{lvl}
 (equation~\eqref{eq:elevel_acc}) absorbs only the reverting gap change
 $(s^{gap}_{t} - s^{gap}_{t-1})$ and the permanent shocks are zero, so every price level
 reverts to approximately zero at Q200. The monetary IRF produces transitory disinflationary impulses in the VA-price and CPI
-channels.  The 2026-07-25 vintage pins these for the first time: under the production VAR
+channels.  The current vintage pins these for the first time: under the production VAR
 ($0.25/\sigma$ shock scale), $\pi_{au}$ troughs at $-0.0640$\,\%/q at Q4, $\pi^Q$ at
 $-0.0875$\,\%/q at Q4, and $\pi_c$ at $-0.0815$\,\%/q at Q4.  The year-ended CPI trough
 is $-0.143$\,pp at Q4 (rolling trough $-0.215$\,pp at Q6), inside the RBA benchmark
-band of $-0.10$ to $-0.25$\,pp (\texttt{CURRENT\_IRF\_PINS.txt}, 2026-07-25 vintage).
+band of $-0.10$ to $-0.25$\,pp (\texttt{CURRENT\_IRF\_PINS.txt}, current vintage).
 Symmetrically, the permanent-ToT shock $\varepsilon^{tot}_{perm}$ is real-neutral on GDP
 at Q200 ($\ln Q \approx 0$, $\hat{y}_{au} \to 0$) but produces a permanent real-exchange-rate
 appreciation carried by the trend $\trend{s}$ (equation~\eqref{eq:s_bar}), not by the
@@ -564,7 +564,7 @@ deflators with adaptive expectations, which corresponds approximately to the pro
 regime of AUSPAC; the energy or non-energy import split and the rent-to-CPI
 structuralisation are adaptations to the ABS basket.
 
-The candid limitations are five. First, the Step-1 Engle--Granger ADF statistics are
+The candid limitations are six. First, the Step-1 Engle--Granger ADF statistics are
 borderline throughout ($-1.5$ to $-2.8$ against $-3.4$), so the long-run weights
 $\beta^{pm}_{0}$, the P-F FX weight $a$, and $\alpha_{pg}$ are FR-BDF-shaped; only the
 ECM speeds and short-run pass-throughs are load-bearing AU estimates (the consumer import
@@ -580,7 +580,21 @@ retained under the OLS-over-calibration convention. Third, the energy-import blo
 calibrated for want of a clean AU energy-import price split. Fourth, the VA-price activity
 slope $b_{2}^{pQ}$ is wrong-signed and insignificant; the genuine activity channel runs
 through the CES cost-push. Fifth, the housing-investment deflator is effectively
-reporting-only ($\omega_{pih} = 0.9626$, weak ECM). These are disclosed rather than
+reporting-only ($\omega_{pih} = 0.9626$, weak ECM). Sixth, the consumer price equation
+front-loads exchange-rate pass-through: $\omega_{pc} = 0.2162$ enters
+$\pi_c = (1-\omega_{pc})\,(\ldots) + \omega_{pc}\,\pi_{m,ne} + \ldots$ contemporaneously, with
+no distribution lag on the import leg, so the model's impact-quarter consumer ERPT to a
+permanent depreciation is $0.0956$~pp/pp --- materially above a direct 8-lag distributed-lag
+estimate on the same data of $0.0284$ (s.e.\ $0.0120$; full sample) and $-0.0011$
+(s.e.\ $0.0066$; 1993Q2 onwards): the model sits $5.6\sigma$ above the first and
+$14.6\sigma$ above the second. A Koyck
+remedy ($\phi_{pc}$, a distribution-lag parameter on the import leg) was investigated and is
+\textbf{not identifiable} from Australian data: four estimators return point estimates
+spanning the entire admissible interval $[0,1]$, the objective is bimodal, and a moving-block
+bootstrap of the most direct estimator puts the median at $\phi_{pc} = 0.000$ against a point
+estimate of $0.765$ on the same specification. This is disclosed, not fixed: no version of
+$\phi_{pc}$ is estimated by, calibrated in, or shipped with this model
+(\texttt{research/session\_2026-07-29/B\_phi\_pc\_narrowing.md}). These are disclosed rather than
 papered over, in keeping with the model's estimated-versus-imposed-versus-calibrated
 discipline.
 

@@ -506,10 +506,15 @@ the live general-equilibrium output-gap trough of $-0.369$~per cent (100~bp poli
 production VAR, \texttt{CURRENT\_IRF\_PINS.txt}). Belief inflation falls and belief unemployment
 rises, replacing the two pathologies of the earlier frozen companion (an approximately
 tenfold-over-sensitive IS curve and a wrong-signed Phillips slope). The three expectation
-regimes' nominal monetary responses remain close: the inflation trough is $-0.064$, $-0.051$,
-and $-0.046$~per cent per quarter for VAR, HYBRID, and full-MCE respectively
-(\texttt{check\_bk\_var\_report.txt}; \texttt{check\_bk\_report\_regime2.txt};
-\texttt{check\_bk\_report\_regime1.txt}).
+regimes' nominal monetary responses remain close: the inflation trough is $-0.064$, $-0.052$,
+and $-0.049$~per cent per quarter for VAR, HYBRID, and full-MCE respectively. The VAR figure
+is the pin (\texttt{CURRENT\_IRF\_PINS.txt}, \texttt{100bp eps\_i: pi\_au peak -0.0640});
+\texttt{CURRENT\_IRF\_PINS.txt} carries no forward-regime $\pi_{au}$ line, so the other two are
+read from the gate reports \texttt{check\_bk\_report\_regime2.txt} ($-0.0519$) and
+\texttt{check\_bk\_report\_regime1.txt} ($-0.0491$). Those reports are current, not stale: they
+publish \texttt{max|eig|} $=1.087599$ and $2.216785$, the same values as
+Table~\ref{tab:bk_summary}, and their $\gap{y}^{au}$ and $\gap{s}$ figures
+($-0.4149$/$-0.6093$ and $-0.4104$/$-0.5940$) reproduce the forward-regime pins exactly.
 
 Second, the policy row's strong unemployment response (effective model-unit loading $9.90$; native $\beta^{bel}_u = 0.099$ on the explicit $\times 100$ bridge) is admissible
 only because the Okun and policy rows are contemporaneous under a triangular $A_0$ with unit
@@ -520,7 +525,11 @@ percentage point of slack is applied to the present value $pv_{u,\mathrm{gap}}$,
 companion carries at $\lambda \approx 0.0976$ of the contemporaneous unemployment gap, yielding
 the model-native figure $\kappa_w = 34.32/0.0976 = 351.7$ (fraction-class rescale and PV
 normalisation; the economically meaningful slope-on-gap of $0.3432$~per cent per quarter per
-percentage point is unchanged).
+percentage point is unchanged). This slope is classified CALIBRATED-DISCLOSED, not
+ESTIMATED: current-vintage AENA re-estimation returns candidates of $0.06$--$0.26$, none
+significant at 5\%, and $0.3432$ is retained because it is the value that keeps the monetary
+transmission's CPI response inside the RBA comparator band, not because the Australian wage
+data identify it (Section~\ref{sec:labour}).
 
 The US-gap responses in Figure~\ref{fig:var_irf_world} are deliberately modest. The companion
 transmits world demand only through the US activity state $b^{\hat{y},\mathrm{US}}$ (belief

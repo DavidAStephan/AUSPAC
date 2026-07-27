@@ -10,29 +10,73 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{s\_gap}: Real exchange rate gap; UIP-anchored behavioural equation in
-  which the gap depreciates at rate $\rho_{s}$ and is driven by the present value
-  of expected interest-rate differentials computed from belief-VAR states.%
+  \texttt{s\_gap}: Real exchange rate gap; a UIP-anchored behavioural equation
+  augmented with four AU-specific legs: relative inflation (PPP), a direct
+  commodity-currency loading, a real-long-rate differential, and a net-foreign-asset
+  (FEER) competitiveness stabiliser. The \texttt{.mod} carries \emph{two} branches of
+  this equation, selected by the preprocessor switch \texttt{PVMODE\_iuip}. Printed
+  below is the \texttt{PVMODE\_iuip==0} branch, which governs \texttt{REGIME=0} ---
+  the default production build used for every headline impulse response in this
+  paper: it depreciates at rate $\rho_{s}$ and reads $PV^{\mathrm{UIP}}_{t}$ as the
+  backward-looking belief-VAR literal of eq.~\eqref{eq:B:pv_i_uip} below. The forward
+  branch (\texttt{PVMODE\_iuip==1}; \texttt{REGIME=1} full-MCE and \texttt{REGIME=2}
+  HYBRID) carries every term shown here \emph{except} $\rho_{s}\,s^{\mathrm{gap}}_{t-1}$,
+  which is deliberately absent there so the branch does not re-accumulate the
+  commodity and FEER legs at $\rho_s$, and it reads $PV^{\mathrm{UIP}}_{t}$ as the
+  forward recursion of eq.~\eqref{eq:B:pv_i_uip}'s second case instead of the
+  belief-VAR literal. The commodity-currency loading $\beta_{s,tot}$ and the FEER
+  stabiliser $\alpha_{s,nfa}$ are present, at the identical calibrated values, in
+  \emph{both} branches: a 2026-07-26 wiring fix added both legs to the forward
+  branch, which previously carried neither.%
 }
 \begin{equation}\tag{B.FX.1}\label{eq:B:s_gap}
   s^{\mathrm{gap}}_{t}
   \;=\;
   \rho_{s}\,s^{\mathrm{gap}}_{t-1}
-  - \alpha_{s}\,PV^{\mathrm{UIP}}_{t}(i^{\mathrm{gap}})
+  - \alpha_{s,uip}\,PV^{\mathrm{UIP}}_{t}
+  + \alpha_{s,\pi}\bigl(\pi^{gap}_{au,t} - \pi^{gap}_{US,t}\bigr)
+  - \beta_{s,tot}\,pcom^{gap}_{t}
+  - \alpha_{s,rl}\, r^{long}_{t-1}
+  - \alpha_{s,nfa}\bigl(\widehat{nfa}_{t-1} - nfa^{\mathrm{bar}}_{t-1}\bigr)
   + \varepsilon_{s,t}
+  \qquad \text{[\texttt{PVMODE\_iuip==0}, \texttt{REGIME=0}]}
+\end{equation}
+\begin{equation}\tag{B.FX.1$'$}\label{eq:B:s_gap_fwd}
+  s^{\mathrm{gap}}_{t}
+  \;=\;
+  - \alpha_{s,uip}\,PV^{\mathrm{UIP}}_{t}
+  + \alpha_{s,\pi}\bigl(\pi^{gap}_{au,t} - \pi^{gap}_{US,t}\bigr)
+  - \beta_{s,tot}\,pcom^{gap}_{t}
+  - \alpha_{s,rl}\, r^{long}_{t-1}
+  - \alpha_{s,nfa}\bigl(\widehat{nfa}_{t-1} - nfa^{\mathrm{bar}}_{t-1}\bigr)
+  + \varepsilon_{s,t}
+  \qquad \text{[\texttt{PVMODE\_iuip==1}, \texttt{REGIME=1/2}]}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{pv\_i\_uip}: UIP-normalised rate present value; $h$-vector linear
-  combination of belief-VAR states providing the forward-looking interest-rate
-  differential term entering the real exchange rate gap equation.%
+  \texttt{pv\_i\_uip}: UIP-normalised rate present value entering \eqref{eq:B:s_gap}.
+  Like \texttt{s\_gap} it takes one of two forms depending on \texttt{PVMODE\_iuip}.
+  At \texttt{PVMODE\_iuip==0} (\texttt{REGIME=0}) it is a backward-looking $h$-vector
+  linear combination of belief-VAR states. At \texttt{PVMODE\_iuip==1}
+  (\texttt{REGIME=1/2}) it is instead a genuine forward present value: a
+  discounted-average rate-gap term plus its own expected next-period value, with
+  discount factor $\beta_{uip}$.%
 }
 \begin{equation}\tag{B.FX.2}\label{eq:B:pv_i_uip}
-  PV^{\mathrm{UIP}}_{t}(i^{\mathrm{gap}})
+  PV^{\mathrm{UIP}}_{t}
   \;=\;
   \sum_{k} h^{\mathrm{uip}}_{k}\,\mathrm{state}_{k,t}
+  \qquad \text{[\texttt{PVMODE\_iuip==0}, \texttt{REGIME=0}]}
+\end{equation}
+\begin{equation}\tag{B.FX.2$'$}\label{eq:B:pv_i_uip_fwd}
+  PV^{\mathrm{UIP}}_{t}
+  \;=\;
+  (1-\beta_{uip})\Bigl[\bigl(i_{au,t} - \bar{\imath}_{au}\bigr)
+    - \bigl(i_{US,t} - \bar{\imath}_{US}\bigr)\Bigr]
+  + \beta_{uip}\,PV^{\mathrm{UIP}}_{t+1}
+  \qquad \text{[\texttt{PVMODE\_iuip==1}, \texttt{REGIME=1/2}]}
 \end{equation}
 
 % ----------------------------------------------------------

@@ -283,8 +283,18 @@ the BK verification outputs by regime.
 \subsection{Dimensions and Stability}
 \label{sec:overview:dims}
 
-The compiled model has \textbf{405 endogenous variables}, \textbf{93 exogenous shocks}, and
-\textbf{657 parameters}.  The ninety-third shock, $\varepsilon^{u}_{meas}$, is the residual of the
+The default production build (\texttt{REGIME=0}, \texttt{BEVERIDGE=2}, \texttt{COMFX=0},
+\texttt{OPS=0}) compiles to \textbf{410 endogenous variables}, \textbf{93 exogenous shocks},
+and \textbf{663 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
+dimensions Dynare solves: exactly \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and
+\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 410
+endogenous variables, 363 are declared in \texttt{au\_pac.mod} and 47 are auxiliaries the
+preprocessor generates (34 for endogenous lags of order two or more, 13 for \texttt{diff}
+operators); the auxiliaries are genuine states and enter the transition matrix whose spectrum
+Appendix~\ref{app:solution} reports.  The shock and parameter counts are invariant across the
+three expectation regimes; the endogenous count is not, because the belief-VAR recursions are
+preprocessed out under full MCE, where the same file compiles to 396 endogenous variables.
+The ninety-third shock, $\varepsilon^{u}_{meas}$, is the residual of the
 report-only measured-unemployment \emph{measurement} equation \eqref{eq:umeasrep}; it enters no
 structural equation, loads on no state, and therefore leaves the transition matrix, the
 eigenvalues and every impulse response of the other ninety-two shocks numerically unchanged.  A substantial minority of the declared parameters are
@@ -378,7 +388,8 @@ doctrine-consistent shock scales.  Every figure is taken from
 \medskip
 \noindent\small\textit{Note:} Peaks at the indicated horizon; HYBRID and full-MCE responses
 appear in Section~\ref{sec:properties}.  $s^{gap}<0$ denotes AUD appreciation.  Scale
-figures in parentheses are the shock standard deviations in native units.  All numbers from
+figures in parentheses are the ratio of the targeted impulse to the shock's declared
+standard deviation (target/$\sigma$), not the standard deviation itself.  All numbers from
 \texttt{CURRENT\_IRF\_PINS.txt} (authoritative, horizon $H=200$; the companion file
 \texttt{paper\_irf\_peaks.txt} truncates at 40 quarters and should not be used for peak
 readings).

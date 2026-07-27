@@ -1,0 +1,425 @@
+%% D_parameters.tex --- Appendix D: Parameter Values
+%% DESIGN §3 / App D spec: longtable, columns Parameter | Description | Value | Status
+%% Status ∈ {Estimated (method, sample), Calibrated (source), Imposed (theory), Computed}.
+%% Source: parameters_db.md (generated 2026-07-19), cross-checked against
+%%         data/pac_blocks/results_*.mat and documentation/paper_artifacts/table_*.txt.
+
+\section{Parameter Values}
+\label{app:parameters}
+
+\noindent
+Parameter status codes: \textbf{Est} = estimated by OLS/regression (sample 1993:Q1--2023:Q4 unless
+noted); \textbf{Cal} = calibrated from external source or theory with no direct AU estimation;
+\textbf{Imp} = restriction imposed from theory (not statistically tested on AU data);
+\textbf{Cmp} = derived analytically from other estimated parameters; \textbf{Cal-D} =
+calibrated-and-disclosed, i.e.\ pinned to a stated validation target because the AU data do not
+identify the parameter (see Section~\ref{sec:labour} for the $\kappa_w$ case, the only such
+parameter at present).  Where a value column shows
+``---'' the parameter is estimated but the scalar is read from the
+\texttt{results\_*.mat} output files and varies across specifications.
+
+\begingroup
+\small
+\begin{longtable}{L{2.8cm}L{6.2cm}L{1.6cm}L{2.8cm}}
+\caption{Parameter values.}
+\label{tab:parameters}\\
+\toprule
+Parameter & Description & Value & Status \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{Table~\ref{tab:parameters} continued}}\\
+\toprule
+Parameter & Description & Value & Status \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Balanced-growth-path and trend parameters}}\\[2pt]
+%% -------------------------------------------------------
+$g_y$ & Output BGP growth (\%/quarter; annualised $\approx$3\%) & 0.75 & Cal \\
+$g_c$ & Consumption BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_{ib}$ & Business investment BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_{ih}$ & Housing investment BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_g$ & Government consumption BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_{gi}$ & Government investment BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_{pop}$ & Population growth (\%/quarter) & 0.35 & Cal \\
+$g_{prod}$ & Labour-augmenting productivity growth (\%/quarter) & 0.40 & Cal \\
+$g_{\lambda_N}$ & Labour productivity growth ($=g_{prod}$) & 0.40 & Cal \\
+$g_{world}$ & World demand BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_x$ & Export BGP growth (\%/quarter) & 0.75 & Cal \\
+$g_m$ & Import BGP growth (\%/quarter) & 0.75 & Cal \\
+$\bar{\pi}^{AU,ss}$ & AU inflation steady state (\%/quarter; annualised 2.5\%) & 0.625 & Cal \\
+$\bar{\pi}^{US,ss}$ & US inflation steady state (\%/quarter; annualised 2\%) & 0.500 & Cal \\
+$i^{ss}$ & AU neutral policy rate (\%/quarter; annualised $\approx$4.25\%) & 1.0625 & Cal \\
+$i^{ss}_{US}$ & US neutral policy rate (\%/quarter) & 0.625 & Cal \\
+$tp^{ss}$ & Term premium steady state (\%/quarter) & 0.300 & Cal \\
+$\rho_{pop}$ & Population trend growth persistence & 0.5579 & Est \\
+$\rho_{nt}$ & Care-economy trend persistence & 0.95 & Cal \\
+$\lambda_{\bar{i},US}$ & US neutral-rate AR coefficient & 0.985 & Cal \\
+$\rho_{u^*}$ & Trend NAIRU persistence & 0.97 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{PAC discount factor}}\\[2pt]
+%% -------------------------------------------------------
+$\beta$ & PAC discount factor (quarterly; $\approx$annual 0.92) & 0.98 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Consumption PAC}}\\[2pt]
+%% -------------------------------------------------------
+$b_{0,c}$ & ECM speed on $c^*-c$ & 0.2006 & Est \\
+$b_{1,c}$ & $\Delta c$ lag (hit lower clamp; treated as calibrated) & 0.0100 & Cal \\
+$b_{2,c}$ & SR rate semi-elasticity ($\times 100$ display) & $-0.71$ & Est \\
+$b_{3,c}$ & HtM level-diff (AU not identified) & 0.0265 & Cal \\
+$\rho_{c,aux}$ & Consumption auxiliary target AR persistence & 0.581 & Est \\
+$a_{c,y}$ & Permanent-income elasticity ($=1-\rho_{c,aux}$) & 0.419 & Est \\
+$a_{c,i}$ & SR real-rate anchor ($\times 100$ display) & $-0.48$ & Est \\
+$a_{c,\pi}$ & Pair of $a_{c,i}$ & 0.480 & Est \\
+$a_{c,u}$ & Unemployment loading (zero; AU not identified) & 0.000 & Cal \\
+$a_{c,yh}$ & Disposable-income leg elasticity ($=1-\rho_{c,aux}$) & 0.419 & Est \\
+$a_{c,w}$ & Wealth anchor (housing MPC; LR loading $\approx$0.12) & 0.050 & Cal \\
+$\beta_{cl}$ & Labour permanent-income leg MPC & 0.030 & Cal \\
+$\beta_{ct}$ & Transfer leg MPC (countercyclical) & 0.020 & Cal \\
+$\beta_{cp}$ & Property leg MPC (dropped: wrong-signed/insig AU) & 0.000 & Cal \\
+$b_{HtM}$ & Rule-of-thumb (hand-to-mouth) share & 0.320 & Cal \\
+$b_{HtM,pr}$ & Property-income MPC (small; direct channel weak) & 0.050 & Cal \\
+$\kappa_{c,gn}$ & Consumption growth-neutrality correction & 0.07188 & Cmp \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Housing investment PAC}}\\[2pt]
+%% -------------------------------------------------------
+$b_{0,ih}$ & ECM speed on $I^*_H/I_H$ & 0.5397 & Est \\
+$b_{1,ih}$ & $\Delta \ln I_H$ lag & 0.2910 & Est \\
+$b_{3,ih}$ & Contemp $\Delta\hat{y}$ (insig, right-signed) & 0.2179 & Est \\
+$\rho_{ih,aux}$ & Housing investment auxiliary target AR persistence & 0.699 & Est \\
+$a_{ih,y}$ & Unit income elasticity ($=1-\rho_{ih,aux}$) & 0.3010 & Est \\
+$a_{ih,i}$ & SR real-rate loading ($\times 100$ display) & $-0.3132$ & Est \\
+$a_{ih,\pi}$ & Pair of $a_{ih,i}$ & 0.3132 & Est \\
+$a_{ih,u}$ & Unemployment loading (zero) & 0.000 & Cal \\
+$\kappa_{pac,ih}$ & FR-BDF growth-neutral PAC gain & 0.237 & Cmp \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Business investment PAC (non-mining)}}\\[2pt]
+%% -------------------------------------------------------
+$b_{0,ib}$ & ECM speed for ib PAC & 0.096 & Est \\
+$b_{1,ib}$ & Depth-1 PAC lag coefficient & 0.330 & Est \\
+$b_{2,ib}$ & Depth-2 PAC lag coefficient & 0.110 & Est \\
+$b_{3,ib}$ & Coefficient on $\hat{y}_{nm}$ in ib clone & 0.690 & Est \\
+$\rho_{ib,aux}$ & Business investment auxiliary target AR persistence & 0.694 & Est \\
+$a_{ib,y}$ & Output gap loading & 0.050 & Est \\
+$a_{ib,\pi}$ & Inflation gap loading & 0.023 & Est \\
+$a_{ib,u}$ & Unemployment gap loading & 0.004 & Est \\
+$\rho_{rKB,aux}$ & User-cost gap auxiliary AR persistence & 0.162 & Est \\
+$a_{rKB,i}$ & Rate loading on user-cost auxiliary & 0.242 & Est \\
+$\kappa_{pac,ib}$ & FR-BDF growth-neutral PAC gain & 0.0763 & Cmp \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Non-mining VA-price PAC}}\\[2pt]
+%% -------------------------------------------------------
+$b_{0,pQ}$ & ECM speed on $p^*_Q - p_Q$ & 0.2577 & Est \\
+$b_{1,pQ}$ & $\pi_Q$ lag & 0.3037 & Est \\
+$b_{2,pQ}$ & SR activity leg (insig, wrong-signed) & $-0.0760$ & Est \\
+$\rho_{pQ,aux}$ & VA-price auxiliary target AR persistence & 0.334 & Est \\
+$a_{pQ,y}$ & Output gap loading & 0.043 & Est \\
+$a_{pQ,i}$ & Rate gap loading & $-0.021$ & Est \\
+$a_{pQ,\pi}$ & Inflation gap loading & 0.007 & Est \\
+$a_{pQ,u}$ & Unemployment gap loading & $-0.021$ & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Non-mining employment PAC}}\\[2pt]
+%% -------------------------------------------------------
+$b_{0,n}$ & ECM speed on $n^*_S - n_S$ & 0.5034 & Est \\
+$b_{1,n}$ & $\Delta n$ lag 1 & 0.2391 & Est \\
+$b_{5,n}$ & Contemp $\Delta\hat{q}$ (insig; applied to $\hat{y}_{nm}$) & $-0.0231$ & Est \\
+$\rho_{n,aux}$ & Employment auxiliary target AR persistence & 0.743 & Est \\
+$a_{n,y}$ & Unit output elasticity ($=1-\rho_{n,aux}$) & 0.257 & Est \\
+$a_{n,i}$ & Rate gap loading (zero) & 0.000 & Cal \\
+$a_{n,\pi}$ & Inflation gap loading (zero) & 0.000 & Cal \\
+$a_{n,u}$ & Unemployment loading (tautological) & 0.000 & Cal \\
+$\rho_{yh,aux}$ & Household income ratio auxiliary AR persistence & 0.930 & Est \\
+$a_{yh,y}$ & Output gap loading & 0.120 & Est \\
+$a_{yh,u}$ & Unemployment loading & $-0.070$ & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Monetary and financial}}\\[2pt]
+%% -------------------------------------------------------
+$\lambda_i$ & Taylor rule inertia & 0.7566 & Est \\
+$\alpha_i$ & Taylor rule inflation response & 0.500 & Cal \\
+$\beta_u$ & Taylor rule unemployment coefficient (native \%/q per pp; explicit $\times 100$ bridge in the rule) & 0.644 & Est \\
+$\rho_{tp}$ & Term-premium AR persistence & 0.850 & Est \\
+$\alpha_{tp,US}$ & US term-premium loading on AU term premium & 0.500 & Cal \\
+$\phi_{tp,cp}$ & Sovereign risk loading on term premium & 0.500 & Cal \\
+$\rho_{lh}$ & Mortgage-rate AR repricing & 0.7657 & Est \\
+$\omega_{lh}$ & Cash-rate share of mortgage anchor & 0.8829 & Est \\
+$spread_{lh}$ & Mean mortgage-rate margin (\%/quarter) & 0.6851 & Est \\
+$\rho_{dep}$ & Deposit-rate repricing smoothing & 0.800 & Cal \\
+$\omega_{dep}$ & Cash-rate share of deposit-rate anchor & 0.700 & Cal \\
+$spread_{dep}$ & Mean deposit-rate margin below anchor (\%/quarter) & $-0.150$ & Cal \\
+$\rho_{i,asset}$ & Sector discount-rate AR persistence & 0.850 & Cal \\
+$i_{F,prem}$ & Financial sector premium over 10Y (\%/quarter) & 0.250 & Cal \\
+$i_{H,prem}$ & Household premium over 10Y (\%/quarter) & 0.100 & Cal \\
+$i_{N,prem}$ & Non-financial sector premium over 10Y (\%/quarter) & 0.200 & Cal \\
+$\rho_{ustp}$ & US term-premium gap AR persistence & 0.850 & Cal \\
+$\rho_{cp}$ & Sovereign-premium smoothing & 0.850 & Cal \\
+$\phi_{db}$ & ECB DE\_CP\_10Y: debt-level premium & 0.300 & Imp \\
+$\phi_{df}$ & Deficit premium (1 bp per pp-of-GDP deficit LR) & 0.150 & Imp \\
+$w_{G,ss}$ & Government net-worth ratio at steady state & $-1.600$ & Cal \\
+$\alpha_{i,US}$ & US Taylor rule output coefficient & 0.500 & Cal \\
+$\beta_{i,US}$ & US Taylor rule inflation coefficient & 0.500 & Cal \\
+$\rho_{lev}$ & NFC leverage-gap AR persistence & 0.970 & Est \\
+$\rho_{COE}$ & Cost-of-equity AR & 0.900 & Cal \\
+$\rho_{LB}$ & Large-business lending spread AR & 0.900 & Cal \\
+$\rho_{BBB}$ & BBB spread AR & 0.900 & Cal \\
+$\rho_{stab,1}$ & Sector transfer AR speed to SS & 0.020 & Cal \\
+$\kappa_{debt,fiscal}$ & Debt-stabilising transfer rule coefficient & 0.050 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Wages and prices}}\\[2pt]
+%% -------------------------------------------------------
+$\lambda_w$ & Wage inflation inertia (AENA per employee) & 0.4979 & Est \\
+$\kappa_w$ & Unemployment slope (model units) & 17.0 & Est \\
+$\lambda_{wm}$ & Mining-wage satellite AR persistence & 0.700 & Cal \\
+$\lambda_{wnmk}$ & Public-wage follower AR persistence & 0.800 & Cal \\
+$\lambda_{rw,lvl}$ & Real-wage level ECM anchor AR & 0.850 & Cal \\
+$a_{pQ,w}$ & Wage $\to$ $\hat{\pi}_Q$ auxiliary & 0.4367 & Est \\
+$b_{ECM,pc}$ & ECM speed CPI on import prices & 0.0888 & Est \\
+$\alpha_{GST}$ & GST passthrough into consumer deflator & 0.050 & Cal \\
+$\alpha_{PAYG}$ & PAYG passthrough & 0.100 & Cal \\
+$\alpha_{CIT}$ & CIT passthrough & 0.020 & Cal \\
+$\rho_{food}$ & CPI food component AR persistence & 0.750 & Cal \\
+$\delta_{food,\pi Q}$ & Food $\leftarrow$ domestic VA price & 0.2831 & Est \\
+$\delta_{food,pcom}$ & Food $\leftarrow$ world-commodity passthrough & 0.0346 & Est \\
+$\delta_{energy,pm}$ & Energy $\leftarrow$ imported fuel (insig, right-signed) & 0.0660 & Est \\
+$\delta_{energy,pcom}$ & Energy $\leftarrow$ commodity passthrough & 0.0989 & Est \\
+$\delta_{trad,pm}$ & Tradables $\leftarrow$ imports (dominant) & 0.850 & Cal \\
+$\delta_{trad,pcom}$ & Tradables $\leftarrow$ commodity passthrough & 0.150 & Cal \\
+$\delta_{trad,s}$ & Tradables $\leftarrow$ RER depreciation (reporting-only) & 0.100 & Cal \\
+$\rho_{trim}$ & Trimmed-mean AR persistence & 0.850 & Cal \\
+$\delta_{trim,\pi Q}$ & Trimmed mean $\leftarrow$ underlying VA-price trend & 0.700 & Cal \\
+$w_{cpi,food}$ & CPI food weight (ABS 6401) & 0.170 & Cal \\
+$w_{cpi,energy}$ & CPI energy weight & 0.070 & Cal \\
+$w_{cpi,trad}$ & CPI tradables share & 0.350 & Cal \\
+$\lambda_{yed}$ & Report-only GDP-deflator Phillips inertia & 0.500 & Cal \\
+$\theta_{yed}$ & Activity slope (AU empirically flat; report-only) & 0.4286 & Cal \\
+$\gamma_{yed,w}$ & Wage gap pass-through into GDP-deflator Phillips & 0.300 & Cal \\
+$\beta_{pc,m}$ & Import $\to$ CPI passthrough & $-0.0042$ & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Production and supply}}\\[2pt]
+%% -------------------------------------------------------
+$\sigma_{CES}$ & Aggregate CES elasticity of substitution & 0.5178 & Est \\
+$\sigma_{nm}$ & Non-mining market CES elasticity & 0.5366 & Est \\
+$w_{Q,m}$ & Mining sector weight in aggregate GDP (ABS 5204) & --- & Cal \\
+$w_{Q,nm}$ & Non-mining market weight & --- & Cal \\
+$w_{Q,nmk}$ & Non-market weight & --- & Cal \\
+$w_{Q,dw}$ & Dwellings weight & --- & Cal \\
+$w_{Q,ag}$ & Agriculture weight & --- & Cal \\
+$\kappa_{buf}$ & Beveridge buffer-stock vacancy-posting coefficient & --- & Cal \\
+$\xi_{match}$ & Beveridge vacancy-filling elasticity & --- & Cal \\
+$\eta_{match}$ & Beveridge matching elasticity & --- & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Capital and investment}}\\[2pt]
+%% -------------------------------------------------------
+$\delta_k$ & Capital depreciation rate (quarterly) & 0.025 & Cal \\
+$\lambda_{kacc}$ & Capital accelerator speed (7$\to$5yr convergence) & 0.050 & Cal \\
+$xriotc$ & OTC/dwelling-investment ratio (ABS 5206) & 0.320 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Labour market}}\\[2pt]
+%% -------------------------------------------------------
+$\kappa_{w}$ & Wage-Phillips slack slope on $\PV(\tilde{u})$ & 351.7 & Cal-D \\
+$n_{q,nmk}$ & Non-market employment accelerator & 0.2538 & Est \\
+$a_{3,nem}$ & Mining employment accelerator & 0.1762 & Est \\
+$\rho_{DSR}$ & DSR-gap persistence & 0.2897 & Est \\
+$d2y_{ss}$ & LR DSR slope on $i_{lh}$ (pp per \%/quarter) & 5.9098 & Cal \\
+$\kappa_{dsr,d2y}$ & DSR response to leverage gap & 0.050 & Cal \\
+$\alpha_{DSR}$ & $\Delta DSR^{gap} \to \Delta \ln c$ (\%/pp; insig, right-signed) & $-0.1006$ & Est \\
+$\rho_{d2y}$ & Leverage-gap persistence & 0.680 & Est \\
+$a_{d2y,to}$ & Leverage $\leftarrow$ turnover (calibrated) & 0.100 & Cal \\
+$\rho_{to}$ & Housing-turnover gap persistence (validated: 0.771, $t=10.6$, ABS 6432 counts) & 0.750 & Cal \\
+$a_{to,ph}$ & Turnover $\leftarrow$ house-price momentum (insig.\ on counts, $t\approx-0.5$) & 0.500 & Cal \\
+$a_{to,stamp}$ & Turnover $\leftarrow$ stamp duty (AU lock-in; below Davidoff--Leigh range) & 1.500 & Cal \\
+$a_{to,r}$ & Turnover $\leftarrow$ policy rate (affordability) & 0.500 & Cal \\
+$\rho_{dep,inc}$ & Deposit-income gap persistence & 0.2897 & Cal \\
+$dep2y_{ss}$ & LR deposit-income slope & 3.1939 & Cal \\
+$\alpha_{dep}$ & $\Delta dep\_inc^{gap} \to \Delta \ln c$ (\%/pp) & 0.050 & Cal \\
+$\rho_{h^*}$ & Trend hours-per-worker gap persistence & 0.900 & Cal \\
+$\rho_{lfp^*}$ & Trend participation-rate gap persistence & 0.970 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Housing market}}\\[2pt]
+%% -------------------------------------------------------
+$\rho_{ph}$ & House-price growth AR inertia & --- & Est \\
+$\alpha_{ph,y}$ & House-price $\leftarrow$ output gap & --- & Est \\
+$\alpha_{ph,r}$ & House-price $\leftarrow$ real rate & --- & Est \\
+$\lambda_{ph}$ & House-price ECM speed to fundamentals & --- & Est \\
+$\alpha_{ph,hd}$ & House-price $\leftarrow$ housing demand gap & --- & Est \\
+$\theta_{uc}$ & User-cost-in-levels loading & 4.000 & Cal \\
+$\theta_{stamp}$ & Stamp-duty capitalisation in $ph^{eq}$ & 2.000 & Cal \\
+$\rho_{uc,tr}$ & Trend real-user-cost persistence (BK-safe) & 0.950 & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Wealth and income}}\\[2pt]
+%% -------------------------------------------------------
+$\rho_w$ & Composite wealth-gap smoothing & 0.900 & Cal \\
+$\kappa_{ph}$ & Housing wealth weight in composite wealth & 1.000 & Cal \\
+$\kappa_{debt}$ & NET-EQUITY: mortgage debt subtracted from gross housing wealth & 0.300 & Cal \\
+$\kappa_{fw}$ & Financial-wealth weight in composite wealth & 0.500 & Cal \\
+$\kappa_{nfa}$ & External/NFA wealth weight (off: LR-unsafe) & 0.000 & Cal \\
+$\rho_{fw}$ & Financial-wealth gap persistence & 0.802 & Est \\
+$\alpha_{fw,y}$ & Financial wealth $\leftarrow$ output gap & 0.100 & Cal \\
+$\alpha_{fw,i}$ & Financial wealth $\leftarrow$ rates & $-0.675$ & Cal \\
+$\omega_{sav}$ & Saving-inflow weight into fwstock\_gap & 0.100 & Cal \\
+$w_{sav,L}$ & Labour-income share of GDI & 0.896 & Cal \\
+$w_{sav,T}$ & Transfer-income share of GDI & 0.154 & Cal \\
+$w_{sav,P}$ & Property-income share of GDI & 0.132 & Cal \\
+$c_{share,sav}$ & Consumption share of GDI & 0.826 & Cal \\
+$\rho_{prop}$ & Property-income gap persistence & 0.644 & Est \\
+$\alpha_{prop,y}$ & Procyclical property-income loading & 0.377 & Est \\
+$\alpha_{prop,ph}$ & Housing/rent-valuation loading & 0.256 & Est \\
+$\alpha_{prop,i}$ & Interest-income loading on rate gap (conservative) & 0.500 & Est \\
+$\alpha_{prop,com}$ & Commodity windfall $\to$ household dividends & 0.010 & Est \\
+$\rho_{wtH}$ & Wage+transfer income AR persistence & 0.766 & Est ($t_{NW}=13.98$, ABS 5206, fix-fleet B9) \\
+$\alpha_{wtH,y}$ & Output gap loading on $wt_H$ & 0.500 & Cal \\
+$\alpha_{wtH,u}$ & Unemployment loading on $wt_H$ & 0 & --- (wrong-signed; zeroed, see text) \\
+$\alpha_{wtH,\tau}$ & Tax drag on wage income & $-0.400$ & Cal \\
+$\rho_{tr}$ & Transfer income AR persistence & 0.500 & Cal \\
+$\alpha_{tr,u}$ & Countercyclical transfer loading & 0.300 & Cal \\
+$\alpha_{tr,\tau}$ & PAYG-tax effect on net transfer income & $-0.400$ & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Trade and external}}\\[2pt]
+%% -------------------------------------------------------
+$\beta_x$ & Export demand elasticity wrt world demand & --- & Est \\
+$\gamma_x$ & Export demand elasticity wrt RER gap & --- & Est \\
+$w_{x,ag}$ & Agriculture export share weight & --- & Cal \\
+$b_{0,x}$ & Export ECM speed & --- & Est \\
+$b_{1,x}$ & World-demand short-run loading & 0.092 & Est \\
+$b_{2,x}$ & RER short-run loading & --- & Est \\
+$b_{3,x}$ & Commodity-price loading (risk-premium fix) & --- & Est \\
+$\eta_{xm}$ & Resource export elasticity wrt world demand & --- & Est \\
+$b_{x,res}$ & Resource export ECM speed & --- & Est \\
+$w_{x,res}$ & Resource export share weight & --- & Cal \\
+$\beta_{m,ne}$ & Non-energy import equilibrium demand elasticity & --- & Est \\
+$\gamma_{m,ne}$ & Non-energy import RER elasticity & --- & Est \\
+$\gamma_{m,pne}$ & Non-energy import price elasticity & --- & Est \\
+$b_{0,m,ne}$ & Non-energy import ECM speed & 0.0480 & Est \\
+$b_{1,m,ne}$ & Non-energy import demand SR loading & 0.0804 & Est \\
+$\beta_{m,e}$ & Energy import equilibrium demand elasticity & --- & Est \\
+$\gamma_{m,e}$ & Energy import RER elasticity & --- & Est \\
+$\gamma_{m,pe}$ & Energy import price elasticity & --- & Est \\
+$b_{0,m,e}$ & Energy import ECM speed & --- & Est \\
+$b_{1,m,e}$ & Energy import demand SR loading & --- & Est \\
+$w_{m,ne}$ & Non-energy import share weight & --- & Cal \\
+$w_{m,e}$ & Energy import share weight & 0.050 & Cal \\
+$w_{iad,ne,c}$ & Non-energy absorption: consumption weight & --- & Cal \\
+$w_{iad,ne,ib}$ & Non-energy absorption: business investment weight & --- & Cal \\
+$w_{iad,ne,ih}$ & Non-energy absorption: housing investment weight & --- & Cal \\
+$w_{iad,ne,g}$ & Non-energy absorption: government weight & --- & Cal \\
+$w_{iad,ne,x}$ & Non-energy absorption: export weight & --- & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Import and export deflators}}\\[2pt]
+%% -------------------------------------------------------
+$\beta_{0,pm}$ & Non-energy import price constant & --- & Est \\
+$\rho_{pm,ne}$ & Non-energy import price AR & --- & Est \\
+$\alpha_{pm,ne}$ & World-price loading & --- & Est \\
+$b_{sr,pm}$ & SR FX loading on import prices & --- & Est \\
+$b_{ECM,pm,ne}$ & ECM speed non-energy import price & --- & Est \\
+$\beta_{0,pm,e}$ & Energy import price constant & --- & Est \\
+$\rho_{pm,e}$ & Energy import price AR & --- & Est \\
+$\alpha_{pm,e}$ & Fuel-price loading & --- & Est \\
+$b_{sr,pm,e}$ & SR FX loading on energy import prices & --- & Est \\
+$b_{ECM,pm,e}$ & ECM speed energy import price & --- & Est \\
+$w_{px,va}$ & VA-price weight in export price equilibrium & --- & Cal \\
+$\rho_{px}$ & Export price AR & --- & Est \\
+$\alpha_{px}$ & World-price loading & --- & Est \\
+$b_{sr,px}$ & SR FX loading on export prices & --- & Est \\
+$b_{ECM,px}$ & ECM speed export price & --- & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{FX and commodity}}\\[2pt]
+%% -------------------------------------------------------
+$\rho_s$ & RER gap AR persistence & --- & Est \\
+$\alpha_{s,uip}$ & UIP loading on $s^{gap}$ (cures non-monetary blow-up) & 0.150 & Est \\
+$\rho_{pcom}$ & Commodity price ECM persistence (transitory reversion) & --- & Est \\
+$\lambda_{pcom}$ & Commodity price long-run reversion & --- & Est \\
+$b_{US,pcom}$ & US demand loading on commodity price & --- & Est \\
+$b_{cn,pcom}$ & China IP loading on commodity price & --- & Est \\
+$\rho_{cn}$ & China IP gap AR persistence & 0.745 & Est \\
+$\phi_{fo}$ & Foreign-ownership share (income outflow from mining) & --- & Cal \\
+$nfa_{gdp,ss}$ & NFA steady-state ratio to GDP & --- & Cal \\
+$nfa_{reval}$ & NFA revaluation coefficient on RER gap & --- & Cal \\
+$\theta_{nfa}$ & NFA ECM cointegration speed & --- & Cal \\
+$\alpha_{s,pcom}$ & Permanent ToT $\to$ FEER RER channel coefficient & --- & Cal \\
+$\chi_{cit,gdp}$ & CIT windfall $\leftarrow$ commodity mining gap & --- & Cal \\
+$\chi_{roy,gdp}$ & Royalty windfall $\leftarrow$ commodity price gap & --- & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Fiscal}}\\[2pt]
+%% -------------------------------------------------------
+$\rho_g$ & Government consumption growth AR & --- & Est \\
+$b_{0,g}$ & Automatic stabiliser loading & --- & Est \\
+$\phi_g$ & Level target loading (toward $Q^N_{g,target}$) & --- & Est \\
+$\rho_{ig}$ & Government investment growth AR & --- & Est \\
+$b_{ig}$ & Automatic stabiliser loading (investment) & --- & Est \\
+$\alpha_\tau$ & Revenue-side automatic stabiliser & 0.050 & Cal \\
+$\rho_{\tau,GST}$ & GST gap persistence & 0.900 & Cal \\
+$\rho_{\tau,PAYG}$ & PAYG gap persistence & 0.920 & Cal \\
+$\rho_{\tau,CIT}$ & CIT gap persistence & 0.940 & Cal \\
+$\rho_{\tau,stamp}$ & Stamp-duty gap persistence (no auto stabiliser) & 0.950 & Cal \\
+$\rho_{\tau,prop}$ & Property-tax gap persistence & 0.900 & Cal \\
+$w_{gc}$ & Government consumption share of GDP & --- & Cal \\
+$w_{gi}$ & Government investment share of GDP & --- & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Belief-VAR h-vector parameters (summary)}}\\[2pt]
+%% -------------------------------------------------------
+$h^{\pi Q}_k$ & Consumption PAC PV: h-vector coefficients on belief-VAR states & --- & Est \\
+$h^{c}_k$ & h-vector: consumption PAC PV & --- & Est \\
+$h^{ih}_k$ & h-vector: housing investment PAC PV & --- & Est \\
+$h^{ib}_k$ & h-vector: business investment PAC PV & --- & Est \\
+$h^{n}_k$ & h-vector: employment PAC PV & --- & Est \\
+$h^{ibm}_k$ & h-vector: mining investment PAC PV & --- & Est \\
+$h^{u}_k$ & h-vector: unemployment gap PV (wage Phillips) & --- & Est \\
+$h^{yh}_k$ & h-vector: permanent household income PV & --- & Est \\
+$h^{r_{lh}}_k$ & h-vector: mortgage-rate PV & --- & Est \\
+$h^{uip}_k$ & h-vector: UIP rate PV (normalised) & --- & Est \\
+$h^{i}_k$ & h-vector: term-structure rate PV & --- & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Sector expenditure weights (calibrated)}}\\[2pt]
+%% -------------------------------------------------------
+$w_c$ & Consumption share of GDP & --- & Cal \\
+$w_{ib}$ & Business investment share of GDP & --- & Cal \\
+$w_{ih}$ & Housing investment share of GDP & --- & Cal \\
+$w_x$ & Export share of GDP & --- & Cal \\
+$w_m$ & Import share of GDP & --- & Cal \\
+$w_{ib,m}$ & Mining investment share & --- & Cal \\
+$w_{nm,g}$ & Non-market employment government weight & 0.5817 & Est \\
+$\theta_E$ & Expenditure-GDP blending weight & --- & Cal \\
+$\theta_{dem}$ & Demand-cointegration speed ($\Delta Q^{nm,dem}$ equation) & 0.050 & Cal \\
+$\theta_{dem,nmk}$ & Non-market demand-cointegration speed & --- & Cal \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Satellite forecaster parameters}}\\[2pt]
+%% -------------------------------------------------------
+$\rho_{BLR}$ & Bank lending rate forecaster smoothing & 0.900 & Cal \\
+$\rho_{MAPI}$ & House-price momentum forecaster smoothing & 0.850 & Cal \\
+$\rho_{MAPU}$ & Housing-investment forecaster smoothing & 0.800 & Cal \\
+$\kappa_{d2y,ph}$ & Leverage $\leftarrow$ house prices (fragile) & 0.090 & Est \\[4pt]
+
+%% -------------------------------------------------------
+\multicolumn{4}{l}{\textit{Miscellaneous and I-O}}\\[2pt]
+%% -------------------------------------------------------
+$\lambda_{iv}$ & Inventory stock ECM speed & --- & Est \\
+$\psi_{iv}$ & Inventory accelerator ($\hat{y}^{AU}$ loading) & --- & Est \\
+$\gamma_{oil}$ & Oil price loading (insig + wrong-signed; zeroed) & 0.000 & Cal \\
+
+\end{longtable}
+\endgroup

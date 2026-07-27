@@ -1,20 +1,47 @@
-%% C_variables.tex --- Appendix C: Variable Glossary
-%% DESIGN §3 / App C spec: ECB-MC App F pattern plus units.
-%% longtable, columns: Symbol | Code name | Description | Units
-%% Alphabetical within Endogenous then Exogenous.
-%% Every variable in the model appears (based on variables_db.md, 2026-07-19).
+%% C_variables.tex --- Appendix C: Variable Glossary (HAND-OWNED WRAPPER)
+%% Body is machine-generated. Regenerate: python3 dynare/aux/make_appendix_tables.py
+%% Pipeline: research/rdp_fix_2026-07-31/C_appendix_generators.md
+%%   Stage 1: dynare/export_model_object.m  -> dynare/aux/model_object.json (authoritative)
+%%   Stage 2: dynare/aux/make_appendix_tables.py -> gen/C_variables_body.tex + completeness report
+%%   Stage 3: dynare/aux/check_appendix_tables.sh -> 8 acceptance checks + --falsify (7 tests)
+%% DO NOT hand-edit the body (\input below). Hand-edit only this wrapper: the section
+%% heading, this paragraph, and the dagger/undescribed-marker legend.
 
 \section{Variable Glossary}
 \label{app:variables}
 
 \noindent
-The table below lists every endogenous and exogenous variable declared in
-\texttt{dynare/au\_pac.mod}.  Within each section variables are ordered
-alphabetically by code name.  Units follow the notation convention of
-Section~\ref{sec:overview}: \emph{log} denotes a natural-log
-level; \emph{log-diff} a first log-difference (one-quarter growth rate);
-\emph{gap} a deviation from trend expressed in log-points or
-fraction-class units; \emph{pp} denotes percentage points.
+The table below is machine-generated from the compiled model object (\texttt{M\_}), not
+transcribed by hand: every one of the \textbf{410} endogenous names (363 originally declared
+plus 47 Dynare-generated auxiliary variables) and every one of the \textbf{93} exogenous
+shocks in \texttt{dynare/au\_pac.mod} appears exactly once, in alphabetical order by code
+name within each of three blocks (Endogenous, Auxiliary, Exogenous). This is a change from
+the prior hand-curated version of this appendix, which asserted it listed ``every'' variable
+while covering 79.6\% of the endogenous and 93.5\% of the exogenous declarations and
+additionally publishing 13 names that do not exist in the compiled model and 2 outright
+duplicate rows; the generator makes all three of those defects structurally impossible (it
+iterates the compiled model's own index, so a phantom or duplicate row cannot be emitted) and
+the acceptance checks in \texttt{dynare/aux/check\_appendix\_tables.sh} enforce the bijection
+between this table and \texttt{M\_.endo\_names}/\texttt{M\_.exo\_names} on every regeneration.
+
+This table publishes the build compiled with \texttt{REGIME=0} (VAR/backward, the production
+default), \texttt{BEVERIDGE=2} (buffer-stock matching, the repository default), \texttt{COMFX=0}
+(commodity-news FX wedge, dead by design) and \texttt{OPS=0} (measurement-error shocks off).
+Variable declarations are unconditional on \texttt{REGIME} and \texttt{OPS} but conditional on
+\texttt{BEVERIDGE} and \texttt{COMFX}; a reader comparing this table against a different build
+should re-run the generator against that build's own \texttt{model\_object.json} rather than
+assume the counts above transfer.
+
+A description marked \textsc{[undescribed]} means no curated description, Dynare-derived
+auxiliary rule, or single-line \texttt{.mod} declaration comment exists for that name yet; the
+row is still published in full (symbol, code name, units where available) because a table that
+silently drops an undescribed variable is the defect this generator exists to remove. A
+description followed by $\,{}^{\dag}$ was auto-harvested from a \texttt{.mod} declaration-line
+comment rather than authored for this glossary, and should be reviewed for phrasing. The
+current \textsc{[undescribed]} set is a shrink-only pin
+(\texttt{documentation/rdp/\_inventory/undescribed\_backlog.txt}); see
+\texttt{research/rdp\_fix\_2026-07-31/appendix\_completeness.txt} for the live count and the
+full name list.
 
 \begingroup
 \small
@@ -36,409 +63,12 @@ Symbol & Code name & Description & Units \\
 \bottomrule
 \endlastfoot
 
-%% ========================================================
-%% ENDOGENOUS VARIABLES
-%% ========================================================
-\multicolumn{4}{l}{\textbf{Endogenous variables}}\\[2pt]
-
-$\widehat{BLR}$ & \texttt{BLR\_hat} & Bank lending rate satellite forecaster & pp/quarter \\
-$\widehat{MAPI}$ & \texttt{MAPI\_hat} & House-price momentum satellite forecaster & fraction \\
-$\widehat{MAPU}$ & \texttt{MAPU\_hat} & Housing-investment growth satellite forecaster & fraction \\
-$b_F$ & \texttt{b\_F} & Financial sector budget balance & fraction \\
-$b_G$ & \texttt{b\_G} & Government budget balance & fraction \\
-$b_H$ & \texttt{b\_H} & Household budget balance & fraction \\
-$b_N$ & \texttt{b\_N} & Non-financial sector budget balance & fraction \\
-$b_{ROW}$ & \texttt{b\_ROW} & Rest-of-world balance (residual) & fraction \\
-$b^{g,gap}$ & \texttt{b\_g\_gap} & Belief-VAR: government consumption gap state & gap \\
-$b^{i,gap}$ & \texttt{b\_i\_gap} & Belief-VAR: policy rate gap state & pp/quarter \\
-$b^{i,gap}_{lag}$ & \texttt{b\_i\_gap\_lag} & Belief-VAR: lagged rate gap state & pp/quarter \\
-$b^{\pi,AU,gap}$ & \texttt{b\_pi\_au\_gap} & Belief-VAR: CPI gap state & pp/quarter \\
-$b^{q_m,gap}$ & \texttt{b\_q\_m\_gap} & Belief-VAR: mining utilisation gap state & gap \\
-$b^{s,gap}$ & \texttt{b\_s\_gap} & Belief-VAR: exchange rate gap state & gap \\
-$b^{u,gap}$ & \texttt{b\_u\_gap} & Belief-VAR: unemployment gap state & gap \\
-$b^{\hat{y}^{dw},gap}$ & \texttt{b\_yhat\_dw\_gap} & Belief-VAR: dwellings output gap state & gap \\
-$b^{\hat{y}_{nm}}$ & \texttt{b\_yhat\_nm} & Belief-VAR: non-mining output gap state & gap \\
-$b^{\hat{y}^{nmk},gap}$ & \texttt{b\_yhat\_nmk\_gap} & Belief-VAR: non-market output gap state & gap \\
-$b^{\hat{y}^{US}}$ & \texttt{b\_yhat\_us} & Belief-VAR: US output gap state & gap \\
-$\hat{c}$ & \texttt{c\_hat} & Consumption PAC short-run deviation & gap \\
-$ca^{gap}$ & \texttt{ca\_gap} & Current account gap & fraction \\
-$cn^{gap}$ & \texttt{cn\_gap} & China industrial production gap & pp \\
-$cp^{gap}$ & \texttt{cp\_gap} & Sovereign risk premium gap & pp/quarter \\
-$d2y^{gap}$ & \texttt{d2y\_gap} & Mortgage debt-to-income gap (leverage) & pp \\
-$\Delta e$ & \texttt{de\_level} & Nominal exchange rate change (PPP + RER) & log-diff \\
-$dep\_inc^{gap}$ & \texttt{dep\_inc\_gap} & Household deposit interest-income gap & pp \\
-$\Delta \ln(\hat{Q}^{nmk,dem})$ & \texttt{dln\_Q\_nmk\_dem} & Non-market demand-side VA growth & log-diff \\
-$\Delta \ln(\hat{Q}^{nm,dem})$ & \texttt{dln\_Q\_nm\_dem} & Non-mining demand-side VA growth & log-diff \\
-$\Delta \ln(Q_{ag})$ & \texttt{dln\_Q\_ag} & Agriculture VA growth & log-diff \\
-$\Delta \ln(Q_{dw})$ & \texttt{dln\_Q\_dw} & Dwellings VA growth & log-diff \\
-$\Delta \ln(emp\_rate)$ & \texttt{dln\_emprate} & Employment rate growth & log-diff \\
-$\Delta \ln(G)$ & \texttt{dln\_G\_rep} & Government spending reporting aggregate & log-diff \\
-$\Delta \ln(G)$ & \texttt{dln\_g} & Government consumption growth & log-diff \\
-$\Delta \ln(G^i)$ & \texttt{dln\_ig} & Government investment growth & log-diff \\
-$\Delta \ln(ib_m)$ & \texttt{dln\_ib\_m} & Mining investment growth & log-diff \\
-$\Delta \ln(K_{dw})$ & \texttt{dln\_k\_dw} & Dwellings capital growth & log-diff \\
-$\Delta \ln(K_{nm})$ & \texttt{dln\_k\_nm} & Non-mining capital stock growth & log-diff \\
-$\Delta \ln(\lambda_N)$ & \texttt{dln\_lambdaN} & Labour-augmenting productivity growth & log-diff \\
-$\Delta \ln(\lambda_N^{LR})$ & \texttt{dln\_lambdaN\_LR} & Long-run labour-augmenting productivity growth & log-diff \\
-$\Delta \ln(lfp^*)$ & \texttt{dln\_lfp\_star} & Labour force participation trend growth & log-diff \\
-$\Delta \ln(m)$ & \texttt{dln\_m} & Total import volume growth & log-diff \\
-$\Delta \ln(m_e)$ & \texttt{dln\_m\_e} & Energy import volume growth & log-diff \\
-$\Delta \ln(m_{ne})$ & \texttt{dln\_m\_ne} & Non-energy import volume growth & log-diff \\
-$\Delta \ln(n^*)$ & \texttt{dln\_n\_star\_bar} & Employment target growth rate & log-diff \\
-$\Delta \ln(n)_1$ & \texttt{dln\_n\_1} & Employment first lag state & log-diff \\
-$\Delta \ln(n)_2$ & \texttt{dln\_n\_2} & Employment second lag state & log-diff \\
-$\Delta \ln(n)_3$ & \texttt{dln\_n\_3} & Employment third lag state & log-diff \\
-$\Delta \ln(\bar{h})$ & \texttt{dln\_h\_star} & Hours-per-worker trend growth & log-diff \\
-$\Delta \ln(h^*)$ & \texttt{dln\_h\_star} & Hours-per-worker trend growth & log-diff \\
-$\Delta \ln(ib)_1$ & \texttt{dln\_ib\_1} & Business investment first lag state & log-diff \\
-$\Delta \ln(ih)_1$ & \texttt{dln\_ih\_1} & Housing investment first lag state & log-diff \\
-$\Delta \ln(ih^*)$ & \texttt{dln\_ih\_star\_bar} & Housing investment ECM target growth & log-diff \\
-$\Delta \ln(ib^*)$ & \texttt{dln\_ib\_star\_bar} & Business investment ECM target growth & log-diff \\
-$\Delta \ln(c^*)$ & \texttt{dln\_c\_star\_bar} & Consumption ECM target growth & log-diff \\
-$\Delta \ln(\bar{pop})$ & \texttt{dln\_pop\_bar} & Population growth trend & log-diff \\
-$\Delta \ln(prod)$ & \texttt{dln\_prod} & Aggregate labour productivity growth & log-diff \\
-$\Delta \ln(prod_{nf})$ & \texttt{dln\_prod\_nf} & Non-farm productivity growth & log-diff \\
-$\Delta \ln(ph)$ & \texttt{dln\_ph} & House price growth & log-diff \\
-$\Delta \ln(pcom)$ & \texttt{dln\_pcom} & Commodity price growth & log-diff \\
-$\Delta \ln(ulc)$ & \texttt{dln\_ulc} & Unit labour cost growth & log-diff \\
-$\Delta \ln(wdr)$ & \texttt{dln\_wdr} & World demand trend growth & log-diff \\
-$\Delta \ln(x)$ & \texttt{dln\_x} & Export volume growth & log-diff \\
-$\Delta \ln(x_{nonres})$ & \texttt{dln\_x\_nonres} & Non-resource export growth & log-diff \\
-$\Delta \ln(x_{res})$ & \texttt{dln\_x\_res} & Resource export growth & log-diff \\
-$\Delta \ln(\bar{y}^*)_{ag}$ & \texttt{dln\_y\_star\_ag} & Agriculture potential growth & log-diff \\
-$\Delta \ln(\bar{y}^*)_{dw}$ & \texttt{dln\_y\_star\_dw} & Dwellings potential growth & log-diff \\
-$\Delta \ln(\bar{y}^*)_{dw,rep}$ & \texttt{dln\_y\_star\_dw\_rep} & Dwellings potential growth (reporting companion) & log-diff \\
-$\Delta \ln(\bar{y}^*)_{m}$ & \texttt{dln\_y\_star\_m} & Mining potential growth & log-diff \\
-$\Delta \ln(\bar{y}^*)_{nm}$ & \texttt{dln\_y\_star\_nm} & Non-mining potential growth & log-diff \\
-$\Delta \ln(\bar{y}^*)_{nmk}$ & \texttt{dln\_y\_star\_nmk} & Non-market potential growth & log-diff \\
-$\Delta \ln(\bar{y}^*)$ & \texttt{dln\_y\_star} & Aggregate potential growth & log-diff \\
-$DSR^{gap}$ & \texttt{DSR\_gap} & Household debt-service ratio gap & pp \\
-$dy\_bar^{gap}$ & \texttt{dy\_bar\_gap} & Trend potential-output growth gap (random walk) & fraction \\
-$e$ & \texttt{e\_level} & Nominal exchange rate log-level & log \\
-$f^{gap}$ & \texttt{f\_gap} & Job-finding-rate gap [BEVERIDGE$\geq 1$] & gap \\
-$fw^{gap}$ & \texttt{fwstock\_gap} & Financial-wealth stock gap & fraction \\
-$\hat{g}$ & \texttt{g\_hat} & Government consumption gap & fraction \\
-$g^{dem,gap}$ & \texttt{g\_dem\_gap} & Cumulated government demand gap (E4 stationary) & fraction \\
-$gov\_debt\_res$ & \texttt{gov\_debt\_res} & Government debt residual & fraction \\
-$gni^{gap}$ & \texttt{gni\_gap} & GNI gap & fraction \\
-$\hat{h}$ & \texttt{h\_gap} & Hours-per-worker cyclical gap & fraction \\
-$h^*_{gap}$ & \texttt{h\_star\_gap} & Trend hours-per-worker structural gap & fraction \\
-$hd^{gap}$ & \texttt{hd\_gap} & Housing demand gap (demographic + affordability) & fraction \\
-$\hat{ib}$ & \texttt{ib\_hat} & Business investment PAC short-run deviation & fraction \\
-$\hat{ib}_m$ & \texttt{ib\_m\_hat} & Mining investment PAC short-run deviation & fraction \\
-$i_{10y}$ & \texttt{i\_10y} & 10Y government bond yield & pp/quarter \\
-$i_{BBB}$ & \texttt{i\_BBB} & BBB corporate bond rate & pp/quarter \\
-$i_{COE}$ & \texttt{i\_COE} & Cost of equity & pp/quarter \\
-$i_F$ & \texttt{i\_F} & Financial sector discount rate & pp/quarter \\
-$i_G$ & \texttt{i\_G} & Government discount rate & pp/quarter \\
-$i_H$ & \texttt{i\_H} & Household discount rate & pp/quarter \\
-$i_N$ & \texttt{i\_N} & Non-financial private sector discount rate & pp/quarter \\
-$i^{gap}$ & \texttt{i\_gap} & Policy rate gap (deviation from neutral) & pp/quarter \\
-$i_{lh}$ & \texttt{i\_lh} & Mortgage rate (variable + fixed blend) & pp/quarter \\
-$i_{US}$ & \texttt{i\_us} & US policy rate (Taylor rule) & pp/quarter \\
-$\bar{i}$ & \texttt{ibar} & AU neutral policy rate & pp/quarter \\
-$\bar{i}_{US}$ & \texttt{ibar\_us} & US neutral interest rate & pp/quarter \\
-$iad$ & \texttt{iad} & Import absorption decomposition (total) & composite \\
-$iad_e$ & \texttt{iad\_e} & Energy import absorption & composite \\
-$iad_{ne}$ & \texttt{iad\_ne} & Non-energy import absorption & composite \\
-$i_{dep}$ & \texttt{i\_dep} & Household deposit/savings rate & pp/quarter \\
-$\hat{ih}$ & \texttt{ih\_hat} & Housing investment PAC short-run deviation & fraction \\
-$inc\_out^{gap}$ & \texttt{inc\_out\_gap} & Income outflow gap (foreign ownership) & fraction \\
-$iv^{gap}$ & \texttt{iv\_gap} & Inventory change contribution to GDP & fraction \\
-$iv_{stock}$ & \texttt{iv\_stock} & Inventory stock gap & fraction \\
-$lev^{nfc,gap}$ & \texttt{lev\_nfc\_gap} & NFC leverage gap & pp \\
-$lfp^{gap}$ & \texttt{lfp\_gap} & Cyclical participation gap & fraction \\
-$lfp^{*,gap}$ & \texttt{lfp\_star\_gap} & Structural participation trend gap & fraction \\
-$\ln C$ & \texttt{ln\_C} & Consumption log-level & log \\
-$\ln C^*$ & \texttt{ln\_C\_star} & Consumption trend log-level & log \\
-$\ln c$ & \texttt{ln\_c\_level} & Consumption log-level (PAC accumulator) & log \\
-$\ln d^{iad}_e$ & \texttt{ln\_d\_iad\_e} & Energy import demand index & log \\
-$\ln d^{iad}_{ne}$ & \texttt{ln\_d\_iad\_ne} & Non-energy import demand index & log \\
-$\ln G^i$ & \texttt{ln\_IG} & Government investment log-level & log \\
-$\ln IB$ & \texttt{ln\_IB} & Business investment log-level & log \\
-$\ln IB^*$ & \texttt{ln\_IB\_star} & Business investment trend log-level & log \\
-$\ln ib_{nm}$ & \texttt{ln\_ib\_level\_nm} & Non-mining business investment log-level (PAC accumulator) & log \\
-$\ln IH$ & \texttt{ln\_IH} & Housing investment log-level & log \\
-$\ln IH^*$ & \texttt{ln\_IH\_star} & Housing investment trend log-level & log \\
-$\ln ih$ & \texttt{ln\_ih\_level} & Housing investment log-level (PAC accumulator) & log \\
-$\ln K$ & \texttt{ln\_K} & Aggregate capital log-level & log \\
-$\ln K_{dw}$ & \texttt{ln\_K\_dw} & Dwellings capital log-level & log \\
-$\ln K_{nm}$ & \texttt{ln\_K\_nm} & Non-mining capital log-level & log \\
-$\ln \lambda_N$ & \texttt{ln\_lambdaN} & Labour-augmenting productivity (alias) & log \\
-$\ln \lambda_N^{LR}$ & \texttt{ln\_lambdaN\_LR} & Labour productivity long-run level & log \\
-$L^{eff,cyc}$ & \texttt{ln\_Leff\_cyc} & De-drifted effective labour deviation (ib FOC anchor) & log \\
-$\ln m$ & \texttt{ln\_m\_level} & Total import log-level & log \\
-$\ln m_e$ & \texttt{ln\_m\_e\_level} & Energy import log-level & log \\
-$\ln m_e^{eq}$ & \texttt{ln\_m\_e\_eq} & Energy import equilibrium & log \\
-$\ln m_{ne}$ & \texttt{ln\_m\_ne\_level} & Non-energy import log-level & log \\
-$\ln m_{ne}^{eq}$ & \texttt{ln\_m\_ne\_eq} & Non-energy import equilibrium & log \\
-$\ln M_{EN}$ & \texttt{ln\_MEN} & Nominal imports log-level & log \\
-$\ln N$ & \texttt{ln\_N} & Aggregate employment log-level & log \\
-$\ln N^*$ & \texttt{ln\_N\_star} & Employment trend log-level & log \\
-$\ln N_{ag}$ & \texttt{ln\_N\_ag} & Agriculture employment log-level & log \\
-$\ln N_{nonfarm}$ & \texttt{ln\_N\_nonfarm} & Non-farm employment log-level & log \\
-$\ln N_{nm}$ & \texttt{ln\_N\_nm} & Non-mining employment log-level & log \\
-$\ln N_{nmk}$ & \texttt{ln\_N\_nmk} & Non-market employment log-level & log \\
-$\ln n_{nm}$ & \texttt{ln\_n\_level\_nm} & Non-mining employment log-level (PAC accumulator) & log \\
-$\ln P$ & \texttt{ln\_P} & Aggregate price log-level & log \\
-$\ln P^*$ & \texttt{ln\_P\_star} & Aggregate price trend log-level & log \\
-$p_{fuel}^{AUD}$ & \texttt{p\_fuel\_aud\_level} & Fuel price in AUD log-level & log \\
-$p_{fuel}^{USD}$ & \texttt{p\_fuel\_usd\_level} & Fuel price USD log-level & log \\
-$p^{M,ne}$ & \texttt{p\_M\_ne\_level} & Non-energy import price log-level & log \\
-$p^{M,ne,*}$ & \texttt{p\_M\_ne\_star\_level} & Non-energy import price equilibrium & log \\
-$p^{M,e}$ & \texttt{p\_M\_e\_level} & Energy import price log-level & log \\
-$p^{M,e,*}$ & \texttt{p\_M\_e\_star\_level} & Energy import price equilibrium & log \\
-$p^{X,*}$ & \texttt{p\_X\_star\_level} & Export price equilibrium & log \\
-$p^X$ & \texttt{p\_X\_level} & Export price log-level & log \\
-$p_{oil}^{USD}$ & \texttt{p\_oil\_usd\_level} & Oil price USD log-level & log \\
-$p^{Q,dw}_{qdw}$ & \texttt{p\_Qdw\_level} & Dwellings VA-price log-level & log \\
-$\bar{pcom}$ & \texttt{pcom\_bar} & Permanent commodity price trend & log \\
-$pcom^{gap}$ & \texttt{pcom\_gap} & Commodity price gap (transitory) & pp \\
-$pcom$ & \texttt{pcom\_level} & Commodity price log-level & log \\
-$p_{cm}^{AUD}$ & \texttt{pcm\_aud\_level} & Commodity price in AUD log-level & log \\
-$p_{cm}^{f}$ & \texttt{pcm\_f\_level} & Foreign commodity price (USD) log-level & log \\
-$\hat{\pi}^{Q,nm}$ & \texttt{piQ\_hat} & Non-mining VA-price PAC short-run deviation & pp/quarter \\
-$\pi^{Q,dom}$ & \texttt{piQ\_dom} & Domestic VA-price inflation composite (ex-mining) & pp/quarter \\
-$\pi^{Q,phil,rep}$ & \texttt{piQ\_phil\_rep} & GDP-deflator activity Phillips (report-only) & pp/quarter \\
-$\bar{\pi}^{AU}$ & \texttt{pibar\_au} & AU inflation target (slow-moving) & pp/quarter \\
-$\bar{\pi}^{US}$ & \texttt{pibar\_us} & US inflation target (slow-moving) & pp/quarter \\
-$\pi_c$ & \texttt{pi\_c} & CPI consumer deflator & pp/quarter \\
-$\pi^{AU,gap}$ & \texttt{pi\_au\_gap} & CPI inflation gap (above target) & pp/quarter \\
-$\pi^{AU,core}$ & \texttt{pi\_au\_core} & CPI core (trimmed mean proxy) & pp/quarter \\
-$\pi^{AU,energy}$ & \texttt{pi\_au\_energy} & CPI energy component & pp/quarter \\
-$\pi^{AU,food}$ & \texttt{pi\_au\_food} & CPI food component & pp/quarter \\
-$\pi^{AU,nontrad}$ & \texttt{pi\_au\_nontrad} & CPI non-tradables component & pp/quarter \\
-$\pi^{AU,trad}$ & \texttt{pi\_au\_trad} & CPI tradables component & pp/quarter \\
-$\pi^{AU,trim}$ & \texttt{pi\_au\_trim} & CPI trimmed mean & pp/quarter \\
-$\pi^{Q,dw}$ & \texttt{pi\_Q\_dw} & Dwellings VA-price (rental) inflation & pp/quarter \\
-$\pi^{ib}$ & \texttt{pi\_ib} & Business investment deflator & pp/quarter \\
-$\pi^{ih}$ & \texttt{pi\_ih} & Housing investment deflator & pp/quarter \\
-$\pi^g$ & \texttt{pi\_g} & Government expenditure deflator & pp/quarter \\
-$\pi^m$ & \texttt{pi\_m} & Total import price inflation & pp/quarter \\
-$\pi^{m,e}$ & \texttt{pi\_m\_e} & Energy import price inflation & pp/quarter \\
-$\pi^{m,ne}$ & \texttt{pi\_m\_ne} & Non-energy import price inflation & pp/quarter \\
-$\pi^Q_{nm}$ & \texttt{pQ\_level\_nm} & Non-mining VA-price log-level & log \\
-$\pi^{Q,nm,cyc}$ & \texttt{pQ\_level\_nm\_cyc} & De-drifted non-mining VA price (PAC ECM anchor) & log \\
-$\pi^{US,gap}$ & \texttt{pi\_us\_gap} & US inflation gap & pp/quarter \\
-$\pi_w$ & \texttt{pi\_w} & Wage inflation (AENA per employee) & pp/quarter \\
-$\pi^{w,gap}$ & \texttt{pi\_w\_gap} & Wage inflation gap (above target) & pp/quarter \\
-$\pi^x$ & \texttt{pi\_x} & Export price inflation & pp/quarter \\
-$prop\_H^{real,gap}$ & \texttt{prop\_H\_real\_gap} & Property income gap (dividends, imputed rent) & fraction \\
-$PV(u^{gap})$ & \texttt{pv\_u\_gap} & Unemployment gap present-value (wage Phillips) & fraction \\
-$PV(\hat{c})$ & \texttt{pv\_c\_aux} & Consumption PAC present-value auxiliary & fraction \\
-$PV(\hat{ib}_{nm})$ & \texttt{pv\_ib\_aux} & Business investment PAC present-value auxiliary & fraction \\
-$PV(\hat{ih})$ & \texttt{pv\_ih\_aux} & Housing investment PAC present-value auxiliary & fraction \\
-$PV(\hat{\pi}^Q_{nm})$ & \texttt{pv\_piQ\_aux} & VA-price PAC present-value auxiliary & fraction \\
-$PV(\hat{n}_{nm})$ & \texttt{pv\_n\_aux} & Employment PAC present-value auxiliary & fraction \\
-$PV(i^{gap})$ & \texttt{pv\_i} & Policy rate present-value sum & pp/quarter \\
-$PV^{UIP}(i^{gap})$ & \texttt{pv\_i\_uip} & UIP-normalised rate present-value & fraction \\
-$PV(\hat{r}^{KB})$ & \texttt{pv\_rKB\_aux} & Capital user-cost present-value auxiliary & fraction \\
-$PV(\hat{yh})$ & \texttt{pv\_yh} & Permanent household income present-value auxiliary & fraction \\
-$PV(r^{lh,gap})$ & \texttt{pv\_r\_lh\_gap} & Mortgage-rate present-value auxiliary & fraction \\
-$ph^{eq}$ & \texttt{ph\_eq} & House-price fundamentals target & fraction \\
-$ph^{gap}$ & \texttt{ph\_gap} & House-price log-level gap (RW accumulator) & fraction \\
-$q^{gap}$ & \texttt{q\_gap} & Vacancy-filling-rate gap [BEVERIDGE$=2$] & gap \\
-$q_m^{gap}$ & \texttt{q\_m\_gap} & Mining utilisation gap & fraction \\
-$qn_m^{abs}$ & \texttt{qn\_m\_abs} & Mining absorption into demand identity & composite \\
-$\ln Q$ & \texttt{ln\_Q} & GDP log-level & log \\
-$\ln Q_E$ & \texttt{ln\_Q\_E} & GDP expenditure-side log-level & log \\
-$\ln Q_{ag}$ & \texttt{ln\_Q\_ag} & Agriculture VA log-level & log \\
-$\ln Q^{div}$ & \texttt{ln\_Q\_div} & GDP supply-expenditure divergence & log \\
-$\ln Q_{dw}$ & \texttt{ln\_Q\_dw} & Dwellings VA log-level & log \\
-$\ln Q^{nmk,dem}$ & \texttt{ln\_Q\_nmk\_dem} & Non-market demand VA level & log \\
-$\ln Q_{nm}$ & \texttt{ln\_Q\_nm} & Non-mining market VA log-level & log \\
-$\ln Q^{nm,dem}$ & \texttt{ln\_Q\_nm\_dem} & Non-mining demand VA level & log \\
-$\ln Q_{nonfarm}$ & \texttt{ln\_Q\_nonfarm} & Non-farm GDP log-level & log \\
-$\ln Q^N_{ag}$ & \texttt{ln\_QN\_ag} & Agriculture potential output (log-level) & log \\
-$\ln Q^N_{cyc}$ & \texttt{ln\_QN\_cyc} & De-drifted aggregate potential & log \\
-$\ln Q^N_{dw}$ & \texttt{ln\_QN\_dw} & Dwellings potential output (log-level) & log \\
-$\ln Q^N_{g,tgt}$ & \texttt{ln\_QN\_g\_target} & Government spending potential target & log \\
-$\ln Q^N_m$ & \texttt{ln\_QN\_m} & Mining potential output (log-level) & log \\
-$\ln Q^N_{m,cyc}$ & \texttt{ln\_QN\_m\_cyc} & De-drifted mining potential & log \\
-$\ln Q^N_{nm}$ & \texttt{ln\_QN\_nm} & Non-mining market potential output (log-level) & log \\
-$\ln Q^N_{nm,cyc}$ & \texttt{ln\_QN\_nm\_cyc} & De-drifted non-mining potential (ECM anchor for ib) & log \\
-$\ln Q^N_{nmk}$ & \texttt{ln\_QN\_nmk} & Non-market potential output (log-level) & log \\
-$\ln Q^N_{recon}$ & \texttt{ln\_QN\_recon} & Aggregate potential (weighted reconstruction) & log \\
-$\ln r_w$ & \texttt{ln\_rw\_level} & Real wage log-level & log \\
-$rev\_res^{gap}$ & \texttt{rev\_res\_gap} & Resource revenue gap (commodity windfall) & pp \\
-$rw^{gap}$ & \texttt{rw\_gap} & Real wage gap & fraction \\
-$s_{BBB}$ & \texttt{s\_BBB} & BBB corporate bond spread & pp/quarter \\
-$s_{COE}$ & \texttt{s\_COE} & Cost-of-equity spread & pp/quarter \\
-$s^{gap}$ & \texttt{s\_gap} & Real exchange rate gap & fraction \\
-$\bar{s}$ & \texttt{s\_bar} & RER trend (permanent ToT/Dutch-disease FEER) & log \\
-$s_H^{gap}$ & \texttt{s\_H\_gap} & Household saving gap & fraction \\
-$s_{LB}^{firms}$ & \texttt{s\_LB\_firms} & Large-business lending spread & pp/quarter \\
-$sd^{gap}$ & \texttt{sd\_gap} & Statistical discrepancy gap & fraction \\
-$\sigma_{c,nom}$ & \texttt{share\_c\_nom} & Consumption nominal share deviation & fraction \\
-$\sigma_{E,sum,nom}$ & \texttt{share\_E\_sum\_nom} & Expenditure sum nominal share deviation & fraction \\
-$\sigma_{g,nom}$ & \texttt{share\_g\_nom} & Government consumption nominal share deviation & fraction \\
-$\sigma_{ib,nom}$ & \texttt{share\_ib\_nom} & Business investment nominal share deviation & fraction \\
-$\sigma_{ig,nom}$ & \texttt{share\_ig\_nom} & Government investment nominal share deviation & fraction \\
-$\sigma_{ih,nom}$ & \texttt{share\_ih\_nom} & Housing investment nominal share deviation & fraction \\
-$\sigma_{m,nom}$ & \texttt{share\_m\_nom} & Imports nominal share deviation & fraction \\
-$\sigma_{Q_{ag},nom}$ & \texttt{share\_Qag\_nom} & Agriculture VA nominal share deviation & fraction \\
-$\sigma_{Q_{dw},nom}$ & \texttt{share\_Qdw\_nom} & Dwellings VA nominal share deviation & fraction \\
-$\sigma_{Q_m,nom}$ & \texttt{share\_Qm\_nom} & Mining VA nominal share deviation & fraction \\
-$\sigma_{Q_{nm},nom}$ & \texttt{share\_Qnm\_nom} & Non-mining market VA nominal share deviation & fraction \\
-$\sigma_{Q_{nmk},nom}$ & \texttt{share\_Qnmk\_nom} & Non-market VA nominal share deviation & fraction \\
-$\sigma_{VA,sum,nom}$ & \texttt{share\_VA\_sum\_nom} & VA sum nominal share deviation & fraction \\
-$\sigma_{x,nom}$ & \texttt{share\_x\_nom} & Exports nominal share deviation & fraction \\
-$\tau_F$ & \texttt{tau\_F} & Financial sector transfer & fraction \\
-$\tau_G$ & \texttt{tau\_G} & Government transfer (automatic stabiliser + debt rule) & fraction \\
-$\tau_N$ & \texttt{tau\_N} & Non-financial sector transfer & fraction \\
-$\tau^{CIT,gap}$ & \texttt{tau\_CIT\_gap} & Corporate income tax rate gap & fraction \\
-$\tau^{GST,gap}$ & \texttt{tau\_GST\_gap} & GST rate gap & fraction \\
-$\tau^{PAYG,gap}$ & \texttt{tau\_PAYG\_gap} & PAYG income tax rate gap & fraction \\
-$\tau^{prop,gap}$ & \texttt{tau\_prop\_gap} & Property/land-tax rate gap & fraction \\
-$\tau^{stamp,gap}$ & \texttt{tau\_stamp\_gap} & Stamp-duty rate gap & fraction \\
-$tb^{gap}$ & \texttt{tb\_gap} & Trade balance gap & fraction \\
-$tbn_{gdp}$ & \texttt{tbn\_gdp} & Trade balance (\% nominal GDP) & ratio \\
-$\theta^{gap}$ & \texttt{theta\_gap} & Labour-market tightness gap [BEVERIDGE$\geq 1$] & gap \\
-$to^{gap}$ & \texttt{to\_gap} & Housing turnover gap (C1 architecture) & pp \\
-$tp$ & \texttt{tp} & AU 10Y term premium & pp/quarter \\
-$tr_H^{real,gap}$ & \texttt{tr\_H\_real\_gap} & Countercyclical transfer income gap & fraction \\
-$u^{gap}$ & \texttt{u\_gap} & Unemployment gap & fraction \\
-$u^{*,gap}$ & \texttt{u\_star\_gap} & Trend NAIRU gap & fraction \\
-$\hat{u}^{bev}$ & \texttt{u\_hat\_bev} & Unemployed count log-deviation [BEVERIDGE$\geq 1$] & gap \\
-$u^{meas,bev}$ & \texttt{u\_meas\_bev} & Unemployment level (pp, floored at 0) [BEVERIDGE$\geq 1$] & pp \\
-$u^{meas,rep}$ & \texttt{u\_meas\_rep} & Measured unemployment rate (reporting) & pp \\
-$uc_h^{gap}$ & \texttt{uc\_h\_gap} & Real housing user-cost gap & fraction \\
-$uc_k$ & \texttt{uc\_k} & Capital user cost & pp/quarter \\
-$\Delta \ln(uc_k)$ & \texttt{dln\_uc\_k} & Capital user-cost growth & log-diff \\
-$uc_k^{gap}$ & \texttt{uc\_k\_gap} & Capital user-cost gap & fraction \\
-$uc^{trend}$ & \texttt{uc\_trend} & Trend real user cost (slow accumulator) & fraction \\
-$ustp^{gap}$ & \texttt{ustp\_gap} & US 10Y term-premium gap & pp/quarter \\
-$v^{gap}$ & \texttt{v\_gap} & Vacancy-posting log-gap [BEVERIDGE$\geq 1$] & gap \\
-$v^{*,gap}$ & \texttt{vstar\_gap} & Equilibrium vacancy-rate gap [BEVERIDGE$=2$] & gap \\
-$wacc$ & \texttt{wacc} & Weighted average cost of capital & pp/quarter \\
-$wealth^{gap}$ & \texttt{wealth\_gap} & Composite household wealth gap & fraction \\
-$w_F$ & \texttt{w\_F} & Financial sector wealth stock & ratio/GDP \\
-$w_G$ & \texttt{w\_G} & Government wealth stock (net worth) & ratio/GDP \\
-$w_H$ & \texttt{w\_H} & Household net wealth stock & ratio/GDP \\
-$w_N$ & \texttt{w\_N} & Non-financial sector wealth stock & ratio/GDP \\
-$wt_H^{real,gap}$ & \texttt{wt\_H\_real\_gap} & Household wage+transfer real-income gap & fraction \\
-$x^{gap}$ & \texttt{x\_gap} & Export gap & fraction \\
-$\ln x$ & \texttt{ln\_x\_level} & Export log-level & log \\
-$\ln x^{eq}$ & \texttt{ln\_x\_eq} & Export equilibrium level & log \\
-$\ln X_{EN}$ & \texttt{ln\_XEN} & Nominal exports log-level & log \\
-$\ln Y_{EN}$ & \texttt{ln\_YEN} & Nominal GDP log-level & log \\
-$\hat{y}^{ag}$ & \texttt{yhat\_ag\_gap} & Agriculture utilisation gap & fraction \\
-$\hat{y}$ & \texttt{yhat\_au} & Aggregate output gap & fraction \\
-$\hat{y}^{div}$ & \texttt{yhat\_div} & Divergence output gap & fraction \\
-$\hat{y}^{dom}$ & \texttt{yhat\_dom} & Domestic demand gap & fraction \\
-$\hat{y}^{dw}$ & \texttt{yhat\_dw\_gap} & Dwellings utilisation gap & fraction \\
-$\hat{y}_E$ & \texttt{yhat\_E} & Expenditure-side output gap & fraction \\
-$\hat{y}^{nonfarm}$ & \texttt{yhat\_nonfarm} & Non-farm output gap & fraction \\
-$\hat{y}_{nm}$ & \texttt{yhat\_nm} & Non-mining market output gap & fraction \\
-$\hat{y}^{nm,resid}$ & \texttt{yhat\_nm\_resid} & Non-mining residual output gap & fraction \\
-$\hat{y}^{nmk}$ & \texttt{yhat\_nmk\_gap} & Non-market output gap & fraction \\
-$\hat{y}^{nmk,resid}$ & \texttt{yhat\_nmk\_resid} & Non-market residual output gap & fraction \\
-$\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
-$yf_F$ & \texttt{yf\_F} & Financial sector net income flow & fraction \\
-$yf_G$ & \texttt{yf\_G} & Government net income flow & fraction \\
-$yf_H$ & \texttt{yf\_H} & Household net income flow & fraction \\
-$yf_N$ & \texttt{yf\_N} & Non-financial sector net income flow & fraction \\
-$\hat{yh}_{ratio}$ & \texttt{yh\_ratio\_hat} & Household income-output ratio gap & fraction \\
-$\bar{y}_{gdp}^{gap}$ & \texttt{dy\_bar\_gap} & Trend potential-output growth gap (random walk) & fraction \\
-$\overline{NAIRU}$ & \texttt{nairu\_rep} & NAIRU reporting level & pp \\
-$\hat{n}$ & \texttt{n\_hat} & Non-mining employment PAC short-run deviation & fraction \\
-$nfa_{gdp}$ & \texttt{nfa\_gdp} & Net foreign assets (\% GDP) & ratio \\
-$\bar{nfa}$ & \texttt{nfa\_bar} & NFA trend & ratio \\
-$\ln wdr$ & \texttt{ln\_wdr} & World demand log-level & log \\
-
-%% ========================================================
-%% EXOGENOUS VARIABLES (SHOCKS / INNOVATIONS)
-%% ========================================================
-\midrule[0.4pt]
-\multicolumn{4}{l}{\textbf{Exogenous variables (innovations / shocks)}}\\[2pt]
-
-$\varepsilon^{BBB}$ & \texttt{eps\_BBB} & BBB corporate bond spread shock & pp \\
-$\varepsilon^{BLR}$ & \texttt{eps\_BLR} & Bank lending rate forecaster shock & pp \\
-$\varepsilon^{c}$ & \texttt{eps\_c} & Consumption L2 residual & fraction \\
-$\varepsilon^{CIT}$ & \texttt{eps\_tau\_CIT} & CIT rate-gap shock & fraction \\
-$\varepsilon^{cn}$ & \texttt{eps\_cn} & China IP-yoy gap innovation & pp \\
-$\varepsilon^{COE}$ & \texttt{eps\_COE} & Cost-of-equity shock & pp \\
-$\varepsilon^{d2y}$ & \texttt{eps\_d2y} & Debt-to-income gap innovation & pp \\
-$\varepsilon^{dep}$ & \texttt{eps\_dep} & Deposit-spread innovation & pp \\
-$\varepsilon^{dep,inc}$ & \texttt{eps\_dep\_inc} & Deposit interest-income gap residual & pp \\
-$\varepsilon^{DSR}$ & \texttt{eps\_DSR} & DSR-gap residual & pp \\
-$\varepsilon^{dy\_bar}$ & \texttt{eps\_dy\_bar} & Trend-GDP-growth gap innovation & fraction \\
-$\varepsilon^{e,perm}$ & \texttt{eps\_e\_perm} & Permanent nominal FX level innovation & pp \\
-$\varepsilon^{ag}$ & \texttt{eps\_ag} & Agriculture weather/grain innovation & fraction \\
-$\varepsilon^{fw}$ & \texttt{eps\_fw} & Financial-wealth gap innovation & fraction \\
-$\varepsilon^{g}$ & \texttt{eps\_g} & Government consumption growth shock & fraction \\
-$\varepsilon^{gprod}$ & \texttt{eps\_gprod} & Global productivity composite shock & fraction \\
-$\varepsilon^{GST}$ & \texttt{eps\_tau\_GST} & GST rate-gap shock & fraction \\
-$\varepsilon^{h}$ & \texttt{eps\_h} & Hours-per-worker-gap innovation & fraction \\
-$\varepsilon^{hstar}$ & \texttt{eps\_hstar} & Trend-hours innovation & fraction \\
-$\varepsilon^{i}$ & \texttt{eps\_i} & Taylor rule OLS residual & pp \\
-$\varepsilon^{\bar{i}}$ & \texttt{eps\_ibar} & Neutral-rate anchor drift & pp \\
-$\varepsilon^{i,US}$ & \texttt{eps\_i\_us} & US policy rate shock & pp \\
-$\varepsilon^{\bar{i},US}$ & \texttt{eps\_ibar\_us} & US neutral-rate drift & pp \\
-$\varepsilon^{ib,m}$ & \texttt{eps\_ib\_m} & Mining investment residual & fraction \\
-$\varepsilon^{ib,nm}$ & \texttt{eps\_ib\_nm} & Business investment L2 residual & fraction \\
-$\varepsilon^{ig}$ & \texttt{eps\_ig} & Government investment growth shock & fraction \\
-$\varepsilon^{ih}$ & \texttt{eps\_ih} & Housing investment L2 residual & fraction \\
-$\varepsilon^{iv}$ & \texttt{eps\_iv} & Inventory stock-EC residual & fraction \\
-$\varepsilon^{\lambda_N,LR}$ & \texttt{eps\_lambdaN\_LR} & Permanent TFP level innovation & fraction \\
-$\varepsilon^{LB}$ & \texttt{eps\_LB\_firms} & Large-business lending spread shock & pp \\
-$\varepsilon^{lev}$ & \texttt{eps\_lev} & NFC leverage-gap AR residual & pp \\
-$\varepsilon^{lfp}$ & \texttt{eps\_lfp} & Participation-gap innovation & fraction \\
-$\varepsilon^{lfpstar}$ & \texttt{eps\_lfpstar} & Trend-participation innovation & fraction \\
-$\varepsilon^{lh}$ & \texttt{eps\_lh} & Mortgage-rate OLS residual & pp \\
-$\varepsilon^{MAPI}$ & \texttt{eps\_MAPI} & House-price momentum forecaster shock & pp \\
-$\varepsilon^{MAPU}$ & \texttt{eps\_MAPU} & Housing-investment forecaster shock & pp \\
-$\varepsilon^{m,e}$ & \texttt{eps\_m\_e} & Energy import shock (volatile) & fraction \\
-$\varepsilon^{m,ne}$ & \texttt{eps\_m\_ne} & Non-energy import shock & fraction \\
-$\varepsilon^{nt}$ & \texttt{eps\_nt} & Care-economy trend innovation & fraction \\
-$\varepsilon^{n,nm}$ & \texttt{eps\_n\_nm} & Employment L2 residual & fraction \\
-$\varepsilon^{nmk}$ & \texttt{eps\_nmk} & Non-market utilisation-gap residual & fraction \\
-$\varepsilon^{pc}$ & \texttt{eps\_pc} & Consumer deflator shock & pp \\
-$\varepsilon^{pcm,f}$ & \texttt{eps\_pcm\_f} & Foreign commodity price level innovation & pp \\
-$\varepsilon^{pdw}$ & \texttt{eps\_pdw} & Dwelling rent-deflator shock & pp \\
-$\varepsilon^{pfuel}$ & \texttt{eps\_pfuel} & Idiosyncratic fuel-import price shock & pp \\
-$\varepsilon^{pg}$ & \texttt{eps\_pg} & Government expenditure deflator shock & pp \\
-$\varepsilon^{ph}$ & \texttt{eps\_ph} & House-price residual & fraction \\
-$\varepsilon^{pib}$ & \texttt{eps\_pib} & Business investment deflator shock & pp \\
-$\varepsilon^{pih}$ & \texttt{eps\_pih} & Housing investment deflator shock & pp \\
-$\varepsilon^{\pi,AU}$ & \texttt{eps\_pi} & Phillips OLS residual (CPI measurement) & pp \\
-$\varepsilon^{\bar{\pi},AU}$ & \texttt{eps\_pibar\_au} & AU inflation-target drift & pp \\
-$\varepsilon^{\bar{\pi},US}$ & \texttt{eps\_pibar\_us} & US inflation-target drift & pp \\
-$\varepsilon^{\pi,US}$ & \texttt{eps\_pi\_us} & US inflation-gap OLS residual & pp \\
-$\varepsilon^{pm,e}$ & \texttt{eps\_pm\_e} & Energy import price shock (volatile) & pp \\
-$\varepsilon^{pm,ne}$ & \texttt{eps\_pm\_ne} & Non-energy import price shock & pp \\
-$\varepsilon^{pcom}$ & \texttt{eps\_pcom} & Commodity price residual & pp \\
-$\varepsilon^{prop}$ & \texttt{eps\_prop} & Property-income gap innovation & fraction \\
-$\varepsilon^{prop,tax}$ & \texttt{eps\_tau\_prop} & Property-tax rate-gap innovation & fraction \\
-$\varepsilon^{px}$ & \texttt{eps\_px} & Export price shock & pp \\
-$\varepsilon^{q}$ & \texttt{eps\_q} & E-SAT IS residual & fraction \\
-$\varepsilon^{q,dw}$ & \texttt{eps\_q\_dw} & Dwelling utilisation-gap residual & fraction \\
-$\varepsilon^{q,m}$ & \texttt{eps\_q\_m} & Mining utilisation-gap residual & fraction \\
-$\varepsilon^{q,US}$ & \texttt{eps\_q\_us} & US output-gap AR residual & fraction \\
-$\varepsilon^{Q,nm}$ & \texttt{eps\_pQ\_nm} & Non-mining VA-price shock & pp \\
-$\varepsilon^{s}$ & \texttt{eps\_s} & FX/RER shock & fraction \\
-$\varepsilon^{stamp}$ & \texttt{eps\_stamp} & Stamp-duty rate-gap shock & fraction \\
-$\varepsilon^{PAYG}$ & \texttt{eps\_tau\_PAYG} & PAYG tax rate-gap shock & fraction \\
-$\varepsilon^{to}$ & \texttt{eps\_to} & Housing-turnover gap innovation & pp \\
-$\varepsilon^{tot,perm}$ & \texttt{eps\_tot\_perm} & Permanent commodity-price trend innovation & pp \\
-$\varepsilon^{tp}$ & \texttt{eps\_tp} & Term-premium shock & pp \\
-$\varepsilon^{tr}$ & \texttt{eps\_tr} & Transfer-income gap innovation & fraction \\
-$\varepsilon^{uc,tr}$ & \texttt{eps\_uc\_tr} & Trend real-user-cost innovation & fraction \\
-$\varepsilon^{ustar}$ & \texttt{eps\_ustar} & Trend-NAIRU innovation & pp \\
-$\varepsilon^{ustp}$ & \texttt{eps\_ustp} & US 10Y term-premium gap shock & pp \\
-$\varepsilon^{v}$ & \texttt{eps\_v} & Vacancy-posting innovation [BEVERIDGE$\geq 1$] & fraction \\
-$\varepsilon^{var,c}$ & \texttt{eps\_var\_c} & Consumption measurement-error [OPS$=1$] & fraction \\
-$\varepsilon^{var,ib}$ & \texttt{eps\_var\_ib} & Business investment measurement-error [OPS$=1$] & fraction \\
-$\varepsilon^{var,ih}$ & \texttt{eps\_var\_ih} & Housing investment measurement-error [OPS$=1$] & fraction \\
-$\varepsilon^{w}$ & \texttt{eps\_w} & Wage Phillips OLS residual (AENA) & pp \\
-$\varepsilon^{wdr}$ & \texttt{eps\_wdr} & World-demand trend innovation & fraction \\
-$\varepsilon^{wm}$ & \texttt{eps\_wm} & Mining-wage satellite shock & pp \\
-$\varepsilon^{wnmk}$ & \texttt{eps\_wnmk} & Public-wage follower residual & pp \\
-$\varepsilon^{wtH}$ & \texttt{eps\_wtH} & Household wage+transfer income gap shock & fraction \\
-$\varepsilon^{x}$ & \texttt{eps\_x} & Export shock & fraction \\
-$\varepsilon^{y,ag}$ & \texttt{eps\_y\_ag} & Agriculture potential-growth innovation & fraction \\
-$\varepsilon^{y,nmk}$ & \texttt{eps\_y\_nmk} & Non-market potential-growth innovation & fraction \\
-$\varepsilon^{pop}$ & \texttt{eps\_pop\_bar} & Population trend growth innovation & fraction \\
+%% The generated body's FIRST row is a \multicolumn block heading. Plain \input is not
+%% expanded during longtable's start-of-cell scan, so \multicolumn stops being the first
+%% token of the cell and TeX raises "Misplaced \omit" (verified: the identical body compiles
+%% inline but not via \input). \@@input is the TeX primitive and IS expanded in that scan,
+%% so the row is seen correctly. Filename needs its explicit .tex and a trailing space.
+\csname @@input\endcsname appendix/gen/C_variables_body.tex
 
 \end{longtable}
 \endgroup

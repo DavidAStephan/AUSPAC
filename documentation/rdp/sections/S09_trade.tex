@@ -348,10 +348,22 @@ predominantly foreign-owned mining sector.
 The FEER anchor $\overline{nfa}_t$ is model-consistent: it follows the same recursion the NIIP
 law follows under the permanent foreign-dividend outflow, so a permanent terms-of-trade shift
 produces no spurious permanent wedge in the stationary FEER-stabiliser deviation. The RER gap
-reads a small FEER competitiveness stabiliser $-\alpha^{nfa}_s\,(nfa\_gdp_{t-1} -
+reads a FEER competitiveness stabiliser $-\alpha^{nfa}_s\,(nfa\_gdp_{t-1} -
 \overline{nfa}_{t-1})$ with $\alpha^{nfa}_s = 0.002$ (Section~\ref{sec:rer}): an above-equilibrium
 NIIP nudges the AUD to appreciate, providing a feedback loop that prevents unbounded NIIP
-accumulation. The NFA-to-consumption link is switched off ($\kappa_{nfa} = 0$): it was
+accumulation. \emph{The coefficient is small; the channel is not}, and the two must not be
+conflated. Because $nfa\_gdp$ is a slow, near-integrated stock, and because the production-VAR
+branch of equation~\eqref{eq:s_gap} accumulates $\gap{s}$ at $\rho_s = 0.775$, the implied
+long-run \emph{level} gain is $\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per
+pp-of-GDP of NIIP deviation --- against $0.200$~pp/pp in the forward-expectations branch, which
+carries no $\rho_s$ accumulation. Measured leg by leg, this stabiliser carries $63.3$~per~cent of
+the cumulative Q13 real appreciation under a 10~per~cent commodity boom in the production VAR, and
+$78.1$~per~cent (Hybrid) / $84.3$~per~cent (full MCE) in the forward regimes --- more than any
+other term in equation~\eqref{eq:s_gap}, and more than all of its interest-rate legs combined.
+Neither $\alpha^{nfa}_s = 0.002$ nor the reversion speed $\theta_{nfa} = 0.05$ that supplies the
+gain $1/\theta_{nfa}$ multiplying it has been estimated or swept; both are open, they have to be
+settled together, and Section~\ref{sec:properties:peer} sets out what is known about each. The
+NFA-to-consumption link is switched off ($\kappa_{nfa} = 0$): it was
 data-rejected and, because $nfa\_gdp$ shifts persistently under shocks, would break gap reversion
 in the consumption block.
 
@@ -389,7 +401,7 @@ The stationary real-AUD gap is a modified UIP process, the AU analogue of FR-BDF
   - \alpha^{uip}_s\,pv^{uip}_t
   + \alpha^{\pi}_s\bigl(\tilde{\pi}^{au}_t - \tilde{\pi}^{US}_t\bigr)
   - \beta_{s,tot}\,\widetilde{pcom}_t \notag \\
-&\quad - \alpha^{rl}_s\,\Delta r^{long}_t
+&\quad - \alpha^{rl}_s\, r^{long}_{t-1}
   - \alpha^{nfa}_s\,\bigl(nfa\_gdp_{t-1} - \overline{nfa}_{t-1}\bigr)
   + \varepsilon^s_t,
 \label{eq:s_gap}
@@ -533,9 +545,13 @@ self-asserts, and the fragility and uncertainty-band batteries) pass unchanged a
 every production-VAR IRF number in \texttt{CURRENT\_IRF\_PINS.txt} --- including all commodity
 numbers quoted in this section and in Section~\ref{sec:properties:other_shocks} --- is
 bit-for-bit unaffected, because the fix touches only the \texttt{PVMODE\_iuip==1} branch. No
-full-MCE or Hybrid commodity-shock response was pinned in \texttt{CURRENT\_IRF\_PINS.txt} before
-or after this correction, so no previously published number in this document was wrong; the
-defect was latent rather than visibly misreported. Full derivation, gate logs, and the complete
+full-MCE or Hybrid commodity-shock response was pinned in \texttt{CURRENT\_IRF\_PINS.txt} at any
+time while the defect was live, so no previously published number in this document was wrong; the
+defect was latent rather than visibly misreported. Forward-regime commodity pins were
+\emph{created} by the same correction: since 2026-07-26 the pin file has carried four
+\texttt{10\% eps\_pcom} lines for each forward regime --- $\gap{s}$ at Q1, Q2, Q4 and peak, the
+impact elasticity, and $\gap{y}^{au}$ and $\ln Q$ at Q1 and peak --- and those responses are
+reported in Section~\ref{sec:properties:other_shocks}. Full derivation, gate logs, and the complete
 before/after IRF comparison are in \texttt{research/m6\_2026-07-26/M6\_diagnosis.md}.
 
 \subsubsection{The permanent Dutch-disease RER trend}
@@ -708,7 +724,7 @@ the model exists to evaluate. The textbook terms-of-trade story is large and dem
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
 raises real GDP only $+0.599$~per~cent at Q43 and the output gap by $+0.246$~per~cent at Q39
-(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, 2026-07-25 vintage). The AUD
+(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
 appreciates strongly ($\gap{s}$ troughs at $-4.211$~per~cent at Q13), and the response is
 inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
 $+1.409$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
@@ -800,20 +816,42 @@ Q8 --- is a distinctive feature relative to models that rely more heavily on the
 monetary transmission.
 
 \textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.211$~per~cent at Q13. The bulk of the appreciation arrives through the UIP/monetary-reaction
-channel: the boom lifts CPI inflation by $+0.112$~\%/quarter at Q1 and VA-price inflation by
-$+1.409$~annualised~pp at Q1; the RBA tightens; and the rate differential appreciates the
-currency. The direct transitory commodity-currency loading $\beta_{s,tot} = 0.0003$ is small by
-design (fix-fleet C16, 2026-07-23): at Q4 the total model-implied AUD/commodity-gap elasticity
-is $+0.139$, of which 78\% ($+0.108$) is attributable to the accumulated direct $\beta_{s,tot}$
-seed plus GE amplification, and 22\% ($+0.037$) to the pure endogenous UIP/rate channel
-(setting $\beta_{s,tot}=0$). The Dutch-disease trend ($\theta_{rer,com}$) has no effect on
-$\gap{s}$ for a transitory shock (counterfactual $\theta_{rer,com}=0$ is identical to BASE at
-all horizons). Note the contemporaneous reduced-form AUD/commodity-gap elasticity is $+0.062$
-($t=3.10$) while the model gives $+0.019$ at Q1 --- the endogenous channels redistribute the
-response across horizons rather than reproducing the reduced form at impact.
-The output gap climbs to $+0.246$~per~cent at Q39 after a small early dip of
-$-0.083$~per~cent at Q10, consistent with the slow capacity--export cycle.
+$-4.211$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
+The boom is inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
+$+1.409$~\%/quarter at Q1) and the policy rate does respond, but a term-by-term attribution of the
+cumulative Q13 appreciation in the production VAR (Section~\ref{sec:rer}) puts the endogenous
+NFA/FEER competitiveness stabiliser at $63.3$~per~cent, the direct commodity-currency term at
+$21.2$~per~cent, the real-long-rate UIP leg at $10.1$~per~cent, the relative-inflation (PPP) leg at
+$3.3$~per~cent, and the forward UIP present-value leg at only $2.1$~per~cent --- exactly zero of it
+on impact. On impact the direct loading acts alone, and the arithmetic closes exactly:
+$\beta_{s,tot} = 0.0003$ against a $10$~pp commodity gap gives $0.30$~pp of appreciation, against
+which the only other leg live at $t=1$ --- the PPP leg, $\alpha^{\pi}_s\,\tilde{\pi}^{au}_1
+= 0.01 \times 0.1116$, i.e.\ $0.1116$~pp of offsetting depreciation --- leaves $0.1884$~pp, the
+pinned Q1 value of $-0.1884$~pp. Every other leg of equation~\eqref{eq:s_gap} is dated $t-1$, or is
+$pv^{uip}$, which contributes exactly zero at $t=1$.
+
+The elasticity of the appreciation to the commodity gap therefore rises steeply with horizon:
+$+0.0188$ at Q1, $+0.1378$ at Q4, $+0.4153$ at Q8 and $+0.8551$ at Q13, an accumulation profile
+set by the FEER stabiliser and not by the direct loading. The small direct loading
+$\beta_{s,tot} = 0.0003$ (fix-fleet C16, 2026-07-23) is the conditioning that holds the
+\emph{total} appreciation inside its ratified band; it is not a hand-off to the policy-rate
+channel, and it is not what sets the size of the response. The Dutch-disease trend
+($\theta_{rer,com}$) has no effect on $\gap{s}$ for a transitory shock (the counterfactual
+$\theta_{rer,com}=0$ is identical to BASE at all horizons). Against the surviving \emph{impact}
+comparator --- the elasticity of the level of the log trade-weighted index to a $1$\,pp rise in
+the log world commodity price, $+0.22$ to $+0.27$ (Section~\ref{sec:rer}) --- the model's Q1
+figure of $+0.0188$ is an undershoot of roughly $12\times$. That is a \emph{larger} gap than the
+retracted $+0.062$ static regression this document previously quoted here implied
+($3.3\times$), and it is stated in that direction deliberately: the honest comparator is the less
+flattering one. The two are different objects --- a nominal-TWI \emph{level} elasticity against a
+real-\emph{gap} response --- so the ratio is indicative rather than a test, and the two comparators
+must not be substituted for one another (Section~\ref{sec:rer}). The two ends of the horizon fail
+in opposite directions: too flat on impact, and too steep at Q8--Q16 against the medium-horizon
+gap comparator. That is a shape defect rather than a scale defect, and no single value of
+$\beta_{s,tot}$ repairs both --- see Section~\ref{sec:properties:peer} for the two undecided
+parameters that do set the medium-horizon response. The output gap climbs to $+0.246$~per~cent at
+Q39 after a small early dip of $-0.083$~per~cent at Q10, consistent with the slow
+capacity--export cycle.
 
 \textit{One per cent foreign-demand shock.} A 1~pp shock ($\varepsilon^{q,US}$) is mildly
 expansionary ($\gap{y}^{au}$ peaks $+0.043$~per~cent at Q4; real GDP $+0.079$~per~cent at Q46)

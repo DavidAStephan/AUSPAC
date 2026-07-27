@@ -87,6 +87,21 @@ dynare/*.png
 #     research/provenance_2026-07-30/A_provenance_guard_design.md §4.4/§5.2. ---
 !dynare/aux/provenance_backlog.txt
 
+# --- Tracked Appendix C/D [undescribed] ratchet pin (force-tracked; Appendix generator
+#     pipeline, research/rdp_fix_2026-07-31/C_appendix_generators.md §2.2/§4.5). Same shrink-
+#     only-set contract as provenance_backlog.txt above. Verified 2026-07-27: the blanket
+#     `*.txt` rule (line 19) DOES catch this path (dynare/aux/provenance_backlog.txt is
+#     already safe via its own negation above; this file lives under documentation/rdp/
+#     _inventory/ and needed its own negation -- check_appendix_tables.py's 4.5 depends on
+#     this file surviving a checkout). ---
+!documentation/rdp/_inventory/undescribed_backlog.txt
+
+# --- dynare/aux/model_object.json: verified 2026-07-27 via `git check-ignore` that NO
+#     existing rule actually reaches it (dynare/*.json at line 13 matches only direct children
+#     of dynare/, not dynare/aux/**) -- no negation needed, left here as a documented check
+#     rather than a guessed-and-untested one. If a future blanket dynare/aux/*.json rule is
+#     ever added, it will need `!dynare/aux/model_object.json` alongside it.
+
 # --- Wage-Phillips estimator results: superseded by the blanket data/pac_blocks/results_*.txt
 #     rule above (provenance inversion, 2026-07-30). These two per-file negations (originally
 #     force-tracked 2026-07-26, W1 wage-anchor provenance investigation) are now redundant;
