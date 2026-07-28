@@ -121,7 +121,12 @@ COMMENT_RE  = re.compile(r'^[ \t]*//')
 # stay case-insensitive via the inline (?i:...) group; IV alone is word-bounded AND
 # case-sensitive (real instrumental-variables citations are written as the capitalised
 # abbreviation "IV", never as lowercase "iv").
-EST_MARKER  = re.compile(r'(?i:t\s*=|\bse\b|HAC|estimat|OLS|\bR2\b|\bR\^2\b|2SLS|N\s*=)|\bIV\b')
+# F4 CORRECTION (2026-07-28): 't\s*=' and 'N\s*=' were unanchored, so they matched the TAIL of
+# any identifier ending in t or n followed by '='. Measured: the comment "multiplied by
+# lambda_hyst=0" fired on the 't=' inside 'hyst=0', booking kappa_ib_y and kappa_mort as NEW
+# untagged estimate claims and failing Leg E -- neither is an estimate. Word-bounded, exactly
+# as F2 did for 'IV'. A real 't=3.70', 't = 2.58' or 'N=142' still matches.
+EST_MARKER  = re.compile(r'(?i:\bt\s*=|\bse\b|HAC|estimat|OLS|\bR2\b|\bR\^2\b|2SLS|\bN\s*=)|\bIV\b')
 CLASS_KW    = re.compile(r'IMPOSED|CALIBRAT|UNIDENTIFIED|PINNED|NORMALISAT|TARGET', re.I)
 PROV_TAG_RE = re.compile(r'@prov\s+(\S+)\s+(\S+)')
 PROV_EXEMPT = re.compile(r'@prov-exempt\b\s*(.*)')

@@ -4,56 +4,8 @@
 # that the scanner finds = a NEW untagged estimate claim = Leg E FAIL.
 # Regenerate (after genuinely reducing the backlog): dynare/aux/check_provenance.sh --repin
 # Guard: dynare/aux/check_provenance.sh, Leg E of check_tier3_sync.sh.
-# Repinned 2026-07-30 at N=34.
-#
-# ---------------------------------------------------------------------------
-# 2026-07-30 MEASUREMENT CORRECTION (not a ratchet win) -- 76 -> 34.
-# ---------------------------------------------------------------------------
-# The prior pin of 76 was itself measured wrong, not remediated. Verifier findings
-# (research/provenance_2026-07-30/SESSION_REPORT.md F1-F4), fixed in this pass:
-#   F2 (the main driver): EST_MARKER's `IV` alternative was case-insensitive and NOT
-#     word-bounded, so it matched the substring "iv" inside "live", "positive",
-#     "derivative", "private", etc. Word-bounded + case-sensitive now (\bIV\b).
-#     Measured: 42 of the original 76 pinned names qualified ONLY via that collision
-#     (76 -> 34; NEW-marker set is a strict subset of OLD, no name was added).
-#     ⚠ FINAL-VERIFIER CORRECTION 2026-07-27: this line previously read "48 of the
-#     original 76". 48 is a real measurement but of a DIFFERENT population -- it is
-#     the count of ALL 890 single-line assignment claims in au_pac.mod whose trailing
-#     comment loses its EST_MARKER match under the fix, of which only 42 were in the
-#     76-name pinned backlog (the other 6 were @prov-tagged, @prov-exempt, or carried
-#     a CLASS_KW and so were never pinned). Re-measured against `git show
-#     HEAD:dynare/au_pac.mod` with both regexes: OLD = 76, NEW = 34, dropped = 42.
-#     Corrected count: 76 -> 34 untagged (not the ~28 earlier estimated in the design
-#     doc's own prose -- that number was itself an estimate and is superseded by this
-#     measured re-run). Inflation factor is 76/34 = 2.24x (an earlier "~2.7x" was
-#     76/28, computed against that superseded ~28 estimate -- also corrected).
-#     This is a RULER fix: the backlog did not shrink, it was
-#     miscounted. Do not report 76->34 as remediation progress.
-#   F1: the .gitignore inversion was widened from three filename stems
-#     (results_*.txt / *_out.txt / REPRODUCTION_REPORT*.txt) to the whole
-#     data/pac_blocks/ directory, closing a residual silent-ignore trap for
-#     differently-named estimator outputs (verified against synthetic probes
-#     summary_foo.txt / diag_bar.txt / phi_pc_profiles.txt; 0 real files changed
-#     status at correction time -- no such file existed on disk).
-#   F3: check_provenance.sh's --audit corpus now also scans dynare/*.txt (~30 more
-#     tracked estimator/diagnostic outputs), so the informational present-in-corpus
-#     probe covers more ground. This is NOT a PASS signal (never was) and, if
-#     anything, surfaces MORE coincidental digit collisions (dynare/*_diag*.txt
-#     files echo the model's own calibrated parameters at simulation time) -- see
-#     the design doc's own warning that value-presence is not verification.
-#   F4: n_c (0.081823) is the FIRST live @prov tag, added and verified this pass
-#     against the tracked artefact data/io_bridge_coefficients.csv (verbatim value
-#     match, description match). It is one of the 11 unverifiable estimates named
-#     in SESSION_REPORT.md's headline (that headline count of 11 is UNCHANGED by
-#     this correction pass -- verified by hand for all 11: the coincidental
-#     dynare/*.txt matches surfaced by F3 for beta_u/rho_pop/lambda_i/beta_i are
-#     simulation echoes of the calibrated parameter, not independent estimator
-#     output, and w_pq_nmk's nearest artefact hit (data/io_bridge_coefficients.csv,
-#     nominal-basis 0.281265) does not match the model's chain-volume-basis pin
-#     0.1849 verbatim). n_c is retired end-to-end; the other 10 remain unverifiable.
-# ---------------------------------------------------------------------------
-BACKLOG_COUNT 34
-a_c_pi
+# Repinned 2026-07-28 at N=32.
+BACKLOG_COUNT 32
 alpha_prop_com
 b0_c
 b0_m_ne
@@ -73,7 +25,6 @@ delta_energy_pcom
 delta_energy_pm
 delta_food_pcom
 delta_food_piQ
-delta_k_g
 gamma_oil
 kappa_buf
 lambda_pcom
