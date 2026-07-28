@@ -1,0 +1,47 @@
+u_meas_rep MEASUREMENT MISFIT -- localisation
+Mapping under test: u_meas_rep = 100*(-ln_n_level + lfp_gap) + eps_u_meas  [au_pac.mod:2960]
+
+T1 AMPLITUDE -- is the misfit bigger than the thing it is correcting?
+  observable u_meas_rep : sd  0.788 pp, mean +0.019, min -1.402, max +2.438, rho1 0.9400
+  reported misfit resid : sd  4.810 pp, mean  -1.300, max   9.480, rho1 0.9992
+                          [RDP appendix G / register §5.30]
+  RATIO sd(misfit)/sd(observable) =  6.11x
+  ** The residual is LARGER than the series it corrects. The mapping is not slightly
+     mis-calibrated; it produces a path of the wrong SIZE. Re-estimating a coefficient
+     inside the bracket cannot repair that.
+
+T2 ACCOUNTING -- does 100*(lnL - lnN) reproduce the unemployment rate? (ABS 6202, model-free)
+  N = L*(1-u/100) by construction, so this tests only the log approximation.
+  max|100*(lnL-lnN) - u| =  0.67202 pp over 192 obs (mean +0.24195)
+  => the IDENTITY the equation asserts is sound to 0.672 pp. Any misfit of 4.8 pp is
+     therefore in how the model CONSTRUCTS ln_n_level and lfp_gap, not in the identity.
+
+T3 DETRENDING -- how much of the misfit can the trend convention alone explain?
+  The observable is a gap to a slow HP(lambda=1e5) trend. The model inputs are de-drifted
+  at BGP rates. Re-detrending the SAME raw rate three ways:
+    HP(     1600) gap: sd  0.686 pp, rho1 0.9035
+    HP(   100000) gap: sd  1.016 pp, rho1 0.9500
+    HP( 10000000) gap: sd  1.370 pp, rho1 0.9717
+    demeaned      : sd  1.831 pp, rho1 0.9841
+    linear-detrend: sd  1.406 pp, rho1 0.9731
+  => the trend convention moves sd across the range above. A 4.81 pp residual is OUTSIDE
+     that range, so detrending alone does NOT account for the misfit.
+
+T4 COEFFICIENT -- the equation imposes a UNIT loading on the employment gap. What do the
+   ABS data say? Regress the unemployment-rate gap on the employment gap, same HP(1e5)
+   detrending on both sides, model-free:
+     u_gap(pp) = -0.0000 -42.4039 * employment_gap(fraction)
+     s.e. on the slope 2.4596  (t = -17.24),  R2 = 0.610,  N = 192
+     the equation imposes -100.0 (i.e. -1 pp of u per 1% of employment gap)
+     measured                      -42.40
+     RATIO imposed/measured =  2.36x
+   The labour force is not fixed: in a downturn participation falls, so employment and
+   unemployment do NOT move one-for-one. lfp_gap is the term meant to carry that, and
+   alpha_lfp_u is CALIBRATED, not estimated.
+
+READING. T2 clears the identity. T1 says the constructed series is the wrong size and T3
+says the trend convention cannot explain it. That points the investigation at the two GAP
+INPUTS -- ln_n_level (a share-weighted composite of four branch employment gaps) and
+lfp_gap -- and specifically at whether their scale is commensurate with a pp unemployment
+gap. This script does NOT propose a remedy; the next step is to measure each input against
+its ABS counterpart separately.

@@ -4622,14 +4622,40 @@ shocks;
 end;
 // SHOCK GROUPS for an interpretable decomposition (group totals are well-defined even where within-group
 // identification is not). The belief-VAR duplicate shocks (eps_var_*) are left OUT to avoid double-counting.
+//
+// COVERAGE COMPLETED 2026-07-28 (principal-authorised). A generated coverage assert in
+// forecast/run_ops_layer.m -- which now PARSES this block instead of duplicating it -- showed 16 of the
+// 93 declared shocks belonged to no group. Seven were the deliberate eps_var_* exclusion above; the other
+// NINE were simple omissions and are added below, each placed by the equation it actually enters:
+//   eps_d2y     :3691  d2y_gap    household leverage gap            -> Financial
+//   eps_dep     :3772  i_dep      deposit rate                      -> Financial
+//   eps_dep_inc :3702  dep_inc_gap deposit income                   -> Financial
+//   eps_uc_tr   :3768  uc_trend   user-cost-of-capital trend        -> Financial
+//   eps_stamp   :3674  tau_stamp_gap stamp-duty RATE  (a tax)       -> Fiscal
+//   eps_tau_prop:3759  tau_prop_gap  property-tax RATE (a tax)      -> Fiscal
+//   eps_to      :3681  to_gap     housing turnover VOLUME (a quantity, not a rate) -> Private demand
+//   eps_pfuel   :2839  p_fuel_usd_level world USD fuel price, cointegrated with dln_pcom -> Commodity/mining
+//   eps_v       Beveridge vacancy posting; follows the block convention that every labour
+//              innovation except eps_n_nm sits in Supply/prices -> Supply/prices
+// eps_v is declared under @#if BEVERIDGE >= 1, so its group entry carries the SAME guard -- without it a
+// BEVERIDGE=0 build would reference an undeclared shock.
+//
+// ⚠ GROUP SUM STILL DOES NOT EQUAL THE TOTAL, AND THAT IS BY DESIGN, NOT A REMAINING GAP: the seven
+// eps_var_* belief-VAR duplicates are excluded on purpose (first paragraph above) yet DO contribute to the
+// decomposition, so groups + eps_var_* + init/residual = the smoothed series. Do not "fix" the residual by
+// folding eps_var_* into a group; that reintroduces the double-count this exclusion exists to prevent.
 shock_groups(name=ops);
     'Monetary'         = eps_i, eps_ibar;
-    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm;
+    'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm, eps_pfuel;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
-    'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT;
+    'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT, eps_stamp, eps_tau_prop;
+@#if BEVERIDGE >= 1
+    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr, eps_v;
+@#else
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
-    'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph;
-    'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU;
+@#endif
+    'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph, eps_to;
+    'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU, eps_d2y, eps_dep, eps_dep_inc, eps_uc_tr;
     // MEASUREMENT (2026-07-28): residuals of REPORT-ONLY measurement equations. Kept OUT of every
     // structural group on purpose -- eps_u_meas moves no state (u_meas_rep is a leaf), so its
     // contribution to any decomposed variable is identically zero except for u_meas_rep itself.
