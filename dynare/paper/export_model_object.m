@@ -100,8 +100,15 @@ fprintf(fid, '    "generated": "%s",\n', datestr(now, 'yyyy-mm-ddTHH:MM:SS'));
 fprintf(fid, '    "mod_sha1": "%s",\n', mod_sha1);
 fprintf(fid, '    "repo_head": "%s",\n', repo_head);
 fprintf(fid, '    "dynare_ver": "%s",\n', M_.dynare_version);
+% The flags literal is safe to write ONLY because the two assertions above proved the loaded
+% build is the default one. flags_source records what was actually checked. It previously
+% claimed to quote dynare/au_pac.log but hardcoded the quoted text -- a fabricated provenance
+% string sitting one line below a fabricated flags block (both fixed 2026-07-28).
 fprintf(fid, '    "flags": {"REGIME": 0, "BEVERIDGE": 2, "COMFX": 0, "OPS": 0},\n');
-fprintf(fid, '    "flags_source": "dynare/au_pac.log: %s (no -D override => .mod ifndef defaults at lines 9-10/18-19/34-35/99-100)"\n', esc('Calling Dynare with arguments: nograph'));
+fprintf(fid, '    "flags_source": "%s"\n', esc(sprintf( ...
+    ['verified at export: DYN_FLAGS empty (=> .mod @#ifndef defaults) AND REGIME=0-only ' ...
+     'belief-VAR markers %s present in M_.endo_names; endo=%d orig_endo=%d exo=%d'], ...
+    strjoin(regime0_markers, '/'), n_endo, n_orig_endo, n_exo)));
 fprintf(fid, '  },\n');
 fprintf(fid, '  "counts": {"endo": %d, "orig_endo": %d, "aux": %d, "exo": %d, "param": %d},\n', ...
     n_endo, n_orig_endo, n_aux, n_exo, n_param);

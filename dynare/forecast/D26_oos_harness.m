@@ -50,7 +50,10 @@
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 HERE = '/Users/davidstephan/Documents/AUSPAC/dynare';
-cd(HERE);
+cd(HERE);   % CWD must be dynare/ -- the Dynare preprocessor resolves au_pac.mod from here.
+% ...but the OUTPUT belongs beside this script (dynare/forecast/), per the 2026-07-27 layout.
+% Self-locating so it survives any future move; HERE stays dynare/ purely for the cd above.
+OUTDIR = fileparts(mfilename('fullpath'));
 
 %% ---- 1. COMPILE MODEL ----
 fprintf('Compiling au_pac.mod (REGIME=0)...\n');
@@ -262,7 +265,7 @@ end
 dir_agree = @(mod_path, act_path) (sign(mod_path(end)-mod_path(1)) == sign(act_path(end)-act_path(1)));
 
 %% ---- 7. WRITE REPORT ----
-outfile = fullfile(HERE, 'D26_oos_results.txt');
+outfile = fullfile(OUTDIR, 'D26_oos_results.txt');
 fid = fopen(outfile, 'w');
 p = @(varargin) fprintf(fid,'%s\n',sprintf(varargin{:})) + fprintf('%s\n',sprintf(varargin{:}));
 

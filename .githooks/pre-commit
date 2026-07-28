@@ -189,6 +189,23 @@ def main():
                     "check_pv_literals.sh --repin"
                 )
 
+    # ---- Check E: structural-claim guard (2026-07-28) ----
+    # A comment asserting "X feeds nothing live" / "is reporting-only" is a falsifiable claim
+    # about the reference graph, and nothing checked it. Two were already wrong (ln_K_g, and
+    # the earlier instance recorded at au_pac.mod:1411). Fast, MATLAB-free, same trigger as
+    # Check D. It only judges claims whose subject it can identify, and tests whether the
+    # reader closure reaches a DYNAMIC variable -- a pure reporting closure is not a failure.
+    if touch_literals:
+        claims = os.path.join(REPO, "dynare", "aux", "check_structural_claims.py")
+        if not os.path.isfile(claims):
+            warnings.append(f"check_structural_claims.py not found; skipped Check E")
+        else:
+            r = subprocess.run([sys.executable, claims], capture_output=True, text=True)
+            if r.returncode != 0:
+                failures.append(
+                    "STRUCTURAL CLAIM falsified by the reference graph:\n"
+                    + r.stdout.rstrip())
+
     for w in warnings:
         print(f"{YEL}[belief-sync] WARN: {w}{RST}")
 

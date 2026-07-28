@@ -76,6 +76,13 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
    on divergence.
 6. `irf_uncertainty_bands` — the C18 fan.
 
+A comment in `au_pac.mod` asserting **"X feeds nothing live"** or **"is reporting-only"** is a
+falsifiable claim about the reference graph, not commentary. Two have already been wrong. It is now
+checked mechanically by `dynare/aux/check_structural_claims.py`, wired into the pre-commit hook as
+**Check E** (fires whenever `au_pac.mod` is staged; fast, MATLAB-free). The test is transitive: a
+claim fails only if the variable's reader closure reaches a *dynamic* variable — a pure reporting
+closure is fine, which is why `ln_IB`/`ln_IH` correctly pass.
+
 `dynare/pins/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
 scripts or doc headers — read them from the pin file. Hardcoded baselines have silently
 decoupled from the model at least three times.
