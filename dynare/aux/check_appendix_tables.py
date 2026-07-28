@@ -242,6 +242,29 @@ def run_checks(model_obj_path=MODEL_OBJ, c_body=C_BODY, d1_body=D1_BODY, d2_body
     stamped_sha1 = mo['stamp']['mod_sha1']
     R.add('4.7', current_sha1 == stamped_sha1, f"stamped={stamped_sha1} current={current_sha1}")
 
+    # ---- 4.9 Build-regime assertion (added 2026-07-28) ----
+    # 4.7 compares the .mod hash, which is regime-INDEPENDENT, so it cannot tell a default build
+    # from a -DREGIME=1 one. This fired for real: a gate battery left +au_pac/ at REGIME=1,
+    # export_model_object captured it, counts silently became endo=396 orig_endo=351, and the
+    # stamp still read REGIME=0. It was caught only by 4.6, and only incidentally -- because the
+    # curated glossary happens to carry 11 b_* rows that vanish outside REGIME=0, so the failure
+    # presented as glossary rot rather than as a wrong-regime export. Remove those rows and the
+    # detection disappears. This makes it explicit and glossary-independent: the insulated
+    # belief-VAR states exist ONLY under REGIME=0, so their absence proves a non-default build.
+    REGIME0_MARKERS = ['b_u_gap', 'b_yhat_nm', 'b_pi_au_gap']
+    endo_names_mo = {e['name'] for e in mo['endo']}
+    missing_markers = [m for m in REGIME0_MARKERS if m not in endo_names_mo]
+    stamped_regime = (mo.get('stamp', {}).get('flags') or {}).get('REGIME')
+    if missing_markers:
+        R.add('4.9', False,
+              f"model_object.json stamps REGIME={stamped_regime} but is MISSING the "
+              f"REGIME=0-only belief-VAR state(s) {', '.join(missing_markers)} -- it was exported "
+              f"from a non-default build. Recompile with DYN_FLAGS unset and re-export.")
+    else:
+        R.add('4.9', True,
+              f"stamped REGIME={stamped_regime}; all {len(REGIME0_MARKERS)} REGIME=0-only "
+              f"belief-VAR markers present (endo={mo['counts']['endo']} exo={mo['counts']['exo']})")
+
     # ---- 4.8 Compiled-object cross-check ----
     xcheck_msgs = []
     xcheck_ok = True
@@ -462,6 +485,18 @@ def falsify():
         json.dump(mo, open(mopath, 'w'))
     tripped, _ = scratch_run(f7, {'4.8'})
     results.append(('F7', 'edit alpha_s_uip value in model_object.json only', '4.8', tripped))
+
+    # F8: simulate a non-default-regime export by dropping the REGIME=0-only belief-VAR states
+    # from the scratch model_object.json -> must trip 4.9.
+    def f8(td):
+        path = os.path.join(td, 'model_object.json')
+        d = json.load(open(path))
+        drop = {'b_u_gap', 'b_yhat_nm', 'b_pi_au_gap'}
+        d['endo'] = [e for e in d['endo'] if e['name'] not in drop]
+        d['counts']['endo'] -= len(drop)
+        json.dump(d, open(path, 'w'))
+    tripped, _ = scratch_run(f8, {'4.9'})
+    results.append(('F8', 'drop the REGIME=0-only belief-VAR states from model_object.json', '4.9', tripped))
 
     ok_all = True
     for fid, desc, expect, tripped in results:
