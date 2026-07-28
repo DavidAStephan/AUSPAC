@@ -49,10 +49,14 @@ maps (flag-only, not re-run).
 These are the series the (migrated) forecast harnesses need. The original ten are built by
 `data/prepare_estimation_data.m` into `dynare/estimation_data.mat`; the eleventh
 (`u_meas_rep`) is appended **non-destructively** by the companion script
-`data/build_u_meas_rep_observable.m` (the real `prepare_estimation_data.m` cannot currently be
-re-run from raw inputs without rolling the on-disk 132-obs/2026Q1 panel back to a stale
-127-obs/2024Q4 vintage — `dataset.csv` is gone; see that script's header for the full
-non-destructive-append contract and its hard bit-identity assert on the original ten fields).
+`data/build_u_meas_rep_observable.m`. Re-running `prepare_estimation_data.m` rolls the on-disk
+132-obs/2026Q1 panel back to 127 obs/2024Q4 — **not** because `dataset.csv` is missing (it is on
+disk with 132 rows; that claim was corrected 2026-07-28), but because `dy_bar_gap` from
+`data/trend_series.mat` carries only 128 valid obs against 131–132 for every other series.
+**To rebuild at the current vintage use MANUAL mode:** `matlab -batch "cd data; build_from_manual"`
+(→ 132 obs) then `matlab -batch "run('data/build_u_meas_rep_observable.m')"` (→ 11th observable
+plus `nairu_bar.mat`). See that script's header for the append contract and its hard bit-identity
+assert on the original ten fields.
 Both files are then read by the forecast drivers (`dynare/forecast_*.m`, `run_forecast.m`).
 
 | # | Model var | File · column | What it is (units) | Transform in `prepare_estimation_data.m` | Authoritative source (verified 2026-06-28) |

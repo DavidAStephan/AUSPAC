@@ -4,11 +4,20 @@
 % counterpart -- to the EXISTING dynare/estimation_data.mat / estimation_meta.mat.
 %
 % NON-DESTRUCTIVE BY DESIGN (S2_design_verification.md S5.1 / required correction 2): the
-% on-disk estimation_data.mat is 132 obs, 1993Q2-2026Q1, and is NOT reproducible from raw
-% inputs on disk right now (dataset.csv is gone -- gitignored/removed in 7995ce7; the
-% dy_bar_gap trend binds a from-scratch rebuild at 2024Q4). Re-running
-% data/prepare_estimation_data.m would silently roll the panel back and destroy an
-% unreproducible artifact. This script therefore LOADS the existing 10-observable file,
+% on-disk estimation_data.mat is 132 obs, 1993Q2-2026Q1. Re-running
+% data/prepare_estimation_data.m would silently roll the panel back to 127 obs / 2024Q4.
+%
+% CAUSE CORRECTED 2026-07-28. This note used to say "dataset.csv is gone" and that the panel
+% was not reproducible. Both are now false and the first misdirects:
+%   * dataset.csv IS on disk (19,312 bytes, 132 rows) -- restored from 7995ce7^ at some point.
+%     prepare_estimation_data.m reads it fine and reports "dataset.csv: 132 obs".
+%   * The binder is dy_bar_gap from data/trend_series.mat, which carries only 128 valid obs
+%     while every other series carries 131-132. That is what caps the common sample at 127.
+%   * The panel IS reproducible -- via MANUAL mode, per VINTAGE_REFRESH_2026Q1_2026-07-24.md:
+%         matlab -batch "cd data; build_from_manual"     -> 132 obs, 1993Q2-2026Q1
+%     followed by this script for the 11th observable. Verified end-to-end 2026-07-28 after the
+%     .mat files were accidentally deleted; the bit-identity assert below passed on all ten
+%     original fields. This script therefore LOADS the existing 10-observable file,
 % computes u_meas_rep independently from get_series('A84423050A') (doctrine-compliant ABS
 % read), appends it as an 11th field, and asserts the original ten fields are bit-identical
 % before/after the append.

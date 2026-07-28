@@ -76,6 +76,22 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
    on divergence.
 6. `irf_uncertainty_bands` — the C18 fan.
 
+Two further MATLAB-free checks, cheap enough to run any time:
+`python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**) and
+`python3 dynare/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
+survivor** — it reported 43 `h_pac_*` false positives before it learned to shield families that
+are referenced by regex in `patch_hpac.m`).
+
+**Rebuilding the estimation panel:** use MANUAL mode. `data/manual_data_quarterly.csv` is the only
+source reaching **2026Q1**; `dataset.csv`/`extended_dataset.csv` stop at 2025Q4 and
+`trend_series.mat` caps the fetch path at 2024Q4.
+```
+matlab -batch "cd data; build_from_manual"                # -> 132 obs, 1993Q2-2026Q1
+matlab -batch "run('data/build_u_meas_rep_observable.m')" # -> 11th observable + nairu_bar.mat
+```
+`dynare/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and unrecoverable from git.
+`prepare_estimation_data.m` now refuses to overwrite a longer panel.
+
 A comment in `au_pac.mod` asserting **"X feeds nothing live"** or **"is reporting-only"** is a
 falsifiable claim about the reference graph, not commentary. Two have already been wrong. It is now
 checked mechanically by `dynare/aux/check_structural_claims.py`, wired into the pre-commit hook as

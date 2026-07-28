@@ -215,6 +215,35 @@ end
 % Dynare expects a .mat file with variables named as in varobs statement,
 % each as a column vector of length nObs.
 outfile = fullfile(projectdir, 'dynare', 'estimation_data.mat');
+
+% ---- NO-SHRINK GUARD (2026-07-28) --------------------------------------------------------
+% estimation_data.mat is UNVERSIONED (gitignored), so a shorter rebuild is not recoverable by
+% git. This script silently rolls the panel back: it is capped by dy_bar_gap from
+% data/trend_series.mat, which ends 2024Q4, while manual mode reaches 2026Q1. Measured
+% 2026-07-28: this path writes 127 obs over a 132-obs file, destroying five quarters.
+%
+% The panel reaches 2026Q1 ONLY via MANUAL mode, because manual_data_quarterly.csv is the only
+% source that extends that far (dataset.csv and extended_dataset.csv both stop at 2025Q4):
+%     matlab -batch "cd data; build_from_manual"
+%     matlab -batch "run('data/build_u_meas_rep_observable.m')"
+% Override deliberately with AUSPAC_ALLOW_PANEL_SHRINK=1 if a shorter panel is genuinely wanted.
+if exist(outfile, 'file')
+    prev = load(outfile);
+    if isfield(prev, 'yhat_au')
+        prevN = numel(prev.yhat_au);
+        if nObs < prevN && ~strcmp(getenv('AUSPAC_ALLOW_PANEL_SHRINK'), '1')
+            error('prepare_estimation_data:panel_shrink', ...
+                ['REFUSING to shrink the panel: on-disk estimation_data.mat has %d obs, this ' ...
+                 'rebuild produced %d (capped by dy_bar_gap from trend_series.mat, which ends ' ...
+                 '2024Q4).\n  The file is gitignored, so overwriting it is NOT recoverable.\n' ...
+                 '  To rebuild at the current 2026Q1 vintage use MANUAL mode:\n' ...
+                 '    matlab -batch "cd data; build_from_manual"\n' ...
+                 '    matlab -batch "run(''data/build_u_meas_rep_observable.m'')"\n' ...
+                 '  To proceed anyway: AUSPAC_ALLOW_PANEL_SHRINK=1'], prevN, nObs);
+        end
+    end
+end
+
 save(outfile, 'yhat_au', 'pi_au', 'i_au', 'yhat_us', 'pi_us', ...
      'pi_w', 'dln_c', 'dln_ib', 'i_10y', 'dy_bar_gap');
 fprintf('\nSaved %d obs x 10 variables to %s\n', nObs, outfile);

@@ -6,11 +6,14 @@
 # CWD = dynare/, because Dynare must find au_pac.mod there. All output paths below are therefore
 # written relative to dynare/ and carry an explicit subfolder prefix.
 #
-# ⚠ PRE-EXISTING BREAKAGE (not from the 2026-07-27 cleanup): steps 4 and 5 call probe_shocks,
-#   probe_pop and diag_supply_shocks, which were removed in commit c1ef051 ("chore: remove
-#   non-production scratch scripts"). Those steps have failed since that commit. Recover with
-#   `git checkout c1ef051^ -- dynare/probe_shocks.m dynare/probe_pop.m dynare/diag_supply_shocks.m`
-#   or delete steps 4-5. Left in place deliberately so the gap stays visible.
+# STEP 4 AND THE TWO DEAD STEP-5 CALLS WERE DELETED 2026-07-28. They invoked probe_shocks,
+#   probe_pop and diag_supply_shocks, removed in c1ef051 ("chore: remove non-production scratch
+#   scripts"), so they had failed silently since that commit. Verified safe to drop: their four
+#   repin_log_* outputs had no consumer anywhere, and the supply-side pin coverage they nominally
+#   provided is supplied independently by dynare/pins/derive_supply_pins.m (permanent population
+#   and trend-hours experiments), which is live and in the standing gate battery.
+#   Recover if ever needed: git checkout c1ef051^ -- dynare/probe_shocks.m dynare/probe_pop.m \
+#     dynare/diag_supply_shocks.m
 set -x
 cd /Users/davidstephan/Documents/AUSPAC/dynare
 M=/Applications/MATLAB_R2026a.app/bin/matlab
@@ -32,16 +35,11 @@ export DYN_FLAGS='-DREGIME=1' OUTFILE='paper/regime_irf_MCE.csv';    "$M" -batch
 export DYN_FLAGS='-DREGIME=2' OUTFILE='paper/regime_irf_HYBRID.csv'; "$M" -batch "$PRE extract_regime_irfs" > pins/repin_log_regime_hybrid.txt 2>&1
 unset DYN_FLAGS OUTFILE
 
-# 4. Supply / new-block shocks (probe_shocks: lambdaN, pop, ustar, lfpstar, hstar, gprod, pQ_nm, w, y_nmk, nmk)
-#    ⚠ probe_shocks.m absent since c1ef051 -- see header note.
-export DYN_FLAGS='-DREGIME=0' PROBETAG='R0'; "$M" -batch "$PRE probe_shocks" > pins/repin_log_probe_r0.txt 2>&1
-export DYN_FLAGS='-DREGIME=2' PROBETAG='R2'; "$M" -batch "$PRE probe_shocks" > pins/repin_log_probe_r2.txt 2>&1
-unset DYN_FLAGS PROBETAG
+# 4. (deleted 2026-07-28 -- probe_shocks absent since c1ef051; see header)
 
-# 5. Permanent supply shocks + FX pass-through -----------------------------
-#    ⚠ probe_pop.m and diag_supply_shocks.m absent since c1ef051 -- see header note.
-"$M" -batch "$PRE probe_pop"                    > pins/repin_log_pop.txt       2>&1
-"$M" -batch "$PRE diag_supply_shocks"           > pins/repin_log_supply.txt    2>&1
+# 5. FX pass-through --------------------------------------------------------
+#    probe_pop / diag_supply_shocks calls deleted 2026-07-28 (absent since c1ef051).
+#    Supply-side pins are covered by derive_supply_pins.m in the standing battery.
 "$M" -batch "$PRE permanent_fx_irf"             > pins/repin_log_fx.txt        2>&1
 
 # 6. Supplementary housing/wealth/leverage/turnover/stamp/ToT --------------
