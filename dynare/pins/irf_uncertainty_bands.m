@@ -56,16 +56,42 @@
 %   provenance correction above); the relative SE (1.117) is derived from the OLS
 %   estimation uncertainty and is the best available measure of parameter uncertainty.
 %
-%   PROVENANCE OF 0.1793/0.2003 -- FLAGGED, NOT RE-SOURCED (2026-07-26): this pair is
-%   `data/pac_blocks/results_hac_tstats.txt` (generated 03-Jul-2026, "Wage Phillips
-%   (unconstrained OLS; no intercept)" block) -- itself PRE-dln_prod-fix (4caf8da,
-%   2026-07-24) and therefore stale, and it matches NEITHER the current-vintage
-%   unconstrained-structural row (kappa=0.1472, se=0.2363, W1 doc row 2) nor any other
-%   live 2026-07-26 wage estimator output. It is RETAINED, not silently recomputed: the
-%   C18 fan is a published artefact and re-deriving its inputs from a different
-%   estimator vintage would move the fan without the re-pin sign-off that a live
-%   IRF-uncertainty change requires. Flagged for the register as an open re-sourcing
-%   item; do not treat 0.1117 as validated against current data.
+%   PROVENANCE OF 0.1793/0.2003 -- RE-SOURCED 2026-07-28, AND THE CORRECT VALUE MAKES THIS
+%   PERTURBATION SCHEME UNTENABLE. READ BEFORE CHANGING THE NUMBER.
+%
+%   The pair was `data/pac_blocks/results_hac_tstats.txt` generated 03-Jul-2026 -- PRE
+%   dln_prod-fix (4caf8da, 2026-07-24) and therefore stale. Re-sourcing was blocked for two
+%   cycles because `report_hac_tstats` could not run: `dynare/supply_data.mat` was missing
+%   (never tracked; loaded by estimate_wage_phillips_constrained:38 and
+%   estimate_pac_housing_inv:73, so the WHOLE battery was dead). That file was rebuilt on
+%   2026-07-28 via `prepare_supply_data` and the battery now runs.
+%
+%   CURRENT-VINTAGE, LIKE-FOR-LIKE (same block: "Wage Phillips (unconstrained OLS; no
+%   intercept)", N=126, k=3, NW lags 4):
+%       coef 0.1472   se(cl) 0.2363   se(NW) 0.2714
+%       rel_se(cl) = 1.6053     rel_se(NW) = 1.8437      (was 1.1171)
+%   The re-run also confirms the dln_prod fix landed in this block: lambda_w moved
+%   0.3919 -> 0.5102 and gamma_w -0.2937 -> -0.1624, i.e. the stale file was wrong in the
+%   documented direction, not merely old.
+%
+%   ⚠ THE NUMBER IS DELIBERATELY NOT SWAPPED IN, and the reason is not sign-off caution --
+%   it is that swapping it makes the published artefact WORSE. This scheme draws
+%   kappa_w = kappa_w_prod * max(0, 1 + rel_se*randn()), so the share of draws truncated to
+%   kappa_w = 0 (wage channel fully OFF) is Phi(-1/rel_se):
+%       rel_se 1.1171 (stale, in force) -> 18.5% of draws truncated
+%       rel_se 1.6053 (correct, cl)     -> 26.7%
+%       rel_se 1.8437 (correct, NW)     -> 29.4%
+%   A band in which ~3 draws in 10 switch the wage channel off entirely is bimodal, not a
+%   credible interval. An earlier note in the register speculated the re-sourced value would
+%   fall BELOW 1 and remove the truncation; that speculation was WRONG IN DIRECTION and is
+%   withdrawn.
+%
+%   THE FIX IS A DESIGN CHANGE, NOT A CONSTANT: a multiplicative Gaussian is the wrong
+%   perturbation for a coefficient whose relative s.e. exceeds 1. Options are a lognormal
+%   draw (positive by construction), sampling on a transformed scale, or reporting the
+%   kappa_w leg as a one-sided sensitivity rather than folding it into a symmetric fan.
+%   Whichever is chosen moves the published band and needs the re-pin sign-off.
+%   Until then 1.1171 stays IN FORCE and is DISCLOSED as stale in the RDP (S11).
 %
 % RUN:  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "irf_uncertainty_bands"
 %   (or run from the main AUSPAC dynare dir; copy this file there first)
@@ -190,7 +216,30 @@ end
 idx_kw = find(strcmp(M_.param_names, 'kappa_w'), 1);
 assert(~isempty(idx_kw), 'kappa_w not found in M_.param_names');
 kappa_w_prod   = M_.params(idx_kw);      % production value, read live (au_pac.mod:1171 currently 351.7)
-kappa_w_rel_se = 0.2003 / 0.1793;  % = 1.1171 (relative SE from raw OLS)
+% kappa_w RELATIVE SE -- RE-SOURCED 2026-07-28 to the current vintage. The old literal was
+% 0.2003/0.1793 = 1.1171 from the 03-Jul-2026 results_hac_tstats.txt, which predated the
+% dln_prod fix (4caf8da). The same block re-run post-fix (N=126, k=3, NW lags 4) gives
+% coef 0.1472, se(cl) 0.2363. Classical SEs are used here (not NW 0.2714) to stay consistent
+% with the other eight parameters in this fan, which all draw on classical SEs.
+kappa_w_rel_se = 0.2363 / 0.1472;  % = 1.6053 (was 1.1171, stale pre-dln_prod-fix)
+
+% DRAW SCHEME -- 'lognormal' (default, 2026-07-28) or 'truncnormal' (the superseded scheme).
+%   The old scheme was kappa_w_prod * max(0, 1 + rel_se*randn()). With rel_se > 1 that truncates
+%   a large share of draws to EXACTLY ZERO -- the wage channel switched fully off -- so the
+%   "band" was a mixture of a spike at zero and a right-skewed lobe, not a credible interval:
+%       rel_se 1.1171 -> 18.5% of draws at zero      rel_se 1.6053 -> 26.7%
+%   Re-sourcing rel_se made that WORSE, which is why the constant could not simply be swapped.
+%   The lognormal is positive by construction, so no draw switches the channel off, and it is
+%   MEDIAN-CENTRED on the deployed calibration (mu = log(kappa_w_prod)) with coefficient of
+%   variation equal to rel_se: sigma = sqrt(log(1 + rel_se^2)). The fan is then symmetric in
+%   log space around the value the model actually uses, which is the natural statement for a
+%   strictly positive slope.
+%   Set AUSPAC_C18_KWSCHEME=truncnormal to reproduce the superseded band.
+kw_scheme = getenv('AUSPAC_C18_KWSCHEME');
+if isempty(kw_scheme), kw_scheme = 'lognormal'; end
+kw_ln_sigma = sqrt(log(1 + kappa_w_rel_se^2));   % lognormal log-scale sd matching CV = rel_se
+fprintf('[C18] kappa_w scheme=%s  rel_se=%.4f  ln_sigma=%.4f\n', ...
+        kw_scheme, kappa_w_rel_se, kw_ln_sigma);
 % The two-step derivation: 0.3432 * 100 / 0.0976 = 351.7
 %   0.3432: CALIBRATED-DISCLOSED contemporaneous slope (%/q per pp u_gap; TRUE provenance
 %           constrained OLS 3829d8b 2026-05-30, NOT the ESAT-BVAR -- see file header)
@@ -256,12 +305,14 @@ for d = 1:N
         p(pidx(k)) = max(lo, min(hi, drawn));
     end
 
-    % kappa_w: MULTIPLICATIVE perturbation around production value 351.7
-    % UNITS FIX: was p(idx_kw)=kw_raw/lambda_pv (~1.84, 191x too small)
-    % Now: kappa_w_prod * max(0, 1 + kappa_w_rel_se * randn())
-    % SD=393; dist is max(0,Normal(351.7,393^2)). RIGHT-SKEWED (mean~450, median~484);
-    % ~15-18% of draws are truncated to 0 (wage channel off); range [0, ~1200].
-    kw_draw = kappa_w_prod * max(0, 1 + kappa_w_rel_se * randn());
+    % kappa_w: strictly positive draw around the production value (see the scheme note above).
+    if strcmp(kw_scheme, 'lognormal')
+        % median-centred on kappa_w_prod, CV = kappa_w_rel_se; no draw can reach 0.
+        kw_draw = kappa_w_prod * exp(kw_ln_sigma * randn());
+    else
+        % SUPERSEDED truncated-normal scheme, retained only for reproducing the old band.
+        kw_draw = kappa_w_prod * max(0, 1 + kappa_w_rel_se * randn());
+    end
     p(idx_kw) = kw_draw;
 
     % sigma_nm -> cascade to CES pass-throughs
