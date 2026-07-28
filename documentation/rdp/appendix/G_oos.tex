@@ -14,8 +14,11 @@
 %%   (ii) the 2026-07-28 measurement-shock fix -- u_meas_rep is controlled by the dedicated
 %%        measurement residual eps_u_meas (a pure leaf), not by the non-mining employment ECM
 %%        residual eps_n_nm, whose replay-implied magnitude was 19.1x its declared s.d.
-%% ** PROVISIONAL: (ii) is UNCOMMITTED and awaits principal sign-off on the OOS trade-off.
-%% ** If that landing is rejected, revert this appendix and both OOS tables with it.
+%% ** LANDED 2026-07-28 in commit 411b36c ("feat(measurement): add eps_u_meas measurement
+%% ** shock to u_meas_rep").  The former "PROVISIONAL / UNCOMMITTED / awaits principal
+%% ** sign-off" banner that stood here is CLEARED: the model edit, the regenerated OOS
+%% ** artifacts and these tables are all committed and mutually consistent.  Verified:
+%% ** `git grep -c eps_u_meas HEAD -- dynare/au_pac.mod` = 6.
 
 \section{Pseudo-Out-of-Sample Forecast Validation}
 \label{app:oos}
@@ -161,7 +164,7 @@ state $u^{gap}$ as both the forecast \emph{and} (via its RW/AR benchmarks) the y
 which this appendix flagged as structurally invalid (RMSE 7.52\,pp at $h=1$, an apparent RW
 ratio of 0.12 at $h=8$ that reflected a catastrophically miscalibrated benchmark rather than
 skill).  That defect no longer exists: the audit trail is retained in
-\texttt{dynare/D26\_oos\_results.txt} for the record, but the word ``INVALID'' no longer
+\texttt{dynare/forecast/D26\_oos\_results.txt} for the record, but the word ``INVALID'' no longer
 appears in it.  GDP growth remains an internal consistency check: both the model and its
 benchmarks derive from the same replay $\ln Q$ path, so those ratios test state-projection
 consistency rather than external accuracy, and are reported in italics in
@@ -193,7 +196,7 @@ unemployment rate is systematically off over this sample, and locating that misf
 report-only measurement equation is a quarantine, not a repair.
 
 Two further consequences are recorded rather than argued.  The density fan's per-shock scale
-is derived per run from the replay (\texttt{dynare/forecast\_shock\_scale.m}), so the
+is derived per run from the replay (\texttt{dynare/forecast/forecast\_shock\_scale.m}), so the
 declared standard error of $\varepsilon^{u}_{meas}$ does not set any published fan width.  And
 the published unemployment fan remains \emph{suppressed}: the fan-calibration acceptance test
 requires the width/yardstick ratio to lie in $[0.67,1.50]$ at $h=1,2,4,8$, and for measured
@@ -208,5 +211,5 @@ would carry.  The unemployment observable's HP($\lambda=10^5$) NAIRU trend is a 
 (non-recursive) filter, the same pseudo-real-time convention this appendix already applies to
 the output-gap observable $\gap{y}^{au}$ and to \texttt{dy\_bar\_gap}; a constant-NAIRU
 sensitivity check (discussed above) shows the trend choice is not what drives the unemployment
-verdict.  And because the measurement-shock change is uncommitted at the time of writing, the
-numbers in this appendix are provisional on that landing.
+verdict.  And the two schemes hold parameters fixed at their full-sample estimates, so neither
+carries the parameter-revision penalty a genuine recursive forecast record would.

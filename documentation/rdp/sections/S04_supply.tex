@@ -397,15 +397,16 @@ Routing the trend through $s^{gap}$ produces an I(1) gap that causes moment
 blow-up, because an I(1) trend inside a stationary gap makes the gap I(1).
 The Dutch disease is therefore a permanent relative-price (trend-RER) phenomenon.
 In the production VAR a transitory 10 per cent commodity-price shock
-(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.146$
+(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.211$
 per cent at $Q13$) that reverts to $+0.000$ per cent by the long horizon,
 consistent with the Dutch disease living in the trend RER rather than
-permanently in the gap.\footnote{All IRF numbers are from
-\texttt{dynare/CURRENT\_IRF\_PINS.txt} and \texttt{dynare/check\_bk\_var\_report.txt},
-the authoritative pinned records.
+permanently in the gap.\footnote{The transitory-commodity IRF numbers are from
+\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}, the authoritative pinned record.
 The permanent terms-of-trade shock (\texttt{eps\_tot\_perm}) has a distinct and
-positive $s^{gap}$ profile (peak $+1.894$\% at $Q12$, end $+0.034$\%) and should
-not be conflated with the transitory commodity shock.}
+positive $s^{gap}$ profile (peak $+1.905$\% at $Q12$, end $+0.034$\%) and should
+not be conflated with the transitory commodity shock; that shock carries no line in
+the pin file, so its profile is read from the non-monetary coverage block of
+\texttt{dynare/gates/check\_bk\_var\_report.txt} instead.}
 
 \paragraph{Mining investment and the forward PAC.}
 
@@ -647,8 +648,10 @@ removes the same government-funded production from private (consumption) income,
 demand loop closes balanced-budget.
 A tax-financed provision expansion is therefore supply-side, not a demand boom.
 In the production VAR a 1 percentage point government spending shock gives
-$\hat{y}^{au}$ $+0.394$ per cent at $Q4$.\footnote{From
-\texttt{dynare/CURRENT\_IRF\_PINS.txt}.  The smaller response relative to earlier
+$\hat{y}^{au}$ $+0.411$ per cent at $Q4$.\footnote{From
+\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}.  Corrected 2026-07-28 from a stale $+0.394$,
+which cited this same pin file while disagreeing with it; found by
+\texttt{dynare/aux/check\_paper\_pins.py}.  The smaller response relative to earlier
 macro-model priors reflects the demand-determined non-market rebuild described in this
 section: tax-financed public own-production is a supply-side expansion that closes the
 demand loop balanced-budget rather than generating a large Keynesian multiplier.}
@@ -728,19 +731,20 @@ monetary and financial dynamics documented in Section~\ref{sec:properties}.
 
 The industry disaggregation also shapes the commodity IRF.
 In the production VAR a 10 per cent commodity boom produces a slow capacity-export
-cycle: the output gap builds only gradually, peaking at $+0.203$ per cent at $Q36$
-(near-flat over the first two years, as demand lags the slow supply ramp), with real
-GDP climbing to $+0.552$ per cent at $Q42$.
+cycle: the output gap builds only gradually, peaking at $+0.246$ per cent at $Q39$
+(near-flat over the first two years, as demand lags the slow supply ramp, with an early
+dip to $-0.083$ per cent at $Q10$), with real GDP climbing to $+0.599$ per cent at $Q43$.
 The boom is inflationary on impact ($\pi^{au}$ $+0.112$ percentage points per quarter
-at $Q1$, the mining VA deflator $\pi^Q$ $+1.4091$ percentage points at $Q1$ through the
+at $Q1$, the mining VA deflator $\pi^Q$ $+1.409$ percentage points at $Q1$ through the
 estimated bulk-EPI pass-through) with the AUD appreciating sharply ($s^{gap}$
-$-4.146$ per cent at $Q13$; a negative value indicates appreciation under the sign
-convention $s$ up equals depreciation).
-Aggregate business investment jumps ($\Delta\ln i^B$ $+0.664$ at $Q2$).
-Housing barely moves ($ph^{gap}$ $-0.265$ per cent at $Q10$ for the 10 per cent
+$-4.211$ per cent at $Q13$; a negative value indicates appreciation under the sign
+convention $s$ up equals depreciation --- the magnitude is a disclosed-open calibration,
+Section~\ref{sec:properties:peer}).
+Aggregate business investment jumps ($\Delta\ln i^B$ $+0.665$ at $Q2$).
+Housing barely moves ($ph^{gap}$ $-0.254$ per cent at $Q10$ for the 10 per cent
 commodity impulse), reflecting the small terms-of-trade income channel to household
 property income.\footnote{All IRF numbers from
-\texttt{dynare/CURRENT\_IRF\_PINS.txt}.}
+\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}.}
 
 Three structural features deliver the honest---muted but correct-sign---result.
 First, the household terms-of-trade income channel is small: the dividend response to

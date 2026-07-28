@@ -28,8 +28,8 @@ $a_{c,\mathrm{PAYG}}$ & PAYG tax wedge & -0.10 & {} & Calibrated \\
 \multicolumn{5}{l}{\textit{Panel B. Dynamic PAC equation (equation~\eqref{eq:c_sr}), $N = 103$, $R^2 = 0.819$}} \\
 \addlinespace[2pt]
 $b^c_0$      & ECM speed ($\hat{c} - \ln C^{\mathrm{lev}}$) & 0.2006 & 0.069 & Estimated ($t = 2.92$) \\
-$b^c_1$      & $\Delta\ln C^{\mathrm{lev}}$ lag & 0.0100 & {} & Estimated, floor-clamped \\
-$b^c_3$      & Output-gap accelerator & 0.0265 & {} & Estimated (AU, not identified) \\
+$b^c_1$      & $\Delta\ln C^{\mathrm{lev}}$ lag & 0.0100 & {} & Clamped, not estimated$^{\S}$ \\
+$b^c_3$      & Output-gap accelerator & 0.0265 & {} & Not identified on AU data$^{\P}$ \\
 $b_{HtM}$    & Labour hand-to-mouth MPC & 0.32   & {} & Imposed (wp1044 anchor) \\
 $b_{HtM,tr}$ & Transfer hand-to-mouth MPC & 0.05   & {} & Calibrated \\
 $b_{HtM,pr}$ & Property hand-to-mouth MPC & 0.05   & {} & Calibrated \\
@@ -42,7 +42,12 @@ $\alpha_{c,w}$ & Short-run wealth leg (retired) & 0.00   & {} & Retired (moved t
 \noindent\textit{Note:} Panel A parameters feed the OCOR target $\hat{c}_{t}$; Panel B parameters govern
 the dynamic error-correction. $b^c_0 = 0.2006$ is the deployed value (standalone iterative OLS yields
 0.23; the FR-BDF reference is 0.29). Sample 1997:Q1--2023:Q4. Blank standard errors indicate imposed or
-calibrated values. The reduced-form real-rate sensitivity $\alpha_1 \cdot \chi$ is $-1.10$ in the AU
+calibrated values, and two rows that previously read as estimates are relabelled here.
+$^{\S}$~$b^c_1$ is \emph{not} an estimate: free AU OLS returns $-0.1197$, which is wrong-signed
+for a partial-adjustment lag, so the coefficient is clamped at the $0.01$ floor --- a calibration
+with a disclosed binding constraint, not a fitted value. $^{\P}$~$b^c_3$ was previously labelled
+``Estimated (AU, not identified)'', which asserts both at once; the AU sample does not identify it
+and the deployed value is carried from the reference calibration. The reduced-form real-rate sensitivity $\alpha_1 \cdot \chi$ is $-1.10$ in the AU
 free estimate vs $-0.20$ in FR-BDF (wp1044 Table 3.5.2); the forward channel is nonetheless demoted to
 zero to match the ECB-MC routing. Sources: \texttt{table\_5\_consumption.txt};
 \citet{dubois2026frbdf} Table 3.5.2; \citet{angelini2025ecbmc} Appendix E.

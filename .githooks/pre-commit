@@ -117,6 +117,33 @@ def main():
     touch_literals = check_all or any(f in belief_literal_files for f in staged)
     touch_hsources = check_all or any(hvec_source_files.match(f) for f in staged)
 
+    # ---- Check F: paper-vs-pin consistency guard (2026-07-28) ----
+    # Its trigger is DIFFERENT from Checks A-E: an RDP section or the pin file, not au_pac.mod.
+    # It therefore runs before the belief-sync early return, and a paper-only commit still gets
+    # checked. Rationale: the 2026-07-28 hygiene pass found SEVEN published IRF figures that had
+    # drifted from CURRENT_IRF_PINS.txt -- including one that cited the pin file in its own
+    # footnote while disagreeing with it -- and nothing detected any of them. Appendices C/D
+    # cannot go stale because they are generated from M_; sections S01-S12 can, and did.
+    # Fast, MATLAB-free. Reports MISMATCH (paper disagrees with a pin) and ABSENT (a published
+    # IRF figure with no pin at all, so no guard can ever see it drift).
+    paper_pin_files = re.compile(
+        r"^(documentation/rdp/sections/S\d+_.*\.tex|dynare/pins/CURRENT_IRF_PINS\.txt)$")
+    if check_all or any(paper_pin_files.match(f) for f in staged):
+        guard = os.path.join(REPO, "dynare", "aux", "check_paper_pins.py")
+        if not os.path.isfile(guard):
+            print(f"{YEL}[paper-pins] WARN: check_paper_pins.py not found; skipped Check F{RST}")
+        else:
+            r = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+            if r.returncode != 0:
+                print(f"\n{RED}==== paper-pin gate: BLOCKED ===={RST}")
+                print(r.stdout.rstrip())
+                print(f"\n  Either correct the RDP figure, or -- if the model genuinely moved --")
+                print(f"  re-pin first:  matlab -sd dynare -batch \"repin_irf\"")
+                print(f"  An ABSENT finding means the figure has NO pin: measure it with")
+                print(f"  dynare/diagnostics/verify_unpinned_figures.m and give it a pin line.")
+                print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+                return 1
+
     if not (touch_literals or touch_hsources):
         return 0  # nothing belief-related staged
 

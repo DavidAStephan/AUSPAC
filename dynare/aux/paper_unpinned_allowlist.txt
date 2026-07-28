@@ -1,0 +1,23 @@
+# paper_unpinned_allowlist.txt -- RDP IRF figures that carry NO line in CURRENT_IRF_PINS.txt
+# but HAVE been verified once, directly against the model.
+#
+# Ratchet: this list may only SHRINK. An entry here is known debt -- a published number that no
+# guard can see drift. A figure NOT here that check_paper_pins.py finds unpinned is a NEW
+# unguarded number and fails Check F.
+#
+# The right way to remove an entry is to give the figure a pin line in pins/repin_irf.m at the
+# next re-pin cycle, not to delete it from here.
+#
+# Verify a candidate before adding it:
+#   matlab -sd dynare -batch "verify_unpinned_figures"
+# That script measures the figure off the default production build using the same impulse
+# construction as gates/check_bk_var.m, and prints a CONTROL line reproducing a committed pin so
+# a wrong impulse cannot pass unnoticed.
+#
+# Format:  <file>:<line-agnostic>  <var> <shock> <regime>  # evidence
+# Matching is on (var, shock, regime) -- deliberately NOT on line number, which churns.
+
+dln_ib eps_i VAR    # verified 2026-07-28: measured -0.2646% @Q4 vs published -0.265% @Q4 -> AGREES
+ph_gap eps_i VAR    # verified 2026-07-28: measured -1.2745% @Q7; published -1.252% was WRONG and
+                    # was corrected to -1.274% in the same pass. Found only because this figure
+                    # had no pin -- the argument for promoting both of these at the next re-pin.

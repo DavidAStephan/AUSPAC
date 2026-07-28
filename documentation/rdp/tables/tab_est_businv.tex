@@ -15,9 +15,9 @@ Parameter & Description & {Value} & {s.e.} & Status \\
 \multicolumn{5}{@{}l@{}}{\textit{Panel A. Target $\gap{\imath b}$ and user-cost state
   (eqs~\eqref{eq:ib_target}--\eqref{eq:rkb_hat})}} \\
 \addlinespace[2pt]
-$\rho_{ib}$          & Target AR(1) persistence & 0.694 & {} & Estimated (E-SAT auxiliary) \\
-$\sigma_{\secnm}$    & CES substitution elasticity & 0.5366 & {} & Estimated (AU labour FOC) \\
-$\rho_{rKB}$         & User-cost state AR(1) persistence & 0.162 & {} & Estimated (E-SAT auxiliary) \\
+$\rho_{ib}$          & Target AR(1) persistence & 0.694 & {} & Est.\ inside E-SAT aux.$^{\ddag}$ \\
+$\sigma_{\secnm}$    & CES substitution elasticity & 0.5366 & {} & Gate-fallback, not an estimate$^{\S}$ \\
+$\rho_{rKB}$         & User-cost state AR(1) persistence & 0.162 & {} & Est.\ inside E-SAT aux.$^{\ddag}$ \\
 $a^{rKB}_{uc}$       & User-cost-gap loading on $\gap{rKB}$ & 60.0  & {} & Calibrated \\
 \addlinespace[2pt]
 $\delta_K$           & Non-mining capital depreciation (per quarter) & 0.0134 & {} & Calibrated (PIM $\approx$5.4\%/yr) \\
@@ -49,9 +49,17 @@ $w^{ib}_{\secm}$     & Mining investment flow share & 0.21  & {} & Calibrated (A
 Table~3.5.13 (the wp1044 Option-1 calibration). AU iterative-OLS estimates are from
 \texttt{results\_business\_inv\_nm.txt} (ex-mining GFCF, $\sigma = 0.5178$, three COVID
 dummies, 1993:Q2--2023:Q3); they violate stability and sign constraints throughout.
-Blank standard errors indicate calibrated or imposed values. $\sigma_{\secnm}$ is estimated
-from the AU labour factor-demand FOC; $\rho_{ib}$ and $\rho_{rKB}$ are estimated inside
-the E-SAT belief-VAR auxiliary. Sources: \texttt{table\_7\_business\_inv\_wp1044.txt};
+A blank standard error means no standard error is available for that row, which is not the
+same thing in every case: for calibrated and imposed values none exists in principle, while
+for the three rows marked $^{\ddag}$ and $^{\S}$ one is simply not recoverable from the
+artefacts this paper can cite, and those rows are labelled accordingly rather than as plain
+estimates. $^{\ddag}$~$\rho_{ib}$ and $\rho_{rKB}$ are fitted inside the E-SAT belief-VAR
+auxiliary, which does not publish per-coefficient standard errors.
+$^{\S}$~$\sigma_{\secnm} = 0.5366$ is the sector-level CES \emph{gate-fallback}, not an AU
+estimate: the AU first-difference estimate is $0.34$, which fails the $[0.4,0.6]$ plausibility
+gate, so the fallback is used and disclosed (Section~\ref{sec:intro_contributions}). An
+earlier version of this note described it as ``estimated from the AU labour factor-demand
+FOC'', which contradicted the paper's own introduction; that description is withdrawn. Sources: \texttt{table\_7\_business\_inv\_wp1044.txt};
 \citet{dubois2026frbdf} Table~3.5.13; \citet{abs2024capitalstock}; \citet{abs2024na}.
 \end{minipage}
 \end{table}

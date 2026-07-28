@@ -21,7 +21,11 @@ model file.
 
 The same \texttt{au\_pac.mod} source is compiled under three expectation regimes selected by
 the preprocessor flag \texttt{-DREGIME=N}.%
-\footnote{Toolchain: Dynare~7.0-arm64, MATLAB~R2026a.
+\footnote{Toolchain: Dynare~7.0-arm64 \citep{juillard1996dynare,adjemian2024dynare},
+  MATLAB~R2026a.  The forward regimes are solved by Dynare's first-order perturbation
+  routine rather than by the stacked Fair--Taylor iteration \citep{fair1983solution} used
+  in FRBUS-class models; the two coincide to first order for the linear gap system solved
+  here.
   One-liners: \texttt{check\_bk\_var} for the VAR regime;
   \texttt{check\_bk} (default \texttt{-DREGIME=2}) for the Hybrid; and
   \texttt{DYN\_FLAGS="-DREGIME=1"~\ldots~check\_bk} for full MCE.}
@@ -158,7 +162,7 @@ where $b_0$ is the error-correction speed, $\sum_k\mathrm{AR}_k$ the sum of lagg
 coefficients, $\omega$ the h-vector expectation weight, and $\mathrm{GN}$ a computed
 growth-neutrality residual (not a free parameter).
 Table~\ref{tab:growth_neutral} reports the five-block accounting, regenerated from the
-live model by \texttt{dynare/check\_gn\_residuals.m}.  Because GN is the balancing term,
+live model by \texttt{dynare/gates/check\_gn\_residuals.m}.  Because GN is the balancing term,
 the identity closes at any parameter vector and the residual's magnitude measures how much
 of the adjustment the trend-growth correction carries, not whether neutrality holds;
 the independent confirmation is the permanent-multiplier catalogue below.
@@ -176,7 +180,7 @@ the own-lag and the inflation-anchor term; and the mining capacity ratchet inher
 growth one-for-one.
 
 The long-run coherence catalogue (verified directly on the production-VAR model, and
-regenerated into \texttt{CURRENT\_IRF\_PINS.txt} by \texttt{dynare/repin\_irf.m}) is:
+regenerated into \texttt{CURRENT\_IRF\_PINS.txt} by \texttt{dynare/pins/repin\_irf.m}) is:
 a permanent $+1\%$ population raises GDP by $+0.990\%$ at horizon 200, leaving per-capita
 output unchanged; a permanent $-1$\,pp NAIRU raises GDP by $+1.05\%$ via the effective
 labour-supply correction $(1-u^*)$; a permanent $+1\%$ in trend hours raises GDP by
@@ -252,3 +256,23 @@ Calibrated or declared parameters follow the same class convention as the equati
 they appear.  The doctrine is stated rather than buried because cross-class couplings are the
 natural source of numerical values that look anomalous until the unit conversion is
 recognised.
+
+\subsection{What the solution diagnostics do not establish}
+\label{app:solution:notchecked}
+
+The checks reported above verify that the compiled system is \emph{solvable and internally
+consistent}: bounded transition dynamics or Blanchard--Kahn order in each regime, machine-zero
+static residuals, exact re-aggregation of the five-way partition, and growth and money
+neutrality.  They are silent on a distinct question --- whether the model's parameters are
+identified by the data used to estimate them.  AUSPAC does not carry a formal system
+identification analysis of the kind developed by \citet{iskrev2010identification} or
+\citet{komunjer2011dynamic}: the behavioural coefficients are estimated equation by equation
+by (iterative) OLS rather than by the full-system likelihood methods applied to open-economy
+models by, for example, \citet{adolfson2007bayesian}, so the rank and order conditions those
+tests evaluate are not the conditions under which the estimates here were obtained.
+Identification is instead handled at the level of the individual equation and disclosed
+parameter by parameter --- estimated where the equation-level regression identifies the
+coefficient, imposed where theory supplies the restriction, and calibrated with disclosure
+where neither does (Appendix~\ref{app:parameters}).  A system-level identification analysis
+would be a natural companion to any move toward full-system estimation and is not attempted
+here.

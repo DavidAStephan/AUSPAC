@@ -87,6 +87,37 @@ dynare/*.png
 #     research/provenance_2026-07-30/A_provenance_guard_design.md §4.4/§5.2. ---
 !dynare/aux/provenance_backlog.txt
 
+# --- Tracked C18 IRF-uncertainty report (negated 2026-07-28). documentation/rdp/
+#     sections/S11_properties.tex cites this file as the SOURCE for the paper's only
+#     uncertainty band, but the blanket `*.txt` rule at the top of this file meant it had
+#     never been tracked -- the citation resolved to nothing. Negating it here does not
+#     regenerate it: `matlab -sd dynare -batch "irf_uncertainty_bands"` does, and that run
+#     is deliberately NOT part of the paper-hygiene pass because its rel_se input is itself
+#     known-stale (register §1, pre-dln_prod-fix vintage) and a fresh run may move a
+#     published band. See register §1 "C18 report untracked". ---
+!dynare/pins/irf_uncertainty_bands_report.txt
+
+# --- Tracked paper-pin guard inputs/outputs (negated 2026-07-28). The blanket `*.txt` above
+#     swallows these too. The allowlist is a SHRINK-ONLY ratchet read by
+#     dynare/aux/check_paper_pins.py (pre-commit Check F): if it is not tracked, a fresh clone
+#     has no allowlist, every known-unpinned figure reads as a NEW unguarded one, and Check F
+#     blocks every paper commit. The two diagnostic outputs are the evidence behind published
+#     numbers that carry no pin line, so they are tracked for the same reason the gate reports
+#     are. ---
+!dynare/aux/paper_unpinned_allowlist.txt
+
+# --- Tracked supply-block data (negated 2026-07-28). dynare/supply_data.mat and
+#     supply_data_sector.mat were NEVER tracked and had gone missing, which silently killed the
+#     whole report_hac_tstats battery AND thirteen estimators (they are loaded by
+#     estimate_wage_phillips_constrained:38 and estimate_pac_housing_inv:73 among others).
+#     Rebuilt via prepare_supply_data / prepare_supply_data_sector. Tracking them stops the
+#     blocker recurring; they are small and deterministic from the model-data CSVs. ---
+!dynare/supply_data.mat
+!dynare/supply_data_sector.mat
+!dynare/diagnostics/nominal_gdp_trough.txt
+!dynare/diagnostics/verify_unpinned_figures.txt
+!dynare/diagnostics/u_meas_misfit_diag.txt
+
 # --- Tracked Appendix C/D [undescribed] ratchet pin (force-tracked; Appendix generator
 #     pipeline, research/rdp_fix_2026-07-31/C_appendix_generators.md §2.2/§4.5). Same shrink-
 #     only-set contract as provenance_backlog.txt above. Verified 2026-07-27: the blanket

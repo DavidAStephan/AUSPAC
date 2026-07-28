@@ -32,8 +32,8 @@ Polynomial-Adjustment-Cost (PAC) error-correction equations that govern the spee
 adjustment toward those targets, closed by an explicit expectations layer whose present values
 feed each forward-looking behavioural equation.  Every behavioural coefficient the data can
 identify is estimated; theory targets are imposed where the data identify them; and a parameter
-is calibrated only where the approximately 55-year Australian sample cannot separately identify
-it.  The resulting model is a fully gated, three-regime gap system whose default production
+is calibrated only where the available Australian sample --- up to 55 years for the price
+system, roughly 30 for the PAC behavioural blocks --- cannot separately identify it.  The resulting model is a fully gated, three-regime gap system whose default production
 build compiles to 410 endogenous variables, 93 exogenous shocks and 642 parameters, carrying
 no numerical steady-state solve
 and achieving static-residual precision of $4.4\times10^{-16}$.
@@ -41,7 +41,10 @@ and achieving static-residual precision of $4.4\times10^{-16}$.
 \subsection{The FR-BDF/ECB-MC lineage and where AUSPAC departs}
 \label{sec:intro_lineage}
 
-The PAC framework originates with \citet{tinsley1993pac}, who derived polynomial adjustment
+The PAC framework originates with \citet{tinsley1993pac}, whose work at the Federal Reserve
+Board also underpins the expectations and adjustment-cost treatment in FRBUS
+\citep{brayton2014frbus}, the US policy model from which the FR-BDF/ECB-MC family inherits
+much of its semi-structural design.  Tinsley derived polynomial adjustment
 costs as a microfoundation for the AR-distributed-lag dynamics common in large-scale
 macroeconometric models: an agent that minimises a cost function penalising both the deviation
 from a long-run target and the cost of adjustment solves for a decision rule that is an
@@ -148,8 +151,12 @@ growth-neutrality restriction that is imposed --- as in FR-BDF and ECB-BASE --- 
 tested.\footnote{The growth-neutrality restriction follows \citealt{lemoine2019frbdf}: for
 each PAC block the sum $b_0 + \sum_k \mathrm{AR}_k + \omega + \mathrm{GN} = 1$ is imposed so
 that a permanent shift in trend growth raises the corresponding level one-for-one, with no
-residual drift.  Appendix~A documents the restriction and its derivation.}  Estimation covers
-approximately 55 years of Australian quarterly data, with COVID quarter dummies where needed.  The wage Phillips curve is anchored on
+residual drift.  Appendix~A documents the restriction and its derivation.}  Sample lengths
+differ sharply by block and the distinction matters for what the data can identify: the
+deflator and value-added price system is estimated over 1970:Q2--2025:Q4 ($N = 223$,
+approximately 55 years), while the PAC behavioural blocks --- consumption, business and
+housing investment, employment and trade --- run from the early 1990s, giving $N = 103$ to
+$126$ (roughly 26 to 31 years), with COVID quarter dummies where needed.  The wage Phillips curve is anchored on
 average earnings per employee (compensation of employees divided by employment, ABS 5206) ---
 the AENA measure --- yielding a wage own-lag of $\lambda_w = 0.4979$ (corrected from 0.356;
 a log-of-logs bug in $\Delta\ln\mathrm{prod}$ biased the constrained estimate downward,
@@ -184,8 +191,13 @@ exchange rate gap $s^{gap}$ (a modified uncovered interest parity process with a
 commodity-currency leg and a net-foreign-asset stabiliser), AUSPAC carries a permanent RER
 trend $\bar{s}$ that the $I(1)$ trade targets read.  A 10 per cent real commodity-price boom
 lifts the output gap by $+0.246$ per cent at Q39 and reaches it slowly through a
-capacity--export cycle, with the Australian dollar appreciating sharply ($s^{gap} = -4.211$
-per cent at Q13).  Four estimated features deliver the muted domestic demand response:
+capacity--export cycle, with the Australian dollar appreciating sharply.  The
+\emph{magnitude} of that medium-horizon appreciation ($s^{gap} = -4.211$ per cent at Q13 in
+the production VAR) is not claimed as a ratified property: it is carried overwhelmingly by a
+net-foreign-asset competitiveness stabiliser whose two governing parameters have never been
+estimated or swept on Australian data, and it is reported as an open calibration question in
+Section~\ref{sec:properties:peer}.  Four estimated features deliver the muted domestic demand
+response:
 foreign-owned, import-heavy mining; low consumer-level exchange-rate pass-through (0.143 at
 $H = 200$); a live but empirically small household terms-of-trade income channel; and a saved
 rather than recycled fiscal windfall.  The model defends this pattern as a feature of the
@@ -231,7 +243,8 @@ RBA-DSGE monetary responses.  Section~\ref{sec:conclusion} concludes.
 Appendices provide the complete PAC derivation and growth-neutrality proof (Appendix~A), the
 full equation listing grouped by block (Appendix~B, ECB-MC pattern adapted to approximately
 359 equations), the variable glossary and units table (Appendix~C), parameter values with
-estimated/imposed/calibrated status (Appendix~D), the data catalogue with ABS and RBA
+estimated/imposed/calibrated status where that status has been curated, which is 69 per cent
+of them (Appendix~D), the data catalogue with ABS and RBA
 catalogue numbers (Appendix~E), solution diagnostics including Blanchard--Kahn
 verification by regime (Appendix~F), and the pseudo-out-of-sample forecast evaluation
 against random-walk and AR(1) benchmarks (Appendix~\ref{app:oos}).

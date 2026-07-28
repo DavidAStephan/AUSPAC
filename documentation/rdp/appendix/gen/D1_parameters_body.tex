@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 2cb56c1c42..., HEAD 571355810c, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-07-28T11:50:07)
+% Source: dynare/aux/model_object.json (mod_sha1 0dcb3b66ce..., HEAD c2e1ae91ac, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-07-28T15:26:12)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -322,14 +322,14 @@
 \multicolumn{4}{l}{\textit{Miscellaneous and I-O}}\\[2pt]
 \texttt{a1\_i} & belief rate persistence (monotone AR(1)) & 0.85 & \textsc{[status?]} \\
 \texttt{a2\_i} & belief AR(2) second-lag OFF (b\_i\_gap\_lag inert; kept for optional re-activation) & 0.0 & \textsc{[status?]} \\
-\texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.1 & \textsc{[status?]} \\
+\texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.1 & Cal \\
 \texttt{a\_ib\_CIT} & Set to -0.011 but referenced by no equation in au\_pac.mod or aux\_business\_inv\_nm.mod; Dynare lists it assigned-but-unused.\,\textsuperscript{\dag} & -0.011 & \textsc{[status?]} \\
 \texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & 0.0 & \textsc{[status?]} \\
 \texttt{a\_n\_pop} & Loads the population-growth deviation dln\_pop\_bar(-1) into the non-mining employment target n\_hat; LR effect is a\_n\_pop/(1-rho\_n\_aux).\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{a\_n\_rw} & Real-wage-level loading in the non-mining employment target n\_hat; /100 bridges percent-class ln\_rw\_level to fraction; LR dent -0.062.\,\textsuperscript{\dag} & -0.0159 & \textsc{[status?]} \\
 \texttt{a\_pQ\_GST} & CES dual cost coeffs: pinned by CES calibration, NOT free params & 0.05 & \textsc{[status?]} \\
 \texttt{a\_rKB\_CIT} & unused in realized rKB\_hat (CIT flows via uc\_k's alpha\_CIT); retained for belief-aux consistency & 0.02 & \textsc{[status?]} \\
-\texttt{a\_rKB\_uc} & business user-cost-gap loading on rKB\_hat (calibrated) & 60.0 & \textsc{[status?]} \\
+\texttt{a\_rKB\_uc} & business user-cost-gap loading on rKB\_hat (calibrated) & 60.0 & Cal \\
 \texttt{alpha\_bG\_y} & cyclical revenue sensitivity: budget balance improves 0.30pp per 1pp output gap (fraction class). Promotes the literal +0.30 in the b\_G equation (A6-fiscal-literal-naming 2026-07-23). & 0.30 & \textsc{[status?]} \\
 \texttt{alpha\_c\_r} & direct real-rate Euler channel OFF (ECB consumption has no direct real-rate term) & 0 & \textsc{[status?]} \\
 \texttt{alpha\_c\_w} & RETIRED: wealth from SR equation (now in LR c\_hat via a\_c\_w; keeping for traceability) & 0.0 & Cal \\
@@ -343,7 +343,7 @@
 \texttt{alpha\_pQm1} & 1-quarter contract lag (~0) & -0.0265 & \textsc{[status?]} \\
 \texttt{alpha\_pc\_belief} & ESAT-BVAR 2026-07-03 & 0.0010 & \textsc{[status?]} \\
 \texttt{alpha\_pc\_lag} & CPI lag loading (DROPPED: collinear with import prices) & 0 & Cal \\
-\texttt{alpha\_s\_pi} & relative-inflation (PPP) loading on s\_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha\_s\_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s\_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi\_au| POSITIVE, +0.054 \%/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag\_sgap\_loop.m sweep). alpha\_s\_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing). & 0.01 & \textsc{[status?]} \\
+\texttt{alpha\_s\_pi} & relative-inflation (PPP) loading on s\_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha\_s\_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s\_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi\_au| POSITIVE, +0.054 \%/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag\_sgap\_loop.m sweep). alpha\_s\_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing). & 0.01 & Cal \\
 \texttt{alpha\_s\_rlong} & real LONG-rate UIP leg on s\_gap (small; lagged, gap-form, SS-neutral) & 0.02 & \textsc{[status?]} \\
 \texttt{alpha\_tauG\_y} & automatic-stabiliser slope: transfers fall 0.05pp per 1pp output-gap rise (fraction class). Promotes the literal -0.05 in the tau\_G rule (A6-fiscal-literal-naming 2026-07-23). & 0.05 & \textsc{[status?]} \\
 \texttt{b0\_ibm} & mining-investment ECM speed & 0.1269 & \textsc{[status?]} \\
@@ -362,9 +362,9 @@
 \texttt{beta\_cost\_imp} & imports weight within the external-cost index (0.1423/0.1631) & 0.8725 & \textsc{[status?]} \\
 \texttt{beta\_cost\_qm} & mining-products weight (0.0208/0.1631) & 0.1275 & \textsc{[status?]} \\
 \texttt{beta\_dw\_c} & consumption->dwellings demand link (realized gap only; belief stays pure AR(1)) & 0.0530 & \textsc{[status?]} \\
-\texttt{beta\_fp} & S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1) & 0.9253 & \textsc{[status?]} \\
+\texttt{beta\_fp} & S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1) & 0.9253 & Est \\
 \texttt{beta\_i} & (B1 full-swap: live rule now uses beta\_u on u\_gap; beta\_i retained declared) & 0.0837 & \textsc{[status?]} \\
-\texttt{beta\_nmk\_c} & INVENTORIES / stockbuilding: iv\_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak & 0.12 & \textsc{[status?]} \\
+\texttt{beta\_nmk\_c} & INVENTORIES / stockbuilding: iv\_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak & 0.12 & Cal \\
 \texttt{beta\_nmk\_xed} & CONSUMPTION -> NON-MARKET demand channel: routes the discretionary private health/education slice of consumption & 0.08 & \textsc{[status?]} \\
 \texttt{beta\_pc\_m} & Import $\rightarrow$ CPI passthrough & -0.0042 & Est \\
 \texttt{beta\_pc\_m\_belief} & ESAT-BVAR 2026-07-03 & -0.0003 & \textsc{[status?]} \\
@@ -374,7 +374,7 @@
 \texttt{beta\_u\_belief} & NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them. & 0.099 & \textsc{[status?]} \\
 \texttt{beta\_uip} & commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up = & 0.92 & \textsc{[status?]} \\
 \texttt{beta\_w} & Quarterly PV decay 0.98 for pv\_u\_gap, the slack term in the wage Phillips curve; it shrinks u\_gap, and kappa\_w is scaled up to offset.\,\textsuperscript{\dag} & 0.98 & \textsc{[status?]} \\
-\texttt{bev\_slope} & Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend) & 0.188 & \textsc{[status?]} \\
+\texttt{bev\_slope} & Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend) & 0.188 & Est \\
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{delta} & belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg) & 0.0033 & \textsc{[status?]} \\
 \texttt{delta\_h} & dwelling depreciation (quarterly) & 0.00718 & \textsc{[status?]} \\
@@ -398,7 +398,7 @@
 \texttt{kappa\_mort} & Nominal mortgage-rate-gap loading (+0.048, entered with a minus) in dln\_ih\_star\_bar; multiplied by lambda\_hyst=0, so currently inert.\,\textsuperscript{\dag} & 0.048 & \textsc{[status?]} \\
 \texttt{kappa\_mqc} & RETIRED (the x100 mining-capacity inflation it cancelled is now fixed at source) & 0.0 & \textsc{[status?]} \\
 \texttt{kappa\_ph\_hyst} & housing-investment hysteresis term (used only by the lambda\_hyst-gated dln\_ih\_star\_bar) & 0.03 & \textsc{[status?]} \\
-\texttt{kappa\_pi\_belief} & belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). IMPLICIT-x100 seam DELIBERATELY KEPT (B13 Phase 2 adjudicated 2026-07-25): an in-equation 100* bridge would be an algebraic identity forcing NO regen, but this literal is the FROZEN companion vintage, guard-pinned by check\_belief\_sync.m Tier 1a against aux\_consumption.mod kappa\_pi=5.1182; re-expressing it natively requires touching the insulated belief-VAR generators (no-touch) or the guard. Re-express only at the next deliberate belief regen. ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap & 5.1182 & \textsc{[status?]} \\
+\texttt{kappa\_pi\_belief} & belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). IMPLICIT-x100 seam DELIBERATELY KEPT (B13 Phase 2 adjudicated 2026-07-25): an in-equation 100* bridge would be an algebraic identity forcing NO regen, but this literal is the FROZEN companion vintage, guard-pinned by check\_belief\_sync.m Tier 1a against aux\_consumption.mod kappa\_pi=5.1182; re-expressing it natively requires touching the insulated belief-VAR generators (no-touch) or the guard. Re-express only at the next deliberate belief regen. ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap & 5.1182 & Cmp \\
 \texttt{kappa\_pi\_us} & \textsc{[undescribed]} & 0.0131 & \textsc{[status?]} \\
 \texttt{kappa\_qh} & ownership-of-dwellings VA elasticity to dwelling capital (~1) & 0.95 & \textsc{[status?]} \\
 \texttt{kappa\_qk\_g} & public-capital output elasticity = capital cost share CFC/(COE+CFC) & 0.1079 & \textsc{[status?]} \\
@@ -448,14 +448,14 @@
 \texttt{omega\_coe} & CASH-rate share of cost-of-equity anchor (equity duration-long) & 0.15 & \textsc{[status?]} \\
 \texttt{omega\_ib} & \textsc{[undescribed]} & 0.35 & \textsc{[status?]} \\
 \texttt{omega\_ih} & \textsc{[undescribed]} & 0.3 & \textsc{[status?]} \\
-\texttt{omega\_lb} & CASH-rate share of business-loan anchor (estimated) & 0.5188 & \textsc{[status?]} \\
+\texttt{omega\_lb} & CASH-rate share of business-loan anchor (estimated) & 0.5188 & Est \\
 \texttt{omega\_m\_imp} & import content of mining capex & 0.174 & \textsc{[status?]} \\
 \texttt{omega\_pQ} & [D25 Stage 2 tombstone, 2026-07-25] alpha\_k = 0.45 (gross aggregate BGP capital share, ABS 5204 T48) PRUNED: & 0.46 & \textsc{[status?]} \\
 \texttt{omega\_pib} & domestic-VA weight in the business-inv ECM target p\_IB\_star (= 1 - import content 0.322) & 0.678 & \textsc{[status?]} \\
 \texttt{omega\_pibar} & realized-inflation weight in the anchor's LR target (de-anchoring; small) & 0.30 & \textsc{[status?]} \\
 \texttt{omega\_pih} & VA-price share of p\_IH\_star target & 0.9626 & \textsc{[status?]} \\
 \texttt{phi\_g\_belief} & (E4) & 0.0284 & \textsc{[status?]} \\
-\texttt{phi\_lfp} & W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap & 0.50 & \textsc{[status?]} \\
+\texttt{phi\_lfp} & W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap & 0.50 & Cal \\
 \texttt{phi\_mcapex\_dom} & = 0.553980 (0.826*0.670678); see comment above and research/MCAPEX\_SPILLOVER\_C4\_NOTE.md & 0.554 & \textsc{[status?]} \\
 \texttt{phi\_w\_pdw} & contemporaneous pi\_w\_gap -> rent inflation pass-through & 0.0967 & \textsc{[status?]} \\
 \texttt{prod\_pub} & public-sector productivity growth ~ 0 (Baumol) in the govt deflator & 0.0 & \textsc{[status?]} \\
@@ -496,11 +496,11 @@
 \texttt{s\_rent\_m} & resource-rent share of mining GOS accruing to the FIXED factor & 0.50 & \textsc{[status?]} \\
 \texttt{share\_n\_ag} & AGRICULTURE (forestry \& fishing) share of TOTAL employment (labour-intensive; > VA share) & 0.026 & \textsc{[status?]} \\
 \texttt{share\_n\_m} & mining share of employment & 0.02 & \textsc{[status?]} \\
-\texttt{share\_n\_nm} & non-mining-market share of employment (additive carve-out; three-way composite sums to 1.0) & 0.98 & \textsc{[status?]} \\
+\texttt{share\_n\_nm} & non-mining-market share of employment (additive carve-out; three-way composite sums to 1.0) & 0.98 & Cmp \\
 \texttt{share\_n\_nmk} & non-market public (O+P+Q) share of TOTAL employment (persons). NOT IRF-neutral: feeds u\_gap & 0.31 & \textsc{[status?]} \\
 \texttt{sigma\_ibm} & mining-investment domestic-rate sensitivity: dropped (rate-insensitive) & 0.0 & \textsc{[status?]} \\
-\texttt{sigma\_q} & belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma\_q IV/SVAR review 2026-07-25, research/long\_horizon\_2026-07-25/A1\_sigma\_q\_iv\_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2\_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au\_pac.mod's own equations); the AR 95\% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma\_q = LR*(1-lambda\_q)/25 with LR*=0.3250\% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012\_2026-07-25/Q3\_doctrine\_ruling.md): sustained-gap pin KEPT. LR*=0.3250\% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma\_q inert); first-order self-defeating (live trough shallows 3.4\%); collapses lambda\_companion -42\%, fails Leg D ~1.7x, forces kappa\_w->606; regen h-loading effects (-14..-29\%) dominate and oppose first-order deltas. Leg D admissible band: sigma\_q in [0.004163, 0.004294]. & 0.0042 & \textsc{[status?]} \\
-\texttt{theta\_cost} & pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default & 0 & \textsc{[status?]} \\
+\texttt{sigma\_q} & belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma\_q IV/SVAR review 2026-07-25, research/long\_horizon\_2026-07-25/A1\_sigma\_q\_iv\_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2\_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au\_pac.mod's own equations); the AR 95\% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma\_q = LR*(1-lambda\_q)/25 with LR*=0.3250\% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012\_2026-07-25/Q3\_doctrine\_ruling.md): sustained-gap pin KEPT. LR*=0.3250\% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma\_q inert); first-order self-defeating (live trough shallows 3.4\%); collapses lambda\_companion -42\%, fails Leg D ~1.7x, forces kappa\_w->606; regen h-loading effects (-14..-29\%) dominate and oppose first-order deltas. Leg D admissible band: sigma\_q in [0.004163, 0.004294]. & 0.0042 & Cal-D \\
+\texttt{theta\_cost} & pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default & 0 & Est \\
 \texttt{theta\_g\_nmk} & RETIRED from non-market potential (2026-06-24 demand-determined rebuild); & 0.6292 & \textsc{[status?]} \\
 \texttt{theta\_ibm\_cf} & mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s\_rent\_m)) & 1.9898 & \textsc{[status?]} \\
 \texttt{theta\_rer} & VA-price->real-RER EC speed (small; low FX pass-through on domestic VA) & 0.0067 & \textsc{[status?]} \\
@@ -520,11 +520,11 @@
 \texttt{w\_iad\_e\_x} & Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated. & 0.014 & \textsc{[status?]} \\
 \texttt{w\_ib\_nm} & non-mining share of business investment (=1-w\_ib\_m) & 0.79 & \textsc{[status?]} \\
 \texttt{w\_okun\_m} & \textsc{[undescribed]} & 0.006637 & \textsc{[status?]} \\
-\texttt{w\_okun\_nm} & \textsc{[undescribed]} & 0.885216 & \textsc{[status?]} \\
+\texttt{w\_okun\_nm} & \textsc{[undescribed]} & 0.885216 & Est \\
 \texttt{w\_okun\_nmk} & \textsc{[undescribed]} & 0.108147 & \textsc{[status?]} \\
 \texttt{w\_pq\_dw} & dwelling weight in the composite VA-price level & 0.0928 & \textsc{[status?]} \\
 \texttt{w\_pq\_m} & mining weight in composite VA-price level & 0.1166 & \textsc{[status?]} \\
-\texttt{w\_pq\_nm} & non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ\_level\_nm, as in share\_Qag\_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ\_dom denominator (1-w\_pq\_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation). & 0.6057 & \textsc{[status?]} \\
+\texttt{w\_pq\_nm} & non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ\_level\_nm, as in share\_Qag\_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ\_dom denominator (1-w\_pq\_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation). & 0.6057 & Cmp \\
 \texttt{w\_pq\_nmk} & non-market weight in composite VA-price level (wires pi\_g ADDITIVELY; never renormalise) & 0.1849 & \textsc{[status?]} \\
 \texttt{w\_ttb10} & \textsc{[undescribed]} & 0.066238 & \textsc{[status?]} \\
 \texttt{w\_ttb11} & \textsc{[undescribed]} & 0.054789 & \textsc{[status?]} \\

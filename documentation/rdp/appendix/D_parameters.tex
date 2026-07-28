@@ -31,6 +31,22 @@ stated validation target because the AU data do not identify the parameter. A st
 reading \textsc{[status?]} means no classification has been curated yet for that parameter
 (the value itself is still live and correct); the generator enforces that any status which
 \emph{is} given uses one of the five codes above, so a status typo cannot silently reach print.
+
+Status coverage is honestly partial and is a shrink-only ratchet. Of the 642 parameters,
+443 (69 per cent) now carry a status and 199 (31 per cent) do not. All 199 sit in
+Table~\ref{tab:parameters}; Table~\ref{tab:parameters-hvec} is fully classified, because the
+belief-VAR $h$-vector weights have a provenance stronger than any annotation --- they are
+machine-generated from the six auxiliary companion-VAR generators by
+\texttt{dynare/aux/regen\_hpac.m}, spliced by \texttt{patch\_hpac.m}, and regenerated and
+diffed on every Tier-3 Leg~A run, which makes them \textbf{Cmp} (derived from estimated
+parameters) as a matter of record rather than of judgement. The remaining 199 are not
+classifiable from the model file: their assignment-line and block comments carry no decisive
+provenance marker, so assigning them a code would be a guess presented as a fact. They are
+left explicitly unclassified until curated by hand. The proposal tooling
+(\texttt{dynare/aux/classify\_param\_status.py}, which emits the matched evidence string beside
+every proposal, and \texttt{dynare/aux/apply\_param\_status.py}, which refuses to overwrite an
+existing status) is in the repository so that curation can proceed incrementally and be
+audited.
 A description cell reading \textsc{[undescribed]} means no curated description or rule exists
 yet; one followed by $\,{}^{\dag}$ was auto-harvested from the \texttt{.mod} assignment-line
 comment and should be reviewed for phrasing. Both are shrink-only pins tracked in

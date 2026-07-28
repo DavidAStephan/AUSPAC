@@ -6,7 +6,7 @@ name	group	symbol_tex	description	status	fmt	note
 a1_i	Miscellaneous and I-O		belief rate persistence (monotone AR(1))			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 a2_i	Miscellaneous and I-O		belief AR(2) second-lag OFF (b\_i\_gap\_lag inert; kept for optional re-activation)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 a3_nem	Labour market		Mining employment accelerator (a3\_nem; non-market employment)	Est		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
-a_c_PAYG	Miscellaneous and I-O		=== PAC c block policy function (frozen belief-VAR projection) ===			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+a_c_PAYG	Miscellaneous and I-O		=== PAC c block policy function (frozen belief-VAR projection) ===	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 a_c_i	Consumption PAC		SR real-rate anchor ×100 display (= −a\_c\_pi)	Est		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 a_c_pi	Consumption PAC		Pair of a\_c\_i (real rate = (i\_gap − pi\_au\_gap)/100)	Est		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 a_c_u	Consumption PAC		Unemployment loading (zero — AU not identified)	Cal		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
@@ -30,7 +30,7 @@ a_pQ_u	Consumption PAC		Unemployment gap loading	Est		seeded from parameters_db.
 a_pQ_w	Wages and prices		Wage → π̂\_Q auxiliary	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 a_pQ_y	Consumption PAC		Output gap loading	Est		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 a_rKB_CIT	Miscellaneous and I-O		unused in realized rKB\_hat (CIT flows via uc\_k's alpha\_CIT); retained for belief-aux consistency			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-a_rKB_uc	Miscellaneous and I-O		business user-cost-gap loading on rKB\_hat (calibrated)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+a_rKB_uc	Miscellaneous and I-O		business user-cost-gap loading on rKB\_hat (calibrated)	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 a_to_ph	Labour market		Turnover ← house-price momentum	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 a_to_r	Labour market		Turnover ← policy rate (affordability)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 a_to_stamp	Labour market		Turnover ← stamp duty (AU lock-in; conservative)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
@@ -72,7 +72,7 @@ alpha_prop_ph	Wealth and income		Housing/rent-valuation loading on ph\_gap	Est		
 alpha_prop_y	Wealth and income		Procyclical property-income loading	Est		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
 alpha_px	Trade and external		World-price loading	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 alpha_s_nfa	FX and commodity		FX competitiveness stabiliser: -alpha\_s\_nfa*nfa\_gdp(-1) on s\_gap (worse NFA -> weaker AUD -> stronger exports -> NFA recovers). Calibrated small; unidentified on AU data (like gamma\_x); reversion-neutral.	Cal		DISCLOSURE, not a resolution (per this pass's hard rule): alpha_s_nfa=0.002 and theta_nfa=0.05 are UNDECIDED and must be decided together (au_pac.mod:1470-1471 comment: "Do not read the paired value as ratified; it has never been swept or estimated, only inherited"). This row PUBLISHES the live value (previously absent from Appendix D entirely, item 13) without deciding the open question. Group corrected from P4 placeholder "Miscellaneous and I-O" to FX and commodity (matches nfa_reval/theta_nfa/rho_s siblings, au_pac.mod:1440-1476).
-alpha_s_pi	Miscellaneous and I-O		relative-inflation (PPP) loading on s\_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha\_s\_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s\_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi\_au| POSITIVE, +0.054 \%/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag\_sgap\_loop.m sweep). alpha\_s\_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing).			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+alpha_s_pi	Miscellaneous and I-O		relative-inflation (PPP) loading on s\_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha\_s\_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s\_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi\_au| POSITIVE, +0.054 \%/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag\_sgap\_loop.m sweep). alpha\_s\_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing).	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 alpha_s_rlong	Miscellaneous and I-O		real LONG-rate UIP leg on s\_gap (small; lagged, gap-form, SS-neutral)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 alpha_s_uip	FX and commodity		UIP loading on s\_gap (interest-rate-differential FX strength; cures non-monetary blow-up)	Cal		CORRECTED 2026-07-27 (C_appendix_generators.md item 10): parameters_db.md/old D:349 carried status Est and value 0.150, both stale. Live M_.params value is 0.0185 (re-pinned; single-source re-pin, NEXT_STEPS Sec 1). Status corrected Est->Cal: research/EXPECTATIONS_MCE_INVESTIGATION_2026-06-22.md and research/COUPLING_RESCALE_DECISION_2026-06-11.md both describe this coefficient as calibrated to the ratified UIP/monetary s_gap IRF, never estimated by OLS/regression on AU data; au_pac.mod:1401 comment gives no estimation statistic either.
 alpha_tau	Fiscal		Revenue-side automatic stabiliser (tax-rate gaps load lagged yhat\_au)	Cal		seeded from parameters_db.md [FISCAL PARAMETERS]
@@ -143,12 +143,12 @@ beta_cost_qm	Miscellaneous and I-O		mining-products weight (0.0208/0.1631)			see
 beta_cp	Consumption PAC		Property leg MPC (DROPPED: wrong-signed/insig AU)	Cal		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 beta_ct	Consumption PAC		Transfer leg MPC (additive; countercyclical)	Cal		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 beta_dw_c	Miscellaneous and I-O		consumption->dwellings demand link (realized gap only; belief stays pure AR(1))			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-beta_fp	Miscellaneous and I-O		S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+beta_fp	Miscellaneous and I-O		S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1)	Est		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_i	Miscellaneous and I-O		(B1 full-swap: live rule now uses beta\_u on u\_gap; beta\_i retained declared)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_i_us	Monetary and financial		US Taylor rule inflation coefficient	Cal		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 beta_m_e	Trade and external		Energy import equilibrium demand elasticity	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 beta_m_ne	Trade and external		Non-energy import equilibrium demand elasticity	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
-beta_nmk_c	Miscellaneous and I-O		INVENTORIES / stockbuilding: iv\_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+beta_nmk_c	Miscellaneous and I-O		INVENTORIES / stockbuilding: iv\_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_nmk_xed	Miscellaneous and I-O		CONSUMPTION -> NON-MARKET demand channel: routes the discretionary private health/education slice of consumption			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_pac	Consumption PAC		PAC discount factor (quarterly; ≈ annual 0.92)	Cal		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 beta_pc_m	Miscellaneous and I-O		Import → CPI passthrough	Est		seeded from parameters_db.md [MISCELLANEOUS / I-O PARAMETERS]
@@ -164,7 +164,7 @@ beta_u	Monetary and financial		Taylor rule unemployment coefficient (model units
 beta_u_belief	Miscellaneous and I-O		NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them.			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_uip	Miscellaneous and I-O		commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up =			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_x	Trade and external		Export demand elasticity wrt world demand	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
-bev_slope	Miscellaneous and I-O		Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+bev_slope	Miscellaneous and I-O		Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend)	Est		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 c_eg	Miscellaneous and I-O		adaptive expected-capital-gains loading on dln\_ph(-1)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 c_eg_h	Housing market		Capital-gains effect on housing user-cost (expected appreciation)	Cal		seeded from parameters_db.md [HOUSING MARKET PARAMETERS]
 c_share_sav	Wealth and income		Consumption share of GDI (SA re-pin 2026-07-10: estimate\_sfc\_saving\_lite repaired)	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
@@ -233,7 +233,7 @@ kappa_pac_ib	Consumption PAC		FR-BDF growth-neutral PAC gain: b0\_ib*(1-rho\_ib\
 kappa_pac_ih	Consumption PAC		FR-BDF growth-neutral PAC gain: b0\_ih*(1-rho\_ih\_aux)/(1-(1-b0\_ih)*beta\_pac*rho\_ih\_aux)	Cmp		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 kappa_ph	Wealth and income		Housing wealth weight in composite wealth	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
 kappa_ph_hyst	Miscellaneous and I-O		housing-investment hysteresis term (used only by the lambda\_hyst-gated dln\_ih\_star\_bar)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-kappa_pi_belief	Miscellaneous and I-O		belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). IMPLICIT-x100 seam DELIBERATELY KEPT (B13 Phase 2 adjudicated 2026-07-25): an in-equation 100* bridge would be an algebraic identity forcing NO regen, but this literal is the FROZEN companion vintage, guard-pinned by check\_belief\_sync.m Tier 1a against aux\_consumption.mod kappa\_pi=5.1182; re-expressing it natively requires touching the insulated belief-VAR generators (no-touch) or the guard. Re-express only at the next deliberate belief regen. ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+kappa_pi_belief	Miscellaneous and I-O		belief Phillips slope, MODEL UNITS (percent-native +0.0513 x100). IMPLICIT-x100 seam DELIBERATELY KEPT (B13 Phase 2 adjudicated 2026-07-25): an in-equation 100* bridge would be an algebraic identity forcing NO regen, but this literal is the FROZEN companion vintage, guard-pinned by check\_belief\_sync.m Tier 1a against aux\_consumption.mod kappa\_pi=5.1182; re-expressing it natively requires touching the insulated belief-VAR generators (no-touch) or the guard. Re-express only at the next deliberate belief regen. ESAT-BVAR 2026-07-03: wrong-signed -0.0336 fossil RETIRED; belief inflation rises with the belief gap	Cmp		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_qh	Miscellaneous and I-O		ownership-of-dwellings VA elasticity to dwelling capital (~1)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_qk_g	Miscellaneous and I-O		public-capital output elasticity = capital cost share CFC/(COE+CFC)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_qk_m	Miscellaneous and I-O		mining capacity output elasticity w.r.t. reproducible capital (CRS-CES capital share)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -274,7 +274,7 @@ okun_coeff	Miscellaneous and I-O		belief-Okun slope, CONTEMPORANEOUS combination
 omega_bbb	Miscellaneous and I-O		CASH-rate share of BBB-bond anchor (long-duration bonds)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 omega_coe	Miscellaneous and I-O		CASH-rate share of cost-of-equity anchor (equity duration-long)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 omega_dep	Monetary and financial		Cash-rate share of deposit-rate anchor	Cal		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
-omega_lb	Miscellaneous and I-O		CASH-rate share of business-loan anchor (estimated)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+omega_lb	Miscellaneous and I-O		CASH-rate share of business-loan anchor (estimated)	Est		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 omega_lh	Monetary and financial		Cash-rate share of mortgage anchor (AU variable-rate mortgages)	Est		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 omega_m_imp	Miscellaneous and I-O		import content of mining capex			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 omega_pQ	Miscellaneous and I-O		[D25 Stage 2 tombstone, 2026-07-25] alpha\_k = 0.45 (gross aggregate BGP capital share, ABS 5204 T48) PRUNED:			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -288,7 +288,7 @@ phi_df	Monetary and financial		Deficit premium (1 bp per pp-of-GDP deficit LR; =
 phi_fo	FX and commodity		Foreign-ownership share (income outflow from mining sector)	Cal		seeded from parameters_db.md [FX AND COMMODITY PARAMETERS]
 phi_g	Fiscal		Level target loading (toward QN\_g\_target)	Est		seeded from parameters_db.md [FISCAL PARAMETERS]
 phi_g_belief	Miscellaneous and I-O		(E4)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-phi_lfp	Miscellaneous and I-O		W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+phi_lfp	Miscellaneous and I-O		W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 phi_mcapex_dom	Miscellaneous and I-O		= 0.553980 (0.826*0.670678); see comment above and research/MCAPEX\_SPILLOVER\_C4\_NOTE.md			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 phi_w_pdw	Miscellaneous and I-O		contemporaneous pi\_w\_gap -> rent inflation pass-through			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 pi_ss_au	Balanced-growth-path and trend parameters		AU inflation steady state (\%/quarter; annualised 2.5\%)	Cal		seeded from parameters_db.md [BGP / TREND PARAMETERS]
@@ -382,19 +382,19 @@ s_div_svc	Miscellaneous and I-O		market services = exact residual			seeded from 
 s_rent_m	Miscellaneous and I-O		resource-rent share of mining GOS accruing to the FIXED factor			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 share_n_ag	Miscellaneous and I-O		AGRICULTURE (forestry \& fishing) share of TOTAL employment (labour-intensive; > VA share)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 share_n_m	Miscellaneous and I-O		mining share of employment			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-share_n_nm	Miscellaneous and I-O		non-mining-market share of employment (additive carve-out; three-way composite sums to 1.0)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+share_n_nm	Miscellaneous and I-O		non-mining-market share of employment (additive carve-out; three-way composite sums to 1.0)	Cmp		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 share_n_nmk	Miscellaneous and I-O		non-market public (O+P+Q) share of TOTAL employment (persons). NOT IRF-neutral: feeds u\_gap			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 sigma_ces	Production and supply		Aggregate CES elasticity of substitution (Denton-K re-pin 2026-07-10)	Est		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
 sigma_ibm	Miscellaneous and I-O		mining-investment domestic-rate sensitivity: dropped (rate-insensitive)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 sigma_nm	Production and supply		Non-mining market sector CES elasticity (Denton-K re-pin)	Est		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
-sigma_q	Miscellaneous and I-O		belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma\_q IV/SVAR review 2026-07-25, research/long\_horizon\_2026-07-25/A1\_sigma\_q\_iv\_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2\_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au\_pac.mod's own equations); the AR 95\% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma\_q = LR*(1-lambda\_q)/25 with LR*=0.3250\% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012\_2026-07-25/Q3\_doctrine\_ruling.md): sustained-gap pin KEPT. LR*=0.3250\% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma\_q inert); first-order self-defeating (live trough shallows 3.4\%); collapses lambda\_companion -42\%, fails Leg D ~1.7x, forces kappa\_w->606; regen h-loading effects (-14..-29\%) dominate and oppose first-order deltas. Leg D admissible band: sigma\_q in [0.004163, 0.004294].			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+sigma_q	Miscellaneous and I-O		belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma\_q IV/SVAR review 2026-07-25, research/long\_horizon\_2026-07-25/A1\_sigma\_q\_iv\_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2\_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au\_pac.mod's own equations); the AR 95\% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma\_q = LR*(1-lambda\_q)/25 with LR*=0.3250\% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012\_2026-07-25/Q3\_doctrine\_ruling.md): sustained-gap pin KEPT. LR*=0.3250\% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma\_q inert); first-order self-defeating (live trough shallows 3.4\%); collapses lambda\_companion -42\%, fails Leg D ~1.7x, forces kappa\_w->606; regen h-loading effects (-14..-29\%) dominate and oppose first-order deltas. Leg D admissible band: sigma\_q in [0.004163, 0.004294].	Cal-D		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 spread_dep	Monetary and financial		Mean deposit-rate margin below blended anchor (\%/quarter)	Cal		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 spread_lh	Monetary and financial		Mean mortgage-rate margin over blended anchor (\%/quarter)	Est		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 tau_F_ss	Fiscal		Financial sector steady-state transfer	Cal		seeded from parameters_db.md [FISCAL PARAMETERS]
 tau_G_ss	Fiscal		Government steady-state transfer	Cal		seeded from parameters_db.md [FISCAL PARAMETERS]
 tau_N_ss	Fiscal		Non-financial sector steady-state transfer	Cal		seeded from parameters_db.md [FISCAL PARAMETERS]
 theta_E	Sector expenditure weights (calibrated)		Expenditure-GDP blending weight	Cal		seeded from parameters_db.md [SECTOR EXPENDITURE WEIGHTS (CALIBRATED)]
-theta_cost	Miscellaneous and I-O		pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+theta_cost	Miscellaneous and I-O		pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default	Est		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 theta_dem	Sector expenditure weights (calibrated)		Demand-cointegration speed in dln\_Q\_nm\_dem (2026-06-14 fix)	Cal		seeded from parameters_db.md [SECTOR EXPENDITURE WEIGHTS (CALIBRATED)]
 theta_dem_nmk	Sector expenditure weights (calibrated)		Non-market demand-cointegration speed	Cal		seeded from parameters_db.md [SECTOR EXPENDITURE WEIGHTS (CALIBRATED)]
 theta_g_nmk	Miscellaneous and I-O		RETIRED from non-market potential (2026-06-24 demand-determined rebuild);			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -438,7 +438,7 @@ w_m_ne	Trade and external		Non-energy import share weight	Cal		seeded from param
 w_nm_g	Sector expenditure weights (calibrated)		Non-market employment government weight (was 0.886; NDIS re-est 2026-05-17)	Est		seeded from parameters_db.md [SECTOR EXPENDITURE WEIGHTS (CALIBRATED)]
 w_pq_dw	Miscellaneous and I-O		dwelling weight in the composite VA-price level			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 w_pq_m	Miscellaneous and I-O		mining weight in composite VA-price level			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-w_pq_nm	Miscellaneous and I-O		non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ\_level\_nm, as in share\_Qag\_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ\_dom denominator (1-w\_pq\_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation).			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+w_pq_nm	Miscellaneous and I-O		non-mining-market weight in composite VA-price level. Tier-3 FIX (2026-07-03): +0.0035 = the missing agriculture price slice (ag VA rides pQ\_level\_nm, as in share\_Qag\_nom) -- the four weights now sum to 1.0000 exactly (was 0.9965) and the piQ\_dom denominator (1-w\_pq\_m)=0.8834 equals the actual non-mining mass. Other weights untouched (additive wiring; no renormalisation).	Cmp		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 w_pq_nmk	Miscellaneous and I-O		non-market weight in composite VA-price level (wires pi\_g ADDITIVELY; never renormalise)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 w_px_va	Trade and external		VA-price weight in export price equilibrium	Cal		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 w_qn_ag	Production and supply		Agriculture weight	Cal		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
@@ -455,3 +455,142 @@ w_x_ag	Trade and external		Agriculture export share weight	Cal		seeded from para
 w_x_res	Trade and external		Resource export share weight	Cal		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 xi_match	Production and supply		Beveridge vacancy-filling elasticity	Cal		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
 xriotc	Capital and investment		OTC/dwelling-investment ratio (ABS 5206 A2304099V/A2304098T)	Cal		seeded from parameters_db.md [CAPITAL AND INVESTMENT PARAMETERS]
+# --- statuses proposed by dynare/aux/classify_param_status.py from
+#     au_pac.mod evidence and applied by apply_param_status.py
+#     (2026-07-28). Descriptions still owed; status only. ---
+h_pac_c_constant				Cmp		
+h_pac_c_var_c_hat_lag_1				Cmp		
+h_pac_c_var_dln_pcom_lag_1				Cmp		
+h_pac_c_var_g_gap_lag_1				Cmp		
+h_pac_c_var_i_gap_lag_1				Cmp		
+h_pac_c_var_i_gap_lag_lag_1				Cmp		
+h_pac_c_var_ibar_lag_1				Cmp		
+h_pac_c_var_piQ_lag_1				Cmp		
+h_pac_c_var_pi_au_gap_lag_1				Cmp		
+h_pac_c_var_pi_m_lag_1				Cmp		
+h_pac_c_var_pi_us_gap_lag_1				Cmp		
+h_pac_c_var_pibar_au_lag_1				Cmp		
+h_pac_c_var_pibar_us_lag_1				Cmp		
+h_pac_c_var_q_m_gap_lag_1				Cmp		
+h_pac_c_var_s_gap_lag_1				Cmp		
+h_pac_c_var_s_gap_lag_lag_1				Cmp		
+h_pac_c_var_tau_PAYG_gap_lag_1				Cmp		
+h_pac_c_var_u_gap_lag_1				Cmp		
+h_pac_c_var_wt_H_real_gap_lag_1				Cmp		
+h_pac_c_var_yh_ratio_hat_lag_1				Cmp		
+h_pac_c_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_c_var_yhat_nm_lag_1				Cmp		
+h_pac_c_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_c_var_yhat_us_lag_1				Cmp		
+h_pac_ib_m_constant				Cmp		
+h_pac_ib_m_var_dln_pcom_lag_1				Cmp		
+h_pac_ib_m_var_g_gap_lag_1				Cmp		
+h_pac_ib_m_var_i_gap_lag_1				Cmp		
+h_pac_ib_m_var_i_gap_lag_lag_1				Cmp		
+h_pac_ib_m_var_ib_m_hat_lag_1				Cmp		
+h_pac_ib_m_var_ibar_lag_1				Cmp		
+h_pac_ib_m_var_pcom_gap_lag_1				Cmp		
+h_pac_ib_m_var_piQ_lag_1				Cmp		
+h_pac_ib_m_var_pi_au_gap_lag_1				Cmp		
+h_pac_ib_m_var_pi_m_lag_1				Cmp		
+h_pac_ib_m_var_pi_us_gap_lag_1				Cmp		
+h_pac_ib_m_var_pibar_au_lag_1				Cmp		
+h_pac_ib_m_var_pibar_us_lag_1				Cmp		
+h_pac_ib_m_var_q_m_gap_lag_1				Cmp		
+h_pac_ib_m_var_s_gap_lag_1				Cmp		
+h_pac_ib_m_var_s_gap_lag_lag_1				Cmp		
+h_pac_ib_m_var_u_gap_lag_1				Cmp		
+h_pac_ib_m_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_ib_m_var_yhat_nm_lag_1				Cmp		
+h_pac_ib_m_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_ib_m_var_yhat_us_lag_1				Cmp		
+h_pac_ib_nm_constant				Cmp		
+h_pac_ib_nm_var_dln_pcom_lag_1				Cmp		
+h_pac_ib_nm_var_g_gap_lag_1				Cmp		
+h_pac_ib_nm_var_i_gap_lag_1				Cmp		
+h_pac_ib_nm_var_i_gap_lag_lag_1				Cmp		
+h_pac_ib_nm_var_ib_hat_lag_1				Cmp		
+h_pac_ib_nm_var_ibar_lag_1				Cmp		
+h_pac_ib_nm_var_piQ_lag_1				Cmp		
+h_pac_ib_nm_var_pi_au_gap_lag_1				Cmp		
+h_pac_ib_nm_var_pi_m_lag_1				Cmp		
+h_pac_ib_nm_var_pi_us_gap_lag_1				Cmp		
+h_pac_ib_nm_var_pibar_au_lag_1				Cmp		
+h_pac_ib_nm_var_pibar_us_lag_1				Cmp		
+h_pac_ib_nm_var_q_m_gap_lag_1				Cmp		
+h_pac_ib_nm_var_rKB_hat_lag_1				Cmp		
+h_pac_ib_nm_var_s_gap_lag_1				Cmp		
+h_pac_ib_nm_var_s_gap_lag_lag_1				Cmp		
+h_pac_ib_nm_var_tau_CIT_gap_lag_1				Cmp		
+h_pac_ib_nm_var_u_gap_lag_1				Cmp		
+h_pac_ib_nm_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_ib_nm_var_yhat_nm_lag_1				Cmp		
+h_pac_ib_nm_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_ib_nm_var_yhat_us_lag_1				Cmp		
+h_pac_ih_constant				Cmp		
+h_pac_ih_var_dln_pcom_lag_1				Cmp		
+h_pac_ih_var_g_gap_lag_1				Cmp		
+h_pac_ih_var_i_gap_lag_1				Cmp		
+h_pac_ih_var_i_gap_lag_lag_1				Cmp		
+h_pac_ih_var_ibar_lag_1				Cmp		
+h_pac_ih_var_ih_hat_lag_1				Cmp		
+h_pac_ih_var_piQ_lag_1				Cmp		
+h_pac_ih_var_pi_au_gap_lag_1				Cmp		
+h_pac_ih_var_pi_m_lag_1				Cmp		
+h_pac_ih_var_pi_us_gap_lag_1				Cmp		
+h_pac_ih_var_pibar_au_lag_1				Cmp		
+h_pac_ih_var_pibar_us_lag_1				Cmp		
+h_pac_ih_var_q_m_gap_lag_1				Cmp		
+h_pac_ih_var_s_gap_lag_1				Cmp		
+h_pac_ih_var_s_gap_lag_lag_1				Cmp		
+h_pac_ih_var_u_gap_lag_1				Cmp		
+h_pac_ih_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_ih_var_yhat_nm_lag_1				Cmp		
+h_pac_ih_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_ih_var_yhat_us_lag_1				Cmp		
+h_pac_n_nm_constant				Cmp		
+h_pac_n_nm_var_dln_pcom_lag_1				Cmp		
+h_pac_n_nm_var_dln_pop_bar_lag_1				Cmp		
+h_pac_n_nm_var_g_gap_lag_1				Cmp		
+h_pac_n_nm_var_i_gap_lag_1				Cmp		
+h_pac_n_nm_var_i_gap_lag_lag_1				Cmp		
+h_pac_n_nm_var_ibar_lag_1				Cmp		
+h_pac_n_nm_var_n_hat_lag_1				Cmp		
+h_pac_n_nm_var_piQ_lag_1				Cmp		
+h_pac_n_nm_var_pi_au_gap_lag_1				Cmp		
+h_pac_n_nm_var_pi_m_lag_1				Cmp		
+h_pac_n_nm_var_pi_us_gap_lag_1				Cmp		
+h_pac_n_nm_var_pibar_au_lag_1				Cmp		
+h_pac_n_nm_var_pibar_us_lag_1				Cmp		
+h_pac_n_nm_var_q_m_gap_lag_1				Cmp		
+h_pac_n_nm_var_s_gap_lag_1				Cmp		
+h_pac_n_nm_var_s_gap_lag_lag_1				Cmp		
+h_pac_n_nm_var_u_gap_lag_1				Cmp		
+h_pac_n_nm_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_n_nm_var_yhat_nm_lag_1				Cmp		
+h_pac_n_nm_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_n_nm_var_yhat_us_lag_1				Cmp		
+h_pac_pQ_nm_constant				Cmp		
+h_pac_pQ_nm_var_dln_pcom_lag_1				Cmp		
+h_pac_pQ_nm_var_g_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_i_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_i_gap_lag_lag_1				Cmp		
+h_pac_pQ_nm_var_ibar_lag_1				Cmp		
+h_pac_pQ_nm_var_piQ_hat_lag_1				Cmp		
+h_pac_pQ_nm_var_piQ_lag_1				Cmp		
+h_pac_pQ_nm_var_pi_au_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_pi_m_lag_1				Cmp		
+h_pac_pQ_nm_var_pi_us_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_pi_w_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_pibar_au_lag_1				Cmp		
+h_pac_pQ_nm_var_pibar_us_lag_1				Cmp		
+h_pac_pQ_nm_var_q_m_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_s_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_s_gap_lag_lag_1				Cmp		
+h_pac_pQ_nm_var_tau_GST_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_u_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_yhat_dw_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_yhat_nm_lag_1				Cmp		
+h_pac_pQ_nm_var_yhat_nmk_gap_lag_1				Cmp		
+h_pac_pQ_nm_var_yhat_us_lag_1				Cmp		
+w_okun_nm				Est		
