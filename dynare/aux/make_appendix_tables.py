@@ -184,6 +184,80 @@ def scan_mod_fallbacks(mod_text):
             assign.setdefault(name, comment)
     return decl, assign
 
+
+# ---------------------------------------------------------------------------
+# R5b (added 2026-07-28): equation-tag trailing comment.
+#
+# R5 can only see a comment on a SINGLE-NAME declaration line. 27 endogenous names are
+# declared in grouped `var(log_deflator = LT_YEN) ln_YEN ln_XN ln_MN ...;` lines, where the
+# grouping carries real meaning (a shared deflator) and must not be split apart just to make
+# a comment harvestable. Measured: 11 of those 27 ALREADY carry a good description on their
+# own equation line -- `ln_CN = ln_C + p_C_level/100;   // nominal consumption` -- which R5
+# structurally cannot reach.
+#
+# So: for an equation tagged [ ... name='X' ... ], take the trailing comment on the equation
+# line that assigns X. Ranks BELOW the curated side-file and below R5, and is flagged with the
+# same dagger as any harvested text, because an equation comment sometimes describes the
+# EQUATION rather than the VARIABLE (measured counter-example: p_Qg_level's comment reads
+# "+pi_ss_au offset cancels the detrend => dynamics unchanged"). Treat harvested rows as debt
+# to be replaced by curated glossary entries, not as finished prose.
+# ---------------------------------------------------------------------------
+EQ_TAG_RE = re.compile(r"name\s*=\s*'([A-Za-z_][A-Za-z0-9_]*)'")
+
+# An equation comment is written to explain the EQUATION, which is not always a description of
+# the VARIABLE. Measured on the first R5b pass: 22 names became described, and ~6 of those were
+# unusable -- a dated changelog note ("P2 (2026-06-25): ..."), a cryptic fragment ("adding-up
+# trap: == 0", emitted identically for two different variables), pure preprocessor mechanics
+# ("+pi_ss_au offset cancels the detrend => dynamics unchanged"), and one comment that actually
+# discussed a DIFFERENT variable. A wrong description in the paper is worse than [undescribed],
+# so R5b rejects these shapes and lets the name stay in the ratchet where it remains visible.
+R5B_REJECT = [
+    re.compile(r'^\s*(?:P\d|D\d|C\d|M\d|W\d|Tier-\d|[A-Z]\d+)\b[:\s(]'),  # changelog/item prefix
+    re.compile(r'\(\s*20\d\d-\d\d-\d\d\s*\)'),                            # dated note
+    re.compile(r'^\s*20\d\d-\d\d-\d\d'),
+    re.compile(r'\b(?:cancels?|unchanged|bit-identical|no-op|inert by construction)\b', re.I),
+    re.compile(r'^\s*(?:see|cf\.|as above|as below|ditto)\b', re.I),      # cross-reference only
+    re.compile(r'^\s*[^A-Za-z]*==?\s*0\s*$'),                             # bare "== 0"
+    re.compile(r'\btrap\b', re.I),
+]
+R5B_MIN_WORDS = 2   # 'nominal consumption' is a perfectly good description; 3 rejected it
+
+
+def r5b_usable(comment):
+    """True if an equation comment reads as a description of the variable itself."""
+    if len(comment.split()) < R5B_MIN_WORDS:
+        return False
+    return not any(rx.search(comment) for rx in R5B_REJECT)
+
+
+def scan_eqtag_comments(mod_text, window=4):
+    """name -> trailing comment on the tagged equation's own assignment line."""
+    lines = mod_text.split('\n')
+    out = {}
+    for i, line in enumerate(lines):
+        m = EQ_TAG_RE.search(line)
+        if not m:
+            continue
+        name = m.group(1)
+        if name in out:
+            continue
+        # the tag sits on its own line just above the equation; scan a short window for the
+        # line that actually assigns this name AND carries a trailing comment
+        for j in range(i, min(i + window + 1, len(lines))):
+            cand = lines[j]
+            if '//' not in cand:
+                continue
+            code, comment = cand.split('//', 1)
+            if not re.search(r'\b%s\b' % re.escape(name), code):
+                continue
+            if '=' not in code:
+                continue
+            comment = comment.strip()
+            if len(comment) >= 8 and r5b_usable(comment):
+                out[name] = comment
+            break
+    return out
+
 # ---------------------------------------------------------------------------
 # Parameter literal harvesting (for D value formatting -- trailing-zero preservation).
 # Sourced from dynare/au_pac/model/json/modfile.json's param_init statements (Dynare's own
@@ -216,7 +290,8 @@ def fmt_value(name, value, fmt_override, literal_text):
     return f'{value:.4g}'
 
 # ---------------------------------------------------------------------------
-def resolve_var_description(name, kind, aux_info, endo_by_i, var_gloss, decl_comments):
+def resolve_var_description(name, kind, aux_info, endo_by_i, var_gloss, decl_comments,
+                            eqtag_comments=None):
     """Returns (description, marker) where marker in {None, 'rule', 'seeded', 'harvested', 'undescribed'}."""
     # R1: long_name -- inert (0/503 measured in this pass; kept for forward compat only).
     # R2: aux rule.
@@ -243,6 +318,10 @@ def resolve_var_description(name, kind, aux_info, endo_by_i, var_gloss, decl_com
     # R5: inline .mod declaration comment (single-name line only).
     if name in decl_comments:
         return (esc_prose(decl_comments[name]), 'harvested')
+    # R5b: trailing comment on the [name='X'] tagged equation (reaches names declared in
+    # grouped var(...) lines, which R5 structurally cannot). Same 'harvested' dagger.
+    if eqtag_comments and name in eqtag_comments:
+        return (esc_prose(eqtag_comments[name]), 'harvested')
     # R6.
     return ('\\textsc{[undescribed]}', 'undescribed')
 
@@ -287,6 +366,7 @@ def main():
 
     mod_text = open(MOD_FILE).read()
     decl_comments, assign_comments = scan_mod_fallbacks(mod_text)
+    eqtag_comments = scan_eqtag_comments(mod_text)
     literals = load_param_literals()
 
     var_gloss = load_tsv(VAR_GLOSS, 6)      # name, kind, symbol_tex, description, units, note
@@ -317,7 +397,7 @@ def main():
     endo_rows = []  # (name, symbol_tex, description, units)
     for e in sorted((e for e in mo['endo'] if not e['aux']), key=lambda x: x['name']):
         name = e['name']
-        desc, marker = resolve_var_description(name, 'endo', None, endo_by_i, var_gloss, decl_comments)
+        desc, marker = resolve_var_description(name, 'endo', None, endo_by_i, var_gloss, decl_comments, eqtag_comments)
         if marker == 'undescribed':
             undescribed.add(name)
         elif marker == 'harvested':
@@ -336,7 +416,7 @@ def main():
     for i in sorted(aux_by_i):
         a = aux_by_i[i]
         name = endo_by_i[i]
-        desc, marker = resolve_var_description(name, 'endo', a, endo_by_i, var_gloss, decl_comments)
+        desc, marker = resolve_var_description(name, 'endo', a, endo_by_i, var_gloss, decl_comments, eqtag_comments)
         ruled.add(name)
         units_src = None
         if a['type'] in (1,):
@@ -351,7 +431,7 @@ def main():
     exo_rows = []
     for e in sorted(mo['exo'], key=lambda x: x['name']):
         name = e['name']
-        desc, marker = resolve_var_description(name, 'exo', None, endo_by_i, var_gloss, decl_comments)
+        desc, marker = resolve_var_description(name, 'exo', None, endo_by_i, var_gloss, decl_comments, eqtag_comments)
         if marker == 'undescribed':
             undescribed.add(name)
         elif marker == 'harvested':

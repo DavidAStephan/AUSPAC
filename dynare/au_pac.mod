@@ -129,19 +129,19 @@ var
 	b_N
 	b_ROW
 	c_hat
-	dln_c
+	dln_c   // Consumption growth: de-drifted Delta ln_c_level plus the %/q drift g_y; live uses take (dln_c - g_c) into yhat_dom, import IAD, ln_Q_E.
 	dln_c_star_bar
 	dln_g
 	dln_ig
-	dln_ib
+	dln_ib   // Business-investment growth: Delta ln_ib_level plus g_ib drift; feeds the dln_k PIM, yhat_dom and import IAD as (dln_ib - g_ib).
 	dln_ib_1
 	dln_ib_star_bar
-	dln_ih
+	dln_ih   // Dwelling-investment growth: Delta ln_ih_level plus g_ih drift; drives the dln_k_dw PIM, yhat_dom and IAD as (dln_ih - g_ih).
 	dln_ih_1
 	dln_ih_star_bar
-	dln_k
+	dln_k   // De-drifted aggregate business-capital growth: PIM on (dln_ib - g_ib) with delta_k/g_y weights; strips to dln_k_nm for non-mining potential.
 	dln_m
-	dln_n
+	dln_n   // Aggregate employment growth = Delta ln_n_level + g_pop (SS = g_pop); reporting-only: feeds only the terminal dln_n_1..3 lag chain.
 	dln_n_1
 	dln_n_2
 	dln_n_3
@@ -168,7 +168,7 @@ var
 	i_H
 	i_LB_firms
 	i_N
-	i_au
+	i_au   // Nominal cash rate (%/q): Taylor-rule gap i_gap plus the time-varying neutral anchor ibar (AR to i_ss); varobs; feeds pv_i and lending rates.
 	i_gap
 	i_lh
 	iad
@@ -190,7 +190,7 @@ var
 	ih_hat
 	ln_P
 	ln_P_star
-	ln_QN_g
+	ln_QN_g   // Cumulated tax-financed government output contribution (own-production G plus govt investment); netted out of the c_hat income base.
 	yhat_nm
 	q_m_gap
 	yhat_nmk_gap
@@ -224,30 +224,30 @@ var
 	share_g_nom
 	share_ig_nom
 	share_E_sum_nom
-	tilt_cst
-	tilt_gds
-	tilt_svc
-	yhat_cst_rep
-	yhat_gds_rep
-	yhat_svc_rep
-	yhat_sat_sum_rep
-	ln_q_cst_rep
-	ln_q_gds_rep
-	ln_q_svc_rep
-	pcost_nm_rel
+	tilt_cst   // Construction composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_cst-weighted demand legs less s_div_cst x market total.
+	tilt_gds   // Goods composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_gds-weighted demand legs less s_div_gds x the market total.
+	tilt_svc   // Services composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_svc-weighted demand legs less s_div_svc x the market total.
+	yhat_cst_rep   // Construction division demand gap (fraction, SS=0), report-only: s_div_cst*yhat_nm_resid + tilt_cst; the 3 divisions sum to yhat_nm_resid.
+	yhat_gds_rep   // Goods division demand gap (fraction, SS=0), report-only: s_div_gds*yhat_nm_resid + tilt_gds; the 3 divisions sum to yhat_nm_resid.
+	yhat_svc_rep   // Services division demand gap (fraction, SS=0), report-only: s_div_svc*yhat_nm_resid + tilt_svc; the 3 divisions sum to yhat_nm_resid.
+	yhat_sat_sum_rep   // Division-satellite adding-up trap: yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_resid; identically zero, reporting-only.
+	ln_q_cst_rep   // Construction division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_cst_rep/(s_div_cst*w_qn_nm).
+	ln_q_gds_rep   // Goods division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_gds_rep/(s_div_gds*w_qn_nm).
+	ln_q_svc_rep   // Services division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_svc_rep/(s_div_svc*w_qn_nm).
+	pcost_nm_rel   // A1 external-input cost index relative to own VA price (percent, SS=0): 0.87 import + 0.13 mining minus pQ_level_nm_cyc; inert, theta_cost=0.
 	pcom_gap
 	pcom_bar
 	pcom_level
 	ib_m_hat
-	cf_ibm_gap
+	cf_ibm_gap   // Mining quasi-rent cash flow to reproducible capital; scaled by theta_ibm_cf in investment target ib_m_hat.
 	dln_ib_m
-	dln_k_m
+	dln_k_m   // De-drifted mining-capital growth: PIM on dln_ib_m; enters dln_y_star_m via time-to-build lags 4-16 and the ln_N_m accelerator.
 	dln_k_nm
-	dln_Q_m
-	ln_N_m
-	pi_Q_m
+	dln_Q_m   // Mining output growth (SS = g_qm); drives mining employment ln_N_m at n_q_m net of trend. The dln_x_res use is a reporting-only split.
+	ln_N_m   // Mining employment gap: n_q_m on trend-netted mining output growth plus a3_nem*(dln_ib_m - dln_k_m); feeds ln_n_level at share_n_m.
+	pi_Q_m   // Mining VA-deflator inflation (%/q, SS=0): AR(1) pass-through of dln_pcom plus the FX change, current and one lag; live via pQ_level to piQ.
 	// non-market public services (O+P+Q) VA level + Leontief employment leaf
-	dln_Q_nmk
+	dln_Q_nmk   // Non-market (public services O+P+Q) output growth, SS = g_y; drives the cyclical ln_N_nmk employment leaf at n_q_nmk.
 	ln_N_nmk
 	// AGRICULTURE (farm) quasi-industry
 	dln_y_star_ag
@@ -259,16 +259,16 @@ var
 	yhat_nonfarm
 	dln_prod_nf
 	// public capital -> public-services capacity
-	dln_k_g
+	dln_k_g   // De-drifted public-capital growth: PIM on (dln_ig - g_g); enters non-market (public-services) potential dln_y_star_nmk at kappa_qk_g.
 	// dwellings quasi-industry: Production-of-Rent capacity ratchet
 	dln_k_dw
 	hd_gap
 	dln_y_star_dw_rep
 	pi_Q_dw
 	ln_c_level
-	ln_ib_level
+	ln_ib_level   // Business-investment composite level: w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc, both de-drifted; feeds dln_ib and the ln_IB report.
 	ln_ih_level
-	ln_n_level
+	ln_n_level   // Employment composite (non-mining market clone, non-market, mining, farm; weights sum to 1); u_gap = -ln_n_level + phi_lfp*lfp_gap.
 	ln_lambdaN
 	ln_lambdaN_LR
 	dln_wdr
@@ -284,10 +284,10 @@ var
 	pac_expectation_pac_ib_m
 	pac_expectation_pac_n_nm
 	ph_gap
-	piQ
+	piQ   // GDP-deflator inflation (%/q, SS=pi_ss_au): pQ_level first difference plus a second-order Divisia share-reweighting term, zero at order=1.
 	piQ_dom
 	piQ_hat
-	pi_au
+	pi_au   // CPI inflation (%/q, SS=pi_ss_au): weighted food/energy/core plus a rent leg pibar_au+pi_Q_dw; a varobs; drives pi_au_gap and pibar_au.
 	pi_au_gap
 	pi_au_food
 	pi_au_energy
@@ -296,7 +296,7 @@ var
 	pi_au_nontrad
 	pi_au_trim
 	dln_pop_bar
-	nmk_trend
+	nmk_trend   // AR(1) care-economy non-market trend (rho_nt): raises potential dln_y_star_nmk and ln_nmk_resid, but is netted OUT of the ln_N_nmk leaf.
 	i_us
 	ibar_us
 	ustp_gap
@@ -318,8 +318,8 @@ var
 	MAPU_hat
 	pi_c
 	pi_g
-	pi_w_m
-	pi_w_nmk
+	pi_w_m   // Mining wage inflation satellite (%/q, SS=pi_ss_au), reporting-only: AR(1) on pi_w plus theta_wm*100*(dln_ib_m-dln_k_m) build-phase term.
+	pi_w_nmk   // Non-market (public) wage inflation (%/q, SS=pi_ss_au): AR(1) follower of pi_w; LIVE, drives pi_g via the Baumol leg and so p_Qg_level.
 	rev_res_gap
 	gov_debt_res
 	inc_out_gap
@@ -327,7 +327,7 @@ var
 	pi_ib
 	pi_ih
 	pi_m
-	pi_us
+	pi_us   // US inflation (%/q, SS=pi_ss_us): identity pi_us_gap + pibar_us; a varobs, and enters the s_gap real-long-rate differential.
 	pi_us_gap
 	pi_w
 	pi_w_gap
@@ -339,7 +339,7 @@ var
 	pv_r_lh_gap
 	pv_u_gap
 	pv_yh
-	rKB_hat
+	rKB_hat   // Business user-cost gap (fraction): AR(1) on uc_k_gap(-1)/100, the real-WACC gap; enters the ib_hat target with a minus at sigma_nm.
 	rw_gap
 	ln_rw_level
 	lev_nfc_gap
@@ -442,7 +442,6 @@ parameters
 	w_qn_dw
 	rho_ynm
 	alpha_nm
-	w_k_m
 	eta_xm
 	w_x_res
 	w_x_ag
@@ -564,20 +563,8 @@ parameters
 	b3_ih
 	b3_n
 	b3_x
-	b4_ib
-	b4_ih
 	b4_n
 	b5_n
-	b_covid_bounce_c
-	b_covid_bounce_ib
-	b_covid_bounce_ih
-	b_covid_bounce_n
-	b_covid_bounce_pQ
-	b_covid_crash_c
-	b_covid_crash_ib
-	b_covid_crash_ih
-	b_covid_crash_n
-	b_covid_crash_pQ
 	b_ECM_pc
 	b_ECM_pib
 	b_ECM_pih
@@ -640,7 +627,6 @@ parameters
 	delta_k
 	lambda_kacc
 	gamma_oil
-	gamma_reval
 	gamma_w
 	gamma_x
 	h_pac_c_constant
@@ -759,8 +745,6 @@ parameters
 	kappa_ph_hyst
 	kappa_pi_us
 	kappa_w
-	kappa_wacc
-	lambda_dom
 	lambda_i
 	lambda_pi_belief kappa_pi_belief alpha_pc_belief beta_pc_m_belief gamma_oil_belief   // frozen belief-Phillips vintage for b_pi_au_gap (gamma_oil_belief != live gamma_oil)
 	lambda_ibar
@@ -806,7 +790,6 @@ parameters
 	pi_ss_us
 	rho_BBB
 	rho_COE
-	rho_L
 	rho_LB_firms
 	rho_c_aux
 	rho_g
@@ -823,7 +806,6 @@ parameters
 	theta_wm
 	rho_n_aux
 	rho_pQ_aux
-	rho_pc
 	rho_pcom
 	b_us_pcom
 	b_cn_pcom
@@ -840,7 +822,6 @@ parameters
 	theta_nfa
 	nfa_gdp_ss
 	rho_stab_1
-	rho_stab_2
 	kappa_debt_fiscal
 	alpha_tauG_y           // automatic-stabiliser sensitivity of transfers to output gap (tau_G rule)
 	alpha_bG_y             // cyclical revenue sensitivity of budget balance to output gap (b_G equation)
@@ -851,7 +832,6 @@ parameters
 	beta1_tp
 	beta2_tp
 	rho_u_gap
-	rho_wacc
 	rho_yh_aux
 	s_BBB_ss
 	s_COE_ss
@@ -861,7 +841,6 @@ parameters
 	lambda_hyst
 	sigma_q
 	spread_lh
-	spread_ss
 	tau_F_ss
 	tau_G_ss
 	tau_N_ss
@@ -1012,7 +991,7 @@ h_pac_c_var_q_m_gap_lag_1 = 0.0031229051529268;
 h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0029459795389781;
 h_pac_c_var_yhat_dw_gap_lag_1 = 0.0047840450453701;
 h_pac_c_var_yhat_us_lag_1 = 0.0010504712655694;
-a_ib_CIT = -0.011;
+a_ib_CIT = -0.011;   // Set to -0.011 but referenced by no equation in au_pac.mod or aux_business_inv_nm.mod; Dynare lists it assigned-but-unused.
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 a_rKB_uc = 60.0;    // business user-cost-gap loading on rKB_hat (calibrated)
 b2_ih = 0;
@@ -1038,7 +1017,7 @@ h_pac_ih_var_q_m_gap_lag_1 = 0.0120232932931229;
 h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0124936755075747;
 h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0149346340699585;
 h_pac_ih_var_yhat_us_lag_1 = 0.0029153405071960;
-a_n_pop = 1;
+a_n_pop = 1;   // Loads the population-growth deviation dln_pop_bar(-1) into the non-mining employment target n_hat; LR effect is a_n_pop/(1-rho_n_aux).
 b2_n = -0.0048;   // Δn lag 2
 b3_n =  0.0201;   // Δn lag 3
 b4_n =  0;        // depth-3 PAC; b4 stays zero
@@ -1187,7 +1166,6 @@ lambda_pibar_us = 0.93;
 i_ss = 1.0491;
 pi_ss_au = 0.625;
 pi_ss_us = 0.5;
-lambda_dom = 0.399;
 omega_pQ = 0.46;
 // [D25 Stage 2 tombstone, 2026-07-25] alpha_k = 0.45 (gross aggregate BGP capital share, ABS 5204 T48) PRUNED:
 // dead in every live equation since the 2026-06-25 Harrod-neutral unification (g_prod = g_lambdaN) and the
@@ -1340,7 +1318,7 @@ lambda_rw_lvl = 0.055;
 // S4 (same audit): real-wage LEVEL dents labour DEMAND (the ECB-MC -0.015*G_C_CER analog in OLNN). Estimated
 // gate G3 PASS: dlnN on lshare(-1) = -0.062 (t=-3.03); in the AR-target-law convention the LR dent is
 // a_n_rw/(1-rho_n_aux), so a_n_rw = (1-rho_n_aux)*(-0.062) = -0.0159 (LR dent -0.062; ~ECB's static -0.015).
-a_n_rw = -0.0159;
+a_n_rw = -0.0159;   // Real-wage-level loading in the non-mining employment target n_hat; /100 bridges percent-class ln_rw_level to fraction; LR dent -0.062.
 rho_food  = 0.40;     // food CPI own-lag (inertia)
 prod_pub  = 0.0;      // public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load lagged yhat_au
@@ -1351,14 +1329,12 @@ alpha_tr_u   = 0.30;  // countercyclical transfers (u_gap up -> transfer income 
 alpha_tr_tau = -0.40; // higher PAYG tax lowers net transfer income
 alpha_s_rlong = 0.02; // real LONG-rate UIP leg on s_gap (small; lagged, gap-form, SS-neutral)
 rho_u_gap = 0.9123;  // belief-Okun persistence (ESAT-BVAR 2026-07-03 final)
-beta_w = 0.98;
+beta_w = 0.98;   // Quarterly PV decay 0.98 for pv_u_gap, the slack term in the wage Phillips curve; it shrinks u_gap, and kappa_w is scaled up to offset.
 omega_c = 0.369;
 kappa_inc = 1.0;     // unit MPC out of permanent income (FR-BDF target on the differenced pv_yh); reporting-trend only
-beta_c = 0.95;
+beta_c = 0.95;   // Quarterly PV decay 0.95 for pv_yh and pv_r_lh_gap; live in the forward branch, and used by build_pv_var.m to mint the VAR literals.
 alpha_c_r = 0;   // direct real-rate Euler channel OFF (ECB consumption has no direct real-rate term)
 omega_ib = 0.35;
-b4_ib = -0.03;
-kappa_wacc = 0.038;
 delta_k = 0.0134;
 // lambda_kacc: capital-stock ACCELERATOR (PEER-A Tobin's-Q style; ADOPTED 2026-06-25). Adds
 //   +lambda_kacc*((ln_N_eff+ln_lambdaN)-ln_K_nm)(-1) to the non-mining business-investment ECM = a
@@ -1371,21 +1347,17 @@ delta_k = 0.0134;
 //   insignificant; estimate_capital_accelerator{,_v2}.m) so a small value -> ~5yr capital half-life (was ~7).
 lambda_kacc = 0.05;
 omega_ih = 0.3;
-b4_ih = 0;
 // Tobin-Q house-price channel b_ph_ih*ph_gap(-1): house prices drive residential construction.
 // Monetary impulse transmits THROUGH house prices (no separate direct user-cost term, would double-count).
 b_ph_ih = 0.0778;  // Tobin-Q (price-to-cost) elasticity of housing investment
 c_eg    = 0.5481;  // adaptive expected-capital-gains loading on dln_ph(-1)
-kappa_mort = 0.048;
-rho_L = 0.9;
-kappa_10 = 0.97;
+kappa_mort = 0.048;   // Nominal mortgage-rate-gap loading (+0.048, entered with a minus) in dln_ih_star_bar; multiplied by lambda_hyst=0, so currently inert.
+kappa_10 = 0.97;   // Quarterly PV decay 0.97 on the policy rate in pv_i, which sets the long rate i_10y = pv_i + tp + cp_gap; also mints the VAR literal.
 tp_ss = 0.3;       // term premium SS
 rho_tp = 0.8807;   // term-premium AR(1) persistence
 beta1_tp = 1.0;    // domestic cyclical TP loading on yhat_au(-1) (fraction units; stabilising)
 beta2_tp = 0.30;   // US->AU term-premium pass-through
 rho_ustp = 0.90;   // US 10Y term-premium gap AR(1)
-rho_wacc = 0.9;
-spread_ss = 0.5;
 w_COE = 0.5;
 w_LB_firms = 0.3;
 w_BBB = 0.2;
@@ -1568,7 +1540,6 @@ theta_dem = 0.05;
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
 gamma_x =  0.4;     // export RER elasticity, calibrated (AU can't identify it)
-rho_pc = 0.67;
 omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 5209 I-O, direct+indirect)
 // domestic core-CPI price = consumption-weighted blend of non-mining-MARKET VA inflation (pQ_level_nm diff) and
 // non-market-PUBLIC price inflation (pi_g). Weights from ABS 5209 I-O core-HFCE composition; sum to 1, SS-exact.
@@ -1718,7 +1689,6 @@ w_ttb15     = 0.024836;
 w_ttb16     = 0.020270;
 // Non-mining CES + capital/export/import shares:
 alpha_nm    = 0.35;     // non-mining-market CES capital share
-w_k_m       = 0.247;    // mining share of MARKET capital (stock)
 eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity (reporting-only)
 w_x_res     = 0.513;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
@@ -1889,7 +1859,7 @@ kappa_ih_inc = 0.03;
 // Housing forward dwelling-stock anticipation: desired stock trends with population => dln_I_H ~ dln_pop.
 // dln_pop_bar is exogenous, so this is monetary-IRF-neutral; activates housing's forward response only to demographics.
 kappa_ih_pop = 1.0;     // unit pass-through of population-driven desired-stock growth to housing investment
-kappa_ib_y = 0.06;
+kappa_ib_y = 0.06;   // Output-gap loading in desired business-investment trend growth dln_ib_star_bar; multiplied by lambda_hyst=0, so currently inert.
 w_F_ss = -2.8;
 w_G_ss = -1.6;
 w_N_ss = 0.08;
@@ -1897,7 +1867,6 @@ tau_F_ss = 0.026;
 tau_G_ss = 0.16;
 tau_N_ss = 0.00026;
 rho_stab_1 = 0.1;
-rho_stab_2 = 0.25;
 kappa_debt_fiscal = 0.05;   // debt-stabilising transfer-rule speed (tau_G error-corrects to debt target w_G_ss). RENAMED 2026-06-28 from kappa_debt to break a name collision with the housing net-equity weight (was silently overridden to 0.3 by the later au_pac.mod assignment; fiscal block is report-only).
 alpha_tauG_y      = 0.05;   // automatic-stabiliser slope: transfers fall 0.05pp per 1pp output-gap rise (fraction class). Promotes the literal -0.05 in the tau_G rule (A6-fiscal-literal-naming 2026-07-23).
 alpha_bG_y        = 0.30;   // cyclical revenue sensitivity: budget balance improves 0.30pp per 1pp output gap (fraction class). Promotes the literal +0.30 in the b_G equation (A6-fiscal-literal-naming 2026-07-23).
@@ -1906,18 +1875,7 @@ rho_i_asset = 0.983;
 i_F_prem = -0.0037;
 i_H_prem = -0.0007;
 i_N_prem = -0.001;
-gamma_reval = -0.018;
 beta_pac = 0.98;
-b_covid_crash_pQ = 0;
-b_covid_crash_c = 0;
-b_covid_crash_ib = 0;
-b_covid_crash_ih = 0;
-b_covid_crash_n = 0;
-b_covid_bounce_pQ = 0;
-b_covid_bounce_c = 0;
-b_covid_bounce_ib = 0;
-b_covid_bounce_ih = 0;
-b_covid_bounce_n = 0;
 
 
 varexo
@@ -1980,10 +1938,10 @@ varexo
 	eps_var_c
 	eps_var_ib
 	eps_var_ih
-	eps_var_n
-	eps_var_pQ
-	eps_var_rKB
-	eps_var_yh
+	eps_var_n   // Residual shock to n_hat, the AR(1) ECM target for cyclical non-mining employment; FRACTION class; loads output, population, real-wage lags
+	eps_var_pQ   // Residual shock to piQ_hat, the AR(1) ECM target for the non-mining VA-price LEVEL, not inflation; PERCENT class; wage-gap leg dominates
+	eps_var_rKB   // Residual shock to rKB_hat, the AR(1) user-cost-of-capital ECM-target auxiliary; FRACTION class via the /100 conversion of percent uc_k_gap
+	eps_var_yh   // Residual shock to yh_ratio_hat, the AR(1) household disposable-income-to-output ratio gap feeding c_hat; FRACTION class
 	eps_w
 	eps_ustar
 	eps_lfp
@@ -2018,7 +1976,7 @@ varexo
 	// MEASUREMENT-EQUATION residual on the report-only measured-unemployment mapping (2026-07-28).
 	// Declared LAST so every pre-existing exo index is unchanged in every BEVERIDGE build.
 	// PERCENT/pp class: it enters u_meas_rep AFTER the 100* bridge (see the u_meas_rep equation).
-	eps_u_meas
+	eps_u_meas   // Shock absorbing residual misfit in measured-unemployment reporting; PERCENT/pp class; not survey measurement error
 ;
 
 // === INSULATED BELIEF VAR (REGIME=0 only) ====================
@@ -2607,7 +2565,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (the theta_g_nmk*g_y trend formerly from ln_G is recovered by the larger drag on ln_pot_trend) AND preserves
 	// lambdaN-neutrality (~1:1; capacity tracks the economy via the drag + public capital). SS growth = g_y unchanged.
 	dln_y_star_nmk = g_y + kappa_qk_g * dln_k_g(-1) + (1 - kappa_qk_g) * (dln_y_star(-1) - g_y) + nmk_trend + eps_y_nmk;
-	// public-capital PIM + reporting leaf. Driver = govt-investment flow (dln_ig); ln_K_g feeds nothing live.
+	// public-capital PIM + reporting leaf. Driver = govt-investment flow (dln_ig).
+	// CORRECTED 2026-07-28: this comment previously read "ln_K_g feeds nothing live". That is false --
+	// ln_QN_nmk reads kappa_qk_g*ln_K_g(-1) (see that equation), and ln_QN_nmk's employment leaf
+	// ln_N_nmk feeds ln_n_level at share_n_nmk, which is explicitly NOT IRF-neutral. ln_K_g IS live.
 	[blockname='',name='dln_k_g']
 	dln_k_g = (1 - delta_k_g - g_y/100) * dln_k_g(-1) + (delta_k_g + g_y/100) * (dln_ig - g_g);
 	[blockname='',name='ln_K_g']

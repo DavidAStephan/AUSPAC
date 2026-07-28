@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 5e2a0fae70..., HEAD cf435f0bd4, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-07-27T16:57:10)
+% Source: dynare/aux/model_object.json (mod_sha1 2cb56c1c42..., HEAD 571355810c, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-07-28T11:50:07)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -28,7 +28,7 @@ $b^{\hat{y}^{nmk},gap}$ & \texttt{b\_yhat\_nmk\_gap} & Belief-VAR: non-market ou
 $b^{\hat{y}^{US}}$ & \texttt{b\_yhat\_us} & Belief-VAR: US output gap state & gap \\
 $\hat{c}$ & \texttt{c\_hat} & Consumption PAC short-run deviation & gap \\
 $ca^{gap}$ & \texttt{ca\_gap} & Current account gap & fraction \\
-\texttt{cf\_ibm\_gap} & \texttt{cf\_ibm\_gap} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{cf\_ibm\_gap} & \texttt{cf\_ibm\_gap} & Mining quasi-rent cash flow to reproducible capital; scaled by theta\_ibm\_cf in investment target ib\_m\_hat.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $cn^{gap}$ & \texttt{cn\_gap} & China industrial production gap & pp \\
 $cp^{gap}$ & \texttt{cp\_gap} & Sovereign risk premium gap & pp/quarter \\
 $d2y^{gap}$ & \texttt{d2y\_gap} & Mortgage debt-to-income gap (leverage) & pp \\
@@ -36,34 +36,34 @@ $\Delta e$ & \texttt{de\_level} & Nominal exchange rate change (PPP + RER) & log
 $dep\_inc^{gap}$ & \texttt{dep\_inc\_gap} & Household deposit interest-income gap & pp \\
 $\Delta \ln(G)$ & \texttt{dln\_G\_rep} & Government spending reporting aggregate & log-diff \\
 $\Delta \ln(Q_{ag})$ & \texttt{dln\_Q\_ag} & Agriculture VA growth & log-diff \\
-\texttt{dln\_Q\_m} & \texttt{dln\_Q\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_Q\_m} & \texttt{dln\_Q\_m} & Mining output growth (SS = g\_qm); drives mining employment ln\_N\_m at n\_q\_m net of trend. The dln\_x\_res use is a reporting-only split.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(\hat{Q}^{nm,dem})$ & \texttt{dln\_Q\_nm\_dem} & Non-mining demand-side VA growth & log-diff \\
-\texttt{dln\_Q\_nmk} & \texttt{dln\_Q\_nmk} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_Q\_nmk} & \texttt{dln\_Q\_nmk} & Non-market (public services O+P+Q) output growth, SS = g\_y; drives the cyclical ln\_N\_nmk employment leaf at n\_q\_nmk.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(\hat{Q}^{nmk,dem})$ & \texttt{dln\_Q\_nmk\_dem} & Non-market demand-side VA growth & log-diff \\
-\texttt{dln\_c} & \texttt{dln\_c} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_c} & \texttt{dln\_c} & Consumption growth: de-drifted Delta ln\_c\_level plus the \%/q drift g\_y; live uses take (dln\_c - g\_c) into yhat\_dom, import IAD, ln\_Q\_E.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(c^*)$ & \texttt{dln\_c\_star\_bar} & Consumption ECM target growth & log-diff \\
 $\Delta \ln(emp\_rate)$ & \texttt{dln\_emprate} & Employment rate growth & log-diff \\
 $\Delta \ln(G)$ & \texttt{dln\_g} & Government consumption growth & log-diff \\
 $\Delta \ln(\bar{h})$ & \texttt{dln\_h\_star} & Hours-per-worker trend growth & log-diff \\
-\texttt{dln\_ib} & \texttt{dln\_ib} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_ib} & \texttt{dln\_ib} & Business-investment growth: Delta ln\_ib\_level plus g\_ib drift; feeds the dln\_k PIM, yhat\_dom and import IAD as (dln\_ib - g\_ib).\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(ib)_1$ & \texttt{dln\_ib\_1} & Business investment first lag state & log-diff \\
 $\Delta \ln(ib_m)$ & \texttt{dln\_ib\_m} & Mining investment growth & log-diff \\
 $\Delta \ln(ib^*)$ & \texttt{dln\_ib\_star\_bar} & Business investment ECM target growth & log-diff \\
 $\Delta \ln(G^i)$ & \texttt{dln\_ig} & Government investment growth & log-diff \\
-\texttt{dln\_ih} & \texttt{dln\_ih} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_ih} & \texttt{dln\_ih} & Dwelling-investment growth: Delta ln\_ih\_level plus g\_ih drift; drives the dln\_k\_dw PIM, yhat\_dom and IAD as (dln\_ih - g\_ih).\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(ih)_1$ & \texttt{dln\_ih\_1} & Housing investment first lag state & log-diff \\
 $\Delta \ln(ih^*)$ & \texttt{dln\_ih\_star\_bar} & Housing investment ECM target growth & log-diff \\
-\texttt{dln\_k} & \texttt{dln\_k} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_k} & \texttt{dln\_k} & De-drifted aggregate business-capital growth: PIM on (dln\_ib - g\_ib) with delta\_k/g\_y weights; strips to dln\_k\_nm for non-mining potential.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(K_{dw})$ & \texttt{dln\_k\_dw} & Dwellings capital growth & log-diff \\
-\texttt{dln\_k\_g} & \texttt{dln\_k\_g} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{dln\_k\_m} & \texttt{dln\_k\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_k\_g} & \texttt{dln\_k\_g} & De-drifted public-capital growth: PIM on (dln\_ig - g\_g); enters non-market (public-services) potential dln\_y\_star\_nmk at kappa\_qk\_g.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{dln\_k\_m} & \texttt{dln\_k\_m} & De-drifted mining-capital growth: PIM on dln\_ib\_m; enters dln\_y\_star\_m via time-to-build lags 4-16 and the ln\_N\_m accelerator.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(K_{nm})$ & \texttt{dln\_k\_nm} & Non-mining capital stock growth & log-diff \\
 $\Delta \ln(\lambda_N)$ & \texttt{dln\_lambdaN} & Labour-augmenting productivity growth & log-diff \\
 $\Delta \ln(lfp^*)$ & \texttt{dln\_lfp\_star} & Labour force participation trend growth & log-diff \\
 $\Delta \ln(m)$ & \texttt{dln\_m} & Total import volume growth & log-diff \\
 $\Delta \ln(m_e)$ & \texttt{dln\_m\_e} & Energy import volume growth & log-diff \\
 $\Delta \ln(m_{ne})$ & \texttt{dln\_m\_ne} & Non-energy import volume growth & log-diff \\
-\texttt{dln\_n} & \texttt{dln\_n} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{dln\_n} & \texttt{dln\_n} & Aggregate employment growth = Delta ln\_n\_level + g\_pop (SS = g\_pop); reporting-only: feeds only the terminal dln\_n\_1..3 lag chain.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(n)_1$ & \texttt{dln\_n\_1} & Employment first lag state & log-diff \\
 $\Delta \ln(n)_2$ & \texttt{dln\_n\_2} & Employment second lag state & log-diff \\
 $\Delta \ln(n)_3$ & \texttt{dln\_n\_3} & Employment third lag state & log-diff \\
@@ -105,7 +105,7 @@ $i_G$ & \texttt{i\_G} & Government discount rate & pp/quarter \\
 $i_H$ & \texttt{i\_H} & Household discount rate & pp/quarter \\
 \texttt{i\_LB\_firms} & \texttt{i\_LB\_firms} & Large-business lending rate & percent/quarter \\
 $i_N$ & \texttt{i\_N} & Non-financial private sector discount rate & pp/quarter \\
-\texttt{i\_au} & \texttt{i\_au} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{i\_au} & \texttt{i\_au} & Nominal cash rate (\%/q): Taylor-rule gap i\_gap plus the time-varying neutral anchor ibar (AR to i\_ss); varobs; feeds pv\_i and lending rates.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $i_{dep}$ & \texttt{i\_dep} & Household deposit/savings rate & pp/quarter \\
 $i^{gap}$ & \texttt{i\_gap} & Policy rate gap (deviation from neutral) & pp/quarter \\
 $i_{lh}$ & \texttt{i\_lh} & Mortgage rate (variable + fixed blend) & pp/quarter \\
@@ -124,28 +124,28 @@ $lev^{nfc,gap}$ & \texttt{lev\_nfc\_gap} & NFC leverage gap & pp \\
 $lfp^{gap}$ & \texttt{lfp\_gap} & Cyclical participation gap & fraction \\
 $lfp^{*,gap}$ & \texttt{lfp\_star\_gap} & Structural participation trend gap & fraction \\
 $\ln C$ & \texttt{ln\_C} & Consumption log-level & log \\
-\texttt{ln\_CN} & \texttt{ln\_CN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_CN} & \texttt{ln\_CN} & nominal consumption\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln C^*$ & \texttt{ln\_C\_star} & Consumption trend log-level & log \\
 \texttt{ln\_G} & \texttt{ln\_G} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_GN} & \texttt{ln\_GN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_GN} & \texttt{ln\_GN} & nominal government\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln IB$ & \texttt{ln\_IB} & Business investment log-level & log \\
-\texttt{ln\_IBN} & \texttt{ln\_IBN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_IBN} & \texttt{ln\_IBN} & nominal business investment\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln IB^*$ & \texttt{ln\_IB\_star} & Business investment trend log-level & log \\
 $\ln G^i$ & \texttt{ln\_IG} & Government investment log-level & log \\
 $\ln IH$ & \texttt{ln\_IH} & Housing investment log-level & log \\
-\texttt{ln\_IHN} & \texttt{ln\_IHN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_IHN} & \texttt{ln\_IHN} & nominal housing investment\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln IH^*$ & \texttt{ln\_IH\_star} & Housing investment trend log-level & log \\
 $\ln K$ & \texttt{ln\_K} & Aggregate capital log-level & log \\
 $\ln K_{dw}$ & \texttt{ln\_K\_dw} & Dwellings capital log-level & log \\
-\texttt{ln\_K\_g} & \texttt{ln\_K\_g} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_K\_m} & \texttt{ln\_K\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_K\_g} & \texttt{ln\_K\_g} & trending I(1) at g\_y; reporting-only (+g\_y offset)\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{ln\_K\_m} & \texttt{ln\_K\_m} & trending I(1) at g\_y; reporting-only (+g\_y offset)\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln K_{nm}$ & \texttt{ln\_K\_nm} & Non-mining capital log-level & log \\
 $L^{eff,cyc}$ & \texttt{ln\_Leff\_cyc} & De-drifted effective labour deviation (ib FOC anchor) & log \\
-\texttt{ln\_MN} & \texttt{ln\_MN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_MN} & \texttt{ln\_MN} & nominal imports = real imports x import deflator\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln N$ & \texttt{ln\_N} & Aggregate employment log-level & log \\
 $\ln N_{ag}$ & \texttt{ln\_N\_ag} & Agriculture employment log-level & log \\
 \texttt{ln\_N\_eff} & \texttt{ln\_N\_eff} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_N\_m} & \texttt{ln\_N\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_N\_m} & \texttt{ln\_N\_m} & Mining employment gap: n\_q\_m on trend-netted mining output growth plus a3\_nem*(dln\_ib\_m - dln\_k\_m); feeds ln\_n\_level at share\_n\_m.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln N_{nmk}$ & \texttt{ln\_N\_nmk} & Non-market employment log-level & log \\
 $\ln N_{nonfarm}$ & \texttt{ln\_N\_nonfarm} & Non-farm employment log-level & log \\
 $\ln N^*$ & \texttt{ln\_N\_star} & Employment trend log-level & log \\
@@ -156,7 +156,7 @@ $\ln Q$ & \texttt{ln\_Q} & GDP log-level & log \\
 $\ln Q^N_{ag}$ & \texttt{ln\_QN\_ag} & Agriculture potential output (log-level) & log \\
 $\ln Q^N_{cyc}$ & \texttt{ln\_QN\_cyc} & De-drifted aggregate potential & log \\
 $\ln Q^N_{dw}$ & \texttt{ln\_QN\_dw} & Dwellings potential output (log-level) & log \\
-\texttt{ln\_QN\_g} & \texttt{ln\_QN\_g} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_QN\_g} & \texttt{ln\_QN\_g} & Cumulated tax-financed government output contribution (own-production G plus govt investment); netted out of the c\_hat income base.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln Q^N_{g,tgt}$ & \texttt{ln\_QN\_g\_target} & Government spending potential target & log \\
 $\ln Q^N_m$ & \texttt{ln\_QN\_m} & Mining potential output (log-level) & log \\
 $\ln Q^N_{m,cyc}$ & \texttt{ln\_QN\_m\_cyc} & De-drifted mining potential & log \\
@@ -173,12 +173,12 @@ $\ln Q^{nm,dem}$ & \texttt{ln\_Q\_nm\_dem} & Non-mining demand VA level & log \\
 \texttt{ln\_Q\_nmk} & \texttt{ln\_Q\_nmk} & \textsc{[undescribed]} & \textsc{[units?]} \\
 $\ln Q^{nmk,dem}$ & \texttt{ln\_Q\_nmk\_dem} & Non-market demand VA level & log \\
 $\ln Q_{nonfarm}$ & \texttt{ln\_Q\_nonfarm} & Non-farm GDP log-level & log \\
-\texttt{ln\_XN} & \texttt{ln\_XN} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_XN} & \texttt{ln\_XN} & nominal exports = real exports x export deflator\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln Y_{EN}$ & \texttt{ln\_YEN} & Nominal GDP log-level & log \\
 $\ln c$ & \texttt{ln\_c\_level} & Consumption log-level (PAC accumulator) & log \\
 $\ln d^{iad}_e$ & \texttt{ln\_d\_iad\_e} & Energy import demand index & log \\
 $\ln d^{iad}_{ne}$ & \texttt{ln\_d\_iad\_ne} & Non-energy import demand index & log \\
-\texttt{ln\_ib\_level} & \texttt{ln\_ib\_level} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_ib\_level} & \texttt{ln\_ib\_level} & Business-investment composite level: w\_ib\_nm*ln\_ib\_level\_nm + w\_ib\_m*ln\_ib\_m\_cyc, both de-drifted; feeds dln\_ib and the ln\_IB report.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln ib_{nm}$ & \texttt{ln\_ib\_level\_nm} & Non-mining business investment log-level (PAC accumulator) & log \\
 \texttt{ln\_ib\_m\_cyc} & \texttt{ln\_ib\_m\_cyc} & de-drifted (SS=0) companion of trending mining investment ln\_ib\_m\_level (routes its EC)\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{ln\_ib\_m\_level} & \texttt{ln\_ib\_m\_level} & \textsc{[undescribed]} & \textsc{[units?]} \\
@@ -190,14 +190,14 @@ $\ln m_e$ & \texttt{ln\_m\_e\_level} & Energy import log-level & log \\
 $\ln m$ & \texttt{ln\_m\_level} & Total import log-level & log \\
 $\ln m_{ne}^{eq}$ & \texttt{ln\_m\_ne\_eq} & Non-energy import equilibrium & log \\
 $\ln m_{ne}$ & \texttt{ln\_m\_ne\_level} & Non-energy import log-level & log \\
-\texttt{ln\_n\_level} & \texttt{ln\_n\_level} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_n\_level} & \texttt{ln\_n\_level} & Employment composite (non-mining market clone, non-market, mining, farm; weights sum to 1); u\_gap = -ln\_n\_level + phi\_lfp*lfp\_gap.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln n_{nm}$ & \texttt{ln\_n\_level\_nm} & Non-mining employment log-level (PAC accumulator) & log \\
 \texttt{ln\_nmk\_resid} & \texttt{ln\_nmk\_resid} & non-market trend/shock residual level (ln\_pot\_trend, the shared g\_y potential-trend intercept, is declared with LT\_Y below)\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{ln\_pot\_trend} & \texttt{ln\_pot\_trend} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_q\_cst\_rep} & \texttt{ln\_q\_cst\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_q\_gds\_rep} & \texttt{ln\_q\_gds\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_q\_cst\_rep} & \texttt{ln\_q\_cst\_rep} & Construction division VA level (log-dev, SS=0), report-only: shared market potential ln\_QN\_nm\_cyc + yhat\_cst\_rep/(s\_div\_cst*w\_qn\_nm).\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{ln\_q\_gds\_rep} & \texttt{ln\_q\_gds\_rep} & Goods division VA level (log-dev, SS=0), report-only: shared market potential ln\_QN\_nm\_cyc + yhat\_gds\_rep/(s\_div\_gds*w\_qn\_nm).\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{ln\_q\_nm\_real} & \texttt{ln\_q\_nm\_real} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{ln\_q\_svc\_rep} & \texttt{ln\_q\_svc\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_q\_svc\_rep} & \texttt{ln\_q\_svc\_rep} & Services division VA level (log-dev, SS=0), report-only: shared market potential ln\_QN\_nm\_cyc + yhat\_svc\_rep/(s\_div\_svc*w\_qn\_nm).\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln r_w$ & \texttt{ln\_rw\_level} & Real wage log-level & log \\
 $\ln wdr$ & \texttt{ln\_wdr} & World demand log-level & log \\
 \texttt{ln\_wdr\_dd} & \texttt{ln\_wdr\_dd} & de-drifted world-demand. CES input levels ln\_K\_nm/ln\_N\_eff (trend g\_y) are declared once with the LT\_Y deflator below.\,\textsuperscript{\dag} & \textsc{[units?]} \\
@@ -209,7 +209,7 @@ $\hat{n}$ & \texttt{n\_hat} & Non-mining employment PAC short-run deviation & fr
 $\overline{NAIRU}$ & \texttt{nairu\_rep} & NAIRU reporting level & pp \\
 $\bar{nfa}$ & \texttt{nfa\_bar} & NFA trend & ratio \\
 $nfa_{gdp}$ & \texttt{nfa\_gdp} & Net foreign assets (\% GDP) & ratio \\
-\texttt{nmk\_trend} & \texttt{nmk\_trend} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{nmk\_trend} & \texttt{nmk\_trend} & AR(1) care-economy non-market trend (rho\_nt): raises potential dln\_y\_star\_nmk and ln\_nmk\_resid, but is netted OUT of the ln\_N\_nmk leaf.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{pQ\_level} & \texttt{pQ\_level} & \textsc{[undescribed]} & \textsc{[units?]} \\
 $\pi^Q_{nm}$ & \texttt{pQ\_level\_nm} & Non-mining VA-price log-level & log \\
 $\pi^{Q,nm,cyc}$ & \texttt{pQ\_level\_nm\_cyc} & De-drifted non-mining VA price (PAC ECM anchor) & log \\
@@ -244,16 +244,16 @@ $p_{cm}^{f}$ & \texttt{pcm\_f\_level} & Foreign commodity price (USD) log-level 
 $\bar{pcom}$ & \texttt{pcom\_bar} & Permanent commodity price trend & log \\
 $pcom^{gap}$ & \texttt{pcom\_gap} & Commodity price gap (transitory) & pp \\
 $pcom$ & \texttt{pcom\_level} & Commodity price log-level & log \\
-\texttt{pcost\_nm\_rel} & \texttt{pcost\_nm\_rel} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{pcost\_nm\_rel} & \texttt{pcost\_nm\_rel} & A1 external-input cost index relative to own VA price (percent, SS=0): 0.87 import + 0.13 mining minus pQ\_level\_nm\_cyc; inert, theta\_cost=0.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $ph^{eq}$ & \texttt{ph\_eq} & House-price fundamentals target & fraction \\
 $ph^{gap}$ & \texttt{ph\_gap} & House-price log-level gap (RW accumulator) & fraction \\
-\texttt{piQ} & \texttt{piQ} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{piQ} & \texttt{piQ} & GDP-deflator inflation (\%/q, SS=pi\_ss\_au): pQ\_level first difference plus a second-order Divisia share-reweighting term, zero at order=1.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\pi^{Q,dom}$ & \texttt{piQ\_dom} & Domestic VA-price inflation composite (ex-mining) & pp/quarter \\
 $\hat{\pi}^{Q,nm}$ & \texttt{piQ\_hat} & Non-mining VA-price PAC short-run deviation & pp/quarter \\
 $\pi^{Q,phil,rep}$ & \texttt{piQ\_phil\_rep} & GDP-deflator activity Phillips (report-only) & pp/quarter \\
 $\pi^{Q,dw}$ & \texttt{pi\_Q\_dw} & Dwellings VA-price (rental) inflation & pp/quarter \\
-\texttt{pi\_Q\_m} & \texttt{pi\_Q\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{pi\_au} & \texttt{pi\_au} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{pi\_Q\_m} & \texttt{pi\_Q\_m} & Mining VA-deflator inflation (\%/q, SS=0): AR(1) pass-through of dln\_pcom plus the FX change, current and one lag; live via pQ\_level to piQ.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{pi\_au} & \texttt{pi\_au} & CPI inflation (\%/q, SS=pi\_ss\_au): weighted food/energy/core plus a rent leg pibar\_au+pi\_Q\_dw; a varobs; drives pi\_au\_gap and pibar\_au.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\pi^{AU,core}$ & \texttt{pi\_au\_core} & CPI core (trimmed mean proxy) & pp/quarter \\
 $\pi^{AU,energy}$ & \texttt{pi\_au\_energy} & CPI energy component & pp/quarter \\
 $\pi^{AU,food}$ & \texttt{pi\_au\_food} & CPI food component & pp/quarter \\
@@ -268,12 +268,12 @@ $\pi^{ih}$ & \texttt{pi\_ih} & Housing investment deflator & pp/quarter \\
 $\pi^m$ & \texttt{pi\_m} & Total import price inflation & pp/quarter \\
 $\pi^{m,e}$ & \texttt{pi\_m\_e} & Energy import price inflation & pp/quarter \\
 $\pi^{m,ne}$ & \texttt{pi\_m\_ne} & Non-energy import price inflation & pp/quarter \\
-\texttt{pi\_us} & \texttt{pi\_us} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{pi\_us} & \texttt{pi\_us} & US inflation (\%/q, SS=pi\_ss\_us): identity pi\_us\_gap + pibar\_us; a varobs, and enters the s\_gap real-long-rate differential.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\pi^{US,gap}$ & \texttt{pi\_us\_gap} & US inflation gap & pp/quarter \\
 $\pi_w$ & \texttt{pi\_w} & Wage inflation (AENA per employee) & pp/quarter \\
 $\pi^{w,gap}$ & \texttt{pi\_w\_gap} & Wage inflation gap (above target) & pp/quarter \\
-\texttt{pi\_w\_m} & \texttt{pi\_w\_m} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{pi\_w\_nmk} & \texttt{pi\_w\_nmk} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{pi\_w\_m} & \texttt{pi\_w\_m} & Mining wage inflation satellite (\%/q, SS=pi\_ss\_au), reporting-only: AR(1) on pi\_w plus theta\_wm*100*(dln\_ib\_m-dln\_k\_m) build-phase term.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{pi\_w\_nmk} & \texttt{pi\_w\_nmk} & Non-market (public) wage inflation (\%/q, SS=pi\_ss\_au): AR(1) follower of pi\_w; LIVE, drives pi\_g via the Baumol leg and so p\_Qg\_level.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\pi^x$ & \texttt{pi\_x} & Export price inflation & pp/quarter \\
 $\bar{\pi}^{AU}$ & \texttt{pibar\_au} & AU inflation target (slow-moving) & pp/quarter \\
 $\bar{\pi}^{US}$ & \texttt{pibar\_us} & US inflation target (slow-moving) & pp/quarter \\
@@ -286,7 +286,7 @@ $PV(\hat{yh})$ & \texttt{pv\_yh} & Permanent household income present-value auxi
 $q^{gap}$ & \texttt{q\_gap} & Vacancy-filling-rate gap [BEVERIDGE$=2$] & gap \\
 $q_m^{gap}$ & \texttt{q\_m\_gap} & Mining utilisation gap & fraction \\
 $qn_m^{abs}$ & \texttt{qn\_m\_abs} & Mining absorption into demand identity & composite \\
-\texttt{rKB\_hat} & \texttt{rKB\_hat} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{rKB\_hat} & \texttt{rKB\_hat} & Business user-cost gap (fraction): AR(1) on uc\_k\_gap(-1)/100, the real-WACC gap; enters the ib\_hat target with a minus at sigma\_nm.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $rev\_res^{gap}$ & \texttt{rev\_res\_gap} & Resource revenue gap (commodity windfall) & pp \\
 $rw^{gap}$ & \texttt{rw\_gap} & Real wage gap & fraction \\
 $s_{BBB}$ & \texttt{s\_BBB} & BBB corporate bond spread & pp/quarter \\
@@ -321,9 +321,9 @@ $\tau^{stamp,gap}$ & \texttt{tau\_stamp\_gap} & Stamp-duty rate gap & fraction \
 $tb^{gap}$ & \texttt{tb\_gap} & Trade balance gap & fraction \\
 $tbn_{gdp}$ & \texttt{tbn\_gdp} & Trade balance (\% nominal GDP) & ratio \\
 $\theta^{gap}$ & \texttt{theta\_gap} & Labour-market tightness gap [BEVERIDGE$\geq 1$] & gap \\
-\texttt{tilt\_cst} & \texttt{tilt\_cst} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{tilt\_gds} & \texttt{tilt\_gds} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{tilt\_svc} & \texttt{tilt\_svc} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{tilt\_cst} & \texttt{tilt\_cst} & Construction composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_cst-weighted demand legs less s\_div\_cst x market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{tilt\_gds} & \texttt{tilt\_gds} & Goods composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_gds-weighted demand legs less s\_div\_gds x the market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{tilt\_svc} & \texttt{tilt\_svc} & Services composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_svc-weighted demand legs less s\_div\_svc x the market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $to^{gap}$ & \texttt{to\_gap} & Housing turnover gap (C1 architecture) & pp \\
 $tp$ & \texttt{tp} & AU 10Y term premium & pp/quarter \\
 $tr_H^{real,gap}$ & \texttt{tr\_H\_real\_gap} & Countercyclical transfer income gap & fraction \\
@@ -355,18 +355,18 @@ $\hat{yh}_{ratio}$ & \texttt{yh\_ratio\_hat} & Household income-output ratio gap
 $\hat{y}_E$ & \texttt{yhat\_E} & Expenditure-side output gap & fraction \\
 $\hat{y}^{ag}$ & \texttt{yhat\_ag\_gap} & Agriculture utilisation gap & fraction \\
 $\hat{y}$ & \texttt{yhat\_au} & Aggregate output gap & fraction \\
-\texttt{yhat\_cst\_rep} & \texttt{yhat\_cst\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{yhat\_cst\_rep} & \texttt{yhat\_cst\_rep} & Construction division demand gap (fraction, SS=0), report-only: s\_div\_cst*yhat\_nm\_resid + tilt\_cst; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}^{div}$ & \texttt{yhat\_div} & Divergence output gap & fraction \\
 $\hat{y}^{dom}$ & \texttt{yhat\_dom} & Domestic demand gap & fraction \\
 $\hat{y}^{dw}$ & \texttt{yhat\_dw\_gap} & Dwellings utilisation gap & fraction \\
-\texttt{yhat\_gds\_rep} & \texttt{yhat\_gds\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{yhat\_gds\_rep} & \texttt{yhat\_gds\_rep} & Goods division demand gap (fraction, SS=0), report-only: s\_div\_gds*yhat\_nm\_resid + tilt\_gds; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}_{nm}$ & \texttt{yhat\_nm} & Non-mining market output gap & fraction \\
 $\hat{y}^{nm,resid}$ & \texttt{yhat\_nm\_resid} & Non-mining residual output gap & fraction \\
 $\hat{y}^{nmk}$ & \texttt{yhat\_nmk\_gap} & Non-market output gap & fraction \\
 $\hat{y}^{nmk,resid}$ & \texttt{yhat\_nmk\_resid} & Non-market residual output gap & fraction \\
 $\hat{y}^{nonfarm}$ & \texttt{yhat\_nonfarm} & Non-farm output gap & fraction \\
-\texttt{yhat\_sat\_sum\_rep} & \texttt{yhat\_sat\_sum\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{yhat\_svc\_rep} & \texttt{yhat\_svc\_rep} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{yhat\_sat\_sum\_rep} & \texttt{yhat\_sat\_sum\_rep} & Division-satellite adding-up trap: yhat\_cst\_rep + yhat\_gds\_rep + yhat\_svc\_rep - yhat\_nm\_resid; identically zero, reporting-only.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{yhat\_svc\_rep} & \texttt{yhat\_svc\_rep} & Services division demand gap (fraction, SS=0), report-only: s\_div\_svc*yhat\_nm\_resid + tilt\_svc; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 
 \midrule[0.4pt]
@@ -387,7 +387,7 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_DIFF\_LAG\_853} & \texttt{AUX\_DIFF\_LAG\_853} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-4))} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_46\_1} & \texttt{AUX\_ENDO\_LAG\_46\_1} & Dynare auxiliary: lag 1 of \texttt{i\_gap} & pp/quarter \\
 \texttt{AUX\_ENDO\_LAG\_215\_1} & \texttt{AUX\_ENDO\_LAG\_215\_1} & Dynare auxiliary: lag 1 of \texttt{s\_gap} & fraction \\
-\texttt{AUX\_ENDO\_LAG\_1009\_1} & \texttt{AUX\_ENDO\_LAG\_1009\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
+\texttt{AUX\_ENDO\_LAG\_988\_1} & \texttt{AUX\_ENDO\_LAG\_988\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
 \texttt{AUX\_ENDO\_LAG\_116\_1} & \texttt{AUX\_ENDO\_LAG\_116\_1} & Dynare auxiliary: lag 1 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_116\_2} & \texttt{AUX\_ENDO\_LAG\_116\_2} & Dynare auxiliary: lag 2 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_116\_3} & \texttt{AUX\_ENDO\_LAG\_116\_3} & Dynare auxiliary: lag 3 of \texttt{dln\_k\_m} & see parent \\
@@ -403,22 +403,22 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_ENDO\_LAG\_116\_13} & \texttt{AUX\_ENDO\_LAG\_116\_13} & Dynare auxiliary: lag 13 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_116\_14} & \texttt{AUX\_ENDO\_LAG\_116\_14} & Dynare auxiliary: lag 14 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_116\_15} & \texttt{AUX\_ENDO\_LAG\_116\_15} & Dynare auxiliary: lag 15 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1049\_1} & \texttt{AUX\_ENDO\_LAG\_1049\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
-\texttt{AUX\_ENDO\_LAG\_1079\_1} & \texttt{AUX\_ENDO\_LAG\_1079\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_2} & \texttt{AUX\_ENDO\_LAG\_1079\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_3} & \texttt{AUX\_ENDO\_LAG\_1079\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_4} & \texttt{AUX\_ENDO\_LAG\_1079\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_5} & \texttt{AUX\_ENDO\_LAG\_1079\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_6} & \texttt{AUX\_ENDO\_LAG\_1079\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_7} & \texttt{AUX\_ENDO\_LAG\_1079\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_8} & \texttt{AUX\_ENDO\_LAG\_1079\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_9} & \texttt{AUX\_ENDO\_LAG\_1079\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_10} & \texttt{AUX\_ENDO\_LAG\_1079\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_11} & \texttt{AUX\_ENDO\_LAG\_1079\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_12} & \texttt{AUX\_ENDO\_LAG\_1079\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_13} & \texttt{AUX\_ENDO\_LAG\_1079\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_14} & \texttt{AUX\_ENDO\_LAG\_1079\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1079\_15} & \texttt{AUX\_ENDO\_LAG\_1079\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1028\_1} & \texttt{AUX\_ENDO\_LAG\_1028\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
+\texttt{AUX\_ENDO\_LAG\_1058\_1} & \texttt{AUX\_ENDO\_LAG\_1058\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_2} & \texttt{AUX\_ENDO\_LAG\_1058\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_3} & \texttt{AUX\_ENDO\_LAG\_1058\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_4} & \texttt{AUX\_ENDO\_LAG\_1058\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_5} & \texttt{AUX\_ENDO\_LAG\_1058\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_6} & \texttt{AUX\_ENDO\_LAG\_1058\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_7} & \texttt{AUX\_ENDO\_LAG\_1058\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_8} & \texttt{AUX\_ENDO\_LAG\_1058\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_9} & \texttt{AUX\_ENDO\_LAG\_1058\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_10} & \texttt{AUX\_ENDO\_LAG\_1058\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_11} & \texttt{AUX\_ENDO\_LAG\_1058\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_12} & \texttt{AUX\_ENDO\_LAG\_1058\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_13} & \texttt{AUX\_ENDO\_LAG\_1058\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_14} & \texttt{AUX\_ENDO\_LAG\_1058\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1058\_15} & \texttt{AUX\_ENDO\_LAG\_1058\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
 
 \midrule[0.4pt]
 \multicolumn{4}{l}{\textbf{Exogenous variables (innovations / shocks)}}\\[2pt]
@@ -496,7 +496,7 @@ $\varepsilon^{to}$ & \texttt{eps\_to} & Housing-turnover gap innovation & pp \\
 $\varepsilon^{tot,perm}$ & \texttt{eps\_tot\_perm} & Permanent commodity-price trend innovation & pp \\
 $\varepsilon^{tp}$ & \texttt{eps\_tp} & Term-premium shock & pp \\
 $\varepsilon^{tr}$ & \texttt{eps\_tr} & Transfer-income gap innovation & fraction \\
-\texttt{eps\_u\_meas} & \texttt{eps\_u\_meas} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{eps\_u\_meas} & \texttt{eps\_u\_meas} & Shock absorbing residual misfit in measured-unemployment reporting; PERCENT/pp class; not survey measurement error\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\varepsilon^{uc,tr}$ & \texttt{eps\_uc\_tr} & Trend real-user-cost innovation & fraction \\
 $\varepsilon^{ustar}$ & \texttt{eps\_ustar} & Trend-NAIRU innovation & pp \\
 $\varepsilon^{ustp}$ & \texttt{eps\_ustp} & US 10Y term-premium gap shock & pp \\
@@ -504,10 +504,10 @@ $\varepsilon^{v}$ & \texttt{eps\_v} & Vacancy-posting innovation [BEVERIDGE$\geq
 $\varepsilon^{var,c}$ & \texttt{eps\_var\_c} & Consumption measurement-error [OPS$=1$] & fraction \\
 $\varepsilon^{var,ib}$ & \texttt{eps\_var\_ib} & Business investment measurement-error [OPS$=1$] & fraction \\
 $\varepsilon^{var,ih}$ & \texttt{eps\_var\_ih} & Housing investment measurement-error [OPS$=1$] & fraction \\
-\texttt{eps\_var\_n} & \texttt{eps\_var\_n} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{eps\_var\_pQ} & \texttt{eps\_var\_pQ} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{eps\_var\_rKB} & \texttt{eps\_var\_rKB} & \textsc{[undescribed]} & \textsc{[units?]} \\
-\texttt{eps\_var\_yh} & \texttt{eps\_var\_yh} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{eps\_var\_n} & \texttt{eps\_var\_n} & Residual shock to n\_hat, the AR(1) ECM target for cyclical non-mining employment; FRACTION class; loads output, population, real-wage lags\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{eps\_var\_pQ} & \texttt{eps\_var\_pQ} & Residual shock to piQ\_hat, the AR(1) ECM target for the non-mining VA-price LEVEL, not inflation; PERCENT class; wage-gap leg dominates\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{eps\_var\_rKB} & \texttt{eps\_var\_rKB} & Residual shock to rKB\_hat, the AR(1) user-cost-of-capital ECM-target auxiliary; FRACTION class via the /100 conversion of percent uc\_k\_gap\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{eps\_var\_yh} & \texttt{eps\_var\_yh} & Residual shock to yh\_ratio\_hat, the AR(1) household disposable-income-to-output ratio gap feeding c\_hat; FRACTION class\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\varepsilon^{w}$ & \texttt{eps\_w} & Wage Phillips OLS residual (AENA) & pp \\
 $\varepsilon^{wdr}$ & \texttt{eps\_wdr} & World-demand trend innovation & fraction \\
 $\varepsilon^{wm}$ & \texttt{eps\_wm} & Mining-wage satellite shock & pp \\

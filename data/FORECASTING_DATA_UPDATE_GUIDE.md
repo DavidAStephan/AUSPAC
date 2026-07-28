@@ -344,7 +344,7 @@ credible **commitment** (agents' expectations are consistent with it). AUSPAC's 
 - `CFG.regime = 1` — full MCE (all five PV objects forward; the rational upper bracket).
 - `CFG.regime = 2` — **HYBRID** (financial forward, real VAR) — the FRB/US-faithful **default**.
 
-Sweep without editing the file: `matlab -batch "OC_REGIME=0; forecast_optcontrol"` (the `OC_REGIME` variable, if
+Sweep without editing the file: `matlab -sd dynare -batch "OC_REGIME=0; forecast_optcontrol"` (the `OC_REGIME` variable, if
 set, overrides `CFG.regime`).
 
 **Method (finite-horizon linear-quadratic).** Reuses the same reduced form as `run_forecast` (Jacobian blocks from

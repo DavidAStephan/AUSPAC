@@ -61,6 +61,27 @@ eval(safe_src);
 
 assert(isstruct(M_) && isfield(M_, 'endo_nbr'), 'export_model_object: M_ was not populated by the truncated driver script');
 
+% ---- the stamped "flags" block below is a LITERAL. It must therefore be PROVEN, not asserted.
+% Hit live 2026-07-28: a gate battery left +au_pac/ compiled at REGIME=1, this script exported
+% that build, and stamped it "REGIME": 0. counts silently became endo=396 orig_endo=351 (the
+% insulated belief VAR is REGIME=0 only), and check_appendix_tables.sh 4.7 did NOT catch it --
+% 4.7 compares the .mod hash, which is regime-independent. Only a human noticing 410 -> 396 did.
+% So: refuse to export unless the loaded build really is the default one. ----
+dyn_flags = getenv('DYN_FLAGS');
+assert(isempty(strtrim(dyn_flags)), ...
+    ['export_model_object: DYN_FLAGS is set to "%s". This script stamps flags as ' ...
+     'REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, so it must only ever run against the DEFAULT build. ' ...
+     'Recompile with DYN_FLAGS unset (matlab -sd dynare -batch "dynare au_pac.mod ...") and re-run.'], dyn_flags);
+
+% Structural corroboration: the insulated belief-VAR states exist ONLY under REGIME=0, so their
+% absence proves a non-default build even if DYN_FLAGS was cleared after the compile.
+regime0_markers = {'b_u_gap', 'b_yhat_nm', 'b_pi_au_gap'};
+missing_markers = regime0_markers(~ismember(regime0_markers, M_.endo_names));
+assert(isempty(missing_markers), ...
+    ['export_model_object: the compiled model is missing the REGIME=0-only insulated belief-VAR ' ...
+     'state(s) %s, so +au_pac/ was NOT built at the default flags. Recompile the default build ' ...
+     'before exporting.'], strjoin(missing_markers, ', '));
+
 n_endo = M_.endo_nbr;
 n_orig_endo = M_.orig_endo_nbr;
 n_exo = M_.exo_nbr;
