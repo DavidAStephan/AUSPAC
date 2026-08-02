@@ -106,6 +106,13 @@ dynare/*.png
 #     are. ---
 !dynare/aux/paper_unpinned_allowlist.txt
 
+# --- Check G suppression list (negated 2026-08-01). check_prose_staleness.py reads this to
+#     decide which historical parameter values new prose may quote. If the blanket *.txt rule
+#     swallowed it, a fresh clone would have an EMPTY allowlist and Check G would block on
+#     values the repo has deliberately blessed -- the same class as the C18 report (§5.25) and
+#     supply_data.mat, both lost to this rule before. ---
+!dynare/aux/prose_staleness_allowlist.txt
+
 # --- Tracked supply-block data (negated 2026-07-28). dynare/supply_data.mat and
 #     supply_data_sector.mat were NEVER tracked and had gone missing, which silently killed the
 #     whole report_hac_tstats battery AND thirteen estimators (they are loaded by
@@ -197,3 +204,9 @@ dynare/+au_pac_flip/
 
 # Generated cache — rebuild with dynare/aux/build_comment_inventory.py
 dynare/aux/comment_inventory.json
+
+# PRIVATE (2026-08-02): research notes and third-party reference documents are
+# local-only — never publish to the (public) remote. Untracked via git rm --cached;
+# note both folders still exist in pre-2026-08-02 history.
+references/
+research/
