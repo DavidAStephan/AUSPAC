@@ -1596,15 +1596,21 @@ rho_ig = 0.85; // govt investment growth AR
 b_ig = 0.05;   // govt investment level-EC speed to g_hat (=potential; mirror b0_g)
 w_x = 0.25;
 w_m = 0.23;
-// F2 market-VA-content coefficients (io_bridge; non-market AND agriculture carved out of non-mining). Closure
-// Sum w_i*m_i ~= w_qn_nm is LOAD-BEARING for the GDP-P=GDP-E reconciliation: if io_bridge is re-estimated, re-pin
-// w_qn_nm (or re-derive these m_i) so the two stay close, else yhat_nm_dem responds under permanent trend shocks.
-m_c  = 0.535742;   // market-ex-agriculture VA content of consumption
-m_ib = 0.670678;
-m_ih = 0.670678;
-m_g  = 0.299821;   // market VA content of govt (distinct from non-market content w_nm_g=0.5817)
-m_x  = 0.343808;   // market VA content of total exports (resource + ag exports excluded)
-m_xnr = 0.533312;
+// F2 market-VA-content coefficients — CLOSURE-RESCALED 2026-08-02 (DERIVED, not free literals: raw io_bridge
+// pins x s_m, s_m = w_qn_nm/S = 0.583/0.5916443853644 = 0.985389220995). S = the dln_Q_nm_dem coefficient a
+// uniform permanent +1 in ALL demand-growth channels (six legs AND dln_ib_m, via the :~1716 aggregation
+// identity) picks up, incl. the C4 net mining-capex term. S = w_qn_nm now holds BY CONSTRUCTION (~1e-13): the
+// coefficient a uniform permanent expansion contributes to ln_Q_nm_dem equals w_qn_nm exactly, so a permanent
+// LEVEL shift injects no transient wedge into yhat_nm_dem. BASIS NOTE: these rescaled values are chain-volume-
+// consistent contents, no longer the nominal_basic_price io_bridge coefficients; raw 2021-22 IxI pins live in
+// data/io_bridge_coefficients.csv. Derivation: research/weight_closure_2026-08-02/SPEC_A_closure.md. On any
+// io_bridge re-pin, re-derive s_m there — guarded by dynare/aux/check_weight_closure.py (pre-commit Check H).
+m_c  = 0.527914392034;   // market-ex-ag VA content of consumption. DERIVED = io_bridge 0.535742 [superseded] x s_m
+m_ib = 0.660878871958;   // DERIVED = io_bridge 0.670678 [superseded] x s_m (phi_mcapex_dom rescales via :~1721)
+m_ih = 0.660878871958;   // := m_ib (ABS 5209 GFCF not asset-split); DERIVED, same s_m
+m_g  = 0.295440381628;   // market VA content of govt (distinct from non-market w_nm_g=0.5817). DERIVED = io_bridge 0.299821 [superseded] x s_m
+m_x  = 0.338784697292;   // market VA content of total exports (resource + ag excluded). DERIVED = io_bridge 0.343808 [superseded] x s_m
+m_xnr = 0.533312;  // RAW io_bridge basis, deliberately NOT closure-rescaled (no live equation reader; reporting pin only — see SPEC_A_closure.md sec 2.3)
 // Option 0a DIVISION SATELLITE rows (report-only; build_io_division_rows.m, ABS 5209 2021-22 IxI; see
 // research/IO_LINKAGES_SCOPING_2026-07-23.md). Divisions partition market-ex-ag: cst = construction
 // (IOIG 3001-3201), gds = goods-producing ex construction (manufacturing 1101-2502 + utilities 2601-2901),
@@ -1616,8 +1622,8 @@ m_xnr = 0.533312;
 s_div_cst = 0.129752;   // construction nominal VA share of market-ex-ag VA
 s_div_gds = 0.138829;   // goods-ex-construction (mfg + utilities) nominal VA share
 s_div_svc = 1 - s_div_cst - s_div_gds;   // market services = exact residual
-o_cst_c = 0.019555;  o_cst_ib = 0.242051;  o_cst_g = 0.022484;  o_cst_x = 0.023136;
-o_gds_c = 0.066982;  o_gds_ib = 0.080358;  o_gds_g = 0.028021;  o_gds_x = 0.058232;
+o_cst_c = 0.019269286217;  o_cst_ib = 0.238514446331;  o_cst_g = 0.022155491245;  o_cst_x = 0.022797965017;   // DERIVED: raw rows x s_m (closure rescale 2026-08-02) so sum_d o_d_k tracks the rescaled m_k exactly
+o_gds_c = 0.066003340801;  o_gds_ib = 0.079183907021;  o_gds_g = 0.027611591361;  o_gds_x = 0.057381185117;   // DERIVED: raw rows x s_m; o_svc_* residual defs below then rescale automatically
 o_svc_c  = m_c - o_cst_c - o_gds_c;    // exact residuals: division rows sum to the pinned bridge scalars
 o_svc_ib = m_ib - o_cst_ib - o_gds_ib;
 o_svc_g  = m_g - o_cst_g - o_gds_g;
@@ -1770,18 +1776,24 @@ theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // RETIRED from non-market potential (
                                          // to the DEMAND aggregate as w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly).
 // === DEMAND-DETERMINED NON-MARKET (PEER-A HUC; NONMARKET_DEMAND_DETERMINED_SCOPING_2026-06-24) ===
 // Non-market VA contents per $ of each final-demand stream (data/build_io_bridge.py pubserv_va_per_dollar -> CSV).
-// Closure Sum w_i*n_i = 0.1718 vs target w_qn_nmk = 0.1849 (WIRED value; the old 0.1945 claim assumed the govt-INVESTMENT leg at w_nm_g, but :~2914 wires w_gi*n_ib -- comment corrected 2026-07-03 Tier-3). The -0.0131 wedge decays through theta_dem_nmk=0.05 (documented, immaterial; cf the checked market closure 0.5948 vs 0.5830).
-n_c          = 0.081823;  // private health/edu consumption (chuc) VA content
-                          // @prov data/io_bridge_coefficients.csv 0.081823 | first live provenance tag (Leg
-                          // E, 2026-07-27 guard-correction pass): data/build_io_bridge.m writes this row
-                          // verbatim -- "n_c,0.081823,nominal_basic_price,NMK: non-market (public-services
-                          // excl dwellings) VA content per $ of consumption (private health/edu chuc;
-                          // demand-determined non-market 2026-06-24)" -- description matches this comment.
-                          // Retires n_c from the 11-entry unverifiable list in
-                          // research/provenance_2026-07-30/SESSION_REPORT.md sec 3.1.
-n_ib         = 0.013219;  // business-investment VA content (also the govt-investment leg n_gi)
-n_ih         = 0.013219;  // housing-investment VA content (= GFCF content)
-n_x          = 0.029501;  // intl-education export VA content (total-X basis)
+// Closure S_nmk = w_gc*w_nm_g + private n_i legs (incl. the ib mining strip) = w_qn_nmk = 0.1849 holds BY
+// CONSTRUCTION since 2026-08-02: n_* below are DERIVED = raw io_bridge x s_n, s_n = (0.1849-0.1163454)/0.0550573913
+// = 1.245147987969, and are thereby chain-volume-consistent contents, no longer nominal_basic_price io_bridge
+// coefficients (raw pins stay in data/io_bridge_coefficients.csv). w_nm_g deliberately NOT rescaled (belief-seam
+// reader :~3430 + ln_QN_g netting :~2614 + its own I-O provenance). The historical -0.0131 [superseded] wedge
+// (old sum 0.1718 vs 0.1849) is retired; guarded by dynare/aux/check_weight_closure.py (Check H). Derivation +
+// wedge-attribution caveats: research/weight_closure_2026-08-02/SPEC_A_closure.md (sec 1.3, R3, R9).
+n_c          = 0.101881743820;  // private health/edu consumption (chuc) VA content. DERIVED (closure rescale
+                          // 2026-08-02) = raw io_bridge pin 0.081823 [superseded] x s_n 1.245147987969. The raw
+                          // pin stays provenanced at data/io_bridge_coefficients.csv (n_c row, nominal_basic_price;
+                          // build_io_bridge.m writes it verbatim -- the 2026-07-27 Leg-E tag pointed there while
+                          // the literal WAS the raw pin; that lineage is kept on the record here).
+                          // @prov-exempt DERIVED 2026-08-02 closure rescale: literal = raw io_bridge pin 0.081823
+                          // (provenanced: data/io_bridge_coefficients.csv, nominal_basic_price) x s_n
+                          // 1.245147987969; see research/weight_closure_2026-08-02/SPEC_A_closure.md
+n_ib         = 0.016459611253;  // business-investment VA content (also the govt-investment leg n_gi AND the ln_QN_g netting :~2614). DERIVED = raw 0.013219 [superseded] x s_n
+n_ih         = 0.016459611253;  // housing-investment VA content (:= n_ib, GFCF convention). DERIVED, same s_n
+n_x          = 0.036733110793;  // intl-education export VA content (total-X basis). DERIVED = raw 0.029501 [superseded] x s_n
 theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed. Symmetric with the market theta_dem=0.05 again
                           // since the 2026-08-02 growth-form adoption (during the brief level-form hours the market
                           // value was 0.15 and this deliberately stayed 0.05 — no accelerator-strength reader closes

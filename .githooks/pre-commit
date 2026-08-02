@@ -267,6 +267,39 @@ def main():
                     "STRUCTURAL CLAIM falsified by the reference graph:\n"
                     + r.stdout.rstrip())
 
+    # ---- Check H: demand-weight closure guard (2026-08-02) ----
+    # S = w_qn_nm, S_nmk = w_qn_nmk, sum_d o_d_k = m_k, phi_mcapex_dom = (1-omega_m_imp)*m_ib
+    # < m_ib hold BY CONSTRUCTION (research/weight_closure_2026-08-02/SPEC_A_closure.md).
+    # Compiled-object based. Staleness (rc 2) is a WARN unless the staged diff touches a
+    # weight line -- then it BLOCKS: a stale object cannot certify the lines being changed.
+    if touch_literals:
+        closure = os.path.join(REPO, "dynare", "aux", "check_weight_closure.py")
+        if not os.path.isfile(closure):
+            warnings.append("check_weight_closure.py not found; skipped Check H")
+        else:
+            r = subprocess.run([sys.executable, closure], capture_output=True, text=True)
+            weight_line = re.compile(r"^[+-]\s*(m_|n_|o_(cst|gds)_|s_div_|w_qn_|w_nm_g|omega_m_imp|w_ib_m)")
+            d = subprocess.run(["git", "diff", "--cached", "-U0", "--", "dynare/au_pac.mod"],
+                               capture_output=True, text=True, cwd=REPO)
+            touches_weights = any(weight_line.match(l) for l in d.stdout.splitlines())
+            closure_fail = None
+            if r.returncode == 2:
+                if touches_weights:
+                    closure_fail = ("model object STALE while weight lines are staged -- Check H cannot\n"
+                                    "    certify the closure. Regenerate first (compile-free):\n"
+                                    "      matlab -batch \"addpath('dynare/paper'); export_model_object\"")
+                else:
+                    warnings.append("model object stale -- Check H could not run (no weight line staged)")
+            elif r.returncode != 0:
+                closure_fail = "WEIGHT CLOSURE violated:\n" + r.stdout.rstrip()
+            if closure_fail:
+                print(f"\n{RED}==== weight-closure gate (Check H): BLOCKED ===={RST}")
+                print(f"{RED}  ! {closure_fail}{RST}")
+                print(f"  Diagnose: python3 dynare/aux/check_weight_closure.py --explain")
+                print(f"  Doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md")
+                print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
+                return 1
+
     for w in warnings:
         print(f"{YEL}[belief-sync] WARN: {w}{RST}")
 

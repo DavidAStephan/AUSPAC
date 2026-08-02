@@ -36,10 +36,13 @@ fprintf('(4) VA weights  w_qn = [%.4f %.4f %.4f %.4f %.4f]  sum = %.6f  (want 1)
 exp_w = P('w_c')+P('w_ib')+P('w_ih')+P('w_g')+P('w_x')-P('w_m');
 fprintf('    Expend C+Ib+Ih+G+X-M = %.4f+%.4f+%.4f+%.4f+%.4f-%.4f = %.6f  (want 1)\n', ...
         P('w_c'),P('w_ib'),P('w_ih'),P('w_g'),P('w_x'),P('w_m'), exp_w);
-mclose = P('w_c')*P('m_c')+P('w_ib')*P('m_ib')+P('w_ih')*P('m_ih')+P('w_gc')*P('m_g')+P('w_gi')*P('m_ib')+P('w_x')*P('m_x');   % Stage 2: govt split = w_gc*m_g (consumption) + w_gi*m_ib (investment)
-fprintf('    Market-VA closure sum(w_i*m_i) = %.6f   vs w_qn_nm = %.6f   (want close; Stage-2 govt-inv carve raises it ~+0.012 vs ag-carve -0.003 -- m_ib>m_g, immaterial via theta_dem)\n', mclose, P('w_qn_nm'));
-nmkclose = P('w_c')*P('n_c')+P('w_ib')*P('n_ib')+P('w_ih')*P('n_ih')+P('w_gc')*P('w_nm_g')+P('w_gi')*P('n_ib')+P('w_x')*P('n_x');   % T1 (2026-07-04 industry-PAC audit): non-market demand closure, mirror of the market line
-fprintf('    Non-mkt-VA closure sum(w_i*n_i) = %.6f   vs w_qn_nmk = %.6f   (want close; -0.0131 wedge documented, decays via theta_dem_nmk)\n', nmkclose, P('w_qn_nmk'));
+mclose = P('w_c')*P('m_c') + P('w_ib')*P('m_ib')*(1-P('w_ib_m')) + P('w_ib')*P('phi_mcapex_dom')*P('w_ib_m') + P('w_ih')*P('m_ih') + P('w_gc')*P('m_g') + P('w_gi')*P('m_ib') + P('w_x')*P('m_x');   % FULL-S convention (closure rescale 2026-08-02): ib leg net of the mining strip + C4 domestic-content add-back -- the dln_Q_nm_dem coefficient sum, same formula as dynare/aux/check_weight_closure.py check (a)
+mres = abs(mclose - P('w_qn_nm'))/P('w_qn_nm');
+fprintf('    Market-VA closure S (full: strip + C4 add-back) = %.12f  vs w_qn_nm = %.6f  rel resid = %.2e  (BY CONSTRUCTION since 2026-08-02; tol 1e-9)\n', mclose, P('w_qn_nm'), mres);
+nmkclose = P('w_c')*P('n_c')+P('w_ib')*P('n_ib')*(1-P('w_ib_m'))+P('w_ih')*P('n_ih')+P('w_gc')*P('w_nm_g')+P('w_gi')*P('n_ib')+P('w_x')*P('n_x');   % FULL-S_nmk: mining strip on the ib leg, NO add-back (zero non-market mining-capex content) -- same formula as check (b)
+nres = abs(nmkclose - P('w_qn_nmk'))/P('w_qn_nmk');
+fprintf('    Non-mkt-VA closure S_nmk (full)                 = %.12f  vs w_qn_nmk = %.6f  rel resid = %.2e  (BY CONSTRUCTION since 2026-08-02; tol 1e-9)\n', nmkclose, P('w_qn_nmk'), nres);
+assert(mres <= 1e-9 && nres <= 1e-9, 'WEIGHT CLOSURE violated (S or S_nmk off target). Diagnose: python3 dynare/aux/check_weight_closure.py --explain; doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md');
 
 % --- stochastic simulation (fixed seed) ---
 rng(12345); H = 6000; burn = 1000;
