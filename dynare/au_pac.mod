@@ -4498,10 +4498,15 @@ kappa_pac_ib = b0_ib*(1-rho_ib_aux)/(1-(1-b0_ib)*beta_pac*rho_ib_aux);   // FR-B
 kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.2373 under promoted b0_ih=0.5397 (was 0.1726 @ b0_ih=0.2974); rho_ih_aux=0.699, beta_pac=0.98
 b1_ib       = 0.33;
 b2_ib       = 0.11;    // depth-2 PAC
-b3_ib       = 0.69;    // Estimated on the Delta(df) GROWTH gap (T7 provenance fix 2026-07-04). Since 2026-08-02 it
-                       // multiplies the lagged CHANGE of the realized identity gap ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)
-                       // — the ECB-BASE theta·Δy(-1) form — so the application now MATCHES the estimation pedigree
-                       // (the 2026-07-04..2026-08-02 applications to the yhat_nm level and briefly the resid level were
+b3_ib       = 0.69;    // CALIBRATED-DISCLOSED (register §1.-4: "applied-and-disclosed as the PERMANENT state").
+                       // 0.69 has NO reproducing artefact in the tracked corpus (provenance audit 2026-07-30 class);
+                       // the tracked Delta(df) growth-gap regressions are INSIGNIFICANT (beta_3 t=-0.26 aggregate /
+                       // t=-0.58 nm, data/pac_blocks/results_business_inv*.txt, "wp1044 Option-1 calibration
+                       // justified"), and the 2026-08-02 level-gap re-run is too (t=-0.14) — AU data identifies no
+                       // SR accelerator on either regressor. Since 2026-08-02 it multiplies the lagged CHANGE of the
+                       // realized identity gap ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm) — the ECB-BASE
+                       // theta·Δy(-1) form, matching the Δ(df) specification it was originally fit on (the
+                       // 2026-07-04..2026-08-02 applications to the yhat_nm level and briefly the resid level were
                        // the documented mismatch).
 // omega_ib and sigma_ces assigned above.
 
