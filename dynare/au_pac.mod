@@ -200,10 +200,10 @@ var
 	// bottom-up Divisia GDP primitive + residual-identity gap
 	yhat_div
 	dln_Q_nm_dem
-	yhat_nm_resid
+	yhat_nm_dem
 	// demand-determined NON-MARKET (PEER-A HUC template): realized non-market gap = demand-minus-supply-norm
 	dln_Q_nmk_dem
-	yhat_nmk_resid
+	yhat_nmk_dem
 	qn_m_abs
 	iv_gap
 	tb_gap
@@ -227,10 +227,10 @@ var
 	tilt_cst   // Construction composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_cst-weighted demand legs less s_div_cst x market total.
 	tilt_gds   // Goods composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_gds-weighted demand legs less s_div_gds x the market total.
 	tilt_svc   // Services composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o_svc-weighted demand legs less s_div_svc x the market total.
-	yhat_cst_rep   // Construction division demand gap (fraction, SS=0), report-only: s_div_cst*yhat_nm_resid + tilt_cst; the 3 divisions sum to yhat_nm_resid.
-	yhat_gds_rep   // Goods division demand gap (fraction, SS=0), report-only: s_div_gds*yhat_nm_resid + tilt_gds; the 3 divisions sum to yhat_nm_resid.
-	yhat_svc_rep   // Services division demand gap (fraction, SS=0), report-only: s_div_svc*yhat_nm_resid + tilt_svc; the 3 divisions sum to yhat_nm_resid.
-	yhat_sat_sum_rep   // Division-satellite adding-up trap: yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_resid; identically zero, reporting-only.
+	yhat_cst_rep   // Construction division demand gap (fraction, SS=0), report-only: s_div_cst*yhat_nm_dem + tilt_cst; the 3 divisions sum to yhat_nm_dem.
+	yhat_gds_rep   // Goods division demand gap (fraction, SS=0), report-only: s_div_gds*yhat_nm_dem + tilt_gds; the 3 divisions sum to yhat_nm_dem.
+	yhat_svc_rep   // Services division demand gap (fraction, SS=0), report-only: s_div_svc*yhat_nm_dem + tilt_svc; the 3 divisions sum to yhat_nm_dem.
+	yhat_sat_sum_rep   // Division-satellite adding-up trap: yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_dem; identically zero, reporting-only.
 	ln_q_cst_rep   // Construction division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_cst_rep/(s_div_cst*w_qn_nm).
 	ln_q_gds_rep   // Goods division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_gds_rep/(s_div_gds*w_qn_nm).
 	ln_q_svc_rep   // Services division VA level (log-dev, SS=0), report-only: shared market potential ln_QN_nm_cyc + yhat_svc_rep/(s_div_svc*w_qn_nm).
@@ -964,33 +964,33 @@ a_pQ_GST = 0.05;
 // [D25 Stage 2 tombstone, 2026-07-25] aggregate CES duals gamma_ulc=0.2848 ((1-alpha_k)*sigma_ces) and
 // gamma_uck=0.2330 (alpha_k*sigma_ces) PRUNED: dead since the sector split -- the LIVE VA-price duals are
 // gamma_ulc_nm/gamma_uck_nm (alpha_nm=0.35, sigma_nm=0.5366). alpha_k pruned with them (see tombstone at its old calibration site).
-a_c_PAYG = -0.1;
+a_c_PAYG = -0.23866348448687355;   // -0.1 x 2.3866 (A2 stage 2: rho_c_aux->0, LR loading preserved)
 // === PAC c block policy function (frozen belief-VAR projection) ===
 // Several states carry EXACTLY-ZERO loadings (ibar, pi_us_gap, pibar_us, wt_H_real_gap below): structural
 // (anchors forecast-out of the gap PV; US-side/wt_H are terminal nodes). The explicit zeros are emitted by
 // the regen pipeline so the frozen policy function stays self-documenting; do not hand-prune them.
-h_pac_c_constant = -0.0000000126935626;
-h_pac_c_var_c_hat_lag_1 = 0.0464986110115784;
-h_pac_c_var_dln_pcom_lag_1 = 0.0000128654031667;
-h_pac_c_var_i_gap_lag_1 = -0.0012799685252992;
+h_pac_c_constant = -0.0000000165497311;
+h_pac_c_var_c_hat_lag_1 = 0.0000000000000000;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000167727611796;
+h_pac_c_var_i_gap_lag_1 = -0.0016651973717116;
 h_pac_c_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = 0.0000011210925466;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0004793396205048;
-h_pac_c_var_pi_m_lag_1 = -0.0000001369187603;
+h_pac_c_var_piQ_lag_1 = 0.0000014616278647;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0006213717220560;
+h_pac_c_var_pi_m_lag_1 = -0.0000001785004280;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = -0.0000009638640860;
+h_pac_c_var_pibar_au_lag_1 = -0.0000012566478669;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0286022571066488;
-h_pac_c_var_u_gap_lag_1 = 0.0079871677504639;
+h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0372160066937631;
+h_pac_c_var_u_gap_lag_1 = 0.0104134811509132;
 // c_hat doesn't load on wt_H_real_gap (=0); b_HtM enters ln_c_level directly
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.1232705903111475;
-h_pac_c_var_yhat_nm_lag_1 = 0.0155039346275703;
-h_pac_c_var_q_m_gap_lag_1 = 0.0031229051529268;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0029459795389781;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0047840450453701;
-h_pac_c_var_yhat_us_lag_1 = 0.0010504712655694;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.1604033003116531;
+h_pac_c_var_yhat_nm_lag_1 = 0.0202135284165717;
+h_pac_c_var_q_m_gap_lag_1 = 0.0040715393286378;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0038408199243975;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0062373387705308;
+h_pac_c_var_yhat_us_lag_1 = 0.0013695973505504;
 a_ib_CIT = -0.011;   // Set to -0.011 but referenced by no equation in au_pac.mod or aux_business_inv_nm.mod; Dynare lists it assigned-but-unused.
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 a_rKB_uc = 60.0;    // business user-cost-gap loading on rKB_hat (calibrated)
@@ -1118,20 +1118,20 @@ a2_i = 0.0;              // belief AR(2) second-lag OFF (b_i_gap_lag inert; kept
 rho_g_belief = 0.8823;  // E4 fiscal belief-state persistence (ESAT-BVAR 2026-07-03; govt-demand HP-gap AR)
 phi_g_belief = 0.0284;  // (E4)
 // E4 h-vector slots for the new g_gap companion state (values written by patch_hpac after regen):
-h_pac_c_var_g_gap_lag_1 = 0.0009563358740253;
+h_pac_c_var_g_gap_lag_1 = 0.0012468650284699;
 h_pac_ih_var_g_gap_lag_1 = 0.0027659461679523;
 h_pac_n_nm_var_g_gap_lag_1 = 0.0019862024254445;
 h_pac_ib_nm_var_g_gap_lag_1 = -0.0008402102270261;
 h_pac_ib_m_var_g_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_g_gap_lag_1 = 0.0017540552241930;
 // F5 h-vector slots for the new s_gap companion state (2026-07-04 close-out; values written by patch_hpac after regen):
-h_pac_c_var_s_gap_lag_1 = -0.0000032577953774;
+h_pac_c_var_s_gap_lag_1 = -0.0000042474814095;
 h_pac_ih_var_s_gap_lag_1 = -0.0000051804190257;
 h_pac_n_nm_var_s_gap_lag_1 = 0.0000004017523409;
 h_pac_ib_nm_var_s_gap_lag_1 = 0.0000024496388297;
 h_pac_ib_m_var_s_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_s_gap_lag_1 = -0.0001310214945648;
-h_pac_c_var_s_gap_lag_lag_1 = 0.0000058705279632;
+h_pac_c_var_s_gap_lag_lag_1 = 0.0000076539434702;
 h_pac_ih_var_s_gap_lag_lag_1 = 0.0000074411902073;
 h_pac_n_nm_var_s_gap_lag_lag_1 = -0.0000007019680473;
 h_pac_ib_nm_var_s_gap_lag_lag_1 = -0.0000041331040076;
@@ -1534,8 +1534,14 @@ kappa_xq = 0.1125;
 kappa_mqc = 0.0;   // RETIRED (the x100 mining-capacity inflation it cancelled is now fixed at source)
 // commodity-absorption smoothing: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m (MP-exogenous).
 rho_abs = 0.90;
-// demand-potential cointegration: dln_Q_nm_dem -= theta_dem*yhat_nm_resid(-1) error-corrects demand to potential
-// so the residual stays stationary under permanent trend shocks too. SS-safe (yhat_nm_resid SS=0).
+// demand-potential cointegration: dln_Q_nm_dem -= theta_dem*yhat_nm_dem(-1) error-corrects demand to potential
+// so the residual stays stationary under permanent trend shocks too. SS-safe (yhat_nm_dem SS=0).
+// HISTORY (2026-08-02, register §1.-4): briefly 0.15 for a few hours — with the ib SR accelerator on the identity-gap
+// LEVEL, theta_dem was the load-bearing damper of the b3_ib multiplier-accelerator loop and 0.15 was the minimal
+// all-real-spectrum value. Superseded the same day by the ECB-BASE GROWTH-form accelerator (see the ib host), which
+// removes the loop at source: 0.05 is again spectrum-clean (evidence/gapfix/v_gf_005 all-real; v_gf_015 shows the
+// double-damped 0.15+growth combination is too shallow, yhat -0.296). theta_dem's remaining duties are the ORIGINAL
+// ones: long-run demand-to-potential and demand-to-VA reconciliation (sd_gap closes with no permanent leak).
 theta_dem = 0.05;
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
@@ -1592,7 +1598,7 @@ w_x = 0.25;
 w_m = 0.23;
 // F2 market-VA-content coefficients (io_bridge; non-market AND agriculture carved out of non-mining). Closure
 // Sum w_i*m_i ~= w_qn_nm is LOAD-BEARING for the GDP-P=GDP-E reconciliation: if io_bridge is re-estimated, re-pin
-// w_qn_nm (or re-derive these m_i) so the two stay close, else yhat_nm_resid responds under permanent trend shocks.
+// w_qn_nm (or re-derive these m_i) so the two stay close, else yhat_nm_dem responds under permanent trend shocks.
 m_c  = 0.535742;   // market-ex-agriculture VA content of consumption
 m_ib = 0.670678;
 m_ih = 0.670678;
@@ -1749,7 +1755,7 @@ n_q_ag      = 0.25;     // farm Leontief employment loading (bumper harvest rais
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
 beta_nmk_xed = 0.08;
 // CONSUMPTION -> NON-MARKET demand channel: routes the discretionary private health/education slice of consumption
-// to nmk via yhat_nm_resid(-1). Calibrated small (bounded by the acyclical evidence).
+// to nmk via yhat_nm_dem(-1). Calibrated small (bounded by the acyclical evidence).
 beta_nmk_c = 0.12;
 // INVENTORIES / stockbuilding: iv_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak
 // procyclical accelerator. Wired report-only into yhat_E/sd_gap.
@@ -1776,7 +1782,10 @@ n_c          = 0.081823;  // private health/edu consumption (chuc) VA content
 n_ib         = 0.013219;  // business-investment VA content (also the govt-investment leg n_gi)
 n_ih         = 0.013219;  // housing-investment VA content (= GFCF content)
 n_x          = 0.029501;  // intl-education export VA content (total-X basis)
-theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed (starts at the market theta_dem=0.05)
+theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed. Symmetric with the market theta_dem=0.05 again
+                          // since the 2026-08-02 growth-form adoption (during the brief level-form hours the market
+                          // value was 0.15 and this deliberately stayed 0.05 — no accelerator-strength reader closes
+                          // a loop through yhat_nmk_dem; register §1.-4).
 dep_m       = 0.0;      // resource-depletion scenario wedge on mining capacity growth (default 0)
 chi_cit_gdp = 0.011;    // company-tax resource windfall, pp-of-GDP per pp commodity gap
 chi_roy_gdp = 0.009;    // royalty windfall, pp-of-GDP per pp commodity gap (lagged 1q)
@@ -2110,7 +2119,7 @@ var h_star_gap;                     // exogenous trend-hours-per-worker target (
 var piQ_phil_rep;                   // report-only GDP-deflator activity Phillips
 var cp_gap;                         // sovereign/country risk premium
 
-model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (false-positives on scaled yhat_nm_resid); ss_ok is the real safety net
+model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (false-positives on scaled yhat_nm_dem); ss_ok is the real safety net
 
 // === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
 @#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
@@ -2166,7 +2175,11 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
 	// non-mining-clone ECM-target beliefs (piQ_hat/ib_hat/n_hat) load yhat_nm, not yhat_au
 	[blockname='',name='piQ_hat']
-	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+yhat_nm(-1)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
+	// GAP RE-POINT (2026-08-02, register §1.-4): activity leg reads the REALIZED identity gap yhat_nm_dem/w_qn_nm
+	// (own-units), not the damped proxy. SEAM (documented, :2204/:2230 precedent): the aux_pQ_nm.mod belief mirror
+	// still carries the proxy-space law — h_pac NOT regenerated (the belief-regen route is the tested-and-rejected
+	// -1.405% trap, 6628a61). Belief companion untouched.
+	piQ_hat =  rho_pQ_aux*piQ_hat(-1)+(yhat_nm_dem(-1)/w_qn_nm)*a_pQ_y+i_gap(-1)*a_pQ_i+pi_au_gap(-1)*a_pQ_pi+u_gap(-1)*a_pQ_u+pi_w_gap(-1)*a_pQ_w+tau_GST_gap(-1)*a_pQ_GST+eps_var_pQ;
 
 	[blockname='',name='pac_expectation_pac_c']
 @#if REGIME == 1
@@ -2214,11 +2227,15 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
 	// realized targets (ib_hat/n_hat/ih_hat/c_hat) load I(1) ln_QN, beliefs do not -> documented seam (full regen BK-infeasible)
 	[blockname='',name='ib_hat']
-	// non-mining business-inv PAC target = structural CES user-cost: yhat_nm - sigma_nm*rKB_hat (rate channel via rKB_hat)
-	// FR-BDF FOC (intensive): desired capital = EXOGENOUS effective labour (ln_Leff_cyc) - sigma*user_cost. Was ln_QN_nm_cyc
-	// (capital-inclusive potential), which created the self-reinforcing capital->output->target->capital loop (k* drifted to
-	// +0.32). Keying off the exogenous trend pins k*=0 -> output 1:1, and the output GAP enters only the SR accelerator (b3_ib).
-	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_Leff_cyc(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
+	// non-mining business-inv PAC target = structural CES user-cost: capital-inclusive potential - sigma_nm*rKB_hat.
+	// ANCHOR RESTORED to ln_QN_nm_cyc (ECB-MC OITR-faithful) 2026-08-01, A2 adoption stage 1. History: the anchor was
+	// moved to the exogenous ln_Leff_cyc because under the OLD frozen belief-VAR h-literal expectation the capital-
+	// inclusive anchor fed a self-reinforcing capital->output->target->capital loop (k* drifted to +0.32). Under the
+	// CURRENT analytic growth-neutral kappa expectation (below) the loop is damped: re-tested 2026-08-01, k* wedge
+	// -0.0037% at H=200 under a permanent +1% TFP step, monetary IRF within 0.14% of the ln_Leff_cyc form
+	// (research/A2_pac_targets_2026-08-01/A2_DEEPDIVE.md par.6, evidence/v_e1ib_results.txt). REGIME=0-evidence; the
+	// REGIME=1 recursion loads ib_hat growth only, so the swap propagates identically in all regimes (gated all 3).
+	ib_hat =  rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
 	[blockname='',name='rKB_hat']
 	// live business user cost driven by the REAL WACC gap (uc_k_gap), not the policy rate alone. uc_k_gap carries
@@ -2271,7 +2288,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// population nor the TFP trend leak recurs (both drove LEVEL terms, not the gap leg).
 	// S4 (2026-07-04): +a_n_rw real-wage-LEVEL dent (percent->fraction /100 bridge; estimated gate G3). ln_rw_level
 	// is not a companion state -> documented belief seam (small leg, c_hat precedent); aux var_n unchanged.
-	n_hat =  rho_n_aux*n_hat(-1)+yhat_nm(-1)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+(ln_rw_level(-1)/100)*a_n_rw+eps_var_n;
+	// GAP RE-POINT (2026-08-02, §1.-4): a_n_y reads the realized identity gap (own-units). SEAM: aux_employment_nm.mod
+	// belief mirror unchanged (documented seam, no h_pac regen — see piQ_hat note above).
+	n_hat =  rho_n_aux*n_hat(-1)+(yhat_nm_dem(-1)/w_qn_nm)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+(ln_rw_level(-1)/100)*a_n_rw+eps_var_n;
 
 	// === non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm) ===
 	// own levels wired into the aggregate composites; belief = yhat_nm + q_m_gap (frozen h-vectors)
@@ -2288,7 +2307,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// production, bit-identical). Belief reads piQ_hat + gaps, NOT pQ_level_nm => no h_pac regen.
 	// Explicit accumulator (not diff(): a diff() aux on a trending var would default its SS to 0, not pi_ss_au).
 	// +theta_cost A1 intermediate-cost EC leg (default theta_cost=0 -> term inert, bit-identical; see param block)
-	pQ_level_nm =  pQ_level_nm(-1) + b0_pQ*(piQ_hat(-1)-pQ_level_nm_cyc(-1))+b1_pQ*(pQ_level_nm_cyc(-1)-pQ_level_nm_cyc(-2))+pac_expectation_pac_pQ_nm+yhat_nm*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm_cyc(-1))+theta_cost*pcost_nm_rel(-1)+eps_pQ_nm+pi_ss_au;
+	pQ_level_nm =  pQ_level_nm(-1) + b0_pQ*(piQ_hat(-1)-pQ_level_nm_cyc(-1))+b1_pQ*(pQ_level_nm_cyc(-1)-pQ_level_nm_cyc(-2))+pac_expectation_pac_pQ_nm+(yhat_nm_dem/w_qn_nm)*b2_pQ+gamma_ulc_nm*(dln_ulc-pibar_au)+gamma_uck_nm*dln_uc_k+theta_rer*(pcm_aud_level(-1)-pQ_level_nm_cyc(-1))+theta_cost*pcost_nm_rel(-1)+eps_pQ_nm+pi_ss_au;
 
 	[blockname='',name='pcost_nm_rel']
 	// A1 external-intermediate-cost index RELATIVE to the own VA price (stationary; SS=0). Sources with model
@@ -2304,16 +2323,23 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pac_expectation_pac_ib_nm =  (1 - b0_ib)*beta_pac*pac_expectation_pac_ib_nm(+1) + b0_ib*(ib_hat - ib_hat(-1));   // MCE-PAC (m=1), non-mining business investment; target ib_hat (CES user-cost)
 @#else
 	// FR-BDF growth-neutral PAC (replaces the frozen belief-VAR literal, which was minted for the OLD mean-reverting ib_hat and
-	// injected a permanent +0.22 once ib_hat was re-anchored to the persistent ln_Leff_cyc). For a target that error-corrects to
-	// a persistent driver X = (ln_Leff_cyc - sigma_nm*rKB_hat), the discounted expected target growth is kappa_pac_ib*(X - ib_hat),
+	// injected a permanent +0.22 once ib_hat was re-anchored to a persistent driver). For a target that error-corrects to
+	// a persistent driver X = (ln_QN_nm_cyc - sigma_nm*rKB_hat), the discounted expected target growth is kappa_pac_ib*(X - ib_hat),
 	// kappa = b0_ib*(1-rho_ib_aux)/(1-(1-b0_ib)*beta_pac*rho_ib_aux). -> 0 in the LR (ib_hat=X) so investment converges to the
-	// target -> k*=0, output 1:1. Backward (no forward jumper) -> REGIME=0/2 compatible. (Realized-vs-belief seam: closed for ib.)
-	pac_expectation_pac_ib_nm =  kappa_pac_ib*(ln_Leff_cyc(-1) - sigma_nm*rKB_hat(-1) - ib_hat(-1));
+	// target. MUST anchor the SAME X as ib_hat or the EC and expectation fight (A2 adoption 2026-08-01: X switched to the
+	// capital-inclusive ln_QN_nm_cyc together with ib_hat above). Backward (no forward jumper) -> REGIME=0/2 compatible.
+	pac_expectation_pac_ib_nm =  kappa_pac_ib*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1) - ib_hat(-1));
 @#endif
 
 	// PAC restriction rejected on ex-mining series -> ECM speeds retained; SR driver = yhat_nm
 	[blockname='',name='ln_ib_level_nm']
-	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+yhat_nm*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_lambdaN(-1))-ln_K_nm(-1))+eps_ib_nm;
+	// SR accelerator = ECB-BASE GROWTH form (adopted 2026-08-02, second pass, §1.-4): b3_ib multiplies the lagged
+	// CHANGE of the realized identity gap (own-units) — the WP2315 theta·Δy(-1) convention — which (a) matches
+	// b3_ib's own estimation pedigree (0.69 was estimated on the Δ(df) GROWTH gap, see :~4493), and (b) removes the
+	// multiplier-accelerator loop at source: the level form closed dln_ib -> ln_Q_nm_dem -> resid -> b3_ib and needed
+	// theta_dem=0.15 to damp; the growth form is loop-safe at theta_dem=0.05 (all-real spectrum, evidence/gapfix/
+	// v_gf_005). Level-form record: monetary yhat -0.352 @Q7 at theta 0.15; growth form -0.372 @Q8 at theta 0.05.
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_lambdaN(-1))-ln_K_nm(-1))+eps_ib_nm;
 
 	[blockname='',name='pac_expectation_pac_n_nm']
 @#if REGIME == 1
@@ -2323,7 +2349,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#endif
 
 	[blockname='',name='ln_n_level_nm']
-	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+yhat_nm*b5_n
+	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+(yhat_nm_dem/w_qn_nm)*b5_n
 @#if BEVERIDGE == 1
 	    + b_f_n*f_gap(-1)      // v1 (DMP): job-finding rate speeds hiring (b_f_n=0 default -> bit-identical; lagged -> no loop)
 @#endif
@@ -2350,20 +2376,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_au = ln_Q - ln_QN;
 
 	[blockname='',name='yhat_nm']
-	// non-mining-market gap = BELIEF-ONLY proxy the h_pac PAC expectations read (realized gap = yhat_nm_resid).
-	// Stationary AR(rho_ynm) with LAGGED forcing (yhat_dom minus mining demand); mean-reverts to 0, breaks the
-	// within-period yhat_dom->yhat_au->demand cycle. Kept as the damped proxy.
+	// non-mining-market DAMPED PROXY. Since the 2026-08-02 gap re-point (register §1.-4) this is a genuine
+	// belief/expectation state ONLY: its live readers are the four frozen h_pac_* h-vector terms; every
+	// behavioural reader (piQ_hat, n_hat, pQ/ib/n hosts) now reads the REALIZED identity gap
+	// yhat_nm_dem/w_qn_nm. (The pre-2026-08-02 version of this comment claimed BELIEF-ONLY while five
+	// behavioural readers existed, and claimed LAGGED forcing while yhat_dom enters contemporaneously —
+	// both corrected.) Stationary AR(rho_ynm=0.30) on contemporaneous forcing; rho_ynm=1.0 remains explosive
+	// (re-confirmed 2026-08-01: max|eig|=1.0173, DSR/u_meas_bev/share_c_nom eigenvector) — do not re-chase.
 	yhat_nm = rho_ynm * yhat_nm(-1) + (yhat_dom - w_ib*w_ib_m*dln_ib_m + eps_q);
-	ln_q_nm_real = ln_QN_nm + yhat_nm_resid / w_qn_nm;   // reporting-only realized non-mining-mkt output
+	ln_q_nm_real = ln_QN_nm + yhat_nm_dem / w_qn_nm;   // reporting-only realized non-mining-mkt output
 	// Mining utilisation gap: SUPPLY-driven AR(1) around capacity. psi_qm_wd = QUANTITY world-demand leg (psi_qm PRICE channel = 0).
 	[blockname='',name='q_m_gap']
 	q_m_gap = rho_qm * q_m_gap(-1) + psi_qm * pcom_gap + psi_qm_wd * yhat_us(-1) + eps_q_m;
 	[blockname='',name='yhat_nmk_gap']
 	// realized non-market gap: +beta_nmk_c (consumption->private health/edu demand) +beta_nmk_xed (intl-education world-demand)
-	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + beta_nmk_c * yhat_nm_resid(-1) + eps_nmk;
+	yhat_nmk_gap = rho_nmk * yhat_nmk_gap(-1) + beta_nmk_xed * yhat_us + beta_nmk_c * yhat_nm_dem(-1) + eps_nmk;
 	[blockname='',name='yhat_dw_gap']
 	// realized dwelling util gap; +beta_dw_c = consumption->dwellings demand link
-	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + beta_dw_c * yhat_nm_resid(-1) + eps_q_dw;
+	yhat_dw_gap = rho_dw * yhat_dw_gap(-1) + psi_dw * ph_gap(-1) + beta_dw_c * yhat_nm_dem(-1) + eps_q_dw;
 
 	[blockname='',name='i_gap']
 	// Taylor rule: alpha_i<1 (AU estimate); nominal anchoring carried by pibar_au (SEMI-endogenous: omega_pibar=0.30 de-anchoring weight, reverts to pi_ss at 0.93 -- comment fixed 2026-07-03).
@@ -2660,10 +2690,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// === NON-MARKET public (O+P+Q) VA level + Leontief employment leaf ===
 	// Recursive backward leaves (no forward jumper). ln_N_nmk feeds ln_n_level at share_n_nmk => NOT IRF-neutral.
 	[blockname='',name='ln_Q_nmk']
-	// DEMAND-DETERMINED (2026-06-24): realized non-market output = supply norm + the DEMAND-determined gap (yhat_nmk_resid,
+	// DEMAND-DETERMINED (2026-06-24): realized non-market output = supply norm + the DEMAND-determined gap (yhat_nmk_dem,
 	// in GDP-share units, so /w_qn_nmk to express as the sector log-deviation). w_qn_nmk*ln_Q_nmk = w_qn_nmk*ln_QN_nmk +
-	// yhat_nmk_resid, so the headline ln_Q line is unchanged. yhat_nmk_gap is now the BELIEF proxy only (feeds h_pac/PV).
-	ln_Q_nmk = ln_QN_nmk + yhat_nmk_resid / w_qn_nmk;
+	// yhat_nmk_dem, so the headline ln_Q line is unchanged. yhat_nmk_gap is now the BELIEF proxy only (feeds h_pac/PV).
+	ln_Q_nmk = ln_QN_nmk + yhat_nmk_dem / w_qn_nmk;
 	[blockname='',name='dln_Q_nmk']
 	dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1);
 	[blockname='',name='ln_N_nmk']
@@ -2672,7 +2702,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// gain (which lifts non-market VA via the aggregate-potential drag in ln_QN_nmk) does NOT raise public-sector
 	// headcount -- govt workers share the economy-wide labour-efficiency gain (balanced growth / PEER-B). dln_lambdaN==0
 	// for non-lambdaN shocks => BIT-IDENTICAL; SS(dln_lambdaN)=0 => BGP unchanged. (Was the dominant +0.078 of the residual.)
-	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star - nmk_trend);   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) AND the care-economy trend nmk_trend -> CYCLICAL public-employment leaf -> 0 for ANY trend leg (trend govt headcount incl. the care expansion is in ln_N_star). M8 FIX (2026-07-03, deep review): the old +(1-n_q_nmk)*nmk_trend top-up ADDED the care trend to the cyclical leaf -> 1sd eps_nt permanently shifted u_gap -0.23pp and (post-M2) left the cash-rate gap +0.15 %/q PERMANENTLY (natural-rate violation). nmk_trend now gets the same full-netting treatment as population/NAIRU/participation; demand-determined cyclical employment (eps_g -> yhat_nmk_resid -> dln_Q_nmk) is UNAFFECTED. Bit-identical ex-eps_nt/eps_y_nmk.
+	ln_N_nmk = ln_N_nmk(-1) + n_q_nmk * (dln_Q_nmk - g_y - dln_lambdaN - dln_pop_bar - dln_emprate - dln_lfp_star - dln_h_star - nmk_trend);   // net the full labour-SUPPLY trend (lambdaN + pop + (1-u*) via dln_emprate) AND the care-economy trend nmk_trend -> CYCLICAL public-employment leaf -> 0 for ANY trend leg (trend govt headcount incl. the care expansion is in ln_N_star). M8 FIX (2026-07-03, deep review): the old +(1-n_q_nmk)*nmk_trend top-up ADDED the care trend to the cyclical leaf -> 1sd eps_nt permanently shifted u_gap -0.23pp and (post-M2) left the cash-rate gap +0.15 %/q PERMANENTLY (natural-rate violation). nmk_trend now gets the same full-netting treatment as population/NAIRU/participation; demand-determined cyclical employment (eps_g -> yhat_nmk_dem -> dln_Q_nmk) is UNAFFECTED. Bit-identical ex-eps_nt/eps_y_nmk.
 	// === AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN) ===
 	// Farm VA = supply potential (GAGU = ln_QN_ag) + the rainfall/weather gap (GRAIN = yhat_ag_gap, acyclical).
 	// w_qn_ag carved from the market weight; yhat_au inherits w_qn_ag*yhat_ag_gap; ln_N_ag wired into ln_N.
@@ -2719,9 +2749,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='ln_Q']
 	// GDP built BOTTOM-UP as a sum of sector VA contributions + inventories, not potential+gap:
-	// mining + market (w_qn_nm*ln_QN_nm + yhat_nm_resid) + non-market + dwellings + inventories (iv_gap) + agriculture.
+	// mining + market (w_qn_nm*ln_QN_nm + yhat_nm_dem) + non-market + dwellings + inventories (iv_gap) + agriculture.
 	// The gap yhat_au = ln_Q - ln_QN is the residual.
-	ln_Q = w_qn_m * ln_Q_m + w_qn_nm * ln_QN_nm + yhat_nm_resid + w_qn_nmk * ln_Q_nmk + w_qn_dw * ln_Q_dw + iv_gap + w_qn_ag * ln_Q_ag;   // yhat_au inherits w_qn_ag*yhat_ag_gap
+	ln_Q = w_qn_m * ln_Q_m + w_qn_nm * ln_QN_nm + yhat_nm_dem + w_qn_nmk * ln_Q_nmk + w_qn_dw * ln_Q_dw + iv_gap + w_qn_ag * ln_Q_ag;   // yhat_au inherits w_qn_ag*yhat_ag_gap
 
 	// === NOMINAL P*Q OVERLAY (reporting-only, bit-identical) =========================================
 	// Endogenous nominal VA & trade SHARE DEVIATIONS as leaf reporting vars: share_i = w_i*(nom_i - nom_GDP),
@@ -2740,7 +2770,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='share_Qag_nom']
 	share_Qag_nom  = 100*w_qn_ag *(ln_Q_ag  - ln_Q) + w_qn_ag *(pQ_level_nm - pQ_level);
 	[blockname='',name='share_VA_sum_nom']
-	share_VA_sum_nom = share_Qm_nom + share_Qnm_nom + share_Qnmk_nom + share_Qdw_nom + share_Qag_nom;   // closure check (~0; residual = yhat_nm_resid+iv_gap + w_pq-vs-w_qn wedge)
+	share_VA_sum_nom = share_Qm_nom + share_Qnm_nom + share_Qnmk_nom + share_Qdw_nom + share_Qag_nom;   // closure check (~0; residual = yhat_nm_dem+iv_gap + w_pq-vs-w_qn wedge)
 	[blockname='',name='share_x_nom']
 	share_x_nom = 100*w_x*(ln_x_level - ln_Q) + w_x*(p_X_level - pQ_level);
 	[blockname='',name='share_m_nom']
@@ -3393,8 +3423,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='yhat_dom']
 	// FISCAL I-O ROUTING: the non-own-production share of G (1-w_nm_g) drives the belief-proxy non-mining-MARKET gap;
-	// the own-production share lands in non-market POTENTIAL (dln_y_star_nmk), not a market demand gap. BELIEF/REPORT-ONLY
-	// (feeds yhat_nm proxy, not yhat_au). Govt enters three aggregates at three distinct weights — not interchangeable.
+	// the own-production share lands in non-market POTENTIAL (dln_y_star_nmk), not a market demand gap. Feeds the
+	// yhat_nm damped proxy, whose only remaining live readers post-re-point (2026-08-02, §1.-4) are the frozen h_pac
+	// belief expectations — behavioural readers are on yhat_nm_dem. Govt enters three aggregates at three distinct
+	// weights — not interchangeable.
 	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));   // govt = consumption market-input slice + investment
 
 	// GDP-E = GDP-P reconciliation diagnostic (report-only). yhat_E = expenditure gap accumulator; sd_gap = its
@@ -3439,7 +3471,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_prod_nf']
 	dln_prod_nf  = (ln_Q_nonfarm - ln_Q_nonfarm(-1)) - (ln_N_nonfarm - ln_N_nonfarm(-1));   // non-farm labour-productivity growth
 	// ============================ MARKET-DEMAND RESIDUAL GAP (live) ============================
-	// yhat_nm_resid below FEEDS yhat_au, hence headline ln_Q. m_i = MARKET VA content per $; no -w_m import leg
+	// yhat_nm_dem below FEEDS yhat_au, hence headline ln_Q. m_i = MARKET VA content per $; no -w_m import leg
 	// (netted inside m_i), no iv_gap, govt at m_g. De-drifted (each leg minus g_*) => SS=0. The business-investment
 	// leg uses NON-MINING investment (strips the mining-capex level contribution) PLUS a domestic-content spillover
 	// add-back: C4 (2026-07-11, audit Finding 4) -- +phi_mcapex_dom*w_ib_m*dln_ib_m routes the DOMESTIC-CONTENT
@@ -3451,15 +3483,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the analytic SS block needed). phi_mcapex_dom=0 reproduces the pre-C4 equation bit-identically.
 	// dln_ib_m~0 under eps_i => monetary bit-identical either way.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_resid(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0)
 	[blockname='',name='qn_m_abs']
 	qn_m_abs = rho_abs * qn_m_abs(-1) + (1 - rho_abs) * ln_QN_m_cyc;   // smoothed mining capacity (absorption channel); SS=0; MP-exogenous
-	[blockname='',name='yhat_nm_resid']
-	// market residual gap = market-demand VA contribution - market-potential contribution (kappa_mqc=0). SS=0.
-	// LIVE: the market term of yhat_au.
-	yhat_nm_resid = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;
+	[blockname='',name='yhat_nm_dem']
+	// The realized DEMAND-DETERMINED market output gap: VA-content demand level minus potential contribution
+	// (kappa_mqc=0). SS=0. LIVE: the market term of yhat_au; read by the pQ/n behavioural equations (levels)
+	// and the ib accelerator (lagged change); theta_dem error-corrects the accumulator on its lag.
+	// RENAMED from yhat_nm_resid 2026-08-02 (register §1.-4): "resid" wrongly suggested an allocation
+	// leftover — it is the sector's identity output gap (demand = capacity only in the long run, via
+	// theta_dem + component ECs). Pre-2026-08-02 history and docs use the old name.
+	yhat_nm_dem = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;
 
 	// ============ OPTION 0a DIVISION SATELLITE (report-only, feeds nothing live) ============
 	// I-O linkages scoping 2026-07-23: attribution of the market gap to construction / goods / market-services
@@ -3467,27 +3503,27 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// VA share s_div_d of the aggregate market gap PLUS a stationary composition "tilt" that accumulates how the
 	// division's demand mix (o_d_k legs) deviates from the market average (s_div_d x the aggregate demand legs).
 	// The aggregate demand-leg sum is recovered from the live equation as dln_Q_nm_dem - w_qn_nm*g_qnm
-	// + theta_dem*yhat_nm_resid(-1) (i.e. :3174 stripped of its EC term and BGP offset), so no leg is restated.
+	// + theta_dem*yhat_nm_dem(-1) (i.e. :3174 stripped of its EC term and BGP offset), so no leg is restated.
 	// EXACT ADDING-UP BY CONSTRUCTION: sum_d o_d_k = m_k and sum_d s_div_d = 1 (svc = residual params), so
-	// sum_d tilt_d obeys tilt = (1-theta_dem)*tilt(-1) => identically 0, and sum_d yhat_d_rep == yhat_nm_resid.
+	// sum_d tilt_d obeys tilt = (1-theta_dem)*tilt(-1) => identically 0, and sum_d yhat_d_rep == yhat_nm_dem.
 	// The trap var yhat_sat_sum_rep prints that identity (~0 to machine precision in every IRF/simulation).
 	// C4 mining-capex spillover allocated proportional to investment content (o_d_ib/m_ib); eps_q, kappa_mqc
-	// and potential terms inherit proportionally through s_div_d*yhat_nm_resid. No leads, AR(1-theta_dem)
+	// and potential terms inherit proportionally through s_div_d*yhat_nm_dem. No leads, AR(1-theta_dem)
 	// tilts => no BK surface change; nothing reads these vars.
 	[blockname='',name='tilt_cst']
-	tilt_cst = (1-theta_dem)*tilt_cst(-1) + w_c*o_cst_c*(dln_c-g_c) + w_ib*o_cst_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_cst_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_cst_ib*(dln_ih-g_ih) + w_gc*o_cst_g*(dln_g-g_g) + w_gi*o_cst_ib*(dln_ig-g_g) + w_x*o_cst_x*(dln_x-g_x) - s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	tilt_cst = (1-theta_dem)*tilt_cst(-1) + w_c*o_cst_c*(dln_c-g_c) + w_ib*o_cst_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_cst_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_cst_ib*(dln_ih-g_ih) + w_gc*o_cst_g*(dln_g-g_g) + w_gi*o_cst_ib*(dln_ig-g_g) + w_x*o_cst_x*(dln_x-g_x) - s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='tilt_gds']
-	tilt_gds = (1-theta_dem)*tilt_gds(-1) + w_c*o_gds_c*(dln_c-g_c) + w_ib*o_gds_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_gds_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_gds_ib*(dln_ih-g_ih) + w_gc*o_gds_g*(dln_g-g_g) + w_gi*o_gds_ib*(dln_ig-g_g) + w_x*o_gds_x*(dln_x-g_x) - s_div_gds*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	tilt_gds = (1-theta_dem)*tilt_gds(-1) + w_c*o_gds_c*(dln_c-g_c) + w_ib*o_gds_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_gds_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_gds_ib*(dln_ih-g_ih) + w_gc*o_gds_g*(dln_g-g_g) + w_gi*o_gds_ib*(dln_ig-g_g) + w_x*o_gds_x*(dln_x-g_x) - s_div_gds*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='tilt_svc']
-	tilt_svc = (1-theta_dem)*tilt_svc(-1) + w_c*o_svc_c*(dln_c-g_c) + w_ib*o_svc_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_svc_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_svc_ib*(dln_ih-g_ih) + w_gc*o_svc_g*(dln_g-g_g) + w_gi*o_svc_ib*(dln_ig-g_g) + w_x*o_svc_x*(dln_x-g_x) - s_div_svc*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_resid(-1));
+	tilt_svc = (1-theta_dem)*tilt_svc(-1) + w_c*o_svc_c*(dln_c-g_c) + w_ib*o_svc_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_svc_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_svc_ib*(dln_ih-g_ih) + w_gc*o_svc_g*(dln_g-g_g) + w_gi*o_svc_ib*(dln_ig-g_g) + w_x*o_svc_x*(dln_x-g_x) - s_div_svc*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='yhat_cst_rep']
-	yhat_cst_rep = s_div_cst*yhat_nm_resid + tilt_cst;
+	yhat_cst_rep = s_div_cst*yhat_nm_dem + tilt_cst;
 	[blockname='',name='yhat_gds_rep']
-	yhat_gds_rep = s_div_gds*yhat_nm_resid + tilt_gds;
+	yhat_gds_rep = s_div_gds*yhat_nm_dem + tilt_gds;
 	[blockname='',name='yhat_svc_rep']
-	yhat_svc_rep = s_div_svc*yhat_nm_resid + tilt_svc;
+	yhat_svc_rep = s_div_svc*yhat_nm_dem + tilt_svc;
 	[blockname='',name='yhat_sat_sum_rep']
-	yhat_sat_sum_rep = yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_resid;   // adding-up trap: == 0
+	yhat_sat_sum_rep = yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_dem;   // adding-up trap: == 0
 	// division VA levels in SECTOR log units (gap scaled out of its VA-contribution units; potential allocated
 	// proportionally -- divisions share the market potential ln_QN_nm_cyc, which is exactly the first-order
 	// content available without a live per-division supply block):
@@ -3499,18 +3535,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_q_svc_rep = ln_QN_nm_cyc + yhat_svc_rep/(s_div_svc*w_qn_nm);
 
 	// ===================== DEMAND-DETERMINED NON-MARKET (PEER-A HUC) =====================
-	// Mirror of the market dln_Q_nm_dem/yhat_nm_resid machinery with non-market VA contents n_i. Output is the I-O
+	// Mirror of the market dln_Q_nm_dem/yhat_nm_dem machinery with non-market VA contents n_i. Output is the I-O
 	// demand aggregate (private health/edu C + govt C + govt I + intl-edu X), error-correcting to the supply norm
 	// ln_QN_nmk. n_i derived in build_io_bridge.py; n_g = w_nm_g (govt own-production leg). De-drifted (each leg minus
-	// g_*) => SS=0; BGP offset +w_qn_nmk*g_y so the level trends with w_qn_nmk*ln_QN_nmk and yhat_nmk_resid stays SS=0.
+	// g_*) => SS=0; BGP offset +w_qn_nmk*g_y so the level trends with w_qn_nmk*ln_QN_nmk and yhat_nmk_dem stays SS=0.
 	[blockname='',name='dln_Q_nmk_dem']
-	dln_Q_nmk_dem = w_c*n_c*(dln_c-g_c) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*n_x*(dln_x-g_x) - theta_dem_nmk*yhat_nmk_resid(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
+	dln_Q_nmk_dem = w_c*n_c*(dln_c-g_c) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*n_x*(dln_x-g_x) - theta_dem_nmk*yhat_nmk_dem(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
 	[blockname='',name='ln_Q_nmk_dem']
 	ln_Q_nmk_dem = ln_Q_nmk_dem(-1) + dln_Q_nmk_dem;   // de-drifted non-market-demand VA level (driftless I(1), SS=0 in dev)
-	[blockname='',name='yhat_nmk_resid']
+	[blockname='',name='yhat_nmk_dem']
 	// REALIZED non-market gap = demand VA contribution - supply-norm contribution. LIVE: feeds ln_Q_nmk -> ln_Q -> yhat_au.
 	// eps_nmk drives BOTH this (realized) and yhat_nmk_gap (belief proxy), mirroring market eps_q.
-	yhat_nmk_resid = ln_Q_nmk_dem - w_qn_nmk * ln_QN_nmk + w_qn_nmk * eps_nmk;
+	yhat_nmk_dem = ln_Q_nmk_dem - w_qn_nmk * ln_QN_nmk + w_qn_nmk * eps_nmk;
 
 	[blockname='',name='rw_gap']
 	// F11 (2026-07-04 industry-PAC audit): product-wage norm deflated by piQ_dom (ex-mining domestic VA price),
@@ -4044,7 +4080,7 @@ steady_state_model;
     yhat_div       = 0;       // pure residual-identity gap ln_Q_div - ln_QN (report-only)
     dln_Q_nm_dem   = w_qn_nm*g_qnm;       // de-drifted market-demand VA growth
     ln_Q_nm_dem    = 0;       // de-drifted market-demand GDP level
-    yhat_nm_resid  = 0;       // market residual gap
+    yhat_nm_dem  = 0;       // market residual gap
     tilt_cst       = 0;       // 0a division satellite: composition tilts (all legs de-drifted)
     tilt_gds       = 0;
     tilt_svc       = 0;
@@ -4058,7 +4094,7 @@ steady_state_model;
     pcost_nm_rel   = 0;       // A1 external-cost index (all source levels SS=0)
     dln_Q_nmk_dem  = w_qn_nmk*g_y;        // de-drifted non-market-demand VA growth (SS = w_qn_nmk*g_y)
     ln_Q_nmk_dem   = 0;       // de-drifted non-market-demand VA level
-    yhat_nmk_resid = 0;       // realized non-market residual gap
+    yhat_nmk_dem = 0;       // realized non-market residual gap
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
     iv_stock       = 0;       // inventory stock-EC (detrended SS)
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
@@ -4289,25 +4325,33 @@ a_yh_u       = -0.07;
 
 // Consumption PAC auxiliary
 // structural target (PIH): desired consumption tracks PERMANENT INCOME minus REAL user cost.
-rho_c_aux    =  0.581;
-a_c_y        =  0.419;   // unit permanent-income elasticity (=1-rho_c_aux)
-a_c_i        = -0.48;    // SR real-rate anchor, DISPLAY SPACE (x100; /100 in equation); = -a_c_pi
-a_c_pi       =  0.48;    // pair of a_c_i (user cost = real rate (i_gap-pi_au_gap)/100)
+// A2 ADOPTION STAGE 2 (2026-08-01): PURE-COINTEGRATION STRUCTURE — rho_c_aux 0.581 -> 0, every leg loading
+// rescaled by 1/(1-0.581)=2.3866 so the LONG-RUN content is preserved leg-by-leg (LR loading a_x/(1-rho)
+// unchanged); c_hat is now a static structural cointegrating combination (ECB-MC OCOR form) instead of a
+// smoothed AR(1) aux. Tested: BK PASS all metrics, supply closure preserved, monetary yhat_au peak
+// -0.389 vs -0.369 (~5% deeper; research/A2_pac_targets_2026-08-01, evidence/v_e1c_struct_results.txt).
+// The old rho_c_aux=0.581 was an ESTIMATED smoothing persistence; replacing it with imposed structure is a
+// disclosed deviation under the impose-theory-targets policy (register entry, A2 adoption program).
+// kappa_c_gn RE-MINTED and h_pac_c REGENERATED at rho_c_aux=0 the same day (Tier-3 legs A/B coherent).
+rho_c_aux    =  0.0;
+a_c_y        =  1.0;     // unit permanent-income elasticity (=1-rho_c_aux)
+a_c_i        = -1.1455847255369929;    // SR real-rate anchor, DISPLAY SPACE (x100; /100 in equation); = -a_c_pi. (-0.48 x 2.3866, LR preserved)
+a_c_pi       =  1.1455847255369929;    // pair of a_c_i (user cost = real rate (i_gap-pi_au_gap)/100)
 a_c_u        =  0.0;
-a_c_yh       =  0.419;   // unit perm-income elasticity (=1-rho_c_aux) on the disposable-income leg yh_ratio_hat
+a_c_yh       =  1.0;     // unit perm-income elasticity (=1-rho_c_aux) on the disposable-income leg yh_ratio_hat
 
 // Wealth-anchored OCOR consumption-target legs: wealth anchor + small income legs (the relative labour-dominant
 // shape, but small absolute loadings — the large betas are reversion-infeasible, rebuilding the consumption->output
 // amplifier). Not promoted to belief states -> documented seam, no h_pac_c regen.
-a_c_w        =  0.05;    // wealth anchor in the OCOR LEVEL target c_hat (housing-wealth MPC; effective LR loading ~0.12). wealth_gap reverts -> reversion-safe.
+a_c_w        =  0.11933174224343678;    // wealth anchor in the OCOR LEVEL target c_hat (housing-wealth MPC). (0.05 x 2.3866, A2 stage 2 — LR loading ~0.12 unchanged.) wealth_gap reverts -> reversion-safe.
                          // H2 VERDICT (2026-07-04 ECB-MC alignment Stage 3, gate G2 FAIL): the ECB-MC-style wealth-LEVEL
                          // anchor (net worth/income ratio in the consumption target) is DATA-REJECTED for AU:
                          // NW/GDP is I(1) upward-trending in-sample (ADF -0.24, financial deepening) and the dln_c
                          // level loading is nil (t=0.31; estimate_ecbmc_alignment_stage1 G2). The REVERTING wealth_gap
                          // design is therefore ratified, not a gap-model defect. Permanent wealth re-levels reaching
                          // consumption would require the ratio to cointegrate with income -- it does not (yet).
-beta_cl      =  0.03;    // labour permanent-income leg (beta_cl*wt_H_real_gap), additive; small (large loadings sign-flip the monetary IRF)
-beta_ct      =  0.02;    // transfer leg (beta_ct*tr_H_real_gap), additive; smaller (countercyclical)
+beta_cl      =  0.07159904534606205;    // labour permanent-income leg (beta_cl*wt_H_real_gap), additive; small (0.03 x 2.3866, A2 stage 2; large loadings sign-flip the monetary IRF)
+beta_ct      =  0.04773269689737471;    // transfer leg (beta_ct*tr_H_real_gap), additive; smaller (0.02 x 2.3866, A2 stage 2; countercyclical)
 beta_cp      =  0.0;     // property leg DROPPED (wrong-signed/insignificant on AU)
 
 // Business-investment PAC auxiliary
@@ -4454,7 +4498,11 @@ kappa_pac_ib = b0_ib*(1-rho_ib_aux)/(1-(1-b0_ib)*beta_pac*rho_ib_aux);   // FR-B
 kappa_pac_ih = b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux);   // FR-BDF growth-neutral PAC gain on (ln_Leff_cyc - ih_hat); = 0.2373 under promoted b0_ih=0.5397 (was 0.1726 @ b0_ih=0.2974); rho_ih_aux=0.699, beta_pac=0.98
 b1_ib       = 0.33;
 b2_ib       = 0.11;    // depth-2 PAC
-b3_ib       = 0.69;    // REPURPOSED coefficient (T7 provenance fix 2026-07-04): originally estimated as the coef on the Delta(df) gap; live it multiplies yhat_nm in the ib_nm clone (imported-calibration block, see :~3865 banner)
+b3_ib       = 0.69;    // Estimated on the Delta(df) GROWTH gap (T7 provenance fix 2026-07-04). Since 2026-08-02 it
+                       // multiplies the lagged CHANGE of the realized identity gap ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)
+                       // — the ECB-BASE theta·Δy(-1) form — so the application now MATCHES the estimation pedigree
+                       // (the 2026-07-04..2026-08-02 applications to the yhat_nm level and briefly the resid level were
+                       // the documented mismatch).
 // omega_ib and sigma_ces assigned above.
 
 // Equation-by-equation OLS residual standard deviations

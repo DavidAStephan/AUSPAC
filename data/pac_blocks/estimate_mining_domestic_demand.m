@@ -3,7 +3,7 @@ function res = estimate_mining_domestic_demand(outfile)
 %   DOMESTIC demand (mining as inputs to the rest of the economy), controlling for world demand.
 %   PEER-A's GMIN output (A2j) responds to domestic I-O demand egmin AND capacity; AUSPAC's q_m_gap
 %   currently has only the world-demand leg psi_qm_wd*yhat_us. This grounds the missing domestic leg
-%       q_m_gap += psi_qm_dom * yhat_nm_resid(-1).
+%       q_m_gap += psi_qm_dom * yhat_nm_dem(-1).
 %   Joint regression matching the model form:
 %       mining_gap = rho*mining_gap(-1) + psi_wd*world_gap(-1) + psi_dom*dom_gap(-1) + eps
 %   on HP(1600) gaps (x100) of log mining GVA, log non-mining GVA (domestic activity), and log US GDP
@@ -64,7 +64,7 @@ res = struct('psi_qm_dom', psi_qm_dom, 'psi_dom_raw', psi_dom, 't_dom', R.tstat(
              'psi_wd_raw', psi_wd, 't_wd', R.tstat(2), 'rho_raw', rho, 'R2', R.R2, 'N', R.n);
 
 L = {};
-L{end+1} = 'Mining DOMESTIC-demand leg (egmin analogue) -- q_m_gap += psi_qm_dom*yhat_nm_resid(-1)';
+L{end+1} = 'Mining DOMESTIC-demand leg (egmin analogue) -- q_m_gap += psi_qm_dom*yhat_nm_dem(-1)';
 L{end+1} = 'PEER-A GMIN (A2j) responds to domestic I-O demand egmin + capacity; this adds the missing domestic leg.';
 L{end+1} = 'joint HP(1600) regr: mining_gap = rho*lag + psi_wd*US-GDP-gap(-1) + psi_dom*non-mining-gap(-1), 1990+';
 L{end+1} = '';

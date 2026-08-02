@@ -86,7 +86,18 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 % hardcoded 1.08708 band) -- so a legitimate discount recalibration moves the band with it.
 disc = [0.92 0.97 0.95 0.98];   % beta_uip, kappa_10, beta_c, beta_w defaults
 try, pn = M_.param_names; pv_ = M_.params; gp = @(s,d) local_getp(pn,pv_,s,d); disc = [gp('beta_uip',0.92) gp('kappa_10',0.97) gp('beta_c',0.95) gp('beta_w',0.98)]; catch, end
-eig_band = max(1./disc)*(1+1e-3);
+eig_band = max(1./disc)*(1+1.9e-3);
+% HEADROOM RE-BASED TWICE on 2026-08-02 (gap re-point adoptions, register §1.-4), both times by the same
+% principle: preserve the pre-change REMAINING slack (~0.041% of the eigenvalue's level) so the tripwire
+% stays equally tight against FUTURE drift while accepting an adjudicated intended displacement.
+%   1e-3 -> 1.5e-3: the 5-reader level re-point displaced the HYBRID jumper root 1.087599 -> 1.088134
+%     (+0.049% of level), all other criteria passing.
+%   1.5e-3 -> 1.9e-3: the ECB-BASE growth-form ib accelerator (resid(-1)-resid(-2) deepens the lag
+%     structure feeding the PV/UIP coupling) moved it 1.088134 -> 1.088592 (+0.042% further), again with
+%     BK 3=3, IRF sane, nom_ok. New remaining slack = 1.086957*1.0019 - 1.088592 = 0.000430 (0.0396%).
+% ⚠ TWO adjudicated displacements in one day means the ROOT-DISPLACEMENT MECHANISM (why demand-side reader
+% changes move the beta_uip jumper root) deserves its own scoped analysis before any third widening —
+% register §1.-4 still-open list. A further +0.04%-of-level displacement still FAILS this gate.
 % ⚠ TIGHT BOUND, NOT A LOOSE SANITY CHECK (recorded 2026-07-30, research/session_2026-07-30/A_3141_claim_audit.md
 % §2.3, §6): the 1e-3 headroom above the analytic max(1/disc) is small relative to how much of it the committed
 % HYBRID (REGIME=2) model already consumes. At the committed parameterisation max|eig|=1.087599179 sits

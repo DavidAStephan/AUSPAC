@@ -16,7 +16,15 @@
 % Writes dynare/check_pac_restrictions_report.txt. FAIL exits nonzero.
 % =========================================================================
 here = fileparts(mfilename('fullpath'));
-mod  = fileread(fullfile(here,'au_pac.mod'));
+% 2026-07-27 restructure defect, found 2026-08-01: this read fullfile(here,'au_pac.mod'),
+% which after the move resolved to dynare/gates/au_pac.mod -- a file that does not exist --
+% so the gate threw on its first line of real work and has not run since. The committed
+% report was frozen at its last pre-restructure run and printed b0_ih=0.2974 against a live
+% 0.5397. Same class as run_ops_layer.m (register §1.-0.6 item 1); a sweep of every
+% self-locating script under dynare/ found these two and no others, which closes that
+% section's open "other scripts may carry the same defect" worry.
+% au_pac.mod is the PARENT of this folder; self-locating (not bare) so it survives a move.
+mod  = fileread(fullfile(here,'..','au_pac.mod'));
 fail = {}; ok = {};
 num = @(pat) local_num(mod, pat);
 TOL = 1e-9;
@@ -126,7 +134,13 @@ end
 % and tells you how to generate it, mirroring patch_hpac.m's "missing .inc -- run regen_hpac.m
 % first" convention.
 kappa_line = num('^\s*kappa_c_gn\s*=\s*([-\d.eE]+)\s*;');
-cache_path = fullfile(here, 'aux', 'kappa_c_gn_regen.txt');
+% SECOND instance of the 2026-07-27 restructure defect (found 2026-08-01 when the fix above
+% let this file run again): this resolved to dynare/gates/aux/, so the leg SKIPPED silently
+% and the guard reported 16/17 instead of 17/17. That is the leg that exists BECAUSE
+% kappa_c_gn once sat 18.3% stale for three weeks -- it had been inert for five days.
+% Exposure was bounded: .githooks/pre-commit Checks B and C cover the same desync on the
+% correct path, so nothing could actually have been committed stale.
+cache_path = fullfile(here, '..', 'aux', 'kappa_c_gn_regen.txt');
 if isempty(kappa_line)
     fail{end+1} = 'PARSE FAIL: kappa_c_gn';
 elseif exist(cache_path, 'file') ~= 2

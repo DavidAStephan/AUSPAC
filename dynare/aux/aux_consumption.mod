@@ -89,15 +89,15 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
 //   The feared amplifier is TAME (+10% on the monetary output IRF, -0.35->-0.39; prices unchanged: flat AU
 //   price-Phillips) because yh_ratio_hat is the income/output RATIO gap = WEAKLY cyclical (a_yh_y=0.12).
 rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
-rho_c_aux       =  0.581;       a_c_y           = 0.0;          a_c_i           = -0.0048;     % ADOPTED 2026-06-11: mirrors live effective loading a_c_i/100 = -0.48/100 (FR-BDF anchor)
-a_c_pi          =  0.0048;     % ADOPTED 2026-06-11: pair of a_c_i
-a_c_u           = 0.0;          a_c_yh          =  0.419;   // D2 2026-06-23 (SHIPPED): ECB/FR-BDF unit perm-income elasticity (was 0.10); synced to realized au_pac.mod so the h_pac_c forward forecast is consistent
+rho_c_aux       =  0.0;         a_c_y           = 0.0;          a_c_i           = -0.011455847255369929;     % A2 STAGE 2 2026-08-01: mirrors live effective loading a_c_i/100 = -1.1456/100 (rho_c_aux->0, LR content preserved; was -0.0048 at rho=0.581)
+a_c_pi          =  0.011455847255369929;     % A2 STAGE 2: pair of a_c_i
+a_c_u           = 0.0;          a_c_yh          =  1.0;   // A2 STAGE 2 2026-08-01: synced to realized au_pac.mod (=1-rho_c_aux at rho=0; was 0.419) so the h_pac_c forward forecast is consistent
 
 // AR(1) reduced forms for VAR (agents' beliefs)
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Rounds 4-8: PAYG tax + hand-to-mouth income channels
-rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.10;
+rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.23866348448687355;   % A2 STAGE 2: -0.10 x 2.3866 (mirrors live)
 rho_wtH         = 0.50;         alpha_wtH_y     = 0.50;
 alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;        b_HtM           = 0.32;
 
