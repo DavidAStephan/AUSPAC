@@ -21,6 +21,17 @@ Blocks on:
      dynare/aux/pv_literal_hashes.txt. Extracted by equation NAME+TAG (not line number);
      fast, MATLAB-free; catches the stale-paste class (the kappa_c_gn-incident pattern)
      before it reaches a Dynare compile. (A5-pv-literal-guard, 2026-07-23)
+  E. a "X feeds nothing live" / "reporting-only" comment in au_pac.mod that the reference
+     graph falsifies (dynare/aux/check_structural_claims.py, 2026-07-28)
+  F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
+     no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
+  G. a line ADDED to research/ or documentation/ prose that quotes a parameter value the
+     compiled model contradicts (dynare/aux/check_prose_staleness.py, 2026-08-01). Judges
+     added lines only, so historical records are never touched; mark a deliberate historical
+     quote [superseded].
+
+Checks F and G have their OWN triggers (RDP sections / the pin file / prose .md) rather than
+au_pac.mod, and run before the belief-sync early return, so a docs-only commit is still gated.
 
 Reminds (and, with AUSPAC_FULL_SYNC=1 + matlab on PATH, runs+blocks on) the slow Tier-2/3
 h_pac regen when dynare/aux/aux_*.mod or build_pv_var.m are staged.
@@ -142,6 +153,29 @@ def main():
                 print(f"  An ABSENT finding means the figure has NO pin: measure it with")
                 print(f"  dynare/diagnostics/verify_unpinned_figures.m and give it a pin line.")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+                return 1
+
+    # ---- Check G: prose-staleness guard (2026-08-01) ----
+    # Trigger: staged .md under research/ or documentation/. Independent of the belief-sync
+    # early return, same as Check F, so a docs-only commit is still checked.
+    # Rationale: 928 of 3036 parameter-value claims in the prose disagree with the compiled
+    # model. Most are legitimate historical records -- but nothing in the text says which,
+    # so every reader has to go to the code to find out. This guard judges only the lines a
+    # commit ADDS: a line written today quoting a superseded value is a new error, while a
+    # line written in June quoting June's value is history and is never touched. Suppress a
+    # deliberate historical quote with [superseded] on the line.
+    prose_files = re.compile(r"^(research|documentation)/.*\.md$")
+    if check_all or any(prose_files.match(f) for f in staged):
+        guard = os.path.join(REPO, "dynare", "aux", "check_prose_staleness.py")
+        if not os.path.isfile(guard):
+            print(f"{YEL}[prose-stale] WARN: check_prose_staleness.py not found; "
+                  f"skipped Check G{RST}")
+        else:
+            r = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+            print(r.stdout.rstrip() or "", end="\n" if r.stdout.strip() else "")
+            if r.returncode == 2:
+                print(f"{YEL}[prose-stale] model object stale -- Check G could not run.{RST}")
+            elif r.returncode != 0:
                 return 1
 
     if not (touch_literals or touch_hsources):
