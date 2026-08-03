@@ -1818,13 +1818,49 @@ beta_pm_com = 0.2207;   // import-price commodity passthrough (from pi_m equatio
 // Energy / non-energy import split. AU energy imports ~5% of total.
 w_m_ne     = 0.95;      // non-energy share of total imports
 w_m_e      = 0.05;      // energy share of total imports
-// Non-energy import IAD weights (import-CONTENT coefficients, NOT shares — need not sum to 1).
+// Non-energy import IAD weights = wp1044 (Dubois et al., May 2026, references/FR-BDF-update.pdf) Eq (106)
+// contents, VERBATIM, minus the IG leg (0.205) which AUSPAC does not read. They ARE import contents; the
+// previous comment here ("import-CONTENT coefficients, NOT shares -- need not sum to 1") recorded AUDIT L7
+// (2026-06-11, research/MODEL_HISTORY_AND_FINDINGS.md:478) and was correct about the NOUNS. It is wrong
+// about the SLOT. wp1044 builds a LEVEL index D_MO = Sum_j mu_j*D_j (Eq 106) and takes its LOG-DIFFERENCE
+// (Eq 109), so its effective coefficient on dln D_j is the self-normalising share mu_j*D_j / Sum_k mu_k*D_k,
+// which sums to 1 BY CONSTRUCTION OF THE INDEX -- not by any claim that Sum_j mu_j*D_j = M (the level
+// mismatch is absorbed by the free constant beta0 = 4.70 in Eq 108). Proof of the reading from the source
+// itself: Eq (109) constrains the coefficient to one "in order to satisfy the balanced growth path
+// condition", which is coherent only if Delta d_MO = Delta ybar on a BGP; under a log-sum reading it would
+// be 1.278*Delta ybar and the restriction would violate the condition it states.
+// `iad` at :3316 instead applies mu_j DIRECTLY to (dln_j - g_j), i.e. Sum_j mu_j*dln D_j, which equals
+// dln(Sum_j mu_j*D_j) only if all mu_j are equal. They span 0.106-0.337.
+// MEASURED CONSEQUENCE: under a uniform +1% in every demand component (mining recombination included)
+// `iad` = 1.051580 against beta_m_ne = 1.00, while the energy twin gives 0.056530 against beta_m_e = 1.00
+// (a 17.69x UNDER-response). The two errors cancel to a total dln_m elasticity of 1.001828, which is why
+// every aggregate check passed. COMPOSITION is wrong: the implemented consumption leakage inside w_m*dln_m
+// is 0.042481 pp of GDP per 1% of C -- 35.1% of the 0.121000 these very contents imply.
+// VALUES BELOW ARE UNCHANGED pending the basis experiment (data/pac_blocks/iad_basis_experiment.m).
+// ANY FIX MUST MOVE BOTH TWINS IN THE SAME COMMIT: correcting non-energy alone takes the GDP-E closure
+// error from -0.042% to +1.085%, i.e. WORSE (Sum_j w_j - w_m = 1.000000 exactly, so the expenditure
+// identity closes iff the import elasticity is 1).
+// AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.
 w_iad_ne_c  = 0.193;
 w_iad_ne_ib = 0.276;
 w_iad_ne_ih = 0.161;
 w_iad_ne_g  = 0.106;
 w_iad_ne_x  = 0.337;
-// Energy import IAD weights (wp1044 Eq 107 — small for AU)
+// Energy import IAD weights = wp1044 Eq (107) contents, VERBATIM, minus the CG leg (0.008). NB the value
+// mapped to dln_g below (0.009) is wp1044's IG coefficient, not its CG coefficient (0.008) -- the non-energy
+// twin maps the same model variable dln_g to CG (0.106) correctly, so the two twins read two different source
+// columns. Immaterial in magnitude; recorded because it is a transcription slip.
+// SAME SLOT DEFECT AS THE NON-ENERGY TWIN (see :1821 and IAD_AUDIT_v2.md sec 2.2), AND FAR LARGER HERE:
+// under a uniform +1% in every demand component, with mining capex stripped and no add-back (:3320),
+// iad_e = 0.056530 against beta_m_e = 1.00 imposed at :1843, and iad_e enters dln_m_e at :3370 with a
+// LITERAL UNIT COEFFICIENT -- a 17.69x UNDER-response, i.e. beta_m_e's imposed unit elasticity is nullified.
+// This partly cancels the non-energy twin's +5.2% OVER-response, which is why the aggregate dln_m elasticity
+// is 1.001828 and no aggregate check ever caught either. THE TWO TWINS MUST BE CORRECTED IN THE SAME COMMIT.
+// An AU energy/non-energy content split IS derivable in-repo: Table 2's P6 row of data/io_tables_australia.xlsx
+// is indexed BY PRODUCT, so energy products are identifiable by IOIG code 601/701/1701 (first cut 2026-08-04:
+// mu_e_c ~ 0.003; energy = 65,914/589,795 = 11.18% of total imports). It is subject to the same frame and
+// mu_ih limits as the non-energy re-basing and is NOT promotion-grade. The re-LINEARISATION, by contrast,
+// needs no AU data at all.
 w_iad_e_c   = 0.027;
 w_iad_e_ib  = 0.007;
 w_iad_e_ih  = 0.001;
@@ -1832,14 +1868,64 @@ w_iad_e_g   = 0.009;
 w_iad_e_x   = 0.014;
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
-gamma_m_ne = -0.40;     // relative-price elasticity (calibrated; AU can't identify it)
+gamma_m_ne = -0.40;     // relative-price elasticity. CALIBRATED-DISCLOSED as a STABILITY-MOTIVATED
+                        // CONSERVATIVE FLOOR -- not as "AU can't identify it", and not as a midpoint.
+                        // (i) results_imports_dl.txt's annotation "gamma WRONG-SIGNED (+) -> AU cannot identify
+                        // relative price" is FALSE: it is a REPORTING error, not a sign. The recovery needs a
+                        // /100 (percent-class LHS on a FRACTION-class s_gap_proxy, prepare_trade_price_data.m:163)
+                        // and a SIGN FLIP (s_gap_proxy up = AUD APPRECIATION; model s_gap up = DEPRECIATION -- the
+                        // convention is written down at estimate_rer_commodity.m:9-12 and the trade estimators
+                        // never apply it). Corrected, EVERY AU estimate is RIGHT-signed.
+                        // (ii) Identification nonetheless FAILS, for a better reason: ln_m and ln_d_iad are NOT
+                        // cointegrated (Step-1 residual/penratio ADF -1.31 const+trend; Step-2 ECM t on z(-1)
+                        // = -1.98 against a Banerjee/MacKinnon 5% cv near -3.5..-3.8), so every Step-1 t-ratio is
+                        // non-standard; HAC(NW8) on the production spec gives t = +1.58.
+                        // (iii) The MAGNITUDE is not pinned and this value is a FLOOR, not a centre. Levels
+                        // coefficients on a STATIONARY regressor are attenuated: with rho(s_gap) = 0.7846
+                        // (half-life 2.4q) against an import half-life ~14q at b0 = 0.048, the attenuation factor
+                        // is b0*rho/(1-(1-b0)*rho) = 0.1488 (6.7x). The production levels read -0.54 therefore
+                        // implies roughly -3.6 unattenuated, and every unattenuated ADL/ECM read on AU data is
+                        // LARGER in magnitude than 0.40 (measured -0.60 to -6.6 across specifications, several on
+                        // statistically meaningless denominators -- NO INTERVAL IS QUOTABLE). -0.40 is retained
+                        // because tripling |gamma_m_ne| triples the FX->trade->yhat->Taylor loop gain in a model
+                        // with 0.0396% of HYBRID band left (check_bk.m:92-108). For reference, wp1044's own
+                        // non-energy relative-price elasticity is beta1 = 1.05 with s.e. 1.16 -- insignificant in
+                        // France too, on a different regressor (p_X - p_MO, not the RER).
+                        // See research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 4.3-4.4.
 gamma_m_pne = -0.40;    // S2 FINAL (2026-07-04): expenditure-switching on the p_M_ne EC RESIDUAL (transitory un-passed-through import-price component; stationary SS=0 all shocks). Same calibrated scale as gamma_m_ne.
 gamma_m_pe  = -0.19;    // S2 FINAL: energy twin (p_M_e EC residual; fuel-price switching)
-b0_m_ne    =  0.0480;   // EC speed (PROMOTED 2026-07-24 fix-fleet A1: corrected A2304098T SA series, t=-2.01 N=126;
+b0_m_ne    =  0.0480;   // EC speed. CALIBRATED-BY-OLS, not "estimated and significant" (PROMOTED 2026-07-24
+                        // fix-fleet A1: corrected A2304098T SA series; N=126 at the time, 131 on the 2026Q1
+                        // vintage). The cited t=-2.01 is the STEP-2 ECM statistic on z(-1), whose null
+                        // distribution under NO COINTEGRATION (Banerjee/Boswijk) has a 5% cv near -3.5..-3.8,
+                        // NOT -1.96: at -2.01 (replicated -1.98, 2026-08-04) it FAILS TO REJECT no
+                        // cointegration, and ln_m/ln_d_iad are not cointegrated in any specification tested
+                        // (IAD_AUDIT_v2.md sec 4.4). The model-basis re-estimation -- all five iad legs
+                        // demeaned as :3316 demeans them, ln_m HP1600-detrended as :3309/:3324 imply, no
+                        // deterministic trend -- returns b0 = 0.1100 (t -3.48), i.e. 2.3x this value; that
+                        // discrepancy is OPEN and is not resolved by this comment. Register Leg-E / T3.
                         // pre-fix 0.0618 was estimated on wrong series A2304223T Trend OTC, re-transcribed by 0a1c195 off a stale cache)
 b1_m_ne    =  0.0804;   // dln_m AR(1) (PROMOTED 2026-07-24 A1: corrected series, t=+1.08 full-sample -- KEPT small-but-estimated,
                         // not zeroed (pre-COVID subsample 0.2003 t=2.23 supports nonzero); pre-fix 0.2320 was Trend-inflated)
-// Energy import ECM (5% of imports; no AU split)
+// Energy import ECM (5% of imports by w_m_e). The parenthetical "no AU split" previously here is FALSE: an
+// AU energy/non-energy split IS derivable from data/io_tables_australia.xlsx (Table 2's P6 row is indexed by
+// PRODUCT; IOIG 601/701/1701 give energy = 11.18% of total imports, derived 2026-08-04). w_m_e = 0.05 is an
+// ABS 5368 merchandise-trade share and is a DIFFERENT concept from the I-O content share -- the divergence is
+// a register item (T3-8), not an asserted error.
+// PROVENANCE, checked line by line against wp1044 (references/FR-BDF-update.pdf) 2026-08-04:
+//   beta_m_e  = 1.00  == Eq (110)'s literal unit coefficient on d_MNRJ.                        OK
+//   gamma_m_e = -0.19 == Table 3.8.6 beta0.                                                    OK
+//   b0_m_e    = +0.11 == Table 3.8.7 beta2 = -0.11 under AUSPAC's m_e_gap = target - level.    OK
+//   b1_m_e    = +0.38 vs Table 3.8.7 beta1 = -0.38 on Delta m_NRJ,t-1 in Eq (111).             *** SIGN FLIP ***
+// The AR(1) has no convention flip to absorb the sign: :3370 uses it as "+ b1_m_e*dln_m_e(-1)", so a DAMPING
+// term is compiled as an AMPLIFYING one. The cumulative response of dln_m_e to iad_e is 1/(1-0.38) = 1.613 as
+// compiled against 1/(1+0.38) = 0.725 at the source value -- 2.2x, on the same leg any IAD renormalisation
+// moves. Dynamic consequence NOT MEASURED. This is an ESTIMATION decision for the human and must NOT be
+// bundled into a renormalisation commit (it would make an eigenvalue move un-attributable against the 0.0396%
+// of HYBRID band left, check_bk.m:92-108). Register T3-7.
+// Note also: wp1044 Eq (111) puts 1.26 (Table 3.8.7 beta0) on Delta d_MNRJ where :3370 puts a literal 1, with
+// an explicit (1-beta0-beta1)*Delta ybar BGP-restoring term AUSPAC omits (coherent in deviation form).
+// See research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 1 item 13, sec 6.4.
 beta_m_e   = 1.00;
 gamma_m_e  = -0.19;
 b0_m_e     = 0.11;
@@ -3310,12 +3396,27 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// --- Energy / non-energy import split ---
 
-	// Non-energy IAD (import-weighted absorption of demand). Mining capex is import-heavy: strip it from the generic
-	// dln_ib term and route the sole mining channel via omega_m_imp*w_ib_m*dln_ib_m.
+	// Non-energy IAD (import-weighted absorption of demand). Mining capex is routed on its OWN import content
+	// (omega_m_imp) rather than the generic dln_ib coefficient: strip it from the generic dln_ib term and route
+	// the sole mining channel via omega_m_imp*w_ib_m*dln_ib_m. NB the previous wording here ("Mining capex is
+	// import-heavy") is FALSE on the compiled parameters: omega_m_imp = 0.174 < w_iad_ne_ib = 0.276, so holding
+	// total dln_ib fixed a shift toward mining LOWERS iad by w_ib_m*(0.174-0.276) = -0.02142 per 1%. Corroborated
+	// on AU data: omega_m_imp = 0.174 sits BELOW the AU private-GFCF import content 0.2263 (ABS 5209 I-O, derived
+	// 2026-08-03). (A rise in dln_ib_m with non-mining unchanged still raises iad by +omega_m_imp*w_ib_m = +0.0365
+	// -- the netting is CORRECT; the falsified claim is the RELATIVE content.) The generic coefficient is read as
+	// the NON-MINING content, which is what wp1044 measures (France's I_B is essentially all non-mining) and what
+	// this strip-and-route structure asserts. omega_m_imp itself is CALIBRATED with no reproducing artefact and is
+	// load-bearing at :1727 (phi_mcapex_dom), so it must not be rescaled here.
+	// AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.4.
 	[blockname='',name='iad_ne']
 	iad =  w_iad_ne_c * (dln_c - g_c) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (dln_x - g_x) + omega_m_imp * w_ib_m * dln_ib_m;
 
-	// Energy IAD (strip mining capex; no energy-good import content).
+	// Energy IAD (strip mining capex; mining capex is capital equipment asserted to have no energy-good import
+	// content -- documentation/_provenance/paper_redraft/4-8-trade.md:61). Because there is no add-back, the
+	// energy content of business investment this equation carries is w_iad_e_ib*w_ib*(1-w_ib_m), i.e. wp1044's
+	// 0.007 is read as the NON-MINING content (which is what France measures), NOT as an AU aggregate to be
+	// restated. That reading is deliberate, matches the non-energy twin's :3313 structure, is the RULE adopted
+	// at IAD_AUDIT_v2.md sec 2.4, and it fixes N_iad_e = 0.0209289.
 	[blockname='',name='iad_e']
 	iad_e =  w_iad_e_c * (dln_c - g_c) + w_iad_e_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_e_ih * (dln_ih - g_ih) + w_iad_e_g * (dln_g - g_g) + w_iad_e_x * (dln_x - g_x);
 

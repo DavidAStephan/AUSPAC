@@ -7,6 +7,11 @@
 % Since 95% of imports are non-energy (w_m_ne=0.95), we estimate the aggregate
 % imports OLS and use the result for the non-energy block. Energy block keeps
 % wp1044 calibration (b0_m_e=0.11, b1_m_e=0.38, beta_m_e=1.0, gamma_m_e=-0.19).
+% ^ NOTE 2026-08-04 (w_iad audit): b1_m_e is compiled at +0.38 in au_pac.mod:1846 and used at
+% :3370 as +b1_m_e*dln_m_e(-1), but wp1044 Table 3.8.7 gives beta1 = -0.38. A damping term
+% compiled as amplifying changes the energy block's cumulative response by ~2.2x. RECORDED,
+% deliberately NOT fixed here: the value change is an estimation decision and must not ride
+% inside another commit (register 1.-6; dynamic consequence unmeasured).
 %
 % iad enters with unit elasticity per model equation; we compute iad_data from
 % weighted final-demand growth and use it as a known offset.
@@ -19,7 +24,11 @@ D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
 M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
 
-% wp1044 iad weights (from au_pac.mod lines 819-823)
+% wp1044 iad weights (copied from au_pac.mod; line numbers in the old comment were stale).
+% AUDIT 2026-08-04: these are wp1044 Eq (106) CONTENTS applied directly to growth rates, where
+% the source log-differences a LEVEL index and so implies self-normalising SHARES. Consumption
+% is weighted 0.193 where its share-form weight is ~0.42. Left AS-IS on purpose so this
+% estimator keeps reproducing the compiled model; do not "fix" it here in isolation.
 w_iad_ne_c  = 0.193;
 w_iad_ne_ib = 0.276;
 w_iad_ne_ih = 0.161;
@@ -142,10 +151,19 @@ gamma_m_hat = b(4) / b0_m_hat;
 b1_m_hat    = b(5);
 
 fprintf('\nRecovered structural parameters (write to b0_m_ne, b1_m_ne, beta_m_ne, gamma_m_ne):\n');
-fprintf('  b0_m    = %+8.4f  (ECM speed, wp1044 0.06)\n', b0_m_hat);
-fprintf('  beta_m  = %+8.4f  (LR income elasticity, wp1044 1.5)\n', beta_m_hat);
-fprintf('  gamma_m = %+8.4f  (LR RER elasticity, wp1044 -0.4)\n', gamma_m_hat);
-fprintf('  b1_m    = %+8.4f  (AR(1), wp1044 0.23)\n', b1_m_hat);
+% PROVENANCE CORRECTION 2026-08-04 (w_iad audit, research/w_iad_audit_2026-08-03/): the four
+% comparators below were attributed to wp1044 but DO NOT APPEAR in its import block. Checked
+% against references/FR-BDF-update.pdf: Eq (108) puts a literal 1 on d_MO with beta0 = 4.70,
+% beta1 = 1.05 (s.e. 1.16 -- insignificant in France too) and beta2 = 0.56; Eq (109) gives
+% -0.12 and carries NO AR(1) term at all. The old labels (0.06 / 1.5 / -0.4 / 0.23) have no
+% source in that paper. They are struck rather than replaced: the audit found this equation's
+% beta is UNIDENTIFIED on AU data (beta_hat spans 0.14-3.16 across bases and detrending, and
+% ln_m/ln_d_iad do not cointegrate in any form tested), so a "target" column here invites a
+% comparison that the data cannot support.
+fprintf('  b0_m    = %+8.4f  (ECM speed; compare au_pac.mod b0_m_ne, calibrated-by-OLS)\n', b0_m_hat);
+fprintf('  beta_m  = %+8.4f  (LR income elasticity; NOT IDENTIFIED on this data -- see audit)\n', beta_m_hat);
+fprintf('  gamma_m = %+8.4f  (LR RER elasticity; model keeps -0.40 as a conservative floor)\n', gamma_m_hat);
+fprintf('  b1_m    = %+8.4f  (AR(1); wp1044 Eq 109 has no AR(1) term)\n', b1_m_hat);
 
 %% Save
 out.b = b; out.se = se; out.tstat = tstat; out.R2 = R2; out.N = N;
