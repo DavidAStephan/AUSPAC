@@ -1,7 +1,8 @@
 %% check_gn_residuals.m  --  Growth-neutrality residual diagnostic (CORRECTED)
 %
-% RUN FROM REPO ROOT: matlab -batch "addpath('dynare'); check_gn_residuals"
-% (parses dynare/au_pac.mod relative to cwd).
+% RUN FROM REPO ROOT: matlab -batch "addpath('dynare'); addpath('dynare/gates'); check_gn_residuals"
+% (parses dynare/au_pac.mod relative to cwd; the gates/ addpath is needed since the
+% 2026-07-27 restructure moved this script into dynare/gates/ — verified live 2026-08-03).
 %
 % SCOPE (2026-07-25, NEXT_STEPS 1.1): this script is now the SINGLE SOURCE for the RDP's
 % growth-neutrality accounting (Appendix F Table 47 = tables/tab_F_growth_neutral.tex, and
