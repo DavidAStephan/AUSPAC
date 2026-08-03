@@ -13,7 +13,25 @@
 % wedge (5) simulated all-NaN. Now T,R are built from the decision rule dynare ACTUALLY solves (oo_.dr.ghx/ghu
 % via QZ), so the simulated law of motion is exact for the solved model.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+
 dynare au_pac.mod -DREGIME=0 nograph
+
+% REPORT CAPTURE (added 2026-08-03, main session): this gate emitted its verdicts to the CONSOLE
+% ONLY -- it wrote no artifact at all, so its evidence (now including identity (6) and the sd_gap
+% control block that the sd_gap investigation relies on) survived only in a terminal scrollback.
+% Every other battery member leaves a report. The gate uses ~19 direct fprintf calls rather than
+% an L{} accumulator, so `diary` captures them verbatim with no restructuring and no behaviour
+% change. Delete-first because diary APPENDS (a stale run must not accrete onto a fresh one).
+% Started AFTER the dynare call on purpose: the preprocessor resets diary state (verified -- an
+% earlier placement above the call captured one line then went silent), and this also keeps the
+% compile chatter out of the artifact.
+gates_dir = fileparts(mfilename('fullpath'));
+repfile = fullfile(gates_dir, 'check_identities_report.txt');
+if exist(repfile, 'file'), delete(repfile); end
+diary(repfile); diary on;
+cleanupDiary = onCleanup(@() diary('off'));   % survives an error() or assert() exit
+fprintf('check_identities run %s   au_pac.mod compiled REGIME=0\n', datestr(now, 'yyyy-mm-dd HH:MM:SS'));
+
 n = M_.endo_nbr; ne = M_.exo_nbr;
 P = @(nm) M_.params(strcmp(M_.param_names,nm));
 row = @(v) find(strcmp(M_.endo_names,v),1);
@@ -59,6 +77,14 @@ fprintf('\n(1) max|ln_QN_recon - ln_QN|                = %.3e   (VA-sum == poten
 fprintf('(2) max|ln_Q - (ln_QN + yhat_au)|          = %.3e   (GDP decomposition)\n', max(abs(id2)));
 fprintf('(3) max|yhat_au - sum(sector gaps + iv)|   = %.3e   (production-gap aggregation)\n', max(abs(id3)));
 
+% (6) import-deflator composite identity (register close 2026-08-03, research/sd_gap_2026-08-03 W2):
+%     p_M_level == w_m_ne*p_M_ne_level + w_m_e*p_M_e_level identically. Marginal guard value is the
+%     recursion FORM premises (single unconditional assignment each; same LT_P group; zero SS) -- the
+%     weight-sum premise is already Check H (i).4. Drift-row style: zero in exact arithmetic; the
+%     residual is a STATIC function of the state (QZ row-error), it does NOT accumulate over H.
+id6 = gv('p_M_level') - (P('w_m_ne')*gv('p_M_ne_level') + P('w_m_e')*gv('p_M_e_level'));
+fprintf('(6) max|p_M_level - (w_ne*p_M_ne + w_e*p_M_e)| = %.3e   (import-deflator composite identity)\n', max(abs(id6)));
+
 % --- (5) production-vs-expenditure wedge sd_gap = yhat_E - yhat_au ---
 sd = gv('sd_gap'); ya = gv('yhat_au'); yE = gv('yhat_E');
 fprintf('\n(5) PRODUCTION(yhat_au) vs EXPENDITURE(yhat_E) wedge sd_gap = yhat_E - yhat_au:\n');
@@ -66,9 +92,9 @@ fprintf('    std(yhat_au)=%.4f  std(yhat_E)=%.4f  std(sd_gap)=%.4f  -> sd_gap/yh
         std(ya)*100, std(yE)*100, std(sd)*100, std(sd)/std(ya));
 fprintf('    corr(yhat_au,yhat_E) = %.4f   (1 = identical cycle)\n', corr(ya',yE'));
 fprintf('    max|sd_gap| over sim = %.4f%% (x100)\n', max(abs(sd))*100);
-chk = max(abs([id1 id2 id3]),[],'all') < 1e-8;
+chk = max(abs([id1 id2 id3 id6]),[],'all') < 1e-8;
 vs = 'FAIL'; if chk, vs = 'PASS'; end
-fprintf('\nBY-CONSTRUCTION IDENTITIES (1)-(3): %s (all < 1e-8)\n', vs);
+fprintf('\nBY-CONSTRUCTION IDENTITIES (1)-(3),(6): %s (all < 1e-8)\n', vs);
 % yhat_E stationarity check (is the expenditure accumulator mean-reverting or I(1)?)
 % NB eig(T) = the state-transition eigenvalues padded with zeros for the non-state variables.
 ev = abs(eig(T)); fprintf('   NB max|eig(T)|=%.6f ; #|eig|>0.999 (unit-root accumulators incl yhat_E) = %d\n', max(ev), sum(ev>0.999));

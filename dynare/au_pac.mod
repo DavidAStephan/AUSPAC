@@ -2814,7 +2814,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='share_ig_nom']
 	share_ig_nom = 100*w_gi*(ln_IG - ln_Q) + w_gi*(p_Qg_level - pQ_level);   // govt investment (govt-deflator proxy)
 	[blockname='',name='share_E_sum_nom']
-	share_E_sum_nom = share_c_nom + share_ib_nom + share_ih_nom + share_g_nom + share_ig_nom + share_x_nom - share_m_nom;   // expenditure closure check (~sd_gap; imports enter with MINUS)
+	share_E_sum_nom = share_c_nom + share_ib_nom + share_ih_nom + share_g_nom + share_ig_nom + share_x_nom - share_m_nom;   // expenditure closure check; imports enter with MINUS. NOT ~ sd_gap (claim retired 2026-08-03): measured std 7.94 and corr with sd_gap only 0.19 -- the star-target terms, the price block and the free-vs-error-corrected difference all sit between the two objects, so a low correlation is the predicted result, not noise
 	// === end NOMINAL P*Q OVERLAY =========================================================================
 
 	[blockname='',name='ln_C_star']
@@ -3465,8 +3465,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='iv_gap']
 	iv_gap = iv_stock - iv_stock(-1);   // changes-in-inventories/GDP = the stock flow (the ln_Q contribution)
 	// === GDP-E (expenditure approach), built as a PROPER output GAP to reconcile with GDP-P ====
-	// Full-coverage import-netted expenditure-GDP LEVEL minus the same aggregate potential ln_QN -> reconciles up to a
-	// small stationary discrepancy sd_gap. Report-only. Uses the FULL govt weight w_g (expenditure concept), unlike yhat_dom.
+	// Full-coverage import-netted expenditure-GDP LEVEL minus the same aggregate potential ln_QN -> reconciles up to the
+	// statistical-discrepancy gap sd_gap: stationary BY the theta_E error-correction and NOT small -- its std is 0.84x the
+	// output gap's own, and 1.4x-7x the ABS E-vs-P counterpart depending on which comparator (published SD, chain-volume
+	// direct, scale-free, or innovation-matched) is used. Measured 2026-08-03; panel:
+	// research/sd_gap_2026-08-03/sd_gap_data_benchmark.py; leg attribution: diagnostics/sd_gap_decomp_report.txt.
+	// Report-only. Govt enters as w_gc + w_gi (= w_g by Check H (g)) -- the full expenditure concept, unlike yhat_dom's market slice.
 	[blockname='',name='ln_Q_E']
 	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q.
 	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
@@ -3474,8 +3478,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus aggregate potential (same ln_QN as GDP-P)
 	// === BOTTOM-UP DIVISIA DIAGNOSTIC — gross-expenditure residual, report-only ====
 	// ln_Q_div = the FREE gross-expenditure Divisia level (= ln_Q_E without the -theta_E EC anchor); yhat_div =
-	// ln_Q_div - ln_QN. Report-only. yhat_div does NOT match the production gap yhat_au (gross-vs-VA wedge; the
-	// expenditure Divisia can't see supply-driven gaps), so sd_gap is the intrinsic, bounded gross-vs-VA discrepancy.
+	// ln_Q_div - ln_QN. Report-only. yhat_div does NOT match the production gap yhat_au: a gross-vs-VA basis wedge
+	// (the expenditure Divisia cannot see supply-driven VA -- eps_q/eps_nmk enter market/non-market VA with no
+	// expenditure counterpart; mining reads foreign activity only and ag is weather; dwellings DOES carry a lagged
+	// beta_dw_c demand feed, so "demand-blind" is true of mining and ag, not of dwellings). sd_gap is bounded BY
+	// theta_E, not intrinsically: yhat_div-yhat_au is the FREE wedge that ln_Q_div never error-corrects -- measured
+	// std 5.60 vs the filtered 2.07 (2.7x), with variance-ratio evidence pointing I(1)-ward. Keeping the two measures
+	// un-reconciled is AUSPAC's deliberate choice (PEER-B instead averages them, 2/3 E + 1/3 P, freezing discrepancies).
+	// Attribution by leg and by shock: diagnostics/sd_gap_decomp_report.txt.
 	[blockname='',name='ln_Q_div']
 	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + g_y;
 	[blockname='',name='yhat_div']

@@ -1,0 +1,201 @@
+IAD BASIS EXPERIMENT -- W2 (research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7)
+Generated 04-Aug-2026 08:29:33 by data/pac_blocks/iad_basis_experiment.m
+
+IDENTIFICATION NOTE: beta is NOT identified on this data. Across bases and detrending choices
+beta_hat spans 0.14-3.16; ln_m and ln_d_iad are not cointegrated in any form tested (Step-2 t on
+z(-1) = -1.98 vs a Banerjee/MacKinnon ECM 5% cv near -3.5..-3.8); corr(ln_d_iad, t) = 0.9337.
+Step 1b measures the DISPERSION of beta_hat across specifications. It does NOT test beta = 1.
+All t-ratios in Steps 1 and 1b are NON-STANDARD under no cointegration.
+
+model_object.json stamp: mod_sha1=83f4a59f8ce966a61bf98355cb849151986c2eca generated=2026-08-03T15:57:17 repo_head=98e6558d59fa3f0b57458977033b711affe6a55f
+(cross-check against `python3 dynare/aux/model_facts.py --check` before trusting the run)
+
+================================================================================
+SECTION 2 -- PARAMETER-ARITHMETIC DIAGNOSTICS (closed-form; no data; IAD_AUDIT_v2 sec 2)
+================================================================================
+Uniform +1% demand shock (incl. dln_ib_m), status quo: iad=1.051580 (vs beta_m_ne=1.00, +5.16%), iad_e=0.056530 (vs beta_m_e=1.00, 17.69x UNDER)
+  dln_m (blended) = w_m_ne*iad + w_m_e*iad_e = 1.001828
+
+T1a (RULE-NM) normalisation invariant (sec 2.4):
+  N_iad_ne = 0.2543554000   (target 0.2543554000)
+  N_iad_e  = 0.0209289000   (target 0.0209289000)
+  kappa_ne: c=0.417329 ib=0.141062 ih=0.037978 g=0.083348 x=0.331229 s_ibm=0.088931  recombined=1.000000000000 (assert A7 <1e-12: 1)
+  kappa_e:  c=0.709545 ib=0.043481 ih=0.002867 g=0.086005 x=0.167233              recombined=1.000000000000 (assert A7 <1e-12: 1)
+
+Leakage inside w_m*dln_m (pp of GDP per 1% of own growth), sec 2.4:
+leg        status quo          T1a      FR target     sq/tgt    T1a/tgt
+c            0.042481     0.099346       0.121000      35.1%      82.1%
+ib_nm        0.047705     0.024745       0.029064     164.1%      85.1%
+ib_m         0.007984     0.004081       0.004750     168.1%      85.9%
+ih           0.035190     0.008331       0.009720     362.0%      85.7%
+g            0.023265     0.019201       0.023000     101.1%      83.5%
+x            0.073795     0.074297       0.087750      84.1%      84.7%
+(read the T1a/target column, not sq/target -- IAD_AUDIT_v2.md sec 2.4)
+
+GDP-E closure identity (sec 2.5): Sum_j w_j - w_m =
+  1.000000 (exact target 1.000000; identity closes iff import elasticity = 1)
+configuration                    elasticity        Dln_Q_E identity error
+status quo                         1.001828       0.999580        -0.042%
+non-energy fixed alone             0.952826       1.010850         1.085%
+both twins fixed (T1a)             1.000000       1.000000         0.000%
+kappa=mu*w/w_m (WITHDRAWN)         1.105893       0.975645        -2.436%
+Trigger (stop condition 5): non-energy-only makes the identity WORSE than status quo -- both twins must move together.
+
+Basis (b) kappa=mu*w/w_m -- DIAGNOSTIC ONLY, frame-consistency residual of the AUSPAC fix, NOT a test:
+  kb_c=0.461522 kb_ib=0.156000 kb_ih=0.042000 kb_g=0.092174 kb_x=0.366304  Sum=1.118000 (vs w_m identity: GDP-E error -2.436%)
+
+Basis (c-prime) SEVEN-LEG (report only, sec 7.1; EXPERIMENTAL literal mu_iad_ig_fr=0.205):
+  N_iad_ne(7-leg) = 0.2625554000  (was 0.2543554000); every kappa rescales by 0.968768 (target 0.968768)
+  kappa_ig(7-leg) = 0.031232; recombined non-energy kappa (7-leg) = 1.000000000000
+
+================================================================================
+SECTION 3 -- AU IMPORT-CONTENT ARTEFACT (data/import_content_au.csv), sec 7.2
+================================================================================
+P6 total imports (all products) = 589795.0  (ref 589795); energy (601/701/1701) = 65914.0 = 11.1757% (ref 65914 = 11.18%)
+A2: leak_C (this port) = 0.171851 vs io_bridge_coefficients.csv w_nm_m = 0.171851 -> PASS
+A3 (C column only, <5e-03): va_C+mu_C+tax_C-1 = 0.00108748 -> PASS
+   REPORT only (not asserted): resid G=0.0522 GFCF_total=0.0727 X=0.0304 (ref ~0.052/0.058/0.030)
+
+AU import contents, direct+indirect (ABS 5209 2021-22, nominal basic prices), this-pass MATLAB port:
+leg                  mu     mu_e       va      spend
+C                0.1708   0.0125   0.8281  1284659.7
+G                0.0557   0.0013   0.8920   593514.0
+GFCF_priv        0.2263   0.0030   0.7154   457042.0
+GFCF_pubcorp     0.1509   0.0036   0.7021    41224.2
+GFCF_govt        0.1968   0.0033   0.6977   108041.9
+GFCF_total       0.2160   0.0031   0.7113   606308.1
+INV              0.7795   0.1191   0.4059     6408.6
+X                0.1396   0.0205   0.8300   644384.9
+X+re-export      0.1611
+(direct-only content, C: 0.1415 -- for reference, matches original script's "direct=" column)
+CAVEAT [this pass, MATLAB port, first cut -- NOT promotion-grade]: the energy-split mu_e figures reproduce the documented METHOD (restrict the import vector to IOIG 601/701/1701 rows and re-run the same M=diag(imp/x)*L chain) verbatim, and the 589795/65914=11.18%% aggregate matches the review exactly, but the PER-LEG mu_e figures were not cross-checked against REVIEW_provenance-data.md sec 4.1's own hand figures (C~0.0029 there) -- only the actual run + a side-by-side diff can settle whether the two independent implementations agree at the per-leg level; flagged for the human.
+Wrote /Users/davidstephan/Documents/AUSPAC/data/import_content_au.csv
+
+Basis (c-AU) = Tier 1b, REPORT ONLY (sec 7.1, sec 2.4; non-energy = total-energy per item 20/R-8):
+  N_iad_ne_AU = 0.174130 (this pass; sec 2.4 illustrative target 0.2... varies with the mu_e figures above)
+  kappa_AU: c=0.499733 ib=0.166710(PROXY=ih) g=0.062447 x=0.201896 s_ibm=0.129903  recombined=1.000000000000
+  NOT PROMOTION-GRADE: single-year nominal basic-price frame vs chain-volume expenditure weights;
+  mu_ih is a PROXY (asset split unavailable); mu_e figures are this-pass first-cut (see Section 3 caveat).
+  T1b leakage (energy-twin term omitted from this diagnostic -- non-energy only): c=0.109192 ib_nm=0.028777 ib_m=0.005961 ih=0.016812 g=0.013645 x=0.044114
+
+================================================================================
+SECTION 4 -- DATA LOAD AND ALIGNMENT
+================================================================================
+A1: trade_price_data.mat / estimation_data.mat / estimation_meta.mat all found and loaded -> PASS
+A4 (s_gap_proxy units): max|.|=0.21356 (< 0.5) sd=0.05660 (< 0.2) -> PASS
+VINTAGE ROW: mining_investment_quarterly_cvm.csv last obs 8104 (yq key) vs master last 8104 -- current
+A8: meta.demean_values exists=1, mean(E.dln_c)=0.000e+00 (<1e-6), mean(E.dln_ib)=2.691e-17 (<1e-6) -> PASS
+Demeaning audit: dln_c_mean=0.75962572 dln_ib_mean=1.24296503 (meta.demean_values)
+
+Demeaning audit -- iad_raw(t) - iad(t) should be EXACTLY constant (sec 5):
+  mean = 0.48966611  sd = 2.805e-16  (ref: 0.489666, sd 2.7e-16)
+Model-vs-estimator iad gap: max|iad_a1-iad_a2| = 1.0923 at 01-Mar-2001, corr(iad_a1,iad_a2) = 0.9956
+
+================================================================================
+SECTION 6 -- STANDALONE DIAGNOSTICS
+================================================================================
+HP-absorption test (sec 4.2): coef on ln_d_iad(+trend) = +0.2343 (se 0.0647), R2=0.0930  [ref ~1.66, R2~0.974; if ~1.0 & R2>0.99, REOPEN sec 4.2]
+  coef, NO trend = +0.0302, R2=0.0119  [ref ~3.14]
+
+D4 invariance table (sec 5) -- Step-1 gamma/delta with trend should be IDENTICAL across all three:
+basis              gamma(+tr)      delta R2(iad~1,t) betafree(notr)
+as-coded             -55.3184     0.9713     0.8701     0.0302
+D4-corrected         -55.3184     0.4816     0.9697     0.0070
+model-basis(5/5)     -55.3184     1.5983     0.6421     0.0842
+(gamma/delta-with-trend and R2 should match to numerical precision across rows -- D4 is exactly
+ collinear with [1,t] when a trend is present; only the NO-TREND columns should move; sec 5)
+
+ADF(4) table (sec 4.4) -- reference critical values are STANDARD MacKinnon tables, NOT computed here:
+series                         deterministics      ADF t   reference cv
+100*ln_m                       const+trend      -2.49  DF 5% ~ -3.45
+ln_d_iad (as-coded)            const+trend      -2.18  DF 5% ~ -3.45
+penratio=100*(ln_m-ln_d_iad)   const+trend      -1.32  DF 5% ~ -3.45
+ln_d_iad, model basis(5/5)     const            0.09          -2.89
+s_gap_model                    const           -4.70 -2.89 -- stationary if < cv
+
+================================================================================
+SECTION 8 -- Step1/Step1b/Step2 battery: bases (a1) estimator-faithful, (a2) model-faithful,
+            (c-FR) = Tier 1a promotion candidate. Regressions dropped for (b)/(c-AU)/(c-prime), sec 7.1.
+================================================================================
+
+---- basis (a1) ----
+  STEP 1 (beta=1 imposed, trend only; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9331):
+     const           +886.4735 (t=+187.53)
+     trend             +0.9713 (t=+42.03)
+     s_gap_model      -55.3184 (t=-3.27)
+  STEP 2 (ECM; N=130, R2=0.0411): z(-1) coef -0.0468 (t=-2.00)  dln_m(-1) +0.0795 (t=+1.08)
+     => b0=+0.0468 (t=-2.00 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.0795, gamma=-55.3184, delta=+0.9713%/q
+     HAC(NW8) on s_gap_model: se=34.6496 t=-1.60  (classical t=-3.27)  [ref this-pass +1.58]
+     s_gap lagged 1q: gamma=-64.6764 (t=-3.89) [ref this-pass a1: lag1 -0.6506, lag2 -0.6084]
+     s_gap lagged 2q: gamma=-60.1621 (t=-3.60) [ref this-pass a1: lag1 -0.6506, lag2 -0.6084]
+  STEP 1 (beta=1 imposed, trend + mining-boom; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9471):
+     const           +937.3763 (t=+96.33)
+     trend             +0.6418 (t=+10.63)
+     s_gap_model      -56.0716 (t=-3.71)
+     boom             +29.7163 (t=+5.81)
+  STEP 2 (ECM; N=130, R2=0.0253): z(-1) coef -0.0362 (t=-1.37)  dln_m(-1) +0.0883 (t=+1.20)
+     => b0=+0.0362 (t=-1.37 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.0883, gamma=-56.0716, delta=+0.6418%/q
+  STEP 1b (beta FREE, GATED): beta_hat=3.1584 (se 0.0639) t(H0:beta=1)=33.78 | EG-ADF on residual = -1.64 | NON-STANDARD t -- residual I(1): CONFIRMED (fails EG cointegration test)
+  beta free, NO trend (HP-detrended LHS): beta_hat=0.0302
+
+---- basis (a2) ----
+  STEP 1 (beta=1 imposed, trend only; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9697):
+     const           +801.4278 (t=+156.31)
+     trend             +1.5997 (t=+63.82)
+     s_gap_model      -58.5398 (t=-3.19)
+  STEP 2 (ECM; N=130, R2=0.0396): z(-1) coef -0.0410 (t=-1.87)  dln_m(-1) +0.0879 (t=+1.18)
+     => b0=+0.0410 (t=-1.87 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.0879, gamma=-58.5398, delta=+1.5997%/q
+  STEP 1 (beta=1 imposed, trend + mining-boom; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9765):
+     const           +858.6688 (t=+82.17)
+     trend             +1.2292 (t=+18.96)
+     s_gap_model      -59.3867 (t=-3.66)
+     boom             +33.4164 (t=+6.08)
+  STEP 2 (ECM; N=130, R2=0.0233): z(-1) coef -0.0288 (t=-1.16)  dln_m(-1) +0.0968 (t=+1.29)
+     => b0=+0.0288 (t=-1.16 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.0968, gamma=-59.3867, delta=+1.2292%/q
+  STEP 1b (beta FREE, GATED): beta_hat=-3.7211 (se 0.3481) t(H0:beta=1)=-13.56 | EG-ADF on residual = -2.48 | NON-STANDARD t -- residual I(1): CONFIRMED (fails EG cointegration test)
+  beta free, NO trend (HP-detrended LHS): beta_hat=0.0818
+
+---- basis (cFR) ----
+  STEP 1 (beta=1 imposed, trend only; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9693):
+     const           +814.2004 (t=+164.16)
+     trend             +1.5360 (t=+63.35)
+     s_gap_model      -62.8699 (t=-3.54)
+  STEP 2 (ECM; N=130, R2=0.0632): z(-1) coef -0.0460 (t=-2.18)  dln_m(-1) +0.1285 (t=+1.85)
+     => b0=+0.0460 (t=-2.18 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.1285, gamma=-62.8699, delta=+1.5360%/q
+  STEP 1 (beta=1 imposed, trend + mining-boom; s_gap CONTEMPORANEOUS -- estimate_trade_imports_dl.m:141 alignment; N=131, R2=0.9733):
+     const           +856.5373 (t=+80.04)
+     trend             +1.2620 (t=+19.01)
+     s_gap_model      -63.4963 (t=-3.82)
+     boom             +24.7156 (t=+4.39)
+  STEP 2 (ECM; N=130, R2=0.0479): z(-1) coef -0.0369 (t=-1.62)  dln_m(-1) +0.1358 (t=+1.94)
+     => b0=+0.0369 (t=-1.62 vs Banerjee/MacKinnon ECM 5% cv ~-3.5..-3.8 -> FAILS TO REJECT no cointegration), b1=+0.1358, gamma=-63.4963, delta=+1.2620%/q
+  STEP 1b (beta FREE, GATED): beta_hat=-4.3746 (se 0.5064) t(H0:beta=1)=-10.61 | EG-ADF on residual = -2.55 | NON-STANDARD t -- residual I(1): CONFIRMED (fails EG cointegration test)
+  beta free, NO trend (HP-detrended LHS): beta_hat=0.1217
+
+================================================================================
+SECTION 9 -- one-step D3-broken control (basis a1 only); labelled recoveries are NOT estimates
+================================================================================
+  N=130 R2=0.1837
+     (intercept)             +1.0453 (t=+1.60)
+     ln_m_centered(-1)       -0.2560 (t=-4.75)
+     ln_d_iad(-1)[%]         -0.0036 (t=-0.27)
+     s_gap_proxy_RAW(-1)    +18.7765 (t=+3.68)
+     dln_m(-1)               +0.0698 (t=+0.90)
+  AS-CODED recovery (D3-broken; HP substitution identifies b0*(beta-1), NOT beta -- sec 4.2): b0=+0.2560 beta=-0.0140 gamma=+73.3488
+  CORRECTED (sign flip + /100 applied; NOT AN ESTIMATE OF gamma -- HP-absorption test refutes the b0*(beta-1) reading, sec 4.2): gamma_corrected=-0.7335
+
+================================================================================
+SECTION 10 -- spec (e) MODEL BASIS (the only spec that can change a compiled number)
+================================================================================
+Step 1 (beta=1, NO trend): const=-2.9909 gamma=-33.7242 (t=-1.96), N=131, R2=0.0288
+Step 2 (ECM; N=130, R2=0.0764): b0=+0.0682 (t=-2.95) b1=+0.0720  [ref this-pass b0~0.1100(t~-3.48) b1~0.0812; compiled b0_m_ne=0.0480 => ratio 1.42x]
+Step 1 (beta FREE): beta_hat=+0.0691 (se 0.0351)   => Step2 b0=+0.2793  [ref this-pass beta~0.1350 b0~0.2884]
+ADF(4,const) on model-basis ln_d_iad (spec e EC term proxy): t=0.09  [ref this-pass ~-0.95, cv -2.89]
+Unattenuated gamma read (a3/b0, spec e beta=1): -494.4244  [ref this-pass ~-2.493]
+
+A5 (N identical across bases -- REPORT, do not abort per E-5.3):
+   basis a1     N=131
+   basis a2     N=131
+   basis cFR    N=131
+   N identical across all bases.
+VINTAGE ROW: this pass reads data/model_data_quarterly.csv through 01-Dec-2025 (N master obs = 266); the committed results_imports.txt/_dl.txt were run on EARLIER vintages (sec 4.6) and WILL NOT be reproduced by this script -- that is expected, not a bug.
