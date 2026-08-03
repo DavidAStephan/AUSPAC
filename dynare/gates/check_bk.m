@@ -173,7 +173,7 @@ L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4
 L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d nom=%d revert=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
-fid=fopen(sprintf('check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);
+fid=fopen(sprintf('gates/check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);   % gates/ prefix (CWD=dynare/ convention): fixed 2026-08-03 -- the un-prefixed write stranded per-regime reports at dynare/ top level while stale 27-Jul copies sat in gates/ looking like evidence
 if regnum == 2   % default/HYBRID: also mirror to the canonical filename (back-compat; unambiguous now that R1/R0 never touch it)
     fid=fopen('gates/check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 end

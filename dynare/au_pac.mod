@@ -2459,15 +2459,27 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pibar_us =  lambda_pibar_us * pibar_us(-1) + (1 - lambda_pibar_us) * pi_ss_us + eps_pibar_us;
 
 	[blockname='',name='piQ']
-	// DIVISIA GDP deflator: current-nominal-share-weighted sector VA inflation (vs the fixed w_pq_* composite). The
-	// +(1/100)*Sum term is the reweighting correction (LAGGED nominal-VA-share deviation x sector VA inflation): it is
-	// SECOND-ORDER (deviation x deviation) => identically zero at order=1 (production bit-identical), live at order>=2.
-	// Each Divisia diff subtracts the constant trend so it is the CYCLICAL sector inflation (SS=0).
+	// DIVISIA REWEIGHTING REPORT on the fixed-weight GDP deflator: base = D pQ_level (the w_pq_* composite);
+	// the +(1/100)*Sum term is the RECENTRED reweighting correction -- LAGGED nominal-VA-share deviation x
+	// (sector cyclical inflation MINUS aggregate cyclical inflation). Recentring (2026-08-03) makes the
+	// correction a PURE reweighting: invariant to a uniform rise in all sector deflators even though the four
+	// share-deviation weights need not sum to zero. Agriculture folds into the nm leg (ag VA rides pQ_level_nm,
+	// the same fold-in convention as share_Qag_nom and the belief-gap combination in b_pi_au_gap).
+	// Every factor is an SS-zero deviation => each product is SECOND-ORDER: identically zero at order=1
+	// (production bit-identical), live under the nonlinear backward solve (gates/check_nl.m payload block).
+	// DISCLOSED OMISSION (adjudicated 2026-08-03): relative to the exact five-sector Divisia
+	// Sum_i S_i(-1)*pi_i, piQ omits (i) the FIRST-ORDER composition term (pi_ss_au/100)*share_VA_sum_nom(-1)
+	// (post-overlay-fix this reduces to the inventories slice: iv_gap carries no nominal share) and (ii) the
+	// w_qn-vs-w_pq fixed-weight base wedge. Wiring (i) would be a live order-1 dynamic change (battery+repin)
+	// and is deliberately NOT adopted: piQ stays the FIXED-WEIGHT deflator at order 1 BY DESIGN.
+	// gates/check_nl.m measures both omissions beside the payload ((A)/(B)/(C) decomposition).
+	// Each Divisia diff subtracts the constant trend so it is the CYCLICAL sector inflation (SS=0); Dynare's
+	// log_deflator detrending consumes these offsets in the generated files.
 	piQ =  (pQ_level - pQ_level(-1))
-	      + (1/100)*( share_Qnm_nom(-1) *(pQ_level_nm - pQ_level_nm(-1) - pi_ss_au)
-	                + share_Qm_nom(-1)  *(p_Qm_level  - p_Qm_level(-1))
-	                + share_Qnmk_nom(-1)*(p_Qg_level  - p_Qg_level(-1) - pi_ss_au)
-	                + share_Qdw_nom(-1) *(p_Qdw_level - p_Qdw_level(-1)) );
+	      + (1/100)*( (share_Qnm_nom(-1) + share_Qag_nom(-1))*((pQ_level_nm - pQ_level_nm(-1) - pi_ss_au) - (pQ_level - pQ_level(-1) - pi_ss_au))
+	                + share_Qm_nom(-1)  *((p_Qm_level  - p_Qm_level(-1))            - (pQ_level - pQ_level(-1) - pi_ss_au))
+	                + share_Qnmk_nom(-1)*((p_Qg_level  - p_Qg_level(-1) - pi_ss_au) - (pQ_level - pQ_level(-1) - pi_ss_au))
+	                + share_Qdw_nom(-1) *((p_Qdw_level - p_Qdw_level(-1))           - (pQ_level - pQ_level(-1) - pi_ss_au)) );
 
 	[blockname='',name='piQ_dom']
 	// DOMESTIC VA-price inflation = pQ_level EXCLUDING the mining slice (export prices households never pay),
@@ -2765,16 +2777,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// The gap yhat_au = ln_Q - ln_QN is the residual.
 	ln_Q = w_qn_m * ln_Q_m + w_qn_nm * ln_QN_nm + yhat_nm_dem + w_qn_nmk * ln_Q_nmk + w_qn_dw * ln_Q_dw + iv_gap + w_qn_ag * ln_Q_ag;   // yhat_au inherits w_qn_ag*yhat_ag_gap
 
-	// === NOMINAL P*Q OVERLAY (reporting-only, bit-identical) =========================================
-	// Endogenous nominal VA & trade SHARE DEVIATIONS as leaf reporting vars: share_i = w_i*(nom_i - nom_GDP),
+	// === NOMINAL P*Q OVERLAY (order-1 inert: bit-identical at order=1) ===============================
+	// Endogenous nominal VA & trade SHARE DEVIATIONS: share_i = w_i*(nom_i - nom_GDP),
 	// nom_i = (real volume) + (deflator level) in logs, nom_GDP = ln_Q + pQ_level. These report the FIRST-ORDER share
-	// movement (how the nominal composition reweights when relative prices/volumes move). Feeds nothing live.
+	// movement (how the nominal composition reweights when relative prices/volumes move). The LAGGED VA shares
+	// feed piQ's reweighting correction -- a product of SS-zero deviations: identically zero at order=1
+	// (production bit-identical), LIVE under the nonlinear backward solve (gates/check_nl.m).
 	// UNITS: volume levels are FRACTION-class (log) -> x100 to pp; price levels are PERCENT-class -> already pp. So
 	// each share-dev (pp) = 100*w_i*(vol_i - ln_Q) + w_i*(price_i - pQ_level).
 	[blockname='',name='share_Qm_nom']
 	share_Qm_nom   = 100*w_qn_m  *(ln_Q_m   - ln_Q) + w_qn_m  *(p_Qm_level  - pQ_level);
 	[blockname='',name='share_Qnm_nom']
-	share_Qnm_nom  = 100*w_qn_nm *(ln_QN_nm - ln_Q) + w_qn_nm *(pQ_level_nm - pQ_level);
+	share_Qnm_nom  = 100*w_qn_nm *(ln_QN_nm - ln_Q) + 100*yhat_nm_dem + w_qn_nm *(pQ_level_nm - pQ_level);   // +100*yhat_nm_dem (fix 2026-08-03): ln_Q attributes w_qn_nm*ln_QN_nm + yhat_nm_dem to this sector, so the share must use ACTUAL market VA, not potential; yhat_nm_dem has SS=0 => share SS=0 preserved
 	[blockname='',name='share_Qnmk_nom']
 	share_Qnmk_nom = 100*w_qn_nmk*(ln_Q_nmk - ln_Q) + w_qn_nmk*(p_Qg_level  - pQ_level);
 	[blockname='',name='share_Qdw_nom']
@@ -2782,7 +2796,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='share_Qag_nom']
 	share_Qag_nom  = 100*w_qn_ag *(ln_Q_ag  - ln_Q) + w_qn_ag *(pQ_level_nm - pQ_level);
 	[blockname='',name='share_VA_sum_nom']
-	share_VA_sum_nom = share_Qm_nom + share_Qnm_nom + share_Qnmk_nom + share_Qdw_nom + share_Qag_nom;   // closure check (~0; residual = yhat_nm_dem+iv_gap + w_pq-vs-w_qn wedge)
+	share_VA_sum_nom = share_Qm_nom + share_Qnm_nom + share_Qnmk_nom + share_Qdw_nom + share_Qag_nom;   // closure check: residual = -100*iv_gap (inventories carry no nominal share) + the w_pq-vs-w_qn price wedge (equal-and-opposite (w_qn_nm+w_qn_ag-w_pq_nm) and (w_qn_m-w_pq_m) legs; nmk/dw wedges zero); NOT ~0 while iv_gap is open
 	[blockname='',name='share_x_nom']
 	share_x_nom = 100*w_x*(ln_x_level - ln_Q) + w_x*(p_X_level - pQ_level);
 	[blockname='',name='share_m_nom']

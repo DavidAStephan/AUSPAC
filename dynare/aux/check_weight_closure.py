@@ -21,8 +21,8 @@ decided-facts doctrine). Freshness is delegated to `model_facts.py` verbatim -- 
 not re-implemented -- so the two tools' staleness semantics can never diverge. The `.mod`
 text IS read for check (h), but only to hash equation STRUCTURE, never to source a value.
 
-CHECKS (see SPEC A sec 5.2)
-----------------------------
+CHECKS (see SPEC A sec 5.2; (i)/(j) added 2026-08-03, DESIGN_SPEC_v2 W2)
+--------------------------------------------------------------------------
   (a) market closure       S = w_qn_nm
   (b) nmk mirror           S_nmk = w_qn_nmk
   (c) division rows        o_cst_k + o_gds_k + o_svc_k = m_k, k in {c, ib, g, x}
@@ -33,6 +33,14 @@ CHECKS (see SPEC A sec 5.2)
   (h) equation-drift guard SHA-256 of the dln_Q_nm_dem / dln_Q_nmk_dem RHS text matches
                            pinned constants below -- a closure PASS is meaningless against
                            an equation whose leg structure this script no longer transcribes
+  (i) overlay partitions   w_qn_* / w_pq_* / expenditure / import-basis partitions sum to 1,
+      + cross-basis wedges plus the four cross-basis (w_qn vs w_pq) wedge legs stay inside a fixed
+                           +/-0.005 bound with the equal-and-opposite identity holding to 1e-9
+  (j) overlay eq-drift     SHA-256 over 16 nominal-P*Q overlay equations' RHS text (piQ,
+      guard                piQ_dom, the eight share_Q*_nom/share_VA_sum_nom legs, the six
+                           expenditure-side share_*_nom legs, share_E_sum_nom), extracted by
+                           `eq_rhs_text_block()` (comment-stripped-then-';' block extraction,
+                           NOT the single-line `eq_rhs_text()` used by (h))
 
 (c) and (f) are TAUTOLOGY CAVEATS: both use compiled `o_svc_*`/`s_div_svc`, which are
 themselves residual definitions (`o_svc_k = m_k - o_cst_k - o_gds_k`, `:1621-1624`;
@@ -40,16 +48,26 @@ themselves residual definitions (`o_svc_k = m_k - o_cst_k - o_gds_k`, `:1621-162
 confirmation of the I-O bridge -- it only bites if a residual definition is ever replaced
 by a free literal, which is exactly the drift class it exists to catch.
 
+SHARED-PARAMETER NOTE (corrected 2026-08-03, DESIGN_SPEC_v2 §0.3 -- supersedes any earlier
+"only w_qn_nm is shared" statement, which was FALSE): checks (a)/(b) and the nominal-P*Q
+overlay (au_pac.mod:2768-2804) share EIGHT parameters -- {w_c, w_ib, w_ih, w_gc, w_gi, w_x,
+w_qn_nm, w_qn_nmk}. The closure S = Sum_j w_j*m_j = w_qn_nm has two sides: a future closure
+repair executed on the EXPENDITURE weights (legitimate at an ABS basket re-base) would keep
+(a)/(b) green while breaking the overlay's expenditure-side partition
+w_c+w_ib+w_ih+w_gc+w_gi+w_x-w_m = 1. That two-sided exposure is check (i)'s #3 sub-check.
+
 USAGE
 -----
     python3 dynare/aux/check_weight_closure.py                # PASS/FAIL, exit 0/1/2
     python3 dynare/aux/check_weight_closure.py --explain       # leg tables for every check,
                                                                 # both-basis + joint residual
     python3 dynare/aux/check_weight_closure.py --tol 1e-6      # relative tolerance override
-                                                                # (default 1e-9)
+                                                                # (default 1e-9; (a)-(h) only --
+                                                                # (i) uses fixed absolute bounds,
+                                                                # see CHECK_I_* constants below)
     python3 dynare/aux/check_weight_closure.py --allow-stale   # answer from a stale object
-    python3 dynare/aux/check_weight_closure.py --print-eq-hashes  # print current (h) hashes,
-                                                                   # for a deliberate re-pin
+    python3 dynare/aux/check_weight_closure.py --print-eq-hashes  # print current (h) AND (j)
+                                                                   # hashes, for a deliberate re-pin
 
 Exit codes: 0 pass / 1 closure failure / 2 model object stale or missing (from model_facts).
 
@@ -90,9 +108,55 @@ EQ_HASHES = {
 NOMINAL_W_QN_NM = 0.580455  # data/io_bridge_coefficients.csv:26, w_qn_nm_exag
 NOMINAL_W_QN_NMK = 0.188458  # data/io_bridge_coefficients.csv:20, pubserv_share
 
+# ---- check (i) constants (DESIGN_SPEC_v2 W2.1 / A-6). ABSOLUTE tolerances throughout --
+# the four partition weights are hand-rounded literals (measured deviation from 1 is
+# ~1e-16, floating-point noise, not a relative-scale quantity), so `--tol` (relative,
+# shared with (a)/(b)) does not apply here; document the dual semantics at every print site.
+CHECK_I_PARTITION_TOL = 1e-9          # abs dev of each of the four partition sums from 1
+CHECK_I_WEDGE_BOUND = 0.005           # fixed bound on each cross-basis (w_qn vs w_pq) wedge
+                                       # leg (closure-N4; measured today +/-0.0014, cannot
+                                       # false-fire at this bound). au_pac.mod:1730 records the
+                                       # design intent: w_pq_nm carries ag's price slice.
+CHECK_I_WEDGE_EQOPP_TOL = 1e-9        # abs tol on the equal-and-opposite wedge identity
+
+# ---- check (j) overlay equation-drift pins (DESIGN_SPEC_v2 W2.2 / A-6, "fix first, pin
+# second"): pinned 2026-08-03 AFTER the main session applied DESIGN_SPEC_v2 edits E1-E4 to
+# au_pac.mod, from --print-eq-hashes on the post-edit tree. Pin-time mod_sha1 (git blob):
+# 97c796fbd5f2c71402505eb9e8b2c064931eac97 (implementation-time was c730f81a..., pre-edit).
+# Comment-only edits do not move these hashes (comments are stripped before hashing --
+# verified: E3/E4 left share_* hashes unchanged; only piQ (E1) and share_Qnm_nom (E2) moved).
+PENDING_SENTINEL = "PENDING-MAIN-SESSION-EDIT-E1-E4"
+OVERLAY_EQ_HASHES = {
+    "piQ": "0900c38212e7653be8bb924c1a82565c94843ba706f43a5f2641886fc1acbc77",
+    "piQ_dom": "a59ef87b027f637acc8826527cb4baf53c18ebcfaa2caf0f4c214172ec07950c",
+    "share_Qm_nom": "6f2406e84c83b0df87f3b0ffd94fd0120c2abaa75306d7ead497244327700bf7",
+    "share_Qnm_nom": "83bae76bff18a5b7870340324b9c3ad0790c4d869f648ac7960fb826ec62e59d",
+    "share_Qnmk_nom": "29e3407ae21df4b624d2c3dd3df884386a144ecd9a3e58be83b73e6daf1fd445",
+    "share_Qdw_nom": "e3f907793533537bda6a5afa741241c20a625332539f6adb2be7a0a6c1898ce5",
+    "share_Qag_nom": "20ef986660cc6e71fac28bdc6ae352122c824c92f949bc78658f9c52f5df62c8",
+    "share_VA_sum_nom": "0e75e6c7c6536f36ea92ee0dfab5424aeb8907c0016baa80559ec258f5b209e9",
+    "share_x_nom": "58c8b1f6ef5a06949bfc228247f0c68173dac5fd56997acf11f778015441283e",
+    "share_m_nom": "14251ace260375ac89e581b93505ed09855b9644d1eb9c143783cef63fd15de9",
+    "share_c_nom": "4ed2ddd115fa0b2575b4f82688efe01754b7e3055d6fe4d24408cbb6302f6953",
+    "share_ib_nom": "0cd3c4eb7f498152d9da4ca8ee6d069d737c5c9cb0a60ae31aaf262c92ac8642",
+    "share_ih_nom": "b377d47a964023776837f58bfcf908047588ff6c396b840614a22cc6f8d5f374",
+    "share_g_nom": "c9471fa9b458282afad074194b9323500a77dc2789d83229bd5f4d2bcfeff065",
+    "share_ig_nom": "5125c83ea0d5ce4733d2060f25f287e9145ffd2e2b7534e4333cf16d9a347c96",
+    "share_E_sum_nom": "08ca4a4a689831fbba639d6f04fee1e3b4af185d7423ce886d880c43d18e7385",
+}
+
 
 def eq_rhs_text(name):
-    """Verbatim RHS statement text (LHS through ';') for [name='NAME'], comment stripped."""
+    """Verbatim RHS statement text (LHS through ';') for [name='NAME'], comment stripped.
+
+    VALID ONLY for the two check-(h) equations, which are single-line with no comment
+    lines between the tag and the ';'. Do NOT reuse this for check (j)'s overlay
+    equations -- several are multi-line and/or comment-preceded, and this function's
+    line-then-strip order means a ';' inside a preamble comment (e.g. piQ_dom's, which
+    contains "...pi_c SR; producer-side...") would wrongly terminate the scan before any
+    equation text is read, silently hashing the empty string. Use eq_rhs_text_block()
+    (strip-comments-FIRST, then find the terminating ';') for anything else (numerics-N7).
+    """
     with open(MOD_PATH, encoding="utf-8") as fh:
         text = fh.read()
     tag = f"name='{name}']"
@@ -239,6 +303,142 @@ def check_h():
             "ok": ok, "rows": rows}
 
 
+def eq_rhs_text_block(name):
+    """Equation text for [name='NAME']: starting at the line AFTER the tag line, strip
+    '//' comments from each line FIRST, then accumulate stripped text until it contains
+    the terminating ';' (a ';' inside a comment must never terminate the scan);
+    whitespace-collapse to single spaces. Returns None if the tag is absent.
+
+    Handles multi-line equations and/or comment-preceded equations (piQ has 4 preamble
+    comment lines and a 5-line equation body; piQ_dom's single preamble comment line
+    contains an embedded ';'). eq_rhs_text() above is NOT reusable here -- see its
+    docstring (numerics-N7).
+    """
+    with open(MOD_PATH, encoding="utf-8") as fh:
+        lines = fh.readlines()
+    tag = f"name='{name}']"
+    tag_idx = None
+    for i, line in enumerate(lines):
+        if tag in line:
+            tag_idx = i
+            break
+    if tag_idx is None:
+        return None
+    parts = []
+    for line in lines[tag_idx + 1:]:
+        stripped = line.split("//", 1)[0]  # strip the comment FIRST
+        parts.append(stripped)
+        if ";" in stripped:                # then, and only then, look for the terminator
+            break
+    return " ".join("".join(parts).split())
+
+
+def check_i(P):
+    rows = []
+    ok = True
+
+    s_qn = P["w_qn_m"] + P["w_qn_nm"] + P["w_qn_nmk"] + P["w_qn_dw"] + P["w_qn_ag"]
+    dev_qn = abs(s_qn - 1.0)
+    ok_qn = dev_qn <= CHECK_I_PARTITION_TOL
+    ok = ok and ok_qn
+    rows.append(f"    1. w_qn_m+w_qn_nm+w_qn_nmk+w_qn_dw+w_qn_ag = {s_qn!r}  "
+                f"abs dev={dev_qn:.3e}  tol={CHECK_I_PARTITION_TOL:.1e}  -> {ok_qn}")
+
+    s_pq = P["w_pq_nm"] + P["w_pq_m"] + P["w_pq_nmk"] + P["w_pq_dw"]
+    dev_pq = abs(s_pq - 1.0)
+    ok_pq = dev_pq <= CHECK_I_PARTITION_TOL
+    ok = ok and ok_pq
+    rows.append(f"    2. w_pq_nm+w_pq_m+w_pq_nmk+w_pq_dw = {s_pq!r}  "
+                f"abs dev={dev_pq:.3e}  tol={CHECK_I_PARTITION_TOL:.1e}  -> {ok_pq}   "
+                f"[HARD SS REQUIREMENT (numerics-N8): the LT_P trend cancels in pQ_level "
+                f"(au_pac.mod:2184) IFF this sum is 1; model(balanced_growth_test_tol=1e6) "
+                f"(au_pac.mod:2134) disables Dynare's own symbolic BGP test, so nothing "
+                f"else catches a break -- SS solve would fail hard instead]")
+
+    s_e = P["w_c"] + P["w_ib"] + P["w_ih"] + P["w_gc"] + P["w_gi"] + P["w_x"] - P["w_m"]
+    dev_e = abs(s_e - 1.0)
+    ok_e = dev_e <= CHECK_I_PARTITION_TOL
+    ok = ok and ok_e
+    rows.append(f"    3. w_c+w_ib+w_ih+w_gc+w_gi+w_x-w_m = {s_e!r}  "
+                f"abs dev={dev_e:.3e}  tol={CHECK_I_PARTITION_TOL:.1e}  -> {ok_e}   "
+                f"[two-sided closure exposure, DESIGN_SPEC_v2 S0.3: a repair on the "
+                f"expenditure side would keep (a)/(b) green while breaking this]")
+
+    s_m = P["w_m_ne"] + P["w_m_e"]
+    dev_m = abs(s_m - 1.0)
+    ok_m = dev_m <= CHECK_I_PARTITION_TOL
+    ok = ok and ok_m
+    rows.append(f"    4. w_m_ne+w_m_e = {s_m!r}  abs dev={dev_m:.3e}  "
+                f"tol={CHECK_I_PARTITION_TOL:.1e}  -> {ok_m}")
+
+    wedge_nm = (P["w_qn_nm"] + P["w_qn_ag"]) - P["w_pq_nm"]
+    wedge_m = P["w_qn_m"] - P["w_pq_m"]
+    wedge_nmk = P["w_qn_nmk"] - P["w_pq_nmk"]
+    wedge_dw = P["w_qn_dw"] - P["w_pq_dw"]
+    wedge_legs = [
+        ("(w_qn_nm+w_qn_ag)-w_pq_nm", wedge_nm),
+        ("w_qn_m-w_pq_m", wedge_m),
+        ("w_qn_nmk-w_pq_nmk", wedge_nmk),
+        ("w_qn_dw-w_pq_dw", wedge_dw),
+    ]
+    ok_wedges = True
+    for label, v in wedge_legs:
+        w_ok = abs(v) <= CHECK_I_WEDGE_BOUND
+        ok_wedges = ok_wedges and w_ok
+        rows.append(f"    5. {label} = {v:+.6f}  bound=+/-{CHECK_I_WEDGE_BOUND:.3f} "
+                    f"(fixed constant, NOT --tol)  -> {w_ok}")
+    eqopp = wedge_nm + wedge_m
+    ok_eqopp = abs(eqopp) <= CHECK_I_WEDGE_EQOPP_TOL
+    ok_wedges = ok_wedges and ok_eqopp
+    rows.append(f"       equal-and-opposite: [(w_qn_nm+w_qn_ag)-w_pq_nm] + [w_qn_m-w_pq_m] "
+                f"= {eqopp:+.3e}  tol={CHECK_I_WEDGE_EQOPP_TOL:.1e}  -> {ok_eqopp}   "
+                f"[au_pac.mod:1730: w_pq_nm carries ag's price slice by design -- this "
+                f"identity formalises that rule, today only a comment]")
+    ok = ok and ok_wedges
+
+    return {"id": "i", "label": "overlay partitions + cross-basis wedges (5 sub-checks, "
+                                 "absolute tol)", "ok": ok, "rows": rows}
+
+
+def check_j():
+    ok = True
+    rows = []
+    pending = [n for n, h in OVERLAY_EQ_HASHES.items() if h == PENDING_SENTINEL]
+    if pending:
+        ok = False
+        rows.append("    FAIL -- hashes pending: apply DESIGN_SPEC_v2 main-session edits "
+                     "E1-E4, then run --print-eq-hashes and paste the measured values")
+        rows.append(f"    ({len(pending)}/{len(OVERLAY_EQ_HASHES)} equations pending pin "
+                    f"-- expected pre-fix state, not a bug)")
+    for name, pinned in OVERLAY_EQ_HASHES.items():
+        block = eq_rhs_text_block(name)
+        degenerate = (block is None) or (not block.strip()) or (name not in block) or ("=" not in block)
+        if degenerate:
+            ok = False
+            if block is None:
+                reason = "tag not found"
+            elif not block.strip():
+                reason = "empty block"
+            else:
+                reason = "missing equation name or '=' token"
+            rows.append(f"    {name}: EXTRACTION FAILED ({reason}) -- refusing to hash a "
+                        f"degenerate block")
+            continue
+        measured = hashlib.sha256(block.encode("utf-8")).hexdigest()
+        if pinned == PENDING_SENTINEL:
+            rows.append(f"    {name}: PENDING  measured={measured}")
+            continue
+        match = measured == pinned
+        ok = ok and match
+        rows.append(f"    {name}: pinned={pinned}")
+        rows.append(f"      {'MATCH' if match else 'MISMATCH'}  found={measured}")
+        if not match:
+            rows.append(f"      text: {block}")
+    return {"id": "j", "label": "overlay equation-drift guard  "
+                                 "SHA-256(16 overlay-eq RHS blocks, comment-stripped extraction)",
+            "ok": ok, "rows": rows}
+
+
 def print_check(chk, explain):
     status = f"{GREEN}PASS{RST}" if chk["ok"] else f"{RED}FAIL{RST}"
     print(f"  ({chk['id']}) {chk['label']}  ...  {status}")
@@ -293,10 +493,18 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.print_eq_hashes:
+        print("(h) demand-growth identity hashes:")
         for name in EQ_HASHES:
             rhs = eq_rhs_text(name)
             h = hashlib.sha256(rhs.encode("utf-8")).hexdigest() if rhs is not None else None
-            print(f"{name}: {h}")
+            print(f"  {name}: {h}")
+        print()
+        print("(j) overlay equation hashes (pin these into OVERLAY_EQ_HASHES after "
+              "DESIGN_SPEC_v2 edits E1-E4 land):")
+        for name in OVERLAY_EQ_HASHES:
+            block = eq_rhs_text_block(name)
+            h = hashlib.sha256(block.encode("utf-8")).hexdigest() if block else None
+            print(f"  {name}: {h}")
         return 0
 
     model = mf.load_model()
@@ -312,7 +520,7 @@ def main(argv=None):
     checks = [
         check_a(P, args.tol), check_b(P, args.tol), check_c(P, args.tol),
         check_d(P, args.tol), check_e(P), check_f(P, args.tol),
-        check_g(P, args.tol), check_h(),
+        check_g(P, args.tol), check_h(), check_i(P), check_j(),
     ]
 
     for chk in checks:

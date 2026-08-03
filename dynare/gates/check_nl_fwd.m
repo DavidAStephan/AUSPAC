@@ -2,18 +2,28 @@
 % Asserts that the nonlinear PERFECT-FORESIGHT solve (FR-BDF's MCE method, wp736 p.117) of a forward
 % regime is correct and agrees with the order-1 forward solution to FIRST order:
 %   - the model is FORWARD (max|lead Jac| > 1e-10);
-%   - nonlinear-Jacobian-row count == EXPECT_NLROWS (=2: piQ + ln_QN_nm; override env NL_ROWS);
+%   - nonlinear-Jacobian-row NAMED SET == NLSET (2026-08-03: {piQ, ln_QN_nm, u_meas_bev}; census
+%     history 1->2->3, same as check_nl.m -- see that file's header for the full rationale);
 %   - the stacked-time Newton CONVERGES for every subset shock;
 %   - the LINEAR PF path (1st Newton step) matches Dynare's BK IRF (oo_.irfs) for fast-reverting vars
 %     (harness-correctness: the bespoke stacked solver == Dynare's saddle-path solution);
 %   - nl-PF vs lin-PF gap is 2nd-order (quadratic 10x/1x), no first-order discrepancy.
 %
-% REGIME via env (default 2=HYBRID; set 1 for full-MCE).  NL_ROWS via env (default 2).
+% SCOPE (DESIGN_SPEC_v2 W1.M14): this gate carries the census (via the same NLSET mechanism as
+% check_nl.m) and the full-vector P1 probe, but NOT the piQ payload/(A)/(B)/(C) decomposition or
+% the permanent-ToT scenario block -- those are a REGIME=0 production-side diagnostic; this
+% forward gate's job is census correctness + perfect-foresight correctness only.
+%
+% REGIME via env (default 2=HYBRID; set 1 for full-MCE). Run BOTH regimes (register battery).
 % Run:  REGIME=2 /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_nl_fwd"
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 reg = getenv('REGIME'); if isempty(reg), reg = '2'; end
-EXPECT_NLROWS = 2; e = getenv('NL_ROWS'); if ~isempty(e), EXPECT_NLROWS = str2double(e); end
+
+% ---- W1.M14: same named-census mechanism as check_nl.m (2 -> 3 rows) ----
+NLSET = {'piQ','ln_QN_nm','u_meas_bev'};   % the complete census (2026-08-03; two independent mechanical scans)
+EXPECT_NLROWS = numel(NLSET);
+e = getenv('NL_ROWS'); if ~isempty(e), EXPECT_NLROWS = str2double(e); end   % legacy override retained; NOT an allowlist
 
 ok = true;
 try, eval(['dynare au_pac.mod -DREGIME=' reg ' nograph']); catch ME, ok=false; fprintf('[check_nl_fwd] dynare threw: %s\n', ME.message); end
@@ -34,16 +44,41 @@ g1ss = full(au_pac.dynamic_g1([ys;ys;ys], zeros(1,ne), params, ys, rv,cv,cp));
 A = sparse(g1ss(:,1:n)); B = sparse(g1ss(:,n+1:2*n)); C = sparse(g1ss(:,2*n+1:3*n));
 forward_ok = ok && (max(abs(g1ss(:,2*n+1:3*n)),[],'all') > 1e-10);
 
-% --- linearity audit (asymmetric K/N perturbation; expect piQ + ln_QN_nm) ---
-yp = ys;
-pn = {'share_Qm_nom','share_Qnm_nom','share_Qnmk_nom','share_Qdw_nom','pQ_level_nm','p_Qm_level', ...
-      'p_Qg_level','p_Qdw_level','ln_K_nm','ln_N_eff'};
-pdv = 0.5*ones(1,numel(pn)); pdv(end-1)=+0.6; pdv(end)=-0.4;
-for k=1:numel(pn), ix=vidx(pn{k}); if ~isempty(ix), yp(ix)=yp(ix)+pdv(k); end; end
-g1p = full(au_pac.dynamic_g1([yp;yp;yp], zeros(1,ne), params, ys, rv,cv,cp));
-nlrows = find(any(abs(g1p-g1ss) > 1e-9, 2))';
-nlnames = strjoin(arrayfun(@(r) eqname(M_,r), nlrows, 'uni',0), ', ');
-nlrows_ok = ok && (numel(nlrows) == EXPECT_NLROWS);
+% ---- W1.M14: P1 full-vector random census probe (same mechanism as check_nl.m; scope here is
+% census + PF correctness only -- no P2/P3/P4, no payload/scenario). NOTE: the N5 lead-check
+% used in check_nl.m does not apply here -- this gate's model IS forward (forward_ok above
+% requires a large lead Jacobian by construction), so a near-zero-lead assertion would be a
+% category error, not a nonlinearity check. The OLD scoped pn/pd probe needed ASYMMETRIC
+% ln_K_nm/ln_N_eff deltas because the CES depends on the DIFFERENCE K-N; a uniform delta left
+% the CES row undetected. The random full-vector probe moves K-N generically -- do not replace
+% it with a hand-picked list again. ----
+rng(20260803);
+scales0 = [0.1, 0.01];
+P1_results = {}; P1_ok = true;
+for si = 1:numel(scales0)
+    for draw = 1:2
+        scale = scales0(si); g1p = [];
+        for attempt = 1:5
+            ypv = [ys;ys;ys] + scale*randn(3*n,1);   % each of the 3 time blocks perturbed independently
+            g1p_try = full(au_pac.dynamic_g1(ypv, zeros(1,ne), params, ys, rv,cv,cp));
+            if all(isfinite(g1p_try(:))), g1p = g1p_try; break; end
+            scale = scale/2;   % closure-N5 guard: exp() rows (CES, u_meas_bev) can overflow
+        end
+        if isempty(g1p)
+            P1_ok = false;
+            P1_results{end+1} = struct('scale0',scales0(si),'draw',draw,'scale_used',scale, ...
+                                        'names',{{'NONFINITE-AFTER-5-RETRIES'}},'ok',false); %#ok<AGROW>
+            continue;
+        end
+        nlrows_p1 = find(any(abs(g1p-g1ss) > 1e-9, 2))';
+        names_p1  = arrayfun(@(r) eqname(M_,r), nlrows_p1, 'uni',0);
+        this_ok   = isequal(sort(names_p1), sort(NLSET));
+        if ~this_ok, P1_ok = false; end
+        P1_results{end+1} = struct('scale0',scales0(si),'draw',draw,'scale_used',scale, ...
+                                    'names',{names_p1},'ok',this_ok); %#ok<AGROW>
+    end
+end
+nlrows_ok = ok && P1_ok;
 
 H = 120; NOISE = 1e-8; stdv = sqrt(diag(M_.Sigma_e));
 Jss = build_Jss(A,B,C,H); dJ = decomposition(Jss);
@@ -91,12 +126,21 @@ end
 
 gate_ok = ok && forward_ok && ss_ok && nlrows_ok && conv_ok && bk_ok && fo_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
-mt = 'MISMATCH'; if nlrows_ok, mt='MATCH'; end
 L = {};
 L{end+1} = sprintf('========== au_pac FORWARD nonlinear-PF gate (%s) ==========', rtag);
 L{end+1} = sprintf('ran=%d  forward(max|Jp1|>1e-10)=%d  nsfwrd=%d', ok, forward_ok, M_.nsfwrd);
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; assert_ss_resid, C5]  ss_ok=%d', ss_maxres, ss_ok);
-L{end+1} = sprintf('nonlinear Jacobian rows = %d  [%s]   [expect %d: %s]', numel(nlrows), nlnames, EXPECT_NLROWS, mt);
+L{end+1} = '';
+L{end+1} = sprintf('census (W1.M14): NLSET = {%s}  (EXPECT_NLROWS=%d, legacy count knob, informational)', strjoin(NLSET, ', '), EXPECT_NLROWS);
+L{end+1} = 'P1 (full-vector random probe, 2 scales x 2 draws, rng(20260803)):';
+for kk = 1:numel(P1_results)
+    r_ = P1_results{kk};
+    st = 'MISMATCH'; if isfield(r_,'ok') && r_.ok, st = 'MATCH'; end
+    L{end+1} = sprintf('  scale0=%.3g draw=%d scale_used=%.3g  set={%s}  [%s]', ...
+                        r_.scale0, r_.draw, r_.scale_used, strjoin(r_.names, ', '), st);
+end
+L{end+1} = sprintf('nlrows_ok (every P1 combo matches NLSET) = %d', nlrows_ok);
+L{end+1} = '';
 L{end+1} = sprintf('PF Newton converges (subset, max res) = %.1e  [< 1e-9 => %d]', maxnewt, conv_ok);
 L{end+1} = sprintf('lin-PF vs Dynare BK (oo_.irfs) max rel diff = %.2e  [< 5%% => %d]', bkmax, bk_ok);
 L{end+1} = sprintf('first-order agreement (subset gap quadratic) = %d', fo_ok);
@@ -106,7 +150,9 @@ L{end+1} = '';
 L{end+1} = sprintf('NL-FWD GATE: ran=%d forward=%d ss=%d nlmatch=%d conv=%d bk=%d firstorder=%d  => %s', ok, forward_ok, ss_ok, nlrows_ok, conv_ok, bk_ok, fo_ok, gs);
 L{end+1} = '==========================================================';
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
-fid=fopen(sprintf('check_nl_fwd_report_%s.txt',rtag),'w'); fprintf(fid,'%s\n',txt); fclose(fid);
+% W1.M14 drive-by CWD fix: was writing bare 'check_nl_fwd_report_%s.txt' (lands in dynare/,
+% violating the CWD=dynare/ write-prefix doctrine) -- now prefixed 'gates/...' like check_nl.m.
+fid=fopen(sprintf('gates/check_nl_fwd_report_%s.txt',rtag),'w'); fprintf(fid,'%s\n',txt); fclose(fid);
 assert(gate_ok, 'check_nl_fwd GATE FAILED (%s): forward=%d ss=%d nlmatch=%d conv=%d bk=%d firstorder=%d', rtag, forward_ok, ss_ok, nlrows_ok, conv_ok, bk_ok, fo_ok);
 fprintf('check_nl_fwd GATE PASSED (%s).\n', rtag);
 
