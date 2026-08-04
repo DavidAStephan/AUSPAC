@@ -913,6 +913,7 @@ parameters
 	m_g
 	m_gi
 	chi_ivag
+	chi_xagcap
 	m_x
 	m_xnr
 	s_div_cst
@@ -2394,9 +2395,43 @@ q_iad_xres = (1 - (1 - w_x_res) * q_iad_xnr) / w_x_res;   // DERIVED residual --
 // eta_xag = 1 is 23.8% of the agriculture wedge; the other 76.2% is the missing domestic food-
 // absorption channel, which is a genuine modelling gap and is now quantified instead of implicit.
 w_x_ag_val = 0.040509;         // I-O GROSS-VALUE share of agriculture in exports. NOT w_x_ag (0.10) -- see FINDING 1.
-m_xag  = 0.332606961056;       // io_bridge 0.310512 x s_m 0.985389 (same basis rescale as m_xres)
-n_xag  = 0.007054584432;       // io_bridge 0.005620 x s_n 1.245148
+m_xag  = 0.332606961056;       // io_bridge 0.331267 x s_m 1.004045 (same basis rescale as m_xres)
+n_xag  = 0.007054584432;       // io_bridge 0.005551 x s_n 1.270867
 eta_xag = 1.0;                 // farm-export volume per unit of farm output volume. Identity value is 4.19; NOT imposed -- see FINDING 2.
+// ===== STAGE N (2026-08-04): the farm-export CAPACITY leg. =====
+// THE ASYMMETRY THIS REMOVES. Resource exports are supply-determined on BOTH margins:
+//     dln_x_res_cap = eta_xm*(ln_QN_m - ln_QN_m(-1) - g_qm)        <- CAPACITY (potential)
+//     dln_x_res_use = dln_x_res_cap + chi_xsup*eta_xm*d(q_m_gap)   <- plus the GAP (Stage G)
+// Farm exports had only the second half: dln_x_ag_use read d(yhat_ag_gap) and nothing else. So a
+// shock to farm POTENTIAL (eps_y_ag -> dln_y_star_ag -> ln_QN_ag) moved farm VA into GDP-P at
+// impact with NO export response at all, while the same shock to the GAP (eps_ag) did get one.
+// That is why Stage M closed eps_ag (88.2%% -> 11.8%%) and left eps_y_ag untouched at 84.1%%: every
+// farm export leg read the gap. This is the exact mirror of dln_x_res_cap, and it needs no new
+// elasticity -- eta_xag is the same physical object on both margins (farm export volume per unit
+// of farm output volume) and nothing in the repo supports it differing by margin.
+//
+// ⚠ WHAT IT DOES AND DOES NOT CLOSE, measured not assumed (probe_ag_disposition.m ->
+// ag_disposition_probe.txt, which closes on total agriculture VA to 4.0e-09). Of all agriculture
+// VALUE ADDED in the economy, by the final-demand component that generates it:
+//     consumption 43.7%%  |  exports 41.1%%  |  business GFCF 9.0%%  |  govt C 4.3%%
+//     dwelling inv 1.5%%  |  govt inv 1.4%%  |  inventories -0.9%%   (2021-22 was a farm DRAWDOWN)
+// and the export door opened up:
+//     DIRECT farm-product exports (xag)      23.4%% of all ag VA
+//     PROCESSED-FOOD exports (inside xoth)   17.0%%
+//     resource exports                        0.7%%
+// ⚠ ag_absorption_probe.txt's "19.7%% direct exports" is the share of farm GROSS OUTPUT sold
+// abroad RAW. It is NOT the export share of farm VALUE ADDED, because processed-food exports
+// carry farm VA out through the *other* export leg. FINDING 2's independently-derived "eta_xag=1
+// closes 23.8%%" and this probe's measured 23.4%% direct-export share agree, which is a genuine
+// cross-check on both.
+// So this leg can carry AT MOST the 23.4%% direct-export door. The 17.0%% processed-food route runs
+// through xoth, where the Stage I content split values it at MARKET content and agriculture never
+// sees it; and CONSUMPTION at 43.7%% is the largest door of all and has no farm channel whatever.
+// Both remain open and are now QUANTIFIED rather than implicit -- that is FINDING 2's "missing
+// domestic food-absorption channel", finally given a number.
+// DISABLE SWITCH: chi_xagcap = 0 zeroes the capacity leg; dln_x_ag_use collapses to the Stage I
+// gap-only form and the pre-Stage-N model is reproduced bitwise.
+chi_xagcap = 1.0;
 chi_xag = 1.0;                 // Stage I. DISABLE SWITCH: 0 zeroes the dln_x push AND (with the derived
                                // *oth residuals below) collapses the content split back to the two-way form.
 m_xres = 0.176129566508;   // LIVE 2026-08-04 (io_bridge 0.163933 x s_m). Disable = set to m_x. See above.
@@ -2896,6 +2931,7 @@ var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm
 var tbn_gdp;   // nominal trade-balance/GDP (stationary). The nominal-PxQ hub levels ln_YEN..ln_GN (trending I(1)) are declared once with their LT_YEN deflator below.
 var iv_stock;             // cyclical inventory STOCK/GDP gap; iv_gap = its flow (Delta)
+var dln_x_ag_cap;         // STAGE N: farm-export CAPACITY flow (mirror of dln_x_res_cap). SS=0.
 var iv_ag;                // STAGE M: the FARM inventory position -- the part of a farm-output surprise that
                           // nobody has bought yet. EXPENDITURE SIDE ONLY. See the Stage M block at the equation.
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
@@ -4240,8 +4276,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// STAGE I: the FARM-export flow. Same construction as dln_x_res_use -- written on the ag
 	// utilisation GAP, so it is SS-neutral, cumulates to zero, and leaves ln_x_eq and the BGP alone.
+	// STAGE N: farm CAPACITY flow -- the exact mirror of dln_x_res_cap. SS=0 (dln_y_star_ag
+	// carries drift g_y, which is subtracted here exactly as dln_x_res_cap subtracts g_qm).
+	[blockname='',name='dln_x_ag_cap']
+	dln_x_ag_cap =  eta_xag * (ln_QN_ag - ln_QN_ag(-1) - g_y);
 	[blockname='',name='dln_x_ag_use']
-	dln_x_ag_use =  chi_xag * eta_xag * (yhat_ag_gap - yhat_ag_gap(-1));
+	dln_x_ag_use =  chi_xagcap * dln_x_ag_cap + chi_xag * eta_xag * (yhat_ag_gap - yhat_ag_gap(-1));
 
 	[blockname='',name='dln_m']
 	// Composite import growth (GDP identity); driven by non-energy + energy sub-components.
@@ -5016,7 +5056,8 @@ steady_state_model;
     dln_x_res      = 0;       // resource export growth (decomposition)
     dln_x_res_cap  = 0;       // capacity-imputed twin: ln_QN_m grows at g_qm on the BGP and s_gap SS=0
     dln_k_dw_use   = 0;       // Stage H: dln_k_dw (SS=0) + chi_csup*(yhat_dw_gap-yhat_dw_gap(-1)), and yhat_dw_gap SS=0
-    dln_x_ag_use   = 0;       // Stage I: chi_xag*eta_xag*(yhat_ag_gap-yhat_ag_gap(-1)), and yhat_ag_gap SS=0
+    dln_x_ag_cap   = 0;       // Stage N: eta_xag*(dln_y_star_ag - g_y), and dln_y_star_ag SS=g_y
+    dln_x_ag_use   = 0;       // Stage I+N: capacity leg + gap leg, both SS=0
     dln_x_res_use  = 0;       // Stage G: dln_x_res_cap (SS=0) + chi_xsup*eta_xm*(q_m_gap-q_m_gap(-1)), and q_m_gap SS=0
     dln_x_nonres   = g_x / (1 - w_x_res);   // dl: dln_x_res_ss=0
     ln_x_level     = 0;
