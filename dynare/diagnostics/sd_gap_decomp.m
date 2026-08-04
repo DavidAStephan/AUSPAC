@@ -162,7 +162,13 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 % not as evidence of a defect. The honest fix is to select the pin on the whole switch vector
 % rather than on phi_cap_rec alone; not done, and called out rather than quietly tolerated.
 CONTROL_PIN_PHI0 = 1.8641;                      % measured 2026-08-04 at HEAD 5bee283d -- see the hazard note above
-CONTROL_PIN_PHI1 = 0.3351;                      % re-pinned 2026-08-04 (Stage M farm inventory)
+CONTROL_PIN_PHI1 = 0.3350;                      % re-pinned 2026-08-05: eta_xm reverted 1.2235 -> 1.0,
+                                                % iv_ag netted against the farm-export door, Stage O iv_m
+                                                % added. Moved only 0.3351 -> 0.3350 -- the three changes
+                                                % are targeted at eps_q_m / eps_ag / eps_y_ag and barely
+                                                % touch the unconditional variance, which is the expected
+                                                % signature of a shock-specific fix rather than a
+                                                % broad-brush one. (Was 0.3351, 2026-08-04 Stage M.)
                                                 % 2026-08-04; was 0.2223 at Stages J+K alone).
                                                 % Stage J (mining-capex routing) + Stage K (dwelling
                                                 % investment's own I-O content), measured 2026-08-04.
@@ -215,6 +221,9 @@ L1 = w_c*d_c;  L2 = w_ib*d_ib;  L3 = w_ih*d_ih;  L4 = w_gc*d_g;  L5 = w_gi*d_ig;
 % STAGE M (2026-08-04): the farm inventory position enters the EXPENDITURE aggregates only, so
 % unlike iv_gap it does NOT cancel out of dD -- it is an eighth Level-A leg, not a cancellation.
 L8 = diffz(gv('iv_ag'), H);
+% STAGE O (2026-08-05): the MINING inventory position, by the identical argument -- iv_m enters the
+% expenditure aggregates only, so it is a NINTH Level-A leg. Identically 0 at chi_ivm=0.
+L9 = diffz(gv('iv_m'), H);
 
 lnQm=gv('ln_Q_m'); lnQNnm=gv('ln_QN_nm'); yhatnmdem=gv('yhat_nm_dem');
 lnQnmk=gv('ln_Q_nmk'); lnQdw=gv('ln_Q_dw'); lnQag=gv('ln_Q_ag');
@@ -227,15 +236,15 @@ V3 = -w_qn_nmk*dlnQnmk;
 V4 = -w_qn_dw*dlnQdw;
 V5 = -w_qn_ag*dlnQag;
 
-dD_recon_A = L1+L2+L3+L4+L5+L6+L7+L8 + V1+V2+V3+V4+V5;   % NO iv_gap term: F2's cancellation is
-% analytic (iv_gap enters BOTH sides identically). iv_ag (L8) does NOT cancel -- that is the point.
+dD_recon_A = L1+L2+L3+L4+L5+L6+L7+L8+L9 + V1+V2+V3+V4+V5;   % NO iv_gap term: F2's cancellation is
+% analytic (iv_gap enters BOTH sides identically). iv_ag (L8) and iv_m (L9) do NOT cancel -- that is the point.
 m2_f2_resid = max(abs(dD_recon_A(ret) - dD_full(ret)));
 
 bs = numel(L)+1;
 L{end+1} = '';
 L{end+1} = '---- M2: recursion + iv-cancellation ----';
 L{end+1} = sprintf('F3 recursion max_t|sd_gap - [(1-theta_E)*sd_gap(-1) + d(cap_rec_E) + d(sup_rec_E) + dD]| (ret) = %.3e  [< 1e-8]  (Stage A + Stage E terms; identically 0 at phi_cap_rec=phi_sup_rec=0)', m2_recursion_resid);
-L{end+1} = sprintf('F2 leg-reconstruction (12 Level-A legs, no iv term) max|dD_recon - dD| (ret) = %.3e  [< 1e-8]', m2_f2_resid);
+L{end+1} = sprintf('F2 leg-reconstruction (13 Level-A legs, no iv_gap term) max|dD_recon - dD| (ret) = %.3e  [< 1e-8]', m2_f2_resid);
 fprintf('%s\n', strjoin(L(bs:end),'\n'));
 
 assert(m2_recursion_resid < 1e-8, sprintf('M2 F3 recursion FAILED: max resid = %.3e (>= 1e-8)', m2_recursion_resid));
@@ -262,8 +271,11 @@ E1 = d_sup_full;
 % it does not cancel out of dD and needs its own Level-A row for this reconstruction to close.
 % (Level-B/M4 needs no extra group: it is absorbed into G3a, the farm VA row it answers.)
 % Identically 0 at chi_ivag=0, so the pre-Stage-M 14-leg attribution is reproduced exactly.
-legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','L8_ivag','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag','C1_caprec','E1_suprec'};
-legs_A = {L1,L2,L3,L4,L5,L6,L7,L8,V1,V2,V3,V4,V5,C1,E1};
+% STAGE O (2026-08-05): a 16th leg, same argument as Stage M's 15th. iv_m enters ln_Q_div/ln_Q_E
+% but NOT ln_Q, so it needs its own Level-A row for M3 to close. (Level-B/M4 needs no extra group:
+% it is absorbed into G3a, the MINING VA row it answers.) Identically 0 at chi_ivm=0.
+legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','L8_ivag','L9_ivm','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag','C1_caprec','E1_suprec'};
+legs_A = {L1,L2,L3,L4,L5,L6,L7,L8,L9,V1,V2,V3,V4,V5,C1,E1};
 FA = cell(1,numel(legs_A));
 for k = 1:numel(legs_A), FA{k} = ar1filter(theta_E, legs_A{k}, H); end
 sumFA = zeros(1,H); for k=1:numel(FA), sumFA = sumFA + FA{k}; end
@@ -281,7 +293,7 @@ sumbeta_A = sum(beta_A);
 
 bs = numel(L)+1;
 L{end+1} = '';
-L{end+1} = '---- M3: Level-A (12-leg) decomposition of the sd_gap PATH ----';
+L{end+1} = sprintf('---- M3: Level-A (%d-leg) decomposition of the sd_gap PATH ----', numel(legs_A));   % count derived, not typed (was a hardcoded "12" that went stale four stages ago)
 L{end+1} = sprintf('reconstruction max_t|sum_k F_k - sd_gap| (ret) = %.3e  [< 1e-8]', m3_recon_resid);
 L{end+1} = sprintf('sum(beta_k) (ret) = %.8f  [want 1 within 1e-6]', sumbeta_A);
 L{end+1} = sprintf('%-8s %10s %10s %12s', 'leg','beta_k','std(F_k)','shutoff=std(sd-F_k)');
@@ -357,7 +369,9 @@ G2b = phi_msub*w_m*( w_m_ne*(gv('dln_m_ne') - beta_m_ne*gv('iad')) ...
 % STAGE M: L8 is the farm-inventory absorber and belongs with the farm VA row it answers. At
 % chi_ivag = 1, iv_ag == w_qn_ag*yhat_ag_gap identically, so L8 cancels V5's gap part exactly and
 % G3a collapses toward the mining row alone. chi_ivag = 0 zeroes L8 and restores the prior form.
-G3a = V1 + V5 + L8;                                 % -w_qn_m*dlnQm - w_qn_ag*dlnQag + d(iv_ag)
+% STAGE O: L9 is the MINING-inventory absorber and belongs in the same group, for the same reason
+% -- it answers V1 exactly as L8 answers V5. chi_ivm = 0 zeroes L9 and restores the prior form.
+G3a = V1 + V5 + L8 + L9;                            % -w_qn_m*dlnQm - w_qn_ag*dlnQag + d(iv_ag) + d(iv_m)
 G3b = V4;                                            % -w_qn_dw*dlnQdw (carries beta_dw_c feed)
 
 yhatnmdem_lag = zeros(1,H); yhatnmdem_lag(2:H) = yhatnmdem(1:H-1);

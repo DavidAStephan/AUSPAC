@@ -913,6 +913,9 @@ parameters
 	m_g
 	m_gi
 	chi_ivag
+	ag_xag_c
+	chi_ivm
+	mn_xres_c
 	chi_xagcap
 	m_x
 	m_xnr
@@ -1911,20 +1914,36 @@ w_ttb15     = 0.024836;
 w_ttb16     = 0.020270;
 // Non-mining CES + capital/export/import shares:
 alpha_nm    = 0.35;     // non-mining-market CES capital share
-eta_xm      = 1.2235;   // resource-export-volume / mining-VA-volume growth elasticity.
-                        // ADOPTED 2026-08-04 at the IDENTITY-RESTRICTED value (was 1.0). With
-                        // Stage G live this is behavioural, and leaving it at 1.0 left eps_q_m
-                        // failing by 41.7%; at 1.2235 with the chi_iad_x/q_iad_xnr export
-                        // calibration it is 1.7%. The value sits inside the +-2% band re-derived
-                        // below (1.176-1.227) and equals the identity restriction computed on I-O
-                        // import content. DISCLOSED, per the coefficient policy, as an
-                        // identity-closure device and NOT as an estimated trade elasticity: it
-                        // exceeds 1 only because a resource-export dollar is ~75% mining VA, so
-                        // closing the accounting needs a larger export move per unit of mining VA.
-                        // eta_xm = 1.0 is the one-literal revert to the volume-neutral reading.
+eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity.
+                        // ===== REVERTED TO 1.0 ON 2026-08-05 (review of the 2026-08-04 session). =====
+                        // It was set to the identity-restricted 1.2235 on 2026-08-04. That is withdrawn.
+                        // THE REASON IS THE FILE'S OWN RULING, WHICH THE VALUE CONTRADICTED. The two
+                        // notes below -- this parameter's own derivation note and the Stage G rationale
+                        // at chi_xsup -- both state that eta_xm is "deliberately LEFT AT 1.0" and that
+                        // imposing the identity value "would make resource export volumes over-respond to
+                        // mining output by ~19% as a behavioural matter, which no estimate here supports".
+                        // The code then imposed it anyway and the two notes were left standing, so the
+                        // compiled model contradicted its own documentation in two places.
+                        // IT IS ALSO INCONSISTENT WITH HOW AGRICULTURE WAS TREATED THE SAME DAY. At
+                        // eta_xag (:~2400) the identity value 4.19 is explicitly REFUSED, with the residual
+                        // "MEASURED AND REPORTED rather than closed by an elasticity nothing supports".
+                        // The identical argument applies here; the mining number was merely small enough
+                        // to look harmless. Two supply sectors must not be adjudicated by different rules.
+                        // WHAT THE IMPOSED VALUE ACTUALLY ASSERTED. eta_xm > 1 says resource export VOLUME
+                        // rises MORE than the mining output volume that produced it -- i.e. domestic mining
+                        // absorption FALLS when mining output rises. The restriction exceeds 1 only because
+                        // mining VA is 0.1180 of GDP while resource exports carry only
+                        // w_x*w_x_res*mn_xres = 0.25*0.515788*0.735062 = 0.0948 of it: the ~19.7% gap is
+                        // mining VA sold DOMESTICALLY (feedstock, refining, domestic gas). Setting eta_xm =
+                        // 1.2235 made that 19.7% disappear by assumption rather than routing it.
+                        // WHERE THE 19.7% GOES NOW: Stage O (chi_ivm, :~2098) gives it a MINING INVENTORY
+                        // position, the exact mirror of Stage M's farm inventory and the same construction
+                        // PEER-A uses (A15A "Mining Inventories KSMIN", driven by mining output growth).
+                        // That is an accounting statement, not an elasticity, so it is admissible where
+                        // this was not. eps_q_m's closure is therefore NOT given up by this revert.
                         // ⚠ THE "NUMERICALLY INERT" NOTE THAT STOOD HERE IS RETIRED -- it was true
                         // only while the export content split was disabled. As of 2026-08-04 eta_xm
-                        // is live TWICE OVER: (i) the split landed (m_xres = 0.161535840387), so the
+                        // is live TWICE OVER: (i) the split landed (m_xres = 0.176129566508), so the
                         // content-correction coefficient it multiplies is nonzero; (ii) Stage G
                         // (chi_xsup) puts it directly in the dln_x supply push, where it is a
                         // genuine BEHAVIOURAL elasticity -- how much export volume a unit of mining
@@ -1956,6 +1975,11 @@ eta_xm      = 1.2235;   // resource-export-volume / mining-VA-volume growth elas
                         // unidentified) this is an identity-closure device, not a target, and it
                         // must be adjudicated alongside the split rather than imposed with it.
                         // 1.0 leaves ~16% of the mining leg unmatched; that is the honest cost.
+                        // ⚠ 2026-08-05: that last sentence is superseded in the good direction. The
+                        // unmatched share is exactly 1 - w_x*w_x_res*mn_xres/w_qn_m = 19.7%, and it is
+                        // no longer a cost -- Stage O routes it to mining inventories. The gap is a
+                        // DISPOSITION fact (mining VA not exported), not an elasticity shortfall, and
+                        // it is now stated as one.
 w_x_res     = 0.515788;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrated 0; insig)
@@ -2067,21 +2091,132 @@ n_q_ag      = 0.25;     // farm Leontief employment loading (bumper harvest rais
 // measured on production. Adding it to the expenditure side is what makes the two sides agree; it
 // would be a DOUBLE COUNT to add it to ln_Q as well.
 //
-// FORM: iv_ag == chi_ivag*w_qn_ag*yhat_ag_gap exactly, so the expenditure side picks up precisely
-// the farm gap term the production side carries, at every horizon, and reverts with it (yhat_ag_gap
-// is a mean-reverting gap, so no permanent inventory level results). No new dynamics, no new speed
-// parameter, nothing estimated.
+// FORM: the RESIDUAL disposition of the farm gap -- what the harvest gap moved, LESS what the farm
+// export door already took. The expenditure side picks up precisely the farm gap term the production
+// side carries, at every horizon, and reverts with it (yhat_ag_gap is mean-reverting, so no permanent
+// inventory level results). No new dynamics, no new speed parameter, nothing estimated.
 //
-// VALUE: chi_ivag = 1 says 100%% of a farm-output surprise is initially unsold. That is the right
-// number TODAY precisely BECAUSE the model has no farm -> demand channel: there is no other leg for
-// it to show up in, so nothing is double-counted. ⚠ IF a farm -> food-price -> consumption or a
-// farm -> export flow is ever built, chi_ivag MUST come down by the share those channels absorb
-// (measured absorption of farm output, ag_absorption_probe.txt: 64.3%% intermediate use by food
-// manufacturing, 12.6%% direct household consumption, 19.7%% direct exports). Leaving it at 1 next to
-// a live demand channel would double-count the harvest.
+// ⚠⚠ NETTED 2026-08-05, AND IT WAS DOUBLE-COUNTING BEFORE. As originally written this was
+//     iv_ag == chi_ivag*w_qn_ag*yhat_ag_gap
+// i.e. 100%% of the harvest booked as unsold. The paragraph below justified that on the ground that
+// "the model has no farm -> demand channel: there is no other leg for it to show up in". THAT WAS
+// ALREADY FALSE WHEN IT WAS WRITTEN: Stage I (chi_xag, :~2455) had landed 48 minutes earlier in the
+// same session and put a farm-export leg into dln_x reading the SAME yhat_ag_gap. So the expenditure
+// side booked the harvest twice, exactly as this note's own warning said it must not.
+// MEASURED, from the committed census (diagnostics/sd_gap_irf_decomp_report.txt, eps_ag, h=0):
+//     GDP-P  agriculture  +0.1247    (= w_qn_ag*yhat_ag_gap, the whole harvest)
+//     GDP-E  iv_ag        +0.1247    100%% of it, as inventories
+//     GDP-E  w_x*ln_x     +0.0593    another 47.6%% of it, as exports
+// and that +0.0593 is entirely this leg: 0.25*0.040509*5.854 reproduces it exactly. The residual then
+// survives as "G1 uncovered content" +0.0315 and an import drag -0.0167 -- for a farm export dollar
+// that is ~49%% AGRICULTURE VA which had already moved. It was booked as uncovered content because
+// nothing netted it.
+// THE NETTED FORM. Per unit of yhat_ag_gap the farm export door removes w_x*w_x_ag_val*eta_xag
+// dollars of gross exports, of which ag_xag_c is AGRICULTURE VA -- the only part that mirrors the ag
+// VA move (the market and non-market content of a farm export dollar is separately mirrored in
+// dln_Q_nm_dem / dln_Q_nmk_dem, and the import content on the expenditure side). So
+//     iv_ag = chi_ivag*(w_qn_ag - chi_xag*eta_xag*w_x*w_x_ag_val*ag_xag_c)*yhat_ag_gap
+//           = (0.021300 - 0.004957)*yhat_ag_gap = 0.016343*yhat_ag_gap
+// i.e. an EFFECTIVE unsold share of 76.7%%, down from 100%%.
+// TWO INDEPENDENT ROUTES AGREE, which is the check that this is a measurement and not a fudge:
+// commit 47d18d34's probe_ag_disposition.m measured DIRECT farm-product exports at 23.4%% of all
+// agriculture VA, giving an unsold share of 76.6%%. The derivation above gives 76.7%%. They share no
+// arithmetic (one is an I-O disposition census, the other the model's own export-leg coefficients)
+// and they agree to 0.13pp.
+//
+// ⚠⚠ MEASURED OUTCOME, AND IT DOES NOT LAND AT ZERO -- READ THIS BEFORE TOUCHING ag_xag_c.
+// eps_ag's expenditure over-response goes  +11.8%% -> -11.4%%: the double count is removed and an
+// UNDER-response of almost identical magnitude appears. That is not the netting being wrong. It is
+// the netting revealing a SECOND defect that the double count was cancelling, and the arithmetic
+// identifies it exactly. At h=0, for the identity to close, iv_ag must give up only what the export
+// leg leaves UNMATCHED, which is
+//     X * (1 - m_xag - n_xag - imp_xag)     where X = gross farm exports = 0.0593pp
+// With the I-O's own farm-export import content leak_xag = 0.164257 that bracket is 0.496 ~ ag_xag
+// and the netting above is exactly right. But the iad twins have no q_iad_xag: farm exports ride
+// the NON-RESOURCE marginal rate q_iad_xnr = 1.705474, an implied import content of ~0.412 rather
+// than 0.164. The bracket becomes 0.249, the required netting is 11.9%% of the farm VA move rather
+// than 23.3%%, and the difference -- 0.0142pp, or 0.239 per export dollar against F7's measured
+// over-charge of 0.412-0.164 = 0.248 -- IS the residual, to within 0.01.
+// KEPT ANYWAY, on the register's own Phase 1 ruling: "reverting would mean restoring a measurably
+// wrong construction to make a metric look better, which is the theta_E error one level up." The
+// pre-netting state was two structural errors partly cancelling -- the exact failure mode the
+// :1953 audit condemns. The post-netting state is one structural error, named, quantified, and
+// isolated to a leg that is now the binding item. ⚠ REVERT IS ONE LITERAL: ag_xag_c = 0.
+//
+// ⚠ WHY F7 IS NOT FIXED HERE, and it is deeper than "not enough time". q_iad_* is an
+// average-preserving RATIO set calibrated from per-leg "need" = the content imports must absorb =
+// 1 - (routed VA). For farm exports that need is 0.663 when agriculture VA is UNROUTED (a demand
+// shock, eps_x / eps_wdr: ln_Q_ag is exogenous and does not respond) but ~0.164 when it IS routed
+// (a supply shock, eps_ag / eps_y_ag: Stages M and N give the ag content a counterpart). A SINGLE
+// q_iad_xag cannot express both. So this is not a missing literal -- it is the point where the
+// "unrouted VA behaves like imports" calibration premise breaks down, and Stages M/N are what broke
+// it. That is a design decision for the principal, not a defect fix, and it must not ride inside
+// a correction pass. RECORDED at the iad equation (:~4437) as the binding open item.
+// ⚠ SCOPE, disclosed. This nets the DIRECT push only. ln_x_eq also carries w_x_ag*ln_Q_ag, so farm
+// output reaches exports a second time through the export ECM, slowly (b0_x). That route contributes
+// nothing at h=0, which is where the wedge peaks and where this fix bites, so netting the push is
+// exact at impact and an under-net thereafter. Removing the double ROUTE is Stage N's own owed item
+// ("the ln_x_eq export EC interacting with the capacity jump, NOT isolated, and owed") and is a
+// separate structural decision -- mining does not have it, because ln_x_eq carries mining CAPACITY
+// ln_QN_m while the push carries only the gap. Recorded, not actioned here.
+// ⚠ STILL OPEN, and unchanged by this: the processed-food export route (17.0%% of ag VA, running
+// through xoth at market content) and DOMESTIC food absorption (43.7%%, no channel at all). Those are
+// absorbed by iv_ag as inventories today, which is the honest placeholder -- they are genuinely
+// unsold in a model with no channel for them -- but they are NOT inventories in the data.
 // DISABLE SWITCH: chi_ivag = 0 makes iv_ag identically zero and every term it enters vanishes
-// bitwise -- the pre-Stage-M model, exactly.
+// bitwise -- the pre-Stage-M model, exactly. Setting ag_xag_c = 0 recovers the pre-netting
+// (2026-08-04) form exactly, for attribution.
 chi_ivag    = 1.0;
+// AGRICULTURE VA content per $ of FARM exports, io_bridge five-sector partition (data/
+// io_bridge_coefficients.csv, ag_xag). Deliberately RAW, not closure-rescaled by s_m/s_n: agriculture
+// is an UNROUTED sector, so this content appears in no closure sum and Check H (a)/(b) neither
+// constrain it nor are touched by it -- the m_xnr precedent at :~1935. It is the share of a farm
+// export dollar that mirrors agriculture VA, and it is what iv_ag must net.
+ag_xag_c    = 0.489347;
+// ===== STAGE O (2026-08-05): the MINING inventory position -- the exact mirror of Stage M. =====
+// WHY IT EXISTS. Reverting eta_xm to 1.0 (:~1914) restores the volume-neutral reading of the
+// resource-export supply push, and with it the disposition gap that the imposed 1.2235 had hidden:
+//     mining VA moved per unit of q_m_gap ................... w_qn_m               = 0.118000
+//     taken by the export door (its MINING VA content) ...... w_x*w_x_res*mn_xres_c = 0.094784
+//     residual, i.e. mining output produced and not exported  ...................... = 0.023216
+// That 19.7%% is mining VA sold DOMESTICALLY -- coal and gas to electricity generation, refinery
+// feedstock, construction materials. The model has no domestic intermediate-use channel for it, so
+// under a mining supply surprise it has nowhere to appear on the expenditure side at all. That was
+// the whole of eps_q_m's 41.7%% residual, and imposing eta_xm > 1 "closed" it by asserting that
+// domestic mining absorption FALLS when mining output rises, which is not credible and which the
+// eta_xm note itself says no estimate supports.
+//
+// THE MECHANISM IS THE STAGE M ARGUMENT, VERBATIM, WITH MINING FOR AGRICULTURE. ln_Q_m is a
+// PRODUCTION object (ln_Q_m == ln_QN_m + q_m_gap, a supply AR around capacity) while the expenditure
+// aggregates are sales objects. Output produced and not sold in the same quarter IS inventory
+// accumulation. It is an ACCOUNTING statement, not an elasticity, which is why it is admissible here
+// where eta_xm = 1.2235 was not -- the same distinction SPEC.md §4j pre-registered for Stage G.
+// PRECEDENT: PEER-A carries this explicitly as "A15A: Mining Inventories (KSMIN)", an inventory
+// equation loading on mining output growth (a2ksmin*{log(egmin/egmin(-1))-gr}), alongside its farm
+// twin A14A KSFM. AUSPAC now has both. PEER-B reaches the same place structurally, with gva_min
+// supply-determined and mapped into demand through its own I-O coefficient d_min = gva_min/in_vmin.
+//
+// EXPENDITURE SIDE ONLY, for the Stage M reason: the unsold tonnage is ALREADY inside ln_Q via
+// w_qn_m*ln_Q_m, because mining VA is measured on production. Adding it to ln_Q as well would double
+// count. RESIDUAL BY CONSTRUCTION, for the reason Stage M got wrong and this does not: the export
+// door is netted inside the coefficient, so the two legs cannot both book the same tonne.
+//
+// GAP ONLY, NOT CAPACITY -- and this is a deliberate limit, not an oversight. iv_m reads q_m_gap,
+// which is stationary, so the stock reverts and no permanent inventory level results. A PERMANENT
+// mining capacity rise (eps_y_m -> ln_QN_m) leaves the same 19.7%% shortfall and CANNOT be routed
+// here: routing a permanent flow to inventories makes stocks grow without bound, which is exactly
+// the argument commit a67e14b9 used to leave eps_y_ag out of Stage M. The permanent margin needs a
+// genuine domestic-absorption channel (mining -> intermediate use), which does not exist in this
+// model. OWED, and now quantified rather than implicit.
+//
+// DISABLE SWITCH: chi_ivm = 0 makes iv_m identically zero and every term it enters vanishes bitwise
+// -- the pre-Stage-O model, exactly.
+chi_ivm     = 1.0;
+// MINING VA content per $ of RESOURCE exports, io_bridge five-sector partition (data/
+// io_bridge_coefficients.csv, mn_xres). RAW, not closure-rescaled, for the same reason as ag_xag_c:
+// mining is an UNROUTED sector, so this content is in no closure sum and Check H (a)/(b) neither
+// constrain it nor are touched by it.
+mn_xres_c   = 0.735062;
 // INTERNATIONAL-EDUCATION channel: the only market+cyclical slice of the otherwise-acyclical non-market block.
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
 beta_nmk_xed = 0.08;
@@ -2292,6 +2427,12 @@ q_iad_crent = (1 - (1 - s_crent) * q_iad_cnr) / s_crent;   // DERIVED residual -
 // (~1.22 on I-O import content, higher on the model's inflated one) -- i.e. it is the units gap
 // argued at eta_xm, left open deliberately rather than closed by imposing an unsupported
 // elasticity. It is a measurement, not an oversight.
+// ⚠ HISTORY, 2026-08-05. That residual WAS closed on 2026-08-04 by imposing eta_xm = 1.2235, i.e.
+// by doing the thing the paragraph above says not to do; the paragraph was left standing and the
+// compiled model contradicted it. Both are resolved on 2026-08-05: eta_xm is back at 1.0 (so every
+// sentence above is true again) and the residual is routed by STAGE O (chi_ivm, :~2098) as a mining
+// INVENTORY position -- an accounting statement of where unexported mining output goes, which is
+// the same class of object as Stage M's iv_ag and is admissible where an elasticity is not.
 // ===== STAGE H (2026-08-04): RENT CONSUMPTION IS DWELLINGS VA =====
 // THE DEFECT. eps_q_dw -- a dwellings supply shock -- moved dwellings VA on the production side
 // with NO expenditure counterpart: 109.3% on the identity census, and dwellings was the largest
@@ -2577,6 +2718,10 @@ mu_iad_x  = 0.337 * chi_iad_x;
 // DISABLE SWITCH: phi_iad_ig = 0 removes the leg from BOTH the normaliser and both equations and
 // reproduces the pre-2026-08-04 model bit-identically.
 //
+// [SUPERSEDED -- HISTORICAL RECORD ONLY. The deferral described in this block was RE-ADJUDICATED
+//  and REVERSED later on 2026-08-04; phi_iad_ig = 1 is LIVE. The reversal, with its three measured
+//  grounds, is the "RE-ADJUDICATED AND TURNED ON" block immediately below. Header marked 2026-08-05
+//  because a reader skimming for ⚠⚠ would otherwise take this as the current state.]
 // ⚠⚠ BUILT, MEASURED, AND DELIBERATELY LEFT OFF (2026-08-04). This fix is CORRECT IN ISOLATION and
 // it makes the identity WORSE. Both halves of that sentence are measured, and the conflict is real
 // rather than an implementation error, so it is recorded here in full instead of being resolved
@@ -2933,7 +3078,11 @@ var tbn_gdp;   // nominal trade-balance/GDP (stationary). The nominal-PxQ hub le
 var iv_stock;             // cyclical inventory STOCK/GDP gap; iv_gap = its flow (Delta)
 var dln_x_ag_cap;         // STAGE N: farm-export CAPACITY flow (mirror of dln_x_res_cap). SS=0.
 var iv_ag;                // STAGE M: the FARM inventory position -- the part of a farm-output surprise that
-                          // nobody has bought yet. EXPENDITURE SIDE ONLY. See the Stage M block at the equation.
+                          // nobody has bought yet, NET of the farm-export door (netted 2026-08-05).
+                          // EXPENDITURE SIDE ONLY. See the Stage M block at the equation.
+var iv_m;                 // STAGE O: the MINING inventory position -- mining output produced and not
+                          // exported (domestic feedstock/refining/gas), the exact mirror of iv_ag.
+                          // EXPENDITURE SIDE ONLY. See the Stage O block at chi_ivm.
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 var ln_wdr_dd;      // de-drifted world-demand. CES input levels ln_K_nm/ln_N_eff (trend g_y) are declared once with the LT_Y deflator below.
 var ln_nmk_resid;   // non-market trend/shock residual level (ln_pot_trend, the shared g_y potential-trend intercept, is declared with LT_Y below)
@@ -3541,7 +3690,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// INCOME-NETTING re-point (2026-06-24): subtract govt-FUNDED non-market production from private income (c_hat).
 	// govt-consumption own-production leg w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly, UNCHANGED) + govt-investment leg
 	// w_gi*n_gi (tax-financed too; was n_ib until Phase 1). Private demand legs (n_c consumption, n_x exports) are NOT netted (private income).
-	ln_QN_g = ln_QN_g(-1) + w_gc * w_nm_g * (dln_g - g_g) + w_gi * n_ib * (dln_ig - g_g);
+	// ⚠ DEFECT FIXED 2026-08-05. Phase 1 (0c8943f7) split n_ib (BUSINESS GFCF, 0.021479) from n_gi
+	// (GENERAL-GOVERNMENT GFCF, 0.019175) and rewrote the comment line above to say n_gi -- but left
+	// THIS equation reading n_ib. Three of the four call sites moved (dln_Q_nmk_dem :~4663,
+	// check_weight_closure.py check (b), gates/check_identities.m nmkclose); this one did not, so the
+	// non-market demand accumulator and the non-market income netting disagreed about the same object
+	// (the non-market VA generated by a dollar of government investment) by 12.0%. NOT report-only:
+	// ln_QN_g feeds c_hat (:~3139) and the frozen PAC belief (:~3108), so it is a live behavioural leg.
+	ln_QN_g = ln_QN_g(-1) + w_gc * w_nm_g * (dln_g - g_g) + w_gi * n_gi * (dln_ig - g_g);
 	[blockname='',name='dln_y_star_dw']
 	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star);   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND leg. LAND-PRDY/POPULATION/NAIRU (2026-06-23/24): the (1-kappa_qh) housing-land share grows with EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_lambdaN + (1-u*) margin dln_emprate), per PEER-B ("the SUPPLY of housing land FF grows with working-age POPULATION, the EFFICIENCY lambda with labour efficiency") -> dwellings -> 1:1 under a productivity, population, OR NAIRU gain. dln_pop_bar==dln_lambdaN==dln_emprate==0 ex-shock => BIT-IDENTICAL. pairs with ln_QN_dw via ln_Leff_cyc.
 	// mining VA (reporting) = mining potential + utilisation gap
@@ -4311,9 +4467,39 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// leak_xres = 0.0798 of imports against a non-resource 0.2651, so the average weight over-imports a
 	// resource-driven export change by ~2.1x. q_iad_xres is a DERIVED residual, so the average, N_iad_ne
 	// and the long-run uniform elasticity are again all exactly unchanged.
-	// ⚠ CURRENTLY MULTIPLIED BY ZERO: the split is DEFERRED at q_iad_xnr = 1 (the measurement and the
-	// reason are at its assignment), so (q_iad_xres - q_iad_xnr) is exactly 0. The machinery is left
-	// wired so that re-enabling is a one-literal flip.
+	// ⚠ THE "CURRENTLY MULTIPLIED BY ZERO / DEFERRED at q_iad_xnr = 1" NOTE THAT STOOD HERE WAS
+	// FALSE AND IS RETIRED (2026-08-05). The export import split LANDED later on 2026-08-04:
+	// q_iad_xnr = 1.705474 and q_iad_xres = 0.337714, so (q_iad_xres - q_iad_xnr) is emphatically
+	// not zero. The note was correct when written and was not updated when the literal was.
+	//
+	// ⚠ KNOWN ASYMMETRY, DISCLOSED NOT FIXED (2026-08-05 review). Stage I split the export VA content
+	// THREE ways (resource / agriculture / other, via m_xag / n_xag in dln_Q_nm_dem / dln_Q_nmk_dem)
+	// but the import side here is still TWO-way: there is no q_iad_xag, so a farm export rides the
+	// NON-RESOURCE marginal rate. That charges a farm-export dollar an implied import content of
+	// ~0.4118 against the I-O's measured leak_xag = 0.164257 -- a ~2.5x over-charge on the leg Stages
+	// I and N move. It inflates the import drag on every farm supply shock.
+	// NOT FIXED HERE, deliberately: q_iad_* is an AVERAGE-PRESERVING ratio set, so adding a third leg
+	// means re-deriving q_iad_xres against a three-way normalisation AND re-solving the chi_iad_x
+	// fixed point that was calibrated on the two-way one. That is a calibration change, not a defect
+	// fix, and it must not ride inside a correction commit -- the same rule the b1_m_e sign defect is
+	// held to at :~1250. OWED, with the required identity being
+	//     s_xres*q_iad_xres + s_xag*q_iad_xag + s_xoth*q_iad_xoth == 1.
+	//
+	// ⚠⚠ THIS IS NOW THE BINDING OPEN ITEM, not a tidy-up, and it is HARDER than a missing literal.
+	// (i) IT IS LOAD-BEARING, measured. The 2026-08-05 iv_ag netting (:~2091) removes the farm
+	//     double count and leaves eps_ag at -11.4% instead of 0.0%; that entire residual is this
+	//     over-charge (required netting 11.9% of the farm VA move against the 23.3% the I-O content
+	//     implies; the 0.239-per-export-dollar gap matches this leg's 0.412-vs-0.164 over-charge to
+	//     within 0.01). The two defects were cancelling; one is now fixed and this one is exposed.
+	// (ii) A SINGLE RATIO CANNOT BE RIGHT. The q_iad_* calibration derives each leg's "need" as the
+	//     content imports must absorb = 1 - (routed VA content). For farm exports that is 0.663 under
+	//     a DEMAND shock (ln_Q_ag is exogenous, so agriculture VA genuinely does not respond and the
+	//     imports must stand in for it) and ~0.164 under a SUPPLY shock (Stages M/N route the ag
+	//     content to inventories and exports, so the imports must not). One parameter, two required
+	//     values. Stages M and N are what broke the premise that unrouted VA can be proxied by
+	//     imports; the same objection applies to the mining rows once Stage O routes them.
+	// So the fix is not "add q_iad_xag" -- it is a decision about whether the iad blocks should be
+	// re-derived on ROUTED-VA-AWARE needs now that three sectors are routed. Principal's call.
 	iad =  w_iad_ne_c * (q_iad_cnr * (dln_c - g_c) + s_crent * (q_iad_crent - q_iad_cnr) * dln_k_dw_use) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (q_iad_xnr * (dln_x - g_x) + w_x_res * (q_iad_xres - q_iad_xnr) * dln_x_res_use) + w_iad_ne_ig * (dln_ig - g_g) + s_iad_ne_ibm * w_ib_m * dln_ib_m;
 
 	// Energy IAD (strip mining capex; mining capex is capital equipment asserted to have no energy-good import
@@ -4467,7 +4653,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// yhat_nm damped proxy, whose only remaining live readers post-re-point (2026-08-02, §1.-4) are the frozen h_pac
 	// belief expectations — behavioural readers are on yhat_nm_dem. Govt enters three aggregates at three distinct
 	// weights — not interchangeable.
-	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1)) + (iv_ag - iv_ag(-1));   // govt = consumption market-input slice + investment; STAGE M farm inventory (expenditure side only)
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1)) + (iv_ag - iv_ag(-1)) + (iv_m - iv_m(-1));   // govt = consumption market-input slice + investment; STAGE M farm + STAGE O mining inventory (expenditure side only)
 
 	// GDP-E = GDP-P reconciliation diagnostic (report-only). yhat_E = expenditure gap accumulator; sd_gap = its
 	// discrepancy vs the production yhat_au.
@@ -4479,8 +4665,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='iv_gap']
 	iv_gap = iv_stock - iv_stock(-1);   // changes-in-inventories/GDP = the stock flow (the ln_Q contribution)
 	// STAGE M: the farm inventory position. EXPENDITURE SIDE ONLY -- see the chi_ivag note.
+	// NETTED 2026-08-05: the farm gap LESS the agriculture VA the farm-export door already took
+	// (chi_xag*eta_xag*w_x*w_x_ag_val of gross exports, of which ag_xag_c is agriculture VA).
+	// Without the subtraction the harvest was booked twice on the expenditure side. Coefficient
+	// 0.021300 - 0.004957 = 0.016344, an effective unsold share of 76.7% against the 76.6% that
+	// probe_ag_disposition.m measured independently. ag_xag_c = 0 restores the pre-netting form.
 	[blockname='',name='iv_ag']
-	iv_ag = chi_ivag * w_qn_ag * yhat_ag_gap;
+	iv_ag = chi_ivag * (w_qn_ag - chi_xag * eta_xag * w_x * w_x_ag_val * ag_xag_c) * yhat_ag_gap;
+	// STAGE O: the mining inventory position -- the exact mirror. EXPENDITURE SIDE ONLY, residual by
+	// construction (the resource-export door is netted inside the coefficient, so the export leg and
+	// this leg cannot both book the same tonne). Coefficient 0.118000 - 0.094784 = 0.023216, i.e. the
+	// 19.7% of mining VA that is sold domestically and has no channel in this model. Reads q_m_gap
+	// (stationary) NOT capacity -- see the chi_ivm note for why the permanent margin stays open.
+	[blockname='',name='iv_m']
+	iv_m = chi_ivm * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * q_m_gap;
 	// === GDP-E (expenditure approach), built as a PROPER output GAP to reconcile with GDP-P ====
 	// Full-coverage import-netted expenditure-GDP LEVEL minus the same aggregate potential ln_QN -> reconciles up to the
 	// statistical-discrepancy gap sd_gap: stationary BY the theta_E error-correction and NOT small -- its std is 0.84x the
@@ -4553,7 +4751,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	sup_rec_E = phi_sup_rec*(w_qn_nm*eps_q + w_qn_nmk*eps_nmk);
 	[blockname='',name='ln_Q_E']
 	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q + the cap_rec_E mirror.
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (cap_rec_E - cap_rec_E(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (iv_m-iv_m(-1)) + (cap_rec_E - cap_rec_E(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus aggregate potential (same ln_QN as GDP-P)
 	// === BOTTOM-UP DIVISIA DIAGNOSTIC — gross-expenditure residual, report-only ====
@@ -4571,7 +4769,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// un-reconciled is AUSPAC's deliberate choice (PEER-B instead averages them, 2/3 E + 1/3 P, freezing discrepancies).
 	// Attribution by leg and by shock: diagnostics/sd_gap_decomp_report.txt.
 	[blockname='',name='ln_Q_div']
-	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + g_y;
+	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (iv_m-iv_m(-1)) + g_y;
 	[blockname='',name='yhat_div']
 	yhat_div = ln_Q_div - ln_QN;
 	[blockname='',name='sd_gap']
@@ -5226,6 +5424,7 @@ steady_state_model;
     iv_stock       = 0;       // inventory stock-EC (detrended SS)
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
     iv_ag          = 0;       // STAGE M farm inventory position (SS=0: yhat_ag_gap is a mean-reverting gap)
+    iv_m           = 0;       // STAGE O mining inventory position (SS=0: q_m_gap is a mean-reverting gap)
     ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
     ln_XN          = 0;
     ln_MN          = 0;

@@ -95,6 +95,21 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 % max|eig| = 1.1183 (+2.65% of level) with n_exp == nsfwrd throughout, against a band that sat at
 % +0.035%. The band was ~75x tighter than the boundary it was imagined to protect.
 %
+% ⚠ PROVENANCE CAVEAT ON THE 1.1183 FIGURE (recorded 2026-08-05 review; NOT a challenge to the
+% ruling, which is methodologically right -- bk_ok IS the Blanchard-Kahn condition and no reference
+% model in this family imposes a magnitude ceiling). Two things about it are worth a reader knowing:
+%   (1) It is the ONE number now standing between this gate and having no ceiling at all, and its
+%       only record is research/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md, which
+%       is UNTRACKED (research/ was untracked at 745f7f29). It therefore cannot be recovered from
+%       git and is not reproducible by anyone who does not have that working copy.
+%   (2) It has not been independently re-measured since. The 2026-08-04 session consumed ~0.144% of
+%       level across six adjudicated re-pins (1.088592 -> 1.090163), each individually small; the
+%       cumulative figure is what should be compared against the margin, and nothing does that
+%       automatically.
+% NOT ACTED ON, because re-deriving it is a parameter sweep, not a fix. The cheap mitigation if it
+% is ever wanted: have this gate PRINT (maxeig - 1)/(1.1183 - 1) as "share of the determinacy margin
+% consumed", so the cumulative drift is visible on every run instead of only in this comment.
+%
 % WHAT REPLACES IT.
 %   (J1) bk_ok, UNCHANGED below. Plus irf_ok, which catches any blow-up that somehow kept the
 %        explosive count intact (|yhat|<2%, |s_gap|<5%). No separate ceiling is needed and none is

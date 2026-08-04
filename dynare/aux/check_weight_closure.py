@@ -42,8 +42,8 @@ CHECKS (see SPEC A sec 5.2; (i)/(j) added 2026-08-03, DESIGN_SPEC_v2 W2)
   (j) overlay eq-drift     SHA-256 over 16 nominal-P*Q overlay equations' RHS text (piQ,
       guard                piQ_dom, the eight share_Q*_nom/share_VA_sum_nom legs, the six
                            expenditure-side share_*_nom legs, share_E_sum_nom), extracted by
-                           `eq_rhs_text_block()` (comment-stripped-then-';' block extraction,
-                           NOT the single-line `eq_rhs_text()` used by (h))
+                           `eq_rhs_text_block()` -- which (h) also uses since 2026-08-05, the
+                           single-line extractor having been removed as a live hazard
 
 (c) and (f) are TAUTOLOGY CAVEATS: both use compiled `o_svc_*`/`s_div_svc`, which are
 themselves residual definitions (`o_svc_k = m_k - o_cst_k - o_gds_k`, `:1621-1624`;
@@ -203,6 +203,16 @@ EQ_HASHES = {
     #   dln_Q_nmk_dem 1685081f6e5297d202d003d87f5fe01708a2fd07b2a0cfc7dccde08719ee1f95
     "dln_Q_nm_dem": "ae9f464117dde3201041a36e0d21b52e1782100050bfbf7e1b6e5101c17b6915",
     "dln_Q_nmk_dem": "bc19c5425ebfa20e4acc32a375195f79469c40d06b879077bbd91978c16e04d7",
+    # ADDED 2026-08-05, to close the defect class that (a)/(b) structurally cannot see.
+    # ln_QN_g is the THIRD equation carrying a per-dollar non-market content coefficient, and it is
+    # the only one not covered by a closure sum -- (b) tests dln_Q_nmk_dem, nothing tested this.
+    # Phase 1 (0c8943f7) split n_ib into n_ib (business GFCF) and n_gi (general-government GFCF),
+    # updated dln_Q_nmk_dem, check (b) here, and gates/check_identities.m nmkclose -- and left
+    # ln_QN_g reading n_ib while rewriting its comment to say n_gi. Nothing fired. The result was a
+    # live 12% error in the government-investment income netting that feeds c_hat, found only by
+    # reading the diff. A text hash on this equation would have caught it the moment the comment and
+    # the code diverged, which is the whole idiom of (h). Fixed 2026-08-05; hash pinned post-fix.
+    "ln_QN_g": "deed9392376d99567156241dbf2019f88325381f5ace74c6cafe120a92713e2a",
 }
 
 # ---- wedge-attribution constants for --explain (SPEC A sec 1.3 / R3). These are the
@@ -249,28 +259,15 @@ OVERLAY_EQ_HASHES = {
 }
 
 
-def eq_rhs_text(name):
-    """Verbatim RHS statement text (LHS through ';') for [name='NAME'], comment stripped.
-
-    VALID ONLY for the two check-(h) equations, which are single-line with no comment
-    lines between the tag and the ';'. Do NOT reuse this for check (j)'s overlay
-    equations -- several are multi-line and/or comment-preceded, and this function's
-    line-then-strip order means a ';' inside a preamble comment (e.g. piQ_dom's, which
-    contains "...pi_c SR; producer-side...") would wrongly terminate the scan before any
-    equation text is read, silently hashing the empty string. Use eq_rhs_text_block()
-    (strip-comments-FIRST, then find the terminating ';') for anything else (numerics-N7).
-    """
-    with open(MOD_PATH, encoding="utf-8") as fh:
-        text = fh.read()
-    tag = f"name='{name}']"
-    idx = text.find(tag)
-    if idx == -1:
-        return None
-    line_start = text.find("\n", idx) + 1
-    line_end = text.find("\n", line_start)
-    line = text[line_start:line_end]
-    return line.split("//")[0].strip()
-
+# REMOVED 2026-08-05: eq_rhs_text(). It read only the FIRST line after the [name=...] tag, so any
+# equation with a preamble comment hashed the EMPTY STRING -- silently, turning the guard into a
+# no-op. Its own docstring documented the hazard and check (h) used it anyway; the hazard fired the
+# moment ln_QN_g was brought under the guard, and --print-eq-hashes would then have handed out the
+# empty-string hash for someone to paste in, making the guard vacuously pass. check (h) and
+# --print-eq-hashes both use eq_rhs_text_block() now, which strips comments FIRST and only then
+# looks for the terminating ';'. Deleted rather than left with a warning, per CLAUDE.md: a
+# superseded tool that still runs is a hazard. The two pre-existing (h) pins are bit-identical
+# under both extractors (verified 2026-08-05), so no re-pin was needed.
 
 def leg_row(label, formula, factors, product):
     fac = " * ".join(f"{n}={v!r}" for n, v in factors)
@@ -278,6 +275,22 @@ def leg_row(label, formula, factors, product):
 
 
 def check_a(P, tol):
+    """S = the dln_Q_nm_dem coefficient a uniform permanent +1 in ALL demand-growth channels picks up.
+
+    ⚠ SCOPE NOTE (2026-08-05 review). "ALL channels" now includes dln_x_res_use, dln_x_ag_use and
+    dln_k_dw_use -- the Stage G/H/I/N capacity-and-gap drivers -- because the consumption and export
+    legs are written as split-with-derived-residual forms whose average collapses to m_c / m_x only
+    when every driver moves together. NO SHOCK PRODUCES THAT CONFIGURATION. Under a pure DEMAND
+    movement the routed market VA is strictly LESS than w_qn_nm, by design: that reduction IS Stages
+    G/H/I (rent is stock-determined, resource exports are supply-determined, farm exports carry
+    agriculture VA), and it is the point of those stages rather than a leak.
+
+    So (a) certifies the BGP/level-shift property -- a permanent uniform expansion injects no
+    transient wedge into yhat_nm_dem, which is what keeps the steady state clean -- and it does NOT
+    certify that a demand shock routes w_qn_nm of VA. Do not read a PASS here as the latter; the
+    shock-by-shock statement is the identity census (diagnostics/sd_gap_irf_decomp_report.txt),
+    and its honest headline is FREE%, not WORST%.
+    """
     legs = [
         ("w_c*m_c", P["w_c"] * P["m_c"]),
         ("w_ib*m_ib*(1-w_ib_m)", P["w_ib"] * P["m_ib"] * (1 - P["w_ib_m"])),
@@ -427,13 +440,30 @@ def check_g(P, tol):
 
 
 def check_h():
+    """Text-drift guard on the equations that carry per-dollar VA content coefficients.
+
+    ⚠ EXTRACTOR SWAPPED 2026-08-05: eq_rhs_text() -> eq_rhs_text_block(). The old one reads only
+    the FIRST line after the tag, so an equation with a comment line between its tag and its body
+    hashes the EMPTY STRING -- silently, and the guard then "passes" against a pinned e3b0c442...
+    (sha256 of ""). Its own docstring documents that hazard and check (j) already avoided it; check
+    (h) did not, and it bit the moment ln_QN_g (which HAS preamble comments) was added. The two
+    pre-existing pins are BIT-IDENTICAL under both extractors (verified 2026-08-05: single-line
+    equations with no preamble), so this is a pure robustness change and no re-pin was needed.
+    The degeneracy guard below now refuses to hash an empty or malformed block at all, so the
+    failure mode cannot recur as a silent pass.
+    """
     ok = True
     rows = []
     for name, pinned in EQ_HASHES.items():
-        rhs = eq_rhs_text(name)
+        rhs = eq_rhs_text_block(name)
         if rhs is None:
             ok = False
             rows.append(f"    {name}: NOT FOUND under [name='{name}'] in {MOD_PATH}")
+            continue
+        if (not rhs.strip()) or (name not in rhs) or ("=" not in rhs):
+            ok = False
+            rows.append(f"    {name}: EXTRACTION FAILED (empty/degenerate block) -- refusing to "
+                        f"hash it. Got: {rhs!r}")
             continue
         fresh_hash = hashlib.sha256(rhs.encode("utf-8")).hexdigest()
         match = fresh_hash == pinned
@@ -442,7 +472,8 @@ def check_h():
         rows.append(f"      {'MATCH' if match else 'MISMATCH'}  found={fresh_hash}")
         if not match:
             rows.append(f"      text: {rhs}")
-    return {"id": "h", "label": "equation-drift guard  SHA-256(dln_Q_nm_dem / dln_Q_nmk_dem RHS)",
+    return {"id": "h",
+            "label": "equation-drift guard  SHA-256(dln_Q_nm_dem / dln_Q_nmk_dem / ln_QN_g RHS)",
             "ok": ok, "rows": rows}
 
 
@@ -639,8 +670,12 @@ def main(argv=None):
     if args.print_eq_hashes:
         print("(h) demand-growth identity hashes:")
         for name in EQ_HASHES:
-            rhs = eq_rhs_text(name)
-            h = hashlib.sha256(rhs.encode("utf-8")).hexdigest() if rhs is not None else None
+            # MUST use the same extractor as check_h (swapped 2026-08-05). While this printed
+            # eq_rhs_text() and check_h consumed it too, they agreed; the moment check_h moved to
+            # the block extractor this would have printed the EMPTY-STRING hash for any equation
+            # with a preamble comment, and pasting it in would have made the guard vacuously pass.
+            rhs = eq_rhs_text_block(name)
+            h = hashlib.sha256(rhs.encode("utf-8")).hexdigest() if rhs else None
             print(f"  {name}: {h}")
         print()
         print("(j) overlay equation hashes (pin these into OVERLAY_EQ_HASHES after "

@@ -238,12 +238,16 @@ for si = 1:numel(SHOCKS)
     Egc = cumsum(w_gc*d_g);  Egi = cumsum(w_gi*d_ig); Ex  = cumsum(w_x *d_x);
     Em  = cumsum(-w_m*d_m);
     ivg = gv('iv_gap');
-ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY
     ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY (absent from ln_Q)
+    ivm  = gv('iv_m');    % STAGE O: mining inventory, EXPENDITURE SIDE ONLY (absent from ln_Q)
     lnQE  = gv('ln_Q_E'); lnQdiv = gv('ln_Q_div'); lnQ = gv('ln_Q'); lnQN = gv('ln_QN');
-    Esum_free = Ec+Eib+Eih+Egc+Egi+Ex+Em+ivg+ivag;         % == ln_Q_div (F2: iv enters as a level)
+    Esum_free = Ec+Eib+Eih+Egc+Egi+Ex+Em+ivg+ivag+ivm;      % == ln_Q_div (F2: iv enters as a level)
     caprec    = gv('cap_rec_E');                            % STAGE A: the named reconciliation line
-    ECterm    = lnQE - Esum_free - caprec;                  % cumulated -theta_E*(ln_Q_E(-1)-ln_Q(-1))
+    suprec    = gv('sup_rec_E');                            % STAGE E: the IS-residual counterpart.
+    % ⚠ 2026-08-05: sup_rec_E was previously folded silently into the 'theta_E EC' row, which
+    % mislabelled Stage E's contribution as error correction under eps_q / eps_nmk -- the two shocks
+    % it exists for. It now gets its own row and the EC row nets it out.
+    ECterm    = lnQE - Esum_free - caprec - suprec;          % cumulated -theta_E*(ln_Q_E(-1)-ln_Q(-1))
     residB    = max(abs(Esum_free - lnQdiv));
 
     LD{end+1} = ''; %#ok<AGROW>
@@ -258,8 +262,10 @@ ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY
     LD{end+1} = rowline('-w_m*ln_m',   Em,  HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('iv_gap',      ivg, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('iv_ag (StgM)', ivag, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('iv_m  (StgO)', ivm,  HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('= ln_Q_div',  Esum_free, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('cap_rec_E',   caprec, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('sup_rec_E',   suprec, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('theta_E EC',  ECterm, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('= ln_Q_E',    lnQE, HSHOW); %#ok<AGROW>
     LD{end+1} = sprintf('(B) reconstruction max|sum legs - ln_Q_div| = %.3e  [< 1e-8]', residB); %#ok<AGROW>
@@ -340,8 +346,11 @@ ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY
     % the E side only, so it enters with a PLUS -- it is the term that answers -w_qn_ag*dlnQag.
     % At chi_ivag = 1, iv_ag == w_qn_ag*yhat_ag_gap identically, so the two cancel exactly and G3a
     % collapses to the mining row alone. chi_ivag = 0 zeroes d_ivag and restores the prior form.
+    % STAGE O (2026-08-05): d_ivm is the MINING-inventory absorber, answering -w_qn_m*dlnQm exactly
+    % as d_ivag answers the agriculture row. chi_ivm = 0 zeroes it and restores the prior form.
     d_ivag = diffz(gv('iv_ag'), Hirf);
-    G3a = -w_qn_m*dlnQm - w_qn_ag*dlnQag + d_ivag;
+    d_ivm  = diffz(gv('iv_m'),  Hirf);
+    G3a = -w_qn_m*dlnQm - w_qn_ag*dlnQag + d_ivag + d_ivm;
     G3b = -w_qn_dw*dlnQdw;
 
     yhatnmdem = gv('yhat_nm_dem');   ynmd_lag  = lagz(yhatnmdem, Hirf);
@@ -475,8 +484,15 @@ end
 CENSUS = {};
 CENSUS{end+1} = '';
 CENSUS{end+1} = '========================= IDENTITY CENSUS: ALL SHOCKS =========================';
-CENSUS{end+1} = 'Ranked by worst-horizon accounting error. ALL metrics are SCALE-FREE (ratios of';
-CENSUS{end+1} = 'two IRF responses), so the calibrated stderr cancels and plays no part in the rank.';
+CENSUS{end+1} = '⚠ RANKED BY FREE%, NOT WORST% (changed 2026-08-05). WORST% is a function of theta_E:';
+CENSUS{end+1} = '  it measures sd_gap, which is the theta_E-FILTERED wedge, and Stage A''s cap_rec_E';
+CENSUS{end+1} = '  additionally mirrors production straight into ln_Q_E. So the headline metric can be';
+CENSUS{end+1} = '  driven toward zero by a damping knob and by a reconciliation line rather than by the';
+CENSUS{end+1} = '  accounting actually closing. Phase 4 measured that: at the live theta_E = 0.1 it under-';
+CENSUS{end+1} = '  reports eps_nmk''s raw wedge ~86x and calls the shock 1.4% closed. FREE% has no theta_E';
+CENSUS{end+1} = '  in either term and is the honest headline; WORST% is kept as the output-gap diagnostic.';
+CENSUS{end+1} = 'ALL metrics are SCALE-FREE (ratios of two IRF responses), so the calibrated stderr';
+CENSUS{end+1} = 'cancels and plays no part in the rank.';
 CENSUS{end+1} = '  E/P @pk    : yhat_E / yhat_au at the shock''s own peak |yhat_au|  (1.000 = closed)';
 CENSUS{end+1} = '  over @pk   : the same as a percentage over-response';
 CENSUS{end+1} = '  WORST      : max_h |sd_gap(h)| / max_h |yhat_au(h)|, in % -- the horizon-by-horizon test';
@@ -505,34 +521,41 @@ CENSUS{end+1} = '               the size of that mechanism for this shock, where
 CENSUS{end+1} = sprintf('%d shocks with nonzero stderr, of %d declared.', numel(CEN), ne);
 CENSUS{end+1} = '';
 CENSUS{end+1} = sprintf('%-16s %9s %9s %8s %5s  %-25s %7s %7s %7s %7s %7s', ...
-    'shock','over @pk','WORST%','FREE%','@h','dominant mechanism','G1%','G2net%','MAg%','Dw%','Recon%');
+    'shock','over @pk','FREE%','WORST%','@h','dominant mechanism','G1%','G2net%','MAg%','Dw%','Recon%');
 CENSUS{end+1} = repmat('-',1,122);
-[~, ordc] = sort([CEN.worst_rel], 'descend');
+[~, ordc] = sort([CEN.free_rel], 'descend');
 for k = ordc
     if CEN(k).noeffect
         CENSUS{end+1} = sprintf('%-16s %9s %8.1f%% %7.1f%% %5s  %s', CEN(k).name, '-', ...
-            CEN(k).worst_rel, CEN(k).free_rel, '-', 'no output effect (trivially closed)'); %#ok<AGROW>
+            CEN(k).free_rel, CEN(k).worst_rel, '-', 'no output effect (trivially closed)'); %#ok<AGROW>
     else
         dlab = CEN(k).domg;
         if strncmp(dlab,'content',7)
             if CEN(k).g1pk >= CEN(k).g2pk, dlab = 'content G1-LED (exports)'; else, dlab = 'imports G2-LED (no subst)'; end
         end
-        fstr = sprintf('%7.1f%%', CEN(k).free_rel);
-        if CEN(k).free_degen, fstr = sprintf('%7.0f*', CEN(k).free_rel); end
-        CENSUS{end+1} = sprintf('%-16s %8.1f%% %8.1f%% %s %5d  %-25s %6.1f%% %6.1f%% %6.1f%% %6.1f%% %6.1f%%', ...
-            CEN(k).name, CEN(k).over_pk, CEN(k).worst_rel, fstr, CEN(k).worst_h, ...
+        fstr = sprintf('%8.1f%%', CEN(k).free_rel);
+        if CEN(k).free_degen, fstr = sprintf('%8.0f*', CEN(k).free_rel); end
+        CENSUS{end+1} = sprintf('%-16s %8.1f%% %s %7.1f%% %5d  %-25s %6.1f%% %6.1f%% %6.1f%% %6.1f%% %6.1f%%', ...
+            CEN(k).name, CEN(k).over_pk, fstr, CEN(k).worst_rel, CEN(k).worst_h, ...
             dlab, CEN(k).g1pk, CEN(k).g2pk, CEN(k).netpk(2), CEN(k).netpk(3), CEN(k).netpk(4)); %#ok<AGROW>
     end
 end
 CENSUS{end+1} = '';
-CENSUS{end+1} = 'CLOSED (worst-horizon error < 1% of the shock''s own output effect):';
-nreal   = sum(~[CEN.noeffect]);
-nclosed = sum([CEN.worst_rel] < 1 & ~[CEN.noeffect]);
-CENSUS{end+1} = sprintf('   %d of %d shocks that actually move output (a further %d have no output effect at all).', ...
-                        nclosed, nreal, sum([CEN.noeffect]));
+nreal    = sum(~[CEN.noeffect]);
+real_i   = find(~[CEN.noeffect]);
+wr = [CEN(real_i).worst_rel];  fr = [CEN(real_i).free_rel];
+CENSUS{end+1} = 'CLOSED (< 1% of the relevant denominator), reported on BOTH metrics because they';
+CENSUS{end+1} = 'disagree by design and quoting only the flattering one is how the metric misled before:';
+CENSUS{end+1} = sprintf('   on FREE%%  : %d of %d shocks that actually move output', sum(fr < 1), nreal);
+CENSUS{end+1} = sprintf('   on WORST%% : %d of %d   (a further %d have no output effect at all).', ...
+                        sum(wr < 1), nreal, sum([CEN.noeffect]));
+CENSUS{end+1} = sprintf('   AGGREGATE  FREE%%  mean %.2f  median %.2f  | >50%%: %d  >100%%: %d', ...
+                        mean(fr), median(fr), sum(fr>50), sum(fr>100));
+CENSUS{end+1} = sprintf('   AGGREGATE  WORST%% mean %.2f  median %.2f  | >50%%: %d  >100%%: %d', ...
+                        mean(wr), median(wr), sum(wr>50), sum(wr>100));
 % group the open ones by dominant G so the worklist is by MECHANISM, not by shock
 CENSUS{end+1} = '';
-CENSUS{end+1} = 'OPEN shocks grouped by dominant mechanism (this is the worklist):';
+CENSUS{end+1} = 'OPEN shocks grouped by dominant mechanism, FREE%-ranked (this is the worklist):';
 lab = cell(1,numel(CEN));
 for k = 1:numel(CEN)
     lab{k} = CEN(k).domg;
@@ -542,10 +565,10 @@ for k = 1:numel(CEN)
 end
 ug = unique(lab);
 for gi = 1:numel(ug)
-    sel = find(strcmp(lab, ug{gi}) & [CEN.worst_rel] >= 1 & ~[CEN.noeffect]);
+    sel = find(strcmp(lab, ug{gi}) & [CEN.free_rel] >= 1 & ~[CEN.noeffect]);
     if isempty(sel), continue; end
-    [~, o2] = sort([CEN(sel).worst_rel], 'descend'); sel = sel(o2);
-    nm = strjoin(arrayfun(@(q) sprintf('%s(%.0f%%)', CEN(q).name, CEN(q).worst_rel), sel, 'uni', 0), ' ');
+    [~, o2] = sort([CEN(sel).free_rel], 'descend'); sel = sel(o2);   % FREE%-ranked (2026-08-05)
+    nm = strjoin(arrayfun(@(q) sprintf('%s(%.0f%%)', CEN(q).name, CEN(q).free_rel), sel, 'uni', 0), ' ');
     CENSUS{end+1} = sprintf('   %-26s %2d shock(s): %s', ug{gi}, numel(sel), nm); %#ok<AGROW>
 end
 CENSUS{end+1} = '===============================================================================';
