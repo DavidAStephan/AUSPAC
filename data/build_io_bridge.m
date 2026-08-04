@@ -245,6 +245,33 @@ for si = 1:numel(sector_pos)
 end
 content.leak_xnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xnr', s)), sector_name));
 
+% NON-RENT CONSUMPTION rows (2026-08-04, principal's point on the dwellings content of C).
+% dw_c = 0.1766 of every consumption dollar is DWELLINGS VA, i.e. actual + imputed RENT. Rent is
+% proportional to the dwelling capital STOCK, which is predetermined and moves only through housing
+% investment -- so under a cyclical shock rent consumption is ~flat and the MARGINAL dwellings
+% content of a consumption CHANGE is ~0, even though the AVERAGE content is 17.7%. Non-rent
+% consumption must therefore fall roughly in line with total consumption, and the content of that
+% change is the non-rent vector below (dwellings row zeroed out of the consumption column, exactly
+% the fX_nonres construction used for exports).
+% NB this does NOT contradict register §5.44 leg (1): that leg established dwellings IS demand-fed
+% in the LONG run (beta_dw_c/rho_dw, LR 0.9636). That long-run channel IS the stock channel; the
+% claim here is only about the impact/short-run split, and the two are consistent.
+fC_all = fd_vector(t2, COL_C);
+fC_nonrent = fC_all;
+fC_nonrent(dwell_pos+1) = 0.0;
+spendCnr = sum(fC_nonrent);
+ivCnr = B * fC_nonrent;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_cnr', sector_name{si})) = sum(ivCnr(sector_pos{si}+1)) / spendCnr;
+end
+content.leak_cnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_cnr', s)), sector_name));
+% GROSS-VALUE share of rent in household consumption -- the weight the split identity uses
+% (m_c == s*m_crent + (1-s)*m_cnr). NOT the same object as dw_c, which is the dwellings VA
+% CONTENT per dollar of consumption; this is the rent line's share of the consumption column.
+s_crent_val = sum(fC_all(dwell_pos+1)) / sum(fC_all);
+assert(abs((spendCnr + sum(fC_all(dwell_pos+1))) - sum(fC_all)) < 1e-6, ...
+    'build_io_bridge: consumption rent/non-rent split does not sum to total consumption');
+
 % RESOURCE export rows: fX_res is fX with everything EXCEPT the mining rows zeroed, so
 % fX_res + fX_nonres == fX exactly and the value-weighted split below is an identity.
 fX_res = zeros(size(fX));
@@ -266,6 +293,135 @@ for si = 1:numel(sector_name)
 end
 assert(abs(content.m_xnr - m_xnr) < 1e-12, 'build_io_bridge: m_xnr partition disagrees with the F2 value');
 assert(abs(content.n_xnr - n_xnr) < 1e-12, 'build_io_bridge: n_xnr partition disagrees with the F2 value');
+
+% ===== THREE-WAY EXPORT PARTITION: resource / AGRICULTURE / other (2026-08-04) =====
+% The two-way res/non-res split leaves FARM exports inside the non-resource row, where they are
+% valued at m_xnr = 0.5333 market VA -- while a farm export is mostly AGRICULTURE VA. That is why
+% the identity census could not close eps_ag / eps_y_ag: an agriculture supply shock has no
+% expenditure counterpart it can be routed at the right content. The prerequisite recorded in
+% research/gdp_identity_closure_2026-08-04/SPEC.md §4n was "a three-way export content partition
+% out of build_io_bridge.m", and it needs no new data at all -- agri_pos is already computed above
+% and the carve is the identical zero-the-other-rows construction fX_res uses.
+fX_ag = zeros(size(fX));
+fX_ag(agri_pos+1) = fX(agri_pos+1);
+spendXag = sum(fX_ag);
+ivXag = B * fX_ag;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_xag', sector_name{si})) = sum(ivXag(sector_pos{si}+1)) / spendXag;
+end
+content.leak_xag = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xag', s)), sector_name));
+s_xag_val = spendXag / spendX;
+
+% OTHER = everything that is neither mining nor agriculture.
+fX_oth = fX; fX_oth(mining_pos+1) = 0.0; fX_oth(agri_pos+1) = 0.0;
+spendXoth = sum(fX_oth);
+ivXoth = B * fX_oth;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_xoth', sector_name{si})) = sum(ivXoth(sector_pos{si}+1)) / spendXoth;
+end
+content.leak_xoth = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xoth', s)), sector_name));
+s_xoth_val = spendXoth / spendX;
+
+assert(abs((spendXres + spendXag + spendXoth) - spendX) < 1e-6, ...
+    'build_io_bridge: three-way export split does not sum to total exports');
+assert(abs((s_xres_val + s_xag_val + s_xoth_val) - 1.0) < 1e-12, ...
+    'build_io_bridge: three-way export gross shares do not sum to 1');
+% value-weighted identity, sector by sector: m_x == s_res*m_xres + s_ag*m_xag + s_oth*m_xoth.
+% Asserted, not asserted-of -- exactly as the two-way split is, so a mis-carve is caught here
+% rather than surfacing later as a closure failure in the .mod.
+for si = 1:numel(sector_name)
+    lhs = content.(sprintf('%s_x', sector_name{si}));
+    rhs = s_xres_val*content.(sprintf('%s_xres', sector_name{si})) ...
+        + s_xag_val *content.(sprintf('%s_xag',  sector_name{si})) ...
+        + s_xoth_val*content.(sprintf('%s_xoth', sector_name{si}));
+    assert(abs(lhs-rhs) < 1e-10, sprintf('build_io_bridge: 3-way export split identity fails for sector %s', sector_name{si}));
+end
+
+% ===== DWELLING-INVESTMENT CARVE (2026-08-04, GDP(E)=GDP(P) identity closure Task 3) =====
+% The model sets m_ih := m_ib and n_ih := n_ib with the stated reason "ABS 5209 GFCF not
+% asset-split", and mu_iad_ih is a wp1044 literal. The w_iad audit's third objection -- that an AU
+% ih content is "genuinely unobtainable in-repo" -- rests on the INSTITUTIONAL axis: Table 2's three
+% GFCF columns are private / public corporations / general government (measured totals 457042.0 /
+% 41224.2 / 108041.9 AUD m), so dwellings cannot be separated from other private GFCF THAT WAY.
+% That is true and is not what is done here.
+%
+% The PRODUCT axis is a different matter and it is already in the table. IOIG 3001 is
+% "Residential building construction" -- a single product row -- so the dwelling-investment bundle
+% is carved by the identical zero-the-other-rows construction fX_res / fX_ag already use, with no
+% new data. Same discharge as the Stage I export blocker (SPEC.md §4s).
+%
+% SCOPE, stated because it is a real limitation and not a rounding one: this is NEW RESIDENTIAL
+% BUILDING as a product. The national-accounts dwelling-investment aggregate ln_IH also contains
+% alterations & additions (which are the same product and so are covered) and OWNERSHIP TRANSFER
+% COSTS (legal/agent/stamp-duty services, which are not, and which au_pac.mod carves out separately
+% anyway -- research/OTC_STAMP_DUTY). So these rows describe the construction bundle, which is what
+% the demand accumulators and the iad index actually route.
+RESID_BUILD_CODE = 3001;
+resid_pos = find(codes == RESID_BUILD_CODE, 1) - 1;
+assert(~isempty(resid_pos), 'build_io_bridge: IOIG 3001 (residential building construction) not found');
+fI_all = fd_vector_multi(t2, COL_I);
+fI_ih  = zeros(size(fI_all));
+fI_ih(resid_pos+1) = fI_all(resid_pos+1);
+spendIih = sum(fI_ih);
+assert(spendIih > 0, 'build_io_bridge: residential building GFCF is zero -- wrong column or code');
+ivIih = B * fI_ih;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_ih', sector_name{si})) = sum(ivIih(sector_pos{si}+1)) / spendIih;
+end
+content.leak_ih = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_ih', s)), sector_name));
+s_ih_val = spendIih / sum(fI_all);   % residential building's gross share of total GFCF
+
+% ===== GENERAL-GOVERNMENT GFCF CARVE (2026-08-04, identity closure Task 2) =====
+% The model routes general-government GFCF (w_gi = 0.04 of GDP) at the BUSINESS-investment content
+% m_ib/n_ib, and phi_iad_ig gives it the business-investment IMPORT content mu_iad_ib, both on the
+% stated ground that "government GFCF is ordinary non-mining capital formation" (au_pac.mod, the
+% phi_iad_ig note). That stand-in is not necessary: the INSTITUTIONAL axis that makes the dwelling
+% split impossible is exactly the axis that makes this one trivial -- COL_I(3) IS the
+% general-government GFCF column (measured total 108041.9 AUD m, vs 457042.0 private and 41224.2
+% public corporations). So gi gets its own five-sector partition from the same machinery.
+fI_gi = fd_vector(t2, COL_I(3));
+spendIgi = sum(fI_gi);
+assert(spendIgi > 0, 'build_io_bridge: general-government GFCF column is empty');
+ivIgi = B * fI_gi;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_gi', sector_name{si})) = sum(ivIgi(sector_pos{si}+1)) / spendIgi;
+end
+content.leak_gi = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_gi', s)), sector_name));
+s_gi_val = spendIgi / sum(fI_all);   % general government's gross share of total GFCF
+
+% ===== LEONTIEF CLOSURE DIAGNOSTIC (2026-08-04) -- ⚠ THIS CURRENTLY FAILS. =====
+% Every coefficient this file emits is B*f/sum(f) for some final-demand slice f, with
+% B = V_hat*(Table7/100). That construction is only meaningful if the bridge CLOSES: applied to
+% TOTAL final demand it must return total GVA, and (I-A)^{-1}*f must return the gross-output vector.
+% Nothing checked either, and both fail:
+%     sum(B*f_totalFD) / GVA(V1)          = 1.020185   (+2.02% VA over-attribution)
+%     sum(L*f_totalFD) / sum(x)           = 0.988662
+%     sum|L*f - x| / sum(x)               = 0.0929     (9.29% of gross output, PRODUCT BY PRODUCT)
+% The aggregate miss is 2%; the PRODUCT-LEVEL miss is not. Worst rows measured 2026-08-04:
+% IOIG 1701 -57.9%, IOIG 5701 -37.6%, IOIG 9402 -37.5%, IOIG 6601 -33.4%, IOIG 2401 -31.7%,
+% IOIG 3001 +28.9%, IOIG 3002 +23.9%, IOIG 3901 +24.6%.
+% READ: Table 7's Leontief inverse and Table 2's flows are NOT on a mutually consistent basis as
+% they are combined here (candidate causes, none yet verified: industry-vs-product axis, direct-vs-
+% indirect allocation of imports, or a valuation difference). This is the origin of the closure gap
+% that au_pac.mod's s_m/s_n scalars absorb -- s_m = 0.9715 is charging a BRIDGE defect to the
+% CONTENTS. It also means every m_*/n_* coefficient carries a product-level uncertainty far larger
+% than any of the content corrections made on top of them.
+% ⚠ SPECIFICALLY: the dwelling carve above sits on IOIG 3001, one of the worst-affected rows.
+% NOT an assert: making it fatal would stop the builder and the coefficients are still the best
+% available. It is COMPUTED, PRINTED and WRITTEN INTO THE CSV so the defect cannot go quiet again.
+fFD_all = fd_vector(t2, COL_C) + fd_vector_multi(t2, COL_I) + fd_vector(t2, COL_G) ...
+        + fd_vector(t2, COL_INV) + fd_vector(t2, COL_X);
+iv_all  = B * fFD_all;
+x_hat   = L * fFD_all;
+leontief_va_ratio    = sum(iv_all) / total_va;
+leontief_x_ratio     = sum(x_hat)  / sum(x);
+leontief_resid_share = sum(abs(x_hat(:) - x(:))) / sum(x);
+fprintf(['\n*** LEONTIEF CLOSURE DIAGNOSTIC ***\n' ...
+         '    sum(B*f_totalFD)/GVA   = %.6f   [1.000000 required]\n' ...
+         '    sum(L*f_totalFD)/sum(x)= %.6f   [1.000000 required]\n' ...
+         '    sum|L*f - x|/sum(x)    = %.6f   [0 required]\n' ...
+         '    See the note at this block in build_io_bridge.m before trusting any coefficient.\n\n'], ...
+        leontief_va_ratio, leontief_x_ratio, leontief_resid_share);
 
 w_x_res = mining_export_share_gross;
 
@@ -297,19 +453,45 @@ w(sprintf('pubserv_share,%.6f,nominal_va_share,public-services (excl dwellings) 
 % m_k and n_k above are the same partition's market and public-services rows (asserted equal).
 % Sum over the five sectors + leak_k == 1 exactly, by construction and by the partition assert.
 w(sprintf('s_xres_val,%.6f,nominal_gross_share,GROSS-VALUE share of resource exports in total exports (the weight the m_x = s*m_xres + (1-s)*m_xnr split identity uses; NOT w_x_res)', s_xres_val));
-fd_all = [fd_name, {'xnr'}, {'xres'}];
+w(sprintf('s_crent_val,%.6f,nominal_gross_share,GROSS-VALUE share of RENT (actual+imputed, ownership of dwellings) in household consumption -- the weight the m_c = s*m_crent + (1-s)*m_cnr split identity uses. NOT dw_c, which is dwellings VA CONTENT per $ of consumption', s_crent_val));
+fd_all = [fd_name, {'xnr'}, {'xres'}, {'xag'}, {'xoth'}, {'cnr'}];
 for ci = 1:numel(fd_all)
     kk = fd_all{ci};
     w(sprintf('mn_%s,%.6f,nominal_basic_price,MINING VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)', kk, content.(sprintf('mn_%s',kk)), kk));
     w(sprintf('dw_%s,%.6f,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED)', kk, content.(sprintf('dw_%s',kk)), kk));
     w(sprintf('ag_%s,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED)', kk, content.(sprintf('ag_%s',kk)), kk));
-    if any(strcmp(kk,{'xnr','xres'}))
+    if any(strcmp(kk,{'xnr','xres','xag','xoth','cnr'}))
         w(sprintf('m_%s,%.6f,nominal_basic_price,MARKET-ex-ag VA content per $ of %s exports (identity-closure row 2026-08-04)', kk, content.(sprintf('m_%s',kk)), kk));
         w(sprintf('n_%s,%.6f,nominal_basic_price,NMK public-services VA content per $ of %s exports (identity-closure row 2026-08-04)', kk, content.(sprintf('n_%s',kk)), kk));
     end
     w(sprintf('leak_%s,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of %s (residual of the five-sector partition; the import part is what the iad block must reproduce)', kk, content.(sprintf('leak_%s',kk)), kk));
 end
+% DWELLING-INVESTMENT rows (2026-08-04, Task 3): IOIG 3001 "Residential building construction" as
+% bought for GFCF. Written explicitly rather than through the loop above because that loop's
+% descriptions say "per $ of ... exports". See the carve block for the scope caveat (OTC excluded).
+w(sprintf('m_ih_io,%.6f,nominal_basic_price,MARKET-ex-ag VA content per $ of DWELLING investment (IOIG 3001 residential building as GFCF; the model instead sets m_ih := m_ib)', content.m_ih));
+w(sprintf('n_ih_io,%.6f,nominal_basic_price,NMK public-services VA content per $ of DWELLING investment (IOIG 3001)', content.n_ih));
+w(sprintf('mn_ih_io,%.6f,nominal_basic_price,MINING VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED in au_pac.mod)', content.mn_ih));
+w(sprintf('dw_ih_io,%.6f,nominal_basic_price,DWELLINGS VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED)', content.dw_ih));
+w(sprintf('ag_ih_io,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED)', content.ag_ih));
+w(sprintf('leak_ih_io,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of DWELLING investment (IOIG 3001; this is what mu_iad_ih must reproduce)', content.leak_ih));
+w(sprintf('s_ih_val,%.6f,nominal_gross_share,GROSS-VALUE share of residential building construction in TOTAL GFCF (all three institutional columns)', s_ih_val));
+% GENERAL-GOVERNMENT GFCF rows (2026-08-04, Task 2): COL_I(3) alone.
+w(sprintf('m_gi_io,%.6f,nominal_basic_price,MARKET-ex-ag VA content per $ of GENERAL-GOVERNMENT GFCF (the model instead routes gi at m_ib)', content.m_gi));
+w(sprintf('n_gi_io,%.6f,nominal_basic_price,NMK public-services VA content per $ of GENERAL-GOVERNMENT GFCF', content.n_gi));
+w(sprintf('mn_gi_io,%.6f,nominal_basic_price,MINING VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)', content.mn_gi));
+w(sprintf('dw_gi_io,%.6f,nominal_basic_price,DWELLINGS VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)', content.dw_gi));
+w(sprintf('ag_gi_io,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)', content.ag_gi));
+w(sprintf('leak_gi_io,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of GENERAL-GOVERNMENT GFCF (this is what the phi_iad_ig leg must reproduce)', content.leak_gi));
+w(sprintf('s_gi_val,%.6f,nominal_gross_share,GROSS-VALUE share of general-government GFCF in TOTAL GFCF', s_gi_val));
+% LEONTIEF CLOSURE DIAGNOSTIC rows -- tracked so the defect is visible to every reader of the CSV
+% and to check_prose_staleness / any future audit. See the note at the diagnostic block above.
+w(sprintf('leontief_va_ratio,%.6f,diagnostic,sum(B*f_totalFD)/GVA -- MUST be 1.000000; anything else means the bridge over- or under-attributes VA and the au_pac.mod s_m/s_n closure scalars are absorbing a BRIDGE defect', leontief_va_ratio));
+w(sprintf('leontief_x_ratio,%.6f,diagnostic,sum(L*f_totalFD)/sum(x) -- MUST be 1.000000', leontief_x_ratio));
+w(sprintf('leontief_resid_share,%.6f,diagnostic,sum|L*f-x|/sum(x) -- MUST be 0; the PRODUCT-LEVEL miss, far larger than the aggregate one', leontief_resid_share));
 w(sprintf('w_x_res,%.6f,gross_value,resource (mining) share of total exports - composite-export weight', w_x_res));
+w(sprintf('s_xag_val,%.6f,nominal_gross_share,GROSS-VALUE share of AGRICULTURE exports in total exports (the weight the 3-way m_x = s_res*m_xres + s_ag*m_xag + s_oth*m_xoth identity uses)', s_xag_val));
+w(sprintf('s_xoth_val,%.6f,nominal_gross_share,GROSS-VALUE share of NEITHER-mining-nor-agriculture exports in total exports (3-way split residual leg)', s_xoth_val));
 w(sprintf('w_qn_m,%.6f,nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)', w_qn_m));
 w(sprintf('w_qn_nm,%.6f,nominal_va_share,non-mining-market VA share of GVA (residual)', w_qn_nm));
 w(sprintf('w_qn_nmk,%.6f,nominal_va_share,non-market VA share of GVA', w_qn_nmk));

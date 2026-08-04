@@ -77,59 +77,126 @@ end
 
 % --- gate predicates ---
 bk_ok   = solved && (n_exp == nfwd);                          % general BK: #explosive == #jumpers
-% Full-MCE (REGIME=1): the model-consistent PAC blocks legitimately introduce forward jumpers with roots
-% 1/(beta_pac*(1-b0)) (binding root = employment, ~1.96 at b0_n~0.50) -- ABOVE the UIP-root band below.
-% bk_ok (#explosive==#jumpers) is the real determinacy test; widen the eig band for full-MCE so the legitimate
-% PAC roots are not flagged. (The HYBRID, REGIME=2, has NO forward PAC -> max|eig|~1.087 fits the default band.)
-% Tier-3 (2026-07-03): band DERIVED from parameters -- the HYBRID max eig is analytically the largest PV
-% jumper root max(1/beta_uip, 1/kappa_10, 1/beta_c, 1/beta_w) (historically 1/0.92 = 1.08696, the old
-% hardcoded 1.08708 band) -- so a legitimate discount recalibration moves the band with it.
-disc = [0.92 0.97 0.95 0.98];   % beta_uip, kappa_10, beta_c, beta_w defaults
-try, pn = M_.param_names; pv_ = M_.params; gp = @(s,d) local_getp(pn,pv_,s,d); disc = [gp('beta_uip',0.92) gp('kappa_10',0.97) gp('beta_c',0.95) gp('beta_w',0.98)]; catch, end
-eig_band = max(1./disc)*(1+1.9e-3);
-% HEADROOM RE-BASED TWICE on 2026-08-02 (gap re-point adoptions, register §1.-4), both times by the same
-% principle: preserve the pre-change REMAINING slack (~0.041% of the eigenvalue's level) so the tripwire
-% stays equally tight against FUTURE drift while accepting an adjudicated intended displacement.
-%   1e-3 -> 1.5e-3: the 5-reader level re-point displaced the HYBRID jumper root 1.087599 -> 1.088134
-%     (+0.049% of level), all other criteria passing.
-%   1.5e-3 -> 1.9e-3: the ECB-BASE growth-form ib accelerator (resid(-1)-resid(-2) deepens the lag
-%     structure feeding the PV/UIP coupling) moved it 1.088134 -> 1.088592 (+0.042% further), again with
-%     BK 3=3, IRF sane, nom_ok. New remaining slack = 1.086957*1.0019 - 1.088592 = 0.000430 (0.0396%).
-% ⚠ TWO adjudicated displacements in one day means the ROOT-DISPLACEMENT MECHANISM (why demand-side reader
-% changes move the beta_uip jumper root) deserves its own scoped analysis before any third widening —
-% register §1.-4 still-open list. A further +0.04%-of-level displacement still FAILS this gate.
-% ⚠ TIGHT BOUND, NOT A LOOSE SANITY CHECK (recorded 2026-07-30, research/session_2026-07-30/A_3141_claim_audit.md
-% §2.3, §6): the 1e-3 headroom above the analytic max(1/disc) is small relative to how much of it the committed
-% HYBRID (REGIME=2) model already consumes. At the committed parameterisation max|eig|=1.087599179 sits
-% +0.000642657 above the analytic 1/beta_uip=1.086956522 -- i.e. 59.1% of the total 0.001086956 headroom is
-% already used up. The remaining headroom is 0.000444299, which is only 0.0409% of the eigenvalue's own
-% level -- so a structural change that displaces the beta_uip jumper root by MORE THAN +0.041% (of its
-% level) trips this gate. [FINAL-VERIFIER CORRECTION 2026-07-27: this comment previously read "as little
-% as +0.154%", which is the MEASURED rho_s displacement below, not the threshold; "as little as" wrongly
-% implied minimality and understated the tightness by ~3.8x. Recomputed from the band's own definition:
-% 1/beta_uip=1.086956522, band=1.088043478, headroom=0.001086957, used=0.000642657 (59.12%),
-% remaining=0.000444299 (40.88%) = 0.0409% of 1.087599179.] Worked example of a change that does trip it:
-% restoring rho_s to the PVMODE_iuip==1 branch moves the root to 1.089274, a +0.154% displacement, which
-% overshoots the band by 0.113% of the new level. NB the percentages have different denominators: 59.1%
-% and 40.9% are shares of the 0.001086957 headroom; 0.041%, 0.154% and 0.113% are fractions of the
-% eigenvalue's own level. Do not compare them directly. Do not assume this band has slack it does not have; a
-% future reader who takes "0.1% headroom" as "essentially unconstrained" repeats, in reverse, the mistake this
-% audit corrected (an unrelated structural change was mis-cited as breaking full-MCE determinacy when what it
-% actually broke was this tight HYBRID band).
-if ~isempty(strfind(flags,'REGIME=1'))
-    % T9 (2026-07-04 industry-PAC audit): the 3.0 catch-all band was an admission, not a bound. The
-    % full-MCE explosive roots are the PAC jumper roots 1/(beta_pac*(1-b0_k)) (binding = employment,
-    % 1/(0.98*(1-0.5034)) = 2.0548; observed 2.0582) -- DERIVE the band from the declared speeds so a
-    % legitimate re-estimation moves it and any root BEYOND the analytic PAC set (a genuine new hot
-    % root) FAILS. 2e-3 headroom covers the observed numeric excess over the analytic root.
-    try
-        b0s = [gp('b0_c',0.20) gp('b0_n',0.50) gp('b0_pQ',0.26) gp('b0_ib',0.10) gp('b0_ih',0.30) gp('b0_ibm',0.13)];
-        eig_band = max(1./(gp('beta_pac',0.98)*(1-b0s))) * (1 + 2e-3);
-    catch
-        eig_band = 2.06;   % fallback = current analytic employment root + headroom
-    end
-end
-eig_ok  = solved && (maxeig <= eig_band);                     % bounded forward saddle (widened for the full-MCE PAC jumper)
+% ============================================================================================
+% THE EIGENVALUE CHECK WAS SPLIT INTO TWO SEPARATE JOBS (2026-08-04, adjudicated by the principal
+% on the evidence in research/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md).
+%
+% WHAT WAS WRONG. A single derived band, eig_band = max(1./disc)*(1+eps_hr), was doing two
+% unrelated jobs at once:
+%   (J1) DETERMINACY -- is the model saddle-path stable?
+%   (J2) DRIFT DETECTION -- did a change move the jumper root when it should not have?
+% J1 was already covered, separately and better, by bk_ok (#explosive == #jumpers), which this
+% file's own comment has always called "the real determinacy test". So the band added nothing to
+% J1 while its tightness was the whole of its value for J2 -- and every adjudicated structural
+% change ate into that tightness, forcing eps_hr up 1e-3 -> 1.5e-3 -> 1.9e-3 within a single day.
+% A tripwire that must be loosened every time it fires stops being a tripwire.
+%
+% MEASURED, not assumed (ROOT_DISPLACEMENT_RULING.md §4): determinacy holds out to
+% max|eig| = 1.1183 (+2.65% of level) with n_exp == nsfwrd throughout, against a band that sat at
+% +0.035%. The band was ~75x tighter than the boundary it was imagined to protect.
+%
+% WHAT REPLACES IT.
+%   (J1) bk_ok, UNCHANGED below. Plus irf_ok, which catches any blow-up that somehow kept the
+%        explosive count intact (|yhat|<2%, |s_gap|<5%). No separate ceiling is needed and none is
+%        imposed -- adding one back would recreate exactly the conflation this split removes.
+%   (J2) drift_ok, a TWO-SIDED tripwire against a PINNED MEASURED root, below.
+%
+% WHY TWO-SIDED. The old band was one-sided (maxeig <= band), so a root moving DOWN was invisible.
+% That is a real blind spot: this programme has produced two downward displacements that were
+% structurally meaningful (the iad content split at -1e-6, and the Stage F channel at -0.000142
+% once its RER content was severed). An unexplained fall in the jumper root is the same kind of
+% evidence as an unexplained rise, and is now caught.
+%
+% THE TOLERANCE IS DELIBERATELY TIGHTER THAN ANY REAL CHANGE. Run-to-run reproduction at a fixed
+% model is exact to 9 decimals (measured repeatedly 2026-08-04), so EIG_DRIFT_TOL = 1e-5 relative
+% is ~1e4 x the numerical noise and BELOW every structural displacement measured to date
+% (+0.0057% consumption split, +0.0532% export split, +0.0625% import substitution). That is the
+% intent: any adjudicated change FIRES this gate and must be RE-PINNED DELIBERATELY, with the new
+% measurement recorded in the history below. It is the check_weight_closure.py (h)/(j) hash idiom
+% and the sd_gap_decomp.m M1 control idiom, applied to the jumper root.
+%
+% HOW TO RE-PIN (the whole procedure):
+%   1. Run the gate; it FAILS and prints the measured max|eig| and the pinned value.
+%   2. Satisfy yourself the displacement is INTENDED and that bk_ok still passes (determinacy is
+%      the thing that actually matters; drift_ok is a notification, not a veto).
+%   3. Paste the measured value into EIG_PIN below WITH a one-line note saying what moved it.
+%   Never widen EIG_DRIFT_TOL to make a change fit -- that is the failure mode this replaced.
+%
+% PIN HISTORY (each value measured at the model stated, never inferred):
+%   REGIME=2 HYBRID   1.088646  -- 2026-08-04, post Stage A + consumption VA split + iad import
+%                                  split + Stage E. Export split and Stage F both DISABLED.
+%   REGIME=2 HYBRID   1.089898  -- 2026-08-04, EXPORT CONTENT SPLIT (au_pac.mod m_xres/n_xres) and
+%                                  STAGE F IMPORT SUBSTITUTION (phi_msub=1) both LANDED, on the
+%                                  discharged §1.-4 adjudication. Displacement +0.001251 = +0.1150%
+%                                  of level. MEASURED per-edge and jointly on one compile
+%                                  (research/gdp_identity_closure_2026-08-04/
+%                                  combined_displacement_probe.txt): export split alone +0.000579
+%                                  (+0.0532%), import substitution alone +0.000681 (+0.0625%), sum
+%                                  of parts +0.001260, measured combined +0.001251 -- a cross-term
+%                                  of -8.3e-06, i.e. -0.66% of the sum, so the two are very
+%                                  slightly SUB-additive. Re-measured rather than extrapolated
+%                                  because the earlier ~3% cross-terms were taken at the
+%                                  pre-Stage-E model. bk_ok holds throughout (n_exp==nsfwrd==3),
+%                                  which is what determinacy actually requires; the ruling's
+%                                  determinacy margin runs to 1.1183, so this consumes ~4% of it.
+%   REGIME=2 HYBRID   1.089873  -- 2026-08-04, the EXPORT IDENTITY CALIBRATION: eta_xm 1.0 ->
+%                                  1.2235, chi_iad_x 1 -> 0.744662 (mu_iad_x/mu_iad_e_x trimmed by
+%                                  the same factor), q_iad_xnr 1 -> 1.705474. Displacement
+%                                  -2.34e-05 relative = -0.0023% of level, i.e. DOWNWARD and ~50x
+%                                  smaller than the export split's. Adjudicated: bk_ok holds
+%                                  (n_exp == nsfwrd == 3) and the move is toward, not away from,
+%                                  the analytic 1/beta_uip root. Worth noting the tripwire earned
+%                                  its keep here -- the OLD one-sided band (maxeig <= ceiling)
+%                                  would have been silent on a downward move of any size.
+%   REGIME=2 HYBRID   1.089948  -- 2026-08-04, STAGE H (rent consumption = dwellings VA, chi_csup=1)
+%                                  + STAGE I (three-way export content and the agriculture supply
+%                                  channel, chi_xag=1). Displacement +6.88e-05 relative = +0.0069%
+%                                  of level. Adjudicated: bk_ok holds (n_exp == nsfwrd == 3), and
+%                                  the size is as the ROOT_DISPLACEMENT_RULING.md §3 rule predicts
+%                                  -- Stage H reads yhat_dw_gap (no FX content, cheap) while Stage
+%                                  I adds a new driver to dln_x, which IS exchange-rate coupled, so
+%                                  the cost is an order of magnitude above Stage G's zero and an
+%                                  order below the export split's +0.0532%.
+%   REGIME=2 HYBRID   1.089919  -- 2026-08-04, STAGE J (mining capex routed as an ordinary
+%                                  capital-goods dollar on both sides, chi_mcapex=1) + STAGE K
+%                                  (dwelling investment given its own I-O content, m_ih/n_ih from
+%                                  the io_bridge IOIG-3001 carve, chi_iad_ih=1.687709), together
+%                                  with the s_m/s_n closure re-derivation both force. Displacement
+%                                  -2.63e-05 relative = -0.0026% of level, i.e. DOWNWARD -- the
+%                                  same order and the same sign as the export identity calibration
+%                                  above, and for the same reason: neither stage adds a driver to
+%                                  an FX-coupled equation. Stage J moves a VA-content coefficient
+%                                  and an iad weight; Stage K moves two content literals and one
+%                                  iad weight. Per ROOT_DISPLACEMENT_RULING.md §3 the expensive
+%                                  edges are the ones that re-load dln_x (exchange-rate driven,
+%                                  s_gap is the jumper's own state), and neither of these does.
+%                                  Adjudicated: bk_ok holds (n_exp == nsfwrd == 3).
+%   REGIME=1 full-MCE 2.216602  -- 2026-08-04, Stages J + K (see the HYBRID entry above).
+%                                  Displacement -1.09e-05 relative = -0.0011% of level, DOWNWARD.
+%                                  ⚠ RECORDED AS A CHANGE OF CHARACTER, not just a new number: the
+%                                  note below says this root "has been materially insensitive to
+%                                  every demand-side change measured in this programme (every Stage
+%                                  moved it by <= 1e-6)", and that is no longer true -- this move is
+%                                  ~20x larger. The reason is that Stages J/K move the CLOSURE
+%                                  scalars s_m/s_n, so every m_*/n_* content moves at once, and
+%                                  under REGIME=1 the PAC blocks are forward jumpers whose targets
+%                                  read the demand accumulators. Earlier stages moved one leg at a
+%                                  time. bk_ok holds (n_exp == nsfwrd == 11) and the analytic PAC
+%                                  root 1/(beta_pac*(1-b0_n)) ~ 2.0548 is unmoved, so this is
+%                                  adjudicated as intended; the sentence below is left standing as
+%                                  the record of what was true when written.
+%   REGIME=1 full-MCE 2.216626  -- earlier same day. The full-MCE root is the PAC jumper
+%                                  1/(beta_pac*(1-b0_n)), analytically ~2.0548; it has been
+%                                  materially insensitive to every demand-side change measured in
+%                                  this programme (every Stage moved it by <= 1e-6).
+EIG_PIN = struct('R2', 1.089919, 'R1', 2.216602);
+EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
+regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
+if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
+if regnum_eig == 1, eig_pin = EIG_PIN.R1; else, eig_pin = EIG_PIN.R2; end
+eig_drift = NaN;
+if solved && ~isnan(maxeig), eig_drift = (maxeig - eig_pin)/eig_pin; end
+drift_ok = solved && ~isnan(eig_drift) && (abs(eig_drift) <= EIG_DRIFT_TOL);
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
 % NOMINAL-block plausibility bounds (peer-grounded): the deepest peer CPI response is ~0.45 pp p.a.
 % (RBA Beckers VAR) = ~0.11 %/q; a 100bp shock moving quarterly CPI > 0.15 %/q (~0.6 pp p.a.) or wage
@@ -144,7 +211,7 @@ nom_ok  = solved && (isnan(pi_au_peak) || abs(pi_au_peak) < CPI_BOUND) ...
 % |last - last-8| small), not revert to zero (it legitimately shifts level).
 rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
           && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
-gate_ok = ok && bk_ok && eig_ok && irf_ok && nom_ok && rev_ok && ss_ok;
+gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 % --- C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): per-regime report filenames.
@@ -165,12 +232,15 @@ L{end+1} = sprintf('========== au_pac forward-regime gate (%s / REGIME=%d) =====
 L{end+1} = sprintf('config flags: %s', flags);
 L{end+1} = sprintf('decision rule solved (finite ghx): %d', solved);
 L{end+1} = sprintf('explosive eig (|.|>1): %d   forward-looking nsfwrd: %d   [BK needs equal]', n_exp, nfwd);
-L{end+1} = sprintf('max|eig| = %.6f   [band <= %.6f]', maxeig, eig_band);
+L{end+1} = sprintf('max|eig| = %.9f   [DRIFT TRIPWIRE: pin %.9f, tol %.0e rel, measured drift %+.2e => drift_ok=%d]', ...
+                   maxeig, eig_pin, EIG_DRIFT_TOL, eig_drift, drift_ok);
+L{end+1} = sprintf('  [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the');
+L{end+1} = sprintf('   jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]');
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the nocheck-disabled Dynare SS check]', maxres);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
 L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
-L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d eig=%d irf=%d nom=%d revert=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, gs);
+L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen(sprintf('gates/check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);   % gates/ prefix (CWD=dynare/ convention): fixed 2026-08-03 -- the un-prefixed write stranded per-regime reports at dynare/ top level while stale 27-Jul copies sat in gates/ looking like evidence
@@ -178,8 +248,11 @@ if regnum == 2   % default/HYBRID: also mirror to the canonical filename (back-c
     fid=fopen('gates/check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 end
 
-assert(gate_ok, 'check_bk %s GATE FAILED: ran=%d solved=%d ss=%d bk=%d eig=%d irf=%d nom=%d revert=%d (n_exp=%d nsfwrd=%d max|eig|=%.6f maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)', ...
-       upper(regname), ok, solved, ss_ok, bk_ok, eig_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+assert(gate_ok, ['check_bk %s GATE FAILED: ran=%d solved=%d ss=%d bk=%d drift=%d irf=%d nom=%d revert=%d ' ...
+       '(n_exp=%d nsfwrd=%d max|eig|=%.9f pin=%.9f drift=%+.2e tol=%.0e maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)' ...
+       '\n  NB drift=0 with bk=1 means the jumper root MOVED but determinacy HOLDS -- see the re-pin' ...
+       '\n  procedure at the EIG_PIN definition. Do NOT widen EIG_DRIFT_TOL to make a change fit.'], ...
+       upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, eig_pin, eig_drift, EIG_DRIFT_TOL, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk %s GATE PASSED.\n', regname);
 
 function v = local_getp(pn, pv, s, d)

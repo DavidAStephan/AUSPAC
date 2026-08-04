@@ -64,7 +64,23 @@ stdv = sqrt(diag(M_.Sigma_e));
 % a zero state -- apply unchanged.
 Hirf  = 201;                     % columns => horizons 0..199
 HSHOW = [0 1 2 4 8 12 20 40 80];
-SHOCKS = {'eps_i','eps_c','eps_g'};
+% ---- SHOCK COVERAGE (rewritten 2026-08-04, after a prioritisation correction) ----
+% The requirement is an IDENTITY IN SIMULATION: dGDP-E == dGDP-P, SHOCK BY SHOCK, HORIZON BY
+% HORIZON. This script previously reported three shocks (eps_i/eps_c/eps_g), and an earlier pass
+% extended that to ten chosen by their share of unconditional sd_gap VARIANCE. Both were the wrong
+% frame. Variance share is a function of the calibrated stderr; it says how much a shock moves the
+% unconditional wedge, NOT whether the accounting closes for it. A shock with a tiny stderr and a
+% -118% E/P ratio is a first-order accounting failure that a variance ranking hides. Every metric
+% below is SCALE-FREE (a ratio of two IRF responses), so stderr drops out entirely.
+%
+% So: the CENSUS runs over EVERY shock with a nonzero stderr and ranks by the size of the
+% accounting error. DETAIL_SHOCKS get the full (A)-(D) tables. The (B)/(C)/(D) reconstruction
+% asserts fire for EVERY shock in the census, not only the detailed ones -- so the identity
+% algebra is verified across the whole shock space, which it never was before.
+DETAIL_SHOCKS = {'eps_i','eps_c','eps_g','eps_q','eps_q_m','eps_ag','eps_pcom','eps_m_ne','eps_s','eps_cn', ...
+                 'eps_ib_m','eps_ig','eps_ih','eps_pih','eps_pdw', ...
+                 'eps_wnmk','eps_pg','eps_w','eps_pQ_nm'};   % 2026-08-04: the open worklist
+SHOCKS = M_.exo_names(:)';   % census = ALL shocks; stderr==0 ones are skipped in-loop
 
 theta_E = P('theta_E');
 
@@ -73,9 +89,12 @@ w_c=P('w_c'); w_ib=P('w_ib'); w_ih=P('w_ih'); w_gc=P('w_gc'); w_gi=P('w_gi'); w_
 w_qn_m=P('w_qn_m'); w_qn_nm=P('w_qn_nm'); w_qn_nmk=P('w_qn_nmk'); w_qn_dw=P('w_qn_dw'); w_qn_ag=P('w_qn_ag');
 m_c=P('m_c'); m_ib=P('m_ib'); n_ib=P('n_ib'); m_ih=P('m_ih'); n_ih=P('n_ih');
 m_g=P('m_g'); w_nm_g=P('w_nm_g'); m_x=P('m_x'); n_x=P('n_x'); n_c=P('n_c');
-w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); kappa_mqc=P('kappa_mqc');
-theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk'); phi_cap_rec=P('phi_cap_rec');
+w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); phi_mcapex_nmk=P('phi_mcapex_nmk'); kappa_mqc=P('kappa_mqc');
+theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk'); phi_cap_rec=P('phi_cap_rec'); phi_sup_rec=P('phi_sup_rec');
 m_xres=P('m_xres'); m_xnr=P('m_xnr'); n_xres=P('n_xres'); n_xnr=P('n_xnr'); w_x_res=P('w_x_res');
+m_xoth=P('m_xoth'); n_xoth=P('n_xoth'); m_xag=P('m_xag'); n_xag=P('n_xag'); w_x_ag_val=P('w_x_ag_val');
+s_crent=P('s_crent'); m_cnr=P('m_cnr'); m_crent=P('m_crent'); n_cnr=P('n_cnr'); n_crent=P('n_crent');
+phi_msub=P('phi_msub'); w_m_ne=P('w_m_ne'); w_m_e=P('w_m_e'); beta_m_ne=P('beta_m_ne'); beta_m_e=P('beta_m_e');
 
 L = {};
 L{end+1} = '===================== sd_gap_irf_decomp (shock-conditional, REGIME=0) =====================';
@@ -94,6 +113,9 @@ L{end+1} = sprintf('  per-component (m_k+n_k):  c=%.4f  ib=%.4f  ih=%.4f  gc=%.4
                     m_c+n_c, m_ib+n_ib, m_ih+n_ih, m_g+w_nm_g, m_ib+n_ib, m_x+n_x);
 L{end+1} = '';
 
+% census accumulators
+CEN = struct('name',{},'ratio_pk',{},'over_pk',{},'worst_rel',{},'worst_h',{},'domg',{},'domshare',{},'noeffect',{},'netpk',{},'g1pk',{},'g2pk',{});
+
 try
 
 for si = 1:numel(SHOCKS)
@@ -101,10 +123,10 @@ for si = 1:numel(SHOCKS)
     j = sidx(sname);
     assert(~isempty(j), sprintf('shock %s not found in M_.exo_names', sname));
     if stdv(j) == 0
-        L{end+1} = sprintf('=== %s SKIPPED (stderr = 0) ===', sname); %#ok<AGROW>
-        continue
+        continue   % stderr==0: no IRF, nothing to test
     end
 
+    LD = {};                      % detail lines for this shock; appended to L only if detailed
     Y = zeros(n,Hirf);
     Y(:,2) = R(:,j)*stdv(j);
     for t = 3:Hirf, Y(:,t) = T*Y(:,t-1); end
@@ -115,17 +137,37 @@ for si = 1:numel(SHOCKS)
     [~, ipk] = max(abs(sd)); hpk = ipk - 2;              % horizon h sits in column h+2
     [~, ipk_ya] = max(abs(ya)); hpk_ya = ipk_ya - 2;
 
-    L{end+1} = ''; %#ok<AGROW>
-    L{end+1} = sprintf('================================ %s (1 sd) ================================', sname); %#ok<AGROW>
-    L{end+1} = ''; %#ok<AGROW>
-    L{end+1} = '---- (A) headline gaps (x100 = pp) ----'; %#ok<AGROW>
-    L{end+1} = hdr('series', HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('yhat_au', ya, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('yhat_E',  yE, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('sd_gap',  sd, HSHOW); %#ok<AGROW>
-    L{end+1} = sprintf('peak |sd_gap| = %+.4f at h=%d  (yhat_au there %+.4f, yhat_E there %+.4f => E/P ratio %.3f)', ...
+    % ---- CENSUS METRICS (scale-free; stderr cancels in every ratio) ----
+    % over_pk   : E over-response at the shock's own peak output effect -- the headline number.
+    % worst_rel : max_h |sd_gap(h)| / max_h |yhat_au(h)|. This is the "horizon by horizon" test --
+    %             the WORST accounting error anywhere on the path, normalised by the shock's own
+    %             output effect so it is comparable across shocks. A peak-only metric can read
+    %             clean while the identity fails badly at some other horizon.
+    denom_ya    = max(abs(ya));
+    [wr, iwr]   = max(abs(sd));
+    % A shock with NO output effect at all (yhat_au identically 0) makes every ratio 0/0. Nine
+    % shocks are in this class -- they are measurement/rule/prudential residuals that never reach
+    % ln_Q. They are TRIVIALLY closed (sd_gap is 0 too), not NaN, and must not be read as failures.
+    NOEFFECT = (denom_ya < 1e-12);
+    if NOEFFECT
+        over_pk_v = 0; ratio_pk_v = 1; worst_rel_v = 0;
+    else
+        over_pk_v   = 100*(yE(ipk_ya)/ya(ipk_ya) - 1);
+        ratio_pk_v  = yE(ipk_ya)/ya(ipk_ya);
+        worst_rel_v = 100*wr/denom_ya;
+    end
+
+    LD{end+1} = ''; %#ok<AGROW>
+    LD{end+1} = sprintf('================================ %s (1 sd) ================================', sname); %#ok<AGROW>
+    LD{end+1} = ''; %#ok<AGROW>
+    LD{end+1} = '---- (A) headline gaps (x100 = pp) ----'; %#ok<AGROW>
+    LD{end+1} = hdr('series', HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('yhat_au', ya, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('yhat_E',  yE, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('sd_gap',  sd, HSHOW); %#ok<AGROW>
+    LD{end+1} = sprintf('peak |sd_gap| = %+.4f at h=%d  (yhat_au there %+.4f, yhat_E there %+.4f => E/P ratio %.3f)', ...
                         sd(ipk)*100, hpk, ya(ipk)*100, yE(ipk)*100, yE(ipk)/ya(ipk)); %#ok<AGROW>
-    L{end+1} = sprintf('peak |yhat_au| = %+.4f at h=%d ; yhat_E there = %+.4f => E over-response %+.1f%%', ...
+    LD{end+1} = sprintf('peak |yhat_au| = %+.4f at h=%d ; yhat_E there = %+.4f => E over-response %+.1f%%', ...
                         ya(ipk_ya)*100, hpk_ya, yE(ipk_ya)*100, 100*(yE(ipk_ya)/ya(ipk_ya)-1)); %#ok<AGROW>
 
     % -------- (B) GDP-E side: cumulated expenditure legs --------
@@ -141,23 +183,23 @@ for si = 1:numel(SHOCKS)
     ECterm    = lnQE - Esum_free - caprec;                  % cumulated -theta_E*(ln_Q_E(-1)-ln_Q(-1))
     residB    = max(abs(Esum_free - lnQdiv));
 
-    L{end+1} = ''; %#ok<AGROW>
-    L{end+1} = '---- (B) GDP-E contributions (cumulated expenditure legs, pp of GDP) ----'; %#ok<AGROW>
-    L{end+1} = hdr('contribution', HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_c *ln_c',   Ec,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_ib*ln_ib',  Eib, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_ih*ln_ih',  Eih, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_gc*ln_g',   Egc, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_gi*ln_ig',  Egi, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('w_x *ln_x',   Ex,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('-w_m*ln_m',   Em,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('iv_gap',      ivg, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('= ln_Q_div',  Esum_free, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('cap_rec_E',   caprec, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('theta_E EC',  ECterm, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('= ln_Q_E',    lnQE, HSHOW); %#ok<AGROW>
-    L{end+1} = sprintf('(B) reconstruction max|sum legs - ln_Q_div| = %.3e  [< 1e-8]', residB); %#ok<AGROW>
-    assert(residB < 1e-8, sprintf('(B) GDP-E reconstruction FAILED: %.3e', residB));
+    LD{end+1} = ''; %#ok<AGROW>
+    LD{end+1} = '---- (B) GDP-E contributions (cumulated expenditure legs, pp of GDP) ----'; %#ok<AGROW>
+    LD{end+1} = hdr('contribution', HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_c *ln_c',   Ec,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_ib*ln_ib',  Eib, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_ih*ln_ih',  Eih, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_gc*ln_g',   Egc, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_gi*ln_ig',  Egi, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('w_x *ln_x',   Ex,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('-w_m*ln_m',   Em,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('iv_gap',      ivg, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('= ln_Q_div',  Esum_free, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('cap_rec_E',   caprec, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('theta_E EC',  ECterm, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('= ln_Q_E',    lnQE, HSHOW); %#ok<AGROW>
+    LD{end+1} = sprintf('(B) reconstruction max|sum legs - ln_Q_div| = %.3e  [< 1e-8]', residB); %#ok<AGROW>
+    assert(residB < 1e-8, sprintf('[%s] (B) GDP-E reconstruction FAILED: %.3e', sname, residB));
 
     % -------- (C) GDP-P side: GVA contributions --------
     Pm   = w_qn_m   * gv('ln_Q_m');
@@ -168,23 +210,31 @@ for si = 1:numel(SHOCKS)
     Psum = Pm + Pnm + Pnmk + Pdw + Pag + ivg;
     residC = max(abs(Psum - lnQ));
 
-    L{end+1} = ''; %#ok<AGROW>
-    L{end+1} = '---- (C) GDP-P contributions (GVA, pp of GDP) ----'; %#ok<AGROW>
-    L{end+1} = hdr('contribution', HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('mining',      Pm,   HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('market nm',   Pnm,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('non-market',  Pnmk, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('dwellings',   Pdw,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('agriculture', Pag,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('iv_gap',      ivg,  HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('= ln_Q',      Psum, HSHOW); %#ok<AGROW>
-    L{end+1} = rowline('ln_QN (pot)', lnQN, HSHOW); %#ok<AGROW>
-    L{end+1} = sprintf('(C) reconstruction max|sum GVA - ln_Q| = %.3e  [< 1e-8]', residC); %#ok<AGROW>
-    assert(residC < 1e-8, sprintf('(C) GDP-P reconstruction FAILED: %.3e', residC));
+    LD{end+1} = ''; %#ok<AGROW>
+    LD{end+1} = '---- (C) GDP-P contributions (GVA, pp of GDP) ----'; %#ok<AGROW>
+    LD{end+1} = hdr('contribution', HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('mining',      Pm,   HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('market nm',   Pnm,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('non-market',  Pnmk, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('dwellings',   Pdw,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('agriculture', Pag,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('iv_gap',      ivg,  HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('= ln_Q',      Psum, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('ln_QN (pot)', lnQN, HSHOW); %#ok<AGROW>
+    LD{end+1} = sprintf('(C) reconstruction max|sum GVA - ln_Q| = %.3e  [< 1e-8]', residC); %#ok<AGROW>
+    assert(residC < 1e-8, sprintf('[%s] (C) GDP-P reconstruction FAILED: %.3e', sname, residC));
 
     % -------- (D) sd_gap additive decomposition into G1..G6 --------
     % Group definitions transcribed verbatim from sd_gap_decomp.m M4.
-    G1c  = w_c *(1-m_c-n_c)   .* d_c;
+    % STAGE D-3 (2026-08-04): consumption routed at rent-vs-non-rent content, so the
+    % uncovered part is total consumption demand minus what the split actually routes.
+    % Collapses to w_c*(1-m_c-n_c)*d_c when m_cnr==m_c and n_cnr==n_c.
+    % ⚠ READ THE ACCUMULATOR'S ACTUAL DRIVER, dln_k_dw_use -- not dln_k_dw (Stage H, 2026-08-04:
+    % dln_k_dw_use = dln_k_dw + chi_csup*d(yhat_dw_gap), so the rent leg carries the dwellings
+    % UTILISATION gap as well as the stock). Same class of defect as the dln_x_res_cap/dln_x_res
+    % mismatch found earlier the same day, and caught the same way -- by (D) failing.
+    d_k_dw = gv('dln_k_dw_use');
+    G1c  = w_c *((1-m_cnr-n_cnr).*d_c - s_crent*((m_crent-m_cnr)+(n_crent-n_cnr)).*d_k_dw);
     G1ib = w_ib*(1-m_ib-n_ib) .* d_ib;
     G1ih = w_ih*(1-m_ih-n_ih) .* d_ih;
     G1gc = w_gc*(1-m_g-w_nm_g).* d_g;
@@ -192,10 +242,32 @@ for si = 1:numel(SHOCKS)
     % STAGE D-1 (2026-08-04): the export leg is now valued at resource-vs-non-resource content,
     % so the UNCOVERED export content is total export demand minus what the split actually routes
     % to market+non-market. Collapses to w_x*(1-m_x-n_x)*d_x when m_xres==m_xnr and n_xres==n_xnr.
-    d_x_res = gv('dln_x_res');
-    G1x  = w_x *((1-m_xnr-n_xnr).*d_x - w_x_res*((m_xres-m_xnr)+(n_xres-n_xnr)).*d_x_res);
+    % ⚠ READ THE ACCUMULATOR'S ACTUAL DRIVER, dln_x_res_use -- NOT dln_x_res, and no longer
+% dln_x_res_cap either (Stage G, 2026-08-04: dln_x_res_use = cap + chi_xsup*eta_xm*d(q_m_gap)).
+    % Both accumulators in au_pac.mod read dln_x_res_cap. This row read dln_x_res until 2026-08-04
+    % and was WRONG the whole time -- invisible only because the split was disabled, so the
+    % coefficient (m_xres-m_xnr) was exactly 0 and the two drivers were multiplied by nothing. It
+    % surfaced the moment the split landed, as [eps_q_m] (D) failing at 9.8e-04: the two drivers
+    % differ by exactly eta_xm*d(q_m_gap), which is the one thing an eps_q_m shock moves.
+    d_x_res = gv('dln_x_res_use');
+    % STAGE I (2026-08-04): the export leg is now THREE-way (resource / agriculture / other), so
+    % the uncovered content is total export demand minus what all three legs route. Collapses to
+    % the two-way form at chi_xag=0, where m_xoth==m_xnr exactly and d_x_ag is identically 0.
+    d_x_ag = gv('dln_x_ag_use');
+    G1x  = w_x *((1-m_xoth-n_xoth).*d_x - w_x_res*((m_xres-m_xoth)+(n_xres-n_xoth)).*d_x_res ...
+                                       - w_x_ag_val*((m_xag-m_xoth)+(n_xag-n_xoth)).*d_x_ag);
     G1 = G1c+G1ib+G1ih+G1gc+G1gi+G1x;
     G2 = -w_m*d_m;
+    % STAGE F (2026-08-04): the import-SUBSTITUTION channel. dln_Q_nm_dem now subtracts
+    %   phi_msub*w_m*(w_m_ne*(dln_m_ne - beta_m_ne*iad) + w_m_e*(dln_m_e - beta_m_e*iad_e)),
+    % i.e. import penetration displaces domestic market VA one-for-one. sd_gap = E - P, so a
+    % term SUBTRACTED on the P side enters the decomposition with a PLUS sign here -- it is the
+    % absorber that answers G2, and it is exactly zero under a pure demand shock (imports then
+    % rise with iad, so the bracket vanishes). phi_msub=0 zeroes the row, so the pre-Stage-F
+    % attribution is still reproducible from the disable switch. Without this leg the (D)
+    % reconstruction fails at 1.4e-05 -- measured, which is how the ripple was caught.
+    G2b = phi_msub*w_m*( w_m_ne*(gv('dln_m_ne') - beta_m_ne*gv('iad')) ...
+                       + w_m_e *(gv('dln_m_e')  - beta_m_e *gv('iad_e')) );
 
     dlnQm  = diffz(gv('ln_Q_m'),  Hirf);
     dlnQag = diffz(gv('ln_Q_ag'), Hirf);
@@ -217,14 +289,23 @@ for si = 1:numel(SHOCKS)
     eps_q_full   = zeros(1,Hirf); eps_nmk_full = zeros(1,Hirf);
     if strcmp(sname,'eps_q'),   eps_q_full(2)   = stdv(j); end
     if strcmp(sname,'eps_nmk'), eps_nmk_full(2) = stdv(j); end
-    G5 = -w_qn_nm*diffz(eps_q_full,Hirf) - w_qn_nmk*diffz(eps_nmk_full,Hirf);
+    % STAGE E (2026-08-04): scaled by (1-phi_sup_rec) -- ln_Q_E now carries sup_rec_E, the
+    % expenditure counterpart of these same two IS residuals, so at phi_sup_rec=1 the group
+    % cancels identically. Kept as a live row (not deleted) so phi_sup_rec=0 still reproduces
+    % the pre-Stage-E attribution. Same treatment as G4 under phi_cap_rec above.
+    G5 = (1-phi_sup_rec)*(-w_qn_nm*diffz(eps_q_full,Hirf) - w_qn_nmk*diffz(eps_nmk_full,Hirf));
 
-    g6_coef = w_ib*w_ib_m*(m_ib+n_ib-phi_mcapex_dom);
+    % STAGE J (2026-08-04): the mining-capex row is now the SHORTFALL against BOTH accumulators --
+    % dln_Q_nmk_dem gained a phi_mcapex_nmk add-back, so the uncovered part is
+    % (m_ib+n_ib) - phi_mcapex_dom - phi_mcapex_nmk, not - phi_mcapex_dom alone. At chi_mcapex=1
+    % this is exactly 0 (mining capex is routed as an ordinary capital-goods dollar) and the row
+    % vanishes; at chi_mcapex=0 phi_mcapex_nmk is 0 and it collapses to the pre-J form.
+    g6_coef = w_ib*w_ib_m*(m_ib+n_ib-phi_mcapex_dom-phi_mcapex_nmk);
     G6 = g6_coef * gv('dln_ib_m');
 
-    gnames = {'G1 uncovered content','G2 imports','G3a mining+ag VA','G3b dwellings VA', ...
+    gnames = {'G1 uncovered content','G2 imports','G2b import subst.','G3a mining+ag VA','G3b dwellings VA', ...
               'G4 reconcil. ECs','G5 sector shocks','G6 mining-capex'};
-    glegs  = {G1,G2,G3a,G3b,G4,G5,G6};
+    glegs  = {G1,G2,G2b,G3a,G3b,G4,G5,G6};
     FG = cell(1,numel(glegs));
     sumFG = zeros(1,Hirf);
     for k = 1:numel(glegs)
@@ -233,26 +314,76 @@ for si = 1:numel(SHOCKS)
     end
     residD = max(abs(sumFG - sd));
 
-    L{end+1} = ''; %#ok<AGROW>
-    L{end+1} = '---- (D) sd_gap decomposed additively into G1..G6 (pp of GDP; rows sum to sd_gap) ----'; %#ok<AGROW>
-    L{end+1} = hdr('group', HSHOW); %#ok<AGROW>
+    LD{end+1} = ''; %#ok<AGROW>
+    LD{end+1} = '---- (D) sd_gap decomposed additively into G1..G6 (pp of GDP; rows sum to sd_gap) ----'; %#ok<AGROW>
+    LD{end+1} = hdr('group', HSHOW); %#ok<AGROW>
     for k = 1:numel(glegs)
-        L{end+1} = rowline(gnames{k}, FG{k}, HSHOW); %#ok<AGROW>
+        LD{end+1} = rowline(gnames{k}, FG{k}, HSHOW); %#ok<AGROW>
     end
-    L{end+1} = rowline('= sd_gap', sumFG, HSHOW); %#ok<AGROW>
-    L{end+1} = sprintf('(D) reconstruction max|sum G - sd_gap| = %.3e  [< 1e-8]', residD); %#ok<AGROW>
-    assert(residD < 1e-8, sprintf('(D) sd_gap group reconstruction FAILED: %.3e', residD));
+    LD{end+1} = rowline('= sd_gap', sumFG, HSHOW); %#ok<AGROW>
+    LD{end+1} = sprintf('(D) reconstruction max|sum G - sd_gap| = %.3e  [< 1e-8]', residD); %#ok<AGROW>
+    assert(residD < 1e-8, sprintf('[%s] (D) sd_gap group reconstruction FAILED: %.3e', sname, residD));
+
+    % ---- NET GROUPING for the census (2026-08-04 correction) ----
+    % Ranking by the largest GROSS row is misleading: G1 (uncovered demand content) is the biggest
+    % row almost everywhere BY CONSTRUCTION -- (1-m_k-n_k) is 0.12-0.63 per component -- and G2
+    % (imports) offsets most of it, because the import content is PART of what G1 leaves uncovered.
+    % At the eps_i peak, G1=-0.0731 and G2=+0.0568 net to -0.0163. So "G1 dominant" says only that
+    % G1 is large, not that content coverage is the error.
+    % The identity requirement is  G1 + G2 + G3a + G3b + G4 + G5 + G6 = 0, i.e. the uncovered
+    % content G1 must be ABSORBED by imports + mining/ag VA + dwellings VA (+ a net-product-tax row
+    % the model does not have). So the informative question per shock is WHICH ABSORBER FAILS:
+    %   NET1 = G1+G2  : content-vs-import balance -- does the behavioural import response match the
+    %                   import content buried in (1-m_k-n_k)?
+    %   NET2 = G3a    : mining + agriculture VA, unrouted
+    %   NET3 = G3b    : dwellings VA, unrouted
+    %   NET4 = G4+G5+G6 : the reconciliation/sector-shock/mining-capex rows (0 by design post-A/E)
+    % STAGE F: the import bucket is now G2 + G2b (behavioural imports NET OF the substitution
+    % they displace), so NET1 stays "content-vs-import balance" with the absorber included.
+    NETNAMES = {'content-vs-import G1+G2','G3a mining+ag VA','G3b dwellings VA','G4+G5+G6 recon'};
+    NETLEGS  = {FG{1}+FG{2}+FG{3}, FG{4}, FG{5}, FG{6}+FG{7}+FG{8}};
+    gval = zeros(1,numel(NETLEGS));
+    for k = 1:numel(NETLEGS), gval(k) = NETLEGS{k}(iwr); end
+    [~, kdom] = max(abs(gval));
+    % each net mechanism's own peak, as % of the shock's own output effect -- the size of the
+    % mechanism for THIS shock, independent of where sd_gap happens to peak
+    netpk = zeros(1,numel(NETLEGS));
+    for k = 1:numel(NETLEGS)
+        if NOEFFECT, netpk(k) = 0; else, netpk(k) = 100*max(abs(NETLEGS{k}))/denom_ya; end
+    end
+    % The content-vs-import bucket still mixes TWO root causes and must be split to be actionable:
+    %   G1-LED : demand moves and its uncovered content is not routed to any sector. Dominated by
+    %            EXPORTS -- uncovered content per export dollar is 0.625, worst of any component.
+    %            (eps_s: G1=+0.2311 vs G2=-0.0909 at h=2 -- an export surge, barely offset.)
+    %   G2-LED : imports move with NO demand change and NO domestic-VA counterpart, i.e. missing
+    %            import substitution. (eps_m_ne at h=0: G2=-0.2185, G1=0.0000, every demand
+    %            component 0.0000, iv_gap 0.0000, yhat_au -0.0000 -- imports rose, nobody bought
+    %            them, nothing was displaced.)
+    % G2 is reported NET OF the Stage F substitution absorber: with phi_msub live, an autonomous
+    % import rise is answered by a domestic-VA fall, so the quantity that decides "is the import
+    % side the failure" is FG{2}+FG{3}, not FG{2} alone. At phi_msub=0 this reduces to the old row.
+    if NOEFFECT
+        g1pk = 0; g2pk = 0;
+    else
+        g1pk = 100*max(abs(FG{1}))/denom_ya;
+        g2pk = 100*max(abs(FG{2}+FG{3}))/denom_ya;
+    end
+    CEN(end+1) = struct('name', sname, 'ratio_pk', ratio_pk_v, 'over_pk', over_pk_v, ...
+                        'worst_rel', worst_rel_v, 'worst_h', iwr-2, ...
+                        'domg', NETNAMES{kdom}, 'domshare', 100*gval(kdom)/sd(iwr), ...
+                        'noeffect', NOEFFECT, 'netpk', netpk, 'g1pk', g1pk, 'g2pk', g2pk); %#ok<AGROW>
+    if any(strcmp(sname, DETAIL_SHOCKS)), L = [L, LD]; end %#ok<AGROW>
 
     % share of sd_gap at its own peak horizon (exact -- the rows are additive)
-    L{end+1} = sprintf('shares at the peak-|sd_gap| horizon h=%d (sd_gap = %+.4f pp):', hpk, sd(ipk)*100); %#ok<AGROW>
+    LD{end+1} = sprintf('shares at the peak-|sd_gap| horizon h=%d (sd_gap = %+.4f pp):', hpk, sd(ipk)*100); %#ok<AGROW>
     for k = 1:numel(glegs)
-        L{end+1} = sprintf('   %-22s %+8.4f pp   %+7.1f%% of sd_gap', gnames{k}, FG{k}(ipk)*100, 100*FG{k}(ipk)/sd(ipk)); %#ok<AGROW>
+        LD{end+1} = sprintf('   %-22s %+8.4f pp   %+7.1f%% of sd_gap', gnames{k}, FG{k}(ipk)*100, 100*FG{k}(ipk)/sd(ipk)); %#ok<AGROW>
     end
     % each group's own peak contribution, wherever it falls
-    L{end+1} = 'each group''s own peak contribution (value, horizon):'; %#ok<AGROW>
+    LD{end+1} = 'each group''s own peak contribution (value, horizon):'; %#ok<AGROW>
     for k = 1:numel(glegs)
         [~, ik] = max(abs(FG{k}));
-        L{end+1} = sprintf('   %-22s %+8.4f pp  at h=%d', gnames{k}, FG{k}(ik)*100, ik-2); %#ok<AGROW>
+        LD{end+1} = sprintf('   %-22s %+8.4f pp  at h=%d', gnames{k}, FG{k}(ik)*100, ik-2); %#ok<AGROW>
     end
 end
 
@@ -267,8 +398,73 @@ catch ME
     rethrow(ME);
 end
 
+% ============================ IDENTITY CENSUS (all shocks) ============================
+% Ranked by the WORST accounting error anywhere on the path, not by variance share. This is the
+% operative table: the requirement is dGDP-E == dGDP-P shock by shock, horizon by horizon, so a
+% shock is either closed or it is not, independently of how large its calibrated stderr is.
+CENSUS = {};
+CENSUS{end+1} = '';
+CENSUS{end+1} = '========================= IDENTITY CENSUS: ALL SHOCKS =========================';
+CENSUS{end+1} = 'Ranked by worst-horizon accounting error. ALL metrics are SCALE-FREE (ratios of';
+CENSUS{end+1} = 'two IRF responses), so the calibrated stderr cancels and plays no part in the rank.';
+CENSUS{end+1} = '  E/P @pk    : yhat_E / yhat_au at the shock''s own peak |yhat_au|  (1.000 = closed)';
+CENSUS{end+1} = '  over @pk   : the same as a percentage over-response';
+CENSUS{end+1} = '  WORST      : max_h |sd_gap(h)| / max_h |yhat_au(h)|, in % -- the horizon-by-horizon test';
+CENSUS{end+1} = '  dominant  : the largest NET mechanism at that worst horizon (see the net-grouping note';
+CENSUS{end+1} = '               in the code: G1 alone is the biggest GROSS row almost everywhere by';
+CENSUS{end+1} = '               construction, and G2 offsets most of it, so gross ranking misleads).';
+CENSUS{end+1} = '  G2net%     : the import row NET of the Stage F substitution absorber (G2 + G2b).';
+CENSUS{end+1} = '  MAg, Dw    : each net mechanism''s OWN peak, as % of the shock''s peak |yhat_au| --';
+CENSUS{end+1} = '               the size of that mechanism for this shock, wherever on the path it falls.';
+CENSUS{end+1} = sprintf('%d shocks with nonzero stderr, of %d declared.', numel(CEN), ne);
+CENSUS{end+1} = '';
+CENSUS{end+1} = sprintf('%-16s %9s %9s %5s  %-25s %7s %7s %7s %7s', ...
+    'shock','over @pk','WORST%','@h','dominant mechanism','G1%','G2net%','MAg%','Dw%');
+CENSUS{end+1} = repmat('-',1,105);
+[~, ordc] = sort([CEN.worst_rel], 'descend');
+for k = ordc
+    if CEN(k).noeffect
+        CENSUS{end+1} = sprintf('%-16s %9s %8.1f%% %5s  %s', CEN(k).name, '-', ...
+            CEN(k).worst_rel, '-', 'no output effect (trivially closed)'); %#ok<AGROW>
+    else
+        dlab = CEN(k).domg;
+        if strncmp(dlab,'content',7)
+            if CEN(k).g1pk >= CEN(k).g2pk, dlab = 'content G1-LED (exports)'; else, dlab = 'imports G2-LED (no subst)'; end
+        end
+        CENSUS{end+1} = sprintf('%-16s %8.1f%% %8.1f%% %5d  %-25s %6.1f%% %6.1f%% %6.1f%% %6.1f%%', ...
+            CEN(k).name, CEN(k).over_pk, CEN(k).worst_rel, CEN(k).worst_h, ...
+            dlab, CEN(k).g1pk, CEN(k).g2pk, CEN(k).netpk(2), CEN(k).netpk(3)); %#ok<AGROW>
+    end
+end
+CENSUS{end+1} = '';
+CENSUS{end+1} = 'CLOSED (worst-horizon error < 1% of the shock''s own output effect):';
+nreal   = sum(~[CEN.noeffect]);
+nclosed = sum([CEN.worst_rel] < 1 & ~[CEN.noeffect]);
+CENSUS{end+1} = sprintf('   %d of %d shocks that actually move output (a further %d have no output effect at all).', ...
+                        nclosed, nreal, sum([CEN.noeffect]));
+% group the open ones by dominant G so the worklist is by MECHANISM, not by shock
+CENSUS{end+1} = '';
+CENSUS{end+1} = 'OPEN shocks grouped by dominant mechanism (this is the worklist):';
+lab = cell(1,numel(CEN));
+for k = 1:numel(CEN)
+    lab{k} = CEN(k).domg;
+    if strncmp(lab{k},'content',7)
+        if CEN(k).g1pk >= CEN(k).g2pk, lab{k} = 'content G1-LED (exports)'; else, lab{k} = 'imports G2-LED (no subst)'; end
+    end
+end
+ug = unique(lab);
+for gi = 1:numel(ug)
+    sel = find(strcmp(lab, ug{gi}) & [CEN.worst_rel] >= 1 & ~[CEN.noeffect]);
+    if isempty(sel), continue; end
+    [~, o2] = sort([CEN(sel).worst_rel], 'descend'); sel = sel(o2);
+    nm = strjoin(arrayfun(@(q) sprintf('%s(%.0f%%)', CEN(q).name, CEN(q).worst_rel), sel, 'uni', 0), ' ');
+    CENSUS{end+1} = sprintf('   %-26s %2d shock(s): %s', ug{gi}, numel(sel), nm); %#ok<AGROW>
+end
+CENSUS{end+1} = '===============================================================================';
+L = [CENSUS, L];
+
 L{end+1} = '';
-L{end+1} = 'sd_gap_irf_decomp: ALL RECONSTRUCTION ASSERTS (B),(C),(D) PASSED for every shock above.';
+L{end+1} = 'sd_gap_irf_decomp: ALL RECONSTRUCTION ASSERTS (B),(C),(D) PASSED for EVERY shock in the census.';
 L{end+1} = '==========================================================================================';
 txt = strjoin(L,'\n');
 rpt = fullfile(fileparts(mfilename('fullpath')), 'sd_gap_irf_decomp_report.txt');

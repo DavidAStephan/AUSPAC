@@ -116,12 +116,59 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 %           5bee283d, 2026-08-04) delivered exactly this -- it is the register's own §1.-3 figure --
 %           but did NOT re-pin here, so THIS SCRIPT WAS ALREADY FAILING AT HEAD before Stage A
 %           touched anything: it died at M1 and wrote only a partial report. Caught 2026-08-04.
-%   PENDING phi_cap_rec=1 (Stage A, cap_rec_E mirror). "Fix first, pin second", the
-%           check_weight_closure.py idiom -- run once, paste the measured value.
+%   1.3872  Stage A (cap_rec_E mirror ON), measured 2026-08-04.
+%   1.2739  consumption rent/non-rent VA content split, measured 2026-08-04. NOTE this value was
+%           never actually pinned here: the split was still uncommitted when the iad twin landed on
+%           top of it, so 1.3872 -> 1.2624 is a TWO-change move. Recorded so the arithmetic of the
+%           next re-pin is auditable rather than a single unexplained jump.
+%   1.2624  + the iad rent/non-rent IMPORT split (both twins), measured 2026-08-04.
+%   1.2100  + Stage E (sup_rec_E, the eps_q/eps_nmk IS-residual expenditure counterpart),
+%           measured 2026-08-04.
+%   0.4549  + the EXPORT CONTENT SPLIT (m_xres/n_xres) and STAGE F IMPORT SUBSTITUTION
+%           (phi_msub=1), both landed 2026-08-04 on the discharged §1.-4 adjudication.
+%           CURRENT. ⚠ std(yhat_au) moved TOO, 2.4717 -> 3.5424 on this harness, and that is
+%           NOT an accounting artefact -- it is the substitution channel doing its job. Measured
+%           analytically (research/gdp_identity_closure_2026-08-04/yhat_volatility_probe.txt,
+%           Lyapunov rather than this harness's single 12k draw, hence different levels):
+%           std(yhat_au) 2.8169 -> 3.3847 (+20.2%), of which the export split is +11.1% and the
+%           substitution channel +4.9%, and the movers are exactly eps_pcom / eps_m_ne / eps_s /
+%           eps_cn -- the shocks that previously moved imports or exports with NO domestic-VA
+%           counterpart. The shock stderrs were calibrated in a model where an import surge
+%           displaced nothing, so their variance now lands in output; that is a re-estimation
+%           question, not a defect in the identity closure. Recorded here so a later reader does
+%           not read the rise as unexplained drift.
+%   0.3869  + STAGE G, the supply-determined resource-export push (chi_xsup = 1), measured
+%           2026-08-04. CURRENT. Surgical on the census: eps_q_m 117.6% -> 41.7% and eps_q_us
+%           61.5% -> 22.4%, with EVERY other shock unmoved to 0.1pp. std(yhat_au) essentially
+%           unchanged on this harness (3.5424 -> 3.5458), so unlike the previous re-pin this one
+%           does not carry a volatility story with it.
+%   0.3184  + the EXPORT IDENTITY CALIBRATION (eta_xm 1.0 -> 1.2235, chi_iad_x 1 -> 0.744662,
+%           q_iad_xnr 1 -> 1.705474), measured 2026-08-04. CURRENT. Census mean 16.7 -> 12.5,
+%           median 13.0 -> 5.2, shocks above 10%% 49 -> 20. Derivation and the measured effect on
+%           every OTHER leg are at chi_iad_x in au_pac.mod.
+%   0.2930  + STAGE H (rent consumption = dwellings VA, chi_csup = 1) and STAGE I (three-way
+%           export content + the agriculture supply channel, chi_xag = 1), measured 2026-08-04.
+%           CURRENT. Stage H closed eps_q_dw 109.3%% -> 5%%; Stage I took eps_ag 113.0%% -> 89.2%%,
+%           which is the 23.8%% of the agriculture wedge that exports can carry -- the rest is a
+%           missing DOMESTIC food-absorption channel, quantified at the chi_xag assignment.
 % The pin is selected BY phi_cap_rec so both arms stay checkable: phi_cap_rec=0 must continue to
 % reproduce the pre-Stage-A model bit-identically, and that is what the 1.8641 arm asserts.
-CONTROL_PIN_PHI0 = 1.8641;                      % measured 2026-08-04 at HEAD 5bee283d
-CONTROL_PIN_PHI1 = 1.3872;                      % Stage A, measured 2026-08-04 (cap_rec_E mirror ON)
+% ⚠ STANDING HAZARD, WIDENED not fixed: the phi_cap_rec=0 arm's 1.8641 is pinned against a model
+% that ALSO now carries the two consumption content splits, the export content split and the
+% Stage F substitution channel -- NONE of which has a disable switch wired to phi_cap_rec. So that
+% arm no longer reproduces "HEAD 5bee283d"; it reproduces "today's model with cap_rec_E off", and
+% the gap has grown with every change since. It has not been re-measured because doing so needs a
+% rebuild at phi_cap_rec=0. Treat a failure of the PHI0 arm as EXPECTED until it is re-measured,
+% not as evidence of a defect. The honest fix is to select the pin on the whole switch vector
+% rather than on phi_cap_rec alone; not done, and called out rather than quietly tolerated.
+CONTROL_PIN_PHI0 = 1.8641;                      % measured 2026-08-04 at HEAD 5bee283d -- see the hazard note above
+CONTROL_PIN_PHI1 = 0.2440;                      % + phi_iad_ig = 1 (govt-investment import leg, re-adjudicated
+                                                % 2026-08-04; was 0.2223 at Stages J+K alone).
+                                                % Stage J (mining-capex routing) + Stage K (dwelling
+                                                % investment's own I-O content), measured 2026-08-04.
+                                                % Was 0.2930 at Stages H+I. BOOKKEEPING ONLY -- this pin
+                                                % exists so the M1 control assert keeps working; it is
+                                                % NOT a target and std(sd_gap) is not a success metric.
 phi_cap_rec_ctl = P('phi_cap_rec');
 if phi_cap_rec_ctl == 0, control_pin = CONTROL_PIN_PHI0; else, control_pin = CONTROL_PIN_PHI1; end
 if isnan(control_pin)
@@ -149,9 +196,13 @@ theta_E = P('theta_E');
 % dD is still ln_Q_div - ln_Q (ln_Q_div was deliberately NOT given the mirror), so the F2
 % leg-reconstruction below is unaffected -- only this recursion and M3's leg set change.
 % At phi_cap_rec=0, d_cap is identically 0 and this reduces to the pre-Stage-A form exactly.
+% STAGE E (2026-08-04): ln_Q_E also accumulates sup_rec_E, so the recursion gains a second term:
+%   sd_gap = (1-theta_E)*sd_gap(-1) + dD + d(cap_rec_E) + d(sup_rec_E)
+% Identically 0 at phi_sup_rec=0, so the pre-Stage-E form is reproduced exactly.
 d_cap_full = diffz(gv('cap_rec_E'), H);
+d_sup_full = diffz(gv('sup_rec_E'), H);
 recon_sd = zeros(1,H);
-recon_sd(2:H) = (1-theta_E)*sd_full(1:H-1) + dD_full(2:H) + d_cap_full(2:H);
+recon_sd(2:H) = (1-theta_E)*sd_full(1:H-1) + dD_full(2:H) + d_cap_full(2:H) + d_sup_full(2:H);
 m2_recursion_resid = max(abs(sd_full(ret) - recon_sd(ret)));
 
 % --- Level-A leg reconstruction of dD (F2's iv-cancellation proof, transcribed verbatim
@@ -179,7 +230,7 @@ m2_f2_resid = max(abs(dD_recon_A(ret) - dD_full(ret)));
 bs = numel(L)+1;
 L{end+1} = '';
 L{end+1} = '---- M2: recursion + iv-cancellation ----';
-L{end+1} = sprintf('F3 recursion max_t|sd_gap - [(1-theta_E)*sd_gap(-1) + dD + d(cap_rec_E)]| (ret) = %.3e  [< 1e-8]  (the d(cap_rec_E) term is Stage A; identically 0 at phi_cap_rec=0)', m2_recursion_resid);
+L{end+1} = sprintf('F3 recursion max_t|sd_gap - [(1-theta_E)*sd_gap(-1) + d(cap_rec_E) + d(sup_rec_E) + dD]| (ret) = %.3e  [< 1e-8]  (Stage A + Stage E terms; identically 0 at phi_cap_rec=phi_sup_rec=0)', m2_recursion_resid);
 L{end+1} = sprintf('F2 leg-reconstruction (12 Level-A legs, no iv term) max|dD_recon - dD| (ret) = %.3e  [< 1e-8]', m2_f2_resid);
 fprintf('%s\n', strjoin(L(bs:end),'\n'));
 
@@ -188,7 +239,7 @@ assert(m2_f2_resid < 1e-8, sprintf('M2 F2 leg-reconstruction FAILED: max resid =
 
 % ============================================================================================
 % M3 -- Level-A leg decomposition (ASSERT reconstruction; REPORT shares + shut-offs).
-% Filter each of the 12 legs through the SAME AR(1-theta_E) recursion that filters dD into
+% Filter each of the 14 legs through the SAME AR(1-theta_E) recursion that filters dD into
 % sd_gap; the filtered legs sum EXACTLY to sd_gap's own path (linearity of the filter).
 % ============================================================================================
 % STAGE A (2026-08-04): a 13th leg. The 12 original legs sum to dD; the sd_gap FORCING is now
@@ -196,9 +247,15 @@ assert(m2_f2_resid < 1e-8, sprintf('M2 F2 leg-reconstruction FAILED: max resid =
 % (Level-B/M4 needs no extra group -- there the mirror is absorbed into G4 as its (1-phi_cap_rec)
 % scaling, since it cancels exactly the same two drains that define G4.) Identically 0 at
 % phi_cap_rec=0, so the pre-Stage-A 12-leg attribution is reproduced exactly.
+% STAGE E (2026-08-04): a 14th leg, by the identical argument -- the sd_gap forcing is now
+% dD + d(cap_rec_E) + d(sup_rec_E), so sup_rec_E needs its own Level-A row for M3 to close.
+% (Level-B/M4 again needs no extra group: sup_rec_E is absorbed into G5 as its (1-phi_sup_rec)
+% scaling, since it cancels exactly the two IS residuals that define G5.) Identically 0 at
+% phi_sup_rec=0.
 C1 = d_cap_full;
-legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag','C1_caprec'};
-legs_A = {L1,L2,L3,L4,L5,L6,L7,V1,V2,V3,V4,V5,C1};
+E1 = d_sup_full;
+legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag','C1_caprec','E1_suprec'};
+legs_A = {L1,L2,L3,L4,L5,L6,L7,V1,V2,V3,V4,V5,C1,E1};
 FA = cell(1,numel(legs_A));
 for k = 1:numel(legs_A), FA{k} = ar1filter(theta_E, legs_A{k}, H); end
 sumFA = zeros(1,H); for k=1:numel(FA), sumFA = sumFA + FA{k}; end
@@ -237,10 +294,18 @@ assert(abs(sumbeta_A - 1) < 1e-6, sprintf('M3 sum(beta_k) FAILED: %.8f (want 1 w
 % ============================================================================================
 m_c=P('m_c'); m_ib=P('m_ib'); n_ib=P('n_ib'); m_ih=P('m_ih'); n_ih=P('n_ih');
 m_g=P('m_g'); w_nm_g=P('w_nm_g'); m_x=P('m_x'); n_x=P('n_x'); n_c=P('n_c');
-w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); kappa_mqc=P('kappa_mqc');
+w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); phi_mcapex_nmk=P('phi_mcapex_nmk'); kappa_mqc=P('kappa_mqc');
 theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk');
 
-G1c  = w_c *(1-m_c-n_c)  .* d_c;
+% STAGE D-3 (2026-08-04): consumption routed at rent-vs-non-rent content, so the
+    % uncovered part is total consumption demand minus what the split actually routes.
+    % Collapses to w_c*(1-m_c-n_c)*d_c when m_cnr==m_c and n_cnr==n_c.
+    % ⚠ READ THE ACCUMULATOR'S ACTUAL DRIVER, dln_k_dw_use -- not dln_k_dw (Stage H, 2026-08-04:
+    % dln_k_dw_use = dln_k_dw + chi_csup*d(yhat_dw_gap), so the rent leg carries the dwellings
+    % UTILISATION gap as well as the stock). Same class of defect as the dln_x_res_cap/dln_x_res
+    % mismatch found earlier the same day, and caught the same way -- by (D) failing.
+    d_k_dw = gv('dln_k_dw_use');
+    G1c  = w_c *((1-m_cnr-n_cnr).*d_c - s_crent*((m_crent-m_cnr)+(n_crent-n_cnr)).*d_k_dw);
 G1ib = w_ib*(1-m_ib-n_ib).* d_ib;
 G1ih = w_ih*(1-m_ih-n_ih).* d_ih;
 G1gc = w_gc*(1-m_g-w_nm_g).* d_g;
@@ -249,10 +314,34 @@ G1gi = w_gi*(1-m_ib-n_ib).* d_ig;
 % uncovered part is total export demand minus what the split routes to market+non-market.
 % Collapses to w_x*(1-m_x-n_x)*d_x when m_xres==m_xnr and n_xres==n_xnr.
 m_xres=P('m_xres'); m_xnr=P('m_xnr'); n_xres=P('n_xres'); n_xnr=P('n_xnr'); w_x_res=P('w_x_res');
-d_x_res = gv('dln_x_res');
-G1x  = w_x *((1-m_xnr-n_xnr).*d_x - w_x_res*((m_xres-m_xnr)+(n_xres-n_xnr)).*d_x_res);
+m_xoth=P('m_xoth'); n_xoth=P('n_xoth'); m_xag=P('m_xag'); n_xag=P('n_xag'); w_x_ag_val=P('w_x_ag_val');
+s_crent=P('s_crent'); m_cnr=P('m_cnr'); m_crent=P('m_crent'); n_cnr=P('n_cnr'); n_crent=P('n_crent');
+% ⚠ READ THE ACCUMULATOR'S ACTUAL DRIVER, dln_x_res_use -- NOT dln_x_res, and no longer
+% dln_x_res_cap either (Stage G, 2026-08-04: dln_x_res_use = cap + chi_xsup*eta_xm*d(q_m_gap)).
+% Both accumulators in au_pac.mod read dln_x_res_cap. This row read dln_x_res until 2026-08-04
+% and was WRONG the whole time -- invisible only because the split was disabled, so the
+% coefficient (m_xres-m_xnr) was exactly 0 and the two drivers were multiplied by nothing.
+% Caught in the shock-conditional twin, where it surfaced as eps_q_m failing (D) at 9.8e-04.
+d_x_res = gv('dln_x_res_use');
+% STAGE I (2026-08-04): the export leg is now THREE-way (resource / agriculture / other), so
+    % the uncovered content is total export demand minus what all three legs route. Collapses to
+    % the two-way form at chi_xag=0, where m_xoth==m_xnr exactly and d_x_ag is identically 0.
+d_x_ag = gv('dln_x_ag_use');
+    G1x  = w_x *((1-m_xoth-n_xoth).*d_x - w_x_res*((m_xres-m_xoth)+(n_xres-n_xoth)).*d_x_res ...
+                                       - w_x_ag_val*((m_xag-m_xoth)+(n_xag-n_xoth)).*d_x_ag);
 G1 = G1c+G1ib+G1ih+G1gc+G1gi+G1x;
 G2 = -w_m*d_m;                                     % identical series to L7
+% STAGE F (2026-08-04): the import-SUBSTITUTION channel. dln_Q_nm_dem now subtracts
+%   phi_msub*w_m*(w_m_ne*(dln_m_ne - beta_m_ne*iad) + w_m_e*(dln_m_e - beta_m_e*iad_e)),
+% i.e. import penetration displaces domestic market VA one-for-one. sd_gap = E - P, so a term
+% SUBTRACTED on the P side enters here with a PLUS sign: it is the absorber that answers G2, and
+% it is exactly zero under a pure demand shock (imports then rise with iad, so the bracket
+% vanishes). Identically 0 at phi_msub=0, so the pre-Stage-F attribution stays reproducible.
+% Unlike G4/G5 this needs its OWN group rather than a scaling of an existing one -- what it
+% mirrors is a production-side term, not an expenditure-side reconciliation line.
+phi_msub=P('phi_msub'); w_m_ne=P('w_m_ne'); w_m_e=P('w_m_e'); beta_m_ne=P('beta_m_ne'); beta_m_e=P('beta_m_e');
+G2b = phi_msub*w_m*( w_m_ne*(gv('dln_m_ne') - beta_m_ne*gv('iad')) ...
+                   + w_m_e *(gv('dln_m_e')  - beta_m_e *gv('iad_e')) );
 G3a = V1 + V5;                                      % -w_qn_m*dlnQm - w_qn_ag*dlnQag (demand-blind)
 G3b = V4;                                            % -w_qn_dw*dlnQdw (carries beta_dw_c feed)
 
@@ -265,20 +354,28 @@ qnmabs = gv('qn_m_abs'); dqnmabs = diffz(qnmabs,H);
 % Without this factor the M4 reconstruction assert below fails by exactly the mirrored amount.
 % kappa_mqc's leg is NOT mirrored (cap_rec_E covers only the two demand-to-potential ECs).
 phi_cap_rec = P('phi_cap_rec');
+phi_sup_rec = P('phi_sup_rec');
 G4 = (1-phi_cap_rec)*(theta_dem*yhatnmdem_lag + theta_dem_nmk*yhatnmkdem_lag) + kappa_mqc*dqnmabs;   % kappa_mqc=0 compiled -> 3rd term is exactly 0
 
 idx_epsq = sidx('eps_q'); idx_epsnmk = sidx('eps_nmk');
 eps_q_full   = stdv(idx_epsq)  * E(idx_epsq,  :);
 eps_nmk_full = stdv(idx_epsnmk)* E(idx_epsnmk,:);
 d_eps_q = diffz(eps_q_full,H); d_eps_nmk = diffz(eps_nmk_full,H);
-G5 = -w_qn_nm*d_eps_q - w_qn_nmk*d_eps_nmk;
+% STAGE E (2026-08-04): scaled by (1-phi_sup_rec); ln_Q_E now carries sup_rec_E, the expenditure
+% counterpart of these same two IS residuals, so at phi_sup_rec=1 the group cancels identically.
+G5 = (1-phi_sup_rec)*(-w_qn_nm*d_eps_q - w_qn_nmk*d_eps_nmk);
 
 dln_ib_m_full = gv('dln_ib_m');
-g6_coef = w_ib*w_ib_m*(m_ib+n_ib-phi_mcapex_dom);
+% STAGE J (2026-08-04): the mining-capex row is now the SHORTFALL against BOTH accumulators --
+% dln_Q_nmk_dem gained a phi_mcapex_nmk add-back, so the uncovered part is
+% (m_ib+n_ib) - phi_mcapex_dom - phi_mcapex_nmk, not - phi_mcapex_dom alone. At chi_mcapex=1
+% this is exactly 0 (mining capex is routed as an ordinary capital-goods dollar) and the row
+% vanishes; at chi_mcapex=0 phi_mcapex_nmk is 0 and it collapses to the pre-J form.
+g6_coef = w_ib*w_ib_m*(m_ib+n_ib-phi_mcapex_dom-phi_mcapex_nmk);
 G6 = g6_coef * dln_ib_m_full;
 
-legnames_B = {'G1','G2','G3a','G3b','G4','G5','G6'};
-legs_B = {G1,G2,G3a,G3b,G4,G5,G6};
+legnames_B = {'G1','G2','G2b','G3a','G3b','G4','G5','G6'};
+legs_B = {G1,G2,G2b,G3a,G3b,G4,G5,G6};
 FB = cell(1,numel(legs_B));
 for k = 1:numel(legs_B), FB{k} = ar1filter(theta_E, legs_B{k}, H); end
 sumFB = zeros(1,H); for k=1:numel(FB), sumFB = sumFB + FB{k}; end
@@ -302,7 +399,10 @@ for k = 1:6
     beta_g1c(k) = c(1,2)/var_sd; std_g1c(k) = std(Fk(ret)); shutoff_g1c(k) = std(sd_full(ret) - Fk(ret));
 end
 
-% static coefficient identities (live, DE-M2)
+% static coefficient identities (live, DE-M2). G2b does NOT enter them: under the uniform-impulse
+% convention these identities are written for, imports rise exactly with iad, so import penetration
+% and hence G2b are identically zero. The Stage F channel is by construction invisible to a pure
+% demand impulse -- that is the property that lets it land without disturbing the closed shocks.
 sumG1_static = w_c*(1-m_c-n_c) + w_ib*(1-m_ib-n_ib) + w_ih*(1-m_ih-n_ih) + w_gc*(1-m_g-w_nm_g) + w_gi*(1-m_ib-n_ib) + w_x*(1-m_x-n_x);
 g1plusg2_static = sumG1_static - w_m;
 impact_uncovered_static = w_qn_m + w_qn_dw + w_qn_ag;

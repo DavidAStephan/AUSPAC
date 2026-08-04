@@ -502,19 +502,20 @@ full model.
 Two properties of the standalone companion responses are worth stating. First, the belief economy
 now \emph{transmits like the live economy}: a 100~bp belief-rate shock moves the belief
 non-mining gap to a trough of $-0.19$~per cent, comparable in sign and order of magnitude to
-the live general-equilibrium output-gap trough of $-0.369$~per cent (100~bp policy shock,
+the live general-equilibrium output-gap trough of $-0.451$~per cent (100~bp policy shock,
 production VAR, \texttt{CURRENT\_IRF\_PINS.txt}). Belief inflation falls and belief unemployment
 rises, replacing the two pathologies of the earlier frozen companion (an approximately
 tenfold-over-sensitive IS curve and a wrong-signed Phillips slope). The three expectation
-regimes' nominal monetary responses remain close: the inflation trough is $-0.064$, $-0.052$,
-and $-0.049$~per cent per quarter for VAR, HYBRID, and full-MCE respectively. The VAR figure
+regimes' nominal monetary responses are of the same order but no longer close: the inflation
+trough is $-0.064$, $-0.047$, and $-0.115$~per cent per quarter for VAR, HYBRID, and full-MCE
+respectively. The VAR figure
 is the pin (\texttt{CURRENT\_IRF\_PINS.txt}, \texttt{100bp eps\_i: pi\_au peak -0.0640});
 \texttt{CURRENT\_IRF\_PINS.txt} carries no forward-regime $\pi_{au}$ line, so the other two are
-read from the gate reports \texttt{check\_bk\_report\_regime2.txt} ($-0.0519$) and
-\texttt{check\_bk\_report\_regime1.txt} ($-0.0491$). Those reports are current, not stale: they
-publish \texttt{max|eig|} $=1.087599$ and $2.216785$, the same values as
+read from the gate reports \texttt{check\_bk\_report\_regime2.txt} ($-0.0468$) and
+\texttt{check\_bk\_report\_regime1.txt} ($-0.1154$). Those reports are current, not stale: they
+publish \texttt{max|eig|} $=1.089924$ and $2.216602$, the same values as
 Table~\ref{tab:bk_summary}, and their $\gap{y}^{au}$ and $\gap{s}$ figures
-($-0.4149$/$-0.6093$ and $-0.4104$/$-0.5940$) reproduce the forward-regime pins exactly.
+($-0.4423$/$-0.4468$ and $-0.4605$/$-0.7271$) reproduce the forward-regime pins exactly.
 
 Second, the policy row's strong unemployment response (effective model-unit loading $9.90$; native $\beta^{bel}_u = 0.099$ on the explicit $\times 100$ bridge) is admissible
 only because the Okun and policy rows are contemporaneous under a triangular $A_0$ with unit
@@ -593,22 +594,26 @@ Table~\ref{tab:regimes} documents the three regimes. All three gates pass under 
 \end{table}
 
 \paragraph{Regime ordering in monetary transmission.}
-A consequence visible in the impulse responses is the amplification ordering across regimes. For
-a 100~bp cash-rate tightening, the output-gap trough deepens from VAR $-0.369$~per cent
-(at quarter~8) to full-MCE $-0.410$~per cent (at quarter~7) to HYBRID $-0.415$~per cent (at
-quarter~8); the corresponding real-GDP troughs are $-0.407$, $-0.493$, and $-0.558$~per cent
+For a 100~bp cash-rate tightening the output-gap troughs are HYBRID $-0.442$~per cent (at
+quarter~8), VAR $-0.451$~per cent (at quarter~8) and full-MCE $-0.461$~per cent (at
+quarter~7); the corresponding real-GDP troughs are $-0.485$ (VAR, Q9), $-0.512$ (full MCE, Q9)
+and $-0.502$~per cent (HYBRID, Q12)
 (\texttt{CURRENT\_IRF\_PINS.txt}; \texttt{check\_bk\_var\_report.txt} and
 \texttt{check\_bk\_report\_regime1.txt}/\texttt{regime2.txt}). The forward financial PVs --- the
 long rate and the exchange rate --- jump on impact under HYBRID and full-MCE rather than
-building slowly through the backward-VAR path, deepening the real-side response via the WACC
-chain and the UIP block. HYBRID amplifies more than full-MCE because the three financial jumpers
-dominate the monetary-transmission channels (the term structure, the UIP block, and the mortgage
-rate), while the additional real-side jumpers in full-MCE (permanent income, unemployment PV)
-are quantitatively smaller and, at short horizons, somewhat offsetting.
+building slowly through the backward-VAR path, which opens the WACC chain and the UIP block
+sooner.  \emph{Whether that makes the forward regimes deeper is not settled.} The entire
+three-regime spread on the gap trough is $0.018$~percentage points, and the gap and the level
+do not even agree on which regime sits in the middle. Versions of this paper through the
+2026-07-28 vintage reported a clean VAR $<$ MCE $<$ HYBRID amplification ordering and explained
+it by financial jumpers dominating partially-offsetting real-side jumpers; the ordering
+inverted at the 2026-08-04 re-pin (\texttt{repin\_irf} emits an explicit
+\texttt{*** ORDERING CHANGED ***} banner), and no replacement mechanism is asserted here.
+Section~\ref{sec:properties} carries the disclosure.
 
-The ordering --- VAR $<$ MCE $<$ HYBRID --- is not a hierarchy of ``more forward-looking is
-better'': all three are maintained as equally valid representations of expectation formation in
-different environments. The production VAR regime is the reported baseline because it is the
+Whatever the ordering, it is not a hierarchy of ``more forward-looking is
+better'': all three regimes are maintained as equally valid representations of expectation
+formation in different environments. The production VAR regime is the reported baseline because it is the
 ECB-BASE default and because the insulated companion is estimated on Australian data; HYBRID
 is the recommended configuration for fiscal and wage scenarios where the belief-insulation
 wedge on the real-side PVs is quantitatively important.

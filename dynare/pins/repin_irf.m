@@ -46,8 +46,15 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 cd('/Users/davidstephan/Documents/AUSPAC/dynare');
 
+% VINTAGE stamps the pin file's own date. It used to DEFAULT to the literal '2026-07-25', which
+% made a plain `repin_irf` run silently REGRESS the header of a newer file: the 2026-08-04 Tier-1a
+% re-pin only carried the right date because that session happened to export AUSPAC_PIN_VINTAGE,
+% and the next plain run stamped 2026-07-25 over freshly-computed 2026-08-04 numbers. A vintage
+% label that can disagree with the run that produced it is exactly the staleness hazard CLAUDE.md
+% names as this project's dominant failure mode, so the default is now the RUN date. The env
+% override is retained for deliberate back-dating (e.g. reproducing an old vintage).
 VINTAGE = getenv('AUSPAC_PIN_VINTAGE');
-if isempty(VINTAGE), VINTAGE = '2026-07-25'; end
+if isempty(VINTAGE), VINTAGE = datestr(now,'yyyy-mm-dd'); end   %#ok<TNOW1,DATST>
 
 fid=fopen('pins/CURRENT_IRF_PINS.txt','w');
 pp=@(varargin) fprintf(fid,'%s\n',sprintf(varargin{:}))+fprintf('%s\n',sprintf(varargin{:}));

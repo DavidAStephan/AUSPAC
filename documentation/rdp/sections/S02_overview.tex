@@ -271,11 +271,15 @@ AR(2) with a reversal lag: an AR(2) kills the ten-year yield by inverting the ex
 short-rate path, whereas a monotone AR preserves a working term structure while detuning the
 belief persistence below the live rule ($\hat\lambda_i=0.9576$, estimated).
 
-A consequence visible in the impulse responses is the \textit{amplification ordering}: the
-financial forward jumpers \textit{deepen} monetary transmission rather than dampen it.  For a
-100 basis-point tightening, the output-gap trough deepens from VAR $-0.369$ per cent (Q8) to
-full-MCE $-0.410$ per cent (Q7) to HYBRID $-0.415$ per cent (Q8).  The long rate and
-exchange rate jump on impact rather than building gradually, deepening the real-side response.
+A consequence visible in the impulse responses is that the forward jumpers make the long rate
+and exchange rate move on impact rather than building gradually.  Their net effect on the
+\emph{depth} of monetary transmission is small and, at the current vintage, not signed
+consistently: for a 100 basis-point tightening the output-gap trough is $-0.442$ per cent (Q8)
+under HYBRID, $-0.451$ per cent (Q8) under the VAR and $-0.461$ per cent (Q7) under full MCE ---
+a total spread of $0.018$\,pp, roughly a fifth of the parameter-uncertainty band on the VAR
+trough alone.  Earlier vintages of this paper reported a clean
+VAR\,$<$\,MCE\,$<$\,HYBRID amplification ordering; that ordering inverted and is disclosed as
+unadjudicated in Section~\ref{sec:properties}.
 Section~\ref{sec:expectations} develops the full expectation architecture; Appendix~F records
 the BK verification outputs by regime.
 
@@ -372,15 +376,15 @@ doctrine-consistent shock scales.  Every figure is taken from
 \textbf{$s^{gap}$ (\%)} &
 \textbf{Key price / other} \\
 \midrule
-100~bp tightening ($0.25/\sigma$)    & -0.407 & -0.369 & -0.674 &
+100~bp tightening ($0.25/\sigma$)    & -0.485 & -0.451 & -0.674 &
   $\pi_{au}\ {-0.064}$~\%/q; $\pi_w\ {-0.128}$ \\
-1~pp foreign demand ($0.90$)         & +0.079 & +0.043 & -0.551 &
-  $\pi_{au}\ {-0.007}$~\%/q \\
-10\% commodity boom ($1.54$)         & +0.599 & +0.246 & -4.211 &
+1~pp foreign demand ($0.90$)         & +0.107 & +0.047 & -0.554 &
+  $\pi_{au}\ {-0.006}$~\%/q \\
+10\% commodity boom ($1.54$)         & +0.844 & +0.376 & -4.194 &
   $\pi^Q\ {+1.409}$~\%/q; $\pi_{au}\ {+0.112}$ \\
-1~pp govt spending ($3.33$)          & +0.413 & +0.411 & -0.242 &
+1~pp govt spending ($3.33$)          & +0.380 & +0.379 & -0.243 &
   $\pi_{au}\ {+0.012}$~\%/q \\
-100~bp term premium ($5.00$)         & -0.350 & -0.269 & -1.540 &
+100~bp term premium ($5.00$)         & -0.419 & -0.329 & -1.538 &
   $i_{10y}\ {+0.250}$~\%/q (1-for-1) \\
 \bottomrule
 \end{tabular}
@@ -392,28 +396,29 @@ figures in parentheses are the ratio of the targeted impulse to the shock's decl
 standard deviation (target/$\sigma$), not the standard deviation itself.  All numbers from
 \texttt{CURRENT\_IRF\_PINS.txt} (authoritative, horizon $H=200$; the companion file
 \texttt{paper\_irf\_peaks.txt} truncates at 40 quarters and should not be used for peak
-readings).  The commodity-boom $s^{gap}$ entry ($-4.211$) is a disclosed-open calibration
+readings).  The commodity-boom $s^{gap}$ entry ($-4.194$) is a disclosed-open calibration
 rather than a ratified property; see Section~\ref{sec:properties:peer}, limitation~(1).
 \end{table}
 
 Three scale features are visible in Table~\ref{tab:headline_irfs}.  First, the 100 basis-point
-monetary gap trough ($-0.369$ per cent at Q8) is comfortably within the range of published
+monetary gap trough ($-0.451$ per cent at Q8) is comfortably within the range of published
 MARTIN and RBA-DSGE estimates and broadly consistent with the empirical estimates of
-\citet{hambur2024monetary}.  Second, the government-spending multiplier is modest ($+0.413$
+\citet{hambur2024monetary}.  Second, the government-spending multiplier is modest ($+0.380$
 per cent at Q4): non-market output is demand-determined and tax-financed own-production, so
 public spending is primarily a supply-side provision in this model rather than a Keynesian
 demand multiplier.  Third, the commodity boom is unambiguously expansionary for the output gap:
-$\ln Q$ climbs to $+0.599$ per cent by Q43 while the output gap peaks positive at $+0.246$ per
-cent (Q39) with only a marginal early dip, and the AUD appreciates sharply ($-4.211$ per cent)
+$\ln Q$ climbs to $+0.844$ per cent by Q49 while the output gap peaks positive at $+0.376$ per
+cent (Q47) after an early dip to $-0.329$ per cent (Q17), and the AUD appreciates sharply ($-4.194$ per cent)
 ---a slow capacity-export cycle driven by mining investment and the Dutch-disease real-exchange-rate
 appreciation \citep{abs2024na}.  The \emph{sign} and shape of that appreciation are properties of
 the model; its medium-horizon \emph{magnitude} is an open calibration question, disclosed in
 Section~\ref{sec:properties:peer} and not claimed here as ratified.
 
-The forward regimes amplify monetary transmission relative to the production VAR.  The HYBRID
-trough reaches $-0.415$ per cent (Q8) and the full-MCE trough $-0.410$ per cent (Q7), against
-the production VAR's $-0.369$ per cent (Q8): financial-market present values jump on impact
-rather than building gradually, so the long rate and exchange rate channels open sooner.  The
+The three expectation regimes produce monetary gap troughs that lie within $0.018$\,pp of one
+another --- HYBRID $-0.442$ per cent (Q8), production VAR $-0.451$ per cent (Q8), full-MCE
+$-0.461$ per cent (Q7) --- and their \emph{ordering} is not an adjudicated property of the
+model; it inverted at the 2026-08-04 re-pin and is disclosed as open in
+Section~\ref{sec:properties}.  The
 three price-level indicators---CPI inflation ($\pi_{au}$), value-added-price inflation
 ($\pi^Q$), and wage inflation ($\pi_w$)---move in the expected direction under all shocks and
 across all regimes, confirming that the nominal block responds as a coherent price-setting

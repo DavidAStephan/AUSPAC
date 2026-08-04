@@ -26,8 +26,11 @@ CHECKS (see SPEC A sec 5.2; (i)/(j) added 2026-08-03, DESIGN_SPEC_v2 W2)
   (a) market closure       S = w_qn_nm
   (b) nmk mirror           S_nmk = w_qn_nmk
   (c) division rows        o_cst_k + o_gds_k + o_svc_k = m_k, k in {c, ib, g, x}
-  (d) C4 conservatism      phi_mcapex_dom < m_ib strictly, and = (1-omega_m_imp)*m_ib
-  (e) GFCF conventions     m_ih == m_ib, n_ih == n_ib (bitwise)
+  (d) mining-capex routing phi_mcapex_dom/phi_mcapex_nmk match the chi_mcapex definition
+                           (REWRITTEN 2026-08-04 Stage J -- it used to enforce the C4
+                           double-deduction; see check_d's docstring)
+  (e) GFCF conventions     m_ih/m_ib and n_ih/n_ib match the io_bridge dwelling rows
+                           (REWRITTEN 2026-08-04 Stage K -- was m_ih == m_ib bitwise)
   (f) s_div partition      s_div_cst + s_div_gds + s_div_svc = 1
   (g) routing coherence    w_g == w_gc + w_gi, and w_nm_g*w_g <= w_qn_nmk
   (h) equation-drift guard SHA-256 of the dln_Q_nm_dem / dln_Q_nmk_dem RHS text matches
@@ -110,8 +113,83 @@ EQ_HASHES = {
     # Previous pins (pre-2026-08-04):
     #   dln_Q_nm_dem  69e9bd2ba8306b61b599c3defd55bd1eabd4c97cedb28f2895afd5461ec6c5b4
     #   dln_Q_nmk_dem 21f65536897ba1e7a9c24e7b9c9b6d9bed23f3903762ce95388064f5bde5594c
-    "dln_Q_nm_dem": "04e9e642a744a3d2bdf34b2910d50373d477392b781a8313d58f387918ccc1e6",
-    "dln_Q_nmk_dem": "27eca17bc72a8d0e724c4aff346d20231ec9722dca3de74a8f9a83bca05a02bb",
+        # RE-PINNED again 2026-08-04 (D-3): the CONSUMPTION leg is now split rent vs non-rent --
+    #   w_c*(m_cnr*(dln_c-g_c) + s_crent*(m_crent-m_cnr)*dln_k_dw)
+    # Rent is ~proportional to the predetermined dwelling stock, so the marginal dwellings
+    # content of a consumption CHANGE is ~0 though the average is 17.7%. m_crent/n_crent are
+    # DERIVED residuals => s*m_crent+(1-s)*m_cnr == m_c exactly, so (a)/(b) are untouched.
+    # Previous pins (export-split rewrite, earlier same day):
+    #   dln_Q_nm_dem  04e9e642a744a3d2bdf34b2910d50373d477392b781a8313d58f387918ccc1e6
+    #   dln_Q_nmk_dem 27eca17bc72a8d0e724c4aff346d20231ec9722dca3de74a8f9a83bca05a02bb
+    # RE-PINNED again 2026-08-04: the export correction's DRIVER changed from dln_x_res (mining
+    # OUTPUT) to dln_x_res_cap (mining CAPACITY, au_pac.mod dln_x_res_cap block). NUMERICALLY INERT
+    # -- the split is still disabled, so the coefficient (m_xres-m_xnr) is exactly zero and neither
+    # driver moves anything; this is a pure text change, which is precisely the case (h) is built to
+    # notice. (a)/(b) re-verified PASS at the same commit. The driver was swapped because capacity is
+    # the channel Check H (a) closure is actually built on (ln_x_eq's w_x_res*ln_QN_m leg); it was
+    # ALSO hoped to be cheaper on the HYBRID jumper root and it is NOT -- see the au_pac.mod note,
+    # which now records the corrected mechanism.
+    # RE-PINNED again 2026-08-04 (Stage F): the market accumulator gained the IMPORT-SUBSTITUTION
+    # term  -phi_msub*w_m*(w_m_ne*(dln_m_ne - beta_m_ne*iad) + w_m_e*(dln_m_e - beta_m_e*iad_e)).
+    # NUMERICALLY INERT as committed -- phi_msub = 0, because the channel fails the HYBRID BK band
+    # (+0.0625% of the jumper root's level; see the au_pac.mod note at the phi_msub assignment for
+    # the measured mechanism). So this is again a pure TEXT change, exactly what (h) exists to
+    # notice. (a)/(b) re-verified PASS at the same commit -- the term is not a demand-content
+    # coefficient and does not enter either closure sum. The nmk hash is UNCHANGED: import
+    # substitution displaces market (tradeable) output only, so dln_Q_nmk_dem was not touched.
+    # ⚠ THE TWO "NUMERICALLY INERT" CLAIMS ABOVE WERE TRUE WHEN WRITTEN AND ARE NOW FALSE, marked
+    # here rather than edited away, since they are the record of what was measured at the time.
+    # Both edges LANDED later on 2026-08-04, once the derived eigenvalue band was replaced by
+    # bk_ok + drift_ok (research/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md §4):
+    # the export split is live (m_xres = 0.161535840387) and phi_msub = 1. So the export-correction
+    # coefficient and the import-substitution term are both nonzero now, and the hashes those two
+    # re-pins recorded are history, not the current model.
+    # Previous pins (export-correction driver swap, earlier same day):
+    #   dln_Q_nm_dem  61d2dcdd86ac83b68812a7d169c53cf7d829fb28b9b8fea1821eac83ea140a24
+    # Previous pins (consumption rent/non-rent split, earlier same day):
+    #   dln_Q_nm_dem  4524c8fb0a3ed829491b6fbf2bf34ad5c459420937096358555eee970eeb5ad6
+    #   dln_Q_nmk_dem ebb0b180ab5e8779fa38d0f0f54ebbcf2cc0c6b0c8ca7bff7b0c969e9c97a7d4
+    # RE-PINNED again 2026-08-04 (Stage G): BOTH accumulators' export-correction driver changed from
+    # dln_x_res_cap to dln_x_res_use (au_pac.mod dln_x_res_use block) = dln_x_res_cap +
+    # chi_xsup*eta_xm*(q_m_gap - q_m_gap(-1)). NOT numerically inert this time, and that is deliberate
+    # -- unlike the three re-pins above, this one accompanies a live behavioural change (chi_xsup = 1
+    # makes total exports respond to the mining utilisation gap, so the extra exports must be valued
+    # at RESOURCE content instead of capacity-only content). The capacity-only driver was correct for
+    # the model it was pinned on, where exports did not respond to mining output at all; it stops
+    # being correct the moment they do. (a)/(b) re-verified PASS at the same edit -- (m_xres-m_xnr)
+    # and (n_xres-n_xnr) are unchanged, only what they multiply, so neither closure SUM is touched.
+    # (j) also re-verified PASS unchanged. Both hashes move: the correction is in both accumulators.
+    # Previous pins (Stage F import substitution, earlier same day):
+    #   dln_Q_nm_dem  b18db069cf9af1ef946ef8544b9391c87b6d5ed6e7d879cece8297040cbccb21
+    #   dln_Q_nmk_dem 5f98341f3c4a77d9d4a671df3dc422b6250c893888685bcbabb2ee3e604a10b4
+    # RE-PINNED again 2026-08-04 (Stages H and I, one edit). BOTH accumulators changed twice over:
+    #   H: the consumption RENT leg's driver dln_k_dw -> dln_k_dw_use (= dln_k_dw + chi_csup*
+    #      d(yhat_dw_gap)), so the rent leg carries the dwellings UTILISATION gap, not only the
+    #      dwelling stock. Rent IS dwellings VA by construction, so a dwellings output change must
+    #      appear as consumption of housing services and be routed at RENT content.
+    #   I: the export leg went TWO-way -> THREE-way (resource / agriculture / other), so m_xnr is
+    #      replaced by the derived m_xoth and a w_x_ag_val*(m_xag-m_xoth)*dln_x_ag_use term is added.
+    # NOT numerically inert -- both accompany live behavioural changes (chi_csup = 1, chi_xag = 1).
+    # (a)/(b) re-verified PASS at the same edit, which is the substantive test and the one that
+    # matters here: the three-way split satisfies m_x == w_x_res*m_xres + chi_xag*w_x_ag_val*m_xag +
+    # (1-w_x_res-chi_xag*w_x_ag_val)*m_xoth EXACTLY by derivation (m_xoth/n_xoth are residuals, never
+    # typed), and data/build_io_bridge.m asserts the same identity sector-by-sector at 1e-10 on the
+    # I-O side. (j) also re-verified PASS unchanged.
+    # Previous pins (Stage G export-driver swap, earlier same day):
+    #   dln_Q_nm_dem  4c8396c36cf5d54066f227461afe25eaab7f235b1886e6c22d15cf524152307a
+    #   dln_Q_nmk_dem 3fda3fa98d1ad1c2ae44ec05fa28821319dad7c8520076c8717957635826a153
+    # RE-PINNED again 2026-08-04 (Stage J). ONLY dln_Q_nmk_dem moves: it gained
+    #   + w_ib*phi_mcapex_nmk*w_ib_m*dln_ib_m
+    # -- the non-market mirror of the C4 mining-capex add-back, which was STRUCTURALLY ABSENT (the
+    # equation stripped w_ib_m*dln_ib_m out of the ib leg and never put any of it back, so a mining
+    # capex dollar generated exactly zero non-market VA). dln_Q_nm_dem's TEXT is unchanged -- Stage J
+    # moves phi_mcapex_dom's VALUE, not the equation -- so its hash is deliberately the same.
+    # NOT numerically inert: chi_mcapex = 1 is live. (a)/(b) re-verified PASS at the same edit, which
+    # is the substantive test, and (b)'s leg list gained the matching term.
+    # Previous pins (Stages H and I, earlier same day):
+    #   dln_Q_nmk_dem de6f3c059069660f8597a025237f7cbb4e92ce65724841427401d33600e5c89f
+    "dln_Q_nm_dem": "4c9366dafc65aa9092d29e58de03c614aab82502f9485164c51c54f0d1208eff",
+    "dln_Q_nmk_dem": "1685081f6e5297d202d003d87f5fe01708a2fd07b2a0cfc7dccde08719ee1f95",
 }
 
 # ---- wedge-attribution constants for --explain (SPEC A sec 1.3 / R3). These are the
@@ -211,6 +289,11 @@ def check_b(P, tol):
     legs = [
         ("w_c*n_c", P["w_c"] * P["n_c"]),
         ("w_ib*n_ib*(1-w_ib_m)", P["w_ib"] * P["n_ib"] * (1 - P["w_ib_m"])),
+        # STAGE J (2026-08-04): dln_Q_nmk_dem gained the non-market mirror of the mining-capex
+        # add-back. It is exactly 0 at chi_mcapex=0, so this leg is inert on the pre-J model and
+        # (b) still measures the same sum there. Its ABSENCE was not a transcription slip before
+        # Stage J -- the equation genuinely had no such term.
+        ("w_ib*phi_mcapex_nmk*w_ib_m", P["w_ib"] * P["phi_mcapex_nmk"] * P["w_ib_m"]),
         ("w_ih*n_ih", P["w_ih"] * P["n_ih"]),
         ("w_gc*w_nm_g", P["w_gc"] * P["w_nm_g"]),
         ("w_gi*n_ib", P["w_gi"] * P["n_ib"]),
@@ -243,30 +326,61 @@ def check_c(P, tol):
 
 
 def check_d(P, tol):
-    phi = P["phi_mcapex_dom"]
-    m_ib = P["m_ib"]
-    strict = phi < m_ib
-    derived = (1 - P["omega_m_imp"]) * m_ib
-    rel = abs(phi - derived) / m_ib
-    ok = strict and (rel <= tol)
+    """STAGE J (2026-08-04) REWRITE. This check used to assert the C4 construction itself --
+    phi_mcapex_dom < m_ib strictly, and == (1-omega_m_imp)*m_ib. That construction was found to
+    DOUBLE-DEDUCT IMPORTS: m_ib is VA content per $ of the capital-goods bundle and already nets
+    that bundle's own import content (1-m_ib-n_ib), so the extra (1-omega_m_imp) factor removes the
+    same leakage twice. It left a mining-capex dollar with 0.2908 of content routed nowhere against
+    0.0596 for every other investment dollar, which was the whole of eps_ib_m's 58% identity error.
+    C4's own note flagged the tension (leak_I 0.288660 vs omega_m_imp 0.174) and did not act on it.
+    The guard now tests the SWITCHED definition, so it still bites on a mis-typed phi_mcapex_dom
+    while no longer enforcing the defect. See au_pac.mod at the phi_mcapex_dom assignment.
+    """
+    phi, phi_n = P["phi_mcapex_dom"], P["phi_mcapex_nmk"]
+    chi, m_ib, n_ib = P["chi_mcapex"], P["m_ib"], P["n_ib"]
+    want_d = (1 - chi) * (1 - P["omega_m_imp"]) * m_ib + chi * m_ib
+    want_n = chi * n_ib
+    rel_d = abs(phi - want_d) / m_ib
+    rel_n = abs(phi_n - want_n) / m_ib
+    in_range = 0.0 <= chi <= 1.0
+    ok = in_range and rel_d <= tol and rel_n <= tol
     rows = [
-        f"    phi_mcapex_dom = {phi!r}   m_ib = {m_ib!r}   strict phi<m_ib: {strict}",
-        f"    (1-omega_m_imp)*m_ib = (1-{P['omega_m_imp']!r})*{m_ib!r} = {derived:.12f}   "
-        f"rel diff = {rel:.2e}",
+        f"    chi_mcapex = {chi!r}  (0 = C4 discount, 1 = average capital-goods dollar; in [0,1]: {in_range})",
+        f"    phi_mcapex_dom = {phi!r}  vs (1-chi)*(1-omega_m_imp)*m_ib + chi*m_ib = {want_d:.12f}  rel = {rel_d:.2e}",
+        f"    phi_mcapex_nmk = {phi_n!r}  vs chi*n_ib = {want_n:.12f}  rel = {rel_n:.2e}",
     ]
-    return {"id": "d", "label": "C4 conservatism  phi_mcapex_dom < m_ib = (1-omega_m_imp)*m_ib",
+    return {"id": "d", "label": "mining-capex routing  phi_mcapex_{dom,nmk} match the chi_mcapex definition",
             "ok": ok, "rows": rows, "tol": tol}
 
 
-def check_e(P):
-    ok_m = P["m_ih"] == P["m_ib"]
-    ok_n = P["n_ih"] == P["n_ib"]
+# Stage K: the residential-building / capital-goods-bundle content RATIOS, on the RAW io_bridge
+# (nominal basic price) basis so they survive the s_m/s_n closure rescale. Pinned as constants for
+# the same reason NOMINAL_W_QN_NM is: they live in data/io_bridge_coefficients.csv (rows
+# m_ih_io/n_ih_io against m_ib/n_ib), not in the compiled object.
+IH_RATIO_M = 0.758228 / 0.670678
+IH_RATIO_N = 0.014029 / 0.013219
+
+
+def check_e(P, tol):
+    """STAGE K (2026-08-04) REWRITE. This used to assert m_ih == m_ib and n_ih == n_ib BITWISE --
+    the "ABS 5209 GFCF not asset-split" convention. Dwelling investment now carries its own I-O
+    content, carved on the PRODUCT axis (IOIG 3001 residential building construction) rather than
+    the institutional axis that genuinely is blocked. So the guard becomes a RATIO test: it still
+    catches the drift it existed to catch (a re-pin of m_ib that forgets m_ih) without enforcing a
+    convention the data has superseded.
+    """
+    rm = P["m_ih"] / P["m_ib"]
+    rn = P["n_ih"] / P["n_ib"]
+    ok_m = abs(rm / IH_RATIO_M - 1) <= tol
+    ok_n = abs(rn / IH_RATIO_N - 1) <= tol
     rows = [
-        f"    m_ih == m_ib : {P['m_ih']!r} == {P['m_ib']!r}  -> {ok_m}",
-        f"    n_ih == n_ib : {P['n_ih']!r} == {P['n_ib']!r}  -> {ok_n}",
+        f"    m_ih/m_ib = {rm:.12f}  vs io_bridge m_ih_io/m_ib = {IH_RATIO_M:.12f}  "
+        f"rel = {abs(rm/IH_RATIO_M-1):.2e}  -> {ok_m}",
+        f"    n_ih/n_ib = {rn:.12f}  vs io_bridge n_ih_io/n_ib = {IH_RATIO_N:.12f}  "
+        f"rel = {abs(rn/IH_RATIO_N-1):.2e}  -> {ok_n}",
     ]
-    return {"id": "e", "label": "GFCF conventions  m_ih==m_ib, n_ih==n_ib (bitwise)",
-            "ok": ok_m and ok_n, "rows": rows}
+    return {"id": "e", "label": "GFCF conventions  m_ih/m_ib and n_ih/n_ib match the io_bridge dwelling rows",
+            "ok": ok_m and ok_n, "rows": rows, "tol": tol}
 
 
 def check_f(P, tol):
@@ -470,6 +584,7 @@ def print_wedge_attribution(P):
          + P["w_ib"] * P["phi_mcapex_dom"] * P["w_ib_m"] + P["w_ih"] * P["m_ih"]
          + P["w_gc"] * P["m_g"] + P["w_gi"] * P["m_ib"] + P["w_x"] * P["m_x"])
     S_nmk = (P["w_c"] * P["n_c"] + P["w_ib"] * P["n_ib"] * (1 - P["w_ib_m"])
+             + P["w_ib"] * P["phi_mcapex_nmk"] * P["w_ib_m"]
              + P["w_ih"] * P["n_ih"] + P["w_gc"] * P["w_nm_g"] + P["w_gi"] * P["n_ib"]
              + P["w_x"] * P["n_x"])
     print("  --- wedge attribution (SPEC A sec 1.3 / R3 / R9; display only, not a pass/fail target) ---")
@@ -531,7 +646,7 @@ def main(argv=None):
 
     checks = [
         check_a(P, args.tol), check_b(P, args.tol), check_c(P, args.tol),
-        check_d(P, args.tol), check_e(P), check_f(P, args.tol),
+        check_d(P, args.tol), check_e(P, args.tol), check_f(P, args.tol),
         check_g(P, args.tol), check_h(), check_i(P), check_j(),
     ]
 
