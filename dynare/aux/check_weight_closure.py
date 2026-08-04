@@ -188,8 +188,21 @@ EQ_HASHES = {
     # is the substantive test, and (b)'s leg list gained the matching term.
     # Previous pins (Stages H and I, earlier same day):
     #   dln_Q_nmk_dem de6f3c059069660f8597a025237f7cbb4e92ce65724841427401d33600e5c89f
-    "dln_Q_nm_dem": "4c9366dafc65aa9092d29e58de03c614aab82502f9485164c51c54f0d1208eff",
-    "dln_Q_nmk_dem": "1685081f6e5297d202d003d87f5fe01708a2fd07b2a0cfc7dccde08719ee1f95",
+    # RE-PINNED 2026-08-04 (PHASE 1, the leg-carve fix): the government-investment leg in both
+    # equations changed from w_gi*m_ib / w_gi*n_ib to w_gi*m_gi / w_gi*n_gi. m_ib was the content
+    # of ALL GFCF and was being applied to w_ib AND w_gi while w_ih was routed separately at
+    # m_ih_io, so the residential and general-government dollars were valued twice. m_ib now
+    # carries the BUSINESS-GFCF content (io_bridge m_ibx) and gi has its own m_gi/n_gi
+    # (io_bridge m_gi_io/n_gi_io, general government being its own institutional column of the
+    # I-O use table). {ibx, ih, gi} partition GFCF exactly. This is a SUBSTANTIVE rewrite, not a
+    # cosmetic one -- and checks (a)/(b) PASS at the re-derived s_m = 1.004045 / s_n = 1.270867,
+    # which is the test that matters. See au_pac.mod's m_c block and
+    # research/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
+    # Previous pins (pre-Phase-1):
+    #   dln_Q_nm_dem  4c9366dafc65aa9092d29e58de03c614aab82502f9485164c51c54f0d1208eff
+    #   dln_Q_nmk_dem 1685081f6e5297d202d003d87f5fe01708a2fd07b2a0cfc7dccde08719ee1f95
+    "dln_Q_nm_dem": "ae9f464117dde3201041a36e0d21b52e1782100050bfbf7e1b6e5101c17b6915",
+    "dln_Q_nmk_dem": "bc19c5425ebfa20e4acc32a375195f79469c40d06b879077bbd91978c16e04d7",
 }
 
 # ---- wedge-attribution constants for --explain (SPEC A sec 1.3 / R3). These are the
@@ -271,7 +284,7 @@ def check_a(P, tol):
         ("w_ib*phi_mcapex_dom*w_ib_m", P["w_ib"] * P["phi_mcapex_dom"] * P["w_ib_m"]),
         ("w_ih*m_ih", P["w_ih"] * P["m_ih"]),
         ("w_gc*m_g", P["w_gc"] * P["m_g"]),
-        ("w_gi*m_ib", P["w_gi"] * P["m_ib"]),
+        ("w_gi*m_gi", P["w_gi"] * P["m_gi"]),
         ("w_x*m_x", P["w_x"] * P["m_x"]),
     ]
     S = sum(v for _, v in legs)
@@ -296,7 +309,7 @@ def check_b(P, tol):
         ("w_ib*phi_mcapex_nmk*w_ib_m", P["w_ib"] * P["phi_mcapex_nmk"] * P["w_ib_m"]),
         ("w_ih*n_ih", P["w_ih"] * P["n_ih"]),
         ("w_gc*w_nm_g", P["w_gc"] * P["w_nm_g"]),
-        ("w_gi*n_ib", P["w_gi"] * P["n_ib"]),
+        ("w_gi*n_gi", P["w_gi"] * P["n_gi"]),
         ("w_x*n_x", P["w_x"] * P["n_x"]),
     ]
     S = sum(v for _, v in legs)
@@ -357,8 +370,12 @@ def check_d(P, tol):
 # (nominal basic price) basis so they survive the s_m/s_n closure rescale. Pinned as constants for
 # the same reason NOMINAL_W_QN_NM is: they live in data/io_bridge_coefficients.csv (rows
 # m_ih_io/n_ih_io against m_ib/n_ib), not in the compiled object.
-IH_RATIO_M = 0.758228 / 0.670678
-IH_RATIO_N = 0.014029 / 0.013219
+# PHASE 1 (2026-08-04) re-pin: both numerator and denominator moved. The denominator is now the
+# BUSINESS-GFCF row m_ibx/n_ibx (total GFCF ex-residential ex-general-government), because m_ib
+# itself was repointed there -- see the au_pac.mod m_c block, defect (2).
+# Previous pins: 0.758228/0.670678 and 0.014029/0.013219.
+IH_RATIO_M = 0.763880 / 0.622790
+IH_RATIO_N = 0.013869 / 0.016901
 
 
 def check_e(P, tol):
@@ -582,10 +599,10 @@ def print_wedge_attribution(P):
     """--explain only: both-basis residuals + joint residual (SPEC A sec 1.3 / R3 / R9)."""
     S = (P["w_c"] * P["m_c"] + P["w_ib"] * P["m_ib"] * (1 - P["w_ib_m"])
          + P["w_ib"] * P["phi_mcapex_dom"] * P["w_ib_m"] + P["w_ih"] * P["m_ih"]
-         + P["w_gc"] * P["m_g"] + P["w_gi"] * P["m_ib"] + P["w_x"] * P["m_x"])
+         + P["w_gc"] * P["m_g"] + P["w_gi"] * P["m_gi"] + P["w_x"] * P["m_x"])
     S_nmk = (P["w_c"] * P["n_c"] + P["w_ib"] * P["n_ib"] * (1 - P["w_ib_m"])
              + P["w_ib"] * P["phi_mcapex_nmk"] * P["w_ib_m"]
-             + P["w_ih"] * P["n_ih"] + P["w_gc"] * P["w_nm_g"] + P["w_gi"] * P["n_ib"]
+             + P["w_ih"] * P["n_ih"] + P["w_gc"] * P["w_nm_g"] + P["w_gi"] * P["n_gi"]
              + P["w_x"] * P["n_x"])
     print("  --- wedge attribution (SPEC A sec 1.3 / R3 / R9; display only, not a pass/fail target) ---")
     print(f"    market : S={S:.12f}  vs chain-volume w_qn_nm={P['w_qn_nm']!r} "

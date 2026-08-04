@@ -1,8 +1,58 @@
-% build_io_bridge.m -- MATLAB port of build_io_bridge.py (byte-identical CSV output)
-% AUSPAC industry-split Phase 0. See build_io_bridge.py for full provenance/notes.
+% build_io_bridge.m -- the I-O value-added bridge behind every m_*/n_* content in au_pac.mod.
 %   B = V_hat (I - A)^{-1}
-% Reads io_tables_australia.xlsx (sheets: code, Table 2, Table 7, Table 17).
-% Emits io_bridge_coefficients.csv and closure_shares.csv (LF line endings).
+% Reads io_tables_australia.xlsx. Emits io_bridge_coefficients.csv and closure_shares.csv (LF).
+%
+% =========================================================================================
+% ⚠ BASIS REWRITE 2026-08-04 -- read this before changing any sheet or column reference.
+% =========================================================================================
+% Through 2026-08-04 this file combined THREE MUTUALLY INCONSISTENT OBJECTS and the resulting
+% bridge did not close: sum(B*f_totalFD)/GVA = 1.020185 against a required 1.000000, and the
+% PRODUCT-LEVEL miss was 9.29% of gross output. The ABS data were never the problem. From the
+% workbook's own `table` contents sheet:
+%
+%   Table 2  Input by industry and final use category and Australian production and IMPORTS
+%            by PRODUCT GROUP                       -> PRODUCT axis, imports INCLUDED
+%   Table 3  IMPORTS -- supply by product group and inputs by industry and final use category
+%   Table 5  INDUSTRY BY INDUSTRY flow table (DIRECT allocation of imports)
+%   Table 7  Total requirement coefficients (DIRECT allocation)  == inv(I-A) OF TABLE 5
+%   Table 17 Primary input content (total requirements) per $100 of final use BY INDUSTRY
+%
+% Table 7 is the Leontief inverse of TABLE 5's industry-by-industry, DOMESTIC-ONLY system.
+% The old code applied it to TABLE 2's PRODUCT-axis, imports-INCLUSIVE final demand, and built
+% V_hat as industry VA (Table 2's V1 ROW, correct) over PRODUCT total use (Table 2 col 126,
+% wrong object). Three mismatches in one construction. The 115 IOIG codes are shared between
+% the product and industry classifications, which is exactly why it was invisible: the matrices
+% conform, they just do not mean the same thing.
+%
+% VERIFIED (research/gdp_identity_closure_2026-08-04/leontief_basis_probe.txt):
+%   max|Table7/100 - inv(I - Z5*diag(1/x5))| = 1.19e-06   -- the published table is SOUND
+%   Table 5 row balance rowsum(Z5)+FD = x5               to 3.9e-06
+%   Table 5 (domestic) + Table 3 (imports) = Table 2      to <=3e-07, EVERY final-use column
+%
+% THE CORRECT CONSTRUCTION, and why the denominator is forced. au_pac.mod's closure is
+% Sum_j w_j*m_j = w_qn_nm with Sum_j w_j = 1.23 > 1: the import leak lives INSIDE m_j. So m_j
+% must be domestic VA per dollar of TOTAL spend --
+%
+%     content_{s,k} = sum_{i in s} [ V_hat_dom * L_dom * f_dom,k ]_i  /  total_spend_k
+%
+%   numerator   : Table 5 -- domestic-only A, domestically-sourced final demand
+%   denominator : Table 5 (domestic) + Table 3 (directly imported) = total spend
+%   leak        = 1 - sum_s content = direct imports + indirect imports + net product taxes
+%
+% This closes to 6e-09 aggregate AND product-by-product, and reproduces Table 17's
+% INDEPENDENTLY PUBLISHED primary-input content to 3.6e-06 max (the old basis: 0.622 max).
+% Both are now ASSERTS below, not prints -- see the CLOSURE ASSERTS block.
+%
+% ⚠ A SECOND, SEPARATE DEFECT, fixed here at the same time. The basis error was only ~0.55pp of
+% the ~10pp s_m closure gap. The larger half was a LEG CARVE error in the model: m_ib is the
+% content of ALL GFCF -- residential building and general-government GFCF included -- and
+% au_pac.mod applies it to w_ib AND to w_gi while separately routing w_ih at m_ih_io. The same
+% dollars were valued at the wrong content twice over. This file therefore now also emits
+% m_ibx/n_ibx etc: BUSINESS GFCF = total GFCF minus residential building (IOIG 3001) minus the
+% general-government column. Those, m_ih_io and m_gi_io PARTITION gross fixed capital formation
+% exactly, which is what makes the closure an identity rather than a target.
+% Full derivation: research/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
+% =========================================================================================
 
 HERE = fileparts(mfilename('fullpath'));
 if isempty(HERE); HERE = pwd; end
@@ -13,24 +63,34 @@ OUT_CLOSURE = fullfile(HERE, 'closure_shares.csv');
 MINING_CODES = [601, 701, 801, 802, 901, 1001];
 AGRICULTURE_CODES = [101, 102, 103, 201, 301, 401, 501];
 
-% Table 2 final-demand columns -- MATLAB 1-based = python 0-based + 1
-COL_INTERMED = 117;   % py 116 total intermediate use
-COL_C = 118;          % py 117 household consumption
-COL_G = 119;          % py 118 government consumption
-COL_I = [120, 121, 122];  % py 119,120,121 GFCF
-COL_INV = 123;        % py 122 changes in inventories
-COL_X = 124;          % py 123 exports
-COL_TFD = 125;        % py 124 total final demand
-COL_TOTUSE = 126;     % py 125 total use
+% Final-demand columns. Tables 2, 3, 5 and 8 all share this column layout (verified: for every
+% one of them, col117 + sum(col118..col124) == col126 to rounding).
+COL_INTERMED = 117;   % total intermediate use
+COL_C = 118;          % household consumption
+COL_G = 119;          % government consumption
+COL_I = [120, 121, 122];  % GFCF: private / public corporations / general government
+COL_INV = 123;        % changes in inventories
+COL_X = 124;          % exports
+COL_TFD = 125;        % total final demand
+COL_TOTUSE = 126;     % total (row: total use; column: gross output)
 
 ROW_IMPORTS_LABEL = 'P6';
 ROW_GVA_LABEL = 'V1';
 
-% ---- load sheets as cell arrays (readcell keeps python iter_rows layout) ----
+% Table 5 fixed row indices (industry-by-industry, direct allocation). Asserted below rather
+% than trusted -- a shifted sheet would otherwise silently produce a plausible wrong bridge.
+T5_ROW_T1  = 118;   % total intermediate input
+T5_ROW_P6  = 125;   % imports, as a PRIMARY INPUT under direct allocation
+T5_ROW_TOT = 127;   % column total = industry gross output at basic prices
+T5_ROW_V1  = 129;   % gross value added at basic prices
+
+% ---- load sheets as cell arrays ----
 ws_code = readcell(XLSX, 'Sheet', 'code');
 t2 = readcell(XLSX, 'Sheet', 'Table 2');
-t7 = readcell(XLSX, 'Sheet', 'Table 7');
-t17 = readcell(XLSX, 'Sheet', 'Table 17');
+t3 = readcell(XLSX, 'Sheet', 'Table 3');    % imports only -- supplies the DENOMINATOR
+t5 = readcell(XLSX, 'Sheet', 'Table 5');    % industry x industry, direct allocation
+t7 = readcell(XLSX, 'Sheet', 'Table 7');    % its published Leontief inverse (a falsifier here)
+t17 = readcell(XLSX, 'Sheet', 'Table 17');  % published primary-input content (a falsifier here)
 
 % code sheet -> 115 IOIG codes (col 1, non-empty)
 codes = [];
@@ -53,40 +113,47 @@ agri_pos   = arrayfun(@(c) find(codes==c,1)-1, AGRICULTURE_CODES);
 
 non_mining_pos = setdiff(0:114, mining_pos, 'stable');
 
-% ---- core matrices ----
-% num(): numeric -> double, else 0
-x = zeros(1,115);
-for i = 0:114
-    x(i+1) = numcell(t2{i+2, COL_TOTUSE});
-end
-
-% V1 row: find row where col1 trimmed == 'V1'
-va_row = find_label_row(t2, ROW_GVA_LABEL);
-v = zeros(1,115);
-for c = 1:115
-    v(c) = numcell(t2{va_row, c+1});
-end
-gva = numcell(t2{va_row, COL_INTERMED});
-
-% VA ratios per product = v/x guard x>0
-v_ratio = zeros(1,115);
-for i = 1:115
-    if x(i) > 0
-        v_ratio(i) = v(i)/x(i);
-    else
-        v_ratio(i) = 0.0;
-    end
-end
-V_hat = diag(v_ratio);
-
-% Leontief inverse L = Table7/100 (rows py1..115 -> MATLAB 2..116, cols py1..115 -> 2..116)
-L100 = zeros(115,115);
-for i = 0:114
+% ---- core matrices, ALL on Table 5's industry-by-industry domestic-only basis ----
+% Z5 = the 115x115 domestic intermediate block; x5 = industry gross output (column totals);
+% v5 = basic-price GVA by industry.  Under DIRECT allocation, imports are a primary input row
+% (P6) and do not appear in Z5, which is exactly what a DOMESTIC value-added multiplier needs.
+Z5 = zeros(115,115);
+for r = 1:115
     for c = 1:115
-        L100(i+1, c) = numcell(t7{i+2, c+1});
+        Z5(r,c) = numcell(t5{r+1, c+1});
     end
 end
-L = L100 / 100.0;
+x5 = zeros(115,1); v5 = zeros(115,1); t1_5 = zeros(115,1);
+for c = 1:115
+    x5(c)   = numcell(t5{T5_ROW_TOT, c+1});
+    v5(c)   = numcell(t5{T5_ROW_V1,  c+1});
+    t1_5(c) = numcell(t5{T5_ROW_T1,  c+1});
+end
+assert(all(x5 > 0), 'build_io_bridge: Table 5 gross-output row is not all positive -- wrong row index');
+assert(max(abs(sum(Z5,1)' - t1_5)./x5) < 1e-4, ...
+    'build_io_bridge: colsum(Z5) does not match Table 5''s own T1 row -- the sheet layout moved');
+
+x = x5(:).';          % kept for the legacy mining-aggregate code below
+v = v5(:).';
+gva = sum(v5);
+
+V_hat = diag(v5 ./ x5);
+
+% Leontief inverse. Built from Table 5's OWN flows so that L*f == x holds by construction and
+% the closure asserts below can be exact rather than 4-significant-figure. Table 7 is then used
+% as an INDEPENDENT FALSIFIER on the reconstruction rather than as the source.
+L = inv(eye(115) - Z5*diag(1./x5));   %#ok<MINV>  explicit inverse is the object itself here
+L7 = zeros(115,115);
+for r = 1:115
+    for c = 1:115
+        L7(r,c) = numcell(t7{r+1, c+1});
+    end
+end
+L7 = L7 / 100.0;
+L7_MAXDEV = max(abs(L(:) - L7(:)));
+assert(L7_MAXDEV < 1e-4, sprintf(['build_io_bridge: the reconstructed Leontief inverse ' ...
+    'disagrees with the PUBLISHED Table 7 by %.3e (>1e-4). Either Table 5 or Table 7 is not ' ...
+    'the sheet this file thinks it is -- do NOT proceed.'], L7_MAXDEV));
 
 B = V_hat * L;
 
@@ -98,14 +165,33 @@ mining_va_share_direct = mining_va_direct / total_va;
 mining_go = sum(x(mining_pos+1));
 mining_va_to_output = mining_va_direct / mining_go;
 
-mining_exports = 0.0;
-for k = 1:numel(mining_pos)
-    mining_exports = mining_exports + numcell(t2{mining_pos(k)+2, COL_X});
+% ---- THE TWO FINAL-DEMAND BASES ------------------------------------------------------------
+% D_* : DOMESTICALLY-SOURCED final demand, Table 5, INDUSTRY axis. Drives the numerator.
+% M_* : DIRECTLY IMPORTED final demand, Table 3, PRODUCT axis. Only ever summed into the
+%       denominator, so the axis difference does not enter a matrix product.
+% Their sum reproduces Table 2's total-use final demand column for column, asserted below.
+D_C = fd_vector(t5, COL_C);      M_C = fd_vector(t3, COL_C);
+D_G = fd_vector(t5, COL_G);      M_G = fd_vector(t3, COL_G);
+D_I = fd_vector_multi(t5, COL_I); M_I = fd_vector_multi(t3, COL_I);
+D_INV = fd_vector(t5, COL_INV);  M_INV = fd_vector(t3, COL_INV);
+D_X = fd_vector(t5, COL_X);      M_X = fd_vector(t3, COL_X);
+D_GI = fd_vector(t5, COL_I(3));  M_GI = fd_vector(t3, COL_I(3));
+
+% FALSIFIER: Table 5 (domestic) + Table 3 (imports) must reproduce Table 2 (total), column by
+% column. This is what licenses using a Table-5 numerator against a total-spend denominator.
+for pair = {{D_C,M_C,COL_C,'C'}, {D_G,M_G,COL_G,'G'}, {D_INV,M_INV,COL_INV,'INV'}, ...
+            {D_X,M_X,COL_X,'X'}}
+    p = pair{1};
+    tot2 = sum(fd_vector(t2, p{3}));
+    assert(abs(sum(p{1}) + sum(p{2}) - tot2) <= 1e-5*max(tot2,1), sprintf( ...
+        'build_io_bridge: Table5+Table3 ~= Table2 for the %s column -- the basis assumption fails', p{4}));
 end
-total_exports = 0.0;
-for i = 0:114
-    total_exports = total_exports + numcell(t2{i+2, COL_X});
-end
+tot2I = sum(fd_vector_multi(t2, COL_I));
+assert(abs(sum(D_I) + sum(M_I) - tot2I) <= 1e-5*tot2I, ...
+    'build_io_bridge: Table5+Table3 ~= Table2 for the GFCF columns');
+
+mining_exports = sum(D_X(mining_pos+1)) + sum(M_X(mining_pos+1));
+total_exports  = sum(D_X) + sum(M_X);
 mining_export_share_gross = mining_exports / total_exports;
 eta_xm = mining_exports / mining_va_direct;
 
@@ -113,25 +199,20 @@ eta_xm = mining_exports / mining_va_direct;
 imp_row = find_label_row(t2, ROW_IMPORTS_LABEL);
 imports_total = numcell(t2{imp_row, COL_TOTUSE});
 
-% helper: fd_vector(col) as column vector over 115 products
-% (defined inline via anonymous below using t2)
-
-% component spends we need
-C_tot = sum(fd_vector(t2, COL_C));
-G_tot = sum(fd_vector(t2, COL_G));
-I_tot = sum(fd_vector_multi(t2, COL_I));
-INV_tot = sum(fd_vector(t2, COL_INV));
-X_tot = sum(fd_vector(t2, COL_X));
+% component spends we need -- TOTAL (domestic + directly imported), which is the basis every
+% content coefficient below is divided by
+C_tot = sum(D_C) + sum(M_C);
+G_tot = sum(D_G) + sum(M_G);
+I_tot = sum(D_I) + sum(M_I);
+INV_tot = sum(D_INV) + sum(M_INV);
+X_tot = sum(D_X) + sum(M_X);
 
 % leak share for consumption (w_nm_m)
-fC = fd_vector(t2, COL_C);
-induced_C = B * fC;
-va_share_C = sum(induced_C) / sum(fC);
+va_share_C = sum(B * D_C) / C_tot;
 leak_C = 1.0 - va_share_C;
 
 % mining within-VA share of exports (for closure csv)
-fX = fd_vector(t2, COL_X);
-induced_X = B * fX;
+induced_X = B * D_X;
 mining_va_share_X = sum(induced_X(mining_pos+1)) / sum(induced_X);
 
 % ---- three-way partition ----
@@ -157,37 +238,39 @@ gdp_e = total_fd - imports_total;
 tax_wedge = gdp_e - total_va;
 
 % ---- bridge coefficients ----
-w_nm_c  = nonmin_va_per_dollar(t2, B, COL_C, non_mining_pos);
-w_nm_ib = nonmin_va_per_dollar(t2, B, COL_I, non_mining_pos);
+% con(D, M, grp) = domestic VA accruing to sector `grp` per dollar of TOTAL spend, where D is
+% the domestically-sourced slice (Table 5, industry axis, enters the multiplier) and M is the
+% directly-imported slice (Table 3, product axis, denominator only).
+% B(grp+1,:)*D is the induced-VA vector restricted to the group's rows.
+con = @(D, M, grp) sum(B(grp+1,:) * D) / (sum(D) + sum(M));
+% carve helper: zero every row outside `keep`
+cv  = @(f, keep) f .* accumarray(keep(:)+1, 1, [115 1]);
+
+w_nm_c  = con(D_C, M_C, non_mining_pos);
+w_nm_ib = con(D_I, M_I, non_mining_pos);
 w_nm_ih = w_nm_ib;
-w_nm_g  = grp_va_per_dollar(t2, B, COL_G, pubserv_pos);
+w_nm_g  = con(D_G, M_G, pubserv_pos);
 % non-resource export
-fX_nonres = fX;
-fX_nonres(mining_pos+1) = 0.0;
-spendXnr = sum(fX_nonres);
-ivXnr = B * fX_nonres;
-w_nm_xnr = sum(ivXnr(non_mining_pos+1)) / spendXnr;
+D_Xnr = cv(D_X, non_mining_pos);   M_Xnr = cv(M_X, non_mining_pos);
+w_nm_xnr = con(D_Xnr, M_Xnr, non_mining_pos);
 w_nm_m = leak_C;
 
 % F2 market-ex-ag
 market_pos = setdiff(non_mining_pos, [nonmarket_pos, agri_pos], 'stable');
-m_c  = grp_va_per_dollar(t2, B, COL_C, market_pos);
-m_ib = grp_va_per_dollar(t2, B, COL_I, market_pos);
+m_c  = con(D_C, M_C, market_pos);
+m_ib = con(D_I, M_I, market_pos);   % ALL GFCF -- see m_ibx below for the partition leg
 m_ih = m_ib;
-m_g  = grp_va_per_dollar(t2, B, COL_G, market_pos);
-m_xnr = sum(ivXnr(market_pos+1)) / spendXnr;
-fX_all = fd_vector(t2, COL_X);
-spendX = sum(fX_all);
-ivX_all = B * fX_all;
-m_x = sum(ivX_all(market_pos+1)) / spendX;
+m_g  = con(D_G, M_G, market_pos);
+m_xnr = con(D_Xnr, M_Xnr, market_pos);
+m_x = con(D_X, M_X, market_pos);
 
 % NMK pubserv content
-n_c  = grp_va_per_dollar(t2, B, COL_C, pubserv_pos);
-n_ib = grp_va_per_dollar(t2, B, COL_I, pubserv_pos);
+n_c  = con(D_C, M_C, pubserv_pos);
+n_ib = con(D_I, M_I, pubserv_pos);
 n_ih = n_ib;
 n_g  = w_nm_g;
-n_x  = sum(ivX_all(pubserv_pos+1)) / spendX;
-n_xnr = sum(ivXnr(pubserv_pos+1)) / spendXnr;
+n_x  = con(D_X, M_X, pubserv_pos);
+n_xnr = con(D_Xnr, M_Xnr, pubserv_pos);
 pubserv_va = sum(v(pubserv_pos+1));
 pubserv_share = pubserv_va / total_va;
 
@@ -217,11 +300,13 @@ sector_pos  = {mining_pos, agri_pos, pubserv_pos, dwell_pos, market_pos};
 sector_name = {'mn', 'ag', 'n', 'dw', 'm'};
 fd_cols     = {COL_C, COL_I, COL_G, COL_X};
 fd_name     = {'c', 'ib', 'g', 'x'};
+fd_D        = {D_C, D_I, D_G, D_X};
+fd_M        = {M_C, M_I, M_G, M_X};
 content = struct();
 for ci = 1:numel(fd_cols)
     tot = 0.0;
     for si = 1:numel(sector_pos)
-        r = grp_va_per_dollar(t2, B, fd_cols{ci}, sector_pos{si});
+        r = con(fd_D{ci}, fd_M{ci}, sector_pos{si});
         content.(sprintf('%s_%s', sector_name{si}, fd_name{ci})) = r;
         tot = tot + r;
     end
@@ -241,7 +326,7 @@ assert(abs(content.n_x  - n_x ) < 1e-12, 'build_io_bridge: n_x  partition disagr
 % TOTAL-export average m_x=0.3438 to the whole export leg, as dln_Q_nm_dem currently does,
 % therefore understates the market content of a demand-driven export change: m_xnr=0.5333.
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_xnr', sector_name{si})) = sum(ivXnr(sector_pos{si}+1)) / spendXnr;
+    content.(sprintf('%s_xnr', sector_name{si})) = con(D_Xnr, M_Xnr, sector_pos{si});
 end
 content.leak_xnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xnr', s)), sector_name));
 
@@ -252,34 +337,32 @@ content.leak_xnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xnr', s)), sector
 % content of a consumption CHANGE is ~0, even though the AVERAGE content is 17.7%. Non-rent
 % consumption must therefore fall roughly in line with total consumption, and the content of that
 % change is the non-rent vector below (dwellings row zeroed out of the consumption column, exactly
-% the fX_nonres construction used for exports).
+% the non-resource-export construction used above).
 % NB this does NOT contradict register §5.44 leg (1): that leg established dwellings IS demand-fed
 % in the LONG run (beta_dw_c/rho_dw, LR 0.9636). That long-run channel IS the stock channel; the
 % claim here is only about the impact/short-run split, and the two are consistent.
-fC_all = fd_vector(t2, COL_C);
-fC_nonrent = fC_all;
-fC_nonrent(dwell_pos+1) = 0.0;
-spendCnr = sum(fC_nonrent);
-ivCnr = B * fC_nonrent;
+nonrent_pos = setdiff(0:114, dwell_pos, 'stable');
+D_Cnr = cv(D_C, nonrent_pos);   M_Cnr = cv(M_C, nonrent_pos);
+spendCnr = sum(D_Cnr) + sum(M_Cnr);
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_cnr', sector_name{si})) = sum(ivCnr(sector_pos{si}+1)) / spendCnr;
+    content.(sprintf('%s_cnr', sector_name{si})) = con(D_Cnr, M_Cnr, sector_pos{si});
 end
 content.leak_cnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_cnr', s)), sector_name));
 % GROSS-VALUE share of rent in household consumption -- the weight the split identity uses
 % (m_c == s*m_crent + (1-s)*m_cnr). NOT the same object as dw_c, which is the dwellings VA
 % CONTENT per dollar of consumption; this is the rent line's share of the consumption column.
-s_crent_val = sum(fC_all(dwell_pos+1)) / sum(fC_all);
-assert(abs((spendCnr + sum(fC_all(dwell_pos+1))) - sum(fC_all)) < 1e-6, ...
+s_crent_val = 1.0 - spendCnr / C_tot;
+assert(abs(spendCnr + (sum(cv(D_C,dwell_pos)) + sum(cv(M_C,dwell_pos))) - C_tot) < 1e-6, ...
     'build_io_bridge: consumption rent/non-rent split does not sum to total consumption');
 
-% RESOURCE export rows: fX_res is fX with everything EXCEPT the mining rows zeroed, so
-% fX_res + fX_nonres == fX exactly and the value-weighted split below is an identity.
-fX_res = zeros(size(fX));
-fX_res(mining_pos+1) = fX(mining_pos+1);
-spendXres = sum(fX_res);
-ivXres = B * fX_res;
+% RESOURCE export rows: everything EXCEPT the mining rows zeroed, so res + non-res == total
+% exactly and the value-weighted split below is an identity.
+D_Xres = cv(D_X, mining_pos);   M_Xres = cv(M_X, mining_pos);
+spendXres = sum(D_Xres) + sum(M_Xres);
+spendXnr  = sum(D_Xnr)  + sum(M_Xnr);
+spendX    = X_tot;
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_xres', sector_name{si})) = sum(ivXres(sector_pos{si}+1)) / spendXres;
+    content.(sprintf('%s_xres', sector_name{si})) = con(D_Xres, M_Xres, sector_pos{si});
 end
 content.leak_xres = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xres', s)), sector_name));
 % gross value shares of the two export legs (these, not w_x_res, are what the split identity uses)
@@ -302,22 +385,20 @@ assert(abs(content.n_xnr - n_xnr) < 1e-12, 'build_io_bridge: n_xnr partition dis
 % research/gdp_identity_closure_2026-08-04/SPEC.md §4n was "a three-way export content partition
 % out of build_io_bridge.m", and it needs no new data at all -- agri_pos is already computed above
 % and the carve is the identical zero-the-other-rows construction fX_res uses.
-fX_ag = zeros(size(fX));
-fX_ag(agri_pos+1) = fX(agri_pos+1);
-spendXag = sum(fX_ag);
-ivXag = B * fX_ag;
+D_Xag = cv(D_X, agri_pos);   M_Xag = cv(M_X, agri_pos);
+spendXag = sum(D_Xag) + sum(M_Xag);
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_xag', sector_name{si})) = sum(ivXag(sector_pos{si}+1)) / spendXag;
+    content.(sprintf('%s_xag', sector_name{si})) = con(D_Xag, M_Xag, sector_pos{si});
 end
 content.leak_xag = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xag', s)), sector_name));
 s_xag_val = spendXag / spendX;
 
 % OTHER = everything that is neither mining nor agriculture.
-fX_oth = fX; fX_oth(mining_pos+1) = 0.0; fX_oth(agri_pos+1) = 0.0;
-spendXoth = sum(fX_oth);
-ivXoth = B * fX_oth;
+oth_pos = setdiff(0:114, [mining_pos, agri_pos], 'stable');
+D_Xoth = cv(D_X, oth_pos);   M_Xoth = cv(M_X, oth_pos);
+spendXoth = sum(D_Xoth) + sum(M_Xoth);
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_xoth', sector_name{si})) = sum(ivXoth(sector_pos{si}+1)) / spendXoth;
+    content.(sprintf('%s_xoth', sector_name{si})) = con(D_Xoth, M_Xoth, sector_pos{si});
 end
 content.leak_xoth = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xoth', s)), sector_name));
 s_xoth_val = spendXoth / spendX;
@@ -359,17 +440,14 @@ end
 RESID_BUILD_CODE = 3001;
 resid_pos = find(codes == RESID_BUILD_CODE, 1) - 1;
 assert(~isempty(resid_pos), 'build_io_bridge: IOIG 3001 (residential building construction) not found');
-fI_all = fd_vector_multi(t2, COL_I);
-fI_ih  = zeros(size(fI_all));
-fI_ih(resid_pos+1) = fI_all(resid_pos+1);
-spendIih = sum(fI_ih);
+D_Iih = cv(D_I, resid_pos);   M_Iih = cv(M_I, resid_pos);
+spendIih = sum(D_Iih) + sum(M_Iih);
 assert(spendIih > 0, 'build_io_bridge: residential building GFCF is zero -- wrong column or code');
-ivIih = B * fI_ih;
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_ih', sector_name{si})) = sum(ivIih(sector_pos{si}+1)) / spendIih;
+    content.(sprintf('%s_ih', sector_name{si})) = con(D_Iih, M_Iih, sector_pos{si});
 end
 content.leak_ih = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_ih', s)), sector_name));
-s_ih_val = spendIih / sum(fI_all);   % residential building's gross share of total GFCF
+s_ih_val = spendIih / I_tot;   % residential building's gross share of total GFCF
 
 % ===== GENERAL-GOVERNMENT GFCF CARVE (2026-08-04, identity closure Task 2) =====
 % The model routes general-government GFCF (w_gi = 0.04 of GDP) at the BUSINESS-investment content
@@ -379,49 +457,110 @@ s_ih_val = spendIih / sum(fI_all);   % residential building's gross share of tot
 % split impossible is exactly the axis that makes this one trivial -- COL_I(3) IS the
 % general-government GFCF column (measured total 108041.9 AUD m, vs 457042.0 private and 41224.2
 % public corporations). So gi gets its own five-sector partition from the same machinery.
-fI_gi = fd_vector(t2, COL_I(3));
-spendIgi = sum(fI_gi);
+spendIgi = sum(D_GI) + sum(M_GI);
 assert(spendIgi > 0, 'build_io_bridge: general-government GFCF column is empty');
-ivIgi = B * fI_gi;
 for si = 1:numel(sector_pos)
-    content.(sprintf('%s_gi', sector_name{si})) = sum(ivIgi(sector_pos{si}+1)) / spendIgi;
+    content.(sprintf('%s_gi', sector_name{si})) = con(D_GI, M_GI, sector_pos{si});
 end
 content.leak_gi = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_gi', s)), sector_name));
-s_gi_val = spendIgi / sum(fI_all);   % general government's gross share of total GFCF
+s_gi_val = spendIgi / I_tot;   % general government's gross share of total GFCF
 
-% ===== LEONTIEF CLOSURE DIAGNOSTIC (2026-08-04) -- ⚠ THIS CURRENTLY FAILS. =====
-% Every coefficient this file emits is B*f/sum(f) for some final-demand slice f, with
-% B = V_hat*(Table7/100). That construction is only meaningful if the bridge CLOSES: applied to
-% TOTAL final demand it must return total GVA, and (I-A)^{-1}*f must return the gross-output vector.
-% Nothing checked either, and both fail:
-%     sum(B*f_totalFD) / GVA(V1)          = 1.020185   (+2.02% VA over-attribution)
-%     sum(L*f_totalFD) / sum(x)           = 0.988662
-%     sum|L*f - x| / sum(x)               = 0.0929     (9.29% of gross output, PRODUCT BY PRODUCT)
-% The aggregate miss is 2%; the PRODUCT-LEVEL miss is not. Worst rows measured 2026-08-04:
-% IOIG 1701 -57.9%, IOIG 5701 -37.6%, IOIG 9402 -37.5%, IOIG 6601 -33.4%, IOIG 2401 -31.7%,
-% IOIG 3001 +28.9%, IOIG 3002 +23.9%, IOIG 3901 +24.6%.
-% READ: Table 7's Leontief inverse and Table 2's flows are NOT on a mutually consistent basis as
-% they are combined here (candidate causes, none yet verified: industry-vs-product axis, direct-vs-
-% indirect allocation of imports, or a valuation difference). This is the origin of the closure gap
-% that au_pac.mod's s_m/s_n scalars absorb -- s_m = 0.9715 is charging a BRIDGE defect to the
-% CONTENTS. It also means every m_*/n_* coefficient carries a product-level uncertainty far larger
-% than any of the content corrections made on top of them.
-% ⚠ SPECIFICALLY: the dwelling carve above sits on IOIG 3001, one of the worst-affected rows.
-% NOT an assert: making it fatal would stop the builder and the coefficients are still the best
-% available. It is COMPUTED, PRINTED and WRITTEN INTO THE CSV so the defect cannot go quiet again.
-fFD_all = fd_vector(t2, COL_C) + fd_vector_multi(t2, COL_I) + fd_vector(t2, COL_G) ...
-        + fd_vector(t2, COL_INV) + fd_vector(t2, COL_X);
-iv_all  = B * fFD_all;
-x_hat   = L * fFD_all;
+% ===== BUSINESS-GFCF CARVE (2026-08-04, Phase 1: the LEG-CARVE defect) =====
+% ⚠ m_ib / n_ib above are the content of ALL GFCF. au_pac.mod applies them to w_ib AND to w_gi
+% (derive_stage_jk_pins.m: `w_gi*RAW.m_ib`) while separately routing w_ih at m_ih_io -- so the
+% residential-building and general-government dollars are valued TWICE, once inside m_ib's
+% average and once at their own content. That is not a small effect: it is the LARGER half of the
+% closure gap that s_m = 0.9715 was absorbing (the Leontief basis error was only ~0.55pp of ~10pp;
+% see SPEC.md sec 4x).
+%
+% ibx = total GFCF MINUS residential building (IOIG 3001) MINUS the general-government column.
+% {ibx, ih, gi} then PARTITION gross fixed capital formation exactly, which is what turns the
+% closure from a target into an identity. Asserted immediately below.
+D_Ibx = D_I - D_Iih - D_GI;   M_Ibx = M_I - M_Iih - M_GI;
+% the general-government column has its own residential-building row; it belongs to gi, not to
+% ih, and must not be subtracted twice
+D_Ibx(resid_pos+1) = D_Ibx(resid_pos+1) + D_GI(resid_pos+1);
+M_Ibx(resid_pos+1) = M_Ibx(resid_pos+1) + M_GI(resid_pos+1);
+D_Iih_only = D_Iih; D_Iih_only(resid_pos+1) = D_Iih(resid_pos+1) - D_GI(resid_pos+1);
+M_Iih_only = M_Iih; M_Iih_only(resid_pos+1) = M_Iih(resid_pos+1) - M_GI(resid_pos+1);
+spendIbx = sum(D_Ibx) + sum(M_Ibx);
+assert(abs(spendIbx + (sum(D_Iih_only)+sum(M_Iih_only)) + spendIgi - I_tot) < 1e-6, ...
+    'build_io_bridge: {ibx, ih, gi} do not partition total GFCF');
+% A negative row is not automatically a bug: GFCF is acquisitions LESS DISPOSALS, and IOIG 2301
+% (motor vehicles and other transport equipment) is genuinely negative in the domestic column
+% (-2122.3 AUD m in 2021-22 -- business disposals exceed acquisitions of domestically-produced
+% vehicles, most of the fleet being imported). m_ib already carried that row. So the test is that
+% the carve does not CREATE a negative, not that none exists.
+assert(all(D_Ibx >= -1e-9 | D_I < 0) && all(M_Ibx >= -1e-9 | M_I < 0), ...
+    'build_io_bridge: the business-GFCF carve created a negative row that total GFCF does not have');
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_ibx', sector_name{si})) = con(D_Ibx, M_Ibx, sector_pos{si});
+end
+content.leak_ibx = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_ibx', s)), sector_name));
+s_ibx_val = spendIbx / I_tot;
+s_ihp_val = (sum(D_Iih_only) + sum(M_Iih_only)) / I_tot;   % the PARTITION leg's share
+assert(abs(s_ibx_val + s_ihp_val + s_gi_val - 1) < 1e-9, ...
+    'build_io_bridge: the three GFCF partition shares do not sum to 1');
+
+% ===== CLOSURE ASSERTS (2026-08-04 Phase 1) -- these used to be a PRINT of a FAILING check. ====
+% Every coefficient this file emits is B*f_dom / total_spend for some final-demand slice. That is
+% only meaningful if the bridge CLOSES: applied to total final demand it must return total GVA,
+% and L*f must return the gross-output vector -- PRODUCT BY PRODUCT, not just in aggregate.
+%
+% On the pre-2026-08-04 basis all three failed (1.020185 / 0.988662 / 0.0929, the last being a
+% 9.29% product-level miss) and were deliberately left as a non-fatal print, because the
+% coefficients were still the best available and an assert would have stopped the builder.
+% The basis is now correct, so they are ASSERTS. The doctrine this follows is the project's own:
+% a superseded construction is either deleted or made self-checking.
+fFD_dom = D_C + D_I + D_G + D_INV + D_X;
+iv_all  = B * fFD_dom;
+x_hat   = L * fFD_dom;
 leontief_va_ratio    = sum(iv_all) / total_va;
 leontief_x_ratio     = sum(x_hat)  / sum(x);
 leontief_resid_share = sum(abs(x_hat(:) - x(:))) / sum(x);
-fprintf(['\n*** LEONTIEF CLOSURE DIAGNOSTIC ***\n' ...
-         '    sum(B*f_totalFD)/GVA   = %.6f   [1.000000 required]\n' ...
-         '    sum(L*f_totalFD)/sum(x)= %.6f   [1.000000 required]\n' ...
-         '    sum|L*f - x|/sum(x)    = %.6f   [0 required]\n' ...
-         '    See the note at this block in build_io_bridge.m before trusting any coefficient.\n\n'], ...
-        leontief_va_ratio, leontief_x_ratio, leontief_resid_share);
+assert(abs(leontief_va_ratio - 1) < 1e-6, sprintf( ...
+    'build_io_bridge: sum(B*f)/GVA = %.9f, must be 1 -- the bridge over/under-attributes VA', leontief_va_ratio));
+assert(abs(leontief_x_ratio - 1) < 1e-6, sprintf( ...
+    'build_io_bridge: sum(L*f)/sum(x) = %.9f, must be 1', leontief_x_ratio));
+assert(leontief_resid_share < 1e-6, sprintf( ...
+    'build_io_bridge: PRODUCT-LEVEL residual sum|L*f-x|/sum(x) = %.9f, must be 0', leontief_resid_share));
+
+% ===== THE PARTITION ASSERT -- the one that would have caught the ib double-count =====
+% With a closing bridge and legs that PARTITION final demand, the spend-share-weighted sum of
+% the sector contents equals that sector's share of GVA EXACTLY. This is an identity, not a
+% calibration: it fails if and only if the legs double-count or miss final demand. The old
+% all-GFCF m_ib applied to both w_ib and w_gi fails it by construction, which is exactly the
+% defect it exists to catch.
+part_D = {D_C, D_Ibx, D_Iih_only, D_G, D_GI, D_X, D_INV};
+part_M = {M_C, M_Ibx, M_Iih_only, M_G, M_GI, M_X, M_INV};
+part_nm = {'c','ibx','ih','gc','gi','x','inv'};
+sum_part_spend = 0;
+for k = 1:numel(part_D), sum_part_spend = sum_part_spend + sum(part_D{k}) + sum(part_M{k}); end
+total_fd_chk = C_tot + G_tot + I_tot + INV_tot + X_tot;
+assert(abs(sum_part_spend - total_fd_chk) < 1e-5*total_fd_chk, ...
+    'build_io_bridge: the seven partition legs do not sum to total final demand');
+for si = 1:numel(sector_pos)
+    acc = 0;
+    for k = 1:numel(part_D)
+        sk = sum(part_D{k}) + sum(part_M{k});
+        acc = acc + (sk/total_fd_chk) * con(part_D{k}, part_M{k}, sector_pos{si});
+    end
+    tgt = sum(v(sector_pos{si}+1)) / total_fd_chk;
+    % 1e-8, not 1e-9: the identity is exact in exact arithmetic, but L is formed by explicit
+    % matrix inversion and the residual lands at ~1e-9. That is still ~400x tighter than Table
+    % 5's own internal row-balance consistency (3.9e-6), so it bites on any real carve error --
+    % the all-GFCF m_ib applied to both w_ib and w_gi misses by ~4e-3, six orders of magnitude up.
+    assert(abs(acc - tgt) < 1e-8, sprintf(['build_io_bridge: the partition identity fails for ' ...
+        'sector %s -- Sum_k share_k*content_k = %.12f but VA/totalFD = %.12f. The demand legs ' ...
+        'double-count or miss final demand.'], sector_name{si}, acc, tgt));
+end
+fprintf(['\n*** LEONTIEF CLOSURE -- ALL ASSERTS PASSED ***\n' ...
+         '    sum(B*f_totalFD)/GVA   = %.9f   [1.000000000 required]\n' ...
+         '    sum(L*f_totalFD)/sum(x)= %.9f   [1.000000000 required]\n' ...
+         '    sum|L*f - x|/sum(x)    = %.9f   [0 required, PRODUCT BY PRODUCT]\n' ...
+         '    max|L_own - Table7/100| = %.3e   [published inverse, independent falsifier]\n' ...
+         '    partition identity Sum_k share_k*content_k == VA share: PASS for all 5 sectors\n\n'], ...
+        leontief_va_ratio, leontief_x_ratio, leontief_resid_share, L7_MAXDEV);
 
 w_x_res = mining_export_share_gross;
 
@@ -484,11 +623,26 @@ w(sprintf('dw_gi_io,%.6f,nominal_basic_price,DWELLINGS VA content per $ of GENER
 w(sprintf('ag_gi_io,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)', content.ag_gi));
 w(sprintf('leak_gi_io,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of GENERAL-GOVERNMENT GFCF (this is what the phi_iad_ig leg must reproduce)', content.leak_gi));
 w(sprintf('s_gi_val,%.6f,nominal_gross_share,GROSS-VALUE share of general-government GFCF in TOTAL GFCF', s_gi_val));
-% LEONTIEF CLOSURE DIAGNOSTIC rows -- tracked so the defect is visible to every reader of the CSV
-% and to check_prose_staleness / any future audit. See the note at the diagnostic block above.
-w(sprintf('leontief_va_ratio,%.6f,diagnostic,sum(B*f_totalFD)/GVA -- MUST be 1.000000; anything else means the bridge over- or under-attributes VA and the au_pac.mod s_m/s_n closure scalars are absorbing a BRIDGE defect', leontief_va_ratio));
-w(sprintf('leontief_x_ratio,%.6f,diagnostic,sum(L*f_totalFD)/sum(x) -- MUST be 1.000000', leontief_x_ratio));
-w(sprintf('leontief_resid_share,%.6f,diagnostic,sum|L*f-x|/sum(x) -- MUST be 0; the PRODUCT-LEVEL miss, far larger than the aggregate one', leontief_resid_share));
+% BUSINESS-GFCF rows (2026-08-04 Phase 1): total GFCF MINUS residential building MINUS the
+% general-government column. {ibx, ih, gi} partition GFCF exactly -- these are the legs the
+% closure identity needs, and m_ib/n_ib above (ALL GFCF) are NOT, because au_pac.mod applies
+% them to w_ib AND w_gi while routing w_ih separately. See the carve block.
+w(sprintf('m_ibx,%.6f,nominal_basic_price,MARKET-ex-ag VA content per $ of BUSINESS GFCF (total GFCF ex-residential-building ex-general-government; THE PARTITION LEG for w_ib -- m_ib above is the all-GFCF average and double-counts the ih and gi dollars)', content.m_ibx));
+w(sprintf('n_ibx,%.6f,nominal_basic_price,NMK public-services VA content per $ of BUSINESS GFCF (partition leg for w_ib)', content.n_ibx));
+w(sprintf('mn_ibx,%.6f,nominal_basic_price,MINING VA content per $ of BUSINESS GFCF (currently UNROUTED)', content.mn_ibx));
+w(sprintf('dw_ibx,%.6f,nominal_basic_price,DWELLINGS VA content per $ of BUSINESS GFCF (currently UNROUTED)', content.dw_ibx));
+w(sprintf('ag_ibx,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of BUSINESS GFCF (currently UNROUTED)', content.ag_ibx));
+w(sprintf('leak_ibx,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of BUSINESS GFCF (this is what mu_iad_ib must reproduce)', content.leak_ibx));
+w(sprintf('s_ibx_val,%.6f,nominal_gross_share,GROSS-VALUE share of BUSINESS GFCF in TOTAL GFCF. ⚠ s_ibx_val + s_ih_val + s_gi_val = 1.005736 NOT 1: the general-government column has its OWN residential-building row (3478.1 AUD m) which s_ih_val counts and the partition assigns to gi. Use s_ihp_val for the partition leg', s_ibx_val));
+w(sprintf('s_ihp_val,%.6f,nominal_gross_share,GROSS-VALUE share of the ih PARTITION LEG in total GFCF = residential building bought by private + public corporations only (general-government residential building sits in the gi leg). s_ibx_val + s_ihp_val + s_gi_val == 1 exactly. The CONTENT is unaffected -- both slices are multiples of the same single product row so m_ih_io is identical either way; only the weight differs', s_ihp_val));
+% LEONTIEF CLOSURE rows -- these are now ASSERTED in the builder (they used to be a non-fatal
+% print of a FAILING check). Kept in the CSV so every reader of the coefficients can see that
+% the bridge closes, and so a future basis regression is visible in the tracked file, not only
+% in a build log.
+w(sprintf('leontief_va_ratio,%.6f,diagnostic,sum(B*f_totalFD)/GVA -- ASSERTED == 1.000000 at 1e-6. Was 1.020185 on the pre-2026-08-04 basis (Table7 industry-axis inverse applied to Table2 product-axis imports-inclusive final demand). See the BASIS REWRITE note at the head of build_io_bridge.m', leontief_va_ratio));
+w(sprintf('leontief_x_ratio,%.6f,diagnostic,sum(L*f_totalFD)/sum(x) -- ASSERTED == 1.000000 at 1e-6. Was 0.988662', leontief_x_ratio));
+w(sprintf('leontief_resid_share,%.6f,diagnostic,sum|L*f-x|/sum(x) the PRODUCT-LEVEL miss -- ASSERTED == 0 at 1e-6. Was 0.092855 (9.29 per cent of gross output)', leontief_resid_share));
+w(sprintf('leontief_table7_maxdev,%.3e,diagnostic,max|inv(I-A) rebuilt from Table 5 flows - the PUBLISHED Table 7/100| -- an INDEPENDENT falsifier on the reconstruction; asserted < 1e-4', L7_MAXDEV));
 w(sprintf('w_x_res,%.6f,gross_value,resource (mining) share of total exports - composite-export weight', w_x_res));
 w(sprintf('s_xag_val,%.6f,nominal_gross_share,GROSS-VALUE share of AGRICULTURE exports in total exports (the weight the 3-way m_x = s_res*m_xres + s_ag*m_xag + s_oth*m_xoth identity uses)', s_xag_val));
 w(sprintf('s_xoth_val,%.6f,nominal_gross_share,GROSS-VALUE share of NEITHER-mining-nor-agriculture exports in total exports (3-way split residual leg)', s_xoth_val));
@@ -574,38 +728,24 @@ function r = find_label_row(t, label)
     end
 end
 
-function f = fd_vector(t2, col)
+% final-demand column as a 115-vector. Works on any of Tables 2/3/5 -- they share the layout.
+function f = fd_vector(t, col)
     f = zeros(115,1);
     for i = 0:114
-        f(i+1) = numcell(t2{i+2, col});
+        f(i+1) = numcell(t{i+2, col});
     end
 end
 
-function f = fd_vector_multi(t2, cols)
+function f = fd_vector_multi(t, cols)
     f = zeros(115,1);
     for k = 1:numel(cols)
-        f = f + fd_vector(t2, cols(k));
+        f = f + fd_vector(t, cols(k));
     end
 end
 
-function r = nonmin_va_per_dollar(t2, B, cols, non_mining_pos)
-    f = fd_vector_multi(t2, cols);
-    spend = sum(f);
-    iv = B * f;
-    if spend ~= 0
-        r = sum(iv(non_mining_pos+1)) / spend;
-    else
-        r = 0.0;
-    end
-end
-
-function r = grp_va_per_dollar(t2, B, cols, grp_pos)
-    f = fd_vector_multi(t2, cols);
-    spend = sum(f);
-    iv = B * f;
-    if spend ~= 0
-        r = sum(iv(grp_pos+1)) / spend;
-    else
-        r = 0.0;
-    end
-end
+% NOTE (2026-08-04): nonmin_va_per_dollar() and grp_va_per_dollar() were DELETED, not left
+% unused. Both hard-coded the superseded basis -- a Table-2 (product-axis, imports-inclusive)
+% final-demand vector divided by its own sum -- so any future call site would have silently
+% reintroduced the defect the BASIS REWRITE note at the head of this file describes. The
+% replacement is the `con(D, M, grp)` closure defined next to B, which cannot be called without
+% supplying both the domestic and the imported slice.

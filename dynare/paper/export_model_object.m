@@ -33,6 +33,33 @@ out_path = fullfile(repo_root, 'dynare', 'aux', 'model_object.json');
 assert(exist(mod_path, 'file') == 2, 'export_model_object: %s not found -- run from repo root', mod_path);
 assert(exist(driver_path, 'file') == 2, 'export_model_object: %s not found -- compile au_pac.mod first', driver_path);
 
+% ---- ⚠ STALE-BUILD TRIPWIRE (added 2026-08-04, after this fired live) ----
+% This script stamps mod_sha1 = hash of the CURRENT au_pac.mod onto an object rebuilt from
+% +au_pac/driver.m, which is the artefact of whatever compile last ran. If the .mod has been
+% EDITED since that compile, the two disagree and the stamp is a lie -- and it is the worst kind
+% of lie, because model_facts.py's whole freshness contract is "mod_sha1 matches => the object
+% describes this .mod". Freshness detection is then defeated for every downstream consumer.
+%
+% Hit live 2026-08-04: au_pac.mod gained m_gi and n_gi (Phase 1 leg carve), export_model_object
+% was run before recompiling, and it emitted param=689 -- the pre-edit count -- stamped with the
+% post-edit hash. check_weight_closure.py then failed with KeyError: 'm_gi' on a supposedly
+% "fresh=True" object. Only that crash surfaced it.
+%
+% mtime is deliberately used here and ONLY here, and only in the one direction where it is
+% sound. It cannot prove the object is fresh (a same-second edit, a touch, a clock skew).
+% It CAN prove the object is stale: if the source is strictly newer than the file generated
+% from it, the generated file cannot reflect the source. That is a one-way tripwire, not the
+% freshness signal the header (correctly) says this pipeline does not use.
+d_mod = dir(mod_path);
+d_drv = dir(driver_path);
+assert(d_drv.datenum >= d_mod.datenum - 1/86400, sprintf([ ...
+    'export_model_object: au_pac.mod (%s) is NEWER than +au_pac/driver.m (%s).\n' ...
+    'The compiled artefacts predate the current .mod, so exporting now would stamp the\n' ...
+    'CURRENT .mod hash onto a STALE object and silently defeat model_facts freshness.\n' ...
+    'Recompile first:\n' ...
+    '  matlab -sd dynare -batch "addpath(''/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab''); dynare au_pac.mod -DREGIME=0 nograph"'], ...
+    datestr(d_mod.datenum, 'yyyy-mm-dd HH:MM:SS'), datestr(d_drv.datenum, 'yyyy-mm-dd HH:MM:SS')));
+
 % ---- provenance: git hash-object + HEAD, computed via system(), not hand-typed ----
 [gs1, mod_sha1] = system(sprintf('git hash-object %s', mod_path));
 assert(gs1 == 0, 'export_model_object: git hash-object failed');

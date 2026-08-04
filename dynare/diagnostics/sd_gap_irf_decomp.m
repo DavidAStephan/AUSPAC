@@ -88,6 +88,11 @@ theta_E = P('theta_E');
 w_c=P('w_c'); w_ib=P('w_ib'); w_ih=P('w_ih'); w_gc=P('w_gc'); w_gi=P('w_gi'); w_x=P('w_x'); w_m=P('w_m');
 w_qn_m=P('w_qn_m'); w_qn_nm=P('w_qn_nm'); w_qn_nmk=P('w_qn_nmk'); w_qn_dw=P('w_qn_dw'); w_qn_ag=P('w_qn_ag');
 m_c=P('m_c'); m_ib=P('m_ib'); n_ib=P('n_ib'); m_ih=P('m_ih'); n_ih=P('n_ih');
+% PHASE 1 (2026-08-04): the gi leg has its OWN content and no longer borrows m_ib/n_ib.
+% m_ib is now BUSINESS GFCF (ex-residential ex-general-government). Reading m_ib here would
+% reproduce exactly the double-count the .mod change removed -- and the (D) reconstruction
+% assert catches it, which is how this was found.
+m_gi=P('m_gi'); n_gi=P('n_gi');
 m_g=P('m_g'); w_nm_g=P('w_nm_g'); m_x=P('m_x'); n_x=P('n_x'); n_c=P('n_c');
 w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); phi_mcapex_nmk=P('phi_mcapex_nmk'); kappa_mqc=P('kappa_mqc');
 theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk'); phi_cap_rec=P('phi_cap_rec'); phi_sup_rec=P('phi_sup_rec');
@@ -110,7 +115,7 @@ L{end+1} = sprintf('  demand-routed GVA weight  w_qn_nm + w_qn_nmk              
 L{end+1} = sprintf('  UNROUTED  GVA weight      w_qn_m + w_qn_dw + w_qn_ag       = %.6f   (mining %.4f / dwellings %.4f / ag %.4f)', ...
                     w_qn_m+w_qn_dw+w_qn_ag, w_qn_m, w_qn_dw, w_qn_ag);
 L{end+1} = sprintf('  per-component (m_k+n_k):  c=%.4f  ib=%.4f  ih=%.4f  gc=%.4f  gi=%.4f  x=%.4f', ...
-                    m_c+n_c, m_ib+n_ib, m_ih+n_ih, m_g+w_nm_g, m_ib+n_ib, m_x+n_x);
+                    m_c+n_c, m_ib+n_ib, m_ih+n_ih, m_g+w_nm_g, m_gi+n_gi, m_x+n_x);
 L{end+1} = '';
 
 % census accumulators
@@ -238,7 +243,7 @@ for si = 1:numel(SHOCKS)
     G1ib = w_ib*(1-m_ib-n_ib) .* d_ib;
     G1ih = w_ih*(1-m_ih-n_ih) .* d_ih;
     G1gc = w_gc*(1-m_g-w_nm_g).* d_g;
-    G1gi = w_gi*(1-m_ib-n_ib) .* d_ig;
+    G1gi = w_gi*(1-m_gi-n_gi) .* d_ig;
     % STAGE D-1 (2026-08-04): the export leg is now valued at resource-vs-non-resource content,
     % so the UNCOVERED export content is total export demand minus what the split actually routes
     % to market+non-market. Collapses to w_x*(1-m_x-n_x)*d_x when m_xres==m_xnr and n_xres==n_xnr.

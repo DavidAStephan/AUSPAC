@@ -162,7 +162,7 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 % not as evidence of a defect. The honest fix is to select the pin on the whole switch vector
 % rather than on phi_cap_rec alone; not done, and called out rather than quietly tolerated.
 CONTROL_PIN_PHI0 = 1.8641;                      % measured 2026-08-04 at HEAD 5bee283d -- see the hazard note above
-CONTROL_PIN_PHI1 = 0.2440;                      % + phi_iad_ig = 1 (govt-investment import leg, re-adjudicated
+CONTROL_PIN_PHI1 = 0.3643;                      % re-pinned 2026-08-04 (Phase 1 I-O basis + leg carve)                      % + phi_iad_ig = 1 (govt-investment import leg, re-adjudicated
                                                 % 2026-08-04; was 0.2223 at Stages J+K alone).
                                                 % Stage J (mining-capex routing) + Stage K (dwelling
                                                 % investment's own I-O content), measured 2026-08-04.
@@ -293,6 +293,10 @@ assert(abs(sumbeta_A - 1) < 1e-6, sprintf('M3 sum(beta_k) FAILED: %.8f (want 1 w
 % / G5 (sector shock wedges) / G6 (mining-capex netting). Algebra: SD_GAP_SPEC_v2.md M4.
 % ============================================================================================
 m_c=P('m_c'); m_ib=P('m_ib'); n_ib=P('n_ib'); m_ih=P('m_ih'); n_ih=P('n_ih');
+% PHASE 1 (2026-08-04): the gi leg has its OWN content and no longer borrows m_ib/n_ib
+% (m_ib is now BUSINESS GFCF, ex-residential ex-general-government). Must move in lockstep
+% with sd_gap_irf_decomp.m -- the two are separately transcribed and have diverged before.
+m_gi=P('m_gi'); n_gi=P('n_gi');
 m_g=P('m_g'); w_nm_g=P('w_nm_g'); m_x=P('m_x'); n_x=P('n_x'); n_c=P('n_c');
 w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); phi_mcapex_nmk=P('phi_mcapex_nmk'); kappa_mqc=P('kappa_mqc');
 theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk');
@@ -309,7 +313,7 @@ theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk');
 G1ib = w_ib*(1-m_ib-n_ib).* d_ib;
 G1ih = w_ih*(1-m_ih-n_ih).* d_ih;
 G1gc = w_gc*(1-m_g-w_nm_g).* d_g;
-G1gi = w_gi*(1-m_ib-n_ib).* d_ig;
+G1gi = w_gi*(1-m_gi-n_gi).* d_ig;   % PHASE 1: gi has its own content; was m_ib/n_ib
 % STAGE D-1 (2026-08-04): export leg now valued at resource-vs-non-resource content -- the
 % uncovered part is total export demand minus what the split routes to market+non-market.
 % Collapses to w_x*(1-m_x-n_x)*d_x when m_xres==m_xnr and n_xres==n_xnr.
@@ -403,7 +407,7 @@ end
 % convention these identities are written for, imports rise exactly with iad, so import penetration
 % and hence G2b are identically zero. The Stage F channel is by construction invisible to a pure
 % demand impulse -- that is the property that lets it land without disturbing the closed shocks.
-sumG1_static = w_c*(1-m_c-n_c) + w_ib*(1-m_ib-n_ib) + w_ih*(1-m_ih-n_ih) + w_gc*(1-m_g-w_nm_g) + w_gi*(1-m_ib-n_ib) + w_x*(1-m_x-n_x);
+sumG1_static = w_c*(1-m_c-n_c) + w_ib*(1-m_ib-n_ib) + w_ih*(1-m_ih-n_ih) + w_gc*(1-m_g-w_nm_g) + w_gi*(1-m_gi-n_gi) + w_x*(1-m_x-n_x);
 g1plusg2_static = sumG1_static - w_m;
 impact_uncovered_static = w_qn_m + w_qn_dw + w_qn_ag;
 gap_vs_g6 = impact_uncovered_static - g1plusg2_static;

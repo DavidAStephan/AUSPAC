@@ -1,91 +1,100 @@
 coefficient,value,basis,description
-w_nm_c,0.816817,nominal_basic_price,non-mining-market VA content per $ of consumption
-w_nm_ib,0.692919,nominal_basic_price,non-mining-market VA content per $ of business investment (GFCF)
-w_nm_ih,0.692919,nominal_basic_price,non-mining-market VA content per $ of housing investment (=GFCF content)
-w_nm_g,0.581727,nominal_basic_price,NON-MARKET (public-services excl dwellings) VA content per $ of govt spend - routes G to non-market POTENTIAL (theta_g_nmk); re-derived 2026-06-14 Fix A (was 0.886118=non-MINING content = over-attribution bug)
-w_nm_xnr,0.679932,nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports
-w_nm_m,0.171851,nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)
-m_c,0.535742,nominal_basic_price,F2: MARKET-EX-AG VA content per $ of consumption (non-market + agriculture carved out; Phase 2 2026-06-15)
-m_ib,0.670678,nominal_basic_price,F2: market-ex-ag VA content per $ of business investment
-m_ih,0.670678,nominal_basic_price,F2: market-ex-ag VA content per $ of housing investment
-m_g,0.299821,nominal_basic_price,F2: market-ex-ag VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))
-m_x,0.343808,nominal_basic_price,F2: market-ex-ag VA content per $ of TOTAL exports
-m_xnr,0.533312,nominal_basic_price,F2: market-ex-ag VA content per $ of NON-RESOURCE exports
-n_c,0.081823,nominal_basic_price,NMK: non-market (public-services excl dwellings) VA content per $ of consumption (private health/edu chuc; demand-determined non-market 2026-06-24)
-n_ib,0.013219,nominal_basic_price,NMK: non-market VA content per $ of business investment
-n_ih,0.013219,nominal_basic_price,NMK: non-market VA content per $ of housing investment (=GFCF content)
-n_g,0.581727,nominal_basic_price,NMK: non-market VA content per $ of govt spend (= w_nm_g; govt-consumption own-production demand leg n_gc)
-n_x,0.029501,nominal_basic_price,NMK: non-market VA content per $ of TOTAL exports (intl-education export leg)
-n_xnr,0.054856,nominal_basic_price,NMK: non-market VA content per $ of NON-RESOURCE exports
+w_nm_c,0.760663,nominal_basic_price,non-mining-market VA content per $ of consumption
+w_nm_ib,0.681962,nominal_basic_price,non-mining-market VA content per $ of business investment (GFCF)
+w_nm_ih,0.681962,nominal_basic_price,non-mining-market VA content per $ of housing investment (=GFCF content)
+w_nm_g,0.577098,nominal_basic_price,NON-MARKET (public-services excl dwellings) VA content per $ of govt spend - routes G to non-market POTENTIAL (theta_g_nmk); re-derived 2026-06-14 Fix A (was 0.886118=non-MINING content = over-attribution bug)
+w_nm_xnr,0.760821,nominal_basic_price,non-mining-market VA content per $ of NON-RESOURCE exports
+w_nm_m,0.229063,nominal_basic_price,import+tax leakage per $ of consumption (m_nm subtraction weight)
+m_c,0.485951,nominal_basic_price,F2: MARKET-EX-AG VA content per $ of consumption (non-market + agriculture carved out; Phase 2 2026-06-15)
+m_ib,0.655210,nominal_basic_price,F2: market-ex-ag VA content per $ of business investment
+m_ih,0.655210,nominal_basic_price,F2: market-ex-ag VA content per $ of housing investment
+m_g,0.309634,nominal_basic_price,F2: market-ex-ag VA content per $ of government spend (I-O B-matrix; != routing (1-w_nm_g))
+m_x,0.389206,nominal_basic_price,F2: market-ex-ag VA content per $ of TOTAL exports
+m_xnr,0.616933,nominal_basic_price,F2: market-ex-ag VA content per $ of NON-RESOURCE exports
+n_c,0.079612,nominal_basic_price,NMK: non-market (public-services excl dwellings) VA content per $ of consumption (private health/edu chuc; demand-determined non-market 2026-06-24)
+n_ib,0.016115,nominal_basic_price,NMK: non-market VA content per $ of business investment
+n_ih,0.016115,nominal_basic_price,NMK: non-market VA content per $ of housing investment (=GFCF content)
+n_g,0.577098,nominal_basic_price,NMK: non-market VA content per $ of govt spend (= w_nm_g; govt-consumption own-production demand leg n_gc)
+n_x,0.029009,nominal_basic_price,NMK: non-market VA content per $ of TOTAL exports (intl-education export leg)
+n_xnr,0.054187,nominal_basic_price,NMK: non-market VA content per $ of NON-RESOURCE exports
 pubserv_share,0.188458,nominal_va_share,public-services (excl dwellings) VA share of GVA = the n_i closure target (model w_qn_nmk chain-volume 0.1849)
-s_xres_val,0.513029,nominal_gross_share,GROSS-VALUE share of resource exports in total exports (the weight the m_x = s*m_xres + (1-s)*m_xnr split identity uses; NOT w_x_res)
+s_xres_val,0.515788,nominal_gross_share,GROSS-VALUE share of resource exports in total exports (the weight the m_x = s*m_xres + (1-s)*m_xnr split identity uses; NOT w_x_res)
 s_crent_val,0.217552,nominal_gross_share,GROSS-VALUE share of RENT (actual+imputed, ownership of dwellings) in household consumption -- the weight the m_c = s*m_crent + (1-s)*m_cnr split identity uses. NOT dw_c, which is dwellings VA CONTENT per $ of consumption
-mn_c,0.011332,nominal_basic_price,MINING VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
-dw_c,0.176595,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED)
-ag_c,0.022657,nominal_basic_price,AGRICULTURE VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED)
-leak_c,0.171851,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of c (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_ib,0.018421,nominal_basic_price,MINING VA content per $ of ib (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+mn_c,0.010275,nominal_basic_price,MINING VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+dw_c,0.176550,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED)
+ag_c,0.018549,nominal_basic_price,AGRICULTURE VA content per $ of c (identity-closure row 2026-08-04; currently UNROUTED)
+leak_c,0.229063,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of c (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_ib,0.023396,nominal_basic_price,MINING VA content per $ of ib (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
 dw_ib,0.000000,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of ib (identity-closure row 2026-08-04; currently UNROUTED)
-ag_ib,0.009023,nominal_basic_price,AGRICULTURE VA content per $ of ib (identity-closure row 2026-08-04; currently UNROUTED)
-leak_ib,0.288660,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of ib (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_g,0.005915,nominal_basic_price,MINING VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
-dw_g,0.000511,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED)
-ag_g,0.004058,nominal_basic_price,AGRICULTURE VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED)
-leak_g,0.107967,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of g (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_x,0.411358,nominal_basic_price,MINING VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
-dw_x,0.009160,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED)
-ag_x,0.036155,nominal_basic_price,AGRICULTURE VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED)
-leak_x,0.170018,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of x (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_xnr,0.054957,nominal_basic_price,MINING VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
-dw_xnr,0.018810,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED)
-ag_xnr,0.072954,nominal_basic_price,AGRICULTURE VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED)
-m_xnr,0.533312,nominal_basic_price,MARKET-ex-ag VA content per $ of xnr exports (identity-closure row 2026-08-04)
-n_xnr,0.054856,nominal_basic_price,NMK public-services VA content per $ of xnr exports (identity-closure row 2026-08-04)
-leak_xnr,0.265111,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xnr (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_xres,0.749656,nominal_basic_price,MINING VA content per $ of xres (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+ag_ib,0.010637,nominal_basic_price,AGRICULTURE VA content per $ of ib (identity-closure row 2026-08-04; currently UNROUTED)
+leak_ib,0.294642,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of ib (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_g,0.006170,nominal_basic_price,MINING VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+dw_g,0.000516,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED)
+ag_g,0.003957,nominal_basic_price,AGRICULTURE VA content per $ of g (identity-closure row 2026-08-04; currently UNROUTED)
+leak_g,0.102624,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of g (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_x,0.406014,nominal_basic_price,MINING VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+dw_x,0.009246,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED)
+ag_x,0.034819,nominal_basic_price,AGRICULTURE VA content per $ of x (identity-closure row 2026-08-04; currently UNROUTED)
+leak_x,0.131705,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of x (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_xnr,0.055508,nominal_basic_price,MINING VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+dw_xnr,0.019095,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED)
+ag_xnr,0.070605,nominal_basic_price,AGRICULTURE VA content per $ of xnr (identity-closure row 2026-08-04; currently UNROUTED)
+m_xnr,0.616933,nominal_basic_price,MARKET-ex-ag VA content per $ of xnr exports (identity-closure row 2026-08-04)
+n_xnr,0.054187,nominal_basic_price,NMK public-services VA content per $ of xnr exports (identity-closure row 2026-08-04)
+leak_xnr,0.183671,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xnr (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_xres,0.735062,nominal_basic_price,MINING VA content per $ of xres (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
 dw_xres,0.000000,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xres (identity-closure row 2026-08-04; currently UNROUTED)
-ag_xres,0.001225,nominal_basic_price,AGRICULTURE VA content per $ of xres (identity-closure row 2026-08-04; currently UNROUTED)
-m_xres,0.163931,nominal_basic_price,MARKET-ex-ag VA content per $ of xres exports (identity-closure row 2026-08-04)
-n_xres,0.005433,nominal_basic_price,NMK public-services VA content per $ of xres exports (identity-closure row 2026-08-04)
-leak_xres,0.079755,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xres (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_xag,0.009452,nominal_basic_price,MINING VA content per $ of xag (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+ag_xres,0.001224,nominal_basic_price,AGRICULTURE VA content per $ of xres (identity-closure row 2026-08-04; currently UNROUTED)
+m_xres,0.175420,nominal_basic_price,MARKET-ex-ag VA content per $ of xres exports (identity-closure row 2026-08-04)
+n_xres,0.005373,nominal_basic_price,NMK public-services VA content per $ of xres exports (identity-closure row 2026-08-04)
+leak_xres,0.082921,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xres (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_xag,0.009578,nominal_basic_price,MINING VA content per $ of xag (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
 dw_xag,0.000000,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xag (identity-closure row 2026-08-04; currently UNROUTED)
-ag_xag,0.504758,nominal_basic_price,AGRICULTURE VA content per $ of xag (identity-closure row 2026-08-04; currently UNROUTED)
-m_xag,0.310512,nominal_basic_price,MARKET-ex-ag VA content per $ of xag exports (identity-closure row 2026-08-04)
-n_xag,0.005620,nominal_basic_price,NMK public-services VA content per $ of xag exports (identity-closure row 2026-08-04)
-leak_xag,0.169657,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xag (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_xoth,0.058975,nominal_basic_price,MINING VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
-dw_xoth,0.020471,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED)
-ag_xoth,0.034834,nominal_basic_price,AGRICULTURE VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED)
-m_xoth,0.552980,nominal_basic_price,MARKET-ex-ag VA content per $ of xoth exports (identity-closure row 2026-08-04)
-n_xoth,0.059203,nominal_basic_price,NMK public-services VA content per $ of xoth exports (identity-closure row 2026-08-04)
-leak_xoth,0.273537,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xoth (residual of the five-sector partition; the import part is what the iad block must reproduce)
-mn_cnr,0.013687,nominal_basic_price,MINING VA content per $ of cnr (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+ag_xag,0.489347,nominal_basic_price,AGRICULTURE VA content per $ of xag (identity-closure row 2026-08-04; currently UNROUTED)
+m_xag,0.331267,nominal_basic_price,MARKET-ex-ag VA content per $ of xag exports (identity-closure row 2026-08-04)
+n_xag,0.005551,nominal_basic_price,NMK public-services VA content per $ of xag exports (identity-closure row 2026-08-04)
+leak_xag,0.164257,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xag (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_xoth,0.059702,nominal_basic_price,MINING VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
+dw_xoth,0.020838,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED)
+ag_xoth,0.032375,nominal_basic_price,AGRICULTURE VA content per $ of xoth (identity-closure row 2026-08-04; currently UNROUTED)
+m_xoth,0.643014,nominal_basic_price,MARKET-ex-ag VA content per $ of xoth exports (identity-closure row 2026-08-04)
+n_xoth,0.058627,nominal_basic_price,NMK public-services VA content per $ of xoth exports (identity-closure row 2026-08-04)
+leak_xoth,0.185443,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of xoth (residual of the five-sector partition; the import part is what the iad block must reproduce)
+mn_cnr,0.012329,nominal_basic_price,MINING VA content per $ of cnr (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)
 dw_cnr,0.000000,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of cnr (identity-closure row 2026-08-04; currently UNROUTED)
-ag_cnr,0.028794,nominal_basic_price,AGRICULTURE VA content per $ of cnr (identity-closure row 2026-08-04; currently UNROUTED)
-m_cnr,0.644084,nominal_basic_price,MARKET-ex-ag VA content per $ of cnr exports (identity-closure row 2026-08-04)
-n_cnr,0.104142,nominal_basic_price,NMK public-services VA content per $ of cnr exports (identity-closure row 2026-08-04)
-leak_cnr,0.209293,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of cnr (residual of the five-sector partition; the import part is what the iad block must reproduce)
-m_ih_io,0.758228,nominal_basic_price,MARKET-ex-ag VA content per $ of DWELLING investment (IOIG 3001 residential building as GFCF; the model instead sets m_ih := m_ib)
-n_ih_io,0.014029,nominal_basic_price,NMK public-services VA content per $ of DWELLING investment (IOIG 3001)
-mn_ih_io,0.019986,nominal_basic_price,MINING VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED in au_pac.mod)
+ag_cnr,0.023546,nominal_basic_price,AGRICULTURE VA content per $ of cnr (identity-closure row 2026-08-04; currently UNROUTED)
+m_cnr,0.581242,nominal_basic_price,MARKET-ex-ag VA content per $ of cnr exports (identity-closure row 2026-08-04)
+n_cnr,0.101323,nominal_basic_price,NMK public-services VA content per $ of cnr exports (identity-closure row 2026-08-04)
+leak_cnr,0.281561,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of cnr (residual of the five-sector partition; the import part is what the iad block must reproduce)
+m_ih_io,0.763880,nominal_basic_price,MARKET-ex-ag VA content per $ of DWELLING investment (IOIG 3001 residential building as GFCF; the model instead sets m_ih := m_ib)
+n_ih_io,0.013869,nominal_basic_price,NMK public-services VA content per $ of DWELLING investment (IOIG 3001)
+mn_ih_io,0.019960,nominal_basic_price,MINING VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED in au_pac.mod)
 dw_ih_io,0.000000,nominal_basic_price,DWELLINGS VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED)
-ag_ih_io,0.008672,nominal_basic_price,AGRICULTURE VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED)
-leak_ih_io,0.199085,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of DWELLING investment (IOIG 3001; this is what mu_iad_ih must reproduce)
-s_ih_val,0.203435,nominal_gross_share,GROSS-VALUE share of residential building construction in TOTAL GFCF (all three institutional columns)
-m_gi_io,0.667595,nominal_basic_price,MARKET-ex-ag VA content per $ of GENERAL-GOVERNMENT GFCF (the model instead routes gi at m_ib)
-n_gi_io,0.011392,nominal_basic_price,NMK public-services VA content per $ of GENERAL-GOVERNMENT GFCF
-mn_gi_io,0.014381,nominal_basic_price,MINING VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)
+ag_ih_io,0.008659,nominal_basic_price,AGRICULTURE VA content per $ of DWELLING investment (IOIG 3001; currently UNROUTED)
+leak_ih_io,0.193633,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of DWELLING investment (IOIG 3001; this is what mu_iad_ih must reproduce)
+s_ih_val,0.158386,nominal_gross_share,GROSS-VALUE share of residential building construction in TOTAL GFCF (all three institutional columns)
+m_gi_io,0.683861,nominal_basic_price,MARKET-ex-ag VA content per $ of GENERAL-GOVERNMENT GFCF (the model instead routes gi at m_ib)
+n_gi_io,0.015088,nominal_basic_price,NMK public-services VA content per $ of GENERAL-GOVERNMENT GFCF
+mn_gi_io,0.020905,nominal_basic_price,MINING VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)
 dw_gi_io,0.000000,nominal_basic_price,DWELLINGS VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)
-ag_gi_io,0.004304,nominal_basic_price,AGRICULTURE VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)
-leak_gi_io,0.302329,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of GENERAL-GOVERNMENT GFCF (this is what the phi_iad_ig leg must reproduce)
+ag_gi_io,0.006977,nominal_basic_price,AGRICULTURE VA content per $ of GENERAL-GOVERNMENT GFCF (currently UNROUTED)
+leak_gi_io,0.273170,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of GENERAL-GOVERNMENT GFCF (this is what the phi_iad_ig leg must reproduce)
 s_gi_val,0.178196,nominal_gross_share,GROSS-VALUE share of general-government GFCF in TOTAL GFCF
-leontief_va_ratio,1.020185,diagnostic,sum(B*f_totalFD)/GVA -- MUST be 1.000000; anything else means the bridge over- or under-attributes VA and the au_pac.mod s_m/s_n closure scalars are absorbing a BRIDGE defect
-leontief_x_ratio,0.988662,diagnostic,sum(L*f_totalFD)/sum(x) -- MUST be 1.000000
-leontief_resid_share,0.092855,diagnostic,sum|L*f-x|/sum(x) -- MUST be 0; the PRODUCT-LEVEL miss, far larger than the aggregate one
-w_x_res,0.513029,gross_value,resource (mining) share of total exports - composite-export weight
-s_xag_val,0.039502,nominal_gross_share,GROSS-VALUE share of AGRICULTURE exports in total exports (the weight the 3-way m_x = s_res*m_xres + s_ag*m_xag + s_oth*m_xoth identity uses)
-s_xoth_val,0.447468,nominal_gross_share,GROSS-VALUE share of NEITHER-mining-nor-agriculture exports in total exports (3-way split residual leg)
+m_ibx,0.622790,nominal_basic_price,MARKET-ex-ag VA content per $ of BUSINESS GFCF (total GFCF ex-residential-building ex-general-government; THE PARTITION LEG for w_ib -- m_ib above is the all-GFCF average and double-counts the ih and gi dollars)
+n_ibx,0.016901,nominal_basic_price,NMK public-services VA content per $ of BUSINESS GFCF (partition leg for w_ib)
+mn_ibx,0.024843,nominal_basic_price,MINING VA content per $ of BUSINESS GFCF (currently UNROUTED)
+dw_ibx,0.000000,nominal_basic_price,DWELLINGS VA content per $ of BUSINESS GFCF (currently UNROUTED)
+ag_ibx,0.012063,nominal_basic_price,AGRICULTURE VA content per $ of BUSINESS GFCF (currently UNROUTED)
+leak_ibx,0.323403,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of BUSINESS GFCF (this is what mu_iad_ib must reproduce)
+s_ibx_val,0.669154,nominal_gross_share,GROSS-VALUE share of BUSINESS GFCF in TOTAL GFCF. ⚠ s_ibx_val + s_ih_val + s_gi_val = 1.005736 NOT 1: the general-government column has its OWN residential-building row (3478.1 AUD m) which s_ih_val counts and the partition assigns to gi. Use s_ihp_val for the partition leg
+s_ihp_val,0.152649,nominal_gross_share,GROSS-VALUE share of the ih PARTITION LEG in total GFCF = residential building bought by private + public corporations only (general-government residential building sits in the gi leg). s_ibx_val + s_ihp_val + s_gi_val == 1 exactly. The CONTENT is unaffected -- both slices are multiples of the same single product row so m_ih_io is identical either way; only the weight differs
+leontief_va_ratio,1.000000,diagnostic,sum(B*f_totalFD)/GVA -- ASSERTED == 1.000000 at 1e-6. Was 1.020185 on the pre-2026-08-04 basis (Table7 industry-axis inverse applied to Table2 product-axis imports-inclusive final demand). See the BASIS REWRITE note at the head of build_io_bridge.m
+leontief_x_ratio,1.000000,diagnostic,sum(L*f_totalFD)/sum(x) -- ASSERTED == 1.000000 at 1e-6. Was 0.988662
+leontief_resid_share,0.000000,diagnostic,sum|L*f-x|/sum(x) the PRODUCT-LEVEL miss -- ASSERTED == 0 at 1e-6. Was 0.092855 (9.29 per cent of gross output)
+leontief_table7_maxdev,1.189e-06,diagnostic,max|inv(I-A) rebuilt from Table 5 flows - the PUBLISHED Table 7/100| -- an INDEPENDENT falsifier on the reconstruction; asserted < 1e-4
+w_x_res,0.515788,gross_value,resource (mining) share of total exports - composite-export weight
+s_xag_val,0.040509,nominal_gross_share,GROSS-VALUE share of AGRICULTURE exports in total exports (the weight the 3-way m_x = s_res*m_xres + s_ag*m_xag + s_oth*m_xoth identity uses)
+s_xoth_val,0.443703,nominal_gross_share,GROSS-VALUE share of NEITHER-mining-nor-agriculture exports in total exports (3-way split residual leg)
 w_qn_m,0.116556,nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)
 w_qn_nm,0.602179,nominal_va_share,non-mining-market VA share of GVA (residual)
 w_qn_nmk,0.281265,nominal_va_share,non-market VA share of GVA
@@ -94,4 +103,4 @@ w_qn_nm_exag,0.580455,nominal_va_share,non-mining-market EX-AGRICULTURE VA share
 w_pq_m,0.116556,nominal_va_share,mining weight in composite VA deflator piQ
 w_pq_nm,0.602179,nominal_va_share,non-mining-market weight in composite VA deflator piQ
 w_pq_nmk,0.281265,nominal_va_share,non-market weight in composite VA deflator piQ
-eta_xm,1.129398,va_to_export,resource-export VA-to-export elasticity (mining exports / mining VA)
+eta_xm,1.135470,va_to_export,resource-export VA-to-export elasticity (mining exports / mining VA)

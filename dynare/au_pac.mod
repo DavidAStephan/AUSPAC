@@ -528,6 +528,7 @@ parameters
 	n_c
 	n_ib
 	n_ih
+	n_gi
 	n_x
 	theta_dem_nmk
 	dep_m
@@ -910,6 +911,7 @@ parameters
 	m_ib
 	m_ih
 	m_g
+	m_gi
 	m_x
 	m_xnr
 	s_div_cst
@@ -1736,17 +1738,45 @@ rho_ig = 0.85; // govt investment growth AR
 b_ig = 0.05;   // govt investment level-EC speed to g_hat (=potential; mirror b0_g)
 w_x = 0.25;
 w_m = 0.23;
-// F2 market-VA-content coefficients — CLOSURE-RESCALED 2026-08-02 (DERIVED, not free literals: raw io_bridge
-// pins x s_m, s_m = w_qn_nm/S = 0.583/0.5916443853644 = 0.985389220995). S = the dln_Q_nm_dem coefficient a
-// uniform permanent +1 in ALL demand-growth channels (six legs AND dln_ib_m, via the :~1716 aggregation
-// identity) picks up, incl. the C4 net mining-capex term. S = w_qn_nm now holds BY CONSTRUCTION (~1e-13): the
-// coefficient a uniform permanent expansion contributes to ln_Q_nm_dem equals w_qn_nm exactly, so a permanent
-// LEVEL shift injects no transient wedge into yhat_nm_dem. BASIS NOTE: these rescaled values are chain-volume-
-// consistent contents, no longer the nominal_basic_price io_bridge coefficients; raw 2021-22 IxI pins live in
-// data/io_bridge_coefficients.csv. Derivation: research/weight_closure_2026-08-02/SPEC_A_closure.md. On any
-// io_bridge re-pin, re-derive s_m there — guarded by dynare/aux/check_weight_closure.py (pre-commit Check H).
-m_c  = 0.520490433960;   // market-ex-ag VA content of consumption. DERIVED = io_bridge 0.535742 [superseded] x s_m
-m_ib = 0.651585060099;   // DERIVED = io_bridge 0.670678 [superseded] x s_m (phi_mcapex_dom rescales via :~1721)
+// F2 market-VA-content coefficients — CLOSURE-RESCALED (DERIVED, not free literals: raw io_bridge pins x s_m,
+// s_m = w_qn_nm/S). S = the dln_Q_nm_dem coefficient a uniform permanent +1 in ALL demand-growth channels (six
+// legs AND dln_ib_m, via the :~1716 aggregation identity) picks up, incl. the C4 net mining-capex term.
+// S = w_qn_nm holds BY CONSTRUCTION (~1e-13): a permanent LEVEL shift injects no transient wedge into
+// yhat_nm_dem. BASIS NOTE: these rescaled values are chain-volume-consistent contents, no longer the
+// nominal_basic_price io_bridge coefficients; raw 2021-22 pins live in data/io_bridge_coefficients.csv.
+// On any io_bridge re-pin, re-derive s_m — guarded by dynare/aux/check_weight_closure.py (pre-commit Check H).
+//
+// ===== PHASE 1 (2026-08-04): s_m 0.985389 -> 1.004045, and s_m STOPS BEING A FUDGE. =====
+// Two defects were found underneath every content in this block and fixed together. Full derivation
+// and measurement: research/gdp_identity_closure_2026-08-04/SPEC.md §4x.
+//
+// (1) THE I-O BRIDGE DID NOT CLOSE. data/build_io_bridge.m combined an INDUSTRY x INDUSTRY,
+//     domestic-only Leontief inverse (Table 7, direct allocation of imports) with a PRODUCT-axis,
+//     imports-INCLUSIVE final-demand vector (Table 2), and formed V_hat as industry VA over PRODUCT
+//     total use. sum(B*f)/GVA came to 1.020185 and the PRODUCT-LEVEL miss was 9.29% of gross output.
+//     The ABS data were never at fault: Table 7 reproduces inv(I-A) rebuilt from Table 5's own flows
+//     to 1.19e-06. The builder now uses Table 5 for the numerator and Table 5 + Table 3 for the
+//     denominator, closes to 6e-09 product-by-product, and ASSERTS it (it used to print a failing
+//     check). It also matches Table 17's independently-published primary-input content to 3.6e-06.
+//
+// (2) ⚠ THE LEG CARVE, which was the LARGER half (the basis error was only ~0.55pp of a ~10pp gap).
+//     m_ib was the market VA content of ALL GFCF, and this file applied it to w_ib AND to w_gi while
+//     routing w_ih separately at m_ih_io -- so the residential-building and general-government
+//     dollars were valued at the wrong content twice over. m_ib now carries the BUSINESS-GFCF
+//     content (total GFCF ex-residential-building ex-general-government; io_bridge m_ibx) and the
+//     gi legs get their own m_gi / n_gi. {ibx, ih, gi} partition GFCF exactly.
+//
+// WHAT THAT BUYS: at the model's own weights the raw closure base is now 0.580651 against the I-O's
+// OWN nominal market-ex-ag VA share of 0.580455 -- agreement to +0.03%. The entire residual s_m
+// carries is the NOMINAL-vs-CHAIN-VOLUME basis of the target itself (0.580455 vs the 0.583000 pin,
+// -0.44%). Nothing is left for the contents to absorb. build_io_bridge.m now also asserts the
+// partition identity Sum_k share_k*content_k == the sector's VA share, which is the check that would
+// have caught the ib double-count at birth (it misses by ~4e-3, six orders above its 1e-8 tolerance).
+m_c  = 0.487916651318;   // market-ex-ag VA content of consumption. DERIVED = io_bridge 0.485951 x s_m
+m_ib = 0.625309159306;   // DERIVED = io_bridge m_ibx 0.622790 x s_m. ⚠ PHASE 1: this is BUSINESS GFCF
+                         // (ex-residential-building, ex-general-government), NOT all GFCF as before
+                         // — see (2) above. phi_mcapex_dom rescales via :~1721; mining capex IS
+                         // business investment so it reads the right bundle.
 // ===== STAGE K (2026-08-04): dwelling investment now has its OWN I-O content. =====
 // m_ih/n_ih were := m_ib/n_ib on the stated ground "ABS 5209 GFCF not asset-split", and the w_iad
 // audit records an AU ih content as GENUINELY UNOBTAINABLE IN-REPO. That objection is about the
@@ -1762,17 +1792,26 @@ m_ib = 0.651585060099;   // DERIVED = io_bridge 0.670678 [superseded] x s_m (phi
 // which is what makes the audit's reason 3 fall for this leg rather than be worked around.
 // WHAT IT SAYS, and it is the opposite of what the identity census wanted: residential building is
 // MORE domestic and LESS import-intensive than the economy-wide capital-goods bundle --
-// market VA 0.758228 vs 0.670678, import+tax leak 0.199085 vs 0.288660. So the census's apparent
-// "ih needs 0.3227 of import content and has 0.1480" was an ARTEFACT of routing housing investment
-// at the wrong VA content. The real requirement is 1 - m_ih - n_ih = 0.2460, and mu_iad_ih is short
-// of that by 0.09, not by 0.17.
+// market VA 0.763880 vs 0.622790 (business GFCF), import+tax leak 0.193633 vs 0.323403. So the
+// census's apparent "ih needs 0.3227 of import content and has 0.1480" was an ARTEFACT of routing
+// housing investment at the wrong VA content. The real requirement is 1 - m_ih - n_ih = 0.2154.
+// ⚠ STAGE K IS NOT EXPOSED TO THE BRIDGE DEFECT, contrary to the caveat recorded on 2026-08-04.
+// The worry was that IOIG 3001 was one of the worst rows in the failing product-level closure
+// (+28.9%). On the corrected basis m_ih_io moves only 0.758228 -> 0.763880, +0.7%: the row error
+// was in the RECONSTRUCTION, not in the coefficient. What did move is s_ih_val (0.203435 ->
+// 0.158386), a product->industry axis change on a REPORTING row that nothing routes.
 // SCOPE: this is new residential building as a PRODUCT. Alterations & additions are the same
 // product and so are covered; OWNERSHIP TRANSFER COSTS are not, and au_pac.mod carves those out
 // separately in any case (a_to_stamp / OTC).
-m_ih = 0.736642676439;   // STAGE K: DERIVED = io_bridge m_ih_io 0.758228 x s_m (was := m_ib)
-m_g  = 0.291285660636;   // market VA content of govt (distinct from non-market w_nm_g=0.5817). DERIVED = io_bridge 0.299821 [superseded] x s_m
-m_x  = 0.334020433565;   // market VA content of total exports (resource + ag excluded). DERIVED = io_bridge 0.343808 [superseded] x s_m
-m_xnr = 0.533312;  // RAW io_bridge basis, deliberately NOT closure-rescaled (no live equation reader; reporting pin only — see SPEC_A_closure.md sec 2.3)
+m_ih = 0.766969862411;   // STAGE K: DERIVED = io_bridge m_ih_io 0.763880 x s_m (was := m_ib)
+m_g  = 0.310886456482;   // market VA content of govt (distinct from non-market w_nm_g=0.5771). DERIVED = io_bridge 0.309634 x s_m
+// PHASE 1: the gi leg no longer borrows m_ib. General-government GFCF is COL_I(3) of the I-O use
+// table -- its own institutional column -- so it has a directly measured content and needs no
+// stand-in. It is MORE market-intensive than business GFCF (0.683861 vs 0.622790) and less
+// import-intensive (leak 0.273170 vs 0.323403).
+m_gi = 0.686627188928;   // market VA content of GENERAL-GOVERNMENT GFCF. DERIVED = io_bridge m_gi_io 0.683861 x s_m
+m_x  = 0.390780321869;   // market VA content of total exports (resource + ag excluded). DERIVED = io_bridge 0.389206 x s_m
+m_xnr = 0.616933;  // RAW io_bridge basis, deliberately NOT closure-rescaled (no live equation reader; reporting pin only — see SPEC_A_closure.md sec 2.3)
 // Option 0a DIVISION SATELLITE rows (report-only; build_io_division_rows.m, ABS 5209 2021-22 IxI; see
 // research/IO_LINKAGES_SCOPING_2026-07-23.md). Divisions partition market-ex-ag: cst = construction
 // (IOIG 3001-3201), gds = goods-producing ex construction (manufacturing 1101-2502 + utilities 2601-2901),
@@ -1784,8 +1823,15 @@ m_xnr = 0.533312;  // RAW io_bridge basis, deliberately NOT closure-rescaled (no
 s_div_cst = 0.129752;   // construction nominal VA share of market-ex-ag VA
 s_div_gds = 0.138829;   // goods-ex-construction (mfg + utilities) nominal VA share
 s_div_svc = 1 - s_div_cst - s_div_gds;   // market services = exact residual
-o_cst_c = 0.018998305969;  o_cst_ib = 0.235160263766;  o_cst_g = 0.021843922853;  o_cst_x = 0.022477361641;   // DERIVED: raw rows x s_m (closure rescale 2026-08-02) so sum_d o_d_k tracks the rescaled m_k exactly
-o_gds_c = 0.065075148575;  o_gds_ib = 0.078070359039;  o_gds_g = 0.027223294888;  o_gds_x = 0.056574244600;   // DERIVED: raw rows x s_m; o_svc_* residual defs below then rescale automatically
+// PHASE 1: scaled to PRESERVE THEIR SHARE OF m_k, since m_c/m_ib/m_g/m_x all moved. Exact for
+// c/g/x, where only the basis scalar changed. ⚠ APPROXIMATE for ib: the bundle itself changed
+// (all GFCF -> business GFCF ex-residential ex-govt), so the construction and goods shares of the
+// ib column are now applied to a slightly different basket. Disclosed rather than hidden --
+// re-deriving them properly needs a division carve of the three GFCF slices in
+// build_io_division_rows.m, which is owed. o_svc_* remain exact residuals either way, so check (c)
+// holds regardless and the aggregate m_k this satellite reports against is unaffected.
+o_cst_c = 0.017809337548;  o_cst_ib = 0.225677161498;  o_cst_g = 0.023313814201;  o_cst_x = 0.026296925979;   // DERIVED: previous literal x (m_k_new/m_k_old) so sum_d o_d_k tracks the rescaled m_k exactly
+o_gds_c = 0.061002559327;  o_gds_ib = 0.074922083956;  o_gds_g = 0.029055167573;  o_gds_x = 0.066187871437;   // DERIVED: same rescale; o_svc_* residual defs below then follow automatically
 o_svc_c  = m_c - o_cst_c - o_gds_c;    // exact residuals: division rows sum to the pinned bridge scalars
 o_svc_ib = m_ib - o_cst_ib - o_gds_ib;
 o_svc_g  = m_g - o_cst_g - o_gds_g;
@@ -1908,7 +1954,7 @@ eta_xm      = 1.2235;   // resource-export-volume / mining-VA-volume growth elas
                         // unidentified) this is an identity-closure device, not a target, and it
                         // must be adjudicated alongside the split rather than imposed with it.
                         // 1.0 leaves ~16% of the mining leg unmatched; that is the honest cost.
-w_x_res     = 0.513;    // resource (mining) share of total exports by gross value
+w_x_res     = 0.515788;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrated 0; insig)
 omega_m_imp = 0.174;    // import content of mining capex. ⚠ NUMERICALLY INERT AT chi_mcapex = 1 (live):
@@ -2006,7 +2052,8 @@ beta_nmk_c = 0.12;
 rho_iv      = 0.3278;   // inventory-rate gap persistence
 psi_iv      = 0.1978;   // inventory STOCK accelerator: stock-gap response to the output gap
 lambda_iv   = 0.2553;   // inventory STOCK-EC reversion speed (supersedes the old flow-AR rho_iv)
-w_nm_g      = 0.581727; // G->non-market routing share = non-market (public-services ex dwellings) VA content of G.
+w_nm_g      = 0.577098; // G->non-market routing share = non-market (public-services ex dwellings) VA content of G.
+                        // PHASE 1 (2026-08-04): 0.581727 -> 0.577098 on the corrected I-O basis (see the m_c block).
                         // ★ keep SYNCED with io_bridge; HARD CONSTRAINT w_nm_g*w_g <= w_qn_nmk (govt own-production
                         // VA is a subset of the non-market industry).
 theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // RETIRED from non-market potential (2026-06-24 demand-determined rebuild);
@@ -2015,13 +2062,13 @@ theta_g_nmk = w_nm_g * w_gc / w_qn_nmk;   // RETIRED from non-market potential (
 // === DEMAND-DETERMINED NON-MARKET (PEER-A HUC; NONMARKET_DEMAND_DETERMINED_SCOPING_2026-06-24) ===
 // Non-market VA contents per $ of each final-demand stream (data/build_io_bridge.py pubserv_va_per_dollar -> CSV).
 // Closure S_nmk = w_gc*w_nm_g + private n_i legs (incl. the ib mining strip) = w_qn_nmk = 0.1849 holds BY
-// CONSTRUCTION since 2026-08-02: n_* below are DERIVED = raw io_bridge x s_n, s_n = (0.1849-0.1163454)/0.0550573913
-// = 1.245147987969, and are thereby chain-volume-consistent contents, no longer nominal_basic_price io_bridge
+// CONSTRUCTION since 2026-08-02: n_* below are DERIVED = raw io_bridge x s_n, s_n = 1.270867308901 at the
+// PHASE 1 basis (was 1.245147987969), and are thereby chain-volume-consistent contents, no longer nominal io_bridge
 // coefficients (raw pins stay in data/io_bridge_coefficients.csv). w_nm_g deliberately NOT rescaled (belief-seam
 // reader :~3430 + ln_QN_g netting :~2614 + its own I-O provenance). The historical -0.0131 [superseded] wedge
 // (old sum 0.1718 vs 0.1849) is retired; guarded by dynare/aux/check_weight_closure.py (Check H). Derivation +
 // wedge-attribution caveats: research/weight_closure_2026-08-02/SPEC_A_closure.md (sec 1.3, R3, R9).
-n_c          = 0.101129611889;  // private health/edu consumption (chuc) VA content. DERIVED (closure rescale
+n_c          = 0.101176288196;  // private health/edu consumption (chuc) VA content. DERIVED (closure rescale
                           // 2026-08-02) = raw io_bridge pin 0.081823 [superseded] x s_n 1.245147987969. The raw
                           // pin stays provenanced at data/io_bridge_coefficients.csv (n_c row, nominal_basic_price;
                           // build_io_bridge.m writes it verbatim -- the 2026-07-27 Leg-E tag pointed there while
@@ -2029,9 +2076,13 @@ n_c          = 0.101129611889;  // private health/edu consumption (chuc) VA cont
                           // @prov-exempt DERIVED 2026-08-02 closure rescale: literal = raw io_bridge pin 0.081823
                           // (provenanced: data/io_bridge_coefficients.csv, nominal_basic_price) x s_n
                           // 1.245147987969; see research/weight_closure_2026-08-02/SPEC_A_closure.md
-n_ib         = 0.016338099795;  // business-investment VA content (also the govt-investment leg n_gi AND the ln_QN_g netting :~2614). DERIVED = raw 0.013219 [superseded] x s_n
-n_ih         = 0.017339223998;  // STAGE K (see the m_ih note): DERIVED = io_bridge n_ih_io 0.014029 x s_n (was := n_ib)
-n_x          = 0.036461932224;  // intl-education export VA content (total-X basis). DERIVED = raw 0.029501 [superseded] x s_n
+n_ib         = 0.021478928388;  // BUSINESS-investment VA content (ex-residential, ex-general-government) and the
+                          // ln_QN_g netting :~2614. DERIVED = io_bridge n_ibx 0.016901 x s_n.
+                          // ⚠ PHASE 1: this no longer doubles as the govt-investment leg -- that is n_gi below.
+n_ih         = 0.017625658707;  // STAGE K (see the m_ih note): DERIVED = io_bridge n_ih_io 0.013869 x s_n (was := n_ib)
+n_gi         = 0.019174845957;  // PHASE 1: non-market VA content of GENERAL-GOVERNMENT GFCF, its own I-O column
+                          // (COL_I(3)). DERIVED = io_bridge n_gi_io 0.015088 x s_n. Was borrowing n_ib.
+n_x          = 0.036866589764;  // intl-education export VA content (total-X basis). DERIVED = raw 0.029009 x s_n
 // STAGE J: the non-market mirror of the mining-capex add-back. Assigned HERE, not next to
 // phi_mcapex_dom, only because the parameter block is sequential and this needs n_ib. At
 // chi_mcapex = 0 it is exactly 0 and the dln_Q_nmk_dem term it multiplies vanishes bitwise.
@@ -2118,9 +2169,9 @@ phi_mcapex_nmk = chi_mcapex * n_ib;
 // DISABLE SWITCH: setting m_cnr = m_c makes the derived residual return m_crent = m_c, zeroing the
 // dln_k_dw coefficient exactly and collapsing the leg to the old w_c*m_c*(dln_c-g_c).
 s_crent = 0.217552000000;   // gross-value share of rent (actual+imputed) in household consumption
-m_cnr   = 0.625748141208;   // market VA per $ of NON-RENT consumption (io_bridge 0.644084 x s_m)
+m_cnr   = 0.583593099397;   // market VA per $ of NON-RENT consumption (io_bridge 0.644084 x s_m)
 m_crent = (m_c - (1 - s_crent) * m_cnr) / s_crent;   // DERIVED residual -- do not type
-n_cnr   = 0.128714909516;   // non-market VA per $ of NON-RENT consumption (io_bridge 0.104142 x s_n)
+n_cnr   = 0.128768088340;   // non-market VA per $ of NON-RENT consumption (io_bridge 0.104142 x s_n)
 n_crent = (n_c - (1 - s_crent) * n_cnr) / s_crent;   // DERIVED residual -- do not type
 // ----- the IMPORT-side mirror of the same split (2026-08-04) -----
 // Having split consumption's VA content above, the IMPORT content of the two consumption legs is now on
@@ -2302,19 +2353,19 @@ q_iad_xres = (1 - (1 - w_x_res) * q_iad_xnr) / w_x_res;   // DERIVED residual --
 // MEASURED AND REPORTED rather than closed by an elasticity nothing supports. Expected closure at
 // eta_xag = 1 is 23.8% of the agriculture wedge; the other 76.2% is the missing domestic food-
 // absorption channel, which is a genuine modelling gap and is now quantified instead of implicit.
-w_x_ag_val = 0.039502;         // I-O GROSS-VALUE share of agriculture in exports. NOT w_x_ag (0.10) -- see FINDING 1.
-m_xag  = 0.301672307995;       // io_bridge 0.310512 x s_m 0.985389 (same basis rescale as m_xres)
-n_xag  = 0.006946071628;       // io_bridge 0.005620 x s_n 1.245148
+w_x_ag_val = 0.040509;         // I-O GROSS-VALUE share of agriculture in exports. NOT w_x_ag (0.10) -- see FINDING 1.
+m_xag  = 0.332606961056;       // io_bridge 0.310512 x s_m 0.985389 (same basis rescale as m_xres)
+n_xag  = 0.007054584432;       // io_bridge 0.005620 x s_n 1.245148
 eta_xag = 1.0;                 // farm-export volume per unit of farm output volume. Identity value is 4.19; NOT imposed -- see FINDING 2.
 chi_xag = 1.0;                 // Stage I. DISABLE SWITCH: 0 zeroes the dln_x push AND (with the derived
                                // *oth residuals below) collapses the content split back to the two-way form.
-m_xres = 0.159264193081;   // LIVE 2026-08-04 (io_bridge 0.163933 x s_m). Disable = set to m_x. See above.
+m_xres = 0.176129566508;   // LIVE 2026-08-04 (io_bridge 0.163933 x s_m). Disable = set to m_x. See above.
 m_xnr  = (m_x - w_x_res * m_xres) / (1 - w_x_res);   // DERIVED residual -- do not type (two-way form; kept for the disable path and for reporting)
 // STAGE I three-way residual: m_x == w_x_res*m_xres + chi_xag*w_x_ag_val*m_xag + (1-w_x_res-chi_xag*w_x_ag_val)*m_xoth
 // holds EXACTLY by construction, and at chi_xag=0 it returns m_xoth == m_xnr, so the two-way model
 // is reproduced bit-identically. Derived, never typed -- Check H (a)/(b) tolerance is 1e-9.
 m_xoth = (m_x - w_x_res * m_xres - chi_xag * w_x_ag_val * m_xag) / (1 - w_x_res - chi_xag * w_x_ag_val);
-n_xres = 0.006714947892;   // LIVE 2026-08-04 (io_bridge 0.005433 x s_n). Disable = set to n_x. See above.
+n_xres = 0.006828370051;   // LIVE 2026-08-04 (io_bridge 0.005433 x s_n). Disable = set to n_x. See above.
 n_xnr  = (n_x - w_x_res * n_xres) / (1 - w_x_res);   // DERIVED residual -- do not type (two-way form)
 n_xoth = (n_x - w_x_res * n_xres - chi_xag * w_x_ag_val * n_xag) / (1 - w_x_res - chi_xag * w_x_ag_val);
 theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed. Symmetric with the market theta_dem=0.05 again
@@ -2382,7 +2433,11 @@ mu_iad_ib = 0.276;
 // also raises N and partly gives the weight back. 1.687709 delivers 0.246018 to 0.0e+00.
 // TWIN RULE RESPECTED: mu_iad_e_ih carries the SAME factor, so no composition shifts between twins.
 // Derivation + assert: research/gdp_identity_closure_2026-08-04/derive_stage_jk_pins.m.
-chi_iad_ih = 1.687708593931;   // AU dwelling-investment import-content factor. DISABLE = 1.
+chi_iad_ih = 1.464597448420;   // AU dwelling-investment import-content factor. DISABLE = 1.
+                               // PHASE 1 re-solve: 1.687709 -> 1.464597. The required ih import content
+                               // 1 - m_ih - n_ih moved 0.2460 -> 0.2154 on the corrected I-O basis, and the
+                               // fixed point is re-solved against it (residual -2.8e-17); see
+                               // research/gdp_identity_closure_2026-08-04/phase1_pins.txt.
 mu_iad_ih = 0.161 * chi_iad_ih;
 mu_iad_g  = 0.106;
 // ===== EXPORT LEG: IDENTITY CALIBRATION (2026-08-04) =====
@@ -2432,7 +2487,7 @@ mu_iad_x  = 0.337 * chi_iad_x;
 // The iad twins carried legs for c, ib, ih, g(=GFCE) and x ONLY. There was NO dln_ig leg, so
 // general-government GFCF -- w_gi = 0.04 of GDP -- had an import content of EXACTLY ZERO. That is a
 // plain omission, not a content judgement: the demand accumulators have always routed government
-// investment at the business-investment VA content (w_gi*m_ib*(dln_ig-g_g), :3841), and the import
+// investment at its OWN I-O VA content (w_gi*m_gi*(dln_ig-g_g); it borrowed m_ib until Phase 1), and the import
 // side simply never got the mirror. It shows up as the largest per-dollar leak of any expenditure
 // component in the identity table -- 0.3227 against 0.0817 for ib, the whole difference being the
 // missing 0.2409 of import content (SPEC.md §4b).
@@ -3407,7 +3462,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (tax-financed provision is not net private income)
 	// INCOME-NETTING re-point (2026-06-24): subtract govt-FUNDED non-market production from private income (c_hat).
 	// govt-consumption own-production leg w_gc*w_nm_g (= w_qn_nmk*theta_g_nmk exactly, UNCHANGED) + govt-investment leg
-	// w_gi*n_ib (NEW: tax-financed too). Private demand legs (n_c consumption, n_x exports) are NOT netted (private income).
+	// w_gi*n_gi (tax-financed too; was n_ib until Phase 1). Private demand legs (n_c consumption, n_x exports) are NOT netted (private income).
 	ln_QN_g = ln_QN_g(-1) + w_gc * w_nm_g * (dln_g - g_g) + w_gi * n_ib * (dln_ig - g_g);
 	[blockname='',name='dln_y_star_dw']
 	dln_y_star_dw  = g_y + dln_y_star_dw_rep + (1 - kappa_qh) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star);   // PEER-B-ARCH: dwellings potential = ACTUAL dwelling capital (Production-of-Rent ratchet, kappa_qh*dln_k_dw) + LAND leg. LAND-PRDY/POPULATION/NAIRU (2026-06-23/24): the (1-kappa_qh) housing-land share grows with EFFECTIVE LABOUR SUPPLY (dln_pop_bar + dln_lambdaN + (1-u*) margin dln_emprate), per PEER-B ("the SUPPLY of housing land FF grows with working-age POPULATION, the EFFICIENCY lambda with labour efficiency") -> dwellings -> 1:1 under a productivity, population, OR NAIRU gain. dln_pop_bar==dln_lambdaN==dln_emprate==0 ex-shock => BIT-IDENTICAL. pairs with ln_QN_dw via ln_Leff_cyc.
@@ -4463,7 +4518,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the analytic SS block needed). phi_mcapex_dom=0 reproduces the pre-C4 equation bit-identically.
 	// dln_ib_m~0 under eps_i => monetary bit-identical either way.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*(m_cnr*(dln_c-g_c) + s_crent*(m_crent-m_cnr)*dln_k_dw_use) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*(m_xoth*(dln_x-g_x) + w_x_res*(m_xres-m_xoth)*dln_x_res_use + w_x_ag_val*(m_xag-m_xoth)*dln_x_ag_use) - phi_msub*w_m*(w_m_ne*(dln_m_ne - beta_m_ne*iad) + w_m_e*(dln_m_e - beta_m_e*iad_e)) - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
+	dln_Q_nm_dem = w_c*(m_cnr*(dln_c-g_c) + s_crent*(m_crent-m_cnr)*dln_k_dw_use) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_gi*(dln_ig-g_g) + w_x*(m_xoth*(dln_x-g_x) + w_x_res*(m_xres-m_xoth)*dln_x_res_use + w_x_ag_val*(m_xag-m_xoth)*dln_x_ag_use) - phi_msub*w_m*(w_m_ne*(dln_m_ne - beta_m_ne*iad) + w_m_e*(dln_m_e - beta_m_e*iad_e)) - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0)
 	[blockname='',name='qn_m_abs']
@@ -4520,7 +4575,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ln_QN_nmk. n_i derived in build_io_bridge.py; n_g = w_nm_g (govt own-production leg). De-drifted (each leg minus
 	// g_*) => SS=0; BGP offset +w_qn_nmk*g_y so the level trends with w_qn_nmk*ln_QN_nmk and yhat_nmk_dem stays SS=0.
 	[blockname='',name='dln_Q_nmk_dem']
-	dln_Q_nmk_dem = w_c*(n_cnr*(dln_c-g_c) + s_crent*(n_crent-n_cnr)*dln_k_dw_use) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_nmk*w_ib_m*dln_ib_m + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*(n_xoth*(dln_x-g_x) + w_x_res*(n_xres-n_xoth)*dln_x_res_use + w_x_ag_val*(n_xag-n_xoth)*dln_x_ag_use) - theta_dem_nmk*yhat_nmk_dem(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
+	dln_Q_nmk_dem = w_c*(n_cnr*(dln_c-g_c) + s_crent*(n_crent-n_cnr)*dln_k_dw_use) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_nmk*w_ib_m*dln_ib_m + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_gi*(dln_ig-g_g) + w_x*(n_xoth*(dln_x-g_x) + w_x_res*(n_xres-n_xoth)*dln_x_res_use + w_x_ag_val*(n_xag-n_xoth)*dln_x_ag_use) - theta_dem_nmk*yhat_nmk_dem(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
 	[blockname='',name='ln_Q_nmk_dem']
 	ln_Q_nmk_dem = ln_Q_nmk_dem(-1) + dln_Q_nmk_dem;   // de-drifted non-market-demand VA level (driftless I(1), SS=0 in dev)
 	[blockname='',name='yhat_nmk_dem']

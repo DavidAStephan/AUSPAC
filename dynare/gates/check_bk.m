@@ -189,7 +189,27 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  1/(beta_pac*(1-b0_n)), analytically ~2.0548; it has been
 %                                  materially insensitive to every demand-side change measured in
 %                                  this programme (every Stage moved it by <= 1e-6).
-EIG_PIN = struct('R2', 1.089919, 'R1', 2.216602);
+%   REGIME=2 HYBRID   1.090163  -- 2026-08-04, PHASE 1: the I-O bridge basis rewrite (Table 5/
+%                                  Table 3 numerator/denominator instead of Table 7-on-Table 2)
+%                                  PLUS the leg-carve fix (m_ib repointed to BUSINESS GFCF and the
+%                                  gi legs given their own m_gi/n_gi). Displacement +2.44e-04
+%                                  absolute = +0.0224% of level -- an ORDER OF MAGNITUDE above any
+%                                  single Stage, and expected: this is the first change that moves
+%                                  EVERY demand-accumulator coefficient at once (s_m 0.985389 ->
+%                                  1.004045, s_n 1.245148 -> 1.270867) AND rewrites a leg's
+%                                  structure, and the accumulator is FX-coupled through both the
+%                                  Stage F import-substitution term and the export split.
+%                                  ADJUDICATED: bk_ok holds (n_exp == nsfwrd == 3), which is what
+%                                  determinacy requires; the ROOT_DISPLACEMENT_RULING §4 margin
+%                                  runs to 1.1183, so this consumes ~4.3% of it (was ~4.1%).
+%                                  The substantive tests are check_weight_closure (a)/(b), which
+%                                  PASS at 1e-13 on the re-derived scalars.
+%                                  ⚠ Note the two regimes moved in OPPOSITE directions: R1 drifted
+%                                  -5.86e-06 (inside tolerance, no re-pin) while R2 went up. That
+%                                  is consistent with the R1 root being the PAC jumper and the R2
+%                                  root the UIP/term-structure jumper -- they are different objects
+%                                  and there is no reason for them to co-move.
+EIG_PIN = struct('R2', 1.090163, 'R1', 2.216602);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
