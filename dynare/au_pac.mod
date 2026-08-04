@@ -586,6 +586,19 @@ parameters
 	w_iad_e_ih
 	w_iad_e_g
 	w_iad_e_x
+	mu_iad_c
+	mu_iad_ib
+	mu_iad_ih
+	mu_iad_g
+	mu_iad_x
+	mu_iad_e_c
+	mu_iad_e_ib
+	mu_iad_e_ih
+	mu_iad_e_g
+	mu_iad_e_x
+	N_iad_ne
+	N_iad_e
+	s_iad_ne_ibm
 	beta_m_ne
 	gamma_m_ne
 	gamma_m_pne
@@ -1841,11 +1854,24 @@ w_m_e      = 0.05;      // energy share of total imports
 // error from -0.042% to +1.085%, i.e. WORSE (Sum_j w_j - w_m = 1.000000 exactly, so the expenditure
 // identity closes iff the import elasticity is 1).
 // AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.
-w_iad_ne_c  = 0.193;
-w_iad_ne_ib = 0.276;
-w_iad_ne_ih = 0.161;
-w_iad_ne_g  = 0.106;
-w_iad_ne_x  = 0.337;
+// TIER 1a (2026-08-04, IAD_AUDIT_v2.md sec 8.2): the kappa are DERIVED, never typed -- hand-typed
+// 6-dp literals close the recombination only to ~2.5e-07, which a 1e-9 assert would fail; derived,
+// they close to 1.000000000000. Ordering is safe: w_c..w_m are set at :1588-1598 and w_ib_m at :1728.
+// RULE-NM: wp1044's contents are NON-MINING contents (France's I_B is essentially all non-mining);
+// AU mining capex carries its own content omega_m_imp, renormalised into s_iad_ne_ibm.
+mu_iad_c  = 0.193;
+mu_iad_ib = 0.276;
+mu_iad_ih = 0.161;
+mu_iad_g  = 0.106;
+mu_iad_x  = 0.337;
+N_iad_ne  = mu_iad_c*w_c + mu_iad_ib*w_ib*(1-w_ib_m) + omega_m_imp*w_ib*w_ib_m
+          + mu_iad_ih*w_ih + mu_iad_g*w_gc + mu_iad_x*w_x;
+w_iad_ne_c   = mu_iad_c *w_c /N_iad_ne;
+w_iad_ne_ib  = mu_iad_ib*w_ib/N_iad_ne;
+w_iad_ne_ih  = mu_iad_ih*w_ih/N_iad_ne;
+w_iad_ne_g   = mu_iad_g *w_gc/N_iad_ne;
+w_iad_ne_x   = mu_iad_x *w_x /N_iad_ne;
+s_iad_ne_ibm = omega_m_imp*w_ib/N_iad_ne;
 // Energy import IAD weights = wp1044 Eq (107) contents, VERBATIM, minus the CG leg (0.008). NB the value
 // mapped to dln_g below (0.009) is wp1044's IG coefficient, not its CG coefficient (0.008) -- the non-energy
 // twin maps the same model variable dln_g to CG (0.106) correctly, so the two twins read two different source
@@ -1861,11 +1887,18 @@ w_iad_ne_x  = 0.337;
 // mu_e_c ~ 0.003; energy = 65,914/589,795 = 11.18% of total imports). It is subject to the same frame and
 // mu_ih limits as the non-energy re-basing and is NOT promotion-grade. The re-LINEARISATION, by contrast,
 // needs no AU data at all.
-w_iad_e_c   = 0.027;
-w_iad_e_ib  = 0.007;
-w_iad_e_ih  = 0.001;
-w_iad_e_g   = 0.009;
-w_iad_e_x   = 0.014;
+mu_iad_e_c  = 0.027;
+mu_iad_e_ib = 0.007;
+mu_iad_e_ih = 0.001;
+mu_iad_e_g  = 0.009;
+mu_iad_e_x  = 0.014;
+N_iad_e     = mu_iad_e_c*w_c + mu_iad_e_ib*w_ib*(1-w_ib_m)
+            + mu_iad_e_ih*w_ih + mu_iad_e_g*w_gc + mu_iad_e_x*w_x;
+w_iad_e_c   = mu_iad_e_c *w_c /N_iad_e;
+w_iad_e_ib  = mu_iad_e_ib*w_ib/N_iad_e;
+w_iad_e_ih  = mu_iad_e_ih*w_ih/N_iad_e;
+w_iad_e_g   = mu_iad_e_g *w_gc/N_iad_e;
+w_iad_e_x   = mu_iad_e_x *w_x /N_iad_e;
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity. CALIBRATED-DISCLOSED as a STABILITY-MOTIVATED
@@ -3409,7 +3442,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// load-bearing at :1727 (phi_mcapex_dom), so it must not be rescaled here.
 	// AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.4.
 	[blockname='',name='iad_ne']
-	iad =  w_iad_ne_c * (dln_c - g_c) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (dln_x - g_x) + omega_m_imp * w_ib_m * dln_ib_m;
+	iad =  w_iad_ne_c * (dln_c - g_c) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (dln_x - g_x) + s_iad_ne_ibm * w_ib_m * dln_ib_m;
 
 	// Energy IAD (strip mining capex; mining capex is capital equipment asserted to have no energy-good import
 	// content -- documentation/_provenance/paper_redraft/4-8-trade.md:61). Because there is no add-back, the
