@@ -98,8 +98,20 @@ DEFAULT_TOL = 1e-9
 # these equations are unaffected by the E1-E13 literal rescale, only their coefficients
 # move). Re-pin deliberately with --print-eq-hashes after any legitimate equation edit.
 EQ_HASHES = {
-    "dln_Q_nm_dem": "69e9bd2ba8306b61b599c3defd55bd1eabd4c97cedb28f2895afd5461ec6c5b4",
-    "dln_Q_nmk_dem": "21f65536897ba1e7a9c24e7b9c9b6d9bed23f3903762ce95388064f5bde5594c",
+    # RE-PINNED 2026-08-04 (GDP identity closure, Stage D-1): the export leg in both equations is
+    # now written at resource-vs-non-resource VA content --
+    #   w_x*(m_xnr*(dln_x-g_x) + w_x_res*(m_xres-m_xnr)*dln_x_res)
+    # -- replacing w_x*m_x*(dln_x-g_x). This guard is a TEXT hash, so it fires on the rewrite even
+    # though the split is currently DISABLED (m_xres=m_x => m_xnr=m_x => the dln_x_res coefficient is
+    # exactly zero and the equations are numerically identical to the pre-change form; see the
+    # au_pac.mod note at the m_xres assignment for why it is disabled -- it fails the HYBRID BK band).
+    # Closure checks (a)/(b) PASS unchanged, which is the substantive test: the *nr legs are DERIVED
+    # residuals so Sum w_j*m_j == w_qn_nm holds bit-exactly either way.
+    # Previous pins (pre-2026-08-04):
+    #   dln_Q_nm_dem  69e9bd2ba8306b61b599c3defd55bd1eabd4c97cedb28f2895afd5461ec6c5b4
+    #   dln_Q_nmk_dem 21f65536897ba1e7a9c24e7b9c9b6d9bed23f3903762ce95388064f5bde5594c
+    "dln_Q_nm_dem": "04e9e642a744a3d2bdf34b2910d50373d477392b781a8313d58f387918ccc1e6",
+    "dln_Q_nmk_dem": "27eca17bc72a8d0e724c4aff346d20231ec9722dca3de74a8f9a83bca05a02bb",
 }
 
 # ---- wedge-attribution constants for --explain (SPEC A sec 1.3 / R3). These are the

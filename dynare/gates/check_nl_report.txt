@@ -1,5 +1,5 @@
 ========== au_pac NONLINEAR-PATH gate (REGIME=0) ==========
-timestamp=04-Aug-2026 09:54:50  REGIME=0  411 endo (incl. preprocessor aux vars; 410 original convention per CLAUDE.md) / 93 exo / 655 param
+timestamp=04-Aug-2026 10:41:54  REGIME=0  412 endo (incl. preprocessor aux vars; 410 original convention per CLAUDE.md) / 93 exo / 656 param
 live params: w_qn_nm=0.583  pi_ss_au=0.625   |   1/rcond(J0ss)=2.34581e+06 (rcond=4.263e-07)
 ran=1  backward(max|Jp1|<1e-10)=1
 max|static resid @ dr.ys| = 4.441e-16  [< 1e-6; assert_ss_resid, C5]  ss_ok=1
@@ -16,39 +16,39 @@ P3 (scoped nominal-block, +0.5 all blocks): set={piQ}  [expect {piQ}]  [MATCH]
 P4 (ag positive control, +0.5 share_Qag_nom): set={piQ}  [expect {piQ}]  [OK]
 census_ok = 1
 
-floor measurement (W1.M6, eps_pcom, tol 1e-12 vs 1e-14): fl=1.679e-13  NOISE=1.0e-08  NOISE>=10*fl => 1
-unit-root drift (W1.M8, max_t|pQ_level_nm_cyc - pQ_level_nm| over all SUB shocks) = 1.313e-15  [< 1e-6 => 1]
-lin-arm vs oo_.irfs (W1.M9, eps_i, {piQ,pQ_level,yhat_au}) max diff = 5.149e-15  [< 1e-9 => 1]
-transcription identity (W1.M10, all SUB shocks) max = 1.930e-15  [< 1e-10 => 1]
+floor measurement (W1.M6, eps_pcom, tol 1e-12 vs 1e-14): fl=1.741e-13  NOISE=1.0e-08  NOISE>=10*fl => 1
+unit-root drift (W1.M8, max_t|pQ_level_nm_cyc - pQ_level_nm| over all SUB shocks) = 1.211e-15  [< 1e-6 => 1]
+lin-arm vs oo_.irfs (W1.M9, eps_i, {piQ,pQ_level,yhat_au}) max diff = 8.782e-16  [< 1e-9 => 1]
+transcription identity (W1.M10, all SUB shocks) max = 1.373e-15  [< 1e-10 => 1]
 max Newton residual (subset) = 9.9e-13   [< 1e-10 => 1]
 first-order agreement (all subset shocks OK) = 1
 
 shock           imp(1sig)      maxgap1    g10/g1   newtRes     drift verdict
-eps_i              0.1105    3.210e-03     112.3   9.9e-13   6.0e-16 OK(quad)
-eps_q_us          0.01112    7.767e-04     100.2   8.0e-13   1.0e-15 OK(quad)
-eps_pcom            6.493    3.494e-02     100.1   9.8e-13   7.8e-16 OK(quad)
-eps_pQ_nm          0.6975    1.467e-03     100.0   7.9e-13   5.2e-16 OK(quad)
-eps_g               0.003    2.391e-04      97.0   9.2e-13   7.9e-16 OK(quad)
-eps_tp               0.05    3.851e-04     104.0   9.0e-13   3.7e-16 OK(quad)
-eps_cn              2.085    6.829e-03     100.3   7.1e-13   4.2e-16 OK(quad)
-eps_tot_perm         0.05    7.844e-07     100.0   1.1e-13   1.3e-15 OK(quad)
-eps_wdr             0.005    1.990e-05     100.9   6.9e-13   4.7e-16 OK(quad)
+eps_i              0.1105    3.210e-03     112.3   9.9e-13   7.1e-16 OK(quad)
+eps_q_us          0.01112    7.767e-04     100.2   7.9e-13   7.2e-16 OK(quad)
+eps_pcom            6.493    3.494e-02     100.1   9.8e-13   3.3e-16 OK(quad)
+eps_pQ_nm          0.6975    1.467e-03     100.0   7.9e-13   1.1e-15 OK(quad)
+eps_g               0.003    2.391e-04      97.0   9.2e-13   1.0e-15 OK(quad)
+eps_tp               0.05    3.851e-04     104.0   9.0e-13   7.6e-16 OK(quad)
+eps_cn              2.085    6.829e-03     100.3   7.1e-13   9.4e-16 OK(quad)
+eps_tot_perm         0.05    7.844e-07     100.0   1.1e-13   4.9e-16 OK(quad)
+eps_wdr             0.005    1.990e-05     100.9   6.9e-13   1.2e-15 OK(quad)
 
 ---- payload / (A)/(B)/(C) decomposition (W1.M10; A=base wedge, B=disclosed 1st-order omission, C=recentring leak) ----
 shock           payload_pk  divisia_cum        A_pk       A_cum        B_pk       B_cum        C_pk       C_cum  trans_max
-eps_i            2.707e-05   -9.937e-05   1.512e-04   5.618e-06   1.113e-04   1.211e-06  -4.237e-06  -6.349e-06   1.61e-16
-eps_q_us         7.714e-04    9.157e-03   7.254e-04   5.228e-03   4.951e-05   6.866e-03  -2.241e-06   1.527e-07   4.51e-16
-eps_pcom         3.448e-02    9.734e-02   5.981e-03   1.175e-02   2.037e-04   2.744e-02   5.578e-05   8.316e-05   1.93e-15
-eps_pQ_nm       -1.449e-03   -2.963e-03   2.226e-03   3.846e-04   3.433e-05  -2.375e-05   7.864e-06   1.204e-05   1.77e-16
-eps_g            4.838e-06    2.693e-05  -2.510e-05  -6.772e-07  -9.848e-05  -5.598e-06  -7.020e-07  -4.062e-06   1.60e-16
-eps_tp           2.923e-05   -1.391e-05  -1.976e-04   2.996e-06   3.501e-05  -2.141e-05   1.966e-07  -1.300e-06   1.53e-16
+eps_i            2.707e-05   -9.937e-05   1.512e-04   5.618e-06   1.113e-04   1.211e-06  -4.237e-06  -6.349e-06   1.75e-16
+eps_q_us         7.714e-04    9.157e-03   7.254e-04   5.228e-03   4.951e-05   6.866e-03  -2.241e-06   1.527e-07   4.63e-16
+eps_pcom         3.448e-02    9.734e-02   5.981e-03   1.175e-02   2.037e-04   2.744e-02   5.578e-05   8.316e-05   1.37e-15
+eps_pQ_nm       -1.449e-03   -2.963e-03   2.226e-03   3.846e-04   3.433e-05  -2.375e-05   7.864e-06   1.204e-05   2.12e-16
+eps_g            4.838e-06    2.693e-05  -2.510e-05  -6.772e-07  -9.848e-05  -5.598e-06  -7.020e-07  -4.062e-06   1.59e-16
+eps_tp           2.923e-05   -1.391e-05  -1.976e-04   2.996e-06   3.501e-05  -2.141e-05   1.966e-07  -1.300e-06   1.67e-16
 eps_cn           6.740e-03    2.869e-02   3.491e-03   1.145e-02   1.030e-04   1.379e-02   1.021e-05   2.509e-05   1.26e-15
-eps_tot_perm     7.742e-07    8.743e-07   1.869e-05   2.091e-05   1.042e-06   1.252e-04   1.153e-09   9.625e-10   1.65e-16
-eps_wdr          1.016e-06    1.355e-06   3.742e-05   9.950e-07   3.552e-05   1.757e-05   1.522e-07   1.885e-07   1.59e-16
+eps_tot_perm     7.742e-07    8.743e-07   1.869e-05   2.091e-05   1.042e-06   1.252e-04   1.153e-09   9.625e-10   1.63e-16
+eps_wdr          1.016e-06    1.355e-06   3.742e-05   9.950e-07   3.552e-05   1.757e-05   1.522e-07   1.885e-07   1.49e-16
 
 --- NONLINEAR DETERMINISTIC SCENARIO: permanent +10% ToT ---
 impulse: eps_tot_perm = +10.0 raw  (= 10% permanent commodity-price level; = 200.0 sigma at the compiled stderr 0.05, printed live)  -- NOT an IRF; NOT comparable to CURRENT_IRF_PINS
-scenario payload peak = 3.0971e-02   divisia_cum(H) = 3.4980e-02   trans_max = 1.86e-15
+scenario payload peak = 3.0971e-02   divisia_cum(H) = 3.4980e-02   trans_max = 2.40e-15
 1-sigma-equivalent conversion: payload_scn * (sigma/10)^2 = 7.7427e-07   (sigma=0.05)
 measured quadratic ratio (standard 10x/1x arms, eps_tot_perm) = 100.0  [evidence the quadratic law holds at moderate amplitude]
 A_pk=3.7384e-03 A_cum=4.1821e-03  B_pk=2.0882e-04 B_cum=2.5040e-02  C_pk=4.6199e-05 C_cum=3.8441e-05

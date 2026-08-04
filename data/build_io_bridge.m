@@ -191,6 +191,82 @@ n_xnr = sum(ivXnr(pubserv_pos+1)) / spendXnr;
 pubserv_va = sum(v(pubserv_pos+1));
 pubserv_share = pubserv_va / total_va;
 
+% ---- FULL SECTOR CONTENT PARTITION (2026-08-04, GDP(E)=GDP(P) identity closure) ----
+% Generalises the register's owed "s_c decomposition" to EVERY demand component. The five
+% industry groups partition all 115 industries exactly:
+%     mining_pos | agri_pos | pubserv_pos | dwell_pos | market_pos
+% so for each final-demand column the five VA contents plus the import+tax leak sum to 1 by
+% construction. These are the numbers the identity closure needs: currently the model routes
+% only m_k (market) and n_k (public services), leaving the mining/dwellings/agriculture content
+% of every demand dollar unrouted -- measured 0.2260 per unit of demand growth against an
+% unrouted GVA weight of 0.2321 (diagnostics/sd_gap_irf_decomp_report.txt, 2026-08-04).
+% Dwellings = NONMARKET_CODES \ PUBSERV_CODES = ownership of dwellings + real estate services;
+% it is inside nonmarket_pos (hence inside w_qn_nmk's VA share) but OUTSIDE pubserv_pos, which
+% is what n_k is built on -- so dwellings content is genuinely missing from the routing, not
+% double-counted.
+DWELL_CODES = setdiff(NONMARKET_CODES, PUBSERV_CODES, 'stable');
+dwell_pos   = arrayfun(@(c) find(codes==c,1)-1, DWELL_CODES);
+
+% self-assert the partition rather than trusting the code lists (a wrong set would silently
+% produce contents that do not sum to the domestic VA share)
+all_pos = sort([mining_pos(:); agri_pos(:); pubserv_pos(:); dwell_pos(:); market_pos(:)]);
+assert(isequal(all_pos(:)', 0:114), ...
+    'build_io_bridge: the five sector groups do not partition 0:114 -- content rows would not close');
+
+sector_pos  = {mining_pos, agri_pos, pubserv_pos, dwell_pos, market_pos};
+sector_name = {'mn', 'ag', 'n', 'dw', 'm'};
+fd_cols     = {COL_C, COL_I, COL_G, COL_X};
+fd_name     = {'c', 'ib', 'g', 'x'};
+content = struct();
+for ci = 1:numel(fd_cols)
+    tot = 0.0;
+    for si = 1:numel(sector_pos)
+        r = grp_va_per_dollar(t2, B, fd_cols{ci}, sector_pos{si});
+        content.(sprintf('%s_%s', sector_name{si}, fd_name{ci})) = r;
+        tot = tot + r;
+    end
+    content.(sprintf('leak_%s', fd_name{ci})) = 1.0 - tot;   % imports + net product taxes
+end
+% cross-check against the independently-derived m_k/n_k already computed above
+assert(abs(content.m_c  - m_c ) < 1e-12, 'build_io_bridge: m_c  partition disagrees with the F2 value');
+assert(abs(content.m_ib - m_ib) < 1e-12, 'build_io_bridge: m_ib partition disagrees with the F2 value');
+assert(abs(content.m_g  - m_g ) < 1e-12, 'build_io_bridge: m_g  partition disagrees with the F2 value');
+assert(abs(content.m_x  - m_x ) < 1e-12, 'build_io_bridge: m_x  partition disagrees with the F2 value');
+assert(abs(content.n_c  - n_c ) < 1e-12, 'build_io_bridge: n_c  partition disagrees with the F2 value');
+assert(abs(content.n_x  - n_x ) < 1e-12, 'build_io_bridge: n_x  partition disagrees with the F2 value');
+
+% NON-RESOURCE export rows for the same five-sector partition. The model's demand-driven export
+% leg (RER/world-activity) is economically NON-RESOURCE -- resource volumes are price-rationed
+% (register §5.44) and already enter via dln_x_res = eta_xm*(dln_Q_m-g_qm). Applying the
+% TOTAL-export average m_x=0.3438 to the whole export leg, as dln_Q_nm_dem currently does,
+% therefore understates the market content of a demand-driven export change: m_xnr=0.5333.
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_xnr', sector_name{si})) = sum(ivXnr(sector_pos{si}+1)) / spendXnr;
+end
+content.leak_xnr = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xnr', s)), sector_name));
+
+% RESOURCE export rows: fX_res is fX with everything EXCEPT the mining rows zeroed, so
+% fX_res + fX_nonres == fX exactly and the value-weighted split below is an identity.
+fX_res = zeros(size(fX));
+fX_res(mining_pos+1) = fX(mining_pos+1);
+spendXres = sum(fX_res);
+ivXres = B * fX_res;
+for si = 1:numel(sector_pos)
+    content.(sprintf('%s_xres', sector_name{si})) = sum(ivXres(sector_pos{si}+1)) / spendXres;
+end
+content.leak_xres = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_xres', s)), sector_name));
+% gross value shares of the two export legs (these, not w_x_res, are what the split identity uses)
+s_xres_val = spendXres / spendX;
+assert(abs((spendXres + spendXnr) - spendX) < 1e-6, 'build_io_bridge: export res/non-res split does not sum to total exports');
+% value-weighted identity: m_x == s*m_xres + (1-s)*m_xnr, for every sector row
+for si = 1:numel(sector_name)
+    lhs = content.(sprintf('%s_x', sector_name{si}));
+    rhs = s_xres_val*content.(sprintf('%s_xres', sector_name{si})) + (1-s_xres_val)*content.(sprintf('%s_xnr', sector_name{si}));
+    assert(abs(lhs-rhs) < 1e-10, sprintf('build_io_bridge: export split identity fails for sector %s', sector_name{si}));
+end
+assert(abs(content.m_xnr - m_xnr) < 1e-12, 'build_io_bridge: m_xnr partition disagrees with the F2 value');
+assert(abs(content.n_xnr - n_xnr) < 1e-12, 'build_io_bridge: n_xnr partition disagrees with the F2 value');
+
 w_x_res = mining_export_share_gross;
 
 % ---- write io_bridge_coefficients.csv (LF) ----
@@ -216,6 +292,23 @@ w(sprintf('n_g,%.6f,nominal_basic_price,NMK: non-market VA content per $ of govt
 w(sprintf('n_x,%.6f,nominal_basic_price,NMK: non-market VA content per $ of TOTAL exports (intl-education export leg)', n_x));
 w(sprintf('n_xnr,%.6f,nominal_basic_price,NMK: non-market VA content per $ of NON-RESOURCE exports', n_xnr));
 w(sprintf('pubserv_share,%.6f,nominal_va_share,public-services (excl dwellings) VA share of GVA = the n_i closure target (model w_qn_nmk chain-volume 0.1849)', pubserv_share));
+% ---- GDP(E)=GDP(P) identity-closure content rows (2026-08-04) ----
+% Per demand component: mining / dwellings / agriculture VA content, plus the import+tax leak.
+% m_k and n_k above are the same partition's market and public-services rows (asserted equal).
+% Sum over the five sectors + leak_k == 1 exactly, by construction and by the partition assert.
+w(sprintf('s_xres_val,%.6f,nominal_gross_share,GROSS-VALUE share of resource exports in total exports (the weight the m_x = s*m_xres + (1-s)*m_xnr split identity uses; NOT w_x_res)', s_xres_val));
+fd_all = [fd_name, {'xnr'}, {'xres'}];
+for ci = 1:numel(fd_all)
+    kk = fd_all{ci};
+    w(sprintf('mn_%s,%.6f,nominal_basic_price,MINING VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED in au_pac.mod)', kk, content.(sprintf('mn_%s',kk)), kk));
+    w(sprintf('dw_%s,%.6f,nominal_basic_price,DWELLINGS (ownership of dwellings + real estate) VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED)', kk, content.(sprintf('dw_%s',kk)), kk));
+    w(sprintf('ag_%s,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of %s (identity-closure row 2026-08-04; currently UNROUTED)', kk, content.(sprintf('ag_%s',kk)), kk));
+    if any(strcmp(kk,{'xnr','xres'}))
+        w(sprintf('m_%s,%.6f,nominal_basic_price,MARKET-ex-ag VA content per $ of %s exports (identity-closure row 2026-08-04)', kk, content.(sprintf('m_%s',kk)), kk));
+        w(sprintf('n_%s,%.6f,nominal_basic_price,NMK public-services VA content per $ of %s exports (identity-closure row 2026-08-04)', kk, content.(sprintf('n_%s',kk)), kk));
+    end
+    w(sprintf('leak_%s,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of %s (residual of the five-sector partition; the import part is what the iad block must reproduce)', kk, content.(sprintf('leak_%s',kk)), kk));
+end
 w(sprintf('w_x_res,%.6f,gross_value,resource (mining) share of total exports - composite-export weight', w_x_res));
 w(sprintf('w_qn_m,%.6f,nominal_va_share,mining VA share of GVA (NOMINAL - use chain-volume share for ln_QN/yhat_au)', w_qn_m));
 w(sprintf('w_qn_nm,%.6f,nominal_va_share,non-mining-market VA share of GVA (residual)', w_qn_nm));

@@ -197,6 +197,7 @@ var
 	yhat_dw_gap
 	yhat_E
 	sd_gap
+	cap_rec_E   // Expenditure-side mirror of the production-side demand-to-potential ECs (fraction, SS=0), report-only: enters ln_Q_E as its own first difference so the theta_dem/theta_dem_nmk drain cancels out of sd_gap (Stage A 2026-08-04)
 	// bottom-up Divisia GDP primitive + residual-identity gap
 	yhat_div
 	dln_Q_nm_dem
@@ -636,6 +637,11 @@ parameters
 	rho_abs
 	theta_dem
 	theta_E
+	phi_cap_rec
+	m_xres
+	m_xnr
+	n_xres
+	n_xnr
 	delta
 	delta_k
 	lambda_kacc
@@ -1558,6 +1564,12 @@ rho_abs = 0.90;
 theta_dem = 0.05;
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
+// STAGE A SWITCH (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md §4): scales the cap_rec_E
+// expenditure-side mirror of the theta_dem/theta_dem_nmk demand-to-potential drains. 1 = mirror ON (the drain
+// cancels out of sd_gap and becomes the named cap_rec_E line); 0 = reproduces the pre-2026-08-04 model
+// BIT-IDENTICALLY (the phi_mcapex_dom=0 precedent). Not an estimated elasticity -- a disclosed reconciliation
+// switch, to be retired to 0 when Stage C makes the drain behavioural (SPEC.md §5).
+phi_cap_rec = 1.0;
 gamma_x =  0.4;     // export RER elasticity, calibrated (AU can't identify it)
 omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 5209 I-O, direct+indirect)
 // domestic core-CPI price = consumption-weighted blend of non-mining-MARKET VA inflation (pQ_level_nm diff) and
@@ -1714,7 +1726,15 @@ w_ttb15     = 0.024836;
 w_ttb16     = 0.020270;
 // Non-mining CES + capital/export/import shares:
 alpha_nm    = 0.35;     // non-mining-market CES capital share
-eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity (reporting-only)
+eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity. NO LONGER
+                        // reporting-only (2026-08-04): dln_x_res is now a live input to dln_Q_nm_dem /
+                        // dln_Q_nmk_dem via the resource/non-resource export content split. ⚠ OWED: the
+                        // GDP(E)=GDP(P) identity restricts this coefficient -- for the mining VA moved by a
+                        // resource-export change to match the expenditure change, eta_xm must equal
+                        // w_qn_m/(w_x*w_x_res*mn_xres) = 1.19 (SPEC.md; mn_xres = 0.7497 x s_mn from the I-O
+                        // five-sector partition). 1.0 leaves ~16% of the mining leg unmatched. Deliberately
+                        // NOT changed in the same edit as the content split -- it is a separate behavioural
+                        // decision and must be measured on its own.
 w_x_res     = 0.513;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
 b_xres      = 0.0;      // RER (s_gap) elasticity of resource exports (calibrated 0; insig)
@@ -1807,6 +1827,43 @@ n_c          = 0.101881743820;  // private health/edu consumption (chuc) VA cont
 n_ib         = 0.016459611253;  // business-investment VA content (also the govt-investment leg n_gi AND the ln_QN_g netting :~2614). DERIVED = raw 0.013219 [superseded] x s_n
 n_ih         = 0.016459611253;  // housing-investment VA content (:= n_ib, GFCF convention). DERIVED, same s_n
 n_x          = 0.036733110793;  // intl-education export VA content (total-X basis). DERIVED = raw 0.029501 [superseded] x s_n
+// ===== EXPORT CONTENT SPLIT (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md) =====
+// m_x/n_x are TOTAL-export averages. The demand-driven export leg (RER b3_x*s_gap, world activity
+// b2_x*yhat_us) is economically NON-RESOURCE: resource volumes are price-rationed and already enter
+// production via dln_x_res = eta_xm*(dln_Q_m-g_qm) (register §5.44). Applying the total-export
+// average to the whole leg therefore UNDERSTATES the market VA content of a demand-driven export
+// change by 55% -- measured from the I-O partition, market content is 0.1615 for resource exports
+// vs 0.5255 for non-resource. That single mis-specification is the largest part of the export leak
+// (w_x*leak 0.0818 of the 0.2260 total; diagnostics/sd_gap_irf_decomp_report.txt 2026-08-04).
+// The *res legs are TYPED from data/io_bridge_coefficients.csv (five-sector partition, basis-rescaled
+// by the same s_m/s_n factors as m_x/n_x). The *nr legs are DERIVED as residuals, never typed, so
+// w_x_res*m_xres + (1-w_x_res)*m_xnr == m_x holds EXACTLY -- the split is a pure reallocation between
+// the two legs and Check H (a)/(b) closure is preserved bit-exactly. (Typed values would miss by
+// ~1.1e-05, breaking (a)'s 1e-9 tolerance -- the derivation is load-bearing, not stylistic.)
+// Setting m_xres = m_x (and n_xres = n_x) reproduces the pre-2026-08-04 model bit-identically,
+// because the residual derivation then returns m_xnr = m_x.
+// ⚠⚠ DISABLED 2026-08-04 — THE SPLIT FAILS THE HYBRID BK GATE. MEASURED, not predicted:
+//   post-Stage-A max|eig| 1.088584 -> 1.089146 with the split ON, against the band ceiling 1.089022.
+//   Displacement +0.000562 = +0.0516% of level, against 0.0402% of REMAINING slack -- over by 1.24e-4.
+//   Full-MCE is unaffected (2.216614, unchanged); VAR passes. So this is specifically the HYBRID
+//   beta_uip jumper root, i.e. exactly the register §1.-4 class.
+//   MECHANISM: the split makes dln_x_res live, and dln_x_res == eta_xm*(dln_Q_m - g_qm), so
+//   yhat_nm_dem acquires a NEW read of MINING OUTPUT, which propagates through the pQ/n/ib readers
+//   into the UIP jumper. A third band widening is PROHIBITED (gates/check_bk.m:100) until the
+//   §1.-4 root-displacement analysis is done, so the split is disabled rather than re-banded.
+//   TO RE-ENABLE once §1.-4 clears: restore the two values below to
+//       m_xres = 0.161535840387;   n_xres = 0.006764889019;
+//   (io_bridge m_xres 0.163933 x s_m, n_xres 0.005433 x s_n). Everything else stays as-is.
+//   SETTING *res == the total-export average makes the DERIVED residual return *nr == the same
+//   average, so both accumulators collapse to the pre-split w_x*m_x*(dln_x-g_x) form and the
+//   dln_x_res coefficient (m_xres-m_xnr) is EXACTLY ZERO -- no Jacobian entry, no coupling,
+//   bit-identical to the pre-split model. That is the disable switch, exercised here.
+//   Evidence: research/gdp_identity_closure_2026-08-04/SPEC.md §4c; the split delivered monetary
+//   E-over-response 27.3% -> 22.2% before being disabled, so it is worth re-landing.
+m_xres = m_x;   // DISABLED (was 0.161535840387) -- see the BK note above
+m_xnr  = (m_x - w_x_res * m_xres) / (1 - w_x_res);   // DERIVED residual -- do not type
+n_xres = n_x;   // DISABLED (was 0.006764889019) -- see the BK note above
+n_xnr  = (n_x - w_x_res * n_xres) / (1 - w_x_res);   // DERIVED residual -- do not type
 theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed. Symmetric with the market theta_dem=0.05 again
                           // since the 2026-08-02 growth-form adoption (during the brief level-form hours the market
                           // value was 0.15 and this deliberately stayed 0.05 — no accelerator-strength reader closes
@@ -3413,7 +3470,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	x_gap =  ln_x_eq - ln_x_level;
 
 	// resource-export split (decomposition; aggregate stays marginal): dln_x keeps the foreign-demand/RER ECM, then
-	// is decomposed into resource (eta_xm*dln_Q_m) + non-resource by construction. Both reporting-only.
+	// is decomposed into resource (eta_xm*dln_Q_m) + non-resource by construction. CLAIM CORRECTED
+	// 2026-08-04: dln_x_res is NO LONGER reporting-only -- dln_Q_nm_dem and dln_Q_nmk_dem now carry
+	// a w_x_res*(m_xres-m_xnr)*dln_x_res correction so the export demand leg is valued at
+	// resource-vs-non-resource VA content instead of the total-export average. dln_x_nonres REMAINS
+	// reporting-only and is deliberately NOT used: it mixes bases (dln_x is level-form with SS=g_x
+	// while dln_x_res is deviation-form with SS=0, so dln_x_nonres has SS=g_x/(1-w_x_res)), which
+	// broke the steady state on the first attempt. The live form is written in pure deviations --
+	// m_xnr*(dln_x-g_x) + w_x_res*(m_xres-m_xnr)*dln_x_res -- which is SS-neutral by inspection
+	// (both terms vanish at SS) and collapses to the old w_x*m_x*(dln_x-g_x) when m_xres==m_xnr.
 	[blockname='',name='dln_x']
 	dln_x =  g_x + b0_x * x_gap(-1) + b1_x * (dln_x(-1) - g_x) + b2_x * yhat_us + b3_x * s_gap + eps_x;   // drift g_x + deviation-form AR (EC to trending ln_wdr)
 
@@ -3605,13 +3670,34 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// direct, scale-free, or innovation-matched) is used. Measured 2026-08-03; panel:
 	// research/sd_gap_2026-08-03/sd_gap_data_benchmark.py; leg attribution: diagnostics/sd_gap_decomp_report.txt.
 	// Report-only. Govt enters as w_gc + w_gi (= w_g by Check H (g)) -- the full expenditure concept, unlike yhat_dom's market slice.
+	// STAGE A (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md §4): + the cap_rec_E EC MIRROR below.
+	[blockname='',name='cap_rec_E']
+	// EXPENDITURE-SIDE MIRROR of the production-side demand-to-potential error corrections. The market and
+	// non-market demand accumulators (dln_Q_nm_dem, dln_Q_nmk_dem) each carry a -theta_dem*gap(-1) drain, so
+	// ln_Q's growth is a DAMPED version of the VA-content demand it aggregates. ln_Q_E carried no counterpart,
+	// which put the whole drain into the statistical discrepancy: measured group G4, 50% of sd_gap at the eps_i
+	// peak and 85% at the eps_g peak (diagnostics/sd_gap_irf_decomp_report.txt, 2026-08-04). Subtracting the
+	// same drain inside ln_Q_E cancels G4 from sd_gap identically and makes it a NAMED, VISIBLE line in a
+	// contributions chart instead of an unexplained residual.
+	// THIS IS A RECONCILIATION LINE, NOT AN ECONOMIC MECHANISM. The right home for the drain is behavioural
+	// (excess demand over domestic capacity met by imports, or the EC moved into the component equations);
+	// both create a new LIVE reader of yhat_nm_dem and are blocked by register §1.-4 (HYBRID band slack
+	// 0.0396% of level, third widening prohibited -- gates/check_bk.m:100). Staged, not final: SPEC.md §5 Stage C.
+	// Reads the LIVE theta_dem/theta_dem_nmk (never a typed copy). SS=0. Backward accumulator on predetermined
+	// states, feeding only ln_Q_E, which is itself report-only -> no BK surface change (falsifier: check_bk_var
+	// must return BIT-IDENTICAL). phi_cap_rec=0 reproduces the pre-2026-08-04 model bit-identically.
+	cap_rec_E = cap_rec_E(-1) - phi_cap_rec*(theta_dem*yhat_nm_dem(-1) + theta_dem_nmk*yhat_nmk_dem(-1));
 	[blockname='',name='ln_Q_E']
-	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q.
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
+	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q + the cap_rec_E mirror.
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (cap_rec_E - cap_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus aggregate potential (same ln_QN as GDP-P)
 	// === BOTTOM-UP DIVISIA DIAGNOSTIC — gross-expenditure residual, report-only ====
-	// ln_Q_div = the FREE gross-expenditure Divisia level (= ln_Q_E without the -theta_E EC anchor); yhat_div =
+	// ln_Q_div = the FREE gross-expenditure Divisia level: DELIBERATELY LEFT UNCHANGED by the 2026-08-04 Stage A
+	// mirror, so it remains the pure sum of final demand and yhat_div-yhat_au remains the honest un-reconciled
+	// wedge diagnostic. It is therefore NO LONGER "ln_Q_E minus its EC anchors" -- ln_Q_E now also carries
+	// cap_rec_E, so setting theta_E=0 does NOT make the two character-identical (that equivalence, and the
+	// sd_gap_decomp.m M7 argument built on it, held only before Stage A). yhat_div =
 	// ln_Q_div - ln_QN. Report-only. yhat_div does NOT match the production gap yhat_au: a gross-vs-VA basis wedge
 	// (the expenditure Divisia cannot see supply-driven VA -- eps_q/eps_nmk enter market/non-market VA with no
 	// expenditure counterpart; mining reads foreign activity only and ag is weather; dwellings DOES carry a lagged
@@ -3653,7 +3739,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// the analytic SS block needed). phi_mcapex_dom=0 reproduces the pre-C4 equation bit-identically.
 	// dln_ib_m~0 under eps_i => monetary bit-identical either way.
 	[blockname='',name='dln_Q_nm_dem']
-	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*m_x*(dln_x-g_x) - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
+	dln_Q_nm_dem = w_c*m_c*(dln_c-g_c) + w_ib*m_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*m_ih*(dln_ih-g_ih) + w_gc*m_g*(dln_g-g_g) + w_gi*m_ib*(dln_ig-g_g) + w_x*(m_xnr*(dln_x-g_x) + w_x_res*(m_xres-m_xnr)*dln_x_res) - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm;   // -theta_dem*resid(-1) = demand error-corrects to potential; C4 mining-capex domestic-content spillover add-back
 	[blockname='',name='ln_Q_nm_dem']
 	ln_Q_nm_dem = ln_Q_nm_dem(-1) + dln_Q_nm_dem;   // de-drifted market-demand GDP level (driftless I(1), SS=0)
 	[blockname='',name='qn_m_abs']
@@ -3710,7 +3796,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// ln_QN_nmk. n_i derived in build_io_bridge.py; n_g = w_nm_g (govt own-production leg). De-drifted (each leg minus
 	// g_*) => SS=0; BGP offset +w_qn_nmk*g_y so the level trends with w_qn_nmk*ln_QN_nmk and yhat_nmk_dem stays SS=0.
 	[blockname='',name='dln_Q_nmk_dem']
-	dln_Q_nmk_dem = w_c*n_c*(dln_c-g_c) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*n_x*(dln_x-g_x) - theta_dem_nmk*yhat_nmk_dem(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
+	dln_Q_nmk_dem = w_c*n_c*(dln_c-g_c) + w_ib*n_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ih*n_ih*(dln_ih-g_ih) + w_gc*w_nm_g*(dln_g-g_g) + w_gi*n_ib*(dln_ig-g_g) + w_x*(n_xnr*(dln_x-g_x) + w_x_res*(n_xres-n_xnr)*dln_x_res) - theta_dem_nmk*yhat_nmk_dem(-1) + w_qn_nmk*g_y;   // -theta_dem_nmk*resid(-1) = demand error-corrects to the supply norm
 	[blockname='',name='ln_Q_nmk_dem']
 	ln_Q_nmk_dem = ln_Q_nmk_dem(-1) + dln_Q_nmk_dem;   // de-drifted non-market-demand VA level (driftless I(1), SS=0 in dev)
 	[blockname='',name='yhat_nmk_dem']
@@ -4246,6 +4332,7 @@ steady_state_model;
     yhat_E         = 0;       // GDP-E output gap = ln_Q_E - ln_QN (diagnostic)
     ln_Q_E         = 0;       // GDP-E (expenditure) de-drifted level accumulator (diagnostic)
     sd_gap         = 0;       // GDP-E minus GDP-P statistical discrepancy (diagnostic)
+    cap_rec_E      = 0;       // expenditure-side mirror of the demand-to-potential ECs (Stage A, report-only)
     ln_Q_div       = 0;       // free bottom-up Divisia GDP primitive (report-only)
     yhat_div       = 0;       // pure residual-identity gap ln_Q_div - ln_QN (report-only)
     dln_Q_nm_dem   = w_qn_nm*g_qnm;       // de-drifted market-demand VA growth
@@ -4815,7 +4902,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E cap_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
 @#if BEVERIDGE >= 1
  v_gap theta_gap f_gap u_hat_bev u_meas_bev
 @#endif

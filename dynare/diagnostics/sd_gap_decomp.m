@@ -109,9 +109,32 @@ L{end+1} = sprintf('std(yhat_au)=%.4f  std(yhat_E)=%.4f  std(sd_gap)=%.4f  ratio
 L{end+1} = sprintf('corr(yhat_au,yhat_E)=%.4f   max|sd_gap|=%.4f%%', corr_ya_yE, max_sd*100);
 fprintf('%s\n', strjoin(L(bs:end),'\n'));
 
-assert(abs(100*std_sd-2.0692) < 5e-3, ['sd_gap control does not reproduce E14. FIRST suspect: rng stream ' ...
-    'misalignment (E must be drawn as E(:,2:H)=randn(ne,H-1) AFTER rng(12345), nothing drawn before it); ' ...
-    'SECOND: harness diff vs gates/check_identities.m; THIRD: mod/vintage. The E14 pin itself is not in question.']);
+% CONTROL PIN -- RE-PINNED TWICE, both times because a landed change moved std(sd_gap) and nobody
+% updated this assert. History (each value measured, not inferred):
+%   2.0692  original E14 pin, pre-Tier-1a.
+%   1.8641  measured at HEAD 5bee283d on 2026-08-04. Tier-1a (the IAD re-linearisation, commit
+%           5bee283d, 2026-08-04) delivered exactly this -- it is the register's own §1.-3 figure --
+%           but did NOT re-pin here, so THIS SCRIPT WAS ALREADY FAILING AT HEAD before Stage A
+%           touched anything: it died at M1 and wrote only a partial report. Caught 2026-08-04.
+%   PENDING phi_cap_rec=1 (Stage A, cap_rec_E mirror). "Fix first, pin second", the
+%           check_weight_closure.py idiom -- run once, paste the measured value.
+% The pin is selected BY phi_cap_rec so both arms stay checkable: phi_cap_rec=0 must continue to
+% reproduce the pre-Stage-A model bit-identically, and that is what the 1.8641 arm asserts.
+CONTROL_PIN_PHI0 = 1.8641;                      % measured 2026-08-04 at HEAD 5bee283d
+CONTROL_PIN_PHI1 = 1.3872;                      % Stage A, measured 2026-08-04 (cap_rec_E mirror ON)
+phi_cap_rec_ctl = P('phi_cap_rec');
+if phi_cap_rec_ctl == 0, control_pin = CONTROL_PIN_PHI0; else, control_pin = CONTROL_PIN_PHI1; end
+if isnan(control_pin)
+    L{end+1} = sprintf(['*** CONTROL PIN PENDING for phi_cap_rec=%.6g: measured std(sd_gap)=%.4f. ' ...
+        'Paste into CONTROL_PIN_PHI1 and re-run. M1 assert SKIPPED this run. ***'], phi_cap_rec_ctl, 100*std_sd);
+    fprintf('%s\n', L{end});
+else
+    assert(abs(100*std_sd-control_pin) < 5e-3, sprintf(['sd_gap control does not reproduce its pin ' ...
+        '(phi_cap_rec=%.6g, pin=%.4f, measured=%.4f). FIRST suspect: a landed model change moved it and ' ...
+        'this pin was not updated (has happened twice -- see the pin history above); SECOND: rng stream ' ...
+        'misalignment (E must be drawn as E(:,2:H)=randn(ne,H-1) AFTER rng(12345), nothing drawn before ' ...
+        'it); THIRD: harness diff vs gates/check_identities.m.'], phi_cap_rec_ctl, control_pin, 100*std_sd));
+end
 
 % ============================================================================================
 % M2 -- recursion + iv-cancellation (ASSERT). D = yhat_div - yhat_au = ln_Q_div - ln_Q (F0/F3).
@@ -121,8 +144,14 @@ D_full  = gv('yhat_div') - gv('yhat_au');
 dD_full = diffz(D_full, H);                        % dD_full(t)=D(t)-D(t-1), t=2:H; dD_full(1)=0 (unused)
 
 theta_E = P('theta_E');
+% STAGE A (2026-08-04): ln_Q_E now also accumulates cap_rec_E, so the F3 recursion gains a term:
+%   sd_gap = (1-theta_E)*sd_gap(-1) + dD + d(cap_rec_E)
+% dD is still ln_Q_div - ln_Q (ln_Q_div was deliberately NOT given the mirror), so the F2
+% leg-reconstruction below is unaffected -- only this recursion and M3's leg set change.
+% At phi_cap_rec=0, d_cap is identically 0 and this reduces to the pre-Stage-A form exactly.
+d_cap_full = diffz(gv('cap_rec_E'), H);
 recon_sd = zeros(1,H);
-recon_sd(2:H) = (1-theta_E)*sd_full(1:H-1) + dD_full(2:H);
+recon_sd(2:H) = (1-theta_E)*sd_full(1:H-1) + dD_full(2:H) + d_cap_full(2:H);
 m2_recursion_resid = max(abs(sd_full(ret) - recon_sd(ret)));
 
 % --- Level-A leg reconstruction of dD (F2's iv-cancellation proof, transcribed verbatim
@@ -150,7 +179,7 @@ m2_f2_resid = max(abs(dD_recon_A(ret) - dD_full(ret)));
 bs = numel(L)+1;
 L{end+1} = '';
 L{end+1} = '---- M2: recursion + iv-cancellation ----';
-L{end+1} = sprintf('F3 recursion max_t|sd_gap - [(1-theta_E)*sd_gap(-1) + dD]| (ret) = %.3e  [< 1e-8]', m2_recursion_resid);
+L{end+1} = sprintf('F3 recursion max_t|sd_gap - [(1-theta_E)*sd_gap(-1) + dD + d(cap_rec_E)]| (ret) = %.3e  [< 1e-8]  (the d(cap_rec_E) term is Stage A; identically 0 at phi_cap_rec=0)', m2_recursion_resid);
 L{end+1} = sprintf('F2 leg-reconstruction (12 Level-A legs, no iv term) max|dD_recon - dD| (ret) = %.3e  [< 1e-8]', m2_f2_resid);
 fprintf('%s\n', strjoin(L(bs:end),'\n'));
 
@@ -162,8 +191,14 @@ assert(m2_f2_resid < 1e-8, sprintf('M2 F2 leg-reconstruction FAILED: max resid =
 % Filter each of the 12 legs through the SAME AR(1-theta_E) recursion that filters dD into
 % sd_gap; the filtered legs sum EXACTLY to sd_gap's own path (linearity of the filter).
 % ============================================================================================
-legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag'};
-legs_A = {L1,L2,L3,L4,L5,L6,L7,V1,V2,V3,V4,V5};
+% STAGE A (2026-08-04): a 13th leg. The 12 original legs sum to dD; the sd_gap FORCING is now
+% dD + d(cap_rec_E), so the mirror needs its own Level-A row for this reconstruction to close.
+% (Level-B/M4 needs no extra group -- there the mirror is absorbed into G4 as its (1-phi_cap_rec)
+% scaling, since it cancels exactly the same two drains that define G4.) Identically 0 at
+% phi_cap_rec=0, so the pre-Stage-A 12-leg attribution is reproduced exactly.
+C1 = d_cap_full;
+legnames_A = {'L1_c','L2_ib','L3_ih','L4_gc','L5_gi','L6_x','L7_m','V1_m','V2_nm','V3_nmk','V4_dw','V5_ag','C1_caprec'};
+legs_A = {L1,L2,L3,L4,L5,L6,L7,V1,V2,V3,V4,V5,C1};
 FA = cell(1,numel(legs_A));
 for k = 1:numel(legs_A), FA{k} = ar1filter(theta_E, legs_A{k}, H); end
 sumFA = zeros(1,H); for k=1:numel(FA), sumFA = sumFA + FA{k}; end
@@ -210,7 +245,12 @@ G1ib = w_ib*(1-m_ib-n_ib).* d_ib;
 G1ih = w_ih*(1-m_ih-n_ih).* d_ih;
 G1gc = w_gc*(1-m_g-w_nm_g).* d_g;
 G1gi = w_gi*(1-m_ib-n_ib).* d_ig;
-G1x  = w_x *(1-m_x-n_x)  .* d_x;
+% STAGE D-1 (2026-08-04): export leg now valued at resource-vs-non-resource content -- the
+% uncovered part is total export demand minus what the split routes to market+non-market.
+% Collapses to w_x*(1-m_x-n_x)*d_x when m_xres==m_xnr and n_xres==n_xnr.
+m_xres=P('m_xres'); m_xnr=P('m_xnr'); n_xres=P('n_xres'); n_xnr=P('n_xnr'); w_x_res=P('w_x_res');
+d_x_res = gv('dln_x_res');
+G1x  = w_x *((1-m_xnr-n_xnr).*d_x - w_x_res*((m_xres-m_xnr)+(n_xres-n_xnr)).*d_x_res);
 G1 = G1c+G1ib+G1ih+G1gc+G1gi+G1x;
 G2 = -w_m*d_m;                                     % identical series to L7
 G3a = V1 + V5;                                      % -w_qn_m*dlnQm - w_qn_ag*dlnQag (demand-blind)
@@ -219,7 +259,13 @@ G3b = V4;                                            % -w_qn_dw*dlnQdw (carries 
 yhatnmdem_lag = zeros(1,H); yhatnmdem_lag(2:H) = yhatnmdem(1:H-1);
 yhatnmkdem = gv('yhat_nmk_dem'); yhatnmkdem_lag = zeros(1,H); yhatnmkdem_lag(2:H) = yhatnmkdem(1:H-1);
 qnmabs = gv('qn_m_abs'); dqnmabs = diffz(qnmabs,H);
-G4 = theta_dem*yhatnmdem_lag + theta_dem_nmk*yhatnmkdem_lag + kappa_mqc*dqnmabs;   % kappa_mqc=0 compiled -> 3rd term is exactly 0
+% STAGE A (2026-08-04): ln_Q_E now carries cap_rec_E, the expenditure-side MIRROR of the same two
+% theta_dem/theta_dem_nmk drains, so the surviving G4 contribution to sd_gap is scaled by
+% (1-phi_cap_rec) -- at the shipped phi_cap_rec=1 the group cancels identically and this row is 0.
+% Without this factor the M4 reconstruction assert below fails by exactly the mirrored amount.
+% kappa_mqc's leg is NOT mirrored (cap_rec_E covers only the two demand-to-potential ECs).
+phi_cap_rec = P('phi_cap_rec');
+G4 = (1-phi_cap_rec)*(theta_dem*yhatnmdem_lag + theta_dem_nmk*yhatnmkdem_lag) + kappa_mqc*dqnmabs;   % kappa_mqc=0 compiled -> 3rd term is exactly 0
 
 idx_epsq = sidx('eps_q'); idx_epsnmk = sidx('eps_nmk');
 eps_q_full   = stdv(idx_epsq)  * E(idx_epsq,  :);
@@ -471,13 +517,17 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 bs = numel(L)+1;
 L{end+1} = '';
 L{end+1} = '---- M7: theta_E=0 stress arm -- RULED NOT RUN ----';
-L{end+1} = 'By F1 the GDP-E block {ln_Q_E, yhat_E, sd_gap, ln_Q_div, yhat_div} is report-only by reference';
-L{end+1} = 'graph (appears only in its own equations :3470-3486, declarations :198-201, the LT_Y group :2048,';
-L{end+1} = 'the steady_state_model block :4102-4106, the stoch_simul list :4674, and comments :132/:2817).';
-L{end+1} = 'With theta_E=0, :3472 (ln_Q_E) becomes character-identical to :3480 (ln_Q_div) from the same zero';
-L{end+1} = 'SS -- so ln_Q_div IS the theta_E=0 arm, already carried inside THIS solve on the identical shock';
-L{end+1} = 'draw, at zero re-solve cost. A separate re-solve would also add a unit root to the spectrum for no';
-L{end+1} = 'diagnostic gain (D is I(1), F12). M6 (the D-vs-sd_gap separation above) therefore IS the stress arm.';
+L{end+1} = 'By F1 the GDP-E block {ln_Q_E, yhat_E, sd_gap, cap_rec_E, ln_Q_div, yhat_div} is report-only by';
+L{end+1} = 'reference graph (it appears only in its own equations, its declarations, the LT_Y group, the';
+L{end+1} = 'steady_state_model block, the stoch_simul list, and comments).';
+L{end+1} = 'CLAIM CORRECTED 2026-08-04 (Stage A): this block previously argued "with theta_E=0, ln_Q_E becomes';
+L{end+1} = 'character-identical to ln_Q_div, so ln_Q_div IS the theta_E=0 arm". That equivalence held only';
+L{end+1} = 'BEFORE the cap_rec_E mirror -- ln_Q_E now also carries cap_rec_E, which ln_Q_div deliberately does';
+L{end+1} = 'NOT (it is kept as the pure free expenditure Divisia). At phi_cap_rec=0 the old equivalence is';
+L{end+1} = 'restored exactly; at phi_cap_rec=1, ln_Q_div is the "theta_E=0 AND mirror-off" arm, which is still';
+L{end+1} = 'the right diagnostic baseline for the FREE wedge D but is no longer a pure theta_E counterfactual.';
+L{end+1} = 'The conclusion is unchanged: a separate theta_E=0 re-solve would add a unit root to the spectrum';
+L{end+1} = 'for no diagnostic gain (D is I(1), F12), and M6 (the D-vs-sd_gap separation) IS the stress arm.';
 fprintf('%s\n', strjoin(L(bs:end),'\n'));
 
 catch ME
