@@ -912,6 +912,7 @@ parameters
 	m_ih
 	m_g
 	m_gi
+	chi_ivag
 	m_x
 	m_xnr
 	s_div_cst
@@ -2041,6 +2042,45 @@ g_qm  = g_y;     // mining-capacity/resource-export potential grows with the sup
 g_qnm = (g_y - w_qn_m*g_qm - (w_qn_nmk + w_qn_dw + w_qn_ag)*g_y) / w_qn_nm;   // non-mining-mkt potential, offset so the VA-weighted dln_y_star stays EXACTLY g_y (resolves to g_y with g_qm=g_y, Sum(w)=1)
 rho_ag      = 0.6766;   // farm-VA gap AR(1) persistence (rainfall distributed-lag effect)
 n_q_ag      = 0.25;     // farm Leontief employment loading (bumper harvest raises yield not headcount)
+// ===== STAGE M (2026-08-04): the farm inventory position. =====
+// THE PROBLEM. eps_ag/eps_y_ag were the only two shocks above 50% on the identity census, and the
+// wedge peaks at h=0 (-0.1084 pp against yhat_au +0.1216). Farm VA hits GDP-P at IMPACT; nothing on
+// GDP-E moves at impact, because the model has no farm-output -> demand channel at all (pi_au_food
+// carries no farm term, and ln_x_eq's w_x_ag is an export TARGET weight, not a flow). A price ->
+// real-income -> consumption channel operates over quarters and CANNOT close an impact wedge --
+// that route was proposed in an earlier handoff and is REFUTED by the timing (SPEC.md §4w(iv)).
+//
+// THE MECHANISM, and it is an ACCOUNTING STATEMENT rather than an elasticity -- the same character
+// as Stage H, which is why it is admissible where an elasticity would not be. An unsold harvest IS
+// inventory accumulation in the same period.
+//
+// ⚠ WHY IT CANNOT BE DONE THROUGH iv_gap. iv_gap enters ln_Q (:~3612) AND ln_Q_div/ln_Q_E/yhat_dom
+// IDENTICALLY, so it cancels out of sd_gap = ln_Q_E - ln_Q exactly and can absorb nothing. That is
+// correct as it stands, and is NOT the defect: under the model's sales/demand reading of the market
+// VA aggregate (yhat_nm_dem error-corrects to potential), `+ iv_gap` in ln_Q is the sales -> output
+// conversion and belongs there. The real mismatch is that ln_Q_ag is a PRODUCTION object while
+// yhat_nm_dem is a DEMAND object, and the identity mixes the two.
+//
+// SO: iv_ag enters the EXPENDITURE aggregates ONLY. That is not an asymmetry bolted on to make a
+// number work -- the unsold harvest is ALREADY inside ln_Q, via w_qn_ag*ln_Q_ag, because farm VA is
+// measured on production. Adding it to the expenditure side is what makes the two sides agree; it
+// would be a DOUBLE COUNT to add it to ln_Q as well.
+//
+// FORM: iv_ag == chi_ivag*w_qn_ag*yhat_ag_gap exactly, so the expenditure side picks up precisely
+// the farm gap term the production side carries, at every horizon, and reverts with it (yhat_ag_gap
+// is a mean-reverting gap, so no permanent inventory level results). No new dynamics, no new speed
+// parameter, nothing estimated.
+//
+// VALUE: chi_ivag = 1 says 100%% of a farm-output surprise is initially unsold. That is the right
+// number TODAY precisely BECAUSE the model has no farm -> demand channel: there is no other leg for
+// it to show up in, so nothing is double-counted. ⚠ IF a farm -> food-price -> consumption or a
+// farm -> export flow is ever built, chi_ivag MUST come down by the share those channels absorb
+// (measured absorption of farm output, ag_absorption_probe.txt: 64.3%% intermediate use by food
+// manufacturing, 12.6%% direct household consumption, 19.7%% direct exports). Leaving it at 1 next to
+// a live demand channel would double-count the harvest.
+// DISABLE SWITCH: chi_ivag = 0 makes iv_ag identically zero and every term it enters vanishes
+// bitwise -- the pre-Stage-M model, exactly.
+chi_ivag    = 1.0;
 // INTERNATIONAL-EDUCATION channel: the only market+cyclical slice of the otherwise-acyclical non-market block.
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
 beta_nmk_xed = 0.08;
@@ -2856,6 +2896,8 @@ var ln_QN_m_cyc;
 var pQ_level_nm_cyc;   // de-drifted (SS=0) companion of the trending VA-price keystone pQ_level_nm
 var tbn_gdp;   // nominal trade-balance/GDP (stationary). The nominal-PxQ hub levels ln_YEN..ln_GN (trending I(1)) are declared once with their LT_YEN deflator below.
 var iv_stock;             // cyclical inventory STOCK/GDP gap; iv_gap = its flow (Delta)
+var iv_ag;                // STAGE M: the FARM inventory position -- the part of a farm-output surprise that
+                          // nobody has bought yet. EXPENDITURE SIDE ONLY. See the Stage M block at the equation.
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 var ln_wdr_dd;      // de-drifted world-demand. CES input levels ln_K_nm/ln_N_eff (trend g_y) are declared once with the LT_Y deflator below.
 var ln_nmk_resid;   // non-market trend/shock residual level (ln_pot_trend, the shared g_y potential-trend intercept, is declared with LT_Y below)
@@ -4385,7 +4427,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// yhat_nm damped proxy, whose only remaining live readers post-re-point (2026-08-02, §1.-4) are the frozen h_pac
 	// belief expectations — behavioural readers are on yhat_nm_dem. Govt enters three aggregates at three distinct
 	// weights — not interchangeable.
-	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1));   // govt = consumption market-input slice + investment
+	yhat_dom =  w_c * (dln_c - g_c) + w_ib * (dln_ib - g_ib) + w_ih * (dln_ih - g_ih) + (1 - w_nm_g) * w_gc * (dln_g - g_g) + w_gi * (dln_ig - g_g) + w_x * (dln_x - g_x) - w_m * (dln_m - g_m) + (iv_gap - iv_gap(-1)) + (iv_ag - iv_ag(-1));   // govt = consumption market-input slice + investment; STAGE M farm inventory (expenditure side only)
 
 	// GDP-E = GDP-P reconciliation diagnostic (report-only). yhat_E = expenditure gap accumulator; sd_gap = its
 	// discrepancy vs the production yhat_au.
@@ -4396,6 +4438,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	iv_stock = (1 - lambda_iv) * iv_stock(-1) + psi_iv * yhat_au(-1) + eps_iv;
 	[blockname='',name='iv_gap']
 	iv_gap = iv_stock - iv_stock(-1);   // changes-in-inventories/GDP = the stock flow (the ln_Q contribution)
+	// STAGE M: the farm inventory position. EXPENDITURE SIDE ONLY -- see the chi_ivag note.
+	[blockname='',name='iv_ag']
+	iv_ag = chi_ivag * w_qn_ag * yhat_ag_gap;
 	// === GDP-E (expenditure approach), built as a PROPER output GAP to reconcile with GDP-P ====
 	// Full-coverage import-netted expenditure-GDP LEVEL minus the same aggregate potential ln_QN -> reconciles up to the
 	// statistical-discrepancy gap sd_gap: stationary BY the theta_E error-correction and NOT small -- its std is 0.84x the
@@ -4468,7 +4513,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	sup_rec_E = phi_sup_rec*(w_qn_nm*eps_q + w_qn_nmk*eps_nmk);
 	[blockname='',name='ln_Q_E']
 	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q + the cap_rec_E mirror.
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (cap_rec_E - cap_rec_E(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (cap_rec_E - cap_rec_E(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus aggregate potential (same ln_QN as GDP-P)
 	// === BOTTOM-UP DIVISIA DIAGNOSTIC — gross-expenditure residual, report-only ====
@@ -4486,7 +4531,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// un-reconciled is AUSPAC's deliberate choice (PEER-B instead averages them, 2/3 E + 1/3 P, freezing discrepancies).
 	// Attribution by leg and by shock: diagnostics/sd_gap_decomp_report.txt.
 	[blockname='',name='ln_Q_div']
-	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + g_y;
+	ln_Q_div = ln_Q_div(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + g_y;
 	[blockname='',name='yhat_div']
 	yhat_div = ln_Q_div - ln_QN;
 	[blockname='',name='sd_gap']
@@ -5139,6 +5184,7 @@ steady_state_model;
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
     iv_stock       = 0;       // inventory stock-EC (detrended SS)
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
+    iv_ag          = 0;       // STAGE M farm inventory position (SS=0: yhat_ag_gap is a mean-reverting gap)
     ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
     ln_XN          = 0;
     ln_MN          = 0;

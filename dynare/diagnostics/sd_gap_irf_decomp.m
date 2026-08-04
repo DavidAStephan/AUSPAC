@@ -238,8 +238,10 @@ for si = 1:numel(SHOCKS)
     Egc = cumsum(w_gc*d_g);  Egi = cumsum(w_gi*d_ig); Ex  = cumsum(w_x *d_x);
     Em  = cumsum(-w_m*d_m);
     ivg = gv('iv_gap');
+ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY
+    ivag = gv('iv_ag');   % STAGE M: farm inventory, EXPENDITURE SIDE ONLY (absent from ln_Q)
     lnQE  = gv('ln_Q_E'); lnQdiv = gv('ln_Q_div'); lnQ = gv('ln_Q'); lnQN = gv('ln_QN');
-    Esum_free = Ec+Eib+Eih+Egc+Egi+Ex+Em+ivg;              % == ln_Q_div (F2: iv enters as a level)
+    Esum_free = Ec+Eib+Eih+Egc+Egi+Ex+Em+ivg+ivag;         % == ln_Q_div (F2: iv enters as a level)
     caprec    = gv('cap_rec_E');                            % STAGE A: the named reconciliation line
     ECterm    = lnQE - Esum_free - caprec;                  % cumulated -theta_E*(ln_Q_E(-1)-ln_Q(-1))
     residB    = max(abs(Esum_free - lnQdiv));
@@ -255,6 +257,7 @@ for si = 1:numel(SHOCKS)
     LD{end+1} = rowline('w_x *ln_x',   Ex,  HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('-w_m*ln_m',   Em,  HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('iv_gap',      ivg, HSHOW); %#ok<AGROW>
+    LD{end+1} = rowline('iv_ag (StgM)', ivag, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('= ln_Q_div',  Esum_free, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('cap_rec_E',   caprec, HSHOW); %#ok<AGROW>
     LD{end+1} = rowline('theta_E EC',  ECterm, HSHOW); %#ok<AGROW>
@@ -333,7 +336,12 @@ for si = 1:numel(SHOCKS)
     dlnQm  = diffz(gv('ln_Q_m'),  Hirf);
     dlnQag = diffz(gv('ln_Q_ag'), Hirf);
     dlnQdw = diffz(gv('ln_Q_dw'), Hirf);
-    G3a = -w_qn_m*dlnQm - w_qn_ag*dlnQag;
+    % STAGE M (2026-08-04): iv_ag is the farm-inventory absorber. sd_gap = E - P and iv_ag sits on
+    % the E side only, so it enters with a PLUS -- it is the term that answers -w_qn_ag*dlnQag.
+    % At chi_ivag = 1, iv_ag == w_qn_ag*yhat_ag_gap identically, so the two cancel exactly and G3a
+    % collapses to the mining row alone. chi_ivag = 0 zeroes d_ivag and restores the prior form.
+    d_ivag = diffz(gv('iv_ag'), Hirf);
+    G3a = -w_qn_m*dlnQm - w_qn_ag*dlnQag + d_ivag;
     G3b = -w_qn_dw*dlnQdw;
 
     yhatnmdem = gv('yhat_nm_dem');   ynmd_lag  = lagz(yhatnmdem, Hirf);
