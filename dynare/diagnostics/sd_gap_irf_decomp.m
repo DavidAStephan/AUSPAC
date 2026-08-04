@@ -119,7 +119,7 @@ L{end+1} = sprintf('  per-component (m_k+n_k):  c=%.4f  ib=%.4f  ih=%.4f  gc=%.4
 L{end+1} = '';
 
 % census accumulators
-CEN = struct('name',{},'ratio_pk',{},'over_pk',{},'worst_rel',{},'worst_h',{},'domg',{},'domshare',{},'noeffect',{},'netpk',{},'g1pk',{},'g2pk',{});
+CEN = struct('name',{},'ratio_pk',{},'over_pk',{},'worst_rel',{},'worst_h',{},'domg',{},'domshare',{},'noeffect',{},'netpk',{},'g1pk',{},'g2pk',{},'free_rel',{},'free_degen',{});
 
 try
 
@@ -150,6 +150,29 @@ for si = 1:numel(SHOCKS)
     %             clean while the identity fails badly at some other horizon.
     denom_ya    = max(abs(ya));
     [wr, iwr]   = max(abs(sd));
+    % ---- PHASE 4 (2026-08-04): a theta_E-INVARIANT companion metric ----
+    % ⚠ WHY THIS EXISTS. WORST% above is partly a function of theta_E, the speed at which ln_Q_E
+    % error-corrects TOWARD ln_Q. Raising theta_E shrinks sd_gap by fiat without closing any
+    % accounting -- theta_E=0.30 was measured at census mean 7.88 against the live 10.34, the best
+    % of anything tried, and it is MEANINGLESS. In the limit theta_E -> 1 drives WORST% to zero on
+    % a model whose accounting is unchanged. A metric that can be improved by turning a damping
+    % knob cannot be the programme's target, so it needs a companion that cannot.
+    %
+    % D = ln_Q_div - ln_Q is the FREE per-period accounting wedge: the raw discrepancy between the
+    % expenditure aggregate and the production aggregate, BEFORE the theta_E filter. No theta_E
+    % appears in either term. sd_gap is D put through an AR(1-theta_E) recursion (sd_gap_decomp M2
+    % proves the link exactly), so D is what the accounting actually gets wrong and sd_gap is D
+    % after damping.
+    %
+    % The DENOMINATOR is changed too, and for a second, independent reason. max|yhat_au| is
+    % degenerate on cancellation shocks -- eps_wnmk's individual expenditure legs are ~7x its net
+    % output effect (w_ib*ln_ib -0.0102 pp against a peak yhat_au of -0.0014 pp), so a wedge that
+    % is small relative to the gross movement reads as enormous relative to the net one. Both
+    % numbers are true and they answer different questions: FREE% asks "what fraction of the
+    % expenditure movement is unaccounted for", WORST% asks "how wrong is the output gap".
+    % Report both; neither supersedes the other.
+    D_free      = gv('ln_Q_div') - gv('ln_Q');
+    denom_gross = max(abs(gv('ln_Q_div')));
     % A shock with NO output effect at all (yhat_au identically 0) makes every ratio 0/0. Nine
     % shocks are in this class -- they are measurement/rule/prudential residuals that never reach
     % ln_Q. They are TRIVIALLY closed (sd_gap is 0 too), not NaN, and must not be read as failures.
@@ -160,6 +183,39 @@ for si = 1:numel(SHOCKS)
         over_pk_v   = 100*(yE(ipk_ya)/ya(ipk_ya) - 1);
         ratio_pk_v  = yE(ipk_ya)/ya(ipk_ya);
         worst_rel_v = 100*wr/denom_ya;
+    end
+    % FREE%: theta_E-invariant, gross-normalised. Guarded separately from NOEFFECT -- a shock can
+    % move expenditure legs that cancel in ln_Q_div (denom_gross ~ 0) while still moving output,
+    % and vice versa, so the two metrics do not share a degeneracy.
+    % ⚠ WHAT FREE% ACTUALLY EXPOSES -- measured, after a first explanation was refuted.
+    % The initial guess was that FREE% would degenerate on pure-potential shocks via a
+    % near-zero ln_Q_div. A <5%% guard was added to flag that and it FIRED ON NOTHING, so the
+    % guess was wrong. probe_free_metric.m then measured the peaks directly (x100, pp of GDP):
+    %
+    %   shock      yhat_au    ln_Q   ln_Q_div   D=div-Q   sd_gap   WORST%%   FREE%%
+    %   eps_nmk     0.1311  0.1311     0.0231    0.1542   0.0018     1.4    668.9
+    %   eps_q       0.2687  0.2687     0.0982    0.3160   0.0047     1.8    321.7
+    %   eps_nt      0.0773  0.3067     0.1359    0.1738   0.0014     1.9    127.9
+    %
+    % ln_Q_div is NOT small -- it is 5.7x smaller than ln_Q, which is the point. Production
+    % moves and expenditure does not follow: a first-order accounting failure. And sd_gap is
+    % nonetheless 1.4%% of yhat_au, so WORST%% reports eps_nmk as very nearly CLOSED.
+    %
+    % The absorber is not theta_E alone. sd_gap responds to the GROWTH wedge dD, so a wedge
+    % that opens once and then persists as a LEVEL contributes nothing ongoing; and Stage A's
+    % cap_rec_E adds a production-side mirror directly into ln_Q_E, so ln_Q_E can track ln_Q
+    % without the expenditure legs ever accounting for the movement. Both are legitimate and
+    % adjudicated, and both mean the headline metric UNDER-REPORTS the raw discrepancy on
+    % supply-side shocks -- by a factor of ~480 for eps_nmk.
+    %
+    % So FREE%% is not a cleaner WORST%%. It answers a different question, and on this shock
+    % class it is the one that matters: WORST%% asks whether the OUTPUT GAP is right, FREE%%
+    % asks whether the EXPENDITURE ACCOUNT actually did the work. Report both, always.
+    if denom_gross < 1e-12
+        free_rel_v = 0; free_degen = true;
+    else
+        free_rel_v = 100*max(abs(D_free))/denom_gross;
+        free_degen = false;   % the <5% guard fired on nothing; see the note above
     end
 
     LD{end+1} = ''; %#ok<AGROW>
@@ -376,7 +432,8 @@ for si = 1:numel(SHOCKS)
     CEN(end+1) = struct('name', sname, 'ratio_pk', ratio_pk_v, 'over_pk', over_pk_v, ...
                         'worst_rel', worst_rel_v, 'worst_h', iwr-2, ...
                         'domg', NETNAMES{kdom}, 'domshare', 100*gval(kdom)/sd(iwr), ...
-                        'noeffect', NOEFFECT, 'netpk', netpk, 'g1pk', g1pk, 'g2pk', g2pk); %#ok<AGROW>
+                        'noeffect', NOEFFECT, 'netpk', netpk, 'g1pk', g1pk, 'g2pk', g2pk, ...
+                        'free_rel', free_rel_v, 'free_degen', free_degen); %#ok<AGROW>
     if any(strcmp(sname, DETAIL_SHOCKS)), L = [L, LD]; end %#ok<AGROW>
 
     % share of sd_gap at its own peak horizon (exact -- the rows are additive)
@@ -418,27 +475,45 @@ CENSUS{end+1} = '  WORST      : max_h |sd_gap(h)| / max_h |yhat_au(h)|, in % -- 
 CENSUS{end+1} = '  dominant  : the largest NET mechanism at that worst horizon (see the net-grouping note';
 CENSUS{end+1} = '               in the code: G1 alone is the biggest GROSS row almost everywhere by';
 CENSUS{end+1} = '               construction, and G2 offsets most of it, so gross ranking misleads).';
+CENSUS{end+1} = '  FREE       : max_h |ln_Q_div - ln_Q| / max_h |ln_Q_div| -- the THETA_E-INVARIANT';
+CENSUS{end+1} = '               companion. D = ln_Q_div - ln_Q is the RAW accounting wedge before the';
+CENSUS{end+1} = '               theta_E filter, so no damping knob can move it; and normalising by the';
+CENSUS{end+1} = '               GROSS expenditure movement removes WORST%''s degenerate denominator on';
+CENSUS{end+1} = '               cancellation shocks. WORST% asks how wrong the OUTPUT GAP is; FREE% asks';
+CENSUS{end+1} = '               what fraction of the EXPENDITURE MOVEMENT is unaccounted for. Both true.';
+CENSUS{end+1} = '               ⚠ A LARGE FREE%% WITH A SMALL WORST%% IS THE INTERESTING CASE, not a';
+CENSUS{end+1} = '               metric artefact: eps_nmk reads WORST 1.4%% / FREE 669%% because ln_Q moves';
+CENSUS{end+1} = '               0.1311 while ln_Q_div moves 0.0231 -- production moves, expenditure does not';
+CENSUS{end+1} = '               follow -- and sd_gap stays small because it responds to the GROWTH wedge and';
+CENSUS{end+1} = '               because Stage A cap_rec_E mirrors production into ln_Q_E directly. Measured in';
+CENSUS{end+1} = '               research/gdp_identity_closure_2026-08-04/free_metric_probe.txt.';
 CENSUS{end+1} = '  G2net%     : the import row NET of the Stage F substitution absorber (G2 + G2b).';
+CENSUS{end+1} = '  Recon%     : the G4+G5+G6 bucket (reconciliation ECs + sector shocks + mining capex).';
+CENSUS{end+1} = '               COMPUTED SINCE THE CENSUS EXISTED BUT NEVER PRINTED -- which is how';
+CENSUS{end+1} = '               eps_ib_m''s mining-capex row, 45% of its impact wedge, stayed invisible';
+CENSUS{end+1} = '               for three sessions. Printed from 2026-08-04.';
 CENSUS{end+1} = '  MAg, Dw    : each net mechanism''s OWN peak, as % of the shock''s peak |yhat_au| --';
 CENSUS{end+1} = '               the size of that mechanism for this shock, wherever on the path it falls.';
 CENSUS{end+1} = sprintf('%d shocks with nonzero stderr, of %d declared.', numel(CEN), ne);
 CENSUS{end+1} = '';
-CENSUS{end+1} = sprintf('%-16s %9s %9s %5s  %-25s %7s %7s %7s %7s', ...
-    'shock','over @pk','WORST%','@h','dominant mechanism','G1%','G2net%','MAg%','Dw%');
-CENSUS{end+1} = repmat('-',1,105);
+CENSUS{end+1} = sprintf('%-16s %9s %9s %8s %5s  %-25s %7s %7s %7s %7s %7s', ...
+    'shock','over @pk','WORST%','FREE%','@h','dominant mechanism','G1%','G2net%','MAg%','Dw%','Recon%');
+CENSUS{end+1} = repmat('-',1,122);
 [~, ordc] = sort([CEN.worst_rel], 'descend');
 for k = ordc
     if CEN(k).noeffect
-        CENSUS{end+1} = sprintf('%-16s %9s %8.1f%% %5s  %s', CEN(k).name, '-', ...
-            CEN(k).worst_rel, '-', 'no output effect (trivially closed)'); %#ok<AGROW>
+        CENSUS{end+1} = sprintf('%-16s %9s %8.1f%% %7.1f%% %5s  %s', CEN(k).name, '-', ...
+            CEN(k).worst_rel, CEN(k).free_rel, '-', 'no output effect (trivially closed)'); %#ok<AGROW>
     else
         dlab = CEN(k).domg;
         if strncmp(dlab,'content',7)
             if CEN(k).g1pk >= CEN(k).g2pk, dlab = 'content G1-LED (exports)'; else, dlab = 'imports G2-LED (no subst)'; end
         end
-        CENSUS{end+1} = sprintf('%-16s %8.1f%% %8.1f%% %5d  %-25s %6.1f%% %6.1f%% %6.1f%% %6.1f%%', ...
-            CEN(k).name, CEN(k).over_pk, CEN(k).worst_rel, CEN(k).worst_h, ...
-            dlab, CEN(k).g1pk, CEN(k).g2pk, CEN(k).netpk(2), CEN(k).netpk(3)); %#ok<AGROW>
+        fstr = sprintf('%7.1f%%', CEN(k).free_rel);
+        if CEN(k).free_degen, fstr = sprintf('%7.0f*', CEN(k).free_rel); end
+        CENSUS{end+1} = sprintf('%-16s %8.1f%% %8.1f%% %s %5d  %-25s %6.1f%% %6.1f%% %6.1f%% %6.1f%% %6.1f%%', ...
+            CEN(k).name, CEN(k).over_pk, CEN(k).worst_rel, fstr, CEN(k).worst_h, ...
+            dlab, CEN(k).g1pk, CEN(k).g2pk, CEN(k).netpk(2), CEN(k).netpk(3), CEN(k).netpk(4)); %#ok<AGROW>
     end
 end
 CENSUS{end+1} = '';
