@@ -856,6 +856,9 @@ parameters
 	mn_xres_c
 	chi_xagcap
 	chi_gnmk
+	chi_inc_norm
+	s_inc_dom
+	norm_c_inc
 	m_x
 	m_xnr
 	s_div_cst
@@ -1547,6 +1550,11 @@ phi_fo      = 0.70;     // foreign-ownership share of mining equity. DATA-ANCHOR
                         // mining foreign liabilities (A3539070F, $736bn Jun-2025) vs 5204 mining net capital stock
                         // -> implied ~0.71 (range 0.58-0.81); see research/PHIFO_ANCHOR_2026-07-24.md. (Earlier
                         // "5352 ballpark" attribution was wrong -- 5352 has no industry split.) C19: IRFs robust 0.6-0.8.
+chi_inc_norm = 1.0;   // STAGE R switch: normalise the c_hat income base to DOMESTIC-INCOME units
+                      // (1) or leave it in share-of-GDP units (0 = pre-Stage-R, BIT-IDENTICAL).
+s_inc_dom   = 1 - (w_gc*w_nm_g + w_gi*n_gi) - phi_fo*w_qn_m;   // DERIVED steady-state domestic private
+                      // income share of GDP -- do not type. = 1 - tax-financed govt output - foreign mining.
+norm_c_inc  = chi_inc_norm*s_inc_dom + (1 - chi_inc_norm);     // DERIVED divisor; == 1 exactly at chi_inc_norm=0
 rho_wnmk    = 0.1957;   // public-wage follower smoothing
 rho_wm      = 0.7056;   // mining-wage persistence
 theta_wm    = 0.0013;   // mining build-phase wage premium (tracks construction, not output)
@@ -1932,7 +1940,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 @#if REGIME == 1
 	pac_expectation_pac_c =  -(b0_c - 1)*beta_pac*pac_expectation_pac_c(+1) + b0_c*(c_hat - c_hat(-1)); // MCE consumption PAC expectation (forward recursion, REGIME=1)
 @#else
-	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*(c_hat(-1) - (ln_QN_cyc(-1) - ln_QN_g(-1) - phi_fo*w_qn_m*ln_QN_m_cyc(-1))) + h_pac_c_var_s_gap_lag_1*s_gap(-1) + h_pac_c_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_c_var_g_gap_lag_1*g_dem_gap(-1);   // F9: persistent-anchor netting extended to the foreign-owned mining slice (matches the c_hat base)
+	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*(c_hat(-1) - ((ln_QN_cyc(-1) - ln_QN_g(-1) - phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)) + h_pac_c_var_s_gap_lag_1*s_gap(-1) + h_pac_c_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_c_var_g_gap_lag_1*g_dem_gap(-1);   // F9: persistent-anchor netting extended to the foreign-owned mining slice (matches the c_hat base)
 @#endif
 
 	[blockname='',name='ln_c_level']
@@ -1945,7 +1953,7 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
 
 	[blockname='',name='c_hat']
-	c_hat =  rho_c_aux*c_hat(-1)+(ln_QN_cyc(-1)-ln_QN_g(-1)-phi_fo*w_qn_m*ln_QN_m_cyc(-1))*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*wt_H_real_gap(-1)+beta_ct*tr_H_real_gap(-1)+beta_cp*prop_H_real_gap(-1)+eps_var_c; // permanent-income consumption target
+	c_hat =  rho_c_aux*c_hat(-1)+((ln_QN_cyc(-1)-ln_QN_g(-1)-phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*wt_H_real_gap(-1)+beta_ct*tr_H_real_gap(-1)+beta_cp*prop_H_real_gap(-1)+eps_var_c; // permanent-income consumption target
 
 	[blockname='',name='ln_ib_level']
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc;   // Tier-3 (2026-07-03): ln_ib_m_cyc is the de-drifted companion of ln_ib_m_level (identical in the detrended system)

@@ -204,6 +204,13 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  1/(beta_pac*(1-b0_n)), analytically ~2.0548; it has been
 %                                  materially insensitive to every demand-side change measured in
 %                                  this programme (every Stage moved it by <= 1e-6).
+%   REGIME=2 HYBRID   1.090201  -- 2026-08-05, STAGE R: the c_hat income-base renormalisation
+%                                  (divide by s_inc_dom, the steady-state domestic-income share).
+%                                  Displacement +3.80e-05 absolute = +0.0035% of level, i.e. 9.3%
+%                                  of the 0.041% §1.-4 band. ADJUDICATED: bk_ok held throughout
+%                                  (n_exp == nsfwrd == 3); c_hat feeds diff(ln_c_level), the largest
+%                                  demand accumulator, so a displacement an order above Stage P's
+%                                  -4.6e-06 is expected and is still 6x below PHASE 1's +2.44e-04.
 %   REGIME=2 HYBRID   1.090163  -- 2026-08-04, PHASE 1: the I-O bridge basis rewrite (Table 5/
 %                                  Table 3 numerator/denominator instead of Table 7-on-Table 2)
 %                                  PLUS the leg-carve fix (m_ib repointed to BUSINESS GFCF and the
@@ -224,7 +231,7 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  is consistent with the R1 root being the PAC jumper and the R2
 %                                  root the UIP/term-structure jumper -- they are different objects
 %                                  and there is no reason for them to co-move.
-EIG_PIN = struct('R2', 1.090163, 'R1', 2.216602);
+EIG_PIN = struct('R2', 1.090201, 'R1', 2.216602);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
@@ -271,6 +278,17 @@ L{end+1} = sprintf('max|eig| = %.9f   [DRIFT TRIPWIRE: pin %.9f, tol %.0e rel, m
                    maxeig, eig_pin, EIG_DRIFT_TOL, eig_drift, drift_ok);
 L{end+1} = sprintf('  [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the');
 L{end+1} = sprintf('   jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]');
+% CUMULATIVE margin, printed because the per-change drift above is individually tiny and the
+% comment at EIG_PIN records that "the cumulative figure is what should be compared against the
+% margin, and nothing does that automatically". Now something does. DET_BOUNDARY is the measured
+% determinacy limit (ROOT_DISPLACEMENT_RULING.md §4, REGIME=2 only) -- see the PROVENANCE CAVEAT
+% above: it is one untracked number and has not been independently re-measured.
+if regnum_eig == 2
+    DET_BOUNDARY = 1.1183;
+    L{end+1} = sprintf('DETERMINACY MARGIN: max|eig| %.6f of measured boundary %.4f => %.1f%% consumed, %.2f%% of level left', ...
+                       maxeig, DET_BOUNDARY, 100*(maxeig-1)/(DET_BOUNDARY-1), 100*(DET_BOUNDARY-maxeig));
+    L{end+1} = sprintf('  [cumulative, NOT this change. Advisory: bk_ok is the gate. Boundary provenance is a single untracked file.]');
+end
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the nocheck-disabled Dynare SS check]', maxres);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
