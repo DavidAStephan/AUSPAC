@@ -111,6 +111,16 @@ for j = 1:ne
     peak_lnQ    = max(abs(lnQ));
     peak_div    = max(abs(lnQdiv));
 
+    % ---- SHAPE of the wedge over the horizon ----------------------------------------
+    % The peak alone cannot tell a one-quarter accounting blip from a permanent hole, and
+    % that distinction decides whether a shock is worth structural work. eps_q peaks
+    % highest of all 86 shocks and is ~zero at every h>=1; eps_nt peaked third and never
+    % decayed. Ranked by peak they look comparable; they are not the same KIND of defect.
+    absD   = abs(D);
+    D0     = absD(2);                    % h = 0   (impact)
+    Dpers  = max(absD(6:end));           % h >= 4  (what survives past the impact quarter)
+    D200   = absD(end);                  % h = 200 (what never goes away)
+
     % dominant attribution term at the wedge peak
     terms = [DEM(iD) MKT(iD) NMK(iD) MINING(iD) DWELL(iD) AGRIC(iD)];
     lbl   = {'demand','market VA','non-mkt VA','MINING VA','DWELLINGS VA','AGRIC VA'};
@@ -135,9 +145,99 @@ for j = 1:ne
     R_(k).inert     = inert;
     R_(k).domv      = 100*terms(it);
     R_(k).resid     = resid;
+    R_(k).D0        = 100*D0;
+    R_(k).Dpers     = 100*Dpers;
+    R_(k).D200      = 100*D200;
+    if inert
+        R_(k).shape = 'inert';
+    elseif D200 > 0.25*peakD
+        R_(k).shape = 'PERMANENT';
+    elseif Dpers < 0.25*peakD
+        R_(k).shape = 'SPIKE';
+    else
+        R_(k).shape = 'hump';
+    end
 end
 
 [~, ord] = sort([R_.peakD], 'descend');
+
+% ======================= WHAT EACH SHOCK IS, AND WHERE IT ENTERS =======================
+% Read off the .mod, never hand-transcribed, so this cannot drift from the model the way a
+% maintained list would. Two things are extracted:
+%   (1) the shocks-block trailing comment  -> what the shock IS;
+%   (2) every equation whose RHS names it  -> where it ENTERS, and of what KIND.
+%
+% THE KIND IS THE POINT, and it is what the peak-ranked table could not show. A shock that
+% enters a law of motion (own lag on the RHS) is an EQUATION shock: something behaves
+% differently and the effect propagates at that equation's own persistence. A shock added
+% to a contemporaneous DEFINITION -- no lag anywhere on the RHS -- is an IDENTITY shock: it
+% displaces an accounting identity for exactly one quarter and nothing carries it forward,
+% because nothing is behaving. eps_q is BOTH, at different sites: an AR innovation in the
+% belief VAR and in yhat_nm, and an IDENT injection in yhat_nm_dem -- and it is the IDENT
+% site that ln_Q reads, which is the whole of its 0.3160pp wedge.
+%
+% ⚠ KIND IS NOT SHAPE. An IDENT injection into a GAP dies in one quarter; an IDENT injection
+% into a GROWTH RATE (eps_gprod -> dln_wdr) is cumulated and is PERMANENT. Equally, a SPIKE
+% need not be IDENT: eps_DSR/eps_dep_inc enter AR equations and reach GDP only through a
+% first-DIFFERENCE term in consumption. The two columns are independent evidence.
+modtxt   = fileread('au_pac.mod');
+modtxt   = regexprep(modtxt, '//[^\n]*', '');          % strip line comments FIRST
+modtxt   = regexprep(modtxt, '@#[^\n]*', '');          % strip preprocessor directives
+modtxt   = regexprep(modtxt, '\[[^\]\n]*\]', '');      % strip [blockname=...,name=...] tags
+stmts    = strsplit(modtxt, ';');
+
+shk_desc  = containers.Map('KeyType','char','ValueType','char');
+shk_sites = containers.Map('KeyType','char','ValueType','any');
+for j = 1:ne, shk_sites(M_.exo_names{j}) = {}; end
+
+% (1) descriptions: the shocks-block trailing comments were stripped above, so re-read raw
+raw = strsplit(fileread('au_pac.mod'), newline);
+for i = 1:numel(raw)
+    t = regexp(raw{i}, '^\s*var\s+(eps_\w+)\s*;\s*stderr\s+[^;]+;\s*//\s*(.*?)\s*$', 'tokens', 'once');
+    if ~isempty(t), shk_desc(t{1}) = strtrim(t{2}); end
+end
+
+% (2) entry sites + kind
+for s = 1:numel(stmts)
+    st = stmts{s};
+    if ~contains(st, '='), continue; end
+    if ~contains(st, 'eps_'), continue; end
+    eqpos = strfind(st, '=');
+    lhs   = strtrim(st(1:eqpos(1)-1));
+    rhs   = st(eqpos(1)+1:end);
+    lhs   = regexprep(lhs, '\s+', '');
+    % PAC/ECM hosts are written diff(X) = ...; the endogenous is X, not the literal LHS text.
+    % Keep the original text for display (it tells the reader it is a difference equation) but
+    % resolve and own-lag-test against the inner name.
+    lhsdisp = lhs;
+    tk = regexp(lhs, '^diff\((\w+)\)$', 'tokens', 'once');
+    if ~isempty(tk), lhs = tk{1}; end
+    if isempty(row(lhs)), continue; end                % not a declared endogenous -> not an equation
+    if contains(rhs, [lhs '(-'])
+        kind = 'AR   ';                                % own lag on the RHS: propagates
+    elseif ~isempty(regexp(rhs, '\w\(\s*-', 'once'))
+        kind = 'DYN  ';                                % lags of OTHER variables
+    else
+        kind = 'IDENT';                                % contemporaneous definition
+    end
+    for j = 1:ne
+        nm = M_.exo_names{j};
+        if ~isempty(regexp(rhs, ['(^|[^0-9A-Za-z_])' nm '([^0-9A-Za-z_]|$)'], 'once'))
+            c = shk_sites(nm); c{end+1} = sprintf('%s %s', kind, lhsdisp); shk_sites(nm) = c; %#ok<AGROW>
+        end
+    end
+end
+
+% FALSIFIER: a shock that demonstrably moves the model MUST have been found entering an
+% equation. If this fires, the parse above broke -- do not trust the sites column.
+for k = 1:numel(R_)
+    if ~R_(k).inert
+        assert(~isempty(shk_sites(R_(k).name)), sprintf( ...
+            ['demand_va_wedge_table: %s moves the model but no entry equation was parsed for it. ' ...
+             'The .mod statement parse is broken -- fix it rather than trusting the sites column.'], ...
+            R_(k).name));
+    end
+end
 
 L = {};
 L{end+1} = '================== DEMAND-vs-GVA WEDGE: ALL SHOCKS BY ABSOLUTE SIZE ==================';
@@ -159,14 +259,26 @@ L{end+1} = '  FREE%    : the census metric (|D| over peak |ln_Q_div|), for cross
 L{end+1} = '  dominant : the largest single term of the exact attribution at @h, and its value.';
 L{end+1} = '             A SUPPLY-SECTOR label (MINING/DWELLINGS/AGRIC VA) means output moved with no';
 L{end+1} = '             demand counterpart. "demand" means final demand moved and no sector supplied it.';
+L{end+1} = '  @0 / p4+ / @200 : |D| at impact, the largest |D| at any h>=4, and |D| at h=200.';
+L{end+1} = '  shape    : SPIKE     = p4+ < 25% of peak -- an impact blip that does not survive.';
+L{end+1} = '             PERMANENT = @200 > 25% of peak -- a hole that never closes.';
+L{end+1} = '             hump      = neither: a genuine but transitory medium-horizon wedge.';
 L{end+1} = '';
-L{end+1} = sprintf('%-16s %8s %5s %9s %9s %8s %8s  %-14s %9s', ...
-                   'shock','|D|pp','@h','GVA','DEMAND','W/GVA%','FREE%','dominant','value');
-L{end+1} = repmat('-',1,104);
+L{end+1} = '⚠ READ SHAPE BEFORE SIZE. The sort key is the PEAK, which cannot distinguish a';
+L{end+1} = 'one-quarter accounting blip from a permanent hole. eps_q ranks #1 on peak and is a';
+L{end+1} = 'SPIKE; eps_nt ranked #3 and was PERMANENT. They are not the same kind of defect and';
+L{end+1} = 'do not deserve the same effort. The per-shock section below gives the reason WHY in';
+L{end+1} = 'each case -- read off the .mod, not maintained by hand.';
+L{end+1} = '';
+L{end+1} = sprintf('%-16s %8s %5s %9s %9s %8s %8s  %-14s %9s  %8s %8s %8s  %-9s', ...
+                   'shock','|D|pp','@h','GVA','DEMAND','W/GVA%','FREE%','dominant','value', ...
+                   '@0','p4+','@200','shape');
+L{end+1} = repmat('-',1,146);
 for k = ord
     r = R_(k);
-    L{end+1} = sprintf('%-16s %8.4f %5d %+9.4f %+9.4f %8.1f %8.1f  %-14s %+9.4f', ...
-        r.name, r.peakD, r.hD, r.lnQ_at, r.div_at, r.wedge_rel, r.free_rel, r.dom, r.domv); %#ok<AGROW>
+    L{end+1} = sprintf('%-16s %8.4f %5d %+9.4f %+9.4f %8.1f %8.1f  %-14s %+9.4f  %8.4f %8.4f %8.4f  %-9s', ...
+        r.name, r.peakD, r.hD, r.lnQ_at, r.div_at, r.wedge_rel, r.free_rel, r.dom, r.domv, ...
+        r.D0, r.Dpers, r.D200, r.shape); %#ok<AGROW>
 end
 
 pk = [R_.peakD];
@@ -192,6 +304,47 @@ end
 for q = oq
     L{end+1} = sprintf('   %-14s %3d shock(s)   summed |D| = %8.4f pp  (%4.1f%% of total)', ...
                        ud{q}, cnt(q), agg(q), 100*agg(q)/tot); %#ok<AGROW>
+end
+L{end+1} = '';
+L{end+1} = 'BY SHAPE -- the worklist that peak-ranking cannot give you:';
+us = {'PERMANENT','hump','SPIKE'};
+for q = 1:numel(us)
+    sel = strcmp({R_.shape}, us{q});
+    if ~any(sel), continue; end
+    nmz = {R_(sel).name}; [~,oz] = sort([R_(sel).peakD],'descend'); nmz = nmz(oz);
+    L{end+1} = sprintf('   %-10s %3d shock(s)   summed |D| = %8.4f pp  (%4.1f%% of total)', ...
+                       us{q}, sum(sel), sum(pk(sel)), 100*sum(pk(sel))/tot); %#ok<AGROW>
+    L{end+1} = sprintf('        %s', strjoin(nmz(1:min(8,numel(nmz))), ' ')); %#ok<AGROW>
+end
+L{end+1} = '';
+L{end+1} = '======================= WHAT EACH SHOCK IS, AND WHERE IT ENTERS =======================';
+L{end+1} = 'Both columns are read off au_pac.mod at run time. "is" = the shocks-block comment.';
+L{end+1} = '"enters" = every equation whose RHS names the shock, tagged by KIND:';
+L{end+1} = '   AR    = the equation carries its own lag -> an EQUATION shock; it propagates.';
+L{end+1} = '   DYN   = lags of other variables on the RHS, but not its own.';
+L{end+1} = '   IDENT = NO lag anywhere on the RHS -- a contemporaneous DEFINITION, i.e. the shock is';
+L{end+1} = '           added to an accounting identity rather than to anything that behaves.';
+L{end+1} = '';
+L{end+1} = '⚠ KIND AND SHAPE ARE TWO DIFFERENT DIAGNOSTICS -- do not collapse them. IDENT does not';
+L{end+1} = 'imply SPIKE, and SPIKE does not imply IDENT. What an IDENT injection does depends on';
+L{end+1} = 'WHAT IS BEING DEFINED: into a GAP or LEVEL (eps_q -> yhat_nm_dem) it displaces the';
+L{end+1} = 'identity for exactly one quarter, because nothing carries it forward; into a GROWTH';
+L{end+1} = 'RATE (eps_gprod -> dln_wdr) it is cumulated by that variable''s own level accumulator';
+L{end+1} = 'and is PERMANENT. And a SPIKE can come from an AR site instead: eps_DSR and eps_dep_inc';
+L{end+1} = 'enter AR equations but reach GDP only through a FIRST-DIFFERENCE term in consumption,';
+L{end+1} = 'so the impulse lands once. Read the two columns together.';
+L{end+1} = '⚠ the parse does not evaluate @#if branches, so a site listed here may belong to a';
+L{end+1} = '  regime that is not compiled in this build; it over-reports rather than under-reports.';
+L{end+1} = '';
+for k = ord
+    r = R_(k);
+    if r.inert, continue; end
+    if isKey(shk_desc, r.name), d = shk_desc(r.name); else, d = '(no shocks-block comment)'; end
+    L{end+1} = sprintf('%-16s |D|=%7.4f  %-9s  %s', r.name, r.peakD, r.shape, d); %#ok<AGROW>
+    st = shk_sites(r.name);
+    for q = 1:numel(st)
+        L{end+1} = sprintf('%16s   enters  %s', '', st{q}); %#ok<AGROW>
+    end
 end
 L{end+1} = '';
 L{end+1} = sprintf('attribution reconstruction: max residual over all shocks = %.3e  [asserted < 1e-10]', ...
