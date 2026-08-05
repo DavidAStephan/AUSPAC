@@ -119,6 +119,12 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
    `derive_nominal_pins` / `derive_supply_pins`, which independently re-derive and `error()`
    on divergence.
 6. `irf_uncertainty_bands` — the C18 fan.
+7. `python3 dynare/aux/check_appendix_tables.py` — the Appendix C/D bijection against
+   `model_object.json` (9 checks). MATLAB-free, but it belongs in the battery rather than with
+   the cheap checks below: it is the **consumer side** of `export_model_object`, so it goes
+   stale on exactly the events this battery exists to catch. Regenerate with
+   `make_appendix_tables.py`. It was found four-checks-failing on 2026-08-06 with 58 parameters
+   missing from the published appendix.
 
 Three further MATLAB-free checks, cheap enough to run any time:
 `python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);

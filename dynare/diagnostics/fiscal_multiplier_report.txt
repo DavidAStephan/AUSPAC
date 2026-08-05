@@ -1,0 +1,31 @@
+=============== GOVERNMENT-SPENDING MULTIPLIER (REGIME=0) ===============
+timestamp=2026-08-05 20:03:21   au_pac.mod sha1=d89678ec9be26a6cf430ad2e196a5b309fcee958
+dims: 421 endo / 93 exo / 700 param   UNIT eps_g (multipliers are scale-free)
+
+m(t) = dln_Q(t) / (w_gc*dln_G(t))          [period-by-period]
+M(h) = sum dln_Q / sum w_gc*dln_G           [CUMULATIVE -- the headline]
+
+  impact multiplier m(0)     :  +0.7761
+  cumulative multiplier M( 4q):  +0.7866
+  cumulative multiplier M( 8q):  +0.7084
+  cumulative multiplier M(20q):  +0.3416
+  cumulative multiplier M(40q):  -0.2727
+
+PATH -- dG and dY are shares of GDP; C, IB, M are their own GDP contributions.
+   h        dG/Y        dY/Y      m(t)      w_c*dC    w_ib*dIB     -w_m*dM
+   0   +0.196943   +0.152851   +0.7761   -0.033081   +0.000000   -0.012181
+   1   +0.348771   +0.286570   +0.8217   -0.073274   +0.005279   -0.020949
+   2   +0.453164   +0.361936   +0.7987   -0.112008   +0.009671   -0.024684
+   3   +0.511535   +0.386765   +0.7561   -0.131007   +0.007343   -0.026012
+   5   +0.509033   +0.339251   +0.6665   -0.098692   -0.013622   -0.027608
+   7   +0.393875   +0.221859   +0.5633   -0.003996   -0.042053   -0.028591
+  11   +0.064173   -0.047918   -0.7467   +0.182352   -0.074353   -0.022754
+  19   -0.113315   -0.207469   +1.8309   +0.063409   -0.040429   +0.011941
+  39   +0.006693   -0.055335   -8.2674   -0.128932   +0.030465   +0.011586
+
+READING IT. The multiplier is FRONT-LOADED and decays: b0_g error-corrects ln_G back
+to its target, so the spending impulse itself is temporary, and the long-run cumulative
+multiplier goes to zero and slightly negative as the crowding-out legs (private
+consumption via the ln_QN_g tax netting in c_hat, and business investment) outlast it.
+A "modest multiplier" claim is therefore horizon-specific and must say which horizon.
+========================================================================

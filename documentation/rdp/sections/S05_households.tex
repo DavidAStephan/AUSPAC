@@ -61,7 +61,7 @@ income-source gaps:
 %
 \begin{align}
 \hat{c}_t &= \rho^{c}_{\mathrm{aux}}\,\hat{c}_{t-1}
-  + a_{c,y}\!\left(\ln Q^{N}_{cyc,t-1} - \ln Q^{N}_{g,t-1}
+  + \frac{a_{c,y}}{s^{inc}_{dom}}\!\left(\ln Q^{N}_{cyc,t-1} - \ln Q^{N}_{g,t-1}
       - \phi_{fo}\,w^{QN}_{\secm}\,\ln Q^{N}_{\secm,cyc,t-1}\right)
   + a_{c,i}\,\frac{\tilde{\imath}_{t-1}}{100}
   + a_{c,\pi}\,\frac{\tilde{\pi}^{au}_{t-1}}{100} \notag \\
@@ -81,7 +81,42 @@ $\phi_{fo}\,w^{QN}_{\secm}\,\ln Q^{N}_{\secm,cyc}$, where $\phi_{fo} = 0.70$ is 
 foreign-ownership share of mining equity and $w^{QN}_{\secm} = 0.118$ is mining's
 GVA weight.  The mining netting is a GDP$\neq$GNI correction: commodity-cycle
 income that accrues to foreign owners is not domestic permanent income, so it is
-removed from the consumption anchor.  The disposable-income ratio gap
+removed from the consumption anchor.
+
+The division by $s^{inc}_{dom}$ is a units normalisation, not a free coefficient,
+and it is required for the equation to be dimensionally coherent.  The bracket is
+built from GDP-log \emph{contributions}: each term carries its own GVA or
+expenditure weight, so the bracket measures $\mathrm{d}D/Y$, the change in domestic
+private income scaled by total output.  The object it is compared with in the error
+correction, $\ln C^{\mathrm{lev}}$, is $\mathrm{d}\log C = \mathrm{d}\log D$.  The
+two differ by the level ratio $Y/D$, and dividing the bracket by the steady-state
+domestic private income share restores it.  That share is \emph{derived} as exactly
+one minus what the numerator subtracts,
+%
+\begin{equation}
+  \label{eq:s_inc_dom}
+  s^{inc}_{dom}
+  \;=\; 1 - \bigl(w_{gc}\,w_{nm,g} + w_{gi}\,n_{gi}\bigr) - \phi_{fo}\,w^{QN}_{\secm}
+  \;=\; 0.8012,
+\end{equation}
+%
+so the divisor and the netting cannot drift apart under a re-basing of the
+expenditure or GVA weights.  Without it the effective long-run elasticity of
+consumption with respect to domestic permanent income was
+$s^{inc}_{dom} = 0.8012$ rather than the unity the specification imposes --- a
+shortfall of $19.9$ per cent on the consumption response to every permanent shock.
+The binding argument for the correction is not fit but balanced growth: under a
+permanent one-per-cent global-productivity gain the un-normalised block delivered
+GVA $+1.0943$ per cent against consumption $+0.8460$ per cent, so the consumption
+share of output fell by $0.2483$\,pp \emph{permanently}, which no model on a
+balanced-growth path may do.  With the normalisation the same experiment gives
+$+1.0944$ against $+1.0604$, a residual $0.0340$\,pp that is correct rather than
+error: mining potential rises $1.000$ per cent against aggregate $1.094$ per cent,
+so the properly-deducted foreign-owned slice grows less than proportionally.  The
+normalisation is switchable ($\chi_{inc,norm} = 0$ reproduces the un-normalised
+block bit-identically) and is on in the deployed model.
+
+The disposable-income ratio gap
 $\widehat{yh}$ and the wealth term $a_{c,w}\,wealth^{gap}$ both enter with the
 same sign, so that a debt-financed housing boom raises net wealth less than it
 raises gross house values (the $-\kappa_{debt}$ term in the wealth composite of
@@ -91,23 +126,34 @@ The income and wealth legs are entered in additive gap-space form, not the
 ECB-MC degree-one normalisation.  In AUSPAC every term is already a
 detrended, steady-state-zero deviation, so the ECB subtraction is unnecessary
 and would entangle the wealth sign.  The additive form gives wealth a clean
-positive loading; the effective long-run cointegrating marginal propensity to
-consume out of wealth is $a_{c,w}/(1-\rho^{c}_{\mathrm{aux}}) = 0.05/0.419
-\approx 0.12$, broadly consistent with the RBA housing-wealth MPC literature
-\citep{dvornak2007housing}.
+positive loading; the long-run cointegrating marginal propensity to consume out
+of wealth is $a_{c,w}/(1-\rho^{c}_{\mathrm{aux}}) = 0.1193$, broadly consistent
+with the RBA housing-wealth MPC literature \citep{dvornak2007housing}.
 
-Both the permanent-income elasticity $a_{c,y}$ and the disposable-income leg
-$a_{c,yh}$ are set to the unit value $1 - \rho^{c}_{\mathrm{aux}} = 0.419$,
-imposing the FR-BDF/ECB theory restriction that the long-run consumption
-elasticity with respect to permanent income is unity
-\citep{lemoine2019frbdf,dubois2026frbdf}.  The user-cost restriction
-$a_{c,i} = -a_{c,\pi} = -0.48$ is imported from wp1044; its interpretation
-is the consumption cost of a one-percentage-point rise in the real policy rate.
-The labour and transfer OCOR legs $\beta_{cl} = 0.03$ and $\beta_{ct} = 0.02$
-are calibrated small --- large betas flip the sign of the monetary impulse
-response by amplifying the forward expectation channel \citep{adjemian2024ecbrebase}.
-The property OCOR leg is dropped to zero: it came back wrong-signed and
-insignificant on Australian data.
+The target carries \emph{no auxiliary smoothing}: $\rho^{c}_{\mathrm{aux}} = 0$, so
+\eqref{eq:c_target} is a pure structural cointegrating relation in the ECB-MC OCOR
+sense rather than a partial adjustment toward one.  The retired
+$\rho^{c}_{\mathrm{aux}} = 0.581$ was an \emph{estimated} smoothing persistence; the
+pure-cointegration structure is \emph{imposed} as a theory target, and every leg was
+rescaled by $1/(1-0.581) = 2.3866$ when it was imposed, so long-run content is
+preserved leg by leg and the wealth MPC above is unchanged by the switch.  With
+$\rho^{c}_{\mathrm{aux}} = 0$ the leg loadings are read directly as long-run
+elasticities.  The permanent-income elasticity $a_{c,y}$ and the disposable-income
+leg $a_{c,yh}$ are both set to $1$, imposing the FR-BDF/ECB theory restriction that
+the long-run consumption elasticity with respect to permanent income is unity
+\citep{lemoine2019frbdf,dubois2026frbdf} --- a restriction that is only literally
+true once the income base is normalised to domestic-income units by
+\eqref{eq:s_inc_dom}; before that normalisation the effective elasticity was
+$0.8012$ and the parameter label overstated what the equation delivered.  The
+user-cost restriction $a_{c,i} = -a_{c,\pi} = -1.1456$ is imported from wp1044 (as
+$-0.48$ on the pre-A2 smoothed parameterisation, rescaled to the cointegrating
+form); its interpretation is the long-run consumption cost of a
+one-percentage-point rise in the real policy rate.  The labour and transfer OCOR
+legs $\beta_{cl} = 0.0716$ and $\beta_{ct} = 0.0477$ are calibrated small --- large
+betas flip the sign of the monetary impulse response by amplifying the forward
+expectation channel \citep{adjemian2024ecbrebase}.  The property OCOR leg is
+dropped to zero: it came back wrong-signed and insignificant on Australian data.
+The PAYG-tax leg is $a_{c,\mathrm{PAYG}} = -0.2387$.
 
 A belief-seam caveat is necessary here.  The realised target \eqref{eq:c_target}
 loads the new wealth and income gaps, but the belief companion VAR that supplies

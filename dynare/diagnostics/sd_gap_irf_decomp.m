@@ -484,7 +484,12 @@ end
 CENSUS = {};
 CENSUS{end+1} = '';
 CENSUS{end+1} = '========================= IDENTITY CENSUS: ALL SHOCKS =========================';
-CENSUS{end+1} = '⚠ RANKED BY FREE%, NOT WORST% (changed 2026-08-05). WORST% is a function of theta_E:';
+CENSUS{end+1} = '⚠ RANKED BY FREE%, NOT WORST% -- RULED 2026-08-06, not inherited. Register 1.-7 flagged';
+CENSUS{end+1} = '  that the switch had been made in code (2026-08-05) without being decided, and that a';
+CENSUS{end+1} = '  sort key which nobody chose is the kind of thing that quietly becomes doctrine. It is';
+CENSUS{end+1} = '  now chosen, on the same ground the demand_va_wedge_table SPIKE ruling was taken: a';
+CENSUS{end+1} = '  DEFECT metric must not be improvable by turning a damping knob. WORST% is a function';
+CENSUS{end+1} = '  of theta_E:';
 CENSUS{end+1} = '  it measures sd_gap, which is the theta_E-FILTERED wedge, and Stage A''s cap_rec_E';
 CENSUS{end+1} = '  additionally mirrors production straight into ln_Q_E. So the headline metric can be';
 CENSUS{end+1} = '  driven toward zero by a damping knob and by a reconciliation line rather than by the';

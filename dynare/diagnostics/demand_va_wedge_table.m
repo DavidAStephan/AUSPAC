@@ -159,7 +159,29 @@ for j = 1:ne
     end
 end
 
-[~, ord] = sort([R_.peakD], 'descend');
+% ---- THE SORT KEY IS THE PERSISTENT WEDGE, NOT THE PEAK (principal's ruling, 2026-08-06) ----
+% Ranking on the peak put eps_q at #1 and eps_nmk at #4 -- 0.470pp, 17% of the table -- when
+% both are ONE-QUARTER identity injections that are <=0.033 at every h>=4. That mis-directed
+% the worklist: structural effort spent at the top of a peak-ranked list was largely spent on
+% an accounting artefact with no expenditure counterpart, which Stage E already books in full.
+%
+% The ruling was to fix the WORKLIST rather than the model. Three options were rejected and it
+% is worth recording why, because each looks reasonable:
+%   - routing the IS residual to inventories (mirroring iv_ag / iv_m) asserts an expenditure
+%     movement that nothing evidences: iv_ag and iv_m dispose of a MEASURED supply movement
+%     with no demand door, whereas eps_q is white noise in a gap DEFINITION with no measured
+%     supply behind it. It would close the metric without making the model truer;
+%   - deleting the free IS residual outright is the ECB-BASE / FR-BDF alignment and is the
+%     right long-run target, but the historical shock decomposition (register 1.-0.5) is the
+%     evidence that would say whether the residual does real work or absorbs measurement
+%     error in the gap definition, and it is BLOCKED. Delete-then-find-out is the wrong order;
+%   - adding sup_rec_E to ln_Q_div was already ruled out: it zeroes the metric, changes no model.
+%
+% So: sort on Dpers (= the p4+ column, the largest |D| at any h>=4). Nothing is hidden -- the
+% peak stays as its own column, and the SPIKE shocks are listed explicitly below with what
+% they WOULD have ranked at, so the demotion is visible rather than silent.
+[~, ord] = sort([R_.Dpers], 'descend');
+[~, ord_peak] = sort([R_.peakD], 'descend');   % kept for the demotion audit only
 
 % ======================= WHAT EACH SHOCK IS, AND WHERE IT ENTERS =======================
 % Read off the .mod, never hand-transcribed, so this cannot drift from the model the way a
@@ -240,7 +262,7 @@ for k = 1:numel(R_)
 end
 
 L = {};
-L{end+1} = '================== DEMAND-vs-GVA WEDGE: ALL SHOCKS BY ABSOLUTE SIZE ==================';
+L{end+1} = '============ DEMAND-vs-GVA WEDGE: ALL SHOCKS BY PERSISTENT WEDGE SIZE ============';
 L{end+1} = sprintf('timestamp=%s   au_pac.mod sha1=%s', datestr(now,31), mod_sha1);
 L{end+1} = sprintf('dims: %d endo / %d exo / %d param   REGIME=0   horizon h=0..%d   shocks at 1 s.d.', ...
                    n, ne, np, H-2);
@@ -250,7 +272,7 @@ L{end+1} = 'NO theta_E and NO reconciliation line (cap_rec_E / sup_rec_E) in eit
 L{end+1} = 'RAW accounting gap. iv_gap enters both aggregates identically and cancels.';
 L{end+1} = '';
 L{end+1} = 'COLUMNS';
-L{end+1} = '  |D|pp    : max_h |D(h)| at 1 s.d., in pp of GDP.  *** THE SORT KEY ***';
+L{end+1} = '  |D|pp    : max_h |D(h)| at 1 s.d., in pp of GDP -- the PEAK. Reported, not ranked on.';
 L{end+1} = '  @h       : the horizon where that maximum falls.';
 L{end+1} = '  GVA      : ln_Q at @h -- the value-added impact.';
 L{end+1} = '  DEMAND   : ln_Q_div at @h -- the final-demand impact.  (DEMAND - GVA = +/-|D|pp)';
@@ -259,16 +281,21 @@ L{end+1} = '  FREE%    : the census metric (|D| over peak |ln_Q_div|), for cross
 L{end+1} = '  dominant : the largest single term of the exact attribution at @h, and its value.';
 L{end+1} = '             A SUPPLY-SECTOR label (MINING/DWELLINGS/AGRIC VA) means output moved with no';
 L{end+1} = '             demand counterpart. "demand" means final demand moved and no sector supplied it.';
-L{end+1} = '  @0 / p4+ / @200 : |D| at impact, the largest |D| at any h>=4, and |D| at h=200.';
+L{end+1} = '  @0       : |D| at impact.';
+L{end+1} = '  p4+      : the largest |D| at any h>=4.  *** THE SORT KEY ***';
+L{end+1} = '  @200     : |D| at h=200 -- what never goes away.';
 L{end+1} = '  shape    : SPIKE     = p4+ < 25% of peak -- an impact blip that does not survive.';
 L{end+1} = '             PERMANENT = @200 > 25% of peak -- a hole that never closes.';
 L{end+1} = '             hump      = neither: a genuine but transitory medium-horizon wedge.';
 L{end+1} = '';
-L{end+1} = '⚠ READ SHAPE BEFORE SIZE. The sort key is the PEAK, which cannot distinguish a';
-L{end+1} = 'one-quarter accounting blip from a permanent hole. eps_q ranks #1 on peak and is a';
-L{end+1} = 'SPIKE; eps_nt ranked #3 and was PERMANENT. They are not the same kind of defect and';
-L{end+1} = 'do not deserve the same effort. The per-shock section below gives the reason WHY in';
-L{end+1} = 'each case -- read off the .mod, not maintained by hand.';
+L{end+1} = '⚠ THE SORT KEY IS p4+, NOT THE PEAK, AND THAT IS A RULING (2026-08-06) -- see the note';
+L{end+1} = 'at the sort in demand_va_wedge_table.m for the three rejected alternatives. Ranking on';
+L{end+1} = 'the peak cannot distinguish a one-quarter accounting blip from a permanent hole, and it';
+L{end+1} = 'put two identity injections (eps_q, eps_nmk -- 17% of the table between them) at the head';
+L{end+1} = 'of a worklist they do not belong at the head of. Nothing is hidden by the change: the peak';
+L{end+1} = 'is still a column, and the DEMOTED block below names every shock the change moved and by';
+L{end+1} = 'how much. The per-shock section gives the reason WHY in each case -- read off the .mod,';
+L{end+1} = 'not maintained by hand.';
 L{end+1} = '';
 L{end+1} = sprintf('%-16s %8s %5s %9s %9s %8s %8s  %-14s %9s  %8s %8s %8s  %-9s', ...
                    'shock','|D|pp','@h','GVA','DEMAND','W/GVA%','FREE%','dominant','value', ...
@@ -281,41 +308,74 @@ for k = ord
         r.D0, r.Dpers, r.D200, r.shape); %#ok<AGROW>
 end
 
-pk = [R_.peakD];
+pk = [R_.peakD];    % peak         -- reported, and the historically-quoted total
+ps = [R_.Dpers];    % persistent   -- THE SORT KEY
 L{end+1} = repmat('-',1,104);
 L{end+1} = sprintf('%d shocks with nonzero stderr, of %d declared.', numel(R_), ne);
-L{end+1} = sprintf('|D|pp  total %.4f  mean %.4f  median %.4f  max %.4f', ...
+L{end+1} = sprintf('PEAK       |D|pp  total %.4f  mean %.4f  median %.4f  max %.4f', ...
                    sum(pk), mean(pk), median(pk), max(pk));
-cum = cumsum(pk(ord)); tot = sum(pk);
+L{end+1} = sprintf('PERSISTENT p4+    total %.4f  mean %.4f  median %.4f  max %.4f   <- ranked on this', ...
+                   sum(ps), mean(ps), median(ps), max(ps));
+L{end+1} = sprintf('  the gap between them, %.4f pp, is impact-only wedge: it exists for one quarter', sum(pk)-sum(ps));
+L{end+1} = '  and no structural change can reach it, because nothing is behaving when it happens.';
+cum = cumsum(ps(ord)); tot = sum(ps);
 n50 = find(cum >= 0.50*tot, 1); n80 = find(cum >= 0.80*tot, 1);
-L{end+1} = sprintf('CONCENTRATION: the top %d shocks carry 50%% of the total wedge; the top %d carry 80%%.', n50, n80);
+L{end+1} = sprintf('CONCENTRATION: the top %d shocks carry 50%% of the PERSISTENT wedge; the top %d carry 80%%.', n50, n80);
 L{end+1} = sprintf('  -> the top %d are: %s', n50, strjoin({R_(ord(1:n50)).name}, ' '));
 L{end+1} = '';
 L{end+1} = sprintf('(%d of those move NOTHING at all despite a nonzero stderr -- excluded from the worklist below.)', sum([R_.inert]));
 L{end+1} = '';
-L{end+1} = 'BY DOMINANT TERM (count and summed |D|pp) -- this is the worklist:';
+
+% ---- DEMOTION AUDIT: make the ruling's effect visible instead of silent --------------
+% A change of sort key that is not shown is indistinguishable from a change that hides a
+% finding. Every shock whose rank moved by more than two places is named, with both keys.
+L{end+1} = 'DEMOTED / PROMOTED by ranking on p4+ instead of the peak (rank moves > 2 places):';
+rank_new = zeros(1,numel(R_)); rank_new(ord)      = 1:numel(R_);
+rank_old = zeros(1,numel(R_)); rank_old(ord_peak) = 1:numel(R_);
+mv = rank_new - rank_old;               % >0 = demoted (moved down the list)
+[~, omv] = sort(abs(mv), 'descend');
+nmv = 0;
+for k = omv
+    if abs(mv(k)) <= 2 || R_(k).inert, continue; end
+    nmv = nmv + 1; if nmv > 10, break; end
+    if mv(k) > 0, tag = 'DEMOTED '; else, tag = 'promoted'; end
+    L{end+1} = sprintf('   %s %-16s #%d -> #%d   peak %.4f  p4+ %.4f  (%s)', ...
+                       tag, R_(k).name, rank_old(k), rank_new(k), R_(k).peakD, R_(k).Dpers, R_(k).shape); %#ok<AGROW>
+end
+if nmv == 0, L{end+1} = '   (none -- the two keys agree to within two places everywhere)'; end
+L{end+1} = '';
+
+L{end+1} = 'BY DOMINANT TERM (count and summed PERSISTENT |D|pp) -- this is the worklist:';
 ud = unique({R_(~[R_.inert]).dom});
 agg = zeros(1,numel(ud)); cnt = zeros(1,numel(ud));
 for q = 1:numel(ud)
     sel = strcmp({R_.dom}, ud{q}) & ~[R_.inert];
-    cnt(q) = sum(sel); agg(q) = sum(pk(sel));
+    cnt(q) = sum(sel); agg(q) = sum(ps(sel));
 end
 [~, oq] = sort(agg, 'descend');
 for q = oq
-    L{end+1} = sprintf('   %-14s %3d shock(s)   summed |D| = %8.4f pp  (%4.1f%% of total)', ...
+    L{end+1} = sprintf('   %-14s %3d shock(s)   summed p4+ = %8.4f pp  (%4.1f%% of persistent total)', ...
                        ud{q}, cnt(q), agg(q), 100*agg(q)/tot); %#ok<AGROW>
 end
 L{end+1} = '';
-L{end+1} = 'BY SHAPE -- the worklist that peak-ranking cannot give you:';
+L{end+1} = 'BY SHAPE -- both keys, because the contrast IS the finding:';
+L{end+1} = '   (peak = what the shock does at its worst; p4+ = what survives to be worked on)';
 us = {'PERMANENT','hump','SPIKE'};
 for q = 1:numel(us)
     sel = strcmp({R_.shape}, us{q});
     if ~any(sel), continue; end
-    nmz = {R_(sel).name}; [~,oz] = sort([R_(sel).peakD],'descend'); nmz = nmz(oz);
-    L{end+1} = sprintf('   %-10s %3d shock(s)   summed |D| = %8.4f pp  (%4.1f%% of total)', ...
-                       us{q}, sum(sel), sum(pk(sel)), 100*sum(pk(sel))/tot); %#ok<AGROW>
+    nmz = {R_(sel).name}; [~,oz] = sort([R_(sel).Dpers],'descend'); nmz = nmz(oz);
+    L{end+1} = sprintf('   %-10s %3d shock(s)   peak %8.4f pp (%4.1f%%)   p4+ %8.4f pp (%4.1f%%)', ...
+                       us{q}, sum(sel), sum(pk(sel)), 100*sum(pk(sel))/sum(pk), ...
+                       sum(ps(sel)), 100*sum(ps(sel))/tot); %#ok<AGROW>
     L{end+1} = sprintf('        %s', strjoin(nmz(1:min(8,numel(nmz))), ' ')); %#ok<AGROW>
 end
+L{end+1} = '';
+L{end+1} = 'The SPIKE row is the point of the ruling: it is a large share of the PEAK total and a';
+L{end+1} = 'negligible share of the PERSISTENT one. eps_q and eps_nmk are IS residuals injected into';
+L{end+1} = 'contemporaneous gap DEFINITIONS (au_pac.mod yhat_nm_dem / yhat_nmk_dem), so they displace';
+L{end+1} = 'the identity for exactly one quarter. Stage E already books the whole of it in ln_Q_E via';
+L{end+1} = 'sup_rec_E. They remain OPEN and DISCLOSED on the raw metric; they are not worklist items.';
 L{end+1} = '';
 L{end+1} = '======================= WHAT EACH SHOCK IS, AND WHERE IT ENTERS =======================';
 L{end+1} = 'Both columns are read off au_pac.mod at run time. "is" = the shocks-block comment.';

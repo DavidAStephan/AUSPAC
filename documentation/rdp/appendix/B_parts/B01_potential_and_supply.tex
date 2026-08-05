@@ -90,10 +90,21 @@
   \label{eq:B:ln_QN_ag}
 \end{equation}
 
-\textit{\texttt{ln\_QN\_g\_target}: Government spending potential growth target.}
+\textit{\texttt{ln\_QN\_g\_target}: Government \emph{investment} potential target
+(aggregate potential).}
 \begin{equation}
-  \ln QN^{g}_{target,t} = \ln QN^{g}_{target,t-1} + g_g
+  \ln QN^{g}_{target,t} = \ln QN^{g}_{target,t-1}
+    + \bigl(\Delta\ln y^{*}_{t} + (g_g - g_y)\bigr)
   \label{eq:B:ln_QN_g_target}
+\end{equation}
+
+\textit{\texttt{ln\_QN\_gc\_target}: Government \emph{consumption} potential target
+(non-market potential; $\chi_{g,nmk} = 1$).}
+\begin{equation}
+  \ln QN^{gc}_{target,t} = \ln QN^{gc}_{target,t-1}
+    + \bigl(\chi_{g,nmk}\,\Delta\ln y^{*,nmk}_{t}
+      + (1-\chi_{g,nmk})\,\Delta\ln y^{*}_{t} + (g_g - g_y)\bigr)
+  \label{eq:B:ln_QN_gc_target}
 \end{equation}
 
 \textit{\texttt{ln\_QN\_recon}: Aggregate potential reconstruction identity.}

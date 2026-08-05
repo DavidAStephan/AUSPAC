@@ -36,7 +36,8 @@ Notation & Description & Units \\
 $\ln G_t$             & Government final consumption (log level)   & fraction \\
 $\ln I^G_t$           & General-government investment (log level)  & fraction \\
 $\ln K^g_t$           & Public-capital stock (PIM accumulator)     & fraction \\
-$\ln QN^{g,\text{tgt}}_t$ & Government spending potential target   & fraction \\
+$\ln QN^{g,\text{tgt}}_t$ & Government \emph{investment} target (aggregate potential) & fraction \\
+$\ln QN^{gc,\text{tgt}}_t$ & Government \emph{consumption} target (non-market potential) & fraction \\
 $\gap{y}^{au}_t$      & Output gap                                & fraction \\
 $g_y$                 & BGP drift (\%/quarter)                    & \%/quarter \\
 \bottomrule
@@ -45,17 +46,46 @@ $g_y$                 & BGP drift (\%/quarter)                    & \%/quarter \
 
 \paragraph{Target.}
 Government consumption and public investment each error-correct in log levels toward a
-de-drifted copy of aggregate potential.  The anchor tracks potential growth offset by
-the government-versus-output drift wedge, which is identically zero because government
-demand is imposed to grow on the balanced-growth path at the master rate $g_y = 0.75$\,\%/q:
+de-drifted potential anchor, but \emph{not toward the same one}.  Each anchor tracks
+potential growth offset by the government-versus-output drift wedge, which is identically
+zero because government demand is imposed to grow on the balanced-growth path at the
+master rate $g_y = 0.75$\,\%/q.  Public investment is anchored to aggregate potential,
 
 \begin{equation}
   \label{eq:govt_target}
   \ln QN^{g,\text{tgt}}_t
   \;=\; \ln QN^{g,\text{tgt}}_{t-1}
   \;+\; \bigl(\Delta\ln y^\star_t + (g_g - g_y)\bigr),
-  \qquad g_g = g_y = 0.75.
+  \qquad g_g = g_y = 0.75,
 \end{equation}
+
+while government \emph{consumption} is anchored to the potential of the output it actually
+buys --- non-market (public-services) potential:
+
+\begin{equation}
+  \label{eq:govt_gc_target}
+  \ln QN^{gc,\text{tgt}}_t
+  \;=\; \ln QN^{gc,\text{tgt}}_{t-1}
+  \;+\; \bigl(\chi_{g,\text{nmk}}\,\Delta\ln y^{\star,\text{nmk}}_t
+        + (1-\chi_{g,\text{nmk}})\,\Delta\ln y^{\star}_t
+        + (g_g - g_y)\bigr),
+  \qquad \chi_{g,\text{nmk}} = 1.
+\end{equation}
+
+The composition weight $\chi_{g,\text{nmk}}$ is not an elasticity and is not fitted: government
+consumption is by construction the definitional purchaser of the government-funded share of
+public-services output (equation~\eqref{eq:govt_ownprod} below), so the arithmetically
+consistent anchor for its long-run level is the potential of that output, and the weight is
+one.  Both anchors have the same steady state --- each cumulates a $g_g$ drift --- so the
+government share of GDP is constant along the balanced-growth path either way, and setting
+$\chi_{g,\text{nmk}} = 0$ collapses \eqref{eq:govt_gc_target} onto \eqref{eq:govt_target} and
+reproduces the previous specification bit-identically.
+
+The anchor for public investment is deliberately \emph{not} re-pointed.  General-government
+GFCF has a non-market value-added content of only $n_{gi} = 0.0192$, so re-pointing it would
+add government demand whose value-added counterpart is drained by the demand--supply
+reconciliation rather than supplied by the non-market sector --- creating a new permanent
+demand-versus-value-added wedge in the course of closing another.
 
 \paragraph{Short-run dynamics.}
 Government-consumption growth follows a persistent autoregression, an error-correction
@@ -66,7 +96,7 @@ pull toward the potential target, and a countercyclical stabiliser:
   \Delta\ln G_t
   \;=\; g_g
   \;+\; \rho_g\,\bigl(\Delta\ln G_{t-1} - g_g\bigr)
-  \;+\; b_{0,g}\,\bigl(\ln QN^{g,\text{tgt}}_{t-1} - \ln G_{t-1}\bigr)
+  \;+\; b_{0,g}\,\bigl(\ln QN^{gc,\text{tgt}}_{t-1} - \ln G_{t-1}\bigr)
   \;+\; \phi_g\,\gap{y}^{au}_t
   \;+\; \varepsilon^g_t.
 \end{equation}
@@ -75,7 +105,23 @@ The level-EC term $(b_{0,g} > 0)$ prevents the government-spending shock $\varep
 from injecting a permanent drift into demand, making the long-run response steady-state
 neutral.  The stabiliser $\phi_g < 0$ shaves spending when the output gap is positive,
 providing mild automatic stabilisation.  Government investment mirrors the same structure
-without a stabiliser term.
+without a stabiliser term and error-corrects to $\ln QN^{g,\text{tgt}}$.
+
+The consumption anchor matters for more than bookkeeping.  Under the previous
+aggregate-potential rule, a shock that raised non-market potential specifically --- the
+care-economy trend $\varepsilon^{nt}$ is the leading case, worth $+1.68$ per cent of
+non-market potential and hence, one-for-one, of non-market value added --- lifted government
+consumption by only $0.28$ per cent, because $\ln QN^{g,\text{tgt}}$ cumulated
+\emph{aggregate} potential.  The other $83$ per cent of the supply increase had no purchaser
+in the expenditure accounts and was absorbed by the demand--supply reconciliation instead.
+Re-pointing the consumption anchor closes that gap: the residual demand-versus-value-added
+wedge under $\varepsilon^{nt}$ falls from $0.174$ to $0.031$\,pp of GDP on adoption
+($-82$ per cent) and changes character, from a permanent shortfall of $-0.158$\,pp at
+$h = 200$ to a small transitory overshoot
+(\texttt{dynare/diagnostics/demand\_va\_wedge\_table.m}).  What remains is the $37.2$ per cent of non-market
+output that households rather than government purchase; consumption in AUSPAC is a single
+aggregate with no composition channel, so that share is still delivered by error correction
+rather than by an explicit demand leg.
 
 The honesty of this specification demands a candid disclosure.  Australian data reject
 the level-EC form behaviourally: OLS on the sample delivers a negative consumption-growth
@@ -135,35 +181,48 @@ aggregate as
   \Delta\ln Q^{\text{nmk}}_{dem,t}
   \;\supset\;
   w_{gc}\,w_{nm,g}\,(\Delta\ln G_t - g_g)
-  \;+\; w_{gi}\,n_{ib}\,(\Delta\ln I^G_t - g_g),
+  \;+\; w_{gi}\,n_{gi}\,(\Delta\ln I^G_t - g_g),
 \end{equation}
 
-where $w_{nm,g} = 0.581727$ is the non-market VA content of government spending (from
-the input-output bridge), $n_{ib} = 0.013219$ the general-government-investment VA
-content, and $w_{gc} = 0.20$, $w_{gi} = 0.04$ the expenditure shares.  The derived
-own-production loading is
+where $w_{nm,g} = 0.577098$ is the non-market VA content of government spending (from
+the input-output bridge), $n_{gi} = 0.019175$ the general-government-investment VA
+content --- its own input-output column, split from the business-investment content
+$n_{ib} = 0.021479$ --- and $w_{gc} = 0.20$, $w_{gi} = 0.04$ the expenditure shares.  The
+derived own-production loading is
 
 \begin{equation}
   \label{eq:theta_gnmk}
   \theta_{g,\text{nmk}}
   \;=\; \frac{w_{nm,g}\,w_{gc}}{w^{QN}_{\text{nmk}}}
-  \;=\; \frac{0.581727 \times 0.20}{0.1849}
-  \;=\; 0.6292,
+  \;=\; \frac{0.577098 \times 0.20}{0.1849}
+  \;=\; 0.6242,
 \end{equation}
 
 under the hard constraint $w_{nm,g}\,w_g \le w^{QN}_{\text{nmk}}$.  A symmetric
 income-netting identity removes the same government-funded production from private
 (consumption) income, so the demand loop closes balanced-budget.
 
-The consequence is that a government spending expansion is \emph{supply-side, not a
-demand boom}: the expansion lifts public-services value-added via the own-production route
+The consequence is that a government spending expansion works substantially through the
+supply side: the expansion lifts public-services value-added via the own-production route
 while the balanced-budget income netting offsets private demand.  The signature
 response to a 1\,pp shock to government expenditure ($\varepsilon^{g}$, fraction class, so
 1\,pp $= 0.01$ on the growth rate, not 1\,pp of GDP) under the production VAR
-regime --- output gap $\gap{y}^{au} = +0.390$\,per\,cent at Q4, exchange rate
-$s^{gap} = -0.243$\,per\,cent at Q13, and CPI essentially flat at
-$\pi_{au} = +0.0118$\,\%/quarter at Q4 --- confirms the own-production character of the
-transmission.
+regime is an output gap $\gap{y}^{au} = +0.386$\,per\,cent at Q4, an exchange rate
+$s^{gap} = -0.248$\,per\,cent at Q14, and CPI essentially flat at
+$\pi_{au} = +0.0118$\,\%/quarter at Q4.
+
+That GDP \emph{response} must not be read as the multiplier, and an earlier version of this
+paper did read it that way.  The same shock raises government spending by only about
+$0.51$ per cent of GDP at Q4, so the impact multiplier is $+0.776$ and the cumulative
+four-quarter multiplier $+0.787$ --- mainstream short-run magnitudes, not modest ones
+(\texttt{dynare/diagnostics/fiscal\_multiplier.m}).  The supply-side reading is therefore a
+statement about the long run and not about the first two years: the cumulative multiplier
+decays to $+0.342$ by twenty quarters and turns negative ($-0.273$) by forty, as $b_{0,g}$
+error-corrects $\ln G$ back to target while the consumption and investment crowding-out legs
+outlast the impulse.  We assert no external benchmark for these figures: no Australian
+government-spending multiplier estimate is available to us from a primary source, and the
+comparable FR-BDF figure (impact multiplier above one) is for a large, relatively closed
+economy and is not an appropriate anchor for Australia.
 
 \subsubsection{The Government Deflator}
 \label{sec:govt_deflator}

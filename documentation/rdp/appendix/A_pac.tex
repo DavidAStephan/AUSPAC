@@ -402,8 +402,15 @@ documentation, but the \emph{live} REGIME$=0$ expectation for these blocks
 uses the analytical $\kappa$ growth-neutral form \eqref{eq:pac_kappa}
 rather than the frozen literal; the frozen literal is bypassed in production.
 Second, the consumption $h$-vector is evaluated net of the persistent
-potential-output anchor $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w^m_{qn}\ln Q^N_{m,cyc})$
-(a growth-neutrality fix applied after the regeneration step).
+potential-output anchor
+$(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w^m_{qn}\ln Q^N_{m,cyc})/s^{inc}_{dom}$
+(a growth-neutrality fix applied after the regeneration step; the divisor is the
+domestic-income normalisation of Section~\ref{sec:c_target}, carried here so that
+the netting matches the $\hat{c}$ base term for term).  The netting is textual
+only in the deployed model: the own-target-lag loading $h^{c}_{\hat{c},1}$ is
+exactly zero after the pure-cointegration target of Section~\ref{sec:c_target}, so
+the term is multiplied by zero and no $h$-vector regeneration is triggered when the
+base changes.
 
 Table~\ref{tab:hvectors} reproduces the full coefficient matrix from
 \texttt{au\_pac.mod}.

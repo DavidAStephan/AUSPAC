@@ -88,6 +88,33 @@ ag_ibx,0.012063,nominal_basic_price,AGRICULTURE VA content per $ of BUSINESS GFC
 leak_ibx,0.323403,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of BUSINESS GFCF (this is what mu_iad_ib must reproduce)
 s_ibx_val,0.669154,nominal_gross_share,GROSS-VALUE share of BUSINESS GFCF in TOTAL GFCF. ⚠ s_ibx_val + s_ih_val + s_gi_val = 1.005736 NOT 1: the general-government column has its OWN residential-building row (3478.1 AUD m) which s_ih_val counts and the partition assigns to gi. Use s_ihp_val for the partition leg
 s_ihp_val,0.152649,nominal_gross_share,GROSS-VALUE share of the ih PARTITION LEG in total GFCF = residential building bought by private + public corporations only (general-government residential building sits in the gi leg). s_ibx_val + s_ihp_val + s_gi_val == 1 exactly. The CONTENT is unaffected -- both slices are multiples of the same single product row so m_ih_io is identical either way; only the weight differs
+imp_c,0.215480,nominal_basic_price,IMPORT content per $ of c (direct imported final demand + imported intermediates pulled in by the domestic chain). THIS is what mu_iad_c must reproduce, not leak_c
+tax_c,0.013582,nominal_basic_price,NET-PRODUCT-TAX content per $ of c = leak_c - imp_c. Charging this to the import block overstates import content by exactly this much
+imp_ib,0.284784,nominal_basic_price,IMPORT content per $ of ib (direct imported final demand + imported intermediates pulled in by the domestic chain). THIS is what mu_iad_ib must reproduce, not leak_ib
+tax_ib,0.009858,nominal_basic_price,NET-PRODUCT-TAX content per $ of ib = leak_ib - imp_ib. Charging this to the import block overstates import content by exactly this much
+imp_g,0.095941,nominal_basic_price,IMPORT content per $ of g (direct imported final demand + imported intermediates pulled in by the domestic chain). THIS is what mu_iad_g must reproduce, not leak_g
+tax_g,0.006683,nominal_basic_price,NET-PRODUCT-TAX content per $ of g = leak_g - imp_g. Charging this to the import block overstates import content by exactly this much
+imp_x,0.121274,nominal_basic_price,IMPORT content per $ of x (direct imported final demand + imported intermediates pulled in by the domestic chain). THIS is what mu_iad_x must reproduce, not leak_x
+tax_x,0.010432,nominal_basic_price,NET-PRODUCT-TAX content per $ of x = leak_x - imp_x. Charging this to the import block overstates import content by exactly this much
+imp_xnr,0.168793,nominal_basic_price,IMPORT content per $ of the xnr carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_xnr,0.014878,nominal_basic_price,NET-PRODUCT-TAX content per $ of the xnr carved leg = leak_xnr - imp_xnr
+imp_cnr,0.269573,nominal_basic_price,IMPORT content per $ of the cnr carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_cnr,0.011988,nominal_basic_price,NET-PRODUCT-TAX content per $ of the cnr carved leg = leak_cnr - imp_cnr
+imp_xres,0.076664,nominal_basic_price,IMPORT content per $ of the xres carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_xres,0.006258,nominal_basic_price,NET-PRODUCT-TAX content per $ of the xres carved leg = leak_xres - imp_xres
+imp_xag,0.141590,nominal_basic_price,IMPORT content per $ of the xag carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_xag,0.022667,nominal_basic_price,NET-PRODUCT-TAX content per $ of the xag carved leg = leak_xag - imp_xag
+imp_xoth,0.171276,nominal_basic_price,IMPORT content per $ of the xoth carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_xoth,0.014167,nominal_basic_price,NET-PRODUCT-TAX content per $ of the xoth carved leg = leak_xoth - imp_xoth
+imp_ih,0.182387,nominal_basic_price,IMPORT content per $ of the ih carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_ih,0.011245,nominal_basic_price,NET-PRODUCT-TAX content per $ of the ih carved leg = leak_ih - imp_ih
+imp_gi,0.263295,nominal_basic_price,IMPORT content per $ of the gi carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_gi,0.009875,nominal_basic_price,NET-PRODUCT-TAX content per $ of the gi carved leg = leak_gi - imp_gi
+imp_ibx,0.313865,nominal_basic_price,IMPORT content per $ of the ibx carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg
+tax_ibx,0.009537,nominal_basic_price,NET-PRODUCT-TAX content per $ of the ibx carved leg = leak_ibx - imp_ibx
+frame_imp_c,0.215480,nominal_basic_price,FRAME 1 of 3 -- IMPORT content of consumption (direct+indirect). The like-for-like comparator for the model parameter omega_pc = 0.2162 (au_pac.mod:1315 ABS 5209 basis)
+frame_leak_c,0.229063,nominal_basic_price,FRAME 2 of 3 -- IMPORTS PLUS NET PRODUCT TAXES per $ of consumption. Identical to w_nm_m (asserted). NOT an import content and must never be read as one
+frame_unrouted_c,0.434436,nominal_basic_price,FRAME 3 of 3 -- 1 - m_c - n_c: imports + net product taxes + the mining/agriculture/dwellings VA that au_pac.mod routes nowhere. The three frames are ASSERTED nested
 leontief_va_ratio,1.000000,diagnostic,sum(B*f_totalFD)/GVA -- ASSERTED == 1.000000 at 1e-6. Was 1.020185 on the pre-2026-08-04 basis (Table7 industry-axis inverse applied to Table2 product-axis imports-inclusive final demand). See the BASIS REWRITE note at the head of build_io_bridge.m
 leontief_x_ratio,1.000000,diagnostic,sum(L*f_totalFD)/sum(x) -- ASSERTED == 1.000000 at 1e-6. Was 0.988662
 leontief_resid_share,0.000000,diagnostic,sum|L*f-x|/sum(x) the PRODUCT-LEVEL miss -- ASSERTED == 0 at 1e-6. Was 0.092855 (9.29 per cent of gross output)

@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 0dcb3b66ce..., HEAD c2e1ae91ac, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-07-28T15:26:12)
+% Source: dynare/aux/model_object.json (mod_sha1 be47509c04..., HEAD 90ae9ac1f9, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-05T21:37:13)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -28,6 +28,7 @@ $b^{\hat{y}^{nmk},gap}$ & \texttt{b\_yhat\_nmk\_gap} & Belief-VAR: non-market ou
 $b^{\hat{y}^{US}}$ & \texttt{b\_yhat\_us} & Belief-VAR: US output gap state & gap \\
 $\hat{c}$ & \texttt{c\_hat} & Consumption PAC short-run deviation & gap \\
 $ca^{gap}$ & \texttt{ca\_gap} & Current account gap & fraction \\
+\texttt{cap\_rec\_E} & \texttt{cap\_rec\_E} & Expenditure-side mirror of the production-side demand-to-potential ECs (fraction, SS=0), report-only\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{cf\_ibm\_gap} & \texttt{cf\_ibm\_gap} & Mining quasi-rent cash flow to reproducible capital; scaled by theta\_ibm\_cf in investment target ib\_m\_hat.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $cn^{gap}$ & \texttt{cn\_gap} & China industrial production gap & pp \\
 $cp^{gap}$ & \texttt{cp\_gap} & Sovereign risk premium gap & pp/quarter \\
@@ -55,6 +56,7 @@ $\Delta \ln(ih)_1$ & \texttt{dln\_ih\_1} & Housing investment first lag state & 
 $\Delta \ln(ih^*)$ & \texttt{dln\_ih\_star\_bar} & Housing investment ECM target growth & log-diff \\
 \texttt{dln\_k} & \texttt{dln\_k} & De-drifted aggregate business-capital growth: PIM on (dln\_ib - g\_ib) with delta\_k/g\_y weights; strips to dln\_k\_nm for non-mining potential.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(K_{dw})$ & \texttt{dln\_k\_dw} & Dwellings capital growth & log-diff \\
+\texttt{dln\_k\_dw\_use} & \texttt{dln\_k\_dw\_use} & Stage H: the RENT-volume flow the production identity and the iad twins read\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{dln\_k\_g} & \texttt{dln\_k\_g} & De-drifted public-capital growth: PIM on (dln\_ig - g\_g); enters non-market (public-services) potential dln\_y\_star\_nmk at kappa\_qk\_g.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{dln\_k\_m} & \texttt{dln\_k\_m} & De-drifted mining-capital growth: PIM on dln\_ib\_m; enters dln\_y\_star\_m via time-to-build lags 4-16 and the ln\_N\_m accelerator.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(K_{nm})$ & \texttt{dln\_k\_nm} & Non-mining capital stock growth & log-diff \\
@@ -77,8 +79,12 @@ $\Delta \ln(uc_k)$ & \texttt{dln\_uc\_k} & Capital user-cost growth & log-diff \
 $\Delta \ln(ulc)$ & \texttt{dln\_ulc} & Unit labour cost growth & log-diff \\
 $\Delta \ln(wdr)$ & \texttt{dln\_wdr} & World demand trend growth & log-diff \\
 $\Delta \ln(x)$ & \texttt{dln\_x} & Export volume growth & log-diff \\
+\texttt{dln\_x\_ag\_cap} & \texttt{dln\_x\_ag\_cap} & STAGE N: farm-export CAPACITY flow (mirror of dln\_x\_res\_cap). SS=0.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{dln\_x\_ag\_use} & \texttt{dln\_x\_ag\_use} & Stage I: the FARM-export flow the production identity and the iad twins read. = chi\_xag*eta\_xag*(yhat\_ag\_gap - yhat\_ag\_gap(-1)). SS=0.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(x_{nonres})$ & \texttt{dln\_x\_nonres} & Non-resource export growth & log-diff \\
 $\Delta \ln(x_{res})$ & \texttt{dln\_x\_res} & Resource export growth & log-diff \\
+\texttt{dln\_x\_res\_cap} & \texttt{dln\_x\_res\_cap} & Resource-export growth imputed from mining CAPACITY, not mining OUTPUT. SS=0. See :356\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{dln\_x\_res\_use} & \texttt{dln\_x\_res\_use} & Stage G: the resource-export flow the production identity and the iad twins ACTUALLY read\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\Delta \ln(\bar{y}^*)$ & \texttt{dln\_y\_star} & Aggregate potential growth & log-diff \\
 $\Delta \ln(\bar{y}^*)_{ag}$ & \texttt{dln\_y\_star\_ag} & Agriculture potential growth & log-diff \\
 $\Delta \ln(\bar{y}^*)_{dw}$ & \texttt{dln\_y\_star\_dw} & Dwellings potential growth & log-diff \\
@@ -118,7 +124,9 @@ $\bar{i}$ & \texttt{ibar} & AU neutral policy rate & pp/quarter \\
 $\bar{i}_{US}$ & \texttt{ibar\_us} & US neutral interest rate & pp/quarter \\
 $\hat{ih}$ & \texttt{ih\_hat} & Housing investment PAC short-run deviation & fraction \\
 $inc\_out^{gap}$ & \texttt{inc\_out\_gap} & Income outflow gap (foreign ownership) & fraction \\
+\texttt{iv\_ag} & \texttt{iv\_ag} & STAGE M: the FARM inventory position -- the part of a farm-output surprise that\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $iv^{gap}$ & \texttt{iv\_gap} & Inventory change contribution to GDP & fraction \\
+\texttt{iv\_m} & \texttt{iv\_m} & STAGE O: the MINING inventory position -- mining output produced and not\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $iv_{stock}$ & \texttt{iv\_stock} & Inventory stock gap & fraction \\
 $lev^{nfc,gap}$ & \texttt{lev\_nfc\_gap} & NFC leverage gap & pp \\
 $lfp^{gap}$ & \texttt{lfp\_gap} & Cyclical participation gap & fraction \\
@@ -144,7 +152,7 @@ $L^{eff,cyc}$ & \texttt{ln\_Leff\_cyc} & De-drifted effective labour deviation (
 \texttt{ln\_MN} & \texttt{ln\_MN} & nominal imports = real imports x import deflator\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln N$ & \texttt{ln\_N} & Aggregate employment log-level & log \\
 $\ln N_{ag}$ & \texttt{ln\_N\_ag} & Agriculture employment log-level & log \\
-\texttt{ln\_N\_eff} & \texttt{ln\_N\_eff} & \textsc{[undescribed]} & \textsc{[units?]} \\
+\texttt{ln\_N\_eff} & \texttt{ln\_N\_eff} & CES labour INPUT LEVEL = pop x partrate x hours x (1-u*)\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{ln\_N\_m} & \texttt{ln\_N\_m} & Mining employment gap: n\_q\_m on trend-netted mining output growth plus a3\_nem*(dln\_ib\_m - dln\_k\_m); feeds ln\_n\_level at share\_n\_m.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln N_{nmk}$ & \texttt{ln\_N\_nmk} & Non-market employment log-level & log \\
 $\ln N_{nonfarm}$ & \texttt{ln\_N\_nonfarm} & Non-farm employment log-level & log \\
@@ -158,6 +166,7 @@ $\ln Q^N_{cyc}$ & \texttt{ln\_QN\_cyc} & De-drifted aggregate potential & log \\
 $\ln Q^N_{dw}$ & \texttt{ln\_QN\_dw} & Dwellings potential output (log-level) & log \\
 \texttt{ln\_QN\_g} & \texttt{ln\_QN\_g} & Cumulated tax-financed government output contribution (own-production G plus govt investment); netted out of the c\_hat income base.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln Q^N_{g,tgt}$ & \texttt{ln\_QN\_g\_target} & Government spending potential target & log \\
+\texttt{ln\_QN\_gc\_target} & \texttt{ln\_QN\_gc\_target} & drift+AR-deviation (SS=g\_g); level-EC to the govt-services target, lagged. dln\_g = govt CONSUMPTION.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln Q^N_m$ & \texttt{ln\_QN\_m} & Mining potential output (log-level) & log \\
 $\ln Q^N_{m,cyc}$ & \texttt{ln\_QN\_m\_cyc} & De-drifted mining potential & log \\
 $\ln Q^N_{nm}$ & \texttt{ln\_QN\_nm} & Non-mining market potential output (log-level) & log \\
@@ -310,6 +319,7 @@ $\sigma_{ig,nom}$ & \texttt{share\_ig\_nom} & Government investment nominal shar
 $\sigma_{ih,nom}$ & \texttt{share\_ih\_nom} & Housing investment nominal share deviation & fraction \\
 $\sigma_{m,nom}$ & \texttt{share\_m\_nom} & Imports nominal share deviation & fraction \\
 $\sigma_{x,nom}$ & \texttt{share\_x\_nom} & Exports nominal share deviation & fraction \\
+\texttt{sup\_rec\_E} & \texttt{sup\_rec\_E} & Expenditure-side counterpart of the IS-residual sector shocks eps\_q/eps\_nmk (fraction, SS=0, I(0)), report-only\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\tau^{CIT,gap}$ & \texttt{tau\_CIT\_gap} & Corporate income tax rate gap & fraction \\
 $\tau_F$ & \texttt{tau\_F} & Financial sector transfer & fraction \\
 $\tau_G$ & \texttt{tau\_G} & Government transfer (automatic stabiliser + debt rule) & fraction \\
@@ -355,70 +365,71 @@ $\hat{yh}_{ratio}$ & \texttt{yh\_ratio\_hat} & Household income-output ratio gap
 $\hat{y}_E$ & \texttt{yhat\_E} & Expenditure-side output gap & fraction \\
 $\hat{y}^{ag}$ & \texttt{yhat\_ag\_gap} & Agriculture utilisation gap & fraction \\
 $\hat{y}$ & \texttt{yhat\_au} & Aggregate output gap & fraction \\
-\texttt{yhat\_cst\_rep} & \texttt{yhat\_cst\_rep} & Construction division demand gap (fraction, SS=0), report-only: s\_div\_cst*yhat\_nm\_resid + tilt\_cst; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{yhat\_cst\_rep} & \texttt{yhat\_cst\_rep} & Construction division demand gap (fraction, SS=0), report-only: s\_div\_cst*yhat\_nm\_dem + tilt\_cst; the 3 divisions sum to yhat\_nm\_dem.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}^{div}$ & \texttt{yhat\_div} & Divergence output gap & fraction \\
 $\hat{y}^{dom}$ & \texttt{yhat\_dom} & Domestic demand gap & fraction \\
 $\hat{y}^{dw}$ & \texttt{yhat\_dw\_gap} & Dwellings utilisation gap & fraction \\
-\texttt{yhat\_gds\_rep} & \texttt{yhat\_gds\_rep} & Goods division demand gap (fraction, SS=0), report-only: s\_div\_gds*yhat\_nm\_resid + tilt\_gds; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{yhat\_gds\_rep} & \texttt{yhat\_gds\_rep} & Goods division demand gap (fraction, SS=0), report-only: s\_div\_gds*yhat\_nm\_dem + tilt\_gds; the 3 divisions sum to yhat\_nm\_dem.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}_{nm}$ & \texttt{yhat\_nm} & Non-mining market output gap & fraction \\
-$\hat{y}^{nm,resid}$ & \texttt{yhat\_nm\_resid} & Non-mining residual output gap & fraction \\
+$\hat{y}^{nm,dem}$ & \texttt{yhat\_nm\_dem} & Non-mining market demand-side output gap (bottom-up final demand less non-mining potential); renamed from \texttt{yhat\_nm\_resid} & fraction \\
+$\hat{y}^{nmk,dem}$ & \texttt{yhat\_nmk\_dem} & Non-market demand-side output gap (non-market final demand less non-market potential); renamed from \texttt{yhat\_nmk\_resid} & fraction \\
 $\hat{y}^{nmk}$ & \texttt{yhat\_nmk\_gap} & Non-market output gap & fraction \\
-$\hat{y}^{nmk,resid}$ & \texttt{yhat\_nmk\_resid} & Non-market residual output gap & fraction \\
 $\hat{y}^{nonfarm}$ & \texttt{yhat\_nonfarm} & Non-farm output gap & fraction \\
-\texttt{yhat\_sat\_sum\_rep} & \texttt{yhat\_sat\_sum\_rep} & Division-satellite adding-up trap: yhat\_cst\_rep + yhat\_gds\_rep + yhat\_svc\_rep - yhat\_nm\_resid; identically zero, reporting-only.\,\textsuperscript{\dag} & \textsc{[units?]} \\
-\texttt{yhat\_svc\_rep} & \texttt{yhat\_svc\_rep} & Services division demand gap (fraction, SS=0), report-only: s\_div\_svc*yhat\_nm\_resid + tilt\_svc; the 3 divisions sum to yhat\_nm\_resid.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{yhat\_sat\_sum\_rep} & \texttt{yhat\_sat\_sum\_rep} & Division-satellite adding-up trap: yhat\_cst\_rep + yhat\_gds\_rep + yhat\_svc\_rep - yhat\_nm\_dem; identically zero, reporting-only.\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{yhat\_svc\_rep} & \texttt{yhat\_svc\_rep} & Services division demand gap (fraction, SS=0), report-only: s\_div\_svc*yhat\_nm\_dem + tilt\_svc; the 3 divisions sum to yhat\_nm\_dem.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 
 \midrule[0.4pt]
 \multicolumn{4}{l}{\textbf{Auxiliary variables (Dynare-generated)}}\\[2pt]
 
-\texttt{AUX\_DIFF\_336} & \texttt{AUX\_DIFF\_336} & Dynare auxiliary: \texttt{diff(ln\_c\_level)} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_339} & \texttt{AUX\_DIFF\_LAG\_339} & Dynare auxiliary: \texttt{diff(ln\_c\_level(-1))} & see parent \\
-\texttt{AUX\_DIFF\_494} & \texttt{AUX\_DIFF\_494} & Dynare auxiliary: \texttt{diff(ln\_ih\_level)} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_497} & \texttt{AUX\_DIFF\_LAG\_497} & Dynare auxiliary: \texttt{diff(ln\_ih\_level(-1))} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_505} & \texttt{AUX\_DIFF\_LAG\_505} & Dynare auxiliary: \texttt{diff(ln\_ih\_level(-2))} & see parent \\
-\texttt{AUX\_DIFF\_455} & \texttt{AUX\_DIFF\_455} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm)} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_737} & \texttt{AUX\_DIFF\_LAG\_737} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm(-1))} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_745} & \texttt{AUX\_DIFF\_LAG\_745} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm(-2))} & see parent \\
-\texttt{AUX\_DIFF\_561} & \texttt{AUX\_DIFF\_561} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm)} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_832} & \texttt{AUX\_DIFF\_LAG\_832} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-1))} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_840} & \texttt{AUX\_DIFF\_LAG\_840} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-2))} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_846} & \texttt{AUX\_DIFF\_LAG\_846} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-3))} & see parent \\
-\texttt{AUX\_DIFF\_LAG\_853} & \texttt{AUX\_DIFF\_LAG\_853} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-4))} & see parent \\
+\texttt{AUX\_DIFF\_340} & \texttt{AUX\_DIFF\_340} & Dynare auxiliary: \texttt{diff(ln\_c\_level)} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_343} & \texttt{AUX\_DIFF\_LAG\_343} & Dynare auxiliary: \texttt{diff(ln\_c\_level(-1))} & see parent \\
+\texttt{AUX\_DIFF\_499} & \texttt{AUX\_DIFF\_499} & Dynare auxiliary: \texttt{diff(ln\_ih\_level)} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_502} & \texttt{AUX\_DIFF\_LAG\_502} & Dynare auxiliary: \texttt{diff(ln\_ih\_level(-1))} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_510} & \texttt{AUX\_DIFF\_LAG\_510} & Dynare auxiliary: \texttt{diff(ln\_ih\_level(-2))} & see parent \\
+\texttt{AUX\_DIFF\_459} & \texttt{AUX\_DIFF\_459} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm)} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_743} & \texttt{AUX\_DIFF\_LAG\_743} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm(-1))} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_751} & \texttt{AUX\_DIFF\_LAG\_751} & Dynare auxiliary: \texttt{diff(ln\_ib\_level\_nm(-2))} & see parent \\
+\texttt{AUX\_DIFF\_566} & \texttt{AUX\_DIFF\_566} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm)} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_841} & \texttt{AUX\_DIFF\_LAG\_841} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-1))} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_849} & \texttt{AUX\_DIFF\_LAG\_849} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-2))} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_855} & \texttt{AUX\_DIFF\_LAG\_855} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-3))} & see parent \\
+\texttt{AUX\_DIFF\_LAG\_862} & \texttt{AUX\_DIFF\_LAG\_862} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-4))} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_46\_1} & \texttt{AUX\_ENDO\_LAG\_46\_1} & Dynare auxiliary: lag 1 of \texttt{i\_gap} & pp/quarter \\
-\texttt{AUX\_ENDO\_LAG\_215\_1} & \texttt{AUX\_ENDO\_LAG\_215\_1} & Dynare auxiliary: lag 1 of \texttt{s\_gap} & fraction \\
-\texttt{AUX\_ENDO\_LAG\_988\_1} & \texttt{AUX\_ENDO\_LAG\_988\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
-\texttt{AUX\_ENDO\_LAG\_116\_1} & \texttt{AUX\_ENDO\_LAG\_116\_1} & Dynare auxiliary: lag 1 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_2} & \texttt{AUX\_ENDO\_LAG\_116\_2} & Dynare auxiliary: lag 2 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_3} & \texttt{AUX\_ENDO\_LAG\_116\_3} & Dynare auxiliary: lag 3 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_4} & \texttt{AUX\_ENDO\_LAG\_116\_4} & Dynare auxiliary: lag 4 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_5} & \texttt{AUX\_ENDO\_LAG\_116\_5} & Dynare auxiliary: lag 5 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_6} & \texttt{AUX\_ENDO\_LAG\_116\_6} & Dynare auxiliary: lag 6 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_7} & \texttt{AUX\_ENDO\_LAG\_116\_7} & Dynare auxiliary: lag 7 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_8} & \texttt{AUX\_ENDO\_LAG\_116\_8} & Dynare auxiliary: lag 8 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_9} & \texttt{AUX\_ENDO\_LAG\_116\_9} & Dynare auxiliary: lag 9 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_10} & \texttt{AUX\_ENDO\_LAG\_116\_10} & Dynare auxiliary: lag 10 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_11} & \texttt{AUX\_ENDO\_LAG\_116\_11} & Dynare auxiliary: lag 11 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_12} & \texttt{AUX\_ENDO\_LAG\_116\_12} & Dynare auxiliary: lag 12 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_13} & \texttt{AUX\_ENDO\_LAG\_116\_13} & Dynare auxiliary: lag 13 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_14} & \texttt{AUX\_ENDO\_LAG\_116\_14} & Dynare auxiliary: lag 14 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_116\_15} & \texttt{AUX\_ENDO\_LAG\_116\_15} & Dynare auxiliary: lag 15 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1028\_1} & \texttt{AUX\_ENDO\_LAG\_1028\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
-\texttt{AUX\_ENDO\_LAG\_1058\_1} & \texttt{AUX\_ENDO\_LAG\_1058\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_2} & \texttt{AUX\_ENDO\_LAG\_1058\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_3} & \texttt{AUX\_ENDO\_LAG\_1058\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_4} & \texttt{AUX\_ENDO\_LAG\_1058\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_5} & \texttt{AUX\_ENDO\_LAG\_1058\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_6} & \texttt{AUX\_ENDO\_LAG\_1058\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_7} & \texttt{AUX\_ENDO\_LAG\_1058\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_8} & \texttt{AUX\_ENDO\_LAG\_1058\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_9} & \texttt{AUX\_ENDO\_LAG\_1058\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_10} & \texttt{AUX\_ENDO\_LAG\_1058\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_11} & \texttt{AUX\_ENDO\_LAG\_1058\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_12} & \texttt{AUX\_ENDO\_LAG\_1058\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_13} & \texttt{AUX\_ENDO\_LAG\_1058\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_14} & \texttt{AUX\_ENDO\_LAG\_1058\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1058\_15} & \texttt{AUX\_ENDO\_LAG\_1058\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_221\_1} & \texttt{AUX\_ENDO\_LAG\_221\_1} & Dynare auxiliary: lag 1 of \texttt{s\_gap} & fraction \\
+\texttt{AUX\_ENDO\_LAG\_1052\_1} & \texttt{AUX\_ENDO\_LAG\_1052\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
+\texttt{AUX\_ENDO\_LAG\_78\_1} & \texttt{AUX\_ENDO\_LAG\_78\_1} & Dynare auxiliary: lag 1 of \texttt{yhat\_nm\_dem} & fraction \\
+\texttt{AUX\_ENDO\_LAG\_118\_1} & \texttt{AUX\_ENDO\_LAG\_118\_1} & Dynare auxiliary: lag 1 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_2} & \texttt{AUX\_ENDO\_LAG\_118\_2} & Dynare auxiliary: lag 2 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_3} & \texttt{AUX\_ENDO\_LAG\_118\_3} & Dynare auxiliary: lag 3 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_4} & \texttt{AUX\_ENDO\_LAG\_118\_4} & Dynare auxiliary: lag 4 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_5} & \texttt{AUX\_ENDO\_LAG\_118\_5} & Dynare auxiliary: lag 5 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_6} & \texttt{AUX\_ENDO\_LAG\_118\_6} & Dynare auxiliary: lag 6 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_7} & \texttt{AUX\_ENDO\_LAG\_118\_7} & Dynare auxiliary: lag 7 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_8} & \texttt{AUX\_ENDO\_LAG\_118\_8} & Dynare auxiliary: lag 8 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_9} & \texttt{AUX\_ENDO\_LAG\_118\_9} & Dynare auxiliary: lag 9 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_10} & \texttt{AUX\_ENDO\_LAG\_118\_10} & Dynare auxiliary: lag 10 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_11} & \texttt{AUX\_ENDO\_LAG\_118\_11} & Dynare auxiliary: lag 11 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_12} & \texttt{AUX\_ENDO\_LAG\_118\_12} & Dynare auxiliary: lag 12 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_13} & \texttt{AUX\_ENDO\_LAG\_118\_13} & Dynare auxiliary: lag 13 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_14} & \texttt{AUX\_ENDO\_LAG\_118\_14} & Dynare auxiliary: lag 14 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_118\_15} & \texttt{AUX\_ENDO\_LAG\_118\_15} & Dynare auxiliary: lag 15 of \texttt{dln\_k\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1096\_1} & \texttt{AUX\_ENDO\_LAG\_1096\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
+\texttt{AUX\_ENDO\_LAG\_1126\_1} & \texttt{AUX\_ENDO\_LAG\_1126\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_2} & \texttt{AUX\_ENDO\_LAG\_1126\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_3} & \texttt{AUX\_ENDO\_LAG\_1126\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_4} & \texttt{AUX\_ENDO\_LAG\_1126\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_5} & \texttt{AUX\_ENDO\_LAG\_1126\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_6} & \texttt{AUX\_ENDO\_LAG\_1126\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_7} & \texttt{AUX\_ENDO\_LAG\_1126\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_8} & \texttt{AUX\_ENDO\_LAG\_1126\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_9} & \texttt{AUX\_ENDO\_LAG\_1126\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_10} & \texttt{AUX\_ENDO\_LAG\_1126\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_11} & \texttt{AUX\_ENDO\_LAG\_1126\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_12} & \texttt{AUX\_ENDO\_LAG\_1126\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_13} & \texttt{AUX\_ENDO\_LAG\_1126\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_14} & \texttt{AUX\_ENDO\_LAG\_1126\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1126\_15} & \texttt{AUX\_ENDO\_LAG\_1126\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
 
 \midrule[0.4pt]
 \multicolumn{4}{l}{\textbf{Exogenous variables (innovations / shocks)}}\\[2pt]

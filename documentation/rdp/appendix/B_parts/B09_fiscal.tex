@@ -10,32 +10,33 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{dln\_g}: Government consumption growth; automatic stabiliser response to
-  the output gap plus error-correction toward a long-run spending target anchored
-  to non-market potential output.%
+  \texttt{dln\_g}: Government consumption growth; error correction toward a long-run
+  spending target anchored to \emph{non-market} potential output, plus an automatic
+  stabiliser response to the output gap.%
 }
 \begin{equation}\tag{B.FI.1}\label{eq:B:dln_g}
   \Delta\ln g_{t}
   \;=\;
-  \rho_{g}\,\Delta\ln g_{t-1}
-  + b_{0}^{g}\,\hat{y}_{AU,t-1}
-  + \phi_{g}\!\left(\ln QN^{g}_{target,t-1} - \ln QN_{nmk,t-1}\right)
-  + g_{g}
+  g_{g}
+  + \rho_{g}\,\bigl(\Delta\ln g_{t-1} - g_{g}\bigr)
+  + b_{0}^{g}\!\left(\ln QN^{gc}_{target,t-1} - \ln G_{t-1}\right)
+  + \phi_{g}\,\hat{y}_{AU,t}
   + \varepsilon_{g,t}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{dln\_ig}: Government investment growth; smoothed with automatic stabiliser
-  leg and a long-run growth drift.%
+  \texttt{dln\_ig}: Government investment growth; smoothed, with error correction
+  toward the \emph{aggregate}-potential spending target and a long-run growth drift.
+  There is no stabiliser leg.%
 }
 \begin{equation}\tag{B.FI.2}\label{eq:B:dln_ig}
   \Delta\ln ig_{t}
   \;=\;
-  \rho_{ig}\,\Delta\ln ig_{t-1}
-  + b_{ig}\,\hat{y}_{AU,t-1}
-  + g_{g}
+  g_{g}
+  + \rho_{ig}\,\bigl(\Delta\ln ig_{t-1} - g_{g}\bigr)
+  + b_{ig}\!\left(\ln QN^{g}_{target,t-1} - \ln IG_{t-1}\right)
   + \varepsilon_{ig,t}
 \end{equation}
 

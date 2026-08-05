@@ -1612,8 +1612,22 @@ b0_m_ne    =  0.0480;   // EC speed. CALIBRATED-BY-OLS, not "estimated and signi
 b1_m_ne    =  0.0804;   // dln_m AR(1) (PROMOTED 2026-07-24 A1: corrected series, t=+1.08 full-sample -- KEPT small-but-estimated,
 beta_m_e   = 1.00;                                                                                  // energy-import demand elasticity (imposed at unity)
 gamma_m_e  = -0.19;
-b0_m_e     = 0.11;
-b1_m_e     = 0.38;
+b0_m_e     = 0.11;   // EC speed. wp1044 Tab 3.8.7 beta2 = -0.11 on (actual - target); m_e_gap is
+                     // (target - actual), so +0.11 here IS that estimate. The sign flip is the
+                     // convention, not an error -- checked 2026-08-06 while fixing b1_m_e below.
+// b1_m_e: AR(1) on lagged energy-import growth. CALIBRATED-IMPORTED from wp1044 Table 3.8.7
+// (beta1 = -0.38, s.e. 0.06), NOT estimated -- the repo holds no AU energy-import VOLUME series,
+// only a fuel PRICE index (abs_6457_mpi_fuels.csv), so the split cannot be estimated here. That
+// is the standing design choice recorded at estimate_trade_imports.m:7-9: energy is 5% of imports,
+// the AU aggregate OLS is assigned to the NON-ENERGY block, and the energy block takes wp1044
+// wholesale.
+// ⚠ SIGN CORRECTED 2026-08-06, +0.38 -> -0.38. It had been compiled at +0.38 since the block was
+// written: a DAMPING term entered as an AMPLIFYING one, turning the AR multiplier 1/(1+0.38)=0.725
+// into 1/(1-0.38)=1.613, i.e. 2.2x on the energy block's cumulative response. This is a
+// TRANSCRIPTION error in an imported calibration, not an estimation decision -- wp1044 eq (111)
+// carries the term as +beta1*Delta m(t-1) with beta1 negative, exactly the form used here, so no
+// convention difference can absorb it (unlike b0_m_e above, where one does).
+b1_m_e     = -0.38;
 // Non-energy import deflator (from aggregate pi_m, 95% share)
 rho_pm_ne  =  0.2230;
 alpha_pm_ne =  0.0568;  // VA-price loading (insig)

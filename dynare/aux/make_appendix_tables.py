@@ -57,12 +57,17 @@ def esc_tt(name):
 def esc_prose(s):
     """R5/P4 fallback text is harvested live from raw .mod comments (NOT authored LaTeX,
     unlike a curated side-file row or the original C/D content) -- escape the LaTeX-special
-    characters seen in that corpus (%, &, #, bare _) so a live-harvested comment cannot
+    characters seen in that corpus (%, &, #, $, bare _) so a live-harvested comment cannot
     silently break a row. Mirrors seed_side_files.py's tex_escape_prose (kept as a separate
     copy: this path runs at GENERATION time on names with no side-file row at all, so it
-    cannot depend on the seeder having already run)."""
+    cannot depend on the seeder having already run).
+
+    $ was added 2026-08-06: ag_xag_c's .mod comment reads "VA content per $ of farm
+    exports", and a bare $ opens math mode, so check_balanced() aborted the whole
+    generation run. That is the guard working as designed -- but the fix belongs here,
+    because the next currency-denominated comment would hit it again."""
     s = s.replace('\\', r'\textbackslash{}')
-    s = s.replace('%', r'\%').replace('&', r'\&').replace('#', r'\#')
+    s = s.replace('%', r'\%').replace('&', r'\&').replace('#', r'\#').replace('$', r'\$')
     return s.replace('_', r'\_')
 
 # --- Unicode -> LaTeX transliteration -------------------------------------
@@ -91,6 +96,9 @@ TRANSLIT = {
     'θ': r'$\theta$',   'κ': r'$\kappa$',      'φ': r'$\varphi$',
     ' ': ' ',           '’': "'",              '‘': "'",
     '“': "``",          '”': "''",             '…': r'\ldots{}',
+    # the .mod's own caution marker. No T1 glyph, so it is rendered as a word rather
+    # than dropped -- in these comments the marker carries meaning, not decoration.
+    '⚠': r'\textbf{NB:}',
 }
 def translit(s):
     """Replace every non-ASCII codepoint with a T1-safe LaTeX equivalent; raise on any

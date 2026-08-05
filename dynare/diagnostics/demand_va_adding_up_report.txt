@@ -1,0 +1,69 @@
+=========== DEMAND-SIDE GDP vs GVA: where the wedge comes from (REGIME=0) ===========
+timestamp=2026-08-03 18:48:23   dims 411/93/642
+Accounts requirement: GDP(E) = GDP(P) + net taxes. AUSPAC models NO tax wedge => any
+gap between the two aggregators is a model property. UNITS: all x100 = % of GDP.
+
+---- PART 1: how much of a unit of final demand reaches value added ----
+Sum_j w_j*m_j  = 0.583000000   == w_qn_nm  = 0.583000000   (Check H (a), exact by construction)
+Sum_j w_j*n_j  = 0.184900000   == w_qn_nmk = 0.184900000   (Check H (b), exact by construction)
+DEMAND-REACHABLE VA          = 0.767900
+SUPPLY-ONLY VA (mining 0.1180 + dwellings 0.0928 + agriculture 0.0213) = 0.232100
+                                             total = 1.000000  [VA shares sum to 1]
+=> a demand impulse spread over components in their GDP proportions transmits 76.79% of itself
+   into value added. The residual 23.21% reaches NO sector: mining reads foreign activity,
+   agriculture is weather, dwellings services ride a predetermined housing stock.
+
+Per-component routing (m_j + n_j = share of that component routed to VA):
+component                   w_j        m_j        n_j    m_j+n_j
+consumption              0.5500   0.527914   0.101882   0.629796
+business investment      0.1300   0.660879   0.016460   0.677338
+housing investment       0.0600   0.660879   0.016460   0.677338
+govt consumption         0.2000   0.295440   0.581727   0.877167
+govt investment          0.0400   0.660879   0.016460   0.677338
+exports                  0.2500   0.338785   0.036733   0.375518
+imports enter the demand aggregator separately at w_m = 0.2300 (subtracted).
+
+---- PART 2: 100bp eps_i -- both aggregates decomposed on the same path ----
+reconstruction: demand legs vs ln_Q_div 2.220e-15 ; VA legs vs ln_Q 2.776e-16  [both identities, asserted]
+
+DEMAND SIDE contributions to ln_Q_div (% of GDP):
+leg                  Q4        Q8       Q12       Q20       Q40
+C               -0.2916   -0.5688   -0.8063   -0.8773   -0.1569
+I_bus           -0.0571   -0.1268   -0.1504   -0.0635    0.0424
+I_hous          -0.0268   -0.0390   -0.0161   -0.0048    0.0010
+G_cons           0.0150    0.0845    0.1528    0.1105   -0.0565
+G_inv           -0.0000   -0.0002   -0.0008   -0.0034   -0.0009
+X               -0.0345   -0.0943   -0.0191    0.0958   -0.0168
+-M               0.0746    0.1420    0.1243    0.0685    0.0103
+inventories     -0.0298   -0.0320   -0.0045    0.0150    0.0062
+TOTAL (div)     -0.3502   -0.6346   -0.7200   -0.6592   -0.1713
+
+VALUE-ADDED SIDE contributions to ln_Q (% of GDP):
+sector               Q4        Q8       Q12       Q20       Q40
+mining           0.0000    0.0000    0.0000   -0.0000    0.0000
+market          -0.2065   -0.3533   -0.3666   -0.2125    0.1176
+non-market      -0.0221   -0.0098    0.0079   -0.0232   -0.0161
+dwellings       -0.0013   -0.0092   -0.0164   -0.0216   -0.0058
+agriculture      0.0000    0.0000    0.0000    0.0000    0.0000
+inventories     -0.0298   -0.0320   -0.0045    0.0150    0.0062
+TOTAL (ln_Q)    -0.2597   -0.4043   -0.3796   -0.2424    0.1018
+
+WEDGE div-Q     -0.0905   -0.2303   -0.3405   -0.4168   -0.2732
+ of which:      -0.0013   -0.0092   -0.0164   -0.0216   -0.0058
+   ^ the mining+dwellings+agriculture row: their COMBINED contribution to the GVA fall.
+   At Q8 the demand aggregate is -0.6346 while these three sectors contribute -0.0092 of the VA fall
+   (23.2% of GDP weight, 2.3% of the measured VA response).
+
+---- PART 3: average-content vs marginal-content routing ----
+The model applies each component's AVERAGE VA content to its TOTAL change. If the excluded
+sectors are inelastic (rent does not fall with consumption; food/energy barely move), the
+observed fall is concentrated in the elastic remainder, so the MARGINAL content exceeds the
+average. Scaling factor per component = 1 / (m_j + n_j + import_j) where that sum < 1.
+aggregate average content routed = 0.7679 ; marginal-content rescale factor = 1.3023
+counterfactual: under marginal-content routing the same demand path would transmit
+  1.3023 x the VA response, i.e. the Q8 VA fall would be -0.5265 instead of -0.4043,
+  and the demand-vs-VA wedge at Q8 would fall from -0.2303 to -0.1081.
+NOTE (register ruling, do not skip): renormalising by a share has been REJECTED before in
+  this model (additive-vs-renorm: dividing by a share amplifies). The counterfactual above is
+  a MEASUREMENT of the size of the mis-routing, NOT a proposed patch.
+uncovered demand content = 0.2321 of every demand impulse (= mining+dwellings+ag VA share).

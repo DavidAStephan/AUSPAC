@@ -98,7 +98,10 @@ The $i^h$ (housing investment) and $i^b_{nm}$ (non-mining business investment) b
 are the frozen belief-vintage record; the live REGIME=0 expectation for these blocks
 uses the analytical $\kappa$ growth-neutral form.
 For the consumption block, $\hat{c}_{t-1}$ is evaluated net of the persistent potential-output
-anchor $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w_m\,\ln Q^N_{m,cyc})$ (growth-neutrality fix).
+anchor $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w_m\,\ln Q^N_{m,cyc})/s^{inc}_{dom}$
+(growth-neutrality fix; $s^{inc}_{dom} = 0.8012$ is the domestic-income normalisation, so that
+the netting matches the $\hat{c}$ base).  The loading on this term is exactly zero, so the
+netting is textual rather than live.
 For mining investment, $\widehat{ib}_{m,t-1}$ loads on the cyclical component
 $\theta_{ibm,cf}(1-s^m_{rent})\,\hat{p}^{com}/100$ only.
 \end{table}

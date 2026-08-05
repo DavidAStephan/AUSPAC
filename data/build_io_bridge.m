@@ -312,6 +312,54 @@ for ci = 1:numel(fd_cols)
     end
     content.(sprintf('leak_%s', fd_name{ci})) = 1.0 - tot;   % imports + net product taxes
 end
+
+% ---- SPLITTING THE LEAK: IMPORTS vs NET PRODUCT TAXES (2026-08-06) -------------------------
+% Every leak_k above is "imports + net product taxes" bundled, and the emitter says of each one
+% that "the import part is what the iad block must reproduce". Nothing separated the two, so
+% the iad contents have never been comparable with the I-O on a like-for-like basis: the model's
+% mu_iad_* are IMPORT contents, while leak_k is imports PLUS a tax wedge. Any statement of the
+% form "the implied rate is 0.412 against the I-O's 0.164" was comparing an import content with
+% an import-plus-tax residual. This block separates them, which is the register's owed s_c
+% decomposition (1.-6) discharged for every final-demand column at once, not just consumption.
+%
+% Imports embodied per dollar of TOTAL spend on column k have two parts:
+%   DIRECT   -- imported final demand, Table 3's own column:      sum(M_k)
+%   INDIRECT -- imported intermediates pulled in by the domestic production chain that the
+%               domestically-sourced part of the column sets in motion:  1' * A_m * L * D_k,
+%               with A_m = Z3 * diag(1/x5) the imported-intermediate requirement per unit of
+%               domestic gross output. A_m is Table 3's intermediate block on exactly the same
+%               industry axis and the same gross-output denominator as Z5, which is what makes
+%               the two tables add to Table 2 column by column (asserted at load).
+% Net product taxes are then the residual of the residual, and the three-way split is asserted
+% to reproduce total spend EXACTLY rather than being trusted.
+Z3 = zeros(115,115);
+for r = 1:115
+    for c = 1:115
+        Z3(r,c) = numcell(t3{r+1, c+1});
+    end
+end
+A_m = Z3 * diag(1./x5);
+imp = @(D, M) (sum(M) + sum(A_m * (L * D))) / (sum(D) + sum(M));
+
+for ci = 1:numel(fd_cols)
+    kk  = fd_name{ci};
+    imk = imp(fd_D{ci}, fd_M{ci});
+    content.(sprintf('imp_%s', kk)) = imk;
+    content.(sprintf('tax_%s', kk)) = content.(sprintf('leak_%s', kk)) - imk;
+    % FALSIFIER, not a print: five sector contents + imports + net taxes must be exactly one.
+    % If A_m were on the wrong axis or the wrong denominator this would not close, and the
+    % import share -- the number the iad ruling turns on -- would be silently wrong.
+    chk = content.(sprintf('leak_%s', kk)) - imk - content.(sprintf('tax_%s', kk));
+    assert(abs(chk) < 1e-12, sprintf(['build_io_bridge: the import/tax split of leak_%s does ' ...
+        'not close (residual %.3e)'], kk, chk));
+    % A negative tax residual would mean the import measure exceeds the whole leak, i.e. the
+    % indirect term is double-counting something the domestic multiplier already removed.
+    assert(content.(sprintf('tax_%s', kk)) > -1e-9, sprintf(['build_io_bridge: net product ' ...
+        'taxes came out NEGATIVE for %s (%.6f) -- A_m is on the wrong basis'], kk, content.(sprintf('tax_%s', kk))));
+end
+
+% The carved legs get the same split, but only after their vectors exist -- see the
+% CARVED-LEG IMPORT SPLIT block below the carves.
 % cross-check against the independently-derived m_k/n_k already computed above
 assert(abs(content.m_c  - m_c ) < 1e-12, 'build_io_bridge: m_c  partition disagrees with the F2 value');
 assert(abs(content.m_ib - m_ib) < 1e-12, 'build_io_bridge: m_ib partition disagrees with the F2 value');
@@ -497,6 +545,45 @@ for si = 1:numel(sector_pos)
     content.(sprintf('%s_ibx', sector_name{si})) = con(D_Ibx, M_Ibx, sector_pos{si});
 end
 content.leak_ibx = 1.0 - sum(cellfun(@(s) content.(sprintf('%s_ibx', s)), sector_name));
+
+% ---- CARVED-LEG IMPORT SPLIT (2026-08-06) ---------------------------------------------------
+% The leak of each CARVED leg, separated into imports and net product taxes by the same imp()
+% built above. These are the legs the iad block actually calibrates against, so these are the
+% numbers a q_iad_* constant would have to reproduce -- and they are IMPORT contents, which
+% leak_* was not. leak_xag in particular has been quoted as "the I-O's 0.164" against the
+% model's implied ~0.412; imp_xag is the like-for-like object for that comparison.
+carve_name = {'xnr','cnr','xres','xag','xoth','ih','gi','ibx'};
+carve_D    = {D_Xnr, D_Cnr, D_Xres, D_Xag, D_Xoth, D_Iih, D_GI, D_Ibx};
+carve_M    = {M_Xnr, M_Cnr, M_Xres, M_Xag, M_Xoth, M_Iih, M_GI, M_Ibx};
+for ci = 1:numel(carve_name)
+    kk  = carve_name{ci};
+    imk = imp(carve_D{ci}, carve_M{ci});
+    content.(sprintf('imp_%s', kk)) = imk;
+    content.(sprintf('tax_%s', kk)) = content.(sprintf('leak_%s', kk)) - imk;
+    assert(content.(sprintf('tax_%s', kk)) > -1e-6, sprintf(['build_io_bridge: net product ' ...
+        'taxes came out NEGATIVE for carved leg %s (%.6f) -- the import measure exceeds the ' ...
+        'whole leak, so A_m is on the wrong basis'], kk, content.(sprintf('tax_%s', kk))));
+end
+
+% ---- THE THREE-FRAME RECONCILIATION for consumption (register 1.-6's owed s_c item) ---------
+% The register asks for omega_pc (price frame) to be reconciled against 1-m_c-n_c (quantity
+% frame) and w_nm_m (raw basis). All three are now computable side by side, and the point of
+% putting them together is that they are THREE DIFFERENT OBJECTS that have been read as one:
+%   omega_pc     0.2162   model parameter: IMPORT content of HFCE, direct+indirect (ABS 5209)
+%   imp_c                 this file, same object, rebuilt on the Table 5 / Table 3 basis
+%   leak_c = w_nm_m       imports PLUS net product taxes -- NOT an import content
+%   1 - m_c - n_c         imports + taxes + the mining/agriculture/dwellings VA the model
+%                         routes nowhere; larger again
+% Any of these can be defended; substituting one for another cannot.
+frame_omega_pc = 0.2162;          % au_pac.mod:1315, quoted for comparison only, never read back
+frame_imp_c    = content.imp_c;
+frame_leak_c   = content.leak_c;
+frame_unrouted = 1.0 - m_c - n_c;
+assert(abs(frame_leak_c - w_nm_m) < 1e-9, ...
+    'build_io_bridge: leak_c and w_nm_m are meant to be the same object and are not');
+assert(frame_imp_c <= frame_leak_c + 1e-9 && frame_leak_c <= frame_unrouted + 1e-9, ...
+    ['build_io_bridge: the three consumption frames are not nested (imports <= imports+taxes ' ...
+     '<= imports+taxes+unrouted VA). One of them is not the object this block thinks it is.']);
 s_ibx_val = spendIbx / I_tot;
 s_ihp_val = (sum(D_Iih_only) + sum(M_Iih_only)) / I_tot;   % the PARTITION leg's share
 assert(abs(s_ibx_val + s_ihp_val + s_gi_val - 1) < 1e-9, ...
@@ -635,6 +722,26 @@ w(sprintf('ag_ibx,%.6f,nominal_basic_price,AGRICULTURE VA content per $ of BUSIN
 w(sprintf('leak_ibx,%.6f,nominal_basic_price,IMPORT+NET-PRODUCT-TAX content per $ of BUSINESS GFCF (this is what mu_iad_ib must reproduce)', content.leak_ibx));
 w(sprintf('s_ibx_val,%.6f,nominal_gross_share,GROSS-VALUE share of BUSINESS GFCF in TOTAL GFCF. ⚠ s_ibx_val + s_ih_val + s_gi_val = 1.005736 NOT 1: the general-government column has its OWN residential-building row (3478.1 AUD m) which s_ih_val counts and the partition assigns to gi. Use s_ihp_val for the partition leg', s_ibx_val));
 w(sprintf('s_ihp_val,%.6f,nominal_gross_share,GROSS-VALUE share of the ih PARTITION LEG in total GFCF = residential building bought by private + public corporations only (general-government residential building sits in the gi leg). s_ibx_val + s_ihp_val + s_gi_val == 1 exactly. The CONTENT is unaffected -- both slices are multiples of the same single product row so m_ih_io is identical either way; only the weight differs', s_ihp_val));
+% IMPORT / NET-PRODUCT-TAX SPLIT of every leak row above (2026-08-06). Every leak_* is
+% "imports + net product taxes" bundled; the iad block's mu_iad_* are IMPORT contents. These
+% rows make the comparison like-for-like for the first time -- imp_* is the object a
+% mu_iad_*/q_iad_* constant must reproduce, and tax_* is the part it must NOT be charged.
+for ci = 1:numel(fd_name)
+    kk = fd_name{ci};
+    w(sprintf('imp_%s,%.6f,nominal_basic_price,IMPORT content per $ of %s (direct imported final demand + imported intermediates pulled in by the domestic chain). THIS is what mu_iad_%s must reproduce, not leak_%s', kk, content.(sprintf('imp_%s',kk)), kk, kk, kk));
+    w(sprintf('tax_%s,%.6f,nominal_basic_price,NET-PRODUCT-TAX content per $ of %s = leak_%s - imp_%s. Charging this to the import block overstates import content by exactly this much', kk, content.(sprintf('tax_%s',kk)), kk, kk, kk));
+end
+for ci = 1:numel(carve_name)
+    kk = carve_name{ci};
+    w(sprintf('imp_%s,%.6f,nominal_basic_price,IMPORT content per $ of the %s carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg', kk, content.(sprintf('imp_%s',kk)), kk));
+    w(sprintf('tax_%s,%.6f,nominal_basic_price,NET-PRODUCT-TAX content per $ of the %s carved leg = leak_%s - imp_%s', kk, content.(sprintf('tax_%s',kk)), kk, kk, kk));
+end
+% THE THREE-FRAME RECONCILIATION for consumption -- register 1.-6's owed s_c item, discharged.
+% Emitted together and in nesting order so that no reader can substitute one for another
+% without seeing the other two.
+w(sprintf('frame_imp_c,%.6f,nominal_basic_price,FRAME 1 of 3 -- IMPORT content of consumption (direct+indirect). The like-for-like comparator for the model parameter omega_pc = 0.2162 (au_pac.mod:1315 ABS 5209 basis)', frame_imp_c));
+w(sprintf('frame_leak_c,%.6f,nominal_basic_price,FRAME 2 of 3 -- IMPORTS PLUS NET PRODUCT TAXES per $ of consumption. Identical to w_nm_m (asserted). NOT an import content and must never be read as one', frame_leak_c));
+w(sprintf('frame_unrouted_c,%.6f,nominal_basic_price,FRAME 3 of 3 -- 1 - m_c - n_c: imports + net product taxes + the mining/agriculture/dwellings VA that au_pac.mod routes nowhere. The three frames are ASSERTED nested', frame_unrouted));
 % LEONTIEF CLOSURE rows -- these are now ASSERTED in the builder (they used to be a non-fatal
 % print of a FAILING check). Kept in the CSV so every reader of the coefficients can see that
 % the bridge closes, and so a future basis regression is visible in the tracked file, not only

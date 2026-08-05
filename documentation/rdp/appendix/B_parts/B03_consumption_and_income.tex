@@ -21,18 +21,58 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{c\_hat}: Consumption PAC short-run equation; polynomial adjustment cost
-  around the permanent-income target, with real interest rate and MCE expectation
-  terms.%
+  \texttt{c\_hat}: Consumption OCOR target; the cointegrating desired level toward
+  which the PAC accumulator error-corrects.  The permanent-income base is normalised
+  to domestic-income units by $s^{inc}_{dom}$.%
 }
 \begin{equation}\tag{B.C.2}\label{eq:B:c_hat}
+\begin{aligned}
   \hat{c}_{t}
-  \;=\;
-  b_{0}^{c}\!\left(\ln C^{*}_{t} - \ln C^{\mathrm{level}}_{t-1}\right)
-  + b_{1}^{c}\,\Delta\ln c_{t-1}
-  + b_{2}^{c}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)
-  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
-  + \varepsilon_{c,t}
+  \;=\;&
+  \rho^{c}_{\mathrm{aux}}\,\hat{c}_{t-1}
+  + \frac{a_{c,y}}{s^{inc}_{dom}}
+    \!\left(\ln QN_{cyc,t-1} - \ln QN_{g,t-1}
+            - \phi_{fo}\,w_{qn,m}\,\ln QN_{m,cyc,t-1}\right) \\
+  &+ a_{c,i}\,\frac{i^{\mathrm{gap}}_{t-1}}{100}
+   + a_{c,\pi}\,\frac{\pi^{au,\mathrm{gap}}_{t-1}}{100}
+   + a_{c,u}\,u^{\mathrm{gap}}_{t-1}
+   + a_{c,yh}\,\widehat{yh}_{t-1}
+   + a_{c,\mathrm{PAYG}}\,\tau^{PAYG,\mathrm{gap}}_{t-1} \\
+  &+ a_{c,w}\,wealth^{\mathrm{gap}}_{t-1}
+   + \beta_{cl}\,\widehat{wt}^{H}_{t-1}
+   + \beta_{ct}\,\widehat{tr}^{H}_{t-1}
+   + \beta_{cp}\,\widehat{prop}^{H}_{t-1}
+   + \varepsilon_{var\_c,t}
+\end{aligned}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{diff(ln\_c\_level)}: Consumption PAC short-run equation; error correction
+  toward $\hat{c}$ with the forward PAC expectation, three hand-to-mouth income legs
+  entered net of the output gap, the growth-neutrality correction, and the two
+  cash-flow legs.%
+}
+\begin{equation}\tag{B.C.2a}\label{eq:B:dln_c_level}
+\begin{aligned}
+  \Delta\ln C^{\mathrm{level}}_{t}
+  \;=\;&
+  b_{0}^{c}\!\left(\hat{c}_{t-1} - \ln C^{\mathrm{level}}_{t-1}\right)
+  + b_{1}^{c}\,\Delta\ln C^{\mathrm{level}}_{t-1}
+  + E_{t}[\cdots]_{\hat{c}}
+  + b_{2}^{c}\,\frac{i^{\mathrm{gap}}_{t-1}}{100}
+  + b_{3}^{c}\,\hat{y}^{au}_{t} \\
+  &+ \alpha_{c,r}\,pv^{r,lh,\mathrm{gap}}_{t}
+   + b_{HtM}\!\left(\widehat{wt}^{H}_{t} - \hat{y}^{au}_{t}\right)
+   + b_{HtM,tr}\!\left(\widehat{tr}^{H}_{t} - \hat{y}^{au}_{t}\right)
+   + b_{HtM,pr}\!\left(\widehat{prop}^{H}_{t} - \hat{y}^{au}_{t}\right) \\
+  &+ \alpha_{c,w}\,wealth^{\mathrm{gap}}_{t}
+   + \kappa_{c,gn}\!\left(\Delta\ln y^{*}_{t-1} - g_y\right)
+   + \alpha_{DSR}\,\frac{\Delta DSR^{\mathrm{gap}}_{t}}{100}
+   + \alpha_{dep}\,\frac{\Delta dep\_inc^{\mathrm{gap}}_{t}}{100}
+   + \varepsilon_{c,t}
+\end{aligned}
 \end{equation}
 
 % ----------------------------------------------------------
