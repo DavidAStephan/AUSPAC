@@ -69,7 +69,17 @@ function patch_hpac(varargin)
             idx = find(strcmp(new_keys, name), 1);
             if ~isempty(idx)
                 [old_keys, old_vals] = setkv(old_keys, old_vals, name, tok{2});
-                lines{i} = sprintf('%s = %s;', name, new_vals{idx});
+                % PRESERVE ANY TRAILING COMMENT. This line rewrites the whole assignment, so
+                % a `// ...` after the `;` used to be silently dropped. Two h_pac lines carry
+                % one (h_pac_c_constant, h_pac_ih_constant), so check_tier3_sync's Leg A --
+                % which is a RAW git diff -- reported FAIL on a comment-only difference while
+                % every value was bit-identical. Found 2026-08-05, the first time Leg A had
+                % been run since those comments were added. A gate that cries wolf on a model
+                % that is in sync is worse than no gate, and the raw diff is the strongest
+                % form of the test, so the writer is fixed rather than the comparison relaxed.
+                trail = regexp(lines{i}, ';(\s*//.*)$', 'tokens', 'once');
+                if isempty(trail), tc = ''; else, tc = trail{1}; end
+                lines{i} = sprintf('%s = %s;%s', name, new_vals{idx}, tc);
                 patched = patched + 1;
             end
         end
