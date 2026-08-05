@@ -855,6 +855,7 @@ parameters
 	chi_ivm
 	mn_xres_c
 	chi_xagcap
+	chi_gnmk
 	m_x
 	m_xnr
 	s_div_cst
@@ -1347,6 +1348,9 @@ alpha_pg  =  0.54;     // public-sector wage share
 rho_g = 0.85;  // d(ln_G) AR
 phi_g = -0.1;  // countercyclical response to yhat_au (automatic stabiliser)
 b0_g = 0.05;   // govt level-EC speed to g_hat (=potential); kills the eps_g permanent demand drift (SS-neutral)
+chi_gnmk = 1.0;  // STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition
+                 // weight, not an elasticity. DISABLE SWITCH: 0 collapses ln_QN_gc_target onto
+                 // ln_QN_g_target and reproduces the pre-Stage-P model BIT-IDENTICALLY.
 w_c = 0.55;
 w_ib = 0.13;
 w_ih = 0.06;
@@ -1800,7 +1804,7 @@ var(log_deflator = LT_W)    ln_wdr;
 var(log_deflator = LT_X)    ln_x_eq ln_x_level;
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
 var(log_deflator = LT_QNMKc) ln_Q_nmk_dem;   // demand-determined non-market level trends at w_qn_nmk*g_y
-var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target;
+var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target ln_QN_gc_target;
 
 log_trend_var(log_growth_factor = 0) LT_RW;
 var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_fuel_usd_level p_fuel_aud_level p_Qm_level p_Qdw_level;
@@ -2863,8 +2867,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	g_hat = ln_QN;
 	[blockname='',name='ln_QN_g_target']
 	ln_QN_g_target = ln_QN_g_target(-1) + (dln_y_star + (g_g - g_y));
+	// STAGE P: the govt-CONSUMPTION target tracks the potential output of the services government
+	// PROVIDES (w_nm_g = 57.7% of G's VA content is non-market), not aggregate potential. SS = g_g
+	// either way, so the G/Y long run is preserved; the two rules differ only for COMPOSITION shocks.
+	[blockname='',name='ln_QN_gc_target']
+	ln_QN_gc_target = ln_QN_gc_target(-1) + (chi_gnmk * dln_y_star_nmk + (1 - chi_gnmk) * dln_y_star + (g_g - g_y));
 	[blockname='',name='dln_g']
-	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (ln_QN_g_target(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // drift+AR-deviation (SS=g_g); level-EC to g_hat (=potential), lagged. dln_g = govt CONSUMPTION.
+	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (ln_QN_gc_target(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // drift+AR-deviation (SS=g_g); level-EC to the govt-services target, lagged. dln_g = govt CONSUMPTION.
 
 	// GOVT INVESTMENT: public-GFCF demand flow, anchored to potential (g_hat); drives ln_K_g.
 	[blockname='',name='dln_ig']
@@ -3411,6 +3420,7 @@ steady_state_model;
     // Trend level accumulators (all zero at SS)
     ln_QN          = 0;
     ln_QN_g_target = 0;
+    ln_QN_gc_target = 0;   // STAGE P: govt-consumption target; SS identical to ln_QN_g_target (both cumulate a g_g drift)
     ln_QN_nm_cyc   = 0;
     ln_Leff_cyc    = 0;
     ln_QN_cyc      = 0;
