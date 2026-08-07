@@ -507,13 +507,15 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{xdd\_absm}: PEER-B-residual crowd-out absorption object (adopted 2026-08-07);
-  deviation-form growth of mining-content-weighted domestic final demand per GDP
-  dollar (I-O raw-basis contents; rent zero-content on the consumption leg; mining
-  capex rides the average investment bundle). Read by the $\chi_{xdd}$ displacement
-  terms in B.TR.6/7/35: domestic absorption of mining content displaces resource
-  shipments one-for-one in mining-VA terms, the demand-side mirror of the Stage O
-  inventory disposal.%
+  \texttt{xdd\_absm}: PEER-B-residual crowd-out absorption object (adopted 2026-08-07;
+  xoth term added same day, W1); deviation-form growth of mining-content-weighted
+  absorption per GDP dollar (I-O raw-basis contents; rent zero-content on the
+  consumption leg; mining capex rides the average investment bundle). The last term
+  is the export-embedded channel: mining content of non-resource (processed) exports,
+  drawn from the same fixed mining pool. Read by the $\chi_{xdd}$ displacement terms
+  in B.TR.6/7/35: absorption of mining content displaces raw resource shipments
+  one-for-one in mining-VA terms, the demand-side mirror of the Stage O inventory
+  disposal.%
 }
 \begin{equation}\tag{B.TR.39}\label{eq:B:xdd_absm}
 \begin{split}
@@ -523,6 +525,9 @@
   + w_{ib}\,mn_{ibx}\,(\Delta\ln ib_{t} - g_{ib}) \\
   & + w_{ih}\,mn_{ih}\,(\Delta\ln ih_{t} - g_{ih})
   + w_{gc}\,mn_{g}\,(\Delta\ln g_{t} - g_{g})
-  + w_{gi}\,mn_{gi}\,(\Delta\ln ig_{t} - g_{g})
+  + w_{gi}\,mn_{gi}\,(\Delta\ln ig_{t} - g_{g}) \\
+  & + \chi_{xddx}\,mn_{xoth}\,w_{x}\bigl((\Delta\ln x_{t} - g_{x})
+      - w_{x,res}\,\Delta\ln x^{res,use}_{t}
+      - w^{val}_{x,ag}\,\Delta\ln x^{ag,use}_{t}\bigr)
 \end{split}
 \end{equation}

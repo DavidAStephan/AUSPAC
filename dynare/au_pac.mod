@@ -860,11 +860,13 @@ parameters
 	chi_ivmcap
 	mn_xres_c
 	chi_xdd
+	chi_xddx
 	mn_iad_cnr
 	mn_iad_ib
 	mn_iad_ih
 	mn_iad_g
 	mn_iad_ig
+	mn_iad_xoth
 	mu_iad_ig
 	mu_iad_e_ig
 	chi_xagcap
@@ -1515,6 +1517,19 @@ mn_iad_ib   = 0.024843; // mining VA content per $ of BUSINESS GFCF (mn_ibx — 
 mn_iad_ih   = 0.019960; // mining VA content per $ of dwelling investment (mn_ih_io, IOIG 3001)
 mn_iad_g    = 0.006170; // mining VA content per $ of govt consumption (mn_g)
 mn_iad_ig   = 0.020905; // mining VA content per $ of general-government GFCF (mn_gi_io)
+// W1 (wedge endgame, register §1.-20): the xoth-EMBEDDED absorption channel — mining content of
+// NON-RESOURCE exports (processed goods: metals, LNG-processed, manufactures) drawn from the same
+// fixed mining pool as raw shipments, displacing x_res through the SAME chi_xdd machinery (no new
+// mechanism; one more term in xdd_absm). W1 gate (results_xoth_substitution.txt): bo = −0.0901
+// (t=−1.75), point estimate ON the I-O hard bound −0.070 — the data weakly PREFERS full
+// displacement over zero. The ag (0.0324/$) and dwellings (0.0208/$) content of xoth stays
+// DOORLESS-DISCLOSED: the ag displacement is a tested negative (AG_TWIN_NEGATIVE.md) and
+// dwellings is §5.44-closed — both are part of the documented floor (W3).
+chi_xddx     = 1.0;      // ADOPTED at the I-O point (2026-08-07, W1 of the endgame — census CENSUS_W1.txt:
+                         // non-EC residual 0.1753 -> 0.0724 (−58.7%), monotone, determinacy OK, p4+ +1.1%;
+                         // the gate estimate −0.0901 sits ON the I-O bound −0.070, t=−1.75 — the one gate
+                         // of the three that weakly PREFERS full displacement over zero).
+mn_iad_xoth  = 0.059702; // mining VA content per $ of NON-RESOURCE exports (io_bridge mn_xoth)
 // INTERNATIONAL-EDUCATION channel: the only market+cyclical slice of the otherwise-acyclical non-market block.
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
 beta_nmk_xed = 0.08;
@@ -3046,7 +3061,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// PEER-B-RESIDUAL crowd-out (ADOPTED 2026-08-07): I-O-tied mining-content absorption of domestic final demand
 	// (raw-basis mn_* rows; rent zero-content on the c leg; mining capex rides the average ib bundle at mn_ibx —
 	// chi_mcapex=1 philosophy). Demand-side disposal of the x=y−e identity; supply side is iv_m (Stage O/O-CAP).
-	xdd_absm = w_c * mn_iad_cnr * ((dln_c - g_c) - s_crent * dln_k_dw_use) + w_ib * mn_iad_ib * (dln_ib - g_ib) + w_ih * mn_iad_ih * (dln_ih - g_ih) + w_gc * mn_iad_g * (dln_g - g_g) + w_gi * mn_iad_ig * (dln_ig - g_g);
+	xdd_absm = w_c * mn_iad_cnr * ((dln_c - g_c) - s_crent * dln_k_dw_use) + w_ib * mn_iad_ib * (dln_ib - g_ib) + w_ih * mn_iad_ih * (dln_ih - g_ih) + w_gc * mn_iad_g * (dln_g - g_g) + w_gi * mn_iad_ig * (dln_ig - g_g) + chi_xddx * mn_iad_xoth * w_x * ((dln_x - g_x) - w_x_res * dln_x_res_use - w_x_ag_val * dln_x_ag_use);   // + W1 term: mining content of the xoth gross flow (total x net of the res/ag use slices) — export-embedded absorption, same displacement destination
 	[blockname='',name='cap_rec_E']
 	cap_rec_E = cap_rec_E(-1) - phi_cap_rec*(theta_dem*yhat_nm_dem(-1) + theta_dem_nmk*yhat_nmk_dem(-1)); // Stage A accumulator: expenditure-side mirror of the theta_dem drains
 
