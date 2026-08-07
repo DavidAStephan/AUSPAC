@@ -243,7 +243,16 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  drift -5.89e-06 inside tol -- no re-pin, consistent with the R1
 %                                  root being the PAC jumper (import-block reweights reach it only
 %                                  through the weak NFA channel; see the 2026-08-04 note).
-EIG_PIN = struct('R2', 1.090239, 'R1', 2.216602);
+% 2026-08-07 chi_xdd re-pin:      R2 1.090239 -> 1.090256 (+1.54e-05 rel), moved by the PEER-B-residual
+%                                  export crowd-out ADOPTION at chi_xdd=1 + the mu_iad_ig own-content
+%                                  flip (register §1.-19; principal's ruling: internal consistency over
+%                                  data fit). Same class as the two re-pins above -- a genuine wiring/
+%                                  calibration change (demand legs now displace resource shipments),
+%                                  tripwire fired as designed, determinacy holds (root at 43.5% of the
+%                                  verified 1.2075 boundary; boundary re-measured this pass). R1
+%                                  re-measured at this vintage -- see the report; re-pinned only if
+%                                  outside tol per the standing R1/R2 independence note above.
+EIG_PIN = struct('R2', 1.090256, 'R1', 2.216602);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
@@ -296,7 +305,7 @@ L{end+1} = sprintf('   jumper root MOVED, not that the model is unstable -- adju
 % determinacy limit (ROOT_DISPLACEMENT_RULING.md §4, REGIME=2 only) -- see the PROVENANCE CAVEAT
 % above: it is one untracked number and has not been independently re-measured.
 if regnum_eig == 2
-    DET_BOUNDARY = 1.2075;   % verified-determinate point, gates/determinacy_boundary_report.txt (2026-08-07, lambda=512 HOLDS; boundary is beyond this)
+    DET_BOUNDARY = 1.225342;   % verified-determinate point, gates/determinacy_boundary_report.txt (2026-08-07 chi_xdd vintage, lambda=384 HOLDS at 1.208867, verified point 1.225342; boundary is beyond this)
     L{end+1} = sprintf('DETERMINACY MARGIN: max|eig| %.6f of verified-determinate point %.4f => %.1f%% consumed, %.2f%% of level left', ...
                        maxeig, DET_BOUNDARY, 100*(maxeig-1)/(DET_BOUNDARY-1), 100*(DET_BOUNDARY-maxeig));
     L{end+1} = sprintf('  [cumulative, NOT this change. Advisory: bk_ok is the gate. Provenance: gates/determinacy_boundary_report.txt (tracked, one-ray).]');

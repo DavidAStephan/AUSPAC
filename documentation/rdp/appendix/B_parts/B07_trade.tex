@@ -71,32 +71,41 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{dln\_x}: Export volume growth equation; error-correction to equilibrium
-  augmented by world demand growth, the real exchange rate gap, and commodity
-  price changes.%
+  \texttt{dln\_x}: Export volume growth equation; error-correction to the
+  capacity-anchored equilibrium, augmented by US activity, the real exchange rate
+  gap, the Stage G utilisation push, the farm-export use leg, and (2026-08-07) the
+  PEER-B-residual crowd-out --- domestic absorption of mining content displaces
+  resource shipments one-for-one in mining-VA terms.%
 }
 \begin{equation}\tag{B.TR.6}\label{eq:B:dln_x}
+\begin{split}
   \Delta\ln x_{t}
   \;=\;
-  b_{0}^{x}\,x^{\mathrm{gap}}_{t-1}
-  + b_{1}^{x}\,\Delta\ln wdr_{t}
-  + b_{2}^{x}\,s^{\mathrm{gap}}_{t-1}
-  + b_{3}^{x}\,\Delta\ln pcom_{t}
+  g_{x}
+  &+ b_{0}^{x}\,x^{\mathrm{gap}}_{t-1}
+  + b_{1}^{x}\,(\Delta\ln x_{t-1} - g_{x})
+  + b_{2}^{x}\,\hat{y}^{us}_{t}
+  + b_{3}^{x}\,s^{\mathrm{gap}}_{t} \\
+  &+ \chi_{xsup}\,w_{x,res}\,\eta_{xm}\bigl(q^{m,\mathrm{gap}}_{t} - q^{m,\mathrm{gap}}_{t-1}\bigr)
+  + w_{x,ag}^{val}\,\Delta\ln x^{ag,use}_{t}
+  - \frac{\chi_{xdd}\,a^{m}_{t}}{mn_{xres}\,w_{x}}
   + \varepsilon_{x,t}
+\end{split}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{dln\_x\_res}: Resource export volume growth; sub-equation with its own
-  error-correction to the export gap and world demand elasticity.%
+  \texttt{dln\_x\_res}: Resource export volume growth; tracks mining VA growth at
+  the volume elasticity, with the (disabled, $b_{xres}=0$) RER leg and the
+  PEER-B-residual crowd-out displacement.%
 }
 \begin{equation}\tag{B.TR.7}\label{eq:B:dln_x_res}
   \Delta\ln x^{\mathrm{res}}_{t}
   \;=\;
-  b_{x,\mathrm{res}}\,x^{\mathrm{gap}}_{t-1}
-  + \eta_{xm}\,\Delta\ln wdr_{t}
-  + \varepsilon_{x,\mathrm{res},t}
+  \eta_{xm}\bigl(\Delta\ln Q_{m,t} - g_{qm}\bigr)
+  + b_{xres}\,s^{\mathrm{gap}}_{t}
+  - \frac{\chi_{xdd}\,a^{m}_{t}}{mn_{xres}\,w_{x}\,w_{x,res}}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -462,10 +471,10 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{dln\_x\_res\_use}: Resource-export use flow; the capacity flow plus the Stage G utilisation push --- the driver the iad and content corrections re-base on.%
+  \texttt{dln\_x\_res\_use}: Resource-export use flow; the capacity flow plus the Stage G utilisation push and the PEER-B-residual crowd-out displacement --- the driver the iad and content corrections re-base on.%
 }
 \begin{equation}\tag{B.TR.35}\label{eq:B:dln_x_res_use}
-  \Delta\ln x^{res,use}_{t} = \Delta\ln x^{res,cap}_{t} + \chi_{xsup}\,\eta_{xm}\bigl(q^{m,\mathrm{gap}}_{t} - q^{m,\mathrm{gap}}_{t-1}\bigr)
+  \Delta\ln x^{res,use}_{t} = \Delta\ln x^{res,cap}_{t} + \chi_{xsup}\,\eta_{xm}\bigl(q^{m,\mathrm{gap}}_{t} - q^{m,\mathrm{gap}}_{t-1}\bigr) - \frac{\chi_{xdd}\,a^{m}_{t}}{mn_{xres}\,w_{x}\,w_{x,res}}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -493,4 +502,27 @@
 }
 \begin{equation}\tag{B.TR.38}\label{eq:B:ln_wdr_dd}
   \ln wdr^{dd}_{t} = \ln wdr^{dd}_{t-1} + \bigl(\Delta\ln wdr_{t} - g_{world}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{xdd\_absm}: PEER-B-residual crowd-out absorption object (adopted 2026-08-07);
+  deviation-form growth of mining-content-weighted domestic final demand per GDP
+  dollar (I-O raw-basis contents; rent zero-content on the consumption leg; mining
+  capex rides the average investment bundle). Read by the $\chi_{xdd}$ displacement
+  terms in B.TR.6/7/35: domestic absorption of mining content displaces resource
+  shipments one-for-one in mining-VA terms, the demand-side mirror of the Stage O
+  inventory disposal.%
+}
+\begin{equation}\tag{B.TR.39}\label{eq:B:xdd_absm}
+\begin{split}
+  a^{m}_{t}
+  \;=\;
+  & w_{c}\,mn_{cnr}\bigl((\Delta\ln c_{t} - g_{c}) - s_{crent}\,\Delta\ln k^{dw,use}_{t}\bigr)
+  + w_{ib}\,mn_{ibx}\,(\Delta\ln ib_{t} - g_{ib}) \\
+  & + w_{ih}\,mn_{ih}\,(\Delta\ln ih_{t} - g_{ih})
+  + w_{gc}\,mn_{g}\,(\Delta\ln g_{t} - g_{g})
+  + w_{gi}\,mn_{gi}\,(\Delta\ln ig_{t} - g_{g})
+\end{split}
 \end{equation}

@@ -859,6 +859,14 @@ parameters
 	chi_ivm
 	chi_ivmcap
 	mn_xres_c
+	chi_xdd
+	mn_iad_cnr
+	mn_iad_ib
+	mn_iad_ih
+	mn_iad_g
+	mn_iad_ig
+	mu_iad_ig
+	mu_iad_e_ig
 	chi_xagcap
 	chi_gnmk
 	chi_inc_norm
@@ -1488,6 +1496,25 @@ chi_ivmcap  = 1.0;      // Stage O-CAP switch (2026-08-07; ADOPTED same day, pri
                         // of mining output sold domestically (feedstock/refining/gas). PEER-A comparator: A15A KSMIN.
                         // At 0 the leg is exactly 0 (bit-identical).
 mn_xres_c   = 0.735062;                                                                             // mining VA content per $ of resource exports (I-O, raw basis)
+// PEER-B-RESIDUAL EXPORT CROWD-OUT (2026-08-07, ADOPTED same day — research/peerb_residual_exports_2026-08-07/):
+// short-run displacement of resource-export shipments by domestic absorption of mining content, the demand-side
+// mirror of the Stage O/O-CAP supply-side inventory disposal. chi_xdd = the crowd-out share of the mining-VA
+// hard residual (1 = PEER-B's x = y − e in content terms; ABS gate test: right-signed, unidentified between 0 and
+// the hard bound −0.245 — results_xres_crowdout.txt). LR untouched: ln_x_eq stays capacity-anchored, the b0_x EC
+// pulls the level back (SR displacement, LR capacity — the ruled hypothesis). At 0: every term multiplied by 0.
+chi_xdd     = 1.0;      // ADOPTED at the I-O hard bound (principal's ruling 2026-08-07: "matching the data is
+                        // less of a concern than having an internally consistent model" — the full closure is
+                        // the internally consistent form: demand-side disposal one-for-one in mining-VA terms,
+                        // the exact mirror of the O-CAP supply side, so the x=y−e identity is closed at I-O
+                        // strength on BOTH margins). The ABS gate measured the crowd-out right-signed but
+                        // unidentified between 0 and this bound (results_xres_crowdout.txt) — chi=1 is a
+                        // CALIBRATED-DISCLOSED theory point, not an estimate. Census: non-EC residual −17.1%,
+                        // monotone on [0,1], IRFs intact (CENSUS_XDD.txt; register §1.-19).
+mn_iad_cnr  = 0.012329; // mining VA content per $ of NON-RENT consumption (I-O raw basis mn_cnr; rent zero-content)
+mn_iad_ib   = 0.024843; // mining VA content per $ of BUSINESS GFCF (mn_ibx — the ibx column, NOT the all-GFCF mn_ib)
+mn_iad_ih   = 0.019960; // mining VA content per $ of dwelling investment (mn_ih_io, IOIG 3001)
+mn_iad_g    = 0.006170; // mining VA content per $ of govt consumption (mn_g)
+mn_iad_ig   = 0.020905; // mining VA content per $ of general-government GFCF (mn_gi_io)
 // INTERNATIONAL-EDUCATION channel: the only market+cyclical slice of the otherwise-acyclical non-market block.
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
 beta_nmk_xed = 0.08;
@@ -1618,10 +1645,14 @@ chi_iad_x = 0.359863501484;   // AU export import-content factor = imp_x/0.337. 
                         // the energy-twin allocation strain — see q_iad_xnr).
 mu_iad_x  = 0.337 * chi_iad_x;
 phi_iad_ig = 1.0;   // 1 = government investment carries import content; 0 = the pre-fix model.
-                    // ⚠ PROXY DISCLOSED (Package A): the slot charges mu_iad_ib (imp_ibx 0.313865)
-                    // where the leg's own I-O content is imp_gi = 0.263295 (+19% on a w_gi = 0.04
-                    // leg, ~0.002pp GDP-weighted). A dedicated mu_iad_ig is a one-param follow-up;
-                    // bundle it with the next dims-moving change rather than churn dims for 0.002.
+// mu_iad_ig FLIP (2026-08-07, the §1.-18 fifth-pass follow-up, bundled with the chi_xdd adoption —
+// the dims-moving change it was standing by for): the ig slot now carries its OWN I-O import
+// content imp_gi = 0.263295 (io_bridge :111) instead of the mu_iad_ib (imp_ibx 0.313865, +19%)
+// proxy. Censused −0.3% persistent total (register §1.-18 fifth pass). Energy twin scaled by the
+// Package A convention (same wp1044 ib energy content x imp_gi/0.276 — no AU energy-by-leg source
+// exists; allocation assumption disclosed as for every other leg).
+mu_iad_ig   = 0.263295;        // = io_bridge imp_gi (own content; was the mu_iad_ib proxy)
+mu_iad_e_ig = 0.006677766304;  // = 0.007 x (imp_gi/0.276) — energy twin, ib-pattern scaling
 om_iad_ibm   = (1 - chi_mcapex)*omega_m_imp + chi_mcapex*mu_iad_ib;                                 // import content of the mining-capex slot (switched by chi_mcapex)
 // N_iad_* are THE unit-elasticity pin (principal's ruling 2026-08-07): dividing the weights by
 // N forces each twin's uniform-growth response to exactly 1, so a uniform demand expansion moves
@@ -1632,13 +1663,13 @@ om_iad_ibm   = (1 - chi_mcapex)*omega_m_imp + chi_mcapex*mu_iad_ib;             
 // their I-O targets (measured: static_leg_cover.py after compile), the residual dispersion being
 // the energy twin's French allocation and the ig proxy above.
 N_iad_ne  = mu_iad_c*w_c + mu_iad_ib*w_ib*(1-w_ib_m) + om_iad_ibm*w_ib*w_ib_m
-          + mu_iad_ih*w_ih + mu_iad_g*w_gc + mu_iad_x*w_x + phi_iad_ig*mu_iad_ib*w_gi;
+          + mu_iad_ih*w_ih + mu_iad_g*w_gc + mu_iad_x*w_x + phi_iad_ig*mu_iad_ig*w_gi;
 w_iad_ne_c   = mu_iad_c *w_c /N_iad_ne;
 w_iad_ne_ib  = mu_iad_ib*w_ib/N_iad_ne;
 w_iad_ne_ih  = mu_iad_ih*w_ih/N_iad_ne;
 w_iad_ne_g   = mu_iad_g *w_gc/N_iad_ne;
 w_iad_ne_x   = mu_iad_x *w_x /N_iad_ne;
-w_iad_ne_ig  = phi_iad_ig*mu_iad_ib*w_gi/N_iad_ne;
+w_iad_ne_ig  = phi_iad_ig*mu_iad_ig*w_gi/N_iad_ne;
 s_iad_ne_ibm = om_iad_ibm*w_ib/N_iad_ne;
 // PACKAGE A energy twins: each wp1044 energy content x the SAME AU/FR factor as its non-energy
 // twin — the chi_iad_ih/chi_iad_x precedent extended to every leg. No AU energy-by-leg source
@@ -1654,13 +1685,13 @@ mu_iad_e_x  = 0.014 * chi_iad_x;   // SAME factor as the non-energy twin -- see 
 // normaliser above. Both twins move in the same edit, as the :1953 audit requires.
 om_iad_e_ibm = chi_mcapex*mu_iad_e_ib;   // STAGE J energy twin: exactly 0 at chi_mcapex=0 (the slot was structurally absent)
 N_iad_e     = mu_iad_e_c*w_c + mu_iad_e_ib*w_ib*(1-w_ib_m) + om_iad_e_ibm*w_ib*w_ib_m
-            + mu_iad_e_ih*w_ih + mu_iad_e_g*w_gc + mu_iad_e_x*w_x + phi_iad_ig*mu_iad_e_ib*w_gi;
+            + mu_iad_e_ih*w_ih + mu_iad_e_g*w_gc + mu_iad_e_x*w_x + phi_iad_ig*mu_iad_e_ig*w_gi;
 w_iad_e_c   = mu_iad_e_c *w_c /N_iad_e;
 w_iad_e_ib  = mu_iad_e_ib*w_ib/N_iad_e;
 w_iad_e_ih  = mu_iad_e_ih*w_ih/N_iad_e;
 w_iad_e_g   = mu_iad_e_g *w_gc/N_iad_e;
 w_iad_e_x   = mu_iad_e_x *w_x /N_iad_e;
-w_iad_e_ig  = phi_iad_ig*mu_iad_e_ib*w_gi/N_iad_e;
+w_iad_e_ig  = phi_iad_ig*mu_iad_e_ig*w_gi/N_iad_e;
 s_iad_e_ibm = om_iad_e_ibm*w_ib/N_iad_e;   // STAGE J energy twin of s_iad_ne_ibm; exactly 0 at chi_mcapex=0
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
@@ -1901,6 +1932,10 @@ var iv_ag;                // STAGE M: the FARM inventory position -- the part of
 var iv_m;                 // STAGE O: the MINING inventory position -- mining output produced and not
                           // exported (domestic feedstock/refining/gas), the exact mirror of iv_ag.
                           // EXPENDITURE SIDE ONLY. See the Stage O block at chi_ivm.
+var xdd_absm;             // PEER-B-RESIDUAL crowd-out (ADOPTED 2026-08-07 at chi_xdd=1, register §1.-19):
+                          // deviation-form growth of mining-content-weighted domestic final demand per
+                          // GDP-$ (fraction class, SS=0). Read by the chi_xdd displacement terms in
+                          // dln_x / dln_x_res / dln_x_res_use ONLY (at chi_xdd=0 it would be an unread leaf).
 var ln_ib_m_cyc;          // de-drifted (SS=0) companion of trending mining investment ln_ib_m_level (routes its EC)
 var ln_wdr_dd;      // de-drifted world-demand. CES input levels ln_K_nm/ln_N_eff (trend g_y) are declared once with the LT_Y deflator below.
 var ln_nmk_resid;   // non-market trend/shock residual level (ln_pot_trend, the shared g_y potential-trend intercept, is declared with LT_Y below)
@@ -2847,10 +2882,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	x_gap =  ln_x_eq - ln_x_level;
 
 	[blockname='',name='dln_x']
-	dln_x =  g_x + b0_x * x_gap(-1) + b1_x * (dln_x(-1) - g_x) + b2_x * yhat_us + b3_x * s_gap + chi_xsup * w_x_res * eta_xm * (q_m_gap - q_m_gap(-1)) + w_x_ag_val * dln_x_ag_use + eps_x;   // drift g_x + deviation-form AR (EC to trending ln_wdr)
+	dln_x =  g_x + b0_x * x_gap(-1) + b1_x * (dln_x(-1) - g_x) + b2_x * yhat_us + b3_x * s_gap + chi_xsup * w_x_res * eta_xm * (q_m_gap - q_m_gap(-1)) + w_x_ag_val * dln_x_ag_use - chi_xdd * xdd_absm / (mn_xres_c * w_x) + eps_x;   // drift g_x + deviation-form AR (EC to trending ln_wdr); - chi_xdd term = PEER-B-residual crowd-out, ADOPTED (= w_x_res x the dln_x_res displacement, so dln_x_nonres cancels exactly)
 
 	[blockname='',name='dln_x_res']
-	dln_x_res =  eta_xm * (dln_Q_m - g_qm) + b_xres * s_gap;
+	dln_x_res =  eta_xm * (dln_Q_m - g_qm) + b_xres * s_gap - chi_xdd * xdd_absm / (mn_xres_c * w_x * w_x_res);
 
 	[blockname='',name='dln_x_nonres']
 	dln_x_nonres =  (dln_x - w_x_res * dln_x_res) / (1 - w_x_res);
@@ -2859,7 +2894,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_x_res_cap =  eta_xm * (ln_QN_m - ln_QN_m(-1) - g_qm) + b_xres * s_gap;
 
 	[blockname='',name='dln_x_res_use']
-	dln_x_res_use =  dln_x_res_cap + chi_xsup * eta_xm * (q_m_gap - q_m_gap(-1));
+	dln_x_res_use =  dln_x_res_cap + chi_xsup * eta_xm * (q_m_gap - q_m_gap(-1)) - chi_xdd * xdd_absm / (mn_xres_c * w_x * w_x_res);   // - chi_xdd term: the displaced shipments leave the content/iad x-legs too (same object as dln_x_res)
 
 	[blockname='',name='dln_x_ag_cap']
 	dln_x_ag_cap =  eta_xag * (ln_QN_ag - ln_QN_ag(-1) - g_y);
@@ -3007,6 +3042,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	iv_ag = chi_ivag * (w_qn_ag - chi_xag * eta_xag * w_x * w_x_ag_val * ag_xag_c) * yhat_ag_gap;
 	[blockname='',name='iv_m']
 	iv_m = chi_ivm * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * q_m_gap + chi_ivmcap * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * ln_QN_m_cyc;   // Stage O-CAP candidate (chi_ivmcap=0 default): the CAPACITY margin — same domestic-share netting, applied to the de-drifted capacity level (stationary, SS=0)
+	[blockname='',name='xdd_absm']
+	// PEER-B-RESIDUAL crowd-out (ADOPTED 2026-08-07): I-O-tied mining-content absorption of domestic final demand
+	// (raw-basis mn_* rows; rent zero-content on the c leg; mining capex rides the average ib bundle at mn_ibx —
+	// chi_mcapex=1 philosophy). Demand-side disposal of the x=y−e identity; supply side is iv_m (Stage O/O-CAP).
+	xdd_absm = w_c * mn_iad_cnr * ((dln_c - g_c) - s_crent * dln_k_dw_use) + w_ib * mn_iad_ib * (dln_ib - g_ib) + w_ih * mn_iad_ih * (dln_ih - g_ih) + w_gc * mn_iad_g * (dln_g - g_g) + w_gi * mn_iad_ig * (dln_ig - g_g);
 	[blockname='',name='cap_rec_E']
 	cap_rec_E = cap_rec_E(-1) - phi_cap_rec*(theta_dem*yhat_nm_dem(-1) + theta_dem_nmk*yhat_nmk_dem(-1)); // Stage A accumulator: expenditure-side mirror of the theta_dem drains
 
@@ -3590,6 +3630,7 @@ steady_state_model;
     iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
     iv_ag          = 0;       // STAGE M farm inventory position (SS=0: yhat_ag_gap is a mean-reverting gap)
     iv_m           = 0;       // STAGE O mining inventory position (SS=0: q_m_gap is a mean-reverting gap)
+    xdd_absm       = 0;       // PEER-B-residual candidate absorption object (SS=0: all deviation-form terms)
     ln_YEN         = 0;       // C1/C2 nominal-P*Q hub (detrended SS)
     ln_XN          = 0;
     ln_MN          = 0;

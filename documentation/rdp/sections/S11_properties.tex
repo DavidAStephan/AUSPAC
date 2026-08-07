@@ -148,9 +148,9 @@ $\theta_E = 0.10$.  The statistical discrepancy $sd\_gap = \gap{y}^E - \gap{y}^{
 remains bounded and stationary (steady-state zero), serving as a diagnostic guard: it
 bounds any residual demand-supply wedge against the published ABS GDP-E/GDP-P discrepancy
 and flags any sign error in the expenditure-side composition.
-The dimensions of the live model are $\mathbf{421}$ compiled endogenous variables
-(373 declared in \texttt{au\_pac.mod} plus 48 preprocessor auxiliaries --- 35 endogenous-lag
-and 13 \texttt{diff}-operator), $\mathbf{93}$ exogenous shocks, and $\mathbf{705}$ parameters,
+The dimensions of the live model are $\mathbf{422}$ compiled endogenous variables
+(374 declared in \texttt{au\_pac.mod} plus 48 preprocessor auxiliaries --- 35 endogenous-lag
+and 13 \texttt{diff}-operator), $\mathbf{93}$ exogenous shocks, and $\mathbf{713}$ parameters,
 read as \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and \texttt{M\_.param\_nbr} on the
 default production build.
 
@@ -165,14 +165,14 @@ $0.25/\sigma_{\varepsilon^i} \approx 2.26$ (Taylor residual standard deviation
 $\sigma_{\varepsilon^i} = 0.1105$).  The production-VAR response is a moderate
 contraction: the output gap troughs at
 \begin{equation}
-  \gap{y}^{au} \;-0.437\%\ @\mathrm{Q8},\quad
-  \ln Q \;-0.467\%\ @\mathrm{Q9},\quad
-  s^{gap} \;-0.674\%\ @\mathrm{Q6},\quad
-  \pi_{au} \;-0.0640\;\%/\mathrm{q}\ @\mathrm{Q4},
+  \gap{y}^{au} \;-0.447\%\ @\mathrm{Q8},\quad
+  \ln Q \;-0.479\%\ @\mathrm{Q9},\quad
+  s^{gap} \;-0.679\%\ @\mathrm{Q6},\quad
+  \pi_{au} \;-0.0641\;\%/\mathrm{q}\ @\mathrm{Q4},
   \label{eq:monetary_headline}
 \end{equation}
 with the exchange rate appreciating ($s^{gap}$ negative in the depreciation-up sign
-convention), CPI inflation falling $-0.0640$\,\%/q, and wage inflation
+convention), CPI inflation falling $-0.0641$\,\%/q, and wage inflation
 $-0.1275$\,\%/q at Q5 (peak shifted Q4$\to$Q5 under the promoted $\lambda_w=0.4979$;
 $-0.1251$ at Q4).  The 10-year yield barely moves --- it peaks at $+0.019$\,\%/q at Q2
 against the $+0.25$\,\%/q cash-rate impulse, turns slightly negative by mid-horizon
@@ -223,8 +223,8 @@ production-VAR troughs for the headline tightening.
 \textbf{Variable} & \textbf{Peak / trough} & \textbf{Quarter} \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Real activity}} \\[2pt]
-Real GDP $\ln Q$ (\%)                        & -0.472 & Q9 \\
-Output gap $\gap{y}^{au}$ (\%)               & -0.442 & Q8 \\
+Real GDP $\ln Q$ (\%)                        & -0.479 & Q9 \\
+Output gap $\gap{y}^{au}$ (\%)               & -0.447 & Q8 \\
 Consumption growth $\Delta\ln c$ (\%)        & -0.188 & Q2 \\
 Business-inv.\ growth $\Delta\ln i^B$ (\%)   & -0.265 & Q4 \\
 Housing-inv.\ growth $\Delta\ln i^H$ (\%)    & -0.245 & Q4 \\
@@ -236,7 +236,7 @@ Wage inflation $\pi_w$ (\%/q)                & -0.128 & Q5 \\
 10-year yield $i_{10y}$ (\%/q)               &  0.019 & Q2 \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{External and nominal}} \\[2pt]
-Exchange rate $s^{gap}$ (\%)                 & -0.672 & Q6 \\
+Exchange rate $s^{gap}$ (\%)                 & -0.679 & Q6 \\
 Debt-service-ratio gap $d2y^{gap}$ (\%)      & -0.182 & Q9 \\
 Nominal GDP $\ln Y^{EN}$ (\%)                & -0.745 & Q8 \\
 \bottomrule
@@ -300,11 +300,11 @@ parameter vectors over the nine most transmission-relevant estimated parameters
 ($b_0$ for the four PAC blocks, the Taylor inflation coefficient, the two mortgage-rate
 anchoring parameters, the wage-slack slope $\kappa_w$, and the CES elasticity
 $\sigma_{nm}$) and re-solving the backward state space for each, the 68~per~cent
-credible range for the output-gap trough at Q8 is $[-0.503, -0.409]$~per~cent around a
-median of $-0.444$~per~cent, a width of $0.094$\,pp.  The published pin of
-$-0.437$~per~cent sits at the 59.0th percentile of the draw distribution --- close to the
+credible range for the output-gap trough at Q8 is $[-0.515, -0.419]$~per~cent around a
+median of $-0.462$~per~cent, a width of $0.096$\,pp.  The published pin of
+$-0.447$~per~cent sits at the 59.5th percentile of the draw distribution --- close to the
 centre of the fan.  The corresponding bands are $0.148$\,pp/q wide for the CPI
-inflation trough at Q4 and $0.078$\,pp wide for the unemployment-gap peak at Q14.
+inflation trough at Q4 and $0.077$\,pp wide for the unemployment-gap peak at Q13.
 Two shortcuts should be read alongside these widths: the draws are independent normals
 per parameter rather than a joint posterior, which understates cross-parameter covariance,
 and the consumption growth-neutrality gain $\kappa_{c,gn}$ is held at its baseline rather
@@ -347,11 +347,11 @@ The three expectation regimes produce output-gap troughs that are close together
 (Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  At the current vintage
 the ordering by depth is
 \begin{equation}
-  \text{Hybrid }(-0.4283\%) \;<\; \text{VAR }(-0.4373\%) \;<\; \text{MCE }(-0.4444\%),
+  \text{Hybrid }(-0.4342\%) \;<\; \text{VAR }(-0.4474\%) \;<\; \text{MCE }(-0.4588\%),
   \label{eq:regime_ordering}
 \end{equation}
-with the VAR and Hybrid troughs at Q8 and the MCE trough at Q7.  The whole spread is
-$0.018$\,pp --- about a fifth of the $0.094$\,pp parameter-uncertainty band reported above
+with the VAR trough at Q8 and the Hybrid and MCE troughs at Q7.  The whole spread is
+$0.025$\,pp --- about a quarter of the $0.096$\,pp parameter-uncertainty band reported above
 for the VAR trough alone.
 
 \textbf{This ordering inverted, and the inversion is disclosed rather than explained.}
@@ -622,7 +622,7 @@ Three limitations bear on the peer comparison and are disclosed here.
 
 \textbf{(1) The medium-horizon commodity appreciation is a production-VAR over-response, and the
 two parameters that set it are both undecided.}  The AUD appreciation reported in
-Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.199\%$ at Q13 under a
+Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.188\%$ at Q13 under a
 10 per cent commodity boom --- is carried overwhelmingly by the NFA/FEER competitiveness
 stabiliser of equation~\eqref{eq:s_gap}, not by the commodity-currency loading and not by the
 policy-rate channel.  A term-by-term attribution of the cumulative Q13 response gives NFA/FEER

@@ -18,7 +18,7 @@ stabiliser. The third layer is the commodity-price block: a trend--cycle decompo
 world real commodity price that supports a permanent I(1) Dutch-disease real-exchange-rate trend
 $\trend{s}$, which the I(1) trade targets read. A balance-of-payments satellite closes the
 external position. Together the three layers deliver the model's commodity-transmission
-signature: a 10~per~cent boom raises the output gap by 0.438~per~cent at Q47 while
+signature: a 10~per~cent boom raises the output gap by 0.446~per~cent at Q47 while
 appreciating the Australian dollar by 4.2~per~cent, with the transmission chain running
 through supply capacity rather than household demand.  The appreciation \emph{magnitude} is a
 disclosed-open calibration rather than a ratified property; see
@@ -104,10 +104,19 @@ Export growth error-corrects to the trending target, with a drift equal to the b
 rate $g_x = g_y$ and a short-run foreign-demand accelerator:
 %
 \begin{equation}
-\Delta\ln X_t = g_x + b^x_0\,x^{gap}_{t-1} + b^x_1\bigl(\Delta\ln X_{t-1} - g_x\bigr)
-  + b^x_2\,\gap{y}^{US}_t + b^x_3\,\gap{s}_t + \varepsilon^x_t.
+\begin{split}
+\Delta\ln X_t = g_x &+ b^x_0\,x^{gap}_{t-1} + b^x_1\bigl(\Delta\ln X_{t-1} - g_x\bigr)
+  + b^x_2\,\gap{y}^{US}_t + b^x_3\,\gap{s}_t \\
+  &+ \chi_{xsup}\,w^{\mathrm{res}}_x\,\eta_{xm}\,\Delta\gap{q}^{\secm}_t
+  + w^{val}_{x,ag}\,\Delta\ln X^{ag,use}_t
+  - \frac{\chi_{xdd}\,a^{\secm}_t}{mn_{xres}\,w_x}
+  + \varepsilon^x_t,
+\end{split}
 \label{eq:x_sr}
 \end{equation}
+%
+where the last three terms are the supply-utilisation push (Stage G), the farm-export use
+leg, and the domestic-absorption crowd-out introduced below.
 %
 Estimation follows \citet{dubois2026frbdf} in using iterative OLS on the cointegrating target
 residual, with all parameters subject to the ECB-MC / FR-BDF identification discipline:
@@ -139,15 +148,33 @@ Total export growth is split into a resource and a non-resource stream by constr
 to the aggregate by identity:
 %
 \begin{equation}
-\Delta\ln X^{res}_t = \eta_{xm}\bigl(\Delta\ln Q^{\secm}_t - g_{qm}\bigr) + b_{xres}\,\gap{s}_t,
+\Delta\ln X^{res}_t = \eta_{xm}\bigl(\Delta\ln Q^{\secm}_t - g_{qm}\bigr) + b_{xres}\,\gap{s}_t
+  - \frac{\chi_{xdd}\,a^{\secm}_t}{mn_{xres}\,w_x\,w^{\mathrm{res}}_x},
 \qquad
 \Delta\ln X^{nonres}_t = \frac{\Delta\ln X_t - w^{\mathrm{res}}_x\,\Delta\ln X^{res}_t}
   {1 - w^{\mathrm{res}}_x}.
 \label{eq:x_decomp}
 \end{equation}
 %
-Resource exports follow mining value-added growth one-for-one ($\eta_{xm} = 1$); non-resource is
-the residual. This decomposition is \emph{reporting only}: neither $\Delta\ln X^{res}$ nor
+Resource exports follow mining value-added growth one-for-one ($\eta_{xm} = 1$), less the
+domestic-absorption displacement; because the same displacement enters $\Delta\ln X$ at
+weight $w^{\mathrm{res}}_x$, the non-resource residual is untouched by it exactly.
+
+\paragraph{Domestic-absorption crowd-out (adopted 2026-08-07).}
+Mining production does not respond to domestic demand on Australian data (the domestic-demand
+leg of the utilisation gap is insignificant and wrong-signed once world demand is controlled
+for), so an increase in domestic absorption of mining content must be met from inventories or
+from the shipment margin. The supply-side half of that identity is the mining inventory
+position (Section~\ref{sec:supply}); the demand-side half is the crowd-out above: the
+mining-content-weighted absorption object $a^{\secm}_t$ (I-O raw-basis contents of the
+domestic final-demand legs) displaces resource shipments one-for-one in mining-VA terms
+($\chi_{xdd}=1$, the PEER-B closure \citealp{peerB2024} moved to the shipment margin,
+with the PEER-A partial crowd-out as the estimated comparator). The displacement is
+short-run only: the export level error-corrects back to the capacity-anchored target
+(eq.~\ref{eq:x_target}), so capacity determines exports in the long run while absorption flexes
+shipments within the adjustment horizon. On aggregate ABS trade-volume data the crowd-out
+coefficient is right-signed in every specification but not significant --- $\chi_{xdd}=1$
+is a calibrated-and-disclosed theory point (internal-consistency ruling), not an estimate. This decomposition is \emph{reporting only}: neither $\Delta\ln X^{res}$ nor
 $\Delta\ln X^{nonres}$ feeds any other equation, and neither generates an independent real-economy
 footprint. The commodity-to-export effect is not added back into the non-mining demand gap;
 mining value added reaches GDP solely through the mining supply side (Section~\ref{sec:supply}).
@@ -745,12 +772,12 @@ Australia is a net commodity exporter, so a commodity boom is the canonical ``go
 the model exists to evaluate. The textbook terms-of-trade story is large and demand-led: a
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
-raises real GDP only $+0.924$~per~cent at Q48 and the output gap by $+0.438$~per~cent at Q47
+raises real GDP only $+0.931$~per~cent at Q48 and the output gap by $+0.446$~per~cent at Q47
 (both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
-appreciates strongly ($\gap{s}$ troughs at $-4.199$~per~cent at Q13), and the response is
+appreciates strongly ($\gap{s}$ troughs at $-4.188$~per~cent at Q13), and the response is
 inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
 $+1.409$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
-The output gap dips early ($-0.382$~per~cent at Q16) while demand lags the supply
+The output gap dips early ($-0.379$~per~cent at Q16) while demand lags the supply
 build-out, before the capacity-export cycle lifts it positive at Q47. The long run is
 real-neutral: both the output gap and $\gap{s}$ revert to approximately zero.
 
@@ -838,7 +865,7 @@ Q8 --- is a distinctive feature relative to models that rely more heavily on the
 monetary transmission.
 
 \textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.199$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
+$-4.188$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
 The boom is inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
 $+1.409$~\%/quarter at Q1) and the policy rate does respond, but a term-by-term attribution of the
 cumulative Q13 appreciation in the production VAR (Section~\ref{sec:rer}) puts the endogenous
@@ -871,8 +898,8 @@ must not be substituted for one another (Section~\ref{sec:rer}). The two ends of
 in opposite directions: too flat on impact, and too steep at Q8--Q16 against the medium-horizon
 gap comparator. That is a shape defect rather than a scale defect, and no single value of
 $\beta_{s,tot}$ repairs both --- see Section~\ref{sec:properties:peer} for the two undecided
-parameters that do set the medium-horizon response. The output gap climbs to $+0.438$~per~cent at
-Q47 after an early dip of $-0.382$~per~cent at Q16, consistent with the slow
+parameters that do set the medium-horizon response. The output gap climbs to $+0.446$~per~cent at
+Q47 after an early dip of $-0.379$~per~cent at Q16, consistent with the slow
 capacity--export cycle.
 
 \textit{One per cent foreign-demand shock.} A 1~pp shock ($\varepsilon^{q,US}$) is mildly
