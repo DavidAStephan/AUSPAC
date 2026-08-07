@@ -607,6 +607,10 @@ parameters
 	chi_xsup
 	q_iad_xnr
 	q_iad_xres
+	chi_iad_xag
+	imp_xag_io
+	q_iad_xag
+	q_iad_xoth
 	chi_iad_x
 	chi_csup
 	chi_xag
@@ -853,6 +857,7 @@ parameters
 	chi_ivag
 	ag_xag_c
 	chi_ivm
+	chi_ivmcap
 	mn_xres_c
 	chi_xagcap
 	chi_gnmk
@@ -1475,6 +1480,13 @@ n_q_ag      = 0.25;     // farm Leontief employment loading (bumper harvest rais
 chi_ivag    = 1.0;                                                                                  // Stage M switch: farm inventory position on (1) / off (0)
 ag_xag_c    = 0.489347;                                                                             // agriculture VA content per $ of farm exports (I-O, raw basis)
 chi_ivm     = 1.0;                                                                                  // Stage O switch: mining inventory position on (1) / off (0)
+chi_ivmcap  = 1.0;      // Stage O-CAP switch (2026-08-07; ADOPTED same day, principal's ruling — register §1.-16): the mining
+                        // CAPACITY-margin domestic-absorption leg of iv_m. §1.-8 anatomy: under eps_pcom the mining
+                        // response is ALL capacity (q_m_gap ≡ 0), so the utilisation-keyed iv_m catches nothing.
+                        // At 1, iv_m also absorbs the DOMESTIC share of the de-drifted capacity level (ln_QN_m_cyc)
+                        // with the SAME (w_qn_m − export-routed content) netting as the utilisation leg — the ~19.7%
+                        // of mining output sold domestically (feedstock/refining/gas). PEER-A comparator: A15A KSMIN.
+                        // At 0 the leg is exactly 0 (bit-identical).
 mn_xres_c   = 0.735062;                                                                             // mining VA content per $ of resource exports (I-O, raw basis)
 // INTERNATIONAL-EDUCATION channel: the only market+cyclical slice of the otherwise-acyclical non-market block.
 // Loads yhat_nmk_gap on the foreign-demand gap yhat_us. Monetary bit-identical (yhat_us exogenous to AU MP).
@@ -1603,6 +1615,31 @@ w_iad_e_g   = mu_iad_e_g *w_gc/N_iad_e;
 w_iad_e_x   = mu_iad_e_x *w_x /N_iad_e;
 w_iad_e_ig  = phi_iad_ig*mu_iad_e_ib*w_gi/N_iad_e;
 s_iad_e_ibm = om_iad_e_ibm*w_ib/N_iad_e;   // STAGE J energy twin of s_iad_ne_ibm; exactly 0 at chi_mcapex=0
+// ---- TWO-BASIS iad EXPORT SPLIT (2026-08-07; ADOPTED same day, principal's ruling — register §1.-16) ----
+// §1.-7 RULING OWED (1) / §1.-13: farm exports were charged imports at the generic non-resource
+// intensity q_iad_xnr (absolute ≈ 0.446/$) although the I-O like-for-like import content of the
+// xag column is imp_xag = 0.1416/$ (§1.-13: imports only, NOT leak_xag 0.164 which includes net
+// product taxes). The two-basis structure mirrors the m_xoth/m_xag three-way idiom at Stage I:
+// SUPPLY-routed farm exports (dln_x_ag_use — Stages I/N route the ag VA explicitly) are re-based
+// to the supply-basis content q_iad_xag; generic dln_x movements (no VA routing — the "1 − routed
+// VA" demand basis) stay at the renormalised q_iad_xoth. Both iad twins carry the same term with
+// their own w_iad_*_x weights (the §1.-6 both-twins-in-one-commit condition is met inside this
+// single edit). Assigned HERE because q_iad_xag reads mu_iad_x AND mu_iad_e_x (order — an
+// unassigned Dynare parameter is NaN, not 0).
+chi_iad_xag = 1.0;      // DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically
+                        //   (q_iad_xoth == q_iad_xnr exactly by the blend below; the ag term is exactly 0).
+imp_xag_io  = 0.141590; // I-O import content per $ of farm exports (build_io_bridge imp_xag, 2026-08-06
+                        //   three-frame split; the §1.-13 target — NOT leak_xag 0.164257).
+q_iad_xag   = imp_xag_io / (mu_iad_x + mu_iad_e_x);   // DERIVED supply-basis relative intensity — do not type.
+                        //   (mu_iad_x + mu_iad_e_x) is the absolute import content the x-leg charges per unit of
+                        //   relative intensity across BOTH twins, so mu_total*q_iad_xag = imp_xag exactly.
+q_iad_xoth  = (1 - chi_iad_xag)*q_iad_xnr
+            + chi_iad_xag*((1 - w_x_res*q_iad_xres - w_x_ag_val*q_iad_xag)/(1 - w_x_res - w_x_ag_val));
+                        // DERIVED three-way residual — do not type. Blend form so chi=0 returns q_iad_xnr EXACTLY
+                        //   (no float round-trip); at chi=1 the class-weighted average intensity stays 1:
+                        //   w_x_res*q_iad_xres + w_x_ag_val*q_iad_xag + (1−w_x_res−w_x_ag_val)*q_iad_xoth == 1,
+                        //   so the LEVEL calibration (mu_iad_x, chi_iad_x) is preserved. A full re-derivation of the
+                        //   level on routed-VA-aware needs (derive_iad_export_calibration.m) is post-adoption work.
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity. CALIBRATED-DISCLOSED as a STABILITY-MOTIVATED
@@ -2783,10 +2820,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// --- Energy / non-energy import split ---
 
 	[blockname='',name='iad_ne']
-	iad =  w_iad_ne_c * (q_iad_cnr * (dln_c - g_c) + s_crent * (q_iad_crent - q_iad_cnr) * dln_k_dw_use) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (q_iad_xnr * (dln_x - g_x) + w_x_res * (q_iad_xres - q_iad_xnr) * dln_x_res_use) + w_iad_ne_ig * (dln_ig - g_g) + s_iad_ne_ibm * w_ib_m * dln_ib_m; // non-energy import demand index: I-O-weighted absorption of final demand
+	iad =  w_iad_ne_c * (q_iad_cnr * (dln_c - g_c) + s_crent * (q_iad_crent - q_iad_cnr) * dln_k_dw_use) + w_iad_ne_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_ne_ih * (dln_ih - g_ih) + w_iad_ne_g * (dln_g - g_g) + w_iad_ne_x * (q_iad_xoth * (dln_x - g_x) + w_x_res * (q_iad_xres - q_iad_xoth) * dln_x_res_use + chi_iad_xag * w_x_ag_val * (q_iad_xag - q_iad_xoth) * dln_x_ag_use) + w_iad_ne_ig * (dln_ig - g_g) + s_iad_ne_ibm * w_ib_m * dln_ib_m; // non-energy import demand index: I-O-weighted absorption of final demand. TWO-BASIS x-leg (chi_iad_xag; q_iad_xoth==q_iad_xnr and ag term ==0 at chi=0 — see the assignment)
 
 	[blockname='',name='iad_e']
-	iad_e =  w_iad_e_c * (q_iad_cnr * (dln_c - g_c) + s_crent * (q_iad_crent - q_iad_cnr) * dln_k_dw_use) + w_iad_e_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_e_ih * (dln_ih - g_ih) + w_iad_e_g * (dln_g - g_g) + w_iad_e_x * (q_iad_xnr * (dln_x - g_x) + w_x_res * (q_iad_xres - q_iad_xnr) * dln_x_res_use) + w_iad_e_ig * (dln_ig - g_g) + s_iad_e_ibm * w_ib_m * dln_ib_m;   // STAGE J: the mining-capex slot the energy twin never had (s_iad_e_ibm = 0 pre-J => bit-identical)
+	iad_e =  w_iad_e_c * (q_iad_cnr * (dln_c - g_c) + s_crent * (q_iad_crent - q_iad_cnr) * dln_k_dw_use) + w_iad_e_ib * ((dln_ib - g_ib) - w_ib_m * dln_ib_m) + w_iad_e_ih * (dln_ih - g_ih) + w_iad_e_g * (dln_g - g_g) + w_iad_e_x * (q_iad_xoth * (dln_x - g_x) + w_x_res * (q_iad_xres - q_iad_xoth) * dln_x_res_use + chi_iad_xag * w_x_ag_val * (q_iad_xag - q_iad_xoth) * dln_x_ag_use) + w_iad_e_ig * (dln_ig - g_g) + s_iad_e_ibm * w_ib_m * dln_ib_m;   // STAGE J: the mining-capex slot the energy twin never had (s_iad_e_ibm = 0 pre-J => bit-identical). TWO-BASIS x-leg: energy twin of the chi_iad_xag term (same q constants, own weights)
 
 	// Non-energy import level accumulator
 	[blockname='',name='ln_m_ne_level']
@@ -2916,7 +2953,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='iv_ag']
 	iv_ag = chi_ivag * (w_qn_ag - chi_xag * eta_xag * w_x * w_x_ag_val * ag_xag_c) * yhat_ag_gap;
 	[blockname='',name='iv_m']
-	iv_m = chi_ivm * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * q_m_gap;
+	iv_m = chi_ivm * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * q_m_gap + chi_ivmcap * (w_qn_m - chi_xsup * eta_xm * w_x * w_x_res * mn_xres_c) * ln_QN_m_cyc;   // Stage O-CAP candidate (chi_ivmcap=0 default): the CAPACITY margin — same domestic-share netting, applied to the de-drifted capacity level (stationary, SS=0)
 	[blockname='',name='cap_rec_E']
 	cap_rec_E = cap_rec_E(-1) - phi_cap_rec*(theta_dem*yhat_nm_dem(-1) + theta_dem_nmk*yhat_nmk_dem(-1)); // Stage A accumulator: expenditure-side mirror of the theta_dem drains
 

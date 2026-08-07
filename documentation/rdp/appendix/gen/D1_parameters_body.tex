@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 be47509c04..., HEAD 90ae9ac1f9, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-05T21:37:13)
+% Source: dynare/aux/model_object.json (mod_sha1 a2d3554129..., HEAD 405cb64135, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-07T12:08:18)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -258,6 +258,7 @@
 \texttt{mu\_iad\_g} & Non-energy import content of government consumption (wp1044 Eq 106 basis) & 0.106 & Cal \\
 \texttt{mu\_iad\_ib} & Non-energy import content of business investment (wp1044 Eq 106 basis) & 0.276 & Cal \\
 \texttt{mu\_iad\_x} & Non-energy import content of exports, scaled by the AU identity factor \texttt{chi\_iad\_x} & 0.251 & Cal-D \\
+$q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-content intensity of non-resource, non-farm exports; blend form returns $q^{iad}_{xnr}$ exactly when the two-basis split is disabled, and preserves the unit class-weighted average intensity when live. & 1.812 & Cmp \\
 \texttt{rho\_pm\_e} & Energy import price AR & 0.10 & Est \\
 \texttt{rho\_pm\_ne} & Non-energy import price AR & 0.2230 & Est \\
 \texttt{rho\_px} & Export price AR & 0.0430 & Est \\
@@ -391,9 +392,11 @@
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor. DISABLE = 1.\,\textsuperscript{\dag} & 1.464597448420 & \textsc{[status?]} \\
 \texttt{chi\_iad\_x} & AU identity calibration on the export import-content leg. DISABLE = 1.\,\textsuperscript{\dag} & 0.744662 & \textsc{[status?]} \\
+\texttt{chi\_iad\_xag} & DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_inc\_norm} & STAGE R switch: normalise the c\_hat income base to DOMESTIC-INCOME units\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivag} & Stage M switch: farm inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivm} & Stage O switch: mining inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
+\texttt{chi\_ivmcap} & Stage O-CAP switch (2026-08-07; ADOPTED same day, principal's ruling --- register \S{}1.-16): the mining\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_mcapex} & 1 = mining capex routed as the average capital-goods bundle (both sides); 0 = C4, bit-identical.\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_xag} & Stage I. DISABLE SWITCH: 0 zeroes the dln\_x push AND (with the derived\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xagcap} & Stage N switch: farm-export CAPACITY leg on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -411,6 +414,7 @@
 \texttt{gamma\_uck\_nm} & alpha\_nm*sigma\_nm; non-mining user-cost passthrough into VA price  [sector re-pin 2026-07-10: was 0.1908] & 0.1878 & \textsc{[status?]} \\
 \texttt{gamma\_ulc\_nm} & (1-alpha\_nm)*sigma\_nm; non-mining ULC passthrough into VA price  [sector re-pin 2026-07-10: was 0.3543] & 0.3488 & \textsc{[status?]} \\
 \texttt{gamma\_w} & CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR) & 0.0 & \textsc{[status?]} \\
+\texttt{imp\_xag\_io} & I-O import content per \$ of farm exports (build\_io\_bridge imp\_xag, 2026-08-06\,\textsuperscript{\dag} & 0.141590 & \textsc{[status?]} \\
 \texttt{kappa\_10} & Quarterly PV decay 0.97 on the policy rate in pv\_i, which sets the long rate i\_10y = pv\_i + tp + cp\_gap; also mints the VAR literal.\,\textsuperscript{\dag} & 0.97 & \textsc{[status?]} \\
 \texttt{kappa\_ib\_y} & Output-gap loading in desired business-investment trend growth dln\_ib\_star\_bar; multiplied by lambda\_hyst=0, so currently inert.\,\textsuperscript{\dag} & 0.06 & \textsc{[status?]} \\
 \texttt{kappa\_ih\_inc} & Housing forward dwelling-stock anticipation: desired stock trends with population => dln\_I\_H ~ dln\_pop. & 0.03 & \textsc{[status?]} \\
@@ -516,6 +520,7 @@
 \texttt{psi\_qm\_wd\_belief} & NIW-SUR posterior (prior/structural 0.1987, post sd 0.010; system pulls the US-gap loading down) & 0.0467 & \textsc{[status?]} \\
 \texttt{q\_iad\_cnr} & = leak\_cnr/leak\_c; import intensity of a NON-RENT consumption dollar, relative to average\,\textsuperscript{\dag} & 1.217874786879 & \textsc{[status?]} \\
 \texttt{q\_iad\_crent} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.2164 & \textsc{[status?]} \\
+\texttt{q\_iad\_xag} & DERIVED supply-basis relative intensity --- do not type.\,\textsuperscript{\dag} & 0.5417 & \textsc{[status?]} \\
 \texttt{q\_iad\_xnr} & LIVE 2026-08-04. Derived at chi\_iad\_x -- NOT leak\_xnr/leak\_x (1.5593); see there. Disable = 1.\,\textsuperscript{\dag} & 1.705474 & \textsc{[status?]} \\
 \texttt{q\_iad\_xres} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.3377 & \textsc{[status?]} \\
 \texttt{rho\_LB\_firms} & A-rated corporate spread persistence & 0.7997 & \textsc{[status?]} \\

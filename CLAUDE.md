@@ -125,6 +125,12 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
    stale on exactly the events this battery exists to catch. Regenerate with
    `make_appendix_tables.py`. It was found four-checks-failing on 2026-08-06 with 58 parameters
    missing from the published appendix.
+8. `python3 dynare/aux/check_appendix_b.py` — Appendix B coverage/naming bijection against the
+   compiled equation list (same consumer-side coupling as item 7; backlog ratchet in
+   `documentation/rdp/_inventory/appendix_b_backlog.txt`). Coverage and naming only — it
+   cannot see wrong maths inside a correctly-named entry.
+9. `python3 dynare/aux/check_paper_dims.py` — Check I, RDP dimension claims vs
+   `model_object.json` (also pre-commit, fires on staged RDP `.tex` or `au_pac.mod`).
 
 Three further MATLAB-free checks, cheap enough to run any time:
 `python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);

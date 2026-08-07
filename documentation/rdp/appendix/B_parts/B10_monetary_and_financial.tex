@@ -276,13 +276,14 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{lev\_nfc\_gap}: Non-financial corporate leverage gap; autoregressive
-  satellite used for financial stability reporting.%
+  \texttt{lev\_nfc\_gap}: Non-financial corporate leverage gap; procyclical AR
+  satellite feeding the corporate-spread accelerator in the business WACC.%
 }
 \begin{equation}\tag{B.MF.20}\label{eq:B:lev_nfc_gap_mf}
   lev^{nfc,\mathrm{gap}}_{t}
   \;=\;
   \rho_{lev}\,lev^{nfc,\mathrm{gap}}_{t-1}
+  + \alpha_{lev,y}\,\hat{y}_{AU,t-1}
   + \varepsilon_{lev,t}
 \end{equation}
 

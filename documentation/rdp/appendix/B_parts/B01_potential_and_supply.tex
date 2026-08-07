@@ -173,27 +173,24 @@
 % Labour-augmenting productivity
 % ---------------------------------------------------------------------------
 
-\textit{\texttt{dln\_lambdaN\_LR}: Long-run labour-augmenting productivity growth (slow-moving AR).}
+\textit{\texttt{ln\_lambdaN\_LR}: Labour productivity long-run level; random walk driven by
+the trend-productivity shock and the potential-growth shock.}
 \begin{equation}
-  \Delta\ln\lambda^{N}_{LR,t} = \rho_{\lambda}\,\Delta\ln\lambda^{N}_{LR,t-1} + \varepsilon_{\lambda,LR}
-  \label{eq:B:dln_lambdaN_LR}
-\end{equation}
-
-\textit{\texttt{ln\_lambdaN\_LR}: Labour productivity long-run level.}
-\begin{equation}
-  \ln\lambda^{N}_{LR,t} = \ln\lambda^{N}_{LR,t-1} + \Delta\ln\lambda^{N}_{LR,t}
+  \ln\lambda^{N}_{LR,t} = \ln\lambda^{N}_{LR,t-1} + \varepsilon_{\lambda N,LR,t} + \varepsilon_{gprod,t}
   \label{eq:B:ln_lambdaN_LR}
 \end{equation}
 
-\textit{\texttt{ln\_lambdaN}: Labour-augmenting productivity operational alias.}
+\textit{\texttt{ln\_lambdaN}: Labour-augmenting productivity; partial adjustment toward the
+long-run level.}
 \begin{equation}
-  \ln\lambda^{N}_{t} = \ln\lambda^{N}_{LR,t}
+  \ln\lambda^{N}_{t} = \rho_{\lambda N}\,\ln\lambda^{N}_{t-1} + (1-\rho_{\lambda N})\,\ln\lambda^{N}_{LR,t}
   \label{eq:B:ln_lambdaN}
 \end{equation}
 
-\textit{\texttt{dln\_lambdaN}: Labour-augmenting productivity growth alias.}
+\textit{\texttt{dln\_lambdaN}: Labour-augmenting productivity growth; first difference of
+the adjusted level.}
 \begin{equation}
-  \Delta\ln\lambda^{N}_{t} = \Delta\ln\lambda^{N}_{LR,t}
+  \Delta\ln\lambda^{N}_{t} = \ln\lambda^{N}_{t} - \ln\lambda^{N}_{t-1}
   \label{eq:B:dln_lambdaN}
 \end{equation}
 
@@ -252,16 +249,20 @@
   \label{eq:B:yhat_nm}
 \end{equation}
 
-\textit{\texttt{yhat\_nmk\_resid}: Non-market residual output gap.}
+\textit{\texttt{yhat\_nmk\_dem}: Non-market demand-side output gap; demand-side VA level
+against weighted potential, plus the free IS residual.}
 \begin{equation}
-  \hat{y}^{nmk,resid}_{t} = \hat{y}^{nmk,gap}_{t} - \Delta\ln QN_{nmk,t}
-  \label{eq:B:yhat_nmk_resid}
+  \hat{y}^{nmk,dem}_{t} = w_{QN,nmk}\,\varepsilon_{nmk,t} + \ln Q^{nmk,dem}_{t} - w_{QN,nmk}\,\ln QN_{nmk,t}
+  \label{eq:B:yhat_nmk_dem}
 \end{equation}
 
-\textit{\texttt{yhat\_nm\_resid}: Non-mining residual output gap.}
+\textit{\texttt{yhat\_nm\_dem}: Non-mining demand-side output gap; demand-side VA level
+against weighted potential, plus the free IS residual, net of the mining
+intermediate-demand correction.}
 \begin{equation}
-  \hat{y}^{nm,resid}_{t} = \hat{y}^{nm,gap}_{t} - \Delta\ln QN_{nm,t}
-  \label{eq:B:yhat_nm_resid}
+  \hat{y}^{nm,dem}_{t} = w_{QN,nm}\,\varepsilon_{q,t} + \ln Q^{nm,dem}_{t} - w_{QN,nm}\,\ln QN_{nm,t}
+  - \kappa_{mqc}\,qn^{abs}_{m,t}
+  \label{eq:B:yhat_nm_dem}
 \end{equation}
 
 \textit{\texttt{yhat\_E}: Expenditure-side output gap.}

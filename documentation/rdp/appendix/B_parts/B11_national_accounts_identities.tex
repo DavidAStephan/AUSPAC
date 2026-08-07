@@ -22,13 +22,13 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_Q\_nm}: Non-mining market value-added log-level; potential plus the
-  non-mining output gap.%
+  \texttt{ln\_q\_nm\_real}: Non-mining market value-added log-level; potential plus
+  the demand-side non-mining gap rescaled out of its VA weight.%
 }
-\begin{equation}\tag{B.NA.2}\label{eq:B:ln_Q_nm}
-  \ln Q_{nm,t}
+\begin{equation}\tag{B.NA.2}\label{eq:B:ln_q_nm_real}
+  \ln q^{nm,real}_{t}
   \;=\;
-  \ln QN_{nm,t} + \hat{y}^{nm,\mathrm{gap}}_{t}
+  \ln QN_{nm,t} + \frac{\hat{y}^{nm,dem}_{t}}{w_{QN,nm}}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -102,15 +102,59 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_Q\_div}: GDP supply--expenditure divergence; log-difference between the
-  expenditure-side and production-side measures of GDP, tracking the statistical
-  discrepancy in log-level space.%
+  \texttt{ln\_Q\_div}: FREE bottom-up expenditure GDP log-level; the same expenditure
+  increments as eq.~\eqref{eq:B:ln_Q_E} but with NO error correction and NO
+  reconciliation terms --- deliberately, so that the demand-vs-GVA wedge
+  $D_{t} = \ln Q^{div}_{t} - \ln Q_{t}$ is a raw accounting diagnostic that
+  reconciliation devices cannot flatter.%
 }
-\begin{equation}\tag{B.NA.8}\label{eq:B:ln_Q_div}
+\begin{multline}\tag{B.NA.8}\label{eq:B:ln_Q_div}
   \ln Q^{\mathrm{div}}_{t}
   \;=\;
-  \ln Q^{E}_{t} - \ln Q_{t}
+  \ln Q^{\mathrm{div}}_{t-1}
+  + w_{c}\bigl(\Delta\ln c_{t} - g_{c}\bigr)
+  + w_{ib}\bigl(\Delta\ln ib_{t} - g_{ib}\bigr)
+  + w_{ih}\bigl(\Delta\ln ih_{t} - g_{ih}\bigr)\\
+  + w_{gc}\bigl(\Delta\ln g_{t} - g_{g}\bigr)
+  + w_{gi}\bigl(\Delta\ln ig_{t} - g_{g}\bigr)
+  + w_{x}\bigl(\Delta\ln x_{t} - g_{x}\bigr)
+  - w_{m}\bigl(\Delta\ln m_{t} - g_{m}\bigr)\\
+  + \Delta iv^{\mathrm{gap}}_{t} + \Delta iv^{ag}_{t} + \Delta iv^{m}_{t}
+  + g_{y}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{iv\_ag}: Farm inventory position (Stage M); the share of a farm-output
+  surprise neither exported through the Stage I/N farm-export door nor otherwise
+  routed, held as stockbuilding on the expenditure side only.%
+}
+\begin{equation}\tag{B.NA.8a}\label{eq:B:iv_ag}
+  iv^{ag}_{t}
+  \;=\;
+  \chi_{ivag}\bigl(w_{QN,ag} - \chi_{xag}\,\eta_{xag}\,w_{x}\,w^{val}_{x,ag}\,ag_{xag,c}\bigr)\,
+  \hat{y}^{ag,\mathrm{gap}}_{t}
 \end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{iv\_m}: Mining inventory / domestic-absorption position (Stage O + Stage
+  O-CAP, adopted 2026-08-07); the domestic share of mining output --- the same
+  $(w_{QN,m} - \text{export-routed content})$ netting on both legs --- applied to
+  the utilisation gap and, under $\chi_{ivmcap}$, to the de-drifted capacity level,
+  so that capacity-driven mining VA (the $\varepsilon_{pcom}$ anatomy, where
+  $q^{m,gap}_{t} \equiv 0$) also reaches the expenditure side.%
+}
+\begin{multline}\tag{B.NA.8b}\label{eq:B:iv_m}
+  iv^{m}_{t}
+  \;=\;
+  \chi_{ivm}\bigl(w_{QN,m} - \chi_{xsup}\,\eta_{xm}\,w_{x}\,w_{x,res}\,mn_{xres,c}\bigr)\,
+  q^{m,\mathrm{gap}}_{t}\\
+  + \chi_{ivmcap}\bigl(w_{QN,m} - \chi_{xsup}\,\eta_{xm}\,w_{x}\,w_{x,res}\,mn_{xres,c}\bigr)\,
+  \ln QN^{m,cyc}_{t}
+\end{multline}
 
 % ----------------------------------------------------------
 \medskip
@@ -292,31 +336,31 @@
 \begin{equation}\tag{B.NA.24}\label{eq:B:ln_YEN}
   \ln YEN_{t}
   \;=\;
-  \ln Q_{t} + \ln P_{t}
+  \ln Q_{t} + \frac{pQ^{\mathrm{level}}_{t}}{100}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_XEN}: Nominal export log-level; sum of the real export volume and the
-  export price log-level.%
+  \texttt{ln\_XN}: Nominal export log-level; real export volume plus the
+  percent-class export price level over its unit bridge.%
 }
-\begin{equation}\tag{B.NA.25}\label{eq:B:ln_XEN}
-  \ln XEN_{t}
+\begin{equation}\tag{B.NA.25}\label{eq:B:ln_XN}
+  \ln XN_{t}
   \;=\;
-  \ln X^{\mathrm{level}}_{t} + \ln p^{X,\mathrm{level}}_{t}
+  \ln x^{\mathrm{level}}_{t} + \frac{p^{X,\mathrm{level}}_{t}}{100}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_MEN}: Nominal import log-level; sum of the real import volume and the
-  import price log-level.%
+  \texttt{ln\_MN}: Nominal import log-level; real import volume plus the
+  percent-class import price level over its unit bridge.%
 }
-\begin{equation}\tag{B.NA.26}\label{eq:B:ln_MEN}
-  \ln MEN_{t}
+\begin{equation}\tag{B.NA.26}\label{eq:B:ln_MN}
+  \ln MN_{t}
   \;=\;
-  \ln m^{\mathrm{level}}_{t} + \ln p^{M,\mathrm{level}}_{t}
+  \ln m^{\mathrm{level}}_{t} + \frac{p^{M,\mathrm{level}}_{t}}{100}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -378,16 +422,9 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{nfa\_bar}: NFA trend; permanent terms-of-trade channel accumulating the
-  long-run effect of mining commodity price trend changes through the
-  foreign-ownership income drain (FEER mechanism).%
+  The NFA trend \texttt{nfa\_bar} (the FEER income-drain channel) is documented in
+  the FX and Commodity block, eq.~\eqref{eq:B:nfa_bar}.%
 }
-\begin{equation}\tag{B.NA.31}\label{eq:B:nfa_bar_na}
-  nfa^{\mathrm{bar}}_{t}
-  \;=\;
-  nfa^{\mathrm{bar}}_{t-1}
-  + \phi_{fo}\,w_{qn,m}\,\Delta pcom^{\mathrm{bar}}_{t}
-\end{equation}
 
 % ----------------------------------------------------------
 \medskip

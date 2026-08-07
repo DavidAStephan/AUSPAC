@@ -267,16 +267,16 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{nfa\_bar}: Net foreign assets trend; accumulates the permanent income
-  effect of commodity price movements on the external balance through foreign
-  ownership of mining profits.%
+  \texttt{nfa\_bar}: Net foreign assets trend; mean-reverting level loaded
+  negatively on the commodity-price trend --- a persistently higher
+  $pcom^{\mathrm{bar}}$ worsens the trend NFA position through foreign ownership
+  of mining profits (the FEER income-drain channel).%
 }
 \begin{equation}\tag{B.FX.16}\label{eq:B:nfa_bar}
   nfa^{\mathrm{bar}}_{t}
   \;=\;
-  nfa^{\mathrm{bar}}_{t-1}
-  + \phi_{fo}\,w_{qn,m}\,\Delta pcom^{\mathrm{bar}}_{t}
-  + \cdots
+  (1-\theta_{nfa})\,nfa^{\mathrm{bar}}_{t-1}
+  - \phi_{fo}\,w_{qn,m}\,pcom^{\mathrm{bar}}_{t}
 \end{equation}
 
 % ----------------------------------------------------------

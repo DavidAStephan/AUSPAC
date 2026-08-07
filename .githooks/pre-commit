@@ -178,6 +178,31 @@ def main():
             elif r.returncode != 0:
                 return 1
 
+    # ---- Check I: paper-dimensions guard (2026-08-07) ----
+    # Trigger: staged RDP .tex, or au_pac.mod (a model change can move the counts).
+    # Rationale (register §1.-14(D)): the paper carried 410/642 in five places including the
+    # abstract for a week, because Check F reads pins and Check G reads parameter VALUES and
+    # neither reads a DIMENSION; the 2026-08-07 sweep then found five MORE stale sites the
+    # hand sweep had missed. Compares every "N endogenous/exogenous/parameters/equations"
+    # claim in the RDP prose against model_object.json. Exit 2 = model object stale (warn).
+    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|dynare/au_pac\.mod)$")
+    if check_all or any(dims_files.match(f) for f in staged):
+        guard = os.path.join(REPO, "dynare", "aux", "check_paper_dims.py")
+        if not os.path.isfile(guard):
+            print(f"{YEL}[paper-dims] WARN: check_paper_dims.py not found; skipped Check I{RST}")
+        else:
+            r = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+            if r.returncode == 2:
+                print(f"{YEL}{r.stdout.rstrip()}{RST}")
+            elif r.returncode != 0:
+                print(f"\n{RED}==== paper-dimensions gate (Check I): BLOCKED ===={RST}")
+                print(r.stdout.rstrip())
+                print(f"\n  Fix the RDP claim (live counts are in dynare/aux/model_object.json),")
+                print(f"  or if the model genuinely changed dimensions, re-export first:")
+                print(f"  matlab -batch \"addpath('dynare/paper'); export_model_object\"")
+                print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+                return 1
+
     if not (touch_literals or touch_hsources):
         return 0  # nothing belief-related staged
 

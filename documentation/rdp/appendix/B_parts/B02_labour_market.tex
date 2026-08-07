@@ -45,16 +45,13 @@ defined in the EXPECTATIONS AND BELIEFS block (see Appendix A for derivation).}
 % Employment trend growth
 % ---------------------------------------------------------------------------
 
-\textit{\texttt{ln\_n\_star\_bar}: Employment long-run trend target level; grows at population plus
-labour-productivity rate.}
+\textit{\texttt{dln\_n\_star\_bar}: Employment target growth rate; participation, population,
+employment-rate and non-market care-economy trends, less the (disabled,
+$\lambda_{hyst}=0$) real-wage hysteresis leg.}
 \begin{equation}
-  \ln N^{*}_{bar,t} = \ln N^{*}_{bar,t-1} + g_{pop} + \Delta\ln\lambda^{N}_{LR,t}
-\end{equation}
-
-\textit{\texttt{dln\_n\_star\_bar}: Employment target growth rate; period-on-period increment of
-the trend employment level.}
-\begin{equation}
-  \Delta\ln n^{*}_{bar,t} = g_{pop} + \Delta\ln\lambda^{N}_{LR,t}
+  \Delta\ln n^{*}_{bar,t} = \Delta\ln lfp^{*}_{t} + \Delta\ln pop^{bar}_{t}
+  + \Delta\ln emprate_{t} + share_{n,nmk}\,nmk^{trend}_{t}
+  - \lambda_{hyst}\,\sigma_{ces}\,rw^{gap}_{t}
 \end{equation}
 
 % ---------------------------------------------------------------------------
@@ -152,26 +149,25 @@ trend participation from its own steady state.}
 % ---------------------------------------------------------------------------
 
 \textit{\texttt{ln\_N\_nonfarm}: Non-farm employment log-level; aggregate employment excluding the
-agriculture sector.}
+agriculture sector at its employment share.}
 \begin{equation}
-  \ln N^{nonfarm}_{t} = \ln N_{t} - w_{ag}\,\ln N^{ag}_{t}
+  \ln N^{nonfarm}_{t} = \ln N_{t} - share_{n,ag}\,\ln N^{ag}_{t}
 \end{equation}
 
-\textit{\texttt{ln\_N\_nm}: Non-mining employment log-level alias; operational alias for the PAC
-accumulator.}
+\textit{\texttt{ln\_N\_nmk}: Non-market employment log-level; accumulates the employment content
+of non-market VA growth in excess of the common trend terms.}
 \begin{equation}
-  \ln N^{nm}_{t} = \ln N^{nm,level}_{t}
+  \ln N^{nmk}_{t} = \ln N^{nmk}_{t-1} + n_{q,nmk}\bigl(\Delta\ln Q_{nmk,t} - g_{y}
+  - \Delta\ln\lambda^{N}_{t} - \Delta\ln pop^{bar}_{t} - \Delta\ln emprate_{t}
+  - \Delta\ln lfp^{*}_{t} - \Delta\ln h^{*}_{t} - nmk^{trend}_{t}\bigr)
 \end{equation}
 
-\textit{\texttt{ln\_N\_nmk}: Non-market employment log-level; accumulated from sector-specific
-employment growth.}
+\textit{\texttt{ln\_N\_ag}: Agriculture employment log-level; accumulates the employment content
+of farm VA growth in excess of the common trend terms.}
 \begin{equation}
-  \ln N^{nmk}_{t} = \ln N^{nmk}_{t-1} + \Delta\ln n^{nmk}_{t}
-\end{equation}
-
-\textit{\texttt{ln\_N\_ag}: Agriculture employment log-level; exogenous sectoral employment track.}
-\begin{equation}
-  \ln N^{ag}_{t} = \ln N^{ag}_{t-1} + \Delta\ln n^{ag}_{t}
+  \ln N^{ag}_{t} = \ln N^{ag}_{t-1} + n_{q,ag}\bigl(\Delta\ln Q_{ag,t} - g_{y}
+  - \Delta\ln\lambda^{N}_{t} - \Delta\ln pop^{bar}_{t} - \Delta\ln emprate_{t}
+  - \Delta\ln lfp^{*}_{t} - \Delta\ln h^{*}_{t}\bigr)
 \end{equation}
 
 \textit{\texttt{ln\_N}: Aggregate employment log-level; expenditure-share-weighted sum across all

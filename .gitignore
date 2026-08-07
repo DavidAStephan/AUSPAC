@@ -136,6 +136,11 @@ dynare/*.png
 # (eps_nt, already fixed, scores 84.9; eps_pcom, unfixed, scores 100.1). Tracked so the
 # next pass tempted by the same idea meets the measurement rather than re-running it.
 !dynare/diagnostics/wedge_ec_attribution_report.txt
+# The determinacy-boundary measurement (2026-08-07): the number check_bk.m's margin line
+# divides by. Its predecessor (1.1183) lived ONLY in an untracked research/ file — the
+# exact failure class the four negations above exist for. measure_det_boundary.m
+# (research/determinacy_boundary_2026-08-07/) regenerates it; stamped with the .mod sha1.
+!dynare/gates/determinacy_boundary_report.txt
 
 # --- Tracked Appendix C/D [undescribed] ratchet pin (force-tracked; Appendix generator
 #     pipeline, research/rdp_fix_2026-07-31/C_appendix_generators.md §2.2/§4.5). Same shrink-
@@ -145,6 +150,9 @@ dynare/*.png
 #     _inventory/ and needed its own negation -- check_appendix_tables.py's 4.5 depends on
 #     this file surviving a checkout). ---
 !documentation/rdp/_inventory/undescribed_backlog.txt
+# Appendix B coverage ratchet pin (check_appendix_b.py B6) — same class: a shrink-only pin
+# the guard depends on, caught by the blanket *.txt rule at line 19 when created 2026-08-07.
+!documentation/rdp/_inventory/appendix_b_backlog.txt
 
 # --- dynare/aux/model_object.json: verified 2026-07-27 via `git check-ignore` that NO
 #     existing rule actually reaches it (dynare/*.json at line 13 matches only direct children

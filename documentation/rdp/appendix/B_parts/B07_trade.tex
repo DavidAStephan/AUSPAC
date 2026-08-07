@@ -114,42 +114,56 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{iad}: Total import absorption decomposition; sum of non-energy and energy
-  import absorption demand indices.%
+  \texttt{iad}: Non-energy import absorption index (\texttt{.mod} equation tag
+  \texttt{[name='iad\_ne']}); import-content-weighted sum of domestic demand
+  component growth deviations from trend, with within-component content splits
+  (renter consumption vs.\ dwelling services; resource, farm and other exports)
+  and the mining-investment carve-out at its own content share. The export leg is
+  \emph{two-basis} (adopted 2026-08-07): supply-routed resource and farm export
+  flows are re-based to their own I-O import contents ($q^{iad}_{xres}$,
+  $q^{iad}_{xag}$ --- the farm content targets the I-O's $imp_{xag}=0.1416$/\$),
+  while generic export movements carry the renormalised demand-basis intensity
+  $q^{iad}_{xoth}$. There is no separate total-absorption equation ---
+  \texttt{iad} and \texttt{iad\_e} enter the import volume equations directly.%
 }
-\begin{equation}\tag{B.TR.9}\label{eq:B:iad}
+\begin{multline}\tag{B.TR.9}\label{eq:B:iad}
   iad_{t}
   \;=\;
-  iad^{ne}_{t} + iad^{e}_{t}
-\end{equation}
+  w^{iad}_{ne,c}\Bigl[q^{iad}_{cnr}\bigl(\Delta\ln c_{t} - g_{c}\bigr)
+    + s_{crent}\bigl(q^{iad}_{crent} - q^{iad}_{cnr}\bigr)\Delta\ln k^{dw,use}_{t}\Bigr]
+  + w^{iad}_{ne,ib}\bigl(\Delta\ln ib_{t} - g_{ib} - w_{ib,m}\,\Delta\ln ib_{m,t}\bigr)\\
+  + w^{iad}_{ne,ih}\bigl(\Delta\ln ih_{t} - g_{ih}\bigr)
+  + w^{iad}_{ne,g}\bigl(\Delta\ln g_{t} - g_{g}\bigr)
+  + w^{iad}_{ne,x}\Bigl[q^{iad}_{xoth}\bigl(\Delta\ln x_{t} - g_{x}\bigr)
+    + w_{x,res}\bigl(q^{iad}_{xres} - q^{iad}_{xoth}\bigr)\Delta\ln x^{res,use}_{t}\\
+    + \chi_{iad,xag}\,w_{x,ag}^{val}\bigl(q^{iad}_{xag} - q^{iad}_{xoth}\bigr)\Delta\ln x^{ag,use}_{t}\Bigr]
+  + w^{iad}_{ne,ig}\bigl(\Delta\ln ig_{t} - g_{g}\bigr)
+  + s^{iad}_{ne,ibm}\,w_{ib,m}\,\Delta\ln ib_{m,t}
+\end{multline}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{iad\_ne}: Non-energy import absorption index; expenditure-weighted sum of
-  domestic demand components driving non-energy import demand.%
+  \texttt{iad\_e}: Energy import absorption index; identical structure to
+  eq.~\eqref{eq:B:iad} --- including the two-basis export leg, with the same
+  shared content intensities $q^{iad}_{\cdot}$ --- under the energy content
+  weights $w^{iad}_{e,\cdot}$ and the energy mining-investment share
+  $s^{iad}_{e,ibm}$.%
 }
-\begin{equation}\tag{B.TR.10}\label{eq:B:iad_ne}
-  iad^{ne}_{t}
-  \;=\;
-  w_{iad,ne,c}\,\Delta\ln c_{t}
-  + w_{iad,ne,ib}\,\Delta\ln ib_{t}
-  + \cdots
-\end{equation}
-
-% ----------------------------------------------------------
-\medskip
-\noindent\textit{%
-  \texttt{iad\_e}: Energy import absorption index; expenditure-weighted sum of
-  domestic demand components driving energy import demand.%
-}
-\begin{equation}\tag{B.TR.11}\label{eq:B:iad_e}
+\begin{multline}\tag{B.TR.11}\label{eq:B:iad_e}
   iad^{e}_{t}
   \;=\;
-  w_{iad,e,c}\,\Delta\ln c_{t}
-  + w_{iad,e,ib}\,\Delta\ln ib_{t}
-  + \cdots
-\end{equation}
+  w^{iad}_{e,c}\Bigl[q^{iad}_{cnr}\bigl(\Delta\ln c_{t} - g_{c}\bigr)
+    + s_{crent}\bigl(q^{iad}_{crent} - q^{iad}_{cnr}\bigr)\Delta\ln k^{dw,use}_{t}\Bigr]
+  + w^{iad}_{e,ib}\bigl(\Delta\ln ib_{t} - g_{ib} - w_{ib,m}\,\Delta\ln ib_{m,t}\bigr)\\
+  + w^{iad}_{e,ih}\bigl(\Delta\ln ih_{t} - g_{ih}\bigr)
+  + w^{iad}_{e,g}\bigl(\Delta\ln g_{t} - g_{g}\bigr)
+  + w^{iad}_{e,x}\Bigl[q^{iad}_{xoth}\bigl(\Delta\ln x_{t} - g_{x}\bigr)
+    + w_{x,res}\bigl(q^{iad}_{xres} - q^{iad}_{xoth}\bigr)\Delta\ln x^{res,use}_{t}\\
+    + \chi_{iad,xag}\,w_{x,ag}^{val}\bigl(q^{iad}_{xag} - q^{iad}_{xoth}\bigr)\Delta\ln x^{ag,use}_{t}\Bigr]
+  + w^{iad}_{e,ig}\bigl(\Delta\ln ig_{t} - g_{g}\bigr)
+  + s^{iad}_{e,ibm}\,w_{ib,m}\,\Delta\ln ib_{m,t}
+\end{multline}
 
 % ----------------------------------------------------------
 \medskip

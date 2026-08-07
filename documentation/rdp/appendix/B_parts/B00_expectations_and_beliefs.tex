@@ -84,132 +84,19 @@
     + \varepsilon_{b,dw}
 \end{equation}
 
-% ----- Present-value auxiliary terms (B12--B22) ----- %
+% ----- Present-value and PAC expectation terms: documented in their user blocks ----- %
+% (2026-08-07 coverage audit, check_appendix_b.py: the pv_*_aux layer named here was
+% removed from the model when the REGIME=0 PAC expectations moved to h_pac literals;
+% the surviving pv_* and pac_expectation_* equations are documented once each, in the
+% block that uses them, to keep the equation listing a bijection.)
 
-\textit{\texttt{pv\_piQ\_aux}: VA-price PAC present value --- h-vector linear combination of belief-VAR states for the non-mining value-added price.}
-\begin{equation}
-  PV_t\!\left(\hat{\pi}^{Q}_{nm}\right)
-    = \sum_{k} h^{\pi Q}_{k}\,state_{k,t}
-    + \varepsilon_{pv,\pi Q}
-\end{equation}
+\noindent\textit{The present-value terms (\texttt{pv\_u\_gap}, \texttt{pv\_yh},
+\texttt{pv\_r\_lh\_gap}, \texttt{pv\_i}, \texttt{pv\_i\_uip}) and the PAC
+expectation operators (\texttt{pac\_expectation\_pac\_*}) are documented in the
+blocks whose behavioural equations they enter: wages and prices, consumption,
+monetary and financial, FX, housing, business investment, and the labour market.}
 
-\textit{\texttt{pv\_n\_aux}: Employment PAC present value --- h-vector linear combination of belief-VAR states for non-mining employment.}
-\begin{equation}
-  PV_t\!\left(\hat{n}_{nm}\right)
-    = \sum_{k} h^{n}_{k}\,state_{k,t}
-    + \varepsilon_{pv,n}
-\end{equation}
-
-\textit{\texttt{pv\_c\_aux}: Consumption PAC present value --- h-vector linear combination of belief-VAR states for consumption.}
-\begin{equation}
-  PV_t\!\left(\hat{c}\right)
-    = \sum_{k} h^{c}_{k}\,state_{k,t}
-    + \varepsilon_{pv,c}
-\end{equation}
-
-\textit{\texttt{pv\_ib\_aux}: Business investment PAC present value --- h-vector linear combination of belief-VAR states for non-mining business investment.}
-\begin{equation}
-  PV_t\!\left(\hat{ib}_{nm}\right)
-    = \sum_{k} h^{ib}_{k}\,state_{k,t}
-    + \varepsilon_{pv,ib}
-\end{equation}
-
-\textit{\texttt{pv\_rKB\_aux}: Capital user-cost present value --- h-vector linear combination of belief-VAR states for the rental cost of capital.}
-\begin{equation}
-  PV_t\!\left(\hat{r}^{KB}\right)
-    = \sum_{k} h^{rKB}_{k}\,state_{k,t}
-    + \varepsilon_{pv,rKB}
-\end{equation}
-
-\textit{\texttt{pv\_ih\_aux}: Housing investment PAC present value --- h-vector linear combination of belief-VAR states for housing investment.}
-\begin{equation}
-  PV_t\!\left(\hat{ih}\right)
-    = \sum_{k} h^{ih}_{k}\,state_{k,t}
-    + \varepsilon_{pv,ih}
-\end{equation}
-
-\textit{\texttt{pv\_u\_gap}: Unemployment gap present value --- h-vector combination entering the wage Phillips curve MCE term.}
-\begin{equation}
-  PV_t\!\left(u^{gap}\right)
-    = \sum_{k} h^{u}_{k}\,state_{k,t}
-    + \varepsilon_{pv,u}
-\end{equation}
-
-\textit{\texttt{pv\_yh}: Permanent household income present value --- h-vector combination entering the consumption target.}
-\begin{equation}
-  PV_t\!\left(\hat{yh}\right)
-    = \sum_{k} h^{yh}_{k}\,state_{k,t}
-    + \varepsilon_{pv,yh}
-\end{equation}
-
-\textit{\texttt{pv\_r\_lh\_gap}: Mortgage-rate present value --- h-vector combination providing the real housing user-cost forward term in the consumption equation.}
-\begin{equation}
-  PV_t\!\left(r^{lh,gap}\right)
-    = \sum_{k} h^{r_{lh}}_{k}\,state_{k,t}
-    + \varepsilon_{pv,rlh}
-\end{equation}
-
-\textit{\texttt{pv\_i}: Policy rate present value --- h-vector sum entering the term-structure arbitrage condition.}
-\begin{equation}
-  PV_t\!\left(i^{gap}\right) = \sum_{k} h^{i}_{k}\,state_{k,t}
-\end{equation}
-
-\textit{\texttt{pv\_i\_uip}: UIP-normalised rate present value --- h-vector combination entering the real exchange rate gap equation directly.}
-\begin{equation}
-  PV^{UIP}_t\!\left(i^{gap}\right) = \sum_{k} h^{uip}_{k}\,state_{k,t}
-\end{equation}
-
-% ----- PAC expectation terms (B23--B28) ----- %
-
-\textit{\texttt{pac\_expectation\_pac\_c}: MCE PAC expectation term for consumption --- derived from the $m{=}1$ recursion on the belief-VAR companion; see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{c}\right]
-    = \mu^{c}_{0}\,PV_t\!\left(\hat{c}\right)
-    + \boldsymbol{\mu}^{c\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,c}
-\end{equation}
-
-\textit{\texttt{pac\_expectation\_pac\_ih}: MCE PAC expectation term for housing investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{ih}\right]
-    = \mu^{ih}_{0}\,PV_t\!\left(\hat{ih}\right)
-    + \boldsymbol{\mu}^{ih\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,ih}
-\end{equation}
-
-\textit{\texttt{pac\_expectation\_pac\_ib\_nm}: MCE PAC expectation term for non-mining business investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{ib}_{nm}\right]
-    = \mu^{ib}_{0}\,PV_t\!\left(\hat{ib}_{nm}\right)
-    + \boldsymbol{\mu}^{ib\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,ib,nm}
-\end{equation}
-
-\textit{\texttt{pac\_expectation\_pac\_n\_nm}: MCE PAC expectation term for non-mining employment --- derived from the $m{=}1$ recursion; see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{n}_{nm}\right]
-    = \mu^{n}_{0}\,PV_t\!\left(\hat{n}_{nm}\right)
-    + \boldsymbol{\mu}^{n\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,n,nm}
-\end{equation}
-
-\textit{\texttt{pac\_expectation\_pac\_pQ\_nm}: MCE PAC expectation term for
-non-mining value-added price --- derived from the $m{=}1$ recursion;
-see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{\pi}^{Q}_{nm}\right]
-    = \mu^{\pi Q}_{0}\,PV_t\!\left(\hat{\pi}^{Q}_{nm}\right)
-    + \boldsymbol{\mu}^{\pi Q\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,\pi Q,nm}
-\end{equation}
-
-\textit{\texttt{pac\_expectation\_pac\_ib\_m}: MCE PAC expectation term for mining investment --- derived from the $m{=}1$ recursion; see Appendix~A.}
-\begin{equation}
-  E^{PAC}_t\!\left[\hat{ib}_{m}\right]
-    = \mu^{ibm}_{0}\,PV_t\!\left(\hat{ib}_{m}\right)
-    + \boldsymbol{\mu}^{ibm\top}\mathbf{B}_{t}
-    + \varepsilon_{pac,ib,m}
-\end{equation}
+\medskip
 
 % ----- Satellite belief forecasters (B29--B31) ----- %
 
