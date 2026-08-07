@@ -252,3 +252,104 @@
   \;=\;
   \Delta\ln n^{3}_{t-1}
 \end{equation}
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_ib}: Aggregate business investment growth; first difference of the composite accumulator plus drift.%
+}
+\begin{equation}\tag{B.BI.19}\label{eq:B:dln_ib}
+  \Delta\ln ib_{t} = g_{ib} + \ln IB^{\mathrm{level}}_{t} - \ln IB^{\mathrm{level}}_{t-1}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_ib\_level}: Composite business investment accumulator; non-mining PAC accumulator plus the de-drifted mining companion at their investment shares.%
+}
+\begin{equation}\tag{B.BI.20}\label{eq:B:ln_ib_level}
+  \ln IB^{\mathrm{level}}_{t} = w_{ib,nm}\,\ln IB^{\mathrm{level}}_{nm,t} + w_{ib,m}\,\ln ib^{m,cyc}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_ib\_m\_cyc}: De-drifted mining investment companion; accumulates mining capex growth (stationary twin of the trending level).%
+}
+\begin{equation}\tag{B.BI.21}\label{eq:B:ln_ib_m_cyc}
+  \ln ib^{m,cyc}_{t} = \ln ib^{m,cyc}_{t-1} + \Delta\ln ib_{m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_ib\_m\_level}: Mining investment log-level; the trending counterpart of the de-drifted companion (trends $g_y$).%
+}
+\begin{equation}\tag{B.BI.22}\label{eq:B:ln_ib_m_level}
+  \ln ib^{m,\mathrm{level}}_{t} = \ln ib^{m,\mathrm{level}}_{t-1} + \Delta\ln ib_{m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_k}: Aggregate capital growth; perpetual-inventory form in growth space --- depreciation-weighted blend of lagged capital growth and investment growth deviation.%
+}
+\begin{equation}\tag{B.BI.23}\label{eq:B:dln_k}
+  \Delta\ln k_{t} = \bigl(1-\delta_{k}-g_{y}/100\bigr)\Delta\ln k_{t-1} + \bigl(\delta_{k}+g_{y}/100\bigr)\bigl(\Delta\ln ib_{t}-g_{ib}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_k\_m}: Mining capital growth; perpetual inventory on mining capex growth.%
+}
+\begin{equation}\tag{B.BI.24}\label{eq:B:dln_k_m}
+  \Delta\ln k_{m,t} = \bigl(1-\delta_{k,m}-g_{y}/100\bigr)\Delta\ln k_{m,t-1} + \bigl(\delta_{k,m}+g_{y}/100\bigr)\,\Delta\ln ib_{m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_k\_g}: General-government capital growth; perpetual inventory on public investment growth deviation.%
+}
+\begin{equation}\tag{B.BI.25}\label{eq:B:dln_k_g}
+  \Delta\ln k_{g,t} = \bigl(1-\delta_{k,g}-g_{y}/100\bigr)\Delta\ln k_{g,t-1} + \bigl(\delta_{k,g}+g_{y}/100\bigr)\bigl(\Delta\ln ig_{t}-g_{g}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_K\_m}: Mining capital log-level; accumulates mining capital growth (trends $g_y$; feeds the time-to-build capacity function).%
+}
+\begin{equation}\tag{B.BI.26}\label{eq:B:ln_K_m}
+  \ln K_{m,t} = \ln K_{m,t-1} + \Delta\ln k_{m,t} + g_{y}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_K\_g}: General-government capital log-level; accumulates public capital growth (trends $g_y$).%
+}
+\begin{equation}\tag{B.BI.27}\label{eq:B:ln_K_g}
+  \ln K_{g,t} = \ln K_{g,t-1} + \Delta\ln k_{g,t} + g_{y}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{cf\_ibm\_gap}: Mining cash-flow gap; the domestically-retained share of the commodity price level, driving the mining capex accelerator.%
+}
+\begin{equation}\tag{B.BI.28}\label{eq:B:cf_ibm_gap}
+  cf^{ibm,\mathrm{gap}}_{t} = \bigl(1-s_{rent,m}\bigr)\,pcom^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{rKB\_hat}: Business user-cost belief state; AR(1) on the real-WACC gap (percent-class, bridged $/100$ to fraction).%
+}
+\begin{equation}\tag{B.BI.29}\label{eq:B:rKB_hat}
+  \hat{r}^{KB}_{t} = \rho_{rKB}\,\hat{r}^{KB}_{t-1} + a_{rKB,uc}\,\frac{uc^{k,\mathrm{gap}}_{t-1}}{100} + \varepsilon_{var,rKB,t}
+\end{equation}

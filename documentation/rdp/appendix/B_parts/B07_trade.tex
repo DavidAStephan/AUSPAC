@@ -118,12 +118,13 @@
   \texttt{[name='iad\_ne']}); import-content-weighted sum of domestic demand
   component growth deviations from trend, with within-component content splits
   (renter consumption vs.\ dwelling services; resource, farm and other exports)
-  and the mining-investment carve-out at its own content share. The export leg is
-  \emph{two-basis} (adopted 2026-08-07): supply-routed resource and farm export
-  flows are re-based to their own I-O import contents ($q^{iad}_{xres}$,
-  $q^{iad}_{xag}$ --- the farm content targets the I-O's $imp_{xag}=0.1416$/\$),
-  while generic export movements carry the renormalised demand-basis intensity
-  $q^{iad}_{xoth}$. There is no separate total-absorption equation ---
+  and the mining-investment carve-out at its own content share. Every leg's weight
+  is its Australian I-O \emph{import content} on the like-for-like carved basis
+  (Package~A, adopted 2026-08-07; register \S1.-18): the export leg's three
+  intensities $q^{iad}_{xoth}$, $q^{iad}_{xres}$, $q^{iad}_{xag}$ are all
+  import-basis (the farm content targets the I-O's $imp_{xag}=0.1416$/\$
+  exactly), and the earlier demand-basis (``$1-$routed-VA'') intensity on the
+  generic leg is retired. There is no separate total-absorption equation ---
   \texttt{iad} and \texttt{iad\_e} enter the import volume equations directly.%
 }
 \begin{multline}\tag{B.TR.9}\label{eq:B:iad}
@@ -445,4 +446,51 @@
   + b_{sr,px}\,\Delta\ln e_{t}
   - b_{ECM,px}\!\left(p^{X,\mathrm{level}}_{t-1} - p^{X,*,\mathrm{level}}_{t-1}\right)
   + \varepsilon_{px,t}
+\end{equation}
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_res\_cap}: Resource-export capacity flow; mining capacity growth deviation scaled by the volume elasticity, plus the (disabled, $b_{xres}=0$) RER leg.%
+}
+\begin{equation}\tag{B.TR.34}\label{eq:B:dln_x_res_cap}
+  \Delta\ln x^{res,cap}_{t} = \eta_{xm}\bigl(\Delta\ln QN_{m,t} - g_{qm}\bigr) + b_{xres}\,s^{\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_res\_use}: Resource-export use flow; the capacity flow plus the Stage G utilisation push --- the driver the iad and content corrections re-base on.%
+}
+\begin{equation}\tag{B.TR.35}\label{eq:B:dln_x_res_use}
+  \Delta\ln x^{res,use}_{t} = \Delta\ln x^{res,cap}_{t} + \chi_{xsup}\,\eta_{xm}\bigl(q^{m,\mathrm{gap}}_{t} - q^{m,\mathrm{gap}}_{t-1}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_ag\_cap}: Farm-export capacity flow (Stage N); agriculture capacity growth deviation at the farm volume elasticity.%
+}
+\begin{equation}\tag{B.TR.36}\label{eq:B:dln_x_ag_cap}
+  \Delta\ln x^{ag,cap}_{t} = \eta_{xag}\bigl(\Delta\ln QN_{ag,t} - g_{y}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{dln\_x\_ag\_use}: Farm-export use flow (Stages I/N); capacity leg plus the harvest-gap leg --- the flow the farm content and iad corrections key on.%
+}
+\begin{equation}\tag{B.TR.37}\label{eq:B:dln_x_ag_use}
+  \Delta\ln x^{ag,use}_{t} = \chi_{xagcap}\,\Delta\ln x^{ag,cap}_{t} + \chi_{xag}\,\eta_{xag}\bigl(\hat{y}^{ag,\mathrm{gap}}_{t} - \hat{y}^{ag,\mathrm{gap}}_{t-1}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_wdr\_dd}: De-drifted world demand level; accumulates world demand growth deviations (the export-capacity CES leg; SS = 0).%
+}
+\begin{equation}\tag{B.TR.38}\label{eq:B:ln_wdr_dd}
+  \ln wdr^{dd}_{t} = \ln wdr^{dd}_{t-1} + \bigl(\Delta\ln wdr_{t} - g_{world}\bigr)
 \end{equation}

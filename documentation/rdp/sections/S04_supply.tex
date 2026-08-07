@@ -124,7 +124,7 @@ Realised GDP is a genuine VA sum:
 \begin{equation}
 \ln Q_t
   = w^{QN}_\secm\ln Q^\secm_t
-  + \Bigl(w^{QN}_\secnm\ln Q^N_{\secnm,t} + \hat{y}^{nm,resid}_t\Bigr)
+  + \Bigl(w^{QN}_\secnm\ln Q^N_{\secnm,t} + \hat{y}^{nm,dem}_t\Bigr)
   + w^{QN}_\secnmk\ln Q^\secnmk_t
   + w^{QN}_\secdw\ln Q^\secdw_t
   + iv^{gap}_t
@@ -132,9 +132,11 @@ Realised GDP is a genuine VA sum:
 \label{eq:gdp_buildup}
 \end{equation}
 where mining VA is $\ln Q^\secm = \ln Q^N_\secm + q^{\secm,gap}$; the non-mining-market
-contribution is potential plus the residual gap $\hat{y}^{nm,resid}$ (already in
-GDP-share units); and $iv^{gap}$ is the inventories contribution.
-The cyclical content of \eqref{eq:gdp_buildup} is dominated by $\hat{y}^{nm,resid}$
+contribution is potential plus the demand-side gap $\hat{y}^{nm,dem}$ (already in
+GDP-share units; since the 2026-08-02 re-point it accumulates from the expenditure
+side and error-corrects to the supply norm rather than being a free residual); and
+$iv^{gap}$ is the inventories contribution.
+The cyclical content of \eqref{eq:gdp_buildup} is dominated by $\hat{y}^{nm,dem}$
 and $w^{QN}_\secm q^{\secm,gap}$, with small contributions from the agriculture weather
 gap and inventories; non-market and dwellings contribute almost no cycle.
 
@@ -397,7 +399,7 @@ Routing the trend through $s^{gap}$ produces an I(1) gap that causes moment
 blow-up, because an I(1) trend inside a stationary gap makes the gap I(1).
 The Dutch disease is therefore a permanent relative-price (trend-RER) phenomenon.
 In the production VAR a transitory 10 per cent commodity-price shock
-(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.235$
+(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.199$
 per cent at $Q13$) that reverts to $+0.000$ per cent by the long horizon,
 consistent with the Dutch disease living in the trend RER rather than
 permanently in the gap.\footnote{The transitory-commodity IRF numbers are from
@@ -544,7 +546,7 @@ Realised dwelling VA adds a near-acyclical utilisation gap,
 $\ln Q^\secdw_t = \ln Q^N_{\secdw,t} + \hat{y}^{\secdw,gap}_t$, with
 $\hat{y}^{\secdw,gap}_t = \rho_{dw}\,\hat{y}^{\secdw,gap}_{t-1}
   + \psi_{dw}\,ph^{gap}_{t-1}
-  + \beta^{dw}_c\,\hat{y}^{nm,resid}_{t-1}
+  + \beta^{dw}_c\,\hat{y}^{nm,dem}_{t-1}
   + \varepsilon^{q_{dw}}_t$, where the price-to-gap loading $\psi_{dw} = 0$ deliberately
 decouples the realised gap from the house-price gap---admitting a non-zero loading builds
 a near-unit-root chain that fails moment diagnostics.
@@ -731,17 +733,17 @@ monetary and financial dynamics documented in Section~\ref{sec:properties}.
 
 The industry disaggregation also shapes the commodity IRF.
 In the production VAR a 10 per cent commodity boom produces a slow capacity-export
-cycle: the output gap builds only gradually, peaking at $+0.445$ per cent at $Q47$
+cycle: the output gap builds only gradually, peaking at $+0.438$ per cent at $Q47$
 (near-flat over the first two years, as demand lags the slow supply ramp, with an early
-dip to $-0.382$ per cent at $Q16$), with real GDP climbing to $+0.933$ per cent at $Q48$.
+dip to $-0.382$ per cent at $Q16$), with real GDP climbing to $+0.924$ per cent at $Q48$.
 The boom is inflationary on impact ($\pi^{au}$ $+0.112$ percentage points per quarter
 at $Q1$, the mining VA deflator $\pi^Q$ $+1.409$ percentage points at $Q1$ through the
 estimated bulk-EPI pass-through) with the AUD appreciating sharply ($s^{gap}$
-$-4.235$ per cent at $Q13$; a negative value indicates appreciation under the sign
+$-4.199$ per cent at $Q13$; a negative value indicates appreciation under the sign
 convention $s$ up equals depreciation --- the magnitude is a disclosed-open calibration,
 Section~\ref{sec:properties:peer}).
 Aggregate business investment jumps ($\Delta\ln i^B$ $+0.702$ at $Q2$).
-Housing moves modestly and very slowly ($ph^{gap}$ $-0.958$ per cent, but not until $Q70$,
+Housing moves modestly and very slowly ($ph^{gap}$ $-0.942$ per cent, but not until $Q70$,
 for the 10 per cent commodity impulse), reflecting the small terms-of-trade income channel
 to household property income; the household property-income gap itself peaks at $+0.782$
 per cent at $Q45$ and the wealth gap at $-0.908$ per cent at $Q80$.\footnote{All IRF numbers from

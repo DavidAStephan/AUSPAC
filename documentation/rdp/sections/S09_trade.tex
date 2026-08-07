@@ -18,7 +18,7 @@ stabiliser. The third layer is the commodity-price block: a trend--cycle decompo
 world real commodity price that supports a permanent I(1) Dutch-disease real-exchange-rate trend
 $\trend{s}$, which the I(1) trade targets read. A balance-of-payments satellite closes the
 external position. Together the three layers deliver the model's commodity-transmission
-signature: a 10~per~cent boom raises the output gap by 0.445~per~cent at Q47 while
+signature: a 10~per~cent boom raises the output gap by 0.438~per~cent at Q47 while
 appreciating the Australian dollar by 4.2~per~cent, with the transmission chain running
 through supply capacity rather than household demand.  The appreciation \emph{magnitude} is a
 disclosed-open calibration rather than a ratified property; see
@@ -203,24 +203,44 @@ Each sub-component error-corrects to a unit-elasticity demand target indexed to 
 import-weighted absorption-of-demand (IAD) measure. For the non-energy sub-component,
 %
 \begin{align}
-iad_t &= w^{iad,ne}_{c}\,\widehat{\Delta\ln C}_t
-  + w^{iad,ne}_{ib}\!\left(\widehat{\Delta\ln IB}_t - w^{ib}_{\secm}\,\Delta\ln IB_{\secm,t}\right)
-  + w^{iad,ne}_{ih}\,\widehat{\Delta\ln IH}_t \notag \\
-&\quad + w^{iad,ne}_{g}\,\widehat{\Delta\ln G}_t
-  + w^{iad,ne}_{x}\,\widehat{\Delta\ln X}_t
-  + \omega^{imp}_m\,w^{ib}_{\secm}\,\Delta\ln IB_{\secm,t},
+iad_t &= w^{iad,ne}_{c}\!\left(q^{iad}_{cnr}\,\widehat{\Delta\ln C}_t
+      + s_{crent}\,(q^{iad}_{crent} - q^{iad}_{cnr})\,\Delta\ln k^{dw,use}_t\right)
+  + w^{iad,ne}_{ib}\!\left(\widehat{\Delta\ln IB}_t - w^{ib}_{\secm}\,\Delta\ln IB_{\secm,t}\right) \notag \\
+&\quad + w^{iad,ne}_{ih}\,\widehat{\Delta\ln IH}_t
+  + w^{iad,ne}_{g}\,\widehat{\Delta\ln G}_t
+  + w^{iad,ne}_{ig}\,\widehat{\Delta\ln IG}_t
+  + s^{iad,ne}_{ib\secm}\,w^{ib}_{\secm}\,\Delta\ln IB_{\secm,t} \notag \\
+&\quad + w^{iad,ne}_{x}\!\left(q^{iad}_{xoth}\,\widehat{\Delta\ln X}_t
+      + w^{res}_{x}\,(q^{iad}_{xres} - q^{iad}_{xoth})\,\Delta\ln x^{res,use}_t
+      + w^{ag,val}_{x}\,(q^{iad}_{xag} - q^{iad}_{xoth})\,\Delta\ln x^{ag,use}_t\right),
 \label{eq:iad}
 \end{align}
 %
-where hatted growth terms are deviations from each component's trend drift. Equation~\eqref{eq:iad}
-implements the \emph{mining-capex import nexus}. The generic business-investment term already
-carries mining capex at the average import content; the nexus corrects this in two steps. First,
-the $-w^{ib}_{\secm}\,\Delta\ln IB_{\secm}$ inside the investment leg strips mining capex out of
-the investment import flow. Second, the $\omega^{imp}_m\,w^{ib}_{\secm}\,\Delta\ln IB_{\secm}$
-final term re-injects it at its own, higher import content ($\omega^{imp}_m = 0.174$, the I-O
-bridge share for LNG and capital equipment). With $w^{ib}_{\secm} = 0.21$, the net mining-capex
-import channel is $0.174 \times 0.21 \approx 0.037$; without the correction, the leakage would be
-$w^{iad,ne}_{ib} + \omega^{imp}_m = 0.276 + 0.174 = 0.450$, i.e. $2.59$ times the intended rate.
+where hatted growth terms are deviations from each component's trend drift, and the
+$q^{iad}$ factors split each aggregate into sub-legs of different marginal import intensity
+(non-rent versus rent-imputed consumption; resource, farm and other exports), each expressed
+relative to its aggregate's average so that the class-weighted intensity is one. The final
+$s^{iad,ne}_{ib\secm}$ term is the \emph{mining-capex slot}: the investment leg strips mining
+capex out of the generic flow and this term re-injects it at its own content. In the live
+configuration ($\chi_{mcapex}=1$) that content is the average capital-goods bundle, so the
+strip-and-re-inject is neutral at the margin; the retained $\chi_{mcapex}=0$ branch re-injects
+at mining capex's own I-O content $\omega^{imp}_m = 0.174$ instead. Appendix~B gives the
+closed form of both index twins.
+
+The weights are Australian I-O \emph{import contents}. Each component's coefficient
+$\mu^{iad}_j$ is the import content per dollar of that component from the I-O bridge
+(direct imported final demand plus imported intermediates pulled in by the domestic chain), on
+the like-for-like carved basis: consumption $0.215$, business GFCF ex-residential
+ex-general-government $0.314$, dwelling investment $0.182$, government consumption $0.096$,
+exports $0.121$. Two disciplines govern the calibration. First, net product taxes and the
+mining, agriculture and dwellings VA content of demand are \emph{never} charged to imports ---
+they are neither imports nor domestically producible on the margin, and their unabsorbed wedge
+is disclosed in the statistical-discrepancy layer (Section~\ref{sec:properties}) rather than
+disguised as import leakage. Second, the weights are normalised so that each index twin has a
+\emph{unit} response to a uniform expansion of final demand: a balanced demand expansion moves
+imports one-for-one, the expenditure identity closes exactly, and the long-run import
+penetration ratio is constant unless relative prices move --- the same restriction FR-BDF
+imposes through its unit absorption elasticity.
 
 \subsubsection{Target and short-run equation}
 
@@ -725,9 +745,9 @@ Australia is a net commodity exporter, so a commodity boom is the canonical ``go
 the model exists to evaluate. The textbook terms-of-trade story is large and demand-led: a
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
-raises real GDP only $+0.933$~per~cent at Q48 and the output gap by $+0.445$~per~cent at Q47
+raises real GDP only $+0.924$~per~cent at Q48 and the output gap by $+0.438$~per~cent at Q47
 (both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
-appreciates strongly ($\gap{s}$ troughs at $-4.235$~per~cent at Q13), and the response is
+appreciates strongly ($\gap{s}$ troughs at $-4.199$~per~cent at Q13), and the response is
 inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
 $+1.409$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
 The output gap dips early ($-0.382$~per~cent at Q16) while demand lags the supply
@@ -818,7 +838,7 @@ Q8 --- is a distinctive feature relative to models that rely more heavily on the
 monetary transmission.
 
 \textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.235$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
+$-4.199$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
 The boom is inflationary on impact (CPI inflation $+0.112$~\%/quarter at Q1; VA-price inflation
 $+1.409$~\%/quarter at Q1) and the policy rate does respond, but a term-by-term attribution of the
 cumulative Q13 appreciation in the production VAR (Section~\ref{sec:rer}) puts the endogenous
@@ -851,8 +871,8 @@ must not be substituted for one another (Section~\ref{sec:rer}). The two ends of
 in opposite directions: too flat on impact, and too steep at Q8--Q16 against the medium-horizon
 gap comparator. That is a shape defect rather than a scale defect, and no single value of
 $\beta_{s,tot}$ repairs both --- see Section~\ref{sec:properties:peer} for the two undecided
-parameters that do set the medium-horizon response. The output gap climbs to $+0.445$~per~cent at
-Q47 after an early dip of $-0.386$~per~cent at Q16, consistent with the slow
+parameters that do set the medium-horizon response. The output gap climbs to $+0.438$~per~cent at
+Q47 after an early dip of $-0.382$~per~cent at Q16, consistent with the slow
 capacity--export cycle.
 
 \textit{One per cent foreign-demand shock.} A 1~pp shock ($\varepsilon^{q,US}$) is mildly

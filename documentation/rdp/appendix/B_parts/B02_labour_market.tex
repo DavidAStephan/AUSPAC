@@ -237,3 +237,25 @@ gap [\texttt{@\#if BEVERIDGE = 2}].}
   q^{gap}_{t} = -\xi_{match}\,\theta^{gap}_{t}
     + \varepsilon_{q}
 \end{equation}
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+\textit{\texttt{ln\_N\_eff}: CES labour-input level; accumulates population, employment-rate, participation and hours trend growth (trends $g_y$ with the BGP drift).}
+\begin{equation}
+  \ln N^{eff}_{t} = \ln N^{eff}_{t-1} + \Delta\ln \overline{pop}_{t} + \Delta\ln emprate_{t} + \Delta\ln lfp^{*}_{t} + \Delta\ln h^{*}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_N\_m}: Mining employment log-level; employment content of mining VA growth in excess of the common trends, plus the build-phase accelerator on mining capex in excess of capital growth.}
+\begin{multline}
+  \ln N^{m}_{t} = \ln N^{m}_{t-1} + n_{q,m}\bigl(\Delta\ln Q^{m}_{t} - g_{qm} - \Delta\ln\lambda^{N}_{t} - \Delta\ln \overline{pop}_{t} - \Delta\ln emprate_{t} - \Delta\ln lfp^{*}_{t} - \Delta\ln h^{*}_{t}\bigr) + a_{3,nem}\bigl(\Delta\ln ib_{m,t} - \Delta\ln k_{m,t}\bigr)
+\end{multline}
+
+\textit{\texttt{ln\_n\_level}: Cyclical aggregate employment; employment-share-weighted sum of the four sector employment states.}
+\begin{multline}
+  \ln n^{level}_{t} = (s_{n,nm} - s_{n,nmk} - s_{n,ag})\,\ln n^{level}_{nm,t} + s_{n,nmk}\,\ln N^{nmk}_{t} + s_{n,m}\,\ln N^{m}_{t} + s_{n,ag}\,\ln N^{ag}_{t}
+\end{multline}
+
+\textit{\texttt{dln\_n}: Aggregate employment growth; first difference of cyclical employment plus population drift.}
+\begin{equation}
+  \Delta\ln n_{t} = \ln n^{level}_{t} - \ln n^{level}_{t-1} + g_{pop}
+\end{equation}

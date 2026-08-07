@@ -227,7 +227,23 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  is consistent with the R1 root being the PAC jumper and the R2
 %                                  root the UIP/term-structure jumper -- they are different objects
 %                                  and there is no reason for them to co-move.
-EIG_PIN = struct('R2', 1.090201, 'R1', 2.216602);
+% 2026-08-07 v2 re-pin: R2 1.090201 -> 1.090222 (+1.95e-05 rel), moved by the iad x-leg LEVEL
+%                                  re-derivation (chi_iad_x 0.7447 -> 0.5309, q_iad_xnr 1.7055 -> 1.5829,
+%                                  q_iad_xag precision fix; register §1.-17). The two-basis/O-CAP adoption
+%                                  earlier the same day measured +1.5e-06 and needed no re-pin; this one is
+%                                  a genuine calibration change and fired the tripwire as designed. R1
+%                                  unchanged (drift -5.75e-06, inside tol).
+% 2026-08-07 Package A re-pin: R2 1.090222 -> 1.090239 (+1.57e-05 rel), moved by the iad
+%                                  import-basis re-derivation of EVERY leg (register §1.-18: the
+%                                  wp1044 French mu literals -> AU I-O import contents; x-leg v2
+%                                  need basis -> imp basis; principal's ruling). Same class as the
+%                                  v2 re-pin above -- a genuine calibration change, tripwire fired
+%                                  as designed, determinacy holds (root at 43.5% of the verified
+%                                  1.2075 boundary). R1 measured at the same vintage: 2.216588936,
+%                                  drift -5.89e-06 inside tol -- no re-pin, consistent with the R1
+%                                  root being the PAC jumper (import-block reweights reach it only
+%                                  through the weak NFA channel; see the 2026-08-04 note).
+EIG_PIN = struct('R2', 1.090239, 'R1', 2.216602);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

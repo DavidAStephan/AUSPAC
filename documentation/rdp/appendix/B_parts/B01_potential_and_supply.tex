@@ -350,3 +350,50 @@ intermediate-demand correction.}
   iv^{gap}_{t} = iv^{stock}_{t} - iv^{stock}_{t-1}
   \label{eq:B:iv_gap}
 \end{equation}
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+\textit{\texttt{ln\_QN}: Aggregate potential log-level; accumulates aggregate potential growth (trends $g_y$ in levels; shown in the detrended system).}
+\begin{equation}
+  \ln QN_{t} = \ln QN_{t-1} + \Delta\ln y^{*}_{t} - g_{y}
+\end{equation}
+
+\textit{\texttt{ln\_pot\_trend}: Shared BGP-trend intercept level ($=g_y t$ in levels; constant in the detrended system); the trend leg of the sector level production functions.}
+\begin{equation}
+  \ln pot^{trend}_{t} = \ln pot^{trend}_{t-1}
+\end{equation}
+
+\textit{\texttt{nmk\_trend}: Care-economy (non-market) trend growth; near-permanent AR(1), steady state zero.}
+\begin{equation}
+  nmk^{trend}_{t} = \rho_{nt}\,nmk^{trend}_{t-1} + \varepsilon_{nt,t}
+\end{equation}
+
+\textit{\texttt{ln\_nmk\_resid}: Non-market trend/shock residual level; running integral of the care-economy trend and the non-market supply shock.}
+\begin{equation}
+  \ln nmk^{resid}_{t} = \ln nmk^{resid}_{t-1} + nmk^{trend}_{t} + \varepsilon_{y,nmk,t}
+\end{equation}
+
+\textit{\texttt{ln\_Q\_m}: Mining VA log-level; capacity plus the utilisation gap.}
+\begin{equation}
+  \ln Q^{m}_{t} = \ln QN_{m,t} + q^{m,\mathrm{gap}}_{t}
+\end{equation}
+
+\textit{\texttt{ln\_Q\_nmk}: Non-market VA log-level; potential plus the demand-side non-market gap rescaled out of its VA weight.}
+\begin{equation}
+  \ln Q^{nmk}_{t} = \ln QN_{nmk,t} + \hat{y}^{nmk,dem}_{t}/w_{QN,nmk}
+\end{equation}
+
+\textit{\texttt{dln\_Q\_m}: Mining VA growth; first difference of the VA log-level (detrended-system form; $+g_y$ restores the level drift).}
+\begin{equation}
+  \Delta\ln Q^{m}_{t} = \ln Q^{m}_{t} - \ln Q^{m}_{t-1} + g_{y}
+\end{equation}
+
+\textit{\texttt{dln\_Q\_nmk}: Non-market VA growth; first difference of the VA log-level.}
+\begin{equation}
+  \Delta\ln Q^{nmk}_{t} = \ln Q^{nmk}_{t} - \ln Q^{nmk}_{t-1} + g_{y}
+\end{equation}
+
+\textit{\texttt{dln\_Q\_ag}: Agriculture VA growth; first difference of the VA log-level.}
+\begin{equation}
+  \Delta\ln Q^{ag}_{t} = \ln Q^{ag}_{t} - \ln Q^{ag}_{t-1} + g_{y}
+\end{equation}

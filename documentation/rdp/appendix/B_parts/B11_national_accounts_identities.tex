@@ -474,3 +474,173 @@
   w_{qn,m}\,\ln QN_{m,t}
   + \cdots
 \end{equation}
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_G}: Government consumption log-level; accumulates public-demand growth (trends $g_y$ in the detrended system's offset form).%
+}
+\begin{equation}\tag{B.NA.36}\label{eq:B:ln_G}
+  \ln G_{t} = \ln G_{t-1} + \Delta\ln g_{t} - g_{y}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_QN\_g}: Government-financed output level entering the consumption income base; accumulates the tax-financed slices of public consumption and investment growth.%
+}
+\begin{multline}\tag{B.NA.37}\label{eq:B:ln_QN_g}
+  \ln QN_{g,t} = \ln QN_{g,t-1} + w_{gc}\,w_{nm,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr) + w_{gi}\,n_{gi}\bigl(\Delta\ln ig_{t}-g_{g}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_CN}: Nominal consumption log-level; real consumption plus the consumption deflator over its unit bridge.%
+}
+\begin{equation}\tag{B.NA.38}\label{eq:B:ln_CN}
+  \ln CN_{t} = \ln C_{t} + \frac{p^{C,\mathrm{level}}_{t}}{100}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_GN}: Nominal government consumption log-level; real level plus the public deflator over its unit bridge.%
+}
+\begin{equation}\tag{B.NA.39}\label{eq:B:ln_GN}
+  \ln GN_{t} = \ln G_{t} + \frac{p^{Qg,\mathrm{level}}_{t}}{100}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IBN}: Nominal business investment log-level; real level plus the investment deflator over its unit bridge.%
+}
+\begin{equation}\tag{B.NA.40}\label{eq:B:ln_IBN}
+  \ln IBN_{t} = \ln IB_{t} + \frac{p^{IB,\mathrm{level}}_{t}}{100}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_IHN}: Nominal housing investment log-level; real level plus the housing-investment deflator over its unit bridge.%
+}
+\begin{equation}\tag{B.NA.41}\label{eq:B:ln_IHN}
+  \ln IHN_{t} = \ln IH_{t} + \frac{p^{IH,\mathrm{level}}_{t}}{100}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{cap\_rec\_E}: Expenditure-side reconciliation accumulator (Stage A); drains the same $\theta$-weighted demand-gap flow the production-side ECs drain, so $\ln Q_E$ tracks $\ln Q$.%
+}
+\begin{multline}\tag{B.NA.42}\label{eq:B:cap_rec_E}
+  cap^{rec,E}_{t} = cap^{rec,E}_{t-1} - \varphi_{cap,rec}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \theta_{dem,nmk}\,\hat{y}^{nmk,dem}_{t-1}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{sup\_rec\_E}: Expenditure-side supply-residual reconciliation (Stage E); books the one-quarter free IS residual injections into $\ln Q_E$. Deliberately NOT in $\ln Q^{div}$ (register ruling).%
+}
+\begin{equation}\tag{B.NA.43}\label{eq:B:sup_rec_E}
+  sup^{rec,E}_{t} = \varphi_{sup,rec}\bigl(w_{QN,nm}\,\varepsilon_{q,t} + w_{QN,nmk}\,\varepsilon_{nmk,t}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tilt\_svc}: Division-satellite composition tilt (services); demand-composition flow re-weighted by the division's output shares $o_{svc,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+}
+\begin{multline}\tag{B.NA.44}\label{eq:B:tilt_svc}
+  tilt^{svc}_{t} = (1-\theta_{dem})\,tilt^{svc}_{t-1} + w_{c}\,o_{svc,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{svc,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  + \varphi_{mcapex}\,\frac{o_{svc,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{svc,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{svc,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
+  + w_{gi}\,o_{svc,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{svc,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,svc}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tilt\_gds}: Division-satellite composition tilt (goods distribution); demand-composition flow re-weighted by the division's output shares $o_{gds,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+}
+\begin{multline}\tag{B.NA.45}\label{eq:B:tilt_gds}
+  tilt^{gds}_{t} = (1-\theta_{dem})\,tilt^{gds}_{t-1} + w_{c}\,o_{gds,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{gds,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  + \varphi_{mcapex}\,\frac{o_{gds,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{gds,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{gds,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
+  + w_{gi}\,o_{gds,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{gds,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,gds}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tilt\_cst}: Division-satellite composition tilt (construction); demand-composition flow re-weighted by the division's output shares $o_{cst,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+}
+\begin{multline}\tag{B.NA.46}\label{eq:B:tilt_cst}
+  tilt^{cst}_{t} = (1-\theta_{dem})\,tilt^{cst}_{t-1} + w_{c}\,o_{cst,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{cst,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  + \varphi_{mcapex}\,\frac{o_{cst,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{cst,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{cst,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
+  + w_{gi}\,o_{cst,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{cst,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,cst}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yhat\_svc\_rep}: Division output-gap satellite (svc); the division's share of the non-mining demand gap plus its composition tilt. Reporting only.%
+}
+\begin{equation}\tag{B.NA.47}\label{eq:B:yhat_svc_rep}
+  \hat{y}^{svc,rep}_{t} = tilt^{svc}_{t} + s_{div,svc}\,\hat{y}^{nm,dem}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yhat\_gds\_rep}: Division output-gap satellite (gds); the division's share of the non-mining demand gap plus its composition tilt. Reporting only.%
+}
+\begin{equation}\tag{B.NA.48}\label{eq:B:yhat_gds_rep}
+  \hat{y}^{gds,rep}_{t} = tilt^{gds}_{t} + s_{div,gds}\,\hat{y}^{nm,dem}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yhat\_cst\_rep}: Division output-gap satellite (cst); the division's share of the non-mining demand gap plus its composition tilt. Reporting only.%
+}
+\begin{equation}\tag{B.NA.49}\label{eq:B:yhat_cst_rep}
+  \hat{y}^{cst,rep}_{t} = tilt^{cst}_{t} + s_{div,cst}\,\hat{y}^{nm,dem}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yhat\_sat\_sum\_rep}: Division adding-up check; the three division gaps must re-sum to the non-mining demand gap (SS = 0 residual). Reporting only.%
+}
+\begin{equation}\tag{B.NA.50}\label{eq:B:yhat_sat_sum_rep}
+  \hat{y}^{sat,\Sigma}_{t} = \hat{y}^{svc,rep}_{t} + \hat{y}^{gds,rep}_{t} + \hat{y}^{cst,rep}_{t} - \hat{y}^{nm,dem}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_q\_svc\_rep}: Division VA log-level satellite (svc); de-drifted non-mining potential plus the division gap rescaled out of its VA weight. Reporting only.%
+}
+\begin{equation}\tag{B.NA.51}\label{eq:B:ln_q_svc_rep}
+  \ln q^{svc,rep}_{t} = \ln QN^{nm,cyc}_{t} + \frac{\hat{y}^{svc,rep}_{t}}{w_{QN,nm}\,s_{div,svc}}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_q\_gds\_rep}: Division VA log-level satellite (gds); de-drifted non-mining potential plus the division gap rescaled out of its VA weight. Reporting only.%
+}
+\begin{equation}\tag{B.NA.52}\label{eq:B:ln_q_gds_rep}
+  \ln q^{gds,rep}_{t} = \ln QN^{nm,cyc}_{t} + \frac{\hat{y}^{gds,rep}_{t}}{w_{QN,nm}\,s_{div,gds}}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{ln\_q\_cst\_rep}: Division VA log-level satellite (cst); de-drifted non-mining potential plus the division gap rescaled out of its VA weight. Reporting only.%
+}
+\begin{equation}\tag{B.NA.53}\label{eq:B:ln_q_cst_rep}
+  \ln q^{cst,rep}_{t} = \ln QN^{nm,cyc}_{t} + \frac{\hat{y}^{cst,rep}_{t}}{w_{QN,nm}\,s_{div,cst}}
+\end{equation}

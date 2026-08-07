@@ -352,3 +352,164 @@
   \sum_{k} h^{u}_{k}\,\mathrm{state}_{k,t}
 \end{equation}
 
+
+% ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au}: Headline CPI inflation; structural aggregate of the food, energy and core satellite deflators plus the rent leg riding dwellings VA-price inflation.%
+}
+\begin{multline}\tag{B.W.24}\label{eq:B:pi_au}
+  \pi^{au}_{t} = w_{cpi,f}\,\pi^{f}_{t} + w_{cpi,e}\,\pi^{e}_{t} + w_{cpi,r}\bigl(\bar{\pi}^{au}_{t}+\pi^{Q}_{dw,t}\bigr)\\
+  + \bigl(1-w_{cpi,f}-w_{cpi,e}-w_{cpi,r}\bigr)\pi^{core}_{t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_gap}: CPI inflation gap; headline inflation relative to the trend anchor.%
+}
+\begin{equation}\tag{B.W.25}\label{eq:B:pi_au_gap}
+  \pi^{au,\mathrm{gap}}_{t} = \pi^{au}_{t} - \bar{\pi}^{au}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_Q\_m}: Mining VA deflator inflation; world-price-taker pass-through of the AUD commodity price with one lag, durably lifted by permanent ToT shifts.%
+}
+\begin{multline}\tag{B.W.26}\label{eq:B:pi_Q_m}
+  \pi^{Q}_{m,t} = \rho_{pQm}\,\pi^{Q}_{m,t-1} + \alpha_{pQm}\bigl(\Delta\ln pcom_{t} + \Delta e_{t} + \varepsilon_{tot,perm,t}\bigr)\\
+  + \alpha_{pQm,1}\bigl(\Delta\ln pcom_{t-1} + \Delta e_{t-1}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_Qm\_level}: Mining VA-price log-level; running integral of mining VA inflation.%
+}
+\begin{equation}\tag{B.W.27}\label{eq:B:p_Qm_level}
+  p^{Qm,\mathrm{level}}_{t} = p^{Qm,\mathrm{level}}_{t-1} + \pi^{Q}_{m,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_Qg\_level}: Non-market (government) VA-price log-level; accumulates the public-deflator inflation gap (trends $\pi^{ss}_{au}$).%
+}
+\begin{equation}\tag{B.W.28}\label{eq:B:p_Qg_level}
+  p^{Qg,\mathrm{level}}_{t} = p^{Qg,\mathrm{level}}_{t-1} + \bigl(\pi^{g}_{t} - \bar{\pi}^{au}_{t}\bigr) + \pi^{ss}_{au}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pQ\_level}: CES dual-cost VA-price composite (GDP deflator level); weighted blend of the four sector price levels, the driftless mining and dwellings slices lifted by the non-mining trend so the blend trends at the single anchor.%
+}
+\begin{multline}\tag{B.W.29}\label{eq:B:pQ_level}
+  pQ^{\mathrm{level}}_{t} = w_{pq,nm}\,pQ^{nm}_{t} + w_{pq,m}\bigl(p^{Qm}_{t} + pQ^{nm}_{t} - pQ^{nm,cyc}_{t}\bigr)\\
+  + w_{pq,nmk}\,p^{Qg}_{t} + w_{pq,dw}\bigl(p^{Qdw}_{t} + pQ^{nm}_{t} - pQ^{nm,cyc}_{t}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{piQ}: GDP deflator inflation; the composite price level's first difference plus a nominal-share Divisia correction re-weighting each sector's relative inflation by its lagged nominal VA share ($/100$ bridges the percent-class shares).%
+}
+\begin{multline}\tag{B.W.30}\label{eq:B:piQ}
+  \pi^{Q}_{t} = \Delta pQ^{\mathrm{level}}_{t}\\
+  + \tfrac{1}{100}\sum_{s} share^{Q}_{s,t-1}\Bigl(\bigl(\Delta p_{s,t} - \pi^{ss}_{au}\bigr) - \bigl(\Delta pQ^{\mathrm{level}}_{t} - \pi^{ss}_{au}\bigr)\Bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_w\_m}: Mining wage inflation satellite; follows aggregate wages with a build-phase premium on mining capex growth in excess of capital growth (additive; the aggregate is never recomposed).%
+}
+\begin{multline}\tag{B.W.31}\label{eq:B:pi_w_m}
+  \pi^{w}_{m,t} = \rho_{wm}\,\pi^{w}_{m,t-1} + (1-\rho_{wm})\,\pi^{w}_{t}\\
+  + \theta_{wm}\cdot 100\bigl(\Delta\ln ib_{m,t}-\Delta\ln k_{m,t}\bigr) + \varepsilon_{wm,t}
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_w\_nmk}: Public-sector wage inflation satellite; smoothed follower of aggregate wage inflation.%
+}
+\begin{equation}\tag{B.W.32}\label{eq:B:pi_w_nmk}
+  \pi^{w}_{nmk,t} = \rho_{wnmk}\,\pi^{w}_{nmk,t-1} + (1-\rho_{wnmk})\,\pi^{w}_{t} + \varepsilon_{wnmk,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pcost\_nm\_rel}: External intermediate-cost index relative to the own VA price (A1 cost-push channel; stationary, SS = 0); sourced from the import composite and the AUD commodity price.%
+}
+\begin{multline}\tag{B.W.33}\label{eq:B:pcost_nm_rel}
+  pcost^{nm,rel}_{t} = \beta_{cost,imp}\bigl(w_{m,ne}\,p^{Mne}_{t} + w_{m,e}\,p^{Me}_{t} - pQ^{nm,cyc}_{t}\bigr)\\
+  + \beta_{cost,qm}\bigl(pcm^{aud}_{t} - pQ^{nm,cyc}_{t}\bigr)
+\end{multline}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_C\_level}: Consumption-deflator log-level (\texttt{.mod} tag \texttt{def\_p\_C\_level}); accumulates the consumption inflation gap (trends $\pi^{ss}_{au}$) so $\pi_c$ error-corrects to its target level.%
+}
+\begin{equation}\tag{B.W.34}\label{eq:B:def_p_C_level}
+  p^{C,\mathrm{level}}_{t} = p^{C,\mathrm{level}}_{t-1} + \bigl(\pi^{c}_{t} - \bar{\pi}^{au}_{t}\bigr) + \pi^{ss}_{au}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_C\_star\_level}: Consumption-deflator long-run target (\texttt{.mod} tag \texttt{def\_p\_C\_star\_level}); domestic--import blend at the HFCE import content.%
+}
+\begin{equation}\tag{B.W.35}\label{eq:B:def_p_C_star_level}
+  p^{C*,\mathrm{level}}_{t} = (1-\omega_{pc})\,pQ^{nm}_{t} + \omega_{pc}\,p^{Mne}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_IB\_level}: Business-investment deflator log-level (\texttt{.mod} tag \texttt{def\_p\_IB\_level}); accumulates the investment inflation gap.%
+}
+\begin{equation}\tag{B.W.36}\label{eq:B:def_p_IB_level}
+  p^{IB,\mathrm{level}}_{t} = p^{IB,\mathrm{level}}_{t-1} + \bigl(\pi^{ib}_{t} - \bar{\pi}^{au}_{t}\bigr) + \pi^{ss}_{au}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_IB\_star\_level}: Business-investment deflator target (\texttt{.mod} tag \texttt{def\_p\_IB\_star\_level}); domestic--import blend at the investment import content.%
+}
+\begin{equation}\tag{B.W.37}\label{eq:B:def_p_IB_star_level}
+  p^{IB*,\mathrm{level}}_{t} = \omega_{pib}\,pQ^{nm}_{t} + (1-\omega_{pib})\,p^{M,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_IH\_level}: Housing-investment deflator log-level (\texttt{.mod} tag \texttt{def\_p\_IH\_level}); accumulates the housing-investment inflation gap.%
+}
+\begin{equation}\tag{B.W.38}\label{eq:B:def_p_IH_level}
+  p^{IH,\mathrm{level}}_{t} = p^{IH,\mathrm{level}}_{t-1} + \bigl(\pi^{ih}_{t} - \bar{\pi}^{au}_{t}\bigr) + \pi^{ss}_{au}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_IH\_star\_level}: Housing-investment deflator target (\texttt{.mod} tag \texttt{def\_p\_IH\_star\_level}); domestic--import blend at the dwelling-investment import content.%
+}
+\begin{equation}\tag{B.W.39}\label{eq:B:def_p_IH_star_level}
+  p^{IH*,\mathrm{level}}_{t} = \omega_{pih}\,pQ^{nm}_{t} + (1-\omega_{pih})\,p^{M,\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_M\_level}: Composite import-deflator log-level (\texttt{.mod} tag \texttt{def\_p\_M\_level}); accumulates the import inflation gap.%
+}
+\begin{equation}\tag{B.W.40}\label{eq:B:def_p_M_level}
+  p^{M,\mathrm{level}}_{t} = p^{M,\mathrm{level}}_{t-1} + \bigl(\pi^{m}_{t} - \bar{\pi}^{au}_{t}\bigr) + \pi^{ss}_{au}
+\end{equation}

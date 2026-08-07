@@ -1,4 +1,4 @@
-CURRENT IRF PINS (2026-08-07 iad two-basis + Stage O-CAP adoption) -- regenerated end-to-end by dynare/repin_irf.m (single source:
+CURRENT IRF PINS (2026-08-07) -- regenerated end-to-end by dynare/repin_irf.m (single source:
 real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;
 the nominal/supply hand-re-append step is retired). Prior vintages in git history.
 convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10% ; eps_q_us=1pp (=0.01) ;
@@ -7,41 +7,41 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 
 == REGIME=0 (production VAR) ==
 100bp eps_i: yhat_au peak -0.442% @Q8
-100bp eps_i: ln_Q  peak -0.473% @Q9
+100bp eps_i: ln_Q  peak -0.472% @Q9
 100bp eps_i: i_10y peak +0.019 @Q2 ; i_10y @Q15 -0.018 ; @Q40 +0.001
 100bp eps_i: d2y_gap peak -0.182% @Q9
-100bp eps_i: s_gap peak -0.671% @Q6
+100bp eps_i: s_gap peak -0.672% @Q6
 100bp eps_i: pi_au  peak -0.0639 %/q @Q4   [@Q4 -0.0639]
 100bp eps_i: pi_w   peak -0.1275 %/q @Q5   [@Q4 -0.1251]
 100bp eps_i: piQ    peak -0.0873 %/q @Q4   [@Q4 -0.0873]
 100bp eps_i: pi_c   peak -0.0814 %/q @Q4   [@Q4 -0.0814]
-100bp eps_i: u_gap peak +0.4453 pp @Q13
-100bp eps_i: u_meas_rep peak +0.3319 pp @Q12
-10% eps_pcom: yhat_au peak +0.445% @Q47 ; EARLY dip -0.382% @Q16
-10% eps_pcom: ln_Q peak +0.933% @Q48
-10% eps_pcom: prop_H_real_gap  peak +0.799% @Q44
-10% eps_pcom: ph_gap           peak -0.958% @Q70
-10% eps_pcom: wealth_gap       peak -1.079% @Q80
-10% eps_pcom: s_gap            peak -4.235% @Q13
+100bp eps_i: u_gap peak +0.4422 pp @Q13
+100bp eps_i: u_meas_rep peak +0.3295 pp @Q12
+10% eps_pcom: yhat_au peak +0.438% @Q47 ; EARLY dip -0.382% @Q16
+10% eps_pcom: ln_Q peak +0.924% @Q48
+10% eps_pcom: prop_H_real_gap  peak +0.790% @Q44
+10% eps_pcom: ph_gap           peak -0.942% @Q70
+10% eps_pcom: wealth_gap       peak -1.061% @Q79
+10% eps_pcom: s_gap            peak -4.199% @Q13
 10% eps_pcom: dln_ib           peak +0.702% @Q2
 10% eps_pcom: pi_au            peak +0.112 %/q @Q1
 10% eps_pcom: piQ              peak +1.409 %/q @Q1
-10% eps_pcom: s_gap Q1 -0.1884 pp ; Q2 -0.5826 pp ; Q4 -1.7042 pp
+10% eps_pcom: s_gap Q1 -0.1884 pp ; Q2 -0.5826 pp ; Q4 -1.7039 pp
 10% eps_pcom: s_gap IMPACT elasticity -0.018839 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
-1pp eps_q_us: ln_Q peak +0.120% @Q50
-1pp eps_q_us: yhat_au peak +0.057% @Q49
-1pp eps_q_us: s_gap peak -0.557% @Q17
-1pp eps_q_us: pi_au peak -0.0065 %/q @Q11
+1pp eps_q_us: ln_Q peak +0.118% @Q50
+1pp eps_q_us: yhat_au peak +0.056% @Q48
+1pp eps_q_us: s_gap peak -0.549% @Q17
+1pp eps_q_us: pi_au peak -0.0064 %/q @Q11
 
-== REGIME=0 other conditional shocks ==   [2026-08-07 iad two-basis + Stage O-CAP adoption vintage; supersedes the paper-section-17 cites]
+== REGIME=0 other conditional shocks ==   [2026-08-07 vintage; supersedes the paper-section-17 cites]
   -- 1pp govt eps_g        (scale 3.333 = target/sigma) --
 1pp govt eps_g       : yhat_au    peak +0.386% @Q4 ; Q1 +0.153%
 1pp govt eps_g       : ln_Q       peak +0.387% @Q4 ; Q1 +0.153%
-1pp govt eps_g       : s_gap      peak -0.248% @Q14 ; Q1 -0.000%
+1pp govt eps_g       : s_gap      peak -0.249% @Q14 ; Q1 -0.000%
 1pp govt eps_g       : dln_ib     peak -0.111% @Q7 ; Q1 +0.000%
 1pp govt eps_g       : dln_c      peak +0.100% @Q9 ; Q1 -0.060%
 1pp govt eps_g       : dln_x      peak -0.024% @Q11 ; Q1 -0.000%
-1pp govt eps_g       : dln_m      peak +0.053% @Q1 ; Q1 +0.053%
+1pp govt eps_g       : dln_m      peak +0.043% @Q1 ; Q1 +0.043%
 1pp govt eps_g       : ln_N       peak +0.184% @Q6 ; Q1 +0.045%
 1pp govt eps_g       : pi_au      peak +0.0118 %/q @Q4 ; Q1 -0.0000
 1pp govt eps_g       : pi_c       peak +0.0151 %/q @Q4 ; Q1 -0.0000
@@ -49,62 +49,62 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 1pp govt eps_g       : i_10y      peak +0.0193 %/q @Q7 ; Q1 -0.0000
 1pp govt eps_g       : i_au       peak +0.0272 %/q @Q12 ; Q1 -0.0000
   -- 1pp cost-push eps_pQ_nm (scale 1.434 = target/sigma) --
-1pp cost-push eps_pQ_nm: yhat_au    peak +0.118% @Q4 ; Q1 +0.010%
-1pp cost-push eps_pQ_nm: ln_Q       peak +0.101% @Q3 ; Q1 +0.010%
+1pp cost-push eps_pQ_nm: yhat_au    peak +0.122% @Q4 ; Q1 +0.010%
+1pp cost-push eps_pQ_nm: ln_Q       peak +0.104% @Q4 ; Q1 +0.010%
 1pp cost-push eps_pQ_nm: s_gap      peak +2.274% @Q2 ; Q1 +0.623%
 1pp cost-push eps_pQ_nm: dln_ib     peak -1.537% @Q3 ; Q1 +0.000%
 1pp cost-push eps_pQ_nm: dln_c      peak +0.122% @Q3 ; Q1 -0.004%
 1pp cost-push eps_pQ_nm: dln_x      peak +0.415% @Q3 ; Q1 +0.062%
-1pp cost-push eps_pQ_nm: dln_m      peak +0.144% @Q2 ; Q1 +0.025%
-1pp cost-push eps_pQ_nm: ln_N       peak -0.111% @Q25 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: dln_m      peak -0.121% @Q3 ; Q1 +0.009%
+1pp cost-push eps_pQ_nm: ln_N       peak -0.110% @Q25 ; Q1 +0.000%
 1pp cost-push eps_pQ_nm: pi_au      peak +0.6227 %/q @Q1 ; Q1 +0.6227
 1pp cost-push eps_pQ_nm: pi_c       peak +0.8511 %/q @Q1 ; Q1 +0.8511
 1pp cost-push eps_pQ_nm: piQ        peak +0.7876 %/q @Q1 ; Q1 +0.7876
-1pp cost-push eps_pQ_nm: i_10y      peak -0.0024 %/q @Q37 ; Q1 -0.0000
-1pp cost-push eps_pQ_nm: i_au       peak -0.0171 %/q @Q35 ; Q1 -0.0000
+1pp cost-push eps_pQ_nm: i_10y      peak -0.0024 %/q @Q36 ; Q1 -0.0000
+1pp cost-push eps_pQ_nm: i_au       peak -0.0169 %/q @Q34 ; Q1 -0.0000
   -- 100bp term-prem eps_tp (scale 5.000 = target/sigma) --
-100bp term-prem eps_tp: yhat_au    peak -0.344% @Q8 ; Q1 +0.000%
-100bp term-prem eps_tp: ln_Q       peak -0.429% @Q10 ; Q1 +0.000%
+100bp term-prem eps_tp: yhat_au    peak -0.345% @Q8 ; Q1 +0.000%
+100bp term-prem eps_tp: ln_Q       peak -0.430% @Q10 ; Q1 +0.000%
 100bp term-prem eps_tp: s_gap      peak -1.537% @Q6 ; Q1 +0.022%
-100bp term-prem eps_tp: dln_ib     peak -0.673% @Q5 ; Q1 -0.000%
-100bp term-prem eps_tp: dln_c      peak -0.108% @Q12 ; Q1 -0.001%
+100bp term-prem eps_tp: dln_ib     peak -0.673% @Q5 ; Q1 +0.000%
+100bp term-prem eps_tp: dln_c      peak -0.109% @Q12 ; Q1 -0.001%
 100bp term-prem eps_tp: dln_x      peak -0.217% @Q4 ; Q1 +0.002%
-100bp term-prem eps_tp: dln_m      peak -0.161% @Q5 ; Q1 +0.001%
-100bp term-prem eps_tp: ln_N       peak -0.483% @Q14 ; Q1 -0.000%
+100bp term-prem eps_tp: dln_m      peak -0.120% @Q5 ; Q1 -0.000%
+100bp term-prem eps_tp: ln_N       peak -0.482% @Q14 ; Q1 -0.000%
 100bp term-prem eps_tp: pi_au      peak -0.0651 %/q @Q3 ; Q1 +0.0219
 100bp term-prem eps_tp: pi_c       peak -0.0827 %/q @Q3 ; Q1 +0.0299
 100bp term-prem eps_tp: piQ        peak -0.0931 %/q @Q3 ; Q1 +0.0277
 100bp term-prem eps_tp: i_10y      peak +0.2500 %/q @Q1 ; Q1 +0.2500
-100bp term-prem eps_tp: i_au       peak -0.0854 %/q @Q22 ; Q1 -0.0000
+100bp term-prem eps_tp: i_au       peak -0.0851 %/q @Q22 ; Q1 -0.0000
 
 == supply-side multipliers (REGIME=0, permanent shocks) ==
-+1% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = 0.004421): ln_Q @Q40 +0.743% ; @Q200 +0.991% ; LR ratio->0.991
-+1% trend hours (eps_hstar 0.01, rho_hstar:=1 permanent-step override): ln_Q @Q40 +0.824% ; @Q200 +0.996% ; LR ratio->0.996
-+1% perm TFP (eps_lambdaN_LR one-off 0.01, random-walk level): ln_Q @Q40 +0.653% ; @Q200 +0.994% ; LR ratio->0.994 ; ln_N @Q200 -0.000%
++1% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = 0.004421): ln_Q @Q40 +0.744% ; @Q200 +0.991% ; LR ratio->0.991
++1% trend hours (eps_hstar 0.01, rho_hstar:=1 permanent-step override): ln_Q @Q40 +0.826% ; @Q200 +0.997% ; LR ratio->0.997
++1% perm TFP (eps_lambdaN_LR one-off 0.01, random-walk level): ln_Q @Q40 +0.654% ; @Q200 +0.994% ; LR ratio->0.994 ; ln_N @Q200 +0.000%
 100bp eps_i: year-ended CPI -0.143 pp @Q4 (first-year) ; rolling year-ended trough -0.215 pp @Q6
   (RBA comparator band -0.10..-0.25 pp)
 
 == HYBRID (REGIME=2) monetary ==
-100bp eps_i: ln_Q deep trough -0.4807% @Q12 ; yhat_au trough -0.4319% @Q7
-100bp eps_i: u_gap peak +0.4552 pp @Q14
-100bp eps_i: u_meas_rep peak +0.3330 pp @Q11
-100bp eps_i: s_gap peak -0.454% @Q3
-10% eps_pcom: s_gap Q1 -0.2163 pp ; Q2 -0.4596 pp ; Q4 -0.7361 pp ; peak -1.015 pp @Q11
-10% eps_pcom: s_gap IMPACT elasticity -0.021627 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
-10% eps_pcom: yhat_au  Q1 +0.0117% ; peak +0.095% @Q4
-10% eps_pcom: ln_Q     Q1 +0.0116% ; peak +0.221% @Q44
+100bp eps_i: ln_Q deep trough -0.4785% @Q12 ; yhat_au trough -0.4311% @Q7
+100bp eps_i: u_gap peak +0.4522 pp @Q14
+100bp eps_i: u_meas_rep peak +0.3309 pp @Q11
+100bp eps_i: s_gap peak -0.455% @Q3
+10% eps_pcom: s_gap Q1 -0.2157 pp ; Q2 -0.4587 pp ; Q4 -0.7349 pp ; peak -1.010 pp @Q11
+10% eps_pcom: s_gap IMPACT elasticity -0.021571 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
+10% eps_pcom: yhat_au  Q1 +0.0117% ; peak +0.094% @Q4
+10% eps_pcom: ln_Q     Q1 +0.0116% ; peak +0.223% @Q41
 
 == full-MCE (REGIME=1) monetary ==
-100bp eps_i: ln_Q deep trough -0.5002% @Q8 ; yhat_au trough -0.4546% @Q7
-100bp eps_i: u_gap peak +0.2526 pp @Q10
-100bp eps_i: u_meas_rep peak +0.1914 pp @Q9
+100bp eps_i: ln_Q deep trough -0.4990% @Q8 ; yhat_au trough -0.4539% @Q7
+100bp eps_i: u_gap peak +0.2519 pp @Q10
+100bp eps_i: u_meas_rep peak +0.1910 pp @Q9
 100bp eps_i: s_gap peak -0.724% @Q3
-10% eps_pcom: s_gap Q1 -0.1878 pp ; Q2 -0.3894 pp ; Q4 -0.7280 pp ; peak -0.911 pp @Q10
-10% eps_pcom: s_gap IMPACT elasticity -0.018778 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
-10% eps_pcom: yhat_au  Q1 +0.0322% ; peak +0.054% @Q3
-10% eps_pcom: ln_Q     Q1 +0.0318% ; peak +0.165% @Q47
+10% eps_pcom: s_gap Q1 -0.1877 pp ; Q2 -0.3895 pp ; Q4 -0.7278 pp ; peak -0.907 pp @Q10
+10% eps_pcom: s_gap IMPACT elasticity -0.018770 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
+10% eps_pcom: yhat_au  Q1 +0.0321% ; peak +0.053% @Q3
+10% eps_pcom: ln_Q     Q1 +0.0318% ; peak +0.166% @Q47
 
-== regime ordering (2026-08-07 iad two-basis + Stage O-CAP adoption vintage) ==
-yhat_au troughs: VAR -0.4425 | MCE -0.4546 | HYBRID -0.4319
-ln_Q  troughs: VAR -0.4728 | MCE -0.5002 | HYBRID -0.4807
+== regime ordering (2026-08-07 vintage) ==
+yhat_au troughs: VAR -0.4424 | MCE -0.4539 | HYBRID -0.4311
+ln_Q  troughs: VAR -0.4724 | MCE -0.4990 | HYBRID -0.4785
 *** ORDERING CHANGED -- re-read Sec 11.1 before citing. ***

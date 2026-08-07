@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 a2d3554129..., HEAD 405cb64135, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-07T12:08:18)
+% Source: dynare/aux/model_object.json (mod_sha1 766091eebe..., HEAD b373ec52fe, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-07T14:10:17)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -222,8 +222,8 @@
 \texttt{w\_sav\_T} & Transfer-income share of GDI (SA re-pin 2026-07-10; was 0.152) & 0.154 & Cal \\
 
 \multicolumn{4}{l}{\textit{Trade and external}}\\[2pt]
-\texttt{N\_iad\_e} & Energy import-content normaliser: the energy twin of \texttt{N\_iad\_ne}, denominator of every \texttt{w\_iad\_e\_*} absorption weight & 0.02053 & Cmp \\
-\texttt{N\_iad\_ne} & Non-energy import-content normaliser: expenditure-weighted sum of the non-energy import contents, the denominator of every \texttt{w\_iad\_ne\_*} absorption weight & 0.2512 & Cmp \\
+\texttt{N\_iad\_e} & Energy import-content normaliser: the energy twin of \texttt{N\_iad\_ne}, denominator of every \texttt{w\_iad\_e\_*} absorption weight & 0.02089 & Cmp \\
+\texttt{N\_iad\_ne} & Non-energy import-content normaliser: expenditure-weighted sum of the non-energy import contents, the denominator of every \texttt{w\_iad\_ne\_*} absorption weight & 0.2323 & Cmp \\
 \texttt{alpha\_pm\_e} & Fuel-price loading & 0.05 & Est \\
 \texttt{alpha\_pm\_ne} & World-price loading & 0.0568 & Est \\
 \texttt{alpha\_px} & World-price loading & -0.0333 & Est \\
@@ -253,23 +253,24 @@
 \texttt{gamma\_m\_pe} & Energy import price elasticity & -0.19 & Est \\
 \texttt{gamma\_m\_pne} & Non-energy import price elasticity & -0.40 & Est \\
 \texttt{gamma\_x} & Export demand elasticity wrt RER gap & 0.4 & Est \\
-\texttt{mu\_iad\_e\_g} & Energy import content of government consumption (wp1044 Eq 107 basis) & 0.009 & Cal \\
-\texttt{mu\_iad\_e\_ib} & Energy import content of business investment (wp1044 Eq 107 basis) & 0.007 & Cal \\
-\texttt{mu\_iad\_g} & Non-energy import content of government consumption (wp1044 Eq 106 basis) & 0.106 & Cal \\
-\texttt{mu\_iad\_ib} & Non-energy import content of business investment (wp1044 Eq 106 basis) & 0.276 & Cal \\
-\texttt{mu\_iad\_x} & Non-energy import content of exports, scaled by the AU identity factor \texttt{chi\_iad\_x} & 0.251 & Cal-D \\
-$q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-content intensity of non-resource, non-farm exports; blend form returns $q^{iad}_{xnr}$ exactly when the two-basis split is disabled, and preserves the unit class-weighted average intensity when live. & 1.812 & Cmp \\
+\texttt{mu\_iad\_e\_g} & Energy import content of government consumption (wp1044 Eq 107 basis) & 0.008145933962 & Cal \\
+\texttt{mu\_iad\_e\_ib} & Energy import content of business investment (wp1044 Eq 107 basis) & 0.007960344203 & Cal \\
+\texttt{mu\_iad\_g} & Non-energy import content of government consumption (wp1044 Eq 106 basis) & 0.095941000000 & Cal \\
+\texttt{mu\_iad\_ib} & Non-energy import content of business investment (wp1044 Eq 106 basis) & 0.313865000000 & Cal \\
+\texttt{mu\_iad\_x} & Non-energy import content of exports, scaled by the AU identity factor \texttt{chi\_iad\_x} & 0.1213 & Cal-D \\
+$q^{iad}_{xag}$ \texttt{q\_iad\_xag} & Derived supply-basis relative import intensity of farm exports; divides the ruled I-O import content (0.1416 per dollar) by the compiled content per export dollar, so the farm leg charges exactly the ruled value when the two-basis split is live. & 1.212 & Cmp \\
+$q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-content intensity of non-resource, non-farm exports; blend form returns $q^{iad}_{xnr}$ exactly when the two-basis split is disabled, and preserves the unit class-weighted average intensity when live. & 1.41 & Cmp \\
 \texttt{rho\_pm\_e} & Energy import price AR & 0.10 & Est \\
 \texttt{rho\_pm\_ne} & Non-energy import price AR & 0.2230 & Est \\
 \texttt{rho\_px} & Export price AR & 0.0430 & Est \\
-\texttt{s\_iad\_ne\_ibm} & Share of the non-energy import-content normaliser carried by the mining-capex slot; the non-energy twin of \texttt{s\_iad\_e\_ibm} & 0.1429 & Cmp \\
-\texttt{w\_iad\_e\_ig} & Energy absorption: general-government-investment weight; the energy twin of \texttt{w\_iad\_ne\_ig} & 0.01364 & Cmp \\
-\texttt{w\_iad\_ne\_c} & Non-energy absorption: consumption weight & 0.4226 & Cal \\
-\texttt{w\_iad\_ne\_g} & Non-energy absorption: government weight & 0.08441 & Cal \\
-\texttt{w\_iad\_ne\_ib} & Non-energy absorption: business investment weight & 0.1429 & Cal \\
-\texttt{w\_iad\_ne\_ig} & Non-energy absorption: general-government-investment weight; zero at \texttt{phi\_iad\_ig} = 0 (the pre-fix model, in which government investment carried no import content) & 0.04396 & Cmp \\
-\texttt{w\_iad\_ne\_ih} & Non-energy absorption: housing investment weight & 0.05633 & Cal \\
-\texttt{w\_iad\_ne\_x} & Non-energy absorption: export weight & 0.2498 & Cal \\
+\texttt{s\_iad\_ne\_ibm} & Share of the non-energy import-content normaliser carried by the mining-capex slot; the non-energy twin of \texttt{s\_iad\_e\_ibm} & 0.1756 & Cmp \\
+\texttt{w\_iad\_e\_ig} & Energy absorption: general-government-investment weight; the energy twin of \texttt{w\_iad\_ne\_ig} & 0.01524 & Cmp \\
+\texttt{w\_iad\_ne\_c} & Non-energy absorption: consumption weight & 0.5101 & Cal \\
+\texttt{w\_iad\_ne\_g} & Non-energy absorption: government weight & 0.08259 & Cal \\
+\texttt{w\_iad\_ne\_ib} & Non-energy absorption: business investment weight & 0.1756 & Cal \\
+\texttt{w\_iad\_ne\_ig} & Non-energy absorption: general-government-investment weight; zero at \texttt{phi\_iad\_ig} = 0 (the pre-fix model, in which government investment carried no import content) & 0.05404 & Cmp \\
+\texttt{w\_iad\_ne\_ih} & Non-energy absorption: housing investment weight & 0.0471 & Cal \\
+\texttt{w\_iad\_ne\_x} & Non-energy absorption: export weight & 0.1305 & Cal \\
 \texttt{w\_m\_e} & Energy import share weight & 0.05 & Cal \\
 \texttt{w\_m\_ne} & Non-energy import share weight & 0.95 & Cal \\
 \texttt{w\_px\_va} & VA-price weight in export price equilibrium & 0.32 & Cal \\
@@ -390,8 +391,8 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{chi\_csup} & Stage H. DISABLE SWITCH: 0 zeroes the dln\_c/ln\_C push AND collapses\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor. DISABLE = 1.\,\textsuperscript{\dag} & 1.464597448420 & \textsc{[status?]} \\
-\texttt{chi\_iad\_x} & AU identity calibration on the export import-content leg. DISABLE = 1.\,\textsuperscript{\dag} & 0.744662 & \textsc{[status?]} \\
+\texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor = imp\_ih/0.161. DISABLE = 1.\,\textsuperscript{\dag} & 1.132838509317 & \textsc{[status?]} \\
+\texttt{chi\_iad\_x} & AU export import-content factor = imp\_x/0.337. DISABLE = 1.\,\textsuperscript{\dag} & 0.359863501484 & \textsc{[status?]} \\
 \texttt{chi\_iad\_xag} & DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_inc\_norm} & STAGE R switch: normalise the c\_hat income base to DOMESTIC-INCOME units\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivag} & Stage M switch: farm inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -458,11 +459,11 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{m\_xoth} & Market VA content of OTHER exports, i.e. total exports net of the resource and agricultural legs; the residual that makes the export content decomposition add up & 0.6456 & Cmp \\
 \texttt{m\_xres} & LIVE 2026-08-04 (io\_bridge 0.163933 x s\_m). Disable = set to m\_x. See above.\,\textsuperscript{\dag} & 0.176129566508 & \textsc{[status?]} \\
 \texttt{mn\_xres\_c} & mining VA content per \$ of resource exports (I-O, raw basis)\,\textsuperscript{\dag} & 0.735062 & \textsc{[status?]} \\
-\texttt{mu\_iad\_c} & import content of consumption (wp1044 Eq 106)\,\textsuperscript{\dag} & 0.193 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_c} & ENERGY import content of consumption (wp1044 Eq 107)\,\textsuperscript{\dag} & 0.027 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_ih} & SAME factor as the non-energy twin -- see chi\_iad\_ih\,\textsuperscript{\dag} & 0.001465 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_x} & SAME factor as the non-energy twin -- see chi\_iad\_x\,\textsuperscript{\dag} & 0.01043 & \textsc{[status?]} \\
-\texttt{mu\_iad\_ih} & import content of dwelling investment, x the AU factor chi\_iad\_ih\,\textsuperscript{\dag} & 0.2358 & \textsc{[status?]} \\
+\texttt{mu\_iad\_c} & = io\_bridge imp\_c (was wp1044 0.193, never AU-re-derived)\,\textsuperscript{\dag} & 0.215480000000 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_c} & = 0.027 x (imp\_c/0.193)\,\textsuperscript{\dag} & 0.030144870466 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_ih} & SAME factor as the non-energy twin -- see chi\_iad\_ih\,\textsuperscript{\dag} & 0.001133 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_x} & SAME factor as the non-energy twin -- see chi\_iad\_x\,\textsuperscript{\dag} & 0.005038 & \textsc{[status?]} \\
+\texttt{mu\_iad\_ih} & import content of dwelling investment, x the AU factor chi\_iad\_ih\,\textsuperscript{\dag} & 0.1824 & \textsc{[status?]} \\
 \texttt{n\_c} & private health/edu consumption (chuc) VA content & 0.101176288196 & \textsc{[status?]} \\
 \texttt{n\_cnr} & non-market VA per \$ of NON-RENT consumption (io\_bridge 0.104142 x s\_n)\,\textsuperscript{\dag} & 0.128768088340 & \textsc{[status?]} \\
 \texttt{n\_crent} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.00194 & \textsc{[status?]} \\
@@ -490,8 +491,8 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{o\_svc\_ib} & \textsc{[undescribed]} & 0.3247 & \textsc{[status?]} \\
 \texttt{o\_svc\_x} & A1 INTERMEDIATE-COST PASS-THROUGH (candidate channel, DEFAULT OFF theta\_cost=0 -> bit-identical). & 0.2983 & \textsc{[status?]} \\
 \texttt{okun\_coeff} & belief-Okun slope, CONTEMPORANEOUS combination (ESAT-BVAR 2026-07-03) & -0.1143 & \textsc{[status?]} \\
-\texttt{om\_iad\_e\_ibm} & STAGE J energy twin: exactly 0 at chi\_mcapex=0 (the slot was structurally absent)\,\textsuperscript{\dag} & 0.007 & \textsc{[status?]} \\
-\texttt{om\_iad\_ibm} & import content of the mining-capex slot (switched by chi\_mcapex)\,\textsuperscript{\dag} & 0.276 & \textsc{[status?]} \\
+\texttt{om\_iad\_e\_ibm} & STAGE J energy twin: exactly 0 at chi\_mcapex=0 (the slot was structurally absent)\,\textsuperscript{\dag} & 0.00796 & \textsc{[status?]} \\
+\texttt{om\_iad\_ibm} & import content of the mining-capex slot (switched by chi\_mcapex)\,\textsuperscript{\dag} & 0.3139 & \textsc{[status?]} \\
 \texttt{omega\_bbb} & CASH-rate share of BBB-bond anchor (long-duration bonds) & 0.10 & \textsc{[status?]} \\
 \texttt{omega\_c} & \textsc{[undescribed]} & 0.369 & \textsc{[status?]} \\
 \texttt{omega\_coe} & CASH-rate share of cost-of-equity anchor (equity duration-long) & 0.15 & \textsc{[status?]} \\
@@ -518,11 +519,10 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{psi\_qm} & mining utilisation response to commodity PRICE = 0 (supply/capacity-constrained; & 0.0 & \textsc{[status?]} \\
 \texttt{psi\_qm\_wd} & QUANTITY world-demand rationing leg yhat\_us(-1) -> q\_m\_gap (STRUCTURAL) & 0.1987 & \textsc{[status?]} \\
 \texttt{psi\_qm\_wd\_belief} & NIW-SUR posterior (prior/structural 0.1987, post sd 0.010; system pulls the US-gap loading down) & 0.0467 & \textsc{[status?]} \\
-\texttt{q\_iad\_cnr} & = leak\_cnr/leak\_c; import intensity of a NON-RENT consumption dollar, relative to average\,\textsuperscript{\dag} & 1.217874786879 & \textsc{[status?]} \\
-\texttt{q\_iad\_crent} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.2164 & \textsc{[status?]} \\
-\texttt{q\_iad\_xag} & DERIVED supply-basis relative intensity --- do not type.\,\textsuperscript{\dag} & 0.5417 & \textsc{[status?]} \\
-\texttt{q\_iad\_xnr} & LIVE 2026-08-04. Derived at chi\_iad\_x -- NOT leak\_xnr/leak\_x (1.5593); see there. Disable = 1.\,\textsuperscript{\dag} & 1.705474 & \textsc{[status?]} \\
-\texttt{q\_iad\_xres} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.3377 & \textsc{[status?]} \\
+\texttt{q\_iad\_cnr} & = imp\_cnr/imp\_c (Package A 2026-08-07; was leak-basis leak\_cnr/leak\_c\,\textsuperscript{\dag} & 1.251034898831 & \textsc{[status?]} \\
+\texttt{q\_iad\_crent} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.09713 & \textsc{[status?]} \\
+\texttt{q\_iad\_xnr} & PACKAGE A v3 2026-08-07 (was v2 1.582860; v1 1.705474). Solved so the\,\textsuperscript{\dag} & 1.393101338754 & \textsc{[status?]} \\
+\texttt{q\_iad\_xres} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.631 & \textsc{[status?]} \\
 \texttt{rho\_LB\_firms} & A-rated corporate spread persistence & 0.7997 & \textsc{[status?]} \\
 \texttt{rho\_abs} & demand-potential cointegration: dln\_Q\_nm\_dem -= theta\_dem*yhat\_nm\_resid(-1) error-corrects demand to potential & 0.90 & \textsc{[status?]} \\
 \texttt{rho\_ag} & farm-VA gap AR(1) persistence (rainfall distributed-lag effect) & 0.6766 & \textsc{[status?]} \\
@@ -553,7 +553,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{s\_div\_cst} & construction nominal VA share of market-ex-ag VA & 0.129752 & \textsc{[status?]} \\
 \texttt{s\_div\_gds} & goods-ex-construction (mfg + utilities) nominal VA share & 0.138829 & \textsc{[status?]} \\
 \texttt{s\_div\_svc} & market services = exact residual & 0.7314 & \textsc{[status?]} \\
-\texttt{s\_iad\_e\_ibm} & STAGE J energy twin of s\_iad\_ne\_ibm; exactly 0 at chi\_mcapex=0\,\textsuperscript{\dag} & 0.04432 & \textsc{[status?]} \\
+\texttt{s\_iad\_e\_ibm} & STAGE J energy twin of s\_iad\_ne\_ibm; exactly 0 at chi\_mcapex=0\,\textsuperscript{\dag} & 0.04954 & \textsc{[status?]} \\
 \texttt{s\_inc\_dom} & DERIVED steady-state domestic private\,\textsuperscript{\dag} & 0.8012 & \textsc{[status?]} \\
 \texttt{s\_rent\_m} & resource-rent share of mining GOS accruing to the FIXED factor & 0.50 & \textsc{[status?]} \\
 \texttt{share\_n\_ag} & AGRICULTURE (forestry \& fishing) share of TOTAL employment (labour-intensive; > VA share) & 0.026 & \textsc{[status?]} \\
@@ -575,11 +575,11 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{w\_LB\_firms} & \textsc{[undescribed]} & 0.3 & \textsc{[status?]} \\
 \texttt{w\_cpi\_rent} & CPI rent basket weight & 0.065 & \textsc{[status?]} \\
 \texttt{w\_g} & TOTAL government demand weight (= w\_gc + w\_gi) & 0.24 & \textsc{[status?]} \\
-\texttt{w\_iad\_e\_c} & \textsc{[undescribed]} & 0.7232 & \textsc{[status?]} \\
-\texttt{w\_iad\_e\_g} & \textsc{[undescribed]} & 0.08766 & \textsc{[status?]} \\
-\texttt{w\_iad\_e\_ib} & \textsc{[undescribed]} & 0.04432 & \textsc{[status?]} \\
-\texttt{w\_iad\_e\_ih} & \textsc{[undescribed]} & 0.004279 & \textsc{[status?]} \\
-\texttt{w\_iad\_e\_x} & Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated. & 0.1269 & \textsc{[status?]} \\
+\texttt{w\_iad\_e\_c} & \textsc{[undescribed]} & 0.7937 & \textsc{[status?]} \\
+\texttt{w\_iad\_e\_g} & \textsc{[undescribed]} & 0.07799 & \textsc{[status?]} \\
+\texttt{w\_iad\_e\_ib} & \textsc{[undescribed]} & 0.04954 & \textsc{[status?]} \\
+\texttt{w\_iad\_e\_ih} & \textsc{[undescribed]} & 0.003254 & \textsc{[status?]} \\
+\texttt{w\_iad\_e\_x} & Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated. & 0.06029 & \textsc{[status?]} \\
 \texttt{w\_ib\_nm} & non-mining share of business investment (=1-w\_ib\_m) & 0.79 & \textsc{[status?]} \\
 \texttt{w\_okun\_m} & \textsc{[undescribed]} & 0.006637 & \textsc{[status?]} \\
 \texttt{w\_okun\_nm} & non-mining weight in the belief-Okun output combination\,\textsuperscript{\dag} & 0.885216 & Est \\

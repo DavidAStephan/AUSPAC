@@ -1521,7 +1521,10 @@ m_cnr   = 0.583593099397;   // market VA per $ of NON-RENT consumption (io_bridg
 m_crent = (m_c - (1 - s_crent) * m_cnr) / s_crent;   // DERIVED residual -- do not type
 n_cnr   = 0.128768088340;   // non-market VA per $ of NON-RENT consumption (io_bridge 0.104142 x s_n)
 n_crent = (n_c - (1 - s_crent) * n_cnr) / s_crent;   // DERIVED residual -- do not type
-q_iad_cnr   = 1.217874786879;   // = leak_cnr/leak_c; import intensity of a NON-RENT consumption dollar, relative to average
+q_iad_cnr   = 1.251034898831;   // = imp_cnr/imp_c (Package A 2026-08-07; was leak-basis leak_cnr/leak_c
+                                //   1.217874786879 — leak includes net product taxes, which are never
+                                //   charged to imports; §1.-13). Import intensity of a NON-RENT
+                                //   consumption dollar, relative to average.
 q_iad_crent = (1 - (1 - s_crent) * q_iad_cnr) / s_crent;   // DERIVED residual -- do not type
 
 chi_csup = 1.0;   // Stage H. DISABLE SWITCH: 0 zeroes the dln_c/ln_C push AND collapses
@@ -1532,7 +1535,11 @@ chi_xsup = 1.0;   // Stage G supply push. DISABLE SWITCH: 0 reproduces the pre-S
                   // dln_x_res_cap, the previous correction driver, exactly). VERIFIED 2026-08-04:
                   // with chi_xsup=0 and q_iad_xnr=1, check_bk_var's report is byte-identical.
 
-q_iad_xnr  = 1.705474;   // LIVE 2026-08-04. Derived at chi_iad_x -- NOT leak_xnr/leak_x (1.5593); see there. Disable = 1.
+q_iad_xnr  = 1.393101338754;   // PACKAGE A v3 2026-08-07 (was v2 1.582860; v1 1.705474). Solved so the
+                         // res and oth sub-legs share the within-x residual factor after the farm
+                         // leg's exact imp_xag charge is netted (derive_iad_import_basis.py — the
+                         // res charge is 0.9616 x imp_xres and oth is 0.9616 x imp_xoth, the strain
+                         // left by the energy twin's allocation). Disable = 1.
 q_iad_xres = (1 - (1 - w_x_res) * q_iad_xnr) / w_x_res;   // DERIVED residual -- do not type
 
 w_x_ag_val = 0.040509;         // I-O GROSS-VALUE share of agriculture in exports. NOT w_x_ag (0.10) -- see FINDING 1.
@@ -1580,15 +1587,50 @@ beta_pm_com = 0.2207;   // import-price commodity passthrough (from pi_m equatio
 // Energy / non-energy import split. AU energy imports ~5% of total.
 w_m_ne     = 0.95;      // non-energy share of total imports
 w_m_e      = 0.05;      // energy share of total imports
-mu_iad_c  = 0.193;                                                                                  // import content of consumption (wp1044 Eq 106)
-mu_iad_ib = 0.276;
-chi_iad_ih = 1.464597448420;   // AU dwelling-investment import-content factor. DISABLE = 1.
+// ---- PACKAGE A (2026-08-07, principal's ruling — register §1.-18): EVERY leg's mu on its AU
+// I-O IMPORT-content basis, one philosophy across legs. Supersedes the wp1044 French literals
+// (c/ib/g were never AU-re-derived) AND the v2 x-leg NEED basis (imp + doorless supply content,
+// §1.-17) — the ruling keeps the aggregate import elasticity at 1 (structural: each twin's
+// weights self-normalise to unit uniform-growth response via N_iad_*, so the import PENETRATION
+// RATIO is constant in the long run unless relative prices move) and re-allocates the per-leg
+// covers to the like-for-like I-O import contents. Basis mapping (the §1.-17 v1 trap): the model
+// ib leg is io_bridge's ibx column (business GFCF ex-residential ex-general-government) — the
+// csv's imp_ib row is the all-GFCF average and is the WRONG object. Doorless supply-VA content
+// (mining/ag/dwellings content of demand) is now NEVER charged to imports: it is a disclosed
+// wedge until it gets Stage-M/O-class doors (a separate ruling). Net product taxes were already
+// never charged (§1.-13). Derivation + predicted per-leg covers (0.94–1.02, dispersion = the
+// energy twin's data-free French allocation + the ig proxy below):
+// research/wedge_residual_legs_2026-08-07/derive_iad_import_basis.py
+mu_iad_c  = 0.215480000000;                                                                         // = io_bridge imp_c (was wp1044 0.193, never AU-re-derived)
+mu_iad_ib = 0.313865000000;                                                                         // = io_bridge imp_ibx — the ibx basis, NOT imp_ib (was wp1044 0.276)
+chi_iad_ih = 1.132838509317;   // AU dwelling-investment import-content factor = imp_ih/0.161. DISABLE = 1.
+                               // (was 1.464597448420, a pre-Package-A vintage on a superseded target)
 mu_iad_ih = 0.161 * chi_iad_ih;                                                                     // import content of dwelling investment, x the AU factor chi_iad_ih
-mu_iad_g  = 0.106;
-chi_iad_x = 0.744662;   // AU identity calibration on the export import-content leg. DISABLE = 1.
+mu_iad_g  = 0.095941000000;                                                                         // = io_bridge imp_g (was wp1044 0.106)
+chi_iad_x = 0.359863501484;   // AU export import-content factor = imp_x/0.337. DISABLE = 1.
+                        // PACKAGE A v3 (2026-08-07, was v2 0.530945 need-basis; v1 0.744662 sat on
+                        // PRE-basis-rewrite rows): the x leg moves from the v2 NEED basis (imp +
+                        // doorless mn/dw/ag content, weighted 0.172006) to the pure IMPORT basis
+                        // imp_x = 0.121274 — the oth-leg's 9.4c/$ of doorless supply content is no
+                        // longer charged to imports; it is a disclosed wedge pending a doors ruling.
+                        // Farm stays EXACT at imp_xag (the §1.-16 ruled target) via the derived
+                        // q_iad_xag below; res/oth share the small within-x residual factor (~0.96,
+                        // the energy-twin allocation strain — see q_iad_xnr).
 mu_iad_x  = 0.337 * chi_iad_x;
 phi_iad_ig = 1.0;   // 1 = government investment carries import content; 0 = the pre-fix model.
+                    // ⚠ PROXY DISCLOSED (Package A): the slot charges mu_iad_ib (imp_ibx 0.313865)
+                    // where the leg's own I-O content is imp_gi = 0.263295 (+19% on a w_gi = 0.04
+                    // leg, ~0.002pp GDP-weighted). A dedicated mu_iad_ig is a one-param follow-up;
+                    // bundle it with the next dims-moving change rather than churn dims for 0.002.
 om_iad_ibm   = (1 - chi_mcapex)*omega_m_imp + chi_mcapex*mu_iad_ib;                                 // import content of the mining-capex slot (switched by chi_mcapex)
+// N_iad_* are THE unit-elasticity pin (principal's ruling 2026-08-07): dividing the weights by
+// N forces each twin's uniform-growth response to exactly 1, so a uniform demand expansion moves
+// imports one-for-one and the long-run import penetration ratio is CONSTANT unless relative
+// prices move (gamma_m_*). Any mu re-derivation preserves this structurally; what mu's choose is
+// only the ALLOCATION of the fixed uniform-move import budget (w_m) across legs. Package A puts
+// that allocation on the AU I-O import contents; the blended per-leg covers land at 0.94–1.02 of
+// their I-O targets (measured: static_leg_cover.py after compile), the residual dispersion being
+// the energy twin's French allocation and the ig proxy above.
 N_iad_ne  = mu_iad_c*w_c + mu_iad_ib*w_ib*(1-w_ib_m) + om_iad_ibm*w_ib*w_ib_m
           + mu_iad_ih*w_ih + mu_iad_g*w_gc + mu_iad_x*w_x + phi_iad_ig*mu_iad_ib*w_gi;
 w_iad_ne_c   = mu_iad_c *w_c /N_iad_ne;
@@ -1598,10 +1640,15 @@ w_iad_ne_g   = mu_iad_g *w_gc/N_iad_ne;
 w_iad_ne_x   = mu_iad_x *w_x /N_iad_ne;
 w_iad_ne_ig  = phi_iad_ig*mu_iad_ib*w_gi/N_iad_ne;
 s_iad_ne_ibm = om_iad_ibm*w_ib/N_iad_ne;
-mu_iad_e_c  = 0.027;                                                                                // ENERGY import content of consumption (wp1044 Eq 107)
-mu_iad_e_ib = 0.007;
+// PACKAGE A energy twins: each wp1044 energy content x the SAME AU/FR factor as its non-energy
+// twin — the chi_iad_ih/chi_iad_x precedent extended to every leg. No AU energy-by-leg source
+// exists (estimate_trade_imports.m:7-9: the repo has a fuel PRICE index only), so the AU factor
+// on total imports is the disclosed allocation assumption. The twin is scale-invariant (its
+// weights divide by N_iad_e), so only the ALLOCATION across legs moves.
+mu_iad_e_c  = 0.030144870466;                                                                       // = 0.027 x (imp_c/0.193)
+mu_iad_e_ib = 0.007960344203;                                                                       // = 0.007 x (imp_ibx/0.276)
 mu_iad_e_ih = 0.001 * chi_iad_ih;   // SAME factor as the non-energy twin -- see chi_iad_ih
-mu_iad_e_g  = 0.009;
+mu_iad_e_g  = 0.008145933962;                                                                       // = 0.009 x (imp_g/0.106)
 mu_iad_e_x  = 0.014 * chi_iad_x;   // SAME factor as the non-energy twin -- see chi_iad_x
 // GOVERNMENT-INVESTMENT LEG: the energy twin of the addition documented at the non-energy
 // normaliser above. Both twins move in the same edit, as the :1953 audit requires.
@@ -1615,31 +1662,6 @@ w_iad_e_g   = mu_iad_e_g *w_gc/N_iad_e;
 w_iad_e_x   = mu_iad_e_x *w_x /N_iad_e;
 w_iad_e_ig  = phi_iad_ig*mu_iad_e_ib*w_gi/N_iad_e;
 s_iad_e_ibm = om_iad_e_ibm*w_ib/N_iad_e;   // STAGE J energy twin of s_iad_ne_ibm; exactly 0 at chi_mcapex=0
-// ---- TWO-BASIS iad EXPORT SPLIT (2026-08-07; ADOPTED same day, principal's ruling — register §1.-16) ----
-// §1.-7 RULING OWED (1) / §1.-13: farm exports were charged imports at the generic non-resource
-// intensity q_iad_xnr (absolute ≈ 0.446/$) although the I-O like-for-like import content of the
-// xag column is imp_xag = 0.1416/$ (§1.-13: imports only, NOT leak_xag 0.164 which includes net
-// product taxes). The two-basis structure mirrors the m_xoth/m_xag three-way idiom at Stage I:
-// SUPPLY-routed farm exports (dln_x_ag_use — Stages I/N route the ag VA explicitly) are re-based
-// to the supply-basis content q_iad_xag; generic dln_x movements (no VA routing — the "1 − routed
-// VA" demand basis) stay at the renormalised q_iad_xoth. Both iad twins carry the same term with
-// their own w_iad_*_x weights (the §1.-6 both-twins-in-one-commit condition is met inside this
-// single edit). Assigned HERE because q_iad_xag reads mu_iad_x AND mu_iad_e_x (order — an
-// unassigned Dynare parameter is NaN, not 0).
-chi_iad_xag = 1.0;      // DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically
-                        //   (q_iad_xoth == q_iad_xnr exactly by the blend below; the ag term is exactly 0).
-imp_xag_io  = 0.141590; // I-O import content per $ of farm exports (build_io_bridge imp_xag, 2026-08-06
-                        //   three-frame split; the §1.-13 target — NOT leak_xag 0.164257).
-q_iad_xag   = imp_xag_io / (mu_iad_x + mu_iad_e_x);   // DERIVED supply-basis relative intensity — do not type.
-                        //   (mu_iad_x + mu_iad_e_x) is the absolute import content the x-leg charges per unit of
-                        //   relative intensity across BOTH twins, so mu_total*q_iad_xag = imp_xag exactly.
-q_iad_xoth  = (1 - chi_iad_xag)*q_iad_xnr
-            + chi_iad_xag*((1 - w_x_res*q_iad_xres - w_x_ag_val*q_iad_xag)/(1 - w_x_res - w_x_ag_val));
-                        // DERIVED three-way residual — do not type. Blend form so chi=0 returns q_iad_xnr EXACTLY
-                        //   (no float round-trip); at chi=1 the class-weighted average intensity stays 1:
-                        //   w_x_res*q_iad_xres + w_x_ag_val*q_iad_xag + (1−w_x_res−w_x_ag_val)*q_iad_xoth == 1,
-                        //   so the LEVEL calibration (mu_iad_x, chi_iad_x) is preserved. A full re-derivation of the
-                        //   level on routed-VA-aware needs (derive_iad_export_calibration.m) is post-adoption work.
 // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
 beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
 gamma_m_ne = -0.40;     // relative-price elasticity. CALIBRATED-DISCLOSED as a STABILITY-MOTIVATED
@@ -1665,6 +1687,37 @@ b0_m_e     = 0.11;   // EC speed. wp1044 Tab 3.8.7 beta2 = -0.11 on (actual - ta
 // carries the term as +beta1*Delta m(t-1) with beta1 negative, exactly the form used here, so no
 // convention difference can absorb it (unlike b0_m_e above, where one does).
 b1_m_e     = -0.38;
+// ---- TWO-BASIS iad EXPORT SPLIT (2026-08-07; ADOPTED same day, principal's ruling — register §1.-16) ----
+// §1.-7 RULING OWED (1) / §1.-13: farm exports were charged imports at the generic non-resource
+// intensity q_iad_xnr although the I-O like-for-like import content of the xag column is
+// imp_xag = 0.1416/$ (§1.-13: imports only, NOT leak_xag 0.164 which includes net product
+// taxes). The two-basis structure mirrors the m_xoth/m_xag three-way idiom at Stage I:
+// SUPPLY-routed farm exports (dln_x_ag_use — Stages I/N route the ag VA explicitly) are re-based
+// to the supply-basis content q_iad_xag; generic dln_x movements ride q_iad_xoth. Under
+// PACKAGE A (register §1.-18) BOTH bases are now IMPORT contents — the old "1 − routed VA"
+// demand basis on the generic leg is retired with the rest of the need-basis calibration.
+// Both iad twins carry the same term with their own w_iad_*_x weights (the §1.-6
+// both-twins-in-one-commit condition is met inside this single edit). Assigned HERE because
+// q_iad_xag reads mu_iad_x AND mu_iad_e_x (order — an unassigned Dynare parameter is NaN,
+// not 0). MOVED below beta_m_ne/beta_m_e 2026-08-07 v2: the precision-fixed q_iad_xag divisor
+// reads them (same NaN trap, caught before compile).
+chi_iad_xag = 1.0;      // DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically
+                        //   (q_iad_xoth == q_iad_xnr exactly by the blend below; the ag term is exactly 0).
+imp_xag_io  = 0.141590; // I-O import content per $ of farm exports (build_io_bridge imp_xag, 2026-08-06
+                        //   three-frame split; the §1.-13 target — NOT leak_xag 0.164257).
+q_iad_xag   = imp_xag_io / (w_m*(w_m_ne*beta_m_ne*w_iad_ne_x + w_m_e*beta_m_e*w_iad_e_x)/w_x);
+                        // DERIVED supply-basis relative intensity — do not type. PRECISION FIX 2026-08-07 v2:
+                        //   the divisor is the COMPILED import content per export dollar (through the N_iad
+                        //   self-normalisation and the beta_m_* elasticities), not the raw mu sum — the first
+                        //   form under-charged the farm leg 14.2% (0.1214/$ vs the ruled 0.1416/$; measured in
+                        //   iad_export_calibration_v2.txt). With this divisor the farm charge is 0.141590 exactly.
+q_iad_xoth  = (1 - chi_iad_xag)*q_iad_xnr
+            + chi_iad_xag*((1 - w_x_res*q_iad_xres - w_x_ag_val*q_iad_xag)/(1 - w_x_res - w_x_ag_val));
+                        // DERIVED three-way residual — do not type. Blend form so chi=0 returns q_iad_xnr EXACTLY
+                        //   (no float round-trip); at chi=1 the class-weighted average intensity stays 1:
+                        //   w_x_res*q_iad_xres + w_x_ag_val*q_iad_xag + (1−w_x_res−w_x_ag_val)*q_iad_xoth == 1,
+                        //   so the LEVEL calibration (mu_iad_x, chi_iad_x) is preserved. The level re-derivation
+                        //   flagged here as post-adoption work LANDED as Package A (§1.-18, imp basis throughout).
 // Non-energy import deflator (from aggregate pi_m, 95% share)
 rho_pm_ne  =  0.2230;
 alpha_pm_ne =  0.0568;  // VA-price loading (insig)
