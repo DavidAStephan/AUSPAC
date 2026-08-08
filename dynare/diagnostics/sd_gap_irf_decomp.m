@@ -95,7 +95,8 @@ m_c=P('m_c'); m_ib=P('m_ib'); n_ib=P('n_ib'); m_ih=P('m_ih'); n_ih=P('n_ih');
 m_gi=P('m_gi'); n_gi=P('n_gi');
 m_g=P('m_g'); w_nm_g=P('w_nm_g'); m_x=P('m_x'); n_x=P('n_x'); n_c=P('n_c');
 w_ib_m=P('w_ib_m'); phi_mcapex_dom=P('phi_mcapex_dom'); phi_mcapex_nmk=P('phi_mcapex_nmk'); kappa_mqc=P('kappa_mqc');
-theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk'); phi_cap_rec=P('phi_cap_rec'); phi_sup_rec=P('phi_sup_rec');
+theta_dem=P('theta_dem'); theta_dem_nmk=P('theta_dem_nmk'); phi_sup_rec=P('phi_sup_rec');
+phi_cap_rec=0; if any(strcmp(M_.param_names,'phi_cap_rec')), phi_cap_rec=P('phi_cap_rec'); end   % cap_rec_E DELETED 2026-08-08 (theta-zero closure: the mirror had frozen at 0)
 m_xres=P('m_xres'); m_xnr=P('m_xnr'); n_xres=P('n_xres'); n_xnr=P('n_xnr'); w_x_res=P('w_x_res');
 m_xoth=P('m_xoth'); n_xoth=P('n_xoth'); m_xag=P('m_xag'); n_xag=P('n_xag'); w_x_ag_val=P('w_x_ag_val');
 s_crent=P('s_crent'); m_cnr=P('m_cnr'); m_crent=P('m_crent'); n_cnr=P('n_cnr'); n_crent=P('n_crent');
@@ -242,7 +243,7 @@ for si = 1:numel(SHOCKS)
     ivm  = gv('iv_m');    % STAGE O: mining inventory, EXPENDITURE SIDE ONLY (absent from ln_Q)
     lnQE  = gv('ln_Q_E'); lnQdiv = gv('ln_Q_div'); lnQ = gv('ln_Q'); lnQN = gv('ln_QN');
     Esum_free = Ec+Eib+Eih+Egc+Egi+Ex+Em+ivg+ivag+ivm;      % == ln_Q_div (F2: iv enters as a level)
-    caprec    = gv('cap_rec_E');                            % STAGE A: the named reconciliation line
+    if any(strcmp(M_.endo_names,'cap_rec_E')), caprec = gv('cap_rec_E'); else, caprec = zeros(size(gv('ln_Q'))); end   % STAGE A line; cap_rec_E DELETED 2026-08-08 (was identically 0 at theta=0)
     suprec    = gv('sup_rec_E');                            % STAGE E: the IS-residual counterpart.
     % ⚠ 2026-08-05: sup_rec_E was previously folded silently into the 'theta_E EC' row, which
     % mislabelled Stage E's contribution as error correction under eps_q / eps_nmk -- the two shocks

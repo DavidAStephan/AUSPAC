@@ -534,15 +534,6 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{cap\_rec\_E}: Expenditure-side reconciliation accumulator (Stage A); drains the same $\theta$-weighted demand-gap flow the production-side ECs drain, so $\ln Q_E$ tracks $\ln Q$.%
-}
-\begin{multline}\tag{B.NA.42}\label{eq:B:cap_rec_E}
-  cap^{rec,E}_{t} = cap^{rec,E}_{t-1} - \varphi_{cap,rec}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \theta_{dem,nmk}\,\hat{y}^{nmk,dem}_{t-1}\bigr)
-\end{multline}
-
-% ----------------------------------------------------------
-\medskip
-\noindent\textit{%
   \texttt{sup\_rec\_E}: Expenditure-side supply-residual reconciliation (Stage E); books the one-quarter free IS residual injections into $\ln Q_E$. Deliberately NOT in $\ln Q^{div}$ (register ruling).%
 }
 \begin{equation}\tag{B.NA.43}\label{eq:B:sup_rec_E}
@@ -552,10 +543,10 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{tilt\_svc}: Division-satellite composition tilt (services); demand-composition flow re-weighted by the division's output shares $o_{svc,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+  \texttt{tilt\_svc}: Division-satellite composition tilt (services); demand-composition flow re-weighted by the division's output shares $o_{svc,\cdot}$, net of the division's share of the aggregate demand accumulator, with the report-only $\theta_{tilt}$ decay (decoupled from the deleted drains, 2026-08-08). Reporting satellite.%
 }
 \begin{multline}\tag{B.NA.44}\label{eq:B:tilt_svc}
-  tilt^{svc}_{t} = (1-\theta_{dem})\,tilt^{svc}_{t-1} + w_{c}\,o_{svc,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{svc,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  tilt^{svc}_{t} = (1-\theta_{tilt})\,tilt^{svc}_{t-1} + w_{c}\,o_{svc,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{svc,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
   + \varphi_{mcapex}\,\frac{o_{svc,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{svc,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{svc,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
   + w_{gi}\,o_{svc,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{svc,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,svc}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
 \end{multline}
@@ -563,10 +554,10 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{tilt\_gds}: Division-satellite composition tilt (goods distribution); demand-composition flow re-weighted by the division's output shares $o_{gds,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+  \texttt{tilt\_gds}: Division-satellite composition tilt (goods distribution); demand-composition flow re-weighted by the division's output shares $o_{gds,\cdot}$, net of the division's share of the aggregate demand accumulator, with the report-only $\theta_{tilt}$ decay (decoupled from the deleted drains, 2026-08-08). Reporting satellite.%
 }
 \begin{multline}\tag{B.NA.45}\label{eq:B:tilt_gds}
-  tilt^{gds}_{t} = (1-\theta_{dem})\,tilt^{gds}_{t-1} + w_{c}\,o_{gds,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{gds,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  tilt^{gds}_{t} = (1-\theta_{tilt})\,tilt^{gds}_{t-1} + w_{c}\,o_{gds,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{gds,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
   + \varphi_{mcapex}\,\frac{o_{gds,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{gds,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{gds,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
   + w_{gi}\,o_{gds,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{gds,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,gds}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
 \end{multline}
@@ -574,10 +565,10 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{tilt\_cst}: Division-satellite composition tilt (construction); demand-composition flow re-weighted by the division's output shares $o_{cst,\cdot}$, net of the division's share of the aggregate demand accumulator, with the $\theta_{dem}$ decay. Reporting satellite.%
+  \texttt{tilt\_cst}: Division-satellite composition tilt (construction); demand-composition flow re-weighted by the division's output shares $o_{cst,\cdot}$, net of the division's share of the aggregate demand accumulator, with the report-only $\theta_{tilt}$ decay (decoupled from the deleted drains, 2026-08-08). Reporting satellite.%
 }
 \begin{multline}\tag{B.NA.46}\label{eq:B:tilt_cst}
-  tilt^{cst}_{t} = (1-\theta_{dem})\,tilt^{cst}_{t-1} + w_{c}\,o_{cst,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{cst,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
+  tilt^{cst}_{t} = (1-\theta_{tilt})\,tilt^{cst}_{t-1} + w_{c}\,o_{cst,c}\bigl(\Delta\ln c_{t}-g_{c}\bigr) + w_{ib}\,o_{cst,ib}\bigl(\Delta\ln ib_{t}-g_{ib}-w_{ib,m}\Delta\ln ib_{m,t}\bigr)\\
   + \varphi_{mcapex}\,\frac{o_{cst,ib}}{m_{ib}}\,w_{ib}\,w_{ib,m}\,\Delta\ln ib_{m,t} + w_{ih}\,o_{cst,ib}\bigl(\Delta\ln ih_{t}-g_{ih}\bigr) + w_{gc}\,o_{cst,g}\bigl(\Delta\ln g_{t}-g_{g}\bigr)\\
   + w_{gi}\,o_{cst,ib}\bigl(\Delta\ln ig_{t}-g_{g}\bigr) + w_{x}\,o_{cst,x}\bigl(\Delta\ln x_{t}-g_{x}\bigr) - s_{div,cst}\bigl(\theta_{dem}\,\hat{y}^{nm,dem}_{t-1} + \Delta\ln Q^{nm,dem}_{t} - w_{QN,nm}\,g_{qnm}\bigr)
 \end{multline}

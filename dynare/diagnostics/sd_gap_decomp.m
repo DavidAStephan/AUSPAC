@@ -175,7 +175,7 @@ CONTROL_PIN_PHI1 = 0.3350;                      % re-pinned 2026-08-05: eta_xm r
                                                 % Was 0.2930 at Stages H+I. BOOKKEEPING ONLY -- this pin
                                                 % exists so the M1 control assert keeps working; it is
                                                 % NOT a target and std(sd_gap) is not a success metric.
-phi_cap_rec_ctl = P('phi_cap_rec');
+phi_cap_rec_ctl = 0; if any(strcmp(M_.param_names,'phi_cap_rec')), phi_cap_rec_ctl = P('phi_cap_rec'); end   % cap_rec_E DELETED 2026-08-08
 if phi_cap_rec_ctl == 0, control_pin = CONTROL_PIN_PHI0; else, control_pin = CONTROL_PIN_PHI1; end
 if isnan(control_pin)
     L{end+1} = sprintf(['*** CONTROL PIN PENDING for phi_cap_rec=%.6g: measured std(sd_gap)=%.4f. ' ...
@@ -205,7 +205,7 @@ theta_E = P('theta_E');
 % STAGE E (2026-08-04): ln_Q_E also accumulates sup_rec_E, so the recursion gains a second term:
 %   sd_gap = (1-theta_E)*sd_gap(-1) + dD + d(cap_rec_E) + d(sup_rec_E)
 % Identically 0 at phi_sup_rec=0, so the pre-Stage-E form is reproduced exactly.
-d_cap_full = diffz(gv('cap_rec_E'), H);
+if any(strcmp(M_.endo_names,'cap_rec_E')), d_cap_full = diffz(gv('cap_rec_E'), H); else, d_cap_full = zeros(1,H); end   % cap_rec_E DELETED 2026-08-08
 d_sup_full = diffz(gv('sup_rec_E'), H);
 recon_sd = zeros(1,H);
 recon_sd(2:H) = (1-theta_E)*sd_full(1:H-1) + dD_full(2:H) + d_cap_full(2:H) + d_sup_full(2:H);
@@ -382,7 +382,7 @@ qnmabs = gv('qn_m_abs'); dqnmabs = diffz(qnmabs,H);
 % (1-phi_cap_rec) -- at the shipped phi_cap_rec=1 the group cancels identically and this row is 0.
 % Without this factor the M4 reconstruction assert below fails by exactly the mirrored amount.
 % kappa_mqc's leg is NOT mirrored (cap_rec_E covers only the two demand-to-potential ECs).
-phi_cap_rec = P('phi_cap_rec');
+phi_cap_rec = 0; if any(strcmp(M_.param_names,'phi_cap_rec')), phi_cap_rec = P('phi_cap_rec'); end   % cap_rec_E DELETED 2026-08-08
 phi_sup_rec = P('phi_sup_rec');
 G4 = (1-phi_cap_rec)*(theta_dem*yhatnmdem_lag + theta_dem_nmk*yhatnmkdem_lag) + kappa_mqc*dqnmabs;   % kappa_mqc=0 compiled -> 3rd term is exactly 0
 

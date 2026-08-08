@@ -136,7 +136,6 @@ var
 	yhat_E
 	sd_gap
 	sup_rec_E   // Expenditure-side counterpart of the IS-residual sector shocks eps_q/eps_nmk (fraction, SS=0, I(0)), report-only
-	cap_rec_E   // Expenditure-side mirror of the production-side demand-to-potential ECs (fraction, SS=0), report-only
 	// bottom-up Divisia GDP primitive + residual-identity gap
 	yhat_div
 	dln_Q_nm_dem
@@ -595,7 +594,7 @@ parameters
 	rho_abs
 	theta_dem
 	theta_E
-	phi_cap_rec
+	theta_tilt
 	phi_sup_rec
 	phi_msub
 	m_xres
@@ -1358,7 +1357,7 @@ theta_dem = 0;                                                                  
                                                                                                     // + cyclical import leakage. History: 0.15 level-form hours 2026-08-02, then 0.05 (§1.-4).
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
-phi_cap_rec = 1.0;                                                                                  // Stage A switch: cap_rec_E mirror on (1) / off (0, pre-Stage-A model)
+theta_tilt = 0.05;                                                                                  // division-tilt damping (REPORT-ONLY): replaces the theta_dem coefficient that damped the tilt_* accumulators before the 2026-08-08 theta-zero closure. Applied to a zero sum (sum_div tilt = 0 holds for any value), so it preserves the satellite adding-up identity exactly; 0.05 = the pre-closure half-life, calibrated-disclosed. tilt_* feed only yhat_*_rep.
 phi_sup_rec = 1.0;                                                                                  // Stage E switch: sup_rec_E counterpart on (1) / off (0)
 phi_msub = 1.0;   // LIVE. The coefficient is ONE BY ACCOUNTING (see above), not a calibration;
                   // phi_msub is a disable switch only, and 0 reproduces the pre-Stage-F model.
@@ -3106,14 +3105,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (raw-basis mn_* rows; rent zero-content on the c leg; mining capex rides the average ib bundle at mn_ibx —
 	// chi_mcapex=1 philosophy). Demand-side disposal of the x=y−e identity; supply side is iv_m (Stage O/O-CAP).
 	xdd_absm = w_c * mn_iad_cnr * ((dln_c - g_c) - s_crent * dln_k_dw_use) + w_ib * mn_iad_ib * (dln_ib - g_ib) + w_ih * mn_iad_ih * (dln_ih - g_ih) + w_gc * mn_iad_g * (dln_g - g_g) + w_gi * mn_iad_ig * (dln_ig - g_g) + chi_xddx * mn_iad_xoth * w_x * ((dln_x - g_x) - w_x_res * dln_x_res_use - w_x_ag_val * dln_x_ag_use);   // + W1 term: mining content of the xoth gross flow (total x net of the res/ag use slices) — export-embedded absorption, same displacement destination
-	[blockname='',name='cap_rec_E']
-	cap_rec_E = cap_rec_E(-1) - phi_cap_rec*(theta_dem*yhat_nm_dem(-1) + theta_dem_nmk*yhat_nmk_dem(-1)); // Stage A accumulator: expenditure-side mirror of the theta_dem drains
 
 	[blockname='',name='sup_rec_E']
 	sup_rec_E = phi_sup_rec*(w_qn_nm*eps_q + w_qn_nmk*eps_nmk);
 	[blockname='',name='ln_Q_E']
-	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q + the cap_rec_E mirror.
-	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (iv_m-iv_m(-1)) + (cap_rec_E - cap_rec_E(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
+	// de-drifted GDP-E LEVEL: full-coverage import-netted final demand + the -theta_E EC to ln_Q. (The Stage A cap_rec_E
+	// mirror was DELETED 2026-08-08 with the theta-zero closure: it mirrored the theta_dem drains, which are now 0, so it
+	// had frozen identically at its SS.)
+	ln_Q_E = ln_Q_E(-1) + w_c*(dln_c-g_c) + w_ib*(dln_ib-g_ib) + w_ih*(dln_ih-g_ih) + w_gc*(dln_g-g_g) + w_gi*(dln_ig-g_g) + w_x*(dln_x-g_x) - w_m*(dln_m-g_m) + (iv_gap-iv_gap(-1)) + (iv_ag-iv_ag(-1)) + (iv_m-iv_m(-1)) + (sup_rec_E - sup_rec_E(-1)) - theta_E*(ln_Q_E(-1) - ln_Q(-1)) + g_y;   // govt = consumption (w_gc) + investment (w_gi)
 	[blockname='',name='yhat_E']
 	yhat_E = ln_Q_E - ln_QN;   // GDP-E output GAP = expenditure-GDP level minus aggregate potential (same ln_QN as GDP-P)
 	[blockname='',name='ln_Q_div']
@@ -3146,11 +3145,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	yhat_nm_dem = ln_Q_nm_dem - w_qn_nm * ln_QN_nm - kappa_mqc * qn_m_abs + w_qn_nm * eps_q;           // market DEMAND-side output gap (the behavioural gap)
 
 	[blockname='',name='tilt_cst']
-	tilt_cst = (1-theta_dem)*tilt_cst(-1) + w_c*o_cst_c*(dln_c-g_c) + w_ib*o_cst_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_cst_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_cst_ib*(dln_ih-g_ih) + w_gc*o_cst_g*(dln_g-g_g) + w_gi*o_cst_ib*(dln_ig-g_g) + w_x*o_cst_x*(dln_x-g_x) - s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
+	tilt_cst = (1-theta_tilt)*tilt_cst(-1) + w_c*o_cst_c*(dln_c-g_c) + w_ib*o_cst_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_cst_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_cst_ib*(dln_ih-g_ih) + w_gc*o_cst_g*(dln_g-g_g) + w_gi*o_cst_ib*(dln_ig-g_g) + w_x*o_cst_x*(dln_x-g_x) - s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='tilt_gds']
-	tilt_gds = (1-theta_dem)*tilt_gds(-1) + w_c*o_gds_c*(dln_c-g_c) + w_ib*o_gds_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_gds_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_gds_ib*(dln_ih-g_ih) + w_gc*o_gds_g*(dln_g-g_g) + w_gi*o_gds_ib*(dln_ig-g_g) + w_x*o_gds_x*(dln_x-g_x) - s_div_gds*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
+	tilt_gds = (1-theta_tilt)*tilt_gds(-1) + w_c*o_gds_c*(dln_c-g_c) + w_ib*o_gds_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_gds_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_gds_ib*(dln_ih-g_ih) + w_gc*o_gds_g*(dln_g-g_g) + w_gi*o_gds_ib*(dln_ig-g_g) + w_x*o_gds_x*(dln_x-g_x) - s_div_gds*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='tilt_svc']
-	tilt_svc = (1-theta_dem)*tilt_svc(-1) + w_c*o_svc_c*(dln_c-g_c) + w_ib*o_svc_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_svc_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_svc_ib*(dln_ih-g_ih) + w_gc*o_svc_g*(dln_g-g_g) + w_gi*o_svc_ib*(dln_ig-g_g) + w_x*o_svc_x*(dln_x-g_x) - s_div_svc*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
+	tilt_svc = (1-theta_tilt)*tilt_svc(-1) + w_c*o_svc_c*(dln_c-g_c) + w_ib*o_svc_ib*((dln_ib-g_ib) - w_ib_m*dln_ib_m) + w_ib*(o_svc_ib/m_ib)*phi_mcapex_dom*w_ib_m*dln_ib_m + w_ih*o_svc_ib*(dln_ih-g_ih) + w_gc*o_svc_g*(dln_g-g_g) + w_gi*o_svc_ib*(dln_ig-g_g) + w_x*o_svc_x*(dln_x-g_x) - s_div_svc*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1));
 	[blockname='',name='yhat_cst_rep']
 	yhat_cst_rep = s_div_cst*yhat_nm_dem + tilt_cst;
 	[blockname='',name='yhat_gds_rep']
@@ -3665,7 +3664,6 @@ steady_state_model;
     yhat_E         = 0;       // GDP-E output gap = ln_Q_E - ln_QN (diagnostic)
     ln_Q_E         = 0;       // GDP-E (expenditure) de-drifted level accumulator (diagnostic)
     sd_gap         = 0;       // GDP-E minus GDP-P statistical discrepancy (diagnostic)
-    cap_rec_E      = 0;       // expenditure-side mirror of the demand-to-potential ECs (Stage A, report-only)
     sup_rec_E      = 0;       // expenditure counterpart of the eps_q/eps_nmk IS residuals (Stage E, report-only); shocks are mean-zero
     ln_Q_div       = 0;       // free bottom-up Divisia GDP primitive (report-only)
     yhat_div       = 0;       // pure residual-identity gap ln_Q_div - ln_QN (report-only)
@@ -4138,7 +4136,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E cap_rec_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
 @#if BEVERIDGE >= 1
  v_gap theta_gap f_gap u_hat_bev u_meas_bev
 @#endif

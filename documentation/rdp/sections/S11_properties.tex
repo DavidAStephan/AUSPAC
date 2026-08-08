@@ -171,8 +171,8 @@ Each excluded margin was tested against ABS data before being ruled out, and eac
 adopted mechanism carries its falsification test in the model file; the remaining
 wedge is therefore a documented property of the accounts' construction, not an
 unexplained residual.
-The dimensions of the live model are $\mathbf{424}$ compiled endogenous variables
-(376 declared in \texttt{au\_pac.mod} plus 48 preprocessor auxiliaries --- 35 endogenous-lag
+The dimensions of the live model are $\mathbf{423}$ compiled endogenous variables
+(375 declared in \texttt{au\_pac.mod} plus 48 preprocessor auxiliaries --- 35 endogenous-lag
 and 13 \texttt{diff}-operator), $\mathbf{93}$ exogenous shocks, and $\mathbf{720}$ parameters,
 read as \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and \texttt{M\_.param\_nbr} on the
 default production build.
@@ -365,55 +365,57 @@ variable-rate cash-flow complex is the most distinctively Australian element of 
 transmission mechanism.
 
 \paragraph{Regime ordering and the forward-amplification verdict.}
-The three expectation regimes produce output-gap troughs that are close together and whose
-\emph{ordering is not a settled property of this model}
-(Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  At the current vintage
-the ordering by depth is
+The three expectation regimes produce output-gap troughs whose ordering became, at the
+2026-08-08 theta-zero-closure vintage, a \emph{designed and separated} property rather than
+the knife-edge earlier versions of this paper disclosed
+(Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  The ordering by depth is
 \begin{equation}
-  \text{Hybrid }(-0.4364\%) \;<\; \text{VAR }(-0.4503\%) \;<\; \text{MCE }(-0.4626\%),
+  \text{MCE }(-0.3270\%) \;<\; \text{Hybrid }(-0.4041\%) \;<\; \text{VAR }(-0.4500\%),
   \label{eq:regime_ordering}
 \end{equation}
-with the VAR trough at Q8 and the Hybrid and MCE troughs at Q7.  The whole spread is
-$0.026$\,pp --- about a quarter of the $0.098$\,pp parameter-uncertainty band reported above
-for the VAR trough alone.
+with the MCE trough at Q6, the VAR trough at Q9, and the Hybrid gap trough late at Q15.
+The spread is $0.123$\,pp --- comparable to the full $0.114$\,pp parameter-uncertainty band
+reported above for the VAR trough alone, where the pre-closure spread was only about a
+quarter of it.
 
-\textbf{This ordering inverted, and the inversion is disclosed rather than explained.}
-Versions of this paper through the 2026-07-28 vintage reported
-VAR\,$<$\,MCE\,$<$\,Hybrid, with Hybrid deepest, and attributed it to financial-market
-forward jumpers amplifying the contraction while forward real-side present values delivered
-only partial look-through.  That reading matched the pattern \citet{lemoine2019frbdf} report
-for FR-BDF (their Fig.~6.2.2: Hybrid deepest, MCE shallowest).  It no longer matches the
-model: full MCE is now the deepest and Hybrid the shallowest, which is the reverse of the
-FR-BDF pattern on both ends.  \texttt{repin\_irf} flags the change explicitly
-(\texttt{*** ORDERING CHANGED ***} in \texttt{CURRENT\_IRF\_PINS.txt}).  We do not offer a
-mechanism for the new ordering here, because we do not yet have one that is tested rather
-than merely plausible: the three troughs are separated by less than a fifth of the
-single-regime parameter band, so a mechanism story fitted to a $0.018$\,pp spread would not
-be identified by the evidence available.  \emph{Adjudicating this ordering --- establishing
-whether it is a robust structural property, a knife-edge, or an artefact of the
-present-value normalisations --- is an open item.}  The earlier C17 robustness result
-(scaling $\alpha_{s,uip}$ by $\times\{1,2,4\}$ in the forward branches does not flip the
-sequence; fix-fleet C17, 2026-07-23) was established against the superseded ordering and
-does not transfer.
+\textbf{The ordering now has a tested mechanism, and it matches the family.}  Versions of
+this paper through the 2026-07-28 vintage reported Hybrid deepest, then (2026-08-02 through
+2026-08-07 vintages) MCE deepest, and in both cases disclosed the ordering as unadjudicated:
+the troughs were separated by less than a fifth of the parameter band, so no mechanism story
+was identified.  The theta-zero closure changed that.  The counter-cyclical term premium
+$\chi_{i10y,pv}$ prices the \emph{expected} labour-gap path $PV_t(u^{gap})$ into the market
+long rate: under full MCE that present value is model-consistent and anticipates the entire
+recession, so financial conditions ease immediately and the trough is shallow and early ---
+whereas under the VAR and Hybrid regimes the same object is the backward belief-companion
+literal, which reacts only as beliefs update.  This asymmetry is not an inference from the
+ordering; it was measured directly during the closure design
+(\texttt{research/theta\_zero\_closure\_2026-08-08/DIAG\_PV.txt}: the premium moves the MCE
+trough from $-0.532$ to $-0.327$ while moving the VAR trough only from $-0.548$ to
+$-0.450$).  MCE-shallowest is also the FR-BDF end-point pattern
+(\citet{lemoine2019frbdf}, Fig.~6.2.2) and the ECB-(RE)BASE finding that full-MCE monetary
+responses are \emph{dampened} by households and firms looking through transitory shocks
+(WP2965).  The earlier C17 robustness result (scaling $\alpha_{s,uip}$ in the forward
+branches; fix-fleet C17, 2026-07-23) was established against a superseded ordering and does
+not transfer.
 
-The real-GDP trough is deeper than the gap trough in every regime and shifts later under
-Hybrid: the VAR trough is $-0.467\%$ at Q9, the full-MCE trough $-0.489\%$ at Q9, and the
-Hybrid trough $-0.474\%$ at Q12.  The protracted Hybrid trough reflects the UIP/term-structure
-present values pricing the persistent expected tightening into the exchange rate and, via
-the export response, a net-export contraction that outlasts the short-rate impulse.  Note
-that $\ln Q$ orders MCE\,$<$\,Hybrid\,$<$\,VAR by depth while $\gap{y}^{au}$ orders
-MCE\,$<$\,VAR\,$<$\,Hybrid: the level and the gap do not agree on the middle regime, which is
-part of why the ordering is reported as unadjudicated.
+The real-GDP trough now agrees with the gap ordering in every regime ---
+MCE ($-0.3038\%$ at Q6) $<$ Hybrid ($-0.4181\%$ at Q8) $<$ VAR ($-0.4633\%$ at Q9) ---
+where the pre-closure vintage had the level and the gap disagreeing on the middle regime.
+The late Hybrid \emph{gap} trough (Q15 against the Q8 level trough) reflects the
+UIP/term-structure present values pricing the persistent expected tightening into the
+exchange rate and, via the export response, a net-export contraction that outlasts the
+short-rate impulse.
 
-The unemployment gap does \emph{not} track the output-gap ordering, and here the separation
-is large enough to be meaningful.  Under full MCE the unemployment-gap peak is $+0.247$\,pp
-at Q11 --- barely half the other two and the earliest --- because employment becomes a
-forward-looking PAC under REGIME=1 and looks through the transitory shock.  In the two
-regimes with backward labour blocks employment error-corrects mechanically and unemployment
-rises much further: $+0.438$\,pp at Q14 under the VAR and $+0.448$\,pp at Q15 under Hybrid.
+The unemployment gap tracks the same ordering, and the separation is large.  Under full MCE
+the unemployment-gap peak is $+0.1505$\,pp at Q9 --- about a third of the other two and the
+earliest --- because employment is a forward-looking PAC under REGIME=1 and, with the
+expected-gap premium easing financial conditions ahead of the trough, looks through the
+transitory shock.  In the two regimes with backward labour blocks employment error-corrects
+mechanically and unemployment rises much further: $+0.4505$\,pp at Q14 under the VAR and
+$+0.4323$\,pp at Q18 under Hybrid.
 On the report-only linear measure $u^{meas}_{rep}$ the same ordering holds at smaller
-magnitudes ($+0.187$\,pp at Q9 under MCE, $+0.327$\,pp at Q12 under the VAR and
-$+0.329$\,pp at Q12 under Hybrid).
+magnitudes ($+0.1174$\,pp at Q8 under MCE, $+0.3289$\,pp at Q12 under the VAR and
+$+0.2972$\,pp at Q11 under Hybrid).
 All figures in this subsection are from \texttt{CURRENT\_IRF\_PINS.txt} at the current vintage.
 These regime identities are anchored by the eigenvalue signatures in
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}: $n_{\exp}=11$ identifies full MCE,

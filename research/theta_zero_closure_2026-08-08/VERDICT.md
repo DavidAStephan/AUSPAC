@@ -100,3 +100,17 @@ cross-restrictions); gap closes in ~40 years via competitiveness (they tolerate 
 ECB-BASE/MC: un-damped gap disciplined by Taylor-on-gap + gap-priced term premia +
 expectations attractors; nominal discrepancy absorbed into inventories; real inventory
 stock/GDP-ratio ECM. **No family member has theta_dem.** AUSPAC now doesn't either.
+
+## CLEANUP PASS ADDENDUM (2026-08-08, second commit)
+
+The adoption riders were discharged the same day:
+- §11.1 rewritten to the new ordering with the TESTED mechanism (chi_i10y_pv is
+  model-consistent at MCE, belief-literal at R0/R2 — measured in DIAG_PV); level and gap
+  orderings now agree; MCE-shallowest matches FR-BDF Fig 6.2.2 / ECB-(RE)BASE look-through.
+- cap_rec_E DELETED (it mirrored the drains and had frozen at 0); dims 423/93/720
+  [superseded values above: 424/93/720 were the adoption-commit dims]; theta_tilt = 0.05
+  (report-only) restores the tilt_* damping on a zero sum, adding-up exact.
+- chi_i10y_pv disclosure regression (EST_I10Y_UGAP.txt): realized-gap slope ~0 — the crude
+  design cannot identify the premium; calibration stands, expected-gap instrument owed.
+- Full battery re-run: 3/3 gates PASS, GN 1.11e-16, Check E/F/G/I PASS, App B 375/375.
+Remaining next-pass items: chi_m_cyc import-ECM re-estimation; the expected-gap instrument.

@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 a0a3ab2bda..., HEAD 4bb788e4e8, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-08T09:09:05)
+% Source: dynare/aux/model_object.json (mod_sha1 8e5eca8ce1..., HEAD e675dac24e, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-08T12:06:26)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -518,7 +518,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{omega\_pib} & domestic-VA weight in the business-inv ECM target p\_IB\_star (= 1 - import content 0.322) & 0.678 & \textsc{[status?]} \\
 \texttt{omega\_pibar} & realized-inflation weight in the anchor's LR target (de-anchoring; small) & 0.30 & \textsc{[status?]} \\
 \texttt{omega\_pih} & VA-price share of p\_IH\_star target & 0.9626 & \textsc{[status?]} \\
-\texttt{phi\_cap\_rec} & Stage A switch: cap\_rec\_E mirror on (1) / off (0, pre-Stage-A model)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{phi\_g\_belief} & (E4) & 0.0284 & \textsc{[status?]} \\
 \texttt{phi\_iad\_ig} & 1 = government investment carries import content; 0 = the pre-fix model.\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{phi\_lfp} & W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap & 0.50 & Cal \\
@@ -582,6 +581,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{theta\_ibm\_cf} & mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s\_rent\_m)) & 1.9898 & \textsc{[status?]} \\
 \texttt{theta\_rer} & VA-price->real-RER EC speed (small; low FX pass-through on domestic VA) & 0.0067 & \textsc{[status?]} \\
 \texttt{theta\_rer\_com} & PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s\_bar = -theta\_rer\_com*pcom\_bar appreciates (s\_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln\_TWI~ln\_pcom LEVELS elasticity (estimate\_rer\_commodity.m). Routed into the I(1) export/import LEVEL targets (ln\_x\_eq/ln\_m\_*\_eq) + e\_level ONLY -> the stationary s\_gap/growths are untouched (no moment blow-up). & 0.214 & \textsc{[status?]} \\
+\texttt{theta\_tilt} & division-tilt damping (REPORT-ONLY): replaces the theta\_dem coefficient that damped the tilt\_* accumulators before the 2026-08-08 theta-zero closure. Applied to a zero sum (sum\_div tilt = 0 holds for any value), so it preserves the satellite adding-up identity exactly; 0.05 = the pre-closure half-life, calibrated-disclosed. tilt\_* feed only yhat\_*\_rep.\,\textsuperscript{\dag} & 0.05 & \textsc{[status?]} \\
 \texttt{theta\_wm} & mining build-phase wage premium (tracks construction, not output) & 0.0013 & \textsc{[status?]} \\
 \texttt{u\_star\_ss} & report-only NAIRU level (pp); u\_star\_gap is the deviation (SS=0) & 4.5 & \textsc{[status?]} \\
 \texttt{uc\_k\_ss} & real-WACC user-cost SS (same blended expression as steady\_state\_model uc\_k); assigned after omega\_* above & 2.474 & \textsc{[status?]} \\
