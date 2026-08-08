@@ -1,0 +1,46 @@
+===== THETA=0 CLOSURE DIAG PASS 2: dial grids vs exact gate criteria =====
+
+---- PANEL A (R0): rho_wdrcap x kappa_xq -> eps_wdr / eps_gprod (gate: |end|<0.10*peak, |peak|<2) ----
+rho      kappa    | eps_wdr@0.01: peak / end400 / ratio    | eps_gprod@1sd: peak / end400 / ratio  
+0.90     0.1125   |  +0.0854 /  +0.0277 / 0.324 FAIL |  +0.0375 /  -0.0207 / 0.552
+0.90     0.2000   |  +0.0601 /  +0.0088 / 0.146 FAIL |  -0.0466 /  -0.0396 / 0.849
+0.90     0.2400   |  +0.0485 /  +0.0001 / 0.003 PASS |  -0.0554 /  -0.0482 / 0.871
+0.90     0.2800   |  +0.0369 /  -0.0085 / 0.231 FAIL |  -0.0648 /  -0.0569 / 0.878
+0.90     0.3200   |  -0.0342 /  -0.0172 / 0.502 FAIL |  -0.0743 /  -0.0655 / 0.882
+0.95     0.1125   |  +0.0933 /  +0.0277 / 0.297 FAIL |  +0.0418 /  -0.0207 / 0.494
+0.95     0.2000   |  +0.0745 /  +0.0088 / 0.118 FAIL |  -0.0396 /  -0.0396 / 1.000
+0.95     0.2400   |  +0.0661 /  +0.0001 / 0.002 PASS |  -0.0482 /  -0.0482 / 1.000
+0.95     0.2800   |  +0.0578 /  -0.0085 / 0.147 FAIL |  -0.0569 /  -0.0569 / 1.000
+0.95     0.3200   |  +0.0497 /  -0.0172 / 0.345 FAIL |  -0.0655 /  -0.0655 / 1.000
+  -> kappa* = 0.2400, rho* = 0.90 (min |end400| for eps_wdr)
+
+---- PANEL B (R0): theta_rer_com -> eps_tot_perm@10.0 (gate metrics on yhat_au and s_gap) ----
+  trc=0.1070  yhat:  +0.3333 /  +0.1138 / 0.341 FAIL   s_gap:  +1.9486 /  +0.0073 / 0.004 PASS
+  trc=0.1600  yhat:  -0.1837 /  +0.0548 / 0.298 FAIL   s_gap:  +1.5714 /  +0.0209 / 0.013 PASS
+  trc=0.1900  yhat:  -0.2422 /  +0.0214 / 0.089 PASS   s_gap:  +1.3579 /  +0.0286 / 0.021 PASS
+  trc=0.2140  yhat:  -0.2889 /  -0.0053 / 0.018 PASS   s_gap:  +1.1873 /  +0.0348 / 0.029 PASS
+  trc=0.2400  yhat:  -0.3396 /  -0.0342 / 0.101 FAIL   s_gap:  +1.0073 /  +0.0415 / 0.041 PASS
+  -> theta_rer_com* = 0.2140
+
+---- PANEL C (R0): chi_i10y_u -> eps_i damping + FULL nonmon verdict at (kappa*, rho*, trc*) ----
+  chi=0.00  eps_i: trough  -0.5475 @Q10  pi_au 0.0641 (<0.15) pi_w 0.1275 (<0.50)  nonmon=PASS  nCplx>.9=7.0
+  chi=0.10  eps_i: trough  -0.5297 @Q8   pi_au 0.0640 (<0.15) pi_w 0.1275 (<0.50)  nonmon=PASS  nCplx>.9=8.0
+  chi=0.20  eps_i: trough  -0.5188 @Q8   pi_au 0.0640 (<0.15) pi_w 0.1275 (<0.50)  nonmon=PASS  nCplx>.9=9.0
+  chi=0.35  eps_i: trough  -0.5046 @Q7   pi_au 0.0644 (<0.15) pi_w 0.1276 (<0.50)  nonmon=PASS  nCplx>.9=8.0
+  chi=0.55  eps_i: trough  -0.4995 @Q30  pi_au 0.0792 (<0.15) pi_w 0.1276 (<0.50)  nonmon=FAIL: eps_g eps_pcom eps_q eps_wdr eps_tot_perm  nCplx>.9=9.0
+
+---- PANEL D (R1 full-MCE): chi_i10y_u -> determinacy + nominal bounds (pi_au<0.15, pi_w<0.50) ----
+  chi=0.00  det=OK (n_exp=11 nsfwrd=11) max|eig|=2.216578  yhat  -0.5321 @Q10   pi_au 0.2005 FAIL  pi_w 0.5346 FAIL  rev=1
+  chi=0.10  det=OK (n_exp=11 nsfwrd=11) max|eig|=2.216573  yhat  -0.5067 @Q8    pi_au 0.1939 FAIL  pi_w 0.5129 FAIL  rev=1
+  chi=0.20  det=OK (n_exp=11 nsfwrd=11) max|eig|=2.216569  yhat  -0.4886 @Q7    pi_au 0.1878 FAIL  pi_w 0.4931 PASS  rev=1
+  chi=0.35  det=OK (n_exp=11 nsfwrd=11) max|eig|=2.216562  yhat  -0.4674 @Q6    pi_au 0.1797 FAIL  pi_w 0.4666 PASS  rev=1
+  chi=0.55  det=OK (n_exp=11 nsfwrd=11) max|eig|=2.216553  yhat  -0.4425 @Q6    pi_au 0.1704 FAIL  pi_w 0.4361 PASS  rev=1
+
+---- PANEL E (R2 HYBRID): chi_i10y_u -> determinacy + nominal bounds ----
+  chi=0.00  det=OK (n_exp=3 nsfwrd=3) max|eig|=1.092149  yhat  -0.4889 @Q13   pi_au 0.0418 PASS  pi_w 0.1278 PASS
+  chi=0.10  det=OK (n_exp=3 nsfwrd=3) max|eig|=1.091785  yhat  -0.4661 @Q10   pi_au 0.0426 PASS  pi_w 0.1278 PASS
+  chi=0.20  det=OK (n_exp=3 nsfwrd=3) max|eig|=1.091468  yhat  -0.4630 @Q8    pi_au 0.0432 PASS  pi_w 0.1279 PASS
+  chi=0.35  det=OK (n_exp=3 nsfwrd=3) max|eig|=1.091063  yhat  -0.4637 @Q7    pi_au 0.0441 PASS  pi_w 0.1280 PASS
+  chi=0.55  det=OK (n_exp=3 nsfwrd=3) max|eig|=1.090625  yhat  -0.4635 @Q7    pi_au 0.0450 PASS  pi_w 0.1280 PASS
+
+MEASUREMENT ONLY -- candidate switches remain OFF (0) in the committed assignments.

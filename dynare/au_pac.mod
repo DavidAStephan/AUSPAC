@@ -586,6 +586,11 @@ parameters
 	beta_w
 	beta_x
 	kappa_xq
+	chi_wdrcap
+	rho_wdrcap
+	chi_i10y_u
+	chi_i10y_pv
+	chi_m_cyc
 	kappa_mqc
 	rho_abs
 	theta_dem
@@ -1286,7 +1291,10 @@ beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
 beta_s_tot = 0.0003;   // TRANSITORY commodity->FX (on pcom_gap). Small by design: the DIRECT term is only ~21% of
-theta_rer_com = 0.107;   // PERMANENT Dutch-disease real appreciation
+theta_rer_com = 0.214;   // PERMANENT Dutch-disease real appreciation. CANDIDATE 2026-08-08: 0.107 -> 0.214, the
+                         // measured value at which a permanent ToT shock is REAL-NEUTRAL at theta_dem=0 (LR yhat_au
+                         // zero-crossing; research/theta_zero_closure_2026-08-08/DIAG_DIALS.txt PANEL B; end/peak
+                         // 0.018 at Q400). The :2595 real-neutrality claim was previously enforced by the drain.
 nfa_reval = 0.45;      // "~45% of GDP net foreign-currency exposure" -- an ANNUAL-GDP-class figure. FLAGGED
 theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q -- this
 nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
@@ -1313,12 +1321,41 @@ b3_x   =  0.10;     // SR export-vs-FX response (imposed to theory; AU OLS wrong
 beta_x =  1.0;      // theory unit foreign-demand elasticity (exports cointegrate to US real GDP level)
 // export-capacity channel into MARKET potential: a permanent world-demand shift (ln_wdr) raises market potential.
 // ln_wdr is MP-exogenous => zero under eps_i => monetary bit-identical.
-kappa_xq = 0.1125;
+kappa_xq = 0.24;         // CANDIDATE 2026-08-08: 0.1125 -> 0.24, the measured value at which a permanent world-demand
+                         // shift (eps_wdr) leaves ZERO LR gap at theta_dem=0 (DIAG_DIALS PANEL A: end/peak 0.003) --
+                         // export capacity absorbs the permanent X-leg content the drain used to bleed off. Applied
+                         // through the GRADUAL ln_wdr_cap state (chi_wdrcap=1) so capacity builds instead of jumping.
+// --- theta=0 closure candidates (2026-08-08, switch-gated, defaults = OFF = bitwise-identical model) ---
+chi_wdrcap  = 1;      // CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING switch: 0 = kappa_xq reads ln_wdr_dd contemporaneously,
+                      // 1 = reads the gradual state ln_wdr_cap (capacity follows permanent world demand with a lag;
+                      // PEER-A mining ECs to capacity lagged 7q, PEER-B capacity reads actual K -- same logic).
+rho_wdrcap  = 0.90;   // ln_wdr_cap smoothing (half-life ~6.6q at 0.90); LR gain 1 => same LR absorption as contemp form
+chi_i10y_u  = 0;      // TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray
+                      // margin eater (solo it breaks the m_xres ray at lambda=256; DIAG_ATTRIB.txt) -- the expected-gap
+                      // premium chi_i10y_pv carries the damping instead, ray-harmlessly. Do not raise without re-running
+                      // the attribution ray.
+                      // long-rate unemployment-gap term (PEER-B finblock:131/134: ri1y -0.65*rnu_gap, ri10y -0.55*rnu_gap;
+                      // PEER-A F2 rule reads du; ECB-BASE term premia are functions of EXPECTED OUTPUT GAPS, WP2315 p.37/48).
+                      // PERCENT class: enters i_10y as -chi_i10y_u*(100*u_gap(-1)) -- visible bridge.
+chi_m_cyc   = 0.50;   // CANDIDATE 2026-08-08: 0.50 = EXACTLY PEER-B's supra-unitary import margin (1.5 SR vs 1.0 LR on
+                      // gross sales; tradeblock:217, IMPOSED there too). 1.00 also passes all gates but halves the
+                      // determinacy-ray ceiling (1.18 -> 1.14; DIAG_ATTRIB.txt) -- kept at the family value.
+                      // cyclical import leakage beyond I-O content, in the ln_m_ne_eq ECM target (PEER-B tradeblock:217:
+                      // SR import elasticity 1.5 on gross sales vs LR 1.0 -- the family's main multiplier drain).
+chi_i10y_pv = 4.00;   // CANDIDATE 2026-08-08: 4.00 (calibrated-disclosed). Looks large but pv_u_gap is the ANNUITIZED
+                      // sustained-equivalent gap (peak ~0.0006 under 100bp eps_i at MCE) => realized premium swing
+                      // ~0.21pp and i_10y peak -0.17pp per 100bp -- yield-curve inversion of empirical size.
+                      // term premium on the EXPECTED labour-gap path (ECB-BASE WP2315 p.37/48: term premia are
+                      // functions of EXPECTED output gaps). Reads pv_u_gap -- model-consistent PV at MCE, the
+                      // belief-companion literal at REGIME=0 -- so it anticipates the whole gap path under MCE.
 // commodity-income absorption channel into the MARKET residual gap (sustainable ToT-funded absorption, not a gap).
 kappa_mqc = 0.0;   // RETIRED (the x100 mining-capacity inflation it cancelled is now fixed at source)
 // commodity-absorption smoothing: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m (MP-exogenous).
 rho_abs = 0.90;
-theta_dem = 0.05;                                                                                   // market demand-to-potential EC speed
+theta_dem = 0;                                                                                      // market demand-to-potential EC speed. CANDIDATE 2026-08-08 (principal-instructed): 0.05 -> 0.
+                                                                                                    // The drain is REPLACED by four family-pedigree closure devices (chi_* block above kappa_xq):
+                                                                                                    // gradual wdr capacity absorption + Dutch-disease RER (theta_rer_com) + gap-priced long rates
+                                                                                                    // + cyclical import leakage. History: 0.15 level-form hours 2026-08-02, then 0.05 (§1.-4).
 // GDP-E reconciliation EC speed: ln_Q_E error-corrects to ln_Q so sd_gap is stationary. Report-only.
 theta_E = 0.10;
 phi_cap_rec = 1.0;                                                                                  // Stage A switch: cap_rec_E mirror on (1) / off (0, pre-Stage-A model)
@@ -1600,7 +1637,8 @@ m_xoth = (m_x - w_x_res * m_xres - chi_xag * w_x_ag_val * m_xag) / (1 - w_x_res 
 n_xres = 0.006828370051;   // LIVE 2026-08-04 (io_bridge 0.005433 x s_n). Disable = set to n_x. See above.
 n_xnr  = (n_x - w_x_res * n_xres) / (1 - w_x_res);   // DERIVED residual -- do not type (two-way form)
 n_xoth = (n_x - w_x_res * n_xres - chi_xag * w_x_ag_val * n_xag) / (1 - w_x_res - chi_xag * w_x_ag_val);
-theta_dem_nmk = 0.05;     // non-market demand->supply-norm EC speed. Symmetric with the market theta_dem=0.05 again
+theta_dem_nmk = 0;        // non-market demand->supply-norm EC speed. CANDIDATE 2026-08-08: 0.05 -> 0 jointly with
+                          // theta_dem (closure devices at the chi_* block). Was symmetric 0.05 with the market again
                           // since the 2026-08-02 growth-form adoption (during the brief level-form hours the market
                           // value was 0.15 and this deliberately stayed 0.05 — no accelerator-strength reader closes
                           // a loop through yhat_nmk_dem; register §1.-4).
@@ -1934,6 +1972,8 @@ var(log_deflator = LT_M) ln_m_level;
 
 // ===== supply/VA/GDP/exports/govt TRENDING closure =====
 var ln_QN_nm_cyc;
+var ln_wdr_cap;    // gradual capacity-absorption state for the kappa_xq export-capacity leg (SS=0; chi_wdrcap-gated)
+var i_10y_eh;      // expectations-hypothesis long rate (pv_i + tp + cp_gap): the UIP/s_gap reader; i_10y = this minus the counter-cyclical gap premia
 var ln_Leff_cyc;   // FR-BDF: de-drifted EXOGENOUS effective-labour deviation (population + labour-aug lambdaN), the trend-output anchor for the business-investment FOC target
 var ln_QN_cyc;
 var ln_QN_m_cyc;
@@ -2369,7 +2409,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_k_nm']
 	dln_k_nm = (dln_k - w_ib_m * dln_k_m) / (1 - w_ib_m);
 	[blockname='',name='dln_y_star_nm']
-	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) + kappa_xq * (dln_wdr - g_world);   // +kappa_xq export-capacity. NAIRU-IN-LABOUR-SUPPLY (2026-06-24)
+	dln_y_star_nm  = g_qnm + alpha_nm * dln_k_nm + (1 - alpha_nm) * (dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) + kappa_xq * ((1 - chi_wdrcap) * (dln_wdr - g_world) + chi_wdrcap * (ln_wdr_cap - ln_wdr_cap(-1)));   // +kappa_xq export-capacity (chi_wdrcap: gradual form). NAIRU-IN-LABOUR-SUPPLY (2026-06-24)
 	[blockname='',name='dln_y_star_nmk']
 	dln_y_star_nmk = g_y + kappa_qk_g * dln_k_g(-1) + (1 - kappa_qk_g) * (dln_y_star(-1) - g_y) + nmk_trend + eps_y_nmk; // non-market potential growth
 	[blockname='',name='dln_k_g']
@@ -2418,6 +2458,8 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_N_eff = ln_N_eff(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + g_y;   // CES labour INPUT LEVEL = pop x partrate x hours x (1-u*)
 	[blockname='',name='ln_wdr_dd']
 	ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world);                                            // de-drifted world demand (export-capacity CES leg; SS=0)
+	[blockname='',name='ln_wdr_cap']
+	ln_wdr_cap = rho_wdrcap * ln_wdr_cap(-1) + (1 - rho_wdrcap) * ln_wdr_dd;                    // GRADUAL capacity absorption state (SS=0; LR gain 1): capacity follows a permanent world-demand shift with a build lag instead of jumping with it
 	// shared BGP-trend intercept as a LEVEL (= g_y*t), used by the sector level-production functions below so each
 	// ln_QN_X trends g_y with the input-level contributions carrying the rest.
 	[blockname='',name='ln_pot_trend']
@@ -2427,7 +2469,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_nmk_resid = ln_nmk_resid(-1) + nmk_trend + eps_y_nmk;
 	[blockname='',name='ln_QN_nm']
 	// PEER-B-ARCH: labour-augmenting lambdaN -> effective labour = (ln_N_eff + ln_lambdaN); ACTUAL capital ln_K_nm restored (was frozen ln_pot_trend). No separate Hicks +ln_lambdaN. Labour-aug + actual capital -> lambdaN 1:1 in LR.
-	ln_QN_nm  = (ln_N_eff + ln_lambdaN) + (sigma_nm/(sigma_nm - 1)) * log( alpha_nm * exp(((sigma_nm - 1)/sigma_nm) * (ln_K_nm - (ln_N_eff + ln_lambdaN))) + (1 - alpha_nm) ) + kappa_xq * ln_wdr_dd;   // labour-aug effective labour = (ln_N_eff+ln_lambdaN)
+	ln_QN_nm  = (ln_N_eff + ln_lambdaN) + (sigma_nm/(sigma_nm - 1)) * log( alpha_nm * exp(((sigma_nm - 1)/sigma_nm) * (ln_K_nm - (ln_N_eff + ln_lambdaN))) + (1 - alpha_nm) ) + kappa_xq * ((1 - chi_wdrcap) * ln_wdr_dd + chi_wdrcap * ln_wdr_cap);   // labour-aug effective labour = (ln_N_eff+ln_lambdaN); chi_wdrcap gates gradual capacity absorption
 	// The cyclical-gap machinery reads the LINEAR dln_y_star_nm, so the CES nonlinearity is confined to the LEVEL
 	// ln_QN_nm; ln_QN_nm - ln_QN_nm(-1) == dln_y_star_nm to first order (differs only by the 2nd-order curvature wedge).
 	[blockname='',name='ln_QN_nm_cyc']
@@ -2782,8 +2824,10 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
 @#endif
 
+	[blockname='',name='i_10y_eh']
+	i_10y_eh =  pv_i + tp + cp_gap + eps_10y;   // expectations-hypothesis long rate (the pre-2026-08-08 i_10y): expected-cash PV + term-premium trend + sovereign premium. The FX/UIP leg reads THIS object, so the counter-cyclical gap premium below never enters the exchange-rate jumper loop (the contemporaneous premium in the UIP reader consumed 91% of the determinacy-ray margin -- DIAG_LAGPV 2026-08-08).
 	[blockname='',name='i_10y']
-	i_10y =  pv_i + tp + cp_gap + eps_10y;   // + sovereign/country premium cp_gap
+	i_10y =  i_10y_eh - chi_i10y_u * (100 * u_gap(-1)) - chi_i10y_pv * (100 * pv_u_gap);   // market 10Y = EH rate minus the counter-cyclical premia: chi_i10y_u prices the realized labour gap (PEER-B ri10y -0.55*rnu_gap), chi_i10y_pv the EXPECTED gap path (ECB-BASE WP2315 p.37/48 term premia on expected output gaps; flight-to-quality in recessions). Domestic borrowing rates (i_COE/i_LB/i_BBB/i_lh) read this. 100* = fraction->percent bridge
 
 	[blockname='',name='s_COE']
 	s_COE =  (1 - rho_COE) * s_COE_ss + rho_COE * s_COE(-1) + eps_COE;
@@ -2824,13 +2868,13 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y_eh(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
 @#if COMFX == 1
 	    - ( rp_com - rho_s * rp_com(-1) )   // COMFX: commodity-news wedge, QUASI-DIFFERENCED so rho_s does not re-accumulate it -- net contribution to s_gap is exactly -rp_com(t), decaying at rho_rp_com only
 @#endif
 	    + eps_s;   // FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY)
 @#else
-	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
+	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y_eh(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
 @#if COMFX == 1
 	    - rp_com   // COMFX commodity-news wedge (undifferenced: this branch carries no rho_s*s_gap(-1) term)
 @#endif
@@ -2938,7 +2982,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import LR target
 	[blockname='',name='ln_m_ne_eq']
-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap) + gamma_m_pne * ((p_M_ne_level - p_M_ne_star_level)/100); // non-energy import ECM target: demand index + relative prices
+	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap) + gamma_m_pne * ((p_M_ne_level - p_M_ne_star_level)/100) + chi_m_cyc * (yhat_nm_dem(-1) / w_qn_nm); // non-energy import ECM target: demand index + relative prices; + chi_m_cyc (default 0): CYCLICAL import leakage beyond content -- imports overshoot the cycle (PEER-B tradeblock:217 SR sales elasticity 1.5 > LR 1; excess demand leaks offshore, import substitution cushions busts)
 
 	// Non-energy import ECM gap
 	[blockname='',name='m_ne_gap']
@@ -3454,6 +3498,7 @@ steady_state_model;
     tp             = tp_ss;                         // term premium at SS
     pv_i           = i_ss;                          // PV of future short rates = current rate at SS
     i_10y          = i_ss + tp_ss;                  // 10Y yield = short rate + term premium
+    i_10y_eh       = i_ss + tp_ss;                  // EH long rate (gap premia are zero at SS)
     s_COE          = s_COE_ss;                      // equity spread at SS
     s_LB_firms     = s_LB_firms_ss;                 // bank lending spread at SS
     s_BBB          = s_BBB_ss;                      // BBB bond spread at SS
@@ -3605,6 +3650,7 @@ steady_state_model;
     ln_K_nm        = 0;       // CES capital input (detrended SS)
     ln_N_eff       = 0;       // CES effective-labour input (detrended SS)
     ln_wdr_dd      = 0;       // de-drifted world-demand (export-capacity CES leg)
+    ln_wdr_cap     = 0;       // gradual capacity-absorption state (SS=0)
     ln_QN_nmk      = 0;
     ln_QN_g        = 0;   // cumulated own-production-G GDP contribution
     ln_QN_dw       = 0;

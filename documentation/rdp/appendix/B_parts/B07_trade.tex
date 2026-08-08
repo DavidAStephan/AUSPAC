@@ -507,6 +507,18 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
+  \texttt{ln\_wdr\_cap}: Gradual capacity-absorption state (added 2026-08-08, the
+  theta-zero closure): a smoother on de-drifted world demand with long-run gain one,
+  so the $\kappa_{xq}$ export-capacity leg of market potential follows a permanent
+  world-demand shift with a build lag instead of jumping with it ($\chi_{wdrcap}$-gated).%
+}
+\begin{equation}\tag{B.TR.40}\label{eq:B:ln_wdr_cap}
+  \ln wdr^{cap}_{t} = \rho_{wdrcap}\,\ln wdr^{cap}_{t-1} + (1-\rho_{wdrcap})\,\ln wdr^{dd}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
   \texttt{xdd\_absm}: PEER-B-residual crowd-out absorption object (adopted 2026-08-07;
   xoth term added same day, W1); deviation-form growth of mining-content-weighted
   absorption per GDP dollar (I-O raw-basis contents; rent zero-content on the

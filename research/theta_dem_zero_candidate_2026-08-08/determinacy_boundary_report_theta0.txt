@@ -1,0 +1,30 @@
+========== DETERMINACY BOUNDARY (REGIME=2 / HYBRID) ==========
+timestamp=2026-08-08 07:50:00   au_pac.mod sha1=bdc1adc1a0279285360efe0a564172ed206fe89a
+object = oo_.dr.eigval (byte-for-byte gates/check_bk.m's gate object); determinacy = (n_exp == M_.nsfwrd)
+dial   = export content split m_xres/n_xres, ray anchored so lambda=1 == the COMMITTED model
+         (m_xres_live=0.176129566508 n_xres_live=0.006828370051 read from compiled params, never retyped)
+supersedes: the untracked 2026-08-04 figure 1.1183, which was a lambda=64 HOLDS point, not a boundary.
+ 
+BASELINE (lambda=1, committed): max|eig| = 1.092148604  n_exp=3 nsfwrd=3 solved=1
+ 
+lambda     max|eig|        %ofLevel    n_exp   nsfwrd  determinacy
+1          1.092148604     0.0000      3       3       HOLDS
+2          1.093475963     0.1214      3       3       HOLDS
+4          1.096041590     0.3552      3       3       HOLDS
+8          1.100840491     0.7896      3       3       HOLDS
+16         1.109316105     1.5476      3       3       HOLDS
+32         1.123083552     2.7545      3       3       HOLDS
+64         1.143389917     4.4815      3       3       HOLDS
+96         1.158525632     5.7294      3       3       HOLDS
+128        1.170697574     6.7096      3       3       HOLDS
+192        1.189709988     8.2004      3       3       HOLDS
+256        1.204325724     9.3145      3       3       HOLDS
+384        1.226042910     10.9208     3       3       HOLDS
+512        1.241836297     12.0537     3       3       HOLDS
+ 
+RESULT: determinacy held over the whole grid (to lambda=512, max|eig| 1.241836).
+The boundary is BEYOND 1.241836; treat that as the verified-determinate point.
+Current committed root 1.092149 => 38.1% of the verified margin consumed.
+⚠ This is a ONE-RAY probe (the same ray as 2026-08-04). It verifies determinacy AT these
+  points; a different perturbation direction could in principle break earlier. bk_ok remains
+  the gate; this number is advisory context for the margin line check_bk prints.

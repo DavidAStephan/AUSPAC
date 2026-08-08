@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 a4e1740379..., HEAD ed9bd82ac7, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-07T19:57:14)
+% Source: dynare/aux/model_object.json (mod_sha1 a0a3ab2bda..., HEAD 4bb788e4e8, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-08T09:09:05)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -316,8 +316,8 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 
 \multicolumn{4}{l}{\textit{Sector expenditure weights (calibrated)}}\\[2pt]
 \texttt{theta\_E} & Expenditure-GDP blending weight & 0.10 & Cal \\
-\texttt{theta\_dem} & Demand-cointegration speed in dln\_Q\_nm\_dem (2026-06-14 fix) & 0.05 & Cal \\
-\texttt{theta\_dem\_nmk} & Non-market demand-cointegration speed & 0.05 & Cal \\
+\texttt{theta\_dem} & Demand-cointegration speed in dln\_Q\_nm\_dem (2026-06-14 fix) & 0 & Cal \\
+\texttt{theta\_dem\_nmk} & Non-market demand-cointegration speed & 0 & Cal \\
 \texttt{w\_c} & Consumption share of GDP & 0.55 & Cal \\
 \texttt{w\_ib} & Business investment share of GDP & 0.13 & Cal \\
 \texttt{w\_ib\_m} & Mining investment share & 0.21 & Cal \\
@@ -391,6 +391,8 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{chi\_csup} & Stage H. DISABLE SWITCH: 0 zeroes the dln\_c/ln\_C push AND collapses\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
+\texttt{chi\_i10y\_pv} & CANDIDATE 2026-08-08: 4.00 (calibrated-disclosed). Looks large but pv\_u\_gap is the ANNUITIZED\,\textsuperscript{\dag} & 4.00 & \textsc{[status?]} \\
+\texttt{chi\_i10y\_u} & TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray\,\textsuperscript{\dag} & 0 & \textsc{[status?]} \\
 \texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor = imp\_ih/0.161. DISABLE = 1.\,\textsuperscript{\dag} & 1.132838509317 & \textsc{[status?]} \\
 \texttt{chi\_iad\_x} & AU export import-content factor = imp\_x/0.337. DISABLE = 1.\,\textsuperscript{\dag} & 0.359863501484 & \textsc{[status?]} \\
 \texttt{chi\_iad\_xag} & DISABLE SWITCH (live=1): 0 reproduces the pre-split model bit-identically\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -398,7 +400,9 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{chi\_ivag} & Stage M switch: farm inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivm} & Stage O switch: mining inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivmcap} & Stage O-CAP switch (2026-08-07; ADOPTED same day, principal's ruling --- register \S{}1.-16): the mining\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
+\texttt{chi\_m\_cyc} & CANDIDATE 2026-08-08: 0.50 = EXACTLY PEER-B's supra-unitary import margin (1.5 SR vs 1.0 LR on\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
 \texttt{chi\_mcapex} & 1 = mining capex routed as the average capital-goods bundle (both sides); 0 = C4, bit-identical.\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
+\texttt{chi\_wdrcap} & CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING switch: 0 = kappa\_xq reads ln\_wdr\_dd contemporaneously,\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_xag} & Stage I. DISABLE SWITCH: 0 zeroes the dln\_x push AND (with the derived\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xagcap} & Stage N switch: farm-export CAPACITY leg on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xdd} & ADOPTED at the I-O hard bound (principal's ruling 2026-08-07: "matching the data is\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -435,7 +439,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{kappa\_qk\_m} & mining capacity output elasticity w.r.t. reproducible capital (CRS-CES capital share) & 0.51 & \textsc{[status?]} \\
 \texttt{kappa\_spill} & aggregate wage spillover of mining build-phase pressure (insig at share\_n\_m=0.02) & 0.3908 & \textsc{[status?]} \\
 \texttt{kappa\_theta} & SHARED ACTIVATION KNOB: tightness -> wage curve (pp per unit theta\_gap). 0 => wage curve & 0.00 & \textsc{[status?]} \\
-\texttt{kappa\_xq} & commodity-income absorption channel into the MARKET residual gap (sustainable ToT-funded absorption, not a gap). & 0.1125 & \textsc{[status?]} \\
+\texttt{kappa\_xq} & commodity-income absorption channel into the MARKET residual gap (sustainable ToT-funded absorption, not a gap). & 0.24 & \textsc{[status?]} \\
 \texttt{lambda\_h} & hours-gap EC to the trend-hours target; report-only & 0.10 & \textsc{[status?]} \\
 \texttt{lambda\_hyst} & \textsc{[undescribed]} & 0 & \textsc{[status?]} \\
 \texttt{lambda\_ibar} & \textsc{[undescribed]} & 0.985 & \textsc{[status?]} \\
@@ -552,6 +556,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{rho\_qm\_belief} & NIW-SUR posterior (prior/structural 0.6352, post sd 0.035) & 0.6301 & \textsc{[status?]} \\
 \texttt{rho\_s\_belief} & F5 FX belief-state persistence (= live rho\_s; companion-shared, check\_belief\_sync-guarded) & 0.775 & \textsc{[status?]} \\
 \texttt{rho\_u\_gap} & belief-Okun persistence (ESAT-BVAR 2026-07-03 final) & 0.9123 & \textsc{[status?]} \\
+\texttt{rho\_wdrcap} & ln\_wdr\_cap smoothing (half-life ~6.6q at 0.90); LR gain 1 => same LR absorption as contemp form\,\textsuperscript{\dag} & 0.90 & \textsc{[status?]} \\
 \texttt{rho\_wealth\_smooth} & AR(1) persistence on all four sector net-worth laws (w\_F, w\_G, w\_H, w\_N). The complementary (1-rho\_wealth\_smooth)=0.02 is the steady-state pull weight. Promotes the literal 0.98/0.02 hard-coded in those equations (A6-fiscal-literal-naming 2026-07-23). & 0.98 & \textsc{[status?]} \\
 \texttt{rho\_wm} & mining-wage persistence & 0.7056 & \textsc{[status?]} \\
 \texttt{rho\_wnmk} & public-wage follower smoothing & 0.1957 & \textsc{[status?]} \\
@@ -576,7 +581,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{theta\_g\_nmk} & RETIRED from non-market potential (2026-06-24 demand-determined rebuild); & 0.6242 & \textsc{[status?]} \\
 \texttt{theta\_ibm\_cf} & mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s\_rent\_m)) & 1.9898 & \textsc{[status?]} \\
 \texttt{theta\_rer} & VA-price->real-RER EC speed (small; low FX pass-through on domestic VA) & 0.0067 & \textsc{[status?]} \\
-\texttt{theta\_rer\_com} & PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s\_bar = -theta\_rer\_com*pcom\_bar appreciates (s\_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln\_TWI~ln\_pcom LEVELS elasticity (estimate\_rer\_commodity.m). Routed into the I(1) export/import LEVEL targets (ln\_x\_eq/ln\_m\_*\_eq) + e\_level ONLY -> the stationary s\_gap/growths are untouched (no moment blow-up). & 0.107 & \textsc{[status?]} \\
+\texttt{theta\_rer\_com} & PERMANENT Dutch-disease real appreciation: the equilibrium RER trend s\_bar = -theta\_rer\_com*pcom\_bar appreciates (s\_bar<0, model sign s up=DEPRECIATION) with the permanent commodity-price trend. =0.107 = the cointegrating ln\_TWI~ln\_pcom LEVELS elasticity (estimate\_rer\_commodity.m). Routed into the I(1) export/import LEVEL targets (ln\_x\_eq/ln\_m\_*\_eq) + e\_level ONLY -> the stationary s\_gap/growths are untouched (no moment blow-up). & 0.214 & \textsc{[status?]} \\
 \texttt{theta\_wm} & mining build-phase wage premium (tracks construction, not output) & 0.0013 & \textsc{[status?]} \\
 \texttt{u\_star\_ss} & report-only NAIRU level (pp); u\_star\_gap is the deviation (SS=0) & 4.5 & \textsc{[status?]} \\
 \texttt{uc\_k\_ss} & real-WACC user-cost SS (same blended expression as steady\_state\_model uc\_k); assigned after omega\_* above & 2.474 & \textsc{[status?]} \\

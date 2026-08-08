@@ -52,15 +52,34 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{i\_10y}: 10Y government bond yield; pure expectations hypothesis plus the
-  term premium and the sovereign risk premium.%
+  \texttt{i\_10y\_eh}: Expectations-hypothesis 10Y yield (split out 2026-08-08, the
+  theta-zero closure): expected-cash-path PV plus the term-premium trend and the
+  sovereign risk premium. The UIP/exchange-rate leg reads this object, so the
+  counter-cyclical gap premium in \texttt{i\_10y} never enters the FX jumper loop.%
 }
-\begin{equation}\tag{B.MF.4}\label{eq:B:i_10y}
-  i^{10y}_{t}
+\begin{equation}\tag{B.MF.4}\label{eq:B:i_10y_eh}
+  i^{10y,eh}_{t}
   \;=\;
   \frac{i_{AU,t} + PV_{t}(i^{\mathrm{gap}})}{100}
   + tp_{t}
   + cp^{\mathrm{gap}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{i\_10y}: Market 10Y government bond yield (2026-08-08): the
+  expectations-hypothesis rate minus counter-cyclical gap premia -- a term premium on
+  the expected labour-gap path (ECB-BASE prices term premia off expected output gaps)
+  and an optional realized-gap term (off by default; PEER-B's $ri10y$ analogue).
+  Domestic borrowing rates blend from this market rate.%
+}
+\begin{equation}\tag{B.MF.25}\label{eq:B:i_10y}
+  i^{10y}_{t}
+  \;=\;
+  i^{10y,eh}_{t}
+  - \chi_{i10y,u}\,\bigl(100\,u^{\mathrm{gap}}_{t-1}\bigr)
+  - \chi_{i10y,pv}\,\bigl(100\,PV_{t}(u^{\mathrm{gap}})\bigr)
 \end{equation}
 
 % ----------------------------------------------------------

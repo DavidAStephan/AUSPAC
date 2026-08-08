@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 a4e1740379..., HEAD ed9bd82ac7, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-07T19:57:14)
+% Source: dynare/aux/model_object.json (mod_sha1 a0a3ab2bda..., HEAD 4bb788e4e8, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-08T09:09:05)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -104,6 +104,7 @@ $\hat{h}$ & \texttt{h\_gap} & Hours-per-worker cyclical gap & fraction \\
 $h^*_{gap}$ & \texttt{h\_star\_gap} & Trend hours-per-worker structural gap & fraction \\
 $hd^{gap}$ & \texttt{hd\_gap} & Housing demand gap (demographic + affordability) & fraction \\
 $i_{10y}$ & \texttt{i\_10y} & 10Y government bond yield & pp/quarter \\
+\texttt{i\_10y\_eh} & \texttt{i\_10y\_eh} & expectations-hypothesis long rate (pv\_i + tp + cp\_gap): the UIP/s\_gap reader; i\_10y = this minus the counter-cyclical gap premia\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $i_{BBB}$ & \texttt{i\_BBB} & BBB corporate bond rate & pp/quarter \\
 $i_{COE}$ & \texttt{i\_COE} & Cost of equity & pp/quarter \\
 $i_F$ & \texttt{i\_F} & Financial sector discount rate & pp/quarter \\
@@ -209,6 +210,7 @@ $\ln n_{nm}$ & \texttt{ln\_n\_level\_nm} & Non-mining employment log-level (PAC 
 \texttt{ln\_q\_svc\_rep} & \texttt{ln\_q\_svc\_rep} & Services division VA level (log-dev, SS=0), report-only: shared market potential ln\_QN\_nm\_cyc + yhat\_svc\_rep/(s\_div\_svc*w\_qn\_nm).\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln r_w$ & \texttt{ln\_rw\_level} & Real wage log-level & log \\
 $\ln wdr$ & \texttt{ln\_wdr} & World demand log-level & log \\
+\texttt{ln\_wdr\_cap} & \texttt{ln\_wdr\_cap} & gradual capacity-absorption state for the kappa\_xq export-capacity leg (SS=0; chi\_wdrcap-gated)\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{ln\_wdr\_dd} & \texttt{ln\_wdr\_dd} & de-drifted world-demand. CES input levels ln\_K\_nm/ln\_N\_eff (trend g\_y) are declared once with the LT\_Y deflator below.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $\ln x^{eq}$ & \texttt{ln\_x\_eq} & Export equilibrium level & log \\
 $\ln x$ & \texttt{ln\_x\_level} & Export log-level & log \\
@@ -398,7 +400,7 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_DIFF\_LAG\_862} & \texttt{AUX\_DIFF\_LAG\_862} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-4))} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_46\_1} & \texttt{AUX\_ENDO\_LAG\_46\_1} & Dynare auxiliary: lag 1 of \texttt{i\_gap} & pp/quarter \\
 \texttt{AUX\_ENDO\_LAG\_221\_1} & \texttt{AUX\_ENDO\_LAG\_221\_1} & Dynare auxiliary: lag 1 of \texttt{s\_gap} & fraction \\
-\texttt{AUX\_ENDO\_LAG\_1067\_1} & \texttt{AUX\_ENDO\_LAG\_1067\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
+\texttt{AUX\_ENDO\_LAG\_1074\_1} & \texttt{AUX\_ENDO\_LAG\_1074\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
 \texttt{AUX\_ENDO\_LAG\_78\_1} & \texttt{AUX\_ENDO\_LAG\_78\_1} & Dynare auxiliary: lag 1 of \texttt{yhat\_nm\_dem} & fraction \\
 \texttt{AUX\_ENDO\_LAG\_118\_1} & \texttt{AUX\_ENDO\_LAG\_118\_1} & Dynare auxiliary: lag 1 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_118\_2} & \texttt{AUX\_ENDO\_LAG\_118\_2} & Dynare auxiliary: lag 2 of \texttt{dln\_k\_m} & see parent \\
@@ -415,22 +417,22 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_ENDO\_LAG\_118\_13} & \texttt{AUX\_ENDO\_LAG\_118\_13} & Dynare auxiliary: lag 13 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_118\_14} & \texttt{AUX\_ENDO\_LAG\_118\_14} & Dynare auxiliary: lag 14 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_118\_15} & \texttt{AUX\_ENDO\_LAG\_118\_15} & Dynare auxiliary: lag 15 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1112\_1} & \texttt{AUX\_ENDO\_LAG\_1112\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
-\texttt{AUX\_ENDO\_LAG\_1142\_1} & \texttt{AUX\_ENDO\_LAG\_1142\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_2} & \texttt{AUX\_ENDO\_LAG\_1142\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_3} & \texttt{AUX\_ENDO\_LAG\_1142\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_4} & \texttt{AUX\_ENDO\_LAG\_1142\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_5} & \texttt{AUX\_ENDO\_LAG\_1142\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_6} & \texttt{AUX\_ENDO\_LAG\_1142\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_7} & \texttt{AUX\_ENDO\_LAG\_1142\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_8} & \texttt{AUX\_ENDO\_LAG\_1142\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_9} & \texttt{AUX\_ENDO\_LAG\_1142\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_10} & \texttt{AUX\_ENDO\_LAG\_1142\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_11} & \texttt{AUX\_ENDO\_LAG\_1142\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_12} & \texttt{AUX\_ENDO\_LAG\_1142\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_13} & \texttt{AUX\_ENDO\_LAG\_1142\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_14} & \texttt{AUX\_ENDO\_LAG\_1142\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1142\_15} & \texttt{AUX\_ENDO\_LAG\_1142\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1119\_1} & \texttt{AUX\_ENDO\_LAG\_1119\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
+\texttt{AUX\_ENDO\_LAG\_1149\_1} & \texttt{AUX\_ENDO\_LAG\_1149\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_2} & \texttt{AUX\_ENDO\_LAG\_1149\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_3} & \texttt{AUX\_ENDO\_LAG\_1149\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_4} & \texttt{AUX\_ENDO\_LAG\_1149\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_5} & \texttt{AUX\_ENDO\_LAG\_1149\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_6} & \texttt{AUX\_ENDO\_LAG\_1149\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_7} & \texttt{AUX\_ENDO\_LAG\_1149\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_8} & \texttt{AUX\_ENDO\_LAG\_1149\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_9} & \texttt{AUX\_ENDO\_LAG\_1149\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_10} & \texttt{AUX\_ENDO\_LAG\_1149\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_11} & \texttt{AUX\_ENDO\_LAG\_1149\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_12} & \texttt{AUX\_ENDO\_LAG\_1149\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_13} & \texttt{AUX\_ENDO\_LAG\_1149\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_14} & \texttt{AUX\_ENDO\_LAG\_1149\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1149\_15} & \texttt{AUX\_ENDO\_LAG\_1149\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
 
 \midrule[0.4pt]
 \multicolumn{4}{l}{\textbf{Exogenous variables (innovations / shocks)}}\\[2pt]

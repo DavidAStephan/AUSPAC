@@ -260,7 +260,14 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  the same class: a genuine wiring change to the export block, tripwire
 %                                  fired as designed, determinacy holds (root at 40.1% of the re-measured
 %                                  1.2253 boundary). R1 re-measured this vintage — see the report.
-EIG_PIN = struct('R2', 1.090356, 'R1', 2.216602);
+% 2026-08-08 theta=0 closure re-pin: R2 1.090356 -> 1.091724 (+1.25e-03 rel), R1 2.216602 -> 2.216565
+%                                  (-1.4e-05 rel), moved by the theta_dem/theta_dem_nmk = 0 CANDIDATE +
+%                                  its closure devices (kappa_xq 0.24 via ln_wdr_cap, theta_rer_com 0.214,
+%                                  chi_i10y_pv 4.00 on the i_10y/i_10y_eh split, chi_m_cyc 0.50;
+%                                  chi_i10y_u ruled out by the ray attribution) -- the rate-block split is
+%                                  a genuine wiring change; tripwire fired as designed, determinacy holds
+%                                  at both regimes (research/theta_zero_closure_2026-08-08/DIAG_PV.txt).
+EIG_PIN = struct('R2', 1.091724, 'R1', 2.216565);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
