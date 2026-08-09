@@ -320,7 +320,21 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  stock-flow wealth accumulation (theta_fw/s_fw/kappa_ihq), and
 %                                  alpha_tr_tauG restored 0.05 -> 0.40. bk_ok holds in BOTH forward regimes
 %                                  (n_exp==nsfwrd==3 and ==11); root at 44.5% of the verified 1.2311 boundary.
-EIG_PIN = struct('R2', 1.090895348, 'R1', 2.216539019);
+% 2026-08-09 XM housing re-pin: R2 1.090895348 -> 1.090871168 (-2.22e-05 rel), R1 2.216539019 ->
+%                                  2.221156931 (+2.08e-03 rel — the LARGEST R1 displacement recorded,
+%                                  and expected: XM-H1/H3 change the housing PAC block's own target
+%                                  composition, and the R1 jumper set is 5 PV roots + 6 PAC roots).
+%                                  Moved by the dwelling-investment package (research/
+%                                  dwelling_investment_comparison_2026-08-09/COMPARISON.md): H1 routes
+%                                  the rate channel through uc_h_gap (mortgage rate + adaptive capital
+%                                  gain + property tax) retiring the bare policy-rate pair; H2 adds the
+%                                  hd_gap scarcity leg so supply finally sees the shortage; H3 moves the
+%                                  relative-price leg into the TARGET with FR-BDF's 4:1 new/existing
+%                                  split and puts the accelerator in CHANGE form. bk_ok holds in both
+%                                  forward regimes (n_exp==nsfwrd==3 and ==11); R2 at 44.5% of the
+%                                  verified 1.2311 boundary. Note the level-price target did NOT trip
+%                                  the near-unit-root hazard that keeps beta_rent_ph at zero.
+EIG_PIN = struct('R2', 1.090871168, 'R1', 2.221156931);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

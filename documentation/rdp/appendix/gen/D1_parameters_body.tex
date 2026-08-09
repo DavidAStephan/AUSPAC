@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 0e4cbb709d..., HEAD 7c72e94873, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T14:23:39)
+% Source: dynare/aux/model_object.json (mod_sha1 7a9fe75f79..., HEAD 04886feab4, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T15:22:26)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -32,8 +32,8 @@
 \texttt{a\_c\_w} & Wealth anchor (housing MPC; LR loading ~0.12) & 0.11933174224343678 & Cal \\
 \texttt{a\_c\_y} & Permanent-income elasticity (= 1 $-$ rho\_c\_aux) & 1.0 & Est \\
 \texttt{a\_c\_yh} & Disposable-income leg elasticity (= 1 $-$ rho\_c\_aux) & 1.0 & Est \\
-\texttt{a\_ih\_i} & SR real-rate loading $\times$100 display ($\div$100 in ih\_hat; = $-$a\_ih\_pi) & -0.3132 & Est \\
-\texttt{a\_ih\_pi} & Pair of a\_ih\_i & 0.3132 & Est \\
+\texttt{a\_ih\_i} & SR real-rate loading $\times$100 display ($\div$100 in ih\_hat; = $-$a\_ih\_pi) & 0.0 & Est \\
+\texttt{a\_ih\_pi} & Pair of a\_ih\_i & 0.0 & Est \\
 \texttt{a\_ih\_u} & Unemployment loading (zero) & 0.0 & Cal \\
 \texttt{a\_ih\_y} & Unit income elasticity (= 1 $-$ rho\_ih\_aux) & 0.3010 & Est \\
 \texttt{a\_n\_i} & Rate gap loading (zero) & 0.0 & Cal \\
@@ -344,7 +344,10 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.23866348448687355 & Cal \\
 \texttt{a\_c\_pv} & XM-C3 (2026-08-09): weight on the EXPECTED-minus-CURRENT income tilt (pv\_yh - yh\_ratio\_hat)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{a\_ib\_CIT} & Set to -0.011 but referenced by no equation in au\_pac.mod or aux\_business\_inv\_nm.mod; Dynare lists it assigned-but-unused.\,\textsuperscript{\dag} & -0.011 & \textsc{[status?]} \\
-\texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & 0.0 & \textsc{[status?]} \\
+\texttt{a\_ih\_hd} & XM-H2 (2026-08-09): (1-rho\_ih\_aux)*1.0 --- UNIT elasticity of desired housing investment to the\,\textsuperscript{\dag} & 0.3010 & \textsc{[status?]} \\
+\texttt{a\_ih\_ph} & existing-house-price leg, = 0.144*(1-rho\_ih\_aux); FR-BDF gamma\_2 analogue (positive)\,\textsuperscript{\dag} & 0.0433904020752270 & \textsc{[status?]} \\
+\texttt{a\_ih\_pnew} & NEW-housing-cost leg, = 4.0 x a\_ih\_ph (FR-BDF 2.2/0.55); enters with a MINUS in ih\_hat\,\textsuperscript{\dag} & 0.1735616083009079 & \textsc{[status?]} \\
+\texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & -0.3132 & \textsc{[status?]} \\
 \texttt{a\_n\_pop} & Loads the population-growth deviation dln\_pop\_bar(-1) into the non-mining employment target n\_hat; LR effect is a\_n\_pop/(1-rho\_n\_aux).\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{a\_n\_rw} & Real-wage-level loading in the non-mining employment target n\_hat; /100 bridges percent-class ln\_rw\_level to fraction; LR dent -0.062.\,\textsuperscript{\dag} & -0.0159 & \textsc{[status?]} \\
 \texttt{a\_pQ\_GST} & CES dual cost coeffs: pinned by CES calibration, NOT free params & 0.05 & \textsc{[status?]} \\
@@ -376,7 +379,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{b4\_n} & depth-3 PAC; b4 stays zero & 0 & \textsc{[status?]} \\
 \texttt{b\_HtM\_tr} & extra MPC on the transfer-income gap (transfers higher MPC than the average) & 0.0 & \textsc{[status?]} \\
 \texttt{b\_fill\_n} & ACTIVATION KNOB (v2): vacancy-filling friction q\_gap -> employment-ECM speed. 0 => ECM bit-identical. & 0.00 & \textsc{[status?]} \\
-\texttt{b\_ph\_ih} & Tobin-Q (price-to-cost) elasticity of housing investment & 0.0778 & \textsc{[status?]} \\
+\texttt{b\_ph\_ih} & Tobin-Q (price-to-cost) elasticity of housing investment & 0.0 & \textsc{[status?]} \\
 \texttt{beta1\_tp} & domestic cyclical TP loading on yhat\_au(-1) (fraction units; stabilising) & 1.0 & \textsc{[status?]} \\
 \texttt{beta2\_tp} & US->AU term-premium pass-through & 0.30 & \textsc{[status?]} \\
 \texttt{beta\_c} & Quarterly PV decay 0.95 for pv\_yh and pv\_r\_lh\_gap; live in the forward branch, and used by build\_pv\_var.m to mint the VAR literals.\,\textsuperscript{\dag} & 0.95 & \textsc{[status?]} \\

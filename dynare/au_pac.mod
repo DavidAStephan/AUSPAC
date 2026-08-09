@@ -360,6 +360,9 @@ parameters
 	a_ih_pi
 	a_ih_u
 	a_ih_y
+	a_ih_hd
+	a_ih_ph
+	a_ih_pnew
 	a_n_i
 	a_n_pi
 	a_n_pop
@@ -1297,7 +1300,9 @@ lambda_kacc = 0.05;                                                             
 omega_ih = 0.3;
 // Tobin-Q house-price channel b_ph_ih*ph_gap(-1): house prices drive residential construction.
 // Monetary impulse transmits THROUGH house prices (no separate direct user-cost term, would double-count).
-b_ph_ih = 0.0778;  // Tobin-Q (price-to-cost) elasticity of housing investment
+b_ph_ih = 0.0;     // RETIRED by XM-H3 (was 0.0778): the Tobin-Q price-to-cost leg moved from the SHORT RUN to the
+                   // TARGET, where every reference has it, and split into its two legs (a_ih_ph / a_ih_pnew). Term kept
+                   // in the equation and zeroed for traceability (the alpha_c_w / b_HtM pattern).
 c_eg    = 0.5481;  // adaptive expected-capital-gains loading on dln_ph(-1)
 kappa_mort = 0.048;   // Nominal mortgage-rate-gap loading (+0.048, entered with a minus) in dln_ih_star_bar; multiplied by lambda_hyst=0, so currently inert.
 kappa_10 = 0.97;   // Quarterly PV decay 0.97 on the policy rate in pv_i, which sets the long rate i_10y = pv_i + tp + cp_gap; also mints the VAR literal.
@@ -1870,7 +1875,16 @@ kappa_ph_hyst = 0.03;   // housing-investment hysteresis term (used only by the 
 kappa_ih_inc = 0.03;
 // Housing forward dwelling-stock anticipation: desired stock trends with population => dln_I_H ~ dln_pop.
 // dln_pop_bar is exogenous, so this is monetary-IRF-neutral; activates housing's forward response only to demographics.
-kappa_ih_pop = 1.0;     // unit pass-through of population-driven desired-stock growth to housing investment
+kappa_ih_pop = 1.0;     // unit pass-through of population-driven desired-stock growth to housing investment.
+                        // XM-H4 (2026-08-09) TESTED: dln_pop_bar reaches this equation TWICE — here, and inside
+                        // ln_Leff_cyc, the ih_hat anchor (unit LR elasticity via a_ih_y). No reference does that,
+                        // so it was probed for a double count. VERDICT: it is a pure SPEED device. Under a
+                        // permanent +1% population shift, ln_K_dw @Q200 is 0.9652 / 0.9660 / 0.9668 % at
+                        // kappa_ih_pop = 0 / 0.5 / 1 — identical to 3 decimal places — while the Q40 transition
+                        // moves 0.4211 -> 0.4362. The permanent level stays where it belongs, in ln_Leff_cyc.
+                        // (The 0.97 rather than 1.00 at Q200 is horizon, not bias: at delta_h=0.00718/q the stock
+                        // half-life is ~96q, so Q200 is barely two of them.) NO double count; leg stands.
+                        // Artefact: dynare/diagnostics/xm_housing_probe_report.txt
 kappa_ib_y = 0.06;   // Output-gap loading in desired business-investment trend growth dln_ib_star_bar; multiplied by lambda_hyst=0, so currently inert.
 // P2 (2026-08-08, fiscal F3): AU steady-state vector from in-repo ABS data (5232 T28 / 5512 GFS / 5206),
 // replacing FR-BDF's France-verbatim wp736 eq.123-125 values (were: w_F -2.8, w_G -1.6, w_N 0.08,
@@ -2091,7 +2105,13 @@ beta_phy     = 0.0;     // RETIRED: cyclical house-price LEVEL target not AU-ide
 beta_phuc    = 0.0;     // RETIRED: cyclical user-cost LEVEL target not AU-identified (cyclical real-rate already enters dln_ph via alpha_ph_r)
 c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg)
 rho_tau_prop = 0.90;    // property-tax-rate gap persistence
-a_ih_uc      = 0.0;     // RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a_ih_i); report-only
+a_ih_uc      = -0.3132;  // XM-H1 (2026-08-09): LIVE. Composite housing user-cost loading in ih_hat, at the
+                         // magnitude the retired a_ih_i carried (see the block at a_ih_i). [SUPERSEDED: was 0.0,
+                         // "RETIRED: composite user-cost LEVEL not AU-identified ... report-only". That is a
+                         // statement about AU identification, not about the channel — ECB-BASE ESTIMATES this
+                         // elasticity at -0.16 and calls it "statistically significant and economically important",
+                         // and FR-BDF at -0.071. Doctrine permits imposing a theory target where the local estimate
+                         // is insignificant; it does not permit calling a live family channel "report-only".]
 omega_dep    = 0.70;    // CASH-rate share of the deposit-rate anchor
 spread_dep   = -0.15;   // mean deposit-rate margin BELOW the blended anchor (pct/q)
 rho_dep      = 0.80;    // deposit-rate repricing smoothing
@@ -2114,6 +2134,18 @@ theta_stamp  = 2.0;     // OTC-B: stamp-duty CAPITALISATION into the house-price
                         //   user-cost-of-ownership route). 1pp stamp duty -> ~2% lower ph_eq. CALIBRATED (capitalisation est.).
 rho_uc_tr    = 0.95;    // trend real-user-cost persistence (slow, reverting <1 -> BK-safe)
 beta_rent_ph = 0.0;     // rent-capitalization OFF (BK-infeasible: loading the I(1) rent into the reverting ph_eq injects a near-unit-root mode); kept declared
+// ⚠ DISCLOSED DIVERGENCE (XM-F6, 2026-08-09): with beta_phy = 0 (income, retired), beta_phuc = 0 (user cost,
+// retired) and beta_rent_ph = 0 (rents, BK-infeasible), the house-price TARGET ph_eq reduces to
+// -theta_uc*uc_trend - theta_stamp*tau_stamp_gap. AUSPAC's house price is therefore momentum (rho_ph = 0.51)
+// + real rate (alpha_ph_r = -0.83) + scarcity (alpha_ph_hd = 0.85) around a slow trend anchor, with no income,
+// rent or user-cost level target. ECB-MC eq.59 targets rp^H* = alpha + beta_1*yh - beta_1*kh + beta_3*uc^HP —
+// income, the housing STOCK at the same coefficient with opposite sign (an inverted demand curve), and the user
+// cost; PEER-A builds its Q on RENTS net of a vacancy rate and rental tax. Note AUSPAC carries p_Qdw_level (rents)
+// live and does not use it here. The beta_rent_ph reason is a genuine stationarity constraint of the gap
+// architecture, not an oversight — but the resulting thinness of ph_eq is a real divergence and is recorded as
+// one. NB XM-H3 did NOT hit this hazard: loading the relative-price LEVEL into the reverting ih_hat left
+// max|eig| essentially unmoved (R2 1.090898 -> 1.090871), so the near-unit-root problem is specific to the
+// I(1) rent, not to level-price targets generally.
 
 var ph_eq uc_h_gap tau_prop_gap;   // house-price fundamentals target, composite housing user-cost gap, property-tax gap
 var uc_trend;                       // slowly-reverting trend real user cost -> ph_eq SS price-rent ratio
@@ -2221,13 +2253,13 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
 	[blockname='',name='ln_ih_level']
 	// Tobin-Q price-to-cost ph_gap-(p_IH-p_C)/100 + c_eg capital-gains momentum
-diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+yhat_au*b3_ih+b_ph_ih*(ph_gap(-1)-(p_IH_level(-1)-p_C_level(-1))/100)+c_eg*dln_ph(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;
+diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-1))+b2_ih*diff(ln_ih_level(-2))+pac_expectation_pac_ih+b3_ih*(yhat_au-yhat_au(-1))+b_ph_ih*(ph_gap(-1)-(p_IH_level(-1)-p_C_level(-1))/100)+c_eg*dln_ph(-1)+kappa_ih_pop*dln_pop_bar+eps_ih;   // XM-H3 (2026-08-09): TWO repairs, both the level-in-a-growth-equation form retired from consumption at XM-C5. (i) The RELATIVE-PRICE leg moved to the TARGET (a_ih_ph / a_ih_pnew) and b_ph_ih zeroed: in a growth equation a level gap implies a long-run level effect OUTSIDE the target, here b_ph_ih/b0_ih = 0.144. All three European references put relative prices IN the target (ECB-BASE eq.17 beta_2^ih, ECB-MC beta_rppd_ihd, FR-BDF gamma_1/gamma_2). (ii) The ACCELERATOR is now b3_ih*(yhat_au - yhat_au(-1)), a CHANGE, matching ECB-BASE/ECB-MC theta^ih*(Dy_t - Dybar_t) and FR-BDF-update's beta_2 on D(output gap). ⚠ The .mod comment at b3_ih ALREADY described the regressor as "contemp Dy-ytilde" while the code carried the gap LEVEL — comment and code described different objects, and the code has been moved to what the comment (and the family) says. b3_ih is flagged insignificant, so nothing rests on the value.
 
 	[blockname='',name='ih_hat']
 	// housing-inv target; a_ih_i/a_ih_pi in display space (i_gap/pi_au_gap /100 explicit)
 	// FR-BDF FIX: income leg = exogenous trend (ln_Leff_cyc), not capital-inclusive aggregate potential ln_QN_cyc (which embeds the
 	// dwelling-capital deepening -> housing chased its own capital -> +1.43 overshoot). Same disease/fix as ib_hat. Rate/user-cost legs unchanged.
-	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_Leff_cyc(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+a_ih_uc*uc_h_gap(-1)+eps_var_ih;   // +composite housing user-cost gap (a_ih_uc)
+	ih_hat =  rho_ih_aux*ih_hat(-1)+ln_Leff_cyc(-1)*a_ih_y+(i_gap(-1)/100)*a_ih_i+(pi_au_gap(-1)/100)*a_ih_pi+u_gap(-1)*a_ih_u+a_ih_uc*uc_h_gap(-1)+a_ih_hd*hd_gap(-1)+a_ih_ph*ph_gap(-1)-a_ih_pnew*((p_IH_level(-1)-p_C_level(-1))/100)+eps_var_ih;   // XM-H2 (2026-08-09): +a_ih_hd*hd_gap = the SCARCITY leg. hd_gap (the dwellings-per-capita gap) drove HOUSE PRICES hard (alpha_ph_hd=0.8547, the .mod's "only adopted hd leg") but reached SUPPLY nowhere: a housing shortage raised prices and touched construction only second-hand, through the small b_ph_ih relative-price leg. PEER-A wires its dwelling-demand shifter qdemd DIRECTLY into investment (a11dw) AND into the trend grdw. For an economy whose housing policy debate IS supply responsiveness to shortage, a supply block that cannot see the shortage is the wrong shape. hd_gap rises when population outgrows the dwelling stock (= dln_pop_bar - dln_k_dw, accumulated at rho_hd=0.714), so the loading is POSITIVE.   // +composite housing user-cost gap (a_ih_uc)
 
 	[blockname='',name='ln_n_level']
 	// employment composite: market clone (carved) + non-market public + mining + agriculture (weights sum to 1.0)
@@ -4020,6 +4052,14 @@ b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 // --- Housing inv PAC ---
 b0_ih       = 0.5397;   // ECM speed on I*_H/I_H (PROMOTED 2026-07-24 fix-fleet B12: sample extended 2014Q4->2023Q4,
                         // truncation ruled accidental; N=122, t=10.27; was 0.2974 t=3.88 N=70. kappa_pac_ih recomputes live.)
+                        // ⚠ DISCLOSED DIVERGENCE (XM-F4, 2026-08-09): this is the largest housing EC speed in the
+                        // comparator set by a wide margin. Half-life 0.9 quarters, against ECB-MC IT 2.9, FR-BDF-update
+                        // 5.9, ECB-BASE 6.6, ECB-MC ES 7.9 / DE 11.8 / FR 19.5 / NL 115, and FR-BDF wp736 12.0.
+                        // AUSPAC closes its housing gap inside a quarter where the family takes 3-20. It is a PROMOTED
+                        // AU ESTIMATE (t=10.27, N=122) and doctrine protects it — do NOT rewrite it toward the family
+                        // — but it is why the level-in-a-growth-equation legs repaired at XM-H3 had implied long-run
+                        // level effects as small as they did (a fast EC divides them down), and it should be defended
+                        // in prose rather than left to look like an oversight.
 b1_ih       = 0.2910;   // Dlog I_H lag (PROMOTED 2026-07-24 B12: t=3.30 on extended sample -- apartment-boom cycle identifies
                         // the lag; was 0.0609 insig t=0.49. Estimator-side chi_ih 0.0578->0.2723.)
 b3_ih       = 0.2179;   // contemp Δy-ỹ (insig, right-signed)
@@ -4145,9 +4185,62 @@ rho_rKB_aux  =  0.162;
 // Housing-investment PAC auxiliary
 rho_ih_aux   =  0.699;
 // structural housing target (flexible accelerator): ih_hat = rho*ih_hat(-1) + (1-rho)*(income - sigma_h*real-rate).
-a_ih_y       =  0.3010;  // (1-rho_ih_aux)*1.0 — unit income elasticity
-a_ih_i       = -0.3132;  // DISPLAY SPACE, /100 in ih_hat; = -a_ih_pi (real rate)
-a_ih_pi      =  0.3132;  // pair of a_ih_i (real rate (i_gap-pi_au_gap)/100)
+a_ih_y       =  0.3010;  // (1-rho_ih_aux)*1.0 — unit income elasticity.
+                         // ⚠ DISCLOSED DIVERGENCE (XM-F8, 2026-08-09): the ANCHOR is ln_Leff_cyc — effective labour
+                         // supply (pop x participation x hours x (1-u*) x lambdaN) — not output and not permanent
+                         // income. ECB-BASE eq.17 anchors on OUTPUT with the elasticity imposed at 1 ("+ y_t"),
+                         // ECB-MC on log(YER), FR-BDF eq.66/36 on PV(y_H), the SAME permanent-income object its
+                         // consumption target uses. Since XM-C3 made AUSPAC's consumption target read pv_yh, there
+                         // is now a symmetry argument for doing the same here. Anchoring the desired dwelling stock
+                         // on effective population is defensible on its own terms — arguably the more natural
+                         // long-run driver for housing specifically — but it IS a divergence and is recorded as one.
+// XM-H3 (2026-08-09): the housing Tobin-Q split. AUSPAC wrote ONE parameter on
+// (existing price - new-housing cost), i.e. equal and opposite coefficients. FR-BDF estimates the two legs FREELY and its
+// data rejects that restriction decisively: wp736 eq.66 / update eq.36 give gamma_1 = -2.2 (s.e. 0.11) on the NEW-housing
+// deflator and gamma_2 = +0.55 (s.e. 0.036) on the EXISTING-housing deflator — same signs as AUSPAC's restriction, but a
+// FACTOR OF FOUR apart. Economically: building is expensive (new-price up -> build less) and existing houses are valuable
+// (existing-price up -> build more), and the construction-cost leg dominates, so a general housing-price inflation that
+// lifts BOTH prices REDUCES housing investment. The 4:1 ratio is IMPOSED from FR-BDF; the SCALE is carried over unchanged
+// from the retired b_ph_ih (implied LR elasticity 0.144 on the existing-price leg), so this pass changes the SHAPE of the
+// relative-price channel without re-sizing it. Both legs remain an order of magnitude below FR-BDF's absolute levels — a
+// disclosed divergence, not closed here. Calibrated-disclosed, per doctrine (impose theory, disclose calibration).
+a_ih_ph      =  0.0433904020752270;   // existing-house-price leg, = 0.144*(1-rho_ih_aux); FR-BDF gamma_2 analogue (positive)
+a_ih_pnew    =  0.1735616083009079;   // NEW-housing-cost leg, = 4.0 x a_ih_ph (FR-BDF 2.2/0.55); enters with a MINUS in ih_hat
+a_ih_hd      =  0.3010;  // XM-H2 (2026-08-09): (1-rho_ih_aux)*1.0 — UNIT elasticity of desired housing investment to the
+                         // dwellings-per-capita gap, IMPOSED on the same construction as a_ih_y and for the same reason: a 1%
+                         // shortfall of dwellings per head calls for a 1% higher desired dwelling STOCK, and with I/K pinned at
+                         // (g+delta) on the BGP that is a 1% higher desired investment flow. NOT a second population channel:
+                         // hd_gap is forced by (dln_pop_bar - dln_k_dw), so it is TRANSITIONAL — it decays as the stock catches
+                         // up, while the permanent level effect of population stays where it belongs, in ln_Leff_cyc. The leg
+                         // therefore speeds the transition without touching the long run. Calibrated-disclosed; PEER-A a11dw is
+                         // the precedent and its listing carries no coefficient values.
+// XM-H1 (2026-08-09): the housing-investment RATE CHANNEL now runs through the composite user
+// cost uc_h_gap, not the bare real POLICY rate. Every reference puts a user cost in the target and
+// none uses the policy rate: ECB-BASE eq.17-18 and ECB-MC eq.14 carry
+//   uc^H = alpha^uc,H + delta^H + r^NFC - E[Drp^H]   (the CORPORATE lending rate — residential
+//   investment is modelled "from the firm's side"), FR-BDF wp736 eq.66 / update eq.36 carry
+//   gamma_3*[i_LH - PV(pi_Q) + delta_H - (ibar - pibar_Q)] on the HOUSEHOLD lending rate, PEER-B
+//   uses the 10-year bond plus a yield-curve slope term, PEER-A a short/long mix plus the mortgage
+//   rate inside its affordability term. AUSPAC was the only one of the five whose dwelling
+//   investment responded to the POLICY rate.
+// The object was already here and already correct — uc_h_gap is ECB-BASE eq.18 plus a property-tax
+// term the ECB version lacks (mortgage-rate gap - expected inflation + property tax - adaptive
+// capital gain) — but it was multiplied by ZERO at both of its readers and labelled report-only.
+// ⚠ That zero was invisible to the guards: Check E is transitive on the REFERENCE graph and the
+// references existed, and find_dead_names sees a referenced name. A live-looking channel carrying
+// no load is exactly the staleness class this project names as its dominant failure mode.
+// SIZE IS DELIBERATELY UNCHANGED AT ADOPTION: a_ih_uc = -0.3132 reproduces the magnitude the
+// retired a_ih_i carried (LR -1.0405 on a fraction-form real-rate gap = -0.26% of housing
+// investment per annualised percentage point), so this pass RE-ROUTES the channel without
+// re-sizing it. The family's implied sensitivity is -1.7% (FR-BDF) to -2.4% (ECB-BASE) per
+// annualised pp, i.e. 7-9x larger; that gap is a SEPARATE, disclosed divergence and is not closed
+// here, because re-routing and re-sizing at once would make the gate evidence unreadable.
+// What the re-routing buys, at unchanged size: the mortgage rate (i_lh, with omega_lh/rho_lh/
+// spread_lh pass-through) replaces the cash rate; the adaptive capital gain c_eg_h*dln_ph enters
+// the target as it does in every reference; and the property-tax gap becomes a live housing lever.
+a_ih_i       =  0.0;     // RETIRED by XM-H1 (was -0.3132): the real-POLICY-rate pair is superseded by
+a_ih_pi      =  0.0;     // a_ih_uc on the composite user cost. Terms kept in the equation, zeroed for
+                         // traceability (the alpha_c_w / alpha_c_r pattern).
 a_ih_u       =  0.0;
 
 w_cpi_food        = 0.17;    // Food + non-alc bev

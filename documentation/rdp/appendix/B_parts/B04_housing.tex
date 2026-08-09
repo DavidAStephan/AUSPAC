@@ -10,30 +10,55 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_ih\_level}: Housing investment log-level accumulator (PAC state
-  variable).%
+  \texttt{diff(ln\_ih\_level)}: Housing investment PAC \emph{short-run} equation ---
+  error correction toward $\hat{ih}$ with the forward PAC expectation, the
+  change-form output accelerator, the adaptive capital-gain term and the
+  population leg.  [\textsc{corrected} 2026-08-09: this slot previously displayed a
+  bare accumulator identity $\ln IH^{lev}_t = \ln IH^{lev}_{t-1} + \Delta\ln ih_t$,
+  which is not the tagged equation --- the same defect the consumption appendix
+  carried for \texttt{c\_hat}.]%
 }
 \begin{equation}\tag{B.H.1}\label{eq:B:ln_ih_level}
-  \ln IH^{\mathrm{level}}_{t}
-  \;=\;
-  \ln IH^{\mathrm{level}}_{t-1} + \Delta\ln ih_{t}
+\begin{aligned}
+  \Delta\ln IH^{\mathrm{level}}_{t}
+  \;=\;&
+  b_{0}^{ih}\!\left(\hat{ih}_{t-1} - \ln IH^{\mathrm{level}}_{t-1}\right)
+  + b_{1}^{ih}\,\Delta\ln IH^{\mathrm{level}}_{t-1}
+  + b_{2}^{ih}\,\Delta\ln IH^{\mathrm{level}}_{t-2}
+  + E_{t}[\cdots]_{\hat{ih}} \\
+  &+ b_{3}^{ih}\!\left(\hat{y}^{au}_{t} - \hat{y}^{au}_{t-1}\right)
+   + \underbrace{b_{ph,ih}\!\left(ph^{\mathrm{gap}}_{t-1}
+       - \frac{p_{IH,t-1}-p_{C,t-1}}{100}\right)}_{=\,0\ \text{since XM-H3}}
+   + c_{eg}\,\Delta\ln ph_{t-1}
+   + \kappa_{ih,pop}\,\Delta\ln \overline{pop}_{t}
+   + \varepsilon_{ih,t}
+\end{aligned}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ih\_hat}: Housing investment PAC short-run equation; polynomial
-  adjustment cost around the effective labour supply target, with income
-  gap and MCE expectation terms.%
+  \texttt{ih\_hat}: Housing investment \emph{target} --- the desired level toward which
+  the PAC accumulator error-corrects.  Anchored on effective labour supply, with the
+  composite housing user cost (XM-H1), the dwellings-per-capita scarcity gap (XM-H2)
+  and the two relative-price legs (XM-H3).  [\textsc{corrected} 2026-08-09: this slot
+  previously displayed a garbled version of the \emph{short-run} equation.]%
 }
 \begin{equation}\tag{B.H.2}\label{eq:B:ih_hat}
+\begin{aligned}
   \hat{ih}_{t}
-  \;=\;
-  b_{0}^{ih}\!\left(\ln L^{\mathrm{eff,cyc}}_{t} - \hat{ih}_{t-1}\right)
-  + b_{1}^{ih}\,\Delta\ln ih_{t-1}
-  + b_{3}^{ih}\,\hat{y}_{AU,t}
-  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
-  + \varepsilon_{ih,t}
+  \;=\;&
+  \rho^{ih}_{\mathrm{aux}}\,\hat{ih}_{t-1}
+  + a_{ih,y}\,\ln L^{\mathrm{eff,cyc}}_{t-1}
+  + \underbrace{a_{ih,i}\frac{i^{\mathrm{gap}}_{t-1}}{100}
+     + a_{ih,\pi}\frac{\pi^{au,\mathrm{gap}}_{t-1}}{100}}_{=\,0\ \text{since XM-H1}}
+  + a_{ih,u}\,u^{\mathrm{gap}}_{t-1} \\
+  &+ a_{ih,uc}\,uc^{H,\mathrm{gap}}_{t-1}
+   + a_{ih,hd}\,hd^{\mathrm{gap}}_{t-1}
+   + a_{ih,ph}\,ph^{\mathrm{gap}}_{t-1}
+   - a_{ih,pnew}\,\frac{p_{IH,t-1}-p_{C,t-1}}{100}
+   + \varepsilon_{var\_ih,t}
+\end{aligned}
 \end{equation}
 
 % ----------------------------------------------------------

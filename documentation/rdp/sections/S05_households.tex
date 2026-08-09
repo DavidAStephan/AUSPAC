@@ -492,8 +492,10 @@ form, anchored to effective labour supply to prevent capital-chasing at the targ
 \begin{equation}
 \widehat{\imath h}_t = \rho_{ih,\mathrm{aux}}\,\widehat{\imath h}_{t-1}
   + a_{ih,y}\,\ln Leff^{cyc}_{t-1}
-  + a_{ih,i}\,\frac{\tilde{\imath}_{t-1}}{100}
-  + a_{ih,\pi}\,\frac{\tilde{\pi}^{au}_{t-1}}{100}
+  + a_{ih,uc}\,uc^{H,gap}_{t-1}
+  + a_{ih,hd}\,hd^{gap}_{t-1}
+  + a_{ih,ph}\,ph^{gap}_{t-1}
+  - a_{ih,pnew}\,\frac{p^{IH}_{t-1} - p^C_{t-1}}{100}
   + \varepsilon^{var,ih}_t.
 \label{eq:ih_target}
 \end{equation}
@@ -503,10 +505,60 @@ unit elasticity $a_{ih,y} = 1 - \rho_{ih,\mathrm{aux}} = 0.301$ (imposed by theo
 not the capital-inclusive aggregate potential.  Anchoring to effective labour supply
 rather than aggregate output removes the positive feedback loop by which a high
 dwelling stock raises aggregate potential, which previously generated the $+1.43$
-capital-chasing overshoot.  The real-rate restriction $a_{ih,i} = -a_{ih,\pi}$ is
-the standard user-cost form, and the unemployment and user-cost-level legs are
-retired ($a_{ih,u} = a_{ih,uc} = 0$) because neither is identified on the available
-AU sample.
+capital-chasing overshoot.  This anchor is itself a divergence and is disclosed as one:
+ECB-BASE anchors residential investment on \emph{output} with the elasticity imposed at
+unity, ECB-MC on $\log(YER)$, and FR-BDF on the \emph{permanent income} term $PV(y_H)$ ---
+the same object its consumption target uses \citep{angelini2019ecbbase,lemoine2019frbdf}.
+
+The remaining three arguments were re-wired in August 2026 to the family's structure.
+The \emph{rate} channel now runs through the composite housing user cost
+$uc^{H,gap}$ --- mortgage-rate gap, less expected inflation, plus the property-tax gap,
+less an adaptive capital gain --- rather than through the bare real \emph{policy} rate.
+Every reference puts a user cost in this target and none uses the policy rate: ECB-BASE
+and ECB-MC use $uc^H = \alpha^{uc,H} + \delta^H + r^{NFC} - E\Delta rp^H$ on the
+\emph{corporate} lending rate (residential investment is modelled from the firm's side),
+FR-BDF uses the household lending rate, PEER-B the ten-year bond with a yield-curve slope
+term, and PEER-A a short/long mix with the mortgage rate inside its affordability term.
+[\textsc{superseded}: through the 2026-08-08 vintage the rate channel was
+$a_{ih,i}\tilde{\imath}/100 + a_{ih,\pi}\tilde{\pi}^{au}/100$ with the real-rate
+restriction $a_{ih,i} = -a_{ih,\pi} = -0.3132$, and both $a_{ih,u}$ and $a_{ih,uc}$ were
+zero, the latter described as ``not identified on the available AU sample'' and
+report-only.  The user-cost object itself was fully built --- it is ECB-BASE's equation
+(18) plus a property-tax term the ECB version lacks --- but was multiplied by zero at
+both of its readers.  Note that ECB-BASE \emph{estimates} this elasticity at $-0.16$ and
+describes it as statistically significant and economically important, and FR-BDF at
+$-0.071$: non-identification on Australian data is a statement about the sample, not
+about the channel.]  The loading is set at $a_{ih,uc} = -0.3132$, reproducing the
+magnitude the retired policy-rate leg carried, so the re-wiring changes the channel's
+\emph{route} without changing its \emph{size}; the family's implied sensitivity is some
+seven to nine times larger, which remains a disclosed divergence.
+
+The \emph{scarcity} leg $a_{ih,hd}\,hd^{gap}$ is new.  The dwellings-per-capita gap
+drove house prices hard ($\alpha_{ph,hd} = 0.855$) but reached supply nowhere: a housing
+shortage raised prices and touched construction only second-hand.  PEER-A wires its
+dwelling-demand shifter directly into investment and into the trend.  For an economy
+whose housing debate is precisely the responsiveness of supply to shortage, a supply
+block that cannot see the shortage is the wrong shape.  The elasticity is imposed at
+unity on the same construction as $a_{ih,y}$ and for the same reason --- a one per cent
+shortfall of dwellings per head calls for a one per cent higher desired stock, and with
+$I/K$ pinned at $(g+\delta)$ on the balanced growth path that is a one per cent higher
+investment flow.  It is not a second population channel: $hd^{gap}$ is forced by
+$\Delta\ln\overline{pop} - \Delta\ln k^{dw}$ and therefore decays as the stock catches
+up, leaving the permanent level effect where it belongs, in $\ln Leff^{cyc}$.
+
+The two \emph{relative-price} legs are the housing Tobin's~$q$, moved here from the
+short-run equation and split.  All three European references put relative prices in the
+target, and FR-BDF estimates the new- and existing-housing legs \emph{separately},
+obtaining $\gamma_1 = -2.2$ (s.e.\ 0.11) on the new-housing deflator and
+$\gamma_2 = +0.55$ (s.e.\ 0.036) on the existing-housing deflator --- same signs as a
+symmetric ratio restriction would give, but a factor of four apart.  Building is
+expensive, existing houses are valuable, and the construction-cost leg dominates, so a
+general housing-price inflation that lifts both prices \emph{reduces} housing
+investment.  AUSPAC imposes FR-BDF's $4{:}1$ ratio and carries the \emph{scale} over
+unchanged from the retired short-run leg, so this changes the shape of the
+relative-price channel without re-sizing it; both legs remain an order of magnitude
+below FR-BDF's absolute levels, disclosed.  The unemployment leg $a_{ih,u}$ stays at
+zero.
 
 \subsubsection{Short-run equation}
 \label{sec:ih_sr}
@@ -519,29 +571,38 @@ The short-run level law is a second-order PAC error-correcting toward the target
   &= b^{ih}_0\!\left(\widehat{\imath h}_{t-1} - \ln I^H_{t-1}\right)
    + b^{ih}_1\,\Delta\ln I^H_{t-1}
    + \mathrm{PAC}^{ih}_t
-   + b^{ih}_3\,\hat{y}^{au}_t \notag \\
+   + b^{ih}_3\!\left(\hat{y}^{au}_t - \hat{y}^{au}_{t-1}\right) \notag \\
 &\quad
-   + b^{ih}_{ph}\!\left(ph^{gap}_{t-1}
-       - \frac{p^{IH}_{t-1} - p^C_{t-1}}{100}\right)
+   + \underbrace{b^{ih}_{ph}\!\left(ph^{gap}_{t-1}
+       - \frac{p^{IH}_{t-1} - p^C_{t-1}}{100}\right)}_{=\,0\ \text{since 2026-08-09}}
    + c_{eg}\,\Delta\ln P^H_{t-1}
    + \kappa_{ih,\mathrm{pop}}\,\Delta\ln\overline{pop}_t
    + \varepsilon^{ih}_t.
 \label{eq:ih_sr}
 \end{align}
 %
-Three behavioural additions sit on top of the bare PAC structure.  The Tobin-Q
-price-to-construction-cost margin $b^{ih}_{ph}(ph^{gap} - (p^{IH} - p^C)/100)$
-isolates real house prices relative to building costs: when prices rise faster
-than construction costs the incentive to build is high; specification testing
-confirms this ratio regressor fits better than the price level alone
-($R^2$ 0.144 vs 0.134) and resolves the 2021--24 episode where prices rose but
-construction costs rose faster.  Adaptive expected capital gains $c_{eg}$ on
-lagged real price growth provide a momentum mechanism consistent with survey
-evidence of extrapolative expectations among Australian property investors.
-Unit population pass-through $\kappa_{ih,\mathrm{pop}}\,\Delta\ln\overline{pop}$
-is the demand-side counterpart to the dwelling-pressure gap $hd^{gap}$: each
-percentage-point rise in the population growth rate adds one percentage point to
-housing-investment growth in the long run.
+Two behavioural additions sit on top of the bare PAC structure, and one was removed.
+[\textsc{superseded}: the Tobin-$q$ price-to-construction-cost margin
+$b^{ih}_{ph}(ph^{gap} - (p^{IH}-p^C)/100)$ used to sit here, justified by specification
+testing against the price level alone ($R^2$ 0.144 versus 0.134).  It has moved to the
+target and been split, for the reason given there: a level gap inside a growth equation
+implies a long-run level effect \emph{outside} the target the error correction defines
+--- here $b^{ih}_{ph}/b^{ih}_0 = 0.144$ --- which is the same form retired from the
+consumption equation in the same pass.]  The accelerator $b^{ih}_3$ is now a
+\emph{change} in the output gap rather than its level, matching ECB-BASE's and ECB-MC's
+$\theta^{ih}(\Delta y_t - \Delta\bar{y}_t)$ and FR-BDF-update's $\beta_2$ on the
+contemporaneous change in the output gap; the parameter's own documentation already
+described the regressor this way while the code carried the level.  Adaptive expected
+capital gains $c_{eg}$ on lagged real price growth provide a momentum mechanism
+consistent with survey evidence of extrapolative expectations among Australian property
+investors; the same object now also enters the target through $uc^{H,gap}$, as it does
+in every reference.  Unit population pass-through
+$\kappa_{ih,\mathrm{pop}}\,\Delta\ln\overline{pop}$ is the demand-side counterpart to
+the dwelling-pressure gap $hd^{gap}$.  It was tested for double counting against the
+population content already inside $\ln Leff^{cyc}$ and cleared: under a permanent one
+per cent population shift the dwelling stock ends at the same level for
+$\kappa_{ih,\mathrm{pop}} = 0$, $0.5$ and $1$, and only the transition speed differs, so
+the leg is a speed device and the permanent level stays in the target.
 
 In the production (REGIME~=~0) and HYBRID (REGIME~=~2) configurations the PAC
 term $\mathrm{PAC}^{ih}$ is the FR-BDF growth-neutral form
@@ -819,7 +880,7 @@ reduces transactional activity.
 Under the headline 100-basis-point monetary tightening (VAR, REGIME~=~0; output-gap
 trough $-0.493$ per cent at Q9 from \texttt{CURRENT\_IRF\_PINS.txt}), the housing
 block moves early and large in its own units: house prices trough at $-1.25$ per cent
-(Q7), net wealth at $-0.809$ per cent (Q15), leverage $d2y^{gap}$ at $-0.181$ per cent
+(Q7), net wealth at $-0.809$ per cent (Q15), leverage $d2y^{gap}$ at $-0.182$ per cent
 (Q9, \texttt{CURRENT\_IRF\_PINS.txt}), and housing-investment growth at $-0.245$ per cent
 per quarter (Q4).  Housing remains the early-moving, rate-sensitive expenditure
 component, leading business investment (Section~\ref{sec:investment}) and
