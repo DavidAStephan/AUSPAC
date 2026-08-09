@@ -322,6 +322,7 @@ var
 @#endif
 	uc_k
 	cg_k
+	rp_k   // XM-B3: relative price of business capital goods vs the non-mining market VA price (p_IB_level - pQ_level_nm), percent-class, SS=0. Level leg of the user cost (FR-BDF eq.65 P_IB/P_Q; ECB-MC DE_Y_ITD) AND the argument cg_k smooths.
 	uc_k_gap
 	w_F
 	w_G
@@ -355,7 +356,6 @@ parameters
 	beta_cl
 	beta_ct
 	beta_cp
-	a_ib_CIT
 	a_ih_i
 	a_ih_pi
 	a_ih_u
@@ -634,6 +634,8 @@ parameters
 	delta
 	delta_k
 	lambda_kacc
+	theta_kq   // XM-B1: user-cost loading inside the Tobin-q capital gap = sigma_nm/(1-alpha_nm); DERIVED
+	chi_rpk    // XM-B3b switch: relative-price LEVEL leg of uc_k (0 = OFF, the shipped default; 1 = the family form)
 	gamma_oil
 	gamma_w
 	gamma_x
@@ -1012,9 +1014,12 @@ h_pac_c_var_q_m_gap_lag_1 = 0.0040715393286378;
 h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0038408199243975;
 h_pac_c_var_yhat_dw_gap_lag_1 = 0.0062373387705308;
 h_pac_c_var_yhat_us_lag_1 = 0.0013695973505504;
-a_ib_CIT = -0.011;   // Set to -0.011 but referenced by no equation in au_pac.mod or aux_business_inv_nm.mod; Dynare lists it assigned-but-unused.
+// XM-B6 (2026-08-09): a_ib_CIT = -0.011 DELETED — declared, assigned, and referenced by no
+// equation in au_pac.mod or aux_business_inv_nm.mod (its own comment said so). Dead since the
+// "21 dead params" sweep of 2026-07-28 missed it.
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
-a_rKB_uc = 60.0;    // business user-cost-gap loading on rKB_hat (calibrated)
+// a_rKB_uc: XM-B2 (2026-08-09) — no longer a free constant here; DERIVED from rho_rKB_aux and
+// uc_k_ss further down (search "XM-B2"), because it is a log-linearisation constant, not a taste.
 b2_ih = 0;
 h_pac_ih_constant = -0.0000000414914063;                                                            // frozen VAR-belief PAC constant, dwelling investment
 h_pac_ih_var_dln_pcom_lag_1 = 0.0000186055124440;
@@ -1522,6 +1527,34 @@ w_ttb15     = 0.024836;
 w_ttb16     = 0.020270;
 // Non-mining CES + capital/export/import shares:
 alpha_nm    = 0.35;     // non-mining-market CES capital share
+// XM-B1 (2026-08-09, business-investment family re-read): user-cost loading inside the Tobin-q
+// capital gap. DERIVED, not calibrated. PEER-A's q is MPK/user-cost (A3b) and PEER-B's is
+// cash-flow-rate/cost-of-capital (7.investblock.prg:194) — both carry the user cost in the
+// DENOMINATOR. AUSPAC's lambda_kacc leg imported the numerator only, which made it a pure damper
+// on the rate channel. Requiring the block's long run to reproduce the CES answer
+// k = -(sigma/(1-alpha))*rKB for ANY lambda_kacc pins theta_kq = sigma_nm/(1-alpha_nm) exactly:
+//   0 = b0(alpha*k - sigma*rKB - k) + lambda*(-theta_kq*rKB - k)  =>  k = -(sigma/(1-alpha))*rKB.
+// Assigned AFTER alpha_nm (above) and sigma_nm (:1127) — order matters.
+theta_kq    = sigma_nm/(1 - alpha_nm);   // = 0.8255
+// XM-B3b (2026-08-09) SWITCH — relative-price LEVEL leg of uc_k. BUILT, MEASURED, SHIPPED OFF.
+// All four references carry it (FR-BDF eq.65 multiplies the whole bracket by P_IB/P_Q; ECB-MC's
+// code by DE_Y_ITD(-1)=ITD/YED; PEER-B divides cash flow by pibpt*kt(-1); PEER-A carries
+// rkdman*piman/pkman in the q denominator), and it is the missing AU channel: 1-omega_pib = 32.2%
+// of AU business capital goods are IMPORTED (:1415), so today a PERMANENT real depreciation
+// reaches desired capital only as a decaying cg_k blip. The loading is derived, not calibrated
+// (UC = RP*X, RP_ss=1 => d UC = uc_k_ss*rp_k/100), and at chi_rpk=1 it works exactly as derived
+// (probe diagnostics/xmB_totperm_probe.m: eps_tot_perm x10 => rp_k -0.254% => uc_k -0.0079 %/q =>
+// rKB_hat -0.00315 = the log-user-cost move EXACTLY => k +0.26% = -theta_kq*rKB).
+// WHY IT SHIPS OFF: it is the one leg of this pass that fails the §3 battery. It gives a
+// PERMANENT ToT shock a PERMANENT hold on the capital stock, so aggregate potential moves
+// permanently while demand-side GDP does not follow it (imported machines raise capacity without
+// raising GDP, and theta_dem=0 leaves no reconciliation EC). check_bk_var's eps_tot_perm reversion
+// leg goes 0.025/0.277 = 9.1% of peak -> 0.029/0.273 = 10.5%, over the 10% threshold. The probe
+// traces the residual to Q6000: it SETTLES (max|eig(T)|=1.0, flat from Q400), it does not diverge —
+// it is the demand-vs-VA wedge of register §1.-20, which is CLOSED and must not be re-chased.
+// The wedge is therefore pre-existing (9.1% on the incumbent); this leg enlarges it by 14%.
+// Principal's ruling owed. chi_rpk=0 is bit-identical to the pre-B3b model.
+chi_rpk     = 0;
 eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity.
 w_x_res     = 0.515788;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
@@ -2298,7 +2331,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// PAC restriction rejected on ex-mining series -> ECM speeds retained; SR driver = yhat_nm
 	[blockname='',name='ln_ib_level_nm']
-	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_lambdaN(-1))-ln_K_nm(-1))+eps_ib_nm;
+	diff(ln_ib_level_nm) =  b0_ib*(ib_hat(-1)-ln_ib_level_nm(-1))+b1_ib*diff(ln_ib_level_nm(-1))+b2_ib*diff(ln_ib_level_nm(-2))+pac_expectation_pac_ib_nm+((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib+lambda_kacc*((ln_N_eff(-1)+ln_lambdaN(-1))-theta_kq*rKB_hat(-1)-ln_K_nm(-1))+eps_ib_nm;   // XM-B1 (2026-08-09): the Tobin-q gap gains the USER COST (-theta_kq*rKB_hat). PEER-A's q is MPK/user-cost (A3b: numerator = CES marginal product, denominator = the real long rate + risk + delta*p_I/p_K) and PEER-B's is ar_cf/cc (7.investblock.prg:194, estimated on ar_cf-cc); AUSPAC imported the NUMERATOR ONLY. Under this model's own supply function (dln_y_star_nm at :2491) the old gap (ln_N_eff+ln_lambdaN-ln_K_nm) is proportional to log MPK and to nothing else, so the leg could see "capital is scarce relative to labour" but never "capital is cheap": a rate cut lowered desired capital's denominator and this leg PUSHED BACK. Measured cost: it cut the long-run user-cost elasticity of capital from the structural -sigma_nm/(1-alpha_nm) = -0.8255 to -b0*sigma/((1-alpha)*b0+lambda) = -0.4583, i.e. 0.555x. With theta_kq the long run is -sigma_nm/(1-alpha_nm) EXACTLY and INDEPENDENTLY of lambda_kacc, which returns the accelerator to being a speed rather than a level lever. TFP/labour 1:1 is untouched (rKB=0, ell=1 => k=1 as before). TWINNED WITH XM-B2 (a_rKB_uc) — see the parameter block; neither may land alone.
 
 	[blockname='',name='pac_expectation_pac_n_nm']
 @#if REGIME == 1
@@ -2876,15 +2909,28 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
-	uc_k =  (wacc - pibar_au) + 100 * delta_k - cg_k + alpha_CIT * tau_CIT_gap;   // deflate the non-mining user cost by the ex-mining VA price piQ_dom (not aggregate piQ), so a ToT windfall doesn't spike it. P6 (2026-08-08, investment F2): the capital-gains term is now the SMOOTHED cg_k, not the raw quarterly (pi_ib - piQ_dom)
+	uc_k =  (wacc - pibar_au) + 100 * delta_k - (1 - delta_k) * cg_k + chi_rpk*(uc_k_ss/100) * rp_k + alpha_CIT * tau_CIT_gap;   // P6 (2026-08-08, investment F2): the capital-gains term is the SMOOTHED cg_k, not the raw quarterly relative-price change. XM-B3b (2026-08-09, SWITCH-GATED chi_rpk, ships 0 = OFF — see the parameter block for the measured reason): + the relative-price LEVEL leg (uc_k_ss/100)*rp_k. FR-BDF eq.65 MULTIPLIES the whole bracket by P_IB/P_Q and ECB-MC's code multiplies by DE_Y_ITD(-1)=ITD/YED; PEER-B divides cash flow by pibpt*kt(-1); PEER-A carries rkdman*piman/pkman in the q denominator. AUSPAC had the relative price's GROWTH (cg_k) and no LEVEL at all, so a PERMANENT shift in the cost of capital goods reached desired capital only as a decaying blip. That matters here more than in Europe: 1-omega_pib = 32.2% of AU business capital goods are imported (:1415), so the exchange-rate -> imported-capital-goods -> investment channel was missing outright. The loading is DERIVED, not calibrated: UC = RP*X with RP_ss=1 gives d UC = X_ss*d log RP = uc_k_ss*(rp_k/100). SS-neutral (rp_k_ss=0) => uc_k_ss unchanged, no re-derivation. XM-B4: the (1-delta_k) weight on cg_k is ECB-MC's (1-DE_BU_D_ITR/100)*DE_HGPDR and ECB-BASE eq.10's -(1-delta)*Drp.
 
 	// P6 (2026-08-08, investment F2): expected capital-gains state — a one-quarter relative-price surprise is
 	// not an expected capital gain, but uc_k feeds rKB_hat at gain a_rKB_uc=60, so raw pass-through injected
 	// pure quarterly price noise into the investment target. Every reference model filters this term; AUSPAC
 	// passed it through raw. Backward AR smoother (rho_cg=0.85, ~4.6q half-life), SS-neutral: at SS
 	// pi_ib=piQ_dom=pi_ss_au so cg_k=0, i.e. uc_k_ss is unchanged and no re-derivation is needed.
+	// XM-B3 (2026-08-09): the relative price of business capital goods, as a LEVEL. Both legs of
+	// the user cost (the capital gain below and the level term above) now read ONE index — the
+	// level and the growth of the same relative price were previously measured against two
+	// different deflators. pQ_level_nm (non-mining MARKET VA price) is the correct denominator for
+	// the non-mining business CES FOC, and it preserves P6's stated motive: mining is excluded, so
+	// a ToT windfall still cannot spike the user cost (it excludes dwellings/non-market too).
+	// STATIONARY by the model's own construction: pi_ib error-corrects to
+	// p_IB_star_level = omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level at b_ECM_pib=0.07 (:3148),
+	// so rp_k -> (1-omega_pib)*(p_M_level - pQ_level_nm), the real import price. SS = 0 (both are
+	// SS-0 log-deflator levels), percent-class.
+	[blockname='',name='rp_k']
+	rp_k = p_IB_level - pQ_level_nm;
+
 	[blockname='',name='cg_k']
-	cg_k = rho_cg * cg_k(-1) + (1 - rho_cg) * (pi_ib - piQ_dom);
+	cg_k = rho_cg * cg_k(-1) + (1 - rho_cg) * (rp_k - rp_k(-1));
 
 	[blockname='',name='uc_k_gap']
 	uc_k_gap = uc_k - uc_k_ss;   // stationary real-WACC user-cost gap (%/q) -> feeds the live business-investment user cost rKB_hat
@@ -3647,7 +3693,8 @@ steady_state_model;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
     uc_k           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
-    cg_k           = 0;    // expected capital gains zero at SS (pi_ib = piQ_dom = pi_ss_au) (P6 2026-08-08)
+    rp_k           = 0;    // relative price of capital goods at SS (p_IB_level = pQ_level_nm = 0) (XM-B3 2026-08-09)
+    cg_k           = 0;    // expected capital gains zero at SS (rp_k constant) (P6 2026-08-08, re-pointed XM-B3 2026-08-09)
     uc_k_gap       = 0;    // user-cost gap zero at SS
     dln_uc_k       = 0;
 
@@ -4181,6 +4228,18 @@ rho_ib_aux   =  0.694;   // AR persistence of ib_hat target (used by live ib_hat
 
 // Business-investment USER COST gap auxiliary
 rho_rKB_aux  =  0.162;
+// XM-B2 (2026-08-09): a_rKB_uc is a LOG-LINEARISATION constant, not a free calibration. Every
+// reader of rKB_hat treats it as the LOG user cost — ib_hat and the PAC both carry -sigma_nm*rKB_hat
+// (FR-BDF wp736 eq.63, "-sigma*log rKB"), and dln_ib_star_bar carries -sigma_nm*Delta rKB_hat. For
+// that reading to hold, the LONG-RUN gain of rKB_hat on uc_k_gap must be 1/uc_k_ss:
+//   a_rKB_uc/(1-rho_rKB_aux)/100 = 1/uc_k_ss  =>  a_rKB_uc = 100*(1-rho_rKB_aux)/uc_k_ss = 33.875.
+// The old free value 60.0 made the target see 1.771x the true log-user-cost movement. Same class of
+// defect P6 fixed for the CIT leg (alpha_CIT free 0.02 -> structural uc_k_ss/(1-tau)); the MAIN leg
+// was left free. TWINNED WITH XM-B1: the two errors currently offset (measured LR d log K/d log UC
+// = -0.812 today vs the structural -0.826; B1 alone gives -1.462, B2 alone -0.458, B1+B2 -0.8255).
+// Either alone moves the long-run rate channel by +77%/-45%; together the change is +1.7%.
+// Assigned AFTER rho_rKB_aux (above) and uc_k_ss (:1863) — order matters.
+a_rKB_uc     =  100*(1 - rho_rKB_aux)/uc_k_ss;   // = 33.875; business user-cost-gap loading on rKB_hat (DERIVED)
 
 // Housing-investment PAC auxiliary
 rho_ih_aux   =  0.699;

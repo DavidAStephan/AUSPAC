@@ -8,7 +8,7 @@
 %   - Symbolic parameters only; no numeric values
 %   - One-line italic purpose note above each equation naming the
 %     code-level equation name in \texttt{}
-% Equation count: 18
+% Equation count: 19  (rp_k added, XM-B3 2026-08-09)
 % ============================================================
 
 \subsection*{BUSINESS INVESTMENT}
@@ -16,32 +16,46 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ln\_ib\_level\_nm}: Non-mining business investment log-level;
-  PAC accumulator integrating quarterly investment growth into the stock.%
+  \texttt{ln\_ib\_level\_nm}: Non-mining business investment log-level --- the block's
+  behavioural equation. Second-order PAC/error-correction to the desired-investment target
+  $\widehat{ib}$, the growth-neutral PAC expectation, a lagged de-trended output-growth
+  accelerator, and the Tobin-$q$ capital-gap accelerator.%
 }
 \begin{equation}\tag{B.BI.1}\label{eq:B:ln_ib_level_nm}
-  \ln IB^{nm,\mathrm{level}}_{t}
-  \;=\;
-  \ln IB^{nm,\mathrm{level}}_{t-1} + \Delta\ln ib^{nm}_{t}
+\begin{aligned}
+  \Delta \ln IB^{nm,\mathrm{level}}_{t}
+  \;=\;& b_{0}^{ib}\bigl(\widehat{ib}_{t-1} - \ln IB^{nm,\mathrm{level}}_{t-1}\bigr)
+        + b_{1}^{ib}\,\Delta \ln IB^{nm,\mathrm{level}}_{t-1}
+        + b_{2}^{ib}\,\Delta \ln IB^{nm,\mathrm{level}}_{t-2}
+        + E_{t}[\cdots]_{\widehat{ib}^{nm}} \\[2pt]
+   & + b_{3}^{ib}\,\frac{\hat{y}^{nm,\mathrm{dem}}_{t-1}-\hat{y}^{nm,\mathrm{dem}}_{t-2}}{w^{qn}_{nm}}
+     + \lambda_{kacc}\Bigl[\bigl(\ell^{eff}_{t-1}+\lambda^{N}_{t-1}\bigr)
+       - \theta_{kq}\,\hat{r}^{KB}_{t-1} - k^{nm}_{t-1}\Bigr]
+     + \varepsilon_{ib,nm,t}
+\end{aligned}
 \end{equation}
+
+\noindent
+The bracketed term is the Tobin-$q$ gap: desired capital, net of its user cost at
+$\theta_{kq}=\sigma_{nm}/(1-\alpha_{nm})$, less actual capital. That loading is not free ---
+it is the value at which the block's long-run user-cost elasticity of capital equals the CES
+answer $-\sigma_{nm}/(1-\alpha_{nm})$ for \emph{any} $\lambda_{kacc}$, so the accelerator sets
+the speed of convergence and not its destination. PEER-A's $q$ (A3b) and PEER-B's $ar^{cf}/cc$
+carry the user cost in the same place.
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ib\_hat}: Non-mining business investment PAC short-run equation;
-  polynomial adjustment cost around the de-drifted potential output target,
-  with lagged investment terms, the output gap, and an MCE expectation
-  term.%
+  \texttt{ib\_hat}: Desired non-mining business investment --- the CES first-order condition
+  for capital, smoothed by an auxiliary AR($\rho_{ib}$). Capital-inclusive non-mining
+  potential less the user-cost term at the CES substitution elasticity.%
 }
 \begin{equation}\tag{B.BI.2}\label{eq:B:ib_hat}
-  \hat{ib}^{nm}_{t}
+  \widehat{ib}_{t}
   \;=\;
-  b_{0}^{ib}\!\left(\ln QN^{nm,\mathrm{cyc}}_{t} - \hat{ib}^{nm}_{t-1}\right)
-  + b_{1}^{ib}\,\Delta\ln ib_{t-1}
-  + b_{2}^{ib}\,\Delta\ln ib_{t-2}
-  + b_{3}^{ib}\,\hat{y}_{nm,t}
-  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
-  + \varepsilon_{ib,t}
+  \rho_{ib}\,\widehat{ib}_{t-1}
+  + (1-\rho_{ib})\Bigl(\ln QN^{nm,\mathrm{cyc}}_{t-1} - \sigma_{nm}\,\hat{r}^{KB}_{t-1}\Bigr)
+  + \varepsilon_{var,ib,t}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -70,26 +84,36 @@
 \begin{equation}\tag{B.BI.4}\label{eq:B:dln_ib_m}
   \Delta\ln ib^{m}_{t}
   \;=\;
-  \rho_{ibm}\,\Delta\ln ib^{m}_{t-1}
-  + \alpha_{ibm,pcom}\,pcom^{\mathrm{gap}}_{t-1}
-  + \beta_{\mathrm{pac}}\,E_{t}[\cdots]
+  b_{0}^{ibm}\bigl(\widehat{ib}^{m}_{t-1} - \ln ib^{m,\mathrm{cyc}}_{t-1}\bigr)
+  + b_{1}^{ibm}\,\Delta\ln ib^{m}_{t-1}
+  + E_{t}[\cdots]_{\widehat{ib}^{m}}
+  + b_{3}^{ibm}\,\frac{\Delta\ln pcom_{t}}{100}
   + \varepsilon_{ib,m,t}
 \end{equation}
+
+\noindent
+The error-correction reads the de-drifted companion $\ln ib^{m,\mathrm{cyc}}$, not the
+trending level, so the $I(1)$ mining capex path does not blow the correction term.
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{ib\_m\_hat}: Mining investment PAC short-run equation; adjustment
-  to an implicit target driven by commodity price signals and PAC
-  dynamics.%
+  \texttt{ib\_m\_hat}: Desired mining investment (an identity, no residual): the
+  domestically-retained quasi-rent cash-flow gap, a domestic-rate term, and the effective
+  labour-supply trend, so mining capital deepens with the labour input.%
 }
 \begin{equation}\tag{B.BI.5}\label{eq:B:ib_m_hat}
-  \hat{ib}^{m}_{t}
+  \widehat{ib}^{m}_{t}
   \;=\;
-  b_{0}^{ibm}\!\left(\cdots\right)
-  + \cdots
-  + \varepsilon_{ib,m,t}
+  \theta^{cf}_{ibm}\,\frac{cf^{ibm,\mathrm{gap}}_{t}}{100}
+  - \sigma_{ibm}\,\frac{i^{\mathrm{gap}}_{t}}{100}
+  + \ell^{eff,\mathrm{cyc}}_{t}
 \end{equation}
+
+\noindent
+$\sigma_{ibm}=0$ in the shipped calibration: the domestic-rate sensitivity of Australian
+mining capex is not identified, and the slow hurdle-rate smoother PEER-A (\texttt{RRMINT}) and
+PEER-B use in its place was tested against it and rejected.
 
 % ----------------------------------------------------------
 \medskip
@@ -155,9 +179,18 @@
 \begin{equation}\tag{B.BI.10}\label{eq:B:uc_k}
   uc_{k,t}
   \;=\;
-  (wacc_{t} - \bar{\pi}_{AU,t}) + 100\,\delta_{k} - cg_{k,t}
+  (wacc_{t} - \bar{\pi}_{AU,t}) + 100\,\delta_{k} - (1-\delta_{k})\,cg_{k,t}
+  + \chi_{rpk}\,\frac{\overline{uc}_{k}}{100}\,rp^{k}_{t}
   + \alpha_{CIT}\,\tau^{CIT,gap}_{t}
 \end{equation}
+
+\noindent
+The $(1-\delta_k)$ weight on the capital gain is ECB-MC's $(1-\delta)\,\mathrm{HGPDR}$ and
+ECB-BASE eq.~(10). The relative-price \emph{level} leg is the linearisation of the family's
+multiplicative form --- FR-BDF eq.~(65) scales the whole bracket by $P_{IB}/P_{Q}$ and
+ECB-MC's code by $\mathrm{ITD}/\mathrm{YED}$ --- so its loading $\overline{uc}_k/100$ is
+derived rather than calibrated. It ships switched off ($\chi_{rpk}=0$) pending an adoption
+ruling.
 
 % ----------------------------------------------------------
 \medskip
@@ -170,7 +203,21 @@
 \begin{equation}\tag{B.BI.10a}\label{eq:B:cg_k}
   cg_{k,t}
   \;=\;
-  \rho_{cg}\,cg_{k,t-1} + (1-\rho_{cg})\,(\pi^{ib}_{t} - \pi^{Q}_{dom,t})
+  \rho_{cg}\,cg_{k,t-1} + (1-\rho_{cg})\,\bigl(rp^{k}_{t} - rp^{k}_{t-1}\bigr)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{rp\_k}: Relative price of business capital goods (an identity) --- the
+  business-investment deflator less the non-mining market value-added price. Stationary,
+  because $\pi^{ib}$ error-corrects to
+  $\omega_{pib}\,p^{Q}_{nm}+(1-\omega_{pib})\,p^{M}$, so $rp^{k}$ converges on the real
+  import price scaled by the imported share of capital goods. Both legs of the user cost ---
+  the capital gain above and the level term in \eqref{eq:B:uc_k} --- read this one index.%
+}
+\begin{equation}\tag{B.BI.10b}\label{eq:B:rp_k}
+  rp^{k}_{t} \;=\; p^{IB}_{t} - p^{Q}_{nm,t}
 \end{equation}
 
 % ----------------------------------------------------------

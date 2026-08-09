@@ -334,7 +334,24 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  forward regimes (n_exp==nsfwrd==3 and ==11); R2 at 44.5% of the
 %                                  verified 1.2311 boundary. Note the level-price target did NOT trip
 %                                  the near-unit-root hazard that keeps beta_rent_ph at zero.
-EIG_PIN = struct('R2', 1.090871168, 'R1', 2.221156931);
+% 2026-08-09 XM business-investment re-pin: R2 1.090871168 -> 1.090849322 (-2.00e-05 rel); R1
+%                                  2.221156931 -> 2.221157629 (+3.14e-07 rel, INSIDE tol, re-pinned
+%                                  anyway so the pair is measured at one model). Moved by the
+%                                  business-investment package (research/
+%                                  business_investment_comparison_2026-08-09/COMPARISON.md): XM-B1
+%                                  puts the USER COST inside the lambda_kacc Tobin-q gap at the
+%                                  derived theta_kq = sigma_nm/(1-alpha_nm), and its twin XM-B2
+%                                  derives a_rKB_uc = 100*(1-rho_rKB_aux)/uc_k_ss = 33.875 (was a
+%                                  free 60). Both touch the ib_nm PAC block's own feedback, which is
+%                                  where the R2 jumper lives; the small size is expected because the
+%                                  pair is deliberately LONG-RUN and IMPACT neutral (LR d log K/d log
+%                                  UC -0.812 -> -0.8255, the structural value). XM-B4 adds the
+%                                  (1-delta_k) capital-gains weight; XM-B3a re-points cg_k to the new
+%                                  rp_k index. XM-B3b (the relative-price LEVEL leg) is SWITCH-GATED
+%                                  OFF (chi_rpk=0) and contributes nothing to this pin. bk_ok holds
+%                                  in both forward regimes (n_exp==nsfwrd==3 and ==11); R2 at 39.3%
+%                                  of the verified 1.2311 boundary.
+EIG_PIN = struct('R2', 1.090849322, 'R1', 2.221157629);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

@@ -30,7 +30,7 @@ a_pQ_u	Consumption PAC		Unemployment gap loading	Est		seeded from parameters_db.
 a_pQ_w	Wages and prices		Wage → π̂\_Q auxiliary	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 a_pQ_y	Consumption PAC		Output gap loading	Est		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 a_rKB_CIT	Miscellaneous and I-O		unused in realized rKB\_hat (CIT flows via uc\_k's alpha\_CIT); retained for belief-aux consistency			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-a_rKB_uc	Miscellaneous and I-O		business user-cost-gap loading on rKB\_hat (calibrated)	Cal		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
+a_rKB_uc	Miscellaneous and I-O		business user-cost-gap loading on rKB\_hat; DERIVED $=100(1-\rho_{rKB})/\overline{uc}_k$ (XM-B2, 2026-08-09) --- the log-linearisation constant that makes rKB\_hat read as the LOG user cost	Cmp		XM-B2 (2026-08-09): was a free calibration at 60.0; re-derived structurally, see au_pac.mod at the assignment
 a_to_ph	Labour market		Turnover ← house-price momentum	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 a_to_r	Labour market		Turnover ← policy rate (affordability)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 a_to_stamp	Labour market		Turnover ← stamp duty (AU lock-in; conservative)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
@@ -245,6 +245,8 @@ lambda_i	Monetary and financial		Taylor rule inertia (OLS on RBA cash rate vs un
 lambda_ibar_us	Balanced-growth-path and trend parameters		US neutral-rate AR coefficient	Cal		seeded from parameters_db.md [BGP / TREND PARAMETERS]
 lambda_iv	Miscellaneous and I-O		Inventory stock ECM speed	Est		seeded from parameters_db.md [MISCELLANEOUS / I-O PARAMETERS]
 lambda_kacc	Capital and investment		Capital accelerator speed (7→5yr convergence)	Cal		seeded from parameters_db.md [CAPITAL AND INVESTMENT PARAMETERS]
+theta_kq	Capital and investment		user-cost loading inside the Tobin-q capital gap; DERIVED $=\sigma_{nm}/(1-\alpha_{nm})$ (XM-B1, 2026-08-09) --- makes the long-run user-cost elasticity of capital independent of $\lambda_{kacc}$	Cmp		XM-B1 (2026-08-09) business-investment family re-read
+chi_rpk	Capital and investment		switch on the relative-price LEVEL leg of the user cost $(\overline{uc}_k/100)\,rp_k$ (XM-B3b); ships 0 = OFF pending the adoption ruling, 1 = the FR-BDF eq.65 / ECB-MC form	Cal		XM-B3b (2026-08-09): built, measured and switch-gated; at 0 the model is bit-identical to the pre-B3b vintage
 lambda_pcom	FX and commodity		Commodity price long-run reversion (slow; carries the high commodity persistence)	Est		seeded from parameters_db.md [FX AND COMMODITY PARAMETERS]
 lambda_ph	Housing market		House-price ECM speed to fundamentals target (1 − lambda\_ph = 0.81 effective AR root)	Est		seeded from parameters_db.md [HOUSING MARKET PARAMETERS]
 lambda_pi_belief	Miscellaneous and I-O		ESAT-BVAR 2026-07-03			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing

@@ -61,6 +61,9 @@ $\ln IB^{\secnm}_t$ & Non-mining business investment (log level) & fraction \\
 $\gap{\imath b}_t$ & Desired-investment target state & fraction \\
 $\gap{rKB}_t$ & Real user-cost state & fraction \\
 $\ell^{eff,cyc}_t$ & Effective-labour trend (exogenous) & fraction \\
+$\ln QN^{\secnm,cyc}_t$ & Non-mining-market potential output (de-drifted) & fraction \\
+$cg^k_t$ & Smoothed expected capital gain on capital goods & \%/quarter \\
+$rp^k_t$ & Relative price of business capital goods & percent \\
 $uc^k_t$ & User cost of capital & \%/quarter \\
 $uc^k_{gap,t}$ & User-cost gap ($uc^k_t - uc^k_{ss}$) & \%/quarter \\
 $wacc_t$ & Blended WACC & \%/quarter \\
@@ -74,25 +77,27 @@ $\tau^{CIT}_{gap,t}$ & Corporate-income-tax gap & \%/quarter \\
 
 \paragraph{Target.}
 The desired level of non-mining investment error-corrects toward a CES capital-demand
-first-order condition: desired capital is proportional to the exogenous effective-labour-supply
-trend, scaled down by the elasticity-weighted real user cost. As a persistent state estimated
+first-order condition: desired capital is proportional to non-mining-market potential output,
+scaled down by the elasticity-weighted real user cost. As a persistent state estimated
 inside the E-SAT belief-VAR auxiliary,
 
 \begin{equation}
   \label{eq:ib_target}
   \gap{\imath b}_t \;=\; \rho_{ib}\,\gap{\imath b}_{t-1}
-  \;+\; (1-\rho_{ib})\bigl(\ell^{eff,cyc}_{t-1}
+  \;+\; (1-\rho_{ib})\bigl(\ln QN^{\secnm,cyc}_{t-1}
     \;-\; \sigma_{\secnm}\,\gap{rKB}_{t-1}\bigr)
   \;+\; \varepsilon^{var,ib}_t,
 \end{equation}
 
 with target persistence $\rho_{ib} = 0.694$ and the non-mining CES substitution elasticity
 $\sigma_{\secnm} = 0.5366$ estimated from the AU labour factor-demand first-order condition
-(Section~\ref{sec:supply}). Anchoring the target to the \emph{exogenous} effective-labour
-trend $\ell^{eff,cyc}$ --- rather than to capital-inclusive potential output, as in the
-pre-2026 design --- pins $k^* = 0$ and breaks the capital-to-output-to-target feedback loop.
-A permanent increase in labour supply or TFP therefore raises output one-for-one, and the
-capital stock adjusts to the new balanced-growth path rather than amplifying the shock. The
+(Section~\ref{sec:supply}). The anchor is capital-inclusive potential $\ln QN^{\secnm,cyc}$,
+restored in the 2026-08-01 re-anchoring after a two-year interval in which the target read the
+purely exogenous effective-labour trend $\ell^{eff,cyc}$ (a device adopted to break a
+capital-to-output-to-target deepening loop, and superseded once the capital-gap accelerator
+below was given the user cost it needs). Long-run neutrality is preserved: with potential
+$\ln QN^{\secnm,cyc} = \alpha_{\secnm}k^{\secnm} + (1-\alpha_{\secnm})\ell^{eff}$, a permanent
+labour-supply or TFP shock still moves capital and output one-for-one. The
 belief-VAR auxiliary shock $\varepsilon^{var,ib}$ is declared for companion consistency but is
 not activated in the production shocks block, so the target law adds no double-counting relative
 to the realised GDP identity.
@@ -108,12 +113,27 @@ gap,
   \;+\; \varepsilon^{var,rKB}_t,
 \end{equation}
 
-with persistence $\rho_{rKB} = 0.162$ and user-cost-gap loading $a^{rKB}_{uc} = 60$ (calibrated).
-The division by one hundred is an explicit percent-to-fraction unit seam: $uc^k$ is a
-percent-class object (\%/quarter) while $\gap{rKB}$ is fraction-class, consistent with the
-investment flow equation. The user-cost state evolves sluggishly relative to the WACC itself,
-reflecting the empirical finding that desired investment responds to a smoothed measure of the
-cost of capital rather than to its quarter-by-quarter fluctuations.
+with persistence $\rho_{rKB} = 0.162$. The division by one hundred is an explicit
+percent-to-fraction unit seam: $uc^k$ is a percent-class object (\%/quarter) while $\gap{rKB}$
+is fraction-class, consistent with the investment flow equation. The user-cost state evolves
+sluggishly relative to the WACC itself, reflecting the empirical finding that desired
+investment responds to a smoothed measure of the cost of capital rather than to its
+quarter-by-quarter fluctuations.
+
+The loading $a^{rKB}_{uc}$ is not free. Every reader of $\gap{rKB}$ treats it as the
+\emph{log} user cost --- the target above carries $-\sigma_{\secnm}\gap{rKB}$, which is
+\citeauthor{lemoine2019frbdf}'s $-\sigma\log r_{KB}$ (their eq.~63) --- so its long-run gain on
+$uc^k_{gap}$ must be $1/uc^k_{ss}$, giving
+\begin{equation}
+  \label{eq:arkb_derived}
+  a^{rKB}_{uc} \;=\; \frac{100\,(1-\rho_{rKB})}{uc^k_{ss}} \;=\; 33.875 .
+\end{equation}
+Until 2026-08-09 this was a free calibration set at $60$, which made the target respond to
+$1.77$ times the true movement in the log user cost. The correction is deliberately paired with
+the capital-gap repair in equation~\eqref{eq:ib_sr} below: the two errors offset almost exactly,
+so the long-run user-cost elasticity of capital moves only from $-0.812$ to its structural value
+$-\sigma_{\secnm}/(1-\alpha_{\secnm}) = -0.826$, while the \emph{decomposition} of that
+elasticity becomes derived rather than assumed.
 
 \paragraph{User cost of capital.}
 The user cost is a Jorgensonian real cost of capital, measured in \%/quarter:
@@ -122,19 +142,42 @@ The user cost is a Jorgensonian real cost of capital, measured in \%/quarter:
   \label{eq:uc_k}
   uc^k_t \;=\; \bigl(wacc_t - \trend{\pi}^{au}_t\bigr)
   \;+\; 100\,\delta_K
-  \;-\; \bigl(\pi^{IB}_t - \pi^{Q,dom}_t\bigr)
+  \;-\; (1-\delta_K)\,cg^k_t
+  \;+\; \chi_{rpk}\,\frac{uc^k_{ss}}{100}\,rp^k_t
   \;+\; \alpha_{CIT}\,\tau^{CIT}_{gap,t},
+\end{equation}
+
+where the capital-gain term is a backward smoother of the relative price of capital goods and
+$rp^k$ is that relative price in levels,
+\begin{equation}
+  \label{eq:cg_k}
+  cg^k_t = \rho_{cg}\,cg^k_{t-1} + (1-\rho_{cg})\bigl(rp^k_t - rp^k_{t-1}\bigr),
+  \qquad
+  rp^k_t = p^{IB}_t - p^{Q,\secnm}_t,
+  \qquad \rho_{cg} = 0.85 .
 \end{equation}
 
 --- the real (Fisher-deflated) WACC plus physical depreciation ($\delta_K = 0.0134$/quarter,
 equivalent to approximately 5.4~per~cent per year at a quarterly PIM rate, scaled to \%/quarter
-by multiplying by one hundred), minus a relative-price term, plus a corporate-tax wedge. The
-relative-price term $(\pi^{IB} - \pi^{Q,dom})$ deflates the user cost by the \emph{ex-mining}
-domestic VA-price inflation $\pi^{Q,dom}$ rather than the aggregate VA price, so a
-commodity-driven terms-of-trade windfall does not spuriously raise the non-mining user cost.
-The CIT wedge $\alpha_{CIT}\,\tau^{CIT}_{gap}$ ($\alpha_{CIT} = 0.02$, calibrated) feeds the
+by multiplying by one hundred), minus an expected capital gain, plus a relative-price level
+term, plus a corporate-tax wedge. The relative price $rp^k$ is measured against the
+\emph{non-mining market} VA price rather than the aggregate, so a commodity-driven
+terms-of-trade windfall does not spuriously move the non-mining user cost; it is stationary
+because $\pi^{IB}$ error-corrects to a domestic/import composite, so $rp^k$ converges on the
+real import price scaled by the imported share of capital goods ($1-\omega_{pib} = 0.322$).
+Smoothing the capital gain, weighting it $(1-\delta_K)$, and carrying the relative price as a
+\emph{level} are all reference-model forms: \citet{lemoine2019frbdf} eq.~65 multiplies the whole
+bracket by $P_{IB}/P_Q$, and the ECB-MC operational code multiplies by $\mathrm{ITD}/\mathrm{YED}$
+and weights its smoothed capital gain by $(1-\delta)$. The level term ships switched off
+($\chi_{rpk} = 0$) pending an adoption ruling: it is the one leg of the 2026-08-09 pass that
+enlarges the model's residual demand-versus-value-added wedge under a permanent terms-of-trade
+shock, and that wedge is a closed question elsewhere in the model.
+The CIT wedge $\alpha_{CIT}\,\tau^{CIT}_{gap}$ feeds the
 automatic-stabiliser cyclicality of the corporate tax: a boom that raises taxable income tightens
-the effective cost of capital slightly, adding a small built-in damping force.\footnote{The
+the effective cost of capital, adding a built-in damping force. Its loading is the Jorgensonian
+comparative static rather than a calibration --- ECB-MC grosses the whole user cost up by
+$1/(1-\tau)$, so $\mathrm{d}uc/\mathrm{d}\tau = uc/(1-\tau)$ and
+$\alpha_{CIT} = uc^k_{ss}/(1-\trend{\tau}_{CIT}) = 3.534$ at $\trend{\tau}_{CIT} = 0.30$.\footnote{The
 business-investment deflator $\pi^{IB}$ enters through a small ECM with own error-correction
 loading $\alpha_{pib} = -0.086$, which is statistically insignificant and wrong-signed. The term
 is retained for the relative-price channel in $uc^k$ but its weak identification is disclosed.}
@@ -168,7 +211,7 @@ $\kappa_{lev}$ legs carry here.
 
 \paragraph{Short-run equation.}
 The non-mining business-investment level follows an error-correction law with two own-lags, a
-PAC expectation term, a contemporaneous non-mining output-gap accelerator, and the capital-stock
+PAC expectation term, a contemporaneous non-mining output-gap accelerator, and the Tobin-$q$ capital-stock
 accelerator:
 
 \begin{equation}
@@ -180,11 +223,29 @@ accelerator:
   \;+\; b^{ib}_1\,\Delta\ln IB^{\secnm}_{t-1}
   \;+\; b^{ib}_2\,\Delta\ln IB^{\secnm}_{t-2} \\
   &+\; \PV^{ib,\secnm}_t
-  \;+\; b^{ib}_3\,\gap{y}^{\secnm}_t
-  \;+\; \lambda_{kacc}\bigl[(\ell^{eff}_{t-1} + \lambda^N_{t-1}) - k^{\secnm}_{t-1}\bigr]
+  \;+\; b^{ib}_3\,\frac{\gap{y}^{\secnm,dem}_{t-1} - \gap{y}^{\secnm,dem}_{t-2}}{w^{qn}_{\secnm}}
+  \;+\; \lambda_{kacc}\bigl[(\ell^{eff}_{t-1} + \lambda^N_{t-1})
+        - \theta_{kq}\,\gap{rKB}_{t-1} - k^{\secnm}_{t-1}\bigr]
   \;+\; \varepsilon^{ib,\secnm}_t.
   \end{aligned}
 \end{equation}
+
+The accelerator is a lagged \emph{growth} rate of de-trended non-mining demand, matching
+ECB-BASE's and ECB-MC's $\theta^{ib}\Delta y_{t-1}$ (their eq.~12).  The bracketed capital
+term is Tobin's $q$ in gap form: desired capital, net of its user cost, less actual capital.
+Its user-cost loading is derived,
+\begin{equation}
+  \label{eq:theta_kq}
+  \theta_{kq} \;=\; \frac{\sigma_{\secnm}}{1-\alpha_{\secnm}} \;=\; 0.8255 ,
+\end{equation}
+being the unique value at which the block's long-run user-cost elasticity of capital equals the
+CES answer $-\sigma_{\secnm}/(1-\alpha_{\secnm})$ \emph{for any} $\lambda_{kacc}$, so the
+accelerator sets the speed of convergence and not its destination. The channel is imported from
+PEER-A, whose $q$ is the ratio of the marginal product of capital to the user cost (their A3b),
+and it is PEER-B's cash-flow-rate-minus-cost-of-capital driver in another guise; before
+2026-08-09 AUSPAC carried the marginal-product numerator alone, which made the leg a damper on
+the rate channel rather than an accelerator of it, cutting the long-run user-cost elasticity to
+$0.555$ of its structural value.
 
 The PAC expectation $\PV^{ib,\secnm}$ takes the FR-BDF growth-neutral form in REGIME~0
 (production VAR) and REGIME~2 (HYBRID) --- a discounted expected target-growth term that
@@ -193,7 +254,7 @@ vanishes in the long run as $\gap{\imath b}$ converges to its persistent driver:
 \begin{equation}
   \label{eq:ib_pac}
   \PV^{ib,\secnm}_t \;=\; \kappa^{pac}_{ib}\,
-  \bigl(\ell^{eff,cyc}_{t-1} - \sigma_{\secnm}\,\gap{rKB}_{t-1} - \gap{\imath b}_{t-1}\bigr),
+  \bigl(\ln QN^{\secnm,cyc}_{t-1} - \sigma_{\secnm}\,\gap{rKB}_{t-1} - \gap{\imath b}_{t-1}\bigr),
   \qquad \kappa^{pac}_{ib} = 0.0763,
 \end{equation}
 

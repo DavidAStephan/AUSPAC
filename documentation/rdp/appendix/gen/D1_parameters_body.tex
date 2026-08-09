@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 7a9fe75f79..., HEAD 04886feab4, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T15:22:26)
+% Source: dynare/aux/model_object.json (mod_sha1 ae2034aa62..., HEAD ab0fa1dd1d, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T16:08:48)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -156,9 +156,11 @@
 \texttt{xi\_match} & Beveridge vacancy-filling elasticity & 0.50 & Cal \\
 
 \multicolumn{4}{l}{\textit{Capital and investment}}\\[2pt]
+\texttt{chi\_rpk} & switch on the relative-price LEVEL leg of the user cost $(\overline{uc}_k/100)\,rp_k$ (XM-B3b); ships 0 = OFF pending the adoption ruling, 1 = the FR-BDF eq.65 / ECB-MC form & 0 & Cal \\
 \texttt{delta\_k} & Capital depreciation rate (quarterly) & 0.0134 & Cal \\
 \texttt{lambda\_kacc} & Capital accelerator speed (7$\rightarrow$5yr convergence) & 0.05 & Cal \\
 \texttt{rho\_cg} & expected-capital-gains smoother in the business user cost uc\_k & 0.85 & Cal \\
+\texttt{theta\_kq} & user-cost loading inside the Tobin-q capital gap; DERIVED $=\sigma_{nm}/(1-\alpha_{nm})$ (XM-B1, 2026-08-09) --- makes the long-run user-cost elasticity of capital independent of $\lambda_{kacc}$ & 0.8255 & Cmp \\
 \texttt{xriotc} & OTC/dwelling-investment ratio (ABS 5206 A2304099V/A2304098T) & 0.32 & Cal \\
 
 \multicolumn{4}{l}{\textit{Labour market}}\\[2pt]
@@ -343,7 +345,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{a2\_i} & belief AR(2) second-lag OFF (b\_i\_gap\_lag inert; kept for optional re-activation) & 0.0 & \textsc{[status?]} \\
 \texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.23866348448687355 & Cal \\
 \texttt{a\_c\_pv} & XM-C3 (2026-08-09): weight on the EXPECTED-minus-CURRENT income tilt (pv\_yh - yh\_ratio\_hat)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{a\_ib\_CIT} & Set to -0.011 but referenced by no equation in au\_pac.mod or aux\_business\_inv\_nm.mod; Dynare lists it assigned-but-unused.\,\textsuperscript{\dag} & -0.011 & \textsc{[status?]} \\
 \texttt{a\_ih\_hd} & XM-H2 (2026-08-09): (1-rho\_ih\_aux)*1.0 --- UNIT elasticity of desired housing investment to the\,\textsuperscript{\dag} & 0.3010 & \textsc{[status?]} \\
 \texttt{a\_ih\_ph} & existing-house-price leg, = 0.144*(1-rho\_ih\_aux); FR-BDF gamma\_2 analogue (positive)\,\textsuperscript{\dag} & 0.0433904020752270 & \textsc{[status?]} \\
 \texttt{a\_ih\_pnew} & NEW-housing-cost leg, = 4.0 x a\_ih\_ph (FR-BDF 2.2/0.55); enters with a MINUS in ih\_hat\,\textsuperscript{\dag} & 0.1735616083009079 & \textsc{[status?]} \\
@@ -352,7 +353,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{a\_n\_rw} & Real-wage-level loading in the non-mining employment target n\_hat; /100 bridges percent-class ln\_rw\_level to fraction; LR dent -0.062.\,\textsuperscript{\dag} & -0.0159 & \textsc{[status?]} \\
 \texttt{a\_pQ\_GST} & CES dual cost coeffs: pinned by CES calibration, NOT free params & 0.05 & \textsc{[status?]} \\
 \texttt{a\_rKB\_CIT} & unused in realized rKB\_hat (CIT flows via uc\_k's alpha\_CIT); retained for belief-aux consistency & 0.02 & \textsc{[status?]} \\
-\texttt{a\_rKB\_uc} & business user-cost-gap loading on rKB\_hat (calibrated) & 60.0 & Cal \\
+\texttt{a\_rKB\_uc} & business user-cost-gap loading on rKB\_hat; DERIVED $=100(1-\rho_{rKB})/\overline{uc}_k$ (XM-B2, 2026-08-09) --- the log-linearisation constant that makes rKB\_hat read as the LOG user cost & 33.87 & Cmp \\
 \texttt{ag\_xag\_c} & agriculture VA content per \$ of farm exports (I-O, raw basis)\,\textsuperscript{\dag} & 0.489347 & \textsc{[status?]} \\
 \texttt{alpha\_bG\_y} & cyclical revenue sensitivity: budget balance improves 0.30pp per 1pp output gap (fraction class). Promotes the literal +0.30 in the b\_G equation (A6-fiscal-literal-naming 2026-07-23). & 0.30 & \textsc{[status?]} \\
 \texttt{alpha\_c\_r} & direct real-rate Euler channel OFF (ECB consumption has no direct real-rate term) & 0 & \textsc{[status?]} \\
