@@ -319,7 +319,7 @@ behavioural PAC satisfies the growth-neutrality identity $b_0+\sum\text{AR}+\ome
 | `delta_energy_pm`,`delta_energy_pcom` | 0.066 / 0.0989 | EST | energy CPI loadings |
 | `delta_trad_pm`,`delta_trad_pcom`,`delta_trad_s` | 0.85 / 0.15 / 0.1 | EST | tradables CPI loadings |
 | `rho_trim`,`delta_trim_piQ`,`rho_food`,`rho_pc` | 0.85 / 0.7 / 0.4 / 0.67 | EST | trimmed-mean / food / consumer-price AR |
-| `omega_pc`,`omega_pib`,`omega_pih`,`omega_pQ` | 0.2162 / 0.678 / 0.9626 / 0.46 | IMP/EST | deflator import / VA weights (`omega_pih`=0.96) |
+| `omega_pc`,`omega_pib`,`omega_pih` | 0.2162 / 0.678 / 0.9626 | IMP/EST | deflator import / VA weights (`omega_pih`=0.96). `omega_pQ` was listed here at 0.46 and DELETED 2026-08-09 (XM-P6): it was never a deflator weight — it was FR-BDF's PAC omega, wired to nothing. |
 | `b_ECM_pc`,`b_ECM_pib`,`b_ECM_pih` | 0.0888 / 0.07 / 0.008 | EST | deflator ECM speeds |
 | `a_pQ_GST` and `lambda_q`,`lambda_q_us` | 0.05 / 0.6959 / 0.8057 | EST | GST pass-through / foreign-demand AR |
 | `w_c`,`w_ib`,`w_ih`,`w_m`,`w_x`,`w_g` | 0.55 / 0.13 / 0.06 / 0.23 / 0.25 / 0.24 | CAL | GDP-E expenditure weights |

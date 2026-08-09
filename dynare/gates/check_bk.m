@@ -367,7 +367,21 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  and ==11); R2 at 39.3% of the verified 1.2311 boundary. See also
 %                                  the NM_REV_EXEMPT adjudication in check_bk_var.m, which this
 %                                  adoption required.
-EIG_PIN = struct('R2', 1.090767552, 'R1', 2.221158884);
+% 2026-08-09 XM-P DEMAND-DEFLATOR re-pin: R2 1.090767552 -> 1.090745458 (-2.03e-05 rel); R1
+%                                  2.221158884 -> 2.221305094 (+6.58e-05 rel). Moved by the four
+%                                  demand-deflator short-run cost loadings (au_pac.mod parameter
+%                                  block, "Other deflator OLS"): alpha_pib -0.0861 -> 0,
+%                                  alpha_pih -0.0554 -> 0.6100, beta_pih_m -0.0194 -> 0.0237,
+%                                  alpha_px -0.0333 -> 0.3062, b_ECM_pih 0.0080 -> 0.07. All five
+%                                  replaced INSIGNIFICANT estimates (|t| = 0.24 to 1.71); three were
+%                                  wrong-signed. The displacement is expected and its DIRECTION is
+%                                  the point: R2 moved AWAY from the boundary, and both forward
+%                                  regimes' nominal margins IMPROVED (R2 pi_au peak -0.0433 ->
+%                                  -0.0432; R1 -0.1375 -> -0.1361, i.e. MCE headroom against the
+%                                  0.15 wall 8.3% -> 9.3%). bk_ok holds in both (n_exp==nsfwrd==3
+%                                  and ==11); R2 still at 39.3% of the verified 1.2311 boundary.
+%                                  REGIME=0 passed outright.
+EIG_PIN = struct('R2', 1.090745458, 'R1', 2.221305094);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

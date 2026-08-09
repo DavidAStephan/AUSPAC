@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 a2d788eacb..., HEAD 0f55c88962, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T16:54:21)
+% Source: dynare/aux/model_object.json (mod_sha1 0da7a73040..., HEAD 523b18c35c, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T19:26:23)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -114,11 +114,11 @@
 \texttt{alpha\_GST} & GST passthrough into consumer deflator & 0.05 & Cal \\
 \texttt{alpha\_PAYG} & PAYG passthrough & 0.10 & Cal \\
 \texttt{alpha\_pg} & VA-price loading on government deflator & 0.54 & Est \\
-\texttt{alpha\_pib} & Import-price loading on ib deflator & -0.0861 & Est \\
-\texttt{alpha\_pih} & Import-price loading on ih deflator & -0.0554 & Est \\
+\texttt{alpha\_pib} & Import-price loading on ib deflator & 0.0 & Est \\
+\texttt{alpha\_pih} & Import-price loading on ih deflator & 0.6100 & Est \\
 \texttt{b\_ECM\_pc} & ECM speed CPI on import prices & 0.0888 & Est \\
 \texttt{b\_ECM\_pib} & ECM speed ib deflator & 0.07 & Est \\
-\texttt{b\_ECM\_pih} & ECM speed ih deflator & 0.0080 & Est \\
+\texttt{b\_ECM\_pih} & ECM speed ih deflator & 0.07 & Est \\
 \texttt{delta\_energy\_pcom} & Energy $\leftarrow$ commodity passthrough (t = 1.85) & 0.0989 & Est \\
 \texttt{delta\_energy\_pm} & Energy $\leftarrow$ imported fuel (t = 0.51 insig, right-signed) & 0.0660 & Est \\
 \texttt{delta\_food\_pcom} & Food $\leftarrow$ world-commodity passthrough (t = 2.51) & 0.0346 & Est \\
@@ -227,7 +227,7 @@
 \texttt{N\_iad\_ne} & Non-energy import-content normaliser: expenditure-weighted sum of the non-energy import contents, the denominator of every \texttt{w\_iad\_ne\_*} absorption weight & 0.2303 & Cmp \\
 \texttt{alpha\_pm\_e} & Fuel-price loading & 0.05 & Est \\
 \texttt{alpha\_pm\_ne} & World-price loading & 0.0568 & Est \\
-\texttt{alpha\_px} & World-price loading & -0.0333 & Est \\
+\texttt{alpha\_px} & World-price loading & 0.3062 & Est \\
 \texttt{b0\_m\_e} & Energy import ECM speed & 0.11 & Est \\
 \texttt{b0\_m\_ne} & Non-energy import ECM speed & 0.0480 & Est \\
 \texttt{b0\_x} & Export ECM speed & 0.3749 & Est \\
@@ -394,7 +394,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{beta\_pc\_m} & Import $\rightarrow$ CPI passthrough & -0.0042 & Est \\
 \texttt{beta\_pc\_m\_belief} & ESAT-BVAR 2026-07-03 & -0.0003 & \textsc{[status?]} \\
 \texttt{beta\_pib\_m} & BI deflator import-price loading & 0.0971 & \textsc{[status?]} \\
-\texttt{beta\_pih\_m} & housing-inv deflator import-price loading (insig) & -0.0194 & \textsc{[status?]} \\
+\texttt{beta\_pih\_m} & housing-inv deflator import-price loading (insig) & 0.0237 & \textsc{[status?]} \\
 \texttt{beta\_pm\_com} & import-price commodity passthrough (from pi\_m equation) & 0.2207 & \textsc{[status?]} \\
 \texttt{beta\_u\_belief} & NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them. & 0.099 & \textsc{[status?]} \\
 \texttt{beta\_uip} & commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up = & 0.92 & \textsc{[status?]} \\
@@ -527,7 +527,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{omega\_ih} & \textsc{[undescribed]} & 0.3 & \textsc{[status?]} \\
 \texttt{omega\_lb} & CASH-rate share of business-loan anchor (estimated) & 0.5188 & Est \\
 \texttt{omega\_m\_imp} & import content of mining capex & 0.174 & \textsc{[status?]} \\
-\texttt{omega\_pQ} & [D25 Stage 2 tombstone, 2026-07-25] alpha\_k = 0.45 (gross aggregate BGP capital share, ABS 5204 T48) PRUNED: & 0.46 & \textsc{[status?]} \\
 \texttt{omega\_pib} & domestic-VA weight in the business-inv ECM target p\_IB\_star (= 1 - import content 0.322) & 0.678 & \textsc{[status?]} \\
 \texttt{omega\_pibar} & realized-inflation weight in the anchor's LR target (de-anchoring; small) & 0.30 & \textsc{[status?]} \\
 \texttt{omega\_pih} & VA-price share of p\_IH\_star target & 0.9626 & \textsc{[status?]} \\

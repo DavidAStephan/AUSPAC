@@ -790,7 +790,6 @@ parameters
 	omega_c
 	omega_ib
 	omega_ih
-	omega_pQ
 	omega_pc
 	w_c_nm_core
 	w_c_nmk_core
@@ -1188,7 +1187,18 @@ lambda_pibar_us = 0.93;
 i_ss = 1.0491;
 pi_ss_au = 0.625;
 pi_ss_us = 0.5;
-omega_pQ = 0.46;
+// XM-P6 (2026-08-09): omega_pQ = 0.46 DELETED — declared, assigned, and referenced in no equation.
+// It was FR-BDF's omega from the value-added-price short-run equation (wp736 Table 4.4.3), where it is
+// the sum of the PAC expectation weights and appears only inside that equation's trend-anchor
+// coefficient (1 - beta_1 - omega). AUSPAC cannot carry it: its PAC target piQ_hat is a STATIONARY GAP
+// (SS=0), so the anchor is imposed by writing pQ_level_nm in de-drifted form and adding pi_ss_au, and
+// the actual omega is the h_pac_pQ_nm_var_* SUM — which is exactly what gates/check_gn_residuals.m
+// computes, and its :35 comment has called omega_pQ dead since it was written. Left in place it
+// generated FALSE PUBLISHED PROSE in two different directions (paper_sections/24-appendix-E lists it
+// among live "deflator import / VA weights"; rdp/_inventory/mod_chunk_02 calls it "import weight in GDP
+// deflator"; it is neither). SAME-CAUSE SURVIVORS, NOT deleted here because they are outside this
+// pass's block: omega_c=0.369, omega_ib=0.35, omega_ih=0.3 — the identical imported PAC omega, equally
+// dead, equally named in check_gn_residuals.m:35.
 g_lambdaN  = 0.40;   // labour-augmenting (Harrod-neutral) tech growth = labour productivity growth (was the Hicks-residual 0.22; rescaled so g_prod stays 0.40)
 g_pop  = 0.35;
 g_prod = g_lambdaN;          // = 0.40  (labour productivity = Harrod-neutral rate)
@@ -1413,19 +1423,83 @@ omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 52
 w_c_nm_core  = 0.8484;  // core-consumption weight on non-mining-MARKET VA inflation
 w_c_nmk_core = 0.1516;  // core-consumption weight on non-market-PUBLIC price pi_g
 // --- Other deflator OLS (AU sample) ---
-rho_pib   =  0.4742;   // BI deflator persistence
-alpha_pib = -0.0861;   // BI deflator VA-price loading (insig, wrong-signed)
-beta_pib_m = 0.0971;   // BI deflator import-price loading
+// XM-P (2026-08-09) — THE DEMAND-DEFLATOR SHORT RUNS, RE-WIRED TO THE FAMILY. Four of the five
+// contemporaneous cost loadings below were INSIGNIFICANT and three were WRONG-SIGNED
+// (results_deflators.mat: alpha_pib t=-1.71, alpha_pih t=-0.65, beta_pih_m t=-0.71, alpha_px t=-0.24).
+// Each equation is written with dynamic homogeneity imposed on {own lag, cost legs, pibar_au}, so a
+// wrong-signed cost loading does not just mis-time the deflator — it hands the freed weight to the
+// inflation anchor and then TAKES MORE, and the sign says a domestic cost INCREASE cheapens the good.
+// The whole family puts a POSITIVE cost loading here and the residual on a trend anchor: FR-BDF eq.82
+// (business inv: no pi_Q leg at all, 0.42 own lag + 0.11 import + 0.47 anchor), eq.84 (housing inv:
+// beta_0 = 0.9 on pi_Q), eq.86 (exports: beta_0 = 0.89 on pi_Q); ECB-MC eq.42/46 (short-run coefficients
+// "constrained in line with an imposed dynamic homogeneity"); PEER-B 12.priceblock.prg:190 and passim
+// ("+ (1-c(2))*rie_rba_q/100" — every domestic price ECM anchors its residual weight on RBA inflation
+// expectations). WHY IT MATTERS NOW AND NOT BEFORE: both p_IB_level and p_IH_level became LIVE LEVEL
+// forcing variables YESTERDAY — chi_rpk=1 put rp_k = p_IB_level - pQ_level_nm into the user cost (XM-B3)
+// and a_ih_pnew=0.1736 put (p_IH_level - p_C_level) into the dwelling-investment target (XM-H2). Until
+// then both deflators were reporting-only, which is the EXPLICIT ground on which the weakest estimate
+// here was written back verbatim (results_houseinv_deflator_ecm.txt: "pi_ih/p_IH_level reporting-only
+// -> live IRFs bit-identical ... All coeffs verbatim"). That justification is now false.
+// DOCTRINE: every value changed here replaces an INSIGNIFICANT estimate, so nothing is imposed against
+// a significant one (2026-06-14 lesson). rho_pib, rho_pih, beta_pib_m and b_sr_px are all significant
+// and are carried across VERBATIM.
+// THE CLEANEST MEASURED CONSEQUENCE is on the DWELLING deflator, and it is a sign, not a size. Under a
+// +1pp domestic VA cost push the old block had p_IH_level at -0.063% by Q4: a domestic cost push made
+// building HOUSES CHEAPER, in a deflator whose own cointegrating regression puts 96% weight on domestic
+// value added at t=+125. It is now +0.740% at Q4, and the level converges rather than drifting (Q40
+// +0.0124% vs +0.0273%). Same evidence file as the alpha_pib note below.
+rho_pib   =  0.4742;   // BI deflator persistence (t=+7.37, significant — verbatim)
+alpha_pib =  0.0;      // XM-P1: was -0.0861 (t=-1.71, insig, WRONG-SIGNED). Zero is the FAMILY value, not a
+                       // compromise: FR-BDF eq.82 has no value-added-price term in the business-investment
+                       // deflator at all. With it zeroed AUSPAC's four coefficients (own lag 0.474 / pi_Q 0 /
+                       // import 0.097 / anchor 0.429) reproduce FR-BDF's Table 4.7.4 (0.42 / - / 0.11 / 0.47)
+                       // to within rounding. LIVE since chi_rpk=1 (XM-B3). MEASURED, per leg, on a +1pp
+                       // eps_pQ_nm domestic cost push (research/prices_deflators_2026-08-09/
+                       // XMP_per_leg_decomp.txt; the other four XM-P legs move rp_k/uc_k/dln_ib by
+                       // EXACTLY zero, so the attribution is unambiguous): the old sign made a domestic
+                       // COST PUSH make capital goods CHEAPER — pi_ib Q1 -0.0262, now +0.0339 — and so
+                       // deepened the fall in the relative price, rp_k Q1 -1.0505 -> -0.9889, Q4
+                       // -0.2464 -> -0.1662. ⚠ THE NET EFFECT ON uc_k RUNS THE OTHER WAY and the draft
+                       // claim here said otherwise: uc_k Q1 0.1295 -> 0.1219 and dln_ib Q3 -0.2708 ->
+                       // -0.2542, i.e. the user cost ends up LOWER and investment contracts LESS. The
+                       // reason is that uc_k reads the relative price TWICE with opposite signs — as a
+                       // LEVEL through chi_rpk*(uc_k_ss/100)*rp_k and as a CAPITAL GAIN through
+                       // -(1-delta_k)*cg_k — and at impact the cg_k leg dominates the chi_rpk leg by
+                       // about 5:1. So this fix is justified by the DEFLATOR being wrong-signed, which
+                       // it plainly was, not by a net investment gain; the net is small and flows
+                       // through cg_k. Recording it because the sign of a channel is not the sign of
+                       // its general-equilibrium effect, and this pass initially assumed it was.
+beta_pib_m = 0.0971;   // BI deflator import-price loading (t=+5.95, significant — verbatim)
 b_ECM_pib  = 0.07;     // BI deflator EC speed
 omega_pib  = 0.678;    // domestic-VA weight in the business-inv ECM target p_IB_star (= 1 - import content 0.322)
-rho_pih   =  0.3663;   // housing-inv deflator persistence
-alpha_pih = -0.0554;   // housing-inv deflator VA-price loading (insig)
-beta_pih_m = -0.0194;  // housing-inv deflator import-price loading (insig)
+rho_pih   =  0.3663;   // housing-inv deflator persistence (t=+4.49, significant — verbatim)
+// XM-P3: the dwelling-investment deflator's SHORT-RUN cost pass-through is imposed at its OWN estimated
+// LONG-RUN content. The two loadings replaced here were -0.0554 (t=-0.65) and -0.0194 (t=-0.71): between
+// them the equation put 63% of its weight on pibar_au and NEGATIVE weight on the cost of building. The
+// long run is not in doubt — the same estimator's step-1 cointegrating regression returns a VA-price
+// loading of +1.2129 at t=+125.08 (results_houseinv_deflator_ecm.txt), the strongest single estimate in
+// the price block, and omega_pih=0.9626 is that estimate normalised. So: split the non-inertia weight
+// (1-rho_pih) between the two cost legs in the target's own proportions, leaving zero on pibar_au.
+// Dynamic homogeneity is exact by construction (piQ=pi_m=pi_ss => pi_ih=pi_ss). FR-BDF eq.84 does the
+// same thing for the same deflator with beta_0=0.9 and no own lag; AUSPAC keeps its significant own lag.
+alpha_pih  = 0.6100;   // = (1-rho_pih)*omega_pih      = 0.6337*0.9626
+beta_pih_m = 0.0237;   // = (1-rho_pih)*(1-omega_pih)  = 0.6337*0.0374
 // housing-inv deflator ECM AU-estimated: dwelling deflator tracks the GDP deflator ~1:1 (domestically produced).
-b_ECM_pih  = 0.0080;   // housing-inv deflator EC speed (weak)
+b_ECM_pih  = 0.07;     // XM-P2: was 0.0080 (t=+1.38, insignificant) — a half-life of 86 QUARTERS, i.e. the
+                       // dwelling-investment deflator error-corrected to its target on a 22-year clock and
+                       // was a near-random-walk relative to it. That was tolerable while p_IH_level fed only
+                       // reports, which is the reason the estimator's own verdict line gives for taking it
+                       // verbatim; XM-H2 falsified the reason yesterday. CALIBRATED-DISCLOSED at 0.07 = its
+                       // own sibling b_ECM_pib (wp1044) and ~ FR-BDF's 0.09 (Table 4.7.6 beta_4).
 omega_pih  = 0.9626;   // VA-price share of p_IH_star target
-rho_px    =  0.0430;   // export deflator persistence (insig)
-alpha_px  = -0.0333;   // export deflator VA-price loading (insig, wrong-signed)
+rho_px    =  0.0430;   // export deflator persistence (t=+1.40, insig — left verbatim; it is ~0 either way)
+alpha_px  =  0.3062;   // XM-P4: was -0.0333 (t=-0.24, insig, WRONG-SIGNED). Imposed at (1-rho_px)*w_px_va =
+                       // 0.9570*0.32, i.e. the short-run domestic-cost pass-through equals the LR VA weight
+                       // already imposed in p_X_star_level. AU is a commodity price-taker in ~2/3 of the
+                       // basket and a domestic-cost price-setter in the other third (education, tourism,
+                       // manufactures); the estimator's own free step-1 split is 0.2521/0.5163 => 0.328
+                       // normalised, which is what w_px_va=0.32 already encodes. b_sr_px (t=+27.31) carries
+                       // the commodity side and is untouched. FR-BDF eq.86 uses beta_0=0.89 on pi_Q.
 // export deflator: two-step EG ECM. AU is a commodity price-taker -> "competitors' price in AUD" is the world
 // commodity in AUD (p_oil_aud_level = world-USD commodity + e_level).
 w_px_va   =  0.32;     // VA-price weight in export LR target; (1-w_px_va) on commodity-in-AUD
@@ -3461,7 +3535,17 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='b_ROW']
 	b_ROW =  -(b_F + b_G + b_H + b_N);
 
-	// HICP-style headline-CPI decomposition (report-only, zero feedback).
+	// HICP-style headline-CPI decomposition.
+	// ⚠ THE BANNER HERE USED TO READ "(report-only, zero feedback)". THAT WAS FALSE FOR TWO OF THE SIX
+	// AND IS CORRECTED (XM-P5, 2026-08-09). pi_au_food and pi_au_energy are LIVE: :2392 builds pi_au from
+	// them at w_cpi_food=0.17 and w_cpi_energy=0.07, so 24% of headline CPI is generated right here, and
+	// pi_au drives pi_au_gap -> the Taylor rule (:2388), the inflation attractor pibar_au (:2432), the
+	// house-price real rate (:3346), both user costs, and every PAC target that carries a pi_au_gap leg.
+	// The rent leg (w_cpi_rent*(pibar_au + pi_Q_dw), 6.5%) is live too, inside :2392 itself.
+	// GENUINELY report-only, and the only three that are: pi_au_trad, pi_au_nontrad, pi_au_trim.
+	// This is the third .mod comment-claim of this class found false; check_structural_claims.py (Check E)
+	// does not catch it because the claim is a BANNER over a group, not a per-variable claim, and the two
+	// live members sit under the same banner as the three dead ones.
 	// Commodity legs are USD: converted to AUD with FX change (dln_pcom + Δe_level); SS unchanged.
 
 	[blockname='',name='pi_au_food']

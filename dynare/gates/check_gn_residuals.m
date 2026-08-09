@@ -224,6 +224,16 @@ end
 %% Identity verification (the GN column is minted, so this must hold exactly)
 fprintf('=== IDENTITY VERIFICATION (b0 + sum(AR) + omega + GN = 1) ===\n\n');
 identity = sum_b_vals + omega_vals + gn_residuals;
+% ⚠ NaN MUST NOT READ AS PASS. max() drops NaN silently, so before 2026-08-09 a block whose
+% coefficients failed to parse produced "Housing Investment sum = NaN (dev NaN)" one line above
+% "PASS: max deviation from 1.0 = 1.11e-16" -- and that is exactly what this gate printed for a
+% full day after the b0_ih parse broke. The parser is now anchored (see extract_param_value), and
+% this is the second, independent guard: a non-finite anywhere is a hard failure, not a skipped row.
+bad = find(~isfinite(identity));
+if ~isempty(bad)
+    error('check_gn_residuals: non-finite identity for block(s) %s -- a PAC coefficient or h-vector failed to parse. NaN is never a PASS.', ...
+          strjoin(blocks(bad), ', '));
+end
 max_dev = max(abs(identity - 1));
 for ii = 1:length(blocks)
     fprintf('%-25s  sum = %.15f  (dev %+.2e)\n', blocks{ii}, identity(ii), identity(ii)-1);
@@ -293,16 +303,31 @@ fprintf('=== END DIAGNOSTIC ===\n');
 %% Local helper functions
 
 function val = extract_param_value(text_array, param_name)
-    % Search the text array for a line matching "param_name = value;"
+    % Search the text array for an ASSIGNMENT LINE "param_name = value;".
     % Returns the numeric value, or NaN if not found.
+    %
+    % ⚠ THE ANCHORING AND THE TERMINATING ';' ARE LOAD-BEARING, and were added 2026-08-09
+    % after this parser silently returned NaN for b0_ih for a full day. The old pattern was
+    % unanchored ('%s\s*=\s*([0-9.-]+)'), so it matched the FIRST occurrence anywhere in the
+    % .mod text -- including inside a COMMENT. au_pac.mod:2347 (XM-H3, committed 2026-08-09)
+    % contains the prose "here b_ph_ih/b0_ih = 0.144." and the old pattern captured "0.144."
+    % -- trailing full stop included, because '.' is inside the character class -- which
+    % str2double turns into NaN. The .mod is a file whose comments discuss its own parameters
+    % by name; any text-scraping parser over it MUST require a real assignment.
+    %   '^\s*'  : the name must OPEN the line (kills every in-comment mention)
+    %   ';'     : the value must terminate as an assignment (kills captured punctuation)
+    % Values are literals here; expression-valued assignments are not parsed by design.
 
-    pattern = sprintf('%s\\s*=\\s*([0-9.-]+)', param_name);
+    pattern = sprintf('^\\s*%s\\s*=\\s*([0-9.eE+-]+)\\s*;', param_name);
 
     for ii = 1:length(text_array)
         line = text_array(ii);
-        matches = regexp(line, pattern, 'tokens');
+        matches = regexp(line, pattern, 'tokens', 'once');
         if ~isempty(matches)
-            val = str2double(matches{1}{1});
+            val = str2double(matches{1});
+            if isnan(val)
+                error('check_gn_residuals: %s matched an assignment line but the value did not parse as a number.', param_name);
+            end
             return;
         end
     end
