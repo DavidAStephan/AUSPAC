@@ -168,10 +168,26 @@ real import price scaled by the imported share of capital goods ($1-\omega_{pib}
 Smoothing the capital gain, weighting it $(1-\delta_K)$, and carrying the relative price as a
 \emph{level} are all reference-model forms: \citet{lemoine2019frbdf} eq.~65 multiplies the whole
 bracket by $P_{IB}/P_Q$, and the ECB-MC operational code multiplies by $\mathrm{ITD}/\mathrm{YED}$
-and weights its smoothed capital gain by $(1-\delta)$. The level term ships switched off
-($\chi_{rpk} = 0$) pending an adoption ruling: it is the one leg of the 2026-08-09 pass that
-enlarges the model's residual demand-versus-value-added wedge under a permanent terms-of-trade
-shock, and that wedge is a closed question elsewhere in the model.
+and weights its smoothed capital gain by $(1-\delta)$. The level term is live ($\chi_{rpk} = 1$).
+
+That last leg matters more in Australia than in the source models. AUSPAC prices business
+investment goods as $\omega_{pib}p^{Q}_{\secnm} + (1-\omega_{pib})p^{M}$ with
+$\omega_{pib} = 0.678$, so \emph{roughly a third of Australian business capital goods are
+imported}, and $rp^k$ converges on the real import price scaled by that share. Without the level
+term a permanent real depreciation raised the cost of capital goods permanently but reached
+desired capital only as a decaying $cg^k$ blip --- the exchange-rate-to-capital-goods channel was
+absent from the investment decision. With it, a ten per cent rise in $rp^k$ raises $uc^k$ by
+$0.247$\,\%/quarter and lowers desired capital by $8.3$ per cent, the unit-ish elasticity
+equations~(63) and~(65) of \citet{lemoine2019frbdf} imply.
+
+The cost is disclosed rather than hidden. Giving a permanent terms-of-trade shock a permanent
+hold on the relative price of capital goods gives it a permanent hold on the capital stock and
+hence on potential; because imported machines raise capacity without raising measured GDP in the
+quarter they are bought, and because the demand-versus-value-added reconciliation in this model
+is deliberately un-forced, aggregate demand does not fully follow potential up. A permanent
+level residual of $-0.029$ per cent therefore remains in the aggregate output gap under that one
+shock. It is a level wedge and not an instability: the transition matrix's largest eigenvalue is
+exactly unity, and the residual is flat from Q400 to Q6000.
 The CIT wedge $\alpha_{CIT}\,\tau^{CIT}_{gap}$ feeds the
 automatic-stabiliser cyclicality of the corporate tax: a boom that raises taxable income tightens
 the effective cost of capital, adding a built-in damping force. Its loading is the Jorgensonian

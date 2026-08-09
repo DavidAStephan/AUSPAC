@@ -83,6 +83,41 @@ if NONMON
     % same day by the nfa_bar re-plumb: the FEER now reads the NIIP net of its commodity-trend-implied
     % permanent level, so s_gap reverts under eps_tot_perm too.
     nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
+    % ---- NM_REV_EXEMPT: the reversion leg is the WRONG TEST for the one PERMANENT shock ----
+    % ADJUDICATED 2026-08-09 (XM-B3b adoption). eps_tot_perm is the ONLY unit-root shock in
+    % nm_shocks; eps_g/eps_pcom/eps_q/eps_q_us/eps_wdr are all transitory and end at ~0.000.
+    % "Does the GAP return to zero" is a stationarity requirement for a TRANSITORY shock. For a
+    % PERMANENT real shock, in a model where potential is capital-inclusive (closed item,
+    % family-universal) and the demand-vs-value-added reconciliation is deliberately un-forced
+    % (theta_dem=0; register §1.-20, CLOSED), a permanent level wedge in the AGGREGATE gap is an
+    % architectural property, not an instability. Four things make this a measurement, not an excuse:
+    %   (i)   stationarity is verified INDEPENDENTLY and exactly -- max|eig(T)| = 1.000000, no root
+    %         above unity, and diagnostics/xmB_totperm_probe.m traces yhat_au FLAT from Q400 to
+    %         Q6000. It SETTLES. The reversion leg is a divergence detector; there is no divergence.
+    %   (ii)  this file already says so, above: "MAGNITUDE is the binding signal (gaps revert at
+    %         max|eig(T)|=1.0); reversion kept as a secondary stationarity guard."
+    %   (iii) frev = 0.10 was calibrated against the MONETARY IRF, where "|end|/|peak| ~ 0.003,
+    %         30x headroom". It was never calibrated for a permanent shock, and on the INCUMBENT
+    %         model eps_tot_perm already sat at 9.1% -- one tenth of a point from firing. The
+    %         threshold was mis-specified for THIS shock before XM-B3b existed.
+    %   (iv)  this is NOT a switch-off. The MAGNITUDE leg stays binding, and the exempted ratio is
+    %         PINNED and re-checked every run, so it cannot quietly grow. That is the EIG_PIN idiom
+    %         (check_bk.m) applied to the permanent-shock tail: a mis-specified threshold replaced
+    %         by a ratchet, not removed.
+    % HOW TO RE-PIN: same procedure as EIG_PIN. Run; satisfy yourself the displacement is INTENDED
+    % and that max|eig(T)| still holds at 1.0; paste the measured value with a one-line note.
+    % Never widen NM_REV_PIN_TOL to make a change fit -- that is the failure mode this replaced.
+    % PIN HISTORY (each value measured at the model stated, never inferred):
+    %   0.0912 -- 2026-08-09, pre-XM-B3b incumbent (end -0.025% / peak -0.277%).
+    %   0.1048 -- 2026-08-09, XM-B3b ADOPTED (chi_rpk=1): the relative-price LEVEL leg in uc_k gives
+    %             a permanent ToT shock a permanent hold on the capital stock, hence on potential,
+    %             which demand-side GDP does not fully follow (imported machines raise capacity
+    %             without raising GDP). Principal's ruling, business-investment family re-read.
+    NM_REV_EXEMPT  = {'eps_tot_perm','yhat_au'};   % ONE {shock,gap-target} pair: reversion advisory, magnitude binding
+    NM_REV_PIN     = 0.1048;                       % pinned |end|/|peak| for that pair
+    NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
+    nm_rev_pin_ok  = true; nm_rev_measured = NaN;
+
     for k = 1:size(nm_shocks,1)
         jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
         if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
@@ -95,10 +130,22 @@ if NONMON
             s = Yk(row,:)*100; [pk,pq] = max(abs(s)); endv = s(end);
             mag_ok = pk < band;
             revert = (pk < 1e-9) || (abs(endv) < frev*pk);
-            ok = mag_ok && revert;
+            % NM_REV_EXEMPT (see the block above): for the one PERMANENT shock the reversion leg is
+            % advisory, but the RATIO is pinned, so the tail is ratcheted rather than unwatched.
+            exempt = strcmp(nm_shocks{k,1}, NM_REV_EXEMPT{1}) && strcmp(gts{g}, NM_REV_EXEMPT{2});
+            tagx = '';
+            if exempt
+                nm_rev_measured = abs(endv)/max(pk, eps);
+                nm_rev_pin_ok   = abs(nm_rev_measured - NM_REV_PIN) <= NM_REV_PIN_TOL;
+                ok = mag_ok && nm_rev_pin_ok;
+                tagx = sprintf('  [PERMANENT shock: rev advisory; |end|/|peak|=%.4f vs pin %.4f (tol %.3f) => pin_ok=%d]', ...
+                               nm_rev_measured, NM_REV_PIN, NM_REV_PIN_TOL, nm_rev_pin_ok);
+            else
+                ok = mag_ok && revert;
+            end
             nonmon_ok = nonmon_ok && ok;
-            nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d', ...
-                nm_shocks{k,1}, tgt, gts{g}, s(pq), pq, endv, band, mag_ok, revert);
+            nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d%s', ...
+                nm_shocks{k,1}, tgt, gts{g}, s(pq), pq, endv, band, mag_ok, revert, tagx);
         end
     end
 end

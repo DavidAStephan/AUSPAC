@@ -351,7 +351,23 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  OFF (chi_rpk=0) and contributes nothing to this pin. bk_ok holds
 %                                  in both forward regimes (n_exp==nsfwrd==3 and ==11); R2 at 39.3%
 %                                  of the verified 1.2311 boundary.
-EIG_PIN = struct('R2', 1.090849322, 'R1', 2.221157629);
+% 2026-08-09 XM-B3b ADOPTION re-pin: R2 1.090849322 -> 1.090767552 (-7.50e-05 rel, the largest R2
+%                                  displacement of the business-investment programme); R1
+%                                  2.221157629 -> 2.221158884 (+5.65e-07 rel, inside tol, re-pinned
+%                                  so the pair is measured at one model). Moved by flipping
+%                                  chi_rpk 0 -> 1 (principal's ruling): the relative price of
+%                                  business capital goods now enters uc_k as a LEVEL at the derived
+%                                  loading uc_k_ss/100, which is the FR-BDF eq.65 / ECB-MC
+%                                  DE_Y_ITD form and opens the AU exchange-rate -> imported-
+%                                  capital-goods -> investment channel (1-omega_pib = 32.2% of AU
+%                                  business capital goods are imported). The R2 jumper lives in the
+%                                  ib_nm PAC block, and this adds a whole new persistent driver to
+%                                  its target, so a displacement an order larger than XM-B1/B2's is
+%                                  expected. bk_ok holds in both forward regimes (n_exp==nsfwrd==3
+%                                  and ==11); R2 at 39.3% of the verified 1.2311 boundary. See also
+%                                  the NM_REV_EXEMPT adjudication in check_bk_var.m, which this
+%                                  adoption required.
+EIG_PIN = struct('R2', 1.090767552, 'R1', 2.221158884);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

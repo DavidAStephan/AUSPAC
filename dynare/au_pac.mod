@@ -1536,25 +1536,28 @@ alpha_nm    = 0.35;     // non-mining-market CES capital share
 //   0 = b0(alpha*k - sigma*rKB - k) + lambda*(-theta_kq*rKB - k)  =>  k = -(sigma/(1-alpha))*rKB.
 // Assigned AFTER alpha_nm (above) and sigma_nm (:1127) — order matters.
 theta_kq    = sigma_nm/(1 - alpha_nm);   // = 0.8255
-// XM-B3b (2026-08-09) SWITCH — relative-price LEVEL leg of uc_k. BUILT, MEASURED, SHIPPED OFF.
+// XM-B3b (2026-08-09) — relative-price LEVEL leg of uc_k. ADOPTED at chi_rpk=1 by the principal's
+// ruling the same day ("it seems like a good idea to include"); it shipped at 0 for one day while
+// the ruling was outstanding.
 // All four references carry it (FR-BDF eq.65 multiplies the whole bracket by P_IB/P_Q; ECB-MC's
 // code by DE_Y_ITD(-1)=ITD/YED; PEER-B divides cash flow by pibpt*kt(-1); PEER-A carries
 // rkdman*piman/pkman in the q denominator), and it is the missing AU channel: 1-omega_pib = 32.2%
-// of AU business capital goods are IMPORTED (:1415), so today a PERMANENT real depreciation
-// reaches desired capital only as a decaying cg_k blip. The loading is derived, not calibrated
-// (UC = RP*X, RP_ss=1 => d UC = uc_k_ss*rp_k/100), and at chi_rpk=1 it works exactly as derived
-// (probe diagnostics/xmB_totperm_probe.m: eps_tot_perm x10 => rp_k -0.254% => uc_k -0.0079 %/q =>
+// of AU business capital goods are IMPORTED (:1415), so WITHOUT it a PERMANENT real depreciation
+// reached desired capital only as a decaying cg_k blip. The loading is derived, not calibrated
+// (UC = RP*X, RP_ss=1 => d UC = uc_k_ss*rp_k/100), and it works exactly as derived (probe
+// diagnostics/xmB_totperm_probe.m: eps_tot_perm x10 => rp_k -0.254% => uc_k -0.0079 %/q =>
 // rKB_hat -0.00315 = the log-user-cost move EXACTLY => k +0.26% = -theta_kq*rKB).
-// WHY IT SHIPS OFF: it is the one leg of this pass that fails the §3 battery. It gives a
-// PERMANENT ToT shock a PERMANENT hold on the capital stock, so aggregate potential moves
-// permanently while demand-side GDP does not follow it (imported machines raise capacity without
-// raising GDP, and theta_dem=0 leaves no reconciliation EC). check_bk_var's eps_tot_perm reversion
-// leg goes 0.025/0.277 = 9.1% of peak -> 0.029/0.273 = 10.5%, over the 10% threshold. The probe
-// traces the residual to Q6000: it SETTLES (max|eig(T)|=1.0, flat from Q400), it does not diverge —
-// it is the demand-vs-VA wedge of register §1.-20, which is CLOSED and must not be re-chased.
-// The wedge is therefore pre-existing (9.1% on the incumbent); this leg enlarges it by 14%.
-// Principal's ruling owed. chi_rpk=0 is bit-identical to the pre-B3b model.
-chi_rpk     = 0;
+// THE ONE COST, MEASURED AND DISCLOSED: it gives a PERMANENT ToT shock a PERMANENT hold on the
+// capital stock, so aggregate potential moves permanently while demand-side GDP does not fully
+// follow it (imported machines raise capacity without raising GDP, and theta_dem=0 leaves no
+// reconciliation EC). check_bk_var's eps_tot_perm REVERSION leg goes 0.025/0.277 = 9.1% of peak ->
+// 0.029/0.273 = 10.5%, past its 10% threshold — see the NM_REV_EXEMPT adjudication in
+// gates/check_bk_var.m, which exempts the reversion leg for eps_tot_perm ONLY (the only PERMANENT
+// shock in the non-monetary set) while keeping its MAGNITUDE leg binding. The probe traces the
+// residual to Q6000: it SETTLES (max|eig(T)|=1.0, flat from Q400), it does not diverge — it is the
+// demand-vs-VA wedge of register §1.-20, which is CLOSED. The wedge is pre-existing (9.1% on the
+// incumbent, i.e. the gate was already one tenth of a point from firing); this leg enlarges it 14%.
+chi_rpk     = 1;
 eta_xm      = 1.0;      // resource-export-volume / mining-VA-volume growth elasticity.
 w_x_res     = 0.515788;    // resource (mining) share of total exports by gross value
 w_x_ag      = 0.10;     // F8 (2026-07-04 Stage 5): rural/agriculture share of total exports; ln_x_eq tracks ln_Q_ag at this weight (drought->exports)
