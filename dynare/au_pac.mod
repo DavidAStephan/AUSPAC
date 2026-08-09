@@ -950,6 +950,7 @@ parameters
 	alpha_wtH_y
 	alpha_wtH_u
 	alpha_wtH_tau
+	theta_fw s_fw kappa_ihq                                                                  // XM-P4 (2026-08-09): stock-flow wealth accumulation (ECB-MC GHW/NFW template)
 	alpha_c_wb alpha_tr_tauG w_bG_payg w_bG_cit tau_CIT_ss beta_pcmf_us beta_pcmf_com rho_cg                              // P1 (2026-08-08): real wage-bill SR consumption leg + tau_G transfer-rule bite (cross-model income package)
 	rho_w
 	kappa_ph
@@ -967,8 +968,6 @@ parameters
 	alpha_prop_ph
 	alpha_prop_i
 	alpha_prop_com
-	rho_fw
-	omega_sav
 	alpha_fw_y
 	alpha_fw_i
 	kappa_fw
@@ -1253,12 +1252,12 @@ alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load l
 beta_pcmf_us  = 1.0;  // P6: competitor-price drift carries US trend inflation 1:1 (theory-imposed; /100 bridge in eq)
 beta_pcmf_com = 0.10; // P6: commodity share of the competitor-price basket (CALIBRATED-DISCLOSED)
 rho_cg        = 0.85; // P6: expected-capital-gains smoother in uc_k (half-life ~4.6q). CALIBRATED-DISCLOSED
-b_HtM_tr  = 0.05;     // extra MPC on the transfer-income gap (transfers higher MPC than the average)
+b_HtM_tr  = 0.0;      // RETIRED with b_HtM (was 0.05) — same level-gap-in-a-growth-equation form; the transfer rule-of-thumb channel is now the XM-C2 GROWTH leg inside alpha_c_wb, which is where every reference puts it. See the XM-C5 block at b_HtM
 rho_tr    = 0.50;     // transfer real-income gap persistence (B9 2026-07-24: est 0.21 t_NW=1.88 BORDERLINE
                       // -- kept calibrated per pre-registered convention; revisit on next ABS vintage)
 alpha_tr_u   = 0.30;  // countercyclical transfers (u_gap up -> transfer income up)
 alpha_tr_tau = -0.40; // higher PAYG tax lowers net transfer income
-alpha_tr_tauG = 0.05; // P1/P2 (2026-08-08, fiscal F2): TRANSFER SHARE OF THE CONSOLIDATION MIX, not a free damping.
+alpha_tr_tauG = 0.40; // P1/P2 (2026-08-08, fiscal F2): TRANSFER SHARE OF THE CONSOLIDATION MIX, not a free damping.
                       // The leg's LR content is tr-income elasticity = alpha_tr_tauG/tau_G_ss. FR-BDF can run
                       // alpha=1 (all consolidation through transfers) because French transfers are 16% of GDP;
                       // at Australia's tau_G_ss=0.065 the unit-alpha loop gain doubles and the model EXPLODES
@@ -1266,15 +1265,23 @@ alpha_tr_tauG = 0.05; // P1/P2 (2026-08-08, fiscal F2): TRANSFER SHARE OF THE CO
                       // sole driver is tau_G_ss). alpha=0.40 reproduces France's proven loop gain exactly
                       // ((1-rho_tr)*0.40/0.065 = 3.08 vs FR-BDF's 3.125) and reads as: 40% of a fiscal
                       // consolidation falls on household transfers, the rest on instruments households do not
-                      // directly consume out of. WARNING GATE-CONSTRAINED PLACEHOLDER at 0.05 (2026-08-08): at any
-                      // meaningful size (0.30-0.40 tested, with and without the tr_H_fisc Ricardian netting)
-                      // the channel pushes the FULL-MCE 100bp CPI response past the nominal-plausibility bound
-                      // (-0.156 to -0.157 %/q vs 0.15), whose headroom was already 99% consumed at the P1/theta
-                      // baseline (-0.148). The amplifier is generic — kappa_w*pv_u_gap turns any deeper real
-                      // path into nominal under MCE — so this is a DESIGN TENSION needing a ruling (bound vs
-                      // channel size vs MCE slack pricing), not a calibration. See RUN_STATE.md P2 entry.
-                      // The mix-share reading (0.40 = France-equivalent loop gain) is the value to restore
-                      // if the ruling goes the channel's way.
+                      // directly consume out of.
+                      // RESTORED TO 0.40 on 2026-08-09 (XM follow-up 3b). [SUPERSEDED: this parameter was a
+                      // GATE-CONSTRAINED PLACEHOLDER at 0.05 from 2026-08-08 to 2026-08-09. At any meaningful
+                      // size (0.30-0.40 tested then, with and without the tr_H_fisc Ricardian netting) it pushed
+                      // the FULL-MCE 100bp CPI response past the nominal-plausibility bound (-0.156/-0.157 %/q
+                      // vs 0.15), whose headroom was already 99% consumed at the P1/theta baseline (-0.148).
+                      // That was recorded as a DESIGN TENSION needing a ruling, not a calibration.]
+                      // The ruling was not needed in the end: the tension was an artefact of where the nominal
+                      // headroom had been spent, and the XM consumption re-wiring returned it. C1 (wealth into
+                      // the adding-up) and C3 (the target reads permanent income) both DAMP, and C5 (retiring
+                      // the level-gap hand-to-mouth legs) removed a consumption->income->consumption loop that
+                      // was amplifying the NOMINAL side specifically. Measured at 0.40 on 2026-08-09: full-MCE
+                      // CPI -0.1376 %/q (8.3% of bound headroom left, against 0.6% on 2026-08-08); all three
+                      // regimes PASS; eps_tot_perm reversion holds at -0.025% end (gate rev=1), i.e. the
+                      // w_G_res/tau_G_res resource-netting twins still keep commodity windfalls out of the
+                      // transfer channel. Fiscal consolidation is now contractionary at the France-equivalent
+                      // loop gain, which is what the leg was designed to deliver.
 w_bG_payg = 0.47;     // P2 (2026-08-08, fiscal F4): PAYG revenue base share ~ compensation-of-employees/GDP (ABS 5206 income side, approx). CALIBRATED-DISCLOSED.
 w_bG_cit  = 0.20;     // P2 (2026-08-08, fiscal F4): CIT revenue base share ~ corporate GOS/GDP (ABS 5206 income side, approx). CALIBRATED-DISCLOSED.
 alpha_s_rlong = 0.02; // real LONG-rate UIP leg on s_gap (small; lagged, gap-form, SS-neutral)
@@ -3457,11 +3464,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	prop_H_real_gap = rho_prop * prop_H_real_gap(-1) + alpha_prop_y * yhat_au(-1) + alpha_prop_ph * ph_gap(-1) + alpha_prop_i * (i_gap(-1)/100) + alpha_prop_com * (pcom_level(-1)/100) + eps_prop;   // P2 (2026-06-25): household property income reads the OBSERVED price level -> permanent ToT windfall durably lifts dividends/consumption
 
 	[blockname='',name='fwstock_gap']
-	fwstock_gap = rho_fw * fwstock_gap(-1) + alpha_fw_y * yhat_au(-1) + alpha_fw_i * (i_gap(-1)/100) + omega_sav * s_H_gap(-1) + eps_fw;
+	fwstock_gap = (1 - theta_fw) * fwstock_gap(-1) + s_fw * s_H_gap(-1) + alpha_fw_y * yhat_au(-1) + alpha_fw_i * (i_gap(-1)/100) + eps_fw;   // XM-P4 (2026-08-09): STOCK-FLOW ACCUMULATION replaces the free AR. ECB-MC eq.52 NFW_t = (Y_t - C_t - IH_t) + NFW_{t-1}*REV_t — net financial wealth ACCUMULATES the saving flow and revalues; PEER-B hhblock:190 carries the exact identity YHSZ = ygdiz - conz - dhuz; PEER-A carries the full nominal wealth identity. AUSPAC's fwstock_gap was a free AR(1) (rho_fw=0.802) whose only accumulation link was omega_sav=0.10 on the saving gap — a sustained saving boom barely reached wealth, and the stock's persistence was a FREE parameter rather than an implication of accumulation. Now: (1-theta_fw) is the accumulation carry (theta_fw=0.05 EC, the nfa_gdp theta_nfa pattern, keeps it stationary and BK-safe), and s_fw is the STRUCTURAL flow-to-stock rate. alpha_fw_y/alpha_fw_i stay as DISCLOSED revaluation proxies — AUSPAC has no equity-price object (PEER-A endogenises the All Ords from sectoral Qs; out of scope, disclosed). Gap-space throughout, so no I(1) enters a gap. fwstock_gap is not a belief-companion state -> documented seam, no h_pac regen.
 
 	[blockname='',name='wealth_gap']
 	// composite wealth gap = housing (ph_gap) + financial (fwstock_gap) + external (nfa_gdp, kappa_nfa=0). = TWR=FWN+HWN.
-	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) - kappa_debt * d2y_gap(-1) + kappa_fw * fwstock_gap(-1) + kappa_nfa * nfa_gdp(-1));   // NET-EQUITY (#1): -kappa_debt*d2y_gap subtracts the mortgage-debt liability -> NET housing equity. Debt-financed booms raise net wealth less; a debt overhang reduces it (real wealth MPC a_c_w).
+	wealth_gap = rho_w * wealth_gap(-1) + (1 - rho_w) * (kappa_ph * ph_gap(-1) + kappa_ihq * ln_ih_level(-1) - kappa_debt * d2y_gap(-1) + kappa_fw * fwstock_gap(-1) + kappa_nfa * nfa_gdp(-1));   // XM-P4 (2026-08-09): +kappa_ihq*ln_ih_level = the housing QUANTITY leg. ECB-MC eq.51 GHW_t = IH_t + (1-delta_h)*GHW_{t-1}*(RPPI_t/RPPI_{t-1}) — gross housing wealth accumulates RESIDENTIAL INVESTMENT and revalues with prices. Before this, a dwelling-investment boom raised household wealth by NOTHING: the housing channel was pure price revaluation (kappa_ph on ph_gap). ln_ih_level is the STATIONARY PAC level (EC to ih_hat) used as the flow-level proxy for the stock gap; the true ln_K_dw is I(1)/trending and must not enter a gap (never-route-I(1) ruling).
+   // NET-EQUITY (#1): -kappa_debt*d2y_gap subtracts the mortgage-debt liability -> NET housing equity. Debt-financed booms raise net wealth less; a debt overhang reduces it (real wealth MPC a_c_w).
 
 	// household SAVING gap = disposable-income gap MINUS consumption gap (GSN = DIN - CON, deviation/share form) — the
 	// income->savings accounting tie. A sum of reverting gaps -> s_H_gap reverts. Report-only leaf (fwstock_gap reads
@@ -3990,7 +3998,22 @@ b2_pQ       = -0.0760;  // SR activity leg (wrong-signed, insig). Estimated on t
 
 // --- Consumption PAC ---
 b0_c        = 0.2006;   // consumption ECM speed on the target gap c_hat - ln_c_level
-b1_c        = 0.0100;   // Dc lag (hit clamp; current-chain raw estimate -0.1197, still negative -> clamp retained, treat as calibrated)
+// b1_c: RE-EXAMINED 2026-08-09 (XM follow-up 4a) and DELIBERATELY LEFT AT THE CLAMP. The evidence is
+// genuinely window-dependent, and the pattern is the one the register already ruled NOT adopt-grade for
+// the policy-rule Du leg (P5 monetary F4): significant only when COVID is DELETED, not when it is present
+// in any form. Measured on the shipped (retired-b_HtM) live form, HAC:
+//     full 1993Q2-2026Q1      -0.0952  (t -1.48)   <- the clamp's stated justification, still TRUE
+//     to 2024Q4               -0.0896  (t -1.41)
+//     pre-COVID to 2019Q4     +0.0757  (t  0.58)   <- right sign, NOT significant
+//     2020-21 quarters DROPPED +0.1297 (t  2.40)   <- significant, and close to FR-BDF's +0.17
+// Two of four windows significant-positive, two insignificant, full sample negative. Adopting +0.13 was
+// probed and costs a further 6.7% deepening of the monetary IRF (yhat_au -0.5536 -> -0.5907 %) on top of
+// XM-C5 — a material behavioural change bought with a window choice. It would also be a Tier-3 event:
+// b1_c is mirrored in aux_consumption.mod (h_pac_c) AND aux_consumption_dd.mod (the kappa_c_gn mint), so
+// it needs regen_hpac + patch_hpac + regen_kappa_c_gn, not a scalar edit. Becomes adoptable if a future
+// vintage restores significance with COVID retained. Artefact:
+// research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
+b1_c        = 0.0100;   // Dc lag (hit clamp; full-sample raw estimate still negative -> clamp retained, treat as calibrated; see the block above)
 b2_c        = -0.71;    // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in equation); live regressor is i_gap LEVEL
 b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 
@@ -4185,7 +4208,7 @@ a_d2y_to          = 0.10;    // C2: leverage <- turnover (now the SOLE price->le
 dep2y_ss          = 3.1939;  // LR deposit-income slope on i_dep, pp per %/q (= 4x deposit/income)
 rho_dep_inc       = 0.2897;  // deposit-income gap persistence (= rho_DSR mirror)
 alpha_dep         = 0.05;    // Delta(dep_inc_gap)->dln_c, percent-on-pp (>0; savers' cash-flow MPC < borrowers'); /100 in dln_c_star_bar
-alpha_c_wb        = 0.18;    // P1 (2026-08-08): real wage-bill growth -> dln_c (FR-BDF-update WP1044: Dlog real (wages+transfers) replaced the output-gap RoT proxy). CALIBRATED-DISCLOSED, conservative: below b_HtM=0.32 because the level-gap HtM legs stay and overlap through yhat_au; the marginal content is the real-wage squeeze + employment composition (currently reaching consumption nowhere). ESTIMATED in the P5 pass and ADOPTED 2026-08-09: 0.1834 (t_NW=2.27), significant at 5% HAC in every predetermined window (0.145-0.188 over six), the imposed (pi_w-pi_c)+dln_n form passes its own test (t=0.17), and the regressor is 71% orthogonal to the rest of the equation -> doctrine says estimate, don't calibrate. Rounded to 0.18. Artefact: research/cross_model_comparison_2026-08-08/p5/households_f6/. Monetary-IRF sign guard re-run at adoption.
+alpha_c_wb        = 0.18;    // P1 (2026-08-08): real wage-bill growth -> dln_c (FR-BDF-update WP1044: Dlog real (wages+transfers) replaced the output-gap RoT proxy). [SUPERSEDED rationale: originally calibrated conservative, below b_HtM=0.32, because the level-gap HtM legs stayed and overlapped through yhat_au — those legs are RETIRED as of XM-C5, so this leg is now the SOLE rule-of-thumb channel, as in every reference.] ESTIMATED in the P5 pass and ADOPTED 2026-08-09: 0.1834 (t_NW=2.27), significant at 5% HAC in every predetermined window (0.145-0.188 over six), the imposed (pi_w-pi_c)+dln_n form passes its own test (t=0.17), and the regressor is 71% orthogonal to the rest of the equation -> doctrine says estimate, don't calibrate. Rounded to 0.18. XM-C5 re-check (2026-08-09): re-estimated on the RETIRED-b_HtM specification the leg gives 0.1914 (t_HAC 2.24) full sample, 0.1953 to-2024, 0.1424 pre-COVID, 0.1383 ex-COVID — the incumbent 0.18 sits inside every window and the shift from 0.1834 is 0.09 standard errors, so NO writeback (chasing it would be noise). Artefact: research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt. Original artefact: research/cross_model_comparison_2026-08-08/p5/households_f6/. Monetary-IRF sign guard re-run at adoption.
 rho_BLR           = 0.90;
 rho_MAPI          = 0.85;
 rho_MAPU          = 0.80;
@@ -4203,7 +4226,7 @@ alpha_prop_y      = 0.377;   // procyclical (dividends/rent up in booms)
 alpha_prop_ph     = 0.256;   // housing/rent-valuation loading on ph_gap
 alpha_prop_i      = 0.50;    // interest-income loading on the rate gap (i_gap/100); conservative (sign robustly positive)
 alpha_prop_com    = 0.01;   // ToT income channel: commodity windfall -> domestic dividends -> household property income
-b_HtM_pr          = 0.05;    // property-income MPC (calibrated small; the direct channel is weak, << labour b_HtM=0.32)
+b_HtM_pr          = 0.0;     // RETIRED with b_HtM (was 0.05) — same level-gap-in-a-growth-equation form; see the XM-C5 block at b_HtM
 // Wealth->consumption channel. rho_w = wealth-stock smoothing; kappa_ph/kappa_nfa = housing vs external weights.
 // nfa_gdp leg OFF (kappa_nfa=0): permanent-shifting (LR-unsafe); do not turn on.
 rho_w             = 0.90;
@@ -4211,8 +4234,19 @@ kappa_ph          = 1.00;
 kappa_debt        = 0.3;     // NET-EQUITY (#1): mortgage debt subtracted from gross housing wealth (debt ~30% of housing value -> ~30% LR muting of debt-financed booms). CALIBRATED
 kappa_nfa         = 0.00;
 // financial-wealth gap process + its composite weight kappa_fw.
-rho_fw            = 0.802;   // financial-wealth gap persistence (high — equities/super sticky)
-omega_sav         = 0.10;    // SAVING-inflow weight into the fin-wealth stock fwstock_gap (small; revaluation is the cyclical driver)
+// XM-P4 (2026-08-09): the fin-wealth stock now ACCUMULATES. rho_fw and omega_sav are RETIRED
+// (kept declared, unused by the live equation) and replaced by theta_fw/s_fw — see fwstock_gap.
+// This is the P4 design of the 2026-08-08 run, which was implemented, gate-REJECTED at every
+// persistence on the full-MCE CPI bound, and reverted byte-clean. The bound had 0.6% of headroom
+// then; the XM consumption re-wiring (C1/C3/C5) returned it to 10.2%, and P4 now passes.
+// Design + the original rejection record: research/cross_model_comparison_2026-08-08/P4_SPEC.md
+// rho_fw (0.802) and omega_sav (0.10) are DELETED, not zeroed: unlike alpha_c_w/alpha_c_r — which
+// still multiply live TERMS and are kept at zero for traceability — these two multiplied nothing at all
+// after the accumulation rewrite, and a superseded name that still parses is exactly the hazard the
+// project's staleness doctrine names. find_dead_names.py reported omega_sav dead; both go.
+theta_fw          = 0.05;    // fin-wealth stock EC / decumulation rate -> accumulation carry (1-theta_fw)=0.95. Stationarity+BK safety, the nfa_gdp theta_nfa pattern. The stock's persistence is now an IMPLICATION of accumulation, not a free parameter (the retired rho_fw=0.802 was free).
+s_fw              = 0.0625;  // STRUCTURAL flow-to-stock rate = (S/Y)/(FW/Y) with household financial wealth ~16x quarterly GDP -> 1/16. A saving boom now accumulates into wealth at the ACCOUNTING rate instead of the free 0.10.
+kappa_ihq         = 0.10;    // dwelling-QUANTITY weight in wealth_gap (ECB-MC eq.51 GHW accumulates IH). CALIBRATED-DISCLOSED: a sustained +1% in dwelling investment lifts the dwelling stock ~0.1% over the wealth-adjustment horizon (delta_h ~1%/q against rho_w=0.9).
 alpha_fw_y        = 0.10;    // procyclical (equities rise in booms)
 alpha_fw_i        = -0.675;  // financial wealth FALLS with rates (equity/bond valuations) -> the wealth channel of monetary policy
 kappa_fw          = 0.50;    // financial-wealth weight in the composite wealth_gap (calibrated conservative; reversion-safe)
@@ -4226,7 +4260,34 @@ c_share_sav       = 0.826;   // consumption share of gross disposable income
 // alpha_c_w: a wealth effect is a LEVEL/stock effect (calibrated to the RBA housing-wealth MPC; weakly identified).
 alpha_c_w         = 0.0;    // RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w);
                             // keeping both would double-count. SR term kept in the equation but zeroed for traceability.
-b_HtM             = 0.32;
+// XM-C5 (2026-08-09): THE LEVEL-GAP HAND-TO-MOUTH LEGS ARE RETIRED (b_HtM, b_HtM_tr, b_HtM_pr all -> 0).
+// Four independent reasons, converging:
+//  (1) FORM. b_HtM*(wt_H_real_gap - yhat_au) is a LEVEL GAP inside a GROWTH equation. In steady state
+//      0 = b0_c*(c_hat - c) + b_HtM*X gives c = c_hat + (b_HtM/b0_c)*X, i.e. a 0.32/0.2006 = 1.60x
+//      LONG-RUN LEVEL effect of the income gap sitting OUTSIDE c_hat — exactly the thing the PAC
+//      target exists to own. NO reference model does this: FR-BDF-update eq.35 uses Dlog(W_H+TG_H),
+//      ECB-BASE eq.B.41 / ECB-MC eq.7 use theta*D(yh^L+yh^T), PEER-B hhblock:90 uses dlog(total income).
+//      All three are GROWTH forms with no long-run level content.
+//  (2) DOUBLE CARRY. Since XM-C2 the equation also carries alpha_c_wb in the family's growth form, so
+//      AUSPAC held BOTH forms of the rule-of-thumb channel at 0.32 + 0.18, against a family theta of
+//      0.10-0.36. FR-BDF REPLACED its proxy with the growth term; AUSPAC had added one alongside.
+//  (3) AU EVIDENCE. b_HtM is insignificant in ALL 15 P5 specifications (|t_HAC| <= 1.01, wrong-signed
+//      in 11) and in all four windows of the follow-up battery: +0.019, +0.026, -0.034, -0.018 with
+//      |t_HAC| <= 0.72, against the imposed +0.32. Dropping it RAISES adjusted R-squared in EVERY
+//      window (0.7650->0.7668 full, 0.7656->0.7675 to-2024, 0.2268->0.2319 pre-COVID, 0.3293->0.3344
+//      ex-COVID) — it costs a degree of freedom and buys nothing.
+//  (4) DOCTRINE. "Never impose a stylised fact against a significant estimate" protects alpha_c_wb
+//      (significant in every window), not b_HtM (significant in none). Retiring moves TOWARD the
+//      evidence; the 0.32 was a wp1044 import.
+// WHERE THE CHANNEL WENT, not lost: the LEVEL response of consumption to income composition now lives
+// in the TARGET at the family's own propensities (beta_cl/ct/cp, XM-C4), and the GROWTH response lives
+// in the short-run equation (alpha_c_wb, XM-C2). That is precisely the family's architecture — level in
+// c*, growth in Dc — instead of AUSPAC's previous both-in-both.
+// NOTE the "b_HtM = 0.32 ~ ECB-BASE's estimated theta" comparison recorded in earlier reviews is a
+// CATEGORY ERROR: ECB-BASE's theta multiplies a GROWTH term, b_HtM multiplied a LEVEL gap. Same number,
+// different object. Terms kept in the equation but zeroed for traceability (alpha_c_w/alpha_c_r pattern).
+// Artefact: research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
+b_HtM             = 0.0;    // RETIRED (was 0.32)
 kappa_c_gn        = 0.0718817812118743;                                                             // consumption PAC growth-neutrality residual
 
 b0_ib       = 0.096;                                                                                // business-investment EC speed

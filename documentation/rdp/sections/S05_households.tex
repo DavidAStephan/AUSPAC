@@ -312,12 +312,31 @@ more sharply from its wp1044 reference).  This validates the wp1044 PAC specific
 for consumption specifically: the AU data support an adjustment speed of roughly
 five quarters per half-life, not the one-to-two quarters typical of more cyclically
 sensitive expenditure components.  Second, the hand-to-mouth impact terms are not
-identified on AU data: the standalone labour MPC coefficient returns 0.026 with
-$t = 0.35$ and the output-gap accelerator 0.0098 with $t = 0.13$, because the AU
-sample lacks the wages-plus-transfers level-differential variation that pins down
-HtM dynamics in the FR-BDF estimation.  The labour MPC is therefore imposed at the
-wp1044 anchor $b_{HtM} = 0.32$, with the transfer and property legs small calibrated
-refinements.  Third, the free-estimate reduced-form forward sensitivity
+identified on AU data --- and as of August 2026 they are \emph{retired}, not imposed.
+The level-gap legs $b_{HtM}$, $b_{HtM,tr}$ and $b_{HtM,pr}$ are all set to zero.
+Three reasons converge.  (i)~\emph{Form}: a level gap inside a growth equation implies
+a long-run level effect of $b_{HtM}/b^{c}_{0} = 1.60$ times the gap, sitting outside the
+target the error correction is supposed to define; no reference model does this, since
+FR-BDF, ECB-BASE, ECB-MC and PEER-B all use growth forms with no long-run level content.
+(ii)~\emph{Double carry}: once the rule-of-thumb growth leg $\alpha_{c,wb}$ was added,
+the equation held both forms of the same channel at $0.32 + 0.18$, against a family
+liquidity-constrained share of $0.10$--$0.36$; FR-BDF \emph{replaced} its proxy with
+the growth term rather than adding one.  (iii)~\emph{Evidence}: $b_{HtM}$ is
+insignificant in all fifteen re-estimation specifications and in all four sample
+windows ($+0.019$, $+0.026$, $-0.034$, $-0.018$; $|t_{NW}| \le 0.72$), and dropping it
+\emph{raises} adjusted $R^{2}$ in every window.  The channel is not lost: the level
+response of consumption to income composition now lives in the target at the family's
+own propensities, and the growth response lives in the short-run equation --- level in
+$c^{*}$, growth in $\Delta c$, which is the family's architecture.  With the legs
+retired, $\alpha_{c,wb} = 0.18$ reads directly as an implied rule-of-thumb share, and
+sits inside the ECB-MC country range of $0.013$--$0.237$.
+[\textsc{superseded}: earlier versions imposed the labour MPC at the wp1044 anchor
+$b_{HtM} = 0.32$ with the transfer and property legs as small calibrated refinements,
+citing a standalone labour MPC of 0.026 ($t = 0.35$) and an output-gap accelerator of
+0.0098 ($t = 0.13$) as evidence that the AU sample could not identify them.  The
+comparison of $b_{HtM} = 0.32$ with ECB-BASE's estimated $\theta$ ``slightly above a
+third'' was a category error: ECB-BASE's $\theta$ multiplies a growth term, $b_{HtM}$
+multiplied a level gap.]  Third, the free-estimate reduced-form forward sensitivity
 $\alpha_1 \cdot \chi = -1.10$ is close to the FR-BDF reduced-form value of $-0.20$
 (\citealt{dubois2026frbdf} Table 3.5.2; \citealt{lemoine2019frbdf}) only in sign,
 not magnitude, consistent with the AU forward channel being more amplified in the
@@ -377,8 +396,7 @@ full-MCE monetary response was the shallowest of the three regimes by a wide mar
 At the current vintage the full-MCE output trough is $85$ per cent of the VAR trough,
 against $73$ per cent before the change.
 
-The three household income-source gaps that appear in both the OCOR target and the
-hand-to-mouth legs are stationary, steady-state-zero AR(1) processes with cyclical
+The three household income-source gaps that appear in the OCOR target are stationary, steady-state-zero AR(1) processes with cyclical
 and policy forcing.  Labour income is procyclical and reduced by the PAYG wedge;
 transfers are counter-cyclical; property income --- dividends, imputed rent, and net
 interest received --- rises with output, the house-price gap, the policy rate, and
@@ -716,6 +734,7 @@ The composite net-equity wealth gap is:
 wealth^{gap}_t = \rho_w\,wealth^{gap}_{t-1}
   + (1-\rho_w)\!\left(
       \kappa_{ph}\,ph^{gap}_{t-1}
+      + \kappa_{ihq}\,\ln i^{H,lev}_{t-1}
       - \kappa_{debt}\,d2y^{gap}_{t-1}
       + \kappa_{fw}\,fwstock^{gap}_{t-1}
       + \kappa_{nfa}\,nfa^{gdp}_{t-1}
@@ -732,12 +751,45 @@ net-equity term $-\kappa_{debt}\,d2y^{gap}$ is new: debt-financed housing booms
 raise net wealth less than they raise gross house values, and a debt overhang
 reduces consumption by reducing equity.
 
-The financial-wealth stock gap is estimated on the ABS 5232.0 household financial-asset
-stock (series A83722657A; `estimate\_fin\_wealth\_layerB', Reg~2): persistence
-$\rho_{fw} = 0.802$ ($t = 13.7$) and rate loading $\alpha_{fw,i} = -0.675$
-($t = -2.56$) --- financial wealth falls with the policy rate through equity and bond
-revaluation, which is the wealth channel of monetary policy operating through the
-financial leg of \eqref{eq:wealth}.
+Two of these legs are stock-flow objects as of August 2026, on the ECB-MC template.
+The housing quantity leg $\kappa_{ihq}\ln i^{H,lev} = 0.10$ implements ECB-MC's
+$GHW_t = IH_t + (1-\delta^h)GHW_{t-1}(RPPI_t/RPPI_{t-1})$: gross housing wealth
+\emph{accumulates} residential investment as well as revaluing with prices.  Before it,
+a dwelling-investment boom raised household wealth by nothing at all --- the housing
+channel was pure price revaluation.  The stationary PAC level $\ln i^{H,lev}$ is used as
+the flow-level proxy because the true dwelling capital stock is $I(1)$ and cannot enter
+a gap.
+
+The financial-wealth stock likewise accumulates rather than following a free
+autoregression:
+%
+\begin{equation}
+fwstock^{gap}_t = (1-\theta_{fw})\,fwstock^{gap}_{t-1}
+  + s_{fw}\,s^{gap}_{H,t-1}
+  + \alpha_{fw,y}\,\gap{y}^{au}_{t-1}
+  + \alpha_{fw,i}\frac{\tilde{\imath}_{t-1}}{100}
+  + \varepsilon^{fw}_t,
+\label{eq:fwstock}
+\end{equation}
+%
+which is ECB-MC's $NFW_t = (Y_t - C_t - IH_t) + NFW_{t-1}REV_t$ in gap space, and which
+PEER-B carries as the exact identity $YHSZ = ygdiz - conz - dhuz$.  The carry
+$1-\theta_{fw} = 0.95$ makes the stock's persistence an \emph{implication} of
+accumulation, and $s_{fw} = 0.0625$ is the structural flow-to-stock rate --- the inverse
+of a household financial-wealth-to-quarterly-GDP ratio of about sixteen --- so a saving
+boom now accumulates into wealth at the accounting rate.  The output and rate loadings
+$\alpha_{fw,y}$ and $\alpha_{fw,i} = -0.675$ ($t = -2.56$, ABS 5232.0 series A83722657A)
+remain as disclosed revaluation proxies: financial wealth falls with the policy rate
+through equity and bond revaluation, which is the wealth channel of monetary policy
+operating through the financial leg of \eqref{eq:wealth}.  AUSPAC has no endogenous
+equity price (PEER-A endogenises the All Ordinaries from sectoral Tobin's $Q$; out of
+scope here), so that proxy is the disclosed gap in the construction.
+[\textsc{superseded}: through the 2026-08-08 vintage $fwstock^{gap}$ was a free AR(1)
+with persistence $\rho_{fw} = 0.802$ ($t = 13.7$) and a saving-inflow weight
+$\omega_{sav} = 0.10$, so a sustained saving boom barely reached wealth and the stock's
+persistence was a free parameter.  The accumulation form was designed in August 2026,
+rejected at every persistence because it breached the full-MCE nominal bound, and adopted
+once the consumption re-wiring of Section~\ref{sec:c_target} returned that headroom.]
 
 \subsubsection{Signature dynamics}
 \label{sec:housing_dynamics}
@@ -767,7 +819,7 @@ reduces transactional activity.
 Under the headline 100-basis-point monetary tightening (VAR, REGIME~=~0; output-gap
 trough $-0.493$ per cent at Q9 from \texttt{CURRENT\_IRF\_PINS.txt}), the housing
 block moves early and large in its own units: house prices trough at $-1.25$ per cent
-(Q7), net wealth at $-0.809$ per cent (Q15), leverage $d2y^{gap}$ at $-0.182$ per cent
+(Q7), net wealth at $-0.809$ per cent (Q15), leverage $d2y^{gap}$ at $-0.181$ per cent
 (Q9, \texttt{CURRENT\_IRF\_PINS.txt}), and housing-investment growth at $-0.245$ per cent
 per quarter (Q4).  Housing remains the early-moving, rate-sensitive expenditure
 component, leading business investment (Section~\ref{sec:investment}) and

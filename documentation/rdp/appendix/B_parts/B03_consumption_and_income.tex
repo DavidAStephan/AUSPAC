@@ -77,9 +77,9 @@
   + b_{2}^{c}\,\frac{i^{\mathrm{gap}}_{t-1}}{100}
   + b_{3}^{c}\,\hat{y}^{au}_{t} \\
   &+ \alpha_{c,r}\,pv^{r,lh,\mathrm{gap}}_{t}
-   + b_{HtM}\!\left(\widehat{wt}^{H}_{t} - \hat{y}^{au}_{t}\right)
+   + \underbrace{b_{HtM}\!\left(\widehat{wt}^{H}_{t} - \hat{y}^{au}_{t}\right)
    + b_{HtM,tr}\!\left(\widehat{tr}^{H}_{t} - \hat{y}^{au}_{t}\right)
-   + b_{HtM,pr}\!\left(\widehat{prop}^{H}_{t} - \hat{y}^{au}_{t}\right) \\
+   + b_{HtM,pr}\!\left(\widehat{prop}^{H}_{t} - \hat{y}^{au}_{t}\right)}_{\text{all three }=0\text{ since XM-C5}} \\
   &+ \alpha_{c,w}\,wealth^{\mathrm{gap}}_{t}
    + \kappa_{c,gn}\!\left(\Delta\ln y^{*}_{t-1} - g_y\right)
    + \alpha_{DSR}\,\frac{\Delta DSR^{\mathrm{gap}}_{t}}{100}
@@ -231,15 +231,19 @@
 \medskip
 \noindent\textit{%
   \texttt{fwstock\_gap}: Financial wealth stock gap (equities, superannuation,
-  deposits); accumulates from output, interest rates, and past saving.%
+  deposits).  XM-P4 (2026-08-09): a STOCK-FLOW ACCUMULATION, replacing the free
+  AR(1).  The carry $(1-\theta_{fw})$ and the structural flow-to-stock rate $s_{fw}$
+  make the stock's persistence an implication of accumulation rather than a free
+  parameter; $\alpha_{fw,y}$ and $\alpha_{fw,i}$ remain disclosed revaluation
+  proxies.  ECB-MC eq.~52 template.%
 }
 \begin{equation}\tag{B.C.11}\label{eq:B:fwstock_gap}
   \hat{fw}_{t}
   \;=\;
-  \rho_{fw}\,\hat{fw}_{t-1}
+  (1-\theta_{fw})\,\hat{fw}_{t-1}
+  + s_{fw}\,\hat{s}_{H,t-1}
   + \alpha_{fw,y}\,\hat{y}_{AU,t-1}
   + \alpha_{fw,i}\!\left(\frac{i^{\mathrm{gap}}_{t-1}}{100}\right)
-  + \omega_{\mathrm{sav}}\,\hat{s}_{H,t-1}
   + \varepsilon_{fw,t}
 \end{equation}
 
@@ -247,8 +251,9 @@
 \medskip
 \noindent\textit{%
   \texttt{wealth\_gap}: Composite household wealth gap; combines net housing
-  equity, financial wealth, and net foreign asset positions via calibrated
-  portfolio weights.%
+  equity, the housing QUANTITY leg (XM-P4, ECB-MC eq.~51: gross housing wealth
+  accumulates residential investment), financial wealth, and net foreign asset
+  positions via calibrated portfolio weights.%
 }
 \begin{equation}\tag{B.C.12}\label{eq:B:wealth_gap}
   W^{\mathrm{gap}}_{t}
@@ -256,6 +261,7 @@
   \rho_{w}\,W^{\mathrm{gap}}_{t-1}
   + (1-\rho_{w})\!\left[
     \kappa_{ph}\,ph^{\mathrm{gap}}_{t-1}
+    + \kappa_{ihq}\,\ln i^{H,\mathrm{lev}}_{t-1}
     - \kappa_{\mathrm{debt}}\,\hat{d2y}_{t-1}
     + \kappa_{fw}\,\hat{fw}_{t-1}
     + \kappa_{\mathrm{nfa}}\,\widehat{nfa}_{t-1}

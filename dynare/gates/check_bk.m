@@ -311,7 +311,16 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  than amplifies. bk_ok holds (n_exp==nsfwrd==3); full-MCE CPI headroom
 %                                  IMPROVED (-0.1491 -> -0.1422 %/q against the 0.15 bound). R1 measured
 %                                  2.216575160, drift +4.58e-06 inside tol -- no re-pin.
-EIG_PIN = struct('R2', 1.090770220, 'R1', 2.216565);
+% 2026-08-09 XM follow-up re-pin: R2 1.090770220 -> 1.090895348 (+1.15e-04 rel), R1 2.216565 ->
+%                                  2.216539019 (-1.17e-05 rel — first R1 re-pin since the theta closure;
+%                                  it moved because XM-C5 changes the PAC block's own feedback, which is
+%                                  where the R1 jumper lives). Moved by the consumption follow-up program
+%                                  (research/consumption_followup_2026-08-09/): XM-C5 retiring the level-gap
+%                                  hand-to-mouth legs (b_HtM/b_HtM_tr/b_HtM_pr -> 0), XM-P4 the ECB-MC
+%                                  stock-flow wealth accumulation (theta_fw/s_fw/kappa_ihq), and
+%                                  alpha_tr_tauG restored 0.05 -> 0.40. bk_ok holds in BOTH forward regimes
+%                                  (n_exp==nsfwrd==3 and ==11); root at 44.5% of the verified 1.2311 boundary.
+EIG_PIN = struct('R2', 1.090895348, 'R1', 2.216539019);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

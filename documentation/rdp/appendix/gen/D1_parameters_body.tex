@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 47e786af9f..., HEAD 0ad4defa60, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T11:37:32)
+% Source: dynare/aux/model_object.json (mod_sha1 0e4cbb709d..., HEAD 7c72e94873, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T14:23:39)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -64,8 +64,8 @@
 \texttt{b3\_ib} & Repurposed: originally coef on $\Delta$(df) gap; live = coef on yhat\_nm in ib\_nm clone (T7 provenance fix 2026-07-04) & 0.69 & Est \\
 \texttt{b3\_ih} & Contemp $\Delta$$\hat{y}$ (insig, right-signed) & 0.2179 & Est \\
 \texttt{b5\_n} & Contemp $\Delta$$\hat{q}$ (insig; estimated on AGGREGATE; applied to yhat\_nm) & -0.0231 & Est \\
-\texttt{b\_HtM} & Rule-of-thumb (hand-to-mouth) share of consumption & 0.32 & Cal \\
-\texttt{b\_HtM\_pr} & Property-income MPC (small; direct channel weak) & 0.05 & Cal \\
+\texttt{b\_HtM} & Rule-of-thumb (hand-to-mouth) share of consumption & 0.0 & Cal \\
+\texttt{b\_HtM\_pr} & Property-income MPC (small; direct channel weak) & 0.0 & Cal \\
 \texttt{beta\_cl} & Labour permanent-income leg MPC (additive) & 0.5134840981707649 & Cal \\
 \texttt{beta\_cp} & Property leg MPC (DROPPED: wrong-signed/insig AU) & 0.0937084573942923 & Cal \\
 \texttt{beta\_ct} & Transfer leg MPC (additive; countercyclical) & 0.2734757021915060 & Cal \\
@@ -212,8 +212,6 @@
 \texttt{kappa\_fw} & Financial-wealth weight in composite wealth (conservative) & 0.50 & Cal \\
 \texttt{kappa\_nfa} & External/NFA wealth weight (OFF: permanent-shifting, LR-unsafe) & 0.00 & Cal \\
 \texttt{kappa\_ph} & Housing wealth weight in composite wealth & 1.00 & Cal \\
-\texttt{omega\_sav} & Saving-inflow weight into fwstock\_gap (revaluation dominates) & 0.10 & Cal \\
-\texttt{rho\_fw} & Financial-wealth gap persistence & 0.802 & Est \\
 \texttt{rho\_prop} & Property-income gap persistence & 0.644 & Est \\
 \texttt{rho\_tr} & Transfer income AR persistence & 0.50 & Cal \\
 \texttt{rho\_w} & Composite wealth-gap smoothing & 0.90 & Cal \\
@@ -299,7 +297,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 
 \multicolumn{4}{l}{\textit{Fiscal}}\\[2pt]
 \texttt{alpha\_tau} & Revenue-side automatic stabiliser (tax-rate gaps load lagged yhat\_au) & 0.05 & Cal \\
-\texttt{alpha\_tr\_tauG} & transfer-rule bite: unit log-income elasticity of tr\_H to the tau\_G instrument (resource-netted; P1 2026-08-08) & 0.05 & Imp \\
+\texttt{alpha\_tr\_tauG} & transfer-rule bite: unit log-income elasticity of tr\_H to the tau\_G instrument (resource-netted; P1 2026-08-08) & 0.40 & Imp \\
 \texttt{b0\_g} & Automatic stabiliser loading & 0.05 & Est \\
 \texttt{b\_ig} & Automatic stabiliser loading (ib) & 0.05 & Est \\
 \texttt{kappa\_wG\_stab} & target-form stock-stabilising leg in tau\_G (rho1*kappa = 0.025/q, matches the retired smoothing pull-back speed) & 0.25 & Cal \\
@@ -376,7 +374,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{b3\_ibm} & mining-investment response to dln\_pcom (insig) & 0.0986 & \textsc{[status?]} \\
 \texttt{b3\_n} & $\Delta$n lag 3 & 0.0201 & \textsc{[status?]} \\
 \texttt{b4\_n} & depth-3 PAC; b4 stays zero & 0 & \textsc{[status?]} \\
-\texttt{b\_HtM\_tr} & extra MPC on the transfer-income gap (transfers higher MPC than the average) & 0.05 & \textsc{[status?]} \\
+\texttt{b\_HtM\_tr} & extra MPC on the transfer-income gap (transfers higher MPC than the average) & 0.0 & \textsc{[status?]} \\
 \texttt{b\_fill\_n} & ACTIVATION KNOB (v2): vacancy-filling friction q\_gap -> employment-ECM speed. 0 => ECM bit-identical. & 0.00 & \textsc{[status?]} \\
 \texttt{b\_ph\_ih} & Tobin-Q (price-to-cost) elasticity of housing investment & 0.0778 & \textsc{[status?]} \\
 \texttt{beta1\_tp} & domestic cyclical TP loading on yhat\_au(-1) (fraction units; stabilising) & 1.0 & \textsc{[status?]} \\
@@ -436,6 +434,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{kappa\_ib\_y} & Output-gap loading in desired business-investment trend growth dln\_ib\_star\_bar; multiplied by lambda\_hyst=0, so currently inert.\,\textsuperscript{\dag} & 0.06 & \textsc{[status?]} \\
 \texttt{kappa\_ih\_inc} & Housing forward dwelling-stock anticipation: desired stock trends with population => dln\_I\_H ~ dln\_pop. & 0.03 & \textsc{[status?]} \\
 \texttt{kappa\_ih\_pop} & unit pass-through of population-driven desired-stock growth to housing investment & 1.0 & \textsc{[status?]} \\
+\texttt{kappa\_ihq} & dwelling-QUANTITY weight in wealth\_gap (ECB-MC eq.51 GHW accumulates IH). CALIBRATED-DISCLOSED: a sustained +1\% in dwelling investment lifts the dwelling stock ~0.1\% over the wealth-adjustment horizon (delta\_h ~1\%/q against rho\_w=0.9).\,\textsuperscript{\dag} & 0.10 & \textsc{[status?]} \\
 \texttt{kappa\_inc} & unit MPC out of permanent income (FR-BDF target on the differenced pv\_yh); reporting-trend only & 1.0 & \textsc{[status?]} \\
 \texttt{kappa\_lev\_BBB} & BBB spread response to leverage gap & 0.0191 & \textsc{[status?]} \\
 \texttt{kappa\_lev\_LB} & A-rated spread response to leverage gap & 0.0115 & \textsc{[status?]} \\
@@ -577,6 +576,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{s\_div\_cst} & construction nominal VA share of market-ex-ag VA & 0.129752 & \textsc{[status?]} \\
 \texttt{s\_div\_gds} & goods-ex-construction (mfg + utilities) nominal VA share & 0.138829 & \textsc{[status?]} \\
 \texttt{s\_div\_svc} & market services = exact residual & 0.7314 & \textsc{[status?]} \\
+\texttt{s\_fw} & STRUCTURAL flow-to-stock rate = (S/Y)/(FW/Y) with household financial wealth ~16x quarterly GDP -> 1/16. A saving boom now accumulates into wealth at the ACCOUNTING rate instead of the free 0.10.\,\textsuperscript{\dag} & 0.0625 & \textsc{[status?]} \\
 \texttt{s\_iad\_e\_ibm} & STAGE J energy twin of s\_iad\_ne\_ibm; exactly 0 at chi\_mcapex=0\,\textsuperscript{\dag} & 0.04966 & \textsc{[status?]} \\
 \texttt{s\_inc\_dom} & DERIVED steady-state domestic private\,\textsuperscript{\dag} & 0.8012 & \textsc{[status?]} \\
 \texttt{s\_rent\_m} & resource-rent share of mining GOS accruing to the FIXED factor & 0.50 & \textsc{[status?]} \\
@@ -587,6 +587,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{sigma\_ibm} & mining-investment domestic-rate sensitivity: dropped (rate-insensitive) & 0.0 & \textsc{[status?]} \\
 \texttt{sigma\_q} & belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma\_q IV/SVAR review 2026-07-25, research/long\_horizon\_2026-07-25/A1\_sigma\_q\_iv\_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2\_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au\_pac.mod's own equations); the AR 95\% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma\_q = LR*(1-lambda\_q)/25 with LR*=0.3250\% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012\_2026-07-25/Q3\_doctrine\_ruling.md): sustained-gap pin KEPT. LR*=0.3250\% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma\_q inert); first-order self-defeating (live trough shallows 3.4\%); collapses lambda\_companion -42\%, fails Leg D ~1.7x, forces kappa\_w->606; regen h-loading effects (-14..-29\%) dominate and oppose first-order deltas. Leg D admissible band: sigma\_q in [0.004163, 0.004294]. & 0.0042 & Cal-D \\
 \texttt{theta\_cost} & pass-through EC speed: 0 = ESTIMATED-DORMANT (2026-07-23), not just default & 0 & Est \\
+\texttt{theta\_fw} & fin-wealth stock EC / decumulation rate -> accumulation carry (1-theta\_fw)=0.95. Stationarity+BK safety, the nfa\_gdp theta\_nfa pattern. The stock's persistence is now an IMPLICATION of accumulation, not a free parameter (the retired rho\_fw=0.802 was free).\,\textsuperscript{\dag} & 0.05 & \textsc{[status?]} \\
 \texttt{theta\_g\_nmk} & RETIRED from non-market potential (2026-06-24 demand-determined rebuild); & 0.6242 & \textsc{[status?]} \\
 \texttt{theta\_ibm\_cf} & mining-investment target loading on the QUASI-RENT cash-flow gap (= theta / (1-s\_rent\_m)) & 1.9898 & \textsc{[status?]} \\
 \texttt{theta\_rer} & VA-price->real-RER EC speed (small; low FX pass-through on domestic VA) & 0.0067 & \textsc{[status?]} \\
