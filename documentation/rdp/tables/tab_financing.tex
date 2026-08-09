@@ -11,10 +11,12 @@ Parameter & Description & {Value} & Status \\
 \midrule
 \multicolumn{4}{l}{\textit{Panel A\quad Debt-stabilising transfer rule \eqref{eq:transfer_rule}}} \\[2pt]
 $\rho_{s1}$            & Transfer-rule reversion speed           & 0.10   & Calibrated \\
-$\kappa_{debt,fiscal}$ & Debt-stabilising transfer speed         & 0.05   & Calibrated \\
-$w^F_{ss}$             & Firm-sector net-wealth target           & -2.80  & Calibrated \\
-$w^G_{ss}$             & Government net-wealth target            & -1.60  & Calibrated \\
-$w^N_{ss}$             & Household net-wealth target             & 0.08   & Calibrated \\[6pt]
+$\rho_{s2}$            & Net-lending flow-feedback speed         & {App.~\ref{app:parameters}} & Calibrated (FR-BDF eq.~125, verbatim) \\
+$\kappa_{wG}$          & Target-form stock-stabilising leg       & {App.~\ref{app:parameters}} & Calibrated-disclosed (AUSPAC device) \\
+$\alpha_{tr,\tau G}$   & Transfer-rule bite on household transfer income & {App.~\ref{app:parameters}} & Placeholder --- open, see \S\ref{sec:debt_rule} \\
+$w^F_{ss}$             & Firm-sector net-wealth target           & {App.~\ref{app:parameters}} & Calibrated (ABS 5512, AU) \\
+$w^G_{ss}$             & Government net-wealth target            & {App.~\ref{app:parameters}} & Calibrated (ABS 5512, AU) \\
+$w^N_{ss}$             & Household net-wealth target             & {App.~\ref{app:parameters}} & Calibrated (ABS 5512, AU) \\[6pt]
 \multicolumn{4}{l}{\textit{Panel B\quad Sovereign risk premium \eqref{eq:sov_premium}}} \\[2pt]
 $\phi_{db}$            & Sovereign premium on net wealth         & 0.30   & Imposed (ECB-MC; AU estimation rejects) \\
 $\phi_{df}$            & Sovereign premium on budget balance     & 0.15   & Imposed (ECB-MC; AU estimation rejects) \\
@@ -22,7 +24,13 @@ $\rho_{cp}$            & Sovereign-premium AR(1) smoothing       & 0.85   & Cali
 \bottomrule
 \end{tabular}
 
-\noindent\small\textit{Note:} AU direct estimation of the sovereign-premium channel gives
+\noindent\small\textit{Note:} Panel~A values are published in
+Appendix~\ref{app:parameters}, which is generated from the compiled model, rather than
+re-quoted here: the sector net-wealth vector and the transfer-rate target were re-derived
+to Australian data at the 2026-08-08 fiscal-arithmetic pass, replacing the FR-BDF
+France-verbatim vector this table carried through the 2026-08-07 vintage, and
+$\kappa_{debt,fiscal}$ was removed with the stock-gap leg it multiplied.
+AU direct estimation of the sovereign-premium channel gives
 $\kappa_{sov} = -0.008$ ($t = -0.87$), wrong-signed and insignificant; the AU 2-year rate
 explains 92\,per\,cent of the 10-year yield (\texttt{results\_sovereign\_premium.txt}).
 The loadings $\phi_{db}$ and $\phi_{df}$ are retained at their ECB-MC values for structural

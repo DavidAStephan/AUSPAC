@@ -147,14 +147,30 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{uc\_k}: Capital user cost; WACC plus economic depreciation minus
-  the expected capital gain on the non-mining value-added deflator.%
+  \texttt{uc\_k}: Capital user cost; the real WACC plus economic depreciation, minus
+  the \emph{smoothed} expected capital gain $cg_k$ (P6, 2026-08-08), plus the Jorgenson
+  corporate-tax wedge whose loading is now derived structurally as
+  $uc^{ss}_k/(1-\bar{\tau}_{CIT})$ rather than freely calibrated.%
 }
 \begin{equation}\tag{B.BI.10}\label{eq:B:uc_k}
   uc_{k,t}
   \;=\;
-  wacc_{t} + \delta_{k} - \Delta\ln p^{Q}_{nm,t}
-  + \varepsilon_{uc,t}
+  (wacc_{t} - \bar{\pi}_{AU,t}) + 100\,\delta_{k} - cg_{k,t}
+  + \alpha_{CIT}\,\tau^{CIT,gap}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{cg\_k}: Expected capital-gains state (P6, 2026-08-08) --- a backward smoother
+  of the relative investment-price change. A one-quarter relative-price surprise is not
+  an expected capital gain, and $uc_k$ feeds the investment target at high gain, so the
+  raw quarterly term injected price noise into desired capital. SS-neutral.%
+}
+\begin{equation}\tag{B.BI.10a}\label{eq:B:cg_k}
+  cg_{k,t}
+  \;=\;
+  \rho_{cg}\,cg_{k,t-1} + (1-\rho_{cg})\,(\pi^{ib}_{t} - \pi^{Q}_{dom,t})
 \end{equation}
 
 % ----------------------------------------------------------

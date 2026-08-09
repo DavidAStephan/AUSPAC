@@ -207,9 +207,9 @@ supply side: the expansion lifts public-services value-added via the own-product
 while the balanced-budget income netting offsets private demand.  The signature
 response to a 1\,pp shock to government expenditure ($\varepsilon^{g}$, fraction class, so
 1\,pp $= 0.01$ on the growth rate, not 1\,pp of GDP) under the production VAR
-regime is an output gap $\gap{y}^{au} = +0.416$\,per\,cent at Q4, an exchange rate
-$s^{gap} = -0.344$\,per\,cent at Q14, and CPI essentially flat at
-$\pi_{au} = +0.0109$\,\%/quarter at Q4.
+regime is an output gap $\gap{y}^{au} = +0.423$\,per\,cent at Q4, an exchange rate
+$s^{gap} = -0.301$\,per\,cent at Q13, and CPI essentially flat at
+$\pi_{au} = +0.0114$\,\%/quarter at Q4.
 
 That GDP \emph{response} must not be read as the multiplier, and an earlier version of this
 paper did read it that way.  The same shock raises government spending by only about
@@ -221,8 +221,25 @@ decays to $+0.342$ by twenty quarters and turns negative ($-0.273$) by forty, as
 error-corrects $\ln G$ back to target while the consumption and investment crowding-out legs
 outlast the impulse.  We assert no external benchmark for these figures: no Australian
 government-spending multiplier estimate is available to us from a primary source, and the
-comparable FR-BDF figure (impact multiplier above one) is for a large, relatively closed
-economy and is not an appropriate anchor for Australia.
+comparable FR-BDF figure is for a large, relatively closed economy inside a monetary union
+and is not an appropriate anchor for Australia.\footnote{\label{fn:frbdf_multiplier}%
+The family comparator, for completeness.  FR-BDF reports a government-spending multiplier
+\emph{above one on impact} (\citealt{lemoine2019frbdf}, §5.2.4, pp.~108--109; the
+\citealt{dubois2026frbdf} update retains the result, with short-run crowding-\emph{in}
+through non-Ricardian behaviour).  Three structural differences make a smaller Australian
+multiplier the expected outcome rather than an anomaly, and none of them is a defect of
+either model.  First, monetary reaction: FR-BDF is a single-country block of a monetary
+union and assumes no ECB response to French conditions and debt-insensitive long rates, so
+its spending impulse faces no domestic policy offset; AUSPAC carries an independent Taylor
+rule (Section~\ref{sec:taylor}) whose response to the induced activity is inside the
+multiplier.  Second, openness: Australia's import leakage is higher, so a larger share of
+the impulse leaves the domestic demand loop at once.  Third, financing: the Stage-R
+income-netting identity of \eqref{eq:theta_gnmk} removes the government-funded slice of
+production from private income, so the demand loop closes balanced-budget by construction
+rather than deficit-financed.  The comparison is therefore reported as a family
+placement, not as a validation target.  It closes an item this paper previously carried
+open, namely that no external comparator of any kind had been cited alongside the AU
+figures.}
 
 \subsubsection{The Government Deflator}
 \label{sec:govt_deflator}
@@ -300,39 +317,143 @@ as debt reduction.  The counterparty is the rest-of-world balance, since royalti
 paid largely out of foreign-owned mining profits.
 
 \paragraph{The debt-stabilising transfer rule.}
-Government transfers error-correct toward a net-government-wealth target
-$w^G_{ss} = -1.6$, plus an automatic stabiliser:
+Government transfers respond to the cycle and to the government's own net-lending
+position.  The rule follows the FR-BDF net-lending specification
+(\citealt{lemoine2019frbdf}, eq.~125): the feedback term is the \emph{flow} balance
+$b_G$ --- a deficit cuts transfers --- rather than the stock gap, and it enters at the
+reference's own feedback speed,
 
 \begin{equation}
   \label{eq:transfer_rule}
   \tau^G_t
   \;=\; (1-\rho_{s1})\,\tau^G_{t-1}
   \;+\; \rho_{s1}\,\tau^G_{ss}
-  \;-\; 0.05\,\gap{y}^{au}_t
-  \;+\; \kappa_{debt,fiscal}\,(w_{G,t-1} - w^G_{ss}),
+  \;-\; \alpha_{\tau G,y}\,\gap{y}^{au}_t
+  \;+\; \rho_{s2}\,b_{G,t}
+  \;+\; \rho_{s1}\,\kappa_{wG}\,(w_{G,t-1} - w^G_{ss}),
 \end{equation}
 
-at speed $\kappa_{debt,fiscal} = 0.05$ (debt rising implies lower transfers, restoring the
-balance).  The government balance closes as
+where $\alpha_{\tau G,y}$ is the automatic stabiliser --- transfers fall as the output gap
+rises --- and $\rho_{s2}$ is the FR-BDF flow-feedback speed, carried over verbatim.  The final
+term is an AUSPAC addition and is disclosed as such: the gap-space translation of
+eq.~125 loses the level-anchoring content that the reference obtains from its
+$(W/Y)\,g_n$ constant, and with the sovereign premium live on the stock
+\eqref{eq:sov_premium} no purely flow-form rule pins the debt \emph{level}.  It is
+written in target form \emph{inside} the $\rho_{s1}$ smoothing, so its long-run gain is
+$\kappa_{wG}$ rather than $\kappa_{wG}/\rho_{s1}$.  The earlier
+specification carried a stock-gap leg $\kappa_{debt,fiscal}\,(w_{G,t-1}-w^G_{ss})$
+\emph{outside} the smoothing [superseded]: harmless while the block was report-only, that
+transplant's long-run gain became explosive once the rule reached household income (below),
+and it has been removed.
+
+The government balance closes as
 
 \begin{equation}
   \label{eq:govt_balance}
   b_G
   \;=\; -w_{gc}\,(\Delta\ln G - g_g)
   \;-\; w_{gi}\,(\Delta\ln I^G - g_g)
-  \;+\; 0.30\,\gap{y}^{au}
+  \;+\; \alpha_{bG,y}\,\gap{y}^{au}
   \;-\; (\tau_G - \tau_G^{ss})
-  \;+\; \tfrac{1}{100}(i_G - (i_{ss}+tp_{ss}))\,w_G^{ss}
-  \;+\; \tfrac{1}{100}\,\mathit{rev}^{\mathit{res}},
+  \;+\; \tfrac{1}{100}(i_G - (i_{ss}+tp_{ss}))\,w_{G,t-1}
+  \;+\; w_c\,\tau^{GST}_{gap}
+  \;+\; w_{bG,payg}\,\tau^{PAYG}_{gap}
+  \;+\; w_{bG,cit}\,\tau^{CIT}_{gap}
+  \;+\; \tfrac{1}{100}\,\mathit{rev}^{\mathit{res}}.
 \end{equation}
 
-and the wealth stock updates $w_G = 0.98\,w_{G,t-1} + 0.02\,w^G_{ss} + b_G$.  The
-$1/100$ factors on the debt-service and resource legs are an explicit percent-to-fraction
-unit seam: without them the service cost swamps the real and fiscal drivers.
+Two features of \eqref{eq:govt_balance} are recent and load-bearing.  First, debt service
+is charged on the \emph{actual} wealth stock $w_{G,t-1}$ rather than on its steady-state
+level, which is what gives the block an $r-g$ response; the rate deviation is zero at
+steady state, so the balance remains steady-state-clean.  Second, the three persistent
+tax-rate instruments of Section~\ref{sec:tax} now reach the budget through
+rate-gap $\times$ base-share revenue legs, with the base shares taken from the ABS 5206
+income side (compensation of employees for PAYG, corporate gross operating surplus for
+CIT, the consumption share for GST) and disclosed as calibrated.  A rate rise therefore
+improves the balance directly, rather than acting only through its behavioural channel.
+The tax-rate gaps are fraction-class and the base shares are pure ratios, so these legs
+need no unit bridge; the $1/100$ factors on the debt-service and resource legs remain an
+explicit percent-to-fraction seam, without which the service cost swamps the real and
+fiscal drivers.
+
+The wealth stock is now the debt identity in deviation form,
+
+\begin{equation}
+  \label{eq:govt_debt_identity}
+  w_{G,t}
+  \;=\; w^G_{ss}
+   \;+\; e^{-(g_y + \pi^{au}_{ss})/100}\,(w_{G,t-1} - w^G_{ss})
+   \;+\; b_{G,t},
+\end{equation}
+
+in which the balance accumulates one-for-one into the stock and the only decay is
+erosion of the ratio by steady-state nominal growth --- the standard $g$ term of the
+debt-dynamics identity, in the FR-BDF form.  The previous law was a mechanical AR(1)
+pull-back of $w_G$ toward its target [superseded]; that device stabilised the stock
+off-model, which is precisely the job \eqref{eq:transfer_rule} is supposed to do, and it
+is retired.  Because $g_y$ is percent-class per quarter and the stock is a ratio, the
+erosion factor carries a visible $/100$.
+
+The steady-state sector net-wealth vector $(w^F_{ss},\,w^G_{ss},\,w^N_{ss})$ and the
+transfer-rate target $\tau^G_{ss}$ are Australian, derived from the ABS 5512
+Government Finance Statistics and national balance-sheet aggregates and expressed as
+ratios to \emph{quarterly} GDP.  Through the 2026-08-07 vintage this paper published the
+FR-BDF vector verbatim ($w^G_{ss} = -1.6$ [superseded] and the accompanying $w^F_{ss}$,
+$w^N_{ss}$, $\tau^G_{ss}$ of \citealt{lemoine2019frbdf}, eqs.~123--125); the current
+values are listed in Appendix~\ref{app:parameters}, which is generated from the compiled
+model.  The substitution is not cosmetic.  Australia's transfer-to-GDP ratio is roughly
+half the French one, and because the household transfer leg below is written as an
+income \emph{elasticity} --- the rule's deviation divided by $\tau^G_{ss}$ --- a smaller
+$\tau^G_{ss}$ mechanically doubles the loop gain from the transfer rule back into
+consumption at any given loading.  That arithmetic, not a preference, is what sets the
+loading in \eqref{eq:tr_H_fiscal_leg}.
+
+\paragraph{The transfer rule now reaches household income.}
+Until the 2026-08-08 household-income pass, the debt-stabilising rule cut transfers that
+no household felt: $\tau^G$ entered the sector accounts but the household transfer-income
+gap $\widehat{tr}^H$ of Section~\ref{sec:households} never read it, so fiscal
+consolidation was costless in the demand block [superseded].  Every reference model
+routes the fiscal instrument into the income that consumption reads --- by full identity
+in ECB-BASE and ECB-MC, through effective rates and bases in FR-BDF's household account
+(\citealt{lemoine2019frbdf}, §4.10).  The transfer-income gap now carries the leg
+
+\begin{equation}
+  \label{eq:tr_H_fiscal_leg}
+  \widehat{tr}^H_t
+  \;\supset\;
+  (1-\rho_{tr})\,\alpha_{tr,\tau G}\,
+  \frac{\tau^G_{t-1} - \tau^G_{ss} - \tau^{G,res}_{t-1}}{\tau^G_{ss}},
+\end{equation}
+
+with three deliberate features.  The division by $\tau^G_{ss}$ makes the loading a
+transfer-income elasticity, whose theory value is unity.  The $(1-\rho_{tr})$ scaling
+imposes that elasticity on the \emph{level} of transfer income under the partial-adjustment
+form, rather than on the flow.  And $\tau^{G,res}$ is the resource-driven component of the
+rule, removed by exact linear superposition so that commodity windfalls continue to accrue
+as debt reduction rather than being recycled to households, consistent with the
+non-recycling evidence above; the superposition twins $(w^{G,res},\,\tau^{G,res})$ mirror
+\eqref{eq:transfer_rule} and \eqref{eq:govt_debt_identity} term for term.  A second twin,
+the fiscal component $\widehat{tr}^{H,fisc}$, is netted out of the forward
+permanent-income objects, so that transfers arriving purely from debt-stabilising timing
+move hand-to-mouth consumption but not the permanent-income anchor --- a Ricardian netting
+in the family's spirit.
+
+The size of $\alpha_{tr,\tau G}$ is \textbf{not yet settled and is disclosed as a
+placeholder}.  The theory value is unity; the value in the deployed model is well below
+it, and was set not by evidence but by a constraint: at the theory loading, and at
+Australia's transfer ratio, the transfer--consolidation loop is explosive, and at
+intermediate loadings the full-MCE regime breaches the nominal-response bound this paper
+imposes as a gate.  The channel's size is therefore an open item awaiting a ruling on how
+that bound should be priced against channel depth, and the current value should be read as
+a lower bound on the channel rather than as an estimate of it.  What is settled is the
+\emph{architecture}: consolidation is no longer costless.
 
 \paragraph{The sovereign risk premium and the live seam.}
-The financing block is largely report-only, but one live seam connects the budget balances
-to the long yield.  Net government wealth $w_G$ and the budget balance $b_G$ drive the
+The financing block was, through the 2026-08-07 vintage, largely report-only [superseded];
+it now carries live fiscal arithmetic --- the debt identity \eqref{eq:govt_debt_identity},
+instrument revenue in \eqref{eq:govt_balance}, and the household transfer leg
+\eqref{eq:tr_H_fiscal_leg} --- alongside the pre-existing seam to the long yield.
+Net government wealth $w_G$ and the budget balance $b_G$ drive the
 sovereign risk premium,
 
 \begin{equation}
@@ -457,15 +578,15 @@ cumulant, and the mortgage rate present value) are forward-looking, and announce
 rate changes move asset prices before they materialise.
 
 The quantitative consequence is documented in Table~\ref{tab:monetary_irf}: the output-gap
-trough is $-0.437$\,per\,cent under the production VAR, $-0.428$\,per\,cent
-under the default HYBRID regime and $-0.444$\,per\,cent under full-MCE, at broadly the
-same horizon --- a spread of $0.018$\,pp whose \emph{ordering} is disclosed as unadjudicated
-in Section~\ref{sec:properties}.  The unemployment-gap column shows that REGIME\,=\,1
-(full-MCE) produces
-the smallest unemployment response ($+0.247$\,pp at Q11) despite the deepest output-gap
+trough is $-0.493$\,per\,cent under the production VAR, $-0.448$\,per\,cent
+under the default HYBRID regime and $-0.376$\,per\,cent under full-MCE, at broadly the
+same horizon --- a spread of $0.117$\,pp whose \emph{ordering} carries a tested mechanism
+since the 2026-08-08 theta-zero closure (Section~\ref{sec:properties}).  The
+unemployment-gap column shows that REGIME\,=\,1 (full-MCE) produces
+the smallest unemployment response ($+0.174$\,pp at Q9), reinforcing its shallowest output-gap
 trough, because employment is a forward-looking PAC block under REGIME\,=\,1 and looks
 through the transitory shock; under the two backward-employment regimes (VAR and HYBRID)
-the employment PAC error-corrects mechanically to $\approx +0.47$\,pp at Q14--Q15.
+the employment PAC error-corrects mechanically to $\approx +0.45$ to $+0.49$\,pp at Q14.
 
 \input{tables/tab_monetary_irf}
 
@@ -899,8 +1020,8 @@ output and the gap; the higher long rate also appreciates the AUD through the UI
 
 For context, Figure~\ref{fig:irf_govt} shows the signature fiscal impulse: a 1\,pp
 (fraction-class, $=0.01$) shock to government-consumption growth delivers an output-gap
-peak of $+0.390$\,per\,cent at Q4, with
-the exchange rate moving only mildly ($s^{gap} = -0.244$\,per\,cent at Q13) and CPI
+peak of $+0.426$\,per\,cent at Q5, with
+the exchange rate moving only mildly ($s^{gap} = -0.324$\,per\,cent at Q13) and CPI
 essentially unchanged.  The muted price and currency responses confirm that the
 transmission is supply-side through the own-production route, not a conventional demand
 boom.

@@ -267,7 +267,51 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  chi_i10y_u ruled out by the ray attribution) -- the rate-block split is
 %                                  a genuine wiring change; tripwire fired as designed, determinacy holds
 %                                  at both regimes (research/theta_zero_closure_2026-08-08/DIAG_PV.txt).
-EIG_PIN = struct('R2', 1.091724, 'R1', 2.216565);
+% 2026-08-08 P1 income-package re-pin: R2 1.091724 -> 1.092277 (+5.07e-04 rel), moved by the
+%                                  household income re-plumbing (cross-model shortlist #1,
+%                                  research/cross_model_comparison_2026-08-08/P1_SPEC.md): alpha_c_wb
+%                                  wage-bill leg + alpha_tr_tauG transfer-rule bite with the
+%                                  w_G_res/tau_G_res exact resource netting + recomposition-form c_hat
+%                                  tilts (a_c_y KEPT 1.0 -- trend-absorption; the 0.7613 residual
+%                                  variant was rejected by check_bk_var nonmon reversion). bk_ok holds
+%                                  (n_exp==nsfwrd==3); R1 pin unmoved within tol.
+% 2026-08-08 P2 fiscal-arithmetic re-pin: R2 1.092277 -> 1.091788 (-4.47e-04 rel), moved by the P2
+%                                  package (research/cross_model_comparison_2026-08-08/P2_SPEC.md +
+%                                  RUN_STATE.md P2 entry): w_G debt identity w/ nominal-growth erosion,
+%                                  FR-BDF eq.125 FLOW-form tau_G rule (rho_stab_2=0.1, kappa_debt_fiscal
+%                                  removed), kappa_wG_stab=0.25 target-form stock leg, revenue legs, AU
+%                                  SS vector, tr_H_fisc Ricardian netting, alpha_tr_tauG=0.05 placeholder.
+%                                  bk_ok holds (n_exp==nsfwrd==3); R1 pin unmoved within tol (+8.5e-07).
+% 2026-08-09 P5/P6 re-pin: R2 1.091788 -> 1.091634 (-1.41e-04 rel), moved by the P5 adopted writeback
+%                                  (alpha_c_wb 0.10 -> 0.18, estimated t_NW=2.27 — research/cross_model_
+%                                  comparison_2026-08-08/P5_ADJUDICATION.md) and the P6 Tier-3 batch
+%                                  (structural alpha_CIT = uc_k_ss/(1-tau_CIT_ss), cg_k capital-gains
+%                                  smoother in uc_k, disciplined pcm_f drift — P6_LEDGER.md).
+%                                  bk_ok holds (n_exp==nsfwrd==3); R1 pin unmoved within tol.
+% 2026-08-09 XM consumption-alignment re-pin: R2 1.091634447 -> 1.090930852 (-6.45e-04 rel), moved by
+%                                  the cross-model consumption package (research/cross_model_comparison_
+%                                  2026-08-08/XM_CONSUMPTION_SPEC.md): C1 wealth joined the c_hat
+%                                  recomposition (a_c_w now on wealth_gap - yh_inc_agg, completing the
+%                                  ECB-MC OCOR adding-up eta_D = 1 - Sum beta_j), C2 transfers added to
+%                                  the growth-form rule-of-thumb leg (FR-BDF-update eq.35 W_H + TG_H),
+%                                  C3 a_c_pv = 1 makes the target's income-ratio layer read PERMANENT
+%                                  income (pv_yh, live for the first time). The root moved DOWN -- away
+%                                  from the boundary -- because C1 removes the free 0.119 wealth loading
+%                                  on balanced income moves and C3 replaces a unit contemporaneous
+%                                  loading with a discounted PV. bk_ok holds (n_exp==nsfwrd==3; root at
+%                                  44.5% of the verified 1.2311 boundary); R1 measured 2.216575230,
+%                                  drift +4.62e-06 inside tol -- no re-pin.
+% 2026-08-09 XM-C4 adding-up re-pin: R2 1.090930852 -> 1.090770220 (-1.47e-04 rel), moved by the OCOR
+%                                  propensities being raised to the family's own ordering with
+%                                  eta_L+eta_T+eta_P+eta_D = 1 exactly (beta_cl 0.0716 -> 0.5135,
+%                                  beta_ct 0.0477 -> 0.2735, beta_cp 0 -> 0.0937, a_c_w held at AU's
+%                                  0.1193; ECB-MC Table 1 DE / ECB-BASE Table D.1 relative weights).
+%                                  Root moved DOWN again -- in the recomposition form a bigger tilt
+%                                  coefficient prices RECOMPOSITIONS, not the level, so it damps rather
+%                                  than amplifies. bk_ok holds (n_exp==nsfwrd==3); full-MCE CPI headroom
+%                                  IMPROVED (-0.1491 -> -0.1422 %/q against the 0.15 bound). R1 measured
+%                                  2.216575160, drift +4.58e-06 inside tol -- no re-pin.
+EIG_PIN = struct('R2', 1.090770220, 'R1', 2.216565);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

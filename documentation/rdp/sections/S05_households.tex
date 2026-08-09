@@ -39,6 +39,8 @@ $\hat{c}$    & OCOR target (desired cyclical level) & gap, s.s.\ zero \\
 $\widehat{yh}$ & Disposable-income-to-output ratio gap & gap, s.s.\ zero \\
 $wealth^{gap}$ & Composite net-equity wealth gap & gap, s.s.\ zero \\
 $\widehat{wt}^H,\, \widehat{tr}^H,\, \widehat{prop}^H$ & Labour, transfer, property income gaps & gap, s.s.\ zero \\
+$\widehat{tr}^{H,fisc}$ & Fiscal (transfer-rule-driven) component of $\widehat{tr}^H$ & gap, s.s.\ zero \\
+$\hat{y}^{H,agg}$ & Share-weighted household income-gap aggregate & gap, s.s.\ zero \\
 $pv^{yh}$    & Discounted PV of disposable-income gap & gap, s.s.\ zero \\
 $pac\_exp_c$ & Forward PAC expectation term & gap, s.s.\ zero \\
 $\tilde{\imath}$ & Policy-rate gap (percent) & per cent \\
@@ -66,10 +68,13 @@ income-source gaps:
   + a_{c,i}\,\frac{\tilde{\imath}_{t-1}}{100}
   + a_{c,\pi}\,\frac{\tilde{\pi}^{au}_{t-1}}{100} \notag \\
 &\quad + a_{c,yh}\,\widehat{yh}_{t-1}
+  + a_{c,yh}\,a_{c,pv}\bigl(pv^{yh}_{t-1} - \widehat{yh}_{t-1}\bigr)
   + a_{c,\mathrm{PAYG}}\,\tau^{PAYG}_{gap,t-1}
-  + a_{c,w}\,wealth^{gap}_{t-1}
-  + \beta_{cl}\,\widehat{wt}^H_{t-1}
-  + \beta_{ct}\,\widehat{tr}^H_{t-1}
+  + a_{c,w}\bigl(wealth^{gap}_{t-1} - \gap{y}^{H,agg}_{t-1}\bigr) \notag \\
+&\quad + \beta_{cl}\bigl(\widehat{wt}^H_{t-1} - \gap{y}^{H,agg}_{t-1}\bigr)
+  + \beta_{ct}\bigl(\widehat{tr}^H_{t-1} - \widehat{tr}^{H,fisc}_{t-1}
+      - \gap{y}^{H,agg}_{t-1}\bigr)
+  + \beta_{cp}\bigl(\widehat{prop}^H_{t-1} - \gap{y}^{H,agg}_{t-1}\bigr)
   + \varepsilon^{var\_c}_t.
 \label{eq:c_target}
 \end{align}
@@ -117,18 +122,33 @@ normalisation is switchable ($\chi_{inc,norm} = 0$ reproduces the un-normalised
 block bit-identically) and is on in the deployed model.
 
 The disposable-income ratio gap
-$\widehat{yh}$ and the wealth term $a_{c,w}\,wealth^{gap}$ both enter with the
+$\widehat{yh}$ and the wealth term both enter with the
 same sign, so that a debt-financed housing boom raises net wealth less than it
 raises gross house values (the $-\kappa_{debt}$ term in the wealth composite of
 Section~\ref{sec:housing_credit} does the netting).
 
-The income and wealth legs are entered in additive gap-space form, not the
-ECB-MC degree-one normalisation.  In AUSPAC every term is already a
-detrended, steady-state-zero deviation, so the ECB subtraction is unnecessary
-and would entangle the wealth sign.  The additive form gives wealth a clean
-positive loading; the long-run cointegrating marginal propensity to consume out
-of wealth is $a_{c,w}/(1-\rho^{c}_{\mathrm{aux}}) = 0.1193$, broadly consistent
-with the RBA housing-wealth MPC literature \citep{dvornak2007housing}.
+The income \emph{and wealth} legs are entered in the ECB-MC degree-one
+normalisation.  [\textsc{superseded}: earlier versions of this paper stated that
+AUSPAC used an additive gap-space form instead, on the argument that every term is
+already a steady-state-zero deviation so the ECB subtraction was unnecessary.  That
+argument was wrong on its own terms --- the subtraction is not about detrending but
+about the budget constraint --- and the form was changed in two steps, the income legs
+in August 2026 and the wealth leg immediately after.]  The operative identity is the
+one ECB-MC writes around total wealth,
+$\log C^{*} = \log TWR + \sum_j \eta_j\,(\log EDIR_j - \log TWR)$, so that
+$\eta_D = 1 - \sum_j \eta_j$ holds by construction \citep{angelini2019ecbbase}.
+AUSPAC anchors the same identity on income rather than on wealth --- its wealth object
+is a stationary gap where ECB-MC's is an I(1) stock, and the income anchor is what
+allows $a_{c,y}=1$ to absorb the trend --- which rearranges to
+$\log C^{*} = \log Y^{H} + \sum_j \eta_j (\log x_j - \log Y^{H}) + \eta_D (\log W - \log Y^{H})$,
+the form in \eqref{eq:c_target}.  The long-run cointegrating marginal propensity to
+consume out of wealth is $\eta_D = a_{c,w}/(1-\rho^{c}_{\mathrm{aux}}) = 0.1193$,
+broadly consistent with the RBA housing-wealth MPC literature
+\citep{dvornak2007housing}, and above the euro-area $0.078$ of ECB-BASE though inside
+the ECB-MC country range $0.037$--$0.183$ --- a difference one would expect in an
+owner-occupier economy.  A balanced rise in income and wealth together now moves
+desired consumption by exactly one; under the previous additive form it moved it by
+$1 + a_{c,w} = 1.119$.
 
 The target carries \emph{no auxiliary smoothing}: $\rho^{c}_{\mathrm{aux}} = 0$, so
 \eqref{eq:c_target} is a pure structural cointegrating relation in the ECB-MC OCOR
@@ -148,18 +168,52 @@ $0.8012$ and the parameter label overstated what the equation delivered.  The
 user-cost restriction $a_{c,i} = -a_{c,\pi} = -1.1456$ is imported from wp1044 (as
 $-0.48$ on the pre-A2 smoothed parameterisation, rescaled to the cointegrating
 form); its interpretation is the long-run consumption cost of a
-one-percentage-point rise in the real policy rate.  The labour and transfer OCOR
-legs $\beta_{cl} = 0.0716$ and $\beta_{ct} = 0.0477$ are calibrated small --- large
-betas flip the sign of the monetary impulse response by amplifying the forward
-expectation channel \citep{adjemian2024ecbrebase}.  The property OCOR leg is
-dropped to zero: it came back wrong-signed and insignificant on Australian data.
+one-percentage-point rise in the real policy rate.  The three income propensities are
+$\eta_L = \beta_{cl} = 0.5135$, $\eta_T = \beta_{ct} = 0.2735$ and
+$\eta_P = \beta_{cp} = 0.0937$.  Their \emph{relative} sizes are imported from the
+estimated ECB-MC and ECB-BASE targets, which put them at $0.537/0.286/0.098$ and
+$0.545/0.271/0.107$ respectively \citep{angelini2019ecbbase}; they are then rescaled
+by the single factor $0.9562$ that makes $\eta_L+\eta_T+\eta_P+\eta_D$ equal one
+exactly while holding AUSPAC's own wealth propensity fixed.  The split is
+\emph{imposed}, not estimated, and deliberately so: FR-BDF report that estimating
+differentiated propensities freely returned implausible values and that they reverted
+to a single aggregate propensity, and ECB-BASE's own property and wealth weights are
+individually insignificant and are retained only because adding-up requires them.
+[\textsc{superseded}: earlier versions of this paper carried
+$\beta_{cl} = 0.0716$, $\beta_{ct} = 0.0477$ and $\beta_{cp} = 0$, described as
+``calibrated small'' because large betas flipped the sign of the monetary impulse
+response \citep{adjemian2024ecbrebase}, and the property leg as dropped for coming
+back wrong-signed and insignificant on Australian data.  That fragility was a property
+of the \emph{additive} form: once the legs are netted, a larger coefficient prices
+recompositions rather than the income level.  Re-measured on the netted form, the
+fragility register returns a $+0.032$ per cent long-horizon rebound at
+$\beta_{cl} = 0.80$ against a $0.25$ per cent threshold and passes in both regimes,
+where the additive form gave $+0.240$ per cent.  The property leg's Australian
+estimate was insignificant rather than significantly zero, which is what makes it
+admissible to impose a theory value there.]
+
+The income legs --- and, since the degree-one normalisation above, the wealth leg ---
+are entered in \emph{recomposition} form, netted against the
+share-weighted household income aggregate $\gap{y}^{H,agg}$ rather than against zero.
+The construction gives the target an adding-up property the previous additive form
+lacked: an income move that is balanced across the categories contributes no tilt at all,
+and only a change in the \emph{composition} of household income shifts desired
+consumption, by the difference in the categories' relative propensities.  This is the
+discipline ECB-BASE obtains from its unit-sum income elasticities and that FR-BDF reports
+having needed after free estimation of the separate propensities returned implausible
+values; it is imposed here rather than estimated, for the same reason.  The transfer leg
+is additionally netted of $\widehat{tr}^{H,fisc}$, the component of transfer income
+generated by the debt-stabilising rule of Section~\ref{sec:debt_rule}, so that transfers
+which merely reflect fiscal timing move hand-to-mouth consumption without moving the
+permanent-income anchor.
 The PAYG-tax leg is $a_{c,\mathrm{PAYG}} = -0.2387$.
 
 A belief-seam caveat is necessary here.  The realised target \eqref{eq:c_target}
-loads the new wealth and income gaps, but the belief companion VAR that supplies
+loads the wealth and income gaps and the permanent-income tilt, but the belief
+companion VAR that supplies
 the forward PAC expectation does not --- only the labour-income gap is promoted
 to a belief-companion state (Section~\ref{sec:expectations}), while the wealth
-composite and the transfer and property gaps enter the realised laws only.
+composite, the transfer and property gaps and $pv^{yh}$ enter the realised laws only.
 This realised-vs-belief seam mirrors the pre-existing asymmetry whereby $\hat{c}$
 loads the I(1) potential-output cycle that the belief omits, and it means the
 frozen PAC $h$-vectors required no regeneration when the wealth arc was added.
@@ -195,11 +249,34 @@ growth-neutrality correction $\kappa_{c,gn}(\Delta\ln y^{*}_{t-1} - g_y)$ ensure
 PAC block is neutral along the balanced-growth path: it replaces the analogous
 term in the wp1044 template \citep{dubois2026frbdf}.
 
-Two further cash-flow terms are present in the deployed equation but suppressed
+Three further terms are present in the deployed equation but suppressed
 from display \eqref{eq:c_sr}: the debt-service leg
 $\alpha_{DSR}\,\Delta DSR^{gap}/100$ and the deposit-income leg
-$\alpha_{dep}\,\Delta dep\_inc^{gap}/100$; both are introduced and discussed in
-Section~\ref{sec:housing_credit}.
+$\alpha_{dep}\,\Delta dep\_inc^{gap}/100$, both introduced and discussed in
+Section~\ref{sec:housing_credit}; and a rule-of-thumb income growth leg
+$\alpha_{c,wb}\bigl[(\pi^{w}_{t-1}-\pi^{c}_{t-1})/100 + \Delta\ln N_{t-1}
++ (w_{sav,T}/w_{sav,L})\,\Delta\widehat{tr}^{H}_{t-1}\bigr]$, with the
+$/100$ the visible percent-to-fraction bridge on the wage and price inflation rates and
+the other two terms already fraction-class.  This leg follows the
+\citet{dubois2026frbdf} FR-BDF update, which replaced its output-gap proxy for
+hand-to-mouth household income with an explicit growth term in real wages and
+transfers after finding the proxy inadequate.  Its role here is the same: without it, the
+wage Phillips curve and the employment block reach household \emph{prices} and the
+unemployment gap but never household \emph{income}.  The regressor is
+\emph{wages plus transfers} in every reference model --- FR-BDF's
+$\Delta\log[(W_{H}+TG_{H})/P^{VAT}_{C}] - \Delta\tilde{y}$, ECB-BASE's and ECB-MC's
+$\theta\,\Delta(yh^{L}+yh^{T})$, PEER-B's growth rate of total real household income
+\citep{dubois2026frbdf,angelini2019ecbbase} --- never wages alone.
+[\textsc{superseded}: the leg carried the wage bill only when it was introduced, and
+its loading was then a disclosed conservative calibration owed to the next estimation
+pass.]  The transfer term is scaled by the transfer-to-wage income-share ratio so that
+$\alpha_{c,wb}$ remains the per-dollar propensity that was estimated on the wage-bill
+regressor alone --- $0.1834$ with $t_{NW} = 2.27$, significant at five per cent on
+Newey--West standard errors in every one of six predetermined windows, deployed at the
+rounded $\alpha_{c,wb} = 0.18$ --- rather than being re-imposed against that estimate.  The channel
+is distinct from the level-gap hand-to-mouth transfer leg $b_{HtM,tr}$: it is where
+fiscal transfers are meant to reach spending, since it is the backward, liquidity-constrained
+route that the Ricardian netting of $\widehat{tr}^{H,fisc}$ deliberately leaves open.
 
 Two terms are economically inactive in the deployed model.  The forward-summed
 real-lending-rate channel $\alpha_{c,r}\,pv^{rlh}$ is set to zero: it was the
@@ -272,12 +349,33 @@ pv^{yh}_t = (1 - \beta_c)\,\widehat{yh}_t
 \label{eq:pv_yh_s5}
 \end{equation}
 %
-discounted at $\beta_c = 0.95$.  The present value in turn enters the
-reporting-only consumption trend $\Delta\bar{c}^{*}$ with unit MPC on permanent
-income, $\kappa_{inc} = 1.0$ (the FR-BDF theory target
-\citealt{dubois2026frbdf,lemoine2019frbdf}).  This trend accumulates into $\ln C^{*}$
-and so reaches the reported level $\ln C = \ln C^{*} + \ln C^{\mathrm{lev}}$; it does
-not enter the gap dynamics, which run entirely through $\ln C^{\mathrm{lev}}$.
+discounted at $\beta_c = 0.95$.  This present value is the model's measure of
+permanent household income, and \eqref{eq:c_target} reads it through the tilt
+$a_{c,pv}\,(pv^{yh}_{t-1} - \widehat{yh}_{t-1})$: at the imposed theory value
+$a_{c,pv} = 1$ the income-ratio layer of the target is the present value rather than
+the realised gap, which is what FR-BDF's $c^{*}_t = \alpha_0 + PV(y_H)_{t|t-1}
++ \alpha_1(r_{LH,t} - \bar{r}_t)$ specifies and what ECB-MC implements by building
+each expected permanent income as a trend times the exponentiated present values of
+the output gap, the income-to-output ratio gap and the category share gap
+\citep{lemoine2019frbdf,dubois2026frbdf,angelini2019ecbbase}.  The normalisation in
+\eqref{eq:pv_yh_s5} makes the switch long-run neutral: a permanent shift in
+$\widehat{yh}$ reproduces itself one-for-one in $pv^{yh}$, so $a_{c,pv}$ moves only
+the dynamics of anticipation, not the cointegrating content, and $a_{c,pv}=0$
+recovers the earlier form of that layer exactly.  [\textsc{superseded}: until August 2026
+$pv^{yh}$ was built in both expectation regimes but spent only on the reporting-only
+consumption trend $\Delta\bar{c}^{*}$, with unit MPC $\kappa_{inc} = 1.0$; the live
+target read the realised lagged ratio gap and no present value entered the gap
+dynamics at all.]  The reporting trend still carries $\kappa_{inc} = 1.0$,
+accumulates into $\ln C^{*}$ and so reaches the reported level
+$\ln C = \ln C^{*} + \ln C^{\mathrm{lev}}$.
+
+Making the present value live is the single change with the largest effect on the
+regime ordering of Section~\ref{sec:properties}.  In the reference models the
+difference between VAR-based and model-consistent expectations in consumption runs
+precisely through these present-value terms; with none of them live, AUSPAC's
+full-MCE monetary response was the shallowest of the three regimes by a wide margin.
+At the current vintage the full-MCE output trough is $85$ per cent of the VAR trough,
+against $73$ per cent before the change.
 
 The three household income-source gaps that appear in both the OCOR target and the
 hand-to-mouth legs are stationary, steady-state-zero AR(1) processes with cyclical
@@ -289,8 +387,14 @@ the ABS Household Income Account (ABS 5206.0): the persistence $\rho_{prop} = 0.
 ($t = 7.2$) and the house-price loading $\alpha_{prop,ph} = 0.256$ ($t = 3.0$) are
 AU-estimated; the cyclical loading $\alpha_{prop,y} = 0.377$ is weak ($t = 1.1$) and
 the interest-income loading $\alpha_{prop,i} = 0.50$ is held conservative.
+The transfer process is no longer purely exogenous to policy: alongside its cyclical and
+PAYG legs it now reads the debt-stabilising transfer rule, in the elasticity form
+\eqref{eq:tr_H_fiscal_leg} of Section~\ref{sec:debt_rule}, net of the resource-driven
+component of that rule.  Fiscal consolidation therefore reaches consumption through
+transfer income; the size of that leg is an open, disclosed placeholder and is discussed
+where the rule is set out.
 The wage-and-transfer income gap AR persistence $\rho_{wtH}$ is estimated at 0.766 ($t_{NW}=13.98$, ABS 5206, fix-fleet B9); the unemployment loading $\alpha_{wtH,u}$ is zeroed --- the calibrated positive loading was wrong-signed (countercyclicality belongs to the transfer leg, not the wage leg) and the estimate was unpromotable, so the channel is removed.  The transfer
-process remains calibrated.
+process's own loadings remain calibrated.
 
 The commodity terms-of-trade income channel deserves a separate note.
 A direct $\lambda_{toti}\,tot_{gap}$ term in the consumption equation
@@ -661,7 +765,7 @@ contractions.  Turnover falls by $-4.69$ per cent (Q8) as the stamp-duty lock-in
 reduces transactional activity.
 
 Under the headline 100-basis-point monetary tightening (VAR, REGIME~=~0; output-gap
-trough $-0.437$ per cent at Q8 from \texttt{CURRENT\_IRF\_PINS.txt}), the housing
+trough $-0.493$ per cent at Q9 from \texttt{CURRENT\_IRF\_PINS.txt}), the housing
 block moves early and large in its own units: house prices trough at $-1.25$ per cent
 (Q7), net wealth at $-0.809$ per cent (Q15), leverage $d2y^{gap}$ at $-0.182$ per cent
 (Q9, \texttt{CURRENT\_IRF\_PINS.txt}), and housing-investment growth at $-0.245$ per cent

@@ -205,6 +205,22 @@ single-equation estimators. The belief IS rate slope $\sigma_q$ is a disclosed c
 single-equation slope is unidentified by the same gap-on-rate simultaneity that afflicts the
 consumption real-rate elasticity.
 
+Where such a constant has to be pinned rather than estimated, it is pinned to a moment of the
+belief companion \emph{itself} --- the companion's own sustained or long-run response --- and
+never to a realised moment of the live simulation, which is treated as a diagnostic. The
+distinction matters because the live system's own long-run response to the object being pinned
+is, by design, zero: pinning to it would either be undefined or would close a feedback loop
+between the companion and the model whose expectations the companion is supposed to supply.
+This is a case of a discipline the reference family states in its own terms. FR-BDF's treatment
+of trend states (\citealt{lemoine2019frbdf}, §4.9, pp.~96--97) holds that trends ``should be
+exogenous when feasible'' and anchors its projection smoothers ``not to the \emph{actual}
+variable\ldots{} but to the long run equilibrium of the variable'' (their eqs.~129--130),
+precisely in order to remove the endogenous trend-to-target feedback that would otherwise
+``amplify or create oscillatory dynamics''. AUSPAC's companion-space pinning rule and its
+exogenous AR(1) trend states are the same principle applied to the belief layer, and the
+reference is cited here as published family precedent rather than as an independent
+justification.
+
 Table~\ref{tab:belief_var_A} reports the estimated reduced-form coefficient matrix.
 
 \input{tables/tab_belief_var_A}
@@ -502,20 +518,19 @@ full model.
 Two properties of the standalone companion responses are worth stating. First, the belief economy
 now \emph{transmits like the live economy}: a 100~bp belief-rate shock moves the belief
 non-mining gap to a trough of $-0.19$~per cent, comparable in sign and order of magnitude to
-the live general-equilibrium output-gap trough of $-0.437$~per cent (100~bp policy shock,
+the live general-equilibrium output-gap trough of $-0.493$~per cent (100~bp policy shock,
 production VAR, \texttt{CURRENT\_IRF\_PINS.txt}). Belief inflation falls and belief unemployment
 rises, replacing the two pathologies of the earlier frozen companion (an approximately
 tenfold-over-sensitive IS curve and a wrong-signed Phillips slope). The three expectation
 regimes' nominal monetary responses are of the same order but no longer close: the inflation
-trough is $-0.064$, $-0.047$, and $-0.115$~per cent per quarter for VAR, HYBRID, and full-MCE
+trough is $-0.063$, $-0.041$, and $-0.149$~per cent per quarter for VAR, HYBRID, and full-MCE
 respectively. The VAR figure
-is the pin (\texttt{CURRENT\_IRF\_PINS.txt}, \texttt{100bp eps\_i: pi\_au peak -0.0640});
+is the pin (\texttt{CURRENT\_IRF\_PINS.txt}, \texttt{100bp eps\_i: pi\_au peak -0.0634});
 \texttt{CURRENT\_IRF\_PINS.txt} carries no forward-regime $\pi_{au}$ line, so the other two are
-read from the gate reports \texttt{check\_bk\_report\_regime2.txt} ($-0.0468$) and
-\texttt{check\_bk\_report\_regime1.txt} ($-0.1154$). Those reports are current, not stale: they
-publish \texttt{max|eig|} $=1.089924$ and $2.216602$, the same values as
-Table~\ref{tab:bk_summary}, and their $\gap{y}^{au}$ and $\gap{s}$ figures
-($-0.4283$/$-0.4468$ and $-0.4444$/$-0.7181$) reproduce the forward-regime pins exactly.
+read from the gate reports \texttt{check\_bk\_report\_regime2.txt} ($-0.0412$) and
+\texttt{check\_bk\_report\_regime1.txt} ($-0.1491$). Those reports are current, not stale: both
+were regenerated at the 2026-08-09 re-pin, and their $\gap{y}^{au}$ and $\gap{s}$ figures
+($-0.4481$/$+0.3701$ and $-0.3758$/$-0.8354$) reproduce the forward-regime pins exactly.
 
 Second, the policy row's strong unemployment response (effective model-unit loading $9.90$; native $\beta^{bel}_u = 0.099$ on the explicit $\times 100$ bridge) is admissible
 only because the Okun and policy rows are contemporaneous under a triangular $A_0$ with unit
@@ -594,22 +609,25 @@ Table~\ref{tab:regimes} documents the three regimes. All three gates pass under 
 \end{table}
 
 \paragraph{Regime ordering in monetary transmission.}
-For a 100~bp cash-rate tightening the output-gap troughs are HYBRID $-0.428$~per cent (at
-quarter~8), VAR $-0.437$~per cent (at quarter~8) and full-MCE $-0.444$~per cent (at
-quarter~7); the corresponding real-GDP troughs are $-0.467$ (VAR, Q9), $-0.489$ (full MCE, Q9)
-and $-0.474$~per cent (HYBRID, Q12)
+For a 100~bp cash-rate tightening the output-gap troughs are full-MCE $-0.376$~per cent (at
+quarter~7), HYBRID $-0.448$~per cent (at quarter~8) and VAR $-0.493$~per cent (at
+quarter~9); the corresponding real-GDP troughs are $-0.351$ (full MCE, Q6), $-0.471$ (HYBRID, Q8)
+and $-0.514$~per cent (VAR, Q9)
 (\texttt{CURRENT\_IRF\_PINS.txt}; \texttt{check\_bk\_var\_report.txt} and
 \texttt{check\_bk\_report\_regime1.txt}/\texttt{regime2.txt}). The forward financial PVs --- the
 long rate and the exchange rate --- jump on impact under HYBRID and full-MCE rather than
 building slowly through the backward-VAR path, which opens the WACC chain and the UIP block
-sooner.  \emph{Whether that makes the forward regimes deeper is not settled.} The entire
-three-regime spread on the gap trough is $0.018$~percentage points, and the gap and the level
-do not even agree on which regime sits in the middle. Versions of this paper through the
+sooner.  \emph{That does not make the forward regimes deeper: it makes them shallower.} The
+entire three-regime spread on the gap trough is $0.117$~percentage points, and the gap and the
+level now agree on the ordering in every regime. Versions of this paper through the
 2026-07-28 vintage reported a clean VAR $<$ MCE $<$ HYBRID amplification ordering and explained
 it by financial jumpers dominating partially-offsetting real-side jumpers; the ordering
 inverted at the 2026-08-04 re-pin (\texttt{repin\_irf} emits an explicit
-\texttt{*** ORDERING CHANGED ***} banner), and no replacement mechanism is asserted here.
-Section~\ref{sec:properties} carries the disclosure.
+\texttt{*** ORDERING CHANGED ***} banner), and since the 2026-08-08 theta-zero closure it is
+MCE-shallowest with a mechanism that was measured rather than inferred --- the counter-cyclical
+term premium prices the \emph{expected} labour-gap path into the market long rate, which under
+model-consistent expectations anticipates the whole recession.
+Section~\ref{sec:properties} carries the mechanism and the evidence.
 
 Whatever the ordering, it is not a hierarchy of ``more forward-looking is
 better'': all three regimes are maintained as equally valid representations of expectation

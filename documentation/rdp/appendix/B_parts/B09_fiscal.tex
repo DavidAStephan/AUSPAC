@@ -198,8 +198,9 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{tau\_G}: Government transfer payment; automatic stabiliser plus a
-  debt-stabilising correction when government wealth deviates from target.%
+  \texttt{tau\_G}: Government transfer payment; automatic stabiliser plus the
+  FR-BDF eq.~125 net-lending flow feedback (deficit $\Rightarrow$ transfers cut) and a
+  small target-form stock-stabilising leg (P2, 2026-08-08).%
 }
 \begin{equation}\tag{B.FI.15}\label{eq:B:tau_G}
   \tau^{G}_{t}
@@ -207,7 +208,8 @@
   (1 - \rho_{stab,1})\,\tau^{G}_{t-1}
   + \rho_{stab,1}\,\bar{\tau}^{G}
   - 0.05\,\hat{y}_{AU,t}
-  + \kappa_{debt,fiscal}(w_{G,t-1} - \bar{w}_{G})
+  + \rho_{stab,2}\,b^{G}_{t}
+  + \rho_{stab,1}\kappa_{wG}\,(w_{G,t-1} - \bar{w}_{G})
 \end{equation}
 
 % ----------------------------------------------------------
@@ -230,8 +232,9 @@
 \medskip
 \noindent\textit{%
   \texttt{b\_G}: Government sector budget balance; spending deviations, automatic
-  stabilisers, resource revenue windfall, government transfer deviation, and
-  interest income on government net wealth.%
+  stabilisers, instrument revenue legs (rate gap $\times$ base share; P2 2026-08-08),
+  resource revenue windfall, transfer deviation, and interest on the \emph{actual}
+  net wealth stock (r$-$g capability; P2).%
 }
 \begin{equation}\tag{B.FI.17}\label{eq:B:b_G}
 \begin{aligned}
@@ -241,7 +244,10 @@
   - w_{gi}\!\left(\Delta\ln ig_{t} - g_{g}\right)
   + 0.30\,\hat{y}_{AU,t} \\
   &- \left(\tau^{G}_{t} - \bar{\tau}^{G}\right)
-  + \frac{i^{G}_{t} - \left(\bar{i} + \bar{tp}\right)}{100}\,\bar{w}_{G}
+  + \frac{i^{G}_{t} - \left(\bar{i} + \bar{tp}\right)}{100}\,w^{G}_{t-1}
+  + w_{c}\,\tau^{GST,gap}_{t}
+  + w_{bG,payg}\,\tau^{PAYG,gap}_{t}
+  + w_{bG,cit}\,\tau^{CIT,gap}_{t}
   + \frac{rev^{res,gap}_{t}}{100}
 \end{aligned}
 \end{equation}
@@ -304,15 +310,49 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{w\_G}: Government wealth stock (net debt dynamics); near-unit-root
-  accumulation of the government budget balance toward its steady-state level.%
+  \texttt{w\_G}: Government wealth stock — the DEBT IDENTITY in deviation form
+  (P2, 2026-08-08): the balance accumulates one-for-one, eroded by steady-state
+  nominal growth (FR-BDF wp736 eq.~120 correction); the transfer rule, not an
+  off-model pull-back, does the stabilising.%
 }
 \begin{equation}\tag{B.FI.22}\label{eq:B:w_G}
   w^{G}_{t}
   \;=\;
-  0.98\,w^{G}_{t-1}
-  + 0.02\,\bar{w}_{G}
+  \bar{w}_{G} + e^{-(g_y+\bar{\pi}_{AU})/100}\,(w^{G}_{t-1} - \bar{w}_{G})
   + b^{G}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{w\_G\_res}: Resource-driven component of government net worth — a
+  deviation-form superposition twin of \texttt{w\_G} forced only by the
+  resource-revenue leg of the balance ($b^{G,res}_t = -\tau^{G,res}_t +
+  rev^{res}_t/100$). The transfer rule's household leg nets this out so commodity
+  windfalls stay non-recycled (P1 income package, 2026-08-08).%
+}
+\begin{equation}\tag{B.FI.22a}\label{eq:B:w_G_res}
+  w^{G,res}_{t}
+  \;=\;
+  e^{-(g_y+\bar{\pi}_{AU})/100}\,w^{G,res}_{t-1}
+  - \tau^{G,res}_{t}
+  + rev^{res}_{t}/100
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tau\_G\_res}: Resource-driven component of the transfer rule — the
+  \texttt{tau\_G} law applied to the resource-only wealth twin. By linear
+  superposition $\tau^{G}_t - \bar{\tau}_{G} - \tau^{G,res}_t$ is exactly the
+  non-resource part of the rule, which is what household transfer income reads.%
+}
+\begin{equation}\tag{B.FI.22b}\label{eq:B:tau_G_res}
+  \tau^{G,res}_{t}
+  \;=\;
+  (1-\rho_{\mathrm{stab},1})\,\tau^{G,res}_{t-1}
+  + \rho_{\mathrm{stab},2}\,(-\tau^{G,res}_{t} + rev^{res}_{t}/100)
+  + \rho_{\mathrm{stab},1}\kappa_{wG}\,w^{G,res}_{t-1}
 \end{equation}
 
 % ----------------------------------------------------------

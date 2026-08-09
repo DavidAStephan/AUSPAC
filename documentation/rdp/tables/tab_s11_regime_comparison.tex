@@ -23,15 +23,15 @@
 \multicolumn{2}{c}{\textbf{Hybrid (\texttt{R=2})}} \\
 \midrule
 Output gap $\gap{y}^{au}$ (\%)
-  & -0.450 & @Q8 & -0.463 & @Q7 & -0.436 & @Q7 \\
+  & -0.481 & @Q8 & -0.410 & @Q6 & -0.460 & @Q7 \\
 Real GDP $\ln Q$ (\%)
-  & -0.483 & @Q9 & -0.509 & @Q8 & -0.488 & @Q12 \\
+  & -0.499 & @Q8 & -0.393 & @Q6 & -0.485 & @Q8 \\
 Unemployment gap $u^{gap}$ (pp)
-  & {+0.453} & @Q13 & {+0.257} & @Q10 & {+0.461} & @Q14 \\
+  & {+0.453} & @Q13 & {+0.195} & @Q9 & {+0.447} & @Q13 \\
 Report-only $u^{meas}_{rep}$ (pp)
-  & {+0.338} & @Q12 & {+0.194} & @Q9 & {+0.336} & @Q12 \\
+  & {+0.344} & @Q11 & {+0.152} & @Q8 & {+0.337} & @Q11 \\
 Exchange rate $s^{gap}$ (\%)
-  & -0.682 & @Q6 & -0.730 & @Q3 & -0.452 & @Q3 \\
+  & +0.938 & @Q18 & -0.811 & @Q3 & -0.413 & @Q3 \\
 \midrule
 $n_{\exp}$ (BK jumpers)
   & \multicolumn{2}{c}{0 (backward)} &
@@ -40,7 +40,7 @@ $n_{\exp}$ (BK jumpers)
 $\max|\mathrm{eig}|$
   & \multicolumn{2}{c}{1.000} &
     \multicolumn{2}{c}{2.217} &
-    \multicolumn{2}{c}{1.090} \\
+    \multicolumn{2}{c}{1.091} \\
 Gate
   & \multicolumn{2}{c}{\textbf{PASS}} &
     \multicolumn{2}{c}{\textbf{PASS}} &
@@ -54,10 +54,10 @@ Gate
 (current vintage), which carries the unemployment-gap and exchange-rate peaks for
 all three regimes; eigenvalue signatures from
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}.
-$s^{gap}$ sign convention: negative $=$ appreciation.  The forward regimes appreciate
-earlier (Q3) than the backward VAR at its Q6 peak, because the forward UIP present value
-prices the expected path in on impact rather than accumulating it; the Hybrid regime also
-appreciates by materially less, while full MCE slightly overshoots the VAR.
-The output-gap ordering across the three regimes inverted at the 2026-08-04 vintage and is
-\emph{not} adjudicated --- see the discussion following this table.
+$s^{gap}$ sign convention: negative $=$ appreciation; the row reports the largest response over
+the horizon, not the impact value.  Both forward regimes, where the UIP present value prices
+the expected rate path in on impact, have an appreciation as their pinned peak (Q3); only the
+backward VAR regime's largest move is a late depreciation.
+The output-gap ordering across the three regimes has been separated and mechanism-tested since
+the 2026-08-08 theta-zero closure --- see the discussion following this table.
 \end{table}

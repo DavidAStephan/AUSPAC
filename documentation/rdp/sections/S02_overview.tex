@@ -273,13 +273,14 @@ belief persistence below the live rule ($\hat\lambda_i=0.9576$, estimated).
 
 A consequence visible in the impulse responses is that the forward jumpers make the long rate
 and exchange rate move on impact rather than building gradually.  Their net effect on the
-\emph{depth} of monetary transmission is small and, at the current vintage, not signed
-consistently: for a 100 basis-point tightening the output-gap trough is $-0.428$ per cent (Q8)
-under HYBRID, $-0.437$ per cent (Q8) under the VAR and $-0.444$ per cent (Q7) under full MCE ---
-a total spread of $0.018$\,pp, roughly a fifth of the parameter-uncertainty band on the VAR
+\emph{depth} of monetary transmission is to \emph{dampen} it: for a 100 basis-point tightening
+the output-gap trough is $-0.376$ per cent (Q7) under full MCE, $-0.448$ per cent (Q8)
+under HYBRID and $-0.493$ per cent (Q9) under the VAR ---
+a total spread of $0.117$\,pp, about half the parameter-uncertainty band on the VAR
 trough alone.  Earlier vintages of this paper reported a clean
-VAR\,$<$\,MCE\,$<$\,HYBRID amplification ordering; that ordering inverted and is disclosed as
-unadjudicated in Section~\ref{sec:properties}.
+VAR\,$<$\,MCE\,$<$\,HYBRID amplification ordering and disclosed the ordering as
+unadjudicated; since the 2026-08-08 theta-zero closure the ordering is separated and carries a
+tested mechanism, set out in Section~\ref{sec:properties}.
 Section~\ref{sec:expectations} develops the full expectation architecture; Appendix~F records
 the BK verification outputs by regime.
 
@@ -288,12 +289,12 @@ the BK verification outputs by regime.
 \label{sec:overview:dims}
 
 The default production build (\texttt{REGIME=0}, \texttt{BEVERIDGE=2}, \texttt{COMFX=0},
-\texttt{OPS=0}) compiles to \textbf{423 endogenous variables}, \textbf{93 exogenous shocks},
-and \textbf{720 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
+\texttt{OPS=0}) compiles to \textbf{433 endogenous variables}, \textbf{93 exogenous shocks},
+and \textbf{730 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
 dimensions Dynare solves: exactly \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and
-\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 423
-endogenous variables, 375 are declared in \texttt{au\_pac.mod} and 48 are auxiliaries the
-preprocessor generates (35 for endogenous lags of order two or more, 13 for \texttt{diff}
+\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 433
+endogenous variables, 381 are declared in \texttt{au\_pac.mod} and 52 are auxiliaries the
+preprocessor generates (37 for endogenous lags of order two or more, 15 for \texttt{diff}
 operators); the auxiliaries are genuine states and enter the transition matrix whose spectrum
 Appendix~\ref{app:solution} reports.  The shock and parameter counts are invariant across the
 three expectation regimes; the endogenous count is not, because the belief-VAR recursions and
@@ -377,15 +378,15 @@ doctrine-consistent shock scales.  Every figure is taken from
 \textbf{$s^{gap}$ (\%)} &
 \textbf{Key price / other} \\
 \midrule
-100~bp tightening ($0.25/\sigma$)    & -0.467 & -0.437 & -0.674 &
-  $\pi_{au}\ {-0.064}$~\%/q; $\pi_w\ {-0.128}$ \\
-1~pp foreign demand ($0.90$)         & +0.107 & +0.047 & -0.554 &
-  $\pi_{au}\ {-0.006}$~\%/q \\
-10\% commodity boom ($1.54$)         & +0.906 & +0.416 & -4.234 &
-  $\pi^Q\ {+1.409}$~\%/q; $\pi_{au}\ {+0.112}$ \\
-1~pp govt spending ($3.33$)          & +0.380 & +0.390 & -0.244 &
-  $\pi_{au}\ {+0.012}$~\%/q \\
-100~bp term premium ($5.00$)         & -0.426 & -0.329 & -1.537 &
+100~bp tightening ($0.25/\sigma$)    & -0.514 & -0.493 & +0.990 &
+  $\pi_{au}\ {-0.063}$~\%/q; $\pi_w\ {-0.128}$ \\
+1~pp foreign demand ($0.90$)         & +0.109 & -0.047 & -0.522 &
+  $\pi_{au}\ {+0.010}$~\%/q \\
+10\% commodity boom ($1.54$)         & +0.828 & -0.478 & -4.183 &
+  $\pi^Q\ {+1.398}$~\%/q; $\pi_{au}\ {+0.131}$ \\
+1~pp govt spending ($3.33$)          & +0.427 & +0.426 & -0.324 &
+  $\pi_{au}\ {+0.011}$~\%/q \\
+100~bp term premium ($5.00$)         & -0.486 & -0.380 & -1.536 &
   $i_{10y}\ {+0.250}$~\%/q (1-for-1) \\
 \bottomrule
 \end{tabular}
@@ -397,16 +398,16 @@ figures in parentheses are the ratio of the targeted impulse to the shock's decl
 standard deviation (target/$\sigma$), not the standard deviation itself.  All numbers from
 \texttt{CURRENT\_IRF\_PINS.txt} (authoritative, horizon $H=200$; the companion file
 \texttt{paper\_irf\_peaks.txt} truncates at 40 quarters and should not be used for peak
-readings).  The commodity-boom $s^{gap}$ entry ($-4.234$) is a disclosed-open calibration
+readings).  The commodity-boom $s^{gap}$ entry ($-4.183$) is a disclosed-open calibration
 rather than a ratified property; see Section~\ref{sec:properties:peer}, limitation~(1).
 \end{table}
 
 Three scale features are visible in Table~\ref{tab:headline_irfs}.  First, the 100 basis-point
-monetary gap trough ($-0.437$ per cent at Q8) is comfortably within the range of published
+monetary gap trough ($-0.493$ per cent at Q9) is comfortably within the range of published
 MARTIN and RBA-DSGE estimates and broadly consistent with the empirical estimates of
 \citet{hambur2024monetary}.  Second, the government-spending response and the government-spending \emph{multiplier} must
-not be conflated: a 1\,pp $\varepsilon^{g}$ shock raises real GDP by $+0.387$ per cent at Q4,
-but it raises government spending by only about half a percentage point of GDP at that
+not be conflated: a 1\,pp $\varepsilon^{g}$ shock raises real GDP by $+0.427$ per cent at Q5,
+but it raises government spending by only about half a percentage point of GDP over that
 horizon, so the implied multiplier is roughly $0.76$, with a cumulative four-quarter
 multiplier of roughly $0.79$ (\texttt{dynare/diagnostics/fiscal\_multiplier.m}).  That is a
 mainstream short-run magnitude, not a modest one.  It is, however, strongly front-loaded: the
@@ -415,19 +416,23 @@ thereafter, as the tax-financing netting in the consumption target and the inves
 crowding-out outlast the spending impulse itself.  The supply-side reading---non-market output
 is demand-determined and tax-financed own-production, so public spending is primarily
 provision rather than Keynesian stimulus---is therefore a statement about the long run, and
-not about the first two years.  Third, the commodity boom is unambiguously expansionary for the output gap:
-$\ln Q$ climbs to $+0.906$ per cent by Q49 while the output gap peaks positive at $+0.416$ per
-cent (Q47) after an early dip to $-0.386$ per cent (Q17), and the AUD appreciates sharply ($-4.234$ per cent)
+not about the first two years.  The FR-BDF family comparator for these figures, and the
+structural reasons a smaller Australian multiplier is the expected outcome rather than an
+anomaly, are set out at footnote~\ref{fn:frbdf_multiplier} in
+Section~\ref{sec:fiscal_demand}.  Third, the commodity boom is expansionary for the \emph{level}
+of real GDP but not for the output gap:
+$\ln Q$ climbs to $+0.828$ per cent by Q54 while the output gap's dominant feature is an early
+dip to $-0.478$ per cent (Q19) with no later positive hump, and the AUD appreciates sharply ($-4.183$ per cent)
 ---a slow capacity-export cycle driven by mining investment and the Dutch-disease real-exchange-rate
 appreciation \citep{abs2024na}.  The \emph{sign} and shape of that appreciation are properties of
 the model; its medium-horizon \emph{magnitude} is an open calibration question, disclosed in
 Section~\ref{sec:properties:peer} and not claimed here as ratified.
 
-The three expectation regimes produce monetary gap troughs that lie within $0.018$\,pp of one
-another --- HYBRID $-0.428$ per cent (Q8), production VAR $-0.437$ per cent (Q8), full-MCE
-$-0.444$ per cent (Q7) --- and their \emph{ordering} is not an adjudicated property of the
-model; it inverted at the 2026-08-04 re-pin and is disclosed as open in
-Section~\ref{sec:properties}.  The
+The three expectation regimes produce monetary gap troughs that span $0.117$\,pp --- full-MCE
+$-0.376$ per cent (Q7), HYBRID $-0.448$ per cent (Q8), production VAR $-0.493$ per cent
+(Q9) --- and since the 2026-08-08 theta-zero closure their \emph{ordering} is a separated
+property with a tested mechanism rather than the knife-edge earlier versions disclosed; the
+mechanism is set out in Section~\ref{sec:properties}.  The
 three price-level indicators---CPI inflation ($\pi_{au}$), value-added-price inflation
 ($\pi^Q$), and wage inflation ($\pi_w$)---move in the expected direction under all shocks and
 across all regimes, confirming that the nominal block responds as a coherent price-setting

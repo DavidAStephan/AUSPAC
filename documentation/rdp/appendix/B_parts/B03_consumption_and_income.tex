@@ -23,7 +23,14 @@
 \noindent\textit{%
   \texttt{c\_hat}: Consumption OCOR target; the cointegrating desired level toward
   which the PAC accumulator error-corrects.  The permanent-income base is normalised
-  to domestic-income units by $s^{inc}_{dom}$.%
+  to domestic-income units by $s^{inc}_{dom}$.  P1 (2026-08-08): the income-category
+  tilts are in RECOMPOSITION form (netted against the share-weighted aggregate
+  $\hat{y}^{H,agg}$, eq.~B.C.13a) — a balanced income move adds zero tilt; $a_{c,y}=1$
+  is the trend-absorption constraint and must not be residualised.  XM (2026-08-09):
+  the \emph{wealth} leg joined the same recomposition, completing the ECB-MC/ECB-BASE
+  adding-up $\eta_L+\eta_T+\eta_P+\eta_D=1$, and the household income-ratio layer now
+  reads \emph{permanent} income through $a_{c,pv}\,(pv^{yh}-\widehat{yh})$, which at
+  $a_{c,pv}=1$ replaces the realised ratio gap with its present value.%
 }
 \begin{equation}\tag{B.C.2}\label{eq:B:c_hat}
 \begin{aligned}
@@ -37,11 +44,12 @@
    + a_{c,\pi}\,\frac{\pi^{au,\mathrm{gap}}_{t-1}}{100}
    + a_{c,u}\,u^{\mathrm{gap}}_{t-1}
    + a_{c,yh}\,\widehat{yh}_{t-1}
+   + a_{c,yh}\,a_{c,pv}\left(pv^{yh}_{t-1} - \widehat{yh}_{t-1}\right)
    + a_{c,\mathrm{PAYG}}\,\tau^{PAYG,\mathrm{gap}}_{t-1} \\
-  &+ a_{c,w}\,wealth^{\mathrm{gap}}_{t-1}
-   + \beta_{cl}\,\widehat{wt}^{H}_{t-1}
-   + \beta_{ct}\,\widehat{tr}^{H}_{t-1}
-   + \beta_{cp}\,\widehat{prop}^{H}_{t-1}
+  &+ a_{c,w}\,(wealth^{\mathrm{gap}}_{t-1} - \hat{y}^{H,agg}_{t-1})
+   + \beta_{cl}\,(\widehat{wt}^{H}_{t-1} - \hat{y}^{H,agg}_{t-1})
+   + \beta_{ct}\,(\widehat{tr}^{H}_{t-1} - \widehat{tr}^{H,fisc}_{t-1} - \hat{y}^{H,agg}_{t-1})
+   + \beta_{cp}\,(\widehat{prop}^{H}_{t-1} - \hat{y}^{H,agg}_{t-1})
    + \varepsilon_{var\_c,t}
 \end{aligned}
 \end{equation}
@@ -51,8 +59,13 @@
 \noindent\textit{%
   \texttt{diff(ln\_c\_level)}: Consumption PAC short-run equation; error correction
   toward $\hat{c}$ with the forward PAC expectation, three hand-to-mouth income legs
-  entered net of the output gap, the growth-neutrality correction, and the two
-  cash-flow legs.%
+  entered net of the output gap, the growth-neutrality correction, the two
+  cash-flow legs, and (P1, 2026-08-08) the real wage-bill growth leg
+  ($\alpha_{c,wb}$, FR-BDF-update pattern; visible \%$\to$fraction bridge).  XM
+  (2026-08-09): that rule-of-thumb leg now carries \emph{transfers} as well as wages,
+  scaled by the transfer-to-wage income-share ratio $w_{sav,T}/w_{sav,L}$ so the
+  estimated per-dollar propensity $\alpha_{c,wb}$ is unchanged --- the family's
+  rule-of-thumb income is always wages \emph{plus} government transfers.%
 }
 \begin{equation}\tag{B.C.2a}\label{eq:B:dln_c_level}
 \begin{aligned}
@@ -71,6 +84,8 @@
    + \kappa_{c,gn}\!\left(\Delta\ln y^{*}_{t-1} - g_y\right)
    + \alpha_{DSR}\,\frac{\Delta DSR^{\mathrm{gap}}_{t}}{100}
    + \alpha_{dep}\,\frac{\Delta dep\_inc^{\mathrm{gap}}_{t}}{100}
+   + \alpha_{c,wb}\!\left(\frac{\pi^{w}_{t-1}-\pi^{c}_{t-1}}{100} + \Delta\ln n^{\mathrm{level}}_{t-1}
+       + \frac{w_{sav,T}}{w_{sav,L}}\,\Delta\widehat{tr}^{H}_{t-1}\right)
    + \varepsilon_{c,t}
 \end{aligned}
 \end{equation}
@@ -166,7 +181,9 @@
 \medskip
 \noindent\textit{%
   \texttt{tr\_H\_real\_gap}: Countercyclical government transfer income gap; rises
-  with unemployment and fiscal loosening.%
+  with unemployment and fiscal loosening, and (P1/P2, 2026-08-08) reads the
+  resource-netted \texttt{tau\_G} consolidation rule in partial-adjustment form —
+  the debt-stabilising transfer rule reaches household income.%
 }
 \begin{equation}\tag{B.C.9}\label{eq:B:tr_H_real_gap}
   \hat{tr}^{H}_{t}
@@ -174,7 +191,23 @@
   \rho_{tr}\,\hat{tr}^{H}_{t-1}
   + \alpha_{tr,u}\,u^{\mathrm{gap}}_{t-1}
   + \alpha_{tr,\tau}\,\tau^{PAYG,\mathrm{gap}}_{t-1}
+  + (1-\rho_{tr})\,\alpha_{tr,\tau G}\,\frac{\tau^{G}_{t-1} - \bar{\tau}^{G} - \tau^{G,res}_{t-1}}{\bar{\tau}^{G}}
   + \varepsilon_{tr,t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{tr\_H\_fisc}: Fiscal (\texttt{tau\_G}-rule-driven) component of transfer
+  income — superposition twin of the consolidation leg. The forward permanent-income
+  objects read transfers net of this component (Ricardian netting): only
+  hand-to-mouth consumption responds to fiscal-timing transfers.%
+}
+\begin{equation}\tag{B.C.9a}\label{eq:B:tr_H_fisc}
+  \hat{tr}^{H,fisc}_{t}
+  \;=\;
+  \rho_{tr}\,\hat{tr}^{H,fisc}_{t-1}
+  + (1-\rho_{tr})\,\alpha_{tr,\tau G}\,\frac{\tau^{G}_{t-1} - \bar{\tau}^{G} - \tau^{G,res}_{t-1}}{\bar{\tau}^{G}}
 \end{equation}
 
 % ----------------------------------------------------------
@@ -242,6 +275,36 @@
   + w_{\mathrm{sav},T}\,\hat{tr}^{H}_{t}
   + w_{\mathrm{sav},P}\,\hat{prop}^{H}_{t}
   - c_{\mathrm{share},\mathrm{sav}}\,\ln C^{\mathrm{level}}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yh\_inc\_agg}: Normalized share-weighted household income-gap aggregate;
+  read by the \texttt{c\_hat} recomposition tilts (P1 income package, 2026-08-08) and
+  the disposable-income bridge.%
+}
+\begin{equation}\tag{B.C.13a}\label{eq:B:yh_inc_agg}
+  \hat{y}^{H,\mathrm{agg}}_{t}
+  \;=\;
+  \frac{w_{\mathrm{sav},L}\,\hat{wt}^{H}_{t}
+  + w_{\mathrm{sav},T}\,(\hat{tr}^{H}_{t} - \hat{tr}^{H,fisc}_{t})
+  + w_{\mathrm{sav},P}\,\hat{prop}^{H}_{t}}{w_{\mathrm{sav},L}+w_{\mathrm{sav},T}+w_{\mathrm{sav},P}}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{yh\_dis\_rep}: Reporting-only disposable-income bridge (receivable income
+  aggregate minus a unit-loading PAYG payable leg); confronts the household-side
+  automatic stabiliser with the government-side $\alpha_{bG,y}$ proxy. Zero readers.%
+}
+\begin{equation}\tag{B.C.13b}\label{eq:B:yh_dis_rep}
+  \hat{y}^{H,\mathrm{dis}}_{t}
+  \;=\;
+  \hat{y}^{H,\mathrm{agg}}_{t}
+  + \frac{w_{\mathrm{sav},T}\,\hat{tr}^{H,fisc}_{t}}{w_{\mathrm{sav},L}+w_{\mathrm{sav},T}+w_{\mathrm{sav},P}}
+  - \hat{\tau}^{\mathrm{PAYG}}_{t}
 \end{equation}
 
 % ----------------------------------------------------------

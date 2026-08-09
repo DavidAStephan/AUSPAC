@@ -256,6 +256,7 @@ var
 	fwstock_gap
 	wealth_gap
 	s_H_gap
+	yh_inc_agg yh_dis_rep tr_H_fisc
 	BLR_hat
 	MAPI_hat
 	MAPU_hat
@@ -320,9 +321,11 @@ var
 	q_gap          // PEER-A: vacancy-FILLING-rate gap = -xi_match*theta_gap (falls with tightness); SS=0
 @#endif
 	uc_k
+	cg_k
 	uc_k_gap
 	w_F
 	w_G
+	w_G_res tau_G_res
 	w_H
 	w_N
 	wacc
@@ -347,6 +350,7 @@ parameters
 	a_c_u
 	a_c_y
 	a_c_yh
+	a_c_pv
 	a_c_w
 	beta_cl
 	beta_ct
@@ -823,7 +827,7 @@ parameters
 	theta_nfa
 	nfa_gdp_ss
 	rho_stab_1
-	kappa_debt_fiscal
+	rho_stab_2 kappa_wG_stab
 	alpha_tauG_y           // automatic-stabiliser sensitivity of transfers to output gap (tau_G rule)
 	alpha_bG_y             // cyclical revenue sensitivity of budget balance to output gap (b_G equation)
 	rho_wealth_smooth      // AR(1) persistence on sector wealth laws (common 0.98 smoothing)
@@ -946,6 +950,7 @@ parameters
 	alpha_wtH_y
 	alpha_wtH_u
 	alpha_wtH_tau
+	alpha_c_wb alpha_tr_tauG w_bG_payg w_bG_cit tau_CIT_ss beta_pcmf_us beta_pcmf_com rho_cg                              // P1 (2026-08-08): real wage-bill SR consumption leg + tau_G transfer-rule bite (cross-model income package)
 	rho_w
 	kappa_ph
 	kappa_debt
@@ -955,7 +960,6 @@ parameters
 	w_sav_T
 	w_sav_P
 	c_share_sav
-	omega_sav
 	b_HtM
 	b_HtM_pr
 	rho_prop
@@ -964,6 +968,7 @@ parameters
 	alpha_prop_i
 	alpha_prop_com
 	rho_fw
+	omega_sav
 	alpha_fw_y
 	alpha_fw_i
 	kappa_fw
@@ -1164,7 +1169,7 @@ alpha_i_live = 1.04;     // Taylor-principle live inflation response
 alpha_i_live = alpha_i;  // default -> live rule bit-identical to production
 @#endif
 beta_i = 0.0837;    // (B1 full-swap: live rule now uses beta_u on u_gap; beta_i retained declared)
-beta_u = 0.644;   // NATIVE OLS value, %/q per 1pp u-gap; the x100 fraction-class bridge is now EXPLICIT in the Taylor rule (100*u_gap(-1))
+beta_u = 0.644;   // policy-rule activity leg on the u-gap (x100 bridge in the rule). PROVENANCE CORRECTED 2026-08-09: this is an OKUN-EQUIVALENCE CALIBRATION (beta_i/|okun_coeff|), NOT an OLS estimate - the previous 'NATIVE OLS value' tag was false as provenance ('NATIVE' only ever meant native units after the B13 Phase-1 bridge). It is now CORROBORATED by direct single-equation estimation: 0.582-0.671 ex-ELB, 0.536-0.730 pre-COVID, u-gap leg t_NW -4.4 to -6.3 (research/cross_model_comparison_2026-08-08/p5/monetary_f1/f4_results_taylor_rule.txt).
 lambda_q_us = 0.8057;
 lambda_q_us_belief = 0.8954;   // BELIEF-companion US-gap AR (ESAT-BVAR 2026-07-03 posterior; b_yhat_us only; structural lambda_q_us stays 0.8057)
 lambda_pi_us = 0.6529;
@@ -1245,11 +1250,33 @@ a_n_rw = -0.0159;   // Real-wage-level loading in the non-mining employment targ
 rho_food  = 0.40;     // food CPI own-lag (inertia)
 prod_pub  = 0.0;      // public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load lagged yhat_au
+beta_pcmf_us  = 1.0;  // P6: competitor-price drift carries US trend inflation 1:1 (theory-imposed; /100 bridge in eq)
+beta_pcmf_com = 0.10; // P6: commodity share of the competitor-price basket (CALIBRATED-DISCLOSED)
+rho_cg        = 0.85; // P6: expected-capital-gains smoother in uc_k (half-life ~4.6q). CALIBRATED-DISCLOSED
 b_HtM_tr  = 0.05;     // extra MPC on the transfer-income gap (transfers higher MPC than the average)
 rho_tr    = 0.50;     // transfer real-income gap persistence (B9 2026-07-24: est 0.21 t_NW=1.88 BORDERLINE
                       // -- kept calibrated per pre-registered convention; revisit on next ABS vintage)
 alpha_tr_u   = 0.30;  // countercyclical transfers (u_gap up -> transfer income up)
 alpha_tr_tau = -0.40; // higher PAYG tax lowers net transfer income
+alpha_tr_tauG = 0.05; // P1/P2 (2026-08-08, fiscal F2): TRANSFER SHARE OF THE CONSOLIDATION MIX, not a free damping.
+                      // The leg's LR content is tr-income elasticity = alpha_tr_tauG/tau_G_ss. FR-BDF can run
+                      // alpha=1 (all consolidation through transfers) because French transfers are 16% of GDP;
+                      // at Australia's tau_G_ss=0.065 the unit-alpha loop gain doubles and the model EXPLODES
+                      // (bisected: check_bk_var max|eig|=1.0088 at alpha=1, stable at the France vector — the
+                      // sole driver is tau_G_ss). alpha=0.40 reproduces France's proven loop gain exactly
+                      // ((1-rho_tr)*0.40/0.065 = 3.08 vs FR-BDF's 3.125) and reads as: 40% of a fiscal
+                      // consolidation falls on household transfers, the rest on instruments households do not
+                      // directly consume out of. WARNING GATE-CONSTRAINED PLACEHOLDER at 0.05 (2026-08-08): at any
+                      // meaningful size (0.30-0.40 tested, with and without the tr_H_fisc Ricardian netting)
+                      // the channel pushes the FULL-MCE 100bp CPI response past the nominal-plausibility bound
+                      // (-0.156 to -0.157 %/q vs 0.15), whose headroom was already 99% consumed at the P1/theta
+                      // baseline (-0.148). The amplifier is generic — kappa_w*pv_u_gap turns any deeper real
+                      // path into nominal under MCE — so this is a DESIGN TENSION needing a ruling (bound vs
+                      // channel size vs MCE slack pricing), not a calibration. See RUN_STATE.md P2 entry.
+                      // The mix-share reading (0.40 = France-equivalent loop gain) is the value to restore
+                      // if the ruling goes the channel's way.
+w_bG_payg = 0.47;     // P2 (2026-08-08, fiscal F4): PAYG revenue base share ~ compensation-of-employees/GDP (ABS 5206 income side, approx). CALIBRATED-DISCLOSED.
+w_bG_cit  = 0.20;     // P2 (2026-08-08, fiscal F4): CIT revenue base share ~ corporate GOS/GDP (ABS 5206 income side, approx). CALIBRATED-DISCLOSED.
 alpha_s_rlong = 0.02; // real LONG-rate UIP leg on s_gap (small; lagged, gap-form, SS-neutral)
 rho_u_gap = 0.9123;  // belief-Okun persistence (ESAT-BVAR 2026-07-03 final)
 beta_w = 0.98;   // Quarterly PV decay 0.98 for pv_u_gap, the slack term in the wage Phillips curve; it shrinks u_gap, and kappa_w is scaled up to offset.
@@ -1336,7 +1363,7 @@ chi_i10y_u  = 0;      // TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long
                       // long-rate unemployment-gap term (PEER-B finblock:131/134: ri1y -0.65*rnu_gap, ri10y -0.55*rnu_gap;
                       // PEER-A F2 rule reads du; ECB-BASE term premia are functions of EXPECTED OUTPUT GAPS, WP2315 p.37/48).
                       // PERCENT class: enters i_10y as -chi_i10y_u*(100*u_gap(-1)) -- visible bridge.
-chi_m_cyc   = 0.50;   // CANDIDATE 2026-08-08: 0.50 = EXACTLY PEER-B's supra-unitary import margin (1.5 SR vs 1.0 LR on
+chi_m_cyc = 0.50;   // SR cyclical import leakage. PEER-B value, AU-CONFIRMED (P5, 2026-08-09 — the owed §1.-21 rider is DISCHARGED): free re-estimation on the model's own gap object gives chi_hat=+0.513 (se 0.617), i.e. 0.50 sits AT the profile minimum (nested F=0.00) and is not rejected in any of six profiles (max F=2.36). No significant estimate exists to override the calibration. Data also gives an UPPER bound: chi>=2.0 rejected (chi>=1.5 pre-COVID) - do not raise. Artefact: research/cross_model_comparison_2026-08-08/p5/chi_m_cyc/results_chi_m_cyc.txt
                       // gross sales; tradeblock:217, IMPOSED there too). 1.00 also passes all gates but halves the
                       // determinacy-ray ceiling (1.18 -> 1.14; DIAG_ATTRIB.txt) -- kept at the family value.
                       // cyclical import leakage beyond I-O content, in the ln_m_ne_eq ECM target (PEER-B tradeblock:217:
@@ -1838,14 +1865,28 @@ kappa_ih_inc = 0.03;
 // dln_pop_bar is exogenous, so this is monetary-IRF-neutral; activates housing's forward response only to demographics.
 kappa_ih_pop = 1.0;     // unit pass-through of population-driven desired-stock growth to housing investment
 kappa_ib_y = 0.06;   // Output-gap loading in desired business-investment trend growth dln_ib_star_bar; multiplied by lambda_hyst=0, so currently inert.
-w_F_ss = -2.8;
-w_G_ss = -1.6;
-w_N_ss = 0.08;
-tau_F_ss = 0.026;
-tau_G_ss = 0.16;
-tau_N_ss = 0.00026;
+// P2 (2026-08-08, fiscal F3): AU steady-state vector from in-repo ABS data (5232 T28 / 5512 GFS / 5206),
+// replacing FR-BDF's France-verbatim wp736 eq.123-125 values (were: w_F -2.8, w_G -1.6, w_N 0.08,
+// tau_F 0.026, tau_G 0.16, tau_N 0.00026). All ratios to QUARTERLY GDP (w_G -0.9 = -22.5% of annual).
+// Derivation + series IDs: research/cross_model_comparison_2026-08-08/phase0/au_fiscal_ss_vector.md.
+// CALIBRATED-DISCLOSED. Known caveat: the satellite closure forces SS NIIP=0 -> households absorb +7.9
+// (measured ~6.7-7.35), disclosed there. w_N_ss=0: ABS folds NPISH into households; sector goes inert.
+w_F_ss = -7.0;
+w_G_ss = -0.9;
+w_N_ss = 0;
+tau_F_ss = 0.020;
+tau_G_ss = 0.065;
+tau_N_ss = 0;
 rho_stab_1 = 0.1;
-kappa_debt_fiscal = 0.05;   // debt-stabilising transfer-rule speed (tau_G error-corrects to debt target w_G_ss) (report-only)
+kappa_wG_stab = 0.25; // target-form stock-stabilising leg in tau_G (see the rule comment — AUSPAC device beyond
+                      // FR-BDF, needed because cp_gap prices the stock and no family model closes both loops).
+                      // 0.25 makes the rule's effective per-quarter stock response rho_stab_1*kappa = 0.025/q,
+                      // matching the speed of the old rho_wealth_smooth pull-back (0.02/q) that previously
+                      // absorbed permanent resource surpluses OFF-model — same absorption, now through a visible
+                      // instrument response. At 0.05 a permanent ToT windfall leaves a permanent premium discount
+                      // (cp_gap on the quasi-permanent stock) and yhat_au/s_gap fail nonmon reversion (measured
+                      // end/peak 11.7%/25%). CALIBRATED-DISCLOSED (P2 2026-08-08)
+rho_stab_2 = 0.1;   // FR-BDF wp736 eq.125 flow-feedback speed (rho_stab,2 = 0.1, calibrated there; kept verbatim, disclosed). Replaces the removed kappa_debt_fiscal stock-gap leg (P2 2026-08-08 — see the tau_G rule comment). LIVE: tau_G -> tr_H_real_gap -> consumption, and b_G -> w_G -> cp_gap
 alpha_tauG_y      = 0.05;   // automatic-stabiliser slope: transfers fall 0.05pp per 1pp output-gap rise (fraction class). Promotes the literal -0.05 in the tau_G rule (A6-fiscal-literal-naming 2026-07-23).
 alpha_bG_y        = 0.30;   // cyclical revenue sensitivity: budget balance improves 0.30pp per 1pp output gap (fraction class). Promotes the literal +0.30 in the b_G equation (A6-fiscal-literal-naming 2026-07-23).
 rho_wealth_smooth = 0.98;   // AR(1) persistence on all four sector net-worth laws (w_F, w_G, w_H, w_N)
@@ -2133,20 +2174,20 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 @#if REGIME == 1
 	pac_expectation_pac_c =  -(b0_c - 1)*beta_pac*pac_expectation_pac_c(+1) + b0_c*(c_hat - c_hat(-1)); // MCE consumption PAC expectation (forward recursion, REGIME=1)
 @#else
-	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*(c_hat(-1) - ((ln_QN_cyc(-1) - ln_QN_g(-1) - phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)) + h_pac_c_var_s_gap_lag_1*s_gap(-1) + h_pac_c_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_c_var_g_gap_lag_1*g_dem_gap(-1);   // F9: persistent-anchor netting extended to the foreign-owned mining slice (matches the c_hat base)
+	pac_expectation_pac_c =  h_pac_c_constant + h_pac_c_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_c_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_c_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_c_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_c_var_i_gap_lag_1*i_gap(-1) + h_pac_c_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_c_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_c_var_u_gap_lag_1*u_gap(-1) + h_pac_c_var_yhat_us_lag_1*yhat_us(-1) + h_pac_c_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_c_var_ibar_lag_1*ibar(-1) + h_pac_c_var_pibar_au_lag_1*pibar_au(-1) + h_pac_c_var_pibar_us_lag_1*pibar_us(-1) + h_pac_c_var_piQ_lag_1*piQ(-1) + h_pac_c_var_pi_m_lag_1*pi_m(-1) + h_pac_c_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_c_var_tau_PAYG_gap_lag_1*tau_PAYG_gap(-1) + h_pac_c_var_wt_H_real_gap_lag_1*wt_H_real_gap(-1) + h_pac_c_var_yh_ratio_hat_lag_1*yh_ratio_hat(-1) + h_pac_c_var_c_hat_lag_1*(c_hat(-1) - a_c_y*((ln_QN_cyc(-1) - ln_QN_g(-1) - phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)) + h_pac_c_var_s_gap_lag_1*s_gap(-1) + h_pac_c_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_c_var_g_gap_lag_1*g_dem_gap(-1);   // F9: persistent-anchor netting extended to the foreign-owned mining slice (matches the c_hat base). P1 (2026-08-08): netting factor = a_c_y — the netting maps realized c_hat into the companion's base-free c_hat state (companion a_c_y=0, aux_consumption.mod:92), so it must subtract exactly the base loading the realized c_hat carries; the pre-F3 form hardcoded the then-unit coefficient. If a_c_y changes, this term tracks it automatically.
 @#endif
 
 	[blockname='',name='ln_c_level']
 	// SR consumption PAC: b_HtM hand-to-mouth, kappa_c_gn growth-neutrality, pv_r_lh_gap, alpha_c_w wealth.
 	// Growth-neutrality: the forward trend-growth anticipation loads kappa_c_gn on the structural potential-output
 	// growth deviation (dln_y_star-g_y). SS-neutral.
-	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+alpha_DSR*((DSR_gap-DSR_gap(-1))/100)+alpha_dep*((dep_inc_gap-dep_inc_gap(-1))/100)+eps_c;   // mortgage debt-service (alpha_DSR<0) + deposit interest-income offset (alpha_dep>0) cash-flow legs MOVED here from the reporting-only dln_c_star_bar
+	diff(ln_c_level) =  b0_c*(c_hat(-1)-ln_c_level(-1))+b1_c*diff(ln_c_level(-1))+pac_expectation_pac_c+(i_gap(-1)/100)*b2_c+yhat_au*b3_c+alpha_c_r*pv_r_lh_gap+b_HtM*(wt_H_real_gap-yhat_au)+b_HtM_tr*(tr_H_real_gap-yhat_au)+b_HtM_pr*(prop_H_real_gap-yhat_au)+alpha_c_w*wealth_gap+kappa_c_gn*(dln_y_star(-1)-g_y)+alpha_DSR*((DSR_gap-DSR_gap(-1))/100)+alpha_dep*((dep_inc_gap-dep_inc_gap(-1))/100)+alpha_c_wb*((pi_w(-1)-pi_c(-1))/100+diff(ln_n_level(-1))+(w_sav_T/w_sav_L)*diff(tr_H_real_gap(-1)))+eps_c;   // mortgage debt-service (alpha_DSR<0) + deposit interest-income offset (alpha_dep>0) cash-flow legs MOVED here from the reporting-only dln_c_star_bar. P1 (2026-08-08): +alpha_c_wb real wage-bill growth leg (FR-BDF-update WP1044 pattern: Dlog real wages+employment reaches consumption); (pi_w-pi_c)/100 = visible %->fraction bridge, diff(ln_n_level) already fraction; SS-zero (pi_w_ss=pi_c_ss=pi_ss_au, gamma_w=0); additive leg, NOT a belief state -> documented seam, no h_pac_c regen from this leg (DSR/dep precedent). XM-C2 (2026-08-09): the rule-of-thumb regressor now carries TRANSFERS as well as wages — the whole family's RoT income is wages PLUS government transfers, never wages alone (FR-BDF-update WP1044 eq.35 beta_2*Dlog[(W_H + TG_H)/P_C - ytilde]; ECB-BASE eq.B.41 / ECB-MC eq.7 theta*D(yh^L + yh^T), ECB-MC code DE_DLYHLT = log((DIRL+DIRT)/(DIRL(-1)+DIRT(-1))); PEER-B hhblock:90 c(8)*dlog(total real income)). Scaled by w_sav_T/w_sav_L = the transfer-to-wage income-share ratio, so the ESTIMATED per-dollar MPC alpha_c_wb=0.1834 is carried across unchanged and the wage leg keeps exactly its estimated loading (doctrine: never impose against a significant estimate). diff(tr_H_real_gap) is fraction-class growth like the other two terms — no bridge needed; SS-zero. This is the GROWTH-form transfer channel, distinct from the level-gap b_HtM_tr leg, and it is where fiscal transfers are meant to bite (P2 tr_H_fisc doctrine: fiscal timing reaches hand-to-mouth consumption, not the forward permanent-income objects)
 
 	[blockname='',name='yh_ratio_hat']
 	yh_ratio_hat =  rho_yh_aux*yh_ratio_hat(-1)+yhat_au(-1)*a_yh_y+u_gap(-1)*a_yh_u+eps_var_yh;
 
 	[blockname='',name='c_hat']
-	c_hat =  rho_c_aux*c_hat(-1)+((ln_QN_cyc(-1)-ln_QN_g(-1)-phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*wealth_gap(-1)+beta_cl*wt_H_real_gap(-1)+beta_ct*tr_H_real_gap(-1)+beta_cp*prop_H_real_gap(-1)+eps_var_c; // permanent-income consumption target
+	c_hat =  rho_c_aux*c_hat(-1)+((ln_QN_cyc(-1)-ln_QN_g(-1)-phi_fo*w_qn_m*ln_QN_m_cyc(-1))/norm_c_inc)*a_c_y+(i_gap(-1)/100)*a_c_i+(pi_au_gap(-1)/100)*a_c_pi+u_gap(-1)*a_c_u+yh_ratio_hat(-1)*a_c_yh+a_c_yh*a_c_pv*(pv_yh(-1)-yh_ratio_hat(-1))+tau_PAYG_gap(-1)*a_c_PAYG+a_c_w*(wealth_gap(-1)-yh_inc_agg(-1))+beta_cl*(wt_H_real_gap(-1)-yh_inc_agg(-1))+beta_ct*(tr_H_real_gap(-1)-tr_H_fisc(-1)-yh_inc_agg(-1))+beta_cp*(prop_H_real_gap(-1)-yh_inc_agg(-1))+eps_var_c; // permanent-income consumption target. P1 F3 (2026-08-08): tilts in RECOMPOSITION form (x_j - yh_inc_agg) — balanced income moves add zero tilt (transient-budget Sum(eta)=1), recompositions tilt by relative propensity; the b_HtM*(x-yhat_au) SR legs are the in-model precedent. XM-C1 (2026-08-09): the WEALTH leg joined the recomposition — a_c_w now multiplies (wealth_gap - yh_inc_agg), completing the ECB-MC OCOR identity (ecb-mc.pdf p.70 code: log OCOR = log TWR + Sum_j beta_j*(log EDIR_j - log TWR), so eta_D = 1 - Sum beta_j EXACTLY). Re-anchored on income (AUSPAC's wealth is a stationary gap, ECB-MC's TWR is I(1)) the same identity reads c* = logY + Sum eta_j*(x_j - logY) + eta_D*(W - logY) — algebraically ECB-MC's equation, written around the other anchor. PEER-B corroborates independently (hhblock:90 carries wealth as the wealth/INCOME RATIO, not a free level). Before: a balanced income+wealth rise moved c_hat by 1+a_c_w=1.119; now exactly 1.0. XM-C3: +a_c_yh*a_c_pv*(pv_yh - yh_ratio_hat) = the EXPECTED-minus-CURRENT income tilt. At a_c_pv=1 the ratio layer reads pure PERMANENT income (FR-BDF wp736 eq.59 / update eq.33-34 c* = alpha_0 + PV(y_H); ECB-MC builds EDIRL as trend x exp(PV(output gap) + PV(income-ratio gap) + PV(share gap))); at 0 it is the pre-2026-08-09 realized-gap form. SS-zero both sides, and both revert under permanent shocks -> a_c_y=1 trend absorption UNTOUCHED. pv_yh/wealth_gap/yh_inc_agg are host-only (not belief-companion states) -> documented seam, no h_pac_c regen (same pattern as the P1 tilts)
 
 	[blockname='',name='ln_ib_level']
 	ln_ib_level =  w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc;   // Tier-3 (2026-07-03): ln_ib_m_cyc is the de-drifted companion of ln_ib_m_level (identical in the detrended system)
@@ -2609,7 +2650,14 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_P =  ln_P_star + pQ_level;
 
 	[blockname='',name='pcm_f_level']
-	pcm_f_level =  pcm_f_level(-1) + eps_pcm_f;
+	// P6 (2026-08-08, trade F4): the competitor-price leaf DISCIPLINED — drift tied to US trend inflation and
+	// commodity prices instead of a pure shock-defined RW, so world inflation/commodity shocks reach AU import
+	// prices through the general competitor-price channel, not only through FX and fuel. beta_pcmf_us = 1
+	// (competitors carry world inflation one-for-one; theory-imposed), beta_pcmf_com = 0.10 (commodity input
+	// share of the manufactures-dominated competitor basket; CALIBRATED-DISCLOSED). (pibar_us-pi_ss_us) is
+	// %/q -> visible /100 bridge; dln_pcom already fraction. The RW innovation eps_pcm_f is retained —
+	// permanent-vs-transitory neutrality of the leaf (see the pm_ne comment block) is unchanged.
+	pcm_f_level =  pcm_f_level(-1) + beta_pcmf_us * (pibar_us(-1) - pi_ss_us) / 100 + beta_pcmf_com * dln_pcom(-1) + eps_pcm_f;
 
 	[blockname='',name='e_level']
 	// SS differential lives in de_level's drift; cyclical adjustment in the real s_gap (a quarterly-PPP leg here was rejected).
@@ -2789,7 +2837,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='uc_k']
 	// Jorgenson REAL user cost, %/q: Fisher (deduct pibar_au) + delta_k x100 (fraction->%/q). SS = wacc_ss + 100*delta_k - pi_ss_au.
-	uc_k =  (wacc - pibar_au) + 100 * delta_k - (pi_ib - piQ_dom) + alpha_CIT * tau_CIT_gap;   // deflate the non-mining user cost by the ex-mining VA price piQ_dom (not aggregate piQ), so a ToT windfall doesn't spike it
+	uc_k =  (wacc - pibar_au) + 100 * delta_k - cg_k + alpha_CIT * tau_CIT_gap;   // deflate the non-mining user cost by the ex-mining VA price piQ_dom (not aggregate piQ), so a ToT windfall doesn't spike it. P6 (2026-08-08, investment F2): the capital-gains term is now the SMOOTHED cg_k, not the raw quarterly (pi_ib - piQ_dom)
+
+	// P6 (2026-08-08, investment F2): expected capital-gains state — a one-quarter relative-price surprise is
+	// not an expected capital gain, but uc_k feeds rKB_hat at gain a_rKB_uc=60, so raw pass-through injected
+	// pure quarterly price noise into the investment target. Every reference model filters this term; AUSPAC
+	// passed it through raw. Backward AR smoother (rho_cg=0.85, ~4.6q half-life), SS-neutral: at SS
+	// pi_ib=piQ_dom=pi_ss_au so cg_k=0, i.e. uc_k_ss is unchanged and no re-derivation is needed.
+	[blockname='',name='cg_k']
+	cg_k = rho_cg * cg_k(-1) + (1 - rho_cg) * (pi_ib - piQ_dom);
 
 	[blockname='',name='uc_k_gap']
 	uc_k_gap = uc_k - uc_k_ss;   // stationary real-WACC user-cost gap (%/q) -> feeds the live business-investment user cost rKB_hat
@@ -2929,7 +2985,15 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	gov_debt_res = gov_debt_res(-1) - rev_res_gap;
 
 	[blockname='',name='dln_wdr']
-	dln_wdr =  g_world + eps_wdr + eps_gprod;          // world demand growth (SS=g_world); + eps_gprod = GLOBAL leg (foreign demand proxy for foreign productivity +1%)
+	dln_wdr =  g_world + eps_wdr + eps_gprod;          // world demand growth (SS=g_world); + eps_gprod = GLOBAL leg (foreign demand proxy for foreign productivity +1%).
+	// P3 (2026-08-08, trade F1/F2): ln_wdr is now MEASURED — "demand addressed to Australia" (export-weighted
+	// partner import volumes, market-share rotation inside the weights so beta_x=1 stands), built to 2026Q1 in
+	// data/wdr_observable_q.csv (builder data/build_wdr_observable.py; memo research/cross_model_comparison_
+	// 2026-08-08/phase0/wdr_observable.md). The observable maps to DEVIATIONS (demeaned dln): the BGP tie
+	// g_world=g_y stands (measured drift 1.251%/q vs 0.75 — the gap is AU-market growth vs AU GDP, absorbed in
+	// the demeaning, NOT in eps_wdr). eps_wdr stderr re-calibrated to the measured std (shocks block). Panel/
+	// varobs integration + the cn_gap export leg are P5 items (estimation infrastructure). ln_wdr stays
+	// MP-exogenous (monetary bit-identity).
 	[blockname='',name='ln_wdr']
 	ln_wdr =  ln_wdr(-1) + dln_wdr;   // I(1) world-demand TREND
 
@@ -3230,13 +3294,28 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	tau_N =  (1 - rho_stab_1) * tau_N(-1) + rho_stab_1 * tau_N_ss;
 
 	[blockname='',name='tau_G']
-	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - alpha_tauG_y * yhat_au + kappa_debt_fiscal * (w_G(-1) - w_G_ss); // government tax rate: stabilisation rule on the output gap and the debt ratio
+	// P2 (2026-08-08): rule re-derived to the FR-BDF wp736 eq.125 FLOW form — feedback on the net-lending
+	// flow b_G (deficit -> transfers cut), NOT the stock gap. The old kappa_debt_fiscal*(w_G(-1)-w_G_ss)
+	// stock leg was an unfaithful transplant whose LR gain (kappa/rho_stab_1 = 0.5) was harmless while the
+	// block was report-only but EXPLOSIVE once live through the P1 transfer channel (1/tau_G_ss elasticity
+	// x persistent stock deviations under the P2 debt identity: check_bk_var max|eig|=1.0738). Under the
+	// flow rule the stock stabilises through the identity's nominal-growth erosion (~0.9863/q), which is
+	// exactly FR-BDF's design ("this rule... ensure[s] that its net financial asset-to-GDP ratio is stable
+	// in the long run"). rho_stab_2 = 0.1 = FR-BDF's calibrated value. In gap space the eq.125 constant
+	// erosion term nets out (b_G SS=0), leaving the deviation form below. alpha_tauG_y cyclical leg kept
+	// (AUSPAC addition, small).
+	// ... plus a SMALL target-form stock leg (kappa_wG_stab, inside the rho_stab_1 smoothing -> LR gain =
+	// kappa_wG_stab, NOT kappa/rho): the gap-space translation of eq.125 loses the level-anchoring content
+	// of FR-BDF's (W/Y)*gn constant (b_G is a gap object), and with cp_gap LIVE on the stock no family
+	// precedent closes both the debt identity and a premium loop — flow rule + erosion alone leaves the
+	// premium-stock-demand loop at max|eig|=1.0073 (measured). kappa_wG_stab=0.05 CALIBRATED-DISCLOSED.
+	tau_G =  (1 - rho_stab_1) * tau_G(-1) + rho_stab_1 * tau_G_ss - alpha_tauG_y * yhat_au + rho_stab_2 * b_G + rho_stab_1 * kappa_wG_stab * (w_G(-1) - w_G_ss); // government transfer rule: output gap + flow feedback (FR-BDF eq.125) + target-form stock leg (AUSPAC stability device)
 
 	[blockname='',name='b_F']
 	b_F =  -w_ib * (dln_ib - g_ib) - (tau_F - tau_F_ss) + (i_F - (i_ss + tp_ss + i_F_prem)) / 100 * w_F_ss; // firms' net lending / GDP
 
 	[blockname='',name='b_G']
-	b_G =  -w_gc * (dln_g - g_g) - w_gi * (dln_ig - g_g) + alpha_bG_y * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) / 100 * w_G_ss + rev_res_gap / 100;   // F7b: /100 on the service leg (see b_F note)
+	b_G =  -w_gc * (dln_g - g_g) - w_gi * (dln_ig - g_g) + alpha_bG_y * yhat_au - (tau_G - tau_G_ss) + (i_G - (i_ss + tp_ss)) / 100 * w_G(-1) + w_c * tau_GST_gap + w_bG_payg * tau_PAYG_gap + w_bG_cit * tau_CIT_gap + rev_res_gap / 100;   // F7b: /100 on the service leg (see b_F note). P2 (2026-08-08, fiscal F1/F4): service now on the ACTUAL stock w_G(-1), not w_G_ss (restores r-g; SS-clean, rate deviation is 0 at SS) + minimal revenue side: rate-gap x base-share legs (tau gaps are fraction-class -> no bridge; higher rate improves the balance). Instruments now reach the budget, the premium, and (via P1) transfers.
 
 	[blockname='',name='b_H']
 	b_H =  w_c * (yhat_au - (dln_c - g_c)) - w_ih * (dln_ih - g_ih) + (i_H - (i_ss + tp_ss + i_H_prem)) / 100 * (-(w_F_ss+w_G_ss+w_N_ss));   // F7b: /100 on the service leg (see b_F note)
@@ -3248,7 +3327,42 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	w_F =  rho_wealth_smooth * w_F(-1) + (1 - rho_wealth_smooth) * w_F_ss + b_F;
 
 	[blockname='',name='w_G']
-	w_G =  rho_wealth_smooth * w_G(-1) + (1 - rho_wealth_smooth) * w_G_ss + b_G;
+	// P2 (2026-08-08, fiscal F1): DEBT IDENTITY replaces the rho_wealth_smooth pull-back (which was an
+	// invisible off-model consolidation absorbing ~55%/10y of any deficit). Deviation form is mandatory in
+	// gap space (b_G is SS=0, so the ratio-level identity would need a nonzero SS primary balance). The
+	// exp(-(g_y+pi_ss_au)/100) factor is the FR-BDF wp736 eq.120 nominal-growth denominator correction —
+	// g_y and pi_ss_au are %/q class, hence the visible /100 bridge; quarterly erosion ~0.9863. Stability
+	// is the tau_G rule's job (rho_stab_2 flow feedback; the stock stabilises through the erosion factor,
+	// FR-BDF design). Other sectors (w_F/w_H/w_N)
+	// keep the smoothing law — report-only, out of P2 scope (documented asymmetry).
+	w_G =  w_G_ss + exp(-(g_y + pi_ss_au)/100) * (w_G(-1) - w_G_ss) + b_G;
+
+	// P1 (2026-08-08): EXACT resource decomposition of the (w_G, tau_G) subsystem — deviation-form twin pair
+	// replicating w_G's and tau_G's own laws under the resource-revenue forcing ALONE (b_G_res = -tau_G_res
+	// + rev_res_gap/100; cyclical and service legs belong to the non-resource part). The model is linear, so by
+	// superposition (tau_G - tau_G_ss - tau_G_res) is exactly the non-resource-driven part of the transfer rule —
+	// zero permanent component under permanent commodity shocks. Purpose: the tr_H tau_G leg reads that netted
+	// object, so the debt-stabilising transfer rule reaches households only for NON-resource fiscal positions,
+	// respecting the closed non-recycling ruling (windfalls accrue as debt reduction, not household transfers —
+	// results_tot_fiscal_channels.txt t=-1.1/-1.3). A one-shot -kappa*w_G_res netting was tried and over-nets
+	// (tau_G's rho_stab_1 smoothing lags the stock): check_bk_var showed eps_tot_perm yhat_au end -0.317% permanent.
+	// ⚠ If P2 replaces w_G's smoothing law with the debt identity, this pair must mirror the new law exactly.
+	[blockname='',name='w_G_res']
+	w_G_res =  exp(-(g_y + pi_ss_au)/100) * w_G_res(-1) - tau_G_res + rev_res_gap / 100;   // P2: mirrors the w_G debt identity (erosion factor replaces the 0.98 smoothing), keeping the superposition exact
+	// tr_H_fisc: the FISCAL (tau_G-rule-driven) component of tr_H_real_gap — same AR(1) law, forced by the
+	// consolidation leg alone (superposition twin, exact by linearity). Purpose: RICARDIAN NETTING — the
+	// forward permanent-income objects (c_hat tilts, yh_inc_agg) read tr_H net of this component, so only
+	// hand-to-mouth consumption (the backward b_HtM_tr leg) responds to fiscal-timing transfers, while
+	// Ricardian households internalise the government budget (transfer cuts ~ future tax relief). Without
+	// this, MCE agents front-load the anticipated consolidation path through the forward c_hat expectation
+	// and the 100bp CPI response breaches the nominal-plausibility bound (measured -0.156%/q vs 0.15 bound;
+	// P1 baseline already at -0.148, so ANY forward-priced fiscal transfer channel breaks it). Family
+	// alignment: FR-BDF's transfer channel is likewise the NON-Ricardian (RoT) side of consumption.
+	[blockname='',name='tr_H_fisc']
+	tr_H_fisc = rho_tr * tr_H_fisc(-1) + (1 - rho_tr) * alpha_tr_tauG * (tau_G(-1) - tau_G_ss - tau_G_res(-1)) / tau_G_ss;
+
+	[blockname='',name='tau_G_res']
+	tau_G_res =  (1 - rho_stab_1) * tau_G_res(-1) + rho_stab_2 * (-tau_G_res + rev_res_gap / 100) + rho_stab_1 * kappa_wG_stab * w_G_res(-1);   // P2: mirrors the full rule (flow + stock legs) on the resource-only twins (superposition exact)
 
 	[blockname='',name='w_H']
 	w_H =  rho_wealth_smooth * w_H(-1) + (1 - rho_wealth_smooth) * (-(w_F_ss+w_G_ss+w_N_ss)) + b_H;
@@ -3335,7 +3449,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='tr_H_real_gap']
 	// transfer real-income gap (countercyclical benefits: u_gap up -> transfers up). Feeds consumption with the
 	// higher transfer MPC b_HtM_tr. Stationary AR(1)+lagged forcing, SS=0. Not in the belief VAR (documented seam).
-	tr_H_real_gap = rho_tr * tr_H_real_gap(-1) + alpha_tr_u * u_gap(-1) + alpha_tr_tau * tau_PAYG_gap(-1) + eps_tr;
+	tr_H_real_gap = rho_tr * tr_H_real_gap(-1) + alpha_tr_u * u_gap(-1) + alpha_tr_tau * tau_PAYG_gap(-1) + (1 - rho_tr) * alpha_tr_tauG * (tau_G(-1) - tau_G_ss - tau_G_res(-1)) / tau_G_ss + eps_tr;   // P1 (2026-08-08, fiscal F2): + tau_G leg — the debt-stabilising transfer rule now reaches the transfer income households consume (FR-BDF eq.125 pattern; consolidation is no longer costless). /tau_G_ss = log-income elasticity form (theory value alpha_tr_tauG=1, imposed); the (1-rho_tr) scaling makes the LEVEL of tr_H converge to the unit elasticity (partial-adjustment form) — an unscaled flow loading over-responds by 1/(1-rho_tr) (P2 stability post-mortem). Self-adapted to the AU tau_G_ss (P2). Lagged like every financing read. NOTE partial overlap with alpha_tr_u (both carry cyclical transfers via tau_G's alpha_tauG_y=0.05 leg — small); P5 re-estimates alpha_tr_u net of it. tr_H not in the belief VAR (documented seam, no regen). The -tau_G_res(-1) term nets the RESOURCE-driven component out of tau_G(-1) exactly (linear superposition twin): commodity windfalls stay non-recycled per the closed ruling — see the w_G_res/tau_G_res pair. NB tr_H_real_gap also feeds ph_eq (beta_phy) — the tau_G leg reaches house prices too (expected propagation).
 
 	// PROPERTY real-income gap = the 3rd income source (dividends + imputed rent + net interest received). AR(1) +
 	// cyclical/housing/rate forcing, SS=0. Feeds consumption via the hand-to-mouth b_HtM_pr. Not in the belief VAR (seam).
@@ -3354,6 +3468,19 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// s_H_gap(-1)). The three income gaps wt_H/tr_H/prop_H are the income sources; c_share_sav*ln_c_level is consumption.
 	[blockname='',name='s_H_gap']
 	s_H_gap = w_sav_L * wt_H_real_gap + w_sav_T * tr_H_real_gap + w_sav_P * prop_H_real_gap - c_share_sav * ln_c_level;
+
+	// P1 (2026-08-08, fiscal F5): REPORTING-ONLY household disposable-income bridge — the share-weighted
+	// receivable income gaps (normalized w_sav shares; receivable-only + wt_H transfer-double-count caveats:
+	// research/cross_model_comparison_2026-08-08/phase0/saving_ratio_diag.md) minus a unit-loading PAYG payable
+	// leg [approximation, disclosed]. Purpose: one aggregate whose cyclical elasticity can be confronted with the
+	// government-side alpha_bG_y=0.30 revenue proxy — the two automatic-stabiliser calibrations were previously
+	// unrelated. yh_dis_rep feeds nothing live (reporting-only).
+	// yh_inc_agg: normalized share-weighted receivable income aggregate — read by the c_hat recomposition
+	// tilts (P1 F3) and by yh_dis_rep. Stationary combination of reverting gaps.
+	[blockname='',name='yh_inc_agg']
+	yh_inc_agg = (w_sav_L * wt_H_real_gap + w_sav_T * (tr_H_real_gap - tr_H_fisc) + w_sav_P * prop_H_real_gap) / (w_sav_L + w_sav_T + w_sav_P);   // P2: transfers enter NET of the fiscal component (Ricardian netting — see tr_H_fisc)
+	[blockname='',name='yh_dis_rep']
+	yh_dis_rep = yh_inc_agg + w_sav_T * tr_H_fisc / (w_sav_L + w_sav_T + w_sav_P) - tau_PAYG_gap;   // reporting bridge keeps FULL transfers incl. the fiscal component
 
 	[blockname='',name='BLR_hat']
 	BLR_hat = rho_BLR * BLR_hat(-1) + (1 - rho_BLR) * (i_lh - (i_ss + (1 - omega_lh) * tp_ss + spread_lh)) + eps_BLR;
@@ -3480,6 +3607,7 @@ steady_state_model;
 
     // User cost of capital: uc_k = wacc + delta_k at SS (real, %/q; pi_ib=piQ at SS)
     uc_k           = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;
+    cg_k           = 0;    // expected capital gains zero at SS (pi_ib = piQ_dom = pi_ss_au) (P6 2026-08-08)
     uc_k_gap       = 0;    // user-cost gap zero at SS
     dln_uc_k       = 0;
 
@@ -3561,6 +3689,8 @@ steady_state_model;
     // Sector financial accounts
     w_F            = w_F_ss;                       // firms at SS net asset ratio
     w_G            = w_G_ss;                       // government at SS debt ratio
+    w_G_res        = 0;                            // resource-driven w_G component zero at SS (P1 2026-08-08)
+    tau_G_res      = 0;                            // resource-driven tau_G component zero at SS (P1 2026-08-08)
     w_N            = w_N_ss;                       // NPISH at SS
     w_H            = -(w_F_ss + w_G_ss + w_N_ss); // households = residual (closed economy)
     i_F            = i_ss + tp_ss + i_F_prem;      // firms effective return at SS
@@ -3821,6 +3951,9 @@ steady_state_model;
     // Household wealth gap, zero at SS (pure-gap model)
     wealth_gap     = 0;
     s_H_gap        = 0;    // household saving gap zero at SS
+    yh_inc_agg     = 0;    // share-weighted income aggregate zero at SS (P1 2026-08-08)
+    tr_H_fisc      = 0;    // fiscal transfer component zero at SS (P2 2026-08-08)
+    yh_dis_rep     = 0;    // reporting-only disposable-income bridge zero at SS (P1 2026-08-08)
 
     // Auxiliary forecasters, zero at SS
     BLR_hat        = 0;
@@ -3903,19 +4036,82 @@ a_yh_y       =  0.12;
 a_yh_u       = -0.07;
 
 rho_c_aux    =  0.0;                                                                                // consumption auxiliary-equation AR(1)
-a_c_y        =  1.0;     // unit permanent-income elasticity (=1-rho_c_aux)
+// a_c_y: assigned below with the F3 recomposition-form block (P1 2026-08-08) — kept at 1.0, trend-absorption constraint.
 a_c_i        = -1.1455847255369929;    // SR real-rate anchor, DISPLAY SPACE (x100; /100 in equation); = -a_c_pi. (-0.48 x 2.3866, LR preserved)
 a_c_pi       =  1.1455847255369929;    // pair of a_c_i (user cost = real rate (i_gap-pi_au_gap)/100)
 a_c_u        =  0.0;
-a_c_yh       =  1.0;     // unit perm-income elasticity (=1-rho_c_aux) on the disposable-income leg yh_ratio_hat
+// a_c_yh: assigned below with a_c_y (F3 block, P1 2026-08-08) — kept at 1.0.
 
-// Wealth-anchored OCOR consumption-target legs: wealth anchor + small income legs (the relative labour-dominant
-// shape, but small absolute loadings — the large betas are reversion-infeasible, rebuilding the consumption->output
-// amplifier). Not promoted to belief states -> documented seam, no h_pac_c regen.
-a_c_w        =  0.11933174224343678;    // wealth anchor in the OCOR LEVEL target c_hat (housing-wealth MPC). (0.05 x 2.3866, A2 stage 2 — LR loading ~0.12 unchanged.) wealth_gap reverts -> reversion-safe.
-beta_cl      =  0.07159904534606205;    // labour permanent-income leg (beta_cl*wt_H_real_gap), additive; small (0.03 x 2.3866, A2 stage 2; large loadings sign-flip the monetary IRF)
-beta_ct      =  0.04773269689737471;    // transfer leg (beta_ct*tr_H_real_gap), additive; smaller (0.02 x 2.3866, A2 stage 2; countercyclical)
-beta_cp      =  0.0;     // property leg DROPPED (wrong-signed/insignificant on AU)
+// OCOR consumption-target propensities. XM-C4 (2026-08-09): the four now SUM TO ONE and carry the
+// family's own relative ordering, replacing the small stability-driven loadings of A2 stage 2.
+//
+// WHY THE OLD LOADINGS WERE SMALL, AND WHY THAT REASON IS GONE. Until P1 the three income legs were
+// ADDITIVE (beta_cj*x_j with nothing netted), so any income gap moved the target one-for-one on top of
+// the production base — the consumption->output amplifier the A2 note warned about, which is why they
+// were calibrated at 0.03/0.02/0.0 x 2.3866 = 0.0716/0.0477/0. P1 F3 rewrote them in RECOMPOSITION form
+// (x_j - yh_inc_agg) and XM-C1 brought wealth in, so a BALANCED income+wealth move now nets to zero and
+// only recompositions bite. Re-measured on that form, the fragility is gone: C21 at beta_cl = 0.80 —
+// the value the 2026-06-19 scoping rejected — returns hump +0.032% R0 / +0.038% R2 against the 0.25%
+// threshold and PASSES both regimes (research/fix_workflow_2026-07-23/C21_fragility_register_results.txt,
+// 2026-08-09 run). The constraint that set these values was an artefact of the additive form.
+//
+// THE VALUES. Relative ordering imposed from ECB-MC Table 1 DE (eta_L 0.537, eta_T 0.286, eta_P 0.098;
+// ECB-BASE Table D.1 agrees at 0.545/0.271/0.107, and the ECB-MC country spread is narrow), rescaled by
+// (1 - a_c_w)/(0.537+0.286+0.098) = 0.9562 so that eta_L + eta_T + eta_P + eta_D = 1 EXACTLY with
+// AUSPAC's OWN wealth MPC held fixed. That is the ECB-BASE/ECB-MC adding-up constraint (eq.5 / eq.6:
+// "by construction, eta_T + eta_P + eta_D + eta_L = 1") satisfied on Australian wealth evidence rather
+// than on Europe's. IMPOSED, not estimated, and deliberately so: FR-BDF wp736 p.54 fn.45 records that
+// estimating differentiated propensities freely produced "nonsensical estimates" and they reverted to a
+// single aggregate propensity; ECB-BASE's own eta_P (0.107, se 0.083) and eta_D (0.078, se 0.067) are
+// individually insignificant and are kept because adding-up requires them. Doctrine: impose theory
+// targets, estimate speeds, calibrate only where unidentified — and this is disclosed as imposed.
+// Ordering sanity: labour >> transfers > property > wealth, matching all of ECB-BASE, ECB-MC and the
+// old AUSPAC shape.
+// Not promoted to belief states -> documented seam, no h_pac_c regen.
+a_c_w        =  0.11933174224343678;    // wealth propensity eta_D in the OCOR LEVEL target c_hat (housing-wealth MPC, calibrated to the RBA estimate; 0.05 x 2.3866, A2 stage 2). The one leg kept on AU evidence — it is what the other three are rescaled around. Sits above ECB-BASE's 0.078 and inside the ECB-MC country spread (0.037-0.183), appropriate for an owner-occupier economy. wealth_gap reverts -> reversion-safe.
+beta_cl      =  0.5134840981707649;    // eta_L, labour permanent-income propensity — 0.537 x 0.9562. Was 0.0716 (A2 stage 2, additive form).
+beta_ct      =  0.2734757021915060;    // eta_T, transfer propensity — 0.286 x 0.9562. Was 0.0477. Higher than the labour propensity PER DOLLAR relative to income share (transfer recipients are liquidity-constrained) — the family's robust finding, now carried.
+beta_cp      =  0.0937084573942923;    // eta_P, property propensity — 0.098 x 0.9562. Was 0.0 ("wrong-signed/insignificant on AU"): an INSIGNIFICANT AU estimate, which doctrine permits overriding with an imposed theory target (unlike a significant one), and adding-up requires a value here. ECB-BASE's own eta_P is insignificant too and is kept for exactly this reason.
+
+// F3 adding-up (P1, 2026-08-08): income homogeneity is imposed in RECOMPOSITION FORM, not by cutting the
+// aggregate propensity. ⚠ a_c_y = 1 is LOAD-BEARING FOR TREND ABSORPTION and must stay 1: under a permanent
+// output shift the category gaps (wt_H/tr_H/prop_H, wealth_gap) all REVERT to zero — only the I(1)-capable
+// production base carries the permanent income level, so consumption tracks permanent income one-for-one
+// only at a_c_y=1. The residual-derivation variant a_c_y = 1-Σbeta-a_c_w = 0.7613 was implemented and
+// REJECTED by the gate: permanent demand shortfall 0.24·B, eps_wdr yhat_au end -0.014% non-reverting
+// (check_bk_var, 2026-08-08). Instead the tilts in c_hat read (x_j - yh_inc_agg) — netted against the
+// share-weighted income aggregate — so a balanced transient income rise adds ZERO tilt (Sum(eta)=1 on the
+// transient budget) while pure recompositions still tilt by relative propensity. [SUPERSEDED 2026-08-09,
+// XM-C1: wealth USED to sit outside the transient budget — a disclosed divergence — and now does not;
+// a_c_w multiplies (wealth_gap - yh_inc_agg) and the ECB-MC OCOR adding-up is complete. See the a_c_pv/a_c_w
+// block below.] Full post-mortem: research/cross_model_comparison_2026-08-08/phase0/adding_up_derivation.md
+// + P1_SPEC.md addendum.
+a_c_y        =  1.0;     // unit permanent-income elasticity — TREND-ABSORPTION constraint (see block comment above; do not residualise)
+a_c_yh       =  1.0;     // pair of a_c_y (base+ratio collapse to ln YH — one economic coefficient)
+
+// XM-C1 (2026-08-09): the "disclosed divergence" logged in the F3 block above is now CLOSED. a_c_w
+// multiplies (wealth_gap - yh_inc_agg), not wealth_gap, so the target is homogeneous of degree one in
+// (income, wealth) jointly — the ECB-MC OCOR identity, which anchors on TOTAL WEALTH and writes every
+// income leg as a tilt against it (eta_D = 1 - Sum_j beta_j by construction; ecb-mc.pdf p.70 code and
+// eq.6/Table 1, ECB-BASE eq.5 + Table D.1 where eta_T+eta_P+eta_D+eta_L = 1.001). AUSPAC anchors on
+// income instead because ITS wealth object is a stationary gap while ECB-MC's TWR is I(1) — the two
+// forms are the same equation rearranged, and the income anchor is what keeps a_c_y = 1 doing the
+// trend absorption the 0.7613 residualisation broke. eta_D LEVEL check: a_c_w = 0.1193 against the
+// family's eta_D = 0.078 (ECB-BASE), 0.080/0.037/0.183/0.081/0.081 (ECB-MC DE/FR/IT/ES/NL) — AUSPAC
+// sits above the euro-area centre and inside the country spread, appropriate for an owner-occupier
+// economy. NOT re-estimated here (weakly identified; calibrated to the RBA housing-wealth MPC).
+a_c_pv       =  1.0;     // XM-C3 (2026-08-09): weight on the EXPECTED-minus-CURRENT income tilt (pv_yh - yh_ratio_hat)
+// in c_hat. 1.0 = the household income-ratio layer of the target is PERMANENT income, exactly as in every
+// reference: FR-BDF wp736 eq.59 and update eq.33-34 (c* = alpha_0 + PV(y_H - ybar) + ybar + alpha_1*rate gap),
+// ECB-MC/ECB-BASE eq.6/5 (the target's income arguments are eyh^L/eyh^T/eyh^P, expected PERMANENT incomes,
+// operationally built as trend x exp(PV of the output gap + PV of the income-ratio gap + PV of the share gap),
+// ecb-mc.pdf p.70). AUSPAC built pv_yh with the full VAR/MCE machinery in both regimes but spent it only on the
+// reporting trend dln_c_star_bar — the live target read the REALIZED lagged ratio gap. IMPOSED at the theory
+// value 1.0 (coefficient policy: impose theory targets), disclosed. 0.0 restores the pre-2026-08-09 form; the
+// dial is exact because pv_yh = (1-beta_c)*yh_ratio_hat + beta_c*pv_yh(+1) is normalised to reproduce a
+// permanent yh_ratio_hat shift one-for-one, so LONG-RUN CONTENT IS UNCHANGED at any a_c_pv and only the
+// dynamics of anticipation move. Expected to DEEPEN the forward regimes — the register's "MCE now SHALLOWEST"
+// flag is precisely the absence of live PV terms in the largest demand block.
 
 // Business-investment PAC auxiliary
 rho_ib_aux   =  0.694;   // AR persistence of ib_hat target (used by live ib_hat eq + kappa_pac_ib formula)
@@ -3961,7 +4157,14 @@ xriotc            = 0.32;   // OTC / dwelling-investment ratio (ABS 5206 A230409
 rho_tau_stamp     = 0.95;   // stamp-duty rate-gap persistence (policy-durable; no automatic-stabiliser term)
 alpha_GST         = 0.05;
 alpha_PAYG        = 0.10;
-alpha_CIT         = 0.02;
+tau_CIT_ss        = 0.30;    // AU statutory company tax rate (large-company; SS anchor for the Jorgenson CIT wedge). P6 2026-08-08
+alpha_CIT         = uc_k_ss / (1 - tau_CIT_ss);   // P6 (2026-08-08, investment F1): STRUCTURAL Jorgenson comparative static
+                             // d(uc)/d(tau) = uc/(1-tau) => per-unit loading uc_k_ss/(1-tau_CIT_ss) = 3.53 on the
+                             // FRACTION-class tau_CIT_gap (unit class established: 0.01 = 1pp; a 1pp CIT rise lifts
+                             // the %/q user cost by 0.035). Replaces the free 0.02, which was ~180x below the
+                             // structural value (decorative). Simple-Jorgenson caveat: ignores depreciation-allowance
+                             // offsets z (full expensing would reverse the sign) — UPPER BOUND, disclosed. Derived
+                             // AFTER uc_k_ss (:1846) — assignment order matters.
 // Credit/DSR block (AU-estimated, endogenized).
 rho_DSR           = 0.2897;  // DSR-gap persistence given the rate regressor
 d2y_ss            = 5.9098;  // LR DSR slope on i_lh, pp per %/q (= 4x annual debt/income)
@@ -3982,6 +4185,7 @@ a_d2y_to          = 0.10;    // C2: leverage <- turnover (now the SOLE price->le
 dep2y_ss          = 3.1939;  // LR deposit-income slope on i_dep, pp per %/q (= 4x deposit/income)
 rho_dep_inc       = 0.2897;  // deposit-income gap persistence (= rho_DSR mirror)
 alpha_dep         = 0.05;    // Delta(dep_inc_gap)->dln_c, percent-on-pp (>0; savers' cash-flow MPC < borrowers'); /100 in dln_c_star_bar
+alpha_c_wb        = 0.18;    // P1 (2026-08-08): real wage-bill growth -> dln_c (FR-BDF-update WP1044: Dlog real (wages+transfers) replaced the output-gap RoT proxy). CALIBRATED-DISCLOSED, conservative: below b_HtM=0.32 because the level-gap HtM legs stay and overlap through yhat_au; the marginal content is the real-wage squeeze + employment composition (currently reaching consumption nowhere). ESTIMATED in the P5 pass and ADOPTED 2026-08-09: 0.1834 (t_NW=2.27), significant at 5% HAC in every predetermined window (0.145-0.188 over six), the imposed (pi_w-pi_c)+dln_n form passes its own test (t=0.17), and the regressor is 71% orthogonal to the rest of the equation -> doctrine says estimate, don't calibrate. Rounded to 0.18. Artefact: research/cross_model_comparison_2026-08-08/p5/households_f6/. Monetary-IRF sign guard re-run at adoption.
 rho_BLR           = 0.90;
 rho_MAPI          = 0.85;
 rho_MAPU          = 0.80;
@@ -4008,6 +4212,7 @@ kappa_debt        = 0.3;     // NET-EQUITY (#1): mortgage debt subtracted from g
 kappa_nfa         = 0.00;
 // financial-wealth gap process + its composite weight kappa_fw.
 rho_fw            = 0.802;   // financial-wealth gap persistence (high — equities/super sticky)
+omega_sav         = 0.10;    // SAVING-inflow weight into the fin-wealth stock fwstock_gap (small; revaluation is the cyclical driver)
 alpha_fw_y        = 0.10;    // procyclical (equities rise in booms)
 alpha_fw_i        = -0.675;  // financial wealth FALLS with rates (equity/bond valuations) -> the wealth channel of monetary policy
 kappa_fw          = 0.50;    // financial-wealth weight in the composite wealth_gap (calibrated conservative; reversion-safe)
@@ -4018,7 +4223,6 @@ w_sav_L           = 0.896;   // labour-income share of GDI (compensation + gross
 w_sav_T           = 0.154;   // transfer-income share of GDI (total secondary income receivable)  [SA re-pin 2026-07-10: was 0.152]
 w_sav_P           = 0.132;   // property-income share of GDI (dividends/rent/net interest received)  [SA re-pin 2026-07-10: was 0.129]
 c_share_sav       = 0.826;   // consumption share of gross disposable income
-omega_sav         = 0.10;    // SAVING-inflow weight into the fin-wealth stock fwstock_gap (small; revaluation is the cyclical driver)
 // alpha_c_w: a wealth effect is a LEVEL/stock effect (calibrated to the RBA housing-wealth MPC; weakly identified).
 alpha_c_w         = 0.0;    // RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w);
                             // keeping both would double-count. SR term kept in the equation but zeroed for traceability.
@@ -4063,7 +4267,13 @@ shocks;
     var eps_BBB;        stderr 0.1;
     var eps_lev;        stderr 1.403;     // NFC leverage-gap AR residual (pp; reporting satellite)
     var eps_s;          stderr 0.03;      // FX/RER shock: fraction class (s_gap); ~AUD-TWI std 3% (calibrated)
-    var eps_wdr;        stderr 0.005;     // world-demand trend innovation -> fraction
+    var eps_wdr;        stderr 0.0268;    // world-demand trend innovation (fraction). P3 (2026-08-08, trade F1):
+                                          // calibrated to the MEASURED std of demeaned dln partner-import demand
+                                          // ("demand addressed to Australia", data/wdr_observable_q.csv,
+                                          // 1994Q2-2026Q1: std 2.681%/q, AR(1)=0.280) — the old 0.005 guess
+                                          // under-scaled world-demand shocks 5x. Mean 1.251%/q vs g_world=g_y
+                                          // 0.75: the BGP tie STANDS; the observable maps to deviations
+                                          // (demeaned). AR(1) persistence is a P5 candidate (respecification).
     var eps_x;          stderr 0.01;      // export shock -> fraction
     var eps_m_ne;       stderr 0.01;      // non-energy import shock -> fraction
     var eps_m_e;        stderr 0.03;      // energy import shock (volatile) -> fraction

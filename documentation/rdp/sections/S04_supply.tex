@@ -61,6 +61,26 @@ They are not estimated and they are load-bearing: the disaggregation must
 re-aggregate to the single-sector potential, which it does only if the VA-weighted sum
 of the branch potentials reproduces the aggregate potential at every date.
 
+\paragraph{Forecast-horizon caveat: the shares are frozen.}
+The industry weights $w^{QN}_j$ and the corresponding employment shares are constants.
+Share drift is not modelled, and the only device in the model that lets a sector's
+relative size trend is the care-economy term in the non-market block.  This is a
+deliberate consequence of the exact-balanced-growth discipline documented below---the
+adding-up offset that holds aggregate potential growth identically at $g_y$ requires
+weights that do not move---and it is the right trade for impulse-response and
+conditional-scenario work, where the horizon is short relative to the pace of structural
+change.  It is not costless for long projections.  Over a ten-year forecast horizon a
+re-weighting of the scale Australia experienced across the mining boom would appear in
+AUSPAC as persistent sector-level residuals rather than as share drift, and any
+projection at that horizon inherits the shares of the end of the estimation sample.
+Users should read long-horizon industry detail accordingly.  Two reference models do
+allow the drift---PEER-B partial-adjusts its industry employment shares toward actuals each
+quarter, and FR-BDF carries a slowly-moving filtered market-employment share
+(\citealt{lemoine2019frbdf}, eq.~43)---and neither imposes the exact-$g_y$ aggregate
+restriction that AUSPAC enforces mechanically.  If share drift is ever wanted here, it
+belongs in the reporting-only division satellite and not in the $\Sigma = 1$ structural
+weights, on which the growth-neutrality gate depends.
+
 \paragraph{Aggregate potential growth.}
 
 Aggregate potential growth is the VA-weighted sum of the five branch potential growth
@@ -328,6 +348,21 @@ output gap and policy rate revert to zero---the signature of a supply shock that
 system absorbs without permanent nominal consequences
 (Figure~\ref{fig:irf_tfp}).
 
+The long-run productivity level in \eqref{eq:tfp} is driven by a second shock as well as
+its own: a global-productivity composite $\varepsilon^{gprod}$ that moves market-sector
+labour efficiency and world demand simultaneously, with the non-market sector riding its
+share (Appendix~\ref{app:equations}).  This shock is an AUSPAC innovation and is disclosed
+as one: it has no counterpart in the published shock menu of any of the four reference
+models---FR-BDF, ECB-BASE, ECB-MC, or PEER-B---each of which carries domestic technology and
+foreign demand as separate disturbances.  The composite exists because
+Australia is small and open: a productivity improvement in the world economy is not an
+Australian technology event and a world-demand event in sequence, but one event, and
+treating the two legs as independent understates the correlation that a
+commodity-exporting small open economy actually faces.  The construction is deliberately
+conservative---the shock is zero unless fired, so every other impulse response in this
+paper is bit-identical to what it would be without the leg---and its scale is a disclosed
+calibration rather than an estimate.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{irf_tfp}
@@ -399,7 +434,7 @@ Routing the trend through $s^{gap}$ produces an I(1) gap that causes moment
 blow-up, because an I(1) trend inside a stationary gap makes the gap I(1).
 The Dutch disease is therefore a permanent relative-price (trend-RER) phenomenon.
 In the production VAR a transitory 10 per cent commodity-price shock
-(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.193$
+(\texttt{eps\_pcom}) drives a large transitory appreciation ($s^{gap}$ at $-4.178$
 per cent at $Q13$) that reverts to $+0.000$ per cent by the long horizon,
 consistent with the Dutch disease living in the trend RER rather than
 permanently in the gap.\footnote{The transitory-commodity IRF numbers are from
@@ -650,7 +685,7 @@ removes the same government-funded production from private (consumption) income,
 demand loop closes balanced-budget.
 A tax-financed provision expansion is therefore supply-side, not a demand boom.
 In the production VAR a 1 percentage point government spending shock gives
-$\hat{y}^{au}$ $+0.416$ per cent at $Q4$.\footnote{From
+$\hat{y}^{au}$ $+0.423$ per cent at $Q4$.\footnote{From
 \texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}.  Corrected 2026-07-28 from a stale $+0.394$,
 which cited this same pin file while disagreeing with it; found by
 \texttt{dynare/aux/check\_paper\_pins.py}.  The smaller response relative to earlier
@@ -733,22 +768,22 @@ monetary and financial dynamics documented in Section~\ref{sec:properties}.
 
 The industry disaggregation also shapes the commodity IRF.
 In the production VAR a 10 per cent commodity boom produces a slow capacity-export
-cycle: the output gap's dominant feature is an early dip to $-0.507$ per cent at $Q17$
+cycle: the output gap's dominant feature is an early dip to $-0.439$ per cent at $Q17$
 (demand lags the slow supply ramp; since the 2026-08-08 theta-zero closure the doubled
 trend-RER response and the export-capacity absorber leave no later positive gap hump),
-with real GDP still climbing to $+0.930$ per cent at $Q50$.
-The boom is inflationary on impact ($\pi^{au}$ $+0.112$ percentage points per quarter
-at $Q1$, the mining VA deflator $\pi^Q$ $+1.409$ percentage points at $Q1$ through the
+with real GDP still climbing to $+0.723$ per cent at $Q48$.
+The boom is inflationary early ($\pi^{au}$ $+0.131$ percentage points per quarter
+at $Q2$, the mining VA deflator $\pi^Q$ $+1.398$ percentage points on impact at $Q1$ through the
 estimated bulk-EPI pass-through) with the AUD appreciating sharply ($s^{gap}$
-$-4.193$ per cent at $Q13$; a negative value indicates appreciation under the sign
+$-4.178$ per cent at $Q13$; a negative value indicates appreciation under the sign
 convention $s$ up equals depreciation --- the magnitude is a disclosed-open calibration,
 Section~\ref{sec:properties:peer}).
 Aggregate business investment jumps ($\Delta\ln i^B$ $+0.702$ at $Q2$).
-Housing now moves \emph{with} the boom ($ph^{gap}$ $+1.136$ per cent at $Q36$
+Housing now moves \emph{with} the boom ($ph^{gap}$ $+0.777$ per cent at $Q35$
 for the 10 per cent commodity impulse --- the sign flipped at the 2026-08-08 vintage as the
 income channel came to dominate the rate channel), reflecting the terms-of-trade income channel
-to household property income; the household property-income gap itself peaks at $+0.864$
-per cent at $Q46$ and the wealth gap at $+1.161$ per cent at $Q45$.\footnote{All IRF numbers from
+to household property income; the household property-income gap itself peaks at $+0.719$
+per cent at $Q50$ and the wealth gap at $+0.995$ per cent at $Q48$.\footnote{All IRF numbers from
 \texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}.}
 
 Three structural features deliver the honest---muted but correct-sign---result.

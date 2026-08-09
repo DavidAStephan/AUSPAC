@@ -34,7 +34,7 @@ feed each forward-looking behavioural equation.  Every behavioural coefficient t
 identify is estimated; theory targets are imposed where the data identify them; and a parameter
 is calibrated only where the available Australian sample --- up to 55 years for the price
 system, roughly 30 for the PAC behavioural blocks --- cannot separately identify it.  The resulting model is a fully gated, three-regime gap system whose default production
-build compiles to 423 endogenous variables, 93 exogenous shocks and 720 parameters, carrying
+build compiles to 433 endogenous variables, 93 exogenous shocks and 730 parameters, carrying
 no numerical steady-state solve
 and achieving static-residual precision of $4.4\times10^{-16}$.
 
@@ -80,6 +80,28 @@ channels, stamp duties, and an ownership-transfer-cost layer --- features that a
 important in Australia but absent from the French and euro area reference models.  Fourth, the
 Taylor rule responds to the unemployment gap rather than the output gap, following the RBA
 practice documented in \citet{cusbert2018martin} and \citet{mulqueeney2025transmission}.
+
+Not every departure is an adaptation to local structure; on a small number of margins the
+Australian model carries machinery its references do not.  A block-by-block comparison
+against FR-BDF, ECB-BASE/ECB-MC, peer AU models identifies six.  AUSPAC prices household
+debt service and deposit income as a netted borrower--saver cash-flow channel on an
+endogenous leverage stock, where no reference model carries a household debt-service
+channel at all (Section~\ref{sec:housing_credit}).  Its inflation anchor is
+semi-endogenous, de-anchoring with realised inflation rather than being fixed, a richer
+treatment than FR-BDF, peer AU models and comparable only to ECB-BASE's filtered attractor
+(Section~\ref{sec:prices}).  Its counter-cyclical long-rate premium is priced off the
+\emph{expected} labour-gap path rather than the realised gap, synthesising the ECB-BASE
+expected-gap term premium with PEER-B's realised-gap long-rate discount
+(Section~\ref{sec:properties}).  Public capital is productive, entering non-market
+potential directly, where ECB-BASE and FR-BDF route public capital through the aggregate
+stock at the common capital share and so have no distinct channel
+(Section~\ref{sec:fiscal}).  The non-market sector is demand-determined with an explicit
+care-economy trend, against FR-BDF's statistical trend and ECB-BASE's absence of any
+public/private split (Section~\ref{sec:supply_partition}).  And the balanced-growth and
+growth-neutrality restrictions are enforced mechanically by gates that fail the build,
+where the references state them as assumptions (Appendix~\ref{app:solution}).  These are
+reported as structural differences, not as evidence of superior fit; none of them has been
+validated against an Australian moment the references were also fitted to.
 
 \subsection{Relation to the Australian model literature}
 \label{sec:intro_comparators}
@@ -186,19 +208,20 @@ Blanchard--Kahn gate-passing on Dynare 7.0-arm64 / MATLAB R2026a; the view that 
 model-consistent expectations are intrinsically catastrophic in this class of model is not
 supported once the exchange-rate present value is normalised and the consumption block is
 correctly specified \citep{adjemian2024ecbrebase}.  Under the headline 100 basis-point monetary tightening the
-output gap troughs at $-0.369$ per cent under the VAR regime (Q8), $-0.415$ per cent under
-HYBRID (Q8), and $-0.410$ per cent under full-MCE (Q7) --- the forward regimes amplify
-transmission through the financial-market present values, not through the real-side present
-values.
+output gap troughs at $-0.493$ per cent under the VAR regime (Q9), $-0.448$ per cent under
+HYBRID (Q8), and $-0.376$ per cent under full-MCE (Q7) --- the forward regimes \emph{dampen}
+transmission, because the counter-cyclical term premium prices the expected labour-market gap
+into the market long rate, so under model-consistent expectations financial conditions ease
+ahead of the trough (Section~\ref{sec:properties}).
 
 \textbf{Fourth, a commodity trend/cycle decomposition.}  Beyond the stationary cyclical real
 exchange rate gap $s^{gap}$ (a modified uncovered interest parity process with a
 commodity-currency leg and a net-foreign-asset stabiliser), AUSPAC carries a permanent RER
 trend $\bar{s}$ that the $I(1)$ trade targets read.  A 10 per cent real commodity-price boom
-moves the output gap to $-0.507$ per cent at Q17 --- an early absorption dip; since the
+moves the output gap to $-0.439$ per cent at Q17 --- an early absorption dip; since the
 2026-08-08 theta-zero closure the boom accrues to capacity and the trend RER rather than
 to a lasting positive gap --- with the Australian dollar appreciating sharply.  The
-\emph{magnitude} of that medium-horizon appreciation ($s^{gap} = -4.193$ per cent at Q13 in
+\emph{magnitude} of that medium-horizon appreciation ($s^{gap} = -4.178$ per cent at Q13 in
 the production VAR) is not claimed as a ratified property: it is carried overwhelmingly by a
 net-foreign-asset competitiveness stabiliser whose two governing parameters have never been
 estimated or swept on Australian data, and it is reported as an open calibration question in
@@ -248,7 +271,7 @@ RBA-DSGE monetary responses.  Section~\ref{sec:conclusion} concludes.
 
 Appendices provide the complete PAC derivation and growth-neutrality proof (Appendix~A), the
 full equation listing grouped by block (Appendix~B, ECB-MC pattern adapted; the compiled
-model carries 375 authored equations), the variable glossary and units table (Appendix~C),
+model carries 381 authored equations), the variable glossary and units table (Appendix~C),
 parameter values with estimated/imposed/calibrated status where that status has been curated,
 which is 65 per cent of them (Appendix~D), the data catalogue with ABS and RBA
 catalogue numbers (Appendix~E), solution diagnostics including Blanchard--Kahn

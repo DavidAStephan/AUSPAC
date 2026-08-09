@@ -219,7 +219,6 @@ i_ss_us	Balanced-growth-path and trend parameters		US neutral policy rate (\%/qu
 kappa_buf	Production and supply		Beveridge buffer-stock vacancy-posting coefficient	Cal		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
 kappa_c_gn	Consumption PAC		Consumption growth-neutrality correction (re-spliced 2026-07-11 from regen\_kappa\_c\_gn at b0\_c=0.2006, rho\_c\_aux=0.581, b1\_c=0.01, beta\_pac=0.98)	Cmp		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 kappa_debt	Wealth and income		NET-EQUITY: mortgage debt subtracted from gross housing wealth (debt ≈30\% of housing value)	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
-kappa_debt_fiscal	Monetary and financial		Debt-stabilising transfer rule coefficient	Cal		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 kappa_dsr_d2y	Labour market		DSR response to leverage gap (≈ SS debt-service rate)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 kappa_fw	Wealth and income		Financial-wealth weight in composite wealth (conservative)	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
 kappa_ih_inc	Miscellaneous and I-O		Housing forward dwelling-stock anticipation: desired stock trends with population => dln\_I\_H ~ dln\_pop.			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -609,3 +608,13 @@ m_xoth	Miscellaneous and I-O		Market VA content of OTHER exports, i.e. total exp
 n_xoth	Miscellaneous and I-O		Non-market VA content of OTHER exports (the international-education leg), residual of the same export decomposition	Cmp		added 2026-08-06
 q_iad_xoth	Trade and external	$q^{iad}_{xoth}$	Derived three-way residual import-content intensity of non-resource, non-farm exports; blend form returns $q^{iad}_{xnr}$ exactly when the two-basis split is disabled, and preserves the unit class-weighted average intensity when live.	Cmp		
 q_iad_xag	Trade and external	$q^{iad}_{xag}$	Derived supply-basis relative import intensity of farm exports; divides the ruled I-O import content (0.1416 per dollar) by the compiled content per export dollar, so the farm leg charges exactly the ruled value when the two-basis split is live.	Cmp		
+alpha_c_wb	Consumption PAC		real wage-bill growth leg in SR consumption (FR-BDF-update pattern; P1 2026-08-08)	Cal		calibrated-disclosed 0.10, owed to P5 estimation pass
+alpha_tr_tauG	Fiscal		transfer-rule bite: unit log-income elasticity of tr\_H to the tau\_G instrument (resource-netted; P1 2026-08-08)	Imp		theory-imposed 1.0
+rho_stab_2	Fiscal		FR-BDF eq.125 flow-feedback speed in the tau\_G transfer rule (0.1 verbatim)	Cal		P2 2026-08-08
+kappa_wG_stab	Fiscal		target-form stock-stabilising leg in tau\_G (rho1*kappa = 0.025/q, matches the retired smoothing pull-back speed)	Cal		P2 2026-08-08
+w_bG_payg	Fiscal		PAYG revenue base share of GDP (~compensation share) in b\_G	Cal		P2 2026-08-08
+w_bG_cit	Fiscal		CIT revenue base share of GDP (~corporate GOS share) in b\_G	Cal		P2 2026-08-08
+tau_CIT_ss	Fiscal		AU statutory company tax rate — SS anchor for the Jorgenson CIT wedge in the user cost	Cal		P6 2026-08-08
+beta_pcmf_us	Trade and external		competitor-price drift loading on US trend inflation (theory-imposed unity)	Imp		P6 2026-08-08
+beta_pcmf_com	Trade and external		commodity share of the foreign competitor-price basket	Cal		P6 2026-08-08
+rho_cg	Capital and investment		expected-capital-gains smoother in the business user cost uc\_k	Cal		P6 2026-08-08

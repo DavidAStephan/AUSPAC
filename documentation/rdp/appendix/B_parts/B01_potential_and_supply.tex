@@ -327,7 +327,10 @@ intermediate-demand correction.}
   \label{eq:B:ln_QN_m_cyc}
 \end{equation}
 
-\textit{\texttt{dy\_bar\_gap}: Trend potential-output growth gap (random walk).}
+\textit{\texttt{dy\_bar\_gap}: Trend potential-output growth gap (random walk).
+  Estimation observable only: it appears in \texttt{varobs} with its own measurement
+  error and has no behavioural readers anywhere in the model, so it carries information
+  into estimation without carrying any into simulation.}
 \begin{equation}
   \hat{\bar{g}}_{y,t} = \hat{\bar{g}}_{y,t-1} + \varepsilon_{\bar{g},y}
   \label{eq:B:dy_bar_gap}

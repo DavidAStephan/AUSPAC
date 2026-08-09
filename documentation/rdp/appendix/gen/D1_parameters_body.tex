@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 8e5eca8ce1..., HEAD e675dac24e, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-08T12:06:26)
+% Source: dynare/aux/model_object.json (mod_sha1 47e786af9f..., HEAD 0ad4defa60, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T11:37:32)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -46,6 +46,7 @@
 \texttt{a\_pQ\_y} & Output gap loading & 0.043 & Est \\
 \texttt{a\_yh\_u} & Unemployment loading & -0.07 & Est \\
 \texttt{a\_yh\_y} & Output gap loading & 0.12 & Est \\
+\texttt{alpha\_c\_wb} & real wage-bill growth leg in SR consumption (FR-BDF-update pattern; P1 2026-08-08) & 0.18 & Cal \\
 \texttt{b0\_c} & ECM speed on c* $-$ c (re-transcribed 2026-07-03 current chain; was 0.1816 on retired vintage) & 0.2006 & Est \\
 \texttt{b0\_ib} & ECM speed for ib PAC (AU data structurally rejects strict +1 PV restriction; free PV(dq)~$-$5 not +1; R$^{2}$<0) & 0.096 & Est \\
 \texttt{b0\_ih} & ECM speed on I*\_H/I\_H (re-transcribed 2026-07-03; was 0.3165 pre-drift) & 0.5397 & Est \\
@@ -65,9 +66,9 @@
 \texttt{b5\_n} & Contemp $\Delta$$\hat{q}$ (insig; estimated on AGGREGATE; applied to yhat\_nm) & -0.0231 & Est \\
 \texttt{b\_HtM} & Rule-of-thumb (hand-to-mouth) share of consumption & 0.32 & Cal \\
 \texttt{b\_HtM\_pr} & Property-income MPC (small; direct channel weak) & 0.05 & Cal \\
-\texttt{beta\_cl} & Labour permanent-income leg MPC (additive) & 0.07159904534606205 & Cal \\
-\texttt{beta\_cp} & Property leg MPC (DROPPED: wrong-signed/insig AU) & 0.0 & Cal \\
-\texttt{beta\_ct} & Transfer leg MPC (additive; countercyclical) & 0.04773269689737471 & Cal \\
+\texttt{beta\_cl} & Labour permanent-income leg MPC (additive) & 0.5134840981707649 & Cal \\
+\texttt{beta\_cp} & Property leg MPC (DROPPED: wrong-signed/insig AU) & 0.0937084573942923 & Cal \\
+\texttt{beta\_ct} & Transfer leg MPC (additive; countercyclical) & 0.2734757021915060 & Cal \\
 \texttt{beta\_pac} & PAC discount factor (quarterly; $\approx$ annual 0.92) & 0.98 & Cal \\
 \texttt{kappa\_c\_gn} & Consumption growth-neutrality correction (re-spliced 2026-07-11 from regen\_kappa\_c\_gn at b0\_c=0.2006, rho\_c\_aux=0.581, b1\_c=0.01, beta\_pac=0.98) & 0.0718817812118743 & Cmp \\
 \texttt{kappa\_pac\_ib} & FR-BDF growth-neutral PAC gain: b0\_ib*(1-rho\_ib\_aux)/(1-(1-b0\_ib)*beta\_pac*rho\_ib\_aux) & 0.07627 & Cmp \\
@@ -88,7 +89,6 @@
 \texttt{i\_F\_prem} & Financial sector premium over 10Y (\%/quarter) & -0.0037 & Cal \\
 \texttt{i\_H\_prem} & Household premium over 10Y (\%/quarter) & -0.0007 & Cal \\
 \texttt{i\_N\_prem} & Non-financial sector premium over 10Y (\%/quarter) & -0.001 & Cal \\
-\texttt{kappa\_debt\_fiscal} & Debt-stabilising transfer rule coefficient & 0.05 & Cal \\
 \texttt{lambda\_i} & Taylor rule inertia (OLS on RBA cash rate vs unemployment gap) & 0.9576 & Est \\
 \texttt{omega\_dep} & Cash-rate share of deposit-rate anchor & 0.70 & Cal \\
 \texttt{omega\_lh} & Cash-rate share of mortgage anchor (AU variable-rate mortgages) & 0.8829 & Est \\
@@ -106,11 +106,11 @@
 \texttt{rho\_ustp} & US term-premium gap AR persistence & 0.90 & Cal \\
 \texttt{spread\_dep} & Mean deposit-rate margin below blended anchor (\%/quarter) & -0.15 & Cal \\
 \texttt{spread\_lh} & Mean mortgage-rate margin over blended anchor (\%/quarter) & 0.6851 & Est \\
-\texttt{w\_G\_ss} & Government net-worth ratio at steady state & -1.6 & Cal \\
+\texttt{w\_G\_ss} & Government net-worth ratio at steady state & -0.9 & Cal \\
 
 \multicolumn{4}{l}{\textit{Wages and prices}}\\[2pt]
 \texttt{a\_pQ\_w} & Wage $\rightarrow$ $\hat{\pi}$\_Q auxiliary & 0.4367 & Est \\
-\texttt{alpha\_CIT} & CIT passthrough & 0.02 & Cal \\
+\texttt{alpha\_CIT} & CIT passthrough & 3.534 & Cal \\
 \texttt{alpha\_GST} & GST passthrough into consumer deflator & 0.05 & Cal \\
 \texttt{alpha\_PAYG} & PAYG passthrough & 0.10 & Cal \\
 \texttt{alpha\_pg} & VA-price loading on government deflator & 0.54 & Est \\
@@ -158,6 +158,7 @@
 \multicolumn{4}{l}{\textit{Capital and investment}}\\[2pt]
 \texttt{delta\_k} & Capital depreciation rate (quarterly) & 0.0134 & Cal \\
 \texttt{lambda\_kacc} & Capital accelerator speed (7$\rightarrow$5yr convergence) & 0.05 & Cal \\
+\texttt{rho\_cg} & expected-capital-gains smoother in the business user cost uc\_k & 0.85 & Cal \\
 \texttt{xriotc} & OTC/dwelling-investment ratio (ABS 5206 A2304099V/A2304098T) & 0.32 & Cal \\
 
 \multicolumn{4}{l}{\textit{Labour market}}\\[2pt]
@@ -246,6 +247,8 @@
 \texttt{beta0\_pm\_e} & Energy import price constant & 0.80 & Est \\
 \texttt{beta\_m\_e} & Energy import equilibrium demand elasticity & 1.00 & Est \\
 \texttt{beta\_m\_ne} & Non-energy import equilibrium demand elasticity & 1.00 & Est \\
+\texttt{beta\_pcmf\_com} & commodity share of the foreign competitor-price basket & 0.10 & Cal \\
+\texttt{beta\_pcmf\_us} & competitor-price drift loading on US trend inflation (theory-imposed unity) & 1.0 & Imp \\
 \texttt{beta\_x} & Export demand elasticity wrt world demand & 1.0 & Est \\
 \texttt{eta\_xm} & Resource export elasticity wrt world demand & 1.0 & Est \\
 \texttt{gamma\_m\_e} & Energy import RER elasticity & -0.19 & Est \\
@@ -296,21 +299,27 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 
 \multicolumn{4}{l}{\textit{Fiscal}}\\[2pt]
 \texttt{alpha\_tau} & Revenue-side automatic stabiliser (tax-rate gaps load lagged yhat\_au) & 0.05 & Cal \\
+\texttt{alpha\_tr\_tauG} & transfer-rule bite: unit log-income elasticity of tr\_H to the tau\_G instrument (resource-netted; P1 2026-08-08) & 0.05 & Imp \\
 \texttt{b0\_g} & Automatic stabiliser loading & 0.05 & Est \\
 \texttt{b\_ig} & Automatic stabiliser loading (ib) & 0.05 & Est \\
+\texttt{kappa\_wG\_stab} & target-form stock-stabilising leg in tau\_G (rho1*kappa = 0.025/q, matches the retired smoothing pull-back speed) & 0.25 & Cal \\
 \texttt{phi\_g} & Level target loading (toward QN\_g\_target) & -0.1 & Est \\
 \texttt{rho\_g} & Government consumption growth AR & 0.85 & Est \\
 \texttt{rho\_ig} & Government investment growth AR & 0.85 & Est \\
+\texttt{rho\_stab\_2} & FR-BDF eq.125 flow-feedback speed in the tau\_G transfer rule (0.1 verbatim) & 0.1 & Cal \\
 \texttt{rho\_tau\_CIT} & CIT gap persistence & 0.94 & Cal \\
 \texttt{rho\_tau\_GST} & GST gap persistence & 0.90 & Cal \\
 \texttt{rho\_tau\_PAYG} & PAYG gap persistence & 0.92 & Cal \\
 \texttt{rho\_tau\_prop} & Property-tax gap persistence & 0.90 & Cal \\
 \texttt{rho\_tau\_stamp} & Stamp-duty gap persistence (no automatic stabiliser) & 0.95 & Cal \\
-\texttt{tau\_F\_ss} & Financial sector steady-state transfer & 0.026 & Cal \\
-\texttt{tau\_G\_ss} & Government steady-state transfer & 0.16 & Cal \\
-\texttt{tau\_N\_ss} & Non-financial sector steady-state transfer & 0.00026 & Cal \\
-\texttt{w\_F\_ss} & Financial sector steady-state wealth ratio & -2.8 & Cal \\
-\texttt{w\_N\_ss} & Non-financial sector steady-state wealth ratio & 0.08 & Cal \\
+\texttt{tau\_CIT\_ss} & AU statutory company tax rate --- SS anchor for the Jorgenson CIT wedge in the user cost & 0.30 & Cal \\
+\texttt{tau\_F\_ss} & Financial sector steady-state transfer & 0.020 & Cal \\
+\texttt{tau\_G\_ss} & Government steady-state transfer & 0.065 & Cal \\
+\texttt{tau\_N\_ss} & Non-financial sector steady-state transfer & 0 & Cal \\
+\texttt{w\_F\_ss} & Financial sector steady-state wealth ratio & -7.0 & Cal \\
+\texttt{w\_N\_ss} & Non-financial sector steady-state wealth ratio & 0 & Cal \\
+\texttt{w\_bG\_cit} & CIT revenue base share of GDP (~corporate GOS share) in b\_G & 0.20 & Cal \\
+\texttt{w\_bG\_payg} & PAYG revenue base share of GDP (~compensation share) in b\_G & 0.47 & Cal \\
 \texttt{w\_gc} & Government consumption share of GDP & 0.20 & Cal \\
 \texttt{w\_gi} & Government investment share of GDP & 0.04 & Cal \\
 
@@ -335,6 +344,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{a1\_i} & belief rate persistence (monotone AR(1)) & 0.85 & \textsc{[status?]} \\
 \texttt{a2\_i} & belief AR(2) second-lag OFF (b\_i\_gap\_lag inert; kept for optional re-activation) & 0.0 & \textsc{[status?]} \\
 \texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.23866348448687355 & Cal \\
+\texttt{a\_c\_pv} & XM-C3 (2026-08-09): weight on the EXPECTED-minus-CURRENT income tilt (pv\_yh - yh\_ratio\_hat)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{a\_ib\_CIT} & Set to -0.011 but referenced by no equation in au\_pac.mod or aux\_business\_inv\_nm.mod; Dynare lists it assigned-but-unused.\,\textsuperscript{\dag} & -0.011 & \textsc{[status?]} \\
 \texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & 0.0 & \textsc{[status?]} \\
 \texttt{a\_n\_pop} & Loads the population-growth deviation dln\_pop\_bar(-1) into the non-mining employment target n\_hat; LR effect is a\_n\_pop/(1-rho\_n\_aux).\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
@@ -400,7 +410,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{chi\_ivag} & Stage M switch: farm inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivm} & Stage O switch: mining inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivmcap} & Stage O-CAP switch (2026-08-07; ADOPTED same day, principal's ruling --- register \S{}1.-16): the mining\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_m\_cyc} & CANDIDATE 2026-08-08: 0.50 = EXACTLY PEER-B's supra-unitary import margin (1.5 SR vs 1.0 LR on\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
+\texttt{chi\_m\_cyc} & SR cyclical import leakage. PEER-B value, AU-CONFIRMED (P5, 2026-08-09 --- the owed \S{}1.-21 rider is DISCHARGED): free re-estimation on the model's own gap object gives chi\_hat=+0.513 (se 0.617), i.e. 0.50 sits AT the profile minimum (nested F=0.00) and is not rejected in any of six profiles (max F=2.36). No significant estimate exists to override the calibration. Data also gives an UPPER bound: chi>=2.0 rejected (chi>=1.5 pre-COVID) - do not raise. Artefact: research/cross\_model\_comparison\_2026-08-08/p5/chi\_m\_cyc/results\_chi\_m\_cyc.txt\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
 \texttt{chi\_mcapex} & 1 = mining capex routed as the average capital-goods bundle (both sides); 0 = C4, bit-identical.\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_wdrcap} & CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING switch: 0 = kappa\_xq reads ln\_wdr\_dd contemporaneously,\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_xag} & Stage I. DISABLE SWITCH: 0 zeroes the dln\_x push AND (with the derived\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
