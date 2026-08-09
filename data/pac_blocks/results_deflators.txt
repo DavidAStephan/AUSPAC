@@ -1,0 +1,40 @@
+=========== Demand-deflator short-run OLS (estimate_deflators.m) ===========
+Homogeneity-imposed gap form: every equation is estimated as
+  (pi_j - pibar) = rho_j*(pi_j(-1) - pibar) + alpha_j*(piQ - pibar) + ... ,
+so the anchor loading is the residual (1 - rho - alpha - ...) by construction.
+Committed .mod values are printed to 4 dp = the literal in au_pac.mod.
+TRANSCRIBED 2026-08-09 from the estimator output results_deflators.mat (gitignored,
+unchanged since the values were committed); estimate_deflators.m now writes this file
+directly, so the next run reproduces it.
+---------------------------------------------------------------------------
+
+[pi_x]  N=139  R2=0.8940
+  regressor              coef       s.e.          t
+  pi_x(-1) gap         0.0430     0.0306       1.40
+  piQ gap             -0.0333     0.1366      -0.24
+  s_gap               -0.2439     2.3201      -0.11
+  dln_pcom             0.5843     0.0193      30.34
+
+[pi_m]  N=139  R2=0.3429
+  regressor              coef       s.e.          t
+  pi_m(-1) gap         0.2230     0.0723       3.08
+  piQ gap              0.0568     0.2260       0.25
+  s_gap               -8.5918     3.9700      -2.16
+  dln_pcom             0.2207     0.0292       7.56
+
+[pi_ib]  N=139  R2=0.3897
+  regressor              coef       s.e.          t
+  pi_ib(-1) gap        0.4742     0.0644       7.37
+  piQ gap             -0.0861     0.0504      -1.71
+  pi_m gap             0.0971     0.0163       5.95
+
+[pi_ih]  N=139  R2=0.1050
+  regressor              coef       s.e.          t
+  pi_ih(-1) gap        0.3663     0.0815       4.49
+  piQ gap             -0.0554     0.0855      -0.65
+  pi_m gap            -0.0194     0.0274      -0.71
+
+[pi_g]  N=127  R2=0.2327
+  regressor              coef       s.e.          t
+  pi_g(-1) gap        -0.4702     0.0774      -6.08
+  ULC gap              0.0796     0.0679       1.17

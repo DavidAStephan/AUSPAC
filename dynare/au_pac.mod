@@ -1449,7 +1449,10 @@ w_c_nmk_core = 0.1516;  // core-consumption weight on non-market-PUBLIC price pi
 // value added at t=+125. It is now +0.740% at Q4, and the level converges rather than drifting (Q40
 // +0.0124% vs +0.0273%). Same evidence file as the alpha_pib note below.
 rho_pib   =  0.4742;   // BI deflator persistence (t=+7.37, significant — verbatim)
-alpha_pib =  0.0;      // XM-P1: was -0.0861 (t=-1.71, insig, WRONG-SIGNED). Zero is the FAMILY value, not a
+                       // @prov data/pac_blocks/results_deflators.txt 0.4742 | pi_ib block, pi_ib(-1) gap
+alpha_pib =  0.0;      // @prov-exempt IMPOSED at the family value, not estimated — the superseded estimate is
+                       // at data/pac_blocks/results_deflators.txt (pi_ib block, piQ gap: -0.0861, t=-1.71).
+                       // XM-P1: was -0.0861 (t=-1.71, insig, WRONG-SIGNED). Zero is the FAMILY value, not a
                        // compromise: FR-BDF eq.82 has no value-added-price term in the business-investment
                        // deflator at all. With it zeroed AUSPAC's four coefficients (own lag 0.474 / pi_Q 0 /
                        // import 0.097 / anchor 0.429) reproduce FR-BDF's Table 4.7.4 (0.42 / - / 0.11 / 0.47)
@@ -1470,9 +1473,11 @@ alpha_pib =  0.0;      // XM-P1: was -0.0861 (t=-1.71, insig, WRONG-SIGNED). Zer
                        // through cg_k. Recording it because the sign of a channel is not the sign of
                        // its general-equilibrium effect, and this pass initially assumed it was.
 beta_pib_m = 0.0971;   // BI deflator import-price loading (t=+5.95, significant — verbatim)
+                       // @prov data/pac_blocks/results_deflators.txt 0.0971 | pi_ib block, pi_m gap
 b_ECM_pib  = 0.07;     // BI deflator EC speed
 omega_pib  = 0.678;    // domestic-VA weight in the business-inv ECM target p_IB_star (= 1 - import content 0.322)
 rho_pih   =  0.3663;   // housing-inv deflator persistence (t=+4.49, significant — verbatim)
+                       // @prov data/pac_blocks/results_deflators.txt 0.3663 | pi_ih block, pi_ih(-1) gap
 // XM-P3: the dwelling-investment deflator's SHORT-RUN cost pass-through is imposed at its OWN estimated
 // LONG-RUN content. The two loadings replaced here were -0.0554 (t=-0.65) and -0.0194 (t=-0.71): between
 // them the equation put 63% of its weight on pibar_au and NEGATIVE weight on the cost of building. The
@@ -1485,7 +1490,9 @@ rho_pih   =  0.3663;   // housing-inv deflator persistence (t=+4.49, significant
 alpha_pih  = 0.6100;   // = (1-rho_pih)*omega_pih      = 0.6337*0.9626
 beta_pih_m = 0.0237;   // = (1-rho_pih)*(1-omega_pih)  = 0.6337*0.0374
 // housing-inv deflator ECM AU-estimated: dwelling deflator tracks the GDP deflator ~1:1 (domestically produced).
-b_ECM_pih  = 0.07;     // XM-P2: was 0.0080 (t=+1.38, insignificant) — a half-life of 86 QUARTERS, i.e. the
+b_ECM_pih  = 0.07;     // @prov-exempt CALIBRATED-DISCLOSED, not estimated — the superseded estimate is at
+                       // data/pac_blocks/results_houseinv_deflator_ecm.txt (b_ECM_pih=+0.0080, t=+1.38).
+                       // XM-P2: was 0.0080 (t=+1.38, insignificant) — a half-life of 86 QUARTERS, i.e. the
                        // dwelling-investment deflator error-corrected to its target on a 22-year clock and
                        // was a near-random-walk relative to it. That was tolerable while p_IH_level fed only
                        // reports, which is the reason the estimator's own verdict line gives for taking it
@@ -1493,6 +1500,7 @@ b_ECM_pih  = 0.07;     // XM-P2: was 0.0080 (t=+1.38, insignificant) — a half-
                        // own sibling b_ECM_pib (wp1044) and ~ FR-BDF's 0.09 (Table 4.7.6 beta_4).
 omega_pih  = 0.9626;   // VA-price share of p_IH_star target
 rho_px    =  0.0430;   // export deflator persistence (t=+1.40, insig — left verbatim; it is ~0 either way)
+                       // @prov data/pac_blocks/results_deflators.txt 0.0430 | pi_x block, pi_x(-1) gap
 alpha_px  =  0.3062;   // XM-P4: was -0.0333 (t=-0.24, insig, WRONG-SIGNED). Imposed at (1-rho_px)*w_px_va =
                        // 0.9570*0.32, i.e. the short-run domestic-cost pass-through equals the LR VA weight
                        // already imposed in p_X_star_level. AU is a commodity price-taker in ~2/3 of the

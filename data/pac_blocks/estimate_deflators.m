@@ -161,6 +161,39 @@ out.pi_g = struct('b',bg,'se',seg,'tstat',tg,'R2',R2g,'N',Ng);
 save(fullfile(projectdir, 'data', 'pac_blocks', 'results_deflators.mat'), '-struct', 'out');
 fprintf('\nWrote results_deflators.mat\n');
 
+% ---- TRACKED TEXT ARTEFACT (added 2026-08-09, XM-P) ----
+% The .mat is GITIGNORED, so until now this estimator was the only one in pac_blocks/ whose
+% coefficients had no checked-in artefact reproducing them -- every sibling writes a tracked
+% results_*.txt. That gap was invisible until XM-P quoted these t-statistics in au_pac.mod and
+% the Leg E provenance guard flagged six of them as untagged estimate claims. The .mod now
+% carries "// @prov data/pac_blocks/results_deflators.txt <value>" tags pointing HERE, so the
+% guard resolves them and a reader can check the t-stat behind any committed value.
+% Format is the guard's requirement, not decoration: the parameter's .mod RHS literal must
+% appear verbatim on its row.
+txtpath = fullfile(projectdir, 'data', 'pac_blocks', 'results_deflators.txt');
+ftxt = fopen(txtpath, 'w');
+fprintf(ftxt, '=========== Demand-deflator short-run OLS (estimate_deflators.m) ===========\n');
+fprintf(ftxt, 'Homogeneity-imposed gap form: every equation is estimated as\n');
+fprintf(ftxt, '  (pi_j - pibar) = rho_j*(pi_j(-1) - pibar) + alpha_j*(piQ - pibar) + ... ,\n');
+fprintf(ftxt, 'so the anchor loading is the residual (1 - rho - alpha - ...) by construction.\n');
+fprintf(ftxt, 'Committed .mod values are printed to 4 dp = the literal in au_pac.mod.\n');
+fprintf(ftxt, '---------------------------------------------------------------------------\n');
+blk = {'pi_x', bx, sex, tx, namesX, R2x, Nx; ...
+       'pi_m', bm, sem, tm, namesM, R2m, Nm; ...
+       'pi_ib', bib, seib, tib, namesIB, R2ib, Nib; ...
+       'pi_ih', bih, seih, tih, namesIH, R2ih, Nih; ...
+       'pi_g', bg, seg, tg, namesG, R2g, Ng};
+for ii = 1:size(blk,1)
+    fprintf(ftxt, '\n[%s]  N=%d  R2=%.4f\n', blk{ii,1}, blk{ii,7}, blk{ii,6});
+    fprintf(ftxt, '  %-16s %10s %10s %10s\n', 'regressor', 'coef', 's.e.', 't');
+    for jj = 1:numel(blk{ii,5})
+        fprintf(ftxt, '  %-16s %10.4f %10.4f %10.2f\n', ...
+            blk{ii,5}{jj}, blk{ii,2}(jj), blk{ii,3}(jj), blk{ii,4}(jj));
+    end
+end
+fclose(ftxt);
+fprintf('Wrote results_deflators.txt (tracked provenance artefact)\n');
+
 %% local helpers
 function [b,se,tstat,R2,N] = run_olseq_local(y, X)
     valid = ~any(isnan([X, y]),2);
