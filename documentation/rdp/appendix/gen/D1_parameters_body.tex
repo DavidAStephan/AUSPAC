@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 2585b417b9..., HEAD ae850cc182, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T19:38:41)
+% Source: dynare/aux/model_object.json (mod_sha1 4292b3860b..., HEAD f3190d8f96, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T20:03:58)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -116,13 +116,13 @@
 \texttt{alpha\_pg} & VA-price loading on government deflator & 0.54 & Est \\
 \texttt{alpha\_pib} & Import-price loading on ib deflator & 0.0 & Est \\
 \texttt{alpha\_pih} & Import-price loading on ih deflator & 0.6100 & Est \\
-\texttt{b\_ECM\_pc} & ECM speed CPI on import prices & 0.0888 & Est \\
+\texttt{b\_ECM\_en} & Energy-CPI level error-correction speed (ECB-MC eq.43). Estimated, t=+1.47 (insignificant, taken verbatim). & 0.0317 & Est \\
+\texttt{b\_ECM\_food} & Food-CPI level error-correction speed (ECB-MC eq.44). Estimated, t=+2.82. & 0.0695 & Est \\
+\texttt{b\_ECM\_pc} & ECM speed CPI on import prices XM-Q: calibrated-disclosed at 0.0300 after the joint re-estimation with rho\_pc sent the estimate to 0.0055 (t=0.84, unidentified). & 0.0300 & Cal-D \\
 \texttt{b\_ECM\_pib} & ECM speed ib deflator & 0.07 & Est \\
 \texttt{b\_ECM\_pih} & ECM speed ih deflator & 0.07 & Est \\
-\texttt{delta\_energy\_pcom} & Energy $\leftarrow$ commodity passthrough (t = 1.85) & 0.0989 & Est \\
-\texttt{delta\_energy\_pm} & Energy $\leftarrow$ imported fuel (t = 0.51 insig, right-signed) & 0.0660 & Est \\
-\texttt{delta\_food\_pcom} & Food $\leftarrow$ world-commodity passthrough (t = 2.51) & 0.0346 & Est \\
-\texttt{delta\_food\_piQ} & Food $\leftarrow$ domestic VA price (t = 3.25) & 0.2831 & Est \\
+\texttt{delta\_energy\_pcom} & Energy $\leftarrow$ commodity passthrough (t = 1.85) & 0.0 & Est \\
+\texttt{delta\_food\_pcom} & Food $\leftarrow$ world-commodity passthrough (t = 2.51) & 0.0 & Est \\
 \texttt{delta\_trad\_pcom} & Tradables $\leftarrow$ commodity passthrough & 0.15 & Cal \\
 \texttt{delta\_trad\_pm} & Tradables $\leftarrow$ imports (dominant) & 0.85 & Cal \\
 \texttt{delta\_trad\_s} & Tradables $\leftarrow$ RER depreciation (reporting-only) & 0.10 & Cal \\
@@ -131,8 +131,12 @@
 \texttt{lambda\_rw\_lvl} & Real-wage-level error-correction (EC) speed toward its trend/target level (NOT an AR persistence coefficient) & 0.055 & Cal \\
 \texttt{lambda\_w} & Wage inflation inertia (AENA per employee; switched from synthetic ULC 2026-05-17) & 0.4979 & Est \\
 \texttt{lambda\_yed} & Report-only GDP-deflator Phillips inertia & 0.50 & Cal \\
+\texttt{omega\_en} & Weight on the energy-import deflator in the energy-CPI level target (ECB-MC eq.40). Estimated, t=+15.95. & 0.3656 & Est \\
+\texttt{omega\_food} & Weight on the AUD commodity price in the food-CPI level target (ECB-MC eq.41). Estimated, t=+10.29. & 0.1171 & Est \\
 \texttt{omega\_pc} & Import-price weight in CPI deflator & 0.2162 & Est \\
-\texttt{rho\_food} & CPI food component AR persistence & 0.40 & Cal \\
+\texttt{rho\_en} & Energy-CPI inflation own-lag. Estimated, t=+3.43. & 0.1518 & Est \\
+\texttt{rho\_food} & CPI food component AR persistence & 0.3667 & Cal \\
+\texttt{rho\_pc} & Consumer-price inflation own-lag. Estimated, t=+17.02; register 4.8's recommended next step. & 0.6609 & Est \\
 \texttt{rho\_pg} & Government deflator AR persistence & 0.0 & Est \\
 \texttt{rho\_pib} & Business investment deflator AR persistence & 0.4742 & Est \\
 \texttt{rho\_pih} & Housing investment deflator AR persistence & 0.3663 & Est \\

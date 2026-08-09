@@ -115,7 +115,7 @@ b3_n	Miscellaneous and I-O		Δn lag 3			seeded from au_pac.mod assignment-line c
 b3_x	Trade and external		Commodity-price loading (risk-premium fix 31fa92b)	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 b4_n	Miscellaneous and I-O		depth-3 PAC; b4 stays zero			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 b5_n	Consumption PAC		Contemp Δq̂ (insig; estimated on AGGREGATE; applied to yhat\_nm)	Est		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
-b_ECM_pc	Wages and prices		ECM speed CPI on import prices	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
+b_ECM_pc	Wages and prices		ECM speed CPI on import prices XM-Q: calibrated-disclosed at 0.0300 after the joint re-estimation with rho\_pc sent the estimate to 0.0055 (t=0.84, unidentified).	Cal-D		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 b_ECM_pib	Wages and prices		ECM speed ib deflator	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 b_ECM_pih	Wages and prices		ECM speed ih deflator	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 b_ECM_pm_e	Trade and external		ECM speed energy import price	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
@@ -173,9 +173,7 @@ chi_roy_gdp	FX and commodity		Royalty windfall ← commodity price gap coefficie
 d2y_ss	Labour market		LR DSR slope on i\_lh (pp per \%/q = 4× annual debt/income)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
 delta	Miscellaneous and I-O		belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 delta_energy_pcom	Wages and prices		Energy ← commodity passthrough (t = 1.85)	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
-delta_energy_pm	Wages and prices		Energy ← imported fuel (t = 0.51 insig, right-signed)	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 delta_food_pcom	Wages and prices		Food ← world-commodity passthrough (t = 2.51)	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
-delta_food_piQ	Wages and prices		Food ← domestic VA price (t = 3.25)	Est		seeded from parameters_db.md [WAGES AND PRICES PARAMETERS]
 delta_h	Miscellaneous and I-O		dwelling depreciation (quarterly)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 delta_k	Capital and investment		Capital depreciation rate (quarterly)	Cal		seeded from parameters_db.md [CAPITAL AND INVESTMENT PARAMETERS]
 delta_k_g	Miscellaneous and I-O		public-services capital depreciation = CFC/K			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -617,3 +615,9 @@ tau_CIT_ss	Fiscal		AU statutory company tax rate — SS anchor for the Jorgenson
 beta_pcmf_us	Trade and external		competitor-price drift loading on US trend inflation (theory-imposed unity)	Imp		P6 2026-08-08
 beta_pcmf_com	Trade and external		commodity share of the foreign competitor-price basket	Cal		P6 2026-08-08
 rho_cg	Capital and investment		expected-capital-gains smoother in the business user cost uc\_k	Cal		P6 2026-08-08
+omega_food	Wages and prices		Weight on the AUD commodity price in the food-CPI level target (ECB-MC eq.41). Estimated, t=+10.29.	Est		
+b_ECM_food	Wages and prices		Food-CPI level error-correction speed (ECB-MC eq.44). Estimated, t=+2.82.	Est		
+omega_en	Wages and prices		Weight on the energy-import deflator in the energy-CPI level target (ECB-MC eq.40). Estimated, t=+15.95.	Est		
+rho_en	Wages and prices		Energy-CPI inflation own-lag. Estimated, t=+3.43.	Est		
+b_ECM_en	Wages and prices		Energy-CPI level error-correction speed (ECB-MC eq.43). Estimated, t=+1.47 (insignificant, taken verbatim).	Est		
+rho_pc	Wages and prices		Consumer-price inflation own-lag. Estimated, t=+17.02; register 4.8's recommended next step.	Est		

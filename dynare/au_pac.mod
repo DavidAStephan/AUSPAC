@@ -918,10 +918,14 @@ parameters
 	w_cpi_food
 	w_cpi_energy
 	w_cpi_trad
-	delta_food_piQ
 	delta_food_pcom
-	delta_energy_pm
 	delta_energy_pcom
+	omega_en
+	rho_en
+	b_ECM_en
+	omega_food
+	b_ECM_food
+	rho_pc
 	delta_trad_pm
 	delta_trad_pcom
 	delta_trad_s
@@ -1264,7 +1268,6 @@ lambda_rw_lvl = 0.055;                                                          
 // gate G3 PASS: dlnN on lshare(-1) = -0.062 (t=-3.03); in the AR-target-law convention the LR dent is
 // a_n_rw/(1-rho_n_aux), so a_n_rw = (1-rho_n_aux)*(-0.062) = -0.0159 (LR dent -0.062; ~ECB's static -0.015).
 a_n_rw = -0.0159;   // Real-wage-level loading in the non-mining employment target n_hat; /100 bridges percent-class ln_rw_level to fraction; LR dent -0.062.
-rho_food  = 0.40;     // food CPI own-lag (inertia)
 prod_pub  = 0.0;      // public-sector productivity growth ~ 0 (Baumol) in the govt deflator
 alpha_tau = 0.05;     // revenue-side automatic stabiliser: tax-rate gaps load lagged yhat_au
 beta_pcmf_us  = 1.0;  // P6: competitor-price drift carries US trend inflation 1:1 (theory-imposed; /100 bridge in eq)
@@ -2193,7 +2196,12 @@ var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oi
 // (LT_P). Bit-identical: +pi_ss_au offset on each accumulator, self-EC/momentum routed through the de-drifted
 // companions, and piQ/piQ_dom subtract the constant trend -- all cancel in the detrended dynamics.
 log_trend_var(log_growth_factor = pi_ss_au) LT_P;
-var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level p_M_e_level p_X_level p_Qg_level pQ_level_nm pQ_level p_C_star_level p_IB_star_level p_IH_star_level p_M_ne_star_level p_M_e_star_level p_X_star_level;
+// XM-Q (2026-08-09): + the four ENERGY/FOOD CPI level objects. Until now the two live CPI
+// sub-components had no LEVEL anywhere in the model, which is the whole defect ECB-MC eq.40/41
+// and eq.43/44 exist to prevent: a price with no level cannot error-correct, so a PERMANENT
+// world energy price shift reached the AU energy CPI only as a decaying blip. They join this
+// group because they trend at pi_ss_au exactly like every other deflator level here.
+var(log_deflator = LT_P) p_C_level p_M_level p_IB_level p_IH_level p_M_ne_level p_M_e_level p_X_level p_Qg_level pQ_level_nm pQ_level p_C_star_level p_IB_star_level p_IH_star_level p_M_ne_star_level p_M_e_star_level p_X_star_level p_energy_level p_energy_star_level p_food_level p_food_star_level;
 // expenditure quantity levels -> trending I(1) (bit-identical via +g_* offset on each _star accumulator).
 // C trends at g_c=g_y (LT_Y); business inv at g_ib (LT_IB); housing inv at g_ih (LT_IH).
 log_trend_var(log_growth_factor = g_ib) LT_IB;
@@ -3272,7 +3280,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au;   // +pi_ss_au trending offset
 
 	[blockname='',name='pi_c']
-	pi_c =  (1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g) + omega_pc * pi_m_ne + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + alpha_GST * tau_GST_gap + eps_pc; // consumer price inflation (%/q): domestic VA prices, imports, and the CPI-level EC
+	pi_c =  rho_pc * pi_c(-1) + (1 - rho_pc) * ((1 - omega_pc) * (w_c_nm_core * (pQ_level_nm - pQ_level_nm(-1)) + w_c_nmk_core * pi_g) + omega_pc * pi_m_ne) + b_ECM_pc * (p_C_star_level(-1) - p_C_level(-1)) + alpha_GST * tau_GST_gap + eps_pc; // consumer price inflation (%/q): domestic VA prices, imports, and the CPI-level EC
+	// XM-Q (2026-08-09, principal-authorised §1.-28 deferral 2): + the OWN LAG rho_pc. This is
+	// register §4.8's OWN closing recommendation, taken up after its import-side Koyck remedy was
+	// ruled DO-NOT-LAND: "settle 'import pipeline or pi_c persistence?' FIRST -- a pi_c own-lag
+	// would at least be identified, off the domestic leg where the data are strong". It is:
+	// rho_pc = 0.6609 at t = +17.02 (0.6866, t = +17.06 post-1993), the largest t-statistic in
+	// the price block. §5.34(b) is why it matters -- "phi_pc is not separately identified from
+	// consumer-inflation persistence, AND THE MODEL HAS NEITHER". The model now has the one of
+	// the two that the data can actually identify.
+	// ⚠ SCOPE: omega_pc, b_sr_pm and the import leg are UNTOUCHED. §4.8 rules all three out of
+	// bounds ("do not edit au_pac.mod's pi_c equation to explore this" applies to the IMPORT-side
+	// remedy it was closing; "do not fix ERPT by touching b_sr_pm"), and this pass complies:
+	// nothing here changes the LONG-RUN import content, only the speed at which the whole
+	// composite reaches consumer prices. Homogeneity is exact (rho + (1-rho) = 1).
 
 	[blockname='',name='pi_ib']
 	// BI deflator with ECM toward LR target p*_IB
@@ -3556,12 +3577,54 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// live members sit under the same banner as the three dead ones.
 	// Commodity legs are USD: converted to AUD with FX change (dln_pcom + Δe_level); SS unchanged.
 
+	// ===== XM-Q (2026-08-09, principal-authorised §1.-28 deferral 1): the two LIVE CPI
+	// sub-components get the LEVEL ERROR-CORRECTION that ECB-MC gives every HICP component.
+	// The old pair were contemporaneous inflation-rate reduced forms with no level anywhere, so
+	// nothing in them could respond to a PERMANENT price-level shift: a permanent world energy
+	// price move re-levelled the AU energy CPI by delta_energy_pm = 0.066 of the move, on an
+	// insignificant coefficient (t = 0.51, R2 = 0.048), against automotive fuel alone being ~48%
+	// of that basket. The seasonal-dummy re-estimation had already ruled out the data treatment
+	// as the explanation (results_cpi_components_seasonal.txt: it moves the coefficient by
+	// -0.0006), which left the SPECIFICATION, which is what this replaces.
+	// FORM = ECB-MC wp3119 eq.40/41 (target) and eq.43/44 (short run), with the short-run cost
+	// composite written as Delta(target). That is not a shortcut: it makes dynamic homogeneity
+	// EXACT BY CONSTRUCTION and forces the short-run pass-through to equal the long-run weight,
+	// so the component can never overshoot its own target. A first draft put the whole
+	// non-inertia weight on the external leg and did overshoot.
+	// ESTIMATED, two-step Engle-Granger, house convention:
+	// data/pac_blocks/estimate_cpi_ecm_and_pic_lag.m -> results_cpi_ecm_and_pic_lag.txt.
+	[blockname='',name='p_food_star_level']
+	// FOOD target = domestic VA price + omega_food x the A$ commodity price RELATIVE to it. The
+	// commodity level is driftless (SS=0), so it must enter as a deviation from pQ_level_nm_cyc
+	// for the target to trend at pi_ss_au and the EC gap to be stationary -- the p_X_star_level
+	// idiom, not the convex form used for energy below. omega_food = 0.1171 (t=+10.29).
+	p_food_star_level = pQ_level_nm + omega_food * (p_oil_aud_level - pQ_level_nm_cyc);
+
+	[blockname='',name='p_food_level']
+	p_food_level = p_food_level(-1) + (pi_au_food - pibar_au) + pi_ss_au;   // +pi_ss_au trending offset
+
 	[blockname='',name='pi_au_food']
-	// Domestic-VA leg reads piQ_dom (ex-mining); world-commodity leg via delta_food_pcom.
-	pi_au_food = rho_food * pi_au_food(-1) + (1 - rho_food) * (delta_food_piQ * piQ_dom + (1 - delta_food_piQ) * pibar_au + delta_food_pcom * (dln_pcom + e_level - e_level(-1)));   // own-lag inertia (rho_food); SS-invariant
+	pi_au_food = pibar_au + rho_food * (pi_au_food(-1) - pibar_au)
+	           + (1 - rho_food) * ((p_food_star_level - p_food_star_level(-1)) - pibar_au)
+	           + b_ECM_food * (p_food_star_level(-1) - p_food_level(-1))
+	           + delta_food_pcom * (dln_pcom + e_level - e_level(-1));   // delta_food_pcom SHIPS 0: see the parameter block
+
+	[blockname='',name='p_energy_star_level']
+	// ENERGY target = ECB-MC eq.40 exactly: (1-omega)*yed + omega*(energy import price). Both
+	// legs trend at pi_ss_au, so the convex combination does too and no de-drifting is needed.
+	// p_M_e_level is the model's energy-import deflator and the data analogue estimated on is
+	// ABS 6457 MPI fuels (SITC-3, series 6013004) -- the same object. omega_en = 0.3656 (t=+15.95),
+	// i.e. the AU retail energy basket carries 5.5x the imported-fuel weight the old leg implied.
+	p_energy_star_level = (1 - omega_en) * pQ_level_nm + omega_en * p_M_e_level;
+
+	[blockname='',name='p_energy_level']
+	p_energy_level = p_energy_level(-1) + (pi_au_energy - pibar_au) + pi_ss_au;   // +pi_ss_au trending offset
 
 	[blockname='',name='pi_au_energy']
-	pi_au_energy = delta_energy_pm * pi_m + (1 - delta_energy_pm) * pibar_au + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));
+	pi_au_energy = pibar_au + rho_en * (pi_au_energy(-1) - pibar_au)
+	             + (1 - rho_en) * ((p_energy_star_level - p_energy_star_level(-1)) - pibar_au)
+	             + b_ECM_en * (p_energy_star_level(-1) - p_energy_level(-1))
+	             + delta_energy_pcom * (dln_pcom + e_level - e_level(-1));   // delta_energy_pcom SHIPS 0: see the parameter block
 
 	[blockname='',name='pi_au_core']
 	// Structural: consumption deflator pi_c plus CPI-specific residual eps_pi.
@@ -4084,6 +4147,12 @@ steady_state_model;
     // HICP reporting block — all components at SS = pi_ss_au (identity-preserving)
     pi_au_food     = pi_ss_au;
     pi_au_energy   = pi_ss_au;
+    // XM-Q: the four new CPI-component level objects. De-trended SS = 0 like every other
+    // *_level here, which is also what makes both EC gaps exactly zero at the steady state.
+    p_food_level        = 0;
+    p_food_star_level   = 0;
+    p_energy_level      = 0;
+    p_energy_star_level = 0;
     pi_au_core     = pi_ss_au;
     pi_au_trad     = pi_ss_au;
     pi_au_nontrad  = pi_ss_au;
@@ -4216,7 +4285,37 @@ b5_n        = -0.0231;  // contemp Δq̂ (insig). Estimated on the AGGREGATE gap
 a_pQ_w       =  0.4367;  // wage->piQ_hat aux
 alpha_pc_lag =  0;       // dropped (collinear with import-price inflation)
 beta_pc_m    = -0.0042;  // import->CPI passthrough
-b_ECM_pc     =  0.0888;  // ECM speed
+rho_pc       =  0.6609;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.6609 | pi_c OWN LAG, full sample
+                         // XM-Q: consumer-price inflation PERSISTENCE, t=+17.02 full / +17.06 post-1993
+                         // (0.6866) -- the largest t-statistic in the price block, and the model had no
+                         // persistence at all. Register §4.8's own recommended next step.
+b_ECM_pc     =  0.0300;  // CALIBRATED-DISCLOSED. Was 0.0888 [superseded]. THIS IS THE ONE NUMBER IN
+                         // XM-Q THAT IS NOT AN ESTIMATE, and the reasoning is on the record because the
+                         // alternative readings are all defensible:
+                         //  - 0.0888 (t=+9.55) came from a specification that OMITTED rho_pc, a
+                         //    regressor with t=+17.02. It is an omitted-variable-biased estimate, not a
+                         //    robust one, and re-running the SAME estimator with rho_pc present sends it
+                         //    to +0.0055 (t=+0.84).
+                         //  - 0.0055 is the correctly-specified point estimate but it is UNIDENTIFIED
+                         //    (§5.34(b)'s finding that persistence and pipeline cannot be told apart
+                         //    applies here too) and it implies a 126-QUARTER half-life. That is a worse
+                         //    non-anchor than the 86-quarter b_ECM_pih this repo fixed hours earlier for
+                         //    exactly that reason, and p_C_level is now LIVE in the dwelling-investment
+                         //    target via a_ih_pnew, so a level that never returns is not acceptable.
+                         //  - 0.0300 gives a 23-quarter half-life, the same order as every other EC
+                         //    speed in this block (pib/pih 0.07, px 0.0347, pm_ne 0.0255), and is
+                         //    bracketed by the two estimates. FR-BDF eq.80's beta_3 = 0.05 is the family
+                         //    comparator.
+                         // ⚠⚠ WHAT THIS VALUE DOES NOT DO, stated plainly because the sweep makes it
+                         // look otherwise: it does NOT cure the late FX-driven reflation hump. That hump
+                         // is present at EVERY setting from 0.0055 to 0.0888 and is a genuine, newly
+                         // VISIBLE property of the model -- with realistic CPI persistence the fast
+                         // early disinflation no longer dominates the s_gap overshoot-reversal around
+                         // Q15-Q19. Above ~0.035 the hump merely becomes larger in absolute value than
+                         // the Q5 disinflation trough, which flips the reported peak's SIGN. Choosing a
+                         // value on the safe side of that crossover would be gaming a max|.| statistic
+                         // if it were the reason for the choice; it is not, and the hump is carried to
+                         // the register as an OPEN finding with its own measurement.
 gamma_oil    = 0.0;      // ZEROED (AU OLS insig + wrong-signed); belief aux keeps 0.03
 
 // VA-price PAC auxiliary
@@ -4400,11 +4499,53 @@ a_ih_u       =  0.0;
 w_cpi_food        = 0.17;    // Food + non-alc bev
 w_cpi_energy      = 0.07;    // Auto fuel + electricity + gas
 w_cpi_trad        = 0.35;    // tradeables share
-// Component legs estimated on ABS 6401 components (food leg on piQ_dom):
-delta_food_piQ    = 0.2831;  // Food ← domestic VA price piQ_dom (t=3.25 sig)
-delta_food_pcom   = 0.0346;  // Food ← world-commodity passthrough (t=2.51)
-delta_energy_pm   = 0.0660;  // Energy ← imported fuel (t=0.51 insig, right-signed)
-delta_energy_pcom = 0.0989;  // Energy ← commodity passthrough (t=1.85)
+// ===== XM-Q (2026-08-09): the ECB-MC level-ECM parameters for the two LIVE CPI sub-components.
+// Estimated on AU data, two-step Engle-Granger, homogeneity imposed:
+//   data/pac_blocks/estimate_cpi_ecm_and_pic_lag.m -> results_cpi_ecm_and_pic_lag.txt
+// SUPERSEDED AND DELETED HERE: delta_food_piQ = 0.2831 and delta_energy_pm = 0.0660 [superseded].
+// Both were contemporaneous inflation-rate loadings in equations that had no price level at all;
+// they are not re-tuned, they are structurally replaced by omega_food / omega_en, which are the
+// same channel expressed as a LONG-RUN weight in a target the component error-corrects onto.
+omega_food  = 0.1171;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.1171 | FOOD Step1b convex weight
+                       // A$ commodity weight in the food-CPI level target (t=+10.29). Step-1a free
+                       // levels regression: a_dom +1.0099 (t=+35.60), a_com +0.0628 (t=+4.07);
+                       // EG-ADF -3.085 on the residual, the strongest cointegration evidence in the
+                       // deflator block (cf. -1.542 consumption, -1.841 exports, both of which the
+                       // repo proceeded on).
+rho_food    = 0.3667;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.3667 | FOOD Step2 full
+                       // was a CALIBRATED 0.40 [superseded]; now estimated at t=+5.75 and, pleasingly,
+                       // almost exactly where the calibration guessed.
+b_ECM_food  = 0.0695;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.0695 | FOOD Step2 full
+                       // food-CPI level EC speed, t=+2.82 (0.0846, t=+2.92 post-1993). SIGNIFICANT.
+omega_en    = 0.3656;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.3656 | ENERGY Step1b convex weight
+                       // imported-fuel weight in the energy-CPI level target, t=+15.95. The single
+                       // most consequential number in this pass: the old specification implied a
+                       // long-run level response of 0.066 to a permanent fuel-price shift, this is
+                       // 5.5x larger and 31x better determined. EG-ADF -1.641 (not formally
+                       // cointegrated -- disclosed, same posture as consumption and exports).
+rho_en      = 0.1518;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.1518 | ENERGY Step2 full
+                       // t=+3.43. Low, and it should be: retail fuel repricing is fast.
+b_ECM_en    = 0.0317;  // @prov data/pac_blocks/results_cpi_ecm_and_pic_lag.txt 0.0317 | ENERGY Step2 full
+                       // ⚠ t=+1.47, INSIGNIFICANT -- taken VERBATIM anyway, not calibrated up. It is
+                       // right-signed, and the doctrine is estimate speeds / impose targets: the
+                       // TARGET (omega_en) is what carries the economics here and it is overwhelming.
+                       // Calibrating the speed up would have flattered the change.
+// ⚠⚠ THE TWO DIRECT COMMODITY LEGS NOW SHIP AT ZERO, and this is a substantive ruling, not tidying.
+// They were 0.0346 (food, t=2.51) and 0.0989 (energy, t=1.85) [superseded]. Re-estimated INSIDE the
+// new specification -- i.e. asking what the broad commodity index adds once the actual fuel-import
+// price and the domestic VA price are both in the equation -- they come back NEGATIVE:
+// food -0.0251 (t=-1.88, insignificant), energy -0.0979 (t=-2.89, SIGNIFICANT). The reading is that
+// the old legs were PROXIES for the missing fuel channel, which now exists explicitly and
+// structurally (dln_pcom -> p_oil_usd -> beta_fp -> p_fuel_usd -> p_M_e -> the energy target), so a
+// surviving direct leg double-counts. Zero rather than the negative point estimate because §5.31
+// finding 3 established by local projection that a NEGATIVE commodity->CPI response is REJECTED by
+// AU data (+0.0290 %/q per pp, t=+3.70), and adopting -0.0979 would push the total toward the
+// rejected sign. The parameters are KEPT IN THE EQUATIONS at zero so the direct leg stays
+// measurable -- ⚠ §5.31 finding 5(i) records that the committed eps_pcom -> pi_au pin was ~100%
+// these two legs, so that pin MUST be re-measured against the §5.31 local-projection benchmark
+// rather than assumed. See the register entry for the measured outcome.
+delta_food_pcom   = 0.0;
+delta_energy_pcom = 0.0;
 delta_trad_pm     = 0.85;    // Tradeables ← imports (dominant)
 delta_trad_pcom   = 0.15;    // Tradeables ← commodity passthrough
 delta_trad_s      = +0.10;   // depreciation RAISES tradables prices (s-up=depreciation). Reporting-only.

@@ -113,9 +113,30 @@ if NONMON
     %             a permanent ToT shock a permanent hold on the capital stock, hence on potential,
     %             which demand-side GDP does not fully follow (imported machines raise capacity
     %             without raising GDP). Principal's ruling, business-investment family re-read.
+    %   0.1656 -- 2026-08-09, XM-Q ADOPTED (energy/food CPI level ECMs + pi_c own lag).
+    %             ⚠⚠ THE RATIO FIRED ON AN IMPROVEMENT, AND THAT IS A FLAW IN THE METRIC, NOT IN
+    %             THE MODEL. The NUMERATOR -- the permanent hold on output, which is the thing this
+    %             ratchet exists to watch -- IS UNCHANGED at end = -0.029%. What moved is the
+    %             DENOMINATOR: the transitory peak shrank -0.273% -> -0.173% (-37%) because XM-Q
+    %             replaced the reduced-form commodity->CPI legs with the structural fuel-import
+    %             channel, so a permanent ToT shock now produces more inflation, the Taylor rule
+    %             leans harder, and the output dip is smaller. A ratio pin reads a smaller dip as a
+    %             worse tail. max|eig(T)| = 1.000000 throughout; nothing about stationarity changed.
+    %             THE LESSON, AND THE FIX: a ratchet on a RATIO can be tripped from either end. An
+    %             ABSOLUTE pin on the tail itself (NM_END_PIN, added below) is added alongside, so
+    %             the quantity that actually matters is ratcheted directly and the ratio can be
+    %             re-pinned on its merits without ever un-watching the tail.
     NM_REV_EXEMPT  = {'eps_tot_perm','yhat_au'};   % ONE {shock,gap-target} pair: reversion advisory, magnitude binding
-    NM_REV_PIN     = 0.1048;                       % pinned |end|/|peak| for that pair
+    NM_REV_PIN     = 0.1656;                       % pinned |end|/|peak| for that pair
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
+    % ---- NM_END_PIN: the tail itself, in levels, pinned independently of the ratio (2026-08-09) ----
+    % Added because the XM-Q re-pin above showed the ratio moving purely through its denominator.
+    % THIS is the economically meaningful quantity: the permanent hold a permanent ToT shock keeps
+    % on the aggregate output gap, in per cent. It has been -0.025% / -0.029% / -0.029% across the
+    % last three model vintages, i.e. it barely moves, which is exactly why pinning it is cheap and
+    % informative. Never widen this to make a change fit; re-pin deliberately, same procedure.
+    NM_END_PIN     = 0.029;                        % pinned |end| in %, eps_tot_perm -> yhat_au
+    NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap
     nm_rev_pin_ok  = true; nm_rev_measured = NaN;
 
     for k = 1:size(nm_shocks,1)
@@ -137,9 +158,12 @@ if NONMON
             if exempt
                 nm_rev_measured = abs(endv)/max(pk, eps);
                 nm_rev_pin_ok   = abs(nm_rev_measured - NM_REV_PIN) <= NM_REV_PIN_TOL;
-                ok = mag_ok && nm_rev_pin_ok;
-                tagx = sprintf('  [PERMANENT shock: rev advisory; |end|/|peak|=%.4f vs pin %.4f (tol %.3f) => pin_ok=%d]', ...
-                               nm_rev_measured, NM_REV_PIN, NM_REV_PIN_TOL, nm_rev_pin_ok);
+                nm_end_measured = abs(endv);
+                nm_end_pin_ok   = abs(nm_end_measured - NM_END_PIN) <= NM_END_PIN_TOL;
+                ok = mag_ok && nm_rev_pin_ok && nm_end_pin_ok;
+                tagx = sprintf('  [PERMANENT shock: rev advisory; |end|/|peak|=%.4f vs pin %.4f (tol %.3f) => pin_ok=%d ; |end|=%.4f%% vs pin %.3f%% (tol %.3f) => end_ok=%d]', ...
+                               nm_rev_measured, NM_REV_PIN, NM_REV_PIN_TOL, nm_rev_pin_ok, ...
+                               nm_end_measured, NM_END_PIN, NM_END_PIN_TOL, nm_end_pin_ok);
             else
                 ok = mag_ok && revert;
             end

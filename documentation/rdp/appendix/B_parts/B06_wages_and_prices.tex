@@ -112,19 +112,25 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{pi\_c}: CPI consumer deflator; weighted combination of import price
-  inflation and domestic VA-price inflation, with an ECM correction to the
-  price-level target and a GST pass-through term.%
+  \texttt{pi\_c}: CPI consumer deflator; an own lag plus a weighted combination of import
+  price inflation and domestic VA-price inflation, with an ECM correction to the
+  price-level target and a GST pass-through term. The own lag $\rho_{pc}$ carries the
+  consumer-price persistence the model previously had none of; the long-run import
+  content $\omega_{pc}$ is unchanged.%
 }
 \begin{equation}\tag{B.W.8}\label{eq:B:pi_c}
   \begin{aligned}
   \pi^{c}_{t}
   \;=\;&\;
-  \omega_{pc}\,\pi^{m}_{t}
-  + (1-\omega_{pc})\!\left(
-      w_{c,nm,\mathrm{core}}\,\pi^{Q}_{nm,t}
-      + w_{c,nmk,\mathrm{core}}\,\pi^{Q}_{nmk,t}
-    \right)\\
+  \rho_{pc}\,\pi^{c}_{t-1}
+  \;+\;
+  (1-\rho_{pc})\!\left[
+    \omega_{pc}\,\pi^{m}_{t}
+    + (1-\omega_{pc})\!\left(
+        w_{c,nm,\mathrm{core}}\,\pi^{Q}_{nm,t}
+        + w_{c,nmk,\mathrm{core}}\,\pi^{Q}_{nmk,t}
+      \right)
+  \right]\\
   &\;-\;
   b_{\mathrm{ECM},pc}\!\left(p^{c,\mathrm{level}}_{t-1}
     - p^{c,*,\mathrm{level}}_{t-1}\right)
@@ -185,39 +191,103 @@
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{pi\_au\_food}: CPI food component; AR dynamics around a weighted average
-  of domestic VA-price inflation and the CPI target, with a commodity-price and
-  exchange-rate pass-through term.%
+  \texttt{p\_food\_star\_level}: equilibrium (target) level of the food CPI. The AUD
+  commodity price is driftless, so it enters as a deviation from the de-drifted VA price,
+  which is what makes the target trend at $\bar{\pi}$ and the error-correction gap stationary.%
+}
+\begin{equation}\tag{B.W.12a}\label{eq:B:p_food_star_level}
+  p^{\mathrm{food},*}_{t}
+  \;=\;
+  p^{Q,nm}_{t}
+  + \omega_{\mathrm{food}}\!\left(p^{oil,AUD}_{t} - p^{Q,nm,\mathrm{cyc}}_{t}\right)
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_food\_level}: food CPI price level; accumulates food inflation net of the
+  inflation anchor, with the steady-state trend added back.%
+}
+\begin{equation}\tag{B.W.12b}\label{eq:B:p_food_level}
+  p^{\mathrm{food}}_{t}
+  \;=\;
+  p^{\mathrm{food}}_{t-1}
+  + \left(\pi^{\mathrm{food}}_{AU,t} - \bar{\pi}_{AU,t}\right)
+  + \pi^{ss}_{AU}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_food}: CPI food component, as an error-correction model onto
+  \eqref{eq:B:p_food_star_level} (ECB-MC eq.~41/44). The short-run cost composite is the
+  \emph{change in the target}, which makes dynamic homogeneity exact and prevents the
+  component overshooting its own long run. $\delta_{\mathrm{food},pcom}$ ships at zero.%
 }
 \begin{equation}\tag{B.W.12}\label{eq:B:pi_au_food}
   \begin{aligned}
   \pi^{\mathrm{food}}_{AU,t}
   \;=\;&\;
-  \rho_{\mathrm{food}}\,\pi^{\mathrm{food}}_{AU,t-1}\\
+  \bar{\pi}_{AU,t}
+  + \rho_{\mathrm{food}}\!\left(\pi^{\mathrm{food}}_{AU,t-1} - \bar{\pi}_{AU,t}\right)\\
   &\;+\;
-  (1-\rho_{\mathrm{food}})\!\left[
-    \delta_{\mathrm{food},\pi Q}\,\pi^{Q,\mathrm{dom}}_{t}
-    + (1-\delta_{\mathrm{food},\pi Q})\,\bar{\pi}_{AU}
-    + \delta_{\mathrm{food},pcom}\!\left(\Delta\ln pcom_{t}
-      + \Delta e^{\mathrm{level}}_{t}\right)
-  \right]
+  (1-\rho_{\mathrm{food}})\!\left(\Delta p^{\mathrm{food},*}_{t} - \bar{\pi}_{AU,t}\right)
+  \;+\;
+  b^{ECM}_{\mathrm{food}}\!\left(p^{\mathrm{food},*}_{t-1} - p^{\mathrm{food}}_{t-1}\right)\\
+  &\;+\;
+  \delta_{\mathrm{food},pcom}\!\left(\Delta\ln pcom_{t} + \Delta e^{\mathrm{level}}_{t}\right)
   \end{aligned}
 \end{equation}
 
 % ----------------------------------------------------------
 \medskip
 \noindent\textit{%
-  \texttt{pi\_au\_energy}: CPI energy component; direct pass-through of import
-  price inflation and commodity/exchange-rate movements to the inflation target.%
+  \texttt{p\_energy\_star\_level}: equilibrium (target) level of the energy CPI, and ECB-MC
+  eq.~40 exactly --- a convex combination of the domestic value-added price and the
+  energy-import deflator. Both legs trend at $\bar{\pi}$, so no de-drifting is needed here.%
 }
-\begin{multline}\tag{B.W.13}\label{eq:B:pi_au_energy}
-  \pi^{\mathrm{energy}}_{AU,t}
+\begin{equation}\tag{B.W.13a}\label{eq:B:p_energy_star_level}
+  p^{\mathrm{en},*}_{t}
   \;=\;
-  \delta_{\mathrm{energy},pm}\,\pi^{m}_{t}
-  + (1-\delta_{\mathrm{energy},pm})\,\bar{\pi}_{AU}\\
-  + \delta_{\mathrm{energy},pcom}\!\left(\Delta\ln pcom_{t}
-    + \Delta e^{\mathrm{level}}_{t}\right)
-\end{multline}
+  (1-\omega_{\mathrm{en}})\,p^{Q,nm}_{t}
+  + \omega_{\mathrm{en}}\,p^{M,e}_{t}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{p\_energy\_level}: energy CPI price level.%
+}
+\begin{equation}\tag{B.W.13b}\label{eq:B:p_energy_level}
+  p^{\mathrm{en}}_{t}
+  \;=\;
+  p^{\mathrm{en}}_{t-1}
+  + \left(\pi^{\mathrm{energy}}_{AU,t} - \bar{\pi}_{AU,t}\right)
+  + \pi^{ss}_{AU}
+\end{equation}
+
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{pi\_au\_energy}: CPI energy component, as an error-correction model onto
+  \eqref{eq:B:p_energy_star_level} (ECB-MC eq.~40/43). $\delta_{\mathrm{energy},pcom}$
+  ships at zero: with the fuel-import price in the target the direct commodity leg
+  double-counts a channel the model now carries structurally.%
+}
+\begin{equation}\tag{B.W.13}\label{eq:B:pi_au_energy}
+  \begin{aligned}
+  \pi^{\mathrm{energy}}_{AU,t}
+  \;=\;&\;
+  \bar{\pi}_{AU,t}
+  + \rho_{\mathrm{en}}\!\left(\pi^{\mathrm{energy}}_{AU,t-1} - \bar{\pi}_{AU,t}\right)\\
+  &\;+\;
+  (1-\rho_{\mathrm{en}})\!\left(\Delta p^{\mathrm{en},*}_{t} - \bar{\pi}_{AU,t}\right)
+  \;+\;
+  b^{ECM}_{\mathrm{en}}\!\left(p^{\mathrm{en},*}_{t-1} - p^{\mathrm{en}}_{t-1}\right)\\
+  &\;+\;
+  \delta_{\mathrm{energy},pcom}\!\left(\Delta\ln pcom_{t} + \Delta e^{\mathrm{level}}_{t}\right)
+  \end{aligned}
+\end{equation}
 
 % ----------------------------------------------------------
 \medskip

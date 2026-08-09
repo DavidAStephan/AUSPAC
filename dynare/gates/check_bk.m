@@ -381,7 +381,20 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  0.15 wall 8.3% -> 9.3%). bk_ok holds in both (n_exp==nsfwrd==3
 %                                  and ==11); R2 still at 39.3% of the verified 1.2311 boundary.
 %                                  REGIME=0 passed outright.
-EIG_PIN = struct('R2', 1.090745458, 'R1', 2.221305094);
+% 2026-08-09 XM-Q re-pin: R2 1.090745458 -> 1.090782617 (+3.41e-05 rel); R1 2.221305094 ->
+%                                  2.221430536 (+5.65e-05 rel). Moved by the principal-authorised
+%                                  §1.-28 deferrals: the energy/food CPI LEVEL ECMs (ECB-MC eq.40/41,
+%                                  43/44 -- four new endogenous levels and two new EC gaps) and the
+%                                  pi_c own lag rho_pc = 0.6609 (t=+17.02). A new state entering the
+%                                  CPI aggregate and a new AR root in the model's central consumer
+%                                  price both bear directly on the nominal block, so a displacement of
+%                                  this order is expected. bk_ok holds in both forward regimes
+%                                  (n_exp==nsfwrd==3 and ==11); R2 still at 39.3% of the verified
+%                                  1.2311 boundary. ⚠ THE FULL-MCE NOMINAL MARGIN IMPROVED SHARPLY:
+%                                  R1 pi_au peak -0.1361 -> -0.1078 %/q, i.e. headroom against the
+%                                  0.15 wall 9.3% -> 28.1%. The wall §1.-23 reopened is now the least
+%                                  binding it has been in this programme, and CPI persistence is why.
+EIG_PIN = struct('R2', 1.090782617, 'R1', 2.221430536);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
