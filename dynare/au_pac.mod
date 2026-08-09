@@ -1426,6 +1426,32 @@ omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 52
 w_c_nm_core  = 0.8484;  // core-consumption weight on non-mining-MARKET VA inflation
 w_c_nmk_core = 0.1516;  // core-consumption weight on non-market-PUBLIC price pi_g
 // --- Other deflator OLS (AU sample) ---
+// ⚠⚠⚠ READ THIS BEFORE THE XM-P BLOCK BELOW — XM-P's DIAGNOSIS WAS PARTLY AN ARTEFACT, AND THE
+// VALUES HERE ARE XM-R's, NOT XM-P's (2026-08-09, same day, hours apart).
+// XM-P recorded these loadings as "insignificant and WRONG-SIGNED" and rebuilt them on that basis.
+// The wrong signs were REAL IN THE ESTIMATOR OUTPUT and NOT REAL IN THE DATA: `data/l2_data_layer.mat`,
+// which every deflator estimator reads, carried a TIME-SCRAMBLED `piQ` — correlation with the ABS
+// GDP IPD computed independently through get_series was 0.0203, at NO lead or lag from -6 to +6
+// quarters, while mean and standard deviation matched to two decimals. A series with the right
+// distribution and no time ordering. Regenerating the layer gives correlation 1.0000.
+// EVERY loading that XM-P called wrong-signed is RIGHT-signed on the corrected data, and two of the
+// three are SIGNIFICANT:
+//     alpha_pib   -0.0861 (t=-1.71)  ->  +0.0953 (t=+1.79)
+//     alpha_pih   -0.0554 (t=-0.65)  ->  +0.2560 (t=+2.91)   SIGNIFICANT
+//     alpha_px    -0.0333 (t=-0.24)  ->  +0.5930 (t=+3.24)   SIGNIFICANT
+// WHAT SURVIVES XM-P: the DIRECTION was right — all three belong positive, and the old values were
+// wrong. WHAT DOES NOT: its imposed magnitudes. alpha_pih was imposed at 0.6100 and alpha_px at
+// 0.3062 on the reasoning that the estimates were insignificant so theory could be imposed; both
+// estimates are significant on corrected data, so imposing over them is exactly what the
+// 2026-06-14 lesson forbids. Both now carry the estimate. alpha_pib stays 0: at t=+1.79 it is still
+// below the bar, and FR-BDF eq.82 has no value-added-price term in this deflator at all.
+// THE PERSISTENCES BARELY MOVED (rho_pib 0.4742->0.4659, rho_pih 0.3663->0.3560, rho_px
+// 0.0430->0.0379, beta_pib_m 0.0971->0.0927), which is why the defect hid: the well-determined
+// coefficients in each equation were fine and only the piQ leg was destroyed.
+// ⚠ OPEN, NOT ACTED ON: alpha_pm_ne is +0.0568 here but -1.0773 (t=-3.59) on corrected data — a
+// large, significant, wrong-signed loading in the non-energy import deflator. NOT changed, because
+// pi_m_ne sits under §5.31's standing "do not fix ERPT by touching this equation" ruling and the
+// implied pibar weight (1.83) is not a specification anyone should adopt without adjudication.
 // XM-P (2026-08-09) — THE DEMAND-DEFLATOR SHORT RUNS, RE-WIRED TO THE FAMILY. Four of the five
 // contemporaneous cost loadings below were INSIGNIFICANT and three were WRONG-SIGNED
 // (results_deflators.mat: alpha_pib t=-1.71, alpha_pih t=-0.65, beta_pih_m t=-0.71, alpha_px t=-0.24).
@@ -1451,8 +1477,8 @@ w_c_nmk_core = 0.1516;  // core-consumption weight on non-market-PUBLIC price pi
 // building HOUSES CHEAPER, in a deflator whose own cointegrating regression puts 96% weight on domestic
 // value added at t=+125. It is now +0.740% at Q4, and the level converges rather than drifting (Q40
 // +0.0124% vs +0.0273%). Same evidence file as the alpha_pib note below.
-rho_pib   =  0.4742;   // BI deflator persistence (t=+7.37, significant — verbatim)
-                       // @prov data/pac_blocks/results_deflators.txt 0.4742 | pi_ib block, pi_ib(-1) gap
+rho_pib   =  0.4659;   // BI deflator persistence (t=+7.24, significant — verbatim)
+                       // @prov data/pac_blocks/results_deflators.txt 0.4659 | pi_ib block, pi_ib(-1) gap
 alpha_pib =  0.0;      // @prov-exempt IMPOSED at the family value, not estimated — the superseded estimate is
                        // at data/pac_blocks/results_deflators.txt (pi_ib block, piQ gap: -0.0861, t=-1.71).
                        // XM-P1: was -0.0861 (t=-1.71, insig, WRONG-SIGNED). Zero is the FAMILY value, not a
@@ -1475,12 +1501,12 @@ alpha_pib =  0.0;      // @prov-exempt IMPOSED at the family value, not estimate
                        // it plainly was, not by a net investment gain; the net is small and flows
                        // through cg_k. Recording it because the sign of a channel is not the sign of
                        // its general-equilibrium effect, and this pass initially assumed it was.
-beta_pib_m = 0.0971;   // BI deflator import-price loading (t=+5.95, significant — verbatim)
-                       // @prov data/pac_blocks/results_deflators.txt 0.0971 | pi_ib block, pi_m gap
+beta_pib_m = 0.0927;   // BI deflator import-price loading (t=+5.62, significant — verbatim)
+                       // @prov data/pac_blocks/results_deflators.txt 0.0927 | pi_ib block, pi_m gap
 b_ECM_pib  = 0.07;     // BI deflator EC speed
 omega_pib  = 0.678;    // domestic-VA weight in the business-inv ECM target p_IB_star (= 1 - import content 0.322)
-rho_pih   =  0.3663;   // housing-inv deflator persistence (t=+4.49, significant — verbatim)
-                       // @prov data/pac_blocks/results_deflators.txt 0.3663 | pi_ih block, pi_ih(-1) gap
+rho_pih   =  0.3560;   // housing-inv deflator persistence (t=+4.49, significant — verbatim)
+                       // @prov data/pac_blocks/results_deflators.txt 0.3560 | pi_ih block, pi_ih(-1) gap
 // XM-P3: the dwelling-investment deflator's SHORT-RUN cost pass-through is imposed at its OWN estimated
 // LONG-RUN content. The two loadings replaced here were -0.0554 (t=-0.65) and -0.0194 (t=-0.71): between
 // them the equation put 63% of its weight on pibar_au and NEGATIVE weight on the cost of building. The
@@ -1490,8 +1516,8 @@ rho_pih   =  0.3663;   // housing-inv deflator persistence (t=+4.49, significant
 // (1-rho_pih) between the two cost legs in the target's own proportions, leaving zero on pibar_au.
 // Dynamic homogeneity is exact by construction (piQ=pi_m=pi_ss => pi_ih=pi_ss). FR-BDF eq.84 does the
 // same thing for the same deflator with beta_0=0.9 and no own lag; AUSPAC keeps its significant own lag.
-alpha_pih  = 0.6100;   // = (1-rho_pih)*omega_pih      = 0.6337*0.9626
-beta_pih_m = 0.0237;   // = (1-rho_pih)*(1-omega_pih)  = 0.6337*0.0374
+alpha_pih  = 0.2560;   // @prov data/pac_blocks/results_deflators.txt 0.2560 | pi_ih block, piQ gap
+beta_pih_m = -0.0318;  // @prov data/pac_blocks/results_deflators.txt -0.0318 | pi_ih block, pi_m gap
 // housing-inv deflator ECM AU-estimated: dwelling deflator tracks the GDP deflator ~1:1 (domestically produced).
 b_ECM_pih  = 0.07;     // @prov-exempt CALIBRATED-DISCLOSED, not estimated — the superseded estimate is at
                        // data/pac_blocks/results_houseinv_deflator_ecm.txt (b_ECM_pih=+0.0080, t=+1.38).
@@ -1502,9 +1528,10 @@ b_ECM_pih  = 0.07;     // @prov-exempt CALIBRATED-DISCLOSED, not estimated — t
                        // verbatim; XM-H2 falsified the reason yesterday. CALIBRATED-DISCLOSED at 0.07 = its
                        // own sibling b_ECM_pib (wp1044) and ~ FR-BDF's 0.09 (Table 4.7.6 beta_4).
 omega_pih  = 0.9626;   // VA-price share of p_IH_star target
-rho_px    =  0.0430;   // export deflator persistence (t=+1.40, insig — left verbatim; it is ~0 either way)
-                       // @prov data/pac_blocks/results_deflators.txt 0.0430 | pi_x block, pi_x(-1) gap
-alpha_px  =  0.3062;   // XM-P4: was -0.0333 (t=-0.24, insig, WRONG-SIGNED). Imposed at (1-rho_px)*w_px_va =
+rho_px    =  0.0379;   // export deflator persistence (t=+1.28, insig — left verbatim; it is ~0 either way)
+                       // @prov data/pac_blocks/results_deflators.txt 0.0379 | pi_x block, pi_x(-1) gap
+alpha_px  =  0.5930;   // @prov data/pac_blocks/results_deflators.txt 0.5930 | pi_x block, piQ gap
+                       // XM-P4 (SUPERSEDED SAME DAY by XM-R, see below): was imposed at (1-rho_px)*w_px_va =
                        // 0.9570*0.32, i.e. the short-run domestic-cost pass-through equals the LR VA weight
                        // already imposed in p_X_star_level. AU is a commodity price-taker in ~2/3 of the
                        // basket and a domestic-cost price-setter in the other third (education, tourism,

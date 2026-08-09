@@ -394,7 +394,19 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  R1 pi_au peak -0.1361 -> -0.1078 %/q, i.e. headroom against the
 %                                  0.15 wall 9.3% -> 28.1%. The wall §1.-23 reopened is now the least
 %                                  binding it has been in this programme, and CPI persistence is why.
-EIG_PIN = struct('R2', 1.090782617, 'R1', 2.221430536);
+% 2026-08-09 XM-R re-pin: R2 1.090782617 -> 1.090795502 (+1.18e-05); R1 2.221430536 ->
+%                                  2.221362724 (-3.05e-05). Moved by re-fitting the demand-deflator
+%                                  short-run coefficients on a REPAIRED data layer:
+%                                  data/l2_data_layer.mat carried a TIME-SCRAMBLED piQ (corr 0.0203
+%                                  with the ABS GDP IPD at every lead/lag from -6 to +6, right
+%                                  distribution, no time ordering; 1.0000 after regeneration), and
+%                                  every deflator estimator reads it. alpha_pih 0.6100 -> 0.2560 and
+%                                  alpha_px 0.3062 -> 0.5930 now carry SIGNIFICANT estimates rather
+%                                  than XM-P's imposed values; the persistences moved only in the
+%                                  third decimal. bk_ok holds in both (3 and 11); R2 unchanged at
+%                                  39.3% of the boundary; MCE nominal margin essentially unmoved
+%                                  (-0.1078 -> -0.1081).
+EIG_PIN = struct('R2', 1.090795502, 'R1', 2.221362724);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
