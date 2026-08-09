@@ -1,0 +1,17 @@
+===== XM-W: consumer-price indexation in the AU wage equation, by TIMING =====
+Re-tested on the REPAIRED l2 data layer (register §1.-30). Sample 01-Apr-1993 .. 01-Jan-2026, T=132.
+Family comparators: FR-BDF eq.52 beta_1=0.24 (t=2.4) lagged GAP ; PEER-B 1.0 on pcpitx(-1) ;
+PEER-A C7 three lags summing to 1 ; ECB-MC eq.47 structurally embedded ; AUSPAC 0.
+========================================================================================
+A contemporaneous  (AUSPAC as shipped)   full      N=126 R2=0.195  lambda_w=-0.1143  SUM(CPI)=-0.3687 (t=-1.71)  kappa_w=+0.3834 (t=+2.45)
+A contemporaneous  (AUSPAC as shipped)   preCOVID  N=106 R2=0.228  lambda_w=-0.1252  SUM(CPI)=-0.0843 (t=-0.62)  kappa_w=+0.5080 (t=+2.45)
+B pi_c(-1)         (FR-BDF eq.52)        full      N=126 R2=0.147  lambda_w=-0.1072  SUM(CPI)=+0.0909 (t=+0.74)  kappa_w=+0.1738 (t=+1.03)
+B pi_c(-1)         (FR-BDF eq.52)        preCOVID  N=106 R2=0.229  lambda_w=-0.1124  SUM(CPI)=+0.1002 (t=+0.76)  kappa_w=+0.4235 (t=+2.01)
+C pi_c(-1..-3)     (PEER-A C7)            full      N=124 R2=0.168  lambda_w=-0.1262  SUM(CPI)=+0.3830 (t=+1.66)  kappa_w=-0.0320 (t=-0.17)
+C pi_c(-1..-3)     (PEER-A C7)            preCOVID  N=104 R2=0.222  lambda_w=-0.1152  SUM(CPI)=+0.2334 (t=+1.43)  kappa_w=+0.2501 (t=+1.07)
+----------------------------------------------------------------------------------------
+D PEER-B restriction: impose CPI(-1) coefficient = 1
+   free  (spec B) SSR=70.338  R2=0.147  N=126
+   imposed at 1.0 SSR=93.361   -> SSR ratio 1.33x. PEER-B IMPOSES this; it is not an estimate there.
+========================================================================================
+NO AUTOMATIC PROMOTION (Hard Rule 3). Human adjudication required; gamma_w = 0 is a RULING.
