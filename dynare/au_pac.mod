@@ -3258,6 +3258,23 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	// Non-energy import SR equation
 	[blockname='',name='dln_m_ne']
+	// XM-T1 TESTED NEGATIVE 2026-08-10 — DO NOT RE-CHASE. The coefficient on `iad` here is
+	// imposed at exactly 1.0, where all three comparators are supra-unitary on the CHANGE in
+	// import-adjusted demand while keeping the long run at 1: ECB-MC eq.17 alpha_2mtr = 1.496
+	// (se 0.205, and 1.496-1.498 in the other four countries), PEER-B tradeblock:84/217 1.5
+	// imposed with a (1-1.5)*trend correction, FR-BDF eq.75 beta0 = 1.91 (se 0.13) on lagged
+	// Delta d_MO. NB the chi_m_cyc comment at :3253 cites "PEER-B tradeblock:217" for a LEVEL term
+	// in the target; tradeblock:217 is in fact this short-run coefficient, so the citation names
+	// the wrong equation position. Freed on AU data `iad` estimates 1.3694 (HAC se 0.1228),
+	// which REJECTS 1.0 at t = +3.01 and does not reject 1.5 — but that is a COVID artefact and
+	// nothing else: pre-COVID (<= 2019Q4) it is 0.8360 (HAC se 0.1658), which does NOT reject
+	// 1.0 (t = -0.99) and REJECTS 1.5 at t = -4.01. Robust to dropping the EC gap (1.3466) and
+	// to the gap definition (1.2816). The unit coefficient is the Australian answer; the
+	// family's short-run overshoot is not. Same COVID-fragility pattern as the policy-rule
+	// speed limit (register, monetary F4). In the same run the chi_m_cyc LEVEL object tests
+	// insignificant (+0.0913, t = +0.43) and does not displace `iad`, so chi_m_cyc = 0.50
+	// remains what §1.-21 already ruled it: a calibration no AU estimate overrides.
+	// Artefact: data/pac_blocks/results_trade_relprice_xm.txt, Q2 blocks S1-S5.
 	dln_m_ne = b0_m_ne * m_ne_gap(-1) + b1_m_ne * dln_m_ne(-1) + iad + eps_m_ne;
 
 	// Energy import level accumulator

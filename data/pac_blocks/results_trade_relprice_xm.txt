@@ -1,0 +1,157 @@
+XM-T trade relative-price / short-run-overshoot estimation
+Generated 10-Aug-2026 07:13:50
+
+Sample grid: 01-Dec-1959 .. 01-Dec-2025 (T=265)
+dln_ig UNAVAILABLE in model_data -> proxied by dln_g (weight 0.046; immaterial)
+iad weights (compiled): c 0.5146 ib 0.1772 ih 0.0475 g 0.0833 x 0.1316 ig 0.0457
+
+================================================================
+Q1 (XM-T2) IMPORTS LONG RUN — Engle-Granger, unit iad elasticity IMPOSED
+   dependent: z = ln_m - ln_d_iad   (the N_iad unit-elasticity pin, reg 2026-08-07)
+   family: ECB-MC eq.16 a1 = -0.30 (se 0.024) on (meed-yed); FR-BDF eq.74 beta1 = +1.11
+================================================================
+
+  I0 RER only            (incumbent gamma_m_ne)   n=131
+      s_gap           -0.8780  (HAC se 1.9196, t  -0.46)
+      EG-ADF t =  -0.69  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9990
+
+  I1 rel. price only     (ECB-MC eq.16 / PEER-B)    n=131
+      (p_M-p_Q)       -2.8201  (HAC se 0.1576, t -17.89)
+      EG-ADF t =  -1.34  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9548
+
+  I2 both                                         n=131
+      s_gap           +1.8725  (HAC se 0.6093, t  +3.07)
+      (p_M-p_Q)       -2.8981  (HAC se 0.1420, t -20.40)
+      EG-ADF t =  -0.90  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9606
+
+  [robustness] free demand elasticity (unit pin RELAXED):
+
+  I1f rel. price, free beta_iad             n=131
+      ln_d_iad        -0.7159  (HAC se 0.1514, t  -4.73)
+      (p_M-p_Q)       -1.6438  (HAC se 0.1322, t -12.44)
+      EG-ADF t =  -3.59  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8989
+
+  [ECB-MC eq.16 AS SPECIFIED — trend in the cointegrating vector]:
+
+  I0t RER + trend                           n=131
+      s_gap           -0.5721  (HAC se 0.3129, t  -1.83)
+      trend           +0.0192  (HAC se 0.0004, t +44.03)
+      EG-ADF t =  -1.23  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9642
+
+  I1t rel. price + trend                    n=131
+      (p_M-p_Q)       -0.8615  (HAC se 0.0577, t -14.92)
+      trend           +0.0141  (HAC se 0.0004, t +34.87)
+      EG-ADF t =  -3.57  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8556
+
+  I3t competitiveness + trend               n=131
+      comp            -0.7407  (HAC se 0.0562, t -13.18)
+      trend           +0.0125  (HAC se 0.0006, t +21.86)
+      EG-ADF t =  -2.97  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8559
+
+  I2t both + trend                          n=131
+      s_gap           +0.2006  (HAC se 0.1103, t  +1.82)
+      (p_M-p_Q)       -0.9036  (HAC se 0.0652, t -13.86)
+      trend           +0.0138  (HAC se 0.0005, t +30.14)
+      EG-ADF t =  -3.66  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8571
+
+================================================================
+Q2 (XM-T1) IMPORTS SHORT RUN — free coefficient on iad
+   dln_m = c + b0*ecgap(-1) + b1*dln_m(-1) + phi*iad  [+ theta*yhat_au(-1)]
+   AUSPAC imposes phi = 1. Family: ECB-MC 1.496 (se .205) / PEER-B 1.5 / FR-BDF 1.91
+================================================================
+
+  S1 baseline (no gap-level term)         n=130  R2=0.4241
+      c               +1.9289  (HAC se 0.2584, t  +7.46)
+      ecgap(-1)       -1.1702  (HAC se 0.9026, t  -1.30)
+      dln_m(-1)       +0.1255  (HAC se 0.0971, t  +1.29)
+      iad             +1.3694  (HAC se 0.1228, t +11.16)
+      H0: phi = 1.00 (AUSPAC)  -> t =  +3.01
+      H0: phi = 1.50 (family)  -> t =  -1.06
+
+  S2 + yhat_au(-1)  (chi_m_cyc object)    n=130  R2=0.4247
+      c               +1.9558  (HAC se 0.2920, t  +6.70)
+      ecgap(-1)       -1.2678  (HAC se 0.9014, t  -1.41)
+      dln_m(-1)       +0.1144  (HAC se 0.1096, t  +1.04)
+      iad             +1.3930  (HAC se 0.1128, t +12.35)
+      yhat_au(-1)     +0.0913  (HAC se 0.2123, t  +0.43)
+      H0: phi = 1.00 (AUSPAC)  -> t =  +3.48
+      H0: phi = 1.50 (family)  -> t =  -0.95
+
+  S3 gap from I1t (trend-corrected LR)    n=130  R2=0.4918
+      c               +1.9140  (HAC se 0.2176, t  +8.80)
+      ecgap(-1)      -17.6879  (HAC se 7.7928, t  -2.27)
+      dln_m(-1)       +0.1067  (HAC se 0.0731, t  +1.46)
+      iad             +1.2816  (HAC se 0.1591, t  +8.05)
+      H0: phi = 1.00 (AUSPAC)  -> t =  +1.77
+      H0: phi = 1.50 (family)  -> t =  -1.37
+
+  S4 NO gap at all (phi robustness)       n=131  R2=0.4102
+      c               +1.9546  (HAC se 0.2502, t  +7.81)
+      dln_m(-1)       +0.1201  (HAC se 0.0944, t  +1.27)
+      iad             +1.3466  (HAC se 0.1335, t +10.09)
+      H0: phi = 1.00 (AUSPAC)  -> t =  +2.60
+      H0: phi = 1.50 (family)  -> t =  -1.15
+
+  S5 pre-COVID (<= 2019Q4)                n=106  R2=0.4479
+      c               +1.9614  (HAC se 0.2658, t  +7.38)
+      ecgap(-1)      -32.6658  (HAC se 6.4909, t  -5.03)
+      dln_m(-1)       +0.1015  (HAC se 0.1023, t  +0.99)
+      iad             +0.8360  (HAC se 0.1658, t  +5.04)
+      H0: phi = 1.00 (AUSPAC)  -> t =  -0.99
+      H0: phi = 1.50 (family)  -> t =  -4.01
+
+================================================================
+Q3 EXPORTS LONG RUN — NON-RESOURCE exports (PEER-B xgs_nc), unit world-demand IMPOSED
+   dependent: ln_x_nc - ln_wdr    ; family price elasticity 1.03-1.27 (ECB-MC/FR-BDF)
+   caveat: x_nc = x_vol - x_res on chain volumes (not exactly additive) — disclosed
+================================================================
+  x_res rescaled by k=0.99419 (resource set to ~50% of the export index by construction)
+
+  X0 RER only         (incumbent gamma_x)   n=140
+      s_gap           +0.6250  (HAC se 0.6369, t  +0.98)
+      EG-ADF t =  -1.19  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9657
+
+  X1 competitiveness  (ECB-MC eq.19)        n=131
+      comp            +0.6566  (HAC se 0.0490, t +13.40)
+      EG-ADF t =  -3.25  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.7306
+
+  X2 both                                   n=131
+      s_gap           -0.1671  (HAC se 0.2287, t  -0.73)
+      comp            +0.6613  (HAC se 0.0477, t +13.85)
+      EG-ADF t =  -3.32  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.7348
+
+  [robustness] TOTAL exports, same specs (composite target, no capacity legs):
+
+  XT0 RER only                              n=140
+      s_gap           +0.5839  (HAC se 0.4450, t  +1.31)
+      EG-ADF t =  -1.50  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9760
+
+  XT1 competitiveness                       n=131
+      comp            +0.3928  (HAC se 0.0290, t +13.54)
+      EG-ADF t =  -3.14  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8720
+
+  [PRE-COVID <= 2019Q4] — the same specs, COVID excluded:
+
+  X1p  competitiveness, non-resource         n=107
+      comp            +0.5999  (HAC se 0.0429, t +13.98)
+      EG-ADF t =  -2.66  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.6266
+
+  XT1p competitiveness, TOTAL exports        n=107
+      comp            +0.3833  (HAC se 0.0344, t +11.15)
+      EG-ADF t =  -2.15  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8798
+
+  XT0p RER only,       TOTAL exports         n=116
+      s_gap           +0.5617  (HAC se 0.4391, t  +1.28)
+      EG-ADF t =  -1.40  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9728
+
+  [PRE-COVID <= 2019Q4] imports LR, ECB-MC eq.16 as specified:
+
+  I1tp rel. price + trend                    n=107
+      (p_M-p_Q)       -0.7937  (HAC se 0.0739, t -10.73)
+      trend           +0.0149  (HAC se 0.0006, t +25.09)
+      EG-ADF t =  -3.19  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.8017
+
+  I0tp RER + trend                           n=107
+      s_gap           -0.5630  (HAC se 0.2168, t  -2.60)
+      trend           +0.0209  (HAC se 0.0005, t +44.69)
+      EG-ADF t =  -0.47  (5% crit ~ -3.4 with 1 regressor, ~-3.8 with 2) | resid AR(1) = 0.9330
