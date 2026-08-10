@@ -267,10 +267,27 @@ end
 pp('\n== regime ordering (%s vintage) ==', VINTAGE);
 pp('yhat_au troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.yhat(1), trough.yhat(2), trough.yhat(3));
 pp('ln_Q  troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.lnQ(1), trough.lnQ(2), trough.lnQ(3));
-if trough.yhat(1) > trough.yhat(2) && trough.yhat(2) > trough.yhat(3)
-    pp('ordering VAR < MCE < HYBRID PRESERVED (deeper = more negative).');
+% XM-F 2026-08-10: this guard had been firing UNCONDITIONALLY and was therefore dead. It
+% tested VAR-shallowest < MCE < HYBRID, an ordering the model has not had since the
+% 2026-08-08 theta-zero closure made MCE the SHALLOWEST regime (register §11.1, ratified
+% with a tested mechanism: chi_i10y_pv prices the expected gap path, which is model-
+% consistent at MCE and belief-literal at R0/R2). The banner is present in the committed
+% 2026-08-09 pin file, so at least two promotion cycles read "ORDERING CHANGED" and moved
+% on -- exactly the superseded-tool-that-still-runs hazard. Restated against what §11.1
+% actually ruled: MCE is shallowest; VAR and HYBRID rank below it and may swap (they did,
+% between the 2026-08-08 and 2026-08-09 vintages, without a ruling). The guard now asserts
+% the RULED part and reports the unruled part instead of collapsing both into one alarm.
+[~, shallowest] = max(trough.yhat);          % least negative = shallowest
+regnames = {'VAR','MCE','HYBRID'};
+if shallowest == 2
+    pp('ordering: MCE SHALLOWEST -- §11.1 ruling PRESERVED (deeper = more negative).');
+    if trough.yhat(1) > trough.yhat(3)
+        pp('  sub-ordering MCE < VAR < HYBRID (VAR/HYBRID rank is NOT ruled; informational).');
+    else
+        pp('  sub-ordering MCE < HYBRID < VAR (VAR/HYBRID rank is NOT ruled; informational).');
+    end
 else
-    pp('*** ORDERING CHANGED -- re-read Sec 11.1 before citing. ***');
+    pp('*** ORDERING CHANGED: shallowest regime is %s, not MCE -- §11.1 ruling BROKEN, re-read it before citing. ***', regnames{shallowest});
 end
 
 fclose(fid);

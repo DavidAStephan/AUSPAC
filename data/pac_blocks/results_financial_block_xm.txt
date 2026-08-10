@@ -1,0 +1,83 @@
+XM-F financial-block family re-read — AU estimation (10-Aug-2026 07:53:08)
+ECB-MC wp3119 App A.3 eq(48)/(49) + App E FINANCIAL-NFA listing vs AUSPAC.
+All rates %/q. au_ygap is PERCENT; model yhat_au is FRACTION (model coef = 100 x estimate).
+
+DATA VINTAGES (RBA F5/F6, annual %, quarterly means):
+  FILRHLBVS  posted Standard variable  n=270  1959Q1..2026Q2   [INCUMBENT]
+  FILRHLBVD  Discounted variable       n= 89  2004Q2..2026Q2
+  FLRHOOTA   OUTSTANDING owner-occ     n= 27  2019Q3..2026Q1   [= ECB-MC DE_HH_L_IHN concept]
+
+== S1  VINTAGE COMPARISON: what does the mortgage rate actually cost? ==
+  overlap n=87 (2004Q2+):  mean spread over cash  Standard 0.8374  Discounted 0.6210  (Standard high by 0.2165 %/q)
+  overlap n=26 (2019Q3+):  mean spread over cash  Outstanding 0.5465 %/q
+  Standard OVERSTATES the OUTSTANDING rate by 0.5485 %/q (= 2.19 pp p.a.) on the 2019Q3+ overlap (n=27).
+  model spread_lh = 0.6851 %/q = 2.74 pp p.a. over the BLENDED anchor.
+
+== S2  ANCHOR LAW  i_lh = rho*i_lh(-1) + (1-rho)*(omega*cash + (1-omega)*i10 + spread) ==
+   (a) UNRESTRICTED  i_lh = a0 + a1*i_lh(-1) + a2*cash + a3*i10   [Newey-West HAC]
+  FILRHLBVS (incumbent)    n=131  rho=0.8337 (t +12.93)  a_cash=0.0596 (t +1.26)  a_i10=0.0570 (t +1.13)
+                                  a1+a2+a3=0.950 (model constraint 1)  implied omega=0.5115  R2=0.946  DW=0.62
+  FILRHLBVD (discounted)   n= 86  rho=0.4109 (t +1.90)  a_cash=0.4158 (t +2.10)  a_i10=-0.0160 (t -0.18)
+                                  a1+a2+a3=0.811 (model constraint 1)  implied omega=1.0401  R2=0.959  DW=0.49
+  FLRHOOTA (outstanding)   n= 25  rho=0.4514 (t +7.52)  a_cash=0.4402 (t +8.08)  a_i10=-0.0453 (t -1.32)
+                                  a1+a2+a3=0.846 (model constraint 1)  implied omega=1.1147  R2=0.997  DW=1.04
+
+   (b) omega=1 IMPOSED (AU mortgages are variable-rate; register P5_ADJUDICATION §3):
+       (i_lh - cash)_t = (1-rho)*spread + rho*(i_lh(-1) - cash_t)   [HAC]
+  FILRHLBVS (incumbent)    n=131  rho_lh=0.9028 (t +22.22)  spread_lh=0.7169 %/q (=2.87 pp p.a.)  R2=0.869  DW=0.62
+  FILRHLBVD (discounted)   n= 86  rho_lh=0.7917 (t +11.48)  spread_lh=0.6183 %/q (=2.47 pp p.a.)  R2=0.776  DW=0.65
+  FLRHOOTA (outstanding)   n= 25  rho_lh=0.7179 (t +12.52)  spread_lh=0.5837 %/q (=2.33 pp p.a.)  R2=0.918  DW=0.48
+
+== S3  ECB-MC eq(49): does the AU MORTGAGE spread load the expected output gap? ==
+   sp_t = c + rho*sp_(t-1) + beta*Gbar_t ,  sp = i_lh - (omega*cash + (1-omega)*i10)
+   Gbar = contemporaneous gap, or FORWARD-AVERAGE gap (ex-post proxy for ECB-MC's
+   VAR-expected average gap DE_G_YER_E10Y). ECB-MC sign: beta<0 (boom => spread narrows).
+  FILRHLBVS (incumbent)    omega=1.0000  gap_t        beta=-0.0014 (t -0.52)  rho=0.996  n=131
+  FILRHLBVS (incumbent)    omega=1.0000  fwd-avg  8q  beta=-0.0072 (t -1.64)  rho=0.996  n=123
+  FILRHLBVS (incumbent)    omega=1.0000  fwd-avg 20q  beta=-0.0665 (t -2.90)  rho=0.990  n=111
+  FILRHLBVS (incumbent)    omega=0.8829  gap_t        beta=-0.0007 (t -0.23)  rho=0.997  n=131
+  FILRHLBVS (incumbent)    omega=0.8829  fwd-avg  8q  beta=-0.0078 (t -2.04)  rho=0.997  n=123
+  FILRHLBVS (incumbent)    omega=0.8829  fwd-avg 20q  beta=-0.0556 (t -2.16)  rho=0.990  n=111
+  FILRHLBVD (discounted)   omega=1.0000  gap_t        beta=-0.0000 (t -0.01)  rho=0.978  n=86
+  FILRHLBVD (discounted)   omega=1.0000  fwd-avg  8q  beta=-0.0109 (t -3.76)  rho=0.982  n=78
+  FILRHLBVD (discounted)   omega=1.0000  fwd-avg 20q  beta=-0.0367 (t -3.54)  rho=0.996  n=66
+  FILRHLBVD (discounted)   omega=0.8829  gap_t        beta=+0.0011 (t +0.54)  rho=0.975  n=86
+  FILRHLBVD (discounted)   omega=0.8829  fwd-avg  8q  beta=-0.0108 (t -4.74)  rho=0.979  n=78
+  FILRHLBVD (discounted)   omega=0.8829  fwd-avg 20q  beta=-0.0237 (t -1.66)  rho=0.995  n=66
+
+   S3b ROBUSTNESS. The level spreads above carry rho ~ 0.98-0.997 (near unit root) and
+   the forward-average regressor overlaps, so the level t-stats have ~n/H effective d.o.f.
+   Re-run (i) in DIFFERENCES (kills the unit root) and (ii) pre-COVID only.
+  FILRHLBVS (incumbent)    DIFFERENCED   gap_t        beta=-0.0041 (t -2.12)  n=131  [eff. dof ~131]
+  FILRHLBVS (incumbent)    DIFFERENCED   fwd-avg  8q  beta=-0.0114 (t -0.67)  n=123  [eff. dof ~15]
+  FILRHLBVS (incumbent)    DIFFERENCED   fwd-avg 20q  beta=-0.0725 (t -1.68)  n=111  [eff. dof ~5]
+  FILRHLBVS (incumbent)    LEVEL pre-COVID fwd-avg  8q beta=-0.0095 (t -1.58)  rho=0.983  n=107  [eff. dof ~13]
+  FILRHLBVS (incumbent)    LEVEL pre-COVID fwd-avg 20q beta=-0.0667 (t -2.76)  rho=0.985  n=107  [eff. dof ~5]
+  FILRHLBVD (discounted)   DIFFERENCED   gap_t        beta=-0.0026 (t -1.60)  n=86  [eff. dof ~86]
+  FILRHLBVD (discounted)   DIFFERENCED   fwd-avg  8q  beta=-0.0112 (t -0.98)  n=78  [eff. dof ~9]
+  FILRHLBVD (discounted)   DIFFERENCED   fwd-avg 20q  beta=-0.0675 (t -2.36)  n=66  [eff. dof ~3]
+  FILRHLBVD (discounted)   LEVEL pre-COVID fwd-avg  8q beta=-0.0091 (t -2.37)  rho=0.998  n=62  [eff. dof ~7]
+  FILRHLBVD (discounted)   LEVEL pre-COVID fwd-avg 20q beta=-0.0386 (t -3.37)  rho=1.000  n=62  [eff. dof ~3]
+
+== S4  beta1_tp: the term premium's domestic cyclical loading (NEVER ESTIMATED) ==
+   tp_proxy = au_i10/4 - au_irate (%/q).  tp = c + rho*tp(-1) + b1*gap
+   MODEL: beta1_tp = 1.0 on yhat_au(-1) (FRACTION) == +0.01 in au_ygap (PERCENT) space.
+  gap(-1)      b1=-0.01508 (t -1.57)  [model-space beta1_tp = -1.508]  rho_tp=0.8671  R2=0.771  n=131
+  gap_t        b1=-0.00480 (t -0.59)  [model-space beta1_tp = -0.480]  rho_tp=0.8672  R2=0.767  n=131
+  fwd-avg  8q  b1=+0.00742 (t +0.34)  [model-space beta1_tp = +0.742]  rho_tp=0.8648  R2=0.763  n=123
+  fwd-avg 20q  b1=-0.04649 (t -0.70)  [model-space beta1_tp = -4.649]  rho_tp=0.8818  R2=0.782  n=111
+  gap(-1) PRE-COVID (<=2019Q4)  b1=-0.02002 (t -1.06)  [model-space -2.002]  rho_tp=0.8707  n=107
+
+== S5  ECB-MC eq(49) for the CORPORATE legs, re-tested on the FORWARD-AVERAGE gap ==
+   (estimate_nfc_accelerator.m 2026-07 used the CONTEMPORANEOUS gap: +0.07, wrong-signed.)
+  s_A_10y_pp     gap_t        beta=+0.0684 (t +2.74)  rho=0.787  n=79
+  s_A_10y_pp     fwd-avg  8q  beta=+0.0633 (t +0.87)  rho=0.814  n=71
+  s_A_10y_pp     fwd-avg 20q  beta=-0.2437 (t -0.89)  rho=0.792  n=59
+  s_BBB_10y_pp   gap_t        beta=+0.0601 (t +1.89)  rho=0.759  n=79
+  s_BBB_10y_pp   fwd-avg  8q  beta=+0.0128 (t +0.11)  rho=0.759  n=71
+  s_BBB_10y_pp   fwd-avg 20q  beta=-0.3215 (t -0.51)  rho=0.754  n=59
+
+== NOT TESTABLE ON AU DATA (disclose, do not impose) ==
+  deposit spread (spread_dep=-0.15): no AU retail deposit-rate series in the repo
+    (RBA F4 absent; DATA_DICTIONARY row 177 confirms i_dep is synthesised in-model).
+  cost-of-equity spread (s_COE): no AU COE series; ECB-MC infers it from a Hasia-Fuller DDM.

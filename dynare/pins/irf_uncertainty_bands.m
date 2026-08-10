@@ -163,11 +163,23 @@ fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin read live from CURRENT_IRF_PI
 % b0_n   : ECM speed employment.   SE = 0.0365 (classical; results_hac_tstats.txt)
 % b0_pQ  : ECM speed VA price.     SE = 0.0566 (classical; results_hac_tstats.txt)
 % alpha_i: Taylor inflation coeff. SE = 0.10   (calibration uncertainty; sub-Taylor finding)
-% omega_lh: mortgage cash-rate share. SE = 0.072 (delta-method from mortgage OLS; see note)
-%           Note: omega_lh=a2/(a2+a3) is a ratio; proper delta-method needs SE(a3) and
-%           cov(a2,a3). The 0.072 is plausible (based on SE(a2)~0.040) but under-specified.
-%           Low IRF leverage at this horizon; disclosed shortcut.
-% rho_lh : mortgage smoothing.     SE ~ 0.0387 (0.7996/20.65 from results_mortgage_anchor.txt)
+% omega_lh: REMOVED from the draw list 2026-08-10 (XM-F). It was drawn as an ESTIMATE with
+%           SE 0.072 (a delta-method shortcut off results_mortgage_anchor.txt). Two things
+%           changed: (a) that estimate is retired -- it came from the posted-Standard rate
+%           vintage on which NEITHER anchor leg was identified, so the 0.8829 it centred on
+%           was a ratio of two insignificant coefficients; (b) omega_lh is now IMPOSED at 1,
+%           the boundary of its own support, so there is no estimation uncertainty to
+%           propagate. Leaving it in would have been worse than cosmetic: the baseline is
+%           read LIVE from M_.params but the cap column is a literal 0.99, so every draw
+%           would have been clamped BELOW the production value and the fan would no longer
+%           be centred on the production IRF -- the exact defect the 2026-07-25 live-baseline
+%           fix was introduced to remove. DISCLOSED CONSEQUENCE: the C18 fan no longer spans
+%           uncertainty about the mortgage-anchor composition. It is a calibration now, and
+%           the honest place for that uncertainty is a sensitivity run, not this fan.
+% rho_lh : mortgage smoothing.     SE = 0.0690 (0.7917/11.48, Newey-West, discounted vintage;
+%           results_financial_block_xm.txt S2b). Was 0.0387 off the retired vintage's
+%           classical t=20.65 -- the HAC SE on the corrected series is ~1.8x wider, so the
+%           fan's mortgage leg widens rather than narrows despite one parameter leaving.
 %
 % kappa_w: UNITS FIX (see header). Production kappa_w = 351.7.
 %   Relative SE = SE_raw/coef_raw = 0.2003/0.1793 = 1.117 (OLS results_hac_tstats.txt).
@@ -195,8 +207,7 @@ params_list = {
     'b0_n',    NaN,      0.0365,  0.01,  0.99;
     'b0_pQ',   NaN,      0.0566,  0.01,  0.99;
     'alpha_i', NaN,      0.1000,  0.05,  0.80;
-    'omega_lh',NaN,      0.0720,  0.10,  0.99;
-    'rho_lh',  NaN,      0.0387,  0.50,  0.99;
+    'rho_lh',  NaN,      0.0690,  0.50,  0.99;
 };
 for k = 1:size(params_list,1)
     j = find(strcmp(M_.param_names, params_list{k,1}), 1);
@@ -276,8 +287,8 @@ if abs(kappa_w_prod - 351.7) > 1.0
     warning('kappa_w mismatch: expected 351.7, got %.4f. Perturbing around the LIVE M_.params value; the rel_se=1.117 provenance note may need re-checking against the new baseline.', kappa_w_prod);
 end
 
-fprintf('Param indices: b0_c=%d b0_ih=%d b0_n=%d b0_pQ=%d alpha_i=%d omega_lh=%d rho_lh=%d kappa_w=%d sigma_nm=%d\n', ...
-    pidx(1), pidx(2), pidx(3), pidx(4), pidx(5), pidx(6), pidx(7), idx_kw, idx_snm);
+fprintf('Param indices: b0_c=%d b0_ih=%d b0_n=%d b0_pQ=%d alpha_i=%d rho_lh=%d kappa_w=%d sigma_nm=%d\n', ...
+    pidx(1), pidx(2), pidx(3), pidx(4), pidx(5), pidx(6), idx_kw, idx_snm);
 fprintf('kappa_w multiplicative perturbation: baseline=%.1f, rel_se=%.4f, SD=%.0f (draws RIGHT-SKEWED: max(0,N(%.0f,%.0f^2)), mean~450, median~484 (MATLAB rng))\n', ...
     kappa_w_prod, kappa_w_rel_se, kappa_w_prod*kappa_w_rel_se, kappa_w_prod, kappa_w_prod*kappa_w_rel_se);
 
@@ -404,7 +415,8 @@ lines{end+1} = '';
 lines{end+1} = 'Shortcut: independent normals per parameter (no joint posterior covariance).';
 lines{end+1} = 'kappa_c_gn NOT reminted per draw (requires aux_consumption_dd.mod compile; kept at baseline).';
 lines{end+1} = 'kappa_pac_ih analytically reminted per draw: b0_ih*(1-rho_ih_aux)/(1-(1-b0_ih)*beta_pac*rho_ih_aux).';
-lines{end+1} = 'omega_lh SE=0.072 is delta-method from SE(a2)~0.040 only; SE(a3) and cov(a2,a3) excluded (low leverage shortcut).';
+lines{end+1} = 'omega_lh DROPPED from the draw list 2026-08-10 (XM-F): now IMPOSED at 1 (its boundary), so it carries no estimation uncertainty. The fan therefore does NOT span mortgage-anchor composition.';
+lines{end+1} = 'rho_lh SE=0.0690 is the Newey-West SE on the corrected (discounted) rate vintage, ~1.8x the retired classical 0.0387.';
 lines{end+1} = '';
 lines{end+1} = sprintf('%-6s  %8s  %8s  %8s  %8s  %8s  %8s  %8s  %8s  %8s', ...
     'Q', 'yhat_p16', 'yhat_p50', 'yhat_p84', 'pi_p16', 'pi_p50', 'pi_p84', 'u_p16', 'u_p50', 'u_p84');

@@ -406,7 +406,30 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  third decimal. bk_ok holds in both (3 and 11); R2 unchanged at
 %                                  39.3% of the boundary; MCE nominal margin essentially unmoved
 %                                  (-0.1078 -> -0.1081).
-EIG_PIN = struct('R2', 1.090795502, 'R1', 2.221362724);
+% 2026-08-10 XM-F financial-block re-pin: R2 1.090795502 -> 1.090934522 (+1.27e-04 rel, the
+%                                  largest R2 displacement since the P1 income package); R1
+%                                  2.221362724 -> 2.221333849 (-1.30e-05 rel). bk_ok holds in
+%                                  BOTH (n_exp==nsfwrd = 3 and 11) — determinacy is untouched;
+%                                  only the jumper root moved. Two adjudicated changes:
+%                                  (1) beta1_tp 1.0 -> 0 (the term premium's domestic cyclical
+%                                  loading, never estimated, wrong-signed against every AU point
+%                                  estimate, and double-counting chi_i10y_pv), and (2) the
+%                                  mortgage-rate VINTAGE correction omega_lh 0.8829 -> 1.0 /
+%                                  rho_lh 0.7996 -> 0.7917 / spread_lh 0.6851 -> 0.6183, off the
+%                                  posted-Standard rate onto the discounted vintage. Both touch
+%                                  the long rate, so an R2 move of this size is expected: (1)
+%                                  removes a cycle->i_10y_eh leg outright and (2) severs i_10y
+%                                  from i_lh (omega_lh=1 leaves the mortgage rate pure-cash), so
+%                                  the long rate loses one of its four domestic readers.
+%                                  Behaviour: VAR monetary trough -0.5123 -> -0.5192 (1.3%
+%                                  deeper), HYBRID -0.5248 -> -0.5267, MCE -0.4925 -> -0.5031;
+%                                  the visible move is VAR s_gap peak +0.9444 -> +0.7448 (-21%,
+%                                  the alpha_s_rlong leg reads i_10y_eh and beta1_tp was feeding
+%                                  it) with pi_au essentially unmoved (-0.0545 -> -0.0548)
+%                                  because the FX change is in the Q19 tail, not the Q5 peak.
+%                                  ⚠ MCE nominal margin WORSENS: -0.1081 -> -0.1127 against the
+%                                  0.15 wall, headroom 27.9% -> 24.9%. Disclosed, not blocking.
+EIG_PIN = struct('R2', 1.090934522, 'R1', 2.221333849);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

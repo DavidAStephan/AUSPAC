@@ -1326,7 +1326,24 @@ kappa_mort = 0.048;   // Nominal mortgage-rate-gap loading (+0.048, entered with
 kappa_10 = 0.97;   // Quarterly PV decay 0.97 on the policy rate in pv_i, which sets the long rate i_10y = pv_i + tp + cp_gap; also mints the VAR literal.
 tp_ss = 0.3;       // term premium SS
 rho_tp = 0.8807;   // term-premium AR(1) persistence
-beta1_tp = 1.0;    // domestic cyclical TP loading on yhat_au(-1) (fraction units; stabilising)
+// XM-F1 (2026-08-10): beta1_tp 1.0 -> 0.0. This DISCHARGES the rider left by its own adopting
+// commit b1a06ae2 (2026-06-16): "RE-VERIFY beta1_tp resonance after W1". W1 (wacc -> investment)
+// has since landed, and the parameter had never been estimated at all — its own artefact
+// (data/pac_blocks/results_term_premium.txt, section "[domestic cyclical D1]") records
+// beta1_tp = 0.00 as the recommendation, with 1.0 taken "per workplan", sign asserted not
+// measured. Estimated now for the first time (results_financial_block_xm.txt S4, tp_proxy =
+// au_i10/4 - au_irate, HAC): EVERY point estimate on a realized gap is NEGATIVE where the model
+// imposed POSITIVE — gap(-1) -1.508 (t -1.57), gap_t -0.480 (t -0.59), pre-COVID gap(-1) -2.002
+// (t -1.06), all in model space; the ECB-MC regressor (forward-average gap, its DE_G_YER_E10Y)
+// gives +0.742 (t +0.34) at 8q and -4.649 (t -0.70) at 20q. Nothing is significant at any
+// horizon or sample, and the sign is unstable — the channel is UNIDENTIFIED in AU data and the
+// imposed value was wrong-signed against every lagged/contemporaneous point estimate. Not a
+// theory target (ECB-MC eq for U2_TP_10Y estimates this loading freely), so the coefficient
+// policy sends it to zero rather than to a calibration. NOT cosmetic: at rho_tp=0.8807 the old
+// value carried a long-run 1.0/(1-0.8807) = 8.4, i.e. ~34bp p.a. on the 10Y per 1pp of sustained
+// output gap. It also DOUBLE-COUNTED chi_i10y_pv=4.00, which already prices the expected labour-
+// gap path into i_10y (register §1.-21); the surviving cyclical premium is the documented one.
+beta1_tp = 0.0;    // domestic cyclical TP loading on yhat_au(-1) (fraction units). ZERO: unidentified in AU data, see above.
 beta2_tp = 0.30;   // US->AU term-premium pass-through
 rho_ustp = 0.90;   // US 10Y term-premium gap AR(1)
 w_COE = 0.5;
@@ -2003,13 +2020,40 @@ beta0_pm_e  = 0.80;     // fuel-in-AUD weight in energy import LR target (oil-do
 beta_fp     = 0.9253;   // S3: fuel-import price pass-through of the commodity index (gate G4, t=6.1)
 b_sr_pm_e   = 0.80;     // short-run pass-through on d(p_oil_aud_level) = dln_pcom + d(e_level)
 b_ECM_pm_e  = 0.10;     // ECM speed (+target-level; energy adjusts fast)
-rho_lh = 0.7996;   // mortgage-rate smoothing (blended-anchor form)
-omega_lh = 0.8829; // CASH-rate share of the mortgage anchor (variable-rate AU mortgages reprice off cash)
+// XM-F2 (2026-08-10): MORTGAGE-RATE VINTAGE CORRECTION. The incumbent trio (rho_lh 0.7996,
+// omega_lh 0.8829, spread_lh 0.6851) came from results_mortgage_anchor.txt, estimated on RBA F5
+// FILRHLBVS — the posted *Standard* variable rate, a list price. Australian banks discount it
+// heavily, so it is not the rate borrowers pay and not the concept ECB-MC's DE_HH_L_IHN uses
+// (MIR outstanding rates). Measured: FILRHLBVS overstates F6 FLRHOOTA (outstanding, owner-
+// occupier, all institutions) by 0.5485 %/q = 2.19 pp p.a. on the 2019Q3+ overlap — comparable
+// to the whole of spread_lh. Register P5_ADJUDICATION §3 recommended imposing omega=1 on
+// institutional grounds and re-deriving the other two; never done. Re-estimated on the two
+// correct-concept vintages (results_financial_block_xm.txt S1-S2, Newey-West):
+//   * INCUMBENT vintage reproduces the register's finding exactly — NEITHER leg identified
+//     (cash t +1.26, 10Y t +1.13), so 0.8829 was a ratio of two insignificant coefficients.
+//   * DISCOUNTED (FILRHLBVD, n=86, 2004Q2+): cash +0.4158 (t +2.10), 10Y -0.0160 (t -0.18)
+//     -> implied omega = 1.0401.
+//   * OUTSTANDING (FLRHOOTA, n=25, the ECB-MC concept): cash +0.4402 (t +8.08), 10Y -0.0453
+//     (t -1.32) -> implied omega = 1.1147.
+// On BOTH correct vintages the cash leg is identified and the 10Y leg is WRONG-SIGNED and
+// insignificant, so omega_lh = 1 is now DATA-SUPPORTED, not merely institutional — and it puts
+// AUSPAC on PEER-B's form (finblock:108, rsvir = rcash + rsvir_spread) and the RBA Bulletin's
+// one-for-one first stage. ECB-MC keeps a long-rate weight because euro-area mortgages are
+// substantially fixed-rate; Australia's are not. CAVEAT (disclosed): a fixed-rate tail exists
+// (~15%, ~20% in 2020-21) but is not identifiable here — no positive 10Y leg survives on any
+// vintage. rho_lh/spread_lh re-derived under omega=1 on the discounted series (longest
+// correct-concept sample): rho_lh 0.7917 (t +11.48), spread_lh 0.6183 %/q = 2.47 pp p.a.
+// The vintage correction BARELY MOVES the smoothing (0.7996 -> 0.7917) — the F1 "slowest
+// mortgage pass-through of the five models" finding is a property of the AU data, not of the
+// bad vintage. DW = 0.65 on the restricted regression (as on the incumbent's 0.56): residual
+// autocorrelation persists, so rho_lh remains the weakest-identified of the three.
+rho_lh = 0.7917;   // mortgage-rate smoothing (cash-anchored form; discounted-vintage re-estimate)
+omega_lh = 1.0;    // CASH-rate share of the mortgage anchor = 1: AU mortgages are variable-rate and no 10Y leg is identified on any correct-concept vintage
 omega_coe = 0.15;   // CASH-rate share of cost-of-equity anchor (equity duration-long)
 omega_lb  = 0.5188; // CASH-rate share of business-loan anchor (estimated)
 omega_bbb = 0.10;   // CASH-rate share of BBB-bond anchor (long-duration bonds)
 uc_k_ss = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // real-WACC user-cost SS (same blended expression as steady_state_model uc_k); assigned after omega_* above
-spread_lh = 0.6851; // mean margin of mortgage rate over the blended anchor (%/q)
+spread_lh = 0.6183; // XM-F2: mean margin of the mortgage rate over the (now pure-cash) anchor, %/q = 2.47 pp p.a. Discounted vintage FILRHLBVD under omega_lh=1; was 0.6851 on the posted-Standard vintage. Cross-check: the OUTSTANDING series (FLRHOOTA) gives 0.5837 on n=25 — too short to adopt, consistent in sign and size.
 // House-price block ERROR-CORRECTS to a fundamental trend; ph_gap mean-reverts at root 1-lambda_ph=0.81.
 // Reporting-only (feeds only MAPI_hat) -> live IRFs bit-identical.
 rho_hd = 0.7140;        // hd_gap persistence (AR(1) of the dwellings-per-capita gap)
@@ -3090,6 +3134,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	i_10y =  i_10y_eh - chi_i10y_u * (100 * u_gap(-1)) - chi_i10y_pv * (100 * pv_u_gap);   // market 10Y = EH rate minus the counter-cyclical premia: chi_i10y_u prices the realized labour gap (PEER-B ri10y -0.55*rnu_gap), chi_i10y_pv the EXPECTED gap path (ECB-BASE WP2315 p.37/48 term premia on expected output gaps; flight-to-quality in recessions). Domestic borrowing rates (i_COE/i_LB/i_BBB/i_lh) read this. 100* = fraction->percent bridge
 
 	[blockname='',name='s_COE']
+	// XM-F 2026-08-10, DISCLOSED FAMILY GAP (not a defect to fix blind): ECB-MC's equity spread
+	// DE_SCOE loads the expected output gap like its other five (eq.49). AUSPAC's is a pure AR.
+	// It stays a pure AR because AUSPAC has NO cost-of-equity series — ECB-MC infers theirs from
+	// a Hasia-Fuller dividend-discount model (wp3119 A.3.1), machinery this repo does not have.
+	// Wiring an unestimated cyclical loading into the WACC (s_COE carries w_COE=0.5, the largest
+	// weight) would move the investment user cost on no AU evidence. Left acyclical, disclosed.
 	s_COE =  (1 - rho_COE) * s_COE_ss + rho_COE * s_COE(-1) + eps_COE;
 
 	// NFC financial accelerator: spreads respond to the business-credit LEVERAGE gap (kappa_lev>0), not the output gap.
@@ -3483,7 +3533,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_rw_level = ln_rw_level(-1) + rw_gap;                                                            // real product-wage LEVEL (cumulated rw_gap)
 
 	[blockname='',name='i_lh']
-	// Mortgage rate: BLENDED anchor — omega_lh on the CASH rate (variable-rate repricing) + (1-omega_lh) on the 10y.
+	// XM-F3 TESTED, NOT ADOPTED 2026-08-10 — ECB-MC eq(49) cyclical spread on the mortgage leg.
+	// ECB-MC models ALL SIX of its lending spreads as RPR_t = a + rho*RPR(-1) + beta*(1/m)*sum
+	// E_t yhat_{t+i} (wp3119 eq.49; App E FINANCIAL-NFA gives the six: DE_HH_SL_CON / SL_IHN /
+	// SLRN / SCB / SCOE / SL_DEP, each loading DE_G_YER_E10Y). AUSPAC makes only the two NFC
+	// spreads cyclical (and via leverage, not the expected gap); the mortgage margin here, the
+	// deposit margin (spread_dep) and the equity spread (s_COE) are constants or pure ARs. Tested
+	// on AU data (results_financial_block_xm.txt S3/S3b). The effect is RIGHT-SIGNED (negative:
+	// booms narrow the spread) essentially everywhere, and significant in several specs — but
+	// NOT adopt-grade, for two reasons that only appear once you look: (1) the spread level has
+	// rho 0.98-0.997, so every significant forward-average result rests on 3-15 EFFECTIVE
+	// observations once the overlap is counted; (2) the ONE specification with full effective
+	// d.o.f. — differenced, contemporaneous gap — is significant on the POSTED-STANDARD vintage
+	// (-0.0041, t -2.12, n=131) and NOT on the discounted vintage this same commit adopts
+	// (-0.0026, t -1.60, n=86). The significant estimate lives on the series being retired. Same
+	// shape as the XM-T1 lesson: re-run the headline coefficient on the right basis first.
+	// Identifying this properly needs an expected-gap instrument — the SAME instrument the
+	// register already owes for chi_i10y_pv (§1.-21 "STILL OWED"). Do the two together.
+	// Mortgage rate: CASH anchor — omega_lh=1 on the cash rate (variable-rate repricing); the
+	// (1-omega_lh) 10y leg is retained symbolically but is zero (XM-F2, see the parameter block).
 	i_lh =  rho_lh * i_lh(-1) + (1 - rho_lh) * (omega_lh * i_au + (1 - omega_lh) * i_10y + spread_lh) + eps_lh;
 
 	// House prices: real-house-price growth + EC term -lambda_ph*ph_gap(-1) (mean-reversion) + the REAL-rate gap.
@@ -3803,6 +3871,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	uc_trend = rho_uc_tr * uc_trend(-1) + (1 - rho_uc_tr) * ((i_gap(-1) - pi_au_gap(-1)) / 100) + eps_uc_tr;
 
 	// household DEPOSIT/savings rate: cash/long blend + below-cash spread, AR(1) repricing.
+	// XM-F 2026-08-10, DISCLOSED: ECB-MC's deposit spread DE_HH_SL_DEP is cyclical (eq.49) and its
+	// deposit rate is one of the six composite lending rates; spread_dep here is a CONSTANT and
+	// omega_dep/rho_dep/spread_dep are all unestimated. Not testable — there is no AU retail
+	// deposit-rate series in the repo (RBA F4 absent; DATA_DICTIONARY row 177 records that i_dep
+	// is synthesised in-model, with no source file). Pulling RBA F4 is the prerequisite for ever
+	// estimating this leg; until then the three parameters stay calibrated-disclosed.
 	[blockname='',name='i_dep']
 	i_dep = rho_dep * i_dep(-1) + (1 - rho_dep) * (omega_dep * i_au + (1 - omega_dep) * i_10y + spread_dep) + eps_dep;
 

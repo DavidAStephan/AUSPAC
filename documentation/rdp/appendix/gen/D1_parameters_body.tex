@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 832b471b5b..., HEAD 48f26ef479, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-09T20:29:52)
+% Source: dynare/aux/model_object.json (mod_sha1 b1149d1e40..., HEAD 3cedd3dd3f, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-10T08:01:07)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -91,7 +91,7 @@
 \texttt{i\_N\_prem} & Non-financial sector premium over 10Y (\%/quarter) & -0.001 & Cal \\
 \texttt{lambda\_i} & Taylor rule inertia (OLS on RBA cash rate vs unemployment gap) & 0.9576 & Est \\
 \texttt{omega\_dep} & Cash-rate share of deposit-rate anchor & 0.70 & Cal \\
-\texttt{omega\_lh} & Cash-rate share of mortgage anchor (AU variable-rate mortgages) & 0.8829 & Est \\
+\texttt{omega\_lh} & Cash-rate share of mortgage anchor (AU variable-rate mortgages) & 1.0 & Est \\
 \texttt{phi\_db} & ECB DE\_CP\_10Y: debt-level premium (AU $\approx$ negligible given AAA; 2.0 $\times$ 0.15 de-amplified) & 0.30 & Imp \\
 \texttt{phi\_df} & Deficit premium (1 bp per pp-of-GDP deficit LR; = 1.0 $\times$ (1 $-$ $\rho$\_cp)) & 0.15 & Imp \\
 \texttt{rho\_BBB} & BBB spread AR & 0.7611 & Cal \\
@@ -100,12 +100,12 @@
 \texttt{rho\_dep} & Deposit-rate repricing smoothing & 0.80 & Cal \\
 \texttt{rho\_i\_asset} & Sector discount-rate AR persistence & 0.983 & Cal \\
 \texttt{rho\_lev} & NFC leverage-gap AR persistence & 0.9340 & Est \\
-\texttt{rho\_lh} & Mortgage-rate AR repricing & 0.7996 & Est \\
+\texttt{rho\_lh} & Mortgage-rate AR repricing & 0.7917 & Est \\
 \texttt{rho\_stab\_1} & Sector transfer AR speed to SS & 0.1 & Cal \\
 \texttt{rho\_tp} & Term-premium AR persistence & 0.8807 & Est \\
 \texttt{rho\_ustp} & US term-premium gap AR persistence & 0.90 & Cal \\
 \texttt{spread\_dep} & Mean deposit-rate margin below blended anchor (\%/quarter) & -0.15 & Cal \\
-\texttt{spread\_lh} & Mean mortgage-rate margin over blended anchor (\%/quarter) & 0.6851 & Est \\
+\texttt{spread\_lh} & Mean mortgage-rate margin over blended anchor (\%/quarter) & 0.6183 & Est \\
 \texttt{w\_G\_ss} & Government net-worth ratio at steady state & -0.9 & Cal \\
 
 \multicolumn{4}{l}{\textit{Wages and prices}}\\[2pt]
@@ -385,7 +385,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{b\_HtM\_tr} & extra MPC on the transfer-income gap (transfers higher MPC than the average) & 0.0 & \textsc{[status?]} \\
 \texttt{b\_fill\_n} & ACTIVATION KNOB (v2): vacancy-filling friction q\_gap -> employment-ECM speed. 0 => ECM bit-identical. & 0.00 & \textsc{[status?]} \\
 \texttt{b\_ph\_ih} & Tobin-Q (price-to-cost) elasticity of housing investment & 0.0 & \textsc{[status?]} \\
-\texttt{beta1\_tp} & domestic cyclical TP loading on yhat\_au(-1) (fraction units; stabilising) & 1.0 & \textsc{[status?]} \\
+\texttt{beta1\_tp} & domestic cyclical TP loading on yhat\_au(-1) (fraction units; stabilising) & 0.0 & \textsc{[status?]} \\
 \texttt{beta2\_tp} & US->AU term-premium pass-through & 0.30 & \textsc{[status?]} \\
 \texttt{beta\_c} & Quarterly PV decay 0.95 for pv\_yh and pv\_r\_lh\_gap; live in the forward branch, and used by build\_pv\_var.m to mint the VAR literals.\,\textsuperscript{\dag} & 0.95 & \textsc{[status?]} \\
 \texttt{beta\_cost\_imp} & imports weight within the external-cost index (0.1423/0.1631) & 0.8725 & \textsc{[status?]} \\

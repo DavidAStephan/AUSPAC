@@ -207,8 +207,8 @@ supply side: the expansion lifts public-services value-added via the own-product
 while the balanced-budget income netting offsets private demand.  The signature
 response to a 1\,pp shock to government expenditure ($\varepsilon^{g}$, fraction class, so
 1\,pp $= 0.01$ on the growth rate, not 1\,pp of GDP) under the production VAR
-regime is an output gap $\gap{y}^{au} = +0.518$\,per\,cent at Q4, an exchange rate
-$s^{gap} = -0.250$\,per\,cent at Q12, and CPI essentially flat at
+regime is an output gap $\gap{y}^{au} = +0.519$\,per\,cent at Q4, an exchange rate
+$s^{gap} = -0.091$\,per\,cent at Q14, and CPI essentially flat at
 $\pi_{au} = +0.0100$\,\%/quarter at Q5.
 
 That GDP \emph{response} must not be read as the multiplier, and an earlier version of this
@@ -737,9 +737,17 @@ left unchanged; the implied sample-mean spread is $0.18$\,\%/q, but $tp_{ss}$ is
 calibrated at $0.30$\,\%/q because the term premium is latent relative to the observable
 yield-curve spread and the sample-mean would not capture the structural level.  Both new
 forcing legs vanish at steady state, so $tp_{ss}$ and the steady-state long rate are
-preserved.  The cyclical loading $\beta_1^{tp} = 1.0$ and the US pass-through
-$\beta_2^{tp} = 0.30$ are calibrated rather than estimated, for want of a clean AU latent
-term-premium series and because FRED's ACM decomposition was unavailable at estimation.
+preserved.  The US pass-through $\beta_2^{tp} = 0.30$ is calibrated rather than estimated,
+for want of a clean AU latent term-premium series and because FRED's ACM decomposition was
+unavailable at estimation.  The domestic cyclical loading is $\beta_1^{tp} = 0$.  It was
+carried at $1.0$ until 2026-08-10 on a calibration that had never been estimated; direct
+estimation on the same $tp$ proxy (\texttt{results\_financial\_block\_xm.txt}, S4) returns a
+\emph{negative} point estimate at every realised-gap horizon and sample --- $-1.51$ on
+$\hat{y}_{t-1}$ ($t = -1.57$), $-0.48$ contemporaneously, $-2.00$ pre-COVID --- against the
+positive value imposed, and nothing is significant at any horizon.  Australia's term premium
+does not price the domestic cycle measurably, so the loading is set to zero rather than
+recalibrated; the counter-cyclical premium the model does carry is $\chi^{10Y}_{pv}$ on the
+\emph{expected} labour-gap path, which is unaffected.
 
 \paragraph{The belief rate and Fix-C.}
 The long rate is only as well-behaved as the companion belief rate that feeds $pv_i$ in
@@ -813,15 +821,27 @@ The long yield and the cash rate anchor the household bank-rate complex.  The mo
   \;+\; \varepsilon^{LH}_t.
 \end{equation}
 
-The AU-specific feature is the cash-rate weight $\omega_{LH} = 0.8829$: Australian
-mortgages are predominantly variable-rate, so the mortgage anchor is roughly 88\,per\,cent
-cash rate and only 12\,per\,cent the ten-year.  Estimation on RBA/ABS mortgage-rate
-data gives smoothing $\rho_{LH} = 0.7996$ ($t = 20.65$, $R^2 = 0.949$, $N = 127$) and a
-spread $\mathit{spread}_{LH} = 0.6851$\,\%/q ($\approx 2.7$\,per\,cent annual).  Anchoring
+The AU-specific feature is the cash-rate weight $\omega_{LH} = 1$: Australian mortgages are
+predominantly variable-rate, so the mortgage anchor is the cash rate alone.  This is both the
+institutional prior and what the data say once the right rate is used.  The weight was
+carried at $0.8829$ until 2026-08-10, estimated on RBA F5 \texttt{FILRHLBVS} --- the posted
+\emph{standard} variable rate, a list price that Australian banks discount heavily.  It
+overstates the rate actually paid on outstanding owner-occupier housing credit (RBA F6
+\texttt{FLRHOOTA}) by $2.19$\,percentage points annualised, comparable to the entire spread
+being estimated.  On that vintage neither anchor leg was identified (cash $t = +1.26$,
+ten-year $t = +1.13$), so $0.8829$ was a ratio of two insignificant coefficients.  On the
+discounted vintage (\texttt{FILRHLBVD}, $N = 86$) the cash leg is significant ($t = +2.10$)
+and the ten-year leg is wrong-signed and insignificant ($t = -0.18$), implying
+$\omega_{LH} = 1.04$; on the outstanding vintage ($N = 25$) the same pattern gives $1.11$
+(cash $t = +8.08$).  Re-deriving the other two under $\omega_{LH} = 1$ on the discounted
+vintage gives smoothing $\rho_{LH} = 0.7917$ ($t = +11.48$) and a spread
+$\mathit{spread}_{LH} = 0.6183$\,\%/q ($\approx 2.5$\,per\,cent annual); the smoothing is
+essentially unmoved from the superseded $0.7996$, so Australia's slow mortgage repricing is a
+property of the data rather than of the bad vintage.  Anchoring
 the mortgage rate on the ten-year rate alone ($\omega_{LH} = 0$) would leave the household
 cash-flow channel structurally inactive: because a transitory cash-rate shock barely moves the
 ten-year under the expectations hypothesis, that design delivers only about $0.001$\,\%/q
-mortgage-rate response per 100\,basis-point tightening.  With the blended anchor the same
+mortgage-rate response per 100\,basis-point tightening.  With the cash anchor the same
 tightening moves $i^{LH}$ by $\approx +0.15$\,\%/q at Q9, activating the variable-rate
 cash-flow chain.
 

@@ -20,13 +20,13 @@ $\beta_u^{bel}$        & Belief unemployment-gap response (contemp.; native, $\t
 $\kappa_{10}$          & Long-rate PV discount ($\approx$10-yr duration) & 0.97 & Calibrated                   & --- \\
 $\rho_{tp}$            & Term-premium AR(1) persistence          & 0.8807 & Estimated ($t=20.6$, $R^2=0.77$, $N=131$) & \texttt{results\_term\_premium.txt} \\
 $tp_{ss}$              & Term-premium steady state (\%/q)        & 0.30   & Calibrated (implied 0.18\,\%/q) & \texttt{results\_term\_premium.txt} \\
-$\beta_1^{tp}$         & TP loading on lagged output gap         & 1.0    & Calibrated                   & spec \\
+$\beta_1^{tp}$         & TP loading on lagged output gap         & 0      & Zero: unidentified in AU data, every point estimate wrong-signed & \texttt{results\_financial\_block\_xm.txt} \\
 $\beta_2^{tp}$         & US$\to$AU term-premium pass-through     & 0.30   & Adopted (no clean AU latent TP series) & \texttt{results\_term\_premium.txt} \\
 $\rho_{ustp}$          & US TP-gap AR(1)                         & 0.90   & Calibrated (ACM 10Y literature) & \texttt{results\_term\_premium.txt} \\[6pt]
 \multicolumn{5}{l}{\textit{Panel C\quad Household mortgage and deposit rates \eqref{eq:mortgage_rate}}} \\[2pt]
-$\rho_{LH}$            & Mortgage-rate smoothing                 & 0.7996 & Estimated ($t=20.65$, $R^2=0.949$, $N=127$) & \texttt{results\_mortgage\_anchor.txt} \\
-$\omega_{LH}$          & Cash-rate share of mortgage anchor      & 0.8829 & Estimated (cash $t=3.21$; 10Y $t=0.50$) & \texttt{results\_mortgage\_anchor.txt} \\
-$\mathit{spread}_{LH}$ & Mortgage spread over anchor (\%/q)     & 0.6851 & Estimated (sample-mean margin) & \texttt{results\_mortgage\_anchor.txt} \\
+$\rho_{LH}$            & Mortgage-rate smoothing                 & 0.7917 & Estimated ($t_{HAC}=11.48$, $N=86$, discounted vintage) & \texttt{results\_financial\_block\_xm.txt} \\
+$\omega_{LH}$          & Cash-rate share of mortgage anchor      & 1      & Imposed; data-supported (10Y leg wrong-signed on both correct vintages) & \texttt{results\_financial\_block\_xm.txt} \\
+$\mathit{spread}_{LH}$ & Mortgage spread over anchor (\%/q)     & 0.6183 & Estimated (margin over cash, discounted vintage) & \texttt{results\_financial\_block\_xm.txt} \\
 $\rho_{dep}$           & Deposit-rate smoothing                  & 0.80   & Calibrated                   & spec \\
 $\omega_{dep}$         & Cash-rate share of deposit anchor       & 0.70   & Calibrated                   & spec \\
 $\mathit{spread}_{dep}$& Deposit margin below anchor (\%/q)     & -0.15  & Calibrated                   & spec \\
