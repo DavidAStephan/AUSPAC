@@ -828,6 +828,7 @@ parameters
 	rho_rKB_aux
 	rho_s
 	nfa_reval
+	chi_nfa_i
 	theta_nfa
 	nfa_gdp_ss
 	rho_stab_1
@@ -1513,7 +1514,49 @@ theta_rer_com = 0.214;   // PERMANENT Dutch-disease real appreciation. CANDIDATE
                          // measured value at which a permanent ToT shock is REAL-NEUTRAL at theta_dem=0 (LR yhat_au
                          // zero-crossing; research/theta_zero_closure_2026-08-08/DIAG_DIALS.txt PANEL B; end/peak
                          // 0.018 at Q400). The :2595 real-neutrality claim was previously enforced by the drain.
-nfa_reval = 0.45;      // "~45% of GDP net foreign-currency exposure" -- an ANNUAL-GDP-class figure. FLAGGED
+// nfa_reval -- MEASURED 2026-08-11, register ticket 5.39 CLOSED and its proposed 4x rescale REFUTED.
+// The old provenance ("~45% of GDP net foreign-currency exposure", an ANNUAL-GDP-class figure sitting
+// beside quarterly-GDP-class flow legs) implied nfa_reval should be 0.45*4 = 1.80. Direct measurement
+// says otherwise. Regressing the ABS 5302 T2 "changes in position reflecting exchange rate changes"
+// line on the TWI change, in the model's own quarterly-GDP class, gives 0.384 (se 0.062, t 6.20,
+// R2 0.205, n=151; AUD/USD basket 0.358, se 0.048, t 7.43). 0.45 sits ~1.1 se from that estimate and
+// is NOT rejected; 1.80 is 22.8 se away and IS. So the value stays and the provenance is replaced by
+// the estimate. TIMING MATTERS: the quarter-AVERAGE TWI attenuates this to 0.213 (t 2.62) because the
+// stock is end-of-quarter -- use end-of-quarter FX. ⚠ CAVEAT, not a defect to fix here: the ABS "price
+// changes" component is negatively correlated with the FX component, so fx+price together give ~0.014
+// (t 0.14) -- i.e. the NET valuation effect on the NIIP is statistically zero, and this leg models the
+// FX translation channel only. Offsetting it would need a global equity-price state the model lacks.
+// research/bop_netlending_2026-08-11/D1_bop_facts.py sections 3 and 7.
+nfa_reval = 0.45;     // FX revaluation of the net foreign position: pp of GDP per 1% real depreciation
+// chi_nfa_i -- NET INTEREST INCOME ON THE FOREIGN POSITION. NEW 2026-08-11. This is the debt-dynamics
+// feedback every comparator has and AUSPAC did not: PEER-A D19/D21 (ydpoz = vdpoaz(-1)*ri90/400 +
+// vdpofz(-1)*wrigl/400), PEER-B netlendingblock (YDEZ_xy = VDEZ_xy(-1)*rde_xy), ECB-MC eq.64-65 (foreign
+// assets earn R_US10Y, foreign liabilities pay the DOMESTIC long rate). Before this, inc_out_gap was a
+// mining-dividend leg alone, so a larger net foreign debt cost the current account nothing.
+// ESTIMATED on ABS 5302 T16 net interest income vs net foreign debt x the 10y yield:
+//   NII/Y = 0.500 * (i10 * NFD/Y),  HAC(8) se 0.067, t 7.43, R2 0.704, n=133 (1993Q1-2026Q1);
+//   ex-COVID 0.483 (t 6.57), 2nd half 0.506 (t 5.84), 1st half 0.299 (t 2.01) -- same sign throughout.
+// The 0.50 (not 1.0) is the NET concept: gross foreign assets earn interest back, and much of the debt
+// is short-dated or hedged. Applied to the WHOLE nfa_gdp rather than a debt slice because Australia's
+// NIIP is 94% net debt (-47.0% of annual GDP vs -49.8% total) and, as PEER-A D37 makes explicit, the
+// marginal financing instrument IS debt. ⚠ The residual ~6% equity slice is double-counted against the
+// phi_fo mining-dividend leg; that is inside the estimate's own noise.
+// ⚠ SCOPE: the STOCK leg only. The companion RATE leg (d income / d i10 = chi * nfa_level_ss, with the
+// measured nfa_level_ss = -188.16 in quarterly-GDP class) was DELIBERATELY NOT IMPLEMENTED. It would
+// route i_10y into nfa_gdp -> alpha_s_nfa -> s_gap, and at the committed alpha_s_nfa/theta_nfa it makes
+// a 100bp rate rise DEPRECIATE the AUD by ~4.2% -- wrong-signed for monetary transmission, and large
+// only because of the 1/theta_nfa = 20 amplification that section 4 below shows has no empirical
+// support. Re-open it only together with M7. research/bop_netlending_2026-08-11/.
+chi_nfa_i = 0.50;     // Pass-through from the net foreign position to net interest income, as a fraction of the long rate
+// ⚠ theta_nfa HAS NO EMPIRICAL SUPPORT AND IS A PURE BK DEVICE (measured 2026-08-11). AU NIIP/GDP,
+// 1988Q3-2026Q1: AR(1) rho = 1.0078 (se 0.0150), ADF-style t on (rho-1) = +0.52 -- a unit root is not
+// rejected and the point estimate is ABOVE one. None of the comparators error-corrects the NIIP stock:
+// ECB-MC eq.62 is a pure accumulation (NFA_t - NFA_t-1 = TB_t + REST_t), peer AU models D38 accumulate
+// flows into stocks, and FR-BDF's stabilisation rules act on NET LENDING RATIOS, not the stock, and are
+// explicitly "non-aggressive". theta_nfa is what keeps nfa_gdp stationary and BK-safe under the forward
+// jumpers, so it must stay -- but the 1/theta_nfa = 20 level gain it hands the FEER leg is an ARTEFACT
+// OF THAT DEVICE, not a measurement. This is the quantitative core of the open M7 ticket; do not read
+// any FEER elasticity built on 1/theta_nfa as data-supported. research/bop_netlending_2026-08-11/.
 theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q -- this
 nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
@@ -3374,17 +3417,42 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	ln_GN  =  ln_G  + p_Qg_level/100;         // nominal government
 	[blockname='',name='tbn_gdp']
 	tbn_gdp =  w_x*(ln_XN - ln_YEN) - w_m*(ln_MN - ln_YEN);   // nominal trade balance / GDP (x100 = pp of GDP); SS=0
-	// tb_gap retains the bounded STATIONARY cointegrating-residual (EC-gap) construction — the only form that keeps
-	// nfa_gdp BK-safe in both regimes (an actual nominal CA drifts under the HYBRID forward jumpers). Report-only.
+	// ⚠ tbn_gdp feeds nothing live — it is the nominal trade balance/GDP, and nfa_gdp/ca_gap read tb_gap below
+	// instead. That is deliberate, not an oversight: tb_gap retains the bounded STATIONARY cointegrating-
+	// residual (EC-gap) construction, the only form that keeps nfa_gdp BK-safe in both regimes (an actual
+	// nominal CA drifts under the HYBRID forward jumpers). The two are DIFFERENT OBJECTS — tbn_gdp is a
+	// price-and-volume identity, tb_gap is a volume-gap construct with a single w_x_res*w_x*pcom_gap ToT
+	// patch and no import-price leg at all. Do not "reconcile" them by pointing nfa_gdp at tbn_gdp.
+	//
+	// ⚠ WHAT THIS BLOCK DOES NOT MODEL, measured 2026-08-11 on ABS 5302 T1 (1988Q3-2026Q1, % of ANNUAL GDP):
+	//     current account    -3.50      goods & services   -0.25
+	//     primary income     -3.21      secondary income   -0.04
+	// Australia's current account is almost ENTIRELY the primary-income deficit: |primary| is 12.9x |G&S|.
+	// This block builds its CA out of the -0.25 component and proxies the -3.21 one. Of that -3.21, the
+	// net-interest leg (-1.81) is now carried by chi_nfa_i in inc_out_gap below and the equity/dividend
+	// residual (-1.40) by the phi_fo mining-dividend leg. Neither is a full income account: there is no
+	// secondary-income leg (small, -0.04) and no compensation-of-employees leg. Sizing before extending:
+	// the equity leg is CORRECTLY specified off mining profitability rather than off a stock, because
+	// equity income does NOT scale with the net foreign equity stock (t -3.18, R2 0.07, PERVERSE sign) —
+	// which is also how PEER-A D17 writes it (dividends off the return on capital, not a fixed yield).
 	[blockname='',name='tb_gap']
 	tb_gap =  100 * (-w_x * x_gap + w_m * (w_m_ne * m_ne_gap + w_m_e * m_e_gap)) + w_x_res * w_x * pcom_gap;   // bounded EC-residual trade balance (nfa_gdp converges)
 	[blockname='',name='inc_out_gap']
-	inc_out_gap = phi_fo * w_qn_m * (pcom_level + 100 * q_m_gap);   // P2 (2026-06-25): foreign income outflow reads the OBSERVED price level -> permanent ToT durably lifts foreign dividend outflow. Bit-identical for transitory (pcom_level==pcom_gap).
+	inc_out_gap = phi_fo * w_qn_m * (pcom_level + 100 * q_m_gap) - chi_nfa_i * ((i_ss + tp_ss)/100) * nfa_gdp(-1);   // P2 (2026-06-25): foreign DIVIDEND outflow reads the OBSERVED price level -> permanent ToT durably lifts it. Bit-identical for transitory (pcom_level==pcom_gap). BOP-1 (2026-08-11): + the NET INTEREST leg on the foreign position -- a better net asset position (nfa_gdp up) EARNS interest, so the outflow falls; chi_nfa_i=0.50 is the estimated pass-through (see its assignment). Rate written as (i_ss+tp_ss)/100 so the %/q -> fraction bridge is VISIBLE and the leg tracks i_ss/tp_ss automatically; the SS rate (not live i_10y) is deliberate -- see the chi_nfa_i scope note. SS-safe: nfa_gdp=0 at SS so the term vanishes. Reads nfa_gdp(-1), so no simultaneity with the nfa_gdp equation below.
 	[blockname='',name='nfa_gdp']
 	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (100 * (s_gap - s_gap(-1)));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary) (report-only)
 
 	[blockname='',name='nfa_bar']
-	nfa_bar = (1 - theta_nfa)*nfa_bar(-1) - phi_fo*w_qn_m*pcom_bar;                                    // equilibrium NFA/GDP trend (foreign-owned mining leg)
+	nfa_bar = (1 - theta_nfa + chi_nfa_i*((i_ss + tp_ss)/100))*nfa_bar(-1) - phi_fo*w_qn_m*pcom_bar;   // equilibrium NFA/GDP trend (foreign-owned mining leg)
+	// ⚠ LOAD-BEARING INVARIANT (learned the hard way, 2026-08-11): nfa_bar's autoregressive coefficient
+	// MUST equal nfa_gdp's. The FEER leg in s_gap reads the DIFFERENCE (nfa_gdp - nfa_bar), and under a
+	// PERMANENT commodity shock each side converges to its own flow/decay ratio; the difference is only
+	// well-behaved when the two decays are identical. Adding the chi_nfa_i interest leg to nfa_gdp alone
+	// left nfa_bar decaying at theta_nfa while nfa_gdp decayed at theta_nfa - chi_nfa_i*(i_ss+tp_ss)/100,
+	// and that mismatch alone moved the eps_tot_perm terminal s_gap response from +0.049% to +1.058% (21x)
+	// and flipped the terminal yhat_au sign — check_bk_var fxphase and nonmon both FAILED. It is also the
+	// right economics: an equilibrium net foreign position pays interest on the equilibrium debt exactly
+	// as the actual one does. If either decay is ever edited, edit BOTH.
 
 	[blockname='',name='ca_gap']
 	// current-account/GDP gap = trade-balance gap minus net income outflows. Stationary by construction. Report-only.

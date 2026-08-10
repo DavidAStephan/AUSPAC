@@ -127,7 +127,15 @@ if NONMON
     %             the quantity that actually matters is ratcheted directly and the ratio can be
     %             re-pinned on its merits without ever un-watching the tail.
     NM_REV_EXEMPT  = {'eps_tot_perm','yhat_au'};   % ONE {shock,gap-target} pair: reversion advisory, magnitude binding
-    NM_REV_PIN     = 0.1656;                       % pinned |end|/|peak| for that pair
+    %   0.1761 -- 2026-08-11, BOP-1 ADOPTED (chi_nfa_i net-interest leg in inc_out_gap).
+    %             THE METRIC FIRED FROM ITS NUMERATOR THIS TIME, AND ONLY JUST: end -0.0286% ->
+    %             -0.0290% (+1.4%), peak -0.1648% -> -0.1647% (flat). The 2026-08-09 lesson above
+    %             worked exactly as designed -- NM_END_PIN, the absolute tail this ratchet exists to
+    %             watch, is UNMOVED at 0.029 and PASSES (tol 0.006), so the ratio is re-pinned on its
+    %             merits with the meaningful quantity still ratcheted. Interest now accrues on the
+    %             permanent NIIP deterioration a permanent ToT shock leaves behind, which is a real
+    %             (and correct) permanent hold; it is simply a tiny one.
+    NM_REV_PIN     = 0.1761;                       % pinned |end|/|peak| for that pair
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
     % ---- NM_END_PIN: the tail itself, in levels, pinned independently of the ratio (2026-08-09) ----
     % Added because the XM-Q re-pin above showed the ratio moving purely through its denominator.
@@ -233,8 +241,27 @@ rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 % the phase balance, which is where the discriminating power lives. Both must hold.
 FX_WIN       = 12;               % quarters. Transmission horizon: every regime's trough is inside
                                  % it (Q3/Q4/Q7, and Q7 historically) and every hump is outside it.
-FX_PHASE_PIN = 0.969508;         % |hump|/|trough|, REGIME=0, re-measured 2026-08-11 after the kappa_w
-                                 % 416.9313 -> 417.2426 Tier-3 Leg D re-pin (was 0.969392; +1.2e-04).
+FX_PHASE_PIN = 0.999298;         % |hump|/|trough|, REGIME=0, re-measured 2026-08-11 after BOP-1 (the
+                                 % chi_nfa_i net-interest leg in inc_out_gap). Was 0.969508; +0.0298.
+                                 % ⚠⚠ ADJUDICATED, NOT ABSORBED, AND THE HEADROOM IS NOW GONE. The
+                                 % hump grew +0.5446% -> +0.5605% @Q20 (+2.9%) while the APPRECIATION
+                                 % phase -- the actual monetary-transmission claim -- is untouched
+                                 % (trough -0.5617% -> -0.5609% @Q7). Cause is understood and is the
+                                 % correct economics: a tightening appreciates the AUD, worsens the
+                                 % trade balance, accumulates foreign debt, and that debt now ACCRUES
+                                 % INTEREST, so the later FEER correction is bigger. chi_nfa_i=0.50 is
+                                 % estimated (HAC t 7.43, ex-COVID 0.483) and is not negotiable against
+                                 % a stylised fact. HYBRID and full-MCE both still PASS fxphase.
+                                 % ⚠⚠ BUT THE RATIO IS NOW 0.9993 ~ 1.000: at 1.0 the medium-horizon
+                                 % DEPRECIATION exactly equals the impact APPRECIATION, and past it the
+                                 % overshoot reverses the sign of the medium-run FX response. Only
+                                 % FX_PHASE_TOL now stands between the model and that boundary. This is
+                                 % the M7 quantity, and BOP-1 measured WHY it is so sensitive: the gain
+                                 % is 1/theta_nfa = 20, and theta_nfa has NO empirical support at all
+                                 % (AU NIIP/GDP AR(1) rho = 1.0078, ADF-style t = +0.52 -- a unit root
+                                 % is not rejected). Treat any further growth in this hump as BLOCKING
+                                 % and resolve M7 rather than re-pinning a third time.
+                                 % research/bop_netlending_2026-08-11/.
 FX_PHASE_TOL = 0.02;             % ABSOLUTE on the ratio. Deliberately tighter than the kappa_pi
                                  % move (~0.03 across 5.1182->8.5191): a change that shifts the
                                  % phase balance enough to matter must be ADJUDICATED and RE-PINNED,

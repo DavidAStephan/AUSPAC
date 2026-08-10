@@ -393,12 +393,24 @@ Blanchard--Kahn safe in the forward HYBRID/MCE regimes where a nominal current a
 drift under the financial jumpers. The NIIP/GDP stock mean-reverts through $-\theta_{nfa}$
 (stock-EC speed, half-life $\approx 14$ quarters) toward $\overline{nfa}^{ss} = 0$ (gap form),
 receives the trade balance net of the primary-income outflow, and is revalued by the FX change at
-the calibrated net-exposure share $nfa^{reval} = 0.45$ (a one-per-cent depreciation lifts the
-NIIP by approximately $0.45$~pp of GDP). The current-account gap is $ca\_gap_t = tb\_gap_t -
+the net-exposure share $nfa^{reval} = 0.45$: a one-per-cent real depreciation lifts the NIIP by
+$0.45$~pp of quarterly GDP, Australia's net foreign-currency position being a net \emph{asset}
+despite its net debtor status. That value is corroborated directly. Regressing the ABS 5302
+Table~2 ``changes in position reflecting exchange rate changes'' line on the end-of-quarter
+trade-weighted index, in the same quarterly-GDP class, gives $0.384$ (standard error $0.062$,
+$t = 6.20$, $n = 151$), against which $0.45$ sits about one standard error away. Timing is
+material: using the quarter-\emph{average} index instead of the end-of-quarter one attenuates the
+estimate to $0.213$, because the stock being revalued is an end-of-quarter stock. One caveat
+belongs with the estimate. The ABS price-revaluation component is negatively correlated with the
+exchange-rate component, and the two together give $0.014$ ($t = 0.14$) --- the \emph{net}
+valuation effect on the NIIP is statistically indistinguishable from zero. Equation~\eqref{eq:nfa}
+carries the currency-translation channel only; offsetting it would require a global asset-price
+state the model does not have. The current-account gap is $ca\_gap_t = tb\_gap_t -
 inc\_out\_gap_t$, where the primary-income outflow is the foreign-dividend leg,
 %
 \begin{equation}
-inc\_out\_gap_t = \phi_{fo}\,w^{QN}_{\secm}\,\bigl(pcom^{lev}_t + 100\,q^{\secm}_{gap,t}\bigr),
+inc\_out\_gap_t = \underbrace{\phi_{fo}\,w^{QN}_{\secm}\,\bigl(pcom^{lev}_t + 100\,q^{\secm}_{gap,t}\bigr)}_{\text{foreign dividends on mining equity}}
+  \;-\; \underbrace{\chi^{i}_{nfa}\,\tfrac{\bar\imath + \overline{tp}}{100}\,nfa\_gdp_{t-1}}_{\text{net interest on the foreign position}},
 \label{eq:inc_out}
 \end{equation}
 %
@@ -407,9 +419,43 @@ profit to foreign owners through this channel; the same slice is subtracted from
 target's income base, ensuring that national income and GDP diverge by the correct amount for a
 predominantly foreign-owned mining sector.
 
+The second leg is the debt-dynamics feedback: a better net foreign position earns interest, so
+the outflow falls. It is the AUSPAC counterpart of PEER-A's D19/D21 interest-payment identities,
+PEER-B's $YDEZ_{xy} = VDEZ_{xy,t-1}\,rde_{xy}$ income flows, and ECB-MC's equations~(64)--(65), in
+which foreign assets earn the foreign long rate and foreign liabilities pay the domestic one.
+Its scale is estimated, not assumed. Regressing net interest income on foreign debt against the
+product of the ten-year yield and the net foreign debt stock (ABS 5302 Table~16, 1993Q1--2026Q1)
+gives $\chi^{i}_{nfa} = 0.500$ with an $n=133$ HAC(8) standard error of $0.067$ ($t = 7.43$,
+$R^2 = 0.70$); the estimate is stable across subsamples ($0.483$ ex-COVID, $0.506$ on the second
+half). The coefficient is a half rather than unity because the concept is \emph{net}: gross
+foreign assets earn interest back, and a large share of the liabilities is short-dated or hedged.
+It is applied to the whole NIIP rather than to a debt slice because Australia's NIIP is
+$94$~per~cent net debt ($-47.0$ against $-49.8$~per~cent of annual GDP) and, as PEER-A's D37 makes
+explicit, the marginal financing instrument is debt.
+
+Two features of the Australian external position discipline this block, and both are measured on
+ABS 5302 Table~1 over 1988Q3--2026Q1 in per cent of annual GDP. First, the current account
+($-3.50$) is almost entirely the \emph{primary income} deficit ($-3.21$), not the trade balance:
+goods and services average $-0.25$ and secondary income $-0.04$, so the primary-income balance is
+$12.9$ times the goods-and-services balance in mean magnitude. A model of the Australian current
+account that stops at the trade balance is modelling the smaller half of it. Second, the two legs
+of equation~\eqref{eq:inc_out} are specified differently on purpose. Net interest income scales
+with the debt stock, as above; equity income does \emph{not} scale with the net foreign equity
+stock, and a regression of one on the other returns a perversely signed coefficient
+($t = -3.18$, $R^2 = 0.07$). The dividend leg is therefore written off mining profitability rather
+than off a stock and a yield --- which is also how PEER-A writes its D17, driving remitted profits
+off the realised return on capital.
+
 The FEER anchor $\overline{nfa}_t$ is model-consistent: it follows the same recursion the NIIP
 law follows under the permanent foreign-dividend outflow, so a permanent terms-of-trade shift
-produces no spurious permanent wedge in the stationary FEER-stabiliser deviation. The RER gap
+produces no spurious permanent wedge in the stationary FEER-stabiliser deviation. That matching
+is load-bearing rather than cosmetic. The stabiliser reads the \emph{difference}
+$nfa\_gdp_{t-1} - \overline{nfa}_{t-1}$, and under a permanent commodity shock each side converges
+to its own ratio of flow to decay, so the difference is well behaved only when the two decay
+rates are identical. Adding the interest leg of equation~\eqref{eq:inc_out} to the NIIP law while
+leaving $\overline{nfa}$ decaying at $\theta_{nfa}$ alone moves the terminal RER response to a
+permanent terms-of-trade shock from $+0.05$ to $+1.06$~per~cent and flips the sign of the terminal
+output-gap response; the anchor carries the same interest term for that reason. The RER gap
 reads a FEER competitiveness stabiliser $-\alpha^{nfa}_s\,(nfa\_gdp_{t-1} -
 \overline{nfa}_{t-1})$ with $\alpha^{nfa}_s = 0.002$ (Section~\ref{sec:rer}): an above-equilibrium
 NIIP nudges the AUD to appreciate, providing a feedback loop that prevents unbounded NIIP
@@ -424,7 +470,17 @@ $78.1$~per~cent (Hybrid) / $84.3$~per~cent (full MCE) in the forward regimes ---
 other term in equation~\eqref{eq:s_gap}, and more than all of its interest-rate legs combined.
 Neither $\alpha^{nfa}_s = 0.002$ nor the reversion speed $\theta_{nfa} = 0.05$ that supplies the
 gain $1/\theta_{nfa}$ multiplying it has been estimated or swept; both are open, they have to be
-settled together, and Section~\ref{sec:properties:peer} sets out what is known about each. The
+settled together, and Section~\ref{sec:properties:peer} sets out what is known about each. On
+$\theta_{nfa}$ one thing is now known and it is negative: the stock error correction has no
+counterpart in the data. An AR(1) fitted to Australian NIIP/GDP over 1988Q3--2026Q1 returns
+$\rho = 1.008$ (standard error $0.015$), so a unit root is not rejected and the point estimate
+lies above one. Nor does it have a counterpart in the peer models: ECB-MC's equation~(62) is a
+pure accumulation, $N\!F\!A_t - N\!F\!A_{t-1} = TB_t + REST_t$; peer AU models's D38 accumulate
+flows into stocks without correction; and FR-BDF's stabilisation rules act on net \emph{lending}
+ratios rather than on the stock, and are explicitly non-aggressive. $\theta_{nfa}$ is what keeps
+$nfa\_gdp$ stationary and Blanchard--Kahn safe under the forward jumpers and so cannot simply be
+removed, but the $1/\theta_{nfa} = 20$ level gain it hands the FEER stabiliser should be read as
+an artefact of that device and not as a measured elasticity. The
 NFA-to-consumption link is switched off ($\kappa_{nfa} = 0$): it was
 data-rejected and, because $nfa\_gdp$ shifts persistently under shocks, would break gap reversion
 in the consumption block.
@@ -785,10 +841,10 @@ Australia is a net commodity exporter, so a commodity boom is the canonical ``go
 the model exists to evaluate. The textbook terms-of-trade story is large and demand-led: a
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
-raises real GDP only $+0.598$~per~cent at Q50, while the output gap's peak response is an
+raises real GDP only $+0.616$~per~cent at Q51, while the output gap's peak response is an
 early dip to $-0.500$~per~cent at Q16
 (both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
-appreciates strongly ($\gap{s}$ troughs at $-4.099$~per~cent at Q15), and the response is
+appreciates strongly ($\gap{s}$ troughs at $-4.231$~per~cent at Q15), and the response is
 inflationary early (CPI inflation $+0.293$~\%/quarter at Q1; VA-price inflation
 $+1.422$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
 The output-gap dip reflects demand lagging the supply
@@ -885,7 +941,7 @@ Q9 --- is a distinctive feature relative to models that rely more heavily on the
 monetary transmission.
 
 \textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.099$~per~cent at Q15. It is \emph{not} the UIP/monetary-reaction channel that carries this.
+$-4.231$~per~cent at Q15. It is \emph{not} the UIP/monetary-reaction channel that carries this.
 The boom is inflationary early (CPI inflation $+0.293$~\%/quarter at Q1; VA-price inflation
 $+1.422$~\%/quarter at Q1) and the policy rate does respond, but a term-by-term attribution of the
 cumulative Q13 appreciation in the production VAR (Section~\ref{sec:rer}) puts the endogenous
