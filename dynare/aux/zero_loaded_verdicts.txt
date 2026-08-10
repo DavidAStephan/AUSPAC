@@ -1,0 +1,22 @@
+# zero_loaded_verdicts.txt -- adjudicated verdicts for Section 1 of check_zero_loaded.py.
+#
+# Section 1 reports states that are WEIGHTLESS IN EVERY expectation vector they appear in
+# (|loading| < 1e-3 x the largest same-unit-class loading in that vector, in the best case
+# across all ten h_pac_*/pv_* vectors). Some of those are deliberate design; some are real
+# findings. This file records which, so the guard fails only on a state in NEITHER list --
+# i.e. so it catches the NEXT zero-loaded channel instead of restating the known ones.
+#
+# FORMAT:  <state>  EXPECTED|OPEN  <one-line reason, or a pointer to the ruling>
+# Adding a line is an adjudication. Do not add one to silence the guard.
+
+c_hat          EXPECTED  rho_c_aux = 0 in aux_consumption.mod, so the PAC target has no own persistence and the h-vector's loading on its own lag is exactly 0 BY CONSTRUCTION. Arithmetic, not a dead channel. (If rho_c_aux is ever made non-zero, this line goes stale and the guard will say so.)
+
+pibar_us       EXPECTED  Nothing in the companion reads pibar_us -- var_pi_us_gap is driven by its own lag and yhat_us, not by the US inflation anchor. It is a leaf carried for steady-state symmetry with pibar_au/ibar, exactly the anchor treatment build_pv_var.m documents (anchors are forecast OUT of the gap PV). A zero loading is the intended result.
+
+wt_H_real_gap  OPEN      The companion carries a var_wt_H_real_gap row, but b_HtM is DECLARED AND UNUSED in aux_consumption.mod's PAC host equation, so the state has no route to ln_c_level in the generating model and the loading is 0. b_HtM was also RETIRED live on 2026-08-09 (commit 04886fea). This is a companion state that reaches nothing. Cheap to resolve: either drop the row or drop the dead declaration. See register 1.-33 "smaller observations".
+
+s_gap          OPEN      The F5 FX belief state. Its only outlet in the companion is pi_m, and pi_m's only outlet is beta_pc_m_belief = -0.0003 -- a pure-prior zero (9% data contraction), wrong-signed, against a free-OLS estimate of +0.0310 (t = 1.41). AUSPAC's agents therefore form expectations in which the exchange rate has no route into expected inflation. This is register 1.-33 RULING 3, owed, recommended as a scoped test rather than a transcription.
+
+pi_m           OPEN      Same root cause as s_gap: the import-price state is read only through beta_pc_m_belief ~ 0. Resolves with ruling 3.
+
+pibar_au       OPEN      Same root cause again: pibar_au is read by b_pi_au_gap only inside the (piQ - pibar_au) and (pi_m - pibar_au) terms, whose loadings alpha_pc_belief and beta_pc_m_belief are both prior-dominated near zero (1% and 9% contraction). Resolves with ruling 3, and with ruling 2 if the belief-Phillips row is re-fitted as a package.

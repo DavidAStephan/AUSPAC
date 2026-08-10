@@ -113,6 +113,17 @@ dynare/*.png
 #     supply_data.mat, both lost to this rule before. ---
 !dynare/aux/prose_staleness_allowlist.txt
 
+# --- Check J ratchets (negated 2026-08-10). check_zero_loaded.py is USELESS without these two:
+#     zero_loaded_pin.txt pins the set of exactly-zero parameters and zero_loaded_verdicts.txt
+#     carries the EXPECTED/OPEN adjudication per weightless state. Swallowed by the blanket
+#     *.txt rule, a fresh clone would silently AUTO-CREATE an empty pin on first run and report
+#     every known-benign case as UNEXPLAINED -- i.e. the guard would either block on nothing or
+#     block on everything, and in both cases stop catching the next real one. Exactly the class
+#     that already cost this repo the C18 report (§5.25), supply_data.mat, and the Check G
+#     allowlist above. ---
+!dynare/aux/zero_loaded_pin.txt
+!dynare/aux/zero_loaded_verdicts.txt
+
 # --- Tracked supply-block data (negated 2026-07-28). dynare/supply_data.mat and
 #     supply_data_sector.mat were NEVER tracked and had gone missing, which silently killed the
 #     whole report_hac_tstats battery AND thirteen estimators (they are loaded by
