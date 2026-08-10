@@ -2047,13 +2047,18 @@ b_ECM_pm_e  = 0.10;     // ECM speed (+target-level; energy adjusts fast)
 // mortgage pass-through of the five models" finding is a property of the AU data, not of the
 // bad vintage. DW = 0.65 on the restricted regression (as on the incumbent's 0.56): residual
 // autocorrelation persists, so rho_lh remains the weakest-identified of the three.
-rho_lh = 0.7917;   // mortgage-rate smoothing (cash-anchored form; discounted-vintage re-estimate)
-omega_lh = 1.0;    // CASH-rate share of the mortgage anchor = 1: AU mortgages are variable-rate and no 10Y leg is identified on any correct-concept vintage
+rho_lh = 0.7917;   // @prov data/pac_blocks/results_financial_block_xm.txt 0.7917 | S2(b) omega=1 imposed, FILRHLBVD discounted vintage, t_HAC +11.48, N=86
+                   // mortgage-rate smoothing (cash-anchored form; discounted-vintage re-estimate)
+omega_lh = 1.0;    // @prov-exempt IMPOSED at 1 on institutional grounds (AU mortgages are variable-rate) and
+                   // CORROBORATED rather than estimated: the 10Y leg is wrong-signed and insignificant on BOTH
+                   // correct-concept vintages (t -0.18 discounted, t -1.32 outstanding), so there is no free
+                   // estimate to tag — the implied ratios are 1.0401 and 1.1147. See the XM-F2 note above.
 omega_coe = 0.15;   // CASH-rate share of cost-of-equity anchor (equity duration-long)
 omega_lb  = 0.5188; // CASH-rate share of business-loan anchor (estimated)
 omega_bbb = 0.10;   // CASH-rate share of BBB-bond anchor (long-duration bonds)
 uc_k_ss = w_COE*(i_ss+(1-omega_coe)*tp_ss+s_COE_ss) + w_LB_firms*(i_ss+(1-omega_lb)*tp_ss+s_LB_firms_ss) + w_BBB*(i_ss+(1-omega_bbb)*tp_ss+s_BBB_ss) + 100*delta_k - pi_ss_au;   // real-WACC user-cost SS (same blended expression as steady_state_model uc_k); assigned after omega_* above
-spread_lh = 0.6183; // XM-F2: mean margin of the mortgage rate over the (now pure-cash) anchor, %/q = 2.47 pp p.a. Discounted vintage FILRHLBVD under omega_lh=1; was 0.6851 on the posted-Standard vintage. Cross-check: the OUTSTANDING series (FLRHOOTA) gives 0.5837 on n=25 — too short to adopt, consistent in sign and size.
+spread_lh = 0.6183; // @prov data/pac_blocks/results_financial_block_xm.txt 0.6183 | S2(b) omega=1 imposed, FILRHLBVD discounted vintage, N=86
+                    // XM-F2: mean margin of the mortgage rate over the (now pure-cash) anchor, %/q = 2.47 pp p.a. Discounted vintage FILRHLBVD under omega_lh=1; was 0.6851 on the posted-Standard vintage. Cross-check: the OUTSTANDING series (FLRHOOTA) gives 0.5837 on n=25 — too short to adopt, consistent in sign and size.
 // House-price block ERROR-CORRECTS to a fundamental trend; ph_gap mean-reverts at root 1-lambda_ph=0.81.
 // Reporting-only (feeds only MAPI_hat) -> live IRFs bit-identical.
 rho_hd = 0.7140;        // hd_gap persistence (AR(1) of the dwellings-per-capita gap)
