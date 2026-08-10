@@ -1255,13 +1255,28 @@ b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
 rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 lambda_w = 0.4979;   // wage own-lag persistence (constrained OLS on AENA, dln_prod-CORRECTED estimator 2026-07-24;
 gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
-kappa_w  = 351.7;  // wage-Phillips slack slope on pv_u_gap. CLASSIFICATION: CALIBRATED-DISCLOSED (was mislabelled
+kappa_w  = 416.9313;  // RE-PINNED 2026-08-10 (Tier-3 Leg D, register §1.-33). kappa_w is a DERIVED literal
+                   //   = kappa_w_effective_tgt / lambda_companion = 34.32 / 0.08231571.
+                   // The belief companion moved when rho_u_gap was re-estimated 0.9123 -> 0.8261, which cut the
+                   // stationary slope of pv_u_gap on u_gap by 16.0% (lambda 0.09800361 -> 0.08231571). Leaving the
+                   // literal at 351.7 would have dropped the EFFECTIVE wage-Phillips slack slope from 0.3447 to
+                   // 0.2895 %/q per pp against its 0.3432 calibration target -- a 15.6% weakening of the wage block
+                   // that no one chose. Re-pinning holds the effective slope AT the target (gap now 0.00%).
+                   // This is the 2026-07-25 companion-space pinning doctrine applied as written: normalisation
+                   // constants pin to the belief companion's OWN moments, and the realised live slope is a
+                   // diagnostic, never a target. Leg D fired exactly as designed and was adjudicated, not widened.
+                   // ALSO RETIRED HERE: the +0.431% legacy Monte-Carlo offset the 351.7 literal carried (it was
+                   // pinned 2026-07-04 off an MC lambda of 0.0976 with ~0.7% sampling sd). The new literal is
+                   // derived from the EXACT Lyapunov lambda, so kappa_w_calib_offset returns to ~0.
+                   // [SUPERSEDED: 351.7, pinned 2026-07-04.]
+                   // wage-Phillips slack slope on pv_u_gap. CLASSIFICATION: CALIBRATED-DISCLOSED (was mislabelled
 okun_coeff = -0.1143; // belief-Okun slope, CONTEMPORANEOUS combination.
                       // ⚠ PROVENANCE CORRECTED 2026-08-10: CALIBRATED (contraction 7%); free OLS -0.0839
-                      // (t=-3.22). Read WITH rho_u_gap (:1340): the pair implies a LONG-RUN belief Okun
-                      // elasticity of -1.32 pp-of-u per pp-of-gap, ~3x the conventional 0.3-0.5. The live
-                      // model has no Okun law at all (u_gap is structural, = -ln_n_level + phi_lfp*lfp_gap),
-                      // so this pair has no live counterpart and has never been checked against one.
+                      // (t=-3.22). Read WITH rho_u_gap: the pair implies a LONG-RUN belief Okun elasticity of
+                      // -0.71 pp-of-u per pp-of-gap (was -1.32, i.e. ~3x the conventional 0.3-0.5, before
+                      // rho_u_gap was re-estimated on 2026-08-10). The live model has no Okun law at all
+                      // (u_gap is structural, = -ln_n_level + phi_lfp*lfp_gap), so this pair has no live
+                      // counterpart and has never been checked against one.
 w_okun_nm  = 0.885216;                                                                              // non-mining weight in the belief-Okun output combination
 w_okun_nmk = 0.108147;
 w_okun_m   = 0.006637;

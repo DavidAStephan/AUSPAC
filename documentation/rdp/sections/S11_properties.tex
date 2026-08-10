@@ -211,12 +211,12 @@ long-rate response is an order of magnitude smaller than the cash-rate impulse a
 across model vintages, so its \emph{sign at the peak} should not be cited as a model property at
 all --- only its smallness should.  Tracked by \texttt{dynare/aux/check\_paper\_pins.py}
 (pre-commit Check~F), which is what surfaced both the disagreement and the reversal.}  Nominal GDP troughs
-at $-0.813$ per cent at Q7, decomposing exactly into a real leg of $-0.559$ per cent and a
-GDP-deflator leg of $-0.254$ per cent at that quarter.\footnote{\textbf{Re-measured 2026-08-10}
+at $-0.856$ per cent at Q8, decomposing exactly into a real leg of $-0.561$ per cent and a
+GDP-deflator leg of $-0.296$ per cent at that quarter.\footnote{\textbf{Re-measured 2026-08-10}
 and the previously-flagged \textbf{[unverified]} status is hereby discharged: the three figures
 now come from a fresh run of \texttt{dynare/diagnostics/nominal\_gdp\_trough.m} on the current
-build, and the real leg reconciles exactly with the committed $\ln Q$ trough of $-0.559$ per
-cent at Q7.  They supersede $-0.745$ / $-0.403$ / $-0.343$ at Q8 \textbf{[superseded]}, which
+build; the real leg is $\ln Q$ evaluated at the NOMINAL trough quarter Q8 ($-0.561$), one quarter
+past its own trough of $-0.566$ at Q7, which is why the two differ slightly.  They supersede $-0.745$ / $-0.403$ / $-0.343$ at Q8 \textbf{[superseded]}, which
 were measured on the 2026-07-28 model and whose real leg no longer reconciled with any committed
 pin.  The
 identity itself is not in question --- only the vintage of the three numbers.  Corrected 2026-07-28.  Earlier
@@ -264,7 +264,7 @@ Wage inflation $\pi_w$ (\%/q)                & -0.085 & Q5 \\
 \multicolumn{3}{@{}l}{\textit{External and nominal}} \\[2pt]
 Exchange rate $s^{gap}$ (\%)                 & -0.523 & Q7 \\
 Debt-service-ratio gap $d2y^{gap}$ (\%)      & -0.178 & Q10 \\
-Nominal GDP $\ln Y^{EN}$ (\%)                & -0.813 & Q7 \\
+Nominal GDP $\ln Y^{EN}$ (\%)                & -0.856 & Q8 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -274,7 +274,7 @@ Nominal GDP $\ln Y^{EN}$ (\%)                & -0.813 & Q7 \\
 $\times 1$).  Real-GDP, output-gap, and nominal pins from \texttt{CURRENT\_IRF\_PINS.txt}
 (current vintage); remaining rows from paper section~17, Table~17.1.  The nominal-GDP row
 is the model's own identity $\ln Y^{EN} = \ln Q + p^{Q,level}/100$ read directly off the
-default production build (real leg $-0.5587\%$ plus deflator leg $-0.2543\%$ at Q7, identity
+default production build (real leg $-0.5608\%$ plus deflator leg $-0.2956\%$ at Q8, identity
 residual $2.2\times10^{-16}$); it is measured by
 \texttt{dynare/diagnostics/nominal\_gdp\_trough.m} rather than pinned, because
 \texttt{CURRENT\_IRF\_PINS.txt} carries no nominal-GDP line.  $i_{10y}$ is
@@ -306,9 +306,9 @@ direct slack coefficient is insignificant --- so the disinflation that does occu
 through two channels: the wage-to-CPI leg (wage inflation $-0.1279$\,\%/q at Q5 carrying
 most of the nominal response; $-0.1256$ at Q4) and FX-induced import-price pass-through.  The wage channel
 rests on the AENA-anchored Phillips curve with present-value unemployment gap loading
-$\kappa_w = 351.7$ (on the fraction-class scale; the effective contemporaneous-gap slope
+$\kappa_w = 416.93$ (on the fraction-class scale; the effective contemporaneous-gap slope
 is $\approx 0.34$\,\%/q per 1\,pp unemployment gap, derived as 34.32 model units after
-the $\times 100$ fraction rescale, with $\kappa_w = 34.32/0.0976$ after PV normalization
+the $\times 100$ fraction rescale, with $\kappa_w = 34.32/0.08232$ after PV normalization
 --- distinct from the Taylor rule's $\beta_u = 0.644$\,\%/q per 1\,pp, which multiplies an
 explicit $100\,u^{gap}$ bridge and governs the policy rule's activity response).  Own-lag persistence is $\lambda_w = 0.4979$ (corrected from 0.356; log-of-logs bug in
 $\Delta\ln\mathrm{prod}$, fix-fleet A3, 2026-07-24) and CPI indexation
@@ -367,7 +367,7 @@ The somewhat deeper 24b troughs (relative to the 24a vintage) reflect the remova
 The housing and wealth block extends transmission into household balance sheets.  Under
 the 100\,bp tightening, the mortgage lending rate reprices rapidly toward the cash rate
 (weight $\omega_{LH} = 1$ on the cash leg); house prices fall ($ph^{gap}$ $-1.274\%$
-at Q7); leverage eases ($d2y^{gap}$ $-0.178\%$ at Q10); turnover contracts
+at Q7); leverage eases ($d2y^{gap}$ $-0.180\%$ at Q10); turnover contracts
 ($to^{gap}$ $-0.699\%$ at Q7); and net-equity wealth falls ($wealth^{gap}$ $-0.809\%$
 at Q15), propagating the contraction into household consumption with a lag.  This
 variable-rate cash-flow complex is the most distinctively Australian element of the
@@ -379,11 +379,11 @@ The three expectation regimes produce output-gap troughs whose ordering became, 
 the knife-edge earlier versions of this paper disclosed
 (Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  The ordering by depth is
 \begin{equation}
-  \text{MCE }(-0.5031\%) \;<\; \text{Hybrid }(-0.5281\%) \;<\; \text{VAR }(-0.5380\%),
+  \text{MCE }(-0.5243\%) \;<\; \text{Hybrid }(-0.5327\%) \;<\; \text{VAR }(-0.5451\%),
   \label{eq:regime_ordering}
 \end{equation}
 with the MCE trough at Q5, the Hybrid trough at Q6 and the VAR trough at Q7.
-The spread is $0.035$\,pp, against a $0.132$\,pp parameter-uncertainty band for the VAR
+The spread is $0.021$\,pp, against a $0.141$\,pp parameter-uncertainty band for the VAR
 trough alone.  [\textsc{superseded}: at the 2026-08-08 theta-closure vintage the same
 ordering held at $-0.3758$, $-0.4481$ and $-0.4929$ per cent, a spread of $0.117$\,pp; at the
 2026-08-09 consumption/dwelling vintage at $-0.4885$, $-0.5267$ and $-0.5354$, a spread of
@@ -683,7 +683,7 @@ Three limitations bear on the peer comparison and are disclosed here.
 
 \textbf{(1) The medium-horizon commodity appreciation is a production-VAR over-response, and the
 two parameters that set it are both undecided.}  The AUD appreciation reported in
-Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.213\%$ at Q15 under a
+Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.223\%$ at Q15 under a
 10 per cent commodity boom --- is carried overwhelmingly by the NFA/FEER competitiveness
 stabiliser of equation~\eqref{eq:s_gap}, not by the commodity-currency loading and not by the
 policy-rate channel.  A term-by-term attribution of the cumulative Q13 response gives NFA/FEER

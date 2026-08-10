@@ -4,29 +4,34 @@
 % Re-pin with: matlab -sd dynare/aux -batch "diag_pv_u_scale('--cache')"  then commit this file.
 %
 % INVARIANT GUARDED: kappa_w_literal * lambda_companion == kappa_w_effective_target (34.32),
-% where 34.32 = 0.3432 (CALIBRATED-DISCLOSED wage-slack slope, %/q per pp; TRUE provenance:
-% constrained OLS, estimate_wage_phillips_constrained.m, commit 3829d8b, 2026-05-30, on the
-% then-current synthetic-ULC pi_w -- NOT the ESAT-BVAR, which was created 34 days later
-% (2026-07-03) and contains no wage equation; corrected 2026-07-26, see
-% research/session_2026-07-26/W1_wage_anchor_provenance.md) x 100 (u_gap is FRACTION class).
+% where 34.32 = 0.3432 (ESAT-BVAR OLS wage-slack slope, %/q per pp) x 100 (u_gap is FRACTION class).
 % kappa_w is a DERIVED literal: kappa_w = 34.32 / lambda_companion. If the belief companion moves
 % (rho_u_gap, okun_coeff, w_okun_*, h-pac regen, new belief states), lambda moves and the effective
 % wage-Phillips slack response changes with NO change to kappa_w. That is the hazard Leg D guards.
 
-kappa_w_literal        = 351.7;          % au_pac.mod (grep '^kappa_w') -- AUTHORITATIVE, not set by this file
+kappa_w_literal        = 416.9;          % au_pac.mod (grep '^kappa_w') -- AUTHORITATIVE, not set by this file
 kappa_w_effective_tgt  = 34.32;          % 0.3432 OLS slope x100 (fraction-class u_gap)
-lambda_companion       = 0.09800361;     % EXACT stationary-covariance slope, esat_consumption companion
-lambda_corr            = 0.665915;       % implied correlation at the exact covariance
+lambda_companion       = 0.08231571;     % EXACT stationary-covariance slope, esat_consumption companion
+lambda_corr            = 0.656784;       % implied correlation at the exact covariance
 lambda_estimator       = exact_lyapunov; % 'exact_lyapunov' (deterministic) | 'mc_T30000' (legacy, ~0.7% rel sd)
-kappa_w_effective_now  = 34.467870;      % = kappa_w_literal * lambda_companion
-kappa_w_calib_offset   = 0.00431;         % relative: (kappa_w_effective_now - 34.32)/34.32
+kappa_w_effective_now  = 34.319996;      % = kappa_w_literal * lambda_companion
+kappa_w_calib_offset   = -0.00000;         % relative: (kappa_w_effective_now - 34.32)/34.32
 
-% LEGACY-OFFSET NOTE (2026-07-25). kappa_w=351.7 was pinned 2026-07-04 off a Monte-Carlo lambda of
-% 0.0976 (diag_pv_u_scale.m, T=30000, rng(7)). That estimator has ~0.706% relative sampling sd
-% (measured across seeds 7-11: 0.098249/0.098613/0.097281/0.098565/0.097200), so 0.0976 was within
-% ~1 sd of the exact value 0.09800361. The exact-lambda equivalent literal would be
-% 34.32/0.09800361 = 350.19. THE LITERAL STAYS 351.7 -- the 0.431% offset is frozen legacy MC noise,
-% recorded here so Leg D does not fire on it. Re-pinning kappa_w is a HUMAN decision, not a gate action.
+% LEGACY-OFFSET NOTE -- CLOSED 2026-08-10. The paragraph that stood here recorded a frozen +0.431%
+% offset: kappa_w=351.7 had been pinned 2026-07-04 off a Monte-Carlo lambda of 0.0976
+% (diag_pv_u_scale.m, T=30000, rng(7); ~0.706% relative sampling sd across seeds 7-11), which sat
+% within ~1 sd of the then-exact 0.09800361, and the literal was deliberately left alone.
+% THAT OFFSET IS NOW RETIRED. On 2026-08-10 the belief companion itself moved (rho_u_gap
+% 0.9123 -> 0.8261, register §1.-33), lambda fell 0.09800361 -> 0.08231571 (-16.0%), Leg D fired as
+% designed, and the adjudicated outcome was (a) RE-PIN: kappa_w = 34.32/0.08231571 = 416.9313,
+% derived from the EXACT Lyapunov lambda rather than an MC draw. kappa_w_calib_offset is therefore
+% ~0 for the first time, and the surviving discrepancy is no longer legacy noise but genuine
+% companion movement that has been re-derived to, not absorbed.
+% ⚠ AUTO-WRITER CAUTION: diag_pv_u_scale('--cache') re-templates this header and substitutes the
+% CURRENT lambda into the sentences above; if the numbers and the prose ever disagree, the numbers
+% in the assignment block are authoritative and this prose needs re-writing by hand (it asserted
+% "THE LITERAL STAYS 351.7" for several minutes after the literal had become 416.9313).
+% Re-pinning kappa_w remains a HUMAN decision, not a gate action.
 
 % ================= REGIME NOTE (measured 2026-07-25, diag_pv_u_scale_regime.m) =================
 % lambda_companion above is a BELIEF-INTERNAL object (belief PV / belief u). The belief VAR is
@@ -62,7 +67,10 @@ kappa_w_calib_offset   = 0.00431;         % relative: (kappa_w_effective_now - 3
 % 34.32. Adding the wage curve's own shock (eps_w) gives 30.34 -- the sign of the discrepancy
 % FLIPS. A rejected fixed-point re-pin kappa_w* = 315.771717 was computed and is recorded here
 % precisely so it is NOT re-derived: the companion-space doctrine means it must not be adopted.
-% lambda_model(REGIME=0)=0.106617 vs lambda_companion=0.09800361 (+8.8%) is belief-u vs live-u, not
-% regime dependence; kappa_w stays 351.7. Full adjudication of record:
+% lambda_model(REGIME=0)=0.106617 vs lambda_companion=0.08231571 (+8.8%) is belief-u vs live-u, not
+% regime dependence. [The clause here read "kappa_w stays 351.7" and was the 2026-07-25 verdict;
+% it is SUPERSEDED by the 2026-08-10 Leg D re-pin to 416.9313 above. The DOCTRINE it expressed is
+% unchanged and still binding: pin to the companion, never to the realised MATCH6 slope.]
+% Full adjudication of record:
 % research/stages012_2026-07-25/Q3_doctrine_ruling.md (also see A2_kappa_w_regime2_design.md).
 % ===============================================================================================

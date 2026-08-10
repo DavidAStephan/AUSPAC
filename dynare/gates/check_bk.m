@@ -449,7 +449,17 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  NEGATIVE within ~6q of a tightening; cumulative 16q pv_i_uip
 %                                  response to 100bp goes +0.027 -> +0.644. Magnitudes: VAR yhat
 %                                  -0.5192 -> -0.5380, HYBRID -0.5267 -> -0.5281, MCE unmoved.
-EIG_PIN = struct('R2', 1.090951449, 'R1', 2.221333849);
+%   2026-08-10b (Tier-3 Leg D kappa_w re-pin, same register entry): R1 2.221333849 -> 2.221311893.
+%                                  Re-pinned although the gate PASSED: the measured drift was
+%                                  -9.88e-06 against a 1e-5 tolerance, i.e. 99% of budget consumed,
+%                                  so the NEXT change of any size would have tripped R1 and been
+%                                  mis-attributed. Cause is kappa_w 351.7 -> 416.9313 (the wage
+%                                  Phillips slope enters the forward solution). R2 unmoved
+%                                  (+3.19e-10) -- kappa_w does not touch the HYBRID jumper root.
+%                                  ⚠ MCE nominal margin THINS: pi_au -0.1127 -> -0.1296 %/q against
+%                                  the 0.15 wall, headroom 24.9% -> 13.6%. Disclosed, not blocking;
+%                                  this is the narrowest the MCE nominal margin has been.
+EIG_PIN = struct('R2', 1.090951449, 'R1', 2.221311893);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
