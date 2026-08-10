@@ -146,7 +146,7 @@ unit Jacobian). The belief Phillips and Okun rows are
   b^{\hat{u}}_t \;=\; \rho_u\,b^{\hat{u}}_{t-1} \;+\; \kappa_{okun}\,\hat{y}^{au,b}_{t},
 \end{equation}
 with $\lambda^{bel}_{\pi} = 0.2531$, $\kappa^{bel}_{\pi} = 5.12$ (in model-native units, a
-positive slope confirmed by sign-truncated Gibbs sampling), Okun persistence $\rho_u = 0.9123$,
+positive slope confirmed by sign-truncated Gibbs sampling), Okun persistence $\rho_u = 0.8261$,
 and contemporaneous Okun slope $\kappa_{okun} = -0.1143$. The three ``live-read'' inflation
 seams in equation~\eqref{eq:belief_phillips} are lagged realised values that prevent the companion
 from drifting away from observed price dynamics between re-estimations. The near-acyclical
@@ -168,7 +168,7 @@ value). The fiscal and FX belief states follow
   b^{\hat{g}}_t \;=\; \rho^{bel}_g\,b^{\hat{g}}_{t-1} + \varepsilon^g_t, \qquad
   b^{\hat{s}}_t \;=\; \rho^{bel}_s\,b^{\hat{s}}_{t-1} + \varepsilon^s_t,
 \end{equation}
-with $\rho^{bel}_g = 0.8823$ and $\rho^{bel}_s = 0.775 = \rho_s$ (the belief FX persistence is
+with $\rho^{bel}_g = 0.7399$ and $\rho^{bel}_s = 0.775 = \rho_s$ (the belief FX persistence is
 constrained to equal the live counterpart, guarded by \texttt{check\_belief\_sync}). The shared
 $\varepsilon_g$ and $\varepsilon_s$ are the same disturbances driving the live fiscal-demand and
 exchange-rate equations: under these two shocks the companion's present values reprice, which is
@@ -204,6 +204,37 @@ filtered by stationarity and Fix-C monotonicity acceptance criteria. Near-acycli
 single-equation estimators. The belief IS rate slope $\sigma_q$ is a disclosed calibration: the
 single-equation slope is unidentified by the same gap-on-rate simultaneity that afflicts the
 consumption real-rate elasticity.
+
+\paragraph{Which companion coefficients are measured, and which are shrinkage.}
+The Minnesota shrinkage constant is $\lambda = 0.2$, so the prior standard deviation that
+actually binds is one fifth of the nominal one.  For several rows that is tighter than the
+coefficient's own least-squares standard error, and the posterior is then substantially the
+prior.  Because a posterior mean and standard deviation read as a measurement whether or not
+the data produced them, the estimation artefact
+(\texttt{data/pac\_blocks/results\_esat\_bvar.matport.txt}) reports, for every coefficient, the
+operative prior standard deviation, the flat-prior least-squares estimate with its $t$, and the
+posterior \emph{contraction} --- the share of the posterior's precision contributed by the data
+--- together with an explicit roll-call of the rows whose contraction is at or below ten per
+cent.  On the current vintage, $\delta$ (82 per cent), $\psi^{bel}_{qm,wd}$ (57), $\phi^{bel}_g$
+(51), $\lambda^{bel}_{q,us}$ (33) and $\alpha^{bel}_i$ (19) are data-determined, while
+$\kappa^{bel}_{\pi}$ (1 per cent), $\alpha^{bel}_{pc}$ (1), $\gamma^{bel}_{oil}$ (5),
+$\kappa_{okun}$ (7) and $\lambda^{bel}_{\pi}$ (7) are calibrations and are reported as such.
+This paper does not cite any of the latter as estimates.
+
+Two persistences were reclassified on that evidence.  $\rho_u$ and $\rho^{bel}_g$ had been
+carried at $0.9123$ and $0.8823$ --- the prior means, at 9 and 4 per cent contraction --- against
+flat-prior estimates of $0.8003$ ($t = 17.8$) and $0.5969$ ($t = 8.2$).  Since both are
+adjustment speeds, which the model's coefficient policy estimates rather than imposes, and both
+are precisely determined, the prior widths on these two rows are now required to be no tighter
+than the coefficient's own standard error; the resulting posteriors are the $0.8261$ and
+$0.7399$ used above, at 33 per cent contraction each.  The effect is concentrated where present
+values integrate persistence.  It halves the implied long-run belief Okun elasticity, from
+$-1.32$ to $-0.71$ percentage points of unemployment per point of output gap, and it restores
+the sign of the exchange-rate response to monetary policy under the production VAR: because
+$pv^{i,uip}$ loads $b^{\hat{u}}$ at $-10.3$, the largest term in that vector, an
+over-persistent belief unemployment gap had turned the expected policy path negative within
+about six quarters of a tightening, so the VAR regime produced a depreciation where both forward
+regimes produced an appreciation.  The three regimes now agree in sign.
 
 Where such a constant has to be pinned rather than estimated, it is pinned to a moment of the
 belief companion \emph{itself} --- the companion's own sustained or long-run response --- and

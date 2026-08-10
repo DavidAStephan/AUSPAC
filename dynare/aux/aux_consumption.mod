@@ -66,7 +66,7 @@ lambda_pi       =  0.2531;   // ESAT-BVAR 2026-07-03
 kappa_pi        =  5.1182;   // ESAT-BVAR 2026-07-03
 alpha_pc        =  0.0010;   // ESAT-BVAR 2026-07-03
 beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
-rho_u_gap       =  0.9123;   // ESAT-BVAR 2026-07-03
+rho_u_gap       =   0.8261;   // ESAT-BVAR REFIT 2026-08-10 (repaired L2 layer + persistence prior widened to >= OLS se; was 0.9123 prior-dominated)
 okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
 phi_fo          = 0.70;        // foreign-ownership share of mining (F9; must match au_pac.mod)
 w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0.006637;   // F2 (2026-07-04 industry-PAC audit): EMPLOYMENT-relevance Okun weights, share_n x LR emp-elasticity,
@@ -113,7 +113,7 @@ w_qn_m = 0.1180; w_qn_nm = 0.6043; w_qn_nmk = 0.1849; w_qn_dw = 0.0928; rho_nmk 
 var g_gap;                              // E4 fiscal belief state
 varexo eps_g;                           // shared with the live fiscal shock
 parameters rho_g_belief phi_g_belief;   // E4
-rho_g_belief = 0.8823; phi_g_belief = 0.0284;   // ESAT-BVAR 2026-07-03 E4
+rho_g_belief = 0.7399; phi_g_belief = 0.0284;   // E4. rho_g_belief: ESAT-BVAR REFIT 2026-08-10 (was 0.8823 prior-dominated at 4% contraction; free OLS 0.5969 t=8.19). phi_g_belief unchanged (data-informed, 51%).
 var s_gap;                              // F5 FX belief state (2026-07-04; E4 pattern)
 var s_gap_lag;                          // F5: lag state (i_gap_lag pattern) for the Delta-s ERPT leg
 varexo eps_s;                           // shared with the live FX shock

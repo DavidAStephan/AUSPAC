@@ -1,34 +1,61 @@
 E-SAT Bayesian system estimation (NIW SUR, two-block Gibbs) -- FR-BDF/ECB-MC style
-Generated 03-Jul-2026 20:37:58 | sample 01-Apr-1993..01-Oct-2024 N=127 | draws 6000 (burn 1000) | a1_i=0.85 IMPOSED (Fix-C)
+Generated 10-Aug-2026 17:44:47 | sample 01-Apr-1993..01-Oct-2024 N=127 | draws 6000 (burn 1000) | a1_i=0.85 IMPOSED (Fix-C)
 Triangular contemporaneous ordering: Okun row reads contemp aggregate gap; policy row reads contemp u.
 Retention filters: kappa_pi>=0, max|eig(companion)|<0.99, monotone b_i IRF.
 
-param            prior mean   prior sd    post mean      post sd  model-units   row
-lambda_q             0.6959     0.2000       0.6769       0.0366       0.6769   IS(yhat_nm)
-sigma_q              0.0648     0.0250       0.0552       0.0047       0.0006   IS(yhat_nm)
-delta                0.1989     0.1000       0.0033       0.0045       0.0033   IS(yhat_nm)
-phi_g_belief         0.0840     0.0500       0.0284       0.0062       0.0284   IS(yhat_nm)
-rho_qm               0.6352     0.2000       0.6301       0.0352       0.6301   Mining(q_m)
-psi_qm_wd            0.1987     0.1000       0.0467       0.0103       0.0467   Mining(q_m)
-lambda_pi            0.2588     0.2000       0.2531       0.0368       0.2531   Phillips(pi)
-kappa_pi             0.0500     0.0500       0.0512       0.0099       5.1182   Phillips(pi)
-alpha_pc             0.0006     0.0500       0.0010       0.0099       0.0010   Phillips(pi)
-beta_pc_m            0.0000     0.0500      -0.0003       0.0087      -0.0003   Phillips(pi)
-gamma_oil            0.0300     0.0200       0.0239       0.0036       0.0239   Phillips(pi)
-rho_u                0.9460     0.1000       0.9123       0.0190       0.9123   Okun(u)
-kappa_okun          -0.1300     0.0500      -0.1143       0.0098      -0.1143   Okun(u)
-alpha_i              0.0450     0.0500       0.0441       0.0079       0.0441   Policy(i|a1=0.85)
-beta_u_belief        0.0966     0.0500       0.0990       0.0089       9.8951   Policy(i|a1=0.85)
-lambda_q_us          0.8057     0.1500       0.8954       0.0214       0.8954   US(yhat_us)
-rho_g_belief         0.9000     0.1000       0.8823       0.0194       0.8823   Gov(g_gap)
+DISCLOSURE: "eff pr sd" = lambda x prior sd is what actually binds; "contract" = share of the
+posterior precision contributed by the DATA. contract <= 10% => the post mean IS the prior mean,
+and the row is a CALIBRATION, not a measurement -- read the OLS column for what the data says.
+
+param           prior mean  eff pr sd   post mean    post sd model-units       OLS    OLS t  contract  row
+lambda_q            0.6959     0.0400      0.6805     0.0360      0.6805    0.7042    10.44       14%  IS(yhat_nm)
+sigma_q             0.0648     0.0050      0.0556     0.0047      0.0006    0.0013     0.12        9%  IS(yhat_nm)
+delta               0.1989     0.0200      0.0042     0.0043      0.0042    0.0031     0.86       82%  IS(yhat_nm)
+phi_g_belief        0.0840     0.0100      0.0273     0.0059      0.0273    0.0043     0.77       51%  IS(yhat_nm)
+rho_qm              0.6352     0.0400      0.6287     0.0350      0.6287    0.6520     9.35       13%  Mining(q_m)
+psi_qm_wd           0.1987     0.0200      0.0468     0.0100      0.0468    0.0066     0.69       57%  Mining(q_m)
+lambda_pi           0.2588     0.0400      0.2529     0.0366      0.2529    0.2749     2.81        7%  Phillips(pi)
+kappa_pi            0.0500     0.0100      0.0513     0.0098      5.1349    0.1397     2.07        1%  Phillips(pi)
+alpha_pc            0.0006     0.0100     -0.0034     0.0099     -0.0034    0.0425     0.51        1%  Phillips(pi)
+beta_pc_m           0.0000     0.0100      0.0009     0.0087      0.0009    0.0310     1.41        9%  Phillips(pi)
+gamma_oil           0.0300     0.0040      0.0233     0.0036      0.0233   -0.0052    -0.41        5%  Phillips(pi)
+rho_u               0.9460     0.0500      0.8261     0.0312      0.8261    0.8003    17.76       33%  Okun(u)
+kappa_okun         -0.1300     0.0100     -0.1236     0.0094     -0.1236   -0.0839    -3.22        7%  Okun(u)
+alpha_i             0.0450     0.0100      0.0426     0.0078      0.0426    0.0264     1.89       19%  Policy(i|a1=0.85)
+beta_u_belief       0.0966     0.0100      0.0906     0.0089      9.0598    0.1013     5.27       11%  Policy(i|a1=0.85)
+lambda_q_us         0.8057     0.0300      0.8905     0.0209      0.8905    0.9587    35.84       33%  US(yhat_us)
+rho_g_belief        0.9000     0.0800      0.7399     0.0561      0.7399    0.5969     8.19       33%  Gov(g_gap)
+
+PRIOR-DOMINATED (contract <= 10%) -- these are CALIBRATIONS. Cite them as such, never as
+ESAT-BVAR estimates, and do not quote their post sd as evidence of precision:
+  sigma_q (contract 9%, prior 0.0648 -> post 0.0556, OLS 0.0013 t=0.12)
+  lambda_pi (contract 7%, prior 0.2588 -> post 0.2529, OLS 0.2749 t=2.81)
+  kappa_pi (contract 1%, prior 0.0500 -> post 0.0513, OLS 0.1397 t=2.07)
+  alpha_pc (contract 1%, prior 0.0006 -> post -0.0034, OLS 0.0425 t=0.51)
+  beta_pc_m (contract 9%, prior 0.0000 -> post 0.0009, OLS 0.0310 t=1.41)
+  gamma_oil (contract 5%, prior 0.0300 -> post 0.0233, OLS -0.0052 t=-0.41)
+  kappa_okun (contract 7%, prior -0.1300 -> post -0.1236, OLS -0.0839 t=-3.22)
 
 lambda sensitivity (posterior means, key params):
-  lam=0.20: sigma_q=0.0552 kappa_pi=0.0512 beta_u=0.0990 lambda_pi=0.2531 kappa_okun=-0.1143 (ret 100%)
-  lam=0.10: sigma_q=0.0640 kappa_pi=0.0499 beta_u=0.0977 lambda_pi=0.2553 kappa_okun=-0.1254 (ret 100%)
-  lam=0.50: sigma_q=0.0306 kappa_pi=0.0601 beta_u=0.1100 lambda_pi=0.2740 kappa_okun=-0.0743 (ret 90%)
+  lam=0.20: sigma_q=0.0556 kappa_pi=0.0513 beta_u=0.0906 lambda_pi=0.2529 kappa_okun=-0.1236 (ret 100%)
+  lam=0.10: sigma_q=0.0640 kappa_pi=0.0499 beta_u=0.0963 lambda_pi=0.2553 kappa_okun=-0.1268 (ret 100%)
+  lam=0.50: sigma_q=0.0319 kappa_pi=0.0570 beta_u=0.0793 lambda_pi=0.2592 kappa_okun=-0.1140 (ret 95%)
 
 MODEL-UNIT transcription targets (au_pac.mod b_* block + aux generators):
-  lambda_q=0.6769 sigma_q=0.000552 delta=0.0033 | rho_qm=0.6301 psi_qm_wd=0.0467 | lambda_q_us=0.8954
-  lambda_pi_belief=0.2531 kappa_pi_belief=5.1182 alpha_pc_belief=0.0010 beta_pc_m_belief=-0.0003 gamma_oil_belief=0.0239
-  rho_u_gap=0.9123 okun_coeff=-0.1143 | alpha_i=0.0441 beta_u_belief=0.0990 (CONTEMP u; x100=9.90 model-units)
-  E4: rho_g_belief=0.8823 phi_g_belief=0.0284 (both fraction-native, model units unchanged)
+  lambda_q=0.6805 sigma_q=0.000556 delta=0.0042 | rho_qm=0.6287 psi_qm_wd=0.0468 | lambda_q_us=0.8905
+  lambda_pi_belief=0.2529 kappa_pi_belief=5.1349 alpha_pc_belief=-0.0034 beta_pc_m_belief=0.0009 gamma_oil_belief=0.0233
+  rho_u_gap=0.8261 okun_coeff=-0.1236 | alpha_i=0.0426 beta_u_belief=0.0906 (CONTEMP u; x100=9.06 model-units)
+  E4: rho_g_belief=0.7399 phi_g_belief=0.0273 (both fraction-native, model units unchanged)
+
+DERIVED DIAGNOSTICS (belief long-run vs the live au_pac.mod law being forecast):
+  belief policy rule (a1_i=0.85 IMPOSED): LR inflation resp = 0.2838, LR u resp = 0.6040 %/q per pp
+    live au_pac.mod Taylor rule: alpha_i_live = 0.3001, beta_u = 0.6440, lambda_i = 0.9576.
+    => LR reaction MATCHES live closely; the divergence is SPEED (belief half-life 4.3q vs live 16.0q),
+       which is what pv_i (kappa_10 = 0.97) discounts -- the belief long rate under-reacts by construction.
+  belief Okun LR elasticity = -0.7110 pp-u per pp-gap (impact -0.1236 / (1-rho_u 0.8261))
+    NB the live model has NO Okun law -- u_gap is structural (u_gap = -ln_n_level + phi_lfp*lfp_gap),
+    so rho_u_gap/okun_coeff are belief-only objects with no live counterpart to be checked against.
+  belief half-lives (q): yhat_nm 1.8 | q_m 1.5 | u 3.6 | pi 0.5 | yhat_us 6.0 | g 2.3
+    at the FLAT-PRIOR (OLS) values instead: yhat_nm 2.0 | q_m 1.6 | u 3.1 | pi 0.5 | yhat_us 16.5 | g 1.3
+  The persistence rows are where prior and data disagree most, and persistence is exactly what a
+  present value integrates -- see the contraction column before quoting any of them as estimated.

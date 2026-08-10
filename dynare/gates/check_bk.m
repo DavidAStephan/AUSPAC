@@ -429,7 +429,27 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  because the FX change is in the Q19 tail, not the Q5 peak.
 %                                  ⚠ MCE nominal margin WORSENS: -0.1081 -> -0.1127 against the
 %                                  0.15 wall, headroom 27.9% -> 24.9%. Disclosed, not blocking.
-EIG_PIN = struct('R2', 1.090934522, 'R1', 2.221333849);
+%   2026-08-10 (VAR-EXPECTATIONS re-read, register §1.-33): R2 1.090934522 -> 1.090951449
+%                                  (drift +1.55e-05, i.e. +0.0014% of level; bk_ok=1 throughout,
+%                                  determinacy never in question -- the jumper root moved because
+%                                  the belief companion did). CAUSE: the two adopted belief
+%                                  persistences, rho_u_gap 0.9123 -> 0.8261 and rho_g_belief
+%                                  0.8823 -> 0.7399, both of which were PRIOR-DOMINATED
+%                                  calibrations (4-9% data contraction) overriding significant
+%                                  estimates; h_pac x6 and all five pv_* literals regenerated.
+%                                  R1 (full-MCE) drift -1.74e-10 => UNCHANGED, correctly: the
+%                                  b_* block is not built under REGIME=1.
+%                                  ★ THE HEADLINE IS A SIGN FIX, NOT A MAGNITUDE: the VAR-regime
+%                                  monetary FX response was a DEPRECIATION (s_gap peak +0.745%
+%                                  @Q20) while both forward regimes appreciated (-0.336 @Q4,
+%                                  -0.642 @Q4). It is now -0.523% @Q7, i.e. the three regimes
+%                                  finally agree in sign. Mechanism: pv_i_uip loads b_u_gap at
+%                                  -15.65 (the largest term in the vector), so an over-persistent
+%                                  belief unemployment gap turned the expected policy path
+%                                  NEGATIVE within ~6q of a tightening; cumulative 16q pv_i_uip
+%                                  response to 100bp goes +0.027 -> +0.644. Magnitudes: VAR yhat
+%                                  -0.5192 -> -0.5380, HYBRID -0.5267 -> -0.5281, MCE unmoved.
+EIG_PIN = struct('R2', 1.090951449, 'R1', 2.221333849);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

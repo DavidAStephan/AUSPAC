@@ -33,6 +33,21 @@ kL2 = key(dts);
 alignT = @(col) align_by_key(key(base.date), base.(col), kL2);
 alignV = @(d, v) align_by_key(key(d(:)), v(:), kL2);
 
+% ---- L2 TIME-INTEGRITY GUARD (2026-08-10) -------------------------------------------------
+% This estimator mints the WHOLE belief companion, and two of its regressors come from
+% l2_data_layer.mat. On 2026-08-09 that layer was found with `piQ` TIME-SCRAMBLED (right
+% distribution, no time ordering, corr 0.02 against the ABS source) and `u_hat` two quarters
+% out of step -- and nothing noticed, because a destroyed regressor reads like a weak channel
+% rather than like an error. The guard below makes the estimator refuse to run on such a
+% vintage instead of silently producing a plausible-looking posterior.
+%
+% Test: peak cross-correlation against an INDEPENDENTLY DATED reference from dataset.csv must
+% sit at |shift| <= 1 quarter, and the shift-0 correlation must clear a floor. Both legs
+% discriminate hard -- a randomly permuted piQ scores 0.02 at shift 0 (vs 0.43 repaired) and
+% its peak wanders off shift 0; a 2-quarter-displaced u_hat peaks at +-2.
+l2_time_integrity(L2.piQ(:),   alignT('au_pi'),   'L2.piQ',   'dataset.csv au_pi',   0.25);
+l2_time_integrity(L2.u_hat(:), alignT('au_ygap'), 'L2.u_hat', 'dataset.csv au_ygap', 0.40);
+
 yagg   = alignT('au_ygap');                       % aggregate gap (pp)
 pi_gap = alignT('au_pi') - alignT('au_pi_bar');   % CPI inflation gap (%/q)
 i_gap  = alignT('au_irate') - alignT('au_irate_bar');  % cash-rate gap (%/q units, col = cash/4)
@@ -61,6 +76,22 @@ Lg = @(x) x(smp-1); Cn = @(x) x(smp);   % lag / contemporaneous selectors
 D  = DUM(smp,:); nd = size(D,2);
 
 % ---- row design: {name, y, X, prior mean, prior sd (at lambda=1 base), labels} ------------
+%
+% PRIOR WIDTHS ON THE TWO ADOPTED PERSISTENCE ROWS, 2026-08-10 (register §1.-33 ruling 1).
+% Rule applied: A PERSISTENCE PRIOR MAY NOT BE TIGHTER THAN THE COEFFICIENT'S OWN OLS STANDARD
+% ERROR. At the production shrinkage lambda=0.2 the previous widths made the operative prior sd
+%   rho_u          0.10 * 0.2 = 0.020  vs OLS se 0.045  -> prior 2.3x tighter than the data
+%   rho_g_belief   0.10 * 0.2 = 0.020  vs OLS se 0.073  -> prior 3.6x tighter than the data
+% and the posteriors came back at 9% / 4% data contraction, i.e. they WERE the prior means while
+% the data said 0.8003 (t=17.76) and 0.5969 (t=8.19). Doctrine is "estimate speeds" and "never
+% impose a stylised fact against a significant estimate"; these are speeds and they are precisely
+% estimated. Widths are now set so the operative prior sd is at or above the OLS se, which leaves
+% the prior as genuine shrinkage toward the incumbent value rather than an override of the data.
+% Prior MEANS are deliberately unchanged (they are the incumbent production values) -- the width
+% does the work. This is material: b_u_gap is 55.4% of pv_i's variance and b_g_gap carries the
+% model's second-largest PV loadings, so these two persistences are what the PV literals integrate.
+% NOT widened here: kappa_pi / alpha_pc / gamma_oil / lambda_pi / kappa_okun / beta_pc_m are also
+% prior-dominated (see the disclosure block) but are separately-owed rulings, NOT part of this one.
 rows = cell(7,1);
 rows{1} = mkrow('IS(yhat_nm)', Cn(ynm), [Lg(ynm), -(Lg(i_gap)-Lg(pi_gap)), Lg(us), Lg(ggap), D], ...
     [0.6959 0.0648 0.1989 0.084 zeros(1,nd)], [0.20 0.005/0.2 0.10 0.05 10*ones(1,nd)], ...
@@ -71,13 +102,13 @@ rows{3} = mkrow('Phillips(pi)', Cn(pi_gap), [Lg(pi_gap), Lg(yagg), Lg(piQdev), L
     [0.2588 0.05 0.0006 0 0.03 zeros(1,nd)], [0.20 0.05 0.05 0.05 0.02 10*ones(1,nd)], ...
     {'lambda_pi','kappa_pi','alpha_pc','beta_pc_m','gamma_oil'});
 rows{4} = mkrow('Okun(u)', Cn(u), [Lg(u), Cn(yagg), D], ...
-    [0.946 -0.13 zeros(1,nd)], [0.10 0.05 10*ones(1,nd)], {'rho_u','kappa_okun'});
+    [0.946 -0.13 zeros(1,nd)], [0.25 0.05 10*ones(1,nd)], {'rho_u','kappa_okun'});   % rho_u width 0.10->0.25 (operative 0.050 >= OLS se 0.045)
 rows{5} = mkrow('Policy(i|a1=0.85)', Cn(i_gap) - a1_i*Lg(i_gap), [Lg(pi_gap), -Cn(u), D], ...
     [0.0450 0.0966 zeros(1,nd)], [0.05 0.05 10*ones(1,nd)], {'alpha_i','beta_u_belief'});
 rows{6} = mkrow('US(yhat_us)', Cn(us), [Lg(us), D], ...
     [0.8057 zeros(1,nd)], [0.15 10*ones(1,nd)], {'lambda_q_us'});
 rows{7} = mkrow('Gov(g_gap)', Cn(ggap), [Lg(ggap), D], ...
-    [0.90 zeros(1,nd)], [0.10 10*ones(1,nd)], {'rho_g_belief'});   % E4 fiscal belief state
+    [0.90 zeros(1,nd)], [0.40 10*ones(1,nd)], {'rho_g_belief'});   % E4 fiscal belief state; width 0.10->0.40 (operative 0.080 >= OLS se 0.073)
 
 nR = numel(rows); T = numel(smp);
 kR = cellfun(@(r) size(r.X,2), rows);
@@ -98,6 +129,31 @@ for li = 1:numel(lambdas)
     fprintf('lambda=%.2f  retention %.1f%%  (kept %d)\n', lam, 100*ret, keptN);
 end
 
+%% ---------- 2b. Flat-prior (OLS) reference + posterior contraction ------------------------
+% DISCLOSURE (2026-08-10). The production run shrinks with lambda = 0.2, i.e. the operative
+% prior sd is 0.2 x the listed one -- for several rows that is TIGHTER than the coefficient's
+% own OLS standard error, so the reported "post mean / post sd" is the PRIOR, not a
+% measurement. Without this block the artefact reads as though every row were estimated:
+% kappa_pi shows post 0.0512 (sd 0.0099), which invites a t of 5.2 when the data moved the
+% prior precision by ~1%. Project doctrine is "calibrate only where unidentified -- and
+% disclose when you calibrate"; these columns are that disclosure.
+%
+%   eff pr sd = lambda * prior sd        (what actually binds)
+%   OLS/t     = the row's own flat-prior estimate (equation-by-equation, same design matrix)
+%   contract  = 1 - postsd/effpriorsd, the single-equation analytic contraction
+%               = share of the posterior's precision contributed by the DATA.
+%               <= 10% means the number is a calibration wearing a posterior's clothes.
+OLSb = cell(nR,1); OLSse = cell(nR,1); CONTR = cell(nR,1);
+for r = 1:nR
+    X = rows{r}.X; y = rows{r}.y;
+    b = X \ y; e = y - X*b; s2 = (e'*e) / (numel(y) - size(X,2));
+    se = sqrt(diag(s2 * inv(X'*X))); %#ok<MINV>
+    OLSb{r} = b; OLSse{r} = se;
+    epr = lambdas(1) * rows{r}.s0;                       % operative prior sd
+    psd = sqrt(1 ./ (1./epr.^2 + 1./se(1:numel(epr)).^2));  % analytic single-eq posterior sd
+    CONTR{r} = 1 - psd ./ epr;
+end
+
 %% ---------- 3. Report ----------------------------------------------------------------------
 Lout = {};
 Lout{end+1} = 'E-SAT Bayesian system estimation (NIW SUR, two-block Gibbs) -- FR-BDF/ECB-MC style';
@@ -106,20 +162,40 @@ Lout{end+1} = sprintf('Generated %s | sample %s..%s N=%d | draws %d (burn %d) | 
 Lout{end+1} = 'Triangular contemporaneous ordering: Okun row reads contemp aggregate gap; policy row reads contemp u.';
 Lout{end+1} = 'Retention filters: kappa_pi>=0, max|eig(companion)|<0.99, monotone b_i IRF.';
 Lout{end+1} = '';
-Lout{end+1} = sprintf('%-14s %12s %10s %12s %12s %12s   %s', 'param','prior mean','prior sd','post mean','post sd','model-units','row');
+Lout{end+1} = 'DISCLOSURE: "eff pr sd" = lambda x prior sd is what actually binds; "contract" = share of the';
+Lout{end+1} = 'posterior precision contributed by the DATA. contract <= 10% => the post mean IS the prior mean,';
+Lout{end+1} = 'and the row is a CALIBRATION, not a measurement -- read the OLS column for what the data says.';
+Lout{end+1} = '';
+Lout{end+1} = sprintf('%-14s %11s %10s %11s %10s %11s %9s %8s %9s  %s', ...
+    'param','prior mean','eff pr sd','post mean','post sd','model-units','OLS','OLS t','contract','row');
 conv = containers.Map( ...
   {'lambda_q','sigma_q','delta','rho_qm','psi_qm_wd','lambda_pi','kappa_pi','alpha_pc','beta_pc_m','gamma_oil', ...
    'rho_u','kappa_okun','alpha_i','beta_u_belief','lambda_q_us','phi_g_belief','rho_g_belief'}, ...
   [1, 1/100, 1, 1, 1, 1, 100, 1, 1, 1, 1, 1, 1, 100, 1, 1, 1]);   % percent-native -> model-unit factor
 P = RES(1);
+calib = {};
 for r = 1:nR
     lb = rows{r}.labels;
     for j = 1:numel(lb)
         mu = P.bm{r}(j); sd = P.bs{r}(j);
         f = 1; if isKey(conv, lb{j}), f = conv(lb{j}); end
-        Lout{end+1} = sprintf('%-14s %12.4f %10.4f %12.4f %12.4f %12.4f   %s', ...
-            lb{j}, rows{r}.b0(j), rows{r}.s0(j), mu, sd, mu*f, rows{r}.name); %#ok<AGROW>
+        ct = CONTR{r}(j);
+        Lout{end+1} = sprintf('%-14s %11.4f %10.4f %11.4f %10.4f %11.4f %9.4f %8.2f %8.0f%%  %s', ...
+            lb{j}, rows{r}.b0(j), lambdas(1)*rows{r}.s0(j), mu, sd, mu*f, ...
+            OLSb{r}(j), OLSb{r}(j)/OLSse{r}(j), 100*ct, rows{r}.name); %#ok<AGROW>
+        if ct <= 0.10
+            calib{end+1} = sprintf('%s (contract %.0f%%, prior %.4f -> post %.4f, OLS %.4f t=%.2f)', ...
+                lb{j}, 100*ct, rows{r}.b0(j), mu, OLSb{r}(j), OLSb{r}(j)/OLSse{r}(j)); %#ok<AGROW>
+        end
     end
+end
+Lout{end+1} = '';
+Lout{end+1} = 'PRIOR-DOMINATED (contract <= 10%) -- these are CALIBRATIONS. Cite them as such, never as';
+Lout{end+1} = 'ESAT-BVAR estimates, and do not quote their post sd as evidence of precision:';
+if isempty(calib)
+    Lout{end+1} = '  (none)';
+else
+    for i = 1:numel(calib), Lout{end+1} = ['  ' calib{i}]; end %#ok<AGROW>
 end
 Lout{end+1} = '';
 Lout{end+1} = sprintf('lambda sensitivity (posterior means, key params):');
@@ -138,6 +214,32 @@ Lout{end+1} = sprintf('  rho_u_gap=%.4f okun_coeff=%.4f | alpha_i=%.4f beta_u_be
     P.bm{4}(1), P.bm{4}(2), P.bm{5}(1), P.bm{5}(2), P.bm{5}(2)*100);
 Lout{end+1} = sprintf('  E4: rho_g_belief=%.4f phi_g_belief=%.4f (both fraction-native, model units unchanged)', ...
     P.bm{7}(1), P.bm{1}(4));
+
+% ---- DERIVED DIAGNOSTICS: what the companion means, vs the live model it forecasts --------
+% The rows are estimated one impact coefficient at a time, but what the PAC/PV literals see is
+% the LONG RUN of each belief law. Printing the long-run objects next to their live
+% counterparts is the only way a reader can tell whether the beliefs the model attributes to
+% agents resemble the economy the model actually simulates.
+hl = @(rho) log(0.5) / log(rho);            % half-life in quarters
+Lout{end+1} = '';
+Lout{end+1} = 'DERIVED DIAGNOSTICS (belief long-run vs the live au_pac.mod law being forecast):';
+Lout{end+1} = sprintf('  belief policy rule (a1_i=%.2f IMPOSED): LR inflation resp = %.4f, LR u resp = %.4f %%/q per pp', ...
+    a1_i, P.bm{5}(1)/(1-a1_i), P.bm{5}(2)/(1-a1_i));
+Lout{end+1} = '    live au_pac.mod Taylor rule: alpha_i_live = 0.3001, beta_u = 0.6440, lambda_i = 0.9576.';
+Lout{end+1} = sprintf('    => LR reaction MATCHES live closely; the divergence is SPEED (belief half-life %.1fq vs live %.1fq),', ...
+    hl(a1_i), hl(0.9576));
+Lout{end+1} = '       which is what pv_i (kappa_10 = 0.97) discounts -- the belief long rate under-reacts by construction.';
+Lout{end+1} = sprintf('  belief Okun LR elasticity = %.4f pp-u per pp-gap (impact %.4f / (1-rho_u %.4f))', ...
+    P.bm{4}(2)/(1-P.bm{4}(1)), P.bm{4}(2), P.bm{4}(1));
+Lout{end+1} = '    NB the live model has NO Okun law -- u_gap is structural (u_gap = -ln_n_level + phi_lfp*lfp_gap),';
+Lout{end+1} = '    so rho_u_gap/okun_coeff are belief-only objects with no live counterpart to be checked against.';
+Lout{end+1} = sprintf('  belief half-lives (q): yhat_nm %.1f | q_m %.1f | u %.1f | pi %.1f | yhat_us %.1f | g %.1f', ...
+    hl(P.bm{1}(1)), hl(P.bm{2}(1)), hl(P.bm{4}(1)), hl(P.bm{3}(1)), hl(P.bm{6}(1)), hl(P.bm{7}(1)));
+Lout{end+1} = sprintf('    at the FLAT-PRIOR (OLS) values instead: yhat_nm %.1f | q_m %.1f | u %.1f | pi %.1f | yhat_us %.1f | g %.1f', ...
+    hl(OLSb{1}(1)), hl(OLSb{2}(1)), hl(OLSb{4}(1)), hl(OLSb{3}(1)), hl(OLSb{6}(1)), hl(OLSb{7}(1)));
+Lout{end+1} = '  The persistence rows are where prior and data disagree most, and persistence is exactly what a';
+Lout{end+1} = '  present value integrates -- see the contraction column before quoting any of them as estimated.';
+
 txt = strjoin(Lout, newline);
 fprintf('\n%s\n', txt);
 fid = fopen(fullfile(projectdir,'data','pac_blocks','results_esat_bvar.matport.txt'),'w');
@@ -146,6 +248,37 @@ fprintf(fid, '%s\n', txt); fclose(fid);
 %% ---------- helpers ------------------------------------------------------------------------
 function r = mkrow(name, y, X, b0, s0, labels)
     r = struct('name', name, 'y', y, 'X', X, 'b0', b0(:), 's0', s0(:), 'labels', {labels});
+end
+
+function l2_time_integrity(x, ref, xname, refname, floor0)
+% Refuse to estimate on a time-scrambled / misaligned L2 series. See the call site.
+    best = -1; bshift = NaN; c0 = NaN;
+    for s = -4:4
+        a = x; b = ref;
+        if s > 0,     a = a(1+s:end); b = b(1:end-s);
+        elseif s < 0, a = a(1:end+s); b = b(1-s:end);
+        end
+        o = ~isnan(a) & ~isnan(b);
+        if sum(o) < 20, continue; end
+        c = corr(a(o), b(o));
+        if s == 0, c0 = c; end
+        if abs(c) > best, best = abs(c); bshift = s; end
+    end
+    fprintf('L2 integrity  %-10s vs %-22s : corr@0 = %+.3f, peak |corr| %.3f at shift %+d\n', ...
+        xname, refname, c0, best, bshift);
+    if isnan(c0) || abs(c0) < floor0
+        error('estimate_esat_bvar:L2scrambled', ...
+            ['%s fails the time-integrity guard: |corr| at shift 0 is %.3f, below the %.2f floor ' ...
+             'against %s. This is the signature of the 2026-08-09 scramble defect (right ' ...
+             'distribution, no time ordering). Regenerate l2_data_layer.mat before estimating -- ' ...
+             'do NOT transcribe a companion minted on this vintage.'], xname, abs(c0), floor0, refname);
+    end
+    if abs(bshift) > 1
+        error('estimate_esat_bvar:L2misaligned', ...
+            ['%s fails the time-integrity guard: its peak correlation against %s sits at shift ' ...
+             '%+d quarters, not 0. This is the signature of the 2026-08-09 u_hat displacement ' ...
+             'defect. Regenerate l2_data_layer.mat before estimating.'], xname, refname, bshift);
+    end
 end
 
 function v = align_by_key(kin, vin, kout)
