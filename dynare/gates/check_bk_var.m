@@ -189,7 +189,33 @@ nom_ok  = abs(pi_au_peak) < CPI_BOUND && abs(pi_w_peak) < WAGE_BOUND;
 Wrev = 40; frev = 0.10;
 yp_early = max(abs(yhat(1:min(Wrev,numel(yhat)))));
 rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
-gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && (~NONMON || nonmon_ok);
+
+% --- FX SIGN ASSERTION on the monetary shock (2026-08-10, register §1.-33) -------------------
+% A 100bp tightening must APPRECIATE the AUD. Convention: s_gap < 0 = appreciation (it is the
+% sign the UIP equation enforces -- s_gap = ... - alpha_s_uip*pv_i_uip + ... with alpha_s_uip > 0,
+% so a higher expected domestic rate path lowers s_gap).
+%
+% WHY THIS EXISTS. The pin file already carried a [SIGN OK] assertion for the COMMODITY shock and
+% none for the monetary one, and that gap let a wrong-signed production-regime response ship: the
+% VAR-regime pin read s_gap peak +0.745% @Q20 (a DEPRECIATION) across several re-pin cycles while
+% both forward regimes appreciated. Cause was an over-persistent belief unemployment gap driving
+% pv_i_uip negative (it loads b_u_gap at ~-10, its largest term), so the expected policy path
+% turned negative within ~6q of a tightening. Every other leg of this gate passed throughout --
+% magnitude was sane, the IRF reverted, the nominal block was in band. Only the SIGN was wrong,
+% and nothing tested it.
+%
+% Tested on the PEAK, not on impact: the UIP block is forward-looking through pv_i_uip, so the
+% response builds over several quarters rather than jumping. A small early-quarter wobble of the
+% opposite sign is not a defect; a peak of the opposite sign is.
+fx_ok = (sgap_peak < 0);
+if ~fx_ok
+    warning('check_bk_var:fxSign', ['MONETARY FX SIGN WRONG: 100bp tightening gives s_gap peak ' ...
+        '%+.4f%% @Q%d, i.e. a DEPRECIATION. Expected s_gap < 0 (appreciation). Check pv_i_uip -- ' ...
+        'if a belief state''s loading has grown large enough to flip the sign of the expected ' ...
+        'policy path, that is the cause. See register §1.-33.'], sgap_peak, sq);
+end
+
+gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && fx_ok && (~NONMON || nonmon_ok);
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 lines = {};
@@ -199,18 +225,22 @@ lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]
 lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6]   max|ys| = %.3f', maxres, max(abs(ys)));
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
 lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
+if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: AUD DEPRECIATES on a tightening'; end
+lines{end+1} = sprintf('  [FX SIGN: s_gap peak %+.4f%% @Q%d => %s]  (s_gap<0 = appreciation; fx_ok=%d)', sgap_peak, sq, fxs, fx_ok);
 lines{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
 if NONMON
     lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
     for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end
     lines{end+1} = sprintf('  nonmon_ok (all gap-targets revert): %d', nonmon_ok);
 end
-lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, gs);
+lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, nonmon_ok, NONMON, gs);
 lines{end+1} = sprintf('================================================');
 txt = strjoin(lines,'\n');
 fprintf('\n%s\n', txt);
 fid=fopen('gates/check_bk_var_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d) (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)', ...
-    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+assert(gate_ok, ['check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d nonmon=%d(flag=%d) ' ...
+    '(max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)' ...
+    '\n  NB fx=0 means the MONETARY FX SIGN is wrong (tightening -> depreciation), not that the model is unstable.'], ...
+    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk_var GATE PASSED.\n');

@@ -131,15 +131,43 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
    cannot see wrong maths inside a correctly-named entry.
 9. `python3 dynare/aux/check_paper_dims.py` — Check I, RDP dimension claims vs
    `model_object.json` (also pre-commit, fires on staged RDP `.tex` or `au_pac.mod`).
+10. `python3 dynare/aux/check_zero_loaded.py` — **Check J**, the zero-loaded-live-channel guard.
+    Same consumer-side coupling as items 7–8 (it reads `model_object.json`), and it belongs in
+    the battery rather than with the cheap checks because a companion regen is exactly the event
+    that can leave a state wired but weightless. See the fuller note below.
 
-Three further MATLAB-free checks, cheap enough to run any time:
+Four further MATLAB-free checks, cheap enough to run any time:
 `python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);
 `python3 dynare/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
 survivor** — it reported 43 `h_pac_*` false positives before it learned to shield families that
-are referenced by regex in `patch_hpac.m`); and
+are referenced by regex in `patch_hpac.m`);
+`python3 dynare/aux/check_zero_loaded.py` (**Check J**, the zero-loaded-live-channel guard — see
+below); and
 `python3 dynare/aux/check_prose_staleness.py --all` (advisory sweep of parameter claims in
 prose — the blocking form is pre-commit **Check G**, which judges only the lines a commit
 *adds*, so historical records are never touched).
+
+**A channel can be wired, pass every gate, and still be multiplied by zero.** This happened three
+times in two days — `uc_h_gap` (built, then multiplied by `a_ih_uc = 0`), `beta1_tp` (never
+estimated, shipped inert), and `b_s_gap` (the FX belief state, loaded 1:16,700 against
+`b_yhat_nm` in `pv_i_uip`). **Nothing in the battery inspected relative magnitude**, because a
+dead channel destabilises nothing and so passes every stability, reversion and identity test
+trivially. `check_zero_loaded.py` (**Check J**, 2026-08-10) closes that: Section 1 sweeps the ten
+frozen `h_pac_*`/`pv_*` expectation vectors for states weightless in *every* vector they appear in
+(same-unit-class comparison — a percent-vs-fraction comparison would be a 100× category error);
+Section 2 ratchets the set of exactly-zero compiled parameters so a newly-zeroed one must be
+justified when it is introduced. Both are **ratchets, not thresholds**: `zero_loaded_verdicts.txt`
+carries an `EXPECTED`/`OPEN` verdict per state and `zero_loaded_pin.txt` pins the zero set, so the
+guard fails on the *next* case rather than restating the known ones. Verified against all three
+historical cases. Its stated limit: a loading ratio is not a variance contribution, so it catches
+"the coefficient is orders of magnitude too small" and **not** "the coefficient is fine but the
+state never moves".
+
+**A wrong SIGN passes every magnitude gate.** The production-VAR pin carried a 100bp tightening
+*depreciating* the AUD (`s_gap` +0.745 % @Q20) across several re-pin cycles while both forward
+regimes appreciated — magnitude sane, IRF reverting, nominal block in band, only the sign wrong,
+and nothing tested it. `check_bk_var` and `check_bk` now both carry an `fx_ok` leg asserting
+`s_gap < 0` on the monetary shock in all three regimes (`s_gap < 0` = appreciation).
 
 ⚠ **A gate report is not proof the gate ran.** Two scripts died silently at the 2026-07-27
 restructure while their committed reports sat on disk looking like evidence

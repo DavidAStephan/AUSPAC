@@ -11,5 +11,6 @@ max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dy
 100bp eps_i IRF: yhat_au peak -0.5327% (end -0.0010%) ; s_gap peak -0.3180% ; nfa_gdp peak -0.3862% (end +0.0069%, tail drift 0.0007)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
 NOMINAL block: pi_au peak -0.0359%/q [<0.15] ; pi_w peak -0.1013%/q [<0.50]  => nom_ok=1
-HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1  => PASS
+  [FX SIGN: s_gap peak -0.3180% => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1  => PASS
 ===================================================

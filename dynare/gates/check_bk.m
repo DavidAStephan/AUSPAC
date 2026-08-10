@@ -468,6 +468,15 @@ eig_drift = NaN;
 if solved && ~isnan(maxeig), eig_drift = (maxeig - eig_pin)/eig_pin; end
 drift_ok = solved && ~isnan(eig_drift) && (abs(eig_drift) <= EIG_DRIFT_TOL);
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
+% --- FX SIGN ASSERTION on the monetary shock (2026-08-10, register §1.-33) -------------------
+% A 100bp tightening must APPRECIATE the AUD (s_gap < 0; the UIP equation enforces the sign via
+% -alpha_s_uip*pv_i_uip with alpha_s_uip > 0). The forward regimes have always had this right --
+% it was the PRODUCTION VAR regime that shipped a wrong-signed response (+0.745% @Q20) for several
+% re-pin cycles because nothing tested the sign. The assertion is mirrored here so the property is
+% guarded in all three regimes rather than only the one that broke; see check_bk_var.m for the
+% full diagnosis. Kept OUT of irf_ok so the report can distinguish "insane magnitude" from
+% "wrong sign" -- they have completely different causes.
+fx_ok = solved && (sgap_peak < 0);
 % NOMINAL-block plausibility bounds (peer-grounded): the deepest peer CPI response is ~0.45 pp p.a.
 % (RBA Beckers VAR) = ~0.11 %/q; a 100bp shock moving quarterly CPI > 0.15 %/q (~0.6 pp p.a.) or wage
 % > 0.5 %/q is implausibly deep (see research/MONETARY_PRICE_IRF_COMPARISON). Passes all sensible
@@ -481,7 +490,7 @@ nom_ok  = solved && (isnan(pi_au_peak) || abs(pi_au_peak) < CPI_BOUND) ...
 % |last - last-8| small), not revert to zero (it legitimately shifts level).
 rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
           && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
-gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok;
+gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok && fx_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 % --- C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): per-regime report filenames.
@@ -521,7 +530,9 @@ L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the noch
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
 L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
-L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, gs);
+if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: AUD DEPRECIATES on a tightening'; end
+L{end+1} = sprintf('  [FX SIGN: s_gap peak %+.4f%% => %s]  (s_gap<0 = appreciation; fx_ok=%d)', sgap_peak, fxs, fx_ok);
+L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d fx=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen(sprintf('gates/check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);   % gates/ prefix (CWD=dynare/ convention): fixed 2026-08-03 -- the un-prefixed write stranded per-regime reports at dynare/ top level while stale 27-Jul copies sat in gates/ looking like evidence
@@ -529,11 +540,11 @@ if regnum == 2   % default/HYBRID: also mirror to the canonical filename (back-c
     fid=fopen('gates/check_bk_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 end
 
-assert(gate_ok, ['check_bk %s GATE FAILED: ran=%d solved=%d ss=%d bk=%d drift=%d irf=%d nom=%d revert=%d ' ...
+assert(gate_ok, ['check_bk %s GATE FAILED: ran=%d solved=%d ss=%d bk=%d drift=%d irf=%d nom=%d revert=%d fx=%d ' ...
        '(n_exp=%d nsfwrd=%d max|eig|=%.9f pin=%.9f drift=%+.2e tol=%.0e maxres=%.2e yhat=%+.4f%% s_gap=%+.4f%% pi_au=%+.4f%%/q pi_w=%+.4f%%/q)' ...
        '\n  NB drift=0 with bk=1 means the jumper root MOVED but determinacy HOLDS -- see the re-pin' ...
        '\n  procedure at the EIG_PIN definition. Do NOT widen EIG_DRIFT_TOL to make a change fit.'], ...
-       upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, n_exp, nfwd, maxeig, eig_pin, eig_drift, EIG_DRIFT_TOL, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+       upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, n_exp, nfwd, maxeig, eig_pin, eig_drift, EIG_DRIFT_TOL, maxres, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
 fprintf('check_bk %s GATE PASSED.\n', regname);
 
 function v = local_getp(pn, pv, s, d)
