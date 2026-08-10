@@ -94,7 +94,15 @@ ti=0.25;
 i10=path('i_10y','eps_i',ti);              [i10p,i10pq]=pk(i10);
 pp('100bp eps_i: i_10y peak %+.3f @Q%d ; i_10y @Q15 %+.3f ; @Q40 %+.3f', i10p, i10pq, i10(15), i10(40));
 if ~isempty(row('d2y_gap')), d=path('d2y_gap','eps_i',ti); [dp,dq]=pk(d); pp('100bp eps_i: d2y_gap peak %+.3f%% @Q%d', 100*dp, dq); end
-[sv,sq]=pk(path('s_gap','eps_i',ti)); pp('100bp eps_i: s_gap peak %+.3f%% @Q%d', 100*sv, sq);
+sgm = 100*path('s_gap','eps_i',ti);
+[sv,sq]=pk(path('s_gap','eps_i',ti)); pp('100bp eps_i: s_gap peak %+.3f%% @Q%d   [%s]', 100*sv, sq, sgn_guard_mon(sgm));
+% TWO-PHASE REPORT (2026-08-11). The monetary s_gap response is two-phase in EVERY regime -- an
+% appreciation trough then a depreciation hump -- so a single "peak" line reports WHICH PHASE IS
+% BIGGER, not the sign of the response. That ambiguity is exactly what let a wrong-signed
+% production pin (+0.745%% @Q20) ship for several re-pin cycles. Both phases and their ratio are
+% now published; the ratio is the quantity check_bk_var.m/check_bk.m ratchet as fx_phase_ok.
+pp('100bp eps_i: s_gap TWO-PHASE: appreciation %+.3f%% @Q%d ; depreciation %+.3f%% @Q%d ; ratio %.4f', ...
+   min(sgm), find(sgm==min(sgm),1), max(sgm), find(sgm==max(sgm),1), max(max(sgm),0)/max(abs(min(sgm)),eps));
 
 % -- nominal Q4 pins (was derive_nominal_pins.m; percent-class, %/q, NO x100) --
 for nm={'pi_au','pi_w','piQ','pi_c'}
@@ -237,7 +245,9 @@ for reg=[2 1]
     end
     if isfield(oo_.irfs,'s_gap_eps_i')
         sgr=100*s*oo_.irfs.s_gap_eps_i(:); [~,sgq]=max(abs(sgr));
-        pp('100bp eps_i: s_gap peak %+.3f%% @Q%d', sgr(sgq), sgq);
+        pp('100bp eps_i: s_gap peak %+.3f%% @Q%d   [%s]', sgr(sgq), sgq, sgn_guard_mon(sgr));
+        pp('100bp eps_i: s_gap TWO-PHASE: appreciation %+.3f%% @Q%d ; depreciation %+.3f%% @Q%d ; ratio %.4f', ...
+           min(sgr), find(sgr==min(sgr),1), max(sgr), find(sgr==max(sgr),1), max(max(sgr),0)/max(abs(min(sgr)),eps));
     end
     % -- 10%% commodity eps_pcom, forward regimes (M6 pin-coverage gap closed 2026-07-26) --
     % Before this, repin_irf emitted eps_pcom lines for REGIME=0 ONLY, so the commodity->FX
@@ -307,6 +317,21 @@ fprintf('\nwrote CURRENT_IRF_PINS.txt\n');
 % beta_s_tot's own ratified sweep target (~-5%) are both negative for the same reason.
 % NB the M6 deliverables quote these elasticities with the sign flipped (appreciation-positive),
 % so M6's "+0.0188" and this file's "-0.018837" are the SAME response, not a discrepancy.
+% MONETARY sign guard (2026-08-11). Owed since the VAR-expectations re-read (register 1.-33 §9):
+% the pin file carried a [SIGN OK] assertion for the COMMODITY shock and NONE for the monetary
+% one, "which is exactly why this survived" -- a 100bp tightening DEPRECIATING the AUD sat in the
+% published pin file across several re-pin cycles. Unlike the commodity guard this one cannot test
+% impact (the backward regime has no jump: REGIME=0 s_gap starts at +0.004%% and the appreciation
+% builds to Q7), so it tests the TRANSMISSION HORIZON, matching fx_ok in check_bk_var.m/check_bk.m.
+function t = sgn_guard_mon(sg)
+    w = sg(1:min(12,numel(sg)));
+    if min(w) < 0 && mean(w) < 0
+        t = 'SIGN OK: AUD appreciates over Q1-12 on a tightening';
+    else
+        t = '*** WRONG SIGN: no appreciation phase in Q1-12 on a 100bp TIGHTENING -- see register 1.-33/1.-34 before citing ***';
+    end
+end
+
 function t = sgn_guard(x)
     if x < 0
         t = 'SIGN OK: s_gap<0 = AUD appreciates on impact';

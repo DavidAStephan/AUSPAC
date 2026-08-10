@@ -1322,8 +1322,23 @@ b_cn_pcom = 1.0014; // CHINA leg (t=3.2 SIGNIFICANT) — the world-demand driver
 rho_cn    = 0.3650; // China IP-yoy gap leaf persistence (t=3.9, N=99)
 lambda_w = 0.4979;   // wage own-lag persistence (constrained OLS on AENA, dln_prod-CORRECTED estimator 2026-07-24;
 gamma_w  = 0.0;      // CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR)
-kappa_w  = 416.9313;  // RE-PINNED 2026-08-10 (Tier-3 Leg D, register §1.-33). kappa_w is a DERIVED literal
-                   //   = kappa_w_effective_tgt / lambda_companion = 34.32 / 0.08231571.
+kappa_w  = 417.2426;  // RE-PINNED 2026-08-11 (Tier-3 Leg D fired a SECOND time, register §1.-34). Derived:
+                   //   = kappa_w_effective_tgt / lambda_companion = 34.32 / 0.08225431.
+                   // Cause: the ruling-1/3 belief package (beta_pc_m_belief -0.0003 -> 0.0193 giving the FX
+                   // belief state a live route into expected inflation, plus gamma_oil/lambda_pi/alpha_pc and
+                   // the full h_pac + pv regen) moved the companion again, so lambda_companion went
+                   // 0.08231571 -> 0.08225431 (rel dev -7.46e-04). SMALL, and deliberately re-pinned anyway:
+                   // at 416.9313 the effective wage-Phillips slack slope was 34.294396 against the 34.32
+                   // target, i.e. a kappa_w_calib_offset of -0.0746% -- and the 2026-08-10 re-pin's own point
+                   // was that it had returned that offset to ~0 for the first time. Accepting a fresh offset
+                   // would give it back and let the NEXT companion move compound on top of it, which is exactly
+                   // the mis-attribution argument that re-pinned EIG_PIN.R1 at 99% of budget while its gate
+                   // was PASSING. Effective slope now 34.320002 (offset +6e-06%). Doctrine as written
+                   // (2026-07-25, closed): normalisation constants pin to the belief companion's OWN moments;
+                   // the realised live slope is a diagnostic, never a target. Tolerance NOT widened.
+                   // [SUPERSEDED: 416.9313, pinned 2026-08-10 against lambda_companion = 0.08231571.]
+                   //
+                   // The 2026-08-10 re-pin's own record, kept because it is the best argument for Leg D:
                    // The belief companion moved when rho_u_gap was re-estimated 0.9123 -> 0.8261, which cut the
                    // stationary slope of pv_u_gap on u_gap by 16.0% (lambda 0.09800361 -> 0.08231571). Leaving the
                    // literal at 351.7 would have dropped the EFFECTIVE wage-Phillips slack slope from 0.3447 to

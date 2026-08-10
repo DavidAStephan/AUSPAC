@@ -115,19 +115,37 @@ fprintf(fid, '%% where 34.32 = 0.3432 (ESAT-BVAR OLS wage-slack slope, %%/q per 
 fprintf(fid, '%% kappa_w is a DERIVED literal: kappa_w = 34.32 / lambda_companion. If the belief companion moves\n');
 fprintf(fid, '%% (rho_u_gap, okun_coeff, w_okun_*, h-pac regen, new belief states), lambda moves and the effective\n');
 fprintf(fid, '%% wage-Phillips slack response changes with NO change to kappa_w. That is the hazard Leg D guards.\n\n');
-fprintf(fid, 'kappa_w_literal        = %.1f;          %% au_pac.mod (grep ''^kappa_w'') -- AUTHORITATIVE, not set by this file\n', kw_lit);
+fprintf(fid, 'kappa_w_literal        = %.4f;     %% au_pac.mod (grep ''^kappa_w'') -- AUTHORITATIVE, not set by this file.\n', kw_lit);
+fprintf(fid, '%%                                       %% 4dp: at %%.1f this line read "417.2" for a 417.2426 literal (fixed 2026-08-11).\n');
 fprintf(fid, 'kappa_w_effective_tgt  = %.2f;          %% 0.3432 OLS slope x100 (fraction-class u_gap)\n', kw_tgt);
 fprintf(fid, 'lambda_companion       = %.8f;     %% EXACT stationary-covariance slope, esat_consumption companion\n', lambda_exact);
 fprintf(fid, 'lambda_corr            = %.6f;       %% implied correlation at the exact covariance\n', corr_exact);
 fprintf(fid, 'lambda_estimator       = exact_lyapunov; %% ''exact_lyapunov'' (deterministic) | ''mc_T30000'' (legacy, ~0.7%% rel sd)\n');
 fprintf(fid, 'kappa_w_effective_now  = %.6f;      %% = kappa_w_literal * lambda_companion\n', kw_eff);
 fprintf(fid, 'kappa_w_calib_offset   = %.5f;         %% relative: (kappa_w_effective_now - 34.32)/34.32\n', kw_off);
-fprintf(fid, '\n%% LEGACY-OFFSET NOTE (2026-07-25). kappa_w=351.7 was pinned 2026-07-04 off a Monte-Carlo lambda of\n');
+% ⚠ HISTORICAL PARAGRAPH -- FIXED AT SOURCE 2026-08-11. This block used to end with the hardcoded
+% sentence "THE LITERAL STAYS 351.7", emitted verbatim on every regeneration REGARDLESS of the
+% literal actually in au_pac.mod. It was already caught once (2026-08-10, register 1.-33) when the
+% cache asserted 351.7 after the literal had become 416.9313 -- but only the OUTPUT was corrected,
+% so rebuilding the cache on 2026-08-11 reinstated the false claim immediately. That is the
+% "superseded tool that still runs is a hazard" doctrine: fix the generator, not its output.
+% The paragraph is now explicitly dated as history, and every live number in it is READ, not
+% asserted -- so it cannot contradict au_pac.mod again.
+fprintf(fid, '\n%% LEGACY-OFFSET NOTE -- HISTORY, describing the 2026-07-04 pin. NOT a statement about the\n');
+fprintf(fid, '%% CURRENT literal, which is read from au_pac.mod and reported as kappa_w_literal above.\n');
+fprintf(fid, '%% kappa_w=351.7 was pinned 2026-07-04 off a Monte-Carlo lambda of\n');
 fprintf(fid, '%% 0.0976 (diag_pv_u_scale.m, T=30000, rng(7)). That estimator has ~0.706%% relative sampling sd\n');
 fprintf(fid, '%% (measured across seeds 7-11: 0.098249/0.098613/0.097281/0.098565/0.097200), so 0.0976 was within\n');
-fprintf(fid, '%% ~1 sd of the exact value %.8f. The exact-lambda equivalent literal would be\n', lambda_exact);
-fprintf(fid, '%% 34.32/%.8f = %.2f. THE LITERAL STAYS 351.7 -- the %.3f%% offset is frozen legacy MC noise,\n', lambda_exact, kw_tgt/lambda_exact, kw_off*100);
-fprintf(fid, '%% recorded here so Leg D does not fire on it. Re-pinning kappa_w is a HUMAN decision, not a gate action.\n');
+fprintf(fid, '%% ~1 sd of the exact value %.8f. The exact-lambda equivalent literal is\n', lambda_exact);
+fprintf(fid, '%% 34.32/%.8f = %.4f.\n', lambda_exact, kw_tgt/lambda_exact);
+fprintf(fid, '%% CURRENT STATE, measured at this run: kappa_w = %.4f, kappa_w_calib_offset = %.5f%%.\n', kw_lit, kw_off*100);
+if abs(kw_off) < 1e-4
+    fprintf(fid, '%% The literal IS the exact-lambda quotient (offset ~0), i.e. the legacy MC offset is retired.\n');
+else
+    fprintf(fid, '%% The literal is NOT the exact-lambda quotient -- a calibration offset is being carried.\n');
+    fprintf(fid, '%% If that was not a deliberate ACCEPT decision, Leg D will say so on the next run.\n');
+end
+fprintf(fid, '%% Re-pinning kappa_w is a HUMAN decision, not a gate action.\n');
 fprintf(fid, '\n%% ================= REGIME NOTE (measured 2026-07-25, diag_pv_u_scale_regime.m) =================\n');
 fprintf(fid, '%% lambda_companion above is a BELIEF-INTERNAL object (belief PV / belief u). The belief VAR is\n');
 fprintf(fid, '%% insulated, so it is IDENTICAL under REGIME 0/1/2 -- Leg D is regime-invariant by construction and\n');
@@ -157,7 +175,9 @@ fprintf(fid, '%% 34.32. Adding the wage curve''s own shock (eps_w) gives 30.34 -
 fprintf(fid, '%% FLIPS. A rejected fixed-point re-pin kappa_w* = 315.771717 was computed and is recorded here\n');
 fprintf(fid, '%% precisely so it is NOT re-derived: the companion-space doctrine means it must not be adopted.\n');
 fprintf(fid, '%% lambda_model(REGIME=0)=0.106617 vs lambda_companion=%.8f (+8.8%%) is belief-u vs live-u, not\n', lambda_exact);
-fprintf(fid, '%% regime dependence; kappa_w stays 351.7. Full adjudication of record:\n');
+fprintf(fid, '%% regime dependence. (This regime note is a 2026-07-25 measurement; the sentence here used to\n');
+fprintf(fid, '%% end "kappa_w stays 351.7", another hardcoded claim about a literal this file does not set -- removed\n');
+fprintf(fid, '%% 2026-08-11.) Full adjudication of record:\n');
 fprintf(fid, '%% research/stages012_2026-07-25/Q3_doctrine_ruling.md (also see A2_kappa_w_regime2_design.md).\n');
 fprintf(fid, '%% ===============================================================================================\n');
 fclose(fid);

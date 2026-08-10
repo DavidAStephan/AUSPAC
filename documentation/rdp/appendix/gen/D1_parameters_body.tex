@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 ac9b7459dd..., HEAD efae26ff4f, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-10T19:34:58)
+% Source: dynare/aux/model_object.json (mod_sha1 84d02c68cf..., HEAD 4d184af132, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-11T08:25:01)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -178,7 +178,7 @@
 \texttt{d2y\_ss} & LR DSR slope on i\_lh (pp per \%/q = 4$\times$ annual debt/income) & 5.9098 & Cal \\
 \texttt{dep2y\_ss} & LR deposit-income slope (4$\times$ deposit/income) & 3.1939 & Cal \\
 \texttt{kappa\_dsr\_d2y} & DSR response to leverage gap ($\approx$ SS debt-service rate) & 0.05 & Cal \\
-\texttt{kappa\_w} & Wage-Phillips slack slope on the present-value of the unemployment gap (\texttt{pv\_u\_gap}) & 416.9313 & Cal-D \\
+\texttt{kappa\_w} & Wage-Phillips slack slope on the present-value of the unemployment gap (\texttt{pv\_u\_gap}) & 417.2426 & Cal-D \\
 \texttt{n\_q\_nmk} & Non-market employment accelerator (BK-verified) & 0.2538 & Est \\
 \texttt{rho\_DSR} & DSR-gap persistence (estimate\_leverage\_d2y.m) & 0.2897 & Est \\
 \texttt{rho\_d2y} & Leverage-gap persistence (Hamilton filter; t = 10.1; RBA E2 housing debt/income) & 0.68 & Est \\
@@ -370,7 +370,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{alpha\_nm} & non-mining-market CES capital share & 0.35 & \textsc{[status?]} \\
 \texttt{alpha\_pQm} & contemporaneous AUD-commodity pass-through into the mining VA deflator (>1 = bulk-vs-broad) & 1.2194 & \textsc{[status?]} \\
 \texttt{alpha\_pQm1} & 1-quarter contract lag (~0) & -0.0265 & \textsc{[status?]} \\
-\texttt{alpha\_pc\_belief} & ESAT-BVAR 2026-07-03 & 0.0010 & \textsc{[status?]} \\
+\texttt{alpha\_pc\_belief} & ESAT-BVAR 2026-07-03 & -0.0002 & \textsc{[status?]} \\
 \texttt{alpha\_pc\_lag} & CPI lag loading (DROPPED: collinear with import prices) & 0 & Cal \\
 \texttt{alpha\_s\_pi} & relative-inflation (PPP) loading on s\_gap. RE-CALIBRATED 0.05->0.01 (2026-07-03, deep-review M2 follow-up): this leg's loop gain = alpha\_s\_pi x consumer ERPT, and the C1 units fix raised effective ERPT ~100x -- at 0.05 the FX-CPI loop was underdamped (VAR-regime s\_gap swung -0.79 -> +1.36 and the depreciation lobe pushed peak |pi\_au| POSITIVE, +0.054 \%/q, after a hike). 0.01 keeps meaningful PPP anchoring with near-symmetric residual lobes (diag\_sgap\_loop.m sweep). alpha\_s\_nfa left at 0.002: the sweep shows the NFA/reval leg is STABILISING (removing it worsens the swing). & 0.01 & Cal \\
 \texttt{alpha\_s\_rlong} & real LONG-rate UIP leg on s\_gap (small; lagged, gap-form, SS-neutral) & 0.02 & \textsc{[status?]} \\
@@ -396,7 +396,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{beta\_nmk\_c} & INVENTORIES / stockbuilding: iv\_gap = cyclical changes-in-inventories/GDP rate (FRACTION class, 0.01=1pp; class label fixed 2026-07-03), AR(1) with a weak & 0.12 & Cal \\
 \texttt{beta\_nmk\_xed} & CONSUMPTION -> NON-MARKET demand channel: routes the discretionary private health/education slice of consumption & 0.08 & \textsc{[status?]} \\
 \texttt{beta\_pc\_m} & Import $\rightarrow$ CPI passthrough & -0.0042 & Est \\
-\texttt{beta\_pc\_m\_belief} & ESAT-BVAR 2026-07-03 & -0.0003 & \textsc{[status?]} \\
+\texttt{beta\_pc\_m\_belief} & ESAT-BVAR 2026-07-03 & 0.0193 & \textsc{[status?]} \\
 \texttt{beta\_pib\_m} & BI deflator import-price loading & 0.0927 & \textsc{[status?]} \\
 \texttt{beta\_pih\_m} & housing-inv deflator import-price loading (insig) & -0.0318 & \textsc{[status?]} \\
 \texttt{beta\_pm\_com} & import-price commodity passthrough (from pi\_m equation) & 0.2207 & \textsc{[status?]} \\
@@ -433,7 +433,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{g\_qm} & mining-capacity/resource-export potential grows with the supply BGP & 0.75 & \textsc{[status?]} \\
 \texttt{g\_qnm} & non-mining-mkt potential, offset so the VA-weighted dln\_y\_star stays EXACTLY g\_y (resolves to g\_y with g\_qm=g\_y, Sum(w)=1) & 0.75 & \textsc{[status?]} \\
 \texttt{gamma\_oil} & Oil price loading (AU OLS insig + wrong-signed; ZEROED) & 0.0 & Cal \\
-\texttt{gamma\_oil\_belief} & ESAT-BVAR 2026-07-03 & 0.0239 & \textsc{[status?]} \\
+\texttt{gamma\_oil\_belief} & ESAT-BVAR 2026-07-03 & 0.0048 & \textsc{[status?]} \\
 \texttt{gamma\_uck\_nm} & alpha\_nm*sigma\_nm; non-mining user-cost passthrough into VA price  [sector re-pin 2026-07-10: was 0.1908] & 0.1878 & \textsc{[status?]} \\
 \texttt{gamma\_ulc\_nm} & (1-alpha\_nm)*sigma\_nm; non-mining ULC passthrough into VA price  [sector re-pin 2026-07-10: was 0.3543] & 0.3488 & \textsc{[status?]} \\
 \texttt{gamma\_w} & CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR) & 0.0 & \textsc{[status?]} \\
@@ -461,7 +461,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{lambda\_hyst} & \textsc{[undescribed]} & 0 & \textsc{[status?]} \\
 \texttt{lambda\_ibar} & \textsc{[undescribed]} & 0.985 & \textsc{[status?]} \\
 \texttt{lambda\_iv} & Inventory stock ECM speed & 0.2553 & Est \\
-\texttt{lambda\_pi\_belief} & ESAT-BVAR 2026-07-03 & 0.2531 & \textsc{[status?]} \\
+\texttt{lambda\_pi\_belief} & ESAT-BVAR 2026-07-03 & 0.2578 & \textsc{[status?]} \\
 \texttt{lambda\_pi\_us} & \textsc{[undescribed]} & 0.6529 & \textsc{[status?]} \\
 \texttt{lambda\_pibar} & \textsc{[undescribed]} & 0.93 & \textsc{[status?]} \\
 \texttt{lambda\_pibar\_us} & \textsc{[undescribed]} & 0.93 & \textsc{[status?]} \\

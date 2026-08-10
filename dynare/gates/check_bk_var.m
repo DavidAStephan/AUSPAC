@@ -233,13 +233,15 @@ rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 % the phase balance, which is where the discriminating power lives. Both must hold.
 FX_WIN       = 12;               % quarters. Transmission horizon: every regime's trough is inside
                                  % it (Q3/Q4/Q7, and Q7 historically) and every hump is outside it.
-FX_PHASE_PIN = 0.969392;         % |hump|/|trough|, REGIME=0, measured 2026-08-11.
+FX_PHASE_PIN = 0.969508;         % |hump|/|trough|, REGIME=0, re-measured 2026-08-11 after the kappa_w
+                                 % 416.9313 -> 417.2426 Tier-3 Leg D re-pin (was 0.969392; +1.2e-04).
 FX_PHASE_TOL = 0.02;             % ABSOLUTE on the ratio. Deliberately tighter than the kappa_pi
                                  % move (~0.03 across 5.1182->8.5191): a change that shifts the
                                  % phase balance enough to matter must be ADJUDICATED and RE-PINNED,
                                  % never absorbed. Do not widen it. History:
                                  %   567617b9 (wrong-signed pin, pre-fix)  1.420
-                                 %   efae26ff+bb00f5ed (sign fix)          0.969392  <- pinned
+                                 %   efae26ff+bb00f5ed (sign fix)          0.969392
+                                 %   4d184af1 + kappa_w 417.2426           0.969508  <- pinned
 sgap_w  = sgap(1:min(FX_WIN, numel(sgap)));
 [fx_trough, fx_tq] = min(sgap);  [fx_hump, fx_hq] = max(sgap);
 fx_ratio = max(fx_hump, 0) / max(abs(fx_trough), eps);

@@ -460,7 +460,21 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  ⚠ MCE nominal margin THINS: pi_au -0.1127 -> -0.1296 %/q against
 %                                  the 0.15 wall, headroom 24.9% -> 13.6%. Disclosed, not blocking;
 %                                  this is the narrowest the MCE nominal margin has been.
-EIG_PIN = struct('R2', 1.090951449, 'R1', 2.221311893);
+% 2026-08-11 kappa_w RE-PIN + belief-package settle: R2 1.090951449 -> 1.090946524 (-4.51e-06 rel,
+%                                  45% of budget, PASSING); R1 2.221311893 -> 2.221311789 (-4.70e-08).
+%                                  TWO DISTINCT CAUSES, separated because they attribute differently.
+%                                  R2 is the RULING-1/3 BELIEF PACKAGE (beta_pc_m_belief 0.0193 et al.
+%                                  + the h_pac/pv regen): the five pv_* literals ARE the forward jumpers
+%                                  under REGIME=2, so re-minting them re-prices that root directly. It
+%                                  had sat unadjudicated since the package landed. R1 is kappa_w
+%                                  416.9313 -> 417.2426 (Tier-3 Leg D), the parameter the 2026-08-10
+%                                  re-pin already identified as R1-touching and R2-neutral -- and the
+%                                  split here CONFIRMS that attribution independently: kappa_w moved R1
+%                                  and left R2 bit-identical (1.090946524 before and after the re-pin),
+%                                  while the package moved R2 and left R1 alone. Both re-pinned so the
+%                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
+%                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
+EIG_PIN = struct('R2', 1.090946524, 'R1', 2.221311789);
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
@@ -489,7 +503,13 @@ irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE m
 % The forward regimes are not close to their flip point (0.137 and 0.612); REGIME=0 is, and its
 % hump is majority-owned by the FEER leg whose rho_s level gain is register M7's open item.
 FX_WIN       = 12;                                              % transmission horizon, quarters
-FX_PHASE_PIN = struct('R2', 0.612364, 'R1', 0.137220);          % |hump|/|trough|, measured 2026-08-11
+FX_PHASE_PIN = struct('R2', 0.612466, 'R1', 0.137399);          % |hump|/|trough|, re-measured 2026-08-11
+                                                                % AFTER the kappa_w 417.2426 re-pin (was
+                                                                % R2 0.612364 / R1 0.137220 at kappa_w
+                                                                % 416.9313). Moves of +1.0e-04 and +1.8e-04
+                                                                % -- kappa_w feeds the wage block, which
+                                                                % reaches s_gap through the price legs.
+                                                                % Re-pinned so all pins sit at ONE model.
 FX_PHASE_TOL = 0.02;                                            % ABSOLUTE. Adjudicate and re-pin; never widen.
 if regnum_eig == 1, fx_phase_pin = FX_PHASE_PIN.R1; else, fx_phase_pin = FX_PHASE_PIN.R2; end
 fx_trough = NaN; fx_tq = NaN; fx_hump = NaN; fx_hq = NaN; fx_ratio = NaN;
