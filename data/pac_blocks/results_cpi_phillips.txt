@@ -1,16 +1,40 @@
 CPI Phillips single-equation OLS (wp1044 Eq 51 / FR-BDF Eq 80)
-Generated 10-Jul-2026 11:10:22
+Generated 10-Aug-2026 22:05:07
 
 parameter                           estimate          se    t-stat
-(intercept)                          -0.0056      0.0517     -0.11
-lambda_pi (pi_au_gap lag)             0.2299      0.0948      2.42
-kappa_pi (yhat_au lag)               -0.0514      0.0521     -0.99
-alpha_pc (piQ_gap contemp)           -0.0917      0.0624     -1.47
-beta_pc_m (pi_m_gap contemp)         -0.0312      0.0209     -1.49
-gamma_oil (dln_pcom contemp)         -0.0023      0.0092     -0.26
+(intercept)                           0.0275      0.0521      0.53
+lambda_pi (pi_au_gap lag)             0.2161      0.0878      2.46
+kappa_pi (yhat_au lag)               -0.0517      0.0488     -1.06
+alpha_pc (piQ_gap contemp)            0.3826      0.0870      4.40
+beta_pc_m (pi_m_gap contemp)          0.0356      0.0243      1.47
+gamma_oil (dln_pcom contemp)         -0.0320      0.0139     -2.31
 
-R^2 = 0.1049, N = 126
+R^2 = 0.2102, N = 126
+
+COVID LADDER on kappa_pi (the slack slope)
+specification                                     kappa_pi          se    t-stat      N
+full sample, 6 COVID dummies (2020Q1-2021Q2)        0.0878      0.0684      1.28    126
+full sample, no dummies (the standing claim)       -0.0517      0.0488     -1.06    126
+pre-COVID only (to 2019Q4), no dummies              0.0758      0.0804      0.94    106
+2020Q1 onward only, no dummies                     -0.2065      0.0952     -2.17     20
+
+*** THE STANDING "AU CPI PHILLIPS IS GENUINELY FLAT" FINDING IS SUPERSEDED BY THIS TABLE.
+It rested on the full-sample no-dummy row. 2020Q1-2021Q2 paired a collapsing output gap
+with the inflation surge that followed, which drags a fitted slope negative; twenty
+observations flip the sign, and that 20-observation subsample is the ONLY row in the
+ladder whose slope is significant. Controlled, the slope is positive, and the pre-COVID
+subsample corroborates the sign with no dummies involved.
+SCOPE: on THIS estimator's design (contemporaneous price legs) the controlled slope is
+positive but NOT significant. On the ESAT belief-row design (LAGGED price legs, which a
+companion VAR must use) the same control gives +0.1397, t = 2.07. Different objects;
+neither supersedes the other; they agree on the point at issue. Do not quote the ESAT
+t-statistic against this design or vice versa.
+Cite this ladder, not the headline row, when the flatness of the AU CPI Phillips curve is
+at issue. Adjudicated 2026-08-10,
+research/var_expectations_2026-08-10/R2_KAPPA_PI_ADJUDICATION.md.
+NOTE the headline block above is UNCHANGED and remains the uncontrolled full-sample OLS;
+this ladder is disclosure, not a writeback.
 
 Methodology: single-equation OLS with AU commodity channel (Wave 2).
-Sample: estimation_data.mat (1993Q3 onward, 122 obs).
+Sample: estimation_data.mat, DATE-ALIGNED (1993-04-01..2026-01-01), 126 obs used.
 gamma_oil now AU-estimated (dln_pcom, RBA I02). b_ECM_pc kept at wp1044 calibration.

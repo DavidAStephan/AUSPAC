@@ -204,18 +204,64 @@ rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 % magnitude was sane, the IRF reverted, the nominal block was in band. Only the SIGN was wrong,
 % and nothing tested it.
 %
-% Tested on the PEAK, not on impact: the UIP block is forward-looking through pv_i_uip, so the
-% response builds over several quarters rather than jumping. A small early-quarter wobble of the
-% opposite sign is not a defect; a peak of the opposite sign is.
-fx_ok = (sgap_peak < 0);
+% ⚠ RE-SPECIFIED 2026-08-11. The peak test above was measuring something other than what it says.
+% The response is TWO-PHASE in ALL THREE regimes -- an appreciation trough (VAR Q7, HYBRID Q3,
+% MCE Q4) followed by a depreciation hump (Q15-Q20) -- so max|s_gap| over 200q reports WHICH PHASE
+% IS BIGGER, not the sign of the monetary FX response. Measured hump/trough ratios at the
+% 2026-08-11 configuration: MCE 0.137, HYBRID 0.612, VAR 0.969. The production regime sits 3% from
+% the flip, which is why kappa_pi_belief appeared to have a hard ceiling between 7.0 and 8.0 --
+% nothing structural breaks there, the two nearly-equal phases just swap ranking.
+% (diagnostics/fx_sign_phases.m, fx_sign_decomp.m, fx_sign_sensitivity.m.)
+%
+% WHERE THE HUMP COMES FROM. Decomposed at the shipped configuration, the Q20 hump (+0.5443) is
+% +0.3035 the -alpha_s_nfa*(nfa_gdp-nfa_bar) FEER leg, +0.1288 the PPP leg, +0.0744 the real-long
+% leg and only +0.0375 the pv_i_uip belief leg. It is a NET-FOREIGN-ASSET STOCK ADJUSTMENT --
+% tightening appreciates, the trade balance worsens, NIIP falls, the FEER leg pushes back -- which
+% is a legitimate live channel, not a belief-block artefact. It is REGIME=0-sized because rho_s
+% turns that leg's flow coefficient into a 1/(1-rho_s)=4.44x level gain here (0.889 pp RER per pp
+% NIIP) that the forward branch does not have (0.200): register M7 / §5.21 / §5.36, still open.
+% Measured in memory (diagnostics/fx_sign_sensitivity.m, nothing landed): at the forward branch's
+% gain the VAR ratio falls 0.969 -> 0.443 and the appreciation DEEPENS to -0.6286.
+%
+% ⚠⚠ THE REPLACEMENT IS TWO LEGS, AND THE SECOND ONE CARRIES THE POWER. Verified against the
+% historical defect at 567617b9 (the wrong-signed +0.745% @Q20 pin): that configuration had a
+% PERFECTLY WELL-FORMED appreciation phase -- first-12q min -0.5245, mean -0.2954 -- so an
+% appreciation-phase test ALONE would NOT have caught it and would have been a WEAKENING. What
+% distinguished it was the ratio: 1.420 then versus 0.969 now. The old peak test was accidentally
+% doing the ratio test's job. So: fx_ok states the economic claim and is now actually tested on the
+% horizon over which it is a claim about monetary transmission; fx_phase_ok is a PINNED RATCHET on
+% the phase balance, which is where the discriminating power lives. Both must hold.
+FX_WIN       = 12;               % quarters. Transmission horizon: every regime's trough is inside
+                                 % it (Q3/Q4/Q7, and Q7 historically) and every hump is outside it.
+FX_PHASE_PIN = 0.969392;         % |hump|/|trough|, REGIME=0, measured 2026-08-11.
+FX_PHASE_TOL = 0.02;             % ABSOLUTE on the ratio. Deliberately tighter than the kappa_pi
+                                 % move (~0.03 across 5.1182->8.5191): a change that shifts the
+                                 % phase balance enough to matter must be ADJUDICATED and RE-PINNED,
+                                 % never absorbed. Do not widen it. History:
+                                 %   567617b9 (wrong-signed pin, pre-fix)  1.420
+                                 %   efae26ff+bb00f5ed (sign fix)          0.969392  <- pinned
+sgap_w  = sgap(1:min(FX_WIN, numel(sgap)));
+[fx_trough, fx_tq] = min(sgap);  [fx_hump, fx_hq] = max(sgap);
+fx_ratio = max(fx_hump, 0) / max(abs(fx_trough), eps);
+fx_ok = (min(sgap_w) < 0) && (mean(sgap_w) < 0) && (fx_tq <= FX_WIN);
+fx_phase_ok = (fx_ratio <= FX_PHASE_PIN + FX_PHASE_TOL);
 if ~fx_ok
-    warning('check_bk_var:fxSign', ['MONETARY FX SIGN WRONG: 100bp tightening gives s_gap peak ' ...
-        '%+.4f%% @Q%d, i.e. a DEPRECIATION. Expected s_gap < 0 (appreciation). Check pv_i_uip -- ' ...
-        'if a belief state''s loading has grown large enough to flip the sign of the expected ' ...
-        'policy path, that is the cause. See register §1.-33.'], sgap_peak, sq);
+    warning('check_bk_var:fxSign', ['MONETARY FX SIGN WRONG: over the first %dq a 100bp tightening ' ...
+        'gives s_gap min %+.4f%%, mean %+.4f%%, trough @Q%d. Expected a clear appreciation phase ' ...
+        '(s_gap < 0) inside the transmission horizon. Check pv_i_uip -- if a belief state''s ' ...
+        'loading has grown large enough to flip the sign of the expected policy path, that is the ' ...
+        'cause. See register §1.-33.'], FX_WIN, min(sgap_w), mean(sgap_w), fx_tq);
+end
+if ~fx_phase_ok
+    warning('check_bk_var:fxPhase', ['MONETARY FX PHASE BALANCE MOVED: |hump|/|trough| = %.6f ' ...
+        '(hump %+.4f%% @Q%d vs trough %+.4f%% @Q%d) against pin %.6f (+%.2f). ADJUDICATE AND ' ...
+        'RE-PIN -- do not widen the tolerance. Above 1.0 the published monetary FX peak becomes a ' ...
+        'DEPRECIATION even though the appreciation phase is intact. The FEER leg owns most of the ' ...
+        'hump; see register M7 before attributing this to whatever you just changed.'], ...
+        fx_ratio, fx_hump, fx_hq, fx_trough, fx_tq, FX_PHASE_PIN, FX_PHASE_TOL);
 end
 
-gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && fx_ok && (~NONMON || nonmon_ok);
+gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && fx_ok && fx_phase_ok && (~NONMON || nonmon_ok);
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 lines = {};
@@ -225,22 +271,27 @@ lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]
 lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6]   max|ys| = %.3f', maxres, max(abs(ys)));
 lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
 lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
-if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: AUD DEPRECIATES on a tightening'; end
-lines{end+1} = sprintf('  [FX SIGN: s_gap peak %+.4f%% @Q%d => %s]  (s_gap<0 = appreciation; fx_ok=%d)', sgap_peak, sq, fxs, fx_ok);
+if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: no appreciation phase in the transmission horizon'; end
+lines{end+1} = sprintf('  [FX SIGN over Q1-%d: min %+.4f%% mean %+.4f%% trough %+.4f%% @Q%d => %s]  (s_gap<0 = appreciation; fx_ok=%d)', ...
+    FX_WIN, min(sgap_w), mean(sgap_w), fx_trough, fx_tq, fxs, fx_ok);
+lines{end+1} = sprintf('  [FX PHASE: hump %+.4f%% @Q%d / trough %+.4f%% @Q%d => ratio %.6f vs pin %.6f (+%.2f)  fx_phase_ok=%d]', ...
+    fx_hump, fx_hq, fx_trough, fx_tq, fx_ratio, FX_PHASE_PIN, FX_PHASE_TOL, fx_phase_ok);
 lines{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
 if NONMON
     lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
     for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end
     lines{end+1} = sprintf('  nonmon_ok (all gap-targets revert): %d', nonmon_ok);
 end
-lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, nonmon_ok, NONMON, gs);
+lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d fxphase=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, fx_phase_ok, nonmon_ok, NONMON, gs);
 lines{end+1} = sprintf('================================================');
 txt = strjoin(lines,'\n');
 fprintf('\n%s\n', txt);
 fid=fopen('gates/check_bk_var_report.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
 
-assert(gate_ok, ['check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d nonmon=%d(flag=%d) ' ...
-    '(max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)' ...
-    '\n  NB fx=0 means the MONETARY FX SIGN is wrong (tightening -> depreciation), not that the model is unstable.'], ...
-    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+assert(gate_ok, ['check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d fx=%d fxphase=%d nonmon=%d(flag=%d) ' ...
+    '(max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, FX ratio=%.6f vs pin %.6f, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)' ...
+    '\n  NB fx=0 means there is NO APPRECIATION PHASE in the first %dq -- the monetary FX sign is wrong, not that the model is unstable.' ...
+    '\n     fxphase=0 is different and weaker: the appreciation phase is intact but the late DEPRECIATION hump has grown past the pin.' ...
+    '\n     Adjudicate and re-pin FX_PHASE_PIN; do NOT widen FX_PHASE_TOL. Most of that hump is the FEER leg (register M7).'], ...
+    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, fx_ok, fx_phase_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, fx_ratio, FX_PHASE_PIN, pi_au_peak, pi_w_peak, FX_WIN);
 fprintf('check_bk_var GATE PASSED.\n');

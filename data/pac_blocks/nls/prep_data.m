@@ -20,6 +20,7 @@ addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
 
 L2   = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
+l2_time_integrity(L2);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
 base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext  = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 

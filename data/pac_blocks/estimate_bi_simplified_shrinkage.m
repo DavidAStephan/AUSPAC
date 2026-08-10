@@ -51,6 +51,7 @@ else
     L2 = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
     fprintf('Using l2_data_layer.mat\n');
 end
+l2_time_integrity(L2);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
 S  = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
 C_ces = load(fullfile(projectdir, 'dynare', 'ces_2026_calibration.mat'));
 sigma_ces = C_ces.sigma;

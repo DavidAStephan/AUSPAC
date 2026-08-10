@@ -150,6 +150,7 @@ end
 %    u_gap in FRACTION class. Divide by 100 for fraction-on-fraction alphas.
 % -----------------------------------------------------------------------
 L2dat = load(fullfile(dr,'l2_data_layer_v2.mat'));
+l2_time_integrity(L2dat);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
 qkey  = @(d) year(d)*4 + quarter(d);
 lk    = qkey(L2dat.dates);
 u_gap_frac = nan(n,1);

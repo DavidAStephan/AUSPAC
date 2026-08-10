@@ -23,6 +23,7 @@ D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
 M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
 L = load(fullfile(projectdir, 'data', 'l2_data_layer_v2.mat'));
+l2_time_integrity(L);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
 S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
 
 qkey = @(d) year(d)*10 + ceil(month(d)/3);

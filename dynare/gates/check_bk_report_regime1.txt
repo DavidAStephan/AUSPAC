@@ -9,6 +9,7 @@ max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dy
 100bp eps_i IRF: yhat_au peak -0.5243% (end -0.0107%) ; s_gap peak -0.6864% ; nfa_gdp peak -0.4070% (end +0.0162%, tail drift 0.0013)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
 NOMINAL block: pi_au peak -0.1296%/q [<0.15] ; pi_w peak -0.4046%/q [<0.50]  => nom_ok=1
-  [FX SIGN: s_gap peak -0.6864% => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1  => PASS
+  [FX SIGN over Q1-12: min -0.6864% mean -0.3861% trough -0.6864% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.0942% @Q15 / trough -0.6864% @Q4 => ratio 0.137220 vs pin 0.137220 (+0.02)  fx_phase_ok=1]
+FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1  => PASS
 ===================================================

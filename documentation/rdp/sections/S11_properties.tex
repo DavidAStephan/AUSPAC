@@ -301,10 +301,27 @@ the curve inverts a little less and a little sooner.
   reversion over a multi-hundred-quarter horizon (see text for the neutrality argument).
 \end{figure}
 
-The flat CPI response reflects the genuinely flat AU CPI-direct Phillips slope --- the
-direct slack coefficient is insignificant --- so the disinflation that does occur runs
+The flat CPI response reflects a direct CPI-Phillips slack coefficient that is not
+separately identified on Australian data, so the disinflation that does occur runs
 through two channels: the wage-to-CPI leg (wage inflation $-0.1279$\,\%/q at Q5 carrying
-most of the nominal response; $-0.1256$ at Q4) and FX-induced import-price pass-through.  The wage channel
+most of the nominal response; $-0.1256$ at Q4) and FX-induced import-price pass-through.%
+\footnote{Earlier vintages of this paper described the direct slope as \emph{genuinely
+flat}, citing $\kappa_\pi=-0.015$ ($t=-0.27$).  That characterisation is withdrawn.  The
+negative point estimate is a COVID artefact: 2020Q1--2021Q2 paired a collapsing output gap
+with the inflation surge that followed it, and those six quarters alone flip the sign.  On
+the date-aligned current vintage the uncontrolled full-sample slope is $-0.0517$
+($t=-1.06$); with the six quarters dummied it is $+0.0878$ ($t=1.28$), and on the
+pre-COVID subsample with no dummies $+0.0758$ ($t=0.94$).  The only significant row in the
+ladder is the twenty-observation COVID subsample that does the flipping, $-0.2065$
+($t=-2.17$).  On the lagged-price-leg design a companion VAR must use, the same control
+gives $+0.1397$ ($t=2.07$).  The supported statement is that the direct slope is
+\emph{not separately identified} and that its sign, once COVID is controlled, is positive
+--- not that the Australian Phillips curve is flat.  Ladder:
+\texttt{data/pac\_blocks/results\_cpi\_phillips.txt}; adjudication:
+\texttt{research/var\_expectations\_2026-08-10/R2\_KAPPA\_PI\_ADJUDICATION.md}.  This
+withdrawal does not change any model parameter: the belief Phillips slope
+$\kappa_\pi^{belief}$ remains at its calibrated value pending register ruling~2.}
+  The wage channel
 rests on the AENA-anchored Phillips curve with present-value unemployment gap loading
 $\kappa_w = 416.93$ (on the fraction-class scale; the effective contemporaneous-gap slope
 is $\approx 0.34$\,\%/q per 1\,pp unemployment gap, derived as 34.32 model units after

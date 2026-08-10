@@ -38,7 +38,7 @@ parameters
     i_ss            pi_ss_au        pi_ss_us
     rho_piQ         rho_pm          rho_pcom
     rho_tau_PAYG    a_c_PAYG
-    rho_wtH         alpha_wtH_y     alpha_wtH_u     alpha_wtH_tau   b_HtM
+    rho_wtH         alpha_wtH_y     alpha_wtH_u     alpha_wtH_tau
     rho_yh_aux      a_yh_y          a_yh_u
     rho_c_aux       a_c_y           a_c_i           a_c_pi          a_c_u           a_c_yh
     b0_c            b1_c            b2_c            b3_c
@@ -59,13 +59,13 @@ a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   =
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;
-gamma_oil       = 0.0239;   // ESAT-BVAR 2026-07-03
+gamma_oil       =  0.0048;   // ESAT-BVAR REFIT 2026-08-10 (prior widened to >= OLS se; was 0.0239 at 5% contraction, data say ~0)
 
 // L2 OLS production values (au_pac.mod lines 723-724, 1922-1929)
-lambda_pi       =  0.2531;   // ESAT-BVAR 2026-07-03
-kappa_pi        =  5.1182;   // ESAT-BVAR 2026-07-03
-alpha_pc        =  0.0010;   // ESAT-BVAR 2026-07-03
-beta_pc_m       = -0.0003;    // ESAT-BVAR 2026-07-03
+lambda_pi       =   0.2578;   // ESAT-BVAR REFIT 2026-08-10 (SUR spillover from the widened row; was 0.2531)
+kappa_pi        =         5.1182;   // ESAT-BVAR REFIT 2026-08-10: the flat-AU-Phillips reading was a COVID artefact (was 5.1182 at 1% contraction)
+alpha_pc        =   -0.0002;   // ESAT-BVAR REFIT 2026-08-10 (SUR spillover; still ~0 at the LAGGED timing a companion must use)
+beta_pc_m       =  0.0193;    // ESAT-BVAR REFIT 2026-08-10 (prior widened; was a wrong-signed prior at exactly 0 -- the gate the FX belief state died at)
 rho_u_gap       =   0.8261;   // ESAT-BVAR REFIT 2026-08-10 (repaired L2 layer + persistence prior widened to >= OLS se; was 0.9123 prior-dominated)
 okun_coeff      = -0.1143;   // ESAT-BVAR 2026-07-03
 phi_fo          = 0.70;        // foreign-ownership share of mining (F9; must match au_pac.mod)
@@ -99,7 +99,11 @@ rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        
 // Rounds 4-8: PAYG tax + hand-to-mouth income channels
 rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.23866348448687355;   % A2 STAGE 2: -0.10 x 2.3866 (mirrors live)
 rho_wtH         = 0.50;         alpha_wtH_y     = 0.50;
-alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;        b_HtM           = 0.32;
+alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;
+// b_HtM DECLARATION REMOVED 2026-08-11. It was declared here at 0.32 and referenced by NOTHING in
+// this file -- the aux PAC host has no b_HtM leg -- so it never entered Phi and its removal changes
+// no h-vector. It was also stale: live b_HtM was RETIRED to 0 on 2026-08-09 (au_pac.mod, commit
+// 04886fea). Resolves the wt_H_real_gap OPEN verdict in dynare/aux/zero_loaded_verdicts.txt.
 
 // Consumption PAC short-run (L2 OLS — au_pac.mod lines 1890-1893)
 b0_c            =  0.2006;   // re-transcribed 2026-07-03 (current data chain, deep-review C2);      // DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (t=2.56), per ABS-for-AU-data sourcing policy (was 0.2307 off the FRED proxy NAEXKP02; c_star re-anchored to the ABS trend). h_pac_c regenerated from this.

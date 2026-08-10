@@ -63,7 +63,19 @@ assert(abs(i_au_mean_undemeaned - i_ss) < 0.6, ...
        'build_from_manual: i_au column mean %.4f is far from i_ss %.4f -- scale-class error (cash/4 vs cash/16)', ...
        i_au_mean_undemeaned, i_ss);
 
-save(fullfile(projectdir,'dynare','estimation_data.mat'), varnames{:});
+% --- DATE VECTOR (added 2026-08-10, register §1.-33 / R2 adjudication) --------------------
+% estimation_data.mat shipped for its whole life as bare 132-element arrays with NO date
+% vector, which forced every consumer to align it by LENGTH. That is not a stylistic gap, it
+% is a defect with a measured cost: estimate_cpi_phillips.m length-trims this file (132 obs,
+% 1993Q2..2026Q1) against l2_data_layer_v2.mat (140 obs, 1990Q1..2024Q4). The two end FIVE
+% QUARTERS apart, so every L2-sourced price leg in that regression was misdated by five
+% quarters -- and the assert(numel(piQ)==T_est) sitting under it checks the length the trim
+% just forced to match, so it could never fail. The same missing vector then defeated the
+% diagnostic written to audit it. Shipping the dates alongside the data is the root fix; a
+% consumer can now key on them instead of guessing.
+dates = dt(first_valid:last_valid);   %#ok<NASGU>  saved below
+assert(numel(dates) == nObs, 'build_from_manual: date vector length %d != nObs %d', numel(dates), nObs);
+save(fullfile(projectdir,'dynare','estimation_data.mat'), varnames{:}, 'dates');
 meta = struct('sample_start',dt(first_valid),'sample_end',dt(last_valid),'nObs',nObs,'varnames',{varnames});
 dm = num2cell(mu); meta.demean_values = cell2struct(dm(:), strcat(varnames(:),'_mean'), 1);
 save(fullfile(projectdir,'dynare','estimation_meta.mat'),'meta');

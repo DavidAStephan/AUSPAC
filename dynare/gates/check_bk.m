@@ -51,7 +51,7 @@ if isfield(M_,'nsfwrd'), nfwd = M_.nsfwrd; end
 
 % --- 100bp eps_i IRF (matches check_bk_var) ---
 yhat_peak = NaN; sgap_peak = NaN; yhat_end = NaN; nfa_peak = NaN; nfa_end = NaN;
-yp_early = NaN; nfa_tail_drift = NaN;
+yp_early = NaN; nfa_tail_drift = NaN; sgap_path = [];
 Wrev = 40; frev = 0.10;
 if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
     stdv = sqrt(M_.Sigma_e(strcmp(M_.exo_names,'eps_i'), strcmp(M_.exo_names,'eps_i')));
@@ -59,6 +59,7 @@ if solved && isfield(oo_,'irfs') && isfield(oo_.irfs,'yhat_au_eps_i')
     yv = oo_.irfs.yhat_au_eps_i*sc*100; [~,yq]=max(abs(yv)); yhat_peak=yv(yq); yhat_end=yv(end);
     yp_early = max(abs(yv(1:min(Wrev,numel(yv)))));
     sv = oo_.irfs.s_gap_eps_i*sc*100;   [~,sq]=max(abs(sv)); sgap_peak=sv(sq);
+    sgap_path = sv;   % kept whole: the FX legs below need both phases, not just the peak
     % NOMINAL-BLOCK bound (added 2026-06-22, D6): pi_*/i_* are PERCENT-class (percent/quarter)
     % -> scale x sc ONLY (no x100). The yhat/s_gap gate bounds the REAL/FX block but is blind to
     % the price/wage block; the D6 belief restore over-amplified the backward-regime nominal
@@ -476,7 +477,37 @@ irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE m
 % guarded in all three regimes rather than only the one that broke; see check_bk_var.m for the
 % full diagnosis. Kept OUT of irf_ok so the report can distinguish "insane magnitude" from
 % "wrong sign" -- they have completely different causes.
-fx_ok = solved && (sgap_peak < 0);
+%
+% ⚠ RE-SPECIFIED 2026-08-11, mirroring check_bk_var.m -- read the long note there for the
+% derivation. In summary: the response is TWO-PHASE in all three regimes (appreciation trough
+% Q3/Q4/Q7, depreciation hump Q15-Q20), so max|s_gap| reports which phase is BIGGER, not the sign.
+% The replacement is two legs, and the second carries the power -- verified against the historical
+% wrong-signed configuration at 567617b9, which had a perfectly well-formed appreciation phase
+% (first-12q mean -0.2954) and was distinguished only by its hump/trough ratio (1.420 vs 0.969).
+% An appreciation-phase test alone would therefore have been a WEAKENING.
+% Pins are per regime and were measured at one model on 2026-08-11 (diagnostics/fx_sign_phases.m).
+% The forward regimes are not close to their flip point (0.137 and 0.612); REGIME=0 is, and its
+% hump is majority-owned by the FEER leg whose rho_s level gain is register M7's open item.
+FX_WIN       = 12;                                              % transmission horizon, quarters
+FX_PHASE_PIN = struct('R2', 0.612364, 'R1', 0.137220);          % |hump|/|trough|, measured 2026-08-11
+FX_PHASE_TOL = 0.02;                                            % ABSOLUTE. Adjudicate and re-pin; never widen.
+if regnum_eig == 1, fx_phase_pin = FX_PHASE_PIN.R1; else, fx_phase_pin = FX_PHASE_PIN.R2; end
+fx_trough = NaN; fx_tq = NaN; fx_hump = NaN; fx_hq = NaN; fx_ratio = NaN;
+fx_wmin = NaN; fx_wmean = NaN;
+if solved && ~isempty(sgap_path)
+    [fx_trough, fx_tq] = min(sgap_path);  [fx_hump, fx_hq] = max(sgap_path);
+    fx_ratio = max(fx_hump, 0) / max(abs(fx_trough), eps);
+    w = sgap_path(1:min(FX_WIN, numel(sgap_path)));
+    fx_wmin = min(w); fx_wmean = mean(w);
+end
+fx_ok       = solved && (fx_wmin < 0) && (fx_wmean < 0) && (fx_tq <= FX_WIN);
+fx_phase_ok = solved && (fx_ratio <= fx_phase_pin + FX_PHASE_TOL);
+if solved && ~fx_phase_ok
+    warning('check_bk:fxPhase', ['MONETARY FX PHASE BALANCE MOVED (REGIME=%d): |hump|/|trough| = %.6f ' ...
+        '(hump %+.4f%% @Q%d vs trough %+.4f%% @Q%d) against pin %.6f (+%.2f). ADJUDICATE AND ' ...
+        'RE-PIN -- do not widen the tolerance.'], regnum_eig, fx_ratio, fx_hump, fx_hq, fx_trough, ...
+        fx_tq, fx_phase_pin, FX_PHASE_TOL);
+end
 % NOMINAL-block plausibility bounds (peer-grounded): the deepest peer CPI response is ~0.45 pp p.a.
 % (RBA Beckers VAR) = ~0.11 %/q; a 100bp shock moving quarterly CPI > 0.15 %/q (~0.6 pp p.a.) or wage
 % > 0.5 %/q is implausibly deep (see research/MONETARY_PRICE_IRF_COMPARISON). Passes all sensible
@@ -490,7 +521,7 @@ nom_ok  = solved && (isnan(pi_au_peak) || abs(pi_au_peak) < CPI_BOUND) ...
 % |last - last-8| small), not revert to zero (it legitimately shifts level).
 rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
           && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
-gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok && fx_ok;
+gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok && fx_ok && fx_phase_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 % --- C5 (2026-07-11, AUDIT_FINDINGS.md Finding 5, item ii): per-regime report filenames.
@@ -531,8 +562,9 @@ L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap 
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
 L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
 if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: AUD DEPRECIATES on a tightening'; end
-L{end+1} = sprintf('  [FX SIGN: s_gap peak %+.4f%% => %s]  (s_gap<0 = appreciation; fx_ok=%d)', sgap_peak, fxs, fx_ok);
-L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d fx=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, gs);
+L{end+1} = sprintf('  [FX SIGN over Q1-%d: min %+.4f%% mean %+.4f%% trough %+.4f%% @Q%d => %s]  (s_gap<0 = appreciation; fx_ok=%d)', FX_WIN, fx_wmin, fx_wmean, fx_trough, fx_tq, fxs, fx_ok);
+L{end+1} = sprintf('  [FX PHASE: hump %+.4f%% @Q%d / trough %+.4f%% @Q%d => ratio %.6f vs pin %.6f (+%.2f)  fx_phase_ok=%d]', fx_hump, fx_hq, fx_trough, fx_tq, fx_ratio, fx_phase_pin, FX_PHASE_TOL, fx_phase_ok);
+L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d fx=%d fxphase=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, fx_phase_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen(sprintf('gates/check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);   % gates/ prefix (CWD=dynare/ convention): fixed 2026-08-03 -- the un-prefixed write stranded per-regime reports at dynare/ top level while stale 27-Jul copies sat in gates/ looking like evidence

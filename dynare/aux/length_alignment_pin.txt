@@ -1,0 +1,13 @@
+# length_alignment_pin.txt -- adjudicated exceptions for Check K
+# (dynare/aux/check_length_alignment.py).
+#
+# FORMAT:  <repo-relative path>:<offset symbol>  <one-line reason>
+# `<inline>` is the symbol for the no-intermediate-variable form.
+#
+# Adding a line is an adjudication: you are asserting that the two series being sliced are
+# guaranteed to share a calendar, not merely a length. Do not add one to silence the guard.
+#
+# Empty as of 2026-08-11: the one live instance (estimate_cpi_phillips.m) was fixed on
+# 2026-08-10 and a sweep of all 59 estimation_data.mat consumers found no others -- every
+# estimator that combines estimation_data.mat with l2_data_layer*.mat aligns by date key
+# (qkey / .dates / align_q). See register 1.-34.

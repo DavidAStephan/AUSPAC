@@ -45,8 +45,12 @@ alignV = @(d, v) align_by_key(key(d(:)), v(:), kL2);
 % sit at |shift| <= 1 quarter, and the shift-0 correlation must clear a floor. Both legs
 % discriminate hard -- a randomly permuted piQ scores 0.02 at shift 0 (vs 0.43 repaired) and
 % its peak wanders off shift 0; a 2-quarter-displaced u_hat peaks at +-2.
-l2_time_integrity(L2.piQ(:),   alignT('au_pi'),   'L2.piQ',   'dataset.csv au_pi',   0.25);
-l2_time_integrity(L2.u_hat(:), alignT('au_ygap'), 'L2.u_hat', 'dataset.csv au_ygap', 0.40);
+% LIFTED 2026-08-11 into data/pac_helpers/l2_time_integrity.m so every L2 consumer gets it
+% (16 estimators now call it). The shared version also adds a SMOOTHNESS leg for the trend-class
+% series that have no dataset.csv counterpart -- y_tilde, y_bar, c_star and the rest -- which a
+% cross-reference cannot cover. Verified against three counterfactuals: a permuted piQ, a
+% 2-quarter-displaced u_hat, and a permuted y_tilde (which only the smoothness leg can see).
+l2_time_integrity(L2);
 
 yagg   = alignT('au_ygap');                       % aggregate gap (pp)
 pi_gap = alignT('au_pi') - alignT('au_pi_bar');   % CPI inflation gap (%/q)
@@ -98,8 +102,22 @@ rows{1} = mkrow('IS(yhat_nm)', Cn(ynm), [Lg(ynm), -(Lg(i_gap)-Lg(pi_gap)), Lg(us
     {'lambda_q','sigma_q','delta','phi_g_belief'});
 rows{2} = mkrow('Mining(q_m)', Cn(qm), [Lg(qm), Lg(us), D], ...
     [0.6352 0.1987 zeros(1,nd)], [0.20 0.10 10*ones(1,nd)], {'rho_qm','psi_qm_wd'});
+% BELIEF-PHILLIPS ROW, prior widths 2026-08-10 (register §1.-33 ruling 2, adjudicated).
+% Same rule as the two persistence rows above: a prior may not be tighter than the coefficient's
+% own OLS standard error. Applied here to the three coefficients where the shipped value and the
+% data disagree; lambda_pi and alpha_pc keep their widths because the data agree with the shipped
+% value (0.2749 vs 0.2531) and because alpha_pc is correctly ~0 at the LAGGED timing a companion
+% VAR is required to use -- the 0.3826 (t=4.40) that estimate_cpi_phillips.m returns is the
+% CONTEMPORANEOUS pass-through, a different object, and must not be transcribed here.
+%   kappa_pi   0.05 -> 0.35  (operative 0.070 >= OLS se 0.0676)
+%   beta_pc_m  0.05 -> 0.12  (operative 0.024 >= OLS se 0.0219)
+%   gamma_oil  0.02 -> 0.07  (operative 0.014 >= OLS se 0.0126)
+% kappa_pi is the material one: the adjudication established that the "flat AU Phillips" reading
+% is a COVID artefact -- 20 observations flip the slope from +0.1397 (t=2.07, COVID-controlled)
+% to -0.0320 (t=-0.62, uncontrolled), with the pre-COVID subsample corroborating at +0.0941.
+% This row HAS the 6 COVID dummies, so its estimate is the controlled one.
 rows{3} = mkrow('Phillips(pi)', Cn(pi_gap), [Lg(pi_gap), Lg(yagg), Lg(piQdev), Lg(pimdev), Lg(dpcom), D], ...
-    [0.2588 0.05 0.0006 0 0.03 zeros(1,nd)], [0.20 0.05 0.05 0.05 0.02 10*ones(1,nd)], ...
+    [0.2588 0.05 0.0006 0 0.03 zeros(1,nd)], [0.20 0.35 0.05 0.12 0.07 10*ones(1,nd)], ...
     {'lambda_pi','kappa_pi','alpha_pc','beta_pc_m','gamma_oil'});
 rows{4} = mkrow('Okun(u)', Cn(u), [Lg(u), Cn(yagg), D], ...
     [0.946 -0.13 zeros(1,nd)], [0.25 0.05 10*ones(1,nd)], {'rho_u','kappa_okun'});   % rho_u width 0.10->0.25 (operative 0.050 >= OLS se 0.045)
@@ -250,36 +268,6 @@ function r = mkrow(name, y, X, b0, s0, labels)
     r = struct('name', name, 'y', y, 'X', X, 'b0', b0(:), 's0', s0(:), 'labels', {labels});
 end
 
-function l2_time_integrity(x, ref, xname, refname, floor0)
-% Refuse to estimate on a time-scrambled / misaligned L2 series. See the call site.
-    best = -1; bshift = NaN; c0 = NaN;
-    for s = -4:4
-        a = x; b = ref;
-        if s > 0,     a = a(1+s:end); b = b(1:end-s);
-        elseif s < 0, a = a(1:end+s); b = b(1-s:end);
-        end
-        o = ~isnan(a) & ~isnan(b);
-        if sum(o) < 20, continue; end
-        c = corr(a(o), b(o));
-        if s == 0, c0 = c; end
-        if abs(c) > best, best = abs(c); bshift = s; end
-    end
-    fprintf('L2 integrity  %-10s vs %-22s : corr@0 = %+.3f, peak |corr| %.3f at shift %+d\n', ...
-        xname, refname, c0, best, bshift);
-    if isnan(c0) || abs(c0) < floor0
-        error('estimate_esat_bvar:L2scrambled', ...
-            ['%s fails the time-integrity guard: |corr| at shift 0 is %.3f, below the %.2f floor ' ...
-             'against %s. This is the signature of the 2026-08-09 scramble defect (right ' ...
-             'distribution, no time ordering). Regenerate l2_data_layer.mat before estimating -- ' ...
-             'do NOT transcribe a companion minted on this vintage.'], xname, abs(c0), floor0, refname);
-    end
-    if abs(bshift) > 1
-        error('estimate_esat_bvar:L2misaligned', ...
-            ['%s fails the time-integrity guard: its peak correlation against %s sits at shift ' ...
-             '%+d quarters, not 0. This is the signature of the 2026-08-09 u_hat displacement ' ...
-             'defect. Regenerate l2_data_layer.mat before estimating.'], xname, refname, bshift);
-    end
-end
 
 function v = align_by_key(kin, vin, kout)
     v = nan(numel(kout),1);

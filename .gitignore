@@ -246,3 +246,19 @@ dynare/aux/comment_inventory.json
 # note both folders still exist in pre-2026-08-02 history.
 references/
 research/
+
+# --- Check K ratchet + FX-phase diagnostic evidence (negated 2026-08-11). Same class as the
+#     Check J ratchets above, and the blanket `*.txt` at line 19 caught both.
+#     length_alignment_pin.txt is the adjudicated-exception list for
+#     dynare/aux/check_length_alignment.py. Untracked, a fresh clone gets an EMPTY pin file --
+#     which happens to be correct today, but the moment an exception is adjudicated it would be
+#     lost, and Check K would start blocking on a case someone already ruled on. A ratchet that
+#     does not survive a clone is not a ratchet.
+#     The three fx_sign_* reports are the measured evidence behind register 1.-34's claim that
+#     the kappa_pi_belief "ceiling" is a phase-ranking artefact and that the FEER leg owns it --
+#     including the FX_PHASE_PIN values now gating check_bk_var.m / check_bk.m. Tracked for the
+#     same reason the gate reports are: a pin whose derivation is untracked cannot be audited. ---
+!dynare/aux/length_alignment_pin.txt
+!dynare/diagnostics/fx_sign_phases_report.txt
+!dynare/diagnostics/fx_sign_decomp_report.txt
+!dynare/diagnostics/fx_sign_sensitivity_report.txt
