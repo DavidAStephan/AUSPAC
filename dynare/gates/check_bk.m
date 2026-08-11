@@ -474,7 +474,16 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  while the package moved R2 and left R1 alone. Both re-pinned so the
 %                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
 %                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
-EIG_PIN = struct('R2', 1.089419134, 'R1', 2.221311789);
+EIG_PIN = struct('R2', 1.089515857, 'R1', 2.221311789);
+% R2 RE-PINNED 2026-08-11e (C2, theta_nfa 0.05 -> 0.025 PAIRED with alpha_s_nfa 0.002 -> 0.000844):
+% 1.089419134 -> 1.089515857, drift +8.88e-05 relative (8.9x the 1e-5 budget), and UPWARD this time.
+% Determinacy holds throughout (n_exp == nsfwrd = 3); R1 unmoved, not re-pinned; tolerance NOT widened.
+% ★ THIS DRIFT IS EXPLAINED BEFORE IT IS ACCEPTED, by an independently measured eigenvector rather
+% than by inference: fx_root_probe.m read this root's composition and found nfa_gdp loading 0.32 on
+% it. A change to the NFA block's own decay MUST therefore move it, and the sign is the expected one
+% (a slower stock -- theta_eff 0.0433 -> 0.0183 -- lengthens the FX/traded-price root). The move is
+% 9.7e-05 in ABSOLUTE terms on a root of 1.0895, and the determinacy margin is essentially unchanged
+% (39.2% -> 38.7% consumed). research/theta_nfa_scoping_2026-08-11/.
 % R2 RE-PINNED 2026-08-11d (W6, XM-T2/T3): 1.090589715 -> 1.089419134, drift -1.07e-03, the largest
 % of the five and again DOWNWARD. Determinacy holds (n_exp == nsfwrd = 3); R1 unmoved (+3.33e-07),
 % not re-pinned; tolerances NOT widened. ★ THIS ONE IS NO LONGER A MYSTERY. fx_root_probe.m

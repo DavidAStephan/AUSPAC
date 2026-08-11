@@ -1561,20 +1561,63 @@ nfa_reval = 0.45;     // FX revaluation of the net foreign position: pp of GDP p
 // only because of the 1/theta_nfa = 20 amplification that section 4 below shows has no empirical
 // support. Re-open it only together with M7. research/bop_netlending_2026-08-11/.
 chi_nfa_i = 0.50;     // Pass-through from the net foreign position to net interest income, as a fraction of the long rate
-// ⚠ theta_nfa HAS NO EMPIRICAL SUPPORT AND IS A PURE BK DEVICE (measured 2026-08-11). AU NIIP/GDP,
-// 1988Q3-2026Q1: AR(1) rho = 1.0078 (se 0.0150), ADF-style t on (rho-1) = +0.52 -- a unit root is not
-// rejected and the point estimate is ABOVE one. None of the comparators error-corrects the NIIP stock:
-// ECB-MC eq.62 is a pure accumulation (NFA_t - NFA_t-1 = TB_t + REST_t), peer AU models D38 accumulate
-// flows into stocks, and FR-BDF's stabilisation rules act on NET LENDING RATIOS, not the stock, and are
-// explicitly "non-aggressive". theta_nfa is what keeps nfa_gdp stationary and BK-safe under the forward
-// jumpers, so it must stay -- but the 1/theta_nfa = 20 level gain it hands the FEER leg is an ARTEFACT
-// OF THAT DEVICE, not a measurement. This is the quantitative core of the open M7 ticket; do not read
-// any FEER elasticity built on 1/theta_nfa as data-supported. research/bop_netlending_2026-08-11/.
-theta_nfa = 0.05;     // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~14q -- this
+// theta_nfa -- stock-EC on NIIP/GDP. 0.05 -> 0.025 (C2, 2026-08-11), PAIRED with alpha_s_nfa
+// 0.002 -> 0.000844. Neither may be edited without the other; see the K-locus note below.
+//
+// ★★ THE BOUND IS THE NO-PONZI CONDITION, NOT A BK DEVICE -- and the previous comment here got the
+// reason wrong. It said theta_nfa keeps the model "BK-safe UNDER THE FORWARD JUMPERS". Measured
+// (diagnostics/theta_nfa_sweep.m, all three regimes): REGIME=0 has nsfwrd = 0 and fails at exactly
+// the same threshold, so this has nothing to do with jumpers. With the chi_nfa_i interest leg,
+// nfa_gdp's AR coefficient is 1 - theta_nfa + chi_nfa_i*(i_ss+tp_ss)/100, so theta_nfa = 0 is not a
+// unit root but an EXPLOSIVE one -- net interest compounds on an unstabilised position. The binding
+// constraint is
+//        theta_nfa > chi_nfa_i*(i_ss+tp_ss)/100 = 0.5*1.3491/100 = 0.006745
+// confirmed to SIX DECIMALS: at theta_nfa = 0 the measured max|eig| is 1.006745. BK fails at 0.000
+// and 0.005 (one extra explosive root in every regime) and holds from 0.01 up. This is the same
+// object as FR-BDF's stability condition c > (ibar-g)/ibar, imposed on the stock instead of derived
+// from the consumption function -- i.e. the family's requirement in a different location, NOT an
+// arbitrary patch. That materially rehabilitates the device; what it does NOT do is pin the level.
+//
+// ★★ WHY 0.05 MOVED. AU NIIP/GDP, 1988Q3-2026Q1: AR(1) rho = 1.0078 (se 0.0150); a unit root is not
+// rejected and the point estimate is ABOVE one. No comparator error-corrects the stock at all
+// (ECB-BASE eq.67 and ECB-MC eq.62 are pure accumulations, peer AU models D38 accumulate flows into
+// stocks, FR-BDF has no BoP block and stabilises through the MPC). theta_nfa = 0.05 implied a NIIP AR
+// of 0.9567 -- 3.4 se BELOW the data. The DATA point estimate is inadmissible (it violates the bound
+// above), so this is a CALIBRATION WITHIN AN ADMISSIBLE BAND, disclosed as such per the coefficient
+// policy, not an estimate. Admissible and within 2 se of the data is theta_nfa in (0.006745, 0.029].
+// 0.025 sits inside it at 1.74 se, keeps a 3.71x margin over the no-Ponzi bound, and leaves an
+// effective half-life of 37.6q so the stock is still SETTLED well inside the gates' Q400 tail window
+// (10.6 half-lives). Going lower buys data proximity at the cost of both margins: at theta_nfa = 0.010
+// the half-life is 212q and the stock is effectively I(1) inside a gap system, which the standing
+// never-route-I(1)-into-a-gap ruling forbids in spirit.
+//
+// ⚠ THE EFFECTIVE SPEED IS theta_eff = theta_nfa - chi_nfa_i*(i_ss+tp_ss)/100, NOT theta_nfa.
+// The old comment's "1/theta_nfa = 20" flow->stock multiplier was wrong on its own terms: the true
+// figure was 1/0.043255 = 23.1. It is now 1/0.018254 = 54.8. That gain is still an artefact of the
+// device rather than a measurement -- do not read any FEER elasticity built on it as data-supported.
+// research/bop_netlending_2026-08-11/, research/theta_nfa_scoping_2026-08-11/.
+theta_nfa = 0.025;    // stock-EC on NIIP/GDP -> nfa_gdp mean-reverts (stationary, half-life ~38q -- this
 nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
 // -> trade balance -> NFA recovers). Calibrated small (unidentified on AU, like gamma_x); reversion-neutral.
-alpha_s_nfa = 0.002;  // FEER-anchored FX competitiveness elasticity (small; NFA up -> AUD appreciates)
+//
+// ⚠⚠ PAIRED WITH theta_nfa -- DO NOT EDIT EITHER ALONE. 0.002 -> 0.000844 (C2, 2026-08-11), moved
+// with theta_nfa 0.05 -> 0.025 along the locus that holds the FEER leg's sustained-flow gain fixed:
+//        K = alpha_s_nfa / theta_eff = 0.000844/0.0182545 = 0.04624   (incumbent 0.002/0.0432545)
+// where theta_eff = theta_nfa - chi_nfa_i*(i_ss+tp_ss)/100. Rationale: the quotient is the object
+// with economic content (the long-run RER response to a SUSTAINED current-account flow), and neither
+// factor was ever estimated -- au_pac.mod:3552 already records that "Nobody selected 0.889; it is the
+// quotient of two independently-calibrated numbers, and alpha_s_nfa = 0.002 was never swept". Moving
+// theta_nfa toward the data alone would have multiplied that quotient by 2.4x by accident.
+//
+// ⚠ THE LOCUS IS NOT AN INVARIANCE, AND THIS WAS MEASURED, NOT ASSUMED. The partial-equilibrium
+// argument (each of nfa_gdp/nfa_bar converges to flow/theta_eff, so the terminal FEER contribution is
+// -alpha_s_nfa*dflow/theta_eff) FAILS here: eps_tot_perm drives pcom_bar, a RANDOM WALK, so the
+// forcing is I(1) rather than a constant flow, and s_gap feeds back through trade to tb_gap and hence
+// to nfa_gdp, so the accumulation is general-equilibrium. diagnostics/theta_nfa_c2_probe.m measures
+// the eps_tot_perm tail moving along the locus. The locus is the right one-parameter family to
+// search; it is not a conservation law. The binding tests are the gates.
+alpha_s_nfa = 0.000844;  // FEER-anchored FX competitiveness elasticity (small; NFA up -> AUD appreciates)
 @#if PPPANCHOR == 1
 parameters lambda_ppp;
 // ★★ R-B (2026-08-11): THE FX-SIDE LEVEL ANCHOR. Register 1.-32's RULING OWED, answered.
@@ -3630,7 +3673,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='inc_out_gap']
 	inc_out_gap = phi_fo * w_qn_m * (pcom_level + 100 * q_m_gap) - chi_nfa_i * ((i_ss + tp_ss)/100) * nfa_gdp(-1);   // P2 (2026-06-25): foreign DIVIDEND outflow reads the OBSERVED price level -> permanent ToT durably lifts it. Bit-identical for transitory (pcom_level==pcom_gap). BOP-1 (2026-08-11): + the NET INTEREST leg on the foreign position -- a better net asset position (nfa_gdp up) EARNS interest, so the outflow falls; chi_nfa_i=0.50 is the estimated pass-through (see its assignment). Rate written as (i_ss+tp_ss)/100 so the %/q -> fraction bridge is VISIBLE and the leg tracks i_ss/tp_ss automatically; the SS rate (not live i_10y) is deliberate -- see the chi_nfa_i scope note. SS-safe: nfa_gdp=0 at SS so the term vanishes. Reads nfa_gdp(-1), so no simultaneity with the nfa_gdp equation below.
 	[blockname='',name='nfa_gdp']
-	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (100 * (s_gap - s_gap(-1)));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary) (report-only)
+	nfa_gdp =  nfa_gdp(-1) - theta_nfa * (nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval * (100 * (s_gap - s_gap(-1)));   // -theta_nfa*(nfa_gdp(-1)-ss) stock-EC -> NIIP/GDP mean-reverts (stationary). ⚠ NOT report-only: the "(report-only)" tag that stood here until 2026-08-11 was FALSE -- nfa_gdp drives s_gap through the alpha_s_nfa FEER leg in BOTH branches (:3512 and :3579), and Check E did not catch it (it judges 4 claims and does not match this parenthetical form). ca_gap, gni_gap and tbn_gdp ARE genuinely report-only; nfa_gdp is not.
 
 	[blockname='',name='nfa_bar']
 	nfa_bar = (1 - theta_nfa + chi_nfa_i*((i_ss + tp_ss)/100))*nfa_bar(-1) - phi_fo*w_qn_m*pcom_bar;   // equilibrium NFA/GDP trend (foreign-owned mining leg)
