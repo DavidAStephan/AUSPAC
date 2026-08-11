@@ -474,8 +474,18 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  while the package moved R2 and left R1 alone. Both re-pinned so the
 %                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
 %                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
-EIG_PIN = struct('R2', 1.090896954, 'R1', 2.221311789);
-% R2 RE-PINNED 2026-08-11 (R1 LANDED): 1.090946524 -> 1.090896954, drift -4.54e-05 against a 1e-05
+EIG_PIN = struct('R2', 1.090631304, 'R1', 2.221311789);
+% R2 RE-PINNED 2026-08-11b (R-B, the FX-side PPP anchor -- register 1.-32's ruling owed, answered):
+% 1.090896954 -> 1.090631304, drift -2.44e-04 against a 1e-05 tolerance, i.e. 24x budget. DETERMINACY
+% HOLDS (bk_ok: n_exp == nsfwrd = 3) and the root moved DOWN -- FURTHER from the boundary, not nearer;
+% the HYBRID determinacy margin reads 39.2% consumed, 14.05% of level left. Cause: PPPANCHOR adds a
+% lagged error-correction on e_level, which feeds pcm_aud_level -> import prices -> the nominal block,
+% and in HYBRID the financial jumpers are forward while the real side is VAR, so that loop re-prices
+% the R2 root. ⚠ The MECHANISM is inferred; what is MEASURED is the displacement and that R1 is
+% untouched. R1 (full-MCE) UNCHANGED at 2.221311789 -- measured drift +1.21e-08, inside tolerance, so
+% NOT re-pinned (same convention as the 2026-08-11 entry). This is the third consecutive re-pin whose
+% cause is an FX-block change; that clustering is itself worth watching. EIG_DRIFT_TOL NOT widened.
+% [superseded] previous pin note: 1.090946524 -> 1.090896954, drift -4.54e-05 against a 1e-05
 % tolerance. DETERMINACY HOLDS THROUGHOUT (bk_ok: n_exp == nsfwrd = 3); the jumper root MOVED, it
 % did not cross. Cause: R1 removes cp_gap from the alpha_s_rlong leg, which changes the FX jumper's
 % own feedback loop in the forward branch. R1 (full-MCE) is UNCHANGED at 2.221311789 -- measured

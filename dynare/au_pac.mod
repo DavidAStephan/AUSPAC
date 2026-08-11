@@ -37,6 +37,12 @@
 @#ifndef COMFX
 @#define COMFX = 0
 @#endif
+// PPPANCHOR: FX-side level anchor on e_level -- the ECB-BASE WP2315 eq.38 restriction AUSPAC lacked.
+// 1 = on (DEFAULT, R-B 2026-08-11, register 1.-32 ruling); 0 = the pre-2026-08-11 incumbent, where a
+// permanent NOMINAL FX shock left a PERMANENT REAL depreciation. Kept switchable for A/B only.
+@#ifndef PPPANCHOR
+@#define PPPANCHOR = 1
+@#endif
 // Per-object expectation mode, derived from REGIME (0 = VAR branch, 1 = forward jumper).
 // Financial = {i, iuip, rlh}; real = {yh, ugap}.
 @#if REGIME == 0
@@ -1562,6 +1568,61 @@ nfa_gdp_ss = 0.0;     // NIIP/GDP gap reverts to 0 (gap form)
 // FX competitiveness stabiliser: -alpha_s_nfa*nfa_gdp(-1) on s_gap (worse NFA -> weaker AUD -> stronger exports
 // -> trade balance -> NFA recovers). Calibrated small (unidentified on AU, like gamma_x); reversion-neutral.
 alpha_s_nfa = 0.002;  // FEER-anchored FX competitiveness elasticity (small; NFA up -> AUD appreciates)
+@#if PPPANCHOR == 1
+parameters lambda_ppp;
+// ★★ R-B (2026-08-11): THE FX-SIDE LEVEL ANCHOR. Register 1.-32's RULING OWED, answered.
+//
+// WHAT WAS MISSING. ECB-BASE WP2315 eq.38 pins the nominal rate to relative prices in LEVELS with
+// beta1 = 1, beta2 = -1 IMPOSED (Table D.11, st. error 0.000 -- imposed, not estimated). AUSPAC had
+// no such restriction on the FX side and delegated the whole job to the price side, theta_rer =
+// 0.0067 (half-life 103 q = 26 yr). Consequence, measured on the pinned probe
+// (dynare/diagnostics/xmT_fxswitch_probe.txt, eps_e_perm x10): pcm_aud_level ends +10.00 pp and
+// pQ_level_nm +0.21 pp -- 2% long-run pass-through, i.e. a permanent NOMINAL shock left an almost
+// entirely permanent REAL depreciation. That is what blocked the XM-T2/T3 trade patch: the trade
+// targets read a stationary RER gap, which was the only thing insulating the model from its own
+// permanent real exchange rate.
+//
+// WHY THE FX SIDE AND NOT theta_rer -- MEASURED, and this REVERSED the prior of the ticket. The
+// correction was decomposed on AU data (research/rer_anchor_2026-08-11/R1_rer_reversion.py; the
+// object is the model's own pcm_aud_level - pQ_level_nm, built as lnP_US - lnTWI - lnP_AU; ABS 5206
+// GDP IPD A2303730T, RBA F11 TWI spliced, RBA I2 GRCPAIUSD; 1993Q1-2026Q1, T=133). Regressing each
+// component of dz on ec(-1) over a COMMON regressor set, so the split closes as an IDENTITY
+// (residual 1.0e-17 / 1.5e-16, not an approximation):
+//   ec = z - mean          : prices +0.0025 (t 0.42) · FX -0.0292 (t -1.20) · total -0.0305, HL 22.4 q
+//   ec = z - commodity LR  : prices +0.0248 (t 2.29) · FX -0.0709 (t -1.90) · total -0.0765, HL  8.7 q
+// The exchange rate does 89% (clean row) / 62% (commodity row) of the reversion. theta_rer is real
+// but small and CANNOT carry the anchor: to deliver the measured TOTAL from the price side alone it
+// would need 0.077, 11x its incumbent value.
+//
+// VALUE. 0.0709 is the estimate matching THIS term's object -- the EC below is the deviation from the
+// COMMODITY equilibrium (it nets out s_bar), so the commodity-conditioned row is the like-for-like
+// one. Bracketed by the two rows, [0.029, 0.071].
+//   ⚠ CAVEAT, disclosed not hidden: that row's placebo LEAKS (d lnP_US on the same ec is +0.0192,
+//     t 1.78) because commodity prices drive US inflation, so part of the 0.0709 is global-inflation
+//     co-movement rather than AUD adjustment. The clean-placebo row (t 0.39) gives 0.0292. 0.0709 is
+//     therefore the UPPER end of the defensible range and the first thing to sweep if a gate binds.
+//   ⚠ NO COINTEGRATION TEST REJECTS A UNIT ROOT: ADF(4) on z is -1.490 (constant) / -1.628 (trend),
+//     EG-ADF -2.091 (full) / -2.860 (pre-COVID) against a 5% EG CV of -3.34, T=133. This is the
+//     standard PPP power problem, NOT evidence of a random walk (rho = 0.9695 -> half-life 22.4 q,
+//     inside Rogoff's 12-20 q consensus band). The anchor is IMPOSED on theory, with the speed
+//     estimated -- which is both the coefficient policy and exactly what ECB-BASE does.
+//
+// DO NOT ALSO RAISE theta_rer. The measured TOTAL reversion is 0.0765; this term (0.0709) plus the
+// incumbent theta_rer (0.0067) gives 0.0776. Raising theta_rer as well would double-count the same
+// measured object -- the two legs are jointly estimated in the one decomposition above.
+//
+// ⚠ eps_e_perm IS NO LONGER PERMANENT and its name is now wrong: with this leg it decays at
+// (1 - lambda_ppp), half-life 9.4 q. That is the intended content of the ruling (a permanent NOMINAL
+// shock must not leave a permanent REAL depreciation) and it matches ECB-BASE, whose eq.38 residual
+// q_bar is an AR process. The rename is deliberately NOT done here -- eps_e_perm is referenced by the
+// shock-group block (:5231) and by the diagnostics harnesses, and renaming it inside a substantive
+// change would hide the substantive change. Follow-up, registered.
+//
+// e_level REMAINS I(1) -- the LT_RW declaration (:2464) is still correct. The stationary combination
+// is (pcm_f_level + e_level - pQ_level_nm_cyc - s_bar); pcm_f_level and s_bar are both I(1), so
+// e_level inherits their unit roots and only the REAL rate is tied down. Same property as ECB-BASE.
+lambda_ppp = 0.0709;   // FX-side EC speed onto the real exchange rate (percent class; SS-neutral, all legs lagged)
+@#endif
 @#if COMFX == 1
 parameters beta_s_news rho_rp_com;
 beta_s_news = 0.1829;   // S3 (2026-07-27): DIRECT estimate, spec DT, filter-free, 1993Q2+, HAC se
@@ -3099,12 +3160,29 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='e_level']
 	// SS differential lives in de_level's drift; cyclical adjustment in the real s_gap (a quarterly-PPP leg here was rejected).
-	e_level =  e_level(-1) + eps_e_perm + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)));   // e_level is PERCENT-class -- every consumer adds it to percent-class objects
+	// ★★ R-B (2026-08-11): the -lambda_ppp leg is the ECB-BASE eq.38 FX-side LEVEL anchor. See the
+	// lambda_ppp parameter block for the measurement, the caveats and why this leg and not theta_rer.
+	// The EC object (pcm_aud_level - pQ_level_nm_cyc - s_bar) is the REAL rate net of its commodity
+	// equilibrium: SS-neutral (all three are SS=0, :4547/:4367/s_bar via pcom_bar SS=0), and ENTIRELY
+	// LAGGED, so no contemporaneous term enters the exchange-rate jumper loop -- the same discipline
+	// that the i_10y/i_10y_eh split was built to enforce (a contemporaneous premium in the UIP reader
+	// once consumed 91% of the determinacy-ray margin, DIAG_LAGPV 2026-08-08).
+	// It must sit HERE and not on s_gap: s_gap is stationary by construction and routing this level
+	// relation into it would violate the standing never-route-I(1)-into-a-gap ruling.
+	e_level =  e_level(-1) + eps_e_perm + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)))
+@#if PPPANCHOR == 1
+	    - lambda_ppp * (pcm_aud_level(-1) - pQ_level_nm_cyc(-1) - s_bar(-1))
+@#endif
+	    ;   // e_level is PERCENT-class -- every consumer adds it to percent-class objects
 
 	// de_level: PPP-drift companion = balanced-growth drift (pi_ss_au - pi_ss_us) + cyclical FX-growth term.
 	// REPORTING-ONLY (no live equation, no lead, no own shock).
 	[blockname='',name='de_level']
-	de_level =  (pi_ss_au - pi_ss_us) + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)));   // reporting-only; mirrors e_level's cyclical+trend FX-growth term for consistency (percent class; UNITS FIX 2026-07-03).
+	de_level =  (pi_ss_au - pi_ss_us) + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)))
+@#if PPPANCHOR == 1
+	    - lambda_ppp * (pcm_aud_level(-1) - pQ_level_nm_cyc(-1) - s_bar(-1))   // R-B: carried here too, or de_level stops mirroring e_level's growth and the comment below becomes false
+@#endif
+	    ;   // reporting-only; mirrors e_level's cyclical+trend FX-growth term for consistency (percent class; UNITS FIX 2026-07-03).
 
 	// FISCAL reporting companions (feed nothing live). The substantive fiscal real drift (dln_g SS=g_y) is
 	// BK-infeasible standalone, so dln_g stays a stationary gap (SS=0). ln_G cumulates only the stationary gap.
