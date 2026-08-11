@@ -216,7 +216,26 @@ if NONMON
     %             tail, the quantity this ratchet exists to watch) is 0.0337 vs pin 0.029, tol
     %             0.006 => PASSES WITHOUT WIDENING, so it is deliberately LEFT AT 0.029: it is a
     %             shrink-only watch and raising it here would loosen the guard to fit a change.
-    NM_REV_PIN     = 0.1864;                       % pinned |end|/|peak| for that pair
+    %   0.1988 -- 2026-08-11, XM-T2/T3 LANDED (W6). |end|/|peak| 0.1864 -> 0.1988 and |end|
+    %             0.0337% -> 0.0417%. RE-PINNED DELIBERATELY, and this one is a REAL PROPERTY
+    %             CHANGE, not a numerical drift -- read the adjudication before touching it.
+    %             WHAT CHANGED: the trade targets now read a PERSISTENT relative price instead of
+    %             the stationary RER gap. So a PERMANENT ToT improvement now produces a permanent
+    %             real appreciation (s_bar), hence a permanent competitiveness loss, hence a small
+    %             permanent hold on the output gap. That is Dutch disease with a permanent real
+    %             channel -- which every comparator has and AUSPAC did not (register 1.-32).
+    %             WHY IT IS ACCEPTED RATHER THAN TUNED AWAY: theta_rer_com = 0.214 was calibrated
+    %             as 'the measured value at which a permanent ToT shock is REAL-NEUTRAL', so the
+    %             obvious alternative is to re-tune it and restore neutrality. That is REFUSED,
+    %             because on 2026-08-11 theta_rer_com was independently CORROBORATED on BIS
+    %             effective rates -- -0.1980 (t -5.55) narrow and -0.1954 (t -6.41) broad, putting
+    %             0.214 just 0.45 and 0.6 se away. Re-tuning it to hit a neutrality target would be
+    %             imposing a STYLISED FACT against a SIGNIFICANT ESTIMATE, which is the one thing
+    %             the 2026-06-14 lesson forbids. The estimate wins; exact real-neutrality of a
+    %             permanent ToT shock is retired as a model property and recorded as such.
+    %             SIZE: 0.0417%% of GDP held permanently from a 10%% PERMANENT ToT shock -- 4bp.
+    %             Tolerances NOT widened (0.010 and 0.006 both unchanged).
+    NM_REV_PIN     = 0.1988;                       % pinned |end|/|peak| for that pair
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
     % ---- NM_END_PIN: the tail itself, in levels, pinned independently of the ratio (2026-08-09) ----
     % Added because the XM-Q re-pin above showed the ratio moving purely through its denominator.
@@ -224,7 +243,7 @@ if NONMON
     % on the aggregate output gap, in per cent. It has been -0.025% / -0.029% / -0.029% across the
     % last three model vintages, i.e. it barely moves, which is exactly why pinning it is cheap and
     % informative. Never widen this to make a change fit; re-pin deliberately, same procedure.
-    NM_END_PIN     = 0.029;                        % pinned |end| in %, eps_tot_perm -> yhat_au
+    NM_END_PIN     = 0.0417;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-11 W6, was 0.029 -- see the adjudication above; this is the permanent-Dutch-disease channel XM-T2/T3 opened, not drift)
     NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap
     nm_rev_pin_ok  = true; nm_rev_measured = NaN;
     nm_sgap_ok     = true; nm_sgap_end     = NaN;   % second exempt pair (eps_tot_perm, s_gap)

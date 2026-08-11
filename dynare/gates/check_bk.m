@@ -474,7 +474,19 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  while the package moved R2 and left R1 alone. Both re-pinned so the
 %                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
 %                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
-EIG_PIN = struct('R2', 1.090589715, 'R1', 2.221311789);
+EIG_PIN = struct('R2', 1.089419134, 'R1', 2.221311789);
+% R2 RE-PINNED 2026-08-11d (W6, XM-T2/T3): 1.090589715 -> 1.089419134, drift -1.07e-03, the largest
+% of the five and again DOWNWARD. Determinacy holds (n_exp == nsfwrd = 3); R1 unmoved (+3.33e-07),
+% not re-pinned; tolerances NOT widened. ★ THIS ONE IS NO LONGER A MYSTERY. fx_root_probe.m
+% (2026-08-11) read the EIGENVECTOR of this root: it loads on p_Qm_level (1.000), pv_i_uip (0.729),
+% e_level / pcm_aud_level / p_oil_aud_level / p_fuel_aud_level (0.666 each) and the import/export
+% deflator chain (0.38-0.56) -- i.e. it is the FX-LEVEL AND TRADED-PRICE root, with pv_i_uip as its
+% forward leg. Note s_gap ranks only 71st (loading 0.013), so it is NOT 'the s_gap root'. XM-T2/T3
+% re-points the trade targets at (pcm_aud_level - pQ_level_nm), which is exactly that chain, so a
+% larger displacement here is EXPECTED rather than alarming. Sensitivity confirms it: a +1%
+% perturbation moves |root| by -1.07e-02 for beta_uip against +3.5e-05 for alpha_s_uip, -1.5e-06 for
+% lambda_ppp, +3.4e-10 for kappa_w and +1.1e-15 for rho_s. beta_uip OWNS this root by three orders of
+% magnitude -- which is why the deferred beta_uip question is also the determinacy question.
 % R2 RE-PINNED 2026-08-11c (W4c, lambda_ppp 0.0709 -> 0.0937 on the BIS panel): 1.090631304 ->
 % 1.090589715, drift -3.81e-05 against a 1e-05 tolerance. Same signature as the 08-11b re-pin below
 % and the same adjudication: determinacy holds (n_exp == nsfwrd = 3), and the root moved DOWN again,
