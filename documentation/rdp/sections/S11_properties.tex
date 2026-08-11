@@ -700,7 +700,7 @@ Three limitations bear on the peer comparison and are disclosed here.
 
 \textbf{(1) The medium-horizon commodity appreciation is a production-VAR over-response, and the
 two parameters that set it are both undecided.}  The AUD appreciation reported in
-Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-4.231\%$ at Q15 under a
+Section~\ref{sec:properties:other_shocks} --- $\gap{s}$ troughing at $-1.525\%$ at Q13 under a
 10 per cent commodity boom --- is carried overwhelmingly by the NFA/FEER competitiveness
 stabiliser of equation~\eqref{eq:s_gap}, not by the commodity-currency loading and not by the
 policy-rate channel.  A term-by-term attribution of the cumulative Q13 response gives NFA/FEER
@@ -711,12 +711,23 @@ been estimated or swept}:
 \begin{itemize}
   \item $\alpha^{nfa}_s = 0.002$ is declared calibrated-\emph{unidentified} in
     \texttt{dynare/au\_pac.mod} (the Australian NFA sample is too short to identify it) and has
-    never been swept.  Its effective long-run level gain is not $0.002$ but
-    $\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per pp-of-GDP of NIIP deviation
-    in the production-VAR branch, against $0.200$~pp/pp in the forward-expectations branch, which
-    carries no $\gap{s}$ persistence.  Nobody selected $0.889$: it is the quotient of two
-    independently calibrated numbers, and the branch asymmetry is an open question rather than a
-    design choice.
+    never been swept.  Until August 2026 its effective long-run level gain in the production-VAR
+    branch was not $0.002$ but $\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per
+    pp-of-GDP of NIIP deviation, against $0.200$~pp/pp in the forward-expectations branches, which
+    carry no $\gap{s}$ persistence.  Nobody selected $0.889$: it was the quotient of two
+    independently calibrated numbers.  \textbf{That branch asymmetry has since been removed}: the
+    production branch now carries an explicit $(1-\rho_s)$ factor on this leg, so all three
+    regimes deliver the same $0.200$~pp/pp.  The correction was made on internal-consistency
+    grounds and not against a comparator --- there is none.  Every commodity-to-RER comparator in
+    the repository rejects the incumbent \emph{and} the corrected value, and a monetary-to-RER
+    comparator built for the purpose cannot resolve phase-ratio differences below about $1.6$
+    when the entire spread across the model's three expectation regimes is $0.86$.  What the
+    correction rests on is measurable and regime-internal: it moves the production regime from an
+    outlier to inside the range spanned by the two forward regimes on the monetary FX phase ratio
+    ($0.999 \to 0.449$, against $0.623$ and $0.142$), on the commodity-appreciation peak
+    ($4.0$--$4.5\times$ the forward regimes $\to 1.5$--$1.6\times$), and it \emph{deepens} the
+    monetary impact appreciation toward the full-MCE value rather than degrading it.  The
+    elasticity $0.002$ itself remains unestimated.
   \item $\theta_{nfa} = 0.05$, the NIIP/GDP reversion speed, multiplies the same chain by
     $1/\theta_{nfa} = 20$.  It is \textbf{closed by omission rather than by decision}: no
     identification claim has ever been made for it, and three independent Australian-data routes

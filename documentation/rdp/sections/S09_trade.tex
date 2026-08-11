@@ -18,10 +18,11 @@ stabiliser. The third layer is the commodity-price block: a trend--cycle decompo
 world real commodity price that supports a permanent I(1) Dutch-disease real-exchange-rate trend
 $\trend{s}$, which the I(1) trade targets read. A balance-of-payments satellite closes the
 external position. Together the three layers deliver the model's commodity-transmission
-signature: a 10~per~cent boom moves the output gap to $-0.500$~per~cent at Q16 (an early
-absorption dip --- since the 2026-08-08 theta-zero closure the boom accrues to capacity and
-the trend RER, not to a lasting positive gap) while appreciating the Australian dollar by
-4.2~per~cent, with the transmission chain running through supply capacity rather than
+signature: a 10~per~cent boom raises the output gap to $+0.258$~per~cent at Q5, followed by a
+small absorption dip of $-0.082$~per~cent at Q16 (over the long run, since the 2026-08-08
+theta-zero closure, the boom accrues to capacity and the trend RER, not to a lasting positive
+gap) while appreciating the Australian dollar by
+1.5~per~cent, with the transmission chain running through supply capacity rather than
 household demand.  The appreciation \emph{magnitude} is a
 disclosed-open calibration rather than a ratified property; see
 Section~\ref{sec:properties:peer}, limitation~(1).
@@ -461,10 +462,13 @@ reads a FEER competitiveness stabiliser $-\alpha^{nfa}_s\,(nfa\_gdp_{t-1} -
 NIIP nudges the AUD to appreciate, providing a feedback loop that prevents unbounded NIIP
 accumulation. \emph{The coefficient is small; the channel is not}, and the two must not be
 conflated. Because $nfa\_gdp$ is a slow, near-integrated stock, and because the production-VAR
-branch of equation~\eqref{eq:s_gap} accumulates $\gap{s}$ at $\rho_s = 0.775$, the implied
-long-run \emph{level} gain is $\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per
-pp-of-GDP of NIIP deviation --- against $0.200$~pp/pp in the forward-expectations branch, which
-carries no $\rho_s$ accumulation. Measured leg by leg, this stabiliser carries $63.3$~per~cent of
+branch of equation~\eqref{eq:s_gap} accumulates $\gap{s}$ at $\rho_s = 0.775$, that branch
+formerly turned the same coefficient into a long-run \emph{level} gain of
+$\alpha^{nfa}_s/(1-\rho_s) = 0.889$~pp of real exchange rate per pp-of-GDP of NIIP deviation,
+against $0.200$~pp/pp in the forward-expectations branches, which carry no $\rho_s$ accumulation.
+Nobody selected $0.889$; it was the quotient of two independently calibrated numbers. Since
+August 2026 the production branch carries an explicit $(1-\rho_s)$ factor on this leg, so both
+branches deliver the same $0.200$~pp/pp long-run elasticity (Section~\ref{sec:properties:peer}). Measured leg by leg, this stabiliser carries $63.3$~per~cent of
 the cumulative Q13 real appreciation under a 10~per~cent commodity boom in the production VAR, and
 $78.1$~per~cent (Hybrid) / $84.3$~per~cent (full MCE) in the forward regimes --- more than any
 other term in equation~\eqref{eq:s_gap}, and more than all of its interest-rate legs combined.
@@ -841,10 +845,11 @@ Australia is a net commodity exporter, so a commodity boom is the canonical ``go
 the model exists to evaluate. The textbook terms-of-trade story is large and demand-led: a
 windfall lifts national income, the exchange rate appreciates, households spend, and GDP rises
 sharply. AUSPAC reports something quite different. A 10~per~cent real commodity-price boom
-raises real GDP only $+0.616$~per~cent at Q51, while the output gap's peak response is an
-early dip to $-0.500$~per~cent at Q16
-(both read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
-appreciates strongly ($\gap{s}$ troughs at $-4.231$~per~cent at Q15), and the response is
+raises real GDP only $+0.313$~per~cent at Q38, and while the output gap does rise, it rises
+modestly and briefly --- $+0.258$~per~cent at Q5, followed by a $-0.082$~per~cent absorption dip
+at Q16
+(all read from CURRENT\_IRF\_PINS.txt, production VAR, REGIME=0, current vintage). The AUD
+appreciates ($\gap{s}$ troughs at $-1.525$~per~cent at Q13), and the response is
 inflationary early (CPI inflation $+0.293$~\%/quarter at Q1; VA-price inflation
 $+1.422$~\%/quarter at Q1), both driven by the world-price-taker mining deflator.
 The output-gap dip reflects demand lagging the supply
@@ -940,8 +945,8 @@ domestic-demand and household-wealth channels that drive the $-0.493$~per~cent o
 Q9 --- is a distinctive feature relative to models that rely more heavily on the FX channel for
 monetary transmission.
 
-\textit{Ten per cent commodity boom.} The AUD appreciates strongly: $\gap{s}$ troughs at
-$-4.231$~per~cent at Q15. It is \emph{not} the UIP/monetary-reaction channel that carries this.
+\textit{Ten per cent commodity boom.} The AUD appreciates: $\gap{s}$ troughs at
+$-1.525$~per~cent at Q13. It is \emph{not} the UIP/monetary-reaction channel that carries this.
 The boom is inflationary early (CPI inflation $+0.293$~\%/quarter at Q1; VA-price inflation
 $+1.422$~\%/quarter at Q1) and the policy rate does respond, but a term-by-term attribution of the
 cumulative Q13 appreciation in the production VAR (Section~\ref{sec:rer}) puts the endogenous
@@ -974,9 +979,9 @@ must not be substituted for one another (Section~\ref{sec:rer}). The two ends of
 in opposite directions: too flat on impact, and too steep at Q8--Q16 against the medium-horizon
 gap comparator. That is a shape defect rather than a scale defect, and no single value of
 $\beta_{s,tot}$ repairs both --- see Section~\ref{sec:properties:peer} for the two undecided
-parameters that do set the medium-horizon response. The output gap's peak response is the early dip of $-0.500$~per~cent at
-Q16; the slow capacity--export recovery closes it without a positive overshoot
-(2026-08-08 vintage).
+parameters that do set the medium-horizon response. The output gap's peak response is an early rise of $+0.258$~per~cent at
+Q5, followed by a $-0.082$~per~cent dip at Q16; the slow capacity--export adjustment closes it
+without a lasting gap (2026-08-11 vintage).
 
 \textit{One per cent foreign-demand shock.} A 1~pp shock ($\varepsilon^{q,US}$) is mildly
 expansionary for the \emph{level} of real GDP ($+0.109$~per~cent at Q55) but not for the output

@@ -79,9 +79,15 @@ if NONMON
     % {shock, label, economic target size}
     % col 3 = gap-target override (empty = default {yhat_au, s_gap}).
     % T9 2026-07-04: + PERMANENT ToT with FULL gap-target coverage. The FEER seam this line originally had to
-    % exclude s_gap for (the -alpha_s_nfa*nfa_gdp leg held a permanent ~+0.68%/pp s_gap wedge) was CLOSED the
-    % same day by the nfa_bar re-plumb: the FEER now reads the NIIP net of its commodity-trend-implied
-    % permanent level, so s_gap reverts under eps_tot_perm too.
+    % exclude s_gap for (the -alpha_s_nfa*nfa_gdp leg held a permanent ~+0.68%/pp s_gap wedge) was believed
+    % CLOSED the same day by the nfa_bar re-plumb: the FEER reads the NIIP net of its commodity-trend-implied
+    % permanent level.
+    % ⚠⚠ THAT CLOSURE CLAIM IS WITHDRAWN 2026-08-11 (M7 FIX-A). "s_gap reverts under eps_tot_perm too" was
+    % TRUE OF THE MEASUREMENT BUT FALSE OF THE MECHANISM: s_gap reverted because the FEER leg, carrying the
+    % REGIME=0-only 4.44x accumulation, was a strong enough stabiliser to SUPPRESS a wedge the other s_gap
+    % legs produce. Weaken the leg and the wedge appears; remove it entirely and the wedge is LARGER still
+    % (+0.0538% -> +0.0868% -> +0.1134% as alpha_s_nfa goes x4.44-gain -> FIX-A -> 0). The nfa_bar re-plumb
+    % did fix what it claimed about the phi_fo slice; it did not close the seam. See NM_REV_EXEMPT_S below.
     nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
     % ---- NM_REV_EXEMPT: the reversion leg is the WRONG TEST for the one PERMANENT shock ----
     % ADJUDICATED 2026-08-09 (XM-B3b adoption). eps_tot_perm is the ONLY unit-root shock in
@@ -126,7 +132,32 @@ if NONMON
     %             ABSOLUTE pin on the tail itself (NM_END_PIN, added below) is added alongside, so
     %             the quantity that actually matters is ratcheted directly and the ratio can be
     %             re-pinned on its merits without ever un-watching the tail.
-    NM_REV_EXEMPT  = {'eps_tot_perm','yhat_au'};   % ONE {shock,gap-target} pair: reversion advisory, magnitude binding
+    NM_REV_EXEMPT  = {'eps_tot_perm','yhat_au'};   % {shock,gap-target} pair: reversion advisory, magnitude binding
+    % ---- SECOND EXEMPT PAIR, ADDED 2026-08-11 WITH M7 FIX-A: (eps_tot_perm, s_gap) ----
+    % ⚠⚠ READ THIS BEFORE CONCLUDING FIX-A DEGRADED ANYTHING. FIX-A did NOT create the permanent
+    % s_gap wedge under a permanent ToT shock -- it UNMASKED one, and the masking is measured:
+    %       FEER leg at the old REGIME=0 x4.44 gain : s_gap end +0.0538%
+    %       FEER leg at FIX-A's gain (/4.44)        : s_gap end +0.0868%
+    %       FEER leg switched OFF (alpha_s_nfa = 0) : s_gap end +0.1134%
+    % Monotone in the leg's strength, and LARGEST with the leg gone. The wedge is therefore produced
+    % by the OTHER s_gap legs and the over-strong FEER stabiliser was suppressing ~60% of it. That
+    % also retires a claim: the T9 (2026-07-04) note above says the nfa_bar re-plumb CLOSED the FEER
+    % seam so "s_gap reverts under eps_tot_perm too". It reverted because the stabiliser was strong
+    % enough to hide the residual, not because the seam closed. The seam is OPEN and is now its own
+    % register item -- the unmasked wedge belongs to alpha_s_pi / alpha_s_rlong / alpha_s_uip, each
+    % of which still carries the branch's 1/(1-rho_s) = 4.44x on a permanent driver.
+    % WHY EXEMPT-AND-PIN RATHER THAN WIDEN frev: identical reasoning to the yhat_au pair above --
+    % this is the only PERMANENT shock in nm_shocks, a permanent level wedge in a gap is an
+    % architectural property rather than an instability, and stationarity is verified INDEPENDENTLY
+    % and exactly (max|eig(T)| = 1.000000, no root above unity). frev = 0.10 is NOT widened; the
+    % mis-specified reversion test is replaced by a RATCHET on the quantity that actually matters.
+    % Per the 2026-08-09 lesson recorded above -- a ratio ratchet can fire from either end, and here
+    % the denominator legitimately HALVED (peak +1.207% -> +0.632%) -- the pin is on the ABSOLUTE
+    % TAIL, not on the ratio.
+    NM_REV_EXEMPT_S = {'eps_tot_perm','s_gap'};
+    NM_SGAP_END_PIN     = 0.0868;   % pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
+    NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
+                                    % re-pin deliberately, same procedure as NM_END_PIN.
     %   0.1761 -- 2026-08-11, BOP-1 ADOPTED (chi_nfa_i net-interest leg in inc_out_gap).
     %             THE METRIC FIRED FROM ITS NUMERATOR THIS TIME, AND ONLY JUST: end -0.0286% ->
     %             -0.0290% (+1.4%), peak -0.1648% -> -0.1647% (flat). The 2026-08-09 lesson above
@@ -135,7 +166,15 @@ if NONMON
     %             merits with the meaningful quantity still ratcheted. Interest now accrues on the
     %             permanent NIIP deterioration a permanent ToT shock leaves behind, which is a real
     %             (and correct) permanent hold; it is simply a tiny one.
-    NM_REV_PIN     = 0.1761;                       % pinned |end|/|peak| for that pair
+    %   0.1376 -- 2026-08-11, M7 FIX-A LANDED. Fired from BOTH ends and DOWNWARD, which is the
+    %             good direction: |end| -0.0290% -> -0.0249% (the permanent hold a permanent ToT
+    %             shock keeps on output SHRANK) and |peak| -0.1647% -> -0.1807% (the transitory dip
+    %             deepened). Cutting the FEER leg's REGIME=0-only 4.44x accumulation removes part of
+    %             the permanent RER wedge a permanent ToT shock was leaving behind, so less of it
+    %             survives to Q400. NM_END_PIN also improves and still PASSES (0.0249 vs pin 0.029,
+    %             tol 0.006). Re-pinned; NM_END_PIN left at 0.029 deliberately -- it is a shrink-only
+    %             tail watch and 0.0249 is inside it, so tightening it here would be gratuitous.
+    NM_REV_PIN     = 0.1376;                       % pinned |end|/|peak| for that pair
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
     % ---- NM_END_PIN: the tail itself, in levels, pinned independently of the ratio (2026-08-09) ----
     % Added because the XM-Q re-pin above showed the ratio moving purely through its denominator.
@@ -146,6 +185,7 @@ if NONMON
     NM_END_PIN     = 0.029;                        % pinned |end| in %, eps_tot_perm -> yhat_au
     NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap
     nm_rev_pin_ok  = true; nm_rev_measured = NaN;
+    nm_sgap_ok     = true; nm_sgap_end     = NaN;   % second exempt pair (eps_tot_perm, s_gap)
 
     for k = 1:size(nm_shocks,1)
         jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
@@ -162,8 +202,17 @@ if NONMON
             % NM_REV_EXEMPT (see the block above): for the one PERMANENT shock the reversion leg is
             % advisory, but the RATIO is pinned, so the tail is ratcheted rather than unwatched.
             exempt = strcmp(nm_shocks{k,1}, NM_REV_EXEMPT{1}) && strcmp(gts{g}, NM_REV_EXEMPT{2});
+            exempt_s = strcmp(nm_shocks{k,1}, NM_REV_EXEMPT_S{1}) && strcmp(gts{g}, NM_REV_EXEMPT_S{2});
             tagx = '';
-            if exempt
+            if exempt_s
+                % second exempt pair: magnitude binding, reversion advisory, ABSOLUTE tail pinned
+                nm_sgap_end     = abs(endv);
+                nm_sgap_pin_ok  = abs(nm_sgap_end - NM_SGAP_END_PIN) <= NM_SGAP_END_PIN_TOL;
+                nm_sgap_ok      = nm_sgap_pin_ok;
+                ok = mag_ok && nm_sgap_pin_ok;
+                tagx = sprintf('  [PERMANENT shock: rev advisory; |end|=%.4f%% vs pin %.4f%% (tol %.3f) => end_ok=%d ; UNMASKED wedge, see NM_REV_EXEMPT_S]', ...
+                               nm_sgap_end, NM_SGAP_END_PIN, NM_SGAP_END_PIN_TOL, nm_sgap_pin_ok);
+            elseif exempt
                 nm_rev_measured = abs(endv)/max(pk, eps);
                 nm_rev_pin_ok   = abs(nm_rev_measured - NM_REV_PIN) <= NM_REV_PIN_TOL;
                 nm_end_measured = abs(endv);
@@ -241,8 +290,21 @@ rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 % the phase balance, which is where the discriminating power lives. Both must hold.
 FX_WIN       = 12;               % quarters. Transmission horizon: every regime's trough is inside
                                  % it (Q3/Q4/Q7, and Q7 historically) and every hump is outside it.
-FX_PHASE_PIN = 0.999298;         % |hump|/|trough|, REGIME=0, re-measured 2026-08-11 after BOP-1 (the
-                                 % chi_nfa_i net-interest leg in inc_out_gap). Was 0.969508; +0.0298.
+FX_PHASE_PIN = 0.449341;         % |hump|/|trough|, REGIME=0. RE-PINNED DOWN 2026-08-11 when M7 FIX-A
+                                 % landed: 0.999298 -> 0.449341. This is a RATCHET TIGHTENING, the
+                                 % first this pin has had -- every prior move was upward. The hump
+                                 % fell +0.5605% -> +0.2825% @Q19 while the appreciation DEEPENED
+                                 % -0.5609% -> -0.6286% @Q7, so the improvement is in the tail only
+                                 % and monetary transmission got better, not worse. REGIME=0 now sits
+                                 % INSIDE the forward-regime range (full-MCE 0.1423 < 0.4493 <
+                                 % HYBRID 0.6232) instead of above both. The headroom warning that
+                                 % stood here for one morning is DISCHARGED. Provenance and the
+                                 % rejected general correction: research/bop_netlending_2026-08-11/
+                                 % M7_DEEP_DIVE.md and the FIX-A note at [name='s_gap'].
+                                 % PRIOR HISTORY (the 2026-08-11 BOP-1 entry, kept because it records
+                                 % why the pin was briefly at ~1.000): the chi_nfa_i net-interest leg
+                                 % moved it 0.969508 -> 0.999298; that move was real, correct
+                                 % economics, and is now more than reversed by FIX-A.
                                  % ⚠⚠ ADJUDICATED, NOT ABSORBED, AND THE HEADROOM IS NOW GONE. The
                                  % hump grew +0.5446% -> +0.5605% @Q20 (+2.9%) while the APPRECIATION
                                  % phase -- the actual monetary-transmission claim -- is untouched

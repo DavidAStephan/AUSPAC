@@ -3380,11 +3380,41 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='s_gap']
 @#if PVMODE_iuip == 0
-	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y_eh(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
+	s_gap =  rho_s * s_gap(-1) - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y_eh(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - (1 - rho_s) * alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
 @#if COMFX == 1
 	    - ( rp_com - rho_s * rp_com(-1) )   // COMFX: commodity-news wedge, QUASI-DIFFERENCED so rho_s does not re-accumulate it -- net contribution to s_gap is exactly -rp_com(t), decaying at rho_rp_com only
 @#endif
 	    + eps_s;   // FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY)
+	// ★★ M7 FIX-A LANDED 2026-08-11 (principal sign-off obtained; open since 2026-07-26). The
+	// (1 - rho_s) factor sits on the NFA/FEER leg of THIS branch only. WHY: rho_s = 0.775 on
+	// s_gap(-1) turns every flow coefficient in this branch into a 1/(1-rho_s) = 4.444x LONG-RUN
+	// level elasticity, while the PVMODE_iuip==1 branch below carries no such accumulation. The
+	// same alpha_s_nfa = 0.002 therefore delivered 0.889 pp of RER per pp-of-GDP of NIIP here
+	// against 0.200 there. Nobody selected 0.889; it is the quotient of two independently
+	// calibrated numbers. alpha_s_nfa is conceived as a FEER LEVEL elasticity, which is what the
+	// forward branch delivers. Effective alpha_s_nfa_eff = 0.002*(1-0.775) = 0.00045.
+	//
+	// ⚠ WHY THIS LEG AND NOT THE WHOLE BRANCH — MEASURED 2026-08-11, and the general correction was
+	// TESTED AND REJECTED. The 4.444x is branch-level in the algebra but only bites on legs whose
+	// DRIVER is regime-invariant. pv_i_uip is not: it is the belief-VAR PV here and a
+	// model-consistent PV there, so its leg is already compensated. Wrapping the WHOLE branch in
+	// (1-rho_s) collapses the monetary impact appreciation to -0.1083% against -0.3183% (HYBRID)
+	// and -0.6859% (full-MCE) -- 3-6x too SMALL, i.e. it breaks monetary transmission -- and barely
+	// moves the phase ratio (0.999 -> 0.828 vs FIX-A's 0.449). Of the regime-INVARIANT legs,
+	// beta_s_tot is closed by M6 on a REGIME=0 TOTAL-response sweep (do not re-litigate), which
+	// leaves this one. research/bop_netlending_2026-08-11/M7_DEEP_DIVE.md.
+	//
+	// EVIDENCE, and note what it is NOT: there is NO surviving empirical comparator for this
+	// quantity, on either object. The commodity->RER comparators were withdrawn or reject the
+	// incumbent AND FIX-A's own target (5.33, 5.36); the monetary->RER comparator was built
+	// 2026-08-11 and is MUTE (smallest resolvable phase-ratio difference ~1.6 against a total
+	// three-regime model spread of 0.86). The ground is INTERNAL CONSISTENCY, measured: this one
+	// line moves REGIME=0 from outlier to INSIDE the forward-regime range on all three objects --
+	// phase ratio 0.9993 -> 0.4493 (HYBRID 0.6232, full-MCE 0.1423); commodity peak -4.2309% ->
+	// -1.5250% (HYBRID -1.0542%, full-MCE -0.9438%), i.e. 4.01-4.48x the forward regimes -> 1.45-1.62x;
+	// and the monetary impact appreciation DEEPENS -0.5609% -> -0.6286%, toward full-MCE's -0.6859%,
+	// so transmission improves rather than degrades. Forward regimes bit-identical (this branch is
+	// excised by the preprocessor there) -- verified, not predicted. max|eig| 1.000000000 unchanged.
 @#else
 	s_gap =  - alpha_s_uip * pv_i_uip + alpha_s_pi * (pi_au_gap - pi_us_gap) - beta_s_tot * pcom_gap - alpha_s_rlong * ( ((i_10y_eh(-1)-i_ss-tp_ss)-(pi_c(-1)-pi_ss_au)) - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) ) - alpha_s_nfa * (nfa_gdp(-1) - nfa_bar(-1))
 @#if COMFX == 1
