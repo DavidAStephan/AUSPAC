@@ -41,6 +41,22 @@ series = {
     'NAEXKP07AUQ189S',   'AU Imports (vol, SA, quarterly)'
     % Financial
     'IRLTLT01AUQ156N',   'AU 10-year govt bond yield (%, quarterly)'
+    % ---- FX / RER block, added 2026-08-11 (workflow W2, register 1.-37) --------------------
+    % BIS effective exchange rates. GENUINELY FOREIGN objects: multilateral indices built from
+    % PARTNER prices and PARTNER exchange rates with time-varying trade weights, published by the
+    % BIS and available from no ABS source -- so the ABS-first policy is satisfied, not bent.
+    % Used by research/rer_anchor_2026-08-11/R2_rer_bis.py, which needs NO constructed foreign
+    % price: z = -ln(REER), FX leg = -ln(NEER), price leg = ln(NEER) - ln(REER), summing exactly.
+    % NARROW runs from 1964 (T~250, the long sample that the power problem needs); BROAD from 1994
+    % (better modern coverage incl. China) as the robustness check.
+    % ⚠ BIS REERs are CPI-DEFLATED; the model's theta_rer leg is a VA price. Disclosed in R2 §4.
+    'RNAUBIS',           'AU Real Narrow Effective Exchange Rate, BIS (index, monthly, 1964+)'
+    'NNAUBIS',           'AU Nominal Narrow Effective Exchange Rate, BIS (index, monthly, 1964+)'
+    'RBAUBIS',           'AU Real Broad Effective Exchange Rate, BIS (index, monthly, 1994+)'
+    'NBAUBIS',           'AU Nominal Broad Effective Exchange Rate, BIS (index, monthly, 1994+)'
+    % US rates for the UIP interest-leg test (R3). Foreign, so FRED is the correct source.
+    'GS10',              'US 10-year Treasury constant maturity yield (%, monthly)'
+    'TB3MS',             'US 3-month Treasury bill secondary market rate (%, monthly)'
 };
 
 fred_base = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=';

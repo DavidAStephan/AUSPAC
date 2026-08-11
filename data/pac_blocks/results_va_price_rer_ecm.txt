@@ -7,4 +7,11 @@ Sample 01-Jun-1970..01-Dec-2025  T=223  HAC lag=4
   theta_rer (VA-price RER ECM speed)   = 0.0067 (t=5.04) [must be >0; for au_pac.mod]
   R^2(SR) = 0.3592
 ----------------------------------------------------------------------------------
-VERDICT: VA price closes the real-RER gap (theta_rer=0.0067, sig) -> use it.
+  cointegration gate: EG-ADF t = -1.496 vs 5% critical -3.34  -> NOT COINTEGRATED
+  long-run consistency: Step 1 a = 2.3444 vs the unit coefficient Step 2 IMPOSES -> INCONSISTENT
+VERDICT: **NOT IDENTIFIED**. The Engle-Granger null of NO cointegration is not rejected,
+  so the Step-2 estimate theta_rer=0.0067 (t=5.04) is a SPURIOUS-REGRESSION statistic
+  and must NOT be transcribed into au_pac.mod. This is the defect that shipped 0.0067.
+  Root cause is the foreign-price proxy (-log TWI, competitors ~ const, 1970-2025):
+  a trend-on-trend artefact. Fix the DATA (workflow W2), then re-run.
+  Live measurement meanwhile: research/rer_anchor_2026-08-11/R1_rer_reversion.py
