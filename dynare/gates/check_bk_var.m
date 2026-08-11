@@ -154,8 +154,23 @@ if NONMON
     % Per the 2026-08-09 lesson recorded above -- a ratio ratchet can fire from either end, and here
     % the denominator legitimately HALVED (peak +1.207% -> +0.632%) -- the pin is on the ABSOLUTE
     % TAIL, not on the ratio.
-    NM_REV_EXEMPT_S = {'eps_tot_perm','s_gap'};
-    NM_SGAP_END_PIN     = 0.0868;   % pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
+    % ★★★ RETIRED 2026-08-11 WHEN R1 LANDED. The pair {'eps_tot_perm','s_gap'} now passes the
+    % ORDINARY reversion test on its own merits (|end| = 0.0000%, rev = 1), so the exemption and its
+    % absolute pin have nothing left to do. Set to a non-matching pair so `exempt_s` never fires and
+    % the pair falls through to `ok = mag_ok && revert` like every other row. This is a TIGHTENING,
+    % not a re-pin: an exemption is REMOVED and the standard frev = 0.10 test restored.
+    % WHY IT CLOSED: R1 makes the alpha_s_rlong leg read i_10y_eh NET OF cp_gap. cp_gap was the ONLY
+    % permanent component in that composite (measured: pv_i and tp both terminate at exactly 0), and
+    % that leg was the whole wedge -- +0.1117% of it, 131%, against the FEER leg's offsetting
+    % -0.0263%. With the driver gone every leg terminates at zero individually, so the closure is
+    % STRUCTURAL rather than a cancellation. The 2026-08-11 attribution also RETIRED the hypothesis
+    % recorded below (that the wedge was the branch's 4.44x on alpha_s_pi / alpha_s_uip): both of
+    % those legs measured EXACTLY ZERO, and both FORWARD regimes -- which carry no rho_s at all --
+    % left a wedge of the same order and the OPPOSITE sign. research/sgap_wedge_2026-08-11/.
+    NM_REV_EXEMPT_S = {'',''};      % RETIRED (was {'eps_tot_perm','s_gap'}); see above
+    NM_SGAP_END_PIN     = 0.0868;   % DEAD with the exemption above; kept only so the initialisation
+                                    % and the historical record below stay readable.
+    %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
                                     % re-pin deliberately, same procedure as NM_END_PIN.
     % ⚠ PROVENANCE OF 0.0868 -- WRONG HORIZON, INSIDE TOLERANCE (measured 2026-08-11, 1.-35 attribution).
@@ -194,7 +209,14 @@ if NONMON
     %             survives to Q400. NM_END_PIN also improves and still PASSES (0.0249 vs pin 0.029,
     %             tol 0.006). Re-pinned; NM_END_PIN left at 0.029 deliberately -- it is a shrink-only
     %             tail watch and 0.0249 is inside it, so tightening it here would be gratuitous.
-    NM_REV_PIN     = 0.1376;                       % pinned |end|/|peak| for that pair
+    %   0.1864 -- 2026-08-11, R1 LANDED. Fired from BOTH ends: |end| -0.0249% -> -0.0337% and
+    %             |peak| -0.1807% -> -0.1807% (flat). Removing cp_gap from the FX leg removes an
+    %             appreciation channel that was partly offsetting the permanent ToT effect on
+    %             output, so slightly more of the shock survives to Q400. NM_END_PIN (the absolute
+    %             tail, the quantity this ratchet exists to watch) is 0.0337 vs pin 0.029, tol
+    %             0.006 => PASSES WITHOUT WIDENING, so it is deliberately LEFT AT 0.029: it is a
+    %             shrink-only watch and raising it here would loosen the guard to fit a change.
+    NM_REV_PIN     = 0.1864;                       % pinned |end|/|peak| for that pair
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
     % ---- NM_END_PIN: the tail itself, in levels, pinned independently of the ratio (2026-08-09) ----
     % Added because the XM-Q re-pin above showed the ratio moving purely through its denominator.
@@ -310,7 +332,31 @@ rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
 % the phase balance, which is where the discriminating power lives. Both must hold.
 FX_WIN       = 12;               % quarters. Transmission horizon: every regime's trough is inside
                                  % it (Q3/Q4/Q7, and Q7 historically) and every hump is outside it.
-FX_PHASE_PIN = 0.449341;         % |hump|/|trough|, REGIME=0. RE-PINNED DOWN 2026-08-11 when M7 FIX-A
+FX_PHASE_PIN = 0.929477;         % |hump|/|trough|, REGIME=0.
+% ★★★ RE-PINNED UP 2026-08-11 WHEN R1 LANDED (principal sign-off): 0.449341 -> 0.929477. This
+% REVERSES most of the move FIX-A bought earlier the same day, and that is understood and accepted,
+% not overlooked. The hump grew +0.2825% -> +0.5743% @Q20 while the APPRECIATION phase -- the actual
+% monetary-transmission claim, which fx_ok guards -- is essentially untouched (-0.6286% -> -0.6178%
+% @Q7). CAUSE: the alpha_s_rlong leg now reads i_10y_eh NET OF cp_gap, so the sovereign premium no
+% longer damps the hump. Under a tightening, output falls -> fiscal position worsens -> cp_gap rises
+% -> the OLD leg produced extra APPRECIATION. That damping was WRONG-SIGNED: in UIP with a country
+% premium, a FALL in the premium lowers the domestic rate AND APPRECIATES the currency, so the model
+% had a commodity boom improving the fiscal position and WEAKENING the AUD. Removing it is correct
+% economics and every reference model agrees (FR-BDF and ECB-(RE)BASE read policy-rate expectations
+% only; ECB-BASE keeps the TERM premium, which R1 also keeps, and has no sovereign premium in its FX
+% equation at all). The bigger hump is therefore an UNMASKING, not a degradation.
+% ⚠ WHAT WAS BOUGHT WITH IT: the permanent-ToT s_gap wedge is CLOSED STRUCTURALLY (+0.0868% ->
+% -0.0000%, every leg terminating at zero individually), which RETIRED the NM_REV_EXEMPT_S exemption
+% entirely -- see that block above. An exemption was removed, not added.
+% ⚠ FX_PHASE_TOL NOT WIDENED. ⚠ 0.9295 is 7% below 1.0, past which the medium-run FX response would
+% reverse sign. That margin is thin and is the reason this is the THIRD re-pin of this quantity in
+% three weeks; treat any further growth as blocking. Alternatives were measured and all failed:
+% quasi-differencing the drivers (V1, transmission collapses 3.5x), dropping either rate leg
+% (V2a/V2b), recalibrating (a_rl, a_uip) jointly, and structural strip-back -- every configuration
+% keeping a live commodity channel lands above the forward range, because the R0-vs-forward gap IS
+% the rho_s accumulation and shared coefficients cannot close a branch-asymmetric gap.
+% research/sgap_wedge_2026-08-11/ (FINDINGS.md, FX_REFERENCE_COMPARISON.md, 21 artefacts).
+%                                 % (historical) RE-PINNED DOWN 2026-08-11 when M7 FIX-A
                                  % landed: 0.999298 -> 0.449341. This is a RATCHET TIGHTENING, the
                                  % first this pin has had -- every prior move was upward. The hump
                                  % fell +0.5605% -> +0.2825% @Q19 while the appreciation DEEPENED

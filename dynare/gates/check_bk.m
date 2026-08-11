@@ -474,7 +474,12 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  while the package moved R2 and left R1 alone. Both re-pinned so the
 %                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
 %                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
-EIG_PIN = struct('R2', 1.090946524, 'R1', 2.221311789);
+EIG_PIN = struct('R2', 1.090896954, 'R1', 2.221311789);
+% R2 RE-PINNED 2026-08-11 (R1 LANDED): 1.090946524 -> 1.090896954, drift -4.54e-05 against a 1e-05
+% tolerance. DETERMINACY HOLDS THROUGHOUT (bk_ok: n_exp == nsfwrd = 3); the jumper root MOVED, it
+% did not cross. Cause: R1 removes cp_gap from the alpha_s_rlong leg, which changes the FX jumper's
+% own feedback loop in the forward branch. R1 (full-MCE) is UNCHANGED at 2.221311789 -- measured
+% drift +5.94e-07, inside tolerance, so it is NOT re-pinned. EIG_DRIFT_TOL was not widened.
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE. See "deliberately tighter" above.
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
@@ -503,7 +508,18 @@ irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE m
 % The forward regimes are not close to their flip point (0.137 and 0.612); REGIME=0 is, and its
 % hump is majority-owned by the FEER leg whose rho_s level gain is register M7's open item.
 FX_WIN       = 12;                                              % transmission horizon, quarters
-FX_PHASE_PIN = struct('R2', 0.612466, 'R1', 0.137399);          % |hump|/|trough|, re-measured 2026-08-11
+FX_PHASE_PIN = struct('R2', 0.796661, 'R1', 0.214134);          % |hump|/|trough|
+% RE-PINNED 2026-08-11 (R1 LANDED, principal sign-off): R2 0.612466 -> 0.796661, R1 0.137399 ->
+% 0.214134. CAUSE, and it is the same in both: the alpha_s_rlong leg now reads i_10y_eh NET OF
+% cp_gap, so the sovereign premium no longer damps the monetary depreciation hump. Under a
+% tightening, output falls -> the fiscal position worsens -> cp_gap rises -> the OLD leg produced
+% extra APPRECIATION, holding the hump down. That damping was WRONG-SIGNED (in UIP a fall in the
+% country premium APPRECIATES), so removing it is correct economics and the larger hump is an
+% UNMASKING, not a degradation -- the same pattern as the FEER leg before FIX-A, and uc_h_gap /
+% b_s_gap before that. The APPRECIATION phase is essentially untouched in both regimes (R2 trough
+% -0.3207%, R1 -0.6822%), i.e. the monetary-transmission claim fx_ok guards is unaffected.
+% ⚠ FX_PHASE_TOL was NOT widened. ⚠ Both remain below 1.0, past which the medium-run FX response
+% would reverse sign; R2 now sits 0.20 from that boundary. research/sgap_wedge_2026-08-11/.
                                                                 % AFTER the kappa_w 417.2426 re-pin (was
                                                                 % R2 0.612364 / R1 0.137220 at kappa_w
                                                                 % 416.9313). Moves of +1.0e-04 and +1.8e-04
