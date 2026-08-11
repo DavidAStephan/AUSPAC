@@ -474,7 +474,15 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %                                  while the package moved R2 and left R1 alone. Both re-pinned so the
 %                                  pair is measured at ONE model. Tolerance NOT widened. Determinacy
 %                                  never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
-EIG_PIN = struct('R2', 1.090631304, 'R1', 2.221311789);
+EIG_PIN = struct('R2', 1.090589715, 'R1', 2.221311789);
+% R2 RE-PINNED 2026-08-11c (W4c, lambda_ppp 0.0709 -> 0.0937 on the BIS panel): 1.090631304 ->
+% 1.090589715, drift -3.81e-05 against a 1e-05 tolerance. Same signature as the 08-11b re-pin below
+% and the same adjudication: determinacy holds (n_exp == nsfwrd = 3), and the root moved DOWN again,
+% i.e. FURTHER from the boundary -- a faster FX-side anchor is stabilising, not destabilising, which
+% is the direction theory predicts. R1 (full-MCE) unmoved at 2.221311789 (drift -1.61e-07), NOT
+% re-pinned. Tolerance NOT widened. ⚠ This is the FOURTH consecutive re-pin caused by an FX-block
+% change (R1/cp_gap, R-B, now W4c); the clustering noted below is now a pattern, and the R2 root is
+% evidently the FX jumper's. Worth a scoped look before the next FX edit rather than after.
 % R2 RE-PINNED 2026-08-11b (R-B, the FX-side PPP anchor -- register 1.-32's ruling owed, answered):
 % 1.090896954 -> 1.090631304, drift -2.44e-04 against a 1e-05 tolerance, i.e. 24x budget. DETERMINACY
 % HOLDS (bk_ok: n_exp == nsfwrd = 3) and the root moved DOWN -- FURTHER from the boundary, not nearer;

@@ -65,7 +65,9 @@ for shk = {'eps_e_lvl','eps_pcm_f','eps_tot_perm','eps_pcom','eps_i'}
     'pi_c (%/q)',                        g('pi_c')
   };
 
-  pr('\n================ %s x10 (10%% permanent shock), REGIME=0 ================\n', shk{1});
+  % 'permanent' dropped 2026-08-11: eps_e_lvl is a 10%% LEVEL shock and is no longer permanent
+  % (PPPANCHOR unwinds it); eps_pcm_f / eps_tot_perm still are. The label must not assert otherwise.
+  pr('\n================ %s x10 (10%% level shock), REGIME=0 ================\n', shk{1});
   pr('%-34s', 'variable'); for q = qs, pr('%10s', sprintf('Q%d',q)); end; pr('\n');
   for i = 1:size(rows,1)
     s = rows{i,2};

@@ -2,16 +2,16 @@
 config flags: -DREGIME=2
 decision rule solved (finite ghx): 1
 explosive eig (|.|>1): 3   forward-looking nsfwrd: 3   [BK needs equal]
-max|eig| = 1.090631304   [DRIFT TRIPWIRE: pin 1.090631304, tol 1e-05 rel, measured drift +3.45e-10 => drift_ok=1]
+max|eig| = 1.090589715   [DRIFT TRIPWIRE: pin 1.090589715, tol 1e-05 rel, measured drift -4.41e-10 => drift_ok=1]
   [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the
    jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]
-DETERMINACY MARGIN: max|eig| 1.090631 of verified-determinate point 1.2311 => 39.2% consumed, 14.05% of level left
+DETERMINACY MARGIN: max|eig| 1.090590 of verified-determinate point 1.2311 => 39.2% consumed, 14.05% of level left
   [cumulative, NOT this change. Advisory: bk_ok is the gate. Provenance: gates/determinacy_boundary_report.txt (tracked, one-ray).]
 max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
-100bp eps_i IRF: yhat_au peak -0.5321% (end -0.0009%) ; s_gap peak -0.3182% ; nfa_gdp peak -0.3999% (end +0.0075%, tail drift 0.0008)
+100bp eps_i IRF: yhat_au peak -0.5317% (end -0.0009%) ; s_gap peak -0.3179% ; nfa_gdp peak -0.3993% (end +0.0074%, tail drift 0.0007)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
-NOMINAL block: pi_au peak -0.0337%/q [<0.15] ; pi_w peak -0.1015%/q [<0.50]  => nom_ok=1
-  [FX SIGN over Q1-12: min -0.3182% mean -0.1650% trough -0.3182% @Q2 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-  [FX PHASE: hump +0.2489% @Q19 / trough -0.3182% @Q2 => ratio 0.782084 vs pin 0.796661 (+0.02)  fx_phase_ok=1]
+NOMINAL block: pi_au peak -0.0332%/q [<0.15] ; pi_w peak -0.1015%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.3179% mean -0.1647% trough -0.3179% @Q2 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.2476% @Q19 / trough -0.3179% @Q2 => ratio 0.778962 vs pin 0.796661 (+0.02)  fx_phase_ok=1]
 HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1  => PASS
 ===================================================

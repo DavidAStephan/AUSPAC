@@ -1606,19 +1606,35 @@ parameters lambda_ppp;
 // VALUE. 0.0709 is the estimate matching THIS term's object -- the EC below is the deviation from the
 // COMMODITY equilibrium (it nets out s_bar), so the commodity-conditioned row is the like-for-like
 // one. Bracketed by the two rows, [0.029, 0.071].
-//   ⚠ CAVEAT, disclosed not hidden: that row's placebo LEAKS (d lnP_US on the same ec is +0.0192,
-//     t 1.78) because commodity prices drive US inflation, so part of the 0.0709 is global-inflation
-//     co-movement rather than AUD adjustment. The clean-placebo row (t 0.39) gives 0.0292. 0.0709 is
-//     therefore the UPPER end of the defensible range and the first thing to sweep if a gate binds.
-//   ⚠ NO COINTEGRATION TEST REJECTS A UNIT ROOT: ADF(4) on z is -1.490 (constant) / -1.628 (trend),
-//     EG-ADF -2.091 (full) / -2.860 (pre-COVID) against a 5% EG CV of -3.34, T=133. This is the
-//     standard PPP power problem, NOT evidence of a random walk (rho = 0.9695 -> half-life 22.4 q,
-//     inside Rogoff's 12-20 q consensus band). The anchor is IMPOSED on theory, with the speed
-//     estimated -- which is both the coefficient policy and exactly what ECB-BASE does.
 //
-// DO NOT ALSO RAISE theta_rer. The measured TOTAL reversion is 0.0765; this term (0.0709) plus the
-// incumbent theta_rer (0.0067) gives 0.0776. Raising theta_rer as well would double-count the same
-// measured object -- the two legs are jointly estimated in the one decomposition above.
+// ★★ VALUE REVISED 2026-08-11 (W4c): 0.0709 -> 0.0937, AND THE ORIGINAL CAVEAT POINTED THE WRONG WAY.
+// The landing note called 0.0709 "the UPPER end of the defensible range and the first thing to sweep
+// if a gate binds". Re-measured on BIS effective exchange rates -- which carry CORRECT TIME-VARYING
+// TRADE WEIGHTS and need no constructed foreign price (z = -ln REER, FX leg = -ln NEER, price leg =
+// ln NEER - ln REER, summing exactly) -- it is the LOW end:
+//     US-proxy panel  T=133 : -0.0709 (t -1.90)
+//     BIS narrow      T=175 : -0.1072 (t -3.08)     1964+, the long sample
+//     BIS broad       T=129 : -0.0801 (t -2.06)     1994+, modern weights incl. China
+// The two BIS panels bracket [0.0801, 0.1072] and are CONVENTIONALLY SIGNIFICANT, which nothing on
+// the old panel was. 0.0937 is their mean. A second derivation agrees: matching the measured TOTAL
+// reversion (-0.1105 narrow / -0.1018 broad, mean -0.1062) net of theta_rer = 0.0067 gives 0.0995,
+// inside the same band. Shipped value implies a 7.0 q shock half-life (was 9.4 q).
+//   ⚠ MANDATORY SENSITIVITY BAND [0.0801, 0.1072] on any future re-argument -- never print 0.0937
+//     as a point estimate. The old panel's 0.0709 is now understood as a US-price-proxy artefact:
+//     its commodity-conditioned placebo LEAKED (foreign prices loaded +0.0192, t 1.78) because US
+//     inflation is commodity-driven, which a trade-weighted basket dilutes.
+//   ⚠ THE UNIT-ROOT CAVEAT IS NOW WEAKER BUT NOT GONE. On BIS narrow the commodity-conditioned
+//     EG-ADF is -3.113, which REJECTS AT 10% (T=175) -- the first rejection anywhere in this work.
+//     Unconditionally it still cannot reject (ADF -1.837, rho 0.9730, half-life 25.4 q, inside
+//     Rogoff's 12-20 q band). So the anchor is still IMPOSED on theory with the speed estimated --
+//     the coefficient policy, and exactly what ECB-BASE does (Table D.11, st. error 0.000) -- but it
+//     now has some direct empirical support rather than resting on theory plus family precedent.
+//     Evidence: research/rer_anchor_2026-08-11/{W3_RESULTS.md,R2_rer_bis.py}.
+//
+// DO NOT ALSO RAISE theta_rer. The measured TOTAL reversion is 0.1062 (BIS mean); this term (0.0937)
+// plus the incumbent theta_rer (0.0067) gives 0.1004, which reproduces it. Raising theta_rer as well
+// would double-count the same measured object -- the two legs are jointly estimated in the one
+// decomposition above, and the BIS panels put the price side at only 3-21% of the correction.
 //
 // ⚠ eps_e_lvl (RENAMED from eps_e_lvl, 2026-08-11) IS NO LONGER PERMANENT: with this leg it decays
 // at (1 - lambda_ppp), half-life 9.4 q. That is the intended content of the ruling -- a permanent
@@ -1633,7 +1649,7 @@ parameters lambda_ppp;
 // e_level REMAINS I(1) -- the LT_RW declaration (:2464) is still correct. The stationary combination
 // is (pcm_f_level + e_level - pQ_level_nm_cyc - s_bar); pcm_f_level and s_bar are both I(1), so
 // e_level inherits their unit roots and only the REAL rate is tied down. Same property as ECB-BASE.
-lambda_ppp = 0.0709;   // FX-side EC speed onto the real exchange rate (percent class; SS-neutral, all legs lagged)
+lambda_ppp = 0.0937;   // FX-side EC speed onto the real exchange rate (percent class; SS-neutral, all legs lagged). BIS-panel mean; band [0.0801, 0.1072]
 @#endif
 @#if COMFX == 1
 parameters beta_s_news rho_rp_com;
