@@ -23,6 +23,9 @@ Blocks on:
      before it reaches a Dynare compile. (A5-pv-literal-guard, 2026-07-23)
   E. a "X feeds nothing live" / "reporting-only" comment in au_pac.mod that the reference
      graph falsifies (dynare/aux/check_structural_claims.py, 2026-07-28)
+  K. a PV discount factor (beta_c/beta_w/beta_uip/kappa_10) in au_pac.mod != its duplicate
+     in dynare/aux/build_pv_var.m, which mints the VAR-PV literals (=> the backward and
+     forward branches price DIFFERENT discounts; Check D cannot see it, 2026-08-11)
   F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
      no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
   G. a line ADDED to research/ or documentation/ prose that quotes a parameter value the
@@ -69,6 +72,17 @@ BELIEF_PAIRS = [
     ("rho_s_belief",     "rho_s_belief"),
 ]
 KAPPA_MINT_INPUTS = ["b0_c", "rho_c_aux", "b1_c", "beta_pac"]
+
+# Check K: the PV discount factors are DUPLICATED. au_pac.mod declares them as parameters (used
+# by the PVMODE_*==1 forward branches) and dynare/aux/build_pv_var.m re-declares its own copies
+# at :28, which are what MINT the PVMODE_*==0 VAR-PV literals pasted into au_pac.mod. Check D
+# hashes those literals, so it catches a hand-edited literal -- but NOT a beta edited in one file
+# and not the other, because the literal still matches its own pin. Editing beta_uip in
+# au_pac.mod alone therefore leaves the backward branch pricing the OLD discount while the
+# forward branches price the new one: a silent branch asymmetry, the exact defect class M7 was
+# opened to remove. Found 2026-08-11 during the beta_uip scoping pass.
+BUILD_PV_VAR = os.path.join(REPO, "dynare", "aux", "build_pv_var.m")
+PV_BETA_MINT_INPUTS = ["beta_c", "beta_w", "beta_uip", "kappa_10"]
 TOL = 1e-9
 
 GREEN, RED, YEL, RST = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
@@ -274,6 +288,30 @@ def main():
                     "    (b) Legitimate regen (new VAR vintage): build_pv_var -> patch_pv -> "
                     "check_pv_literals.sh --repin"
                 )
+
+    # ---- Check K: PV-beta mint-input drift (2026-08-11) ----
+    # Same defect class as Check C, on the other generator: the discount factors that MINT the
+    # VAR-PV literals live in build_pv_var.m, while the forward branches read the au_pac.mod
+    # parameters of the same name. Nothing compared the two. Fires when either file is staged.
+    if touch_literals or touch_hsources:
+        bpv = read(BUILD_PV_VAR)
+        if bpv is None:
+            warnings.append(f"build_pv_var.m unreadable at {BUILD_PV_VAR}; skipped Check K")
+        else:
+            for name in PV_BETA_MINT_INPUTS:
+                minted = token_num(bpv, name)     # build_pv_var.m:28 'beta_uip = 0.92;'
+                current = assign_num(au, name)    # the au_pac.mod parameter statement
+                if minted is not None and current is not None and abs(minted - current) > TOL:
+                    failures.append(
+                        f"PV-beta DESYNC: {name} is {current} in au_pac.mod but {minted} in "
+                        f"build_pv_var.m.\n"
+                        f"  The PVMODE==0 (backward/VAR) branch prices {minted} while the "
+                        f"PVMODE==1 (forward) branch prices {current} -- a silent branch "
+                        f"asymmetry.\n"
+                        f"  Fix: set both to the intended value, then regenerate the literals:\n"
+                        f"    matlab -sd dynare/aux -batch \"build_pv_var\"\n"
+                        f"    matlab -sd dynare/aux -batch \"patch_pv\"\n"
+                        f"    dynare/aux/check_pv_literals.sh --repin")
 
     # ---- Check E: structural-claim guard (2026-07-28) ----
     # A comment asserting "X feeds nothing live" / "is reporting-only" is a falsifiable claim
