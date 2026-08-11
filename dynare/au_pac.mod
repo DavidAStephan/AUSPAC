@@ -1509,9 +1509,18 @@ s_LB_firms_ss = 0.25;
 s_BBB_ss = 0.05;
 // uc_k_ss is assigned AFTER omega_coe/omega_lb/omega_bbb (below) because it depends on them.
 rho_s = 0.775;
-// s_gap FX: a UIP leg + a relative-inflation/PPP leg. Both gaps (=0 at SS) -> SS-preserving.
+// s_gap FX: a UIP leg + a relative-inflation leg. Both gaps (=0 at SS) -> SS-preserving.
 alpha_s_uip = 0.0185;  // UIP / interest-rate-differential FX strength
-alpha_s_pi  = 0.01;   // relative-inflation (PPP) loading on s_gap
+// ⚠ alpha_s_pi IS NOT A PPP LEG, and the comment here called it one until 2026-08-11 (W4a).
+// It loads (pi_au_gap - pi_us_gap), a FLOW: an inflation-RATE differential, in gap form. A PPP
+// restriction is a statement about price LEVELS, so this leg error-corrects nothing and never did
+// -- it tilts the real gap while inflation differs, and stops the moment the differential closes.
+// The model's actual PPP anchor is lambda_ppp on e_level (below), which is a LEVEL relation with
+// unit coefficients, i.e. ECB-BASE eq.38's beta1=1/beta2=-1. NOT double-counting: one is a
+// transitory flow tilt on the stationary gap, the other the level anchor on the nominal rate, and
+// they act on different objects. Kept at its calibrated value; the name in the code is retained
+// because renaming it would churn the h_pac/pv literals for no behavioural gain.
+alpha_s_pi  = 0.01;   // relative-inflation-RATE (flow) loading on s_gap -- NOT the PPP anchor; see above
 beta_uip = 0.92;
 // commodity-currency term: AUD appreciates with world commodity prices. Enters s_gap with a MINUS (s_gap up =
 // depreciation): commodity boom -> pcom_gap>0 -> AUD appreciation -> cheaper imports / disinflation.
@@ -1576,7 +1585,7 @@ parameters lambda_ppp;
 // beta1 = 1, beta2 = -1 IMPOSED (Table D.11, st. error 0.000 -- imposed, not estimated). AUSPAC had
 // no such restriction on the FX side and delegated the whole job to the price side, theta_rer =
 // 0.0067 (half-life 103 q = 26 yr). Consequence, measured on the pinned probe
-// (dynare/diagnostics/xmT_fxswitch_probe.txt, eps_e_perm x10): pcm_aud_level ends +10.00 pp and
+// (dynare/diagnostics/xmT_fxswitch_probe.txt, eps_e_lvl x10): pcm_aud_level ends +10.00 pp and
 // pQ_level_nm +0.21 pp -- 2% long-run pass-through, i.e. a permanent NOMINAL shock left an almost
 // entirely permanent REAL depreciation. That is what blocked the XM-T2/T3 trade patch: the trade
 // targets read a stationary RER gap, which was the only thing insulating the model from its own
@@ -1611,13 +1620,16 @@ parameters lambda_ppp;
 // incumbent theta_rer (0.0067) gives 0.0776. Raising theta_rer as well would double-count the same
 // measured object -- the two legs are jointly estimated in the one decomposition above.
 //
-// ⚠ eps_e_perm IS NO LONGER PERMANENT and its name is now wrong: with this leg it decays at
-// (1 - lambda_ppp), half-life 9.4 q. That is the intended content of the ruling (a permanent NOMINAL
-// shock must not leave a permanent REAL depreciation) and it matches ECB-BASE, whose eq.38 residual
-// q_bar is an AR process. The rename is deliberately NOT done here -- eps_e_perm is referenced by the
-// shock-group block (:5231) and by the diagnostics harnesses, and renaming it inside a substantive
-// change would hide the substantive change. Follow-up, registered.
-//
+// ⚠ eps_e_lvl (RENAMED from eps_e_lvl, 2026-08-11) IS NO LONGER PERMANENT: with this leg it decays
+// at (1 - lambda_ppp), half-life 9.4 q. That is the intended content of the ruling -- a permanent
+// NOMINAL shock must not leave a permanent REAL depreciation -- and it matches ECB-BASE, whose eq.38
+// residual q_bar is an AR process. The rename was deferred out of the landing commit so it would not
+// hide a substantive change, and is now done. WHY IT MATTERED: `_perm` is a live convention -- the
+// other holder, eps_tot_perm, drives pcom_bar, a pure RW with NO anchor, so it is still genuinely
+// permanent. Two shocks sharing the suffix with only one of them permanent misleads silently.
+// ⚠ HISTORICAL DOCS DELIBERATELY NOT RENAMED: ~20 files under documentation/_provenance/ and
+// documentation/paper_sections/ still say the OLD name. They are records of the pre-anchor model and
+// were correct when written; Check G's doctrine is that history is never rewritten. Grep both names.
 // e_level REMAINS I(1) -- the LT_RW declaration (:2464) is still correct. The stationary combination
 // is (pcm_f_level + e_level - pQ_level_nm_cyc - s_bar); pcm_f_level and s_bar are both I(1), so
 // e_level inherits their unit roots and only the REAL rate is tied down. Same property as ECB-BASE.
@@ -1633,8 +1645,12 @@ rho_rp_com  = 0.35;     // UNCHANGED VALUE, RELABELLED: UNIDENTIFIED (K5' fires;
                          // 27-cell range 0.30-0.93). MANDATORY [0.35, 0.90] sensitivity band on any
                          // future activation -- never print this as a point estimate. See above.
 @#endif
-// FX-bearing levels pcm_f_level/e_level are random walks (single unit root each), driven only by
-// eps_pcm_f/eps_e_perm (orthogonal to eps_i) so the permanent FX channel is neutral under eps_i.
+// FX-bearing levels pcm_f_level/e_level each carry a single unit root, driven by eps_pcm_f/eps_e_lvl
+// (orthogonal to eps_i) so the FX level channel is neutral under eps_i.
+// ⚠ CORRECTED 2026-08-11 (PPPANCHOR): e_level is NO LONGER A RANDOM WALK IN ITS OWN SHOCK. It
+// error-corrects to pQ_level_nm_cyc - pcm_f_level + s_bar at lambda_ppp, so eps_e_lvl DECAYS
+// (half-life 9.4q) and only pcm_f_level's and s_bar's unit roots survive in it. The old wording
+// -- 'random walks ... driven only by' -- was true before the anchor and is false after it.
 // --- Trade quantity coefficients (SA data) ---
 b0_x   =  0.3749;   // export cyclical reversion speed (SA OLS; re-transcribed 2026-07-03, current chain; was 0.3632. The genuine LR coint speed is too slow, flips the IRF)
 b1_x   =  0.0979;   // dln_x AR(1) (insig; re-transcribed 2026-07-03, current chain; was 0.0923)
@@ -2453,7 +2469,7 @@ varexo
 	eps_fw
 	eps_dy_bar
 	eps_pcm_f
-	eps_e_perm
+	eps_e_lvl
 	eps_tot_perm
 @#if BEVERIDGE >= 1
 	eps_v          // vacancy-posting (labour-demand) innovation -- Beveridge block only
@@ -3169,7 +3185,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// once consumed 91% of the determinacy-ray margin, DIAG_LAGPV 2026-08-08).
 	// It must sit HERE and not on s_gap: s_gap is stationary by construction and routing this level
 	// relation into it would violate the standing never-route-I(1)-into-a-gap ruling.
-	e_level =  e_level(-1) + eps_e_perm + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)))
+	e_level =  e_level(-1) + eps_e_lvl + (100*(s_gap - s_gap(-1)) + (s_bar - s_bar(-1)))
 @#if PPPANCHOR == 1
 	    - lambda_ppp * (pcm_aud_level(-1) - pQ_level_nm_cyc(-1) - s_bar(-1))
 @#endif
@@ -3714,7 +3730,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_m_e = b0_m_e * m_e_gap(-1) + b1_m_e * dln_m_e(-1) + iad_e + eps_m_e;
 
 	// Non-energy import deflator: two-step ECM toward a cointegrating LEVEL target embedding the FX-bearing
-	// competitors' price. Permanent under eps_pcm_f/eps_e_perm; transitory under eps_i (neutrality holds).
+	// competitors' price. Permanent under eps_pcm_f; transitory under eps_i (neutrality holds).
+	// ⚠ CORRECTED 2026-08-11 (PPPANCHOR): eps_e_lvl was listed here as a PERMANENT driver. It is not
+	// one any more -- the FX-side anchor unwinds it, so this target is transitory under eps_e_lvl too.
+	// That is precisely the defect register 1.-32 registered: a permanent NOMINAL FX shock used to
+	// leave this relative price permanently moved (+5.5403 pp terminal; now 0.0000, half-life 29q->7q).
 	[blockname='',name='p_M_ne_star_level']
 	p_M_ne_star_level = pQ_level_nm + (1 - beta0_pm) * (pcm_aud_level - pQ_level_nm_cyc);   // = beta0_pm*pQ_level_nm + (1-beta0_pm)*pcm_aud (trends pi_ss_au so the EC gap is stationary)
 
@@ -5262,7 +5282,7 @@ shocks;
     var eps_fw;         stderr 0.020;     // financial-wealth gap innovation (fraction class; placeholder)
     var eps_dy_bar;     stderr 0.0005;    // trend-GDP-growth gap (fraction-consistent small)
     var eps_pcm_f;      stderr 1.0;       // foreign commodity PRICE level innovation (percent; inert)
-    var eps_e_perm;     stderr 1.0;       // permanent nominal FX level innovation. UNITS FIX (2026-07-03): e_level is PERCENT class (all consumers percent) -> std 1.0 = the 1% intended by the old "0.01 fraction" label
+    var eps_e_lvl;      stderr 1.0;       // nominal FX LEVEL innovation (renamed from eps_e_lvl 2026-08-11: it is no longer permanent -- PPPANCHOR unwinds it, half-life 9.4q). UNITS FIX (2026-07-03): e_level is PERCENT class (all consumers percent) -> std 1.0 = the 1% intended by the old "0.01 fraction" label
     var eps_pfuel;      stderr 11.4180;   // S3: IDIOSYNCRATIC fuel-import price shock (percent; 6457 MPI SITC-3 residual std vs beta_fp*pcom -- refinery margins/composition). Reaches ONLY the energy-import deflator chain (w_m_e=0.05).
     var eps_tot_perm;   stderr 0.05;   // PERMANENT commodity-price TREND innovation (drives pcom_bar)
 end;
@@ -5306,7 +5326,7 @@ end;
 shock_groups(name=ops);
     'Monetary'         = eps_i, eps_ibar;
     'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm, eps_pfuel;
-    'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_perm;
+    'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_lvl;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT, eps_stamp, eps_tau_prop;
 @#if BEVERIDGE >= 1
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr, eps_v;

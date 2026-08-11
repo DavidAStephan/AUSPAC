@@ -26,7 +26,7 @@ cells = { 'BOTH LIVE (as committed)      ', p0(ix_gx), p0(ix_gm)
           'IMPORT leg only (gamma_x = 0) ', 0,         p0(ix_gm)
           'NEITHER (both zero)           ', 0,         0 };
 
-shocks = {'eps_pcom','eps_e_perm','eps_q_us','eps_tot_perm'};
+shocks = {'eps_pcom','eps_e_lvl','eps_q_us','eps_tot_perm'};
 H = 800;
 
 for c = 1:size(cells,1)

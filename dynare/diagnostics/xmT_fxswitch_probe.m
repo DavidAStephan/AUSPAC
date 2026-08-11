@@ -13,7 +13,7 @@
 % under a permanent NOMINAL FX shock. The relative trade prices DO move, and stay moved for as
 % long as domestic prices lag (theta_rer = 0.0067 => half-life ~103q).
 %
-% If the hypothesis holds we should see, under eps_e_perm (permanent 10% depreciation):
+% If the hypothesis holds we should see, under eps_e_lvl (permanent 10% depreciation):
 %   s_gap, s_bar          ~ 0 at every horizon
 %   p_M_ne - pQ_nm        persistently elevated (decades)
 %   p_M_ne - p_M_ne_star  back to ~0 within a few quarters   <-- the only price the target reads
@@ -38,7 +38,7 @@ pr = @(varargin) fprintf(fid, varargin{:});
 
 qs = [1 2 4 8 12 20 40 80 200 400 1000 2000];
 
-for shk = {'eps_e_perm','eps_pcm_f','eps_tot_perm','eps_pcom','eps_i'}
+for shk = {'eps_e_lvl','eps_pcm_f','eps_tot_perm','eps_pcom','eps_i'}
   jk = find(strcmp(M_.exo_names,shk{1}),1);
   Y  = zeros(n,H); Y(:,1) = R(:,jk)*10.0; for t=2:H, Y(:,t) = T*Y(:,t-1); end
   g  = @(v) gvraw(Y,v);
