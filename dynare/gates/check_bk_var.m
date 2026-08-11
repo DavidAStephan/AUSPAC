@@ -158,6 +158,26 @@ if NONMON
     NM_SGAP_END_PIN     = 0.0868;   % pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
                                     % re-pin deliberately, same procedure as NM_END_PIN.
+    % ⚠ PROVENANCE OF 0.0868 -- WRONG HORIZON, INSIDE TOLERANCE (measured 2026-08-11, 1.-35 attribution).
+    % 0.0868 is the Q200 value. THIS GATE reads s(end) with Hn = 400, where the path has drifted to
+    % 0.0854. The pin was taken from diagnostics/m7_feer_ecform.m, which runs H = 200 -- and which also
+    % builds its transition from oo_.dr.ghx rather than this gate's T = -(J0\Jm1). |0.0854-0.0868| =
+    % 0.0014 vs tol 0.010, so the leg PASSES and nothing is broken; recorded so the next re-pin uses
+    % the gate's own object at the gate's own horizon. diagnostics/m7_rlong_trace.m reproduces both
+    % numbers side by side. research/sgap_wedge_2026-08-11/FINDINGS.md 2.1.
+    %
+    % ⚠⚠ AND THE ATTRIBUTION NOTE ABOVE IS NOW SUPERSEDED BY MEASUREMENT. "The wedge belongs to
+    % alpha_s_pi / alpha_s_rlong / alpha_s_uip, each of which still carries the branch's 4.44x" is
+    % WRONG on two counts. (i) alpha_s_pi and alpha_s_uip contribute EXACTLY ZERO at the terminal
+    % (pv_i_uip and all 16 belief states terminate at 0 -- the companion is insulated and stationary,
+    % so it cannot hold a permanent component); the wedge is alpha_s_rlong (+0.1117%, 131%) net of the
+    % FEER leg (-0.0263%). (ii) the 4.44x AMPLIFIES but does not CAUSE: both FORWARD regimes, whose
+    % branch carries no rho_s term at all, leave a wedge of the same order and the OPPOSITE sign
+    % (HYBRID -0.0925%, full-MCE -0.0462%). Traced: the alpha_s_rlong composite terminal IS i_10y_eh,
+    % and i_10y_eh = pv_i(0) + tp(0) + cp_gap(-0.012568) -- i.e. the SOVEREIGN PREMIUM, which a
+    % permanent ToT boom compresses by 5.0bp annualised via the fiscal stocks. See FINDINGS.md 4 for
+    % why that reaches s_gap with the wrong sign, and 5 for the expectations-hypothesis failure that
+    % explains the cross-regime sign flip.
     %   0.1761 -- 2026-08-11, BOP-1 ADOPTED (chi_nfa_i net-interest leg in inc_out_gap).
     %             THE METRIC FIRED FROM ITS NUMERATOR THIS TIME, AND ONLY JUST: end -0.0286% ->
     %             -0.0290% (+1.4%), peak -0.1648% -> -0.1647% (flat). The 2026-08-09 lesson above
