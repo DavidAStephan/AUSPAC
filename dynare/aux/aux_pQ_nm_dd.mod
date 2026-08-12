@@ -57,12 +57,6 @@ beta_pac        =  0.98;         // PAC discount
 // unit-root structure); g_pq only scales the reported GN*g_pq host constant.
 g_pq            =  0.625;
 
-// -----------------------------------------------------------------------
-// trend_component_model: targets = the I(1) trend(s); the remaining eqtag(s)
-// are the diff()-form error-correction (cointegrating) equations. The PAC HOST
-// (eq_piQ_pac) is NOT in eqtags (pilot gotcha #2). eqtag ORDER is load-bearing
-// (companion-matrix row/col ordering).
-// -----------------------------------------------------------------------
 trend_component_model(model_name = esat_pQ,
     eqtags  = [ 'eq_piQbel', 'eq_pqstar' ],
     targets = [ 'eq_pqstar' ]);
@@ -75,11 +69,6 @@ model;
     [name = 'eq_pqstar']
     pq_star = pq_star(-1) + eps_pqstar;
 
-    // VA-price belief error-correction (cointegrates with pq_star). Separate
-    // additive lagged levels (pilot gotcha #4: NOT factored a_bel*(star-bel)).
-    // EC speed a_bel = (1-rho_pQ_aux); the live a_pQ_w wage loading is carried as
-    // the belief's own forcing (here folded into the EC so the companion is the
-    // cointegrated {piQ_bel, pq_star} pair).
     [name = 'eq_piQbel']
     diff(piQ_bel) = -(1-rho_pQ_aux)*piQ_bel(-1) + (1-rho_pQ_aux)*pq_star(-1) + eps_var_pQ;
 

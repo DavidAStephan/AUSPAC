@@ -45,12 +45,7 @@ parameters
 
 lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
-                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
 alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
-// Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
-// state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
-// (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
-// NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
 a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.90;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
@@ -68,13 +63,6 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
-// dl MIGRATION (Phase 4, 2026-06-06): STRUCTURAL housing target (D1 template / FR-BDF flexible
-// accelerator wp1044 Eq 67): ih_hat = rho*ih_hat(-1) + (1-rho)*(1.0*income - sigma_h*real-user-cost),
-// sigma_h=0.26 (the AU-identified user-cost/income elasticity ratio, results_housing_investment_
-// structural.txt). Encoded via the existing slots: a_ih_y=(1-rho)*1.0 (UNIT income elasticity, theory),
-// a_ih_i=-(1-rho)*sigma_h and a_ih_pi=+(1-rho)*sigma_h (so a_ih_i=-a_ih_pi => real rate i_gap-pi_au_gap),
-// a_ih_u=0 (drop the reduced-form unemployment loading). Tobin-Q stays in the host (b_ph_ih). h_pac_ih
-// regenerated from this companion (the proven D1 pipeline).
 rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.003132;   % T2.7: effective = display -0.3132/100 (a_c_i convention; was -0.0783 raw = x25 seam)
 a_ih_pi         = 0.003132;     a_ih_u          = 0.0;   % a_ih_pi: T2.7 pair (effective; display +0.3132)
 
@@ -116,12 +104,6 @@ pac_model(auxiliary_model_name = esat_housing_inv, discount = beta_pac, model_na
 
 model;
 
-    // P3.1 (overlap demote/alias): the belief-VAR state is yhat_b (a clean AR
-    // following yhat_au's law); the structural aggregate yhat_au is DEMOTED to a
-    // non-var_model variable (identity below) so it can appear contemporaneously
-    // in the PAC host without being a var_model self-reference. Bit-identical now;
-    // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
-    // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
     [name = 'var_yhat_nm']
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
 
@@ -137,10 +119,6 @@ model;
     [name = 'var_q_m_gap']
     q_m_gap = rho_qm*q_m_gap(-1) + psi_qm*dln_pcom(-1) + psi_qm_wd*yhat_us(-1) + eps_q_m;   // T2.2: world-demand leg (synced)
 
-    // P4.2 (belief flip): the two new gaps now carry their REAL estimated AR(1)
-    // laws (were P4.1 4-state-COLLAPSED clones of yhat_nm's law). ph_gap &
-    // G-routing are realized-side free drivers, NOT in the belief, so the belief
-    // laws are pure AR(1): rho_nmk=0.2134 (near-acyclical, beta_nmk=0), rho_dw=0.945.
     [name = 'var_yhat_nmk_gap']
     yhat_nmk_gap = rho_nmk*yhat_nmk_gap(-1) + beta_nmk_xed*yhat_us(-1) + beta_nmk_c*yhat_nm(-1) + eps_q_nmk;   // DEMAND-DRIVEN belief (2026-06-24 Q4): companion synced to the realized demand-determined non-market (intl-edu yhat_us + market-demand yhat_nm). Was acyclical rho_nmk*lag.
 

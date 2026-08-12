@@ -48,10 +48,6 @@ ip2 = find(strcmp(M_.param_names,'theta_dem_nmk'),1);
 assert(~isempty(ip1) && ~isempty(ip2), 'theta_dem / theta_dem_nmk not found in M_.param_names');
 old1 = M_.params(ip1); old2 = M_.params(ip2);
 
-% Restore discipline: M_ is a script-workspace variable under -batch, not a true MATLAB
-% global, so an onCleanup handle capturing a nested function that reads `global M_` would
-% not see this workspace's M_. Use try/catch around every override-dependent step instead:
-% the guarantee (restore before exit, on ANY path) is the requirement, the mechanism is not.
 try
     M_.params(ip1) = 0; M_.params(ip2) = 0;
     [T1,R1] = buildTR(M_, ys, n, ne);

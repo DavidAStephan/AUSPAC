@@ -38,20 +38,11 @@ i_ss=gp('i_ss'); pi_ss_au=gp('pi_ss_au'); tp_ss=gp('tp_ss');
 w_COE=gp('w_COE'); w_LB=gp('w_LB_firms'); w_BBB=gp('w_BBB');
 s_COE=gp('s_COE_ss'); s_LB=gp('s_LB_firms_ss'); s_BBB=gp('s_BBB_ss');
 omega_coe=gp('omega_coe'); omega_lb=gp('omega_lb'); omega_bbb=gp('omega_bbb');
-                         % PART-C fix (2026-07-25): the compiled SS (au_pac.mod L3640) loads the term
-                         % premium at (1-omega_x) per leg, not tp_ss flat -- this script's wacc formula
-                         % was missing that factor (pre-existing, surfaced by re-running the diagnostic).
 share_n_nm=gp('share_n_nm'); share_n_m=gp('share_n_m'); share_n_nmk=gp('share_n_nmk');
 
 TOL = 1e-9;
 warns = {};
 
-% (a) expenditure great ratios -- HARD assert the national-accounts identity ------------------
-% NB (audit H2 2026-06-10): the LIVE yhat_dom routes only the market-input slice of G
-% ((1-w_nm_g)*w_g) into the demand GAP; the own-production slice (w_nm_g*w_g) enters GDP via
-% non-market POTENTIAL (dln_y_star_nmk, theta_g_nmk). The full-weight identity asserted here
-% remains the correct NATIONAL-ACCOUNTS identity — the live model now carries all of it again
-% (market gap + non-market level), so this assert and the model agree about G/Y.
 na_resid = w_c + w_ib + w_ih + w_g + w_x - w_m - 1;
 assert(abs(na_resid) < TOL, 'levels_ss: NA identity C+IB+IH+G+X-M != 1 (resid %.3e)', na_resid);
 

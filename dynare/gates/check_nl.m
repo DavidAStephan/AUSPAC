@@ -40,6 +40,7 @@
 %
 % Run:  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_nl"
 % PASS = "check_nl GATE PASSED." exit 0.
+% Rationale, pin history and superseded notes for this script: research/AU_PAC_MODEL_RATIONALE.md
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 
@@ -86,12 +87,6 @@ wts  = struct('qn_nm',params(pidx('w_qn_nm')), 'qn_ag',params(pidx('w_qn_ag')), 
               'pq_nm',params(pidx('w_pq_nm')), 'pq_m',params(pidx('w_pq_m')), 'pi_ss',params(pidx('pi_ss_au')));
 i_cyc = vidx('pQ_level_nm_cyc'); i_nmlvl = vidx('pQ_level_nm');   % M8 unit-root drift pair
 
-% ============================================================================================
-% W1.M3 -- probe replacement. The OLD scoped pn/pd probe needed ASYMMETRIC ln_K_nm/ln_N_eff
-% deltas because the CES depends on the DIFFERENCE K-N; a uniform delta left the CES row
-% undetected. The random full-vector probe below moves K-N generically -- do not replace it
-% with a hand-picked list again.
-% ============================================================================================
 
 % ---- P1 (full-vector, the real audit): 2 independent draws x 2 scales, finiteness-guarded ----
 rng(20260803);
@@ -141,10 +136,6 @@ else
     P2_ok = lead_ok2 && isequal(sort(names_p2), sort(NLSET));   % no endo x exo products exist -> new rows => FAIL
 end
 
-% ---- P3 (scoped nominal-block probe): +0.5 all three blocks on the 8 nominal-block vars ----
-% A uniform 3-block perturbation zeroes every Delta-p~ AT the perturbed point, so the piQ row
-% moves via the PRICE columns (d piQ / d p_i(t) = share(-1)/100), not the share columns -- a
-% future "improvement" that perturbs a single block changes what is being tested; don't (closure 1.4).
 p3_names_list = {'share_Qm_nom','share_Qnm_nom','share_Qnmk_nom','share_Qdw_nom','pQ_level_nm', ...
                   'p_Qm_level','p_Qg_level','p_Qdw_level'};
 yp3 = ys;
@@ -172,10 +163,6 @@ end
 
 census_ok = ok && P1_ok && P2_ok && P3_ok && P4_ok;
 
-% ============================================================================================
-% W1.M11/M6: representative shock subset (headline set + eps_wdr per the closure-stress
-% session's kappa_xq flag) at H=200 (unit-root-safe pin-convention horizon), sigma-framed.
-% ============================================================================================
 SUB = {'eps_i','eps_q_us','eps_pcom','eps_pQ_nm','eps_g','eps_tp','eps_cn','eps_tot_perm','eps_wdr'};
 H = 200; NOISE = 1e-8;
 stdv = sqrt(diag(M_.Sigma_e));
@@ -242,11 +229,6 @@ for s = 1:numel(SUB)
     if strcmp(SUB{s}, 'eps_pcom'), Ynl1_pcom = Ynl1; Ylin1_pcom = Ylin1; imp_pcom = imp; j_pcom = j; end
 end
 
-% ============================================================================================
-% W1.M6 -- floor measurement (measured, not assumed): unit roots integrate Newton error without
-% decay, so the negligibility threshold NOISE must be validated against a measured floor.
-% eps_pcom is the largest measured payload (established prior runs) -- re-run it at tol=1e-14.
-% ============================================================================================
 fl = NaN; floor_ok = false;
 if ~isempty(Ynl1_pcom)
     [Ynl1_pcom_fine_raw, mr_fine] = backsolve(n,ne,ys,params,rv,cv,cp,j_pcom,imp_pcom,H,T,R,1e-14);
@@ -259,10 +241,6 @@ if ~isempty(Ynl1_pcom)
     end
 end
 
-% ============================================================================================
-% W1.M9 -- linear-arm-vs-production cross-check: ties the gate's bespoke backward decision rule
-% (T,R) to Dynare's own stoch_simul(order=1, irf=200) IRFs for eps_i.
-% ============================================================================================
 linirf_ok = false; linirf_max = NaN;
 if ~isempty(Ylin1_epsi) && isfield(oo_,'irfs')
     linirf_max = 0; nfound = 0;
@@ -278,10 +256,6 @@ if ~isempty(Ylin1_epsi) && isfield(oo_,'irfs')
     linirf_ok = (nfound == 3) && (linirf_max < 1e-9);   % ALL THREE must be present (spec M9): a missing field is a silent weakening, not a pass
 end
 
-% ============================================================================================
-% W1.M12 -- permanent-ToT SCENARIO (band-exempt, dual percent/sigma labelled). NOT an IRF; NOT
-% comparable to CURRENT_IRF_PINS.
-% ============================================================================================
 scen_lines = {};
 j_tot = sidx('eps_tot_perm');
 if ~isempty(j_tot) && stdv(j_tot) > 0
@@ -379,11 +353,6 @@ fprintf('check_nl GATE PASSED.\n');
 
 % ===================== local functions =====================
 function [Y, maxres] = backsolve(n,ne,ys,params,rv,cv,cp,j,imp,H,T,R,tol)
-% W1.M4: tol is now a required argument (callers pass 1e-12; the M6 floor measurement passes
-% 1e-14); maxit raised 12->25; the reported residual is the POST-update value at the accepted
-% yt (numerics-N3 off-by-one fix -- the old code reported the PRE-update residual whenever
-% maxit was exhausted); non-finite Newton iterates abort the shock immediately with
-% maxres=Inf (caller/M5 turns this into an evidence-preserving per-shock FAIL, never error()).
     maxit = 25;
     Y = repmat(ys,1,H); maxres = 0;
     for t=1:H

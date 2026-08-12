@@ -106,6 +106,7 @@
 %
 % Written: 2026-07-23 for C18-irf-uncertainty-bands.
 % REPAIRED: 2026-07-23 (adversarial review MUST-FIX: kappa_w x100 bridge restored).
+% Rationale, pin history and superseded notes for this script: research/AU_PAC_MODEL_RATIONALE.md
 
 rng(20260723);   % reproducible draws
 
@@ -153,53 +154,7 @@ ugap_base = Y0(row_ugap, :) * 100;
 [~, ytrough_q] = min(yhat_base);
 fprintf('Baseline: yhat_au trough %.4f%% @Q%d (pin read live from CURRENT_IRF_PINS.txt below)\n', yhat_base(ytrough_q), ytrough_q);
 
-%% --- Step 3: parameter inventory + SE table ---------------------------------
-% Transmission-relevant estimated parameters (C18 spec):
-%
-% b0_c   : ECM speed consumption.  SE = 0.0686 (classical OLS; results_hac_tstats.txt)
-%           Note: bootstrap block SE = 0.0138 is likely understated (chi-clamp); classical used.
-% b0_ih  : ECM speed housing inv.  SE = 0.0767 (classical; results_hac_tstats.txt)
-%           kappa_pac_ih reminted analytically per draw.
-% b0_n   : ECM speed employment.   SE = 0.0365 (classical; results_hac_tstats.txt)
-% b0_pQ  : ECM speed VA price.     SE = 0.0566 (classical; results_hac_tstats.txt)
-% alpha_i: Taylor inflation coeff. SE = 0.10   (calibration uncertainty; sub-Taylor finding)
-% omega_lh: REMOVED from the draw list 2026-08-10 (XM-F). It was drawn as an ESTIMATE with
-%           SE 0.072 (a delta-method shortcut off results_mortgage_anchor.txt). Two things
-%           changed: (a) that estimate is retired -- it came from the posted-Standard rate
-%           vintage on which NEITHER anchor leg was identified, so the 0.8829 it centred on
-%           was a ratio of two insignificant coefficients; (b) omega_lh is now IMPOSED at 1,
-%           the boundary of its own support, so there is no estimation uncertainty to
-%           propagate. Leaving it in would have been worse than cosmetic: the baseline is
-%           read LIVE from M_.params but the cap column is a literal 0.99, so every draw
-%           would have been clamped BELOW the production value and the fan would no longer
-%           be centred on the production IRF -- the exact defect the 2026-07-25 live-baseline
-%           fix was introduced to remove. DISCLOSED CONSEQUENCE: the C18 fan no longer spans
-%           uncertainty about the mortgage-anchor composition. It is a calibration now, and
-%           the honest place for that uncertainty is a sensitivity run, not this fan.
-% rho_lh : mortgage smoothing.     SE = 0.0690 (0.7917/11.48, Newey-West, discounted vintage;
-%           results_financial_block_xm.txt S2b). Was 0.0387 off the retired vintage's
-%           classical t=20.65 -- the HAC SE on the corrected series is ~1.8x wider, so the
-%           fan's mortgage leg widens rather than narrows despite one parameter leaving.
-%
-% kappa_w: UNITS FIX (see header). Production kappa_w = 351.7.
-%   Relative SE = SE_raw/coef_raw = 0.2003/0.1793 = 1.117 (OLS results_hac_tstats.txt).
-%   Perturbation: MULTIPLICATIVE around 351.7:  351.7 * max(0, 1 + 1.117*randn()).
-%   SD = 1.117*351.7 = 393. Draws: max(0, Normal(351.7, 393^2)). Right-skewed (mean~450,
-%   median~484 in MATLAB rng(20260723)), ~15-18% truncated to 0 at the zero floor.
-%   Range is [0, ~1200]; NOT [150,560] (that claim was arithmetically incorrect).
-%   Secondary note: OLS raw slope (0.1793) differs from the production slope (0.3432) --
-%   different LHS/regressand vintage, see the provenance correction at the top of this file;
-%   the relative SE is the best-available uncertainty measure for the rescaled parameter.
-%
-% sigma_nm: CES sub. elasticity.   SE = 0.12 (Bayesian posterior SD; ces_2026_calibration_nm.mat)
-%           -> cascades to gamma_ulc_nm, gamma_uck_nm (alpha_nm = 0.35 fixed)
 
-% 2026-07-25 (NEXT_STEPS 1.3): baselines are now read LIVE from M_.params instead of
-% being hardcoded. The hardcoded column had gone stale at the 2026-07-24 fix-fleet
-% promotion (b0_ih 0.2974 -> 0.5397), so every draw was centred on a parameter vector the
-% production model no longer used and the fan was not centred on the production IRF. The
-% SE / floor / cap columns are estimation-side and are unaffected by promotions, so they
-% stay as literals with the provenance documented above.
 params_list = {
 %   name       baseline   SE      floor   cap     (baseline overwritten from M_.params below)
     'b0_c',    NaN,      0.0686,  0.01,  0.99;
@@ -219,43 +174,16 @@ for k = 1:size(params_list,1)
     params_list{k,2} = M_.params(j);
 end
 
-% kappa_w: MULTIPLICATIVE perturbation around production value (READ from M_.params, not
-% hardcoded -- CLAUDE.md no-hardcoded-pins rule; corrected 2026-07-26). An assert below
-% checks it is still the expected 351.7 (if a future promotion moves kappa_w, this file
-% must fail loudly, not silently perturb around a stale literal).
-% rel_se = SE_raw/coef_raw = 0.2003/0.1793 ~ 1.117
 idx_kw = find(strcmp(M_.param_names, 'kappa_w'), 1);
 assert(~isempty(idx_kw), 'kappa_w not found in M_.param_names');
 kappa_w_prod   = M_.params(idx_kw);      % production value, read live (au_pac.mod:1171 currently 351.7)
-% kappa_w RELATIVE SE -- RE-SOURCED 2026-07-28 to the current vintage. The old literal was
-% 0.2003/0.1793 = 1.1171 from the 03-Jul-2026 results_hac_tstats.txt, which predated the
-% dln_prod fix (4caf8da). The same block re-run post-fix (N=126, k=3, NW lags 4) gives
-% coef 0.1472, se(cl) 0.2363. Classical SEs are used here (not NW 0.2714) to stay consistent
-% with the other eight parameters in this fan, which all draw on classical SEs.
 kappa_w_rel_se = 0.2363 / 0.1472;  % = 1.6053 (was 1.1171, stale pre-dln_prod-fix)
 
-% DRAW SCHEME -- 'lognormal' (default, 2026-07-28) or 'truncnormal' (the superseded scheme).
-%   The old scheme was kappa_w_prod * max(0, 1 + rel_se*randn()). With rel_se > 1 that truncates
-%   a large share of draws to EXACTLY ZERO -- the wage channel switched fully off -- so the
-%   "band" was a mixture of a spike at zero and a right-skewed lobe, not a credible interval:
-%       rel_se 1.1171 -> 18.5% of draws at zero      rel_se 1.6053 -> 26.7%
-%   Re-sourcing rel_se made that WORSE, which is why the constant could not simply be swapped.
-%   The lognormal is positive by construction, so no draw switches the channel off, and it is
-%   MEDIAN-CENTRED on the deployed calibration (mu = log(kappa_w_prod)) with coefficient of
-%   variation equal to rel_se: sigma = sqrt(log(1 + rel_se^2)). The fan is then symmetric in
-%   log space around the value the model actually uses, which is the natural statement for a
-%   strictly positive slope.
-%   Set AUSPAC_C18_KWSCHEME=truncnormal to reproduce the superseded band.
 kw_scheme = getenv('AUSPAC_C18_KWSCHEME');
 if isempty(kw_scheme), kw_scheme = 'lognormal'; end
 kw_ln_sigma = sqrt(log(1 + kappa_w_rel_se^2));   % lognormal log-scale sd matching CV = rel_se
 fprintf('[C18] kappa_w scheme=%s  rel_se=%.4f  ln_sigma=%.4f\n', ...
         kw_scheme, kappa_w_rel_se, kw_ln_sigma);
-% The two-step derivation: 0.3432 * 100 / 0.0976 = 351.7
-%   0.3432: CALIBRATED-DISCLOSED contemporaneous slope (%/q per pp u_gap; TRUE provenance
-%           constrained OLS 3829d8b 2026-05-30, NOT the ESAT-BVAR -- see file header)
-%   *100:   fraction->percent bridge (u_gap is fraction class)
-%   /0.0976: lambda_pv PV normalization (companion-simulated pv_u_gap scale)
 
 sigma_nm_base    = 0.5366;
 sigma_nm_se      = 0.1200;  % Bayesian posterior SD (ces_2026_calibration_nm.mat)
@@ -292,9 +220,6 @@ fprintf('Param indices: b0_c=%d b0_ih=%d b0_n=%d b0_pQ=%d alpha_i=%d rho_lh=%d k
 fprintf('kappa_w multiplicative perturbation: baseline=%.1f, rel_se=%.4f, SD=%.0f (draws RIGHT-SKEWED: max(0,N(%.0f,%.0f^2)), mean~450, median~484 (MATLAB rng))\n', ...
     kappa_w_prod, kappa_w_rel_se, kappa_w_prod*kappa_w_rel_se, kappa_w_prod, kappa_w_prod*kappa_w_rel_se);
 
-%% --- Step 5: Monte Carlo draws ----------------------------------------------
-% Draw count: default raised 50 -> 200 (NEXT_STEPS 1.3, 2026-07-25) so the fan is
-% publication-grade for RDP Sec 11.2. Override with AUSPAC_C18_N for a quick probe.
 N = str2double(getenv('AUSPAC_C18_N'));
 if isnan(N) || N < 1, N = 200; end
 irf_yhat = NaN(N, H);
@@ -316,12 +241,11 @@ for d = 1:N
         p(pidx(k)) = max(lo, min(hi, drawn));
     end
 
-    % kappa_w: strictly positive draw around the production value (see the scheme note above).
+    % kappa_w: strictly positive draw around the production value (see the rationale .md).
     if strcmp(kw_scheme, 'lognormal')
         % median-centred on kappa_w_prod, CV = kappa_w_rel_se; no draw can reach 0.
         kw_draw = kappa_w_prod * exp(kw_ln_sigma * randn());
     else
-        % SUPERSEDED truncated-normal scheme, retained only for reproducing the old band.
         kw_draw = kappa_w_prod * max(0, 1 + kappa_w_rel_se * randn());
     end
     p(idx_kw) = kw_draw;
@@ -430,10 +354,6 @@ for h = 1:H
         band_ugap(1,h), band_ugap(2,h), band_ugap(3,h));
 end
 
-% PIN CHECK -- read the pin LIVE from CURRENT_IRF_PINS.txt (2026-07-25, NEXT_STEPS 1.3).
-% The old hardcoded (-0.339 @Q7) predated two promotion cycles, so the check was comparing
-% the fan against a pin the model had already superseded. Falls back to the computed
-% baseline trough if the pin file cannot be parsed, and says so in the report.
 pin_q = NaN; pin_val = NaN; pin_src = 'model baseline (pin file unreadable)';
 try
     pt = fileread(fullfile(fileparts(mfilename('fullpath')), 'CURRENT_IRF_PINS.txt'));

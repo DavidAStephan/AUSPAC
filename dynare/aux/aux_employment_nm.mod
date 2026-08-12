@@ -48,12 +48,7 @@ parameters
 
 lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
-                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
 alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
-// Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
-// state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
-// (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
-// NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
 a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.90;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
@@ -71,17 +66,6 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
-// Aux regression coefficients (Phase W posteriors)
-// dl MIGRATION (Phase 4 §2.4, 2026-06-06): STRUCTURAL trend-labour-FOC target (FR-BDF DE_OLNN).
-// Desired employment tracks output + the demographic trend only (the MPL=w/p relation is double-pinned
-// via the wage Phillips, so the real-wage term lives there, not here). The level labour-FOC does NOT
-// cointegrate on AU data (DW=0.32) so the elasticity is IMPOSED, not estimated:
-//   a_n_y = (1-rho_n_aux)*1.0 = 0.257  -> UNIT long-run output elasticity (theory; was 0.094 reduced-form).
-// Labour hoarding (sub-unit short-run response) is carried by the slow EC speed b0_n and the short-run
-// b5_n*yhat term, NOT by the target elasticity. The three reduced-form cyclical proxies are dropped from
-// the target (they are not structural labour-FOC drivers): a_n_i=a_n_pi=a_n_u=0. a_n_pop=1.0 kept (unit
-// demographic). h_pac_n_nm regenerated from this file (proven D1/housing offline pipeline). Strong speed
-// b0_n=0.4798 (t=12.8) kept — do NOT write back a slow LR speed (the export-block lesson).
 rho_n_aux       = 0.743;        a_n_y           = 0.257;        a_n_i           = 0.0;
 a_n_pi          = 0.0;          a_n_u           = 0.0;
 
@@ -128,12 +112,6 @@ pac_model(auxiliary_model_name = esat_employment, discount = beta_pac, model_nam
 
 model;
 
-    // P3.1 (overlap demote/alias): the belief-VAR state is yhat_b (a clean AR
-    // following yhat_au's law); the structural aggregate yhat_au is DEMOTED to a
-    // non-var_model variable (identity below) so it can appear contemporaneously
-    // in the PAC host without being a var_model self-reference. Bit-identical now;
-    // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
-    // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
     [name = 'var_yhat_nm']
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
 

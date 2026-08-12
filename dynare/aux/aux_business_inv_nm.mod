@@ -54,12 +54,7 @@ parameters
 // E-SAT structural (unchanged)
 lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
-                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
 alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
-// Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
-// state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
-// (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
-// NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
 a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.90;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
@@ -124,12 +119,6 @@ pac_model(auxiliary_model_name = esat_business_inv, discount = beta_pac, model_n
 
 model;
 
-    // P3.1 (overlap demote/alias): the belief-VAR state is yhat_b (a clean AR
-    // following yhat_au's law); the structural aggregate yhat_au is DEMOTED to a
-    // non-var_model variable (identity below) so it can appear contemporaneously
-    // in the PAC host without being a var_model self-reference. Bit-identical now;
-    // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
-    // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
     [name = 'var_yhat_nm']
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
 
@@ -200,10 +189,6 @@ model;
     tau_CIT_gap = rho_tau_CIT*tau_CIT_gap(-1) + eps_tau_CIT;
 
     [name = 'var_ib']
-    // ECB-MC D1 (2026-06-05): structural CES user-cost INVESTMENT TARGET (replaces the reduced-form
-    // AR-on-gaps). Long-run attractor = the FR-BDF capital FOC desired-investment level yhat_nm -
-    // sigma_nm*rKB_hat (output minus sigma times the user cost of capital); rKB_hat carries the
-    // policy-rate channel (a_rKB_i*i_gap) + CIT, so the belief now forecasts the user-cost transmission.
     ib_hat = rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1)) + eps_var_ib;
 
     [name = 'var_rKB']

@@ -44,14 +44,6 @@ g1ss = full(au_pac.dynamic_g1([ys;ys;ys], zeros(1,ne), params, ys, rv,cv,cp));
 A = sparse(g1ss(:,1:n)); B = sparse(g1ss(:,n+1:2*n)); C = sparse(g1ss(:,2*n+1:3*n));
 forward_ok = ok && (max(abs(g1ss(:,2*n+1:3*n)),[],'all') > 1e-10);
 
-% ---- W1.M14: P1 full-vector random census probe (same mechanism as check_nl.m; scope here is
-% census + PF correctness only -- no P2/P3/P4, no payload/scenario). NOTE: the N5 lead-check
-% used in check_nl.m does not apply here -- this gate's model IS forward (forward_ok above
-% requires a large lead Jacobian by construction), so a near-zero-lead assertion would be a
-% category error, not a nonlinearity check. The OLD scoped pn/pd probe needed ASYMMETRIC
-% ln_K_nm/ln_N_eff deltas because the CES depends on the DIFFERENCE K-N; a uniform delta left
-% the CES row undetected. The random full-vector probe moves K-N generically -- do not replace
-% it with a hand-picked list again. ----
 rng(20260803);
 scales0 = [0.1, 0.01];
 P1_results = {}; P1_ok = true;

@@ -172,10 +172,6 @@ model;
     pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1);
 
     [name = 'var_ib_m']
-    // MINING-investment belief target: AR(1) error-correcting to the commodity quasi-rent cash flow
-    // theta_ibm_cf*(1-s_rent_m)*pcom_gap/100. The persistent ln_Leff_cyc anchor (supply trend) is handled by the
-    // structural target's EC in au_pac.mod; the belief forecasts the cyclical commodity component (the realized-vs-
-    // belief seam, cf var_ib in the nm aux).
     ib_m_hat = rho_ibm_aux*ib_m_hat(-1) + (1-rho_ibm_aux)*(theta_ibm_cf*(1-s_rent_m)/100)*pcom_gap(-1) + eps_var_ibm;
 
     [name = 'eq_dln_ib_m_pac']

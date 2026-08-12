@@ -49,12 +49,7 @@ parameters
 // E-SAT structural (unchanged)
 lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;          // BELIEF vintage = lambda_i_belief in au_pac.mod (FULL P0 tamed rate belief; LIVE rule 0.9576).
-                                // The frozen h_pac vectors are generated UNDER THIS VALUE (verified 2026-06-10: 0.9576 does NOT reproduce them).
 alpha_i         = 0.0441;       beta_i          = 0.0837;   // alpha_i = the belief-row inflation leg (ESAT-BVAR 2026-07-03; aux-local, mirrors alpha_i_belief)
-// Fix-C (2026-06-23) GE/peer-persistence belief rate: MONOTONE AR(1) at rho=0.85 (a1_i; a2_i=0, the i_gap_lag
-// state is retained but INERT -- kept for optional future AR(2)/cyclical re-activation). PEER-CONSISTENT
-// (MARTIN 0.7 / FR-BDF 0.93 range), RETIRING the lambda_i=0.1 detune. The rate-PV is bounded by the (1-beta_uip)
-// NORMALIZED pv_i_uip weight (build_pv_var), not by detuning. pv_i 0.003->0.136 -> term structure RESPONDS.
 a1_i            = 0.85;          a2_i            = 0.0;        beta_i_belief   = 0.10;        beta_u_belief   = 9.90;   // B1 full-swap: impact-matched Okun-equiv (0.10/|okun_coeff|0.13). u_gap response replaces output aggregate.
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
@@ -73,21 +68,6 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
-// Aux regression coefficients (L2 / Phase B posterior — already in production)
-// dl MIGRATION (Phase 4 §2.3, 2026-06-06): ECB-BASE structural consumption target (ECB-MC DE_HH_OCOR /
-// Ando-Modigliani PIH): desired consumption tracks PERMANENT INCOME (the human-resources analogue,
-// yh_ratio_hat) minus the REAL user cost (i_gap-pi_au_gap), keeping the tax/transfer disposable-income
-// channel (a_c_PAYG, the DE_HH_DIRT analogue), and dropping the reduced-form current-income/unemployment
-// proxies. Encoded via the existing slots:
-//   a_c_i = -0.043, a_c_pi = +0.043 (a_c_i=-a_c_pi => real rate; rate sensitivity = identified -0.043 kept).
-//   a_c_y = 0 (drop current income; PIH tracks permanent — HtM current-income is in the host b_HtM).
-//   a_c_u = 0 (drop reduced-form unemployment). Strong speed b0_c=0.2307 kept. h_pac_c regenerated here.
-//   a_c_yh = 0.419 (D2, 2026-06-23): ECB-Base/FR-BDF UNIT perm-income elasticity (1-rho)*1.0, IMPOSED as the
-//   theory target. HISTORY: was 0.10, calibrated down because the unit "BROKE Blanchard-Kahn (edim 5->7)"
-//   on an OLD model vintage (yh_ratio_hat output gain ~1.71 -> feared explosive consumption-output multiplier).
-//   Re-tested 2026-06-23: that constraint NO LONGER BINDS (VAR max|eig|=1.000, all 3 regimes PASS nom_ok=1).
-//   The feared amplifier is TAME (+10% on the monetary output IRF, -0.35->-0.39; prices unchanged: flat AU
-//   price-Phillips) because yh_ratio_hat is the income/output RATIO gap = WEAKLY cyclical (a_yh_y=0.12).
 rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
 rho_c_aux       =  0.0;         a_c_y           = 0.0;          a_c_i           = -0.011455847255369929;     % A2 STAGE 2 2026-08-01: mirrors live effective loading a_c_i/100 = -1.1456/100 (rho_c_aux->0, LR content preserved; was -0.0048 at rho=0.581)
 a_c_pi          =  0.011455847255369929;     % A2 STAGE 2: pair of a_c_i
@@ -100,10 +80,6 @@ rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        
 rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.23866348448687355;   % A2 STAGE 2: -0.10 x 2.3866 (mirrors live)
 rho_wtH         = 0.50;         alpha_wtH_y     = 0.50;
 alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;
-// b_HtM DECLARATION REMOVED 2026-08-11. It was declared here at 0.32 and referenced by NOTHING in
-// this file -- the aux PAC host has no b_HtM leg -- so it never entered Phi and its removal changes
-// no h-vector. It was also stale: live b_HtM was RETIRED to 0 on 2026-08-09 (au_pac.mod, commit
-// 04886fea). Resolves the wt_H_real_gap OPEN verdict in dynare/aux/zero_loaded_verdicts.txt.
 
 // Consumption PAC short-run (L2 OLS — au_pac.mod lines 1890-1893)
 b0_c            =  0.2006;   // re-transcribed 2026-07-03 (current data chain, deep-review C2);      // DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (t=2.56), per ABS-for-AU-data sourcing policy (was 0.2307 off the FRED proxy NAEXKP02; c_star re-anchored to the ABS trend). h_pac_c regenerated from this.
@@ -140,12 +116,6 @@ pac_model(auxiliary_model_name = esat_consumption, discount = beta_pac, model_na
 
 model;
 
-    // P3.1 (overlap demote/alias): the belief-VAR state is yhat_b (a clean AR
-    // following yhat_au's law); the structural aggregate yhat_au is DEMOTED to a
-    // non-var_model variable (identity below) so it can appear contemporaneously
-    // in the PAC host without being a var_model self-reference. Bit-identical now;
-    // in P3.6 only yhat_b's law is rewritten (to carry yhat_nm + q_m_gap beliefs).
-    // P3.6: belief carries yhat_nm (non-mining gap) + q_m_gap (mining gap, real AR); yhat_au = combination alias.
     [name = 'var_yhat_nm']
     yhat_nm = lambda_q*yhat_nm(-1) - sigma_q*(i_gap(-1) - pi_au_gap(-1)) + delta*yhat_us(-1) + phi_g_belief*g_gap(-1) + eps_q;
 
@@ -221,7 +191,6 @@ model;
     yh_ratio_hat = rho_yh_aux*yh_ratio_hat(-1) + a_yh_y*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_yh_u*u_gap(-1) + eps_var_yh;
 
     [name = 'var_c']
-    // F9 2026-07-04: mining income leg nets the foreign-owned share (1-phi_fo) -- mirrors live c_hat capacity netting
     c_hat = rho_c_aux*c_hat(-1) + a_c_y*((1-phi_fo)*w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1) + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1)) + a_c_i*i_gap(-1) + a_c_pi*pi_au_gap(-1) + a_c_u*u_gap(-1) + a_c_yh*yh_ratio_hat(-1) + a_c_PAYG*tau_PAYG_gap(-1) + eps_var_c;
 
     [name = 'eq_dln_c_pac']

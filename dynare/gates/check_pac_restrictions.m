@@ -15,15 +15,8 @@
 %   /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_pac_restrictions"
 % Writes dynare/check_pac_restrictions_report.txt. FAIL exits nonzero.
 % =========================================================================
+% Rationale, pin history and superseded notes for this script: research/AU_PAC_MODEL_RATIONALE.md
 here = fileparts(mfilename('fullpath'));
-% 2026-07-27 restructure defect, found 2026-08-01: this read fullfile(here,'au_pac.mod'),
-% which after the move resolved to dynare/gates/au_pac.mod -- a file that does not exist --
-% so the gate threw on its first line of real work and has not run since. The committed
-% report was frozen at its last pre-restructure run and printed b0_ih=0.2974 against a live
-% 0.5397. Same class as run_ops_layer.m (register §1.-0.6 item 1); a sweep of every
-% self-locating script under dynare/ found these two and no others, which closes that
-% section's open "other scripts may carry the same defect" worry.
-% au_pac.mod is the PARENT of this folder; self-locating (not bare) so it survives a move.
 mod  = fileread(fullfile(here,'..','au_pac.mod'));
 fail = {}; ok = {};
 num = @(pat) local_num(mod, pat);
@@ -101,11 +94,6 @@ for i = 1:size(leaves,1)
     end
 end
 
-% ---------- 6. b0 in (0,1) for every PAC-block error-correction speed (C5, 2026-07-11) ----------
-% AUDIT_FINDINGS.md Finding 5 / item iii: a mechanical sanity floor -- a mis-transcribed re-pin
-% (sign flip, decimal-point slip, or an accidental >1 speed) is a determinacy/plausibility bug the
-% cointegration-restriction checks above cannot see (they check RATIOS between two params, not the
-% params' own ranges). Covers all 6 PAC-block EC speeds (5 headline + the thin mining leg).
 b0_blocks = { 'b0_c', 'consumption'; 'b0_ih', 'household investment'; 'b0_n', 'employment (non-mining)'; ...
               'b0_pQ', 'VA price (non-mining)'; 'b0_ib', 'business investment (non-mining)'; 'b0_ibm', 'business investment (mining)' };
 for i = 1:size(b0_blocks,1)
@@ -121,25 +109,7 @@ for i = 1:size(b0_blocks,1)
     end
 end
 
-% ---------- 7. kappa_c_gn mint freshness vs current b0_c pin (C5, 2026-07-11) ----------
-% AUDIT_FINDINGS.md Finding 5 / item iii ("b0+SigmaAR+omega+GN=1 ... any diff is a live bug found
-% cheaply"). kappa_pac_ib/kappa_pac_ih are LIVE Dynare parameter expressions (recomputed every
-% build from b0_ib/b0_ih + the aux persistences -- see the kappa_pac_ib/kappa_pac_ih lines below
-% this block in au_pac.mod) and so cannot drift; nothing to check there. kappa_c_gn is different:
-% it is a hand-pasted LITERAL minted once (2026-06-20) from a `pac.print` run of the OFFLINE
-% aux_consumption_dd.mod, and does NOT auto-update when b0_c is re-pinned. This check compares the
-% live au_pac.mod literal against a CACHED regen (dynare/aux/kappa_c_gn_regen.txt, produced by
-% dynare/aux/regen_kappa_c_gn.m -- a full Dynare compile, so it is NOT re-run here to keep this
-% script's "no Dynare run, ~instant" design). If the cache is missing this WARNS (does not FAIL)
-% and tells you how to generate it, mirroring patch_hpac.m's "missing .inc -- run regen_hpac.m
-% first" convention.
 kappa_line = num('^\s*kappa_c_gn\s*=\s*([-\d.eE]+)\s*;');
-% SECOND instance of the 2026-07-27 restructure defect (found 2026-08-01 when the fix above
-% let this file run again): this resolved to dynare/gates/aux/, so the leg SKIPPED silently
-% and the guard reported 16/17 instead of 17/17. That is the leg that exists BECAUSE
-% kappa_c_gn once sat 18.3% stale for three weeks -- it had been inert for five days.
-% Exposure was bounded: .githooks/pre-commit Checks B and C cover the same desync on the
-% correct path, so nothing could actually have been committed stale.
 cache_path = fullfile(here, '..', 'aux', 'kappa_c_gn_regen.txt');
 if isempty(kappa_line)
     fail{end+1} = 'PARSE FAIL: kappa_c_gn';

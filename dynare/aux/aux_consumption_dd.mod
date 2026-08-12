@@ -38,9 +38,6 @@ parameters
 rho_c_aux       =  0.0;          // A2 STAGE 2 2026-08-01: c_hat aux persistence -> belief-EC speed a_bel = (1-rho_c_aux) = 1.0
                                   // (was 0.581; production c_hat became a pure cointegrating combination — see au_pac.mod A2 note)
 b0_c            =  0.2006;       // re-synced 2026-07-11 (C5 verification-chain audit) to au_pac.mod's CURRENT
-                                  // b0_c pin (re-transcribed 2026-07-03, deep-review C2, ABS 5206 HH FCE A2304081W;
-                                  // this file had been left at the pre-2026-07-03 value 0.2307 -- exactly the
-                                  // drift AUDIT_FINDINGS.md Finding 5 flagged). See kappa_c_gn regen note below.
 b1_c            =  0.0100;       // LIVE host AR(1) lag (au_pac.mod)
 beta_pac        =  0.98;         // PAC discount
 
@@ -49,11 +46,6 @@ beta_pac        =  0.98;         // PAC discount
 // g_c only scales the reported GN*g_c host constant.
 g_c             =  0.75;         // g_y BGP (au_pac.mod)
 
-// -----------------------------------------------------------------------
-// trend_component_model: targets = the I(1) trend; the other eqtag is the diff()-
-// form belief error-correction (cointegrating) equation. The PAC HOST (eq_dln_c_pac)
-// is NOT in eqtags. eqtag ORDER is load-bearing (companion-matrix row/col ordering).
-// -----------------------------------------------------------------------
 trend_component_model(model_name = esat_c,
     eqtags  = [ 'eq_cbel', 'eq_cstar' ],
     targets = [ 'eq_cstar' ]);

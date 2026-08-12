@@ -43,16 +43,10 @@
 %   (pi_*, piQ, i_10y, u_meas_rep) are printed as-is.
 %   REGIME=0 is exact from the backward state-space (T,R); HYBRID/MCE use stoch_simul
 %   oo_.irfs (proper forward solution).
+% Rationale, pin history and superseded notes for this script: research/AU_PAC_MODEL_RATIONALE.md
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 cd('/Users/davidstephan/Documents/AUSPAC/dynare');
 
-% VINTAGE stamps the pin file's own date. It used to DEFAULT to the literal '2026-07-25', which
-% made a plain `repin_irf` run silently REGRESS the header of a newer file: the 2026-08-04 Tier-1a
-% re-pin only carried the right date because that session happened to export AUSPAC_PIN_VINTAGE,
-% and the next plain run stamped 2026-07-25 over freshly-computed 2026-08-04 numbers. A vintage
-% label that can disagree with the run that produced it is exactly the staleness hazard CLAUDE.md
-% names as this project's dominant failure mode, so the default is now the RUN date. The env
-% override is retained for deliberate back-dating (e.g. reproducing an old vintage).
 VINTAGE = getenv('AUSPAC_PIN_VINTAGE');
 if isempty(VINTAGE), VINTAGE = datestr(now,'yyyy-mm-dd'); end   %#ok<TNOW1,DATST>
 
@@ -96,11 +90,6 @@ pp('100bp eps_i: i_10y peak %+.3f @Q%d ; i_10y @Q15 %+.3f ; @Q40 %+.3f', i10p, i
 if ~isempty(row('d2y_gap')), d=path('d2y_gap','eps_i',ti); [dp,dq]=pk(d); pp('100bp eps_i: d2y_gap peak %+.3f%% @Q%d', 100*dp, dq); end
 sgm = 100*path('s_gap','eps_i',ti);
 [sv,sq]=pk(path('s_gap','eps_i',ti)); pp('100bp eps_i: s_gap peak %+.3f%% @Q%d   [%s]', 100*sv, sq, sgn_guard_mon(sgm));
-% TWO-PHASE REPORT (2026-08-11). The monetary s_gap response is two-phase in EVERY regime -- an
-% appreciation trough then a depreciation hump -- so a single "peak" line reports WHICH PHASE IS
-% BIGGER, not the sign of the response. That ambiguity is exactly what let a wrong-signed
-% production pin (+0.745%% @Q20) ship for several re-pin cycles. Both phases and their ratio are
-% now published; the ratio is the quantity check_bk_var.m/check_bk.m ratchet as fx_phase_ok.
 pp('100bp eps_i: s_gap TWO-PHASE: appreciation %+.3f%% @Q%d ; depreciation %+.3f%% @Q%d ; ratio %.4f', ...
    min(sgm), find(sgm==min(sgm),1), max(sgm), find(sgm==max(sgm),1), max(max(sgm),0)/max(abs(min(sgm)),eps));
 
@@ -126,17 +115,9 @@ pp('10%% eps_pcom: yhat_au peak %+.3f%% @Q%d ; EARLY dip %+.3f%% @Q%d', 100*ycpk
 for v={'prop_H_real_gap','ph_gap','wealth_gap','s_gap','dln_ib'}   % fraction-class: x100 -> %
     if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f%% @Q%d', v{1}, 100*vv, vq); end
 end
-% pi_au is PERCENT-class (%/quarter) -- shock-scale only, NO x100 (two-class units doctrine;
-% the pre-2026-07-12 pin printed +11.163% here, a x100 display bug -- true value ~+0.112 %/q).
 for v={'pi_au','piQ'}
     if ~isempty(row(v{1})), [vv,vq]=pk(path(v{1},'eps_pcom',tc)); pp('10%% eps_pcom: %-16s peak %+.3f %%/q @Q%d', v{1}, vv, vq); end
 end
-% -- commodity->FX IMPACT profile + sign guard (M6, 2026-07-26) --
-% Peaks alone do NOT pin this channel: M6 was a WRONG-SIGN impact response in the forward regimes
-% that self-corrected by Q3, while the Q13 peak stayed positive and unremarkable. A peak-only pin
-% misses that entirely, which is half of why M6 survived ~7 weeks (the other half was that this
-% file emitted no eps_pcom lines for REGIME=1/2 at all -- now fixed in the forward-regime loop).
-% So pin the early quarters explicitly and guard the sign.
 sg0=100*path('s_gap','eps_pcom',tc);
 pp('10%% eps_pcom: s_gap Q1 %+.4f pp ; Q2 %+.4f pp ; Q4 %+.4f pp', sg0(1), sg0(2), sg0(4));
 pp('10%% eps_pcom: s_gap IMPACT elasticity %+.6f pp/pp  (s_gap<0 = appreciation)   [%s]', sg0(1)/tc, sgn_guard(sg0(1)));
@@ -147,9 +128,6 @@ tf=0.01;
 [fsv,fsq]=pk(path('s_gap','eps_q_us',tf)); pp('1pp eps_q_us: s_gap peak %+.3f%% @Q%d', 100*fsv, fsq);
 pic=path('pi_au','eps_q_us',tf); [picv,picq]=pk(pic); pp('1pp eps_q_us: pi_au peak %+.4f %%/q @Q%d', picv, picq);
 
-% ---- remaining conditional shocks (NEXT_STEPS 1.2: were cited from "paper section 17") ----
-% scalings per the CONVENTIONS block at the head of this file: target size in native shock units.
-% (Previously cited extract_irf_numbers.m, removed in the 2026-07-27 cleanup.)
 pp('\n== REGIME=0 other conditional shocks ==   [%s vintage; supersedes the paper-section-17 cites]', VINTAGE);
 frac={'yhat_au','ln_Q','s_gap','dln_ib','dln_c','dln_x','dln_m','ln_N'};   % x100
 pcte={'pi_au','pi_c','piQ','i_10y','i_au'};                                % as-is
@@ -227,11 +205,6 @@ for reg=[2 1]
     lqv=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
     [lqm,lqi]=min(lqv); [yhm,yhi]=min(yh);
     trough.yhat(reg+1)=100*yhm; trough.lnQ(reg+1)=100*lqm;
-    % nm{reg+1}: index 2 = REGIME=1, index 3 = REGIME=2. The pre-2026-07-12 cell had the two
-    % labels SWAPPED (HYBRID numbers printed under the full-MCE header and vice versa) -- caught
-    % by cross-checking against the eigenvalue-signed check_bk_report_regime{1,2}.txt (n_exp=11
-    % is unambiguously full-MCE). True ordering: HYBRID deeper/slower than full-MCE -- the
-    % forward-looking real side sees through the temporary shock, matching FR-BDF wp736 Fig 6.2.2.
     nm={'','full-MCE (REGIME=1)','HYBRID (REGIME=2)'};
     pp('\n== %s monetary ==', nm{reg+1});
     pp('100bp eps_i: ln_Q deep trough %+.4f%% @Q%d ; yhat_au trough %+.4f%% @Q%d', 100*lqm,lqi, 100*yhm,yhi);
@@ -249,12 +222,6 @@ for reg=[2 1]
         pp('100bp eps_i: s_gap TWO-PHASE: appreciation %+.3f%% @Q%d ; depreciation %+.3f%% @Q%d ; ratio %.4f', ...
            min(sgr), find(sgr==min(sgr),1), max(sgr), find(sgr==max(sgr),1), max(max(sgr),0)/max(abs(min(sgr)),eps));
     end
-    % -- 10%% commodity eps_pcom, forward regimes (M6 pin-coverage gap closed 2026-07-26) --
-    % Before this, repin_irf emitted eps_pcom lines for REGIME=0 ONLY, so the commodity->FX
-    % response of the two regimes designated for IRF/scenario work was entirely unpinned. That
-    % is the root cause of M6 (no beta_s_tot term in the PVMODE_iuip==1 s_gap branch => the AUD
-    % DEPRECIATED on a commodity boom for two quarters) surviving undetected. Pin the impact
-    % quarters and guard the sign, for the reason given in the REGIME=0 block above.
     if isfield(oo_.irfs,'s_gap_eps_pcom')
         sc=10.0/sig_e(M_,'eps_pcom');
         sgc=100*sc*oo_.irfs.s_gap_eps_pcom(:); [~,sgcq]=max(abs(sgc));
@@ -277,16 +244,6 @@ end
 pp('\n== regime ordering (%s vintage) ==', VINTAGE);
 pp('yhat_au troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.yhat(1), trough.yhat(2), trough.yhat(3));
 pp('ln_Q  troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.lnQ(1), trough.lnQ(2), trough.lnQ(3));
-% XM-F 2026-08-10: this guard had been firing UNCONDITIONALLY and was therefore dead. It
-% tested VAR-shallowest < MCE < HYBRID, an ordering the model has not had since the
-% 2026-08-08 theta-zero closure made MCE the SHALLOWEST regime (register §11.1, ratified
-% with a tested mechanism: chi_i10y_pv prices the expected gap path, which is model-
-% consistent at MCE and belief-literal at R0/R2). The banner is present in the committed
-% 2026-08-09 pin file, so at least two promotion cycles read "ORDERING CHANGED" and moved
-% on -- exactly the superseded-tool-that-still-runs hazard. Restated against what §11.1
-% actually ruled: MCE is shallowest; VAR and HYBRID rank below it and may swap (they did,
-% between the 2026-08-08 and 2026-08-09 vintages, without a ruling). The guard now asserts
-% the RULED part and reports the unruled part instead of collapsing both into one alarm.
 [~, shallowest] = max(trough.yhat);          % least negative = shallowest
 regnames = {'VAR','MCE','HYBRID'};
 if shallowest == 2
@@ -303,26 +260,6 @@ end
 fclose(fid);
 fprintf('\nwrote CURRENT_IRF_PINS.txt\n');
 
-% ---- helpers (M6 pin-coverage additions, 2026-07-26) ----
-% Sign guard on the commodity->FX impact response. This is a PIN-FILE-VISIBLE assertion, not a
-% hard error: repin_irf is the single source for the pin file and must always produce a complete
-% file, so a wrong sign is reported loudly in-band rather than aborting the run. Same philosophy
-% as the derive_*_pins self-asserts, one level softer because those verify arithmetic against an
-% existing artefact whereas this one characterises the model.
-% SIGN CONVENTION -- read this before editing the test, it is counter-intuitive and I got it wrong
-% once: s_gap UP = DEPRECIATION (au_pac.mod:1436 "model sign s up=DEPRECIATION"), and the
-% commodity term enters s_gap with a MINUS precisely because "AUD appreciates with world commodity
-% prices" (au_pac.mod:1404). So a commodity boom must drive s_gap NEGATIVE, and the correct
-% impact elasticity is NEGATIVE in every regime. The committed REGIME=0 peak of -4.211% and
-% beta_s_tot's own ratified sweep target (~-5%) are both negative for the same reason.
-% NB the M6 deliverables quote these elasticities with the sign flipped (appreciation-positive),
-% so M6's "+0.0188" and this file's "-0.018837" are the SAME response, not a discrepancy.
-% MONETARY sign guard (2026-08-11). Owed since the VAR-expectations re-read (register 1.-33 §9):
-% the pin file carried a [SIGN OK] assertion for the COMMODITY shock and NONE for the monetary
-% one, "which is exactly why this survived" -- a 100bp tightening DEPRECIATING the AUD sat in the
-% published pin file across several re-pin cycles. Unlike the commodity guard this one cannot test
-% impact (the backward regime has no jump: REGIME=0 s_gap starts at +0.004%% and the appreciation
-% builds to Q7), so it tests the TRANSMISSION HORIZON, matching fx_ok in check_bk_var.m/check_bk.m.
 function t = sgn_guard_mon(sg)
     w = sg(1:min(12,numel(sg)));
     if min(w) < 0 && mean(w) < 0
