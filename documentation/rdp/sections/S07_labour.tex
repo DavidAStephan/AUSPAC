@@ -15,10 +15,7 @@ A hybrid New Keynesian wage Phillips curve, estimated on the AENA average-earnin
 measure, translates that unemployment gap into nominal wage growth. These three pieces
 are tied together by a labour-accounting identity: the unemployment gap is the negative of
 cyclical employment, so the same object that drives wages and the Taylor rule is the
-cyclical residual of the supply block. The section closes with a Beveridge
-vacancy-buffer layer that provides a convex unemployment floor and absorbs unmet labour
-demand into vacancies rather than negative unemployment rates, while remaining
-bit-identical to the rest of the model at its default settings.
+cyclical residual of the supply block.
 
 \subsection{Effective Labour Supply and Trend Employment}
 \label{sec:labour_supply}
@@ -511,180 +508,6 @@ over history. The trend-inflation anchor and the productivity passthrough togeth
 account for the largest share of the level; the PV slack term provides cyclical variation,
 with the wage-norm error-correction acting as a slow-moving restoring force.
 
-\subsection{The Beveridge Vacancy Buffer-Stock Layer}
-\label{sec:beveridge}
-
-The linear unemployment identity \eqref{eq:u_gap_identity} has a structural blind spot:
-it treats employment as instantly meeting labour demand, so it has no notion of unmet
-labour demand and nothing prevents the measured unemployment rate from falling through
-zero in a strong boom. AU-PAC closes this with a gated vacancy and Beveridge
-buffer-stock block, ported from PEER-A's buffer-stock labour market
-\citep{cusbert2018martin}. The block is compiled behind a preprocessor switch
-\texttt{BEVERIDGE} with two variants. Variant 1 is a Diamond--Mortensen--Pissarides
-search-and-matching layer with free-floating vacancies. Variant 2 is the PEER-A
-buffer-stock layer and is the default production setting; we document variant 2 here.
-
-\paragraph{Design property.}
-The block's central design property is that it is \emph{recursive} at its two activation
-knobs' defaults ($\kappa_{\theta} = b_{fill,n} = 0$): none of its objects feed back into
-the core, and the model is bit-identical to the pre-block AU-PAC in every regime. This
-is verified directly: the three Blanchard--Kahn gates all pass with the block compiled
-in, the 100\,bp monetary IRF is unchanged, and the estimation vintage reproduces exactly.
-The block therefore adds only diagnostic vacancy, tightness, and convex unemployment
-objects until a knob is deliberately activated.
-
-\paragraph{Variables.}
-
-\begin{tabular}{lll}
-\toprule
-Notation & Description & Units \\
-\midrule
-$v^{gap}$              & Vacancy-rate gap                          & fraction \\
-$vstar^{gap}$          & Equilibrium vacancy gap (NAIRU-driven)    & fraction \\
-$\theta^{gap}$         & Labour-market tightness gap $= v^{gap} - \hat{u}^{bev}$ & fraction \\
-$f^{gap}$, $q^{gap}$   & Job-finding and vacancy-filling rate gaps & fraction \\
-$\hat{u}^{bev}$        & Log-unemployment-count gap                & fraction \\
-$u^{bev}_{meas}$       & Convex measured unemployment level        & per cent \\
-\bottomrule
-\end{tabular}
-
-\paragraph{Target.}
-The block's long-run object is the equilibrium vacancy rate. Its gap moves down the
-Beveridge curve with the NAIRU: a higher structural unemployment rate is a slacker
-matching environment with fewer equilibrium vacancies,
-
-\begin{equation}
-vstar^{gap}_{t} = -b_{ev,slope}\,u^{\star,gap}_{t}.
-\label{eq:vstar}
-\end{equation}
-
-Cyclical (non-NAIRU) shocks leave $u^{\star,gap} = 0$ and hence $vstar^{gap} = 0$.
-Around that equilibrium, actual vacancies represent unmet labour demand --- the shortfall
-of filled employment $\ln n^{level}$ below the notional demand $\hat{n}$ (the employment
-ECM target of Section~\ref{sec:employment}), scaled by a buffer coefficient:
-
-\begin{equation}
-v^{gap}_{t} = vstar^{gap}_{t}
-  + \kappa_{buf}\!\left(\hat{n}_{t} - \ln n^{level}_{t}\right)
-  + \varepsilon^{v}_{t}.
-\label{eq:vgap}
-\end{equation}
-
-This is PEER-A's labour demand equals employment plus net vacancies accounting, in gap
-form: a contraction pulls desired employment $\hat{n}$ below actual, so $v^{gap}$ falls,
-reproducing the correct pro-cyclical vacancy sign structurally rather than through a free
-vacancy AR.
-
-Tightness is the log vacancy-to-unemployment ratio, with the log-unemployment count scaled
-off the rate gap,
-
-\begin{equation}
-\theta^{gap}_{t} = v^{gap}_{t} - \hat{u}^{bev}_{t},
-  \qquad \hat{u}^{bev}_{t} = \frac{\tilde{u}_{t}}{u^{\star}_{ss}/100}.
-\label{eq:tightness}
-\end{equation}
-
-A Cobb--Douglas matching function $m U^{\xi} V^{1-\xi}$ then splits tightness into the
-two matching-rate gaps,
-
-\begin{equation}
-f^{gap}_{t} = (1 - \xi_{match})\,\theta^{gap}_{t},
-  \qquad q^{gap}_{t} = -\xi_{match}\,\theta^{gap}_{t},
-\label{eq:matching}
-\end{equation}
-
-where a tighter market raises the job-finding rate and lowers the vacancy-filling rate.
-Finally, the report-only measured unemployment level is the convex, floored-at-zero
-transform of the gap around the reported NAIRU level,
-
-\begin{equation}
-u^{bev}_{meas,t} = nairu^{rep}_{t}\,
-  \exp\!\left(\frac{100\,\tilde{u}_{t}}{nairu^{rep}_{t}}\right),
-  \qquad nairu^{rep}_{t} = u^{\star}_{ss} + u^{\star,gap}_{t}.
-\label{eq:u_convex}
-\end{equation}
-
-Near the steady state $u^{bev}_{meas} \approx nairu^{rep} + \text{gap}$, recovering the
-linear approximation; convexity and the zero floor bind only away from steady state and
-at solution order two or higher. At the first-order solve used for the IRFs the block
-linearises, which is another reason the reported dynamics are unchanged.
-
-\paragraph{Estimation.}
-The block is estimated on ABS Job Vacancies (Cat.\ 6354.0;
-\citealt{abs2024vacancies}) matched to ABS 6202 unemployment and employment,
-HP(1600)-detrended over 1993:Q1--2023:Q4, with the 2008:Q3--2009:Q3 survey-suspension
-window dropped and COVID quarters dummied.
-
-\begin{table}[t]
-\caption{Beveridge vacancy block --- buffer-stock variant
-  (estimates from \texttt{results\_beveridge.txt}).}
-\label{tab:beveridge}
-\small
-\sisetup{table-format=1.4,table-space-text-post={***}}
-\begin{tabular}{l L{4.5cm} S[table-format=2.4] S[table-format=1.3] L{3.5cm}}
-\toprule
-Parameter & Description & {Value} & {s.e.} & Status \\
-\midrule
-$b_{ev,slope}$ & Beveridge slope ($vstar^{gap}$ vs $u^{\star,gap}$) & 0.1881 & 0.009 & Estimated ($R^{2}_{trend} = 0.79$) \\
-$\kappa_{buf}$ & Buffer scale (unmet labour demand)                   & 4.1336 &       & Estimated ($t = 3.3$; ex-COVID 6.444) \\
-$\rho_{v}$     & Vacancy-gap AR(1) (variant 1 reference)              & 0.6745 &       & Estimated \\
-$\sigma(\varepsilon^{v})$ & Vacancy innovation std                     & 0.0892 &       & Estimated \\
-$\xi_{match}$  & Matching elasticity on $U$                           & 0.5000 &       & Calibrated (Petrongolo--Pissarides) \\
-$b_{fill,n}$   & Filling-friction knob (employment ECM)               & 0.0000 &       & Calibrated (activation knob, off) \\
-$\kappa_{\theta}$ & Tightness$\to$wage knob                           & 0.0000 &       & Calibrated (activation knob, off) \\
-\bottomrule
-\end{tabular}
-\medskip\par
-\noindent\textit{Note:} Estimated on ABS 6354 Job Vacancies (FRED mirror \texttt{LMJVTTUVAUQ647S})
-and ABS 6202, HP(1600)-detrended, 1993:Q1--2023:Q4.
-Survey suspension 2008:Q3--2009:Q3 dropped. The natural regression of employment
-growth on the lagged filling gap returns a large reduced-form coefficient
-($-1.51$, $t = -3.3$) that conflates the structural friction with cyclical
-pro-cyclicality; it is not the structural object and is not used (see text).
-$\xi_{match} = 0.50$ is the \citet{petrongolo2001matching} calibration of the
-\citet{pissarides2000equilibrium} matching framework, not an AU
-estimate, because gross-hires flow data are unavailable.
-\end{table}
-
-\paragraph{The filling-friction identification caveat.}
-The natural regression --- quarterly employment growth on the lagged filling gap
-$q^{gap}_{t-1}$ --- returns a large negative coefficient ($-1.51$, $\mathrm{se} = 0.45$,
-$t = -3.3$, \texttt{results\_beveridge.txt}). It is tempting to use this directly, but it
-is the wrong object. Vacancy-filling is hard precisely when the market is tight, which
-coincides with strong hiring and employment growth, so the reduced-form covariance
-conflates the structural friction with the cycle. Cleanly identifying the structural
-coefficient requires matching-flow (gross-hires) data that Australia does not publish;
-accordingly $b_{fill,n} = 0$, holding the block recursive, and any positive value is
-treated as a scenario knob rather than an estimate. The value $-1.51$ is not to be used.
-Likewise $\xi_{match} = 0.50$ is the standard \citet{petrongolo2001matching} calibration
-rather than an AU estimate, for the same reason.
-
-\paragraph{Activation knobs and PEER-A placement.}
-The block touches the core only through two channels, both off by default. The first adds
-labour-market tightness to the wage curve, $+\kappa_{\theta}\,\theta^{gap}_{t}$ in
-equation~\eqref{eq:pi_w}: a tight market raises wages beyond the pure
-unemployment-gap slack. The second adds the vacancy-filling gap to the employment ECM,
-$+b_{fill,n}\,q^{gap}_{t-1}$: when filling is hard a tight market slows hiring and excess
-demand is held as vacancies, buffering unemployment volatility. At $\kappa_{\theta}
-= b_{fill,n} = 0$ there is no loop and no IRF change; a small positive $b_{fill,n}$
-activates the buffer smoothly (for example, $b_{fill,n} = 0.10$ roughly halves the
-$+100$\,bp monetary unemployment response at order one).
-
-PEER-A carries an equilibrium vacancy rate and defines labour demand as employment plus
-net vacancies, but has no explicit matching function. AU-PAC ports the buffer-stock
-structure faithfully through equations~\eqref{eq:vstar}--\eqref{eq:vgap} and adds the
-Cobb--Douglas matching layer in equation~\eqref{eq:matching} that PEER-A leaves implicit.
-The block introduces the variables $v^{gap}$, $\theta^{gap}$, $f^{gap}$, $q^{gap}$,
-$\hat{u}^{bev}$, $u^{bev}_{meas}$, and $vstar^{gap}$, plus the shock $\varepsilon^{v}$
-and the parameters in Table~\ref{tab:beveridge}.  Because \texttt{BEVERIDGE=2} is the shipped
-default, these objects are \emph{inside} the published 438/93/738 dimensions: they supply 7 of
-the 386 declared endogenous variables, 1 of the 93 shocks ($\varepsilon^{v}$), and 5 of the 735
-parameters ($\xi_{match}$, $\kappa_{buf}$, $b_{ev,slope}$, $\kappa_{\theta}$, $b_{fill,n}$;
-$\rho_{v}$ in Table~\ref{tab:beveridge} is the variant-1 reference and is not declared at
-\texttt{BEVERIDGE=2}).  Compiling with \texttt{-DBEVERIDGE=0} excises them.  What the block leaves undisturbed is the \emph{dynamics}: it is recursive at the
-shipped knob values ($\kappa_{\theta} = b_{fill,n} = 0$), so every impulse response reported in
-this paper is bit-identical to the pre-block model.
-
 \subsection{Reference-Model Placement and Limitations}
 \label{sec:labour_limits}
 
@@ -713,35 +536,25 @@ $\rho_{pop} = 0.5579$ is now data-backed (fix-fleet B10); for NAIRU, participati
 hours, AR estimation on the HP-filtered trend is near-tautological (AR on HP output
 mechanically returns $\rho\approx1$), so the calibrated values remain in force. The cyclical participation feedback ($\phi_{lfp} = 0.50$,
 $\alpha_{lfp,u} = -0.15$) is calibrated small because the Australian participation cycle
-is weak and COVID-dominated in sample. The Beveridge block's two activation knobs are
-held at zero by default and its reduced-form filling coefficient is not the structural
-friction.
+is weak and COVID-dominated in sample.
 
-On that last point the evidence is now definitive rather than provisional. The filling
-coefficient $b_{fill,n}$ is \emph{not identified} on available Australian quarterly data,
-for three separable reasons. First, OLS returns the wrong sign in every specification
-($b_{fill,n} = -1.47$, $t = -3.1$ naive; $-2.03$, $t = -4.7$ ex-COVID), which reflects
-pro-cyclical labour demand dominating the filling-friction mechanism rather than the
-mechanism itself. Second, the obvious remedy fails: purging the business cycle with an
-HP-filtered GDP control moves the coefficient by less than one per cent, because the
-control is collinear with the vacancy gap ($\mathrm{corr} = -0.49$). Third, and decisively,
-the ABS Labour Account (cat.\ 6150.0.55.003) publishes \emph{stocks only} --- filled jobs,
-vacancies, and total jobs, 1994:Q4--2026:Q1 --- and no gross hires, separations, accessions,
-or cessations in any of its twenty-two tables. Without a gross-flow series there is no
-instrument correlated with matching efficiency but orthogonal to the cycle: ABS Job Mobility
-is annual, the vacancy stock is already the regressor, and job-advertisement counts are
-themselves pro-cyclical. Identification therefore requires a JOLTS-equivalent quarterly
-flow series (plausibly constructible from Single Touch Payroll administrative records, but
-not published as of this writing) together with a shock to matching efficiency independent
-of the cycle. Until then $b_{fill,n} = 0$ is a data verdict, not a modelling preference.
-The activation consequences are on record: in the sensitivity grid, $b_{fill,n} = 0.05$
-cuts the unemployment response to a 100~basis-point tightening by 36~per~cent and
-$b_{fill,n} = 0.10$ cuts it by 57~per~cent, with the output response essentially unchanged
-in both cases.
+A gated vacancy and matching layer --- a Beveridge curve with an PEER-A buffer-stock
+vacancy rule --- was built for this model and subsequently withdrawn. It never became a
+live channel: both of its activation knobs shipped at zero, so it ran recursively and
+every impulse response was bit-identical with and without it. The binding obstacle was
+identification. The ABS Labour Account (cat.\ 6150.0.55.003) publishes \emph{stocks only}
+--- filled jobs, vacancies and total jobs --- and no gross hires, separations or
+cessations in any of its twenty-two tables, so there is no gross-flow series with which to
+instrument matching efficiency orthogonally to the cycle, and the filling coefficient
+returns the wrong sign in every specification. Identification would require a
+JOLTS-equivalent quarterly flow series, which Australia does not publish. The block was
+removed from \texttt{au\_pac.mod} on 13 August 2026; its source and the full
+identification evidence are retained in
+\texttt{research/beveridge\_removal\_2026-08-13/}.
 
 None of this undermines the block's core contribution --- a coherent four-margin
-supply side with 1:1 long-run coherence properties, an accounting-consistent
-unemployment gap, and a convex unemployment floor --- but the trend variances should be
-read as architecture placeholders rather than estimates.
+supply side with 1:1 long-run coherence properties and an accounting-consistent
+unemployment gap --- but the trend variances should be read as architecture
+placeholders rather than estimates.
 
 \FloatBarrier

@@ -125,7 +125,6 @@ b_HtM	Consumption PAC		Rule-of-thumb (hand-to-mouth) share of consumption	Cal		s
 b_HtM_pr	Consumption PAC		Property-income MPC (small; direct channel weak)	Cal		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 b_HtM_tr	Miscellaneous and I-O		extra MPC on the transfer-income gap (transfers higher MPC than the average)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 b_cn_pcom	FX and commodity		China IP loading on commodity price	Est		seeded from parameters_db.md [FX AND COMMODITY PARAMETERS]
-b_fill_n	Miscellaneous and I-O		ACTIVATION KNOB (v2): vacancy-filling friction q\_gap -> employment-ECM speed. 0 => ECM bit-identical.			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 b_ig	Fiscal		Automatic stabiliser loading (ib)	Est		seeded from parameters_db.md [FISCAL PARAMETERS]
 b_ph_ih	Miscellaneous and I-O		Tobin-Q (price-to-cost) elasticity of housing investment			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 b_sr_pm	Trade and external		SR FX loading on import prices	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
@@ -164,7 +163,6 @@ beta_u	Monetary and financial		Taylor rule unemployment coefficient (model units
 beta_u_belief	Miscellaneous and I-O		NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them.			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_uip	Miscellaneous and I-O		commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up =			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 beta_x	Trade and external		Export demand elasticity wrt world demand	Est		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
-bev_slope	Miscellaneous and I-O		Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend)	Est		seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 c_eg	Miscellaneous and I-O		adaptive expected-capital-gains loading on dln\_ph(-1)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 c_eg_h	Housing market		Capital-gains effect on housing user-cost (expected appreciation)	Cal		seeded from parameters_db.md [HOUSING MARKET PARAMETERS]
 c_share_sav	Wealth and income		Consumption share of GDI (SA re-pin 2026-07-10: estimate\_sfc\_saving\_lite repaired)	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
@@ -212,7 +210,6 @@ i_H_prem	Monetary and financial		Household premium over 10Y (\%/quarter)	Cal		se
 i_N_prem	Monetary and financial		Non-financial sector premium over 10Y (\%/quarter)	Cal		seeded from parameters_db.md [MONETARY AND FINANCIAL PARAMETERS]
 i_ss	Balanced-growth-path and trend parameters		AU neutral policy rate (\%/quarter; annualised ~4.25\%)	Cal		seeded from parameters_db.md [BGP / TREND PARAMETERS]
 i_ss_us	Balanced-growth-path and trend parameters		US neutral policy rate (\%/quarter)	Cal		seeded from parameters_db.md [BGP / TREND PARAMETERS]
-kappa_buf	Production and supply		Beveridge buffer-stock vacancy-posting coefficient	Cal		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
 kappa_c_gn	Consumption PAC		Consumption growth-neutrality correction (re-spliced 2026-07-11 from regen\_kappa\_c\_gn at b0\_c=0.2006, rho\_c\_aux=0.581, b1\_c=0.01, beta\_pac=0.98)	Cmp		seeded from parameters_db.md [PAC STRUCTURAL PARAMETERS]
 kappa_debt	Wealth and income		NET-EQUITY: mortgage debt subtracted from gross housing wealth (debt ≈30\% of housing value)	Cal		seeded from parameters_db.md [WEALTH AND INCOME PARAMETERS]
 kappa_dsr_d2y	Labour market		DSR response to leverage gap (≈ SS debt-service rate)	Cal		seeded from parameters_db.md [LABOUR MARKET PARAMETERS]
@@ -233,7 +230,6 @@ kappa_qh	Miscellaneous and I-O		ownership-of-dwellings VA elasticity to dwelling
 kappa_qk_g	Miscellaneous and I-O		public-capital output elasticity = capital cost share CFC/(COE+CFC)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_qk_m	Miscellaneous and I-O		mining capacity output elasticity w.r.t. reproducible capital (CRS-CES capital share)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_spill	Miscellaneous and I-O		aggregate wage spillover of mining build-phase pressure (insig at share\_n\_m=0.02)			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
-kappa_theta	Miscellaneous and I-O		SHARED ACTIVATION KNOB: tightness -> wage curve (pp per unit theta\_gap). 0 => wage curve			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 kappa_w	Labour market		Wage-Phillips slack slope on the present-value of the unemployment gap (\texttt{pv\_u\_gap})	Cal-D		CORRECTED 2026-07-27 (C_appendix_generators.md item 11): parameters_db.md/old D:184 carried a STALE 17.0/Est row (retired 2026-06 AENA-switch vintage) that this seed had picked up; the LIVE row is old D:235 (351.7, Cal-D), sourced verbatim from au_pac.mod:1235 assignment comment: "CLASSIFICATION: CALIBRATED-DISCLOSED (was mislabelled ESTIMATED/ESAT-BVAR; corrected 2026-07-26, W1 wage-anchor-provenance investigation, research/session_2026-07-26/W1_wage_anchor_provenance.md)". Group corrected Wages-and-prices->Labour market to match D:235's own section, not D:184's (D:184 is deleted, see design doc §5.3).
 kappa_xq	Miscellaneous and I-O		commodity-income absorption channel into the MARKET residual gap (sustainable ToT-funded absorption, not a gap).			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
 lambda_h	Miscellaneous and I-O		hours-gap EC to the trend-hours target; report-only			seeded from au_pac.mod assignment-line comment (P4); group is a PLACEHOLDER, needs human re-filing
@@ -447,7 +443,6 @@ w_ttb16	Miscellaneous and I-O		Non-mining CES + capital/export/import shares:			
 w_x	Sector expenditure weights (calibrated)		Export share of GDP	Cal		seeded from parameters_db.md [SECTOR EXPENDITURE WEIGHTS (CALIBRATED)]
 w_x_ag	Trade and external		Agriculture export share weight	Cal		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
 w_x_res	Trade and external		Resource export share weight	Cal		seeded from parameters_db.md [TRADE AND EXTERNAL PARAMETERS]
-xi_match	Production and supply		Beveridge vacancy-filling elasticity	Cal		seeded from parameters_db.md [PRODUCTION / SUPPLY PARAMETERS]
 xriotc	Capital and investment		OTC/dwelling-investment ratio (ABS 5206 A2304099V/A2304098T)	Cal		seeded from parameters_db.md [CAPITAL AND INVESTMENT PARAMETERS]
 # --- statuses proposed by dynare/aux/classify_param_status.py from
 #     au_pac.mod evidence and applied by apply_param_status.py

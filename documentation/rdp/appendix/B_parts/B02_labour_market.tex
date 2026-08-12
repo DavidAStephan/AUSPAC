@@ -185,59 +185,6 @@ sectors.}
   \ln N^{*}_{t} = \ln N^{*}_{t-1} + \Delta\ln n^{*}_{bar,t}
 \end{equation}
 
-% ---------------------------------------------------------------------------
-% Beveridge curve block (compiled when BEVERIDGE >= 1)
-% ---------------------------------------------------------------------------
-
-\textit{\texttt{v\_gap}: Vacancy-posting gap; buffer-stock posting rule relating desired employment
-to posted vacancies [\texttt{@\#if BEVERIDGE >= 1}].}
-\begin{equation}
-  v^{gap}_{t} = \kappa_{buf}\!\left(\hat{n}_{t} - \ln n^{level}_{t}\right)
-    + \varepsilon_{v}
-\end{equation}
-
-\textit{\texttt{theta\_gap}: Labour-market tightness gap; vacancy gap minus unemployed-count
-log-deviation [\texttt{@\#if BEVERIDGE >= 1}].}
-\begin{equation}
-  \theta^{gap}_{t} = v^{gap}_{t} - u^{hat,bev}_{t}
-\end{equation}
-
-\textit{\texttt{f\_gap}: Job-finding-rate gap; matching-function response to tightness gap
-[\texttt{@\#if BEVERIDGE >= 1}].}
-\begin{equation}
-  f^{gap}_{t} = \eta_{match}\,\theta^{gap}_{t} + \cdots
-    + \varepsilon_{f}
-\end{equation}
-
-\textit{\texttt{u\_hat\_bev}: Unemployed count log-deviation; rescaled unemployment gap used in
-Beveridge tightness calculation [\texttt{@\#if BEVERIDGE >= 1}].}
-\begin{equation}
-  u^{hat,bev}_{t} = \frac{u^{gap}_{t}}{u_{ss}}
-\end{equation}
-
-\textit{\texttt{u\_meas\_bev}: Unemployment level in percentage points, floored at zero; Beveridge
-variant of the measured unemployment rate [\texttt{@\#if BEVERIDGE >= 1}].}
-\begin{equation}
-  u^{meas,bev}_{t} = \max\!\left(0,\; u^{*} + u^{gap}_{t} + u^{*,gap}_{t}\right)
-\end{equation}
-
-% ---------------------------------------------------------------------------
-% PEER-A buffer-stock Beveridge layer (compiled when BEVERIDGE = 2)
-% ---------------------------------------------------------------------------
-
-\textit{\texttt{vstar\_gap}: Equilibrium vacancy-rate gap; PEER-A buffer-stock structural vacancy
-level [\texttt{@\#if BEVERIDGE = 2}].}
-\begin{equation}
-  v^{*,gap}_{t} = \rho_{v^{*}}\,v^{*,gap}_{t-1} + \varepsilon_{v^{*}}
-\end{equation}
-
-\textit{\texttt{q\_gap}: Vacancy-filling-rate gap; inverse matching-function response to tightness
-gap [\texttt{@\#if BEVERIDGE = 2}].}
-\begin{equation}
-  q^{gap}_{t} = -\xi_{match}\,\theta^{gap}_{t}
-    + \varepsilon_{q}
-\end{equation}
-
 % ----- Backlog completion 2026-08-07 (check_appendix_b.py B6) ----- %
 
 \textit{\texttt{ln\_N\_eff}: CES labour-input level; accumulates population, employment-rate, participation and hours trend growth (trends $g_y$ with the BGP drift).}

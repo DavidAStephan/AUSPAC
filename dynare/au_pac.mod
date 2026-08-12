@@ -28,11 +28,6 @@
 @#ifndef OPS
 @#define OPS = 0
 @#endif
-// BEVERIDGE: vacancy block. 0 = off; 1 = DMP matching; 2 = PEER-A buffer-stock (DEFAULT).
-// Recursive at kappa_theta = b_fill_n = 0, so the core is bit-identical in every regime.
-@#ifndef BEVERIDGE
-@#define BEVERIDGE = 2
-@#endif
 // COMFX: fast commodity-news channel into the FX risk premium. 0 = off (DEFAULT; ruled dead, K6).
 @#ifndef COMFX
 @#define COMFX = 0
@@ -315,17 +310,6 @@ var
 	lfp_gap
 	h_gap
 	u_meas_rep
-@#if BEVERIDGE >= 1
-	v_gap          // log-deviation of VACANCIES (firms' unmet labour demand); SS=0
-	theta_gap      // labour-market tightness gap = ln(V/U) = v_gap - u_hat_bev; SS=0
-	f_gap          // job-finding-rate gap from the matching function; SS=0
-	u_hat_bev      // log-deviation of the UNEMPLOYED COUNT (= u_gap / u_ss); SS=0
-	u_meas_bev     // report-only CONVEX unemployment LEVEL (pp), floored at 0; SS=u_star_ss
-@#endif
-@#if BEVERIDGE == 2
-	vstar_gap      // PEER-A: EQUILIBRIUM vacancy-rate gap (v* consistent with u=u*); SS=0
-	q_gap          // PEER-A: vacancy-FILLING-rate gap = -xi_match*theta_gap (falls with tightness); SS=0
-@#endif
 	uc_k
 	cg_k
 	rp_k   // XM-B3: relative price of business capital goods vs the non-mining market VA price (p_IB_level - pQ_level_nm), percent-class, SS=0. Level leg of the user cost (FR-BDF eq.65 P_IB/P_Q; ECB-MC DE_Y_ITD) AND the argument cg_k smooths.
@@ -1211,33 +1195,6 @@ w_okun_nmk = 0.108147;
 w_okun_m   = 0.006637;
 rho_ustar = 0.97;     // trend-NAIRU deviation persistence (<1 keeps the state stationary)
 u_star_ss = 4.5;      // report-only NAIRU level (pp); u_star_gap is the deviation (SS=0)
-@#if BEVERIDGE >= 1
-// === SHARED matching parameters (both variants) -- see @#if BEVERIDGE block in model; ===
-parameters xi_match kappa_theta;
-xi_match    = 0.50;   // matching-fn elasticity on UNEMPLOYMENT. CALIBRATED (Petrongolo-Pissarides ~0.5) -- needs
-                      //   hires-flow data (unavailable) to estimate; f~theta^(1-xi), q~theta^(-xi). [estimate_beveridge.m]
-kappa_theta = 0.00;   // SHARED ACTIVATION KNOB: tightness -> wage curve (pp per unit theta_gap). 0 => wage curve
-                      //   bit-identical (block runs recursive/diagnostic). Dial up so unmet labour demand raises wages.
-@#endif
-@#if BEVERIDGE == 1
-// === variant 1 (DMP): free-floating vacancy AR + job-finding->employment speed ===
-parameters rho_v a_v_y a_v_w b_f_n;
-rho_v       = 0.6745; // vacancy-gap persistence. ESTIMATED (AR1 of HP-vacancy gap, t=10.2) [estimate_beveridge.m]
-a_v_y       = 0.60;   // labour-demand pull: output gap yhat_nm -> vacancy posting (calibrated; v1 deprecated)
-a_v_w       = 0.30;   // real-wage drag on vacancy posting (higher rw_gap -> fewer vacancies)
-b_f_n       = 0.00;   // ACTIVATION KNOB (v1): job-finding rate -> employment-ECM speed. 0 => ECM bit-identical.
-@#endif
-@#if BEVERIDGE == 2
-// === variant 2 (PEER-A buffer-stock): vacancies = unmet demand around v*; filling friction buffers employment ===
-parameters bev_slope kappa_buf b_fill_n;
-bev_slope   = 0.188;  // Beveridge slope: vstar_gap = -bev_slope*u_star_gap. ESTIMATED d ln(vr_trend)/d(u_trend)
-                      //   = -0.188 (se 0.009, trend-R2 0.79; full-sample slope -0.194, t=-18.4) [estimate_beveridge.m].
-                      //   Only bites under NAIRU shocks (u_star_gap!=0). ABS 6354 vacancies + ABS 6202 u, HP(1600).
-kappa_buf   = 4.13;   // BUFFER scale: vacancies = kappa_buf*(n_hat-ln_n_level). ESTIMATED cyclical ln-vacancy gap on the
-                      //   employment gap = 4.13 (t=3.3; ex-COVID 6.44). Structural (not a feedback knob). Proxy: raw
-                      //   employment gap for the ECM gap -- if the model ECM gap is smaller, scale up to match vgap std 0.126.
-b_fill_n    = 0.00;   // ACTIVATION KNOB (v2): vacancy-filling friction q_gap -> employment-ECM speed. 0 => ECM bit-identical.
-@#endif
 rho_lfp = 0.85;       // participation-rate gap persistence
 alpha_lfp_u = -0.15;  // discouraged-worker feedback (u_gap up -> participation down)
 rho_h = 0.70;         // hours-per-worker gap persistence
@@ -1864,11 +1821,8 @@ varexo
 	eps_pcm_f
 	eps_e_lvl
 	eps_tot_perm
-@#if BEVERIDGE >= 1
-	eps_v          // vacancy-posting (labour-demand) innovation -- Beveridge block only
-@#endif
 	// MEASUREMENT-EQUATION residual on the report-only measured-unemployment mapping.
-	// Declared LAST so every pre-existing exo index is unchanged in every BEVERIDGE build.
+	// Declared LAST so every pre-existing exo index is unchanged.
 	// PERCENT/pp class: it enters u_meas_rep AFTER the 100* bridge (see the u_meas_rep equation).
 	eps_u_meas   // Shock absorbing residual misfit in measured-unemployment reporting; PERCENT/pp class; not survey measurement error
 ;
@@ -2144,12 +2098,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='ln_n_level_nm']
 	diff(ln_n_level_nm) =  b0_n*(n_hat(-1)-ln_n_level_nm(-1))+b1_n*diff(ln_n_level_nm(-1))+b2_n*diff(ln_n_level_nm(-2))+b3_n*diff(ln_n_level_nm(-3))+b4_n*diff(ln_n_level_nm(-4))+pac_expectation_pac_n_nm+(yhat_nm_dem/w_qn_nm)*b5_n
-@#if BEVERIDGE == 1
-	    + b_f_n*f_gap(-1)      // v1 (DMP): job-finding rate speeds hiring (b_f_n=0 default -> bit-identical; lagged -> no loop)
-@#endif
-@#if BEVERIDGE == 2
-	    + b_fill_n*q_gap(-1)   // v2 (PEER-A): filling friction q_gap<0 when tight SLOWS hiring -> excess demand held as vacancies -> BUFFERS unemployment (b_fill_n=0 default -> bit-identical; lagged -> no loop)
-@#endif
 	    +eps_n_nm;
 
 	[blockname='',name='i_au']
@@ -2588,9 +2536,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='pi_w']
 	// wage Phillips. kappa_spill = aggregate mining build-phase wage spillover (~0).
 	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1)
-@#if BEVERIDGE >= 1
-	     + kappa_theta * theta_gap   // BEVERIDGE: labour-market tightness (unmet demand) raises wages beyond the pure u_gap slack (kappa_theta=0 default -> bit-identical)
-@#endif
 	     + eps_w;   // removed the +kappa_w*(u_star_gap/100) NAIRU leg
 
 	[blockname='',name='dln_n_star_bar']
@@ -2624,50 +2569,6 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='u_meas_rep']
 	u_meas_rep = 100 * (-ln_n_level + lfp_gap) + eps_u_meas;                                           // measured unemployment rate, 11th observable (fraction->pp bridge x100)
 
-@#if BEVERIDGE >= 1
-
-	// (SHARED 1) log-deviation of the UNEMPLOYED COUNT from the rate gap: %dU ~ du/u_ss (LF ~fixed at cycle freq).
-	[blockname='',name='u_hat_bev']
-	u_hat_bev = u_gap / (u_star_ss/100);
-
-@#if BEVERIDGE == 1
-	// (v1 DMP) VACANCY posting = free-floating AR: pulled up by the output gap, pushed down by the real wage.
-	//   NB: keys off yhat_nm which is weak in the monetary IRF -> the real-wage (job-creation) term can
-	//   dominate and give a counter-cyclical vacancy sign. Variant 2 fixes this structurally.
-	[blockname='',name='v_gap']
-	v_gap = rho_v*v_gap(-1) + a_v_y*yhat_nm(-1) - a_v_w*rw_gap(-1) + eps_v;
-@#endif
-@#if BEVERIDGE == 2
-	// (v2 PEER-A) EQUILIBRIUM vacancy rate v*: consistent with u=u* -- moves DOWN the Beveridge curve when
-	//   the NAIRU rises. Cyclical (non-NAIRU) shocks leave u_star_gap=0 -> vstar_gap=0.
-	[blockname='',name='vstar_gap']
-	vstar_gap = -bev_slope * u_star_gap;
-
-	[blockname='',name='v_gap']
-	v_gap = vstar_gap + kappa_buf*(n_hat - ln_n_level) + eps_v;
-@#endif
-
-	// (SHARED 2) TIGHTNESS theta = V/U. Beveridge curve = the downward-sloping (u_hat_bev, v_gap) locus.
-	[blockname='',name='theta_gap']
-	theta_gap = v_gap - u_hat_bev;
-
-	// (SHARED 3) Cobb-Douglas MATCHING m*U^xi*V^(1-xi): worker job-finding rate f = m*theta^(1-xi).
-	[blockname='',name='f_gap']
-	f_gap = (1 - xi_match)*theta_gap;
-
-@#if BEVERIDGE == 2
-	// (v2 PEER-A) firm vacancy-FILLING rate q = m*theta^(-xi): FALLS as the market tightens. Feeds the
-	//   employment ECM (b_fill_n): when filling is hard, hiring slows and excess demand is held as
-	//   vacancies -> employment/unemployment volatility is BUFFERED (the PEER-A near-full-employment story).
-	[blockname='',name='q_gap']
-	q_gap = -xi_match*theta_gap;
-@#endif
-
-	// (SHARED 4) report-only CONVEX measured-unemployment LEVEL (pp), floored at 0 (cannot go negative).
-	//   u = NAIRU*exp(gap/NAIRU); ~ NAIRU+gap near SS. Binds only at order>=2/occbin (linearises at order=1).
-	[blockname='',name='u_meas_bev']
-	u_meas_bev = nairu_rep * exp( 100 * u_gap / nairu_rep );
-@#endif
 
 	[blockname='',name='dln_n_1']
 	dln_n_1 =  dln_n(-1);
@@ -3401,17 +3302,6 @@ steady_state_model;
     lfp_gap      = 0;         // participation gap zero at SS
     h_gap        = 0;         // hours gap zero at SS
     u_meas_rep   = 0;         // measured-u gap zero at SS
-@#if BEVERIDGE >= 1
-    v_gap        = 0;         // vacancy gap zero at SS
-    theta_gap    = 0;         // tightness gap zero at SS
-    f_gap        = 0;         // job-finding gap zero at SS
-    u_hat_bev    = 0;         // log-unemployment gap zero at SS
-    u_meas_bev   = u_star_ss; // convex measured-u LEVEL = NAIRU at SS (nairu_rep*exp(0))
-@#endif
-@#if BEVERIDGE == 2
-    vstar_gap    = 0;         // equilibrium vacancy gap zero at SS
-    q_gap        = 0;         // vacancy-filling gap zero at SS
-@#endif
     pv_u_gap     = 0;         // PV of future unemployment gaps = 0 at SS
     pi_w         = pi_ss_au;  // wages grow at LR inflation rate at SS
     pi_w_gap     = 0;
@@ -4041,9 +3931,6 @@ shocks;
     var eps_w;          stderr 0.72;      // wage Phillips OLS residual on AENA per employee (percent; AENA q/q is noisy)
     var eps_ustar;      stderr 0.1;       // trend-NAIRU innovation (pp class, small; calibrated)
     var eps_lfp;        stderr 0.001;     // participation-gap innovation (fraction class; calibrated)
-@#if BEVERIDGE >= 1
-    var eps_v;          stderr 0.089;     // vacancy-posting innovation (log-vacancy gap AR residual std; estimate_beveridge.m)
-@#endif
     var eps_h;          stderr 0.005;     // hours-per-worker-gap innovation (fraction class; calibrated)
     var eps_c;          stderr 0.018362;  // consumption L2 residual -> fraction
     var eps_pQ_nm;      stderr 0.6975;    // non-mining VA-price shock (percent)
@@ -4133,12 +4020,6 @@ options_.steadystate.nocheck = 1;
 
 @#if OPS == 0
 stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
-@#if BEVERIDGE >= 1
- v_gap theta_gap f_gap u_hat_bev u_meas_bev
-@#endif
-@#if BEVERIDGE == 2
- vstar_gap q_gap
-@#endif
 ;
 @#else
 // OPS==1: Kalman-smoother inversion + shock decomposition. REGIME=0, no IRFs.
@@ -4161,11 +4042,7 @@ shock_groups(name=ops);
     'Commodity/mining' = eps_pcom, eps_cn, eps_q_m, eps_ib_m, eps_ag, eps_y_ag, eps_tot_perm, eps_pfuel;
     'Foreign/FX'       = eps_q_us, eps_pi_us, eps_pibar_us, eps_ibar_us, eps_i_us, eps_wdr, eps_ustp, eps_s, eps_x, eps_pcm_f, eps_e_lvl;
     'Fiscal'           = eps_g, eps_ig, eps_pg, eps_tau_GST, eps_tau_PAYG, eps_tau_CIT, eps_stamp, eps_tau_prop;
-@#if BEVERIDGE >= 1
-    'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr, eps_v;
-@#else
     'Supply/prices'    = eps_pQ_nm, eps_w, eps_pibar_au, eps_pc, eps_pi, eps_pib, eps_pih, eps_pm_ne, eps_pm_e, eps_px, eps_lambdaN_LR, eps_gprod, eps_pdw, eps_wm, eps_wnmk, eps_ustar, eps_wtH, eps_prop, eps_fw, eps_dy_bar, eps_nt, eps_pop_bar, eps_lfp, eps_lfpstar, eps_h, eps_hstar, eps_tr;
-@#endif
     'Private demand'   = eps_c, eps_ih, eps_iv, eps_q, eps_q_dw, eps_y_nmk, eps_nmk, eps_ib_nm, eps_n_nm, eps_m_ne, eps_m_e, eps_ph, eps_to;
     'Financial'        = eps_10y, eps_tp, eps_BBB, eps_COE, eps_LB_firms, eps_lev, eps_lh, eps_DSR, eps_BLR, eps_MAPI, eps_MAPU, eps_d2y, eps_dep, eps_dep_inc, eps_uc_tr;
     'Measurement'      = eps_u_meas;

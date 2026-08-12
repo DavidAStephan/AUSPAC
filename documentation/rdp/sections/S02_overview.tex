@@ -13,9 +13,9 @@ closure that ties the production and expenditure sides together; the three inter
 expectation regimes and the logic behind each; the model's dimensions and stability status;
 and the notation conventions used throughout.  The section closes with a TikZ schematic
 (Figure~\ref{fig:transmission}) that maps the principal transmission channels from shock
-origin through to the policy-feedback loop.  The two additional operational capabilities of
-the model---a labour-market vacancy layer and an optimal-control forecast mode---are introduced
-briefly here and developed fully in Sections~\ref{sec:labour} and~\ref{sec:fiscal}.
+origin through to the policy-feedback loop.  The model's additional operational capability---an
+optimal-control forecast mode---is introduced briefly here and developed fully in
+Section~\ref{sec:fiscal}.
 
 \input{tables/tab_s02_notation}
 
@@ -288,12 +288,12 @@ the BK verification outputs by regime.
 \subsection{Dimensions and Stability}
 \label{sec:overview:dims}
 
-The default production build (\texttt{REGIME=0}, \texttt{BEVERIDGE=2}, \texttt{COMFX=0},
-\texttt{OPS=0}) compiles to \textbf{438 endogenous variables}, \textbf{93 exogenous shocks},
-and \textbf{738 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
+The default production build (\texttt{REGIME=0}, \texttt{COMFX=0},
+\texttt{OPS=0}) compiles to \textbf{431 endogenous variables}, \textbf{92 exogenous shocks},
+and \textbf{733 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
 dimensions Dynare solves: exactly \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and
-\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 433
-endogenous variables, 386 are declared in \texttt{au\_pac.mod} and 52 are auxiliaries the
+\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 431
+endogenous variables, 379 are declared in \texttt{au\_pac.mod} and 52 are auxiliaries the
 preprocessor generates (37 for endogenous lags of order two or more, 15 for \texttt{diff}
 operators); the auxiliaries are genuine states and enter the transition matrix whose spectrum
 Appendix~\ref{app:solution} reports.  The shock and parameter counts are invariant across the
@@ -318,20 +318,8 @@ $\lambda_{hyst}=0$ (long-run neutral).
 \subsection{Two Auxiliary Capabilities}
 \label{sec:overview:aux}
 
-Two operational capabilities sit alongside the core simulation model without altering its
+One operational capability sits alongside the core simulation model without altering its
 equations.
-
-\textit{The labour-market vacancy and Beveridge layer.}  The core model treats unemployment
-as a linear accounting identity; on the PEER-A author's advice, AUSPAC adds a gated vacancy
-layer (compile-time switch \texttt{@\#if BEVERIDGE}).  The production default is the PEER-A
-buffer-stock form (\texttt{BEVERIDGE=2}).  Both feedback knobs default to zero so that the
-layer is recursive at default: the model is bit-identical to the pre-layer version in every
-regime, contributing only diagnostic objects---vacancies, labour-market tightness, a
-job-finding rate, and a convex measured-unemployment level.  The layer is estimated against
-ABS~6354 job-vacancy data: the Beveridge slope is $\hat b_{ev,slope}=0.188$
-(standard error 0.009) and the buffer scale is $\hat\kappa_{buf}=4.13$ ($t=3.3$); the matching
-elasticity $\xi_{match}=0.50$ is calibrated following \citet{petrongolo2001matching}.
-Section~\ref{sec:labour} develops this block fully.
 
 \textit{The optimal-control forecast mode.}  The operational forecast harness offers a
 policy-optimising mode (\texttt{forecast\_optcontrol.m}): rather than replaying an estimated

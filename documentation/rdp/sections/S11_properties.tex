@@ -55,7 +55,7 @@ diagnostic of whether neutrality holds --- the identity closes at any parameter 
 definition --- but of how much of the adjustment the trend-growth correction has to
 carry.  The two large residuals are traceable.  Employment carries an $h$-vector sum
 above one ($1.178$), of which $0.694$ is the trend-population loading and $0.323$ the
-belief-path state added when the Beveridge block was wired in; that pushes GN
+belief-path state added alongside it; that pushes GN
 substantially negative.  Consumption pairs a comparatively fast estimated error-correction
 speed with a small $h$-vector, leaving a large positive balancing term.  Neither is a
 violation, and the independent numerical confirmation follows immediately below: the
@@ -171,9 +171,9 @@ Each excluded margin was tested against ABS data before being ruled out, and eac
 adopted mechanism carries its falsification test in the model file; the remaining
 wedge is therefore a documented property of the accounts' construction, not an
 unexplained residual.
-The dimensions of the live model are $\mathbf{438}$ compiled endogenous variables
-(386 declared in \texttt{au\_pac.mod} plus 52 preprocessor auxiliaries --- 37 endogenous-lag
-and 15 \texttt{diff}-operator), $\mathbf{93}$ exogenous shocks, and $\mathbf{738}$ parameters,
+The dimensions of the live model are $\mathbf{431}$ compiled endogenous variables
+(379 declared in \texttt{au\_pac.mod} plus 52 preprocessor auxiliaries --- 37 endogenous-lag
+and 15 \texttt{diff}-operator), $\mathbf{92}$ exogenous shocks, and $\mathbf{733}$ parameters,
 read as \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and \texttt{M\_.param\_nbr} on the
 default production build.
 
@@ -665,7 +665,7 @@ responses at a common shock size and consistent unit convention.\footnote{The AU
 
 \input{tables/tab_s11_peer_comparison}
 
-Three comparisons are worth drawing out.  First, the \textbf{monetary transmission}
+Two comparisons are worth drawing out.  First, the \textbf{monetary transmission}
 signs agree with all four peers: every AU model finds a contractionary output response
 of the right sign, a flat CPI-direct Phillips, and a wage channel carrying most of the
 disinflation.  The RBA-DSGE finding of an approximately half-size GDP response and
@@ -686,15 +686,6 @@ is built from individually estimated ECMs and is the AU peer feature AUSPAC purs
 thoroughly; no reference model carries mortgage turnover or mortgage-equity withdrawal
 as separate variables, and only PEER-A separates a single housing-wealth aggregate.
 
-Third, the \textbf{vacancy and Beveridge buffer-stock} block is a direct import of an
-PEER-A structure rather than a coefficient: the ``labour demand equals employment plus net
-vacancies'' identity, the equilibrium vacancy rate tied to the NAIRU, and the
-buffer-stock logic that absorbs excess demand into vacancies rather than pulling
-unemployment below the NAIRU are all ported from PEER-A's design
-\citep{peerA2020}.  AUSPAC adds a diagnostic matching function on top, estimated
-against ABS 6354 job vacancies (1993:Q1--2023:Q4), while calibrating the activation
-knob to zero --- so the block is recursive and does not alter any headline IRF until the
-knob is turned on for scenario use.
 
 Three limitations bear on the peer comparison and are disclosed here.
 

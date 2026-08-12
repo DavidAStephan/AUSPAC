@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 b626dab377..., HEAD 82628e03f0, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-11T22:36:49)
+% Source: dynare/aux/model_object.json (mod_sha1 ff1c8d64c1..., HEAD eb2cf60cfc, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-13T06:21:13)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -149,7 +149,6 @@
 \texttt{w\_cpi\_trad} & CPI tradables share & 0.35 & Cal \\
 
 \multicolumn{4}{l}{\textit{Production and supply}}\\[2pt]
-\texttt{kappa\_buf} & Beveridge buffer-stock vacancy-posting coefficient & 4.13 & Cal \\
 \texttt{sigma\_ces} & Aggregate CES elasticity of substitution (Denton-K re-pin 2026-07-10) & 0.5178 & Est \\
 \texttt{sigma\_nm} & Non-mining market sector CES elasticity (Denton-K re-pin) & 0.5366 & Est \\
 \texttt{w\_qn\_ag} & Agriculture weight & 0.0213 & Cal \\
@@ -157,7 +156,6 @@
 \texttt{w\_qn\_m} & Mining sector weight in aggregate GDP (ABS 5204) & 0.1180 & Cal \\
 \texttt{w\_qn\_nm} & Non-mining market weight & 0.5830 & Cal \\
 \texttt{w\_qn\_nmk} & Non-market weight & 0.1849 & Cal \\
-\texttt{xi\_match} & Beveridge vacancy-filling elasticity & 0.50 & Cal \\
 
 \multicolumn{4}{l}{\textit{Capital and investment}}\\[2pt]
 \texttt{chi\_rpk} & switch on the relative-price LEVEL leg of the user cost $(\overline{uc}_k/100)\,rp_k$ (XM-B3b); ships 0 = OFF pending the adoption ruling, 1 = the FR-BDF eq.65 / ECB-MC form & 1 & Cal \\
@@ -381,7 +379,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{b3\_n} & $\Delta$n lag 3 & 0.0201 & \textsc{[status?]} \\
 \texttt{b4\_n} & depth-3 PAC; b4 stays zero & 0 & \textsc{[status?]} \\
 \texttt{b\_HtM\_tr} & extra MPC on the transfer-income gap (transfers higher MPC than the average) & 0.0 & \textsc{[status?]} \\
-\texttt{b\_fill\_n} & ACTIVATION KNOB (v2): vacancy-filling friction q\_gap -> employment-ECM speed. 0 => ECM bit-identical. & 0.00 & \textsc{[status?]} \\
 \texttt{b\_ph\_ih} & Tobin-Q (price-to-cost) elasticity of housing investment & 0.0 & \textsc{[status?]} \\
 \texttt{beta1\_tp} & domestic cyclical TP loading on yhat\_au(-1) (fraction units; stabilising) & 0.0 & \textsc{[status?]} \\
 \texttt{beta2\_tp} & US->AU term-premium pass-through & 0.30 & \textsc{[status?]} \\
@@ -401,7 +398,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{beta\_u\_belief} & NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them. & 0.099 & \textsc{[status?]} \\
 \texttt{beta\_uip} & commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up = & 0.92 & \textsc{[status?]} \\
 \texttt{beta\_w} & Quarterly PV decay 0.98 for pv\_u\_gap, the slack term in the wage Phillips curve; it shrinks u\_gap, and kappa\_w is scaled up to offset.\,\textsuperscript{\dag} & 0.98 & \textsc{[status?]} \\
-\texttt{bev\_slope} & Beveridge slope: vstar\_gap = -bev\_slope*u\_star\_gap. ESTIMATED d ln(vr\_trend)/d(u\_trend) & 0.188 & Est \\
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{chi\_csup} & Stage H. DISABLE SWITCH: 0 zeroes the dln\_c/ln\_C push AND collapses\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -414,13 +410,13 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{chi\_ivag} & Stage M switch: farm inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivm} & Stage O switch: mining inventory position on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_ivmcap} & Stage O-CAP switch (2026-08-07; ADOPTED same day, principal's ruling --- register \S{}1.-16): the mining\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_m\_cyc} & SR cyclical import leakage. PEER-B value, AU-CONFIRMED (P5, 2026-08-09 --- the owed \S{}1.-21 rider is DISCHARGED): free re-estimation on the model's own gap object gives chi\_hat=+0.513 (se 0.617), i.e. 0.50 sits AT the profile minimum (nested F=0.00) and is not rejected in any of six profiles (max F=2.36). No significant estimate exists to override the calibration. Data also gives an UPPER bound: chi>=2.0 rejected (chi>=1.5 pre-COVID) - do not raise. Artefact: research/cross\_model\_comparison\_2026-08-08/p5/chi\_m\_cyc/results\_chi\_m\_cyc.txt\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
+\texttt{chi\_m\_cyc} & SR cyclical import leakage.\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
 \texttt{chi\_mcapex} & 1 = mining capex routed as the average capital-goods bundle (both sides); 0 = C4, bit-identical.\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_nfa\_i} & Pass-through from the net foreign position to net interest income, as a fraction of the long rate\,\textsuperscript{\dag} & 0.50 & \textsc{[status?]} \\
 \texttt{chi\_wdrcap} & CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING switch: 0 = kappa\_xq reads ln\_wdr\_dd contemporaneously,\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{chi\_xag} & Stage I. DISABLE SWITCH: 0 zeroes the dln\_x push AND (with the derived\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xagcap} & Stage N switch: farm-export CAPACITY leg on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_xdd} & ADOPTED at the I-O hard bound (principal's ruling 2026-08-07: "matching the data is\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
+\texttt{chi\_xdd} & ADOPTED at the I-O hard bound (principal's ruling)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xddx} & ADOPTED at the I-O point (2026-08-07, W1 of the endgame --- census CENSUS\_W1.txt:\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_xsup} & Stage G supply push. DISABLE SWITCH: 0 reproduces the pre-Stage-G model\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{delta} & belief-IS US spillover (ESAT-BVAR 2026-07-03; was 0.1989 -- system estimate collapses the direct leg) & 0.0033 & \textsc{[status?]} \\
@@ -436,7 +432,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{gamma\_uck\_nm} & alpha\_nm*sigma\_nm; non-mining user-cost passthrough into VA price  [sector re-pin 2026-07-10: was 0.1908] & 0.1878 & \textsc{[status?]} \\
 \texttt{gamma\_ulc\_nm} & (1-alpha\_nm)*sigma\_nm; non-mining ULC passthrough into VA price  [sector re-pin 2026-07-10: was 0.3543] & 0.3488 & \textsc{[status?]} \\
 \texttt{gamma\_w} & CPI-indexation weight (AENA: insignificant/wrong-signed -> 0; anchored to pibar in LR) & 0.0 & \textsc{[status?]} \\
-\texttt{imp\_xag\_io} & I-O import content per \$ of farm exports (build\_io\_bridge imp\_xag, 2026-08-06\,\textsuperscript{\dag} & 0.141590 & \textsc{[status?]} \\
+\texttt{imp\_xag\_io} & I-O import content per \$ of farm exports (build\_io\_bridge imp\_xag)\,\textsuperscript{\dag} & 0.141590 & \textsc{[status?]} \\
 \texttt{kappa\_10} & Quarterly PV decay 0.97 on the policy rate in pv\_i, which sets the long rate i\_10y = pv\_i + tp + cp\_gap; also mints the VAR literal.\,\textsuperscript{\dag} & 0.97 & \textsc{[status?]} \\
 \texttt{kappa\_ib\_y} & Output-gap loading in desired business-investment trend growth dln\_ib\_star\_bar; multiplied by lambda\_hyst=0, so currently inert.\,\textsuperscript{\dag} & 0.06 & \textsc{[status?]} \\
 \texttt{kappa\_ih\_inc} & Housing forward dwelling-stock anticipation: desired stock trends with population => dln\_I\_H ~ dln\_pop. & 0.03 & \textsc{[status?]} \\
@@ -454,7 +450,6 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{kappa\_qk\_g} & public-capital output elasticity = capital cost share CFC/(COE+CFC) & 0.1079 & \textsc{[status?]} \\
 \texttt{kappa\_qk\_m} & mining capacity output elasticity w.r.t. reproducible capital (CRS-CES capital share) & 0.51 & \textsc{[status?]} \\
 \texttt{kappa\_spill} & aggregate wage spillover of mining build-phase pressure (insig at share\_n\_m=0.02) & 0.3908 & \textsc{[status?]} \\
-\texttt{kappa\_theta} & SHARED ACTIVATION KNOB: tightness -> wage curve (pp per unit theta\_gap). 0 => wage curve & 0.00 & \textsc{[status?]} \\
 \texttt{kappa\_xq} & commodity-income absorption channel into the MARKET residual gap (sustainable ToT-funded absorption, not a gap). & 0.24 & \textsc{[status?]} \\
 \texttt{lambda\_h} & hours-gap EC to the trend-hours target; report-only & 0.10 & \textsc{[status?]} \\
 \texttt{lambda\_hyst} & \textsc{[undescribed]} & 0 & \textsc{[status?]} \\
@@ -480,7 +475,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{m\_xag} & io\_bridge 0.331267 x s\_m 1.004045 (same basis rescale as m\_xres)\,\textsuperscript{\dag} & 0.332606961056 & \textsc{[status?]} \\
 \texttt{m\_xnr} & Option 0a DIVISION SATELLITE rows (report-only; build\_io\_division\_rows.m, ABS 5209 2021-22 IxI; see & 0.6194 & \textsc{[status?]} \\
 \texttt{m\_xoth} & Market VA content of OTHER exports, i.e. total exports net of the resource and agricultural legs; the residual that makes the export content decomposition add up & 0.6456 & Cmp \\
-\texttt{m\_xres} & LIVE 2026-08-04 (io\_bridge 0.163933 x s\_m). Disable = set to m\_x. See above.\,\textsuperscript{\dag} & 0.176129566508 & \textsc{[status?]} \\
+\texttt{m\_xres} & LIVE 2026-08-04 (io\_bridge 0.163933 x s\_m). Disable = set to m\_x. See the rationale .md.\,\textsuperscript{\dag} & 0.176129566508 & \textsc{[status?]} \\
 \texttt{mn\_iad\_cnr} & mining VA content per \$ of NON-RENT consumption (I-O raw basis mn\_cnr; rent zero-content)\,\textsuperscript{\dag} & 0.012329 & \textsc{[status?]} \\
 \texttt{mn\_iad\_g} & mining VA content per \$ of govt consumption (mn\_g)\,\textsuperscript{\dag} & 0.006170 & \textsc{[status?]} \\
 \texttt{mn\_iad\_ib} & mining VA content per \$ of BUSINESS GFCF (mn\_ibx --- the ibx column, NOT the all-GFCF mn\_ib)\,\textsuperscript{\dag} & 0.024843 & \textsc{[status?]} \\
@@ -507,7 +502,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{n\_xag} & io\_bridge 0.005551 x s\_n 1.270867\,\textsuperscript{\dag} & 0.007054584432 & \textsc{[status?]} \\
 \texttt{n\_xnr} & DERIVED residual -- do not type (two-way form)\,\textsuperscript{\dag} & 0.06886 & \textsc{[status?]} \\
 \texttt{n\_xoth} & Non-market VA content of OTHER exports (the international-education leg), residual of the same export decomposition & 0.07451 & Cmp \\
-\texttt{n\_xres} & LIVE 2026-08-04 (io\_bridge 0.005433 x s\_n). Disable = set to n\_x. See above.\,\textsuperscript{\dag} & 0.006828370051 & \textsc{[status?]} \\
+\texttt{n\_xres} & LIVE 2026-08-04 (io\_bridge 0.005433 x s\_n). Disable = set to n\_x. See the rationale .md.\,\textsuperscript{\dag} & 0.006828370051 & \textsc{[status?]} \\
 \texttt{norm\_c\_inc} & DERIVED divisor; == 1 exactly at chi\_inc\_norm=0\,\textsuperscript{\dag} & 0.8012 & \textsc{[status?]} \\
 \texttt{o\_cst\_c} & \textsc{[undescribed]} & 0.017809337548 & \textsc{[status?]} \\
 \texttt{o\_cst\_g} & \textsc{[undescribed]} & 0.023313814201 & \textsc{[status?]} \\
@@ -539,7 +534,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{phi\_lfp} & W3.2 CALIBRATED (AU lfp feedback weak/COVID-dominated per estimate\_lfp\_hours): small-effect participation re-activation into the live u\_gap & 0.50 & Cal \\
 \texttt{phi\_mcapex\_dom} & = 0.553980 (0.826*0.670678); see comment above and research/MCAPEX\_SPILLOVER\_C4\_NOTE.md & 0.6253 & \textsc{[status?]} \\
 \texttt{phi\_mcapex\_nmk} & Non-market VA content of the mining-capex slot (= \texttt{chi\_mcapex} x \texttt{n\_ib}); exactly zero at \texttt{chi\_mcapex} = 0, where the \texttt{dln\_Q\_nmk\_dem} term it multiplies vanishes bitwise & 0.02148 & Cmp \\
-\texttt{phi\_msub} & LIVE. The coefficient is ONE BY ACCOUNTING (see above), not a calibration;\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
+\texttt{phi\_msub} & LIVE. The coefficient is ONE BY ACCOUNTING (rationale .md), not a calibration;\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{phi\_sup\_rec} & Stage E switch: sup\_rec\_E counterpart on (1) / off (0)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{phi\_w\_pdw} & contemporaneous pi\_w\_gap -> rent inflation pass-through & 0.0967 & \textsc{[status?]} \\
 \texttt{prod\_pub} & public-sector productivity growth ~ 0 (Baumol) in the govt deflator & 0.0 & \textsc{[status?]} \\
@@ -548,9 +543,9 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{psi\_qm} & mining utilisation response to commodity PRICE = 0 (supply/capacity-constrained; & 0.0 & \textsc{[status?]} \\
 \texttt{psi\_qm\_wd} & QUANTITY world-demand rationing leg yhat\_us(-1) -> q\_m\_gap (STRUCTURAL) & 0.1987 & \textsc{[status?]} \\
 \texttt{psi\_qm\_wd\_belief} & NIW-SUR posterior (prior/structural 0.1987, post sd 0.010; system pulls the US-gap loading down) & 0.0467 & \textsc{[status?]} \\
-\texttt{q\_iad\_cnr} & = imp\_cnr/imp\_c (Package A 2026-08-07; was leak-basis leak\_cnr/leak\_c\,\textsuperscript{\dag} & 1.251034898831 & \textsc{[status?]} \\
+\texttt{q\_iad\_cnr} & = imp\_cnr/imp\_c (Package A import basis)\,\textsuperscript{\dag} & 1.251034898831 & \textsc{[status?]} \\
 \texttt{q\_iad\_crent} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.09713 & \textsc{[status?]} \\
-\texttt{q\_iad\_xnr} & PACKAGE A v3 2026-08-07 (was v2 1.582860; v1 1.705474). Solved so the\,\textsuperscript{\dag} & 1.393101338754 & \textsc{[status?]} \\
+\texttt{q\_iad\_xnr} & PACKAGE A v3 2026-08-07 (was v2 1.582860; v1 1.705474).\,\textsuperscript{\dag} & 1.393101338754 & \textsc{[status?]} \\
 \texttt{q\_iad\_xres} & DERIVED residual -- do not type\,\textsuperscript{\dag} & 0.631 & \textsc{[status?]} \\
 \texttt{rho\_LB\_firms} & A-rated corporate spread persistence & 0.7997 & \textsc{[status?]} \\
 \texttt{rho\_abs} & demand-potential cointegration: dln\_Q\_nm\_dem -= theta\_dem*yhat\_nm\_resid(-1) error-corrects demand to potential & 0.90 & \textsc{[status?]} \\

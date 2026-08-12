@@ -6,17 +6,18 @@
 % PAYLOAD inside piQ is measured directly, never inferred from the Jacobian argument alone.
 %
 % gap(nl - lin) = Divisia payload (isolated by direct computation, W1.M10) + CES curvature
-% (ln_QN_nm) + u_meas_bev leaf nonlinearity. The Jacobian census below can only prove WHICH rows
+% (ln_QN_nm) + the b_G bilinear service leg. The Jacobian census below can only prove WHICH rows
 % are nonlinear, never how much of a shock's gap each row contributes -- that is what M10 does.
 %
 % CENSUS HISTORY: 1 (piQ only) -> 2 (piQ + ln_QN_nm, CES rewrite P-C) -> 3 (2026-08-03:
-% + u_meas_bev). u_meas_bev (au_pac.mod:3053, BEVERIDGE=2 leaf: nairu_rep*exp(100*u_gap/nairu_rep))
-% was ALWAYS nonlinear but invisible to the OLD scoped pn/pd probe (removed below) -- it never
-% touched u_gap/nairu_rep -- while the gate's own per-shock report already showed u_meas_bev as
-% the argmax gap variable for eps_i/eps_g, which is what surfaced the miss. Two independent
-% mechanical scans (REVIEW_algebra-units.md Sec.6 over all 411 compiled RHS strings;
-% REVIEW_closure.md Sec.1.3 by three scan methods) confirm the census is EXACTLY
-% {piQ, ln_QN_nm, u_meas_bev} -- no endo x exo products exist anywhere in the model.
+% + u_meas_bev) -> 3 (2026-08-13: u_meas_bev OUT with the Beveridge block, b_G IN).
+%   b_G is the cautionary one. Its F7b service leg (i_G-(i_ss+tp_ss))/100*w_G(-1) is an
+%   endo x endo PRODUCT and has been nonlinear since 659fbb20 (2026-08-09), but
+%   check_nl_report.txt was last regenerated 2026-08-07 (4bb788e4), so no census had run in the
+%   six days between. It surfaced only because the Beveridge removal forced a re-run. A GATE
+%   REPORT IS NOT PROOF THE GATE RAN -- the standing hazard, caught live.
+%   NB the old claim "no endo x exo products exist anywhere in the model" still holds; b_G is
+%   endo x endo, which the P2 probe covers.
 %
 % *** CODED AGAINST POST-FIX EQUATION TEXT -- READ BEFORE RUNNING ON THE PRE-FIX TREE ***
 % This gate's P4 probe, the piQ payload decomposition (M10), and the (A)/(B)/(C) legs assume the
@@ -45,7 +46,13 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 
 % ---- W1.M2: named census set (replaces the bare count; order-free set comparison below) ----
-NLSET = {'piQ','ln_QN_nm','u_meas_bev'};   % the complete census (2026-08-03; two independent mechanical scans)
+NLSET = {'piQ','ln_QN_nm','b_G'};   % measured census, re-derived 2026-08-13.
+                              % u_meas_bev LEFT with the Beveridge block (2026-08-13).
+                              % b_G ENTERED 2026-08-09 in 659fbb20 and was undetected for six
+                              % days: its F7b service leg is (i_G-(i_ss+tp_ss))/100*w_G(-1), an
+                              % endo x endo PRODUCT. check_nl_report.txt was last regenerated
+                              % 2026-08-07 (4bb788e4), so nothing had re-run the census since.
+                              % A gate report is not proof the gate ran.
 EXPECT_NLROWS = numel(NLSET);
 e = getenv('NL_ROWS'); if ~isempty(e), EXPECT_NLROWS = str2double(e); end   % override retained for emergency use; NOT an allowlist
 
@@ -309,7 +316,7 @@ L{end+1} = sprintf('live params: w_qn_nm=%.6g  pi_ss_au=%.6g   |   1/rcond(J0ss)
 L{end+1} = sprintf('ran=%d  backward(max|Jp1|<1e-10)=%d', ok, backward_ok);
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; assert_ss_resid, C5]  ss_ok=%d', ss_maxres, ss_ok);
 L{end+1} = '';
-L{end+1} = '---- census (W1.M2/M3): NLSET = {piQ, ln_QN_nm, u_meas_bev} ----';
+L{end+1} = '---- census (W1.M2/M3): NLSET = {piQ, ln_QN_nm, b_G} ----';
 L{end+1} = sprintf('EXPECT_NLROWS = %d (informational; NL_ROWS env override active: %d)', EXPECT_NLROWS, ~isempty(getenv('NL_ROWS')));
 L{end+1} = 'P1 (full-vector random probe, 2 scales x 2 draws, rng(20260803)):';
 for kk = 1:numel(P1_results)

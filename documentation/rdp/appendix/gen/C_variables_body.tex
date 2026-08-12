@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 b626dab377..., HEAD 82628e03f0, flags REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, exported 2026-08-11T22:36:49)
+% Source: dynare/aux/model_object.json (mod_sha1 ff1c8d64c1..., HEAD eb2cf60cfc, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-13T06:21:13)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -94,7 +94,6 @@ $\Delta \ln(\bar{y}^*)_{nm}$ & \texttt{dln\_y\_star\_nm} & Non-mining potential 
 $\Delta \ln(\bar{y}^*)_{nmk}$ & \texttt{dln\_y\_star\_nmk} & Non-market potential growth & log-diff \\
 $dy\_bar^{gap}$ & \texttt{dy\_bar\_gap} & Trend potential-output growth gap (random walk) & fraction \\
 $e$ & \texttt{e\_level} & Nominal exchange rate log-level & log \\
-$f^{gap}$ & \texttt{f\_gap} & Job-finding-rate gap [BEVERIDGE$\geq 1$] & gap \\
 $fw^{gap}$ & \texttt{fwstock\_gap} & Financial-wealth stock gap & fraction \\
 $g^{dem,gap}$ & \texttt{g\_dem\_gap} & Cumulated government demand gap (E4 stationary) & fraction \\
 $\hat{g}$ & \texttt{g\_hat} & Government consumption gap & fraction \\
@@ -125,9 +124,9 @@ $\bar{i}$ & \texttt{ibar} & AU neutral policy rate & pp/quarter \\
 $\bar{i}_{US}$ & \texttt{ibar\_us} & US neutral interest rate & pp/quarter \\
 $\hat{ih}$ & \texttt{ih\_hat} & Housing investment PAC short-run deviation & fraction \\
 $inc\_out^{gap}$ & \texttt{inc\_out\_gap} & Income outflow gap (foreign ownership) & fraction \\
-\texttt{iv\_ag} & \texttt{iv\_ag} & STAGE M: the FARM inventory position -- the part of a farm-output surprise that\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{iv\_ag} & \texttt{iv\_ag} & STAGE M: the FARM inventory position\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $iv^{gap}$ & \texttt{iv\_gap} & Inventory change contribution to GDP & fraction \\
-\texttt{iv\_m} & \texttt{iv\_m} & STAGE O: the MINING inventory position -- mining output produced and not\,\textsuperscript{\dag} & \textsc{[units?]} \\
+\texttt{iv\_m} & \texttt{iv\_m} & STAGE O: the MINING inventory position\,\textsuperscript{\dag} & \textsc{[units?]} \\
 $iv_{stock}$ & \texttt{iv\_stock} & Inventory stock gap & fraction \\
 $lev^{nfc,gap}$ & \texttt{lev\_nfc\_gap} & NFC leverage gap & pp \\
 $lfp^{gap}$ & \texttt{lfp\_gap} & Cyclical participation gap & fraction \\
@@ -298,7 +297,6 @@ $PV^{UIP}(i^{gap})$ & \texttt{pv\_i\_uip} & UIP-normalised rate present-value & 
 $PV(r^{lh,gap})$ & \texttt{pv\_r\_lh\_gap} & Mortgage-rate present-value auxiliary & fraction \\
 $PV(u^{gap})$ & \texttt{pv\_u\_gap} & Unemployment gap present-value (wage Phillips) & fraction \\
 $PV(\hat{yh})$ & \texttt{pv\_yh} & Permanent household income present-value auxiliary & fraction \\
-$q^{gap}$ & \texttt{q\_gap} & Vacancy-filling-rate gap [BEVERIDGE$=2$] & gap \\
 $q_m^{gap}$ & \texttt{q\_m\_gap} & Mining utilisation gap & fraction \\
 $qn_m^{abs}$ & \texttt{qn\_m\_abs} & Mining absorption into demand identity & composite \\
 \texttt{rKB\_hat} & \texttt{rKB\_hat} & Business user-cost gap (fraction): AR(1) on uc\_k\_gap(-1)/100, the real-WACC gap; enters the ib\_hat target with a minus at sigma\_nm.\,\textsuperscript{\dag} & \textsc{[units?]} \\
@@ -338,7 +336,6 @@ $\tau^{prop,gap}$ & \texttt{tau\_prop\_gap} & Property/land-tax rate gap & fract
 $\tau^{stamp,gap}$ & \texttt{tau\_stamp\_gap} & Stamp-duty rate gap & fraction \\
 $tb^{gap}$ & \texttt{tb\_gap} & Trade balance gap & fraction \\
 $tbn_{gdp}$ & \texttt{tbn\_gdp} & Trade balance (\% nominal GDP) & ratio \\
-$\theta^{gap}$ & \texttt{theta\_gap} & Labour-market tightness gap [BEVERIDGE$\geq 1$] & gap \\
 \texttt{tilt\_cst} & \texttt{tilt\_cst} & Construction composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_cst-weighted demand legs less s\_div\_cst x market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{tilt\_gds} & \texttt{tilt\_gds} & Goods composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_gds-weighted demand legs less s\_div\_gds x the market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
 \texttt{tilt\_svc} & \texttt{tilt\_svc} & Services composition tilt (fraction, SS=0), report-only: AR(0.95) cumulant of o\_svc-weighted demand legs less s\_div\_svc x the market total.\,\textsuperscript{\dag} & \textsc{[units?]} \\
@@ -347,8 +344,6 @@ $tp$ & \texttt{tp} & AU 10Y term premium & pp/quarter \\
 $\hat{tr}^{H,fisc}$ & \texttt{tr\_H\_fisc} & Fiscal (tau\_G-rule-driven) component of transfer income (Ricardian-netting twin) & fraction \\
 $tr_H^{real,gap}$ & \texttt{tr\_H\_real\_gap} & Countercyclical transfer income gap & fraction \\
 $u^{gap}$ & \texttt{u\_gap} & Unemployment gap & fraction \\
-$\hat{u}^{bev}$ & \texttt{u\_hat\_bev} & Unemployed count log-deviation [BEVERIDGE$\geq 1$] & gap \\
-$u^{meas,bev}$ & \texttt{u\_meas\_bev} & Unemployment level (pp, floored at 0) [BEVERIDGE$\geq 1$] & pp \\
 $u^{meas,rep}$ & \texttt{u\_meas\_rep} & Measured unemployment rate (reporting) & pp \\
 $u^{*,gap}$ & \texttt{u\_star\_gap} & Trend NAIRU gap & fraction \\
 $uc_h^{gap}$ & \texttt{uc\_h\_gap} & Real housing user-cost gap & fraction \\
@@ -356,8 +351,6 @@ $uc_k$ & \texttt{uc\_k} & Capital user cost & pp/quarter \\
 $uc_k^{gap}$ & \texttt{uc\_k\_gap} & Capital user-cost gap & fraction \\
 $uc^{trend}$ & \texttt{uc\_trend} & Trend real user cost (slow accumulator) & fraction \\
 $ustp^{gap}$ & \texttt{ustp\_gap} & US 10Y term-premium gap & pp/quarter \\
-$v^{gap}$ & \texttt{v\_gap} & Vacancy-posting log-gap [BEVERIDGE$\geq 1$] & gap \\
-$v^{*,gap}$ & \texttt{vstar\_gap} & Equilibrium vacancy-rate gap [BEVERIDGE$=2$] & gap \\
 $w_F$ & \texttt{w\_F} & Financial sector wealth stock & ratio/GDP \\
 $w_G$ & \texttt{w\_G} & Government wealth stock (net worth) & ratio/GDP \\
 $w^{G,res}$ & \texttt{w\_G\_res} & Resource-driven component of government net worth (superposition twin of w\_G) & fraction \\
@@ -412,7 +405,7 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_DIFF\_LAG\_905} & \texttt{AUX\_DIFF\_LAG\_905} & Dynare auxiliary: \texttt{diff(ln\_n\_level\_nm(-4))} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_46\_1} & \texttt{AUX\_ENDO\_LAG\_46\_1} & Dynare auxiliary: lag 1 of \texttt{i\_gap} & pp/quarter \\
 \texttt{AUX\_ENDO\_LAG\_223\_1} & \texttt{AUX\_ENDO\_LAG\_223\_1} & Dynare auxiliary: lag 1 of \texttt{s\_gap} & fraction \\
-\texttt{AUX\_ENDO\_LAG\_1098\_1} & \texttt{AUX\_ENDO\_LAG\_1098\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
+\texttt{AUX\_ENDO\_LAG\_1085\_1} & \texttt{AUX\_ENDO\_LAG\_1085\_1} & Dynare auxiliary: lag 1 of \texttt{pQ\_level\_nm\_cyc} & log \\
 \texttt{AUX\_ENDO\_LAG\_77\_1} & \texttt{AUX\_ENDO\_LAG\_77\_1} & Dynare auxiliary: lag 1 of \texttt{yhat\_nm\_dem} & fraction \\
 \texttt{AUX\_ENDO\_LAG\_117\_1} & \texttt{AUX\_ENDO\_LAG\_117\_1} & Dynare auxiliary: lag 1 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_117\_2} & \texttt{AUX\_ENDO\_LAG\_117\_2} & Dynare auxiliary: lag 2 of \texttt{dln\_k\_m} & see parent \\
@@ -429,22 +422,22 @@ $\hat{y}^{US}$ & \texttt{yhat\_us} & US output gap & fraction \\
 \texttt{AUX\_ENDO\_LAG\_117\_13} & \texttt{AUX\_ENDO\_LAG\_117\_13} & Dynare auxiliary: lag 13 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_117\_14} & \texttt{AUX\_ENDO\_LAG\_117\_14} & Dynare auxiliary: lag 14 of \texttt{dln\_k\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_117\_15} & \texttt{AUX\_ENDO\_LAG\_117\_15} & Dynare auxiliary: lag 15 of \texttt{dln\_k\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1143\_1} & \texttt{AUX\_ENDO\_LAG\_1143\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
-\texttt{AUX\_ENDO\_LAG\_1177\_1} & \texttt{AUX\_ENDO\_LAG\_1177\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_2} & \texttt{AUX\_ENDO\_LAG\_1177\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_3} & \texttt{AUX\_ENDO\_LAG\_1177\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_4} & \texttt{AUX\_ENDO\_LAG\_1177\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_5} & \texttt{AUX\_ENDO\_LAG\_1177\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_6} & \texttt{AUX\_ENDO\_LAG\_1177\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_7} & \texttt{AUX\_ENDO\_LAG\_1177\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_8} & \texttt{AUX\_ENDO\_LAG\_1177\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_9} & \texttt{AUX\_ENDO\_LAG\_1177\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_10} & \texttt{AUX\_ENDO\_LAG\_1177\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_11} & \texttt{AUX\_ENDO\_LAG\_1177\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_12} & \texttt{AUX\_ENDO\_LAG\_1177\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_13} & \texttt{AUX\_ENDO\_LAG\_1177\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_14} & \texttt{AUX\_ENDO\_LAG\_1177\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
-\texttt{AUX\_ENDO\_LAG\_1177\_15} & \texttt{AUX\_ENDO\_LAG\_1177\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1130\_1} & \texttt{AUX\_ENDO\_LAG\_1130\_1} & Dynare auxiliary: lag 1 of \texttt{e\_level} & log \\
+\texttt{AUX\_ENDO\_LAG\_1164\_1} & \texttt{AUX\_ENDO\_LAG\_1164\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_2} & \texttt{AUX\_ENDO\_LAG\_1164\_2} & Dynare auxiliary: lag 2 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_3} & \texttt{AUX\_ENDO\_LAG\_1164\_3} & Dynare auxiliary: lag 3 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_4} & \texttt{AUX\_ENDO\_LAG\_1164\_4} & Dynare auxiliary: lag 4 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_5} & \texttt{AUX\_ENDO\_LAG\_1164\_5} & Dynare auxiliary: lag 5 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_6} & \texttt{AUX\_ENDO\_LAG\_1164\_6} & Dynare auxiliary: lag 6 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_7} & \texttt{AUX\_ENDO\_LAG\_1164\_7} & Dynare auxiliary: lag 7 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_8} & \texttt{AUX\_ENDO\_LAG\_1164\_8} & Dynare auxiliary: lag 8 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_9} & \texttt{AUX\_ENDO\_LAG\_1164\_9} & Dynare auxiliary: lag 9 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_10} & \texttt{AUX\_ENDO\_LAG\_1164\_10} & Dynare auxiliary: lag 10 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_11} & \texttt{AUX\_ENDO\_LAG\_1164\_11} & Dynare auxiliary: lag 11 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_12} & \texttt{AUX\_ENDO\_LAG\_1164\_12} & Dynare auxiliary: lag 12 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_13} & \texttt{AUX\_ENDO\_LAG\_1164\_13} & Dynare auxiliary: lag 13 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_14} & \texttt{AUX\_ENDO\_LAG\_1164\_14} & Dynare auxiliary: lag 14 of \texttt{ln\_K\_m} & see parent \\
+\texttt{AUX\_ENDO\_LAG\_1164\_15} & \texttt{AUX\_ENDO\_LAG\_1164\_15} & Dynare auxiliary: lag 15 of \texttt{ln\_K\_m} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_138\_1} & \texttt{AUX\_ENDO\_LAG\_138\_1} & Dynare auxiliary: lag 1 of \texttt{ln\_n\_level} & see parent \\
 \texttt{AUX\_ENDO\_LAG\_182\_1} & \texttt{AUX\_ENDO\_LAG\_182\_1} & Dynare auxiliary: lag 1 of \texttt{tr\_H\_real\_gap} & fraction \\
 
@@ -528,7 +521,6 @@ $\varepsilon^{tr}$ & \texttt{eps\_tr} & Transfer-income gap innovation & fractio
 $\varepsilon^{uc,tr}$ & \texttt{eps\_uc\_tr} & Trend real-user-cost innovation & fraction \\
 $\varepsilon^{ustar}$ & \texttt{eps\_ustar} & Trend-NAIRU innovation & pp \\
 $\varepsilon^{ustp}$ & \texttt{eps\_ustp} & US 10Y term-premium gap shock & pp \\
-$\varepsilon^{v}$ & \texttt{eps\_v} & Vacancy-posting innovation [BEVERIDGE$\geq 1$] & fraction \\
 $\varepsilon^{var,c}$ & \texttt{eps\_var\_c} & Consumption measurement-error [OPS$=1$] & fraction \\
 $\varepsilon^{var,ib}$ & \texttt{eps\_var\_ib} & Business investment measurement-error [OPS$=1$] & fraction \\
 $\varepsilon^{var,ih}$ & \texttt{eps\_var\_ih} & Housing investment measurement-error [OPS$=1$] & fraction \\

@@ -2,7 +2,7 @@
 % Asserts that the nonlinear PERFECT-FORESIGHT solve (FR-BDF's MCE method, wp736 p.117) of a forward
 % regime is correct and agrees with the order-1 forward solution to FIRST order:
 %   - the model is FORWARD (max|lead Jac| > 1e-10);
-%   - nonlinear-Jacobian-row NAMED SET == NLSET (2026-08-03: {piQ, ln_QN_nm, u_meas_bev}; census
+%   - nonlinear-Jacobian-row NAMED SET == NLSET (2026-08-13: {piQ, ln_QN_nm, b_G}; census
 %     history 1->2->3, same as check_nl.m -- see that file's header for the full rationale);
 %   - the stacked-time Newton CONVERGES for every subset shock;
 %   - the LINEAR PF path (1st Newton step) matches Dynare's BK IRF (oo_.irfs) for fast-reverting vars
@@ -21,7 +21,13 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 reg = getenv('REGIME'); if isempty(reg), reg = '2'; end
 
 % ---- W1.M14: same named-census mechanism as check_nl.m (2 -> 3 rows) ----
-NLSET = {'piQ','ln_QN_nm','u_meas_bev'};   % the complete census (2026-08-03; two independent mechanical scans)
+NLSET = {'piQ','ln_QN_nm','b_G'};   % measured census, re-derived 2026-08-13.
+                              % u_meas_bev LEFT with the Beveridge block (2026-08-13).
+                              % b_G ENTERED 2026-08-09 in 659fbb20 and was undetected for six
+                              % days: its F7b service leg is (i_G-(i_ss+tp_ss))/100*w_G(-1), an
+                              % endo x endo PRODUCT. check_nl_report.txt was last regenerated
+                              % 2026-08-07 (4bb788e4), so nothing had re-run the census since.
+                              % A gate report is not proof the gate ran.
 EXPECT_NLROWS = numel(NLSET);
 e = getenv('NL_ROWS'); if ~isempty(e), EXPECT_NLROWS = str2double(e); end   % legacy override retained; NOT an allowlist
 

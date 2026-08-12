@@ -4,7 +4,7 @@
 % RUN FROM REPO ROOT: matlab -batch "addpath('dynare'); export_model_object"
 %
 % What it does: loads the ALREADY-COMPILED au_pac model object (dynare/+au_pac/driver.m,
-% which reflects the production flag set -- REGIME=0, BEVERIDGE=2, COMFX=0, OPS=0 -- the
+% which reflects the production flag set -- REGIME=0, COMFX=0, OPS=0 -- the
 % Dynare ifndef defaults, confirmed from dynare/au_pac.log: "Calling Dynare with arguments:
 % nograph", i.e. no -D override was given at the compile that produced the artifacts
 % currently on disk) and serialises the parts of M_ the appendix generators need to
@@ -97,7 +97,7 @@ assert(isstruct(M_) && isfield(M_, 'endo_nbr'), 'export_model_object: M_ was not
 dyn_flags = getenv('DYN_FLAGS');
 assert(isempty(strtrim(dyn_flags)), ...
     ['export_model_object: DYN_FLAGS is set to "%s". This script stamps flags as ' ...
-     'REGIME=0 BEVERIDGE=2 COMFX=0 OPS=0, so it must only ever run against the DEFAULT build. ' ...
+     'REGIME=0 COMFX=0 OPS=0, so it must only ever run against the DEFAULT build. ' ...
      'Recompile with DYN_FLAGS unset (matlab -sd dynare -batch "dynare au_pac.mod ...") and re-run.'], dyn_flags);
 
 % Structural corroboration: the insulated belief-VAR states exist ONLY under REGIME=0, so their
@@ -131,7 +131,7 @@ fprintf(fid, '    "dynare_ver": "%s",\n', M_.dynare_version);
 % build is the default one. flags_source records what was actually checked. It previously
 % claimed to quote dynare/au_pac.log but hardcoded the quoted text -- a fabricated provenance
 % string sitting one line below a fabricated flags block (both fixed 2026-07-28).
-fprintf(fid, '    "flags": {"REGIME": 0, "BEVERIDGE": 2, "COMFX": 0, "OPS": 0},\n');
+fprintf(fid, '    "flags": {"REGIME": 0, "COMFX": 0, "OPS": 0},\n');
 fprintf(fid, '    "flags_source": "%s"\n', esc(sprintf( ...
     ['verified at export: DYN_FLAGS empty (=> .mod @#ifndef defaults) AND REGIME=0-only ' ...
      'belief-VAR markers %s present in M_.endo_names; endo=%d orig_endo=%d exo=%d'], ...

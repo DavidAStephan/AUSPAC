@@ -390,8 +390,8 @@ def main():
 
     stamp_line1 = f"% GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py"
     stamp_line2 = (f"% Source: dynare/aux/model_object.json (mod_sha1 {mo['stamp']['mod_sha1'][:10]}..., "
-                   f"HEAD {mo['stamp']['repo_head'][:10]}, flags REGIME={flags['REGIME']} "
-                   f"BEVERIDGE={flags['BEVERIDGE']} COMFX={flags['COMFX']} OPS={flags['OPS']}, "
+                   f"HEAD {mo['stamp']['repo_head'][:10]}, flags "
+                   + " ".join(f"{k}={v}" for k, v in flags.items()) + ", "
                    f"exported {mo['stamp']['generated']})")
     stamp_line3 = "% Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv"
     stamp_line4 = "% Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)"
