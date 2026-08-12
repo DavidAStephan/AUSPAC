@@ -26,6 +26,11 @@ Blocks on:
   K. a PV discount factor (beta_c/beta_w/beta_uip/kappa_10) in au_pac.mod != its duplicate
      in dynare/aux/build_pv_var.m, which mints the VAR-PV literals (=> the backward and
      forward branches price DIFFERENT discounts; Check D cannot see it, 2026-08-11)
+  L. ANY hardcoded model constant in a dynare/{aux,paper,diagnostics,gates} script that no
+     longer matches the compiled model (dynare/aux/check_generator_constants.py, 2026-08-12).
+     The generalisation of Check K: it caught three stale belief parameters in the paper's
+     var-IRF figure generator, i.e. two PUBLISHED figures drawn from a companion that no
+     longer existed. Carries a verified allowlist for legitimate name-collisions/unit bridges.
   F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
      no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
   G. a line ADDED to research/ or documentation/ prose that quotes a parameter value the
@@ -312,6 +317,26 @@ def main():
                         f"    matlab -sd dynare/aux -batch \"build_pv_var\"\n"
                         f"    matlab -sd dynare/aux -batch \"patch_pv\"\n"
                         f"    dynare/aux/check_pv_literals.sh --repin")
+
+    # ---- Check L: generator-constant drift (2026-08-12) ----
+    # Generalises Check K from build_pv_var.m's four betas to every hardcoded model constant in
+    # dynare/{aux,paper,diagnostics,gates}. Trigger is deliberately WIDE -- au_pac.mod (a value
+    # moved) OR any of those scripts (a copy moved) -- because the defect is a DIVERGENCE and
+    # either side can open it. Reads model_object.json, so it is skipped (warn) when stale.
+    gen_trigger = check_all or touch_literals or touch_hsources or any(
+        re.match(r"^dynare/(aux|paper|diagnostics|gates)/.*\.(m|py)$", f) for f in staged)
+    if gen_trigger:
+        guard = os.path.join(REPO, "dynare", "aux", "check_generator_constants.py")
+        if not os.path.isfile(guard):
+            warnings.append("check_generator_constants.py not found; skipped Check L")
+        else:
+            r = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+            if r.returncode == 2:
+                warnings.append("model object unreadable/stale -- Check L could not run")
+            elif r.returncode != 0:
+                failures.append(
+                    "GENERATOR-CONSTANT DRIFT: a script's hardcoded copy of a model parameter "
+                    "no longer matches the compiled model.\n" + r.stdout.rstrip())
 
     # ---- Check E: structural-claim guard (2026-07-28) ----
     # A comment asserting "X feeds nothing live" / "is reporting-only" is a falsifiable claim

@@ -55,8 +55,21 @@ CLAIM_RE = re.compile(
     r'(?:feeds\s+nothing(?:\s+live)?|feeds\s+no\s+(?:dynamics|live)|'
     r'is\s+reporting[- ]only|is\s+read\s+by\s+nothing|is\s+never\s+read)',
     re.I)
+# WIDENED 2026-08-12. The claim can also appear as a BARE TRAILING PARENTHETICAL with no
+# adjacent subject -- "... mean-reverts (stationary) (report-only)". CLAIM_RE cannot attribute
+# that, so it was silently not judged, and one such tag on the nfa_gdp equation was FALSE for an
+# unknown period: nfa_gdp drives s_gap through the alpha_s_nfa FEER leg in both branches. The
+# subject is recovered from the equation the comment sits on -- its LHS, else the nearest
+# preceding [name='...'] tag.
+PAREN_CLAIM_RE = re.compile(r'\((?:report|reporting)[-\s]?only\)', re.I)
+NAME_TAG_RE = re.compile(r"name\s*=\s*'([A-Za-z_][A-Za-z0-9_]*)'")
+LHS_RE = re.compile(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=')
+
 # A correction note quotes the old wording; never re-flag our own retraction.
-RETRACTION_RE = re.compile(r'CORRECTED|previously read|That is false|is FALSE', re.I)
+RETRACTION_RE = re.compile(
+    r'CORRECTED|previously read|That is false|(?:is|was|were)\s+FALSE|'
+    r'NOT\s+report[-\s]?only|tag\s+removed', re.I)   # widened 2026-08-12: a retraction that
+# says "was FALSE" or "NOT report-only" quotes the old wording and must not be re-flagged.
 
 DECL_OPEN = re.compile(r'^\s*(?:var|varexo|parameters)\b')
 TAG_RE = re.compile(r'^\s*\[')
@@ -162,16 +175,34 @@ def main():
         return None
 
     failures, checked, unparsed = [], 0, 0
+    last_tag = None
     for i, raw in enumerate(lines, 1):
+        tagm = NAME_TAG_RE.search(raw)
+        if tagm:
+            last_tag = tagm.group(1)
         if '//' not in raw:
             continue
-        comment = raw.split('//', 1)[1]
+        code, comment = raw.split('//', 1)[0], raw.split('//', 1)[1]
         m = CLAIM_RE.search(comment)
-        if not m:
+        if m:
+            subject = m.group(1)
+        elif PAREN_CLAIM_RE.search(comment):
+            # Bare parenthetical: attribute ONLY to this line's own equation LHS. The nearest
+            # preceding [name='...'] tag is deliberately NOT used as a fallback -- a section
+            # header such as "=== DWELLINGS ... (report-only) ===" makes no claim about any one
+            # variable, and attributing it to whatever equation happened to precede it produces
+            # a confident false positive. No LHS, no judgement.
+            lhsm = LHS_RE.match(code)
+            if lhsm is None:
+                unparsed += 1
+                if verbose:
+                    print(f"  UNPARSED  line {i}: '(report-only)' not attached to an equation")
+                continue
+            subject = lhsm.group(1)
+        else:
             continue
         if RETRACTION_RE.search(comment):
             continue
-        subject = m.group(1)
         if subject not in names:
             unparsed += 1
             if verbose:

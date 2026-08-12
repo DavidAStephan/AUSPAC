@@ -145,7 +145,7 @@ unit Jacobian). The belief Phillips and Okun rows are
   \label{eq:belief_okun}
   b^{\hat{u}}_t \;=\; \rho_u\,b^{\hat{u}}_{t-1} \;+\; \kappa_{okun}\,\hat{y}^{au,b}_{t},
 \end{equation}
-with $\lambda^{bel}_{\pi} = 0.2531$, $\kappa^{bel}_{\pi} = 5.12$ (in model-native units, a
+with $\lambda^{bel}_{\pi} = 0.2578$, $\kappa^{bel}_{\pi} = 5.12$ (in model-native units, a
 positive slope confirmed by sign-truncated Gibbs sampling), Okun persistence $\rho_u = 0.8261$,
 and contemporaneous Okun slope $\kappa_{okun} = -0.1143$. The three ``live-read'' inflation
 seams in equation~\eqref{eq:belief_phillips} are lagged realised values that prevent the companion
@@ -518,15 +518,22 @@ full model.
   \includegraphics[width=0.95\textwidth]{var_irf_rate.pdf}
   \caption{Standalone belief-VAR impulse responses to a 100~bp monetary shock
     ($\varepsilon^{\hat{\imath}}$).
-    Each panel shows one belief state's response, in model-native units, over 40~quarters.
+    Each panel shows one belief state's response over 40~quarters, in the display units given in the note below.
     The non-mining gap $b^{\hat{y},nm}$ troughs at $-0.19$~per cent near quarter~5; the belief
-    unemployment gap $b^{\hat{u}}$ peaks at $+0.07$~pp near quarter~11; belief inflation
+    unemployment gap $b^{\hat{u}}$ peaks at $+0.07$~pp near quarter~9; belief inflation
     $b^{\hat{\pi}}$ troughs at $-0.008$~per cent per quarter near quarter~6.}
   \label{fig:var_irf_rate}
   \par\smallskip
-  \noindent\textit{Note:} Responses computed from the estimated reduced-form companion matrix
-  $\Phi = A_0^{-1}A_1$ (NIW-SUR vintage, 1993:Q1--2024:Q3). All scales are model-native units:
-  fraction class for gaps, per cent per quarter for $b^{\hat{\pi}}$ and $b^{\hat{\imath}}$.
+  \noindent\textit{Note:} Responses computed by \texttt{dynare/paper/make\_rdp\_var\_irfs.m}, which
+  reads the reduced-form companion $\Phi = A_0^{-1}A_1$ directly from the compiled
+  \texttt{esat\_consumption} model via Dynare's \texttt{get\_companion\_matrix} (NIW-SUR vintage,
+  1993:Q1--2024:Q3; $23$ states, $\max|\mathrm{eig}(\Phi)| = 0.985$, the same object and value as
+  Section~\ref{sec:belief_var}). The ten panels are selected from it by name. Scales are display
+  units: per cent for the fraction-class gaps, percentage points for $b^{\hat{u}}$, and per cent
+  per quarter for the percent-class $b^{\hat{\imath}}$ and $b^{\hat{\pi}}$. Five panels are
+  identically zero under the policy shock because the companion is block-recursive: mining,
+  dwellings, US demand, fiscal and the exchange rate carry no belief-rate leg, the last by the
+  insulation design described above.
 \end{figure}
 
 \begin{figure}[t]
@@ -535,7 +542,7 @@ full model.
   \caption{Standalone belief-VAR impulse responses to a 1~pp US output gap
     shock ($\varepsilon^{q,us}$).
     A positive US gap raises the belief non-mining gap $b^{\hat{y},nm}$ modestly (peak
-    $+0.005$~per cent near quarter~2 via the US spillover $\delta = 0.0033$), the belief
+    $+0.007$~per cent near quarter~6 via the US spillover $\delta = 0.0033$), the belief
     unemployment gap narrows, belief inflation rises, and the belief policy rate edges up.}
   \label{fig:var_irf_world}
   \par\smallskip

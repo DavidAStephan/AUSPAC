@@ -3695,7 +3695,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	gni_gap = 100 * yhat_au + w_x_res * w_x * pcom_level - inc_out_gap;   // P2: GNI trading gain reads the observed price level (permanent + transitory)
 	// RESOURCE-FISCAL satellite: CIT + royalty windfall, pp-of-GDP. Not routed through tau_CIT_gap; reporting.
 	[blockname='',name='rev_res_gap']
-	rev_res_gap = chi_cit_gdp * pcom_level + chi_roy_gdp * pcom_level(-1);   // P2 (2026-06-25): resource royalties/CIT are a FLOW proportional to the observed price LEVEL -> a permanent ToT durably lifts the resource-fiscal flow (report-only)
+	rev_res_gap = chi_cit_gdp * pcom_level + chi_roy_gdp * pcom_level(-1);   // P2 (2026-06-25): resource royalties/CIT are a FLOW proportional to the observed price LEVEL -> a permanent ToT durably lifts the resource-fiscal flow. Feeds ONLY gov_debt_res (:3700), a terminal accumulator that nothing reads -- so this is reporting in substance, but it is NOT tagged report-only: gov_debt_res carries a self-lag and Check E correctly treats that as dynamic.
 	[blockname='',name='gov_debt_res']
 	gov_debt_res = gov_debt_res(-1) - rev_res_gap;
 
@@ -4656,7 +4656,7 @@ steady_state_model;
     yhat_nmk_dem = 0;       // realized non-market residual gap
     qn_m_abs       = 0;       // smoothed mining-capacity absorption driver
     iv_stock       = 0;       // inventory stock-EC (detrended SS)
-    iv_gap         = 0;       // inventories/stockbuilding gap (report-only)
+    iv_gap         = 0;       // inventories/stockbuilding gap. ⚠ NOT report-only (tag removed 2026-08-12): iv_gap is a DIRECT TERM in the GDP identity ln_Q (:3178).
     iv_ag          = 0;       // STAGE M farm inventory position (SS=0: yhat_ag_gap is a mean-reverting gap)
     iv_m           = 0;       // STAGE O mining inventory position (SS=0: q_m_gap is a mean-reverting gap)
     xdd_absm       = 0;       // PEER-B-residual candidate absorption object (SS=0: all deviation-form terms)
@@ -4668,8 +4668,8 @@ steady_state_model;
     ln_IHN         = 0;
     ln_GN          = 0;
     tbn_gdp        = 0;
-    tb_gap         = 0;       // trade-balance (net-exports) gap (report-only)
-    nfa_gdp        = 0;       // NFA-to-GDP accumulator (report-only)
+    tb_gap         = 0;       // trade-balance (net-exports) gap. ⚠ NOT report-only: tb_gap is read by nfa_gdp (and thence s_gap) and by ca_gap.
+    nfa_gdp        = 0;       // NFA-to-GDP accumulator. ⚠ NOT report-only (tag removed 2026-08-12, second instance): nfa_gdp drives s_gap via the alpha_s_nfa FEER leg in both branches.
     nfa_bar        = 0;       // commodity-trend-implied permanent NIIP level (pcom_bar=0 at SS)
     ca_gap         = 0;       // current-account/GDP gap (report-only)
     inc_out_gap    = 0;
