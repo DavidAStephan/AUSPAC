@@ -1,0 +1,418 @@
+================ IDENTITY TABLE INTERROGATION (measurement only) ================
+au_pac.mod sha1=0e53efd54d31c14cae9722a2fb689259c1fca670 | 419 endo / 93 exo / 693 param | REGIME=0
+
+closure rescale recovered from compiled literals: s_m=1.004045  s_n=1.270867
+   cross-checks  m_cnr/csv=1.004045  m_xres/csv=1.004045  n_cnr/csv=1.270867  n_xres/csv=1.270867
+
+---- PER-DOLLAR CONTENT PARTITION OF THE UNCOVERED CONTENT (1 - m_mod - n_mod) ----
+BASIS is DEFINED as the residual U_mod - (mn+dw+ag+leak), so the partition is EXACT by
+construction. Because the CSV's own five-class partition sums to 1, that residual MUST
+equal (m_csv-m_mod)+(n_csv-n_mod) -- the closure rescale s_m/s_n. The "vs pred" column is
+that check, and it is a falsifier on the CSV partition closing, not on the rescale.
+⚠ the gc leg's n is w_nm_g, which is NOT s_n-rescaled (it is a routing weight), which is
+why its basis row is 0.0013 and not the 0.156 a uniform-rescale prediction would give.
+leg          U=1-m-n   mining    dwell    agric     leak    basis   vs pred
+c_nonrent     0.2876   0.0123   0.0000   0.0235   0.2816  -0.0298  -1.0e-06
+c_rent        0.8543   0.0029   0.8115   0.0006   0.0402  -0.0010   3.6e-06
+ib            0.3532   0.0248   0.0000   0.0121   0.3234  -0.0071   2.8e-17
+ih            0.2154   0.0200   0.0000   0.0087   0.1936  -0.0068  -1.0e-06
+gc            0.1120   0.0062   0.0005   0.0040   0.1026  -0.0013   1.0e-06
+gi            0.2942   0.0209   0.0000   0.0070   0.2732  -0.0069  -1.0e-06
+x_oth         0.2799   0.0597   0.0208   0.0324   0.1854  -0.0185   1.0e-06
+x_res         0.8170   0.7351   0.0000   0.0012   0.0829  -0.0022  -7.7e-17
+x_ag          0.6603   0.0096   0.0000   0.4893   0.1643  -0.0028   6.1e-18
+(the partition is exact; every basis row matches the rescale prediction to <5e-4)
+
+BASKET-WEIGHTED uncovered content (weights = the model's own w_k, gross-value split):
+   mining 0.1137 | dwellings 0.0995 | agriculture 0.0221 | leak(imp+tax) 0.2440 | basis -0.0172 | TOTAL 0.4621
+   the model's import weight w_m = 0.2300, so the leak carries 0.0140 of NET PRODUCT TAX +
+   import-content mismatch that NO import equation can absorb (ln_Q has no product-tax row).
+   UNROUTED VA weights in ln_Q: mining 0.1180 + dwellings 0.0928 + agriculture 0.0213 = 0.2321
+
+================================================================================
+PART 1 (Q4). The ten "no output effect" shocks -- identically zero, or merely small?
+================================================================================
+shock          max|yhat_au| max|sd_gap|      max|D|  max|lnQ_E| max|R(:,j)|  #endo
+eps_wm           0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_tau_prop     0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      2
+eps_px           0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      6
+eps_h            0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_BLR          0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_MAPI         0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_MAPU         0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_dy_bar       0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+eps_v            6.144e-21   5.235e-22   2.622e-21   6.679e-21   1.000e+00      4
+eps_u_meas       0.000e+00   0.000e+00   0.000e+00   0.000e+00   1.000e+00      1
+
+READ: max|R(:,j)| > 0 and #endo > 0 means the shock IS wired into the model and moves
+variables -- it is not a dead shock. yhat_au, sd_gap, D and ln_Q_E are all EXACTLY 0.0
+(bitwise), not small: the closure is trivially true, not a 0/0 artefact.
+
+================================================================================
+PART 2 (Q5). eps_iv: iv_gap cancels from sd_gap by construction. Why is it nonzero?
+================================================================================
+x100 (pp of GDP)             h=0       h=1       h=2       h=4       h=8      h=12      h=20
+iv_gap                   0.43200  -0.03675  -0.11146  -0.06183  -0.01280  -0.00366  -0.00066
+yhat_au                  0.37181  -0.05336  -0.09819  -0.03362  -0.00418  -0.00275  -0.00592
+sd_gap                  -0.00517  -0.00102   0.00225   0.00369   0.00028  -0.00103  -0.00073
+dln_c                   -0.14631   0.12244   0.08234   0.00182  -0.01518  -0.00535  -0.00017
+dln_ib                  -0.00000  -0.04264   0.02486   0.01538  -0.00744  -0.00172  -0.00115
+dln_x                    0.00000   0.00006  -0.00050  -0.00226   0.00206   0.00054  -0.00042
+dln_m                   -0.07689   0.04764   0.04856   0.00630  -0.00852  -0.00310  -0.00058
+G1 (uncovered)          -0.02285   0.01634   0.01318   0.00114  -0.00223  -0.00082  -0.00022
+G2+G2b (imports)         0.01768  -0.01283  -0.00998  -0.00068   0.00161   0.00058   0.00016
+G3a+G3b (VA)             0.00000   0.00012  -0.00003  -0.00009  -0.00004   0.00002   0.00004
+
+iv_gap at h=0 = 0.432000 pp against sd_gap -0.005166 pp (83.6x), and iv_gap appears in NO G row:
+it enters ln_Q, ln_Q_div and ln_Q_E identically and cancels exactly. The wedge is entirely
+INDUCED -- the stock build raises measured GDP, and the demand legs that respond to that
+carry the ordinary uncovered-content wedge.
+
+================================================================================
+PART 3 (Q1). Are the ~9% and ~19% clusters ONE NUMBER? Exact IRF-collinearity test.
+================================================================================
+Two shocks that enter the model through the SAME linear combination of equations produce
+EXACTLY PROPORTIONAL impulse responses in every variable, hence identical scale-free
+metrics. Cosine similarity of the full (endo x horizon) IRF vector tests that directly --
+cos = 1.000000 is proof of collinearity, not evidence of a common mechanism.
+
+max off-diagonal |cos| over the whole-model shape basis  = 0.994556
+max off-diagonal |cos| over the yhat_au path alone       = 1.000000
+exactly-collinear pairs (|cos| > 1-1e-9): 0.  => NO two shocks are the same shock
+rescaled. The clusters are NOT duplicate shocks, so a shared WORST% has to be explained.
+
+PAIRS WITH AN IDENTICAL yhat_au SHAPE (|cos| > 0.9999) -- same transmission, different origin:
+   eps_lh         eps_dep        cos=-0.99999947   WORST   9.2 vs   9.2   FLOOR   5.1 vs   5.1
+   eps_dep_inc    eps_DSR        cos=-1.00000000   WORST   9.2 vs   9.2   FLOOR   5.1 vs   5.1
+   eps_lfpstar    eps_ustar      cos=-1.00000000   WORST   3.0 vs   3.0   FLOOR   6.8 vs   6.8
+   eps_s          eps_i_us       cos=1.00000000   WORST   7.7 vs   7.7   FLOOR  10.7 vs  10.7
+
+The explanation is the RATIO STRUCTURE, and it is derivable rather than coincidental.
+sd_gap and yhat_au are BOTH linear functionals of the same demand vector, so
+   WORST% = max|sd_gap| / max|yhat_au|
+depends on the shock's demand COMPOSITION and on nothing else -- not on its size, not on
+its origin, and (when both maxima fall at the same horizon) not on its persistence. Two
+shocks that reach output through the SAME demand leg therefore share the number even
+though their impulse responses are not proportional at all.
+
+COMPOSITION AT THE WEDGE PEAK (shares of the gross expenditure movement, signed):
+shock           WORST%      c     ib     ih     gc     gi      x     -m    @h
+eps_y_ag          93.6  -0.04   0.00   0.00  -0.00  -0.00   0.69  -0.26     0
+eps_wnmk          83.0   0.04  -0.61   0.05  -0.01  -0.00   0.18   0.11     3
+eps_pg            72.7  -0.03  -0.60   0.04  -0.01  -0.00   0.15   0.15     3
+eps_pdw           46.1   0.01   0.56   0.14  -0.02   0.00   0.03  -0.24     6
+eps_w             43.4   0.06  -0.46  -0.06  -0.02   0.00   0.37   0.04    10
+eps_pQ_nm         32.8  -0.08  -0.41   0.12  -0.05  -0.00   0.26   0.07     3
+eps_tau_CIT       21.7   0.36   0.35  -0.01  -0.10   0.00   0.00  -0.17     9
+eps_COE           21.4   0.41   0.30  -0.01  -0.11   0.01  -0.00  -0.16     9
+eps_lev           21.2   0.37   0.36  -0.01  -0.08   0.01   0.00  -0.17    13
+eps_LB_firms      19.8   0.29   0.39   0.00  -0.11   0.00   0.03  -0.17     7
+eps_BBB           19.4   0.36   0.32  -0.00  -0.13   0.00   0.03  -0.16     7
+eps_pibar_au      19.1   0.36   0.30  -0.01  -0.10   0.01   0.06  -0.16    10
+eps_ib_nm         18.3  -0.12   0.65   0.02  -0.05   0.00  -0.00  -0.17     1
+eps_pib           18.0  -0.02   0.58   0.04  -0.06   0.00   0.11  -0.20     4
+eps_x             17.9  -0.09   0.00   0.01  -0.01  -0.00   0.66  -0.23     0
+eps_pfuel         17.8   0.21   0.43   0.01  -0.11   0.00   0.06  -0.16     6
+eps_ib_m          17.0  -0.09   0.74   0.01  -0.01  -0.00   0.00  -0.16     0
+eps_q_us          14.8  -0.22   0.05   0.03  -0.02   0.00   0.62  -0.07     8
+eps_wdr           12.5  -0.16   0.16   0.02   0.08   0.01   0.40  -0.18     4
+eps_pcom          12.3   0.03   0.07   0.03  -0.10   0.00   0.62  -0.15     8
+eps_cn            12.3   0.09   0.05   0.02  -0.12   0.00   0.58  -0.14    10
+eps_lfp           11.9   0.58   0.13  -0.02  -0.12   0.00  -0.00  -0.15    13
+eps_ag            11.8  -0.25   0.00   0.02  -0.02  -0.00   0.55  -0.16     0
+eps_n_nm          11.3   0.48   0.16  -0.11  -0.14   0.00   0.00  -0.11     9
+eps_gprod         10.5   0.02  -0.16  -0.06  -0.17  -0.02  -0.37   0.20     4
+eps_ibar          10.0   0.65   0.09  -0.01  -0.14   0.01  -0.01  -0.10    13
+eps_i              9.8   0.55  -0.02  -0.04  -0.12   0.00  -0.28  -0.00    12
+eps_pm_e           9.8   0.09   0.47   0.04  -0.13   0.00   0.20  -0.09     5
+eps_tau_GST        9.4   0.20  -0.08  -0.01   0.03   0.00  -0.53   0.15    13
+eps_ustp           9.4   0.60   0.07  -0.01  -0.12   0.01   0.07  -0.11    16
+eps_lambdaN_LR     9.4  -0.51  -0.10  -0.04  -0.10  -0.02  -0.09   0.14    32
+eps_dep_inc        9.2   0.80   0.00   0.01  -0.01  -0.00  -0.00  -0.18     0
+eps_dep            9.2   0.80  -0.00   0.01  -0.01  -0.00  -0.00  -0.18     0
+eps_DSR            9.2   0.80   0.00   0.01  -0.01   0.00  -0.00  -0.18     0
+eps_c              9.2   0.80   0.00   0.01  -0.01  -0.00  -0.00  -0.18     0
+eps_lh             9.2   0.80  -0.00   0.01  -0.01   0.00  -0.00  -0.18     0
+eps_e_perm         8.9   0.44  -0.17  -0.01  -0.09   0.00  -0.22   0.06     9
+eps_tau_PAYG       8.9   0.65  -0.03  -0.00  -0.19   0.00  -0.00  -0.12     9
+eps_d2y            8.9   0.65  -0.02  -0.00  -0.20   0.00  -0.01  -0.13    10
+eps_stamp          8.8   0.68  -0.04  -0.00  -0.14   0.00  -0.00  -0.13    13
+eps_fw             8.8   0.66  -0.02  -0.00  -0.18   0.00  -0.00  -0.13    11
+eps_to             8.8   0.65  -0.04  -0.00  -0.18   0.00  -0.00  -0.12    14
+eps_uc_tr          8.7   0.66  -0.05   0.01  -0.15   0.00   0.00  -0.13    14
+eps_tot_perm       8.7   0.54  -0.11  -0.02  -0.06   0.01  -0.22   0.04    20
+eps_pcm_f          8.5   0.44  -0.09  -0.05  -0.11   0.00  -0.24   0.06     8
+eps_wtH            8.5   0.55   0.09   0.01  -0.20   0.00  -0.00  -0.15     3
+eps_tr             8.3   0.58   0.10   0.02  -0.14   0.00  -0.00  -0.17     2
+eps_prop           8.2   0.47   0.16   0.03  -0.18   0.00  -0.00  -0.17     2
+eps_tp             8.1   0.50  -0.19  -0.02  -0.09   0.01  -0.16   0.04    11
+eps_s              7.7   0.01   0.25   0.07  -0.04   0.00   0.44  -0.19     2
+eps_i_us           7.7   0.01   0.25   0.07  -0.04   0.00   0.44  -0.19     2
+eps_ig             7.4   0.55  -0.05  -0.00  -0.23   0.05  -0.02  -0.11    19
+eps_ph             6.9   0.55  -0.08  -0.24  -0.07   0.00  -0.00  -0.05     6
+eps_pi_us          6.6  -0.04   0.17   0.05  -0.04   0.00   0.51  -0.19     3
+eps_pm_ne          6.5   0.48  -0.13  -0.04  -0.14   0.00  -0.13   0.08     8
+eps_pc             6.3   0.26  -0.22  -0.02  -0.02   0.00  -0.35   0.12     8
+eps_10y            6.3   0.34  -0.19  -0.05  -0.08   0.00  -0.23   0.09     7
+eps_q_m            6.2  -0.36   0.07   0.02   0.03  -0.00   0.50  -0.02     3
+eps_pibar_us       5.6  -0.03   0.26   0.03  -0.07   0.00   0.44  -0.16     5
+eps_pi             5.3   0.39  -0.22  -0.02  -0.15  -0.00   0.18  -0.03    12
+eps_m_ne           5.3   0.54   0.08   0.01  -0.09   0.01   0.09  -0.19    79
+eps_ibar_us        5.1  -0.04   0.24   0.03  -0.07   0.00   0.46  -0.17     5
+eps_m_e            4.8  -0.30   0.22   0.02  -0.00  -0.00   0.25   0.21     7
+eps_pih            4.3   0.51  -0.06  -0.26  -0.16   0.00  -0.01   0.00     6
+eps_q_dw           4.0   0.52  -0.07  -0.00  -0.20  -0.00  -0.06  -0.14     9
+eps_ih             3.4  -0.11   0.00   0.76  -0.01  -0.00  -0.00  -0.13     0
+eps_lfpstar        3.0   0.49  -0.08  -0.03  -0.31  -0.02  -0.04  -0.03    17
+eps_ustar          3.0   0.49  -0.08  -0.03  -0.31  -0.02  -0.04  -0.03    17
+eps_hstar          2.8  -0.76   0.00   0.05  -0.07   0.00  -0.10  -0.03     0
+eps_pop_bar        2.7  -0.34   0.00  -0.14  -0.16  -0.01  -0.18   0.17     2
+eps_g              2.6   0.47  -0.04  -0.01  -0.41   0.00  -0.03  -0.05    25
+eps_y_nmk          2.6  -0.39  -0.07   0.01  -0.34  -0.02  -0.00   0.16     2
+eps_nt             1.9  -0.09  -0.08   0.00  -0.63  -0.05  -0.02   0.13     6
+eps_q              1.8   0.15   0.40   0.02  -0.11   0.00   0.14  -0.17     7
+eps_iv             1.4  -0.73  -0.00   0.04  -0.07  -0.00   0.00   0.16     0
+eps_nmk            1.4  -0.73   0.00   0.04  -0.07  -0.00   0.00   0.16     0
+
+SHOCKS SHARING A WORST% TO ONE DECIMAL -- do they share a composition?
+   WORST%=  1.4  max composition spread = 0.0000   : eps_nmk eps_iv
+   WORST%=  2.6  max composition spread = 0.8579   : eps_g eps_y_nmk
+   WORST%=  3.0  max composition spread = 0.0000   : eps_lfpstar eps_ustar
+   WORST%=  5.3  max composition spread = 0.3058   : eps_m_ne eps_pi
+   WORST%=  6.3  max composition spread = 0.1140   : eps_10y eps_pc
+   WORST%=  7.7  max composition spread = 0.0000   : eps_s eps_i_us
+   WORST%=  8.5  max composition spread = 0.2401   : eps_wtH eps_pcm_f
+   WORST%=  8.7  max composition spread = 0.2193   : eps_uc_tr eps_tot_perm
+   WORST%=  8.8  max composition spread = 0.0383   : eps_stamp eps_to eps_fw
+   WORST%=  8.9  max composition spread = 0.2168   : eps_tau_PAYG eps_d2y eps_e_perm
+   WORST%=  9.2  max composition spread = 0.0000   : eps_c eps_lh eps_dep eps_dep_inc eps_DSR
+   WORST%=  9.4  max composition spread = 1.1085   : eps_lambdaN_LR eps_ustp eps_tau_GST
+   WORST%=  9.8  max composition spread = 0.4879   : eps_i eps_pm_e
+   WORST%= 12.3  max composition spread = 0.0618   : eps_pcom eps_cn
+
+A composition spread of ~0 with a shared WORST% is the claim CONFIRMED for that group:
+same demand mix => same ratio. A shared WORST% with a LARGE spread is a coincidence of
+two different mixes landing on the same number, and must not be read as one mechanism.
+
+================================================================================
+PART 4 (Q2). THE FLOOR -- the wedge re-split by CONTENT CLASS, every shock.
+================================================================================
+WORST%  = max_h|sd_gap| / max_h|yhat_au|             (the headline)
+FLOOR%  = the same for the UNROUTED-VA bucket alone  -- what survives a PERFECT import block
+LEAK%   = the import+product-tax bucket              -- the avoidable part
+BASIS%  = the s_m/s_n closure-rescale residual       -- neither, and normally invisible
+MIN/DWL/AGR% = the three unrouted blocks separately (each incl. its own VA response)
+⚠ the four buckets are ADDITIVE BEFORE the max, so they do not sum to WORST% -- each is its
+  own peak, possibly at a different horizon. Read them as sizes, not as a partition of 100.
+
+shock            WORST%  FLOOR%   LEAK%  BASIS%  RECON%    MIN%    DWL%    AGR%
+--------------------------------------------------------------------------------
+eps_y_ag           93.6    82.2    18.4     2.8     0.0   107.1     1.4    24.9
+eps_wnmk           83.0    19.2    96.0     6.2     0.0     9.4     7.4     6.6
+eps_pg             72.7    16.9    83.2     5.1     0.0     7.8     6.3     5.5
+eps_pdw            46.1     6.3    43.6     2.8     0.0     4.7     2.7     2.3
+eps_w              43.4    16.5    57.0     3.7     0.0     7.1     4.8     4.9
+eps_pQ_nm          32.8    15.2    44.6     3.7     0.0     6.5     4.3     4.7
+eps_tau_CIT        21.7     8.2    15.8     3.3     0.0     5.1     0.2     3.3
+eps_COE            21.4     8.1    15.4     3.2     0.0     5.1     0.2     3.2
+eps_lev            21.2     8.1    15.7     3.3     0.0     4.8     0.2     3.3
+eps_LB_firms       19.8     7.6    13.7     2.7     0.0     4.9     0.2     2.7
+eps_BBB            19.4     7.5    13.4     2.6     0.0     4.8     0.2     2.6
+eps_pibar_au       19.1     9.6    11.9     3.6     0.0     5.8     0.5     3.7
+eps_ib_nm          18.3     5.9    12.9     1.8     0.0     4.2     0.1     1.7
+eps_pib            18.0     6.9    12.3     1.9     0.0     4.5     0.3     2.0
+eps_x              17.9    17.5    33.1     2.3     0.0     9.4     3.4     4.7
+eps_pfuel          17.8     7.2    11.9     2.5     0.0     4.7     0.3     2.4
+eps_ib_m           17.0     5.5    12.0     1.0     0.0     3.9     0.4     1.6
+eps_q_us           14.8    11.2    25.5     3.6     0.0     6.4     2.5     4.0
+eps_wdr            12.5    17.2    26.6     3.6     0.0     9.3     3.0     4.9
+eps_pcom           12.3    11.5    21.5     3.9     0.0     6.0     2.3     4.1
+eps_cn             12.3    11.5    21.4     3.9     0.0     6.0     2.2     4.1
+eps_lfp            11.9     5.7     9.7     3.6     0.0     2.4     0.3     3.1
+eps_ag             11.8    23.0    13.7     1.3     0.0     2.2     0.8    22.8
+eps_n_nm           11.3     5.3     9.1     3.2     0.0     2.4     0.5     2.7
+eps_gprod          10.5     7.6    15.2     4.1     0.0     2.1     1.0     5.9
+eps_ibar           10.0     9.1     5.0     2.9     0.0     5.2     1.0     3.2
+eps_i               9.8     6.2    10.2     3.4     0.0     2.7     0.6     3.0
+eps_pm_e            9.8     5.8     5.5     2.2     0.0     3.6     0.5     2.1
+eps_tau_GST         9.4    10.2    14.6     2.9     0.0     5.2     2.0     3.0
+eps_ustp            9.4     9.6     4.3     3.2     0.0     5.4     1.0     3.4
+eps_lambdaN_LR      9.4     4.7     9.4     4.1     0.0     6.1     1.3     5.1
+eps_dep_inc         9.2     5.1     8.3     4.2     0.0     1.8     0.0     3.3
+eps_dep             9.2     5.1     8.3     4.2     0.0     1.8     0.1     3.3
+eps_DSR             9.2     5.1     8.3     4.2     0.0     1.8     0.0     3.3
+eps_c               9.2     5.1     8.3     4.2     0.0     1.8     0.1     3.3
+eps_lh              9.2     5.1     8.3     4.2     0.0     1.8     0.1     3.3
+eps_e_perm          8.9     8.7     7.5     1.8     0.0     4.9     1.4     2.5
+eps_tau_PAYG        8.9     4.8     8.0     4.0     0.0     1.6     0.2     3.1
+eps_d2y             8.9     4.7     8.0     3.9     0.0     1.6     0.2     3.0
+eps_stamp           8.8     4.7     8.2     4.1     0.0     1.4     1.1     3.1
+eps_fw              8.8     4.7     8.0     4.0     0.0     1.6     0.2     3.1
+eps_to              8.8     4.7     8.0     4.0     0.0     1.6     0.2     3.1
+eps_uc_tr           8.7     4.7     8.1     4.1     0.0     1.4     1.0     3.1
+eps_tot_perm        8.7     9.1    10.1     3.1     0.0     5.1     1.3     3.3
+eps_pcm_f           8.5     8.7     7.1     1.8     0.0     4.9     1.4     2.5
+eps_wtH             8.5     4.5     7.5     3.5     0.0     1.6     0.1     2.8
+eps_tr              8.3     4.5     7.3     3.4     0.0     1.6     0.1     2.8
+eps_prop            8.2     4.4     7.2     3.4     0.0     1.6     0.1     2.7
+eps_tp              8.1     9.2     5.3     2.5     0.0     5.3     1.2     2.8
+eps_s               7.7    10.7    16.8     1.6     0.0     5.8     2.0     2.9
+eps_i_us            7.7    10.7    16.8     1.6     0.0     5.8     2.0     2.9
+eps_ig              7.4     3.8     5.8     2.1     0.0     2.9     0.1     1.6
+eps_ph              6.9     5.8     8.7     3.6     0.0     2.2     2.4     2.6
+eps_pi_us           6.6    10.6    15.4     2.0     0.0     5.8     1.9     2.9
+eps_pm_ne           6.5     7.9     5.7     2.3     0.0     4.4     1.2     2.3
+eps_pc              6.3    10.0    12.5     1.8     0.0     5.2     1.9     2.8
+eps_10y             6.3     9.1     5.8     1.4     0.0     5.3     1.3     2.5
+eps_q_m             6.2     6.8    11.6     0.9     0.0     3.8     1.2     1.8
+eps_pibar_us        5.6    10.3    13.7     3.0     0.0     5.6     1.8     3.1
+eps_pi              5.3     8.4     9.5     2.6     0.0     4.0     1.4     3.0
+eps_m_ne            5.3     8.4    10.7     3.4     0.0     4.3     1.3     3.4
+eps_ibar_us         5.1    10.0    12.7     3.0     0.0     5.4     1.7     3.0
+eps_m_e             4.8     5.7     9.1     2.3     0.0     3.2     1.0     2.3
+eps_pih             4.3     6.5     4.4     2.0     0.0     2.4     3.6     1.6
+eps_q_dw            4.0     3.9     4.0     1.8     0.0     0.3     4.2     1.2
+eps_ih              3.4     7.0     3.4     0.5     0.0     2.7     3.6     0.7
+eps_lfpstar         3.0     6.8     4.5     1.0     0.0     6.4     1.6     1.7
+eps_ustar           3.0     6.8     4.5     1.0     0.0     6.4     1.6     1.7
+eps_hstar           2.8     7.3     4.8     1.0     0.0     6.8     1.7     1.6
+eps_pop_bar         2.7     5.2     3.3     1.2     0.0     5.7     1.1     2.4
+eps_g               2.6     1.3     3.1     1.4     0.0     0.7     0.2     1.0
+eps_y_nmk           2.6     1.4     2.3     1.1     0.0     0.5     0.1     0.9
+eps_nt              1.9     1.1     1.9     0.9     0.0     0.5     0.1     0.6
+eps_q               1.8     2.7     2.9     0.9     0.0     1.3     0.4     1.0
+eps_iv              1.4     0.7     1.3     0.6     0.0     0.3     0.0     0.5
+eps_nmk             1.4     0.7     1.3     0.6     0.0     0.3     0.0     0.5
+--------------------------------------------------------------------------------
+MEAN               13.4     8.7    13.7     2.7     0.0     5.3     1.3     3.4
+MEDIAN              8.9     7.0     9.1     2.9     0.0     4.5     1.0     2.9
+
+THE ANSWER TO "WHAT IS THE FLOOR": a model with a PERFECT import block and no closure-rescale
+residual, everything else unchanged, would post a census of MEAN 8.7% / MEDIAN 7.0%
+against the live MEAN 13.4% / MEDIAN 8.9%. That is 65% of the current headline, and it is
+bought entirely by routing the 0.2321 of GVA that no demand leg reaches.
+
+n=76 shocks that move output. FLOOR% >= WORST% for 26 of them (the floor bucket alone is
+LARGER than the net wedge => the other buckets are OFFSETTING it, not adding to it).
+
+⚠ SO FLOOR% IS NOT A LOWER BOUND ON THE ACHIEVABLE HEADLINE. Because the buckets can and
+do offset, a model with a WORSE import block can post a LOWER WORST%. FLOOR% is the size
+of the wedge that no import-side work can touch; whether the headline would fall to it
+depends on signs. The signed table below is what settles that, shock by shock.
+
+---- SIGNED PARTITION AT EACH SHOCK'S OWN WEDGE PEAK (rows sum to sd_gap EXACTLY) ----
+all x100 = pp of GDP. MINc/MINva etc. split each unrouted block into the CONTENT it leaves
+uncovered on the demand side (c) and that block's own VA RESPONSE on the production side (va).
+shock              @h    sd_gap  UNRTD-VA      LEAK     BASIS     RECON       MINc    MINva     DWLc    DWLva     AGRc    AGRva
+eps_y_ag            0   -0.0037   -0.0033   -0.0004   -0.0000    0.0000     0.0000   0.0000   0.0000   0.0000   0.0010  -0.0043
+eps_wnmk            3   -0.0012    0.0003   -0.0014   -0.0001   -0.0000     0.0001   0.0000   0.0001  -0.0000   0.0001   0.0000
+eps_pg              3   -0.0054    0.0011   -0.0062   -0.0003   -0.0000     0.0003   0.0000   0.0006  -0.0001   0.0003   0.0000
+eps_pdw             6   -0.0037   -0.0002   -0.0034   -0.0001   -0.0000    -0.0004   0.0000   0.0003  -0.0001  -0.0000   0.0000
+eps_w              10    0.0261   -0.0098    0.0343    0.0016   -0.0000    -0.0043   0.0000  -0.0026  -0.0003  -0.0026   0.0000
+eps_pQ_nm           3   -0.0268    0.0123   -0.0364   -0.0027   -0.0000     0.0052   0.0000   0.0046  -0.0011   0.0036   0.0000
+eps_tau_CIT         9   -0.0000   -0.0000   -0.0000    0.0000   -0.0000    -0.0000   0.0000  -0.0000   0.0000  -0.0000   0.0000
+eps_COE             9   -0.0083   -0.0032   -0.0060    0.0008   -0.0000    -0.0020   0.0000  -0.0008   0.0007  -0.0011   0.0000
+eps_lev            13   -0.0068   -0.0026   -0.0050    0.0008   -0.0000    -0.0016  -0.0000  -0.0007   0.0006  -0.0010   0.0000
+eps_LB_firms        7   -0.0034   -0.0013   -0.0024    0.0003   -0.0000    -0.0009   0.0000  -0.0003   0.0002  -0.0004   0.0000
+eps_BBB             7   -0.0021   -0.0008   -0.0014    0.0002   -0.0000    -0.0005   0.0000  -0.0002   0.0002  -0.0003   0.0000
+eps_pibar_au       10    0.0037    0.0018    0.0023   -0.0004    0.0000     0.0011  -0.0000   0.0004  -0.0003   0.0006   0.0000
+eps_ib_nm           1    0.0336    0.0109    0.0238   -0.0010    0.0000     0.0078  -0.0000   0.0009  -0.0008   0.0030   0.0000
+eps_pib             4    0.0273    0.0099    0.0186   -0.0012    0.0000     0.0068  -0.0000   0.0010  -0.0007   0.0028   0.0000
+eps_x               0   -0.0278    0.0271   -0.0512   -0.0036    0.0000     0.0145   0.0000   0.0053   0.0000   0.0073   0.0000
+eps_pfuel           6    0.0040    0.0016    0.0027   -0.0003    0.0000     0.0011  -0.0000   0.0003  -0.0003   0.0005   0.0000
+eps_ib_m            0    0.0213    0.0069    0.0151   -0.0007    0.0000     0.0050   0.0000   0.0000  -0.0000   0.0020   0.0000
+eps_q_us            8    0.0088   -0.0067    0.0152    0.0003    0.0000     0.0024  -0.0061  -0.0016   0.0001  -0.0015   0.0000
+eps_wdr             4   -0.0035    0.0047   -0.0075   -0.0008   -0.0000     0.0025   0.0000   0.0006   0.0002   0.0014   0.0000
+eps_pcom            8    0.0333   -0.0264    0.0564    0.0032    0.0000    -0.0054  -0.0086  -0.0064   0.0008  -0.0068   0.0000
+eps_cn             10    0.0167   -0.0137    0.0286    0.0018    0.0000    -0.0018  -0.0054  -0.0035   0.0006  -0.0036   0.0000
+eps_lfp            13    0.0005    0.0002    0.0004   -0.0001   -0.0000     0.0001   0.0000   0.0002  -0.0001   0.0001   0.0000
+eps_ag              0    0.0148    0.0287   -0.0145    0.0006    0.0000     0.0003   0.0000   0.0000   0.0000   0.0284   0.0000
+eps_n_nm            9   -0.0012   -0.0006   -0.0009    0.0003    0.0000    -0.0002  -0.0000  -0.0004   0.0003  -0.0003   0.0000
+eps_gprod           4   -0.0090    0.0062   -0.0129   -0.0023    0.0000     0.0157  -0.0106   0.0008   0.0000   0.0042  -0.0039
+eps_ibar           13   -0.0022   -0.0019   -0.0010    0.0006    0.0000    -0.0010  -0.0000  -0.0007   0.0005  -0.0007   0.0000
+eps_i              12   -0.0189   -0.0064   -0.0187    0.0062    0.0000    -0.0020  -0.0000  -0.0053   0.0055  -0.0046   0.0000
+eps_pm_e            5    0.0007    0.0004    0.0003   -0.0000    0.0000     0.0002   0.0000   0.0001  -0.0001   0.0001   0.0000
+eps_tau_GST        13    0.0000   -0.0000    0.0000   -0.0000   -0.0000    -0.0000   0.0000   0.0000  -0.0000   0.0000   0.0000
+eps_ustp           16   -0.0097   -0.0097   -0.0029    0.0029   -0.0000    -0.0052  -0.0000  -0.0033   0.0023  -0.0035   0.0000
+eps_lambdaN_LR     32    0.0006    0.0003    0.0007   -0.0003    0.0000     0.0016  -0.0013   0.0008  -0.0008   0.0003  -0.0003
+eps_dep_inc         0    0.0004    0.0002    0.0003   -0.0002    0.0000     0.0001   0.0000   0.0000  -0.0000   0.0001   0.0000
+eps_dep             0    0.0002    0.0001    0.0002   -0.0001   -0.0000     0.0000   0.0000   0.0000   0.0000   0.0001   0.0000
+eps_DSR             0   -0.0015   -0.0008   -0.0013    0.0007   -0.0000    -0.0003   0.0000  -0.0000   0.0000  -0.0005   0.0000
+eps_c               0    0.0568    0.0317    0.0512   -0.0261    0.0000     0.0109   0.0000   0.0002   0.0000   0.0206   0.0000
+eps_lh              0   -0.0012   -0.0006   -0.0010    0.0005    0.0000    -0.0002   0.0000  -0.0000  -0.0000  -0.0004   0.0000
+eps_e_perm          9    0.0078    0.0032    0.0062   -0.0016   -0.0000     0.0016   0.0000   0.0021  -0.0020   0.0015   0.0000
+eps_tau_PAYG        9   -0.0095   -0.0051   -0.0086    0.0042    0.0000    -0.0017  -0.0000  -0.0018   0.0017  -0.0033   0.0000
+eps_d2y            10   -0.0074   -0.0040   -0.0067    0.0032    0.0000    -0.0014  -0.0000  -0.0013   0.0012  -0.0025   0.0000
+eps_stamp          13   -0.0007   -0.0004   -0.0007    0.0003    0.0000    -0.0001  -0.0000  -0.0004   0.0004  -0.0003   0.0000
+eps_fw             11    0.0007    0.0004    0.0006   -0.0003   -0.0000     0.0001   0.0000   0.0001  -0.0001   0.0002   0.0000
+eps_to             14   -0.0025   -0.0014   -0.0023    0.0011    0.0000    -0.0005  -0.0000  -0.0005   0.0005  -0.0009   0.0000
+eps_uc_tr          14   -0.0008   -0.0004   -0.0007    0.0004    0.0000    -0.0001  -0.0000  -0.0004   0.0004  -0.0003   0.0000
+eps_tot_perm       20    0.0001    0.0001    0.0001   -0.0000    0.0000     0.0000   0.0000   0.0000  -0.0000   0.0000   0.0000
+eps_pcm_f           8    0.0074    0.0040    0.0049   -0.0014   -0.0000     0.0022   0.0000   0.0022  -0.0020   0.0016   0.0000
+eps_wtH             3    0.0216    0.0115    0.0190   -0.0089   -0.0000     0.0042   0.0000   0.0024  -0.0022   0.0071   0.0000
+eps_tr              2    0.0017    0.0009    0.0015   -0.0007   -0.0000     0.0003  -0.0000   0.0001  -0.0001   0.0006   0.0000
+eps_prop            2    0.0034    0.0018    0.0030   -0.0014    0.0000     0.0007  -0.0000   0.0003  -0.0003   0.0011   0.0000
+eps_tp             11   -0.0056   -0.0043   -0.0028    0.0016    0.0000    -0.0022  -0.0000  -0.0019   0.0015  -0.0017   0.0000
+eps_s               2   -0.0286    0.0398   -0.0626   -0.0058   -0.0000     0.0214   0.0000   0.0086  -0.0011   0.0109   0.0000
+eps_i_us            2   -0.0002    0.0003   -0.0005   -0.0000   -0.0000     0.0002   0.0000   0.0001  -0.0000   0.0001   0.0000
+eps_ig             19   -0.0030   -0.0012   -0.0022    0.0005   -0.0000    -0.0008   0.0000  -0.0004   0.0004  -0.0004   0.0000
+eps_ph              6    0.0050    0.0014    0.0063   -0.0026   -0.0000     0.0003   0.0000   0.0022  -0.0030   0.0019   0.0000
+eps_pi_us           3    0.0127   -0.0169    0.0272    0.0024    0.0000    -0.0091  -0.0000  -0.0037   0.0005  -0.0046   0.0000
+eps_pm_ne           8    0.0057    0.0046    0.0025   -0.0015   -0.0000     0.0025   0.0000   0.0023  -0.0019   0.0017   0.0000
+eps_pc              8    0.0034   -0.0009    0.0046   -0.0004   -0.0000    -0.0005   0.0000   0.0005  -0.0009   0.0001   0.0000
+eps_10y             7   -0.0017   -0.0011   -0.0009    0.0004    0.0000    -0.0006  -0.0000  -0.0005   0.0004  -0.0004   0.0000
+eps_q_m             3    0.0140   -0.0134    0.0263    0.0011    0.0000     0.0089  -0.0165  -0.0029   0.0003  -0.0032   0.0000
+eps_pibar_us        5    0.0006   -0.0009    0.0013    0.0001    0.0000    -0.0005  -0.0000  -0.0002   0.0001  -0.0002   0.0000
+eps_pi             12    0.0040   -0.0034    0.0070    0.0003   -0.0000    -0.0018  -0.0000  -0.0005  -0.0002  -0.0008   0.0000
+eps_m_ne           79    0.0116    0.0058    0.0088   -0.0030    0.0000     0.0028  -0.0000   0.0011  -0.0009   0.0028   0.0000
+eps_ibar_us         5   -0.0006    0.0010   -0.0014   -0.0001   -0.0000     0.0005   0.0000   0.0002  -0.0001   0.0003   0.0000
+eps_m_e             7   -0.0020    0.0012   -0.0035    0.0003   -0.0000     0.0008   0.0000  -0.0002   0.0005   0.0001   0.0000
+eps_pih             6   -0.0002   -0.0003    0.0000    0.0000    0.0000    -0.0001  -0.0000  -0.0007   0.0006  -0.0000   0.0000
+eps_q_dw            9    0.0010    0.0005    0.0009   -0.0004   -0.0000     0.0001   0.0000   0.0031  -0.0030   0.0003   0.0000
+eps_ih              0    0.0019    0.0039   -0.0019   -0.0001    0.0000     0.0015   0.0000   0.0020   0.0000   0.0004   0.0000
+eps_lfpstar        17    0.0010    0.0005    0.0007   -0.0003    0.0000     0.0004  -0.0002   0.0007  -0.0006   0.0002   0.0000
+eps_ustar          17   -0.0013   -0.0007   -0.0009    0.0003   -0.0000    -0.0006   0.0003  -0.0009   0.0008  -0.0003  -0.0000
+eps_hstar           0   -0.0021   -0.0056    0.0036   -0.0002   -0.0000     0.0106  -0.0116  -0.0003  -0.0009   0.0009  -0.0043
+eps_pop_bar         2   -0.0008   -0.0014    0.0009   -0.0003    0.0000     0.0047  -0.0047   0.0000  -0.0003   0.0006  -0.0017
+eps_g              25   -0.0031   -0.0015   -0.0032    0.0016    0.0000    -0.0004  -0.0000  -0.0009   0.0009  -0.0011   0.0000
+eps_y_nmk           2    0.0002    0.0001    0.0002   -0.0001    0.0000     0.0000  -0.0000   0.0000  -0.0000   0.0001   0.0000
+eps_nt              6    0.0014    0.0008    0.0011   -0.0005   -0.0000     0.0004   0.0000   0.0001  -0.0001   0.0005   0.0000
+eps_q               7   -0.0047   -0.0031   -0.0013   -0.0003   -0.0000    -0.0023   0.0000  -0.0000  -0.0002  -0.0005   0.0000
+eps_iv              0   -0.0052   -0.0027   -0.0048    0.0024   -0.0000    -0.0009   0.0000   0.0001   0.0000  -0.0019   0.0000
+eps_nmk             0   -0.0018   -0.0010   -0.0017    0.0008    0.0000    -0.0003   0.0000   0.0000  -0.0000  -0.0007   0.0000
+
+The unrouted-VA bucket carries the SAME SIGN as sd_gap for 56 of 76 shocks, so for those
+the leak bucket is not masking it. Mean |UNRTD-VA| / |sd_gap| at the peak = 0.69, mean
+|LEAK| / |sd_gap| = 1.04, mean |BASIS| / |sd_gap| = 0.24.
+
+================================================================================
+PART 5 (Q3). The two big holes: mining-via-exports, dwellings-via-consumption.
+================================================================================
+--- MINING. q_m_gap (au_pac.mod:3306) = rho_qm*lag + psi_qm*pcom_gap + psi_qm_wd*yhat_us(-1)
+    + eps_q_m. There is NO export-demand term and no domestic-demand term, so mining VA
+    cannot respond to an export shock. Measured on eps_x (a pure export-demand shock):
+      max|dln_x| = 0.010000    max|dln_x_res_use| = 1.715e-18    max|ln_Q_m| = 2.680e-17
+    ⚠ dln_x_res_use is IDENTICALLY ZERO: Stage G made resource exports SUPPLY-determined, so
+    an export-DEMAND shock moves only the xoth leg. The marginal export dollar is therefore
+    NOT the average export dollar, and mn_x = 0.4060 (which the handoff's 0.1015 uses) is the
+    wrong coefficient: it is dominated by mn_xres = 0.7351, on a leg whose demand never moves.
+      marginal mining content of the export leg that DOES move:  w_x*mn_xoth = 0.0149
+      average  mining content the handoff quotes:                w_x*mn_x    = 0.1015
+      => the marginal mining-via-exports hole is 6.8x SMALLER than the average one.
+      mining content generated by eps_x's export move: w_x*mn_xoth*max|dln_x| = 0.014925 pp
+      mining VA the model actually produces:           w_qn_m*max|dlnQ_m|     = 0.000000 pp
+
+--- DWELLINGS. The prompt's 0.0971 is the AVERAGE dwellings content of a consumption
+    dollar (dw_c=0.1766 x w_c). The model does NOT route consumption at the average: the
+    D-3 rent/non-rent split puts dw_cnr = 0.0000 -- a NON-RENT consumption dollar has ZERO
+    dwellings content -- and the whole 0.8115 sits on the rent dollar, whose driver in both
+    accumulators is dln_k_dw_use (the dwelling STOCK), not dln_c. Measured on eps_c:
+      max|dln_c| = 0.015926   max|dln_k_dw_use| = 3.046e-04   ratio = 0.0191
+      G1 dwellings-content peak (DW row)  = 0.002946 pp
+      G3b dwellings-VA response peak      = 0.002700 pp
+      net dwellings bucket peak           = 0.000444 pp   (0.1% of max|yhat_au|)
+
+--- eps_q_dw (a pure dwellings-VA shock) is the mirror test: dwellings VA moves with NO
+    expenditure counterpart at all.
+      max|ln_Q_dw| = 0.002390   w_qn_dw*that = 0.022179 pp   WORST% = 4.0  FLOOR% = 3.9
+

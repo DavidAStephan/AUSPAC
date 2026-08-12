@@ -1,0 +1,65 @@
+pqn_loopgain_sweep | 2026-08-02 14:59 | REGIME=0 | T=-J0\Jm1 (check_bk_var object)
+base: a_pQ_y=0.0430 a_n_y=0.2570 b2_pQ=-0.0760 b5_n=-0.0231
+FLAG = explosive | osc(|ev|>=0.99 & per>=20q) | late-amp(Q100-200)>0.02%
+
+== BASELINE ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+base        0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+  baseline leading osc mode loadings: DSR_gap(0.640) share_E_sum_nom(0.399) share_ib_nom(0.304) dep_inc_gap(0.280) share_Qnm_nom(0.180) share_x_nom(0.141) share_c_nom(0.135) BLR_hat(0.125) 
+
+== RAY: a_pQ_y (VA-price target) ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+0.0430      0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.0860      0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.1720      0.987272  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.3440      0.987274  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.6880      0.987277  0      0.9840   532.8     43.1     -0.3724   8    0.0227   << FLAG
+  worst point (0.6880) leading osc mode: DSR_gap(0.640) share_E_sum_nom(0.400) share_ib_nom(0.304) dep_inc_gap(0.280) share_Qnm_nom(0.180) share_x_nom(0.141) share_c_nom(0.135) BLR_hat(0.125) 
+
+== RAY: a_pQ_y extended ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+0.8000      0.987278  0      0.9840   532.8     43.1     -0.3724   8    0.0228   << FLAG
+1.0000      0.987280  0      0.9840   532.8     43.1     -0.3724   8    0.0228   << FLAG
+  worst point (1.0000) leading osc mode: DSR_gap(0.640) share_E_sum_nom(0.400) share_ib_nom(0.304) dep_inc_gap(0.280) share_Qnm_nom(0.180) share_x_nom(0.141) share_c_nom(0.135) BLR_hat(0.125) 
+
+== RAY: a_n_y (employment target) ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+0.2570      0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.3855      0.987257  0      0.9856   595.0     47.8     -0.3701   8    0.0244   << FLAG
+0.5140      0.987231  0      0.9865   660.0     51.2     -0.3680   8    0.0166   -
+0.7710      0.987522  0      0.9875   804.5     55.2     -0.3656   7    0.0226   << FLAG
+1.0280      0.987856  0      0.9879   982.8     56.7     -0.3637   7    0.0393   << FLAG
+1.5420      0.990935  0      0.9884   35.1      59.6     -0.3598   7    0.0901   << FLAG
+  worst point (1.5420) leading osc mode: u_meas_bev(0.616) u_meas_rep(0.523) DSR_gap(0.397) share_ib_nom(0.187) dep_inc_gap(0.171) u_hat_bev(0.137) theta_gap(0.136) share_c_nom(0.108) 
+
+== RAY: b2_pQ (price host; ->theory sign) ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+-0.0760     0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.0000      0.987273  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.0760      0.987274  0      0.9840   532.7     43.1     -0.3724   8    0.0226   << FLAG
+0.1520      0.987276  0      0.9840   532.7     43.1     -0.3724   8    0.0227   << FLAG
+0.3040      0.987279  0      0.9840   532.8     43.1     -0.3725   8    0.0227   << FLAG
+0.6080      0.987286  0      0.9841   532.8     43.1     -0.3727   8    0.0229   << FLAG
+1.2160      0.987299  0      0.9841   532.9     43.2     -0.3731   8    0.0232   << FLAG
+  worst point (1.2160) leading osc mode: DSR_gap(0.640) share_E_sum_nom(0.400) share_ib_nom(0.304) dep_inc_gap(0.280) share_Qnm_nom(0.179) share_x_nom(0.141) share_c_nom(0.134) BLR_hat(0.125) 
+
+== RAY: b5_n (employment host; ->theory sign) ==
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+-0.0231     0.987271  0      0.9840   532.7     43.1     -0.3723   8    0.0226   << FLAG
+0.0000      0.987270  0      0.9841   535.6     43.4     -0.3715   8    0.0228   << FLAG
+0.0231      0.987270  0      0.9843   538.5     43.7     -0.3708   8    0.0231   << FLAG
+0.0693      0.987269  0      0.9845   544.3     44.3     -0.3694   8    0.0235   << FLAG
+0.1848      0.987265  0      0.9849   559.3     45.6     -0.3658   8    0.0237   << FLAG
+0.3696      0.987259  0      0.9855   584.3     47.6     -0.3612   7    0.0228   << FLAG
+  worst point (0.3696) leading osc mode: DSR_gap(0.652) share_E_sum_nom(0.408) dep_inc_gap(0.284) share_ib_nom(0.281) share_c_nom(0.186) share_Qnm_nom(0.165) share_x_nom(0.132) u_meas_bev(0.127) 
+
+== JOINT STRESS RAY: all four at theory-sign magnitude x k ==
+(a_pQ_y=+0.0430k, a_n_y=+0.2570k, b2_pQ=+0.0760k, b5_n=+0.0231k)
+value       maxmod    #expl  osc|ev|  osc-per   osc-hl   trough    @Q   lateAmp  FLAG
+k=1         0.987273  0      0.9843   538.5     43.7     -0.3709   8    0.0231   << FLAG
+  k=1 leading osc mode: DSR_gap(0.642) share_E_sum_nom(0.401) share_ib_nom(0.301) dep_inc_gap(0.280) share_Qnm_nom(0.178) share_c_nom(0.142) share_x_nom(0.139) BLR_hat(0.125) 
+k=2         0.987237  0      0.9867   670.2     51.6     -0.3662   7    0.0157   -
+k=4         0.987911  0      0.9879   1009.5    56.8     -0.3614   7    0.0394   << FLAG
+  k=4 leading osc mode: DSR_gap(0.665) share_E_sum_nom(0.402) share_c_nom(0.291) dep_inc_gap(0.287) share_ib_nom(0.225) share_x_nom(0.137) u_meas_bev(0.136) share_Qnm_nom(0.128) 
+k=8         0.999021  0      0.9990   31.4      707.4    -0.3518   7    0.2781   << FLAG
+  k=8 leading osc mode: u_meas_bev(0.645) u_meas_rep(0.561) DSR_gap(0.340) share_ib_nom(0.151) dep_inc_gap(0.146) u_hat_bev(0.143) theta_gap(0.142) AUX_ENDO_LAG_46_1(0.088) 

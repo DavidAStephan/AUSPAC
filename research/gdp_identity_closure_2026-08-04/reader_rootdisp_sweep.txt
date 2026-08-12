@@ -1,0 +1,86 @@
+reader_rootdisp_sweep | 2026-08-04 13:08 | REGIME=2 (HYBRID) | object = oo_.dr.eigval (check_bk.m:42-48)
+analytic max(1/disc) = 1.086956522   band = 1.089021739   (headroom 1.9e-03 read from check_bk.m)
+total analytic headroom = 0.002065217
+ 
+BASELINE: max|eig| = 1.088646105  n_exp=3 nsfwrd=3 solved=1
+  consumed of headroom: 0.001689583 = 81.81%   remaining: 0.000375634 = 0.0345% of the root's own level
+ 
+== PART 1: root identification -- does max|eig| track 1/beta_uip? ==
+beta_uip     1/beta_uip     max|eig|       max-1/beta     d(max)/d(1/b)
+0.9000       1.111111111    1.112961534    0.001850423    NaN       
+0.9100       1.098901099    1.100682798    0.001781699    1.0056    
+0.9200       1.086956522    1.088646105    0.001689583    1.0077    
+0.9300       1.075268817    1.076840920    0.001572103    1.0101    
+0.9400       1.063829787    1.065260681    0.001430894    1.0123    
+  slope ~1 and a near-CONSTANT (max - 1/beta_uip) wedge => max|eig| IS the 1/beta_uip
+  jumper, displaced by a structural loop gain. That wedge is the object §1.-4 is about.
+ 
+== PART 2: per-edge displacement dial (lambda=0 is the disable switch = prior model) ==
+edge                                   lambda   max|eig|        disp vs l=0    %% of level n_exp  verdict
+cap_rec_E (report-only EC mirror)      0.00     1.088646105     0.000000000    0.0000    3      ok
+cap_rec_E (report-only EC mirror)      0.50     1.088646105     0.000000000    0.0000    3      ok
+cap_rec_E (report-only EC mirror)      1.00     1.088646105     0.000000000    0.0000    3      ok
+cap_rec_E (report-only EC mirror)      2.00     1.088646105     0.000000000    0.0000    3      ok
+cap_rec_E (report-only EC mirror)      4.00     1.088646105     0.000000000    0.0000    3      ok
+cap_rec_E (report-only EC mirror)      8.00     1.088646105     0.000000000    0.0000    3      ok
+ 
+consumption VA split (m_cnr/n_cnr)     0.00     1.088583962     0.000000000    0.0000    3      ok
+consumption VA split (m_cnr/n_cnr)     0.25     1.088599115     0.000015153    0.0014    3      ok
+consumption VA split (m_cnr/n_cnr)     0.50     1.088614519     0.000030557    0.0028    3      ok
+consumption VA split (m_cnr/n_cnr)     1.00     1.088646105     0.000062142    0.0057    3      ok
+consumption VA split (m_cnr/n_cnr)     2.00     1.088712575     0.000128613    0.0118    3      ok
+consumption VA split (m_cnr/n_cnr)     4.00     1.088860406     0.000276444    0.0254    3      ok
+consumption VA split (m_cnr/n_cnr)     8.00     NaN             NaN            NaN       NaN    UNSOLVED
+consumption VA split (m_cnr/n_cnr)     16.00    NaN             NaN            NaN       NaN    UNSOLVED
+ 
+iad import split (both twins)          0.00     1.088646536     0.000000000    0.0000    3      ok
+iad import split (both twins)          0.25     1.088646428     -0.000000108   -0.0000   3      ok
+iad import split (both twins)          0.50     1.088646320     -0.000000215   -0.0000   3      ok
+iad import split (both twins)          1.00     1.088646105     -0.000000431   -0.0000   3      ok
+iad import split (both twins)          2.00     1.088645674     -0.000000862   -0.0001   3      ok
+iad import split (both twins)          4.00     1.088644812     -0.000001723   -0.0002   3      ok
+iad import split (both twins)          8.00     1.088643088     -0.000003448   -0.0003   3      ok
+iad import split (both twins)          16.00    1.088639636     -0.000006900   -0.0006   3      ok
+ 
+export split (m_xres/n_xres)           0.00     1.088646105     0.000000000    0.0000    3      ok
+export split (m_xres/n_xres)           0.25     1.088791231     0.000145126    0.0133    3      ok
+export split (m_xres/n_xres)           0.50     1.088936134     0.000290029    0.0266    3      ok
+export split (m_xres/n_xres)           1.00     1.089225264     0.000579159    0.0532    3      OVER BAND
+export split (m_xres/n_xres)           1.50     1.089513483     0.000867378    0.0796    3      OVER BAND
+export split (m_xres/n_xres)           2.00     1.089800781     0.001154676    0.1060    3      OVER BAND
+export split (m_xres/n_xres)           3.00     1.090372577     0.001726472    0.1583    3      OVER BAND
+ 
+== PART 3: additivity of displacements (all at lambda=1) ==
+all-off reference max|eig| = 1.088584384
+configuration              max|eig|        disp vs off    sum of parts   superadd  
+consumption VA split (m_cnr/n_cnr) 1.088646536     0.000062152    0.000062152    0.000e+00 
+iad import split (both twins) 1.088583962     -0.000000421   -0.000000421   0.000e+00 
+export split (m_xres/n_xres) 1.089146101     0.000561718    0.000561718    0.000e+00 
+cons + iad                 1.088646105     0.000061721    0.000061731    -9.633e-09
+cons + export              1.089225752     0.000641368    0.000623870    1.750e-05 
+iad + export               1.089145622     0.000561238    0.000561297    -5.870e-08
+cons + iad + export        1.089225264     0.000640880    0.000623449    1.743e-05 
+ 
+== PART 4: distance from the band to the ACTUAL determinacy boundary ==
+Probe on the EXPORT dial ALONE. A first attempt overdrove all three edges together and
+stopped at lambda=8 -- but that stop was the CONSUMPTION dial leaving the solvable region
+(Part 2 shows it unsolved at lambda=8 on its own), NOT determinacy failing. Reporting that
+as "the determinacy boundary" would have been a mis-attribution of exactly the kind Part 1
+exists to rule out. The export dial is linear in lambda over the whole tested range and
+stays solvable, so it is the clean instrument.
+lambda     max|eig|        %% of level n_exp    nsfwrd   vs band   determinacy
+1          1.089225264     0.0532    3        3        OVER      HOLDS
+2          1.089800781     0.1060    3        3        OVER      HOLDS
+4          1.090940586     0.2103    3        3        OVER      HOLDS
+8          1.093173728     0.4142    3        3        OVER      HOLDS
+16         1.097448351     0.8021    3        3        OVER      HOLDS
+24         1.101468971     1.1642    3        3        OVER      HOLDS
+32         1.105248333     1.5021    3        3        OVER      HOLDS
+48         1.112157312     2.1140    3        3        OVER      HOLDS
+64         1.118325531     2.6539    3        3        OVER      HOLDS
+ 
+== summary of per-edge cost at lambda=1, as % of the root's own level ==
+  cap_rec_E (report-only EC mirror)      +0.000000  = +0.0000% of level
+  consumption VA split (m_cnr/n_cnr)     +0.000062  = +0.0057% of level
+  export split (m_xres/n_xres)           +0.000579  = +0.0532% of level
+  iad import split (both twins)          -0.000000  = -0.0000% of level

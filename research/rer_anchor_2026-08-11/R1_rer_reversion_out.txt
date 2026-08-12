@@ -1,0 +1,49 @@
+Data
+==============================================================================
+R1 -- AU real exchange rate reversion and the side that corrects
+sample 1993Q1..2026Q1   T=133
+z = lnP_US - lnTWI - lnP_AU   (up = real depreciation; the model's pcm_aud - pQ)
+==============================================================================
+
+=== 1. Is the RER stationary on its own? (the ECB-BASE beta1=1/beta2=-1 question) ===
+  ADF(4), constant          t = -1.490   rho = 0.9695   half-life =   22.4 q   -> CANNOT reject a unit root
+  ADF(4), constant + trend  t = -1.628   rho = 0.9546   half-life =   14.9 q   -> CANNOT reject a unit root
+
+=== 2. Conditional on the terms of trade (the AU commodity-currency long run) ===
+  z = c + b*ln(pcom US$)      b = -0.2590  (HAC se 0.0350, t -7.41)  n=133
+    [b<0 = commodity boom appreciates the AUD in real terms;
+     |b| is the LEVEL elasticity comparable to the model's theta_rer_com = 0.214]
+  EG-ADF(4) on residual       t = -2.091   rho = 0.9104   half-life =    7.4 q   -> CANNOT reject a unit root
+
+=== 3. WHICH SIDE CORRECTS?  (the ruling: price-side theta_rer vs FX-side anchor) ===
+  Each row: d(component)_t on ec_{t-1}, 4 own lags, HAC(8).
+
+  --- ec = z - mean (unconditional PPP) ---
+  d lnP_AU      (price side: theta_rer)            0.0025  (HAC se 0.0060, t   0.42)  n=128
+  d(-lnTWI)     (FX side: the ECB-BASE anchor)    -0.0292  (HAC se 0.0243, t  -1.20)  n=128
+  d lnP_US      (placebo: foreign price)           0.0012  (HAC se 0.0031, t   0.39)  n=128
+  d z           (total reversion)                 -0.0305  (HAC se 0.0227, t  -1.34)  n=128
+    closure  lam_F + lam_E - lam_P = -0.030475  vs direct lam_z = -0.030475  (resid 1.04e-17)
+    share of the reversion:  FX 88.7%   domestic prices 7.7%   foreign prices 3.6%
+    implied half-life of z: 22.4 q
+    if the PRICE side alone had to deliver it, theta_rer would need 0.0305 (5x the incumbent 0.0067)
+
+  --- ec = z - commodity long run ---
+  d lnP_AU      (price side: theta_rer)            0.0248  (HAC se 0.0108, t   2.29)  n=128
+  d(-lnTWI)     (FX side: the ECB-BASE anchor)    -0.0709  (HAC se 0.0374, t  -1.90)  n=128
+  d lnP_US      (placebo: foreign price)           0.0192  (HAC se 0.0108, t   1.78)  n=128
+  d z           (total reversion)                 -0.0765  (HAC se 0.0399, t  -1.92)  n=128
+    closure  lam_F + lam_E - lam_P = -0.076534  vs direct lam_z = -0.076534  (resid 1.53e-16)
+    share of the reversion:  FX 61.7%   domestic prices 21.6%   foreign prices 16.7%
+    implied half-life of z: 8.7 q
+    if the PRICE side alone had to deliver it, theta_rer would need 0.0765 (11x the incumbent 0.0067)
+
+=== 4. Robustness: pre-COVID (to 2019Q4) ===
+  ADF(4) on z, constant       t = -1.378   rho = 0.9697   half-life =   22.5 q   -> CANNOT reject a unit root
+  z = c + b*ln(pcom US$)      b = -0.3215  (HAC se 0.0239, t -13.47)  n=108
+  EG-ADF(4) on residual       t = -2.860   rho = 0.7800   half-life =    2.8 q   -> CANNOT reject a unit root
+
+=== 5. Benchmarks ===
+  incumbent theta_rer = 0.0067  -> half-life 103 q (26 yr)
+  PPP literature (Rogoff 1996) consensus half-life: 3-5 yr = 12-20 q
+  ECB-BASE WP2315 eq.38: beta1=1, beta2=-1 IMPOSED (RER stationary by construction)

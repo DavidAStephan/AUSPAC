@@ -1,0 +1,16 @@
+msub_mechanism_probe | 2026-08-04 15:00 | REGIME=2 | object = oo_.dr.eigval
+band = 1.089021739 ; compiled gamma_m_ne=-0.4000 gamma_m_e=-0.1900 b0_m_ne=0.0480 b1_m_ne=0.0804
+ 
+configuration                                            max|eig|        disp vs OFF    vs band
+OFF: phi_msub=0 (the disable switch)                     1.088646105     0.000000000    inside
+ON : phi_msub=1, everything at compiled values           1.089326686     0.000680581    OVER
+ON : gamma_m_ne=gamma_m_e=0 (sever RER -> import tgt)    1.088504557     -0.000141548   inside
+ON : b0_m_ne=b0_m_e=0 (sever the EC-gap read wholly)     1.088612307     -0.000033798   inside
+ON : b1_m_ne=b1_m_e=0 (sever the own-lag read only)      1.089348511     0.000702406    OVER
+ 
+READING. Row 2 is the full cost. If row 3 (RER severed) collapses most of it, the carrier is
+the s_gap content of the import ECM target and the §1.-4 rule survives a third test. If row 4
+(EC-gap read severed) is needed to collapse it but row 3 is not, the carrier is the ECM gap as
+a whole rather than its exchange-rate content, and the rule needs restating. Row 5 isolates the
+own-lag term, which carries no exchange rate and should be cheap on the rule.
+NB rows 3-5 are INSTRUMENTS, not candidate models -- zeroing gamma or b0 guts the import block.

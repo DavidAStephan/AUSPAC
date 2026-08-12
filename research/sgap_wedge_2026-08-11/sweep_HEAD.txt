@@ -1,0 +1,27 @@
+===== fx_joint_sweep  (2026-08-11 13:42:39) =====
+REGIME=0, no recompile per candidate. baseline static resid 1.776e-15
+lvl = %% RER per 100bp permanent real-rate differential (ECB-BASE eq.37-38 target 4.2)
+phase target: INSIDE the forward-regime range [0.1423, 0.6232]. Pin 0.449341 is a RATCHET, not a target.
+
+candidate                rho_s    a_rl    a_uip    trough     phase      comm     wedge       lvl
+BASELINE (HEAD)         0.7750  0.0200   0.0185   -0.6286    0.4493   -1.5250    0.0854     2.222 WEDGE!
+rl=0.0200 uip=0.0185    0.7750  0.0200   0.0185   -0.6286    0.4493   -1.5250    0.0854     2.222 WEDGE!
+rl=0.0200 uip=0.0300    0.7750  0.0200   0.0300   -0.7701    0.4318   -1.5361    0.0854     2.222 WEDGE!
+rl=0.0200 uip=0.0500    0.7750  0.0200   0.0500   -1.0216    0.4089   -1.5552    0.0854     2.222 WEDGE!
+rl=0.0300 uip=0.0185    0.7750  0.0300   0.0185   -0.8691    0.4334   -1.4835    0.1342     3.333 WEDGE!
+rl=0.0300 uip=0.0300    0.7750  0.0300   0.0300   -1.0134    0.4359   -1.4938    0.1342     3.333 WEDGE!
+rl=0.0300 uip=0.0500    0.7750  0.0300   0.0500   -1.2906    0.4283   -1.5157    0.1342     3.333 WEDGE!
+rl=0.0400 uip=0.0185    0.7750  0.0400   0.0185   -1.1675    0.4582   -1.4548    0.1880     4.444 WEDGE!
+rl=0.0400 uip=0.0300    0.7750  0.0400   0.0300   -1.3295    0.4654   -1.4665    0.1880     4.444 WEDGE!
+rl=0.0400 uip=0.0500    0.7750  0.0400   0.0500   -1.6091    0.4775   -1.4867    0.1880     4.444 WEDGE!
+rl=0.0567 uip=0.0185    0.7750  0.0567   0.0185   -1.8475    0.5775   -1.4691    0.2909     6.300 WEDGE!
+rl=0.0567 uip=0.0300    0.7750  0.0567   0.0300   -2.0306    0.5962   -1.4755    0.2909     6.300 WEDGE!
+rl=0.0567 uip=0.0500    0.7750  0.0567   0.0500   -2.3677    0.6144   -1.4862    0.2909     6.300 WEDGE!
+rl=0.0800 uip=0.0185    0.7750  0.0800   0.0185   -3.4362   20.8809  -42.8360   41.1294     8.889 EIG! phase>fwd WEDGE!
+rl=0.0800 uip=0.0300    0.7750  0.0800   0.0300   -3.6949   18.4908  -37.5366   37.1163     8.889 EIG! phase>fwd WEDGE!
+rl=0.0800 uip=0.0500    0.7750  0.0800   0.0500   -4.1385   17.1797  -30.0968   29.3217     8.889 EIG! phase>fwd WEDGE!
+
+FLAGS: EIG! unstable | SIGN! no monetary appreciation (fx_ok fails) |
+       phase>fwd = above the forward-regime range | WEDGE! permanent-ToT residual in the GAP
+Row 1 must reproduce check_bk_var: trough -0.6286, phase 0.4493, comm -1.525, wedge +0.0868.
+If it does not, the harness is wrong and NOTHING below it is evidence.

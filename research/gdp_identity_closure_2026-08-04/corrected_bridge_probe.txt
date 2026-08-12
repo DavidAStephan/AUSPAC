@@ -1,0 +1,175 @@
+probe_corrected_bridge + probe_closure_attrib | PHASE 1 step 2b/2c
+source: data/io_tables_australia.xlsx (2021-22, AUD million, basic prices)
+run 2026-08-04, MATLAB R2026a
+
+THE CORRECT CONSTRUCTION for what au_pac.mod needs -- domestic VA per dollar of TOTAL spend,
+which is what closure S = Sum_j w_j*m_j = w_qn_nm requires, since Sum_j w_j = 1.23 > 1 and the
+import leak lives INSIDE m_j:
+
+    content_{s,k} = sum_{i in s} [ V_hat_dom * L_dom * f_dom_k ]_i  /  total_spend_k
+
+  numerator   : Table 5 (direct allocation) -- domestic-only A, domestic-sourced final demand
+  denominator : total spend = domestic-sourced (Table 5) + directly-imported (Table 3)
+  leak        = 1 - sum_s content = direct imports + indirect imports + net taxes on products
+
+=== A. does Table5(domestic) + Table3(imports) reproduce Table2(total)? ===
+   THE DENOMINATOR IS NOT AN ASSUMPTION -- it is an identity in the published tables.
+col       T5 domestic     T3 imports            sum       T2 total   rel diff
+C           1102827.0       181832.7      1284659.7      1284659.7   2.41e-09
+G            584336.2         9177.8       593514.0       593514.0   3.37e-10
+I            509435.7        96872.4       606308.1       606308.1   1.37e-08
+INV            1679.3         4729.2         6408.6         6408.6   2.96e-07
+X            644384.9            0.0       644384.9       644384.9   8.22e-09
+
+=== B. CONTENT COEFFICIENTS: current (broken) basis vs corrected ===
+leg      sec      CURRENT  CORRECTED       diff
+c        mn      0.011332   0.010275  -0.001058
+c        ag      0.022657   0.018549  -0.004108
+c        n       0.081823   0.079612  -0.002210
+c        dw      0.176595   0.176550  -0.000045
+c        m       0.535742   0.485951  -0.049791
+c        LEAK    0.171851   0.229063  +0.057212
+ib       mn      0.018421   0.023396  +0.004975
+ib       ag      0.009023   0.010637  +0.001615
+ib       n       0.013219   0.016115  +0.002896
+ib       dw      0.000000   0.000000  +0.000000
+ib       m       0.670678   0.655210  -0.015468
+ib       LEAK    0.288660   0.294642  +0.005982
+g        mn      0.005915   0.006170  +0.000256
+g        ag      0.004058   0.003957  -0.000101
+g        n       0.581727   0.577098  -0.004630
+g        dw      0.000511   0.000516  +0.000005
+g        m       0.299821   0.309634  +0.009813
+g        LEAK    0.107967   0.102624  -0.005343
+x        mn      0.411358   0.406014  -0.005345
+x        ag      0.036155   0.034819  -0.001336
+x        n       0.029501   0.029009  -0.000492
+x        dw      0.009160   0.009246  +0.000086
+x        m       0.343808   0.389206  +0.045398
+x        LEAK    0.170018   0.131705  -0.038312
+xnr      mn      0.054957   0.055508  +0.000551
+xnr      ag      0.072954   0.070605  -0.002348
+xnr      n       0.054856   0.054187  -0.000669
+xnr      dw      0.018810   0.019095  +0.000285
+xnr      m       0.533312   0.616933  +0.083622
+xnr      LEAK    0.265111   0.183671  -0.081440
+xres     mn      0.749656   0.735062  -0.014594
+xres     ag      0.001225   0.001224  -0.000002
+xres     n       0.005433   0.005373  -0.000060
+xres     dw      0.000000   0.000000  +0.000000
+xres     m       0.163931   0.175420  +0.011490
+xres     LEAK    0.079755   0.082921  +0.003166
+xag      mn      0.009452   0.009578  +0.000126
+xag      ag      0.504758   0.489347  -0.015412
+xag      n       0.005620   0.005551  -0.000069
+xag      dw      0.000000   0.000000  +0.000000
+xag      m       0.310512   0.331267  +0.020755
+xag      LEAK    0.169657   0.164257  -0.005400
+xoth     mn      0.058975   0.059702  +0.000727
+xoth     ag      0.034834   0.032375  -0.002459
+xoth     n       0.059203   0.058627  -0.000575
+xoth     dw      0.020471   0.020838  +0.000368
+xoth     m       0.552980   0.643014  +0.090034
+xoth     LEAK    0.273537   0.185443  -0.088094
+cnr      mn      0.013687   0.012329  -0.001358
+cnr      ag      0.028794   0.023546  -0.005248
+cnr      n       0.104142   0.101323  -0.002820
+cnr      dw      0.000000   0.000000  +0.000000
+cnr      m       0.644084   0.581242  -0.062842
+cnr      LEAK    0.209293   0.281561  +0.072268
+ih_io    mn      0.019986   0.019960  -0.000026
+ih_io    ag      0.008672   0.008659  -0.000013
+ih_io    n       0.014029   0.013869  -0.000160
+ih_io    dw      0.000000   0.000000  +0.000000
+ih_io    m       0.758228   0.763880  +0.005651
+ih_io    LEAK    0.199085   0.193633  -0.005452
+gi_io    mn      0.014381   0.020905  +0.006524
+gi_io    ag      0.004304   0.006977  +0.002673
+gi_io    n       0.011392   0.015088  +0.003696
+gi_io    dw      0.000000   0.000000  +0.000000
+gi_io    m       0.667595   0.683861  +0.016266
+gi_io    LEAK    0.302329   0.273170  -0.029159
+
+   NOTE: Stage K's m_ih_io moves only 0.758228 -> 0.763880 (+0.7%). The handoff's warning that
+   Stage K's magnitude was exposed to the bridge defect via IOIG 3001 (+28.9% row) is therefore
+   DISCHARGED -- the row error was in the RECONSTRUCTION, not in the coefficient. What DOES move
+   for Stage K is the GROSS SHARE s_ih_val (below), which is a reporting row, not a routed one.
+
+=== C. GROSS-VALUE SHARES ===
+   s_xres_val : old 0.513029  new 0.515788
+   s_xag_val  : old 0.039502  new 0.040509
+   s_crent_val: old 0.217552  new 0.217552
+   s_ih_val   : old 0.203435  new 0.158386   <-- product axis -> industry axis
+   s_gi_val   : old 0.178196  new 0.178196
+   eta_xm     : old 1.129398  new 1.135470
+   w_x_res    : old 0.513029  new 0.515788
+
+=== D. VA SHARES (unchanged -- these come from the V1 row, never from the bridge) ===
+   w_qn_m 0.116556   w_qn_ag 0.021724   w_qn_nmk 0.281265   pubserv_share 0.188458
+   market-ex-ag VA share = 0.580455
+
+============================================================================================
+=== E. ATTRIBUTION -- WHERE THE s_m CLOSURE GAP ACTUALLY COMES FROM ===
+============================================================================================
+On the corrected bridge the closure is an EXACT IDENTITY when the legs PARTITION final demand
+and the weights are the I-O's own spend shares. Every unit of the model's gap is therefore
+attributable term by term.
+
+The partition (ih = industry 3001 into GFCF; gi = general-govt GFCF column EX its own 3001 row;
+ib = the GFCF remainder):
+leg          spend  sh_of_GVA  model w_j        m_k        n_k
+c        1284659.7   0.511541     0.5500   0.485951   0.079612
+ib        405713.7   0.161552     0.1300   0.622790   0.016901
+ih         96030.5   0.038239     0.0600   0.763880   0.013869
+gc        593514.0   0.236332     0.2000   0.309634   0.577098
+gi        104563.9   0.041636     0.0400   0.681199   0.015128
+x         644384.9   0.256589     0.2500   0.389206   0.029009
+inv         6408.6   0.002552     0.0000   0.252137   0.004852
+TOTAL    3135275.3   1.248441     1.2300
+
+-- the identity check --
+   Sum_k sh_k*m_k = 0.580455466   market VA/GVA = 0.580455468   diff -1.335e-09
+   Sum_k sh_k*n_k = 0.188458248   pubserv VA/GVA= 0.188458249   diff -3.432e-10
+
+-- I-O weights -> model weights, leg by leg (m side) --
+leg        sh_IO    w_model    delta_w    delta*m_k          cum
+   start (I-O weights, exact partition)          Sum = 0.580455
+c       0.511541   0.550000  +0.038459    +0.018689     0.599145
+ib      0.161552   0.130000  -0.031552    -0.019650     0.579494
+ih      0.038239   0.060000  +0.021761    +0.016623     0.596118
+gc      0.236332   0.200000  -0.036332    -0.011250     0.584868
+gi      0.041636   0.040000  -0.001636    -0.001115     0.583753
+x       0.256589   0.250000  -0.006589    -0.002564     0.581189
+inv     0.002552   0.000000  -0.002552    -0.000643     0.580545
+   => Sum_j w_j*m_j (exact-partition legs, model weights) = 0.580545
+   vs I-O nominal market-ex-ag VA share                   = 0.580455   -> +0.016%
+   vs the model's chain-volume pin w_qn_nm_exag           = 0.583000   -> -0.42%
+
+=== F. THE LEG-CARVE DEFECT ===
+   m_ib as EMITTED (content of ALL GFCF incl. residential + govt) = 0.655210
+   m_ib as the PARTITION requires (GFCF ex-residential ex-govt)   = 0.622790
+   difference +0.032420  x w_ib 0.13 = +0.004215 on the closure sum
+   AND the model routes the gi leg at m_ib too (derive_stage_jk_pins.m:67, `w_gi*RAW.m_ib`),
+   a second application of the same all-GFCF average to a component that has its own column.
+
+=== G. VA-SHARE BASIS ===
+   market-ex-ag: I-O nominal 0.580455   model chain-volume 0.583000   gap -0.44%
+   pubserv     : I-O nominal 0.188458   model chain-volume 0.184900   gap +1.92%
+
+============================================================================================
+VERDICT
+============================================================================================
+The +2.93% closure excess that s_m = 0.9715 absorbs is TWO defects, and the handoff attributed
+it to the wrong one:
+  (1) the Leontief basis error   -- real, now diagnosed and fixable, worth ~0.55pp of ~10pp
+  (2) the LEG-CARVE error        -- m_ib is the content of ALL GFCF but is applied to w_ib AND
+                                    w_gi, while w_ih is routed separately at m_ih_io. The same
+                                    dollars are counted at the wrong content twice over.
+With both fixed the closure holds to +0.016% against the I-O's OWN nominal VA share, and the
+entire remaining -0.42% is the nominal-vs-chain-volume basis of the target itself. s_m stops
+being a fudge: 0.9715 -> ~1.0042.
+
+The n side does NOT come out as cleanly: Sum_j w_j*n_j = 0.170093 against the 0.1849 pin, i.e.
+s_n 1.0383 -> ~1.0871. That is driven almost entirely by ONE term -- w_gc = 0.20 against the
+I-O's own government-consumption share of 0.2363, times n_gc = 0.5771. It is an expenditure-
+WEIGHT question, not a content one, and it is not created by this change.

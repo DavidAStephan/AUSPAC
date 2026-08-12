@@ -1,0 +1,19 @@
+probe_combined_displacement | 2026-08-04 15:29 | REGIME=2 (HYBRID) | object = oo_.dr.eigval
+EIG_PIN.R2 in force at run time = 1.088646 (gates/check_bk.m)
+ 
+configuration                      max|eig|        disp vs OFF    %% of level n_exp   nsfwrd
+OFF / OFF  (committed model)       1.088646105     0.000000000    0.0000      3       3
+export split ON  / msub OFF        1.089225264     0.000579159    0.0532      3       3
+export split OFF / msub ON         1.089326686     0.000680581    0.0625      3       3
+export split ON  / msub ON  (TARGET) 1.089897579     0.001251474    0.1148      3       3
+ 
+== additivity ==
+  export split alone     +0.000579159  (+0.0532% of level)
+  import subst alone     +0.000680581  (+0.0625% of level)
+  sum of parts           +0.001259740  (+0.1157% of level)
+  MEASURED combined      +0.001251474  (+0.1150% of level)
+  cross-term             -0.000008266  = -0.66% of the sum
+ 
+NEW PIN CANDIDATE for EIG_PIN.R2 (both edges live): 1.089897579  -> paste as 1.089898
+  (check_bk.m prints 9 dp; the pin literal is quoted to 6 dp and EIG_DRIFT_TOL=1e-5 relative
+   is ~1.1e-5 absolute at this level, so 6 dp is inside tolerance by design.)

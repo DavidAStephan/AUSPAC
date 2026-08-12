@@ -34,16 +34,36 @@ SUPPRESSION, in order of preference
 2. `dynare/aux/prose_staleness_allowlist.txt`, for values re-quoted so often that marking
    each site is noise. Every entry needs a reason. Keep this list short.
 
+THE BASELINE RATCHET (`prose_staleness_baseline.txt`, 2026-08-12)
+-----------------------------------------------------------------
+The ADDED-lines doctrine above has one failure mode, and re-tracking `research/` hit it: git
+presents a re-tracked file as wholly added, so every line of a document written in June
+becomes "a line this commit adds" and the guard inverts against its own rule that history is
+never rewritten. 1233 findings, all of them history.
+
+The fix is the idiom this repo already uses for `zero_loaded_pin.txt` and
+`provenance_backlog.txt`: pin the pre-existing set, judge only what is new. Entries are keyed
+on sha1(normalised claim line), NOT line number -- prose gets edited above a claim constantly,
+and a ratchet that re-fires on every insertion is one nobody keeps. An entry therefore
+survives the line MOVING but not the line being REWRITTEN, because an edited claim is a
+re-assertion and deserves fresh judgement. Shrink-only: fixing a stale claim and re-pinning
+tightens the ratchet permanently, and re-pinning can never add.
+
+Falsification-tested 2026-08-12: a new file quoting `theta_nfa = 0.05` (live 0.025) BLOCKS;
+removing it passes; re-pinning with that probe staged is REFUSED as a growth.
+
 USAGE
 -----
     python3 dynare/aux/check_prose_staleness.py              # staged added lines (Check G)
     python3 dynare/aux/check_prose_staleness.py --all        # advisory full-repo sweep
     python3 dynare/aux/check_prose_staleness.py --files a.md # explicit files, whole content
+    python3 dynare/aux/check_prose_staleness.py --repin-baseline   # shrink-only re-pin
 
 Exit: 0 clean / 1 stale claim in added lines / 2 model object stale or missing.
 `--all` never exits 1 -- it is a report, not a gate.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -53,6 +73,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 ALLOWLIST = os.path.join(HERE, "prose_staleness_allowlist.txt")
+BASELINE = os.path.join(HERE, "prose_staleness_baseline.txt")
 
 sys.path.insert(0, HERE)
 from model_facts import load_model, freshness, REGEN_HINT  # noqa: E402
@@ -107,6 +128,68 @@ def load_allowlist():
     except OSError:
         pass
     return allowed
+
+
+def finding_key(path, name, claimed, text):
+    """Stable identity for one stale claim.
+
+    Deliberately NOT the line number: prose gets edited above the claim constantly, and a
+    ratchet that re-fires on every insertion above a baselined line is a ratchet nobody
+    keeps. Keyed on the CONTENT of the claim line instead, so the entry survives the line
+    moving but NOT the line being rewritten -- an edited claim is a re-assertion and should
+    be judged afresh.
+    """
+    norm = " ".join(text.split())
+    return "\t".join((hashlib.sha1(norm.encode("utf-8")).hexdigest()[:12],
+                      name, str(claimed), path))
+
+
+def load_baseline():
+    """{key} accepted as pre-existing. Missing file is not an error (empty baseline)."""
+    keys = set()
+    try:
+        with open(BASELINE) as fh:
+            for raw in fh:
+                line = raw.split("#", 1)[0].rstrip("\n")
+                if line.strip():
+                    keys.add(line)
+    except OSError:
+        pass
+    return keys
+
+
+def write_baseline(findings, prev):
+    """Shrink-only, like every other ratchet in this repo."""
+    keys = {finding_key(p, n, c, t) for p, _, n, c, _, t in findings}
+    grew = keys - prev
+    if prev and grew:
+        print(f"{RED}[prose-stale] REFUSING to re-pin: {len(grew)} entr(ies) would be "
+              f"ADDED to the baseline.{RST}")
+        print(f"  The baseline is shrink-only -- it records claims that were already in the "
+              f"tree, never new ones.")
+        for k in sorted(grew)[:5]:
+            h, name, claimed, path = k.split("\t")
+            print(f"    + {path}: {name} = {claimed}")
+        return 1
+    with open(BASELINE, "w") as fh:
+        fh.write("# prose_staleness_baseline.txt -- Check G ratchet.\n#\n"
+                 "# Claims that were ALREADY in the tree when research/ was re-tracked\n"
+                 "# (2026-08-12). Check G judges the lines a commit ADDS; re-tracking ~700\n"
+                 "# historical documents makes every one of their lines an addition dated\n"
+                 "# today, which inverts the guard's own doctrine that history is never\n"
+                 "# rewritten. These entries are that history, pinned so the guard fires on\n"
+                 "# the NEXT stale claim rather than restating 1233 old ones.\n#\n"
+                 "# Keyed on sha1(normalised claim line) -- an entry survives the line\n"
+                 "# MOVING but not the line being REWRITTEN. Shrink-only: re-pin with\n"
+                 "#   python3 dynare/aux/check_prose_staleness.py --repin-baseline\n"
+                 "# Fixing a stale claim and re-pinning tightens the ratchet permanently.\n#\n"
+                 f"# BASELINE_COUNT {len(keys)}\n")
+        for k in sorted(keys):
+            fh.write(k + "\n")
+    verb = "rewritten" if prev else "seeded"
+    print(f"{GREEN}[prose-stale] baseline {verb}: {len(keys)} entr(ies)"
+          + (f" (was {len(prev)})" if prev else "") + f".{RST}")
+    return 0
 
 
 def params_of(model):
@@ -244,6 +327,9 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true",
                     help="advisory full-repo sweep (never blocks)")
     ap.add_argument("--files", nargs="+", help="check these files in full")
+    ap.add_argument("--repin-baseline", action="store_true",
+                    help="record the current staged findings as the accepted baseline "
+                         "(shrink-only; see prose_staleness_baseline.txt)")
     args = ap.parse_args(argv)
 
     model = load_model()
@@ -287,12 +373,38 @@ def main(argv=None):
               f"check judges ADDED lines only.{RST}")
         return 0
 
+    if args.repin_baseline:
+        return write_baseline(findings, load_baseline())
+
+    # ---- baseline ratchet ----
+    # Entries pinned in prose_staleness_baseline.txt were already in the tree; they are
+    # history that git happens to be presenting as an addition (the research/ re-track,
+    # 2026-08-12). Drop them, and report when the set SHRINKS so a fix gets locked in.
+    baseline = load_baseline()
+    if baseline:
+        kept = [f for f in findings
+                if finding_key(f[0], f[2], f[3], f[5]) not in baseline]
+        suppressed = len(findings) - len(kept)
+        findings = kept
+        if suppressed:
+            print(f"{DIM}[prose-stale] {suppressed} baselined claim(s) suppressed "
+                  f"(pre-existing history; see prose_staleness_baseline.txt){RST}")
+        still = {finding_key(f[0], f[2], f[3], f[5]) for f in findings}
+        gone = len(baseline) - suppressed
+        if gone > 0 and suppressed and not still:
+            print(f"{GREEN}  RATCHET: {gone} baselined claim(s) no longer present. "
+                  f"Re-pin with --repin-baseline and commit the pin.{RST}")
+
     if not findings:
         if not args.files:
             missing = unstamped_new_docs(targets)
-            for f in missing:
+            # A bulk re-track stamps nothing; 350 NOTE lines is not a review aid.
+            for f in missing[:10]:
                 print(f"{YEL}[prose-stale] NOTE: new document without a model-sha1 stamp: "
                       f"{f}{RST}")
+            if len(missing) > 10:
+                print(f"{YEL}[prose-stale] NOTE: ... and {len(missing) - 10} more "
+                      f"without a model-sha1 stamp.{RST}")
             if missing:
                 print(f"{DIM}  Add one:  python3 dynare/aux/model_facts.py --stamp{RST}")
         print(f"{GREEN}[prose-stale] added prose agrees with the live model.{RST}")

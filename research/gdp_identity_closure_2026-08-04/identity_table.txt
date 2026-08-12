@@ -1,0 +1,108 @@
+IDENTITY: DEMAND-SIDE vs GVA-SIDE GDP, every shock
+au_pac.mod sha1=0e53efd54d31c14cae9722a2fb689259c1fca670 | dims 419 endo / 93 exo / 693 param | REGIME=0 | 1-std shocks, h=0..199
+ 
+  col2 = max_h |sd_gap| / max_h |yhat_au|, %   (scale-free; stderr cancels)
+  col3 = max_h |sd_gap| x100, pp of GDP        (1-std scaled; DEPENDS on stderr)
+  sd_gap = yhat_E - yhat_au = demand-side GDP gap minus GVA-side GDP gap
+ 
+shock                 % deviation    abs diff (pp)    [raw D, pp]
+------------------------------------------------------------------
+eps_c                        9.2%          0.05677        0.13023
+eps_ib_nm                   18.3%          0.03361        0.06495
+eps_pcom                    12.3%          0.03327        0.15997
+eps_s                        7.7%          0.02861        0.10127
+eps_x                       17.9%          0.02776        0.03398
+eps_pib                     18.0%          0.02733        0.05079
+eps_pQ_nm                   32.8%          0.02681        0.03781
+eps_w                       43.4%          0.02609        0.03452
+eps_wtH                      8.5%          0.02157        0.11376
+eps_ib_m                    17.0%          0.02129        0.04139
+eps_i                        9.8%          0.01887        0.15272
+eps_cn                      12.3%          0.01670        0.08077
+eps_ag                      11.8%          0.01475        0.01608
+eps_q_m                      6.2%          0.01398        0.02968
+eps_pi_us                    6.6%          0.01273        0.06663
+eps_m_ne                     5.3%          0.01157        0.12916
+eps_ustp                     9.4%          0.00968        0.07875
+eps_tau_PAYG                 8.9%          0.00948        0.08764
+eps_gprod                   10.5%          0.00902        0.12111
+eps_q_us                    14.8%          0.00884        0.02848
+eps_COE                     21.4%          0.00835        0.02995
+eps_e_perm                   8.9%          0.00785        0.04002
+eps_d2y                      8.9%          0.00739        0.06054
+eps_pcm_f                    8.5%          0.00738        0.03749
+eps_lev                     21.2%          0.00684        0.02863
+eps_pm_ne                    6.5%          0.00569        0.04520
+eps_tp                       8.1%          0.00558        0.03725
+eps_pg                      72.7%          0.00539        0.00554
+eps_iv                       1.4%          0.00517        0.00517
+eps_ph                       6.9%          0.00503        0.03143
+eps_q                        1.8%          0.00473        0.31599
+eps_pfuel                   17.8%          0.00404        0.01163
+eps_pi                       5.3%          0.00396        0.01766
+eps_pdw                     46.1%          0.00374        0.00532
+eps_y_ag                    93.6%          0.00371        0.00381
+eps_pibar_au                19.1%          0.00367        0.01590
+eps_wdr                     12.5%          0.00354        0.01690
+eps_LB_firms                19.8%          0.00345        0.01026
+eps_pc                       6.3%          0.00340        0.01380
+eps_prop                     8.2%          0.00340        0.01459
+eps_g                        2.6%          0.00310        0.04225
+eps_ig                       7.4%          0.00295        0.01646
+eps_to                       8.8%          0.00254        0.02351
+eps_ibar                    10.0%          0.00223        0.01924
+eps_hstar                    2.8%          0.00215        0.01118
+eps_BBB                     19.4%          0.00208        0.00600
+eps_m_e                      4.8%          0.00199        0.01506
+eps_ih                       3.4%          0.00186        0.00563
+eps_nmk                      1.4%          0.00182        0.15418
+eps_tr                       8.3%          0.00171        0.00669
+eps_10y                      6.3%          0.00168        0.00832
+eps_DSR                      9.2%          0.00146        0.00146
+eps_nt                       1.9%          0.00144        0.17379
+eps_ustar                    3.0%          0.00126        0.00755
+eps_wnmk                    83.0%          0.00120        0.00129
+eps_n_nm                    11.3%          0.00117        0.01010
+eps_lh                       9.2%          0.00115        0.00190
+eps_q_dw                     4.0%          0.00098        0.00748
+eps_lfpstar                  3.0%          0.00096        0.00577
+eps_pop_bar                  2.7%          0.00082        0.01587
+eps_uc_tr                    8.7%          0.00078        0.00920
+eps_stamp                    8.8%          0.00075        0.00840
+eps_fw                       8.8%          0.00069        0.00631
+eps_pm_e                     9.8%          0.00065        0.00250
+eps_lambdaN_LR               9.4%          0.00065        0.01382
+eps_ibar_us                  5.1%          0.00062        0.00874
+eps_pibar_us                 5.6%          0.00055        0.00529
+eps_lfp                     11.9%          0.00050        0.00513
+eps_dep_inc                  9.2%          0.00039        0.00039
+eps_y_nmk                    2.6%          0.00025        0.00937
+eps_i_us                     7.7%          0.00021        0.00075
+eps_pih                      4.3%          0.00019        0.00196
+eps_dep                      9.2%          0.00018        0.00029
+eps_tot_perm                 8.7%          0.00011        0.00102
+eps_tau_CIT                 21.7%          0.00001        0.00004
+eps_tau_GST                  9.4%          0.00001        0.00003
+eps_v                         n/a          0.00000        0.00000
+eps_wm                        n/a          0.00000        0.00000
+eps_tau_prop                  n/a          0.00000        0.00000
+eps_px                        n/a          0.00000        0.00000
+eps_h                         n/a          0.00000        0.00000
+eps_BLR                       n/a          0.00000        0.00000
+eps_MAPI                      n/a          0.00000        0.00000
+eps_MAPU                      n/a          0.00000        0.00000
+eps_dy_bar                    n/a          0.00000        0.00000
+eps_u_meas                    n/a          0.00000        0.00000
+------------------------------------------------------------------
+MEAN                        13.4%          0.00665        0.03388
+MEDIAN                       8.9%          0.00238        0.01272
+SUM                            -          0.57210        2.91374
+ 
+n = 86 shocks with nonzero stderr (76 of them move output; 10 do not and are n/a).
+ 
+⚠ The two columns disagree by construction and BOTH are needed. A large % on a tiny pp is a
+real accounting defect on a shock that happens to be calibrated small -- it must not be
+dismissed. A small % on a large pp is a shock whose identity holds relatively but whose
+absolute wedge still moves the aggregate. The [raw D] column is the failure BEFORE theta_E
+damping and before Stage A's cap_rec_E mirror; where it far exceeds sd_gap, the headline
+columns are flattering the model (eps_nmk is the extreme case).

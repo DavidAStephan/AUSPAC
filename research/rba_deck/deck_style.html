@@ -1,0 +1,54 @@
+<style>
+  /* ---- AU-PAC RBA deck: compact, left-aligned, one-slide-per-page ---- */
+  :root { --auspac-navy:#1f3b73; --auspac-red:#c1121f; }
+
+  .reveal { font-size: 25px; }
+  .reveal .slides section { text-align: left; top: 0 !important; }
+
+  .reveal h1 { color: var(--auspac-navy); font-size: 1.55em; line-height: 1.1; }
+  .reveal h2 {
+    color: var(--auspac-navy); font-size: 1.28em; line-height: 1.12;
+    margin: 0 0 0.35em 0; border-bottom: 2px solid #e2e2e2; padding-bottom: 0.12em;
+  }
+
+  .reveal p  { margin: 0.25em 0; line-height: 1.22; }
+  .reveal ul { margin: 0.1em 0 0.1em 0.9em; }
+  .reveal ul ul { margin-left: 0.9em; }
+  .reveal li { margin-bottom: 0.12em; line-height: 1.2; }
+  .reveal strong { color: var(--auspac-navy); }
+  .reveal em { color: #444; }
+
+  /* tables */
+  .reveal table { font-size: 0.78em; margin: 0.3em 0; border-collapse: collapse; }
+  .reveal th { background:#f0f2f6; color:var(--auspac-navy); }
+  .reveal th, .reveal td { padding: 0.16em 0.55em; border-bottom:1px solid #dcdcdc; }
+
+  /* math: keep display equations from overflowing */
+  .reveal mjx-container[display] { margin: 0.45em 0 !important; }
+  .reveal mjx-container { font-size: 0.86em !important; }
+  .reveal section.eqwide mjx-container { font-size: 0.72em !important; }
+
+  /* images */
+  .reveal section img { max-height: 66vh; width:auto; margin: 0.15em auto; display:block; box-shadow:none; border:0; }
+
+  /* two-column layout tweak */
+  .reveal .columns { align-items: center; }
+  .reveal .column img { max-height: 58vh; }
+
+  /* section-divider slides (level-1) centred + coloured band */
+  .reveal .slides > section > section:first-child h1,
+  .reveal h1 { text-align: left; }
+
+  /* title slide */
+  .reveal .title-slide h1.title { font-size: 2.0em; }
+  .reveal .subtitle { color:#444; font-size:0.9em; }
+
+  /* footer page-position dots off for print cleanliness handled by reveal */
+</style>
+<script>
+  window.addEventListener('load', function () {
+    if (window.Reveal) {
+      try { Reveal.configure({ pdfMaxPagesPerSlide: 1, pdfSeparateFragments: false }); } catch (e) {}
+    }
+  });
+</script>

@@ -1,0 +1,26 @@
+sigma_eps_pcom = 6.493300 (native)
+pin scale used in repin_irf = 10/6.4933 = 1.5400 ; here 10/(100*sigma) = 0.0154
+s_gap      raw Q1..Q4 = -0.00122314 -0.00377242 -0.00722832 -0.01099616
+pi_au      raw Q1..Q4 = +0.07248536 +0.02559490 -0.01070673 -0.02946924
+pcom_gap   raw Q1..Q4 = +6.49330000 +8.33674787 +8.46005051 +7.98142909
+piQ        raw Q1..Q4 = +0.91498670 +0.51343386 +0.20117671 +0.04708477
+yhat_au    raw Q1..Q4 = +0.00007177 +0.00035339 +0.00048379 +0.00039317
+ln_Q       raw Q1..Q4 = +0.00007081 +0.00034817 +0.00046334 +0.00034130
+pi_us_gap  NOT IN IRF SET
+
+--- scaled to pin convention (x1.540049) ---
+s_gap   Q1 -0.1884  Q2 -0.5810  Q4 -1.6935   (pins: -0.1884 / -0.5810 / -1.6935)
+s_gap   peak -4.2112 @Q13   (pin: -4.211 @Q13)
+pi_au   Q1 +0.111631   (pin peak +0.112 %/q @Q1)
+piQ     Q1 +1.409124   (pin peak +1.409 %/q @Q1)
+pcom_gap Q1 +10.000000  (raw x scale, NOT x100)
+pcom_gap Q1 x100 +1000.000000
+yhat_au peak +0.2461 @Q39 (pin +0.246 @Q39)
+ln_Q    peak +0.5993 @Q43 (pin +0.599 @Q43)
+
+--- S09 impact-arithmetic check ---
+beta_s_tot=0.0003  alpha_s_pi=0.01
+beta_s_tot * pcom_gap(Q1) * 100 = +0.300000 pp
+alpha_s_pi * (pi_au(Q1)-pi_us_gap(Q1)) * 100 = +0.111631 pp
+sum of the two legs = -0.411631 pp   vs pinned s_gap Q1 -0.188369 pp
+pi_au(Q1) scaled = 0.111631 (paper writes 0.1116)

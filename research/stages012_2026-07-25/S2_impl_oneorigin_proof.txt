@@ -1,0 +1,62 @@
+====== S2 IMPLEMENTATION PROOF: 11-observable (u_meas_rep) machinery, ONE origin ======
+Register item 4.7. Generated 25-Jul-2026 20:09:39. REGIME=0 compile, single Dynare run.
+
+A8 (no .mod edit): au_pac.mod git-object hash unchanged across this run = 1 (a301c536e8d2150393b3edea7e9f30de37e64806)
+
+A4 (invertibility asserts): PASS. R(u_meas_rep,eps_n_nm)=-64.4000, rcond(B10)=0.1993, rcond(B11)=0.004473 (cond 2.8 / 152.3)
+Zero-impact check (11th shock on the other ten obs): max|R(oi10,col(eps_n_nm))| = 0.000e+00
+
+A1 (replay exactness): max fit residual legacy10 = 3.775e-15, production11 = 1.510e-14 (spec threshold 1e-10)
+
+A6 (u_gap vs data correlation): legacy10 (free-drift) corr = -0.2706  ->  production11 (controlled) corr = 0.9376
+   u_gap range legacy10 = [-10.09, 14.72] pp; production11 = [-2.13, 2.78] pp
+
+Shock-magnitude finding: eps_n_nm implied by the 11-obs replay: sd=0.09260, max|.|=0.19074
+  declared stderr (au_pac.mod shocks block) = 0.004852  ->  sd = 19.1x stderr, max = 39.3 sd
+  DECISION (this implementation): report BOTH rho_af=0.5 and rho_af=0 in the one-origin
+  proof below (option ii) so the add-factor transient is visibly separated from model
+  dynamics; the 19x stderr inconsistency is documented here for whoever wires the density
+  fan (run_forecast.m draws eps_n_nm from Sigma_e, which is 19x too narrow for this role).
+  Escalating to a measurement-shock .mod edit (option iii) is explicitly OUT OF SCOPE for
+  this Stage-2 machinery pass -- flagged for the next agent / a fresh design decision.
+
+Comparability consequence (legacy 10 shocks, production vs legacy10, multiple of own sd):
+  eps_q        : change/own-sd = 0.026x
+  eps_pi       : change/own-sd = 0.025x
+  eps_i        : change/own-sd = 1.074x
+  eps_q_us     : change/own-sd = 0.000x
+  eps_pi_us    : change/own-sd = 0.000x
+  eps_w        : change/own-sd = 0.175x
+  eps_c        : change/own-sd = 0.585x
+  eps_ib_nm    : change/own-sd = 0.015x
+  eps_10y      : change/own-sd = 0.045x
+  eps_dy_bar   : change/own-sd = 0.000x
+  max|y0_production - y0_legacy10| (full jump-off state vector, t=Tn) = 9.705
+  (Confirms: impact attribution of the original ten is untouched -- zero-impact check above --
+   but t>=2 feedback through T(oi,:)*y_{t-1} re-attributes every uncontrolled state. The next
+   agent's full 36-origin sweep must re-run and re-report all five evaluated columns, not add
+   a u row to the existing four.)
+
+ONE-ORIGIN PROOF, origin t0=124 (2024Q1), horizons h=1,2,4,8, target = u_meas_rep (pp):
+  model: 11-obs replay, add-factor decay from yf=YP11(:,t0), uvT=UV11(:,t0)
+  RW / AR(1): functions of D2_11(row_u,1:t0) ONLY -- no YP/UV/T/R reference (A3 by construction)
+
+  h | rho_af | model    | RW      | AR1     | actual  | model err | RW err  | AR1 err
+  --|--------|----------|---------|---------|---------|-----------|---------|--------
+  1 |  0.5   |  -3.9176 | -0.5620 | -0.5320 | -0.3783 |   -3.5393 | -0.1836 | -0.1536
+  2 |  0.5   |  -7.2379 | -0.5620 | -0.5047 | -0.2717 |   -6.9662 | -0.2903 | -0.2330
+  4 |  0.5   |  -7.3062 | -0.5620 | -0.4572 | -0.2516 |   -7.0547 | -0.3104 | -0.2057
+  8 |  0.5   |   0.6138 | -0.5620 | -0.3854 | -0.0163 |    0.6301 | -0.5456 | -0.3691
+  1 |  0.0   |  -7.1916 | -0.5620 | -0.5320 | -0.3783 |   -6.8133 | -0.1836 | -0.1536
+  2 |  0.0   | -10.4758 | -0.5620 | -0.5047 | -0.2717 |  -10.2041 | -0.2903 | -0.2330
+  4 |  0.0   |  -6.2250 | -0.5620 | -0.4572 | -0.2516 |   -5.9735 | -0.3104 | -0.2057
+  8 |  0.0   |   2.0855 | -0.5620 | -0.3854 | -0.0163 |    2.1019 | -0.5456 | -0.3691
+
+  Note: RMSE over a single origin is just |error|; a real skill verdict needs the full
+  36-origin sweep (next agent). The measured 36-origin numbers from the design verifier's
+  independent probe (S2_design_verification.md S5.5) are: h=1 m/RW=6.08, h=2 m/RW=7.58,
+  h=4 m/RW=5.29, h=8 m/RW=0.90 -- i.e. the model LOSES to RW at h<=4 and is dominated by the
+  rho_af^h*uT add-factor transient (S2.2), not by forecast skill. Do not publish the single-
+  origin numbers above as a skill statement; they exist only to prove the machinery.
+
+====================================== END PROOF ======================================

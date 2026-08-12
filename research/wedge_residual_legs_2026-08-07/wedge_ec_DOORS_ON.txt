@@ -1,0 +1,133 @@
+========== HOW MUCH OF THE DEMAND-vs-GVA WEDGE IS THE theta_dem DRAIN? ==========
+timestamp=2026-08-07 14:36:49   au_pac.mod sha1=88d2842ec6dd8f656f6d4ad640dba65a1b874a4a
+dims: 423 endo / 93 exo / 724 param   REGIME=0   theta_dem=0.0500  theta_dem_nmk=0.0500
+
+D = ln_Q_div - ln_Q, decomposed at each shock's PERSISTENT peak (the h>=4 maximum,
+which is the horizon demand_va_wedge_table now ranks on):
+
+    D  =  EC-DRAIN  +  RESIDUAL
+    EC-DRAIN = theta_dem*SUM_{s<h} yhat_nm_dem(s) + theta_dem_nmk*SUM_{s<h} yhat_nmk_dem(s)
+
+⚠ NO PARAMETER IS CHANGED AND NO COUNTERFACTUAL IS RUN. theta_dem is settled (register
+1.-4, spectrum-load-bearing) and is not in question here. Summing the REALISED gap path
+means EC-DRAIN is the exact total of the withdrawals actually made -- it is NOT "what D
+would be at theta_dem=0", which needs a re-solve the un-corrected aggregate may not
+even admit. The question asked is: OF THE WEDGE WE HAVE, HOW MUCH IS THE DRAIN.
+
+⚠⚠ EC%% IS NOT A TRIAGE KEY AND MUST NOT BE READ AS ONE. eps_nt -- which Stage P ALREADY
+FIXED, cutting its wedge 82%% -- scores 84.9, while the blocked eps_pcom scores 100.1. The
+EC is the model's only reconciliation channel, so almost ANY mismatch shows up as
+accumulated EC; "the wedge IS the EC" is near-tautological, not a finding of
+"disclosed, nothing to fix". Stages M/N/O/P each fixed a wedge that was ~100%% EC-mediated
+beforehand. THE EC SHARE IS THE SYMPTOM, NOT THE DIAGNOSIS. The discriminator is the
+dominant column in demand_va_wedge_table: a SUPPLY-SECTOR label = output with no door.
+
+What IS usable here is the RESIDUAL column -- wedge the reconciliation is not even
+absorbing -- and the mining group's near-zero residual, which says there is no SECOND
+defect behind the missing mining door. Read RESIDUAL for size; ignore the share.
+
+shock               p4+ pp    @h   EC-DRAIN   RESIDUAL      EC%  dominant      shape    
+--------------------------------------------------------------------------------------------
+eps_pcom            0.2115    28     0.1845     0.0270     87.2  demand        hump     
+eps_m_ne            0.1635    38     0.1458     0.0177     89.2  demand        hump     
+eps_i               0.1366    28     0.1344     0.0022     98.4  demand        hump     
+eps_c               0.1196    13     0.1155     0.0041     96.6  demand        hump     
+eps_s               0.1086     8     0.0841     0.0245     77.4  demand        hump     
+eps_wtH             0.1073    17     0.1039     0.0034     96.8  demand        hump     
+eps_cn              0.1068    29     0.0923     0.0145     86.4  demand        hump     
+eps_tau_PAYG        0.0843    27     0.0827     0.0017     98.0  demand        hump     
+eps_ustp            0.0809    28     0.0680     0.0128     84.1  demand        hump     
+eps_pi_us           0.0729    12     0.0605     0.0124     83.0  demand        hump     
+eps_d2y             0.0582    27     0.0569     0.0013     97.7  demand        hump     
+eps_pm_ne           0.0540    24     0.0501     0.0039     92.9  demand        hump     
+eps_ib_nm           0.0465     7     0.0364     0.0101     78.2  demand        hump     
+eps_q_us            0.0416    29     0.0346     0.0071     83.1  demand        hump     
+eps_x               0.0406    28     0.0371     0.0035     91.4  demand        hump     
+eps_nt              0.0390   200     0.0339     0.0052     86.7  demand        PERMANENT
+eps_ib_m            0.0383    26     0.0363     0.0020     94.8  demand        hump     
+eps_e_perm          0.0381    17     0.0338     0.0043     88.7  demand        hump     
+eps_pib             0.0377     8     0.0280     0.0097     74.3  demand        hump     
+eps_tp              0.0372    18     0.0317     0.0055     85.2  demand        hump     
+eps_g               0.0365    11     0.0376     0.0011    103.1  demand        hump     
+eps_pcm_f           0.0356    16     0.0314     0.0042     88.1  demand        hump     
+eps_q_m             0.0353    31     0.0328     0.0025     92.9  demand        hump     
+eps_q               0.0341    23     0.0292     0.0049     85.5  demand        SPIKE    
+eps_ph              0.0301    20     0.0292     0.0009     96.9  demand        hump     
+eps_wdr             0.0292    32     0.0228     0.0064     78.2  demand        PERMANENT
+eps_COE             0.0239    20     0.0194     0.0045     81.2  demand        hump     
+eps_lev             0.0234    26     0.0190     0.0044     81.1  demand        hump     
+eps_gprod           0.0231    41     0.0083     0.0148     35.9  demand        PERMANENT
+eps_to              0.0226    31     0.0221     0.0005     97.9  demand        hump     
+eps_w               0.0214    55     0.0202     0.0012     94.3  demand        hump     
+eps_pQ_nm           0.0203     6     0.0146     0.0057     71.9  demand        hump     
+eps_ibar            0.0199    28     0.0171     0.0028     85.7  demand        hump     
+eps_ag              0.0157    18     0.0152     0.0005     96.8  demand        hump     
+eps_pibar_au        0.0148    25     0.0120     0.0028     81.2  demand        hump     
+eps_ig              0.0147    13     0.0142     0.0005     96.5  demand        hump     
+eps_pi              0.0143     6     0.0119     0.0024     83.2  demand        hump     
+eps_m_e             0.0136    36     0.0123     0.0013     90.7  demand        hump     
+eps_prop            0.0136    15     0.0131     0.0005     96.6  demand        hump     
+eps_pc              0.0129     7     0.0098     0.0031     75.7  demand        hump     
+eps_hstar           0.0113     4     0.0095     0.0018     84.3  demand        hump     
+eps_ibar_us         0.0108    28     0.0098     0.0010     90.7  demand        hump     
+eps_n_nm            0.0095    30     0.0091     0.0004     95.7  demand        hump     
+eps_pfuel           0.0091    14     0.0074     0.0017     81.4  demand        hump     
+eps_uc_tr           0.0089    35     0.0087     0.0002     98.1  demand        hump     
+eps_stamp           0.0081    34     0.0080     0.0002     97.9  demand        hump     
+eps_pop_bar         0.0080    10     0.0073     0.0007     91.6  demand        PERMANENT
+eps_LB_firms        0.0078    15     0.0063     0.0015     80.5  demand        hump     
+eps_10y             0.0078    10     0.0062     0.0015     80.2  demand        hump     
+eps_ustar           0.0073     5     0.0062     0.0011     85.5  demand        hump     
+eps_q_dw            0.0072    34     0.0071     0.0001     98.6  demand        hump     
+eps_lambdaN_LR      0.0064   200     0.0076     0.0011    117.8  demand        PERMANENT
+eps_pibar_us        0.0063    21     0.0056     0.0007     89.1  demand        hump     
+eps_tr              0.0062    14     0.0060     0.0002     96.5  demand        hump     
+eps_fw              0.0061    29     0.0059     0.0001     97.9  demand        hump     
+eps_nmk             0.0060    13     0.0058     0.0002     96.9  demand        SPIKE    
+eps_lfpstar         0.0056     5     0.0048     0.0008     85.5  demand        hump     
+eps_lfp             0.0048    35     0.0046     0.0002     95.6  demand        hump     
+eps_ih              0.0046     4     0.0044     0.0002     95.2  market VA     hump     
+eps_BBB             0.0045    14     0.0036     0.0009     80.0  demand        hump     
+eps_iv              0.0040    12     0.0034     0.0006     85.8  demand        hump     
+eps_pdw             0.0029    30     0.0032     0.0003    109.2  market VA     hump     
+eps_y_ag            0.0028     4     0.0003     0.0030     -9.6  demand        PERMANENT
+eps_pg              0.0027    73     0.0027     0.0000     98.7  market VA     hump     
+eps_pih             0.0025    22     0.0019     0.0006     77.4  demand        PERMANENT
+eps_pm_e            0.0024    16     0.0022     0.0003     89.6  demand        hump     
+eps_y_nmk           0.0023    71     0.0023     0.0000    100.6  non-mkt VA    PERMANENT
+eps_lh              0.0017     4     0.0015     0.0002     88.9  demand        hump     
+eps_tot_perm        0.0011   200     0.0010     0.0000     95.6  demand        PERMANENT
+eps_i_us            0.0008     8     0.0006     0.0002     77.4  demand        hump     
+eps_wnmk            0.0006    74     0.0006     0.0000     98.9  market VA     hump     
+eps_DSR             0.0005     4     0.0005     0.0001     89.0  demand        hump     
+eps_dep             0.0003     4     0.0002     0.0000     88.9  demand        hump     
+eps_dep_inc         0.0001     4     0.0001     0.0000     89.0  demand        hump     
+eps_tau_CIT         0.0000    21     0.0000     0.0000     80.9  demand        hump     
+eps_tau_GST         0.0000    14     0.0000     0.0000     86.3  demand        hump     
+--------------------------------------------------------------------------------------------
+76 shocks attributed (inert shocks skipped).
+SUMMED at the persistent peak:  p4+ 2.2495 pp   EC-DRAIN 1.9971 pp   RESIDUAL 0.2580 pp
+  -> 88.8% of the persistent wedge is the accumulated theta_dem/theta_dem_nmk drain.
+
+BY DOMINANT TERM -- the 82%% "demand" block is the one this script exists to test:
+   demand          71 shock(s)   p4+   2.2363   EC   1.9839 ( 88.7%)   RESIDUAL   0.2574
+   market VA        4 shock(s)   p4+   0.0109   EC   0.0109 (100.0%)   RESIDUAL   0.0005
+   non-mkt VA       1 shock(s)   p4+   0.0023   EC   0.0023 (100.6%)   RESIDUAL   0.0000
+
+THE RESIDUAL WORKLIST -- shocks with the largest NON-EC wedge, which is what is left
+to work on once the disclosed drain is accounted for:
+   eps_pcom         RESIDUAL   0.0270 pp   (of p4+  0.2115, EC%   87.2)  demand        hump
+   eps_s            RESIDUAL   0.0245 pp   (of p4+  0.1086, EC%   77.4)  demand        hump
+   eps_m_ne         RESIDUAL   0.0177 pp   (of p4+  0.1635, EC%   89.2)  demand        hump
+   eps_gprod        RESIDUAL   0.0148 pp   (of p4+  0.0231, EC%   35.9)  demand        PERMANENT
+   eps_cn           RESIDUAL   0.0145 pp   (of p4+  0.1068, EC%   86.4)  demand        hump
+   eps_ustp         RESIDUAL   0.0128 pp   (of p4+  0.0809, EC%   84.1)  demand        hump
+   eps_pi_us        RESIDUAL   0.0124 pp   (of p4+  0.0729, EC%   83.0)  demand        hump
+   eps_ib_nm        RESIDUAL   0.0101 pp   (of p4+  0.0465, EC%   78.2)  demand        hump
+   eps_pib          RESIDUAL   0.0097 pp   (of p4+  0.0377, EC%   74.3)  demand        hump
+   eps_q_us         RESIDUAL   0.0071 pp   (of p4+  0.0416, EC%   83.1)  demand        hump
+   eps_wdr          RESIDUAL   0.0064 pp   (of p4+  0.0292, EC%   78.2)  demand        PERMANENT
+   eps_pQ_nm        RESIDUAL   0.0057 pp   (of p4+  0.0203, EC%   71.9)  demand        hump
+   eps_tp           RESIDUAL   0.0055 pp   (of p4+  0.0372, EC%   85.2)  demand        hump
+   eps_nt           RESIDUAL   0.0052 pp   (of p4+  0.0390, EC%   86.7)  demand        PERMANENT
+   eps_q            RESIDUAL   0.0049 pp   (of p4+  0.0341, EC%   85.5)  demand        SPIKE

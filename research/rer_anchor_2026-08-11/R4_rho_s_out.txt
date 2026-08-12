@@ -1,0 +1,35 @@
+Data
+========================================================================================
+R4 -- the persistence of the RER gap around its COMMODITY equilibrium (the rho_s object)
+model rho_s = 0.775  (half-life 2.7 q)
+========================================================================================
+
+=== BIS narrow (1964+) :  1982Q3..2026Q1  T=175 ===
+  (commodity long-run coefficient -0.1980; the gap is its residual)
+  (a) unconditional AR(1)  [OVERSTATES rho_s]    n=174  R2=0.862
+      const                       +0.0016  (HAC se 0.0027, t   0.58)
+      gap(-1)                     +0.9103  (HAC se 0.0319, t  28.55)   half-life   7.4 q | vs rho_s=0.775: +4.24 se
+  (b) conditional on real-10y diff + commodity gap n=129  R2=0.817
+      const                       +0.0037  (HAC se 0.0037, t   0.99)
+      gap(-1)                     +0.8833  (HAC se 0.0404, t  21.84)   half-life   5.6 q | vs rho_s=0.775: +2.68 se
+      real 10y differential       -0.0015  (HAC se 0.0018, t  -0.82)
+      commodity gap               -0.0033  (HAC se 0.0064, t  -0.51)
+
+=== BIS broad (1994+) :  1994Q1..2026Q1  T=129 ===
+  (commodity long-run coefficient -0.1954; the gap is its residual)
+  (a) unconditional AR(1)  [OVERSTATES rho_s]    n=128  R2=0.774
+      const                       +0.0000  (HAC se 0.0030, t   0.01)
+      gap(-1)                     +0.8795  (HAC se 0.0427, t  20.58)   half-life   5.4 q | vs rho_s=0.775: +2.45 se
+  (b) conditional on real-10y diff + commodity gap n=128  R2=0.775
+      const                       +0.0012  (HAC se 0.0033, t   0.35)
+      gap(-1)                     +0.8666  (HAC se 0.0514, t  16.86)   half-life   4.8 q | vs rho_s=0.775: +1.78 se
+      real 10y differential       -0.0017  (HAC se 0.0024, t  -0.70)
+      commodity gap               +0.0028  (HAC se 0.0065, t   0.42)
+
+=== reading ===
+  (a) is the RIGHT comparator for NOTHING in the model -- it is a reduced form.
+  (b) is the like-for-like rho_s object: own lag, holding the forcing terms the s_gap
+      equation itself carries. If (b) sits ABOVE 0.775 the model gap is too TRANSIENT,
+      not too persistent, and the "rho_s is now redundant" hypothesis is refuted.
+  ⚠ Neither is a moment-matching exercise: both are direct regression estimates of a SPEED,
+    which is what the coefficient policy prescribes.

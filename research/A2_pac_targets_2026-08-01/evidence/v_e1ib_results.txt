@@ -1,0 +1,33 @@
+run_variant results  |  variant: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/477db416-5e95-4227-a260-1e4ab371f049/scratchpad/a2close/v_e1ib
+flags: -DREGIME=0   generated: 2026-08-01 17:20:15
+
+(a) STABILITY (REGIME=0 backward gate objects, check_bk_var.m convention)
+  backward (max|Jp1|<1e-10)      : 1
+  max|static resid @ dr.ys|      : 4.441e-16  [<1e-6 => ss_ok=1]
+  max|eig(T)|                    : 1.000000000
+  unit roots (|ev-1|<1e-6)       : 45
+  max|eig(T)| excl. unit roots   : 0.987284932
+  BK/stability                   : PASS
+
+(b) 100bp eps_i monetary IRF (impulse 0.25, H=200)
+  yhat_au peak -0.3699% @Q8
+  pi_au   peak -0.0640 %/q @Q4
+  yhat_au         peak -0.3699% @Q8    H=40 +0.0471%  H=200 -0.0020%
+  ln_c_level      peak -1.7778% @Q20   H=40 -0.9777%  H=200 -0.0213%
+  ln_ib_level_nm  peak -1.8450% @Q13   H=40 -0.0062%  H=200 +0.0244%
+  ln_ih_level     peak -0.7305% @Q6    H=40 -0.0914%  H=200 -0.0006%
+  ln_n_level_nm   peak -0.2098% @Q8    H=40 +0.0577%  H=200 +0.0016%
+
+(c) permanent supply shock: eps_lambdaN_LR one-off 0.010 (permanent +1% labour-augmenting TFP level;
+    ln_lambdaN_LR is a random walk so the one-off IS the permanent step -- repin_irf.m Exp 3 choice)
+  ln_Q: @Q40 +0.5935%  @Q200 +0.9874%
+  PAC wedges w(t)=target(t-1)-level(t-1) (the ECM disequilibrium term), x100 = %:
+  block    Q1       Q2       Q4       Q8       Q20      Q40      Q100     Q200     
+  c_hat     +0.0000  -0.0065  -0.0039  +0.0399  +0.1346  +0.1228  +0.0161  +0.0041 
+    level   +0.0065  +0.0168  +0.0338  +0.0368  +0.0681  +0.2728  +0.6856  +0.7653 
+  ib_hat    +0.0000  -0.0024  -0.0022  -0.0357  -0.2413  -0.3143  -0.0888  -0.0048 
+    level   +0.0024  +0.0114  +0.0552  +0.2262  +0.7709  +1.1106  +1.0722  +1.0030 
+  ih_hat    +0.0000  +0.0036  +0.0206  +0.0227  +0.0320  +0.0306  +0.0075  +0.0024 
+    level   -0.0036  +0.0016  +0.0474  +0.1946  +0.5394  +0.8174  +0.9885  +0.9976 
+  n_hat     +0.0000  +0.0001  +0.0003  -0.0052  -0.0147  -0.0140  -0.0074  -0.0041 
+    level   -0.0001  +0.0004  +0.0038  +0.0173  +0.0293  +0.0252  +0.0113  +0.0044 

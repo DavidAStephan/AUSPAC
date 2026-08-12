@@ -1,0 +1,195 @@
+diff --git a/dynare/au_pac.mod b/dynare/au_pac.mod
+index 832b471b..6bf61cff 100644
+--- a/dynare/au_pac.mod
++++ b/dynare/au_pac.mod
+@@ -560,13 +560,11 @@ parameters
+ 	s_iad_ne_ibm
+ 	s_iad_e_ibm
+ 	beta_m_ne
+-	gamma_m_ne
+ 	gamma_m_pne
+ 	gamma_m_pe
+ 	b0_m_ne
+ 	b1_m_ne
+ 	beta_m_e
+-	gamma_m_e
+ 	b0_m_e
+ 	b1_m_e
+ 	rho_pm_ne
+@@ -593,6 +591,7 @@ parameters
+ 	beta_x
+ 	kappa_xq
+ 	chi_wdrcap
++	chi_xcomp
+ 	rho_wdrcap
+ 	chi_i10y_u
+ 	chi_i10y_pv
+@@ -1386,6 +1385,11 @@ chi_wdrcap  = 1;      // CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING
+                       // 1 = reads the gradual state ln_wdr_cap (capacity follows permanent world demand with a lag;
+                       // PEER-A mining ECs to capacity lagged 7q, PEER-B capacity reads actual K -- same logic).
+ rho_wdrcap  = 0.90;   // ln_wdr_cap smoothing (half-life ~6.6q at 0.90); LR gain 1 => same LR absorption as contemp form
++chi_xcomp   = 1;      // XM-T4 (2026-08-10): ON. Routes the XM-T3 price-competitiveness leg of the export
++                      // target into the SAME capacity-absorption state the world-demand leg already uses
++                      // (:2753). 0 = pre-XM-T4 driver, BIT-IDENTICAL. It carries no elasticity of its own:
++                      // the term is scaled to world-demand-equivalent units out of gamma_x/w_x_nonres, so
++                      // kappa_xq = 0.24 is the only calibrated number in the chain and it is unchanged.
+ chi_i10y_u  = 0;      // TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray
+                       // margin eater (solo it breaks the m_xres ray at lambda=256; DIAG_ATTRIB.txt) -- the expected-gap
+                       // premium chi_i10y_pv carries the damping instead, ray-harmlessly. Do not raise without re-running
+@@ -1419,7 +1423,24 @@ phi_sup_rec = 1.0;
+ phi_msub = 1.0;   // LIVE. The coefficient is ONE BY ACCOUNTING (see above), not a calibration;
+                   // phi_msub is a disable switch only, and 0 reproduces the pre-Stage-F model.
+ 
+-gamma_x =  0.4;     // export RER elasticity, calibrated (AU can't identify it)
++// XM-T3 (2026-08-10) — export PRICE-COMPETITIVENESS elasticity, on (pcm_aud_level -
++// pQ_level_nm_cyc)/100 at :3210. The value barely moved (0.4000 -> 0.3928); the ARGUMENT did,
++// and that was the defect. The retired argument was gamma_x*(s_bar/100 + s_gap), and both those
++// objects are DEAD under exactly the shock this elasticity exists to transmit: measured in
++// dynare/diagnostics/xmT_fxswitch_probe.txt, a permanent 10% nominal depreciation leaves s_bar
++// identically 0 and s_gap at +0.003pp by Q200, while the relative export price
++// (p_X - p_oil_aud) is permanently -3.12pp. Exports moved +0.002%. All four comparators read a
++// relative trade price, not an RER gap: ECB-MC eq.19 alpha_1xtr = -1.028..-1.157 (se ~0.16),
++// FR-BDF eq.70 beta1 = -1.27 (se 0.41), PEER-B tradeblock:135 -2.0 imposed, PEER-A D1 c4xman.
++// AU EVIDENCE: on TOTAL exports with the unit world-demand elasticity imposed (as in every
++// comparator), competitiveness gives +0.3928 (HAC se 0.0290, t = +13.5) full sample and +0.3833
++// (t = +11.2) pre-COVID -- STABLE across COVID, unlike the short-run overshoot the same run
++// rejected. The incumbent's own object gives +0.5839 (t = +1.31) and +0.5617 (t = +1.28):
++// INSIGNIFICANT in both samples, EG-ADF -1.50/-1.40 against -3.14/-2.15, residual AR(1) 0.976
++// against 0.872. Conditional on competitiveness the RER leg is -0.167 (t = -0.73) and adds
++// nothing, which is why it is retired rather than kept alongside.
++// @prov data/pac_blocks/results_trade_relprice_xm.txt +0.3928 | Q3 XT1, total exports
++gamma_x =  0.3928;  // export price-competitiveness elasticity (AU-ESTIMATED; was 0.4 calibrated on s_gap)
+ omega_pc     = 0.2162; // import content of HFCE (core-CPI import weight; ABS 5209 I-O, direct+indirect)
+ // domestic core-CPI price = consumption-weighted blend of non-mining-MARKET VA inflation (pQ_level_nm diff) and
+ // non-market-PUBLIC price inflation (pi_g). Weights from ABS 5209 I-O core-HFCE composition; sum to 1, SS-exact.
+@@ -1934,13 +1955,44 @@ w_iad_e_ig  = phi_iad_ig*mu_iad_e_ig*w_gi/N_iad_e;
+ s_iad_e_ibm = om_iad_e_ibm*w_ib/N_iad_e;   // STAGE J energy twin of s_iad_ne_ibm; exactly 0 at chi_mcapex=0
+ // Non-energy import ECM: LR target = theory unit-income-elasticity cointegration; beta imposed, dynamics estimated.
+ beta_m_ne  =  1.00;     // theory unit demand elasticity (imposed)
+-gamma_m_ne = -0.40;     // relative-price elasticity. CALIBRATED-DISCLOSED as a STABILITY-MOTIVATED
+-gamma_m_pne = -0.40;    // S2 FINAL (2026-07-04): expenditure-switching on the p_M_ne EC RESIDUAL (transitory un-passed-through import-price component; stationary SS=0 all shocks). Same calibrated scale as gamma_m_ne.
+-gamma_m_pe  = -0.19;    // S2 FINAL: energy twin (p_M_e EC residual; fuel-price switching)
++// XM-T2 (2026-08-10) — the import target now carries ONE price term, the relative import price
++// (p_M_ne_level - pQ_level_nm)/100 at :3262, and gamma_m_ne (the RER leg) is DELETED.
++// WHAT WAS WRONG. The retired pair could not deliver long-run expenditure switching at all:
++//   - the RER leg read s_bar + s_gap. s_bar = -theta_rer_com*pcom_bar (:2597) and s_gap is
++//     stationary, so NEITHER moves under a permanent nominal FX shock;
++//   - the price leg read the deflator's OWN EC residual (p_M_ne - p_M_ne_star), which is
++//     mean-zero by construction of the deflator ECM.
++// Measured (dynare/diagnostics/xmT_fxswitch_probe.txt, eps_e_perm x10 = permanent 10%
++// depreciation): the EC residual peaks at +1.80pp and has a 12-QUARTER half-life, while the
++// relative import price is permanently +5.46pp -- half-life not reached by Q2000. The model
++// therefore switched expenditure for about three years and then stopped, where every
++// comparator switches for as long as the relative price stays moved.
++// FAMILY: ECB-MC eq.16 alpha_1mtr on (meed - yed) = -0.296/-0.301/-0.305/-0.343/-0.283 across
++// DE/FR/IT/ES/NL (se ~0.024); PEER-B tradeblock:78 -sigma_y_nc on (pmgs_nc - py_nc); FR-BDF
++// eq.74 beta1 = +1.11 (se 0.19) on (pX - pMO). AU lands inside that range.
++// AU EVIDENCE (ECB-MC eq.16 AS SPECIFIED, i.e. with the alpha_2mtr trend in the cointegrating
++// vector -- without it the coefficient is a trend-on-trend artefact of the 1990-2020 fall in
++// AU import prices): -0.8615 (HAC se 0.0577, t = -14.9), EG-ADF -3.57, residual AR(1) 0.856;
++// pre-COVID -0.7937 (t = -10.7), EG-ADF -3.19. The incumbent RER argument gives EG-ADF -1.23
++// full / -0.47 pre-COVID with residual AR(1) 0.964/0.933 -- no cointegration in either sample,
++// so its apparent t-statistics are spurious-regression t-statistics. Conditional on the
++// relative price the RER leg is +0.201, i.e. WRONG-SIGNED, corroborating the independent
++// finding already recorded at data/pac_blocks/report_precovid_robustness.m:79.
++// WHY THE CYCLICAL RESPONSE IS PRESERVED: LR FX pass-through into p_M_ne is (1-beta0_pm) =
++// 0.56, so -0.8615 x 0.56 = -0.48 of import volume per pp of RER against the retired leg's
++// -0.40. Near-identical cyclically; the change is that the PERMANENT channel now exists.
++// @prov data/pac_blocks/results_trade_relprice_xm.txt -0.8615 | Q1 I1t, ECB-MC eq.16 as specified
++gamma_m_pne = -0.8615;  // relative-import-price elasticity (AU-ESTIMATED; was -0.40 on the EC residual)
++gamma_m_pe  = -0.19;    // energy twin, on (p_M_e_level - pQ_level_nm)/100. UNCHANGED VALUE, RE-ARGUED:
++                        // it is FR-BDF eq.76 beta0 = -0.16 (se 0.08) to the nearest incumbent, and no AU
++                        // estimate is possible -- the repo holds a fuel PRICE index only, no energy-import
++                        // VOLUME series (:1949). Calibrated-disclosed, as it always was.
+ b0_m_ne    =  0.0480;   // EC speed. CALIBRATED-BY-OLS, not "estimated and significant" (PROMOTED 2026-07-24
+ b1_m_ne    =  0.0804;   // dln_m AR(1) (PROMOTED 2026-07-24 A1: corrected series, t=+1.08 full-sample -- KEPT small-but-estimated,
+ beta_m_e   = 1.00;                                                                                  // energy-import demand elasticity (imposed at unity)
+-gamma_m_e  = -0.19;
++// gamma_m_e DELETED 2026-08-10 (XM-T2 energy twin): the RER leg it multiplied is gone from
++// ln_m_e_eq. Deleted rather than zeroed -- a live channel multiplied by zero is invisible to
++// every guard in this repo (the uc_h_gap lesson, register 2026-08-09).
+ b0_m_e     = 0.11;   // EC speed. wp1044 Tab 3.8.7 beta2 = -0.11 on (actual - target); m_e_gap is
+                      // (target - actual), so +0.11 here IS that estimate. The sign flip is the
+                      // convention, not an error -- checked 2026-08-06 while fixing b1_m_e below.
+@@ -2690,8 +2742,25 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
+ 	ln_N_eff = ln_N_eff(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + g_y;   // CES labour INPUT LEVEL = pop x partrate x hours x (1-u*)
+ 	[blockname='',name='ln_wdr_dd']
+ 	ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world);                                            // de-drifted world demand (export-capacity CES leg; SS=0)
++	// XM-T4 (2026-08-10) — the capacity-absorption state's driver is now the whole PERMANENT
++	// EXPORT-DEMAND content, not the world-demand leg alone. XM-T3 made price competitiveness a
++	// permanent mover of the export target; kappa_xq exists precisely so that a permanent export
++	// demand shift builds capacity instead of leaving a permanent output gap (register §1.-21,
++	// where 0.24 was chosen as the value that zeroes the LR gap under eps_wdr). Leaving
++	// competitiveness out of the driver would have been an arbitrary asymmetry between two legs
++	// of the SAME target, and it is what made check_bk_var's non-monetary reversion leg fail on
++	// first build (diagnostics/xmT_permgap_attrib.txt).
++	// NO NEW FREE PARAMETER: the competitiveness term is converted to its WORLD-DEMAND
++	// EQUIVALENT — the ln_wdr shift that would have moved ln_x_eq by the same amount — so
++	// kappa_xq's existing calibration carries over by construction. The factor is the ratio of
++	// the two legs' coefficients in ln_x_eq at :3210, written out of the parameters themselves
++	// rather than hardcoded, so it can never drift away from the target it mirrors.
++	// NAME: `ln_wdr_cap` is now a mild misnomer (it is export-demand capacity, not world-demand
++	// capacity). Kept because both consumers (:2690 dln_y_star_nm, :2750 ln_QN_nm) read it by
++	// name and a rename here buys nothing but ripple. chi_xcomp=0 restores the pre-XM-T4 driver
++	// BIT-IDENTICALLY.
+ 	[blockname='',name='ln_wdr_cap']
+-	ln_wdr_cap = rho_wdrcap * ln_wdr_cap(-1) + (1 - rho_wdrcap) * ln_wdr_dd;                    // GRADUAL capacity absorption state (SS=0; LR gain 1): capacity follows a permanent world-demand shift with a build lag instead of jumping with it
++	ln_wdr_cap = rho_wdrcap * ln_wdr_cap(-1) + (1 - rho_wdrcap) * (ln_wdr_dd + chi_xcomp * (gamma_x / ((1 - w_x_res - w_x_ag) * beta_x)) * ((pcm_aud_level - pQ_level_nm_cyc)/100));   // GRADUAL capacity absorption state (SS=0; LR gain 1): capacity follows a permanent EXPORT-DEMAND shift (world demand + price competitiveness, the latter in world-demand-equivalent units) with a build lag instead of jumping with it
+ 	// shared BGP-trend intercept as a LEVEL (= g_y*t), used by the sector level-production functions below so each
+ 	// ln_QN_X trends g_y with the input-level contributions carrying the rest.
+ 	[blockname='',name='ln_pot_trend']
+@@ -3203,7 +3272,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
+ 	ln_wdr =  ln_wdr(-1) + dln_wdr;   // I(1) world-demand TREND
+ 
+ 	[blockname='',name='ln_x_eq']
+-	ln_x_eq =  (1 - w_x_res - w_x_ag) * beta_x * ln_wdr + w_x_res * ln_QN_m + w_x_ag * ln_Q_ag + gamma_x * (s_bar/100 + s_gap);   // RER = trend s_bar + gap (s_bar/100 = percent->fraction bridge, C1)
++	// XM-T3 (2026-08-10): the price argument is PRICE COMPETITIVENESS — the foreign competitors'
++	// price in AUD against the domestic unit cost — not the stationary RER gap. See :1422.
++	// (pcm_aud_level - pQ_level_nm_cyc) is percent class; /100 is the visible bridge to this
++	// equation's fraction (log-level) class. Same object theta_rer error-corrects on at :2434.
++	ln_x_eq =  (1 - w_x_res - w_x_ag) * beta_x * ln_wdr + w_x_res * ln_QN_m + w_x_ag * ln_Q_ag + gamma_x * ((pcm_aud_level - pQ_level_nm_cyc)/100);
+ 
+ 	[blockname='',name='x_gap']
+ 	x_gap =  ln_x_eq - ln_x_level;
+@@ -3250,7 +3323,12 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
+ 
+ 	// Non-energy import LR target
+ 	[blockname='',name='ln_m_ne_eq']
+-	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_ne * (s_bar/100 + s_gap) + gamma_m_pne * ((p_M_ne_level - p_M_ne_star_level)/100) + chi_m_cyc * (yhat_nm_dem(-1) / w_qn_nm); // non-energy import ECM target: demand index + relative prices; + chi_m_cyc (default 0): CYCLICAL import leakage beyond content -- imports overshoot the cycle (PEER-B tradeblock:217 SR sales elasticity 1.5 > LR 1; excess demand leaks offshore, import substitution cushions busts)
++	// XM-T2 (2026-08-10): ONE price term, and it is the RELATIVE IMPORT PRICE the buyer faces —
++	// ECB-MC eq.16 (meed - yed), PEER-B tradeblock:78 (pmgs_nc - py_nc), FR-BDF eq.74. It replaces
++	// BOTH the retired RER leg and the p_M_ne EC RESIDUAL, which was stationary by construction
++	// and so carried NO long-run expenditure switching at all (:1937). p_M_ne_level and
++	// pQ_level_nm are both LT_P, so the difference is trend-safe; /100 is the class bridge.
++	ln_m_ne_eq = beta_m_ne * ln_d_iad_ne + gamma_m_pne * ((p_M_ne_level - pQ_level_nm)/100) + chi_m_cyc * (yhat_nm_dem(-1) / w_qn_nm); // non-energy import ECM target: demand index + relative import price; + chi_m_cyc: CYCLICAL import leakage beyond content (calibrated; the level object tests insignificant, t=+0.43 -- results_trade_relprice_xm.txt S2)
+ 
+ 	// Non-energy import ECM gap
+ 	[blockname='',name='m_ne_gap']
+@@ -3258,6 +3336,18 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
+ 
+ 	// Non-energy import SR equation
+ 	[blockname='',name='dln_m_ne']
++	// XM-T1 TESTED NEGATIVE 2026-08-10 — DO NOT RE-CHASE. The coefficient on `iad` here is
++	// imposed at exactly 1.0, where all three comparators are supra-unitary on the CHANGE in
++	// import-adjusted demand with the long run still 1: ECB-MC eq.17 alpha_2mtr = 1.496 (se
++	// 0.205, and 1.496-1.498 in the other four countries), PEER-B tradeblock:84/217 1.5 imposed
++	// with a (1-1.5)*trend correction, FR-BDF eq.75 beta0 = 1.91 (se 0.13). Freed on AU data it
++	// estimates 1.3694 (HAC se 0.1228), which REJECTS 1.0 at t = +3.01 and does not reject 1.5
++	// -- but that is a COVID artefact and nothing else: pre-COVID (<=2019Q4) it is 0.8360 (HAC
++	// se 0.1658), which does NOT reject 1.0 (t = -0.99) and REJECTS 1.5 at t = -4.01. Robust to
++	// dropping the EC gap (1.3466) and to the gap definition (1.2816). The unit coefficient is
++	// the Australian answer; the family's overshoot is not. Same COVID-fragility pattern as the
++	// policy-rule speed limit (register, monetary F4). Artefact:
++	// data/pac_blocks/results_trade_relprice_xm.txt, Q2 S1-S5.
+ 	dln_m_ne = b0_m_ne * m_ne_gap(-1) + b1_m_ne * dln_m_ne(-1) + iad + eps_m_ne;
+ 
+ 	// Energy import level accumulator
+@@ -3270,7 +3360,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
+ 
+ 	// Energy import LR target
+ 	[blockname='',name='ln_m_e_eq']
+-	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_e * (s_bar/100 + s_gap) + gamma_m_pe * ((p_M_e_level - p_M_e_star_level)/100);   // S2 FINAL (2026-07-04): RER + own-EC-residual split, mirror of ln_m_ne_eq (fuel-price switching via the p_fuel chain residual)
++	ln_m_e_eq = beta_m_e * ln_d_iad_e + gamma_m_pe * ((p_M_e_level - pQ_level_nm)/100);   // XM-T2 energy TWIN (2026-08-10): the same one-price-term re-argument as ln_m_ne_eq, = FR-BDF eq.76 beta0 on (p_MNRJ - p_Q). Supersedes the 2026-07-04 "RER + own-EC-residual split", whose EC-residual leg was stationary by construction.
+ 
+ 	// Energy import ECM gap
+ 	[blockname='',name='m_e_gap']

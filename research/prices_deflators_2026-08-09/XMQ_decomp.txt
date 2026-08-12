@@ -1,0 +1,45 @@
+=== XM-Q decomposition: 100bp eps_i (monetary tightening), REGIME=0 ===
+    OLD committed pin: pi_au peak -0.0632 %/q @Q4 (disinflation).
+
+XM-Q live (all)                pi_au: Q1 +0.0037  Q4 -0.0492  peak -0.0545 @Q5 | pi_c Q4 -0.0450 | s_gap peak +0.943 | 10%pcom pi_au Q1 +0.2926 peak +0.2926
+  rho_pc -> 0                  pi_au: Q1 +0.0082  Q4 -0.0794  peak -0.0794 @Q4 | pi_c Q4 -0.0829 | s_gap peak +0.918 | 10%pcom pi_au Q1 +0.3020 peak +0.3020
+  both CPI EC speeds -> 0      pi_au: Q1 +0.0037  Q4 -0.0488  peak -0.0539 @Q5 | pi_c Q4 -0.0450 | s_gap peak +0.943 | 10%pcom pi_au Q1 +0.2926 peak +0.2926
+  rho_pc=0 AND EC speeds=0     pi_au: Q1 +0.0082  Q4 -0.0788  peak -0.0788 @Q4 | pi_c Q4 -0.0828 | s_gap peak +0.917 | 10%pcom pi_au Q1 +0.3020 peak +0.3020
+
+-- rho_pc sweep (everything else at XM-Q live) --
+   rho_pc=0.0000  pi_au Q1 +0.0082  Q4 -0.0794  peak -0.0794 @Q4   s_gap peak +0.918   10%pcom pi_au Q1 +0.3020
+   rho_pc=0.2000  pi_au Q1 +0.0068  Q4 -0.0745  peak -0.0745 @Q4   s_gap peak +0.936   10%pcom pi_au Q1 +0.2990
+   rho_pc=0.3000  pi_au Q1 +0.0061  Q4 -0.0707  peak -0.0707 @Q4   s_gap peak +0.944   10%pcom pi_au Q1 +0.2976
+   rho_pc=0.4000  pi_au Q1 +0.0054  Q4 -0.0660  peak -0.0669 @Q5   s_gap peak +0.947   10%pcom pi_au Q1 +0.2962
+   rho_pc=0.5000  pi_au Q1 +0.0048  Q4 -0.0604  peak -0.0634 @Q5   s_gap peak +0.954   10%pcom pi_au Q1 +0.2948
+   rho_pc=0.6609  pi_au Q1 +0.0037  Q4 -0.0492  peak -0.0545 @Q5   s_gap peak +0.943   10%pcom pi_au Q1 +0.2926
+
+-- CUMULATIVE monetary disinflation (is it destroyed, or only delayed?) --
+   4q-sum and 12q-sum of pi_au after 100bp, and the year-ended trough.
+   rho_pc=0    b_ECM_pc=0.0888  (PRE-XM-Q dynamics) peak -0.0794 @Q4 | 4q-sum -0.1808 | 12q-sum -0.1116 | ye trough -0.2657 @Q6 | s_gap pk +0.933
+   rho_pc=0.66 b_ECM_pc=0.0888  (XM-Q as drafted) peak +0.0722 @Q15 | 4q-sum -0.1024 | 12q-sum -0.2449 | ye trough -0.2227 @Q7 | s_gap pk +1.138
+   rho_pc=0.66 b_ECM_pc=0.0055  (JOINT estimate)  peak -0.0520 @Q5 | 4q-sum -0.0973 | 12q-sum -0.2019 | ye trough -0.1851 @Q7 | s_gap pk +0.855
+   rho_pc=0.66 b_ECM_pc=0.0300                    peak -0.0545 @Q5 | 4q-sum -0.0988 | 12q-sum -0.2231 | ye trough -0.1970 @Q7 | s_gap pk +0.943
+
+-- COMMODITY -> CPI IMPACT vs the §5.31 local-projection benchmark --
+   benchmark: +0.0290 %/q per pp (t=+3.70, 1993Q2+)  =>  +0.290 %/q for a 10% shock
+   rho_pc=0 (XM-Q ECMs only)        10%pcom pi_au Q1 = +0.3020  (benchmark +0.2900)
+   rho_pc=0.6609 (XM-Q full)        10%pcom pi_au Q1 = +0.2926  (benchmark +0.2900)
+
+-- §4.8 THE DEFECT STATISTIC: impact consumer ERPT, d pi_au(Q1) / d e_level(Q1) --
+   distributed-lag benchmarks (results_cpi_erpt_timing.txt, HFCE deflator):
+     impact  0.0284 (se 0.0120, full)   0.0011 (se 0.0066, 1993Q2+)
+   §5.31 measured the PRE-XM-Q model at +0.095601 = 5.6 sigma above the full-sample DL.
+   PRE-XM-Q dynamics (rho_pc=0, b_EC=0.0888)      ERPT_impact = +0.11310   (+7.06 sigma vs full-sample DL)
+   XM-Q as drafted (rho_pc=0.66, b_EC=0.0888)     ERPT_impact = +0.05815   (+2.48 sigma vs full-sample DL)
+   XM-Q joint    (rho_pc=0.66, b_EC=0.0055)       ERPT_impact = +0.05815   (+2.48 sigma vs full-sample DL)
+
+-- b_ECM_pc sweep at rho_pc=0.6609: where does the late reflation hump take over? --
+   b_ECM_pc=0.0055 (half-life 125.7q)  peak -0.0520 @Q 5  Q4 -0.0479  12q-sum -0.2019  ye trough -0.1851  s_gap pk +0.855
+   b_ECM_pc=0.0200 (half-life  34.3q)  peak -0.0535 @Q 5  Q4 -0.0487  12q-sum -0.2155  ye trough -0.1923  s_gap pk +0.906
+   b_ECM_pc=0.0300 (half-life  22.8q)  peak -0.0545 @Q 5  Q4 -0.0492  12q-sum -0.2231  ye trough -0.1970  s_gap pk +0.943
+   b_ECM_pc=0.0400 (half-life  17.0q)  peak +0.0564 @Q16  Q4 -0.0498  12q-sum -0.2294  ye trough -0.2017  s_gap pk +0.981
+   b_ECM_pc=0.0500 (half-life  13.5q)  peak +0.0600 @Q16  Q4 -0.0503  12q-sum -0.2345  ye trough -0.2062  s_gap pk +1.018
+   b_ECM_pc=0.0600 (half-life  11.2q)  peak +0.0634 @Q16  Q4 -0.0509  12q-sum -0.2386  ye trough -0.2106  s_gap pk +1.053
+   b_ECM_pc=0.0700 (half-life   9.6q)  peak +0.0666 @Q16  Q4 -0.0514  12q-sum -0.2416  ye trough -0.2149  s_gap pk +1.086
+   b_ECM_pc=0.0888 (half-life   7.5q)  peak +0.0722 @Q15  Q4 -0.0524  12q-sum -0.2449  ye trough -0.2227  s_gap pk +1.138

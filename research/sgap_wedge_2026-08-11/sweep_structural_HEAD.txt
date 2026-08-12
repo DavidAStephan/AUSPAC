@@ -1,0 +1,19 @@
+===== fx_joint_sweep  (2026-08-11 14:25:46) =====
+REGIME=0, no recompile per candidate. baseline static resid 1.776e-15
+lvl = %% RER per 100bp permanent real-rate differential (ECB-BASE eq.37-38 target 4.2)
+phase target: INSIDE the forward-regime range [0.1423, 0.6232]. Pin 0.449341 is a RATCHET, not a target.
+
+candidate                rho_s    a_rl    a_uip    trough     phase      comm     wedge       lvl
+0 BASELINE (HEAD)       0.7750  0.0200   0.0185   -0.6286    0.4493   -1.5250    0.0854     2.222 WEDGE!
+1 no commodity GAP leg  0.7750  0.0200   0.0185   -0.6286    0.4493   -0.7762    0.0854     2.222 WEDGE!
+2 no commodity + no PPP  0.7750  0.0200   0.0185   -0.4734    0.2551   -0.6029    0.0854     2.222 WEDGE!
+3 no commodity + no FEER  0.7750  0.0200   0.0185   -0.6494    0.3042   -0.0063    0.1149     2.222 WEDGE!
+4 uip+rlong only        0.7750  0.0200   0.0185   -0.4901    0.0809   -0.0061    0.1149     2.222 WEDGE!
+5 ECB-BASE strip (rlong only)  0.7750  0.0200   0.0000   -0.3126    0.0723   -0.0064    0.1149     2.222 WEDGE!
+6 FR-BDF strip (uip+pi only)  0.7750  0.0000   0.0185   -0.2960    0.4479   -0.0636   -0.0000     0.000
+7 FEER only (control)   0.7750  0.0000   0.0000   -0.0001  783.7305   -0.7397   -0.0000     0.000 phase>fwd
+
+FLAGS: EIG! unstable | SIGN! no monetary appreciation (fx_ok fails) |
+       phase>fwd = above the forward-regime range | WEDGE! permanent-ToT residual in the GAP
+Row 1 must reproduce check_bk_var: trough -0.6286, phase 0.4493, comm -1.525, wedge +0.0868.
+If it does not, the harness is wrong and NOTHING below it is evidence.

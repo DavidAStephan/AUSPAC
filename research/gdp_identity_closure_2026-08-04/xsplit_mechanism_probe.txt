@@ -1,0 +1,19 @@
+xsplit_mechanism_probe | 2026-08-04 13:15 | REGIME=2 | object = oo_.dr.eigval
+m_x = 0.338784697  ->  m_xnr(live) = 0.525496532  (+55.1% loading on the EXISTING dln_x read)
+ 
+configuration                                        max|eig|        disp vs OFF    n_exp  
+OFF: m_xres=m_x (disable switch), eta_xm live        1.088646105     0.000000000    3      
+ON : split live, eta_xm live (the committed form)    1.089225264     0.000579159    3      
+ON : split live, eta_xm=0 => correction term DEAD    1.089225264     0.000579159    3      
+OFF: m_xres=m_x AND eta_xm=0 (both legs dead)        1.088646105     0.000000000    3      
+ 
+READING: if rows 2 and 3 agree, the correction TERM contributes nothing and the whole
+displacement is the m_xnr re-loading of the EXISTING dln_x read. If row 3 collapses to
+row 1, the correction term is the mechanism and the recorded story was right after all.
+ 
+== stage 2: is the s_gap -> dln_x leg the carrier? (b3_x = 0.100000 live) ==
+configuration                                        max|eig|        disp vs its OFF n_exp  
+b3_x=0.1000, split OFF                               1.088646105     0.000000000    3      
+b3_x=0.1000, split ON                                1.089225264     0.000579159    3      
+b3_x=0.0000, split OFF                               1.088307986     0.000000000    3      
+b3_x=0.0000, split ON                                1.088676497     0.000368511    3      

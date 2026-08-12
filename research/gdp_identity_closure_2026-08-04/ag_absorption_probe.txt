@@ -1,0 +1,30 @@
+probe_ag_absorption | TASK 5: ceilings on the domestic absorption of a farm supply shock
+source: data/io_tables_australia.xlsx Table 2 (2021-22, AUD million, basic prices)
+ 
+== 1. THE IMPORT-SUBSTITUTION ROUTE ==
+If a good harvest displaces imported food one-for-one, GDP-E rises through -w_m*dln_m with no
+domestic demand change at all -- the cleanest possible absorber. Its ceiling is the size of the
+import flow it can displace.
+  total imports (P6, all products)                 =     589795.0
+  agriculture-product imports                      =       2652.0  (0.450% of imports)
+  food/beverage-manufacturing imports              =      19027.0  (3.226% of imports)
+  agriculture + food manufacturing                 =      21679.0  (3.676% of imports)
+ 
+== 2. THE EXPORT ROUTE (re-stated; measured last session at 23.8% closure) ==
+  agriculture-product exports                      =      25454.6  (3.950% of exports)
+  food/beverage-manufacturing exports              =      30542.8  (4.740% of exports)
+ 
+== 3. WHERE FARM OUTPUT ACTUALLY GOES (the food chain, per the use table) ==
+  total use of agriculture products                =     129373.0
+    intermediate use (mostly food manufacturing)   =      83170.2  (64.3%)
+    household consumption (direct)                 =      16305.9  (12.6%)
+    exports (direct)                               =      25454.6  (19.7%)
+    changes in inventories                         =      -1302.7  (-1.0%)
+ 
+READ THIS AS: the dominant destination of farm output is INTERMEDIATE USE by food manufacturing,
+which is MARKET VA and is DEMAND-determined in au_pac.mod. So a farm supply shock has no route
+to its own downstream demand: nothing makes food manufacturers buy more grain when there is more
+grain. The price channel that would do it is absent -- pi_au_food (au_pac.mod, the pi_au_food
+block) loads piQ_dom, pibar_au and world dln_pcom ONLY, with NO farm-output term, so a good
+harvest does not lower Australian food prices and therefore cannot raise real income or food
+consumption. That is the missing channel, and it is a structural absence, not a small elasticity.

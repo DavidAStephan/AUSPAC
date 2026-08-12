@@ -1,0 +1,29 @@
+NEW au_pac.mod literals (Package A, AU I-O import basis):
+  mu_iad_c    = 0.215480000000;   // = io_bridge imp_c (was wp1044 0.193)
+  mu_iad_ib   = 0.313865000000;   // = io_bridge imp_ibx (was wp1044 0.276)
+  chi_iad_ih  = 1.132838509317;   // = imp_ih/0.161 (was 1.464597448420)
+  mu_iad_g    = 0.095941000000;   // = io_bridge imp_g (was wp1044 0.106)
+  chi_iad_x   = 0.359863501484;   // = imp_x/0.337 (was 0.530945)
+  q_iad_cnr   = 1.251034898831;   // = imp_cnr/imp_c (was leak-basis 1.217874786879)
+  q_iad_xnr   = 1.393101338754;   // solved: res/oth share the within-x factor, farm exact
+  mu_iad_e_c  = 0.030144870466;   // = 0.027 x (imp_c/0.193)
+  mu_iad_e_ib = 0.007960344203;   // = 0.007 x (imp_ibx/0.276)
+  mu_iad_e_g  = 0.008145933962;   // = 0.009 x (imp_g/0.106)
+  (mu_iad_e_ih, mu_iad_e_x auto-scale via chi_iad_ih / chi_iad_x)
+
+predicted N_iad_ne = 0.232320970000   N_iad_e = 0.020889616629
+blend factors: f_ne = 0.940509159  f_e = 0.550512736   C_x = 0.116832840 (imp_x 0.121274)
+CHECK unit elasticity: ne twin weights sum = 1 (exact)   [same for e twin by construction]
+CHECK farm charge = C_x*q_xag = 0.141590 (target imp_xag 0.141590)  weighted-q = 1.000000000000
+  x sub-leg charges: oth 0.164693 (imp 0.171276, ratio 0.9616)  res 0.073717 (imp 0.076664, ratio 0.9616)
+
+PREDICTED per-leg blended cover vs AU I-O import content (marginal, per $ of leg):
+  c (cnr marginal) cover 0.274297   I-O imp 0.269573   ratio 1.0175
+  ib               cover 0.299575   I-O imp 0.313865   ratio 0.9545
+  ih               cover 0.172160   I-O imp 0.182387   ratio 0.9439
+  g                cover 0.094718   I-O imp 0.095941   ratio 0.9873
+  x(oth marginal)  cover 0.164693   I-O imp 0.171276   ratio 0.9616
+
+Residual dispersion around 1.0 is the energy twin's French allocation (no AU
+energy-by-leg source exists) plus the ig proxy (mu_iad_ib stands in for imp_gi
+0.263295); both disclosed in the .mod comments.

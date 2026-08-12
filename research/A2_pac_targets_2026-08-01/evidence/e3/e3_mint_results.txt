@@ -1,0 +1,86 @@
+E3 — dd-kind member in a var_model belief companion (ECB-MC configuration)
+Run 2026-08-01, Dynare 7.0 / MATLAB R2026a. Mint-level only; no monolith compile.
+All deltas/comparisons are vs the live frozen h_pac_c_* / kappa_c_gn (model_facts,
+compiled model 410/93/642), NOT vs pins.
+
+VERDICT: SUCCESS on all three rungs — Dynare 7.0 mints an h-vector AND a finite
+growth-neutrality correction on a MIXED (stationary + dd) var_model companion.
+The all-I(1) rule is a trend_component_model-only constraint; var_model has no
+such rule, exactly as the ECB-MC configuration exploits.
+
+RUNG (i)  aux_consumption_ecb.mod — 2 gap states + diff(c_star) dd member,
+          growth = g_c_bar(-1) univariate carrier (DE_H_Q_YER400 analogue).
+  Companion: [i_gap, pi_au_gap, AUX_DIFF_27], nonstationary = [F F T] (dd auto-inferred).
+  Minted: h_const=0, h_i_gap=-0.0037496801893997, h_pi_au_gap=0.0014082441540710,
+          h_diff(c_star)=0.0786558521504160
+  GN: pac_c_pac_growth_neutrality_correction = 0.0718817812118743
+      == live kappa_c_gn (au_pac.mod:4446) to ALL 16 DIGITS.
+  GN term emitted: GN*g_c_bar(-1)  [pac_c-growth-neutrality-correction.inc]
+
+RUNG (ii) aux_consumption_ecb18.mod — FULL aux_consumption.mod companion
+          (22 stationary E-SAT states) + diff(c_star) dd member (var_c re-formed:
+          rho_c_aux on own diff, same a_c_* loads, F9 netting kept), host EC on
+          c_star(-1), growth = g_c_bar(-1).
+  Companion: 23 members, 24x24 companion matrix, max|eig| = 1.000000
+  (same bounded eigenvalue as the live esat companion). Zero preprocessor errors.
+  GN = 0.0718817812118743 (identical again).
+  h-vector minted on every state; vs the LIVE FROZEN h_pac_c_* (frozen ll mint):
+    state          frozen(ll)      minted(dd)      ratio
+    yhat_nm        +0.0155039346   +0.0707676007   4.5645
+    q_m_gap        +0.0031229052   +0.0142544899   4.5645
+    yhat_nmk_gap   +0.0029459795   +0.0134470792   4.5646
+    yhat_dw_gap    +0.0047840450   +0.0218365547   4.5645
+    i_gap          -0.0012799685   -0.0058543524   4.5738
+    pi_au_gap      +0.0004793396   +0.0021998593   4.5894
+    u_gap          +0.0079871678   +0.0364571370   4.5645
+    yhat_us        +0.0010504713   +0.0047947791   4.5644
+    tau_PAYG_gap   -0.0286022571   -0.1308037240   4.5732
+    yh_ratio_hat   +0.1232705903   +0.5637105714   4.5730
+    g_gap          +0.0009563359   +0.0043651042   4.5644
+    target loading +0.0464986110 on netted c_hat(-1)  ->  +0.2136823556 on diff(c_star(-1))  [DIFFERENT OBJECT]
+  i.e. near-uniform ~4.56-4.59x rescale of the stationary loadings + a target
+  loading that changes KIND (netted level -> first difference). NOT property-
+  identical: adoption would change dynamics and needs full regen + 3-regime gates.
+
+RUNG (iii) aux_consumption_ecb_cti.mod — pac_target_info COMPOSITE target
+          v = c_star + a_v_i*i_gap on the SAME var_model companion
+          (roadmap Item 2 probe). host EC on pac_target_nonstationary(pac_c).
+  ACCEPTED. Per-component h-vectors minted:
+    component1 c_star kind=dd: h = [-0.0037496802, +0.0014082442, +0.0786558522 on diff(c_star)],
+      GN pac_c_component1_pac_growth_neutrality_correction = 0.0718817812118743
+    component2 i_gap kind=ll: h = [+0.1108988164, +0.0071785710, 0], no GN (ll)
+  Combined expression weights component2 by a_v_i; GN term = GN*g_c_bar(-1).
+  Source-verified hard block (Dynare +pac/+update/parameters.m:81-84):
+  "Composite PAC target not allowed with trend component model." — roadmap
+  Item 2's constraint (i) CONFIRMED; AUSPAC's esat companions are var_model, so
+  the composite route is open.
+
+STRUCTURAL FINDING on kappa_c_gn: hVectors.m computes
+  lrcp = 1 - sum(ar_params) - d,  d = f(b0_c, b1_c, beta_pac only)
+— the GN scalar NEVER depends on the companion matrix. Reproduced identically
+(0.0718817812118743) on a 2-state VECM surrogate (aux_consumption_dd.mod, the
+live mint source), a 3-member mixed VAR, a 24-dim mixed VAR, and a composite
+component. The aux_consumption_dd.mod comment "depends only on companion +
+unit-root structure" is WRONG in its first clause; the 2-state surrogate was
+never necessary for the SCALAR (it was only needed because trend_component was
+the only route previously believed to mint a dd GN at all).
+
+WHAT ADOPTION WOULD CHANGE (recorded only — adoption OUT OF SCOPE; probes the
+closed 'insulated belief VAR' ruling at the principal's explicit instruction):
+ 1. kappa_c_gn scalar: UNCHANGED (0.0718817812118743 to 16 digits).
+ 2. GN carrier: live host loads kappa_c_gn*(dln_y_star(-1)-g_y) (realised
+    potential growth); the native emission is GN*g_c_bar(-1) (belief-space
+    carrier) — a pinning-doctrine-relevant re-routing.
+ 3. The M3 hand-netting of the c_hat h-loading (au_pac.mod:2179 region,
+    h_pac_c_var_c_hat_lag_1*(c_hat(-1)-(ln_QN_cyc(-1)-ln_QN_g(-1)-phi_fo*w_qn_m*
+    ln_QN_m_cyc(-1)))) becomes unnecessary: the dd target loading applies to
+    diff(c_star(-1)), stationary by construction, closing the EC under permanent
+    shifts natively.
+ 4. All frozen stationary h loadings would be replaced by ~4.56-4.59x larger dd
+    loadings — a different expectation object (PV of future target GROWTH), so
+    live IRFs would change; full h regen + all three regime gates + repin required.
+ 5. The belief companion gains diff(c_star) as a member — a membership change to
+    the insulated belief VAR (closed item; do not adopt without a ruling).
+
+Artifacts: run_e3.log / run_e3b.log / run_e3c.log and
+aux_consumption_ecb{,18,_cti}/model/pac-expectations/*.inc in this directory.

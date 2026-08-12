@@ -241,11 +241,22 @@ dynare/+au_pac_flip/
 # Generated cache — rebuild with dynare/aux/build_comment_inventory.py
 dynare/aux/comment_inventory.json
 
-# PRIVATE (2026-08-02): research notes and third-party reference documents are
-# local-only — never publish to the (public) remote. Untracked via git rm --cached;
-# note both folders still exist in pre-2026-08-02 history.
+# PRIVATE (2026-08-02): third-party reference documents are local-only. references/ holds
+# papers and the peer AU models documents and code -- someone else's material, which is why it
+# stays out regardless of who can see this repo.
 references/
-research/
+
+# research/ RE-TRACKED 2026-08-12. The 2026-08-02 rule called this "the (public) remote";
+# the remote is in fact PRIVATE (gh repo view: isPrivate=true), so the premise was wrong. The
+# working notes are the project's own evidence -- the living register, the session reports and
+# the estimator artefacts that CLAUDE.md's investigation protocol tells you to follow a claim
+# to -- and a pointer to an untracked file is not provenance. Same argument as the estimator-
+# output inversion above.
+#     The negation is MANDATORY, not tidiness: the blanket `*.log` / `*.txt` at lines 18-19
+#     match files INSIDE research/, so un-ignoring the folder alone would have silently
+#     swallowed 175 .txt and 27 .log files -- exactly the defect documented at line 28.
+!research/
+!research/**
 
 # --- Check K ratchet + FX-phase diagnostic evidence (negated 2026-08-11). Same class as the
 #     Check J ratchets above, and the blanket `*.txt` at line 19 caught both.
@@ -262,3 +273,10 @@ research/
 !dynare/diagnostics/fx_sign_phases_report.txt
 !dynare/diagnostics/fx_sign_decomp_report.txt
 !dynare/diagnostics/fx_sign_sensitivity_report.txt
+
+# --- Check G baseline ratchet (negated 2026-08-12). Identical case to length_alignment_pin.txt
+#     directly above, and the blanket `*.txt` at line 19 caught it the same way: untracked, a
+#     fresh clone gets an EMPTY baseline, and Check G would then block on all 1205 historical
+#     claims that were already adjudicated as history. A ratchet that does not survive a clone
+#     is not a ratchet. ---
+!dynare/aux/prose_staleness_baseline.txt

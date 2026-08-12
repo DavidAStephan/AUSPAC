@@ -1,0 +1,34 @@
+========= CENSUS: theta_dem ray + the eps_i E-P transit decomposition =========
+live theta_dem=0.05 theta_dem_nmk=0.05   dims 422/93/715
+
+================ PART B: eps_i @100bp -- where the E-P transit comes from ================
+The routed market/nmk content cancels CONTEMPORANEOUSLY by construction (the leg rows are
+w_k*(1-m_k-n_k)*flow). Everything below is what does NOT cancel. Reconstruction assert PASS.
+D peak -0.3092 pp @Q28.  Rows: 100*value; columns Q0 Q2 Q4 Q8 Q12 Q20 Q40 Q200 | @peak
+
+EC-DRAIN              -0.3128 | +0.0000 -0.0002 -0.0130 -0.0788 -0.1589 -0.2736 -0.2664 +0.0002
+C leg (unrouted)      -0.1922 | +0.0000 -0.0328 -0.0834 -0.1723 -0.2611 -0.3033 -0.0409 -0.0080
+M (iad prediction)    +0.1333 | -0.0000 +0.0318 +0.1044 +0.2093 +0.2705 +0.2571 +0.0246 +0.0074
+IB leg (unrouted)     +0.0357 | +0.0000 -0.0002 -0.0207 -0.0472 -0.0548 -0.0180 +0.0214 -0.0006
+DWELLINGS             +0.0177 | -0.0000 +0.0000 +0.0014 +0.0100 +0.0182 +0.0240 +0.0055 +0.0017
+X leg (unrouted)      +0.0134 | +0.0000 +0.0011 -0.0019 -0.0123 +0.0050 +0.0297 -0.0043 +0.0004
+G leg (unrouted)      -0.0038 | +0.0000 +0.0002 +0.0019 +0.0109 +0.0204 +0.0154 -0.0075 -0.0009
+IG leg (unrouted)     -0.0012 | +0.0000 -0.0000 -0.0000 -0.0000 -0.0003 -0.0010 -0.0001 -0.0004
+IH leg (unrouted)     +0.0006 | +0.0000 -0.0002 -0.0059 -0.0088 -0.0038 -0.0009 +0.0005 -0.0001
+M (actual net)        -0.0000 | +0.0000 -0.0000 +0.0000 +0.0000 +0.0000 -0.0000 -0.0000 +0.0000
+MINING net            -0.0000 | +0.0000 +0.0000 +0.0000 +0.0000 +0.0000 -0.0000 -0.0000 -0.0000
+AGRIC net             +0.0000 | +0.0000 -0.0000 -0.0000 -0.0000 -0.0000 +0.0000 +0.0000 +0.0000
+kappa_mqc             -0.0000 | +0.0000 +0.0000 +0.0000 +0.0000 -0.0000 -0.0000 -0.0000 +0.0000
+D (total)             -0.3092 | +0.0000 -0.0002 -0.0173 -0.0892 -0.1648 -0.2705 -0.2670 -0.0002
+
+================ PART A: theta_dem ray (both speeds scaled jointly) ================
+spectrum cols: nCplx>.9 = complex-modulus>0.9 pair count (the §1.-4 all-real-spectrum object
+counts OSCILLATORY near-unit roots); drift = max|yhat_nm_dem| over 200q under eps_i @100bp
+scale         max|eig|    det  nCplx>.9    p4+ tot     non-EC yhat trough     max|D|     drift
+------------------------------------------------------------------------------------------------
+x1.00         1.000000     OK       9.0     2.1950     0.0724    -0.4503%     0.3092    0.3986
+x0.50         1.000000     OK      10.0     1.3802     0.0715    -0.4917%     0.2112    0.4504
+x0.20         1.000000     OK       8.0     0.6861     0.1305    -0.5226%     0.1086    0.4927
+x0.00         1.000000     OK       7.0     0.2601     0.2601    -0.5475%     0.0106    0.5293
+
+MEASUREMENT ONLY -- nothing adopted; theta_dem stays a settled ruling (§1.-4) unless re-ruled.

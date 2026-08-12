@@ -1,0 +1,79 @@
+C21 FRAGILITY REGISTER BATTERY -- 2026-07-24 (repair: H=400, overshoot+reversion gates added)
+=========================================================================================
+Baseline (pinned): REGIME=0 yhat_au -0.3388%@Q7, max|eig|=1.000000
+Baseline (pinned): REGIME=2 yhat_au -0.3861%@Q7, max|eig|=1.087546
+Baseline natural rebound: max_pos_after_Q20 ~ +0.108% (Q68, REGIME=0)
+ 
+Gate criteria (applied uniformly to all channels):
+  R0: max|eig|<=1+1e-6 AND |yhat_au_trough|<2.0% AND |s_gap|<5.0%
+      AND max_pos_after20 < 0.25%  (overshoot gate; baseline rebound ~0.108%)
+      AND |end|/|peak| <= 0.10    (reversion gate; baseline ~0.0000)
+  R2: n_exp==nfwd AND max|eig|<=1.088043 AND same IRF/overshoot/reversion criteria
+ 
+Overshoot gate rationale: HUMP_THRESH=0.25% ~ 2.3x baseline rebound; far below the
+  documented beta_cl=0.80 hazard (+0.59%@Q31 from scoping; the sign-flip concern).
+  A binary post_hump flag is uninformative because the production baseline also has
+  yhat_au>0 briefly at Q38-Q100 as rates normalize (this is physically expected).
+ 
+=== COMPILING au_pac REGIME=0 ===
+SS residual: 4.441e-16
+R0 baseline: max|eig|=1.000000 gate_eig=1 trough=-0.3694%@Q8 s_gap=-0.6741% nom=1 |end|/|peak|=0.0000 max_pos_after20=+0.1704%
+ 
+--- R0 channel tests ---
+Channel                 freeVal    max|eig|  eig<=1     yhat_trough%     @Q  |end|/|peak|  max_pos_after20%   GATE
+-------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95         -0.9500  1.000000       1          -2.1873%  Q  4        0.0000           +0.9816%  FAIL
+alpha_c_r=-1.10         -1.1000  1.000000       1          -2.4944%  Q  4        0.0000           +1.1679%  FAIL
+beta_cl=0.80            +0.8000  1.010554       0         -20.3731%  Q326        0.0648          +34.7292%  FAIL
+beta_cl=0.10            +0.1000  1.000000       1          -0.3739%  Q  8        0.0000           +0.1946%  PASS
+beta_ct=0.10            +0.1000  1.000000       1          -0.3688%  Q  8        0.0000           +0.1638%  PASS
+psi_dw=0.0119           +0.0119  1.000000       1          -0.3741%  Q  8        0.0000           +0.1584%  PASS
+psi_qm=0.0199           +0.0199  1.000000       1          -0.3694%  Q  8        0.0000           +0.1704%  PASS
+b3_ih=0.6066            +0.6066  1.000000       1          -0.3780%  Q  8        0.0000           +0.1738%  PASS
+ 
+=== COMPILING au_pac REGIME=2 (HYBRID) ===
+SS residual: 4.441e-16
+R2 eig_band = 1.088043
+R2 baseline: max|eig|=1.087599 n_exp=3 nfwd=3 bk=1 trough=-0.4149%@Q8 nom=1 |end|/|peak|=0.0001 max_pos_after20=+0.2355%
+ 
+--- R2 channel tests ---
+Channel                 freeVal    max|eig|  BK_ok  eig_ok     yhat_trough%     @Q  |end|/|peak|  max_pos_after20%   GATE
+-----------------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95         -0.9500  1.135404      1      0          -3.9558%  Q  4        0.0134           +0.2596%  FAIL
+alpha_c_r=-1.10         -1.1000  1.143948      1      0          -4.2700%  Q  4        0.0139           +0.2405%  FAIL
+beta_cl=0.80            +0.8000  1.087808      0      1          -0.4149%  Q  8        0.0026           +0.2355%  FAIL
+beta_cl=0.10            +0.1000  1.087611      1      1          -0.4200%  Q  9        0.0001           +0.2729%  FAIL
+beta_ct=0.10            +0.1000  1.087595      1      1          -0.4143%  Q  8        0.0001           +0.2285%  PASS
+psi_dw=0.0119           +0.0119  1.087599      1      1          -0.4196%  Q  8        0.0001           +0.2210%  PASS
+psi_qm=0.0199           +0.0199  1.087599      1      1          -0.4149%  Q  8        0.0001           +0.2355%  PASS
+b3_ih=0.6066            +0.6066  1.087602      1      1          -0.4243%  Q  8        0.0001           +0.2411%  PASS
+ 
+=== MASTER REGISTER TABLE ===
+Channel                | free_val   | base_val   | R0_eig     | R0_GATE | R0_trough% @Q | R0_eop  | R0_hump% | R2_eig     | R2_BK | R2_GATE | R2_trough% @Q | R2_eop  | R2_hump% | delta_R0% | delta_R2%
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95        |    -0.9500 |    +0.0000 | 1.000000 | FAIL    |   -2.1873% Q4   |  0.0000 |    0.9816 | 1.135404 |     1 | FAIL    |   -3.9558% Q4   |  0.0134 |    0.2596 |   -1.8179% |   -3.5409%
+alpha_c_r=-1.10        |    -1.1000 |    +0.0000 | 1.000000 | FAIL    |   -2.4944% Q4   |  0.0000 |    1.1679 | 1.143948 |     1 | FAIL    |   -4.2700% Q4   |  0.0139 |    0.2405 |   -2.1250% |   -3.8551%
+beta_cl=0.80           |    +0.8000 |    +0.0300 | 1.010554 | FAIL    |  -20.3731% Q326 |  0.0648 |   34.7292 | 1.087808 |     0 | FAIL    |   -0.4149% Q8   |  0.0026 |    0.2355 |  -20.0037% |   +0.0000%
+beta_cl=0.10           |    +0.1000 |    +0.0300 | 1.000000 | PASS    |   -0.3739% Q8   |  0.0000 |    0.1946 | 1.087611 |     1 | FAIL    |   -0.4200% Q9   |  0.0001 |    0.2729 |   -0.0044% |   -0.0051%
+beta_ct=0.10           |    +0.1000 |    +0.0200 | 1.000000 | PASS    |   -0.3688% Q8   |  0.0000 |    0.1638 | 1.087595 |     1 | PASS    |   -0.4143% Q8   |  0.0001 |    0.2285 |   +0.0006% |   +0.0006%
+psi_dw=0.0119          |    +0.0119 |    +0.0000 | 1.000000 | PASS    |   -0.3741% Q8   |  0.0000 |    0.1584 | 1.087599 |     1 | PASS    |   -0.4196% Q8   |  0.0001 |    0.2210 |   -0.0047% |   -0.0047%
+psi_qm=0.0199          |    +0.0199 |    +0.0000 | 1.000000 | PASS    |   -0.3694% Q8   |  0.0000 |    0.1704 | 1.087599 |     1 | PASS    |   -0.4149% Q8   |  0.0001 |    0.2355 |   +0.0000% |   +0.0000%
+b3_ih=0.6066           |    +0.6066 |    +0.2179 | 1.000000 | PASS    |   -0.3780% Q8   |  0.0000 |    0.1738 | 1.087602 |     1 | PASS    |   -0.4243% Q8   |  0.0001 |    0.2411 |   -0.0086% |   -0.0094%
+ 
+=== CHANNEL NOTES ===
+  alpha_c_r=-0.95: FR-BDF wp1044 PV(r_LH); before ECB demotion
+  alpha_c_r=-1.10: Item free-estimate; dominant MCE explosion amplifier
+  beta_cl=0.80: ECB labour-dominant weight. SPEC NOTE: documented +0.59%%@Q31 sign-flip (scoping 2026-06-19:53) arose from NETTED candidate beta_cl*(wt_H_real_gap-wealth_gap) into LR target (REJECTED). Production/tested spec is ADDITIVE: beta_cl*wt_H_real_gap(-1) with wealth separate (a_c_w). Runner perturbs scalar beta_cl only; does NOT exercise the rejected netted form.
+  beta_cl=0.10: Borderline: scoping |end|/peak=0.124>0.10 (earlier model)
+  beta_ct=0.10: Transfer-leg moderate boost; countercyclical amplifier
+  psi_dw=0.0119: AU OLS; Q200 non-reversion hazard (MODEL_HISTORY:399)
+  psi_qm=0.0199: AU OLS price; spurious commodity->mining->GDP chain
+  b3_ih=0.6066: Free OLS (t=1.21 insig); currently shrunk to 0.2179
+ 
+Gate summary:
+  |end|/|peak| (eop): |yhat_au(H=400)| / max|yhat_au|. Baseline ~0.000. FAIL if >0.10.
+  max_pos_after20 (hump): max(yhat_au[21:400], 0)%. Baseline ~+0.108%. FAIL if >0.25%.
+  HUMP_THRESH=0.25% chosen as ~2.3x baseline rebound; below scoping hazard (+0.59%@Q31).
+  References: WEALTH_INCOME_...2026-06-19.md:53 (beta_cl), MODEL_HISTORY_AND_FINDINGS.md:399 (psi_dw).
+ 
+DONE. File: /Users/davidstephan/Documents/AUSPAC/research/fix_workflow_2026-07-23/C21_fragility_register_results.txt

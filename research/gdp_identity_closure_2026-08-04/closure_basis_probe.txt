@@ -1,0 +1,41 @@
+probe_closure_basis | attribution of the s_m / s_n closure gap
+source: data/io_tables_australia.xlsx Table 2 (2021-22, AUD million, basic prices)
+ 
+== 1. THE I-O TABLE'S OWN EXPENDITURE SHARES vs THE MODEL'S w_j ==
+   (I-O shares are of GVA, the basic-price GDP the bridge is built on)
+   GVA (V1 row) = 2511352.0 ; C+IB+IH+IG+G+INV+X-M = 2545480.3
+   leg         I-O value  I-O share  model w_j      ratio
+   c           1284659.7     0.5115     0.5500     1.0752
+   ib           374922.2     0.1493     0.1300     0.8708
+   ih           123344.0     0.0491     0.0600     1.2216
+   gc           593514.0     0.2363     0.2000     0.8463
+   gi           108041.9     0.0430     0.0400     0.9298
+   x            644384.9     0.2566     0.2500     0.9743
+   m            589795.0     0.2349     0.2300     0.9793
+   inv            6408.6     0.0026
+ 
+== 2. THE CLOSURE SUM AT RAW CONTENTS, UNDER THE TWO WEIGHTINGS ==
+   Sum_j w_j^MODEL * m_j^raw = 0.600083   vs chain-volume target 0.583000  -> excess +2.93%
+   Sum_j w_j^I-O   * m_j^raw = 0.599349   vs nominal      target 0.580455  -> excess +3.25%
+   (the second is the internal-consistency check on the Leontief bridge; a large residual there
+    would mean the bridge itself is wrong, which is a different and worse problem)
+ 
+== 3. ATTRIBUTION: excess decomposed leg by leg ==
+   contribution to Sum_j w_j*m_j of using the MODEL weight instead of the I-O share:
+   leg       model leg      I-O leg   difference
+   c          0.294658     0.274054    +0.020604
+   ib         0.087188     0.100126    -0.012938
+   ih         0.045494     0.037240    +0.008254
+   gc         0.059964     0.070857    -0.010893
+   gi         0.026827     0.028854    -0.002026
+   x          0.085952     0.088217    -0.002265
+   TOTAL                                0.000735
+ 
+== 4. READ ==
+The gap s_m absorbs is a FRAME gap, not a content gap: the contents are 2021-22 nominal
+basic-price I-O coefficients, and they are applied at the model's LONG-RUN CHAIN-VOLUME
+expenditure weights, which are not the 2021-22 shares the coefficients were computed against.
+A uniform content rescale is therefore the wrong instrument -- it charges the whole frame
+mismatch to the CONTENTS, which are the part that is measured, and leaves the WEIGHTS, which are
+the part that differs, untouched. Every time a component is given its correct content (Stages J
+and K) the fudge on the remaining ones grows, which is exactly what was observed.

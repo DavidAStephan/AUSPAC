@@ -1,0 +1,140 @@
+F3 MINING HURDLE-RATE RE-TEST -- slow real 10y hurdle in the mining-capex ECM
+Evidence only. Nothing is written back to au_pac.mod. sigma_ibm stays 0 unless adjudicated.
+
+Samples: restricted keys n=154 ((1987, 3)..(2025, 4)); hurdle keys n=154 ((1987, 3)..(2025, 4)); policy-rate keys n=132 ((1993, 1)..(2025, 4))
+10y/pi_c full history for the smoother burn-in: (1971, 2)..(2026, 1) (n=220)
+RBA F2 (FCMYGBAG10D) vs FRED cross-check over 52 common quarters ((2013, 2)..(2026, 1)): mean diff +0.0009 pp/q, max |diff| 0.0252 pp/q, corr 0.9999
+
+=== (0) REPLICATION of the incumbent estimator (regressor-identical) ===
+  (0a) restricted, no rate  [incumbent run (b)]  N=151  R2=0.128  DW=2.05  sd=7.7060
+      const              = +0.4201 (t=+0.63)
+      a1 comgap(-1)      = +0.1262 (t=+2.06)
+      a3 ibm_gap(-1)     = -0.1269 (t=-2.51)
+      b1 dln_ibm(-1)     = +0.0742 (t=+0.90)
+      b3 dln_pcom        = +0.0986 (t=+0.96)
+     => b0_ibm=0.1269 theta_ibm=0.9949 b1=0.0742 b3=0.0986   [committed: 0.1269 / 0.9949 / 0.0742 / 0.0986]
+  (0b) POLICY-RATE gap      [incumbent run (a)]  N=129  R2=0.149  DW=2.05  sd=7.9283
+      const              = +0.4270 (t=+0.57)
+      a1 comgap(-1)      = +0.1155 (t=+1.77)
+      a2 rate(-1)        = +4.8388 (t=+1.29)
+      a3 ibm_gap(-1)     = -0.1067 (t=-2.00)
+      b1 dln_ibm(-1)     = +0.0810 (t=+0.90)
+      b3 dln_pcom        = +0.1394 (t=+1.29)
+     => implied sigma_ibm = a2/a3 = -45.34  (t(a2)=+1.29)   [committed: -31.36, t=+0.90]
+
+=== (1) HEADLINE: slow REAL 10y hurdle, piE = 4q trailing pi_c, full-history burn-in ===
+    h(t) = rho*h(t-1) + (1-rho)*r10gap(t);  regressor is h(t-1), pp/q. sigma_ibm = a2/a3; want a2<0.
+    rho            a2    t(a2)     t_NW  sigma_ibm         a3    t(a3)       R2      N
+    0.00      -3.0744    -0.95    -0.97    +22.798    -0.1349    -2.63    0.134    151
+    0.50      -3.4628    -0.84    -0.90    +25.454    -0.1360    -2.63    0.132    151
+    0.70      -3.0302    -0.56    -0.56    +22.675    -0.1336    -2.57    0.130    151
+    0.80      -2.2358    -0.31    -0.28    +17.142    -0.1304    -2.51    0.129    151
+    0.90      -1.7126    -0.14    -0.11    +13.388    -0.1279    -2.50    0.128    151
+    0.95      -5.1102    -0.21    -0.15    +39.941    -0.1279    -2.51    0.128    151
+    0.98     -16.8712    -0.28    -0.19   +131.941    -0.1279    -2.52    0.129    151
+    peak |t(a2)| at rho=0.00: a2=-3.0744 t=-0.95 (NW t=-0.97) sigma_ibm=+22.798
+
+  (1b) full print at rho=0.00  N=151  R2=0.134  DW=2.05  sd=7.7085
+      const              = +0.4364 (t=+0.66)
+      a1 comgap(-1)      = +0.1135 (t=+1.80)
+      a2 hurdle(-1)      = -3.0744 (t=-0.95)
+      a3 ibm_gap(-1)     = -0.1349 (t=-2.63)
+      b1 dln_ibm(-1)     = +0.0681 (t=+0.82)
+      b3 dln_pcom        = +0.1292 (t=+1.20)
+     sigma_ibm=+22.798 ; b0_ibm=0.1349 theta_ibm=0.8415
+     economic size: +100bp/yr permanent real 10y => hurdle gap +0.25pp/q => mining target level -5.699%
+     PEER-A rho=0.95 exactly: a2=-5.1102 (t=-0.21, NW t=-0.15) sigma_ibm=+39.941
+
+=== (2) IS IT THE "REAL"-NESS OR JUST THE LONG END? nominal 10y gap, same smoother grid ===
+    rho            a2    t(a2)  sigma_ibm      N
+    0.00      -0.2014    -0.06     +1.581    151
+    0.50      +0.7674    +0.19     -6.145    151
+    0.70      +2.9952    +0.59    -24.881    151
+    0.80      +5.6474    +0.86    -47.999    151
+    0.90     +12.4676    +1.08   -107.256    151
+    0.95     +23.9168    +1.07   -204.984    151
+    0.98     +54.3571    +0.98   -462.202    151
+
+=== (3) EXPECTED-INFLATION VARIANTS (at the headline rho and at 0.95) ===
+    piE    rho            a2    t(a2)  sigma_ibm      N
+    ma4    0.00      -3.0744    -0.95    +22.798    151
+    ma4    0.95      -5.1102    -0.21    +39.941    151
+    ma8    0.00      -2.6452    -0.68    +19.708    151
+    ma8    0.95     +10.3668    +0.37    -82.933    151
+    cur    0.00      +0.2369    +0.12     -1.880    151
+    cur    0.95      -4.7278    -0.25    +36.917    151
+    hp     0.00      -0.2993    -0.08     +2.342    151
+    hp     0.95     +16.4710    +0.74   -136.645    151
+
+=== (4) ROBUSTNESS ===
+  (4a) per-sample construction: r10, HP-gap and smoother all rebuilt on the ECM keys, zero IC
+       rho            a2    t(a2)  sigma_ibm      N
+       0.00      -3.1807    -0.98    +23.581    151
+       0.50      -3.7742    -0.91    +27.642    151
+       0.70      -3.7744    -0.68    +27.965    151
+       0.80      -3.5049    -0.48    +26.502    151
+       0.90      -3.8312    -0.29    +29.632    151
+       0.95      -7.5142    -0.30    +58.418    151
+       0.98     -20.4529    -0.33   +159.423    151
+  (4b) comgap accumulator at the LIVE model EC speed rho=0.90 (=1-lambda_pcom) instead of 0.745
+       rho_h          a2    t(a2)  sigma_ibm         a1    t(a1)
+       0.00      -1.8679    -0.58    +13.270    +0.1293    +2.81
+       0.50      -1.7100    -0.41    +12.126    +0.1329    +2.94
+       0.70      -0.6428    -0.12     +4.656    +0.1358    +3.04
+       0.80      +0.6742    +0.10     -4.980    +0.1367    +3.08
+       0.90      +1.9272    +0.16    -14.267    +0.1360    +3.06
+       0.95      -0.2028    -0.01     +1.484    +0.1365    +3.04
+       0.98      -8.5273    -0.15    +62.049    +0.1379    +3.04
+  (4c) HORSE RACE on the common 1993+ sample: hurdle(-1) AND policy-rate gap(-1) together
+       hurdle alone   a2=-4.6567 (t=-1.32) sigma=+38.238  N=129
+       policy alone   a2=+4.8388 (t=+1.29) sigma=-45.341  N=129
+       joint: hurdle  a2h=-4.5022 (t=-1.28)   policy a2p=+4.6690 (t=+1.25)  N=129
+  (4d) subsamples at the headline rho (pre-boom vs boom+)
+       pre-2004  a2=-0.6132 (t=-0.11) a3=-0.2323 (t=-2.26) sigma=+2.640 N=63
+       2004Q1+   a2=-3.4943 (t=-0.79) a3=-0.1019 (t=-1.72) sigma=+34.302 N=85
+  (4e) contemporaneous hurdle(t) instead of (t-1): a2=-2.1854 (t=-0.67) sigma=+16.484 N=151
+
+=== (5) IS THIS A NULL RESULT OR AN UNDERPOWERED ONE? ===
+    sigma_min = smallest |sigma_ibm| this sample could have called significant at |t|=1.64
+    = 1.64*se(a2)/|a3|. "lvl%@min" = mining-target level effect of a permanent +100bp/yr real 10y at sigma_min.
+    rho    sd(h) pp/q     se(a2)  sigma_min   lvl%@min   sd(cf)
+    0.00       0.2113     3.2331      39.32     -9.830   10.840
+    0.50       0.1656     4.1240      49.71    -12.429   10.840
+    0.70       0.1268     5.4208      66.53    -16.631   10.840
+    0.80       0.0971     7.1016      89.30    -22.325   10.840
+    0.90       0.0554    12.5042     160.31    -40.077   10.840
+    0.95       0.0289    24.2938     311.40    -77.850   10.840
+    0.98       0.0116    61.0524     783.03   -195.758   10.840
+    90% CI on sigma_ibm  @rho=0.00 : [-16.5, +62.1]   @rho=0.95 : [-271.5, +351.3]
+    incremental R2 from the hurdle @rho=0.00 : +0.0054   @rho=0.95 : +0.0003  (baseline R2=0.128)
+    model_object.json stamp: mod_sha1 9a997c5a | repo_head 0ad4def | generated 2026-08-08T20:47:33 (NOT re-exported by this script)
+    NON-MINING ANALOGUE: sigma_nm*a_rKB_uc/(1-rho_rKB_aux) = 38.4 = the LR loading of ib_hat on a pp/q user-cost gap,
+                         in the same units as sigma_ibm. It sits INSIDE the mining 90% CI at rho=0 [-16.5, +62.1]. [inferred: uc_k_gap carries spreads/delta/capital-gains legs the raw real-10y gap does not]
+
+=== (6) LEAD-TIME LAG SCAN -- LNG/iron-ore projects are years from FID to spend ===
+    lag   | rho=0.00 (raw real 10y gap)  | rho=0.95 (PEER-A smoother)   
+    1     | a2= -3.0744 t=-0.95 sig= +22.80 | a2= -5.1102 t=-0.21 sig= +39.94
+    2     | a2= -2.0014 t=-0.64 sig= +15.12 | a2= +3.7595 t=+0.15 sig= -29.71
+    4     | a2= +1.2113 t=+0.38 sig=  -9.97 | a2=+17.1587 t=+0.72 sig=-133.26
+    6     | a2= +0.8004 t=+0.26 sig=  -6.51 | a2= +5.6367 t=+0.24 sig= -44.39
+    8     | a2= +1.6789 t=+0.55 sig= -13.48 | a2= -5.1911 t=-0.21 sig= +43.46
+    12    | a2= +4.1244 t=+1.27 sig= -32.92 | a2=-14.4287 t=-0.56 sig=+130.41
+
+=== (7) SIDE OBSERVATION (out of F3 scope, reported not recommended): comgap regressor drift ===
+    The incumbent estimator builds comgap as an AR(0.745) accumulator (au_pac.mod:1481 rho_pcomgap),
+    but the LIVE commodity object is pcom_level with EC speed lambda_pcom (au_pac.mod:1482) => AR(0.90).
+    The M9 regressor-consistency discipline says the ECM is re-estimated on the accumulator the model feeds.
+    restricted ECM re-run at rho_com=0.90  N=151  R2=0.158  DW=2.03  sd=7.5737
+      const              = -0.2968 (t=-0.41)
+      a1 comgap(-1)      = +0.1365 (t=+3.09)
+      a3 ibm_gap(-1)     = -0.1366 (t=-2.78)
+      b1 dln_ibm(-1)     = +0.0349 (t=+0.42)
+      b3 dln_pcom        = +0.1170 (t=+1.16)
+     => b0_ibm=0.1366 theta_ibm=0.9994 b1=0.0349 b3=0.1170   [live values: 0.1269 / 0.9949(->theta_ibm_cf) / 0.0742 / 0.0986]
+     NOT a writeback proposal: it is a separate re-estimation with its own gate cost and its own belief-vector seam.
+
+=== VERDICT ===
+best-|t| rho=0.00 : a2=-3.0744  t=-0.95  NW t=-0.97  sigma_ibm=+22.798  N=151
+right-signed (a2<0): YES ; |t|>1.64: NO ; |t|>1.96: NO
+REJECT: the slow real-10y hurdle is NOT significant either => sigma_ibm=0 survives the nested re-test.
+NOTE: this is the maximum over a 7-point rho grid; the honest single-spec reference is PEER-A rho=0.95.

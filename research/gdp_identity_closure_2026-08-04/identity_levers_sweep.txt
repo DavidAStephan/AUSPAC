@@ -1,0 +1,51 @@
+sweep_identity_levers | 2026-08-04 16:20 | REGIME=0 | metric = max_h|sd_gap|/max_h|yhat_au| per shock
+ 
+== the binding accounting constraint on the iad weights (parameters only, no simulation) ==
+  sum_j w_j*(1-m_j-n_j)  = 0.329939   <- total uncovered per unit of demand
+  w_m                    = 0.230000   <- the MOST imports can absorb (self-normalisation)
+  residual               = 0.099939   <- MUST come from mining/dwellings/ag VA responding
+  So re-weighting iad can only ever REALLOCATE 0.23 between components. It cannot close the
+  identity, and a component whose content is set to 1-m_j-n_j forces another one wrong.
+ 
+== census summary over the 76 shocks that move output ==
+configuration                             mean  median   >50%   >20%   >10%    >5%
+baseline (landed model)                   16.7    13.0      4     15     49     57
+q_iad_xnr (export res/non-res)            15.1     5.8      6     17     28     44
+phi_iad_ig = 1 (govt-inv imports)         16.7    13.0      4     15     49     57
+eta_xm = 1.2235 (identity value)          16.3    12.6      4     14     50     57
+psi_dw = 0.0119 (dwellings feed)          16.7    12.4      4     15     48     56
+eta_xm + q_iad_xnr                        14.7     5.7      6     16     27     43
+eta_xm + psi_dw                           16.3    12.3      4     14     49     56
+eta_xm + q_iad_xnr + phi_iad_ig           14.7     5.7      6     16     27     43
+ALL FOUR                                  14.7     5.4      6     14     27     41
+ 
+== per-shock worst-horizon error (%), by configuration ==
+shock             cfg1    cfg2    cfg3    cfg4    cfg5    cfg6    cfg7    cfg8    cfg9
+eps_ag           113.4   113.4   113.4   113.4   113.4   113.4   113.4   113.4   113.4
+eps_y_ag          92.1    92.6    92.1    92.1    92.1    92.6    92.1    92.6    92.7
+eps_q_dw         109.8   109.8   109.8   109.8   109.8   109.8   109.8   109.8   109.8
+eps_ib_m          60.3    60.3    60.3    60.3    60.3    60.3    60.3    60.3    60.3
+eps_ig            44.8    44.8    44.8    44.8    44.8    44.8    44.8    44.8    44.8
+eps_q_m           41.7    24.7    41.7    27.9    41.7     7.7    27.9     7.7     7.7
+eps_ih            36.8    36.8    36.8    36.8    36.8    36.8    36.8    36.8    36.8
+eps_pih           32.1    32.1    32.1    32.1    32.1    32.1    32.1    32.1    32.1
+eps_wnmk          31.1    51.7    31.1    31.1    35.0    51.7    35.0    51.7    56.2
+eps_pg            30.7    51.5    30.7    30.7    33.7    51.5    33.7    51.5    55.6
+eps_q_us          22.4    20.6    22.4    15.0    21.8    20.5    14.6    20.5    19.9
+eps_x             21.4    11.4    21.4    21.4    21.4    11.4    21.4    11.4    11.4
+eps_pdw           22.8    34.9    22.8    22.8    24.7    34.9    24.7    34.9    35.9
+eps_ph            22.2    22.2    22.2    22.2    20.1    22.2    20.1    22.2    20.0
+eps_wdr           20.1     5.6    20.1    20.1    20.0     5.6    20.0     5.6     5.6
+eps_c              2.3     2.3     2.3     2.3     2.3     2.3     2.3     2.3     2.3
+eps_i              5.3     2.8     5.3     5.3     4.7     2.8     4.7     2.8     2.4
+eps_g              3.5     2.9     3.5     3.5     3.4     2.9     3.4     2.9     2.9
+ 
+  cfg1 = baseline (landed model)
+  cfg2 = q_iad_xnr (export res/non-res)
+  cfg3 = phi_iad_ig = 1 (govt-inv imports)
+  cfg4 = eta_xm = 1.2235 (identity value)
+  cfg5 = psi_dw = 0.0119 (dwellings feed)
+  cfg6 = eta_xm + q_iad_xnr
+  cfg7 = eta_xm + psi_dw
+  cfg8 = eta_xm + q_iad_xnr + phi_iad_ig
+  cfg9 = ALL FOUR

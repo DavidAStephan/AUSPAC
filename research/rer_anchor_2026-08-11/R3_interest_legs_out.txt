@@ -1,0 +1,40 @@
+================================================================================
+R3 -- which interest leg does the real exchange rate actually read?
+sample 1994Q1..2026Q1  T=129   dep: z = -ln(REER narrow), up = real depreciation
+expected sign on each differential: NEGATIVE (higher AU real rate -> AUD appreciates)
+================================================================================
+
+=== 1. Levels: each leg alone, then both together ===
+  LONG only    (n=129, R2=0.008)
+      const                           -4.5702  (HAC se 0.0417, t -109.56)
+      real 10y differential           -0.0105  (HAC se 0.0226, t  -0.46)
+  SHORT only   (n=129, R2=0.036)
+      const                           -4.5569  (HAC se 0.0427, t -106.74)
+      real short differential         -0.0152  (HAC se 0.0156, t  -0.98)
+  BOTH         (n=129, R2=0.044)
+      const                           -4.5566  (HAC se 0.0430, t -105.89)
+      real 10y differential           +0.0174  (HAC se 0.0399, t   0.44)
+      real short differential         -0.0244  (HAC se 0.0283, t  -0.86)
+
+=== 2. The same, in DIFFERENCES (levels above are near-I(1) on both sides) ===
+  LONG only    (n=128, R2=0.086)
+      const                           -0.0026  (HAC se 0.0027, t  -0.95)
+      d real 10y differential         -0.0135  (HAC se 0.0086, t  -1.56)
+  SHORT only   (n=128, R2=0.061)
+      const                           -0.0026  (HAC se 0.0028, t  -0.93)
+      d real short differential       -0.0102  (HAC se 0.0064, t  -1.61)
+  BOTH         (n=128, R2=0.088)
+      const                           -0.0026  (HAC se 0.0028, t  -0.93)
+      d real 10y differential         -0.0176  (HAC se 0.0114, t  -1.55)
+      d real short differential       +0.0042  (HAC se 0.0055, t   0.77)
+
+=== 3. Collinearity of the two regressors (why the split may not be identified) ===
+  corr(levels)      = +0.7756
+  corr(differences) = +0.9038
+  R2 of long on short (levels) = 0.602
+
+=== 4. Model comparison ===
+  AUSPAC: TWO legs -- alpha_s_uip=0.0185 (short-rate PV) + alpha_s_rlong=0.0200 (real long)
+          implied long-run ~2.1%% + ~2.2%% = ~4.3%% per 100bp (production branch, 1/(1-rho_s) gain)
+  ECB-BASE eq.38: ONE leg, ex-ante 10y REAL differential, beta3 = -0.042 => 4.2%% per 100bp
+  A coefficient of -0.042 on the real 10y differential in section 1 would reproduce ECB-BASE exactly.

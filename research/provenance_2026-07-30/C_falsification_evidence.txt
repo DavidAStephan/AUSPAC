@@ -1,0 +1,157 @@
+PROVENANCE GUARD -- FALSIFICATION EVIDENCE (Leg E / check_provenance.sh)
+Run: 2026-07-27 (implementer session), against dynare/aux/check_provenance.sh
+Method: per design doc §6. All tests run via --check-file against a SCRATCH COPY of
+dynare/au_pac.mod. dynare/au_pac.mod itself was NEVER edited (confirmed clean throughout:
+`git diff --stat -- dynare/au_pac.mod` empty before and after this entire build).
+
+Scratch copy location (deviates from the design doc's illustrative /tmp path; used the
+session scratchpad instead, per harness convention -- functionally identical):
+  /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c8eb04f8-b7df-4c4a-b179-c1fdde59ab8c/scratchpad/auspac_prov_falsify.mod
+  (byte-identical copy of dynare/au_pac.mod at time of copy, 4653 lines)
+All per-test variant files (f1.mod .. f7.mod) were derived from that copy and deleted after
+this evidence was captured.
+
+================================================================================
+F6 -- Clean baseline (unmodified copy) -- expect rc=2 (WARN), never rc=1
+================================================================================
+Command: check_provenance.sh --check-file .../auspac_prov_falsify.mod
+Observed:
+  BACKLOG_NOW 76
+  BACKLOG_PIN 76
+  EXEMPT_COUNT 0
+  PROVENANCE GUARD: WARN  (untagged backlog unchanged at 76, all @prov tags OK)
+Observed rc = 2
+VERDICT: PASS (matches expectation -- WARN only, no spurious FAIL on HEAD content)
+
+================================================================================
+F1 -- Value not in any artefact (the core defect) -- expect FAIL
+================================================================================
+Injected:
+  zz_falsify_a = 0.7318264;  // ESTIMATED, HAC OLS 1993Q2+, t=4.11
+                             // @prov data/pac_blocks/results_wage_phillips.txt 0.7318264
+Pre-check: `git grep -F "0.7318264"` over the whole tree returns nothing -- value confirmed
+absent everywhere, not just the tagged artefact.
+Observed:
+  TAG_FAIL zz_falsify_a value 0.7318264 not found verbatim in data/pac_blocks/results_wage_phillips.txt
+  PROVENANCE GUARD: FAIL  (tag_failures=True, new_untagged=0)
+Observed rc = 1
+VERDICT: FAIL as expected. Caught on E1c (value not found verbatim in artefact).
+
+================================================================================
+F2 -- Artefact exists but is UNTRACKED (the .gitignore trap) -- expect FAIL pre-fix,
+       PASS post-fix. This is the test that proves the .gitignore change is load-bearing.
+================================================================================
+Note: by the time this implementer ran, Step 1 (the .gitignore inversion) had ALREADY
+landed and m7_rer_horizon_lp_out.txt was already staged/tracked. Per the design doc's own
+contingency ("if Step 1 has already landed, temporarily test the untracked branch using a
+scratch copy of the artefact at an untracked path rather than by reverting .gitignore"),
+the untracked branch was tested using a freshly-created file that IS caught by the
+still-present *.txt blanket rule (a name that does NOT match the results_*/​_out.txt
+negation patterns):
+  echo "zz_falsify sample content 0.2030 replicate" > data/pac_blocks/zz_falsify_untracked_scratch.txt
+  $ git check-ignore -v data/pac_blocks/zz_falsify_untracked_scratch.txt
+    .gitignore:19:*.txt  data/pac_blocks/zz_falsify_untracked_scratch.txt
+  $ git ls-files --error-unmatch data/pac_blocks/zz_falsify_untracked_scratch.txt
+    error: pathspec ... did not match any file(s) known to git
+  -> confirmed: on disk, gitignored, untracked -- the exact trap.
+
+Injected into scratch .mod:
+  zz_falsify_b = 0.2030;  // ESTIMATED, LP h=0, HAC
+                          // @prov data/pac_blocks/zz_falsify_untracked_scratch.txt 0.2030
+
+Pre-fix run (artefact untracked):
+  TAG_FAIL zz_falsify_b artefact not tracked by git (gitignore trap?): data/pac_blocks/zz_falsify_untracked_scratch.txt
+  PROVENANCE GUARD: FAIL  (tag_failures=True, new_untagged=0)
+  Observed rc = 1
+
+Fix applied (`git add -f data/pac_blocks/zz_falsify_untracked_scratch.txt` -- simulating the
+inversion's effect on a file of this shape):
+Post-fix run (identical .mod, artefact now tracked):
+  TAG_OK zz_falsify_b
+  PROVENANCE GUARD: WARN  (untagged backlog unchanged at 76, all @prov tags OK)
+  Observed rc = 2 (WARN; no tag failures -- this specific tag now resolves)
+
+VERDICT: FAIL -> PASS pair confirmed. The guard fires on the untracked artefact and clears
+the instant the artefact is tracked, with the .mod byte-identical across both runs. The
+scratch artefact was `git reset` and deleted immediately afterward (never committed).
+
+================================================================================
+F3 -- Stale tag after re-pin -- expect FAIL (design's literal spec)
+================================================================================
+Injected:
+  zz_falsify_c = 0.4979;  // @prov data/pac_blocks/results_wage_phillips.txt 0.3432
+Observed:
+  TAG_FAIL zz_falsify_c value 0.3432 not found verbatim in data/pac_blocks/results_wage_phillips.txt
+  PROVENANCE GUARD: FAIL  (tag_failures=True, new_untagged=0)
+Observed rc = 1
+VERDICT: FAIL as expected -- but caught on E1c, not E1d: measured fact is that "0.3432"
+does not appear verbatim in results_wage_phillips.txt at all (that file's own recovered
+lambda_w is -0.1043, not 0.3432 -- see B_first_audit.txt / project memory on the
+0.3432 misattribution). Since E1 checks are evaluated in order and any one failure fails
+the tag, this still demonstrates the FAIL the design calls for, just via a different
+sub-check than the design's illustrative narrative assumed.
+
+F3b -- E1d-specific supplementary test (added by implementer to directly exercise the
+"tag value present + tracked, but != current RHS literal" path that F3 did not reach):
+Injected:
+  zz_falsify_c2 = 0.4979;  // @prov data/pac_blocks/results_wage_phillips.txt -0.1043
+  (-0.1043 IS verbatim in results_wage_phillips.txt -- line 6/14, pi_w(-1) coefficient.)
+Observed:
+  TAG_FAIL zz_falsify_c2 tagged value -0.1043 != assignment RHS literal 0.4979 (stale tag after re-pin?)
+  PROVENANCE GUARD: FAIL  (tag_failures=True, new_untagged=0)
+Observed rc = 1
+VERDICT: FAIL, specifically on E1d (RHS-literal drift), as the design's F3 intent describes.
+
+================================================================================
+F4 -- New untagged claim -- expect FAIL (ratchet)
+================================================================================
+Injected:
+  zz_falsify_d = 0.1234;  // ESTIMATED, OLS, t=2.9
+Observed:
+  NEW_UNTAGGED zz_falsify_d
+  BACKLOG_NOW 77
+  BACKLOG_PIN 76
+  PROVENANCE GUARD: FAIL  (tag_failures=False, new_untagged=1)
+Observed rc = 1
+VERDICT: FAIL as expected. Name not in the pinned set -> ratchet fires.
+
+================================================================================
+F5 -- Classification suppressor -- expect PASS (no false positive)
+================================================================================
+Injected:
+  zz_falsify_e = 0.1234;  // IMPOSED. Unrestricted HAC OLS gives 0.0016 (t=0.10); not data support.
+Observed:
+  BACKLOG_NOW 76
+  BACKLOG_PIN 76
+  PROVENANCE GUARD: WARN  (untagged backlog unchanged at 76, all @prov tags OK)
+Observed rc = 2
+VERDICT: NOT rc=1. zz_falsify_e does not appear as NEW_UNTAGGED or as a TAG_FAIL -- the
+"IMPOSED" classification keyword suppressed it exactly like sigma_q. rc=2 (WARN) is mapped
+to PASS by the Leg E wrapper in check_tier3_sync.sh (case "2" -> log_ok "... PASS (with WARN)"),
+so this satisfies the design's "must PASS" acceptance criterion.
+
+================================================================================
+F7 -- Line-number insensitivity -- expect PASS, byte-identical to F6
+================================================================================
+Method: 200 blank lines prepended to the clean scratch copy (4653 -> 4853 lines).
+Observed:
+  BACKLOG_NOW 76
+  BACKLOG_PIN 76
+  PROVENANCE GUARD: WARN  (untagged backlog unchanged at 76, all @prov tags OK)
+Observed rc = 2
+`diff` between the F6 stdout capture and the F7 stdout capture: EMPTY (byte-identical).
+VERDICT: PASS, confirmed line-number-insensitive (name-keyed extraction, §4.6 measure 4).
+
+================================================================================
+ACCEPTANCE SUMMARY
+================================================================================
+  F1: FAIL (rc=1)  -- required FAIL -- OK
+  F2: FAIL (rc=1) pre-fix, PASS/WARN (rc=2) post-fix -- required FAIL->PASS pair -- OK
+  F3: FAIL (rc=1, via E1c)  -- required FAIL -- OK
+  F3b: FAIL (rc=1, via E1d specifically) -- supplementary, OK
+  F4: FAIL (rc=1)  -- required FAIL -- OK
+  F5: WARN (rc=2, i.e. PASS)  -- required PASS -- OK
+  F6: WARN (rc=2, i.e. PASS/no spurious FAIL) -- required PASS -- OK
+  F7: WARN (rc=2), byte-identical to F6 -- required PASS + line-insensitivity -- OK
+All scratch .mod variants and the scratch artefact file were deleted after capture.
+dynare/au_pac.mod: confirmed unmodified throughout (git diff --stat empty before and after).

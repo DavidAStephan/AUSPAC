@@ -1,0 +1,47 @@
+derive_stage_jk_pins | 2026-08-04 17:36 | au_pac.mod sha1=f67bea63770821b2d594e2b619596eb2565b34a4
+ 
+FALSIFIER: published raw x OLD scalar vs compiled literal, max|diff| = 6.565e-13  [< 1e-9]
+ 
+closure scalars:  s_m 0.985389220995 -> 0.971531882810  (-1.4063%)
+                  s_n 1.245147987969 -> 1.235955805691  (-0.7382%)
+ 
+CLOSURE ASSERT on the printed literals:
+  (a) S     = 0.583000000000  vs w_qn_nm  = 0.583000000000   rel 0.00e+00
+  (b) S_nmk = 0.184900000000  vs w_qn_nmk = 0.184900000000   rel 0.00e+00
+ 
+mu_iad_ih fixed point:
+  required ih import content 1 - m_ih - n_ih = 0.246018099563
+  delivered at the solution                  = 0.246018099563  (residual 0.00e+00)
+  chi_iad_ih (scale on BOTH twins)           = 1.687708593931
+  mu_iad_ih   0.161000000000 -> 0.271721083623
+  mu_iad_e_ih 0.001000000000 -> 0.001687708594
+ 
+== au_pac.mod literals (paste; every one is raw io_bridge pin x the re-derived scalar) ==
+chi_mcapex = 1;
+m_c  = 0.520490433960;   // raw 0.535742 x s_m 0.971531882810
+m_ib = 0.651585060099;   // raw 0.670678 x s_m
+m_ih = 0.736642676439;   // STAGE K: raw m_ih_io 0.758228 x s_m  (was := m_ib)
+m_g  = 0.291285660636;   // raw 0.299821 x s_m
+m_x  = 0.334020433565;   // raw 0.343808 x s_m
+m_cnr   = 0.625748141208;   // raw 0.644084 x s_m
+m_xres = 0.159264193081;   // raw 0.163931 x s_m
+m_xag  = 0.301672307995;   // raw 0.310512 x s_m
+o_cst_c   = 0.018998305969;
+o_cst_ib  = 0.235160263766;
+o_cst_g   = 0.021843922853;
+o_cst_x   = 0.022477361641;
+o_gds_c   = 0.065075148575;
+o_gds_ib  = 0.078070359039;
+o_gds_g   = 0.027223294888;
+o_gds_x   = 0.056574244600;
+n_c          = 0.101129611889;   // raw 0.081823 x s_n 1.235955805691
+n_ib         = 0.016338099795;   // raw 0.013219 x s_n
+n_ih         = 0.017339223998;   // STAGE K: raw n_ih_io 0.014029 x s_n  (was := n_ib)
+n_x          = 0.036461932224;   // raw 0.029501 x s_n
+n_cnr   = 0.128714909516;   // raw 0.104142 x s_n
+n_xres = 0.006714947892;   // raw 0.005433 x s_n
+n_xag  = 0.006946071628;   // raw 0.005620 x s_n
+chi_iad_ih = 1.687708593931;
+ 
+unchanged by construction: w_nm_g (raw, never rescaled), the derived residuals
+(m_crent, n_crent, m_xnr, n_xnr, m_xoth, n_xoth, o_svc_*), and s_div_*.

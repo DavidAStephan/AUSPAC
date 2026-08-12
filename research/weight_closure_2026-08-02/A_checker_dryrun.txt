@@ -1,0 +1,59 @@
+check_weight_closure: model_sha1=19426a288ab37db1ec578a10847059ba2b67a78d  head=fd87bb6  fresh=True  tol=1.0e-09
+
+  (a) market closure  S = w_qn_nm  ...  FAIL
+    leg 1          w_c*m_c                                                                                                     = 0.294658100000
+    leg 2          w_ib*m_ib*(1-w_ib_m)                                                                                        = 0.068878630600
+    leg 3          w_ib*phi_mcapex_dom*w_ib_m                                                                                  = 0.015123654764
+    leg 4          w_ih*m_ih                                                                                                   = 0.040240680000
+    leg 5          w_gc*m_g                                                                                                    = 0.059964200000
+    leg 6          w_gi*m_ib                                                                                                   = 0.026827120000
+    leg 7          w_x*m_x                                                                                                     = 0.085952000000
+    sum=0.5916443853644  target=0.583  abs diff=8.644e-03  rel diff=1.483e-02  tol=1.0e-09
+
+  (b) non-market mirror  S_nmk = w_qn_nmk  ...  FAIL
+    leg 1          w_c*n_c                                                                                                     = 0.045002650000
+    leg 2          w_ib*n_ib*(1-w_ib_m)                                                                                        = 0.001357591300
+    leg 3          w_ih*n_ih                                                                                                   = 0.000793140000
+    leg 4          w_gc*w_nm_g                                                                                                 = 0.116345400000
+    leg 5          w_gi*n_ib                                                                                                   = 0.000528760000
+    leg 6          w_x*n_x                                                                                                     = 0.007375250000
+    sum=0.1714027913  target=0.1849  abs diff=1.350e-02  rel diff=7.300e-02  tol=1.0e-09
+
+  (c) division rows  sum_d o_d_k = m_k  (k in c,ib,g,x)  ...  PASS
+    k=c   o_cst_c=0.019555 + o_gds_c=0.066982 + o_svc_c=0.4492050000000001 = 0.535742000000  vs m_c=0.535742  rel=0.00e+00
+    k=ib  o_cst_ib=0.242051 + o_gds_ib=0.080358 + o_svc_ib=0.348269 = 0.670678000000  vs m_ib=0.670678  rel=0.00e+00
+    k=g   o_cst_g=0.022484 + o_gds_g=0.028021 + o_svc_g=0.249316 = 0.299821000000  vs m_g=0.299821  rel=0.00e+00
+    k=x   o_cst_x=0.023136 + o_gds_x=0.058232 + o_svc_x=0.26244 = 0.343808000000  vs m_x=0.343808  rel=0.00e+00
+
+  (d) C4 conservatism  phi_mcapex_dom < m_ib = (1-omega_m_imp)*m_ib  ...  PASS
+    phi_mcapex_dom = 0.553980028   m_ib = 0.670678   strict phi<m_ib: True
+    (1-omega_m_imp)*m_ib = (1-0.174)*0.670678 = 0.553980028000   rel diff = 0.00e+00
+
+  (e) GFCF conventions  m_ih==m_ib, n_ih==n_ib (bitwise)  ...  PASS
+    m_ih == m_ib : 0.670678 == 0.670678  -> True
+    n_ih == n_ib : 0.013219 == 0.013219  -> True
+
+  (f) s_div partition  sum = 1  [tautology caveat: s_div_svc is residual]  ...  PASS
+    s_div_cst=0.129752 + s_div_gds=0.138829 + s_div_svc=0.731419 = 1.000000000000  abs diff=0.00e+00
+
+  (g) routing coherence  w_g==w_gc+w_gi, w_nm_g*w_g<=w_qn_nmk  ...  PASS
+    w_g (declared) = 0.24   w_gc+w_gi = 0.240000000000   abs diff=2.78e-17  coherent=True
+    w_nm_g*w_g = 0.581727*0.24 = 0.139614480000   vs w_qn_nmk=0.1849  bound_ok=True
+
+  (h) equation-drift guard  SHA-256(dln_Q_nm_dem / dln_Q_nmk_dem RHS)  ...  PASS
+    dln_Q_nm_dem: pinned=69e9bd2ba8306b61b599c3defd55bd1eabd4c97cedb28f2895afd5461ec6c5b4
+      MATCH  found=69e9bd2ba8306b61b599c3defd55bd1eabd4c97cedb28f2895afd5461ec6c5b4
+    dln_Q_nmk_dem: pinned=21f65536897ba1e7a9c24e7b9c9b6d9bed23f3903762ce95388064f5bde5594c
+      MATCH  found=21f65536897ba1e7a9c24e7b9c9b6d9bed23f3903762ce95388064f5bde5594c
+
+  --- wedge attribution (SPEC A sec 1.3 / R3 / R9; display only, not a pass/fail target) ---
+    market : S=0.591644385364  vs chain-volume w_qn_nm=0.583 (diff=+0.0086443854)  vs nominal w_qn_nm_exag=0.580455 (diff=+0.0111893854)
+    nmk    : S_nmk=0.171402791300  vs chain-volume w_qn_nmk=0.1849 (diff=-0.0134972087)  vs nominal pubserv_share=0.188458 (diff=-0.0170552087)
+    joint residual (S+S_nmk)-(w_qn_nm+w_qn_nmk), computed from the RAW pins currently loaded = -0.0048528233
+    opposite-signed market/nmk wedges partially cancel here; this does NOT confirm the
+    bridge, it is the boundary-misallocation signal a by-construction PASS would hide (R9).
+
+WEIGHT CLOSURE GUARD: FAIL  (6/8 pass)
+  Diagnose further: python3 dynare/aux/check_weight_closure.py --explain
+  Doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md
+EXIT=1

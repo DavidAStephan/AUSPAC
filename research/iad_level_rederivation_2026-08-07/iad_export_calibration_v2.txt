@@ -1,0 +1,96 @@
+derive_iad_export_calibration_v2 | 2026-08-07 12:34 | REGIME=0
+ 
+== the three-way routed-VA-aware derivation (imp basis; taxes disclosed, not charged) ==
+  need per $ RESOURCE export : 0.077888  (imp 0.0767 + dw 0.0000 + ag 0.0012; MINING responds)
+  need per $ FARM     export : 0.141590  (imp_xag, PINNED BY RULING; mn 0.0096 + tax 0.0227 disclosed-unabsorbed)
+  need per $ OTHER    export : 0.284191  (imp 0.1713 + mn 0.0597 + dw 0.0208 + ag 0.0324; none responds)
+  weights (res/ag/oth)       : 0.515788 / 0.040509 / 0.443703
+  REQUIRED average content   : 0.172006    [leak-basis variant would be 0.181519 -- NOT adopted]
+  the model currently implies: 0.224161    (the v1-adopted level, on the STALE pre-rewrite rows)
+  unabsorbed-by-construction : taxes 0.0104 (avg) + mn_xag slice 0.0004
+ 
+== derived constants ==
+  chi_iad_x (fixed point)    : 0.530945   (v1 adopted 0.744662; one-shot ratio 0.571404)
+     achieved content        : 0.172006  vs target 0.172006  [diff -2.78e-17]
+     mu_iad_x 0.337*chi      : 0.178929
+  q_iad_xnr (primitive)      : 1.582860   => relative intensities res/ag/oth = 0.4528 / 0.8232 / 1.6522
+     weighted-average check  : 1.000000000  (must be 1)
+ 
+== the q_iad_xag precision defect in the adopted .mod, measured ==
+  adopted formula divides by mu_iad_x+mu_iad_e_x = 0.261376, but compiled content = 0.224161
+  => farm leg actually charged 0.121430/$, not the ruled 0.141590/$  (14.2% under)
+  FIX (landed with this derivation): q_iad_xag = imp_xag_io / C_x with
+  C_x = w_m*(w_m_ne*beta_m_ne*w_iad_ne_x + w_m_e*beta_m_e*w_iad_e_x)/w_x  (all assigned params).
+ 
+== census over the output-moving shocks (sd_gap worst% of |yhat_au| peak; lower = closer) ==
+configuration                                 mean  median   >50%   >20%   >10%
+baseline (adopted 2026-08-07 model)           13.8     8.8      4     10     28
+v2 derived (scale+q, imp basis)                9.8     6.6      1      4     19
+v2 leak-basis variant (comparison)            10.2     7.0      2      5     19
+ 
+== per-shock: adopted baseline -> v2 derived (above 8% in either) ==
+shock             baseline        v2     delta
+eps_wnmk             89.8%     49.9%    -39.9
+eps_pg               78.4%     41.7%    -36.7
+eps_y_ag             75.6%     76.4%     +0.8
+eps_pdw              52.1%     35.9%    -16.2
+eps_w                47.7%     19.6%    -28.1
+eps_pQ_nm            36.4%     14.9%    -21.5
+eps_lev              22.4%     18.7%     -3.7
+eps_x                21.8%      2.6%    -19.2
+eps_tau_CIT          21.6%     18.1%     -3.4
+eps_COE              21.3%     17.9%     -3.4
+eps_LB_firms         19.7%     16.9%     -2.8
+eps_BBB              19.2%     16.5%     -2.7
+eps_pibar_au         18.6%     17.2%     -1.4
+eps_ib_nm            18.2%     15.3%     -3.0
+eps_pfuel            17.9%     15.7%     -2.2
+eps_pib              17.9%     15.4%     -2.5
+eps_ib_m             16.9%     14.2%     -2.7
+eps_q_us             15.8%      6.3%     -9.5
+eps_wdr              15.1%      5.5%     -9.6
+eps_pcom             13.6%      6.1%     -7.5
+eps_cn               13.5%      6.1%     -7.4
+eps_lfp              11.9%      9.4%     -2.5
+eps_lambdaN_LR       11.8%      8.9%     -2.9
+eps_gprod            11.7%      6.5%     -5.2
+eps_n_nm             11.3%      9.0%     -2.2
+eps_ustp              8.8%     11.1%     +2.3
+eps_ibar              9.5%     10.8%     +1.3
+eps_pm_e             10.8%     10.8%     -0.0
+eps_tau_GST          10.4%      6.6%     -3.9
+eps_i                10.2%      7.1%     -3.1
+eps_s                 9.8%      3.7%     -6.1
+eps_i_us              9.8%      3.7%     -6.1
+eps_tp                7.8%      9.2%     +1.4
+eps_c                 9.2%      6.8%     -2.3
+eps_dep_inc           9.2%      6.8%     -2.3
+eps_DSR               9.2%      6.8%     -2.3
+eps_lh                9.1%      6.8%     -2.3
+eps_dep               9.1%      6.8%     -2.3
+eps_e_perm            9.0%      8.1%     -0.8
+eps_tot_perm          8.9%      8.5%     -0.4
+eps_tau_PAYG          8.8%      6.6%     -2.2
+eps_stamp             8.8%      6.7%     -2.1
+eps_fw                8.8%      6.6%     -2.2
+eps_d2y               8.8%      6.6%     -2.2
+eps_to                8.7%      6.6%     -2.2
+eps_uc_tr             8.7%      6.6%     -2.1
+eps_pcm_f             8.6%      8.1%     -0.5
+eps_pi_us             8.5%      4.2%     -4.3
+eps_wtH               8.3%      6.3%     -2.0
+eps_tr                8.2%      6.2%     -2.0
+eps_prop              8.1%      6.2%     -2.0
+ 
+shocks made WORSE by more than 0.2pp: 11
+   eps_10y          6.3% -> 7.3%  (+1.0)
+   eps_ibar         9.5% -> 10.8%  (+1.3)
+   eps_y_ag         75.6% -> 76.4%  (+0.8)
+   eps_hstar        2.7% -> 4.3%  (+1.7)
+   eps_lfpstar      3.3% -> 4.1%  (+0.8)
+   eps_pm_ne        6.1% -> 7.3%  (+1.2)
+   eps_q            1.7% -> 2.1%  (+0.4)
+   eps_tp           7.8% -> 9.2%  (+1.4)
+   eps_ustar        3.3% -> 4.1%  (+0.8)
+   eps_pop_bar      3.2% -> 3.8%  (+0.6)
+   eps_ustp         8.8% -> 11.1%  (+2.3)

@@ -1,0 +1,145 @@
+% check_bk_var.m -- gate for the VAR-based (REGIME=0) AUSPAC, the ECB-BASE rebuild default.
+%
+% REGIME=0 is PURELY BACKWARD (maximum_lead=0): no forward jumpers, so Dynare's
+% Blanchard-Kahn / decision-rule machinery (check_bk.m, edim==5) does NOT apply. The
+% correct stability object is the linearised backward transition T = -J0\Jm1:
+%   - max|eig(T)| <= 1 (unit roots for the I(1) levels; everything else stationary; no
+%     eigenvalue > 1 => no explosive/diverging mode), AND
+%   - the monetary IRF is SANE in MAGNITUDE (this is the load-bearing addition the design
+%     workflow flagged: max|eig(T)|<=1 ALONE passes the broken pure-VAR -95% model, because
+%     the I(1) accumulators sit at |eig|=1 and coexist with a catastrophic transient). So we
+%     ALSO bound the 100bp eps_i IRF peaks and require mean-reversion.
+%
+% Run:  /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "check_bk_var"
+% PASS = "check_bk_var GATE PASSED." exit 0.
+
+addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+dynare au_pac_m7fixa.mod -DREGIME=0 nograph
+
+n  = M_.endo_nbr; ne = M_.exo_nbr;
+
+% --- steady state: oo_.dr.ys is the SS the solver actually used (oo_.steady_state is
+% NEVER populated by stoch_simul — the old gate read it, got the driver's zeros vector,
+% and the "max|steady_state| = 0" check could not fail; audit H3 2026-06-10). The real
+% test is the STATIC RESIDUAL at dr.ys: the model equations must hold there. ---
+ys = oo_.dr.ys;
+% tol 1e-6: the H1 regen (2026-06-10) rewrote the pv_* literals in deviation form,
+% so the old <=5.8e-4 raw-inflation-level leakage is gone; SS is an exact fixed point.
+maxres = assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'check_bk_var', 'assert', false);
+ss_ok = maxres < 1e-6;
+
+% --- linearised dynamic Jacobian at the true SS (sparse 7.0 API; for an exactly linear
+% model the Jacobian is point-independent, but evaluate at dr.ys for correctness) ---
+yy0 = repmat(ys,3,1); x0 = zeros(1,ne);
+g1  = full(au_pac_m7fixa.dynamic_g1(yy0, x0, M_.params, ys, ...
+        M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
+Jm1  = g1(:,        1 :   n);
+J0   = g1(:,    n + 1 : 2*n);
+Jp1  = g1(:,  2*n + 1 : 3*n);
+Jexo = g1(:,  3*n + 1 : 3*n + ne);
+
+backward = max(abs(Jp1(:))) < 1e-10;     % REGIME=0 must be purely backward
+T = -(J0 \ Jm1);
+R = -(J0 \ Jexo);
+maxeig = max(abs(eig(T)));
+
+% --- 100bp eps_i monetary IRF over 200q ---
+H = 200; stdv = sqrt(diag(M_.Sigma_e));
+ji = find(strcmp(M_.exo_names,'eps_i'),1);
+sc = 0.25 / stdv(ji);
+Y = zeros(n,H); Y(:,1) = R(:,ji)*stdv(ji)*sc; for t=2:H, Y(:,t)=T*Y(:,t-1); end
+gv = @(v) Y(find(strcmp(M_.endo_names,v),1),:);
+yhat = gv('yhat_au')*100; sgap = gv('s_gap')*100;
+[yp,yq] = max(abs(yhat)); [sp,sq] = max(abs(sgap));
+yhat_peak = yhat(yq); sgap_peak = sgap(sq);
+yhat_end  = yhat(end);
+% NOMINAL-block peaks (D6, 2026-06-22): pi_*/i_* are PERCENT-class (percent/quarter) -> NO x100.
+% The yhat/s_gap bounds are blind to the price/wage block; bound peak quarterly CPI + wage too.
+pi_au_v = gv('pi_au'); [~,pq]=max(abs(pi_au_v)); pi_au_peak = pi_au_v(pq);
+pi_w_v  = gv('pi_w');  [~,wq]=max(abs(pi_w_v));  pi_w_peak  = pi_w_v(wq);
+
+% --- G1 + S2.0: NON-MONETARY shock coverage at ECONOMIC normalisation (feature-flagged; OFF default) ---
+% S2.0 (2026-06-08): shocks are scaled to POLICY-RELEVANT sizes (the gen_var_irf_charts.m convention:
+% impulse = R(:,j)*target), so "in-band" means "the IRF to a STANDARD shock is economically sane" —
+% NOT the earlier arbitrary 1-std detector. Targets: eps_g=1pp govt spending, eps_pcom=10% commodity,
+% eps_q=1pp domestic demand, eps_q_us=1pp foreign demand, eps_wdr=1pp world demand. Bands are economic:
+% a single standard shock should not move the output gap >2% or the AUD(RER) gap >6% (cf. 100bp monetary
+% moves yhat_au ~1.4%). The blow-up at economic scale: 1pp govt -> yhat_au +72.9% (legacy). MAGNITUDE is
+% the binding signal (gaps revert at max|eig(T)|=1.0); reversion kept as a secondary stationarity guard.
+% Gap-target set ONLY (never the I(1) levels ln_x_level/ln_m_level/ln_wdr/nfa_gdp). Stage 1 ships OFF.
+% T9 (2026-07-04 industry-PAC audit): non-monetary coverage now ON BY DEFAULT -- the monetary-only
+% gate was exactly the blind spot the VAR-dl variant fell into (demand/fiscal/commodity blow-ups
+% passed the gate). Set NONMON=0 to opt out (legacy bit-identical mode).
+NONMON = str2double(getenv('NONMON')); if isnan(NONMON), NONMON = 1; end
+nonmon_ok = true; nm_lines = {};                     % vacuously PASS when OFF -> bit-identical
+if NONMON
+    Hn = 400; frev = 0.10;
+    yhat_band = 2.0; sgap_band = 6.0;                % ECONOMIC gap-target peak bands (S2.0)
+    gap_targets = {'yhat_au','s_gap'};
+    % {shock, label, economic target size}
+    % col 3 = gap-target override (empty = default {yhat_au, s_gap}).
+    % T9 2026-07-04: + PERMANENT ToT with FULL gap-target coverage. The FEER seam this line originally had to
+    % exclude s_gap for (the -alpha_s_nfa*nfa_gdp leg held a permanent ~+0.68%/pp s_gap wedge) was CLOSED the
+    % same day by the nfa_bar re-plumb: the FEER now reads the NIIP net of its commodity-trend-implied
+    % permanent level, so s_gap reverts under eps_tot_perm too.
+    nm_shocks = {'eps_g',0.01,{};  'eps_pcom',10.0,{};  'eps_q',0.01,{};  'eps_q_us',0.01,{};  'eps_wdr',0.01,{};  'eps_tot_perm',10.0,{}};   % doctrine-honest (2026-06-11): eps_g/eps_wdr fraction-class => 1pp = 0.01 (were 100x impulses)
+    for k = 1:size(nm_shocks,1)
+        jk = find(strcmp(M_.exo_names, nm_shocks{k,1}),1); tgt = nm_shocks{k,2};
+        if isempty(jk), nm_lines{end+1} = sprintf('  %-9s : (shock absent)', nm_shocks{k,1}); continue; end
+        Yk = zeros(n,Hn); Yk(:,1) = R(:,jk)*tgt; for t=2:Hn, Yk(:,t)=T*Yk(:,t-1); end   % ECONOMIC impulse
+        gts = gap_targets; if size(nm_shocks,2) >= 3 && ~isempty(nm_shocks{k,3}), gts = nm_shocks{k,3}; end
+        for g = 1:numel(gts)
+            row = find(strcmp(M_.endo_names, gts{g}),1);
+            if isempty(row), continue; end
+            band = sgap_band; if strcmp(gts{g},'yhat_au'), band = yhat_band; end
+            s = Yk(row,:)*100; [pk,pq] = max(abs(s)); endv = s(end);
+            mag_ok = pk < band;
+            revert = (pk < 1e-9) || (abs(endv) < frev*pk);
+            ok = mag_ok && revert;
+            nonmon_ok = nonmon_ok && ok;
+            nm_lines{end+1} = sprintf('  %-9s(x%4.1f) -> %-7s peak %+9.3f%% @Q%-3d end %+8.3f%%  mag<%.0f=%d rev=%d', ...
+                nm_shocks{k,1}, tgt, gts{g}, s(pq), pq, endv, band, mag_ok, revert);
+        end
+    end
+end
+
+% --- gate predicates ---
+back_ok = backward;
+eig_ok  = maxeig <= 1 + 1e-6;                 % bounded transition (unit roots OK, none > 1)
+irf_ok  = abs(yhat_peak) < 2.0 && abs(sgap_peak) < 5.0;   % SANE magnitude (catches the -9%/-95% blow-up)
+% NOMINAL-block plausibility bounds (peer-grounded, see check_bk.m / MONETARY_PRICE_IRF_COMPARISON):
+% deepest peer CPI ~0.45 pp p.a. = ~0.11 %/q; >0.15 %/q CPI or >0.5 %/q wage per 100bp is implausibly
+% deep. Catches the D6 backward-regime nominal over-amplification the real/FX bounds are blind to.
+CPI_BOUND = 0.15; WAGE_BOUND = 0.50;   % %/quarter
+nom_ok  = abs(pi_au_peak) < CPI_BOUND && abs(pi_w_peak) < WAGE_BOUND;
+% reversion: the old test compared |end| to the abs-max of the SAME vector, which holds
+% identically (a diverging IRF passes). Real test: peak over an EARLY window, end must
+% come back inside frev*peak (current model: |end|/|peak| ~ 0.003, 30x headroom).
+Wrev = 40; frev = 0.10;
+yp_early = max(abs(yhat(1:min(Wrev,numel(yhat)))));
+rev_ok  = (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early);
+gate_ok = back_ok && ss_ok && eig_ok && irf_ok && nom_ok && rev_ok && (~NONMON || nonmon_ok);
+gs = 'FAIL'; if gate_ok, gs='PASS'; end
+
+lines = {};
+lines{end+1} = sprintf('========== au_pac REGIME=0 (VAR) gate ==========');
+lines{end+1} = sprintf('backward (max|Jp1|<1e-10): %d', back_ok);
+lines{end+1} = sprintf('max|eig(T)| = %.6f   [<= 1+1e-6: bounded, unit roots OK]', maxeig);
+lines{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6]   max|ys| = %.3f', maxres, max(abs(ys)));
+lines{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% @Q%d (end %+.4f%%) ; s_gap peak %+.4f%% @Q%d', yhat_peak, yq, yhat_end, sgap_peak, sq);
+lines{end+1} = sprintf('  [SANE band: |yhat_au|<2.0%%, |s_gap|<5.0%% ; revert: |end| < %.2f x early-window(Q1-%d) peak]', frev, Wrev);
+lines{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
+if NONMON
+    lines{end+1} = sprintf('--- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <%.0f%%*peak by Q400) ---', 10);
+    for ii=1:numel(nm_lines), lines{end+1} = nm_lines{ii}; end
+    lines{end+1} = sprintf('  nonmon_ok (all gap-targets revert): %d', nonmon_ok);
+end
+lines{end+1} = sprintf('VAR GATE: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d)  => %s', back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, gs);
+lines{end+1} = sprintf('================================================');
+txt = strjoin(lines,'\n');
+fprintf('\n%s\n', txt);
+fid=fopen('check_bk_var_report_m7fixa_SCRATCH.txt','w'); fprintf(fid,'%s\n',txt); fclose(fid);
+
+assert(gate_ok, 'check_bk_var GATE FAILED: backward=%d ss=%d eig=%d irf=%d nom=%d revert=%d nonmon=%d(flag=%d) (max|eig(T)|=%.6f, yhat_au peak=%+.4f%%, s_gap peak=%+.4f%%, pi_au=%+.4f%%/q, pi_w=%+.4f%%/q)', ...
+    back_ok, ss_ok, eig_ok, irf_ok, nom_ok, rev_ok, nonmon_ok, NONMON, maxeig, yhat_peak, sgap_peak, pi_au_peak, pi_w_peak);
+fprintf('check_bk_var GATE PASSED.\n');

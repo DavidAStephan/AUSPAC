@@ -1,0 +1,69 @@
+derive_phase1_pins | 2026-08-04 19:52 | au_pac.mod sha1=2902fdd5ce1c69d02b746232324ce657c27566a2
+ 
+raw source: /Users/davidstephan/Documents/AUSPAC/data/io_bridge_coefficients.csv
+bridge self-check rows: leontief_va_ratio 1.000000  x_ratio 1.000000  resid 0.000000
+ 
+w_nm_g: 0.581727 -> 0.577098  (raw io_bridge, never closure-rescaled)
+closure scalars:  s_m 0.985389220995 -> 1.004044957861  (+1.8932%)
+                  s_n 1.245147987969 -> 1.270867308901  (+2.0656%)
+ 
+READ: the raw closure base Bm = 0.580651 against the chain-volume target w_qn_nm = 0.583000.
+      The I-O NOMINAL market-ex-ag VA share is 0.580455, so the residual s_m carries is the
+      NOMINAL-vs-CHAIN-VOLUME basis of the target itself (-0.44%), not a content fudge.
+ 
+CLOSURE ASSERT on the printed literals:
+  (a) S     = 0.583000000000  vs w_qn_nm  = 0.583000000000   rel 0.00e+00
+  (b) S_nmk = 0.184900000000  vs w_qn_nmk = 0.184900000000   rel 0.00e+00
+ 
+mu_iad_ih fixed point (Stage K, re-solved on the Phase 1 contents):
+  required ih import content 1 - m_ih - n_ih = 0.215404478882
+  delivered at the solution                  = 0.215404478882  (residual -2.78e-17)
+  chi_iad_ih  1.687708593931 -> 1.464597448420
+ 
+== au_pac.mod literals (paste; every one is a CSV raw x the re-derived scalar) ==
+w_nm_g      = 0.577098;   // raw io_bridge (Phase 1 basis), never closure-rescaled
+m_c  = 0.487916651318;   // raw 0.485951 x s_m 1.004044957861
+m_ib = 0.625309159306;   // raw m_ibx 0.622790 x s_m   [WAS the all-GFCF m_ib]
+m_ih = 0.766969862411;   // raw m_ih_io 0.763880 x s_m
+m_g  = 0.310886456482;   // raw 0.309634 x s_m
+m_gi = 0.686627188928;   // NEW: raw m_gi_io 0.683861 x s_m   [gi used to borrow m_ib]
+m_x  = 0.390780321869;   // raw 0.389206 x s_m
+m_cnr   = 0.583593099397;   // raw 0.581242 x s_m
+m_xres = 0.176129566508;   // raw 0.175420 x s_m
+m_xag  = 0.332606961056;   // raw 0.331267 x s_m
+m_xnr  = 0.616933;   // RAW reporting pin (not rescaled)
+o_cst_c   = 0.017809337548;
+o_cst_ib  = 0.225677161498;
+o_cst_g   = 0.023313814201;
+o_cst_x   = 0.026296925979;
+o_gds_c   = 0.061002559327;
+o_gds_ib  = 0.074922083956;
+o_gds_g   = 0.029055167573;
+o_gds_x   = 0.066187871437;
+n_c          = 0.101176288196;   // raw 0.079612 x s_n 1.270867308901
+n_ib         = 0.021478928388;   // raw n_ibx 0.016901 x s_n   [WAS the all-GFCF n_ib]
+n_ih         = 0.017625658707;   // raw n_ih_io 0.013869 x s_n
+n_gi         = 0.019174845957;   // NEW: raw n_gi_io 0.015088 x s_n   [gi used to borrow n_ib]
+n_x          = 0.036866589764;   // raw 0.029009 x s_n
+n_cnr   = 0.128768088340;   // raw 0.101323 x s_n
+n_xres = 0.006828370051;   // raw 0.005373 x s_n
+n_xag  = 0.007054584432;   // raw 0.005551 x s_n
+chi_iad_ih = 1.464597448420;
+ 
+other CSV rows that moved and are pinned in the .mod:
+  w_x_res    0.513000000000 -> 0.515788
+  s_xres_val 0.513000000000 -> 0.515788
+  w_x_ag_val 0.039502000000 -> 0.040509
+  s_crent    0.217552000000 -> 0.217552
+  eta_xm     1.223500000000 -> 1.135470  (identity value; the .mod pins its own)
+ 
+IMPORT-CONTENT REQUIREMENTS the iad block must reproduce (1 - m_k - n_k at the NEW contents):
+  c   0.410907   (io_bridge leak_c    0.229063)
+  ib  0.353212   (io_bridge leak_ibx  0.323403)
+  ih  0.215404   (io_bridge leak_ih_io 0.193633)
+  gc  0.112016
+  gi  0.294198   (io_bridge leak_gi_io 0.273170)
+  x   0.572353
+ 
+unchanged by construction: the derived residuals (m_crent, n_crent, m_xnr, n_xnr, m_xoth,
+n_xoth, o_svc_*), s_div_*, and theta_g_nmk (= w_nm_g*w_gc/w_qn_nmk, moves with w_nm_g).

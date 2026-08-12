@@ -1,0 +1,40 @@
+x2_saving_and_propH -- 09-Aug-2026 14:04:00
+=====================================================================
+
+X5 -- w_sav_L/T/P and c_share_sav against the measured ABS saving ratio
+---------------------------------------------------------------------
+  n = 267 quarters, 1959 Q4 .. 2026 Q2
+
+  (a) WEIGHT RE-DERIVATION  (live .mod value in brackets)
+      w_sav_L  = 0.8957   [0.896]   dev -0.0003
+      w_sav_T  = 0.1541   [0.154]   dev +0.0001
+      w_sav_P  = 0.1321   [0.132]   dev +0.0001
+      c_share_sav = 0.8258 [0.826]  dev -0.0002
+      C2 scaling ratio  w_sav_T/w_sav_L = 0.1720   [live 0.1719]
+
+  (b) IDENTITY CONFRONTATION  (does the linearised identity track the data?)
+      corr(model s_H_gap, measured saving-ratio gap) = +0.7904
+      regression  data = a + b*model :  b = +0.7398  (a = -0.0000)
+      sd(model) = 1.9196 pp    sd(data) = 1.7968 pp    ratio = 1.068
+      NOTE this is a SIGN/COMOVEMENT check, not a second-moment yardstick
+      (std-matching is retired as an accept/reject criterion -- register ruling).
+      AR(1) of the measured saving-ratio gap = 0.5365  (stationarity precondition)
+
+X6 -- ECB-MC eq.54 household-GOS dwelling-STOCK leg for prop_H
+---------------------------------------------------------------------
+  AUSPAC prop_H_real_gap reads ph_gap + rates + pcom; NO housing stock.
+  ECB-MC models household GOS (imputed rents) on the nominal housing stock.
+  dwelling stock source: A2716193C (dwellings GFCF chain volume), PIM-cumulated, delta_h = 0.011/q
+
+  A  incumbent-style: ph_gap(-1) only   n=58  R2=0.0729  Rbar2=0.0563
+      (const)             -0.1762   se(HAC)  1.1625   t(HAC)  -0.15
+      ph_gap(-1)          +0.3432   se(HAC)  0.2855   t(HAC)  +1.20
+
+  B  + ECB-MC dwelling-STOCK gap k_dw(-1)   n=58  R2=0.1930  Rbar2=0.1636
+      (const)             -0.4053   se(HAC)  1.1470   t(HAC)  -0.35
+      ph_gap(-1)          +0.2379   se(HAC)  0.2262   t(HAC)  +1.05
+      k_dw_gap(-1)       +69.5943   se(HAC) 34.4406   t(HAC)  +2.02
+
+  C  stock ALONE   n=206  R2=0.0367  Rbar2=0.0320
+      (const)             -0.0295   se(HAC)  0.7999   t(HAC)  -0.04
+      k_dw_gap(-1)        +8.7216   se(HAC)  2.8830   t(HAC)  +3.03

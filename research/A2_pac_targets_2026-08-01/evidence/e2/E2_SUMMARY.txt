@@ -1,0 +1,69 @@
+E2 — gap-as-identity (rho_ynm=1.0 pure ECB-MC accumulator) re-test on the CURRENT model
+Run: 2026-08-01 | harness: a2close run_variant.m (REGIME=0, T=-J0\Jm1, check_bk_var convention)
+Refreshes the artefact deleted in c1ef051 (2026-07-21, "remove non-production scratch scripts");
+the historical sweep script is recovered here as test_yhat_E_recovered_c1ef051.m.
+
+VERDICT: WALL-CONFIRMED. rho_ynm=1.00 is still explosive on the current model
+(max|eig|=1.015293211 vs the historical 1.0146), and the wall has MOVED IN: rho_ynm=0.95
+is now also explosive (max|eig|=1.002974378). Live rho_ynm=0.30 [stated: au_pac.mod:1114,
+model_facts #52] remains load-bearing.
+
+PATCH: the single assignment line au_pac.mod:1114 in each scratch clone;
+  rho_ynm = 0.30 -> {0.30 sanity | 0.95 | 1.00}. Nothing else touched. Repo untouched.
+
+TABLE  rho_ynm -> stability -> monetary IRF (100bp eps_i, impulse 0.25, H=200)
+ rho   max|eig(T)|   ex-unit-roots  #unit  BK    yhat_au peak            pi_au peak
+ 0.30  1.000000000   0.987285282    45     PASS  -0.3694% @Q8            -0.0640 %/q @Q4
+ 0.95  1.002974378   1.002974378    45     FAIL  +0.6633% @Q177 (no cvg) -0.0640 %/q @Q4
+ 1.00  1.015293211   1.015293211    46     FAIL  +8.8088% @Q200 (rising) -0.0640 %/q @Q4
+
+SANITY: v_e2_r30 results.txt is IDENTICAL to v_baseline results.txt bar the header
+[stated: diff of tails, this session]. r100 gains a 46th unit root: yhat_nm itself
+becomes a pure accumulator on top of the 45 I(1) levels; the EXPLOSIVE root is a
+separate phenomenon (feedback through the demand system).
+
+WHERE THE INSTABILITY LIVES [stated: v_e2_r100_analyze_report.txt]:
+ - A complex-conjugate PAIR, not a real root: ev = 1.012054 +/- 0.081041i,
+   |ev| = 1.015293, rotation 0.0799 rad/q => an explosive SPIRAL with a ~79-quarter
+   (~20-year) cycle. At rho=0.95: ev = 0.998492 +/- 0.094722i, |ev| = 1.002974,
+   period ~66q. This matches the sign-flipping Q100->Q200 wedges in the r95/r100 runs.
+ - Eigenvector top loadings (r100): DSR_gap 0.49, u_meas_bev 0.38, share_c_nom 0.31,
+   share_VA_sum_nom 0.27, gni_gap 0.25, u_meas_rep 0.25, share_ib_nom 0.24,
+   dep_inc_gap 0.21, ... i_au/i_gap 0.11. I.e. the mode runs through the
+   demand-accumulator -> income/debt-service -> expenditure-share -> demand loop that
+   rho_ynm<1 damps at au_pac.mod:2356 (yhat_nm = rho_ynm*yhat_nm(-1) + forcing).
+ - Monetary IRF blow-up ranking (r100, |y(200)|/|y(40)|): ln_d_iad_e 141x, ln_C 100x,
+   share_E_sum_nom 98x, ln_CN 93x, share_m_nom 81x ... consumption/import/nominal-share
+   block, consistent with the eigenvector.
+
+MONETARY IRF vs scratch baseline (v_baseline == v_e2_r30):
+ r100: yhat_au has NO interior peak: +0.7243% @Q40 -> +8.8088% @Q200 and still growing
+ (baseline: -0.3694% @Q8, -0.0005% @Q200). ln_ib_level_nm swings to -76.97% @Q178.
+ Short-run (<Q8) dynamics are nearly unchanged (pi_au peak -0.0640 @Q4 identical):
+ the instability is a LOW-FREQUENCY mode, invisible in a 40q window at rho=0.95
+ (r95 @Q40 looks merely sluggish; the divergence only manifests beyond ~Q100).
+
+SUPPLY CLOSURE (eps_lambdaN_LR +1% permanent, H=200):
+ baseline: ln_Q +0.9884% @Q200; wedges close (c +0.0032, ib -0.0026, ih +0.0023,
+ n -0.0040 at Q200).
+ r95: ln_Q +0.8776% @Q200 (undershoots), wedges oscillating not closing
+ (ib wedge -1.4401 @Q100 -> +1.1656 @Q200).
+ r100: ln_Q +2.1154% @Q200 (more than double the +1% anchor), ib wedge -20.08% @Q200:
+ the explosive spiral contaminates even the pure supply experiment; long-run
+ neutrality is destroyed.
+
+FILES (all under this e2/ dir; full variant trees under ../v_e2_r{30,95,100}/):
+ v_e2_r{30,95,100}_results.{txt,mat}  driver outputs (H=200 paths in the .mat)
+ v_e2_r{95,100}_analyze_report.txt    eigenvalue/eigenvector/blow-up localisation
+ v_e2_r{30,95,100}_run.log, v_e2_r{95,100}_analyze.log   run logs
+ test_yhat_E_recovered_c1ef051.m      the deleted historical sweep script (read-only copy)
+ e2_analyze.m                         the localisation script used here
+
+CAVEATS:
+ - Historical max|eig| 1.0146 vs today's 1.015293: same qualitative wall, value moved
+   with the model's evolution since c1ef051^ — not a discrepancy.
+ - r95's FAIL is a NEW finding relative to the historical record (the old script swept
+   0.95 too, but its verdict artefact is deleted; today 0.95 is measurably explosive).
+ - "BK FAIL" here is the backward-gate predicate (max|eig|<=1+1e-6 over unit roots),
+   not a Blanchard-Kahn count: REGIME=0 has no leads. r95/r100 IRFs are mechanically
+   well-defined but economically meaningless at long horizons.

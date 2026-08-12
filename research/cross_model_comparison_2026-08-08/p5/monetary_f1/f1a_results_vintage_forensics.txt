@@ -1,0 +1,33 @@
+P5 Monetary F1(a) ADDENDUM -- vintage forensics on the mortgage-anchor artefact
+Generated 09-Aug-2026 09:01:44 by f1a_vintage_forensics.m
+
+COMMITTED ARTEFACT (data/pac_blocks/results_mortgage_anchor.txt, 2026-06-11):
+   const=+0.1941(t=+4.34)  rho_lh=+0.7996(t=+20.65)  a2=+0.1280(t=+3.21)  a3=+0.0170(t=+0.50)
+   R2=0.949 DW=0.56 N=127  a1+a2+a3=0.945  =>  rho_lh=0.7996 omega_lh=0.8829 spread_lh=0.6851
+   (these three numbers are what is compiled into au_pac.mod today)
+
+2x2 RE-RUN OF THE IDENTICAL DESIGN ON DIFFERENT INPUT VINTAGES
+--------------------------------------------------------------------------------------------------------------
+cash     i10        rho_lh      tNW a2(cash)      tNW  a3(i10)    tNW        DW  omega_lh spread_lh
+CURRENT  CURRENT    0.8254    11.07   0.0634     1.26   0.0589   1.14     0.606    0.5184    0.6446
+CURRENT  2026-06    0.8254    11.07   0.0634     1.26   0.0589   1.14     0.606    0.5184    0.6446
+2026-05  CURRENT    0.7996    10.72   0.1280     2.50   0.0170   0.29     0.562    0.8829    0.6851
+2026-05  2026-06    0.7996    10.72   0.1280     2.50   0.0170   0.29     0.562    0.8829    0.6851
+--------------------------------------------------------------------------------------------------------------
+legend: cash CURRENT = dataset.csv on disk; cash 2026-05 = git blob 939328b7^:dataset.csv
+        i10 CURRENT  = data/extended_dataset.csv HEAD (rebuilt 2026-06-30);
+        i10 2026-06  = git blob aa1145b4:data/extended_dataset.csv (the estimation commit)
+
+INPUT DRIFT (common quarters, %/q):
+  au_irate (cash)  common n=128  mean|diff|=0.0482  max|diff|=0.1850  corr=0.995085  mean cur=1.0114 old=1.0491
+  au_i10           common n=128  mean|diff|=0.0000  max|diff|=0.0000  corr=1.000000  mean cur=4.8545 old=4.8545
+
+WHICH CASH VINTAGE IS THE CASH RATE? (level check against the known RBA target path)
+  RBA cash rate target was held at 1.50% p.a. (= 0.3750 %/q) from Aug-2016 to Jun-2019:
+    2017Q3   CURRENT = 0.3750 %/q (1.50% p.a.)   2026-05 = 0.4267 %/q (1.71% p.a.)
+    2018Q2   CURRENT = 0.3750 %/q (1.50% p.a.)   2026-05 = 0.5075 %/q (2.03% p.a.)
+    2018Q3   CURRENT = 0.3750 %/q (1.50% p.a.)   2026-05 = 0.4925 %/q (1.97% p.a.)
+    2019Q1   CURRENT = 0.3750 %/q (1.50% p.a.)   2026-05 = 0.4883 %/q (1.95% p.a.)
+  => the CURRENT column reproduces the target exactly; the 2026-05 column runs ~0.5pp p.a.
+     above it (a bill/interbank-rate profile). The artefact was estimated on the SUPERSEDED
+     cash column. [inferred, strong]

@@ -1,0 +1,102 @@
+sweep_stage_j | 2026-08-04 17:33 | REGIME=0 | au_pac.mod sha1=f67bea63770821b2d594e2b619596eb2565b34a4
+ 
+SELF-CHECK iad : re-derived weight vector vs compiled, max|diff| = 0.000e+00  [< 1e-12]
+SELF-CHECK VA  : re-derived content vector vs compiled, max|diff| = 4.409e-13  [< 1e-12]
+SELF-CHECK closure at baseline: S = 0.583000000000 vs w_qn_nm = 0.583000000000  (rel 0.00e+00)
+                               S_nmk = 0.184900000000 vs w_qn_nmk = 0.184900000000  (rel 0.00e+00)
+ 
+== per-$ routing of a MINING-CAPEX dollar vs an ordinary business-investment dollar ==
+   (import content delivered = w_m*(w_m_ne*slot_ne/N_ne + w_m_e*slot_e/N_e), i.e. what the
+    self-normalised iad actually hands to dln_m, not the nominal mu)
+   chi_mcapex = 0
+     mining capex : market 0.545886 + non-market 0.000000 + imports 0.163282 = 0.709168  => LEAK 0.290832
+     other capex  : market 0.660879 + non-market 0.016460 + imports 0.263016 = 0.940355  => LEAK 0.059645
+   chi_mcapex = 1
+     mining capex : market 0.657339 + non-market 0.016352 + imports 0.259918 = 0.933609  => LEAK 0.066391
+     other capex  : market 0.657339 + non-market 0.016352 + imports 0.259918 = 0.933609  => LEAK 0.066391
+ 
+== per-leg import content: model-implied vs what the identity requires (1 - routed VA) ==
+  --- baseline ---
+  leg                     implied   required      error
+  c (non-rent)             0.2394     0.2357    +0.0038
+  ib (non-min)             0.2630     0.3227    -0.0596
+  ib_m (mining capex)      0.1633     0.4541    -0.2908
+  ih                       0.1517     0.3227    -0.1710
+  gc                       0.1046     0.1228    -0.0182
+  gi                       0.0000     0.3227    -0.3227
+  x  (total)               0.2415     0.6245    -0.3830
+  sum |error|                                    1.2491
+  --- J + K + phi_iad_ig ---
+  leg                     implied   required      error
+  c (non-rent)             0.2213     0.2455    -0.0242
+  ib (non-min)             0.2422     0.3321    -0.0899
+  ib_m (mining capex)      0.2422     0.3321    -0.0899
+  ih                       0.2326     0.2460    -0.0134
+  gc                       0.0965     0.1270    -0.0304
+  gi                       0.2422     0.3321    -0.0899
+  x  (total)               0.2225     0.6295    -0.4070
+  sum |error|                                    0.7448
+ 
+== census summary over the 76 shocks that move output ==
+configuration                                 mean  median   >50%   >20%   >10%    >5%    <1%
+baseline (landed model)                      10.90    4.92      3     11     24     37      7
+J-va   : mining capex VA side only           10.38    5.33      2     11     23     41      4
+J-imp  : mining capex import side only       10.50    5.29      2     11     23     40      7
+J      : Stage J, both sides                 10.09    4.77      2     10     21     37      4
+phi_iad_ig = 1  (Task 2, re-derived)         11.10    6.24      3     10     25     41      3
+K-va   : ih own I-O VA content only          10.59    4.72      3      8     25     35      5
+K      : ih own content, BOTH sides          10.46    4.26      3      8     22     35      5
+J + K                                         9.82    4.33      2      7     18     33      3
+J + K + phi_iad_ig   (FULL PACKAGE)          10.35    5.10      2      6     20     38      2
+K + phi_iad_ig (no J)                        10.83    5.03      3      7     22     39      3
+J + phi_iad_ig (no K)                        10.56    5.69      2      8     21     39      3
+ 
+== per-shock worst-horizon error (%), by configuration ==
+shock              c1     c2     c3     c4     c5     c6     c7     c8     c9    c10    c11
+eps_ib_m         58.0   26.5   39.4   11.0   59.2   59.1   59.7   12.6   14.2   60.8   12.6
+eps_ig           45.7   46.4   45.7   46.4   11.1   46.6   46.4   47.1   13.4   12.5   12.1
+eps_ih           35.0   35.7   35.3   36.0   36.0   18.1    3.6    3.8    5.3    5.0   36.9
+eps_pih          31.1   31.7   31.3   31.9   31.9   16.3    4.2    4.5    5.7    5.5   32.7
+eps_wnmk         37.1   38.7   37.7   39.4   39.6   41.9   46.0   47.9   49.0   47.1   41.8
+eps_pg           35.1   36.1   35.5   36.5   37.2   39.0   43.5   44.4   45.6   44.1   39.1
+eps_pdw          26.6   27.4   27.3   28.1   29.0   28.3   30.0   31.4   33.6   32.2   30.4
+eps_ph           20.8   21.3   21.0   21.6   21.7   11.6    3.0    3.5    4.7    4.3   22.5
+eps_w            21.6   21.6   21.1   21.1   20.1   22.6   24.0   23.5   21.8   22.3   19.7
+eps_pcom         18.3   10.7   11.9    4.2   17.5   18.4   18.0    4.3    5.0   17.3    4.6
+eps_cn           17.8   10.4   11.6    4.2   17.1   18.0   17.5    4.3    5.0   16.8    4.6
+eps_q_us         15.6    8.9    9.8    4.3   13.8   15.7   14.9    4.5    5.2   13.1    4.8
+eps_ag           89.2   89.2   89.0   89.0   88.5   89.2   88.9   88.8   88.2   88.3   88.4
+eps_y_ag         89.9   90.5   89.9   90.4   89.9   90.6   90.6   91.1   91.1   90.5   90.4
+eps_q_dw          4.5    4.6    4.5    4.6    4.6    4.5    4.4    4.4    4.4    4.4    4.6
+eps_q_m           1.7    1.5    1.4    1.2    0.9    1.4    0.7    0.7    1.1    0.8    0.8
+eps_ib_nm        10.9   11.5   11.3   11.9   12.7   11.7   12.5   13.6   15.3   14.2   13.7
+eps_c             0.8    1.0    0.9    1.3    1.6    1.0    1.3    2.0    3.2    2.3    2.2
+eps_i             2.0    2.4    2.3    2.8    3.2    1.9    1.9    2.7    4.1    3.2    4.0
+eps_g             2.6    2.7    2.7    2.8    2.9    2.6    2.5    2.7    2.9    2.8    3.0
+eps_x             5.5    4.9    4.6    4.1    2.2    4.8    3.1    1.7    2.4    1.9    1.9
+eps_s             2.0    1.8    1.8    2.2    3.1    1.7    2.2    2.9    4.4    3.6    3.9
+ 
+  c1 = baseline (landed model)
+  c2 = J-va   : mining capex VA side only
+  c3 = J-imp  : mining capex import side only
+  c4 = J      : Stage J, both sides
+  c5 = phi_iad_ig = 1  (Task 2, re-derived)
+  c6 = K-va   : ih own I-O VA content only
+  c7 = K      : ih own content, BOTH sides
+  c8 = J + K
+  c9 = J + K + phi_iad_ig   (FULL PACKAGE)
+  c10 = K + phi_iad_ig (no J)
+  c11 = J + phi_iad_ig (no K)
+ 
+== TASK 4: eps_pdw (and neighbours) with each live switch turned OFF in isolation ==
+switch (disable value)     eps_pdw    eps_ph  eps_q_dw eps_ib_nm   eps_pib    eps_ih
+(live model)                  26.6      20.8       4.5      10.9      10.8      35.0
+chi_csup = 0                  25.9      20.4     109.3      10.5      10.3      35.0
+chi_xag = 0                   26.6      20.8       4.5      10.9      10.8      35.0
+phi_msub = 0                  18.1      19.4       4.5       8.7       7.4      35.0
+chi_xsup = 0                  26.6      20.8       4.5      10.9      10.8      35.0
+phi_cap_rec = 0               33.0      23.9      11.8      19.6      19.7      35.0
+phi_sup_rec = 0               26.6      20.8       4.5      10.9      10.8      35.0
+chi_iad_x = 1                 26.6      20.8       4.5      10.9      10.8      35.0
+q_iad_xnr = 1                 15.0      20.8       4.5      10.9      11.5      35.0
+eta_xm = 1                    26.6      20.8       4.5      10.9      10.8      35.0

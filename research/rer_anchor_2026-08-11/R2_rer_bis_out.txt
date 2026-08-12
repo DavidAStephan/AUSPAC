@@ -1,0 +1,97 @@
+Data
+====================================================================================
+R2 -- AU real exchange rate reversion on BIS effective rates (correct trade weights)
+z = -ln(REER)  (up = real depreciation) ;  FX leg = -ln(NEER) ;  price leg = ln NEER - ln REER
+====================================================================================
+
+=== NARROW BIS (long sample) :  1964Q1..2026Q2  T=250 ===
+
+--- full sample ---
+  ADF(4) on z            t = -1.837  rho = 0.9730  half-life =   25.4 q  -> CANNOT reject a unit root
+  ec = z - mean:
+      FX  (-ln NEER)                      -0.0227  (HAC se 0.0137, t  -1.66)  n=245
+      prices (ln NEER - ln REER)          -0.0043  (HAC se 0.0051, t  -0.84)  n=245
+      TOTAL d z                           -0.0270  (HAC se 0.0135, t  -1.99)
+      closure: sum of legs -0.026951 vs total -0.026951 (resid 3.5e-17)
+      share FX                                  +84.2%
+      share prices                              +15.8%
+      implied half-life 25.4 q
+
+--- commodity-conditioned window ---
+  ADF(4) on z            t = -1.787  rho = 0.9622  half-life =   18.0 q  -> CANNOT reject a unit root
+  commodity long run     b = -0.1980 (HAC se 0.0357, t -5.55) n=175   [model theta_rer_com = 0.214]
+  EG-ADF(4) on residual  t = -3.113  rho = 0.9034  half-life =    6.8 q  -> REJECTS unit root at 10%
+  ec = z - mean:
+      FX  (-ln NEER)                      -0.0317  (HAC se 0.0185, t  -1.71)  n=170
+      prices (ln NEER - ln REER)          -0.0061  (HAC se 0.0038, t  -1.61)  n=170
+      TOTAL d z                           -0.0378  (HAC se 0.0189, t  -2.00)
+      closure: sum of legs -0.037799 vs total -0.037799 (resid 0.0e+00)
+      share FX                                  +83.7%
+      share prices                              +16.3%
+      implied half-life 18.0 q
+  ec = z - commodity LR:
+      FX  (-ln NEER)                      -0.1072  (HAC se 0.0348, t  -3.08)  n=170
+      prices (ln NEER - ln REER)          -0.0034  (HAC se 0.0058, t  -0.58)  n=170
+      TOTAL d z                           -0.1105  (HAC se 0.0312, t  -3.55)
+      closure: sum of legs -0.110540 vs total -0.110540 (resid 1.4e-17)
+      share FX                                  +96.9%
+      share prices                               +3.1%
+      implied half-life 5.9 q
+
+=== BROAD BIS (modern weights) :  1994Q1..2026Q2  T=130 ===
+
+--- full sample ---
+  ADF(4) on z            t = -1.574  rho = 0.9584  half-life =   16.3 q  -> CANNOT reject a unit root
+  ec = z - mean:
+      FX  (-ln NEER)                      -0.0372  (HAC se 0.0307, t  -1.21)  n=125
+      prices (ln NEER - ln REER)          -0.0044  (HAC se 0.0046, t  -0.94)  n=125
+      TOTAL d z                           -0.0416  (HAC se 0.0292, t  -1.42)
+      closure: sum of legs -0.041589 vs total -0.041589 (resid 1.4e-17)
+      share FX                                  +89.5%
+      share prices                              +10.5%
+      implied half-life 16.3 q
+
+--- commodity-conditioned window ---
+  ADF(4) on z            t = -1.586  rho = 0.9579  half-life =   16.1 q  -> CANNOT reject a unit root
+  commodity long run     b = -0.1954 (HAC se 0.0305, t -6.41) n=129   [model theta_rer_com = 0.214]
+  EG-ADF(4) on residual  t = -2.348  rho = 0.8860  half-life =    5.7 q  -> CANNOT reject a unit root
+  ec = z - mean:
+      FX  (-ln NEER)                      -0.0378  (HAC se 0.0308, t  -1.23)  n=124
+      prices (ln NEER - ln REER)          -0.0044  (HAC se 0.0047, t  -0.94)  n=124
+      TOTAL d z                           -0.0421  (HAC se 0.0293, t  -1.44)
+      closure: sum of legs -0.042127 vs total -0.042127 (resid 2.1e-17)
+      share FX                                  +89.6%
+      share prices                              +10.4%
+      implied half-life 16.1 q
+  ec = z - commodity LR:
+      FX  (-ln NEER)                      -0.0801  (HAC se 0.0388, t  -2.06)  n=124
+      prices (ln NEER - ln REER)          -0.0217  (HAC se 0.0071, t  -3.04)  n=124
+      TOTAL d z                           -0.1018  (HAC se 0.0374, t  -2.72)
+      closure: sum of legs -0.101806 vs total -0.101806 (resid 4.2e-17)
+      share FX                                  +78.7%
+      share prices                              +21.3%
+      implied half-life 6.5 q
+
+====================================================================================
+4. DEFLATOR / PLACEBO CHECK (narrow BIS, window with ABS GDP IPD)
+   price leg = ln P_f* - ln P_AU. Split it using the ABS GDP deflator to recover P_f*,
+   then re-run the three-way split -- the domestic leg is the theta_rer object.
+   1964Q1..2026Q1  T=249
+
+--- three-way (FX / foreign P / domestic P) ---
+  ADF(4) on z            t = -1.840  rho = 0.9730  half-life =   25.3 q  -> CANNOT reject a unit root
+  ec = z - mean:
+      FX      (-ln NEER)                  -0.0228  (HAC se 0.0137, t  -1.67)  n=244
+      foreign P (+)                       -0.0274  (HAC se 0.0091, t  -3.02)  n=244
+      domestic P (-, theta_rer)           +0.0231  (HAC se 0.0109, t   2.12)  n=244
+      TOTAL d z                           -0.0270  (HAC se 0.0136, t  -2.00)
+      closure: sum of legs -0.027046 vs total -0.027046 (resid 2.1e-17)
+      share FX                                  +84.4%
+      share foreign P                          +101.2%
+      share domestic P                          -85.6%   <-- ANTI-REVERTING (pushes z away)
+      implied half-life 25.3 q
+
+=== benchmarks ===
+  R1 (US proxy, T=133): FX -0.0292 (clean) / -0.0709 (commodity); total HL 22.4 / 8.7 q
+  shipped lambda_ppp = 0.0709 ; shipped theta_rer = 0.0067 ; theta_rer_com = 0.214
+  ECB-BASE WP2315 eq.38: beta1=1, beta2=-1 IMPOSED (st. error 0.000)

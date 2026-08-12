@@ -1,0 +1,51 @@
+P5 Monetary F1(a): HAC (Newey-West) re-read of the MORTGAGE-ANCHOR regression
+Generated 09-Aug-2026 08:58:29 by f1a_mortgage_anchor_hac.m
+Design matrix replicates data/pac_blocks/estimate_mortgage_anchor.m:21-29 exactly.
+Coefficients are the production values; ONLY the standard errors change.
+sample: 1993Q1 .. 2024Q4 (aligned quarters, pre-lag n=128)
+
+================================================================================
+SPEC 1 -- PRODUCTION SPEC  i_lh = c + a1*i_lh(-1) + a2*cash + a3*i10
+N = 127, k = 4, R2 = 0.9455, DW = 0.606, implied AR(1) resid rho ~ 0.697
+
+regressor                    coef     se(cl)    t(cl) |    se(NW4)   t(NW4) |    se(NW8)   t(NW8) |   se(NW12)  t(NW12)
+const                      0.1682     0.0486     3.46 |     0.0737     2.28 |     0.0734     2.29 |     0.0702     2.39
+i_lh(-1) [rho_lh]          0.8254     0.0421    19.60 |     0.0746    11.07 |     0.0802    10.29 |     0.0819    10.08
+cash [a2]                  0.0634     0.0425     1.49 |     0.0504     1.26 |     0.0553     1.15 |     0.0564     1.13
+i_10y [a3]                 0.0589     0.0340     1.73 |     0.0516     1.14 |     0.0516     1.14 |     0.0467     1.26
+NW truncations used: L = 4 (the M7.5 default rule), 8, 12
+
+mapped: rho_lh = 0.8254   omega_lh = a2/(a2+a3) = 0.5184   a1+a2+a3 = 0.9478
+        half-life of pass-through = ln(0.5)/ln(rho_lh) = 3.61 quarters
+
+  ratio se(NW4)/se(cl): const=1.51  i_lh(-1) [rho_lh]=1.77  cash [a2]=1.19  i_10y [a3]=1.52
+  ratio se(NW8)/se(cl): const=1.51  i_lh(-1) [rho_lh]=1.91  cash [a2]=1.30  i_10y [a3]=1.52
+  ratio se(NW12)/se(cl): const=1.44  i_lh(-1) [rho_lh]=1.94  cash [a2]=1.33  i_10y [a3]=1.37
+
+omega_lh identification (the 10y leg a3):
+   NW4   t(a3) =  +1.14  -> NOT distinguishable from 0 at 5%
+   NW8   t(a3) =  +1.14  -> NOT distinguishable from 0 at 5%
+   NW12  t(a3) =  +1.26  -> NOT distinguishable from 0 at 5%
+   omega_lh = 1.0 (pure cash anchor) is the a3 = 0 corner; estimated omega = 0.5184
+
+================================================================================
+SPEC 2 -- LAG-AUGMENTED  i_lh = c + b1*i_lh(-1) + b2*i_lh(-2) + a2*cash + a3*i10
+(diagnostic only: is DW=0.56 omitted OWN DYNAMICS, i.e. an AR(2) mortgage rate,
+ rather than genuine error autocorrelation? With a lagged LHS the latter would
+ make the SPEC-1 OLS estimates INCONSISTENT, which HAC does NOT repair.)
+N = 126, k = 5, R2 = 0.9725, DW = 1.844, implied AR(1) resid rho ~ 0.078
+regressor                    coef     se(cl)    t(cl) |    se(NW4)    t(NW)
+const                      0.1595     0.0355     4.50 |     0.0575     2.78
+i_lh(-1) [b1]              1.5177     0.0691    21.97 |     0.0939    16.16
+i_lh(-2) [b2]             -0.6783     0.0608   -11.15 |     0.0623   -10.88
+cash [a2]                 -0.0027     0.0314    -0.09 |     0.0298    -0.09
+i_10y [a3]                 0.1025     0.0246     4.17 |     0.0299     3.43
+sum of own lags b1+b2 = 0.8394 (SPEC-1 rho_lh = 0.8254)
+implied LR pass-through of cash+10y = (a2+a3)/(1-b1-b2) = 0.6215 (model imposes 1)
+AR(2) roots |.| = 0.8236, 0.8236 ; dominant = 0.8236 -> half-life 3.57 q
+
+================================================================================
+VERDICT
+rho_lh classical t = +19.60 ; WORST HAC t across L in {4,8,12} = +10.08
+=> rho_lh SURVIVES HAC at 5% by a wide margin. ESTIMATE-STANDS confirmed.
+

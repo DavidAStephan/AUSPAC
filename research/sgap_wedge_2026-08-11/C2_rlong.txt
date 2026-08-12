@@ -1,0 +1,59 @@
+===== m7_rlong_trace  (2026-08-11 11:22:54) =====
+REGIME=0, GATE-IDENTICAL T = -(J0\Jm1).  eps_tot_perm x10%, Hn=400.  max|eig(T)| = 1.000000000
+
+s_gap end (Q400) = +0.08538%   [check_bk_var NM_SGAP_END_PIN = 0.0868, tol 0.010]
+s_gap @Q200     = +0.08680%   [m7_feer_ecform runs H=200 on the DR path]
+
+IDENTITY RESIDUAL max|.| = 9.281e-17 (end +8.522e-17)   <-- must be ~0 or the table below is VOID
+
+leg contribution to s_gap (%)            Q1        Q4        Q8       Q20       Q40      Q100      Q200      Q400
+alpha_s_uip  * pv_i_uip             0.00000   0.00083   0.00061   0.00014   0.00005  -0.00000   0.00000  -0.00000
+alpha_s_pi   * (pi_au-pi_us)gap     0.19653  -0.02555  -0.00597  -0.00561   0.00040  -0.00004  -0.00001   0.00000
+beta_s_tot   * pcom_gap             0.30000   0.21870   0.14349   0.04053   0.00493   0.00001   0.00000   0.00000
+alpha_s_rlong* real long diff      -0.00000  -0.08958  -0.02239  -0.00385   0.01314   0.02669   0.02489   0.02514
+(1-rho_s)*alpha_s_nfa * FEER       -0.00000   0.00933   0.03009   0.02916  -0.00130   0.00112  -0.00539  -0.00593
+SUM (driver injection)              0.49653   0.11373   0.14582   0.06037   0.01722   0.02778   0.01949   0.01921
+s_gap (actual)                      0.49653   0.54582   0.58319   0.40685   0.08690   0.12500   0.08680   0.08538
+
+TERMINAL ATTRIBUTION (Q400): contribution/(1-rho_s) = the wedge each leg holds
+   alpha_s_uip  * pv_i_uip           -0.00000%  (  -0.0% of the wedge)
+   alpha_s_pi   * (pi_au-pi_us)gap   +0.00000%  (   0.0% of the wedge)
+   beta_s_tot   * pcom_gap           +0.00000%  (   0.0% of the wedge)
+   alpha_s_rlong* real long diff     +0.11172%  ( 130.8% of the wedge)
+   (1-rho_s)*alpha_s_nfa * FEER      -0.02633%  ( -30.8% of the wedge)
+
+---- TRACE: the alpha_s_rlong composite, component by component (percent-class, %/q) ----
+composite rlong end =  -0.012568 %/q  (=> leg  +0.11172% of s_gap after /(1-rho_s))
+signed component                           Q1        Q4        Q8       Q20       Q40      Q100      Q200      Q400
+i_10y_eh(-1)   AU EH long rate       0.000000 -0.000234  0.000084 -0.000331 -0.006377 -0.013306 -0.012462 -0.012568
+pi_c(-1)       AU consumer infl     -0.000000  0.045023  0.011113  0.002254 -0.000195 -0.000041  0.000016 -0.000000
+ibar_us(-1)    US neutral rate      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+ustp_gap(-1)   US term premium      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+pi_us(-1)      US inflation          0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+
+---- context: terminal vs peak, same shock (native units; gaps are what must revert) ----
+   i_10y_eh     end    -0.012568    peak    -0.013379 @Q92
+   pv_i         end    +0.000000    peak    -0.000241 @Q2
+   tp           end    +0.000000    peak    +0.000000 @Q1
+   cp_gap       end    -0.012568    peak    -0.013381 @Q92
+   i_10y        end    -0.012568    peak    -0.013380 @Q92
+   i_au         end    +0.043909    peak    -0.047078 @Q30
+   ibar         end    +0.000000    peak    -0.000000 @Q1
+   pi_c         end    +0.000000    peak    -0.061008 @Q1
+   pi_au        end    +0.000000    peak    +0.196527 @Q1
+   piQ          end    +0.000000    peak    +1.188789 @Q1
+   pi_au_gap    end    +0.000000    peak    +0.196527 @Q1
+   ibar_us      end    +0.000000    peak    -0.000000 @Q1
+   i_us         end    -0.000000    peak    -0.000000 @Q27
+   pi_us        end    -0.000000    peak    -0.000000 @Q30
+   pi_us_gap    end    -0.000000    peak    -0.000000 @Q30
+   ustp_gap     end    +0.000000    peak    -0.000000 @Q1
+   pv_i_uip     end    +0.000000    peak    -0.000448 @Q3
+   w_G          end    +0.006242    peak    +0.006688 @Q84
+   b_G          end    +0.000085    peak    +0.000480 @Q17
+   yhat_au      end    -0.000249    peak    -0.001807 @Q7
+   u_gap        end    -0.000682    peak    +0.001838 @Q12
+   nfa_gdp      end   -18.964610    peak   -18.991814 @Q136
+   nfa_bar      end   -19.096279    peak   -19.096279 @Q400
+   s_gap        end    +0.000854    peak    +0.006324 @Q12
+   s_bar        end    -2.140000    peak    -2.140000 @Q1

@@ -1,0 +1,61 @@
+probe_leontief_basis | PHASE 1 step 2 -- is Table 7 the inverse of Table 5?
+source: data/io_tables_australia.xlsx (2021-22, AUD million, basic prices)
+run 2026-08-04, MATLAB R2026a
+
+== STEP 1: WHAT THE SHEETS ACTUALLY ARE (the workbook's own `table` contents sheet) ==
+   Table 2  Input by industry and final use category and Australian production and IMPORTS
+            by PRODUCT GROUP                      -> product axis, imports INCLUDED
+   Table 3  IMPORTS - supply by product group and inputs by industry and final use category
+   Table 5  INDUSTRY BY INDUSTRY flow table (DIRECT allocation of imports)
+   Table 6  Direct requirement coefficients (direct allocation of imports)
+   Table 7  Total requirement coefficients (direct allocation of imports)   <- the bridge's L
+   Table 8/9/10   the same three on INDIRECT allocation
+   Table 17 Primary input content (total requirements) per $100 of final use BY INDUSTRY
+
+   READ: Table 7 is the Leontief inverse of TABLE 5's industry-by-industry, domestic-only
+   system. build_io_bridge.m applies it to TABLE 2's PRODUCT-axis, imports-INCLUSIVE final
+   demand, and forms V_hat as industry VA over PRODUCT total use (Table 2 col 126). Three
+   mismatches in one construction.
+
+-- Table 5 internal accounting --
+   max|colsum(Z5) - T1row|/x       = 3.922e-06
+   max|rowsum(Z5)+FD - x|/x        = 3.922e-06   (row balance: output = int use + final use)
+   sum(FD5) = 2842663.1 ; sum(x5) = 4979467.0 ; sum(v5) = 2511352.0
+
+-- Table7/100 vs inv(I - Z5*diag(1/x5)) --   *** TABLE 7 IS EXONERATED ***
+   max |L_own - L7|                = 1.188883e-06
+   mean|L_own - L7|                = 1.039867e-08
+   max relative diff (|L7|>1e-4)   = 6.883575e-03
+   corr(L_own(:), L7(:))           = 1.0000000000
+   sum(L_own(:)) = 216.5262  sum(L7(:)) = 216.5262
+
+-- CLOSURE on Table 5's own axis (L*f must return x) --
+   L_own   : sum(L*f)/sum(x) = 1.000000   sum|L*f-x|/sum(x) = 0.000000
+   Table7  : sum(L*f)/sum(x) = 1.000000   sum|L*f-x|/sum(x) = 0.000000
+
+-- the CURRENT build_io_bridge basis (Table 2 f, Table 2 total-use x, Table 7 L) --
+   sum(fd2)=3135275.3  sum(x2)=5569262.0  sum(v2)=2511352.0
+   sum(L7*fd2)/sum(x2)             = 0.988662
+   sum(Vhat_cur*L7*fd2)/sum(v2)    = 1.020185   <-- the 1.020185 in the report, REPRODUCED
+
+-- the CORRECTED bridge (Table 5 f, Table 5 industry gross output x, V1/x by industry) --
+   sum(B_own*fd5)/sum(v5)          = 0.999999998   [1 required]
+   sum(B_t7 *fd5)/sum(v5)          = 0.999999993   [1 required, using Table 7 as published]
+   sum|B_own*fd5 - v5|/sum(v5)     = 0.000000005   [0 required, PRODUCT-BY-PRODUCT]
+   sum|L_own*fd5 - x5|/sum(x5)     = 0.000000006   [0 required, PRODUCT-BY-PRODUCT]
+
+-- INDEPENDENT FALSIFIER: Table 17's published primary-input content vs the bridge's column sums --
+   Table 17 row i = (P1 compensation, P2 GOS, P3 taxes on products, P4 other taxes, P6 imports)
+   per $100 of final use of industry i's output, summing to 100. Basic-price GVA content is
+   (P1+P2+P4)/100 -- P3 is outside basic-price GVA (verified: V1 = P1+P2+P4+P5 exactly).
+   This is a PUBLISHED total-requirements object; it needs no reconstruction.
+   max|colsum(B_own) - (P1+P2+P4)/100| = 3.590540e-06   mean 4.562227e-07
+   max|colsum(B_t7 ) - (P1+P2+P4)/100| = 1.347675e-06   mean 4.208225e-07
+   max|colsum(B_cur) - (P1+P2+P4)/100| = 6.222016e-01   mean 1.158498e-01   <-- current basis
+
+== VERDICT ==
+The ABS data are sound. Table 7 reproduces inv(I-A) built from Table 5's own flows to 1.19e-06
+absolute, and the corrected bridge reproduces Table 17's independently published content to
+3.6e-06. The 2% aggregate / 9.29% product-level miss recorded in SPEC.md 4w(iii) is ENTIRELY an
+artefact of how build_io_bridge.m combines the sheets. This is NOT a data-acquisition problem
+and the STOP-AND-RE-SCOPE condition in the handoff does NOT fire.

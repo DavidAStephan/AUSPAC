@@ -1,0 +1,317 @@
+F6 consumption PAC short-run re-estimation -- current vintage
+generated 09-Aug-2026 08:44:57
+sample source: ABS abs_5206_87 (HH FCE vol), A2303940R (HH FCE IPD), A2302915V (COE),
+               data/manual_data_quarterly.csv (GDP cvm, CPI, cash rate, 10y, employment)
+panel: 1993Q1-2026Q1 (133 q; 132 usable after differencing)
+units: LHS dln_c in pp/q; every regressor in pp -> coefficients directly
+       comparable with the au_pac.mod DISPLAY-SPACE values.
+inference: classical OLS SE and Newey-West HAC (Bartlett, 4 lags).
+CURRENT MODEL VALUES: b0_c=0.2006  b1_c=0.0100(clamped)  b2_c=-0.71
+                      b3_c=0.0265  b_HtM=0.32  alpha_c_wb=0.10(calibrated)
+
+=== S1  live-form, no wage-bill leg ===
+  N=131  R2=0.8470  Rbar2=0.8343  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.0556     0.2873     0.19     0.3370     0.16
+  b0_c  ECM (c*-c)(-1)               0.4784     0.0710     6.74     0.1606     2.98
+  b1_c  dln_c(-1)                   -0.0568     0.0716    -0.79     0.0628    -0.91
+  b2_c  i_gap(-1)                    0.3246     0.4435     0.73     0.9082     0.36
+  b3_c  yhat_au                      0.7950     0.1103     7.20     0.3568     2.23
+  b_HtM (wtH_gap-yhat)              -0.0382     0.0689    -0.56     0.1165    -0.33
+  kappa_c_gn dy_bar(-1)              1.0578     0.3837     2.76     0.3869     2.73
+  d_20Q1                            -1.2027     0.7074    -1.70     0.3420    -3.52
+  d_20Q2                            -8.1511     1.1415    -7.14     3.2237    -2.53
+  d_20Q3                             3.3969     1.2958     2.62     1.2086     2.81
+  d_20Q4                             2.5016     0.9864     2.54     0.5443     4.60
+
+=== S2  live-form + alpha_c_wb wb(-1)   [PRIMARY] ===
+  N=131  R2=0.8580  Rbar2=0.8448  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.0367     0.2797    -0.13     0.3406    -0.11
+  b0_c  ECM (c*-c)(-1)               0.5107     0.0695     7.35     0.1481     3.45
+  b1_c  dln_c(-1)                   -0.0874     0.0700    -1.25     0.0644    -1.36
+  b2_c  i_gap(-1)                    0.4538     0.4312     1.05     0.8973     0.51
+  b3_c  yhat_au                      0.7897     0.1068     7.40     0.3325     2.38
+  b_HtM (wtH_gap-yhat)              -0.1192     0.0719    -1.66     0.1249    -0.95
+  kappa_c_gn dy_bar(-1)              0.9126     0.3744     2.44     0.3614     2.53
+  alpha_c_wb wb(-1)                  0.2647     0.0875     3.03     0.1011     2.62
+  d_20Q1                            -1.1878     0.6845    -1.74     0.3217    -3.69
+  d_20Q2                            -7.7285     1.1134    -6.94     3.1243    -2.47
+  d_20Q3                             3.4418     1.2540     2.74     1.0641     3.23
+  d_20Q4                             2.2873     0.9571     2.39     0.5393     4.24
+
+=== S3  as S2 but contemporaneous wb ===
+  N=131  R2=0.8556  Rbar2=0.8422  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.0403     0.2826    -0.14     0.3405    -0.12
+  b0_c  ECM (c*-c)(-1)               0.4736     0.0693     6.83     0.1518     3.12
+  b1_c  dln_c(-1)                   -0.0667     0.0700    -0.95     0.0598    -1.11
+  b2_c  i_gap(-1)                    0.4722     0.4363     1.08     0.8771     0.54
+  b3_c  yhat_au                      0.7553     0.1087     6.95     0.3349     2.26
+  b_HtM (wtH_gap-yhat)              -0.1057     0.0719    -1.47     0.1282    -0.82
+  kappa_c_gn dy_bar(-1)              0.9389     0.3771     2.49     0.3436     2.73
+  alpha_c_wb wb(0)                   0.2253     0.0849     2.66     0.1161     1.94
+  d_20Q1                            -1.1185     0.6909    -1.62     0.3464    -3.23
+  d_20Q2                            -7.5662     1.1354    -6.66     3.2766    -2.31
+  d_20Q3                             3.1368     1.2681     2.47     1.0610     2.96
+  d_20Q4                             2.5162     0.9625     2.61     0.5628     4.47
+
+=== S4  FR-BDF rate regressor: D(r_LH gap)(-1) replaces i_gap(-1) ===
+  N=130  R2=0.8590  Rbar2=0.8458  sample 01-Oct-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.0034     0.2804    -0.01     0.3306    -0.01
+  b0_c  ECM (c*-c)(-1)               0.4734     0.0576     8.22     0.0912     5.19
+  b1_c  dln_c(-1)                   -0.0921     0.0672    -1.37     0.0898    -1.03
+  beta_3  D(r_LH gap)(-1)            0.0532     0.0383     1.39     0.0225     2.36
+  b3_c  yhat_au                      0.7499     0.1046     7.17     0.2983     2.51
+  b_HtM (wtH_gap-yhat)              -0.0771     0.0659    -1.17     0.0766    -1.01
+  kappa_c_gn dy_bar(-1)              0.9351     0.3755     2.49     0.3885     2.41
+  alpha_c_wb wb(-1)                  0.2186     0.0908     2.41     0.0992     2.20
+  d_20Q1                            -1.2516     0.6785    -1.84     0.1805    -6.93
+  d_20Q2                            -8.3343     1.0254    -8.13     2.4442    -3.41
+  d_20Q3                             3.2231     1.2436     2.59     1.0526     3.06
+  d_20Q4                             2.5391     0.9135     2.78     0.8593     2.95
+
+=== S5  horse race: i_gap(-1) AND D(r_LH gap)(-1) ===
+  N=130  R2=0.8605  Rbar2=0.8462  sample 01-Oct-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.0165     0.2802    -0.06     0.3393    -0.05
+  b0_c  ECM (c*-c)(-1)               0.5212     0.0709     7.35     0.1547     3.37
+  b1_c  dln_c(-1)                   -0.0606     0.0725    -0.84     0.0626    -0.97
+  b2_c  i_gap(-1)                    0.5016     0.4355     1.15     0.9343     0.54
+  beta_3  D(r_LH gap)(-1)            0.0580     0.0385     1.51     0.0248     2.34
+  b3_c  yhat_au                      0.7836     0.1085     7.23     0.3439     2.28
+  b_HtM (wtH_gap-yhat)              -0.1106     0.0720    -1.54     0.1246    -0.89
+  kappa_c_gn dy_bar(-1)              0.9055     0.3759     2.41     0.3557     2.55
+  alpha_c_wb wb(-1)                  0.2257     0.0909     2.48     0.1013     2.23
+  d_20Q1                            -1.1413     0.6842    -1.67     0.3416    -3.34
+  d_20Q2                            -7.8067     1.1217    -6.96     3.2111    -2.43
+  d_20Q3                             3.4035     1.2517     2.72     1.0395     3.27
+  d_20Q4                             2.1936     0.9603     2.28     0.5717     3.84
+
+=== S6  S2 on 1993Q2-2019Q4 (pre-COVID) ===
+  N=106  R2=0.3274  Rbar2=0.2793  sample 01-Jul-1993..01-Oct-2019
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.1381     0.2571     0.54     0.2039     0.68
+  b0_c  ECM (c*-c)(-1)               0.2656     0.0730     3.64     0.0746     3.56
+  b1_c  dln_c(-1)                    0.0911     0.0985     0.92     0.1306     0.70
+  b2_c  i_gap(-1)                   -0.3884     0.3702    -1.05     0.4431    -0.88
+  b3_c  yhat_au                      0.2691     0.0994     2.71     0.1241     2.17
+  b_HtM (wtH_gap-yhat)              -0.0140     0.0591    -0.24     0.0589    -0.24
+  kappa_c_gn dy_bar(-1)              0.6388     0.3533     1.81     0.2862     2.23
+  alpha_c_wb wb(-1)                  0.1660     0.0652     2.55     0.0681     2.44
+
+=== S7  S2 on 1993Q2-2024Q4 (calibration-vintage window) ===
+  N=126  R2=0.8598  Rbar2=0.8463  sample 01-Jul-1993..01-Oct-2024
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.1456     0.3081    -0.47     0.4457    -0.33
+  b0_c  ECM (c*-c)(-1)               0.5099     0.0708     7.21     0.1522     3.35
+  b1_c  dln_c(-1)                   -0.0896     0.0712    -1.26     0.0635    -1.41
+  b2_c  i_gap(-1)                    0.4647     0.4459     1.04     0.9512     0.49
+  b3_c  yhat_au                      0.8071     0.1098     7.35     0.3500     2.31
+  b_HtM (wtH_gap-yhat)              -0.1261     0.0737    -1.71     0.1345    -0.94
+  kappa_c_gn dy_bar(-1)              1.0459     0.4058     2.58     0.4780     2.19
+  alpha_c_wb wb(-1)                  0.2615     0.0890     2.94     0.1014     2.58
+  d_20Q1                            -1.1470     0.6964    -1.65     0.3761    -3.05
+  d_20Q2                            -7.5277     1.1533    -6.53     3.3586    -2.24
+  d_20Q3                             3.5572     1.2831     2.77     1.1158     3.19
+  d_20Q4                             2.3880     0.9757     2.45     0.5552     4.30
+
+=== S8  S2 minus the HtM level-gap leg (does wb absorb it?) ===
+  N=131  R2=0.8547  Rbar2=0.8426  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.0404     0.2778     0.15     0.2962     0.14
+  b0_c  ECM (c*-c)(-1)               0.4944     0.0693     7.13     0.1318     3.75
+  b1_c  dln_c(-1)                   -0.0952     0.0704    -1.35     0.0643    -1.48
+  b2_c  i_gap(-1)                    0.1525     0.3940     0.39     0.6897     0.22
+  b3_c  yhat_au                      0.8113     0.1068     7.60     0.3543     2.29
+  kappa_c_gn dy_bar(-1)              0.8882     0.3768     2.36     0.3593     2.47
+  alpha_c_wb wb(-1)                  0.2106     0.0818     2.58     0.0922     2.28
+  d_20Q1                            -1.2531     0.6884    -1.82     0.2651    -4.73
+  d_20Q2                            -8.2608     1.0739    -7.69     2.6767    -3.09
+  d_20Q3                             3.0373     1.2390     2.45     0.9726     3.12
+  d_20Q4                             2.3440     0.9635     2.43     0.5733     4.09
+
+=== S9  minimal ECM (b0_c robustness: const + ecm(-1) + dln_c(-1) + dummies) ===
+  N=131  R2=0.7665  Rbar2=0.7552  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.8662     0.0991     8.74     0.1347     6.43
+  b0_c  ECM (c*-c)(-1)               0.2811     0.0611     4.60     0.0813     3.46
+  b1_c  dln_c(-1)                   -0.0224     0.0788    -0.28     0.1334    -0.17
+  d_20Q1                            -1.6937     0.8473    -2.00     0.1129   -15.00
+  d_20Q2                           -14.4483     0.8572   -16.85     0.2834   -50.98
+  d_20Q3                             2.4852     1.5358     1.62     2.6772     0.93
+  d_20Q4                             1.9326     1.0999     1.76     0.7523     2.57
+
+=== S10 rate leg spread over 4 lags of i_gap ===
+  N=129  R2=0.8631  Rbar2=0.8463  sample 01-Jan-1994..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.0495     0.2839     0.17     0.3626     0.14
+  b0_c  ECM (c*-c)(-1)               0.5428     0.0731     7.42     0.1459     3.72
+  b1_c  dln_c(-1)                   -0.0826     0.0708    -1.17     0.0595    -1.39
+  i_gap(-1)                          1.6826     1.1066     1.52     1.4543     1.16
+  i_gap(-2)                         -1.8395     1.8853    -0.98     1.5598    -1.18
+  i_gap(-3)                          1.2895     1.8467     0.70     1.4455     0.89
+  i_gap(-4)                         -0.8990     0.9785    -0.92     0.8712    -1.03
+  b3_c  yhat_au                      0.7816     0.1095     7.14     0.3396     2.30
+  b_HtM (wtH_gap-yhat)              -0.1171     0.0722    -1.62     0.1273    -0.92
+  kappa_c_gn dy_bar(-1)              0.8254     0.3818     2.16     0.3855     2.14
+  alpha_c_wb wb(-1)                  0.2375     0.0908     2.62     0.0966     2.46
+  d_20Q1                            -1.0998     0.6900    -1.59     0.3126    -3.52
+  d_20Q2                            -7.7226     1.1291    -6.84     3.2009    -2.41
+  d_20Q3                             3.1155     1.2825     2.43     1.0678     2.92
+  d_20Q4                             1.9939     0.9819     2.03     0.5528     3.61
+
+=== S11 PREDETERMINED, full sample 1993Q2-2026Q1  [INFERENCE-GRADE] ===
+  N=131  R2=0.7849  Rbar2=0.7650  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.2252     0.3413     0.66     0.3039     0.74
+  b0_c  ECM (c*-c)(-1)               0.2071     0.1051     1.97     0.1140     1.82
+  b1_c  dln_c(-1)                   -0.1333     0.0858    -1.55     0.1120    -1.19
+  b2_c  i_gap(-1)                   -0.9073     0.5215    -1.74     0.3880    -2.34
+  b3_c  yhat_au(-1)                  0.0058     0.1581     0.04     0.1560     0.04
+  b_HtM (wtH_gap-yhat)(-1)           0.0189     0.0852     0.22     0.0720     0.26
+  kappa_c_gn dy_bar(-1)              0.7765     0.4606     1.69     0.3788     2.05
+  alpha_c_wb wb(-1)                  0.1834     0.1068     1.72     0.0806     2.27
+  d_20Q1                            -1.7300     0.8384    -2.06     0.1395   -12.40
+  d_20Q2                           -14.5021     0.8486   -17.09     0.2450   -59.18
+  d_20Q3                             2.2728     1.5478     1.47     2.4255     0.94
+  d_20Q4                             2.9155     1.1972     2.44     0.6616     4.41
+
+=== S12 PREDETERMINED, 1993Q2-2024Q4 (calibration window) ===
+  N=126  R2=0.7862  Rbar2=0.7656  sample 01-Jul-1993..01-Oct-2024
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.2962     0.3750     0.79     0.3504     0.85
+  b0_c  ECM (c*-c)(-1)               0.2043     0.1075     1.90     0.1113     1.83
+  b1_c  dln_c(-1)                   -0.1357     0.0876    -1.55     0.1114    -1.22
+  b2_c  i_gap(-1)                   -0.9695     0.5401    -1.79     0.4008    -2.42
+  b3_c  yhat_au(-1)                  0.0002     0.1631     0.00     0.1515     0.00
+  b_HtM (wtH_gap-yhat)(-1)           0.0258     0.0877     0.29     0.0749     0.34
+  kappa_c_gn dy_bar(-1)              0.6938     0.4987     1.39     0.4314     1.61
+  alpha_c_wb wb(-1)                  0.1844     0.1092     1.69     0.0818     2.25
+  d_20Q1                            -1.7589     0.8547    -2.06     0.1446   -12.16
+  d_20Q2                           -14.5379     0.8657   -16.79     0.2551   -56.98
+  d_20Q3                             2.1635     1.5900     1.36     2.4225     0.89
+  d_20Q4                             2.8656     1.2315     2.33     0.6992     4.10
+
+=== S13 PREDETERMINED, 1993Q2-2019Q4 (pre-COVID) ===
+  N=106  R2=0.2784  Rbar2=0.2268  sample 01-Jul-1993..01-Oct-2019
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.1032     0.2640     0.39     0.1913     0.54
+  b0_c  ECM (c*-c)(-1)               0.1466     0.0782     1.87     0.0620     2.37
+  b1_c  dln_c(-1)                    0.0678     0.1043     0.65     0.1331     0.51
+  b2_c  i_gap(-1)                   -0.6338     0.3649    -1.74     0.3299    -1.92
+  b3_c  yhat_au(-1)                  0.0030     0.1063     0.03     0.0878     0.03
+  b_HtM (wtH_gap-yhat)(-1)          -0.0344     0.0576    -0.60     0.0480    -0.72
+  kappa_c_gn dy_bar(-1)              0.7227     0.3687     1.96     0.3159     2.29
+  alpha_c_wb wb(-1)                  0.1524     0.0667     2.28     0.0699     2.18
+
+=== S14 PREDETERMINED, 2020-21 quarters DROPPED ===
+  N=123  R2=0.3678  Rbar2=0.3293  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.1560     0.2108     0.74     0.1420     1.10
+  b0_c  ECM (c*-c)(-1)               0.1748     0.0664     2.63     0.0526     3.33
+  b1_c  dln_c(-1)                    0.1625     0.0651     2.50     0.0589     2.76
+  b2_c  i_gap(-1)                   -0.6433     0.3073    -2.09     0.2476    -2.60
+  b3_c  yhat_au(-1)                  0.0676     0.0932     0.73     0.0827     0.82
+  b_HtM (wtH_gap-yhat)(-1)          -0.0179     0.0502    -0.36     0.0435    -0.41
+  kappa_c_gn dy_bar(-1)              0.5751     0.2826     2.03     0.1774     3.24
+  alpha_c_wb wb(-1)                  0.1448     0.0627     2.31     0.0690     2.10
+
+=== S15 wage-bill leg SPLIT: (pi_w-pi_c)(-1) vs dln_n(-1) ===
+  N=131  R2=0.7849  Rbar2=0.7630  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.2436     0.3597     0.68     0.2909     0.84
+  b0_c  ECM (c*-c)(-1)               0.2082     0.1058     1.97     0.1136     1.83
+  b1_c  dln_c(-1)                   -0.1275     0.0926    -1.38     0.1064    -1.20
+  b2_c  i_gap(-1)                   -0.8982     0.5264    -1.71     0.4027    -2.23
+  b3_c  yhat_au(-1)                  0.0107     0.1613     0.07     0.1496     0.07
+  b_HtM (wtH_gap-yhat)(-1)           0.0178     0.0858     0.21     0.0738     0.24
+  kappa_c_gn dy_bar(-1)              0.7686     0.4648     1.65     0.3652     2.10
+    real wage term (pi_w-pi_c)(-1)     0.1840     0.1073     1.71     0.0811     2.27
+    employment term dln_n(-1)        0.1499     0.2247     0.67     0.1819     0.82
+  d_20Q1                            -1.7459     0.8471    -2.06     0.1200   -14.54
+  d_20Q2                           -14.4972     0.8525   -17.00     0.2479   -58.49
+  d_20Q3                             2.1744     1.6593     1.31     2.6391     0.82
+  d_20Q4                             2.9515     1.2208     2.42     0.7064     4.18
+
+=== S16 PREDETERMINED with the REAL wt_H_real_gap object (to 2024Q4) ===
+  N=126  R2=0.7870  Rbar2=0.7664  sample 01-Jul-1993..01-Oct-2024
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.3080     0.3717     0.83     0.3382     0.91
+  b0_c  ECM (c*-c)(-1)               0.1877     0.1100     1.71     0.1135     1.65
+  b1_c  dln_c(-1)                   -0.1388     0.0875    -1.59     0.1143    -1.21
+  b2_c  i_gap(-1)                   -1.0013     0.5107    -1.96     0.3729    -2.69
+  b3_c  yhat_au(-1)                  0.0121     0.1639     0.07     0.1491     0.08
+  b_HtM TRUE (wtH-yhat)(-1)          0.0481     0.0691     0.70     0.0971     0.49
+  kappa_c_gn dy_bar(-1)              0.6844     0.4974     1.38     0.4210     1.63
+  alpha_c_wb wb(-1)                  0.1842     0.1037     1.78     0.0864     2.13
+  d_20Q1                            -1.7352     0.8525    -2.04     0.1479   -11.73
+  d_20Q2                           -14.5263     0.8625   -16.84     0.2314   -62.76
+  d_20Q3                             2.0668     1.5879     1.30     2.5458     0.81
+  d_20Q4                             2.7613     1.2394     2.23     0.7121     3.88
+
+=== S17 S11 with i_gap on a SMOOTHER trend (HP lambda=25600) ===
+  N=131  R2=0.7838  Rbar2=0.7639  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.2342     0.3423     0.68     0.3017     0.78
+  b0_c  ECM (c*-c)(-1)               0.2332     0.0999     2.33     0.1027     2.27
+  b1_c  dln_c(-1)                   -0.1214     0.0847    -1.43     0.1129    -1.08
+  b2_c  i_gap(-1) [lam=25600]       -0.6092     0.3890    -1.57     0.3758    -1.62
+  b3_c  yhat_au(-1)                  0.0112     0.1588     0.07     0.1498     0.07
+  b_HtM (wtH_gap-yhat)(-1)           0.0105     0.0848     0.12     0.0710     0.15
+  kappa_c_gn dy_bar(-1)              0.7511     0.4609     1.63     0.3841     1.96
+  alpha_c_wb wb(-1)                  0.1880     0.1069     1.76     0.0809     2.32
+  d_20Q1                            -1.8011     0.8474    -2.13     0.1754   -10.27
+  d_20Q2                           -14.5775     0.8594   -16.96     0.2818   -51.72
+  d_20Q3                             2.1184     1.5714     1.35     2.4214     0.87
+  d_20Q4                             2.6353     1.1831     2.23     0.6833     3.86
+
+=== S18 S11 but yhat_au CONTEMPORANEOUS (HtM stays lagged) ===
+  N=131  R2=0.8579  Rbar2=0.8447  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                       -0.0311     0.2793    -0.11     0.3271    -0.10
+  b0_c  ECM (c*-c)(-1)               0.5447     0.0754     7.22     0.1576     3.46
+  b1_c  dln_c(-1)                   -0.0948     0.0699    -1.36     0.0638    -1.48
+  b2_c  i_gap(-1)                    0.5021     0.4459     1.13     0.8029     0.63
+  b3_c  yhat_au(0) [ENDOGENOUS]      0.8546     0.1093     7.82     0.3777     2.26
+  b_HtM (wtH_gap-yhat)(-1)          -0.1165     0.0713    -1.63     0.0915    -1.27
+  kappa_c_gn dy_bar(-1)              0.9160     0.3746     2.45     0.3633     2.52
+  alpha_c_wb wb(-1)                  0.2621     0.0871     3.01     0.0991     2.64
+  d_20Q1                            -1.1826     0.6850    -1.73     0.3031    -3.90
+  d_20Q2                            -7.8640     1.0938    -7.19     2.8903    -2.72
+  d_20Q3                             3.3777     1.2480     2.71     1.0235     3.30
+  d_20Q4                             2.4893     0.9610     2.59     0.5983     4.16
+
+=== S19 S11 but HtM_leg CONTEMPORANEOUS (yhat stays lagged) ===
+  N=131  R2=0.7927  Rbar2=0.7735  sample 01-Jul-1993..01-Jan-2026
+  coefficient                      estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                        0.0887     0.3373     0.26     0.3161     0.28
+  b0_c  ECM (c*-c)(-1)               0.2524     0.1027     2.46     0.1396     1.81
+  b1_c  dln_c(-1)                   -0.1199     0.0845    -1.42     0.1079    -1.11
+  b2_c  i_gap(-1)                   -0.3466     0.5276    -0.66     0.6505    -0.53
+  b3_c  yhat_au(-1)                  0.0121     0.1550     0.08     0.1523     0.08
+  b_HtM (wtH_gap-yhat)(0)           -0.1840     0.0862    -2.14     0.1796    -1.02
+  kappa_c_gn dy_bar(-1)              0.8217     0.4522     1.82     0.3926     2.09
+  alpha_c_wb wb(-1)                  0.2762     0.1063     2.60     0.1292     2.14
+  d_20Q1                            -1.6029     0.8242    -1.94     0.2118    -7.57
+  d_20Q2                           -13.4144     0.9728   -13.79     0.9723   -13.80
+  d_20Q3                             2.9866     1.5378     1.94     2.1331     1.40
+  d_20Q4                             2.8405     1.1703     2.43     0.6150     4.62
+
+=== HYPOTHESIS TESTS ===
+  [S2  live-form + alpha_c_wb wb(-1)   [PRIMARY]]
+    b2_c_hat = +0.4538
+    H0 b2_c = -0.71 :  t(OLS) = +2.70   t(HAC) = +1.30
+    H0 b2_c =  0    :  t(OLS) = +1.05   t(HAC) = +0.51
+  [S11 PREDETERMINED, full sample 1993Q2-2026Q1  [INFERENCE-GRADE]]
+    b2_c_hat = -0.9073
+    H0 b2_c = -0.71 :  t(OLS) = -0.38   t(HAC) = -0.51
+    H0 b2_c =  0    :  t(OLS) = -1.74   t(HAC) = -2.34
+  [S15 wage-bill leg equality restriction]
+    wage term = +0.1840, employment term = +0.1499
+    H0 equal loadings (the form the model imposes): t(OLS) = +0.17   t(HAC) = +0.21
+  [wb(-1) spanning regression]
+    R2 of wb(-1) on the OTHER consumption-equation regressors = 0.2861
+    (low R2 => the real wage-bill leg carries information not already in the equation)
+

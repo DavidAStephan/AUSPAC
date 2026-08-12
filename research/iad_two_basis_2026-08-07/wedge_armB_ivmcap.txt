@@ -1,0 +1,353 @@
+============ DEMAND-vs-GVA WEDGE: ALL SHOCKS BY PERSISTENT WEDGE SIZE ============
+timestamp=2026-08-07 11:54:27   au_pac.mod sha1=c46455da95ae0bb12491cf3a9fd7d667c8ad6738
+dims: 421 endo / 93 exo / 705 param   REGIME=0   horizon h=0..200   shocks at 1 s.d.
+
+D = ln_Q_div - ln_Q  =  (free bottom-up FINAL DEMAND)  -  (bottom-up SECTOR GVA), in pp of GDP.
+NO theta_E and NO reconciliation line (cap_rec_E / sup_rec_E) in either term -- this is the
+RAW accounting gap. iv_gap enters both aggregates identically and cancels.
+
+COLUMNS
+  |D|pp    : max_h |D(h)| at 1 s.d., in pp of GDP -- the PEAK. Reported, not ranked on.
+  @h       : the horizon where that maximum falls.
+  GVA      : ln_Q at @h -- the value-added impact.
+  DEMAND   : ln_Q_div at @h -- the final-demand impact.  (DEMAND - GVA = +/-|D|pp)
+  W/GVA%   : |D|pp as % of the shock's OWN peak |ln_Q| -- divides the shock size out.
+  FREE%    : the census metric (|D| over peak |ln_Q_div|), for cross-reference.
+  dominant : the largest single term of the exact attribution at @h, and its value.
+             A SUPPLY-SECTOR label (MINING/DWELLINGS/AGRIC VA) means output moved with no
+             demand counterpart. "demand" means final demand moved and no sector supplied it.
+  @0       : |D| at impact.
+  p4+      : the largest |D| at any h>=4.  *** THE SORT KEY ***
+  @200     : |D| at h=200 -- what never goes away.
+  shape    : SPIKE     = p4+ < 25% of peak -- an impact blip that does not survive.
+             PERMANENT = @200 > 25% of peak -- a hole that never closes.
+             hump      = neither: a genuine but transitory medium-horizon wedge.
+
+⚠ THE SORT KEY IS p4+, NOT THE PEAK, AND THAT IS A RULING (2026-08-06) -- see the note
+at the sort in demand_va_wedge_table.m for the three rejected alternatives. Ranking on
+the peak cannot distinguish a one-quarter accounting blip from a permanent hole, and it
+put two identity injections (eps_q, eps_nmk -- 17% of the table between them) at the head
+of a worklist they do not belong at the head of. Nothing is hidden by the change: the peak
+is still a column, and the DEMOTED block below names every shock the change moved and by
+how much. The per-shock section gives the reason WHY in each case -- read off the .mod,
+not maintained by hand.
+
+shock               |D|pp    @h       GVA    DEMAND   W/GVA%    FREE%  dominant           value        @0      p4+     @200  shape    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+eps_pcom           0.1577    30   +0.1778   +0.0201     26.0     25.3  MINING VA        -0.1285    0.0021   0.1577   0.0004  hump     
+eps_i              0.1558    23   -0.0716   -0.2275     74.6     53.2  demand           -0.2352    0.0002   0.1558   0.0004  hump     
+eps_m_ne           0.1355    39   +0.0414   +0.1769     47.9     38.6  demand           +0.1901    0.0026   0.1355   0.0042  hump     
+eps_c              0.1328     9   +0.0360   +0.1688     21.5     19.7  demand           +0.1921    0.0568   0.1328   0.0001  hump     
+eps_wtH            0.1160    13   +0.0391   +0.1551     44.3     36.7  demand           +0.1685    0.0119   0.1160   0.0001  hump     
+eps_s              0.1024    10   +0.0583   +0.1607     26.7     26.8  demand           +0.1866    0.0092   0.1024   0.0005  hump     
+eps_tau_PAYG       0.0888    24   -0.0135   -0.1024     79.7     54.6  demand           -0.1077    0.0000   0.0888   0.0006  hump     
+eps_ustp           0.0825    27   -0.1455   -0.2280     46.3     33.0  demand           -0.2340    0.0000   0.0825   0.0051  hump     
+eps_cn             0.0795    32   +0.0986   +0.0191     26.0     25.3  MINING VA        -0.0653    0.0000   0.0795   0.0004  hump     
+eps_pi_us          0.0677    14   -0.0259   -0.0937     33.7     31.5  demand           -0.1072    0.0008   0.0677   0.0003  hump     
+eps_ib_nm          0.0653     5   +0.1504   +0.2157     29.9     23.9  demand           +0.2184    0.0285   0.0653   0.0025  hump     
+eps_d2y            0.0615    24   -0.0096   -0.0711     70.9     51.0  demand           -0.0753    0.0001   0.0615   0.0003  hump     
+eps_pib            0.0510     7   +0.1356   +0.1866     26.8     21.5  demand           +0.1824    0.0002   0.0510   0.0005  hump     
+eps_pm_ne          0.0470    24   +0.0293   +0.0764     48.1     39.7  demand           +0.0792    0.0002   0.0470   0.0016  hump     
+eps_ib_m           0.0417     9   +0.0380   +0.0798     33.5     27.6  demand           +0.0810    0.0213   0.0417   0.0017  hump     
+eps_e_perm         0.0408    14   +0.0545   +0.0954     41.7     35.8  demand           +0.0999    0.0003   0.0408   0.0005  hump     
+eps_g              0.0401    12   -0.0299   +0.0102     34.6     31.2  demand           +0.0214    0.0002   0.0401   0.0001  hump     
+eps_nt             0.0398   200   +0.2819   +0.3217     14.1     12.4  demand           +0.3217    0.0002   0.0398   0.0398  PERMANENT
+eps_tp             0.0383    17   -0.0553   -0.0935     44.6     34.6  demand           -0.0977    0.0000   0.0383   0.0014  hump     
+eps_pcm_f          0.0383    14   +0.0493   +0.0876     39.5     34.0  demand           +0.0922    0.0002   0.0383   0.0004  hump     
+eps_pQ_nm          0.0378     9   -0.0092   +0.0286     53.6     78.5  demand           +0.0353    0.0012   0.0378   0.0001  hump     
+eps_x              0.0355    29   -0.0104   -0.0460     22.9     27.9  demand           -0.0495    0.0278   0.0355   0.0005  hump     
+eps_w              0.0344    11   -0.0387   -0.0043     66.5     61.4  market VA        +0.0195    0.0006   0.0344   0.0001  hump     
+eps_q              0.3160     0   +0.2687   -0.0472    117.6    315.7  market VA        -0.2793    0.3160   0.0330   0.0007  SPIKE    
+eps_ph             0.0321    17   +0.0077   +0.0398     43.3     40.0  demand           +0.0429    0.0000   0.0321   0.0001  hump     
+eps_q_us           0.0314    66   +0.0602   +0.0916     23.6     21.9  demand           +0.0889    0.0006   0.0314   0.0003  hump     
+eps_q_m            0.0311    31   +0.0044   +0.0354     14.2     14.3  demand           +0.0383    0.0016   0.0311   0.0007  hump     
+eps_COE            0.0309    17   -0.0676   -0.0985     44.6     31.1  demand           -0.1009    0.0000   0.0309   0.0028  hump     
+eps_lev            0.0298    23   -0.0668   -0.0965     44.2     30.7  demand           -0.0983    0.0000   0.0298   0.0035  hump     
+eps_gprod          0.0292     8   +0.2765   +0.2473      2.7      2.7  demand           +0.2387    0.0002   0.0292   0.0175  PERMANENT
+eps_to             0.0238    28   -0.0035   -0.0274     78.8     53.5  demand           -0.0289    0.0000   0.0238   0.0002  hump     
+eps_ibar           0.0201    27   -0.0302   -0.0503     49.3     37.5  demand           -0.0514    0.0000   0.0201   0.0034  hump     
+eps_wdr            0.0198    32   +0.0450   +0.0648     27.2     24.3  demand           +0.0661    0.0004   0.0198   0.0129  PERMANENT
+eps_pi             0.0180    11   -0.0149   +0.0030     23.4     21.9  market VA        +0.0098    0.0010   0.0180   0.0011  hump     
+eps_ig             0.0168    11   +0.0105   +0.0273     39.0     31.6  demand           +0.0304    0.0010   0.0168   0.0000  hump     
+eps_ag             0.0168    17   +0.0036   +0.0204     13.5     15.2  demand           +0.0223    0.0143   0.0168   0.0001  hump     
+eps_pibar_au       0.0167    22   +0.0400   +0.0566     41.0     29.2  demand           +0.0576    0.0000   0.0167   0.0021  hump     
+eps_prop           0.0149    11   +0.0051   +0.0200     35.3     30.3  demand           +0.0221    0.0023   0.0149   0.0000  hump     
+eps_pc             0.0139     9   +0.0012   +0.0151     25.3     25.3  demand           +0.0199    0.0003   0.0139   0.0000  hump     
+eps_pfuel          0.0117    12   +0.0243   +0.0360     37.7     28.9  demand           +0.0373    0.0000   0.0117   0.0006  hump     
+eps_m_e            0.0117    36   +0.0051   +0.0168     39.2     38.2  demand           +0.0179    0.0004   0.0117   0.0003  hump     
+eps_hstar          0.0105     5   +0.0716   +0.0612     14.4     16.6  demand           +0.0545    0.0023   0.0105   0.0001  hump     
+eps_LB_firms       0.0105    13   -0.0221   -0.0326     40.5     30.0  demand           -0.0337    0.0000   0.0105   0.0006  hump     
+eps_n_nm           0.0104    27   -0.0067   -0.0171     85.1     50.1  demand           -0.0175    0.0000   0.0104   0.0000  hump     
+eps_uc_tr          0.0093    32   -0.0008   -0.0101     94.1     59.3  demand           -0.0105    0.0000   0.0093   0.0002  hump     
+eps_ibar_us        0.0090    28   +0.0022   +0.0112     64.8     47.7  demand           +0.0118    0.0000   0.0090   0.0007  hump     
+eps_stamp          0.0085    31   -0.0009   -0.0094     90.7     58.1  demand           -0.0098    0.0000   0.0085   0.0002  hump     
+eps_10y            0.0084    10   -0.0113   -0.0198     28.4     25.7  demand           -0.0216    0.0000   0.0084   0.0002  hump     
+eps_q_dw           0.0077    30   +0.0023   +0.0099     31.4     30.5  demand           +0.0106    0.0008   0.0077   0.0003  hump     
+eps_pop_bar        0.0071     9   +0.0640   +0.0569      6.3      6.6  demand           +0.0537    0.0005   0.0071   0.0050  PERMANENT
+eps_ustar          0.0070     6   -0.0480   -0.0411     12.9     14.1  demand           -0.0375    0.0012   0.0070   0.0004  hump     
+eps_tr             0.0068    10   +0.0026   +0.0094     32.4     27.8  demand           +0.0105    0.0012   0.0068   0.0000  hump     
+eps_nmk            0.1542     0   +0.1311   -0.0231    117.6    668.9  non-mkt VA       -0.1472    0.1542   0.0068   0.0000  SPIKE    
+eps_fw             0.0064    26   +0.0008   +0.0072     78.0     53.5  demand           +0.0076    0.0000   0.0064   0.0000  hump     
+eps_BBB            0.0061    12   -0.0131   -0.0192     39.3     29.5  demand           -0.0198    0.0000   0.0061   0.0003  hump     
+eps_pg             0.0055     4   -0.0066   -0.0121     33.0     27.9  demand           -0.0119    0.0002   0.0055   0.0004  hump     
+eps_pibar_us       0.0054    22   -0.0019   -0.0074     48.3     42.1  demand           -0.0079    0.0000   0.0054   0.0000  hump     
+eps_pdw            0.0053     8   -0.0131   -0.0184     40.7     28.9  demand           -0.0179    0.0001   0.0053   0.0002  hump     
+eps_lfpstar        0.0053     6   +0.0367   +0.0314     12.9     14.1  demand           +0.0287    0.0009   0.0053   0.0003  hump     
+eps_lfp            0.0053    33   +0.0029   +0.0082     88.8     51.6  demand           +0.0084    0.0000   0.0053   0.0000  hump     
+eps_ih             0.0056     2   +0.0167   +0.0223     10.2      9.8  demand           +0.0158    0.0019   0.0049   0.0001  hump     
+eps_lambdaN_LR     0.0043   200   +0.0994   +0.0950      4.4      4.6  demand           +0.0927    0.0001   0.0043   0.0043  PERMANENT
+eps_iv             0.0052     0   +0.3718   +0.3666      1.4      1.4  demand           -0.0654    0.0052   0.0037   0.0000  hump     
+eps_y_ag           0.0038     2   +0.0068   +0.0030     39.9     49.5  AGRIC VA         -0.0043    0.0037   0.0036   0.0002  hump     
+eps_y_nmk          0.0026    69   +0.0082   +0.0056     17.9     19.1  non-mkt VA       -0.0105    0.0001   0.0026   0.0022  PERMANENT
+eps_pm_e           0.0022    12   +0.0047   +0.0069     30.3     24.6  demand           +0.0072    0.0000   0.0022   0.0000  hump     
+eps_pih            0.0020    19   -0.0026   -0.0046     40.2     34.6  demand           -0.0047    0.0000   0.0020   0.0006  PERMANENT
+eps_lh             0.0019     3   -0.0028   -0.0047     15.0     13.2  demand           -0.0043    0.0012   0.0018   0.0000  hump     
+eps_wnmk           0.0013     4   -0.0013   -0.0026     32.4     27.5  demand           -0.0026    0.0000   0.0013   0.0001  hump     
+eps_tot_perm       0.0013   200   +0.0033   +0.0046     38.2     27.6  demand           +0.0040    0.0000   0.0013   0.0013  PERMANENT
+eps_i_us           0.0008    10   +0.0004   +0.0012     26.8     26.8  demand           +0.0014    0.0001   0.0008   0.0000  hump     
+eps_DSR            0.0015     0   -0.0159   -0.0174      9.2      8.4  demand           -0.0174    0.0015   0.0004   0.0000  hump     
+eps_dep            0.0003     3   +0.0004   +0.0007     15.0     13.2  demand           +0.0007    0.0002   0.0003   0.0000  hump     
+eps_dep_inc        0.0004     0   +0.0042   +0.0046      9.2      8.4  demand           +0.0046    0.0004   0.0001   0.0000  hump     
+eps_tau_CIT        0.0000    19   -0.0001   -0.0001     44.7     31.0  demand           -0.0001    0.0000   0.0000   0.0000  hump     
+eps_tau_GST        0.0000    16   +0.0000   +0.0000     47.8     43.7  demand           +0.0000    0.0000   0.0000   0.0000  hump     
+eps_v              0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_wm             0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_tau_prop       0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_px             0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_h              0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_BLR            0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_MAPI           0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_MAPU           0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_dy_bar         0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+eps_u_meas         0.0000     0   -0.0000   -0.0000      0.0      0.0  no effect        +0.0000    0.0000   0.0000   0.0000  inert    
+--------------------------------------------------------------------------------------------------------
+86 shocks with nonzero stderr, of 93 declared.
+PEAK       |D|pp  total 2.6970  mean 0.0314  median 0.0105  max 0.3160
+PERSISTENT p4+    total 2.2628  mean 0.0263  median 0.0104  max 0.1577   <- ranked on this
+  the gap between them, 0.4342 pp, is impact-only wedge: it exists for one quarter
+  and no structural change can reach it, because nothing is behaving when it happens.
+CONCENTRATION: the top 11 shocks carry 50% of the PERSISTENT wedge; the top 27 carry 80%.
+  -> the top 11 are: eps_pcom eps_i eps_m_ne eps_c eps_wtH eps_s eps_tau_PAYG eps_ustp eps_cn eps_pi_us eps_ib_nm
+
+(10 of those move NOTHING at all despite a nonzero stderr -- excluded from the worklist below.)
+
+DEMOTED / PROMOTED by ranking on p4+ instead of the peak (rank moves > 2 places):
+   DEMOTED  eps_nmk          #4 -> #53   peak 0.1542  p4+ 0.0068  (SPIKE)
+   DEMOTED  eps_q            #1 -> #24   peak 0.3160  p4+ 0.0330  (SPIKE)
+   DEMOTED  eps_ih           #56 -> #61   peak 0.0056  p4+ 0.0049  (hump)
+   DEMOTED  eps_DSR          #69 -> #72   peak 0.0015  p4+ 0.0004  (hump)
+
+BY DOMINANT TERM (count and summed PERSISTENT |D|pp) -- this is the worklist:
+   demand          68 shock(s)   summed p4+ =   1.9273 pp  (85.2% of persistent total)
+   MINING VA        2 shock(s)   summed p4+ =   0.2371 pp  (10.5% of persistent total)
+   market VA        3 shock(s)   summed p4+ =   0.0854 pp  ( 3.8% of persistent total)
+   non-mkt VA       2 shock(s)   summed p4+ =   0.0094 pp  ( 0.4% of persistent total)
+   AGRIC VA         1 shock(s)   summed p4+ =   0.0036 pp  ( 0.2% of persistent total)
+
+BY SHAPE -- both keys, because the contrast IS the finding:
+   (peak = what the shock does at its worst; p4+ = what survives to be worked on)
+   PERMANENT    8 shock(s)   peak   0.1062 pp ( 3.9%)   p4+   0.1062 pp ( 4.7%)
+        eps_nt eps_gprod eps_wdr eps_pop_bar eps_lambdaN_LR eps_y_nmk eps_pih eps_tot_perm
+   hump        66 shock(s)   peak   2.1206 pp (78.6%)   p4+   2.1168 pp (93.5%)
+        eps_pcom eps_i eps_m_ne eps_c eps_wtH eps_s eps_tau_PAYG eps_ustp
+   SPIKE        2 shock(s)   peak   0.4702 pp (17.4%)   p4+   0.0398 pp ( 1.8%)
+        eps_q eps_nmk
+
+The SPIKE row is the point of the ruling: it is a large share of the PEAK total and a
+negligible share of the PERSISTENT one. eps_q and eps_nmk are IS residuals injected into
+contemporaneous gap DEFINITIONS (au_pac.mod yhat_nm_dem / yhat_nmk_dem), so they displace
+the identity for exactly one quarter. Stage E already books the whole of it in ln_Q_E via
+sup_rec_E. They remain OPEN and DISCLOSED on the raw metric; they are not worklist items.
+
+======================= WHAT EACH SHOCK IS, AND WHERE IT ENTERS =======================
+Both columns are read off au_pac.mod at run time. "is" = the shocks-block comment.
+"enters" = every equation whose RHS names the shock, tagged by KIND:
+   AR    = the equation carries its own lag -> an EQUATION shock; it propagates.
+   DYN   = lags of other variables on the RHS, but not its own.
+   IDENT = NO lag anywhere on the RHS -- a contemporaneous DEFINITION, i.e. the shock is
+           added to an accounting identity rather than to anything that behaves.
+
+⚠ KIND AND SHAPE ARE TWO DIFFERENT DIAGNOSTICS -- do not collapse them. IDENT does not
+imply SPIKE, and SPIKE does not imply IDENT. What an IDENT injection does depends on
+WHAT IS BEING DEFINED: into a GAP or LEVEL (eps_q -> yhat_nm_dem) it displaces the
+identity for exactly one quarter, because nothing carries it forward; into a GROWTH
+RATE (eps_gprod -> dln_wdr) it is cumulated by that variable's own level accumulator
+and is PERMANENT. And a SPIKE can come from an AR site instead: eps_DSR and eps_dep_inc
+enter AR equations but reach GDP only through a FIRST-DIFFERENCE term in consumption,
+so the impulse lands once. Read the two columns together.
+⚠ the parse does not evaluate @#if branches, so a site listed here may belong to a
+  regime that is not compiled in this build; it over-reports rather than under-reports.
+
+eps_pcom         |D|= 0.1577  hump       residual world-demand shock (percent; honest A$ ICP residual std)
+                   enters  AR    dln_pcom
+eps_i            |D|= 0.1558  hump       Taylor rule OLS residual (percent)
+                   enters  AR    b_i_gap
+                   enters  AR    i_gap
+eps_m_ne         |D|= 0.1355  hump       non-energy import shock -> fraction
+                   enters  AR    dln_m_ne
+eps_c            |D|= 0.1328  hump       consumption L2 residual -> fraction
+                   enters  AR    diff(ln_c_level)
+eps_wtH          |D|= 0.1160  hump       household wage+transfer income gap (fraction class, 1.2%)
+                   enters  AR    wt_H_real_gap
+eps_s            |D|= 0.1024  hump       FX/RER shock: fraction class (s_gap); ~AUD-TWI std 3% (calibrated)
+                   enters  AR    b_s_gap
+                   enters  AR    s_gap
+                   enters  DYN   s_gap
+eps_tau_PAYG     |D|= 0.0888  hump       (no shocks-block comment)
+                   enters  AR    tau_PAYG_gap
+eps_ustp         |D|= 0.0825  hump       US 10Y term-premium gap (percent class, calibrated)
+                   enters  AR    ustp_gap
+eps_cn           |D|= 0.0795  hump       China IP-yoy gap innovation (pp, percent)
+                   enters  AR    cn_gap
+eps_pi_us        |D|= 0.0677  hump       US inflation-gap OLS residual (percent)
+                   enters  AR    pi_us_gap
+eps_ib_nm        |D|= 0.0653  hump       business-inv L2 residual -> fraction
+                   enters  AR    diff(ln_ib_level_nm)
+eps_d2y          |D|= 0.0615  hump       OPTION-A debt-to-income (leverage) gap innovation
+                   enters  AR    d2y_gap
+eps_pib          |D|= 0.0510  hump       (no shocks-block comment)
+                   enters  AR    pi_ib
+eps_pm_ne        |D|= 0.0470  hump       (no shocks-block comment)
+                   enters  AR    pi_m_ne
+eps_ib_m         |D|= 0.0417  hump       mining-inv residual -> fraction (block now fraction-internal)
+                   enters  AR    dln_ib_m
+eps_e_perm       |D|= 0.0408  hump       permanent nominal FX level innovation. UNITS FIX (2026-07-03): e_level is PERCENT class (all consumers percent) -> std 1.0 = the 1% intended by the old "0.01 fraction" label
+                   enters  AR    e_level
+eps_g            |D|= 0.0401  hump       govt-CONSUMPTION growth shock -> fraction
+                   enters  AR    b_g_gap
+                   enters  AR    dln_g
+eps_nt           |D|= 0.0398  PERMANENT  care-economy trend innovation -> fraction
+                   enters  AR    nmk_trend
+eps_tp           |D|= 0.0383  hump       (percent, calibrated)
+                   enters  AR    tp
+eps_pcm_f        |D|= 0.0383  hump       foreign commodity PRICE level innovation (percent; inert)
+                   enters  AR    pcm_f_level
+eps_pQ_nm        |D|= 0.0378  hump       non-mining VA-price shock (percent)
+                   enters  AR    pQ_level_nm
+eps_x            |D|= 0.0355  hump       export shock -> fraction
+                   enters  AR    dln_x
+eps_w            |D|= 0.0344  hump       wage Phillips OLS residual on AENA per employee (percent; AENA q/q is noisy)
+                   enters  AR    pi_w
+eps_q            |D|= 0.3160  SPIKE      E-SAT IS residual -> fraction
+                   enters  AR    b_yhat_nm
+                   enters  AR    yhat_nm
+                   enters  IDENT sup_rec_E
+                   enters  IDENT yhat_nm_dem
+eps_ph           |D|= 0.0321  hump       house-price residual -> fraction (keeps b_ph_ih/lambda_ph consistent)
+                   enters  AR    dln_ph
+eps_q_us         |D|= 0.0314  hump       US output-gap AR residual -> fraction
+                   enters  AR    b_yhat_us
+                   enters  AR    yhat_us
+eps_q_m          |D|= 0.0311  hump       mining util-gap residual (FRACTION)
+                   enters  AR    b_q_m_gap
+                   enters  AR    q_m_gap
+eps_COE          |D|= 0.0309  hump       (no shocks-block comment)
+                   enters  AR    s_COE
+eps_lev          |D|= 0.0298  hump       NFC leverage-gap AR residual (pp; reporting satellite)
+                   enters  AR    lev_nfc_gap
+eps_gprod        |D|= 0.0292  PERMANENT  GLOBAL productivity composite: +1% to market lambdaN (-> nm + mining) + world demand simultaneously (1-std = 1% global). Non-market rides its share (PEER-B: no non-market lambdaN).
+                   enters  AR    ln_lambdaN_LR
+                   enters  IDENT dln_wdr
+eps_to           |D|= 0.0238  hump       C1 housing-turnover gap innovation
+                   enters  AR    to_gap
+eps_ibar         |D|= 0.0201  hump       percent-class anchor drift (calibrated)
+                   enters  AR    ibar
+eps_wdr          |D|= 0.0198  PERMANENT  world-demand trend innovation -> fraction
+                   enters  IDENT dln_wdr
+eps_pi           |D|= 0.0180  hump       Phillips OLS residual (percent)
+                   enters  AR    b_pi_au_gap
+                   enters  IDENT pi_au_core
+eps_ig           |D|= 0.0168  hump       govt-INVESTMENT growth shock (~2x eps_g; calibrated, disclosed)
+                   enters  AR    dln_ig
+eps_ag           |D|= 0.0168  hump       AGRICULTURE weather/GRAIN innovation -> fraction (drives yhat_ag_gap)
+                   enters  AR    yhat_ag_gap
+eps_pibar_au     |D|= 0.0167  hump       (no shocks-block comment)
+                   enters  AR    pibar_au
+eps_prop         |D|= 0.0149  hump       property-income gap innovation (fraction class; placeholder)
+                   enters  AR    prop_H_real_gap
+eps_pc           |D|= 0.0139  hump       deflator inflations: percent class
+                   enters  DYN   pi_c
+eps_pfuel        |D|= 0.0117  hump       S3: IDIOSYNCRATIC fuel-import price shock (percent; 6457 MPI SITC-3 residual std vs beta_fp*pcom -- refinery margins/composition). Reaches ONLY the energy-import deflator chain (w_m_e=0.05).
+                   enters  AR    p_fuel_usd_level
+eps_m_e          |D|= 0.0117  hump       energy import shock (volatile) -> fraction
+                   enters  AR    dln_m_e
+eps_hstar        |D|= 0.0105  hump       trend-hours innovation (fraction; calibrated, mirror eps_h)
+                   enters  AR    h_star_gap
+eps_LB_firms     |D|= 0.0105  hump       (no shocks-block comment)
+                   enters  AR    s_LB_firms
+eps_n_nm         |D|= 0.0104  hump       employment L2 residual -> fraction
+                   enters  AR    diff(ln_n_level_nm)
+eps_uc_tr        |D|= 0.0093  hump       trend real-user-cost innovation (fraction; tiny, calibrated)
+                   enters  AR    uc_trend
+eps_ibar_us      |D|= 0.0090  hump       (percent class)
+                   enters  AR    ibar_us
+eps_stamp        |D|= 0.0085  hump       stamp-duty rate-gap shock (fraction class). Reporting-only in Option A.
+                   enters  AR    tau_stamp_gap
+eps_10y          |D|= 0.0084  hump       term-structure OLS residual (percent)
+                   enters  IDENT i_10y
+eps_q_dw         |D|= 0.0077  hump       dwelling util-gap residual -> fraction
+                   enters  AR    b_yhat_dw_gap
+                   enters  AR    yhat_dw_gap
+eps_pop_bar      |D|= 0.0071  PERMANENT  population trend growth -> fraction
+                   enters  AR    dln_pop_bar
+eps_ustar        |D|= 0.0070  hump       trend-NAIRU innovation (pp class, small; calibrated)
+                   enters  AR    u_star_gap
+eps_tr           |D|= 0.0068  hump       transfer-income gap innovation (fraction class; calibrated)
+                   enters  AR    tr_H_real_gap
+eps_nmk          |D|= 0.1542  SPIKE      non-market util-gap residual -> fraction
+                   enters  AR    yhat_nmk_gap
+                   enters  IDENT sup_rec_E
+                   enters  IDENT yhat_nmk_dem
+eps_fw           |D|= 0.0064  hump       financial-wealth gap innovation (fraction class; placeholder)
+                   enters  AR    fwstock_gap
+eps_BBB          |D|= 0.0061  hump       (no shocks-block comment)
+                   enters  AR    s_BBB
+eps_pg           |D|= 0.0055  hump       (percent class)
+                   enters  AR    pi_g
+eps_pibar_us     |D|= 0.0054  hump       (no shocks-block comment)
+                   enters  AR    pibar_us
+eps_pdw          |D|= 0.0053  hump       dwelling rent-deflator shock (percent, %/q)
+                   enters  AR    pi_Q_dw
+eps_lfpstar      |D|= 0.0053  hump       trend-participation innovation (fraction) CALIBRATED to AU trend-participation volatility ~0.05pp/q
+                   enters  AR    lfp_star_gap
+eps_lfp          |D|= 0.0053  hump       participation-gap innovation (fraction class; calibrated)
+                   enters  AR    lfp_gap
+eps_ih           |D|= 0.0056  hump       housing-inv L2 residual -> fraction
+                   enters  AR    diff(ln_ih_level)
+eps_lambdaN_LR   |D|= 0.0043  PERMANENT  permanent lambdaN level innovation: fraction class
+                   enters  AR    ln_lambdaN_LR
+eps_iv           |D|= 0.0052  hump       inventory STOCK-EC residual (fraction class)
+                   enters  AR    iv_stock
+eps_y_ag         |D|= 0.0038  hump       ag potential-growth (GAGU) innovation (small, calibrated)
+                   enters  IDENT dln_y_star_ag
+eps_y_nmk        |D|= 0.0026  PERMANENT  non-market potential-growth innovation -> fraction
+                   enters  DYN   dln_y_star_nmk
+                   enters  AR    ln_nmk_resid
+eps_pm_e         |D|= 0.0022  hump       energy import prices volatile (percent)
+                   enters  AR    pi_m_e
+eps_pih          |D|= 0.0020  PERMANENT  (no shocks-block comment)
+                   enters  AR    pi_ih
+eps_lh           |D|= 0.0019  hump       mortgage-rate OLS residual
+                   enters  AR    i_lh
+eps_wnmk         |D|= 0.0013  hump       public-wage follower residual (quarterly WPI, %/q percent)
+                   enters  AR    pi_w_nmk
+eps_tot_perm     |D|= 0.0013  PERMANENT  PERMANENT commodity-price TREND innovation (drives pcom_bar)
+                   enters  AR    pcom_bar
+                   enters  AR    pi_Q_m
+                   enters  AR    p_oil_usd_level
+                   enters  AR    p_fuel_usd_level
+eps_i_us         |D|= 0.0008  hump       US policy rate (percent class)
+                   enters  DYN   i_us
+eps_DSR          |D|= 0.0015  hump       DSR-gap residual (pp; endogenous law)
+                   enters  AR    DSR_gap
+eps_dep          |D|= 0.0003  hump       deposit-spread innovation (percent; calibrated)
+                   enters  AR    i_dep
+eps_dep_inc      |D|= 0.0004  hump       deposit interest-income gap residual (pp; calibrated)
+                   enters  AR    dep_inc_gap
+eps_tau_CIT      |D|= 0.0000  hump       (no shocks-block comment)
+                   enters  AR    tau_CIT_gap
+eps_tau_GST      |D|= 0.0000  hump       tax-rate gaps feed c_hat (fraction class) -> /100
+                   enters  AR    tau_GST_gap
+
+attribution reconstruction: max residual over all shocks = 7.535e-18  [asserted < 1e-10]
+======================================================================================
