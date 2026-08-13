@@ -33,6 +33,10 @@ Blocks on:
      longer existed. Carries a verified allowlist for legitimate name-collisions/unit bridges.
   F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
      no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
+  M. an ECM-target naming violation in au_pac.mod (dynare/aux/check_target_convention.py,
+     2026-08-13): `_hat` used for something that is not one of the six PAC blocks (or a PAC
+     block whose target is not `_hat`), or a new/removed error-correction target not reflected
+     in dynare/aux/target_convention_pin.txt. Fast, MATLAB-free, no model_object.json.
   G. a line ADDED to research/ or documentation/ prose that quotes a parameter value the
      compiled model contradicts (dynare/aux/check_prose_staleness.py, 2026-08-01). Judges
      added lines only, so historical records are never touched; mark a deliberate historical
@@ -354,6 +358,23 @@ def main():
                 failures.append(
                     "STRUCTURAL CLAIM falsified by the reference graph:\n"
                     + r.stdout.rstrip())
+
+    # ---- Check M: ECM-target naming guard (2026-08-13) ----
+    # Same trigger as Check E (au_pac.mod staged), fast and MATLAB-free. Enforces the two things
+    # the 2026-08-13 target-convention pass established: (1) `_hat` marks a PAC block EXACTLY --
+    # bijective with the six pac_model satellites, in both directions; (2) the set of
+    # error-correction targets is a RATCHET, so a new one must be classified when it is
+    # introduced. Built because a scoping document mis-counted the inventory 10-vs-25 off a
+    # too-narrow grep, and nothing in the battery knew what an ECM target was.
+    if touch_literals:
+        tconv = os.path.join(REPO, "dynare", "aux", "check_target_convention.py")
+        if not os.path.isfile(tconv):
+            warnings.append("check_target_convention.py not found; skipped Check M")
+        else:
+            r = subprocess.run([sys.executable, tconv], capture_output=True, text=True)
+            if r.returncode != 0:
+                failures.append(
+                    "ECM-TARGET CONVENTION violated:\n" + r.stdout.rstrip())
 
     # ---- Check H: demand-weight closure guard (2026-08-02) ----
     # S = w_qn_nm, S_nmk = w_qn_nmk, sum_d o_d_k = m_k, phi_mcapex_dom = (1-omega_m_imp)*m_ib

@@ -137,12 +137,14 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
     the battery rather than with the cheap checks because a companion regen is exactly the event
     that can leave a state wired but weightless. See the fuller note below.
 
-Four further MATLAB-free checks, cheap enough to run any time:
+Five further MATLAB-free checks, cheap enough to run any time:
 `python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);
 `python3 dynare/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
 survivor** — it reported 43 `h_pac_*` false positives before it learned to shield families that
 are referenced by regex in `patch_hpac.m`);
 `python3 dynare/aux/check_zero_loaded.py` (**Check J**, the zero-loaded-live-channel guard — see
+below);
+`python3 dynare/aux/check_target_convention.py` (**Check M**, the ECM-target naming guard — see
 below); and
 `python3 dynare/aux/check_prose_staleness.py --all` (advisory sweep of parameter claims in
 prose — the blocking form is pre-commit **Check G**, which judges only the lines a commit
@@ -164,11 +166,35 @@ historical cases. Its stated limit: a loading ratio is not a variance contributi
 "the coefficient is orders of magnitude too small" and **not** "the coefficient is fine but the
 state never moves".
 
+**Nothing knew what an ECM target was.** A 2026-08-13 pass proposing ECB-MC's `O`-prefix rename
+counted 10 error-correction targets across 2 conventions off a grep. The model carries **25 across
+7** — the grep missed the eight `_star_level` price targets (it searched for `_star`) and the
+`_bar`/`_star_gap` anchors (target on the *right* of the minus, because the term is negated).
+`check_target_convention.py` (**Check M**, 2026-08-13) closes that. Section 1 asserts `_hat` is
+**bijective with the six PAC blocks** in both directions, so `X_hat` reliably means "has a belief
+satellite, a frozen h-vector, a `kappa_*_gn` term and a Tier-3 Leg A obligation". Section 2 is a
+ratchet over `target_convention_pin.txt`, which carries a hand-adjudicated `EC`/`EC-UNS`/`NOT-EC`
+verdict per candidate — detection is deliberately over-inclusive and false positives are
+adjudicated once rather than filtered heuristically. **The rename itself was rejected**: the
+`O`-prefix flattens seven semantic classes into one, and it is a consequence of ECB-MC's variable
+names being AWM database keys, not a design insight. See `research/AU_PAC_MODEL_RATIONALE.md`
+("ECM target naming") and `research/otarget_rename_scoping_2026-08-13/`.
+
 **A wrong SIGN passes every magnitude gate.** The production-VAR pin carried a 100bp tightening
 *depreciating* the AUD (`s_gap` +0.745 % @Q20) across several re-pin cycles while both forward
 regimes appreciated — magnitude sane, IRF reverting, nominal block in band, only the sign wrong,
 and nothing tested it. `check_bk_var` and `check_bk` now both carry an `fx_ok` leg asserting
 `s_gap < 0` on the monetary shock in all three regimes (`s_gap < 0` = appreciation).
+
+⚠ **Running the REGIME=1 gate LAST leaves the build artefacts in MCE state, and two battery items
+read them.** `DYN_FLAGS="-DREGIME=1" check_bk` recompiles, overwriting `dynare/au_pac/model/json/`
+with the full-MCE variant (417 equations, no belief-VAR `b_*` block). Battery items 7 and 8 —
+`check_appendix_tables.py` (4.8) and `check_appendix_b.py` (B1/B4) — read that JSON, not
+`model_object.json`, so they then fail *spuriously*: B1 reports 417-vs-431 and B4 reports twelve
+`b_*` orphans. **Following the documented battery order reproduces this exactly** (gates are item
+1, the appendix checks items 7–8). Fix is not to adjudicate the findings — recompile the
+production regime first: `matlab -sd dynare -batch "addpath('<dynare>/matlab'); dynare au_pac.mod
+-DREGIME=0 nograph"`. Hit 2026-08-13.
 
 ⚠ **A gate report is not proof the gate ran.** Two scripts died silently at the 2026-07-27
 restructure while their committed reports sat on disk looking like evidence

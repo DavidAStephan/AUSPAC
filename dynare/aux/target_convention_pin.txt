@@ -1,0 +1,103 @@
+# target_convention_pin.txt -- the adjudicated ECM-target inventory (Check M).
+#
+# One line per candidate error-correction target found in dynare/au_pac.mod, in the form
+#     <name> | <verdict> | <note>
+# Verdicts:
+#   EC        genuine error-correction target; must carry a sanctioned suffix
+#   EC-UNS    genuine EC target, deliberately unsuffixed (adjudicated exception)
+#   NOT-EC    shape-matched but not an error-correction (real rate, ratio gap, identity)
+#   HAT-KNOWN carries `_hat` but is not an EC target at all -- grandfathered, Section 4
+#
+# This is a RATCHET. A new candidate fails the check until it is classified here, which
+# forces the question 'which convention does this target belong to?' at the moment the
+# target is introduced -- the moment at which it is cheapest to answer.
+#
+# Re-pin with: python3 dynare/aux/check_target_convention.py --repin
+#
+# Adjudicated by hand 2026-08-13 against au_pac.mod at model-sha1 ff1c8d64. 46 EC candidates:
+# 25 genuine EC targets (23 suffixed + 2 adjudicated unsuffixed) and 21 shape-matches that
+# are not error-corrections. The 25 are the corrected inventory recorded in
+# research/otarget_rename_scoping_2026-08-13/FINDINGS_target_convention_premise_check.md;
+# the scoping pass that preceded it found only 10 of them.
+# Plus 6 HAT-KNOWN entries at the end -- non-target uses of `_hat`, Section 4's ratchet. Those
+# are NOT error-correction candidates and Section 2 deliberately ignores them.
+
+# ---- PAC-block targets (_hat). Bijective with the six pac_model satellites; Section 1 ----
+c_hat | EC | PAC-block long-run target -- pac_c / aux_consumption.mod
+ib_hat | EC | PAC-block long-run target -- pac_ib_nm / aux_business_inv_nm.mod
+ib_m_hat | EC | PAC-block long-run target -- pac_ib_m / aux_business_inv_m.mod
+ih_hat | EC | PAC-block long-run target -- pac_ih / aux_housing_inv.mod
+n_hat | EC | PAC-block long-run target -- pac_n_nm / aux_employment_nm.mod
+piQ_hat | EC | PAC-block long-run target -- pac_pQ_nm / aux_pQ_nm.mod
+
+# ---- Plain single-equation ECM equilibria (_eq). PEER-A lineage ----
+ln_x_eq | EC | export-volume equilibrium; named-gap idiom via x_gap
+ln_m_ne_eq | EC | non-energy import equilibrium; named-gap idiom via m_ne_gap
+ln_m_e_eq | EC | energy import equilibrium; named-gap idiom via m_e_gap
+ph_eq | EC | house-price equilibrium; negated inline term in dln_ph, so target is the RIGHT operand
+
+# ---- Price-level ECM targets (_star_level). PEER-B lineage ----
+p_C_star_level | EC | CPI level target; b_ECM_pc leg in pi_c
+p_IB_star_level | EC | business-investment deflator target; b_ECM_pib leg in pi_ib
+p_IH_star_level | EC | dwelling-investment deflator target; b_ECM_pih leg in pi_ih
+p_M_ne_star_level | EC | non-energy import price target; b_ECM_pm_ne leg in pi_m_ne
+p_M_e_star_level | EC | energy import price target; b_ECM_pm_e leg in pi_m_e
+p_X_star_level | EC | export price target; b_ECM_px leg in pi_x
+p_food_star_level | EC | food CPI target; b_ECM_food leg in pi_au_food
+p_energy_star_level | EC | energy CPI target; b_ECM_en leg in pi_au_energy
+
+# ---- Stochastic-trend EC anchors (_bar) ----
+pcom_bar | EC | commodity-price trend; lambda_pcom leg in pcom_level (negated, target on the right)
+nfa_bar | EC | NFA/GDP trend anchor, enforced through the s_gap alpha_s_nfa leg (both PVMODE branches)
+
+# ---- Gap-space trend anchor (_star_gap) ----
+h_star_gap | EC | trend-hours target; lambda_h leg in h_gap (negated, target on the right)
+
+# ---- Fiscal anchors (_target) ----
+ln_QN_gc_target | EC | govt-consumption anchor; b0_g leg in dln_g
+ln_QN_g_target | EC | govt-investment anchor; b_ig leg in dln_ig
+
+# ---- Adjudicated unsuffixed exceptions ----
+# Both are ordinary variables that happen to sit on the long-run side of a relation. Forcing a
+# target suffix onto them would make the convention LESS informative, not more (FINDINGS sec 2).
+ln_Leff_cyc | EC-UNS | effective-labour anchor of ih_hat, via the kappa_pac_ih recursion. Also a
+ln_Q | EC-UNS | production-side GDP; ln_Q_E error-corrects to it via theta_E (GDP-E reconciliation)
+
+# ---- Shape-matched but NOT error-corrections ----
+# Real rates, ratio gaps, gap DEFINITIONS and ordinary regressors all have the form (A - B).
+# Each is recorded once here so the ratchet never restates it.
+b_pi_au_gap | NOT-EC | belief-VAR real rate: sigma_q*(b_i_gap - b_pi_au_gap) in b_yhat_nm
+piQ | NOT-EC | belief Phillips relative-inflation term alpha_pc_belief*(piQ - pibar_au)
+pi_m | NOT-EC | belief Phillips import-inflation term beta_pc_m_belief*(pi_m - pibar_au)
+pi_au | NOT-EC | operand of the pi_au_gap DEFINITION (pi_au - pibar_au), not an EC
+pi_w | NOT-EC | operand of the def_pi_w_gap DEFINITION (pi_w - pibar_au), not an EC
+pibar_au | NOT-EC | the inflation trend; other operand of the two gap definitions above
+pcm_aud_level | NOT-EC | theta_rer competitiveness REGRESSOR in pQ_level_nm, not its target
+pcom_level | NOT-EC | other operand of the pcom_gap definition; the target is pcom_bar
+ln_x_level | NOT-EC | other operand of the x_gap definition; the target is ln_x_eq
+ln_m_ne_level | NOT-EC | other operand of the m_ne_gap definition; the target is ln_m_ne_eq
+ln_m_e_level | NOT-EC | other operand of the m_e_gap definition; the target is ln_m_e_eq
+tb_gap | NOT-EC | operand of the ca_gap accounting definition
+inc_out_gap | NOT-EC | other operand of the ca_gap accounting definition
+yhat_E | NOT-EC | operand of the sd_gap statistical-discrepancy definition
+yhat_au | NOT-EC | other operand of the sd_gap definition
+uc_k | NOT-EC | operand of the uc_k_gap definition
+uc_k_ss | NOT-EC | steady-state user cost; other operand of the uc_k_gap definition
+wealth_gap | NOT-EC | income-relative ratio term a_c_w*(wealth_gap - yh_inc_agg) inside c_hat
+wt_H_real_gap | NOT-EC | income-relative ratio term beta_cl*(...) inside c_hat
+prop_H_real_gap | NOT-EC | income-relative ratio term beta_cp*(...) inside c_hat
+pv_yh | NOT-EC | PV-vs-target wedge a_c_yh*a_c_pv*(pv_yh - yh_ratio_hat) inside c_hat
+
+# ---- Section 4: `_hat` on something that is NOT an EC target (grandfathered 2026-08-13) ----
+# `_hat` is RESERVED for the six PAC-block targets; Section 1 enforces that bijection but can only
+# see variables that ARE targets. These six carry the suffix without being targets, so they dilute
+# the signal and Section 1 never reaches them. NOT renamed: rKB_hat and yh_ratio_hat are embedded
+# in h_pac_* parameter names (h_pac_ib_nm_var_rKB_hat_lag_1, h_pac_c_var_yh_ratio_hat_lag_1) and
+# declared in the satellites, so renaming means a full regen + Tier-3 Leg A for a purely cosmetic
+# gain -- the same trade rejected for the `o_` rewrite itself. Pinned so a SEVENTH is blocked.
+BLR_hat | HAT-KNOWN | AR(1) smoothed bank lending rate indicator, not a target
+MAPI_hat | HAT-KNOWN | AR(1) smoothed macroprudential price indicator, not a target
+MAPU_hat | HAT-KNOWN | AR(1) smoothed macroprudential quantity indicator, not a target
+rKB_hat | HAT-KNOWN | auxiliary companion state (rho_rKB_aux/eps_var_rKB) feeding the ib target; in h_pac_ib_nm
+yh_ratio_hat | HAT-KNOWN | auxiliary companion state (rho_yh_aux/eps_var_yh) feeding c_hat; in h_pac_c
+g_hat | HAT-KNOWN | identity g_hat = ln_QN. READ BY NOTHING -- reporting-only leftover of the pre-Stage-P govt wiring; the govt equations error-correct to ln_QN_gc_target/ln_QN_g_target. Removal candidate, register 1.-41

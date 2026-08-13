@@ -8167,3 +8167,73 @@ Fifteen trailing comments were left mid-clause by the lift and could not be cut 
 - **`au_pac.mod` L4020** — now reads `RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w)`
 
   was: RETIRED: wealth moved from the SR consumption equation to the LR OCOR target c_hat (a_c_w);
+
+# Convention: ECM target naming (added 2026-08-13)
+
+> <!-- model-sha1: ff1c8d64c10e56147d0c5c3ae47927f6e81e47c9 | repo-head: eb2cf60 (stamp) / f5e80c6e (actual) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-13 -->
+
+## ECM target naming
+
+**The suffix on an error-correction target is meaningful, and it is now machine-checked**
+(`dynare/aux/check_target_convention.py`, pre-commit **Check M**). This section is the
+convention the guard enforces; the adjudicated inventory itself lives in
+`dynare/aux/target_convention_pin.txt`.
+
+### The rule
+
+| suffix | role | how many | lineage |
+|---|---|---|---|
+| `_hat` | **PAC-block** long-run target — has a belief satellite in `dynare/aux/`, a frozen h-vector, a `kappa_*_gn` growth-neutrality term, and a Tier-3 Leg A sync obligation | 6 | FR-BDF / the PAC literature (`\hat{}`) |
+| `_eq` | plain single-equation ECM equilibrium — computed contemporaneously, no satellite, no h-vector | 4 | PEER-A (`xgseq`, `idweq`, `cnrseq`) |
+| `_star_level` | price-level ECM target | 8 | PEER-B (`pxgs_nc_star`, `py_nc_star`) |
+| `_bar` | stochastic-trend EC anchor | 2 | — |
+| `_star_gap` | gap-space trend anchor | 1 | — |
+| `_target` | fiscal/policy anchor | 2 | — |
+| *(unsuffixed)* | adjudicated exceptions: `ln_Leff_cyc`, `ln_Q` | 2 | — |
+
+**`_hat` is bijective with the six PAC blocks** — `pac_c`, `pac_ib_m`, `pac_ib_nm`, `pac_ih`,
+`pac_n_nm`, `pac_pQ_nm`. Check M Section 1 asserts this in both directions, so `X_hat` is a
+reliable signal that X carries the whole PAC apparatus, and nothing else may take the suffix.
+That is the one part of the convention with no discretion in it.
+
+⚠ **Two idioms, not one.** The `_hat` family uses the inline-difference form
+(`b0_c*(c_hat(-1)-ln_c_level(-1))`, which is also ECB-MC's own form); the trade `_eq` family
+defines a first-class gap variable instead (`x_gap = ln_x_eq - ln_x_level`, then `b0_x*x_gap(-1)`)
+because those gaps are read by other equations — all three feed `tb_gap`. The naming difference
+tracks a real wiring difference.
+
+⚠ **Direction is carried by the sign, not the operand order.** An EC term entering with `+` has
+the target on the LEFT of the minus; one entering with `-` has it on the RIGHT
+(`-lambda_ph*(ph_gap(-1)-ph_eq(-1))` — the target is `ph_eq`). This is forced by the algebra, and
+missing it is how a 2026-08-13 scoping pass lost `ph_eq`, `pcom_bar`, `nfa_bar` and `h_star_gap`.
+
+### Why not ECB-MC's `O`-prefix
+
+ECB-MC pairs every error-correcting variable `X` with a target `OX` (`DE_HH_COR` →
+`DE_HH_OCOR`). Adopting it was scoped on 2026-08-13
+(`research/otarget_rename_scoping_2026-08-13/`) and **rejected**. The reasoning, in full in
+`FINDINGS_target_convention_premise_check.md`:
+
+1. **The `O`-prefix carries less information than the suffixes it would replace.** It flattens
+   seven semantic classes into one. In particular `o_c_level` and `o_x_level` would look
+   identical while one is a PAC target carrying five pieces of machinery and the other is a
+   one-line algebraic definition.
+2. **ECB-MC's convention is a consequence of its data layer, not a design insight.** Its variable
+   names *are* AWM/ECB warehouse series keys, so they must be positional mnemonics, so the only
+   composition operator left is prefixing an unused letter. AUSPAC separates the two namespaces
+   (`ln_c_level` the model variable vs `au_consumption` the data key), which is what buys it
+   descriptive names and suffix composition in the first place.
+3. **ECB-MC's grammar is forced by replication over a homogeneous axis.** Five countries × one
+   template means names must be *computable*. AUSPAC's five industries are not a template
+   (equation counts by industry are uneven — mining and non-mining market carry blocks the others
+   do not), so there is nothing to generate and no free lunch from a generative grammar.
+4. The scoped rename was also 2.5× larger than measured: 25 targets, not 10.
+
+**What was adopted instead is the actual ECB-MC virtue in this area — a naming rule a machine can
+enforce.** That is Check M, and it cost no model diff.
+
+⚠ **Known drift, not fixed.** Five variables use `_hat` for something that is not a target at all
+— `BLR_hat`, `MAPI_hat`, `MAPU_hat` (AR(1) smoothed indicators) and `rKB_hat`, `yh_ratio_hat`
+(auxiliary companion states) — and `g_hat`'s comment calls it the govt EC target when the govt
+equations actually error-correct to `ln_QN_gc_target` / `ln_QN_g_target`. Check M does not catch
+these because none of them is an EC *target*, so Section 1(b) never sees them. Recorded as debt.

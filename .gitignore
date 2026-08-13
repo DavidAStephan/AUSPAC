@@ -124,6 +124,14 @@ dynare/*.png
 !dynare/aux/zero_loaded_pin.txt
 !dynare/aux/zero_loaded_verdicts.txt
 
+# --- Check M ratchet (negated 2026-08-13). check_target_convention.py is USELESS without this:
+#     target_convention_pin.txt carries the hand-adjudicated EC/EC-UNS/NOT-EC verdict for all 46
+#     candidate error-correction targets. Untracked, a fresh clone auto-creates a pin from
+#     whatever the model happens to say -- which certifies the current state as correct by
+#     construction and permanently disarms the ratchet. Same failure mode as the Check J pins
+#     immediately above; caught here before first commit rather than after. ---
+!dynare/aux/target_convention_pin.txt
+
 # --- Tracked supply-block data (negated 2026-07-28). dynare/supply_data.mat and
 #     supply_data_sector.mat were NEVER tracked and had gone missing, which silently killed the
 #     whole report_hac_tstats battery AND thirteen estimators (they are loaded by

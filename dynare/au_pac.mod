@@ -1407,7 +1407,7 @@ alpha_pg  =  0.54;     // public-sector wage share
 // FISCAL EC COEFFICIENTS — calibrated (data-rejected as behavioural; G is a trending policy process).
 rho_g = 0.85;  // d(ln_G) AR
 phi_g = -0.1;  // countercyclical response to yhat_au (automatic stabiliser)
-b0_g = 0.05;   // govt level-EC speed to g_hat (=potential); kills the eps_g permanent demand drift (SS-neutral)
+b0_g = 0.05;   // govt level-EC speed to ln_QN_gc_target (potential-linked); kills the eps_g permanent demand drift (SS-neutral)
 chi_gnmk = 1.0;  // STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition
                  // weight, not an elasticity. DISABLE SWITCH: 0 collapses ln_QN_gc_target onto
                  // ln_QN_g_target and reproduces the pre-Stage-P model BIT-IDENTICALLY.
@@ -1419,7 +1419,7 @@ w_g = 0.24;    // TOTAL government demand weight (= w_gc + w_gi)
 w_gc = 0.20;   // govt CONSUMPTION (GFCE) expenditure weight
 w_gi = 0.04;   // govt INVESTMENT (general-government GFCF) expenditure weight
 rho_ig = 0.85; // govt investment growth AR
-b_ig = 0.05;   // govt investment level-EC speed to g_hat (=potential; mirror b0_g)
+b_ig = 0.05;   // govt investment level-EC speed to ln_QN_g_target (potential-linked; mirror b0_g)
 w_x = 0.25;
 w_m = 0.23;
 m_c  = 0.487916651318;   // market-ex-ag VA content of consumption. DERIVED = io_bridge 0.485951 x s_m
@@ -2886,9 +2886,11 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// China IP-yoy gap leaf (pp, percent class); scenarios via eps_cn.
 	cn_gap = rho_cn * cn_gap(-1) + eps_cn;
 
-	// GOVT EC TARGET: explicit potential-linked target so the fiscal block error-corrects like every other component.
-	// g_hat = ln_QN. Behavioural level-EC is data-rejected (G/Y trended up, not cointegrated) -> b0_g/rho_g/phi_g
-	// stay calibrated structural devices.
+	// SUPERSEDED WIRING, kept only as a reporting series: g_hat feeds nothing live. The fiscal
+	// block error-corrects to ln_QN_gc_target / ln_QN_g_target (declared immediately below), which
+	// cumulate potential growth; g_hat = ln_QN was the pre-Stage-P target and no equation reads it.
+	// Behavioural level-EC is data-rejected (G/Y trended up, not cointegrated) -> b0_g/rho_g/phi_g
+	// stay calibrated structural devices. Removal candidate, register 1.-41.
 	[blockname='',name='g_hat']
 	g_hat = ln_QN;
 	[blockname='',name='ln_QN_g_target']
@@ -2898,7 +2900,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	[blockname='',name='dln_g']
 	dln_g =  g_g + rho_g * (dln_g(-1) - g_g) + b0_g * (ln_QN_gc_target(-1) - ln_G(-1)) + phi_g * yhat_au + eps_g;   // drift+AR-deviation (SS=g_g); level-EC to the govt-services target, lagged. dln_g = govt CONSUMPTION.
 
-	// GOVT INVESTMENT: public-GFCF demand flow, anchored to potential (g_hat); drives ln_K_g.
+	// GOVT INVESTMENT: public-GFCF demand flow, anchored to ln_QN_g_target; drives ln_K_g.
 	[blockname='',name='dln_ig']
 	dln_ig =  g_g + rho_ig * (dln_ig(-1) - g_g) + b_ig * (ln_QN_g_target(-1) - ln_IG(-1)) + eps_ig;   // SS=g_g; govt investment shares the govt-consumption drift
 	[blockname='',name='ln_IG']
@@ -3481,7 +3483,7 @@ steady_state_model;
     ln_Leff_cyc    = 0;
     ln_QN_cyc      = 0;
     ln_QN_m_cyc    = 0;
-    g_hat          = 0;       // govt EC target = ln_QN
+    g_hat          = 0;       // = ln_QN; reporting-only (superseded govt target, see its equation)
 
     ln_Q           = 0;
     // Sector potential-output reporting aggregates
