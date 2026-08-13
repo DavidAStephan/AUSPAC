@@ -402,7 +402,7 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 **⚠ Two scripts do not honour the documented CWD convention.** `check_gn_residuals.m` builds its path as `pwd + 'dynare/au_pac.mod'`, so `-sd dynare` (the convention CLAUDE.md calls load-bearing) makes it look for `dynare/dynare/au_pac.mod` and `error()`. The C21 fragility register needs `dynare/gates` on the path for `assert_ss_resid` and dies without it. Both run correctly with the right invocation; **neither is recorded anywhere**, and both look like model failures when they are path failures.
 
-**Verification.** Ten MATLAB-free checks exit 0, full pre-commit hook exit 0, paper builds. **Tier-3 (battery item 2) is OWED at commit** — it requires a clean tree.
+**Verification.** Ten MATLAB-free checks exit 0, full pre-commit hook exit 0, paper builds. **Tier-3 PASS 10/10** (run post-commit on the clean tree; h_pac Leg A diff EMPTY, all 5 PV literals match their pinned hashes, Leg E at the pinned 17). **COMMITTED `7e54d962`, PUSHED.**
 
 ### 1.-41 ★★★ 2026-08-13: THE ECB-MC `O`-TARGET RENAME — **SCOPED, PREMISE FALSIFIED, CLOSED NEGATIVE. The scoping pass counted 10 error-correction targets across 2 conventions; the model carries 25 across 7. Check M built (4 sections, 8 falsification tests). `.mod` edits are COMMENT-ONLY and verified code-BYTE-IDENTICAL; all three gates PASS with reports BIT-IDENTICAL. Tree DIRTY.**
 
