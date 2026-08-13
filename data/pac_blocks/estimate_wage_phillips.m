@@ -1,13 +1,41 @@
 %% estimate_wage_phillips.m — single-equation OLS for wage Phillips curve
 %
-% Model equation (au_pac.mod line 1180):
+% Model equation — au_pac.mod:2538 (the old "line 1180" reference was stale; corrected
+% 2026-08-13). The FULL compiled equation is:
 %   pi_w_t = lambda_w · pi_w_{t-1} + gamma_w · pi_c_t - kappa_w · pv_u_gap_t
 %          + (1 - lambda_w - gamma_w) · pibar_au_t
-%          + (1 - lambda_w) · dln_prod_t + eps_w
+%          + (1 - lambda_w) · dln_prod_t
+%          + kappa_spill · share_n_m · (100·(dln_ib_m - dln_k_m))
+%          - lambda_rw · rw_gap_{t-1} - lambda_rw_lvl · ln_rw_level_{t-1} + eps_w
+%
+% ⚠ SCOPE — THIS ESTIMATOR DOES NOT SPAN THE FULL EQUATION. It fits the first five
+% terms only. Three legs with NON-ZERO compiled coefficients are outside its design:
+%     lambda_rw     = 0.03     on rw_gap(-1)
+%     lambda_rw_lvl = 0.055    on ln_rw_level(-1)   (CLOSED, load-bearing ruling)
+%     kappa_spill   = 0.3908   on share_n_m·(100·(dln_ib_m - dln_k_m))
+% Earlier versions of this header transcribed the equation WITHOUT those legs, which
+% read as a claim that the estimator spans it. It does not, and the omission is now
+% disclosed rather than implied.
+%
+% MEASURED, so this is a bounded scope note and not an open defect
+% (research/wapro_scoping_2026-08-13/W1_wage_estimator_vs_equation.m + W1_RESULTS, N=126):
+%   * Adding both rw legs moves what this estimator reports by ≤0.025 —
+%     lambda_w −0.1143→−0.1069, gamma_w −0.3687→−0.3593, kappa_w 0.3834→0.3582
+%     (per pp; the ratified anchor is 0.3432). The omission biases nothing material.
+%   * Neither leg is identified on AU data at all: lambda_rw fits −0.0126 (WRONG sign
+%     vs the compiled +0.03) at t=+0.17, and lambda_rw_lvl fits +0.0292 (right sign,
+%     ~half the compiled 0.055 — itself set by a PROMOTE_HALF rule) at t=−0.87.
+%   * So they are deliberately NOT added here: including two unidentified regressors
+%     would add noise to the three coefficients this estimator exists to report.
+%     lambda_rw_lvl keeps its own estimator, estimate_lshare_break.m.
+%   * kappa_spill·share_n_m ≈ 0.3908·0.02 ≈ 0.0078, three orders below the other legs.
 %
 % We use u_gap as a static proxy for pv_u_gap (the discounted PV would
 % require model-consistent expectation, which OLS doesn't have).
-% u_gap = u_rate - HP_trend(u_rate).
+% u_gap = u_rate - HP_trend(u_rate). NOTE u_hat is PP class (raw ABS u-rate mean 6.51),
+% so kappa_w below is PER PP and is comparable to the ratified 0.3432 anchor
+% (register §5.15) — NOT to the compiled kappa_w = 417.2426, which also absorbs the
+% pv_u_gap normalisation (Tier-3 Leg D pins kappa_w × λ = 34.32 ⇒ λ = 0.0823).
 %
 % Reform:
 %   pi_w - pibar - (1-lambda_w)*dln_prod = lambda_w*(pi_w(-1) - pibar) + gamma_w*(pi_c - pibar) - kappa_w*u_gap

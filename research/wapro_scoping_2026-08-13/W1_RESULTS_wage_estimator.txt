@@ -1,0 +1,75 @@
+W1 — DOES estimate_wage_phillips.m ESTIMATE THE pi_w EQUATION IT CLAIMS TO?
+Generated 13-Aug-2026 18:01:49
+research/wapro_scoping_2026-08-13/W1_wage_estimator_vs_equation.m
+NO WRITEBACK: no .mod parameter and no data/pac_blocks artefact was touched.
+
+One common sample, fixed by the widest spec: N=126, 1993-07-01..2024-10-01
+ln_rw_level analogue = demeaned log labour share log(COE/(PY/100*Y)), the SAME
+construction lambda_rw_lvl was pinned on (estimate_lshare_break.m:23), RESCALED x100
+from log points to the model's percent class (au_pac.mod:2993/2996) -- without that
+bridge the fitted lambdas come out 100x too large and look like a disagreement.
+   std(ln_rw_level) = 2.3681, std(rw_gap) = 1.1363, both percent class.
+rw_gap analogue = its first difference. kappa_spill leg omitted, disclosed:
+kappa_spill*share_n_m ~ 0.3908*0.02 = 0.0078, three orders below the other legs.
+pv_u_gap still proxied by contemporaneous u_hat (unchanged from the shipped design),
+so the ONLY thing varying across S0/S1/S2 is the omitted-leg question.
+u_hat is PP (raw u-rate mean 6.51), so the slack slope below is PER PP and is
+comparable to the ratified 0.3432-per-pp anchor (register §5.15).
+
+--------------------------------------------------------------------------------------
+S0  shipped (omits both rw legs)
+regressor                            estimate         se        t
+(intercept)                           -1.4114     0.3207    -4.40
+lambda_w   pi_w(-1)                   -0.1143     0.0850    -1.35
+gamma_w    pi_c                       -0.3687     0.1335    -2.76
+pibar_au                               2.3315     0.5320     4.38
+u_hat  (kappa_w = -coef)              -0.3834     0.1566    -2.45
+dln_prod                               0.3946     0.1104     3.57
+   R^2 = 0.1953   N = 126
+   -> fitted  lambda_w: -0.1143   gamma_w: -0.3687   kappa_w(per pp): +0.3834
+
+--------------------------------------------------------------------------------------
+S1  + rw_gap(-1)              [lambda_rw     = 0.03 ]
+regressor                            estimate         se        t
+(intercept)                           -1.4170     0.3275    -4.33
+lambda_w   pi_w(-1)                   -0.1200     0.1048    -1.15
+gamma_w    pi_c                       -0.3701     0.1349    -2.74
+pibar_au                               2.3411     0.5442     4.30
+u_hat  (kappa_w = -coef)              -0.3867     0.1611    -2.40
+dln_prod                               0.3949     0.1109     3.56
+rw_gap(-1)   (-lambda_rw)              0.0067     0.0720     0.09
+   R^2 = 0.1954   N = 126
+   -> fitted  lambda_w: -0.1200   gamma_w: -0.3701   kappa_w(per pp): +0.3867
+   -> fitted  lambda_rw:     -0.0067  (compiled +0.03 )  t=+0.09  SIGN WRONG
+
+--------------------------------------------------------------------------------------
+S2  + rw_gap(-1) + ln_rw_level(-1)  [+ lambda_rw_lvl = 0.055]
+regressor                            estimate         se        t
+(intercept)                           -1.3961     0.3287    -4.25
+lambda_w   pi_w(-1)                   -0.1069     0.1060    -1.01
+gamma_w    pi_c                       -0.3593     0.1356    -2.65
+pibar_au                               2.1459     0.5894     3.64
+u_hat  (kappa_w = -coef)              -0.3582     0.1645    -2.18
+dln_prod                               0.4199     0.1147     3.66
+rw_gap(-1)   (-lambda_rw)              0.0126     0.0724     0.17
+ln_rw_level(-1) (-lambda_rw_lvl)      -0.0292     0.0337    -0.87
+   R^2 = 0.2005   N = 126
+   -> fitted  lambda_w: -0.1069   gamma_w: -0.3593   kappa_w(per pp): +0.3582
+   -> fitted  lambda_rw:     -0.0126  (compiled +0.03 )  t=+0.17  SIGN WRONG
+   -> fitted  lambda_rw_lvl: +0.0292  (compiled +0.055)  t=-0.87  sign OK
+
+======================================================================================
+WHAT THE OMITTED LEGS DO TO THE COEFFICIENTS THE MODEL ACTUALLY USES
+======================================================================================
+coefficient                            S0         S1         S2      S2 - S0
+lambda_w                          -0.1143    -0.1200    -0.1069       0.0074
+gamma_w                           -0.3687    -0.3701    -0.3593       0.0094
+u_hat coef                        -0.3834    -0.3867    -0.3582       0.0252
+kappa_w (per pp)                   0.3834     0.3867     0.3582      -0.0252
+R^2                                0.1953     0.1954     0.2005
+
+IDENTITY CAVEAT, stated because it is the thing that could make S2 look better than
+it is: rw_gap = pi_w - piQ_dom - dln_prod contains the LHS. At lag 1 that is
+predetermined and legitimate in OLS, but it means the rw legs partly re-express
+pi_w(-1) and dln_prod(-1). Any R^2 gain must be read with that in mind, and the
+lambda_w column is where the re-expression would show up first.

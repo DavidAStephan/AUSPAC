@@ -8440,3 +8440,98 @@ rather than re-pinning a third time.**
 
 See also **§5.39** (CLOSED this pass by measurement — the `nfa_reval` 4× rescale is refuted) and
 **§1 M7** (this pass supplies the missing empirical fact: `theta_nfa` has no data support at all).
+
+---
+
+### 5.46 WAPRO — ECB-MC joint (Bayesian system) estimation of the wage/price block — **SCOPED, PHASE 0 RUN, CLOSED NEGATIVE 2026-08-13. Do not re-propose Phase 1.**
+
+<!-- model-sha1: ff1c8d64c10e56147d0c5c3ae47927f6e81e47c9 | repo-head: eb2cf60 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-13 -->
+
+**Model and estimators UNCHANGED numerically.** `git diff --stat -- dynare/` empty; the only
+`data/` edit is a comment-block scope note (below). No gate was run because nothing was changed.
+
+Deliverables: `research/wapro_scoping_2026-08-13/` — `P0_VERDICT.md` (read this),
+`P0_wapro_system_vs_single.m` + `P0_RESULTS_system_vs_single.txt`,
+`W1_wage_estimator_vs_equation.m` + `W1_RESULTS_wage_estimator.txt`. The originating
+`SCOPE_wapro_joint_estimation.md` carries a SUPERSEDED banner.
+
+**★★★ THE HEADLINE: `kappa_pi` — the parameter the entire scoping case rested on — IS NOT A
+PARAMETER OF THE COMPILED MODEL.** `model_facts.py kappa_pi` → *"not a parameter, variable or
+shock"*. Same for `lambda_pi` and `alpha_pc`. **AUSPAC has no structural CPI Phillips curve:**
+`pi_au` is a component aggregate (`au_pac.mod:2138`) and `au_pac.mod:3117` sets
+`pi_au_core = pi_c + eps_pi`, so CPI inherits the consumption deflator. A CPI Phillips slope
+exists in exactly one place — the **frozen belief-companion row** `au_pac.mod:1980`
+(`b_pi_au_gap`, `kappa_pi_belief = 5.1182`). So `estimate_cpi_phillips.m` and its COVID ladder
+describe the **belief row**, not a live structural equation, and the belief VAR is a CLOSED item
+taking predetermined regressors only. **Nothing can be jointly estimated with an equation that
+does not exist.**
+
+**⚠⚠ Two of WAPRO's four equations are ACCOUNTING IDENTITIES here** — `au_pac.mod:2118`
+`yhat_au = ln_Q - ln_QN` and `au_pac.mod:2527` `u_gap = -ln_n_level + phi_lfp*lfp_gap`. ECB-MC
+WAPRO estimates a *reduced form* in which the gap and unemployment each have their own stochastic
+law of motion; AUSPAC pins both by accounting inside a 431-variable structural model. There is no
+four-equation subsystem to estimate jointly.
+
+**The measured leg, run anyway so the closure is falsifiable, not merely argued.** Two-equation
+system {CPI Phillips, wage Phillips}, one date-built common sample 1993Q4–2024Q4, N=125. The OLS
+leg **reproduces both shipped estimators to 4 dp at N=126** (reproduction anchor in the results
+file — do this before any estimator comparison, or a coefficient move cannot be distinguished from
+a rebuild artefact).
+
+| | ρ(e_CPI, e_wage) | Breusch–Pagan LM | χ²(1) 5% crit |
+|---|---|---|---|
+| shipped spec | −0.0116 | 0.017 | 3.84 |
+| + 6 COVID dummies | −0.0093 | 0.011 | 3.84 |
+
+SUR's entire gain comes from that correlation. It moves point estimates **≤1%** and tightens SEs
+by only **2.4% / 4.9%**. The gate asked for a material move *and* tightened errors; it got neither.
+**No Bayesian variant can pool what is not correlated**, so Phase 1 is closed with Phase 0.
+
+**3SLS was added because SUR cannot answer an identification question** — the wage equation's
+regressor `pi_c` **is** the CPI equation's dependent variable up to `pibar`, so OLS and SUR are
+both inconsistent, not merely inefficient. Instrumenting **widens** SEs ×1.05–1.59; first-stage
+R² is only 0.42–0.56 (`pi_c`) and 0.27–0.33 (`dln_prod`). Under the COVID-controlled spec the wage
+slack slope **loses significance entirely** under IV (t = 0.46). There are no strong instruments
+for the contemporaneous price and productivity legs in this dataset, and a prior cannot fix that.
+
+**W1 — the one actionable residue, opened and closed in the same pass.**
+`estimate_wage_phillips.m` claimed (via its transcribed header equation, and a stale
+`au_pac.mod:1180` reference) to estimate the compiled `pi_w`; it omits three non-zero legs
+(`lambda_rw = 0.03`, `lambda_rw_lvl = 0.055`, `kappa_spill = 0.3908`). Measured on N=126, using the
+**same demeaned log-labour-share series `lambda_rw_lvl` was pinned on**
+(`estimate_lshare_break.m:23`), rescaled ×100 to the model's percent class:
+
+| | S0 shipped | S2 + both rw legs | Δ |
+|---|---|---|---|
+| `lambda_w` | −0.1143 | −0.1069 | +0.007 |
+| `gamma_w` | −0.3687 | −0.3593 | +0.009 |
+| `kappa_w` (per pp) | 0.3834 | 0.3582 | −0.025 |
+
+**The mismatch is real but IMMATERIAL, and both omitted legs are unidentified:** `lambda_rw` fits
+−0.0126, **wrong-signed** vs the compiled +0.03, at t = +0.17; `lambda_rw_lvl` fits +0.0292 —
+right sign, ~half the compiled 0.055, which was itself set by a PROMOTE_HALF rule — at t = −0.87.
+**Resolution: do NOT add them to the estimator** (two unidentified regressors would add noise to
+the three coefficients it exists to report; `lambda_rw_lvl` keeps `estimate_lshare_break.m`).
+The header now discloses the scope, cites this evidence, and its stale line reference is fixed.
+Comment-only; the estimator's numbers are untouched.
+
+**⚠ Two unit traps caught inside this pass, both self-inflicted and both fixed before the verdict
+was written** — recording them because they are the recurring seam: (i) `L.u_hat` and `E.yhat_au`
+were initially called fraction class; the raw ABS u-rate has mean **6.51**, so `u_hat` is **PP**
+and `yhat_au` **percent**. Corrected, the OLS slack slope is **per pp** and lands at 0.328–0.383
+against the ratified **0.3432** anchor (§5.15) — i.e. **the slope the model already ships is what
+this data supports**. (ii) `estimate_lshare_break.m` works in log points because unit-root tests
+are scale-free; the model's `rw_gap`/`ln_rw_level` are **percent class**, so the W1 regressors need
+a visible ×100. Without it the fitted lambdas come out 100× too large and read as a wild
+disagreement with 0.03 / 0.055.
+
+**⚠ Also found:** the shipped block estimators **do not share a sample** —
+`estimate_okun_nairu.m` reads `dataset.csv` / `extended_dataset.csv`, a different vintage from
+`estimation_data.mat` + the L2 layer. Harmless for single-equation work; Phase 0 rebuilt on the
+intersection rather than relying on it.
+
+**Reusable lesson.** A scoping document is prose, so it is **never authoritative for model state**.
+This one was internally coherent, correctly sourced on ECB-MC wp3119, and its central premise was
+refuted by a single `model_facts.py` lookup. **Check that a scope's target parameters exist before
+designing work around them.** See §1.-33 (the `alpha_pc` timing trap), §5.15 (the 0.3432 anchor),
+§5.11 (`kappa_w` normalisation-space doctrine).
