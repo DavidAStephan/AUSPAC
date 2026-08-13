@@ -130,9 +130,17 @@ error-correction target; the govt equations actually error-correct to `ln_QN_gc_
 `ln_QN_g_target`, which cumulate `dln_y_star` and have nothing to do with `g_hat`. Those comments
 were **fixed on 2026-08-13** (comment-only, code verified byte-identical), and the replacement
 asserts "`g_hat` feeds nothing live" in the exact phrasing **Check E** parses — so the claim is now
-machine-tested against the reference graph rather than merely asserted. `g_hat` itself was **not
-removed**: deleting an endogenous changes the dimensions (431/92/733) and is a Beveridge-scale
-change needing its own commit and its own falsifier. Recorded as a removal candidate.
+machine-tested against the reference graph rather than merely asserted.
+
+**`g_hat` was then REMOVED** (register §1.-42), in a separate change with its own falsifier:
+431/92/733 → **430/92/733**, source kept at `research/g_hat_removal_2026-08-13/`. The falsifier is
+unusually strong for a dimension change — **all five gate reports regenerated bit-identical**, the
+C18 band report moved by its timestamp alone, and the IRF pin file moved only by its date stamp and
+five signed-zero flips with **no** change to any non-zero value. Removing it also removed a
+**published RDP error**: Appendix B.FI.4 printed `g_hat` as $\hat{g}_t = \Delta\ln g_t - g_g$
+"entering domestic demand aggregates", when the equation was `g_hat = ln_QN` and it entered
+nothing. That entry passed `check_appendix_b` throughout, which is precisely that guard's stated
+limit — it tests coverage and naming, not the maths inside a correctly-named entry.
 
 **Resolution for the five surviving non-target `_hat` names: pinned, not renamed.** `rKB_hat` and
 `yh_ratio_hat` are embedded in `h_pac_*` parameter names
@@ -290,4 +298,4 @@ leaves `dynare/au_pac/model/json/` in MCE state (417 equations, no belief-VAR bl
 orphans. Following the documented battery order reproduces it. Recompile REGIME=0 before running
 them; do not adjudicate the findings.
 
-Not done: nothing was renamed; `g_hat` was not removed (dimension change, needs its own commit).
+Not done: nothing was renamed. (`g_hat` WAS removed, but as a separate change — register §1.-42.)

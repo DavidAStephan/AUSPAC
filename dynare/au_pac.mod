@@ -1872,7 +1872,7 @@ var(log_deflator = LT_W)    ln_wdr;
 var(log_deflator = LT_X)    ln_x_eq ln_x_level;
 var(log_deflator = LT_QNMc) ln_Q_nm_dem;
 var(log_deflator = LT_QNMKc) ln_Q_nmk_dem;   // demand-determined non-market level trends at w_qn_nmk*g_y
-var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target ln_QN_gc_target;
+var(log_deflator = LT_Y)    ln_QN_nmk ln_QN_dw ln_QN_ag ln_QN_recon ln_QN ln_Q_nmk ln_Q_dw ln_Q_ag ln_Q ln_Q_E ln_Q_div ln_Q_nonfarm ln_QN_m ln_Q_m ln_QN_nm ln_q_nm_real ln_K_nm ln_N_eff ln_G ln_IG ln_QN_g_target ln_QN_gc_target;
 
 log_trend_var(log_growth_factor = 0) LT_RW;
 var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level p_oil_aud_level p_fuel_usd_level p_fuel_aud_level p_Qm_level p_Qdw_level;
@@ -2886,13 +2886,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// China IP-yoy gap leaf (pp, percent class); scenarios via eps_cn.
 	cn_gap = rho_cn * cn_gap(-1) + eps_cn;
 
-	// SUPERSEDED WIRING, kept only as a reporting series: g_hat feeds nothing live. The fiscal
-	// block error-corrects to ln_QN_gc_target / ln_QN_g_target (declared immediately below), which
-	// cumulate potential growth; g_hat = ln_QN was the pre-Stage-P target and no equation reads it.
-	// Behavioural level-EC is data-rejected (G/Y trended up, not cointegrated) -> b0_g/rho_g/phi_g
-	// stay calibrated structural devices. Removal candidate, register 1.-41.
-	[blockname='',name='g_hat']
-	g_hat = ln_QN;
+	// GOVT EC TARGETS. b0_g/rho_g/phi_g stay calibrated structural devices: a behavioural
+	// level-EC is data-rejected (G/Y trended up, not cointegrated). The pre-Stage-P target
+	// g_hat = ln_QN was REMOVED 2026-08-13 -- it duplicated ln_QN and was read by nothing.
 	[blockname='',name='ln_QN_g_target']
 	ln_QN_g_target = ln_QN_g_target(-1) + (dln_y_star + (g_g - g_y));
 	[blockname='',name='ln_QN_gc_target']
@@ -3483,7 +3479,6 @@ steady_state_model;
     ln_Leff_cyc    = 0;
     ln_QN_cyc      = 0;
     ln_QN_m_cyc    = 0;
-    g_hat          = 0;       // = ln_QN; reporting-only (superseded govt target, see its equation)
 
     ln_Q           = 0;
     // Sector potential-output reporting aggregates
@@ -4021,7 +4016,7 @@ options_.steadystate.nocheck = 1;
 @#endif
 
 @#if OPS == 0
-stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep g_hat dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
+stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
 ;
 @#else
 // OPS==1: Kalman-smoother inversion + shock decomposition. REGIME=0, no IRFs.

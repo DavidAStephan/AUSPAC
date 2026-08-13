@@ -325,7 +325,6 @@
 | `dln_g` | BEHAVIOURAL | $\Delta\ln g_t = \rho_g\,\Delta\ln g_{t-1} + b_0^g\,\hat{y}_{AU,t-1} + \phi_g\,(\ln QN^g_{target,t-1} - \ln QN_{nmk,t-1}) + g_g + \varepsilon_g$ | Government consumption growth (automatic stabiliser + level target) |
 | `dln_ig` | BEHAVIOURAL | $\Delta\ln ig_t = \rho_{ig}\,\Delta\ln ig_{t-1} + b_{ig}\,\hat{y}_{AU,t-1} + g_g + \varepsilon_{ig}$ | Government investment growth |
 | `ln_IG` | IDENTITY | $\ln IG_t = \ln IG_{t-1} + \Delta\ln ig_t$ | Government investment log-level |
-| `g_hat` | IDENTITY | $\hat{g}_t = \Delta\ln g_t - g_g$ | Government consumption gap |
 | `dln_G_rep` | IDENTITY | $\Delta\ln G^{rep}_t$ | Government spending reporting aggregate |
 | `g_dem_gap` | IDENTITY | $g^{dem,gap}_t = g^{dem,gap}_{t-1} + \hat{g}_t$ | Cumulated government demand gap (ECB-MC App E stationary) |
 | `tau_GST_gap` | POLICY | $\tau^{GST,gap}_t = \rho_{\tau,GST}\,\tau^{GST,gap}_{t-1} + \alpha_\tau\,\hat{y}_{AU,t-1} + \varepsilon_{\tau,GST}$ | GST rate gap (automatic stabiliser) |

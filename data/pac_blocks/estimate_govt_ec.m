@@ -6,8 +6,11 @@ function res = estimate_govt_ec(outfile)
 %   per theory -- coefficient policy: impose the target, estimate the speed); G error-corrects to potential,
 %   carries growth momentum (AR), and leans against the cycle (countercyclical).
 %
-%   Model eq (au_pac.mod dln_g): dln_g = g_y + rho_g*(dln_g(-1)-g_y) + b0_g*(g_hat(-1)-ln_G(-1)) + phi_g*yhat_au + eps_g
-%   with g_hat = ln_QN (potential, unit-elastic). Empirically: ln_QN proxied by ln(real GDP), output gap
+%   Model eq (au_pac.mod dln_g): dln_g = g_g + rho_g*(dln_g(-1)-g_g) + b0_g*(ln_QN_gc_target(-1)-ln_G(-1)) + phi_g*yhat_au + eps_g
+%   The target is ln_QN_gc_target, which cumulates potential growth (chi_gnmk-weighted dln_y_star_nmk
+%   and dln_y_star) at the govt drift g_g. NOTE: this header previously described a `g_hat = ln_QN`
+%   target -- that variable was superseded at Stage P and REMOVED from the model 2026-08-13.
+%   Empirically: ln_QN proxied by ln(real GDP), output gap
 %   yhat_au proxied by the HP(1600)-gap of ln(real GDP).
 %
 %   ECM (Engle-Granger 2-step, unit elasticity imposed): with ec_t = ln_Y_t - ln_G_t (the de-meaned long-run

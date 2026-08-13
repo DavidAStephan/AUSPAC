@@ -190,8 +190,9 @@ and nothing tested it. `check_bk_var` and `check_bk` now both carry an `fx_ok` l
 read them.** `DYN_FLAGS="-DREGIME=1" check_bk` recompiles, overwriting `dynare/au_pac/model/json/`
 with the full-MCE variant (417 equations, no belief-VAR `b_*` block). Battery items 7 and 8 —
 `check_appendix_tables.py` (4.8) and `check_appendix_b.py` (B1/B4) — read that JSON, not
-`model_object.json`, so they then fail *spuriously*: B1 reports 417-vs-431 and B4 reports twelve
-`b_*` orphans. **Following the documented battery order reproduces this exactly** (gates are item
+`model_object.json`, so they then fail *spuriously*: B1 reports an equation count ~14 short of
+`endo` and B4 reports twelve `b_*` orphans. **Following the documented battery order reproduces
+this exactly** (gates are item
 1, the appendix checks items 7–8). Fix is not to adjudicate the findings — recompile the
 production regime first: `matlab -sd dynare -batch "addpath('<dynare>/matlab'); dynare au_pac.mod
 -DREGIME=0 nograph"`. Hit 2026-08-13.

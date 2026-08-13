@@ -220,7 +220,6 @@
 | `dln_g` | `dln_g` | Government consumption growth | log-diff | fraction class |
 | `dln_ig` | `dln_ig` | Government investment growth | log-diff | fraction class |
 | `ln_IG` | `ln_IG` | Government investment log-level | log | |
-| `g_hat` | `g_hat` | Government consumption gap | gap | fraction class |
 | `ln_QN_g_target` | `ln_QN_g_target` | Government spending potential target | log | |
 | `g_dem_gap` | `g_dem_gap` | Cumulated government demand gap (E4 stationary) | gap | fraction class |
 | `dln_G_rep` | `dln_G_rep` | Government spending reporting aggregate | log-diff | |

@@ -1,0 +1,54 @@
+Source removed from dynare/au_pac.mod on 2026-08-13 (register 1.-41 follow-up).
+Parent commit: c8d233e2. Dimensions before: 431 endo / 92 exo / 733 param.
+
+g_hat was a bare identity equal to aggregate potential output, READ BY NOTHING. It survived
+only in the var(log_deflator = LT_Y) declaration group, the stoch_simul reporting list and the
+steady state. It was the pre-Stage-P government error-correction target; the government block
+now error-corrects to ln_QN_gc_target / ln_QN_g_target, which cumulate dln_y_star and have no
+relation to g_hat. Its liveness claim was machine-verified false by Check E before removal.
+
+ln_QN -- the series g_hat duplicated -- is itself already in the stoch_simul reporting list,
+so removing g_hat loses no reported information.
+
+--- 1. declaration (inside the var(log_deflator = LT_Y) group, au_pac.mod:1875) ---
+    ... ln_Q_ag ln_Q g_hat ln_Q_E ln_Q_div ...
+        (the bare token `g_hat` removed from the group)
+
+--- 2. equation + preceding comment block (au_pac.mod:2889-2895) ---
+	// SUPERSEDED WIRING, kept only as a reporting series: g_hat feeds nothing live. The fiscal
+	// block error-corrects to ln_QN_gc_target / ln_QN_g_target (declared immediately below), which
+	// cumulate potential growth; g_hat = ln_QN was the pre-Stage-P target and no equation reads it.
+	// Behavioural level-EC is data-rejected (G/Y trended up, not cointegrated) -> b0_g/rho_g/phi_g
+	// stay calibrated structural devices. Removal candidate, register 1.-41.
+	[blockname='',name='g_hat']
+	g_hat = ln_QN;
+
+--- 3. steady state (au_pac.mod:3486) ---
+    g_hat          = 0;       // = ln_QN; reporting-only (superseded govt target, see its equation)
+
+--- 4. stoch_simul reporting list (au_pac.mod:4024) ---
+    ... ln_G dln_G_rep g_hat dln_ig ...
+        (the bare token `g_hat` removed from the list)
+
+--- 5. RDP appendix entry (documentation/rdp/appendix/B_parts/B09_fiscal.tex) ---
+% ----------------------------------------------------------
+\medskip
+\noindent\textit{%
+  \texttt{g\_hat}: Government consumption gap; deviation of government consumption
+  growth from its trend, entering domestic demand aggregates.%
+}
+\begin{equation}\tag{B.FI.4}\label{eq:B:g_hat}
+  \hat{g}_{t}
+  \;=\;
+  \Delta\ln g_{t} - g_{g}
+\end{equation}
+
+  /!\ NOTE: this published entry was WRONG on both counts. The equation was g_hat = ln_QN (a
+  level identity on potential output), not a growth gap; and "entering domestic demand
+  aggregates" was false -- g_hat entered nothing. check_appendix_b tests coverage and naming,
+  not the maths inside a correctly-named entry, which is its stated limit. Removing the
+  variable removes the error.
+
+--- 6. RDP glossary row (documentation/rdp/_inventory/var_glossary.tsv:166) ---
+g_hat	endo	$\hat{g}$	Government consumption gap	fraction	seeded from C_variables.tex:120
+  /!\ also wrong: not a gap, not government consumption.

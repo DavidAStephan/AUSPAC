@@ -19,7 +19,7 @@
 # are not error-corrections. The 25 are the corrected inventory recorded in
 # research/otarget_rename_scoping_2026-08-13/FINDINGS_target_convention_premise_check.md;
 # the scoping pass that preceded it found only 10 of them.
-# Plus 6 HAT-KNOWN entries at the end -- non-target uses of `_hat`, Section 4's ratchet. Those
+# Plus 5 HAT-KNOWN entries at the end -- non-target uses of `_hat`, Section 4's ratchet. Those
 # are NOT error-correction candidates and Section 2 deliberately ignores them.
 
 # ---- PAC-block targets (_hat). Bijective with the six pac_model satellites; Section 1 ----
@@ -90,14 +90,14 @@ pv_yh | NOT-EC | PV-vs-target wedge a_c_yh*a_c_pv*(pv_yh - yh_ratio_hat) inside 
 
 # ---- Section 4: `_hat` on something that is NOT an EC target (grandfathered 2026-08-13) ----
 # `_hat` is RESERVED for the six PAC-block targets; Section 1 enforces that bijection but can only
-# see variables that ARE targets. These six carry the suffix without being targets, so they dilute
+# see variables that ARE targets. These five carry the suffix without being targets, so they dilute
 # the signal and Section 1 never reaches them. NOT renamed: rKB_hat and yh_ratio_hat are embedded
 # in h_pac_* parameter names (h_pac_ib_nm_var_rKB_hat_lag_1, h_pac_c_var_yh_ratio_hat_lag_1) and
 # declared in the satellites, so renaming means a full regen + Tier-3 Leg A for a purely cosmetic
-# gain -- the same trade rejected for the `o_` rewrite itself. Pinned so a SEVENTH is blocked.
+# gain -- the same trade rejected for the `o_` rewrite itself. Pinned so a SIXTH is blocked.
+# (g_hat was the sixth; REMOVED from the model 2026-08-13 -- it was read by nothing.)
 BLR_hat | HAT-KNOWN | AR(1) smoothed bank lending rate indicator, not a target
 MAPI_hat | HAT-KNOWN | AR(1) smoothed macroprudential price indicator, not a target
 MAPU_hat | HAT-KNOWN | AR(1) smoothed macroprudential quantity indicator, not a target
 rKB_hat | HAT-KNOWN | auxiliary companion state (rho_rKB_aux/eps_var_rKB) feeding the ib target; in h_pac_ib_nm
 yh_ratio_hat | HAT-KNOWN | auxiliary companion state (rho_yh_aux/eps_var_yh) feeding c_hat; in h_pac_c
-g_hat | HAT-KNOWN | identity g_hat = ln_QN. READ BY NOTHING -- reporting-only leftover of the pre-Stage-P govt wiring; the govt equations error-correct to ln_QN_gc_target/ln_QN_g_target. Removal candidate, register 1.-41
