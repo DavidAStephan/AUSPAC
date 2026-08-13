@@ -876,7 +876,6 @@ parameters
 	s_inc_dom
 	norm_c_inc
 	m_x
-	m_xnr
 	s_div_cst
 	s_div_gds
 	s_div_svc
@@ -1429,7 +1428,10 @@ m_ih = 0.766969862411;   // STAGE K: DERIVED = io_bridge m_ih_io 0.763880 x s_m 
 m_g  = 0.310886456482;   // market VA content of govt (distinct from non-market w_nm_g=0.5771). DERIVED = io_bridge 0.309634 x s_m
 m_gi = 0.686627188928;   // market VA content of GENERAL-GOVERNMENT GFCF. DERIVED = io_bridge m_gi_io 0.683861 x s_m
 m_x  = 0.390780321869;   // market VA content of total exports (resource + ag excluded). DERIVED = io_bridge 0.389206 x s_m
-m_xnr = 0.616933;  // RAW io_bridge basis, deliberately NOT closure-rescaled (no live equation reader; reporting pin only — see SPEC_A_closure.md sec 2.3)
+// m_xnr's RAW io_bridge basis 0.616933 was assigned here and then OVERWRITTEN 160 lines below by the
+// DERIVED two-way form, so the compiled value has always been 0.6194 and this literal was dead. The
+// comment called it a 'reporting pin', which it was not -- nothing reported it. Removed 2026-08-13 (F2)
+// together with a duplicate declaration Dynare had been warning about on every build.
 s_div_cst = 0.129752;   // construction nominal VA share of market-ex-ag VA
 s_div_gds = 0.138829;   // goods-ex-construction (mfg + utilities) nominal VA share
 s_div_svc = 1 - s_div_cst - s_div_gds;   // market services = exact residual
@@ -1456,7 +1458,13 @@ psi_qm_wd   = 0.1987;   // QUANTITY world-demand rationing leg yhat_us(-1) -> q_
 rho_qm_belief    = 0.6301;   // NIW-SUR posterior (prior/structural 0.6352, post sd 0.035)
 psi_qm_wd_belief = 0.0467;   // NIW-SUR posterior (prior/structural 0.1987, post sd 0.010; system pulls the US-gap loading down)
 psi_qm      = 0.0;      // mining utilisation response to commodity PRICE = 0 (supply/capacity-constrained)
-rho_pcomgap = 0.745;    // commodity-price gap persistence (legacy; the live EC speed is now lambda_pcom)
+rho_pcomgap = 0.745;    // DEAD IN THIS FILE and DIVERGENT: no live equation reads it (Dynare lists it as
+                        // unused on every build) and the LIVE EC speed is lambda_pcom = 0.10. The name is
+                        // ALSO declared in dynare/aux/aux_business_inv_m.mod at 0.90 = 1-lambda_pcom, where
+                        // it IS load-bearing -- it sets the companion's pcom_gap persistence. Do not read
+                        // 0.745 as the model's commodity-gap persistence; it is a legacy value this file
+                        // never uses. Flagged 2026-08-13 (F2). Removal blocked only by the param-count
+                        // churn it would cause in the RDP; retire it with the next dimension change.
 lambda_pcom = 0.10;   // P3 (2026-06-25): EC speed of pcom_level toward the trend pcom_bar
 // MINING-investment ECM (theta_ibm reparameterized through the rent share):
 s_rent_m     = 0.50;    // resource-rent share of mining GOS accruing to the FIXED factor

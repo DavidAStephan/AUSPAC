@@ -378,6 +378,20 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
+### 1.-44 ★★ 2026-08-13: `m_xnr` — **a documented "reporting pin" that had been DEAD since it was written, plus a duplicate declaration Dynare warned about on every build. Compiled value UNCHANGED; all three gate reports BIT-IDENTICAL.**
+
+**The defect (F2 of the deep read).** `m_xnr` was declared TWICE in the parameters block (lines 596 and 879) — Dynare emitted `Symbol m_xnr declared twice` on every single build and nothing read it — and assigned TWICE: a literal `0.616933` with a comment calling it the *"RAW io_bridge basis … reporting pin only"*, then the DERIVED two-way form `(m_x - w_x_res*m_xres)/(1 - w_x_res)` 160 lines later. Dynare semantics are last-assignment-wins, so **the compiled value has always been 0.6194286903649058 and the documented 0.616933 was never the pin** — a 0.4% divergence presented as authoritative. It was not even reporting-only in the sense claimed: nothing reports it.
+
+`model_facts.py` handled this correctly all along (it prints both assignments and the last-wins rule) — **the tooling was fine; the source was misleading.**
+
+**Fix.** Duplicate declaration removed (kept line 596, which sits with its twin `n_xnr` and `m_xres`); the dead literal replaced by a comment recording what happened. The twin `n_xnr` was checked and is CLEAN — one declaration, one derived assignment — so the "both twins or neither" rule (§w_iad audit) does not bite: here the asymmetry WAS the defect.
+
+**Falsifier.** Compiled `m_xnr` **unchanged at 0.6194286903649058**; dimensions unchanged 430/92/734 (removing a duplicate declaration does not change the count); `model_object.json` diff is 3 lines, all stamp; **all three stability gates PASS with every report BIT-IDENTICAL**; ten MATLAB-free checks and the full hook exit 0. Preprocessor warnings 17 → 16.
+
+**Also annotated: `rho_pcomgap` is DEAD IN `au_pac.mod` AND DIVERGENT.** It carries 0.745 there, is read by no live equation (Dynare lists it unused every build), and the same name is declared at **0.90** in `dynare/aux/aux_business_inv_m.mod` where it IS load-bearing — it sets the companion's `pcom_gap` persistence, and 0.90 = 1 − `lambda_pcom` is the correct value. A reader taking 0.745 as the model's commodity-gap persistence would be wrong. Annotated rather than deleted: removal churns the param count through the whole RDP. **Retire it with the next dimension change.**
+
+⚠ This defect class — a declared-and-assigned parameter that no equation reads, whose stated value is not the compiled one — is invisible to `find_dead_names.py`, which asks "is the name mentioned anywhere?" not "does an equation read it?". **Dynare's own unused-parameter list answers the right question, is free on every build, and nothing consumes it** (register §1.-43 follow-up (c)).
+
 ### 1.-43 ★★★ 2026-08-13: THE MINING PAC COMPANION WAS WRONG-SIGNED ON THE PERMANENT ToT CHANNEL — **a permanent terms-of-trade IMPROVEMENT was making GDP permanently LOWER (`yhat_au` end −0.042%), and a ratchet re-pinned as recently as 2026-08-11 was pinning that wrong-signed value as the baseline. FIXED: end +0.098%. 733 → 734 params. All three gates PASS; HYBRID/MCE reports BIT-IDENTICAL. Tree DIRTY, Tier-3 OWED.**
 
 **The defect.** `dynare/aux/aux_business_inv_m.mod` mints the frozen `h_pac_ib_m_*` vector — the forward-looking term in mining capex. It modelled the target as AR(0.694) toward `+A·pcom_gap`, implying `d(target)/d(pcom_gap) = +(1−ρ)A = +0.003044`. The live map is `ib_m_hat = A·pcom_level`, implying `−A·λ_pcom = −0.000995`. **Opposite sign.** Under a PERMANENT shock `pcom_gap` goes NEGATIVE while `pcom_level` climbs (the level lags the raised trend), so the expectation pushed the wrong way: mining investment FELL for ~6 quarters after a permanent commodity-price improvement. Under a TRANSITORY shock gap and level move together, so the sign was right — **the companion was correct for the mean-reverting cycle Route B1 built it for (2026-06-25) and wrong for the permanent channel P2 introduced the same day.**
@@ -393,6 +407,8 @@ for the claim's CONSEQUENCE, not just for its wording.**
 **★★★ Aggregate consequence, larger than the mining block.** `check_bk_var`'s non-monetary ratchet: `eps_tot_perm → yhat_au` was **peak −0.213% @Q8, end −0.042%**; it is now **peak +0.107% @Q64, end +0.098%**. `NM_REV_PIN` 0.1988 → 0.9234 and `NM_END_PIN` 0.0417 → 0.0984 — **values only, tolerances UNTOUCHED**, adjudication in `check_bk_var.m`. A permanent shock *should* leave a permanent level effect, so a reversion ratio near 1 is the economically right value and 0.1988 was pinning an artefact.
 
 **Verification.** Three gates PASS; **HYBRID + full-MCE reports BIT-IDENTICAL** (those regimes use the MCE recursion, not the h-vector — a useful internal control); `max|eig(T)|=1.000000` before AND after, so the production spectrum is unchanged (the companion's unit root never enters `au_pac.mod`'s state space); `derive_nominal_pins` 4/4; `derive_supply_pins` PASS; GN identity 2.22e-16; `patch_hpac` 136/136 with only the four mining parameters moving; IRF pin diff 26 lines, all commodity-channel, largest `dln_ib` +0.706→+0.738; Check J re-pinned with `ib_m_hat`'s now-zero self-loading adjudicated; ten MATLAB-free checks + full hook exit 0; paper rebuilt with 733→734 in six places, the D-appendix h-vector count 135→136, and **16 cited IRF values** updated.
+
+**Tier-3 PASS 10/10** (run post-commit on the clean tree; h_pac Leg A diff EMPTY, 5/5 PV literals match, Leg E at the pinned 17). **COMMITTED `87f993ed`, PUSHED.**
 
 **Evidence:** `research/deep_read_2026-08-13/` (FINDINGS_deep_read.md, F1_evidence_irfs.txt, F1_hvector_BEFORE.txt, aux_business_inv_m.mod.BEFORE).
 
