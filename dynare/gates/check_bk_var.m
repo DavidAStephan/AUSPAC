@@ -64,9 +64,17 @@ if NONMON
                                     % initialisation stays readable.
     %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
-    NM_REV_PIN     = 0.1988;                       % pinned |end|/|peak| for that pair
+    NM_REV_PIN     = 0.9234;                       % RE-PINNED 2026-08-13 (F1). Was 0.1988. The mining PAC
+                                                   % companion was minting a WRONG-SIGNED h-vector on the
+                                                   % permanent-ToT channel, so a permanent commodity-price
+                                                   % IMPROVEMENT made yhat_au peak -0.213%% and settle
+                                                   % -0.042%%. With the companion corrected to track
+                                                   % pcom_level (not pcom_gap), it settles +0.098%%. A
+                                                   % PERMANENT shock SHOULD leave a permanent level effect,
+                                                   % so a ratio near 1 is the economically right value and
+                                                   % 0.1988 was pinning a wrong-signed artefact.
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
-    NM_END_PIN     = 0.0417;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-11 W6; the permanent-Dutch-disease channel XM-T2/T3 opened, not drift -- adjudication in AU_PAC_MODEL_RATIONALE.md)
+    NM_END_PIN     = 0.0984;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-13 F1: sign of the permanent-ToT -> GDP response CORRECTED from -0.042 to +0.098; prior re-pin 2026-08-11 W6 at 0.0417 encoded the wrong-signed value. Adjudication: research/deep_read_2026-08-13/)
     NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap
     nm_rev_pin_ok  = true; nm_rev_measured = NaN;
     nm_sgap_ok     = true; nm_sgap_end     = NaN;   % second exempt pair (eps_tot_perm, s_gap)

@@ -1,0 +1,30 @@
+F1 EVIDENCE — mining PAC companion vs live target
+model-sha1 10ec1561da99499562f057cbb23eb1d70b3b1e51 | repo-head 41a4754b | REGIME=0 | 2026-08-13
+
+Manual IRFs from oo_.dr (validated: pcom_gap Q1 reproduces dynare oo_.irfs exactly).
+
+=== manual IRF to eps_tot_perm (+1sd = 0.050) ===
+variable                            Q1         Q2         Q4         Q8        Q20        Q40
+pcom_bar                      0.050000   0.050000   0.050000   0.050000   0.050000   0.050000
+pcom_level                   -0.000000   0.005000   0.013550   0.026085   0.043246   0.049179
+pcom_gap                     -0.050000  -0.045000  -0.036450  -0.023915  -0.006754  -0.000821
+cf_ibm_gap                   -0.000000   0.002500   0.006775   0.013043   0.021623   0.024589
+ib_m_hat                     -0.000000   0.000050   0.000135   0.000260   0.000430   0.000489
+pac_expectation_pac_ib_m      0.000000  -0.000046  -0.000038  -0.000025  -0.000007  -0.000001
+dln_ib_m                     -0.000000  -0.000046  -0.000018   0.000017   0.000022   0.000004
+ln_ib_m_cyc                  -0.000000  -0.000046  -0.000098  -0.000071   0.000230   0.000454
+
+VALIDATION: pcom_gap Q1 should be -0.050000 (matches dynare oo_.irfs)
+
+=== manual IRF to eps_pcom (+1sd = 6.493) ===
+variable                            Q1         Q2         Q4         Q8        Q20        Q40
+pcom_bar                      0.000000   0.000000   0.000000   0.000000   0.000000   0.000000
+pcom_level                    6.493300   8.336748   7.981429   5.409977   1.529614   0.185965
+pcom_gap                      6.493300   8.336748   7.981429   5.409977   1.529614   0.185965
+cf_ibm_gap                    3.246650   4.168374   3.990715   2.704989   0.764807   0.092983
+ib_m_hat                      0.064602   0.082942   0.079407   0.053824   0.015218   0.001850
+pac_expectation_pac_ib_m      0.000000   0.011024   0.008600   0.005596   0.001580   0.000192
+dln_ib_m                      0.006402   0.021342   0.015111   0.002647  -0.003917  -0.000953
+ln_ib_m_cyc                   0.006402   0.027745   0.062053   0.088551   0.053960   0.009516
+
+VALIDATION: pcom_gap Q1 should be -0.050000 (matches dynare oo_.irfs)
