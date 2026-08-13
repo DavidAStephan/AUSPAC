@@ -706,7 +706,7 @@ parameters
 	h_pac_ib_nm_var_yhat_nmk_gap_lag_1
 	h_pac_ib_nm_var_yhat_dw_gap_lag_1
 	h_pac_ib_nm_var_yhat_us_lag_1
-	h_pac_ib_m_constant h_pac_ib_m_var_yhat_nm_lag_1 h_pac_ib_m_var_q_m_gap_lag_1 h_pac_ib_m_var_yhat_nmk_gap_lag_1 h_pac_ib_m_var_yhat_dw_gap_lag_1 h_pac_ib_m_var_i_gap_lag_1 h_pac_ib_m_var_i_gap_lag_lag_1 h_pac_ib_m_var_pi_au_gap_lag_1 h_pac_ib_m_var_u_gap_lag_1 h_pac_ib_m_var_yhat_us_lag_1 h_pac_ib_m_var_pi_us_gap_lag_1 h_pac_ib_m_var_ibar_lag_1 h_pac_ib_m_var_pibar_au_lag_1 h_pac_ib_m_var_pibar_us_lag_1 h_pac_ib_m_var_piQ_lag_1 h_pac_ib_m_var_pi_m_lag_1 h_pac_ib_m_var_dln_pcom_lag_1 h_pac_ib_m_var_pcom_gap_lag_1 h_pac_ib_m_var_pcom_bar_lag_1 h_pac_ib_m_var_ib_m_hat_lag_1
+	h_pac_ib_m_constant h_pac_ib_m_var_yhat_nm_lag_1 h_pac_ib_m_var_q_m_gap_lag_1 h_pac_ib_m_var_yhat_nmk_gap_lag_1 h_pac_ib_m_var_yhat_dw_gap_lag_1 h_pac_ib_m_var_i_gap_lag_1 h_pac_ib_m_var_i_gap_lag_lag_1 h_pac_ib_m_var_pi_au_gap_lag_1 h_pac_ib_m_var_u_gap_lag_1 h_pac_ib_m_var_yhat_us_lag_1 h_pac_ib_m_var_pi_us_gap_lag_1 h_pac_ib_m_var_ibar_lag_1 h_pac_ib_m_var_pibar_au_lag_1 h_pac_ib_m_var_pibar_us_lag_1 h_pac_ib_m_var_piQ_lag_1 h_pac_ib_m_var_pi_m_lag_1 h_pac_ib_m_var_dln_pcom_lag_1 h_pac_ib_m_var_pcom_gap_lag_1 h_pac_ib_m_var_ib_m_hat_lag_1
 	rho_ibm_aux
 	h_pac_n_nm_constant
 	h_pac_n_nm_var_dln_pcom_lag_1
@@ -1086,10 +1086,9 @@ h_pac_ib_m_var_pibar_au_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_piQ_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pi_m_lag_1 = 0.0000000000000000;
-h_pac_ib_m_var_dln_pcom_lag_1 = 0.0010388440078283;
-h_pac_ib_m_var_pcom_gap_lag_1 = 0.0008119812457211;
-h_pac_ib_m_var_pcom_bar_lag_1 = 0.0012625281000000;   // F1 (2026-08-13): commodity TREND loading; minted by regen_hpac/patch_hpac
-h_pac_ib_m_var_ib_m_hat_lag_1 = 0.0000000000000000;
+h_pac_ib_m_var_dln_pcom_lag_1 = 0.0007680221483445;
+h_pac_ib_m_var_pcom_gap_lag_1 = 0.0006086664670615;
+h_pac_ib_m_var_ib_m_hat_lag_1 = 0.0322672896007986;
 h_pac_n_nm_constant = -0.0000010612725929;
 h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000001886402496;
 h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.6944219146701377;
@@ -2244,7 +2243,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if REGIME == 1
 	pac_expectation_pac_ib_m =  (1 - b0_ibm)*beta_pac*pac_expectation_pac_ib_m(+1) + b0_ibm*(ib_m_hat - ib_m_hat(-1));   // MCE-PAC (m=1), mining investment; target ib_m_hat
 @#else
-	pac_expectation_pac_ib_m =  h_pac_ib_m_constant + h_pac_ib_m_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_m_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_m_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_m_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_m_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_m_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_ib_m_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_m_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_m_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_m_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_m_var_ibar_lag_1*ibar(-1) + h_pac_ib_m_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_m_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_m_var_piQ_lag_1*piQ(-1) + h_pac_ib_m_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_m_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_m_var_pcom_gap_lag_1*pcom_gap(-1) + h_pac_ib_m_var_pcom_bar_lag_1*pcom_bar(-1) + h_pac_ib_m_var_ib_m_hat_lag_1*(theta_ibm_cf*(1-s_rent_m)*pcom_gap(-1)/100) + h_pac_ib_m_var_s_gap_lag_1*s_gap(-1) + h_pac_ib_m_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_ib_m_var_g_gap_lag_1*g_dem_gap(-1);   // the target-lag loading acts on the CYCLICAL part of ib_m_hat (= theta_ibm_cf*(1-s_rent_m)*pcom_gap/100, what the belief was minted on), NOT the full
+	pac_expectation_pac_ib_m =  h_pac_ib_m_constant + h_pac_ib_m_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_m_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_m_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_m_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_m_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_m_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_ib_m_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_m_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_m_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_m_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_m_var_ibar_lag_1*ibar(-1) + h_pac_ib_m_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_m_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_m_var_piQ_lag_1*piQ(-1) + h_pac_ib_m_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_m_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_m_var_pcom_gap_lag_1*pcom_gap(-1) + h_pac_ib_m_var_ib_m_hat_lag_1*(theta_ibm_cf*(1-s_rent_m)*pcom_gap(-1)/100) + h_pac_ib_m_var_s_gap_lag_1*s_gap(-1) + h_pac_ib_m_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_ib_m_var_g_gap_lag_1*g_dem_gap(-1);   // the target-lag loading acts on the CYCLICAL part of ib_m_hat (= theta_ibm_cf*(1-s_rent_m)*pcom_gap/100, what the belief was minted on), NOT the full
 @#endif
 
 	[blockname='',name='dln_ib_m']

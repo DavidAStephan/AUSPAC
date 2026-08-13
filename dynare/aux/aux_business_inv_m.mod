@@ -13,7 +13,7 @@ var
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
     piQ             pi_m            dln_pcom
-    pcom_gap        pcom_bar
+    pcom_gap
     ib_m_hat
     ln_ib_m_level
 ;
@@ -21,7 +21,7 @@ var
 varexo
     eps_q           eps_i           eps_pi          eps_q_us
     eps_pi_us       eps_ibar        eps_pibar_au    eps_pibar_us
-    eps_u_gap       eps_piQ         eps_pi_m        eps_pcom        eps_tot_perm
+    eps_u_gap       eps_piQ         eps_pi_m        eps_pcom
     eps_var_ibm     eps_ib_m
     eps_q_m
     eps_q_nmk       eps_q_dw
@@ -72,8 +72,7 @@ rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;
 
 // MINING-investment block (synced to au_pac.mod)
 rho_pcomgap  = 0.90;     // commodity-cycle persistence = (1-lambda_pcom) (P3, matches production at lambda_pcom=0.10; half-life ~6.6q)
-rho_ibm_aux  = 0.694;    // UNUSED since the F1 fix (2026-08-13): the target no longer partial-adjusts. Kept
-                         // declared only so the parameter set is unchanged; remove with the au_pac.mod copy.
+rho_ibm_aux  = 0.694;    // belief-AR persistence of the mining-inv target (mirror rho_ib_aux; calibrated)
 theta_ibm_cf = 1.9898;   // target loading on the quasi-rent cash-flow gap
 s_rent_m     = 0.50;     // resource-rent share to the fixed factor
 b0_ibm       = 0.1269;   // mining-inv ECM speed
@@ -97,7 +96,7 @@ var_model(model_name = esat_business_inv_m, structural,
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
-        'var_pcom_gap', 'var_pcom_bar',
+        'var_pcom_gap',
         'var_ib_m'
     ]);
 
@@ -170,31 +169,10 @@ model;
     [name = 'var_pcom_gap']
     // commodity-price gap accumulator (B1 new belief state). Lagged dln_pcom -> clean VAR(1) (one-period timing
     // seam vs the contemporaneous structural pcom_gap; immaterial for the multi-period PAC forecast).
-    pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1) - eps_tot_perm;   // F1: -eps_tot_perm mirrors the
-    // live identity pcom_gap = pcom_level - pcom_bar. A PERMANENT price shock raises the TREND, so the
-    // GAP opens NEGATIVE on impact. Without this term the companion cannot tell a permanent shock from
-    // a transitory one -- an information gap, not a parameterisation one.
-
-    [name = 'var_pcom_bar']
-    // The I(1) commodity-price TREND. Its presence is what makes the k=0 term of the PAC sum right:
-    // under a permanent shock d(pcom_bar) = +eps and d(pcom_gap) = -eps, which CANCEL in
-    // d(pcom_level) = 0. A gap-only companion sees only the -eps half and gets the sign backwards.
-    // E_t[d pcom_bar_{t+k}] = 0 for k>=1 (driftless RW), so this adds no spurious forward drift.
-    pcom_bar = pcom_bar(-1) + eps_tot_perm;
+    pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1);
 
     [name = 'var_ib_m']
-    // F1 FIX (2026-08-13): the target now tracks the commodity gap ONE-FOR-ONE, matching the LIVE
-    // map ib_m_hat = theta_ibm_cf*(1-s_rent_m)/100 * pcom_level.  The old AR(rho_ibm_aux) partial
-    // adjustment toward +A*pcom_gap implied d(ib_m_hat)/d(pcom_gap) = +(1-rho)*A = +0.003044, where the
-    // live map implies -A*lambda_pcom = -0.000995 -- the WRONG SIGN.  Under a PERMANENT ToT shock
-    // pcom_gap goes NEGATIVE while pcom_level climbs, so the old form made mining investment FALL for
-    // ~6 quarters after a permanent commodity-price improvement (measured; see
-    // research/deep_read_2026-08-13/F1_evidence_irfs.txt).
-    // No unit root is needed: pcom_bar is a DRIFTLESS RW, so E_t[d pcom_bar_{t+k}] = 0 for k>=1 and the
-    // PAC projection of d(target) depends on pcom_gap ALONE.  Tracking A*pcom_gap(-1) reproduces the
-    // live d-map exactly under this file's documented one-period lag convention, and keeps the
-    // companion STATIONARY.
-    ib_m_hat = (theta_ibm_cf*(1-s_rent_m)/100)*(pcom_gap(-1) + pcom_bar(-1)) + eps_var_ibm;
+    ib_m_hat = rho_ibm_aux*ib_m_hat(-1) + (1-rho_ibm_aux)*(theta_ibm_cf*(1-s_rent_m)/100)*pcom_gap(-1) + eps_var_ibm;
 
     [name = 'eq_dln_ib_m_pac']
     diff(ln_ib_m_level) = b0_ibm*(ib_m_hat(-1) - ln_ib_m_level(-1))

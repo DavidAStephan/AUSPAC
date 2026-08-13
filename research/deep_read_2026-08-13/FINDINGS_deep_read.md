@@ -150,158 +150,72 @@ mean-reverting, which weakens that argument.
 
 ---
 
-## F1 — FIXED 2026-08-13 (principal's ruling: faithful Δ-map)
+## F1 — FIX ATTEMPTED, DEFECT INTRODUCED, REVERTED 2026-08-13
 
-### What changed
+**The F1 fix was committed (`87f993ed`), found to break the long run, and reverted. The model is
+back to the pre-F1 specification: the SIGN DEFECT DESCRIBED ABOVE IS LIVE AGAIN and remains open.**
 
-`dynare/aux/aux_business_inv_m.mod` — three edits, source kept at
-`aux_business_inv_m.mod.BEFORE`:
+### What the fix did, and what it broke
 
-```
-pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1) - eps_tot_perm;   // was: no eps_tot_perm
-pcom_bar = pcom_bar(-1) + eps_tot_perm;                              // NEW I(1) trend state
-ib_m_hat = A*(pcom_gap(-1) + pcom_bar(-1)) + eps_var_ibm;            // = A*pcom_level, as live
-                                                                     // was: AR(0.694) toward A*pcom_gap
-```
+The fix added `pcom_bar` — a unit-root state — to the companion so it could distinguish a
+permanent commodity shock from a transitory one. It corrected the sign, confirmed by IRF. **It also
+doubled the long-run response, and I did not check that before committing.**
 
-`au_pac.mod` gains one parameter, `h_pac_ib_m_var_pcom_bar_lag_1`, and its term in the
-`pac_expectation_pac_ib_m` expression. **733 → 734 parameters**; endo/exo unchanged at 430/92.
-
-⚠ **A dead end worth recording.** I first tried a *stationary* companion tracking `A*pcom_gap`
-alone, reasoning that a driftless RW has `E_t[Δpcom_bar_{t+k}] = 0` so the trend contributes nothing
-to the forward sum. **That is true for k ≥ 1 and false for k = 0** — at the shock,
-`Δpcom_bar = +ε` and `Δpcom_gap = −ε` cancel to `Δpcom_level = 0`, and the k=0 term dominates the
-discounted sum. The regenerated loading came back **+0.000812, still positive**. The companion
-genuinely needs the trend state: without it, it cannot distinguish a permanent shock from a
-transitory one. That is an *information* limitation, not a parameterisation one.
-
-### Result — the sign is fixed and the response doubles
-
-| Q | 2 | 4 | 8 | 20 | 40 |
-|---|---|---|---|---|---|
-| `pac_expectation_pac_ib_m` **before** | −0.000046 | −0.000038 | −0.000025 | −0.000007 | −0.000001 |
-| `pac_expectation_pac_ib_m` **after** | **+0.000023** | **+0.000030** | **+0.000042** | **+0.000057** | **+0.000062** |
-| `ln_ib_m_cyc` **before** | −0.000046 | **−0.000098** | −0.000071 | +0.000230 | +0.000454 |
-| `ln_ib_m_cyc` **after** | +0.000023 | +0.000092 | +0.000270 | +0.000710 | **+0.000952** |
-
-`ib_m_hat`, `pcom_level`, `pcom_gap` and `cf_ibm_gap` are **identical** before and after — only the
-expectation changed, not the target. The transitory channel is preserved (`pac_expectation` +0.0120
-vs +0.0110 at Q2, still correctly signed).
-
-### ★★★ The aggregate consequence, which is larger than the mining block
-
-The `check_bk_var` non-monetary ratchet exposed the real scale of it `[stated]`:
+Dynare minted `h_pac_ib_m_var_pcom_bar_lag_1 = 0.0012625281`, which is **exactly `b0_ibm × A`**.
+`pcom_bar` never mean-reverts, so that expectation term never dies. The long-run error-correction
+then solves
 
 ```
-BEFORE:  eps_tot_perm -> yhat_au  peak -0.213% @Q8   end -0.042%
-AFTER:   eps_tot_perm -> yhat_au  peak +0.107% @Q64  end +0.098%
+b0·(target − x) + pac_exp = 0,    with pac_exp → b0·target    ⇒    x → 2·target
 ```
 
-**A permanent improvement in Australia's terms of trade was making GDP permanently LOWER**, and the
-ratchet was pinning that wrong-signed value (`NM_END_PIN = 0.0417`, re-pinned as recently as
-2026-08-11) as the expected baseline. The pins were re-pinned to 0.9234 / 0.0984 — **values only,
-tolerances untouched** — with the adjudication recorded in `check_bk_var.m`.
+Measured at Q399 `[stated]`:
 
-### Verification `[stated]`
+| | `ib_m_hat` | `ln_ib_m_cyc` | `pac_exp` | ratio |
+|---|---|---|---|---|
+| pre-F1 (`41a4754b`) | 0.000497 | 0.000497 | 0.000000 | **1.0000** ✓ |
+| post-F1 (`87f993ed`) | 0.000497 | 0.000994 | 0.000063 | **2.0000** ✗ |
+| after revert | 0.000497 | 0.000497 | 0.000000 | **1.0000** ✓ |
 
-- three stability gates **PASS**; **HYBRID and full-MCE reports bit-identical** (those regimes use
-  the MCE recursion, not the h-vector, so they *must* be unchanged — a useful internal control)
-- `check_bk_var` diff is confined to the commodity rows; `max|eig(T)| = 1.000000` before **and**
-  after, so the production model's spectrum is unchanged — the companion's unit root lives only in
-  h-vector generation, never in `au_pac.mod`'s state space
-- `derive_nominal_pins` 4/4, `derive_supply_pins` PASS, GN identity 2.22e-16
-- `patch_hpac` 136/136; only the four mining parameters moved
-- IRF pin diff: 26 lines, all `eps_pcom`/`eps_q_us` commodity-channel, largest relative move
-  `dln_ib` +0.706 → +0.738
-- ten MATLAB-free checks and the full hook exit 0; paper rebuilt
-- `h_pac_ib_m_var_ib_m_hat_lag_1` → exactly 0 (the target no longer self-lags): adjudicated in
-  `zero_loaded_verdicts.txt` and re-pinned (Check J)
-- paper: 733 → 734 in six places, D-appendix h-vector count 135 → 136, and **16 cited IRF values**
-  updated to the new pins
+The `+0.098%` permanent-GDP figure re-pinned into `NM_END_PIN` was that doubled response. The
+ratchet did its job — it flagged the move and demanded adjudication — and **the adjudication was
+wrong**: I read a number that moved because of a defect as a number that moved because of a fix.
 
-**Tier-3 is OWED** — it requires a clean tree, so it can only run after the commit.
+### Why the obvious repair does not work
 
----
+`pac_model(..., growth = g)` is AUSPAC's established mechanism for a trending target
+(`aux_consumption_dd.mod` mints `kappa_c_gn` this way). Applied to the mining satellite it returns
+`pac_ib_m_pac_growth_neutrality_correction = **NaN**`, against `0.0718` for the working consumption
+case. The reason is structural: `growth=` corrects a **deterministic drift** — a constant `g`, as
+`aux_housing_trend.mod` states outright ("g is a placeholder… the coefficient depends only on the
+discount + AR structure"). The F1 defect comes from **stochastic unit roots**. Different object.
 
-## F2 ★★ `m_xnr` is declared twice and assigned twice; the documented pin value is dead
+### What is actually needed
 
-The preprocessor says so on every build and nobody has read it `[stated]`:
-
-> `WARNING: au_pac.mod: line 337, col 1 - line 983, col 1: Symbol m_xnr declared twice.`
-
-`m_xnr` appears in the `parameters` block at both `:596` and `:879`, and is assigned twice:
+The decomposition is clean and every piece is stationary or a one-off innovation:
 
 ```
-1431: m_xnr = 0.616933;   [superseded]                      // "RAW io_bridge basis … reporting pin only"
-1591: m_xnr = (m_x - w_x_res*m_xres)/(1 - w_x_res);        // DERIVED
+Δtarget = A·Δpcom_gap  +  A·Δpcom_bar  +  Δln_Leff_cyc
 ```
 
-Dynare semantics: last assignment wins, so the compiled value is **0.6194286903649058**, not the
-0.616933 the comment at `:1431` presents as the pin. A 0.4% difference on a value the comment calls
-a "reporting pin". `model_facts.py m_xnr` reports both assignments and the last-wins rule correctly —
-**the tooling is fine; the source is misleading.**
+A driftless RW has `E_t[Δpcom_bar_{t+k}] = 0` for k ≥ 1, so the permanent part contributes **only
+its k=0 term**. In principle a fully stationary companion plus two closed-form host-side terms
+gives both the right sign and `pac_exp → 0`.
 
-The comment's *other* claim ("no live equation reader") is **true** — I verified `m_xnr` appears
-nowhere in the model block `[stated]`.
+⚠ **But I could not reproduce Dynare's h-vector convention by hand** — my derivation gives −0.000549
+where Dynare produces +0.000812 for the stationary case. **That gap is exactly how F1 went wrong:
+the fix was validated against a sign and never against the long run.** Re-scoping this work must
+start from the Dynare PAC solution convention (Adjemian, Bokan, Darracq Pariès, Müller & Zimic
+2024, the paper ECB-MC cites) rather than from pattern-matching, and must carry **both** acceptance
+tests:
 
-Fix is a one-line deletion of the dead literal plus one of the two declarations. Comment-only-plus-
-declaration, so the byte-identity falsifier applies.
+1. the permanent-ToT IRF is correctly signed, **and**
+2. `ln_ib_m_cyc / ib_m_hat → 1` at Q399.
 
----
+### Lesson
 
-## F3 ★★ 99 parameters are unused in the production build, and `find_dead_names.py` reports zero
+**An h-vector loading on a unit-root state is a permanent expectation term, and a permanent
+expectation term rescales the long run.** Any future change that puts a non-stationary state into a
+belief companion must be checked against the long-run EC ratio, not only against an IRF sign. The
+attempts are preserved under `f3_attempts/`.
 
-Also from the preprocessor, also unread `[stated]`. Breakdown:
-
-| group | n | verdict |
-|---|---|---|
-| `h_pac_ih_*` | 21 | **documented dead** (2026-07-04 T3 audit), verified still true |
-| `h_pac_ib_nm_*` | 23 | same |
-| discount/PV factors (`beta_pac`, `beta_uip`, `kappa_10`, …) | 8 | expected — regime/PVMODE-conditional branches |
-| `iad` family (`mu_iad_*`, `N_iad_*`, …) | 20 | not triaged |
-| other | 27 | not triaged |
-
-The 44 dead h-vector parameters are a **known, adjudicated** state: `ih` and `ib_nm` use the
-analytical `kappa_pac_*` form in REGIME=0/2 and the MCE recursion in REGIME=1, so their h-vectors
-are "kept declared and regen-patched only as the belief-vintage record". I verified the claim still
-holds — `h_pac_ih` and `h_pac_ib_nm` are referenced on **0** model-block lines in **any** regime
-branch, while the other four families are referenced on exactly 1 each `[stated]`. Not a defect, but
-worth knowing that Tier-3 Leg A regenerates and guards 44 parameters no equation reads.
-
-⚠ **The tooling gap.** `find_dead_names.py` reports "PARAM: 0 with no reference anywhere" against
-Dynare's 99. Both are correct about different questions — it asks "is this name mentioned in any of
-391 sources?", Dynare asks "does an equation read it?". A parameter mentioned only in a comment, an
-estimator, or a shielded family passes the first and fails the second. The `h_pac_*` shield, added
-to suppress 43 false positives, is what hides the 44 genuinely-unread ones. **Dynare's own unused
-list is strictly stronger for this purpose and is free on every build — nothing consumes it.**
-
----
-
-## What I checked and found clean
-
-- **Unit-class bridges.** Spot-checked the targets that mix classes. `n_hat` mixes unbridged
-  percent-class `i_gap`/`pi_au_gap` into a fraction-class target — but `a_n_i = a_n_pi = a_n_u = 0`,
-  all three **pinned in `zero_loaded_pin.txt`**, so no 100× error. `c_hat`, `ib_m_hat`, `ih_hat` all
-  carry visible `/100` bridges. Doctrine holding.
-- **`@#if` branch asymmetry** (the M7 class). The `s_gap` PVMODE branches differ by
-  `rho_s*s_gap(-1)` and scale the NFA leg `(1-rho_s)*alpha_s_nfa` vs bare `alpha_s_nfa` — that is
-  the *correct* pairing to equalise the long-run loading, not drift. The nested `COMFX` blocks
-  quasi-difference in the AR branch and not in the other, again correctly, and are commented as
-  such.
-- **Steady state.** `assert_ss_resid` max static residual 1.776e-15 against a 1e-6 tolerance, in
-  all three regimes. The 15 "not assigned a value" SS warnings are the PAC expectations and
-  belief states, which are legitimately solved rather than assigned.
-- **Zero-loaded channels.** 87 exactly-zero parameters, all pinned and adjudicated.
-- **Dead names.** 0 endogenous, 0 exogenous with no reference.
-
----
-
-## Recommended order
-
-1. **F1** — re-specify `aux_business_inv_m.mod` against `pcom_level` (and consider the
-   `ln_Leff_cyc` anchor), regenerate, measure the IRF change to `eps_tot_perm`. This is a model
-   change: full battery plus Tier-3.
-2. **F3 tooling** — make the build's unused-parameter list a checked artefact. It is the cheapest
-   guard available (free on every compile) and it is what surfaced F1.
-3. **F2** — delete the dead `m_xnr` literal and the duplicate declaration.
-4. Triage the 47 untriaged unused parameters (`iad` family and the tail).
