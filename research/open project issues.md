@@ -378,6 +378,29 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
+### 1.-45 ★★★ 2026-08-13: CHECK N BUILT — **the guard gap that let the mining companion go wrong-signed for seven weeks is closed, the 99 unused parameters are triaged and ratcheted, and `ln_Leff_cyc` is MEASURED to a decision point. Model BIT-UNTOUCHED. Tree DIRTY.**
+
+Closes all three follow-ups owed by §1.-43.
+
+**(a) The guard gap — `dynare/aux/check_satellite_fidelity.py`, pre-commit Check N.** ⚠⚠ **Tier-3 Leg A verifies the h-vector matches what the satellite PRODUCES; nothing verified the satellite matches the LIVE MODEL.** Leg A passed 10/10 throughout the seven weeks the mining companion was wrong-signed. Three sections, MATLAB-free, reads no `model_object.json` so it cannot go stale:
+- **S1** — a shared parameter name must hold the same value in a satellite and `au_pac.mod`. Check K's doctrine generalised from `build_pv_var.m` to the six satellites; catches the `rho_pcomgap` 0.745-vs-0.90 class.
+- **S2** — every endogenous driver of a live PAC target must be a state the companion carries. This is F1 in its general form (`pcom_level`/`pcom_bar` were in the live target and in no satellite). A ratchet, because satellites are legitimately simplified.
+- **S3** — parameters declared but read by no equation, recomputed from the `.mod`.
+
+⚠ **Its stated limit, recorded in the docstring: set membership is not specification equivalence.** A companion holding all the right states can still load them with the wrong sign — S2 would have caught F1 (the trend states were absent) but **cannot** catch a sign error among states that are all present. No cheap guard replaces the arithmetic in §1.-43.
+
+**Verified by falsification, 4 tests:** a `b0` divergence on a live h-vector block fires S1; a companion losing a live driver fires S2; a new declared-but-unread parameter fires S3; the control passes.
+
+**★★ S1's initial sweep found 25 value divergences — triaged, and the reassuring part is what is NOT there.** `b0_*` is the ONLY satellite coefficient that enters the h-vector (it sets the discount δ=(1−b0)·β_pac), and **all four LIVE h-vector blocks are in sync** (`b0_c` 0.2006, `b0_n` 0.5034, `b0_pQ` 0.2577, `b0_ibm` 0.1269). The one `b0` divergence is **`b0_ih`: satellite 0.2974 vs live 0.5397** — pre-promotion — and it is latent only because `h_pac_ih_*` is adjudicated DEAD (2026-07-04). **If `h_pac_ih` is ever revived it must be synced FIRST or the vector is minted at the wrong discount.** Same for `sigma_nm` (0.545 vs 0.5366) on the dead `ib_nm` block. The rest are name collisions (`beta_pc_m`/`gamma_oil` — the satellite copies ARE au_pac's `*_belief` twins, already synced by Check A), dead au_pac copies (`lambda_i`, `rho_pcomgap`), or declaratory-equation coefficients that never enter the projection (`b1_ih`, `b2_c`, `b3_c`, `b5_n`).
+
+**(b) The 99 unused parameters — triaged and ratcheted (94 by Check N's counting, which treats a parameter used in ANY regime branch as live; Dynare's 99 is the REGIME=0 view).** Two large legitimate groups dominate: the 44 `h_pac_ih_*`/`h_pac_ib_nm_*` (adjudicated dead, kept as the belief-vintage record) and the regime/PVMODE-conditional discount factors. The remainder is genuine debt, pinned as a set rather than individually — **the ratchet's job now is to block the NEXT one.** ⚠ `find_dead_names.py` asks "is the name mentioned in any of 391 sources?" and Dynare asks "does an equation read it?"; the `h_pac_*` shield added to kill 43 false positives is exactly what hid the real ones. **Check N S3 asks Dynare's question, free, on every build.**
+
+**(c) `ln_Leff_cyc` — MEASURED, and it is a DESIGN QUESTION, not a defect.** Contribution to `ib_m_hat`: under `eps_tot_perm` and `eps_pcom` it is ~1e-21, **exactly 0.00%** — the commodity shocks the companion exists to price are unaffected, so this is **not a second F1**. But under **`eps_pop_bar` it is 100% of the response, +0.001131 @Q40 — LARGER than the entire permanent-ToT response (+0.000489)**. Under that shock the mining PAC expectation contributes nothing while the target moves permanently: a **missing anticipation term**, not a wrong-signed one — the EC leg still does the work, without foresight. **Closing it means adding `ln_Leff_cyc` AND a population shock to a companion Route B1 built explicitly to price the COMMODITY cycle, i.e. expanding the insulated belief VAR (a closed ruling) rather than fixing a bug. LEFT OPEN FOR ADJUDICATION** — the measurement is recorded in the Check N pin so it cannot be forgotten. Evidence: `research/deep_read_2026-08-13/F3_evidence_ln_Leff_cyc.txt`.
+
+⚠ **The Check N pin was gitignored on creation — the THIRD time in one day** (Check J's pins, Check M's pin, now this). The blanket `*.txt` at `.gitignore:19` catches every new guard input by default. Negated before first commit.
+
+**Verification.** Model BIT-UNTOUCHED — no `.mod` or satellite edit; eleven MATLAB-free checks and the full hook exit 0.
+
 ### 1.-44 ★★ 2026-08-13: `m_xnr` — **a documented "reporting pin" that had been DEAD since it was written, plus a duplicate declaration Dynare warned about on every build. Compiled value UNCHANGED; all three gate reports BIT-IDENTICAL.**
 
 **The defect (F2 of the deep read).** `m_xnr` was declared TWICE in the parameters block (lines 596 and 879) — Dynare emitted `Symbol m_xnr declared twice` on every single build and nothing read it — and assigned TWICE: a literal `0.616933` with a comment calling it the *"RAW io_bridge basis … reporting pin only"*, then the DERIVED two-way form `(m_x - w_x_res*m_xres)/(1 - w_x_res)` 160 lines later. Dynare semantics are last-assignment-wins, so **the compiled value has always been 0.6194286903649058 and the documented 0.616933 was never the pin** — a 0.4% divergence presented as authoritative. It was not even reporting-only in the sense claimed: nothing reports it.

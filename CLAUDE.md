@@ -145,6 +145,8 @@ are referenced by regex in `patch_hpac.m`);
 `python3 dynare/aux/check_zero_loaded.py` (**Check J**, the zero-loaded-live-channel guard — see
 below);
 `python3 dynare/aux/check_target_convention.py` (**Check M**, the ECM-target naming guard — see
+below);
+`python3 dynare/aux/check_satellite_fidelity.py` (**Check N**, the satellite-vs-live guard — see
 below); and
 `python3 dynare/aux/check_prose_staleness.py --all` (advisory sweep of parameter claims in
 prose — the blocking form is pre-commit **Check G**, which judges only the lines a commit
@@ -165,6 +167,26 @@ guard fails on the *next* case rather than restating the known ones. Verified ag
 historical cases. Its stated limit: a loading ratio is not a variance contribution, so it catches
 "the coefficient is orders of magnitude too small" and **not** "the coefficient is fine but the
 state never moves".
+
+**Tier-3 Leg A checks the SPLICE, not the SPECIFICATION.** Leg A verifies that the h-vector in
+`au_pac.mod` matches what the satellite *currently produces*. **Nothing verified that the satellite
+matches the live model.** Those are different questions, and for seven weeks only the first had a
+guard: the mining companion modelled its target as AR(0.694) toward `+A*pcom_gap` while the live map
+was `A*pcom_level`, an **opposite-signed** loading, and a permanent terms-of-trade *gain* was making
+GDP permanently *lower*. Leg A passed 10/10 throughout. `check_satellite_fidelity.py` (**Check N**,
+2026-08-13) closes it: S1 shared parameter names must hold the same value in satellite and
+`au_pac.mod` (Check K's doctrine generalised to the six satellites — it catches the `rho_pcomgap`
+0.745-vs-0.90 class); S2 every driver of a live PAC target must be a state the companion carries,
+ratcheted because satellites are legitimately simplified; S3 parameters declared but read by no
+equation. ⚠ **Its stated limit: set membership is not specification equivalence.** A companion
+holding all the right states can still load them with the wrong sign — S2 would have caught F1
+(the trend states were absent) but cannot catch a sign error among states that are all present.
+
+**`find_dead_names.py` and Dynare answer different questions.** The tool asks "is this name
+mentioned in any of 391 sources?", so a comment or estimator mention counts as liveness; Dynare asks
+"does an equation read it?". It reports 0 dead parameters against Dynare's ~99, and the `h_pac_*`
+family shield — added to suppress 43 false positives — is exactly what hides the genuinely unread
+ones. **Check N S3 recomputes Dynare's question from the `.mod`**, MATLAB-free, and ratchets it.
 
 **Nothing knew what an ECM target was.** A 2026-08-13 pass proposing ECB-MC's `O`-prefix rename
 counted 10 error-correction targets across 2 conventions off a grep. The model carries **25 across

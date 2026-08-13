@@ -132,6 +132,14 @@ dynare/*.png
 #     immediately above; caught here before first commit rather than after. ---
 !dynare/aux/target_convention_pin.txt
 
+# --- Check N ratchet (negated 2026-08-13). check_satellite_fidelity.py is USELESS without this:
+#     satellite_fidelity_pin.txt carries the adjudicated VALUE-OK / MISSING-OK / UNUSED-OK
+#     exceptions (140 at creation). Untracked, a fresh clone auto-creates a pin from whatever the
+#     tree happens to say, certifying the current state as correct by construction and permanently
+#     disarming the ratchet. THIRD occurrence of this trap in one day (Check J's pins, Check M's
+#     pin, now this) -- the blanket *.txt at line 19 catches every new guard input by default. ---
+!dynare/aux/satellite_fidelity_pin.txt
+
 # --- Tracked supply-block data (negated 2026-07-28). dynare/supply_data.mat and
 #     supply_data_sector.mat were NEVER tracked and had gone missing, which silently killed the
 #     whole report_hac_tstats battery AND thirteen estimators (they are loaded by

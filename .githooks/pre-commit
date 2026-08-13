@@ -33,6 +33,12 @@ Blocks on:
      longer existed. Carries a verified allowlist for legitimate name-collisions/unit bridges.
   F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
      no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
+  N. a SATELLITE that no longer matches the LIVE model (dynare/aux/check_satellite_fidelity.py,
+     2026-08-13): a shared parameter name holding different values in a satellite and au_pac.mod,
+     a driver of a live PAC target the companion cannot see, or a newly declared parameter no
+     equation reads. Closes the gap that let the mining companion go wrong-signed for seven weeks:
+     Tier-3 Leg A checks satellite->splice fidelity, NOTHING checked satellite<->live-model
+     fidelity. Fires on au_pac.mod OR any dynare/aux/aux_*.mod.
   M. an ECM-target naming violation in au_pac.mod (dynare/aux/check_target_convention.py,
      2026-08-13): `_hat` used for something that is not one of the six PAC blocks (or a PAC
      block whose target is not `_hat`), or a new/removed error-correction target not reflected
@@ -375,6 +381,19 @@ def main():
             if r.returncode != 0:
                 failures.append(
                     "ECM-TARGET CONVENTION violated:\n" + r.stdout.rstrip())
+
+    # ---- Check N: satellite-vs-live fidelity guard (2026-08-13) ----
+    # Trigger is deliberately WIDE -- au_pac.mod OR any aux_*.mod -- because the defect is a
+    # DIVERGENCE and either side can open it, exactly like Check L. Fast, MATLAB-free.
+    if touch_literals or touch_hsources:
+        satfid = os.path.join(REPO, "dynare", "aux", "check_satellite_fidelity.py")
+        if not os.path.isfile(satfid):
+            warnings.append("check_satellite_fidelity.py not found; skipped Check N")
+        else:
+            r = subprocess.run([sys.executable, satfid], capture_output=True, text=True)
+            if r.returncode != 0:
+                failures.append(
+                    "SATELLITE/LIVE DIVERGENCE:\n" + r.stdout.rstrip())
 
     # ---- Check H: demand-weight closure guard (2026-08-02) ----
     # S = w_qn_nm, S_nmk = w_qn_nmk, sum_d o_d_k = m_k, phi_mcapex_dom = (1-omega_m_imp)*m_ib
