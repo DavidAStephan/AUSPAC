@@ -245,16 +245,23 @@ pp('\n== regime ordering (%s vintage) ==', VINTAGE);
 pp('yhat_au troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.yhat(1), trough.yhat(2), trough.yhat(3));
 pp('ln_Q  troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.lnQ(1), trough.lnQ(2), trough.lnQ(3));
 [~, shallowest] = max(trough.yhat);          % least negative = shallowest
+[~, deepest]    = min(trough.yhat);
 regnames = {'VAR','MCE','HYBRID'};
-if shallowest == 2
-    pp('ordering: MCE SHALLOWEST -- §11.1 ruling PRESERVED (deeper = more negative).');
-    if trough.yhat(1) > trough.yhat(3)
-        pp('  sub-ordering MCE < VAR < HYBRID (VAR/HYBRID rank is NOT ruled; informational).');
+% 11.1 RE-ADJUDICATED 2026-08-14 (register 1.-48 resolution C): the i_10y counter-cyclical
+% premium now reads the BELIEF pv_u_gap in every regime (its calibration space; ECB-(RE)BASE
+% doctrine), which removed the artificial MCE financial easing that had delivered MCE-shallowest
+% -- and had the MCE business-investment response WRONG-SIGNED (+1.05% on a tightening). The
+% ruled property is now: premium expectation-content REGIME-INVARIANT; ordering MCE DEEPEST
+% (real-side MCE consumption/wage expectations anticipate the recession; all components fall).
+if deepest == 2
+    pp('ordering: MCE DEEPEST -- §11.1 (2026-08-14 re-adjudication, register 1.-48) HOLDS.');
+    if trough.yhat(3) > trough.yhat(1)
+        pp('  sub-ordering HYBRID < VAR < MCE by depth (HYBRID/VAR rank is NOT ruled; informational).');
     else
-        pp('  sub-ordering MCE < HYBRID < VAR (VAR/HYBRID rank is NOT ruled; informational).');
+        pp('  sub-ordering VAR < HYBRID < MCE by depth (HYBRID/VAR rank is NOT ruled; informational).');
     end
 else
-    pp('*** ORDERING CHANGED: shallowest regime is %s, not MCE -- §11.1 ruling BROKEN, re-read it before citing. ***', regnames{shallowest});
+    pp('*** ORDERING CHANGED: deepest regime is %s, not MCE -- §11.1 (as re-adjudicated 2026-08-14) BROKEN, re-read register 1.-48 before citing. ***', regnames{deepest});
 end
 
 fclose(fid);

@@ -1,0 +1,16 @@
+========== au_pac forward-regime gate (full-MCE / REGIME=1) ==========
+config flags: -DREGIME=1
+decision rule solved (finite ghx): 1
+explosive eig (|.|>1): 11   forward-looking nsfwrd: 11   [BK needs equal]
+max|eig| = 2.221326322   [DRIFT TRIPWIRE: pin 2.221311789, tol 1e-05 rel, measured drift +6.54e-06 => drift_ok=1]
+  [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the
+   jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]
+max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
+100bp eps_i IRF: yhat_au peak -0.5728% (end +0.0079%) ; s_gap peak -0.5992% ; nfa_gdp peak -0.8621% (end +0.0933%, tail drift 0.0051)
+  [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
+PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 0.9771 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7392% [pin +0.7645, tol 0.02 => tot_ok=0]
+NOMINAL block: pi_au peak -0.1199%/q [<0.15] ; pi_w peak -0.3871%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.5992% mean -0.2896% trough -0.5992% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.2171% @Q15 / trough -0.5992% @Q4 => ratio 0.362293 vs pin 0.227971 (+0.02)  fx_phase_ok=0]
+FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=0 pop=1 tot=0  => FAIL
+===================================================

@@ -1295,6 +1295,13 @@ rho_wdrcap  = 0.90;   // ln_wdr_cap smoothing (half-life ~6.6q at 0.90); LR gain
 chi_i10y_u  = 0;      // TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray
 chi_m_cyc = 0.50;   // SR cyclical import leakage.
 chi_i10y_pv = 4.00;   // CANDIDATE 2026-08-08: 4.00 (calibrated-disclosed). Looks large but pv_u_gap is the ANNUITIZED
+                      // 2026-08-14 (register 1.-48, resolution C): this coefficient now multiplies the BELIEF pv_u_gap
+                      // literal in ALL regimes -- its original calibration space -- because under full-MCE the forward
+                      // pv_u_gap is a 3.3x-larger object and the un-transported premium made the MCE 10y RALLY -0.58pp
+                      // ann on a 100bp hike, flipping the SIGN of MCE business investment (+1.05%). The belief block is
+                      // now compiled in every regime as the financial-market expectation satellite (ECB-(RE)BASE keeps
+                      // its VAR-expectations premium across all expectation settings, wp2965 2.1); the wage curve's MCE
+                      // object is pv_u_gap_mce. Evidence: research/shock_longrun_2026-08-14/ (mon_decompose.py).
 kappa_mqc = 0.0;   // RETIRED (the x100 mining-capacity inflation it cancelled is now fixed at source)
 // commodity-absorption smoothing: qn_m_abs = rho_abs*qn_m_abs(-1)+(1-rho_abs)*ln_QN_m (MP-exogenous).
 rho_abs = 0.90;
@@ -1836,7 +1843,11 @@ varexo
 	eps_u_meas   // Shock absorbing residual misfit in measured-unemployment reporting; PERCENT/pp class; not survey measurement error
 ;
 
-@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
+// Belief-VAR states: declared in ALL regimes since 2026-08-14 (register 1.-48 resolution C).
+// Under full-MCE they are the FINANCIAL-MARKET expectation satellite: the i_10y counter-cyclical
+// premium reads the belief pv_u_gap literal in every regime (ECB-(RE)BASE keeps its
+// VAR-expectations premium across all expectation settings, wp2965 2.1 -- the paper's own cited
+// precedent, now implemented literally). Insulated: driven only by shared shocks, no live feedback.
 var
     b_yhat_nm   b_q_m_gap   b_yhat_nmk_gap   b_yhat_dw_gap
     b_i_gap     b_i_gap_lag b_pi_au_gap b_u_gap          b_yhat_us
@@ -1844,7 +1855,6 @@ var
     b_s_gap   // F5 (2026-07-04) FX belief state
     b_s_gap_lag   // F5: shadow lag state (mirrors b_i_gap_lag)
 ;
-@#endif
 
 // ===== forward-PV cycle anchors (PVMODE_*==1 branches only; the production REGIME=0 build is unchanged) =====
 // The belief-VAR PV literals price ONLY the cycle: every b_* state is a stationary gap, so a permanent
@@ -1871,7 +1881,8 @@ var pv_anchor_uip;    // slow anchor of the UIP rate differential for pv_i_uip (
 var pv_anchor_rlh;    // slow anchor of the real lending-rate gap for pv_r_lh_gap (SS=0)
 @#endif
 @#if PVMODE_ugap == 1
-var pv_anchor_ugap;   // slow anchor of u_gap for pv_u_gap (SS=0)
+var pv_anchor_ugap;   // slow anchor of u_gap for the MCE wage-slack PV (SS=0)
+var pv_u_gap_mce;     // full-MCE wage-slack PV (register 1.-48 resolution C: the wage curve's forward object; the i_10y premium keeps reading the belief pv_u_gap)
 @#endif
 
 log_trend_var(log_growth_factor = g_m) LT_M;
@@ -1983,8 +1994,8 @@ var cp_gap;                         // sovereign/country risk premium
 
 model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (false-positives on scaled yhat_nm_dem); ss_ok is the real safety net
 
-// === INSULATED BELIEF VAR equations (REGIME=0 only) ==============================
-@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
+// === INSULATED BELIEF VAR equations (ALL regimes since 2026-08-14; register 1.-48 resolution C:
+//     under full-MCE this block is the financial-market expectation satellite for the i_10y premium) ===
     [blockname='',name='b_yhat_nm']
     b_yhat_nm = lambda_q*b_yhat_nm(-1) - sigma_q*(b_i_gap(-1) - b_pi_au_gap(-1)) + delta*b_yhat_us(-1) + phi_g_belief*b_g_gap(-1) + eps_q;   // + E4 fiscal spillover
 
@@ -2021,7 +2032,6 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 
     [blockname='',name='b_yhat_us']
     b_yhat_us = lambda_q_us_belief*b_yhat_us(-1) + eps_q_us;   // BELIEF posterior (ESAT-BVAR 2026-07-03; wired 2026-07-09) -- kept in sync with dynare/aux/*.mod companion
-@#endif
 
 	[blockname='',name='pQ_level']
 	// CES dual-cost VA-price composite (GDP deflator): non-mining clone + mining + govt (Baumol) + dwelling slices.
@@ -2564,17 +2574,27 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	u_gap = -ln_n_level + phi_lfp * lfp_gap;   // + participation into the live unemployment gap (phi_lfp)
 
 	[blockname='',name='pv_u_gap']
-@#if PVMODE_ugap == 0
+	// ALWAYS the belief-VAR literal (all regimes since 2026-08-14, register 1.-48 resolution C):
+	// the i_10y counter-cyclical premium reads THIS object in every regime, so chi_i10y_pv=4.00
+	// keeps its calibration space (the belief VAR) under full-MCE. The wage curve's MCE object is
+	// pv_u_gap_mce below.
 	pv_u_gap = -0.002452946949*b_g_gap(-1) -0.000010710115*b_s_gap(-1) +0.000128789138*b_s_gap_lag(-1) -0.016525198653*b_yhat_nm(-1) -0.000246269001*b_q_m_gap(-1) -0.000364821090*b_yhat_nmk_gap(-1) -0.000622946932*b_yhat_dw_gap(-1) +0.000597137321*b_i_gap(-1) -0.000098901798*b_pi_au_gap(-1) +0.061631799618*b_u_gap(-1) -0.001588843636*b_yhat_us(-1) +0.000000116076*(piQ(-1)-pi_ss_au) -0.000002393761*(pi_m(-1)-pi_ss_au) -0.000000745833*dln_pcom(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
-@#else
-	pv_u_gap =  (1 - beta_w) * (u_gap - pv_anchor_ugap) + beta_w * pv_u_gap(+1);   // cycle-anchored: prices u_gap relative to its slow anchor -> fixed point 0, matching the belief-VAR branch
+
+@#if PVMODE_ugap == 1
+	[blockname='',name='pv_u_gap_mce']
+	pv_u_gap_mce =  (1 - beta_w) * (u_gap - pv_anchor_ugap) + beta_w * pv_u_gap_mce(+1);   // full-MCE WAGE-slack PV (cycle-anchored, register 1.-47): read by pi_w only. The premium leg deliberately does NOT read this -- see pv_u_gap above.
 	[blockname='',name='pv_anchor_ugap']
 	pv_anchor_ugap = rho_pv_anchor * pv_anchor_ugap(-1) + (1 - rho_pv_anchor) * u_gap;
 @#endif
 
+@#if PVMODE_ugap == 1
+  @#define WAGE_PV = "pv_u_gap_mce"
+@#else
+  @#define WAGE_PV = "pv_u_gap"
+@#endif
 	[blockname='',name='pi_w']
 	// wage Phillips. kappa_spill = aggregate mining build-phase wage spillover (~0).
-	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * pv_u_gap + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1)
+	pi_w =  lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * @{WAGE_PV} + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1)
 	     + eps_w;   // removed the +kappa_w*(u_star_gap/100) NAIRU leg
 
 	[blockname='',name='dln_n_star_bar']
@@ -3318,6 +3338,7 @@ steady_state_model;
 @#endif
 @#if PVMODE_ugap == 1
     pv_anchor_ugap = 0;
+    pv_u_gap_mce   = 0;
 @#endif
 
     // E-SAT
@@ -3738,11 +3759,10 @@ steady_state_model;
     // HP-filtered trend GDP growth, demeaned
     dy_bar_gap     = 0;
 
-    // Insulated belief VAR shadow states (REGIME=0 only): all gaps -> 0 at SS
-@#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0) || (PVMODE_i == 0) || (PVMODE_iuip == 0) || (PVMODE_rlh == 0)
+    // Insulated belief VAR shadow states (ALL regimes since 2026-08-14, register 1.-48): all gaps -> 0 at SS
     b_yhat_nm = 0; b_q_m_gap = 0; b_yhat_nmk_gap = 0; b_yhat_dw_gap = 0;
     b_i_gap = 0; b_i_gap_lag = 0; b_pi_au_gap = 0; b_u_gap = 0; b_yhat_us = 0; b_g_gap = 0; g_dem_gap = 0;
-@#endif
+    b_s_gap = 0; b_s_gap_lag = 0;   // hygiene 2026-08-14: were never SS-assigned (Dynare defaulted them)
     // === gap-closure SS (gaps SS=0; i_dep/piQ_phil_rep at their anchors) ===
     ph_eq          = 0;
     uc_trend       = 0;

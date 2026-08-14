@@ -647,24 +647,24 @@ Table~\ref{tab:regimes} documents the three regimes. All three gates pass under 
 \end{table}
 
 \paragraph{Regime ordering in monetary transmission.}
-For a 100~bp cash-rate tightening the output-gap troughs are full-MCE $-0.376$~per cent (at
-quarter~7), HYBRID $-0.448$~per cent (at quarter~8) and VAR $-0.493$~per cent (at
-quarter~9); the corresponding real-GDP troughs are $-0.351$ (full MCE, Q6), $-0.471$ (HYBRID, Q8)
-and $-0.514$~per cent (VAR, Q9)
+For a 100~bp cash-rate tightening the output-gap troughs are HYBRID $-0.508$~per cent (at
+quarter~6), VAR $-0.530$~per cent (at quarter~7) and full-MCE $-0.587$~per cent (at
+quarter~6); the corresponding real-GDP troughs are $-0.526$ (HYBRID, Q6), $-0.550$ (VAR, Q7)
+and $-0.610$~per cent (full MCE, Q6)
 (\texttt{CURRENT\_IRF\_PINS.txt}; \texttt{check\_bk\_var\_report.txt} and
 \texttt{check\_bk\_report\_regime1.txt}/\texttt{regime2.txt}). The forward financial PVs --- the
 long rate and the exchange rate --- jump on impact under HYBRID and full-MCE rather than
 building slowly through the backward-VAR path, which opens the WACC chain and the UIP block
-sooner.  \emph{That does not make the forward regimes deeper: it makes them shallower.} The
-entire three-regime spread on the gap trough is $0.117$~percentage points, and the gap and the
-level now agree on the ordering in every regime. Versions of this paper through the
-2026-07-28 vintage reported a clean VAR $<$ MCE $<$ HYBRID amplification ordering and explained
-it by financial jumpers dominating partially-offsetting real-side jumpers; the ordering
-inverted at the 2026-08-04 re-pin (\texttt{repin\_irf} emits an explicit
-\texttt{*** ORDERING CHANGED ***} banner), and since the 2026-08-08 theta-zero closure it is
-MCE-shallowest with a mechanism that was measured rather than inferred --- the counter-cyclical
-term premium prices the \emph{expected} labour-gap path into the market long rate, which under
-model-consistent expectations anticipates the whole recession.
+sooner; under full MCE the forward-looking \emph{real-side} expectations (consumption, wages)
+additionally anticipate the recession, which is what makes that regime the deepest.  Versions
+of this paper through the 2026-07-28 vintage reported a clean VAR $<$ MCE $<$ HYBRID
+amplification ordering; the 2026-08-08 theta-zero closure produced an MCE-shallowest ordering
+that the 2026-08-14 re-adjudication retired as a specification artifact --- the counter-cyclical
+term premium's coefficient, calibrated against the belief-companion expectation, was multiplying
+the $3.3\times$ larger model-consistent present value under full MCE, easing financial
+conditions artificially (and driving MCE business investment wrong-signed).  The premium's
+expectation content is now regime-invariant (the belief companion is compiled in every regime as
+the financial-market expectation satellite), and the ordering is full-MCE deepest.
 Section~\ref{sec:properties} carries the mechanism and the evidence.
 
 Whatever the ordering, it is not a hierarchy of ``more forward-looking is

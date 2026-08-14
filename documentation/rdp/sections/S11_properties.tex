@@ -391,15 +391,22 @@ variable-rate cash-flow complex is the most distinctively Australian element of 
 transmission mechanism.
 
 \paragraph{Regime ordering and the forward-amplification verdict.}
-The three expectation regimes produce output-gap troughs whose ordering became, at the
-2026-08-08 theta-zero-closure vintage, a \emph{designed and separated} property rather than
-the knife-edge earlier versions of this paper disclosed
+The three expectation regimes produce output-gap troughs whose ordering was re-adjudicated at
+the 2026-08-14 vintage, when the counter-cyclical term premium's expectation content was made
+regime-invariant (see below)
 (Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  The ordering by depth is
+now
 \begin{equation}
-  \text{MCE }(-0.5243\%) \;<\; \text{Hybrid }(-0.5327\%) \;<\; \text{VAR }(-0.5451\%),
+  \text{Hybrid }(-0.5082\%) \;<\; \text{VAR }(-0.5299\%) \;<\; \text{MCE }(-0.5868\%),
   \label{eq:regime_ordering}
 \end{equation}
-with the MCE trough at Q5, the Hybrid trough at Q6 and the VAR trough at Q7.
+i.e.\ \textbf{full-MCE is the deepest regime}, with the MCE trough at Q6, the Hybrid trough at
+Q6 and the VAR trough at Q7 (output-gap basis; the GDP-level troughs are $-0.5264$, $-0.5503$
+and $-0.6103$ per cent respectively).
+[\textsc{superseded}: from the 2026-08-08 theta-zero closure to 2026-08-14 the published
+ordering was MCE shallowest ($-0.5243$, $-0.5327$, $-0.5451$ at the last such vintage); the
+re-adjudication below explains why that ordering was an artifact of the premium's
+expectation-object scale.]
 The spread is $0.021$\,pp, against a $0.141$\,pp parameter-uncertainty band for the VAR
 trough alone.  [\textsc{superseded}: at the 2026-08-08 theta-closure vintage the same
 ordering held at $-0.3758$, $-0.4481$ and $-0.4929$ per cent, a spread of $0.117$\,pp; at the
@@ -423,44 +430,52 @@ The ordering itself is unaffected.
 this paper through the 2026-07-28 vintage reported Hybrid deepest, then (2026-08-02 through
 2026-08-07 vintages) MCE deepest, and in both cases disclosed the ordering as unadjudicated:
 the troughs were separated by less than a fifth of the parameter band, so no mechanism story
-was identified.  The theta-zero closure changed that.  The counter-cyclical term premium
-$\chi_{i10y,pv}$ prices the \emph{expected} labour-gap path $PV_t(u^{gap})$ into the market
-long rate: under full MCE that present value is model-consistent and anticipates the entire
-recession, so financial conditions ease immediately and the trough is shallow and early ---
-whereas under the VAR and Hybrid regimes the same object is the backward belief-companion
-literal, which reacts only as beliefs update.  This asymmetry is not an inference from the
-ordering; it was measured directly during the closure design
-(\texttt{research/theta\_zero\_closure\_2026-08-08/DIAG\_PV.txt}: the premium moves the MCE
-trough from $-0.532$ to $-0.327$ while moving the VAR trough only from $-0.548$ to
-$-0.450$).  MCE-shallowest is also the FR-BDF end-point pattern
-(\citet{lemoine2019frbdf}, Fig.~6.2.2) and the ECB-(RE)BASE finding that full-MCE monetary
-responses are \emph{dampened} by households and firms looking through transitory shocks
-(WP2965).  Retaining a cyclical premium term when the model is switched to
-model-consistent expectations is family practice rather than an AUSPAC device:
-ECB-(RE)BASE, when it moves bond pricing to forward-looking expectations, explicitly keeps
-``an estimated counter-cyclical factor, notably related to VAR-expectations on the output
-gap'' across \emph{all} of its expectations settings rather than re-deriving the premium
-model-consistently in each (\citealt{adjemian2024ecbrebase}, §2.1).  The published
-precedent is therefore for the premium's survival under MCE, which is what makes the
-regime ordering above a property of the premium's expectation content rather than an
-artefact of switching the term on and off.  The earlier C17 robustness result (scaling $\alpha_{s,uip}$ in the forward
-branches; fix-fleet C17, 2026-07-23) was established against a superseded ordering and does
+was identified.  The theta-zero closure appeared to change that: the counter-cyclical term
+premium $\chi_{i10y,pv}$ prices the \emph{expected} labour-gap path $PV_t(u^{gap})$ into the
+market long rate, and under full MCE that present value anticipated the entire recession, so
+financial conditions eased immediately and the trough was shallow and early.
+\textbf{The 2026-08-14 re-adjudication retired that mechanism as a specification
+inconsistency, not a property.}  The coefficient $\chi_{i10y,pv}=4.00$ was calibrated against
+the belief-companion literal; under full MCE the same coefficient multiplied the
+model-consistent present value, an object $3.3\times$ larger under the monetary shock
+(peak $4.9\times10^{-4}$ against $1.5\times10^{-4}$), so the ten-year rate \emph{rallied} by
+$0.58$\,pp annualised on a 100\,bp tightening --- far outside Australian event-study evidence
+--- and MCE business investment \emph{rose} $+1.05$ per cent after a tightening, a
+wrong-signed component response that had gone unmeasured because no battery row reported
+investment.  ECB-(RE)BASE's own practice decides the repair: it keeps ``an estimated
+counter-cyclical factor, notably related to VAR-expectations on the output gap'' across
+\emph{all} of its expectations settings rather than re-deriving the premium
+model-consistently in each (\citealt{adjemian2024ecbrebase}, §2.1).  AUSPAC now implements
+that precedent literally: the insulated belief companion is compiled in every regime as the
+financial-market expectation satellite, and the premium reads the \emph{belief} $PV_t(u^{gap})$
+literal in all three regimes --- its original calibration space --- while the wage curve's
+full-MCE slack expectation is a separate object.  The premium's expectation content is
+thereby regime-invariant by construction (the full-MCE premium reproduces the belief scale
+exactly: peak $0.0151$ against $0.0150$\,pp), every expenditure component falls on a
+tightening in every regime, and the ordering above --- full-MCE deepest, because
+forward-looking consumption and wage expectations anticipate the recession while financial
+pricing no longer artificially eases --- is the property that survives.  Full-MCE deepest
+also restores the pre-closure pattern this paper reported at the 2026-08-02 through
+2026-08-07 vintages (then undisclosed as unadjudicated), now with a tested mechanism.
+The earlier C17 robustness result (scaling $\alpha_{s,uip}$ in the forward branches;
+fix-fleet C17, 2026-07-23) was established against a superseded ordering and does
 not transfer.
 
 The real-GDP trough agrees with the gap ordering in every regime ---
-MCE ($-0.4799\%$ at Q5) $<$ Hybrid ($-0.5432\%$ at Q6) $<$ VAR ($-0.5506\%$ at Q7) ---
-where the pre-closure vintage had the level and the gap disagreeing on the middle regime.
+Hybrid ($-0.5264\%$ at Q6) $<$ VAR ($-0.5503\%$ at Q7) $<$ MCE ($-0.6103\%$ at Q6).
 
-The unemployment gap tracks the same ordering, and the separation is large.  Under full MCE
-the unemployment-gap peak is $+0.2203$\,pp at Q8 --- under half the other two and the
-earliest --- because employment is a forward-looking PAC under REGIME=1 and, with the
-expected-gap premium easing financial conditions ahead of the trough, looks through the
-transitory shock.  In the two regimes with backward labour blocks employment error-corrects
-mechanically and unemployment rises much further: $+0.4645$\,pp at Q11 under the VAR and
-$+0.4599$\,pp at Q11 under Hybrid.
-On the report-only linear measure $u^{meas}_{rep}$ the same ordering holds at smaller
-magnitudes ($+0.1773$\,pp at Q7 under MCE, $+0.3639$\,pp at Q10 under the VAR and
-$+0.3620$\,pp at Q10 under Hybrid).
+The unemployment gap orders the regimes differently, and the contrast is informative.  Under
+full MCE the unemployment-gap peak is $+0.2745$\,pp at Q8 --- well under the other two and
+the earliest --- because employment is a forward-looking PAC under REGIME=1 and looks through
+the transitory shock even as the deeper demand trough passes; in the two regimes with
+backward labour blocks employment error-corrects mechanically and unemployment rises
+further and later: $+0.4858$\,pp at Q12 under the VAR and $+0.4538$\,pp at Q11 under Hybrid.
+So full-MCE pairs the \emph{deepest} output trough with much the \emph{smallest} unemployment
+response --- the labour market, not the financial market, is where model-consistent
+expectations damp the shock.
+On the report-only linear measure $u^{meas}_{rep}$ the same pattern holds
+($+0.2185$\,pp at Q7 under MCE, $+0.3738$\,pp at Q11 under the VAR and
+$+0.3550$\,pp at Q10 under Hybrid).
 All figures in this subsection are from \texttt{CURRENT\_IRF\_PINS.txt} at the current vintage.
 These regime identities are anchored by the eigenvalue signatures in
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}: $n_{\exp}=11$ identifies full MCE,

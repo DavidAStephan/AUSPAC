@@ -116,7 +116,7 @@ pop_ok = solved && ~isnan(pop_lr) && (abs(pop_lr - 1) <= POP_LR_TOL);
 tot_ok = solved && ~isnan(tot_lr) && (abs(tot_lr - tot_pin) <= TOT_LR_TOL);
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
 FX_WIN       = 12;                                              % transmission horizon, quarters
-FX_PHASE_PIN = struct('R2', 0.769819, 'R1', 0.227971);          % |hump|/|trough|; both re-pinned 2026-08-14 (forward-PV cycle anchors; R2 -0.027 = trough deepened toward the belief branch, R1 +0.014; research/shock_longrun_2026-08-14/)
+FX_PHASE_PIN = struct('R2', 0.769819, 'R1', 0.371863);          % |hump|/|trough|; R2 re-pinned 2026-08-14 (forward-PV cycle anchors); R1 re-pinned 2026-08-14 AGAIN at register 1.-48 resolution C (belief-satellite premium): the MCE premium is now belief-scale, so the early appreciation is less offset and the Q15 hump is relatively larger -- 0.228 -> 0.372, still well below the 1.0 sign-reversal boundary (research/shock_longrun_2026-08-14/)
 FX_PHASE_TOL = 0.02;                                            % ABSOLUTE. Adjudicate and re-pin; never widen.
 if regnum_eig == 1, fx_phase_pin = FX_PHASE_PIN.R1; else, fx_phase_pin = FX_PHASE_PIN.R2; end
 fx_trough = NaN; fx_tq = NaN; fx_hump = NaN; fx_hq = NaN; fx_ratio = NaN;

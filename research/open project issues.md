@@ -378,6 +378,97 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
+### 1.-48 ★★★ 2026-08-14: REGIME=1 BUSINESS INVESTMENT WAS WRONG-SIGNED ON THE MONETARY SHOCK — **RESOLVED same day (principal-instructed, "try C first"): RESOLUTION C IMPLEMENTED. The belief-VAR block is now compiled in ALL regimes as the financial-market expectation satellite, and the i_10y counter-cyclical premium reads the BELIEF `pv_u_gap` literal in every regime — its original calibration space — while the wage curve's full-MCE object is the new `pv_u_gap_mce`. The MCE premium reproduces the belief scale EXACTLY (peak 0.0151pp vs R0's 0.0150), all MCE components now fall on a tightening (IB −1.43%, IH −0.84%, C −1.73%), and §11.1 is RE-ADJUDICATED to MCE-DEEPEST. All three gates PASS; R0/R2 builds unchanged. The scaled-transport candidate below is retained as the record of the rejected first attempt.**
+
+<!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: df7bb123 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 (au_pac.mod carries only a comment beyond this sha) -->
+
+**THE MEASUREMENT** (found the moment the battery gained investment rows, `df7bb123`; decomposition
+`research/shock_longrun_2026-08-14/mon_probe.m` + `mon_decompose.py`): under a 100bp `eps_i`,
+REGIME=1 business investment **rises +1.05% @Q11** (R0 −0.91, R2 −1.10), mirrored under the
+world-demand boom (R1 −0.22 vs R0/R2 +0.13/+0.11). Decomposed exactly (identity residual 6e-14):
+`pv_u_gap` under full-MCE is the forward PV of the true u path — peak **4.92e-4 vs 1.50e-4** for
+the belief-VAR literal (3.27×) — and `chi_i10y_pv = 4.00` was calibrated against the belief
+object (theta-zero closure, 2026-08-08). The premium term (−0.197 %/q) swamps `i_10y_eh` (+0.066),
+so the MCE 10y **RALLIES −0.58pp annualised on a 100bp hike** → WACC −0.056 → `uc_k_gap` −0.086 →
+`ib_hat` +1.44%. The wage curve shares the same 3.3× object (`kappa_w·pv_u_gap`) but
+re-equilibrates benignly (pi_w peaks nearly regime-identical); the premium leg is the one
+consumer that flips a sign. Empirical anchor: AU event studies put the 10y at **+20–40bp per
++100bp cash surprise**; −58bp is far outside evidence.
+
+**THE CANDIDATE FIX, TESTED AND REVERTED** (evidence kept:
+`STANDARD_SHOCKS_chi_transport_variant.txt`, `check_bk_regime1_chi_transport_variant.txt`, both in
+the research folder): a `PVMODE_ugap==1`-guarded transport `chi_i10y_pv = 1.2224 = 4.00 × 0.3056` [superseded]
+(the measured monetary-shock pv ratio; R0/R2 byte-untouched). It works as intended — all MCE
+components fall (IB −1.29, IH −0.84, C −1.72), the premium lands at belief scale (−0.069 vs R0's
+−0.060), the MCE 10y is near-flat — **and it breaks three adjudicated objects**:
+1. **§11.1 (S11_properties.tex): MCE trough −0.592 @Q6 becomes the DEEPEST** (VAR −0.550, HYBRID
+   −0.526). The ruled MCE-shallowest ordering's *tested mechanism* is precisely this premium leg
+   ("financial conditions ease immediately", DIAG_PV.txt: the premium moves the MCE trough
+   −0.532→−0.327), and the paper cites ECB-(RE)BASE §2.1 keeping its VAR-expectations premium
+   unchanged across ALL expectation settings as the family precedent for `chi` surviving MCE
+   untransported.
+2. The **`tot_ok` pin fires**: the transport moves R1's `eps_tot_perm` GDP destination off 0.7645
+   by >0.02 (the premium re-prices commodity expectations too) — the §1.-47 guard doing its job.
+3. `fxphase` fires (ratio off the 0.227971 pin).
+MCE gate under the transport: `fxphase=0 tot=0 => FAIL` (drift/BK/nominal/pop all pass).
+
+**THE CONFLICT, STATED HONESTLY.** The §11.1 ruling and a right-signed MCE investment response
+are not simultaneously available at `chi=4.00`: the ordering was adjudicated on GDP troughs
+(2026-08-08) **before any battery row measured investment**, and the shallowness is delivered
+partly by an investment channel working in reverse. FR-BDF gets MCE-shallowest WITHOUT this
+(wp736 Fig 6.2.2/A.2: all MCE components fall; the damping runs through consumption/PAC
+expectations). The ECB-REBASE precedent cuts the other way: keep the premium untransported and
+accept its consequences. Options for the principal:
+- **(A) Keep §11.1 as ruled** (`chi=4.00` everywhere): document the MCE investment sign as a
+  known artifact of the premium's expectation content (battery note); cost — a wrong-signed
+  component response in the benchmark regime, and an MCE 10y far outside event-study evidence.
+- **(B) Land the transport** (`chi=1.2224` guarded): right-signed components, belief-scale
+  premium; cost — §11.1 re-adjudicated to MCE-deepest (spread −0.042pp vs VAR; earlier paper
+  vintages had MCE-deepest and called it knife-edge), S11 rewritten, `tot_ok`/`fxphase`/EIG
+  re-pinned, and the ECB-REBASE precedent argument retired from the paper.
+- **(C) Re-derive the premium under MCE properly** (a model-consistent term premium instead of a
+  scaled reduced form) — the theoretically clean version of (B), more work, same ruling cost.
+**Recommendation (this session's): (B) or (C)** — a component sign error plus a counterfactual
+10y response is a worse property than losing an ordering claim that was adjudicated blind to
+both facts. ~~NOT actioned~~ **ACTIONED same day: the principal instructed "try (C) first"; (C)
+landed cleanly** — see the header. Implementation details: belief declarations/equations/SS
+unguarded (12 `b_*` states now in every build; `b_s_gap`/`b_s_gap_lag` gained the explicit SS
+zeros they had always lacked; the R1-orphaned `g_dem_gap` SS line is now live in all regimes);
+`pv_u_gap` is the belief literal everywhere (single-sourced — the regen machinery's target line
+is untouched); `pv_u_gap_mce` (forward, §1.-47-anchored) is read by `pi_w` alone via a `WAGE_PV`
+preprocessor macro. R1 endo 420→433. **Verification:** MCE gate PASS with eig drift +9.6e-06
+INSIDE tol (no re-pin needed — the jumper complex barely moved), `pop_ok` 0.9736, **`tot_ok`
++0.7467 vs pin 0.7645 INSIDE tol** (the destination held, unlike the rejected transport);
+`fxphase` re-pinned 0.227971→0.371863 with the adjudication note (spec change: less
+early-appreciation offset; still far below the 1.0 sign-reversal boundary). HYBRID and VAR gates
+PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q7, HYBRID −0.526
+@Q6, MCE −0.610 @Q6 (ln_Q) — MCE DEEPEST**; `repin_irf`'s ordering guard re-pointed to assert
+the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
+−0.121) but stay inside the nominal bounds with margin.
+
+### 1.-49 ★★ 2026-08-14: MONETARY-SHOCK CONSUMPTION IS 4× MARTIN / 5× ECB-BASE — **DECOMPOSED to a single estimated leg; the institutional (DSR) story is NOT the driver; double-counting hypothesis stated and TESTABLE. OPEN — follow-up (i) is the next job here.**
+
+<!-- model-sha1: 076ded8dd68958d6f9aa4fa064289baef047c6e4 | repo-head: df7bb123 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Full evidence: `research/shock_longrun_2026-08-14/FINDINGS_consumption_monetary.md` (flow-exact
+decomposition, identity residual 1.2e-17). Headline: under the standard 100bp eps_i, R0 consumption
+falls −1.47% @Q12 vs MARTIN's ≈−0.3/−0.4 on the SAME experiment design (RBA Bulletin 04/2025
+Graph 4) and ECB-BASE's −0.27 (Fig D.3). Decomposed: the ENTIRE response is the estimated direct
+rate leg `b2_c = −0.71` (−1.47 cumulated @Q12) plus the belief-expectation channel (−0.66); the
+mortgage-DSR cash-flow leg is **−0.08, tiny — and that part MATCHES the RBA** ("the cash flow
+channel plays a relatively small role"; MARTIN's cash-flow C contribution ≈ −0.15). The target
+`c_hat` moves only −0.30. `b2_c` is an ESTIMATE (x1 battery: −0.63..−0.97, HAC |t| 1.9–2.8) so
+under the coefficient policy it stands. **The overshoot mechanism [inferred]: double-counting** —
+`b2_c` is a reduced-form slope fitted on data where expectation channels operated, and the model
+stacks a belief-expectation term on top; FR-BDF carries the rate ONLY inside the expectation PV,
+ECB-BASE only a consumer spread. Mirror gap: MARTIN's dwelling investment "stands out" (≈−2%)
+while AUSPAC's IH falls only −0.42 — AUSPAC routes through C what MARTIN routes through housing.
+**Follow-up (i), NOT run:** re-estimate `b2_c` controlling for the `pac_expectation` regressor
+(constructible in data space from fitted E-SAT states) in the x1 framework — directly tests the
+double-count. (ii) FR-BDF-style fold-into-PV re-spec (adjudication needed). (iii) accept as the
+documented AU consumption-led feature. Until (i) runs, label the −1.47 as: estimated, internally
+consistent, 4× the RBA's own model, mechanism plausibly double-counted.
+
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
 <!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: c5dab9c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
