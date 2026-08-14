@@ -73,7 +73,7 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %   Never widen EIG_DRIFT_TOL to make a change fit -- that is the failure mode this replaced.
 % Why the tolerance is far tighter than any real change, and the dated PIN HISTORY of every
 % past re-pin: research/AU_PAC_MODEL_RATIONALE.md (keyed 'check_bk.m').
-EIG_PIN = struct('R2', 1.089633474, 'R1', 2.221311789);   % R2 re-pinned 2026-08-14 (second): b2_c -0.71 -> -0.1812 (register 1.-49 remedy (a)) moved the jumper root +2.50e-04 rel, determinacy intact. Prior same-day re-pin: forward-PV cycle anchors, -1.42e-04 rel (research/shock_longrun_2026-08-14/)
+EIG_PIN = struct('R2', 1.089633474, 'R1', 2.221480327);   % R1 re-pinned 2026-08-14: a_ih_uc -0.3132 -> -0.4966 + h_pac_ih regen (register 1.-50 (a)) moved the MCE jumper root +7.59e-05 rel (the ih_hat law is forward-solved in R1), determinacy intact; R2 unmoved (premium reads the backward belief literal). R2 re-pinned same day (second): b2_c -0.71 -> -0.1812 (register 1.-49 remedy (a)), +2.50e-04 rel. Prior: forward-PV cycle anchors, -1.42e-04 rel (research/shock_longrun_2026-08-14/)
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end

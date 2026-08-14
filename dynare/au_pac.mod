@@ -1006,24 +1006,24 @@ h_pac_c_var_yhat_dw_gap_lag_1 = 0.0062470971668826;
 h_pac_c_var_yhat_us_lag_1 = 0.0013966751285800;
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 b2_ih = 0;
-h_pac_ih_constant = 0.0000100217375355;                                                            // frozen VAR-belief PAC constant, dwelling investment
-h_pac_ih_var_dln_pcom_lag_1 = 0.0000037643324366;
-h_pac_ih_var_i_gap_lag_1 = -0.0017537995760268;
+h_pac_ih_constant = 0.0000095786326832;                                                            // frozen VAR-belief PAC constant, dwelling investment
+h_pac_ih_var_dln_pcom_lag_1 = 0.0000035970405438;
+h_pac_ih_var_i_gap_lag_1 = -0.0025277641314533;
 h_pac_ih_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_ih_var_ibar_lag_1 = 0.0000000000000000;
 h_pac_ih_var_ih_hat_lag_1 = 0.1275747978398046;
-h_pac_ih_var_piQ_lag_1 = -0.0000002671863182;
-h_pac_ih_var_pi_au_gap_lag_1 = 0.0008432824473416;
-h_pac_ih_var_pi_m_lag_1 = 0.0000132428280126;
+h_pac_ih_var_piQ_lag_1 = -0.0000002553372453;
+h_pac_ih_var_pi_au_gap_lag_1 = 0.0008039401466134;
+h_pac_ih_var_pi_m_lag_1 = 0.0000126538939722;
 h_pac_ih_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_ih_var_pibar_au_lag_1 = -0.0000290104217513;
+h_pac_ih_var_pibar_au_lag_1 = -0.0000277243690200;
 h_pac_ih_var_pibar_us_lag_1 = 0.0000000000000000;
-h_pac_ih_var_u_gap_lag_1 = 0.0213707643229211;
-h_pac_ih_var_yhat_nm_lag_1 = 0.0639438990802850;
-h_pac_ih_var_q_m_gap_lag_1 = 0.0120306796154875;
-h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0125094449601901;
-h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0149400607335290;
-h_pac_ih_var_yhat_us_lag_1 = 0.0029324021683684;
+h_pac_ih_var_u_gap_lag_1 = 0.0308785864473576;
+h_pac_ih_var_yhat_nm_lag_1 = 0.0623329565020536;
+h_pac_ih_var_q_m_gap_lag_1 = 0.0119943576308766;
+h_pac_ih_var_yhat_nmk_gap_lag_1 = 0.0124454359206632;
+h_pac_ih_var_yhat_dw_gap_lag_1 = 0.0149072398242310;
+h_pac_ih_var_yhat_us_lag_1 = 0.0028746018906284;
 a_n_pop = 1;   // Loads the population-growth deviation dln_pop_bar(-1) into the non-mining employment target n_hat; LR effect is a_n_pop/(1-rho_n_aux).
 b2_n = -0.0048;   // Δn lag 2
 b3_n =  0.0201;   // Δn lag 3
@@ -1123,19 +1123,19 @@ rho_g_belief = 0.7399;  // E4 fiscal belief-state persistence (govt-demand HP-ga
 phi_g_belief = 0.0284;  // (E4) -- data-informed (contraction 51%)
 // E4 h-vector slots for the new g_gap companion state (values written by patch_hpac after regen):
 h_pac_c_var_g_gap_lag_1 = 0.0009754905880503;
-h_pac_ih_var_g_gap_lag_1 = 0.0022949545818914;
+h_pac_ih_var_g_gap_lag_1 = 0.0021712780960338;
 h_pac_n_nm_var_g_gap_lag_1 = 0.0021071371835744;
 h_pac_ib_nm_var_g_gap_lag_1 = -0.0002834286020699;
 h_pac_ib_m_var_g_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_g_gap_lag_1 = 0.0016289772355474;
 h_pac_c_var_s_gap_lag_1 = 0.0002762479404304;
-h_pac_ih_var_s_gap_lag_1 = 0.0003357299537693;
+h_pac_ih_var_s_gap_lag_1 = 0.0003208738090344;
 h_pac_n_nm_var_s_gap_lag_1 = -0.0000261000630407;
 h_pac_ib_nm_var_s_gap_lag_1 = -0.0001436828361110;
 h_pac_ib_m_var_s_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_s_gap_lag_1 = 0.0084548860781871;
 h_pac_c_var_s_gap_lag_lag_1 = -0.0004977976049127;
-h_pac_ih_var_s_gap_lag_lag_1 = -0.0004822436677339;
+h_pac_ih_var_s_gap_lag_lag_1 = -0.0004609113877219;
 h_pac_n_nm_var_s_gap_lag_lag_1 = 0.0000454554502447;
 h_pac_ib_nm_var_s_gap_lag_lag_1 = 0.0002429051379392;
 h_pac_ib_m_var_s_gap_lag_lag_1 = 0.0000000000000000;
@@ -1294,7 +1294,18 @@ chi_wdrcap  = 1;      // CANDIDATE 2026-08-08: ON. capacity-absorption SMOOTHING
 rho_wdrcap  = 0.90;   // ln_wdr_cap smoothing (half-life ~6.6q at 0.90); LR gain 1 => same LR absorption as contemp form
 chi_i10y_u  = 0;      // TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray
 chi_m_cyc = 0.50;   // SR cyclical import leakage.
-chi_i10y_pv = 4.00;   // CANDIDATE 2026-08-08: 4.00 (calibrated-disclosed). Looks large but pv_u_gap is the ANNUITIZED
+chi_i10y_pv = 1.00;   // RE-SIZED 2026-08-14 (register 1.-50 (b), calibrated-disclosed; was 4.00, CANDIDATE 2026-08-08).
+                      // The 4.00 was PEER-B-equivalent damping (finblock ri10y -0.55*rnu_gap, premium swing ~-0.24pp ann on
+                      // 100bp eps_i) -- but PEER-B's -0.55 is that model's ENTIRE reduced-form 10y equation, while AUSPAC
+                      // stacks the premium ON TOP of an explicit EH term whose expected-easing content already carries the
+                      // cyclical decline: the b2_c defect class (register 1.-49), reduced-form total transplanted as an
+                      // increment. Measured consequence: the 10y LEVEL fell -0.19pp ann on a 100bp hike (mon_decompose:
+                      // EH +0.10, premium -0.24) -- the old note's "yield-curve inversion of empirical size" conflated the
+                      // SLOPE inverting (true) with the LEVEL falling (contradicted by the AU high-frequency evidence: action
+                      // surprises move the long end positively but attenuated -- RBA RDP 2023-04 Hambur-Haque [magnitude
+                      // range, not point-verified]). At 1.00 the premium leg is ~-0.06pp ann and the 10y response is small
+                      // positive, EH-dominated. Identification instrument still OWED (1.-21); flight-to-quality damping
+                      // retained at quarter strength. Looks large but pv_u_gap is the ANNUITIZED
                       // 2026-08-14 (register 1.-48, resolution C): this coefficient now multiplies the BELIEF pv_u_gap
                       // literal in ALL regimes -- its original calibration space -- because under full-MCE the forward
                       // pv_u_gap is a 3.3x-larger object and the un-transported premium made the MCE 10y RALLY -0.58pp
@@ -1958,7 +1969,16 @@ beta_phy     = 0.0;     // RETIRED: cyclical house-price LEVEL target not AU-ide
 beta_phuc    = 0.0;     // RETIRED: cyclical user-cost LEVEL target not AU-identified (cyclical real-rate already enters dln_ph via alpha_ph_r)
 c_eg_h       = 0.5481;  // expected-capital-gain loading in the housing user cost (= c_eg)
 rho_tau_prop = 0.90;    // property-tax-rate gap persistence
-a_ih_uc      = -0.3132;  // Composite housing user-cost loading in ih_hat (XM-H1, LIVE)
+a_ih_uc      = -0.4966;  // Composite housing user-cost loading in ih_hat (XM-H1, LIVE).
+                         // RE-ESTIMATED 2026-08-14 (register 1.-50 (a)): was -0.3132, the re-routed LEGACY magnitude of the
+                         // retired T2.7 policy-rate leg, which XM-H1 adopted unchanged while recording the family 7-9x higher.
+                         // x6_ih_usercost spec C (LR level of HP(1e5)-detrended dwelling inv on the demeaned data-built uc
+                         // composite, 1993-2024, COVID-dummied): A_UC = -1.65 pp per percent of uc (OLS t -2.5, HAC t -1.8/-1.9,
+                         // stable ex-COVID) => a_ih_uc = -1.65*(1-rho_ih_aux) = -0.4966. The model-consistent replay objects are
+                         // UNIDENTIFIED (spec A t~0; spec B endogeneity-positive) -- same weak identification the original
+                         // "not AU-identified" retirement hit -- so this is the estimate the data supports, NOT the family value:
+                         // still ~5x below ECB-BASE/FR-BDF implied sensitivity; divergence remains open and disclosed
+                         // (research/family_comparison_2026-08-14/results_x6_ih_usercost.txt).
 omega_dep    = 0.70;    // CASH-rate share of the deposit-rate anchor
 spread_dep   = -0.15;   // mean deposit-rate margin BELOW the blended anchor (pct/q)
 rho_dep      = 0.80;    // deposit-rate repricing smoothing

@@ -56,7 +56,47 @@ re-run `mon_decompose.py` long-rate split at the current vintage.
    (AUSPAC routes the monetary drag through C; the family routes it through investment) is
    the joint print of these two facts plus the consumption stack.
 
-## Candidates (NOT actioned — adjudication owed; register §1.-50)
+## RESOLUTION (same day, principal-directed "implement all, testing carefully")
+
+All three candidates were taken to estimation/adjudication; two landed, one closed negative:
+
+**(a) ADOPTED — `a_ih_uc` −0.3132 → −0.4966, the estimate not the family value.**
+`x6_ih_usercost.m` (three specs, object-identity first): the model-consistent replay objects
+are UNIDENTIFIED (spec A: t ≈ −0.05; spec B: uc coefficient +1.68, t 2.6 — the procyclical-rates
+endogeneity that presumably killed the original attempt), while the data-built composite
+(spec C) gives A_UC = −1.65 pp per percent of uc (OLS t −2.5, HAC −1.8/−1.9, stable ex-COVID).
+Under "never impose a stylised fact against a significant estimate", the family value (~−8)
+cannot be imposed over spec C; transcribed a_ih_uc = −1.65×(1−0.699) = −0.4966. The ~5×
+remaining family divergence stays OPEN and disclosed at the assignment site. Satellite
+`aux_housing_inv.mod` a_ih_i synced to the live magnitude (−0.004966 effective) and
+`h_pac_ih` REGENERATED (rate loading −0.00175 → −0.00253).
+
+**(b) ADOPTED — `chi_i10y_pv` 4.00 → 1.00 (calibrated-disclosed re-size).**
+Diagnosis sharpened at provenance: the 4.00 reproduced PEER-B's ri10y −0.55·rnu_gap damping —
+but that is PEER-B's ENTIRE reduced-form 10y equation, and AUSPAC stacked it on top of an
+explicit EH term: the b2_c defect class again (reduced-form total transplanted as an
+increment). The old calibration note's "yield-curve inversion of empirical size" conflated the
+SLOPE inverting (empirically true) with the LEVEL falling (contradicted by the AU
+high-frequency evidence — RBA RDP 2023-04 (Hambur–Haque): action surprises move the long end
+positively but attenuated [magnitude range, not point-verified]). At 1.00 the 10y response is
+small-positive and EH-dominated (+0.09pp ann peak vs −0.19 before). The §1.-21 identification
+instrument remains OWED; flight-to-quality damping retained at quarter strength.
+
+**(c) CLOSED NEGATIVE — `b0_ib` stands at 0.096.** `x7_b0ib_model_object.m`: on the replayed
+model-consistent EC object the data wants 0.024 free (t 0.55) / 0.002 offset-form (t 0.18) —
+SLOWER than live, not faster. The slow transmission is the AU data speaking; do not re-chase.
+
+**Acceptance (all post-change):** three BK gates PASS (one ratchet adjudicated: R1 EIG_PIN
++7.59e-05 rel — the ih_hat law is forward-solved in R1; R2 unmoved since the premium reads the
+backward belief literal); VAR-gate ToT pins inside tolerance without re-pinning; pop/tot legs
+pass; C21 fragility unchanged (same 8 pre-existing counterfactuals — the ray survived the
+damping reduction); GN sums exact; Checks N/M/E/I/J PASS. 100bp monetary IRF (R0):
+**GDP −0.375 → −0.42 @Q8** (MARTIN −0.45, ECB −0.5/−0.6); **BI −0.76 → −1.73 @Q10** (toward
+ECB ≈−3 — the financing channel now prints); **IH −0.41 → −0.46** (the estimate is modest;
+family divergence disclosed); C −0.79 → −0.83 (GE); **i_10y −0.19pp → +0.09pp ann** (sign
+fixed). The §1.-49 composition residual narrows from the investment side.
+
+## Candidates as originally posed (superseded by the resolution above)
 
 (a) **Re-estimate `a_ih_uc` on AU data** rather than carrying T2.7's re-routed magnitude —
     the XM-H1 disclosure already anticipated this. Family anchors: ECB-BASE −0.16, FR-BDF

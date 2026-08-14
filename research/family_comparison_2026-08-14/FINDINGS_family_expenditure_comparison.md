@@ -37,7 +37,17 @@ inflation rows are %/q — compare shapes and cumulated magnitudes, not raw numb
 
 ## 1. Monetary policy, 100bp one-quarter (endogenous FX on both sides: Figs 2–3)
 
-GDP (% dev):
+> **UPDATE (same day, register §1.-50 adopted):** after the investment-channel fixes
+> (`a_ih_uc` −0.4966, `chi_i10y_pv` 1.00) the monetary numbers below moved family-ward; the
+> tables carry the §1.-50 vintage with the pre-fix values struck through in the text where
+> material. GDP: R0 −0.375→**−0.424 @Q8**, R2 −0.371→−0.411 @Q7, R1 −0.420→−0.465 @Q6
+> (ordering Hybrid < VAR < MCE preserved). BI: R0 −0.76→**−1.37 @Q10**, R2 −1.10→−1.64,
+> R1 −1.47→−1.87 — the financing channel now prints (10y +0.09pp ann, was −0.19). IH: R0
+> −0.41→−0.47, R1 −0.76→−0.94. C barely moved (−0.95→−1.02 R0, GE). The composition gap to
+> the family narrows from the investment side; consumption remains the largest single
+> contributor (the imposed expectation-stack residual, §1.-49).
+
+GDP (% dev, pre-§1.-50 vintage in this table):
 
 | model / setting | Q4 | Q8 | trough | @Q |
 |---|---|---|---|---|

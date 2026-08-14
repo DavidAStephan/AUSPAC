@@ -63,7 +63,7 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
-rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.003132;   % T2.7: effective = display -0.3132/100 (a_c_i convention; was -0.0783 raw = x25 seam)
+rho_ih_aux      = 0.699;        a_ih_y          = 0.3010;       a_ih_i          = -0.004966;   % 1.-50(a) 2026-08-14: tracks the LIVE a_ih_uc=-0.4966 magnitude in the satellite's simplified policy-rate driver (the satellite carries no uc_h_gap -- a Check N pinned driver omission; i_gap proxies the real-mortgage uc). Was -0.003132 (T2.7 effective; display/100 a_c_i convention)
 a_ih_pi         = 0.003132;     a_ih_u          = 0.0;   % a_ih_pi: T2.7 pair (effective; display +0.3132)
 
 // AR(1) reduced forms

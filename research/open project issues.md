@@ -526,7 +526,7 @@ house prices, N=115): all insignificant (best HAC |t| 1.28), house prices wrong-
 2008-on and zero ex-COVID, contemporaneous variant flat. The slow level-effect design stands;
 do not re-chase without new identification. `FINDINGS_consumption_b2c_joint.md` §5b.
 
-### 1.-50 ★★ 2026-08-14: INVESTMENT RATE CHANNELS ARE FAMILY-WEAK — **MEASURED (flow-exact, both equations): dwellings carry a DISCLOSED 7–9× under-loading (`a_ih_uc` kept at the legacy T2.7 magnitude at XM-H1 adoption), and the business channel is gutted at source by the 10y FALLING on a tightening (counter-cyclical premium −0.24pp ann vs expected-rates +0.10) then transmitted at b0_ib=0.096 against a transient target. OPEN — three candidates, adjudication owed.**
+### 1.-50 ★★ 2026-08-14: INVESTMENT RATE CHANNELS ARE FAMILY-WEAK — **RESOLVED same day (principal-directed "implement all"): (a) `a_ih_uc` −0.3132 → −0.4966 (the x6 AU ESTIMATE, not the family value — spec C A_UC −1.65, HAC t −1.8/−1.9; replay objects unidentified; ~5× family divergence stays disclosed) + satellite sync + `h_pac_ih` regen; (b) `chi_i10y_pv` 4.00 → 1.00 (the PEER-B reduced-form −0.55 was stacked on an explicit EH — the b2_c defect class; 10y now +0.09pp ann, sign fixed per RDP 2023-04); (c) `b0_ib` CLOSED NEGATIVE (model-object estimate 0.002–0.024, t ≤ 0.6 — the slow EC is the AU data). Gates PASS (one R1 eig re-pin adjudicated). Monetary IRF: GDP −0.42, BI −1.73, IH −0.46, C −0.83 — the §1.-49 composition residual narrows from the investment side.**
 
 <!-- model-sha1: 0b2f00b152a60a469f68d3e59e3027cf02edd140 | repo-head: 7d91a01 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
 
@@ -555,6 +555,33 @@ ECB-BASE BI ≈−3). Full evidence:
   investment re-spec. Together these are the investment side of the §1.-49 composition
   residual (AUSPAC routes the monetary drag through C where the family routes it through
   investment).
+
+**RESOLUTION 2026-08-14 (same day, principal-directed "implement all, testing carefully").**
+Full record: `research/family_comparison_2026-08-14/FINDINGS_investment_rate_channels.md`
+(RESOLUTION section) + `results_x6_ih_usercost.txt` / `results_x7_b0ib_model_object.txt`.
+- **(a) ADOPTED, estimate-backed:** `a_ih_uc` → **−0.4966** = −1.65×(1−ρ). x6 spec C (LR level
+  of HP(1e5)-detrended dwelling inv on the demeaned data-built uc composite) is the ONLY
+  identified spec: A_UC −1.65 pp/percent, OLS t −2.5, HAC −1.8/−1.9, stable ex-COVID; the
+  replay objects are unidentified (spec A t≈0) or endogeneity-positive (spec B +1.68, t 2.6 —
+  the same seam that produced the original "not AU-identified" retirement). The family value
+  (~−8) is BLOCKED by the significant estimate (2026-06-14 lesson); the ~5× divergence remains
+  open-disclosed at the assignment site. Satellite `aux_housing_inv.mod` a_ih_i synced
+  (−0.004966 effective), `h_pac_ih` regenerated (i_gap loading −0.00175→−0.00253).
+- **(b) ADOPTED, calibrated-disclosed:** `chi_i10y_pv` → **1.00**. Provenance showed the 4.00
+  was PEER-B's ri10y −0.55·rnu_gap damping — PEER-B's ENTIRE reduced-form 10y equation —
+  transplanted on top of AUSPAC's explicit EH term (the §1.-49 defect class), and the old
+  note's "inversion of empirical size" conflated slope inversion (true) with a falling LEVEL
+  (contradicted by RDP 2023-04 Hambur–Haque: action surprises move the long end positively,
+  attenuated [range, not point-verified]). Post: 10y +0.09pp ann peak (was −0.19). §1.-21
+  instrument still OWED; quarter-strength flight-to-quality retained; §1.-48 untouched.
+- **(c) CLOSED NEGATIVE:** x7 on the replayed model-consistent EC object: b0_ib wants
+  0.024 free (t 0.55) / 0.002 offset (t 0.18). The live 0.096 stands, generous if anything.
+  The slow BI transmission is the AU data; do not re-chase.
+- **Acceptance:** 3 gates PASS (R1 EIG_PIN re-pinned +7.59e-05 rel, adjudicated — the ih_hat
+  law is forward-solved in R1; VAR ToT pins inside tol WITHOUT re-pinning); C21 unchanged
+  (ray survived the damping cut); GN exact; N/M/E/I/J PASS. Monetary IRF (R0 100bp):
+  **GDP −0.375→−0.42 @Q8, BI −0.76→−1.73 @Q10, IH −0.41→−0.46, C −0.79→−0.83,
+  i_10y −0.19→+0.09pp ann.** Pins/paper/battery regenerated in the adopting commit.
 
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
