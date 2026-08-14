@@ -378,6 +378,265 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
+### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
+
+<!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: c5dab9c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Found by the STANDARD_SHOCKS deep dive (this session); full evidence:
+`research/shock_longrun_2026-08-14/` — `FINDINGS_forward_pv_anchors.md`, `longrun_diag_run.m`
+(all-endo Q1200 IRFs × 3 regimes × 2 permanent shocks), `attribute_excess.py`,
+`acceptance_check.py` (A1–A4 all PASS), pre/post `.mat` evidence.
+
+**★★★ THE MECHANISM — parked residual gaps, priced only by the forward regimes.** After a
+permanent shock, EVERY regime's fixed point leaves small permanent residual gaps (u_gap ±4–5bp,
+i_gap ∓3bp, output gap ≈ −0.04%): the labour block has no long-run closure (`a_n_u=0`
+"tautological", NAIRU leg removed from the wage PC, `lambda_hyst=0` closed), so the residual is a
+path-dependent integral, and R0's celebrated pop→1.001 is actually potential +1.039 netting
+against a parked −0.038 gap. The belief-VAR PV literals are BLIND to these parked components by
+construction (every `b_*` state is a stationary cycle gap) — economically inert in R0. The naive
+forward recursions priced cycle PLUS parked component, and two amplifiers turned bp into percent:
+`kappa_w/lambda_rw_lvl = 417.24/0.055 ≈ 7.6e3` (a parked 2.5bp u_gap ⇒ real-wage level −1.9%
+FOREVER, REGIME=1), and parked `i_gap` → `pv_i` → long rate → WACC → `uc_k_gap` → capital → the
+capacity ratchets integrate it into potential permanently (`ln_K_nm` under eps_pop_bar: R0 +1.14%
+/ R2 +1.95% / R1 +3.93%).
+
+**THE FIX.** Each forward PV (`pv_i`, `pv_i_uip`, `pv_r_lh_gap`, `pv_u_gap`) prices its argument
+NET of a slow anchor of itself (`pv_anchor_i/uip/rlh/ugap`, AR toward the realized value at
+`rho_pv_anchor = 0.995`, half-life ~138q — calibrated, disclosed), so every forward PV has the
+SAME fixed point as its belief-VAR twin (zero / ibar-consistent) while ≤40q cyclical pricing is
+essentially intact. Doctrine-ALIGNED, not a patch: "beliefs are the cycle; the EC pins the level"
+now holds in all three regimes. Declarations, equations and steady-state lines all inside
+`@#if PVMODE_*==1` guards: REGIME=1 endo 416→420, REGIME=2 430→433, REGIME=0 untouched.
+
+**ACCEPTANCE** (`acceptance_check.py`, Q1199, all PASS):
+
+| test | pre-fix | post-fix |
+|---|---|---|
+| eps_pop_bar → GDP, R0 / R1 / R2 | +1.001 / **+1.546** / +1.192 | +1.001 / **+0.964** / **+1.001** |
+| eps_tot_perm → GDP, R1−R0 / R2−R0 | **−0.78** / −0.21 | **+0.013** / **+0.0001** |
+| R1 `ln_rw_level` (pop / ToT) | −1.894 / +2.758 | +0.025 / −0.051 |
+| R0 bit-identity | — | max abs path diff 0.000e+00 |
+
+REGIME=2 now matches REGIME=0 to 4–5 decimals on every real state checked; the R2 `nfa_gdp`
+parked wedge (+0.32) collapsed to −0.0001. R1's permanent-ToT consumption is +0.001 (was −0.318 —
+a permanent ToT GAIN no longer leaves households permanently POORER in MCE).
+
+**GATES.** `check_bk_var` (R0) PASS, report values identical to the §1.-46 vintage. Full-MCE PASS
+(jumper root drift −4.69e-07, inside tol). HYBRID fired the eig tripwire AS DESIGNED
+(1.089515857 → 1.089361258, −1.42e-04 rel — the anchors enter exactly the UIP/term-structure
+block where the R2 jumper lives); re-pinned per the documented procedure with the note, PIN
+HISTORY appended in `AU_PAC_MODEL_RATIONALE.md` (⚠ which also records a pre-existing HISTORY GAP:
+the 2026-08-13 Beveridge/g_hat re-pins never made it into that history). FX_PHASE re-pinned
+R2 0.796661→0.769819, R1 0.214134→0.227971 (both passed one-sided pre-re-pin; re-pinned so drift
+stays per-change). Monetary troughs: HYBRID yhat −0.5170→−0.5082, MCE −0.4797→−0.4713 —
+**§11.1 MCE-SHALLOWEST ORDERING PRESERVED**. `model_object.json` regenerated, FRESH, 430/92/734.
+
+**★★ THE GUARD (closes P6).** `check_bk` now carries a permanent-shock long-run section
+(manual Q1200 sim from `oo_.dr`): **pop_ok** — eps_pop_bar GDP/trend-labour ratio within 0.05 of
+1 (theory-pinned, parameter-free); **tot_ok** — the eps_tot_perm GDP destination pinned per
+regime (`TOT_LR_PIN` R1 0.7645 / R2 0.7512, tol 0.02; R0 same vintage 0.7512). Both legs are in
+`gate_ok`, so the defect class this entry fixes CANNOT ship silently again in the gated regimes.
+Pre-fix model measured against the leg: R1 pop 1.55 → would have FAILED by 10× the tolerance.
+
+**⚠ DISCLOSED SIDE-EFFECTS (the price of the SLOW anchor).** (1) `pv_anchor_uip` partially
+absorbs very persistent *transitory* differentials: under `eps_ibar_us` (λ=0.985, half-life 46q)
+the R1/R2 FX/GDP responses are mildly damped vs the pre-fix build. At 0.995 the ≤40q cyclical
+pricing is near-intact (gate troughs moved <0.011). (2) **The anchor corrects the DESTINATION,
+not the medium-run transition**: post-fix R1 pop GDP still humps to +1.26 @Q120 / +1.37 @Q200
+before converging to +0.96 by Q1199, and R1 ToT dips to +0.14 @Q300 before recovering to +0.77
+(R2 is much cleaner, pop hump ≤ +1.09). `rho_pv_anchor` sensitivity unexplored — open below.
+
+**OPEN — left for adjudication (the deeper alternative).** The parked residuals THEMSELVES
+(±2–5bp u_gap etc., all regimes) are untouched — they are the price of the current labour-block
+design. The theory-clean alternative is an integral closure forcing u_gap→0 at any fixed point
+(e.g. a cumulated-u_gap leg in `n_hat`), which would put all three regimes EXACTLY on theory
+long-runs — but it re-litigates ground adjacent to closed rulings (`lambda_hyst=0`,
+`lambda_rw_lvl=0.055`), changes the production regime, and re-pins everything for a ≤4bp effect.
+NOT built. Recorded so the option is not lost. Also open: (i) `rho_pv_anchor` sensitivity;
+(ii) the STANDARD_SHOCKS P7 note (eps_s same-size-only-at-Q1 caveat) is now in the generator.
+
+### 1.-46 ★★★ 2026-08-14: THE MINING PAC SIGN DEFECT IS **FIXED** — **Dynare's h-vector convention is REPRODUCED TO 4.9e-17, and it turns out the reverted fix had the right STATE and the WRONG `kind`. Both acceptance tests PASS (sign correct, long-run ratio 1.0000), plus a third the switch made necessary. All three gates PASS; HYBRID + full-MCE reports BIT-IDENTICAL; `au_pac.mod` BYTE-IDENTICAL after a full six-satellite regen + re-splice. 733 -> 734 parameters. Tree DIRTY — NOT COMMITTED.**
+
+<!-- model-sha1: 62cdcd848cf786318563506f31462b22c6e55db6 | repo-head: c5dab9c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Closes the blocking item §1.-43 left open. Full derivation and evidence:
+`research/mining_pac_2026-08-14/` — `FINDINGS_pac_convention.md`, `hvectors_reproduce.py`,
+`f1b_acceptance.m`, `F1b_acceptance.txt`.
+
+**★★★ THE CONVENTION, REPRODUCED.** `pac-tools/hVectors.m` implements three conventions from
+Brayton, Davis & Tulip (2000), selected by a `kind` argument: `'ll'` (A.84, target **stationary**),
+`'dl'` (A.74, target **non-stationary**, entering the aux model in **levels**), `'dd'` (A.79, target
+in **first differences**). Recomputing the formula in Python reproduces the live `h_pac_ib_m_*`
+vector **to 4.9e-17** with `kind='ll'`. The hand derivation that failed on 2026-08-13 was computing a
+difference form; Dynare was computing `'ll'`. `A(1)·A(β)` also carries `b1` through the PAC lag
+polynomial, which is why the naive discount `(1−b0)β` does not reproduce it.
+
+**★★★ ONE CAUSE, THREE SYMPTOMS.** `+pac/+update/parameters.m:144-160` **infers** `kind` — `'dd'` if
+the target is flagged non-stationary, else `'ll'`. **`'dl'` can NEVER be inferred**; it is reachable
+only via the documented user override at line 171. AUSPAC's mining PAC was therefore running as
+`'ll'` while its live target `ib_m_hat = θ(1−s_rent)·pcom_level/100 + ln_Leff_cyc` is **I(1)** and
+enters the companion in **levels** — the textbook `'dl'` case. That single mismatch explains:
+- **the NaN.** `hVectors.m:66-67` returns `lrcp = NaN` for `'ll'` **by design**. `growth=` was not
+  failing numerically; Dynare was declining to define growth neutrality for a target it had
+  classified as stationary. ⚠ **A NaN from `growth=` is a CLASSIFICATION SIGNAL, not a bug.**
+- **the doubling.** Under `'ll'` the expectation is a discounted sum of expected future target
+  LEVELS, coherent only when the target mean-reverts to zero. Recomputing on the **reverted F1
+  companion** reproduces its minted `h(pcom_bar) = b0_ibm×A = +0.0012625281` **exactly** and gives
+  long-run `x/target = 2.0000`; the same companion under `'dl'` gives **1.0000**. **F1 had the right
+  state and the wrong convention.**
+- **the un-reproducible `+0.000812`** — it is the `pcom_gap` entry of that same F1 companion
+  (0.0008119812457211).
+
+**THE FIX.** In `dynare/aux/aux_business_inv_m.mod`: (1) carry the trend — `pcom_bar` as a driftless
+RW, `pcom_gap` takes `− eps_tot_perm`, target becomes the faithful static map
+`A·(pcom_gap(-1)+pcom_bar(-1))`; without the trend state the companion cannot tell a permanent shock
+from a transitory one (an **information** limitation, as §1.-43 recorded). (2)
+`M_.pac.pac_ib_m.kind = 'dl';`. Dynare then mints exactly the predicted vector.
+
+**★★★ THE LOAD-BEARING WIRING DECISION.** Under `'dl'` the target's own slot carries **−b0**, whose
+job is to cancel the `+b0·ib_m_hat(-1)` in the EC and hand the long run to the forward-looking sum.
+**What that slot is fed decides which channels keep a long run.** Fed the FULL live `ib_m_hat(-1)`,
+the EC cancels completely and every target driver the companion does not carry loses its long-run
+effect — above all `ln_Leff_cyc`, which is **100% of `ib_m_hat` under `eps_pop_bar`** (§1.-45
+follow-up (c)); population would stop affecting mining capital. It is therefore fed the **commodity
+component only** (`θ(1−s_rent)·pcom_level(-1)/100`, what the companion actually forecasts), so the
+expectation pins the commodity trend and the surviving EC pins everything else.
+
+**ACCEPTANCE** (`F1b_acceptance.txt`, manual IRFs from `oo_.dr` to Q399):
+
+| test | before (`c5dab9c3`) | F1 (reverted) | **F1b** |
+|---|---|---|---|
+| permanent-ToT expectation sign | **negative** at every horizon | positive | **positive** at every horizon |
+| `ln_ib_m_cyc/ib_m_hat` @Q399, `eps_tot_perm` | 1.0000 | **2.0000** | **1.0000** |
+| `ln_ib_m_cyc/ib_m_hat` @Q399, `eps_pop_bar` | 1.0000 | (untested) | **1.0000** |
+
+The six-quarter wrong-signed dip after a permanent commodity-price *improvement* is **gone**.
+
+**⚠⚠ A CORRECTION TO §1.-43's FRAMING — the two things are SEPARABLE, and the arithmetic separates
+them.** A permanent ToT gain **still** leaves GDP slightly lower: `eps_tot_perm → yhat_au` ends
+**−0.042%**, and `NM_END_PIN` (0.0417) is **unchanged and still passing**. The mining sign error was
+real and it owned the **transitory trough** — peak −0.213% @Q8 → **−0.125% @Q9**, 41% shallower. The
+**permanent** −0.042% is carried by other channels (`s_bar = −θ_rer_com·pcom_bar` Dutch disease,
+`inc_out_gap` foreign-dividend outflow on foreign-owned mining, `nfa_bar`) and was **already
+adjudicated on 2026-08-11** as "the permanent-Dutch-disease channel XM-T2/T3 opened, not drift"
+(`check_bk_var.m:69`). **F1's `+0.098%` came from the DOUBLING, not from the correction.** Whether
+−0.042% is the right Dutch-disease magnitude is a separate open question, not evidence of a mining bug.
+
+**★★ HOW THE RATCHET WAS HANDLED THIS TIME.** `NM_REV_PIN` fired and was asked **why** before being
+moved: `|end|` 0.0417% → **0.0417% UNCHANGED** (`NM_END_PIN` did NOT fire); `|peak|` 0.213% →
+0.125%; ratio 0.1959 → **0.3335, because the DENOMINATOR improved**. The numerator is the long-run
+level effect and is untouched. **The two pins cleanly DISCRIMINATE the good fix from the bad one** —
+reverted F1 moved `|end|` (the doubling; that pin fired), F1b moves only the ratio. Re-pinned to
+0.3335 with the adjudication recorded inline at `check_bk_var.m:67`.
+
+**⚠ THE TRANSITORY COMMODITY RESPONSE IS SMALLER, AND THIS IS INTENDED.** The `'ll'` expectation
+coefficient on `pcom_gap(-1)` was `+0.0006087 + 0.0322673·A = +0.00093`; under `'dl'` it is
+`+0.0008120 − 0.1269·A = −0.00045`, with the trend loading supplying the permanent part separately.
+A transitory boom now produces a *negative* expectation term from ~Q4 — correct, since the target is
+above its long-run level and falling. The old vector pushed capex up while the target fell back.
+Re-pinned, all in the commodity channel: `eps_pcom → yhat_au` +0.384% @Q6 → **+0.263% @Q5**; `ln_Q`
++0.425% @Q26 → **+0.266% @Q5**; `dln_ib` +0.706 → **+0.473**; `ph_gap` −0.718% @Q42 → **+0.667% @Q5**
+— a **THIRD** sign flip, recorded as such in S04 rather than smoothed over.
+
+**VERIFICATION.** All three stability gates **PASS** (`fx_ok=1`); HYBRID and full-MCE reports
+BIT-IDENTICAL.
+
+⚠⚠ **CORRECTION (2026-08-14, same session): the reason first given for that bit-identity was WRONG,
+and it mattered.** The claim was "those regimes use the MCE recursion, not the h-vector, so they MUST
+be unchanged — the internal control". **Only REGIME=1 uses the MCE recursion.** The guard is
+`@#if REGIME == 1 ... @#else` (`au_pac.mod:2243`), so **REGIME=2 (HYBRID) uses the h-vector exactly as
+REGIME=0 does.** The true reason the HYBRID report did not move is that **`check_bk` shocks ONLY
+`eps_i`** — it never touches the commodity channel at all. So HYBRID's commodity behaviour DID change
+and was NOT verified by that gate. **The "internal control" was not a control.** It remains valid for
+REGIME=1 alone. Verified after the fact: under `eps_tot_perm`, REGIME=2 `ib_m_hat`/`ln_ib_m_cyc`/
+`pac_expectation_pac_ib_m` are **identical to REGIME=0 at every horizon**, long-run ratio **1.0000**,
+correct sign, no wrong-signed dip — so the change is sound in HYBRID, but that is a *measurement*,
+not something the gate battery established. **Gap: no gate exercises a commodity shock in REGIME=1 or
+REGIME=2.** `au_pac.mod` **BYTE-IDENTICAL** after a full six-satellite
+`regen_hpac` + `patch_hpac --write` (136/136, empty change table) — Leg A in substance, other five
+blocks undisturbed. `check_belief_sync` 26/26. `derive_nominal_pins` 4/4, `derive_supply_pins` PASS.
+GN identity 2.22e-16. **C18 bands report moved by its TIMESTAMP ALONE**, every band value identical.
+**C21 fragility results BIT-IDENTICAL.** Appendix tables regenerated (4.1–4.9 PASS, 734/734 bit-exact).
+Check I 36/36 after nine dimension claims fixed. Check F PASS after 16 cited IRF values updated.
+Checks E/J/M/N and the full pre-commit hook exit 0. Paper rebuilds; PDF has six "734 parameters",
+zero stale "733". **Tier-3 owed on a clean tree, post-commit.**
+
+**⚠ `rho_ibm_aux` IS NOW DEAD IN BOTH PLACES** — Dynare lists it unused on every build of the
+satellite, and it was already dead in `au_pac.mod` (§1.-44). Left declared and annotated so this
+change moves the parameter count by **exactly +1** (the new h-vector loading) and nothing else.
+Retiring the two dead copies is its own small job.
+
+**★★★ THE `kind` AUDIT IS DONE — CLOSED NEGATIVE for the other five blocks (2026-08-14).**
+`research/mining_pac_2026-08-14/FINDINGS_kind_audit.md`, tool `kind_audit_companion.m`.
+**The doubling hazard is confined to mining and is PROVED impossible elsewhere.** Under `'ll'` every
+expectation term decays **iff the companion is a strict contraction**, so the question is decidable
+from the companion alone. Economic `max|eig(M)|` (stripping the constant row, which contributes an
+eigenvalue of exactly 1 that is NOT an economic unit root — split verified against
+`check_belief_sync`'s independently reported 0.9850):
+
+| companion | block | economic max\|eig\| | verdict |
+|---|---|---|---|
+| `esat_consumption` | `pac_c` | **0.9850** | SAFE |
+| `esat_employment` | `pac_n_nm` | **0.9850** | SAFE |
+| `esat_pQ` | `pac_pQ_nm` | **0.9850** | SAFE |
+| `esat_housing_inv` | `pac_ih` | **0.9850** | SAFE |
+| `esat_business_inv` | `pac_ib_nm` | **0.9850** | SAFE |
+| `esat_business_inv_m` | `pac_ib_m` | **1.0000** | unit root — handled by `kind='dl'` |
+
+Five of six are strict contractions (they share the `lambda_ibar=0.985` row). **`esat_business_inv_m`
+is the ONLY companion carrying a genuine unit root.**
+
+⚠⚠ **`aux_business_inv_m` reports `nonstationary` ALL ZERO even WITH `pcom_bar` in it.** Dynare's flag
+is a **declaration** property (`diff()` usage), not a computed property of the transition matrix — so
+**no amount of correct model-writing would have made Dynare infer the right kind here.** That is the
+structural reason this defect class is invisible, and it generalises.
+
+**Two of the six never used an h-vector at all.** In REGIME=0 `pac_expectation_pac_ih` and
+`pac_expectation_pac_ib_nm` are direct proportional terms (`au_pac.mod:2049`, `:2094`), so `kind` is
+moot for them — independently confirming why the 44 `h_pac_ih_*`/`h_pac_ib_nm_*` params are dead.
+**Live h-vector blocks: `pac_c`, `pac_n_nm`, `pac_pQ_nm`, `pac_ib_m` — four**, matching Check N.
+
+**The `_dd` satellites were already right.** `aux_consumption_dd`/`aux_pQ_nm_dd`/`aux_housing_trend`
+declare non-stationarity, infer `'dd'`, and exist only to mint the growth-neutrality constants
+(`regen_kappa_c_gn.m:23-28` → `kappa_c_gn = 0.0718817812118743`). The two-satellite `'ll'`-for-h-vector
+/ `'dd'`-for-GN split was already understood; it was simply never applied to mining, where the needed
+kind is the **third** one, `'dl'`, which Dynare **cannot infer**.
+
+⚠ **DESIGN ASYMMETRY, DELIBERATE.** `esat_business_inv_m` is now the only companion carrying a
+non-stationary state; every other belief companion stays a pure stationary gap process (the insulated
+belief VAR). That is the price of putting the permanent ToT channel into mining expectations. **It does
+NOT generalise** — adding a trend state to any other companion demands the same `kind` change, and
+doing it without one reproduces the reverted `87f993ed` doubling. Recorded so a future reader does not
+"tidy it up".
+
+⚠⚠ **A TEST THAT DOES NOT ANSWER THIS, recorded so it is not re-run.** `kind_audit_sweep.m` measures
+`x/target` @Q399 for every block × shock. **It is NOT a valid cross-block PAC diagnostic:** the ratio
+isolates the PAC term only where every OTHER EC term vanishes in the long run — true for `pac_ib_m`
+alone. `pac_pQ_nm` carries a **second error correction** (`theta_rer*(pcm_aud_level(-1) −
+pQ_level_nm_cyc(-1))`) plus `gamma_ulc_nm` and `pi_ss_au`; `pac_n_nm` carries `yhat_nm_dem*b5_n`;
+`pac_c` carries `yhat_au*b3_c` etc. So ratios ~1.5 (`n`) and **~2.3 (`pQ`)** are **STRUCTURAL, not
+defects** — and the 2.3 is a dangerous coincidence because it mimics the doubling signature. The first
+run reported "399 of 414 BROKEN"; that was a too-loose threshold (most targets are 1e-6 noise) plus this
+conflation. **Kept, relabelled and caveated in-file rather than deleted, because the trap is worth
+seeing.** `pac_ib_m` is 1.0000 under all four permanent shocks.
+
+**NOT covered — the FIDELITY hazard.** The spectral test closes *doubling*. It says nothing about
+whether a companion faithfully represents its live target, which is what the ORIGINAL mining defect
+was. That stays Check N's domain, with its standing limit (set membership ≠ specification
+equivalence). All three live non-mining targets do carry permanent responses (`c_hat` +2.317 under
+`eps_pop_bar`, `n_hat` −0.152, `piQ_hat` +0.169) while their companions are strict contractions — by
+design under the insulated-belief-VAR ruling (beliefs are the cycle; the EC pins the level), and
+coherent under `'ll'`. On the record so it is not rediscovered as a defect.
+
+**(superseded framing below, kept for the record)** ~~OPEN — THE OBVIOUS NEXT QUESTION. `kind` HAS NEVER BEEN AUDITED FOR THE OTHER FIVE PAC BLOCKS.~~
+`pac_c`, `pac_ih`, `pac_n_nm`, `pac_ib_nm`, `pac_pQ_nm` are all **inferred**, so each is `'ll'` or
+`'dd'` and never `'dl'`. Any whose live target is I(1) and enters its companion in levels carries the
+same latent defect, and **nothing in the battery would see it** — a wrong `kind` is not a wrong
+value, so Leg A, Check J, Check N and every stability gate pass. `aux_consumption_dd.mod` and
+`aux_pQ_nm_dd.mod` exist because that question was met before and answered with `'dd'`; whether
+those `_dd` variants are the LIVE ones, and whether the remaining blocks' targets are genuinely
+stationary, is **NOT established**. **Recommended as the next job in this area.**
+
 ### 1.-45 ★★★ 2026-08-13: CHECK N BUILT — **the guard gap that let the mining companion go wrong-signed for seven weeks is closed, the 99 unused parameters are triaged and ratcheted, and `ln_Leff_cyc` is MEASURED to a decision point. Model BIT-UNTOUCHED. Tree DIRTY.**
 
 Closes all three follow-ups owed by §1.-43.
@@ -415,7 +674,7 @@ Closes all three follow-ups owed by §1.-43.
 
 ⚠ This defect class — a declared-and-assigned parameter that no equation reads, whose stated value is not the compiled one — is invisible to `find_dead_names.py`, which asks "is the name mentioned anywhere?" not "does an equation read it?". **Dynare's own unused-parameter list answers the right question, is free on every build, and nothing consumes it** (register §1.-43 follow-up (c)).
 
-### 1.-43 ★★★ 2026-08-13: THE MINING PAC COMPANION IS WRONG-SIGNED ON THE PERMANENT ToT CHANNEL — **DIAGNOSED, FIX COMMITTED (`87f993ed`), FOUND TO DOUBLE THE LONG RUN, AND REVERTED. THE SIGN DEFECT IS LIVE AND OPEN. Model back to pre-F1; `check_bk_var_report.txt` BIT-IDENTICAL to `41a4754b`.**
+### 1.-43 ★★★ 2026-08-13: THE MINING PAC COMPANION IS WRONG-SIGNED ON THE PERMANENT ToT CHANNEL — **⛔ SUPERSEDED 2026-08-14 by §1.-46: the defect is FIXED (`kind='dl'` + the `pcom_bar` state), both acceptance tests PASS. This entry is retained as the DIAGNOSIS and as the record of the reverted first attempt (`87f993ed` → `c5dab9c3`); its 'LIVE AND OPEN' verdict and its framing of the −0.042% GDP result as a consequence of the sign error are BOTH superseded — see §1.-46. History below unchanged.**
 
 **THE DEFECT (still live).** `dynare/aux/aux_business_inv_m.mod` mints the frozen `h_pac_ib_m_*` vector — the forward-looking term in mining capex. It models the target as AR(0.694) toward `+A·pcom_gap`, implying `d(target)/d(pcom_gap) = +(1−ρ)A = +0.003044`; the LIVE map `ib_m_hat = A·pcom_level` implies `−A·λ_pcom = −0.000995`. **Opposite sign.** Under a PERMANENT shock `pcom_gap` goes NEGATIVE while `pcom_level` climbs, so mining investment FALLS for ~6 quarters after a permanent commodity-price IMPROVEMENT, and `eps_tot_perm → yhat_au` settles at **−0.042%**: a permanent terms-of-trade GAIN permanently LOWERS GDP. Under a TRANSITORY shock gap and level move together, so the sign is right — the companion is correct for the mean-reverting cycle Route B1 built it for (2026-06-25) and wrong for the permanent channel P2 introduced the same day.
 

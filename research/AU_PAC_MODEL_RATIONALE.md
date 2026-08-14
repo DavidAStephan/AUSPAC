@@ -4917,6 +4917,26 @@ and left R2 bit-identical (1.090946524 before and after the re-pin),
 while the package moved R2 and left R1 alone. Both re-pinned so the
 pair is measured at ONE model. Tolerance NOT widened. Determinacy
 never in question (bk_ok=1 throughout, n_exp==nsfwrd in both).
+⚠ HISTORY GAP (noted 2026-08-14): between this entry and the next, EIG_PIN.R2 moved
+1.090946524 -> 1.089515857 and R1 2.221311789 (unchanged) without entries here — the
+2026-08-13 Beveridge-block and g_hat removals (register §1.-38/§1.-41, dimension changes
+438->431->430) re-pinned in check_bk.m without appending this history. Recorded so the
+chain of custody is honest; the per-change measurements live in those sessions' gate runs.
+2026-08-14 forward-PV cycle-anchor re-pin: R2 1.089515857 -> 1.089361258 (-1.42e-04 rel);
+R1 2.221311789 unchanged (measured 2.221310748, drift -4.69e-07,
+inside tol). Moved by the four forward-PV cycle anchors
+(pv_anchor_i/uip/rlh/ugap, rho_pv_anchor=0.995, PVMODE_*==1
+branches only — research/shock_longrun_2026-08-14/): each forward
+PV now prices its argument NET of a slow anchor so its fixed point
+matches the belief-VAR literal (zero / ibar-consistent). This is
+the fix for the REGIME=1/2 permanent-shock long-run failures
+(R1 GDP +1.55% on a +1% eps_pop_bar, regime-divergent eps_tot_perm
+destination). The R2 jumper is the UIP/term-structure root and the
+anchors enter exactly that block, so a move of this size is
+expected; the R1 PAC jumper is untouched, consistent with the
+anchors reading only rate/labour gaps. bk_ok holds in both
+(n_exp==nsfwrd==3 and ==11); REGIME=0 build BIT-IDENTICAL
+(430/92/734; A4 evidence in the research folder).
 
 ## FX_PHASE_TOL
 
@@ -4938,6 +4958,13 @@ R2 0.612364 / R1 0.137220 at kappa_w
 416.9313). Moves of +1.0e-04 and +1.8e-04
 -- kappa_w feeds the wage block, which
 reaches s_gap through the price legs.
+RE-PINNED 2026-08-14 (forward-PV cycle anchors, research/shock_longrun_2026-08-14/): R2
+0.796661 -> 0.769819, R1 0.214134 -> 0.227971. Both PASSED the one-sided check before the
+re-pin (R2 moved DOWN, R1 +0.0139 within the +0.02 tol); re-pinned anyway so the next
+change is measured against this model, not cumulatively. Cause: pv_anchor_uip/pv_anchor_i
+slightly damp the Q15-19 depreciation hump's expected-path component in both forward
+regimes while leaving the Q2-4 appreciation trough near-intact (R2 trough -0.3024%,
+R1 -0.5896%; fx_ok=1 in both). Tolerance NOT widened.
 Re-pinned so all pins sit at ONE model.
 
 ★★★ RE-PINNED UP 2026-08-11 WHEN R1 LANDED (principal sign-off): 0.449341 -> 0.929477. This

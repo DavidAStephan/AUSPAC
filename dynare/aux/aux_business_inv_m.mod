@@ -13,7 +13,7 @@ var
     yhat_us         pi_us_gap
     ibar            pibar_au        pibar_us
     piQ             pi_m            dln_pcom
-    pcom_gap
+    pcom_gap        pcom_bar
     ib_m_hat
     ln_ib_m_level
 ;
@@ -24,7 +24,7 @@ varexo
     eps_u_gap       eps_piQ         eps_pi_m        eps_pcom
     eps_var_ibm     eps_ib_m
     eps_q_m
-    eps_q_nmk       eps_q_dw
+    eps_q_nmk       eps_q_dw        eps_tot_perm
 ;
 
 parameters
@@ -72,7 +72,11 @@ rho_nmk = 0.2134; beta_nmk_xed = 0.08; beta_nmk_c = 0.12; rho_dw = 0.945;
 
 // MINING-investment block (synced to au_pac.mod)
 rho_pcomgap  = 0.90;     // commodity-cycle persistence = (1-lambda_pcom) (P3, matches production at lambda_pcom=0.10; half-life ~6.6q)
-rho_ibm_aux  = 0.694;    // belief-AR persistence of the mining-inv target (mirror rho_ib_aux; calibrated)
+rho_ibm_aux  = 0.694;    // DEAD as of F1b (2026-08-14) -- Dynare lists it unused on every build of this file.
+                         // It was the AR persistence of the OLD wrong-signed target (register 1.-43); the target is
+                         // now the static faithful map of the live one and carries no smoothing. It is ALSO dead in
+                         // au_pac.mod. Left declared so this change moves the parameter count by exactly +1 (the new
+                         // h-vector loading) and nothing else; retiring the two dead copies is its own small job.
 theta_ibm_cf = 1.9898;   // target loading on the quasi-rent cash-flow gap
 s_rent_m     = 0.50;     // resource-rent share to the fixed factor
 b0_ibm       = 0.1269;   // mining-inv ECM speed
@@ -96,7 +100,7 @@ var_model(model_name = esat_business_inv_m, structural,
         'var_yhat_us', 'var_pi_us_gap',
         'var_ibar', 'var_pibar_au', 'var_pibar_us',
         'var_piQ', 'var_pi_m', 'var_dln_pcom',
-        'var_pcom_gap',
+        'var_pcom_gap', 'var_pcom_bar',
         'var_ib_m'
     ]);
 
@@ -169,10 +173,20 @@ model;
     [name = 'var_pcom_gap']
     // commodity-price gap accumulator (B1 new belief state). Lagged dln_pcom -> clean VAR(1) (one-period timing
     // seam vs the contemporaneous structural pcom_gap; immaterial for the multi-period PAC forecast).
-    pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1);
+    pcom_gap = rho_pcomgap*pcom_gap(-1) + dln_pcom(-1) - eps_tot_perm;   // F1b: a permanent trend innovation raises pcom_bar and so OPENS a negative gap, exactly as live
+
+    [name = 'var_pcom_bar']
+    // F1b (2026-08-14): the commodity TREND level, a driftless random walk -- the live pcom_bar.
+    // Without it the companion cannot tell a permanent shock from a transitory one: it sees only
+    // pcom_gap, which FALLS when the trend rises, so it forecast the target DOWN after a permanent
+    // terms-of-trade GAIN. An information limitation, not a parameterisation one.
+    pcom_bar = pcom_bar(-1) + eps_tot_perm;
 
     [name = 'var_ib_m']
-    ib_m_hat = rho_ibm_aux*ib_m_hat(-1) + (1-rho_ibm_aux)*(theta_ibm_cf*(1-s_rent_m)/100)*pcom_gap(-1) + eps_var_ibm;
+    // F1b: the faithful map of the live target's commodity component, ib_m_hat = theta*(1-s_rent)*pcom_level/100,
+    // with pcom_level == pcom_gap + pcom_bar. The old AR(rho_ibm_aux) smoothing toward +A*pcom_gap is GONE: it was
+    // the wrong-signed object (register 1.-43).
+    ib_m_hat = (theta_ibm_cf*(1-s_rent_m)/100)*(pcom_gap(-1) + pcom_bar(-1)) + eps_var_ibm;
 
     [name = 'eq_dln_ib_m_pac']
     diff(ln_ib_m_level) = b0_ibm*(ib_m_hat(-1) - ln_ib_m_level(-1))
@@ -203,8 +217,37 @@ shocks;
     var eps_q_m;        stderr 0.03;
     var eps_q_nmk;      stderr 0.03;
     var eps_q_dw;       stderr 0.03;
+    var eps_tot_perm;   stderr 0.05;   // F1b, live-shared permanent commodity-trend shock
 end;
 
 pac.initialize('pac_ib_m');
+
+// ============================================================================
+// F1b (2026-08-14): FORCE kind='dl'. THIS LINE IS LOAD-BEARING -- see register 1.-43.
+// ============================================================================
+// Dynare's hVectors.m implements three PAC conventions from Brayton, Davis & Tulip (2000):
+//   'll' (A.84) stationary target;  'dl' (A.74) NON-stationary target, in LEVELS in the aux model;
+//   'dd' (A.79) target enters the aux model in FIRST DIFFERENCES.
+// +pac/+update/parameters.m:144-160 INFERS the kind, and can only ever infer 'll' or 'dd' --
+// never 'dl'. It is settable only through the documented user override at line 171.
+//
+// The live target ib_m_hat = theta*(1-s_rent)*pcom_level/100 + ln_Leff_cyc is I(1) (pcom_level
+// error-corrects to the random walk pcom_bar), and it enters this companion in LEVELS. That is
+// the textbook 'dl' case. Dynare would infer 'll'.
+//
+// WHY IT MATTERS -- this is what sank the first fix (87f993ed, reverted c5dab9c3). Under 'll' the
+// expectation is a discounted sum of expected future target LEVELS, which is only coherent when the
+// target mean-reverts to zero. Give 'll' a unit-root state and the expectation term never dies: the
+// long-run error correction b0*(target-x) + pac_exp = 0 with pac_exp -> b0*target yields x -> 2*target.
+// Dynare mints h on the trend state as EXACTLY b0_ibm*A, and the long run DOUBLES. Verified: the
+// 'll' vector reproduces the reverted commit's numbers to every digit, ratio 2.0000.
+// Under 'dl' that same slot carries -b0 on the target's own lag, the doubling cancels, and the
+// long-run ratio is 1.0000 by construction.
+//
+// 'll' is ALSO why pac_model(..., growth=) returned NaN: hVectors.m:66-67 returns lrcp = NaN for
+// 'll' by design. That NaN was not a bug, it was Dynare declining to define growth neutrality for a
+// target it had classified as stationary.
+M_.pac.pac_ib_m.kind = 'dl';
+
 pac.update.expectation('pac_ib_m');
 pac.print('pac_ib_m', 'eq_dln_ib_m_pac');

@@ -2,14 +2,15 @@
 config flags: -DREGIME=1
 decision rule solved (finite ghx): 1
 explosive eig (|.|>1): 11   forward-looking nsfwrd: 11   [BK needs equal]
-max|eig| = 2.221309282   [DRIFT TRIPWIRE: pin 2.221311789, tol 1e-05 rel, measured drift -1.13e-06 => drift_ok=1]
+max|eig| = 2.221310748   [DRIFT TRIPWIRE: pin 2.221311789, tol 1e-05 rel, measured drift -4.69e-07 => drift_ok=1]
   [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the
    jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]
 max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
-100bp eps_i IRF: yhat_au peak -0.4797% (end -0.0089%) ; s_gap peak -0.6700% ; nfa_gdp peak -0.8474% (end +0.0495%, tail drift 0.0028)
+100bp eps_i IRF: yhat_au peak -0.4713% (end +0.0154%) ; s_gap peak -0.5896% ; nfa_gdp peak -0.7721% (end +0.1649%, tail drift 0.0095)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
-NOMINAL block: pi_au peak -0.1205%/q [<0.15] ; pi_w peak -0.3792%/q [<0.50]  => nom_ok=1
-  [FX SIGN over Q1-12: min -0.6700% mean -0.3716% trough -0.6700% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-  [FX PHASE: hump +0.0849% @Q15 / trough -0.6700% @Q4 => ratio 0.126777 vs pin 0.214134 (+0.02)  fx_phase_ok=1]
-FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1  => PASS
+PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 0.9641 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7645% [pin +0.7645, tol 0.02 => tot_ok=1]
+NOMINAL block: pi_au peak -0.1081%/q [<0.15] ; pi_w peak -0.3414%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.5896% mean -0.3088% trough -0.5896% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.1344% @Q15 / trough -0.5896% @Q4 => ratio 0.227971 vs pin 0.227971 (+0.02)  fx_phase_ok=1]
+FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1 pop=1 tot=1  => PASS
 ===================================================

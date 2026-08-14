@@ -73,7 +73,7 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %   Never widen EIG_DRIFT_TOL to make a change fit -- that is the failure mode this replaced.
 % Why the tolerance is far tighter than any real change, and the dated PIN HISTORY of every
 % past re-pin: research/AU_PAC_MODEL_RATIONALE.md (keyed 'check_bk.m').
-EIG_PIN = struct('R2', 1.089515857, 'R1', 2.221311789);
+EIG_PIN = struct('R2', 1.089361258, 'R1', 2.221311789);   % R2 re-pinned 2026-08-14: forward-PV cycle anchors moved the jumper root -1.42e-04 rel (research/shock_longrun_2026-08-14/); R1 moved -4.69e-07, within tol, not re-pinned
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
@@ -81,9 +81,42 @@ if regnum_eig == 1, eig_pin = EIG_PIN.R1; else, eig_pin = EIG_PIN.R2; end
 eig_drift = NaN;
 if solved && ~isnan(maxeig), eig_drift = (maxeig - eig_pin)/eig_pin; end
 drift_ok = solved && ~isnan(eig_drift) && (abs(eig_drift) <= EIG_DRIFT_TOL);
+% --- permanent-shock long-run legs (2026-08-14): closes the P6 gap. No gate exercised a
+% permanent shock in the forward regimes, and the forward-PV parking defect shipped unseen:
+% REGIME=1 ended at GDP +1.55% on a +1% eps_pop_bar and the three regimes disagreed on the
+% eps_tot_perm DESTINATION (research/shock_longrun_2026-08-14/FINDINGS_forward_pv_anchors.md).
+% Leg 1 (theory-pinned, parameter-free): +1% permanent population -> GDP/trend-labour ratio
+% within POP_LR_TOL of 1 at Q1199 (long-run homogeneity; REGIME=0 delivers 1.0008).
+% Leg 2 (pinned per regime): the eps_tot_perm GDP destination -- regimes may differ on the
+% TRANSITION, not on where a permanent shock ENDS. Re-pin only with a written adjudication.
+pop_lr = NaN; tot_lr = NaN;
+POP_LR_TOL = 0.05;
+TOT_LR_PIN = struct('R2', 0.7512, 'R1', 0.7645);   % measured 2026-08-14 at the forward-PV anchor fix; REGIME=0 same vintage: 0.7512
+TOT_LR_TOL = 0.02;
+if solved
+    Tlr = 1200; drx = oo_.dr; ivx = drx.order_var;
+    if isfield(drx,'nstatic'), ns_=drx.nstatic; np_=drx.npred; nb_=drx.nboth;
+    else, ns_=M_.nstatic; np_=M_.npred; nb_=M_.nboth; end
+    stx = ivx(ns_ + (1:(np_+nb_)));
+    en_ = cellstr(M_.endo_names); ex_ = cellstr(M_.exo_names);
+    gq_ = find(strcmp(en_,'ln_Q')); gl_ = find(strcmp(en_,'ln_Leff_cyc')); gp_ = find(strcmp(en_,'pcom_bar'));
+    for pk_ = 1:2
+        if pk_==1, sh_='eps_pop_bar'; else, sh_='eps_tot_perm'; end
+        j_ = find(strcmp(ex_,sh_));
+        Ylr = zeros(M_.endo_nbr,Tlr); u0_ = zeros(M_.exo_nbr,1); u0_(j_)=1;
+        Ylr(ivx,1) = drx.ghu*u0_;
+        for t_=2:Tlr, Ylr(ivx,t_) = drx.ghx*Ylr(stx,t_-1); end
+        if pk_==1, pop_lr = Ylr(gq_,Tlr-1) / Ylr(gl_,Tlr-1);              % GDP per unit trend labour: 1 = homogeneity
+        else,      tot_lr = 100*Ylr(gq_,Tlr-1) * (10/Ylr(gp_,Tlr-1)); end % GDP %-dev at pcom_bar = +10
+    end
+    clear Ylr
+end
+if regnum_eig == 1, tot_pin = TOT_LR_PIN.R1; else, tot_pin = TOT_LR_PIN.R2; end
+pop_ok = solved && ~isnan(pop_lr) && (abs(pop_lr - 1) <= POP_LR_TOL);
+tot_ok = solved && ~isnan(tot_lr) && (abs(tot_lr - tot_pin) <= TOT_LR_TOL);
 irf_ok  = solved && (abs(yhat_peak) < 2.0) && (abs(sgap_peak) < 5.0);   % SANE magnitude (real/FX block)
 FX_WIN       = 12;                                              % transmission horizon, quarters
-FX_PHASE_PIN = struct('R2', 0.796661, 'R1', 0.214134);          % |hump|/|trough|
+FX_PHASE_PIN = struct('R2', 0.769819, 'R1', 0.227971);          % |hump|/|trough|; both re-pinned 2026-08-14 (forward-PV cycle anchors; R2 -0.027 = trough deepened toward the belief branch, R1 +0.014; research/shock_longrun_2026-08-14/)
 FX_PHASE_TOL = 0.02;                                            % ABSOLUTE. Adjudicate and re-pin; never widen.
 if regnum_eig == 1, fx_phase_pin = FX_PHASE_PIN.R1; else, fx_phase_pin = FX_PHASE_PIN.R2; end
 fx_trough = NaN; fx_tq = NaN; fx_hump = NaN; fx_hq = NaN; fx_ratio = NaN;
@@ -107,7 +140,7 @@ nom_ok  = solved && (isnan(pi_au_peak) || abs(pi_au_peak) < CPI_BOUND) ...
                  && (isnan(pi_w_peak)  || abs(pi_w_peak)  < WAGE_BOUND);
 rev_ok  = solved && (yp_early > 1e-9) && (abs(yhat_end) < frev * yp_early) ...
           && (isnan(nfa_tail_drift) || nfa_tail_drift < 0.05);
-gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok && fx_ok && fx_phase_ok;
+gate_ok = ok && bk_ok && drift_ok && irf_ok && nom_ok && rev_ok && ss_ok && fx_ok && fx_phase_ok && pop_ok && tot_ok;
 gs = 'FAIL'; if gate_ok, gs='PASS'; end
 
 regnum = 2; tok = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once'); if ~isempty(tok), regnum = str2double(tok{1}); end
@@ -131,11 +164,12 @@ end
 L{end+1} = sprintf('max|static resid @ dr.ys| = %.3e  [< 1e-6; replaces the nocheck-disabled Dynare SS check]', maxres);
 L{end+1} = sprintf('100bp eps_i IRF: yhat_au peak %+.4f%% (end %+.4f%%) ; s_gap peak %+.4f%% ; nfa_gdp peak %+.4f%% (end %+.4f%%, tail drift %.4f)', yhat_peak, yhat_end, sgap_peak, nfa_peak, nfa_end, nfa_tail_drift);
 L{end+1} = sprintf('  [SANE: |yhat|<2%%, |s_gap|<5%% ; revert: |yhat end| < %.2f x Q1-%d peak ; nfa_gdp tail drift(8q) < 0.05]', frev, Wrev);
+L{end+1} = sprintf('PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = %.4f [|.-1| <= %.2f => pop_ok=%d] ; eps_tot_perm GDP = %+.4f%% [pin %+.4f, tol %.2f => tot_ok=%d]', pop_lr, POP_LR_TOL, pop_ok, tot_lr, tot_pin, TOT_LR_TOL, tot_ok);
 L{end+1} = sprintf('NOMINAL block: pi_au peak %+.4f%%/q [<%.2f] ; pi_w peak %+.4f%%/q [<%.2f]  => nom_ok=%d', pi_au_peak, CPI_BOUND, pi_w_peak, WAGE_BOUND, nom_ok);
 if fx_ok, fxs = 'SIGN OK: AUD appreciates on a tightening'; else, fxs = 'SIGN WRONG: AUD DEPRECIATES on a tightening'; end
 L{end+1} = sprintf('  [FX SIGN over Q1-%d: min %+.4f%% mean %+.4f%% trough %+.4f%% @Q%d => %s]  (s_gap<0 = appreciation; fx_ok=%d)', FX_WIN, fx_wmin, fx_wmean, fx_trough, fx_tq, fxs, fx_ok);
 L{end+1} = sprintf('  [FX PHASE: hump %+.4f%% @Q%d / trough %+.4f%% @Q%d => ratio %.6f vs pin %.6f (+%.2f)  fx_phase_ok=%d]', fx_hump, fx_hq, fx_trough, fx_tq, fx_ratio, fx_phase_pin, FX_PHASE_TOL, fx_phase_ok);
-L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d fx=%d fxphase=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, fx_phase_ok, gs);
+L{end+1} = sprintf('%s GATE: ran=%d solved=%d ss=%d bk(nexp==nfwd)=%d drift=%d irf=%d nom=%d revert=%d fx=%d fxphase=%d pop=%d tot=%d  => %s', upper(regname), ok, solved, ss_ok, bk_ok, drift_ok, irf_ok, nom_ok, rev_ok, fx_ok, fx_phase_ok, pop_ok, tot_ok, gs);
 L{end+1} = sprintf('===================================================');
 txt = strjoin(L,'\n'); fprintf('\n%s\n', txt);
 fid=fopen(sprintf('gates/check_bk_report_regime%d.txt', regnum),'w'); fprintf(fid,'%s\n',txt); fclose(fid);   % gates/ prefix (CWD=dynare/ convention): fixed 2026-08-03 -- the un-prefixed write stranded per-regime reports at dynare/ top level while stale 27-Jul copies sat in gates/ looking like evidence

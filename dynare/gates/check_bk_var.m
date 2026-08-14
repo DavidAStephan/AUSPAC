@@ -64,7 +64,19 @@ if NONMON
                                     % initialisation stays readable.
     %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
-    NM_REV_PIN     = 0.1988;                       % pinned |end|/|peak| for that pair
+    NM_REV_PIN     = 0.3335;                       % pinned |end|/|peak| for that pair. RE-PINNED 2026-08-14 (F1b, register §1.-43).
+                                                   %   ADJUDICATION -- the ratchet fired, so it was asked WHY before being moved (the
+                                                   %   discipline §1.-43 records was missed on 2026-08-13, when NM_END_PIN was moved
+                                                   %   0.042 -> 0.098 and the move was read as the fix working when it WAS the defect):
+                                                   %     |end|  0.0417% -> 0.0417%   UNCHANGED -- NM_END_PIN below did NOT fire
+                                                   %     |peak| 0.213%  -> 0.125%    @Q8 -> @Q9, a 41% SHALLOWER trough
+                                                   %     ratio  0.1959  -> 0.3335    moved because the DENOMINATOR improved
+                                                   %   The numerator is the long-run level effect and it is untouched; the denominator is
+                                                   %   the transitory trough, and the wrong-signed 6-quarter mining-capex dip that made it
+                                                   %   deep is exactly what F1b removes. Moving this pin records an improvement in the
+                                                   %   transitory path, NOT a drift in the long run.
+                                                   %   The two pins cleanly DISCRIMINATE the good fix from the bad one: the reverted F1
+                                                   %   moved |end| (end pin fired = long-run doubling); F1b moves only the ratio.
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
     NM_END_PIN     = 0.0417;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-11 W6; the permanent-Dutch-disease channel XM-T2/T3 opened, not drift -- adjudication in AU_PAC_MODEL_RATIONALE.md)
     NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap

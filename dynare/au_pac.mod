@@ -706,7 +706,7 @@ parameters
 	h_pac_ib_nm_var_yhat_nmk_gap_lag_1
 	h_pac_ib_nm_var_yhat_dw_gap_lag_1
 	h_pac_ib_nm_var_yhat_us_lag_1
-	h_pac_ib_m_constant h_pac_ib_m_var_yhat_nm_lag_1 h_pac_ib_m_var_q_m_gap_lag_1 h_pac_ib_m_var_yhat_nmk_gap_lag_1 h_pac_ib_m_var_yhat_dw_gap_lag_1 h_pac_ib_m_var_i_gap_lag_1 h_pac_ib_m_var_i_gap_lag_lag_1 h_pac_ib_m_var_pi_au_gap_lag_1 h_pac_ib_m_var_u_gap_lag_1 h_pac_ib_m_var_yhat_us_lag_1 h_pac_ib_m_var_pi_us_gap_lag_1 h_pac_ib_m_var_ibar_lag_1 h_pac_ib_m_var_pibar_au_lag_1 h_pac_ib_m_var_pibar_us_lag_1 h_pac_ib_m_var_piQ_lag_1 h_pac_ib_m_var_pi_m_lag_1 h_pac_ib_m_var_dln_pcom_lag_1 h_pac_ib_m_var_pcom_gap_lag_1 h_pac_ib_m_var_ib_m_hat_lag_1
+	h_pac_ib_m_constant h_pac_ib_m_var_yhat_nm_lag_1 h_pac_ib_m_var_q_m_gap_lag_1 h_pac_ib_m_var_yhat_nmk_gap_lag_1 h_pac_ib_m_var_yhat_dw_gap_lag_1 h_pac_ib_m_var_i_gap_lag_1 h_pac_ib_m_var_i_gap_lag_lag_1 h_pac_ib_m_var_pi_au_gap_lag_1 h_pac_ib_m_var_u_gap_lag_1 h_pac_ib_m_var_yhat_us_lag_1 h_pac_ib_m_var_pi_us_gap_lag_1 h_pac_ib_m_var_ibar_lag_1 h_pac_ib_m_var_pibar_au_lag_1 h_pac_ib_m_var_pibar_us_lag_1 h_pac_ib_m_var_piQ_lag_1 h_pac_ib_m_var_pi_m_lag_1 h_pac_ib_m_var_dln_pcom_lag_1 h_pac_ib_m_var_pcom_gap_lag_1 h_pac_ib_m_var_pcom_bar_lag_1 h_pac_ib_m_var_ib_m_hat_lag_1
 	rho_ibm_aux
 	h_pac_n_nm_constant
 	h_pac_n_nm_var_dln_pcom_lag_1
@@ -1086,9 +1086,10 @@ h_pac_ib_m_var_pibar_au_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_piQ_lag_1 = 0.0000000000000000;
 h_pac_ib_m_var_pi_m_lag_1 = 0.0000000000000000;
-h_pac_ib_m_var_dln_pcom_lag_1 = 0.0007680221483445;
-h_pac_ib_m_var_pcom_gap_lag_1 = 0.0006086664670615;
-h_pac_ib_m_var_ib_m_hat_lag_1 = 0.0322672896007986;
+h_pac_ib_m_var_dln_pcom_lag_1 = 0.0010388440078283;
+h_pac_ib_m_var_pcom_gap_lag_1 = 0.0008119812457211;
+h_pac_ib_m_var_pcom_bar_lag_1 = 0.0012625281000000;   // F1b (2026-08-14): commodity TREND loading; minted by regen_hpac/patch_hpac
+h_pac_ib_m_var_ib_m_hat_lag_1 = -0.1269000000000000;
 h_pac_n_nm_constant = -0.0000010612725929;
 h_pac_n_nm_var_dln_pcom_lag_1 = 0.0000001886402496;
 h_pac_n_nm_var_dln_pop_bar_lag_1 = 0.6944219146701377;
@@ -1845,6 +1846,34 @@ var
 ;
 @#endif
 
+// ===== forward-PV cycle anchors (PVMODE_*==1 branches only; the production REGIME=0 build is unchanged) =====
+// The belief-VAR PV literals price ONLY the cycle: every b_* state is a stationary gap, so a permanent
+// residual component in the priced object (the parked u_gap/i_gap fixed points left by the permanent
+// shocks -- measured 2-5bp in every regime, research/shock_longrun_2026-08-14/) contributes ZERO to a
+// belief-branch PV. The naive forward recursions priced cycle PLUS parked component, and the wage and
+// user-cost amplifiers (kappa_w/lambda_rw_lvl ~ 7.6e3; pv_i -> wacc -> capacity ratchet) turned those
+// few bp into multi-percent long-run wedges: under eps_pop_bar REGIME=1 ended at GDP +1.55% for a +1%
+// labour-supply shock with ln_rw_level -1.9%, REGIME=2 at +1.19%, vs +1.00% in REGIME=0. Each forward
+// PV therefore prices its argument RELATIVE to a slow anchor of itself (AR toward the realized value,
+// rho_pv_anchor=0.995, half-life ~138q >> the cycle), so every pv_* has the SAME fixed point as its
+// belief-VAR twin (zero, ibar-consistent) while cyclical pricing is preserved.
+@#if (PVMODE_i == 1) || (PVMODE_iuip == 1) || (PVMODE_rlh == 1) || (PVMODE_ugap == 1)
+parameters rho_pv_anchor;
+rho_pv_anchor = 0.995;   // CALIBRATED (disclosed): slow enough to leave <=40q cyclical pricing intact, fast enough that parked components are fully extracted at any fixed point
+@#endif
+@#if PVMODE_i == 1
+var pv_anchor_i;      // slow anchor of i_gap for pv_i (SS=0)
+@#endif
+@#if PVMODE_iuip == 1
+var pv_anchor_uip;    // slow anchor of the UIP rate differential for pv_i_uip (SS=0)
+@#endif
+@#if PVMODE_rlh == 1
+var pv_anchor_rlh;    // slow anchor of the real lending-rate gap for pv_r_lh_gap (SS=0)
+@#endif
+@#if PVMODE_ugap == 1
+var pv_anchor_ugap;   // slow anchor of u_gap for pv_u_gap (SS=0)
+@#endif
+
 log_trend_var(log_growth_factor = g_m) LT_M;
 var(log_deflator = LT_M) ln_m_level;
 
@@ -2243,7 +2272,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if REGIME == 1
 	pac_expectation_pac_ib_m =  (1 - b0_ibm)*beta_pac*pac_expectation_pac_ib_m(+1) + b0_ibm*(ib_m_hat - ib_m_hat(-1));   // MCE-PAC (m=1), mining investment; target ib_m_hat
 @#else
-	pac_expectation_pac_ib_m =  h_pac_ib_m_constant + h_pac_ib_m_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_m_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_m_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_m_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_m_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_m_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_ib_m_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_m_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_m_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_m_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_m_var_ibar_lag_1*ibar(-1) + h_pac_ib_m_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_m_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_m_var_piQ_lag_1*piQ(-1) + h_pac_ib_m_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_m_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_m_var_pcom_gap_lag_1*pcom_gap(-1) + h_pac_ib_m_var_ib_m_hat_lag_1*(theta_ibm_cf*(1-s_rent_m)*pcom_gap(-1)/100) + h_pac_ib_m_var_s_gap_lag_1*s_gap(-1) + h_pac_ib_m_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_ib_m_var_g_gap_lag_1*g_dem_gap(-1);   // the target-lag loading acts on the CYCLICAL part of ib_m_hat (= theta_ibm_cf*(1-s_rent_m)*pcom_gap/100, what the belief was minted on), NOT the full
+	pac_expectation_pac_ib_m =  h_pac_ib_m_constant + h_pac_ib_m_var_yhat_nm_lag_1*yhat_nm(-1) + h_pac_ib_m_var_q_m_gap_lag_1*q_m_gap(-1) + h_pac_ib_m_var_yhat_nmk_gap_lag_1*yhat_nmk_gap(-1) + h_pac_ib_m_var_yhat_dw_gap_lag_1*yhat_dw_gap(-1) + h_pac_ib_m_var_i_gap_lag_1*i_gap(-1) + h_pac_ib_m_var_i_gap_lag_lag_1*i_gap(-2) + h_pac_ib_m_var_pi_au_gap_lag_1*pi_au_gap(-1) + h_pac_ib_m_var_u_gap_lag_1*u_gap(-1) + h_pac_ib_m_var_yhat_us_lag_1*yhat_us(-1) + h_pac_ib_m_var_pi_us_gap_lag_1*pi_us_gap(-1) + h_pac_ib_m_var_ibar_lag_1*ibar(-1) + h_pac_ib_m_var_pibar_au_lag_1*pibar_au(-1) + h_pac_ib_m_var_pibar_us_lag_1*pibar_us(-1) + h_pac_ib_m_var_piQ_lag_1*piQ(-1) + h_pac_ib_m_var_pi_m_lag_1*pi_m(-1) + h_pac_ib_m_var_dln_pcom_lag_1*dln_pcom(-1) + h_pac_ib_m_var_pcom_gap_lag_1*pcom_gap(-1) + h_pac_ib_m_var_pcom_bar_lag_1*pcom_bar(-1) + h_pac_ib_m_var_ib_m_hat_lag_1*(theta_ibm_cf*(1-s_rent_m)*pcom_level(-1)/100) + h_pac_ib_m_var_s_gap_lag_1*s_gap(-1) + h_pac_ib_m_var_s_gap_lag_lag_1*s_gap(-2) + h_pac_ib_m_var_g_gap_lag_1*g_dem_gap(-1);   // F1b: under kind='dl' this loading is EXACTLY -b0_ibm, and it is fed the COMMODITY COMPONENT of the target (theta_ibm_cf*(1-s_rent_m)*pcom_level/100 -- what the companion actually forecasts), NOT the full ib_m_hat. That is load-bearing, not cosmetic: the -b0 slot exists to cancel the +b0*ib_m_hat(-1) in the EC term, handing the long run to the forward-looking sum. Feeding it the FULL target would cancel the EC completely and so ZERO the long-run effect of every target driver the companion does not carry -- above all ln_Leff_cyc, which is 100% of ib_m_hat under eps_pop_bar (register 1.-45 follow-up (c)). Feeding it the commodity component only leaves the EC pinning those drivers and the expectation pinning the commodity trend. Both long-run ratios are then 1: permanent-ToT via the h-vector, population via the surviving EC.
 @#endif
 
 	[blockname='',name='dln_ib_m']
@@ -2538,7 +2567,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_ugap == 0
 	pv_u_gap = -0.002452946949*b_g_gap(-1) -0.000010710115*b_s_gap(-1) +0.000128789138*b_s_gap_lag(-1) -0.016525198653*b_yhat_nm(-1) -0.000246269001*b_q_m_gap(-1) -0.000364821090*b_yhat_nmk_gap(-1) -0.000622946932*b_yhat_dw_gap(-1) +0.000597137321*b_i_gap(-1) -0.000098901798*b_pi_au_gap(-1) +0.061631799618*b_u_gap(-1) -0.001588843636*b_yhat_us(-1) +0.000000116076*(piQ(-1)-pi_ss_au) -0.000002393761*(pi_m(-1)-pi_ss_au) -0.000000745833*dln_pcom(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
 @#else
-	pv_u_gap =  (1 - beta_w) * u_gap + beta_w * pv_u_gap(+1);
+	pv_u_gap =  (1 - beta_w) * (u_gap - pv_anchor_ugap) + beta_w * pv_u_gap(+1);   // cycle-anchored: prices u_gap relative to its slow anchor -> fixed point 0, matching the belief-VAR branch
+	[blockname='',name='pv_anchor_ugap']
+	pv_anchor_ugap = rho_pv_anchor * pv_anchor_ugap(-1) + (1 - rho_pv_anchor) * u_gap;
 @#endif
 
 	[blockname='',name='pi_w']
@@ -2599,7 +2630,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// real lending-rate gap forecast via the real policy-rate gap; spread + term premium fixed.
 	pv_r_lh_gap = +0.231449920901*b_g_gap(-1) -0.010119536196*b_s_gap(-1) +0.053380553436*b_s_gap_lag(-1) +1.521929685494*b_yhat_nm(-1) -0.051406604632*b_q_m_gap(-1) -0.017716495889*b_yhat_nmk_gap(-1) -0.194151435207*b_yhat_dw_gap(-1) +0.167952628526*b_i_gap(-1) +0.008635387015*b_pi_au_gap(-1) -7.963674137342*b_u_gap(-1) +0.095316844857*b_yhat_us(-1) +0.000043424813*(piQ(-1)-pi_ss_au) -0.001023498292*(pi_m(-1)-pi_ss_au) -0.000315794450*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
-	pv_r_lh_gap =  (1 - beta_c) * (i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) + beta_c * pv_r_lh_gap(+1);
+	pv_r_lh_gap =  (1 - beta_c) * ((i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au)) - pv_anchor_rlh) + beta_c * pv_r_lh_gap(+1);   // cycle-anchored -> fixed point 0, matching the belief branch
+	[blockname='',name='pv_anchor_rlh']
+	pv_anchor_rlh = rho_pv_anchor * pv_anchor_rlh(-1) + (1 - rho_pv_anchor) * (i_lh - pi_c - (i_ss + (1 - omega_lh) * tp_ss + spread_lh - pi_ss_au));
 @#endif
 
 	[blockname='',name='dln_c_star_bar']
@@ -2645,7 +2678,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	// (pv_i -> i_ss); keep it (preserves SS-exactness across the VAR-branch vs forward-jumper seam).
 	pv_i = +0.203111519920*b_g_gap(-1) +0.002859881899*b_s_gap(-1) -0.023665522712*b_s_gap_lag(-1) +1.436500678216*b_yhat_nm(-1) +0.035631007013*b_q_m_gap(-1) +0.042099930220*b_yhat_nmk_gap(-1) +0.102829717651*b_yhat_dw_gap(-1) +0.096982736346*b_i_gap(-1) +0.018603184125*b_pi_au_gap(-1) -5.107228408436*b_u_gap(-1) +0.135979996626*b_yhat_us(-1) +1.000000000000*ibar(-1) -0.000020564204*(piQ(-1)-pi_ss_au) +0.000444397925*(pi_m(-1)-pi_ss_au) +0.000138008412*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
-	pv_i =  (1 - kappa_10) * i_au + kappa_10 * pv_i(+1);
+	pv_i =  (1 - kappa_10) * (i_au - pv_anchor_i) + kappa_10 * pv_i(+1);   // cycle-anchored: the anchor extracts the parked i_gap component -> fixed point ibar, matching the belief branch's 1:1 ibar pass-through
+	[blockname='',name='pv_anchor_i']
+	pv_anchor_i = rho_pv_anchor * pv_anchor_i(-1) + (1 - rho_pv_anchor) * i_gap;
 @#endif
 
 	[blockname='',name='i_10y_eh']
@@ -2682,7 +2717,9 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 @#if PVMODE_iuip == 0
 	pv_i_uip = -0.080000000000*(i_us-ibar_us) +0.326346145410*b_g_gap(-1) +0.011843365356*b_s_gap(-1) -0.042488073213*b_s_gap_lag(-1) +2.618193772855*b_yhat_nm(-1) +0.063946009601*b_q_m_gap(-1) +0.081677795806*b_yhat_nmk_gap(-1) +0.125994423119*b_yhat_dw_gap(-1) +0.241239372572*b_i_gap(-1) +0.037656629319*b_pi_au_gap(-1) -10.289618224530*b_u_gap(-1) -0.003022959338*b_yhat_us(-1) -0.060167279357*pi_us_gap(-1) -0.000031783577*(piQ(-1)-pi_ss_au) +0.000841214723*(pi_m(-1)-pi_ss_au) +0.000257094295*dln_pcom(-1);   // belief-companion VAR-PV literal; deviation form (SS-exact)
 @#else
-	pv_i_uip =  (1 - beta_uip) * ((i_au - ibar) - (i_us - ibar_us)) + beta_uip * pv_i_uip(+1);   // forward PV of the rate DIFFERENTIAL ((1-beta_uip) prefactor = discounted-average rate gap)
+	pv_i_uip =  (1 - beta_uip) * (((i_au - ibar) - (i_us - ibar_us)) - pv_anchor_uip) + beta_uip * pv_i_uip(+1);   // forward PV of the rate DIFFERENTIAL ((1-beta_uip) prefactor = discounted-average rate gap); cycle-anchored -> fixed point 0
+	[blockname='',name='pv_anchor_uip']
+	pv_anchor_uip = rho_pv_anchor * pv_anchor_uip(-1) + (1 - rho_pv_anchor) * ((i_au - ibar) - (i_us - ibar_us));
 @#endif
 
 @#if COMFX == 1
@@ -3268,6 +3305,20 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 end;
 
 steady_state_model;
+
+    // forward-PV cycle anchors (declared only in PVMODE_*==1 builds; SS-exact zeros)
+@#if PVMODE_i == 1
+    pv_anchor_i = 0;
+@#endif
+@#if PVMODE_iuip == 1
+    pv_anchor_uip = 0;
+@#endif
+@#if PVMODE_rlh == 1
+    pv_anchor_rlh = 0;
+@#endif
+@#if PVMODE_ugap == 1
+    pv_anchor_ugap = 0;
+@#endif
 
     // E-SAT
     ibar     = i_ss;
