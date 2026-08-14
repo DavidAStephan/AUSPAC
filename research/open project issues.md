@@ -454,6 +454,12 @@ long-runs — but it re-litigates ground adjacent to closed rulings (`lambda_hys
 `lambda_rw_lvl=0.055`), changes the production regime, and re-pins everything for a ≤4bp effect.
 NOT built. Recorded so the option is not lost. Also open: (i) `rho_pv_anchor` sensitivity;
 (ii) the STANDARD_SHOCKS P7 note (eps_s same-size-only-at-Q1 caveat) is now in the generator.
+**Follow-up (same day, post-commit):** the sustained-shock probe (`nairu_pibar_probe.m` +
+`sustained_fixedpoints.py`) verified the held-NAIRU experiment is CORRECT in both regimes
+(u −0.98pp per −1pp NAIRU, 1:1 up to the parked 2bp residual) and found the inflation-target
+no-Fisher property (`ibar` has zero `pibar` co-movement → a held target is permanently
+expansionary). The latter is **RULED not-worth-wiring in §5.47** (family-consistent; the
+permanent-target experiment is the P1 `pi_ss_au`+`i_ss` re-solve); battery note P8 added.
 
 ### 1.-46 ★★★ 2026-08-14: THE MINING PAC SIGN DEFECT IS **FIXED** — **Dynare's h-vector convention is REPRODUCED TO 4.9e-17, and it turns out the reverted fix had the right STATE and the WRONG `kind`. Both acceptance tests PASS (sign correct, long-run ratio 1.0000), plus a third the switch made necessary. All three gates PASS; HYBRID + full-MCE reports BIT-IDENTICAL; `au_pac.mod` BYTE-IDENTICAL after a full six-satellite regen + re-splice. 733 -> 734 parameters. Tree DIRTY — NOT COMMITTED.**
 
@@ -8907,3 +8913,51 @@ This one was internally coherent, correctly sourced on ECB-MC wp3119, and its ce
 refuted by a single `model_facts.py` lookup. **Check that a scope's target parameters exist before
 designing work around them.** See §1.-33 (the `alpha_pc` timing trap), §5.15 (the 0.3432 anchor),
 §5.11 (`kappa_w` normalisation-space doctrine).
+
+### 5.47 Inflation-target Fisher wiring (`ibar` on `pibar_au`) — **RULED NOT WORTH DOING 2026-08-14. `eps_pibar_au` is a credibility wobble, non-neutral under sustained holding BY DESIGN, and family-consistent. Do not wire without a new use case.**
+
+<!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: c5dab9c | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 (post-55465c16 probe) -->
+
+**The measurement that raised it** (`research/shock_longrun_2026-08-14/nairu_pibar_probe.m` +
+`sustained_fixedpoints.py` → `SUSTAINED_FIXEDPOINTS.txt`, Q1200 superposition, closed-loop hold of
+the REALIZED `pibar_au` at +0.25 %/q): in BOTH REGIME=0 and REGIME=1, CPI inflation attains the
+held target **exactly 1:1** (attainment 1.0000) — that leg is correct — but the cash rate ends
+**−0.56pp instead of +1pp**, because `ibar` reverts to the FIXED nominal `i_ss`
+(`au_pac.mod:2209`) with measured `pibar` co-movement exactly 0.0000. Real rate **−1.56pp
+forever**, GDP **+2.2% permanently**: no long-run Fisher effect, permanent target shifts are
+permanently expansionary. Attainment is delivered by the FX/import channel (nominal depreciation
+~1 %/yr; VA-deflator inflation −0.15 %/yr) — the flat domestic Phillips curve showing through.
+Same numbers in both regimes, so this is NOT a §1.-47-class regime asymmetry.
+
+**THE RULING — leave it, on four legs:**
+1. **No family precedent forces it, checked in the sources (2026-08-14).** ECB-MC eq.(37) is
+   exactly our `pibar_au` (mean-reverting attractor + δ-EC to lagged actual + shock), but its
+   country blocks carry **no domestic policy rule** (rate "partialized"; the published monetary
+   experiment DEACTIVATES the Taylor rule, wp3119 §3.5.1) and no attractor-shock simulation is
+   published. FR-BDF wp736 §2.7 states the property outright ("the real interest rate here is
+   exogenous in the long run, determined by the exogenous nominal interest rate and by the ECB
+   inflation target") — no domestic rule, no Fisher closure. ECB-BASE eq.(48) has the one
+   Fisher-consistent rule in the family — intercept `(1−Φ_i)(π̄ + r̄)` — but `π̄` is a calibrated
+   CONSTANT, never shocked; its only published permanent IRF is world demand +1% (Fig D.8).
+   (RE)BASE analyses "permanent policy shifts" as MCE re-solves, not stochastic target shocks.
+   **AUSPAC is the only family member combining a shockable attractor with a live domestic rule**,
+   which is why the question exists here and nowhere in the references.
+2. **The correct permanent-target experiment already exists and is Fisher-consistent by
+   construction**: change `pi_ss_au` AND `i_ss` together and re-solve (P1 doctrine, STANDARD_SHOCKS
+   notes). A target change at a central bank with an unmoved nominal anchor is exactly a real-rate
+   cut — the probe's +2.2% GDP is that experiment done honestly, not a bug.
+3. **The wiring is cheap to write and expensive to own.** The form is one line — `ibar` reverts to
+   `(i_ss − pi_ss_au) + pibar_au` (ECB-BASE's intercept adapted) — but `pibar_au` error-corrects to
+   lagged ACTUAL inflation at `omega_pibar=0.3`, so `ibar` would drift with realized inflation
+   under EVERY shock: all pinned IRFs move, the production regime churns, the `pv_*` belief
+   literals (which load `ibar(-1)` at 1.0) were minted under the pure-AR `ibar` and would need
+   regen adjudication, and inflation becomes partially self-validating (π↑ → target drifts ↑ →
+   neutral rate ↑) — a credibility DOCTRINE change, not hygiene.
+4. **No consumer needs it.** The RBA target is stable; no RDP experiment shocks the target; the
+   battery documents the object as persistent-but-mean-reverting (P1) and now carries P8 so the
+   sustained-hold numbers cannot be misquoted as policy multipliers.
+
+**If a target-experiment use case ever lands**: the sanctioned form is ECB-BASE eq.(48)'s
+`π̄ + r̄` intercept, i.e. `ibar = lambda_ibar*ibar(-1) + (1-lambda_ibar)*((i_ss - pi_ss_au) +
+pibar_au(-1)) + eps_ibar`, landed WITH a full battery + re-pin + belief-regen adjudication and a
+credibility note. Until then this ruling closes the question.

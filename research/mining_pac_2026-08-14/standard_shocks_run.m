@@ -41,6 +41,7 @@ S = {
  'eps_pibar_au', 'inflation target +1pp (note P1)',                   'pibar_q1',   0.25
  'eps_pop_bar',  'population +1% (PERMANENT)',                        'pop_lr',     0.01
  'eps_tot_perm', 'commodity prices +10% (PERMANENT)',                 'pcombar',   10.00
+ 'eps_wdr',      'world demand +1% (PERMANENT) (note P9)',            'wdr_lr',     0.01
 };
 
 R = struct(); R.regime = regime; R.T = T; R.S = S;
@@ -65,6 +66,7 @@ for k = 1:size(S,1)
       case 'pibar_q1',   base = Y(gi('pibar_au'),1);
       case 'pop_lr',     base = Y(gi('ln_Leff_cyc'),399);
       case 'pcombar',    base = Y(gi('pcom_bar'),399);
+      case 'wdr_lr',     base = Y(gi('ln_wdr_dd'),399);   % de-drifted world-demand level (RW: one impulse = permanent shift)
     end
     if abs(base) < 1e-12
         R.data.(nm) = nan(7,T); R.scale.(nm) = NaN; continue
@@ -77,7 +79,9 @@ for k = 1:size(S,1)
                     100*Y(gi('s_gap'),:) + Y(gi('s_bar'),:)
                     100*Y(gi('ln_C'),:)
                         Y(gi('piQ'),:)
-                        Y(gi('pi_au'),:) ];
+                        Y(gi('pi_au'),:)
+                    100*Y(gi('ln_ib_level'),:)     % row 8: business investment (composition vs ECB-BASE/FR-BDF: both are investment-led on eps_i)
+                    100*Y(gi('ln_ih_level'),:) ];  % row 9: dwelling investment (the AU mortgage-channel leg)
     R.scale.(nm) = scale;
 end
 
