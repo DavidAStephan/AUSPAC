@@ -96,6 +96,39 @@ ECB ≈−3 — the financing channel now prints); **IH −0.41 → −0.46** (t
 family divergence disclosed); C −0.79 → −0.83 (GE); **i_10y −0.19pp → +0.09pp ann** (sign
 fixed). The §1.-49 composition residual narrows from the investment side.
 
+## POST-RESOLUTION INVESTIGATION (same day): "dwellings still look weak" — ACQUITTED by the episode test
+
+Post-§1.-50 the IRF gap to MARTIN remains (IH −0.47 vs ≈−2). Three further findings close it
+as a NON-DEFECT:
+
+1. **The PAC expectation cushion self-cancels target strengthening.** The x5 re-run shows the
+   1.6× stronger user-cost leg moved the target dip −0.43 → −0.59 @Q8, but the regenerated
+   `h_pac_ih` cushion grew in step (+0.28 → +0.39 @Q8; +0.94 @Q12): with a mean-reverting
+   target and b0_ih = 0.54, the expectation term prices the recovery, so transient rate shocks
+   are structurally smoothed. This is the PAC architecture (family-shared; the +1 PV
+   restriction is closed). MARTIN's distributed-lag dwelling equation has no such offset —
+   the IRF-scale difference is substantially ARCHITECTURE, not loading.
+2. **The 2022–24 episode test ACQUITS the dwelling channel** (the same conditional-sim design
+   that convicted consumption): model-imputed dwelling drag from the 425bp tightening is
+   **−1.99 pp by 2024Q4 — larger than the ENTIRE observed decline (−1.28% cumulative)**, in a
+   window when record population growth and the construction backlog pushed the other way.
+   MARTIN-scale sensitivity (4×) would impute ≈−8 pp against that −1.3 observed total —
+   implausible. The model's SUSTAINED dwelling rate-sensitivity is at the plausible ceiling
+   already; the model-imputed house-price drag (−6.2 pp) is likewise at/above what the
+   population-confounded observed record (net RISING prices) can support.
+3. **The remaining under-loaded lever is the Tobin-q price leg, and it is calibratable but
+   NOT recommended.** `a_ih_ph` LR = 0.144 is the old INSIGNIFICANT `b_ph_ih` ratio carried
+   into the target at XM-H3 (ratio imposed at FR-BDF's 4:1, LEVELS kept legacy); FR-BDF's
+   γ₂ = 0.55 is strongly estimated (se 0.036), and no AU estimate blocks a family calibration
+   (unlike a_ih_uc). But scaling it up would push the episode-imputed drag further ABOVE the
+   observed envelope. Verdict: leave; re-open only if an AU house-price-supply estimate
+   materialises. (`beta_phuc = 0`, the second uc reader in the house-price equation, stays
+   retired for the same reason — the house-price episode response is already at the ceiling.)
+
+**Bottom line:** dwellings' IRF-scale gap to MARTIN is real but survives every out-of-sample
+test the consumption overshoot failed; making the block more rate-sensitive would OVERSHOOT
+the 2022–24 record. Closed as accept-with-evidence.
+
 ## Candidates as originally posed (superseded by the resolution above)
 
 (a) **Re-estimate `a_ih_uc` on AU data** rather than carrying T2.7's re-routed magnitude —

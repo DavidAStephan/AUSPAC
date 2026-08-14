@@ -526,6 +526,26 @@ house prices, N=115): all insignificant (best HAC |t| 1.28), house prices wrong-
 2008-on and zero ex-COVID, contemporaneous variant flat. The slow level-effect design stands;
 do not re-chase without new identification. `FINDINGS_consumption_b2c_joint.md` §5b.
 
+### 1.-51 ★★ 2026-08-14: THE CONSUMPTION BELIEF INCOME LAW LOOKS STALE — **`rho_yh_aux = 0.93` vs the REPAIRED L2 layer's own regression AR1 = 0.47 (`coefs_aux_yH`), cyclical loadings also far apart (live a_yh_u −0.07 vs data −0.85). The aux law dates to 2026-06-06/23, BEFORE the L2 time-scramble repair (4f8b75aa, 2026-08-09). PV stake ≈ 7× on the permanent-income pricing of cyclical income dips — the size of the remaining §1.-49 consumption residual. OPEN — re-estimate with the OBJECT fixed first.**
+
+<!-- model-sha1: dd8eb37d5e2bde2fe8f395f3caeda9e316086269 | repo-head: 86a2312d | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Found while investigating the post-§1.-50 consumption trough (still ≈3× family: R0 −1.02 @Q16
+vs ECB Backward ≈−0.28, MARTIN ≈−0.3/−0.4; 2022–24 episode −3.82 pp vs MARTIN ≈−1.5, observed
+−2.37 envelope; the imposed weight-1 expectation stack is the largest episode leg, −1.81).
+The stack's dominant input is `yh_ratio_hat` (h_pac_c loading 0.160, 4× the next); its aux law
+(`rho_yh_aux` 0.93, `a_yh_y` 0.12, `a_yh_u` −0.07) claims "L2 / Phase B posterior" provenance
+but predates the L2 repair; the repaired layer's stored A7c regression (`coefs_aux_yH`) gives
+AR1 0.47, yhat −0.29, u_hat −0.85. Annuitized-PV arithmetic: (1−β)/(1−βρ) at ρ=0.93 vs 0.47 ≈
+**6.7×** — the belief law makes cyclical income dips look ~7× more permanent than the repaired
+data support, inflating `pv_yh` AND the expectation stack on every cyclical shock.
+⚠ **Object caveat before re-estimating** (the §1.-49 lesson): L2 `y_H_minus_y_bar` is the
+`au_wt_H_real_gap` LABOUR-income proxy (assumes y_H trend ≈ y_bar), while `yh_ratio_hat` is the
+income-to-OUTPUT ratio gap — build the ratio object properly (full disposable income over
+output, or income gap MINUS output gap) before estimating, and mind the A7c collinearity
+(yhat/u_hat both in). Implementation if adopted: aux law + satellite sync + `h_pac_c` (and
+pv_yh literal) regen + full battery. NOT actioned.
+
 ### 1.-50 ★★ 2026-08-14: INVESTMENT RATE CHANNELS ARE FAMILY-WEAK — **RESOLVED same day (principal-directed "implement all"): (a) `a_ih_uc` −0.3132 → −0.4966 (the x6 AU ESTIMATE, not the family value — spec C A_UC −1.65, HAC t −1.8/−1.9; replay objects unidentified; ~5× family divergence stays disclosed) + satellite sync + `h_pac_ih` regen; (b) `chi_i10y_pv` 4.00 → 1.00 (the PEER-B reduced-form −0.55 was stacked on an explicit EH — the b2_c defect class; 10y now +0.09pp ann, sign fixed per RDP 2023-04); (c) `b0_ib` CLOSED NEGATIVE (model-object estimate 0.002–0.024, t ≤ 0.6 — the slow EC is the AU data). Gates PASS (one R1 eig re-pin adjudicated). Monetary IRF: GDP −0.42, BI −1.73, IH −0.46, C −0.83 — the §1.-49 composition residual narrows from the investment side.**
 
 <!-- model-sha1: 0b2f00b152a60a469f68d3e59e3027cf02edd140 | repo-head: 7d91a01 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
@@ -582,6 +602,17 @@ Full record: `research/family_comparison_2026-08-14/FINDINGS_investment_rate_cha
   (ray survived the damping cut); GN exact; N/M/E/I/J PASS. Monetary IRF (R0 100bp):
   **GDP −0.375→−0.42 @Q8, BI −0.76→−1.73 @Q10, IH −0.41→−0.46, C −0.79→−0.83,
   i_10y −0.19→+0.09pp ann.** Pins/paper/battery regenerated in the adopting commit.
+
+**Addendum (same day) — "dwellings still weak" ACQUITTED.** The residual IRF gap to MARTIN
+(IH −0.47 vs ≈−2) survives every out-of-sample test: the 2022–24 conditional sim imputes
+**−1.99 pp of dwelling drag — MORE than the entire observed decline (−1.28%)** in a
+population-boom window (MARTIN-scale would impute ≈−8); the stronger target channel is
+half-offset by the regenerated PAC expectation cushion (architecture, family-shared, +1 PV
+closed); and the one under-loaded lever left (`a_ih_ph` LR 0.144 vs FR-BDF's estimated 0.55 —
+legacy-insignificant, calibratable) would push the episode print further above the observed
+envelope, so it stays. Closed as accept-with-evidence;
+`FINDINGS_investment_rate_channels.md` POST-RESOLUTION section. The consumption thread it
+opened instead is **§1.-51** (the stale belief income law).
 
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
