@@ -129,6 +129,22 @@ Acceptance (all post-change):
   Checks N/M/E/J/I + dead-names all PASS. (Pre-fix evidence values in this folder's committed
   files are preserved in git at aa425d66; files regenerated post-fix in the adopting commit.)
 
+## 5b. Follow-on (same day): the "missing fast wealth channel" tested — CLOSED NEGATIVE
+
+Prompted by the observation that `alpha_c_w = 0` in the SR equation. The wealth channel is
+NOT missing: it lives as a LEVEL effect in the target (`a_c_w = 0.1193` on the ρ_w=0.9-smoothed
+net-equity `wealth_gap` — house prices at weight 1, the ECB-MC eq.51 housing-quantity leg,
+minus 0.3× mortgage debt, plus 0.5× financial wealth; calibrated to the RBA housing MPC and
+sitting above ECB-BASE's 0.078, near the top of the ECB-MC country spread). What had never
+been tested is a GROWTH-form SR leg (the "fast" channel: equity withdrawal, sentiment).
+`x4_consumption_wealth_growth.m` → `results_x4_consumption_wealth_growth.txt`: lagged real
+net-worth growth (+0.048, HAC t 1.14), house-price growth (−0.033, t −0.49; wrong-signed
+2008-on, zero ex-COVID), financial-asset growth (+0.033, t 1.12), and even the
+simultaneity-favored contemporaneous house-price variant (t 0.13) are ALL insignificant on
+top of the incumbent regressors, ABS 5232 net worth / spliced house prices, N=115. The SR
+omission stands: the AU data supports the slow level-effect design, not a fast growth leg.
+Do not re-chase without new identification (e.g. equity-withdrawal microdata).
+
 ## 5. Verdict for the register
 
 - Follow-up (i) RUN. Double-count **NOT CONFIRMED**; expectation stack has no independent

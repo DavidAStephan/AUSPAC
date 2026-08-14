@@ -517,6 +517,15 @@ residual; re-opening it means re-litigating the +1 PV restriction, which stays c
 Evidence regenerated post-fix in `research/shock_longrun_2026-08-14/` (pre-fix values
 preserved at commit aa425d66); details in `FINDINGS_consumption_b2c_joint.md` §5a.
 
+**Addendum 2026-08-14 — "missing fast wealth channel" CLOSED NEGATIVE.** The SR equation's
+`alpha_c_w = 0` is deliberate (wealth is the LEVEL effect in `c_hat`: `a_c_w = 0.1193`,
+RBA-MPC-calibrated, net-equity composite incl. the ECB-MC eq.51 housing-quantity leg). The
+untested gap was a GROWTH-form SR leg; `x4_consumption_wealth_growth.m` tests lagged real
+net-worth / house-price / financial-asset growth on the incumbent spec (ABS 5232 + spliced
+house prices, N=115): all insignificant (best HAC |t| 1.28), house prices wrong-signed
+2008-on and zero ex-COVID, contemporaneous variant flat. The slow level-effect design stands;
+do not re-chase without new identification. `FINDINGS_consumption_b2c_joint.md` §5b.
+
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
 <!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: c5dab9c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
