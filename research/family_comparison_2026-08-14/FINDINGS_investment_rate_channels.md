@@ -1,0 +1,71 @@
+# Why BI and dwellings are weak on the monetary shock — measured, three layers each
+
+<!-- model-sha1: 0b2f00b152a60a469f68d3e59e3027cf02edd140 | repo-head: 7d91a01 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Question (family comparison follow-up): AUSPAC's 100bp monetary responses are IH −0.41% and
+BI −0.76% (R0) against MARTIN's dwelling ≈−2% and ECB-BASE's BI ≈−3%, in an economy where
+investment — especially dwellings — is believed highly rate-sensitive. Why?
+
+Evidence: `x5_investment_rate_channel.m` → `x5_investment_rate_channel.txt` (flow-exact leg
+decomposition, both equations, R0 100bp eps_i; legs sum to the actual paths exactly) and the
+re-run `mon_decompose.py` long-rate split at the current vintage.
+
+## Dwellings: a disclosed 7–9× under-loading, plus architecture cushioning
+
+1. **The only rate channel into the housing target is the user-cost leg, and its loading is
+   the legacy magnitude.** `a_ih_i = a_ih_pi = 0` (retired at XM-H1, correctly — rates belong
+   in the user cost); everything runs through `a_ih_uc = −0.3132` on `uc_h_gap`. XM-H1's own
+   adoption note (register, 2026-08-09) records: *size deliberately UNCHANGED — reproduces the
+   magnitude the retired policy-rate leg carried* (T2.7's σ_h = 0.26, a 2026-06-11 estimate),
+   and *"the family's implied sensitivity is 7–9× larger (ECB-BASE −0.16, 'economically
+   important'; FR-BDF −0.071) — an open, disclosed divergence, deliberately not closed here."*
+   **This exploration converts that disclosure into the measured headline: it is the primary
+   reason dwellings are 5× weaker than MARTIN.**
+2. **The channel arithmetic on the IRF** (cumulated pp): the user-cost leg contributes −0.28
+   to the target @Q8 (uc_h_gap peaks +0.33: mortgage repricing at ω_LH = 1 plus the
+   capital-gains reversal), house-price legs −0.13, scarcity ≈0 ⇒ `ih_hat` trough −0.43. The
+   short-run decline (trough −0.41 @Q6) is majority-delivered by the `c_eg` house-price
+   momentum leg (−0.68 @Q8), NOT by the target.
+3. **The PAC architecture cushions it**: `pac_expectation_pac_ih` contributes +0.28 @Q8 /
+   +0.68 @Q12 — with a mean-reverting target the expectation term prices the recovery and
+   offsets half the trough. Family-standard behaviour (wp2965 finds the same damping), but it
+   means any under-sized target loading is doubly under-delivered in the IRF.
+
+## Business investment: the long end falls, and the EC is too slow to carry the target
+
+1. **The WACC's anchor moves the WRONG WAY relative to the family.** On the 100bp hike the
+   10-year yield FALLS −0.19pp annualised @Q5 (pin: −0.047 %/q), against ECB-BASE ≈+0.25 and
+   FRB/US-type behaviour. Decomposed (identity-exact): expected-rates component `i_10y_eh`
+   +0.10pp ann @Q2 (the belief VAR prices the hike dying quickly and the rule later
+   UNDERSHOOTING — cash is −0.17pp @Q40), swamped by the counter-cyclical premium
+   −400·pv_u_gap = **−0.24pp ann** as unemployment rises. The net inversion guts the financing
+   channel at source: `uc_k_gap` tightens only +0.26pp ann on impact and fades within a year.
+   (The premium's regime-invariance is the closed §1.-48 ruling; its SIZE on this experiment
+   is a separate, now-measured question. [unverified vs data: AU event studies put the 10y
+   response to a 100bp cash surprise clearly positive — worth a proper citation before any
+   re-adjudication.])
+2. **What tightening survives is amplified but then transmitted at b0_ib = 0.096.** `rKB_hat`
+   rises ~+0.9–2.2 (×100) via `a_rKB_uc`, `ib_hat` falls −0.48 @Q4 (−σ_nm·rKB ≈ −0.51, the
+   XM-B1 CES channel working as designed) — but the EC transmits 9.6%/q of a TRANSIENT target
+   dip, so the EC leg's cumulated contribution is actually **positive** from Q8 (+0.33 @Q12):
+   by then actual IB (−0.96, delivered by the b3_ib accelerator −0.35 and its own momentum
+   −0.41) has overshot the shallow target and the EC pulls it back up.
+3. Net: AUSPAC's BI decline is an ACCELERATOR response to the output cycle, not a
+   financing-cost response. ECB-BASE's −3% is the converse: NFC financing costs rise ~+0.6pp
+   ann and persist, and their investment demand transmits it. The §1.-49 composition gap
+   (AUSPAC routes the monetary drag through C; the family routes it through investment) is
+   the joint print of these two facts plus the consumption stack.
+
+## Candidates (NOT actioned — adjudication owed; register §1.-50)
+
+(a) **Re-estimate `a_ih_uc` on AU data** rather than carrying T2.7's re-routed magnitude —
+    the XM-H1 disclosure already anticipated this. Family anchors: ECB-BASE −0.16, FR-BDF
+    −0.071 (their conventions; a proper AU estimate must fix the regressor object first —
+    the §1.-49 lesson). Expected effect: IH toward MARTIN's ≈−2 and some of the §1.-49
+    C-vs-investment composition gap closes from the investment side.
+(b) **Adjudicate the counter-cyclical premium's size under the monetary experiment** (10y
+    sign vs event-study evidence), respecting the closed §1.-48 regime-invariance ruling.
+(c) **b0_ib = 0.096**: the estimate is what it is (coefficient policy), but the slow-EC +
+    transient-target interaction is the measured reason the CES user-cost channel cannot
+    deliver an ECB-sized BI response; any re-estimation should watch the estimation-object
+    identity of ib_hat's regressor.

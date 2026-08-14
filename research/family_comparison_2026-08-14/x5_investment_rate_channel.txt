@@ -1,0 +1,56 @@
+x5_investment_rate_channel -- 100bp eps_i (R0), flow-exact legs, cumulated pp at Q4/Q8/Q12/Q40
+generated 14-Aug-2026 17:25:45
+
+=== RATE-CHANNEL STATES (levels, x100 = pp/% ) ===
+  state                                                Q4       Q8      Q12      Q40
+  i_au                                             21.827   17.105   11.524   -4.355
+  i_lh                                             14.032   16.814   14.634   -3.280
+  i_10y                                            -4.555   -4.021   -1.639    1.782
+  uc_h_gap                                          0.334    0.236    0.063   -0.048
+  uc_k_gap                                          1.298    1.103    2.412   -0.390
+  rKB_hat                                           0.949    0.314    0.857   -0.133
+  ph_gap                                           -0.755   -1.268   -0.972    0.030
+  hd_gap                                            0.006    0.015    0.009   -0.003
+  ih_hat                                           -0.142   -0.427   -0.368    0.012
+  ib_hat                                           -0.482   -0.312   -0.339   -0.076
+  ln_ih_level                                      -0.292   -0.339   -0.127    0.033
+  ln_ib_level_nm                                   -0.490   -0.963   -0.700    0.042
+
+=== DWELLING INVESTMENT dln_ih legs (cumulated pp) ===
+  leg                                                  Q4       Q8      Q12      Q40
+  EC b0_ih*(ih_hat-ln_ih)(-1)                       0.047    0.254   -0.119   -1.257
+  lags b1,b2                                       -0.042   -0.113   -0.050    0.009
+  pac_expectation_pac_ih                            0.016    0.277    0.680    1.301
+  b3_ih D(yhat_au)                                 -0.051   -0.076   -0.048   -0.021
+  c_eg dln_ph(-1) (capital-gain mom)               -0.263   -0.680   -0.591    0.001
+  b_ph_ih rel-price (compiled 0)                    0.000    0.000    0.000    0.000
+  kappa_ih_pop dln_pop_bar                          0.000    0.000    0.000   -0.000
+  SUM of legs                                      -0.292   -0.339   -0.127    0.033
+  ln_ih_level (actual)                             -0.292   -0.339   -0.127    0.033
+
+=== ih_hat TARGET leg inflows (cumulated through the rho_ih_aux AR, pp) ===
+  a_ih_y ln_Leff_cyc(-1)                            0.000    0.000    0.000   -0.000
+  a_ih_i i_gap/100 (compiled 0)                     0.000    0.000    0.000    0.000
+  a_ih_uc uc_h_gap(-1)  [THE rate channel]         -0.113   -0.279   -0.179    0.037
+  a_ih_hd hd_gap(-1)                                0.001    0.009    0.012   -0.002
+  a_ih_ph ph_gap(-1)                               -0.027   -0.127   -0.158   -0.010
+  a_ih_pnew rel new-build price                    -0.003   -0.030   -0.044   -0.013
+  ih_hat (actual)                                  -0.142   -0.427   -0.368    0.012
+
+=== BUSINESS INVESTMENT dln_ib_nm legs (cumulated pp) ===
+  leg                                                  Q4       Q8      Q12      Q40
+  EC b0_ib*(ib_hat-ln_ib)(-1)                      -0.012    0.110    0.334    0.660
+  lags b1,b2                                       -0.076   -0.414   -0.346   -0.003
+  pac_expectation_pac_ib_nm                        -0.120   -0.078   -0.084   -0.019
+  b3_ib accelerator D(yhat_nm_dem)/w               -0.134   -0.351   -0.310   -0.114
+  lambda_kacc Tobin-q (incl -theta_kq*rKB)         -0.148   -0.231   -0.293   -0.482
+  SUM of legs                                      -0.490   -0.963   -0.700    0.042
+  ln_ib_level_nm (actual)                          -0.490   -0.963   -0.700    0.042
+
+=== ib_hat target: rho*lag + (1-rho)*(QN_nm_cyc - sigma_nm*rKB_hat) ===
+  sigma_nm=0.5366 rho_ib_aux=0.694 b0_ib=0.096  => LR pass of rKB_hat to target = -sigma_nm = -0.537
+  path (x100)                                          Q4       Q8      Q12      Q40
+  ln_QN_nm_cyc                                     -0.005   -0.030   -0.050   -0.094
+  rKB_hat                                           0.949    0.314    0.857   -0.133
+  ib_hat                                           -0.482   -0.312   -0.339   -0.076
+  implied -sigma_nm*rKB_hat (pp):   -0.509   -0.168   -0.460    0.071

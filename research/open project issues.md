@@ -526,6 +526,36 @@ house prices, N=115): all insignificant (best HAC |t| 1.28), house prices wrong-
 2008-on and zero ex-COVID, contemporaneous variant flat. The slow level-effect design stands;
 do not re-chase without new identification. `FINDINGS_consumption_b2c_joint.md` §5b.
 
+### 1.-50 ★★ 2026-08-14: INVESTMENT RATE CHANNELS ARE FAMILY-WEAK — **MEASURED (flow-exact, both equations): dwellings carry a DISCLOSED 7–9× under-loading (`a_ih_uc` kept at the legacy T2.7 magnitude at XM-H1 adoption), and the business channel is gutted at source by the 10y FALLING on a tightening (counter-cyclical premium −0.24pp ann vs expected-rates +0.10) then transmitted at b0_ib=0.096 against a transient target. OPEN — three candidates, adjudication owed.**
+
+<!-- model-sha1: 0b2f00b152a60a469f68d3e59e3027cf02edd140 | repo-head: 7d91a01 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
+
+Prompted by the family comparison (IH −0.41 / BI −0.76 on 100bp vs MARTIN dwelling ≈−2,
+ECB-BASE BI ≈−3). Full evidence:
+`research/family_comparison_2026-08-14/FINDINGS_investment_rate_channels.md` +
+`x5_investment_rate_channel.txt` (legs sum exactly to the paths).
+
+- **IH**: the only rate channel is `a_ih_uc = −0.3132` (a_ih_i/a_ih_pi correctly retired at
+  XM-H1) and it carries the re-routed T2.7 policy-rate magnitude — XM-H1's own adoption note
+  called the family's sensitivity 7–9× larger (ECB-BASE −0.16, FR-BDF −0.071) and left the
+  divergence open. On the IRF the user-cost leg gives the target only −0.28 @Q8; the observed
+  trough is majority house-price momentum (`c_eg` −0.68) and the PAC expectation cushions +0.68
+  by Q12.
+- **IB**: the 10y FALLS −0.19pp ann @Q5 (family: +0.2/+0.25) because the counter-cyclical
+  premium (−400·pv_u_gap = −0.24pp ann; §1.-48's regime-invariant object, calibration space
+  respected) swamps the belief-VAR expected-rates leg (+0.10, with the rule undershooting by
+  Q40). What uc_k tightening survives (+0.26pp ann impact, fading) reaches `ib_hat` −0.48 @Q4
+  via the XM-B1 CES channel, but `b0_ib = 0.096` transmits a transient dip so weakly that the
+  EC leg is cumulated POSITIVE from Q8; the delivered −0.96 decline is the b3_ib accelerator +
+  momentum. AUSPAC's BI response is an accelerator print, not a financing-cost print.
+- Candidates (NOT actioned): (a) re-estimate `a_ih_uc` on AU data (fix the regressor object
+  first — §1.-49 lesson); (b) adjudicate the premium SIZE under the monetary experiment (10y
+  sign vs AU event-study evidence [unverified — citation owed]; §1.-48's regime-invariance
+  ruling untouched); (c) note the b0_ib slow-EC × transient-target interaction before any
+  investment re-spec. Together these are the investment side of the §1.-49 composition
+  residual (AUSPAC routes the monetary drag through C where the family routes it through
+  investment).
+
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
 <!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: c5dab9c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
