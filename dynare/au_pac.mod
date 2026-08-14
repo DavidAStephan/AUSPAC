@@ -3786,7 +3786,14 @@ b2_pQ       = -0.0760;  // SR activity leg (wrong-signed, insig).
 // --- Consumption PAC ---
 b0_c        = 0.2006;   // consumption ECM speed on the target gap c_hat - ln_c_level
 b1_c        = 0.0100;   // Dc lag (hit clamp; full-sample raw estimate still negative -> clamp retained, treat as calibrated; see the rationale .md)
-b2_c        = -0.71;    // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in equation); live regressor is i_gap LEVEL
+b2_c        = -0.1812;  // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in equation); live regressor is i_gap LEVEL.
+                        // RETRANSCRIBED 2026-08-14 (register 1.-49 remedy (a)): the prior -0.71 came from a regression on a
+                        // two-sided HP(1600) cash-rate gap, a far less persistent object than the i_gap state this leg
+                        // multiplies (replayed AR1 0.98 vs 0.88; corr 0.46) -- the 2022-24 conditional sim imputed -6.35pp
+                        // of consumption to the tightening vs MARTIN -1.5. This value is the model-consistent estimate:
+                        // replayed model i_gap regressor, pac_expectation netted at its imposed weight 1 (x3 M2-offset,
+                        // research/shock_longrun_2026-08-14/results_x3_b2c_model_igap.txt). Weakly identified there
+                        // (HAC t -0.53) -- the smoother model-space regressor carries less identifying variance; disclosed.
 b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 
 // --- Housing inv PAC ---

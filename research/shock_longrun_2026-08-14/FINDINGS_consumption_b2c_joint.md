@@ -100,6 +100,35 @@ significant −0.9073 on the WRONG object outrank an insignificant −0.34 on th
 is the principal's call, but the unit-seam precedent (visible-bridge doctrine, M7, beta_uip)
 says the object must match first.
 
+## 5a. ADOPTED (same day, principal-directed): remedy (a) transcribed
+
+The principal ruled for remedy (a). `b2_c` −0.71 → **−0.1812** (`au_pac.mod` ~L3789) — the
+M2-offset value, i.e. the estimate conditional on BOTH the model-space regressor AND the
+expectation stack at its imposed weight 1 (the +1 PV restriction is a closed ruling, so the
+stack stays; transcribing M1's −0.34 would have re-created a smaller version of the stacking
+inconsistency). Weak identification on the smoother model-space regressor (HAC t −0.53) is
+disclosed at the assignment site.
+
+Acceptance (all post-change):
+- **All three stability gates PASS.** Two ratchets fired and were adjudicated, not widened:
+  `check_bk_var` NM pins re-pinned (eps_tot_perm→yhat_au |end| 0.0417→0.0182%, ratio
+  0.3335→0.1305 — the parked path-dependent residual shrinks toward zero because the smaller
+  rate leg drags less along the ToT transition; same sign, smaller Dutch-disease net);
+  `check_bk` R2 EIG_PIN 1.089361→1.089633 (+2.5e-04 rel, determinacy intact). R1 within tol.
+  pop_ok/tot_ok pass in both forward regimes; the late FX hump SHRANK (one-sided ratchet).
+- **100bp monetary IRF (R0):** PAC consumption `ln_c_level` @Q12 **−1.25% → −0.79%**
+  (trough −0.79 @Q12); GDP peak −0.53% → −0.36% @Q7 (still in the AU family band).
+- **2022–24 conditional sim:** imputed consumption drag **−6.35 → −3.77 pp** (−0.89/100bp).
+  Leg decomposition @2024Q4: direct −1.47, expectation −1.79, EC +0.79, DSR −0.53. The
+  remaining elevation over MARTIN (~2.5×) now sits in the IMPOSED weight-1 expectation stack —
+  documented as the residual, since θ_E ≈ 0 says the data would not miss it but the +1 PV
+  restriction is closed and remedy (ii) was ruled not-data-motivated. The imputed drag is now
+  inside the envelope of the observed −2.37 pp total below-trend shortfall.
+- C21 fragility register: same 8 pre-existing counterfactual FAILs as the committed baseline
+  (alpha_c_r what-ifs), no new fragility. GN: consumption sum = 1.000000 (dev 0).
+  Checks N/M/E/J/I + dead-names all PASS. (Pre-fix evidence values in this folder's committed
+  files are preserved in git at aa425d66; files regenerated post-fix in the adopting commit.)
+
 ## 5. Verdict for the register
 
 - Follow-up (i) RUN. Double-count **NOT CONFIRMED**; expectation stack has no independent

@@ -446,7 +446,7 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
-### 1.-49 ★★ 2026-08-14: MONETARY-SHOCK CONSUMPTION IS 4× MARTIN / 5× ECB-BASE — **follow-up (i) RUN same day: double-count NOT CONFIRMED; root cause RE-ATTRIBUTED to an i_gap OBJECT MISMATCH (b2_c estimated on a two-sided HP gap, applied to the far more persistent rule-deviation state); remedy-(a) retranscription candidate MEASURED (b2_c → −0.34/−0.28). OPEN — awaiting principal adjudication of remedy (a).**
+### 1.-49 ★★ 2026-08-14: MONETARY-SHOCK CONSUMPTION IS 4× MARTIN / 5× ECB-BASE — **RESOLVED same day: double-count NOT CONFIRMED; root cause was an i_gap OBJECT MISMATCH; remedy (a) ADOPTED (principal-directed): b2_c −0.71 → −0.1812 (the model-consistent M2-offset estimate). Full §3 battery PASS with two adjudicated ratchet re-pins. C @Q12 −1.25→−0.79%; 2022–24 imputed drag −6.35→−3.77 pp. Residual ~2.5× MARTIN elevation sits in the imposed weight-1 expectation stack — documented, closed rulings untouched.**
 
 <!-- model-sha1: 076ded8dd68958d6f9aa4fa064289baef047c6e4 | repo-head: df7bb123 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
 
@@ -500,6 +500,22 @@ update below; (i) has now run and the double-count reading did not survive it.
    object vs insignificant on the RIGHT one) is the principal's call. Remedy (ii) fold-into-PV is
    NOT data-motivated (θ_E ≈ 0 in both data-space and replay-space tests). Not actioned — any
    `.mod` change triggers the full §3 battery. D26 cannot arbitrate (no consumption variable).
+
+**ADOPTION 2026-08-14 (same day, principal-directed "fix as recommended"):** remedy (a)
+transcribed — `b2_c` −0.71 → **−0.1812**, the M2-OFFSET value (model-space regressor AND the
+expectation stack netted at its imposed weight 1; M1's −0.34 would have re-created a smaller
+stacking inconsistency since the +1 PV restriction stays, §5 closed rulings). Weak
+identification (HAC t −0.53) disclosed at the assignment site. **Full §3 battery PASS.** Two
+ratchets fired and were adjudicated rather than widened: `check_bk_var` NM_END_PIN
+0.0417→0.0182 / NM_REV_PIN 0.3335→0.1305 (the parked ToT residual shrinks — smaller rate leg
+drags less along the transition, §1.-47 mechanism, same sign), and `check_bk` R2 EIG_PIN
++2.5e-04 rel (determinacy intact; R1 within tol). Acceptance: C IRF @Q12 −1.25→−0.79% (GDP
+−0.53→−0.36%, in family band); 2022–24 imputed drag −6.35→**−3.77 pp** (−0.89/100bp), now
+inside the observed −2.37 pp envelope. The residual ~2.5× MARTIN elevation is carried by the
+IMPOSED weight-1 `pac_expectation_pac_c` stack (−1.79 of −3.77) — documented as the accepted
+residual; re-opening it means re-litigating the +1 PV restriction, which stays closed.
+Evidence regenerated post-fix in `research/shock_longrun_2026-08-14/` (pre-fix values
+preserved at commit aa425d66); details in `FINDINGS_consumption_b2c_joint.md` §5a.
 
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 

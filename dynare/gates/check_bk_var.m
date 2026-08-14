@@ -64,7 +64,14 @@ if NONMON
                                     % initialisation stays readable.
     %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
-    NM_REV_PIN     = 0.3335;                       % pinned |end|/|peak| for that pair. RE-PINNED 2026-08-14 (F1b, register §1.-43).
+    NM_REV_PIN     = 0.1305;                       % pinned |end|/|peak| for that pair. RE-PINNED 2026-08-14 SECOND TIME (register §1.-49
+                                                   %   remedy (a), b2_c -0.71 -> -0.1812). ADJUDICATION: |end| 0.0417% -> 0.0182%, |peak|
+                                                   %   0.125% @Q9 -> 0.140% @Q24. The end value is the parked path-dependent residual
+                                                   %   (§1.-47 mechanism); a 4x-smaller consumption rate leg drags less along the ToT
+                                                   %   transition, so the parked residual SHRINKS toward zero -- the Dutch-disease net
+                                                   %   loss is smaller, same sign. Deliberate parameter ruling, not drift; both pins
+                                                   %   moved in the same commit as the b2_c transcription.
+                                                   % PREVIOUS re-pin 2026-08-14 (F1b, register §1.-43), adjudication kept for the record:
                                                    %   ADJUDICATION -- the ratchet fired, so it was asked WHY before being moved (the
                                                    %   discipline §1.-43 records was missed on 2026-08-13, when NM_END_PIN was moved
                                                    %   0.042 -> 0.098 and the move was read as the fix working when it WAS the defect):
@@ -78,7 +85,9 @@ if NONMON
                                                    %   The two pins cleanly DISCRIMINATE the good fix from the bad one: the reverted F1
                                                    %   moved |end| (end pin fired = long-run doubling); F1b moves only the ratio.
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
-    NM_END_PIN     = 0.0417;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-11 W6; the permanent-Dutch-disease channel XM-T2/T3 opened, not drift -- adjudication in AU_PAC_MODEL_RATIONALE.md)
+    NM_END_PIN     = 0.0182;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-14, register §1.-49
+                                                   %   remedy (a) -- see the NM_REV_PIN adjudication above; was 0.0417, re-pinned
+                                                   %   2026-08-11 W6 when the permanent-Dutch-disease channel XM-T2/T3 opened)
     NM_END_PIN_TOL = 0.006;                        % ABSOLUTE, in percentage points of the gap
     nm_rev_pin_ok  = true; nm_rev_measured = NaN;
     nm_sgap_ok     = true; nm_sgap_end     = NaN;   % second exempt pair (eps_tot_perm, s_gap)

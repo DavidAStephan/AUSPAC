@@ -2,24 +2,24 @@
 backward (max|Jp1|<1e-10): 1
 max|eig(T)| = 1.000000   [<= 1+1e-6: bounded, unit roots OK]
 max|static resid @ dr.ys| = 1.776e-15  [< 1e-6]   max|ys| = 10.737
-100bp eps_i IRF: yhat_au peak -0.5299% @Q7 (end +0.0001%) ; s_gap peak -0.6027% @Q7
+100bp eps_i IRF: yhat_au peak -0.3579% @Q7 (end -0.0004%) ; s_gap peak -0.6046% @Q7
   [SANE band: |yhat_au|<2.0%, |s_gap|<5.0% ; revert: |end| < 0.10 x early-window(Q1-40) peak]
-  [FX SIGN over Q1-12: min -0.6027% mean -0.3618% trough -0.6027% @Q7 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-  [FX PHASE: hump +0.4941% @Q19 / trough -0.6027% @Q7 => ratio 0.819777 vs pin 0.929477 (+0.02)  fx_phase_ok=1]
-NOMINAL block: pi_au peak -0.0474%/q [<0.15] ; pi_w peak -0.1013%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.6046% mean -0.3644% trough -0.6046% @Q7 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.4810% @Q19 / trough -0.6046% @Q7 => ratio 0.795526 vs pin 0.929477 (+0.02)  fx_phase_ok=1]
+NOMINAL block: pi_au peak -0.0474%/q [<0.15] ; pi_w peak -0.1014%/q [<0.50]  => nom_ok=1
 --- NON-MONETARY shock coverage (NONMON=1; gap-targets revert to <10%*peak by Q400) ---
-  eps_g    (x 0.0) -> yhat_au peak    +0.519% @Q4   end   +0.000%  mag<2=1 rev=1
-  eps_g    (x 0.0) -> s_gap   peak    -0.080% @Q17  end   +0.000%  mag<6=1 rev=1
-  eps_pcom (x10.0) -> yhat_au peak    +0.263% @Q5   end   +0.013%  mag<2=1 rev=1
+  eps_g    (x 0.0) -> yhat_au peak    +0.520% @Q4   end   +0.000%  mag<2=1 rev=1
+  eps_g    (x 0.0) -> s_gap   peak    -0.081% @Q17  end   +0.000%  mag<6=1 rev=1
+  eps_pcom (x10.0) -> yhat_au peak    +0.267% @Q5   end   +0.020%  mag<2=1 rev=1
   eps_pcom (x10.0) -> s_gap   peak    -1.254% @Q12  end   -0.000%  mag<6=1 rev=1
   eps_q    (x 0.0) -> yhat_au peak    +0.585% @Q1   end   +0.000%  mag<2=1 rev=1
-  eps_q    (x 0.0) -> s_gap   peak    -0.512% @Q15  end   +0.000%  mag<6=1 rev=1
-  eps_q_us (x 0.0) -> yhat_au peak    +0.060% @Q4   end   +0.002%  mag<2=1 rev=1
-  eps_q_us (x 0.0) -> s_gap   peak    -0.191% @Q17  end   -0.000%  mag<6=1 rev=1
-  eps_wdr  (x 0.0) -> yhat_au peak    -0.014% @Q1   end   -0.001%  mag<2=1 rev=1
+  eps_q    (x 0.0) -> s_gap   peak    -0.513% @Q15  end   +0.000%  mag<6=1 rev=1
+  eps_q_us (x 0.0) -> yhat_au peak    +0.060% @Q4   end   +0.003%  mag<2=1 rev=1
+  eps_q_us (x 0.0) -> s_gap   peak    -0.192% @Q17  end   -0.000%  mag<6=1 rev=1
+  eps_wdr  (x 0.0) -> yhat_au peak    +0.015% @Q20  end   +0.001%  mag<2=1 rev=1
   eps_wdr  (x 0.0) -> s_gap   peak    +0.019% @Q11  end   +0.000%  mag<6=1 rev=1
-  eps_tot_perm(x10.0) -> yhat_au peak    -0.125% @Q9   end   -0.042%  mag<2=1 rev=0  [PERMANENT shock: rev advisory; |end|/|peak|=0.3335 vs pin 0.3335 (tol 0.010) => pin_ok=1 ; |end|=0.0417% vs pin 0.042% (tol 0.006) => end_ok=1]
-  eps_tot_perm(x10.0) -> s_gap   peak    +0.566% @Q2   end   +0.000%  mag<6=1 rev=1
+  eps_tot_perm(x10.0) -> yhat_au peak    -0.140% @Q24  end   -0.018%  mag<2=1 rev=0  [PERMANENT shock: rev advisory; |end|/|peak|=0.1305 vs pin 0.1305 (tol 0.010) => pin_ok=1 ; |end|=0.0182% vs pin 0.018% (tol 0.006) => end_ok=1]
+  eps_tot_perm(x10.0) -> s_gap   peak    +0.566% @Q2   end   -0.000%  mag<6=1 rev=1
   nonmon_ok (all gap-targets revert): 1
 VAR GATE: backward=1 ss=1 eig=1 irf=1 nom=1 revert=1 fx=1 fxphase=1 nonmon=1(flag=1)  => PASS
 ================================================
