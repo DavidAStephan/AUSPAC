@@ -983,27 +983,27 @@ parameters
 
 a_pQ_GST = 0.05;
 a_c_PAYG = -0.23866348448687355;   // -0.1 x 2.3866 (A2 stage 2: rho_c_aux->0, LR loading preserved)
-h_pac_c_constant = 0.0000145939662172;                                                             // frozen VAR-belief PAC constant, consumption
+h_pac_c_constant = 0.0000139853041775;                                                             // frozen VAR-belief PAC constant, consumption
 h_pac_c_var_c_hat_lag_1 = 0.0000000000000000;
-h_pac_c_var_dln_pcom_lag_1 = 0.0000034054934011;
-h_pac_c_var_i_gap_lag_1 = -0.0016757884265419;
+h_pac_c_var_dln_pcom_lag_1 = 0.0000032634428413;
+h_pac_c_var_i_gap_lag_1 = -0.0016055620054893;
 h_pac_c_var_i_gap_lag_lag_1 = 0.0000000000000000;
 h_pac_c_var_ibar_lag_1 = 0.0000000000000000;
-h_pac_c_var_piQ_lag_1 = -0.0000002955279852;
-h_pac_c_var_pi_au_gap_lag_1 = 0.0006282652773086;
-h_pac_c_var_pi_m_lag_1 = 0.0000116093412147;
+h_pac_c_var_piQ_lag_1 = -0.0000002832017536;
+h_pac_c_var_pi_au_gap_lag_1 = 0.0006017298947938;
+h_pac_c_var_pi_m_lag_1 = 0.0000111250783472;
 h_pac_c_var_pi_us_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_pibar_au_lag_1 = -0.0000346641591770;
+h_pac_c_var_pibar_au_lag_1 = -0.0000332183632776;
 h_pac_c_var_pibar_us_lag_1 = 0.0000000000000000;
 h_pac_c_var_tau_PAYG_gap_lag_1 = -0.0372160066937631;
-h_pac_c_var_u_gap_lag_1 = 0.0054868417577400;
+h_pac_c_var_u_gap_lag_1 = 0.0115300450966642;
 h_pac_c_var_wt_H_real_gap_lag_1 = 0.0000000000000000;
-h_pac_c_var_yh_ratio_hat_lag_1 = 0.1604033003116531;
-h_pac_c_var_yhat_nm_lag_1 = 0.0208113630870041;
-h_pac_c_var_q_m_gap_lag_1 = 0.0040814839249089;
-h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0038588527049534;
-h_pac_c_var_yhat_dw_gap_lag_1 = 0.0062470971668826;
-h_pac_c_var_yhat_us_lag_1 = 0.0013966751285800;
+h_pac_c_var_yh_ratio_hat_lag_1 = 0.1129662637657012;
+h_pac_c_var_yhat_nm_lag_1 = 0.0141534041739860;
+h_pac_c_var_q_m_gap_lag_1 = 0.0030202076347733;
+h_pac_c_var_yhat_nmk_gap_lag_1 = 0.0028357738067436;
+h_pac_c_var_yhat_dw_gap_lag_1 = 0.0046351937647806;
+h_pac_c_var_yhat_us_lag_1 = 0.0009795848343615;
 a_rKB_CIT = 0.02;   // unused in realized rKB_hat (CIT flows via uc_k's alpha_CIT); retained for belief-aux consistency
 b2_ih = 0;
 h_pac_ih_constant = 0.0000095786326832;                                                            // frozen VAR-belief PAC constant, dwelling investment
@@ -1122,19 +1122,19 @@ a2_i = 0.0;              // belief AR(2) second-lag OFF (b_i_gap_lag inert; kept
 rho_g_belief = 0.7399;  // E4 fiscal belief-state persistence (govt-demand HP-gap AR).
 phi_g_belief = 0.0284;  // (E4) -- data-informed (contraction 51%)
 // E4 h-vector slots for the new g_gap companion state (values written by patch_hpac after regen):
-h_pac_c_var_g_gap_lag_1 = 0.0009754905880503;
+h_pac_c_var_g_gap_lag_1 = 0.0005973291300167;
 h_pac_ih_var_g_gap_lag_1 = 0.0021712780960338;
 h_pac_n_nm_var_g_gap_lag_1 = 0.0021071371835744;
 h_pac_ib_nm_var_g_gap_lag_1 = -0.0002834286020699;
 h_pac_ib_m_var_g_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_g_gap_lag_1 = 0.0016289772355474;
-h_pac_c_var_s_gap_lag_1 = 0.0002762479404304;
+h_pac_c_var_s_gap_lag_1 = 0.0002647265835648;
 h_pac_ih_var_s_gap_lag_1 = 0.0003208738090344;
 h_pac_n_nm_var_s_gap_lag_1 = -0.0000261000630407;
 h_pac_ib_nm_var_s_gap_lag_1 = -0.0001436828361110;
 h_pac_ib_m_var_s_gap_lag_1 = 0.0000000000000000;
 h_pac_pQ_nm_var_s_gap_lag_1 = 0.0084548860781871;
-h_pac_c_var_s_gap_lag_lag_1 = -0.0004977976049127;
+h_pac_c_var_s_gap_lag_lag_1 = -0.0004770362118217;
 h_pac_ih_var_s_gap_lag_lag_1 = -0.0004609113877219;
 h_pac_n_nm_var_s_gap_lag_lag_1 = 0.0000454554502447;
 h_pac_ib_nm_var_s_gap_lag_lag_1 = 0.0002429051379392;
@@ -2660,7 +2660,7 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 
 	[blockname='',name='pv_yh']
 @#if PVMODE_yh == 0
-	pv_yh = +0.009617661890*b_g_gap(-1) +0.000100705052*b_s_gap(-1) -0.000531219147*b_s_gap_lag(-1) +0.101999144780*b_yhat_nm(-1) +0.015809456889*b_q_m_gap(-1) +0.012559296008*b_yhat_nmk_gap(-1) +0.048674397248*b_yhat_dw_gap(-1) -0.002195154360*b_i_gap(-1) +0.000437830222*b_pi_au_gap(-1) -0.060350509556*b_u_gap(-1) +0.013560220025*b_yhat_us(-1) -0.000000432144*(piQ(-1)-pi_ss_au) +0.000010185393*(pi_m(-1)-pi_ss_au) +0.000003142644*dln_pcom(-1) +0.399141630901*yh_ratio_hat(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
+	pv_yh = +0.004385610154*b_g_gap(-1) +0.000045921046*b_s_gap(-1) -0.000242233519*b_s_gap_lag(-1) +0.046511146904*b_yhat_nm(-1) +0.007209040561*b_q_m_gap(-1) +0.005726981955*b_yhat_nmk_gap(-1) +0.022195304145*b_yhat_dw_gap(-1) -0.001000980421*b_i_gap(-1) +0.000199648593*b_pi_au_gap(-1) -0.027519558343*b_u_gap(-1) +0.006183398763*b_yhat_us(-1) -0.000000197056*(piQ(-1)-pi_ss_au) +0.000004644493*(pi_m(-1)-pi_ss_au) +0.000001433031*dln_pcom(-1) +0.153374953520*yh_ratio_hat(-1);   // belief-companion VAR-PV literal; piQ/pi_m in deviation form (SS-exact)
 @#else
 	pv_yh =  (1 - beta_c) * yh_ratio_hat + beta_c * pv_yh(+1);   // forward PV of the disposable-income gap (yh_ratio_hat = income-to-output ratio gap)
 @#endif
@@ -3853,9 +3853,15 @@ a_n_pi       =  0.0;
 a_n_u        =  0.0;     // tautological w/ u_gap=-ln_n
 
 // Household income-output ratio auxiliary
-rho_yh_aux   =  0.93;
-a_yh_y       =  0.12;
-a_yh_u       = -0.07;
+rho_yh_aux   =  0.7837;  // RE-ESTIMATED 2026-08-14 (register 1.-51): was 0.93, whose "L2/Phase B" provenance predated the
+                         // L2 time-scramble repair. On the properly built object (log real GDI/P_C minus HP(1e5) trend
+                         // output, DE-DRIFTED -- the model state is a zero-mean gap) x8_yh_aux_law estimates rho 0.78-0.80
+                         // in every window (full 0.7837, ex-COVID 0.8044, pre-2020 0.7999; HAC t ~13). The L2 A7c 0.47 was
+                         // the HP(1600) labour-income PROXY object -- both prior numbers were object artifacts. PV stake:
+                         // (1-beta_c)/(1-beta_c*rho) 0.429 -> 0.187, halving the permanent-income pricing of cyclical
+                         // income dips that fed the 1.-49 consumption residual.
+a_yh_y       =  0.12;    // CALIBRATED-DISCLOSED (1.-51): cyclical inflows are UNIDENTIFIED on the correct object
+a_yh_u       = -0.07;    // (x8 |t|<1.1, u wrong-signed in noise); kept small and theory-signed.
 
 rho_c_aux    =  0.0;                                                                                // consumption auxiliary-equation AR(1)
 a_c_i        = -1.1455847255369929;    // SR real-rate anchor, DISPLAY SPACE (x100; /100 in equation); = -a_c_pi. (-0.48 x 2.3866, LR preserved)

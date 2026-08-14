@@ -2,15 +2,15 @@
 config flags: -DREGIME=1
 decision rule solved (finite ghx): 1
 explosive eig (|.|>1): 11   forward-looking nsfwrd: 11   [BK needs equal]
-max|eig| = 2.221480327   [DRIFT TRIPWIRE: pin 2.221480327, tol 1e-05 rel, measured drift -3.87e-11 => drift_ok=1]
+max|eig| = 2.221480328   [DRIFT TRIPWIRE: pin 2.221480327, tol 1e-05 rel, measured drift +2.92e-10 => drift_ok=1]
   [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the
    jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]
 max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
-100bp eps_i IRF: yhat_au peak -0.4360% (end -0.0052%) ; s_gap peak -0.5576% ; nfa_gdp peak -0.6734% (end +0.0901%, tail drift 0.0010)
+100bp eps_i IRF: yhat_au peak -0.3847% (end -0.0031%) ; s_gap peak -0.5365% ; nfa_gdp peak -0.5822% (end +0.0918%, tail drift 0.0006)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
-PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 0.9648 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7593% [pin +0.7645, tol 0.02 => tot_ok=1]
-NOMINAL block: pi_au peak -0.0927%/q [<0.15] ; pi_w peak -0.2909%/q [<0.50]  => nom_ok=1
-  [FX SIGN over Q1-12: min -0.5576% mean -0.3023% trough -0.5576% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-  [FX PHASE: hump +0.1287% @Q16 / trough -0.5576% @Q4 => ratio 0.230742 vs pin 0.371863 (+0.02)  fx_phase_ok=1]
+PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 0.9784 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7549% [pin +0.7645, tol 0.02 => tot_ok=1]
+NOMINAL block: pi_au peak -0.0790%/q [<0.15] ; pi_w peak -0.2423%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.5365% mean -0.3068% trough -0.5365% @Q4 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.0823% @Q16 / trough -0.5365% @Q4 => ratio 0.153375 vs pin 0.371863 (+0.02)  fx_phase_ok=1]
 FULL-MCE GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1 pop=1 tot=1  => PASS
 ===================================================

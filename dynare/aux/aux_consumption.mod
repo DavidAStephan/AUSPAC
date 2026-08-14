@@ -68,7 +68,7 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // normalized over belief states: nm 0.644x1.0, nmk 0.31x0.2538, m 0.02x0.2414; dwellings 0 (no employment leg),
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
-rho_yh_aux      =  0.93;        a_yh_y          = 0.12;         a_yh_u          = -0.07;
+rho_yh_aux      =  0.7837;      a_yh_y          = 0.12;         a_yh_u          = -0.07;   % 1.-51 2026-08-14: rho re-estimated on the correct de-drifted object (was 0.93, stale pre-repair provenance); cyclical loadings kept calibrated-disclosed
 rho_c_aux       =  0.0;         a_c_y           = 0.0;          a_c_i           = -0.011455847255369929;     % A2 STAGE 2 2026-08-01: mirrors live effective loading a_c_i/100 = -1.1456/100 (rho_c_aux->0, LR content preserved; was -0.0048 at rho=0.581)
 a_c_pi          =  0.011455847255369929;     % A2 STAGE 2: pair of a_c_i
 a_c_u           = 0.0;          a_c_yh          =  1.0;   // A2 STAGE 2 2026-08-01: synced to realized au_pac.mod (=1-rho_c_aux at rho=0; was 0.419) so the h_pac_c forward forecast is consistent. P1 F3 2026-08-08: the 0.7613 residual-derivation variant was tried and REJECTED (trend-absorption; see au_pac.mod F3 block) — stays 1.0

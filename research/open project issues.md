@@ -526,7 +526,7 @@ house prices, N=115): all insignificant (best HAC |t| 1.28), house prices wrong-
 2008-on and zero ex-COVID, contemporaneous variant flat. The slow level-effect design stands;
 do not re-chase without new identification. `FINDINGS_consumption_b2c_joint.md` §5b.
 
-### 1.-51 ★★ 2026-08-14: THE CONSUMPTION BELIEF INCOME LAW LOOKS STALE — **`rho_yh_aux = 0.93` vs the REPAIRED L2 layer's own regression AR1 = 0.47 (`coefs_aux_yH`), cyclical loadings also far apart (live a_yh_u −0.07 vs data −0.85). The aux law dates to 2026-06-06/23, BEFORE the L2 time-scramble repair (4f8b75aa, 2026-08-09). PV stake ≈ 7× on the permanent-income pricing of cyclical income dips — the size of the remaining §1.-49 consumption residual. OPEN — re-estimate with the OBJECT fixed first.**
+### 1.-51 ★★ 2026-08-14: THE CONSUMPTION BELIEF INCOME LAW WAS STALE — **RESOLVED same day (principal-directed "run it"): `rho_yh_aux` 0.93 → 0.7837, the x8 estimate on the CORRECTLY BUILT object (de-drifted log real GDI/P_C minus HP(1e5) trend output: ρ = 0.78–0.80 in every window, HAC t ≈ 13). BOTH prior numbers were object artifacts — the live 0.93 (stale pre-repair provenance) AND the L2 A7c 0.47 (HP(1600) labour-income proxy). Cyclical loadings unidentified (|t| < 1.1) — kept small, theory-signed, relabelled calibrated-disclosed. `h_pac_c` + `pv_yh` regenerated; gates PASS with two adjudicated re-pins. Consumption trough −1.02 @Q16 → −0.75 @Q10 with the long tail collapsed; episode drag −3.82 → −3.49 pp.**
 
 <!-- model-sha1: dd8eb37d5e2bde2fe8f395f3caeda9e316086269 | repo-head: 86a2312d | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
 
@@ -545,6 +545,34 @@ income-to-OUTPUT ratio gap — build the ratio object properly (full disposable 
 output, or income gap MINUS output gap) before estimating, and mind the A7c collinearity
 (yhat/u_hat both in). Implementation if adopted: aux law + satellite sync + `h_pac_c` (and
 pv_yh literal) regen + full battery. NOT actioned.
+
+**RESOLUTION 2026-08-14 (same day).** `x8_yh_aux_law.m` →
+`research/family_comparison_2026-08-14/results_x8_yh_aux_law.txt`, four object variants ×
+three windows on ABS GDI (A2302939L / A2303940R) and manual GDP:
+- On the RAW income-vs-trend objects ρ ≈ 0.944–0.956 — but that is the secular income/output
+  drift; the model state is a zero-mean gap, so the DE-DRIFTED object is the model-consistent
+  one: **ρ = 0.7837 (full, dummies), 0.8044 (ex-COVID), 0.7999 (pre-2020), HAC se ≈ 0.06** —
+  the estimate is stable and both prior numbers are diagnosed as object artifacts (0.93 ≈ the
+  raw-drift ρ; 0.47 = the HP(1600) proxy stripping persistence). PV factor
+  (1−β)/(1−βρ): 0.429 → 0.196 — the belief law was double-pricing the permanence of cyclical
+  income dips.
+- Cyclical inflows: a_yh_y/a_yh_u UNIDENTIFIED on the correct object (|t| < 1.1, u
+  wrong-signed in noise) — live 0.12/−0.07 kept, relabelled calibrated-disclosed.
+- ADOPTED: `rho_yh_aux` → 0.7837 (au_pac.mod + aux_consumption.mod), `h_pac_c` regenerated
+  (u_gap loading 0.0055→0.0115, yh loading re-solved) and the `pv_yh` literal regenerated
+  (patch_pv; pv_i/pv_i_uip/pv_r_lh unchanged).
+- **Acceptance:** 3 gates PASS after two adjudicated re-pins (VAR eps_tot_perm pins — the
+  less-persistent income law shallows the ToT transitory trough, |peak| 0.139→0.122, parked
+  residual 0.018→0.025, still ≪ the 0.042 historical; R2 EIG_PIN −4.26e-04 rel, R1 drift
+  3e-10). C21 unchanged (8 pre-existing); GN exact; N/M/E/I/J/F PASS; C18 pin inside band;
+  nominal+supply pin derivations PASS. **Monetary IRF: C trough −1.02 @Q16 → −0.747 @Q10
+  (R1 −0.740, R2 −0.752 — regimes nearly agree), C @Q40 −0.73 → −0.245 (the tail was the
+  stale persistence), GDP −0.424 → −0.402 @Q8; regime GDP ordering now near-degenerate
+  (VAR −0.402 ≲ Hybrid −0.412 < MCE −0.414), MCE-deepest label retained.** 2022–24 episode
+  drag −3.82 → **−3.49 pp** (expectation leg −1.81 → −1.55) vs MARTIN ≈ −1.5, observed −2.37
+  envelope. Battery/pins/paper regenerated; S11 monetary sections updated to the vintage.
+  Residual family gap in C is now carried by the imposed weight-1 stack (closed) and b2_c
+  (§1.-49 adopted) — no further stale-provenance leads identified in the consumption chain.
 
 ### 1.-50 ★★ 2026-08-14: INVESTMENT RATE CHANNELS ARE FAMILY-WEAK — **RESOLVED same day (principal-directed "implement all"): (a) `a_ih_uc` −0.3132 → −0.4966 (the x6 AU ESTIMATE, not the family value — spec C A_UC −1.65, HAC t −1.8/−1.9; replay objects unidentified; ~5× family divergence stays disclosed) + satellite sync + `h_pac_ih` regen; (b) `chi_i10y_pv` 4.00 → 1.00 (the PEER-B reduced-form −0.55 was stacked on an explicit EH — the b2_c defect class; 10y now +0.09pp ann, sign fixed per RDP 2023-04); (c) `b0_ib` CLOSED NEGATIVE (model-object estimate 0.002–0.024, t ≤ 0.6 — the slow EC is the AU data). Gates PASS (one R1 eig re-pin adjudicated). Monetary IRF: GDP −0.42, BI −1.73, IH −0.46, C −0.83 — the §1.-49 composition residual narrows from the investment side.**
 

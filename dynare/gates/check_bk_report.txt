@@ -2,17 +2,17 @@
 config flags: -DREGIME=2
 decision rule solved (finite ghx): 1
 explosive eig (|.|>1): 3   forward-looking nsfwrd: 3   [BK needs equal]
-max|eig| = 1.089631773   [DRIFT TRIPWIRE: pin 1.089633474, tol 1e-05 rel, measured drift -1.56e-06 => drift_ok=1]
+max|eig| = 1.089168921   [DRIFT TRIPWIRE: pin 1.089168921, tol 1e-05 rel, measured drift +2.90e-10 => drift_ok=1]
   [determinacy is bk_ok (n_exp==nsfwrd) above, NOT this line. A drift_ok=0 means the
    jumper root MOVED, not that the model is unstable -- adjudicate, then re-pin EIG_PIN.]
-DETERMINACY MARGIN: max|eig| 1.089632 of verified-determinate point 1.2311 => 38.8% consumed, 14.15% of level left
+DETERMINACY MARGIN: max|eig| 1.089169 of verified-determinate point 1.2311 => 38.6% consumed, 14.20% of level left
   [cumulative, NOT this change. Advisory: bk_ok is the gate. Provenance: gates/determinacy_boundary_report.txt (tracked, one-ray).]
 max|static resid @ dr.ys| = 1.776e-15  [< 1e-6; replaces the nocheck-disabled Dynare SS check]
-100bp eps_i IRF: yhat_au peak -0.3804% (end -0.0037%) ; s_gap peak -0.3367% ; nfa_gdp peak -0.4956% (end +0.0559%, tail drift 0.0035)
+100bp eps_i IRF: yhat_au peak -0.3789% (end -0.0019%) ; s_gap peak -0.3693% ; nfa_gdp peak -0.4990% (end +0.0624%, tail drift 0.0002)
   [SANE: |yhat|<2%, |s_gap|<5% ; revert: |yhat end| < 0.10 x Q1-40 peak ; nfa_gdp tail drift(8q) < 0.05]
-PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 1.0005 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7523% [pin +0.7512, tol 0.02 => tot_ok=1]
-NOMINAL block: pi_au peak -0.0337%/q [<0.15] ; pi_w peak -0.1012%/q [<0.50]  => nom_ok=1
-  [FX SIGN over Q1-12: min -0.3367% mean -0.1945% trough -0.3367% @Q2 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
-  [FX PHASE: hump +0.1820% @Q19 / trough -0.3367% @Q2 => ratio 0.540714 vs pin 0.769819 (+0.02)  fx_phase_ok=1]
+PERMANENT-SHOCK LONG RUN @Q1199: eps_pop_bar GDP/trend-labour = 1.0018 [|.-1| <= 0.05 => pop_ok=1] ; eps_tot_perm GDP = +0.7505% [pin +0.7512, tol 0.02 => tot_ok=1]
+NOMINAL block: pi_au peak -0.0342%/q [<0.15] ; pi_w peak -0.1012%/q [<0.50]  => nom_ok=1
+  [FX SIGN over Q1-12: min -0.3693% mean -0.2330% trough -0.3693% @Q2 => SIGN OK: AUD appreciates on a tightening]  (s_gap<0 = appreciation; fx_ok=1)
+  [FX PHASE: hump +0.1088% @Q18 / trough -0.3693% @Q2 => ratio 0.294673 vs pin 0.769819 (+0.02)  fx_phase_ok=1]
 HYBRID GATE: ran=1 solved=1 ss=1 bk(nexp==nfwd)=1 drift=1 irf=1 nom=1 revert=1 fx=1 fxphase=1 pop=1 tot=1  => PASS
 ===================================================
