@@ -1,0 +1,182 @@
+x2_consumption_joint -- register 1.-49 follow-up (i): b2_c vs the expectation composite
+generated 14-Aug-2026 14:51:04
+loadings: COMPILED h_pac_c_* from dynare/aux/model_object.json (stamp 076ded8dd68958d6f9aa4fa064289baef047c6e4)
+live values: b2_c=-0.7100  b0_c=0.2006
+panel: f6_data.m; composite states: dataset.csv + l2_data_layer_v2 (guarded) + trade_price_data
+       + supply_data_sector + ABS tax/GDI. OMITTED states: yhat_nmk_gap, yhat_dw_gap
+       (procyclical, positive loadings => attenuates composite => biases AGAINST double-count).
+units: LHS dln_c pp/q; composite pp/q (model fraction x100); theta_E ~ 1 if model stacking is data-consistent
+inference: OLS + Newey-West HAC (Bartlett, 4 lags)
+DECISION OBJECT: b2_c in S1/S2 vs the x1 incumbent -0.9073 (t -2.34) / live -0.71.
+  collapse to |b2_c| <~ 0.2-0.3 with theta_E significant => double-count CONFIRMED
+  b2_c survives ~ -0.7 => real AU feature, accept-and-document
+
+comp_pp std = 0.2748 pp/q;  corr(comp_pp, i_gap(-1)) = -0.187
+
+=== S0   incumbent, FULL x1 sample (baseline replication) ===
+  N=131  R2=0.7849  Rbar2=0.7650
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.2252     0.3413     0.66     0.3039     0.74
+  b0_c ecm(-1)                          0.2071     0.1051     1.97     0.1140     1.82
+  b1_c dln_c(-1)                       -0.1333     0.0858    -1.55     0.1120    -1.19
+  b2_c i_gap(-1)                       -0.9073     0.5215    -1.74     0.3880    -2.34
+  b3_c yhat(-1)                         0.0058     0.1581     0.04     0.1560     0.04
+  b_HtM (wtH-yhat)(-1)                  0.0189     0.0852     0.22     0.0720     0.26
+  kappa_c_gn dy_bar(-1)                 0.7765     0.4606     1.69     0.3788     2.05
+  alpha_c_wb wb(-1)                     0.1834     0.1068     1.72     0.0806     2.27
+  d_20Q1                               -1.7300     0.8384    -2.06     0.1395   -12.40
+  d_20Q2                              -14.5021     0.8486   -17.09     0.2450   -59.18
+  d_20Q3                                2.2728     1.5478     1.47     2.4255     0.94
+  d_20Q4                                2.9155     1.1972     2.44     0.6616     4.41
+
+=== S0r  incumbent, RESTRICTED to composite sample (apples-to-apples) ===
+  N=127  R2=0.7862  Rbar2=0.7657
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.2836     0.3688     0.77     0.3433     0.83
+  b0_c ecm(-1)                          0.2034     0.1069     1.90     0.1109     1.83
+  b1_c dln_c(-1)                       -0.1362     0.0872    -1.56     0.1114    -1.22
+  b2_c i_gap(-1)                       -0.9780     0.5364    -1.82     0.4004    -2.44
+  b3_c yhat(-1)                         0.0019     0.1622     0.01     0.1519     0.01
+  b_HtM (wtH-yhat)(-1)                  0.0263     0.0873     0.30     0.0750     0.35
+  kappa_c_gn dy_bar(-1)                 0.7112     0.4899     1.45     0.4211     1.69
+  alpha_c_wb wb(-1)                     0.1824     0.1083     1.68     0.0808     2.26
+  d_20Q1                               -1.7567     0.8511    -2.06     0.1444   -12.16
+  d_20Q2                              -14.5354     0.8621   -16.86     0.2545   -57.12
+  d_20Q3                                2.1779     1.5819     1.38     2.4215     0.90
+  d_20Q4                                2.8869     1.2223     2.36     0.6893     4.19
+
+=== S1   incumbent + composite (theta_E FREE)  [restricted] ===
+  N=127  R2=0.7864  Rbar2=0.7639
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.2713     0.3722     0.73     0.3353     0.81
+  b0_c ecm(-1)                          0.1946     0.1107     1.76     0.1062     1.83
+  b1_c dln_c(-1)                       -0.1393     0.0880    -1.58     0.1168    -1.19
+  b2_c i_gap(-1)                       -0.9428     0.5493    -1.72     0.4008    -2.35
+  b3_c yhat(-1)                        -0.0052     0.1643    -0.03     0.1560    -0.03
+  b_HtM (wtH-yhat)(-1)                  0.0084     0.1035     0.08     0.0746     0.11
+  kappa_c_gn dy_bar(-1)                 0.7265     0.4941     1.47     0.4197     1.73
+  alpha_c_wb wb(-1)                     0.1855     0.1091     1.70     0.0839     2.21
+  theta_E composite                     0.1192     0.3668     0.32     0.3817     0.31
+  d_20Q1                               -1.7434     0.8554    -2.04     0.1571   -11.09
+  d_20Q2                              -14.5094     0.8691   -16.69     0.2203   -65.85
+  d_20Q3                                2.2544     1.6055     1.40     2.2707     0.99
+  d_20Q4                                2.9105     1.2293     2.37     0.6973     4.17
+
+=== S2   MODEL-CONSISTENT OFFSET: LHS = dln_c - composite (theta_E == 1) ===
+  N=127  R2=0.7631  Rbar2=0.7404
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.1798     0.3778     0.48     0.3350     0.54
+  b0_c ecm(-1)                          0.1296     0.1095     1.18     0.1096     1.18
+  b1_c dln_c(-1)                       -0.1619     0.0893    -1.81     0.1076    -1.50
+  b2_c i_gap(-1)                       -0.6822     0.5495    -1.24     0.4018    -1.70
+  b3_c yhat(-1)                        -0.0575     0.1662    -0.35     0.1518    -0.38
+  b_HtM (wtH-yhat)(-1)                 -0.1239     0.0894    -1.39     0.0708    -1.75
+  kappa_c_gn dy_bar(-1)                 0.8396     0.5019     1.67     0.4298     1.95
+  alpha_c_wb wb(-1)                     0.2082     0.1110     1.88     0.0877     2.37
+  d_20Q1                               -1.6450     0.8719    -1.89     0.1435   -11.46
+  d_20Q2                              -14.3178     0.8832   -16.21     0.2437   -58.76
+  d_20Q3                                2.8200     1.6207     1.74     2.3187     1.22
+  d_20Q4                                3.0852     1.2523     2.46     0.7498     4.11
+
+=== S1   sub: pre-2008 ===
+  N=58  R2=0.1514  Rbar2=0.0128
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           1.5453     0.8257     1.87     0.8283     1.87
+  b0_c ecm(-1)                          0.2848     0.1332     2.14     0.0778     3.66
+  b1_c dln_c(-1)                        0.0326     0.1511     0.22     0.1302     0.25
+  b2_c i_gap(-1)                       -0.2399     0.5156    -0.47     0.3497    -0.69
+  b3_c yhat(-1)                         0.2650     0.1766     1.50     0.1113     2.38
+  b_HtM (wtH-yhat)(-1)                  0.0954     0.1158     0.82     0.1093     0.87
+  kappa_c_gn dy_bar(-1)                -0.6737     0.8751    -0.77     0.9025    -0.75
+  alpha_c_wb wb(-1)                     0.0496     0.1010     0.49     0.0880     0.56
+  theta_E composite                    -0.4431     0.3149    -1.41     0.2166    -2.05
+
+=== S1   sub: 2008 on ===
+  N=69  R2=0.8397  Rbar2=0.8054
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           1.5257     1.3858     1.10     0.9108     1.68
+  b0_c ecm(-1)                          0.1187     0.1854     0.64     0.1713     0.69
+  b1_c dln_c(-1)                       -0.2236     0.1243    -1.80     0.0987    -2.26
+  b2_c i_gap(-1)                       -0.4316     1.2675    -0.34     1.7874    -0.24
+  b3_c yhat(-1)                        -0.1297     0.2909    -0.45     0.3559    -0.36
+  b_HtM (wtH-yhat)(-1)                 -0.1631     0.2245    -0.73     0.3165    -0.52
+  kappa_c_gn dy_bar(-1)                -1.4533     2.1979    -0.66     1.4436    -1.01
+  alpha_c_wb wb(-1)                     0.2789     0.2328     1.20     0.1496     1.86
+  theta_E composite                     1.5374     0.9327     1.65     1.7605     0.87
+  d_20Q1                               -1.7210     1.0630    -1.62     0.5166    -3.33
+  d_20Q2                              -14.4491     1.0978   -13.16     0.5791   -24.95
+  d_20Q3                                1.5915     2.2620     0.70     1.9841     0.80
+  d_20Q4                                2.8401     1.7085     1.66     0.8135     3.49
+
+=== S1   sub: pre-2015 ===
+  N=86  R2=0.2335  Rbar2=0.1539
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.0215     0.3829     0.06     0.2993     0.07
+  b0_c ecm(-1)                          0.1964     0.1033     1.90     0.0620     3.17
+  b1_c dln_c(-1)                        0.0935     0.1249     0.75     0.1458     0.64
+  b2_c i_gap(-1)                       -0.6890     0.4059    -1.70     0.3626    -1.90
+  b3_c yhat(-1)                         0.0223     0.1190     0.19     0.0847     0.26
+  b_HtM (wtH-yhat)(-1)                  0.0269     0.0751     0.36     0.0540     0.50
+  kappa_c_gn dy_bar(-1)                 0.7958     0.4722     1.69     0.3893     2.04
+  alpha_c_wb wb(-1)                     0.1405     0.0750     1.87     0.0754     1.86
+  theta_E composite                    -0.3279     0.2546    -1.29     0.1650    -1.99
+
+=== S1   sub: 2015 on ===
+  N=41  R2=0.8770  Rbar2=0.8243
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                          -1.4041     4.0288    -0.35     2.3533    -0.60
+  b0_c ecm(-1)                         -0.1954     0.4232    -0.46     0.5687    -0.34
+  b1_c dln_c(-1)                       -0.2581     0.1754    -1.47     0.1113    -2.32
+  b2_c i_gap(-1)                        3.5993     2.4790     1.45     4.3963     0.82
+  b3_c yhat(-1)                        -0.7847     0.7344    -1.07     1.0841    -0.72
+  b_HtM (wtH-yhat)(-1)                 -1.0376     0.7649    -1.36     0.8775    -1.18
+  kappa_c_gn dy_bar(-1)                 3.5061     6.8158     0.51     3.9091     0.90
+  alpha_c_wb wb(-1)                     0.3852     0.6296     0.61     0.3193     1.21
+  theta_E composite                     6.2662     2.2706     2.76     5.2287     1.20
+  d_20Q1                               -0.5203     1.4130    -0.37     1.2642    -0.41
+  d_20Q2                              -12.8509     1.5394    -8.35     1.6677    -7.71
+  d_20Q3                                4.0002     3.3502     1.19     2.4975     1.60
+  d_20Q4                                2.3303     2.3776     0.98     1.6204     1.44
+
+=== S1   sub: 2020-21 DROPPED ===
+  N=119  R2=0.3787  Rbar2=0.3335
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.2145     0.2322     0.92     0.1626     1.32
+  b0_c ecm(-1)                          0.1902     0.0684     2.78     0.0541     3.52
+  b1_c dln_c(-1)                        0.1687     0.0667     2.53     0.0574     2.94
+  b2_c i_gap(-1)                       -0.7570     0.3208    -2.36     0.2636    -2.87
+  b3_c yhat(-1)                         0.0811     0.0956     0.85     0.0827     0.98
+  b_HtM (wtH-yhat)(-1)                  0.0202     0.0601     0.34     0.0533     0.38
+  kappa_c_gn dy_bar(-1)                 0.5049     0.3053     1.65     0.1889     2.67
+  alpha_c_wb wb(-1)                     0.1381     0.0637     2.17     0.0712     1.94
+  theta_E composite                    -0.2206     0.2117    -1.04     0.1621    -1.36
+
+=== S2   sub: 2020-21 DROPPED (offset form) ===
+  N=119  R2=0.2777  Rbar2=0.2321
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.1220     0.2631     0.46     0.1829     0.67
+  b0_c ecm(-1)                          0.1116     0.0762     1.47     0.0645     1.73
+  b1_c dln_c(-1)                        0.1126     0.0749     1.50     0.0646     1.74
+  b2_c i_gap(-1)                       -0.4374     0.3589    -1.22     0.3030    -1.44
+  b3_c yhat(-1)                         0.0165     0.1078     0.15     0.0922     0.18
+  b_HtM (wtH-yhat)(-1)                 -0.1579     0.0586    -2.69     0.0453    -3.49
+  kappa_c_gn dy_bar(-1)                 0.6414     0.3457     1.86     0.2437     2.63
+  alpha_c_wb wb(-1)                     0.1777     0.0719     2.47     0.0766     2.32
+
+=== S3   IV: composite instrumented by composite(-1)  [restricted] ===
+  N=126  R2=0.7781  Rbar2=0.7545
+  coefficient                         estimate    se(OLS)   t(OLS)    se(HAC)   t(HAC)
+  (intercept)                           0.1482     0.4159     0.36     0.3327     0.45
+  b0_c ecm(-1)                          0.1116     0.1644     0.68     0.1523     0.73
+  b1_c dln_c(-1)                       -0.1678     0.0991    -1.69     0.0991    -1.69
+  b2_c i_gap(-1)                       -0.7606     0.7452    -1.02     0.5530    -1.38
+  b3_c yhat(-1)                        -0.0710     0.1935    -0.37     0.1435    -0.49
+  b_HtM (wtH-yhat)(-1)                 -0.1170     0.2666    -0.44     0.2323    -0.50
+  kappa_c_gn dy_bar(-1)                 0.9125     0.5469     1.67     0.4079     2.24
+  alpha_c_wb wb(-1)                     0.1989     0.1196     1.66     0.0956     2.08
+  d_20Q1                               -1.6541     0.8934    -1.85     0.1649   -10.03
+  d_20Q2                              -14.3292     0.9567   -14.98     0.4328   -33.11
+  d_20Q3                                2.7900     1.9464     1.43     2.8205     0.99
+  d_20Q4                                3.1366     1.2970     2.42     0.7903     3.97
+  theta_E composite (IV)                1.0323     1.6656     0.62     1.4955     0.69
+

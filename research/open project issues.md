@@ -446,7 +446,7 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
-### 1.-49 ★★ 2026-08-14: MONETARY-SHOCK CONSUMPTION IS 4× MARTIN / 5× ECB-BASE — **DECOMPOSED to a single estimated leg; the institutional (DSR) story is NOT the driver; double-counting hypothesis stated and TESTABLE. OPEN — follow-up (i) is the next job here.**
+### 1.-49 ★★ 2026-08-14: MONETARY-SHOCK CONSUMPTION IS 4× MARTIN / 5× ECB-BASE — **follow-up (i) RUN same day: double-count NOT CONFIRMED; root cause RE-ATTRIBUTED to an i_gap OBJECT MISMATCH (b2_c estimated on a two-sided HP gap, applied to the far more persistent rule-deviation state); remedy-(a) retranscription candidate MEASURED (b2_c → −0.34/−0.28). OPEN — awaiting principal adjudication of remedy (a).**
 
 <!-- model-sha1: 076ded8dd68958d6f9aa4fa064289baef047c6e4 | repo-head: df7bb123 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 -->
 
@@ -467,7 +467,39 @@ while AUSPAC's IH falls only −0.42 — AUSPAC routes through C what MARTIN rou
 (constructible in data space from fitted E-SAT states) in the x1 framework — directly tests the
 double-count. (ii) FR-BDF-style fold-into-PV re-spec (adjudication needed). (iii) accept as the
 documented AU consumption-led feature. Until (i) runs, label the −1.47 as: estimated, internally
-consistent, 4× the RBA's own model, mechanism plausibly double-counted.
+consistent, 4× the RBA's own model, mechanism plausibly double-counted. `[superseded]` — see the
+update below; (i) has now run and the double-count reading did not survive it.
+
+**UPDATE 2026-08-14 (same day): follow-up (i) RUN — verdict re-attributed.** Full evidence:
+`research/shock_longrun_2026-08-14/FINDINGS_consumption_b2c_joint.md` (+ `results_x2_consumption_joint.txt`,
+`tightening_backtest_2224.txt`, `results_x3_b2c_model_igap.txt`).
+
+1. **Double-count NOT CONFIRMED.** The expectation composite (compiled `h_pac_c_*` loadings from
+   `model_object.json` applied to data-space states; yhat_nmk/yhat_dw omitted — attenuation biases
+   AGAINST this verdict) leaves `b2_c` at −0.94 (free weight, HAC t −2.35) / −0.68 (weight ≡ 1) /
+   −0.76 (IV). The free weight itself is ≈ 0 (t 0.31; wrong-signed pre-2008), so the data never
+   demands the stack — but netting it out does not move `b2_c`. Power caveat: the composite is
+   income/fiscal-dominated (corr with i_gap(−1) only −0.19), so the in-sample test is weak on the
+   rate dimension specifically.
+2. **The 2022–24 conditional simulation is the decisive fact** (replay to 2022Q1; eps_i-inversion,
+   actual cash path vs held-flat): model-imputed consumption drag **−6.35 pp @2024Q4**
+   (−1.49 pp/100bp) vs MARTIN ≈ −1.5 pp and an OBSERVED total below-trend shortfall of −2.37 pp.
+   Leg decomposition: **direct b2_c −5.77**, expectation −2.00, EC pull +3.03, DSR −0.53 — the
+   direct leg drives the overshoot, killing remedy (iii) accept-and-document.
+3. **Mechanism, measured: object mismatch.** The estimation regressor is a two-sided HP(1600)
+   cash-rate gap (std 0.19, AR1 0.88; 2022–24 peak +0.32 %/q — the leg on its own regressor prices
+   the episode at −1.5/−1.9 pp, exactly MARTIN-range); the model state it multiplies is the
+   Taylor-rule deviation (replayed std 0.50, AR1 0.98, corr 0.46 with the HP object; episode
+   integral ~4× larger). Same coefficient, 4× operand ⇒ the 4× overshoot. Same seam class as the
+   M7/beta_uip object-mismatch rulings.
+4. **Remedy (a), the new adjudication candidate: retranscribe `b2_c` from the model-consistent
+   regression** — swapping in the replayed model `i_gap(−1)` gives **−0.340 full / −0.279 ex-COVID**
+   (−0.181 if the weight-1 expectation stack is retained). Episode arithmetic at −0.34: total drag
+   ≈ −3.4 pp, inside the observed envelope. Caveat: insignificant on the smoother model-space
+   regressor (t −1.1/−1.6) — the coefficient-policy tension (significant estimate on the WRONG
+   object vs insignificant on the RIGHT one) is the principal's call. Remedy (ii) fold-into-PV is
+   NOT data-motivated (θ_E ≈ 0 in both data-space and replay-space tests). Not actioned — any
+   `.mod` change triggers the full §3 battery. D26 cannot arbitrate (no consumption variable).
 
 ### 1.-47 ★★★ 2026-08-14: THE REGIME=1/2 PERMANENT-SHOCK LONG-RUN FAILURES ARE **FIXED** — **forward-PV cycle anchors. REGIME=1 ended a +1% labour-supply shock at GDP +1.55% (long-run homogeneity broken by +55%) with the real-wage level parked at −1.9%, and the three regimes disagreed on the DESTINATION of the permanent ToT shock (+0.75 / −0.03 / +0.54). All fixed in the `PVMODE_*==1` branches only; the production REGIME=0 build is BIT-IDENTICAL (430/92/734, full 430-endo × 1200q paths diff exactly 0.0). A permanent-shock long-run leg is now IN `check_bk` (pop_ok/tot_ok), closing the P6 gap. Tree DIRTY — NOT COMMITTED (stacks on the uncommitted §1.-46).**
 
