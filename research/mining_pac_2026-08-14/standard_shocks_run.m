@@ -81,7 +81,11 @@ for k = 1:size(S,1)
                         Y(gi('piQ'),:)
                         Y(gi('pi_au'),:)
                     100*Y(gi('ln_ib_level'),:)     % row 8: business investment (composition vs ECB-BASE/FR-BDF: both are investment-led on eps_i)
-                    100*Y(gi('ln_ih_level'),:) ];  % row 9: dwelling investment (the AU mortgage-channel leg)
+                    100*Y(gi('ln_ih_level'),:)     % row 9: dwelling investment (the AU mortgage-channel leg)
+                    100*Y(gi('ln_x_level'),:)      % row 10: exports (2026-08-14 expenditure extension)
+                    100*Y(gi('ln_m_level'),:)      % row 11: imports
+                    100*Y(gi('ln_G'),:)            % row 12: public consumption (de-trended level)
+                    100*Y(gi('ln_IG'),:) ];        % row 13: public investment
     R.scale.(nm) = scale;
 end
 

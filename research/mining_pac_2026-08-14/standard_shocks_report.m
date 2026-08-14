@@ -19,7 +19,11 @@ rows = { 'Real GDP (% dev)'
          'VA price infl (pp, q/q)'
          'Consumer price infl (pp, q/q)'
          'Business investment (% dev)'
-         'Dwelling investment (% dev)' };
+         'Dwelling investment (% dev)'
+         'Exports (% dev)'
+         'Imports (% dev)'
+         'Public consumption (% dev)'
+         'Public investment (% dev)' };
 cols = [1 2 4 8 12 20 40];
 S = Q{1}.S;
 
@@ -140,7 +144,10 @@ pr(sprintf(['\n=================================================================
  '      shift via the kappa_xq export-capacity leg through ln_wdr_cap (rho_wdrcap=0.90, half-life\n' ...
  '      ~6.6q), so the GAP reverts while the LEVEL stays -- the check_bk_var nonmon leg reads the\n' ...
  '      same shock at 1 s.d. and its "reversion" is on yhat_au, not on ln_Q.\n\n' ...
- 'VALIDATION: the REGIME=0 monetary column reproduces dynare/pins/CURRENT_IRF_PINS.txt exactly --\n' ...
- '  ln_Q -0.550%% @Q7, u_meas_rep +0.374pp @Q11, RER -0.603%% @Q7, cash rate +1.000pp on impact.\n']));
+ 'VALIDATION (computed this run -- cross-check against dynare/pins/CURRENT_IRF_PINS.txt):\n']));
+Dm = Q{1}.data.eps_i;
+[~,iq] = max(abs(Dm(1,1:120))); [~,iu] = max(abs(Dm(2,1:120))); [~,is] = max(abs(Dm(4,1:120)));
+pr(sprintf('  R0 100bp eps_i: ln_Q %+.3f%% @Q%d ; u_meas_rep %+.3fpp @Q%d ; RER %+.3f%% @Q%d ; cash %+.3fpp on impact.\n', ...
+    Dm(1,iq), iq, Dm(2,iu), iu, Dm(4,is), is, Dm(3,1)));
 fclose(fid);
 fprintf('written: %s\n', OUT);
