@@ -1,0 +1,57 @@
+=== check_tier3_sync.sh started at 2026-08-18 10:35:53 ===
+
+---- Leg A: h_pac regen (regen_hpac + patch_hpac --write + git diff) ----
+  [A1] regen_hpac  (2026-08-18 10:35:53) ...
+  + regen_hpac completed successfully
+  [A2] patch_hpac('--write')  (2026-08-18 10:36:01) ...
+  + patch_hpac --write completed
+  [A3] git diff -- au_pac.mod  (2026-08-18 10:36:04) ...
+  + h_pac LEG PASS: au_pac.mod diff is EMPTY (h_pac vectors are in sync)
+  Leg A elapsed: 11s
+
+---- Leg B: kappa_c_gn regen (regen_kappa_c_gn + value compare) ----
+  committed cache value:   0.0718817812118743
+  au_pac.mod literal:      0.0718817812118743
+  [B1] regen_kappa_c_gn  (2026-08-18 10:36:04) ...
+  + regen_kappa_c_gn completed successfully
+  fresh regen value:       0.0718817812118743
+  + kappa_c_gn cache SYNCED: fresh=0.0718817812118743 == committed cache=0.0718817812118743
+  + kappa_c_gn au_pac.mod literal SYNCED: fresh=0.0718817812118743 == literal=0.0718817812118743
+  Leg B elapsed: 4s
+
+---- Leg C: PV-literal checksum guard (check_pv_literals.sh) ----
+  === check_pv_literals.sh: checking PV literal hashes (2026-08-18 10:36:09) ===
+      mod file:  /Users/davidstephan/Documents/AUSPAC/dynare/au_pac.mod
+      hash pins: /Users/davidstephan/Documents/AUSPAC/dynare/aux/pv_literal_hashes.txt
+  
+    + PASS  pv_u_gap
+    + PASS  pv_yh
+    + PASS  pv_r_lh_gap
+    + PASS  pv_i
+    + PASS  pv_i_uip
+  
+  PV-LITERAL GUARD: PASS  (5/5 expressions match pinned hashes)
+  + PV-literal Leg C PASS: all 5 literal expressions match pinned hashes
+  Leg C elapsed: 1s
+
+---- Leg D: kappa_w lambda-drift guard (diag_pv_u_scale exact) ----
+  cache lambda_companion:  0.08225431
+  au_pac.mod kappa_w:      417.2426
+  fresh  lambda_exact:     0.08225431
+  + Leg D/D1 lambda PINNED: fresh=0.08225431 == cache=0.08225431 (rel dev 0.000e+00 < 1e-6)
+  + Leg D/D2 invariant OK: kappa_w*lambda = 34.320002 vs target 34.32 (rel gap 0.00000 < 0.01)
+  Leg D elapsed: 4s
+
+---- Leg E: provenance guard (check_provenance.sh) ----
+  ! Leg E FAIL: provenance guard rejected (rc=1) — see check_tier3_provenance.log
+  !   1 NEW untagged estimate claim(s): add // @prov <artefact> <value>
+  !   Broken @prov tags: value missing from artefact, artefact untracked (check .gitignore),
+  !   or tagged value != the parameter's RHS literal (stale tag after a re-pin).
+  Leg E elapsed: 0s
+
+==== Tier-3 gate: FAIL  (OK=9  FAIL=4) ====
+  report -> /Users/davidstephan/Documents/AUSPAC/dynare/aux/check_tier3_report.txt
+  ! Leg E FAIL: provenance guard rejected (rc=1) — see check_tier3_provenance.log
+  !   1 NEW untagged estimate claim(s): add // @prov <artefact> <value>
+  !   Broken @prov tags: value missing from artefact, artefact untracked (check .gitignore),
+  !   or tagged value != the parameter's RHS literal (stale tag after a re-pin).

@@ -1,0 +1,20 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+{Error using assert
+export_model_object: au_pac.mod (2026-08-18 10:01:39) is NEWER than
++au_pac/driver.m (2026-08-18 10:00:02).
+The compiled artefacts predate the current .mod, so exporting now would stamp
+the
+CURRENT .mod hash onto a STALE object and silently defeat model_facts
+freshness.
+Recompile first:
+  matlab -sd dynare -batch
+  "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare
+  au_pac.mod -DREGIME=0 nograph"
+
+Error in export_model_object (line 55)
+assert(d_drv.datenum >= d_mod.datenum - 1/86400, sprintf([ ...
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+} 
