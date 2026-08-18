@@ -378,3 +378,124 @@ regen + Leg-D `kappa_w` re-pin (417.24→280.23) + `chi_i10y_pv` 1.00→0. Post-
 - **NEW disclosure:** y/y CPI trough −0.271 vs the RBA comparator band −0.10..−0.25 (8% past the
   deep edge; first-year −0.128 inside). Adjudication owed.
 - **P7, P8, P9** untouched — still open as §4 lists them.
+
+---
+
+## 7. POST-FIX RE-READ — what is still worth investigating (2026-08-18, after §1.-57)
+
+The repair changed every number, so the §4 list was re-derived at the new vintage and FR-BDF was
+given a proper leg (this document originally leaned on ECB and treated FR-BDF second-hand).
+Ranked, highest first.
+
+### A1 ⚠⚠ THE TWO REFERENCE MODELS DISAGREE, AND WE HAVE PICKED A SIDE (new, and it corrects a cited claim)
+
+| step (output trough) | AUSPAC | ECB-(RE)BASE | FR-BDF |
+|---|---|---|---|
+| VAR → Hybrid (**financial** forward) | **−22%** | **−24%** | **+89%** |
+| Hybrid → MCE (**non-financial** forward) | −15% | −12% | −32% |
+| VAR → MCE (net) | **−34%** | **−33%** | **+28%** |
+
+Both references agree the *non-financial* step dampens. They disagree on the *financial* step —
+and that is exactly the step §1.-57 changed. FR-BDF wp736 §6.2 is explicit: *"the GDP response in
+the Hybrid case is larger than in the VAR-based case … forward-looking financial variables create
+an **amplification** effect."* ECB-(RE)BASE p.19 is equally explicit the other way (*"dampened
+response of expenditures and GDP"*). AUSPAC now reproduces ECB on both steps to within 3pp.
+
+⚠ **A cited claim was wrong and is corrected in this pass.** `repin_irf.m` and RDP §11.1 both
+recorded that *"FR-BDF gets MCE-SHALLOWEST legitimately (wp736 Fig 6.2.2/A.2)"*. It does not: the
+wp736 peaks are VAR-based **0.148** < MCE **0.19** < Hybrid **0.28**, so FR-BDF's shallowest regime
+is **VAR-based**, and MCE is shallower only than Hybrid. §1.-48 used that misreading as part of its
+warrant. The *conclusion* (depth ranking is informational, not ruled) survives and is arguably
+strengthened by the disagreement — but the citation must not license any particular ordering.
+
+**Worth investigating:** which configuration AUSPAC *should* have is a live question, not settled by
+this pass. It turns on whether the belief satellite over- or under-predicts the policy path relative
+to model-consistent pricing — a property of the satellite, not of the model class. See A2, which
+suggests our answer is currently incoherent.
+
+### A2 ⚠⚠ WE GET ECB'S ORDERING THROUGH A DIFFERENT CHANNEL THAN ECB DOES (new)
+
+ECB's dampening comes from the **long rate**: its backward 10y humps *above* the MCE one, so
+financial MCE lowers cumulative financing costs. **Ours does not do that.** Post-fix the R0 10y
+(+0.209) is still *below* R2 (+0.251) and R1 (+0.295) — the FR-BDF configuration, which should
+*amplify*. The ordering is instead delivered by the **FX/trade channel**:
+
+| 100bp eps_i | R0 backward | R2 fin-MCE | R1 full MCE |
+|---|---|---|---|
+| `s_gap` (appreciation) | **−1.330** | −0.386 | −0.482 |
+| `ln_X` (exports) | **−0.573** | −0.148 | −0.170 |
+
+Our backward FX moves **3.4× the forward FX**. Both references have it the other way round:
+ECB-(RE)BASE's UIP-MCE appreciation is **2.8× larger** than its backward one (−2.4 vs −0.85), and
+FR-BDF's forward-financial exports move **4× more** than VAR-based (+0.70 vs +0.17). So AUSPAC is
+the only one of the three whose *backward* regime has the strongest exchange-rate channel — and
+that, not the financing cost, is what makes R0 deepest. Right answer, different mechanism.
+`pv_i_uip` is built from the same belief companion that §1.-57 re-tuned, so this is the obvious
+place to look next.
+
+### A3 ⚠ INVESTMENT'S **LONG-RATE** ELASTICITY IS ~9× ECB'S, ITS POLICY-RATE ELASTICITY ONLY 1.6× (sharpened P4)
+
+Per unit of the rate that actually moves in each experiment:
+
+| | AUSPAC | ECB-BASE | ratio |
+|---|---|---|---|
+| `ln_IB` per +1pp **10y** (eps_tp) | **−5.31 %/pp** | −0.60 %/pp | **8.8×** |
+| `ln_IB` per +1pp **policy** (eps_i) | −3.54 %/pp | −2.15 %/pp | 1.6× |
+
+So the anomaly is specifically the **10y → WACC → `uc_k` → `ib_hat`** chain, not investment's
+overall rate sensitivity. It is unchanged by §1.-57 (`eps_tp` bypasses `pv_i`, hitting `i_10y`
+directly) and it is why our term-premium shock is 9× ECB's on investment (−5.31 vs −0.60) while our
+monetary shock is only 1.6× theirs. Look at `omega_coe`/`omega_lb`/`omega_bbb` and the `uc_k`
+loading. **This is now the largest single unexplained magnitude gap in the comparison.**
+
+### A4 ⚠ OUR MONETARY IRF CONTAINS AN ENDOGENOUS FISCAL EXPANSION; ECB's DOES NOT (new)
+
+ECB-BASE §4.2: *"All impulse response functions are computed under **exogenous fiscal** and external
+blocks."* AUSPAC's are not: on a 100bp tightening `ln_G` rises **+0.927% @Q14** (≈ +0.19pp of GDP at
+`w_gc = 0.20`), via `phi_g = −0.1` in the `dln_g` law, with a second stabiliser in the `tau_G`
+transfer rule (`alpha_tauG_y = 0.05`). Both are **calibrated, not estimated**. Two consequences:
+the peer comparison is not like-for-like (ours has a stabiliser theirs switches off, so our
+contraction is *understated* relative to the comparator), and a live channel of that size has never
+been tested. Cheap first step: re-run the monetary IRF with `phi_g = 0` and `alpha_tauG_y = 0` and
+report the difference as a disclosed comparability adjustment.
+
+### A5 EMPLOYMENT IS THE LARGEST REMAINING COMPOSITION OUTLIER (was P6, re-measured)
+
+Trough ratios to GDP, post-fix R0, against both references:
+
+| ratio | AUSPAC | ECB-BASE | ECB-(RE)BASE | FR-BDF |
+|---|---|---|---|---|
+| C / GDP | 1.44 | 0.53 | 0.45 | **1.05** |
+| IB / GDP | **6.7** | 4.1 | 5.0 | 4.5 |
+| **N / GDP** | **1.08** | 0.48 | 0.23 | — |
+
+Consumption is now clearly FR-BDF-shaped (1.44 vs their 1.05) rather than ECB-shaped — which
+retires the P6 framing: the right disclosure is *"FR-BDF-like, ~3× ECB"*, not *"outlier"*.
+Investment sits above **both**. Employment/GDP ≈ 1 (an Okun elasticity of ~1 against a conventional
+~0.5) remains 2–4× the family and is the one to chase — memory records it as intrinsic to the frozen
+`h_pac_n_nm` vector, which is a testable claim.
+
+### A6 P7 WORLD DEMAND — UNCHANGED, STILL OPEN
+
+A permanent +1% world-demand shock opens **no output gap** (+0.010 @Q4) and moves the deflator
+**+0.002pp**, because `kappa_xq` routes it into market potential ~1:1 (potential +0.196 vs output
++0.198). ECB-BASE gets a permanent +0.035pp deflator and a +0.06pp policy response. Untouched by
+§1.-57 (MP-exogenous). Also still true: our export elasticity to world demand is 2.4× smaller
+(+0.39 vs +0.95), deliberately, because resource exports are capacity-tied.
+
+### A7 P8 COST-PUSH SIGNS — UNCHANGED, STILL OPEN
+
+Output *gap* rises (+0.083) where ECB's output falls; employment −0.077 @Q18 where ECB's rises
++0.19; `ln_IB` flips −2.30 @Q3 → +1.13 @Q8. Three sign disagreements on one shock.
+
+### A8 P9 PINS HOUSEKEEPING — CHEAP, OWED
+
+Levels alongside `dln_*`, `eps_wdr` as the world-demand pin, per-regime conditional shocks.
+
+### CLOSED BY THIS RE-READ — not defects
+
+- **Impact-quarter transmission (~0 in R0).** Originally flagged in §3.5. FR-BDF's VAR-based output
+  starts at ≈+0.01 at Q1 (wp736 Fig A.2) — the same near-zero impact. It is a property of the
+  backward-PAC family, not an AUSPAC defect. Do not chase.
+- **P5 FX two-phase reversal** — ratio 0.79 → 0.33, export sign flip gone. Superseded by A2, which
+  is the sharper version of the same question.

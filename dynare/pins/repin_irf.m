@@ -268,8 +268,18 @@ regnames = {'VAR','MCE','HYBRID'};
 % chi_i10y_pv 4.00 -> 1.00 later the SAME DAY, which shrank the very premium that had delivered
 % MCE-deepest). The three troughs sit within ~0.02pp of one another, so the ranking is knife-edge
 % and cannot carry a ruling: any ordinary re-calibration reshuffles it, and the guard then fires
-% on a non-event. §1.-48's own words are the warrant for demoting it -- it recorded that FR-BDF
-% gets MCE-SHALLOWEST legitimately (wp736 Fig 6.2.2/A.2) with all components falling.
+% on a non-event. (The spread is no longer knife-edge after the 2026-08-18 term-structure repair
+% -- 0.165pp -- but the ranking stays informational; see below.)
+% ⚠ CORRECTED 2026-08-18: §1.-48's warrant was cited as "FR-BDF gets MCE-SHALLOWEST legitimately
+% (wp736 Fig 6.2.2/A.2)". THAT READ OF FR-BDF IS WRONG. In wp736 Fig 6.2.2 the peak output
+% responses are VAR-based 0.148 < MCE 0.19 < Hybrid 0.28, i.e. VAR-based is the SHALLOWEST and
+% MCE is DEEPER than it; MCE is shallower only than HYBRID. FR-BDF's own text is explicit --
+% "the GDP response in the Hybrid case is larger than in the VAR-based case ... forward-looking
+% financial variables create an AMPLIFICATION effect" (§6.2, Main results). So the two reference
+% models DISAGREE on the sign of the VAR->Hybrid step (ECB-(RE)BASE -24%, FR-BDF +89%), and
+% AUSPAC now sits on ECB's side (-22%). The demotion of the depth ranking to informational is
+% UNAFFECTED -- if anything the disagreement strengthens it -- but the FR-BDF citation must not
+% be used to license any particular ordering. Evidence: research/ecb_alignment_2026-08-18/.
 %
 % THE RULED PROPERTY IS NOW THE INVARIANT THAT ACTUALLY CARRIES THE MECHANISM, and it is what
 % §1.-48 was really defending. In EVERY regime:

@@ -499,6 +499,47 @@ the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_
   evidence under the principal's alignment mandate; Fix-C's other components (normalised FX weight,
   backward production default) are UNTOUCHED.
 
+### 1.-58 ★★★ 2026-08-18: POST-FIX RE-READ OF THE ECB/FR-BDF COMPARISON — **the two reference models DISAGREE on the step §1.-57 just changed, and a claim this register used as a warrant was a MISREADING of FR-BDF. Corrected in `repin_irf.m` and RDP §11.1. Six items remain open, re-ranked at the new vintage; investigation only, `au_pac.mod` UNTOUCHED.**
+
+Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_2026-08-18.md` §7.
+
+- **⚠⚠ THE CITED WARRANT WAS WRONG.** `repin_irf.m` and the RDP both recorded *"FR-BDF gets
+  MCE-SHALLOWEST legitimately (wp736 Fig 6.2.2/A.2)"*, and §1.-48 leaned on it. wp736 Fig 6.2.2's
+  peak output responses are **VAR-based 0.148 < MCE 0.19 < Hybrid 0.28**: FR-BDF's *shallowest*
+  regime is VAR-BASED, and MCE is shallower only than Hybrid. FR-BDF says so in words —
+  *"forward-looking financial variables create an amplification effect"*. **The demotion of the
+  depth ranking to informational (§1.-56) SURVIVES** — the disagreement strengthens it — but the
+  FR-BDF citation may not be used to license an ordering. Both sites corrected this pass.
+- **⚠⚠ THE FAMILY SPLITS ON THE FINANCIAL STEP, AND WE ARE NOW ON ECB'S SIDE.** VAR→Hybrid:
+  AUSPAC **−22%**, ECB-(RE)BASE **−24%**, FR-BDF **+89%**. Hybrid→MCE: −15% / −12% / −32% (all
+  three agree in sign). Net VAR→MCE: −34% / −33% / **+28%**. A disclosed choice, not a validation.
+- **⚠⚠ AND WE REACH ECB'S ORDERING BY A DIFFERENT CHANNEL THAN ECB.** ECB's dampening runs through
+  the long rate (its backward 10y humps ABOVE the MCE one). Ours does not: R0 10y +0.209 is still
+  BELOW R2 +0.251 and R1 +0.295 — the FR-BDF configuration, which should amplify. The ordering is
+  delivered instead by the FX: **R0 `s_gap` −1.330 against R2 −0.386, a 3.4× backward-heavy split,
+  where ECB's forward FX is 2.8× its backward one and FR-BDF's forward exports 4× its VAR-based.**
+  AUSPAC is the only one of the three whose BACKWARD regime carries the strongest FX channel.
+  `pv_i_uip` is built from the companion §1.-57 re-tuned — the obvious next place to look.
+- **⚠ INVESTMENT'S LONG-RATE ELASTICITY IS ~9× ECB'S** (−5.31 %/pp of 10y on `eps_tp` vs −0.60)
+  **while its policy-rate elasticity is only 1.6×** (−3.54 vs −2.15). The anomaly is the
+  10y→WACC→`uc_k`→`ib_hat` chain specifically. Untouched by §1.-57 (`eps_tp` bypasses `pv_i`).
+  **Largest single unexplained magnitude gap left in the comparison.**
+- **⚠ OUR MONETARY IRF CARRIES AN ENDOGENOUS FISCAL EXPANSION; ECB-BASE's DOES NOT** (§4.2: *"All
+  impulse response functions are computed under exogenous fiscal and external blocks"*). On a 100bp
+  tightening `ln_G` rises **+0.927% @Q14** (≈+0.19pp of GDP) via `phi_g = −0.1`, plus the `tau_G`
+  transfer stabiliser (`alpha_tauG_y = 0.05`) — **both calibrated, never tested**. The peer
+  comparison is therefore not like-for-like and our contraction is understated against it. Cheap
+  first step: re-run with both at 0 and disclose the difference.
+- **COMPOSITION re-measured; P6's framing retired.** C/GDP 1.44 is **FR-BDF-shaped** (1.05), not an
+  outlier — ECB is the odd one at 0.45–0.53. IB/GDP 6.7 sits above *both* (4.1–5.0). **N/GDP 1.08
+  (Okun ≈1 against a conventional 0.5) is the remaining outlier**, 2–4× the family; memory
+  attributes it to the frozen `h_pac_n_nm` vector, which is testable.
+- **STILL OPEN, unchanged:** P7 (a permanent world-demand boom opens NO output gap and moves the
+  deflator +0.002pp — `kappa_xq` absorbs it 1:1 — against ECB's permanent +0.035pp); P8 (three
+  cost-push sign disagreements); P9 (pins housekeeping: levels, `eps_wdr`, per-regime conditionals).
+- **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
+  starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
+
 ### 1.-56 ★★★ 2026-08-18: §11.1's REGIME ORDERING WAS STALE — **RE-ADJUDICATED: the depth ranking is DEMOTED to informational and the RULED property is now the component-sign + long-rate invariant, which HOLDS in all three regimes with margin. The paper's whole §11.1 IRF table had decoupled from the pin file; Check P built to stop that recurring.** `au_pac.mod` UNTOUCHED.
 
 <!-- model-sha1: 02d7646888d7d21b6b10e87bee0508e1c607019f | repo-head: 5ec62650 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
