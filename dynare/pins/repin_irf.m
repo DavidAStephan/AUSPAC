@@ -31,6 +31,15 @@
 %     removed in the 2026-07-27 cleanup; the scalings it recorded are restated in full in the
 %     CONVENTIONS block immediately below, which is now the single source).
 %
+% 2026-08-18 (P9/A8, register 1.-58): three coverage extensions from the ECB/FR-BDF comparison.
+%   (a) LEVEL rows (ln_C, ln_IB, cumulated ln_X/ln_M) beside the dln_* rows in the conditional-
+%       shock section -- every ECB reference figure plots LEVELS, and comparing dln_* to them is
+%       the category error documented in research/ecb_shock_comparison_2026-08-18/ §0.
+%   (b) eps_wdr as the world-demand pin (permanent +1% LEVEL, the ECB-BASE Fig D.8 comparable).
+%       eps_q_us stays, labelled as what it is: a transitory US output GAP, not a Fig D.8 peer.
+%   (c) the conditional shocks are emitted for REGIME=1/2 as well, so the regime question can be
+%       asked of the pins (previously eps_i/eps_pcom only).
+%
 % CONVENTIONS (unchanged; two-class units doctrine)
 %   monetary eps_i and term-premium eps_tp: 100bp annualised = 0.25 per quarter;
 %   eps_pcom = 10 (per cent); eps_q_us = 0.01 (=1pp); eps_g = 1.0 (=1pp);
@@ -56,7 +65,9 @@ pp('CURRENT IRF PINS (%s) -- regenerated end-to-end by dynare/repin_irf.m (singl
 pp('real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;');
 pp('the nominal/supply hand-re-append step is retired). Prior vintages in git history.');
 pp('convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10%% ; eps_q_us=1pp (=0.01) ;');
-pp('eps_g=1pp ; eps_pQ_nm=1pp ; eps_lambdaN_LR=0.01 ABSOLUTE one-off (=10 s.d. of the declared 0.001) ; horizons in quarters.');
+pp('eps_g=1pp ; eps_pQ_nm=1pp ; eps_wdr=0.01 one-off (ln_wdr is I(1) => PERMANENT +1%% world-demand LEVEL,');
+pp('the ECB-BASE Fig D.8 comparable; eps_q_us is a TRANSITORY US output GAP, AR 0.8057 -- not comparable to D.8) ;');
+pp('eps_lambdaN_LR=0.01 ABSOLUTE one-off (=10 s.d. of the declared 0.001) ; horizons in quarters.');
 pp('fraction-class printed x100 (%%); percent-class (pi_*, piQ, i_10y, u_meas_rep) printed as-is.');
 
 % ---- REGIME=0 production VAR: exact backward state-space ----
@@ -130,14 +141,22 @@ pic=path('pi_au','eps_q_us',tf); [picv,picq]=pk(pic); pp('1pp eps_q_us: pi_au pe
 
 pp('\n== REGIME=0 other conditional shocks ==   [%s vintage; supersedes the paper-section-17 cites]', VINTAGE);
 frac={'yhat_au','ln_Q','s_gap','dln_ib','dln_c','dln_x','dln_m','ln_N'};   % x100
+% P9/A8 (2026-08-18, register 1.-58): LEVEL rows alongside the dln_* growth rows -- every ECB
+% reference figure plots LEVEL deviations, so the dln_* rows cannot be compared to any of them
+% (the category error is documented in research/ecb_shock_comparison_2026-08-18/ §0). ln_X/ln_M
+% are cumulated from dln_x/dln_m (first-order exact); ln_C/ln_IB are direct states.
+lvls={'ln_C','ln_IB'};                                                     % x100, direct
 pcte={'pi_au','pi_c','piQ','i_10y','i_au'};                                % as-is
 % eps_g is FRACTION-class ("govt-CONSUMPTION growth shock -> fraction", stderr 0.003), so
 % 1pp = 0.01 -- same treatment as eps_q_us. eps_pQ_nm is PERCENT-class (%/q), so 1pp = 1.0.
 % eps_tp is the annualised-rate class shared with eps_i, so 100bp = 0.25/q.
+% eps_wdr = 0.01 one-off: ln_wdr is I(1), so this IS the permanent +1% world-demand LEVEL --
+% the ECB-BASE Fig D.8 comparable (P9/A8: eps_q_us is a transitory US GAP and is NOT).
 shocks = { ...
   'eps_g',           0.01,  '1pp govt eps_g       '; ...
   'eps_pQ_nm',       1.00,  '1pp cost-push eps_pQ_nm'; ...
-  'eps_tp',          0.25,  '100bp term-prem eps_tp'};
+  'eps_tp',          0.25,  '100bp term-prem eps_tp'; ...
+  'eps_wdr',         0.01,  'PERM +1% world demand eps_wdr'};
 for k=1:size(shocks,1)
     s=shocks{k,1}; tg=shocks{k,2}; lb=shocks{k,3};
     if isempty(col(s)), pp('%s: SHOCK ABSENT from this build -- skipped', lb); continue; end
@@ -147,10 +166,24 @@ for k=1:size(shocks,1)
         y=path(v{1},s,tg); [vv,vq]=pk(y);
         pp('%s: %-10s peak %+.3f%% @Q%d ; Q1 %+.3f%%', lb, v{1}, 100*vv, vq, 100*y(1));
     end
+    for v=lvls
+        if isempty(row(v{1})), continue; end
+        y=path(v{1},s,tg); [vv,vq]=pk(y);
+        pp('%s: %-10s peak %+.3f%% @Q%d ; Q1 %+.3f%%', lb, v{1}, 100*vv, vq, 100*y(1));
+    end
+    yx=cumsum(path('dln_x',s,tg)); [xv,xq]=pk(yx);
+    ym=cumsum(path('dln_m',s,tg)); [mv,mq]=pk(ym);
+    pp('%s: %-10s peak %+.3f%% @Q%d   [cumulated dln_x]', lb, 'ln_X', 100*xv, xq);
+    pp('%s: %-10s peak %+.3f%% @Q%d   [cumulated dln_m]', lb, 'ln_M', 100*mv, mq);
     for v=pcte
         if isempty(row(v{1})), continue; end
         y=path(v{1},s,tg); [vv,vq]=pk(y);
         pp('%s: %-10s peak %+.4f %%/q @Q%d ; Q1 %+.4f', lb, v{1}, vv, vq, y(1));
+    end
+    if strcmp(s,'eps_wdr')   % permanent-shock destinations, the Fig D.8 comparison points
+        yq60=path('ln_Q',s,tg); [gv,gq]=pk(path('yhat_au',s,tg));
+        pp('%s: ln_Q @Q40 %+.3f%% ; @Q60 %+.3f%% ; yhat_au peak %+.4f%% @Q%d (gap absorption:', lb, 100*yq60(40), 100*yq60(60), 100*gv, gq);
+        pp('%s:   kappa_xq routes world demand into market potential -- register 1.-58 A6 / theta-zero closure)', lb);
     end
 end
 
@@ -249,6 +282,42 @@ for reg=[2 1]
             sc=10.0/sig_e(M_,'eps_pcom');
             yy=100*sc*oo_.irfs.(f)(:); [~,yq3]=max(abs(yy));
             pp('10%% eps_pcom: %-8s Q1 %+.4f%% ; peak %+.3f%% @Q%d', v{1}, yy(1), yy(yq3), yq3);
+        end
+    end
+    % -- P9/A8 (2026-08-18, register 1.-58): conditional shocks PER REGIME. The regime question
+    % (how does the expectation regime reshape each transmission channel?) could not previously
+    % be asked of the pins: the conditional shocks were REGIME=0-only. Levels, ECB-comparable.
+    csh = { ...
+      'eps_g',    0.01, '1pp govt eps_g'; ...
+      'eps_pQ_nm',1.00, '1pp cost-push eps_pQ_nm'; ...
+      'eps_tp',   0.25, '100bp term-prem eps_tp'; ...
+      'eps_wdr',  0.01, 'PERM +1% world demand eps_wdr'; ...
+      'eps_q_us', 0.01, '1pp US-gap eps_q_us'};
+    for k2=1:size(csh,1)
+        s2=csh{k2,1}; tg2=csh{k2,2}; lb2=csh{k2,3};
+        j2=find(strcmp(M_.exo_names,s2),1);
+        if isempty(j2) || ~isfield(oo_.irfs,['yhat_au_' s2])
+            pp('%s: ABSENT in this regime build -- skipped', lb2); continue;
+        end
+        sc2=tg2/sqrt(M_.Sigma_e(j2,j2));
+        pp('  -- %s (per-regime) --', lb2);
+        for v={'yhat_au','ln_Q','ln_C','ln_IB','ln_N','s_gap'}
+            fn=[v{1} '_' s2]; if ~isfield(oo_.irfs,fn), continue; end
+            y=100*sc2*oo_.irfs.(fn)(:); [~,q2]=max(abs(y));
+            pp('%s: %-10s peak %+.3f%% @Q%d ; Q1 %+.3f%%', lb2, v{1}, y(q2), q2, y(1));
+        end
+        if isfield(oo_.irfs,['dln_x_' s2])
+            y=100*sc2*cumsum(oo_.irfs.(['dln_x_' s2])(:)); [~,q2]=max(abs(y));
+            pp('%s: %-10s peak %+.3f%% @Q%d   [cumulated dln_x]', lb2, 'ln_X', y(q2), q2);
+        end
+        if isfield(oo_.irfs,['dln_m_' s2])
+            y=100*sc2*cumsum(oo_.irfs.(['dln_m_' s2])(:)); [~,q2]=max(abs(y));
+            pp('%s: %-10s peak %+.3f%% @Q%d   [cumulated dln_m]', lb2, 'ln_M', y(q2), q2);
+        end
+        for v={'pi_au','piQ','i_au','i_10y'}
+            fn=[v{1} '_' s2]; if ~isfield(oo_.irfs,fn), continue; end
+            y=sc2*oo_.irfs.(fn)(:); [~,q2]=max(abs(y));
+            pp('%s: %-10s peak %+.4f %%/q @Q%d ; Q1 %+.4f', lb2, v{1}, y(q2), q2, y(1));
         end
     end
 end

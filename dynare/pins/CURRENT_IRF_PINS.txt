@@ -2,7 +2,9 @@ CURRENT IRF PINS (2026-08-18) -- regenerated end-to-end by dynare/repin_irf.m (s
 real + nominal + supply + conditional-shock + per-regime sections all emitted by one run;
 the nominal/supply hand-re-append step is retired). Prior vintages in git history.
 convention: 100bp eps_i / eps_tp = 0.25/q ; eps_pcom=10% ; eps_q_us=1pp (=0.01) ;
-eps_g=1pp ; eps_pQ_nm=1pp ; eps_lambdaN_LR=0.01 ABSOLUTE one-off (=10 s.d. of the declared 0.001) ; horizons in quarters.
+eps_g=1pp ; eps_pQ_nm=1pp ; eps_wdr=0.01 one-off (ln_wdr is I(1) => PERMANENT +1% world-demand LEVEL,
+the ECB-BASE Fig D.8 comparable; eps_q_us is a TRANSITORY US output GAP, AR 0.8057 -- not comparable to D.8) ;
+eps_lambdaN_LR=0.01 ABSOLUTE one-off (=10 s.d. of the declared 0.001) ; horizons in quarters.
 fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) printed as-is.
 
 == REGIME=0 (production VAR) ==
@@ -44,6 +46,10 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 1pp govt eps_g       : dln_x      peak -0.007% @Q1 ; Q1 -0.007%
 1pp govt eps_g       : dln_m      peak +0.091% @Q2 ; Q1 +0.086%
 1pp govt eps_g       : ln_N       peak +0.280% @Q7 ; Q1 +0.047%
+1pp govt eps_g       : ln_C       peak -0.281% @Q12 ; Q1 +0.005%
+1pp govt eps_g       : ln_IB      peak -0.428% @Q12 ; Q1 +0.000%
+1pp govt eps_g       : ln_X       peak -0.035% @Q19   [cumulated dln_x]
+1pp govt eps_g       : ln_M       peak -0.277% @Q14   [cumulated dln_m]
 1pp govt eps_g       : pi_au      peak -0.0038 %/q @Q14 ; Q1 -0.0000
 1pp govt eps_g       : pi_c       peak -0.0040 %/q @Q15 ; Q1 -0.0000
 1pp govt eps_g       : piQ        peak +0.0042 %/q @Q5 ; Q1 -0.0001
@@ -58,6 +64,10 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 1pp cost-push eps_pQ_nm: dln_x      peak -0.162% @Q9 ; Q1 +0.029%
 1pp cost-push eps_pQ_nm: dln_m      peak +0.043% @Q3 ; Q1 +0.006%
 1pp cost-push eps_pQ_nm: ln_N       peak -0.078% @Q18 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: ln_C       peak +0.091% @Q5 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: ln_IB      peak -2.295% @Q3 ; Q1 -0.000%
+1pp cost-push eps_pQ_nm: ln_X       peak -0.396% @Q13   [cumulated dln_x]
+1pp cost-push eps_pQ_nm: ln_M       peak +0.099% @Q18   [cumulated dln_m]
 1pp cost-push eps_pQ_nm: pi_au      peak +0.3172 %/q @Q1 ; Q1 +0.3172
 1pp cost-push eps_pQ_nm: pi_c       peak +0.2463 %/q @Q1 ; Q1 +0.2463
 1pp cost-push eps_pQ_nm: piQ        peak +0.6649 %/q @Q1 ; Q1 +0.6649
@@ -72,11 +82,35 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 100bp term-prem eps_tp: dln_x      peak -0.163% @Q4 ; Q1 +0.001%
 100bp term-prem eps_tp: dln_m      peak -0.138% @Q5 ; Q1 +0.001%
 100bp term-prem eps_tp: ln_N       peak -0.473% @Q13 ; Q1 +0.000%
+100bp term-prem eps_tp: ln_C       peak -0.195% @Q14 ; Q1 +0.002%
+100bp term-prem eps_tp: ln_IB      peak -5.307% @Q8 ; Q1 -0.000%
+100bp term-prem eps_tp: ln_X       peak -0.714% @Q8   [cumulated dln_x]
+100bp term-prem eps_tp: ln_M       peak -0.668% @Q9   [cumulated dln_m]
 100bp term-prem eps_tp: pi_au      peak -0.0420 %/q @Q4 ; Q1 +0.0112
 100bp term-prem eps_tp: pi_c       peak -0.0403 %/q @Q4 ; Q1 +0.0087
 100bp term-prem eps_tp: piQ        peak -0.0727 %/q @Q3 ; Q1 +0.0234
 100bp term-prem eps_tp: i_10y      peak +0.2500 %/q @Q1 ; Q1 +0.2500
 100bp term-prem eps_tp: i_au       peak -0.0731 %/q @Q19 ; Q1 -0.0000
+  -- PERM +1% world demand eps_wdr (scale 0.373 = target/sigma) --
+PERM +1% world demand eps_wdr: yhat_au    peak -0.014% @Q1 ; Q1 -0.014%
+PERM +1% world demand eps_wdr: ln_Q       peak +0.215% @Q200 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: s_gap      peak +0.019% @Q11 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: dln_ib     peak +0.014% @Q5 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: dln_c      peak +0.012% @Q7 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: dln_x      peak +0.133% @Q2 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: dln_m      peak +0.025% @Q3 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: ln_N       peak +0.026% @Q19 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: ln_C       peak +0.212% @Q200 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: ln_IB      peak +0.126% @Q143 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: ln_X       peak +0.391% @Q14   [cumulated dln_x]
+PERM +1% world demand eps_wdr: ln_M       peak +0.261% @Q200   [cumulated dln_m]
+PERM +1% world demand eps_wdr: pi_au      peak +0.0004 %/q @Q5 ; Q1 +0.0000
+PERM +1% world demand eps_wdr: pi_c       peak +0.0004 %/q @Q6 ; Q1 +0.0000
+PERM +1% world demand eps_wdr: piQ        peak +0.0005 %/q @Q4 ; Q1 +0.0000
+PERM +1% world demand eps_wdr: i_10y      peak -0.0010 %/q @Q32 ; Q1 -0.0000
+PERM +1% world demand eps_wdr: i_au       peak +0.0067 %/q @Q33 ; Q1 -0.0000
+PERM +1% world demand eps_wdr: ln_Q @Q40 +0.189% ; @Q60 +0.198% ; yhat_au peak -0.0140% @Q1 (gap absorption:
+PERM +1% world demand eps_wdr:   kappa_xq routes world demand into market potential -- register 1.-58 A6 / theta-zero closure)
 
 == supply-side multipliers (REGIME=0, permanent shocks) ==
 +1% pop (eps_pop_bar one-off = 0.01*(1-rho_pop) = 0.004421): ln_Q @Q40 +0.728% ; @Q200 +0.994% ; LR ratio->0.994
@@ -95,6 +129,71 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 10% eps_pcom: s_gap IMPACT elasticity -0.005553 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
 10% eps_pcom: yhat_au  Q1 +0.0165% ; peak +0.259% @Q5
 10% eps_pcom: ln_Q     Q1 +0.0164% ; peak +0.259% @Q5
+  -- 1pp govt eps_g (per-regime) --
+1pp govt eps_g: yhat_au    peak +0.512% @Q4 ; Q1 +0.177%
+1pp govt eps_g: ln_Q       peak +0.514% @Q4 ; Q1 +0.177%
+1pp govt eps_g: ln_C       peak -0.285% @Q12 ; Q1 +0.005%
+1pp govt eps_g: ln_IB      peak -0.561% @Q11 ; Q1 -0.000%
+1pp govt eps_g: ln_N       peak +0.275% @Q7 ; Q1 +0.047%
+1pp govt eps_g: s_gap      peak -0.043% @Q9 ; Q1 -0.023%
+1pp govt eps_g: ln_X       peak -0.028% @Q4   [cumulated dln_x]
+1pp govt eps_g: ln_M       peak -0.289% @Q14   [cumulated dln_m]
+1pp govt eps_g: pi_au      peak +0.0031 %/q @Q6 ; Q1 -0.0011
+1pp govt eps_g: piQ        peak +0.0046 %/q @Q4 ; Q1 -0.0027
+1pp govt eps_g: i_au       peak +0.0366 %/q @Q11 ; Q1 +0.0000
+1pp govt eps_g: i_10y      peak -0.0195 %/q @Q16 ; Q1 +0.0064
+  -- 1pp cost-push eps_pQ_nm (per-regime) --
+1pp cost-push eps_pQ_nm: yhat_au    peak -0.092% @Q7 ; Q1 +0.006%
+1pp cost-push eps_pQ_nm: ln_Q       peak -0.109% @Q7 ; Q1 +0.006%
+1pp cost-push eps_pQ_nm: ln_C       peak +0.078% @Q4 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: ln_IB      peak -2.331% @Q3 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: ln_N       peak -0.089% @Q11 ; Q1 +0.000%
+1pp cost-push eps_pQ_nm: s_gap      peak +0.676% @Q2 ; Q1 +0.316%
+1pp cost-push eps_pQ_nm: ln_X       peak -0.147% @Q8   [cumulated dln_x]
+1pp cost-push eps_pQ_nm: ln_M       peak +0.199% @Q15   [cumulated dln_m]
+1pp cost-push eps_pQ_nm: pi_au      peak +0.3171 %/q @Q1 ; Q1 +0.3171
+1pp cost-push eps_pQ_nm: piQ        peak +0.6647 %/q @Q1 ; Q1 +0.6647
+1pp cost-push eps_pQ_nm: i_au       peak -0.0100 %/q @Q15 ; Q1 +0.0000
+1pp cost-push eps_pQ_nm: i_10y      peak -0.0012 %/q @Q26 ; Q1 -0.0002
+  -- 100bp term-prem eps_tp (per-regime) --
+100bp term-prem eps_tp: yhat_au    peak -0.215% @Q7 ; Q1 +0.001%
+100bp term-prem eps_tp: ln_Q       peak -0.264% @Q8 ; Q1 +0.001%
+100bp term-prem eps_tp: ln_C       peak -0.145% @Q17 ; Q1 +0.002%
+100bp term-prem eps_tp: ln_IB      peak -4.585% @Q7 ; Q1 +0.000%
+100bp term-prem eps_tp: ln_N       peak -0.262% @Q12 ; Q1 +0.000%
+100bp term-prem eps_tp: s_gap      peak -0.467% @Q2 ; Q1 +0.033%
+100bp term-prem eps_tp: ln_X       peak -0.174% @Q5   [cumulated dln_x]
+100bp term-prem eps_tp: ln_M       peak -0.562% @Q10   [cumulated dln_m]
+100bp term-prem eps_tp: pi_au      peak -0.0227 %/q @Q2 ; Q1 +0.0121
+100bp term-prem eps_tp: piQ        peak -0.0709 %/q @Q2 ; Q1 +0.0259
+100bp term-prem eps_tp: i_au       peak -0.0410 %/q @Q19 ; Q1 +0.0000
+100bp term-prem eps_tp: i_10y      peak +0.2422 %/q @Q1 ; Q1 +0.2422
+  -- PERM +1% world demand eps_wdr (per-regime) --
+PERM +1% world demand eps_wdr: yhat_au    peak -0.014% @Q1 ; Q1 -0.014%
+PERM +1% world demand eps_wdr: ln_Q       peak +0.206% @Q200 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: ln_C       peak +0.201% @Q200 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: ln_IB      peak +0.090% @Q200 ; Q1 -0.000%
+PERM +1% world demand eps_wdr: ln_N       peak +0.018% @Q12 ; Q1 +0.000%
+PERM +1% world demand eps_wdr: s_gap      peak +0.009% @Q6 ; Q1 -0.003%
+PERM +1% world demand eps_wdr: ln_X       peak +0.384% @Q13   [cumulated dln_x]
+PERM +1% world demand eps_wdr: ln_M       peak +0.250% @Q200   [cumulated dln_m]
+PERM +1% world demand eps_wdr: pi_au      peak +0.0004 %/q @Q3 ; Q1 -0.0001
+PERM +1% world demand eps_wdr: piQ        peak +0.0008 %/q @Q3 ; Q1 -0.0002
+PERM +1% world demand eps_wdr: i_au       peak +0.0049 %/q @Q48 ; Q1 +0.0000
+PERM +1% world demand eps_wdr: i_10y      peak +0.0036 %/q @Q17 ; Q1 +0.0027
+  -- 1pp US-gap eps_q_us (per-regime) --
+1pp US-gap eps_q_us: yhat_au    peak +0.058% @Q4 ; Q1 +0.004%
+1pp US-gap eps_q_us: ln_Q       peak +0.058% @Q4 ; Q1 +0.004%
+1pp US-gap eps_q_us: ln_C       peak +0.039% @Q7 ; Q1 +0.000%
+1pp US-gap eps_q_us: ln_IB      peak +0.249% @Q16 ; Q1 +0.006%
+1pp US-gap eps_q_us: ln_N       peak +0.032% @Q24 ; Q1 +0.000%
+1pp US-gap eps_q_us: s_gap      peak -0.074% @Q17 ; Q1 -0.002%
+1pp US-gap eps_q_us: ln_X       peak +0.153% @Q3   [cumulated dln_x]
+1pp US-gap eps_q_us: ln_M       peak -0.064% @Q44   [cumulated dln_m]
+1pp US-gap eps_q_us: pi_au      peak +0.0162 %/q @Q4 ; Q1 +0.0085
+1pp US-gap eps_q_us: piQ        peak +0.0585 %/q @Q3 ; Q1 +0.0412
+1pp US-gap eps_q_us: i_au       peak +0.0075 %/q @Q32 ; Q1 +0.0000
+1pp US-gap eps_q_us: i_10y      peak +0.0034 %/q @Q2 ; Q1 +0.0033
 
 == full-MCE (REGIME=1) monetary ==
 100bp eps_i: ln_Q deep trough -0.3529% @Q6 ; yhat_au trough -0.3223% @Q6
@@ -106,6 +205,71 @@ fraction-class printed x100 (%); percent-class (pi_*, piQ, i_10y, u_meas_rep) pr
 10% eps_pcom: s_gap IMPACT elasticity -0.002634 pp/pp  (s_gap<0 = appreciation)   [SIGN OK: s_gap<0 = AUD appreciates on impact]
 10% eps_pcom: yhat_au  Q1 +0.0521% ; peak +0.249% @Q5
 10% eps_pcom: ln_Q     Q1 +0.0519% ; peak +0.251% @Q5
+  -- 1pp govt eps_g (per-regime) --
+1pp govt eps_g: yhat_au    peak +0.460% @Q4 ; Q1 +0.160%
+1pp govt eps_g: ln_Q       peak +0.461% @Q4 ; Q1 +0.160%
+1pp govt eps_g: ln_C       peak -0.230% @Q10 ; Q1 +0.009%
+1pp govt eps_g: ln_IB      peak -0.253% @Q8 ; Q1 -0.005%
+1pp govt eps_g: ln_N       peak +0.189% @Q6 ; Q1 +0.054%
+1pp govt eps_g: s_gap      peak -0.086% @Q10 ; Q1 -0.015%
+1pp govt eps_g: ln_X       peak -0.023% @Q4   [cumulated dln_x]
+1pp govt eps_g: ln_M       peak -0.160% @Q13   [cumulated dln_m]
+1pp govt eps_g: pi_au      peak -0.0190 %/q @Q10 ; Q1 +0.0038
+1pp govt eps_g: piQ        peak -0.0226 %/q @Q9 ; Q1 +0.0090
+1pp govt eps_g: i_au       peak +0.0243 %/q @Q10 ; Q1 +0.0000
+1pp govt eps_g: i_10y      peak -0.0168 %/q @Q16 ; Q1 +0.0063
+  -- 1pp cost-push eps_pQ_nm (per-regime) --
+1pp cost-push eps_pQ_nm: yhat_au    peak -0.083% @Q6 ; Q1 +0.013%
+1pp cost-push eps_pQ_nm: ln_Q       peak -0.090% @Q7 ; Q1 +0.013%
+1pp cost-push eps_pQ_nm: ln_C       peak -0.053% @Q4 ; Q1 +0.011%
+1pp cost-push eps_pQ_nm: ln_IB      peak -2.251% @Q2 ; Q1 -0.006%
+1pp cost-push eps_pQ_nm: ln_N       peak -0.043% @Q9 ; Q1 +0.002%
+1pp cost-push eps_pQ_nm: s_gap      peak +0.676% @Q2 ; Q1 +0.316%
+1pp cost-push eps_pQ_nm: ln_X       peak -0.149% @Q7   [cumulated dln_x]
+1pp cost-push eps_pQ_nm: ln_M       peak +0.192% @Q14   [cumulated dln_m]
+1pp cost-push eps_pQ_nm: pi_au      peak +0.3175 %/q @Q1 ; Q1 +0.3175
+1pp cost-push eps_pQ_nm: piQ        peak +0.6654 %/q @Q1 ; Q1 +0.6654
+1pp cost-push eps_pQ_nm: i_au       peak +0.0072 %/q @Q4 ; Q1 +0.0000
+1pp cost-push eps_pQ_nm: i_10y      peak -0.0015 %/q @Q25 ; Q1 -0.0002
+  -- 100bp term-prem eps_tp (per-regime) --
+100bp term-prem eps_tp: yhat_au    peak -0.203% @Q6 ; Q1 -0.010%
+100bp term-prem eps_tp: ln_Q       peak -0.242% @Q7 ; Q1 -0.010%
+100bp term-prem eps_tp: ln_C       peak -0.127% @Q10 ; Q1 -0.030%
+100bp term-prem eps_tp: ln_IB      peak -4.295% @Q6 ; Q1 -0.099%
+100bp term-prem eps_tp: ln_N       peak -0.133% @Q10 ; Q1 -0.004%
+100bp term-prem eps_tp: s_gap      peak -0.495% @Q2 ; Q1 +0.022%
+100bp term-prem eps_tp: ln_X       peak -0.184% @Q5   [cumulated dln_x]
+100bp term-prem eps_tp: ln_M       peak -0.499% @Q9   [cumulated dln_m]
+100bp term-prem eps_tp: pi_au      peak -0.0327 %/q @Q2 ; Q1 +0.0074
+100bp term-prem eps_tp: piQ        peak -0.0889 %/q @Q2 ; Q1 +0.0145
+100bp term-prem eps_tp: i_au       peak -0.0201 %/q @Q16 ; Q1 +0.0000
+100bp term-prem eps_tp: i_10y      peak +0.2442 %/q @Q1 ; Q1 +0.2442
+  -- PERM +1% world demand eps_wdr (per-regime) --
+PERM +1% world demand eps_wdr: yhat_au    peak +0.035% @Q5 ; Q1 -0.009%
+PERM +1% world demand eps_wdr: ln_Q       peak +0.206% @Q200 ; Q1 +0.005%
+PERM +1% world demand eps_wdr: ln_C       peak +0.205% @Q200 ; Q1 +0.021%
+PERM +1% world demand eps_wdr: ln_IB      peak +0.103% @Q18 ; Q1 +0.004%
+PERM +1% world demand eps_wdr: ln_N       peak +0.023% @Q9 ; Q1 +0.001%
+PERM +1% world demand eps_wdr: s_gap      peak +0.030% @Q5 ; Q1 -0.001%
+PERM +1% world demand eps_wdr: ln_X       peak +0.390% @Q30   [cumulated dln_x]
+PERM +1% world demand eps_wdr: ln_M       peak +0.250% @Q200   [cumulated dln_m]
+PERM +1% world demand eps_wdr: pi_au      peak +0.0094 %/q @Q4 ; Q1 +0.0030
+PERM +1% world demand eps_wdr: piQ        peak +0.0131 %/q @Q3 ; Q1 +0.0070
+PERM +1% world demand eps_wdr: i_au       peak +0.0046 %/q @Q28 ; Q1 +0.0000
+PERM +1% world demand eps_wdr: i_10y      peak +0.0030 %/q @Q5 ; Q1 +0.0028
+  -- 1pp US-gap eps_q_us (per-regime) --
+1pp US-gap eps_q_us: yhat_au    peak +0.064% @Q3 ; Q1 +0.008%
+1pp US-gap eps_q_us: ln_Q       peak +0.064% @Q3 ; Q1 +0.008%
+1pp US-gap eps_q_us: ln_C       peak +0.039% @Q6 ; Q1 +0.016%
+1pp US-gap eps_q_us: ln_IB      peak +0.335% @Q15 ; Q1 +0.029%
+1pp US-gap eps_q_us: ln_N       peak +0.018% @Q22 ; Q1 +0.002%
+1pp US-gap eps_q_us: s_gap      peak -0.068% @Q14 ; Q1 +0.001%
+1pp US-gap eps_q_us: ln_X       peak +0.154% @Q3   [cumulated dln_x]
+1pp US-gap eps_q_us: ln_M       peak +0.046% @Q4   [cumulated dln_m]
+1pp US-gap eps_q_us: pi_au      peak +0.0206 %/q @Q3 ; Q1 +0.0107
+1pp US-gap eps_q_us: piQ        peak +0.0642 %/q @Q2 ; Q1 +0.0465
+1pp US-gap eps_q_us: i_au       peak +0.0043 %/q @Q29 ; Q1 +0.0000
+1pp US-gap eps_q_us: i_10y      peak +0.0024 %/q @Q2 ; Q1 +0.0023
 
 == regime ordering (2026-08-18 vintage) ==
 yhat_au troughs: VAR -0.4872 | MCE -0.3223 | HYBRID -0.3793

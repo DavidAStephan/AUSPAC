@@ -540,6 +540,78 @@ Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_20
 - **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
   starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
 
+### 1.-59 ★★★ 2026-08-18: THE EIGHT §1.-58 ITEMS WORKED — **A2 is DIAGNOSED and adjudication-ready: the ECB-matching regime fan is DELIVERED BY THE FX SPEC ASYMMETRY (rho_s in the backward branch only) and does NOT survive symmetrising it. A3/A4/A5/A6/A7 measured/traced to mechanisms; A8 (pins housekeeping) IMPLEMENTED. `au_pac.mod` UNTOUCHED; `repin_irf.m` extended + pins regenerated; NOT COMMITTED.**
+
+<!-- model-sha1: a1782a6603acd02ccb4e0b8633fc99b44fdb1e1d | repo-head: e2e8fe24 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Full evidence: **`research/ecb_residuals_2026-08-18/FINDINGS_ecb_frbdf_residuals.md`** (+ probes,
+scratch mod, and current-vintage audit outputs in the same folder).
+
+- **★★★ A2 DIAGNOSED — three answers.** (1) The R0 −1.33% FX response is NOT belief-mispriced: the
+  belief `pv_i_uip` runs at 0.79–0.87× the model-consistent console (slightly UNDER-priced; the P1
+  failure mode is absent here), and the peak is dominated by the `alpha_s_rlong` leg (−0.67 of
+  −1.33 @Q8), not the UIP-PV leg (−0.48). (2) The forward FX is structurally small: the forward
+  `s_gap` branch has NO `rho_s` accumulator (4.4× on sustained flows), the 2026-07-30 A3141 audit
+  already ruled the deletion's basis stale, and `alpha_s_uip = 0.0185` was cut 8.1× in the
+  asymmetric configuration. (3) **Symmetrising flips the finding**: one-hunk scratch counterfactual
+  (forward branch + `rho_s` + the FIX-A `(1-rho_s)` NFA normalisation) gives `s_gap` R2 −1.45 / R1
+  −1.73 vs R0 −1.33 — the FAMILY configuration, near ECB's UIP-MCE −2.4 — **but the §1.-57 fan
+  collapses from −22%/−34% to +6%/−3%** (R2 mildly deeper than R0: FR-BDF's side of the family
+  split). R1's eig root is INSIDE current tol; R2's needs an adjudicated re-pin (+5.4e-03 rel,
+  determinacy intact, 41% of the boundary margin). **PRINCIPAL'S CHOICE, framed in the findings
+  doc**: (a) keep the asymmetric spec and disclose that the ECB-shaped fan runs through it, or
+  (b) land the symmetric spec (family FX ordering) and retire the fan claim + re-calibrate
+  `alpha_s_uip` + one R2 eig re-pin. Not decided in-session — (b) would un-do a principal-mandated
+  outcome three days after it landed. §5 closed items untouched.
+- **★ A3 DECOMPOSED.** The −5.31%/pp 10y elasticity = pass-through 0.749 (of which **80% is
+  calibrated** — `w_COE = 0.5`, `omega_coe = 0.15` with NO AU cost-of-equity series; only the
+  `omega_lb` loan leg is estimated) × user-cost base 2.474 %/q (a +1pp-ann 10y raises the UC level
+  7.6%) × CES −0.5366 → LR −4.1%, dynamics overshoot to −5.31. ECB-BASE's damping is NOT in
+  weights/elasticity (theirs is UNIT-elastic, §3.3 comparable blend): it is that the family prices
+  EXPECTED financing costs (an AR-0.88 premium contributes little over the capital horizon) while
+  `rKB_hat` prices the REALIZED lagged gap at near-unit LR gain. Candidate: expected/duration
+  pricing of the premium — the §1.-21 instrument's third named consumer. No AU estimate exists for
+  the 10y-specific leg [assumed-absent]. NOT actioned.
+- **★★ A4 MEASURED + comparators checked.** `phi_g = 0` + `alpha_tauG_y = 0` deepens the 100bp GDP
+  trough −0.487 → **−0.588** (+21%; employment −0.571 → −0.677; C/IB/IH/π/FX unchanged to 3–4dp).
+  Disclosure: against ECB's fiscal-exogenous convention our contraction is understated ~0.10pp and
+  the like-for-like trough −0.588 sits INSIDE ECB backward (−0.53/−0.66). Pedigree: **PEER-B's public
+  consumption has NO gap feedback** (checked first-hand); `alpha_tauG_y` has FR-BDF eq.125
+  pedigree; `phi_g` has none in any comparator consulted → candidate split: keep `alpha_tauG_y`,
+  adjudicate `phi_g` (production change, full battery — register item, not a session action).
+- **★★ A5 CONFIRMED at the current vintage.** Instrument re-run post-§1.-57-regen: normalising by
+  each regime's own target, the frozen `h_pac_n_nm` expectation is **1.9× the R1-exact one and 7q
+  late** (raw 3.1×, of which 1.6× is inherited demand depth). Okun trough ratios: R0 1.08 / R2 1.03
+  (both frozen-h) vs **R1 0.58 ≈ family 0.5**. §1.-55 already zeroed every satellite-parameter
+  cause. **Concrete direction surfaced**: `n_hat` has the same AR-auxiliary structure as `ib_hat`,
+  whose analytical `kappa_pac_ib` expectation tracks R1 well (the audit's kappa-vs-h-vector
+  contrast) — a `kappa_pac_n` analogue is mechanically available. Scratch-test candidate; NOT
+  actioned.
+- **A6 ADJUDICATED DESIGN.** `kappa_xq = 0.24` was MEASURED as the closure value (theta-zero pass,
+  DIAG_DIALS A) replacing the retired `theta_cost` drain; the zero SR gap is that closure + the
+  slow estimated export response. ECB's +0.035pp deflator runs through the wage-price-RER closure
+  the flat AU Phillips refuses. Disclosure text drafted; `pcom` co-movement = scenario-design note
+  (`eps_wdr` + `eps_pcom` jointly). Do not re-litigate `theta_cost = 0`.
+- **A7 ALL THREE TRACED.** (1) Output "sign disagreement" is a GAP-vs-LEVEL category error — our
+  LEVEL falls −0.091, same sign as ECB's −0.17; quote the level row. (2) Employment: AU labour
+  demand is demand-determined with a deliberately tiny real-wage leg (`a_n_rw` −0.0159) vs ECB's
+  real-wage channel — structural, disclose. (3) IB flip = the ESTIMATED policy rule (`alpha_i`
+  0.3001 below Taylor principle): +1.27pp-ann impact inflation vs +0.03 policy → real rate falls →
+  investment recovers. Do-not-tune (significant estimate); disclose beside any cost-push panel.
+- **★★ A8 IMPLEMENTED.** `repin_irf.m`: LEVEL rows (`ln_C`/`ln_IB`/cumulated `ln_X`/`ln_M`) beside
+  the `dln_*` rows; **`eps_wdr`** world-demand pin (permanent +1% level, Fig-D.8 comparable, LR
+  destination lines) with `eps_q_us` retained and labelled transitory-US-gap; conditional shocks
+  emitted **per regime** (R1/R2). `CURRENT_IRF_PINS.txt` regenerated end-to-end (+165 lines, zero
+  numeric changes to pre-existing rows); REGIME=0 recompiled LAST; `derive_nominal_pins` 4/4 +
+  `derive_supply_pins` PASS; **Check P 30/30 PASS**; Check E PASS; prose-staleness advisory clean
+  on the new files. New pin worth noting: forward-regime cost-push CONSUMPTION falls (−0.053)
+  where R0's rises (+0.078) — the regime question the per-regime pins exist to expose.
+- **OWED, unchanged:** ESAT-BVAR conditional re-fit at `a1_i = 0.93`; the §1.-21 instrument (now
+  FOUR consumers: `chi_i10y_pv` reopening, mortgage-spread cyclicality, A3 premium pricing, and
+  the A2 adjudication would be informed by it); Tier-3 at commit (clean-tree gate); y/y CPI band
+  disclosure stands (note: under the A4 fiscal-exogenous convention it deepens further — quote the
+  convention with the number).
+
 ### 1.-56 ★★★ 2026-08-18: §11.1's REGIME ORDERING WAS STALE — **RE-ADJUDICATED: the depth ranking is DEMOTED to informational and the RULED property is now the component-sign + long-rate invariant, which HOLDS in all three regimes with margin. The paper's whole §11.1 IRF table had decoupled from the pin file; Check P built to stop that recurring.** `au_pac.mod` UNTOUCHED.
 
 <!-- model-sha1: 02d7646888d7d21b6b10e87bee0508e1c607019f | repo-head: 5ec62650 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
