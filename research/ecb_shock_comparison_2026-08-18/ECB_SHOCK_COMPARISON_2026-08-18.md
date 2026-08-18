@@ -6,6 +6,16 @@
 ECB-BASE (backward/VAR ≈ our REGIME=0) and ECB-(RE)BASE (expectation-swap ≈ our REGIME=2), flag
 large differences — particularly the MCE↔VAR **ordering** — and list what needs investigating.
 
+> ⚠ **VINTAGE NOTE, added 2026-08-19.** Every AUSPAC number in this document is the **2026-08-18
+> §1.-57 vintage** and is now **[superseded]** as a measurement — five promotions have landed since
+> (§1.-58/-59 investigation, §1.-60 symmetric FX + `phi_g` retirement + ESAT re-fit, §1.-61
+> `kappa_pac_n`). The **current** shock matrix is
+> [`research/standard_shocks_2026-08-19/auspac_shock_matrix.txt`](../standard_shocks_2026-08-19/auspac_shock_matrix.txt),
+> alongside the 10-shock battery. The *analysis* below — the comparison method, the reference-model
+> reads, and §7's ranked findings — remains the record of how the divergences were diagnosed, and
+> §1.-59/-60/-61 record which of them were acted on (notably: the §6 "fan matches ECB" resolution
+> was later RETIRED once §1.-59 measured that the match ran through the FX spec asymmetry).
+
 **AUSPAC numbers** are live, generated this session by
 [ecb_shock_matrix.m](ecb_shock_matrix.m) → [auspac_shock_matrix.txt](auspac_shock_matrix.txt)
 (three regimes × seven shocks, levels and annualised rates, run log
