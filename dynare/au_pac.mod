@@ -3854,7 +3854,8 @@ a_n_pi       =  0.0;
 a_n_u        =  0.0;     // tautological w/ u_gap=-ln_n
 
 // Household income-output ratio auxiliary
-rho_yh_aux   =  0.7837;  // RE-ESTIMATED 2026-08-14 (register 1.-51): was 0.93, whose "L2/Phase B" provenance predated the
+rho_yh_aux   =  0.7837;  // @prov research/family_comparison_2026-08-14/results_x8_yh_aux_law.txt 0.7837 | x8 full-sample, HAC t ~13
+                         // RE-ESTIMATED 2026-08-14 (register 1.-51): was 0.93, whose "L2/Phase B" provenance predated the
                          // L2 time-scramble repair. On the properly built object (log real GDI/P_C minus HP(1e5) trend
                          // output, DE-DRIFTED -- the model state is a zero-mean gap) x8_yh_aux_law estimates rho 0.78-0.80
                          // in every window (full 0.7837, ex-COVID 0.8044, pre-2020 0.7999; HAC t ~13). The L2 A7c 0.47 was
