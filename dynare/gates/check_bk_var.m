@@ -64,7 +64,13 @@ if NONMON
                                     % initialisation stays readable.
     %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
-    NM_REV_PIN     = 0.2052;                       % pinned |end|/|peak|. RE-PINNED 2026-08-14 THIRD TIME (register §1.-51, rho_yh_aux
+    NM_REV_PIN     = 0.1499;                       % pinned |end|/|peak|. RE-PINNED 2026-08-18 (b2_c CLOSED NEGATIVE, family-conformance
+                                                   %   re-spec): |peak| unchanged 0.121% @Q9; |end| 0.0249 -> 0.0182% -- the parked
+                                                   %   path-dependent residual (§1.-47 mechanism) SHRINKS toward zero because the
+                                                   %   consumption rate leg no longer drags along the ToT transition; Dutch-disease net
+                                                   %   loss smaller, same sign. Third instance of the same one-sided adjudication
+                                                   %   (§1.-49, §1.-51 below); deliberate parameter ruling, both pins moved together.
+                                                   % PREVIOUS re-pin 2026-08-14 THIRD TIME (register §1.-51, rho_yh_aux
                                                    %   0.93 -> 0.7837): the less-persistent belief income law shallows the transitory
                                                    %   ToT trough (|peak| 0.139 -> 0.122 @Q9, was @Q24) and the parked residual moves
                                                    %   0.018 -> 0.025 -- still well below the 0.042 historical level, same sign;
@@ -90,7 +96,8 @@ if NONMON
                                                    %   The two pins cleanly DISCRIMINATE the good fix from the bad one: the reverted F1
                                                    %   moved |end| (end pin fired = long-run doubling); F1b moves only the ratio.
     NM_REV_PIN_TOL = 0.010;                        % ABSOLUTE ratio tolerance. Deliberately tight.
-    NM_END_PIN     = 0.0249;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-14 §1.-51 -- see the
+    NM_END_PIN     = 0.0182;                       % pinned |end| in %, eps_tot_perm -> yhat_au (RE-PINNED 2026-08-18 b2_c closed
+                                                   %   negative -- see the NM_REV_PIN adjudication above; prior re-pin 2026-08-14 §1.-51 -- see the
                                                    %   NM_REV_PIN adjudication above; prior same-day re-pin was §1.-49
                                                    %   remedy (a) -- see the NM_REV_PIN adjudication above; was 0.0417, re-pinned
                                                    %   2026-08-11 W6 when the permanent-Dutch-disease channel XM-T2/T3 opened)

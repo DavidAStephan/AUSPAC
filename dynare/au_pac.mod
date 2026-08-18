@@ -3806,14 +3806,15 @@ b2_pQ       = -0.0760;  // SR activity leg (wrong-signed, insig).
 // --- Consumption PAC ---
 b0_c        = 0.2006;   // consumption ECM speed on the target gap c_hat - ln_c_level
 b1_c        = 0.0100;   // Dc lag (hit clamp; full-sample raw estimate still negative -> clamp retained, treat as calibrated; see the rationale .md)
-b2_c        = -0.1812;  // SR rate semi-elasticity, DISPLAY SPACE (x100; /100 in equation); live regressor is i_gap LEVEL.
-                        // RETRANSCRIBED 2026-08-14 (register 1.-49 remedy (a)): the prior -0.71 came from a regression on a
-                        // two-sided HP(1600) cash-rate gap, a far less persistent object than the i_gap state this leg
-                        // multiplies (replayed AR1 0.98 vs 0.88; corr 0.46) -- the 2022-24 conditional sim imputed -6.35pp
-                        // of consumption to the tightening vs MARTIN -1.5. This value is the model-consistent estimate:
-                        // replayed model i_gap regressor, pac_expectation netted at its imposed weight 1 (x3 M2-offset,
-                        // research/shock_longrun_2026-08-14/results_x3_b2c_model_igap.txt). Weakly identified there
-                        // (HAC t -0.53) -- the smoother model-space regressor carries less identifying variance; disclosed.
+b2_c        = 0;        // direct SR rate leg CLOSED NEGATIVE 2026-08-18 (principal-directed family-conformance re-spec).
+                        // On the model-consistent objects the leg is insignificant in EVERY form offered to the data
+                        // (x9, theta==1 offset, HAC): model i_gap level t -0.33; retail real-rate (i_lh - pi_c) level
+                        // t -0.12; FR-BDF beta3 difference form t -0.88 full sample and t -0.14 ex-COVID; R2 identical
+                        // with no rate leg at all. No family model carries a policy-gap LEVEL leg (FR-BDF WP1044 beta3
+                        // is a DIFFERENCE of the retail-rate gap with 0.043 pass-through; peer AU models carry no direct
+                        // rate term; ECB-BASE only a lending-spread term). The cash-flow channel lives in alpha_DSR/
+                        // alpha_dep (MARTIN-sized), the intertemporal channel in the PAC expectation stack.
+                        // Evidence: research/consumption_family_check_2026-08-18/results_x9_b2c_frbdf_form.txt.
 b3_c        =  0.0265;  // HtM level-diff (AU not identified)
 
 // --- Housing inv PAC ---

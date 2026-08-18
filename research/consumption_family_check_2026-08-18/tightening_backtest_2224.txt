@@ -1,0 +1,28 @@
+tightening_backtest_2224 -- model-imputed consumption effect of the 2022-24 tightening
+generated 18-Aug-2026 10:28:54   REGIME=0, replay jump-off 2022Q1, H=11 (2022Q2-2024Q4), rho_af=0.90
+Scenario A: eps_i inversion onto the ACTUAL cash path; B: cash held at 2022Q1; delta = A-B.
+
+  quarter        | cash_A(ann) cash_B(ann) | dC cum(pp)  dGDP cum(pp)  dU(pp)
+  2022Q2         |        0.56        0.27 |     -0.01        -0.00    0.00
+  2022Q3         |        1.95        0.27 |     -0.05        -0.02    0.00
+  2022Q4         |        2.99        0.27 |     -0.18        -0.08    0.01
+  2023Q1         |        3.48        0.27 |     -0.44        -0.24    0.04
+  2023Q2         |        4.00        0.27 |     -0.77        -0.48    0.08
+  2023Q3         |        4.27        0.27 |     -1.12        -0.76    0.15
+  2023Q4         |        4.42        0.27 |     -1.48        -1.04    0.27
+  2024Q1         |        4.52        0.27 |     -1.83        -1.28    0.42
+  2024Q2         |        4.52        0.27 |     -2.14        -1.46    0.61
+  2024Q3         |        4.52        0.27 |     -2.42        -1.58    0.81
+  2024Q4         |        4.52        0.27 |     -2.65        -1.64    1.00
+
+  Model-imputed consumption effect of the tightening @2024Q4: -2.65 pp
+  Peak effect: -2.65 pp;  per-100bp (peak cash gap 4.25 pp ann): -0.62 pp/100bp
+  MARTIN comparator: ~-0.35pp per 100bp sustained => ~-1.5 pp for this episode
+  Actual TOTAL consumption growth (data, cum from 2022Q1): -2.37 pp @2024Q4
+  (per-capita observed decline over the episode ~2-3 pp; population is exogenous in the model,
+   so dC above IS the per-capita delta.)
+
+  LEG DECOMPOSITION of the delta (cum pp): direct b2_c | expectation | EC pull | DSR | rest | TOTAL
+    2023Q1       0.00        -0.19     -0.07  -0.17  -0.00    -0.44
+    2024Q1       0.00        -0.87     -0.24  -0.43  -0.28    -1.83
+    2024Q4       0.00        -1.52      0.07  -0.53  -0.68    -2.65

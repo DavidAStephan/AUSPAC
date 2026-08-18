@@ -73,7 +73,7 @@ bk_ok   = solved && (n_exp == nfwd);                          % general BK: #exp
 %   Never widen EIG_DRIFT_TOL to make a change fit -- that is the failure mode this replaced.
 % Why the tolerance is far tighter than any real change, and the dated PIN HISTORY of every
 % past re-pin: research/AU_PAC_MODEL_RATIONALE.md (keyed 'check_bk.m').
-EIG_PIN = struct('R2', 1.089168921, 'R1', 2.221480327);   % R2 re-pinned 2026-08-14 (third): rho_yh_aux 0.93 -> 0.7837 + h_pac_c/pv_yh regen (register 1.-51) moved the R2 root -4.26e-04 rel, determinacy intact; R1 unmoved (drift 3e-10). Prior same-day: R1 +7.59e-05 (1.-50 a_ih_uc + h_pac_ih regen); R2 +2.50e-04 (1.-49 b2_c); forward-PV cycle anchors -1.42e-04 (research/shock_longrun_2026-08-14/)
+EIG_PIN = struct('R2', 1.089241403, 'R1', 2.221480327);   % R2 re-pinned 2026-08-18: b2_c closed negative (family-conformance re-spec) moved the R2 root +6.65e-05 rel, determinacy intact (38.6% of the 1.2311 margin consumed, in line with the 1.-49/1.-51 precedents). Prior re-pin 2026-08-14 (third): rho_yh_aux 0.93 -> 0.7837 + h_pac_c/pv_yh regen (register 1.-51) moved the R2 root -4.26e-04 rel, determinacy intact; R1 unmoved (drift 3e-10). Prior same-day: R1 +7.59e-05 (1.-50 a_ih_uc + h_pac_ih regen); R2 +2.50e-04 (1.-49 b2_c); forward-PV cycle anchors -1.42e-04 (research/shock_longrun_2026-08-14/)
 EIG_DRIFT_TOL = 1e-5;                     % RELATIVE
 regnum_eig = 2; tok_eig = regexp(flags, 'REGIME=(\d+)', 'tokens', 'once');
 if ~isempty(tok_eig), regnum_eig = str2double(tok_eig{1}); end
