@@ -1,0 +1,19 @@
+pac_expectation_audit -- REGIME=1, 100bp eps_i. All six PAC blocks.
+pac_expectation is the approximation in R0/R2 and the EXACT forward solution in R1.
+units: x100 (fraction class) except piQ_hat/pQ_level_nm which are percent class.
+
+  block                              pac_exp peak         @Q    target peak     level peak
+  CONSUMPTION      (h-vector)             -0.0763          2    -0.4165 @Q3   -0.4665 @Q10
+  HOUSING INV      (kappa)                -0.1342          4    -0.6137 @Q8    -0.8603 @Q6
+  BUSINESS INV nm  (kappa)                -0.1256          3   -1.8162 @Q16   -2.4596 @Q12
+  EMPLOYMENT nm    (h-vector)             -0.0567          5   -0.3404 @Q10   -0.3163 @Q10
+  VA PRICE nm      (h-vector)             -0.0245          2    -0.1359 @Q5    -0.3495 @Q6
+  MINING INV       (h-vector)             +0.0000          4   +0.0000 @Q30   +0.0000 @Q32
+
+  SIGN of each pac_expectation at its own peak (the IH tell was a sign flip vs R1):
+    CONSUMPTION      (h-vector)      AMPLIFIES   (peak -0.0763 @Q2 ; @Q4 +0.0101 ; @Q12 -0.0092)
+    HOUSING INV      (kappa)         AMPLIFIES   (peak -0.1342 @Q4 ; @Q4 -0.1342 ; @Q12 +0.0608)
+    BUSINESS INV nm  (kappa)         AMPLIFIES   (peak -0.1256 @Q3 ; @Q4 -0.0719 ; @Q12 +0.0153)
+    EMPLOYMENT nm    (h-vector)      AMPLIFIES   (peak -0.0567 @Q5 ; @Q4 -0.0555 ; @Q12 +0.0196)
+    VA PRICE nm      (h-vector)      AMPLIFIES   (peak -0.0245 @Q2 ; @Q4 -0.0021 ; @Q12 +0.0146)
+    MINING INV       (h-vector)      CUSHIONS    (peak +0.0000 @Q4 ; @Q4 +0.0000 ; @Q12 +0.0000)

@@ -124,12 +124,40 @@ def declared(text, kind):
     return out
 
 
+_ONE_ASSIGN = r"\s*" + IDENT + r"\s*=\s*[-+0-9.eE]+\s*;"
+_PURE_DECL_LINE = re.compile(r"(?:" + _ONE_ASSIGN + r")+\s*$")
+_ASSIGN = re.compile(r"(" + IDENT + r")\s*=\s*([-+0-9.eE]+)\s*;")
+
+
 def numeric_assignments(text):
-    """{name: value} for `name = <literal>;` statements (comments already stripped)."""
+    """{name: value} for `name = <literal>;` statements (comments already stripped).
+
+    FIXED 2026-08-18 (register 1.-53 follow-up). This used to be
+        re.match(r"^\\s*(IDENT)\\s*=\\s*([-+0-9.eE]+)\\s*;\\s*$", line)
+    anchored ^...$, so a line carrying MORE THAN ONE assignment matched nothing and every
+    parameter on it was skipped in silence. The satellites declare parameters in aligned
+    multi-assignment rows, so that was the normal case, not an edge case: 265 satellite
+    parameters -- including a_c_i, a_ih_i, a_n_pop and rho_pop -- were invisible to Section 1,
+    whose entire job is "shared names must hold the same value". The guard was running at
+    roughly a third of its stated coverage and reporting PASS.
+
+    The line must still consist ONLY of assignments, which is what keeps model-block equations
+    (whose RHS is an expression, not a literal) from matching; we now simply allow N of them per
+    line instead of exactly one. Section 1 additionally requires a name to be a declared
+    parameter of au_pac.mod before comparing, so steady-state variable initialisations are
+    filtered out there regardless.
+    """
     out = {}
     for line in text.splitlines():
-        m = re.match(r"^\s*(" + IDENT + r")\s*=\s*([-+0-9.eE]+)\s*;\s*$", line)
-        if m:
+        # strip_comments() removes /*..*/ and //.., but the satellites also use MATLAB-style `%`
+        # line comments (aux_consumption.mod:71-73,80). Those lines carry a_c_y / a_c_i / a_c_pi /
+        # rho_c_aux / rho_yh_aux, so leaving `%` in place would keep exactly the parameters this
+        # fix exists to expose still hidden. Safe to split here because `//` is already gone, so
+        # any surviving `%` is a real comment marker, not the "5%" inside a // comment.
+        s = line.split("%")[0].strip()
+        if not s or not _PURE_DECL_LINE.match(s):
+            continue
+        for m in _ASSIGN.finditer(s):
             try:
                 out[m.group(1)] = float(m.group(2))
             except ValueError:

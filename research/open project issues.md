@@ -446,6 +446,64 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
+### 1.-54 ★★ 2026-08-18: ALL SIX PAC EQUATIONS AUDITED after the §1.-53 defect — **no second sign-flip; the two kappa blocks are correct; but CHECK N S1 WAS RUNNING AT ~1/3 COVERAGE (FIXED) and three h-vector companions carry unadjudicated divergences.** `au_pac.mod` UNTOUCHED by this pass.
+
+<!-- model-sha1: 93ed879f6dc8eb98b9476e8f92a18ebcf28c5cce | repo-head: e03dc517 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Full evidence: **`research/pac_audit_2026-08-18/FINDINGS_pac_equation_audit.md`** +
+`pac_expectation_audit.m` / `results_pac_audit_R{0,1}.txt`.
+
+- **The six blocks split into two correctness criteria.** Only `ib` and `ih` use the analytical
+  kappa form, where the §1.-53 rule applies (*the anchor must equal the target's full AR forcing
+  term*). **Both are correct**: BI anchors on `ln_QN_nm_cyc - sigma_nm*rKB_hat`, which IS
+  `ib_hat`'s forcing; IH matches since §1.-53. `c`, `n_nm`, `pQ_nm`, `ib_m` use frozen h-vectors,
+  where the criterion is instead *does the companion's target law match the live one*.
+  ⚠ Two structural facts worth knowing: **`rho_c_aux` = 0** (the consumption target is STATIC, so
+  it cannot be collapsed to a kappa form — the h-vector is the right machinery), and **`ib_m_hat`
+  has no AR term at all** (static definition; `sigma_ibm`=0 makes its rate leg dead).
+- **The §1.-53 diagnostic generalised.** R1 computes the expectation EXACTLY; R0 approximates it.
+  **No block now takes the wrong sign at its peak** — IH was the only one. But the kappa blocks
+  track R1 far better than the live h-vector blocks, which peak **4–7 quarters late** and each
+  disagree in sign with R1 at *some* horizon. ⚠ Attribution caveat: R1 moves the targets too, so
+  part of each gap is inherited (BI's target is 2x deeper in R1 — most of its gap is inherited).
+  **That is what makes EMPLOYMENT the standout**: near-identical target paths (−0.385 vs −0.340)
+  but an expectation **2.1x too large peaking 7 quarters late** — almost nothing inherited.
+- **★★★ GUARD DEFECT, FIXED: Check N S1 was blind to 265 satellite parameters.** Its parser was
+  anchored `^...$`, so **any line carrying more than one assignment matched nothing and every
+  parameter on it was skipped in silence** — and the satellites declare parameters in aligned
+  multi-assignment rows, so that was the normal case. The guard whose stated job is "shared names
+  must hold the same value" was covering ~117 of ~382 names and reporting PASS. Fixed two ways:
+  N assignments per line (still requiring the whole line to be assignments, so model equations
+  cannot match), **and** stripping MATLAB-style `%` comments — the satellites use `%` on exactly
+  the rows carrying `a_c_y`/`a_c_i`/`a_c_pi`/`rho_c_aux`, so without that the fix would have left
+  the most interesting parameters hidden. **Verified by positive control**: a planted
+  a planted satellite `a_n_pop` of 0.42 on a multi-assignment line is now caught, where the old parser passed silently.
+- **The 40 findings it now surfaces are adjudicated** into `satellite_fidelity_pin.txt` (69 pinned
+  divergences, up from 25). **Nine VERIFIED benign**: four `_belief` name collisions where the
+  satellite value matches the live `_belief` twin EXACTLY (`alpha_i`, `lambda_q_us`, `psi_qm_wd`,
+  `rho_qm` — the satellites drop the suffix so Check A cannot see the pair); two unit-bridge cases
+  (`beta_u_belief` ratio exactly 100 — live keeps a visible `*(100*b_u_gap)` bridge; `a_c_i`/
+  `a_c_pi` ratio exactly 0.01 — live is display-space with `/100` in the equation); and
+  `a_ih_i`/`a_ih_pi`, deliberate per §1.-50 (the companion lacks `uc_h_gap` so it routes the user
+  cost through the legs live retired).
+- **★★ FIVE remain genuinely unexplained, pinned `/!\ OPEN` — an OPEN entry is NOT a clearance.**
+  They are pinned only so the ratchet keeps failing on the next NEW case; each is owed an
+  adjudication: **`w_qn_nm` 0.6043 vs 0.583** (a WEIGHT — the two sides should agree; suspected
+  stale against the 2026-08-03 weight-closure rescale; read by every satellite's model block),
+  **`rho_pop` 0.95 vs 0.5579** (employment companion, on a unit-loaded `dln_pop_bar` — the
+  plausible cause of the 2.1x employment gap above), **`rho_wtH` 0.5 vs 0.766**, **`alpha_wtH_u`
+  0.3 vs 0.0** (the companion's wage-bill gap carries a u_gap term the live model does not), and
+  **`a_c_y` 0.0 vs 1.0**.
+- **⚠ `a_c_y` is the largest of the five.** The consumption companion writes out a full income
+  aggregation in its `c_hat` and then **multiplies it by zero**, so the belief target has no
+  output-income channel at all and carries income solely through `yh_ratio_hat` — while the live
+  `c_hat` carries a unit-loaded QN aggregate PLUS `pv_yh`. Wired-but-weightless, in a file Check J
+  does not scan. The related `MISSING-OK` entries (`c_hat:ln_QN_cyc` etc.) were batch-adjudicated
+  2026-08-13 with **no measurement**. Same shape as the §1.-53 defect; unmeasured either way.
+- **Recommended next**, in order: adjudicate the five OPEN divergences (start with `w_qn_nm`, it is
+  a weight and cheap to settle); measure the employment companion against the live `n_hat` (income
+  object/scale + `rho_pop`); measure the `a_c_y` omission. Leave the kappa blocks alone.
+
 ### 1.-53 ★★ 2026-08-18: DWELLING SPEC — THE HOUSE-PRICE RATE ROUTE IS **CLOSED NEGATIVE**; ONE ESTIMATE-BACKED LEVER SURVIVES (Δ4 mortgage leg, ADJUDICATION-GATED); A PROVENANCE DEFECT IS OWED A FIX. **Investigation only — `au_pac.mod` UNTOUCHED, tree dirty, nothing committed.**
 
 <!-- model-sha1: 617e98871d44cb7c2a22127d5bd9e6c43cf28f4b | repo-head: cb0b889 (HEAD ee0d0f44) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
