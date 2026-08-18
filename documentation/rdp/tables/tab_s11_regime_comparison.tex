@@ -7,6 +7,15 @@
 %% the previous vintage still carried the pre-§1.-50 values (output gap -0.535/-0.489/-0.527).
 %% REFRESHED AGAIN 2026-08-18 (register 1.-57): term-structure repair vintage (a1_i 0.93,
 %% chi_i10y_pv 0); all rows re-read from the re-pinned CURRENT_IRF_PINS.txt.
+%% REFRESHED AGAIN 2026-08-19 (register 1.-61): kappa_pac_n promotion vintage -- the employment
+%% expectation moved from the frozen h_pac_n_nm vector to the analytical kappa form; the
+%% production Okun outlier closes (u_gap R0 +0.528 -> +0.333). All rows re-read from the
+%% re-pinned CURRENT_IRF_PINS.txt.
+%% REFRESHED 2026-08-18 (register 1.-60): SYMMETRIC-FX-SPEC vintage -- rho_s restored to
+%% the forward s_gap branch (the regimes now differ only in the expectation object), phi_g
+%% retired to 0 (fiscal stabiliser had no comparator pedigree), ESAT conditional re-fit legs
+%% (alpha_i_belief 0.0294, beta_u_belief 0.0480), kappa_w 289.8781. All rows re-read from the
+%% re-pinned CURRENT_IRF_PINS.txt.
 \begin{table}[htbp]
 \caption{100\,bp Monetary Tightening by Expectation Regime}
 \label{tab:regime_comparison}
@@ -28,26 +37,26 @@
 \multicolumn{2}{c}{\textbf{Hybrid (\texttt{R=2})}} \\
 \midrule
 Output gap $\gap{y}^{au}$ (\%)
-  & -0.487 & @Q8 & -0.322 & @Q6 & -0.379 & @Q7 \\
+  & -0.579 & @Q9 & -0.541 & @Q7 & -0.640 & @Q8 \\
 Real GDP $\ln Q$ (\%)
-  & -0.530 & @Q8 & -0.353 & @Q6 & -0.415 & @Q7 \\
+  & -0.636 & @Q9 & -0.599 & @Q8 & -0.701 & @Q9 \\
 Unemployment gap $u^{gap}$ (pp)
-  & {+0.451} & @Q13 & {+0.164} & @Q9 & {+0.340} & @Q11 \\
+  & {+0.333} & @Q11 & {+0.288} & @Q10 & {+0.372} & @Q11 \\
 Report-only $u^{meas}_{rep}$ (pp)
-  & {+0.350} & @Q12 & {+0.130} & @Q8 & {+0.267} & @Q10 \\
+  & {+0.261} & @Q10 & {+0.224} & @Q9 & {+0.293} & @Q10 \\
 Exchange rate $s^{gap}$ (\%)
-  & -1.330 & @Q8 & -0.482 & @Q3 & -0.386 & @Q4 \\
+  & -1.320 & @Q8 & -1.750 & @Q7 & -1.567 & @Q7 \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{Ruled invariant: every component falls, and the long rate rises,
 in all three regimes}} \\
 Consumption $\ln C$ (\%)
-  & -0.765 & @Q11 & -0.531 & @Q10 & -0.727 & @Q11 \\
+  & -0.728 & @Q10 & -0.527 & @Q8 & -0.745 & @Q10 \\
 Business investment $\ln IB$ (\%)
-  & -3.543 & @Q10 & -3.845 & @Q10 & -3.264 & @Q9 \\
+  & -3.533 & @Q10 & -4.220 & @Q10 & -3.919 & @Q10 \\
 Dwelling investment $\ln IH$ (\%)
-  & -0.895 & @Q7 & -0.808 & @Q6 & -0.798 & @Q6 \\
+  & -0.905 & @Q7 & -0.970 & @Q6 & -0.929 & @Q7 \\
 Ten-year rate $i^{10y}$ (pp ann.)
-  & {+0.209} & @Q2 & {+0.295} & @Q1 & {+0.251} & @Q1 \\
+  & {+0.206} & @Q2 & {+0.275} & @Q1 & {+0.261} & @Q1 \\
 \midrule
 $n_{\exp}$ (BK jumpers)
   & \multicolumn{2}{c}{0 (backward)} &
@@ -56,7 +65,7 @@ $n_{\exp}$ (BK jumpers)
 $\max|\mathrm{eig}|$
   & \multicolumn{2}{c}{1.000} &
     \multicolumn{2}{c}{2.222} &
-    \multicolumn{2}{c}{1.089} \\
+    \multicolumn{2}{c}{1.093} \\
 Gate
   & \multicolumn{2}{c}{\textbf{PASS}} &
     \multicolumn{2}{c}{\textbf{PASS}} &
@@ -72,10 +81,9 @@ Gate
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}.
 $s^{gap}$ sign convention: negative $=$ appreciation; the row reports the largest response over
 the horizon, not the impact value.  All three regimes have an appreciation as their pinned
-peak, the forward regimes early (Q3--Q4), where the UIP present value prices the expected rate
-path in on impact, and the backward VAR regime later (Q8).
+peak (Q7--Q8); under the symmetric exchange-rate specification (register 1.-60) the forward
+regimes carry the larger appreciation, the family configuration.
 The middle block is the \emph{ruled} property of §11.1 (register 1.-56); the depth ordering of
-the output-gap troughs across regimes is reported as informational only --- the three sit within
-$0.02$\,pp of one another and the ranking is not adjudicated.  See the discussion following this
-table.
+the output-gap troughs across regimes is reported as informational only and is not adjudicated.
+See the discussion following this table.
 \end{table}

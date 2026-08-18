@@ -1,0 +1,30 @@
++ cd /Users/davidstephan/Documents/AUSPAC/dynare
++ M=/Applications/MATLAB_R2026a.app/bin/matlab
++ PRE='cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\'');'
++ unset DYN_FLAGS
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); check_bk_var'
++ export DYN_FLAGS=-DREGIME=2
++ DYN_FLAGS=-DREGIME=2
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); check_bk'
++ export DYN_FLAGS=-DREGIME=1
++ DYN_FLAGS=-DREGIME=1
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); check_bk'
++ unset DYN_FLAGS
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); regen_all_artifacts'
++ export DYN_FLAGS=-DREGIME=0 OUTFILE=paper/regime_irf_VAR.csv
++ DYN_FLAGS=-DREGIME=0
++ OUTFILE=paper/regime_irf_VAR.csv
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); extract_regime_irfs'
++ export DYN_FLAGS=-DREGIME=1 OUTFILE=paper/regime_irf_MCE.csv
++ DYN_FLAGS=-DREGIME=1
++ OUTFILE=paper/regime_irf_MCE.csv
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); extract_regime_irfs'
++ export DYN_FLAGS=-DREGIME=2 OUTFILE=paper/regime_irf_HYBRID.csv
++ DYN_FLAGS=-DREGIME=2
++ OUTFILE=paper/regime_irf_HYBRID.csv
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); extract_regime_irfs'
++ unset DYN_FLAGS OUTFILE
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); permanent_fx_irf'
++ /Applications/MATLAB_R2026a.app/bin/matlab -batch 'cd('\''/Users/davidstephan/Documents/AUSPAC/dynare'\''); repin_supp'
++ echo REPIN_DONE_ALL
+REPIN_DONE_ALL

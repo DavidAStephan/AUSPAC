@@ -64,7 +64,12 @@ if NONMON
                                     % initialisation stays readable.
     %   (historical) pinned |end| in %, eps_tot_perm -> s_gap, 10% impulse
     NM_SGAP_END_PIN_TOL = 0.010;    % ABSOLUTE, pp of the gap. Never widen this to fit a change;
-    NM_REV_PIN     = 0.1499;                       % pinned |end|/|peak|. RE-PINNED 2026-08-18 (b2_c CLOSED NEGATIVE, family-conformance
+    NM_REV_PIN     = 0.1239;                       % pinned |end|/|peak|. RE-PINNED 2026-08-19 (register 1.-61, kappa_pac_n promotion):
+                                                   %   the employment expectation moved from the frozen h_pac_n_nm literal to the
+                                                   %   analytical kappa form, which changes the permanent-ToT distribution slightly --
+                                                   %   |end|/|peak| 0.1499 -> 0.1239 (STRONGER reversion, the benign direction) with
+                                                   %   |end| 0.0194% still inside NM_END_PIN tol (end_ok=1). Intended spec change,
+                                                   %   tripwire fired as designed. Prior: RE-PINNED 2026-08-18 (b2_c CLOSED NEGATIVE, family-conformance
                                                    %   re-spec): |peak| unchanged 0.121% @Q9; |end| 0.0249 -> 0.0182% -- the parked
                                                    %   path-dependent residual (§1.-47 mechanism) SHRINKS toward zero because the
                                                    %   consumption rate leg no longer drags along the ToT transition; Dutch-disease net

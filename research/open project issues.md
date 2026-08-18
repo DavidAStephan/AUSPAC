@@ -540,6 +540,136 @@ Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_20
 - **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
   starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
 
+### 1.-61 ★★★ 2026-08-19: `kappa_pac_n` PROMOTED (principal-directed "implement everything you recommend") — **the employment expectation moves from the frozen `h_pac_n_nm` h-vector to the analytical growth-neutral kappa form; THE PRODUCTION OKUN OUTLIER CLOSES (u_gap R0 +0.528 → +0.333 pp; trough Okun ratio ~1.05 → 0.66 vs benchmark 0.61). `alpha_s_uip` re-calibration rider DISCHARGED as adjudicated-retained. Full §3 battery PASS with TWO adjudicated re-pins (`EIG_PIN.R2` → 1.093447126; `NM_REV_PIN` → 0.1239). Params 734 → 735. COMMITTED + PUSHED with Tier-3 at commit.**
+
+<!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: 0ee3f730 (dirty at write; committed this pass) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-19 -->
+
+Evidence: `research/ecb_residuals_2026-08-18/` (kpn scratch + benchmark, `comp_quarters`, run logs).
+
+- **★★★ THE PROMOTION.** `pac_expectation_pac_n_nm`'s REGIME 0/2 branch now reads
+  `kappa_pac_n*(X_n(-1) − n_hat(-1))` with `X_n` = the target's full AR forcing term (the 1.-53 IH
+  construction) and `kappa_pac_n = b0_n(1−rho_n_aux)/(1−(1−b0_n)beta_pac rho_n_aux)` — the exact
+  ib/ih machinery. Warrant: the 1.-54 instrument measured the frozen h-vector at **1.9× the
+  R1-exact expectation per unit of target and 7 quarters late** (the only PAC block where the gap
+  was demonstrably not inherited); the 1.-60 authorised test measured the kappa form at **0.126 vs
+  exact 0.145 per unit of target, peak one quarter apart, Okun 0.659 vs benchmark 0.605**; the
+  promoted model reproduces the test exactly. **The `h_pac_n_nm_*` vector stays declared, assigned
+  and regenerated** (Tier-3 Leg A + `check_gn_residuals` omega record) — the standing
+  dormant-vector convention of the other two kappa blocks; Check N S3 ratcheted all 22 with the
+  dormancy adjudication.
+- **★★★ MEASURED LANDSCAPE (all from the re-pinned file).** u_gap peaks now cluster: R0 **+0.333**
+  @Q11 / R2 +0.372 @Q11 / R1 +0.288 @Q10 (pre-1.-61: +0.53–0.55 in the non-MCE regimes). Fan:
+  VAR −0.579 | MCE −0.541 (−7%) | **HYBRID −0.640 (+10%, deepest)**; §11.1 RULED PROPERTY HOLDS in
+  all three regimes (components: C −0.73/−0.53/−0.75; IB −3.53/−4.22/−3.92; IH −0.91/−0.97/−0.93;
+  10y +0.21/+0.28/+0.26 — all in the AU band). Nominal side unchanged (pi_au −0.0748; y/y CPI
+  −0.273, the standing comparator disclosure). ln_YEN −1.094 @Q9 = −0.636 real − 0.458 deflator.
+- **★★ `alpha_s_uip` RIDER DISCHARGED, no value change** (adjudication at the assignment site):
+  under the symmetric spec the coefficient means the same thing in both branches, the measured FX
+  responses sit inside the family envelope in every regime, and no AU FX comparator exists to
+  estimate against — re-derivation would be tuning to taste. CALIBRATED-DISCLOSED; reopen only
+  with a new identification design.
+- **★★ BATTERY.** Gates 3/3 PASS with two adjudicated ratchet re-pins, both benign-direction:
+  `EIG_PIN.R2` 1.096045377 → **1.093447126** (root moves DOWN, margin widens; R1 inside tol for
+  the third consecutive change) and `check_bk_var`'s `NM_REV_PIN` 0.1499 → **0.1239** (permanent-ToT
+  reversion STRENGTHENS; |end| leg passed throughout). GN 2.22e-16 (5/5); C21 (the two documented
+  `alpha_c_r` rows only); full `repin_run.sh`; `repin_irf` re-pinned end-to-end + derives 4/4+PASS
+  + C18 pin at p54.5 INSIDE band; appendix C/D regenerated at **430/92/735** + 4.7/4.8/4.9 PASS +
+  Appendix B PASS + Check I 36/36; Checks E/J/M/N/P/F + dead-names all PASS.
+- **⚠⚠ TWO TRAPS HIT AND RECORDED, one guard-relevant.** (1) **The first-ever `*/` in `au_pac.mod`
+  silently blinded Check M/N**: two old comments carry the literal glob `dynare/aux/*.mod` (an
+  unclosed `/*` for any C-style stripper), harmless for months because no `*/` existed; this
+  pass's comment contained `h_pac_ih_*/h_pac_ib_nm_*` — the file's first `*/` — and
+  `strip_comments` deleted equations 2087–2248 as a "block comment", collapsing Check M's
+  candidate set (caught by its own S2 ratchet: three pinned targets "vanished"). Comment reworded;
+  **doctrine note: never write `*/` in a `.mod` comment** (or fix the strippers to require
+  line-anchored `/*`). (2) `repin_run.sh` leaves forward-regime JSON mid-sequence — an
+  `export_model_object` chained immediately after it captured a PVMODE==1 build (433 endo,
+  `pv_anchor_*`); caught by appendix 4.8, re-exported on clean R0. Same family as the documented
+  battery-order hazard; export only after a verified R0 recompile.
+- **PAPER.** §11.1 headline/regime table/family table (+10%/−16%/−7%)/u-gap narrative rewritten
+  (the "backward labour blocks error-correct mechanically" story is retired with the outlier);
+  GN table re-read from the live check (its ω/GN columns had gone stale at 1.-60 — **no guard
+  covers `tab:gn`**, noted as a gap); C18 paragraph re-read ([−0.704,−0.523], p54.5, CPI 0.117,
+  u-gap 0.063); dims 735 in five sites + appendix D prose re-measured (466/269 status split —
+  the prior 458/262 was already stale, and D2 carries one unclassified 1.-46 mining weight the
+  "fully classified" claim missed); monetary-peaks table (dln_n −0.067 @Q7); Check F sites
+  re-swept (16 + 1); **paper BUILDS**.
+- **OWED / OPEN, unchanged from 1.-60:** the premium re-sign adjudication (needs the
+  determinacy-ray attribution re-run); the survey-expectations data acquisition (non-ABS,
+  principal decision); C18 `kappa_c_gn` remint and joint-posterior caveats (standing).
+
+### 1.-60 ★★★ 2026-08-18: THE §1.-59 DECISIONS EXECUTED (principal-directed: "for A2 use the symmetric spec; retire it; authorised; do 4; do 5") — **SYMMETRIC FX SPEC LANDED (the regimes now differ only in the expectation object); `phi_g` RETIRED to 0; the ESAT CONDITIONAL RE-FIT ADOPTED (`alpha_i_belief` 0.0294, `beta_u_belief` 0.0480) with full regen + Leg-D `kappa_w` 289.8781; FULL §3 BATTERY PASS with ONE adjudicated re-pin (`EIG_PIN.R2` → 1.096045377); the §1.-57 ECB-fan-match claim RETIRED from the RDP; `kappa_pac_n` TESTED (closes the A5 Okun outlier to 0.66 vs benchmark 0.61 — adjudication-ready); the §1.-21 feasible expected-gap design BUILT (survey leg BLOCKED on non-ABS data). ~~Tree DIRTY — NOT COMMITTED~~ **[COMMITTED 2026-08-19 together with the 1.-61 promotion, principal-directed; Tier-3 ran at that commit — see 1.-61.]**
+
+<!-- model-sha1: 6d0321e113c40e394d672c7e888cf0917da157f6 | repo-head: 0ee3f730 (dirty) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Evidence: `research/ecb_residuals_2026-08-18/` (probes, run logs, scratch mods, estimator + output).
+
+- **★★★ THE SYMMETRIC FX SPEC (A2 option (b), principal-directed).** The `PVMODE_iuip==1` `s_gap`
+  branch gains `rho_s*s_gap(-1)` and the `(1-rho_s)` NFA normalisation — form-identical to the
+  backward branch; the regimes differ only in the expectation object (family convention).
+  `alpha_s_uip = 0.0185` KEPT (now means the same thing in both branches; re-calibration in this
+  configuration is a **disclosed follow-up**). Measured: forward FX now R1 −1.750 / R2 −1.397 vs
+  R0 −1.320 (forward-heavy, the family configuration, near ECB's UIP-MCE −2.4); the output fan
+  collapses to VAR −0.582 | MCE −0.541 (−7%) | HYBRID −0.606 (+4%) — mild financial-step
+  amplification, FR-BDF's side. **The §1.-57 fan-match claim is RETIRED in RDP §11.1** with the
+  mechanism finding stated (the ECB-shaped fan ran through the spec asymmetry, not financing
+  costs); §11.1's ruled component-sign + long-rate invariant **HOLDS in all three regimes** and
+  all three 10y responses stay inside the AU event band (+0.206/+0.275/+0.230).
+- **★★ `phi_g` −0.1 → 0 (A4, principal-directed "retire it").** No comparator pedigree (PEER-B:
+  none; PEER-A: taxes/transfers; ECB-BASE: fiscal-exogenous IRFs); worth ~0.10pp of GDP trough
+  with zero inflation effect. `alpha_tauG_y = 0.05` KEPT (FR-BDF eq.125). Ratcheted into
+  `zero_loaded_pin.txt` (Check J --repin) with the adjudication at the assignment site.
+- **★★ ESAT-BVAR CONDITIONAL RE-FIT AT `a1_i = 0.93` (the §1.-57 owed item, "do 4").**
+  `estimate_esat_bvar.m` updated (a1_i 0.93; policy-row priors re-centered on the live rule per
+  its own documented policy) and re-run: `alpha_i_belief` 0.0294 (sd 0.0079; the provisional
+  0.0206 transcription is replaced; DISCLOSED contraction 17%, OLS t 1.75, and the belief LR
+  inflation leg now 0.42 vs live 0.30) and `beta_u_belief` 0.0480 (sd 0.0090, t 4.30, contraction
+  10%). Every other row < 0.3 posterior sd. Host + 6 satellites synced; full Tier-2 regen
+  (`regen_hpac`/`patch_hpac`/`build_pv_var`/`patch_pv`, `check_belief_sync` **26/26**); Leg D
+  fired (lambda 0.12246936 → 0.11839458) → **`kappa_w` 280.2334 → 289.8781**, invariant restored
+  to 34.32 exactly, cache offset −0.000%.
+- **★★★ BATTERY (all three changes, one pass).** `check_bk_var` PASS (all legs, both FX guards);
+  R1 PASS with eig INSIDE tol (−4.7e-06, no re-pin); R2 PASS after ONE adjudicated re-pin
+  (`EIG_PIN.R2` 1.089241403 → **1.096045377**, +6.25e-03 rel — the `beta_uip` jumper root moved by
+  the restored `rho_s` via the exact A3141-measured loop; determinacy intact 3=3, 41.6% of the
+  1.2311 margin). GN 2.22e-16; C21 complete; **full `repin_run.sh`** (gates + regen_all_artifacts +
+  3 regime CSVs + FX + supp) REPIN_DONE_ALL; `derive_nominal_pins` 4/4 + `derive_supply_pins`
+  PASS; C18 pin INSIDE the band at p54.5; appendix tables 9/9 + Appendix B + Check I 36/36;
+  Checks E/M/N PASS; Check J PASS after the `phi_g` ratchet; dead names 0/0/0.
+  ⚠ `check_gn_residuals` + `export_model_object` must run from **repo root** (the §1.-57 CWD trap,
+  hit again — first attempts were path errors, not model failures).
+- **★★ PAPER REFRESH.** §11.1 headline (−0.582/−0.639/−1.320/−0.0748), regime table, family-split
+  table (AUSPAC +4%/−11%/−7%), fan-claim retirement with the 1.-59 warrant, nominal-GDP trough
+  −1.097 @Q9 (real −0.639 + deflator −0.458, resid 6.7e-16), housing/wealth block, and 24 Check-F
+  sites across S01/S04/S05/S07/S08/S09/S10. **Check P 30/30 PASS; Check F 0 hard findings; paper
+  BUILDS.** y/y CPI trough now −0.273 (band-disclosure language unchanged — comparator, not
+  blocker; the deepening is the disclosed arithmetic of `phi_g` retirement).
+- **★★★ `kappa_pac_n` TESTED (A5, authorised) — IT CLOSES THE OUTLIER; adjudication-ready.**
+  Scratch mod (3-line diff, kept in the evidence folder): the frozen `h_pac_n_nm` expectation
+  replaced by the analytical kappa form (`kappa_pac_n = b0_n(1-rho_n_aux)/(1-(1-b0_n)beta_pac
+  rho_n_aux)` on the target's full AR forcing term — the §1.-53 IH construction). Measured vs the
+  live R1 benchmark at the current vintage: expectation-per-unit-target **0.126 vs exact 0.145**
+  (frozen-h: 0.31), peak Q7 vs Q6 (frozen-h: 7q late), **Okun trough ratio 0.659 vs benchmark
+  0.605** (frozen-h ≈ 1.05; family ≈ 0.5). Promotion would retire the `h_pac_n_nm` machinery
+  (Tier-3 Leg A scope, Check M bijection note, regen tooling) — a separate gated pass; NOT landed.
+- **★★ §1.-21 INSTRUMENT ("do 5") — the feasible design BUILT and RUN; the survey leg BLOCKED.**
+  `est_i10y_expgap.m`: ECB-BASE's own expected-gap design — `pv_u_gap`/`pv_i` literals parsed
+  from `au_pac.mod` AT RUNTIME (cannot go stale), evaluated on the ESAT historical panel
+  (dropped no-data loading mass 0.001 of `pv_u_gap`, 3.6% of `pv_i`), spread regression with
+  AR(1) + COVID dummies, HAC(4). Result: gamma **+0.665 (t 21.1)** — **caveat stated first**: both
+  sides are maps of the same lagged states, so EH-proxy error loads the regressor mechanically and
+  the t-statistic prices none of that. What survives: the **SIGN** — the observed 10y sits above
+  the companion-priced EH when expected unemployment is high, i.e. the **ECB-BASE counter-cyclical
+  sign, OPPOSITE to the retired flight-to-quality convention**. `chi_i10y_pv = 0` STANDS (no clean
+  identification); the dormant flight-to-quality sign is now weakly contradicted; re-signing per
+  ECB-BASE is a principal adjudication that must re-run the determinacy-ray attribution first.
+  The clean survey-instrument leg is **BLOCKED on non-ABS proprietary data** (WMI/NAB) — a
+  principal sourcing decision, disclosed in the artefact.
+- **OWED.** (1) Tier-3 four-leg at commit (clean tree). (2) `alpha_s_uip` re-calibration in the
+  symmetric configuration (disclosed). (3) The `kappa_pac_n` promotion adjudication. (4) The
+  premium re-sign adjudication (needs the ray attribution). (5) The survey-data acquisition
+  decision. (6) C18 fan quote in §11.1 text if the RDP cites band widths at this vintage.
+
 ### 1.-59 ★★★ 2026-08-18: THE EIGHT §1.-58 ITEMS WORKED — **A2 is DIAGNOSED and adjudication-ready: the ECB-matching regime fan is DELIVERED BY THE FX SPEC ASYMMETRY (rho_s in the backward branch only) and does NOT survive symmetrising it. A3/A4/A5/A6/A7 measured/traced to mechanisms; A8 (pins housekeeping) IMPLEMENTED. `au_pac.mod` UNTOUCHED; `repin_irf.m` extended + pins regenerated; NOT COMMITTED.**
 
 <!-- model-sha1: a1782a6603acd02ccb4e0b8633fc99b44fdb1e1d | repo-head: e2e8fe24 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->

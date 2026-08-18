@@ -1,0 +1,117 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== Growth-Neutrality Residual Diagnostic (CORRECTED) ===
+
+Scanning /Users/davidstephan/Documents/AUSPAC/dynare/au_pac.mod for PAC block parameters...
+
+--- CONSUMPTION ---
+  b0_c (ECM speed)         = 0.200600
+  b1_c (AR(1) lag)         = 0.010000
+  sum(h_pac_c_var_*)       = 0.103181  (actual omega)
+  GN residual = 1 - b0 - b1 - sum(h_pac) = 0.686219
+
+--- HOUSING INVESTMENT ---
+  b0_ih (ECM speed)        = 0.539700
+  b1_ih (AR(1) lag)        = 0.291000
+  b2_ih (AR(2) lag)        = 0.000000
+  sum(h_pac_ih_var_*)      = 0.251926  (actual omega)
+  GN residual = 1 - b0 - b1 - b2 - sum(h_pac) = -0.082626
+
+--- BUSINESS INVESTMENT (non-mining) ---
+  b0_ib (ECM speed)        = 0.096000
+  b1_ib (AR(1) lag)        = 0.330000
+  b2_ib (AR(2) lag)        = 0.110000
+  sum(h_pac_ib_nm_var_*)   = 0.095148  (actual omega)
+  GN residual = 1 - b0 - b1 - b2 - sum(h_pac) = 0.368852
+
+--- EMPLOYMENT (non-mining) ---
+  b0_n (ECM speed) = 0.503400
+  b1_n (AR(1) lag) = 0.239100
+  b2_n (AR(2) lag) = -0.004800
+  b3_n (AR(3) lag) = 0.020100
+  b4_n (AR(4) lag) = 0.000000
+  sum(h_pac_n_nm_var_*) = 1.072648  (actual omega)
+  GN residual = 1 - b0 - b1 - b2 - b3 - b4 - sum(h_pac) = -0.830448
+
+--- VA PRICE (non-mining) ---
+  b0_pQ (ECM speed)       = 0.257700
+  b1_pQ (AR(1) lag)       = 0.303700
+  sum(h_pac_pQ_nm_var_*) = 0.264077  (actual omega)
+  GN residual = 1 - b0 - b1 - sum(h_pac) = 0.174523
+
+=== SUMMARY TABLE (CURRENT au_pac.mod VALUES, CORRECTED OMEGA) ===
+
+PAC Block                         Sum b_i       Sum h_pac     GN Residual
+---------                         -------       ---------     -----------
+Consumption                      0.210600        0.103181        0.686219 **
+Housing Investment               0.830700        0.251926       -0.082626
+Business Investment              0.536000        0.095148        0.368852 **
+Employment                       0.757800        1.072648       -0.830448 **
+VA Price                         0.561400        0.264077        0.174523 **
+
+*** 4 BLOCK(S) EXCEED THRESHOLD (|GN| > 0.15) ***
+
+=== IDENTITY VERIFICATION (b0 + sum(AR) + omega + GN = 1) ===
+
+Consumption                sum = 1.000000000000000  (dev +0.00e+00)
+Housing Investment         sum = 1.000000000000000  (dev +0.00e+00)
+Business Investment        sum = 1.000000000000000  (dev +2.22e-16)
+Employment                 sum = 1.000000000000000  (dev +0.00e+00)
+VA Price                   sum = 1.000000000000000  (dev +0.00e+00)
+
+PASS: max deviation from 1.0 = 2.22e-16 (< 1e-14)
+
+=== PAPER COMPARISON ===
+
+The RDP growth-neutrality tables (documentation/rdp/tables/tab_F_growth_neutral.tex
+and the tab:gn duplicate in sections/S11_properties.tex) are generated from THIS
+script's convention as of 2026-07-25, so the printed table above IS the paper table.
+Re-paste the SUMMARY rows into both files after any PAC-coefficient or h-vector change.
+
+=== CRITICAL CORRECTION: OMEGA COMPUTATION ===
+
+The previous diagnostic script computed omega using dead parameters:
+  - omega_c (unused in consumption flow equation)
+  - omega_pQ (unused in VA-price flow equation)
+  - omega_pih, omega_pib (appear only in price-TARGET construction, not flow)
+
+The CORRECTED computation:
+  - Sums all h_pac_*_var_* coefficients for each PAC block
+  - These coefficients are the ACTUAL pac_expectation terms per Proposition C.2
+  - Paper Appendix C.4: b0 + sum(b_AR) + sum(h_pac_*) + GN = 1
+
+Result: All five GN values are now CORRECTED based on the accounting identity.
+
+=== INTERPRETATION: WHAT IS GN AND WHY IT MATTERS ===
+
+The growth-neutrality (GN) residual measures the portion of a PAC flow equation
+  that is NOT accounted for by:
+
+  1. Error-correction to the long-run target (b0)
+  2. Own-equation lagged differences (b1, b2, b3, ...)
+  3. Auxiliary weights / pac_expectation terms (sum of h_pac_*_var_*)
+
+Mathematically (paper Proposition C.2):
+  GN = 1 − b0 − Σ(b_AR) − Σ(h_pac_*_var_*)
+
+Key insight:
+  - GN ≈ 0 means the equation is fully specified.
+  - GN > 0 means unaccounted positive coefficient weight.
+  - GN < 0 means coefficient weights exceed 1 (structural interaction effects).
+
+=== THRESHOLD JUSTIFICATION (|GN| > 0.15 = 15%) ===
+
+A threshold of |GN| > 0.15 (15%) is applied because:
+
+  - At |GN| > 0.15, unaccounted coefficient weight accounts for > 15% of total,
+    suggesting potential misspecification or major omitted terms.
+
+  - For comparison, typical b0 values range 0.03-0.50, so 15% threshold is
+    material relative to ECM magnitude.
+
+  - In the paper, business investment had GN=+0.188, flagging significant
+    unaccounted dynamics at the threshold level.
+
+=== END DIAGNOSTIC ===

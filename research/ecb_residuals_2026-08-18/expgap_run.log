@@ -1,0 +1,40 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+L2 integrity  piQ            vs au_pi            : corr@0 +0.428 (floor 0.25), peak 0.428 at shift +0  [ok]
+L2 integrity  u_hat          vs au_ygap          : corr@0 -0.625 (floor 0.40), peak 0.651 at shift +1  [ok]
+L2 integrity  i_au_trend     vs au_irate_bar     : corr@0 +0.999 (floor 0.90), peak 0.999 at shift +0  [ok]
+L2 integrity  y_tilde        smoothness       : ac(1) +0.994 (floor 0.80)                          [ok]
+L2 integrity  y_bar          smoothness       : ac(1) +1.000 (floor 0.80)                          [ok]
+L2 integrity  c_star         smoothness       : ac(1) +1.000 (floor 0.80)                          [ok]
+L2 integrity  df             smoothness       : ac(1) +0.997 (floor 0.80)                          [ok]
+L2 integrity  pi_Q_bar       smoothness       : ac(1) +0.996 (floor 0.80)                          [ok]
+L2 integrity  pi_Q_star      smoothness       : ac(1) +0.995 (floor 0.80)                          [ok]
+L2 integrity  pi_au_trend    smoothness       : ac(1) +0.995 (floor 0.80)                          [ok]
+L2 integrity  Delta_e        smoothness       : ac(1) +0.998 (floor 0.80)                          [ok]
+L2 integrity  Delta_df_bar   smoothness       : ac(1) +0.998 (floor 0.80)                          [ok]
+pv_u_gap literal: dropped |h| mass 0.001074 (no-data states: b_s_gap, b_s_gap_lag, nmk, dw)
+pv_i     literal: dropped |h| mass 0.175070
+
+SPREAD REGRESSION  (N=126, 1993..2024 panel intersect):
+  (i10y/4 - pv_i_hat)_t = const + gamma*(100*pv_u_gap_hat)_t + rho*spread_(t-1) + COVID dummies
+  gamma (expected-gap premium slope) =  +0.66529   HAC(4) se 0.03149   t = +21.13
+  spread AR(1) rho                   =  +0.09347   (t =  +2.14)
+  model convention: i_10y = i_10y_eh - chi_i10y_pv*(100*pv_u_gap)  =>  chi_hat = -0.66529
+
+READING, WITH THE CAVEAT STATED FIRST. gamma = +0.665 (t = 21) is TOO CLEAN: both the LHS
+spread (i10y - pv_i_hat) and the regressor (pv_u_gap_hat) are linear maps of the SAME lagged
+states, so error in the EH proxy (pv_i_hat is the BELIEF pricing of the cash path, not the
+market EH) loads the regressor mechanically. The coefficient conflates a true expected-gap
+premium with belief-vs-market EH misprediction, and the t-statistic prices none of that.
+WHAT SURVIVES THE CAVEAT: the SIGN. When the companion expects unemployment above trend, the
+observed 10y sits ABOVE the companion-priced EH -- the counter-cyclical, ECB-BASE-signed
+premium (WP2315 p.47: premia RISE in downturns), the OPPOSITE sign to the flight-to-quality
+convention the retired chi_i10y_pv term carried. So: chi_i10y_pv = 0 STANDS (no clean
+identification), the dormant flight-to-quality sign is now WEAKLY CONTRADICTED by AU data
+under this design, and re-signing per ECB-BASE remains a principal adjudication that must
+re-run the determinacy-ray attribution first (chi_i10y_u lesson, 2026-08-08). The clean
+design -- a survey expectations instrument -- stays BLOCKED on non-ABS data acquisition.
+
+wrote est_i10y_expgap.txt

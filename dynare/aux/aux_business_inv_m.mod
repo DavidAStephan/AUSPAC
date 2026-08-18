@@ -49,8 +49,8 @@ parameters
 // E-SAT structural (synced to aux_business_inv_nm.mod / production belief vintage)
 lambda_q        = 0.6769;       sigma_q         = 0.0042;       delta           = 0.0033;   // ESAT-BVAR 2026-07-03 final (sigma_q calibrated live-consistent)
 lambda_i        = 0.1;
-alpha_i         = 0.0206;       beta_i          = 0.0837;   // alpha_i = belief-row inflation leg; 2026-08-18 x0.4667 LR-preserving rescale with a1_i=0.93 (mirrors alpha_i_belief; see au_pac.mod)
-a1_i            = 0.93;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 4.62;
+alpha_i         = 0.0294;       beta_i          = 0.0837;   // alpha_i = belief-row inflation leg; ESAT-BVAR conditional re-fit at a1_i=0.93, 2026-08-18 (mirrors alpha_i_belief; see au_pac.mod)
+a1_i            = 0.93;          a2_i            = 0.0;          beta_i_belief   = 0.10;        beta_u_belief   = 4.80;   // ESAT-BVAR conditional re-fit at a1_i=0.93, 2026-08-18 (see au_pac.mod beta_u_belief)
 lambda_q_us     = 0.8954;       lambda_pi_us    = 0.6529;       kappa_pi_us     = 0.0131;
 lambda_ibar     = 0.985;        lambda_pibar    = 0.93;         lambda_pibar_us = 0.93;
 i_ss            = 1.0491;       pi_ss_au        = 0.625;        pi_ss_us        = 0.5;

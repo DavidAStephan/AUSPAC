@@ -7,9 +7,12 @@
 %   * Percent-native estimation; model-unit conversions printed for transcription (shock-std doctrine).
 %   * NEW functional form: triangular contemporaneous ordering -- Okun row reads the CONTEMPORANEOUS
 %     aggregate gap, policy row reads the CONTEMPORANEOUS u (recursive => unit Jacobian => SUR valid).
-%   * Fix-C: a1_i = 0.85 IMPOSED on the policy row (LHS quasi-differenced).
+%   * Fix-C: a1_i IMPOSED on the policy row (LHS quasi-differenced). 0.85 until 2026-08-18;
+%     re-adjudicated to 0.93 at register 1.-57 (FR-BDF wp736 §3.1) -- this file's 0.93 run is
+%     the conditional re-fit 1.-57 owed.
 %   * Priors: Minnesota-style, centered on current production laws; policy row centered on the LIVE
-%     Taylor rule (LR 0.644 %/q per pp * (1-a1) = 0.0966 at the unnormalized belief convention).
+%     Taylor rule (LR 0.644 %/q per pp * (1-a1) at the unnormalized belief convention -- 0.0451
+%     at a1=0.93, was 0.0966 at a1=0.85).
 %   * Retention filters per draw: kappa_pi >= 0; companion max|eig| < 0.99; monotone b_i IRF (Fix-C).
 %   * Output: posterior mean/sd of retained draws, retention rate, lambda sensitivity {0.1,0.2,0.5}.
 %
@@ -69,7 +72,11 @@ qm  = alignV(S.dates, 100*(lq_m  - hp_filter(lq_m,  1600)));   % mining utilisat
 
 DUM = [L2.del_20Q1(:) L2.del_20Q2(:) L2.del_20Q3(:) L2.del_20Q4(:) L2.del_21Q1(:) L2.del_21Q2(:)];
 
-a1_i = 0.85;   % Fix-C, imposed
+a1_i = 0.93;   % Fix-C's 0.85 RE-ADJUDICATED to 0.93 at register 1.-57 (2026-08-18: FR-BDF wp736
+               % §3.1 E-SAT persistence + the AU-event-band-implied market rho + the untested
+               % middle of Fix-C's 0.85/0.96 bracket). This run is the CONDITIONAL RE-FIT that
+               % 1.-57 owed: the production rule legs were an LR-preserving transcription until
+               % estimated here.
 % sample: rows with all series present, lags available
 allv = [yagg pi_gap i_gap us u piQdev pimdev dpcom ynm qm ggap DUM];
 ok = ~any(isnan(allv), 2); ok(1) = false; ok = ok & [false; ~any(isnan(allv(1:end-1,:)),2)];
@@ -121,8 +128,12 @@ rows{3} = mkrow('Phillips(pi)', Cn(pi_gap), [Lg(pi_gap), Lg(yagg), Lg(piQdev), L
     {'lambda_pi','kappa_pi','alpha_pc','beta_pc_m','gamma_oil'});
 rows{4} = mkrow('Okun(u)', Cn(u), [Lg(u), Cn(yagg), D], ...
     [0.946 -0.13 zeros(1,nd)], [0.25 0.05 10*ones(1,nd)], {'rho_u','kappa_okun'});   % rho_u width 0.10->0.25 (operative 0.050 >= OLS se 0.045)
-rows{5} = mkrow('Policy(i|a1=0.85)', Cn(i_gap) - a1_i*Lg(i_gap), [Lg(pi_gap), -Cn(u), D], ...
-    [0.0450 0.0966 zeros(1,nd)], [0.05 0.05 10*ones(1,nd)], {'alpha_i','beta_u_belief'});
+% Policy-row prior means follow the documented policy (centered on the LIVE Taylor rule,
+% LR-transcribed at the imposed persistence): alpha_i_live*(1-a1_i) = 0.3001*0.07 = 0.0210,
+% beta_u_live*(1-a1_i) = 0.6440*0.07 = 0.0451. (At the old a1_i=0.85 these were 0.0450/0.0966.)
+% Widths unchanged (0.05/0.05): the 1.-33 width rule was adjudicated for named persistences only.
+rows{5} = mkrow(sprintf('Policy(i|a1=%.2f)', a1_i), Cn(i_gap) - a1_i*Lg(i_gap), [Lg(pi_gap), -Cn(u), D], ...
+    [0.3001*(1-a1_i) 0.6440*(1-a1_i) zeros(1,nd)], [0.05 0.05 10*ones(1,nd)], {'alpha_i','beta_u_belief'});
 rows{6} = mkrow('US(yhat_us)', Cn(us), [Lg(us), D], ...
     [0.8057 zeros(1,nd)], [0.15 10*ones(1,nd)], {'lambda_q_us'});
 rows{7} = mkrow('Gov(g_gap)', Cn(ggap), [Lg(ggap), D], ...
@@ -175,7 +186,7 @@ end
 %% ---------- 3. Report ----------------------------------------------------------------------
 Lout = {};
 Lout{end+1} = 'E-SAT Bayesian system estimation (NIW SUR, two-block Gibbs) -- FR-BDF/ECB-MC style';
-Lout{end+1} = sprintf('Generated %s | sample %s..%s N=%d | draws %d (burn %d) | a1_i=0.85 IMPOSED (Fix-C)', ...
+Lout{end+1} = sprintf('Generated %s | sample %s..%s N=%d | draws %d (burn %d) | a1_i=%.2f IMPOSED (Fix-C re-adjudicated 1.-57)', ...
     char(datetime('now')), string(dts(smp(1))), string(dts(smp(end))), T, nDraw, nBurn);
 Lout{end+1} = 'Triangular contemporaneous ordering: Okun row reads contemp aggregate gap; policy row reads contemp u.';
 Lout{end+1} = 'Retention filters: kappa_pi>=0, max|eig(companion)|<0.99, monotone b_i IRF.';
