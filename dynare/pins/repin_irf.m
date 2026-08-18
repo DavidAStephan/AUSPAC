@@ -196,8 +196,15 @@ pp('100bp eps_i: year-ended CPI %+.3f pp @Q4 (first-year) ; rolling year-ended t
 pp('  (RBA comparator band -0.10..-0.25 pp)');
 
 % ---- HYBRID / full-MCE forward regimes (oo_.irfs) ----
-trough=struct('yhat',[NaN NaN NaN],'lnQ',[NaN NaN NaN]);
+trough=struct('yhat',[NaN NaN NaN],'lnQ',[NaN NaN NaN], ...
+              'C',[NaN NaN NaN],'IB',[NaN NaN NaN],'IH',[NaN NaN NaN],'i10y',[NaN NaN NaN]);
 trough.yhat(1)=100*yv; trough.lnQ(1)=100*lv;   % REGIME=0 leg from above
+% §11.1 RE-ADJUDICATION 2026-08-18 (register 1.-56): the RULED property is the component-sign
+% and long-rate-evidence invariant, not the depth ranking -- so collect the components too.
+for cv = {'ln_C','C'; 'ln_IB','IB'; 'ln_IH','IH'}'
+    if ~isempty(row(cv{1})), trough.(cv{2})(1) = 100*min(path(cv{1},'eps_i',ti)); end
+end
+if ~isempty(row('i_10y')), trough.i10y(1) = max(path('i_10y','eps_i',ti)); end   % percent class %/q
 for reg=[2 1]
     eval(sprintf('dynare au_pac.mod -DREGIME=%d nograph nolog noclearall fast', reg));
     assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', sprintf('repin_irf(R%d)', reg));   % C5: fatal
@@ -205,6 +212,11 @@ for reg=[2 1]
     lqv=s*oo_.irfs.ln_Q_eps_i(:); yh=s*oo_.irfs.yhat_au_eps_i(:);
     [lqm,lqi]=min(lqv); [yhm,yhi]=min(yh);
     trough.yhat(reg+1)=100*yhm; trough.lnQ(reg+1)=100*lqm;
+    for cv = {'ln_C','C'; 'ln_IB','IB'; 'ln_IH','IH'}'
+        fn = [cv{1} '_eps_i'];
+        if isfield(oo_.irfs, fn), trough.(cv{2})(reg+1) = 100*min(s*oo_.irfs.(fn)(:)); end
+    end
+    if isfield(oo_.irfs,'i_10y_eps_i'), trough.i10y(reg+1) = max(s*oo_.irfs.i_10y_eps_i(:)); end
     nm={'','full-MCE (REGIME=1)','HYBRID (REGIME=2)'};
     pp('\n== %s monetary ==', nm{reg+1});
     pp('100bp eps_i: ln_Q deep trough %+.4f%% @Q%d ; yhat_au trough %+.4f%% @Q%d', 100*lqm,lqi, 100*yhm,yhi);
@@ -247,21 +259,46 @@ pp('ln_Q  troughs: VAR %+.4f | MCE %+.4f | HYBRID %+.4f', trough.lnQ(1), trough.
 [~, shallowest] = max(trough.yhat);          % least negative = shallowest
 [~, deepest]    = min(trough.yhat);
 regnames = {'VAR','MCE','HYBRID'};
-% 11.1 RE-ADJUDICATED 2026-08-14 (register 1.-48 resolution C): the i_10y counter-cyclical
-% premium now reads the BELIEF pv_u_gap in every regime (its calibration space; ECB-(RE)BASE
-% doctrine), which removed the artificial MCE financial easing that had delivered MCE-shallowest
-% -- and had the MCE business-investment response WRONG-SIGNED (+1.05% on a tightening). The
-% ruled property is now: premium expectation-content REGIME-INVARIANT; ordering MCE DEEPEST
-% (real-side MCE consumption/wage expectations anticipate the recession; all components fall).
-if deepest == 2
-    pp('ordering: MCE DEEPEST -- §11.1 (2026-08-14 re-adjudication, register 1.-48) HOLDS.');
-    if trough.yhat(3) > trough.yhat(1)
-        pp('  sub-ordering HYBRID < VAR < MCE by depth (HYBRID/VAR rank is NOT ruled; informational).');
-    else
-        pp('  sub-ordering VAR < HYBRID < MCE by depth (HYBRID/VAR rank is NOT ruled; informational).');
-    end
+% ---------------------------------------------------------------------------------------------
+% §11.1 RE-ADJUDICATED 2026-08-18 (register 1.-56). WHAT IS RULED IS NO LONGER THE DEPTH RANKING.
+%
+% The ranking was ruled twice and broke twice. It has now taken FOUR different values across five
+% vintages (Hybrid-deepest <=2026-07-28; MCE-deepest 08-02..08-07; MCE-shallowest 08-08..08-14
+% under the theta-zero closure; MCE-deepest at §1.-48; MCE-shallowest again once §1.-50(b) cut
+% chi_i10y_pv 4.00 -> 1.00 later the SAME DAY, which shrank the very premium that had delivered
+% MCE-deepest). The three troughs sit within ~0.02pp of one another, so the ranking is knife-edge
+% and cannot carry a ruling: any ordinary re-calibration reshuffles it, and the guard then fires
+% on a non-event. §1.-48's own words are the warrant for demoting it -- it recorded that FR-BDF
+% gets MCE-SHALLOWEST legitimately (wp736 Fig 6.2.2/A.2) with all components falling.
+%
+% THE RULED PROPERTY IS NOW THE INVARIANT THAT ACTUALLY CARRIES THE MECHANISM, and it is what
+% §1.-48 was really defending. In EVERY regime:
+%   (1) every expenditure component FALLS on a tightening (C, IB, IH, Q) -- the §1.-48 defect was
+%       MCE business investment RISING +1.05%; and
+%   (2) the 10-year rate RISES, i.e. no artificial financial easing -- the §1.-48 defect was the
+%       MCE 10y RALLYING -0.58pp annualised, far outside the AU event-study band of +20..40bp per
+%       +100bp; plus
+%   (3) the premium's expectation content is regime-invariant BY CONSTRUCTION (resolution C:
+%       the premium reads the BELIEF pv_u_gap literal in all three regimes).
+% The depth ordering is REPORTED as informational. Do not re-promote it to a ruling.
+% ---------------------------------------------------------------------------------------------
+pp('ordering (INFORMATIONAL, not ruled -- spread %.4f pp): %s shallowest ... %s deepest.', ...
+   max(trough.yhat)-min(trough.yhat), regnames{shallowest}, regnames{deepest});
+pp('  components (100bp eps_i):  %-7s %-9s %-9s %-9s %s', 'regime','ln_C','ln_IB','ln_IH','i_10y(pp ann.)');
+sign_ok = true; rate_ok = true;
+for k = 1:3
+    pp('    %-22s %+8.4f %+9.4f %+9.4f %+9.4f', regnames{k}, ...
+       trough.C(k), trough.IB(k), trough.IH(k), 4*trough.i10y(k));
+    if any([trough.C(k) trough.IB(k) trough.IH(k) trough.lnQ(k)] > 0), sign_ok = false; end
+    if ~(trough.i10y(k) > 0), rate_ok = false; end
+end
+if sign_ok && rate_ok
+    pp('§11.1 RULED PROPERTY HOLDS: every component falls and the 10y rises in ALL THREE regimes');
+    pp('  (register 1.-56; the depth ranking above is informational and is NOT the ruling).');
 else
-    pp('*** ORDERING CHANGED: deepest regime is %s, not MCE -- §11.1 (as re-adjudicated 2026-08-14) BROKEN, re-read register 1.-48 before citing. ***', regnames{deepest});
+    pp('*** §11.1 RULED PROPERTY BROKEN -- component sign_ok=%d, 10y rate_ok=%d.', sign_ok, rate_ok);
+    pp('*** This is the §1.-48 failure mode (wrong-signed component / long rate outside evidence),');
+    pp('*** NOT a depth reshuffle. Re-read register 1.-48 and 1.-56 before citing §11.1. ***');
 end
 
 fclose(fid);

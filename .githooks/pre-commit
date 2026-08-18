@@ -232,6 +232,31 @@ def main():
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
 
+    # ---- Check P: paper-IRF guard (2026-08-18) ----
+    # Trigger: staged S11/table tex, or the pin file itself (a re-pin can move the numbers).
+    # Rationale (register §1.-56): S11.1 asserted "full MCE is the deepest regime" after the
+    # model had stopped delivering it, and tab_s11_regime_comparison.tex carried a whole table
+    # of superseded IRF numbers (-0.535/-0.489/-0.527 against a live -0.336/-0.325/-0.342)
+    # under a note claiming every row was read from CURRENT_IRF_PINS.txt. Check F reads the
+    # pin file's provenance, Check G reads parameter VALUES, Check I reads DIMENSIONS -- none
+    # reads an IRF number in prose. This does.
+    irf_files = re.compile(r"^(documentation/rdp/(sections/S11_properties|tables/tab_s11_regime_comparison)\.tex"
+                           r"|dynare/pins/CURRENT_IRF_PINS\.txt)$")
+    if check_all or any(irf_files.match(f) for f in staged):
+        guard = os.path.join(REPO, "dynare", "aux", "check_paper_irf.py")
+        if not os.path.isfile(guard):
+            print(f"{YEL}[paper-irf] WARN: check_paper_irf.py not found; skipped Check P{RST}")
+        else:
+            r = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+            if r.returncode != 0:
+                print(f"\n{RED}==== paper-IRF gate (Check P): BLOCKED ===={RST}")
+                print(r.stdout.rstrip())
+                print(f"\n  CURRENT_IRF_PINS.txt is authoritative. Regenerate it end-to-end with")
+                print(f"  matlab -sd dynare -batch \"repin_irf\", then update the paper to match.")
+                print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+                return 1
+            print(r.stdout.rstrip())
+
     if not (touch_literals or touch_hsources):
         return 0  # nothing belief-related staged
 

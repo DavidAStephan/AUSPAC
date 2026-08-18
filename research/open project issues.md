@@ -446,6 +446,63 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
+### 1.-56 ★★★ 2026-08-18: §11.1's REGIME ORDERING WAS STALE — **RE-ADJUDICATED: the depth ranking is DEMOTED to informational and the RULED property is now the component-sign + long-rate invariant, which HOLDS in all three regimes with margin. The paper's whole §11.1 IRF table had decoupled from the pin file; Check P built to stop that recurring.** `au_pac.mod` UNTOUCHED.
+
+<!-- model-sha1: 02d7646888d7d21b6b10e87bee0508e1c607019f | repo-head: 5ec62650 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Surfaced by re-running the battery at §1.-55 and confirmed pre-existing there. Evidence:
+`research/pac_companions_2026-08-18/regime_ordering_probe.m` + `results_regime_ordering_R{0,1,2}.txt`.
+
+- **THE STALENESS.** `repin_irf`'s guard asserted §11.1 as re-adjudicated at §1.-48 — "ordering MCE
+  DEEPEST". The model gives `ln_Q` **VAR −0.3619 / MCE −0.3535 / HYBRID −0.3757**, i.e. MCE
+  *shallowest*. ⚠ The cause is in the register already: **§1.-50(b) cut `chi_i10y_pv` 4.00 → 1.00
+  later the SAME DAY as §1.-48**, shrinking the very premium channel that had delivered
+  MCE-deepest. The paper documents that re-sizing at the *end* of the same paragraph whose *opening*
+  asserts the ordering, and nobody noticed the first invalidates the second.
+- **★★★ THE RE-ADJUDICATION: the depth ranking cannot bear a ruling and is DEMOTED.** It has taken
+  **four different values across five vintages** (Hybrid-deepest ≤07-28; MCE-deepest 08-02..08-07;
+  MCE-shallowest 08-08..08-14; MCE-deepest at §1.-48; MCE-shallowest now) on a spread of
+  **~0.02 pp**. Ruled twice, broke twice. **The RULED property is now the invariant that carries the
+  mechanism** — and it is what §1.-48 was actually defending: in **every** regime (1) every
+  expenditure component FALLS on a tightening, and (2) the 10-year rate RISES. Plus (3) the
+  premium's expectation content is regime-invariant by construction (§1.-48 resolution C, unchanged).
+- **MEASURED — the invariant holds with margin**, and the §1.-48 defect is fully repaired:
+
+  | 100bp eps_i | `ln_C` | `ln_IB` | `ln_IH` | `i_10y` (pp ann.) |
+  |---|---|---|---|---|
+  | VAR | −0.589 | −2.135 | −0.796 | **+0.058** |
+  | MCE | −0.551 | **−3.693** | −0.863 | **+0.299** |
+  | HYBRID | −0.597 | −3.001 | −0.774 | **+0.255** |
+
+  MCE business investment — the component that was **wrong-signed at +1.05 %** when §1.-48 found the
+  defect — is now the *largest* decline of the three. Both forward regimes' 10y sit **inside the AU
+  event-study band of +20..40bp** (the §1.-48 defect had it rallying −0.58pp, "far outside evidence").
+- **★★ MCE-shallowest is now the FAMILY-CONSISTENT outcome, not a return of the artifact.** In the
+  08-08..08-14 window shallowness was *bought* by an investment channel running in reverse; it is now
+  delivered by forward-looking smoothing with every component still contracting — **MCE `u_gap` peaks
+  +0.156 pp against VAR's +0.304, and MCE employment −0.19 % against −0.38 %**. That is exactly
+  FR-BDF's own pattern (wp736 Figs 6.2.2/A.2), which §1.-48 itself cited as the legitimate route to
+  MCE-shallowest. The unemployment gap separates the regimes by **0.15 pp against output's 0.02 pp**
+  — which is *why* the ruling belongs on component behaviour, not on output-trough depth.
+- **`repin_irf` re-pointed**: it now asserts the invariant (and fails loudly on a wrong-signed
+  component or a rallying long rate — the real §1.-48 failure mode) while *reporting* the ordering
+  with its spread. It emits the component/long-rate block into `CURRENT_IRF_PINS.txt`.
+- **★★★ THE PAPER HAD DECOUPLED WHOLESALE, and nothing could see it.** `tab_s11_regime_comparison`
+  carried output-gap troughs **−0.535/−0.489/−0.527** against a live −0.336/−0.325/−0.342, the
+  headline `eq:monetary_headline` block was a vintage behind, and the s_gap row's note ("only the
+  backward VAR regime's largest move is a late depreciation") had become false. The table's own note
+  claimed *"every row is read from CURRENT_IRF_PINS.txt"* — **no row was.** All refreshed, plus new
+  component rows carrying the ruled invariant.
+- **★★ CHECK P BUILT** (`dynare/aux/check_paper_irf.py`, pre-commit; fires on staged S11/table `.tex`
+  or the pin file). Check F reads the pin file's *provenance*, Check G reads *parameter values*,
+  Check I reads *dimensions* — **none reads an IRF number in prose**, which is why a whole stale
+  table survived every guard. 30 claims checked against an EXPLICIT registry (no prose inference, so
+  no false positives); tolerance is half a unit in the last published digit. **Verified by two
+  positive controls**: re-planting the superseded −0.489 table cell and the −0.377 headline are both
+  caught. ⚠ Note for future guard work: my *first* control was a broken test (a perl `\;` matched a
+  bare `;`, so the substitution silently no-op'd and the guard "passed") — a control that does not
+  visibly fail proves nothing; assert the plant landed.
+
 ### 1.-55 ★★★ 2026-08-18: THE FIVE OPEN BELIEF-COMPANION DIVERGENCES **ALL CLOSED** — **two were never defects, two were stale-but-inert (SYNCED), one (`rho_pop`) was real and is now PROMOTED with the full §3 battery. The employment 2.1x gap is EXPLAINED and all three causes §1.-54 named are REFUTED.** `au_pac.mod` changed by ONE h-vector coefficient; NOT COMMITTED.
 
 <!-- model-sha1: 93ed879f6dc8eb98b9476e8f92a18ebcf28c5cce | repo-head: d90f2fd9 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->

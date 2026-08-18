@@ -1,7 +1,10 @@
 %% tab_s11_regime_comparison.tex
 %% Table: Regime comparison for 100bp monetary tightening.
-%% Source: dynare/pins/CURRENT_IRF_PINS.txt (authoritative); paper_sections/17-model-properties.md
-%%         Table 17.2.  \input from sections/S11_properties.tex.
+%% Source: dynare/pins/CURRENT_IRF_PINS.txt (authoritative); component rows and the long rate
+%%         from repin_irf.m's §11.1 invariant block (register 1.-56).  \input from
+%%         sections/S11_properties.tex.
+%% REFRESHED 2026-08-18 (register 1.-56): every numeric row had decoupled from the pin file --
+%% the previous vintage still carried the pre-§1.-50 values (output gap -0.535/-0.489/-0.527).
 \begin{table}[htbp]
 \caption{100\,bp Monetary Tightening by Expectation Regime}
 \label{tab:regime_comparison}
@@ -23,15 +26,26 @@
 \multicolumn{2}{c}{\textbf{Hybrid (\texttt{R=2})}} \\
 \midrule
 Output gap $\gap{y}^{au}$ (\%)
-  & -0.535 & @Q7 & -0.489 & @Q5 & -0.527 & @Q6 \\
+  & -0.336 & @Q7 & -0.325 & @Q6 & -0.342 & @Q7 \\
 Real GDP $\ln Q$ (\%)
-  & -0.551 & @Q7 & -0.480 & @Q5 & -0.543 & @Q6 \\
+  & -0.362 & @Q8 & -0.354 & @Q6 & -0.376 & @Q7 \\
 Unemployment gap $u^{gap}$ (pp)
-  & {+0.465} & @Q11 & {+0.220} & @Q8 & {+0.460} & @Q11 \\
+  & {+0.304} & @Q12 & {+0.156} & @Q9 & {+0.311} & @Q11 \\
 Report-only $u^{meas}_{rep}$ (pp)
-  & {+0.364} & @Q10 & {+0.177} & @Q7 & {+0.362} & @Q10 \\
+  & {+0.238} & @Q11 & {+0.125} & @Q8 & {+0.245} & @Q10 \\
 Exchange rate $s^{gap}$ (\%)
-  & +0.893 & @Q17 & -0.796 & @Q3 & -0.418 & @Q3 \\
+  & -0.602 & @Q7 & -0.525 & @Q3 & -0.382 & @Q2 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Ruled invariant: every component falls, and the long rate rises,
+in all three regimes}} \\
+Consumption $\ln C$ (\%)
+  & -0.589 & @Q11 & -0.551 & @Q9 & -0.597 & @Q11 \\
+Business investment $\ln IB$ (\%)
+  & -2.135 & @Q10 & -3.693 & @Q12 & -3.001 & @Q9 \\
+Dwelling investment $\ln IH$ (\%)
+  & -0.796 & @Q7 & -0.863 & @Q6 & -0.774 & @Q6 \\
+Ten-year rate $i^{10y}$ (pp ann.)
+  & {+0.058} & @Q21 & {+0.299} & @Q1 & {+0.255} & @Q1 \\
 \midrule
 $n_{\exp}$ (BK jumpers)
   & \multicolumn{2}{c}{0 (backward)} &
@@ -39,8 +53,8 @@ $n_{\exp}$ (BK jumpers)
     \multicolumn{2}{c}{3} \\
 $\max|\mathrm{eig}|$
   & \multicolumn{2}{c}{1.000} &
-    \multicolumn{2}{c}{2.217} &
-    \multicolumn{2}{c}{1.091} \\
+    \multicolumn{2}{c}{2.221} &
+    \multicolumn{2}{c}{1.089} \\
 Gate
   & \multicolumn{2}{c}{\textbf{PASS}} &
     \multicolumn{2}{c}{\textbf{PASS}} &
@@ -50,14 +64,16 @@ Gate
 \end{center}
 \medskip
 \noindent\small\textit{Note:} Shock scale $0.25/\sigma_{\varepsilon^i} \approx 2.26$
-(100\,bp annualised).  Every row is read from \texttt{CURRENT\_IRF\_PINS.txt}
-(current vintage), which carries the unemployment-gap and exchange-rate peaks for
-all three regimes; eigenvalue signatures from
+(100\,bp annualised).  The upper rows are read from \texttt{CURRENT\_IRF\_PINS.txt}
+(current vintage); the component and long-rate rows are emitted by the §11.1 invariant block of
+\texttt{repin\_irf.m}, which asserts them on every re-pin; eigenvalue signatures from
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}.
 $s^{gap}$ sign convention: negative $=$ appreciation; the row reports the largest response over
-the horizon, not the impact value.  Both forward regimes, where the UIP present value prices
-the expected rate path in on impact, have an appreciation as their pinned peak (Q3); only the
-backward VAR regime's largest move is a late depreciation.
-The output-gap ordering across the three regimes has been separated and mechanism-tested since
-the 2026-08-08 theta-zero closure --- see the discussion following this table.
+the horizon, not the impact value.  All three regimes now have an appreciation as their pinned
+peak, the forward regimes early (Q2--Q3), where the UIP present value prices the expected rate
+path in on impact, and the backward VAR regime later (Q7).
+The middle block is the \emph{ruled} property of §11.1 (register 1.-56); the depth ordering of
+the output-gap troughs across regimes is reported as informational only --- the three sit within
+$0.02$\,pp of one another and the ranking is not adjudicated.  See the discussion following this
+table.
 \end{table}

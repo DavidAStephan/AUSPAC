@@ -137,7 +137,15 @@ Its §3 is the **standing gate battery** to run after any parameter or data chan
     the battery rather than with the cheap checks because a companion regen is exactly the event
     that can leave a state wired but weightless. See the fuller note below.
 
-Five further MATLAB-free checks, cheap enough to run any time:
+Six further MATLAB-free checks, cheap enough to run any time:
+`python3 dynare/aux/check_paper_irf.py` (**Check P**, the paper-IRF guard — pre-commit, fires on
+staged `S11_properties.tex` / `tab_s11_regime_comparison.tex` or `CURRENT_IRF_PINS.txt`. Checks the
+RDP's monetary-IRF numbers against the pin file from an **explicit claim registry**, so it has no
+false positives and an unguarded claim shows up as a visible registry gap rather than silence.
+Built 2026-08-18 after §11.1's whole regime table was found a vintage behind — output-gap troughs
+−0.535/−0.489/−0.527 against a live −0.336/−0.325/−0.342 — under a note claiming every row was read
+from the pin file. Check F reads the pin file's *provenance*, Check G *parameter values*, Check I
+*dimensions*; **none reads an IRF number in prose**, which is how it survived every guard);
 `python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);
 `python3 dynare/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
 survivor** — it reported 43 `h_pac_*` false positives before it learned to shield families that
