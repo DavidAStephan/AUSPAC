@@ -481,17 +481,21 @@ the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_
   HOLDS in all three regimes; `derive_nominal_pins` 4/4 + `derive_supply_pins` PASS; Checks E/J/M/N +
   dead-names PASS (J took the `chi_i10y_pv` zero into the ratchet with this entry as justification).
   GN + C21 re-run at correct CWD (first attempts were path errors, not model failures) — see the
-  session log. ⚠ **Year-ended CPI trough now −0.271 vs the RBA comparator band −0.10..−0.25**
-  (first-year −0.128 inside; nominal gate wall passed with headroom) — the deeper real response
-  carries the y/y CPI 8% past the band's deep edge; DISCLOSED, adjudication owed if the RDP keeps
-  citing the band. C18 bands + appendix checks + paper §11.1/Check-P refresh in this session's
+  session log. **DISCLOSED (comparator, not a blocker — see the §3 ruling): year-ended CPI trough
+  −0.271 against the RBA comparator band −0.10..−0.25** (first-year −0.128 is inside; the nominal
+  gate WALL `pi_au<0.15` passed with headroom at −0.0742). The deeper real response carries the
+  y/y CPI ~8% past the band's deep edge. Double-checked as the band asks: the number reproduces
+  from two independent paths (pin file + `ecb_shock_matrix.m`), and it is the arithmetic
+  consequence of the repaired term structure — the same repair that moved GDP −0.336 → −0.487 and
+  put all three regimes' 10y inside their own comparator band. **Nothing is owed and nothing is to
+  be tuned**; the RDP states the value and the band together. C18 bands + appendix checks + paper §11.1/Check-P refresh in this session's
   remaining log. **Tier-3 OWED AT COMMIT** (clean-tree gate).
 - **OWED.** (1) ESAT-BVAR conditional re-fit of the rescaled rule legs at `a1_i = 0.93` (the rescale
   is a disclosed LR-preserving transcription, not an estimate). (2) The 1.-21 expected-gap
   instrument — now ALSO the reopening trigger for `chi_i10y_pv = 0`. (3) The comparison's P6–P9
   (C/GDP + N/GDP ratio disclosure, world-demand gap absorption, cost-push signs, pins housekeeping:
-  levels + `eps_wdr` + per-regime conditionals in `repin_irf`). (4) The y/y CPI band adjudication
-  above. **Fix-C's perimeter**: this entry re-adjudicates the 0.85 compromise on new quantitative
+  levels + `eps_wdr` + per-regime conditionals in `repin_irf`). (4) — *(discharged: the y/y CPI comparator is a
+  disclosure, per the §3 ruling, not an adjudication)*. **Fix-C's perimeter**: this entry re-adjudicates the 0.85 compromise on new quantitative
   evidence under the principal's alignment mandate; Fix-C's other components (normalised FX weight,
   backward production default) are UNTOUCHED.
 
@@ -6718,6 +6722,28 @@ Open **register items** on record:
   alpha_wtH_y sign instability — both documented in-file at the parameter.
 
 ## 3. Standing per-vintage battery (after ANY parameter/data change)
+
+> **RULED 2026-08-18 (principal): comparator bands are WARNINGS, not blockers — and they are a
+> different object from the gate walls.**
+>
+> - **Comparator bands** — the RBA year-ended-CPI band `−0.10..−0.25 pp`, the AU event-study 10y
+>   band `+20..40 bp per +100 bp`, and any family-magnitude range quoted from FR-BDF / ECB-BASE /
+>   ECB-(RE)BASE / peer AU models — are **prompts to double-check a result and disclose it**. They
+>   never stop an implementation, and a number outside one is **not a defect by that fact alone**.
+>   Obligation when outside: re-verify, state plainly that it is outside and by how much, record
+>   why the model produces it. **No obligation to tune back into the band** — tuning against a
+>   significant estimate would violate the standing "never impose a stylised fact" rule.
+> - **Gate walls DO block**: `check_bk*` SANE magnitude (`|yhat_au|<2%`, `|s_gap|<5%`), nominal
+>   bounds (`pi_au<0.15`, `pi_w<0.50`), reversion, FX sign/phase, BK determinacy, identity
+>   residuals, and every ratchet (`EIG_PIN`, `zero_loaded_pin`, `pv_literal_hashes`,
+>   `target_convention_pin`). Correctness assertions, not empirical comparisons.
+> - **Test:** does a gate compute a pass/fail flag from it? Wall. Is it only *printed beside* a
+>   number — as `repin_irf.m` prints the RBA band at battery item 5? Comparator.
+>
+> Recorded because §1.-57 left a "⚠ adjudication owed" against the RBA CPI band, which reads as a
+> blocker and is not one. That item is **discharged as a disclosure**, below and at §1.-57.
+> Prior related ruling: [[feedback_no_std_matching]] retired std-vs-data yardsticks on the same
+> logic — a yardstick that is not a criterion must not be allowed to act like one.
 
 1. `matlab -sd dynare -batch "check_bk_var"`, `"check_bk"`, and
    `DYN_FLAGS="-DREGIME=1" matlab -sd dynare -batch "check_bk"` — all three stability gates.

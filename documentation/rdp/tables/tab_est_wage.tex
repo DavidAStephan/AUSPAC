@@ -19,7 +19,7 @@ $\lambda_{w}$    & Own-lag persistence (constrained OLS)         & 0.4979 &     
 $\gamma_{w}$     & CPI-indexation weight                         & 0.0000 &       & Estimated (wrong-signed, binds at zero) \\
 $1-\lambda_{w}-\gamma_{w}$ & Trend-inflation anchor weight       & 0.5021 &       & Implied \\
 $1-\lambda_{w}$  & Trend-productivity passthrough                & 0.5021 &       & Implied \\
-$\kappa_{w}$     & Slack slope on $\PV(\tilde{u})$              & 417.24  &       & Calibrated--disclosed (reclassified 2026-07-26; see note) \\
+$\kappa_{w}$     & Slack slope on $\PV(\tilde{u})$              & 280.23  &       & Calibrated--disclosed (reclassified 2026-07-26; see note) \\
 $\lambda_{rw}$   & Wage-norm EC speed, flow $rw\_gap$            & 0.0300 &       & Calibrated (FR-BDF) \\
 $\lambda_{rw,lvl}$ & Wage-norm EC speed, level $\ln rw^{level}$ & 0.0550 &       & Calibrated (H1 labour-share anchor) \\
 $\kappa_{spill}$ & Mining build-phase wage spillover             & 0.3908 &       & Estimated (insig., $t = 0.64$) \\
@@ -40,11 +40,11 @@ A2302915V, compensation of employees divided by employment), estimated on
 1993:Q1--2024:Q4 ($N = 126$). The constrained solve imposes non-negativity
 (\texttt{quadprog}); $\gamma_{w} = 0$ binds and the constrained solve returns $\lambda_{w}
 = 0.4979$ (corrected; log-of-logs bug in $\Delta\ln\mathrm{prod}$ biased the prior estimate
-0.3858$\rightarrow$0.356 downward; fix-fleet A3, 2026-07-24; unconstrained 0.5056, $t=6.46$). The live $\kappa_{w} = 417.24$ is a
+0.3858$\rightarrow$0.356 downward; fix-fleet A3, 2026-07-24; unconstrained 0.5056, $t=6.46$). The live $\kappa_{w} = 280.23$ is a
 two-step rescale of the slope 0.3432 per unit unemployment gap:
 the units-correct fraction-class rescale yields $0.3432 \times 100 = 34.32$ (\%/q per pp),
 and dividing by the companion-simulated PV scale $\approx 0.082254$ gives
-$34.32/0.082254 = 417.24$ --- the same slope, expressed per unit of the present-value
+$34.32/0.12246936 = 280.23$ --- the same slope, expressed per unit of the present-value
 unemployment gap.
 Provenance of the 0.3432 multiplicand, corrected 2026-07-26
 (\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}): it is the constrained-QP

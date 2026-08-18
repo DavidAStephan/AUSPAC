@@ -268,6 +268,22 @@ decoupled from the model at least three times.
 - **Coefficient policy:** impose theory targets, estimate speeds and short-run dynamics,
   calibrate only where unidentified — and disclose when you calibrate.
 - **Never impose a stylised fact against a significant estimate** (lesson, 2026-06-14).
+- **Comparator bands are WARNINGS, not blockers** (ruled 2026-08-18). The empirical comparator
+  bands — the RBA year-ended-CPI band `−0.10..−0.25 pp`, the AU event-study 10y band
+  `+20..40 bp per +100 bp`, and any family-magnitude range quoted from FR-BDF / ECB-BASE /
+  ECB-(RE)BASE / peer AU models — exist to make you **double-check a result and disclose it**.
+  They do **not** stop an implementation, and a result outside one is not a defect by that fact
+  alone. Landing outside a band obliges you to: re-verify the number, say plainly that it sits
+  outside and by how much, and record why the model produces it. It does not oblige you to tune
+  the model back into the band — doing so against an estimate would violate the rule above.
+  ⚠ **This does NOT extend to the gate walls, which DO block:** `check_bk*`'s SANE magnitude
+  (`|yhat_au|<2%`, `|s_gap|<5%`) and nominal bounds (`pi_au<0.15`, `pi_w<0.50`), reversion,
+  the FX sign/phase legs, BK determinacy, identity residuals, and every ratchet pin
+  (`EIG_PIN`, `zero_loaded_pin`, `pv_literal_hashes`, `target_convention_pin`). Those are
+  correctness assertions, not empirical comparisons; a failure there is a stop.
+  **Test for which kind you are looking at:** does a gate script compute a pass/fail flag from
+  it? If yes it is a wall; if it is only *printed beside* a number (as `repin_irf.m` prints the
+  RBA band) it is a comparator.
 
 ## Conventions
 

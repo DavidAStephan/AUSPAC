@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 02d7646888..., HEAD d90f2fd95b, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-18T15:27:04)
+% Source: dynare/aux/model_object.json (mod_sha1 a1782a6603..., HEAD 08de1b8836, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-18T19:33:14)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -176,7 +176,7 @@
 \texttt{d2y\_ss} & LR DSR slope on i\_lh (pp per \%/q = 4$\times$ annual debt/income) & 5.9098 & Cal \\
 \texttt{dep2y\_ss} & LR deposit-income slope (4$\times$ deposit/income) & 3.1939 & Cal \\
 \texttt{kappa\_dsr\_d2y} & DSR response to leverage gap ($\approx$ SS debt-service rate) & 0.05 & Cal \\
-\texttt{kappa\_w} & Wage-Phillips slack slope on the present-value of the unemployment gap (\texttt{pv\_u\_gap}) & 417.2426 & Cal-D \\
+\texttt{kappa\_w} & Wage-Phillips slack slope on the present-value of the unemployment gap (\texttt{pv\_u\_gap}) & 280.2334 & Cal-D \\
 \texttt{n\_q\_nmk} & Non-market employment accelerator (BK-verified) & 0.2538 & Est \\
 \texttt{rho\_DSR} & DSR-gap persistence (estimate\_leverage\_d2y.m) & 0.2897 & Est \\
 \texttt{rho\_d2y} & Leverage-gap persistence (Hamilton filter; t = 10.1; RBA E2 housing debt/income) & 0.68 & Est \\
@@ -341,7 +341,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{rho\_MAPU} & Housing-investment forecaster smoothing & 0.80 & Cal \\
 
 \multicolumn{4}{l}{\textit{Miscellaneous and I-O}}\\[2pt]
-\texttt{a1\_i} & belief rate persistence (monotone AR(1)) & 0.85 & \textsc{[status?]} \\
+\texttt{a1\_i} & belief rate persistence (monotone AR(1)) & 0.93 & \textsc{[status?]} \\
 \texttt{a2\_i} & belief AR(2) second-lag OFF (b\_i\_gap\_lag inert; kept for optional re-activation) & 0.0 & \textsc{[status?]} \\
 \texttt{a\_c\_PAYG} & === PAC c block policy function (frozen belief-VAR projection) === & -0.23866348448687355 & Cal \\
 \texttt{a\_c\_pv} & XM-C3 (2026-08-09): weight on the EXPECTED-minus-CURRENT income tilt (pv\_yh - yh\_ratio\_hat)\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
@@ -359,7 +359,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{alpha\_c\_r} & direct real-rate Euler channel OFF (ECB consumption has no direct real-rate term) & 0 & \textsc{[status?]} \\
 \texttt{alpha\_c\_w} & RETIRED: wealth from SR equation (now in LR c\_hat via a\_c\_w; keeping for traceability) & 0.0 & Cal \\
 \texttt{alpha\_h\_y} & labour-hoarding accelerator (yhat\_au up -> hours up) & 0.50 & \textsc{[status?]} \\
-\texttt{alpha\_i\_belief} & belief-rule inflation leg (ESAT-BVAR 2026-07-03 final; separate from live alpha\_i) & 0.0441 & \textsc{[status?]} \\
+\texttt{alpha\_i\_belief} & belief-rule inflation leg (ESAT-BVAR 2026-07-03 final; separate from live alpha\_i) & 0.0206 & \textsc{[status?]} \\
 \texttt{alpha\_i\_live} & Taylor-principle live inflation response & 0.3001 & \textsc{[status?]} \\
 \texttt{alpha\_lev\_y} & leverage gap responds to output gap (closes the accelerator loop) & 0.4971 & \textsc{[status?]} \\
 \texttt{alpha\_lfp\_u} & discouraged-worker feedback (u\_gap up -> participation down) & -0.15 & \textsc{[status?]} \\
@@ -395,13 +395,13 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{beta\_pib\_m} & BI deflator import-price loading & 0.0927 & \textsc{[status?]} \\
 \texttt{beta\_pih\_m} & housing-inv deflator import-price loading (insig) & -0.0318 & \textsc{[status?]} \\
 \texttt{beta\_pm\_com} & import-price commodity passthrough (from pi\_m equation) & 0.2207 & \textsc{[status?]} \\
-\texttt{beta\_u\_belief} & NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them. & 0.099 & \textsc{[status?]} \\
+\texttt{beta\_u\_belief} & NATIVE percent-units value (= 9.90/100; the ESAT-BVAR 2026-07-03 posterior 0.0992 was promoted ROUNDED to 9.90 model units -- the committed product 9.90 is the invariant, so the native literal is 0.099, NOT 0.0992). x100 fraction-class bridge now EXPLICIT in the b\_i\_gap eq (100*b\_u\_gap) -- B13 Phase 1, 2026-07-25; 0.099*100==9.90 IEEE-exact (asserted at edit). CONTEMPORANEOUS b\_u\_gap: ~the LR-matched live response, stable under the triangular A0 (was explosive under lag-1 feedback; superseded the 2.73 compromise). NB: the six aux/aux\_*.mod h-generators keep their own 9.90 literals (frozen companion vintage, numerically identical product) -- do NOT "sync" them. & 0.0462 & \textsc{[status?]} \\
 \texttt{beta\_uip} & commodity-currency term: AUD appreciates with world commodity prices. Enters s\_gap with a MINUS (s\_gap up = & 0.92 & \textsc{[status?]} \\
 \texttt{beta\_w} & Quarterly PV decay 0.98 for pv\_u\_gap, the slack term in the wage Phillips curve; it shrinks u\_gap, and kappa\_w is scaled up to offset.\,\textsuperscript{\dag} & 0.98 & \textsc{[status?]} \\
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{chi\_csup} & Stage H. DISABLE SWITCH: 0 zeroes the dln\_c/ln\_C push AND collapses\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_i10y\_pv} & RE-SIZED 2026-08-14 (register 1.-50 (b), calibrated-disclosed; was 4.00, CANDIDATE 2026-08-08).\,\textsuperscript{\dag} & 1.00 & \textsc{[status?]} \\
+\texttt{chi\_i10y\_pv} & SET TO 0 2026-08-18 (was 1.00, re-sized 2026-08-14 register 1.-50(b); before that 4.00).\,\textsuperscript{\dag} & 0 & \textsc{[status?]} \\
 \texttt{chi\_i10y\_u} & TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray\,\textsuperscript{\dag} & 0 & \textsc{[status?]} \\
 \texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor = imp\_ih/0.161. DISABLE = 1.\,\textsuperscript{\dag} & 1.132838509317 & \textsc{[status?]} \\
 \texttt{chi\_iad\_x} & AU export import-content factor = imp\_x/0.337. DISABLE = 1.\,\textsuperscript{\dag} & 0.359863501484 & \textsc{[status?]} \\
