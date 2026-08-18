@@ -73,7 +73,23 @@ a_n_pi          = 0.0;          a_n_u           = 0.0;
 rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        = 0.3839;
 
 // Round 5: demographic trend
-rho_pop         = 0.95;         a_n_pop         = 1.0;
+// SYNCED to au_pac.mod 2026-08-18 (register 1.-55): rho_pop 0.95 -> 0.5579. Unambiguous
+// staleness against the 2026-07-23 fix-fleet promotion -- IDENTICAL equation on both sides
+// (dln_pop_bar = rho_pop*dln_pop_bar(-1) + eps_pop_bar; live au_pac.mod:3236, here :~181),
+// same unit loading a_n_pop = 1.0, no units bridge and no _belief twin, so the companion was
+// simply propagating population shocks at 0.95 while the model it forecasts runs 0.5579.
+// NOTE it is NOT the cause of the 2.1x/7-quarter monetary expectation gap that surfaced it:
+// eps_i never moves dln_pop_bar, so this state contributes EXACTLY 0 to the monetary IRF
+// (measured 0.000000 over 60 quarters) despite carrying the largest loading in h_pac_n_nm.
+// It bites on the POPULATION shock, where the sync is a measured improvement against
+// REGIME=1's exact forward solution (+11.135 @Q2): the expectation goes 17.657 -> 15.021,
+// cutting the error 6.522 -> 3.886 (-40%), and ln_n_level_nm falls 51.47 -> 48.75 (-5.3%).
+// Live AU shock class -- the 2022-24 migration surge, the same channel 1.-53 found driving
+// house prices. Re-mint moves exactly ONE of 22 coefficients:
+//   h_pac_n_nm_var_dln_pop_bar_lag_1  0.694422 -> 0.588090
+// Evidence: research/pac_companions_2026-08-18/ (results_pop_shock_R{0,1}.txt,
+// results_hvec_counterfactuals.txt CF-B).
+rho_pop         = 0.5579;       a_n_pop         = 1.0;
 
 // Employment PAC short-run (L2 OLS — au_pac.mod lines 665-672, 1906-1908)
 b0_n            =  0.5034;      // re-transcribed 2026-07-03 (current data chain, deep-review C2; was 0.4798)

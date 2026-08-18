@@ -446,9 +446,122 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
+### 1.-55 ★★★ 2026-08-18: THE FIVE OPEN BELIEF-COMPANION DIVERGENCES **ALL CLOSED** — **two were never defects, two were stale-but-inert (SYNCED), one (`rho_pop`) was real and is now PROMOTED with the full §3 battery. The employment 2.1x gap is EXPLAINED and all three causes §1.-54 named are REFUTED.** `au_pac.mod` changed by ONE h-vector coefficient; NOT COMMITTED.
+
+<!-- model-sha1: 93ed879f6dc8eb98b9476e8f92a18ebcf28c5cce | repo-head: d90f2fd9 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Full evidence: **`research/pac_companions_2026-08-18/FINDINGS_pac_companions.md`** + `hvec_decomp.m`,
+`remint_cf.sh`/`diff_inc.py`, `pop_shock_test.m`, `pop_shock_R1.m`, `c_base_object.m` and their
+`results_*.txt`. No `/!\ OPEN` entry from §1.-54 survives in `satellite_fidelity_pin.txt`.
+
+- **Method: the counterfactual baseline is exact.** Each verdict re-mints a companion h-vector by
+  editing the satellite, running its own Dynare generator, and restoring from git. The **base**
+  re-mint reproduces the committed vector for both companions (24/24 and 22/22 coefficients
+  bit-identical) — that is Tier-3 Leg A passing, so every delta below is measured against an exact
+  baseline rather than a drifting one.
+- **`w_qn_nm` 0.6043 vs 0.583 — VERIFIED BENIGN, not staleness.** Satellite 0.6043 = live
+  `(w_qn_nm + w_qn_ag)` = 0.5830 + 0.0213 **exactly**. Live runs a FIVE-way GVA partition, the
+  satellites a FOUR-way one, and **no satellite carries any agriculture state** (0 references in all
+  six), so each folds `w_qn_ag` into the market share and its weights close to exactly 1.0000.
+  ⚠ Decisive: this is not even an independent satellite convention — **`au_pac.mod:2048`, the LIVE
+  belief block, writes `(w_qn_nm + w_qn_ag)*b_yhat_nm(-1)`** term-for-term identically, because the
+  belief VAR has no agriculture state either. The 2026-08-03 rescale suspicion is dead.
+- **★★ `a_c_y` 0.0 vs 1.0 — THE COMPANION IS CORRECT; the §1.-54 framing is REFUTED.** Not
+  wired-but-weightless: **the two sides are different OBJECTS.** Live's income base
+  `(ln_QN_cyc - ln_QN_g - phi_fo*w_qn_m*ln_QN_m_cyc)/norm_c_inc` accumulates `(dln_y_star - g_y)`
+  (`:2300`) — **de-drifted POTENTIAL output**, `dln_y_star_nm` (`:2354`) being a production function
+  in capital/population/TFP/participation/hours. The aggregation the companion writes and zeroes is
+  a VA-weighted sum of output **GAPS**. Measured: under `eps_i` the live base peaks −0.188 @Q15 and
+  does not revert vs −0.077 @Q5 decaying; under `eps_pop_bar` it is **+47.7 @Q60 and still rising**
+  vs +4.06 @Q5 → 0. The paths are **NEGATIVELY correlated (−0.684 and −0.408)**. Activating `a_c_y`
+  would wire a mean-reverting demand gap in place of a permanent supply-side income level, and it is
+  **not small — 16 of 24 `h_pac_c` coefficients move, 6.1x on `yhat_nm`.** The companion structurally
+  cannot carry the live base: a gap-space belief VAR has no potential-output state — the same class
+  as the pinned `c_hat:pv_yh` and `ib_m_hat:ln_Leff_cyc`, an absent **state class**, not a weightless
+  driver. Income already reaches `c_hat` via `yh_ratio_hat` (**54.6%** of the expectation vs ~4% for
+  `yhat_nm`). ⚠ The zero was deliberate since 2026-06-06 (`1c966689`), its note stripped by the
+  2026-08-12 narrative lift — and **both legs of that note have lapsed** (`b_HtM` retired to 0 on
+  2026-08-09 `04886fea`; the "unit elasticity breaks BK edim 5→7" claim refuted 2026-06-23). The
+  reasoning is now written at the assignment site, because the dead aggregation is a **trap**: it
+  looks like the live channel and invites exactly the reflex sync the doctrine warns against.
+- **`rho_wtH` 0.50 vs 0.766 and `alpha_wtH_u` +0.30 vs 0.0 — STALE, INERT, NOW SYNCED.** Commit
+  `50651067` (2026-07-24, B9) promoted `rho_wtH` to 0.766 (t_NW +13.98) and zeroed `alpha_wtH_u`
+  because **+0.30 was economically wrong-signed**; it touched only `au_pac.mod` + gate reports, so
+  the companion kept both pre-B9 values for 25 days. Measured: syncing leaves `h_pac_c`
+  **bit-identical (24/24)** because `wt_H_real_gap` is a pure **sink** in the companion — nothing
+  reads it. (Consistent with Check J's existing EXPECTED verdict: live loads it at `beta_cl` 0.5135
+  but as `beta_cl*(wt_H_real_gap − yh_inc_agg)`, and `yh_inc_agg` is host-only.) **Applied** — the
+  `b0_ih` class, free to fix and latent rather than benign; the two pin lines are now removed.
+- **★★ `rho_pop` 0.95 vs 0.5579 — A REAL DEFECT, but NOT of the monetary gap it was filed under.**
+  Identical equation both sides, unit-loaded, no bridge, no twin: unambiguous staleness against the
+  2026-07-23 fix fleet. ⚠ **`eps_i` never moves `dln_pop_bar`**, so that state contributes
+  **EXACTLY 0** to the monetary IRF despite carrying the vector's largest loading (0.694422) —
+  re-solving synced leaves the monetary deltas at **0.000000 over all 60 quarters**. On a
+  **population** shock it does bite, and the sync is a measured improvement against the exact
+  benchmark: CF-B moves exactly **one of 22** coefficients (0.694422 → 0.588090), the expectation
+  goes 17.657 → 15.021 against **R1's exact +11.135**, cutting the error 6.522 → 3.886 (**−40%**),
+  and `ln_n_level_nm` falls 51.47 → 48.75 (−5.3%). Live shock class for AU (the 2022–24 migration
+  surge — the same channel §1.-53 found driving house prices). **PROMOTED** (see the battery below).
+- **★★★ THE `rho_pop` PROMOTION AND ITS BATTERY.** Satellite 0.95 → 0.5579, `regen_hpac` →
+  `patch_hpac('--write')` (136/136 matched, **exactly one coefficient moved**:
+  `h_pac_n_nm_var_dln_pop_bar_lag_1` 0.694422 → 0.588090, −15.3%) → `export_model_object`
+  (`mod_sha1` now `02d76468`). Full §3 battery, every item PASS:
+  **all three stability gates PASS with their reports BIT-IDENTICAL to the committed ones** — the
+  strongest possible confirmation, since a monetary IRF *cannot* move when `eps_i` never touches
+  `dln_pop_bar`; GN identity max dev **2.22e-16**; C21 fragility register unchanged (its one diff was
+  a stale header baseline, −0.320 → −0.336, catching up to a pin file that already read −0.336);
+  `repin_irf` + `derive_nominal_pins` (4/4 OK) + `derive_supply_pins` (OK) — **the ONLY line that
+  moved in `CURRENT_IRF_PINS.txt` is the +1% population multiplier, `ln_Q` LR ratio 0.993 → 0.994,
+  i.e. marginally CLOSER to growth-neutral 1.0**; `irf_uncertainty_bands` pin INSIDE the 16–84 band
+  at p52.5; Checks I, J, M, N PASS. ⚠ `check_appendix_tables` 4.4 **correctly FAILED** on the stale
+  RDP sidecar (the documented consumer-side coupling) — regenerated with `make_appendix_tables.py`,
+  now 9/9 PASS, and `check_appendix_b` 6/6. ⚠ **Tier-3 Leg A verified the safe way** (`regen_hpac` +
+  `patch_hpac` dry run → 136/136, empty change table). The **full four-leg `check_tier3_sync.sh` was
+  NOT run: it requires a clean `au_pac.mod` and does `git checkout -- dynare/au_pac.mod` on a dirty
+  one, which would have destroyed the uncommitted splice. Run it after committing.**
+- **⚠⚠ PRE-EXISTING, NOT CAUSED BY THIS CHANGE — two stale assertions surfaced by re-running the
+  battery.** (1) **`repin_irf`'s regime-ordering guard FIRES**: it asserts §11.1's "MCE deepest", but
+  the model gives `ln_Q` VAR −0.3619 / MCE −0.3535 / **HYBRID −0.3757 (deepest)**. Proven
+  pre-existing: the **committed** gate reports already carry `yhat_au` VAR −0.3361, HYBRID −0.3419,
+  MCE −0.3246 — HYBRID deepest — and all three reruns were bit-identical. §11.1 and the §1.-48
+  re-adjudication are **stale and owed a decision**; nothing caught it because `repin_irf` had not
+  been re-run since. (2) Check J advisory: the `pibar_au` verdict line is stale ("no longer
+  weightless"). Also pre-existing — its controlling ratio comes from `h_pac_c` (2.94e-04), a vector
+  this change leaves bit-identical; in `h_pac_n_nm` it moved only 1.05e-06 → 1.23e-06 against a
+  `REL_THRESH` of 1e-3.
+- **★★★ The employment 2.1x / 7-quarter gap is EXPLAINED — all three §1.-54 causes refuted.**
+  (1) "income object AND scale differ, 1.72x smaller" is **wrong: `/w_qn_nm` is a units bridge.**
+  `yhat_nm_dem` is a VA-**weighted** gap (it enters `ln_Q` already weighted, `:2481`, and is defined
+  net of `w_qn_nm*ln_QN_nm`, `:3059`); dividing un-weights it exactly as live reporting does at
+  `:2208`, and the same bridge appears in **five** live equations. Live and satellite both load
+  `a_n_y = 0.257`. **They agree exactly.** (2) `rho_pop`: 0 contribution, above. (3) `ln_rw_level`:
+  −0.0159, already MISSING-OK. **The actual cause is the frozen h-vector itself**: the decomposition
+  (exact to 2.8e-17) shows the expectation is ~**100% its own target's lag** (`n_hat(-1)`, h=0.3225,
+  contribution −0.124 of a −0.120 total; every other state ≤16%). A rule linear in *current* states
+  and dominated by the target's own lag must peak when the target peaks (`n_hat` Q11 → expectation
+  Q12), whereas the exact forward solution peaks early (Q5) and turns positive by Q12 as reversion
+  begins. That is the intrinsic cost of the REGIME=0 approximation, not a companion mis-parameterisation,
+  and **no parameter sync will close it.**
+- **Guard note.** Check N S1 compares a satellite parameter to the **bare** live scalar. Three of the
+  five dissolved or changed character only once the correct live counterpart was found — a derived
+  sum (`w_qn_nm + w_qn_ag`), a units bridge (`yhat_nm_dem/w_qn_nm`), and an object difference. S1
+  cannot see any of those, so pin notes should record the live **expression**, not just the number.
+
 ### 1.-54 ★★ 2026-08-18: ALL SIX PAC EQUATIONS AUDITED after the §1.-53 defect — **no second sign-flip; the two kappa blocks are correct; but CHECK N S1 WAS RUNNING AT ~1/3 COVERAGE (FIXED) and three h-vector companions carry unadjudicated divergences.** `au_pac.mod` UNTOUCHED by this pass.
 
 <!-- model-sha1: 93ed879f6dc8eb98b9476e8f92a18ebcf28c5cce | repo-head: e03dc517 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+> **⚠ CORRECTED BY §1.-55 (same day) ON THREE POINTS — read that entry before citing any of them.**
+> This entry stands as the record of the audit that found them, but three of its conclusions did not
+> survive measurement: (a) the **`w_qn_nm` staleness suspicion is dead** — 0.6043 is exactly the live
+> `(w_qn_nm + w_qn_ag)`, and `au_pac.mod:2048` shows the live belief block writing that same sum;
+> (b) the employment **"income scale 1.72x smaller"** claim is wrong — `/w_qn_nm` is a units bridge
+> and both sides load `a_n_y = 0.257` **identically**; (c) the **`a_c_y` "wired-but-weightless, same
+> shape as §1.-53"** framing is refuted — live's base is a potential-output object and the
+> companion's aggregation is an output gap, the two being *negatively* correlated, so the companion's
+> zero is correct and must stay. Of the five OPEN pins, only **`rho_pop`** was a genuine defect, and
+> it is now promoted. §1.-55 also shows the employment 2.1x/7-quarter gap is **intrinsic to the
+> frozen h-vector**, so none of the three causes named below can close it.
 
 Full evidence: **`research/pac_audit_2026-08-18/FINDINGS_pac_equation_audit.md`** +
 `pac_expectation_audit.m` / `results_pac_audit_R{0,1}.txt`.

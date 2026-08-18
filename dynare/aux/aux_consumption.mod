@@ -69,6 +69,30 @@ w_okun_nm       = 0.885216;    w_okun_nmk      = 0.108147;   w_okun_m        = 0
                                                                           // agriculture excluded (no belief state -- weather-blind by design). Sum = 1 -> okun_coeff keeps its aggregate scale.
 
 rho_yh_aux      =  0.7837;      a_yh_y          = 0.12;         a_yh_u          = -0.07;   % 1.-51 2026-08-14: rho re-estimated on the correct de-drifted object (was 0.93, stale pre-repair provenance); cyclical loadings kept calibrated-disclosed
+// a_c_y = 0 IS CORRECT AND MUST STAY 0 -- do NOT "sync" it to the live 1.0. Adjudicated
+// 2026-08-18 (register 1.-55) after §1.-54 flagged the 0.0-vs-1.0 gap as a possible
+// wired-but-weightless defect of the §1.-53 shape. It is not one: the two sides are
+// DIFFERENT OBJECTS. Live's income base (au_pac.mod c_hat) is
+//     (ln_QN_cyc - ln_QN_g - phi_fo*w_qn_m*ln_QN_m_cyc)/norm_c_inc
+// and ln_QN_cyc accumulates (dln_y_star - g_y) -- de-drifted POTENTIAL output, a
+// production-function object (capital, population, TFP, participation, hours). The
+// aggregation THIS file writes at eq 'var_c' below is a VA-weighted sum of output GAPS.
+// MEASURED (results_c_base_object_R0.txt): the live base does not revert (+47.7 and still
+// rising at Q60 on eps_pop_bar) while the gap aggregation decays to ~0; the two paths are
+// NEGATIVELY correlated -- -0.684 under eps_i, -0.408 under eps_pop_bar; peak ratios 2.4x
+// and 11.7x. Activating a_c_y would therefore not restore the live channel, it would wire a
+// mean-reverting demand gap in place of a permanent supply-side income level -- and it is
+// not small: it moves 16 of 24 h_pac_c coefficients, 6.1x on h_pac_c_var_yhat_nm_lag_1
+// (results_hvec_counterfactuals.txt CF-C). The companion cannot carry the live base at all:
+// this is a gap-space belief VAR with no potential-output state, the same structural class
+// as the pinned MISSING-OK c_hat:pv_yh (a forward object) and ib_m_hat:ln_Leff_cyc. Income
+// still reaches c_hat here through yh_ratio_hat, which carries 54.6% of the expectation
+// (results_hvec_decomp_R0.txt) against ~4% for yhat_nm.
+// The ORIGINAL 2026-06-06 rationale (commit 1c966689, stripped by the 2026-08-12 narrative
+// lift) was "drop current income; PIH tracks permanent -- HtM current-income is in the host
+// b_HtM". BOTH of its legs have since lapsed -- b_HtM was retired to 0 on 2026-08-09
+// (04886fea) and the "unit elasticity breaks BK edim 5->7" constraint was refuted on
+// 2026-06-23 -- so the zero now stands on the object argument above, not on that note.
 rho_c_aux       =  0.0;         a_c_y           = 0.0;          a_c_i           = -0.011455847255369929;     % A2 STAGE 2 2026-08-01: mirrors live effective loading a_c_i/100 = -1.1456/100 (rho_c_aux->0, LR content preserved; was -0.0048 at rho=0.581)
 a_c_pi          =  0.011455847255369929;     % A2 STAGE 2: pair of a_c_i
 a_c_u           = 0.0;          a_c_yh          =  1.0;   // A2 STAGE 2 2026-08-01: synced to realized au_pac.mod (=1-rho_c_aux at rho=0; was 0.419) so the h_pac_c forward forecast is consistent. P1 F3 2026-08-08: the 0.7613 residual-derivation variant was tried and REJECTED (trend-absorption; see au_pac.mod F3 block) — stays 1.0
@@ -78,8 +102,21 @@ rho_piQ         = 0.85;         rho_pm          = 0.2230;       rho_pcom        
 
 // Rounds 4-8: PAYG tax + hand-to-mouth income channels
 rho_tau_PAYG    = 0.92;         a_c_PAYG        = -0.23866348448687355;   % A2 STAGE 2: -0.10 x 2.3866 (mirrors live)
-rho_wtH         = 0.50;         alpha_wtH_y     = 0.50;
-alpha_wtH_u     = 0.30;         alpha_wtH_tau   = -0.40;
+// SYNCED to au_pac.mod 2026-08-18 (register 1.-55). The B9 promotion (commit 50651067,
+// 2026-07-24) changed only au_pac.mod + the gate reports, so this companion kept the
+// PRE-B9 calibration for 25 days: rho_wtH 0.50 (live re-estimated 0.766, t_NW = +13.98)
+// and alpha_wtH_u +0.30 -- the value live ZEROED as economically wrong-signed (higher
+// unemployment cannot raise the real wage bill). h_pac_c is BIT-IDENTICAL before and after
+// this edit (all 24 coefficients; measured, research/pac_companions_2026-08-18/
+// results_hvec_counterfactuals.txt CF-A) because wt_H_real_gap is a pure SINK here -- no
+// companion equation reads it, so it carries zero predictive weight on future c_hat and
+// Tier-3 Leg A is unaffected. Synced anyway: the divergence was latent, not benign, and it
+// is the b0_ih class -- if wt_H_real_gap is ever wired into this companion's c_hat, the
+// vector would otherwise be minted off a wrong-signed u_gap channel. Live c_hat DOES load
+// it (beta_cl = 0.5135) but as beta_cl*(wt_H_real_gap - yh_inc_agg), and yh_inc_agg is
+// host-only -- the P1/F3 seam Check J records as EXPECTED in zero_loaded_verdicts.txt.
+rho_wtH         = 0.766;        alpha_wtH_y     = 0.50;
+alpha_wtH_u     = 0.0;          alpha_wtH_tau   = -0.40;
 
 // Consumption PAC short-run (L2 OLS — au_pac.mod lines 1890-1893)
 b0_c            =  0.2006;   // re-transcribed 2026-07-03 (current data chain, deep-review C2);      // DATA-AUDIT 2026-06-22 (GDP-F3): re-estimated on ABS 5206 HH FCE A2304081W (t=2.56), per ABS-for-AU-data sourcing policy (was 0.2307 off the FRED proxy NAEXKP02; c_star re-anchored to the ABS trend). h_pac_c regenerated from this.

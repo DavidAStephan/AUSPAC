@@ -1,0 +1,46 @@
+pop_shock_test -- REGIME=0. Employment PAC block under a POPULATION-TREND shock.
+Counterfactual applied by set_param_value on the ONE coefficient the CF-B re-mint moved:
+   h_pac_n_nm_var_dln_pop_bar_lag_1 : 0.694422 (committed, rho_pop=0.95)  ->  0.588090 (rho_pop=0.5579 live)
+
+All series x100 (fraction class).
+
+--------------------------------------------------------------------------------
+SHOCK: eps_pop_bar (size 0.25)
+--------------------------------------------------------------------------------
+  pac_expectation_pac_n_nm   committed +17.65697 @Q2     synced +15.02116 @Q3     ratio 1.175
+  ln_n_level_nm              committed +51.47108 @Q4     synced +48.74811 @Q4  
+  n_hat (target)             +23.50047 @Q3     (identical both cases: target law is live-side)
+  max|expectation delta| over 60 quarters: 2.658300
+  max|level delta|        over 60 quarters: 3.437087
+
+   Q   expect(committed)  expect(synced)      delta    level(committed)  level(synced)
+    1         0.000000        0.000000  +0.000000         0.360334       0.360334
+    2        17.656968       14.998668  -2.658300        18.465282      15.806982
+    4        13.469127       12.622655  -0.846472        51.471083      48.748106
+    8         3.154530        3.091334  -0.063196        16.886848      16.714197
+   12        -0.685625       -0.636302  +0.049323        -2.839246      -2.604903
+   20        -1.277667       -1.223533  +0.054134        -6.885566      -6.604327
+   30        -0.848625       -0.824252  +0.024373        -4.926428      -4.795827
+   40        -0.493512       -0.490757  +0.002756        -2.924599      -2.904806
+   60        -0.674314       -0.678468  -0.004155        -3.837087      -3.857125
+
+--------------------------------------------------------------------------------
+SHOCK: eps_i (size 0.25)
+--------------------------------------------------------------------------------
+  pac_expectation_pac_n_nm   committed  -0.12035 @Q12    synced  -0.12035 @Q12    ratio 1.000
+  ln_n_level_nm              committed  -0.61282 @Q13    synced  -0.61282 @Q13 
+  n_hat (target)              -0.38473 @Q11    (identical both cases: target law is live-side)
+  max|expectation delta| over 60 quarters: 0.000000
+  max|level delta|        over 60 quarters: 0.000000
+
+   Q   expect(committed)  expect(synced)      delta    level(committed)  level(synced)
+    1         0.000000        0.000000  +0.000000         0.000229       0.000229
+    2        -0.008476       -0.008476  +0.000000        -0.007232      -0.007232
+    4        -0.025833       -0.025833  +0.000000        -0.036286      -0.036286
+    8        -0.092985       -0.092985  -0.000000        -0.342711      -0.342711
+   12        -0.120349       -0.120349  +0.000000        -0.606453      -0.606453
+   20        -0.049122       -0.049122  +0.000000        -0.278225      -0.278225
+   30        -0.016465       -0.016465  +0.000000        -0.075248      -0.075248
+   40        -0.010781       -0.010781  +0.000000        -0.058257      -0.058257
+   60         0.003768        0.003768  +0.000000         0.016149       0.016149
+

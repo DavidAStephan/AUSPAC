@@ -1,0 +1,26 @@
+pop_shock_R1 -- REGIME=1 (EXACT forward solution), eps_pop_bar 0.25. Series x100.
+
+  pac_expectation_pac_n_nm  EXACT  +11.13475 @Q2
+  n_hat  (target)                  +25.83708 @Q3
+  ln_n_level_nm                    +22.12997 @Q4
+
+  BENCHMARK COMPARISON of the employment PAC expectation peak:
+    R0 committed (companion rho_pop 0.95)    +17.65697 @Q2
+    R0 synced    (companion rho_pop 0.5579)  +15.02116 @Q3
+    R1 EXACT                                 +11.13475 @Q2
+
+    |committed - exact| =   6.52222
+    |synced    - exact| =   3.88641
+    => the SYNC MOVES THE APPROXIMATION TOWARD the exact solution.
+
+   Q    R1 exact expectation      R1 n_hat      R1 ln_n_level_nm
+    1             5.418927       0.000000           5.703481
+    2            11.134752      21.830502          15.719365
+    3             0.298514      25.837077          21.827736
+    4            -3.530942      22.900008          22.129968
+    8            -2.452802       6.904479           6.484144
+   12            -0.594237       0.207077           0.251541
+   20             0.021176       0.893245           0.938615
+   30             0.065999       0.153255           0.315653
+   40            -0.051384       0.584547           0.679254
+   60            -0.060009      -0.896132          -0.722596

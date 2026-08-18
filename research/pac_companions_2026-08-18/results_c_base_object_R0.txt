@@ -1,0 +1,46 @@
+c_base_object -- REGIME=0. Is the live c_hat income BASE the companion's gap aggregation?
+
+LIVE base      = (ln_QN_cyc - ln_QN_g - phi_fo*w_qn_m*ln_QN_m_cyc)/norm_c_inc   [x a_c_y = 1.000]
+COMPANION agg  = (1-phi_fo)*w_qn_m*q_m_gap + w_qn_nm*yhat_nm + w_qn_nmk*yhat_nmk_gap + w_qn_dw*yhat_dw_gap
+               (the aggregation aux_consumption.mod:194 writes and multiplies by a_c_y = 0)
+
+All series x100. norm_c_inc = 0.801213, phi_fo = 0.70
+
+--------------------------------------------------------------------------------
+SHOCK eps_i -- monetary (DEMAND)
+--------------------------------------------------------------------------------
+  LIVE base       peak   -0.18772 @Q15 
+  COMPANION agg   peak   -0.07743 @Q5  
+  ratio |base peak| / |agg peak| =   2.4243
+  correlation of the two paths over 60 quarters: -0.6840
+
+   Q        LIVE base    COMPANION agg
+    1        -0.000101        -0.004108
+    2        -0.000704        -0.017307
+    4        -0.011658        -0.073545
+    8        -0.089587        -0.032228
+   12        -0.170133         0.012427
+   20        -0.153199        -0.006331
+   40        -0.143390        -0.001850
+   60        -0.084470         0.000791
+
+[shock eps_lambdaN not in this build -- skipped]
+
+--------------------------------------------------------------------------------
+SHOCK eps_pop_bar -- population trend (SUPPLY)
+--------------------------------------------------------------------------------
+  LIVE base       peak  +47.72518 @Q60 
+  COMPANION agg   peak   +4.06347 @Q5  
+  ratio |base peak| / |agg peak| =  11.7449
+  correlation of the two paths over 60 quarters: -0.4083
+
+   Q        LIVE base    COMPANION agg
+    1        13.043923         1.077089
+    2        22.415660        -0.127724
+    4        30.178302         3.235604
+    8        31.910492         0.977712
+   12        32.224438        -0.135936
+   20        36.160610        -0.160568
+   40        42.450015        -0.015750
+   60        47.725181        -0.027773
+

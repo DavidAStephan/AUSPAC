@@ -57,6 +57,22 @@ SECTION 3 -- parameters declared but read by no equation (a RATCHET).
   precisely what hides the genuinely-unread ones. Recomputed here from the .mod directly, so it is
   MATLAB-free and needs no build log.
 
+⚠ S1 COMPARES AGAINST THE **BARE** LIVE SCALAR, AND THAT IS ITS STANDING BLIND SPOT.
+  A satellite coefficient is legitimately allowed to equal a live EXPRESSION rather than a live
+  name, and S1 cannot see the difference -- it will report a divergence that is not one. All three
+  shapes bit in a single 2026-08-18 pass (register 1.-55):
+    - a DERIVED SUM.    w_qn_nm 0.6043 vs live 0.583 -- the satellites carry no agriculture state,
+                        so 0.6043 IS live (w_qn_nm + w_qn_ag), the very sum au_pac.mod:2048 writes
+                        in the live belief block.
+    - a UNITS BRIDGE.   a_n_y "1.72x too small" -- live reads (yhat_nm_dem/w_qn_nm), an un-weighting
+                        of a VA-weighted gap, so both sides in fact load 0.257 identically.
+    - an OBJECT DIFFERENCE. a_c_y 0.0 vs live 1.0 -- live's base is de-drifted POTENTIAL output and
+                        the companion's aggregation is an output GAP; the two are NEGATIVELY
+                        correlated, so the companion's zero is correct and syncing would be wrong.
+  So when adjudicating an S1 finding: first identify the live EXPRESSION the satellite coefficient
+  stands in for, not just the live number -- and RECORD THAT EXPRESSION in the pin note. A pin that
+  says only "satellite X vs live Y" cannot be re-audited without redoing the whole derivation.
+
 USAGE
 =====
   python3 dynare/aux/check_satellite_fidelity.py            # check against the pin
