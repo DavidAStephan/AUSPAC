@@ -446,6 +446,192 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
+### 1.-53 ★★ 2026-08-18: DWELLING SPEC — THE HOUSE-PRICE RATE ROUTE IS **CLOSED NEGATIVE**; ONE ESTIMATE-BACKED LEVER SURVIVES (Δ4 mortgage leg, ADJUDICATION-GATED); A PROVENANCE DEFECT IS OWED A FIX. **Investigation only — `au_pac.mod` UNTOUCHED, tree dirty, nothing committed.**
+
+<!-- model-sha1: 617e98871d44cb7c2a22127d5bd9e6c43cf28f4b | repo-head: cb0b889 (HEAD ee0d0f44) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+Worked the four "actionable now" items of `research/investment_family_check_2026-08-18/`
+§5(a). Full evidence: **`research/dwelling_spec_2026-08-18/FINDINGS_dwelling_spec.md`** +
+`results_ph_ih_probe_R0.txt` / `results_x10_ph_ecm_extended.txt` /
+`results_x11_ih_sr_legs.txt` / `results_d4_leg_irf_implication.txt`.
+
+- **★★★ The family check named the WRONG PARAMETER.** Its "the rate channel into house prices is
+  severed … gated on the closed `beta_phuc`=0 ruling" is wrong: `beta_phuc` is the reader inside
+  the *target* `ph_eq`, but `dln_ph` itself carries a live direct real-rate forcing term
+  `alpha_ph_r = −0.8253` (`au_pac.mod:3088`) — an ordinary **estimated, open** coefficient. The
+  `.mod` says so at the `beta_phuc` retirement site (`:1969`). **No closed ruling gated this.**
+- **MEASURED (was `[unverified]`):** `ph_gap` trough **−1.267 % @Q8** on 100bp; analytic
+  sustained-100bp LR −1.12 %. `ln_ih_level` −0.462 @Q7, `ih_hat` −0.596 @Q9, **IH/GDP 1.34**
+  (reproduces the family check). The **largest negative dwelling leg is `c_eg*dln_ph(-1)`,
+  −0.679 @Q8** — bigger than the EC leg, which is *positive* at Q8. Flow-exact to ≤2.6e-18.
+  ⚠ The **−18 % MARTIN comparator could NOT be verified** — MARTIN is not in `references/` and
+  `RBA_mon_transmission.pdf` prints no housing-price %; the family check's own recorded hazard
+  (MARTIN's RMR `/100` convention flips between eqs 26/27) is exactly what would decide it.
+  Reported, not relied on.
+- **★★★ CLOSED NEGATIVE — the identifying episode says the loading is SMALLER.** `alpha_ph_r`'s
+  live estimator reads a price file **ending 2021Q4**, i.e. the sample stops immediately before
+  the +425bp 2022–24 tightening (its sister estimator was already migrated to the extended file;
+  its own note names the problem). Re-estimated on the live writeback form through 2025Q3:
+  **−0.761 → −0.616 (HAC t −2.62)**, LR −1.01 % → −0.75 %; ex-COVID −0.424 (t −1.72). A
+  two-sided-HP **filter-revision control** (incumbent window, gap rebuilt on the extended sample)
+  moves it only +0.015, so this is **new data, not end-point revision**. The live −0.8253 is if
+  anything generous. Same shape as `b2_c` (§1.-52) and `b0_ib` (§1.-50c).
+- **The family's OBJECT is worse, not better:** re-keying to the real **mortgage** rate (MARTIN
+  RMR / FR-BDF `i_LH`) gives −0.454 (t −2.07) vs the incumbent policy object's −0.616; jointly the
+  point estimate loads on policy. **Re-keying not supported** — object question settled negative.
+- **Why:** the **scarcity** leg absorbs the episode — `alpha_ph_hd` 0.848 → 0.905 → **1.331**
+  ex-COVID (t 4.52). The 2022–24 population surge, not rates, drove AU house prices in the window.
+  A point in favour of the AU-specific XM-H2 leg the parents lack.
+- **★★ ADJUDICATION CANDIDATE — the Δ4 mortgage-rate SR leg IS supported.** Distinctness from the
+  XM-H1-retired `a_ih_i` **confirmed mechanically first** (that is a *level* leg in the target
+  `:2118`; the PAC growth equation `:2112` carries no rate term at all). Estimated on
+  model-consistent replayed states: **−0.033 to −0.063, correctly signed in all 7 specs, HAC |t|
+  1.84–3.52**, robust to COVID exclusion, the 2008+ variable-rate subsample, the model-vs-data
+  object (−0.056 vs −0.047 — convergent), and to `uc`/`c_eg` controls.
+- **★★★ RE-SOLVED (`results_d4_resolved_irf.txt`, `d4_leg.patch`).** The leg was wired at `:2112`
+  over an explicit `/100` bridge, solved at three values, and **`au_pac.mod` RESTORED** (probe, not
+  a promotion; build artefacts left in REGIME=0, `model_facts --check` FRESH). Method guarded: lead
+  block zero + reproduces Dynare's own `dr` IRF to **3.8e-14**; the baseline column reproduces the
+  §1.-52 family-check table exactly (GDP −0.346 @Q8, C −0.583 @Q11, BI −1.309 @Q10, IH −0.462 @Q7).
+
+  | 100bp R0 | baseline | −3.43 (S5, conservative) | −5.58 (S1, central) |
+  |---|---|---|---|
+  | GDP | −0.346 @Q8 | −0.372 @Q7 | −0.390 @Q7 |
+  | C | −0.583 @Q11 | −0.593 @Q10 | −0.601 @Q10 |
+  | **IH** | **−0.462 @Q7** | **−1.280 @Q5** | **−1.826 @Q5** |
+  | BI | −1.309 @Q10 | −1.310 @Q9 | −1.315 @Q9 |
+  | `ph_gap` | −1.267 @Q8 | −1.165 @Q8 | −1.112 @Q7 |
+  | **IH/GDP** | **1.34** | **3.44** | **4.68** |
+  | C/GDP | 1.69 | 1.60 | 1.54 |
+
+  **The conservative estimate lands IH/GDP at 3.44 — INSIDE the family band** (WP1044 3.6, MARTIN
+  ≈3.8); the central overshoots to 4.68. S5 (−3.43) is the better-posed regression (it measures
+  `c_eg` on the data object, landing at 0.49–0.64 vs the live 0.5481). ⚠ **CORRECTION to the bullet
+  above: I predicted the EC feedback would shrink the partial 4.15 bound — it did not** (re-solved
+  central 4.68), because the leg pulls the trough forward Q7→Q5, leaving the EC term less time to
+  offset by the trough. **Stability unchanged** (0 explosive roots in all three; the baseline
+  spectral radius is exactly 1 by design — `ph_gap` is an integrator — so "max|eig|<1" is the wrong
+  test). **Long run intact** (IH @Q80 −0.004 → −0.008; GDP @Q80 unchanged). **Nominal block
+  untouched** (`pi_au`/`pi_w` identical; `s_gap` −0.602 so `fx_ok` holds). **GDP moves only 7–13 %**
+  (dwellings ≈5.5 % of GDP) and **C/GDP stays >1** — this narrows the composition residual, it does
+  not close it. ⚠ **New feature to adjudicate: a medium-run OVERSHOOT** — IH turns positive
+  +0.15/+0.31 around Q16–Q20 (baseline −0.05) as the Δ4 term reverses with the rule; defensible as
+  catch-up demand but it is a new oscillation. Second-round: house prices fall LESS (−1.267 →
+  −1.112) because lower IH ⇒ less supply ⇒ `hd_gap` up ⇒ `alpha_ph_hd` up (the F5 mechanism
+  self-stabilising).
+  **NOT RUN — must gate any promotion:** the §3 battery, REGIME=1/2, and above all the **2022–24
+  episode backtest**, which ACQUITTED the block at §1.-50 and is the most likely binding
+  constraint (a leg this size imputes a much larger dwelling drag against an observed −1.28 %).
+- **★★★ PROVENANCE DEFECT, action owed.** `data/pac_blocks/estimate_housing_demand_pressure.m` —
+  the live provenance for `rho_ph`/`alpha_ph_r`/`lambda_ph`/`alpha_ph_hd` — **(i) CRASHES** on the
+  current panel (`assert(all(tfe))`, `:99`: `yq_e` takes its length from `numel(pi_w)`, which grew
+  with the panel), so those four compiled values are **currently not reproducible**, while its
+  committed `results_*.txt` sits on disk looking like evidence (§1.-2 pattern); **(ii)** the same
+  hardcoded grid starts **1994Q3** against `estimation_meta.mat`'s `sample_start` **1993Q2** — a
+  **5-quarter time-scramble of `pi_w`** in the L1 rents leg (the L2-`piQ` class). ⚠ **Scope checked
+  — no live coefficient is contaminated**: L1 was REJECTED and never wrote back, and the L3 live
+  block does not use `yq_e`; but the L1 *rejection verdict* rests on scrambled data. **(iii)** the
+  live −0.8253 no longer reproduces even on its own window and its own N (spec A0c, N=113 →
+  **−0.759**, −8 %) — the sample edge is ruled out, so this is genuine ABS data revision.
+  **(iv)** it reads the non-extended price file while its sister was migrated. Fix is mechanical
+  (derive `yq_e` from `estimation_meta`, migrate L3 to the extended file, re-run, re-adjudicate L1).
+- **★★★ NEW (principal-raised, 2026-08-18): THE IH PAC EXPECTATION ANCHOR IS NOT THE ANALOGUE OF
+  BI'S — likely the better fix, and it adds no coefficient.** BI anchors on its target's FULL AR
+  forcing term (`pac_expectation_pac_ib_nm = kappa_pac_ib*(ln_QN_nm_cyc - sigma_nm*rKB_hat -
+  ib_hat)`, and `ib_hat` reverts to exactly `(ln_QN_nm_cyc - sigma_nm*rKB_hat)`). IH anchors on
+  `kappa_pac_ih*(ln_Leff_cyc - ih_hat)` — **income only**, dropping the uc / hd / ph / pnew legs,
+  which sit OUTSIDE the `(1-rho)` factor in `ih_hat` and so belong in the anchor scaled by
+  `1/(1-rho_ih_aux)` = **x3.32**. Measured omission @Q8 = **−0.690 %** (uc −0.479, ph −0.179, pnew
+  −0.049, hd +0.016) ⇒ the expectation is overstated by `kappa_pac_ih*0.690` = **0.164 pp/q**, the
+  same order as the ENTIRE cumulative cushion (+0.394 pp @Q8). **RE-SOLVED** (`pacanchor_irf.m`,
+  `pac_anchor.patch`, `chi_ih_pacfull` switch, `.mod` restored): **IH −0.462 @Q7 → −0.795 @Q7,
+  IH/GDP 1.34 → 2.20**, and the PAC term flips from a **+0.142 cushion to a −0.109 mild amplifier**
+  — the right sign when the target is held down by persistent drivers. GDP −0.346 → −0.362; C and
+  BI essentially unmoved; **growth-neutrality preserved** (every added leg is a mean-reverting gap
+  → 0 — the same argument that already licenses `rKB_hat` in BI's anchor); long run intact,
+  0 explosive roots, nominal block and `fx_ok` untouched. **Better-founded than the Δ4 leg**: an
+  internal-consistency repair against the model's own BI block and the FR-BDF PAC algebra, no new
+  estimated parameter, and **no medium-run overshoot** (IH stays negative throughout). ⚠ It closes
+  only about HALF the distance to family ~3.5; the two candidates are complements and must be
+  adjudicated TOGETHER, not stacked blindly (both deepen the same trough). ⚠ **Open**: whether the
+  production form was a deliberate simplification or an oversight — the `.mod` comment justifies it
+  by the ASYMPTOTIC argument (`ln_Leff_cyc` is the LR target), which is true but is about the limit,
+  not the expected transition, and BI faces the identical asymptotic argument for `rKB_hat → 0` yet
+  keeps it. The REGIME=1 MCE branch (forward-solved, not the kappa form) must be checked for the
+  same asymmetry before any promotion.
+- **★★★ LONG-RUN PROPERTIES OF THE NEW ANCHOR CHECKED (principal-requested): THEY HOLD.**
+  `longrun_pop_check.m` copies the `pop_ok`/`tot_ok` legs VERBATIM from `check_bk.m` (§1.-47);
+  anchor installed as a preprocessor switch `-DPACFULL=1` (default 0 ⇒ shipped model bit-identical),
+  run across all three regimes, then `au_pac.mod` **and both gate reports RESTORED** (`model_facts
+  --check` FRESH). **+1% permanent population → +1% long-run GDP in all six runs:** `pop_lr`
+  R0 1.001586 → **1.004041**, R2 1.001610 → **1.004076** (tol 0.05 — still ~12× inside);
+  R1 0.976391 → unchanged. Convergence genuine (|Q1199−Q600| ≈ 5e-06). Dwelling capital and
+  dwelling investment stay locked together (1.0690 vs 1.0688) ⇒ dwellings per head constant;
+  composition drift tiny (IH/GDP +0.038 → +0.065 pp of the 1% shock). `tot_ok=1` (R0 +0.7510 →
+  +0.7419, R2 +0.7508 → +0.7417 vs pin 0.7512, tol 0.02 — about half the tolerance used).
+- **★★★ AND THE STRONGEST EVIDENCE YET FOR THE RE-SPEC, from REGIME=1.** `chi_ih_pacfull` sits in
+  the `@#else` branch, so **R1 is INVARIANT to it** (verified: `pop_lr` identical to 6 dp) — full
+  MCE solves the expectation forward and computes the true discounted sum EXACTLY. R1 is therefore
+  an **independent yardstick owing nothing to the family comparison**, and it is the object the
+  kappa form is *supposed to approximate*. On 100bp (`anchor_vs_mce.m`): **R1 exact = IH −0.860 @Q6,
+  IH/GDP 2.43, pac_exp −0.134 (AMPLIFIER)**; production kappa form = IH −0.462, IH/GDP 1.34,
+  pac_exp **+0.142 — THE WRONG SIGN**; BI-consistent = IH −0.795, IH/GDP 2.20, pac_exp −0.109.
+  **The production anchor gets the SIGN of the PAC expectation wrong vs the exact forward solution**;
+  the re-spec recovers it and cuts the IH trough error 46% → 8%. It also collapses a large regime
+  disagreement (IH/GDP 1.34/1.27/2.43 → 2.20/2.06/2.43). ⇒ This is not family-tuning; nothing was
+  fitted to it. **The approximation was wrong and this makes it right.**
+- **⚠⚠ CORRECTION — a reported "eigenvalue drift FAIL" was MY TESTING ERROR, not a model property.**
+  An interim run reported `check_bk` FAILing on `drift` with `max|eig| 1.089241 → 1.000000`
+  (−8.19e-02) and I attributed it to the anchor. **That was wrong.** `check_bk` uses `DYN_FLAGS`
+  **verbatim** and only falls back to `-DREGIME=2` when it is EMPTY — so invoking it as
+  `DYN_FLAGS="-DPACFULL=1"` **replaced** the regime flag, compiled the `.mod` default **REGIME=0**,
+  and then graded a REGIME=0 run against the **R2** eigenvalue pin. The report even labels itself
+  "HYBRID / REGIME=2" while `config flags: -DPACFULL=1`, which is how it slipped past. Run
+  correctly, **HYBRID drift is +2.96e-06 — comfortably inside the 1e-5 tolerance, and NO re-pin is
+  needed.** ⚠ **Lesson for the register: `DYN_FLAGS` is a REPLACEMENT, not an addition — always
+  pass the regime explicitly (`DYN_FLAGS="-DREGIME=2 -DX=1"`), and cross-check the `config flags:`
+  line against the report's own regime label.** (Provisional `EIG_PIN`/`FX_PHASE_PIN` edits made on
+  the bad evidence were reverted before commit; both pins ship unchanged.)
+- **★★★ IMPLEMENTED AND PUSHED (principal-directed "implement any changes you recommend").** The
+  BI-consistent anchor is now the production form. **Adopted:** the anchor re-spec (`au_pac.mod`
+  `:2120`, written as two `kappa_pac_ih` terms so Check M's S2 EC pattern — and hence the guard's
+  coverage of `ln_Leff_cyc` — survives); the `estimate_housing_demand_pressure.m` repair (crash +
+  the 5-quarter `pi_w` mis-dating, now derived from `estimation_meta.sample_start` and intersected
+  rather than asserted); and the `[superseded]` mark on the stale `a_ih_uc = −0.3132` narrative.
+  **NOT adopted, deliberately:** the Δ4 mortgage leg (recommended for adjudication *with* the
+  anchor, not stacking — its 2022–24 backtest is untested and likely binding, and it carries a
+  medium-run overshoot) and any `alpha_ph_r` re-size (closed negative; the live value is if
+  anything generous). **Full §3 battery PASS, no re-pins of any kind:** all three gates
+  (`check_bk_var` PASS; HYBRID PASS drift +2.96e-06; full-MCE PASS drift +7.72e-08, unchanged since
+  the anchor is in the `@#else` branch); GN identity max dev **2.22e-16** with Housing Investment
+  exactly 1.0; C21 baseline-identical (only the two by-design `alpha_c_r` rows); `repin_irf` +
+  `derive_nominal_pins` 4/4 + `derive_supply_pins` + C18 bands; **all eight MATLAB-free guards
+  PASS** (appendix tables/B, dims, zero-loaded, structural claims, target convention, satellite
+  fidelity, paper pins). **Post-change monetary IRF (100bp, R0): GDP −0.362 @Q8, IH −0.795 @Q7
+  (IH/GDP 1.34 → 2.20), C −0.589, BI −1.31, `ph_gap` −1.238.** Six RDP quotes refreshed to the
+  regenerated pins (Check F 0 findings). ⚠ **`check_appendix_tables` 4.4 was found ALREADY FAILING
+  at HEAD** — proven pre-existing by running it against `HEAD:model_object.json` — the RDP sidecar
+  had never been regenerated after §1.-50/§1.-51/§1.-52 (it still carried `a_ih_uc` −0.3132,
+  `b2_c` −0.71, `chi_i10y_pv` 4.0, `rho_yh_aux` 0.93 and the pre-regen `h_pac_c`/`h_pac_ih`
+  literals). Fixed here by `make_appendix_tables.py` in a **separate commit**, since it is not this
+  change's doing. **Still owed:** Tier-3 sync (clean-tree requirement, run post-commit) and the
+  2022–24 episode backtest.
+- **NO CHANGE WARRANTED on the other three levers:** `c_eg` **vindicated** — on the DATA-built real
+  `dln_ph` it is **+0.636 (HAC t 3.49)** / +0.493 with the Δ4 leg, bracketing the live 0.5481 (the
+  wrong-signed estimates against the *replayed* `dln_ph` were attenuation artifacts — `eps_ph` is
+  not in the 11-observable map; ⚠ **methodological caution: a replayed state is a valid regressor
+  only if it is well spanned by the observable map**, else this pass would have wrongly condemned
+  the model's dominant dwelling channel). `b3_ih` **not identified** (points 1.20–2.13 but HAC t
+  1.47–1.98, ≈0 on 2008+; live 0.2179 inside every CI — the family bracket is not reachable on a
+  significant estimate). `b0_ih` **REINFORCED against the family direction** (free estimates
+  0.55–2.12, HAC t to 3.13; live 0.5397 at the BOTTOM — AU data do not want the family's slow
+  0.096–0.12). `rho_ih_aux` **no §1.-51-class artifact** (0.699 matches none of raw 0.979 /
+  HP(1e5) 0.881 / HP(1600) 0.790 / growth 0.278 / replayed `ih_hat` 0.961). **Read the family
+  check's "fast-EC × shallow-target inversion" as TWO AU ESTIMATES, not two deviations.**
+- **Net for §1.-52's standing composition statement:** of the three open IH levers, two are now
+  closed negative on evidence (the house-price rate route; the mortgage re-key) and one (Δ4)
+  survives and is adjudication-ready. The IH gap is **not** attributable to `beta_phuc = 0`.
+
 ### 1.-52 ★★ 2026-08-18: b2_c CLOSED NEGATIVE (principal-directed family-conformance re-spec) — **the direct policy-gap LEVEL leg is removed; C trough −0.75 → −0.583 @Q11 (R0), 2022–24 imputed drag −3.49 → −2.65 pp vs −2.37 observed. The C/GDP trough ratio moves 1.8 → 1.69 and is now capped by COMPOSITION, not by the consumption equation.**
 
 Context: the 2026-08-18 five-model spec check (`research/consumption_family_check_2026-08-18/FINDINGS_consumption_vs_family_specs.md`) found every consumption coefficient inside its family bracket EXCEPT the `b2_c` policy-gap level object, which no comparator carries — FR-BDF's β3 (both vintages; the update `FR-BDF-update.pdf` = BdF WP #1044, May 2026) is a *difference* of the *retail* rate gap behind 0.043 pass-through; peer AU models have no direct rate term in consumption at all; ECB-BASE only a −0.003 spread term. The principal then directed actioning the family-conformance candidates.

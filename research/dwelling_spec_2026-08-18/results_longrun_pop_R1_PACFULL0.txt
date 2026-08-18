@@ -1,0 +1,31 @@
+longrun_pop_check -- REGIME=1, PACFULL=0  [REGIME=1 full MCE]
+PACFULL=0 = production IH PAC anchor (income only); 1 = BI-consistent full AR forcing term.
+pop leg copied verbatim from dynare/gates/check_bk.m (register 1.-47).
+
+=== LEG 1: PERMANENT +1% POPULATION (eps_pop_bar), long-run homogeneity ===
+  pop_lr = ln_Q/ln_Leff_cyc @Q1199 = 0.976391   [|.-1| <= 0.05  =>  pop_ok = 1]
+  (1.0 = a 1% bigger population gives a 1% bigger economy: constant per-head levels)
+
+  component long run @Q1199, normalised by trend labour (1.000 = rises 1:1 with population):
+    GDP                              0.9764
+    trend labour (normaliser)        1.0000
+    consumption C                    0.9482
+    dwelling investment IH           1.0550
+    business investment BI           1.1235
+    dwelling capital K_dw            1.0557
+    population                     [not in this build]
+
+  composition drift, as %-of-shock (0 = the ratio is unchanged in the long run;
+  i.e. for a +1% population shock these are pp of the 1%):
+    IH / GDP                       +0.07865  (dwelling investment share)
+    C / GDP                        -0.02820
+
+=== LEG 2: PERMANENT TERMS-OF-TRADE (eps_tot_perm) destination ===
+  tot_lr = +0.7590%  [pin +0.7645, tol 0.02  =>  tot_ok = 1]
+
+=== CONVERGENCE (has it actually settled by Q1199?) ===
+  ln_Q         Q200  +0.97510  Q600  +0.97910  Q1199  +0.97639   |Q1199-Q600| = 2.71e-03
+  ln_IH        Q200  +1.02681  Q600  +1.04700  Q1199  +1.05504   |Q1199-Q600| = 8.04e-03
+  ln_K_dw      Q200  +0.96193  Q600  +1.04603  Q1199  +1.05568   |Q1199-Q600| = 9.64e-03
+
+VERDICT: pop_ok=1 tot_ok=1

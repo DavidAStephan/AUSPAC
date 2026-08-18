@@ -1,0 +1,36 @@
+diff --git a/dynare/au_pac.mod b/dynare/au_pac.mod
+index 617e9887..35746a7e 100644
+--- a/dynare/au_pac.mod
++++ b/dynare/au_pac.mod
+@@ -353,6 +353,7 @@ parameters
+ 	a_ih_hd
+ 	a_ih_ph
+ 	a_ih_pnew
++	chi_ih_pacfull
+ 	a_n_i
+ 	a_n_pi
+ 	a_n_pop
+@@ -2104,7 +2105,14 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
+ 	// FR-BDF growth-neutral PAC (same fix as ib): replaces the frozen belief-VAR literal (minted for the OLD mean-reverting ih_hat
+ 	// -> permanent overshoot once ih_hat tracks the persistent income trend). Housing income is unit-elastic so the LR target is
+ 	// ln_Leff_cyc; pac = kappa_pac_ih*(ln_Leff_cyc - ih_hat) -> 0 in the LR -> investment converges, dwelling capital rises 1:1.
+-	pac_expectation_pac_ih =  kappa_pac_ih*(ln_Leff_cyc(-1) - ih_hat(-1));
++	// PROBE 2026-08-18 (register 1.-53): chi_ih_pacfull switches the ANCHOR between
++	//   0 = production form  -> anchor = ln_Leff_cyc only (income part of the forcing term)
++	//   1 = BI-CONSISTENT    -> anchor = the target's FULL AR forcing term, i.e. also the
++	//       uc / hd / ph / pnew legs, scaled by 1/(1-rho_ih_aux) as the AR algebra requires.
++	// BI already does this: pac_expectation_pac_ib_nm anchors on (ln_QN_nm_cyc - sigma_nm*rKB_hat),
++	// which IS ib_hat's full forcing term. All the added legs are mean-reverting GAPS -> 0, so
++	// growth-neutrality is preserved either way (same argument as BI's rKB_hat -> 0).
++	pac_expectation_pac_ih =  kappa_pac_ih*(ln_Leff_cyc(-1) + chi_ih_pacfull*(a_ih_uc*uc_h_gap(-1)+a_ih_hd*hd_gap(-1)+a_ih_ph*ph_gap(-1)-a_ih_pnew*((p_IH_level(-1)-p_C_level(-1))/100))/(1-rho_ih_aux) - ih_hat(-1));
+ @#endif
+ 
+ 	[blockname='',name='ln_ih_level']
+@@ -3892,6 +3900,7 @@ rho_ih_aux   =  0.699;
+ // structural housing target (flexible accelerator): ih_hat = rho*ih_hat(-1) + (1-rho)*(income - sigma_h*real-rate).
+ a_ih_y       =  0.3010;  // (1-rho_ih_aux)*1.0 — unit income elasticity.
+ a_ih_ph      =  0.0433904020752270;   // existing-house-price leg, = 0.144*(1-rho_ih_aux); FR-BDF gamma_2 analogue (positive)
++chi_ih_pacfull = 0;   // PROBE 2026-08-18 (register 1.-53): 0 = production anchor, 1 = BI-consistent full forcing term. NOT PROMOTED.
+ a_ih_pnew    =  0.1735616083009079;   // NEW-housing-cost leg, = 4.0 x a_ih_ph (FR-BDF 2.2/0.55); enters with a MINUS in ih_hat
+ a_ih_hd      =  0.3010;  // XM-H2 (2026-08-09): (1-rho_ih_aux)*1.0 — UNIT elasticity of desired housing investment to the
+                          // dwellings-per-capita gap, IMPOSED on the same construction as a_ih_y and for the same reason: a 1%

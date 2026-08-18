@@ -94,9 +94,25 @@ Pr = double(T0.('rent_defl'));
 piR = [NaN; 100*diff(log(Pr))];
 E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
 pw = E.pi_w(:);
-yq_e = (1994*4+3:1994*4+2+numel(pw))';
+% FIXED 2026-08-18 (register 1.-53). The date grid for pi_w was HARDCODED as
+%     yq_e = (1994*4+3 : 1994*4+2+numel(pw))'
+% which carried two defects. (i) It started 1994Q3, but estimation_meta.mat records
+% sample_start = 1993-04-01 (1993Q2) -- so pi_w was mis-dated by FIVE QUARTERS against the rent
+% deflator in the L1 regression (the L2-piQ time-scramble class). (ii) Its LENGTH came from
+% numel(pi_w), which grew with the panel (now 132), so the implied grid ran past
+% dwelling_data_quarterly.csv's coverage and the assert below FAILED -- this whole estimator,
+% the live provenance for rho_ph / alpha_ph_r / lambda_ph / alpha_ph_hd, no longer ran at all
+% while its committed results_*.txt sat on disk looking like evidence.
+% Now derived from the panel's own metadata and intersected rather than asserted.
+meta = load(fullfile(root, 'dynare', 'estimation_meta.mat'));
+d0 = meta.meta.sample_start;
+if ~isdatetime(d0), d0 = datetime(d0); end
+yq_e = (year(d0)*4 + quarter(d0) + (0:numel(pw)-1))';
 [tfe, loce] = ismember(yq_e, yq_d);
-assert(all(tfe));
+if ~all(tfe)                       % panel now extends past the dwelling data: trim, do not die
+    keep_e = tfe; yq_e = yq_e(keep_e); pw = pw(keep_e); loce = loce(keep_e);
+end
+assert(~isempty(yq_e), 'no overlap between the estimation panel and the dwelling data');
 r = piR(loce); rd = r - mean(r, 'omitnan');
 [tfh, loch] = ismember(yq_e, yq_h);
 hde = nan(size(yq_e)); hde(tfh) = hd_pct(loch(tfh));

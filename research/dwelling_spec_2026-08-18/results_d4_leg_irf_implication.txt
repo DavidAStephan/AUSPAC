@@ -1,0 +1,31 @@
+d4_leg_irf_implication -- PARTIAL (upper-bound) IRF arithmetic for the estimated D4 leg
+REGIME=0, 100bp eps_i. Regressor as estimated in x11: 100*D4(i_lh)(-1), coefficient in pp/q.
+NOT a re-solution: no EC feedback (offsetting), no GE. Read as an upper bound.
+
+  i_lh path (%/q dev): @Q1 +0.0521  peak +0.1690 @Q8  @Q20 +0.0779
+  100*D4(i_lh) peak +10.2337 @Q5
+
+  spec                                                    dIH @Q8   dIH @Q12   dIH @Q20
+  S5  fully-data, c_eg controlled (HAC t -1.86)  [most conservative]    -0.7634    -0.8678    +0.0292
+  S2  data-built D4 (HAC t -2.32)                         -1.0350    -1.1765    +0.0396
+  S1  model-consistent replayed i_lh (HAC t -3.03)  [central]    -1.2420    -1.4118    +0.0475
+  S3  model-consistent + uc control (HAC t -3.52)  [largest]    -1.4022    -1.5940    +0.0537
+
+  BASELINE ln_ih_level: @Q8 -0.4287%  @Q12 -0.2010%  @Q20 -0.0449%  (trough -0.4623% @Q7)
+  BASELINE ln_Q trough -0.3459% @Q8 ; IH/GDP ratio 1.34
+
+  At the CENTRAL estimate (S1), IH trough would deepen from -0.462% to about -1.436%
+  => IH/GDP ratio moves from 1.34 to at most 4.15, against a family ~3.5.
+
+  READ THIS CAREFULLY. The upper bound BRACKETS the family value, so on this arithmetic the
+  leg IS potentially gap-sized -- it is the only estimate-backed lever found in this pass that
+  could close the IH/GDP gap without touching a closed ruling. Two caveats bound the claim:
+    (i) the omitted EC feedback is OFFSETTING and large -- b0_ih is 0.5397, the fastest in the
+        comparator set, so ln_ih is pulled back toward ih_hat quickly once it moves. The true
+        re-solved effect will be materially smaller than this bound.
+    (ii) the leg MEAN-REVERTS: D4(i_lh) turns negative as the rule unwinds the tightening, so
+        the contribution flips sign by ~Q20 (see the +0.03/+0.05 column). It deepens the
+        TROUGH without changing the long run -- exactly the "front-loaded, partly mean-
+        reverting" shape the 2026-08-18 family check predicted for this object.
+  Only a re-solution with the leg wired can settle the size. That is a .mod change and is
+  therefore left to the principal.

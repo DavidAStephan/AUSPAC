@@ -1,0 +1,71 @@
+pacanchor_irf -- RE-SOLVED 100bp monetary IRF (REGIME=0). Tests whether the IH PAC
+EXPECTATION ANCHOR should be the target's FULL AR forcing term, as business investment
+already does (pac_expectation_pac_ib_nm anchors on ln_QN_nm_cyc - sigma_nm*rKB_hat = ib_hat's
+full forcing term), instead of the income part alone. chi_ih_pacfull = 0 vs 1.
+Register 1.-53 probe. NOT a promotion: au_pac.mod is reverted after this run.
+method validated: Jacobian IRF reproduces Dynare dr.ghx/ghu to max err 3.92e-14; lead block zero.
+STABILITY. The BASELINE spectral radius is exactly 1 -- the model carries unit roots by design
+(ph_gap is an integrator; trend/permanent states). The meaningful test is EXPLOSIVE roots:
+   max|eig|       production 1.000000  BI-consistent 1.000000
+   # roots >1     production 0         BI-consistent 0        
+   => the re-specified anchor adds no explosive root; stability unchanged from production.
+fraction-class printed x100 (%); percent-class as-is. Trough = largest |dev| over 80q.
+
+=== TROUGHS (peak absolute deviation) ===
+  variable                  production anchor BI-consistent anchor
+  GDP                            -0.346 @Q8           -0.362 @Q8  
+  consumption C (total)          -0.583 @Q11          -0.589 @Q11 
+    of which: PAC c_level         -0.539 @Q10          -0.543 @Q10 
+  DWELLING inv IH                -0.462 @Q7           -0.795 @Q7  
+  business inv BI (total)         -1.309 @Q10          -1.319 @Q10 
+    of which: BI non-mining         -1.656 @Q10          -1.669 @Q10 
+  house prices ph_gap            -1.267 @Q8           -1.237 @Q8  
+  IH target ih_hat               -0.596 @Q9           -0.582 @Q9  
+  PAC expectation (cushion)         +0.142 @Q10          -0.109 @Q5  
+  u_gap                          +0.291 @Q12          +0.304 @Q12 
+  s_gap (AUD)                    -0.603 @Q7           -0.602 @Q7  
+  CPI pi_au (%/q)               -0.0476 @Q5          -0.0476 @Q5  
+  wages pi_w (%/q)              -0.1010 @Q5          -0.1010 @Q5  
+  i_10y (pp ann)                +0.0141 @Q21         +0.0144 @Q21 
+
+=== THE HEADLINE RATIO ===
+  production anchor      IH/GDP =  1.34   C/GDP =  1.69   (IH -0.462%, C -0.583%, GDP -0.346%)
+  BI-consistent anchor   IH/GDP =  2.20   C/GDP =  1.63   (IH -0.795%, C -0.589%, GDP -0.362%)
+  family: IH/GDP -- FR-BDF WP1044 3.6, MARTIN ~3.8 (Exp A, NOT the 1q-shock experiment).
+          C/GDP  -- family < 1 (their GDP falls are investment-led).
+
+=== IH PATH (%) ===
+  qtr    production anchor BI-consistent anchor
+  Q1           -0.0015       -0.0015
+  Q2           -0.0068       -0.0257
+  Q4           -0.2939       -0.4560
+  Q6           -0.4612       -0.7827
+  Q8           -0.4287       -0.7371
+  Q10          -0.3163       -0.5317
+  Q12          -0.2010       -0.3299
+  Q16          -0.0652       -0.1075
+  Q20          -0.0449       -0.0762
+  Q30          -0.0612       -0.1119
+  Q40          -0.0281       -0.0534
+  Q60          -0.0022       -0.0076
+  Q80          -0.0043       -0.0097
+
+=== GDP PATH (%) ===
+  qtr    production anchor BI-consistent anchor
+  Q1           -0.0070       -0.0070
+  Q2           -0.0328       -0.0336
+  Q4           -0.1898       -0.1979
+  Q6           -0.3149       -0.3322
+  Q8           -0.3459       -0.3619
+  Q10          -0.3052       -0.3139
+  Q12          -0.2341       -0.2364
+  Q16          -0.1264       -0.1257
+  Q20          -0.1262       -0.1289
+  Q30          -0.1813       -0.1836
+  Q40          -0.1264       -0.1280
+  Q60          -0.0728       -0.0742
+  Q80          -0.0447       -0.0462
+
+=== LONG-RUN CHECK (a DIFFERENCE term must not move the destination) ===
+  production anchor      IH @Q80 -0.0043%  GDP @Q80 -0.0447%  ph_gap @Q80 -0.0445%
+  BI-consistent anchor   IH @Q80 -0.0097%  GDP @Q80 -0.0462%  ph_gap @Q80 -0.0474%

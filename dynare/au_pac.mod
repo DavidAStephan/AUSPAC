@@ -2103,8 +2103,27 @@ model(balanced_growth_test_tol = 1e6);   // skip Dynare's symbolic BGP test (fal
 @#else
 	// FR-BDF growth-neutral PAC (same fix as ib): replaces the frozen belief-VAR literal (minted for the OLD mean-reverting ih_hat
 	// -> permanent overshoot once ih_hat tracks the persistent income trend). Housing income is unit-elastic so the LR target is
-	// ln_Leff_cyc; pac = kappa_pac_ih*(ln_Leff_cyc - ih_hat) -> 0 in the LR -> investment converges, dwelling capital rises 1:1.
-	pac_expectation_pac_ih =  kappa_pac_ih*(ln_Leff_cyc(-1) - ih_hat(-1));
+	// ln_Leff_cyc; the anchor -> ih_hat in the LR -> pac -> 0 -> investment converges, dwelling capital rises 1:1.
+	// ANCHOR RE-SPECIFIED 2026-08-18 (register 1.-53): the anchor is the target's FULL AR FORCING TERM, not the income part alone.
+	// ih_hat = rho*ih_hat(-1) + (1-rho)*ln_Leff_cyc + a_ih_uc*uc + a_ih_hd*hd + a_ih_ph*ph - a_ih_pnew*relp, and a_ih_y == (1-rho)
+	// exactly, so the forcing term is ln_Leff_cyc + [uc,hd,ph,pnew legs]/(1-rho_ih_aux). The old form kept only ln_Leff_cyc and
+	// dropped that bracket, which is x1/(1-rho)=3.32 in size. BI already anchors on its full forcing term
+	// (pac_expectation_pac_ib_nm on ln_QN_nm_cyc - sigma_nm*rKB_hat = exactly ib_hat's forcing) -- this makes IH consistent with it.
+	// WHY IT MATTERS (the decisive evidence, and it owes nothing to the family comparison): REGIME=1 solves this expectation
+	// FORWARD and so computes the true discounted sum EXACTLY; the kappa form is only its approximation. On a 100bp tightening
+	// R1 gives pac_expectation_pac_ih = -0.134 (it AMPLIFIES), while the old anchor gave +0.142 -- the WRONG SIGN. The re-spec
+	// gives -0.109, cutting the IH trough error vs exact MCE from 46% to 8% (IH -0.462 -> -0.795 vs R1's -0.860) and collapsing
+	// the regime disagreement (IH/GDP 1.34/1.27/2.43 -> 2.20/2.06/2.43 across R0/R2/R1). Every added leg is a mean-reverting GAP
+	// -> 0, so growth-neutrality is untouched -- the same argument that already licenses rKB_hat in BI's anchor; verified by the
+	// pop_ok/tot_ok legs in all three regimes (pop_lr R0 1.0016 -> 1.0040, tol 0.05; K_dw and IH stay locked => dwellings per head
+	// constant). Evidence: research/dwelling_spec_2026-08-18/ (FINDINGS_dwelling_spec.md F9/F10, anchor_vs_mce, longrun_pop_check).
+	// Written as TWO kappa_pac_ih terms -- (old anchor) + (restored forcing legs) -- rather than the
+	// algebraically identical single bracket kappa_pac_ih*(ln_Leff_cyc + legs/(1-rho) - ih_hat).
+	// Same maths, same numbers, and two reasons to prefer it: it reads as what the change IS (an
+	// addition to the old anchor), and it keeps the literal `*(ln_Leff_cyc(-1) - ih_hat(-1))` pattern
+	// that Check M's S2 ratchet matches on, so the guard keeps its coverage of this EC target instead
+	// of the pin entry having to be re-pinned away.
+	pac_expectation_pac_ih =  kappa_pac_ih*(ln_Leff_cyc(-1) - ih_hat(-1)) + kappa_pac_ih*(a_ih_uc*uc_h_gap(-1)+a_ih_hd*hd_gap(-1)+a_ih_ph*ph_gap(-1)-a_ih_pnew*((p_IH_level(-1)-p_C_level(-1))/100))/(1-rho_ih_aux);
 @#endif
 
 	[blockname='',name='ln_ih_level']
@@ -3916,6 +3935,8 @@ a_ih_hd      =  0.3010;  // XM-H2 (2026-08-09): (1-rho_ih_aux)*1.0 — UNIT elas
 // ⚠ That zero was invisible to the guards: Check E is transitive on the REFERENCE graph and the
 // references existed, and find_dead_names sees a referenced name. A live-looking channel carrying
 // no load is exactly the staleness class this project names as its dominant failure mode.
+// [superseded 2026-08-14, register 1.-50(a): a_ih_uc is now -0.4966, the x6 AU estimate. The
+// paragraph below is the XM-H1 adoption record and is retained as history -- it is NOT the live value.]
 // SIZE IS DELIBERATELY UNCHANGED AT ADOPTION: a_ih_uc = -0.3132 reproduces the magnitude the
 // retired a_ih_i carried (LR -1.0405 on a fraction-form real-rate gap = -0.26% of housing
 // investment per annualised percentage point), so this pass RE-ROUTES the channel without
