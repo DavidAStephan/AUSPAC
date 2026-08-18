@@ -188,20 +188,26 @@ $0.25/\sigma_{\varepsilon^i} \approx 2.26$ (Taylor residual standard deviation
 $\sigma_{\varepsilon^i} = 0.1105$).  The production-VAR response is a moderate
 contraction: the output gap troughs at
 \begin{equation}
-  \gap{y}^{au} \;-0.336\%\ @\mathrm{Q7},\quad
-  \ln Q \;-0.362\%\ @\mathrm{Q8},\quad
-  s^{gap} \;-0.602\%\ @\mathrm{Q7},\quad
-  \pi_{au} \;-0.0476\;\%/\mathrm{q}\ @\mathrm{Q5},
+  \gap{y}^{au} \;-0.487\%\ @\mathrm{Q8},\quad
+  \ln Q \;-0.530\%\ @\mathrm{Q8},\quad
+  s^{gap} \;-1.330\%\ @\mathrm{Q8},\quad
+  \pi_{au} \;-0.0742\;\%/\mathrm{q}\ @\mathrm{Q5},
   \label{eq:monetary_headline}
 \end{equation}
-with the exchange rate's largest move the Q7 \emph{appreciation} ($s^{gap}$ negative in the
-depreciation-up sign convention; the later depreciation hump reaches $+0.475$\,\%\ at Q19),
-CPI inflation falling $-0.0476$\,\%/q at Q5, and wage inflation $-0.1010$\,\%/q at Q5.
-The 10-year yield barely moves and stays weakly positive --- peaking $+0.014$\,\%/q at
-Q21 against the $+0.25$\,\%/q cash-rate impulse --- the
-expectations-hypothesis component prices the hike dying under the rule, and the
-counter-cyclical term premium (re-sized to quarter strength at the 2026-08-14
-adjudication, register 1.-50) no longer overturns it.\footnote{\textbf{A
+with the exchange rate's largest move the Q8 \emph{appreciation} ($s^{gap}$ negative in the
+depreciation-up sign convention; the later depreciation hump reaches $+0.444$\,\%\ at Q21,
+a third of the appreciation where it was four-fifths at earlier vintages),
+CPI inflation falling $-0.0742$\,\%/q at Q5, and wage inflation $-0.1375$\,\%/q at Q5.
+The 10-year yield rises $+0.052$\,\%/q at Q2 --- $+0.21$\,pp annualised per 100\,bp,
+inside the Australian event-study band of $+20$--$40$\,bp and decaying monotonically
+thereafter, the profile ECB-BASE reports for its own backward configuration
+(\citealt{angelini2019ecbbase}, Fig.~D.3).  This is the 2026-08-18 term-structure repair
+(register 1.-57): the belief companion now prices the cash path at FR-BDF's E-SAT
+persistence ($\rho = 0.93$; \citealt{lemoine2019frbdf}, §3.1) instead of the 0.85
+compromise, and the unidentified counter-cyclical premium coefficient is retired to zero
+pending its instrument.  At the previous vintage the ten-year peaked at $+0.014$\,\%/q at
+Q21 \textbf{[superseded]}, and that peak was carried almost entirely by the sovereign
+fiscal premium $cp^{gap}$ rather than by rate expectations.\footnote{\textbf{A
 caution about this figure, recorded because a correction made earlier on 2026-08-04 overstated
 the case and is itself withdrawn.}  At the pre-Phase-1 vintage of that day the pin file carried
 a \emph{negative} peak ($-0.019$ at Q12), the published $+0.019$ at Q2 disagreed with it, and
@@ -212,13 +218,18 @@ long-rate response is an order of magnitude smaller than the cash-rate impulse a
 across model vintages, so its \emph{sign at the peak} should not be cited as a model property at
 all --- only its smallness should.  Tracked by \texttt{dynare/aux/check\_paper\_pins.py}
 (pre-commit Check~F), which is what surfaced both the disagreement and the reversal.}  Nominal GDP troughs
-at $-0.856$ per cent at Q8, decomposing exactly into a real leg of $-0.561$ per cent and a
-GDP-deflator leg of $-0.296$ per cent at that quarter.\footnote{\textbf{Re-measured 2026-08-10}
+at $-0.994$ per cent at Q8, decomposing exactly into a real leg of $-0.530$ per cent and a
+GDP-deflator leg of $-0.463$ per cent at that quarter --- re-measured 2026-08-18 at the 1.-57
+vintage by the same construction as the footnoted diagnostic (identity residual
+$1.1\times10^{-16}$; \texttt{research/ecb\_alignment\_2026-08-18/s11\_detail\_probe.txt});
+the 2026-08-10 figures $-0.856$ / $-0.561$ / $-0.296$ are \textbf{[superseded]} with the
+measurement history retained in the footnote.\footnote{\textbf{Re-measured 2026-08-10}
 and the previously-flagged \textbf{[unverified]} status is hereby discharged: the three figures
 now come from a fresh run of \texttt{dynare/diagnostics/nominal\_gdp\_trough.m} on the current
-build; the real leg is $\ln Q$ evaluated at the NOMINAL trough quarter Q8 ($-0.561$), one quarter
-past its own trough of $-0.566$ at Q7, which is why the two differ slightly.  They supersede $-0.745$ / $-0.403$ / $-0.343$ at Q8 \textbf{[superseded]}, which
-were measured on the 2026-07-28 model and whose real leg no longer reconciled with any committed
+build; the real leg was $\ln Q$ evaluated at the NOMINAL trough quarter ($-0.561$), one quarter
+past its own then-trough of $-0.566$, which is why the two differed slightly.  Those figures
+superseded the trio $-0.745$ / $-0.403$ / $-0.343$ (2026-07-28 model, same trough quarter)
+\textbf{[superseded]}, whose real leg no longer reconciled with any committed
 pin.  The
 identity itself is not in question --- only the vintage of the three numbers.  Corrected 2026-07-28.  Earlier
 versions of this paper reported $-0.626$ per cent at Q8, as real $-0.388$ plus deflator
@@ -229,8 +240,8 @@ bridge visible in the identity as the two-class doctrine requires (Appendix~\ref
 --- so the quantity is read from the model rather than reconstructed.  Measured on the default
 production build by \texttt{dynare/diagnostics/nominal\_gdp\_trough.m}, which builds the
 impulse by the same construction as the \texttt{check\_bk\_var} gate: the identity closes to
-$2.2\times10^{-16}$, and that run reproduced the then-committed real-GDP pin ($\ln Q$ trough
-$-0.407$ per cent at Q9) exactly \textbf{[superseded]}.  The trough \emph{quarter} in the superseded figure was
+$2.2\times10^{-16}$, and that run reproduced the then-committed real-GDP pin (a $\ln Q$ trough
+of $-0.407$ per cent in the ninth quarter of that vintage) exactly \textbf{[superseded]}.  The trough \emph{quarter} in the superseded figure was
 correct; both of its legs were not.  Nominal GDP currently carries no line in
 \texttt{CURRENT\_IRF\_PINS.txt}; adding one is owed at the next re-pin cycle.}
 Table~\ref{tab:monetary_peaks} records the full set of
@@ -250,22 +261,22 @@ production-VAR troughs for the headline tightening.
 \textbf{Variable} & \textbf{Peak / trough} & \textbf{Quarter} \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Real activity}} \\[2pt]
-Real GDP $\ln Q$ (\%)                        & -0.362 & Q8 \\
-Output gap $\gap{y}^{au}$ (\%)               & -0.336 & Q7 \\
-Consumption growth $\Delta\ln c$ (\%)        & -0.111 & Q3 \\
-Business-inv.\ growth $\Delta\ln i^B$ (\%)   & -0.288 & Q5 \\
-Housing-inv.\ growth $\Delta\ln i^H$ (\%)    & -0.255 & Q4 \\
-Employment growth $\Delta\ln n$ (\%)         & -0.061 & Q8 \\
+Real GDP $\ln Q$ (\%)                        & -0.530 & Q8 \\
+Output gap $\gap{y}^{au}$ (\%)               & -0.487 & Q8 \\
+Consumption growth $\Delta\ln c$ (\%)        & -0.123 & Q3 \\
+Business-inv.\ growth $\Delta\ln i^B$ (\%)   & -0.416 & Q5 \\
+Housing-inv.\ growth $\Delta\ln i^H$ (\%)    & -0.270 & Q4 \\
+Employment growth $\Delta\ln n$ (\%)         & -0.086 & Q9 \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Prices and rates}} \\[2pt]
-CPI inflation $\pi_{au}$ (\%/q)              & -0.0476 & Q5 \\
-Wage inflation $\pi_w$ (\%/q)                & -0.101 & Q5 \\
-10-year yield $i_{10y}$ (\%/q)               &  +0.014 & Q21 \\
+CPI inflation $\pi_{au}$ (\%/q)              & -0.0742 & Q5 \\
+Wage inflation $\pi_w$ (\%/q)                & -0.138 & Q5 \\
+10-year yield $i_{10y}$ (\%/q)               &  +0.052 & Q2 \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{External and nominal}} \\[2pt]
-Exchange rate $s^{gap}$ (\%)                 & -0.602 & Q7 \\
-Debt-service-ratio gap $d2y^{gap}$ (\%)      & -0.179 & Q10 \\
-Nominal GDP $\ln Y^{EN}$ (\%)                & -0.643 & Q8 \\
+Exchange rate $s^{gap}$ (\%)                 & -1.330 & Q8 \\
+Debt-service-ratio gap $d2y^{gap}$ (\%)      & -0.186 & Q10 \\
+Nominal GDP $\ln Y^{EN}$ (\%)                & -0.994 & Q8 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -385,40 +396,53 @@ The somewhat deeper 24b troughs (relative to the 24a vintage) reflect the remova
 The housing and wealth block extends transmission into household balance sheets.  Under
 the 100\,bp tightening, the mortgage lending rate reprices rapidly toward the cash rate
 (weight $\omega_{LH} = 1$ on the cash leg); house prices fall ($ph^{gap}$ $-1.238\%$
-at Q8); leverage eases ($d2y^{gap}$ $-0.179\%$ at Q10); turnover contracts
+at Q8); leverage eases ($d2y^{gap}$ $-0.186\%$ at Q10); turnover contracts
 ($to^{gap}$ $-0.685\%$ at Q7); and net-equity wealth falls ($wealth^{gap}$ $-1.116\%$
 at Q18), propagating the contraction into household consumption with a lag.  This
 variable-rate cash-flow complex is the most distinctively Australian element of the
 transmission mechanism.
 
 \paragraph{Regime ordering and the forward-amplification verdict.}
-The three expectation regimes produce output-gap troughs that differ by very little
-(Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison}).  At the current vintage the
-ordering by depth is
+At the current vintage the three expectation regimes order by output-gap trough as
+(Figure~\ref{fig:irf_monetary}; Table~\ref{tab:regime_comparison})
 \begin{equation}
-  \text{MCE }(-0.325\%) \;\lesssim\; \text{VAR }(-0.336\%) \;\lesssim\; \text{Hybrid }(-0.342\%),
+  \text{MCE }(-0.322\%) \;<\; \text{Hybrid }(-0.379\%) \;<\; \text{VAR }(-0.487\%),
   \label{eq:regime_ordering}
 \end{equation}
-i.e.\ full MCE is the \emph{shallowest} regime and Hybrid the deepest, with the MCE trough at Q6
-and the VAR and Hybrid troughs at Q7 (output-gap basis; the GDP-level troughs are $-0.362$,
-$-0.354$ and $-0.376$ per cent for VAR, MCE and Hybrid).
+i.e.\ the backward VAR regime is the \emph{deepest} and full MCE the shallowest --- some
+$34$ per cent shallower, with Hybrid $22$ per cent shallower --- with the MCE trough at Q6
+and the VAR and Hybrid troughs at Q8 and Q7 (output-gap basis; the GDP-level troughs are
+$-0.530$, $-0.353$ and $-0.415$ per cent for VAR, MCE and Hybrid).  This is the pattern of
+the reference family: ECB-(RE)BASE's full-MCE monetary contraction is $33$ per cent
+shallower than its backward configuration and its financial-MCE reference case $24$ per
+cent shallower (\citealt{adjemian2024ecbrebase}, Figs.~2--3), and FR-BDF likewise reports
+its model-consistent variant shallower than VAR-based expectations
+(\citealt{lemoine2019frbdf}, §5.1).  Before the 2026-08-18 term-structure repair (register
+1.-57) the three troughs sat within $0.02$\,pp of one another --- an $8\times$ compression
+of the family's regime fan, and with the \emph{sign} of the VAR$\to$Hybrid step reversed
+relative to ECB-(RE)BASE --- because the backward regime's long rate barely responded to
+policy, so swapping the financial block to model-consistent pricing \emph{raised} cumulative
+financing costs where in the reference models it lowers them.
 
-\textbf{This ordering is reported, not ruled, and the distinction is the substance of this
-paragraph.}  The three troughs sit within $0.02$\,pp of one another, and across five vintages of
-this model the ranking has taken four different values: Hybrid deepest through 2026-07-28, MCE
-deepest from 2026-08-02, MCE shallowest under the 2026-08-08 theta-zero closure, MCE deepest again
-at the 2026-08-14 re-adjudication, and MCE shallowest once more after the term-premium coefficient
-was re-sized later that same day (register 1.-50(b), $\chi_{i10y,pv}: 4.00 \to 1.00$) --- a change
-that shrank precisely the premium channel which had been delivering MCE-deepest.  A ranking that
-any ordinary re-calibration reshuffles cannot bear a ruling, and twice it was given one and twice
-it broke.  Register 1.-56 therefore demotes it to informational and rules instead on the invariant
-that carries the mechanism, set out below.
+\textbf{This ordering is reported, not ruled, and the distinction matters even now that the
+fan is wide.}  Across five vintages of this model the ranking took four different values:
+Hybrid deepest through 2026-07-28, MCE deepest from 2026-08-02, MCE shallowest under the
+2026-08-08 theta-zero closure, MCE deepest again at the 2026-08-14 re-adjudication, MCE
+shallowest once more after the term-premium coefficient was re-sized later that same day
+(register 1.-50(b), $\chi_{i10y,pv}: 4.00 \to 1.00$) --- a change that shrank precisely the
+premium channel which had been delivering MCE-deepest --- and VAR-deepest at the 2026-08-18
+repair.  A ranking that a re-calibration reshuffles cannot bear a ruling, and twice it was
+given one and twice it broke.  Register 1.-56 therefore demotes it to informational and rules
+instead on the invariant that carries the mechanism, set out below.  What 1.-57 adds is that
+the \emph{spread} is no longer knife-edge ($0.165$\,pp against the earlier $0.02$), and its
+shape now matches the family's.
 [\textsc{superseded}: from the 2026-08-08 theta-zero closure to 2026-08-14 the published
 ordering was MCE shallowest ($-0.5243$, $-0.5327$, $-0.5451$ at the last such vintage); the
 re-adjudication below explains why that ordering was an artifact of the premium's
 expectation-object scale.]
-The spread is $0.021$\,pp, against a $0.141$\,pp parameter-uncertainty band for the VAR
-trough alone.  [\textsc{superseded}: at the 2026-08-08 theta-closure vintage the same
+The spread is $0.165$\,pp at the 1.-57 vintage (the parameter-uncertainty band for the VAR
+trough is being re-derived at that vintage; the superseded band was $0.141$\,pp).
+[\textsc{superseded}: at the 2026-08-08 theta-closure vintage the same
 ordering held at $-0.3758$, $-0.4481$ and $-0.4929$ per cent, a spread of $0.117$\,pp; at the
 2026-08-09 consumption/dwelling vintage at $-0.4885$, $-0.5267$ and $-0.5354$, a spread of
 $0.047$\,pp.]
@@ -466,12 +490,14 @@ exactly: peak $0.0151$ against $0.0150$\,pp).
 \textbf{What is ruled (register 1.-56).}  The property that survives is not a depth ranking but
 the pair of conditions whose failure produced the 2026-08-14 defect in the first place, asserted
 jointly in all three regimes: \emph{every expenditure component falls on a tightening}, and
-\emph{the ten-year rate rises}.  Both now hold with margin.  Consumption falls $-0.589$, $-0.551$
-and $-0.597$ per cent under VAR, MCE and Hybrid; business investment $-2.13$, $-3.69$ and $-3.00$;
-dwelling investment $-0.80$, $-0.86$ and $-0.77$; and the ten-year rate rises $+0.06$, $+0.30$ and
-$+0.26$\,pp annualised, the two forward regimes sitting inside the Australian event-study band of
-$+20$--$40$\,bp per $+100$\,bp.  The MCE business-investment response, the component that was
-wrong-signed at $+1.05$ per cent when the defect was found, is now the \emph{largest} decline of
+\emph{the ten-year rate rises}.  Both hold with margin at the 1.-57 vintage.  Consumption falls
+$-0.765$, $-0.531$ and $-0.727$ per cent under VAR, MCE and Hybrid; business investment $-3.54$,
+$-3.85$ and $-3.26$; dwelling investment $-0.90$, $-0.81$ and $-0.80$; and the ten-year rate rises
+$+0.21$, $+0.30$ and $+0.25$\,pp annualised --- \emph{all three} regimes now inside the Australian
+event-study band of $+20$--$40$\,bp per $+100$\,bp, where before the term-structure repair the
+backward regime sat at $+0.06$, three to seven times below the band that had been used to
+adjudicate the other two.  The MCE business-investment response, the component that was
+wrong-signed at $+1.05$ per cent when the defect was found, remains the \emph{largest} decline of
 the three regimes.  \texttt{repin\_irf.m} asserts this invariant on every re-pin and reports the
 depth ordering beside it without ruling on it.
 
@@ -479,8 +505,8 @@ That full MCE is again the shallowest regime is therefore not a return of the ar
 2026-08-08 to 2026-08-14 window the shallowness was \emph{bought} by an investment channel running
 in reverse; it is now delivered by forward-looking households and firms smoothing through a
 recession they can see coming, with every component still contracting --- the MCE unemployment gap
-peaks at $+0.156$\,pp against $+0.304$ under VAR, and MCE employment falls $-0.19$ per cent against
-$-0.38$.  That is the pattern FR-BDF reports for its own model-consistent variant
+peaks at $+0.164$\,pp against $+0.451$ under VAR, and MCE employment falls $-0.21$ per cent against
+$-0.57$.  That is the pattern FR-BDF reports for its own model-consistent variant
 (\citealt{lemoine2019frbdf}, Figs.~6.2.2 and A.2), where MCE is likewise shallower and the damping
 runs through consumption and PAC expectations rather than through financial pricing.  The model now
 matches the family on the mechanism, not merely on the label.
@@ -490,31 +516,38 @@ the $4.00$ calibration reproduced PEER-B's reduced-form long-rate cyclicality
 stacking it on an explicit expectations-hypothesis term double-counted the cyclical easing
 the EH already carries --- the production ten-year \emph{level} fell $-0.19$\,pp annualised
 on a 100\,bp tightening, against high-frequency evidence that action surprises move the long
-end positively but attenuated.  The coefficient now stands at $\chi_{i10y,pv}=1.00$
-(calibrated-disclosed; the identification instrument remains owed), leaving the ten-year
-response small, positive and EH-dominated.
+end positively but attenuated.  The coefficient was re-sized to $1.00$ on that adjudication,
+and \textbf{retired to zero at the 2026-08-18 term-structure repair} (register 1.-57): the
+same stacking argument applies to the residual $1.00$ as applied to the $4.00$ --- the
+coefficient was never identified (the expected-gap instrument remains owed, and is the
+reopening trigger) --- and at $1.00$ the premium held the backward ten-year at $+0.05$\,pp
+annualised at Q4, four times below the event-study band.  The reference models decide the
+default the same way: ECB-BASE's premia move \emph{opposite} to this term (they rise when the
+expected gap falls), and FR-BDF's long rate carries an expectation component plus a
+time-varying premium with no cyclical gap leg at all.  The ten-year response is now
+EH-dominated by construction.
 The earlier C17 robustness result (scaling $\alpha_{s,uip}$ in the forward branches;
 fix-fleet C17, 2026-07-23) was established against a superseded ordering and does
 not transfer.
 
 The real-GDP trough agrees with the gap ordering in every regime ---
-MCE ($-0.354\%$ at Q6) $\lesssim$ VAR ($-0.362\%$ at Q8) $\lesssim$ Hybrid ($-0.376\%$ at Q7) ---
-on a spread of $0.02$\,pp, which is why the ranking is reported rather than ruled.
+MCE ($-0.353\%$ at Q6) $<$ Hybrid ($-0.415\%$ at Q7) $<$ VAR ($-0.530\%$ at Q8) ---
+and the ranking remains reported rather than ruled.
 
-The unemployment gap separates the regimes far more sharply than output does, and that contrast
-is the real content of the comparison.  Under full MCE the unemployment-gap peak is $+0.156$\,pp
-at Q9 --- around half the other two, and the earliest --- because employment is a forward-looking
-PAC under REGIME=1 and looks through the transitory shock; in the two regimes with backward labour
-blocks employment error-corrects mechanically and unemployment rises further and later:
-$+0.304$\,pp at Q12 under the VAR and $+0.311$\,pp at Q11 under Hybrid.
-So full MCE pairs an output trough statistically indistinguishable from the other two with much
-the \emph{smallest} unemployment response --- the labour market, not the financial market, is
-where model-consistent expectations damp the shock, and it is a $0.15$\,pp separation against the
-$0.02$\,pp separation in output.  This is the reason §11.1 rules on component behaviour rather
+The unemployment gap separates the regimes even more sharply than output does.  Under full MCE
+the unemployment-gap peak is $+0.164$\,pp at Q9 --- around a third of the VAR's, and the
+earliest --- because employment is a forward-looking PAC under REGIME=1 and looks through the
+transitory shock; in the two regimes with backward labour blocks employment error-corrects
+mechanically and unemployment rises further and later: $+0.451$\,pp at Q13 under the VAR and
+$+0.340$\,pp at Q11 under Hybrid.
+So full MCE pairs its shallower output trough with much the \emph{smallest} unemployment
+response --- the labour market is where model-consistent expectations damp the shock hardest,
+a $0.29$\,pp separation on top of the $0.165$\,pp separation in output.  This, together with
+the ranking's history of reshuffling, is the reason §11.1 rules on component behaviour rather
 than on output-trough depth.
 On the report-only linear measure $u^{meas}_{rep}$ the same pattern holds
-($+0.125$\,pp at Q8 under MCE, $+0.238$\,pp at Q11 under the VAR and
-$+0.245$\,pp at Q10 under Hybrid).
+($+0.130$\,pp at Q8 under MCE, $+0.350$\,pp at Q12 under the VAR and
+$+0.267$\,pp at Q10 under Hybrid).
 All figures in this subsection are from \texttt{CURRENT\_IRF\_PINS.txt} at the current vintage.
 These regime identities are anchored by the eigenvalue signatures in
 \texttt{check\_bk\_report\_regime\{1,2\}.txt}: $n_{\exp}=11$ identifies full MCE,

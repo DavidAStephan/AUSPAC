@@ -164,6 +164,21 @@ function y = getfull(irfs, vname, shock, sc)
     end
 end
 
+% Helper: read one pinned value (+ quarter) from a section of CURRENT_IRF_PINS.txt.
+% Errors loudly if the section or pattern is missing, so a pin-file format change cannot
+% silently revert this script to unverified figures.
+function [v, q] = pin_read(txt, sechdr, pat)
+    i0 = strfind(txt, sechdr);
+    assert(~isempty(i0), 'pin_read: section not found: %s', sechdr);
+    seg = txt(i0(1):end);
+    nxt = regexp(seg(numel(sechdr)+1:end), '\n== ', 'once');
+    if ~isempty(nxt), seg = seg(1:numel(sechdr)+nxt); end
+    tok = regexp(seg, pat, 'tokens', 'once');
+    assert(~isempty(tok), 'pin_read: pattern not found in section %s: %s', sechdr, pat);
+    v = str2double(tok{1}); q = str2double(tok{2});
+    assert(isfinite(v) && isfinite(q), 'pin_read: non-numeric parse in %s', sechdr);
+end
+
 % ------------------------------------------------------------------
 % STEP 4: Loop over shocks and produce figures
 % ------------------------------------------------------------------
@@ -293,16 +308,21 @@ end
 fprintf(flog, '\n=== VERIFICATION: monetary IRF peaks vs CURRENT_IRF_PINS.txt ===\n');
 fprintf('\n=== VERIFICATION: monetary IRF peaks vs CURRENT_IRF_PINS.txt ===\n');
 
-% Authoritative pins (CURRENT_IRF_PINS.txt, H=200 runs)
+% Authoritative pins: PARSED FROM CURRENT_IRF_PINS.txt at run time (2026-08-18).
+% This block previously HARDCODED six pin values and had silently decoupled from the pin
+% file across multiple vintages (found reporting p_mce_yhat=-0.3783 against a live pin of
+% -0.3223 -- the FOURTH instance of the hardcoded-baseline failure mode CLAUDE.md documents;
+% the verification "failed" against its own stale copy while the figures were correct).
+pintxt = fileread(fullfile(fileparts(mfilename('fullpath')), '..', 'pins', 'CURRENT_IRF_PINS.txt'));
 % VAR (REGIME=0):
-p_var_yhat = -0.339;  p_var_yhat_q = 7;
-p_var_lnQ  = -0.366;  p_var_lnQ_q  = 8;
+[p_var_yhat, p_var_yhat_q] = pin_read(pintxt, '== REGIME=0 (production VAR) ==', 'yhat_au peak ([+-]?[\d.]+)% @Q(\d+)');
+[p_var_lnQ,  p_var_lnQ_q ] = pin_read(pintxt, '== REGIME=0 (production VAR) ==', 'ln_Q\s+peak ([+-]?[\d.]+)% @Q(\d+)');
 % HYBRID (REGIME=2):
-p_hyb_lnQ  = -0.4510; p_hyb_lnQ_q  = 18;
-p_hyb_yhat = -0.3861; p_hyb_yhat_q = 7;
+[p_hyb_lnQ,  p_hyb_lnQ_q ] = pin_read(pintxt, '== HYBRID (REGIME=2) monetary ==', 'ln_Q deep trough ([+-]?[\d.]+)% @Q(\d+)');
+[p_hyb_yhat, p_hyb_yhat_q] = pin_read(pintxt, '== HYBRID (REGIME=2) monetary ==', 'yhat_au trough ([+-]?[\d.]+)% @Q(\d+)');
 % MCE (REGIME=1):
-p_mce_lnQ  = -0.4333; p_mce_lnQ_q  = 8;
-p_mce_yhat = -0.3783; p_mce_yhat_q = 6;
+[p_mce_lnQ,  p_mce_lnQ_q ] = pin_read(pintxt, '== full-MCE (REGIME=1) monetary ==', 'ln_Q deep trough ([+-]?[\d.]+)% @Q(\d+)');
+[p_mce_yhat, p_mce_yhat_q] = pin_read(pintxt, '== full-MCE (REGIME=1) monetary ==', 'yhat_au trough ([+-]?[\d.]+)% @Q(\d+)');
 
 tol = 0.005;   % 0.005pp tolerance on trough magnitude
 

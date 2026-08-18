@@ -12,21 +12,22 @@
 kappa_w_literal        = 417.2426;     % au_pac.mod (grep '^kappa_w') -- AUTHORITATIVE, not set by this file.
 %                                       % 4dp: at %.1f this line read "417.2" for a 417.2426 literal (fixed 2026-08-11).
 kappa_w_effective_tgt  = 34.32;          % 0.3432 OLS slope x100 (fraction-class u_gap)
-lambda_companion       = 0.08225431;     % EXACT stationary-covariance slope, esat_consumption companion
-lambda_corr            = 0.656536;       % implied correlation at the exact covariance
+lambda_companion       = 0.12246936;     % EXACT stationary-covariance slope, esat_consumption companion
+lambda_corr            = 0.658298;       % implied correlation at the exact covariance
 lambda_estimator       = exact_lyapunov; % 'exact_lyapunov' (deterministic) | 'mc_T30000' (legacy, ~0.7% rel sd)
-kappa_w_effective_now  = 34.320000;      % = kappa_w_literal * lambda_companion
-kappa_w_calib_offset   = 0.00000;         % relative: (kappa_w_effective_now - 34.32)/34.32
+kappa_w_effective_now  = 51.099435;      % = kappa_w_literal * lambda_companion
+kappa_w_calib_offset   = 0.48891;         % relative: (kappa_w_effective_now - 34.32)/34.32
 
 % LEGACY-OFFSET NOTE -- HISTORY, describing the 2026-07-04 pin. NOT a statement about the
 % CURRENT literal, which is read from au_pac.mod and reported as kappa_w_literal above.
 % kappa_w=351.7 was pinned 2026-07-04 off a Monte-Carlo lambda of
 % 0.0976 (diag_pv_u_scale.m, T=30000, rng(7)). That estimator has ~0.706% relative sampling sd
 % (measured across seeds 7-11: 0.098249/0.098613/0.097281/0.098565/0.097200), so 0.0976 was within
-% ~1 sd of the exact value 0.08225431. The exact-lambda equivalent literal is
-% 34.32/0.08225431 = 417.2426.
-% CURRENT STATE, measured at this run: kappa_w = 417.2426, kappa_w_calib_offset = 0.00000%.
-% The literal IS the exact-lambda quotient (offset ~0), i.e. the legacy MC offset is retired.
+% ~1 sd of the exact value 0.12246936. The exact-lambda equivalent literal is
+% 34.32/0.12246936 = 280.2334.
+% CURRENT STATE, measured at this run: kappa_w = 417.2426, kappa_w_calib_offset = 48.89113%.
+% The literal is NOT the exact-lambda quotient -- a calibration offset is being carried.
+% If that was not a deliberate ACCEPT decision, Leg D will say so on the next run.
 % Re-pinning kappa_w is a HUMAN decision, not a gate action.
 
 % ================= REGIME NOTE (measured 2026-07-25, diag_pv_u_scale_regime.m) =================
@@ -63,7 +64,7 @@ kappa_w_calib_offset   = 0.00000;         % relative: (kappa_w_effective_now - 3
 % 34.32. Adding the wage curve's own shock (eps_w) gives 30.34 -- the sign of the discrepancy
 % FLIPS. A rejected fixed-point re-pin kappa_w* = 315.771717 was computed and is recorded here
 % precisely so it is NOT re-derived: the companion-space doctrine means it must not be adopted.
-% lambda_model(REGIME=0)=0.106617 vs lambda_companion=0.08225431 (+8.8%) is belief-u vs live-u, not
+% lambda_model(REGIME=0)=0.106617 vs lambda_companion=0.12246936 (+8.8%) is belief-u vs live-u, not
 % regime dependence. (This regime note is a 2026-07-25 measurement; the sentence here used to
 % end "kappa_w stays 351.7", another hardcoded claim about a literal this file does not set -- removed
 % 2026-08-11.) Full adjudication of record:

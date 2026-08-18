@@ -446,6 +446,55 @@ PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q
 the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
 −0.121) but stay inside the nominal bounds with margin.
 
+### 1.-57 ★★★ 2026-08-18: ECB/FR-BDF ALIGNMENT PASS (principal-mandated) — **the R0 TERM STRUCTURE WAS DEAD (+5.8bp ann per 100bp, peak Q21, NEGATIVE Q4–Q8, and the "peak" was the cp_gap fiscal premium, not rate expectations) and it was the single root cause of BOTH headline divergences from ECB-(RE)BASE: the sign-reversed VAR→HYBRID ordering step and the 8×-compressed regime fan. FIXED: `a1_i` 0.85 → 0.93 (FR-BDF's E-SAT persistence, wp736 §3.1 verbatim; the band-implied market ρ; the untested middle of Fix-C's 0.85/0.96 bracket) with LR-preserving rule-leg rescale (`alpha_i_belief` 0.0441→0.0206, `beta_u_belief` 0.099→0.0462; belief-rule LR stays 0.294/0.66 ≈ live 0.3001/0.644), full Tier-2 regen (5 pv literals + 80 h_pac), Leg-D `kappa_w` re-pin 417.2426→280.2334 (lambda_companion +48.9%), and `chi_i10y_pv` 1.00→0 (unidentified — the 1.-21 instrument was never built; its PEER-B lineage already ruled reduced-form-stacked by 1.-50(b); at 1.00 it held the R0 10y at +0.048 ann @Q4, 4× below the AU event band; the i_10y equation's WP2315-p.37/48 citation supported the OPPOSITE sign and is fixed). COMMITTED + PUSHED this pass.**
+
+<!-- model-sha1: a1782a6603acd02ccb4e0b8633fc99b44fdb1e1d (pre-repin recompile; post-change) | repo-head: 08de1b88 (dirty) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
+
+- **PROVENANCE OF THE DIAGNOSIS.** `research/ecb_shock_comparison_2026-08-18/` (3-regime × 7-shock
+  like-for-like matrix vs ECB-BASE WP2315 Figs D.3/D.7/D.8/D.9 + ECB-(RE)BASE WP2965 Figs 2/3/10/12,
+  figure-read tolerance stated) found: ECB's financial-MCE swap makes the 100bp contraction **24%
+  shallower** (−0.66→−0.50) while AUSPAC's made it **4% deeper**; whole fan 4% vs their 33%. Traced by
+  exact decomposition (`research/ecb_alignment_2026-08-18/p1_longrate_decomp.txt`, identity residual
+  4e-18) to `pv_i` pricing the cash path at the belief's half-life (4.3q vs live 16q — the divergence
+  §1.-33's re-read had already recorded as "noted, not reopened") plus the premium cancelling the
+  remainder (Q4: +0.054 EH vs −0.059 premium). The **model-consistent EH console on the live path**
+  ((1−κ)e′(I−κT)⁻¹X, closed form) gives +0.30/+0.24/+0.18 ann @Q1/Q4/Q8 — inside the AU event band
+  and on top of ECB-BASE's backward +0.245: the belief was the outlier, three ways (FR-BDF 0.93,
+  band-implied ρ≈0.93, ECB backward +0.245).
+- **MEASURED RESULT — the regime fan now matches the family.** yhat troughs VAR **−0.487** | HYBRID
+  **−0.379 (−22%)** | MCE **−0.322 (−34%)** vs ECB-(RE)BASE −0.66 | −0.50 (−24%) | −0.44 (−33%).
+  R0 10y +0.209 ann @Q2 (+0.17 @Q4, monotone decay, ECB-shaped); all three regimes' 10y now inside
+  the +20–40bp AU band (+0.209/+0.295/+0.251) — before the fix R0 sat at +0.058, 3–7× below the band
+  §1.-48 uses to adjudicate the other two. R0 FX −0.60→**−1.33** (between ECB backward −0.85 and
+  UIP-MCE −2.4); two-phase ratio 0.79→**0.33** (the depreciation overshoot no longer dominates —
+  the comparison's P5 largely resolves). R0 GDP −0.336→−0.487 vs ECB backward −0.53/−0.66.
+- **THE NOMINAL ORDERING FLIP RESOLVED ITSELF (P3 CLOSED, NO CHANGE).** MCE wage response was 2.04×
+  the VAR regime (family: MCE **lowers** inflation). At this vintage: `pi_w` R1/R0 = **1.06×**
+  (−0.1451 vs −0.1375 %/q), R1 front-loaded @Q4 vs @Q5 — WP2965's "front-loaded… does not come with
+  amplification" verbatim — and `pi_au` R1 −0.0505 **below** R0 −0.0742. Cause: the a1_i fix grew the
+  belief `pv_u_gap` (+49%) while Leg D cut `kappa_w` (−33%), closing the belief-vs-MCE object gap
+  from both sides. A `kappa_w_mce` transport was REJECTED (would triple R1 and re-break it);
+  `research/ecb_alignment_2026-08-18/p3_wage_mce_scale.txt` records the unconditional-slope caveat.
+- **BATTERY.** `check_bk_var` PASS (all legs, both FX guards); `check_bk` R2 PASS; R1 PASS after ONE
+  adjudicated eig re-pin (+2.99e-05 rel, the 1.-49/1.-50/1.-51 regen precedent class — the very
+  landmine §1.-33 flagged at 99% of budget); `repin_irf` end-to-end with §11.1 RULED PROPERTY
+  HOLDS in all three regimes; `derive_nominal_pins` 4/4 + `derive_supply_pins` PASS; Checks E/J/M/N +
+  dead-names PASS (J took the `chi_i10y_pv` zero into the ratchet with this entry as justification).
+  GN + C21 re-run at correct CWD (first attempts were path errors, not model failures) — see the
+  session log. ⚠ **Year-ended CPI trough now −0.271 vs the RBA comparator band −0.10..−0.25**
+  (first-year −0.128 inside; nominal gate wall passed with headroom) — the deeper real response
+  carries the y/y CPI 8% past the band's deep edge; DISCLOSED, adjudication owed if the RDP keeps
+  citing the band. C18 bands + appendix checks + paper §11.1/Check-P refresh in this session's
+  remaining log. **Tier-3 OWED AT COMMIT** (clean-tree gate).
+- **OWED.** (1) ESAT-BVAR conditional re-fit of the rescaled rule legs at `a1_i = 0.93` (the rescale
+  is a disclosed LR-preserving transcription, not an estimate). (2) The 1.-21 expected-gap
+  instrument — now ALSO the reopening trigger for `chi_i10y_pv = 0`. (3) The comparison's P6–P9
+  (C/GDP + N/GDP ratio disclosure, world-demand gap absorption, cost-push signs, pins housekeeping:
+  levels + `eps_wdr` + per-regime conditionals in `repin_irf`). (4) The y/y CPI band adjudication
+  above. **Fix-C's perimeter**: this entry re-adjudicates the 0.85 compromise on new quantitative
+  evidence under the principal's alignment mandate; Fix-C's other components (normalised FX weight,
+  backward production default) are UNTOUCHED.
+
 ### 1.-56 ★★★ 2026-08-18: §11.1's REGIME ORDERING WAS STALE — **RE-ADJUDICATED: the depth ranking is DEMOTED to informational and the RULED property is now the component-sign + long-rate invariant, which HOLDS in all three regimes with margin. The paper's whole §11.1 IRF table had decoupled from the pin file; Check P built to stop that recurring.** `au_pac.mod` UNTOUCHED.
 
 <!-- model-sha1: 02d7646888d7d21b6b10e87bee0508e1c607019f | repo-head: 5ec62650 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
