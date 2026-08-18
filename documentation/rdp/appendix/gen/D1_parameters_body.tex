@@ -1,5 +1,5 @@
 % GENERATED FILE -- DO NOT EDIT. Regenerate: python3 dynare/aux/make_appendix_tables.py
-% Source: dynare/aux/model_object.json (mod_sha1 62cdcd848c..., HEAD c5dab9c34a, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-14T07:33:06)
+% Source: dynare/aux/model_object.json (mod_sha1 93ed879f6d..., HEAD ee0d0f44aa, flags REGIME=0 COMFX=0 OPS=0, exported 2026-08-18T13:37:57)
 % Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv
 % Checks: dynare/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)
 
@@ -57,7 +57,7 @@
 \texttt{b1\_ih} & $\Delta$lnI\_H lag (insig; re-transcribed 2026-07-03; was 0.0684) & 0.2910 & Est \\
 \texttt{b1\_n} & $\Delta$n lag 1 (re-transcribed 2026-07-03; was 0.2506) & 0.2391 & Est \\
 \texttt{b1\_pQ} & $\pi$\_Q lag (re-transcribed 2026-07-03; was 0.3039) & 0.3037 & Est \\
-\texttt{b2\_c} & SR rate semi-elasticity $\times$100 display ($\div$100 in equation; live regressor i\_gap LEVEL) & -0.71 & Est \\
+\texttt{b2\_c} & SR rate semi-elasticity $\times$100 display ($\div$100 in equation; live regressor i\_gap LEVEL) & 0 & Est \\
 \texttt{b2\_ib} & Depth-2 PAC lag coefficient & 0.11 & Est \\
 \texttt{b2\_pQ} & SR activity leg (wrong-signed, insig; estimated on AGGREGATE gap; applied to yhat\_nm in clone) & -0.0760 & Est \\
 \texttt{b3\_c} & HtM level-diff (AU not identified) & 0.0265 & Cal \\
@@ -79,7 +79,7 @@
 \texttt{rho\_n\_aux} & Employment auxiliary target AR persistence & 0.743 & Est \\
 \texttt{rho\_pQ\_aux} & VA-price auxiliary target AR persistence & 0.334 & Est \\
 \texttt{rho\_rKB\_aux} & User-cost gap auxiliary AR persistence & 0.162 & Est \\
-\texttt{rho\_yh\_aux} & Household income ratio auxiliary AR persistence & 0.93 & Est \\
+\texttt{rho\_yh\_aux} & Household income ratio auxiliary AR persistence & 0.7837 & Est \\
 
 \multicolumn{4}{l}{\textit{Monetary and financial}}\\[2pt]
 \texttt{alpha\_i} & Taylor rule inflation response & 0.3001 & Cal \\
@@ -348,7 +348,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{a\_ih\_hd} & XM-H2 (2026-08-09): (1-rho\_ih\_aux)*1.0 --- UNIT elasticity of desired housing investment to the\,\textsuperscript{\dag} & 0.3010 & \textsc{[status?]} \\
 \texttt{a\_ih\_ph} & existing-house-price leg, = 0.144*(1-rho\_ih\_aux); FR-BDF gamma\_2 analogue (positive)\,\textsuperscript{\dag} & 0.0433904020752270 & \textsc{[status?]} \\
 \texttt{a\_ih\_pnew} & NEW-housing-cost leg, = 4.0 x a\_ih\_ph (FR-BDF 2.2/0.55); enters with a MINUS in ih\_hat\,\textsuperscript{\dag} & 0.1735616083009079 & \textsc{[status?]} \\
-\texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & -0.3132 & \textsc{[status?]} \\
+\texttt{a\_ih\_uc} & RETIRED: composite user-cost LEVEL not AU-identified (residential-inv rate channel is a\_ih\_i); report-only & -0.4966 & \textsc{[status?]} \\
 \texttt{a\_n\_pop} & Loads the population-growth deviation dln\_pop\_bar(-1) into the non-mining employment target n\_hat; LR effect is a\_n\_pop/(1-rho\_n\_aux).\,\textsuperscript{\dag} & 1 & \textsc{[status?]} \\
 \texttt{a\_n\_rw} & Real-wage-level loading in the non-mining employment target n\_hat; /100 bridges percent-class ln\_rw\_level to fraction; LR dent -0.062.\,\textsuperscript{\dag} & -0.0159 & \textsc{[status?]} \\
 \texttt{a\_pQ\_GST} & CES dual cost coeffs: pinned by CES calibration, NOT free params & 0.05 & \textsc{[status?]} \\
@@ -401,7 +401,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{c\_eg} & adaptive expected-capital-gains loading on dln\_ph(-1) & 0.5481 & \textsc{[status?]} \\
 \texttt{chi\_csup} & Stage H. DISABLE SWITCH: 0 zeroes the dln\_c/ln\_C push AND collapses\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
 \texttt{chi\_gnmk} & STAGE P: weight on NON-MARKET potential in the govt-CONSUMPTION EC target. A composition\,\textsuperscript{\dag} & 1.0 & \textsc{[status?]} \\
-\texttt{chi\_i10y\_pv} & CANDIDATE 2026-08-08: 4.00 (calibrated-disclosed). Looks large but pv\_u\_gap is the ANNUITIZED\,\textsuperscript{\dag} & 4.00 & \textsc{[status?]} \\
+\texttt{chi\_i10y\_pv} & RE-SIZED 2026-08-14 (register 1.-50 (b), calibrated-disclosed; was 4.00, CANDIDATE 2026-08-08).\,\textsuperscript{\dag} & 1.00 & \textsc{[status?]} \\
 \texttt{chi\_i10y\_u} & TESTED AND SET TO 0 (2026-08-08): the REALIZED-gap long-rate term is the sole determinacy-ray\,\textsuperscript{\dag} & 0 & \textsc{[status?]} \\
 \texttt{chi\_iad\_ih} & AU dwelling-investment import-content factor = imp\_ih/0.161. DISABLE = 1.\,\textsuperscript{\dag} & 1.132838509317 & \textsc{[status?]} \\
 \texttt{chi\_iad\_x} & AU export import-content factor = imp\_x/0.337. DISABLE = 1.\,\textsuperscript{\dag} & 0.359863501484 & \textsc{[status?]} \\
