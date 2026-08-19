@@ -540,6 +540,56 @@ Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_20
 - **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
   starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
 
+### 1.-62 ★★★ 2026-08-20: PER-SHOCK CSVs BUILT — **and building them found an OBJECT MISMATCH in the standard-shock battery: the rows labelled "Business investment" read `ln_ib_level`, the CYCLICAL PAC piece, not `ln_IB`, the GDP expenditure component — understating the 100bp response by 39% (−2.14 vs −3.53). FIXED in both artefacts. ⚠ It bears on a CLOSED family-conformance ruling (§1.-52/investment family check "BI ratio 3.8, conformant"), which on the correct object reads ≈6.2 — ABOVE family, matching §1.-58's own contradictory table. FLAGGED, NOT re-adjudicated. `au_pac.mod` UNTOUCHED. COMMITTED + PUSHED.**
+
+<!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: d0eae62b | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
+
+Evidence: `research/standard_shocks_2026-08-19/` (`csv/`, `make_shock_csvs.m`, regenerated
+`STANDARD_SHOCKS.txt`, README).
+
+- **DELIVERABLE (principal-requested).** One CSV per standard shock (ten, plus `shock_index.csv`),
+  each stacking all three regimes × 200 quarters, carrying: real GDP and every expenditure
+  component in % level deviation (C, business investment, dwelling investment, public consumption,
+  public investment, exports, imports), the unemployment rate and gap in pp, CPI and GDP-deflator
+  inflation as pp changes in the QUARTERLY rate, the policy rate in pp (annualised and
+  model-native), and the real exchange rate in % (negative = appreciation).
+  `make_shock_csvs.m` reads the same state-space objects and the same regime-specific
+  normalisation as the battery, so it is a re-shaping, not a re-measurement.
+- **★★★ THE DEFECT.** `ln_IB = ln_IB_star + ln_ib_level` (`au_pac.mod:2596`), and the star leg is
+  **not inert** — `dln_ib_star_bar` carries `−sigma_nm*Δ rKB_hat` (`:2790`), the user-cost channel,
+  so it moves on every rate shock. `standard_shocks_run.m` row 8 read `ln_ib_level` under a
+  "Business investment" label: R0 100bp at Q10 **−2.144 against the total's −3.533, a 39%
+  understatement**, in disagreement with `CURRENT_IRF_PINS.txt`, the ECB matrix and RDP §11.1 —
+  all of which report `ln_IB`. Row 9 (dwellings) had the same mismatch but it is immaterial
+  (−0.9036 vs −0.9053): the housing star leg barely moves on a monetary shock. **Both rows now
+  read the totals**; `STANDARD_SHOCKS.txt` regenerated (59 lines changed); the CSVs reconcile with
+  the pin file on 7/7 checked cells, and the normalisations self-check exactly (`eps_s` RER Q1
+  −10.000; `eps_i` policy Q1 +1.000; permanent pop → GDP +0.963 @Q200; permanent world demand
+  → +0.209 vs ECB-BASE +0.175).
+- **⚠⚠ THE CLOSED RULING IT TOUCHES — flagged for the principal, NOT re-adjudicated here.** The
+  2026-08-18 investment family check
+  (`research/investment_family_check_2026-08-18/FINDINGS_investment_vs_family_specs.md:106`)
+  ruled *"AUSPAC BI/GDP = 1.309/0.346 = 3.8 … inside the family envelope, dead-centre between the
+  two FR-BDF vintages"*, and §1.-52's standing statement inherits it (*"the BI side is already
+  conformant; the IH side is the out-of-family half"*). **That BI is the cyclical object**: its
+  ratio to the same vintage's pinned `ln_IB` (−2.135, §1.-56 table) is **0.613**, the same
+  proportion as today's 2.144/3.533 = **0.607**. On the total, that vintage gives BI/GDP ≈ **6.2**,
+  i.e. **above** the family envelope [3.1, ~5] — which is precisely what **§1.-58's own composition
+  table independently reported** (IB/GDP **6.7** vs ECB-BASE 4.1 / ECB-(RE)BASE 5.0 / FR-BDF 4.5,
+  *"sits above both"*). **Two register statements were in direct conflict and this mismatch is
+  why.** The IH half of that ruling is unaffected (cyclical ≈ total for dwellings). What is owed is
+  a principal decision on whether to re-open the BI conformance verdict; the *evidence* now points
+  the same way from two independent instruments.
+- **LESSON, the recurring class.** This is the same failure mode as §1.-49 (`b2_c` estimated on an
+  HP gap, multiplied by a rule-deviation state), §1.-55 (`a_c_y`'s gap-vs-potential objects) and
+  §1.-53 (a family check naming the wrong parameter): **a plausible name attached to the wrong
+  object**. It survived because no guard compares two artefacts' *labels* against each other —
+  Check P reads the paper against the pins, but nothing read the battery against the pins. A
+  cheap future guard: assert the battery's monetary rows against `CURRENT_IRF_PINS.txt`, which is
+  exactly the comparison that exposed it.
+- **NOT changed:** `au_pac.mod` (byte-untouched this pass), any pin, any gate. The 2026-08-14 and
+  2026-08-18 battery copies keep their numbers as point-in-time records of the defect.
+
 ### 1.-61 ★★★ 2026-08-19: `kappa_pac_n` PROMOTED (principal-directed "implement everything you recommend") — **the employment expectation moves from the frozen `h_pac_n_nm` h-vector to the analytical growth-neutral kappa form; THE PRODUCTION OKUN OUTLIER CLOSES (u_gap R0 +0.528 → +0.333 pp; trough Okun ratio ~1.05 → 0.66 vs benchmark 0.61). `alpha_s_uip` re-calibration rider DISCHARGED as adjudicated-retained. Full §3 battery PASS with TWO adjudicated re-pins (`EIG_PIN.R2` → 1.093447126; `NM_REV_PIN` → 0.1239). Params 734 → 735. COMMITTED + PUSHED with Tier-3 at commit.**
 
 <!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: 0ee3f730 (dirty at write; committed this pass) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-19 -->

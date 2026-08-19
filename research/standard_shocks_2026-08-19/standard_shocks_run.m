@@ -80,8 +80,8 @@ for k = 1:size(S,1)
                     100*Y(gi('ln_C'),:)
                         Y(gi('piQ'),:)
                         Y(gi('pi_au'),:)
-                    100*Y(gi('ln_ib_level'),:)     % row 8: business investment (composition vs ECB-BASE/FR-BDF: both are investment-led on eps_i)
-                    100*Y(gi('ln_ih_level'),:)     % row 9: dwelling investment (the AU mortgage-channel leg)
+                    100*Y(gi('ln_IB'),:)           % row 8: business investment, the GDP EXPENDITURE COMPONENT (composition vs ECB-BASE/FR-BDF: both are investment-led on eps_i). FIXED 2026-08-20: was ln_ib_level, which is only the CYCLICAL PAC piece (ln_IB = ln_IB_star + ln_ib_level, and the star leg moves via -sigma_nm*Delta rKB_hat) -- that understated the 100bp response by ~40% (-2.16 vs -3.53) under a "Business investment" label and disagreed with CURRENT_IRF_PINS.txt, the ECB matrix and RDP Sec 11.1, all of which report ln_IB.
+                    100*Y(gi('ln_IH'),:)           % row 9: dwelling investment (the AU mortgage-channel leg), same fix: was ln_ih_level (cyclical piece only).
                     100*Y(gi('ln_x_level'),:)      % row 10: exports (2026-08-14 expenditure extension)
                     100*Y(gi('ln_m_level'),:)      % row 11: imports
                     100*Y(gi('ln_G'),:)            % row 12: public consumption (de-trended level)
