@@ -540,6 +540,181 @@ Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_20
 - **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
   starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
 
+### 1.-63 ★★★ 2026-08-20: THE `_star` ACCUMULATOR CONTRACT IS VIOLATED IN THREE OF FOUR EXPENDITURE COMPONENTS — **`ln_IB` is not the level of the investment the model does. `dln_ib_star_bar` carries `−sigma_nm*Δ rKB_hat`, which telescopes to a STATIONARY level term (identity residual 6.9e-18), so `Δ ln_IB ≠ dln_ib` and `ln_IB` reports the user-cost channel TWICE — once PAC-damped at the structural elasticity, once undamped. §1.-62's headline −3.53 is −2.14 structural + −1.39 phantom. THE §1.-62 INFERENCE INVERTS: on the object that enters GDP, BI/GDP = 3.39, INSIDE the family envelope, so the family check's "3.8 conformant" verdict STANDS and §1.-58's 6.7 is the reading carrying the phantom. `ln_C` and `ln_IH` violate the same contract at 27× and 900× smaller magnitude; `ln_N_star` HOLDS it and is the control. Propagates into the nominal block: `share_E_sum_nom` off by 0.35pp of GDP against an `sd_gap` of 1e-4. `au_pac.mod` UNTOUCHED — fix scoped, NOT implemented. NOT COMMITTED.**
+
+<!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: 73a0898e | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
+
+Evidence: `research/star_leg_audit_2026-08-20/` (`FINDINGS_star_leg_contract.md` + four reproducible
+MATLAB probes with their `.txt` output: `ib_decomp`, `ib_decomp2`, `nom_close`, `star_audit`).
+
+- **THE CONTRACT, from the model's own declaration block** (`au_pac.mod:1998`):
+  *"expenditure quantity levels -> trending I(1) (**bit-identical via +g_\* offset on each `_star`
+  accumulator**)"*. A `_star` leg exists only to re-trend a de-drifted PAC object so a deflator can
+  multiply it. It must carry the BGP drift and nothing else. Two testable consequences: a trend
+  accumulator is **inert** to a purely cyclical shock, and the re-trended level **mirrors** the flow
+  the rest of the model reads (`Δ ln_X ≡ dln_x`) — which is what makes the components sum to GDP.
+- **★★★ THREE OF FOUR VIOLATE BOTH.** Star response to 100bp `eps_i` (%, `star_audit.txt`):
+  `ln_IB_star` peak **−1.9729** @Q3, `ln_C_star` −0.0589, `ln_IH_star` −0.0022, **`ln_N_star`
+  0.0000 — INERT, contract held**. Mirror residual `max|Δ ln_X − dln_x|`, Q2–Q200: `ln_G` 2.0e-19,
+  `ln_IG` 3.0e-19, `ln_x_level` 2.3e-18, `ln_m_level` 5.3e-18, `ln_ib_m_level` 9.6e-19 — all built
+  as `X(-1) + flow`, structurally incapable of drifting — against `ln_IH` **1.3e-05**, `ln_C`
+  **4.3e-04**, `ln_IB` **1.2e-02**, all built as `star + cyclical`. **The line falls exactly on the
+  construction.**
+- **THE MECHANISM.** Cumulating a first difference telescopes: `ln_IB_star ≡ −sigma_nm*rKB_hat`
+  (verified, max residual **6.9e-18** over Q1–Q200), `ln_C_star ≡ kappa_inc*pv_yh` (`kappa_inc`=1),
+  `ln_IH_star ≡ 0.03*pv_yh`. All three cumulants are **stationary** — `pv_yh` is a PV of belief-VAR
+  gap states (`:2753`). **A trend accumulator whose contents revert is carrying a cycle.** The
+  `.mod` comment at `:2789` cites that reversion as evidence of harmlessness (*"lambda_hyst=0 keeps
+  only the neutral user-cost term so ln_IB reverts"*): reversion was the test applied, magnitude
+  was not, and the term survived the `lambda_hyst=0` cull beside it because it does revert.
+- **THE CONTROL.** `dln_n_star_bar` (`:2711`) is composed entirely of genuine trend-growth objects
+  (`dln_pop_bar` AR(1) in a growth rate, `dln_lfp_star`, `dln_emprate`, `nmk_trend`). Exactly inert
+  to `eps_i`, and shifts to **+1.0000%** at Q200/Q399 under a +1% permanent population shock. The
+  `star + cyclical` construction is not the problem; putting a cycle in the star is.
+  ⚠ `ln_N`'s tiny mirror residual is NOT evidence — it is exact only because the star is inert
+  under this shock. Employment is not an expenditure component; only the inertness test applies.
+  ⚠ `ln_P_star` was flagged MOVES and is a **false positive** — `pibar_au` is an endogenous anchor
+  by design (`:2332`). `ln_P = ln_P_star + pQ_level` (`:2617`) NOT examined.
+- **★★★ WHAT IT COSTS, AND THE §1.-62 INVERSION.** Loading on `rKB_hat`: the star contributes
+  **exactly −0.5366 at every horizon**, undamped, while `ln_ib_level` plateaus at 0.72–0.92 over
+  Q8–Q20, bracketing the structural CES stock elasticity `theta_kq = sigma_nm/(1−alpha_nm)` =
+  **0.8255** that XM-B1 installed. **The cyclical leg already delivers the whole structural
+  response; the star is 1.65× on top.** Expenditure-share reconciliation at the GDP trough:
+  **99.8%** of the trough using `ln_ib_level` vs **128.4%** using `ln_IB` (`eps_tp`: 98.0% vs
+  144.1%). Peak BI/GDP **3.39** vs **5.56**. Family envelope (FR-BDF 3.1/4.3, ECB-BASE ≈4–5,
+  ECB-(RE)BASE 5.0): **the GDP object is inside it, between the two FR-BDF vintages.** So §1.-62's
+  reading — "the family check used the understated object, BI is really 6.2, above family" —
+  **inverts**: the family check used the object that enters GDP, its "3.8 conformant" verdict
+  stands, and §1.-58's contradictory 6.7 is the reading carrying the phantom. Against the intuition
+  that AUSPAC is over-rate-sensitive: **ECB-BASE's user-cost elasticity is UNIT**, above AUSPAC's
+  effective 0.8255.
+- **IT PROPAGATES INTO THE NOMINAL BLOCK.** `share_E_sum_nom` (`:2583`), the model's own
+  expenditure closure check, peaks at **−0.3501pp of GDP** @Q15 while `sd_gap` — the discrepancy it
+  is allowed to differ by — is ~**1e-4**. At Q4 the phantom is −0.249 of `share_ib_nom`'s −0.262:
+  **95% of the reported nominal BI share deviation is investment that does not happen.** `ln_IBN`
+  inherits it; `ln_YEN` is built from `ln_Q` production-side and is clean, so nominal components and
+  nominal GDP rest on inconsistent real objects. ⚠ Netting the phantom does not zero the closure
+  (C and IH mirrors also broken; deflator aggregation may contribute) — remainder NOT decomposed.
+- **WHY NO GUARD CAUGHT IT.** **Check E inspected this exact chain and deliberately whitelisted
+  it** — `check_structural_claims.py:19-22`, verbatim: *"a first draft … produced two false
+  positives: `ln_IB` and `ln_IH` are read (by `share_ib_nom`, `ln_IBN`, then `share_E_sum_nom`) but
+  that closure is entirely nominal reporting and terminates."* Correct answer to *does it
+  contaminate dynamics*; no answer to *is the reported quantity right*. And `check_nl.m` gates
+  `share_VA_sum_nom`, the **production**-side closure; the **expenditure**-side `share_E_sum_nom` is
+  computed, listed in `stoch_simul`, and gated by nothing. Same class as §1.-62/§1.-49/§1.-53/§1.-55
+  (a plausible name on the wrong object) with a new variant: Check J ratchets channels loaded at
+  **zero**; nothing looks at one loaded **too heavily**.
+- **ALSO CORRECTED — §1.-58 A3.** Recorded as *"UC base 7.6% × CES −0.5366 → LR −4.1%, dynamics
+  overshoot to −5.31"*. Measured: at the `eps_tp` `ln_IB` peak Q8, `rKB_hat` = 4.046% and
+  4.046 × 0.5366 = **2.171 = exactly `ln_IB_star`**. −4.1 is a star-leg number; the gap to −5.31 is
+  the PAC leg's −3.14, i.e. the structural response A3 omitted. Not overshoot.
+- **SECONDARY.** `sigma_ibm = 0` — mining investment is rate-inert (`ln_ib_m_cyc` identically
+  0.0000 on `eps_i`), so the behavioural user-cost channel reaches 79% of BI while the star applies
+  `−sigma_nm` across 100%. The battery's C row reports `ln_C` while GDP reads `dln_c` (wedge
+  −0.081pp / 11% @Q10, partly the rent leg which IS in `dln_c`) — same class, not chased.
+- **★★★ ECB-MC CROSS-CHECK (principal-directed, before implementing) — THE FIX IS FAMILY-CONFORMANT
+  AND THE STATUS QUO IS NOT.** Read off `references/ecb-mc.pdf` **Appendix E** (the DE block, the
+  actual coded model); scope = the three PAC expenditure blocks BUSINESS/CONSUMPTION/RESIDENTIAL
+  plus the CLOSURE identity, not the whole appendix. Honest framing first: **ECB-MC has no `_star`
+  construct at all** — it works in levels with `diff(log(·))` inside the equations, so there is no
+  de-drifting step and nothing to re-trend; AUSPAC's stars are an artefact of the `dd` architecture
+  and have no family counterpart. What the family does settle is what the user cost is allowed to
+  do. **(1) ONE object per component:** `DE_BU_ITR` is the behavioural LHS, the GDP component
+  (`diff(log(DE_YER))` reads `log(DE_BU_ITR/DE_BU_ITR(-1))`), the nominal base
+  (`DE_BU_ITN = DE_BU_ITR*DE_BU_ITD`), the aggregate (`DE_ITR = DE_GO_ITR+DE_BU_ITR+DE_HH_IHR`) AND
+  the capital-PIM input (`DE_SKFR`) — same for `DE_HH_COR`/`DE_HH_IHR`. The mirror property holds
+  because there is nothing to mirror. **(2) The user cost reaches investment EXACTLY ONCE, through
+  the ECM target:** `DE_BU_Y_ITR = DE_BU_Y_MIBR/(DE_BU_U_ITR/400)` (desired K/Y, unit-elastic) →
+  `DE_BU_OITR` → `de_ecm_pac_business*(log(DE_BU_OITR(-1))−log(DE_BU_ITR(-1)))`. Damped once by the
+  EC speed — exactly AUSPAC's `ln_ib_level` leg, with no second copy. **(3) Their trend objects are
+  GROWTH RATES feeding ONLY the growth-neutrality correction, and are exogenous:**
+  `DE_BU_OITR_T = DE_T_Q_YER_100+DE_T_BU_Y_Q_ITR_100` appears in one place only
+  (`pac_business_pac_growth_neutrality_correction*DE_BU_OITR_T(-1)`) and both components are **pure
+  random walks driven only by a residual add-factor**. No trend object is ever added to the level of
+  a reported/GDP/nominal component. **(4) ★ THE DECISIVE ONE:** ECB-MC *defines*
+  `DE_T_BU_Y_Q_ITR = 0.95*DE_T_BU_Y_Q_ITR(-1)+0.05*log(DE_BU_Y_ITR/DE_BU_Y_ITR(-1))` — a smoothed
+  growth rate of user-cost-driven desired capital, i.e. almost exactly what AUSPAC put in its star
+  leg — and **READS IT NOWHERE**; the variable actually used is its `_100` twin, the pure random
+  walk. The family wrote the object down and declined to wire it in. **AUSPAC already carries
+  ECB-MC's trend handling in the right place:** `kappa_c_gn*(dln_y_star(-1)−g_y)` (`:2134`) is the
+  direct analogue of `pac_consumption_pac_growth_neutrality_correction*DE_H_Q_YER400(-1)` (both load
+  a LAGGED TREND GROWTH RATE into the PAC equation), and `kappa_pac_ib/ih/n` (`:4128-4130`) do it
+  analytically for the others — so the GN obligation is discharged INSIDE the PAC block and the star
+  is not carrying it. ⚠ Parameterisations still differ and this does not touch them: ECB-MC's target
+  is a LEVEL (`desired K/Y × GDP × (g+δ)`) at UNIT user-cost elasticity, AUSPAC's `ib_hat` a
+  de-drifted gap at `sigma_nm` plus the `theta_kq` Tobin-q leg. The **topology** — user cost →
+  target → ECM → investment, once — is what matches.
+- **THE FIX — SCOPED, NOT IMPLEMENTED (principal decision owed).** Make the stars carry `g_*` and
+  nothing else. **(a) IB, recommended first, unambiguous:** drop the `sigma_nm` term from
+  `dln_ib_star_bar` (`:2790`), leaving `lambda_hyst*kappa_ib_y*yhat_au` = 0 ⇒ `Δ ln_IB ≡ dln_ib`.
+  **(b) IH:** same on `kappa_ih_inc` (`:2797`) — immaterial on monetary (−0.9036 vs −0.9053), same
+  violation. **(c) C:** same on `kappa_inc` (`:2770`) — ⚠ `kappa_inc = 1` is a deliberate
+  permanent-income pass-through and may be an intended economic statement; **adjudication-gated,
+  do NOT bundle with IB.** No gate, dynamic or estimated coefficient moves (Check E verified the
+  closures terminate) but it **IS pin-moving**: `CURRENT_IRF_PINS.txt` reports `ln_IB` across ~10
+  shocks, as do the ECB matrix, RDP §11.1, the battery and every nominal share. Full §3 battery.
+  **Cheap guard to land with it:** assert `Δ ln_X == dln_x` for all seven expenditure components —
+  a correctness assertion, not a comparator, and it would have failed on day one for all three.
+- **★★★ IMPLEMENTED SAME DAY (principal-directed "implement and run battery") — IB LEG ONLY.**
+  `au_pac.mod:2790` now reads `dln_ib_star_bar = lambda_hyst * kappa_ib_y * yhat_au;` — the
+  `- sigma_nm * (rKB_hat - rKB_hat(-1))` term is GONE. One equation term; no parameter added,
+  removed or re-valued (params 735 → 735, endo 430 → 430, `mod_sha1` d80309af).
+  **ACCEPTANCE TEST (`star_audit_POSTFIX.txt`, `nom_close_POSTFIX.txt`):** `ln_IB_star` is now
+  **EXACTLY INERT** to `eps_i` (peak 0.0000, was −1.9729) and the `ln_IB`/`dln_ib` mirror residual
+  goes **1.2e-02 → 5.204e-18**, i.e. into the same class as `ln_G` 2.0e-19 / `ln_IG` 3.0e-19 /
+  `ln_x_level` 2.3e-18 / `ln_ib_m_level` 9.6e-19. `share_E_sum_nom` peak **−0.3501 → −0.2125 pp**
+  (−39%); it does NOT reach zero, as predicted, because the `ln_C` (4.3e-04) and `ln_IH` (1.3e-05)
+  mirrors are still broken and deflator aggregation may contribute — **remainder still NOT
+  decomposed.**
+  **★ The single cleanest confirmation:** the regenerated R0 pin for `ln_IB` is **−2.1568**, which
+  is *bit-for-bit* the `ln_ib_level` peak measured before the change (−2.1568 @Q11). `ln_IB`'s
+  deviation is now identically `ln_ib_level`.
+  **BI/GDP = 2.1568/0.6359 = 3.39**, inside the family envelope [3.1, ~5], between the two FR-BDF
+  vintages — the §1.-52 / investment-family-check "3.8 conformant" verdict is CONFIRMED, and
+  §1.-58's 6.7 is retired as the phantom-carrying reading.
+- **§3 BATTERY: PASS, with NO adjudicated re-pins.** (1) `check_bk_var` **PASS** (all legs 1;
+  `fx_ok=1`, s_gap trough −1.3202 @Q8); `check_bk` HYBRID **PASS** (`EIG_PIN` drift −2.64e-10 vs
+  tol 1e-05); `DYN_FLAGS="-DREGIME=1" check_bk` **PASS** (drift −4.71e-06, INSIDE tol — no re-pin).
+  (3) C21 fragility register COMPLETE. (4) `check_gn_residuals` identity **PASS**, max deviation
+  2.22e-16; the five GN rows are UNCHANGED (the edit is outside the PAC block), so the RDP GN
+  tables need no refresh. (5) `repin_irf` regenerated + `derive_nominal_pins` **PASS 4/4** +
+  `derive_supply_pins` **PASS**. (6) `irf_uncertainty_bands`: pin INSIDE the 16–84 band.
+  (7) `check_appendix_tables` **9/9 PASS** (735/735 bit-exact). (8) `check_appendix_b` **B1–B6
+  PASS**. (9) Check I **PASS** (36 claims). (10) Check J **PASS** (zero set unchanged). Plus
+  Check E **PASS**, Check M **PASS**, Check N **PASS**, Check P **PASS** after the paper refresh.
+  ⚠ **Tier-3 (`check_tier3_sync.sh`) NOT RUN** — it requires a CLEAN tree and git-mutates/restores;
+  the tree is deliberately dirty and uncommitted. **It is OWED at commit**, as at §1.-60/1.-61.
+- **THE PIN FOOTPRINT IS EXACTLY RIGHT.** `git diff CURRENT_IRF_PINS.txt` = 20 changed lines and
+  **every one of them is an `ln_IB` line** (plus two date headers). `ln_C`, `ln_IH`, `i_10y`,
+  `yhat_au`, `ln_Q`, `s_gap`, every nominal pin: numerically identical. That is the signature of a
+  reporting-only change and is the strongest evidence the term fed no dynamics.
+- **⚠ NEW, NOT CHASED — some non-monetary `ln_IB` PEAKS CHANGE SIGN.** R0 fiscal `eps_g`
+  **+0.541 @Q25 → −0.418 @Q14**; R1 `eps_g` **+0.730 @Q24 → −0.532 @Q13**; R2 cost-push
+  `eps_pQ_nm` **−2.255 @Q2 → +0.511 @Q13**; `eps_wdr` R1/R2 flip negative→positive. On fiscal the
+  corrected object shows business investment **crowded out**, where the phantom-carrying one showed
+  it RISING. ⚠ "peak" is largest-ABSOLUTE-deviation, so this is the DOMINANT EXCURSION changing,
+  **not** a demonstrated whole-path sign flip — do not quote it as one without re-measuring.
+  §1.-58's ECB/FR-BDF comparison cites `eps_g` investment numbers and should be re-read against the
+  corrected pins.
+- **PAPER REFRESHED.** `tab_s11_regime_comparison.tex` BI row → −2.157 @Q11 / −2.321 @Q10 /
+  −2.447 @Q10; `S11_properties.tex` prose values updated and the **ordering claim CORRECTED** — MCE
+  was described as "the *largest* decline of the three regimes" and at the new vintage it is the
+  MIDDLE (Hybrid −2.45 deepest). Check P does **not** read that sentence (it checks table cells
+  against the registry), so this was a prose-only stale ordering claim of exactly the §1.-56 class;
+  a `[superseded]`-marked note recording the old −3.53/−4.22/−3.92 and why they moved was added.
+  **The §11.1 RULED property still HOLDS** — `repin_irf` re-asserts "every component falls and the
+  10y rises in ALL THREE regimes".
+- **STANDARD-SHOCK BATTERY REGENERATED** at the new vintage (`STANDARD_SHOCKS.txt` + all ten
+  per-shock CSVs), since it is a direct consumer: R0/R1/R2 BI now −2.157 @Q11 / −2.321 @Q10 /
+  −2.447 @Q10.
+- **⚠ PRE-EXISTING, FOUND IN PASSING, NOT FIXED:** Check G reports two stale parameter claims in
+  `S11_properties.tex` that this pass did not touch — **`:355 kappa_w = 280.23` [superseded] (live
+  289.8781, the §1.-60 re-pin)** and **`:363 gamma_w = 0.5021` [superseded] (live 0, i.e. a RETIRED
+  parameter still quoted as live)**. Both are pre-existing lines so the added-lines-only form does not block
+  them. The `gamma_w` one is the more serious.
+- **NOT changed:** `ln_C`/`ln_IH` star legs (still OPEN, above), any parameter value, any
+  behavioural coefficient, `model_object.json` counts (430/735 unchanged).
+
 ### 1.-62 ★★★ 2026-08-20: PER-SHOCK CSVs BUILT — **and building them found an OBJECT MISMATCH in the standard-shock battery: the rows labelled "Business investment" read `ln_ib_level`, the CYCLICAL PAC piece, not `ln_IB`, the GDP expenditure component — understating the 100bp response by 39% (−2.14 vs −3.53). FIXED in both artefacts. ⚠ It bears on a CLOSED family-conformance ruling (§1.-52/investment family check "BI ratio 3.8, conformant"), which on the correct object reads ≈6.2 — ABOVE family, matching §1.-58's own contradictory table. FLAGGED, NOT re-adjudicated. `au_pac.mod` UNTOUCHED. COMMITTED + PUSHED.**
 
 <!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: d0eae62b | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->

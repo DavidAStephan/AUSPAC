@@ -1,0 +1,46 @@
+weights: w_c=0.5500 w_ib=0.1300 w_ih=0.0600 w_gc=0.2000 w_gi=0.0400 w_x=0.2500 w_m=0.2300  sum=1.0000
+
+=== 100bp cash rate (eps_i) ===  GDP trough -0.6359% @Q9
+  contributions at the GDP trough (Q9), pp:
+    w_c*ln_C                        -0.3918   ( 61.6% of trough)
+    w_ib*ln_ib_level  [in GDP]      -0.2687   ( 42.3% of trough)
+    w_ib*ln_IB       [reported]     -0.4508   ( 70.9% of trough)
+    w_ih*ln_ih_level                -0.0454   (  7.1% of trough)
+    w_gc*ln_G                       -0.0009   (  0.1% of trough)
+    w_gi*ln_IG                      -0.0004   (  0.1% of trough)
+    w_x*ln_x_level                  -0.1413   ( 22.2% of trough)
+    -w_m*ln_m_level                  0.2141   (-33.7% of trough)
+    SUM A (ex inventories)          -0.6345   ( 99.8% of trough)   <- uses ln_ib_level
+    SUM B (ex inventories)          -0.8166   (128.4% of trough)   <- uses ln_IB
+    inventories (iv_gap+iv_ag+iv_m)  -0.0507
+  paths:
+    ln_IB            0.0000  -1.1709  -2.4389  -3.3336  -3.4559  -1.9319  -0.2433   peak  -3.5329 @Q10
+    ln_IB_star       0.0000  -1.1654  -1.9157  -1.4218  -1.3361  -0.7133  -0.0599   peak  -1.9729 @Q3
+    ln_ib_level      0.0000  -0.0054  -0.5232  -1.9118  -2.1198  -1.2186  -0.1834   peak  -2.1568 @Q11
+    rKB_hat          0.0000   2.1718   3.5701   2.6496   2.4899   1.3293   0.1116   peak   3.6767 @Q3
+    ln_Q            -0.0071  -0.0402  -0.2538  -0.6178  -0.5530  -0.1763  -0.1904   peak  -0.6359 @Q9
+  loading at ln_IB peak Q10:  ln_IB/rKB = -1.3649   ln_ib_level/rKB = -0.8283   star = -0.5366
+  register A3 arithmetic: uc base rise per shock = 2.5883%  x sigma_nm 0.5366 = -1.3889%
+
+=== 100bp term premium (eps_tp) ===  GDP trough -0.5335% @Q9
+  contributions at the GDP trough (Q9), pp:
+    w_c*ln_C                        -0.0692   ( 13.0% of trough)
+    w_ib*ln_ib_level  [in GDP]      -0.4325   ( 81.1% of trough)
+    w_ib*ln_IB       [reported]     -0.6788   (127.2% of trough)
+    w_ih*ln_ih_level                -0.0066   (  1.2% of trough)
+    w_gc*ln_G                       -0.0016   (  0.3% of trough)
+    w_gi*ln_IG                      -0.0006   (  0.1% of trough)
+    w_x*ln_x_level                  -0.1742   ( 32.7% of trough)
+    -w_m*ln_m_level                  0.1621   (-30.4% of trough)
+    SUM A (ex inventories)          -0.5226   ( 98.0% of trough)   <- uses ln_ib_level
+    SUM B (ex inventories)          -0.7689   (144.1% of trough)   <- uses ln_IB
+    inventories (iv_gap+iv_ag+iv_m)  -0.0414
+  paths:
+    ln_IB            0.0000  -3.4836  -4.4313  -5.3144  -4.2306  -0.9696   0.0125   peak  -5.3144 @Q8
+    ln_IB_star       0.0000  -3.4843  -3.3851  -2.1711  -1.1368  -0.1692   0.0018   peak  -3.6768 @Q3
+    ln_ib_level      0.0000   0.0007  -1.0462  -3.1433  -3.0938  -0.8005   0.0107   peak  -3.3652 @Q10
+    rKB_hat          0.0000   6.4932   6.3085   4.0460   2.1185   0.3152  -0.0033   peak   6.8520 @Q3
+    ln_Q             0.0009  -0.0084  -0.1826  -0.5223  -0.4274  -0.0739  -0.0673   peak  -0.5335 @Q9
+  loading at ln_IB peak Q8:  ln_IB/rKB = -1.3135   ln_ib_level/rKB = -0.7769   star = -0.5366
+  register A3 arithmetic: uc base rise per shock = 4.0460%  x sigma_nm 0.5366 = -2.1711%
+

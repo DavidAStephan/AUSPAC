@@ -1,0 +1,29 @@
+=== TEST 1: star response to a PURELY CYCLICAL shock (100bp eps_i) ===
+A trend accumulator must be EXACTLY INERT. Values x100 (%).
+
+star                 peak         @Q        Q10        Q40   verdict
+ln_C_star         -0.0589         12    -0.0572     0.0021   MOVES  -- carries a cycle
+ln_IB_star        -1.9729          3    -1.3889    -0.0599   MOVES  -- carries a cycle
+ln_IH_star        -0.0022         13    -0.0021    -0.0000   MOVES  -- carries a cycle
+ln_N_star          0.0000        200     0.0000     0.0000   INERT  -- contract held
+ln_P_star         -5.3549         16    -3.2606     0.8961   MOVES  -- carries a cycle
+
+=== TEST 2: mirror,  max |Delta X_t - flow_t| over Q2-Q200, eps_i ===
+level            flow             max|resid|   construction
+ln_C             dln_c             4.318e-04   star + cyclical          [DRIFTS]
+ln_IB            dln_ib            1.165e-02   star + cyclical          [DRIFTS]
+ln_IH            dln_ih            1.297e-05   star + cyclical          [DRIFTS]
+ln_N             dln_n             6.261e-18   running sum of own flow  [exact]
+ln_G             dln_g             1.965e-19   running sum of own flow  [exact]
+ln_IG            dln_ig            2.982e-19   running sum of own flow  [exact]
+ln_x_level       dln_x             2.331e-18   running sum of own flow  [exact]
+ln_m_level       dln_m             5.313e-18   running sum of own flow  [exact]
+ln_ib_m_level    dln_ib_m          9.613e-19   running sum of own flow  [exact]
+
+=== TEST 3: does the star carry a real trend?  (+1% PERMANENT population, eps_pop_bar) ===
+star                  Q10       Q200       Q399   reads
+ln_C_star         -0.0067    -0.0026    -0.0026   PERMANENT shift -- genuine trend
+ln_IB_star        -0.1384     0.0456     0.0406   PERMANENT shift -- genuine trend
+ln_IH_star        -0.0004    -0.0002    -0.0002   PERMANENT shift -- genuine trend
+ln_N_star          0.9971     1.0000     1.0000   PERMANENT shift -- genuine trend
+ln_P_star          0.0438     0.0391     0.0425   PERMANENT shift -- genuine trend

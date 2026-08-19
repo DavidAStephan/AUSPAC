@@ -2786,8 +2786,24 @@ diff(ln_ih_level) =  b0_ih*(ih_hat(-1)-ln_ih_level(-1))+b1_ih*diff(ln_ih_level(-
 	dln_uc_k =  uc_k - uc_k(-1);
 
 	[blockname='',name='dln_ib_star_bar']
-	// Reporting-only (ln_IB feeds no dynamics); lambda_hyst=0 keeps only the neutral user-cost term so ln_IB reverts.
-	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au - sigma_nm * (rKB_hat - rKB_hat(-1));
+	// Reporting-only (ln_IB feeds no dynamics). Carries the BGP DRIFT ONLY: the +g_ib offset lives on the
+	// ln_IB_star accumulator, so under lambda_hyst=0 this bar is identically 0 and ln_IB_star is pure trend.
+	// Register 1.-63 (2026-08-20): the user-cost term  - sigma_nm * (rKB_hat - rKB_hat(-1))  was REMOVED.
+	// It telescoped to -sigma_nm*rKB_hat, a STATIONARY level, so a TREND accumulator was carrying a CYCLE.
+	// Consequences measured before removal: it broke the mirror Delta(ln_IB) == dln_ib (residual 1.2e-02,
+	// against 2e-19 for ln_G / ln_IG / ln_x_level / ln_ib_m_level, which are running sums of their own flow);
+	// it double-counted the user cost in the ONE object CURRENT_IRF_PINS, RDP 11.1, the ECB matrix and the
+	// nominal shares all report (loading -1.365 on rKB_hat against the structural theta_kq -0.8255, i.e.
+	// 1.65x); and it pushed share_E_sum_nom, the expenditure closure check, to -0.35pp of GDP against an
+	// sd_gap of 1e-4. The prior comment cited ln_IB's REVERSION as evidence the term was neutral -- but
+	// reversion is what proves a trend accumulator is holding a cycle, and magnitude was never tested.
+	// FAMILY: ECB-MC App E routes the user cost through the ECM TARGET ONLY (DE_BU_U_ITR -> DE_BU_Y_ITR ->
+	// DE_BU_OITR -> de_ecm_pac_business), damped once by the EC speed, and never into any level; its own
+	// endogenous user-cost trend DE_T_BU_Y_Q_ITR is defined and read by nothing. Growth-neutrality is already
+	// discharged inside the PAC block by kappa_pac_ib, not here. Evidence: research/star_leg_audit_2026-08-20/.
+	// NOT changed in this pass: the same violation in dln_ih_star_bar (kappa_ih_inc) and dln_c_star_bar
+	// (kappa_inc) -- see register 1.-63, both still OPEN.
+	dln_ib_star_bar =  lambda_hyst * kappa_ib_y * yhat_au;
 
 	[blockname='',name='dln_ib_1']
 	dln_ib_1 =  dln_ib(-1);
