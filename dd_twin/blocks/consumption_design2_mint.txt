@@ -1,0 +1,99 @@
+dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
+block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+frozen-literal source: dynare/au_pac.mod (read-only)
+run stamp: 2026-08-20 15:53:03 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+LEG 1 compile: PASS (34 endo, 23 exo, 119 params)
+        companion members = 24, components = 2
+        component 1: c_star   kind=dd
+        component 2: c_hat    kind=ll
+
+LEG 2 initialize + mint: PASS (trend = Fix-B driftless RW in levels, the
+      aux_consumption_dd.mod eq_cstar vintage, as a direct var_model member)
+
+--- component 1 (c_star, kind dd) : 25 h-parameters ---
+  [shape caveat: this file ships trend-entry idiom C (level member, kind dd) because
+   it reproduces aux_consumption_dd.mod's leg-B mint exactly. The loading below is on
+   a LEVEL. See the .mod header and probes/trend_entry_probe_report.txt — the estimable
+   block consumption.mod ships idiom A instead, and must.]
+  h_pac_c_component1_var_c_star_lag_1                      = +0.9181182187881258
+  (24 of 25 are exactly zero)
+  growth-neutrality correction                             = +0.0718817812118743
+
+--- component 2 (c_hat, kind ll) : 25 h-parameters ---
+  h_pac_c_component2_constant                              = +0.0000146168832613
+  h_pac_c_component2_var_g_gap_lag_1                       = +0.0008057558498323
+  h_pac_c_component2_var_s_gap_lag_1                       = +0.0002766817366719
+  h_pac_c_component2_var_s_gap_lag_lag_1                   = -0.0004985793024910
+  h_pac_c_component2_var_yhat_nm_lag_1                     = +0.0163439845261991
+  h_pac_c_component2_var_q_m_gap_lag_1                     = +0.0030586813867827
+  h_pac_c_component2_var_yhat_nmk_gap_lag_1                = +0.0029036090427275
+  h_pac_c_component2_var_yhat_dw_gap_lag_1                 = +0.0046741684766123
+  h_pac_c_component2_var_i_gap_lag_1                       = -0.0020213363799273
+  h_pac_c_component2_var_i_gap_lag_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_pi_au_gap_lag_1                   = +0.0006292627005450
+  h_pac_c_component2_var_u_gap_lag_1                       = +0.0001990224454602
+  h_pac_c_component2_var_yhat_us_lag_1                     = +0.0010790511814750
+  h_pac_c_component2_var_pi_us_gap_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_ibar_lag_1                        = +0.0000000000000000
+  h_pac_c_component2_var_pibar_au_lag_1                    = -0.0000347185951813
+  h_pac_c_component2_var_pibar_us_lag_1                    = +0.0000000000000000
+  h_pac_c_component2_var_piQ_lag_1                         = -0.0000002959920823
+  h_pac_c_component2_var_pi_m_lag_1                        = +0.0000116275740456
+  h_pac_c_component2_var_dln_pcom_lag_1                    = +0.0000034108417202
+  h_pac_c_component2_var_tau_PAYG_gap_lag_1                = -0.0372160066937631
+  h_pac_c_component2_var_wt_H_real_gap_lag_1               = +0.0000000000000000
+  h_pac_c_component2_var_yh_ratio_hat_lag_1                = +0.1129662637657012
+  h_pac_c_component2_var_c_hat_lag_1                       = +0.0000000000000000
+  h_pac_c_component2_var_c_star_lag_1                      = +0.0000000000000000
+  growth-neutrality parameter declared for the ll component: false
+
+WALL A  all component h-vectors finite AND dd growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen ll vector (24 literals parsed from au_pac.mod)
+coefficient                                      Design II component2      frozen au_pac.mod     abs diff
+h_pac_c_constant                                  +0.0000146168832613    +0.0000146168832613    2.439e-17
+h_pac_c_var_g_gap_lag_1                           +0.0008057558498323    +0.0008057558498323    3.101e-17
+h_pac_c_var_s_gap_lag_1                           +0.0002766817366719    +0.0002766817366719    4.483e-17
+h_pac_c_var_s_gap_lag_lag_1                       -0.0004985793024910    -0.0004985793024910    8.674e-19
+h_pac_c_var_yhat_nm_lag_1                         +0.0163439845261991    +0.0163439845261991    4.510e-17
+h_pac_c_var_q_m_gap_lag_1                         +0.0030586813867827    +0.0030586813867827    2.429e-17
+h_pac_c_var_yhat_nmk_gap_lag_1                    +0.0029036090427275    +0.0029036090427275    1.821e-17
+h_pac_c_var_yhat_dw_gap_lag_1                     +0.0046741684766123    +0.0046741684766123    6.939e-18
+h_pac_c_var_i_gap_lag_1                           -0.0020213363799273    -0.0020213363799273    1.821e-17
+h_pac_c_var_i_gap_lag_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pi_au_gap_lag_1                       +0.0006292627005450    +0.0006292627005450    4.716e-17
+h_pac_c_var_u_gap_lag_1                           +0.0001990224454602    +0.0001990224454602    4.104e-17
+h_pac_c_var_yhat_us_lag_1                         +0.0010790511814750    +0.0010790511814750    2.342e-17
+h_pac_c_var_pi_us_gap_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_ibar_lag_1                            +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pibar_au_lag_1                        -0.0000347185951813    -0.0000347185951813    3.701e-17
+h_pac_c_var_pibar_us_lag_1                        +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_piQ_lag_1                             -0.0000002959920823    -0.0000002959920823    3.583e-18
+h_pac_c_var_pi_m_lag_1                            +0.0000116275740456    +0.0000116275740456    3.829e-19
+h_pac_c_var_dln_pcom_lag_1                        +0.0000034108417202    +0.0000034108417202    2.544e-17
+h_pac_c_var_tau_PAYG_gap_lag_1                    -0.0372160066937631    -0.0372160066937631    4.163e-17
+h_pac_c_var_wt_H_real_gap_lag_1                   +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_yh_ratio_hat_lag_1                    +0.1129662637657012    +0.1129662637657012    0.000e+00
+h_pac_c_var_c_hat_lag_1                           +0.0000000000000000    +0.0000000000000000    0.000e+00
+
+  matched 24 of 24 frozen literals; 1 component2 parameters have no frozen twin:
+    h_pac_c_component2_var_c_star_lag_1 = +0.0000000000000000
+  0 frozen literals have no component2 twin: 
+
+WALL B  ll component reproduces the frozen ll vector: worst |diff| = 4.716e-17 on h_pac_c_var_pi_au_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_c = 0.2500 (production value 0.2006), then restore
+  dd  component max|delta| = 1.690920e-02 (must MOVE)
+  ll  component max|delta| = 4.383425e-02 (must MOVE)
+  growth-neutrality        +0.0718817812118743 -> +0.0549725834957172
+  round trip back to b0_c = 0.2006: max|delta| vs the headline mint = 0.000e+00
+
+WALL C  re-mint bites (negative control) : true | bit-exact round trip : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts) ---
+pac_c-expression.inc: ABSENT
+pac_c-growth-neutrality-correction.inc: ABSENT
+pac.print on this composite target: FAILS — Index in position 2 exceeds array bounds. Index must not exceed 1. (shipped-code limitation, guarded)
+
+DESIGN II MINT: ALL PASS

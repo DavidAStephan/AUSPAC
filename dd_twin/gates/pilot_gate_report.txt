@@ -1,11 +1,23 @@
-dd-twin consumption-pilot gate — baseline replication wall
-run: 2026-08-20, model: consumption_joint (dd_twin/model)
+dd-twin consumption-pilot gate — composite target (Design II), 5 walls
+model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
+run stamp: 2026-08-20 15:54:07
 
 WALL 2 identity residual: max|res_AU_YER| = 0.000e+00 (wall 1e-9 on cvm levels ~1e5) : true
-WALL 1 replication AU_HH_COR    max|dlog sim-data| = 7.994e-14
-WALL 1 replication AU_HH_OCOR   max|dlog sim-data| = 4.867e-13
-WALL 1 replication AU_YER       max|dlog sim-data| = 4.086e-14
-WALL 1 replication worst = 4.867e-13 on AU_HH_OCOR (wall 1e-6, solver-tolerance-sized) : true
-WALL 3 zero-residual counterfactual finite : true
+WALL 1 replication AU_HH_COR      max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_YER         max|log-space sim-data| = 1.776e-15
+WALL 1 replication worst = 1.776e-15 on AU_YER (wall 1e-6, solver-tolerance-sized) : true
+WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.457e-02 (must exceed 1e-4) : true
+
+WALL 4 Design II per-component mint on the production 23-state companion:
+       component1 (c_star, dd): 25 h-params, max|h| = 9.181182e-01
+       component2 (c_hat,  ll): 25 h-params, max|h| = 1.129663e-01
+       growth-neutrality correction = 0.0718817812118743 (finite and nonzero)
+WALL 4 all component h finite AND dd GN finite/nonzero : true
+
+WALL 5 ll component vs the frozen h_pac_c_* literals in dynare/au_pac.mod:
+       matched 24 of 24 frozen literals (bijection required) : true
+       worst |diff| = 4.716e-17 on h_pac_c_var_pi_au_gap_lag_1 (wall 1e-12, a BIT-LEVEL claim)
+WALL 5 composite target preserves production's forward transmission : true
 
 PILOT GATE: ALL PASS

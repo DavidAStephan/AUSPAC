@@ -1,9 +1,15 @@
-[name='pac_expectation_pac_consumption']
-pac_expectation_pac_consumption = h_pac_consumption_var_AUX_DIFF_58_lag_1*diff(log(AU_HH_OCOR(-1))) + h_pac_consumption_var_AU_H_Q_YER_lag_1*AU_H_Q_YER(-1) + h_pac_consumption_var_AUX_DIFF_58_lag_2*diff(log(AU_HH_OCOR(-2))) + h_pac_consumption_var_AU_H_Q_YER_lag_2*AU_H_Q_YER(-2);
+[name='pe_ocor']
+pe_ocor = h_pac_consumption_component1_constant + h_pac_consumption_component1_var_AUX_DIFF_10_lag_1*diff(AU_HH_OCOR_L(-1)) + h_pac_consumption_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1);
+
+[name='pe_i_gap']
+pe_i_gap = h_pac_consumption_component2_constant + h_pac_consumption_component2_var_AUX_DIFF_10_lag_1*diff(AU_HH_OCOR_L(-1)) + h_pac_consumption_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1);
+
+[name='AU_HH_TARGET_ns']
+AU_HH_TARGET_ns = AU_HH_OCOR_L;
 
 [name='AU_CONSUMPTION_PAC']
-diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(log(AU_HH_OCOR(-1))-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+pac_expectation_pac_consumption+pac_consumption_pac_growth_neutrality_correction*AU_H_Q_YER(-1)+res_AU_HH_COR;
+diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET_ns(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+a_c_i*pe_i_gap+res_AU_HH_COR;
 
-[name='AU_HH_OCOR_TARGET', rename='AU_HH_COR_tmp->AU_HH_OCOR']
-log(AU_HH_OCOR) = res_AU_HH_OCOR+au_consumption_tar_const+au_hh_dir*log(AU_HH_DIR);
+[name='AU_HH_OCOR_TARGET', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
+AU_HH_OCOR_L = res_AU_HH_OCOR+au_consumption_tar_const+au_hh_dir*log(AU_HH_DIR);
 
