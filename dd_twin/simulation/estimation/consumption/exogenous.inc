@@ -1,0 +1,6 @@
+varexo
+	AU_HH_DIR
+	AU_HH_OCOR
+	AU_H_Q_YER
+	res_AU_HH_COR
+	res_AU_HH_OCOR;

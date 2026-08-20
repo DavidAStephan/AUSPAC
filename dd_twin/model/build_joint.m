@@ -1,0 +1,15 @@
+% build_joint — aggregate the cherrypicked block estimates + identities into the
+% twin's joint simulation model (dd_twin/model/consumption_joint.mod), then compile.
+% Runs with CWD = dd_twin/model/. The generated .mod is TRACKED (it carries the
+% estimates the parity record cites); its build dirs are gitignored.
+
+root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+
+inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption');
+                        fullfile(root, 'simulation', 'identities')};
+
+aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=compute'}, ...
+    fullfile(root, 'model'), inputs_for_aggregate{:});
+
+dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
+fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

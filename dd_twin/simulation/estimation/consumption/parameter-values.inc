@@ -1,0 +1,9 @@
+au_consumption_tar_const = 5.021952129399079;
+au_ecm_pac_consumption = 0.1312775385058385;
+au_hh_cor_pac_L1 = -0.08606672085992911;
+au_hh_dir = 1;
+h_pac_consumption_var_AUX_DIFF_58_lag_1 = 0.01226264688970079;
+h_pac_consumption_var_AUX_DIFF_58_lag_2 = 0.001539873401383378;
+h_pac_consumption_var_AU_H_Q_YER_lag_1 = 0.9315864935687569;
+h_pac_consumption_var_AU_H_Q_YER_lag_2 = 0;
+pac_consumption_pac_growth_neutrality_correction = 0.1406777070000884;

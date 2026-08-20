@@ -296,3 +296,15 @@ references/
 #     claims that were already adjudicated as history. A ratchet that does not survive a clone
 #     is not a ratchet. ---
 !dynare/aux/prose_staleness_baseline.txt
+
+# --- dd_twin (register 1.-68/-69): per-block Dynare BUILD detritus is ignored; sources
+# (.mod/.m/.inc), cherrypicked estimation .inc, and gate evidence .txt are TRACKED.
+# Negations below re-include evidence past the blanket *.txt at the top of this file;
+# whole ignored build DIRS stay ignored (git does not re-include below an ignored dir).
+dd_twin/**/+*/
+dd_twin/blocks/*/
+dd_twin/model/*/
+dd_twin/probes/*/
+dd_twin/**/*.log
+dd_twin/**/*.mat
+!dd_twin/**/*.txt

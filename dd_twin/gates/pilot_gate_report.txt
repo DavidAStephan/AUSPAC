@@ -1,0 +1,11 @@
+dd-twin consumption-pilot gate — baseline replication wall
+run: 2026-08-20, model: consumption_joint (dd_twin/model)
+
+WALL 2 identity residual: max|res_AU_YER| = 0.000e+00 (wall 1e-9 on cvm levels ~1e5) : true
+WALL 1 replication AU_HH_COR    max|dlog sim-data| = 7.994e-14
+WALL 1 replication AU_HH_OCOR   max|dlog sim-data| = 4.867e-13
+WALL 1 replication AU_YER       max|dlog sim-data| = 4.086e-14
+WALL 1 replication worst = 4.867e-13 on AU_HH_OCOR (wall 1e-6, solver-tolerance-sized) : true
+WALL 3 zero-residual counterfactual finite : true
+
+PILOT GATE: ALL PASS
