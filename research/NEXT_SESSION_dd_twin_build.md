@@ -1,5 +1,12 @@
 # NEXT SESSION(S) — dd-twin build program: from live pilot to parity cutover (registers §1.-68/-69/-70)
 
+> **SUPERSEDED 2026-08-20 — Steps 1, 2 and 3 are DONE AND PUSHED** (registers §1.-71, §1.-72;
+> commits `e7c90078`, `d2d17ef2`, `5042eedc`, `ae74739a`). Step 4's first block (`ib_nm`) is also
+> done. **The live take-up is `research/NEXT_SESSION_dd_twin_step4_onward.md`.** This file is kept
+> as the record of what was asked; everything below Step 3 is superseded by that prompt, which
+> carries the measured API constraints, the per-block Design II ruling, and the recommendation to
+> pull financial/FX forward.
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 1c72917a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
 
 **Where the program stands.** The ruling (§1.-68) launched the parallel dd twin on the native
