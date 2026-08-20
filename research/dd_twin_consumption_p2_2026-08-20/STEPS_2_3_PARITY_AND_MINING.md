@@ -190,16 +190,53 @@ number it is.
 
 ---
 
+## 4b. Step 4 opened — non-mining business investment, and the per-block ruling in use
+
+The §1.-72 ruling's precondition was applied before choosing a form: production's
+`ib_hat = rho_ib_aux*ib_hat(-1) + (1-rho_ib_aux)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1))`
+carries **`sigma_nm = 0.5366`**, live and nonzero, so unlike mining this target *does* carry
+stationary gap content and `blocks/business_inv.{mod,m}` gets a **composite** target: a kind-dd
+trending accelerator scale plus a kind-ll user-cost gap at the imposed `-sigma_nm/100`.
+
+**Substituted, disclosed, untuned:** observed GDP stands in for production's `ln_QN_nm_cyc` (the
+de-drifted *potential* non-market output — a production-function object the twin has no supply
+block for), so the twin's investment target inherits demand cycles production's does not; and a
+real 10y gap stands in for production's real WACC. The scale driver is read at a lag, matching
+production and keeping the accelerator loop recursive rather than simultaneous.
+
+**A second parity leg.** The pin file's components table also certifies `ln_IB peak = −2.1568%`,
+so the monetary exercise now compares business investment too:
+
+| | certified ll R0 | twin R0 | sign | relative miss |
+|---|---|---|---|---|
+| consumption | −0.7276 % | −0.008155 % @Q6 | PASS | 0.9888 |
+| business investment | −2.1568 % | −0.001575 % @Q11 | PASS | 0.9993 |
+
+The investment leg **locates the missing channel precisely**, which is more useful than its
+magnitude. None of the twin's response comes from a rate channel, because there is none:
+mining's target is commodity-only (`sigma_ibm = 0`) and non-mining investment's user-cost gap is
+driven by its own residual alone. **There is no term structure in the twin.** Production's 10y
+rises +0.2062pp on the same shock (same pin table) and that is what moves its investment. This
+closes with the financial/FX block, and it is the single most load-bearing missing channel the
+harness has identified.
+
+What the response *does* come through is worth recording as a positive result: the
+investment target is built on observed GDP, GDP carries consumption through the demand identity,
+and consumption falls on the shock — so the blocks are genuinely coupled and the sign propagates
+(WALL P4 passes). The chain is real but second-order, inheriting consumption's already
+1.12%-of-certified response scaled by the consumption share of GDP.
+
 ## 5. Gate state and what is next
 
-`gates/pilot_gate_report.txt` — **PILOT GATE: ALL PASS**, five walls, six replication series
-now (`AU_HH_COR`, `AU_HH_OCOR_L`, `AU_YER`, `AU_IB_M`, `AU_IB_M_O`, `AU_PCOM_L`) at worst
-8.704e-13 against a 1e-6 wall. Every date is derived from the data.
+`gates/pilot_gate_report.txt` — **PILOT GATE: ALL PASS**, five walls, eight replication series
+now (`AU_HH_COR`, `AU_HH_OCOR_L`, `AU_YER`, `AU_IB_M`, `AU_IB_M_O`, `AU_PCOM_L`, `AU_IB_NM`,
+`AU_IB_NM_O`) at worst 8.704e-13 against a 1e-6 wall. Every date is derived from the data.
 
-**Still open, in the prompt's order:** Step 4 — the remaining PAC blocks (`ih`, `ib_nm`,
-`n_nm`, `pQ_nm`), then trade (the paused Phase-5 I(2) blocker gets `trend_component_model` on
-the `wdr` trend), financial/FX (port the `fx_ok` sign wall from day one), fiscal. Step 5 — the
-belief layer, **gated on checkpoint 1**, which is the principal's call on the Step 1 package.
+**Still open, in the prompt's order:** Step 4 continues — `ih`, `n_nm`, `pQ_nm`, then trade (the
+paused Phase-5 I(2) blocker gets `trend_component_model` on the `wdr` trend), financial/FX (port
+the `fx_ok` sign wall from day one, and note the term-structure finding above makes this the
+highest-value remaining block), fiscal. Step 5 — the belief layer, **gated on checkpoint 1**,
+which is the principal's call on the Step 1 package.
 
 **Not claimed anywhere above:** any parity pass. One exercise misses by 98.9% with the miss
 fully attributed, the other passes walls that are internal identities rather than comparisons
