@@ -1,0 +1,37 @@
+dd-twin supply / slack — the Okun relation, and the state four blocks were owed
+run stamp: 2026-08-20 18:20:57
+estimation range: 1995Q1..2025Q4 (DERIVED)
+
+⚠⚠ THIS IS NOT A STRUCTURAL SUPPLY BLOCK AND MUST NOT BE READ AS ONE. Production
+has a production function, a capital stock, a NAIRU with hysteresis and a
+participation block. The twin has an OKUN RELATION over two PILOT-ONLY FILTERS
+(build_dbase.m): AU_UBAR is a trailing 40q mean of the unemployment rate, and
+AU_YSTAR_L is potential employment x cumulated trailing-mean productivity growth,
+re-centred so the gap is mean-zero. They are exactly the kind of fabricated object
+§1.-73 refused to invent inside a target — the difference is that they are declared
+as filters, in ONE place, with the re-centring visible, instead of being smuggled in
+as a weight. A real supply block replaces these two series and nothing else.
+
+estimated (dyn_ols):
+  au_u_rho                 = +0.9564779307   (unemployment-gap persistence)
+  au_okun                  = +1.7651145874   (Okun: pp of unemployment per unit of log output gap)
+  sign check — a POSITIVE output gap must LOWER unemployment, i.e. au_okun > 0 : true
+
+comparator (WARNING, never a wall): production has no single Okun coefficient to
+borrow — its unemployment comes out of a labour-supply block — and §1.-61 measured
+the model's IMPLIED Okun ratio at 0.66 against a conventional 0.5.
+
+UNITS, and they matter more here than anywhere else in the twin:
+  AU_Y_GAP is FRACTION class (0.01 = 1pp), matching production's yhat_nm_dem
+  EXACTLY, so loadings on it port with NO bridge.
+  AU_U_GAP is PERCENT class (pp), like every other twin gap, while production's
+  u_gap is FRACTION class — so every consumer of it carries its own visible /100.
+
+WHAT THIS UNLOCKS (the four debts that close on this state):
+  employment  a_n_y     = 0.257 on the output gap
+  imports     chi_m_cyc = 0.500 on the output gap
+  wages       kappa_w   (unemployment; production loads a PV of it, the twin the
+                         gap itself — a DIFFERENT object, so the twin ESTIMATES it)
+  prices      a_pQ_u, a_pQ_y
+
+SUPPLY BLOCK: ESTIMATED

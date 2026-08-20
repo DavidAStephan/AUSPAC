@@ -19,6 +19,9 @@
 %   blocks/wages_block_report.txt         WAGES BLOCK: ESTIMATED
 %   blocks/exports_block_report.txt       EXPORTS BLOCK: ESTIMATED
 %   blocks/imports_block_report.txt       IMPORTS BLOCK: ESTIMATED
+%   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
+%   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
+%   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
 %   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
 %                                         (these ARE walls — long-run identities, not comparisons)
 %   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES
@@ -51,6 +54,10 @@ try
     cd(fullfile(root, 'blocks'));
     financial;   % AFTER policy: the EH weights are derived from its estimated AR(2)
 
+    fprintf('=== PILOT step 4c: supply / slack block (§1.-75, the Okun relation) ===\n');
+    cd(fullfile(root, 'blocks'));
+    supply;   % BEFORE every block that reads AU_Y_GAP or AU_U_GAP
+
     fprintf('=== PILOT step 5: mining block estimation (Step 3, kind=dl) ===\n');
     cd(fullfile(root, 'blocks'));
     mining;
@@ -81,6 +88,10 @@ try
     cd(fullfile(root, 'blocks'));
     imports;
 
+    fprintf('=== PILOT step 7f: fiscal block (§1.-75, the last §4 block) ===\n');
+    cd(fullfile(root, 'blocks'));
+    fiscal;
+
     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;
@@ -93,6 +104,7 @@ try
     addpath(fullfile(root, 'parity'));
     monetary_irf; % CWD stays model/ (same contract as the gate)
     tot_parking;
+    govt_shock;
 
     fprintf('=== PILOT step 10: preprocessor-bug probe (§1.-73) ===\n');
     cd(fullfile(root, 'probes'));

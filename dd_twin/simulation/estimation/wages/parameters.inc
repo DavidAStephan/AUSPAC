@@ -1,1 +1,1 @@
-parameters au_ecm_pac_w au_w_hom au_w_pac_L1 au_w_prod_sr au_wage_tar_const h_pac_w_constant h_pac_w_var_AUX_DIFF_11_lag_1 pac_w_pac_growth_neutrality_correction ;
+parameters au_ecm_pac_w au_w_hom au_w_pac_L1 au_w_prod_sr au_w_slack au_wage_tar_const h_pac_w_constant h_pac_w_var_AUX_DIFF_11_lag_1 pac_w_pac_growth_neutrality_correction ;

@@ -1,6 +1,6 @@
 dd-twin prices — COMPOSITE (Design II) target, THREE components
-run stamp: 2026-08-20 18:01:23
-estimation range: target/companion 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
+run stamp: 2026-08-20 18:21:03
+estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   a_pQ_w = 0.4367 (DOMINANT)  a_pQ_i = -0.021  a_pQ_u = -0.021
@@ -12,32 +12,53 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   multi-gap composite had never been minted in this repo before this block.
 
 estimated:
-  au_price_tar_const       = +5.6992158935
-  au_pq_o_drift            = +0.0065263023
-  au_pq_o_ar_L1            = +0.0639196865
-  au_piw_ar_L1             = +0.0103452122
-  au_i_gap_ar_L1           = +0.5167236310
-  au_ecm_pac_pq            = +0.0453373547
-  au_pq_pac_L1             = +0.2820433819
-  au_pq_ulc_sr             = -0.0237804789
+  au_price_tar_const       = +5.7188464175
+  au_pq_o_drift            = +0.0062323938
+  au_pq_o_ar_L1            = +0.0445411887
+  au_piw_ar_L1             = +0.0117101707
+  au_i_gap_ar_L1           = +0.5164187669
+  au_ygap_ar_L1            = +0.9900270249
+  au_ecm_pac_pq            = +0.0380649610
+  au_pq_pac_L1             = +0.3150238559
+  au_pq_ulc_sr             = -0.0017612183
 
 imposed (disclosed):
   au_pq_ulc                = +1.0000000000   (long-run homogeneity of the desired price level in ULC)
   a_pQ_w_w                 = +0.0043670000   (= a_pQ_w/100, production a_pQ_w = +0.4367)
   a_pQ_i_w                 = -0.0002100000   (= a_pQ_i/100, production a_pQ_i = -0.021)
+  a_pQ_y_w                 = +0.0007380000   (= a_pQ_y/w_qn_nm/100, production a_pQ_y = +0.043 — WIRED at
+                              §1.-75 now the supply block constructs the gap)
+  ⚠ a_pQ_u = -0.021 is LIVE in production and DELIBERATELY NOT DECLARED, and the
+  reason is ARITHMETIC not availability: re-expressed on the twin's pp-class gap in
+  a LOG target it is -2.1e-6, against a_pQ_w's 4.367e-3 — about 1:2000. Declaring it
+  would wire the very channel WALL 6 exists to catch. THE FINDING IS THE ARITHMETIC:
+  production's price TARGET barely responds to slack directly; its demand response
+  runs through WAGES. That is why the wage slack leg is the one that matters.
                               both /100 = the percent-class -> log-level bridge,
                               carried in this file and nowhere else
 
 comparators (production values; WARNINGS, never walls — different objects):
-  au_ecm_pac_pq vs b0_pQ            : +0.0453 vs +0.2577
-  au_pq_pac_L1  vs b1_pQ            : +0.2820 vs +0.3037
+  au_ecm_pac_pq vs b0_pQ            : +0.0381 vs +0.2577
+  au_pq_pac_L1  vs b1_pQ            : +0.3150 vs +0.3037
+
+⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST (§1.-75), and this is the first thing in
+the migration attributable to the dd FORM rather than to a missing block. Production's
+piQ_hat carries NO trend — actual ULC reaches it only as a SHORT-RUN host leg. The dd
+form REQUIRES a trend in the target and ULC is the only one available, so the twin was
+forced to put in the target an object production keeps out of it. With ACTUAL ULC there
+a downturn raised desired prices PERSISTENTLY (employment falls less than output at the
+twin's own 0.67 elasticity, so measured productivity falls and W - prod rises). §1.-73
+blamed wages, §1.-74 blamed slack; §1.-75 built BOTH and the response barely moved,
+which is what localised the cause HERE. Trend productivity fixes it inside the family
+form: firms price off NORMAL unit labour cost and the cyclical part still reaches
+prices through the short-run leg — exactly where production puts it.
 
 OBJECT MISMATCH, disclosed and material: production's pQ_nm is the NON-MINING
 MARKET VA DEFLATOR; the manual panel carries no VA deflator, so this block's host
 is the CPI. The parity leg therefore compares against production's CONSUMER price
 line pi_au and prints piQ beside it as a comparator only. A data gap, not a design
 choice. NOT PORTED: the u_gap, output-gap and GST legs (no NAIRU, no potential, no
-tax block) — named debts, never components at invented weights.
+tax block) — named debts. ⚠ The output-gap debt CLOSED at §1.-75.
 
 DELIBERATELY NOT WIRED [inferred]: AU_HH_DIR could become the identity AU_COE/AU_PQ
 now that a price level is endogenous, giving consumption a real-income channel. The
@@ -46,25 +67,34 @@ tightening would RAISE real income and consumption — reversing the sign of the
 parity leg that passes. A one-sided real-income channel is worse than an absent one.
 
 minted PAC expectation parameters:
-  h_pac_pq_component1_constant                         = +0.0038912207537518
-  h_pac_pq_component1_var_AUX_DIFF_10_lag_1            = +0.0030832146784111
+  h_pac_pq_component1_constant                         = +0.0033754367622708
+  h_pac_pq_component1_var_AUX_DIFF_10_lag_1            = +0.0017702198187588
   h_pac_pq_component1_var_AU_PIW_GAP_lag_1             = +0.0000000000000000
   h_pac_pq_component1_var_AU_I_GAP_lag_1               = +0.0000000000000000
-  pac_pq_component1_pac_growth_neutrality_correction   = +0.1567479958534076
+  h_pac_pq_component1_var_AU_Y_GAP_lag_1               = +0.0000000000000000
+  pac_pq_component1_pac_growth_neutrality_correction   = +0.1657336856458462
   h_pac_pq_component2_constant                         = +0.0000000000000000
   h_pac_pq_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
-  h_pac_pq_component2_var_AU_PIW_GAP_lag_1             = +0.0000279767097260
+  h_pac_pq_component2_var_AU_PIW_GAP_lag_1             = +0.0000231286705374
   h_pac_pq_component2_var_AU_I_GAP_lag_1               = +0.0000000000000000
+  h_pac_pq_component2_var_AU_Y_GAP_lag_1               = +0.0000000000000000
   h_pac_pq_component3_constant                         = +0.0000000000000000
   h_pac_pq_component3_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
   h_pac_pq_component3_var_AU_PIW_GAP_lag_1             = +0.0000000000000000
-  h_pac_pq_component3_var_AU_I_GAP_lag_1               = +0.0030934690527233
+  h_pac_pq_component3_var_AU_I_GAP_lag_1               = +0.0023135394278011
+  h_pac_pq_component3_var_AU_Y_GAP_lag_1               = +0.0000000000000000
+  h_pac_pq_component4_constant                         = +0.0000000000000000
+  h_pac_pq_component4_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
+  h_pac_pq_component4_var_AU_PIW_GAP_lag_1             = +0.0000000000000000
+  h_pac_pq_component4_var_AU_I_GAP_lag_1               = +0.0000000000000000
+  h_pac_pq_component4_var_AU_Y_GAP_lag_1               = +0.0334488291748903
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (20-Aug-2026 18:01:23).
-h_pac_pq_component1_constant+a_pQ_w_w*h_pac_pq_component2_constant+a_pQ_i_w*h_pac_pq_component3_constant + (h_pac_pq_component1_var_AUX_DIFF_10_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AUX_DIFF_10_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AUX_DIFF_10_lag_1)*diff(AU_PQ_O(-1))
- + (h_pac_pq_component1_var_AU_PIW_GAP_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AU_PIW_GAP_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AU_PIW_GAP_lag_1)*AU_PIW_GAP(-1)
- + (h_pac_pq_component1_var_AU_I_GAP_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AU_I_GAP_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+// This file has been generated by Dynare (20-Aug-2026 18:21:03).
+h_pac_pq_component1_constant+a_pQ_w_w*h_pac_pq_component2_constant+a_pQ_i_w*h_pac_pq_component3_constant+a_pQ_y_w*h_pac_pq_component4_constant + (h_pac_pq_component1_var_AUX_DIFF_10_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AUX_DIFF_10_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AUX_DIFF_10_lag_1+a_pQ_y_w*h_pac_pq_component4_var_AUX_DIFF_10_lag_1)*diff(AU_PQ_O(-1))
+ + (h_pac_pq_component1_var_AU_PIW_GAP_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AU_PIW_GAP_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AU_PIW_GAP_lag_1+a_pQ_y_w*h_pac_pq_component4_var_AU_PIW_GAP_lag_1)*AU_PIW_GAP(-1)
+ + (h_pac_pq_component1_var_AU_I_GAP_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AU_I_GAP_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AU_I_GAP_lag_1+a_pQ_y_w*h_pac_pq_component4_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_pq_component1_var_AU_Y_GAP_lag_1+a_pQ_w_w*h_pac_pq_component2_var_AU_Y_GAP_lag_1+a_pQ_i_w*h_pac_pq_component3_var_AU_Y_GAP_lag_1+a_pQ_y_w*h_pac_pq_component4_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
 
 
 pac.print on the composite target succeeded: true

@@ -66,12 +66,15 @@ var
 AU_N
 AU_N_O
 AU_N_tmp
+AU_N_TARGET
+AU_Y_GAP
 ;
 
 varexo
 AU_YER
 res_AU_N
 res_AU_N_O
+res_AU_Y_GAP
 ;
 
 parameters
@@ -83,6 +86,8 @@ au_emp_tar_const
 @#endfor
 
 au_emp_scale
+a_n_y_w
+au_ygap_ar_L1
 ;
 
 @#for el in 1:length(pac_params)
@@ -93,6 +98,12 @@ au_n_o_drift     = 0.002;
 au_n_o_ar_L1     = 0.30;
 au_emp_tar_const = 0.0;
 au_emp_scale     = 0.60;
+au_ygap_ar_L1    = 0.85;
+
+// IMPOSED, and it is production's OWN number with NO unit bridge: a_n_y = 0.257 loads
+// yhat_nm_dem, a FRACTION-class output gap, and AU_Y_GAP is fraction class too
+// (build_dbase.m). The one loading in the whole twin that ports verbatim.
+a_n_y_w = 0.257;
 
 // The companion: the O-target's growth, and NOTHING ELSE. Log GDP is deliberately
 // NOT a second member, even though the agents' forecast of desired employment is a
@@ -100,12 +111,31 @@ au_emp_scale     = 0.60;
 // both makes the cross-equation residual covariance singular and `sur` dies on chol
 // (sur.m:161) — the trap the mining block measured and §1.-72 ruled on. Declare one,
 // not both.
-var_model(model_name = esat_n, eqtags = ['AU_N_O']);
+var_model(model_name = esat_n, eqtags = ['AU_N_O', 'AU_Y_GAP']);
 
 // SIMPLE target, kind DECLARED (§1.-46). growth = the companion's growth member, so
 // the growth-neutrality term is the one the dd form prescribes.
-pac_model(auxiliary_model_name = esat_n, discount = au_beta_discount_n,
-          model_name = pac_n, kind = dd, growth = diff(AU_N_O(-1)));
+pac_model(auxiliary_model_name = esat_n, discount = au_beta_discount_n, model_name = pac_n);
+
+// ⚠ THE §1.-73 DEBT IS DISCHARGED. That entry ruled this block a SIMPLE target because
+// its one material loading — a_n_y = 0.257 on yhat_nm_dem — sat on an output gap the
+// twin could not construct, and recorded it as LIVE-BUT-UNAVAILABLE. The supply block
+// (§1.-75) constructs it, so the block becomes DESIGN II and the loading is imposed at
+// production's own value. This is what "named debt" was for: a debt that can be paid.
+pac_target_info(pac_n);
+  target AU_N_TARGET;
+  auxname_target_nonstationary AU_N_TARGET_ns;
+
+  component AU_N_O;
+    auxname pe_n_o;
+    kind dd;
+    growth diff(AU_N_O(-1));
+
+  component AU_Y_GAP;
+    auxname pe_n_ygap;
+    kind ll;
+
+end;
 
 model;
 
@@ -113,12 +143,20 @@ model;
   [name='AU_N_O']
   diff(AU_N_O) = au_n_o_drift + au_n_o_ar_L1*diff(AU_N_O(-1)) + res_AU_N_O;
 
+  // The agents' PERCEIVED output-gap law. NOT cherrypicked — the realized gap is the
+  // supply block's identity, and the belief/realized wedge is structural (§1.-72).
+  [name='AU_Y_GAP']
+  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+
+  [name='AU_N_TARGET']
+  AU_N_TARGET = AU_N_O + a_n_y_w*AU_Y_GAP;
+
   // The PAC host. The b5_n-analogue contemporaneous demand leg is kept and
   // ESTIMATED; production loads b5_n = -0.0231 on the output GAP, the twin loads
   // GDP GROWTH — a different object, disclosed. Production's b2_n/b3_n/b4_n further
   // AR lags are not ported (b4_n is itself zero).
   [name='AU_EMP_PAC']
-  diff(log(AU_N)) = au_ecm_pac_n*(AU_N_O(-1) - log(AU_N(-1)))
+  diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1)))
   + au_n_pac_L1*diff(log(AU_N(-1)))
   + pac_expectation(pac_n)
   + au_n_dy*diff(log(AU_YER))

@@ -3,7 +3,10 @@ varexo
 	AU_I_GAP
 	AU_PIW_GAP
 	AU_PQ_O
+	AU_PROD_TR
+	AU_W
 	AU_YER
+	AU_Y_GAP
 	res_AU_PIW_GAP
 	res_AU_PQ
 	res_AU_PQ_O;

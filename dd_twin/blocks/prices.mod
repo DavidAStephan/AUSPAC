@@ -26,11 +26,32 @@
 // ll model. In dd form the trend must be carried explicitly, and the family answer
 // is the standard one: the desired price level is a markup over NOMINAL UNIT LABOUR
 // COST, homogeneous of degree one in the long run. So
-//   AU_PQ_O = markup + 1.0*(log(AU_COE(-1)) - log(AU_YER(-1)))
+//   AU_PQ_O = markup + 1.0*(log(AU_W(-1)) - AU_PROD_TR(-1))
 // with the unit elasticity IMPOSED (long-run homogeneity is a theory target, not an
 // estimate) and the markup ESTIMATED. Production's own short-run cost legs
 // gamma_ulc_nm*(dln_ulc - pibar_au) and gamma_uck_nm*dln_uc_k are the analogue of
 // the estimated au_pq_ulc_sr leg in the host below.
+//
+// ⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST, AND THAT IS THE §1.-75 FIX FOR THE
+// PERVERSE PRICE SIGN. It is the first thing in this whole migration attributable to
+// the dd FORM rather than to a missing block, so it is worth stating exactly.
+//   * Production's price target `piQ_hat` carries NO trend at all — it targets the
+//     DE-TRENDED price level, and actual unit labour cost enters only the HOST, as a
+//     SHORT-RUN leg (gamma_ulc_nm*dln_ulc).
+//   * The dd form REQUIRES the target to carry a trend. The only trend available is
+//     unit labour cost. So the twin was forced to put in the TARGET an object
+//     production keeps out of it.
+//   * With ACTUAL ULC there, a downturn raised the desired price level PERSISTENTLY,
+//     because employment falls less than output (the twin's own estimated elasticity
+//     is 0.67), measured productivity falls, and ULC = W - prod rises. §1.-73 and
+//     §1.-74 both measured that perverse response and attributed it first to wages and
+//     then to slack; §1.-75 built BOTH and it barely moved, which is what localised the
+//     cause here rather than in a missing block.
+//   * TREND productivity fixes it without touching the family form: firms price off
+//     NORMAL unit labour cost, cyclical productivity swings are not passed through, and
+//     the cyclical part still reaches prices through the short-run host leg — exactly
+//     where production puts it. AU_PROD_TR is the same trend path the supply block's
+//     potential output is built from, so nothing new is fabricated.
 //
 // OBJECT MISMATCH, DISCLOSED AND MATERIAL. Production's pQ_nm is the NON-MINING
 // MARKET VA DEFLATOR. The manual panel carries no VA deflator, so the twin's price
@@ -64,15 +85,19 @@ AU_PQ_tmp
 AU_PQ_TARGET
 AU_PIW_GAP
 AU_I_GAP
+AU_Y_GAP
 ;
 
 varexo
 AU_YER
 AU_COE
+AU_W
+AU_PROD_TR
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
 res_AU_I_GAP
+res_AU_Y_GAP
 ;
 
 parameters
@@ -80,6 +105,7 @@ au_pq_o_drift
 au_pq_o_ar_L1
 au_piw_ar_L1
 au_i_gap_ar_L1
+au_ygap_ar_L1
 au_price_tar_const
 @#for el in pac_params
 @{el}
@@ -88,6 +114,7 @@ au_price_tar_const
 au_pq_ulc
 a_pQ_w_w
 a_pQ_i_w
+a_pQ_y_w
 ;
 
 @#for el in 1:length(pac_params)
@@ -98,6 +125,7 @@ au_pq_o_drift      = 0.005;
 au_pq_o_ar_L1      = 0.30;
 au_piw_ar_L1       = 0.30;
 au_i_gap_ar_L1     = 0.90;
+au_ygap_ar_L1      = 0.85;
 au_price_tar_const = 0.0;
 
 // IMPOSED target coefficients (coefficient policy), all three disclosed:
@@ -111,11 +139,27 @@ au_pq_ulc = 1.0;
 a_pQ_w_w  =  0.004367;
 a_pQ_i_w  = -0.000210;
 
+// The OUTPUT-GAP weight, wired at §1.-75 now that the supply block constructs the gap.
+// Production loads a_pQ_y*(yhat_nm_dem/w_qn_nm) where yhat is FRACTION class and
+// piQ_hat is PERCENT class, so the twin's log-level weight is 0.043/0.583/100. The
+// /w_qn_nm converts the aggregate gap to a non-mining one and is carried here.
+a_pQ_y_w  = 0.000738;
+
+// ⚠ a_pQ_u = -0.021 IS LIVE IN PRODUCTION AND IS DELIBERATELY NOT DECLARED, and the
+// reason is arithmetic rather than availability — the supply block supplies the state.
+// Production's u_gap is FRACTION class and piQ_hat PERCENT class, so a_pQ_u re-expressed
+// on the twin's pp-class AU_U_GAP in a LOG target is -0.021 x 0.01 / 100 = -2.1e-6,
+// against a_pQ_w's 4.367e-3 per pp of wage inflation. That is a ratio of about 1:2000:
+// the leg is IMMATERIAL, exactly as a_n_rw was for employment. Declaring it would wire
+// a channel this gate's own WALL 6 exists to catch. THE FINDING IS THE ARITHMETIC:
+// production's price TARGET barely responds to slack directly — its demand response
+// runs through WAGES, which is why the wage block's slack leg is the one that matters.
+
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
 // is kind dd. Neither AU_COE nor AU_YER is a member — the O-target is an exact
 // affine map of their log ratio, and an O-target plus its own driver as members is
 // the singular-`sur` trap (§1.-72).
-var_model(model_name = esat_pq, eqtags = ['AU_PQ_O', 'AU_PIW_GAP', 'AU_I_GAP']);
+var_model(model_name = esat_pq, eqtags = ['AU_PQ_O', 'AU_PIW_GAP', 'AU_I_GAP', 'AU_Y_GAP']);
 
 pac_model(auxiliary_model_name = esat_pq, discount = au_beta_discount_pq, model_name = pac_pq);
 
@@ -136,6 +180,10 @@ pac_target_info(pac_pq);
     auxname pe_pq_igap;
     kind ll;
 
+  component AU_Y_GAP;
+    auxname pe_pq_ygap;
+    kind ll;
+
 end;
 
 model;
@@ -152,10 +200,15 @@ model;
   [name='AU_I_GAP']
   AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
 
+  // Perceived law of the output gap (§1.-75). NOT cherrypicked — the realized gap is
+  // the supply block's identity.
+  [name='AU_Y_GAP']
+  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+
   // The COMPOSITE target: trending desired price level, the wage-inflation gap and
   // the rate gap. Components only.
   [name='AU_PQ_TARGET']
-  AU_PQ_TARGET = AU_PQ_O + a_pQ_w_w*AU_PIW_GAP + a_pQ_i_w*AU_I_GAP;
+  AU_PQ_TARGET = AU_PQ_O + a_pQ_w_w*AU_PIW_GAP + a_pQ_i_w*AU_I_GAP + a_pQ_y_w*AU_Y_GAP;
 
   // The PAC host. The short-run unit-labour-cost leg is production's gamma_ulc_nm
   // analogue and is ESTIMATED.
@@ -183,6 +236,6 @@ model;
   // imposed unit elasticity, read at a lag. Written on the dummy and renamed at
   // cherrypick time. Same single-unary-op rule as the host above.
   [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
-  AU_PQ_tmp = au_price_tar_const + au_pq_ulc*log(AU_COE(-1)/AU_YER(-1)) + res_AU_PQ_O;
+  AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) + res_AU_PQ_O;
 
 end;

@@ -7,7 +7,8 @@ rng(20260820, 'twister');
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
 
-ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data));
+ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
+              & isfinite(dbase.AU_Y_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -28,6 +29,7 @@ dbase = dyn_ols(dbase, {'AU_EMP_TARGET', 'AU_N_O'}, {'AU_EMP_TARGET'}, {}, ...
 dyn_ols(dbase, {}, {'AU_N_O'}, {}, {{'au_n_o_drift', 'au_n_o_ar_L1'}}, rangeOLS);
 
 % PAC host by NLS on the simple kind-dd target.
+dbase = equation.evaluate(dbase, {'AU_N_TARGET'});
 dbase.res_AU_N = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_N');
 pac.initialize('pac_n');
 pac.update.expectation('pac_n');
@@ -66,7 +68,7 @@ fprintf(fid, '  Where the content actually goes: the O-target is built on OBSERV
 fprintf(fid, '  plus cycle, so it rides inside the dd component until potential output arrives.\n\n');
 fprintf(fid, 'estimated:\n');
 for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
-          'au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
+          'au_ygap_ar_L1','au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nau_emp_scale is ESTIMATED, not imposed — the ONE twin target elasticity that is.\n');
@@ -74,6 +76,13 @@ fprintf(fid, 'Production never writes a level elasticity of employment to output
 fprintf(fid, 'target is homogeneous in the output GAP and trend employment comes from the supply\n');
 fprintf(fid, 'block). Imposing 1 in the twin would make employment grow at GDP''s rate, because\n');
 fprintf(fid, 'log N = log Y - log(Y/N) and productivity trends. Disclosed, per coefficient policy.\n');
+fprintf(fid, '\n⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257\n');
+fprintf(fid, 'sat on an output gap the twin could not construct — the third outcome,\n');
+fprintf(fid, 'LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II\n');
+fprintf(fid, 'and the loading is IMPOSED at production''s own value with NO unit bridge: both\n');
+fprintf(fid, 'sides are FRACTION class. It is the one loading in the whole twin that ports\n');
+fprintf(fid, 'verbatim. This is what a named debt was for — a debt that can be paid.\n');
+fprintf(fid, '  a_n_y_w = %+.10f\n', pval('a_n_y_w'));
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_n', pval('au_beta_discount_n'));
 fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
@@ -102,7 +111,7 @@ fprintf(fid, '\nEMPLOYMENT BLOCK: ESTIMATED\n');
 fclose(fid);
 
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
-    {'AU_EMP_PAC', 'AU_EMP_TARGET'}, false);
+    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('employment block: estimated, cherrypicked\n');

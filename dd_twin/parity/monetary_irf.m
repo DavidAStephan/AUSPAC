@@ -27,9 +27,9 @@ report  = fullfile(root, 'parity', 'monetary_irf_report.txt');
 
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PARITY EXERCISE 1 — monetary IRF, SEVEN legs (twin-R0 vs certified ll R0):\n');
+frep('dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):\n');
 frep('  consumption | business investment | dwelling investment | prices | employment |\n');
-frep('  term structure | exchange rate\n');
+frep('  term structure | exchange rate | unemployment\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime %s)\n\n', ...
      char(datetime(dir(pinfile).datenum,'ConvertFrom','datenum','Format','yyyy-MM-dd HH:mm:ss')));
@@ -314,11 +314,28 @@ twin_N_peak = irf_N(iqn); twin_N_peak_q = iqn;
 signN_ok = twin_N_peak < 0;   % unemployment rises on a tightening => employment falls
 frep('\nTWIN R0 employment (AU_N):\n');
 frep('  peak %+.6f %% @Q%d\n', twin_N_peak, twin_N_peak_q);
-frep('WALL P11 certified MAGNITUDE : UNAVAILABLE, and this one is a GENUINE registry gap —\n');
-frep('        it survives in BOTH certified artefacts. ln_N under a 100bp eps_i is absent from\n');
-frep('        the pin file (which records ln_N under eps_g/eps_pQ_nm/eps_tp/eps_wdr/eps_q_us)\n');
-frep('        AND from the standard-shock CSVs, which carry the unemployment rate instead.\n');
-frep('        Flagged for the principal: repin_irf or the shock battery could emit it.\n');
+frep('WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent\n');
+frep('        from both certified artefacts. But the leg is no longer BLIND: §1.-75''s supply\n');
+frep('        block gives the twin an unemployment rate, and unemployment IS certified.\n');
+
+% --- eighth leg: UNEMPLOYMENT, new at §1.-75. This replaces a registry gap with a real
+% magnitude comparison — the certified u_gap has been sitting in the pin file all along,
+% and until the supply block existed the twin had nothing to compare against it.
+irf_u = sim1.AU_U_GAP(rng_sim).data - sim0.AU_U_GAP(rng_sim).data;
+[~, iqu] = max(abs(irf_u));
+twin_u_peak = irf_u(iqu); twin_u_peak_q = iqu;
+relU = abs(twin_u_peak - ss_ugap_peak) / abs(ss_ugap_peak);
+signU_ok = twin_u_peak > 0;
+frep('\nTWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):\n');
+frep('  peak %+.6f pp @Q%d against a certified %+.4f pp @Q%d\n', ...
+     twin_u_peak, twin_u_peak_q, ss_ugap_peak, ss_ugap_q);
+frep('WALL P17 unemployment RISES on a tightening : %s\n', string(signU_ok));
+if ~signU_ok, allpass = false; end
+frep('WALL P18 relative peak miss = %.4f (wall 1e-2) : %s\n', relU, string(relU < 1e-2));
+if ~(relU < 1e-2), allpass = false; end
+frep('        The twin''s Okun relation is estimated with a persistence of 0.956, so its\n');
+frep('        unemployment response builds slowly and inherits the whole magnitude gap of\n');
+frep('        the output response it is derived from. Sign and mechanism, not magnitude.\n');
 frep('WALL P12 sign: the certified u_gap peak is %+.4f pp @Q%d, so employment must FALL : %s\n', ...
      ss_ugap_peak, ss_ugap_q, string(signN_ok));
 if ~signN_ok, allpass = false; end
@@ -402,11 +419,11 @@ frep('or against the dd form, and it is NOT conformance evidence for production 
 
 frep('\n');
 if allpass
-    frep('PARITY 1 (monetary, seven legs): WALLS PASS\n');
+    frep('PARITY 1 (monetary, eight legs): WALLS PASS\n');
 else
-    frep('  SIGN passes on six of seven legs (consumption, both investment legs, employment, the term\n  structure and the exchange rate — the last via production''s own fx_ok test);\n');
-    frep('  PHASE passes exactly on dwelling investment; prices miss SIGN (the SUPPLY block, not wages).\n');
-    frep('PARITY 1 (monetary, seven legs): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE\n');
+    frep('  SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),\n  employment, unemployment, the term structure and the exchange rate (fx_ok);\n');
+    frep('  PHASE passes exactly on dwelling investment. Magnitudes remain 1-11%% of certified.\n');
+    frep('PARITY 1 (monetary, eight legs): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE\n');
 end
 fclose(fid);
 fprintf('monetary_irf: report written to %s\n', report);

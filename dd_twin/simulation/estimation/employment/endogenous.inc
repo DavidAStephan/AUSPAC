@@ -1,4 +1,7 @@
 var
 	AU_N
 	AU_N_O
-	pac_expectation_pac_n;
+	AU_N_TARGET
+	AU_Y_GAP
+	pe_n_o
+	pe_n_ygap;

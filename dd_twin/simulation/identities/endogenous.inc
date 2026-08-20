@@ -1,5 +1,6 @@
 var
 	AU_YER
 	AU_ABS
+	AU_Y_GAP
 	AU_COE
 	AU_HH_DIR;

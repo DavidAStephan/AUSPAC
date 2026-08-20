@@ -41,6 +41,7 @@ AU_M_O
 AU_M_tmp
 AU_M_TARGET
 AU_S_GAP
+AU_Y_GAP
 ;
 
 varexo
@@ -48,6 +49,7 @@ AU_ABS
 res_AU_M
 res_AU_M_O
 res_AU_S_GAP
+res_AU_Y_GAP
 ;
 
 parameters
@@ -61,6 +63,8 @@ au_imp_tar_const
 
 au_m_abs
 gamma_m_w
+chi_m_cyc_w
+au_ygap_ar_L1
 ;
 
 @#for el in 1:length(pac_params)
@@ -80,8 +84,18 @@ au_m_abs         = 1.20;
 // s_gap — i.e. a depreciation (s_gap > 0) LOWERS desired imports. Production's sign,
 // re-expressed in the twin's variable.
 gamma_m_w = -0.008615;
+au_ygap_ar_L1 = 0.85;
 
-var_model(model_name = esat_m, eqtags = ['AU_M_O', 'AU_S_GAP']);
+// ⚠ THE §1.-74 DEBT IS DISCHARGED. That entry recorded chi_m_cyc = 0.5 as the single
+// largest disclosed absence in this block — imports are the most cyclical part of
+// Australian demand and half a unit of output-gap elasticity is exactly the
+// cyclicality the twin could not carry. The supply block (§1.-75) constructs the gap,
+// so the loading is wired at production's own value with the one visible bridge:
+// production loads chi_m_cyc*(yhat_nm_dem/w_qn_nm), so 0.5/0.583. Both sides are
+// FRACTION class, so there is no /100 here and there should not be one.
+chi_m_cyc_w = 0.857633;
+
+var_model(model_name = esat_m, eqtags = ['AU_M_O', 'AU_S_GAP', 'AU_Y_GAP']);
 
 pac_model(auxiliary_model_name = esat_m, discount = au_beta_discount_m, model_name = pac_m);
 
@@ -98,6 +112,10 @@ pac_target_info(pac_m);
     auxname pe_m_s;
     kind ll;
 
+  component AU_Y_GAP;
+    auxname pe_m_ygap;
+    kind ll;
+
 end;
 
 model;
@@ -108,8 +126,11 @@ model;
   [name='AU_S_GAP']
   AU_S_GAP = au_s_gap_ar_L1*AU_S_GAP(-1) + res_AU_S_GAP;
 
+  [name='AU_Y_GAP']
+  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+
   [name='AU_M_TARGET']
-  AU_M_TARGET = AU_M_O + gamma_m_w*AU_S_GAP;
+  AU_M_TARGET = AU_M_O + gamma_m_w*AU_S_GAP + chi_m_cyc_w*AU_Y_GAP;
 
   [name='AU_IMP_PAC']
   diff(log(AU_M)) = au_ecm_pac_m*(AU_M_TARGET(-1) - log(AU_M(-1)))

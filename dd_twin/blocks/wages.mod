@@ -18,9 +18,15 @@
 //   gamma_w = 0                     <- DEAD. Production has NO direct price-inflation
 //                                      indexation leg, so the twin does not port one:
 //                                      prices reach wages through the TARGET only.
-//   kappa_w = 289.8781 on pv_u_gap  <- LIVE and DOMINANT, and UNCONSTRUCTIBLE here.
-//                                      Unemployment needs a labour FORCE; the bridge
-//                                      has employment and no participation series.
+//   kappa_w = 289.8781 on pv_u_gap  <- LIVE and DOMINANT. ⚠ NO LONGER A DEBT: the
+//                                      supply block (§1.-75) supplies AU_U_GAP, so the
+//                                      slack leg is WIRED. It is ESTIMATED, not ported:
+//                                      production loads a PV of the gap and the twin
+//                                      loads the gap itself, which are different
+//                                      objects, so 289.8781 is not a number the twin
+//                                      may borrow. Expected sign NEGATIVE — slack cuts
+//                                      wage growth — and it is the leg that decides
+//                                      whether the price sign flips.
 //   lambda_rw = 0.03, lambda_rw_lvl = 0.055 on the real-wage gap and level  <- LIVE,
 //                                      and these ARE the error correction: production's
 //                                      Phillips curve is an ECM toward a real-wage norm
@@ -60,8 +66,8 @@
 // compare; the price LEVEL does not return, and no wall should ever be written as if
 // it did.
 
-@#define pac_params = ["au_beta_discount_w", "au_ecm_pac_w", "au_w_pac_L1", "au_w_prod_sr"]
-@#define pac_vals   = [0.98, 0.15, 0.20, 0.20]
+@#define pac_params = ["au_beta_discount_w", "au_ecm_pac_w", "au_w_pac_L1", "au_w_prod_sr", "au_w_slack"]
+@#define pac_vals   = [0.98, 0.15, 0.20, 0.20, -0.002]
 
 eparams_w = struct();
 @#for i in 2:length(pac_params)
@@ -78,6 +84,7 @@ varexo
 AU_PQ
 AU_N
 AU_YER
+AU_U_GAP
 res_AU_W
 res_AU_W_O
 ;
@@ -129,6 +136,7 @@ model;
   + au_w_pac_L1*diff(log(AU_W(-1)))
   + pac_expectation(pac_w)
   + au_w_prod_sr*diff(log(AU_YER/AU_N))
+  + au_w_slack*AU_U_GAP(-1)
   + res_AU_W;
 
   // The O-target's structural equation: the wage norm is the price level times labour

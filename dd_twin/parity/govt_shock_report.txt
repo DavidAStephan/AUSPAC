@@ -1,0 +1,46 @@
+dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
+run stamp: 2026-08-20 18:21:10
+
+CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
+  yhat_au    peak  +0.5820 @Q5
+  ln_C       peak  -0.3590 @Q13
+  ln_IB      peak  -0.4180 @Q14
+  ln_N       peak  +0.2740 @Q7
+  pi_au      peak  -0.0039 @Q14
+
+shock: +1pp of GDP on government consumption = 0.0439 in log(G) at Q1
+       (government share of GDP at the launch point 2026Q1 = 0.2279, DERIVED)
+horizon: 60 quarters from 2026Q1
+
+TWIN R0:
+  leg        twin peak              certified peak         sign match
+  yhat_au    +1.401262 @Q3         +0.5820 @Q5        true
+  ln_C       +0.732124 @Q12        -0.3590 @Q13       false
+  ln_IB      +0.456893 @Q7         -0.4180 @Q14       false
+  ln_N       +0.889682 @Q5         +0.2740 @Q7        true
+  pi_au      +0.041835 @Q5         -0.0039 @Q14       false
+
+WALL G1 GDP RISES on a government spending increase : true
+WALL G2 the impact response satisfies the demand identity EXACTLY:
+        dY 7465.349246 vs dC 0.000000 + dIB 0.000000 + dIH 295.940264 + dX 0.000000 - dM 0.000000 + dG 7169.408982
+        |residual| = 8.731e-11 : true
+        impact multiplier dY/dG = 1.0413
+
+--- ATTRIBUTION ---
+THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before
+the run. Production's certified answer has ln_C at -0.359% and ln_IB at -0.418% while
+GDP rises — that is CROWDING OUT, and it needs a policy REACTION. Production's Taylor
+rule raises the cash rate, which lifts the long rate and the user cost. The twin's
+policy block is a REDUCED-FORM AR(2) (§1.-72, disclosed the day it was built): nothing
+in it responds to output, so the twin has no crowding-out mechanism at all and its
+private components RISE with GDP through the accelerators and real labour income.
+These misses are the MISSING TAYLOR RULE. They close when a rule migrates, and
+nothing here may be retuned toward them.
+
+What this exercise DOES test, and it is new: the twin's demand multiplier and the
+identity that carries it. Every previous parity exercise ran through a rate or a
+relative price; this one runs through the demand side alone.
+
+R6: not conformance evidence for production, in either direction.
+
+PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed

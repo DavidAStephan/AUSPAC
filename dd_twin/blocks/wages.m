@@ -9,7 +9,8 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_W_tmp = log(dbase.AU_W);   % the O-target block is written in logs
 
 ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ.data) ...
-              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_N.data));
+              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_N.data) ...
+              & isfinite(dbase.AU_U_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -67,9 +68,15 @@ fprintf(fid, '  verdict: the §1.-73 THIRD OUTCOME again — live-but-unavailabl
 fprintf(fid, '  kind-dd target plus a NAMED DEBT for slack.\n\n');
 fprintf(fid, 'estimated:\n');
 for nm = {'au_wage_tar_const','au_w_o_drift','au_w_o_ar_L1','au_ecm_pac_w', ...
-          'au_w_pac_L1','au_w_prod_sr'}
+          'au_w_pac_L1','au_w_prod_sr','au_w_slack'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
+fprintf(fid, '\nSLACK IS NOW WIRED (§1.-75): au_w_slack = %+.10f on AU_U_GAP(-1), pp class.\n', pval('au_w_slack'));
+fprintf(fid, '  expected NEGATIVE — slack cuts wage growth — and this is the leg that decides\n');
+fprintf(fid, '  whether the price response finally signs correctly. sign ok : %s\n', ...
+        string(pval('au_w_slack') < 0));
+fprintf(fid, '  ESTIMATED, not ported: production''s kappa_w = 289.8781 loads a PV of the gap,\n');
+fprintf(fid, '  a different object from the gap itself, so its magnitude may not be borrowed.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level AND in labour\n', ...
         'au_w_hom', pval('au_w_hom'));

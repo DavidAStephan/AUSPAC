@@ -42,6 +42,9 @@ for the production model.**
   + `run_trend_entry_probe.m` (how an I(1) trend enters a `var_model` companion — §5(iii),
   resolved at §1.-71), and `pac_host_{two,one}_difflog.mod` + `run_pac_host_probe.m` (the
   §1.-73 preprocessor abort and its compiling control — a one-line delta apart).
+- `parity/govt_shock.m` — parity exercise 3, the first that tests the twin's DEMAND MULTIPLIER
+  rather than a rate or a relative price. Shock size derived from the government share at the
+  launch point, never hardcoded.
 - `run_pilot.m` — orchestrator: bridge → Design II mint → estimate → aggregate → gate.
   `run_design2_mint.m` and `gates/run_gate_only.m` run single legs.
 
@@ -94,6 +97,19 @@ for the production model.**
     of the companion;
   - **wrap `pac.print`**: it crashes on a composite target (`print_expectations.m:442`). Its
     `.inc` artefacts are written before the crash — read those instead.
+- ⚠ **In a dd-form price block, the target must carry TREND unit labour cost, not actual**
+  (§1.-75). This is the one place where the FORM, not a missing block, changes an answer.
+  Production's `piQ_hat` targets the de-trended price level and has no trend driver at all;
+  actual ULC reaches it only through the host's short-run leg. The dd form requires a trend in
+  the target and ULC is the only one available — so with ACTUAL ULC there, a downturn raises the
+  DESIRED price level persistently (employment falls less than output, measured productivity
+  falls, `W - prod` rises) and the inflation response signs POSITIVE on a tightening. Trend
+  productivity fixes it inside the family form; the cyclical part still reaches prices through
+  the short-run leg, which is where production puts it.
+- **Every block that reads a supply-block state must add it to its DERIVED range mask.** The
+  labour series end 2025Q4, a quarter before the consumption panel, and the symptom is
+  `pac.estimate.init: Some variable values are missing in the database` — which names neither
+  the block nor the series.
 - **`aggregate()` cannot parse comments in `simulation/identities/*.inc`.** A `//` line there
   fails with `Malformed equation` from `aggregate>getequation`. Document identities in the block
   that creates them, not in the include.

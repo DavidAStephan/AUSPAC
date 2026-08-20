@@ -4,6 +4,8 @@ var
 	AU_PQ
 	AU_PQ_O
 	AU_PQ_TARGET
+	AU_Y_GAP
 	pe_pq_igap
 	pe_pq_o
-	pe_pq_piw;
+	pe_pq_piw
+	pe_pq_ygap;

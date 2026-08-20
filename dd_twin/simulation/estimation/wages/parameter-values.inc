@@ -1,8 +1,9 @@
-au_ecm_pac_w = 0.05189821380941327;
+au_ecm_pac_w = 0.05090441388239172;
 au_w_hom = 1;
-au_w_pac_L1 = 0.09929396757553538;
-au_w_prod_sr = 0.1702818450723922;
-au_wage_tar_const = -5.68318093152825;
-h_pac_w_constant = 0.006201728642331555;
-h_pac_w_var_AUX_DIFF_11_lag_1 = -0.002344313509366564;
-pac_w_pac_growth_neutrality_correction = 0.2194360384243151;
+au_w_pac_L1 = 0.08545516910096475;
+au_w_prod_sr = 0.1518358465980616;
+au_w_slack = -0.000911627729007046;
+au_wage_tar_const = -5.683476408436052;
+h_pac_w_constant = 0.006217773696651399;
+h_pac_w_var_AUX_DIFF_11_lag_1 = -0.002425376412705213;
+pac_w_pac_growth_neutrality_correction = 0.2295181720002926;

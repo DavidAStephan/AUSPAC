@@ -1,39 +1,43 @@
 dd-twin consumption-pilot gate — composite target (Design II), 5 walls
 model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
-run stamp: 2026-08-20 18:02:24
+run stamp: 2026-08-20 18:21:07
 
 derived sample: inversion 1995Q4..2025Q4 (last period with every model variable observed)
 
 WALL 2 identity residual: max|res_AU_YER| = 1.164e-10 (wall 1e-9 on cvm levels ~1e5) : true
-WALL 1 replication AU_HH_COR      max|log-space sim-data| = 3.429e-09
-WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 2.205e-09
-WALL 1 replication AU_YER         max|log-space sim-data| = 1.825e-09
+WALL 1 replication AU_HH_COR      max|log-space sim-data| = 3.436e-09
+WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 2.182e-09
+WALL 1 replication AU_YER         max|log-space sim-data| = 1.908e-09
 WALL 1 replication AU_IB_M        max|log-space sim-data| = 1.588e-09
 WALL 1 replication AU_IB_M_O      max|log-space sim-data| = 1.776e-15
 WALL 1 replication AU_PCOM_L      max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_IB_NM       max|log-space sim-data| = 1.036e-09
-WALL 1 replication AU_IB_NM_O     max|log-space sim-data| = 1.825e-09
-WALL 1 replication AU_IH          max|log-space sim-data| = 2.356e-09
-WALL 1 replication AU_IH_O        max|log-space sim-data| = 1.825e-09
-WALL 1 replication AU_N           max|log-space sim-data| = 1.760e-09
-WALL 1 replication AU_N_O         max|log-space sim-data| = 1.220e-09
-WALL 1 replication AU_PQ          max|log-space sim-data| = 1.409e-09
-WALL 1 replication AU_PQ_O        max|log-space sim-data| = 1.728e-09
+WALL 1 replication AU_IB_NM       max|log-space sim-data| = 1.062e-09
+WALL 1 replication AU_IB_NM_O     max|log-space sim-data| = 1.893e-09
+WALL 1 replication AU_IH          max|log-space sim-data| = 2.507e-09
+WALL 1 replication AU_IH_O        max|log-space sim-data| = 1.893e-09
+WALL 1 replication AU_N           max|log-space sim-data| = 2.080e-09
+WALL 1 replication AU_N_O         max|log-space sim-data| = 1.261e-09
+WALL 1 replication AU_PQ          max|log-space sim-data| = 1.523e-09
+WALL 1 replication AU_PQ_O        max|log-space sim-data| = 1.559e-09
 WALL 1 replication AU_PIW_GAP     max|log-space sim-data| = 0.000e+00
 WALL 1 replication AU_I10Y_GAP    max|log-space sim-data| = 0.000e+00
 WALL 1 replication AU_S_GAP       max|log-space sim-data| = 1.110e-16
 WALL 1 replication AU_RKB_GAP     max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_W           max|log-space sim-data| = 1.518e-09
-WALL 1 replication AU_W_O         max|log-space sim-data| = 1.522e-09
-WALL 1 replication AU_COE         max|log-space sim-data| = 3.200e-09
-WALL 1 replication AU_HH_DIR      max|log-space sim-data| = 2.205e-09
+WALL 1 replication AU_W           max|log-space sim-data| = 1.559e-09
+WALL 1 replication AU_W_O         max|log-space sim-data| = 1.535e-09
+WALL 1 replication AU_COE         max|log-space sim-data| = 3.592e-09
+WALL 1 replication AU_HH_DIR      max|log-space sim-data| = 2.182e-09
 WALL 1 replication AU_X           max|log-space sim-data| = 6.972e-10
 WALL 1 replication AU_X_O         max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_M           max|log-space sim-data| = 2.108e-09
-WALL 1 replication AU_M_O         max|log-space sim-data| = 3.821e-09
-WALL 1 replication AU_ABS         max|log-space sim-data| = 2.210e-09
-WALL 1 replication worst = 3.821e-09 on AU_M_O (wall 1e-6, solver-tolerance-sized) : true
-WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.272e-02 (must exceed 1e-4) : true
+WALL 1 replication AU_M           max|log-space sim-data| = 3.740e-09
+WALL 1 replication AU_M_O         max|log-space sim-data| = 4.468e-09
+WALL 1 replication AU_ABS         max|log-space sim-data| = 2.691e-09
+WALL 1 replication AU_G           max|log-space sim-data| = 2.598e-09
+WALL 1 replication AU_G_O         max|log-space sim-data| = 1.893e-09
+WALL 1 replication AU_U_GAP       max|log-space sim-data| = 2.059e-08
+WALL 1 replication AU_Y_GAP       max|log-space sim-data| = 1.908e-09
+WALL 1 replication worst = 2.059e-08 on AU_U_GAP (wall 1e-6, solver-tolerance-sized) : true
+WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.280e-02 (must exceed 1e-4) : true
 
 WALL 4 Design II per-component mint on the production 23-state companion:
        component1 (c_star, dd): 25 h-params, max|h| = 9.181182e-01
@@ -51,10 +55,13 @@ WALL 6 twin-side zero-loaded-channel guard (declared kind-ll components must arr
        consumption   component2  (AU_I_GAP @ a_c_i      ) contribution 1.525e-04 vs dd 1.562e-04, ratio 9.764e-01 : true
        business_inv  component2  (AU_RKB_GAP @ sigma_nm_w ) contribution 1.603e-05 vs dd 6.059e-05, ratio 2.646e-01 : true
        dwelling      component2  (AU_I_GAP @ a_ih_uc_w  ) contribution 2.161e-05 vs dd 6.121e-05, ratio 3.530e-01 : true
-       prices        component2  (AU_PIW_GAP @ a_pQ_w_w   ) contribution 9.072e-08 vs dd 2.933e-05, ratio 3.093e-03 : true
-       prices        component3  (AU_I_GAP @ a_pQ_i_w   ) contribution 4.916e-07 vs dd 2.933e-05, ratio 1.676e-02 : true
+       prices        component2  (AU_PIW_GAP @ a_pQ_w_w   ) contribution 7.500e-08 vs dd 1.335e-05, ratio 5.619e-03 : true
+       prices        component3  (AU_I_GAP @ a_pQ_i_w   ) contribution 3.677e-07 vs dd 1.335e-05, ratio 2.755e-02 : true
+       prices        component4  (AU_Y_GAP @ a_pQ_y_w   ) contribution 8.949e-07 vs dd 1.335e-05, ratio 6.705e-02 : true
        exports       component2  (AU_S_GAP @ gamma_x_w  ) contribution 1.053e-03 vs dd 4.871e-04, ratio 2.163e+00 : true
-       imports       component2  (AU_S_GAP @ gamma_m_w  ) contribution 2.724e-03 vs dd 5.251e-05, ratio 5.187e+01 : true
+       imports       component2  (AU_S_GAP @ gamma_m_w  ) contribution 4.419e-03 vs dd 7.520e-05, ratio 5.876e+01 : true
+       imports       component3  (AU_Y_GAP @ chi_m_cyc_w) contribution 2.208e-03 vs dd 7.520e-05, ratio 2.936e+01 : true
+       employment    component2  (AU_Y_GAP @ a_n_y_w    ) contribution 1.607e-04 vs dd 2.985e-05, ratio 5.382e+00 : true
 WALL 6 every declared kind-ll component is materially loaded (wall 0.001) : true
 WALL 6 NEGATIVE CONTROL — the same flag with each weight forced to zero comes out
        FALSE (i.e. the wall can visibly fail) : true
