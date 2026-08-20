@@ -1,2 +1,6 @@
-au_i_gap_rule_L1 = 0.3611357730374889;
-au_i_gap_rule_L2 = 0.3014582891135644;
+au_lambda_pibar = 0.93;
+au_omega_pibar = 0.3;
+au_pi_ss = 0.625;
+au_taylor_pi_r = 0.04111171180216968;
+au_taylor_rho = 0.9615795805098047;
+au_taylor_u_r = -0.0228738145383458;

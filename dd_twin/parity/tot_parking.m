@@ -289,17 +289,32 @@ frep('        the output gap reaches %+.4f. The wage host loads a LEVEL of slack
      sim1.AU_Y_GAP(rs(end)).data - sim0.AU_Y_GAP(rs(end)).data);
 frep('        au_w_slack = %+.6f — legitimate, it is a Phillips curve and production''s\n', pval('au_w_slack'));
 frep('        own form — but a Phillips curve is only well posed if the slack it reads\n');
-frep('        MEAN-REVERTS. Nothing in the twin makes it: there is no Taylor rule and no\n');
-frep('        inflation target (a NAMED DEBT since §1.-75, where it was the attributed\n');
-frep('        cause of parity 3''s crowding-out misses). Cumulated slack push on dlog W to\n');
+frep('        MEAN-REVERTS.\n');
+frep('        ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it\n');
+frep('        only CLOSES BY ABOUT TWO THIRDS. Measured across the two runs at the same\n');
+frep('        horizon convention: the T6 residual went 4.085e-02 -> %.3e and the terminal\n', ...
+     abs(d_W(end) - d_PQ(end) - d_ptr(end)));
+frep('        slack divergence -2.6038pp -> %+.4fpp, both about a 64%%%% reduction, and the\n', d_U(end));
+frep('        nominal spiral more than halved (dlog P at the horizon 0.2142 -> %.4f). The\n', d_PQ(end));
+frep('        rule is production''s own form at freely estimated coefficients that land\n');
+frep('        close to production''s. SO THE REMAINING GAP IS NOT THE MISSING RULE. What is\n');
+frep('        left is that a permanent commodity boom raises the twin''s ACTUAL employment\n');
+frep('        above a TREND employment that cannot follow it: trend employment is built\n');
+frep('        from population, trend participation and an exogenous AR(0.97) NAIRU\n');
+frep('        (§1.-76), none of which a ToT boom moves. A rule can lean against that gap\n');
+frep('        but cannot close it, because the object the gap is measured against is\n');
+frep('        exogenous to the shock. THE ATTRIBUTION MOVES FROM "no policy rule" TO "the\n');
+frep('        NAIRU is not structural" — §1.-76''s named debt, and its circularity result\n');
+frep('        bounds how it can be paid. Cumulated slack push on dlog W to\n');
 frep('        Q%d = %+.6f, against a T6 residual of %+.6f — the channel is an order of\n', ...
      T, pval('au_w_slack')*sum(d_U), d_W(end) - d_PQ(end) - d_ptr(end));
 frep('        magnitude larger than the miss, so it is amply able to account for it.\n');
 frep('        ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77''s import elasticity the same defect\n');
 frep('        measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the\n');
-frep('        unit elasticity raised this shock''s real transmission about sevenfold\n');
-frep('        (dlog C at the horizon 0.0132 -> 0.0583), which pushed a pre-existing miss\n');
-frep('        through a wall it had been sitting just under. THE WALL IS DOING ITS JOB.\n');
+frep('        unit elasticity raised this shock''s real transmission about sevenfold, which\n');
+frep('        pushed a pre-existing miss through a wall it had been sitting just under.\n');
+frep('        THE WALL IS DOING ITS JOB, and it has now done it twice: it survived the\n');
+frep('        Taylor rule that was supposed to close it and named the next debt instead.\n');
 
 % --- WALL T5: GDP inherits the mining response through the demand identity — and as
 % of §1.-73 the right answer is NO LONGER the bare mining share. The dwelling block's

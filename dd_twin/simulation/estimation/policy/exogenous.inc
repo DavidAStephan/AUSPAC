@@ -1,4 +1,9 @@
 varexo
 	AU_I_GAP
-	AU_I_GAP_LAG
-	res_AU_I_GAP;
+	AU_PIBAR
+	AU_PI_GAP
+	AU_PQ
+	AU_U_GAP
+	res_AU_I_GAP
+	res_AU_PIBAR
+	res_AU_PI_GAP;

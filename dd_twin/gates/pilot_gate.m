@@ -27,6 +27,10 @@
 %   WALL 10 the import-content-weighted demand index AU_IAD_L agrees between the
 %           bridge that built the series and the compiled model that carries the
 %           identity (§1.-78) — the guard on a deliberate two-copy construction.
+%   WALL 11 the same, for the NOMINAL ANCHOR AU_PIBAR / AU_PI_GAP (§1.-79). It is the
+%           guard that would have caught §1.-79's own defect: AU_I_GAP was the wrong
+%           object for four sessions because nothing compared the twin's rate state
+%           against production's definition of it.
 %
 % (Walls are listed in the order they were built, not the order they run.)
 %
@@ -43,7 +47,7 @@ addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 
 report = fullfile(root, 'gates', 'pilot_gate_report.txt');
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin consumption-pilot gate — composite target (Design II), 10 walls\n');
+frep('dd-twin consumption-pilot gate — composite target (Design II), 11 walls\n');
 frep('model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2\n');
 % Self-dating: a gate report is not proof the gate ran (§1.-2). On 2026-08-20 a
 % pilot run died at step 2 and the PREVIOUS run''s complete report sat on disk
@@ -154,6 +158,7 @@ repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
            'AU_W', true; 'AU_W_O', false; 'AU_COE', true; 'AU_HH_DIR', true; ...
            'AU_X', true; 'AU_X_O', false; 'AU_M', true; 'AU_M_O', false; 'AU_ABS', true; ...
            'AU_IAD_L', false; ...
+           'AU_I_GAP', false; 'AU_PIBAR', false; 'AU_PI_GAP', false; ...
            'AU_G', true; 'AU_G_O', false; 'AU_U_GAP', false; 'AU_Y_GAP', false; ...
            'AU_KB', true; 'AU_KH', true; 'AU_K', true; ...
            'AU_YSTAR_L', false; 'AU_PROD_TR', false; 'AU_U', false; ...
@@ -434,6 +439,44 @@ frep('        STATED LIMIT: this proves the two copies AGREE, not that either is
 frep('        production''s construction. That is CHECK A in blocks/imports.m, which\n');
 frep('        reconciles the reconstruction against the compiled ll model''s own\n');
 frep('        w_iad_ne_* at 1e-14 and would fail on a wrong mu_iad_* or w_*.\n');
+
+% --- WALL 11: THE NOMINAL ANCHOR AGREES BETWEEN THE BRIDGE AND THE COMPILED MODEL
+% (register §1.-79). Same class as WALL 10 and for the same reason: AU_PIBAR and
+% AU_PI_GAP are each built twice — once in data/build_dbase.m to make the series the
+% Taylor rule is estimated on, once in blocks/policy.mod as compiled equations so they
+% can be endogenous in the joint model. The bridge reads production's five anchor
+% constants out of dynare/aux/model_object.json; the .mod carries its own copies. If
+% those ever diverge, or if the bridge's recursion and the compiled law stop being the
+% same recursion, these residuals stop inverting to zero.
+%
+% ⚠ THIS IS THE GUARD THAT WOULD HAVE CAUGHT THE §1.-79 DEFECT ITSELF. AU_I_GAP was
+% the wrong object for four sessions because nothing compared the twin's rate state
+% against production's definition of it. A residual that must invert to machine zero
+% is a comparison that cannot be forgotten.
+frep('\nWALL 11 the nominal anchor agrees between the bridge and the compiled model\n');
+frep('        (register §1.-79; the WALL 10 pattern applied to AU_PIBAR / AU_PI_GAP):\n');
+ok11 = true;
+for v = {'res_AU_PIBAR', 'res_AU_PI_GAP'}
+    if ~ismember(v{1}, residuals.name)
+        frep('        %-16s ABSENT from the inverted residuals — the policy block did not\n', v{1});
+        frep('                         cherrypick its anchor equations\n');
+        ok11 = false; continue
+    end
+    r11 = residuals.(v{1}).data; r11 = r11(isfinite(r11));
+    m11 = max(abs(r11));
+    frep('        max|%-14s| = %.3e (wall 1e-12 on %%/q objects ~0.6) : %s\n', ...
+         v{1}, m11, string(m11 < 1e-12));
+    if ~(m11 < 1e-12), ok11 = false; end
+end
+% NEGATIVE CONTROL: what the same residual would read if lambda_pibar were wrong by
+% 1e-6. Arithmetic on the inverted series, not a re-solve, so the wall's sensitivity
+% is demonstrated in the report rather than asserted.
+ctrl11 = 1e-6*max(abs(dbase.AU_PIBAR(firstinv:lastobs).data));
+frep('WALL 11 both anchor identities invert to machine zero : %s\n', string(ok11));
+frep('WALL 11 NEGATIVE CONTROL — lambda_pibar wrong by 1e-6 would put %.3e in this\n', ctrl11);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl11/1e-12, string(ctrl11 > 1e-12));
+if ~ok11 || ~(ctrl11 > 1e-12), allpass = false; end
 
 frep('\n');
 if allpass

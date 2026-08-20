@@ -155,6 +155,57 @@ for the production model.**
   ⚠ **A wall can fail for a reason that has nothing to do with what it tests.** T6 read
   1.09e-02 against a 5e-03 wall purely because it was evaluated at Q346 on a degenerate path;
   bounded to Q137 it reads 2.657e-03 and passes. That is the §1.-76 guard lesson twice over.
+- ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
+  NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
+  **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes
+  `i_gap - pi_au_gap` out, `:1788`). The twin's `AU_I_GAP` was an **ex-post REAL** gap, under a
+  header in `build_dbase.m` asserting *"Same object class as production's belief state i_gap"* — so
+  every block loading it at `a_c_i` / `a_ih_uc` / `a_pQ_i` was applying a nominal-rate coefficient
+  to a real-rate state. **How it survived four sessions of parity work is the lesson: under a
+  MONETARY shock the two objects move together, so every sign leg parity 1 tests passes either
+  way.** They come apart under an INFLATION shock — which the twin could not construct because it
+  had no inflation target. The defect and the thing that would have exposed it were the same
+  missing block. Measured on the correction alone, before the rule was added: the two objects
+  correlate **+0.594**, and the realized policy law's persistence went from an AR(2) summing to
+  **0.663** to one summing to **0.9665** (production's `lambda_i` = 0.9576) — **the ex-post real
+  rate was contaminated by realised quarterly CPI noise, which was destroying the policy state's
+  persistence.** Consumption's monetary response: **10.36% → 134.86% of certified**. §1.-74's
+  attribution of the chronic 1–11% magnitudes to "no Taylor rule, reduced belief companions" was
+  wrong about the dominant cause. **The fix is production's own anchor** — `ibar` AR(0.985) to
+  `i_ss`, `pibar_au` at `lambda_pibar`/`omega_pibar`/`pi_ss_au` — with all five constants READ from
+  `dynare/aux/model_object.json`, never typed. ⚠ `ibar` is NOT wired to `pibar`: register §5.47
+  ruled that Fisher wiring "not worth doing".
+- **THE TAYLOR RULE IS LIVE, ESTIMATED, AND ITS FREE ESTIMATES LAND ON PRODUCTION'S** (§1.-79).
+  Production's form verbatim (`au_pac.mod:2291`), B1's activity leg on the unemployment gap,
+  estimated in REDUCED form because `dyn_ols` is linear in parameters and `(1-rho)*alpha` is not.
+  Recovered: `rho` **0.9616** vs `lambda_i` 0.9576; `beta_u` **0.5954** vs 0.6440; `alpha`
+  **1.0700** vs a calibrated `alpha_i_live` 0.3001 — and 1.07 is essentially production's own
+  commented-out `alpha_i_live = 1.04; // Taylor-principle live inflation response`.
+  ⚠⚠ **The 100× bridge is ABSENT and its absence is the correct port**: production writes
+  `100*u_gap` because ITS u_gap is fraction class; the twin's `AU_U_GAP` is already pp.
+  ⚠ The slack leg is written with a **PLUS** and expected to estimate negative, so a wrong-signed
+  estimate cannot be disguised by the parameter's name — the `fx_ok` lesson on a new leg.
+- ⚠⚠ **TWO PREDICTIONS THIS PROJECT MADE ABOUT THE TAYLOR RULE WERE FALSIFIED BY MIGRATING IT**
+  (§1.-79), and both are recorded rather than restated. (a) §1.-78 attributed `tot_parking` WALL T6
+  to the missing rule; the rule cut the residual by two thirds (4.085e-02 → 1.474e-02) and the
+  slack divergence with it (−2.6038 → −0.9240pp) **and T6 still fails**. A rule can lean against a
+  gap whose reference object is exogenous to the shock but cannot close it: trend employment is
+  population × trend participation × (1 − NAIRU/100) and the NAIRU is an exogenous AR(0.97), so a
+  commodity boom moves actual employment and not the object it is measured against. **The debt
+  moves to "the NAIRU is not structural" (§1.-76).** (b) §1.-75 predicted parity 3's crowding-out
+  legs would "close when a rule migrates". They did not. The rule reacts correctly (policy rate
+  +0.3332 %/q @Q31) and is simply not enough. **The attribution moves from "no policy reaction" to
+  "the rate channels the reaction must work through are too weak"** — the same object as business
+  investment's 6.2% monetary magnitude.
+- ⚠ **A CONTROL WHOSE PREMISE IS WRONG MUST BE RESTATED, NOT WIDENED — three times now** (§1.-74's
+  T4, §1.-76's T6, §1.-79's EH control). `financial.m` required the truncated 40-quarter policy-path
+  sum to match the ANALYTIC INFINITE sum within 1%. At the rule's `rho` = 0.9616 it fired. But the
+  model USES the truncated sum, because a 10-year rate genuinely IS a 40-quarter average; only "the
+  truncation is numerically adequate" is a requirement, and "the 40q average equals the infinite
+  average" is false economics at any realistic smoothing parameter. Asserting it would force the
+  rule's persistence DOWN to make a wall pass. Replaced by a control on the MACHINERY (the matrix
+  recursion vs an independent forward iteration) with the span disclosed: a 10y rate covers 79.1%
+  of the expected path.
 - ⚠⚠⚠ **A LEVEL GAP IN A GROWTH EQUATION CLOSES A POSITIVE FEEDBACK LOOP, AND IT WAS THE
   BASELINE'S REAL PROBLEM ALL ALONG** (§1.-78, measured). §1.-77 shipped the business-investment
   accelerator as `au_binv_ygap*AU_Y_GAP(-1)` — the LEVEL of the output gap — and disclosed one

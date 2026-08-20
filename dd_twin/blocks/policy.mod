@@ -1,51 +1,141 @@
 // --+ options: stochastic,json=compute +--
-// dd-twin policy block — the REALIZED policy-rate process (register §1.-70 Step 2).
-//
-// MINIMAL BY DESIGN. Step 2 needs a monetary experiment, not a monetary block: the
-// twin has no output gap, no inflation and no unemployment yet, so there is nothing
-// for a Taylor rule to respond to. This block therefore supplies a reduced-form
-// AR(1) law for the real cash-rate gap so that a 100bp innovation PROPAGATES with
-// an estimated persistence instead of being a one-quarter blip. It is a DISCLOSED
+// dd-twin policy block — THE TAYLOR RULE (register §1.-79). Replaces, not extends,
+// the §1.-70 reduced-form AR(2) placeholder, which said of itself: "It is a DISCLOSED
 // PLACEHOLDER and it is replaced — not extended — when the nominal block migrates
-// (production's live rule is a Taylor rule on the unemployment gap, register B1).
+// (production's live rule is a Taylor rule on the unemployment gap, register B1)."
+// This is that migration.
 //
-// PARITY CONSEQUENCE, stated up front so the miss is not mistaken for a defect:
-// production's monetary IRF has the policy rule REACTING to the downturn it causes,
-// which damps the response. The twin's rate path is a pure exogenous AR. That is a
-// missing-block difference, not a form-change difference.
+// WHY NOW, AND IT IS NOT HOUSEKEEPING. §1.-78 promoted the missing rule from "the
+// reason parity 3's crowding-out legs miss" (§1.-75) to THE REASON A WALL FAILS:
+// `tot_parking` WALL T6 fires because the twin's slack gap never closes — AU_U_GAP
+// diverges monotonically to -2.60pp on a permanent ToT shock and is still widening at
+// the horizon — so the wage host's Phillips leg drives a permanent real-wage drift.
+// A Phillips curve is only well posed if the slack it reads MEAN-REVERTS, and nothing
+// in the twin made it. A policy rule reacting to slack is what makes it.
+//
+// ⚠⚠⚠ THE PRECONDITION FOUND AN OBJECT MISMATCH FIRST, AND IT HAD TO BE FIXED BEFORE
+// THE RULE COULD BE PORTED AT ALL. Production's `i_gap` is the NOMINAL cash-rate gap
+// (au_pac.mod:110 "Nominal cash rate (%/q): Taylor-rule gap i_gap plus the
+// time-varying neutral anchor ibar"; :2261 `i_au = i_gap + ibar`), and where
+// production wants a real rate it writes the difference out (`alpha_ph_r`'s comment at
+// :1788: "REAL-rate-gap forcing (i_gap - pi_au_gap)"). The twin's AU_I_GAP was an
+// EX-POST REAL gap from §1.-70 to §1.-78, under a header in build_dbase.m asserting
+// "Same object class as production's belief state i_gap". A Taylor rule cannot be
+// written on a real rate without changing what its inflation coefficient means, so
+// §1.-79 corrected the object first and measured that correction on its own. See
+// data/build_dbase.m for the construction and for why the mismatch survived four
+// sessions of parity work.
+//
+// THE FORM IS PRODUCTION'S, au_pac.mod:2291:
+//   i_gap = lambda_i*i_gap(-1)
+//         + (1 - lambda_i)*(alpha_i_live*pi_au_gap(-1) - beta_u*(100*u_gap(-1)))
+//         + eps_i;
+// at lambda_i = 0.9576, alpha_i_live = 0.3001, beta_u = 0.644. B1's full swap put the
+// activity leg on the UNEMPLOYMENT gap (MARTIN), not the output gap, and the twin
+// follows it.
+//
+// ⚠⚠ THE 100x BRIDGE IS ABSENT HERE AND ITS ABSENCE IS THE CORRECT PORT. Production
+// writes `100*u_gap` because ITS u_gap is FRACTION class (0.01 = 1pp). The twin's
+// AU_U_GAP is already in PERCENTAGE POINTS (the supply block, §1.-75/-76 — its sd is
+// 0.33pp, not 0.0033). Carrying production's `100*` across would be a 100x error of
+// exactly the class the two-unit-classes doctrine exists to prevent, so it is stated
+// here rather than left to be noticed. AU_PI_GAP is %/q, the same class as
+// production's pi_au_gap, so that leg needs no bridge either.
+//
+// ESTIMATED, NOT IMPOSED, and the reason is the coefficient policy. A policy reaction
+// function is a behavioural relation, not a theory target: impose targets, estimate
+// speeds. Production's three numbers are printed as COMPARATORS in the block report.
+// The rule is written in REDUCED FORM because dyn_ols is linear in parameters and
+// (1-rho)*alpha is not; the structural long-run coefficients are recovered and
+// reported as alpha = au_taylor_pi_r/(1-au_taylor_rho) and likewise for the slack leg.
+//
+// ⚠ SIGN CONVENTION: the slack leg is written with a PLUS and is expected to estimate
+// NEGATIVE (more unemployment -> a lower policy rate). Folding the minus into the
+// parameter would make a wrong-signed estimate look right in the report, which is the
+// trap `fx_ok` exists to catch elsewhere.
 //
 // WHY THIS IS A SEPARATE EQUATION FROM THE COMPANION'S. consumption.mod's var_model
-// declares its OWN law for AU_I_GAP — the agents' PERCEIVED law, which is what the
-// PAC expectation is minted from. This file declares the REALIZED law that the
-// simulation model actually runs. Production makes the same split (belief a1_i vs
-// the live rule) and it is exactly the insulation property: the var_model
-// declaration is a separate declared block, not the realized live dynamics. Both
-// are estimated on the same data with the same form here, so they coincide
-// numerically in the pilot; they are distinct parameters and need not.
+// declares its OWN law for AU_I_GAP — the agents' PERCEIVED law, which is what the PAC
+// expectation is minted from. This file declares the REALIZED law the simulation runs.
+// Production makes the same split (belief `b_i_gap` at a1_i/alpha_i_belief/
+// beta_u_belief vs the live rule) and that split IS the insulated-belief-VAR property
+// (register §5, closed). ⚠ They no longer coincide numerically: the companions keep a
+// reduced AR while the realized law gains two reaction legs. That is production's own
+// configuration, and it is disclosed rather than repaired.
+//
+// THE NOMINAL ANCHOR. AU_PIBAR is production's own law (au_pac.mod:2335) at
+// production's own compiled constants, read from dynare/aux/model_object.json in
+// build_dbase.m rather than typed. It is what gives the twin an inflation TARGET for
+// the first time, and with the rule it closes §1.-74's disclosed nominal indeterminacy
+// ("wages homogeneous in prices and prices in wages => the nominal LEVEL has a unit
+// root"). ⚠ `ibar` is NOT wired to `pibar` — production keeps them independent and
+// register §5.47 ruled that Fisher wiring "not worth doing", so porting it would be
+// porting a wiring production ruled against.
 
-// SHAPE: the AR(2) pair, mirroring production's var_i_gap / var_i_gap_lag (Fix-C —
-// AU_I_GAP_LAG carries AU_I_GAP(-2), giving a damped oscillation rather than a pure
-// geometric decay). Two reasons, one structural and one mechanical:
-//   * production's policy-rate state IS an AR(2) pair, so this is the faithful port;
-//   * MEASURED 2026-08-20: `dyn_ols` CANNOT READ A SINGLE-EQUATION MODEL. get_ast.m
-//     does `ast = tmp.abstract_syntax_tree` from the JSON and `loadjson_` collapses a
-//     one-element array to a struct, so getEquationsByTags rejects it with "the first
-//     argument must be a cell array of structs". Any twin block that would otherwise
-//     hold exactly one estimated equation needs a second one — a real one.
-var AU_I_GAP AU_I_GAP_LAG;
+var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP;
 
-varexo res_AU_I_GAP;
+varexo
+res_AU_I_GAP
+res_AU_PIBAR
+res_AU_PI_GAP
 
-parameters au_i_gap_rule_L1 au_i_gap_rule_L2;
+// EXOGENOUS here (this block estimates in isolation off the bridge) and ENDOGENOUS in
+// the joint model, where the price block produces AU_PQ and the supply block AU_U_GAP.
+AU_PQ
+AU_U_GAP
+;
 
-au_i_gap_rule_L1 = 0.90;
-au_i_gap_rule_L2 = 0.00;
+parameters
+au_taylor_rho     // rate smoothing            (production lambda_i     = 0.9576)
+au_taylor_pi_r    // REDUCED-FORM inflation leg = (1-rho)*alpha
+au_taylor_u_r     // REDUCED-FORM slack leg     = -(1-rho)*beta_u, expected NEGATIVE
+au_lambda_pibar   // anchor persistence        (production lambda_pibar = 0.93)
+au_omega_pibar    // de-anchoring weight       (production omega_pibar  = 0.30)
+au_pi_ss          // long-run inflation target (production pi_ss_au     = 0.625 %/q)
+;
+
+au_taylor_rho   = 0.90;
+au_taylor_pi_r  = 0.02;
+au_taylor_u_r   = -0.02;
+
+// IMPOSED, and read from the compiled ll model in build_dbase.m — the same three
+// constants build the AU_PIBAR series there, so a divergence between the two copies
+// shows up as a non-zero res_AU_PIBAR at the gate. That is the WALL 10 pattern.
+au_lambda_pibar = 0.93;
+au_omega_pibar  = 0.30;
+au_pi_ss        = 0.625;
 
 model;
 
-  [name='AU_I_GAP_RULE']
-  AU_I_GAP = au_i_gap_rule_L1*AU_I_GAP(-1) + au_i_gap_rule_L2*AU_I_GAP_LAG(-1) + res_AU_I_GAP;
+  // Production's inflation anchor, au_pac.mod:2335. The LR target is a blend of the
+  // fixed pi_ss and LAGGED realized inflation, so persistent surprises partially
+  // DE-ANCHOR it — which is why this is a target with slack in it rather than a
+  // constant, and why the Taylor rule it feeds is not a hard nominal peg.
+  [name='AU_PIBAR']
+  AU_PIBAR = au_lambda_pibar*AU_PIBAR(-1)
+           + (1 - au_lambda_pibar)*((1 - au_omega_pibar)*au_pi_ss
+                                    + au_omega_pibar*(100*diff(log(AU_PQ(-1)))))
+           + res_AU_PIBAR;
 
+  // au_pac.mod:2265. Both terms are %/q, so there is no bridge here and there must
+  // not be one.
+  [name='AU_PI_GAP']
+  AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR + res_AU_PI_GAP;
+
+  // THE RULE. Reduced form; see the header for why, and for why the slack leg carries
+  // a plus sign and is expected to come out negative.
+  [name='AU_I_GAP_RULE']
+  AU_I_GAP = au_taylor_rho*AU_I_GAP(-1)
+           + au_taylor_pi_r*AU_PI_GAP(-1)
+           + au_taylor_u_r*AU_U_GAP(-1)
+           + res_AU_I_GAP;
+
+  // Retained. The §1.-70 AR(2) pair existed partly because `dyn_ols` CANNOT READ A
+  // SINGLE-EQUATION MODEL (get_ast.m collapses a one-element array to a struct and
+  // getEquationsByTags rejects it), and partly to mirror production's var_i_gap_lag
+  // Fix-C pair. The first reason is now moot — this block holds four equations — but
+  // the state is kept because the belief companions declare AU_I_GAP_LAG and dropping
+  // it would silently change what they are minted from.
   [name='AU_I_GAP_LAG']
   AU_I_GAP_LAG = AU_I_GAP(-1);
 

@@ -1,3 +1,5 @@
 var
 	AU_I_GAP
-	AU_I_GAP_LAG;
+	AU_I_GAP_LAG
+	AU_PIBAR
+	AU_PI_GAP;

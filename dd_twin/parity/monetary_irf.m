@@ -269,10 +269,11 @@ if ~(relT < 1e-2), allpass = false; end
 frep('        ATTRIBUTION, stated in blocks/financial.mod BEFORE this was run: the EH mapping\n');
 frep('        is IDENTICAL in both models — production''s long rate is the same identity — so\n');
 frep('        the whole difference is PERCEIVED PERSISTENCE. Production''s pv_i runs off the\n');
-frep('        belief VAR at a1_i = 0.93; the twin''s runs off the realized AR(2) summing to\n');
-frep('        %.4f. The twin''s long rate should therefore move about a third as far, and the\n', ...
-     pval('au_i_gap_rule_L1') + pval('au_i_gap_rule_L2'));
-frep('        measured ratio is %.2f. Nothing structural is missing; a belief law is.\n', ...
+frep('        belief VAR at a1_i = 0.93; the twin''s runs off the realized TAYLOR RULE''s own-lag\n');
+frep('        persistence %.4f (§1.-79 — it was a reduced-form AR(2) until then, and the\n', ...
+     pval('au_taylor_rho'));
+frep('        §1.-74 prediction "about a third as far" was built on that). The measured\n');
+frep('        ratio is %.2f. Nothing structural is missing; a belief law is.\n', ...
      abs(twin_i10y_peak)/abs(ll_i10y_peak));
 
 % --- seventh leg: THE EXCHANGE RATE, and the fx_ok SIGN WALL ported from production's
@@ -397,11 +398,15 @@ perceived_ar = pval_block(root, 'consumption_block_report.txt', 'au_i_gap_ar_L1'
 frep('  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents''\n');
 frep('    perceived rate law (consumption.mod''s var_model, AR(1) %.4f) is a different spec\n', ...
      perceived_ar);
-frep('    from the realized one (policy.mod, AR(2) summing to %.4f). The agents UNDERSTATE how\n', ...
-     pval('au_i_gap_rule_L1') + pval('au_i_gap_rule_L2'));
-frep('    long the gap lasts, which damps the forward channel further. Production makes the same\n');
-frep('    split deliberately (belief a1_i 0.93 vs the live rule); the twin''s wedge is an\n');
-frep('    artefact of two reduced-form fits and closes when the nominal block brings a rule.\n');
+frep('    from the realized one (policy.mod, the TAYLOR RULE at own-lag %.4f plus two reaction\n', ...
+     pval('au_taylor_rho'));
+frep('    legs). The agents UNDERSTATE how long the gap lasts, which damps the forward channel.\n');
+frep('    ⚠ §1.-79 CHANGED WHAT THIS WEDGE IS. It used to be "an artefact of two reduced-form\n');
+frep('    fits" that would close "when the nominal block brings a rule". The rule has arrived\n');
+frep('    and the wedge did NOT close — it is now PRODUCTION''S OWN CONFIGURATION: a realized\n');
+frep('    Taylor rule against a reduced perceived law, exactly the belief-a1_i-vs-live-rule\n');
+frep('    split production makes deliberately and register §5 closed as the insulated-belief-VAR\n');
+frep('    property. It is no longer a defect to be closed; it is a design choice, disclosed.\n');
 frep('  - the belief companion is REDUCED: 2 states here against production''s 24. The frozen\n');
 frep('    vector''s dominant gap loading is yh_ratio_hat (+0.1130, 54.6%% of the expectation);\n');
 frep('    the twin carries no income-ratio state yet, so the largest forward channel is absent\n');
@@ -425,8 +430,21 @@ frep('\n');
 if allpass
     frep('PARITY 1 (monetary, eight legs): WALLS PASS\n');
 else
-    frep('  SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),\n  employment, unemployment, the term structure and the exchange rate (fx_ok);\n');
-    frep('  PHASE passes exactly on dwelling investment. Magnitudes remain 1-11%% of certified.\n');
+    frep('  SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),\n  employment, unemployment, the term structure and the exchange rate (fx_ok).\n');
+    % ⚠ THE SENTENCE THAT STOOD HERE — "Magnitudes remain 1-11%% of certified" — WAS
+    % TRUE FROM §1.-73 TO §1.-78 AND IS FALSE SINCE §1.-79. It is recomputed rather
+    % than restated, so it cannot go stale again the way it just did: a hardcoded
+    % summary of a measured quantity is the §1.-56 failure mode in prose form.
+    frep('  MAGNITUDE, recomputed every run rather than asserted (twin as %%%% of certified):\n');
+    magleg = {'consumption', abs(twin_peak), abs(ll_lnC_peak); ...
+              'business inv', abs(twin_IB_peak), abs(ll_lnIB_peak); ...
+              'dwelling',     abs(twin_IH_peak), abs(ll_lnIH_peak); ...
+              'term struct',  abs(4*twin_i10y_peak), abs(4*ll_i10y_peak); ...
+              'exchange rate',abs(twin_s_peak), abs(ll_s_peak); ...
+              'unemployment', abs(twin_u_peak),   abs(ll_ugap_peak)};
+    for mk_ = 1:size(magleg,1)
+        frep('    %-14s %8.2f%%%%\n', magleg{mk_,1}, 100*magleg{mk_,2}/magleg{mk_,3});
+    end
     frep('PARITY 1 (monetary, eight legs): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE\n');
 end
 fclose(fid);

@@ -1,1 +1,1 @@
-parameters au_i_gap_rule_L1 au_i_gap_rule_L2 ;
+parameters au_lambda_pibar au_omega_pibar au_pi_ss au_taylor_pi_r au_taylor_rho au_taylor_u_r ;

@@ -63,7 +63,13 @@ R = { ...
  'eps_wdr',      1, 'AU_WDR_L',      0.01,   'perm',   'world demand +1% PERMANENT'; ...
  'eps_pop_bar',  0, '',              0,      '',       'population +1% PERMANENT'; ...
  'eps_ibar_us',  0, '',              0,      '',       'world interest rate +1pp'; ...
- 'eps_pibar_au', 0, '',              0,      '',       'inflation target +1pp' };
+ 'eps_pibar_au', 1, 'res_AU_PIBAR',  0.25,   'perm',   'inflation target +1pp' };
+% ⚠ eps_pibar_au BECAME CONSTRUCTIBLE AT §1.-79 and its named debt is discharged. It
+% was listed NOT CONSTRUCTIBLE from §1.-76 with the reason "no inflation target and no
+% Taylor rule, so the nominal anchor the shock moves does not exist". The policy block
+% now carries production's own anchor law (AU_PIBAR) and its own Taylor rule, so the
+% anchor the shock moves DOES exist. The shock is +1pp per annum on the anchor = 0.25
+% %/q, production's own convention, applied as a PERMANENT shift to res_AU_PIBAR.
 
 frep('--- §6.1 THE STANDARD-SHOCK BATTERY --------------------------------------\n');
 frep('Certified battery: 10 shocks. Constructible in the twin: %d.\n\n', sum([R{:,2}]));
@@ -181,8 +187,11 @@ frep('\nNAMED DEBTS this battery exposes:\n');
 frep('  eps_pop_bar   the twin has no population block; trend labour supply is exogenous\n');
 frep('                (AU_NSUP_L), so a permanent population shift has no transmission.\n');
 frep('  eps_ibar_us   no world interest rate: the twin''s UIP leg reads AU_I_GAP alone.\n');
-frep('  eps_pibar_au  no inflation target and no Taylor rule, so the nominal anchor the\n');
-frep('                shock moves does not exist (§1.-74 disclosed the unit root).\n');
+frep('  eps_pibar_au  ⚠ DEBT DISCHARGED AT §1.-79 — it is CONSTRUCTIBLE and is scored\n');
+frep('                above. The reason it was not ("no inflation target and no Taylor\n');
+frep('                rule, so the nominal anchor the shock moves does not exist") died\n');
+frep('                when the policy block gained production''s own anchor law and rule.\n');
+frep('                §1.-74''s disclosed NOMINAL UNIT ROOT closes with it.\n');
 frep('  eps_ustar     CONSTRUCTIBLE ONLY SINCE §1.-76 (the (1-u*/100) margin is applied\n');
 frep('                INSIDE blocks/supply.mod rather than folded into the bridge), and\n');
 frep('                ⚠ ITS GDP LEG FLIPPED AT §1.-77. At §1.-76 this shock missed on ALL\n');

@@ -60,16 +60,22 @@ function dbase = build_dbase()
 %                PILOT-ONLY construction, disclosed: production's pi_w_gap is wage
 %                inflation against the model's own wage norm, not against a sample
 %                mean.
-%   AU_I_GAP   — real cash-rate gap, PERCENT PER QUARTER, demeaned. The stationary
-%                kind-ll component of the pilot's composite PAC target (§1.-70
-%                Step 1). Same object class as production's belief state i_gap,
-%                which the frozen h_pac_c vector loads at -0.00202 — i.e. this is
-%                the leg that carries consumption's forward monetary channel.
-%                PILOT-ONLY construction, disclosed: au_cash_rate is percent per
-%                ANNUM, so the /4 below is the visible unit bridge required by the
-%                two-unit-classes doctrine; the ex-post real rate uses realised
-%                quarterly CPI inflation rather than an expectation, and the
-%                neutral rate is the sample mean rather than the model's ibar.
+%   AU_I_GAP   — ⚠ NOMINAL cash-rate gap since §1.-79: i_nom - ibar, PERCENT PER
+%                QUARTER, against production's OWN AR(lambda_ibar) neutral anchor.
+%                The stationary kind-ll component of the pilot's composite PAC target
+%                (§1.-70 Step 1); the frozen h_pac_c vector loads production's i_gap
+%                at -0.00202, so this is the leg carrying consumption's forward
+%                monetary channel. ⚠⚠ FROM §1.-70 TO §1.-78 IT WAS AN EX-POST REAL
+%                GAP, under a header in this file asserting "Same object class as
+%                production's belief state i_gap". IT WAS NOT — production's i_gap is
+%                NOMINAL (au_pac.mod:110, :2261). See the long note at the
+%                construction for how it survived four sessions of parity work.
+%   AU_PIBAR   — the inflation anchor, production's own law at production's own
+%                compiled constants. NEW at §1.-79.
+%   AU_PI_GAP  — the inflation gap pi_au - pibar, %/q. NEW at §1.-79, and the object
+%                the Taylor rule needs. §1.-74 disclosed that the twin's nominal level
+%                has a unit root because it had neither an inflation target nor a
+%                policy rule; this is the first half of that.
 
 root = fileparts(mfilename('fullpath'));
 addpath(fileparts(root));   % dd_twin/ — iad_weights.m, pval.m. run_pilot adds it too;
@@ -151,10 +157,99 @@ pi_w_q      = [NaN; 100*diff(log(w_per_emp))];
 AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
 
 
+% ======================================================================
+% THE NOMINAL ANCHOR, AND AN OBJECT MISMATCH CORRECTED (register §1.-79).
+%
+% ⚠⚠⚠ AU_I_GAP WAS THE WRONG OBJECT, AND A COMMENT IN THIS FILE ASSERTED IT WAS THE
+% RIGHT ONE. Since the §1.-70 pilot AU_I_GAP has been an ex-post REAL cash-rate gap
+% (i_nom - realised CPI inflation, demeaned), under a header claiming "Same object
+% class as production's belief state i_gap". It is not. Production's `i_gap` is the
+% NOMINAL cash-rate gap, and its own declaration says so:
+%     i_au   // Nominal cash rate (%/q): Taylor-rule gap i_gap plus the
+%            // time-varying neutral anchor ibar          au_pac.mod:110
+%     i_au = i_gap + ibar;                                au_pac.mod:2261
+% and where production wants a REAL rate it writes the difference explicitly:
+%     alpha_ph_r = -0.8253;   // REAL-rate-gap forcing (i_gap - pi_au_gap)
+%                                                         au_pac.mod:1788
+% So every twin block loading AU_I_GAP at one of production's own coefficients —
+% a_c_i in the consumption target, a_ih_uc/a_ih_i in dwelling, a_pQ_i in prices — has
+% been applying a NOMINAL-rate coefficient to a REAL-rate state. This is the §1.-49
+% failure mode ("estimated on an HP gap, multiplied by a four-times-more-persistent
+% state"), and it survived four sessions of parity work for a specific reason worth
+% recording: UNDER A MONETARY SHOCK THE TWO OBJECTS MOVE TOGETHER — a tightening
+% raises the nominal rate and, with sticky prices, the real one — so every sign leg
+% parity 1 tests passes either way. They come apart under an INFLATION shock, which
+% the twin could not construct because it had no inflation target.
+%
+% WHY IT WAS DONE, and it was not careless: demeaning the NOMINAL rate over
+% 1993-2026 is indefensible on its own — Australian cash rates fell from ~5.75%/yr to
+% 0.10%/yr and back, so a constant-mean "gap" would be a 30-year trend. The real rate
+% was the pragmatic choice. The fix is not to demean the nominal rate either; it is to
+% port PRODUCTION'S OWN ANCHOR, which is what makes a nominal gap well posed:
+%     ibar     = lambda_ibar*ibar(-1) + (1-lambda_ibar)*i_ss        au_pac.mod:2329
+%     pibar_au = lambda_pibar*pibar_au(-1)
+%              + (1-lambda_pibar)*((1-omega_pibar)*pi_ss_au + omega_pibar*pi_au(-1))
+%                                                                   au_pac.mod:2335
+%     pi_au_gap = pi_au - pibar_au                                  au_pac.mod:2265
+% at production's compiled values, and to take the gap against that.
+%
+% ⚠ ibar is DELIBERATELY NOT wired to pibar here. Production keeps them independent
+% and register §5.47 RULED that Fisher wiring "not worth doing" — so porting it would
+% be porting a wiring production ruled against.
+%
+% AU_PI_GAP arrives with this and is the second thing the twin has never had: an
+% INFLATION GAP, i.e. a nominal anchor. §1.-74 disclosed that the twin's nominal level
+% has a unit root because there is no inflation target and no Taylor rule. This closes
+% the first half of that; blocks/policy.mod closes the second.
+% ======================================================================
 pi_au_q  = pi_au_q_pre;
 i_nom_q  = T.au_cash_rate / 4;                       % percent/annum -> percent/quarter
-r_real_q = i_nom_q - pi_au_q;
-AU_I_GAP = r_real_q - mean(r_real_q, 'omitnan');
+r_real_q = i_nom_q - pi_au_q;                        % kept: reported as a comparator
+
+% ⚠ The five anchor constants are READ FROM THE COMPILED ll MODEL, not typed. A hand-
+% typed copy is a snapshot that goes stale silently, and staleness is this project's
+% dominant failure mode; `dynare/aux/model_object.json` is the authoritative artefact
+% and it is READ ONLY here (R6 — nothing regenerates it).
+PJ    = jsondecode(fileread(fullfile(root, '..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+lambda_pibar = pprod('lambda_pibar');   % au_pac.mod:2335
+omega_pibar  = pprod('omega_pibar');
+pi_ss_au     = pprod('pi_ss_au');       % %/q; = 2.5%/yr, the RBA midpoint
+lambda_ibar  = pprod('lambda_ibar');    % au_pac.mod:2329
+i_ss         = pprod('i_ss');           % %/q
+
+% Both recursions are iterated forward from a stated burn-in: the mean of the first
+% eight observed quarters of the series each anchor tracks. An AR(0.93) forgets its
+% initial condition in ~40 quarters and an AR(0.985) in ~300, so the ibar path over
+% this sample is close to a deterministic decay from the early-1990s level toward
+% i_ss — which is the honest description of it, and it is stated rather than left to
+% be inferred from a converged-looking picture.
+nT      = numel(pi_au_q);
+AU_PIBAR = nan(nT,1);  AU_IBAR = nan(nT,1);
+AU_PIBAR(1) = mean(pi_au_q(2:9), 'omitnan');
+AU_IBAR(1)  = mean(i_nom_q(1:8),  'omitnan');
+for t = 2:nT
+    pl = pi_au_q(t-1); if ~isfinite(pl), pl = AU_PIBAR(t-1); end
+    AU_PIBAR(t) = lambda_pibar*AU_PIBAR(t-1) ...
+                + (1-lambda_pibar)*((1-omega_pibar)*pi_ss_au + omega_pibar*pl);
+    AU_IBAR(t)  = lambda_ibar *AU_IBAR(t-1) + (1-lambda_ibar)*i_ss;
+end
+
+AU_I_GAP  = i_nom_q - AU_IBAR;    % NOMINAL cash-rate gap — production's own object
+AU_PI_GAP = pi_au_q - AU_PIBAR;   % inflation gap, %/q, production's pi_au_gap
+
+fprintf('build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a real gap\n');
+fprintf('  ibar  %.4f -> %.4f %%/q (AR %.3f toward i_ss %.4f)\n', ...
+    AU_IBAR(1), AU_IBAR(end), lambda_ibar, i_ss);
+fprintf('  pibar %.4f -> %.4f %%/q (AR %.3f, omega %.2f toward pi_ss %.4f)\n', ...
+    AU_PIBAR(1), AU_PIBAR(end), lambda_pibar, omega_pibar, pi_ss_au);
+fprintf('  AU_I_GAP  mean %+.4f sd %.4f   (the RETIRED real gap: mean %+.4f sd %.4f)\n', ...
+    mean(AU_I_GAP,'omitnan'), std(AU_I_GAP,'omitnan'), ...
+    mean(r_real_q - mean(r_real_q,'omitnan'),'omitnan'), std(r_real_q,'omitnan'));
+fprintf('  AU_PI_GAP mean %+.4f sd %.4f   corr(nominal gap, retired real gap) = %+.4f\n', ...
+    mean(AU_PI_GAP,'omitnan'), std(AU_PI_GAP,'omitnan'), ...
+    corr(AU_I_GAP(isfinite(AU_I_GAP)&isfinite(r_real_q)), ...
+         r_real_q(isfinite(AU_I_GAP)&isfinite(r_real_q))));
 
 % --- trade block (register §1.-74 Phase C). Export and import volumes are ABS 5206
 % chain-volume series already on data/model_data_quarterly.csv (267 obs to 2026Q1);
@@ -425,14 +520,14 @@ AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 
 names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP', ...
          'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ', ...
-         'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
+         'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L'};
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
-                 AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W ...
+                 AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
@@ -442,7 +537,7 @@ dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
 for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N', ...
-         'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
+         'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR'}

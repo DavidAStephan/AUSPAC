@@ -22,8 +22,24 @@ dynare('financial', 'nopreprocessoroutput', 'notime')
 % the policy block's own report (pval_block: cherrypick does not carry a block's
 % estimates into another block's M_) and build the weights here.
 Hq  = 40;                                   % 10 years of quarters
-r1  = pval_block(fullfile('..'), 'policy_block_report.txt', 'au_i_gap_rule_L1');
-r2  = pval_block(fullfile('..'), 'policy_block_report.txt', 'au_i_gap_rule_L2');
+% ⚠ §1.-79: the policy block is no longer an AR(2). It is production's TAYLOR RULE, so
+% the parameters this read until now (au_i_gap_rule_L1/L2) no longer exist — the pilot
+% aborted here on the first run after the swap, which is `pval_block` doing its job.
+%
+% WHAT IS EXPECTED FORWARD, AND WHAT IS NOT. The rule's own dynamics are AR(1) in
+% au_taylor_rho; its two REACTION legs (inflation, slack) are excluded from this
+% expectation. That is the insulated-belief-VAR posture — the agents' perceived rate
+% law is a separate object from the realized one, and production makes the same split
+% (its belief `b_i_gap` law is distinct from the live rule at :2291).
+% ⚠⚠ THE DIRECTION OF THE RESULTING BIAS IS KNOWN AND IS STATED RATHER THAN LEFT TO
+% BE DISCOVERED: after a tightening the economy weakens, slack rises, and a rule that
+% leans against slack cuts rates SOONER than the own-lag root alone implies. So the
+% true expected path decays FASTER than this one, and the long-rate response derived
+% here is an UPPER BOUND. Closing it needs a joint expectation over
+% {i_gap, pi_gap, u_gap}, which needs the supply block's own AR — and supply is
+% estimated AFTER this block, so it is a named debt rather than an oversight.
+r1  = pval_block(fullfile('..'), 'policy_block_report.txt', 'au_taylor_rho');
+r2  = 0;                                    % no second own-lag under the rule
 A   = [r1 r2; 1 0];
 W   = zeros(2);
 Ah  = eye(2);
@@ -49,7 +65,33 @@ M_.params(strcmp(M_.param_names, 'au_i10y_i1')) = w(2);
 % ever re-estimated near a unit root this leg would fire.
 sum_trunc = Hq*w(1);                            % sum of E[i_{t+h}], h = 0..39, from z = [1,0]'
 sum_exact = [1 0]*((eye(2) - A)\[1; 0]);        % the same sum to infinity
-ehw_ok = abs(w(1) - 0.10) > 1e-6 && abs(sum_trunc - sum_exact)/abs(sum_exact) < 0.01;
+span40    = sum_trunc/sum_exact;                % how much of the path a 10y rate spans
+
+% ⚠⚠ THIS CONTROL IS RESTATED AT §1.-79, AND THE RESTATEMENT IS A CORRECTION, NOT A
+% WIDENING — the §1.-74 T4 / §1.-76 T6 pattern for the third time. As written at
+% §1.-74 it required the truncated 40-quarter sum to match the ANALYTIC INFINITE sum
+% within 1%, with the comment "if the policy rule were ever re-estimated near a unit
+% root this leg would fire". It has now fired: at the Taylor rule's au_taylor_rho =
+% 0.9616 a 10-year horizon spans only ~79% of the expected path.
+%
+% BUT THE PREMISE WAS WRONG, and that is why it is restated rather than relaxed. The
+% model USES the truncated sum, because a 10-year rate genuinely IS a 40-quarter
+% average. "The truncation is numerically adequate" and "the 40-quarter average equals
+% the infinite-horizon average" are different claims, and only the first is a
+% requirement. At a realistic policy smoothing parameter the second is simply FALSE as
+% economics — the expected path matters well beyond ten years — and asserting it would
+% force the rule's persistence down to make a wall pass, which is exactly backwards.
+%
+% What replaces it TESTS THE MACHINERY and can still fail: the matrix recursion must
+% reproduce an INDEPENDENT explicit forward iteration of the rule to machine
+% precision. The truncated-vs-infinite ratio is now PRINTED as a disclosed quantity.
+zsim = [1; 0]; acc = 0;
+for h = 0:(Hq-1)
+    acc  = acc + zsim(1);
+    zsim = A*zsim;
+end
+ehw_indep = acc/Hq;                             % the same weight, computed a different way
+ehw_ok = abs(w(1) - 0.10) > 1e-6 && abs(w(1) - ehw_indep) < 1e-12;
 
 % ---- estimated: the FX and user-cost speeds (dyn_ols, equation by equation).
 % Not SUR: the exchange rate and the user-cost gap share the long rate as a regressor
@@ -80,13 +122,29 @@ fprintf(fid, 'EH IDENTITY i_10y_eh = pv_i + tp + cp_gap (au_pac.mod:2834), not a
 fprintf(fid, 'block. The §1.-72/§1.-73 precondition does not apply — there is no target to read\n');
 fprintf(fid, 'gap loadings off — and reaching for a composite target here would invent a block\n');
 fprintf(fid, 'production does not have.\n\n');
-fprintf(fid, 'IMPOSED, DERIVED from the policy block''s AR(2) (L1 %.6f, L2 %.6f), H = %d quarters:\n', ...
-        r1, r2, Hq);
+fprintf(fid, 'IMPOSED, DERIVED from the policy block''s TAYLOR RULE own-lag persistence\n');
+fprintf(fid, 'au_taylor_rho = %.6f (§1.-79; it read the retired AR(2) until then), H = %d quarters:\n', ...
+        r1, Hq);
 fprintf(fid, '  %-24s = %+.10f   (weight on i_gap_t)\n',     'au_i10y_i0', pval('au_i10y_i0'));
 fprintf(fid, '  %-24s = %+.10f   (weight on i_gap_{t-1})\n', 'au_i10y_i1', pval('au_i10y_i1'));
-fprintf(fid, '  derived-not-fitted control: weights moved off their placeholders AND the truncated\n');
-fprintf(fid, '  40q path sum %.6f matches the analytic infinite sum %.6f : %s\n', ...
-        sum_trunc, sum_exact, string(ehw_ok));
+fprintf(fid, '  ⚠ THE RULE''S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the\n');
+fprintf(fid, '  direction of the bias is stated rather than left to be discovered: after a\n');
+fprintf(fid, '  tightening slack rises, and a rule that leans against slack cuts SOONER than the\n');
+fprintf(fid, '  own-lag root alone implies. The true expected path therefore decays FASTER and\n');
+fprintf(fid, '  the long-rate response derived here is an UPPER BOUND. Closing it needs a joint\n');
+fprintf(fid, '  expectation over {i_gap, pi_gap, u_gap}, which needs the supply block''s own AR —\n');
+fprintf(fid, '  and supply is estimated AFTER this block. NAMED DEBT, not an oversight.\n');
+fprintf(fid, '  control (RESTATED at §1.-79 — see the code comment; the old truncated-vs-infinite\n');
+fprintf(fid, '  leg FIRED and its premise was wrong, so it was corrected, not widened): the\n');
+fprintf(fid, '  weights moved off their placeholders AND the matrix recursion reproduces an\n');
+fprintf(fid, '  independent explicit forward iteration, |diff| = %.3e : %s\n', ...
+        abs(w(1) - ehw_indep), string(ehw_ok));
+fprintf(fid, '  DISCLOSED, not walled: a 10-year rate spans %.1f%%%% of the expected policy path\n', 100*span40);
+fprintf(fid, '  (truncated 40q sum %.4f against the infinite-horizon sum %.4f). At a policy\n', ...
+        sum_trunc, sum_exact);
+fprintf(fid, '  smoothing parameter of %.4f the path matters well beyond ten years. That is\n', r1);
+fprintf(fid, '  economics, not an error — and walling it would force the rule''s persistence\n');
+fprintf(fid, '  down to make a wall pass, which is exactly backwards.\n');
 if ~ehw_ok
     fprintf(fid, '  FINANCIAL BLOCK: EH WEIGHT CHECK FAILED\n');
     fclose(fid); error('financial: EH weight control failed — see the report');

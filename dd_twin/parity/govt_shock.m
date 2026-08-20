@@ -17,6 +17,11 @@
 % ln_C and ln_IB are NOT defects to chase — they are the missing Taylor rule, and they
 % close when a rule migrates rather than when anything here is retuned.
 %
+% ⚠⚠⚠ THAT PREDICTION WAS FALSIFIED AT §1.-79. The rule migrated — production's own
+% form, freely estimated, landing close to production's own coefficients — and the legs
+% still miss. The paragraph above is left standing because it is the record of what was
+% predicted; the report says plainly what happened instead, and re-attributes.
+%
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ on the path.
 % Judge by govt_shock_report.txt's final token.
 
@@ -113,6 +118,15 @@ if ~(gdp_sgn && gdp_peak > 0), allpass = false; end
 % --- WALL G2: the IMPACT multiplier is the identity's, exactly. At Q1 nothing else in
 % the demand identity has moved except through the contemporaneous accelerators, so
 % dY must equal dG plus those. Stated as the exact level identity rather than a ratio.
+% §1.-79: what the newly migrated Taylor rule actually does under this shock. Measured
+% here so the attribution below is arithmetic rather than assertion.
+dR = sim1.AU_I_GAP(rs).data    - sim0.AU_I_GAP(rs).data;
+dL = sim1.AU_I10Y_GAP(rs).data - sim0.AU_I10Y_GAP(rs).data;
+dU = sim1.AU_U_GAP(rs).data    - sim0.AU_U_GAP(rs).data;
+[~, dR_q] = max(abs(dR)); dR_pk = dR(dR_q);
+[~, dL_q] = max(abs(dL)); dL_pk = dL(dL_q);
+[~, dU_q] = max(abs(dU)); dU_pk = dU(dU_q);
+
 dG_lvl = sim1.AU_G(last+1).data - sim0.AU_G(last+1).data;
 dY_lvl = sim1.AU_YER(last+1).data - sim0.AU_YER(last+1).data;
 dIH_lvl = sim1.AU_IH(last+1).data - sim0.AU_IH(last+1).data;
@@ -135,13 +149,31 @@ frep('\n--- ATTRIBUTION ---\n');
 frep('THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before\n');
 frep('the run. Production''s certified answer has ln_C at %+.3f%% and ln_IB at %+.3f%% while\n', ...
      cert(strcmp({cert.name},'ln_C')).peak, cert(strcmp({cert.name},'ln_IB')).peak);
-frep('GDP rises — that is CROWDING OUT, and it needs a policy REACTION. Production''s Taylor\n');
-frep('rule raises the cash rate, which lifts the long rate and the user cost. The twin''s\n');
-frep('policy block is a REDUCED-FORM AR(2) (§1.-72, disclosed the day it was built): nothing\n');
-frep('in it responds to output, so the twin has no crowding-out mechanism at all and its\n');
-frep('private components RISE with GDP through the accelerators and real labour income.\n');
-frep('These misses are the MISSING TAYLOR RULE. They close when a rule migrates, and\n');
-frep('nothing here may be retuned toward them.\n');
+frep('GDP rises — that is CROWDING OUT, and it needs a policy REACTION.\n');
+frep('\n⚠⚠⚠ §1.-79 MIGRATED THE TAYLOR RULE AND THESE LEGS DID NOT CLOSE. THE PREDICTION\n');
+frep('THAT THEY WOULD IS THEREFORE FALSIFIED, AND IT IS RECORDED HERE RATHER THAN QUIETLY\n');
+frep('RESTATED. §1.-75 wrote, and this script''s own header repeated: "the sign misses on\n');
+frep('ln_C and ln_IB are NOT defects to chase — they are the missing Taylor rule, and they\n');
+frep('close when a rule migrates". The rule has migrated. It is production''s own form at\n');
+frep('freely estimated coefficients that come out close to production''s (rho 0.9616 vs\n');
+frep('0.9576, beta_u 0.5954 vs 0.6440, alpha 1.0700 vs a calibrated 0.3001), and the legs\n');
+frep('still miss.\n');
+frep('\nWHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:\n');
+frep('  policy rate  AU_I_GAP   peak %+.6f %%/q @Q%d\n', dR_pk, dR_q);
+frep('  long rate    AU_I10Y_GAP peak %+.6f %%/q @Q%d\n', dL_pk, dL_q);
+frep('  unemployment AU_U_GAP   peak %+.6f pp  @Q%d\n', dU_pk, dU_q);
+frep('The rule REACTS and in the right direction — spending raises output, unemployment\n');
+frep('falls, the rate rises. It is simply not enough to overturn the direct demand boost:\n');
+frep('consumption''s only rate channel is the kind-ll AU_I_GAP component of its target at\n');
+frep('a_c_i, and business investment''s is AU_RKB_GAP through the long rate, both small\n');
+frep('against a 1pp-of-GDP spending impulse. ⚠ AND THE EH DERIVATION UNDERSTATES THE LONG\n');
+frep('RATE''S JOB HERE IN THE OTHER DIRECTION: blocks/financial.m excludes the rule''s own\n');
+frep('reaction legs from the expected policy path (a NAMED DEBT stated there), so the\n');
+frep('long rate is an upper bound on a tightening but the user-cost channel into IB is\n');
+frep('still the twin''s weakest — 6.2%% of certified on the monetary shock.\n');
+frep('SO THE ATTRIBUTION MOVES: from "no policy reaction" to "the rate channels the\n');
+frep('reaction has to work through are too weak". That is a DIFFERENT debt, it is named,\n');
+frep('and nothing here may be retuned toward these legs.\n');
 frep('\nWhat this exercise DOES test, and it is new: the twin''s demand multiplier and the\n');
 frep('identity that carries it. Every previous parity exercise ran through a rate or a\n');
 frep('relative price; this one runs through the demand side alone.\n');

@@ -7,6 +7,11 @@
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
 %   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
+%                                         (⚠ THE TAYLOR RULE since §1.-79 — it was a
+%                                          reduced-form AR(2) placeholder until then, and the
+%                                          twin's AU_I_GAP was a REAL rate gap where
+%                                          production's i_gap is NOMINAL. Both fixed together
+%                                          because the second blocked the first.)
 %   blocks/financial_block_report.txt     FINANCIAL BLOCK: ESTIMATED
 %   blocks/mining_block_report.txt        MINING BLOCK: ESTIMATED
 %   blocks/business_inv_block_report.txt  BUSINESS INV BLOCK: ESTIMATED
@@ -26,11 +31,13 @@
 %                                         (these ARE walls — long-run identities, not comparisons)
 %                                         ⚠⚠ T6 FAILS SINCE §1.-78 and is NOT to be widened. The
 %                                         real product wage drifts from trend productivity because
-%                                         the SLACK GAP NEVER CLOSES — no Taylor rule, no inflation
-%                                         target. The diagnosis, with the horizon sweep and the
-%                                         AU_U_GAP divergence, is printed in the report itself.
-%                                         A green token here needs the MISSING POLICY RULE, not a
-%                                         wider wall.
+%                                         the SLACK GAP NEVER CLOSES. ⚠ §1.-79 MIGRATED THE TAYLOR
+%                                         RULE — the miss fell by two thirds and SURVIVED, so the
+%                                         "green token needs the missing policy rule" reading is
+%                                         RETIRED. A rule can lean against a gap whose reference
+%                                         object is exogenous to the shock but cannot close it: the
+%                                         debt is now the NON-STRUCTURAL NAIRU (§1.-76). The full
+%                                         diagnosis is printed in the report itself.
 %   blocks/step5_belief_layer_report.txt  STEP 5 BELIEF LAYER: ALL PASS
 %   parity/cutover_package_report.txt     CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
 %   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES
