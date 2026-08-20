@@ -1,5 +1,13 @@
 # NEXT SESSION(S) — dd-twin: Step 4 onward, to the parity record (registers §1.-68…-72)
 
+> **SUPERSEDED 2026-08-20.** Every block on this document's list now exists (§1.-73/-74/-75).
+> The live take-up is **`research/NEXT_SESSION_dd_twin_supply_and_beliefs.md`**: replace the
+> filter-based supply side with a structural one, then ratify the belief layer and run Step 5.
+> Three statements below are wrong and are corrected there: trade's `[assumed-absent]` (the data
+> was in the repo), `FXRTWI`'s "318 obs" (that is the file's row count; the series has 14), and
+> "wages must precede prices" (the binding constraint was the supply side, and the residual cause
+> turned out to be the dd form itself).
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 10c9b7ff | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
 
 Supersedes `research/NEXT_SESSION_dd_twin_build.md`, whose Steps 1–3 are **done and pushed**.
