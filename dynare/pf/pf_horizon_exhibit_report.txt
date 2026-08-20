@@ -1,0 +1,19 @@
+PF horizon-sensitivity exhibit -- 2026-08-20 13:04
+E1 (100bp eps_i, REGIME=1) at T in {100,200,300,400} vs reference T=600.
+
+T      | max|diff| Q1-40 (worst var)  | Q1-80                        | Q1-min(200,T-20)            
+100    |   4.207e-01 (ln_rw_level ) |   9.304e-01 (ln_rw_level ) |   9.304e-01 (ln_rw_level )
+        jumpers-only Q1-40: 5.847e-03
+200    |   2.597e-02 (ln_rw_level ) |   6.572e-02 (ln_rw_level ) |   4.706e-01 (ln_rw_level )
+        jumpers-only Q1-40: 2.563e-04
+300    |   1.468e-03 (ln_rw_level ) |   3.869e-03 (ln_rw_level ) |   6.402e-02 (ln_rw_level )
+        jumpers-only Q1-40: 1.255e-05
+400    |   7.943e-05 (ln_rw_level ) |   2.110e-04 (ln_rw_level ) |   3.861e-03 (ln_rw_level )
+        jumpers-only Q1-40: 6.610e-07
+
+Reading: the family solves MCE at bounded horizons by construction; on AUSPAC the
+cost of boundedness over the standard 40q exhibit window is the first column -- driven
+entirely by slow level-anchored variables, with the 11 stationary jumpers (second line
+per row) one-plus orders tighter. The stochastic R1 gate object is horizon-free and
+remains the production certification (R6).
+HORIZON EXHIBIT COMPLETE
