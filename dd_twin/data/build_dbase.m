@@ -72,6 +72,8 @@ function dbase = build_dbase()
 %                neutral rate is the sample mean rather than the model's ibar.
 
 root = fileparts(mfilename('fullpath'));
+addpath(fileparts(root));   % dd_twin/ — iad_weights.m, pval.m. run_pilot adds it too;
+                            % this makes the bridge runnable on its own.
 csvpath = fullfile(root, '..', '..', 'data', 'manual_data_quarterly.csv');
 T = readtable(csvpath);
 
@@ -328,6 +330,91 @@ supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, A
 % inside one of the investment series. Disclosed rather than double-counted.
 AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU_G;
 
+% ======================================================================
+% THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX (register §1.-78).
+%
+% AU_IAD_L is the twin's port of production's `ln_d_iad_ne` (au_pac.mod:3003), the
+% object production imposes beta_m_ne = 1 on. It REPLACES raw domestic absorption
+% AU_ABS as the import block's scale driver, and it exists so that the imposed
+% elasticity is a restriction on the SAME OBJECT production restricts.
+%
+% WHAT IT IS. Production's index is a weighted sum of final-demand GROWTH rates
+% accumulated into a level; the weights are IMPORT-CONTENT-WEIGHTED EXPENDITURE
+% SHARES normalised to sum to one:
+%
+%     N        = SUM_i mu_i * w_i                       (au_pac.mod:1713)
+%     w_iad_i  = mu_i * w_i / N                         (au_pac.mod:1714-1720)
+%
+% with mu_i the I-O import content per dollar of component i and w_i its share of
+% GDP. Because the weights sum to 1 by construction, a UNIFORM 1% rise in every
+% demand component raises the index by exactly 1% — which is what makes "unit
+% elasticity" a meaningful restriction on it and not on raw absorption.
+%
+% ⚠ THE STATED RATIONALE FOR THE RULING WAS WRONG ABOUT THE MECHANISM, AND THE
+% RULING IS UNAFFECTED. The take-up prompt argued that production's index "grows
+% FASTER than raw absorption by construction" because the q_iad_* intensities
+% exceed one (q_iad_cnr = 1.251, q_iad_xoth = 1.411). It does not. Those q's are
+% WITHIN-LEG refinements and every one of them is a DERIVED RESIDUAL pinned so that
+% the value-weighted average is exactly 1:
+%     q_iad_crent = (1 - (1-s_crent)*q_iad_cnr)/s_crent            au_pac.mod:1655
+%     q_iad_xres  = (1 - (1-w_x_res)*q_iad_xnr)/w_x_res            au_pac.mod:1663
+%     q_iad_xoth  = (1 - w_x_res*q_iad_xres - w_x_ag_val*q_iad_xag)
+%                   /(1 - w_x_res - w_x_ag_val)                    au_pac.mod:1753
+% so they redistribute import content ACROSS sub-components and contribute exactly
+% ZERO aggregate elasticity. Dropping them — which the twin must, having no
+% rent/non-rent consumption split and no resource/farm/other export split — costs
+% the twin no aggregate elasticity at all, only the composition refinement. That is
+% a much smaller simplification than the prompt supposed, and it is the reason this
+% port can be exact where it matters.
+%
+% WHAT ACTUALLY MAKES 1.731 AND 1 DIFFERENT OBJECTS is the w_iad_i, which are NOT
+% expenditure shares. Measured against the twin's own 2026Q1 decomposition (§1.-75):
+%   government   0.0833 here against a 22.9% expenditure share — G has the LOWEST
+%                import content of any component (mu_iad_g = 0.0959), so absorption
+%                over-weights it by a factor of ~2.7;
+%   exports      0.1316 here against ZERO in AU_ABS = AU_YER - AU_X + AU_M — the
+%                second object mismatch, and the one easiest to miss.
+% Both push the same way: the weighted index grows FASTER than raw absorption over
+% this sample, so the elasticity estimated on it must come out LOWER than 1.731.
+%
+% THE LEVEL FORM. Production accumulates weighted growth rates because its variables
+% ARE growth rates. With constant weights the accumulator is the weighted sum of log
+% levels up to a constant of integration, and the twin's O-target carries a free
+% constant (au_imp_tar_const), so the level form is exact and simpler:
+%     AU_IAD_L = SUM_i w_iad_i * log(X_i)
+%
+% THE ig LEG. Production carries general-government GFCF as its own leg at
+% mu_iad_ig = 0.2633 (the highest import content of the six). The twin has no public
+% investment series — and it does not need one: AU_IB_NM is the ABS 5204 T64
+% 15-market-industry GFCF benchmark, which CONTAINS government-owned entities'
+% capital formation, and §1.-75 established independently that public investment
+% must already sit inside one of the twin's investment series because the demand
+% remainder (-0.16% of GDP) is far too small to hold it. So the ig weight is FOLDED
+% INTO the non-mining business investment leg rather than dropped: the ig dollars
+% are in that series, so their import content rides on it. The weights still sum to
+% 1 exactly, and no production leg is discarded.
+%
+% ⚠ THE WEIGHTS ARE COMPUTED HERE AND AGAIN IN blocks/imports.mod, FROM THE SAME
+% PORTED PRIMITIVES. That duplication is deliberate and it is GUARDED, not trusted:
+% pilot_gate WALL 10 inverts res_AU_IAD_L on history and requires machine zero, so a
+% weight that drifts on one side and not the other makes the gate fail. Two further
+% checks in blocks/imports.m assert the reconstruction against production itself.
+% ======================================================================
+iadw     = iad_weights();
+AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM) + iadw.ibm*log(AU_IB_M) ...
+         + iadw.ih  *log(AU_IH)     + iadw.g   *log(AU_G)     + iadw.x  *log(AU_X);
+
+% The compositional difference, measured on the twin's own sample rather than argued.
+% If the two indices grew alike the whole exercise would be cosmetic; they do not.
+iad_ok = isfinite(AU_IAD_L) & isfinite(AU_ABS);
+fprintf('build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)\n');
+fprintf('  weights  c %.4f  ib_nm %.4f  ib_m %.4f  ih %.4f  g %.4f  x %.4f  (sum %.12f)\n', ...
+    iadw.c, iadw.ibnm, iadw.ibm, iadw.ih, iadw.g, iadw.x, ...
+    iadw.c+iadw.ibnm+iadw.ibm+iadw.ih+iadw.g+iadw.x);
+fprintf('  mean growth %.4f%%/q vs raw absorption %.4f%%/q over %d common quarters\n', ...
+    100*mean(diff(AU_IAD_L(iad_ok)),'omitnan'), ...
+    100*mean(diff(log(AU_ABS(iad_ok))),'omitnan'), sum(iad_ok));
+
 % --- financial block (register §1.-74 Phase A). The long rate in the SAME unit class
 % as AU_I_GAP (percent/quarter, demeaned), and the exchange rate in production's own
 % sign convention.
@@ -339,14 +426,14 @@ AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP', ...
          'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ', ...
          'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
-         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS', ...
+         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L'};
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W ...
-                 AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS ...
+                 AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
                  AU_NSUP_L AU_LSUP_L AU_EFF_L], q1, names);
@@ -356,7 +443,7 @@ fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
 for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N', ...
          'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
-         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
+         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));

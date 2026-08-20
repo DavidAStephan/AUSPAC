@@ -1,64 +1,139 @@
-dd-twin imports — COMPOSITE (Design II) target: absorption + relative import price
-run stamp: 2026-08-20 19:59:26
+dd-twin imports — COMPOSITE (Design II) target on the IMPORT-CONTENT-WEIGHTED
+final-demand index, with the long-run elasticity IMPOSED AT 1 (§1.-78)
+run stamp: 2026-08-20 20:47:58
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
-PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
-  beta_m_ne   = 1        (scale)
-  gamma_m_pne = -0.8615  LIVE, and CONSTRUCTIBLE — the exchange rate arrived in
-                         Phase A, so it is the kind-ll component at that weight
-  chi_m_cyc   = +0.5     LIVE, and NOT constructible (yhat_nm_dem = output less
-                         potential; no supply block) -> NAMED DEBT
-  verdict: DESIGN II with one component and one debt. The debt is the single
-  largest disclosed absence in this block: imports are the most cyclical part of
-  Australian demand and half a unit of output-gap elasticity is exactly the
-  cyclicality the twin cannot yet carry.
+=== THE RULING, AND HOW IT WAS EXECUTED ===============================
+PRINCIPAL RULING 2026-08-20: the twin's long-run import elasticity is 1.
+It is an IMPOSED THEORY TARGET and is not to be re-litigated.
+
+It was NOT executed by setting au_m_abs = 1 on the old driver. §1.-74 gave a
+reason for estimating rather than imposing — "production imposes 1 on an ALREADY
+import-content-weighted index; the twin's absorption is not, so the same number
+would be a different restriction" — and that reason was RIGHT. So the OBJECT was
+fixed first and the restriction imposed on it, which is the §1.-77 employment
+result repeating: 0.6661 on observed GDP became 0.9969 on trend employment when
+the object changed, and nothing had to be overridden.
+
+=== THE FREE ESTIMATE ON THE RIGHT OBJECT =============================
+  au_m_abs FREE on the weighted index   = +1.641350  (OLS s.e. 0.018297, R2 0.985186)
+  IMPOSED (shipped)                     = +1.000000  (R2 0.834766)
+  gap                                   = +0.641350
+  R2 cost of the restriction            = -0.150420  (both R2 use the same total
+    variation of log AU_M, so they ARE comparable — dyn_ols restores the
+    left-hand side before computing SS_tot, ols/dyn_ols.m:145,175)
+  ⚠ THE STANDARD ERROR IS NOT A TEST. This is a LEVELS regression of a log
+    I(1) series on another; the OLS standard error is not a valid basis for a
+    hypothesis test and is printed as a scale, not as evidence for or against
+    the restriction. [stated]
+  ⚠ §1.-74's 1.731 IS NOT A COMPARATOR FOR THIS NUMBER. It was estimated on
+    raw absorption. Different regressor, different restriction — that is the
+    whole finding, not a caveat to it.
+
+=== WHY THE TWO OBJECTS DIFFER, MEASURED ==============================
+  mean growth, weighted index AU_IAD_L  = +0.8450 %/q
+  mean growth, raw absorption AU_ABS    = +0.7899 %/q
+  difference                            = +0.0550 %/q over 124 quarters
+
+  TWO object mismatches, not one:
+   1. WEIGHTING. The weights are import-content-weighted expenditure shares
+      normalised to sum to 1, NOT expenditure shares. Government carries
+      0.0833 here against a 22.9%% expenditure share (§1.-75) because it has the
+      lowest import content of any component, mu_iad_g = 0.0959.
+   2. EXPORTS. AU_ABS = AU_YER - AU_X + AU_M excludes them ENTIRELY; the index
+      carries them at 0.1316. Easy to miss, and it is a quarter of final demand.
+
+  ⚠⚠ A CORRECTION TO THE STATED RATIONALE FOR THE RULING, which does not
+  disturb the ruling. The take-up prompt argued the weighted index "grows
+  FASTER than raw absorption BY CONSTRUCTION" because the q_iad_* intensities
+  exceed one (q_iad_cnr = 1.251, q_iad_xoth = 1.411). It does not follow. Every
+  q_iad_* is a DERIVED RESIDUAL pinned so the value-weighted average is exactly
+  1 — au_pac.mod:1655, :1663, :1753 — so they redistribute import content ACROSS
+  sub-components and contribute ZERO aggregate elasticity. Two consequences,
+  both good: the mechanism is the w_iad_* above (weighting and exports), and
+  the twin's inability to build the q_iad_* sub-splits costs it NO aggregate
+  elasticity at all — only the composition refinement. [stated]
+
+=== CHECK A: THE PORT IS PRODUCTION'S OWN CONSTRUCTION ================
+The twin recomputes production's w_iad_ne_* from the ported primitives and
+compares against the COMPILED ll model (dynare/aux/model_object.json, read only):
+  w_iad_ne_c     twin 0.5146111234838946  vs production 0.5146111234838946  |diff| 0.000e+00
+  w_iad_ne_ib    twin 0.1771722719290163  vs production 0.1771722719290163  |diff| 0.000e+00
+  w_iad_ne_ih    twin 0.0475176159671648  vs production 0.0475176159671648  |diff| 0.000e+00
+  w_iad_ne_g     twin 0.0833189425690945  vs production 0.0833189425690945  |diff| 0.000e+00
+  w_iad_ne_x     twin 0.1316488967325409  vs production 0.1316488967325409  |diff| 0.000e+00
+  w_iad_ne_ig    twin 0.0457311493182888  vs production 0.0457311493182888  |diff| 0.000e+00
+  s_iad_ne_ibm   twin 0.1771722719290163  vs production 0.1771722719290163  |diff| 0.000e+00
+CHECK A worst |diff| = 0.000e+00 on  (wall 1e-14, a BIT-LEVEL claim) : true
+CHECK B the six twin weights sum to 0.9999999999999999 (wall |.-1| < 1e-14) : true
+CHECK C .mod weights == ../iad_weights.m (the bridge's own copy) : true
+
+THE SIX WEIGHTS ACTUALLY SHIPPED (effective loadings of au_pac.mod:2993):
+  w_iad_c      = 0.5146111235   household consumption
+  w_iad_ibnm   = 0.1856972441   non-mining business inv (ig FOLDED IN)
+  w_iad_ibm    = 0.0372061771   mining capex
+  w_iad_ih     = 0.0475176160   dwelling investment
+  w_iad_g      = 0.0833189426   government consumption
+  w_iad_x      = 0.1316488967   exports
+  ⚠ ig IS FOLDED, NOT DROPPED. Production carries general-government GFCF as
+  its own leg at the HIGHEST import content of the six (mu_iad_ig = 0.2633). The
+  twin has no public-investment series and does not need one: AU_IB_NM is the
+  ABS 5204 T64 15-market-industry GFCF benchmark and contains government-owned
+  entities' capital formation, and §1.-75 established independently that public
+  investment must already sit inside one of the twin's investment series (the
+  demand remainder is -0.16%% of GDP and cannot hold it). DROPPING the leg would
+  have put the weights at 0.9543 and silently turned "impose 1" into
+  "impose 0.954" — the failure mode CHECK B exists to catch. [stated]
+
+=== PER-BLOCK PRECONDITION (§1.-72), read off the compiled model ======
+  beta_m_ne   = 1        IMPOSED in production and now IMPOSED here, on the
+                         SAME OBJECT — which is what changed at §1.-78
+  gamma_m_pne = -0.8615  LIVE and CONSTRUCTIBLE — the kind-ll FX component
+  chi_m_cyc   = +0.5     LIVE and CONSTRUCTIBLE since §1.-75 — kind-ll gap
+  verdict: DESIGN II, two components, NO REMAINING NAMED DEBT in this block.
 
 estimated:
-  au_imp_tar_const         = -11.1784434731
-  au_m_abs                 = +1.7311495799
-  au_m_o_drift             = +0.0136424391
-  au_m_o_ar_L1             = +0.0028794930
-  au_s_gap_ar_L1           = +0.9351591049
-  au_ygap_ar_L1            = +0.7832638039
-  au_ecm_pac_m             = +0.0509108946
-  au_m_pac_L1              = +0.2120024961
-
-au_m_abs is ESTIMATED, not imposed. Production imposes beta_m_ne = 1 on ln_d_iad_ne,
-an I-O-weighted absorption index in which every final-demand component enters at its
-own import content. The twin has no I-O table on the bridge, so its scale driver is
-plain domestic absorption — imposing 1 on THAT would be imposing a different
-restriction under the same number. Disclosed rather than borrowed.
+  au_imp_tar_const         = -0.3598290237
+  au_m_o_drift             = +0.0086140359
+  au_m_o_ar_L1             = -0.0142791109
+  au_s_gap_ar_L1           = +0.9346375582
+  au_ygap_ar_L1            = +0.7604175240
+  au_ecm_pac_m             = +0.0638623550
+  au_m_pac_L1              = +0.1720755068
 
 imposed (disclosed):
+  au_m_abs                 = +1.0000000000   (PRINCIPAL RULING — theory unit demand elasticity,
+                              production's own beta_m_ne = 1.00 at au_pac.mod:3008)
   gamma_m_w                = -0.0086150000   (= gamma_m_pne/100 re-expressed on AU_S_GAP; a depreciation
                               (s_gap > 0) LOWERS desired imports — production's sign)
-  chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm, production chi_m_cyc = 0.5 — ⚠ THE §1.-74
-                              DEBT IS DISCHARGED. Both sides are FRACTION class, so
-                              there is no /100 here and there should not be one.)
+  chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm, production chi_m_cyc = 0.5. Both sides
+                              are FRACTION class, so there is no /100 here.)
 
 comparators (production; WARNINGS, never walls):
-  au_ecm_pac_m vs b0_m_ne           : +0.0509 vs +0.0480
-  au_m_pac_L1  vs b1_m_ne           : +0.2120 vs +0.0804
+  au_ecm_pac_m vs b0_m_ne           : +0.0639 vs +0.0480
+  au_m_pac_L1  vs b1_m_ne           : +0.1721 vs +0.0804
 
-SIMPLIFIED, disclosed and large: production builds import demand from an I-O
-absorption index with separate energy and non-energy twins, a two-basis export leg
-and a mining-capex slot (au_pac.mod:2990). The twin has one aggregate import series
-and one absorption scale. This is the biggest single simplification in the twin so
-far, and it is a DATA gap (no I-O table on the bridge), not a design choice.
+STILL SIMPLIFIED, and stated: no ENERGY import twin (production splits at
+w_m_ne = 0.95 / w_m_e = 0.05 and the twin has one aggregate import series), and
+no q_iad_* within-leg intensities (no rent/non-rent consumption split and no
+resource/farm/other export split on the bridge). The second costs no aggregate
+elasticity, per the correction above. §1.-74 called the absorption driver "the
+biggest single simplification in the twin so far"; that sentence is now stale
+and is retired rather than left to be quoted.
 
 minted PAC expectation parameters:
-  h_pac_m_component1_constant                          = +0.0084365757202695
-  h_pac_m_component1_var_AUX_DIFF_10_lag_1             = +0.0001469929872023
+  h_pac_m_component1_constant                          = +0.0057231060196616
+  h_pac_m_component1_var_AUX_DIFF_10_lag_1             = -0.0009000612250972
   h_pac_m_component1_var_AU_S_GAP_lag_1                = +0.0000000000000000
   h_pac_m_component1_var_AU_Y_GAP_lag_1                = +0.0000000000000000
-  pac_m_component1_pac_growth_neutrality_correction    = +0.1712245117417319
+  pac_m_component1_pac_growth_neutrality_correction    = +0.1549445140127390
   h_pac_m_component2_constant                          = +0.0000000000000000
   h_pac_m_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
-  h_pac_m_component2_var_AU_S_GAP_lag_1                = +0.0274611749578353
+  h_pac_m_component2_var_AU_S_GAP_lag_1                = +0.0365660374305874
   h_pac_m_component2_var_AU_Y_GAP_lag_1                = +0.0000000000000000
   h_pac_m_component3_constant                          = +0.0000000000000000
   h_pac_m_component3_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
   h_pac_m_component3_var_AU_S_GAP_lag_1                = +0.0000000000000000
-  h_pac_m_component3_var_AU_Y_GAP_lag_1                = +0.0112187580973499
+  h_pac_m_component3_var_AU_Y_GAP_lag_1                = +0.0142624635496881
 
 IMPORTS BLOCK: ESTIMATED

@@ -21,7 +21,9 @@ dynare('business_inv', 'nopreprocessoroutput', 'notime')
 
 % Target: constant estimated, scale elasticity imposed at 1 (in the .mod). The DEMAND
 % ACCELERATOR is a HOST leg (au_binv_ygap) and is estimated by NLS with the rest of the
-% host — production puts it there too (b3_ib*yhat_au), §1.-77.
+% host — production puts it there too (§1.-77). ⚠ It loads the CHANGE in the output gap,
+% not its level: §1.-78 corrected that, and the correction is what makes the baseline
+% usable. See the report block and the host equation in business_inv.mod.
 dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {}, ...
                 {{'au_binv_tar_const'}}, rangeOLS);
 
@@ -69,16 +71,36 @@ fprintf(fid, 'its accelerator was smuggled into the O-target as observed GDP; §
 fprintf(fid, 'that approvingly ("the twin''s response DOES come through the ACCELERATOR").\n');
 fprintf(fid, 'Moving the target driver to the trend REMOVED that channel and the monetary\n');
 fprintf(fid, 'response collapsed -0.0176%% -> -0.0010%%. The repair is production''s own form:\n');
-fprintf(fid, '  dln_ib = b0*(ib_hat(-1) - level(-1)) + b1*d(-1) + b2*d(-2) + pac + b3_ib*yhat_au\n');
+fprintf(fid, '  dln_ib = b0*(ib_hat(-1)-level(-1)) + b1*d(-1) + b2*d(-2) + pac\n');
+fprintf(fid, '           + b3_ib*(yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm      au_pac.mod:2231\n');
 fprintf(fid, 'with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend\n');
 fprintf(fid, 'and the user cost. Trend in the target, actual in the short-run leg — the §1.-76\n');
 fprintf(fid, 'rule, now applied to a third block.\n');
 fprintf(fid, '  %-24s = %+.10f   (ESTIMATED; production CALIBRATES b3_ib = 0.69 — a\n', 'au_binv_ygap', pval('au_binv_ygap'));
 fprintf(fid, '                              comparator, never a wall)\n');
-fprintf(fid, '  ⚠ read at a LAG where production reads yhat_au contemporaneously. Contemporaneous\n');
-fprintf(fid, '  was tried and the forward parity simulation would not solve (the §1.-73 masked-\n');
-fprintf(fid, '  Newton signature). Disclosed: one quarter of accelerator timing, for a model that\n');
-fprintf(fid, '  solves.\n');
+fprintf(fid, '\n⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG''S FORM, AND THE CORRECTION IS LOAD-BEARING.\n');
+fprintf(fid, '§1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed\n');
+fprintf(fid, 'one deviation from production: the LAG. That was the wrong deviation to name.\n');
+fprintf(fid, 'Production''s BUSINESS-INVESTMENT host reads the CHANGE in the gap, lagged\n');
+fprintf(fid, '(au_pac.mod:2231); its DWELLING host reads a CHANGE contemporaneously (:2185).\n');
+fprintf(fid, '§1.-77 took the timing from one host and the object from neither, and shipped a\n');
+fprintf(fid, 'LEVEL IN A GROWTH EQUATION — the class production itself retired, in its own words\n');
+fprintf(fid, 'at :2185: "in a growth equation a level gap implies a long-run level effect OUTSIDE\n');
+fprintf(fid, 'the target". Here it closes a POSITIVE FEEDBACK LOOP through the demand identity.\n');
+fprintf(fid, 'MEASURED on the shipped model by parameter override alone, before the change\n');
+fprintf(fid, '(T_valid = tot_parking''s own definition — last quarter every demand share stays\n');
+fprintf(fid, 'inside [0.5x, 2x] of its launch value):\n');
+fprintf(fid, '     import elasticity    accelerator    T_valid\n');
+fprintf(fid, '     1.6407  (free)       LEVEL           132\n');
+fprintf(fid, '     1.0     (imposed)    LEVEL            34\n');
+fprintf(fid, '     1.6407  (free)       OFF             162\n');
+fprintf(fid, '     1.0     (imposed)    OFF             163\n');
+fprintf(fid, 'Read the last two rows first: WITH THE LOOP CUT THE IMPORT ELASTICITY BARELY\n');
+fprintf(fid, 'MATTERS (162 vs 163). The over-unit elasticity was DAMPING an instability this leg\n');
+fprintf(fid, 'creates, not causing one — so §1.-77''s attribution of the degenerate baseline to\n');
+fprintf(fid, '"the ESTIMATED import elasticity on absorption (1.73)" is REFUTED by measurement.\n');
+fprintf(fid, 'The leg now carries (AU_Y_GAP(-1) - AU_Y_GAP(-2)): production''s object at\n');
+fprintf(fid, 'production''s lag. A PORT, not a tuning.\n');
 fprintf(fid, '  %-24s = %+.10f   (= -sigma_nm/100, production sigma_nm = 0.5366; the /100 is\n', ...
         'sigma_nm_w', pval('sigma_nm_w'));
 fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');

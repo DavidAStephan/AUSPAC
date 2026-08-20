@@ -155,6 +155,48 @@ for the production model.**
   ⚠ **A wall can fail for a reason that has nothing to do with what it tests.** T6 read
   1.09e-02 against a 5e-03 wall purely because it was evaluated at Q346 on a degenerate path;
   bounded to Q137 it reads 2.657e-03 and passes. That is the §1.-76 guard lesson twice over.
+- ⚠⚠⚠ **A LEVEL GAP IN A GROWTH EQUATION CLOSES A POSITIVE FEEDBACK LOOP, AND IT WAS THE
+  BASELINE'S REAL PROBLEM ALL ALONG** (§1.-78, measured). §1.-77 shipped the business-investment
+  accelerator as `au_binv_ygap*AU_Y_GAP(-1)` — the LEVEL of the output gap — and disclosed one
+  deviation from production: the LAG. **That was the wrong deviation to name.** Production's
+  business-investment host reads the CHANGE in the gap, lagged (`au_pac.mod:2231`); its DWELLING
+  host reads a CHANGE contemporaneously (`:2185`). §1.-77 took the timing from one host and the
+  object from neither. `au_pac.mod:2185` states the doctrine in production's own words, about the
+  leg production retired for exactly this reason: *"in a growth equation a level gap implies a
+  long-run level effect OUTSIDE the target"*. Measured by parameter override on one compiled
+  model, `T_valid` on `tot_parking`'s own definition:
+
+  | import elasticity | accelerator | `T_valid` |
+  |---|---|---|
+  | 1.6407 (free) | LEVEL | 132 |
+  | 1.0 (imposed) | LEVEL | **34** |
+  | 1.6407 (free) | OFF | 162 |
+  | 1.0 (imposed) | OFF | 163 |
+
+  **Read the last two rows first: with the loop cut, the import elasticity barely matters
+  (162 vs 163).** The over-unit elasticity was *damping* an instability this leg creates, not
+  causing one — so §1.-77's attribution of the degenerate baseline to "the ESTIMATED import
+  elasticity on absorption (1.73)" is **REFUTED by measurement**, and imposing 1 on top of the
+  level form collapses the baseline to Q34. The fix is a PORT: production's object at
+  production's lag. **RULE: a level of a model-endogenous gap belongs in a growth equation only
+  where the theory is a Phillips curve** — the twin's wage host loads `au_w_slack*AU_U_GAP(-1)`,
+  which is production's own form and is correct. Everywhere else, load the CHANGE.
+- **THE IMPORT SCALE DRIVER IS PRODUCTION'S I-O INDEX, AND THE ELASTICITY IS IMPOSED AT 1**
+  (§1.-78, principal ruling). `AU_IAD_L` is the twin's port of `ln_d_iad_ne` (`au_pac.mod:3003`):
+  weights are import-content-weighted expenditure shares `mu_i*w_i / Σ mu_j*w_j`, and the
+  reconstruction reproduces production's compiled `w_iad_ne_*` **bit for bit** (block report
+  CHECK A, |diff| = 0). Two things worth carrying forward:
+  - ⚠ **The `q_iad_*` intensities carry ZERO aggregate elasticity.** Every one of them is a
+    DERIVED RESIDUAL pinned so the value-weighted average is exactly 1 (`au_pac.mod:1655`,
+    `:1663`, `:1753`), so they redistribute import content across sub-components and nothing
+    else. The prompt's claim that they make the index "grow FASTER than raw absorption by
+    construction" does not follow, and the twin's inability to build the sub-splits costs it
+    only the composition refinement. What actually differs from raw absorption is the
+    `w_iad_*` — government at 0.0833 against a 22.9% expenditure share, and exports at 0.1316
+    against zero.
+  - ⚠ **Fold the `ig` leg, do not drop it.** Dropping general-government GFCF puts the weights
+    at 0.9543 and silently turns "impose 1" into "impose 0.954". Gate WALL 10 and the block
+    report's CHECK B are the two guards.
 - ⚠⚠ **PORTING A TARGET DRIVER WITHOUT ITS STOCK-FLOW CLOSURE IS A HALF-PORT, AND IT
   DESTABILISES** (§1.-77, measured). Production's `ib_hat` scales with CAPITAL-INCLUSIVE
   potential `ln_QN_nm_cyc`; that form was tried in the twin and business investment's share of
@@ -264,6 +306,16 @@ for the production model.**
   function that does not exist in 7.0 (`dynamic_backward_model_for_simulation`,
   `+backward_model/simul_nonlinear_model.m:148`), so an unmeetable tolerance surfaces as an
   undefined-function crash.
+- ⚠⚠ **NEVER WRITE A DIFFERENCE AS AN EXPLICIT TWO-LAG SUBTRACTION IN A PAC HOST — USE
+  `diff()`.** §1.-73 recorded the Path-B abort's trigger as "two `diff(log(·))` terms combined
+  with `+` or `-`". **That description is too narrow and it cost a run.** At §1.-78,
+  `au_binv_ygap*(AU_Y_GAP(-1) - AU_Y_GAP(-2))` — a plain level variable, no unary operator
+  anywhere in the term — aborted the preprocessor with the identical
+  `optional:1179 ... Assertion 'this->_M_is_engaged()' failed`. The mathematically identical
+  `au_binv_ygap*diff(AU_Y_GAP(-1))` compiles. So the rule is about the SUBTRACTION SHAPE, not
+  about logs, and the workaround is the same one §1.-73 found for the log case: write it with
+  the operator. The prediction "AU_Y_GAP is not a log, so this cannot trip the abort" was made
+  in a comment and was **wrong** — recorded here rather than quietly deleted.
 - ⚠ **A PAC host equation may not combine two `diff(log(·))` terms with `+` or `-`.** It aborts
   `dynare-preprocessor` 7.0-arm64 on an unguarded `std::optional` dereference
   (`optional:1179 ... Assertion 'this->_M_is_engaged()' failed`) — a hard abort, not a

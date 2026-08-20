@@ -24,6 +24,10 @@
 %           been re-centred. §1.-75's construction re-centred explicitly, which
 %           made any such check a tautology; this one can fail.
 %
+%   WALL 10 the import-content-weighted demand index AU_IAD_L agrees between the
+%           bridge that built the series and the compiled model that carries the
+%           identity (§1.-78) — the guard on a deliberate two-copy construction.
+%
 % (Walls are listed in the order they were built, not the order they run.)
 %
 % Runs with CWD = dd_twin/model/ (needs the compiled consumption_joint). Writes
@@ -39,7 +43,7 @@ addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 
 report = fullfile(root, 'gates', 'pilot_gate_report.txt');
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin consumption-pilot gate — composite target (Design II), 9 walls\n');
+frep('dd-twin consumption-pilot gate — composite target (Design II), 10 walls\n');
 frep('model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2\n');
 % Self-dating: a gate report is not proof the gate ran (§1.-2). On 2026-08-20 a
 % pilot run died at step 2 and the PREVIOUS run''s complete report sat on disk
@@ -149,6 +153,7 @@ repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
            'AU_I10Y_GAP', false; 'AU_S_GAP', false; 'AU_RKB_GAP', false; ...
            'AU_W', true; 'AU_W_O', false; 'AU_COE', true; 'AU_HH_DIR', true; ...
            'AU_X', true; 'AU_X_O', false; 'AU_M', true; 'AU_M_O', false; 'AU_ABS', true; ...
+           'AU_IAD_L', false; ...
            'AU_G', true; 'AU_G_O', false; 'AU_U_GAP', false; 'AU_Y_GAP', false; ...
            'AU_KB', true; 'AU_KH', true; 'AU_K', true; ...
            'AU_YSTAR_L', false; 'AU_PROD_TR', false; 'AU_U', false; ...
@@ -391,6 +396,44 @@ c9   = ~(abs(mean(yg_c)) < 5e-3 && abs(pf_c(1)*ng) < 2e-2);
 frep('WALL 9 NEGATIVE CONTROL — the same test on the gap plus a 2pp level shift and a\n');
 frep('       3pp sample drift comes out FALSE : %s\n', string(c9));
 if ~ok9 || ~c9, allpass = false; end
+
+% --- WALL 10: THE IMPORT-CONTENT-WEIGHTED DEMAND INDEX IS THE SAME OBJECT ON BOTH
+% SIDES (register §1.-78). AU_IAD_L is built twice from the same ported I-O
+% primitives: once in data/build_dbase.m (via ../iad_weights.m) to make the series the
+% target is estimated on, and once in blocks/imports.mod as a compiled identity so it
+% can be endogenous in the joint model. Both copies are needed and neither can be
+% eliminated; this wall is what makes the duplication safe rather than a staleness
+% hazard of exactly the kind this repo's dominant failure mode is made of.
+%
+% The test is the WALL 2 pattern: invert res_AU_IAD_L on history and require machine
+% zero. It can only be zero if every one of the six weights agrees between the two
+% copies, because the demand components in the identity are the same series the bridge
+% used. The index is a LOG level of order 11.5, so double precision floors the
+% achievable residual at ~1e-15 and the wall sits at 1e-12.
+frep('\nWALL 10 the weighted demand index agrees between the bridge and the compiled\n');
+frep('        model (register §1.-78; the guard on a DELIBERATE duplication):\n');
+r10 = residuals.res_AU_IAD_L.data; r10 = r10(isfinite(r10));
+m10 = max(abs(r10));
+ok10 = m10 < 1e-12;
+frep('        max|res_AU_IAD_L| = %.3e (wall 1e-12 on a log level ~11.5) : %s\n', m10, string(ok10));
+% NEGATIVE CONTROL: what the same residual would read if ONE weight were wrong by
+% 1e-6 — arithmetic on the inverted series rather than a re-solve, so it demonstrates
+% the wall's sensitivity in the report rather than merely asserting it. The government
+% leg is used because it is the one the §1.-78 re-specification moves furthest from
+% its expenditure share, so a slip there is the most likely real failure.
+ctrl10 = 1e-6*max(abs(log(dbase.AU_G(firstinv:lastobs).data)));
+frep('WALL 10 NEGATIVE CONTROL — one weight wrong by 1e-6 would put %.3e in this\n', ctrl10);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl10/1e-12, string(ctrl10 > 1e-12));
+if ~ok10 || ~(ctrl10 > 1e-12), allpass = false; end
+% What this wall does NOT establish, stated: it checks that the two copies agree, not
+% that either reproduces production's construction. That is CHECK A in
+% blocks/imports.m, which compares the reconstruction against the compiled ll model's
+% own w_iad_ne_* in dynare/aux/model_object.json and asserts at 1e-14.
+frep('        STATED LIMIT: this proves the two copies AGREE, not that either is\n');
+frep('        production''s construction. That is CHECK A in blocks/imports.m, which\n');
+frep('        reconciles the reconstruction against the compiled ll model''s own\n');
+frep('        w_iad_ne_* at 1e-14 and would fail on a wrong mu_iad_* or w_*.\n');
 
 frep('\n');
 if allpass

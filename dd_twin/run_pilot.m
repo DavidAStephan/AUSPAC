@@ -22,8 +22,15 @@
 %   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
 %   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
-%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
+%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ⚠ WALL FAILURE
 %                                         (these ARE walls — long-run identities, not comparisons)
+%                                         ⚠⚠ T6 FAILS SINCE §1.-78 and is NOT to be widened. The
+%                                         real product wage drifts from trend productivity because
+%                                         the SLACK GAP NEVER CLOSES — no Taylor rule, no inflation
+%                                         target. The diagnosis, with the horizon sweep and the
+%                                         AU_U_GAP divergence, is printed in the report itself.
+%                                         A green token here needs the MISSING POLICY RULE, not a
+%                                         wider wall.
 %   blocks/step5_belief_layer_report.txt  STEP 5 BELIEF LAYER: ALL PASS
 %   parity/cutover_package_report.txt     CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
 %   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES

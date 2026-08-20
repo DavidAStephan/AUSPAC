@@ -23,10 +23,13 @@
 // spreads + depreciation + the relative price of capital); AU_RKB_GAP is a real 10y
 // gap. Both substitutions are pilot-only and neither is tuned.
 //
-// The scale driver is read at a LAG. ⚠ That no longer keeps anything recursive — the
-// §1.-77 accelerator leg au_binv_ygap*AU_Y_GAP is CONTEMPORANEOUS, as production's
-// b3_ib*yhat_au is, so this block now joins dwelling in making the demand identity
-// simultaneous. The Newton has had to converge for real since §1.-73 anyway.
+// The scale driver is read at a LAG, and so is the accelerator leg. ⚠ THE SENTENCE
+// THAT STOOD HERE — "the §1.-77 accelerator leg au_binv_ygap*AU_Y_GAP is
+// CONTEMPORANEOUS, as production's b3_ib*yhat_au is" — WAS WRONG TWICE and is
+// corrected rather than left to be quoted: the leg was LAGGED, not contemporaneous,
+// and production's object is the CHANGE in the gap, not its level. Both errors are
+// unpicked at the host equation below, where the second one turned out to matter a
+// great deal.
 
 @#define pac_params = ["au_beta_discount_binv", "au_ecm_pac_binv", "au_ib_nm_pac_L1", "au_binv_ygap"]
 @#define pac_vals   = [0.98, 0.15, 0.10, 0.30]
@@ -144,20 +147,55 @@ model;
   // applied to a third block. The coefficient is ESTIMATED (a speed), with production's
   // CALIBRATED b3_ib = 0.69 printed beside it as a comparator.
   //
-  // ⚠ ONE DEVIATION FROM PRODUCTION, MEASURED AND DISCLOSED: the gap is read at a LAG
-  // where production reads yhat_au CONTEMPORANEOUSLY. Contemporaneous was tried first
-  // and the forward parity simulation would not solve — the §1.-73 signature, an
-  // "Undefined function 'dynamic_backward_model_for_simulation'" crash, which is Dynare
-  // 7.0's failure-REPORTING path masking a Newton that did not converge. A LEVEL gap in
-  // this host makes diff(log(AU_IB_NM)) depend on log(AU_YER) while the demand identity
-  // makes AU_YER depend on AU_IB_NM, and the twin has neither production's Taylor-rule
-  // damping nor its import-content weighting to soften that loop. The lag costs one
-  // quarter of accelerator timing and buys a model that solves.
+  // ⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THE FORM OF THIS LEG, AND IT IS A LEVEL-IN-A-GROWTH-
+  // EQUATION DEFECT — THE CLASS PRODUCTION ITSELF RETIRED. §1.-77 shipped
+  // `au_binv_ygap*AU_Y_GAP(-1)`, the LEVEL of the output gap, and disclosed one
+  // deviation from production: the LAG. That was the wrong deviation to name.
+  // Production's business-investment host reads
+  //     + ((yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm)*b3_ib        au_pac.mod:2231
+  // — the CHANGE in the gap, lagged. Its DWELLING host reads b3_ih*(yhat_au -
+  // yhat_au(-1)) (:2185), contemporaneous but still a CHANGE. §1.-77 read the dwelling
+  // host's timing and the wrong host's object, and shipped a level.
+  //
+  // au_pac.mod:2185 states the doctrine in production's own words, about the leg it
+  // retired for exactly this reason: "in a growth equation a level gap implies a
+  // long-run level effect OUTSIDE the target". Here that closes a POSITIVE FEEDBACK
+  // LOOP — a persistently positive output gap gives permanently faster investment
+  // growth, which raises GDP, which widens the gap — and the demand identity carries
+  // it round.
+  //
+  // ⚠ THE PATH-B `std::optional` ABORT FIRES ON `(AU_Y_GAP(-1) - AU_Y_GAP(-2))` IN A
+  // PAC HOST, AND IT HAS NOTHING TO DO WITH LOGS. §1.-73 recorded the trigger as "two
+  // `diff(log(.))` terms combined with + or -"; that description is too narrow. AU_Y_GAP
+  // is a plain level variable with no unary operator anywhere in the term, and the
+  // preprocessor still aborts on the unguarded dereference
+  // (`optional:1179 ... Assertion 'this->_M_is_engaged()' failed`). The `diff()`
+  // OPERATOR form below is mathematically identical and compiles — the same shape of
+  // workaround §1.-73 found for the log case, so the rule generalises to: WRITE THE
+  // DIFFERENCE WITH `diff()`, NEVER AS AN EXPLICIT TWO-LAG SUBTRACTION, ANYWHERE IN A
+  // PAC HOST.
+  //
+  // MEASURED, on the shipped model by parameter override alone, before the change
+  // (T_valid = the last quarter the no-shock baseline keeps every demand share inside
+  // [0.5x, 2x] of its launch value, tot_parking's own definition):
+  //     import elasticity   accelerator   T_valid
+  //     1.6407 (free)       LEVEL          132
+  //     1.0    (imposed)    LEVEL           34
+  //     1.6407 (free)       OFF            162
+  //     1.0    (imposed)    OFF            163
+  // Read the last two rows first: WITH THE LOOP CUT, THE IMPORT ELASTICITY BARELY
+  // MATTERS (162 vs 163). The elasticity only looks decisive because it sets how much
+  // demand LEAKS out of the loop — the over-unit elasticity was DAMPING an instability
+  // that this leg creates, not causing one. §1.-77 named the estimated elasticity "the
+  // single largest contributor" to the degenerate baseline; that attribution is
+  // REFUTED by this table.
+  //
+  // The fix is a PORT, not a tuning: production's own object, at production's own lag.
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
   + pac_expectation(pac_binv)
-  + au_binv_ygap*AU_Y_GAP(-1)
+  + au_binv_ygap*diff(AU_Y_GAP(-1))
   + res_AU_IB_NM;
 
   // The O-target's structural equation: desired capital scales with EFFECTIVE TREND

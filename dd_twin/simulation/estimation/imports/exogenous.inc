@@ -1,7 +1,14 @@
 varexo
-	AU_ABS
+	AU_G
+	AU_HH_COR
+	AU_IAD_L
+	AU_IB_M
+	AU_IB_NM
+	AU_IH
 	AU_M_O
 	AU_S_GAP
+	AU_X
 	AU_Y_GAP
+	res_AU_IAD_L
 	res_AU_M
 	res_AU_M_O;

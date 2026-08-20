@@ -259,6 +259,48 @@ frep('        target''s output elasticity is 0.666. A supply-side channel from p
 frep('        to actual output is a NAMED DEBT and this number is its size.\n');
 if ~rw_ok, allpass = false; end
 
+% --- WALL T6 DIAGNOSIS (§1.-78). T6 FAILED at §1.-78 and it is NOT widened and NOT
+% reclassified as UNAVAILABLE. §1.-77's criterion for UNAVAILABLE is "the wall's
+% criterion is a LIMIT the baseline cannot reach", and it explicitly put T6 in the
+% EVALUATED class because the real-wage error correction is fast. The measurement
+% below says that classification was right about the EC speed and wrong about the
+% path: the twin's nominal level DIVERGES under a permanent real shock (§1.-74's
+% disclosed nominal unit root, no inflation target and no Taylor rule), so the wall is
+% an ABSOLUTE level comparison on an exponentially growing object.
+%
+% ⚠ BUT THE DIVERGENCE IS NOT THE WHOLE STORY AND IT WOULD BE CONVENIENT TO STOP THERE.
+% The residual RATIO falls monotonically — i.e. the restriction IS being enforced —
+% while the SLACK GAP THAT DRIVES THE WEDGE NEVER CLOSES. That second fact is a
+% MODELLING DEFECT, not a horizon artefact, and it is what this wall is now measuring.
+rw_ratio = @(q) (d_W(q) - d_PQ(q) - d_ptr(q)) / d_W(q);
+frep('\nWALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:\n');
+frep('        %6s %11s %11s %11s %11s\n', 'Q', 'dlogW', 'residual', 'resid/dlogW', 'dU_GAP pp');
+d_U = sim1.AU_U_GAP(rs).data - sim0.AU_U_GAP(rs).data;
+for q = unique(min([20 40 60 80 100 120 T], T))
+    frep('        %6d %11.6f %11.3e %11.4f %11.6f\n', q, d_W(q), ...
+         d_W(q) - d_PQ(q) - d_ptr(q), rw_ratio(q), d_U(q));
+end
+frep('        The ABSOLUTE residual grows and the RATIO falls, monotonically in both\n');
+frep('        directions. That is the signature of an error correction CHASING an\n');
+frep('        exponentially growing nominal level, not of a restriction that is absent.\n');
+frep('        ⚠⚠ THE CAUSE IS THAT THE SLACK GAP NEVER CLOSES, AND THAT IS A DEFECT.\n');
+frep('        AU_U_GAP diverges monotonically to %+.4f pp by Q%d and is still widening;\n', d_U(end), T);
+frep('        the output gap reaches %+.4f. The wage host loads a LEVEL of slack,\n', ...
+     sim1.AU_Y_GAP(rs(end)).data - sim0.AU_Y_GAP(rs(end)).data);
+frep('        au_w_slack = %+.6f — legitimate, it is a Phillips curve and production''s\n', pval('au_w_slack'));
+frep('        own form — but a Phillips curve is only well posed if the slack it reads\n');
+frep('        MEAN-REVERTS. Nothing in the twin makes it: there is no Taylor rule and no\n');
+frep('        inflation target (a NAMED DEBT since §1.-75, where it was the attributed\n');
+frep('        cause of parity 3''s crowding-out misses). Cumulated slack push on dlog W to\n');
+frep('        Q%d = %+.6f, against a T6 residual of %+.6f — the channel is an order of\n', ...
+     T, pval('au_w_slack')*sum(d_U), d_W(end) - d_PQ(end) - d_ptr(end));
+frep('        magnitude larger than the miss, so it is amply able to account for it.\n');
+frep('        ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77''s import elasticity the same defect\n');
+frep('        measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the\n');
+frep('        unit elasticity raised this shock''s real transmission about sevenfold\n');
+frep('        (dlog C at the horizon 0.0132 -> 0.0583), which pushed a pre-existing miss\n');
+frep('        through a wall it had been sitting just under. THE WALL IS DOING ITS JOB.\n');
+
 % --- WALL T5: GDP inherits the mining response through the demand identity — and as
 % of §1.-73 the right answer is NO LONGER the bare mining share. The dwelling block's
 % host carries a CONTEMPORANEOUS GDP-growth leg (production's b3_ih analogue), so the
