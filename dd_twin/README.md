@@ -155,6 +155,41 @@ for the production model.**
   ⚠ **A wall can fail for a reason that has nothing to do with what it tests.** T6 read
   1.09e-02 against a 5e-03 wall purely because it was evaluated at Q346 on a degenerate path;
   bounded to Q137 it reads 2.657e-03 and passes. That is the §1.-76 guard lesson twice over.
+- **THE PF TWIN: PHASE 0 PASSES, PHASE 2 IS BUILT AND SOLVES, THE HORIZON IS UNSETTLED**
+  (§1.-80). `probes/pf_phase0_probe.m` + `probes/pf_phase2_probe.m`; builders
+  `model/build_joint_pf.m` (the PF variant of the joint model) and `model/build_joint_mce.m`
+  (the forward-expectations transform).
+  - **PF works on the twin WITHOUT A STEADY STATE.** Production's PFMODE runs `steady;` first;
+    the twin is in trending levels with no balanced growth path (§1.-72) and there is nothing to
+    find. Phase 0 solves it anyway and proves the harness bit-exact: **with `maximum_lead` = 0 a
+    PF solve IS the backward recursion** (block-lower-triangular stacked Jacobian), and the two
+    agree at **0.000e+00** from a flat guess 9e+09 wall-units away.
+  - ⚠ **`options: stochastic` on line 1 blocks PF, and the twin had it too.** §1.-66 recorded it
+    as production's "unknown-#1 blocker"; `build_joint.m` has been writing it into the twin's
+    joint model since §1.-70. The PF variant differs on line 1 **and nowhere else**, asserted.
+  - ⚠⚠ **PIN `dynatol` ON EVERY SOLVE, NOT ONCE PER SESSION.** `dynare()` returns a FRESH
+    `options_`, so the 1e-9 that `twin_baseline` and `pilot_gate` set is gone after any
+    recompile. And it is ABSOLUTE (§1.-73) while the twin's endogenous span 1e5 down to ~1e-4 in
+    one vector — the default 1e-5 is 1e-10 relative on the first and 10% on the second. It cost a
+    1.171e-02 "model disagreement" that was nothing of the sort.
+  - **The MCE transform is GENERATED from the compiled model**, not hand-written: all ten PAC
+    hosts are parsed by shape and rewritten to production's m=1 recursion
+    `PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))`, beta READ from `model_object.json`.
+    ⚠ It DELETES 41 auxiliaries (each the sole reader of a retired growth-neutrality term), so the
+    MCE model is **not** a superset of the backward one — any by-name map must survive that.
+  - ⚠⚠⚠ **THE FORWARD TWIN SOLVES AT T=80 AND NOT AT T=160, SO HORIZON INSENSITIVITY IS
+    UNESTABLISHED AND ITS NUMBERS ARE NOT USABLE FOR PARITY.** Two explanations tested and RULED
+    OUT: the horizon exceeding `T_valid` (moved inside it, still fails) and the initial guess
+    (horizon continuation added, still fails — the obstacle is not where Newton starts). **What
+    is left is the TERMINAL CONDITION and it is a modelling step**: PE is pinned to zero at T+1
+    but the twin's targets DRIFT, so the converged expectation is `ec*g/(1-(1-ec)*beta)`, not
+    zero. The twin needs a terminal condition derived from its own drift — the same object
+    §1.-72's "no balanced growth path" says it lacks.
+  - ⚠ **`simul_backward_model` RETURNS FEWER VARIABLES THAN IT USES.** All 118 endogenous are in
+    the inverted `init`; the backward output carries only 71 — it drops the AUX family. Initial
+    conditions must come from `init` and comparison sets from the output, and conflating them
+    seeds 47 auxiliaries at zero (an `AUX_ENDO_LAG` of a cvm level is ~1e5) and leaves the solver
+    with no fixed point.
 - ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
   NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
   **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes
@@ -180,7 +215,8 @@ for the production model.**
   estimated in REDUCED form because `dyn_ols` is linear in parameters and `(1-rho)*alpha` is not.
   Recovered: `rho` **0.9616** vs `lambda_i` 0.9576; `beta_u` **0.5954** vs 0.6440; `alpha`
   **1.0700** vs a calibrated `alpha_i_live` 0.3001 — and 1.07 is essentially production's own
-  commented-out `alpha_i_live = 1.04; // Taylor-principle live inflation response`.
+  commented-out `alpha_i_live = 1.04` [superseded] — a DEAD line in `au_pac.mod` reading
+  `// Taylor-principle live inflation response`; the LIVE value is 0.3001.
   ⚠⚠ **The 100× bridge is ABSENT and its absence is the correct port**: production writes
   `100*u_gap` because ITS u_gap is fraction class; the twin's `AU_U_GAP` is already pp.
   ⚠ The slack leg is written with a **PLUS** and expected to estimate negative, so a wrong-signed

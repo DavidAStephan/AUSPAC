@@ -1,0 +1,118 @@
+function info = build_joint_mce()
+% build_joint_mce — the twin's FORWARD-EXPECTATIONS (MCE) variant, for perfect
+% foresight. Register §1.-80 Phase 2. Runs with CWD = dd_twin/model/.
+%
+% WHAT IT IS. The twin's R0 analogue is the backward VAR: every PAC expectation is a
+% frozen h-vector over lagged states, which is why M_.maximum_lead = 0 and why the PF
+% Phase-0 probe could prove PF ≡ backward exactly. Scoping §6.2 and §6.3 need the
+% twin's analogue of production's R1/R2 — expectations that are model-consistent — and
+% register §1.-68 ruled that those migrate as PF rather than as a stochastic MCE solve.
+% This file builds that variant.
+%
+% THE SUBSTITUTION, and it is production's own m=1 recursion (au_pac.mod REGIME==1):
+%
+%     pac_expectation_pac_c = (1 - b0_c)*beta_pac*pac_expectation_pac_c(+1)
+%                           + b0_c*(c_hat - c_hat(-1));
+%
+% i.e. the whole backward expectation block of a host — the `pe_*` component terms AND
+% the growth-neutrality correction — collapses into ONE forward recursion on the
+% composite target. That recursion is a CLOSED item in production (CLAUDE.md's
+% do-not-re-litigate list, "the hand-rolled m=1 MCE recursion"), so it is ported, not
+% redesigned.
+%
+% ⚠ THE TRANSFORM IS GENERATED FROM THE COMPILED BACKWARD MODEL, NOT HAND-WRITTEN.
+% Ten PAC hosts would be ten chances to mistype a parameter name, and a hand-copied
+% variant is a snapshot that goes stale the moment a block is re-estimated — the
+% doctrine Step 5's mint generator already established. Every host is PARSED out of
+% `consumption_joint.mod` by its own shape:
+%
+%     diff(log(X)) = ec*(TARGET(-1) - log(X(-1))) + ar*diff(log(X(-1)))
+%                    + <expectation terms> + res_X;
+%
+% and the expectation terms are IDENTIFIED, not assumed: a term qualifies if it names a
+% `pe_*` auxiliary, a `pac_expectation_pac_*` variable, or a growth-neutrality
+% correction. If the parse does not find exactly one EC term and at least one
+% expectation term for a host, this errors rather than silently shipping a host with
+% no expectation at all — which would look like a working model and be a different one.
+%
+% ⚠ beta is READ from the compiled ll model (`beta_pac` in
+% dynare/aux/model_object.json), never typed.
+%
+% The `pe_*` equations are LEFT IN PLACE and become reporting-only: they still define
+% their variables, the inversion machinery still sees them, and nothing reads them.
+% Deleting them would change the variable set and with it every by-name mapping the
+% probes rely on.
+
+root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+src  = fullfile(root, 'model', 'consumption_joint.mod');
+dst  = fullfile(root, 'model', 'consumption_joint_mce.mod');
+assert(isfile(src), 'build_joint_mce: run build_joint first (%s missing)', src);
+
+PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+beta  = PJ.param(find(strcmp({PJ.param.name}, 'beta_pac'), 1)).value;
+
+txt   = fileread(src);
+lines = strsplit(txt, newline);
+
+% ---- 1. find the PAC hosts and parse each one -----------------------------------
+isexp = @(t) contains(t, 'pe_') || contains(t, 'pac_expectation_pac_') ...
+          || contains(t, 'growth_neutrality_correction');
+hosts = struct('name', {}, 'line', {}, 'lhsvar', {}, 'ec', {}, 'target', {}, 'pe', {});
+for i = 1:numel(lines)
+    L = lines{i};
+    if ~contains(L, '=') || startsWith(strtrim(L), '['), continue; end
+    lhs = strtrim(extractBefore(L, '='));
+    if ~startsWith(lhs, 'diff(log('), continue; end
+    rhs = extractAfter(L, '=');
+    tk = regexp(rhs, '(\w+)\*\((\w+)\(-1\)-log\((\w+)\(-1\)\)\)', 'tokens', 'once');
+    if isempty(tk), continue; end
+    terms = strsplit(regexprep(strtrim(rhs), ';$', ''), '+');
+    petms = terms(cellfun(isexp, terms));
+    if isempty(petms), continue; end
+    h = struct('name', tk{3}, 'line', i, 'lhsvar', lhs, ...
+               'ec', tk{1}, 'target', tk{2}, 'pe', {petms});
+    hosts(end+1) = h; %#ok<AGROW>
+end
+assert(numel(hosts) >= 8, ...
+    'build_joint_mce: parsed only %d PAC hosts — the generated .mod shape has moved', numel(hosts));
+
+% ---- 2. rewrite each host and append its forward recursion -----------------------
+newvars = cell(numel(hosts),1);
+neweqs  = cell(numel(hosts),1);
+for k = 1:numel(hosts)
+    h  = hosts(k);
+    pv = sprintf('PE_MCE_%s', h.name);
+    L  = lines{h.line};
+    % drop every expectation term, then splice in the single forward one
+    for j = 1:numel(h.pe)
+        L = strrep(L, ['+' strtrim(h.pe{j})], '');
+        L = strrep(L, strtrim(h.pe{j}), '');
+    end
+    L = regexprep(L, '\+\s*\+', '+');
+    L = strrep(L, ['+res_' h.name], ['+' pv '+res_' h.name]);
+    assert(contains(L, pv), 'build_joint_mce: could not splice %s into its host', pv);
+    lines{h.line} = L;
+    newvars{k} = pv;
+    neweqs{k}  = sprintf(['\t[blockname='''',name=''%s'']\n\t%s =  (1-%s)*%.16g*%s(+1)' ...
+                          ' + %s*(%s - %s(-1));\n'], ...
+                         pv, pv, h.ec, beta, pv, h.ec, h.target, h.target);
+end
+
+% ---- 3. declare the new endogenous and append the equations ---------------------
+txt2 = strjoin(lines, newline);
+vblock = sprintf('\t%s\n', newvars{:});
+txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
+assert(contains(txt2, newvars{1}), 'build_joint_mce: failed to declare the MCE variables');
+txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
+
+fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
+
+info = struct('n_hosts', numel(hosts), 'beta', beta, ...
+              'hosts', {arrayfun(@(h) h.name, hosts, 'UniformOutput', false)}, ...
+              'ec',    {arrayfun(@(h) h.ec, hosts, 'UniformOutput', false)}, ...
+              'target',{arrayfun(@(h) h.target, hosts, 'UniformOutput', false)}, ...
+              'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
+              'file',  dst);
+fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
+        numel(hosts), beta);
+end

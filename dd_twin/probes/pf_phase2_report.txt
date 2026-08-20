@@ -1,0 +1,112 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80)
+run stamp: 2026-08-20 21:55:17
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (3 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (3 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ      ec au_ecm_pac_pq            target AU_PQ_TARGET       (5 backward expectation terms replaced)
+  AU_W       ec au_ecm_pac_w             target AU_W_O             (2 backward expectation terms replaced)
+  AU_X       ec au_ecm_pac_x             target AU_X_TARGET        (3 backward expectation terms replaced)
+  AU_M       ec au_ecm_pac_m             target AU_M_TARGET        (4 backward expectation terms replaced)
+  AU_G       ec au_ecm_pac_g             target AU_G_O             (2 backward expectation terms replaced)
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      126 endogenous (was 118 — one PE state per PAC host)
+
+      41 backward endogenous are absent from the MCE model and are listed rather
+      than skipped — each is a Dynare auxiliary whose only reader was a retired
+      growth-neutrality term:
+        AUX_DIFF_106
+        AUX_DIFF_LAG_95
+        AUX_DIFF_121
+        AUX_DIFF_LAG_125
+        AUX_DIFF_116
+        AUX_DIFF_138
+        AUX_DIFF_166
+        AUX_DIFF_185
+        AUX_DIFF_LAG_190
+        AUX_DIFF_205
+        AUX_DIFF_256
+        AUX_DIFF_274
+        AUX_DIFF_LAG_279
+        AUX_DIFF_295
+        AUX_DIFF_317
+        AUX_DIFF_335
+        AUX_DIFF_LAG_340
+        AUX_DIFF_377
+        AUX_DIFF_460
+        AUX_DIFF_496
+        AUX_DIFF_502
+        AUX_DIFF_LAG_473
+        AUX_DIFF_517
+        AUX_DIFF_541
+        AUX_DIFF_559
+        AUX_DIFF_LAG_564
+        AUX_DIFF_601
+        AUX_DIFF_637
+        AUX_DIFF_LAG_642
+        AUX_DIFF_703
+        AUX_DIFF_691
+        AUX_DIFF_LAG_711
+        AUX_ENDO_LAG_7_1
+        AUX_ENDO_LAG_12_1
+        AUX_ENDO_LAG_50_1
+        AUX_ENDO_LAG_29_1
+        AUX_ENDO_LAG_36_1
+        AUX_ENDO_LAG_44_1
+        AUX_ENDO_LAG_25_1
+        AUX_ENDO_LAG_4_1
+        AUX_EXO_LAG_241_0
+
+LEG B the forward twin SOLVES from the twin's own history, 80 quarters:
+      converged = true   wall = 1.8 s
+      ⚠ terminal PE set to ZERO. The twin has no steady state to supply a terminal
+      condition (§1.-72: no balanced growth path), so LEG C is what decides whether
+      that choice is innocuous over the reported window.
+
+LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 80 vs 160, compared
+      over the first 40 quarters — the window a parity exercise would report:
+      worst relative difference in the consumption IRF = NaN (wall 1e-3) : false
+      ⚠ the 2T leg could not be evaluated: the 2T solve did not converge
+      ⚠ THIS IS THE LOAD-BEARING LEG. A forward solve on a model with no steady
+      state is only meaningful where the answer does not depend on where it was
+      truncated. Without it every number below would be an artefact of T.
+
+      ⚠⚠ WHAT HAS ALREADY BEEN RULED OUT, so the next pass does not repeat it:
+      (a) THE HORIZON EXCEEDING T_valid. First tried at T = 120 doubling to 240,
+          which is past tot_parking's measured T_valid = 168. Moved inside it —
+          T = 80, 2T = 160 — and the 2T solve still fails.
+      (b) THE INITIAL GUESS. A flat path is ~75% wrong at Q160 on a series
+          growing 0.85%/q, so HORIZON CONTINUATION was added: the converged T
+          solution, padded by its last column, seeds the 2T solve. It still
+          fails. The obstacle is therefore NOT where Newton starts.
+      WHAT IS LEFT, and it is the honest next question: the TERMINAL CONDITION.
+      PE is pinned to zero at T+1, but the twin's targets DRIFT, so the true
+      converged expectation is ec*g/(1-(1-ec)*beta) for a target growing at g —
+      not zero. At T = 80 that mis-specification is a small terminal wedge; at
+      2T it has to be propagated back through twice as many periods of a model
+      with no steady state to anchor it. THE TWIN NEEDS A TERMINAL CONDITION
+      DERIVED FROM ITS OWN DRIFT, which is a modelling step and not a solver
+      setting — and it is the same object the §1.-72 "no balanced growth path"
+      finding says the twin does not yet have.
+
+WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):
+  backward (h-vector, the twin's R0)  peak -0.524630 % @Q26
+  forward  (m=1 MCE, this probe)      peak -0.196120 % @Q19
+  ratio forward/backward              0.3738
+  ⚠⚠ AND NOT USABLE FOR PARITY YET, because LEG C did not pass: these numbers are
+  read at ONE horizon with no evidence that the answer is independent of it. They
+  are printed so the next pass has a reference point, NOT as a result.
+  ⚠ REPORTED, NOT WALLED. R6: a PF path certifies EXISTENCE only, never
+  uniqueness, and no pin or battery item may cite it where a stochastic object
+  exists. The §6.2 comparison against the certified ll R1/R2 is the NEXT step
+  and is deliberately not attempted here — a forward regime has to be shown to
+  solve and to be horizon-independent before its numbers mean anything.
+
+PF PHASE-2 PROBE: FAIL
