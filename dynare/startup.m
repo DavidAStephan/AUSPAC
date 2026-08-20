@@ -17,7 +17,7 @@
 %   If you add a script, follow that convention: prefix what you WRITE, leave what you LOAD.
 
 here = fileparts(mfilename('fullpath'));
-for d = {'gates','pins','paper','forecast','diagnostics','aux'}
+for d = {'gates','pins','paper','forecast','diagnostics','aux','pf','pf/pf_scenarios'}
     p = fullfile(here, d{1});
     if isfolder(p) && ~contains([path pathsep], [p pathsep])
         addpath(p);

@@ -1,0 +1,41 @@
+PFMODE Phase-0 probe -- 2026-08-20 11:25
+Measurements only; asserting gates are pf_gates.m (Phase 1).
+
+A. R1 PFMODE=0 compile+stoch_simul: 16.7 s. sd(eps_i)=0.1105, sd(eps_tot_perm)=0.05
+B. R1 PFMODE=1 compile + steady + zero-path 400q PF solve: 5.0 s.
+   UNKNOWN #1 RESOLVED: preprocessor + solver accepted perfect_foresight_* alongside
+   log_trend_var/log_deflator declarations. [stated]
+   endo=433 exo=92 maximum_lag=1 maximum_lead=1
+   lead-carrying endos (11): pac_expectation_pac_c pac_expectation_pac_ih pac_expectation_pac_pQ_nm pac_expectation_pac_ib_nm pac_expectation_pac_ib_m pac_expectation_pac_n_nm pv_i pv_i_uip pv_r_lh_gap pv_yh pv_u_gap_mce
+   R4 zero-path check: max|endo_simul - ss| = 0.000e+00 (must be ~0: the SS is then a
+   genuine equilibrium of the stacked nonlinear system). max|ss| = 10.74
+
+C. E1 100bp (eps_i = 1.00, percent class): solver status=1, wall=9.4 s  [unknown #2]
+   E1   1bp (eps_i = 0.01):               solver status=1, wall=5.5 s
+   G1 rel gap vs fresh R1 stoch IRF (Q1-200, per-var maxabs gap / maxabs irf):
+     100bp: max=1.000e+00 median=1.551e-03 over 134 vars
+       1bp: max=8.873e-04 median=5.607e-05
+     shrink ratio (100bp/1bp): max 1127.1x, median 27.7x  (theory: ~100x if the only
+     deviation is CES curvature, whose RELATIVE gap is linear in shock size)
+   worst-10 vars at 100bp:
+     pcom_gap                 1.000e+00
+     piQ                      1.158e-02
+     share_Qnm_nom            1.012e-02
+     ln_QN_nm                 9.205e-03
+     ln_QN_recon              7.517e-03
+     share_g_nom              6.013e-03
+     share_ig_nom             6.000e-03
+     share_Qnmk_nom           5.741e-03
+     p_Qdw_level              5.572e-03
+     ln_GN                    4.993e-03
+
+D. G3: max abs diff Q1-200, periods 300 vs 600: 6.402e-02 (rel 7.509e-03); status 1/1, wall 5.3/7.7 s
+
+E. G4 eps_tot_perm one-period impulse (1 sd = 0.05): status=1, wall=1.4 s
+   pcom_bar dev: Q1=0.05 Q100=0.05 Q200=0.05 Q390=0.05  (PARK = flat and nonzero,
+   never dragged to the terminal SS -- the D5 argument, empirically)
+   jumpers at Q395: max |dev| = 3.149e-05 (stationary gaps must revert)
+   all endos at Q395: max |dev| = 0.3846 (I(1) levels may legitimately be nonzero)
+
+Saved pf/pf_phase0_results.mat + pf/pf_r1_ref_irf.mat. Measurements only -- the
+asserting gate script (Phase 1) sets walls from these measured values.

@@ -1,4 +1,4 @@
-// --+ options: stochastic,json=compute +--
+// --+ options: json=compute +--
 //
 // AU-PAC -- Australian polynomial-adjustment-cost (PAC) semi-structural model.
 // Multi-industry (mining / market ex-ag / non-market / dwellings / agriculture) with a
@@ -4248,9 +4248,41 @@ options_.steadystate.nocheck = 1;
 @#error "OPS=1 (Kalman smoother / shock decomposition) is REGIME=0-only (guard added 2026-07-03 Tier-3)"
 @#endif
 
+// PFMODE: deterministic perfect-foresight scenario mode (scoped register 1.-65, built 1.-66).
+// 0 = production (stoch_simul). 1 = steady + perfect_foresight_setup/solver; scenario shock paths are
+// injected by the dynare/pf/ drivers via oo_.exo_simul (one compile, many scenarios). Gates ONLY this
+// simulation-command region -- the model block is identical across modes, like OPS. The flag defaults
+// live HERE, below the model block, so a PFMODE=0 compile keeps every equation's recorded line number
+// and au_pac/model/json stays byte-identical to production (gate G2).
+// PF paths are scenario exhibits, NEVER gate evidence (R6): no pin, battery item, or conformance
+// verdict may cite a PF path where a stochastic object exists.
+@#ifndef PFMODE
+@#define PFMODE = 0
+@#endif
+// PF_T: perfect-foresight horizon in quarters (D4 = 400; horizon-insensitivity gate G3 checks 300 vs 600).
+@#ifndef PF_T
+@#define PF_T = 400
+@#endif
+
+@#if (PFMODE == 1) && (OPS == 1)
+@#error "PFMODE=1 (perfect-foresight scenario mode) is incompatible with OPS=1 (guard added 2026-08-20, register 1.-66)"
+@#endif
+
 @#if OPS == 0
+@#if PFMODE == 1
+// PFMODE==1: deterministic perfect-foresight scenario mode (register 1.-65/1.-66). No deterministic
+// shocks block (the grammar rejects an empty one -- found 2026-08-20): with no det_shocks declared,
+// perfect_foresight_setup builds a zero exogenous path, so the compile-time solve below is the
+// zero-path smoke test from the steady state; real scenario paths are injected by the dynare/pf/
+// drivers, which re-call perfect_foresight_setup/solver on M_/options_/oo_. PF output is a scenario
+// exhibit, NEVER gate evidence (R6).
+steady;
+perfect_foresight_setup(periods=@{PF_T});
+perfect_foresight_solver;
+@#else
 stoch_simul(order=1, irf=200, nograph, noprint) yhat_au pi_au i_au piQ dln_c dln_ib dln_ih dln_n dln_x dln_x_res dln_x_nonres dln_m dln_m_ne pi_w s_gap i_10y ln_Q ln_C ln_IB ln_IH ln_N ln_QN ln_QN_m ln_QN_nm ln_QN_nmk ln_QN_dw ln_QN_recon yhat_nm q_m_gap ln_Q_m ln_K_m ln_ib_m_level dln_ib_m pcom_gap dln_Q_m ln_N_m pi_Q_m ln_Q_nmk dln_Q_nmk ln_N_nmk ln_Q_ag yhat_ag_gap ln_QN_ag ln_N_ag ln_Q_nonfarm yhat_nonfarm ln_N_nonfarm dln_prod_nf dln_k_dw ln_K_dw hd_gap dln_y_star_dw_rep pi_Q_dw p_Qdw_level ln_Q_dw pQ_level pQ_level_nm ln_ib_level ln_ib_level_nm ln_n_level ln_n_level_nm pi_au_food pi_au_energy pi_au_core pi_au_trad pi_au_nontrad pi_au_trim dln_pop_bar i_us ibar_us tau_GST_gap tau_PAYG_gap tau_CIT_gap BLR_hat MAPI_hat MAPU_hat uc_k pi_c wt_H_real_gap prop_H_real_gap fwstock_gap wealth_gap DSR_gap lev_nfc_gap sd_gap yhat_E ln_Q_E sup_rec_E iv_gap ph_gap dln_ph tb_gap nfa_gdp ca_gap ln_YEN ln_XN ln_MN ln_CN ln_IBN ln_IHN ln_GN tbn_gdp pi_m_ne p_M_ne_level p_M_ne_star_level p_C_level pcm_aud_level e_level de_level ln_G dln_G_rep dln_ig ln_IG ln_K_g p_oil_aud_level pi_m_e p_M_e_level pi_x p_X_level pi_g u_gap ustp_gap u_star_gap nairu_rep lfp_gap h_gap u_meas_rep tr_H_real_gap share_Qm_nom share_Qnm_nom share_Qnmk_nom share_Qdw_nom share_Qag_nom share_VA_sum_nom share_x_nom share_m_nom share_c_nom share_ib_nom share_ih_nom share_g_nom share_ig_nom share_E_sum_nom yhat_cst_rep yhat_gds_rep yhat_svc_rep yhat_sat_sum_rep ln_q_cst_rep ln_q_gds_rep ln_q_svc_rep tilt_cst tilt_gds tilt_svc pcost_nm_rel
 ;
+@#endif
 @#else
 // OPS==1: Kalman-smoother inversion + shock decomposition. REGIME=0, no IRFs.
 // Data: estimation_data_scaled.mat (the 5 fraction-class observables divided by 100).

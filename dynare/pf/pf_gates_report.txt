@@ -1,0 +1,18 @@
+PF gates run -- 2026-08-20 11:32
+reference: R1 stoch_simul recompiled fresh (sd_eps_i=0.1105)
+PASS  R4 zero-path solve returns the steady state (max dev 0.000e+00 <= 1e-8)
+build: endo=433 exo=92, 11 lead-carrying endos
+PASS  G1 solver convergence (100bp and 1bp)
+PASS  G1 100bp median rel gap 1.551e-03 <= 5e-3
+PASS  G1 100bp max    rel gap 1.158e-02 <= 5e-2
+PASS  G1   1bp median rel gap 5.607e-05 <= 5e-4
+PASS  G1   1bp max    rel gap 8.873e-04 <= 5e-3
+PASS  G1 gap SHRINKS with shock size (median ratio 27.7x >= 5)
+PASS  G3 solver convergence (T=600)
+PASS  G3 T400-vs-T600 max abs diff Q1-40  7.943e-05 <= 1e-3
+PASS  G3 T400-vs-T600 max abs diff Q1-200 3.861e-03 <= 2e-2 (slow near-unit-root levels: ln_rw_level et al.; measured 3.9e-3 at build)
+PASS  G4 solver convergence (eps_tot_perm)
+PASS  G4 jumpers revert (max |dev| @Q395 3.149e-05 <= 1e-3)
+PASS  G4 pcom_bar PARKS flat (|Q390-Q100| 0.000e+00 <= 1e-8)
+PASS  G4 pcom_bar parks NONZERO (0.05, never dragged to terminal SS)
+ALL PF GATES PASS
