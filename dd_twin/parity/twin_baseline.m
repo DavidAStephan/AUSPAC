@@ -21,8 +21,10 @@ options_.simul.maxit = 200;
 dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 dbase{'res_AU_HH_COR'} = [];
 dbase{'res_AU_IB_M'}   = [];
+dbase{'res_AU_IB_NM'}  = [];
 dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...
-                                  'pac_expectation_pac_mining'});
+                                  'pac_expectation_pac_mining', 'pe_ibnm_o', 'pe_rkb', ...
+                                  'AU_IB_NM_TARGET_ns'});
 dbase = dbase(dates('1994Q1'):dbase.dates(end));
 
 mv   = intersect(dbase.name, [M_.endo_names; M_.exo_names]);

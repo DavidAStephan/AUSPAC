@@ -23,6 +23,17 @@ function dbase = build_dbase()
 %                raw files). Demand-side, so it slots into the identity above.
 %                Ends 2025Q4 — a quarter short of the consumption panel, which is
 %                why every downstream range is DERIVED, not hardcoded.
+%   AU_IB_NM   — non-mining business investment, cvm (au_nm_investment_cvm, already
+%                on the manual panel). With AU_IB_M it composes the business
+%                investment aggregate production reports as ln_IB.
+%   AU_RKB_GAP — business user-cost gap proxy, PERCENT PER QUARTER, demeaned: the
+%                real 10y rate (au_10y/4 - realised quarterly CPI inflation). The
+%                kind-ll component of the non-mining investment target and the
+%                analogue of production's rKB_hat, which sigma_nm = 0.5366 loads.
+%                PILOT-ONLY construction, disclosed: production's user cost is a
+%                real WACC built from the 10y, corporate spreads, depreciation and
+%                the relative price of capital; none of those are in the bridge.
+%                The /4 is the visible per-annum -> per-quarter bridge.
 %   AU_PCOM_L  — log RBA commodity price index (GRCPAIAD) from
 %                data/model_data_quarterly.csv (read-only). The I(1) driver of the
 %                mining PAC target; production's pcom_level is the same object in
@@ -56,6 +67,8 @@ for t = 2:numel(dlgdp)
     AU_H_Q_YER(t) = mean(dlgdp(w), 'omitnan');
 end
 
+pi_au_q_pre = [NaN; 100*diff(log(T.au_cpi))];        % percent/quarter, used twice below
+
 % --- mining block inputs (register §1.-70 Step 3). Both read-only, both aligned
 % onto the manual panel's quarter keys; a missing quarter stays NaN and every
 % downstream range is derived from lastobservedperiod rather than assumed.
@@ -69,20 +82,25 @@ P         = readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.c
 pcom      = align_on(qkey(P.date), P.GRCPAIAD, mk);
 AU_PCOM_L = log(pcom);
 
-AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M;
+AU_IB_NM   = T.au_nm_investment_cvm;
+i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/quarter
+r_10y_q    = i_10y_q - pi_au_q_pre;
+AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 
-pi_au_q  = [NaN; 100*diff(log(T.au_cpi))];          % percent/quarter
+AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM;
+
+pi_au_q  = pi_au_q_pre;
 i_nom_q  = T.au_cash_rate / 4;                       % percent/annum -> percent/quarter
 r_real_q = i_nom_q - pi_au_q;
 AU_I_GAP = r_real_q - mean(r_real_q, 'omitnan');
 
-dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP AU_IB_M AU_PCOM_L], q1, ...
-    {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP','AU_IB_M','AU_PCOM_L'});
+dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP], q1, ...
+    {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP','AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP'});
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
-for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP'}
+for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));

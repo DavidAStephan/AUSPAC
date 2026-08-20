@@ -44,13 +44,15 @@ options_.simul.maxit = 200;
 dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 dbase{'res_AU_HH_COR'} = [];   % residuals are re-derived by inversion below
 dbase{'res_AU_IB_M'}   = [];
+dbase{'res_AU_IB_NM'}  = [];
 
 % The composite target replaces the single pac_expectation_pac_<model> variable of
 % part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the target's
 % nonstationary part — all endogenous in the joint model, so the inversion needs
 % them observed. 7.0 tag convention (§1.-69) still applies to the auxnames.
 dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...
-                                  'pac_expectation_pac_mining'});
+                                  'pac_expectation_pac_mining', 'pe_ibnm_o', 'pe_rkb', ...
+                                  'AU_IB_NM_TARGET_ns'});
 
 % Ranges are DERIVED, never hardcoded: blocks arrive with different vintages (mining
 % investment ends a quarter before the consumption panel) and a fixed end date would
@@ -90,7 +92,8 @@ sim = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1
 
 worst = 0; worstname = '';
 repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
-           'AU_IB_M', true; 'AU_IB_M_O', false; 'AU_PCOM_L', false};
+           'AU_IB_M', true; 'AU_IB_M_O', false; 'AU_PCOM_L', false; ...
+           'AU_IB_NM', true; 'AU_IB_NM_O', false};
 for k = 1:size(repvars,1)
     v = repvars{k,1}; takelog = repvars{k,2};
     a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;

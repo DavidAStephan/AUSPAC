@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-20 16:27:37
+run stamp: 2026-08-20 16:35:41
 
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM at Q1
 horizon: 240 quarters from 2026Q1
@@ -8,7 +8,7 @@ response (log)             Q1         Q8        Q40       Q240
 AU_PCOM_L            0.095310   0.095310   0.095310   0.095310
 AU_IB_M_O            0.094824   0.094824   0.094824   0.094824
 log(AU_IB_M)         0.011730   0.057873   0.089149   0.094824
-log(AU_YER)          0.000335   0.001974   0.004951   0.029311
+log(AU_YER)          0.000336   0.002067   0.005393   0.031563
 log(AU_HH_COR)       0.000000   0.000000   0.000000   0.000000
 
 WALL T1 the commodity shock is permanent: |Q240 - shock| = 1.665e-16 (wall 1e-10) : true
@@ -18,10 +18,10 @@ WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = 0.994900 vs the IMPOSED thet
 WALL T4 consumption does NOT park on a ToT shock (no commodity channel exists in
         the twin's consumption block): |dlog C @Q240| = 0.000e+00 (wall 1e-10) : true
 WALL T5 GDP inherits mining at the identity share (AU_YER = AU_HH_COR + AU_IB_M +
-        AU_REST_DEM): impact dlog(Y)/dlog(IB_M) = 0.028593 vs the observed mining share
-        of GDP at 2025Q4 = 0.027842, |diff| = 7.514e-04 (wall 1e-3) : true
+        AU_REST_DEM): impact dlog(Y)/dlog(IB_M) = 0.028615 vs the observed mining share
+        of GDP at 2025Q4 = 0.027842, |diff| = 7.736e-04 (wall 1e-3) : true
 
-DISCLOSED baseline artefact: the same ratio read at Q240 is 0.3091, not 0.0278. The twin's
+DISCLOSED baseline artefact: the same ratio read at Q240 is 0.3329, not 0.0278. The twin's
   no-shock baseline is NOT a balanced growth path — each block drifts at its own
   estimated rate (mining O-target 0.0100/q) while AU_REST_DEM is held fixed, so GDP
   composition drifts over a long run. Read long-horizon SHARES at the launch point,

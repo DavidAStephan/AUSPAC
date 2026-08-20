@@ -8,6 +8,7 @@
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
 %   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
 %   blocks/mining_block_report.txt        MINING BLOCK: ESTIMATED
+%   blocks/business_inv_block_report.txt  BUSINESS INV BLOCK: ESTIMATED
 %   gates/pilot_gate_report.txt           PILOT GATE: ALL PASS
 %   parity/monetary_irf_report.txt        PARITY 1 ... (a MISS here is expected and
 %                                         attributed — read the report, not the token)
@@ -40,15 +41,19 @@ try
     cd(fullfile(root, 'blocks'));
     mining;
 
-    fprintf('=== PILOT step 6: aggregate + compile joint model ===\n');
+    fprintf('=== PILOT step 6: business investment block (Step 4, Design II) ===\n');
+    cd(fullfile(root, 'blocks'));
+    business_inv;
+
+    fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;
 
-    fprintf('=== PILOT step 7: gates ===\n');
+    fprintf('=== PILOT step 8: gates ===\n');
     addpath(fullfile(root, 'gates'));
     pilot_gate;   % CWD stays model/ (the script's documented contract)
 
-    fprintf('=== PILOT step 8: parity exercises ===\n');
+    fprintf('=== PILOT step 9: parity exercises ===\n');
     addpath(fullfile(root, 'parity'));
     monetary_irf; % CWD stays model/ (same contract as the gate)
     tot_parking;

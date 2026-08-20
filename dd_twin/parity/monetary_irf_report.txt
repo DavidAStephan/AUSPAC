@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 1 — monetary IRF, consumption leg (twin-R0 vs certified ll R0)
-run stamp: 2026-08-20 16:27:37
+run stamp: 2026-08-20 16:35:40
 certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
 
 CERTIFIED ll R0 (pin file):
@@ -8,6 +8,7 @@ CERTIFIED ll R0 (pin file):
   ln_C peak quarter                 = NOT IN THE REGISTRY — the components table carries
     magnitudes only. The §6 wall asks for peak-quarter exactness, so that leg is
     UNAVAILABLE, not passed. Flagged for the principal: repin_irf could emit it.
+  ln_IB peak                        = -2.1568 %   (same table, business investment)
   yhat_au peak (context)            = -0.5790 % @Q9
 
 TWIN R0 (backward simulation, 60 quarters from 2026Q1, all residuals zero except the shock):
@@ -23,6 +24,11 @@ WALL P2 relative peak miss = 0.9888 (wall 1e-2) : false
 WALL P3 peak quarter exact : UNAVAILABLE — the certified peak quarter for ln_C is not
         in the pin registry (see above). Twin peak is Q6.
 
+TWIN R0 business investment (AU_IB_M + AU_IB_NM):
+  peak -0.001575 % @Q11 against a certified ln_IB peak of -2.1568 %
+WALL P4 sign of the business-investment peak matches : true
+WALL P5 relative peak miss = 0.9993 (wall 1e-2) : false
+
 --- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
 twin -0.008155 % vs certified -0.7276 % — the twin delivers 1.12% of the certified magnitude.
 
@@ -31,6 +37,21 @@ the composite PAC target. The rate gap does not enter the error-correction term 
 pac_target_nonstationary() resolves to the trend alone — so the entire response runs
 through a_c_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.
 Effective loading on AU_I_GAP(-1) in the host = h1_igap + a_c_i*h2_igap = -2.215745e-04.
+
+The business-investment leg locates the missing channel precisely. The twin's peak is
+-0.001575% against a certified -2.1568% — 0.07% of it — and NONE of that response comes
+from a rate channel, because the twin has none for investment: mining's target is
+commodity-only (sigma_ibm = 0), and non-mining investment's kind-ll component is the
+real 10y gap AU_RKB_GAP, whose law in the twin is driven by its own residual alone.
+THERE IS NO TERM STRUCTURE IN THE TWIN. Production's 10y rises +0.2062pp on this same
+shock (same pin table) and that is what moves its investment.
+
+What the twin's response DOES come through is the ACCELERATOR, and that is worth
+recording as a positive result: non-mining investment's O-target is built on observed
+GDP, GDP carries consumption through the demand identity, and consumption falls on the
+shock — so the blocks are genuinely coupled and the sign propagates correctly (WALL P4
+passes). The chain is real but it is second-order: it inherits consumption's already
+1.12%-of-certified response and scales it by the consumption share of GDP.
 
 MISSING BLOCKS (the miss is theirs; each closes as its block migrates):
   - the host's DIRECT rate leg b2_c*i_gap(-1) (production b2_c = -0.0137) — not ported;

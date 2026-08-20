@@ -1,0 +1,13 @@
+au_binv_scale = 1;
+au_binv_tar_const = -2.330888123458952;
+au_ecm_pac_binv = 0.05723165259547176;
+au_ib_nm_pac_L1 = -0.1575653439734017;
+au_rkb_ar_L1 = 0.5106077395086728;
+h_pac_binv_component1_constant = 0.006199185198969157;
+h_pac_binv_component1_var_AUX_DIFF_10_lag_1 = -0.006061782854624972;
+h_pac_binv_component1_var_AU_RKB_GAP_lag_1 = 0;
+h_pac_binv_component2_constant = 0;
+h_pac_binv_component2_var_AUX_DIFF_10_lag_1 = 0;
+h_pac_binv_component2_var_AU_RKB_GAP_lag_1 = 0.004076100192891364;
+pac_binv_component1_pac_growth_neutrality_correction = 0.3253326214676967;
+sigma_nm_w = -0.005366;
