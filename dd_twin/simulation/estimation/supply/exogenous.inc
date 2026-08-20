@@ -1,5 +1,19 @@
 varexo
+	AU_EFF_L
+	AU_ELS_L
+	AU_IB_M
+	AU_IB_NM
+	AU_IH
+	AU_K
+	AU_KB
+	AU_KH
+	AU_LSUP_L
+	AU_NSTAR_L
+	AU_NSUP_L
 	AU_UBAR
 	AU_U_GAP
+	AU_YSTAR_L
 	AU_Y_GAP
+	res_AU_KB
+	res_AU_KH
 	res_AU_U_GAP;

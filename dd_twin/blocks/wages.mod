@@ -85,6 +85,7 @@ AU_PQ
 AU_N
 AU_YER
 AU_U_GAP
+AU_PROD_TR
 res_AU_W
 res_AU_W_O
 ;
@@ -98,6 +99,7 @@ au_wage_tar_const
 @#endfor
 
 au_w_hom
+au_w_prod_tr
 ;
 
 @#for el in 1:length(pac_params)
@@ -110,9 +112,28 @@ au_wage_tar_const = 0.0;
 
 // IMPOSED (coefficient policy: impose theory targets). Long-run homogeneity of the
 // nominal wage in the price level AND in labour productivity — the real product wage
-// equals productivity. One coefficient because the target is written on the single
-// object P*(Y/N), which is what imposing both unit elasticities MEANS.
-au_w_hom = 1.0;
+// equals productivity.
+au_w_hom     = 1.0;
+// ⚠⚠ WHICH PRODUCTIVITY, AND IT IS THE SECOND FINDING OF THE §1.-75 CLASS. Until
+// §1.-76 this target used ACTUAL productivity, log(P*Y/N). That was inconsistent with
+// the price target, which §1.-75 moved to TREND unit labour cost, log(W) - AU_PROD_TR:
+// the wage target pinned log W - log P = log(Y/N) while the price target pinned
+// log W - log P = AU_PROD_TR, so the two error corrections agreed only while trend and
+// actual productivity happened to coincide. They DID coincide while AU_PROD_TR was a
+// moving average OF actual productivity — which is why nothing caught it — and they
+// stopped the moment potential output became a production function. The symptom was
+// tot_parking's WALL T6 firing at 7.4e-03 against a 5e-03 wall on a permanent ToT
+// shock, and the cause is real: a permanent commodity boom raises mining investment,
+// hence capital, hence potential output and trend productivity, while ACTUAL
+// productivity does not follow because the twin's output is demand-determined and its
+// employment target's output elasticity is 0.666, not 1.
+// THE FIX IS A PORT, NOT A TUNING: production's wage equation indexes to
+// dln_prod = dln_lambdaN (au_pac.mod), the LABOUR-AUGMENTING TREND, not to measured
+// productivity — and actual productivity growth still reaches the twin's wage through
+// the SHORT-RUN host leg au_w_prod_sr*diff(log(AU_YER/AU_N)), which is exactly where
+// production puts it. Trend in the target, actual in the short-run leg, in BOTH the
+// wage and the price block. The two ECs now pin the same object by construction.
+au_w_prod_tr = 1.0;
 
 // The companion: the O-target's growth, alone. The price level and productivity are
 // the target's own drivers, so declaring them members too would be the §1.-72
@@ -139,9 +160,10 @@ model;
   + au_w_slack*AU_U_GAP(-1)
   + res_AU_W;
 
-  // The O-target's structural equation: the wage norm is the price level times labour
-  // productivity, at imposed unit elasticity. ONE log of one object (§1.-73).
+  // The O-target's structural equation: the wage norm is the price level times TREND
+  // labour productivity, both at imposed unit elasticity. AU_PROD_TR is already a log,
+  // so this carries ONE unary op (§1.-73) even though it names two drivers.
   [name='AU_WAGE_TARGET', rename='AU_W_tmp->AU_W_O']
-  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ(-1)*AU_YER(-1)/AU_N(-1)) + res_AU_W_O;
+  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ(-1)) + au_w_prod_tr*AU_PROD_TR(-1) + res_AU_W_O;
 
 end;

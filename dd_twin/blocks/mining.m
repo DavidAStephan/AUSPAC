@@ -10,7 +10,8 @@ dbase.AU_IB_M_tmp = log(dbase.AU_IB_M);   % the O-target block is written in log
 
 % Ranges are DERIVED. Mining investment ends a quarter before the consumption
 % panel, so a hardcoded 2026Q1 would estimate off a NaN row.
-ib_ok    = find(isfinite(dbase.AU_IB_M.data) & isfinite(dbase.AU_PCOM_L.data));
+ib_ok    = find(isfinite(dbase.AU_IB_M.data) & isfinite(dbase.AU_PCOM_L.data) ...
+              & isfinite(dbase.AU_ELS_L.data));   % §1.-77: the target now carries AU_ELS_L
 firstobs = dbase.dates(ib_ok(1));
 lastobs  = dbase.dates(ib_ok(end));
 rangeOLS = max(firstobs, dates('1995Q1')):lastobs;
@@ -90,6 +91,14 @@ if isfile(incp)
 else
     fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
 end
+fprintf(fid, '\n§1.-77 — THE §1.-72 NAMED DEBT IS PAID. That entry disclosed ln_Leff_cyc as\n');
+fprintf(fid, 'OUTSIDE the target because the twin had no supply block, so "the twin''s mining EC\n');
+fprintf(fid, 'pins the commodity trend alone". The target now carries AU_ELS_L — the twin''s\n');
+fprintf(fid, 'effective trend labour supply — at coefficient au_ibm_leff = %.4f, IMPOSED,\n', pval('au_ibm_leff'));
+fprintf(fid, 'because production writes ln_Leff_cyc into ib_m_hat with coefficient EXACTLY 1\n');
+fprintf(fid, '(au_pac.mod:2389): desired mining capital scales one-for-one with the effective\n');
+fprintf(fid, 'labour-supply input, so capital DEEPENS with population, the NAIRU, participation\n');
+fprintf(fid, 'and hours. This is one of three legs of the twin''s first SUPPLY -> DEMAND channel.\n');
 fprintf(fid, '\nMINING BLOCK: ESTIMATED\n');
 fclose(fid);
 

@@ -1,5 +1,5 @@
 dd-twin wages — SIMPLE kind=dd PAC target; closes the wage -> ULC -> price loop
-run stamp: 2026-08-20 18:21:04
+run stamp: 2026-08-20 19:59:23
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 declared kind = dd
@@ -18,32 +18,51 @@ production's Phillips-curve LOADINGS (au_pac.mod:2705), and it is decisive twice
   kind-dd target plus a NAMED DEBT for slack.
 
 estimated:
-  au_wage_tar_const        = -5.6834764084
-  au_w_o_drift             = +0.0094956318
-  au_w_o_ar_L1             = -0.0498599274
-  au_ecm_pac_w             = +0.0509044139
-  au_w_pac_L1              = +0.0854551691
-  au_w_prod_sr             = +0.1518358466
-  au_w_slack               = -0.0009116277
+  au_wage_tar_const        = -5.6837031724
+  au_w_o_drift             = +0.0074717444
+  au_w_o_ar_L1             = +0.1738517885
+  au_ecm_pac_w             = +0.0662229054
+  au_w_pac_L1              = -0.0005102947
+  au_w_prod_sr             = +0.2193280550
+  au_w_slack               = -0.0022195593
 
-SLACK IS NOW WIRED (§1.-75): au_w_slack = -0.0009116277 on AU_U_GAP(-1), pp class.
+SLACK IS NOW WIRED (§1.-75): au_w_slack = -0.0022195593 on AU_U_GAP(-1), pp class.
   expected NEGATIVE — slack cuts wage growth — and this is the leg that decides
   whether the price response finally signs correctly. sign ok : true
   ESTIMATED, not ported: production's kappa_w = 289.8781 loads a PV of the gap,
   a different object from the gap itself, so its magnitude may not be borrowed.
 
 imposed (disclosed):
-  au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level AND in labour
-                              productivity — the real product wage equals
-                              productivity, production's ln_rw_level anchor)
+  au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level)
+  au_w_prod_tr             = +1.0000000000   (long-run homogeneity in TREND labour productivity —
+                              the real product wage equals TREND productivity,
+                              production's ln_rw_level anchor)
+
+⚠⚠ THE PRODUCTIVITY CONCEPT CHANGED AT §1.-76, AND IT IS A DEFECT FIX, NOT A
+REFINEMENT. This target used to read ACTUAL productivity, log(P*Y/N). The price
+target has read TREND unit labour cost since §1.-75. So the wage EC pinned
+log W - log P = log(Y/N) while the price EC pinned log W - log P = AU_PROD_TR:
+the two agreed only while trend and actual productivity coincided, which they did
+while AU_PROD_TR was a moving average OF actual productivity. That is why nothing
+caught it, and it broke the moment potential output became a production function.
+The symptom was tot_parking WALL T6 firing at 7.4e-03 against a 5e-03 wall on a
+permanent ToT shock; the cause is real, because a permanent commodity boom raises
+mining investment, hence capital, hence potential output and TREND productivity,
+while ACTUAL productivity does not follow (output is demand-determined and the
+employment target's output elasticity is 0.666, not 1).
+THE FIX IS A PORT: production's wage equation indexes to dln_prod = dln_lambdaN,
+the LABOUR-AUGMENTING TREND, not to measured productivity. Actual productivity
+growth still reaches the wage through the SHORT-RUN leg au_w_prod_sr, which is
+exactly where production puts it. Trend in the target, actual in the short-run
+leg, now in BOTH the wage and the price block.
 
 comparators (production values; WARNINGS, never walls — different objects):
-  au_w_pac_L1 vs lambda_w           : +0.0855 vs +0.4979 (wage-growth persistence)
-  au_ecm_pac_w vs lambda_rw_lvl     : +0.0509 vs +0.0550 (real-wage level correction;
+  au_w_pac_L1 vs lambda_w           : -0.0005 vs +0.4979 (wage-growth persistence)
+  au_ecm_pac_w vs lambda_rw_lvl     : +0.0662 vs +0.0550 (real-wage level correction;
                                       production splits it over a gap and a level leg)
 
 THE LOOP, and where it is pinned:
-  wage EC 0.050904 + price EC 0.038065 -> the REAL wage gap is AR(1) with root 0.911031
+  wage EC 0.066223 + price EC 0.049131 -> the REAL wage gap is AR(1) with root 0.884646
   stable in the real dimension : true
   ⚠ the NOMINAL level has a unit root and that is EXPECTED, not a defect: wages are
   homogeneous in prices and prices in wages, and nothing anchors the level because
@@ -75,12 +94,12 @@ WHAT THIS BLOCK MAKES ENDOGENOUS (simulation/identities/):
                                      one-sidedness is gone and it is wired here.
 
 minted PAC expectation parameters:
-  pac_w_pac_growth_neutrality_correction               = +0.2295181720002926
-  h_pac_w_constant                                     = +0.0062177736966514
-  h_pac_w_var_AUX_DIFF_11_lag_1                        = -0.0024253764127052
+  pac_w_pac_growth_neutrality_correction               = +0.2201950126672036
+  h_pac_w_constant                                     = +0.0069334046248901
+  h_pac_w_var_AUX_DIFF_11_lag_1                        = +0.0136911107061680
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (20-Aug-2026 18:21:04).
+// This file has been generated by Dynare (20-Aug-2026 19:59:23).
 h_pac_w_constant + h_pac_w_var_AUX_DIFF_11_lag_1*diff(AU_W_O(-1))
 
 

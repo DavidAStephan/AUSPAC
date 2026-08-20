@@ -8,7 +8,7 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
 
 ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
-              & isfinite(dbase.AU_Y_GAP.data));
+              & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -71,11 +71,22 @@ for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
           'au_ygap_ar_L1','au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '\nau_emp_scale is ESTIMATED, not imposed — the ONE twin target elasticity that is.\n');
-fprintf(fid, 'Production never writes a level elasticity of employment to output down (its\n');
-fprintf(fid, 'target is homogeneous in the output GAP and trend employment comes from the supply\n');
-fprintf(fid, 'block). Imposing 1 in the twin would make employment grow at GDP''s rate, because\n');
-fprintf(fid, 'log N = log Y - log(Y/N) and productivity trends. Disclosed, per coefficient policy.\n');
+fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
+fprintf(fid, 'Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was\n');
+fprintf(fid, 'the ONE twin target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
+fprintf(fid, 'with its reason: "the twin has no productivity trend to impose unit homogeneity\n');
+fprintf(fid, 'against; imposing 1 would make employment grow at GDP''s rate". THAT REASON IS\n');
+fprintf(fid, 'VOID: the twin has a supply block, and production''s own decomposition is\n');
+fprintf(fid, 'ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x\n');
+fprintf(fid, 'participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting\n');
+fprintf(fid, 'only the GAP on top of it. The driver is now AU_NSTAR_L.\n');
+fprintf(fid, 'THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at\n');
+fprintf(fid, '  au_emp_scale = %+.10f  against the theory value of 1.\n', pval('au_emp_scale'));
+fprintf(fid, 'Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is\n');
+fprintf(fid, 'an identity, not a regression), and the twin''s data does not reject it. That is a\n');
+fprintf(fid, 'stronger statement than imposing it would have been, and imposing would have\n');
+fprintf(fid, 'destroyed the evidence — 0.6661 on observed GDP and ~1.00 on trend employment is\n');
+fprintf(fid, 'the same data saying the second object is the right one.\n');
 fprintf(fid, '\n⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257\n');
 fprintf(fid, 'sat on an output gap the twin could not construct — the third outcome,\n');
 fprintf(fid, 'LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II\n');

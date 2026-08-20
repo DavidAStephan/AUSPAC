@@ -1,0 +1,70 @@
+dd-twin DESIGN II mint — employment_nm (register §1.-76 Step 5)
+generated from dynare/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
+run stamp: 2026-08-20 19:59:07 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  a_n_y = 0.257 on yhat_nm. §1.-73 ruled this block SIMPLE + a NAMED DEBT because the twin could not construct an output gap; §1.-75 paid the debt and §1.-76 made the gap structural. The MINT was always Design II — the companion carries the state whatever the twin can build.
+
+LEG 1 compile: PASS (35 endo, 21 exo, 108 params)
+        companion members = 22
+        component 1: d2_star    kind=dd
+        component 2: n_hat      kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 23 h-parameters, max|h| = 7.496257e-01 ---
+  growth-neutrality correction = -0.0040257151907213
+
+--- component 2 (n_hat, kind ll) : 23 h-parameters ---
+  18 of 23 nonzero; max|h| = 5.880900e-01
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (22 h_pac_n_nm_* literals parsed from au_pac.mod)
+  h_pac_n_nm_constant                                  mint -0.0000010793826528  frozen -0.0000010793826528  |d| 7.438e-18
+  h_pac_n_nm_var_g_gap_lag_1                           mint +0.0020988860120775  frozen +0.0020988860120775  |d| 9.541e-18
+  h_pac_n_nm_var_s_gap_lag_1                           mint -0.0000275115253092  frozen -0.0000275115253092  |d| 3.096e-17
+  h_pac_n_nm_var_s_gap_lag_lag_1                       mint +0.0000470395752469  frozen +0.0000470395752469  |d| 1.559e-17
+  h_pac_n_nm_var_yhat_nm_lag_1                         mint +0.1603497095945069  frozen +0.1603497095945069  |d| 2.776e-17
+  h_pac_n_nm_var_q_m_gap_lag_1                         mint +0.0000071540473539  frozen +0.0000071540473539  |d| 1.787e-18
+  h_pac_n_nm_var_yhat_nmk_gap_lag_1                    mint +0.0000485700337045  frozen +0.0000485700337045  |d| 2.566e-17
+  h_pac_n_nm_var_yhat_dw_gap_lag_1                     mint -0.0000213385305355  frozen -0.0000213385305355  |d| 4.683e-17
+  h_pac_n_nm_var_i_gap_lag_1                           mint -0.0002835218578826  frozen -0.0002835218578826  |d| 6.072e-18
+  h_pac_n_nm_var_i_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pi_au_gap_lag_1                       mint +0.0003172880649656  frozen +0.0003172880649656  |d| 7.535e-18
+  h_pac_n_nm_var_u_gap_lag_1                           mint -0.0006541495638748  frozen -0.0006541495638748  |d| 8.999e-18
+  h_pac_n_nm_var_yhat_us_lag_1                         mint +0.0002163140848532  frozen +0.0002163140848532  |d| 2.214e-17
+  h_pac_n_nm_var_pi_us_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_ibar_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pibar_au_lag_1                        mint +0.0000007955644504  frozen +0.0000007955644504  |d| 3.379e-17
+  h_pac_n_nm_var_pibar_us_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_piQ_lag_1                             mint +0.0000000050528927  frozen +0.0000000050528927  |d| 4.705e-17
+  h_pac_n_nm_var_pi_m_lag_1                            mint +0.0000009263949015  frozen +0.0000009263949015  |d| 2.726e-17
+  h_pac_n_nm_var_dln_pcom_lag_1                        mint +0.0000001769497401  frozen +0.0000001769497401  |d| 1.042e-17
+  h_pac_n_nm_var_dln_pop_bar_lag_1                     mint +0.5880899920037916  frozen +0.5880899920037916  |d| 0.000e+00
+  h_pac_n_nm_var_n_hat_lag_1                           mint +0.3224578973693139  frozen +0.3224578973693139  |d| 0.000e+00
+
+  matched 22 of 22 frozen literals; 1 minted parameters have no frozen twin
+    h_pac_n_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.705e-17 on h_pac_n_nm_var_piQ_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_n = 0.805100 (production 0.503400), then restore
+  component-1 max|delta| = 8.396976e-03 (must MOVE)
+  component-2 max|delta| = 2.811848e-01 (must MOVE)
+  growth-neutrality -0.0040257151907213 -> -0.0124226909522878
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 7.703092e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT EMPLOYMENT_NM: ALL PASS

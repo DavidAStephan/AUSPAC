@@ -1,3 +1,10 @@
 var
+	AU_ELS_L
+	AU_K
+	AU_KB
+	AU_KH
+	AU_NSTAR_L
+	AU_PROD_TR
 	AU_U
-	AU_U_GAP;
+	AU_U_GAP
+	AU_YSTAR_L;

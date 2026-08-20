@@ -24,6 +24,8 @@
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
 %   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
 %                                         (these ARE walls — long-run identities, not comparisons)
+%   blocks/step5_belief_layer_report.txt  STEP 5 BELIEF LAYER: ALL PASS
+%   parity/cutover_package_report.txt     CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
 %   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES
 %                                         (a preprocessor bug, deliberately reproduced — the
 %                                          crash leg MUST fail to compile and the control MUST not)
@@ -41,6 +43,18 @@ try
     fprintf('=== PILOT step 2: DESIGN II mint on the production 23-state companion ===\n');
     cd(fullfile(root, 'blocks'));
     consumption_design2;
+
+    fprintf('=== PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===\n');
+    cd(fullfile(root, 'blocks'));
+    addpath(fullfile(root, 'blocks'));
+    S5 = design2_spec();
+    D5 = cell(numel(S5),1);
+    for i5 = 1:numel(S5)
+        make_design2(S5(i5), fullfile(root, '..', 'dynare', 'aux'), fullfile(root, 'blocks'));
+        cd(fullfile(root, 'blocks'));
+        D5{i5} = design2_mint(S5(i5));
+    end
+    step5_report(root, D5);
 
     fprintf('=== PILOT step 3: consumption block estimation (composite target) ===\n');
     cd(fullfile(root, 'blocks'));
@@ -105,6 +119,7 @@ try
     monetary_irf; % CWD stays model/ (same contract as the gate)
     tot_parking;
     govt_shock;
+    cutover_package;   % scoping §6 items 1 and 4 (§1.-76)
 
     fprintf('=== PILOT step 10: preprocessor-bug probe (§1.-73) ===\n');
     cd(fullfile(root, 'probes'));

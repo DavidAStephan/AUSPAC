@@ -66,6 +66,7 @@ AU_I_GAP
 
 varexo
 AU_YER
+AU_ELS_L
 res_AU_IH
 res_AU_IH_O
 res_AU_I_GAP
@@ -104,9 +105,10 @@ au_dwl_scale = 1.0;
 a_ih_uc_w    = -0.004966;
 
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
-// is kind dd (hVectors.m:60-64). AU_YER is NOT a member — an O-target and its single
-// trending driver are the same series up to an affine map, which is what made `sur`
-// singular on the mining block (§1.-72).
+// is kind dd (hVectors.m:60-64). The O-target's DRIVER is NOT a member — an O-target
+// and its single trending driver are the same series up to an affine map, which is what
+// made `sur` singular on the mining block (§1.-72). That driver is AU_ELS_L as of
+// §1.-77 (it was observed GDP before); the exclusion argument is unchanged by the swap.
 //
 // AU_I_GAP is the agents' PERCEIVED rate law, an AR(1) exactly as in the consumption
 // block, and it is deliberately NOT cherrypicked: the realized law is the policy
@@ -160,10 +162,17 @@ model;
   + au_ih_dy*diff(log(AU_YER))
   + res_AU_IH;
 
-  // The O-target's structural equation: desired dwelling capital scales with the
-  // observed scale variable at unit elasticity, read at a lag (matching production's
-  // ln_Leff_cyc(-1)). Written on the dummy and renamed at cherrypick time.
+  // The O-target's structural equation: desired dwelling capital scales with EFFECTIVE
+  // TREND LABOUR SUPPLY at unit elasticity, read at a lag. §1.-77 — the header used to
+  // say "matching production's ln_Leff_cyc(-1)" while the equation read observed GDP,
+  // which is a comment claiming a port that had not been made. It is made now.
+  // Production: ih_hat = rho*ih_hat(-1) + ln_Leff_cyc(-1)*a_ih_y + ... with
+  // a_ih_y = 1 - rho_ih_aux = 0.3010 EXACTLY, i.e. a unit long-run elasticity
+  // (au_pac.mod:2192), and its own comment is explicit about why it is the EXOGENOUS
+  // labour trend and not capital-inclusive potential: "housing chased its own capital
+  // -> +1.43 overshoot". AU_ELS_L is the twin's ln_Leff_cyc analogue — trend efficiency
+  // x trend employment x trend hours, with the NAIRU margin live inside it.
   [name='AU_DWL_TARGET', rename='AU_IH_tmp->AU_IH_O']
-  AU_IH_tmp = au_dwl_tar_const + au_dwl_scale*log(AU_YER(-1)) + res_AU_IH_O;
+  AU_IH_tmp = au_dwl_tar_const + au_dwl_scale*AU_ELS_L(-1) + res_AU_IH_O;
 
 end;

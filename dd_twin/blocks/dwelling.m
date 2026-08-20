@@ -11,7 +11,7 @@ dbase.AU_IH_tmp = log(dbase.AU_IH);   % the O-target block is written in logs
 % Ranges DERIVED from where every input of this block is observed. Dwelling
 % investment ends 2025Q4, a quarter before the consumption panel.
 ok       = find(isfinite(dbase.AU_IH.data) & isfinite(dbase.AU_I_GAP.data) ...
-              & isfinite(dbase.AU_YER.data));
+              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_ELS_L.data));   % §1.-77
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -98,6 +98,15 @@ end
 incp = fullfile('dwelling','model','pac-expectations','pac_ih-expression.inc');
 if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
+fprintf(fid, '\n§1.-77 — THE SCALE DRIVER IS NOW EFFECTIVE TREND LABOUR SUPPLY. Until then this\n');
+fprintf(fid, 'block''s own comment said "matching production''s ln_Leff_cyc(-1)" while the\n');
+fprintf(fid, 'equation read observed GDP — a comment claiming a port that had not been made.\n');
+fprintf(fid, 'Production: ih_hat = rho*ih_hat(-1) + ln_Leff_cyc(-1)*a_ih_y + ... with\n');
+fprintf(fid, 'a_ih_y = 1 - rho_ih_aux = 0.3010 EXACTLY, a unit long-run elasticity\n');
+fprintf(fid, '(au_pac.mod:2192). ⚠ Production is explicit about why it is the EXOGENOUS labour\n');
+fprintf(fid, 'trend and NOT capital-inclusive potential: "housing chased its own capital ->\n');
+fprintf(fid, '+1.43 overshoot". The twin honours that distinction — dwelling reads AU_ELS_L,\n');
+fprintf(fid, 'business investment reads AU_YSTAR_L, exactly as production splits them.\n');
 fprintf(fid, '\nDWELLING BLOCK: ESTIMATED\n');
 fclose(fid);
 

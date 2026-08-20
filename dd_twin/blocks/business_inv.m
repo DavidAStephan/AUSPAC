@@ -10,7 +10,7 @@ dbase.AU_IB_NM_tmp = log(dbase.AU_IB_NM);   % the O-target block is written in l
 
 % Ranges DERIVED from where every input of this block is observed.
 ok       = find(isfinite(dbase.AU_IB_NM.data) & isfinite(dbase.AU_RKB_GAP.data) ...
-              & isfinite(dbase.AU_YER.data));
+              & isfinite(dbase.AU_ELS_L.data) & isfinite(dbase.AU_Y_GAP.data));   % §1.-77
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -19,7 +19,9 @@ if isfolder(sprintf('%s/business_inv', pwd())), rmdir('business_inv', 's'); end
 
 dynare('business_inv', 'nopreprocessoroutput', 'notime')
 
-% Target: constant estimated, accelerator elasticity imposed at 1 (in the .mod).
+% Target: constant estimated, scale elasticity imposed at 1 (in the .mod). The DEMAND
+% ACCELERATOR is a HOST leg (au_binv_ygap) and is estimated by NLS with the rest of the
+% host — production puts it there too (b3_ib*yhat_au), §1.-77.
 dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {}, ...
                 {{'au_binv_tar_const'}}, rangeOLS);
 
@@ -60,7 +62,23 @@ for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1','au_rkb_ar_L
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
-fprintf(fid, '  %-24s = %+.10f   (unit CES accelerator elasticity)\n', 'au_binv_scale', pval('au_binv_scale'));
+fprintf(fid, '  %-24s = %+.10f   (unit scale elasticity on AU_ELS_L)\n', 'au_binv_scale', pval('au_binv_scale'));
+fprintf(fid, '\n§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is\n');
+fprintf(fid, 'where production has it. Until §1.-77 the twin had NO output leg in this host and\n');
+fprintf(fid, 'its accelerator was smuggled into the O-target as observed GDP; §1.-72 recorded\n');
+fprintf(fid, 'that approvingly ("the twin''s response DOES come through the ACCELERATOR").\n');
+fprintf(fid, 'Moving the target driver to the trend REMOVED that channel and the monetary\n');
+fprintf(fid, 'response collapsed -0.0176%% -> -0.0010%%. The repair is production''s own form:\n');
+fprintf(fid, '  dln_ib = b0*(ib_hat(-1) - level(-1)) + b1*d(-1) + b2*d(-2) + pac + b3_ib*yhat_au\n');
+fprintf(fid, 'with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend\n');
+fprintf(fid, 'and the user cost. Trend in the target, actual in the short-run leg — the §1.-76\n');
+fprintf(fid, 'rule, now applied to a third block.\n');
+fprintf(fid, '  %-24s = %+.10f   (ESTIMATED; production CALIBRATES b3_ib = 0.69 — a\n', 'au_binv_ygap', pval('au_binv_ygap'));
+fprintf(fid, '                              comparator, never a wall)\n');
+fprintf(fid, '  ⚠ read at a LAG where production reads yhat_au contemporaneously. Contemporaneous\n');
+fprintf(fid, '  was tried and the forward parity simulation would not solve (the §1.-73 masked-\n');
+fprintf(fid, '  Newton signature). Disclosed: one quarter of accelerator timing, for a model that\n');
+fprintf(fid, '  solves.\n');
 fprintf(fid, '  %-24s = %+.10f   (= -sigma_nm/100, production sigma_nm = 0.5366; the /100 is\n', ...
         'sigma_nm_w', pval('sigma_nm_w'));
 fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');
@@ -77,6 +95,24 @@ end
 incp = fullfile('business_inv','model','pac-expectations','pac_binv-expression.inc');
 if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
+fprintf(fid, '\n§1.-77 — THE SCALE DRIVER IS NOW POTENTIAL OUTPUT, NOT OBSERVED GDP. Production''s\n');
+fprintf(fid, 'live target is ib_hat = rho*ib_hat(-1) + (1-rho)*(ln_QN_nm_cyc(-1) -\n');
+fprintf(fid, 'sigma_nm*rKB_hat(-1)) (au_pac.mod:2147), and ln_QN_nm_cyc is DE-DRIFTED NON-MINING\n');
+fprintf(fid, 'POTENTIAL OUTPUT. With observed GDP here the twin had NO channel by which a\n');
+fprintf(fid, 'supply-side shift could reach demand — which is exactly why its NAIRU-shock\n');
+fprintf(fid, 'response was wrong-signed on all seven certified legs at §1.-76.\n');
+fprintf(fid, '⚠⚠ THIS PORTS THE EQUATION, AND THE EQUATION AND ITS COMMENT DISAGREE IN\n');
+fprintf(fid, 'PRODUCTION. au_pac.mod:2489 says ib_hat "keys off THIS (exogenous) instead of\n');
+fprintf(fid, 'potential, so capital can''t chase its own output contribution -> the deepening\n');
+fprintf(fid, 'loop is broken". The equation at :2147 keys off the CAPITAL-INCLUSIVE potential\n');
+fprintf(fid, '(dln_y_star_nm carries alpha_nm*dln_k_nm, :2425) and the loop closes through\n');
+fprintf(fid, 'dln_k_nm <- dln_k <- dln_ib. The compiled model is authoritative for model state\n');
+fprintf(fid, 'and prose never is, so the twin follows the equation. FLAGGED for the principal\n');
+fprintf(fid, 'in register §1.-77 as a PRODUCTION READING; nothing in dynare/ was touched.\n');
+fprintf(fid, 'The consequence is arithmetic: long-run desired capital solves\n');
+fprintf(fid, 'k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is\n');
+fprintf(fid, '0.5366/0.65 = 0.8255 rather than sigma_nm = 0.5366 — a 53.8%% amplification.\n');
+fprintf(fid, 'The labour-supply elasticity is 1 either way, so the BGP is unaffected.\n');
 fprintf(fid, '\nBUSINESS INV BLOCK: ESTIMATED\n');
 fclose(fid);
 

@@ -2,6 +2,19 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 2f4f07ad | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
 
+
+> **EXECUTED 2026-08-20 — register §1.-76.** Both items delivered; memo
+> `research/dd_twin_supply_2026-08-20/STRUCTURAL_SUPPLY_AND_STEP5.md`. Read the register
+> entry, not this file, for what actually happened. Three things below were answered
+> differently from how they were framed, and the differences are the findings:
+> **(a) the NAIRU is NOT structural** — two structural constructions were built and measured
+> to fail, and the second failure (an output-gap-identified NAIRU is circular in any model
+> whose potential output needs employment at the NAIRU) is a general result, not a twin
+> limitation; **(b) the price-sign hazard this prompt named correctly did NOT fire** — the
+> sign held and grew, which is what makes §1.-75's fix a result rather than an artefact of
+> its filter; **(c) the §6 cutover package is delivered only for items 1 and 4** — the rest
+> needs a perfect-foresight twin that does not exist. Kept as the record of what was asked.
+
 Supersedes `research/NEXT_SESSION_dd_twin_step4_onward.md`, whose Step 4 list is **complete** —
 every block in scoping §4 now exists. This is the take-up for the two items the principal has
 named, **in this order**:

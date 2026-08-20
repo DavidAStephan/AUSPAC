@@ -10,7 +10,7 @@ dbase.AU_W_tmp = log(dbase.AU_W);   % the O-target block is written in logs
 
 ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ.data) ...
               & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_N.data) ...
-              & isfinite(dbase.AU_U_GAP.data));
+              & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_TR.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -78,10 +78,29 @@ fprintf(fid, '  whether the price response finally signs correctly. sign ok : %s
 fprintf(fid, '  ESTIMATED, not ported: production''s kappa_w = 289.8781 loads a PV of the gap,\n');
 fprintf(fid, '  a different object from the gap itself, so its magnitude may not be borrowed.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
-fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level AND in labour\n', ...
+fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level)\n', ...
         'au_w_hom', pval('au_w_hom'));
-fprintf(fid, '                              productivity — the real product wage equals\n');
-fprintf(fid, '                              productivity, production''s ln_rw_level anchor)\n');
+fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in TREND labour productivity —\n', ...
+        'au_w_prod_tr', pval('au_w_prod_tr'));
+fprintf(fid, '                              the real product wage equals TREND productivity,\n');
+fprintf(fid, '                              production''s ln_rw_level anchor)\n');
+fprintf(fid, '\n⚠⚠ THE PRODUCTIVITY CONCEPT CHANGED AT §1.-76, AND IT IS A DEFECT FIX, NOT A\n');
+fprintf(fid, 'REFINEMENT. This target used to read ACTUAL productivity, log(P*Y/N). The price\n');
+fprintf(fid, 'target has read TREND unit labour cost since §1.-75. So the wage EC pinned\n');
+fprintf(fid, 'log W - log P = log(Y/N) while the price EC pinned log W - log P = AU_PROD_TR:\n');
+fprintf(fid, 'the two agreed only while trend and actual productivity coincided, which they did\n');
+fprintf(fid, 'while AU_PROD_TR was a moving average OF actual productivity. That is why nothing\n');
+fprintf(fid, 'caught it, and it broke the moment potential output became a production function.\n');
+fprintf(fid, 'The symptom was tot_parking WALL T6 firing at 7.4e-03 against a 5e-03 wall on a\n');
+fprintf(fid, 'permanent ToT shock; the cause is real, because a permanent commodity boom raises\n');
+fprintf(fid, 'mining investment, hence capital, hence potential output and TREND productivity,\n');
+fprintf(fid, 'while ACTUAL productivity does not follow (output is demand-determined and the\n');
+fprintf(fid, 'employment target''s output elasticity is 0.666, not 1).\n');
+fprintf(fid, 'THE FIX IS A PORT: production''s wage equation indexes to dln_prod = dln_lambdaN,\n');
+fprintf(fid, 'the LABOUR-AUGMENTING TREND, not to measured productivity. Actual productivity\n');
+fprintf(fid, 'growth still reaches the wage through the SHORT-RUN leg au_w_prod_sr, which is\n');
+fprintf(fid, 'exactly where production puts it. Trend in the target, actual in the short-run\n');
+fprintf(fid, 'leg, now in BOTH the wage and the price block.\n');
 fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
 fprintf(fid, '  au_w_pac_L1 vs lambda_w           : %+.4f vs +0.4979 (wage-growth persistence)\n', ...
         pval('au_w_pac_L1'));

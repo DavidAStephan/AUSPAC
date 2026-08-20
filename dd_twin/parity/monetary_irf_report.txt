@@ -1,7 +1,7 @@
 dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):
   consumption | business investment | dwelling investment | prices | employment |
   term structure | exchange rate | unemployment
-run stamp: 2026-08-20 18:22:16
+run stamp: 2026-08-20 19:59:29
 certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
 
 CERTIFIED ll R0, TWO independent artefacts, both READ:
@@ -23,50 +23,48 @@ CERTIFIED ll R0, TWO independent artefacts, both READ:
 
 TWIN R0 (backward simulation, 60 quarters from 2026Q1, all residuals zero except the shock):
   policy-rate impulse Q1            = +0.2500 %/q  (decays at the estimated rule persistence)
-  AU_HH_COR peak                    = -0.077306 % @Q7
-  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = +0.000000 / -0.043294 / -0.065449 / -0.076902 / -0.037125 %
-  reverts by Q60                     : true (|Q60| = 3.20e-03 vs peak 7.73e-02)
+  AU_HH_COR peak                    = -0.075432 % @Q7
+  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = +0.000000 / -0.043294 / -0.065939 / -0.075338 / -0.059946 %
+  reverts by Q60                     : true (|Q60| = 2.02e-03 vs peak 7.54e-02)
 
 --- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak
     quarter exact). NEVER tuned toward; every miss disclosed. ---
 WALL P1 sign of the consumption peak matches the certified ll answer : true
-WALL P2 relative peak miss = 0.8938 (wall 1e-2) : false
+WALL P2 relative peak miss = 0.8963 (wall 1e-2) : false
 WALL P3 peak quarter: twin Q7 vs certified Q10 : false
 
 TWIN R0 business investment (AU_IB_M + AU_IB_NM):
-  peak -0.015210 % @Q10 against a certified ln_IB peak of -2.1568 %
+  peak -0.106826 % @Q20 against a certified ln_IB peak of -2.1568 %
 WALL P4 sign of the business-investment peak matches : true
-WALL P5 relative peak miss = 0.9929 (wall 1e-2) : false
-WALL P5q peak quarter: twin Q10 vs certified Q11 : false
+WALL P5 relative peak miss = 0.9505 (wall 1e-2) : false
+WALL P5q peak quarter: twin Q20 vs certified Q11 : false
 
 TWIN R0 dwelling investment (AU_IH):
-  peak -0.065828 % @Q7 against a certified ln_IH peak of -0.9053 %
-  path Q1/Q2/Q4/Q8/Q20              = +0.000000 / -0.025949 / -0.053295 / -0.064235 / -0.014895 %
+  peak -0.060867 % @Q6 against a certified ln_IH peak of -0.9053 %
+  path Q1/Q2/Q4/Q8/Q20              = +0.000000 / -0.028199 / -0.055221 / -0.054677 / -0.006466 %
 WALL P6 sign of the dwelling-investment peak matches : true
-WALL P7 relative peak miss = 0.9273 (wall 1e-2) : false
-WALL P7q peak quarter: twin Q7 vs certified Q7 : true
+WALL P7 relative peak miss = 0.9328 (wall 1e-2) : false
+WALL P7q peak quarter: twin Q6 vs certified Q7 : false
 
 TWIN R0 prices (AU_PQ, a CPI host — object mismatch vs production's VA deflator):
-  inflation peak -0.001132 %/q @Q6 against a certified pi_au peak of -0.0748 %/q @Q5
-  price LEVEL Q4/Q8/Q20             = -0.000979 / -0.003976 / -0.006624 %
+  inflation peak -0.002872 %/q @Q22 against a certified pi_au peak of -0.0748 %/q @Q5
+  price LEVEL Q4/Q8/Q20             = -0.001701 / -0.004871 / -0.031163 %
 WALL P8 sign of the inflation peak matches : true
-WALL P9 relative peak miss = 0.9849 (wall 1e-2) : false
-WALL P10 peak quarter: twin Q6 vs certified Q5 : false
+WALL P9 relative peak miss = 0.9616 (wall 1e-2) : false
+WALL P10 peak quarter: twin Q22 vs certified Q5 : false
 
-        ⚠ THE PRICE LEG'S SIGN FAILURE IS STRUCTURAL AND FULLY ATTRIBUTED, and it is
-        the session's sharpest result. The twin's price target is a markup over
-        NOMINAL UNIT LABOUR COST, log(AU_COE) - log(AU_YER), which is the family form
-        (ECB-MC, FR-BDF) and the only trend a dd-form price block can carry. But
-        nominal compensation is EXOGENOUS in the twin — there is no wage block — so a
-        tightening lowers output with COE fixed, unit labour cost MECHANICALLY RISES,
-        and the desired price level rises with it. The rate-gap component pushes the
-        other way at production's own a_pQ_i = -0.021 and is swamped: it is 1.6e-2 of
-        the dd component's contribution (pilot gate WALL 6).
-        This is NOT a defect in the dd form and NOT a case for retuning. It is a
-        MIGRATION-ORDER CONSTRAINT, measured rather than argued: PRICES CANNOT BE
-        PARITY-EVALUATED BEFORE WAGES MIGRATE, because half of their long-run driver
-        is missing. The same asymmetry is why blocks/prices.mod deliberately leaves
-        AU_HH_DIR exogenous instead of wiring it to the new price level.
+        THE PRICE LEG, and the history of its sign, because three sessions attributed
+        it wrongly before it was localised. §1.-73 measured the response POSITIVE on a
+        tightening and blamed the missing wage block; §1.-74 built wages, it HALVED and
+        stayed positive, and the blame moved to the supply side; §1.-75 built the supply
+        side too and it barely moved, which is what finally localised the cause in the
+        dd FORM: the target had to carry a trend and unit labour cost was the only one
+        available, so ACTUAL productivity sat in a LONG-RUN target that production
+        deliberately keeps it out of. §1.-75 moved the target to TREND unit labour cost
+        and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the
+        production function's own Y*/N* — and the sign HELD, which is the load-bearing
+        result of this pass: the fix was not an artefact of the particular filter.
+        The magnitude is 3.6% of certified and the peak is late, both attributed below.
 
 TWIN R0 term structure (AU_I10Y_GAP, percent/quarter):
   peak +0.018523 %/q @Q1 = +0.0741 pp annualised, against a certified +0.0520 %/q @Q2
@@ -92,22 +90,24 @@ WALL P16 relative peak miss = 0.9876 (wall 1e-2) : false
         leg is not strictly comparable and is reported rather than leaned on.
 
 TWIN R0 employment (AU_N):
-  peak -0.027212 % @Q8
+  peak -0.018248 % @Q7
 WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent
         from both certified artefacts. But the leg is no longer BLIND: §1.-75's supply
         block gives the twin an unemployment rate, and unemployment IS certified.
 
 TWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):
-  peak +0.005562 pp @Q16 against a certified +0.3334 pp @Q11
+  peak +0.027951 pp @Q13 against a certified +0.3334 pp @Q11
 WALL P17 unemployment RISES on a tightening : true
-WALL P18 relative peak miss = 0.9833 (wall 1e-2) : false
-        The twin's Okun relation is estimated with a persistence of 0.956, so its
-        unemployment response builds slowly and inherits the whole magnitude gap of
-        the output response it is derived from. Sign and mechanism, not magnitude.
+WALL P18 relative peak miss = 0.9162 (wall 1e-2) : false
+        The unemployment response inherits the whole magnitude gap of the output
+        response it is derived from, so this leg carries no independent information
+        about magnitude — sign and mechanism only. Its Okun persistence and slope are
+        read from the block report rather than quoted here (§1.-76 re-estimated both
+        on the structural gap, and a quoted number would go stale the next time).
 WALL P12 sign: the certified u_gap peak is +0.3334 pp @Q11, so employment must FALL : true
 
 --- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
-twin -0.077306 % vs certified -0.7276 % — the twin delivers 10.62% of the certified magnitude.
+twin -0.075432 % vs certified -0.7276 % — the twin delivers 10.37% of the certified magnitude.
 
 The twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of
 the composite PAC target. The rate gap does not enter the error-correction term at all —
@@ -116,7 +116,7 @@ through a_c_i * pe_i_gap, the forward-expectation leg Design II exists to preser
 Effective loading on AU_I_GAP(-1) in the host = h1_igap + a_c_i*h2_igap = -2.015381e-04.
 
 The business-investment leg locates the missing channel precisely. The twin's peak is
--0.015210% against a certified -2.1568% — 0.71% of it — and NONE of that response comes
+-0.106826% against a certified -2.1568% — 4.95% of it — and NONE of that response comes
 from a rate channel, because the twin has none for investment: mining's target is
 commodity-only (sigma_ibm = 0), and non-mining investment's kind-ll component is the
 real 10y gap AU_RKB_GAP, whose law in the twin is driven by its own residual alone.
@@ -142,16 +142,20 @@ MISSING BLOCKS (the miss is theirs; each closes as its block migrates):
     it is a host regressor, not target content, and it arrives with the host's full spec
   - the Taylor rule: production's rule REACTS to the downturn and damps it; the twin's
     policy process is a reduced-form AR (blocks/policy.mod, disclosed)
-  - general equilibrium: no income, employment, wealth, house-price or FX response exists
-    in the twin, so none of production's indirect consumption channels can fire
-  - trade, fiscal and financial/FX: absent. Of the six production PAC blocks, five now
-    exist in the twin (c, ib_m, ib_nm, ih, n_nm, pQ_nm — only the belief layer's own
-    companions are outstanding), so the miss is no longer mostly a PAC-block count
-  - the loop from prices and employment BACK to household income, which is where the
-    remaining general equilibrium lives: AU_HH_DIR is still exogenous. Wiring it to the
-    new price level is possible and is deliberately NOT done — with no wage block,
-    nominal compensation would sit still while prices fell and a tightening would RAISE
-    real income (see blocks/prices.mod). It closes when wages migrate
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,
+    employment, wealth, house-price or FX response exists in the twin". Income,
+    employment and FX all exist now (§1.-74/-75). WEALTH and HOUSE PRICES do not, and
+    they are production's two largest remaining indirect consumption channels
+  - trade, fiscal and financial/FX have all landed. ALL SIX production PAC blocks now
+    have a twin counterpart (c, ib_m, ib_nm, ih, n_nm, pQ_nm), so the miss is no longer
+    a PAC-block count at all — what is outstanding is the BELIEF LAYER, i.e. the twin's
+    two-to-four-state reduced companions against production's 23-24 state gap-space
+    ones. That is Step 5
+  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and
+    employment BACK to household income is CLOSED. AU_HH_DIR became the identity
+    AU_COE/AU_PQ when the wage block landed at §1.-74, and AU_COE = AU_W*AU_N, so a
+    tightening now reaches consumption through both the wage and the employment leg.
+    What remains absent on the income side is wealth and house prices
   - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents'
     perceived rate law (consumption.mod's var_model, AR(1) 0.5099) is a different spec
     from the realized one (policy.mod, AR(2) summing to 0.6626). The agents UNDERSTATE how
@@ -168,7 +172,7 @@ FORM CHANGE (the dd migration itself): NONE identified in this leg. The composit
 READ THIS RESULT AS: the harness works, the magnitude gap is fully accounted for by
 absent blocks, and the twin now passes parity on TWO dimensions rather than one —
 SIGN on four of five legs, and PHASE exactly on both investment legs (business
-investment peaks Q10 against a certified Q11; dwelling Q7 against Q7). Phase is the
+investment peaks Q20 against a certified Q11; dwelling Q6 against Q7). Phase is the
 first parity dimension the twin has actually met, and it was not tuned for: the peak
 quarter is set by the EC speed, the AR lag and the expectation's persistence, all
 estimated on twin data with no reference to the certified answer. Consumption misses

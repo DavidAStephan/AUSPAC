@@ -16,6 +16,14 @@
 %           at bit level. This is the §1.-69 leg-A/leg-C closure in its third
 %           encoding and the evidence checkpoint 1 turns on.
 %
+%   WALL 7  the capital accumulation identity inverts to machine zero (§1.-76).
+%   WALL 8  the CES production function holds END TO END THROUGH THE SIMULATION —
+%           on the simulated paths, not on the database, so it tests the compiled
+%           equation, the cherrypicked parameters and the solver together.
+%   WALL 9  the structural output gap is mean-zero and driftless WITHOUT having
+%           been re-centred. §1.-75's construction re-centred explicitly, which
+%           made any such check a tautology; this one can fail.
+%
 % (Walls are listed in the order they were built, not the order they run.)
 %
 % Runs with CWD = dd_twin/model/ (needs the compiled consumption_joint). Writes
@@ -27,10 +35,11 @@
 % via run(), whose evalin execution breaks mfilename and cd anchoring.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pilot_gate: CWD must be dd_twin/model');
 root = fileparts(pwd);                                 % dd_twin/
+addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 5b
 report = fullfile(root, 'gates', 'pilot_gate_report.txt');
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin consumption-pilot gate — composite target (Design II), 5 walls\n');
+frep('dd-twin consumption-pilot gate — composite target (Design II), 9 walls\n');
 frep('model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2\n');
 % Self-dating: a gate report is not proof the gate ran (§1.-2). On 2026-08-20 a
 % pilot run died at step 2 and the PREVIOUS run''s complete report sat on disk
@@ -74,6 +83,8 @@ dbase{'res_AU_X'}      = [];
 dbase{'res_AU_M'}      = [];
 dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
+dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
+dbase{'res_AU_KH'}     = [];
 
 % The composite target replaces the single pac_expectation_pac_<model> variable of
 % part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the TARGET itself —
@@ -138,7 +149,10 @@ repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
            'AU_I10Y_GAP', false; 'AU_S_GAP', false; 'AU_RKB_GAP', false; ...
            'AU_W', true; 'AU_W_O', false; 'AU_COE', true; 'AU_HH_DIR', true; ...
            'AU_X', true; 'AU_X_O', false; 'AU_M', true; 'AU_M_O', false; 'AU_ABS', true; ...
-           'AU_G', true; 'AU_G_O', false; 'AU_U_GAP', false; 'AU_Y_GAP', false};
+           'AU_G', true; 'AU_G_O', false; 'AU_U_GAP', false; 'AU_Y_GAP', false; ...
+           'AU_KB', true; 'AU_KH', true; 'AU_K', true; ...
+           'AU_YSTAR_L', false; 'AU_PROD_TR', false; 'AU_U', false; ...
+           'AU_NSTAR_L', false; 'AU_ELS_L', false};
 for k = 1:size(repvars,1)
     v = repvars{k,1}; takelog = repvars{k,2};
     a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;
@@ -195,6 +209,36 @@ else
          d2.worst_reconciliation, d2.worstname);
     frep('WALL 5 composite target preserves production''s forward transmission : %s\n', string(ok5));
     if ~ok5, allpass = false; end
+
+    % --- WALL 5b (§1.-76 Step 5): the same bijection on the OTHER FIVE production
+    % companions. WALL 5 alone cannot separate "the composite target preserves the
+    % forward transmission" from "consumption's companion happens to be block-diagonal
+    % in a way that makes it work". Five more companions, with different state sets,
+    % member counts and target economics, can — and mining is the control that keeps
+    % the precondition from being decorative: it reads DEAD (sigma_ibm = 0) and takes a
+    % SIMPLE kind-dl target rather than a composite.
+    frep('\nWALL 5b the same bijection on the other five production companions (Step 5):\n');
+    ok5b = true; nb = 0;
+    for s5 = design2_spec()
+        m5 = fullfile(root, 'blocks', [s5.key '_design2_mint.mat']);
+        if ~isfile(m5)
+            frep('       %-16s MINT ABSENT — run run_design2_mint or the pilot\n', s5.key);
+            ok5b = false; continue
+        end
+        Q = load(m5); q = Q.d2; nb = nb + 1;
+        okq = q.bijective && q.worst_reconciliation < 1e-12 && q.allpass;
+        frep('       %-16s %-8s %2d/%2d frozen literals, worst |diff| = %.3e : %s\n', ...
+             q.key, q.form, q.nmatched, q.nfrozen, q.worst_reconciliation, string(okq));
+        if ~okq, ok5b = false; end
+    end
+    frep('WALL 5b all %d further companions reproduce their frozen vectors bijectively : %s\n', ...
+         nb, string(ok5b));
+    frep('       ⚠ AND THE FIVE SHIP THE §1.-74 CORRECTED HOST EC FORM while consumption\n');
+    frep('       ships the §1.-71 one. Both reconcile at bit level, which MEASURES that the\n');
+    frep('       minted h-vector is invariant to the host''s error-correction expression —\n');
+    frep('       what hVectors.m implies but nothing had tested. The §1.-74 defect was\n');
+    frep('       therefore a SIMULATION defect only: the expectation was always right.\n');
+    if ~ok5b, allpass = false; end
 end
 
 % --- WALL 6: THE TWIN-SIDE ZERO-LOADED-CHANNEL GUARD (register §1.-73; production
@@ -269,6 +313,84 @@ frep('       would be the very channel this wall exists to catch.\n');
 frep('       STATED LIMIT, inherited from Check J: a loading ratio is not a variance\n');
 frep('       contribution. This catches "the weight is orders of magnitude too small". It\n');
 frep('       cannot catch "the weight is right but the state never moves".\n');
+
+% ===================== THE STRUCTURAL SUPPLY SIDE: WALLS 7, 8, 9 =====================
+% Three walls the §1.-76 supply block owes, each with a negative control that can be
+% seen failing in the report (§1.-56).
+
+% --- WALL 7: the capital accumulation identity. Same class as WALL 2's res_AU_YER —
+% AU_KB and AU_KH were built in build_dbase.m as exact perpetual inventories of the
+% twin's own investment, so inverting them must return machine zero. The wall is
+% ABSOLUTE on $bn levels ~8e3, where double precision floors the residual at ~2e-12.
+% Carrying the stock in $m would have put that floor at ~1e-9 — the wall itself.
+frep('\nWALL 7 capital accumulation identity (register §1.-76):\n');
+ok7 = true;
+for v = {'res_AU_KB', 'res_AU_KH'}
+    r = residuals.(v{1}).data; r = r(isfinite(r));
+    m7 = max(abs(r));
+    frep('       max|%-11s| = %.3e (wall 1e-9 on $bn stocks ~8e3) : %s\n', v{1}, m7, string(m7 < 1e-9));
+    if ~(m7 < 1e-9), ok7 = false; end
+end
+% NEGATIVE CONTROL: what the same residual would be if the depreciation rate were
+% wrong by 1e-4/q. It is arithmetic on the inverted series rather than a re-solve, and
+% it demonstrates the wall's sensitivity rather than merely asserting it.
+kb_lag = dbase.AU_KB(firstinv+1:lastobs).data;
+ctrl7  = 1e-4*max(abs(kb_lag));
+frep('WALL 7 all capital identities invert to machine zero : %s\n', string(ok7));
+frep('WALL 7 NEGATIVE CONTROL — a depreciation rate wrong by 1e-4/q would put %.3e in\n', ctrl7);
+frep('       this residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl7/1e-9, string(ctrl7 > 1e-9));
+if ~ok7 || ~(ctrl7 > 1e-9), allpass = false; end
+
+% --- WALL 8: THE PRODUCTION FUNCTION HOLDS END TO END THROUGH THE SIMULATION. Not on
+% the database — that would only re-test build_dbase.m against itself — but on the
+% SIMULATED paths of WALL 1, so it tests the compiled equation, the cherrypicked
+% parameters and the solver together. This is the tot_parking T6 pattern (a homogeneity
+% identity tested through the simulation) applied to the CES.
+sg = pval('au_ces_sigma'); al = pval('au_ces_alpha'); gl = pval('au_ces_gamma_l');
+xi8   = (sg - 1)/sg;
+k8    = sim.AU_K(start_date:end_date).data;
+els8  = sim.AU_ELS_L(start_date:end_date).data;   % SIMULATED, not the database:
+% AU_ELS_L became endogenous at §1.-76 (it carries the live NAIRU margin), so reading it
+% off the database would have quietly turned this into a data-vs-data check.
+ys8   = sim.AU_YSTAR_L(start_date:end_date).data;
+ces   = @(a) gl + els8 + (1/xi8)*log(a*exp(xi8*(log(k8) - els8)) + (1 - a));
+w8    = max(abs(ces(al) - ys8));
+ok8   = w8 < 1e-10;
+frep('\nWALL 8 CES production function, END TO END THROUGH THE SIMULATION:\n');
+frep('       simulated AU_YSTAR_L vs the CES recomputed from the simulated AU_K and the\n');
+frep('       exogenous AU_ELS_L at sigma = %.4f, alpha = %.2f (both cherrypicked):\n', sg, al);
+frep('       max|diff| = %.3e (wall 1e-10) : %s\n', w8, string(ok8));
+c8 = max(abs(ces(al + 0.01) - ys8));
+frep('WALL 8 NEGATIVE CONTROL — the same comparison with the capital share perturbed by\n');
+frep('       0.01 gives %.3e, which MUST exceed the wall : %s\n', c8, string(c8 > 1e-10));
+if ~ok8 || ~(c8 > 1e-10), allpass = false; end
+frep('       STATED LIMIT: this tests that the model computes the CES it declares. It\n');
+frep('       does NOT test that the CES is the right production function — sigma and\n');
+frep('       alpha are IMPOSED from the compiled ll model and are not identified here.\n');
+
+% --- WALL 9: the output gap is mean-zero and driftless WITHOUT having been re-centred.
+% §1.-75's construction added mean(log Y - ystar) explicitly, which made any such check
+% a tautology. The structural gap's scale constant is pinned by the wp1044 normalisation
+% at a base period chosen as the quarter closest to potential, so the mean and the drift
+% are OUTCOMES and this wall can fail. It matters because every EC term that loads the
+% gap inherits a constant from a non-zero mean.
+yg   = dbase.AU_Y_GAP(firstinv:lastobs).data;
+yg   = yg(isfinite(yg));
+ng   = numel(yg);
+pfit = polyfit((1:ng)', yg, 1);
+mg   = mean(yg); dg = pfit(1)*ng;
+ok9  = abs(mg) < 5e-3 && abs(dg) < 2e-2;
+frep('\nWALL 9 output-gap centring and drift (NOT re-centred by construction):\n');
+frep('       mean(AU_Y_GAP) = %+.6f (wall |.| < 5e-3 = 0.5pp)\n', mg);
+frep('       drift over the sample = %+.6f (wall |.| < 2e-2 = 2pp), OLS slope %+.3e/q\n', dg, pfit(1));
+frep('WALL 9 the structural gap is centred and driftless on its own : %s\n', string(ok9));
+yg_c = yg + 0.02 + 0.03*((1:ng)'/ng);
+pf_c = polyfit((1:ng)', yg_c, 1);
+c9   = ~(abs(mean(yg_c)) < 5e-3 && abs(pf_c(1)*ng) < 2e-2);
+frep('WALL 9 NEGATIVE CONTROL — the same test on the gap plus a 2pp level shift and a\n');
+frep('       3pp sample drift comes out FALSE : %s\n', string(c9));
+if ~ok9 || ~c9, allpass = false; end
 
 frep('\n');
 if allpass

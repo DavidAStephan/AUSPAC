@@ -1,9 +1,10 @@
-au_ecm_pac_mining = 0.0444368233231766;
-au_ib_m_pac_L1 = 0.2061433702284089;
-au_ib_m_pcom_sr = 0.123075676234835;
-au_mining_tar_const = 5.58983795223874;
+au_ecm_pac_mining = 0.0347154759470009;
+au_ib_m_pac_L1 = 0.2310560810853541;
+au_ib_m_pcom_sr = 0.1012077944241537;
+au_ibm_leff = 1;
+au_mining_tar_const = -3.015828296616882;
 au_pcom_drift = 0.01001206001549778;
-h_pac_mining_constant = 0.00596565360470028;
+h_pac_mining_constant = 0.009559791483910939;
 h_pac_mining_var_AU_IB_M_O_lag_1 = 0;
-pac_mining_pac_growth_neutrality_correction = 0.1949554654897779;
+pac_mining_pac_growth_neutrality_correction = 0.2231660255711618;
 theta_ibm = 0.9949;

@@ -13,6 +13,8 @@ try
     dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
     monetary_irf;
     tot_parking;
+    govt_shock;
+    cutover_package;   % scoping §6 items 1 and 4 (§1.-76)
 catch ME
     fprintf('PARITY: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end

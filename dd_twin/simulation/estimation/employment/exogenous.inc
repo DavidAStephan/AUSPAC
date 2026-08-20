@@ -1,4 +1,5 @@
 varexo
+	AU_NSTAR_L
 	AU_N_O
 	AU_YER
 	AU_Y_GAP

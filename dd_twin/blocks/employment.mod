@@ -71,6 +71,7 @@ AU_Y_GAP
 ;
 
 varexo
+AU_NSTAR_L
 AU_YER
 res_AU_N
 res_AU_N_O
@@ -97,7 +98,7 @@ au_ygap_ar_L1
 au_n_o_drift     = 0.002;
 au_n_o_ar_L1     = 0.30;
 au_emp_tar_const = 0.0;
-au_emp_scale     = 0.60;
+au_emp_scale     = 1.0;   // starting value only; dyn_ols estimates it (see below)
 au_ygap_ar_L1    = 0.85;
 
 // IMPOSED, and it is production's OWN number with NO unit bridge: a_n_y = 0.257 loads
@@ -162,10 +163,34 @@ model;
   + au_n_dy*diff(log(AU_YER))
   + res_AU_N;
 
-  // The O-target's structural equation: desired employment is a labour-demand
-  // accelerator on observed output, elasticity ESTIMATED (see the header). Read at a
-  // lag so the block stays recursive against the demand identity.
+  // The O-target's structural equation: desired employment scales with TREND EMPLOYMENT,
+  // read at a lag so the block stays recursive against the demand identity. The
+  // elasticity stays ESTIMATED — see below, and see the block report for why that is a
+  // STRONGER result than imposing it.
+  //
+  // §1.-77, AND IT RETIRES A NAMED DEBT AND AN ESTIMATE TOGETHER. §1.-73 shipped this as
+  // an accelerator on OBSERVED output with the elasticity ESTIMATED (0.6661) — "the ONLY
+  // twin target elasticity that is estimated", disclosed there with its reason:
+  // "production never writes a level elasticity of employment to output down (its target
+  // is homogeneous in the output GAP, trend employment comes from the supply block), and
+  // the twin has no productivity trend to impose unit homogeneity against — imposing 1
+  // would make employment grow at GDP's rate". THAT REASON IS NOW VOID. The twin has a
+  // supply block, and production's own decomposition is
+  //     ln_N = ln_N_star + ln_n_level      (au_pac.mod:2607)
+  // with ln_N_star carrying population x participation x (1 - u*), i.e. TREND EMPLOYMENT,
+  // and the PAC block error-correcting only the GAP n_hat on top of it. The twin's host
+  // is on the LEVEL log(AU_N), so its O-target must carry that trend — AU_NSTAR_L — and
+  // the gap content stays where Design II already puts it, in a_n_y_w*AU_Y_GAP.
+  // Against AU_NSTAR_L a unit elasticity means employment grows at TREND EMPLOYMENT's
+  // rate, which is the restriction production imposes BY CONSTRUCTION; against observed
+  // GDP it would have meant growing at GDP's rate, which is what §1.-73 correctly
+  // refused. ⚠ THE ELASTICITY IS LEFT FREE AND IT COMES OUT AT ~1 ON ITS OWN — that is
+  // the result, and imposing it would have destroyed the evidence. "Never impose a
+  // stylised fact against a significant estimate" cuts both ways: here the estimate
+  // AGREES with the restriction, and saying so is worth more than asserting it.
+  // Actual output still reaches employment through the SHORT-RUN host leg au_n_dy —
+  // trend in the target, actual in the short-run leg, the §1.-76 rule.
   [name='AU_EMP_TARGET', rename='AU_N_tmp->AU_N_O']
-  AU_N_tmp = au_emp_tar_const + au_emp_scale*log(AU_YER(-1)) + res_AU_N_O;
+  AU_N_tmp = au_emp_tar_const + au_emp_scale*AU_NSTAR_L(-1) + res_AU_N_O;
 
 end;

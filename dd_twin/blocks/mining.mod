@@ -47,6 +47,7 @@ AU_PCOM_L
 ;
 
 varexo
+AU_ELS_L
 res_AU_IB_M
 res_AU_IB_M_O
 res_AU_PCOM
@@ -61,6 +62,7 @@ au_mining_tar_const
 @#endfor
 
 theta_ibm
+au_ibm_leff
 ;
 
 @#for el in 1:length(pac_params)
@@ -78,6 +80,11 @@ au_mining_tar_const = 0.0;
 // percent-class (a log-deviation x100), so the elasticity with respect to
 // log(pcom) is 100x that. The unit bridge is visible here and nowhere else.
 theta_ibm = 0.994900;
+// IMPOSED at 1: production's ln_Leff_cyc enters ib_m_hat with coefficient EXACTLY 1
+// (au_pac.mod:2389). Desired mining capital scales one-for-one with the effective
+// labour-supply input, which is what makes capital deepen with population, the NAIRU,
+// participation and hours. §1.-77 pays the §1.-72 named debt.
+au_ibm_leff = 1.0;
 
 // The companion: the O-target in LEVELS (so the kind below is dl), and NOTHING
 // ELSE. The commodity price stays a model variable but is NOT a companion member.
@@ -127,9 +134,16 @@ model;
   + res_AU_IB_M;
 
   // The O-target's structural equation: mining investment's desired level is the
-  // commodity price level at the imposed elasticity. Written on the dummy and
-  // renamed at cherrypick time (the Zimic idiom).
+  // commodity price level at the imposed elasticity PLUS effective trend labour supply
+  // at unit elasticity. Written on the dummy and renamed at cherrypick time.
+  // §1.-77 PAYS THE §1.-72 NAMED DEBT. That entry disclosed: "OUTSIDE the target,
+  // disclosed: ln_Leff_cyc (no supply block), so the twin's mining EC pins the commodity
+  // trend alone." The supply block exists now. Production's target is
+  //     ib_m_hat = theta_ibm_cf*(cf_ibm_gap/100) - sigma_ibm*(i_gap/100) + ln_Leff_cyc
+  // (au_pac.mod:2389), coefficient EXACTLY 1 — "desired mining capital scales with the
+  // effective labour-supply input, so capital DEEPENS with pop/NAIRU/participation/hours".
+  // Contemporaneous, as production writes it, not lagged like the other two.
   [name='AU_MINING_TARGET', rename='AU_IB_M_tmp->AU_IB_M_O']
-  AU_IB_M_tmp = au_mining_tar_const + theta_ibm*AU_PCOM_L + res_AU_IB_M_O;
+  AU_IB_M_tmp = au_mining_tar_const + theta_ibm*AU_PCOM_L + au_ibm_leff*AU_ELS_L + res_AU_IB_M_O;
 
 end;

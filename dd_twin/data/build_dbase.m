@@ -183,45 +183,141 @@ AU_ABS = AU_YER - AU_X + AU_M;
 % demand identity; the labour series give the twin its first SLACK objects.
 AU_G = align_on(qkey(P.date), P.A2304080V, mk);        % govt final consumption expenditure, cvm
 
+% ======================================================================
+% THE STRUCTURAL SUPPLY SIDE (register §1.-76). This replaces the §1.-75
+% trailing-mean filters. What is built here, and what each object IS:
+%
+%   AU_KB/AU_KH/AU_K — PERPETUAL-INVENTORY capital, from the twin's OWN
+%       investment flows at the compiled model's OWN depreciation rates
+%       (delta_k for business, delta_h for dwellings). In $bn: the /1000 is
+%       a VISIBLE unit bridge, and it is load-bearing — dynatol.f is an
+%       ABSOLUTE residual tolerance (§1.-73), so a stock carried in $m at
+%       ~8e6 would floor its identity residual at ~1e-9, exactly the gate's
+%       wall. At $bn it floors at ~2e-12.
+%   AU_ELS_L  — log EFFECTIVE trend labour input = trend efficiency x trend
+%       employment x trend hours. Exogenous: it is a trend.
+%   AU_NSTAR_L— log trend EMPLOYMENT (heads) = population x trend
+%       participation x (1 - NAIRU/100).
+%   AU_YSTAR_L— potential output. NOT built here as a level: it is an
+%       ENDOGENOUS CES production function in blocks/supply.mod over AU_K
+%       and AU_ELS_L, and what is written to the bridge is the same formula
+%       evaluated on data so the inversion has something to match.
+%   AU_PROD_TR— trend labour productivity = AU_YSTAR_L - AU_NSTAR_L, i.e.
+%       the production function's OWN trend productivity. This is the
+%       object the price target is a markup over (§1.-75), so it is the
+%       single most consequential series in this file.
+%   AU_UBAR   — the NAIRU. ⚠⚠ STILL A TREND OF THE UNEMPLOYMENT RATE AND
+%       NOT A STRUCTURAL OBJECT — see the disclosure in blocks/supply.mod.
+%       It is production's OWN NAIRU proxy (full-history two-sided
+%       HP(lambda=1e5), data/build_u_meas_rep_observable.m) rather than the
+%       one-sided 40-quarter trailing mean it replaces, which carried a
+%       measured 0.68pp end-of-sample bias.
+%
+% The labour objects are built on the LABOUR SERIES' OWN 1978Q1 grid and
+% aligned afterwards: a two-sided filter and a break-dated trend are both
+% much better determined over 192 quarters than over the manual panel's 132.
 L        = readtable(fullfile(root, '..', '..', 'data', 'labour_macro_series.csv'));
 lk       = qkey(L.date);
 AU_U     = align_on(lk, L.unemployment_rate_sa, mk);           % unemployment rate, PERCENT
-AU_LF    = align_on(lk, L.labour_force_000_sa, mk);            % labour force, thousands
 
-% NAIRU proxy and potential output, BOTH pilot-only constructions and disclosed as
-% such. The twin has no structural supply block; what it has is the same trailing-mean
-% idiom AU_H_Q_YER already uses, applied to two objects:
-%   u_bar     — a trailing 40q mean of the unemployment rate;
-%   prod_trend— a trailing 40q mean of productivity GROWTH, CUMULATED (a trailing mean
-%               of the productivity LEVEL would lag a trending series by ~20 quarters).
-% Potential output is then potential employment x trend productivity, re-centred so the
-% resulting gap is mean-zero over the sample — the level of a potential-output object
-% built this way carries no information and the re-centring says so out loud.
-AU_UBAR = NaN(size(AU_U));
-for t = 1:numel(AU_U)
-    w = max(1, t-39):t;
-    AU_UBAR(t) = mean(AU_U(w), 'omitnan');
-end
-prod_l  = log(AU_YER) - log(AU_N);
-dprod   = [NaN; diff(prod_l)];
-gprod   = NaN(size(dprod));
-for t = 2:numel(dprod)
-    w = max(2, t-39):t;
-    gprod(t) = mean(dprod(w), 'omitnan');
-end
-prod_tr = NaN(size(prod_l));
-first_ok = find(isfinite(prod_l), 1);
-prod_tr(first_ok) = prod_l(first_ok);
-for t = (first_ok+1):numel(prod_l)
-    if isfinite(gprod(t)), prod_tr(t) = prod_tr(t-1) + gprod(t); end
-end
-n_star_l   = log(AU_LF*1000 .* (1 - AU_UBAR/100));
-ystar_raw  = n_star_l + prod_tr;
-AU_YSTAR_L = ystar_raw + mean(log(AU_YER) - ystar_raw, 'omitnan');
-AU_Y_GAP   = log(AU_YER) - AU_YSTAR_L;                 % FRACTION class (0.01 = 1pp)
-AU_PROD_TR = prod_tr;   % TREND log labour productivity — the price block's target uses
-                        % this rather than actual productivity (§1.-75; see prices.mod)
-AU_U_GAP   = AU_U - AU_UBAR;                           % PERCENT class (pp)
+ld  = L.date;  nL = numel(ld);  tl = (1:nL)';
+Ul    = L.unemployment_rate_sa;
+LFl   = L.labour_force_000_sa;
+LFPRl = L.participation_rate_sa;
+HRSl  = L.avg_monthly_hours_per_worker_sa;
+
+UBARl = hp_trend(Ul, 1e5);
+UGAPl = Ul - UBARl;
+
+% Trend participation and trend hours: a BROKEN DETERMINISTIC TREND (breaks 2002Q2
+% and 2008Q3) plus a COVID level shift plus a CYCLICAL term on the unemployment gap.
+% Trend = the fit MINUS the cyclical part, so the labour-hoarding and discouraged-
+% worker cycles are removed by an economic relation rather than by a window. The
+% break dates and the COVID handling are the model's own — FR-BDF wp1044 Eq 7, as
+% implemented in data/estimate_trend_efficiency.m.
+[LT1, LT2, LT3, LC1, LC2] = trend_basis(ld, tl);
+[LFPR_TR, lfp_c, rl] = detrend_cyc(log(LFPRl), UGAPl, LT1, LT2, LT3, LC1, LC2);
+[HRS_TR,  hrs_c, rh] = detrend_cyc(log(HRSl),  UGAPl, LT1, LT2, LT3, LC1, LC2);
+
+% Trend employment. LF/LFPR is population, so the ACTUAL participation rate cancels
+% and only the TREND one survives — which is why no ERP series is needed here at all
+% (data/abs_3101_erp_q.csv ends 2025Q3, a quarter before the labour panel, and would
+% have shortened every derived range for nothing).
+NSTARl = 1000 * LFl .* exp(LFPR_TR) ./ LFPRl .* (1 - UBARl/100);
+LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour input, hours
+
+AU_UBAR    = align_on(lk, UBARl,        mk);
+AU_U_GAP   = AU_U - AU_UBAR;                                   % PERCENT class (pp)
+AU_NSTAR_L = align_on(lk, log(NSTARl),  mk);
+lstar_l    = align_on(lk, log(LSTARl),  mk);
+hrs_q      = align_on(lk, HRSl,         mk);
+kabs_q     = align_on(lk, L.capital_nonfarm_cvm_annual_interp, mk);   % $m, ANNUAL INTERP
+
+% --- capital. Two stocks, because one depreciation rate cannot serve both: the
+% compiled model itself carries delta_k for business capital and delta_h for
+% dwellings, and a single-stock PIM at delta_k undershoots the ABS stock's growth by
+% 23% against the two-stock's 10% (measured). The ABS series is used ONCE, as the
+% level anchor, and is otherwise a comparator: it is annual and linearly interpolated,
+% so it carries no quarterly information, and it cannot be an endogenous state with an
+% exact accumulation identity to wall-test.
+delta_k = 0.0134;    % compiled model, au_pac.mod:1253
+delta_h = 0.00718;   % compiled model, au_pac.mod:1597
+sh_dw   = 3113167/8888463;   % k_dwellings/k_all, 2025 (data/market_sector_capital.csv)
+AU_KB   = pim_stock(AU_IB_M + AU_IB_NM, delta_k, (1 - sh_dw)*kabs_q);
+AU_KH   = pim_stock(AU_IH,              delta_h, sh_dw       *kabs_q);
+AU_K    = AU_KB + AU_KH;
+
+% --- CES. sigma_nm and alpha_nm are IMPOSED from the compiled model: they are the
+% pair au_pac.mod:2480 actually writes into ln_QN_nm. The scale gamma is pinned by
+% FR-BDF wp1044 §3.1.2 innovation 1 — the normalisation K = E*L at a base period,
+% giving gamma = Y/K there — and the base period is chosen STRUCTURALLY, as the
+% quarter where the economy is closest to potential (|u - NAIRU| minimal). It is NOT
+% chosen to make the gap mean-zero: that is what leaves the mean-zero check able to
+% fail (§1.-56).
+sigma_nm = 0.5366;   % compiled model, au_pac.mod:1115
+alpha_nm = 0.35;     % compiled model, au_pac.mod:1570
+xi       = (sigma_nm - 1)/sigma_nm;
+L_act    = AU_N .* hrs_q;                                      % ACTUAL labour input, hours
+cand     = find(isfinite(AU_U_GAP) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
+[~, ibase] = min(abs(AU_U_GAP(cand)));  ibase = cand(ibase);
+au_ces_gamma = AU_YER(ibase)/AU_K(ibase);
+
+% Efficiency: invert the CES at ACTUAL inputs, then take the wp1044 Eq-7 BROKEN
+% DETERMINISTIC TREND of it. Deterministic is the point — a trend that cannot bend to
+% the cycle cannot hand the price target a procyclical unit labour cost, which is the
+% §1.-75 pathology this whole item exists downstream of.
+el = ((AU_YER/au_ces_gamma).^xi - alpha_nm*AU_K.^xi)/(1 - alpha_nm);
+el(el <= 0) = NaN;
+lE = log(el.^(1/xi) ./ L_act);
+[MT1, MT2, MT3, MC1, MC2] = trend_basis(T.date, (1:numel(AU_YER))');
+[lEbar, ~, re] = detrend_cyc(lE, zeros(size(lE)), MT1, MT2, MT3, MC1, MC2);
+
+% ⚠ THE NAIRU IS CARRIED AS A SEPARATE FACTOR, not folded into the trend labour input,
+% and that is what makes it a MODEL STATE rather than a bridge constant. AU_NSUP_L and
+% AU_LSUP_L are trend labour supply in heads and in hours EXCLUDING the (1 - u*/100)
+% factor; blocks/supply.mod multiplies it back in. Without this split a NAIRU shock —
+% one of the ten certified standard shocks — has no transmission at all in the twin,
+% because AU_UBAR would only ever have entered through data already built.
+AU_NSUP_L  = align_on(lk, log(1000*LFl .* exp(LFPR_TR) ./ LFPRl), mk);   % log trend heads ex-NAIRU
+AU_LSUP_L  = AU_NSUP_L + align_on(lk, HRS_TR, mk);                       % log trend hours ex-NAIRU
+AU_EFF_L   = lEbar;                                                      % log trend efficiency
+AU_ELS_L   = lEbar + lstar_l;                                  % log effective trend labour
+AU_YSTAR_L = log(au_ces_gamma) + AU_ELS_L + (sigma_nm/(sigma_nm - 1)) * ...
+             log( alpha_nm*exp(xi*(log(AU_K) - AU_ELS_L)) + (1 - alpha_nm) );
+AU_Y_GAP   = log(AU_YER) - AU_YSTAR_L;                         % FRACTION class (0.01 = 1pp)
+AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;                          % TREND log labour productivity
+
+% ONE SOURCE for the five calibrated supply constants. blocks/supply.mod carries
+% placeholders and blocks/supply.m overwrites them from this file, so the constants the
+% series were BUILT with and the constants the model SOLVES with cannot diverge.
+au_ces_gamma_l = log(au_ces_gamma);
+save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
+     'au_ces_gamma_l');
+
+supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, AU_KH, ...
+    kabs_q, AU_IB_M + AU_IB_NM + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
+    au_ces_gamma, ibase, re, rl, rh, lfp_c, hrs_c, AU_Y_GAP, AU_PROD_TR, AU_YER, AU_N, ...
+    AU_NSTAR_L, ld, UBARl, Ul);
 
 % The demand identity now carries dwelling investment, net exports AND government
 % consumption, so it is computed HERE, after every component it nets out exists. What
@@ -244,22 +340,237 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ', ...
          'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS', ...
-         'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR'};
+         'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
+         'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L'};
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS ...
-                 AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR], q1, names);
+                 AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
+                 AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
+                 AU_NSUP_L AU_LSUP_L AU_EFF_L], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
 for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N', ...
          'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
-         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_G','AU_U','AU_U_GAP','AU_Y_GAP'}
+         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
+         'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));
+end
+end
+
+function supply_construction_report(root, dts, U, UBAR, UGAP, K, KB, KH, KABS, INV, ...
+    delta_k, delta_h, sigma_nm, alpha_nm, gam, ibase, re, rl, rh, lfp_c, hrs_c, ...
+    YGAP, PRODTR, Y, N, NSTAR_L, ld, UBARl, Ul)
+% Everything the structural supply side is, measured, in one tracked artefact. The
+% BLOCK report says what the block estimates; this says what the DATA objects are and
+% how each compares with the filter it replaced.
+p = fullfile(root, 'supply_construction_report.txt');
+fid = fopen(p, 'w');
+f = @(varargin) fprintf(fid, varargin{:});
+f('dd-twin STRUCTURAL SUPPLY SIDE — construction record (register §1.-76)\n');
+f('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+f('WHAT THIS REPLACES (§1.-75''s three trailing-mean filters):\n');
+f('  AU_UBAR     40q trailing mean of u        -> full-history two-sided HP(1e5)\n');
+f('  AU_YSTAR_L  potential emp x cumulated MA  -> CES PRODUCTION FUNCTION over a\n');
+f('                                               perpetual-inventory capital stock\n');
+f('  AU_PROD_TR  cumulated MA of productivity  -> Y*/N*, the production function''s own\n\n');
+
+f('--- 1. THE NAIRU. ⚠⚠ STILL NOT A STRUCTURAL OBJECT, AND SAID PLAINLY -----\n');
+f('Two structural constructions were built and BOTH FAILED, measured, before this one\n');
+f('was adopted:\n');
+f('  (a) WAGE PHILLIPS CURVE, NAIRU an unobserved AR(rho_ustar=0.97) state estimated by\n');
+f('      maximum likelihood with a Kalman filter. ML PILED UP at signal/noise 1e-6 and\n');
+f('      returned a CONSTANT NAIRU of 6.28pp with a slack coefficient of -0.019. That is\n');
+f('      the repo''s own `project_au_flat_phillips` finding arriving from a new direction.\n');
+f('  (b) OKUN, NAIRU = u minus the output-gap-implied cycle, (rho,omega) chosen to make\n');
+f('      the NAIRU as smooth as possible. DEGENERATE: the NAIRU re-enters potential\n');
+f('      output through the labour-supply term (1-u*) at CES weight 1-alpha = 0.65, and\n');
+f('      the fixed point collapses onto u* = u — y_gap sd 0.9%%, u_gap sd 0.33pp, i.e. no\n');
+f('      cycle at all. THE CIRCULARITY IS THE FINDING: an output-gap-identified NAIRU\n');
+f('      cannot coexist with a NAIRU-dependent potential output.\n');
+f('So AU_UBAR is a TREND OF THE UNEMPLOYMENT RATE — but production''s own one, ported\n');
+f('verbatim from data/build_u_meas_rep_observable.m ("slow-NAIRU proxy, consistent with\n');
+f('rho_ustar=0.97"), fitted over the labour series'' full 1978Q1 history.\n');
+okl = find(isfinite(UBARl));
+f('  NAIRU %s..%s : %.2f -> %.2f pp (min %.2f max %.2f)\n', ...
+   datestr(ld(okl(1))), datestr(ld(okl(end))), UBARl(okl(1)), UBARl(okl(end)), min(UBARl(okl)), max(UBARl(okl)));
+f('  u_gap mean %+.4f sd %.4f pp | sd(delta NAIRU) %.5f pp/q\n', ...
+   mean(UGAP,'omitnan'), std(UGAP,'omitnan'), std(diff(UBARl(okl))));
+nL = numel(Ul); UB40 = nan(nL,1);
+for t = 1:nL, UB40(t) = mean(Ul(max(1,t-39):t), 'omitnan'); end
+f('  ⚠ A DEFECT IN THE INCUMBENT, MEASURED: the 40-quarter trailing mean is ONE-SIDED.\n');
+f('    At %s it reads %.2f pp against an actual %.2f and an HP trend of %.2f — a\n', ...
+   datestr(ld(okl(end))), UB40(okl(end)), Ul(okl(end)), UBARl(okl(end)));
+f('    %.2f pp END-OF-SAMPLE BIAS, i.e. a permanent phantom unemployment gap of that\n', UB40(okl(end)) - UBARl(okl(end)));
+f('    size sitting under every block that loads slack. corr(HP, trailing) = %.3f.\n', ...
+   corr(UBARl(okl), UB40(okl)));
+f('  NAMED DEBT (open): a structural NAIRU. What it would take is a jointly estimated\n');
+f('  wage-price system with a labour-supply block, i.e. the object (a) failed to\n');
+f('  identify on 33 years of AU data with the twin''s reduced-form wage equation.\n');
+
+f('\n--- 2. CAPITAL ---------------------------------------------------------\n');
+ok = find(isfinite(K) & isfinite(KABS));
+f('TWO perpetual-inventory stocks, each at the compiled model''s OWN rate:\n');
+f('  business (AU_IB_M + AU_IB_NM) at delta_k = %.5f\n', delta_k);
+f('  dwellings (AU_IH)             at delta_h = %.5f\n', delta_h);
+f('Carried in $bn — a VISIBLE /1000 from the cvm $m flows, and load-bearing: dynatol.f\n');
+f('is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock''s identity residual\n');
+f('would floor at ~1e-9, exactly the gate''s wall. At $bn it floors at ~2e-12.\n');
+g2 = diff(log(K(ok))); ga = diff(log(KABS(ok)/1000));
+f('  PIM (shipped)        %s..%s : %.0f -> %.0f $bn, mean dlogK %.5f/q\n', ...
+   datestr(dts(ok(1))), datestr(dts(ok(end))), K(ok(1)), K(ok(end)), mean(g2,'omitnan'));
+f('  ABS annual-interp    same window        : %.0f -> %.0f $bn, mean dlogK %.5f/q\n', ...
+   KABS(ok(1))/1000, KABS(ok(end))/1000, mean(ga,'omitnan'));
+f('  growth ratio %.3f, terminal level ratio %.3f, corr(dlogK) %.3f\n', ...
+   mean(g2,'omitnan')/mean(ga,'omitnan'), K(ok(end))/(KABS(ok(end))/1000), corr(g2,ga));
+f('  business / dwelling split at the end: %.0f / %.0f $bn ; mean I/K %.5f/q\n', ...
+   KB(ok(end)), KH(ok(end)), mean(INV(ok)./(1000*K(ok)),'omitnan'));
+f('  WHICH ONE IS USED, AND WHY — the PIM. (i) the ABS series is ANNUAL and linearly\n');
+f('  interpolated, so it carries no genuine quarterly information; (ii) only a stock\n');
+f('  accumulated from the twin''s OWN investment can be an endogenous state with an\n');
+f('  exact accumulation identity to wall-test, which is the whole point of making\n');
+f('  potential output structural. A single-stock PIM at delta_k was also built: it\n');
+f('  undershoots the ABS growth by 23%% against the two-stock''s 10%%, which is what\n');
+f('  settled the two-rate split. The residual ~9%% level gap is PUBLIC INVESTMENT,\n');
+f('  which §1.-75 already disclosed the twin does not separately identify.\n');
+
+f('\n--- 3. THE CES PRODUCTION FUNCTION -------------------------------------\n');
+f('  sigma_nm = %.4f, alpha_nm = %.2f — IMPOSED, both read off the compiled model.\n', sigma_nm, alpha_nm);
+f('  They are the pair au_pac.mod:2480 actually writes into ln_QN_nm. sigma_ces =\n');
+f('  0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate) and is printed\n');
+f('  here as a comparator only.\n');
+f('  scale gamma pinned by the wp1044 §3.1.2 normalisation K = E*L at a base period:\n');
+f('    base = %s, |u - NAIRU| = %.4f pp  ->  gamma = Y/K = %.4f\n', datestr(dts(ibase)), abs(UGAP(ibase)), gam);
+f('    ⚠ the base period is chosen STRUCTURALLY (closest to potential), NOT to centre\n');
+f('    the gap. That is what leaves the mean-zero check in gates/pilot_gate.m able to\n');
+f('    FAIL (§1.-56: a control that cannot visibly fail proves nothing).\n');
+f('  trend efficiency = the wp1044 Eq-7 BROKEN DETERMINISTIC TREND of the inverted-CES\n');
+f('  Solow residual (breaks 2002Q2 / 2008Q3 + a COVID level shift). Deterministic is\n');
+f('  the point: a trend that cannot bend to the cycle cannot hand the price target a\n');
+f('  procyclical unit labour cost — the §1.-75 pathology this item sits downstream of.\n');
+f('    regime growth  pre-2002Q2 %.4f%%/q | 2002Q2-2008Q3 %.4f%%/q | post-2008Q3 %.4f%%/q\n', ...
+   100*re(1), 100*re(2), 100*re(3));
+f('    g_prod (compiled comparator) = 0.40 %%/q — the three regimes bracket it, and the\n');
+f('    decline is the measured AU productivity slowdown, not a fitting artefact.\n');
+f('    R2 %.4f, residual sd %.5f\n', re(4), re(5));
+f('  trend participation: cyclical coeff on u_gap %+.6f /pp, R2 %.4f, regime growth %.4f/%.4f/%.4f %%/q\n', ...
+   lfp_c, rl(4), 100*rl(1), 100*rl(2), 100*rl(3));
+f('  trend hours        : cyclical coeff on u_gap %+.6f /pp, R2 %.4f, regime growth %.4f/%.4f/%.4f %%/q\n', ...
+   hrs_c, rh(4), 100*rh(1), 100*rh(2), 100*rh(3));
+f('  both cyclical coefficients are NEGATIVE as theory requires (discouraged workers,\n');
+f('  labour hoarding); production''s comparators are alpha_lfp_u = -0.15 with rho_lfp =\n');
+f('  0.85 and alpha_h_y = 0.50 with rho_h = 0.70 — DIFFERENT OBJECTS (production drives\n');
+f('  hours off the OUTPUT gap), printed as comparators and never matched to.\n');
+
+f('\n--- 4. THE OUTPUT GAP AND TREND PRODUCTIVITY ---------------------------\n');
+okg = find(isfinite(YGAP));
+pf = polyfit((1:numel(okg))', YGAP(okg), 1);
+f('  AU_Y_GAP %s..%s : mean %+.6f, sd %.5f, min %+.4f, max %+.4f\n', ...
+   datestr(dts(okg(1))), datestr(dts(okg(end))), mean(YGAP(okg)), std(YGAP(okg)), min(YGAP(okg)), max(YGAP(okg)));
+f('  drift: OLS slope %+.3e/q = %+.3f pp over the sample\n', pf(1), 100*pf(1)*numel(okg));
+f('  ⚠ NOT RE-CENTRED. §1.-75''s construction added mean(log Y - ystar) explicitly; this\n');
+f('  one does not, and the mean above is what the production function delivers on its\n');
+f('  own. That is the difference between a check and a tautology.\n');
+% the incumbent filter gap, rebuilt here for the comparison
+nT = numel(Y); pl = log(Y) - log(N); dp = [nan; diff(pl)]; gp = nan(nT,1);
+for t = 2:nT, gp(t) = mean(dp(max(2,t-39):t), 'omitnan'); end
+ptr = nan(nT,1); fo = find(isfinite(pl),1); ptr(fo) = pl(fo);
+for t = fo+1:nT, if isfinite(gp(t)), ptr(t) = ptr(t-1) + gp(t); end, end
+jj = isfinite(YGAP) & isfinite(UGAP);
+f('  corr(AU_Y_GAP, -u_gap) = %+.3f — a GENUINE validation: u_gap is built from the\n', corr(YGAP(jj), -UGAP(jj)));
+f('  unemployment rate alone and y_gap from the production function alone, so their\n');
+f('  agreement is not construction. (Under the rejected Okun NAIRU it would have been.)\n');
+dy = [nan; diff(log(Y))];
+for c = {'AU_PROD_TR (production function Y*/N*)', PRODTR; 'incumbent cumulated trailing mean', ptr}'
+    x = c{2}; dx = [nan; diff(x)]; m = isfinite(dx) & isfinite(dy);
+    X = [ones(sum(m),1), dy(m)]; b = X\dx(m);
+    f('  %-38s d PROD_TR / d log Y = %+.5f\n', c{1}, b(2));
+end
+f('  ⚠ THE DECISIVE FACT IS A WIRING FACT, NOT A CORRELATION. In the joint model\n');
+f('  AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L with AU_NSTAR_L and the efficiency trend\n');
+f('  EXOGENOUS, so the ONLY channel by which a shock can move trend productivity is\n');
+f('  the capital stock: at I/K = %.5f/q a sustained 0.02%% investment fall moves K by\n', mean(INV(ok)./(1000*K(ok)),'omitnan'));
+f('  ~7e-3%% over 20 quarters and Y* by alpha times that — four orders below the\n');
+f('  certified inflation peak. The in-sample elasticity above is dominated by the\n');
+f('  COVID level shift and is NOT the model-side response.\n');
+fclose(fid);
+fprintf('build_dbase: supply construction record -> %s\n', p);
+end
+
+function [T1, T2, T3, C1, C2] = trend_basis(dts, tt)
+% Broken-trend + COVID basis, FR-BDF wp1044 Eq 7 as implemented in
+% data/estimate_trend_efficiency.m: two productivity breaks (2002Q2, 2008Q3), a COVID
+% LEVEL shift over 2020Q2-2021Q4 and a separate dummy for the two lockdown quarters.
+% The break dates are the model's own; they are not re-searched here, and the fitted
+% regime growth rates are REPORTED so a bad break shows up as a bad rate.
+b1 = find(year(dts) == 2002 & quarter(dts) == 2, 1);
+b2 = find(year(dts) == 2008 & quarter(dts) == 3, 1);
+T1 = min(tt, b1) - 1;
+T2 = max(0, min(tt, b2) - b1);
+T3 = max(0, tt - b2);
+C1 = double((year(dts) == 2020 & quarter(dts) >= 2) | year(dts) == 2021);
+C2 = double(year(dts) == 2020 & ismember(quarter(dts), [2 3]));
+end
+
+function [tr, cyc_coef, reg] = detrend_cyc(y, ugap, T1, T2, T3, C1, C2)
+% Broken deterministic trend + COVID dummies + an OPTIONAL cyclical term on the
+% unemployment gap. TREND = the fit MINUS the cyclical part. Pass a zero ugap to fit
+% the trend alone (that is the efficiency case: its cycle is what the gap IS).
+usec = any(ugap ~= 0 & isfinite(ugap));
+X = [ones(size(y)), T1, T2, T3, C1, C2];
+if usec
+    X = [X, ugap];
+    g = isfinite(y) & isfinite(ugap);
+else
+    g = isfinite(y);
+end
+b  = X(g,:)\y(g);
+tr = X(:,1:6)*b(1:6);
+if usec, cyc_coef = b(7); else, cyc_coef = 0; end
+r   = y(g) - X(g,:)*b;
+reg = [b(2), b(3), b(4), 1 - var(r)/var(y(g)), std(r)];
+end
+
+function trend = hp_trend(y, lambda)
+% Two-sided HP. VERBATIM port of hp_trend_loc in data/build_u_meas_rep_observable.m
+% (itself a copy of the local hp_trend in data/compute_trend_objects.m:308), so the
+% twin's NAIRU proxy is the SAME OBJECT production's 11th observable is built from
+% rather than a second construction that happens to look like it.
+y = y(:); n = numel(y); trend = nan(n,1);
+vi = find(~isnan(y));
+if numel(vi) < 4, return, end
+lo = vi(1); hi = vi(end); span = lo:hi; ys = y(span);
+nm = isnan(ys);
+if any(nm)
+    idx = find(~nm);
+    ys = interp1(idx, ys(idx), 1:numel(ys), 'linear')';
+end
+ns = numel(ys); e = ones(ns,1);
+D2 = spdiags([e, -2*e, e], 0:2, ns-2, ns);
+trend(span) = (speye(ns) + lambda*(D2'*D2))\ys;
+end
+
+function K = pim_stock(I, delta, anchor_m)
+% Perpetual inventory in $bn from a cvm $m flow. ONE anchor: the first quarter where
+% both the flow and the benchmark stock are observed. Deliberately not re-benchmarked
+% afterwards — a re-benchmarked stock is no longer an exact accumulation of the
+% model's own investment and the identity wall would be testing nothing.
+K  = nan(size(I));
+ok = find(isfinite(I) & isfinite(anchor_m));
+if isempty(ok), return, end
+i0 = ok(1) + 1;
+K(i0-1) = anchor_m(i0-1)/1000;
+for t = i0:numel(I)
+    if isfinite(I(t)) && isfinite(K(t-1))
+        K(t) = (1 - delta)*K(t-1) + I(t)/1000;
+    end
 end
 end
 

@@ -97,6 +97,110 @@ for the production model.**
     of the companion;
   - **wrap `pac.print`**: it crashes on a composite target (`print_expectations.m:442`). Its
     `.inc` artefacts are written before the crash — read those instead.
+- **The supply side is STRUCTURAL, except the NAIRU, and the split is stated everywhere it
+  matters** (§1.-76). Potential output is a CES production function over a perpetual-inventory
+  capital stock and trend effective labour, at the `sigma_nm`/`alpha_nm` the compiled model
+  writes into `ln_QN_nm`; capital accumulates the twin's OWN investment, so potential is an
+  endogenous state reading ACTUAL capital (production's standing ruling). Trend productivity is
+  that function's own `Y*/N*`, with a wp1044 Eq-7 BROKEN DETERMINISTIC efficiency trend — a
+  trend that cannot bend to the cycle, which is what the §1.-75 price-sign result required.
+  ⚠⚠ **The NAIRU is NOT structural and is a NAMED DEBT.** It is a trend of the unemployment
+  rate — production's own HP(1e5) proxy from `data/build_u_meas_rep_observable.m`, not the
+  one-sided 40-quarter trailing mean it replaced (which carried a MEASURED 0.68pp
+  end-of-sample bias: a permanent phantom slack gap under every block that loads it). Two
+  structural constructions were built and both failed, measured in
+  `data/supply_construction_report.txt`: **(a)** a wage-Phillips-curve NAIRU as an unobserved
+  AR(0.97) state estimated by ML piles up at signal/noise 1e-6 and returns a CONSTANT 6.28pp
+  with a slack coefficient of −0.019; **(b)** an Okun-identified NAIRU is CIRCULAR — the NAIRU
+  re-enters potential output through the labour-supply term at CES weight 0.65, so the fixed
+  point collapses onto u* = u (y_gap sd 0.9%, u_gap sd 0.33pp, no cycle at all).
+  **The circularity generalises: a NAIRU identified FROM the output gap has no independent
+  content in any model whose potential output needs employment at the NAIRU.** Production
+  escapes it the same way the twin now does — `u_star_gap` exogenous, AR(0.97), calibrated.
+- **Carry a big stock in $bn, not $m, and it is not cosmetic.** `dynatol.f` is an ABSOLUTE
+  residual tolerance (below), so a capital stock at ~8e6 floors its accumulation identity's
+  residual at ~1e-9 — the gate's own wall. At $bn it floors at ~2e-12. The `/1000` is written
+  visibly at the flow, per the two-unit-classes doctrine.
+- ⚠⚠ **The wage and price targets must use the SAME productivity concept, and until §1.-76 they
+  did not.** This is the second finding of the §1.-75 class. The wage target imposed unit
+  homogeneity in ACTUAL productivity `P·Y/N` while the price target had imposed it in TREND
+  unit labour cost since §1.-75, so the two error corrections pinned `log W − log P` to two
+  different objects. They agreed only while `AU_PROD_TR` was a moving average OF actual
+  productivity — which is why nothing caught it — and stopped agreeing the moment potential
+  output became a production function. **The symptom was `tot_parking` WALL T6 firing at
+  7.4e-03 against a 5e-03 wall on a permanent ToT shock**, and the cause is real: a commodity
+  boom raises mining investment, hence capital, hence potential output and trend productivity,
+  while ACTUAL productivity does not follow (output is demand-determined and the employment
+  target's output elasticity is 0.666, not 1). **The fix is a port**: production's wage
+  equation indexes to `dln_prod = dln_lambdaN`, the labour-augmenting TREND. Rule: **trend in
+  the target, actual in the short-run host leg, in both blocks.**
+- ⚠ **A wall written against a target's SPECIFICATION goes stale when that specification
+  changes, and it will keep passing.** T6 was written at §1.-74 against actual productivity,
+  §1.-75 moved the price target to trend, and T6 was not revisited — for one session it tested
+  an identity the model no longer imposed, and survived only because the then-filter
+  `AU_PROD_TR` was inert under the shock it was tested with. When a target changes, re-read
+  every wall that names the object it dropped.
+- ⚠⚠⚠ **THE NO-SHOCK BASELINE IS ONLY USABLE TO ~Q137, AND EVERY LONG-RUN PARITY WALL WAS
+  BEING READ OFF IT** (§1.-77, measured). §1.-72 found the mining share of GDP at Q240 was
+  0.309 against 0.028 at launch and issued the rule *"read long-horizon SHARES at the launch
+  point, never the terminal one"* — but that rule was applied to the REPORTING and the WALLS
+  are all read at the terminal quarter. Measured now: the twin's demand shares leave a
+  [0.5×, 2×] band of their launch values from **Q137**, imports reach **13× GDP** by Q520, and
+  the backward Newton itself **fails around Q558**. `tot_parking` now derives its horizon as
+  `min(T_ec, T_valid)` with `T_valid` measured from the baseline inside the script, and a wall
+  whose criterion is a LIMIT of the slow mining error correction goes **UNAVAILABLE rather
+  than false** when the baseline cannot reach it. Which walls those are is a stated criterion,
+  not a choice of convenience: T2 and T3 are limits; T1 is exact at any horizon; T4 and T6
+  have fast error corrections and stay evaluated; T5a/T5b are impact tests.
+  ⚠ **A wall can fail for a reason that has nothing to do with what it tests.** T6 read
+  1.09e-02 against a 5e-03 wall purely because it was evaluated at Q346 on a degenerate path;
+  bounded to Q137 it reads 2.657e-03 and passes. That is the §1.-76 guard lesson twice over.
+- ⚠⚠ **PORTING A TARGET DRIVER WITHOUT ITS STOCK-FLOW CLOSURE IS A HALF-PORT, AND IT
+  DESTABILISES** (§1.-77, measured). Production's `ib_hat` scales with CAPITAL-INCLUSIVE
+  potential `ln_QN_nm_cyc`; that form was tried in the twin and business investment's share of
+  GDP passed 2× its launch value by **Q128** and reached **13×** by Q520. The driver is not the
+  problem — the missing restriction is. Production ties the investment FLOW to the capital
+  STOCK through the BGP loading `dln_k = (1−δ−g)dln_k(-1) + (δ+g)(dln_ib − g_ib)`
+  (`au_pac.mod:2364`), so its deepening loop has a fixed point; the twin drives a flow toward a
+  LEVEL target with no I/K restriction anywhere, so the same driver compounds. The twin uses
+  the EXOGENOUS labour trend instead — the form production's own comment describes — and an
+  I/K stock-flow closure is a NAMED DEBT.
+- **A declared-but-unread `varexo` is a HARD PREPROCESSOR ERROR in Dynare 7**, not a warning:
+  `ERROR: AU_YER not used in model block`. That is a free liveness check and worth knowing — it
+  is the mirror of what `find_dead_names.py` has to work to establish on the production side.
+  (An unused *parameter* is only a warning, so the check is one-sided.) Met at §1.-77 when the
+  business-investment scale driver moved from observed GDP to potential output and `AU_YER`
+  stopped being read.
+- ⚠⚠ **A COMMENT IN `au_pac.mod` CONTRADICTS ITS OWN EQUATION about which object the non-mining
+  investment target scales with** (§1.-77, a production READING — nothing in `dynare/` was
+  touched). `:2489` says of `ln_Leff_cyc`: *"ib_hat keys off THIS (exogenous) instead of
+  potential, so capital can't chase its own output contribution → the deepening loop is broken
+  (k*→0)"*. The equation at `:2147` keys off `ln_QN_nm_cyc`, which IS capital-inclusive
+  (`dln_y_star_nm` carries `alpha_nm*dln_k_nm`, `:2425`), and the loop closes through
+  `dln_k_nm ← dln_k ← dln_ib`. `ib_hat` is the live `pac_ib_nm` target in both regimes
+  (`:2224`, `:2226`). The FR-BDF anti-deepening fix was applied to `ih_hat` (`:2192`) and
+  `ib_m_hat` (`:2389`) but **not** to `ib_hat`. Consequence, arithmetic: long-run desired
+  capital solves `k = leff − sigma_nm·rKB/(1−alpha_nm)`, so the user-cost elasticity is
+  **0.8255** rather than `sigma_nm` = 0.5366 — a **53.8 % amplification**; the labour-supply
+  elasticity is 1 either way so the BGP is unaffected. **The twin ports the EQUATION**, per the
+  repo's own doctrine that the compiled model is authoritative and prose never is.
+- **Step 5's mint units are GENERATED, not hand-copied** (`blocks/make_design2.m` +
+  `design2_spec.m` + `design2_mint.m`). A hand-copy of a 250-line production companion is a
+  snapshot that goes stale silently; the generator reads the companion from `dynare/aux/`
+  every run and ERRORS if its shape has moved. `consumption_design2.mod` stays hand-written —
+  it is the §1.-71 ratification article.
+- **The minted h-vector is INVARIANT to the host's error-correction expression** (§1.-76,
+  measured). `consumption_design2.mod` ships the §1.-71 host form and the five generated units
+  ship the §1.-74 corrected one; all six reproduce their frozen literals bijectively at bit
+  level. `hVectors.m` implies this — it reads {ec speed, ar lag, discount} and the companion,
+  never the EC's target expression — but nothing had tested it. **Consequence: the §1.-74
+  defect was a SIMULATION defect only. The expectation was always right; the error correction
+  was pointed at the wrong object.**
+- **Growth neutrality is COMPANION-INDEPENDENT, now tested on the six real companions**
+  (`design2_mint.m` LEG 5 / WALL D): perturb a companion coefficient and the h-vector must
+  MOVE while the GN scalar stays BIT-IDENTICAL. Both halves are required — a test in which
+  nothing moved would be vacuous. This is the claim `aux_consumption_dd.mod`'s own header got
+  wrong.
 - ⚠ **In a dd-form price block, the target must carry TREND unit labour cost, not actual**
   (§1.-75). This is the one place where the FORM, not a missing block, changes an answer.
   Production's `piQ_hat` targets the de-trended price level and has no trend driver at all;

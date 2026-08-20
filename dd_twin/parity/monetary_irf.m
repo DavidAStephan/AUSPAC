@@ -230,20 +230,18 @@ if ~(relP < 1e-2), allpass = false; end
 frep('WALL P10 peak quarter: twin Q%d vs certified Q%d : %s\n', ...
      twin_pi_peak_q, ss_piau_q, string(twin_pi_peak_q == ss_piau_q));
 if twin_pi_peak_q ~= ss_piau_q, allpass = false; end
-frep('\n        ⚠ THE PRICE LEG''S SIGN FAILURE IS STRUCTURAL AND FULLY ATTRIBUTED, and it is\n');
-frep('        the session''s sharpest result. The twin''s price target is a markup over\n');
-frep('        NOMINAL UNIT LABOUR COST, log(AU_COE) - log(AU_YER), which is the family form\n');
-frep('        (ECB-MC, FR-BDF) and the only trend a dd-form price block can carry. But\n');
-frep('        nominal compensation is EXOGENOUS in the twin — there is no wage block — so a\n');
-frep('        tightening lowers output with COE fixed, unit labour cost MECHANICALLY RISES,\n');
-frep('        and the desired price level rises with it. The rate-gap component pushes the\n');
-frep('        other way at production''s own a_pQ_i = -0.021 and is swamped: it is 1.6e-2 of\n');
-frep('        the dd component''s contribution (pilot gate WALL 6).\n');
-frep('        This is NOT a defect in the dd form and NOT a case for retuning. It is a\n');
-frep('        MIGRATION-ORDER CONSTRAINT, measured rather than argued: PRICES CANNOT BE\n');
-frep('        PARITY-EVALUATED BEFORE WAGES MIGRATE, because half of their long-run driver\n');
-frep('        is missing. The same asymmetry is why blocks/prices.mod deliberately leaves\n');
-frep('        AU_HH_DIR exogenous instead of wiring it to the new price level.\n');
+frep('\n        THE PRICE LEG, and the history of its sign, because three sessions attributed\n');
+frep('        it wrongly before it was localised. §1.-73 measured the response POSITIVE on a\n');
+frep('        tightening and blamed the missing wage block; §1.-74 built wages, it HALVED and\n');
+frep('        stayed positive, and the blame moved to the supply side; §1.-75 built the supply\n');
+frep('        side too and it barely moved, which is what finally localised the cause in the\n');
+frep('        dd FORM: the target had to carry a trend and unit labour cost was the only one\n');
+frep('        available, so ACTUAL productivity sat in a LONG-RUN target that production\n');
+frep('        deliberately keeps it out of. §1.-75 moved the target to TREND unit labour cost\n');
+frep('        and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the\n');
+frep('        production function''s own Y*/N* — and the sign HELD, which is the load-bearing\n');
+frep('        result of this pass: the fix was not an artefact of the particular filter.\n');
+frep('        The magnitude is 3.6%% of certified and the peak is late, both attributed below.\n');
 
 % --- sixth leg: THE TERM STRUCTURE, new at §1.-74 and the reason the block was built.
 % The certified 10y peak is in the pin file in percent/quarter and in the components
@@ -333,9 +331,11 @@ frep('WALL P17 unemployment RISES on a tightening : %s\n', string(signU_ok));
 if ~signU_ok, allpass = false; end
 frep('WALL P18 relative peak miss = %.4f (wall 1e-2) : %s\n', relU, string(relU < 1e-2));
 if ~(relU < 1e-2), allpass = false; end
-frep('        The twin''s Okun relation is estimated with a persistence of 0.956, so its\n');
-frep('        unemployment response builds slowly and inherits the whole magnitude gap of\n');
-frep('        the output response it is derived from. Sign and mechanism, not magnitude.\n');
+frep('        The unemployment response inherits the whole magnitude gap of the output\n');
+frep('        response it is derived from, so this leg carries no independent information\n');
+frep('        about magnitude — sign and mechanism only. Its Okun persistence and slope are\n');
+frep('        read from the block report rather than quoted here (§1.-76 re-estimated both\n');
+frep('        on the structural gap, and a quoted number would go stale the next time).\n');
 frep('WALL P12 sign: the certified u_gap peak is %+.4f pp @Q%d, so employment must FALL : %s\n', ...
      ss_ugap_peak, ss_ugap_q, string(signN_ok));
 if ~signN_ok, allpass = false; end
@@ -376,16 +376,20 @@ frep('  - the host''s DIRECT rate leg b2_c*i_gap(-1) (production b2_c = -0.0137)
 frep('    it is a host regressor, not target content, and it arrives with the host''s full spec\n');
 frep('  - the Taylor rule: production''s rule REACTS to the downturn and damps it; the twin''s\n');
 frep('    policy process is a reduced-form AR (blocks/policy.mod, disclosed)\n');
-frep('  - general equilibrium: no income, employment, wealth, house-price or FX response exists\n');
-frep('    in the twin, so none of production''s indirect consumption channels can fire\n');
-frep('  - trade, fiscal and financial/FX: absent. Of the six production PAC blocks, five now\n');
-frep('    exist in the twin (c, ib_m, ib_nm, ih, n_nm, pQ_nm — only the belief layer''s own\n');
-frep('    companions are outstanding), so the miss is no longer mostly a PAC-block count\n');
-frep('  - the loop from prices and employment BACK to household income, which is where the\n');
-frep('    remaining general equilibrium lives: AU_HH_DIR is still exogenous. Wiring it to the\n');
-frep('    new price level is possible and is deliberately NOT done — with no wage block,\n');
-frep('    nominal compensation would sit still while prices fell and a tightening would RAISE\n');
-frep('    real income (see blocks/prices.mod). It closes when wages migrate\n');
+frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,\n');
+frep('    employment, wealth, house-price or FX response exists in the twin". Income,\n');
+frep('    employment and FX all exist now (§1.-74/-75). WEALTH and HOUSE PRICES do not, and\n');
+frep('    they are production''s two largest remaining indirect consumption channels\n');
+frep('  - trade, fiscal and financial/FX have all landed. ALL SIX production PAC blocks now\n');
+frep('    have a twin counterpart (c, ib_m, ib_nm, ih, n_nm, pQ_nm), so the miss is no longer\n');
+frep('    a PAC-block count at all — what is outstanding is the BELIEF LAYER, i.e. the twin''s\n');
+frep('    two-to-four-state reduced companions against production''s 23-24 state gap-space\n');
+frep('    ones. That is Step 5\n');
+frep('  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and\n');
+frep('    employment BACK to household income is CLOSED. AU_HH_DIR became the identity\n');
+frep('    AU_COE/AU_PQ when the wage block landed at §1.-74, and AU_COE = AU_W*AU_N, so a\n');
+frep('    tightening now reaches consumption through both the wage and the employment leg.\n');
+frep('    What remains absent on the income side is wealth and house prices\n');
 % The PERCEIVED rate law lives in the consumption block's var_model, which is not
 % cherrypicked, so au_i_gap_ar_L1 is absent from the joint model's M_. See
 % pval_block.m for why that is structural rather than an oversight.

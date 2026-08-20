@@ -23,12 +23,13 @@
 // spreads + depreciation + the relative price of capital); AU_RKB_GAP is a real 10y
 // gap. Both substitutions are pilot-only and neither is tuned.
 //
-// The scale driver is read at a LAG, matching production's ln_QN_nm_cyc(-1). That
-// also keeps the accelerator loop (investment -> GDP identity -> target) recursive
-// rather than simultaneous.
+// The scale driver is read at a LAG. ⚠ That no longer keeps anything recursive — the
+// §1.-77 accelerator leg au_binv_ygap*AU_Y_GAP is CONTEMPORANEOUS, as production's
+// b3_ib*yhat_au is, so this block now joins dwelling in making the demand identity
+// simultaneous. The Newton has had to converge for real since §1.-73 anyway.
 
-@#define pac_params = ["au_beta_discount_binv", "au_ecm_pac_binv", "au_ib_nm_pac_L1"]
-@#define pac_vals   = [0.98, 0.15, 0.10]
+@#define pac_params = ["au_beta_discount_binv", "au_ecm_pac_binv", "au_ib_nm_pac_L1", "au_binv_ygap"]
+@#define pac_vals   = [0.98, 0.15, 0.10, 0.30]
 
 eparams_b = struct();
 @#for i in 2:length(pac_params)
@@ -44,7 +45,12 @@ AU_RKB_GAP
 ;
 
 varexo
-AU_YER
+AU_Y_GAP
+// ⚠ AU_YER is GONE from this block as of §1.-77 and its absence is the point: the scale
+// driver moved from observed GDP to effective trend labour supply, so nothing here reads
+// realised output any more. Dynare enforces this — a declared-but-unread exogenous is a
+// hard preprocessor ERROR ("AU_YER not used in model block"), a free liveness check.
+AU_ELS_L
 res_AU_IB_NM
 res_AU_IB_NM_O
 res_AU_RKB_GAP
@@ -123,15 +129,68 @@ model;
   AU_IB_NM_TARGET = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP;
 
   // The PAC host.
+  // ⚠ THE DEMAND ACCELERATOR LIVES IN THE HOST, NOT IN THE TARGET, AND §1.-77 PUTS IT
+  // WHERE PRODUCTION PUTS IT. Production's host is
+  //     dln_ib = b0_ib*(ib_hat(-1) - ln_ib_level(-1)) + b1_ib*d(-1) + b2_ib*d(-2)
+  //              + pac_expectation(pac_ib_nm) + b3_ib*yhat_au + eps_ib
+  // (au_pac.mod:2229ff) — the OUTPUT GAP enters as a SHORT-RUN host leg at b3_ib = 0.69,
+  // while the TARGET carries only the trend and the user cost. The twin had no output
+  // leg at all: its accelerator was smuggled into the O-target as observed GDP, which
+  // §1.-72 recorded approvingly as "the twin's response DOES come through the
+  // ACCELERATOR". Moving the target driver to the trend at §1.-77 therefore REMOVED that
+  // channel and business investment's monetary response collapsed from -0.0176% to
+  // -0.0010%. That is the regression this leg repairs, and it repairs it in the right
+  // place: trend in the target, actual in the short-run leg — the §1.-76 rule, now
+  // applied to a third block. The coefficient is ESTIMATED (a speed), with production's
+  // CALIBRATED b3_ib = 0.69 printed beside it as a comparator.
+  //
+  // ⚠ ONE DEVIATION FROM PRODUCTION, MEASURED AND DISCLOSED: the gap is read at a LAG
+  // where production reads yhat_au CONTEMPORANEOUSLY. Contemporaneous was tried first
+  // and the forward parity simulation would not solve — the §1.-73 signature, an
+  // "Undefined function 'dynamic_backward_model_for_simulation'" crash, which is Dynare
+  // 7.0's failure-REPORTING path masking a Newton that did not converge. A LEVEL gap in
+  // this host makes diff(log(AU_IB_NM)) depend on log(AU_YER) while the demand identity
+  // makes AU_YER depend on AU_IB_NM, and the twin has neither production's Taylor-rule
+  // damping nor its import-content weighting to soften that loop. The lag costs one
+  // quarter of accelerator timing and buys a model that solves.
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
   + pac_expectation(pac_binv)
+  + au_binv_ygap*AU_Y_GAP(-1)
   + res_AU_IB_NM;
 
-  // The O-target's structural equation: an accelerator on the observed scale
-  // variable at unit elasticity. Read at a lag, matching production.
+  // The O-target's structural equation: desired capital scales with EFFECTIVE TREND
+  // LABOUR SUPPLY at unit elasticity, read at a lag. §1.-77 — the driver was OBSERVED
+  // GDP until then, which left the twin with NO channel by which a supply-side shift
+  // could reach demand; that is what made its NAIRU-shock response wrong-signed on all
+  // seven certified legs (§1.-76 cutover package).
+  //
+  // ⚠⚠ WHY AU_ELS_L AND NOT AU_YSTAR_L, WHICH IS WHAT PRODUCTION'S EQUATION USES.
+  // Production's live target is
+  //     ib_hat = rho*ib_hat(-1) + (1-rho)*(ln_QN_nm_cyc(-1) - sigma_nm*rKB_hat(-1))
+  // (au_pac.mod:2147), and ln_QN_nm_cyc is CAPITAL-INCLUSIVE potential output
+  // (dln_y_star_nm carries alpha_nm*dln_k_nm, :2425). That form WAS TRIED HERE FIRST and
+  // MEASURED TO DESTABILISE THE TWIN'S BASELINE: with AU_YSTAR_L as the driver, business
+  // investment's share of GDP passes twice its launch value by Q128 and reaches 13x by
+  // Q520, dragging imports with it (M/Y 0.238 -> 13.2). The reason is a missing
+  // restriction, not a wrong driver — production ties the investment FLOW to the capital
+  // STOCK through the BGP loading dln_k = (1-delta-g)dln_k(-1) + (delta+g)(dln_ib - g_ib)
+  // (:2364), so its deepening loop has a fixed point. The twin's PAC host drives an
+  // investment FLOW toward a LEVEL target with no I/K restriction anywhere, so the same
+  // driver compounds instead of converging. Porting the driver without the closure is a
+  // HALF-PORT, and the measurement is what showed it.
+  //
+  // So the twin uses the EXOGENOUS effective-labour trend — which is the form
+  // production's OWN COMMENT describes as the FR-BDF fix: "ib_hat keys off THIS
+  // (exogenous) instead of potential, so capital can't chase its own output contribution
+  // -> the deepening loop is broken (k*->0)" (:2489), and which production DID apply to
+  // ih_hat (:2192) and ib_m_hat (:2389). ⚠ That comment does NOT describe the ib_hat
+  // equation as compiled; the discrepancy is a PRODUCTION READING flagged in register
+  // §1.-77 and nothing in dynare/ was touched. The twin follows the documented design
+  // intent here because the compiled alternative is measurably unusable without a
+  // stock-flow closure the twin has not got — and that closure is a NAMED DEBT.
   [name='AU_BINV_TARGET', rename='AU_IB_NM_tmp->AU_IB_NM_O']
-  AU_IB_NM_tmp = au_binv_tar_const + au_binv_scale*log(AU_YER(-1)) + res_AU_IB_NM_O;
+  AU_IB_NM_tmp = au_binv_tar_const + au_binv_scale*AU_ELS_L(-1) + res_AU_IB_NM_O;
 
 end;
