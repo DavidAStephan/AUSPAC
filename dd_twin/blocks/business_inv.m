@@ -30,6 +30,10 @@ sur(dbase, {'au_ib_nm_o_drift', 'au_ib_nm_o_ar_L1', 'au_rkb_ar_L1'}, ...
     {'AU_IB_NM_O', 'AU_RKB_GAP'}, 'AU_IB_NM_O', true, rangeOLS);
 
 % PAC host by NLS on the composite target.
+% The host now error-corrects to the FULL composite target (§1.-74), so the target
+% variable itself has to be on the database before NLS — it is an endogenous defined
+% by the target equation, so equation.evaluate builds it from the pieces just fitted.
+dbase = equation.evaluate(dbase, {'AU_IB_NM_TARGET'});
 dbase.res_AU_IB_NM = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_NM');
 pac.initialize('pac_binv');
 pac.update.expectation('pac_binv');
@@ -76,8 +80,17 @@ fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacpr
 fprintf(fid, '\nBUSINESS INV BLOCK: ESTIMATED\n');
 fclose(fid);
 
+% AU_RKB_GAP is NOT cherrypicked here any more (§1.-74 Phase A): its REALIZED law now
+% lives in blocks/financial.mod, tied to the twin's term structure, which is what makes
+% the investment rate channel live. What stays in this file is the agents' PERCEIVED
+% AR(1) — the same belief/realized split the policy block makes for AU_I_GAP.
+% ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).
+% The pe_* component auxiliaries come across automatically with the host, but the
+% target equation does not — and since the host now error-corrects to the target
+% variable, omitting it leaves the joint model DECLARING that variable with no
+% equation to define it.
 cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_inv'), ...
-    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_RKB_GAP'}, false);
+    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('business_inv block: estimated, cherrypicked\n');

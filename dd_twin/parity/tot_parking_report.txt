@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-20 16:35:41
+run stamp: 2026-08-20 18:01:29
 
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM at Q1
 horizon: 240 quarters from 2026Q1
@@ -8,20 +8,38 @@ response (log)             Q1         Q8        Q40       Q240
 AU_PCOM_L            0.095310   0.095310   0.095310   0.095310
 AU_IB_M_O            0.094824   0.094824   0.094824   0.094824
 log(AU_IB_M)         0.011730   0.057873   0.089149   0.094824
-log(AU_YER)          0.000336   0.002067   0.005393   0.031563
-log(AU_HH_COR)       0.000000   0.000000   0.000000   0.000000
+log(AU_YER)          0.000349   0.002287   0.004498   0.013974
+log(AU_HH_COR)       0.000000   0.000936   0.004142   0.013655
+log(AU_IH)           0.000257   0.002443   0.004578   0.014027
+log(AU_N)            0.000123   0.001239   0.002916   0.009262
+log(AU_PQ)           0.000004  -0.000229  -0.000592  -0.001801
 
-WALL T1 the commodity shock is permanent: |Q240 - shock| = 1.665e-16 (wall 1e-10) : true
+WALL T1 the commodity shock is permanent: |Q240 - shock| = 1.665e-16 (wall 1e-9) : true
 WALL T2 mining investment parks: |Q240 - Q220| = 1.037e-07 (wall 1e-6) : true
 WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = 0.994900 vs the IMPOSED theta_ibm = 0.994900
         |diff| = 4.892e-07 (wall 1e-4) : true
-WALL T4 consumption does NOT park on a ToT shock (no commodity channel exists in
-        the twin's consumption block): |dlog C @Q240| = 0.000e+00 (wall 1e-10) : true
-WALL T5 GDP inherits mining at the identity share (AU_YER = AU_HH_COR + AU_IB_M +
-        AU_REST_DEM): impact dlog(Y)/dlog(IB_M) = 0.028615 vs the observed mining share
-        of GDP at 2025Q4 = 0.027842, |diff| = 7.736e-04 (wall 1e-3) : true
+WALL T4 consumption inherits the ToT gain THROUGH REAL LABOUR INCOME and through
+        nothing else — its target is unit-elastic in AU_HH_DIR, so the two long-run
+        responses must coincide: dlog C @Q240 = 0.013655 vs dlog(AU_HH_DIR) = 0.013917,
+        |diff| = 2.620e-04 (wall 5e-3) : true
+        ⚠ REPLACES the old inertness control, which FIRED when the wage block gave
+        consumption this channel. Widening it would have hidden the new coupling.
+WALL T6 the real product wage equals labour productivity in the long run (both unit
+        elasticities IMPOSED, tested end to end): dlog W 0.002854 - dlog P -0.001801 -
+        dlog(Y/N) 0.004711 = 5.636e-05 (wall 5e-3) : true
+WALL T5a dwelling investment's impact response IS its GDP-growth leg:
+        |dlog IH(1) - au_ih_dy*dlog Y(1)| = 2.818e-15 (wall 1e-9, the Newton's reachable
+        floor on a 1e5-scale identity — not a modelling tolerance) : true
+WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +
+        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact dlog(Y) simulated 0.00034887 vs
+        the exact identity solution 0.00034887, |diff| = 1.744e-15 (wall 1e-9) : true
+        first-order reading s_ibm/(1 - au_ih_dy*s_ih) = 0.028397/(1 - 0.7361*0.053956) = 0.029572,
+        against a simulated ratio of 0.029741 — the linearisation misses by 5.71e-03 relative
+        on a 10% shock, which is why the wall is stated on the exact solution.
+        The bare mining share 0.028397 is in any case now the WRONG prediction — it was
+        right until dwelling investment put a contemporaneous accelerator in the identity.
 
-DISCLOSED baseline artefact: the same ratio read at Q240 is 0.3329, not 0.0278. The twin's
+DISCLOSED baseline artefact: the same ratio read at Q240 is 0.1474, not 0.0284. The twin's
   no-shock baseline is NOT a balanced growth path — each block drifts at its own
   estimated rate (mining O-target 0.0100/q) while AU_REST_DEM is held fixed, so GDP
   composition drifts over a long run. Read long-horizon SHARES at the launch point,

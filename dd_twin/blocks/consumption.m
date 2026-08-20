@@ -37,6 +37,10 @@ sur(dbase, {'au_hh_ocor_drift', 'au_hh_ocor_ar_L1', 'au_i_gap_ar_L1'}, ...
     {'AU_HH_OCOR_L', 'AU_I_GAP'}, 'AU_HH_OCOR_L', true, rangeExtVar);
 
 % PAC host by NLS on the COMPOSITE target.
+% The host now error-corrects to the FULL composite target (§1.-74), so the target
+% variable itself has to be on the database before NLS — it is an endogenous defined
+% by the target equation, so equation.evaluate builds it from the pieces just fitted.
+dbase = equation.evaluate(dbase, {'AU_HH_TARGET'});
 dbase.res_AU_HH_COR = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_HH_COR');
 pac.initialize('pac_consumption');
 pac.update.expectation('pac_consumption');
@@ -90,8 +94,13 @@ fprintf(fid, '\nCONSUMPTION BLOCK: ESTIMATED\n');
 fclose(fid);
 
 % Cherry-pick the estimated equations for the aggregate simulation model.
+% ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).
+% The pe_* component auxiliaries come across automatically with the host, but the
+% target equation does not — and since the host now error-corrects to the target
+% variable, omitting it leaves the joint model DECLARING that variable with no
+% equation to define it.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: estimated, cherrypicked, dbase_updated saved\n');

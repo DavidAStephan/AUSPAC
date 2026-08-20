@@ -1,0 +1,53 @@
+dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
+run stamp: 2026-08-20 18:01:18
+estimation range: 1995Q1..2026Q1 (DERIVED)
+
+NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
+EH IDENTITY i_10y_eh = pv_i + tp + cp_gap (au_pac.mod:2834), not an error-correction
+block. The §1.-72/§1.-73 precondition does not apply — there is no target to read
+gap loadings off — and reaching for a composite target here would invent a block
+production does not have.
+
+IMPOSED, DERIVED from the policy block's AR(2) (L1 0.361136, L2 0.301458), H = 40 quarters:
+  au_i10y_i0               = +0.0740936492   (weight on i_gap_t)
+  au_i10y_i1               = +0.0223360415   (weight on i_gap_{t-1})
+  derived-not-fitted control: weights moved off their placeholders AND the truncated
+  40q path sum 2.963746 matches the analytic infinite sum 2.963789 : true
+
+estimated (dyn_ols):
+  au_s_rho                 = +0.9420081442
+  au_s_uip                 = +0.3400358480
+  au_rkb_i10y              = +0.6811155003
+  au_rkb_ar_L1             = +0.2497796510
+
+comparators (WARNINGS, never walls — no gate flag is computed from these):
+  the same term structure FITTED rather than imposed: +0.239092 on i_gap_t, +0.196378 on
+  i_gap_{t-1}, against the imposed +0.074094 / +0.022336. Divergence here is a statement
+  about the term premium's correlation with the policy path, not a defect.
+  production alpha_s_uip = 0.0185 (on pv_i_uip, a DIFFERENT object — production's
+  UIP leg reads a PV of expected short rates, not a 10y gap; not comparable term
+  by term, printed so the order of magnitude is visible)
+  production rho_s = 0.775 vs the twin's au_s_rho above (same object class)
+
+⚠ THE COMPARISON THIS SETS UP, stated before it was run: production's pv_i is the PV
+of the BELIEF VAR's expected short rate at a1_i = 0.93, far more persistent than the
+twin's realized AR(2) (L1+L2 = 0.6626). The EH mapping is IDENTICAL in both; the
+perceived persistence is not. So the twin's long rate should move roughly a third of
+production's on the same shock, and that gap is attributable to the belief/realized
+wedge alone. Measured in parity/monetary_irf_report.txt.
+
+THE TERM PREMIUM IS THE RESIDUAL, deliberately: res_AU_I10Y inverts on history to the
+EH residual, so the parity exercise (all residuals zero) gives the PURE expectations
+response, and the same residual is the term-premium shock an eps_tp leg will need.
+
+OBJECT MISMATCH, disclosed: AU_S_GAP is the NOMINAL trade-weighted index (spliced
+FXRTWI_full, 225 obs); production's s_gap is a REAL exchange rate gap. A real TWI
+needs a foreign price LEVEL the bridge does not carry. ⚠ The Step-4 prompt named
+FXRTWI with "318 obs" — that is the FILE's row count; the SERIES has 14 observations
+(2023Q1-2026Q2) and is unusable. Verified, not assumed.
+
+WIRING CHANGE: AU_RKB_GAP's realized law moves here from blocks/business_inv.mod,
+which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the
+policy block makes for AU_I_GAP. This is what makes the investment rate channel live.
+
+FINANCIAL BLOCK: ESTIMATED

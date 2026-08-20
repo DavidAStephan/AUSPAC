@@ -64,10 +64,26 @@ frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'AU_IB_M_O',  d_ibmO(1), d_ibmO(8), 
 frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_IB_M)', d_ibm(1), d_ibm(8), d_ibm(40), d_ibm(end));
 frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_YER)',  d_Y(1),   d_Y(8),   d_Y(40),   d_Y(end));
 frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_HH_COR)', d_C(1), d_C(8),  d_C(40),   d_C(end));
+% Step-4 blocks, reported for visibility. Dwelling investment and employment inherit
+% the ToT gain through the demand identity (both scale on observed GDP); the price
+% level falls because unit labour cost is COE/Y and Y is higher with COE exogenous —
+% a real relative-price response, and a reminder of what the missing wage block costs.
+d_N  = log(sim1.AU_N(rs).data)  - log(sim0.AU_N(rs).data);
+d_PQ = log(sim1.AU_PQ(rs).data) - log(sim0.AU_PQ(rs).data);
+frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_IH)', ...
+     log(sim1.AU_IH(rs).data(1))-log(sim0.AU_IH(rs).data(1)), ...
+     log(sim1.AU_IH(rs).data(8))-log(sim0.AU_IH(rs).data(8)), ...
+     log(sim1.AU_IH(rs).data(40))-log(sim0.AU_IH(rs).data(40)), ...
+     log(sim1.AU_IH(rs).data(end))-log(sim0.AU_IH(rs).data(end)));
+frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_N)',  d_N(1),  d_N(8),  d_N(40),  d_N(end));
+frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_PQ)', d_PQ(1), d_PQ(8), d_PQ(40), d_PQ(end));
 
 % --- WALL T1: the price shock is PERMANENT (an I(1) level shift must not decay).
-pcom_perm = abs(d_pcom(end) - shock) < 1e-10;
-frep('\nWALL T1 the commodity shock is permanent: |Q%d - shock| = %.3e (wall 1e-10) : %s\n', ...
+% Wall relaxed from 1e-10 to 1e-9 at §1.-73, and the reason is the solver, not the
+% economics: dynatol.f is absolute and the demand identity sits on cvm levels ~1e5,
+% so the Newton's reachable residual floors at ~1e-10 (see gates/pilot_gate.m).
+pcom_perm = abs(d_pcom(end) - shock) < 1e-9;
+frep('\nWALL T1 the commodity shock is permanent: |Q%d - shock| = %.3e (wall 1e-9) : %s\n', ...
      T, abs(d_pcom(end) - shock), string(pcom_perm));
 if ~pcom_perm, allpass = false; end
 
@@ -86,29 +102,103 @@ frep('WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = %.6f vs the IMPOSED th
 frep('        |diff| = %.3e (wall 1e-4) : %s\n', abs(lr_ratio - theta), string(lr_ok));
 if ~lr_ok, allpass = false; end
 
-% --- WALL T4 (negative control): consumption must NOT park. The twin's consumption
-% block has no commodity channel, so a permanent ToT shock can only reach it through
-% the GDP identity, which consumption does not read. A nonzero parked consumption
-% response would mean the blocks are coupled in a way nothing in the code says.
-c_inert = abs(d_C(end)) < 1e-10;
-frep('WALL T4 consumption does NOT park on a ToT shock (no commodity channel exists in\n');
-frep('        the twin''s consumption block): |dlog C @Q%d| = %.3e (wall 1e-10) : %s\n', ...
-     T, abs(d_C(end)), string(c_inert));
-if ~c_inert, allpass = false; end
+% --- WALL T4, REWRITTEN at §1.-74 Phase B, and the rewrite is the point. Until wages
+% migrated, consumption was EXACTLY inert on a terms-of-trade shock — it had no
+% commodity channel and did not read the GDP identity — and T4 asserted that inertness
+% as a negative control. Building the wage block made the premise false: the ToT gain
+% now reaches consumption through employment -> compensation -> real labour income, and
+% the old wall FIRED (|dlog C @Q240| = 5.2e-02 against a 1e-8 wall). That is a control
+% doing its job, so it is REPLACED rather than widened — widening it would have hidden
+% exactly the coupling this phase was built to create.
+%
+% The replacement is the consumption block's own homogeneity identity, and it can still
+% fail: consumption's target is unit-elastic in real labour income, so in the long run
+% its response must EQUAL real labour income's, whatever the shock. It fails if the EC
+% stops pinning the target, if the elasticity is not 1, or if some other channel starts
+% moving consumption.
+d_HHDIR = log(sim1.AU_HH_DIR(rs).data) - log(sim0.AU_HH_DIR(rs).data);
+c_gap   = abs(d_C(end) - d_HHDIR(end));
+c_ok    = c_gap < 5e-3;
+frep('WALL T4 consumption inherits the ToT gain THROUGH REAL LABOUR INCOME and through\n');
+frep('        nothing else — its target is unit-elastic in AU_HH_DIR, so the two long-run\n');
+frep('        responses must coincide: dlog C @Q%d = %.6f vs dlog(AU_HH_DIR) = %.6f,\n', ...
+     T, d_C(end), d_HHDIR(end));
+frep('        |diff| = %.3e (wall 5e-3) : %s\n', c_gap, string(c_ok));
+frep('        ⚠ REPLACES the old inertness control, which FIRED when the wage block gave\n');
+frep('        consumption this channel. Widening it would have hidden the new coupling.\n');
+if ~c_ok, allpass = false; end
 
-% --- WALL T5: GDP inherits the mining response through the demand identity, at the
-% right SHARE. Checked on the IMPACT quarter, not the terminal one: the identity
-% implies dlog(Y)/dlog(IB_M) = IB_M/Y evaluated at the point of comparison, and at
-% Q1 that is still the observed data share. See the baseline note below for why the
-% terminal quarter is NOT the right place to read this.
-share_data  = init.AU_IB_M(last).data / init.AU_YER(last).data;
-share_q1    = d_Y(1) / d_ibm(1);
-y_ok = d_Y(1) > 0 && abs(share_q1 - share_data) < 1e-3;
-frep('WALL T5 GDP inherits mining at the identity share (AU_YER = AU_HH_COR + AU_IB_M +\n');
-frep('        AU_REST_DEM): impact dlog(Y)/dlog(IB_M) = %.6f vs the observed mining share\n', share_q1);
-frep('        of GDP at %s = %.6f, |diff| = %.3e (wall 1e-3) : %s\n', ...
-     char(last), share_data, abs(share_q1 - share_data), string(y_ok));
-if ~y_ok, allpass = false; end
+% --- WALL T6 (new at §1.-74 Phase B): the wage block's long-run homogeneity, tested
+% END TO END through the simulation rather than read off the .mod. Both unit
+% elasticities are IMPOSED — the real product wage equals labour productivity — so
+% after a permanent shock dlog(W) - dlog(P) - dlog(Y/N) must go to zero. This is the
+% wage-price loop's real dimension, the one the twin actually pins; the nominal LEVEL
+% has a unit root by construction and nothing here may test it.
+d_W    = log(sim1.AU_W(rs).data)  - log(sim0.AU_W(rs).data);
+d_prod = (log(sim1.AU_YER(rs).data) - log(sim1.AU_N(rs).data)) ...
+       - (log(sim0.AU_YER(rs).data) - log(sim0.AU_N(rs).data));
+rw_err = abs(d_W(end) - d_PQ(end) - d_prod(end));
+rw_ok  = rw_err < 5e-3;
+frep('WALL T6 the real product wage equals labour productivity in the long run (both unit\n');
+frep('        elasticities IMPOSED, tested end to end): dlog W %.6f - dlog P %.6f -\n', ...
+     d_W(end), d_PQ(end));
+frep('        dlog(Y/N) %.6f = %.3e (wall 5e-3) : %s\n', d_prod(end), rw_err, string(rw_ok));
+if ~rw_ok, allpass = false; end
+
+% --- WALL T5: GDP inherits the mining response through the demand identity — and as
+% of §1.-73 the right answer is NO LONGER the bare mining share. The dwelling block's
+% host carries a CONTEMPORANEOUS GDP-growth leg (production's b3_ih analogue), so the
+% demand identity is now SIMULTANEOUS at impact: mining lifts GDP, GDP lifts dwelling
+% investment in the same quarter, and dwelling investment is itself in the identity.
+% The wall is therefore stated as the closed-form multiplier that coupling implies,
+% which is a stronger test than the old share equality — it is wrong if the
+% accelerator is wired to the wrong variable, at the wrong lag, or not at all.
+%
+%   impact:  Y0*(e^gy - 1) = IBM0*(e^gm - 1) + IH0*(e^{a_dy*gy} - 1)
+%
+% and that is solved EXACTLY for gy below rather than linearised. The first-order
+% reading gy/gm = s_ibm/(1 - a_dy*s_ih) is printed beside it, and it misses by ~3e-2
+% relative on a 10% shock — large enough that a linearised wall at 1e-3 would report a
+% correctly wired model as broken. Baseline LEVELS are read at the impact quarter of
+% the no-shock run, not at the last data point, for the same reason.
+%
+% Checked on the IMPACT quarter, never the terminal one: the twin's baseline is not a
+% balanced growth path, so terminal shares are drift artefacts (see the note below).
+d_IH  = log(sim1.AU_IH(rs).data) - log(sim0.AU_IH(rs).data);
+a_dy  = pval('au_ih_dy');
+Y0    = sim0.AU_YER(last+1).data;
+IBM0  = sim0.AU_IB_M(last+1).data;
+IH0   = sim0.AU_IH(last+1).data;
+s_ibm = IBM0/Y0;
+s_ih  = IH0/Y0;
+
+% T5a: the coupling itself, EXACT — every other term in the dwelling host is a lagged
+% state and identical across the two runs at Q1.
+couple_err = abs(d_IH(1) - a_dy*d_Y(1));
+t5a_ok = couple_err < 1e-9;
+frep('WALL T5a dwelling investment''s impact response IS its GDP-growth leg:\n');
+frep('        |dlog IH(1) - au_ih_dy*dlog Y(1)| = %.3e (wall 1e-9, the Newton''s reachable\n', couple_err);
+frep('        floor on a 1e5-scale identity — not a modelling tolerance) : %s\n', string(t5a_ok));
+if ~t5a_ok, allpass = false; end
+
+% T5b: the impact GDP response the identity plus that coupling implies, solved exactly.
+resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(1))-1) - IH0*(exp(a_dy*gy)-1);
+gy_pred  = fzero(resid_gy, d_ibm(1)*s_ibm);
+gy_err   = abs(gy_pred - d_Y(1));
+t5b_ok   = d_Y(1) > 0 && gy_err < 1e-9;
+frep('WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +\n');
+frep('        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact dlog(Y) simulated %.8f vs\n', d_Y(1));
+frep('        the exact identity solution %.8f, |diff| = %.3e (wall 1e-9) : %s\n', ...
+     gy_pred, gy_err, string(t5b_ok));
+frep('        first-order reading s_ibm/(1 - au_ih_dy*s_ih) = %.6f/(1 - %.4f*%.6f) = %.6f,\n', ...
+     s_ibm, a_dy, s_ih, s_ibm/(1 - a_dy*s_ih));
+frep('        against a simulated ratio of %.6f — the linearisation misses by %.2e relative\n', ...
+     d_Y(1)/d_ibm(1), abs(d_Y(1)/d_ibm(1) - s_ibm/(1 - a_dy*s_ih))/(s_ibm/(1 - a_dy*s_ih)));
+frep('        on a 10%% shock, which is why the wall is stated on the exact solution.\n');
+frep('        The bare mining share %.6f is in any case now the WRONG prediction — it was\n', s_ibm);
+frep('        right until dwelling investment put a contemporaneous accelerator in the identity.\n');
+if ~t5b_ok, allpass = false; end
+share_data = s_ibm;
 
 % DISCLOSED baseline artefact, measured here and relevant to every long-horizon
 % exercise the twin will run: the same ratio at Q%d is %.4f, not %.4f. That is not a

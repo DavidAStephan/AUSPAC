@@ -124,7 +124,7 @@ model;
 
   // The PAC host.
   [name='AU_BINV_PAC']
-  diff(log(AU_IB_NM)) = au_ecm_pac_binv*(pac_target_nonstationary(pac_binv) - log(AU_IB_NM(-1)))
+  diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
   + pac_expectation(pac_binv)
   + res_AU_IB_NM;

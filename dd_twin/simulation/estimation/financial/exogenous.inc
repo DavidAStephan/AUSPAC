@@ -1,0 +1,8 @@
+varexo
+	AU_I10Y_GAP
+	AU_I_GAP
+	AU_RKB_GAP
+	AU_S_GAP
+	res_AU_I10Y
+	res_AU_RKB_GAP
+	res_AU_S_GAP;

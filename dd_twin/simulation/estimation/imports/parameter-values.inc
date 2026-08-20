@@ -1,0 +1,12 @@
+au_ecm_pac_m = 0.05194120356065246;
+au_imp_tar_const = -11.14899406107042;
+au_m_abs = 1.728852542164953;
+au_m_pac_L1 = 0.2150662208983664;
+gamma_m_w = -0.008614999999999999;
+h_pac_m_component1_constant = 0.008527234089749215;
+h_pac_m_component1_var_AUX_DIFF_10_lag_1 = -0.00227584453678893;
+h_pac_m_component1_var_AU_S_GAP_lag_1 = 0;
+h_pac_m_component2_constant = 0;
+h_pac_m_component2_var_AUX_DIFF_10_lag_1 = 0;
+h_pac_m_component2_var_AU_S_GAP_lag_1 = 0.02907888258118885;
+pac_m_component1_pac_growth_neutrality_correction = 0.1669314936068252;

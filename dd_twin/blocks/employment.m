@@ -1,0 +1,109 @@
+% dd-twin employment block estimation (register §1.-73 Step 4). Runs with CWD =
+% dd_twin/blocks/. Cherrypicks to ../simulation/estimation/employment/ and re-saves
+% dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
+
+rng(20260820, 'twister');
+
+dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
+dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
+
+ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data));
+rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
+rangePAC = (rangeOLS(1)+5):rangeOLS(end);
+
+if isfolder(sprintf('%s/+employment', pwd())), rmdir('+employment', 's'); end
+if isfolder(sprintf('%s/employment', pwd())), rmdir('employment', 's'); end
+
+dynare('employment', 'nopreprocessoroutput', 'notime')
+
+% Target: constant AND scale elasticity estimated. The elasticity is estimated here
+% and imposed in every other twin block, deliberately — the twin has no productivity
+% trend to impose unit homogeneity against, so log N* on log Y is the cointegrating
+% regression that stands in for it. Disclosed in the report and in employment.mod.
+dbase = dyn_ols(dbase, {'AU_EMP_TARGET', 'AU_N_O'}, {'AU_EMP_TARGET'}, {}, ...
+                {{'au_emp_tar_const', 'au_emp_scale'}}, rangeOLS);
+
+% Single-equation companion: OLS, not SUR. SUR's efficiency gain is defined only
+% across equations with different residuals and there is one equation here.
+dyn_ols(dbase, {}, {'AU_N_O'}, {}, {{'au_n_o_drift', 'au_n_o_ar_L1'}}, rangeOLS);
+
+% PAC host by NLS on the simple kind-dd target.
+dbase.res_AU_N = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_N');
+pac.initialize('pac_n');
+pac.update.expectation('pac_n');
+pac.estimate.nls('AU_EMP_PAC', eparams_n, dbase, rangePAC, 'annealing');
+
+% Guarded even though this target is SIMPLE and pac.print is expected to succeed:
+% a shipped-code failure must never take down a run after the mint and before the
+% report token (§1.-66 / §1.-71).
+try
+    pac.print('pac_n', 'AU_EMP_PAC');
+    pacprint_ok = true;
+catch ME_print
+    pacprint_ok = false;
+    fprintf('NOTE pac.print failed on the employment target: %s\n', ME_print.message);
+end
+
+fid = fopen('employment_block_report.txt', 'w');
+fprintf(fid, 'dd-twin employment — SIMPLE kind=dd PAC target (production''s n_nm)\n');
+fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
+        char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
+fprintf(fid, 'declared kind = %s   (§1.-46: never left to inference, even where inference agrees)\n\n', ...
+        M_.pac.pac_n.kind);
+fprintf(fid, 'PER-BLOCK PRECONDITION (§1.-72), read off the compiled model — and this block is\n');
+fprintf(fid, 'the case that gives the ruling a THIRD outcome:\n');
+fprintf(fid, '  a_n_i = 0   a_n_pi = 0   a_n_u = 0                 -> DEAD, as in mining\n');
+fprintf(fid, '  a_n_y = 0.257 (= 1 - rho_n_aux) on yhat_nm_dem     -> LIVE, on a stationary GAP\n');
+fprintf(fid, '  a_n_rw = -0.0159 on ln_rw_level/100 => 1.6e-4      -> live but immaterial\n');
+fprintf(fid, '  a_n_pop = 1 on dln_pop_bar                        -> live, a trend growth rate\n');
+fprintf(fid, '  verdict: SIMPLE target. The one material stationary loading is on an object the\n');
+fprintf(fid, '  twin CANNOT CONSTRUCT (observed GDP minus potential; no supply block). That is\n');
+fprintf(fid, '  LIVE-BUT-UNAVAILABLE — neither mining''s all-dead nor consumption''s constructible\n');
+fprintf(fid, '  — and its correct handling is a simple target plus a NAMED DEBT, never a\n');
+fprintf(fid, '  component at an invented weight (Check J) or a fabricated filtered potential.\n');
+fprintf(fid, '  Where the content actually goes: the O-target is built on OBSERVED GDP, trend\n');
+fprintf(fid, '  plus cycle, so it rides inside the dd component until potential output arrives.\n\n');
+fprintf(fid, 'estimated:\n');
+for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
+          'au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
+    fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
+end
+fprintf(fid, '\nau_emp_scale is ESTIMATED, not imposed — the ONE twin target elasticity that is.\n');
+fprintf(fid, 'Production never writes a level elasticity of employment to output down (its\n');
+fprintf(fid, 'target is homogeneous in the output GAP and trend employment comes from the supply\n');
+fprintf(fid, 'block). Imposing 1 in the twin would make employment grow at GDP''s rate, because\n');
+fprintf(fid, 'log N = log Y - log(Y/N) and productivity trends. Disclosed, per coefficient policy.\n');
+fprintf(fid, '\nimposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_n', pval('au_beta_discount_n'));
+fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
+fprintf(fid, '  au_ecm_pac_n vs b0_n              : %+.4f vs +0.5034\n', pval('au_ecm_pac_n'));
+fprintf(fid, '  au_n_pac_L1  vs b1_n              : %+.4f vs +0.2391\n', pval('au_n_pac_L1'));
+fprintf(fid, '  au_n_dy      vs b5_n              : %+.4f vs -0.0231 (GDP growth vs output gap)\n', ...
+        pval('au_n_dy'));
+fprintf(fid, '\nNOT PORTED, disclosed: the real-wage leg (immaterial at 1.6e-4, and the twin''s real\n');
+fprintf(fid, 'wage is entangled with employment itself) and the population leg (no population\n');
+fprintf(fid, 'trend on the bridge). Employment enters NO identity: it is a labour-block host, so\n');
+fprintf(fid, 'it reads the demand side and does not feed back into it until wages migrate.\n');
+fprintf(fid, '\nminted PAC expectation parameters:\n');
+for i = 1:numel(M_.param_names)
+    nm = M_.param_names{i};
+    if startsWith(nm, 'h_pac_n') || contains(nm, 'growth_neutrality')
+        fprintf(fid, '  %-52s = %+.16f\n', nm, M_.params(i));
+    end
+end
+incp = fullfile('employment','model','pac-expectations','pac_n-expression.inc');
+if isfile(incp)
+    fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp));
+else
+    fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
+end
+fprintf(fid, '\nEMPLOYMENT BLOCK: ESTIMATED\n');
+fclose(fid);
+
+cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
+    {'AU_EMP_PAC', 'AU_EMP_TARGET'}, false);
+
+dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
+fprintf('employment block: estimated, cherrypicked\n');
+type('employment_block_report.txt');

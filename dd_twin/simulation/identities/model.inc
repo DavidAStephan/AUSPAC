@@ -1,2 +1,11 @@
 [name='AU_YER', type='longrun']
-AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_REST_DEM + res_AU_YER;
+AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_REST_DEM + res_AU_YER;
+
+[name='AU_ABS', type='longrun']
+AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM + res_AU_ABS;
+
+[name='AU_COE', type='longrun']
+AU_COE = AU_W * AU_N + res_AU_COE;
+
+[name='AU_HH_DIR', type='longrun']
+AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;

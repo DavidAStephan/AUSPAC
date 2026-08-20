@@ -5,6 +5,32 @@
 Supersedes `research/NEXT_SESSION_dd_twin_build.md`, whose Steps 1–3 are **done and pushed**.
 This is the take-up for Step 4 onward.
 
+> **STATUS UPDATE 2026-08-20 (register §1.-73, memo
+> `research/dd_twin_step4_2026-08-20/STEP4_BLOCKS_AND_PREPROCESSOR.md`).** The three remaining
+> **PAC blocks are DONE**: `ih` (Design II), `n_nm` (SIMPLE — the precondition's third outcome,
+> live-but-unavailable) and `pQ_nm` (Design II, three components). Five PAC blocks now run in one
+> joint model; the pilot gate carries six walls and the monetary parity exercise five legs.
+> **Still outstanding in this document, and unchanged:** trade, financial/FX, fiscal (§ "Step 4
+> (continues) — trade, financial/FX, fiscal" below), and Step 5, which remains gated on
+> checkpoint 1. Two things below are now stale and the reasons are in §1.-73: the ⚠ note that
+> "`ih` and `ib_nm` never used an h-vector in production" is still true of production but no
+> longer describes the twin's blocks, and the peak-quarter registry gap is CLOSED (the quarters
+> were in `research/standard_shocks_2026-08-19/csv/`, the other certified artefact). A **second**
+> migration-order constraint now stands beside the financial/FX recommendation: **wages must
+> accompany or precede prices** — measured, not argued.
+>
+> **STATUS UPDATE 2, same day (register §1.-74, memo
+> `research/dd_twin_step4_2026-08-20/PHASES_A_B_C_FINANCIAL_WAGES_TRADE.md`).** The principal
+> directed Phases A/B/C in the recommended order and they are **done**: financial/FX (term
+> structure + exchange rate + the realized user-cost law), wages (the ULC loop closed, real income
+> wired), and trade (exports + imports). **Eleven blocks now run in one joint model.** What this
+> document still has open: **fiscal**, the last §4 block, and **Step 5**, still gated on
+> checkpoint 1. Three of its statements are now superseded: the trade row's `[assumed-absent]` was
+> WRONG (the data was in the repo), the `FXRTWI` row's "318 obs" is the file's row count and the
+> series has 14, and "wages must precede prices" is too generous — the corrected constraint is
+> that **the SUPPLY BLOCK gates the price and wage parity legs**, which is not in §4's scope at
+> all and is the natural next scoping question.
+
 **Where the program stands.** The twin is real and running. `dd_twin/run_pilot.m` executes the
 whole chain — bridge → Design II mint → three block estimations → policy block → aggregate →
 gate → two parity exercises — with **zero aborts** and every report token green:

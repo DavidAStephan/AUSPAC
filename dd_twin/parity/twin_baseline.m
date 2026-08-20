@@ -14,7 +14,11 @@ global M_ options_
 
 root = fileparts(pwd);                                    % dd_twin/
 
-options_.dynatol.f = 1e-12;
+% dynatol.f is an ABSOLUTE residual tolerance and the demand identity is written on
+% cvm levels of order 1e5, so 1e-12 is below the double-precision floor there and the
+% Newton cannot converge — see the long note in gates/pilot_gate.m (§1.-73). It only
+% ever appeared to work while the model was recursive.
+options_.dynatol.f = 1e-9;
 options_.dynatol.x = 1e-12;
 options_.simul.maxit = 200;
 
@@ -22,9 +26,22 @@ dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 dbase{'res_AU_HH_COR'} = [];
 dbase{'res_AU_IB_M'}   = [];
 dbase{'res_AU_IB_NM'}  = [];
-dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...
+dbase{'res_AU_IH'}     = [];
+dbase{'res_AU_N'}      = [];
+dbase{'res_AU_PQ'}     = [];
+dbase{'res_AU_I10Y'}   = [];
+dbase{'res_AU_S_GAP'}  = [];
+dbase{'res_AU_W'}      = [];
+dbase{'res_AU_X'}      = [];
+dbase{'res_AU_M'}      = [];
+dbase = equation.evaluate(dbase, {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...
                                   'pac_expectation_pac_mining', 'pe_ibnm_o', 'pe_rkb', ...
-                                  'AU_IB_NM_TARGET_ns'});
+                                  'AU_IB_NM_TARGET', ...
+                                  'pe_ih_o', 'pe_ih_igap', 'AU_IH_TARGET', ...
+                                  'pac_expectation_pac_n', 'pac_expectation_pac_w', ...
+                                  'pe_pq_o', 'pe_pq_piw', 'pe_pq_igap', 'AU_PQ_TARGET', ...
+                                  'pe_x_o', 'pe_x_s', 'AU_X_TARGET', ...
+                                  'pe_m_o', 'pe_m_s', 'AU_M_TARGET'});
 dbase = dbase(dates('1994Q1'):dbase.dates(end));
 
 mv   = intersect(dbase.name, [M_.endo_names; M_.exo_names]);

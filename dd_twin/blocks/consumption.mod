@@ -133,11 +133,27 @@ model;
   [name='AU_HH_TARGET']
   AU_HH_TARGET = AU_HH_OCOR_L + a_c_i*AU_I_GAP;
 
+  // ⚠ THE HOST ERROR-CORRECTS TO THE *FULL* COMPOSITE TARGET, and the convention
+  // recorded at §1.-71 — "the host EC term must be pac_target_nonstationary(...)" —
+  // is WRONG on this point. Measured at §1.-74:
+  //   ec*(AU_HH_TARGET(-1) - log(y(-1)))                   compiles      <- shipped
+  //   ec*(pac_target_nonstationary(...) - log(y(-1)))      compiles      <- what §1.-71 recorded
+  //   ec*(pac_target_nonstationary(...) + w*gap(-1) - ...) "Error finding EC part"
+  //   ... + ec*w*gap(-1)          (as a separate term)     "Unsupported expression"
+  // It matters economically, not stylistically. `pac_target_nonstationary` resolves
+  // to the O-target ALONE, so under the §1.-71 form the host error-corrects to the
+  // TREND and the kind-ll components reach it through the forward expectation and
+  // NOWHERE ELSE. Production error-corrects to the full target, gap content included
+  // (`b0_c*(c_hat(-1) - ln_C(-1))`, and c_hat carries a_c_i*i_gap). Design II already
+  // reproduced production's FORWARD channel bit for bit (pilot gate WALL 5); this is
+  // what restores its ERROR-CORRECTION channel, and it needs no reconstruction — the
+  // composite target is already a model variable, so the host simply reads it.
+  //
   // The PAC host. The composite-target form requires the error-correction term to
   // be pac_target_nonstationary(...), which resolves to AU_HH_OCOR_L — the same
   // EC term the part-1 pilot carried, now in explicit log-variable form.
   [name='AU_CONSUMPTION_PAC']
-  diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(pac_target_nonstationary(pac_consumption) - log(AU_HH_COR(-1)))
+  diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))
   + au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))
   + pac_expectation(pac_consumption)
   + res_AU_HH_COR;

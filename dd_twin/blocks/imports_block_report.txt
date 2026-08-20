@@ -1,0 +1,54 @@
+dd-twin imports — COMPOSITE (Design II) target: absorption + relative import price
+run stamp: 2026-08-20 18:01:27
+estimation range: target/companion 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
+
+PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
+  beta_m_ne   = 1        (scale)
+  gamma_m_pne = -0.8615  LIVE, and CONSTRUCTIBLE — the exchange rate arrived in
+                         Phase A, so it is the kind-ll component at that weight
+  chi_m_cyc   = +0.5     LIVE, and NOT constructible (yhat_nm_dem = output less
+                         potential; no supply block) -> NAMED DEBT
+  verdict: DESIGN II with one component and one debt. The debt is the single
+  largest disclosed absence in this block: imports are the most cyclical part of
+  Australian demand and half a unit of output-gap elasticity is exactly the
+  cyclicality the twin cannot yet carry.
+
+estimated:
+  au_imp_tar_const         = -11.1489940611
+  au_m_abs                 = +1.7288525422
+  au_m_o_drift             = +0.0143754918
+  au_m_o_ar_L1             = -0.0456852778
+  au_s_gap_ar_L1           = +0.9389274134
+  au_ecm_pac_m             = +0.0519412036
+  au_m_pac_L1              = +0.2150662209
+
+au_m_abs is ESTIMATED, not imposed. Production imposes beta_m_ne = 1 on ln_d_iad_ne,
+an I-O-weighted absorption index in which every final-demand component enters at its
+own import content. The twin has no I-O table on the bridge, so its scale driver is
+plain domestic absorption — imposing 1 on THAT would be imposing a different
+restriction under the same number. Disclosed rather than borrowed.
+
+imposed (disclosed):
+  gamma_m_w                = -0.0086150000   (= gamma_m_pne/100 re-expressed on AU_S_GAP; a depreciation
+                              (s_gap > 0) LOWERS desired imports — production's sign)
+
+comparators (production; WARNINGS, never walls):
+  au_ecm_pac_m vs b0_m_ne           : +0.0519 vs +0.0480
+  au_m_pac_L1  vs b1_m_ne           : +0.2151 vs +0.0804
+
+SIMPLIFIED, disclosed and large: production builds import demand from an I-O
+absorption index with separate energy and non-energy twins, a two-basis export leg
+and a mining-capex slot (au_pac.mod:2990). The twin has one aggregate import series
+and one absorption scale. This is the biggest single simplification in the twin so
+far, and it is a DATA gap (no I-O table on the bridge), not a design choice.
+
+minted PAC expectation parameters:
+  h_pac_m_component1_constant                          = +0.0085272340897492
+  h_pac_m_component1_var_AUX_DIFF_10_lag_1             = -0.0022758445367889
+  h_pac_m_component1_var_AU_S_GAP_lag_1                = +0.0000000000000000
+  pac_m_component1_pac_growth_neutrality_correction    = +0.1669314936068252
+  h_pac_m_component2_constant                          = +0.0000000000000000
+  h_pac_m_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
+  h_pac_m_component2_var_AU_S_GAP_lag_1                = +0.0290788825811889
+
+IMPORTS BLOCK: ESTIMATED

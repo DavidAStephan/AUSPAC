@@ -1,0 +1,169 @@
+// --+ options: stochastic,transform_unary_ops,json=compute +--
+// dd-twin dwelling investment (register §1.-73 Step 4, second block).
+//
+// THE PER-BLOCK PRECONDITION (§1.-72 ruling), run first and reported here. Read off
+// the COMPILED model, production's dwelling target is
+//   ih_hat = rho_ih_aux*ih_hat(-1) + a_ih_y*ln_Leff_cyc(-1)
+//          + (i_gap(-1)/100)*a_ih_i + (pi_au_gap(-1)/100)*a_ih_pi + u_gap(-1)*a_ih_u
+//          + a_ih_uc*uc_h_gap(-1) + a_ih_hd*hd_gap(-1) + a_ih_ph*ph_gap(-1)
+//          - a_ih_pnew*((p_IH_level(-1)-p_C_level(-1))/100) + eps_var_ih
+// with (model_facts.py, 2026-08-20)
+//   a_ih_i = 0        a_ih_pi = 0       a_ih_u = 0        <- DEAD, never declare
+//   a_ih_uc = -0.4966 a_ih_hd = 0.301   a_ih_ph = 0.0434  a_ih_pnew = 0.1736  <- LIVE
+// so the target genuinely carries stationary gap content and Design II is the
+// faithful form. Note the shape of the reading: the three *rate/inflation/slack*
+// legs a block like consumption loads are all zero here, and the live content is
+// entirely HOUSING-SPECIFIC (user cost, dwellings-per-capita scarcity, the Tobin-Q
+// price-to-cost pair). A composite target built by analogy with consumption would
+// have declared exactly the wrong components. This is why the ruling makes the
+// read mandatory per block rather than per family.
+//
+// WHICH LIVE LEG THE TWIN CAN CARRY, and the one substitution it needs. Of the four
+// live legs, three (hd_gap, ph_gap, the new-dwelling relative price) need a housing
+// stock, a house-price index and an IH deflator; the bridge has none of them, so
+// they are DISCLOSED ABSENCES that close when the housing block migrates. The
+// fourth, uc_h_gap, is
+//   uc_h_gap = (i_lh - (i_ss + (1-omega_lh)*tp_ss + spread_lh))/100 - pi_au_gap/100
+//              + tau_prop_gap - c_eg_h*dln_ph(-1)                (au_pac.mod:3426)
+// i.e. a REAL HOUSING-LOAN RATE gap. The twin carries AU_I_GAP, the real cash-rate
+// gap. That substitution is tighter here than the analogous one in the business
+// block: Australian mortgages are predominantly variable-rate and priced off the
+// cash rate, so the policy rate is the housing user cost's own driver rather than a
+// distant relative. What is dropped with it is the property-tax lever and the
+// capital-gains term.
+//
+// CONSEQUENCE WORTH RECORDING: this makes dwelling investment the FIRST twin block
+// with a live policy-rate channel into investment. The §1.-72 parity leg found the
+// twin had none — mining's target is commodity-only (sigma_ibm = 0) and non-mining's
+// user-cost gap AU_RKB_GAP is driven by its own residual, so a policy innovation
+// could not reach investment by ANY path. It can now, through this component. It is
+// NOT a term structure and does not substitute for one: business investment's
+// channel still requires the 10y, which is still absent.
+//
+// WHAT IS SUBSTITUTED IN THE TREND, DISCLOSED. Production's scale driver is
+// ln_Leff_cyc (effective labour supply) at a_ih_y = 0.301 = 1 - rho_ih_aux EXACTLY,
+// i.e. a UNIT long-run elasticity. The twin has no supply block, so the O-target is
+// an accelerator on OBSERVED GDP with the elasticity imposed at that same 1 — the
+// identical substitution class the business-investment block already discloses
+// (actual for potential), and it is read at a lag so the accelerator loop
+// (investment -> GDP identity -> target) stays recursive.
+
+@#define pac_params = ["au_beta_discount_ih", "au_ecm_pac_ih", "au_ih_pac_L1", "au_ih_dy"]
+@#define pac_vals   = [0.98, 0.20, 0.10, 0.20]
+
+eparams_h = struct();
+@#for i in 2:length(pac_params)
+eparams_h.@{pac_params[i]}=@{pac_vals[i]};
+@#endfor
+
+var
+AU_IH
+AU_IH_O
+AU_IH_tmp
+AU_IH_TARGET
+AU_I_GAP
+;
+
+varexo
+AU_YER
+res_AU_IH
+res_AU_IH_O
+res_AU_I_GAP
+;
+
+parameters
+au_ih_o_drift
+au_ih_o_ar_L1
+au_i_gap_ar_L1
+au_dwl_tar_const
+@#for el in pac_params
+@{el}
+@#endfor
+
+au_dwl_scale
+a_ih_uc_w
+;
+
+@#for el in 1:length(pac_params)
+@{pac_params[el]} = @{pac_vals[el]};
+@#endfor
+
+au_ih_o_drift    = 0.005;
+au_ih_o_ar_L1    = 0.30;
+au_i_gap_ar_L1   = 0.90;
+au_dwl_tar_const = 0.0;
+
+// IMPOSED target coefficients (coefficient policy), both disclosed:
+//  * unit long-run elasticity of desired dwelling capital to the scale variable —
+//    production imposes exactly this through a_ih_y == 1 - rho_ih_aux;
+//  * the housing user-cost weight. Production loads a_ih_uc*uc_h_gap where uc_h_gap
+//    is a FRACTION and a_ih_uc = -0.4966. AU_I_GAP reaches this equation in PERCENT
+//    PER QUARTER, so the /100 bridge is carried here and is visible in exactly one
+//    place: -0.4966/100.
+au_dwl_scale = 1.0;
+a_ih_uc_w    = -0.004966;
+
+// The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
+// is kind dd (hVectors.m:60-64). AU_YER is NOT a member — an O-target and its single
+// trending driver are the same series up to an affine map, which is what made `sur`
+// singular on the mining block (§1.-72).
+//
+// AU_I_GAP is the agents' PERCEIVED rate law, an AR(1) exactly as in the consumption
+// block, and it is deliberately NOT cherrypicked: the realized law is the policy
+// block's AR(2) and the belief/realized wedge is structural, not an oversight
+// (§1.-72, and see pval_block.m).
+var_model(model_name = esat_ih, eqtags = ['AU_IH_O', 'AU_I_GAP']);
+
+pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
+
+pac_target_info(pac_ih);
+  target AU_IH_TARGET;
+  auxname_target_nonstationary AU_IH_TARGET_ns;
+
+  component AU_IH_O;
+    auxname pe_ih_o;
+    kind dd;
+    growth diff(AU_IH_O(-1));
+
+  component AU_I_GAP;
+    auxname pe_ih_igap;
+    kind ll;
+
+end;
+
+model;
+
+  // Perceived law of the trending desired-dwelling-capital scale: AR(1) in growth,
+  // so the companion member is the growth state and kind dd is the taxonomy-
+  // consistent pairing.
+  [name='AU_IH_O']
+  diff(AU_IH_O) = au_ih_o_drift + au_ih_o_ar_L1*diff(AU_IH_O(-1)) + res_AU_IH_O;
+
+  // Perceived law of the real rate gap (the housing user cost's driver).
+  [name='AU_I_GAP']
+  AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
+
+  // The COMPOSITE target: trending desired scale plus the housing user-cost gap.
+  // Components only (the target equation admits nothing else).
+  [name='AU_IH_TARGET']
+  AU_IH_TARGET = AU_IH_O + a_ih_uc_w*AU_I_GAP;
+
+  // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
+  // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the
+  // output gap; the twin's object is GDP GROWTH, a different object (no potential),
+  // disclosed. Production's c_eg*dln_ph and kappa_ih_pop*dln_pop_bar legs need a
+  // house-price index and a population trend and are NOT ported.
+  [name='AU_DWL_PAC']
+  diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1) - log(AU_IH(-1)))
+  + au_ih_pac_L1*diff(log(AU_IH(-1)))
+  + pac_expectation(pac_ih)
+  + au_ih_dy*diff(log(AU_YER))
+  + res_AU_IH;
+
+  // The O-target's structural equation: desired dwelling capital scales with the
+  // observed scale variable at unit elasticity, read at a lag (matching production's
+  // ln_Leff_cyc(-1)). Written on the dummy and renamed at cherrypick time.
+  [name='AU_DWL_TARGET', rename='AU_IH_tmp->AU_IH_O']
+  AU_IH_tmp = au_dwl_tar_const + au_dwl_scale*log(AU_YER(-1)) + res_AU_IH_O;
+
+end;

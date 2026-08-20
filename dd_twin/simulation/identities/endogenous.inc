@@ -1,2 +1,5 @@
 var
-	AU_YER;
+	AU_YER
+	AU_ABS
+	AU_COE
+	AU_HH_DIR;

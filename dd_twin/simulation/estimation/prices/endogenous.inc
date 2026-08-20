@@ -1,0 +1,9 @@
+var
+	AU_I_GAP
+	AU_PIW_GAP
+	AU_PQ
+	AU_PQ_O
+	AU_PQ_TARGET
+	pe_pq_igap
+	pe_pq_o
+	pe_pq_piw;

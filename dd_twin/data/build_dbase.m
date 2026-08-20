@@ -16,8 +16,8 @@ function dbase = build_dbase()
 %                model's dln_y_star is the structural analogue and the candidate
 %                replacement when the supply side migrates.
 %   AU_YER     — GDP cvm (au_gdp_cvm). AU_REST_DEM is the demand remainder, built
-%                so the identity AU_YER = AU_HH_COR + AU_IB_M + AU_REST_DEM holds
-%                EXACTLY on data by construction.
+%                so the identity AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH +
+%                AU_X - AU_M + AU_REST_DEM holds EXACTLY on data by construction.
 %   AU_IB_M    — mining gross fixed capital formation, cvm, from
 %                data/mining_investment_quarterly_cvm.csv (read-only; builders read
 %                raw files). Demand-side, so it slots into the identity above.
@@ -38,6 +38,28 @@ function dbase = build_dbase()
 %                data/model_data_quarterly.csv (read-only). The I(1) driver of the
 %                mining PAC target; production's pcom_level is the same object in
 %                percent-class units (log-deviation x100).
+%   AU_IH      — dwelling investment, cvm, from data/dwelling_data_quarterly.csv
+%                (read-only; column I_dw_cvm_sa, 266 obs 1959Q3-2025Q4, aligned onto
+%                the manual panel's quarter keys). Demand-side, so it JOINS the GDP
+%                identity: AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH +
+%                AU_REST_DEM. Ends 2025Q4, like mining — ranges stay DERIVED.
+%   AU_N       — employment (persons, au_employment on the manual panel). NOT a
+%                demand component: it is the host of the twin's labour block and
+%                enters no identity.
+%   AU_PQ      — the price level the twin's price block error-corrects onto:
+%                au_cpi. OBJECT MISMATCH, disclosed — production's pQ_nm block is
+%                the non-mining VA deflator, and the manual panel carries no VA
+%                deflator. Consequences are stated in blocks/prices.mod.
+%   AU_COE     — nominal compensation of employees (au_coe). Exogenous. With AU_YER
+%                it forms the nominal unit labour cost log(AU_COE)-log(AU_YER) that
+%                the price block's O-target is a markup over.
+%   AU_PIW_GAP — wage-inflation gap, PERCENT PER QUARTER, demeaned: quarterly log
+%                growth of compensation per employee (au_coe/au_employment) less its
+%                sample mean. The kind-ll component that carries production's
+%                DOMINANT price-target loading a_pQ_w = 0.4367 on pi_w_gap.
+%                PILOT-ONLY construction, disclosed: production's pi_w_gap is wage
+%                inflation against the model's own wage norm, not against a sample
+%                mean.
 %   AU_I_GAP   — real cash-rate gap, PERCENT PER QUARTER, demeaned. The stationary
 %                kind-ll component of the pilot's composite PAC target (§1.-70
 %                Step 1). Same object class as production's belief state i_gap,
@@ -87,20 +109,102 @@ i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/
 r_10y_q    = i_10y_q - pi_au_q_pre;
 AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 
-AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM;
+%   AU_I10Y_GAP— 10-year bond rate gap, PERCENT PER QUARTER, demeaned (au_10y/4 less
+%                its sample mean). The twin's term structure error-corrects nothing:
+%                it is an EXPECTATIONS-HYPOTHESIS identity on the policy path, so
+%                this series exists to estimate against and to invert the term
+%                premium out of, not to drive anything exogenously.
+%   AU_S_GAP   — real exchange rate gap analogue, PERCENT, SIGN CONVENTION
+%                NEGATIVE = APPRECIATION (production's `s_gap`). Built as
+%                -100*(log(TWI) - mean), because the TWI rises when the AUD
+%                appreciates and production's s_gap falls. ⚠ OBJECT MISMATCH,
+%                disclosed: production's s_gap is a REAL exchange rate; this is the
+%                NOMINAL trade-weighted index, because a real TWI needs a foreign
+%                price LEVEL and the bridge carries only `us_pi`, an inflation rate
+%                from which a level could only be cumulated off an arbitrary base.
+%                Source `FXRTWI_full` (the spliced series, 225 obs from 1970Q2) —
+%                ⚠ NOT `FXRTWI`, which the Step-4 prompt named and which holds only
+%                14 observations (2023Q1-2026Q2); the prompt's "318 obs" was the
+%                FILE's row count, not the series'.
+%
+% --- Step 4 blocks (register §1.-73): dwelling investment, employment, prices.
+% Dwelling investment is the only one that arrives from outside the manual panel,
+% and it carries its date as year/quarter columns rather than a date column.
+D     = readtable(fullfile(root, '..', '..', 'data', 'dwelling_data_quarterly.csv'));
+dkey  = D.year*4 + (D.quarter - 1);
+AU_IH = align_on(dkey, D.I_dw_cvm_sa, mk);
+
+AU_N   = T.au_employment;
+% Nominal compensation PER EMPLOYEE — the wage block's host (§1.-74 Phase B). With
+% AU_N it reconstitutes AU_COE through an identity, which is what makes unit labour
+% cost, and therefore the price block's target, endogenous in both directions.
+AU_W   = T.au_coe ./ T.au_employment;
+AU_PQ  = T.au_cpi;
+AU_COE = T.au_coe;
+
+% Wage inflation per employee, percent/quarter, demeaned. Same unit class as
+% AU_I_GAP and AU_RKB_GAP, so the target weights carry the SAME visible /100 bridge.
+w_per_emp   = T.au_coe ./ T.au_employment;
+pi_w_q      = [NaN; 100*diff(log(w_per_emp))];
+AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
+
 
 pi_au_q  = pi_au_q_pre;
 i_nom_q  = T.au_cash_rate / 4;                       % percent/annum -> percent/quarter
 r_real_q = i_nom_q - pi_au_q;
 AU_I_GAP = r_real_q - mean(r_real_q, 'omitnan');
 
-dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP], q1, ...
-    {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP','AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP'});
+% --- trade block (register §1.-74 Phase C). Export and import volumes are ABS 5206
+% chain-volume series already on data/model_data_quarterly.csv (267 obs to 2026Q1);
+% world demand is the certified "demand addressed to Australia" observable built for
+% the P3 cross-model work. ⚠ The Step-4 prompt marked trade data [assumed-absent] and
+% said to find it first — found, and it was in the repo all along.
+AU_X = align_on(qkey(P.date), P.A2304114F, mk);       % exports of goods and services, cvm
+AU_M = align_on(qkey(P.date), P.A2304115J, mk);       % imports of goods and services, cvm
+
+W        = readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv'));
+wq       = W.q;                                        % '1991Q1' style keys
+wkey     = zeros(numel(wq),1);
+for t = 1:numel(wq)
+    ss = char(wq(t));
+    wkey(t) = str2double(ss(1:4))*4 + str2double(ss(6)) - 1;
+end
+AU_WDR_L = align_on(wkey, W.ln_wdr_obs_x100/100, mk);  % log level of world demand
+
+AU_YHAT_US = T.us_ygap;                                % US output gap, percent (manual panel)
+
+% The demand identity now carries dwelling investment AND net exports. AU_REST_DEM is
+% still the residual, built so the identity holds EXACTLY on data by construction —
+% which is why it is computed HERE, after every component it nets out exists.
+AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M;
+
+% Domestic absorption — the import block's scale driver, and an identity on the demand
+% side rather than a new observable: GDP less net exports.
+AU_ABS = AU_YER - AU_X + AU_M;
+
+% --- financial block (register §1.-74 Phase A). The long rate in the SAME unit class
+% as AU_I_GAP (percent/quarter, demeaned), and the exchange rate in production's own
+% sign convention.
+AU_I10Y_GAP = i_10y_q - mean(i_10y_q, 'omitnan');
+twi         = align_on(qkey(P.date), P.FXRTWI_full, mk);
+ln_twi      = 100*log(twi);
+AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
+
+names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP', ...
+         'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ', ...
+         'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
+         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS'};
+dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
+                 AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
+                 AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W ...
+                 AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
-for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP'}
+for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N', ...
+         'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W', ...
+         'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));

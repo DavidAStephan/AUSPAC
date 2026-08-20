@@ -9,6 +9,13 @@ inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption'
                         fullfile(root, 'simulation', 'estimation', 'policy');
                         fullfile(root, 'simulation', 'estimation', 'mining');
                         fullfile(root, 'simulation', 'estimation', 'business_inv');
+                        fullfile(root, 'simulation', 'estimation', 'financial');
+                        fullfile(root, 'simulation', 'estimation', 'dwelling');
+                        fullfile(root, 'simulation', 'estimation', 'employment');
+                        fullfile(root, 'simulation', 'estimation', 'prices');
+                        fullfile(root, 'simulation', 'estimation', 'wages');
+                        fullfile(root, 'simulation', 'estimation', 'exports');
+                        fullfile(root, 'simulation', 'estimation', 'imports');
                         fullfile(root, 'simulation', 'identities')};
 
 aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=compute'}, ...

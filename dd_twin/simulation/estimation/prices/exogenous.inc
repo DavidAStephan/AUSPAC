@@ -1,0 +1,9 @@
+varexo
+	AU_COE
+	AU_I_GAP
+	AU_PIW_GAP
+	AU_PQ_O
+	AU_YER
+	res_AU_PIW_GAP
+	res_AU_PQ
+	res_AU_PQ_O;

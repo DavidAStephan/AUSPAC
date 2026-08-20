@@ -1,20 +1,39 @@
 dd-twin consumption-pilot gate — composite target (Design II), 5 walls
 model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
-run stamp: 2026-08-20 16:35:39
+run stamp: 2026-08-20 18:02:24
 
 derived sample: inversion 1995Q4..2025Q4 (last period with every model variable observed)
 
-WALL 2 identity residual: max|res_AU_YER| = 5.821e-11 (wall 1e-9 on cvm levels ~1e5) : true
-WALL 1 replication AU_HH_COR      max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_YER         max|log-space sim-data| = 8.527e-14
-WALL 1 replication AU_IB_M        max|log-space sim-data| = 8.704e-13
+WALL 2 identity residual: max|res_AU_YER| = 1.164e-10 (wall 1e-9 on cvm levels ~1e5) : true
+WALL 1 replication AU_HH_COR      max|log-space sim-data| = 3.429e-09
+WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 2.205e-09
+WALL 1 replication AU_YER         max|log-space sim-data| = 1.825e-09
+WALL 1 replication AU_IB_M        max|log-space sim-data| = 1.588e-09
 WALL 1 replication AU_IB_M_O      max|log-space sim-data| = 1.776e-15
 WALL 1 replication AU_PCOM_L      max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_IB_NM       max|log-space sim-data| = 5.276e-13
-WALL 1 replication AU_IB_NM_O     max|log-space sim-data| = 8.171e-14
-WALL 1 replication worst = 8.704e-13 on AU_IB_M (wall 1e-6, solver-tolerance-sized) : true
-WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.457e-02 (must exceed 1e-4) : true
+WALL 1 replication AU_IB_NM       max|log-space sim-data| = 1.036e-09
+WALL 1 replication AU_IB_NM_O     max|log-space sim-data| = 1.825e-09
+WALL 1 replication AU_IH          max|log-space sim-data| = 2.356e-09
+WALL 1 replication AU_IH_O        max|log-space sim-data| = 1.825e-09
+WALL 1 replication AU_N           max|log-space sim-data| = 1.760e-09
+WALL 1 replication AU_N_O         max|log-space sim-data| = 1.220e-09
+WALL 1 replication AU_PQ          max|log-space sim-data| = 1.409e-09
+WALL 1 replication AU_PQ_O        max|log-space sim-data| = 1.728e-09
+WALL 1 replication AU_PIW_GAP     max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_I10Y_GAP    max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_S_GAP       max|log-space sim-data| = 1.110e-16
+WALL 1 replication AU_RKB_GAP     max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_W           max|log-space sim-data| = 1.518e-09
+WALL 1 replication AU_W_O         max|log-space sim-data| = 1.522e-09
+WALL 1 replication AU_COE         max|log-space sim-data| = 3.200e-09
+WALL 1 replication AU_HH_DIR      max|log-space sim-data| = 2.205e-09
+WALL 1 replication AU_X           max|log-space sim-data| = 6.972e-10
+WALL 1 replication AU_X_O         max|log-space sim-data| = 0.000e+00
+WALL 1 replication AU_M           max|log-space sim-data| = 2.108e-09
+WALL 1 replication AU_M_O         max|log-space sim-data| = 3.821e-09
+WALL 1 replication AU_ABS         max|log-space sim-data| = 2.210e-09
+WALL 1 replication worst = 3.821e-09 on AU_M_O (wall 1e-6, solver-tolerance-sized) : true
+WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.272e-02 (must exceed 1e-4) : true
 
 WALL 4 Design II per-component mint on the production 23-state companion:
        component1 (c_star, dd): 25 h-params, max|h| = 9.181182e-01
@@ -26,5 +45,25 @@ WALL 5 ll component vs the frozen h_pac_c_* literals in dynare/au_pac.mod:
        matched 24 of 24 frozen literals (bijection required) : true
        worst |diff| = 4.716e-17 on h_pac_c_var_pi_au_gap_lag_1 (wall 1e-12, a BIT-LEVEL claim)
 WALL 5 composite target preserves production's forward transmission : true
+
+WALL 6 twin-side zero-loaded-channel guard (declared kind-ll components must arrive
+       in the host with weight; contributions = |h| x std(state), not raw coefficients):
+       consumption   component2  (AU_I_GAP @ a_c_i      ) contribution 1.525e-04 vs dd 1.562e-04, ratio 9.764e-01 : true
+       business_inv  component2  (AU_RKB_GAP @ sigma_nm_w ) contribution 1.603e-05 vs dd 6.059e-05, ratio 2.646e-01 : true
+       dwelling      component2  (AU_I_GAP @ a_ih_uc_w  ) contribution 2.161e-05 vs dd 6.121e-05, ratio 3.530e-01 : true
+       prices        component2  (AU_PIW_GAP @ a_pQ_w_w   ) contribution 9.072e-08 vs dd 2.933e-05, ratio 3.093e-03 : true
+       prices        component3  (AU_I_GAP @ a_pQ_i_w   ) contribution 4.916e-07 vs dd 2.933e-05, ratio 1.676e-02 : true
+       exports       component2  (AU_S_GAP @ gamma_x_w  ) contribution 1.053e-03 vs dd 4.871e-04, ratio 2.163e+00 : true
+       imports       component2  (AU_S_GAP @ gamma_m_w  ) contribution 2.724e-03 vs dd 5.251e-05, ratio 5.187e+01 : true
+WALL 6 every declared kind-ll component is materially loaded (wall 0.001) : true
+WALL 6 NEGATIVE CONTROL — the same flag with each weight forced to zero comes out
+       FALSE (i.e. the wall can visibly fail) : true
+       NOT CHECKED HERE, by design: mining and employment declare SIMPLE targets
+       because their preconditions read all-dead (sigma_ibm = 0) and live-but-
+       unavailable (a_n_y on an unconstructible gap) respectively. A component there
+       would be the very channel this wall exists to catch.
+       STATED LIMIT, inherited from Check J: a loading ratio is not a variance
+       contribution. This catches "the weight is orders of magnitude too small". It
+       cannot catch "the weight is right but the state never moves".
 
 PILOT GATE: ALL PASS

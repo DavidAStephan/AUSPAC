@@ -7,13 +7,23 @@
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
 %   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
+%   blocks/financial_block_report.txt     FINANCIAL BLOCK: ESTIMATED
 %   blocks/mining_block_report.txt        MINING BLOCK: ESTIMATED
 %   blocks/business_inv_block_report.txt  BUSINESS INV BLOCK: ESTIMATED
 %   gates/pilot_gate_report.txt           PILOT GATE: ALL PASS
 %   parity/monetary_irf_report.txt        PARITY 1 ... (a MISS here is expected and
 %                                         attributed — read the report, not the token)
+%   blocks/dwelling_block_report.txt      DWELLING BLOCK: ESTIMATED
+%   blocks/employment_block_report.txt    EMPLOYMENT BLOCK: ESTIMATED
+%   blocks/prices_block_report.txt        PRICES BLOCK: ESTIMATED
+%   blocks/wages_block_report.txt         WAGES BLOCK: ESTIMATED
+%   blocks/exports_block_report.txt       EXPORTS BLOCK: ESTIMATED
+%   blocks/imports_block_report.txt       IMPORTS BLOCK: ESTIMATED
 %   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
 %                                         (these ARE walls — long-run identities, not comparisons)
+%   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+%                                         (a preprocessor bug, deliberately reproduced — the
+%                                          crash leg MUST fail to compile and the control MUST not)
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
@@ -37,6 +47,10 @@ try
     cd(fullfile(root, 'blocks'));
     policy;
 
+    fprintf('=== PILOT step 4b: financial / FX block (Phase A, term structure + FX) ===\n');
+    cd(fullfile(root, 'blocks'));
+    financial;   % AFTER policy: the EH weights are derived from its estimated AR(2)
+
     fprintf('=== PILOT step 5: mining block estimation (Step 3, kind=dl) ===\n');
     cd(fullfile(root, 'blocks'));
     mining;
@@ -44,6 +58,28 @@ try
     fprintf('=== PILOT step 6: business investment block (Step 4, Design II) ===\n');
     cd(fullfile(root, 'blocks'));
     business_inv;
+
+    fprintf('=== PILOT step 7a: dwelling investment block (Step 4, Design II) ===\n');
+    cd(fullfile(root, 'blocks'));
+    dwelling;
+
+    fprintf('=== PILOT step 7b: employment block (Step 4, SIMPLE kind=dd) ===\n');
+    cd(fullfile(root, 'blocks'));
+    employment;
+
+    fprintf('=== PILOT step 7c: price block (Step 4, Design II, three components) ===\n');
+    cd(fullfile(root, 'blocks'));
+    prices;
+
+    fprintf('=== PILOT step 7d: wage block (Phase B, closes the wage -> ULC -> price loop) ===\n');
+    cd(fullfile(root, 'blocks'));
+    wages;
+
+    fprintf('=== PILOT step 7e: trade blocks (Phase C, exports then imports) ===\n');
+    cd(fullfile(root, 'blocks'));
+    exports;
+    cd(fullfile(root, 'blocks'));
+    imports;
 
     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
@@ -57,6 +93,11 @@ try
     addpath(fullfile(root, 'parity'));
     monetary_irf; % CWD stays model/ (same contract as the gate)
     tot_parking;
+
+    fprintf('=== PILOT step 10: preprocessor-bug probe (§1.-73) ===\n');
+    cd(fullfile(root, 'probes'));
+    addpath(fullfile(root, 'probes'));
+    run_pac_host_probe;   % one leg is EXPECTED to fail to compile; the probe catches it
 catch ME
     fprintf('PILOT: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end
