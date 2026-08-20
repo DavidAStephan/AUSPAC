@@ -4,9 +4,13 @@ var
 	AU_HH_COR
 	AU_HH_OCOR_L
 	AU_HH_TARGET_ns
+	AU_IB_M
+	AU_IB_M_O
 	AU_I_GAP
 	AU_I_GAP_LAG
+	AU_PCOM_L
 	AU_YER
+	pac_expectation_pac_mining
 	pe_i_gap
 	pe_ocor
 ;
@@ -15,17 +19,26 @@ parameters
 	a_c_i
 	au_consumption_tar_const
 	au_ecm_pac_consumption
+	au_ecm_pac_mining
 	au_hh_cor_pac_L1
 	au_hh_dir
 	au_i_gap_rule_L1
 	au_i_gap_rule_L2
+	au_ib_m_pac_L1
+	au_ib_m_pcom_sr
+	au_mining_tar_const
+	au_pcom_drift
 	h_pac_consumption_component1_constant
 	h_pac_consumption_component1_var_AUX_DIFF_10_lag_1
 	h_pac_consumption_component1_var_AU_I_GAP_lag_1
 	h_pac_consumption_component2_constant
 	h_pac_consumption_component2_var_AUX_DIFF_10_lag_1
 	h_pac_consumption_component2_var_AU_I_GAP_lag_1
+	h_pac_mining_constant
+	h_pac_mining_var_AU_IB_M_O_lag_1
 	pac_consumption_component1_pac_growth_neutrality_correction
+	pac_mining_pac_growth_neutrality_correction
+	theta_ibm
 ;
 
 a_c_i = -0.01145584725536993;
@@ -42,6 +55,15 @@ h_pac_consumption_component2_var_AU_I_GAP_lag_1 = 0.01934160513420508;
 pac_consumption_component1_pac_growth_neutrality_correction = 0.1285532070028137;
 au_i_gap_rule_L1 = 0.3611357730374889;
 au_i_gap_rule_L2 = 0.3014582891135644;
+au_ecm_pac_mining = 0.0444368233231766;
+au_ib_m_pac_L1 = 0.2061433702284089;
+au_ib_m_pcom_sr = 0.123075676234835;
+au_mining_tar_const = 5.58983795223874;
+au_pcom_drift = 0.01001206001549778;
+h_pac_mining_constant = 0.00596565360470028;
+h_pac_mining_var_AU_IB_M_O_lag_1 = 0;
+pac_mining_pac_growth_neutrality_correction = 0.1949554654897779;
+theta_ibm = 0.9949;
 
 
 varexo
@@ -49,7 +71,10 @@ varexo
 	AU_REST_DEM
 	res_AU_HH_COR
 	res_AU_HH_OCOR
+	res_AU_IB_M
+	res_AU_IB_M_O
 	res_AU_I_GAP
+	res_AU_PCOM
 	res_AU_YER
 ;
 
@@ -82,7 +107,19 @@ model;
 	[blockname='',name='AU_I_GAP_LAG']
 	AU_I_GAP_LAG =  AU_I_GAP(-1);
 
+	[blockname='',name='pac_expectation_pac_mining']
+	pac_expectation_pac_mining =  h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1);
+
+	[blockname='',name='AU_IB_M']
+	diff(log(AU_IB_M)) =  au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))+pac_expectation_pac_mining+pac_mining_pac_growth_neutrality_correction*diff(AU_IB_M_O(-1))+au_ib_m_pcom_sr*diff(AU_PCOM_L)+res_AU_IB_M;
+
+	[blockname='',name='AU_IB_M_O', rename='AU_IB_M_tmp->AU_IB_M_O']
+	AU_IB_M_O =  res_AU_IB_M_O+au_mining_tar_const+AU_PCOM_L*theta_ibm;
+
+	[blockname='',name='AU_PCOM_L']
+	AU_PCOM_L =  au_pcom_drift+AU_PCOM_L(-1)+res_AU_PCOM;
+
 	[blockname='',name='AU_YER', type='longrun']
-	AU_YER =  AU_HH_COR + AU_REST_DEM + res_AU_YER;
+	AU_YER =  AU_HH_COR + AU_IB_M + AU_REST_DEM + res_AU_YER;
 
 end;

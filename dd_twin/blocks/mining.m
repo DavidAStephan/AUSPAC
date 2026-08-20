@@ -1,0 +1,101 @@
+% dd-twin mining block estimation (register §1.-70 Step 3). Runs with CWD =
+% dd_twin/blocks/. Reads ../data/dbase_updated.mat, so it runs AFTER consumption;
+% cherrypicks to ../simulation/estimation/mining/ and re-saves dbase_updated.
+% RNG seeded: pac.estimate.nls 'annealing' is stochastic.
+
+rng(20260820, 'twister');
+
+dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
+dbase.AU_IB_M_tmp = log(dbase.AU_IB_M);   % the O-target block is written in logs
+
+% Ranges are DERIVED. Mining investment ends a quarter before the consumption
+% panel, so a hardcoded 2026Q1 would estimate off a NaN row.
+ib_ok    = find(isfinite(dbase.AU_IB_M.data) & isfinite(dbase.AU_PCOM_L.data));
+firstobs = dbase.dates(ib_ok(1));
+lastobs  = dbase.dates(ib_ok(end));
+rangeOLS = max(firstobs, dates('1995Q1')):lastobs;
+rangePAC = (rangeOLS(1)+5):lastobs;
+
+if isfolder(sprintf('%s/+mining', pwd())), rmdir('+mining', 's'); end
+if isfolder(sprintf('%s/mining', pwd())), rmdir('mining', 's'); end
+
+dynare('mining', 'nopreprocessoroutput', 'notime')
+
+% Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
+dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
+                {{'au_mining_tar_const'}}, rangeOLS);
+
+% The two I(1) drifts, estimated EQUATION BY EQUATION rather than by SUR. SUR needs
+% a nonsingular cross-equation residual covariance and there is none here: the
+% O-target is an exact affine map of the commodity price, so the two residuals are
+% perfectly collinear (measured — see the note in mining.mod). Equation-by-equation
+% OLS is not a workaround for a broken tool, it is the estimator that fits this
+% structure; SUR's efficiency gain is defined only when the residuals differ.
+dyn_ols(dbase, {}, {'AU_IB_M_O'}, {}, {{'au_ib_m_o_drift'}}, rangeOLS);
+dyn_ols(dbase, {}, {'AU_PCOM_L'}, {}, {{'au_pcom_drift'}}, rangeOLS);
+
+% PAC host by NLS.
+dbase.res_AU_IB_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_M');
+pac.initialize('pac_mining');
+pac.update.expectation('pac_mining');
+pac.estimate.nls('AU_MINING_PAC', eparams_m, dbase, rangePAC, 'annealing');
+
+% pac.print is what writes the .inc artefacts read below. It is guarded because it
+% crashes on COMPOSITE targets (print_expectations.m:442, measured on consumption);
+% mining's target is simple, so this is expected to succeed — the guard is there so
+% a shipped-code failure can never take down a run after the mint has succeeded and
+% before the report token is written.
+try
+    pac.print('pac_mining', 'AU_MINING_PAC');
+    pacprint_ok = true;
+catch ME_print
+    pacprint_ok = false;
+    fprintf('NOTE pac.print failed on the mining target: %s\n', ME_print.message);
+end
+
+fid = fopen('mining_block_report.txt', 'w');
+fprintf(fid, 'dd-twin mining block — mining business investment, SIMPLE kind=dl PAC target\n');
+fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED from the data)\n\n', ...
+        char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
+fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
+        M_.pac.pac_mining.kind);
+fprintf(fid, 'estimated:\n');
+for nm = {'au_mining_tar_const','au_ib_m_o_drift','au_pcom_drift', ...
+          'au_ecm_pac_mining','au_ib_m_pac_L1','au_ib_m_pcom_sr'}
+    fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
+end
+fprintf(fid, '\nimposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)\n', ...
+        'theta_ibm', pval('theta_ibm'));
+fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_mining', pval('au_beta_discount_mining'));
+fprintf(fid, '\ncomparators (production values; WARNINGS, never walls):\n');
+fprintf(fid, '  au_ecm_pac_mining vs b0_ibm       : %+.4f vs +0.1269\n', pval('au_ecm_pac_mining'));
+fprintf(fid, '  au_ib_m_pac_L1    vs b1_ibm       : %+.4f vs +0.0742\n', pval('au_ib_m_pac_L1'));
+fprintf(fid, '  au_ib_m_pcom_sr   vs b3_ibm       : %+.4f vs +0.0986\n', pval('au_ib_m_pcom_sr'));
+fprintf(fid, '\nOUTSIDE the target, disclosed: ln_Leff_cyc (production''s third driver). No supply\n');
+fprintf(fid, 'block exists in the twin, so the mining EC pins the commodity trend alone.\n');
+fprintf(fid, 'NOT declared: any kind-ll gap component. Production''s sigma_ibm = 0, so mining''s\n');
+fprintf(fid, 'target carries no stationary content and a component would be zero-loaded (Check J).\n');
+fprintf(fid, '\nminted PAC expectation parameters:\n');
+for i = 1:numel(M_.param_names)
+    nm = M_.param_names{i};
+    if startsWith(nm, 'h_pac_mining') || contains(nm, 'growth_neutrality')
+        fprintf(fid, '  %-52s = %+.16f\n', nm, M_.params(i));
+    end
+end
+incp = fullfile('mining','model','pac-expectations','pac_mining-expression.inc');
+if isfile(incp)
+    fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp));
+else
+    fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
+end
+fprintf(fid, '\nMINING BLOCK: ESTIMATED\n');
+fclose(fid);
+
+cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_PCOM_L'}, false);
+
+dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
+fprintf('mining block: estimated, cherrypicked\n');
+type('mining_block_report.txt');

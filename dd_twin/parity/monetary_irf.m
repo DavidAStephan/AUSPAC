@@ -62,46 +62,18 @@ frep('    UNAVAILABLE, not passed. Flagged for the principal: repin_irf could em
 frep('  yhat_au peak (context)            = %+.4f %% @Q%d\n\n', ll_yhat_peak, ll_yhat_q);
 
 % ------------------------------------------------------- the twin side (SIMULATED)
-options_.dynatol.f = 1e-12;
-options_.dynatol.x = 1e-12;
-options_.simul.maxit = 200;
-
-dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
-dbase = dbase(dates('1994Q1'):dates('2026Q1'));
-dbase{'res_AU_HH_COR'} = [];
-dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG'});
-[dbase, info]     = checkdatabaseforinversion(dbase(dates('1995Q1'):dates('2026Q1')), M_);
-[residuals, info] = calibrateresiduals(dbase(dates('1995Q3'):dates('2026Q1')), info, M_);
-
-dbase_full = merge(dbase, residuals);
-all_vars   = [setdiff(M_.exo_names, residuals.name); M_.endo_names];
-dbase_mod  = dbase{all_vars{:}};
-
-% Baseline: hold the exogenous LEVEL variables at their terminal values and set
-% every residual to zero, so the only thing separating the two runs is the shock.
-% The launch date is DERIVED from the data, never hardcoded — blocks arrive with
-% different vintages (mining GVA ends a quarter before the consumption panel) and a
-% hardcoded terminal date would silently launch the IRF off a row of NaNs.
-last  = lastobservedperiod(dbase_mod);
-T     = 60;
-exon  = M_.exo_names;
-Xterm = dbase_full{exon{:}};
-tv    = Xterm(last).data;
-X0    = repmat(tv, T, 1);
-isres = startsWith(exon, 'res_');
-X0(:, isres) = 0;
-innov0 = dseries(X0, last+1, exon);
-
-init = dbase_mod(firstobservedperiod(dbase_mod):last);
+% Baseline construction (inversion on history, then a no-shock forward path with
+% derived dates) is shared with every other parity exercise — see twin_baseline.m.
+T = 60;
+[init, innov0, exon, last] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 
 % Shocked: +100bp (in the pin file's own units) on the policy-rate residual, Q1.
 ishk = find(strcmp(exon, 'res_AU_I_GAP'));
 assert(~isempty(ishk), ['monetary_irf: res_AU_I_GAP is not an exogenous of the joint model — ' ...
                         'the policy block must be cherrypicked and aggregated first']);
-X1 = X0; X1(1, ishk) = X1(1, ishk) + shock_size;
-innov1 = dseries(X1, last+1, exon);
-sim1 = simul_backward_model(init, T, innov1);
+X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock_size;
+sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
 
 rng_sim = (last+1):(last+T);
 irf_C     = 100*(log(sim1.AU_HH_COR(rng_sim).data) - log(sim0.AU_HH_COR(rng_sim).data));
@@ -154,12 +126,9 @@ frep('    in the twin, so none of production''s indirect consumption channels ca
 frep('  - the other five PAC blocks (ih, ib_nm, ib_m, n_nm, pQ_nm) and trade: absent, so there\n');
 frep('    is no demand feedback onto household income at all\n');
 % The PERCEIVED rate law lives in the consumption block's var_model, which is not
-% cherrypicked — only cherrypicked parameters reach the joint model, so
-% au_i_gap_ar_L1 is absent from M_ here. Read it from the block's own evidence
-% artefact rather than hardcoding it.
-blkrep = fullfile(root, 'blocks', 'consumption_block_report.txt');
-tokb = regexp(fileread(blkrep), 'au_i_gap_ar_L1\s*=\s*([-+][0-9.]+)', 'tokens', 'once');
-perceived_ar = str2double(tokb{1});
+% cherrypicked, so au_i_gap_ar_L1 is absent from the joint model's M_. See
+% pval_block.m for why that is structural rather than an oversight.
+perceived_ar = pval_block(root, 'consumption_block_report.txt', 'au_i_gap_ar_L1');
 frep('  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents''\n');
 frep('    perceived rate law (consumption.mod''s var_model, AR(1) %.4f) is a different spec\n', ...
      perceived_ar);

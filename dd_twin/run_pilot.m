@@ -7,9 +7,12 @@
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
 %   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
+%   blocks/mining_block_report.txt        MINING BLOCK: ESTIMATED
 %   gates/pilot_gate_report.txt           PILOT GATE: ALL PASS
 %   parity/monetary_irf_report.txt        PARITY 1 ... (a MISS here is expected and
 %                                         attributed — read the report, not the token)
+%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
+%                                         (these ARE walls — long-run identities, not comparisons)
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
@@ -33,17 +36,22 @@ try
     cd(fullfile(root, 'blocks'));
     policy;
 
-    fprintf('=== PILOT step 5: aggregate + compile joint model ===\n');
+    fprintf('=== PILOT step 5: mining block estimation (Step 3, kind=dl) ===\n');
+    cd(fullfile(root, 'blocks'));
+    mining;
+
+    fprintf('=== PILOT step 6: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;
 
-    fprintf('=== PILOT step 6: gates ===\n');
+    fprintf('=== PILOT step 7: gates ===\n');
     addpath(fullfile(root, 'gates'));
     pilot_gate;   % CWD stays model/ (the script's documented contract)
 
-    fprintf('=== PILOT step 7: parity exercise 1 (monetary IRF) ===\n');
+    fprintf('=== PILOT step 8: parity exercises ===\n');
     addpath(fullfile(root, 'parity'));
     monetary_irf; % CWD stays model/ (same contract as the gate)
+    tot_parking;
 catch ME
     fprintf('PILOT: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end

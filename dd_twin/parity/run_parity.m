@@ -12,6 +12,7 @@ try
     cd(fullfile(root, 'model'));
     dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
     monetary_irf;
+    tot_parking;
 catch ME
     fprintf('PARITY: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end

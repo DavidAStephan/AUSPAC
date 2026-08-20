@@ -16,9 +16,18 @@ for the production model.**
   `h_pac_*` literals. **Mint units, never cherrypicked.** They exist separately because a
   gap-space belief companion's states are model-internal, so no host estimation or baseline
   replication is possible against them until the blocks producing those states migrate.
+- `parity/` — parity exercises against the certified ll answers, plus `twin_baseline.m` (the
+  shared inversion-then-forward-baseline setup) and `run_parity.m`. Both sides of every
+  comparison are READ, never assumed: shock conventions and certified numbers are parsed out
+  of `dynare/pins/CURRENT_IRF_PINS.txt` at run time.
 - `pval.m` — read a compiled parameter from the LIVE global `M_`. Use it instead of an
   anonymous handle: `@(nm) M_.params(...)` captures `M_` **by value at creation** and silently
   turns any post-re-mint check into a vacuous one (measured 2026-08-20).
+- `pval_block.m` — read an estimated parameter from a block's own report. Needed because
+  `cherrypick` copies only tagged equations, so a block's **perceived companion law** never
+  reaches the joint model: `au_i_gap_ar_L1`, `au_ib_m_o_drift` and their kin are absent from
+  `M_` at simulation time. Both times this was hit it killed a parity script *after* its walls
+  had been evaluated and *before* its token was written.
 - `simulation/estimation/<block>/` — cherrypicked estimated equations (.inc, tracked:
   they carry the estimates the joint model and the parity record cite).
 - `simulation/identities/` — hand-written identities (.inc).
@@ -67,6 +76,25 @@ for the production model.**
     of the companion;
   - **wrap `pac.print`**: it crashes on a composite target (`print_expectations.m:442`). Its
     `.inc` artefacts are written before the crash — read those instead.
+- **Not every block wants a composite target.** Declare one only where the production target
+  genuinely carries gap content. Consumption's does (`a_c_i`, `a_c_pi`, `a_c_yh`, `a_c_PAYG`
+  all nonzero); mining's does not (`sigma_ibm = 0`), so `blocks/mining.mod` ships a SIMPLE
+  `kind = dl` target — a kind-ll component there would be a zero-loaded channel, the Check J
+  failure mode. **`kind` must be declared for `dl`**: Dynare infers `dd` for any nonstationary
+  target over a `var_model` (register §1.-46 — 'dl' can NEVER be inferred).
+- **An O-target and a single driver cannot both be companion members.** They are the same
+  series up to an affine map, so the cross-equation residual covariance is singular and `sur`
+  dies on `chol` (`sur.m:161`). Declare one; estimate equation-by-equation with `dyn_ols`.
+- **`dyn_ols` cannot read a single-equation model**: `get_ast` does
+  `ast = tmp.abstract_syntax_tree` and `loadjson_` collapses a one-element array to a struct,
+  so `getEquationsByTags` rejects it. A block needing one estimated equation needs a second
+  real one (`blocks/policy.mod` uses production's own AR(2) pair).
+- **Derive every date from the data.** Blocks arrive with different vintages — mining
+  investment ends a quarter before the consumption panel — so a hardcoded terminal date
+  silently launches an experiment off a row of NaNs.
+- **The long-horizon baseline is not a balanced growth path.** Each block drifts at its own
+  estimated rate while the demand remainder is held fixed, so GDP composition drifts over a
+  long run. Read long-horizon shares at the launch point, never the terminal one.
 - The backward simulator's Newton reads `options_.dynatol.{f,x}` (defaults 1e-5); walls that
   are solver-tolerance-sized must pin these first.
 - Coefficient policy unchanged from production: impose targets, estimate speeds, disclose

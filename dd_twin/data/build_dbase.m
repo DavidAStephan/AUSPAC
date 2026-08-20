@@ -15,8 +15,18 @@ function dbase = build_dbase()
 %                dlog(au_gdp_cvm). PILOT-ONLY construction, disclosed; the ll
 %                model's dln_y_star is the structural analogue and the candidate
 %                replacement when the supply side migrates.
-%   AU_YER     — GDP cvm (au_gdp_cvm); AU_REST_DEM = AU_YER - AU_HH_COR so the
-%                identity AU_YER = AU_HH_COR + AU_REST_DEM holds EXACTLY on data.
+%   AU_YER     — GDP cvm (au_gdp_cvm). AU_REST_DEM is the demand remainder, built
+%                so the identity AU_YER = AU_HH_COR + AU_IB_M + AU_REST_DEM holds
+%                EXACTLY on data by construction.
+%   AU_IB_M    — mining gross fixed capital formation, cvm, from
+%                data/mining_investment_quarterly_cvm.csv (read-only; builders read
+%                raw files). Demand-side, so it slots into the identity above.
+%                Ends 2025Q4 — a quarter short of the consumption panel, which is
+%                why every downstream range is DERIVED, not hardcoded.
+%   AU_PCOM_L  — log RBA commodity price index (GRCPAIAD) from
+%                data/model_data_quarterly.csv (read-only). The I(1) driver of the
+%                mining PAC target; production's pcom_level is the same object in
+%                percent-class units (log-deviation x100).
 %   AU_I_GAP   — real cash-rate gap, PERCENT PER QUARTER, demeaned. The stationary
 %                kind-ll component of the pilot's composite PAC target (§1.-70
 %                Step 1). Same object class as production's belief state i_gap,
@@ -46,17 +56,46 @@ for t = 2:numel(dlgdp)
     AU_H_Q_YER(t) = mean(dlgdp(w), 'omitnan');
 end
 
-AU_REST_DEM = AU_YER - AU_HH_COR;
+% --- mining block inputs (register §1.-70 Step 3). Both read-only, both aligned
+% onto the manual panel's quarter keys; a missing quarter stays NaN and every
+% downstream range is derived from lastobservedperiod rather than assumed.
+qkey = @(d) year(d)*4 + floor((month(d)-1)/3);
+mk   = qkey(T.date);
+
+M         = readtable(fullfile(root, '..', '..', 'data', 'mining_investment_quarterly_cvm.csv'));
+AU_IB_M   = align_on(qkey(M.date), M.mining_gfcf_cvm_q, mk);
+
+P         = readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.csv'));
+pcom      = align_on(qkey(P.date), P.GRCPAIAD, mk);
+AU_PCOM_L = log(pcom);
+
+AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M;
 
 pi_au_q  = [NaN; 100*diff(log(T.au_cpi))];          % percent/quarter
 i_nom_q  = T.au_cash_rate / 4;                       % percent/annum -> percent/quarter
 r_real_q = i_nom_q - pi_au_q;
 AU_I_GAP = r_real_q - mean(r_real_q, 'omitnan');
 
-dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP], q1, ...
-    {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP'});
+dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP AU_IB_M AU_PCOM_L], q1, ...
+    {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP','AU_IB_M','AU_PCOM_L'});
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
+for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP'}
+    x = dbase{v{1}}.data; ok = find(isfinite(x));
+    fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
+        char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));
+end
+end
+
+function y = align_on(src_keys, src_vals, tgt_keys)
+% align_on — put src_vals on the target quarter keys, NaN where the source has no
+% observation. Deliberately not an interpolation: a missing quarter must stay
+% visible as a NaN so the derived ranges shrink rather than the data being invented.
+y = NaN(numel(tgt_keys), 1);
+for t = 1:numel(tgt_keys)
+    ix = find(src_keys == tgt_keys(t), 1);
+    if ~isempty(ix), y(t) = src_vals(ix); end
+end
 end

@@ -1,12 +1,17 @@
 dd-twin consumption-pilot gate — composite target (Design II), 5 walls
 model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
-run stamp: 2026-08-20 16:13:24
+run stamp: 2026-08-20 16:27:36
+
+derived sample: inversion 1995Q3..2025Q4 (last period with every model variable observed)
 
 WALL 2 identity residual: max|res_AU_YER| = 0.000e+00 (wall 1e-9 on cvm levels ~1e5) : true
 WALL 1 replication AU_HH_COR      max|log-space sim-data| = 0.000e+00
 WALL 1 replication AU_HH_OCOR_L   max|log-space sim-data| = 0.000e+00
-WALL 1 replication AU_YER         max|log-space sim-data| = 1.776e-15
-WALL 1 replication worst = 1.776e-15 on AU_YER (wall 1e-6, solver-tolerance-sized) : true
+WALL 1 replication AU_YER         max|log-space sim-data| = 5.151e-14
+WALL 1 replication AU_IB_M        max|log-space sim-data| = 8.704e-13
+WALL 1 replication AU_IB_M_O      max|log-space sim-data| = 1.776e-15
+WALL 1 replication AU_PCOM_L      max|log-space sim-data| = 0.000e+00
+WALL 1 replication worst = 8.704e-13 on AU_IB_M (wall 1e-6, solver-tolerance-sized) : true
 WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.457e-02 (must exceed 1e-4) : true
 
 WALL 4 Design II per-component mint on the production 23-state companion:

@@ -42,17 +42,30 @@ options_.dynatol.x = 1e-12;
 options_.simul.maxit = 200;
 
 dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
-dbase = dbase(dates('1994Q1'):dates('2026Q1'));
 dbase{'res_AU_HH_COR'} = [];   % residuals are re-derived by inversion below
+dbase{'res_AU_IB_M'}   = [];
 
 % The composite target replaces the single pac_expectation_pac_<model> variable of
 % part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the target's
 % nonstationary part — all endogenous in the joint model, so the inversion needs
 % them observed. 7.0 tag convention (§1.-69) still applies to the auxnames.
-dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG'});
+dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...
+                                  'pac_expectation_pac_mining'});
 
-[dbase, info] = checkdatabaseforinversion(dbase(dates('1995Q1'):dates('2026Q1')), M_);
-[residuals, info] = calibrateresiduals(dbase(dates('1995Q3'):dates('2026Q1')), info, M_);
+% Ranges are DERIVED, never hardcoded: blocks arrive with different vintages (mining
+% investment ends a quarter before the consumption panel) and a fixed end date would
+% invert off a row of NaNs. lastobs is the last period at which EVERY model variable
+% is observed.
+dbase = dbase(dates('1994Q1'):dbase.dates(end));
+mv    = intersect(dbase.name, [M_.endo_names; M_.exo_names]);
+obs   = all(isfinite(dbase{mv{:}}.data), 2);
+lastobs  = dbase.dates(find(obs, 1, 'last'));
+firstinv = max(dates('1995Q1'), dbase.dates(find(obs, 1, 'first')));
+frep('derived sample: inversion %s..%s (last period with every model variable observed)\n\n', ...
+     char(firstinv), char(lastobs));
+
+[dbase, info] = checkdatabaseforinversion(dbase(firstinv:lastobs), M_);
+[residuals, info] = calibrateresiduals(dbase(firstinv+2:lastobs), info, M_);
 
 % --- WALL 2 (checked first, it needs only the residuals): the identity residual
 % res_AU_YER must invert to machine zero — AU_REST_DEM was built as AU_YER-AU_HH_COR.
@@ -76,7 +89,8 @@ sim = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1
     length(start_date:end_date), innovations(start_date:end_date));
 
 worst = 0; worstname = '';
-repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true};
+repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
+           'AU_IB_M', true; 'AU_IB_M_O', false; 'AU_PCOM_L', false};
 for k = 1:size(repvars,1)
     v = repvars{k,1}; takelog = repvars{k,2};
     a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;
