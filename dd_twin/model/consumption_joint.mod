@@ -4,6 +4,8 @@ var
 	AU_HH_COR
 	AU_HH_OCOR_L
 	AU_HH_TARGET_ns
+	AU_I_GAP
+	AU_I_GAP_LAG
 	AU_YER
 	pe_i_gap
 	pe_ocor
@@ -15,6 +17,8 @@ parameters
 	au_ecm_pac_consumption
 	au_hh_cor_pac_L1
 	au_hh_dir
+	au_i_gap_rule_L1
+	au_i_gap_rule_L2
 	h_pac_consumption_component1_constant
 	h_pac_consumption_component1_var_AUX_DIFF_10_lag_1
 	h_pac_consumption_component1_var_AU_I_GAP_lag_1
@@ -36,14 +40,16 @@ h_pac_consumption_component2_constant = 0;
 h_pac_consumption_component2_var_AUX_DIFF_10_lag_1 = 0;
 h_pac_consumption_component2_var_AU_I_GAP_lag_1 = 0.01934160513420508;
 pac_consumption_component1_pac_growth_neutrality_correction = 0.1285532070028137;
+au_i_gap_rule_L1 = 0.3611357730374889;
+au_i_gap_rule_L2 = 0.3014582891135644;
 
 
 varexo
 	AU_HH_DIR
-	AU_I_GAP
 	AU_REST_DEM
 	res_AU_HH_COR
 	res_AU_HH_OCOR
+	res_AU_I_GAP
 	res_AU_YER
 ;
 
@@ -69,6 +75,12 @@ model;
 
 	[blockname='',name='AU_HH_OCOR_L', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
 	AU_HH_OCOR_L =  res_AU_HH_OCOR+au_consumption_tar_const+au_hh_dir*log(AU_HH_DIR);
+
+	[blockname='',name='AU_I_GAP']
+	AU_I_GAP =  au_i_gap_rule_L1*AU_I_GAP(-1)+au_i_gap_rule_L2*AU_I_GAP_LAG(-1)+res_AU_I_GAP;
+
+	[blockname='',name='AU_I_GAP_LAG']
+	AU_I_GAP_LAG =  AU_I_GAP(-1);
 
 	[blockname='',name='AU_YER', type='longrun']
 	AU_YER =  AU_HH_COR + AU_REST_DEM + res_AU_YER;

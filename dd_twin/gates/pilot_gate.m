@@ -49,7 +49,7 @@ dbase{'res_AU_HH_COR'} = [];   % residuals are re-derived by inversion below
 % part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the target's
 % nonstationary part — all endogenous in the joint model, so the inversion needs
 % them observed. 7.0 tag convention (§1.-69) still applies to the auxnames.
-dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap'});
+dbase = equation.evaluate(dbase, {'AU_HH_TARGET_ns', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG'});
 
 [dbase, info] = checkdatabaseforinversion(dbase(dates('1995Q1'):dates('2026Q1')), M_);
 [residuals, info] = calibrateresiduals(dbase(dates('1995Q3'):dates('2026Q1')), info, M_);

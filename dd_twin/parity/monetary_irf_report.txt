@@ -1,0 +1,61 @@
+dd-twin PARITY EXERCISE 1 — monetary IRF, consumption leg (twin-R0 vs certified ll R0)
+run stamp: 2026-08-20 16:16:09
+certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
+
+CERTIFIED ll R0 (pin file):
+  shock convention 100bp eps_i      = 0.2500 /q
+  ln_C peak                         = -0.7276 %   (regime-ordering components table)
+  ln_C peak quarter                 = NOT IN THE REGISTRY — the components table carries
+    magnitudes only. The §6 wall asks for peak-quarter exactness, so that leg is
+    UNAVAILABLE, not passed. Flagged for the principal: repin_irf could emit it.
+  yhat_au peak (context)            = -0.5790 % @Q9
+
+TWIN R0 (backward simulation, 60 quarters from 2026Q2, all residuals zero except the shock):
+  policy-rate impulse Q1            = +0.2500 %/q  (decays at the estimated rule persistence)
+  AU_HH_COR peak                    = -0.008155 % @Q6
+  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = +0.000000 / -0.005539 / -0.007790 / -0.007506 / -0.002069 %
+  reverts by Q60                     : true (|Q60| = 8.70e-06 vs peak 8.16e-03)
+
+--- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak
+    quarter exact). NEVER tuned toward; every miss disclosed. ---
+WALL P1 sign of the consumption peak matches the certified ll answer : true
+WALL P2 relative peak miss = 0.9888 (wall 1e-2) : false
+WALL P3 peak quarter exact : UNAVAILABLE — the certified peak quarter for ln_C is not
+        in the pin registry (see above). Twin peak is Q6.
+
+--- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
+twin -0.008155 % vs certified -0.7276 % — the twin delivers 1.12% of the certified magnitude.
+
+The twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of
+the composite PAC target. The rate gap does not enter the error-correction term at all —
+pac_target_nonstationary() resolves to the trend alone — so the entire response runs
+through a_c_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.
+Effective loading on AU_I_GAP(-1) in the host = h1_igap + a_c_i*h2_igap = -2.215745e-04.
+
+MISSING BLOCKS (the miss is theirs; each closes as its block migrates):
+  - the host's DIRECT rate leg b2_c*i_gap(-1) (production b2_c = -0.0137) — not ported;
+    it is a host regressor, not target content, and it arrives with the host's full spec
+  - the Taylor rule: production's rule REACTS to the downturn and damps it; the twin's
+    policy process is a reduced-form AR (blocks/policy.mod, disclosed)
+  - general equilibrium: no income, employment, wealth, house-price or FX response exists
+    in the twin, so none of production's indirect consumption channels can fire
+  - the other five PAC blocks (ih, ib_nm, ib_m, n_nm, pQ_nm) and trade: absent, so there
+    is no demand feedback onto household income at all
+  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents'
+    perceived rate law (consumption.mod's var_model, AR(1) 0.5099) is a different spec
+    from the realized one (policy.mod, AR(2) summing to 0.6626). The agents UNDERSTATE how
+    long the gap lasts, which damps the forward channel further. Production makes the same
+    split deliberately (belief a1_i 0.93 vs the live rule); the twin's wedge is an
+    artefact of two reduced-form fits and closes when the nominal block brings a rule.
+  - the belief companion is REDUCED: 2 states here against production's 24. The frozen
+    vector's dominant gap loading is yh_ratio_hat (+0.1130, 54.6% of the expectation);
+    the twin carries no income-ratio state yet, so the largest forward channel is absent
+FORM CHANGE (the dd migration itself): NONE identified in this leg. The composite target
+  reproduces the frozen ll gap loadings bit for bit (pilot gate WALL 5), so the dd form
+  is not what makes this number small — the missing model is.
+
+READ THIS RESULT AS: the harness works, the sign is right, and the magnitude gap is
+fully accounted for by absent blocks. It is NOT evidence for or against the dd form,
+and it is NOT conformance evidence for production in either direction (R6).
+
+PARITY 1 (monetary, consumption): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE

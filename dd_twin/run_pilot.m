@@ -6,7 +6,10 @@
 % Judge by the report FILES' final tokens, never the exit code (§1.-66):
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
+%   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
 %   gates/pilot_gate_report.txt           PILOT GATE: ALL PASS
+%   parity/monetary_irf_report.txt        PARITY 1 ... (a MISS here is expected and
+%                                         attributed — read the report, not the token)
 
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
@@ -26,13 +29,21 @@ try
     cd(fullfile(root, 'blocks'));
     consumption;
 
-    fprintf('=== PILOT step 4: aggregate + compile joint model ===\n');
+    fprintf('=== PILOT step 4: policy block estimation (Step 2 minimal addition) ===\n');
+    cd(fullfile(root, 'blocks'));
+    policy;
+
+    fprintf('=== PILOT step 5: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;
 
-    fprintf('=== PILOT step 5: gates ===\n');
+    fprintf('=== PILOT step 6: gates ===\n');
     addpath(fullfile(root, 'gates'));
     pilot_gate;   % CWD stays model/ (the script's documented contract)
+
+    fprintf('=== PILOT step 7: parity exercise 1 (monetary IRF) ===\n');
+    addpath(fullfile(root, 'parity'));
+    monetary_irf; % CWD stays model/ (same contract as the gate)
 catch ME
     fprintf('PILOT: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end
