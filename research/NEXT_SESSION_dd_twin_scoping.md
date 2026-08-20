@@ -2,6 +2,11 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: cf7116fb | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-20 -->
 
+> **EXECUTED 2026-08-20 (same day).** Both Phase-0 probes ran — kill criteria NOT tripped.
+> Deliverable: `research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md` (+ `evidence/`);
+> register entry §1.-69. Next step: the consumption pilot (§4 of the scoping doc), gated on
+> nothing; belief-layer design is a standing principal checkpoint (§5 there).
+
 **This is a SCOPING session with two embedded probes. It produces a migration plan, a
 kill-criteria verdict, and a register entry — it does NOT start the block-by-block build,
 and it does NOT touch `au_pac.mod` at all.** Read first, in full: register §1.-68 (the

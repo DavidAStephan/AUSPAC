@@ -1,0 +1,395 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== PROBE2 LEG A: ll companion mint (aux_consumption copy) ===
+
+Parameters declarations and calibrations are saved in aux_consumption/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_consumption/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_consumption/+pac_expectations/+pac_c/evaluate.m.
+
+Note: 1 warning(s) encountered in the preprocessor
+LEG A: 24 h_pac_c_* params dumped
+PROBE2_LEG_A: PASS
+=== PROBE2 LEG B: dd companion mint (aux_consumption_dd copy) ===
+
+Parameters declarations and calibrations are saved in aux_consumption_dd/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_consumption_dd/model/pac-expectations/pac_c-expression.inc.
+Growth neutrality correction is saved in aux_consumption_dd/model/pac-expectations/pac_c-growth-neutrality-correction.inc.
+Expectation dseries expression is saved in +aux_consumption_dd/+pac_expectations/+pac_c/evaluate.m.
+
+
+MODEL SUMMARY
+
+  Number of variables:         9
+  Number of stochastic shocks: 3
+  Number of state variables:   6
+  Number of jumpers:           0
+  Number of static variables:  3
+
+
+MATRIX OF COVARIANCE OF EXOGENOUS SHOCKS
+Variables    eps_var_c      eps_c  eps_cstar
+eps_var_c     0.000100   0.000000   0.000000
+eps_c         0.000000   3.276100   0.000000
+eps_cstar     0.000000   0.000000   0.000100
+
+POLICY AND TRANSITION FUNCTIONS
+                               c_bel          c_star      ln_c_level
+Constant                           0               0        0.268750
+c_star(-1)                  1.000000        1.000000        1.118718
+ln_c_level(-1)                     0               0        0.799400
+diff(ln_c_level)                   0               0        0.010000
+eps_var_c                   1.000000               0               0
+eps_c                              0               0        1.000000
+eps_cstar                          0        1.000000               0
+
+All endogenous are constant or non stationary, not displaying correlations and auto-correlations
+
+Note: 1 warning(s) encountered in the preprocessor
+PROBE2_LEG_B: PASS
+=== PROBE2 LEG C: AU dd block on the manual panel ===
+bridge: 133 obs 1993Q1..2026Q1
+Note: 1 warning(s) encountered in the preprocessor
+
+
+                   OLS Estimation of equation 'AU_OCOR_TARGET'
+
+    Dependent Variable: AU_COR_tmp
+    No. Independent Variables: 1
+    Observations: 125 from 1995Q1 to 2026Q1
+
+                         Estimates          t-statistic          Std. Error   
+                      ________________    ________________    ________________
+
+    tar_const_c_au               5.022                1736           0.0028927
+
+    R^2: 0.986244
+    R^2 Adjusted: 0.986244
+    s^2: 0.001046
+    Durbin-Watson: 0.294349
+______________________________________________________________________________
+
+
+
+                                SUR Estimation
+
+    Model name: AU_OCOR
+    No. Equations: 2
+    No. Independent Variables: 2
+    Observations: 122
+                     Estimates          t-statistic          Std. Error   
+                  ________________    ________________    ________________
+
+    ecm_o_c_au            -0.91186             -7.3698             0.12373
+    ar_o_c_au            -0.010865            -0.12012            0.090453
+
+    R^2: 0.306180
+    R^2 Adjusted: 0.306180
+    s^2: 0.000059
+    Durbin-Watson: 1.964540
+__________________________________________________________________________
+
+
+Number of parameters= 2, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+ecm_pac_c_au          0.0000;   0.2000;  1.0000;
+ar_pac_c_au           -10000000.0000;   0.1000;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.035325
+Total moves                 200
+Downhill                    96
+Accepted uphill             104
+Rejected uphill             0
+Trials out of bounds        46
+New minima this temperature 0
+Current optimal x1           0.2
+Current optimal x2           0.1
+Strength(vm)                1      2.5937
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.034586
+Total moves                 200
+Downhill                    90
+Accepted uphill             94
+Rejected uphill             16
+Trials out of bounds        53
+New minima this temperature 2
+Current optimal x1           0.063591
+Current optimal x2           -0.049556
+Strength(vm)                1      4.6054
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.034441
+Total moves                 200
+Downhill                    66
+Accepted uphill             67
+Rejected uphill             67
+Trials out of bounds        54
+New minima this temperature 2
+Current optimal x1           0.071453
+Current optimal x2           -0.17182
+Strength(vm)                1      4.2817
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.033971
+Total moves                 200
+Downhill                    32
+Accepted uphill             37
+Rejected uphill             131
+Trials out of bounds        50
+New minima this temperature 3
+Current optimal x1           0.14651
+Current optimal x2           -0.12041
+Strength(vm)                1      2.5134
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.033896
+Total moves                 200
+Downhill                    16
+Accepted uphill             19
+Rejected uphill             165
+Trials out of bounds        45
+New minima this temperature 3
+Current optimal x1           0.12111
+Current optimal x2           -0.091725
+Strength(vm)                0.61639      1.3763
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.033885
+Total moves                 200
+Downhill                    11
+Accepted uphill             8
+Rejected uphill             181
+Trials out of bounds        28
+New minima this temperature 3
+Current optimal x1           0.12821
+Current optimal x2           -0.09059
+Strength(vm)                0.30669     0.63845
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    5
+Accepted uphill             9
+Rejected uphill             186
+Trials out of bounds        16
+New minima this temperature 1
+Current optimal x1           0.13111
+Current optimal x2           -0.09059
+Strength(vm)                0.14227     0.28318
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-06
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    1
+Accepted uphill             2
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.13111
+Current optimal x2           -0.08709
+Strength(vm)                0.056127     0.11431
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    5
+Accepted uphill             7
+Rejected uphill             188
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.13146
+Current optimal x2           -0.086009
+Strength(vm)                0.026009    0.048344
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-08
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    3
+Accepted uphill             1
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.13137
+Current optimal x2           -0.085831
+Strength(vm)                0.010261     0.01997
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    0
+Accepted uphill             1
+Rejected uphill             199
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.13137
+Current optimal x2           -0.085831
+Strength(vm)                0.0039559   0.0078782
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-10
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    7
+Accepted uphill             2
+Rejected uphill             191
+Trials out of bounds        0
+New minima this temperature 6
+Current optimal x1           0.13128
+Current optimal x2           -0.086066
+Strength(vm)                0.001673   0.0034074
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    1
+Accepted uphill             2
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.13128
+Current optimal x2           -0.086066
+Strength(vm)                0.00066001   0.0013755
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-12
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    0
+Accepted uphill             2
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.13128
+Current optimal x2           -0.086066
+Strength(vm)                0.00026038  0.00054265
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    0
+Accepted uphill             0
+Rejected uphill             200
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.13128
+Current optimal x2           -0.086066
+Strength(vm)                0.00010039  0.00020922
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-14
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    0
+Accepted uphill             0
+Rejected uphill             200
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.13128
+Current optimal x2           -0.086066
+Strength(vm)                3.8704e-05  8.0662e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.13128
+Current optimal x2           -0.086067
+Strength(vm)                1.5269e-05  3.2579e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-16
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.13128
+Current optimal x2           -0.086067
+Strength(vm)                6.0237e-06  1.3152e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-17
+Min function value so far   0.033884
+Total moves                 200
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.13128
+Current optimal x2           -0.086067
+Strength(vm)                2.3764e-06  5.1885e-06
+
+SA achieved termination criteria.
+Accepted draws = 696
+Total draws = 3801
+Out of bounds draws = 292
+
+
+                NLS Estimation of equation 'AU_CONSUMPTION_PAC'
+
+    Dependent Variable: diff(AUX_UOP_32)
+    Observations: 120 from 1996Q2 to 2026Q1
+
+                       Estimates          t-statistic          Std. Error   
+                    ________________    ________________    ________________
+
+    ecm_pac_c_au             0.13128                1.91            0.068731
+    ar_pac_c_au            -0.086067              -0.991            0.086848
+
+    R^2: 0.077698
+    s^2: 0.000282
+____________________________________________________________________________
+
+
+Parameters declarations and calibrations are saved in au_consumption_dd_est/model/pac-expectations/pac_c_au-parameters.inc.
+Expectation unrolled expression is saved in au_consumption_dd_est/model/pac-expectations/pac_c_au-expression.inc.
+Growth neutrality correction is saved in au_consumption_dd_est/model/pac-expectations/pac_c_au-growth-neutrality-correction.inc.
+Expectation dseries expression is saved in +au_consumption_dd_est/+pac_expectations/+pac_c_au/evaluate.m.
+
+PROBE2_LEG_C: PASS
+PROBE2 done
