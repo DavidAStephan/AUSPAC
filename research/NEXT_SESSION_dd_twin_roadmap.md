@@ -38,8 +38,8 @@ entry per session, memory updated, this file's ledger updated.
 | stage | status | closed by |
 |---|---|---|
 | 1. PF parity exhibits (§6.2 / §6.3 / PF-§6.5) | **DONE** | §1.-86 (2026-08-21) — §6.2 MEASURED (misses attributed to the absent belief layer, feeds stage 3); §6.3 ALL WALLS PASS; §6.5 machinery PASS, reversion walls outlasted by T_ec (stage-6 wall-design note). ⚠ New stage-3 scope item: the MCE transform covers PAC hosts only — the 10y/FX do not anticipate (E3 measured). |
-| 2. ⛔ Checkpoint A: three stacked rulings | **DONE** | §1.-87 (2026-08-22) — RULED: (1) `opts.trend` flips ON, own session before stage 3; (2) T_valid → exit-without-settling (control: archived `au_pcom_drift` override fires; T2/T3 re-read); (3) walled ladder retired to report-only (LEG C G3 sole wall). **⚠ EXECUTION IS THE NEXT SESSION** — one dedicated pass: flip + criterion + retirement, full battery re-run, T_valid + PESTAR re-derived, every wall re-read, before/after published. Memos: `research/dd_twin_{trend_default,tvalid_wall,ladder_criterion}_2026-08-22/DECISION_MEMO.md`. |
-| 3. Belief-layer state port (⛔ Checkpoint B gates the build) | OPEN | — |
+| 2. ⛔ Checkpoint A: three stacked rulings | **DONE + EXECUTED** | Ruled at §1.-87; **executed at §1.-88** (2026-08-22): trend-ON default live (3rd-decimal re-baseline only), ruled T_valid criterion live (Q400, control fires, T2/T3 preserved), ladder report-only (LEG C sole wall, 1.151e-04). Full battery green-or-attributed; before/after in `research/dd_twin_trend_flip_2026-08-22/`. New standing machinery: `pf_solve_ramp` (cold flat guesses DIVERGE trend-ON — measured). |
+| 3. Belief-layer state port (⛔ Checkpoint B gates the build) | **OPEN — next**; session brief `research/NEXT_SESSION_dd_twin_checkpoint_b.md` (memo + STOP; carries the §1.-86 non-PAC-channels scope question) | — |
 | 4. Estimation in the twin's own space (scoping §7) | OPEN | — |
 | 5. Debts: pay-vs-disclose adjudication (⛔) then the payable ones | OPEN | — |
 | 6. Cutover mechanics (scoping §6 tail + §8) | OPEN | — |

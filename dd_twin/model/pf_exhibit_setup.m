@@ -80,10 +80,17 @@ S.a   = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, S.ishk, S.s
 S.mlP = S.a.mlP;
 
 % ---- 5. PESTAR, derived once at 2T and held fixed everywhere --------------------
-[S.ooT0, S.dT0] = pf_solve_twin(T, S.a, struct('tolmode','derived','auxinit',true));
+% ⚠ RAMPED since §1.-88: under the trend-ON default a cold flat guess at T = 200
+% DIVERGES (measured — see pf_solve_ramp); the ramp reaches the same solution at
+% floor residuals.
+[S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, struct('tolmode','derived','auxinit',true));
 assert(S.dT0.ok, 'pf_exhibit_setup: the seed solve for the terminal condition did not converge');
-pstarOpt = struct('tolmode','derived','auxinit',true, ...
-                  'guess', pf_grow_continue(S.ooT0.endo_simul, S.mlP, T, 2*T, S.a.mldP));
+% ⚠ the fp's 2T seed must itself be RAMPED: a single 200-quarter grow-continuation
+% (T -> 2T) is too far under trend-ON (measured — the fp's first solve failed on it;
+% the same path chained in <=100-quarter steps solves in 8 iterations per rung).
+[oo2Tseed, d2Tseed] = pf_solve_ramp(2*T, S.a, struct('tolmode','derived','auxinit',true));
+assert(d2Tseed.ok, 'pf_exhibit_setup: the 2T ramp seed did not converge');
+pstarOpt = struct('tolmode','derived','auxinit',true, 'guess', oo2Tseed.endo_simul);
 [S.oo2T0, S.d2T0, S.fpPS] = pf_solve_fp(2*T, S.a, pstarOpt, S.binfo, 1e-4, 40);
 assert(S.d2T0.ok, 'pf_exhibit_setup: the terminal-condition fixed point did not converge');
 S.PESTAR = S.d2T0.termPE;

@@ -5,7 +5,8 @@ function [init, innov0, exon, last] = twin_baseline(T, opts)
 % residual is zero. An exercise then copies innov0, perturbs one column, and
 % differences the two simulations.
 %
-% ⚠⚠⚠ OPTIONAL SECOND ARGUMENT `opts.trend` (DEFAULT FALSE), added at §1.-81 ITEM 3
+% ⚠⚠⚠ OPTIONAL SECOND ARGUMENT `opts.trend` (DEFAULT TRUE since §1.-87; was FALSE
+% §1.-81..86 — see the ruling note below), added at §1.-81 ITEM 3
 % step (i). MEASURED by `probes/trend_probe.m`: holding every exogenous at its terminal
 % value means the twin's projection carries **NO TREND GROWTH IN ANY EXOGENOUS DRIVER** —
 % `AU_NSUP_L`, `AU_LSUP_L`, `AU_EFF_L` and `AU_WDR_L` all grow at EXACTLY 0.000e+00 on the
@@ -28,10 +29,15 @@ function [init, innov0, exon, last] = twin_baseline(T, opts)
 % `AU_PCOM_L` is excluded because it is ENDOGENOUS (`consumption_joint.mod:503`) and
 % already follows its own law.
 %
-% ⚠⚠ THE DEFAULT IS FALSE ON PURPOSE. Turning it on changes the object EVERY gate and
-% EVERY parity exercise reads, so it is staged: measured first with the before/after
-% published, and the default is not flipped until the principal rules. §1.-78 spent a
-% four-configuration sweep recovering an attribution lost by changing two things at once.
+% ⚠⚠ THE DEFAULT IS NOW TRUE — RULED BY THE PRINCIPAL AT §1.-87 (2026-08-22) and
+% executed as its own session with the full battery re-run and the before/after
+% published (`research/dd_twin_trend_flip_2026-08-22/`). The history of the default:
+% built FALSE at §1.-81 (the trend-ON nominal spiral was the recorded blocker);
+% blocker removed by §1.-84's step (ii) (d(Y_GAP) +0.00019 %/q, inflation acceleration
+% +0.00006); flip memo `research/dd_twin_trend_default_2026-08-22/DECISION_MEMO.md`.
+% `opts.trend = false` remains available and is the SENSITIVITY mode (the stationary
+% baseline), no longer the default. §1.-78's one-change-at-a-time lesson is why the
+% flip travelled through a checkpoint rather than a session side effect.
 %
 % Runs with CWD = dd_twin/model/ (the joint model's json lookups are CWD-relative).
 % Every date is DERIVED: blocks arrive with different vintages (mining investment
@@ -100,7 +106,9 @@ Xterm = dbase_full{exon{:}};
 X0    = repmat(Xterm(last).data, T, 1);
 X0(:, startsWith(exon, 'res_')) = 0;
 
-if nargin >= 2 && isfield(opts, 'trend') && opts.trend
+if nargin < 2, opts = struct(); end
+if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON default
+if opts.trend
     % The genuine trend drivers, and only those. Each is a LOG LEVEL, so a linear
     % extrapolation in the log IS a constant growth rate. The drift is DERIVED from the
     % same history the inversion above uses — never typed, and never read from production.

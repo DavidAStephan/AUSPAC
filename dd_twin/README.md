@@ -587,6 +587,38 @@ for the production model.**
     passed at 1e-9 passed on rounding luck); the `dynamic_backward_model_for_simulation`
     crash is Dynare 7.0's failure-REPORTING path for ANY backward Newton death, not only
     unmeetable tolerances.
+- ⚠⚠⚠ **THE §1.-87 RULINGS ARE EXECUTED — `opts.trend` DEFAULTS TRUE, THE RULED `T_valid`
+  CRITERION IS LIVE, THE LADDER IS REPORT-ONLY** (§1.-88; rule + before/after in
+  `research/dd_twin_trend_flip_2026-08-22/`; verdict `EXECUTION: COMPLETE`, every battery
+  move in the 3rd decimal).
+  - ⚠⚠⚠ **A COLD FLAT GUESS DIVERGES UNDER THE TREND-ON DEFAULT AT T = 200** (relres Inf
+    at maxit 500 — the trended solution is ~2.7× launch by Q200; sim1 has no line
+    search), while T = 50 cold and every 50-quarter grow-continued rung solve in 7-8
+    iterations to T = 400. **Use `model/pf_solve_ramp.m` for any PF solve without a warm
+    guess.** ⚠ A SINGLE 200-quarter grow-continuation (T→2T) is ALSO too far — ramp the
+    2T seeds too; ≤100-quarter extensions chain cleanly (measured 200→300→400).
+  - The `tot_parking` verdict `T_valid` is the FINE partition under EXIT-WITHOUT-SETTLING
+    (settling floor 1e-3 on late-window mean |dlog share|): trend-ON Q400, no share
+    fires, T2/T3 preserved (Q400 ≥ T_ec 346); legacy launch-band values published beside
+    it; the §1.-82 drift re-injection is the standing firing control (fires at Q30).
+    Stated limit: the criterion guards against DIVERGENCE, not large settled
+    recompositions.
+  - PESTAR is NONZERO and structured trend-ON (real hosts g ≈ 5.25e-03/q = the derived
+    common trend; PE* = ec·g/(1−(1−ec)β); drift-spread 0.16) — a constant terminal
+    condition is correct BY MEASUREMENT, the ECB-(RE)BASE trends-outside-the-PV-sums
+    device in twin form. LEG C 1.151e-04 vs the unwidened 1e-3, the SOLE wall.
+  - **The phase-2 staged attribution is pinned to its historical TREND-OFF baseline as
+    well as its horizons** (in-probe aH map + trend-OFF PESTAR): row 5 reproduces
+    §1.-85's 8.137e-03 exactly. ⚠ Row 1 CONVERGED this run — the §1.-81 ULP coin flip
+    landing the other side (3.492e-10 under the typed 1e-9); the row demonstrates the
+    wall's invalidity from whichever side it lands.
+  - `pf_gates_twin` W1 restated (not widened): cold-vs-warm → two guess PROVENANCES
+    (50q ramp vs chain via T = 100), agreeing 2.845e-14. Exhibit maxit-3 controls fire
+    via divergence (Inf) under trend-ON.
+  - ⚠ `run_gate_only.m` lacked `addpath(root)` since it was written — `pilot_gate` dies
+    at its first `pval` call through that route (fixed; `run_parity.m` always had it).
+    And the battery must invoke parity/gates through `run_parity.m`/`run_gate_only.m` —
+    the standing does-not-compile trap.
 - ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
   NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
   **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes

@@ -42,8 +42,13 @@ frep('SETUP: %d PAC hosts, beta %.4f; PESTAR at 2T = %d (fp %d iters, last move 
 frep('held fixed in every run below.\n\n');
 
 % ============================ W1: zero-path / guess-independence =================
-% COLD: the default launch-level guess, the full §1.-85 config.
-[ooC, dC] = pf_solve_twin(T, S.a, S.fullb);
+% ⚠ RESTATED at §1.-88, not widened: under the trend-ON default a COLD flat guess at
+% T = 200 DIVERGES (measured — relres Inf at maxit 500; the trended solution is ~2.7x
+% the launch level by Q200 and sim1's Newton has no line search), so "cold vs warm"
+% is not a demonstrable pair on this geometry. The same guess-independence content is
+% carried by two INDEPENDENT GUESS PROVENANCES: A = the 50-quarter ramp
+% (pf_solve_ramp), B = a chain through a T = 100 solve grown to 200.
+[ooC, dC] = pf_solve_ramp(T, S.a, S.fullb);
 % WARM: T = 100 solve (seeded from the setup's own T = 200 path), grown to 200.
 b100 = S.fullb; b100.guess = S.ooT0.endo_simul(:, 1:S.mlP+100+S.a.mldP);
 [oo100, d100] = pf_solve_twin(100, S.a, b100);
@@ -61,10 +66,12 @@ end
 w1 = okw1solve && w1dev <= 1e-8;
 frep('W1 ZERO-PATH / GUESS-INDEPENDENCE (production R4''s analogue — no steady state to\n');
 frep('return to, so the portable content is that the no-shock solve is guess-independent\n');
-frep('and at the solver''s floor):\n');
-frep('  cold solve: converged %s, rel resid %.2e | warm (chained via T=100): %s, %.2e\n', ...
+frep('and at the solver''s floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under\n');
+frep('the trend-ON default (measured), so the pair is two independent guess PROVENANCES\n');
+frep('(A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:\n');
+frep('  ramp-A solve: converged %s, rel resid %.2e | chain-B (via T=100): %s, %.2e\n', ...
      string(dC.ok), dC.relres, string(dW.ok), dW.relres);
-frep('  worst relative cold-vs-warm deviation over Q1-100 = %.3e (wall 1e-8) : %s\n', w1dev, string(w1));
+frep('  worst relative A-vs-B deviation over Q1-100 = %.3e (wall 1e-8) : %s\n', w1dev, string(w1));
 frep('  (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)\n\n');
 if ~okw1solve, void = true; end
 if ~w1, allpass = false; end

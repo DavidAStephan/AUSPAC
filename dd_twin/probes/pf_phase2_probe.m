@@ -73,6 +73,12 @@ allpass = true;
 % 2.01x transition grazing the band, §1.-84(5)) is DISCLOSED, not adjudicated: the
 % shipped verdict horizon is the coarse one, and a transition-aware criterion is a wall
 % redesign that stays the principal's.
+% ⚠ §1.-88 RE-BASELINE NOTE: since the §1.-87 ruling the default baseline is TREND-ON
+% and the ruled T_valid criterion (exit-without-settling, fine partition) reads Q400 —
+% 2T = 400 sits AT the measured solvable edge, disclosed. The §1.-85 horizons are
+% unchanged; the staged attribution below is additionally pinned to the HISTORICAL
+% trend-OFF baseline (its own doctrine), and live cold solves are RAMPED
+% (pf_solve_ramp — a flat guess at T = 200 diverges under trend-ON, measured).
 T     = 200;                   % §1.-85: raised from 80; report window 1..T/2, horizon leg doubles to 400
 T_ATT = 80;                    % the staged attribution's HISTORICAL horizons, pinned (the §1.-80/§1.-84 record)
 RELWALL = 1e-10;               % LEG B: worst residual relative to its own equation's scale
@@ -107,6 +113,16 @@ for i = 1:numel(enames), Binit(i,:) = init{enames{i}}(last-mlB+1:last).data; end
 Xall  = zeros(2*T, numel(xnames));
 for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 
+% ⚠ THE HISTORICAL (TREND-OFF) BASELINE, kept SOLELY for the pinned staged attribution
+% (§1.-88): the attribution reproduces the §1.-80/-84 record, which is a TREND-OFF
+% fact — the §1.-87 default flip must not silently re-baseline a pinned record. Every
+% LIVE leg of this probe runs on the default (trend-ON) baseline above.
+[initH, innovH, ~, lastH] = twin_baseline(2*T, struct('trend', false));
+BinitH = zeros(numel(enames), mlB);
+for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-mlB+1:lastH).data; end
+XallH  = zeros(2*T, numel(xnames));
+for j = 1:numel(xnames), XallH(:,j) = innovH{xnames{j}}.data; end
+
 % ------------------------------------------------------------------ LEG A: compile
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
 okA = (M_.maximum_lead == 1);
@@ -116,7 +132,8 @@ frep('      %d endogenous (was %d — one PE state per PAC host)\n', M_.endo_nbr
 if ~okA, allpass = false; end
 assert(M_.maximum_lag == mlB, 'pf_phase2_probe: maximum_lag moved between the two models');
 
-a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock);
+a  = pf_map_twin(enames, xnames, init,  last,  Binit,  Xall,  ishk, shock);
+aH = pf_map_twin(enames, xnames, initH, lastH, BinitH, XallH, ishk, shock);  % pinned record only
 
 % ⚠ THE MAP IS NOT A BIJECTION IN EITHER DIRECTION, AND §1.-80 CHECKED ONLY ONE OF THEM.
 frep('\n      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):\n');
@@ -151,10 +168,10 @@ FP_TOL = 1e-4; FP_MAX = 40;
 iC   = find(strcmp(M_.endo_names, 'AU_HH_COR'));
 mlP  = a.mlP;
 frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d) — PINNED at the\n', 2*T_ATT);
-frep('historical horizons (§1.-85): this table is the §1.-80/§1.-84 record and does not\n');
-frep('move with the probe''s raised T. Row 5''s terminal PE is now derived at 2T = %d per\n', 2*T);
-frep('its own doctrine (the longest horizon the twin can reach), which is the ONLY way any\n');
-frep('row below can differ from §1.-84''s published numbers.\n');
+frep('historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the\n');
+frep('§1.-87 default flip must not silently re-baseline a pinned record): this table is\n');
+frep('the §1.-80/§1.-84 record, its terminal PE derived at 2T = %d on the SAME trend-OFF\n', 2*T);
+frep('baseline, and it should reproduce §1.-85''s published rows exactly.\n');
 frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s\n', 'configuration (cumulative)', ...
      'conv 2T', 'abs resid', 'wall dynatol', 'rel resid', 'iter', 'LEG C hz');
 stages = { ...
@@ -172,31 +189,46 @@ stages = { ...
 % PE = 0 to 5.054e-02 under a per-run fixed point, a factor of ten the wrong way. Derived
 % ONCE here, at the longest horizon the twin can reach, and then held fixed at every
 % horizon and in both the shocked and unshocked run.
-[ooP, dP] = pf_solve_twin(T, a, struct('tolmode','derived','auxinit',true));
+% LIVE PESTAR (trend-ON default baseline). ⚠ RAMPED since §1.-88: a cold flat guess
+% at T = 200 DIVERGES under trend-ON (measured, see pf_solve_ramp) — the ramp reaches
+% the same floor-residual solution in 7-8 Newton iterations per rung.
+% (the fp's 2T seed is itself RAMPED — a single T -> 2T grow-continuation is too far
+% under trend-ON, measured on this session's first attempt)
+[ooP, dP] = pf_solve_ramp(2*T, a, struct('tolmode','derived','auxinit',true));
 assert(dP.ok, 'pf_phase2_probe: the seed solve for the terminal condition did not converge');
-pstarOpt = struct('tolmode','derived','auxinit',true, ...
-                  'guess', pf_grow_continue(ooP.endo_simul, mlP, T, 2*T, a.mldP));
+pstarOpt = struct('tolmode','derived','auxinit',true, 'guess', ooP.endo_simul);
 [~, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
 assert(dPS.ok, 'pf_phase2_probe: the terminal-condition fixed point did not converge');
 PESTAR = dPS.termPE;
+
+% HISTORICAL PESTAR for the pinned attribution's row 5 — derived on the trend-OFF
+% baseline exactly as §1.-85 did (cold seed converges there; the historical behaviour
+% IS the record being reproduced).
+[ooPH, dPH] = pf_solve_twin(T, aH, struct('tolmode','derived','auxinit',true));
+assert(dPH.ok, 'pf_phase2_probe: the HISTORICAL seed solve did not converge (trend-OFF)');
+pstarOptH = struct('tolmode','derived','auxinit',true, ...
+                   'guess', pf_grow_continue(ooPH.endo_simul, mlP, T, 2*T, aH.mldP));
+[~, dPSH, ~] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
+assert(dPSH.ok, 'pf_phase2_probe: the HISTORICAL terminal-condition fixed point did not converge');
+PESTARH = dPSH.termPE;
 
 sres = cell(size(stages,1), 1);
 for s = 1:size(stages,1)
     o = stages{s,2};
     base = struct('tolmode', o.tolmode);
     if isfield(o,'auxinit'), base.auxinit = o.auxinit; end
-    if isfield(o,'termpe') && o.termpe, base.termPE = PESTAR; end
+    if isfield(o,'termpe') && o.termpe, base.termPE = PESTARH; end   % the PINNED trend-OFF PESTAR
     contfn = @(Y) [Y, repmat(Y(:,end), 1, T_ATT)];   % §1.-80's pad: the UNSOLVED last column
     if isfield(o,'cont') && o.cont
-        contfn = @(Y) pf_grow_continue(Y, mlP, T_ATT, 2*T_ATT, a.mldP);
+        contfn = @(Y) pf_grow_continue(Y, mlP, T_ATT, 2*T_ATT, aH.mldP);
     end
     bs = base; bs.shock = true;
-    [ooT0, dT0] = pf_solve_twin(T_ATT, a, base);
+    [ooT0, dT0] = pf_solve_twin(T_ATT, aH, base);
     o20 = base; o20.guess = contfn(ooT0.endo_simul);
-    [oo20, d20] = pf_solve_twin(2*T_ATT, a, o20);
-    [ooT1, dT1] = pf_solve_twin(T_ATT, a, bs);
+    [oo20, d20] = pf_solve_twin(2*T_ATT, aH, o20);
+    [ooT1, dT1] = pf_solve_twin(T_ATT, aH, bs);
     o21 = bs; o21.guess = contfn(ooT1.endo_simul);
-    [oo21, d21] = pf_solve_twin(2*T_ATT, a, o21);
+    [oo21, d21] = pf_solve_twin(2*T_ATT, aH, o21);
     hz = NaN; irfM = NaN(T_ATT,1); qmx = 0;
     if dT0.ok && d20.ok && dT1.ok && d21.ok
         irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T_ATT)))';
@@ -221,19 +253,15 @@ frep('  floor-level residual as a failure. Rows 3-5 are corrections that are RIG
 frep('  were not the blocker; the LEG C column is what they are worth.\n\n');
 
 % ------------------- the full configuration at the RAISED horizon (§1.-85): T = 200/400
-% Chained from the staged full row's 160-quarter paths. Guess-independence of the
-% converged path is pf_blip_probe's CONTROL G (cold vs warm at the same rung: 3.6e-13 pp),
-% so the chain is a seed, not an assumption.
+% ⚠ RAMPED since §1.-88: the staged rows now live on the PINNED trend-OFF baseline, so
+% their paths are the wrong basin for a live trend-ON solve; the ramp replaces the
+% chain (guess-independence of the converged path is pf_blip_probe's CONTROL G).
 fullb = struct('tolmode','derived','auxinit',true,'termPE',PESTAR);
 fbs   = fullb; fbs.shock = true;
-b = fullb; b.guess = pf_grow_continue(sres{end}.oo20.endo_simul, mlP, 2*T_ATT, T, a.mldP);
-[fooT0, fdT0] = pf_solve_twin(T, a, b);
-b = fbs;   b.guess = pf_grow_continue(sres{end}.oo21.endo_simul, mlP, 2*T_ATT, T, a.mldP);
-[fooT1, fdT1] = pf_solve_twin(T, a, b);
-b = fullb; if fdT0.ok, b.guess = pf_grow_continue(fooT0.endo_simul, mlP, T, 2*T, a.mldP); end
-[foo20, fd20] = pf_solve_twin(2*T, a, b);
-b = fbs;   if fdT1.ok, b.guess = pf_grow_continue(fooT1.endo_simul, mlP, T, 2*T, a.mldP); end
-[foo21, fd21] = pf_solve_twin(2*T, a, b);
+[fooT0, fdT0] = pf_solve_ramp(T, a, fullb);
+[fooT1, fdT1] = pf_solve_ramp(T, a, fbs);
+[foo20, fd20] = pf_solve_ramp(2*T, a, fullb);   % ramped: a single T->2T extension is too far trend-ON
+[foo21, fd21] = pf_solve_ramp(2*T, a, fbs);
 full = struct('dT0',fdT0,'d20',fd20,'dT1',fdT1,'d21',fd21, ...
               'ooT0',fooT0,'oo20',foo20,'ooT1',fooT1,'oo21',foo21,'base',fullb, ...
               'hz',NaN,'irfM',NaN(T,1),'qmx',0);
@@ -399,8 +427,9 @@ frep('\n');
 % geometric, LEG C FAILS and the forward numbers stay unusable; that is ITEM 3's debt.
 LAD = [40 60 80 100 120 140 160];
 W   = 1:40;
-frep('LEG C RESTATED — THE HORIZON LADDER (the leg above tests a premise the twin does not\n');
-frep('satisfy; restated per the pre-registered rule, NOT widened):\n');
+frep('THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the\n');
+frep('principal, LEG C''s G3 form above is the sole wall; the ladder is kept for the shape\n');
+frep('of the horizon dependence and the disclosure it produces):\n');
 irfs = {}; Tok = [];
 prev0 = []; prev1 = []; prevT = 0;
 for r = 1:numel(LAD)
@@ -452,9 +481,16 @@ if ladok
     frep('  use one only with the disclosure attached. This is NOT a claim of horizon\n');
     frep('  independence; it is a measured bound on horizon dependence.\n');
     okLAD = mono && isfinite(rho) && rho > 0 && rho < 1;
-    frep('  LEG C RESTATED : %s (monotone AND geometric AND the residual disclosed)\n', string(okLAD));
+    frep('  ladder criterion (REPORT-ONLY since §1.-87): %s (monotone AND geometric)\n', string(okLAD));
+    frep('  ⚠ RETIRED AS A WALL by the principal at §1.-87 (memo\n');
+    frep('  research/dd_twin_ladder_criterion_2026-08-22/): verdict M made non-monotone\n');
+    frep('  |steps| a property of the model''s mixed-sign modes, not a defect signal —\n');
+    frep('  stalls recur (rungs 100 AND 180) and LEG C''s own form is the wall. The ladder\n');
+    frep('  keeps running for the DISCLOSURE it produces.\n');
 end
-if ~okC && ~okLAD, allpass = false; end
+% §1.-87 RULING 3: LEG C's G3 form is the SOLE wall; the ladder is report-only.
+% (Was: if ~okC && ~okLAD — the okC-OR-okLAD disjunction is retired with the wall.)
+if ~okC, allpass = false; end
 frep('\n');
 
 % -------------------- REPORT-ONLY: the ladder continued beyond T = 160 (§1.-85)

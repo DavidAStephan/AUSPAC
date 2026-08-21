@@ -4,6 +4,9 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));
+addpath(root);                                   % pval.m (run_parity.m's own pattern;
+                                                 % absent here until §1.-88 — pilot_gate
+                                                 % died at its first pval call)
 addpath(fullfile(root, 'gates'));
 try
     cd(fullfile(root, 'model'));
