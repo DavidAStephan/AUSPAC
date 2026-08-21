@@ -26,14 +26,17 @@ dynare('mining', 'nopreprocessoroutput', 'notime')
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
 
-% The two I(1) drifts, estimated EQUATION BY EQUATION rather than by SUR. SUR needs
-% a nonsingular cross-equation residual covariance and there is none here: the
-% O-target is an exact affine map of the commodity price, so the two residuals are
-% perfectly collinear (measured — see the note in mining.mod). Equation-by-equation
-% OLS is not a workaround for a broken tool, it is the estimator that fits this
-% structure; SUR's efficiency gain is defined only when the residuals differ.
+% The O-target's perceived-law drift, estimated equation by equation rather than by
+% SUR. SUR needs a nonsingular cross-equation residual covariance and there is none
+% here: the O-target is an exact affine map of the commodity price, so the two
+% equations' residuals are perfectly collinear (measured — see the note in
+% mining.mod). Equation-by-equation OLS is not a workaround for a broken tool, it is
+% the estimator that fits this structure.
+% ⚠ au_pcom_drift is GONE, not merely unestimated (§1.-82). AU_PCOM_L is a DRIFTLESS
+% RW — production's pcom_bar form. The drift estimate was +0.010012/q and
+% SIGNIFICANT; it is imposed away on a THEORY TARGET (a relative price cannot grow
+% without bound on a BGP), with the full argument beside the equation in mining.mod.
 dyn_ols(dbase, {}, {'AU_IB_M_O'}, {}, {{'au_ib_m_o_drift'}}, rangeOLS);
-dyn_ols(dbase, {}, {'AU_PCOM_L'}, {}, {{'au_pcom_drift'}}, rangeOLS);
 
 % PAC host by NLS.
 dbase.res_AU_IB_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_M');
@@ -62,7 +65,7 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED fr
 fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
         M_.pac.pac_mining.kind);
 fprintf(fid, 'estimated:\n');
-for nm = {'au_mining_tar_const','au_ib_m_o_drift','au_pcom_drift', ...
+for nm = {'au_mining_tar_const','au_ib_m_o_drift', ...
           'au_ecm_pac_mining','au_ib_m_pac_L1','au_ib_m_pcom_sr'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
@@ -70,6 +73,12 @@ fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)\n', ...
         'theta_ibm', pval('theta_ibm'));
 fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_mining', pval('au_beta_discount_mining'));
+fprintf(fid, '  au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production''s\n');
+fprintf(fid, '  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and\n');
+fprintf(fid, '  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow\n');
+fprintf(fid, '  without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to\n');
+fprintf(fid, '  a driftless trend). Full argument beside the equation in mining.mod. It was\n');
+fprintf(fid, '  100%% of the mining target''s +0.9961%%/q projection drift (§1.-81).\n');
 fprintf(fid, '\ncomparators (production values; WARNINGS, never walls):\n');
 fprintf(fid, '  au_ecm_pac_mining vs b0_ibm       : %+.4f vs +0.1269\n', pval('au_ecm_pac_mining'));
 fprintf(fid, '  au_ib_m_pac_L1    vs b1_ibm       : %+.4f vs +0.0742\n', pval('au_ib_m_pac_L1'));

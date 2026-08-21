@@ -27,17 +27,20 @@
 %   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
 %   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
-%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ⚠ WALL FAILURE
+%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
 %                                         (these ARE walls — long-run identities, not comparisons)
-%                                         ⚠⚠ T6 FAILS SINCE §1.-78 and is NOT to be widened. The
-%                                         real product wage drifts from trend productivity because
-%                                         the SLACK GAP NEVER CLOSES. ⚠ §1.-79 MIGRATED THE TAYLOR
-%                                         RULE — the miss fell by two thirds and SURVIVED, so the
-%                                         "green token needs the missing policy rule" reading is
-%                                         RETIRED. A rule can lean against a gap whose reference
-%                                         object is exogenous to the shock but cannot close it: the
-%                                         debt is now the NON-STRUCTURAL NAIRU (§1.-76). The full
-%                                         diagnosis is printed in the report itself.
+%                                         ⚠ GREEN SINCE §1.-82 (the commodity drift removed): the
+%                                         baseline stopped degenerating, T_valid 168 -> 520 now
+%                                         OUTLASTS the mining EC's Q346, and T2/T3 — UNAVAILABLE
+%                                         since §1.-77 — are evaluated for the first time and pass
+%                                         (long-run elasticity = theta_ibm to 5e-8). ⚠⚠ T6's pass
+%                                         does NOT pay the NAIRU debt: the slack gap still diverges
+%                                         (-0.132pp @Q346, widening). T6 failed §1.-78..§1.-81 at
+%                                         1.5e-02 mostly because it was read off a baseline where
+%                                         mining compounded at +1%/q; the NON-STRUCTURAL NAIRU
+%                                         (§1.-76) remains the named debt, now 2.2e-03-sized —
+%                                         under the 5e-3 wall, not absent. Full diagnosis in the
+%                                         report itself. NOT to be widened, in either direction.
 %   blocks/step5_belief_layer_report.txt  STEP 5 BELIEF LAYER: ALL PASS
 %   parity/cutover_package_report.txt     CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
 %   probes/pac_host_probe_report.txt      PAC HOST PROBE: REPRODUCED, CONTROL PASSES

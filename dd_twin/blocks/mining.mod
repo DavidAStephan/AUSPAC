@@ -55,7 +55,6 @@ res_AU_PCOM
 
 parameters
 au_ib_m_o_drift
-au_pcom_drift
 au_mining_tar_const
 @#for el in pac_params
 @{el}
@@ -70,7 +69,6 @@ au_ibm_leff
 @#endfor
 
 au_ib_m_o_drift     = 0.01;
-au_pcom_drift       = 0.00;
 au_mining_tar_const = 0.0;
 
 // IMPOSED (coefficient policy: impose targets, estimate speeds, disclose
@@ -118,10 +116,30 @@ model;
   [name='AU_IB_M_O']
   AU_IB_M_O = au_ib_m_o_drift + AU_IB_M_O(-1) + res_AU_IB_M_O;
 
-  // The commodity price level, I(1) with drift. Endogenous so a PERMANENT
-  // innovation stays permanent — the parity exercise for this block is ToT parking.
+  // The commodity price level: a DRIFTLESS random walk — production's own form
+  // (au_pac.mod:2374, `pcom_bar = pcom_bar(-1) + eps_tot_perm`, its comment reading
+  // "driftless RW; SS=0"). Endogenous so a PERMANENT innovation stays permanent —
+  // the parity exercise for this block is ToT parking.
+  //
+  // ⚠⚠⚠ THE DRIFT IS IMPOSED AT ZERO OVER A SIGNIFICANT ESTIMATE, AND HERE IS THE
+  // ARGUMENT (§1.-82) — do not re-estimate it without meeting the argument, and the
+  // standing rule "never impose a stylised fact against a significant estimate"
+  // (2026-06-14) is exactly why it has to be made properly. Estimated by dyn_ols the
+  // drift is +0.010012/q and SIGNIFICANT: Australia's terms of trade genuinely rose
+  // over 1993-2011, and the claim is NOT that the in-sample drift is zero. The claim
+  // is that a RELATIVE PRICE cannot grow without bound on a balanced growth path —
+  // a THEORY TARGET, and the coefficient policy is impose theory targets, estimate
+  // speeds. With the drift live, the REAL commodity price rose 1%/q FOREVER in every
+  // no-shock projection: §1.-81 measured the mining target's drift at +0.9961%/q,
+  // constant to 0.00 across four disjoint windows, = theta_ibm x au_pcom_drift to
+  // SEVEN significant figures — 100% of mining's target drift was this one object —
+  // and mining's GDP share left [0.5x, 2x] of launch at Q32, reaching 1.11 OF GDP by
+  // Q400. Production imposes exactly this restriction on exactly this object.
+  // The historical rise is carried where production carries it: as PERMANENT SHOCKS
+  // to a driftless trend (eps_tot_perm there, res_AU_PCOM here), which the residual
+  // inversion already recovers on history — not as a deterministic growth rate.
   [name='AU_PCOM_L']
-  AU_PCOM_L = au_pcom_drift + AU_PCOM_L(-1) + res_AU_PCOM;
+  AU_PCOM_L = AU_PCOM_L(-1) + res_AU_PCOM;
 
   // The PAC host. b3-analogue short-run commodity-growth leg kept (production
   // b3_ibm = 0.0986 on dln_pcom/100; diff(AU_PCOM_L) is already a log difference,

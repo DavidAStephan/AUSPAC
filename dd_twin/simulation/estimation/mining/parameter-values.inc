@@ -3,7 +3,6 @@ au_ib_m_pac_L1 = 0.2310560810853541;
 au_ib_m_pcom_sr = 0.1012077944241537;
 au_ibm_leff = 1;
 au_mining_tar_const = -3.015828296616882;
-au_pcom_drift = 0.01001206001549778;
 h_pac_mining_constant = 0.009559791483910939;
 h_pac_mining_var_AU_IB_M_O_lag_1 = 0;
 pac_mining_pac_growth_neutrality_correction = 0.2231660255711618;

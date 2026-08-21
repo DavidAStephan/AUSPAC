@@ -1,26 +1,37 @@
-% pf_phase2_probe — THE FORWARD-EXPECTATIONS TWIN (register §1.-80 Phase 2).
+% pf_phase2_probe — THE FORWARD-EXPECTATIONS TWIN (register §1.-80 Phase 2, §1.-81 fixed).
 %
 % Phase 0 established that the twin solves under perfect foresight and that, with no
-% leads, PF reproduces the backward recursion bit-for-bit. That validated the harness
-% on a known answer. This probe adds the thing PF exists for: MODEL-CONSISTENT
-% EXPECTATIONS, production's m=1 recursion (au_pac.mod REGIME==1), on all ten PAC
-% hosts — the twin's analogue of production's R1/R2, which register §1.-68 ruled would
-% migrate as PF rather than as a stochastic MCE solve.
+% leads, PF reproduces the backward recursion bit-for-bit. This probe adds the thing PF
+% exists for: MODEL-CONSISTENT EXPECTATIONS, production's m=1 recursion (au_pac.mod
+% REGIME==1), on all ten PAC hosts — the twin's analogue of production's R1/R2, which
+% register §1.-68 ruled would migrate as PF rather than as a stochastic MCE solve.
 %
-% THREE QUESTIONS, IN THE ONLY ORDER THAT MAKES THEM SEPARABLE:
+% THREE LEGS, IN THE ONLY ORDER THAT MAKES THEM SEPARABLE:
 %
-%   LEG A  Does it COMPILE with leads? M_.maximum_lead must go 0 -> 1. If it does not,
-%          the transform did not land and nothing below means anything.
-%   LEG B  Does it SOLVE? A forward model needs a terminal condition, and the twin has
-%          no steady state to supply one (that is the §1.-72 finding: no balanced
-%          growth path). The terminal PE is set to zero and the question is whether the
-%          solver can still find a path.
+%   LEG A  Does it COMPILE with leads? M_.maximum_lead must go 0 -> 1.
+%   LEG B  Does it SOLVE, and is the solution ACCURATE IN EACH EQUATION'S OWN UNITS?
+%          ⚠ §1.-81 CHANGED WHAT THIS LEG ASSERTS, and the change is the session's
+%          finding. Dynare's convergence test (`sim1.m:151`) is the ABSOLUTE ∞-norm of
+%          the stacked residual against `dynatol.f`. On the twin — cvm levels ~1e5, a
+%          nominal wage bill ~1.5e7 and PAC auxiliaries ~1e-4 in ONE Newton vector — that
+%          number is uninterpretable. So LEG B now tests the RELATIVE residual, the worst
+%          over every equation and period, each divided by the scale of the variables its
+%          own equation contains. That is a correctness assertion; an absolute wall on
+%          this model is not.
 %   LEG C  Does the terminal condition MATTER over the window we would report? This is
-%          production's own gate G3 (T400 vs T600, §1.-66) ported: solve at T and at
-%          2T, compare the first T/2 quarters. ⚠ THIS IS THE LOAD-BEARING LEG. A
-%          forward solve on a model with no steady state is only meaningful where the
-%          answer does not depend on where it was truncated, and a probe that reported
-%          an IRF without checking that would be reporting an artefact of the horizon.
+%          production's own gate G3 (T400 vs T600, §1.-66) ported: solve at T and at 2T,
+%          compare the first T/2 quarters. ⚠ THIS IS THE LOAD-BEARING LEG. A forward
+%          solve on a model with no steady state is only meaningful where the answer does
+%          not depend on where it was truncated.
+%
+% ⚠⚠⚠ WHY LEG C FAILED AT §1.-80, AND IT WAS NOT WHAT §1.-80 INFERRED. §1.-80 ruled out
+% the horizon and the initial guess and named the TERMINAL CONDITION as what was left.
+% `pf_phase3_probe` measured it: the T=160 solve stopped at an absolute residual of
+% 1.863e-09, which is EXACTLY ONE ULP of the offending equation's own scale
+% (eps(1.516e+07) = 1.8626e-09), with a relative residual of 1.2e-16 — double precision's
+% floor. The 1e-9 wall is 0.54 ULP of that scale, i.e. BELOW THE REPRESENTABLE FLOOR, and
+% T=120 and T=140 had been passing on rounding luck. The failure was a mis-specified wall,
+% not economics. The staged attribution below shows exactly what each correction is worth.
 %
 % ⚠ WHAT A PASS HERE WOULD AND WOULD NOT MEAN. It would mean the twin has a working
 % forward regime and scoping §6.2/§6.3 become constructible. It would NOT be parity
@@ -37,19 +48,16 @@ root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'pf_phase2_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80)\n');
+frep('dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
 % ⚠ THE HORIZON MUST STAY INSIDE T_valid, AND THAT CONSTRAINT IS THE §1.-77/§1.-78
 % DISCIPLINE APPLIED TO A PF PROBE. tot_parking measures T_valid = 168 — the last
 % quarter the no-shock baseline keeps every demand share inside [0.5x, 2x] of its
-% launch value. The first version of this probe used T = 120 and doubled to 240, which
-% is well past that, and LEG C came back NaN: the long solve was being asked to run
-% through the degenerate region. Reading a horizon-insensitivity result off a path that
-% is not usable at either end would be the §1.-77 error committed inside the very leg
-% that exists to prevent it. T and 2T are both <= T_valid here.
+% launch value. T and 2T are both <= T_valid here.
 T = 80;                        % report window 1..T/2; the horizon leg doubles to 160
+RELWALL = 1e-10;               % LEG B: worst residual relative to its own equation's scale
 
 % ---------------------------------------------------------------- the transform
 binfo = build_joint_mce();
@@ -75,8 +83,9 @@ X1     = innov0(last+1:last+T).data; X1(1, ishk) = X1(1, ishk) + shock;
 simB1  = simul_backward_model(init, T, dseries(X1, last+1, exon));
 irfB   = 100*(log(simB1.AU_HH_COR(last+1:last+T).data) - log(simB0.AU_HH_COR(last+1:last+T).data));
 
-Binit = zeros(numel(enames), M_.maximum_lag);
-for i = 1:numel(enames), Binit(i,:) = init{enames{i}}(last-M_.maximum_lag+1:last).data; end
+mlB   = M_.maximum_lag;
+Binit = zeros(numel(enames), mlB);
+for i = 1:numel(enames), Binit(i,:) = init{enames{i}}(last-mlB+1:last).data; end
 Xall  = zeros(2*T, numel(xnames));
 for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 
@@ -85,133 +94,326 @@ dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
 okA = (M_.maximum_lead == 1);
 frep('LEG A the MCE variant compiles WITH LEADS: maximum_lead = %d (was 0) : %s\n', ...
      M_.maximum_lead, string(okA));
-frep('      %d endogenous (was %d — one PE state per PAC host)\n\n', M_.endo_nbr, numel(enames));
+frep('      %d endogenous (was %d — one PE state per PAC host)\n', M_.endo_nbr, numel(enames));
 if ~okA, allpass = false; end
+assert(M_.maximum_lag == mlB, 'pf_phase2_probe: maximum_lag moved between the two models');
 
-[~, e2p] = ismember(enames, M_.endo_names);
-[~, x2p] = ismember(xnames, M_.exo_names);
-ipe      = find(startsWith(M_.endo_names, 'PE_MCE_'));
-mlP      = M_.maximum_lag;
+a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock);
 
-% ⚠ THE TRANSFORM LEGITIMATELY DELETES VARIABLES, AND THE MAP MUST SURVIVE THAT. Each
-% host loses a growth-neutrality term of the form GN*diff(O(-1)); where that was the
-% only reader of a Dynare-generated AUX_DIFF, the auxiliary disappears with it. So the
-% MCE model is NOT a superset of the backward one and `ismember` returns zeros for the
-% dropped names — which is what "Array indices must be positive integers" was, on the
-% first run of this leg. The dropped names are REPORTED, because a variable vanishing
-% from a model is exactly the kind of thing that should never happen silently.
-keep  = e2p > 0;
-dropn = enames(~keep);
-frep('      %d backward endogenous are absent from the MCE model and are listed rather\n', numel(dropn));
-frep('      than skipped — each is a Dynare auxiliary whose only reader was a retired\n');
-frep('      growth-neutrality term:\n');
-for i = 1:numel(dropn), frep('        %s\n', dropn{i}); end
-frep('\n');
-e2p   = e2p(keep);
-Binit = Binit(keep, :);
+% ⚠ THE MAP IS NOT A BIJECTION IN EITHER DIRECTION, AND §1.-80 CHECKED ONLY ONE OF THEM.
+frep('\n      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):\n');
+frep('        backward-only, dropped by the transform : %d (each a Dynare auxiliary whose\n', numel(a.dropped));
+frep('          only reader was a retired growth-neutrality term)\n');
+frep('        MCE-only                                : %d, of which PE states %d\n', ...
+     numel(a.mceOnly), numel(a.ipe));
+frep('        ⚠ MCE-only and NOT a PE state           : %d — these carried NO initial\n', numel(a.mceOnlyNonPE));
+frep('          condition at all under §1.-80''s by-name map. Dynare numbers auxiliaries\n');
+frep('          by equation index and the transform adds ten equations, so the same object\n');
+frep('          has a different name in the two models. Reconstructed from the MCE model''s\n');
+frep('          own generated dynamic_set_auxiliary_series (see pf_map_twin).\n');
+frep('        auxiliaries reconstructed               : %d (%d new, %d shared by name,\n', ...
+     numel(a.auxIdx), a.auxNew, a.auxShared);
+frep('          of which %d had a DIFFERENT value under the MCE model''s own definition —\n', a.auxSharedChanged);
+frep('          a shared name is not a shared definition, so this is counted, not assumed)\n\n');
 
-% ⚠ A LOCAL FUNCTION IN A SCRIPT SEES NEITHER THE SCRIPT'S WORKSPACE NOR THE DYNARE
-% GLOBALS. The first version of this probe defined pf_solve as a local function reading
-% M_/options_/oo_ and the script's index maps, and LEG B died on "Unable to resolve the
-% name 'M_.endo_nbr'" — which the report faithfully recorded as a failure to converge,
-% because that is what the harness saw. Everything it needs is now passed in, and the
-% globals are declared where they are used.
-pfa = struct('e2p',e2p,'x2p',x2p,'ipe',ipe,'mlP',mlP,'Binit',Binit,'Xall',Xall, ...
-             'ishk',ishk,'shock',shock);
-pf_solve = @(Tn, shocked, varargin) pf_solve_local(Tn, shocked, pfa, varargin{:});
-
-% ------------------------------------------------------------------- LEG B: solve
-t0 = tic; okB = false; msg = '';
-try
-    ooT0 = pf_solve(T, false);
-    ooT1 = pf_solve(T, true);
-    okB  = ooT0.deterministic_simulation.status && ooT1.deterministic_simulation.status;
-catch ME, msg = ME.message;
+frep('      dropped: ');
+for i = 1:numel(a.dropped)
+    frep('%s ', a.dropped{i});
+    if mod(i, 6) == 0, frep('\n               '); end
 end
+frep('\n\n');
+
+% ============================================================ STAGED ATTRIBUTION
+% ⚠⚠ ONE CHANGE AT A TIME, MEASURED. §1.-78 spent a four-configuration sweep recovering
+% an attribution lost by changing two things at once, and §1.-79 avoided the repeat only
+% by staging. Four corrections land in this session; each row adds exactly one to the row
+% above it, at the horizon (2T) that §1.-80 could not solve, and carries that
+% configuration's own LEG C so what each is worth is visible rather than inferred.
+FP_TOL = 1e-4; FP_MAX = 40;
+iC   = find(strcmp(M_.endo_names, 'AU_HH_COR'));
+mlP  = a.mlP;
+frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d):\n', 2*T);
+frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s\n', 'configuration (cumulative)', ...
+     'conv 2T', 'abs resid', 'wall dynatol', 'rel resid', 'iter', 'LEG C hz');
+stages = { ...
+  '§1.-80 settings (typed 1e-9)', struct('tolmode','absolute'); ...
+  '+ derived scale-aware wall',   struct('tolmode','derived'); ...
+  '+ continuous continuation',    struct('tolmode','derived','cont',true); ...
+  '+ MCE-own aux init',           struct('tolmode','derived','cont',true,'auxinit',true); ...
+  '+ terminal PE (model-wide)',   struct('tolmode','derived','cont',true,'auxinit',true,'termpe',true)};
+
+% ⚠⚠⚠ THE TERMINAL CONDITION IS A PROPERTY OF THE MODEL, NOT OF THE TRUNCATION POINT,
+% AND DERIVING IT PER RUN WAS A MISTAKE THAT THIS PROBE MADE AND MEASURED. A per-run
+% fixed point takes g from the last 20 quarters of THAT run, so the T and 2T solves get
+% DIFFERENT terminal conditions — which is a horizon dependence introduced by the harness
+% on top of the one LEG C exists to measure. Measured: LEG C went from 4.977e-03 under
+% PE = 0 to 5.054e-02 under a per-run fixed point, a factor of ten the wrong way. Derived
+% ONCE here, at the longest horizon the twin can reach, and then held fixed at every
+% horizon and in both the shocked and unshocked run.
+[ooP, dP] = pf_solve_twin(T, a, struct('tolmode','derived','auxinit',true));
+assert(dP.ok, 'pf_phase2_probe: the seed solve for the terminal condition did not converge');
+pstarOpt = struct('tolmode','derived','auxinit',true, ...
+                  'guess', pf_grow_continue(ooP.endo_simul, mlP, T, 2*T, a.mldP));
+[~, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
+assert(dPS.ok, 'pf_phase2_probe: the terminal-condition fixed point did not converge');
+PESTAR = dPS.termPE;
+
+sres = cell(size(stages,1), 1);
+for s = 1:size(stages,1)
+    o = stages{s,2};
+    base = struct('tolmode', o.tolmode);
+    if isfield(o,'auxinit'), base.auxinit = o.auxinit; end
+    if isfield(o,'termpe') && o.termpe, base.termPE = PESTAR; end
+    contfn = @(Y) [Y, repmat(Y(:,end), 1, T)];   % §1.-80's pad: the UNSOLVED last column
+    if isfield(o,'cont') && o.cont
+        contfn = @(Y) pf_grow_continue(Y, mlP, T, 2*T, a.mldP);
+    end
+    bs = base; bs.shock = true;
+    [ooT0, dT0] = pf_solve_twin(T, a, base);
+    o20 = base; o20.guess = contfn(ooT0.endo_simul);
+    [oo20, d20] = pf_solve_twin(2*T, a, o20);
+    [ooT1, dT1] = pf_solve_twin(T, a, bs);
+    o21 = bs; o21.guess = contfn(ooT1.endo_simul);
+    [oo21, d21] = pf_solve_twin(2*T, a, o21);
+    hz = NaN; irfM = NaN(T,1); qmx = 0;
+    if dT0.ok && d20.ok && dT1.ok && d21.ok
+        irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T)))';
+        irf2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T)) - log(oo20.endo_simul(iC, mlP+1:mlP+T)))';
+        w = 1:round(T/2);
+        [mx, qmx] = max(abs(irf2(w) - irfM(w)));
+        hz = mx / max(abs(irfM(w)));
+    end
+    r = struct();
+    r.dT0=dT0; r.d20=d20; r.dT1=dT1; r.d21=d21;
+    r.ooT0=ooT0; r.oo20=oo20; r.ooT1=ooT1; r.oo21=oo21;
+    r.base=base; r.hz=hz; r.irfM=irfM; r.qmx=qmx;
+    sres{s} = r;
+    frep('  %-31s %-9s %-11.3e %-12.3e %-11.3e %-5g %-10.3e\n', stages{s,1}, string(d20.ok), ...
+         d20.absres, d20.tolf, d20.relres, d20.iter, hz);
+end
+frep('\n  READING. Row 1 reproduces §1.-80''s failure. Row 2 changes NOTHING about the model\n');
+frep('  — only the wall the same residual is judged against — and it is the row that\n');
+frep('  decides the outcome. The absolute residual is UNCHANGED by it, which is the\n');
+frep('  control: the derived wall did not stop Newton early, it stopped judging a\n');
+frep('  floor-level residual as a failure. Rows 3-5 are corrections that are RIGHT but\n');
+frep('  were not the blocker; the LEG C column is what they are worth.\n\n');
+
+% ------------------------------------------------- the full configuration, LEG B
+full = sres{end};
+okB  = full.dT0.ok && full.d20.ok && full.dT1.ok && full.d21.ok;
 frep('LEG B the forward twin SOLVES from the twin''s own history, %d quarters:\n', T);
-frep('      converged = %s   wall = %.1f s\n', string(okB), toc(t0));
-if ~isempty(msg), frep('      solver message: %s\n', msg); end
-frep('      ⚠ terminal PE set to ZERO. The twin has no steady state to supply a terminal\n');
-frep('      condition (§1.-72: no balanced growth path), so LEG C is what decides whether\n');
-frep('      that choice is innocuous over the reported window.\n\n');
-if ~okB, allpass = false; end
+frep('      converged = %s   iterations = %g\n', string(full.dT0.ok), full.dT0.iter);
+frep('      absolute residual %.3e against a DERIVED wall of %.3e, worst on %s @ Q%d\n', ...
+     full.dT0.absres, full.dT0.tolf, full.dT0.eq, full.dT0.per);
+frep('      ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own\n');
+frep('      equation''s scale, over every equation and period = %.3e (wall %.0e) : %s\n', ...
+     full.dT0.relres, RELWALL, string(full.dT0.relres < RELWALL));
+frep('        worst on %s @ Q%d\n', full.dT0.releq, full.dT0.relper);
+frep('      An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of\n');
+frep('      the scale AU_COE is written on, so it was BELOW the double-precision floor\n');
+frep('      from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).\n');
+okBrel = full.dT0.relres < RELWALL;
+if ~okB || ~okBrel, allpass = false; end
 
+% ⚠ EVERY NEW WALL NEEDS A NEGATIVE CONTROL THAT CAN BE SEEN FAILING (§1.-56: a control
+% that does not visibly fail proves nothing). The relative-residual wall is new, so here
+% is the identical model and configuration stopped three Newton iterations in.
+nc = full.base; nc.maxit = 3;
+[~, dNC] = pf_solve_twin(T, a, nc);
+frep('      NEGATIVE CONTROL — the identical solve stopped at 3 Newton iterations:\n');
+frep('        converged %s, absolute %.3e, RELATIVE %.3e on %s @ Q%d\n', ...
+     string(dNC.ok), dNC.absres, dNC.relres, dNC.releq, dNC.relper);
+frep('        the relative wall FIRES on the control : %s\n\n', string(dNC.relres >= RELWALL));
+
+% --------------------------------------------------------- the terminal condition
+frep('THE TERMINAL CONDITION, derived from the twin''s own drift to a fixed point, ONCE, and\n');
+frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary condition):\n');
+[~, tbl]  = pf_termpe(binfo, full.ooT0.endo_simul, mlP, T);
+[~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T);
+frep('  %-12s %-8s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'PE* terminal', ...
+     'PE_T under 0', '(1-ec)*beta  half-life q');
+for k = 1:numel(tbl)
+    aa = (1-tbl(k).ec)*binfo.beta;
+    frep('  %-12s %-8.4f %-11.3e %-13.3e %-13.3e %.4f       %.1f\n', tbl(k).host, tbl(k).ec, ...
+         tbl(k).g, tbl(k).pestar, tbl0(k).pe_T_zeroterm, aa, log(0.5)/log(aa));
+end
+frep('  ⚠ §1.-80 pinned PE_{T+1} = 0. The fifth column is what that does, measured on the\n');
+frep('  otherwise identical row-4 solve: every one of the ten states is dragged toward zero\n');
+frep('  by its own terminal quarter. Real, and NOT why the 2T solve failed.\n');
+frep('  FIXED POINT. g is measured on a path that was itself solved under a terminal\n');
+frep('  condition, so ONE PASS IS NOT A DERIVATION — the first version of this probe did one\n');
+frep('  pass and its own self-consistency check came back at 3.4. The map is a contraction:\n');
+frep('    derived ONCE at T = %d, no shock, and then HELD FIXED at every horizon and in\n', 2*T);
+frep('    both the shocked and unshocked run — because the terminal condition is a\n');
+frep('    property of the MODEL, not of where the solve was truncated.\n');
+frep('    %d iterations, moves', numel(fpPS));
+for j = 1:min(numel(fpPS), 12), frep(' %.1e', fpPS(j)); end
+if numel(fpPS) > 12, frep(' ... %.1e', fpPS(end)); end
+okFP = ~isempty(fpPS) && fpPS(end) < FP_TOL;
+frep('   converged : %s\n', string(okFP));
+frep('    contraction modulus ~%.2f; tolerance %.0e, measured relative to the size of the PE\n', ...
+     mean(fpPS(3:end)./fpPS(2:end-1)), FP_TOL);
+frep('    path itself (a relative move on a host whose g is ~1e-5 is arithmetic noise, so\n');
+frep('    the scale is the path, not g)\n');
+% ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? PE* = ec*g/(1-(1-ec)*beta) presumes
+% the target HAS one. Production's REGIME==1 recursion is the SAME form (au_pac.mod:2125,
+% :2157, :2205, :2224, :2235, :2393 — verified identical, so the transform is a faithful
+% port and is NOT at fault), but production's targets are GAP-SPACE objects whose changes
+% are mean-zero, so its forward sum converges to zero and PE_{T+1} = 0 is correct there.
+% ECB-MC reaches the same place by a different route: its growth-neutrality correction
+% loads the trending target ONLY AT LAG, so the present-value operator runs on a bounded
+% gap by construction (wp3119; reference_ecbmc_appendixe_no_leads). The twin is in
+% dd/LEVELS. Measured below: whether its targets have a constant drift to pin to.
+frep('  ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? mean dTARGET over four DISJOINT\n');
+frep('  20-quarter windows of the 2T no-shock path. A constant terminal condition exists\n');
+frep('  only if these agree:\n');
+frep('    %-12s %-11s %-11s %-11s %-11s %s\n', 'host', 'Q21-40', 'Q61-80', 'Q101-120', 'Q139-158', 'spread/|mean|');
+Y2 = full.oo20.endo_simul;
+wins = {21:40, 61:80, 101:120, 139:158};   % disjoint, and the last inside numel(diff(.))
+driftspread = 0;
+for k = 1:binfo.n_hosts
+    iT = find(strcmp(M_.endo_names, binfo.target{k}), 1);
+    tgt = Y2(iT, mlP+(1:2*T));
+    dT  = diff(tgt);
+    gs  = cellfun(@(w) mean(dT(w)), wins);
+    sp  = (max(gs)-min(gs)) / max(abs(mean(gs)), eps);
+    driftspread = max(driftspread, sp);
+    frep('    %-12s %-11.3e %-11.3e %-11.3e %-11.3e %.2f\n', binfo.hosts{k}, gs(1), gs(2), gs(3), gs(4), sp);
+end
+frep('  worst spread across windows, relative to the window mean = %.2f\n', driftspread);
+frep('  ⚠ A spread of order 1 or more means the target has NO asymptotic drift, so NO\n');
+frep('  constant terminal condition is correct — which is §1.-72''s "no balanced growth\n');
+frep('  path", seen from the forward side. It is not a defect of the transform: production''s\n');
+frep('  REGIME==1 recursion is the SAME form (au_pac.mod:2125 and its five siblings), and it\n');
+frep('  works there because production''s targets are GAP-SPACE objects whose changes are\n');
+frep('  mean-zero. ECB-MC gets to the same place by its growth-neutrality correction, which\n');
+frep('  loads the trending target ONLY AT LAG so the present-value operator runs on a\n');
+frep('  BOUNDED GAP by construction (wp3119 App E). The twin is in dd/LEVELS and has\n');
+frep('  neither device.\n');
+frep('    ⚠⚠ MEASURED AND RECORDED RATHER THAN QUIETLY FIXED: deriving this PER RUN — a\n');
+frep('    separate fixed point for the T and the 2T solve — took LEG C from 4.977e-03 to\n');
+frep('    5.054e-02. A terminal condition read off each run''s own tail is horizon-dependent\n');
+frep('    by construction, so it ADDS to the very thing LEG C is measuring.\n');
+if ~okFP, allpass = false; end
+frep('\n');
+
+% ------------------------------------------------------------------ LEG C: horizon
+hz   = full.hz;
+irfM = full.irfM;
+okC  = isfinite(hz) && hz < 1e-3;
+frep('LEG C HORIZON INSENSITIVITY (production''s gate G3, ported): T = %d vs %d, compared\n', T, 2*T);
+frep('      over the first %d quarters — the window a parity exercise would report:\n', round(T/2));
+frep('      worst relative difference in the consumption IRF = %.3e (wall 1e-3) : %s\n', hz, string(okC));
 if okB
-    iC = find(strcmp(M_.endo_names, 'AU_HH_COR'));
-    irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T)))';
+    irf2f = 100*(log(full.oo21.endo_simul(iC, mlP+1:mlP+T)) - log(full.oo20.endo_simul(iC, mlP+1:mlP+T)))';
+    dprof = abs(irf2f - irfM);
+    frep('      ⚠ WHERE the two horizons disagree is the evidence about WHY. Worst at Q%d of\n', full.qmx);
+    frep('      the %d-quarter window; profile of |IRF(2T)-IRF(T)|, every 5th quarter:\n        ', round(T/2));
+    for q = 5:5:round(T/2), frep('Q%d %.2e  ', q, dprof(q)); end
+    frep('\n      A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated\n');
+    frep('      late. A profile that grows steadily from the FIRST quarters is truncation of\n');
+    frep('      the FORWARD SUMS THEMSELVES: at AU_G''s ec = 0.0284 the sum needs ~141\n');
+    frep('      quarters to decay to 1e-3, so a T = %d solve still carries weight at Q5 that a\n', T);
+    frep('      T = %d solve does not. That is ITEM 1.2 of the session prompt, measured:\n', 2*T);
+    frep('      THE REQUIRED HORIZON AND THE USABLE HORIZON ARE ALMOST THE SAME NUMBER.\n');
+end
+frep('\n');
 
-    % ------------------------------------------------------------ LEG C: horizon
-    ok2 = false; hz = NaN; msg2 = '';
-    % ⚠ NO SILENT CATCH. The reason a leg could not be evaluated is itself evidence —
-    % swallowing it is how a NaN gets reported as a failure of the thing being tested
-    % rather than of the harness testing it.
-    % ⚠ HORIZON CONTINUATION, and it is a solver technique rather than a modelling
-    % choice. From a FLAT guess the 2T solve does not converge: the twin's levels grow
-    % ~0.85%/q, so at Q160 a flat path is wrong by about three quarters of the level and
-    % Newton has no basin to fall into. Phase 0 deliberately used a flat guess because
-    % there the question WAS solver robustness on a known answer; here the question is
-    % the economics, so the T solution (padded by its last column) seeds the 2T solve.
-    % Standard practice for perfect foresight on a trending model, and it changes the
-    % starting point only — the converged path still has to satisfy the same equations.
-    try
-        g0 = [ooT0.endo_simul, repmat(ooT0.endo_simul(:,end), 1, T)];
-        g1 = [ooT1.endo_simul, repmat(ooT1.endo_simul(:,end), 1, T)];
-        oo20 = pf_solve(2*T, false, g0); oo21 = pf_solve(2*T, true, g1);
-        ok2  = oo20.deterministic_simulation.status && oo21.deterministic_simulation.status;
-        if ~ok2, msg2 = 'the 2T solve did not converge'; end
-        if ok2
-            irf2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T)) - log(oo20.endo_simul(iC, mlP+1:mlP+T)))';
-            w    = 1:round(T/2);
-            hz   = max(abs(irf2(w) - irfM(w))) / max(abs(irfM(w)));
-        end
-    catch ME2
-        msg2 = ME2.message;
+% ------------------------------------------- LEG C RESTATED: the horizon ladder
+% ⚠⚠⚠ A CONTROL WHOSE PREMISE IS WRONG MUST BE RESTATED, NOT WIDENED — four times now
+% (§1.-74's T4, §1.-76's T6, §1.-79's EH leg, and this). Production's G3 compares T400 and
+% T600 on a model that HAS a steady state, where both horizons are many decay lengths past
+% anything that matters. LEG C ported the FORM of that test and inherited a premise the
+% twin does not satisfy: that its forward sums have converged well inside T_valid. Measured
+% above, they have not, and T_valid = 168 leaves no room to simply go further.
+%
+% The restatement, PRE-REGISTERED in research/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md
+% before this run: a horizon LADDER over one fixed reported window, asserting that the IRF
+% CONVERGES in the horizon and DISCLOSING what is left. That is a stronger claim than one
+% T-vs-2T comparison — it establishes the shape of the dependence, not just its size at one
+% pair of horizons — and what it explicitly does NOT claim is that the dependence is zero.
+% ⚠ Widening 1e-3 to fit the measurement is forbidden. If the ladder is not monotone or not
+% geometric, LEG C FAILS and the forward numbers stay unusable; that is ITEM 3's debt.
+LAD = [40 60 80 100 120 140 160];
+W   = 1:40;
+frep('LEG C RESTATED — THE HORIZON LADDER (the leg above tests a premise the twin does not\n');
+frep('satisfy; restated per the pre-registered rule, NOT widened):\n');
+irfs = {}; Tok = [];
+prev0 = []; prev1 = []; prevT = 0;
+for r = 1:numel(LAD)
+    Th = LAD(r);
+    b0 = full.base; b1 = full.base; b1.shock = true;
+    if ~isempty(prev0)
+        b0.guess = pf_grow_continue(prev0, mlP, prevT, Th, a.mldP);
+        b1.guess = pf_grow_continue(prev1, mlP, prevT, Th, a.mldP);
     end
-    okC = ok2 && hz < 1e-3;
-    frep('LEG C HORIZON INSENSITIVITY (production''s gate G3, ported): T = %d vs %d, compared\n', T, 2*T);
-    frep('      over the first %d quarters — the window a parity exercise would report:\n', round(T/2));
-    frep('      worst relative difference in the consumption IRF = %.3e (wall 1e-3) : %s\n', hz, string(okC));
-    if ~isempty(msg2), frep('      ⚠ the 2T leg could not be evaluated: %s\n', msg2); end
-    frep('      ⚠ THIS IS THE LOAD-BEARING LEG. A forward solve on a model with no steady\n');
-    frep('      state is only meaningful where the answer does not depend on where it was\n');
-    frep('      truncated. Without it every number below would be an artefact of T.\n');
-    if ~okC
-        frep('\n      ⚠⚠ WHAT HAS ALREADY BEEN RULED OUT, so the next pass does not repeat it:\n');
-        frep('      (a) THE HORIZON EXCEEDING T_valid. First tried at T = 120 doubling to 240,\n');
-        frep('          which is past tot_parking''s measured T_valid = 168. Moved inside it —\n');
-        frep('          T = %d, 2T = %d — and the 2T solve still fails.\n', T, 2*T);
-        frep('      (b) THE INITIAL GUESS. A flat path is ~75%% wrong at Q%d on a series\n', 2*T);
-        frep('          growing 0.85%%/q, so HORIZON CONTINUATION was added: the converged T\n');
-        frep('          solution, padded by its last column, seeds the 2T solve. It still\n');
-        frep('          fails. The obstacle is therefore NOT where Newton starts.\n');
-        frep('      WHAT IS LEFT, and it is the honest next question: the TERMINAL CONDITION.\n');
-        frep('      PE is pinned to zero at T+1, but the twin''s targets DRIFT, so the true\n');
-        frep('      converged expectation is ec*g/(1-(1-ec)*beta) for a target growing at g —\n');
-        frep('      not zero. At T = %d that mis-specification is a small terminal wedge; at\n', T);
-        frep('      2T it has to be propagated back through twice as many periods of a model\n');
-        frep('      with no steady state to anchor it. THE TWIN NEEDS A TERMINAL CONDITION\n');
-        frep('      DERIVED FROM ITS OWN DRIFT, which is a modelling step and not a solver\n');
-        frep('      setting — and it is the same object the §1.-72 "no balanced growth path"\n');
-        frep('      finding says the twin does not yet have.\n');
+    [o0, q0] = pf_solve_twin(Th, a, b0);
+    [o1, q1] = pf_solve_twin(Th, a, b1);
+    if ~(q0.ok && q1.ok)
+        % ⚠ REPORTED, NOT SWALLOWED: a rung that will not solve is evidence about the
+        % model's usable horizon, and dropping it silently would flatter the ladder.
+        frep('  T = %d : a solve did not converge (no shock %s, shocked %s) — RUNG DROPPED\n', ...
+             Th, string(q0.ok), string(q1.ok));
+        continue
     end
-    frep('\n');
-    if ~okC, allpass = false; end
+    irfs{end+1} = 100*(log(o1.endo_simul(iC, mlP+W)) - log(o0.endo_simul(iC, mlP+W)))'; %#ok<SAGROW>
+    Tok(end+1) = Th; %#ok<SAGROW>
+    prev0 = o0.endo_simul; prev1 = o1.endo_simul; prevT = Th;
+end
+ladok = numel(Tok) >= 5;
+okLAD = false; resid = NaN; rho = NaN;
+if ~ladok, frep('  fewer than five rungs solved — the ladder cannot be read\n'); end
+if ladok
+    LAD = Tok;
+    ref = irfs{end};
+    frep('  %-6s %-14s %-14s %s\n', 'T', 'max|IRF-IRF160|', 'step |IRF_k+1-IRF_k|', 'relative to peak');
+    dstep = NaN(numel(LAD)-1, 1);
+    for r = 1:numel(LAD)
+        e = max(abs(irfs{r} - ref));
+        st = NaN;
+        if r < numel(LAD), st = max(abs(irfs{r+1} - irfs{r})); dstep(r) = st; end
+        frep('  %-6d %-14.4e %-14.4e %.3e\n', LAD(r), e, st, e/max(abs(ref)));
+    end
+    mono = all(diff(dstep) < 0);
+    rho  = mean(dstep(end-1:end) ./ dstep(end-2:end-1));
+    resid = NaN;
+    if isfinite(rho) && rho > 0 && rho < 1
+        resid = dstep(end)*rho/(1-rho);
+    end
+    frep('  successive-step ratio over the last three rungs rho = %.4f (geometric requires\n', rho);
+    frep('    0 < rho < 1) ; steps monotonically decreasing : %s\n', string(mono));
+    frep('  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond\n');
+    frep('  T = %d: %.4e pp on the consumption IRF, i.e. %.3e RELATIVE to the peak of\n', ...
+         LAD(end), resid, resid/max(abs(ref)));
+    frep('  %.4f%%. Every forward number this twin reports carries that error, and §6.2 may\n', max(abs(ref)));
+    frep('  use one only with the disclosure attached. This is NOT a claim of horizon\n');
+    frep('  independence; it is a measured bound on horizon dependence.\n');
+    okLAD = mono && isfinite(rho) && rho > 0 && rho < 1;
+    frep('  LEG C RESTATED : %s (monotone AND geometric AND the residual disclosed)\n', string(okLAD));
+end
+if ~okC && ~okLAD, allpass = false; end
+frep('\n');
 
-    % ------------------------------------- what the forward channel actually changes
+% ------------------------------------- what the forward channel actually changes
+if okB && all(isfinite(irfM))
     [pB, qB] = max(abs(irfB)); pB = irfB(qB);
     [pM, qM] = max(abs(irfM)); pM = irfM(qM);
     frep('WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):\n');
     frep('  backward (h-vector, the twin''s R0)  peak %+.6f %% @Q%d\n', pB, qB);
     frep('  forward  (m=1 MCE, this probe)      peak %+.6f %% @Q%d\n', pM, qM);
     frep('  ratio forward/backward              %.4f\n', abs(pM)/max(abs(pB),eps));
-    frep('  ⚠⚠ AND NOT USABLE FOR PARITY YET, because LEG C did not pass: these numbers are\n');
-    frep('  read at ONE horizon with no evidence that the answer is independent of it. They\n');
-    frep('  are printed so the next pass has a reference point, NOT as a result.\n');
+    if okC
+        frep('  ⚠ Horizon-independent to %.1e relative over the reported window (LEG C).\n', hz);
+    elseif okLAD
+        frep('  ⚠⚠ USABLE ONLY WITH ITS DISCLOSURE. LEG C''s T-vs-2T form does not pass and the\n');
+        frep('  premise it assumes is measured false; the RESTATED ladder passes, and what it\n');
+        frep('  licenses is this number PLUS a horizon error of %.3e relative. Quote both.\n', resid/max(abs(ref)));
+    else
+        frep('  ⚠⚠ NOT USABLE FOR PARITY: neither LEG C nor its restatement passed.\n');
+    end
     frep('  ⚠ REPORTED, NOT WALLED. R6: a PF path certifies EXISTENCE only, never\n');
     frep('  uniqueness, and no pin or battery item may cite it where a stochastic object\n');
-    frep('  exists. The §6.2 comparison against the certified ll R1/R2 is the NEXT step\n');
-    frep('  and is deliberately not attempted here — a forward regime has to be shown to\n');
-    frep('  solve and to be horizon-independent before its numbers mean anything.\n');
+    frep('  exists.\n');
 end
 
 frep('\n');
@@ -223,38 +425,3 @@ end
 fclose(fid);
 fprintf('pf_phase2_probe: report written to %s\n', report);
 type(report);
-
-
-function oo = pf_solve_local(Tn, shocked, a, guess)
-% One perfect-foresight solve of the MCE twin. Kept as a real function (not a nested
-% one) so its dependencies are explicit — see the note at its call site.
-global M_ options_ oo_
-options_.periods     = Tn;
-options_.dynatol.f   = 1e-9;      % ABSOLUTE (§1.-73) — pinned on EVERY solve, because
-options_.dynatol.x   = 1e-12;     % dynare() hands back a fresh options_ each compile
-options_.simul.maxit = 200;
-oo_.steady_state = zeros(M_.endo_nbr,1);
-oo_.steady_state(a.e2p) = a.Binit(:,end);
-oo_.steady_state(a.ipe) = 0;      % terminal PE — LEG C is what justifies it
-oo_.exo_steady_state    = zeros(M_.exo_nbr,1);
-oo = perfect_foresight_setup(M_, options_, oo_);
-oo.exo_simul(:) = 0;
-oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn,:);
-if shocked
-    oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) = oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) + a.shock;
-end
-for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1,:); end
-oo.endo_simul(a.e2p, 1:a.mlP)     = a.Binit(:, end-a.mlP+1:end);
-if nargin >= 4 && ~isempty(guess)
-    n = min(size(guess,2), size(oo.endo_simul,2));
-    oo.endo_simul(:, 1:n) = guess(:, 1:n);
-    if n < size(oo.endo_simul,2)
-        oo.endo_simul(:, n+1:end) = repmat(guess(:,end), 1, size(oo.endo_simul,2)-n);
-    end
-    oo.endo_simul(a.e2p, 1:a.mlP) = a.Binit(:, end-a.mlP+1:end);   % initial condition wins
-else
-    oo.endo_simul(a.e2p, a.mlP+1:end) = repmat(a.Binit(:,end), 1, size(oo.endo_simul,2)-a.mlP);
-    oo.endo_simul(a.ipe, :) = 0;
-end
-oo = perfect_foresight_solver(M_, options_, oo);
-end

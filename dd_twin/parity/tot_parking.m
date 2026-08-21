@@ -387,6 +387,46 @@ frep('  estimated rate (mining O-target %.4f/q) while AU_REST_DEM is held fixed,
 frep('  composition drifts over a long run. Read long-horizon SHARES at the launch point,\n');
 frep('  never at the terminal one. Growth consistency arrives with the supply side.\n');
 
+% --- STEP 3 (§1.-84): THE FINER-PARTITION RE-READ — REPORT-ONLY. §1.-82(17) measured
+% that T_valid nets an offsetting composition shift inside the IB_M+IB_NM aggregate
+% (mining rising against non-mining falling) and flagged the re-partition for the
+% principal because moving it moves EVERY long-run wall's horizon at once — exactly
+% what the staging discipline forbids doing alongside anything else. The session
+% prompt (§1.-84) ordered the re-read PUBLISHED, before/after: here it is, computed
+% off the SAME simulations as the shipped walls, with the VERDICT HORIZON UNCHANGED.
+shrf = [sim_probe.AU_M(pr).data, sim_probe.AU_X(pr).data, sim_probe.AU_HH_COR(pr).data, ...
+        sim_probe.AU_IB_M(pr).data, sim_probe.AU_IB_NM(pr).data, sim_probe.AU_IH(pr).data] ./ yv;
+badf = find(any(shrf > 2*shrf(1,:) | shrf < 0.5*shrf(1,:), 2), 1);
+if isempty(badf), T_vf = T_max; else, T_vf = badf - 1; end
+Hf   = min(T_ec, T_vf);
+mshr = sim_probe.AU_IB_M(pr).data ./ yv;
+frep('\nSTEP 3 FINE-PARTITION RE-READ (§1.-84; REPORT-ONLY — the verdict horizon is unchanged):\n');
+frep('  T_valid on the finer partition (IB_M and IB_NM separate) = Q%d (coarse: Q%d)\n', T_vf, T_valid);
+frep('  what exits: mining''s share, launch %.4f -> max %.4f (%.3fx launch) -> terminal\n', ...
+     mshr(1), max(mshr), max(mshr)/mshr(1));
+frep('  %.4f (%.3fx) — a COMPLETED TRANSITION the 2x band GRAZES (§1.-82), not a divergence.\n', ...
+     mshr(end), mshr(end)/mshr(1));
+frep('  Long-run walls re-read at Hf = min(T_ec, T_valid_fine) = Q%d vs the shipped Q%d:\n', Hf, T);
+frep('    T1 |d_pcom - shock|: %.3e (Q%d) vs %.3e (Q%d) — exact at any horizon\n', ...
+     abs(d_pcom(Hf) - shock), Hf, abs(d_pcom(end) - shock), T);
+if T_ec > T_vf
+    frep('    T2 parking |Q%d-Q%d| = %.3e; T3 |elasticity - theta_ibm| = %.3e — BOTH\n', ...
+         Hf, Hf-20, abs(d_ibm(Hf) - d_ibm(Hf-20)), abs(d_ibm(Hf)/d_pcom(Hf) - theta));
+    frep('    UNAVAILABLE at the finer horizon (the EC needs Q%d): the finer partition\n', T_ec);
+    frep('    RE-OPENS the T2/T3 unavailability that §1.-82 closed. That is the measured cost.\n');
+else
+    frep('    T2 parking |Q%d-Q%d| = %.3e; T3 |elasticity - theta_ibm| = %.3e — both reachable\n', ...
+         Hf, Hf-20, abs(d_ibm(Hf) - d_ibm(Hf-20)), abs(d_ibm(Hf)/d_pcom(Hf) - theta));
+end
+frep('    T4 |dC - dHHDIR|: %.3e (Q%d) vs %.3e (Q%d), wall 5e-3\n', ...
+     abs(d_C(Hf) - d_HHDIR(Hf)), Hf, c_gap, T);
+frep('    T6 real-wage homogeneity: %.3e (Q%d) vs %.3e (Q%d), wall 5e-3\n', ...
+     abs(d_W(Hf) - d_PQ(Hf) - d_ptr(Hf)), Hf, rw_err, T);
+frep('  ⚠ STATED, NOT ADJUDICATED: a criterion that reads a SETTLED %.2fx transition as\n', mshr(end)/mshr(1));
+frep('  baseline invalidity would cost T2/T3 for no measured gain; a transition-aware\n');
+frep('  criterion (a band on the PARKED share, or exit-without-settling) is a WALL\n');
+frep('  REDESIGN and is the principal''s. Before/after published per the §1.-84 prompt.\n');
+
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
 frep('\nCOMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):\n');

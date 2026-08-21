@@ -8,5 +8,5 @@ diff(log(AU_IB_M)) = au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_
 AU_IB_M_O = res_AU_IB_M_O+au_mining_tar_const+AU_PCOM_L*theta_ibm+au_ibm_leff*AU_ELS_L;
 
 [name='AU_PCOM_L']
-AU_PCOM_L = au_pcom_drift+AU_PCOM_L(-1)+res_AU_PCOM;
+AU_PCOM_L = AU_PCOM_L(-1)+res_AU_PCOM;
 

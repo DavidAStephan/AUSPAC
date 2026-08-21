@@ -177,19 +177,347 @@ for the production model.**
     `PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))`, beta READ from `model_object.json`.
     ⚠ It DELETES 41 auxiliaries (each the sole reader of a retired growth-neutrality term), so the
     MCE model is **not** a superset of the backward one — any by-name map must survive that.
-  - ⚠⚠⚠ **THE FORWARD TWIN SOLVES AT T=80 AND NOT AT T=160, SO HORIZON INSENSITIVITY IS
-    UNESTABLISHED AND ITS NUMBERS ARE NOT USABLE FOR PARITY.** Two explanations tested and RULED
-    OUT: the horizon exceeding `T_valid` (moved inside it, still fails) and the initial guess
-    (horizon continuation added, still fails — the obstacle is not where Newton starts). **What
-    is left is the TERMINAL CONDITION and it is a modelling step**: PE is pinned to zero at T+1
-    but the twin's targets DRIFT, so the converged expectation is `ec*g/(1-(1-ec)*beta)`, not
-    zero. The twin needs a terminal condition derived from its own drift — the same object
-    §1.-72's "no balanced growth path" says it lacks.
+  - ⚠⚠⚠ **THE 2T SOLVE FAILED BECAUSE `dynatol.f` IS ABSOLUTE AND 1e-9 IS 0.54 ULP OF THE SCALE
+    `AU_COE` IS WRITTEN ON — §1.-80's "what is left is the TERMINAL CONDITION" WAS AN INFERENCE
+    AND IT WAS WRONG** (§1.-81, measured; `probes/pf_phase3_probe.m`). The ladder: T = 80/100 stop
+    at 2.328e-10/3.492e-10 = **exactly 2 and 3 ULP** of `AU_YER`'s 7.086e5;
+    T = 120/140/160 at 9.313e-10/9.313e-10/1.863e-09 = **exactly 0.5, 0.5 and 1.0 ULP** of
+    `AU_COE`'s 1.516e7. `sim1.m:151/158` accepts on `norm(res,'Inf') < dynatol.f`, an ABSOLUTE
+    test, so **the wall was below the double-precision floor from T = 120 up and T = 120/140
+    passed on ROUNDING LUCK** — the "cliff" at 160 is which side of half an ULP the rounding
+    landed. Third instance of the §1.-73 lesson, and the first caught by measuring the offending
+    equation's OWN SCALE instead of inferring from what failed.
+    **The replacement is `pf_solve_twin`**: `dynatol.f = max(1e-9, 8*eps(scale))` with `scale`
+    READ off the guess path, and the real assertion is the **RELATIVE** residual (`pf_resid_twin`
+    divides every residual by the scale of the variables its own equation contains, from the
+    compiled sparse Jacobian). Achieved 1.7e-14 against a 1e-10 wall; the negative control —
+    the same solve stopped at 3 Newton iterations — returns 6.3e-03 and the wall fires.
+    ⚠ Loosening an absolute wall cannot stop Newton early here and that is checkable, not hoped
+    for: convergence is quadratic (3.195 → 3.32e-4 → 2.33e-10), and the control is that the
+    achieved residual under the derived wall is UNCHANGED at the floor.
+  - ⚠⚠ **§1.-80's HORIZON CONTINUATION PADDED WITH A COLUMN THAT WAS NEVER SOLVED**, and its
+    conclusion survives anyway. `sim1.m` writes only `endogenousvariables(:,
+    maximum_lag+(1:periods))`, so a converged solve's terminal column is still the LAUNCH LEVEL —
+    a measured cliff of |log ratio| **3.7243** (on `AU_U`, −97.6 %) in a model written in
+    `diff(log(·))`. Use `pf_grow_continue`. **But the flat guess, §1.-80's pad and the continuous
+    guess all stop at the same 1.863e-09 floor**, so "the obstacle is not where Newton starts" is
+    CORRECT; only the code that tested it was defective.
+  - ⚠⚠ **THE VARIABLE MAP IS NOT A BIJECTION IN THE DIRECTION NOBODY CHECKED.** §1.-80 reported
+    the 41 backward endogenous the transform deletes; the MCE model declares **49 of its own, only
+    10 of them PE states**, because Dynare numbers auxiliaries by equation index and the transform
+    adds ten equations. **39 variables were entering every Phase-2 solve with no initial condition
+    at all**, and 3 of the 6 shared-by-name auxiliaries held a DIFFERENT value under the MCE
+    model's own definition. `pf_map_twin` reconstructs every auxiliary from
+    `+<fname>/dynamic_set_auxiliary_series.m` instead of matching names. Third instance of
+    §1.-80's own harness defect #3.
+  - ⚠ **Dynare 7 runs a HOMOTOPY LOOP by default** whose base scenario is `oo_.steady_state`
+    repeated — an object the twin does not have, so only iteration 1 is an honest attempt and
+    everything after it interpolates toward a non-solution. `options_.no_homotopy = true`.
+  - **THE TERMINAL CONDITION IS NOW DERIVED, AND TWO WAYS OF GETTING IT WRONG ARE RECORDED.**
+    `pf_termpe` computes `PE* = ec*g/(1-(1-ec)*beta)` with `g` MEASURED from each host's own
+    target drift (§1.-70's pinning doctrine on a boundary condition). ⚠⚠ **One pass is not a
+    derivation** — `g` is measured on a path solved under a terminal condition, and the map is a
+    **contraction of modulus ~0.56** (moves 1.01, 0.31, 0.17, 0.089, …), so one pass lands nowhere
+    near it; `pf_solve_fp` iterates, 16–17 iterations to 1e-4. ⚠⚠ **And it is a property of the
+    MODEL, not of the truncation point** — derived PER RUN it takes `g` from each run's own tail,
+    so T and 2T get different terminal conditions and the harness ADDS to the horizon dependence
+    LEG C is measuring: 4.977e-03 → **5.054e-02**, a factor of ten the wrong way. Derive once, at
+    the longest reachable horizon, and hold it fixed.
+    ⚠ Note what that says about LEG C as an instrument: **a constant-zero terminal condition is
+    horizon-independent by construction and therefore FLATTERS LEG C.** The lowest LEG C number is
+    not the best terminal condition.
+  - ⚠⚠⚠ **WHAT ACTUALLY BLOCKS §6.2 IS THE dd FORM, AND THE ECB-MC CROSS-CHECK IS WHAT NAMES IT.**
+    LEG C (T = 80 vs 160, 40-quarter window) reads **8.934e-03** against a 1e-3 wall, and the
+    error profile — Q5 1.37e-4, Q20 7.10e-4, Q40 1.75e-3 — grows steadily **from the first
+    quarters**, which a terminal wedge (decaying backward at (1−ec)β) cannot do. It is truncation
+    of the **forward sums themselves**: at `AU_G`'s ec = 0.0284 the sum needs ~141 quarters to
+    decay to 1e-3. The ladder converges hard (23.5 % at T = 40 → **0.033 % at T = 140**, inside
+    the wall) but its steps are not monotone, so **LEG C fails on both its original form and the
+    pre-registered restatement and the forward numbers stay unusable.** The wall was NOT widened.
+    **Why production and ECB-MC never meet this** (`references/ecb-mc.pdf`, READ): production's
+    REGIME==1 recursion is **bit-identical** to the transform (`au_pac.mod:2125` + five siblings —
+    so `build_joint_mce` is a faithful port and is not at fault), but production's targets are
+    GAP-SPACE objects whose changes are mean-zero, so the sum converges to zero and `PE_{T+1} = 0`
+    is *correct* there. ECB-MC reaches the same place by its **growth-neutrality correction, which
+    loads the trending target ONLY AT LAG so the present-value operator runs on a BOUNDED GAP by
+    construction**; its shipped engine is backward anyway (App E = 0 leads) and its IRFs are
+    deviations from a steady state. **The twin is in dd/LEVELS and has neither device.** Every
+    consequence measured — the nonzero PE*, the slow fixed point, the 141-quarter sum, LEG C's
+    horizon dependence — follows from that. ⚠ **The obvious algebraic escape does not work, do not
+    re-chase it**: splitting `ec*Σaʲg + ec*Σaʲ(ΔTARGET−g)` and pinning the recursion to zero IS
+    pinning it to PE*; the same solve. What is left is the deviation tail, and the twin's drift is
+    not constant across the horizon, so **no constant terminal condition can be correct for this
+    model.** The fix is the BGP (ITEM 3 / the I/K closure, §1.-77), not the boundary condition.
+  - ⚠ **`AU_COE` carries a scale of 1.516e+07**, twenty times the demand identity's 7e5, in a
+    Newton vector that also holds PAC auxiliaries at ~1e-4. The "$bn not $m" doctrine below was
+    applied to the capital stocks and not to this flow. The relative-residual test makes the twin
+    robust to it, so it is a HYGIENE debt rather than a blocker — but the next absolute tolerance
+    anyone writes will hit it again.
+- **WHAT ENDS `T_valid`: NOT THE I/K CLOSURE, AND NOT ANY ONE BLOCK** (§1.-81 ITEM 3, measured;
+  `probes/bgp_probe.m`, memo `research/dd_twin_bgp_2026-08-21/`). Growth differentials against GDP
+  on the no-shock baseline, last 40 of 400 solvable quarters (%/q): `AU_M` **+0.675**, `AU_IB_M`
+  **+0.657**, `AU_X` **−0.591**, `AU_IH` −0.476, `AU_IB_NM` −0.373, `AU_HH_COR` −0.120, `AU_G`
+  **−0.001**. **The top three are within a factor of 1.14 and of both signs** — the twin has no
+  common trend growth rate, and no single-block fix addresses that.
+  - ⚠⚠ **§1.-77's NAMED DEBT — THE I/K CLOSURE — IS RULED OUT AS THE FIRST STEP, ON EVIDENCE.**
+    The pre-registered rule required an investment block to LEAD *and* I/K to fail to settle;
+    **neither investment block leads**. Capital is not innocent — `(IB_M+IB_NM)/KB` runs
+    0.0208 → 0.0227 and `IH/KH` 0.0125 → **0.0065**, implying `g = I/K − δ` of **+0.93 %/q** and
+    **−0.07 %/q**, mutually inconsistent and both unlike GDP's 0.34 %/q, with the **dwelling stock
+    shrinking** (gross investment below `au_delta_h` = 0.0072). It is simply not what ends
+    `T_valid`. ⚠ **And the closure CANNOT be written first anyway**: production's form is
+    `dln_k = (1−δ−g/100)*dln_k(-1) + (δ+g/100)*(dln_i − g_i)` (`au_pac.mod:2364`) and **the `g` in
+    it IS the common trend growth rate**, which the twin does not have.
+  - ⚠⚠⚠ **THE OBVIOUS EXPLANATION OF THE IMPORT DRIFT IS REFUTED — written as a test, not a
+    narrative, and WITHDRAWN.** `AU_IAD_L` is an import-content-weighted average of the same
+    components GDP weights by expenditure share (`:627`) at an elasticity imposed at 1 (§1.-78),
+    so the two weightings "must" diverge. Measured: index growth `Σ w_iad·g` = **0.639 early /
+    0.132 late** against a **measured import growth of 0.793 / 1.014** — late the index would push
+    imports BELOW GDP (0.132 vs 0.340) while they grow far above it. **The import drift is not the
+    re-weighting.** What carries it is inside the import target (its constant, the relative-price
+    component, or the growth-neutrality term) and is a NAMED, UNRESOLVED question.
+  - **`AU_G` ALREADY SATISFIES THE BGP CONDITION AND SHOWS HOW — the twin contains a worked example
+    of its own fix.** Differential **−0.00081 %/q**, three orders below every other block, share
+    0.2268 → 0.2038 over 400 quarters, because its target is keyed to GDP
+    (`AU_G_O = res + au_fisc_tar_const + au_g_share*log(AU_YER(-1))`, `:636`). ⚠ The generalisation
+    is **NOT** "key every target to GDP" — consumption's target is permanent income and imports' an
+    absorption index, and keying those to GDP would be economics by convenience. It is to give the
+    **trend objects those targets are built from** a common growth rate, which is what production's
+    declared `g_y`/`g_pop`/`g_ib` do.
+  - ⚠⚠ **`T_valid` = 168 NETS AN OFFSETTING COMPOSITION SHIFT INSIDE ONE AGGREGATE.**
+    `tot_parking` measures five shares and takes `IB_M + IB_NM` as ONE. Decomposed, **mining
+    investment's share alone leaves the [0.5×, 2×] band at Q32** (0.0287 → 0.1342 @Q100 → 0.3818
+    @Q240 → **1.1117 of GDP** @Q400) and survives to Q168 only because a rising mining share is
+    netted against a falling non-mining one (0.1181 → 0.0327). **So every long-run wall read at
+    Q168 sits on a path where mining investment is already 4.7×–13.3× its launch share.** That is
+    §1.-72's "read shares at the launch point" one level deeper — the rule was applied to the
+    reporting, then to the walls at §1.-77, and is still defeated by an aggregate that hides the
+    composition shift it exists to detect. ⚠ **NOT changed**: re-partitioning moves the horizon of
+    every long-run wall at once, which the staging discipline forbids doing alongside anything
+    else. Flagged for the principal with the measurement attached.
+  - **THE COMMON-TREND JOB, in the only order the dependencies allow**: (i) **give the projection
+    its trends** (done — see below; the scoping said "declare three parameters" and the
+    measurement showed that was not the job); (ii) make each PAC target's trend component
+    consistent with them — `AU_G` is the existence proof, `AU_IB_M` the worst counter-example
+    (§1.-81 measured its target drift **constant to 0.00** across four windows); (iii) **then** the
+    I/K closure; (iv) re-derive `T_valid` on the finer partition, staged, before/after published;
+    (v) only then re-run `pf_phase2_probe`.
+- ⚠⚠⚠ **STEP (i): THE TWIN'S FORWARD BASELINE HAS NO TRENDS IN IT AT ALL, AND EVERY GATE, PARITY
+  EXERCISE AND PF PROBE EVER RUN HAS RUN WITHOUT THEM** (§1.-81 ITEM 3 step (i), measured;
+  `probes/trend_probe.m`, memo `research/dd_twin_bgp_2026-08-21/FINDINGS_step_i.md`).
+  `twin_baseline` builds the projection as `X0 = repmat(Xterm(last).data, T, 1)` — every exogenous
+  held at its last historical value — and the trend drivers are exogenous. Stated as a falsifiable
+  prediction and confirmed: `AU_NSUP_L`, `AU_LSUP_L`, `AU_EFF_L`, `AU_UBAR` and `AU_WDR_L` all grow
+  **0.000e+00** on the projection against historical drifts of **0.447 / 0.380 / 0.316 / −0.033 /
+  1.064 %/q**. **No population growth, no efficiency growth, no world demand growth, ever.**
+  Whatever growth a baseline shows comes only from block-internal constants, the PAC
+  growth-neutrality terms and capital accumulation. **So "the twin has no BGP" is UPSTREAM OF EVERY
+  BLOCK** — not that the blocks drift apart, but that nothing pulls them along a common trend
+  because there is no trend to be pulled along.
+  - **`twin_baseline(T, opts)` now takes `opts.trend`, DEFAULT FALSE**, extrapolating the four
+    genuine trend drivers at their OWN measured historical drift — derived inside the function
+    from the same history the inversion uses, **never typed and never read from production**. They
+    are log levels, so a linear extrapolation in the log is a constant growth rate.
+    ⚠ **`AU_UBAR` is DELIBERATELY EXCLUDED and it is not an oversight**: it is a RATE in pp, and
+    extrapolating its real −0.0326 pp/q for 400 quarters puts the NAIRU at −9 %. **A trend in a
+    rate is not a growth rate.** `AU_PCOM_L` is excluded because it is endogenous (`:503`).
+    ⚠⚠ **THE DEFAULT IS NOT FLIPPED.** Turning it on changes the object every gate and every
+    parity exercise reads; the before/after is published so that is a decision and not a side
+    effect. Nothing inert was declared into the compiled model — the trend rates stay in the
+    derivation layer until step (ii) wires them (the Check-J discipline).
+  - **WHAT IT IS WORTH, measured side by side** (`bgp_probe` STAGE 5; differential vs GDP, %/q,
+    OFF → ON): `AU_X` **−0.5906 → −0.0399**, `AU_M` **+0.6747 → +0.3477**, `AU_IH` −0.4761 →
+    −0.3597, `AU_IB_NM` −0.3727 → −0.3048, `AU_HH_COR` −0.1203 → −0.0704, `AU_G` −0.0008 →
+    −0.0170, `AU_IB_M` **+0.6565 → +0.6940**. **WORST 0.6747 → 0.6940 (ratio 1.029 — it does NOT
+    improve); MEAN 0.4131 → 0.2619 (a 37 % reduction).** ⚠ Both are reported and **the WORST one
+    GOVERNS** — a balanced growth path requires *every* differential to be zero — but it is
+    dominated by one block, and quoting it alone would hide that most of the model moved a long
+    way. **`AU_X` is the mechanism's proof**: exports are driven by world demand, which was
+    frozen; unfreeze it and they track GDP almost exactly. ⚠ **Solvability cost**: trend-OFF
+    solves to Q400, trend-ON only to Q240, and `T_valid` on the finer partition is **Q31 either
+    way** because mining still leaves the band at Q32.
+  - **THE HANDOFF: `AU_IB_M` IS NOW UNAMBIGUOUSLY THE BINDING BLOCK** — largest differential under
+    trends-on, the ONLY block that got worse, and its target drift is constant to 0.00 across four
+    windows (a hardcoded +1.0 %/q against a GDP now growing 1.008 %/q). Step (i) **isolated** it
+    rather than merely predicting it, and it is step (ii)'s first target. **→ RESOLVED at §1.-82
+    (next bullet): the drift was `au_pcom_drift`, and removing it hands the step (ii) baton to the
+    trade pair.**
+  - **THE TREND RATES, from the twin's own data** (%/q, halves shown): `AU_NSUP_L` **0.4474**
+    (0.4453/0.4493, stable), `AU_LSUP_L` 0.3804 (stable), `AU_EFF_L` **0.3158** (0.4933/0.1442,
+    **unstable** — the productivity slowdown), `AU_YER` 0.7137, `AU_K` 0.6942 (stable), `AU_WDR_L`
+    1.0642. Theory relations against the twin's own data: accounting `g_y − (g_prod + g_pop)` =
+    **−0.0495** (small, so the labour and output data are mutually consistent); BGP `g_ib − g_y` =
+    **+0.2762** (real, reported, and imposed regardless per the coefficient policy).
+  - ⚠⚠ **A PRE-REGISTERED COMPARISON AGAINST PRODUCTION WAS DEFECTIVE — AN OBJECT MISMATCH — AND
+    IS RECORDED RATHER THAN QUIETLY RE-SCORED.** Production's `g_pop` is **population** growth;
+    the twin's `AU_NSUP_L` is **trend labour supply in heads ex-NAIRU** (population × trend
+    participation, and Australian participation ROSE). Production's `g_prod` = `g_y − g_pop` is
+    output per head; the twin's `AU_EFF_L` is labour-**augmenting** efficiency. A comparison
+    between different objects is not a disagreement to adjudicate — the §1.-79 / §1.-49 failure
+    mode — so those two rows do not stand. **The one like-for-like row is `g_y`: 0.7137 against
+    production's 0.7500, gap −0.0363, inside the pre-set band. The twin's data and production's
+    calibration AGREE on total trend growth; the apparent disagreement is entirely in the
+    population/productivity SPLIT, which they define differently.**
+  - ⚠ **A control restated, not widened — sixth time.** Its first version asserted `AU_UBAR` must
+    drift at ~0 as a "trend-stationary rate". It drifts at −0.0326 pp/q and **that is real**
+    (Australian unemployment fell from ~11 % to ~4 %), so the control was asserting something
+    false about its own subject. Restated against an INDEPENDENT artefact: the bridge builds
+    `AU_LSUP_L = AU_NSUP_L + HRS_TR` (`build_dbase.m:399`), so g(LSUP) − g(NSUP) must reproduce
+    the trend-hours growth `data/supply_construction_report.txt` reports separately
+    (−0.0338 / −0.1270 / −0.0567 %/q by regime) — measured **−0.0669**, inside it.
+  - **NAMED, UNRESOLVED from this step**: the **window choice is an unsettled calibration**
+    (`AU_EFF_L` is measurably unstable and the shipped drift uses the full sample — whether a
+    long-run trend should be calibrated on a sample containing the productivity slowdown is for
+    the principal, and the half-sample rates are in the report so the sensitivity is visible);
+    why the trend-ON baseline solves 160 quarters less far; and GDP growth under trends-on of
+    **1.008 %/q**, above both the data's 0.714 and production's 0.750 — a consequence of step (ii)
+    being undone, since the targets do not yet inherit the trend and the blocks add their own
+    drifts on top of it.
+  - ⚠ **Two controls this probe needed, and one had to be restated.** `AU_REST_DEM` is exogenous
+    and held constant, so its measured growth must be **exactly 0.000e+00** — it is, and that one
+    number tests the share arithmetic, window slicing and baseline extraction together. The
+    adding-up control was **RESTATED, NOT WIDENED** (fifth time in this migration): its first
+    version reconstructed `dlogY` from LAUNCH shares against 40-quarter AVERAGE growth and read
+    0.570 vs 0.629 %/q — not an arithmetic defect but a control asserting something false about
+    its own two sides, because the shares move over forty quarters. Period-by-period with each
+    period's own shares it reads 2.214e-05.
   - ⚠ **`simul_backward_model` RETURNS FEWER VARIABLES THAN IT USES.** All 118 endogenous are in
     the inverted `init`; the backward output carries only 71 — it drops the AUX family. Initial
     conditions must come from `init` and comparison sets from the output, and conflating them
     seeds 47 auxiliaries at zero (an `AUX_ENDO_LAG` of a cvm level is ~1e5) and leaves the solver
     with no fixed point.
+- ⚠⚠⚠ **THE COMMODITY-PRICE DRIFT WAS 100% OF MINING'S TARGET DRIFT, AND REMOVING IT IS WHAT ENDED
+  THE TREND-OFF INSTABILITY** (§1.-82, measured; decision rule pre-registered and P0 baseline
+  archived in `research/dd_twin_commodity_drift_2026-08-21/`). The twin's real commodity price was
+  an RW **with drift** (`au_pcom_drift` = +0.010012/q, estimated), so it rose 1 %/q FOREVER in
+  every no-shock projection; mining's target loads it at `theta_ibm` = 0.9949 and §1.-81 measured
+  the target drift at 0.9961 %/q = `theta_ibm`×drift to seven significant figures. **Production
+  does not do this** — its `pcom_bar` is a DRIFTLESS RW (`au_pac.mod:2374`) and permanent ToT
+  movements are `eps_tot_perm` SHOCKS to the trend. Option A (driftless RW, one line, one change)
+  was implemented and measured; Option B (the `pcom_bar`/`pcom_gap` two-object split) was NOT
+  needed — its pre-registered trigger (a mining wall that passed at P0 failing after) did not fire.
+  - ⚠⚠ **The drift was a SIGNIFICANT ESTIMATE and is imposed away on a THEORY TARGET, argued
+    beside the equation in `blocks/mining.mod`**: a relative price cannot grow without bound on a
+    BGP; the in-sample rise is real and rides `res_AU_PCOM` through the inversion. Re-estimating
+    it requires meeting that argument, not just re-running `dyn_ols`.
+  - **Estimation is INVARIANT to the change, verified bit-level**: every estimate and every frozen
+    `h_pac_mining_*` literal identical (no observed series moved); only the parameter is gone.
+  - **Under trend-OFF the twin now converges to a STATIONARY POINT**: all growth differentials
+    ≤ 0.00117 %/q (were up to 0.675), baseline solves to Q520 (was Q400), both I/K ratios SETTLE
+    at δ (implied g ≈ 0 — §1.-81's "dwelling stock shrinking" was a drift-baseline artefact,
+    re-read it on a trended baseline before believing it). Finer `T_valid` **Q31 → Q59 OFF /
+    Q73 ON**; mining's share now parks at 2.01× launch (a TRANSITION the slow EC completes, grazing
+    the 2× band at Q60) instead of reaching 1.11 of GDP.
+  - **`tot_parking` reads ALL WALLS PASS for the first time**: `T_valid` = 520 outlasts
+    `T_ec` = 346, so T2/T3 (UNAVAILABLE since §1.-77) are evaluated for the first time — mining
+    parks at 8.2e-09 and the long-run elasticity lands on the imposed `theta_ibm` to 5.4e-08.
+    ⚠⚠ **T6's pass does NOT pay the NAIRU debt**: the slack gap still diverges (−0.132 pp @Q346,
+    widening). Its residual fell 1.474e-02 → 2.243e-03 (~85%) because the read is no longer off a
+    baseline where mining compounds — §1.-77's "a wall can fail for a reason that has nothing to
+    do with what it tests", in the other direction. The non-structural NAIRU (§1.-76) stays the
+    named debt, now sized UNDER the wall. T6 is not to be widened — nor narrowed to make it fire.
+  - **Trend-ON hands step (ii) to the TRADE PAIR**: worst differential 0.694 → 0.248 (`AU_M`
+    +0.248, `AU_X` +0.238; mining −0.073), mean 0.262 → 0.114, GDP-ON growth 1.008 → 0.779 %/q.
+    The import-drift carrier (target constant / relative price / GN term) is unchanged as the
+    named, unresolved question.
+  - **ITEM 2 measured** (`probes/eff_regime_probe.m`): `twin_baseline` takes `opts.eff_regime`
+    (asserted INERT when `opts.trend` is false). `'terminal'` derives `AU_EFF_L`'s post-2008Q3
+    regime drift **0.144188 %/q** from the series' own trailing constant-diff segment (its diff
+    is a step function; ≥8 bit-equal diffs asserted — the derivation can be seen failing). Side
+    by side: GDP-ON 0.779 vs 0.636 %/q (production 0.75: +0.029 vs −0.114); worst differential
+    0.248 vs 0.373 (WORSE); finer `T_valid` Q73 vs **Q183** (nearly 3×). **→ RULED at §1.-83
+    (principal-delegated): the default IS `'terminal'`**, cost disclosed at the point of default;
+    `'full'` kept for sensitivity only. The `opts.trend` default itself stays FALSE.
+  - PF/MCE joint variants regenerated (tracked artefacts consistent); **PF probes NOT re-run**
+    (ITEM 3 item 4, deliberately after ITEMs 1–2).
+- ⚠⚠⚠ **STEP (ii)'s OPENING ATTRIBUTION: THE TRADE-PAIR DRIFT'S PATHOLOGICAL PART IS A NOMINAL
+  SPIRAL ROOTED IN THE OUTPUT-GAP DRIFT — AND TWO THIRDS OF THAT IS THE WDR WINDOW** (§1.-83,
+  measured; `probes/trade_drift_probe.m`, rules pre-registered in
+  `research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_step_ii{,_b}.md`).
+  Identity-anchored decomposition on the trend-ON baseline: import target drift +0.888 %/q =
+  index +0.616 (**benign** — tracks GDP's 0.636) + FX gap **+0.171** + output gap +0.101;
+  exports are **their own economics** (world demand share 1.08). ⚠⚠⚠ §1.-81's candidates — the
+  import target's constant / relative-price component / GN term — are ALL ACQUITTED.
+  - ⚠⚠⚠ **The `AU_S_GAP` −19.8 %/q drift is a SYMPTOM, chain pre-registered then CONFIRMED**:
+    `au_s_rho` < 1 makes a sustained S_GAP drift impossible unless the rate gap rises every
+    quarter — and it does, because inflation ACCELERATES on the trend-ON baseline (4.17 →
+    4.64 %/q late-window; ~18 %/yr at the horizon). Order: **Y_GAP (+0.118/q) → U_GAP
+    (−0.093 pp/q, Okun) → wage Phillips → prices → Taylor (+0.066/q) → I10Y (+0.034/q, matches
+    the S_GAP law's implication at ratio 1.002) → S_GAP.** Root = potential/actual coherence;
+    no FX- or import-block edit is warranted. The §1.-76 NAIRU debt is the converter's
+    projection-side face (a Phillips leg reading a non-mean-reverting gap).
+  - ⚠⚠ **The WDR window is LOAD-BEARING and FLAGGED FOR THE PRINCIPAL, not ruled** — no break
+    structure, so unlike `AU_EFF_L` no terminal segment is derivable and any window is a naked
+    calibration. Sensitivity (nothing shipped): at the second-half drift 0.758 vs full 1.092,
+    d(Y_GAP) +0.118 → **+0.040** and d(S_GAP) −19.8 → **−7.2**. The residual +0.040 is the
+    structural step (ii) job (targets inheriting a common trend; the I/K closure belongs inside
+    it, and its `g` now exists: g_y* = g_EFF(terminal) + g_LSUP ≈ 0.524 %/q, both derived).
+    **→ RULED at §1.-84 (next bullet): 'half2' for one probe cycle, then the window question
+    was SUPERSEDED by production's own `g_world = g_y` restriction.**
+  - ⚠ The probe's window control caught TWO real window mismatches (raw-file vs inversion
+    window; jointly-observed vs per-series window) before STAGE 3 could report; the control was
+    RESTATED, not widened, when its premise proved false — seventh instance.
+- ⚠⚠⚠ **STEP (ii) LANDED: THE TWIN'S FORWARD BASELINE IS ON A COMMON TREND FOR THE FIRST TIME,
+  AND THE I/K CLOSURE IS PAID BY MEASUREMENT, NOT BY AN EQUATION** (§1.-84, session-delegated
+  "read and implement"; rules pre-registered in `research/dd_twin_step_ii_2026-08-21/`, memo
+  `FINDINGS.md` there; probes `probes/ygap_carrier_probe.m` + `probes/ik_closure_probe.m`).
+  Production untouched; R6 holds; every ruling delegated-implemented, disclosed, one line to flip.
+  - **The WDR window was ruled 'half2', measured green, then SUPERSEDED the same session**:
+    production IMPOSES `g_world = g_y` (`au_pac.mod:1198`; history rides `eps_wdr`, `:2956` —
+    §1.-82's pcom device), so the shipped default is **`opts.wdr_window = 'bgp'`**: `AU_WDR_L`
+    extrapolated at the twin's OWN derived g_y* = g_EFF(effreg) + g_LSUP. A window is a
+    measured-history calibration; the BGP restriction is theory, imposed per the coefficient
+    policy and disclosed at the point of default. 'full'/'half2' stay as sensitivity modes;
+    `trade_drift_probe` STAGE 3 is the standing record (under 'full' the whole pathology
+    returns: d(Y_GAP) +0.124, d(S_GAP) −17.3).
+  - **The twin's exogenous carried exactly TWO common-trend violators** (varexo adjudicated one
+    by one): `AU_WDR_L` and **`AU_REST_DEM` held FLAT** — the offsetting violator, its share
+    decaying toward zero and dragging actual below potential. New **`opts.rest_growth = 'bgp'`**
+    grows it geometrically at the same g_y* (a raw cvm level — `exp(g)`, not the log-linear
+    TRENDS extrapolation). Both options asserted INERT under trend=false (EXACTLY 0).
+  - **What (bgp,bgp) is worth, measured** (`ygap_carrier_probe`, flip rule pre-registered and
+    read TRUE): d(AU_Y_GAP) +0.0489 → **+0.00019 %/q**; worst component differential vs GDP
+    0.155 → **0.00153**; d(AU_S_GAP) −7.86 → **+0.067**; inflation acceleration +0.0051 →
+    **+0.00006**. gY/gYstar/g(K)/every target drift all at ~0.5245–0.5251 %/q. **The §1.-83
+    nominal spiral is defused by real-side coherence with the Phillips wage leg UNTOUCHED** —
+    the fix made Y_GAP mean-stable on the projection; the NAIRU debt itself is UNPAID and
+    unchanged (T6's slack divergence under a ToT shock is still its live symptom).
+  - ⚠⚠ **The carrier attribution that picked those two blocks is identity-anchored**: X carries
+    +0.1003 of the +0.0489 (the WDR key), REST −0.0023; HH/M/G are followers and cannot be the
+    root; the ELS-keyed targets already inherit potential (≤0.001 each). ⚠ My own
+    pre-registration predicted REST at ≈−0.017 using the LAUNCH share against a LATE window —
+    the §1.-81 error class inside a *prediction*, recorded not re-scored.
+  - **The I/K closure (§1.-77's named debt) is CLOSED BY MEASUREMENT** (`ik_closure_probe`):
+    the EXACT PIM self-closes once the flows grow at a settled g — trend-ON shipped,
+    `(IB_M+IB_NM)/KB` lands on δ_k+g at **−0.48%** relative and `IH/KH` on δ_h+g at **−0.37%**,
+    both settled; the trend-OFF control lands on δ alone. **`au_pac.mod:2364` is NOT ported** —
+    it is the log-linearisation of an identity the twin carries exactly (§1.-77's half-port
+    lesson pointed the other way). ⚠ The probe's first run was VOID on a missing visible
+    `/1000` bridge ($bn stocks / $m flows) — the trend-OFF control caught the exact 1000×.
+  - **The finer `T_valid` is RE-READ AND PUBLISHED, verdict horizon UNCHANGED** (`tot_parking`
+    report-only section): fine Q59 vs coarse Q520; what exits is mining's share completing a
+    2.01× transition that PARKS — the [0.5×,2×] band grazes a settled transition. At the fine
+    horizon T2/T3 would RE-OPEN as UNAVAILABLE (the §1.-82 win undone) while T4/T6 still pass
+    under their walls even at Q59. A transition-aware criterion is a WALL REDESIGN and is the
+    principal's; before/after published per the prompt.
+  - ⚠ `trade_drift_probe`'s C2 control (REST drift exactly 0) became false BY DESIGN when
+    `rest_growth='bgp'` shipped — RESTATED, not widened (eighth instance): C2a the still-flat
+    `AU_YHAT_US` drifts EXACTLY 0; C2b REST's dlog reproduces the wired g* to 1e-12 (3.6e-15).
+    Its STAGE-1 fire signatures now read ratios of ~1e-3 %/q numbers — the pathology they were
+    built to attribute is gone, and they are no longer economically meaningful.
+  - **PF (step 4) re-run under the stationary trend-OFF baseline — the TERMINAL-CONDITION
+    problem DISSOLVED and LEG C did not.** Host target drifts are now ~0 trend-OFF
+    (`AU_IB_M` EXACTLY 0), so PE* ≈ 0 and a constant terminal condition is essentially
+    CORRECT — §1.-81(6)'s "no constant terminal condition can be correct" is SUPERSEDED
+    trend-OFF. But LEG C reads 8.369e-03 (was 8.934e-03) with the SAME growing-from-Q5
+    profile: truncation of the slow-EC forward sums (`AU_G` ec = 0.0284 → ~141 quarters),
+    horizon arithmetic no baseline repair could touch — ⚠ **the prompt's "the PF ladder's
+    drift problem is exactly what steps 1–2 address" is REFUTED BY MEASUREMENT.** Ladder
+    ρ = 0.2988, extrapolated residual 1.379e-04 relative, monotonicity fails at the same
+    80→100 rung; wall NOT widened; token FAIL; forward numbers stay unusable for parity.
+    **What DID change: `T_valid` (coarse) = 520, so the required T ≈ 141 is REACHABLE with
+    ~370q of headroom for the first time** — raising the probe's T is the named next lever,
+    after the 80→100 monotonicity blip is attributed.
 - ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
   NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
   **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes

@@ -1,0 +1,160 @@
+function [oo, d] = pf_solve_twin(Tn, a, opt)
+% pf_solve_twin — ONE perfect-foresight solve of the twin's MCE variant, with the four
+% corrections §1.-81 measured. Register §1.-81. Runs with CWD = dd_twin/model/.
+%
+% ⚠⚠⚠ WHY THIS FILE EXISTS, AND IT IS NOT THE REASON §1.-80 EXPECTED.
+% §1.-80 found that the forward twin solves at T = 80 and not at T = 160, ruled out the
+% horizon and the initial guess, and inferred that what remained was the TERMINAL
+% CONDITION. `pf_phase3_probe` measured it instead. The inference was wrong:
+%
+%     T     converged  abs resid   the offending equation's own scale   resid/scale
+%     80    true       2.328e-10   AU_YER   7.086e+05                   3.3e-16
+%     100   true       3.492e-10   AU_YER   7.675e+05                   4.6e-16
+%     120   true       9.313e-10   AU_COE   1.504e+07                   6.2e-17
+%     140   true       9.313e-10   AU_COE   1.510e+07                   6.2e-17
+%     160   FALSE      1.863e-09   AU_COE   1.516e+07                   1.2e-16
+%
+% Those absolute residuals are not "small". They are EXACT BINARY MULTIPLES OF THE LAST
+% REPRESENTABLE BIT of the number the equation is written on: eps(7.09e5) = 1.164e-10 and
+% the T=80/100 residuals are 2 and 3 of them; eps(1.51e7) = 1.8626e-09 and the
+% T=120/140/160 residuals are 0.5, 0.5 and 1.0 of them. `sim1.m:151` tests
+% `norm(res,'Inf') < options_.dynatol.f` — an ABSOLUTE test — and 1e-9 is 0.54 ULP of
+% AU_COE's scale. **THE WALL WAS BELOW THE DOUBLE-PRECISION FLOOR FROM T = 120 UP, AND
+% T = 120 AND T = 140 PASSED ON ROUNDING LUCK.** The "cliff" between 140 and 160 is a
+% coin flip about which side of half an ULP the rounding landed, and has nothing to do
+% with the horizon, the guess, or the economics. This is the §1.-73 absolute-tolerance
+% lesson for the third time, and the first time it has been caught by measuring the
+% offending equation's own scale rather than by inferring from what failed.
+%
+% THE FOUR CORRECTIONS, each independently switchable so the staged attribution in
+% `pf_phase2_probe` can show what each is worth (§1.-78 lost an attribution exactly by
+% changing two things at once):
+%
+%   opt.tolmode  'absolute' = §1.-80's typed 1e-9.
+%                'derived'  = max(1e-9, TOL_ULP*eps(scale)) with `scale` READ off the
+%                guess path — the model's own units, never typed. TOL_ULP = 8 is a
+%                stated safety factor and is NOT what does the work: the correctness
+%                assertion is the RELATIVE residual `d.relres`, reported every solve.
+%                ⚠ Loosening an absolute wall cannot stop Newton early here and that is
+%                checkable, not hoped for: convergence is quadratic (the measured trace
+%                runs 3.195 -> 3.32e-4 -> 2.33e-10), so a wall anywhere between two
+%                successive iterates is a five-order-of-magnitude target. The control is
+%                that the achieved residual under the derived wall must still sit AT the
+%                floor, not at the wall.
+%
+%   opt.guess    a continued path. Use `pf_grow_continue`, never a pad of endo_simul's
+%                last column. ⚠ MEASURED (§1.-81): sim1.m writes only
+%                endogenousvariables(:, maximum_lag+(1:periods)), so the terminal column
+%                of a converged solve WAS NEVER SOLVED — it is still the launch level.
+%                §1.-80's horizon continuation padded 80 quarters with it, a worst
+%                |log ratio| of 3.7243 (on AU_U, a -97.6% step) in a model written in
+%                diff(log(.)). That is a real defect and it is fixed here — but it is
+%                NOT the cause: with the continuous guess the T=160 solve still stops at
+%                the same 1.863e-09 floor. §1.-80's "the obstacle is not where Newton
+%                starts" survives; only its continuation code does not.
+%
+%   opt.auxinit  fill the MCE model's OWN auxiliaries from history. ⚠ MEASURED: the
+%                transform drops 41 backward endogenous AND the MCE model declares 49 of
+%                its own, of which 39 are Dynare auxiliaries with NO counterpart name in
+%                the backward model (Dynare numbers auxiliaries by equation index and the
+%                transform adds ten equations). §1.-80 reported the drops in one
+%                direction only, so 39 variables were entering the solve with no initial
+%                condition at all. Reconstructed here from the model's own generated
+%                `dynamic_set_auxiliary_series`.
+%
+%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the twin's targets
+%                DRIFT, so the stationary value is ec*g/(1-(1-ec)*beta). See
+%                `pf_termpe`, where g is MEASURED from each host's own target drift.
+%
+% Also pinned on every solve, both for stated reasons:
+%   options_.dynatol.* — dynare() hands back a FRESH options_ per compile (§1.-80).
+%   options_.no_homotopy — Dynare 7 runs a homotopy loop whose base scenario is
+%   oo_.steady_state repeated. The twin HAS no steady state (§1.-72), so only homotopy
+%   iteration 1 is an honest attempt and everything after it interpolates toward a
+%   non-solution. Off, so a failure is a failure and `deterministic_simulation.error` is
+%   readable as that attempt's final residual.
+
+global M_ options_ oo_
+if nargin < 3, opt = struct(); end
+TOL_ULP = 8;                       % stated safety factor; the relative residual is the test
+
+options_.periods     = Tn;
+options_.dynatol.x   = 1e-12;
+options_.simul.maxit = 200;
+% opt.maxit exists for ONE reason: the negative control. A wall on the relative residual
+% has to be seen failing, and the only way to make this model produce a large relative
+% residual is to stop Newton short of its own floor.
+if isfield(opt, 'maxit') && ~isempty(opt.maxit), options_.simul.maxit = opt.maxit; end
+options_.no_homotopy = true;
+if isfield(opt, 'algo') && ~isempty(opt.algo)
+    options_.stack_solve_algo = opt.algo;
+else
+    options_.stack_solve_algo = 0;
+end
+
+oo_.steady_state = zeros(M_.endo_nbr, 1);
+oo_.steady_state(a.e2p) = a.Binit(:, end);
+oo_.steady_state(a.ipe) = 0;
+oo_.exo_steady_state    = zeros(M_.exo_nbr, 1);
+
+oo = perfect_foresight_setup(M_, options_, oo_);
+
+% ---- exogenous path ------------------------------------------------------------
+oo.exo_simul(:) = 0;
+oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
+for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
+if isfield(opt, 'shock') && ~isempty(opt.shock) && opt.shock
+    oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) = oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) + a.shock;
+end
+
+% ---- the guess -----------------------------------------------------------------
+if isfield(opt, 'guess') && ~isempty(opt.guess)
+    G = opt.guess;
+    n = min(size(G,2), size(oo.endo_simul,2));
+    oo.endo_simul(:, 1:n) = G(:, 1:n);
+    if n < size(oo.endo_simul,2)
+        oo.endo_simul(:, n+1:end) = repmat(G(:,end), 1, size(oo.endo_simul,2)-n);
+    end
+else
+    oo.endo_simul(a.e2p, a.mlP+1:end) = repmat(a.Binit(:,end), 1, size(oo.endo_simul,2)-a.mlP);
+    oo.endo_simul(a.ipe, :) = 0;
+end
+
+% ---- initial conditions ALWAYS win over the guess -------------------------------
+oo.endo_simul(a.e2p, 1:a.mlP) = a.Binit(:, end-a.mlP+1:end);
+if isfield(opt, 'auxinit') && opt.auxinit && isfield(a, 'auxIdx') && ~isempty(a.auxIdx)
+    oo.endo_simul(a.auxIdx, 1:a.mlP) = a.auxVal(:, end-a.mlP+1:end);
+end
+
+% ---- terminal condition ---------------------------------------------------------
+% The ONLY terminal condition that binds: with maximum_lead = 1 the sole lead in the
+% model is PE(+1), so no other variable's terminal column is ever read.
+if isfield(opt, 'termPE') && ~isempty(opt.termPE)
+    oo.endo_simul(a.ipe, end) = opt.termPE(:);
+else
+    oo.endo_simul(a.ipe, end) = 0;
+end
+
+% ---- the convergence wall, derived or typed -------------------------------------
+tolmode = 'absolute';
+if isfield(opt, 'tolmode') && ~isempty(opt.tolmode), tolmode = opt.tolmode; end
+switch tolmode
+    case 'derived'
+        scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
+        options_.dynatol.f = max(1e-9, TOL_ULP * eps(scale));
+    case 'absolute'
+        options_.dynatol.f = 1e-9;
+    otherwise
+        error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
+end
+
+oo = perfect_foresight_solver(M_, options_, oo);
+d  = pf_resid_twin(oo, Tn, a);
+d.tolf    = options_.dynatol.f;
+d.tolmode = tolmode;
+d.ok      = oo.deterministic_simulation.status;
+d.iter    = NaN;
+if isfield(oo.deterministic_simulation, 'iterations')
+    d.iter = oo.deterministic_simulation.iterations;
+end
+end

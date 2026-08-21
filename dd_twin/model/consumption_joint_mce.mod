@@ -135,7 +135,6 @@ parameters
 	au_n_pac_L1
 	au_okun
 	au_omega_pibar
-	au_pcom_drift
 	au_pi_ss
 	au_piw_ar_L1
 	au_pq_pac_L1
@@ -272,7 +271,6 @@ au_ib_m_pac_L1 = 0.2310560810853541;
 au_ib_m_pcom_sr = 0.1012077944241537;
 au_ibm_leff = 1;
 au_mining_tar_const = -3.015828296616882;
-au_pcom_drift = 0.01001206001549778;
 h_pac_mining_constant = 0.009559791483910939;
 h_pac_mining_var_AU_IB_M_O_lag_1 = 0;
 pac_mining_pac_growth_neutrality_correction = 0.2231660255711618;
@@ -491,7 +489,7 @@ model;
 	[blockname='',name='AU_IB_M_O', rename='AU_IB_M_tmp->AU_IB_M_O']
 	AU_IB_M_O =  res_AU_IB_M_O+au_mining_tar_const+AU_PCOM_L*theta_ibm+au_ibm_leff*AU_ELS_L;
 	[blockname='',name='AU_PCOM_L']
-	AU_PCOM_L =  au_pcom_drift+AU_PCOM_L(-1)+res_AU_PCOM;
+	AU_PCOM_L =  AU_PCOM_L(-1)+res_AU_PCOM;
 	[blockname='',name='pe_ibnm_o']
 	pe_ibnm_o =  h_pac_binv_component1_constant + h_pac_binv_component1_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component1_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1);
 	[blockname='',name='pe_rkb']
