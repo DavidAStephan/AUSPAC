@@ -39,6 +39,19 @@
 % that PF certifies EXISTENCE only, never uniqueness — no pin, battery item or
 % conformance verdict may cite a PF path where a stochastic object exists.
 %
+% ⚠ §1.-85 RAISED THE HORIZONS: T = 200 (was 80), 2T = 400, inside T_valid = 520 (coarse,
+% trend-OFF, §1.-84's re-read) — the ~141-quarter slow-EC sums (AU_G) fit inside T for the
+% first time. Three things deliberately did NOT move: (i) the STAGED ATTRIBUTION stays
+% pinned at its historical horizons (T_ATT = 80/160) — it exists to reproduce §1.-80's
+% failure and moving it would destroy the record; (ii) the walled ladder stays rungs
+% 40..160 exactly as §1.-81 wrote it — the raised horizon enters through LEG C's own
+% T-vs-2T form and a REPORT-ONLY extended-ladder section; (iii) LEG C's wall stays 1e-3.
+% The ladder's 80→100 monotonicity blip was ATTRIBUTED FIRST (pf_blip_probe, verdict M:
+% the model's own mixed-sign mode superposition — the worst-quarter error changes SIGN
+% between rungs 60 and 80 and |error| stalls at rung 100; warm-start chain acquitted at
+% 3.6e-13 pp, terminal machinery acquitted by a termPE = 0 control ladder), so a longer
+% horizon can be read. Rule: research/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md.
+%
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. Judge by the report's token.
 % ⚠ MATLAB segfaults at TEARDOWN after a PF run (§1.-66) — the exit code is not the
 % verdict here, and never was.
@@ -53,10 +66,15 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
 % ⚠ THE HORIZON MUST STAY INSIDE T_valid, AND THAT CONSTRAINT IS THE §1.-77/§1.-78
-% DISCIPLINE APPLIED TO A PF PROBE. tot_parking measures T_valid = 168 — the last
-% quarter the no-shock baseline keeps every demand share inside [0.5x, 2x] of its
-% launch value. T and 2T are both <= T_valid here.
-T = 80;                        % report window 1..T/2; the horizon leg doubles to 160
+% DISCIPLINE APPLIED TO A PF PROBE. tot_parking's §1.-84 re-read measures T_valid = 520
+% (coarse partition, trend-OFF) — the last quarter the no-shock baseline keeps every
+% demand share inside [0.5x, 2x] of its launch value. 2T = 400 is inside it with ~120
+% quarters to spare. ⚠ The fine-partition re-read (T_valid_fine = Q59 — mining's settled
+% 2.01x transition grazing the band, §1.-84(5)) is DISCLOSED, not adjudicated: the
+% shipped verdict horizon is the coarse one, and a transition-aware criterion is a wall
+% redesign that stays the principal's.
+T     = 200;                   % §1.-85: raised from 80; report window 1..T/2, horizon leg doubles to 400
+T_ATT = 80;                    % the staged attribution's HISTORICAL horizons, pinned (the §1.-80/§1.-84 record)
 RELWALL = 1e-10;               % LEG B: worst residual relative to its own equation's scale
 
 % ---------------------------------------------------------------- the transform
@@ -132,7 +150,11 @@ frep('\n\n');
 FP_TOL = 1e-4; FP_MAX = 40;
 iC   = find(strcmp(M_.endo_names, 'AU_HH_COR'));
 mlP  = a.mlP;
-frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d):\n', 2*T);
+frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d) — PINNED at the\n', 2*T_ATT);
+frep('historical horizons (§1.-85): this table is the §1.-80/§1.-84 record and does not\n');
+frep('move with the probe''s raised T. Row 5''s terminal PE is now derived at 2T = %d per\n', 2*T);
+frep('its own doctrine (the longest horizon the twin can reach), which is the ONLY way any\n');
+frep('row below can differ from §1.-84''s published numbers.\n');
 frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s\n', 'configuration (cumulative)', ...
      'conv 2T', 'abs resid', 'wall dynatol', 'rel resid', 'iter', 'LEG C hz');
 stages = { ...
@@ -164,22 +186,22 @@ for s = 1:size(stages,1)
     base = struct('tolmode', o.tolmode);
     if isfield(o,'auxinit'), base.auxinit = o.auxinit; end
     if isfield(o,'termpe') && o.termpe, base.termPE = PESTAR; end
-    contfn = @(Y) [Y, repmat(Y(:,end), 1, T)];   % §1.-80's pad: the UNSOLVED last column
+    contfn = @(Y) [Y, repmat(Y(:,end), 1, T_ATT)];   % §1.-80's pad: the UNSOLVED last column
     if isfield(o,'cont') && o.cont
-        contfn = @(Y) pf_grow_continue(Y, mlP, T, 2*T, a.mldP);
+        contfn = @(Y) pf_grow_continue(Y, mlP, T_ATT, 2*T_ATT, a.mldP);
     end
     bs = base; bs.shock = true;
-    [ooT0, dT0] = pf_solve_twin(T, a, base);
+    [ooT0, dT0] = pf_solve_twin(T_ATT, a, base);
     o20 = base; o20.guess = contfn(ooT0.endo_simul);
-    [oo20, d20] = pf_solve_twin(2*T, a, o20);
-    [ooT1, dT1] = pf_solve_twin(T, a, bs);
+    [oo20, d20] = pf_solve_twin(2*T_ATT, a, o20);
+    [ooT1, dT1] = pf_solve_twin(T_ATT, a, bs);
     o21 = bs; o21.guess = contfn(ooT1.endo_simul);
-    [oo21, d21] = pf_solve_twin(2*T, a, o21);
-    hz = NaN; irfM = NaN(T,1); qmx = 0;
+    [oo21, d21] = pf_solve_twin(2*T_ATT, a, o21);
+    hz = NaN; irfM = NaN(T_ATT,1); qmx = 0;
     if dT0.ok && d20.ok && dT1.ok && d21.ok
-        irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T)))';
-        irf2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T)) - log(oo20.endo_simul(iC, mlP+1:mlP+T)))';
-        w = 1:round(T/2);
+        irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T_ATT)))';
+        irf2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(oo20.endo_simul(iC, mlP+1:mlP+T_ATT)))';
+        w = 1:round(T_ATT/2);
         [mx, qmx] = max(abs(irf2(w) - irfM(w)));
         hz = mx / max(abs(irfM(w)));
     end
@@ -198,8 +220,30 @@ frep('  control: the derived wall did not stop Newton early, it stopped judging 
 frep('  floor-level residual as a failure. Rows 3-5 are corrections that are RIGHT but\n');
 frep('  were not the blocker; the LEG C column is what they are worth.\n\n');
 
-% ------------------------------------------------- the full configuration, LEG B
-full = sres{end};
+% ------------------- the full configuration at the RAISED horizon (§1.-85): T = 200/400
+% Chained from the staged full row's 160-quarter paths. Guess-independence of the
+% converged path is pf_blip_probe's CONTROL G (cold vs warm at the same rung: 3.6e-13 pp),
+% so the chain is a seed, not an assumption.
+fullb = struct('tolmode','derived','auxinit',true,'termPE',PESTAR);
+fbs   = fullb; fbs.shock = true;
+b = fullb; b.guess = pf_grow_continue(sres{end}.oo20.endo_simul, mlP, 2*T_ATT, T, a.mldP);
+[fooT0, fdT0] = pf_solve_twin(T, a, b);
+b = fbs;   b.guess = pf_grow_continue(sres{end}.oo21.endo_simul, mlP, 2*T_ATT, T, a.mldP);
+[fooT1, fdT1] = pf_solve_twin(T, a, b);
+b = fullb; if fdT0.ok, b.guess = pf_grow_continue(fooT0.endo_simul, mlP, T, 2*T, a.mldP); end
+[foo20, fd20] = pf_solve_twin(2*T, a, b);
+b = fbs;   if fdT1.ok, b.guess = pf_grow_continue(fooT1.endo_simul, mlP, T, 2*T, a.mldP); end
+[foo21, fd21] = pf_solve_twin(2*T, a, b);
+full = struct('dT0',fdT0,'d20',fd20,'dT1',fdT1,'d21',fd21, ...
+              'ooT0',fooT0,'oo20',foo20,'ooT1',fooT1,'oo21',foo21,'base',fullb, ...
+              'hz',NaN,'irfM',NaN(T,1),'qmx',0);
+if fdT0.ok && fd20.ok && fdT1.ok && fd21.ok
+    full.irfM = 100*(log(fooT1.endo_simul(iC, mlP+1:mlP+T)) - log(fooT0.endo_simul(iC, mlP+1:mlP+T)))';
+    irf2v = 100*(log(foo21.endo_simul(iC, mlP+1:mlP+T)) - log(foo20.endo_simul(iC, mlP+1:mlP+T)))';
+    w = 1:round(T/2);
+    [mx, full.qmx] = max(abs(irf2v(w) - full.irfM(w)));
+    full.hz = mx / max(abs(full.irfM(w)));
+end
 okB  = full.dT0.ok && full.d20.ok && full.dT1.ok && full.d21.ok;
 frep('LEG B the forward twin SOLVES from the twin''s own history, %d quarters:\n', T);
 frep('      converged = %s   iterations = %g\n', string(full.dT0.ok), full.dT0.iter);
@@ -229,7 +273,7 @@ frep('        the relative wall FIRES on the control : %s\n\n', string(dNC.relre
 frep('THE TERMINAL CONDITION, derived from the twin''s own drift to a fixed point, ONCE, and\n');
 frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary condition):\n');
 [~, tbl]  = pf_termpe(binfo, full.ooT0.endo_simul, mlP, T);
-[~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T);
+[~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T_ATT);   % the row-4 record, at ITS OWN horizon
 frep('  %-12s %-8s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'PE* terminal', ...
      'PE_T under 0', '(1-ec)*beta  half-life q');
 for k = 1:numel(tbl)
@@ -238,8 +282,9 @@ for k = 1:numel(tbl)
          tbl(k).g, tbl(k).pestar, tbl0(k).pe_T_zeroterm, aa, log(0.5)/log(aa));
 end
 frep('  ⚠ §1.-80 pinned PE_{T+1} = 0. The fifth column is what that does, measured on the\n');
-frep('  otherwise identical row-4 solve: every one of the ten states is dragged toward zero\n');
-frep('  by its own terminal quarter. Real, and NOT why the 2T solve failed.\n');
+frep('  otherwise identical row-4 solve (at its own historical horizon T = %d): every one\n', T_ATT);
+frep('  of the ten states is dragged toward zero by its own terminal quarter. Real, and\n');
+frep('  NOT why the 2T solve failed.\n');
 frep('  FIXED POINT. g is measured on a path that was itself solved under a terminal\n');
 frep('  condition, so ONE PASS IS NOT A DERIVATION — the first version of this probe did one\n');
 frep('  pass and its own self-consistency check came back at 3.4. The map is a contraction:\n');
@@ -267,9 +312,15 @@ frep('    the scale is the path, not g)\n');
 frep('  ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? mean dTARGET over four DISJOINT\n');
 frep('  20-quarter windows of the 2T no-shock path. A constant terminal condition exists\n');
 frep('  only if these agree:\n');
-frep('    %-12s %-11s %-11s %-11s %-11s %s\n', 'host', 'Q21-40', 'Q61-80', 'Q101-120', 'Q139-158', 'spread/|mean|');
 Y2 = full.oo20.endo_simul;
-wins = {21:40, 61:80, 101:120, 139:158};   % disjoint, and the last inside numel(diff(.))
+% the same four disjoint windows §1.-84 read at 2T = 160 (21:40 / 61:80 / 101:120 /
+% 139:158), scaled to the raised 2T; the last stays inside numel(diff(.))
+wfr  = {[0.13 0.25],[0.38 0.50],[0.63 0.75],[0.87 0.99]};
+wins = cellfun(@(f) round(f(1)*2*T):round(f(2)*2*T), wfr, 'UniformOutput', false);
+frep('    %-12s %-11s %-11s %-11s %-11s %s\n', 'host', ...
+     sprintf('Q%d-%d', wins{1}(1), wins{1}(end)), sprintf('Q%d-%d', wins{2}(1), wins{2}(end)), ...
+     sprintf('Q%d-%d', wins{3}(1), wins{3}(end)), sprintf('Q%d-%d', wins{4}(1), wins{4}(end)), ...
+     'spread/|mean|');
 driftspread = 0;
 for k = 1:binfo.n_hosts
     iT = find(strcmp(M_.endo_names, binfo.target{k}), 1);
@@ -313,9 +364,12 @@ if okB
     frep('\n      A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated\n');
     frep('      late. A profile that grows steadily from the FIRST quarters is truncation of\n');
     frep('      the FORWARD SUMS THEMSELVES: at AU_G''s ec = 0.0284 the sum needs ~141\n');
-    frep('      quarters to decay to 1e-3, so a T = %d solve still carries weight at Q5 that a\n', T);
-    frep('      T = %d solve does not. That is ITEM 1.2 of the session prompt, measured:\n', 2*T);
-    frep('      THE REQUIRED HORIZON AND THE USABLE HORIZON ARE ALMOST THE SAME NUMBER.\n');
+    frep('      quarters to decay to 1e-3. §1.-85 raised T to %d exactly so that sum FITS:\n', T);
+    frep('      even the window''s edge (Q%d) keeps %d quarters of horizon beyond it.\n', round(T/2), T-round(T/2));
+    frep('      §1.-84(6)''s "the required horizon and the usable horizon are almost the same\n');
+    frep('      number" was true AT T = 80 and is what this raise removes.\n');
+    hz40 = max(abs(irf2f(1:40) - irfM(1:40))) / max(abs(irfM(1:40)));
+    frep('      REPORT-ONLY context: over the 40-quarter parity window the same read is %.3e\n', hz40);
 end
 frep('\n');
 
@@ -324,8 +378,17 @@ frep('\n');
 % (§1.-74's T4, §1.-76's T6, §1.-79's EH leg, and this). Production's G3 compares T400 and
 % T600 on a model that HAS a steady state, where both horizons are many decay lengths past
 % anything that matters. LEG C ported the FORM of that test and inherited a premise the
-% twin does not satisfy: that its forward sums have converged well inside T_valid. Measured
-% above, they have not, and T_valid = 168 leaves no room to simply go further.
+% twin does not satisfy: that its forward sums have converged well inside T_valid. When
+% this was written T_valid was 168 and left no room to go further; §1.-84's re-read
+% (T_valid = 520 coarse) is what made the §1.-85 horizon raise possible. The WALLED ladder
+% below stays rungs 40..160 exactly as §1.-81 wrote it — its criterion is a wall, and a
+% wall redesign is the principal's. The raised horizon is read by LEG C above (its own
+% form, at 200/400) and by the REPORT-ONLY continuation section after this one.
+% ⚠ Its 80→100 step non-monotonicity is ATTRIBUTED (pf_blip_probe, verdict M): the
+% worst-quarter error changes SIGN between rungs 60 and 80 and its decay stalls at rung
+% 100 — the model's own mixed-sign mode superposition, invariant to baseline, guess and
+% terminal machinery. The criterion is testing |.| of a signed, sign-crossing object;
+% whether that criterion should be restated is STATED FOR THE PRINCIPAL, not taken here.
 %
 % The restatement, PRE-REGISTERED in research/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md
 % before this run: a horizon LADDER over one fixed reported window, asserting that the IRF
@@ -392,6 +455,80 @@ if ladok
     frep('  LEG C RESTATED : %s (monotone AND geometric AND the residual disclosed)\n', string(okLAD));
 end
 if ~okC && ~okLAD, allpass = false; end
+frep('\n');
+
+% -------------------- REPORT-ONLY: the ladder continued beyond T = 160 (§1.-85)
+% NOT A WALL, deliberately: adding rungs to a walled criterion is a wall redesign and the
+% principal's (§1.-84(8)'s class). This publishes the same construction continued to the
+% raised horizon at the same 20-quarter spacing, over the same fixed 40-quarter window,
+% scored against pf_blip_probe's pre-registered M prediction: steps beyond the crossing
+% region stay MONOTONE with successive ratios in 0.15..0.55 per 20 quarters (slowest mode
+% 0.9522^20 = 0.375); a second blip beyond T = 160 REFUTES the single-crossing reading.
+% Rungs 200 and 400 reuse the LEG C solves (guess-provenance differs from the chain;
+% acquitted by CONTROL G).
+frep('REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the\n');
+frep('pre-registered prediction from the blip attribution, pf_blip_report.txt):\n');
+XLAD  = 180:20:400;
+xirfs = cell(numel(XLAD),1); xok = false(numel(XLAD),1);
+if ladok && okB
+    for r = 1:numel(XLAD)
+        Th = XLAD(r);
+        if Th == T
+            xirfs{r} = 100*(log(full.ooT1.endo_simul(iC, mlP+W)) - log(full.ooT0.endo_simul(iC, mlP+W)))';
+            xok(r) = true; prev0 = full.ooT0.endo_simul; prev1 = full.ooT1.endo_simul; prevT = Th;
+            continue
+        end
+        if Th == 2*T
+            xirfs{r} = 100*(log(full.oo21.endo_simul(iC, mlP+W)) - log(full.oo20.endo_simul(iC, mlP+W)))';
+            xok(r) = true;
+            continue
+        end
+        b0 = full.base; b1 = full.base; b1.shock = true;
+        if prevT > 0
+            b0.guess = pf_grow_continue(prev0, mlP, prevT, Th, a.mldP);
+            b1.guess = pf_grow_continue(prev1, mlP, prevT, Th, a.mldP);
+        end
+        [o0, q0] = pf_solve_twin(Th, a, b0);
+        [o1, q1] = pf_solve_twin(Th, a, b1);
+        if ~(q0.ok && q1.ok)
+            frep('  T = %d : a solve did not converge (no shock %s, shocked %s) — RUNG DROPPED\n', ...
+                 Th, string(q0.ok), string(q1.ok));
+            continue
+        end
+        xirfs{r} = 100*(log(o1.endo_simul(iC, mlP+W)) - log(o0.endo_simul(iC, mlP+W)))';
+        xok(r) = true; prev0 = o0.endo_simul; prev1 = o1.endo_simul; prevT = Th;
+    end
+    xT = XLAD(xok); xi = xirfs(xok);
+    if numel(xT) >= 3
+        seqT = [LAD(end), xT]; seqI = [irfs(end), xi(:)'];
+        xref = seqI{end};
+        xstep = NaN(numel(seqT)-1, 1);
+        for r = 1:numel(seqT)-1
+            xstep(r) = max(abs(seqI{r+1} - seqI{r}));
+        end
+        frep('  %-6s %-16s %-14s %s\n', 'T', 'max|IRF-IRF400|', 'step', 'step ratio');
+        for r = 1:numel(seqT)
+            e = max(abs(seqI{r} - xref));
+            st = NaN; if r <= numel(xstep), st = xstep(r); end
+            rat = NaN; if r >= 2 && r <= numel(xstep), rat = xstep(r)/xstep(r-1); end
+            frep('  %-6d %-16.4e %-14.4e %.3f\n', seqT(r), e, st, rat);
+        end
+        lr    = xstep(2:end) ./ xstep(1:end-1);
+        xmono = all(diff(xstep) < 0);
+        frep('  steps monotone beyond T = 160 : %s ; successive ratios in [%.3f, %.3f]\n', ...
+             string(xmono), min(lr), max(lr));
+        frep('  scored vs the pre-registered band 0.15..0.55 per 20q (slowest mode 0.375):\n');
+        frep('    all ratios in band = %s ; step sizes are printed so a reader can see where\n', ...
+             string(all(lr > 0.15 & lr < 0.55)));
+        frep('    the sequence approaches the solver''s own floor (LEG B''s relative residual\n');
+        frep('    is ~1e-12 of scale; steps below ~1e-8 pp are arithmetic dust, not modes)\n');
+        frep('  ⚠ NO VERDICT ATTACHES — report-only; the walled criterion above is unchanged\n');
+    else
+        frep('  fewer than three rungs solved — the continuation cannot be read\n');
+    end
+else
+    frep('  UNAVAILABLE: the walled ladder or the full-configuration solves did not complete\n');
+end
 frep('\n');
 
 % ------------------------------------- what the forward channel actually changes

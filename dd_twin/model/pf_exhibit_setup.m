@@ -1,0 +1,91 @@
+function S = pf_exhibit_setup(T, bwfn)
+% pf_exhibit_setup — the common setup every §6.2/§6.3/§6.5 PF exhibit needs, factored
+% once so the three exhibit scripts cannot drift apart on it. Register §1.-86 (stage 1
+% of the roadmap; the §1.-85 configuration reproduced verbatim from pf_phase2_probe).
+%
+% ⚠ THE ORDERING IS LOAD-BEARING: backward simulations must run while the BACKWARD
+% model is current in the globals — `simul_backward_model` reads global M_, and after
+% the MCE compile M_ has maximum_lead = 1 and is a different model. So an exhibit's
+% backward work is passed in as `bwfn`, a function handle called with the partial S
+% (init/innov0/exon/last/ishk/shock/T) at exactly the point in the sequence where the
+% backward model is compiled and current; its result is returned as S.bw.
+%
+% WHAT IT DOES, in the phase-2 probe's own order:
+%   1. build_joint_mce()               — the MCE variant, GENERATED from the compiled
+%                                        backward model (never hand-written)
+%   2. compile the backward joint      — the twin's R0, for reference sims
+%   3. twin_baseline(2*T)              — the shared inversion-then-forward baseline
+%                                        (opts.trend DEFAULT FALSE — the flip is a
+%                                        stacked principal decision, NOT taken here)
+%   4. compile the MCE variant, map it — pf_map_twin (the §1.-81 both-directions map)
+%   5. derive PESTAR ONCE at 2T        — §1.-85's doctrine: the terminal condition is a
+%                                        property of the MODEL, derived at the longest
+%                                        reachable horizon and HELD FIXED at every
+%                                        horizon and in shocked + unshocked runs.
+%                                        Deriving it per run measured 10x the wrong way.
+%
+% Returned struct S:
+%   binfo, a, PESTAR, fpPS      — transform info, solve map, terminal condition + trace
+%   fullb                       — the §1.-85 solve options (derived wall, auxinit,
+%                                 termPE = PESTAR); copy and add .shock/.guess per solve
+%   init, innov0, exon, last    — the baseline objects (dseries), for backward sims
+%   enames, xnames, ishk, shock — backward names, the eps_i analogue column + size
+%   ooT0, dT0                   — a converged T-horizon no-shock MCE solve (warm seed)
+%   oo2T0, d2T0                 — the 2T no-shock solve AT the fixed point
+%   T, mlP
+%
+% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. MATLAB segfaults at teardown
+% after PF runs (§1.-66) — callers judge by their report token, never the exit code.
+
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_exhibit_setup: CWD must be dd_twin/model');
+global M_
+
+S = struct();
+S.T = T;
+
+% ---- 1. the transform (generated, never hand-written) ---------------------------
+S.binfo = build_joint_mce();
+
+% ---- 2./3. the backward side and the shared baseline ----------------------------
+dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
+[S.init, S.innov0, S.exon, S.last] = twin_baseline(2*T);
+S.enames = M_.endo_names; S.xnames = M_.exo_names;
+
+% the pin file's own shock convention, READ never typed (100bp eps_i = 0.25 %/q)
+root   = fileparts(pwd);
+pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
+assert(~isempty(tk), 'pf_exhibit_setup: shock convention not found in the pin file');
+S.shock = str2double(tk{1});
+S.ishk  = find(strcmp(S.xnames, 'res_AU_I_GAP'));
+assert(~isempty(S.ishk), 'pf_exhibit_setup: res_AU_I_GAP not an exogenous of the joint model');
+
+% ---- the exhibit's backward work, run while the backward model is current -------
+S.bw = [];
+if nargin >= 2 && ~isempty(bwfn)
+    S.bw = bwfn(S);
+end
+
+mlB   = M_.maximum_lag;
+Binit = zeros(numel(S.enames), mlB);
+for i = 1:numel(S.enames), Binit(i,:) = S.init{S.enames{i}}(S.last-mlB+1:S.last).data; end
+Xall  = zeros(2*T, numel(S.xnames));
+for j = 1:numel(S.xnames), Xall(:,j) = S.innov0{S.xnames{j}}.data; end
+
+% ---- 4. the MCE variant, compiled and mapped ------------------------------------
+dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
+assert(M_.maximum_lead == 1, 'pf_exhibit_setup: the MCE variant did not compile with leads');
+assert(M_.maximum_lag == mlB, 'pf_exhibit_setup: maximum_lag moved between the two models');
+S.a   = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, S.ishk, S.shock);
+S.mlP = S.a.mlP;
+
+% ---- 5. PESTAR, derived once at 2T and held fixed everywhere --------------------
+[S.ooT0, S.dT0] = pf_solve_twin(T, S.a, struct('tolmode','derived','auxinit',true));
+assert(S.dT0.ok, 'pf_exhibit_setup: the seed solve for the terminal condition did not converge');
+pstarOpt = struct('tolmode','derived','auxinit',true, ...
+                  'guess', pf_grow_continue(S.ooT0.endo_simul, S.mlP, T, 2*T, S.a.mldP));
+[S.oo2T0, S.d2T0, S.fpPS] = pf_solve_fp(2*T, S.a, pstarOpt, S.binfo, 1e-4, 40);
+assert(S.d2T0.ok, 'pf_exhibit_setup: the terminal-condition fixed point did not converge');
+S.PESTAR = S.d2T0.termPE;
+S.fullb  = struct('tolmode','derived','auxinit',true,'termPE',S.PESTAR);
+end

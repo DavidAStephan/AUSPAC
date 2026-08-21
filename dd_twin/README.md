@@ -518,6 +518,75 @@ for the production model.**
     **What DID change: `T_valid` (coarse) = 520, so the required T ≈ 141 is REACHABLE with
     ~370q of headroom for the first time** — raising the probe's T is the named next lever,
     after the 80→100 monotonicity blip is attributed.
+- ⚠⚠⚠ **LEG C PASSES AT THE RAISED HORIZON — `PF PHASE-2 PROBE: PASS` FOR THE FIRST TIME; THE
+  TWIN HAS A FORWARD-EXPECTATIONS REGIME** (§1.-85, session-delegated "read and implement";
+  rule pre-registered in `research/dd_twin_leg_c_horizon_2026-08-21/`, memo `FINDINGS.md`
+  there; new `probes/pf_blip_probe.m`). Production untouched; **R6 holds — PF certifies
+  EXISTENCE only, never parity**; §6.2/§6.3 and the PF half of §6.5 unblock.
+  - **The 80→100 blip was attributed BEFORE the ladder was lengthened** (the prompt's
+    ordering): verdict **M — the model's own mixed-sign mode superposition**. Measured
+    signed: the worst-quarter error flips sign between rungs 60 and 80 (−4.501e-03 →
+    +1.643e-03) and its decay stalls at rung 100 (ratios 0.365|0.736|0.325); the per-host
+    PE truncation loadings carry both signs. The harness is acquitted by measurement:
+    cold-vs-warm at the same rung agrees to 3.6e-13 pp (the chain), and a termPE = 0
+    control ladder reproduces the blip (the terminal machinery).
+  - **The raise**: T = 200/2T = 400 (inside `T_valid` = 520 coarse; the fine-Q59 caveat
+    disclosed in-probe). The staged attribution is PINNED at its historical 80/160; PESTAR
+    is derived once at 400 per its own doctrine (the only thing that moved row 5,
+    8.369e-03 → 8.137e-03); the walled ladder stays rungs 40..160, criterion verbatim.
+  - **LEG C, production's own G3 form, T = 200 vs 400 over the first 100 quarters:
+    1.183e-04 against the UNWIDENED 1e-3 wall** — worst at the window edge Q100, profile
+    growing smoothly from Q5 (forward-sum truncation arithmetic); 40q parity sub-window
+    3.540e-05. The ~141-quarter AU_G sum now fits inside T with 100 quarters to spare.
+    The walled ladder still fails at its 80→100 rung, as predicted — the pass comes
+    through LEG C's own form (the probe's okC-OR-okLAD logic, as always written). Every
+    forward number carries the disclosure: ~1.2e-04 relative horizon error.
+  - ⚠⚠ **One pre-registered prediction FAILED and is recorded**: the report-only ladder
+    continuation (180..400) shows a SECOND decay stall at rung 180 (step ratio 1.207 at
+    ~1e-5 pp, above the ~1e-8 dust floor) — the single-crossing reading is REFUTED. The M
+    attribution stands (a multi-mode mixture generically stalls repeatedly; the prediction
+    over-committed); the 180 stall sharing the cause is `[inferred]`, no fresh control was
+    run there. **Sharpened for the principal, stated not taken**: the ladder's
+    monotone-|steps| criterion tests |·| of a signed, repeatedly-stalling object — whether
+    to restate it (signed error / envelope) is a wall redesign.
+- ⚠⚠⚠ **STAGE 1 OF THE ROADMAP IS DONE — THE THREE PF PARITY EXHIBIT SETS ARE MEASURED**
+  (§1.-86, rules pre-registered per exhibit in `research/dd_twin_pf_parity_2026-08-21/`;
+  new `model/pf_exhibit_setup.m` + `parity/pf_monetary_irf.m` + `parity/pf_e2_e3.m` +
+  `gates/pf_gates_twin.m`, reports tracked; R6 on every number, ~1.2e-04 horizon
+  disclosure, trend-OFF).
+  - **§6.2**: twin-PF vs certified ll-R1 — ALL EIGHT signs + `fx_ok` PASS; all eight
+    magnitudes miss the provisional 5e-2 wall (0.63–0.97 relative; consumption 37.4% of
+    certified, exactly the fwd/bwd-ratio arithmetic prior). The misses ARE the measured
+    pre-stage-3 record: the absent belief-layer states. The 10y OVERSHOOTS (+0.51 vs
+    +0.28 pp ann @Q1) — under PF the whole anticipated rule path enters at once.
+  - **§6.3 ALL WALLS PASS**: E2 GDP TR share 0.62/0.62 (production 0.57/0.53, FR-BDF
+    "about half"); E3 no FG puzzle (1.037/1.050, non-monotone in k); the anticipation
+    control pair splits exactly (backward Q1-7 dev 0.000e+00, PF 9.77e-02%).
+    ⚠⚠ **The pre-registered closed-loop TR forcing was REFUTED by measurement**: pinning
+    the realized rate to the anchor for the whole horizon neutralises the rule's reaction
+    legs and the backward Newton DIES at Q47 (deflationary spiral). Restated to the
+    open-loop anchor path res(t)=tgt(t)−rho·tgt(t−1), rho READ — production's own
+    mechanism, reaction legs LIVE. ⚠ **A fully-forced long rate path is a trap**: force
+    the ANCHOR, never the realized rate.
+  - ⚠⚠ **The twin-PF term structure does NOT anticipate dated shocks** (E3: 10y and
+    s_gap impact EXACTLY 0 for k>1; production R1 declines 0.2755→0.1478). Cause by
+    construction: `build_joint_mce` rewrites the TEN PAC HOSTS ONLY — the financial/FX
+    expectation channels still run the perceived AR law under PF. Stage-3 scope question;
+    strengthens the §1.-79 weak-rate-channels debt.
+  - **§6.5 PF half**: machinery ALL PASS — guess-independence 2.71e-14 (production R4's
+    no-steady-state analogue), permanent-shock parking exact (1.7e-16/0/nonzero), mining
+    elasticity at Q190 already 0.9948 vs the imposed 0.9949. Reversion walls MISS and the
+    miss is the KNOWN transition arithmetic (T_ec = 346; targets still moving at Q190 ⇒
+    PE correctly nonzero) — a stage-6 wall-design note (T_ec-aware reversion horizons),
+    not a machinery defect. All three negative controls fire.
+  - ⚠ Harness lessons, each an instance of a recorded class: csv `gdp_pct` (LEVEL) vs pin
+    `yhat_au` (GAP) is an object mismatch — the exhibit's cross-check caught it at
+    6.09e-02 (§1.-49 class); a WARM-started maxit-3 negative control genuinely converges
+    and cannot fire — restate COLD (§1.-56 class); the §1.-81 derived wall is needed on
+    the BACKWARD Newton too (1e-9 is 0.54 ULP of AU_COE's scale — every backward sim that
+    passed at 1e-9 passed on rounding luck); the `dynamic_backward_model_for_simulation`
+    crash is Dynare 7.0's failure-REPORTING path for ANY backward Newton death, not only
+    unmeetable tolerances.
 - ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
   NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
   **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes
