@@ -675,7 +675,7 @@ model;
 	[blockname='',name='AU_IB_NM_TARGET']
 	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_RKB_GAP*sigma_nm_w;
 	[blockname='',name='AU_I10Y_GAP']
-	AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
+	AU_I10Y_GAP =  au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;
 	[blockname='',name='AU_S_GAP']
 	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip+res_AU_S_GAP;
 	[blockname='',name='AU_RKB_GAP']

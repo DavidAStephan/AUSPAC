@@ -68,7 +68,23 @@ what the convention changes.
 **Recommendation: 3 first, then 1.** ⚠ Offered as a recommendation, not a finding — the previous
 recommendation in this same chain (B-b) was refuted **on sign** three passes later.
 
-> **STATUS 2026-08-22 (§1.-107): PASSES 1–5 DONE. THE LIVE ITEM IS PASS 6.**
+> **STATUS 2026-08-22 (§1.-109): PASSES 1–7 DONE. THE LIVE ITEM IS PASS 8.**
+> PASS 6 ran the fixed point **with `termPE` in the loop** (what rule O's device omitted). **Real
+> conditioning** — the normalisation-artefact hypothesis is refuted (scale 1.91× vs |R| 5.5e4×).
+> PASS 7 tested **D3, the nominal unit root**, inferred from PASS 6's worst rows (`AU_W_O` @Q397-400,
+> `AU_PQ_O` @Q400): **also refuted** — `res_carry='hosts_real'` reads 2.204e-10, *worse*, with 39
+> equation-periods over the wall against 0. **What survives**: the degradation is localised **in the
+> wage–price block** and **at the terminal boundary** (monotone ramp into Q400 of 400 under both
+> carries; the control is scattered at 1e-16). ⚠ **The level result is carry-invariant** — T7
+> −0.00507 (`hosts`) / −0.00611 (`hosts_real`) vs +0.06330 shipped.
+>
+> **PASS 8 (live, pre-registered in `FINDINGS_P67.md`):** split the residual field by horizon —
+> worst relative residual over the **interior** (Q1…T−20) vs the **terminal band** — under all three
+> conventions. If the interior sits at the control's 1e-16 and only the band breaches, the fixed
+> point's `relres` is a **truncation** statistic. ⚠ It would not dismiss it: LEG C reads the first
+> 100 quarters and still degraded 8×, so terminal error propagates backward and how far is the point.
+
+> **STATUS 2026-08-22 (§1.-107, SUPERSEDED ABOVE): PASSES 1–5 DONE. THE LIVE ITEM IS PASS 6.**
 > §1.-106's kill was **mis-attributed** — the live PF path *does* take the convention (rule M:
 > `pf_solve_ramp` 2T=400, relres 1.268e-11). What broke was a **pinned record** leg never re-pinned
 > against `res_carry`'s new default (⚠⚠⚠ **pinning is not a one-time act**). PASS 4 fixed the pin

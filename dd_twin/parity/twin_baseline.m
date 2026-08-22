@@ -126,6 +126,15 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %   'none'    (default) every residual zero from Q1 — the shipped convention
 %   'targets' the O-target residuals (res_*_O and res_AU_HH_OCOR) carried from their terminal
 %             value; every other residual still zero
+%   'hosts_real'  the PAC host residuals EXCLUDING the nominal pair `res_AU_W` and `res_AU_PQ`
+%             (§1.-109, rule DECISION_RULE_P7.md). ⚠ IT IS A WORKAROUND FOR AN UNPAID DEBT, NOT A
+%             PAYMENT OF ONE. PASS 6 measured that under the full 'hosts' carry the PF residual
+%             blows up on `AU_W_O` @Q397-400 and `AU_PQ_O` @Q400 — the WAGE-PRICE LOOP, at the end
+%             of a 400-quarter horizon — with |R| rising 5.5e4x while the scale moves 1.9x, so it
+%             is conditioning and not a normalisation artefact. That loop carries **D3, the
+%             disclosed nominal-level unit root**: wages are homogeneous in prices and prices in
+%             wages, and nothing pins the nominal LEVEL. Carrying `res_AU_W`/`res_AU_PQ` FOREVER
+%             injects a permanent nominal drift into a system with no nominal anchor.
 %   'hosts'   the PAC HOST residuals carried instead. ⚠ THIS IS THE ONE THE ARITHMETIC POINTS
 %             AT and the distinction is not cosmetic: each O-target series on the database is
 %             the FITTED value of its own target regression, so `calibrateresiduals` returns
@@ -167,8 +176,8 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 res_carry = 'none';
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
-    assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'all'})), ...
-           'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'' or ''all''');
+    assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
+           'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
 end
 res_decay = 1.0;
 if isfield(opts, 'res_decay')
@@ -187,13 +196,18 @@ if ~strcmp(res_carry, 'none')
     switch res_carry
       case 'targets'
         sel = isres & (endsWith(exon, '_O') | strcmp(exon, 'res_AU_HH_OCOR'));
-      case 'hosts'
+      case {'hosts', 'hosts_real'}
         % The PAC host residuals, named explicitly rather than inferred: 'not a target
         % residual' would also sweep in the identity and state-law residuals, which are a
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
         hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
                  'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+        if strcmp(res_carry, 'hosts_real')
+            % ⚠ The NOMINAL pair dropped — see the D3 note above. Named, never inferred from a
+            % pattern: `res_AU_PQ` and `res_AU_W` are the two hosts whose loop has no nominal anchor.
+            hosts = setdiff(hosts, {'res_AU_W', 'res_AU_PQ'}, 'stable');
+        end
         sel = ismember(exon, hosts);
       otherwise
         sel = isres;

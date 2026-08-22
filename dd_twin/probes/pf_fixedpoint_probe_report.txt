@@ -1,0 +1,75 @@
+dd-twin PF FIXED-POINT PROBE (§1.-109 PASS 6; rule DECISION_RULE_P6.md, PRE-REGISTERED)
+run stamp: 2026-08-22 20:05:17
+
+§1 THE FIXED POINT, WITH termPE IN THE LOOP (pf_solve_fp at 2T = 400)
+
+  baseline          relres       absres worst-rel equation         @Q      scale S    |R| there   #>wall     WALL T7
+  none           6.621e-16    1.164e-10 AU_HH_TARGET              400    8.049e+00    5.329e-15        0    +0.06330
+  hosts/12       6.945e-11    8.923e-10 AU_W_O                    400    4.224e+00    2.934e-10        0    -0.00507
+  hosts_real     2.204e-10    2.123e-09 eq#113{AU_W}              399    1.178e-01    2.596e-11       39    -0.00611
+  WALL T7 = mean AU_Y_GAP over Q41-200 of the trend-ON no-shock projection, wall |.| < 0.01.
+
+§2.1 THE FIVE WORST equation-periods, none
+  equation                     @Q           |R|       scale S         ratio
+  AU_HH_TARGET                400     5.329e-15     8.049e+00     6.621e-16
+  AU_YER                      248     1.364e-12     2.757e+03     4.948e-16
+  AU_YER                      330     1.819e-12     4.241e+03     4.289e-16
+  AU_YER                       67     4.547e-13     1.061e+03     4.287e-16
+  AU_KH                       299     7.276e-12     1.713e+04     4.247e-16
+
+§2.2 THE FIVE WORST equation-periods, hosts/12
+  equation                     @Q           |R|       scale S         ratio
+  AU_W_O                      400     2.934e-10     4.224e+00     6.945e-11
+  AU_W_O                      399     2.812e-10     4.224e+00     6.658e-11
+  AU_W_O                      398     2.696e-10     4.223e+00     6.383e-11
+  AU_W_O                      397     2.584e-10     4.223e+00     6.120e-11
+  AU_PQ_O                     400     2.560e-10     4.224e+00     6.059e-11
+
+§2.3 THE FIVE WORST equation-periods, hosts_real
+  equation                     @Q           |R|       scale S         ratio
+  eq#113{AU_W}                399     2.596e-11     1.178e-01     2.204e-10
+  eq#113{AU_W}                398     2.482e-11     1.194e-01     2.079e-10
+  eq#113{AU_W}                397     2.373e-11     1.210e-01     1.961e-10
+  eq#113{AU_W}                396     2.270e-11     1.227e-01     1.849e-10
+  eq#113{AU_W}                395     2.171e-11     1.244e-01     1.745e-10
+
+§3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P6.md, stated before this ran)
+  P-R1  CONTROL fixed-point relres in the 1e-16 class: 6.621e-16 : true
+  P-R2  the convention reproduces the degradation (relres >= 1e-12): 6.945e-11 : true
+  P-R3  the worst-rel equation is a GAP equation, or differs from the control's:
+        control AU_HH_TARGET | convention AU_W_O : true
+  P-R4  the degradation is dominated by the SCALE: S falls 1.91x (>100 needed) while |R|
+        rises 5.5e+04x (<10 needed) : false
+
+§3b PASS 7 — IS THE BLOCKER D3, THE NOMINAL UNIT ROOT? (DECISION_RULE_P7.md)
+  PASS 6's worst rows under the full carry are AU_W_O @Q397-400 and AU_PQ_O @Q400 — the
+  WAGE-PRICE LOOP at the end of a 400-quarter horizon. That loop carries D3, the DISCLOSED
+  nominal-level unit root, and res_AU_W / res_AU_PQ are in the carried set: carrying them
+  FOREVER injects a permanent nominal drift into a system with no nominal anchor.
+  'hosts_real' = the host residuals EXCLUDING that pair. ⚠ A WORKAROUND FOR AN UNPAID DEBT,
+  NOT A PAYMENT OF ONE.
+  P-S1  'hosts_real' fixed-point relres < 1e-12 (control 6.621e-16, full carry 6.945e-11): 2.204e-10 : false
+  P-S2  WALL T7 still PASSES under 'hosts_real': -0.00611 : true
+  P-S3  the worst-rel equation is no longer AU_W_O / AU_PQ_O: eq#113{AU_W} : true
+
+§4 THE PRE-REGISTERED RULE (DECISION_RULE_P6.md), applied
+  clause 2: |R| itself rises. The convention is blocked on real accuracy; that is a
+  property, not an artefact, and the ship question goes to the principal with it.
+
+§4b THE PRE-REGISTERED RULE (DECISION_RULE_P7.md), applied
+  clause 3: dropping the nominal pair does NOT restore the fixed point, so the D3 inference
+  is REFUTED and the conditioning has another cause. PASS 6's verdict stands unqualified.
+
+§5 STATED LIMITS
+  - The scale field is RE-DERIVED here by the same rule pf_resid_twin uses. If the two ever
+    disagree the decomposition is meaningless, so the control's relres is cross-checked
+    against pf_solve_fp's own d.relres above — they must be the same number.
+  - ONE fixed point per convention. LEG B and LEG C are downstream and are not re-run.
+  - A scale floor would change what "correct" MEANS for every PF wall in the twin. Nothing
+    here proposes a value for one.
+
+  - PASS 7's 'hosts_real' leg reads ONE fixed point and ONE level statistic. It is a
+    DIAGNOSIS, not a candidate convention: nothing here has run a battery on it.
+
+PF FIXED-POINT PROBE (PASS 6): CONDITIONING — the carried residuals genuinely worsen the stacked system
+PF FIXED-POINT PROBE (PASS 7): D3 IS NOT THE BLOCKER — the inference is refuted
