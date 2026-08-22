@@ -1295,6 +1295,32 @@ for the production model.**
   a one-time act", applied to a **report** rather than to an option. Both successors re-derive the
   field independently and **cross-check `WHOLE` against `pf_solve_fp`'s own `d.relres`** (0.00e+00
   in every leg), which is what makes a re-derivation admissible as evidence.
+- ⭑⭑⭑ **THE PROJECTION CARRIES THE PAC HOST RESIDUALS SINCE §1.-118**: `twin_baseline`'s defaults are
+  `res_carry = 'hosts'`, `res_window = 12` (the trailing 12-quarter mean). **`WALL T7` +0.06330 →
+  −0.00507 : true** and **`PARITY 2` reads `ALL WALLS PASS`** — and **WALL T7 WAS NEVER TOUCHED**,
+  which is the whole point of §1.-106's refusal to re-scope it. The §1.-103 blocker is CLOSED.
+  - ⚠⚠⚠ **A CHANGE IN T7 UNDER THIS CONVENTION IS NOT A CHANGE IN THE MODEL.** T7 reads a level
+    produced under a carried-residual projection; it passing means the projection no longer
+    teleports each block to its fitted target, **not** that the model became stable. Say so wherever
+    the number is quoted.
+  - ⚠⚠ **THE PASSING POINT'S NEIGHBOURHOOD IS THIN** (§1.-114(6), never dropped): `pf_legb_probe`
+    legs C and D are small perturbations — a `PESTAR` derived at 2T = 520, or at T = 200 — and
+    **neither converges**. The shipped configuration works; nearby ones do not.
+  - ⚠ **`res_decay` STAYS 1.0**, so the launch disequilibrium is carried FOREVER rather than closed.
+    Rule H's decay legs H4/H5 were **never ruled** and are a live design question, not a settled one.
+  - ⚠ **THE §6.2 EXHIBIT IS RE-PINNED BY THIS PASS** — twin-PF business inv **−0.0703 @Q11 →
+    −0.0783 @Q12**, GDP −0.1554 @Q20 → −0.1590 @Q19, parity-1 business inv **6.45 → 7.41 %** of
+    certified (**+14.88 %**). Every peak keeps its SIGN and its `wall` column. **Prose quoting the
+    old peaks is stale.**
+  - ⭑ **PREDICATE PROVENANCE TURNED AN UNPREDICTABLE NUMBER INTO A PREDICTED ONE, IN THREE PASSES.**
+    Rule P16 §0.3 caught *before any run* that the "23.3 %" in circulation was measured at
+    `res_window` = **1**, not the shipped **12**, so it predicted only the mover and the direction.
+    §1.-115 then measured 14.9 % at 12; §1.-118 **predicted 14.9 % ± 3 pp and got 14.88 %.**
+  - ⭑ **A PREDICTION WITHHELD CAN DO MORE WORK THAN ONE MADE.** P-JJ1 declined to predict LEG C's
+    value because §1.-116 measured it with the PROTOTYPE, not the adopted call path. It came back
+    **7.539e-05 — identical to both the prototype and §1.-107** — and that identity is what
+    *establishes* the two are the same object. A predicted number would have proven nothing.
+
 - ⭑⭑⭑ **THE RAMPED PF PATH HAS NO STOPPING TOLERANCE SINCE §1.-117.** `model/pf_solve_ramp.m` runs
   each rung through `model/pf_solve_pereq.m` until its **per-equation residual stops improving** —
   its own Newton fixed point — and the caller's **unchanged 1e-10 wall** is the only test. §1.-95's

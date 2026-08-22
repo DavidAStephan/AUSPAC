@@ -1,4 +1,14 @@
-# ⛔ DECISION MEMO — the stopping rule is **ADOPTED and battery-clean**. The convention flip is now a clean single-change pass.
+# ✅ CLOSED — the stopping rule is adopted (§1.-117) and the convention SHIPS (§1.-118). This memo is history.
+
+> **⛔ SUPERSEDED 2026-08-23.** Everything this memo put to the principal has been ruled and
+> executed. `res_carry='hosts'`/`res_window=12` is **LIVE**: `WALL T7` **−0.00507 : true**,
+> `PARITY 2: ALL WALLS PASS`, LEG C **7.539e-05** — and WALL T7 was never touched.
+> **Do not use this file as a driver.** The standing driver is
+> `research/NEXT_SESSION_dd_twin_roadmap.md`, whose next open item is **stage 6, cutover mechanics**.
+> Read `FINDINGS_P23.md` and register §1.-118 for what shipped and the four caveats that travel
+> with it. Kept for the reasoning, not the state.
+
+# [superseded] DECISION MEMO — the stopping rule is **ADOPTED and battery-clean**. The convention flip is now a clean single-change pass.
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 27185d18 (dirty — §1.-117) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23, updated after §1.-117 -->
 

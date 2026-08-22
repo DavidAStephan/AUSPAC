@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.2 — monetary 100bp IRF, twin-PF vs certified ll-R1 (walled)
 and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
-run stamp: 2026-08-23 08:40:39
+run stamp: 2026-08-23 08:47:53
 
 R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
 item or conformance verdict may cite a PF path where a stochastic object exists.
@@ -29,36 +29,36 @@ CERTIFIED ll R1/R2, TWO independent artefacts, both READ:
 
 SETUP (the §1.-85 configuration, via pf_exhibit_setup):
   transform: 10 PAC hosts, beta = 0.9800 (READ from model_object.json)
-  PESTAR derived ONCE at 2T = 400 (fp 17 iterations, last move 8.2e-05), held fixed in
+  PESTAR derived ONCE at 2T = 400 (fp 17 iterations, last move 7.0e-05), held fixed in
   shocked AND unshocked runs (§1.-85 doctrine; per-run derivation measured 10x wrong)
   shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 
 SOLVES (correctness legs, not parity):
-  no-shock: converged true, iter 7, relative residual 4.391e-16 (wall 1e-10) : true
-  shocked : converged true, iter 5, relative residual 4.398e-16 (wall 1e-10) : true
+  no-shock: converged true, iter 6, relative residual 5.026e-15 (wall 1e-10) : true
+  shocked : converged true, iter 5, relative residual 4.609e-16 (wall 1e-10) : true
   NEGATIVE CONTROL (maxit = 3): relative residual Inf — the wall FIRES : true
 
 --- THE EIGHT LEGS (peaks over Q1-60; §6 provisional wall: twin-PF vs ll-R1 5e-2
     relative on peaks, sign exact; peak quarter REPORTED, not walled; R2 context) ---
   leg             twin-PF peak           certified R1         rel miss  sign   wall   vs R2 rel 
-  consumption       -0.2428 %    @Q22       -0.5267 @Q8       0.5389 true   false    0.6740
-  business inv      -0.0703 %    @Q11       -2.3207 @Q10      0.9697 true   false    0.9713
-  dwelling inv      -0.1234 %    @Q9        -0.9703 @Q6       0.8728 true   false    0.8671
-  prices (pi)       -0.0304 %/q  @Q15       -0.0951 @Q4       0.6803 true   false    0.5949
-  unemployment      +0.1113 pp   @Q25       +0.2880 @Q10      0.6136 true   false    0.7008
+  consumption       -0.2460 %    @Q22       -0.5267 @Q8       0.5329 true   false    0.6698
+  business inv      -0.0783 %    @Q12       -2.3207 @Q10      0.9662 true   false    0.9680
+  dwelling inv      -0.1254 %    @Q9        -0.9703 @Q6       0.8708 true   false    0.8650
+  prices (pi)       -0.0302 %/q  @Q15       -0.0951 @Q4       0.6822 true   false    0.5973
+  unemployment      +0.1134 pp   @Q25       +0.2880 @Q10      0.6063 true   false    0.6951
   term structure    +0.5149 pp ann @Q1        +0.2753          0.8704 true   false    0.9737
-  exchange rate     -0.3084 %    @Q17       -1.7500 @Q7       0.8238 true   false    0.8032
-  GDP               -0.1554 %    @Q20       -0.5991 @Q8       0.7407 true   false    0.7782
+  exchange rate     -0.3083 %    @Q17       -1.7500 @Q7       0.8239 true   false    0.8033
+  GDP               -0.1590 %    @Q19       -0.5991 @Q8       0.7346 true   false    0.7731
 
 WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
   (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0438/-0.0832/-0.1499/-0.2421/-0.2911]
-employment (AU_N): peak -0.0543% @Q12 — certified ln_N under eps_i is ABSENT from both
+employment (AU_N): peak -0.0556% @Q12 — certified ln_N under eps_i is ABSENT from both
   artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : true
 
 --- CONTEXT: the forward/backward ratio (the rule's pre-stated open question) ---
-  twin backward (R0) consumption peak  -0.6169% @Q31
-  twin forward  (PF) consumption peak  -0.2428% @Q22
-  ratio forward/backward               0.3937  (§1.-85 reference ratio 0.374, measured
+  twin backward (R0) consumption peak  -0.6169% @Q30
+  twin forward  (PF) consumption peak  -0.2460% @Q22
+  ratio forward/backward               0.3988  (§1.-85 reference ratio 0.374, measured
     there at the probe's own horizons; recomputed here, never quoted)
   ll R1/R0 consumption ratio           0.7239  (pin components: -0.5267 / -0.7276)
 

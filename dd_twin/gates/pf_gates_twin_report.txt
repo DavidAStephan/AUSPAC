@@ -1,12 +1,12 @@
 dd-twin PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-08-23 08:41:04
+run stamp: 2026-08-23 08:48:17
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-OFF
 baseline; T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.
 
-SETUP: 10 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 17 iters, last move 8.2e-05),
+SETUP: 10 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 17 iters, last move 7.0e-05),
 held fixed in every run below.
 
 W1 ZERO-PATH / GUESS-INDEPENDENCE (production R4's analogue — no steady state to
@@ -14,25 +14,25 @@ return to, so the portable content is that the no-shock solve is guess-independe
 and at the solver's floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under
 the trend-ON default (measured), so the pair is two independent guess PROVENANCES
 (A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:
-  ramp-A solve: converged true, rel resid 4.38e-16 | chain-B (via T=100): true, 4.29e-16
-  worst relative A-vs-B deviation over Q1-100 = 9.801e-15 (wall 1e-8) : true
+  ramp-A solve: converged true, rel resid 4.42e-16 | chain-B (via T=100): true, 1.01e-12
+  worst relative A-vs-B deviation over Q1-100 = 7.610e-13 (wall 1e-8) : true
   (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)
 
 W2 JUMPER REVERSION — the ten PE_MCE states under the transitory +100bp monetary
 shock (production walls jumpers @Q395/T400; same late-window construction here):
   PE state                           peak |dev|   late |dev|   ratio      wall 1e-2
-  PE_MCE_AU_HH_COR                   3.934e-04    9.986e-08    2.538e-04  true
+  PE_MCE_AU_HH_COR                   3.948e-04    2.505e-07    6.347e-04  true
   PE_MCE_AU_IB_M                     4.337e-19    0.000e+00    -          below the 1e-8 dust floor — not walled
-  PE_MCE_AU_IB_NM                    2.182e-05    3.443e-08    1.578e-03  true
-  PE_MCE_AU_IH                       6.572e-05    7.819e-08    1.190e-03  true
-  PE_MCE_AU_N                        1.869e-05    3.133e-08    1.677e-03  true
-  PE_MCE_AU_PQ                       2.313e-04    8.800e-07    3.805e-03  true
-  PE_MCE_AU_W                        2.278e-04    9.311e-07    4.087e-03  true
-  PE_MCE_AU_X                        3.816e-05    1.859e-07    4.872e-03  true
-  PE_MCE_AU_M                        2.183e-05    3.782e-07    1.732e-02  false
-  PE_MCE_AU_G                        3.083e-05    4.023e-08    1.305e-03  true
-  consumption IRF: peak 0.2428%, |Q190| = 1.60e-03% (reported)
-WALL W2 : false
+  PE_MCE_AU_IB_NM                    2.181e-05    2.219e-08    1.018e-03  true
+  PE_MCE_AU_IH                       6.575e-05    4.992e-08    7.592e-04  true
+  PE_MCE_AU_N                        1.897e-05    4.561e-08    2.405e-03  true
+  PE_MCE_AU_PQ                       2.300e-04    6.996e-07    3.041e-03  true
+  PE_MCE_AU_W                        2.262e-04    8.846e-07    3.910e-03  true
+  PE_MCE_AU_X                        3.813e-05    1.530e-07    4.013e-03  true
+  PE_MCE_AU_M                        2.239e-05    1.985e-07    8.866e-03  true
+  PE_MCE_AU_G                        3.113e-05    6.350e-08    2.040e-03  true
+  consumption IRF: peak 0.2460%, |Q190| = 1.27e-03% (reported)
+WALL W2 : true
 
 W3 PERMANENT-SHOCK PARKING (+10% commodity level on res_AU_PCOM, parity 2's shock;
 AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom_bar):
@@ -45,16 +45,16 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
   W3e PE jumpers revert under the PERMANENT shock (wall 5e-2 relative for hosts with
   ec >= 0.05; slower hosts REPORTED — the ~141q-sum family, §1.-84(6) arithmetic):
     host         ec       PE state                           peak |dev|   ratio      verdict
-    AU_HH_COR    0.1293   PE_MCE_AU_HH_COR                   1.601e-04    1.075e-01  false
+    AU_HH_COR    0.1293   PE_MCE_AU_HH_COR                   1.197e-04    3.971e-02  true
     AU_IB_M      0.0347   PE_MCE_AU_IB_M                     3.292e-03    0.000e+00  REPORTED (ec < 0.05)
-    AU_IB_NM     0.0586   PE_MCE_AU_IB_NM                    6.165e-06    3.695e-02  true
-    AU_IH        0.0790   PE_MCE_AU_IH                       1.373e-05    4.009e-02  true
-    AU_N         0.0717   PE_MCE_AU_N                        2.507e-05    2.947e-02  true
-    AU_PQ        0.0491   PE_MCE_AU_PQ                       6.442e-04    1.246e-01  REPORTED (ec < 0.05)
-    AU_W         0.0662   PE_MCE_AU_W                        7.121e-04    1.302e-01  false
-    AU_X         0.0476   PE_MCE_AU_X                        2.094e-05    5.562e-02  REPORTED (ec < 0.05)
-    AU_M         0.0639   PE_MCE_AU_M                        2.464e-04    2.065e-02  true
-    AU_G         0.0284   PE_MCE_AU_G                        7.782e-05    3.955e-02  REPORTED (ec < 0.05)
+    AU_IB_NM     0.0586   PE_MCE_AU_IB_NM                    3.370e-06    2.477e-02  true
+    AU_IH        0.0790   PE_MCE_AU_IH                       7.583e-06    2.666e-02  true
+    AU_N         0.0717   PE_MCE_AU_N                        1.783e-05    6.029e-03  true
+    AU_PQ        0.0491   PE_MCE_AU_PQ                       2.729e-04    8.147e-02  REPORTED (ec < 0.05)
+    AU_W         0.0662   PE_MCE_AU_W                        3.024e-04    8.819e-02  false
+    AU_X         0.0476   PE_MCE_AU_X                        1.044e-05    3.386e-02  REPORTED (ec < 0.05)
+    AU_M         0.0639   PE_MCE_AU_M                        1.968e-04    5.600e-03  true
+    AU_G         0.0284   PE_MCE_AU_G                        4.807e-05    1.972e-02  REPORTED (ec < 0.05)
   WALL W3e : false
 
 NEGATIVE CONTROLS (every wall seen firing somewhere):

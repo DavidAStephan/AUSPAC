@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-08-23 08:39:29
+run stamp: 2026-08-23 08:49:11
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -25,26 +25,26 @@ K2 the map, BOTH directions (pf_map_twin): dropped 42 (before 41) | MCE-only 88 
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
-K3 the seed solve, ramped to 2T = 400: converged true (6 iter, final rung), stopping rule
-   dynatol.f 2.087e-10, absolute 2.910e-11, CORRECTNESS relres 9.871e-16 on AU_I10Y_GAP @Q295 (wall 1e-10) : true
+K3 the seed solve, ramped to 2T = 400: converged true (5 iter, final rung), stopping rule
+   dynatol.f 7.275e-11, absolute 1.455e-11, CORRECTNESS relres 8.803e-16 on AU_I10Y_GAP @Q129 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 17 iterations (before: 17), last move 1.0e-04 (before 8.2e-05), contraction
-   modulus ~0.58 (before ~0.58) | fixed-point solve: absolute 5.821e-11 (before 1.164e-10),
-   CORRECTNESS relres 1.132e-15 (before 6.621e-16; wall 1e-10) : true
-   moves: 1.0e+00 3.9e-01 1.6e-01 9.3e-02 5.5e-02 3.3e-02 1.9e-02 1.1e-02 6.7e-03 4.0e-03 2.3e-03 1.4e-03 ... 1.0e-04
+   converged true in 16 iterations (before: 17), last move 6.5e-05 (before 8.2e-05), contraction
+   modulus ~0.55 (before ~0.58) | fixed-point solve: absolute 3.160e-10 (before 1.164e-10),
+   CORRECTNESS relres 8.913e-12 (before 6.621e-16; wall 1e-10) : true
+   moves: 1.0e+00 6.2e-01 7.0e-02 3.0e-02 2.0e-02 1.2e-02 6.9e-03 4.1e-03 2.4e-03 1.5e-03 8.7e-04 5.2e-04 ... 6.5e-05
    K4 : true   (P-H2: iterations within +-2 of 17 AND modulus within 0.05 of 0.58 : true)
 
-K5 LEG B at T = 200: no-shock converged true (5 iter) relres 6.263e-16 | shocked true (5 iter) relres
-   5.473e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+K5 LEG B at T = 200: no-shock converged true (5 iter) relres 8.937e-16 | shocked true (5 iter) relres
+   6.734e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
    relres Inf FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 1.510e-03 (wall 1e-3 UNWIDENED; before 1.177e-04) : false, worst at Q100
-   profile every 10th quarter: Q10 1.40e-05 Q20 3.82e-05 Q30 6.34e-05 Q40 8.89e-05 Q50 1.16e-04 Q60 1.46e-04 Q70 1.82e-04 Q80 2.25e-04 Q90 2.78e-04 Q100 3.41e-04
+   worst relative difference 1.240e-02 (wall 1e-3 UNWIDENED; before 1.177e-04) : false, worst at Q100
+   profile every 10th quarter: Q10 1.19e-04 Q20 3.24e-04 Q30 5.36e-04 Q40 7.49e-04 Q50 9.72e-04 Q60 1.22e-03 Q70 1.52e-03 Q80 1.87e-03 Q90 2.30e-03 Q100 2.81e-03
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 1.834e-04 and on s_gap = 3.668e-04
+   10y IRF = 1.737e-03 and on s_gap = 3.461e-03
    K6 : false
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
@@ -62,16 +62,16 @@ K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, con
 
 THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
    IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4020    +0.3769    +0.3482    +0.3207    +0.2915
-   s_gap %                   -0.0342    -0.0320    -0.0296    -0.0273    -0.0248
-   ln_C %                    -0.0382    -0.0267    -0.0169    -0.0110    -0.0075
+   i_10y pp ann (x4)         +0.4032    +0.3781    +0.3490    +0.3211    +0.2913
+   s_gap %                   -0.0343    -0.0321    -0.0297    -0.0273    -0.0248
+   ln_C %                    -0.0382    -0.0268    -0.0169    -0.0111    -0.0076
    before (perceived-AR 10y): i_10y +0.5149 then EXACTLY 0 for k>1; s_gap -0.0438 then 0.
    production R1 10y impact declines 0.2755 -> 0.1478 over the same ladder (comparator).
    PEAK Q1-60                    k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4020    +0.3780    +0.3522    +0.3317    +0.3151
-   s_gap %                   -0.2028    -0.2269    -0.2570    -0.2814    -0.2985
+   i_10y pp ann (x4)         +0.4032    +0.3794    +0.3537    +0.3330    +0.3160
+   s_gap %                   -0.2044    -0.2285    -0.2586    -0.2826    -0.2991
    P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : true
-   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4020)
+   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4032)
    §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : true
    fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : true (walled in §6.2)
 

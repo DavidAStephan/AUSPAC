@@ -173,7 +173,20 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % is NOT assumed here.
 % `opts.res_carry = 'hosts'` remains available and is what every level exhibit should pass
 % explicitly until the ship question is settled.
-res_carry = 'none';
+% ⭑⭑⭑ THE DEFAULT IS 'hosts' SINCE §1.-118 (rule DECISION_RULE_P23.md), EXECUTING THE PRINCIPAL'S
+% DECISION_RULE_H.md CLAUSE 1 RULING of 2026-08-23 — course (a), reserved at §1.-105 before the
+% answer was known and honoured by ten passes.
+% [superseded] the default was 'none' from §1.-105 to §1.-117, held there by THREE kills, and all
+% three are accounted for by measurement rather than argument: §1.-106's was MIS-ATTRIBUTED (rules
+% L/M -- the live PF path DOES take the convention; what broke was pf_phase2_probe's unpinned
+% trend-OFF leg, now pinned at :135); §1.-107's was LEG B, VOID on the current harness (§1.-114
+% measured 4.417e-16 under §1.-112's TOL_REL re-pin); and §1.-115's K5 was the SHOCKED solves
+% stalling against an INFINITY-NORM stopping rule while their relres was 1.346e-11, INSIDE the
+% 1e-10 correctness wall -- §1.-95's debt, PAID at §1.-117 by the per-equation rule on the ramp.
+% ⚠ THE CAVEAT THAT TRAVELS WITH IT (§1.-114(6), never dropped): the passing point is NOT robust.
+% Legs C and D of pf_legb_probe are small perturbations of it -- a PESTAR derived at 2T = 520, or at
+% T = 200 -- and NEITHER CONVERGES. The shipped configuration works; the neighbourhood is thin.
+res_carry = 'hosts';
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
     assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
@@ -185,7 +198,14 @@ if isfield(opts, 'res_decay')
     assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
            'twin_baseline: opts.res_decay must be a scalar in [0, 1]');
 end
-res_window = 1;
+% ⚠ 12 IS CHOSEN BY A RULE FIXED BEFORE ITS RUN (§1.-106 step A, rule DECISION_RULE_K.md): the
+% LARGEST trailing window that passes WALL T7, not the one with the smallest |mean|. Measured ladder
+% (res_window_probe_report.txt §1, res_carry = 'hosts', res_decay = 1.0): window 1 -> T7 -0.00749,
+% 4 -> -0.01174 (FAILS), 8 -> -0.00653, 12 -> -0.00507.
+% [superseded] the default was 1 from §1.-105 to §1.-117. Carrying one quarter's realisation is the
+% one-draw fragility rule H disclosed as its own weakness; a 12-quarter trailing mean is the block's
+% STANDING disequilibrium, and max|carried| falls 4.967e-02 -> 2.516e-02 with it.
+res_window = 12;
 if isfield(opts, 'res_window')
     res_window = opts.res_window;
     assert(isscalar(res_window) && res_window == round(res_window) && res_window >= 1, ...
