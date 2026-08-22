@@ -1,0 +1,52 @@
+dd-twin SLACK-CHANNEL PROBE — what the a_pQ_u port bought (§1.-97 follow-up)
+run stamp: 2026-08-22 16:51:09
+
+⚠ POST-HOC, and labelled as such: WALL 6 made the KEEP/REVERT decision on a rule
+  pre-registered before the run. This measures the channel; it does not adjudicate it.
+
+§1 THE WIRING, read from the live compiled model (never typed):
+  AU_U_GAP -> AU_PQ_TARGET   a_pQ_u_w = -2.100000e-06  (= a_pQ_u * 0.01 / 100 — TWO bridges)
+  perceived persistence      au_pq_ugap_ar_L1 = +0.9199875026
+  minted h                   2.4323e-02
+
+§2 THE SHOCK: +1pp of GDP on government demand = 0.04505 log-change in AU_G, derived from
+  the LAUNCH-point government share 0.2220 (read off the baseline, never hardcoded)
+
+§3 LEG 1 — SHIPPED, +1pp-of-GDP government demand
+  object                    Q1        Q4        Q8       Q20       Q40       Q60
+  AU_U_GAP pp         -0.14142  -0.60714  -0.89020  -0.87547  -0.27472   0.36393
+  GDP %                1.08230   1.63693   1.44179   1.05424   0.11885  -0.64227
+  price LEVEL %        0.01246   0.07275   0.20871   1.25854   3.14463   3.58526
+
+§4 LEG 2 — the SAME model with a_pQ_u_w = 0 (the component's own counterfactual)
+  price LEVEL %        0.01246   0.07273   0.20864   1.25830   3.14436   3.58521
+
+§5 WHAT THE COMPONENT IS WORTH (LEG 1 - LEG 2), pp of the price level:
+  difference          0.00e+00  1.62e-05  7.03e-05  2.37e-04  2.69e-04  5.25e-05
+  as % of the LEG-1 price level at Q60: 0.0015%
+
+WALL U1 the demand expansion CUTS slack (AU_U_GAP @Q8 = -0.890196 pp) : true
+WALL U2 with a_pQ_u < 0, less slack RAISES the desired price level, so the component
+        must ADD to the price level: Q60 difference +5.254e-05 : true
+WALL U3 the response is bounded and finite at Q60 (+3.58526%) : true
+
+NEGATIVE CONTROL — LEG 2 is a genuinely different simulation; if the component were
+  inert LEG 1 and LEG 2 would be IDENTICAL. Measured max|LEG1-LEG2| = 2.974875e-04 over 60
+  quarters. ⚠ A nonzero difference shows the channel transmits, NOT that it is large.
+
+PARAMETER RESTORATION asserted (no override left applied): true
+
+§6 READING, and it is the same structural story as the inflation-gap component.
+WALL 6 reads this component at ratio 1.268e-03 against a wall of 1e-3 — a 27% margin,
+essentially tied with AU_PI_GAP's 1.281e-03 as the thinnest in the twin. But the two are
+thin for OPPOSITE reasons, which is worth keeping straight:
+  AU_PI_GAP  weight 7.0e-05, perceived rho 0.2092 -> h 8.44e-04  (the PERSISTENCE is small)
+  AU_U_GAP   weight -2.1e-06, perceived rho 0.9200 -> h 2.4323e-02  (the WEIGHT is small)
+The slack state is nearly as persistent as the policy-rate gap, so its forward sum is
+healthy; what makes its contribution small is the two unit bridges, which is production's
+own arithmetic and not the twin's. ⚠ THAT IS WHY THE §1.-75 EXCLUSION WAS *NEARLY* RIGHT
+AND STILL FAILED THE TEST IT CLAIMED TO PASS: the raw-coefficient ratio was the right
+intuition about the WEIGHT and the wrong instrument for the QUESTION, because a
+contribution is weight x h x std and h had never been computed for this state.
+
+UGAP CHANNEL PROBE: PASS — the slack channel transmits, with production's sign

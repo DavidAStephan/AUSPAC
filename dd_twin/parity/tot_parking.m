@@ -323,9 +323,13 @@ if ~rw_ok, allpass = false; end
 % criterion is a LIMIT the baseline cannot reach", and it explicitly put T6 in the
 % EVALUATED class because the real-wage error correction is fast. The measurement
 % below says that classification was right about the EC speed and wrong about the
-% path: the twin's nominal level DIVERGES under a permanent real shock (§1.-74's
-% disclosed nominal unit root, no inflation target and no Taylor rule), so the wall is
-% an ABSOLUTE level comparison on an exponentially growing object.
+% path: the twin's nominal level DIVERGES under a permanent real shock (the nominal
+% unit root disclosed at §1.-74 and carried as register debt D3, still unpaid), so the
+% wall is an ABSOLUTE level comparison on an exponentially growing object.
+% ⚠ The parenthetical read "no inflation target and no Taylor rule" [superseded] until
+% §1.-99's follow-up — both arrived at §1.-79 and the divergence did NOT go away, which
+% is the substantive point: an anchor law that is itself a random walk in levels does
+% not pin the level. Found by Check T CLASS C; the CONCLUSION is unchanged.
 %
 % ⚠ BUT THE DIVERGENCE IS NOT THE WHOLE STORY AND IT WOULD BE CONVENIENT TO STOP THERE.
 % The residual RATIO falls monotonically — i.e. the restriction IS being enforced —

@@ -8,12 +8,16 @@
 // Two live stationary loadings, and they split the two ways the ruling recognises:
 //   * the RELATIVE IMPORT PRICE is constructible — a depreciation raises it — so it is
 //     declared as the kind-ll component at production's own weight;
-//   * the OUTPUT GAP (chi_m_cyc = 0.5, and it is large) is NOT constructible: it is
-//     `yhat_nm_dem`, observed output less potential, and the twin has no supply block.
-//     Third outcome again — LIVE-BUT-UNAVAILABLE, so a NAMED DEBT, not a component at
-//     an invented weight. It is the single largest disclosed absence in this block:
-//     imports are the most cyclical component of Australian demand, and half a unit of
-//     output-gap elasticity is exactly the cyclicality the twin cannot yet carry.
+//   * the OUTPUT GAP (chi_m_cyc = 0.5, and it is large) is DECLARED as the second
+//     kind-ll component at chi_m_cyc_w = chi_m_cyc/w_qn_nm.
+//     ⚠⚠ THIS BULLET READ "is NOT constructible ... the twin has no supply block ...
+//     LIVE-BUT-UNAVAILABLE, so a NAMED DEBT, not a component at an invented weight ...
+//     the single largest disclosed absence in this block" [superseded] — correct at
+//     §1.-73, void from §1.-75 when the supply block constructed the gap, and
+//     CONTRADICTED BY THIS FILE'S OWN TARGET EQUATION, which has declared the component
+//     ever since (WALL 6 reads it at ratio 9.221, the strongest ll row in the twin).
+//     Both halves of the file were true at different times and nobody reconciled them.
+//     Corrected at §1.-99's follow-up; found by Check T CLASS C.
 //
 // THE SCALE DRIVER — REBUILT AT §1.-78, AND THE ELASTICITY IS NOW IMPOSED.
 //

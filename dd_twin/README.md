@@ -665,6 +665,200 @@ for the production model.**
   - **NAMED, not taken**: `data/dwelling_data_quarterly.csv` carries `K_dw_cvm_annual_june`, a
     DIRECT dwelling-stock benchmark, where `AU_KH` is anchored on nonfarm capital × a dwelling
     share. A better anchor exists; one change at a time.
+- ⚠⚠⚠ **CHECK T GAINED CLASS C (CAPABILITY CLAIMS) AND FOUND FIVE MORE STALE CLAIMS IN FOUR
+  UNTOUCHED BLOCKS** (§1.-100). CLASS D and CLASS X read VARIABLE NAMES, so *"the twin has no
+  supply block"* was invisible — the blind spot §1.-99 named and met one session later. CLASS C
+  pairs each capability phrase with the **ARTEFACT whose existence refutes it** (a block file, a
+  driven variable, a compiled parameter, a bridge series), keeping the test mechanical. What it
+  found: `imports.mod` calling the output gap *"NOT constructible … a NAMED DEBT, not a
+  component"* while **its own target equation declares that component** (WALL 6 ratio 9.221, the
+  strongest ll row in the twin); `business_inv.mod`'s doubly-stale *"no supply block … accelerator
+  on OBSERVED GDP"*; and `wages.mod` / `cutover_package.m` / `tot_parking.m` on *"no Taylor rule,
+  no inflation target"*, all false since §1.-79.
+  - ⚠⚠ **THE PATTERN IS SHARPER THAN "STALE COMMENTS", AND BOTH HALVES ARE WORTH CARRYING.**
+    **THREE of the five sit in a file whose OWN CODE contradicts them** — each half true at a
+    different time, never reconciled. **And TWO state a CORRECT CONCLUSION for a REASON THAT HAS
+    SINCE DIED**: the nominal unit root is real (debt D3, unpaid — an anchor law that is itself a
+    random walk in levels does not pin the level), but "no Taylor rule" stopped being why at
+    §1.-79. **That second kind is the more dangerous — the conclusion keeps the paragraph looking
+    right, so nobody re-reads the reason, and the next person to reason FROM it reasons from
+    something false.**
+  - ⚠ **A HARNESS DEFECT IN THE GUARD ITSELF**: CLASS C labels contained SPACES and the pin is
+    whitespace-delimited, so **21 entries silently collided on the truncated key `…|no` and the
+    guard PASSED while adjudicating almost nothing**. **A pin that truncates its own keys is a
+    ratchet that ratchets nothing.** Labels are space-free slugs now; dead entries were pruned via
+    the check's own advisory, which is the designed workflow.
+  - **STILL NOT COVERED**: CLASS C only knows the phrases in its table. *"the O-target is built on
+    observed GDP"*, *"a reduced-form AR"* name neither a variable nor a listed capability.
+    **Extend the table when a fossil turns up; do not pretend the class is closed.**
+- ⚠⚠ **A WHOLE-FILE `git checkout` REVERT IS NOT SCOPED TO THE CHANGE THAT MOTIVATED IT**
+  (§1.-100). §1.-99's revert of the killed `n_nm` port also reverted that session's
+  `employment.mod`/`employment.m` HEADER corrections, which were never about the port — and its
+  FINDINGS claimed they were "kept corrected after the revert", **which was false when written**.
+  A memo written before a revert cannot vouch for what survived it. Re-apply deliberately, and
+  re-run the guard afterwards.
+- **PRODUCTION'S TRADE BLOCKS ARE NOT PAC BLOCKS, so the per-block precondition does not apply in
+  its usual form** (§1.-100). `dln_x` (`au_pac.mod:2966`) is a plain EC equation on `x_gap` and
+  `dln_m` (`:2986`) a weighted composite; neither carries a `pac_expectation` or a belief-VAR
+  target. **The reflex of reaching for a composite here would invent a block production does not
+  have** — the same note `financial.mod` makes about the term structure. The honest analogue is
+  production's EC **equilibrium levels**: `ln_m_ne_eq`'s three drivers are all present in the twin
+  (NULL PORT), while `ln_x_eq` is missing `w_x_res` = 0.5158 on mining capacity and `w_x_ag` = 0.1
+  on agriculture — **61.6 % of the weight, already accurately disclosed in `exports.mod`**. A
+  verification rather than a discovery, which is what a well-kept block should produce.
+- ⚠⚠⚠ **A KIND-LL COMPONENT'S PERCEIVED PERSISTENCE HAS A CEILING, AND IT IS NOW BRACKETED BY
+  MEASUREMENT AT (0.9775 WORKS, 0.9863 DOES NOT)** (§1.-99, the killed `n_nm` port). The
+  population-growth port reached K6 green — WALL 13 at exact machine zero, the block's STRONGEST
+  WALL-6 row at ratio 3.793 — and died at K7. The chain, measured end to end:
+  **a near-unit-root component (perceived ρ 0.9863) makes the target track something close to a
+  random walk ⇒ NLS answers by halving the host EC (`au_ecm_pac_n` 0.0717 → 0.0305) ⇒ the PESTAR
+  fixed point is a contraction of modulus (1−ec)β, which goes 0.9097 → 0.9501 ⇒ the terminal
+  condition no longer solves to the correctness wall** (relres 4.629e-16 → 1.262e-07, restored
+  to 6.621e-16 by reverting). ⚠ **It is NOT the §1.-95 stopping-rule debt** — that is a ~12 %
+  margin story and this is nine orders.
+  - ⚠⚠⚠ **THE PRE-REGISTERED STATIONARITY KILL CLAUSE DID NOT FIRE, BY 0.0037.** The rule said
+    "ρ ≥ 0.99 kills"; the estimate was 0.9863, so it passed and the ladder killed the port two
+    rungs later for a consequence of exactly the persistence the clause was written to catch.
+    **The clause was right about the risk and wrong about the number, and the number was a guess
+    dressed as a threshold.** It is NOT restated to fire retrospectively — editing a rule after
+    seeing its outcome is the one thing pre-registration exists to prevent. **Before declaring a
+    kind-ll component whose state is near a unit root, read the bracket and expect the EC to
+    move**, and check the PESTAR leg rather than only WALL 6.
+  - ⚠⚠ **THE PERSISTENCE TERM, NOT THE WEIGHT, DECIDED EVERY WALL-6 SURPRISE THIS SESSION —
+    THREE TIMES.** §1.-97's P-D predicted a row from the weight ratio and it landed far LOWER
+    (h ∝ perceived ρ); §1.-98's `a_pQ_u` was excluded for six sessions on a weight argument and
+    passed the contribution test; §1.-99's P-N4 predicted a row BELOW `AU_Y_GAP`'s from
+    population growth's small standard deviation and it landed ABOVE (3.793 vs 2.357), because a
+    near-unit-root state mints a very large h. **Predict a WALL 6 row from ρ, never from w.**
+  - **`a_n_pop` = 1 is now a MEASURED debt rather than an unavailable one**, and `a_n_rw`'s
+    "immaterial at 1.6e-4" is an unretired raw-coefficient exclusion of the §1.-98 class.
+- ⚠⚠ **OMITTING A REALIZED LAW FROM A BLOCK'S `cherrypick` LIST DOES NOT FAIL LOUDLY** (§1.-99).
+  It surfaces only as `res_AU_<X> ABSENT from the inverted residuals` inside the identity wall
+  that guards that state — which is exactly how WALL 13 caught it on its first run. That is the
+  §1.-96 rule ("a new state owes a new identity wall") earning its keep on its fourth instance,
+  and the reason the rule is not a formality: without the wall the state would have entered the
+  joint model undefined and the failure would have surfaced somewhere far away. The lesson is
+  written beside `supply.m`'s list, which now carries TWO such laws (`AU_HD_GAP`, and `AU_DPOP`
+  in the killed attempt).
+- ⚠ **CHECK T'S BLIND SPOT IS REAL AND WAS MET ON THE VERY NEXT BLOCK** (§1.-99).
+  `employment.mod` recorded the population leg as not ported because *"the bridge carries no
+  population trend"* — false from §1.-96 — and Check T could not see it, because the sentence
+  names no `AU_*` variable. The guard's stated limit, met in practice one session after it was
+  written. **When a block gains a new bridge series, grep the OTHER blocks for the sentence that
+  said it did not exist** — Check T covers the variable-named half of that job and no more.
+- ⚠⚠⚠ **THE TWIN NOW HAS A PROSE GUARD — `aux/check_twin_claims.py` (CHECK T) — AND ITS FIRST
+  RUN FOUND FOUR MORE STALE CLAIMS** (§1.-98). It is production's Check E for the mirror-image
+  claim: "X has no driver / is driven by its own residual alone", resolved against the compiled
+  joint model's own equations. **TWO CLASSES, and the split is what makes it work rather than
+  noisy**: CLASS D ("no driver at all") is violated by ANY driver; **CLASS X ("is exogenous /
+  held fixed") is violated only if the TRANSITIVE closure reaches something non-exogenous** —
+  a first draft tested non-emptiness for everything and false-positived on `supply.mod`'s
+  correct `AU_ELS_L is exogenous` and `AU_NSTAR_L is exogenous`. Detection is deliberately
+  over-inclusive (Check M's doctrine) and every candidate is adjudicated once in
+  `aux/twin_claims_pin.txt`, **keyed on a hash of the NORMALISED CLAIM TEXT — reflowing keeps
+  the verdict, REWORDING retires it**, because rewritten prose is a new claim. Its negative
+  control re-runs the LIVE detector over the verbatim §1.-72 sentence (so what fires is the real
+  machinery, not a mock) and its ratchet was tested by appending a synthetic claim.
+  - ⚠⚠⚠ **THE MOST INSTRUCTIVE OF THE FOUR IT FOUND: `prices.mod` argued at length against
+    wiring `AU_HH_DIR` as `AU_COE/AU_PQ` because "the twin has no wage block" — and §1.-74 built
+    the wage block AND made `AU_HH_DIR` exactly that identity** (`simulation/identities/model.inc:14`).
+    **The paragraph set its own closing condition ("this closes when wages migrate"), the
+    condition was MET, and nobody came back to the sentence. A conditional written into a
+    comment is a promise nothing in the repo collects on.** The other three: `dwelling.mod`'s
+    "the 10y … is still absent" and "the twin has no supply block", `dwelling.m`'s "It is NOT a
+    term structure". All corrected in place with the false sentence quoted and dated.
+  - **STATED LIMITS**: it reads VARIABLE NAMES, so a claim phrased in English ("built on
+    observed GDP", "a reduced-form AR" — both ALSO stale at §1.-97) is invisible; it tests
+    driver-set NON-EMPTINESS, not magnitude; it reads the GENERATED joint model.
+- ⚠⚠⚠ **TWO COMPONENTS CAN SIT AT THE SAME WALL-6 MARGIN FOR OPPOSITE REASONS, AND THE
+  DIFFERENCE IS WHAT MAKES A RAW-COEFFICIENT ARGUMENT UNSAFE** (§1.-98). The twin's two thinnest
+  components: `AU_PI_GAP` weight 7.0e-05 at perceived ρ **0.2092** → h 8.44e-04 → ratio
+  1.281e-03 (**the PERSISTENCE is small**); `AU_U_GAP` weight **−2.1e-06** at perceived ρ 0.9200
+  → h 2.4323e-02 → ratio 1.268e-03 (**the WEIGHT is small**). `a_pQ_u` had been excluded since
+  §1.-75 on "about 1:2000" — **the right intuition about the weight and the wrong instrument for
+  the question**, because a contribution is weight × h × std and **h could not be computed
+  without declaring the component**. Declared on a rule committing BOTH ways; WALL 6 read
+  1.268e-03 and it was KEPT. ⚠ `a_pQ_u_w` = `a_pQ_u`·0.01/100 carries **TWO bridges — the only
+  weight in the twin that does** (fraction→pp AND percent→log-level): a 10,000× waiting to
+  happen, written visibly at the weight.
+- ⚠⚠ **DERIVE PORTED CONSTANTS, NEVER TYPE THEM — AND THE COST OF TYPING THEM IS MEASURED**
+  (§1.-98). `prices.mod` typed three target weights as decimal literals where `consumption.m`
+  has derived its from `model_object.json` since §1.-90, and one had already drifted:
+  `a_pQ_y_w` typed 0.000738 against a derived 0.00073756432 (**5.907e-04 relative**). All four
+  are now derived, with `.mod` placeholders kept only so the block compiles standalone and
+  `prices.m` asserting each within **1e-3 RELATIVE** — a typo guard, deliberately NOT an equality
+  test, because an equality test would re-freeze exactly the drift the change removes.
+  ⚠ A `<- MOVED` marker written as "delta ≠ 0" flagged two 1e-16 rows on its first run — a false
+  claim in a tracked artefact, in the same session that was about false claims in tracked
+  artefacts. Threshold now 1e-12 relative.
+- **A PROSE-ONLY EDIT IS A TESTABLE CLAIM, SO TEST IT** (§1.-98). The Check-T comment corrections
+  were run through the full pilot ON THEIR OWN before any numeric change, and every gate number
+  and every block estimate came back **unchanged**. That made the weight derivation that
+  followed attributable instead of confounded, and it costs one battery run.
+- ⚠⚠⚠ **EVERY CROSS-STATE h IN THE TWIN'S MINTED VECTORS IS EXACTLY ZERO, AND THAT IS WHY A
+  LIVE TARGET WEIGHT CAN BUY ALMOST NO FORWARD SUM** (§1.-97, measured; the `pQ_nm` port). The
+  twin's `var_model` companions are **diagonal AR(1) systems** — each perceived law reads only
+  its own lag — so a component's minted `h` is a function of that state's **own perceived
+  persistence** and nothing else. Measured inside one block: `AU_PIW_GAP` ρ 0.0117 → h 3.62e-05;
+  `AU_PI_GAP` ρ 0.2092 → h 8.44e-04; `AU_Y_GAP` ρ 0.7316 → h 8.72e-03; `AU_I_GAP` ρ 0.9775 →
+  h 3.89e-02. **A PAC expectation is a discounted forward SUM, so a state the agents believe
+  mean-reverts in ~1.3 quarters contributes almost nothing to it however large its target
+  weight** — `a_pQ_pi_w` is one third of `|a_pQ_i_w|` and its WALL 6 contribution is **107×
+  smaller**. Consequences, both measured this session:
+  - the `pQ_nm` inflation-gap component passes WALL 6 at **ratio 1.281e-03 against the 1e-3
+    wall — a 28 % margin, the THINNEST of any declared component in the twin.** It is a PASS and
+    the wall was NOT widened; it is recorded so a later re-estimate of `au_pq_pigap_ar_L1`
+    firing the wall reads as a known-marginal row, not a surprise;
+  - production's frozen `h_pac_ib_nm` loads **`u_gap` at +0.0735**, three times `ib_hat`'s own
+    +0.0237, because production's companion is a genuine multivariate VAR. ⚠ **The twin cannot
+    load it anywhere, and declaring it as a target component would be the Check-J
+    invented-weight error** — `ib_hat` carries no `u_gap` loading at all. This is the scoping §5
+    **STATE question** ("grow the states or justify the reduced companion per block, measured");
+    `pQ_nm`'s is now justified, **sized**, and named.
+- ⚠⚠⚠ **A `pac_target_info` PRECONDITION TABLE READ FOR WHAT TO WIRE, AND NEVER FOR WHAT WAS
+  LEFT OVER, HIDES A LIVE LOADING INDEFINITELY** (§1.-97). `prices.mod` and its block report
+  both LISTED `a_pQ_pi` = 0.007 in the precondition table from the day the block was written,
+  and the report's "NOT PORTED" line named only "the u_gap, output-gap and GST legs" — so the
+  leg sat in **neither the ported set nor the disclosed-absent set for three sessions**. Nothing
+  in the battery can see that: a leg never mentioned produces no artefact to check, and WALL 6
+  only inspects components that were declared. **The fix is structural and cheap — every block
+  now carries an explicit WHERE-EACH-LOADING-ENDED-UP table in both the `.mod` and the report,
+  so the precondition is a bijection and not a checklist.**
+- ⚠⚠ **RE-VERIFY AN INHERITED EXCLUSION IN THE WALL'S OWN UNITS, BECAUSE A RAW-COEFFICIENT
+  ARGUMENT IS NOT WALL 6's TEST** (§1.-97). `prices.mod` had excluded `a_pQ_u` since §1.-75 on
+  "−2.1e-6 against 4.367e-3, about 1:2000". WALL 6 is a **CONTRIBUTION** test, `|w·h| × std`,
+  and a raw-coefficient comparison is the exact percent-vs-fraction shortcut it exists to
+  refuse. Redone in the wall's units the ratio is **1.998e-03 — ABOVE the 1e-3 wall**, and above
+  the newly-ported component's own 1.281e-03. **Verdict: NOT confirmed and NOT refuted** — the h
+  is an upper bound because nothing in the block estimates `AU_U_GAP`'s perceived law, and
+  settling that means declaring the component, which is the decision. Not acted on in the same
+  pass as the port (§1.-78); the named first candidate for the next price-block pass. The
+  ECONOMICS from §1.-75 survives (the price target responds to slack an order of magnitude less
+  than to wage inflation); only the quantitative immateriality claim is withdrawn.
+- ⚠⚠⚠ **THE PARITY REPORTS' ATTRIBUTION PROSE IS THE LEAST-GUARDED TEXT IN THE TWIN, AND IT HAS
+  NOW BEEN WRONG TWICE** (§1.-97). `parity/monetary_irf.m` asserted *"NONE of that response comes
+  from a rate channel … `AU_RKB_GAP`, whose law in the twin is driven by its own residual alone.
+  THERE IS STILL NO TERM STRUCTURE IN THE TWIN"* — true at §1.-72/-73, **false from §1.-74**,
+  and left standing for five sessions **while the same report's WALL P13/P14 read the twin's own
+  10y response three screens above it.** Two more in the same file: the O-target "built on
+  observed GDP" (false since §1.-77 — `AU_YER` is not even a declared exogenous of the block)
+  and "the twin's policy process is a reduced-form AR" (false since §1.-79). All corrected in
+  the GENERATOR, superseded readings dated not deleted, replacement text reading its numbers
+  from the live `M_` via `pval` so it cannot go stale the same way. ⚠ **Three guards read that
+  file's NUMBERS every run and not one reads its PROSE.** Production answers this class with
+  `check_structural_claims.py` (**Check E**); **the twin has no analogue — NAMED, not built.**
+  ⚠ Practical rule meanwhile: **when a block gains a realized law, grep every parity generator
+  for the sentence that said it did not have one.**
+- **MEASURE A CHANNEL ON THE SHOCK IT IS ABOUT — AND THAT SHOCK IS NOT ALWAYS A DIFFERENT ONE**
+  (§1.-97, sharpening §1.-96). `hd_channel_probe` needed a POPULATION shock because scarcity is
+  a slow negative feedback a monetary shock moves only second-hand. `rkb_channel_probe` uses the
+  **monetary** shock, because a user-cost channel is precisely what a monetary shock is for; and
+  `pigap_channel_probe` uses a **cost-push** shock, because backward indexation governs
+  inflation PERSISTENCE and not the impact response to a policy shock. **The rule is "pick the
+  instrument the term is about", not "always pick a non-standard shock."** All three take the
+  loading-zeroed counterfactual as the control and restore the override with an asserted check.
+  ⚠ In `rkb_channel_probe` the two channel shares do NOT sum to 100 % and the probe says so:
+  each counterfactual is a full re-solve and the channels interact through the demand identity.
 - ⚠⚠⚠ **`dynatol.f` IS A STOPPING RULE; `d.relres` IS THE CORRECTNESS TEST — AND THE GATE NOW
   SAYS SO** (§1.-95, the principal's R-S2 ruling; rule + memo in
   `research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md` / `FINDINGS_RS2.md`).

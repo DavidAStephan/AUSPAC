@@ -32,18 +32,24 @@
 // distant relative. What is dropped with it is the property-tax lever and the
 // capital-gains term.
 //
-// CONSEQUENCE WORTH RECORDING: this makes dwelling investment the FIRST twin block
-// with a live policy-rate channel into investment. The §1.-72 parity leg found the
-// twin had none — mining's target is commodity-only (sigma_ibm = 0) and non-mining's
-// user-cost gap AU_RKB_GAP is driven by its own residual, so a policy innovation
-// could not reach investment by ANY path. It can now, through this component. It is
-// NOT a term structure and does not substitute for one: business investment's
-// channel still requires the 10y, which is still absent.
+// CONSEQUENCE WORTH RECORDING, AND ITS TAIL IS CORRECTED AT §1.-97. This made dwelling
+// investment the FIRST twin block with a live policy-rate channel into investment: the
+// §1.-72 parity leg found the twin had none — mining's target is commodity-only
+// (sigma_ibm = 0) and non-mining's user-cost gap AU_RKB_GAP WAS then driven by its own
+// residual, so a policy innovation could not reach investment by ANY path.
+// ⚠ The sentence that followed — *"business investment's channel still requires the 10y,
+// which is still absent"* [superseded] — was true when written and FALSE from §1.-74,
+// which built blocks/financial.mod: AU_RKB_GAP now reads AU_I10Y_GAP at an estimated
+// au_rkb_i10y = 0.6811, and §1.-97 measured that channel at 13.6 % of non-mining
+// investment's monetary peak (probes/rkb_channel_probe.m). Found by Check T.
 //
 // WHAT IS SUBSTITUTED IN THE TREND, DISCLOSED. Production's scale driver is
 // ln_Leff_cyc (effective labour supply) at a_ih_y = 0.301 = 1 - rho_ih_aux EXACTLY,
-// i.e. a UNIT long-run elasticity. The twin has no supply block, so the O-target is
-// an accelerator on OBSERVED GDP with the elasticity imposed at that same 1 — the
+// i.e. a UNIT long-run elasticity. ⚠ This paragraph said "the twin has no supply block,
+// so the O-target is an accelerator on OBSERVED GDP" [superseded] — true at §1.-73, false
+// since §1.-75/-76 built the supply block and the driver moved to AU_ELS_L (see the
+// O-target equation below, and the companion note at the var_model). What survives is the
+// elasticity, still imposed at that same 1 — the
 // identical substitution class the business-investment block already discloses
 // (actual for potential), and it is read at a lag so the accelerator loop
 // (investment -> GDP identity -> target) stays recursive.

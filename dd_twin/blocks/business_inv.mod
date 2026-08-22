@@ -14,9 +14,13 @@
 // target's gap loadings off the COMPILED model before choosing the form.
 //
 // WHAT IS SUBSTITUTED, DISCLOSED. Production's scale driver is ln_QN_nm_cyc — the
-// de-drifted non-market POTENTIAL output, a production-function object. The twin
-// has no supply block, so the O-target here is an accelerator on OBSERVED GDP with
-// the elasticity IMPOSED at 1 (the CES/theory value production also imposes). That
+// de-drifted non-market POTENTIAL output, a production-function object. ⚠ THIS
+// PARAGRAPH SAID "the twin has no supply block, so the O-target here is an accelerator
+// on OBSERVED GDP" [superseded] — DOUBLY stale and corrected at §1.-99's follow-up:
+// §1.-75/-76 built the supply block, and §1.-77 moved this very O-target off observed
+// GDP onto AU_ELS_L (argued at length at the O-target equation below, which is where the
+// two halves of this file stopped agreeing). What survives is the elasticity, IMPOSED at
+// 1 (the CES/theory value production also imposes). Found by Check T CLASS C. That
 // substitutes actual for potential output: the twin's investment target therefore
 // inherits demand cycles that production's does not, and the difference closes when
 // the supply side migrates. Production's rKB_hat is a real WACC (10y + corporate

@@ -1,11 +1,15 @@
 var
 	AU_I_GAP
 	AU_PIW_GAP
+	AU_PI_GAP
 	AU_PQ
 	AU_PQ_O
 	AU_PQ_TARGET
+	AU_U_GAP
 	AU_Y_GAP
 	pe_pq_igap
 	pe_pq_o
+	pe_pq_pigap
 	pe_pq_piw
+	pe_pq_ugap
 	pe_pq_ygap;

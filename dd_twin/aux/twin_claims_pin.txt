@@ -1,0 +1,72 @@
+# twin_claims_pin.txt — the Check T ratchet (dd_twin/aux/check_twin_claims.py, §1.-97).
+#
+# Detection is DELIBERATELY OVER-INCLUSIVE — prose is prose, and a guard tuned to avoid false
+# positives on English would have missed the sentence it exists because of. So every candidate
+# is adjudicated ONCE, here, by hand, and the guard then fires on the NEXT case instead of
+# restating the known ones. Check M's doctrine, applied to claims instead of to ECM targets.
+#
+# FORMAT   <verdict>   <file>|<AU_VAR>|<sha1-10 of the normalised claim text>   # why
+# VERDICTS TRUE       the claim is correct as written — the variable genuinely has no driver
+#          SUPERSEDED a dated historical quote, kept deliberately ([superseded] convention)
+#          SCOPED     the phrase is not a claim about this variable's drivers in the joint model
+#          OPEN       a live contradiction — Check T FAILS until it is fixed or re-adjudicated
+#
+# ⚠ THE HASH IS OF THE CLAIM TEXT. Reflowing or re-indenting a paragraph keeps the pin;
+# REWORDING it retires the pin and forces re-adjudication. That is deliberate: rewritten prose
+# is a new claim.
+#
+# ⚠ FOUR ENTRIES BELOW ARE THE §1.-97 CORRECTIONS THEMSELVES. Check T's first run found FOUR
+# live stale claims beyond the one it was built for — dwelling.mod's "the 10y ... is still
+# absent" and "the twin has no supply block", and prices.mod/prices.m's "AU_HH_DIR ... is NOT
+# wired, deliberately: the twin has no wage block", which argued at length against wiring a
+# channel that had been LIVE since §1.-74 (simulation/identities/model.inc:14). Each is
+# corrected in place with the false sentence quoted and dated, which is why they appear here
+# as SUPERSEDED rather than disappearing.
+
+SCOPED      dd_twin/blocks/dwelling.m|AU_RKB_GAP|c6ebf6fa02                  # past tense and explicitly dated ("AT THAT TIME"); the same paragraph states the §1.-74 correction
+SCOPED      dd_twin/blocks/financial.mod|AU_RKB_GAP|38343e11de               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      dd_twin/blocks/financial.mod|AU_RKB_GAP|20bc888750               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      dd_twin/blocks/financial.mod|AU_RKB_GAP|113c89c7b5               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      dd_twin/blocks/imports.m|AU_IB_NM|7eb0223f4b                     # the claim is about a DATA SERIES (public investment) not about AU_IB_NM's drivers
+SCOPED      dd_twin/blocks/mining.m|AU_ELS_L|d5cd4ec156                      # past tense ("HAD no supply block"); the next sentence records that the target now carries AU_ELS_L
+SUPERSEDED  dd_twin/blocks/prices.m|AU_HH_DIR|af24469977                     # the §1.-97 correction QUOTES the false sentence deliberately, dated in place
+SUPERSEDED  dd_twin/blocks/prices.m|AU_COE|f39ec6d539                        # same quoted sentence, attributed to a second variable it names
+SUPERSEDED  dd_twin/blocks/prices.m|AU_PQ|f39ec6d539                         # same quoted sentence, attributed to a third variable it names
+SUPERSEDED  dd_twin/blocks/prices.mod|AU_HH_DIR|243bfd4675                   # the §1.-97 correction quotes the false sentence in the .mod, dated in place
+SCOPED      dd_twin/data/build_dbase.m|AU_IB_NM|a37f43f7e2                   # the claim is about a DATA SERIES (public investment) not about AU_IB_NM's drivers
+SCOPED      dd_twin/parity/cutover_package.m|AU_PIBAR|5b959c506c             # a QUOTED retired reason; the next sentence records that the anchor now exists (§1.-79)
+SUPERSEDED  dd_twin/parity/monetary_irf.m|AU_RKB_GAP|32e83f799d              # the §1.-97 correction quotes the sentence it retires, dated in place
+SCOPED      dd_twin/parity/pf_monetary_irf.m|AU_N|24298463d1                 # the claim is that CERTIFIED ln_N is absent from the pin/csv artefacts, not about AU_N's drivers
+SUPERSEDED  dd_twin/probes/rkb_channel_probe.m|AU_RKB_GAP|3383c73a7a         # the probe quotes the sentence it was built to refute
+SUPERSEDED  dd_twin/probes/rkb_channel_probe.m|AU_RKB_GAP|f66fee3ff8         # the probe quotes the sentence it was built to refute
+SCOPED      dd_twin/blocks/prices.m|AU_U_GAP|0776db9ccf                      # the claim is about AU_U_GAP's PERCEIVED law in this block's companion, a different object from its drivers in the joint model (supply.mod's Okun identity)
+SCOPED      dd_twin/blocks/prices.m|AU_U_GAP|914b55954f                      # same: perceived law vs realized drivers — and the sentence's own next clause says it has one now
+SCOPED      dd_twin/blocks/prices.mod|AU_U_GAP|38d728a28e                    # same: perceived law vs realized drivers, in the .mod
+SUPERSEDED  dd_twin/blocks/business_inv.mod|no-supply-block|80c9783ae7             # the §1.-99 correction quotes the doubly-stale sentence, dated in place
+SCOPED      dd_twin/blocks/design2_spec.m|cannot-construct-output-gap|f0dc3e5f3f   # past-tense narrative, self-resolved in the same sentence ("§1.-75 paid the debt")
+SCOPED      dd_twin/blocks/dwelling.m|cannot-construct-output-gap|decc297efd       # a GENERAL statement about invented weights, not a claim that the output gap is unconstructible
+SUPERSEDED  dd_twin/blocks/dwelling.mod|no-supply-block|60874881f2                 # the §1.-98 correction quotes the false sentence, dated in place
+SUPERSEDED  dd_twin/blocks/employment.m|cannot-construct-output-gap|5d348513e2     # the §1.-99 correction quotes the superseded verdict in the report, dated in place
+SUPERSEDED  dd_twin/blocks/employment.mod|cannot-construct-output-gap|02c347c00c   # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SUPERSEDED  dd_twin/blocks/employment.mod|no-supply-block|5f11a92e40               # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SUPERSEDED  dd_twin/blocks/employment.mod|cannot-construct-output-gap|67d3154f1c   # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SCOPED      dd_twin/blocks/employment_nm_design2.mod|cannot-construct-output-gap|08c62d5097 # GENERATED file (do not hand-edit); the text is design2_spec.m past-tense narrative, self-resolved in the same sentence
+SUPERSEDED  dd_twin/blocks/imports.mod|no-supply-block|1fda1c46e5                  # the §1.-99 correction quotes the NOT-constructible bullet the target equation contradicted, dated in place
+SCOPED      dd_twin/blocks/mining.m|no-supply-block|d5cd4ec156                     # past tense ("HAD no supply block"); the next line records the target now carries AU_ELS_L
+SCOPED      dd_twin/blocks/mining.mod|no-supply-block|aecaeacc12                   # quotes the §1.-72 debt text and resolves it in the next sentence ("The supply block exists now")
+SUPERSEDED  dd_twin/blocks/prices.m|no-wage-block|f39ec6d539                       # the §1.-98 correction quotes the same sentence in the report, dated in place
+SUPERSEDED  dd_twin/blocks/prices.mod|no-wage-block|243bfd4675                     # the §1.-98 correction quotes the false AU_HH_DIR sentence, dated in place
+SUPERSEDED  dd_twin/blocks/prices.mod|no-wage-block|2a4b07b0a5                     # the §1.-98 correction quotes the false AU_HH_DIR sentence, dated in place
+SCOPED      dd_twin/data/build_dbase.m|no-inflation-target|142d216756              # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      dd_twin/data/build_dbase.m|cannot-construct-output-gap|142d216756      # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      dd_twin/data/build_dbase.m|no-policy-rule|78df55412e                   # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      dd_twin/data/build_dbase.m|no-inflation-target|78df55412e              # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      dd_twin/parity/cutover_package.m|cannot-construct-output-gap|ac398b03bd # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SCOPED      dd_twin/parity/cutover_package.m|no-inflation-target|44f5ff93af        # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SCOPED      dd_twin/parity/cutover_package.m|no-inflation-target|7d618c1397        # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SUPERSEDED  dd_twin/parity/monetary_irf.m|no-term-structure|32e83f799d             # the §1.-97 correction quotes the sentence it retires, dated in place
+SUPERSEDED  dd_twin/parity/monetary_irf.m|no-term-structure|450612fafe             # the §1.-97 correction quotes the sentence it retires, dated in place
+SCOPED      dd_twin/parity/tot_parking.m|no-policy-rule|817eea0af5                 # a QUOTED retired attribution ("THE ATTRIBUTION MOVES FROM ... TO ...")
+SCOPED      dd_twin/probes/hd_channel_probe.m|no-population-object|fe0a88d711      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
+SCOPED      dd_twin/probes/hd_channel_probe.m|no-population-object|919e8b797c      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
+SUPERSEDED  dd_twin/probes/rkb_channel_probe.m|no-term-structure|3383c73a7a        # the probe quotes the sentence it was built to refute

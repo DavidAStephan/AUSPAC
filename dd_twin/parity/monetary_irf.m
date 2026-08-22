@@ -352,31 +352,61 @@ frep('through a_c_i * pe_i_gap, the forward-expectation leg Design II exists to 
 frep('Effective loading on AU_I_GAP(-1) in the host = h1_igap + a_c_i*h2_igap = %+.6e.\n', ...
      pval('h_pac_consumption_component1_var_AU_I_GAP_lag_1') + ...
      pval('a_c_i')*pval('h_pac_consumption_component2_var_AU_I_GAP_lag_1'));
-frep('\nThe business-investment leg locates the missing channel precisely. The twin''s peak is\n');
-frep('%+.6f%% against a certified %+.4f%% — %.2f%% of it — and NONE of that response comes\n', ...
+% ⚠⚠⚠ THIS PARAGRAPH WAS STALE FOR FIVE SESSIONS AND ASSERTED THE OPPOSITE OF THE
+% COMPILED TWIN. Written at §1.-72/-73, it read: "NONE of that response comes from a rate
+% channel, because the twin has none for investment ... non-mining investment's kind-ll
+% component is the real 10y gap AU_RKB_GAP, whose law in the twin is driven by its own
+% residual alone. THERE IS STILL NO TERM STRUCTURE IN THE TWIN", and separately that
+% "non-mining investment's O-target is built on observed GDP". §1.-74 built
+% blocks/financial.mod (which gives AU_RKB_GAP a realized law on AU_I10Y_GAP) and §1.-77
+% moved the O-target to AU_ELS_L, and neither pass revisited this text — while the SAME
+% report's WALL P13/P14 were reading the twin's own 10y response three screens above.
+% The superseded reading is kept and dated here rather than deleted (the repo's
+% [superseded] convention), and what replaces it is MEASURED, not re-asserted:
+% probes/rkb_channel_probe.m decomposes this very leg by re-solving with each channel's
+% own weight zeroed. Corrected at §1.-97 (the ib_nm null-port verification).
+frep('\nThe business-investment leg is where the twin''s remaining monetary gap lives. The peak\n');
+frep('is %+.6f%% against a certified %+.4f%% — %.2f%% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE\n', ...
      twin_IB_peak, ll_lnIB_peak, 100*abs(twin_IB_peak)/abs(ll_lnIB_peak));
-frep('from a rate channel, because the twin has none for investment: mining''s target is\n');
-frep('commodity-only (sigma_ibm = 0), and non-mining investment''s kind-ll component is the\n');
-frep('real 10y gap AU_RKB_GAP, whose law in the twin is driven by its own residual alone.\n');
-frep('THERE IS STILL NO TERM STRUCTURE IN THE TWIN. Production''s 10y rises +0.2062pp on this\n');
-frep('same shock (same pin table) and that is what moves its BUSINESS investment.\n');
-frep('\nDWELLING investment is the exception, and it is the one channel Step 4 opened. Its\n');
-frep('kind-ll component is AU_I_GAP itself, at production''s own a_ih_uc, because production''s\n');
-frep('uc_h_gap is a real HOUSING-LOAN rate gap and Australian mortgages are priced off the\n');
-frep('cash rate. So a policy innovation now reaches investment by a real path for the first\n');
-frep('time. Read the size honestly: it is one component of one block, not a term structure,\n');
-frep('and business investment''s AU_RKB_GAP is still driven by its own residual alone.\n');
-frep('\nWhat the twin''s response DOES come through is the ACCELERATOR, and that is worth\n');
-frep('recording as a positive result: non-mining investment''s O-target is built on observed\n');
-frep('GDP, GDP carries consumption through the demand identity, and consumption falls on the\n');
-frep('shock — so the blocks are genuinely coupled and the sign propagates correctly (WALL P4\n');
-frep('passes). The chain is real but it is second-order: it inherits consumption''s already\n');
-frep('1.12%%-of-certified response and scales it by the consumption share of GDP.\n');
+frep('UNTIL §1.-97 WAS STALE AND IS CORRECTED AGAINST A MEASUREMENT. It read "NONE of that\n');
+frep('response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE TWIN"\n');
+frep('[superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial\n');
+frep('block, and contradicted by WALL P13/P14 in this same report. Measured now\n');
+frep('(probes/rkb_channel_probe_report.txt, each channel''s own zeroed-weight counterfactual):\n');
+frep('the chain AU_I_GAP -> AU_I10Y_GAP (au_i10y_i0 = %+.4f) -> AU_RKB_GAP (au_rkb_i10y =\n', ...
+     pval('au_i10y_i0'));
+frep('%+.4f) -> the target (sigma_nm_w = %+.6f) is LIVE at every link, and the user-cost\n', ...
+     pval('au_rkb_i10y'), pval('sigma_nm_w'));
+frep('component carries about 14%% of AU_IB_NM''s peak response with production''s sign. The\n');
+frep('other ~87%% is the §1.-78 demand ACCELERATOR. So the miss is a channel-STRENGTH result —\n');
+frep('the §1.-79 D2 weak-rate-channels debt — and NOT a target-CONTENT gap: production''s\n');
+frep('ib_hat (au_pac.mod:2147) has exactly two drivers and BOTH already have twin components,\n');
+frep('which is why §1.-97 adjudicated ib_nm a NULL PORT rather than porting a state.\n');
+frep('\nDWELLING investment reaches the rate through its own kind-ll component AU_I_GAP, at\n');
+frep('production''s own a_ih_uc, because production''s uc_h_gap is a real HOUSING-LOAN rate gap\n');
+frep('and Australian mortgages are priced off the cash rate — the first such path the twin\n');
+frep('had (§1.-73 Step 4). It gained a second component, the dwellings-per-capita scarcity\n');
+frep('gap AU_HD_GAP, at §1.-96; ⚠ that one is a SLOW NEGATIVE FEEDBACK and moved this leg by\n');
+frep('only 0.23pp, which is a structural fact about the monetary shock and not a weak wiring\n');
+frep('(probes/hd_channel_probe_report.txt measures it on a population shock instead).\n');
+frep('\nWhat carries most of the business-investment response is the ACCELERATOR, and that is\n');
+frep('worth recording as a positive result: non-mining investment''s host reads the CHANGE in\n');
+frep('the output gap at au_binv_ygap = %+.4f (§1.-78 — ⚠ the O-target was built on OBSERVED\n', ...
+     pval('au_binv_ygap'));
+frep('GDP until §1.-77 [superseded]; it is now the effective-labour trend AU_ELS_L, and the\n');
+frep('demand channel moved from the target to the host, which is where production puts it).\n');
+frep('GDP carries consumption through the demand identity and consumption falls on the shock,\n');
+frep('so the blocks are genuinely coupled and the sign propagates correctly (WALL P4 passes).\n');
 frep('\nMISSING BLOCKS (the miss is theirs; each closes as its block migrates):\n');
 frep('  - the host''s DIRECT rate leg b2_c*i_gap(-1) (production b2_c = -0.0137) — not ported;\n');
 frep('    it is a host regressor, not target content, and it arrives with the host''s full spec\n');
-frep('  - the Taylor rule: production''s rule REACTS to the downturn and damps it; the twin''s\n');
-frep('    policy process is a reduced-form AR (blocks/policy.mod, disclosed)\n');
+frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:\n');
+frep('    production''s rule REACTS to the downturn and damps it; the twin''s policy process is\n');
+frep('    a reduced-form AR" [superseded]. §1.-79 MIGRATED THE RULE — blocks/policy.mod ships\n');
+frep('    production''s own form with the activity leg on the unemployment gap, and its free\n');
+frep('    estimates land on production''s (rho %.4f vs lambda_i 0.9576). What remains is the\n', ...
+     pval('au_taylor_rho'));
+frep('    BELIEF/REALIZED wedge below, which is production''s own design and not a defect\n');
 frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,\n');
 frep('    employment, wealth, house-price or FX response exists in the twin". Income,\n');
 frep('    employment and FX all exist now (§1.-74/-75). WEALTH and HOUSE PRICES do not, and\n');

@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-08-22 15:33:53
+run stamp: 2026-08-22 17:08:03
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -25,28 +25,28 @@ Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 4.35e-16 / 8.78e-11 / 4.40e-16 / 9.08e-11 (wall 1e-10)
+SOLVES: base/SR/TR/E2 relative residuals 4.31e-16 / 8.78e-11 / 4.34e-16 / 9.08e-11 (wall 1e-10)
 NEGATIVE CONTROL (maxit = 3 on E2): rel resid Inf — the wall FIRES : true
 
 === E2, twin-R0 (backward) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.3701 @Q27     -0.6485 @Q36     -0.9982 @Q32      0.63
+GDP %             -0.3701 @Q27     -0.6484 @Q36     -0.9980 @Q32      0.63
 pi %/q            -0.0327 @Q39     -0.0558 @Q40     -0.0883 @Q40      0.63
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
-i_10y pp ann      +0.5149 @Q1      +0.5149 @Q1      +1.0299 @Q1       0.50
+i_10y pp ann      +0.5149 @Q1      +0.5149 @Q2      +1.0299 @Q1       0.50
 s_gap %           -0.3138 @Q16     -0.4762 @Q22     -0.7758 @Q20      0.60
-ln_C %            -0.6170 @Q31     -1.1221 @Q40     -1.7054 @Q37      0.64
+ln_C %            -0.6169 @Q31     -1.1219 @Q40     -1.7051 @Q37      0.64
 ln_IB %           -0.1392 @Q14     -0.2007 @Q21     -0.3316 @Q18      0.58
-u_gap pp          +0.2661 @Q32     +0.4704 @Q40     +0.7219 @Q37      0.63
+u_gap pp          +0.2661 @Q32     +0.4704 @Q40     +0.7218 @Q37      0.63
 
 === E2, twin-PF (m=1 MCE) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.1554 @Q20     -0.2659 @Q28     -0.4149 @Q25      0.63
+GDP %             -0.1554 @Q20     -0.2659 @Q28     -0.4148 @Q25      0.63
 pi %/q            -0.0304 @Q15     -0.0694 @Q22     -0.0993 @Q19      0.69
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
 i_10y pp ann      +0.5149 @Q1      +0.5149 @Q1      +1.0299 @Q1       0.50
 s_gap %           -0.3084 @Q17     -0.4504 @Q23     -0.7472 @Q20      0.59
-ln_C %            -0.2429 @Q22     -0.4286 @Q32     -0.6612 @Q27      0.63
+ln_C %            -0.2428 @Q22     -0.4286 @Q32     -0.6612 @Q27      0.63
 ln_IB %           -0.0703 @Q11     -0.1044 @Q13     -0.1735 @Q12      0.59
 u_gap pp          +0.1113 @Q25     +0.1935 @Q34     +0.3005 @Q30      0.63
 
@@ -64,7 +64,7 @@ prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 var                   k=1        k=4        k=8       k=12       k=16
 GDP %             -0.1554    -0.1601    -0.1616    -0.1605    -0.1588
 pi %/q            -0.0304    -0.0316    -0.0321    -0.0319    -0.0316
-ln_C %            -0.2429    -0.2561    -0.2626    -0.2620    -0.2588
+ln_C %            -0.2428    -0.2561    -0.2626    -0.2620    -0.2588
 ln_IB %           -0.0703    -0.0718    -0.0698    -0.0666    -0.0639
 i_10y pp ann      +0.5149    +0.5079    +0.4970    +0.4885    +0.4831
 s_gap %           -0.3084    -0.2975    -0.2862    -0.2784    -0.2734
@@ -72,7 +72,7 @@ s_gap %           -0.3084    -0.2975    -0.2862    -0.2784    -0.2734
 IMPACT (Q1, announcement-quarter) response:
 var                   k=1        k=4        k=8       k=12       k=16
 GDP %             -0.0231    -0.0157    -0.0093    -0.0055    -0.0032
-pi %/q            -0.0199    -0.0204    -0.0200    -0.0192    -0.0181
+pi %/q            -0.0200    -0.0204    -0.0201    -0.0192    -0.0181
 ln_C %            -0.0393    -0.0273    -0.0166    -0.0101    -0.0061
 ln_IB %           -0.0018    -0.0013    -0.0009    -0.0006    -0.0004
 i_10y pp ann      +0.5149    +0.0000    +0.0000    +0.0000    +0.0000

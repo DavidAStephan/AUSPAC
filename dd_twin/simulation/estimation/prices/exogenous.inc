@@ -2,8 +2,10 @@ varexo
 	AU_COE
 	AU_I_GAP
 	AU_PIW_GAP
+	AU_PI_GAP
 	AU_PQ_O
 	AU_PROD_TR
+	AU_U_GAP
 	AU_W
 	AU_YER
 	AU_Y_GAP

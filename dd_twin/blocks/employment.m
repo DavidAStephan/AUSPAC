@@ -57,15 +57,17 @@ fprintf(fid, 'PER-BLOCK PRECONDITION (§1.-72), read off the compiled model — 
 fprintf(fid, 'the case that gives the ruling a THIRD outcome:\n');
 fprintf(fid, '  a_n_i = 0   a_n_pi = 0   a_n_u = 0                 -> DEAD, as in mining\n');
 fprintf(fid, '  a_n_y = 0.257 (= 1 - rho_n_aux) on yhat_nm_dem     -> LIVE, on a stationary GAP\n');
-fprintf(fid, '  a_n_rw = -0.0159 on ln_rw_level/100 => 1.6e-4      -> live but immaterial\n');
-fprintf(fid, '  a_n_pop = 1 on dln_pop_bar                        -> live, a trend growth rate\n');
-fprintf(fid, '  verdict: SIMPLE target. The one material stationary loading is on an object the\n');
-fprintf(fid, '  twin CANNOT CONSTRUCT (observed GDP minus potential; no supply block). That is\n');
-fprintf(fid, '  LIVE-BUT-UNAVAILABLE — neither mining''s all-dead nor consumption''s constructible\n');
-fprintf(fid, '  — and its correct handling is a simple target plus a NAMED DEBT, never a\n');
-fprintf(fid, '  component at an invented weight (Check J) or a fabricated filtered potential.\n');
-fprintf(fid, '  Where the content actually goes: the O-target is built on OBSERVED GDP, trend\n');
-fprintf(fid, '  plus cycle, so it rides inside the dd component until potential output arrives.\n\n');
+fprintf(fid, '  a_n_rw = -0.0159 on ln_rw_level/100 => 1.6e-4      -> live, NOT declared (§1.-99)\n');
+fprintf(fid, '  a_n_pop = 1 on dln_pop_bar                        -> LIVE and the LARGEST loading\n');
+fprintf(fid, '  WHERE EACH LOADING ENDED UP (read the table for what is LEFT OVER, not only for\n');
+fprintf(fid, '  what is wired — the §1.-97 lesson):\n');
+fprintf(fid, '    a_n_y   -> AU_Y_GAP (§1.-75)   a_n_i / a_n_pi / a_n_u -> DEAD in production\n');
+fprintf(fid, '    a_n_pop -> a MEASURED DEBT (§1.-99: ported, KILLED at K7, reverted)\n');
+fprintf(fid, '    a_n_rw  -> NOT DECLARED; its inherited raw-coefficient reason is retired\n');
+fprintf(fid, '  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-99 WAS "SIMPLE target\n');
+fprintf(fid, '  ... the twin CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —\n');
+fprintf(fid, '  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for\n');
+fprintf(fid, '  several sessions while this paragraph said otherwise.\n\n');
 fprintf(fid, 'estimated:\n');
 for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
           'au_ygap_ar_L1','au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
@@ -101,10 +103,22 @@ fprintf(fid, '  au_ecm_pac_n vs b0_n              : %+.4f vs +0.5034\n', pval('a
 fprintf(fid, '  au_n_pac_L1  vs b1_n              : %+.4f vs +0.2391\n', pval('au_n_pac_L1'));
 fprintf(fid, '  au_n_dy      vs b5_n              : %+.4f vs -0.0231 (GDP growth vs output gap)\n', ...
         pval('au_n_dy'));
-fprintf(fid, '\nNOT PORTED, disclosed: the real-wage leg (immaterial at 1.6e-4, and the twin''s real\n');
-fprintf(fid, 'wage is entangled with employment itself) and the population leg (no population\n');
-fprintf(fid, 'trend on the bridge). Employment enters NO identity: it is a labour-block host, so\n');
-fprintf(fid, 'it reads the demand side and does not feed back into it until wages migrate.\n');
+fprintf(fid, '\n⚠⚠ NOT PORTED, and both reasons were RE-ADJUDICATED at §1.-99 rather than inherited.\n');
+fprintf(fid, 'THE POPULATION LEG (a_n_pop = 1, the LARGEST coefficient in production''s target)\n');
+fprintf(fid, 'stood unported because "the bridge carries no population trend" [superseded] —\n');
+fprintf(fid, 'false since §1.-96 built AU_POP_L for the ih scarcity port. It WAS ported and the\n');
+fprintf(fid, 'port was KILLED AT K7 and reverted: the perceived population-growth law estimates\n');
+fprintf(fid, 'at rho = 0.9863, a near unit root in a kind-ll (stationary) slot, which halved this\n');
+fprintf(fid, 'host''s EC speed (0.0717 -> 0.0305) and slowed the PESTAR fixed-point contraction\n');
+fprintf(fid, '0.9097 -> 0.9501 until the terminal condition stopped solving to its correctness\n');
+fprintf(fid, 'wall. It is now a MEASURED debt; the attempt is archived and four options are with\n');
+fprintf(fid, 'the principal. ⚠ The kind-ll persistence ceiling is bracketed: 0.9775 works, 0.9863\n');
+fprintf(fid, 'does not. THE REAL-WAGE LEG (a_n_rw): its "immaterial at 1.6e-4" is a\n');
+fprintf(fid, 'RAW-COEFFICIENT argument of the class §1.-98 withdrew for a_pQ_u, and WALL 6 is a\n');
+fprintf(fid, 'CONTRIBUTION test; its SECOND reason survives either way — the twin''s real wage is\n');
+fprintf(fid, 'ENTANGLED with employment itself (AU_W''s host reads diff(log(AU_YER/AU_N))).\n');
+fprintf(fid, 'Employment enters NO identity: it is a labour-block host, so it reads the demand\n');
+fprintf(fid, 'side and does not feed back into it until wages migrate.\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
 for i = 1:numel(M_.param_names)
     nm = M_.param_names{i};

@@ -89,8 +89,11 @@ fprintf(fid, 'got: hd_gap (a_ih_hd = 0.301, dwellings per capita), ph_gap (a_ih_
 fprintf(fid, 'the new-dwelling relative price (a_ih_pnew = 0.1736). They are NOT wired at zero —\n');
 fprintf(fid, 'a component over a weight the twin cannot construct would be a Check-J channel.\n');
 fprintf(fid, '\nFIRST LIVE POLICY-RATE CHANNEL INTO TWIN INVESTMENT. §1.-72 measured that no policy\n');
-fprintf(fid, 'innovation could reach investment by any path (mining sigma_ibm = 0; AU_RKB_GAP\n');
-fprintf(fid, 'driven by its own residual). This component opens one. It is NOT a term structure.\n');
+fprintf(fid, 'innovation could then reach investment by any path (mining sigma_ibm = 0; AU_RKB_GAP\n');
+fprintf(fid, 'driven by its own residual AT THAT TIME). This component opened the first one.\n');
+fprintf(fid, '⚠ CORRECTED AT §1.-97: the tail "It is NOT a term structure" [superseded] read as a\n');
+fprintf(fid, 'standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU_RKB_GAP\n');
+fprintf(fid, 'reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
 for i = 1:numel(M_.param_names)
     nm = M_.param_names{i};

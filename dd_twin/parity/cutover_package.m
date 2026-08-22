@@ -21,9 +21,12 @@
 %
 % ⚠ WHAT THIS IS NOT. Every leg below is a SIGN and DIRECTION comparison plus a
 % disclosed magnitude ratio. The §6 provisional magnitude walls (1e-2 relative on peaks)
-% are NOT applied and would fail everywhere: the twin runs 2-4 state reduced companions
-% against production's 23-24, has no Taylor rule, and carries no wealth or house-price
-% channel. Applying them would produce a wall of red that says nothing new. The
+% are NOT applied and would fail everywhere: the twin runs 2-6 state reduced companions
+% against production's 23-24 AND THOSE COMPANIONS ARE DIAGONAL (§1.-97: every cross-state
+% h is exactly zero), and it carries no wealth or house-price channel. ⚠ This list read
+% "has no Taylor rule" [superseded] until §1.-99's follow-up — false since §1.-79, which
+% migrated production's own rule; found by Check T CLASS C. Applying the walls would
+% produce a wall of red that says nothing new. The
 % magnitude attribution lives in parity/monetary_irf_report.txt and is unchanged.
 %
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ on the path.

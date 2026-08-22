@@ -1,0 +1,69 @@
+dd-twin USER-COST CHANNEL PROBE — is the ib_nm rate channel LIVE, and what does it carry?
+run stamp: 2026-08-22 15:54:25
+
+§1 THE CHAIN, read from the live compiled model (pval, not typed):
+  AU_I_GAP      -> AU_I10Y_GAP   au_i10y_i0   = +0.5149308491  (au_i10y_i1 = +0.0000000000)
+  AU_I10Y_GAP   -> AU_RKB_GAP    au_rkb_i10y  = +0.6811155003  (own lag +0.2497796510)
+  AU_RKB_GAP    -> AU_IB_NM_TARGET  sigma_nm_w = -0.0053660000  (= -sigma_nm/100, sigma_nm = 0.5366)
+  AU_Y_GAP      -> the HOST accelerator  au_binv_ygap = +0.9953929634 (§1.-78, diff form)
+  every link nonzero : true
+  impact gain of the rate leg, arithmetic: au_i10y_i0 * au_rkb_i10y = 0.350727 %/q of
+  user-cost gap per 1 %/q of policy gap, then weighted by |sigma_nm_w| = 5.366000e-03.
+
+§2 THE SHOCK: 100bp eps_i = 0.2500 %/q, READ from dynare/pins/CURRENT_IRF_PINS.txt
+  (read-only; the same convention parity 1 uses, never hardcoded here)
+
+§3 LEG 1 — the SHIPPED model, 100bp tightening (%, and pp for the gaps)
+  object                    Q1        Q4        Q8       Q14       Q20       Q40
+  AU_I_GAP  %/q        0.25000   0.22177   0.18506   0.12956   0.07522  -0.06229
+  AU_I10Y_GAP %/q      0.12873   0.11419   0.09529   0.06671   0.03873  -0.03208
+  AU_RKB_GAP %/q       0.08768   0.10464   0.08794   0.06201   0.03655  -0.02840
+  dlog AU_IB_NM %      0.00000  -0.07393  -0.15393  -0.19079  -0.18438  -0.03239
+  dlog AU_IB (M+NM)    0.00000  -0.05814  -0.11737  -0.13918  -0.12931  -0.02061
+
+§4 LEG 2 — the SAME model with sigma_nm_w = 0 (the component's own counterfactual)
+  dlog AU_IB_NM %      0.00000  -0.06477  -0.13549  -0.16552  -0.15840  -0.02565
+  AU_RKB_GAP %/q       0.08768   0.10465   0.08796   0.06209   0.03671  -0.02815
+  ⚠ AU_RKB_GAP still MOVES in LEG 2 and it must — zeroing the TARGET WEIGHT does not
+  silence the state's own realized law; it disconnects the state from the target. A
+  control that killed the state too would not isolate the component.
+
+§5 LEG 3 — the SAME model with au_binv_ygap = 0 (the §1.-78 demand accelerator off)
+  dlog AU_IB_NM %      0.00000  -0.00851  -0.01712  -0.02400  -0.02534  -0.00857
+
+§6 THE DECOMPOSITION (LEG 1 minus each counterfactual), pp of non-mining investment:
+  RATE channel         0.00000  -0.00915  -0.01845  -0.02527  -0.02598  -0.00674
+  ACCELERATOR channel   0.00000  -0.06541  -0.13681  -0.16678  -0.15904  -0.02383
+  at the LEG-1 peak (Q16, -0.19193%): rate -0.02608 pp (13.59%), accelerator -0.16695 pp (86.98%)
+  ⚠ The two shares need not sum to 100%: the channels interact through the demand
+  identity and each counterfactual is a full re-solve, not a linear attribution.
+
+WALL R1 every link of AU_I_GAP -> AU_I10Y_GAP -> AU_RKB_GAP -> the target is nonzero
+        in the LIVE compiled model : true
+WALL R2 the user-cost component CARRIES response — LEG 1 differs from LEG 2, and with
+        production's sign (a tightening raises the user cost and CUTS investment):
+        peak-quarter contribution -2.607693e-02 pp : true
+WALL R3 the user cost RISES on a tightening (Q1 +0.087682 %/q) : true
+
+NEGATIVE CONTROL — LEG 2 is a genuinely different simulation, and the control that
+  makes WALL R2 falsifiable is LEG 2 itself: if the rate channel were absent (which is
+  what the superseded parity prose asserts) LEG 1 and LEG 2 would be IDENTICAL. Measured
+  max|LEG1 - LEG2| over 60 quarters = 2.629094e-02 (must be > 0 for R2 to be true, and it is
+  what the wall reads). The MIRROR control is LEG 3, which shows a DIFFERENT nonzero
+  channel and so proves LEG 2's difference is not an artefact of re-solving.
+  max|LEG1 - LEG3| = 1.672744e-01
+
+PARAMETER RESTORATION asserted (no override is left applied): true
+
+§7 WHAT THIS SETTLES, and what it does NOT.
+SETTLED: the rate channel into non-mining investment is LIVE and carries the sign
+production's spec implies. The superseded prose in parity/monetary_irf.m — "AU_RKB_GAP,
+whose law in the twin is driven by its own residual alone" and "THERE IS STILL NO TERM
+STRUCTURE IN THE TWIN" — was written before §1.-74 built blocks/financial.mod and is
+REFUTED by this measurement. It is corrected in the generator, dated, not deleted.
+NOT SETTLED, and it is the point: the channel is live and STILL small. That is the
+§1.-79 D2 weak-rate-channels debt, which §1.-91 ruled is paid by the R-B3(a) probe —
+not a target-CONTENT gap, and so not something a stage-3 state port can close. `ib_nm`
+has no missing belief-layer state to port.
+
+RKB CHANNEL PROBE: PASS — the rate channel is live, signed, and measured

@@ -12,26 +12,32 @@
 //   a_n_rw = -0.0159 on ln_rw_level/100  => 1.6e-4      <- live but immaterial
 //   a_n_pop = 1 on dln_pop_bar                          <- live, a trend growth rate
 //
-// So the reading is neither mining's (all dead -> simple target) nor consumption's
-// (live and constructible -> composite). The one material stationary loading is on
-// yhat_nm_dem, the market DEMAND-side output gap (au_pac.mod:3155) — an object the
-// twin CANNOT CONSTRUCT, because it is observed GDP minus potential and the twin has
-// no supply block. The verdict is therefore:
+// ⚠⚠⚠ THIS PARAGRAPH SAID "SIMPLE kind-dd target" FOR SEVERAL SESSIONS WHILE THE FILE
+// BELOW DECLARED A COMPOSITE, and it is corrected at §1.-99. It read: "The one material
+// stationary loading is on yhat_nm_dem ... an object the twin CANNOT CONSTRUCT, because
+// it is observed GDP minus potential and the twin has no supply block. The verdict is
+// therefore: SIMPLE kind-dd target, and the gap is a DISCLOSED MIGRATION DEBT, not a
+// component" [superseded]. Correct at §1.-73; void from §1.-75, which built the supply
+// block and paid that debt — see the note at the pac_target_info block, which has said so
+// all along three screens below a header saying the opposite. THE LIVE VERDICT IS
+// DESIGN II, with AU_Y_GAP declared at production's own a_n_y = 0.257.
 //
-//   SIMPLE kind-dd target, and the gap is a DISCLOSED MIGRATION DEBT, not a
-//   component. Declaring a kind-ll component over a gap the twin cannot construct
-//   would mean either inventing a filtered potential-output object or wiring a
-//   channel at a made-up weight; the first is exactly the fabrication the twin
-//   defers to the supply block and the second is the Check-J failure mode. The
-//   third outcome of the precondition is LIVE-BUT-UNAVAILABLE, and its correct
-//   handling is a simple target plus a named debt.
+// ⚠⚠ AND THE POPULATION LEG IS A MEASURED DEBT, NOT AN UNAVAILABLE ONE (§1.-99).
+// a_n_pop = 1 on dln_pop_bar is the LARGEST coefficient in production's target and stood
+// unported because "the bridge carries no population trend" [superseded] — false since
+// §1.-96 built AU_POP_L. It WAS ported and the port was KILLED AT K7 and reverted: the
+// perceived population-growth law estimates at rho = 0.9863, a near unit root in a
+// kind-ll (stationary) slot, which halved this host's EC speed (0.0717 -> 0.0305) and
+// slowed the PESTAR fixed-point contraction from 0.9097 to 0.9501 until the terminal
+// condition stopped solving to its correctness wall. The attempt is archived in
+// research/dd_twin_nnm_port_2026-08-22/killed_attempt/ and four options are with the
+// principal. ⚠ The kind-ll persistence ceiling is now bracketed by measurement:
+// 0.9775 (AU_I_GAP, shipped and fine) works, 0.9863 does not.
 //
-// Note where that gap content actually goes in the twin, because it does not vanish:
-// the O-target is built on OBSERVED GDP, which is trend plus cycle, so the cyclical
-// content production routes through yhat_nm_dem rides inside the dd component here.
-// That is the same disclosure the business-investment block makes (actual for
-// potential) seen from the other side, and it is why the debt is a DEBT — the two
-// pieces separate when potential output arrives, not before.
+// a_n_rw = -0.0159 stays undeclared, and its inherited "immaterial at 1.6e-4" is a
+// RAW-COEFFICIENT argument of the class §1.-98 withdrew for a_pQ_u — WALL 6 is a
+// CONTRIBUTION test. Its SECOND reason is separate and survives: the twin's real wage is
+// entangled with employment itself (AU_W's host reads diff(log(AU_YER/AU_N))).
 //
 // THE SCALE ELASTICITY IS ESTIMATED, NOT IMPOSED, and that is a deliberate departure
 // from every other twin block. Production's employment target is homogeneous in the
@@ -44,10 +50,8 @@
 // policy allows exactly this: calibrate/estimate where the theory object is
 // unidentified, and say so.
 //
-// NOT PORTED, disclosed: the real-wage leg (a_n_rw = -0.0159 on ln_rw_level/100, an
-// effective 1.6e-4 — immaterial, and the twin's real wage is entangled with
-// employment itself) and the population leg (a_n_pop = 1 on dln_pop_bar — the bridge
-// carries no population trend).
+// NOT PORTED: the real-wage leg (a_n_rw) and the population leg (a_n_pop) — both
+// re-adjudicated at §1.-99 and both now MEASURED rather than asserted; see the header.
 //
 // KIND. The companion member is the O-target's GROWTH, so dd is the taxonomy-
 // consistent cell (hVectors.m:60-64) AND the value Dynare would infer. It is

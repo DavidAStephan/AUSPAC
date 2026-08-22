@@ -1,0 +1,66 @@
+dd-twin INFLATION-GAP CHANNEL PROBE — what the §1.-97 a_pQ_pi port bought
+run stamp: 2026-08-22 16:09:02
+
+⚠ POST-HOC, and labelled as such: built after P-A was read as refuted in magnitude.
+  Direction-only walls; no prediction here was at risk.
+
+§1 THE WIRING, read from the live compiled model (never typed):
+  AU_PI_GAP -> AU_PQ_TARGET   a_pQ_pi_w = +0.0000700000  (= a_pQ_pi/100)
+  the host EC speed           au_ecm_pac_pq = +0.0490857257
+  per-quarter loop gain a_pQ_pi_w * ec * 100 = 3.4360e-04 (the pre-registered arithmetic;
+  the 100 is the log-level -> %/q bridge closing the loop through policy.mod:123)
+
+§2 LEG 1 — SHIPPED, a one-off +1 %/q cost push to res_AU_PQ
+  object                    Q1        Q4        Q8       Q20       Q40       Q80
+  AU_PI_GAP %/q        1.00000  -0.08756  -0.05701  -0.03036  -0.01004   0.01128
+  price LEVEL %        1.00000   1.20723   1.06547   0.66248   0.19247   0.33618
+  inflation %%/q       1.00000  -0.06408  -0.04248  -0.03018  -0.01516   0.01355
+  GDP %                0.00000  -0.20503  -0.30850  -0.25168  -0.01186   0.12122
+
+§3 LEG 2 — the SAME model with a_pQ_pi_w = 0 (the component's own counterfactual)
+  price LEVEL %        1.00000   1.20669   1.06509   0.66243   0.19261   0.33604
+  inflation %%/q       1.00000  -0.06411  -0.04245  -0.03016  -0.01516   0.01355
+
+§4 WHAT THE COMPONENT IS WORTH (LEG 1 - LEG 2), pp of the price level:
+  difference         -3.55e-13  5.45e-04  3.77e-04  4.29e-05 -1.41e-04  1.46e-04
+  cumulative % of the LEG-1 price level at Q80: 0.043%
+
+§5 PERSISTENCE, the property backward indexation actually governs:
+  quarters for the price-level deviation to cover half its distance to its own Q80
+  value — WITH the channel 20, WITHOUT it 20.
+  long-run price level: WITH +0.33618 %, WITHOUT +0.33604 % (difference +1.456e-04)
+
+WALL G1 the component AMPLIFIES the price-level response in the direction of the
+        shock (a_pQ_pi > 0 is production's sign: above-anchor inflation raises the
+        DESIRED price level). Q80 difference +1.456e-04 : true
+WALL G2 the positive-feedback loop is BOUNDED — the price-level response is finite
+        and under 100% at Q80 (+0.33618%) : true
+
+NEGATIVE CONTROL — LEG 2 is a genuinely different simulation. If the component were
+  inert, LEG 1 and LEG 2 would be IDENTICAL; measured max|LEG1-LEG2| = 5.446563e-04 over 80
+  quarters, which is what WALL G1 reads. ⚠ Note what this does NOT prove: a nonzero
+  difference shows the channel transmits, not that it is LARGE. It is small, and §6
+  says why in the model's own numbers rather than by argument.
+
+PARAMETER RESTORATION asserted (no override left applied): true
+
+§6 WHY IT IS SMALL, AND IT IS THE COMPANION NOT THE WEIGHT.
+WALL 6 reads this component at ratio 1.281e-03 against a wall of 1e-3 — the THINNEST
+margin of any declared component in the twin, and thinner than the block's own
+AU_PIW_GAP (4.311e-03) and AU_Y_GAP (2.436e-03). The weight is not the reason:
+a_pQ_pi_w = 7.0e-05 is one third of |a_pQ_i_w| = 2.1e-04, whose component reads
+1.369e-01. The reason is the MINTED h, and the h is a function of the state's
+PERCEIVED persistence: this block's companion is BLOCK-DIAGONAL (every cross-state h
+in the mint is EXACTLY zero), and au_pq_pigap_ar_L1 estimates at 0.2092 against
+au_i_gap_ar_L1 at 0.9775. A PAC expectation is a discounted forward SUM, so a state
+the agents believe mean-reverts in ~1.3 quarters contributes almost nothing to it,
+however large its target weight.
+⚠ THAT IS A STATEMENT ABOUT THE TWIN'S REDUCED COMPANION, NOT ABOUT PRODUCTION.
+Production's pQ_nm expectation runs on a 22-state gap-space belief VAR in which
+pi_au_gap is predicted BY the other states, not only by its own lag. The twin's
+diagonal AR(1) companion cannot represent that, so it prices a persistence the
+economy may well generate through other states. This is the scoping §5 STATE
+question — "grow the states or justify the reduced companion per block, measured" —
+and this probe is that measurement for pQ_nm: JUSTIFIED FOR NOW, SIZED, and named.
+
+PIGAP CHANNEL PROBE: PASS — the indexation channel transmits, with production's sign

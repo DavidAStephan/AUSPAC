@@ -57,9 +57,14 @@
 // for the §1.-73 preprocessor reason.
 //
 // ⚠ NOMINAL INDETERMINACY, disclosed and expected. With wages homogeneous in prices
-// and prices homogeneous in wages, the nominal LEVEL has a unit root: nothing in the
-// twin anchors it, because the policy block is a reduced-form AR rather than a Taylor
-// rule and there is no inflation target. The REAL dimension is still pinned — the real
+// and prices homogeneous in wages, the nominal LEVEL has a unit root. ⚠ THE REASON GIVEN
+// HERE IS STALE AND THE CONCLUSION IS NOT: it read "nothing in the twin anchors it,
+// because the policy block is a reduced-form AR rather than a Taylor rule and there is no
+// inflation target" [superseded] — both halves false since §1.-79, which migrated
+// production's own anchor law (AU_PIBAR) and its Taylor rule. The unit root itself is
+// UNCHANGED and is register debt D3, still unpaid: an anchor law that is itself a random
+// walk in levels does not pin the level. Corrected at §1.-99's follow-up; found by
+// Check T CLASS C. The REAL dimension is still pinned — the real
 // wage gap follows an AR(1) with root 1 - (ec_wage + ec_price) — so the loop is stable
 // where it needs to be and indeterminate where the twin has no anchor. Inflation
 // responses over a finite horizon remain meaningful, which is what the parity legs
