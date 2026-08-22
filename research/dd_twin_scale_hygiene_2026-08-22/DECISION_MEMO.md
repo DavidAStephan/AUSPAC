@@ -115,5 +115,20 @@ The session stops here for **R-S1** and **R-S2**. The port is left **APPLIED** s
 can read the green battery on disk; the tree is dirty for the human, who commits. If R-S1 is
 declined, `git checkout` of the `dd_twin/` sources reverts the port and the scale-hygiene pass
 alone stands (`after_s3/` is its archived battery).
+---
 
-### RULING (principal, 2026-__-__):
+## RULING (principal, 2026-08-22): **"ok, commit push then keep working on implementation"**
+
+Taken on the memo above, immediately after it was presented. Recorded here per the §1.-87
+pattern, and **disclosed as delegated** — the instruction ratifies the memo's recommendations
+rather than naming them one by one, so both are implemented as recommended and each is one line
+to flip:
+
+* **R-S1 → A, LIFT.** The §1.-90 kill is lifted; the consumption state port STAYS APPLIED and is
+  recorded as DONE (session 1) in the roadmap ledger. Stage 3's rollout proceeds in the scoping
+  §4 order.
+* **R-S2 → (a), the recommended restatement.** The PF harness's absolute wall becomes a STOPPING
+  rule measured in the model's own units, and `pf_phase2_probe`'s gate moves onto the RELATIVE
+  residual it already computes. Executed as its own pre-registered change with a
+  visibly-failing negative control and a published before/after
+  (`DECISION_RULE_RS2.md`, `FINDINGS_RS2.md`).

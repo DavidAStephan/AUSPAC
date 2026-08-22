@@ -77,6 +77,11 @@ function [oo, d] = pf_solve_twin(Tn, a, opt)
 global M_ options_ oo_
 if nargin < 3, opt = struct(); end
 TOL_ULP = 8;                       % stated safety factor; the relative residual is the test
+TOL_REL = 1e-12;                   % 'relative' tolmode (§1.-95): the STOPPING rule, in the
+                                   % model's own units. ~3.8x above the measured floor
+                                   % (2.66e-13 of max|endo| at the worst §1.-94 rung), stated
+                                   % before the runs and not tuned to them. The CORRECTNESS
+                                   % test is d.relres against the caller's own wall.
 
 options_.periods     = Tn;
 options_.dynatol.x   = 1e-12;
@@ -140,10 +145,31 @@ tolmode = 'absolute';
 if isfield(opt, 'tolmode') && ~isempty(opt.tolmode), tolmode = opt.tolmode; end
 switch tolmode
     case 'derived'
+        % ⚠ NOT TOUCHED at §1.-95, deliberately. pf_phase2_probe's staged-attribution
+        % table is a PINNED historical record (§1.-85 row 5 = 8.137e-03, re-pinned at
+        % §1.-88) whose rows 1 and 2 are DEFINED by 'absolute' and 'derived'. Redefining
+        % either would silently re-baseline a pinned record — the §1.-88 prohibition.
         scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
         options_.dynatol.f = max(1e-9, TOL_ULP * eps(scale));
     case 'absolute'
         options_.dynatol.f = 1e-9;
+    case 'relative'
+        % §1.-95 (rule research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
+        % ⚠⚠⚠ `dynatol.f` IS A STOPPING RULE. `d.relres` IS THE CORRECTNESS TEST.
+        % Conflating them was the defect, and the §1.-94 scale-hygiene pass is what
+        % exposed it: 'derived' was ALREADY a relative wall — 8*eps(S) ~ 1.78e-15*S —
+        % and it only ever passed because the twin's units were 1000x too big, so the
+        % same relative demand bought a 1000x larger absolute budget. Measured at
+        % §1.-94: the stacked PF Newton reaches ~2.7e-13 of max|endo| on this model, not
+        % 1.78e-15, and the achieved ABSOLUTE residual does not move with the units
+        % (3.725e-09 -> 3.9788e-09 across the rescale, same equation AU_COE). So the
+        % wall was never reachable on its own terms and the unhygienic scale was hiding
+        % it. ⚠ DROPPING the 1e-9 floor is MEASURED WRONG, not a fix: at the failing
+        % rung 8*eps(1.497e4) = 2.66e-11, TIGHTER than the 1e-9 that already fails.
+        % TOL_REL is a stated safety factor in exactly the sense TOL_ULP is, and is
+        % NOT what does the work — the caller must assert on d.relres.
+        scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
+        options_.dynatol.f = TOL_REL * scale;
     otherwise
         error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
 end

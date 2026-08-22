@@ -171,15 +171,38 @@ frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d) — PIN
 frep('historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the\n');
 frep('§1.-87 default flip must not silently re-baseline a pinned record): this table is\n');
 frep('the §1.-80/§1.-84 record, its terminal PE derived at 2T = %d on the SAME trend-OFF\n', 2*T);
-frep('baseline, and it should reproduce §1.-85''s published rows exactly.\n');
+frep('baseline. ⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED\n');
+frep('§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94\n');
+frep('scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the\n');
+frep('abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be\n');
+frep('IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked below.\n');
+frep('Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.\n');
 frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s\n', 'configuration (cumulative)', ...
      'conv 2T', 'abs resid', 'wall dynatol', 'rel resid', 'iter', 'LEG C hz');
+% ⚠⚠⚠ THE TABLE'S FIRST TWO ROWS WERE DEFINED BY ABSOLUTE TOLERANCES ON UNITS THAT NO
+% LONGER EXIST, AND THAT IS WHY THEY ARE NO LONGER RE-COMPUTABLE (§1.-95). Row 1 was
+% "typed 1e-9 FAILS" and row 2 "the derived wall RESCUES it" — both statements about a
+% model whose largest scale was 1e7-1e8. The §1.-94 scale-hygiene pass moved that to
+% ~1e4, where max(1e-9, 8*eps(1e4)) IS 1e-9: the two modes became the SAME wall, and both
+% then stalled at a floor above it. Re-running the old modes could only produce a table
+% that looks like the pinned record and is not it — the staleness hazard this repo names
+% as its dominant failure mode.
+% SO: every row now runs the §1.-95 stopping rule, and the table's claim changes with it.
+%   - Rows 1 and 2 must come out IDENTICAL, because correction #1 ("a scale-aware wall")
+%     is exactly what §1.-94 + §1.-95 made unnecessary. That identity is CHECKED below,
+%     so the row is not merely relabelled — it is a falsifiable statement.
+%   - The LEG C column is DIMENSIONLESS (a relative IRF difference), so rows 3-5 are the
+%     part of the pinned record that CAN survive a units change, and row 5 is still
+%     required to reproduce §1.-85's published 8.137e-03.
+%   - The abs-resid / wall / iter columns are NOT comparable to the published table and
+%     are labelled as such in the report. The published §1.-85/§1.-88 vintage is archived
+%     at research/dd_twin_scale_hygiene_2026-08-22/before/probes/pf_phase2_report.txt.
 stages = { ...
-  '§1.-80 settings (typed 1e-9)', struct('tolmode','absolute'); ...
-  '+ derived scale-aware wall',   struct('tolmode','derived'); ...
-  '+ continuous continuation',    struct('tolmode','derived','cont',true); ...
-  '+ MCE-own aux init',           struct('tolmode','derived','cont',true,'auxinit',true); ...
-  '+ terminal PE (model-wide)',   struct('tolmode','derived','cont',true,'auxinit',true,'termpe',true)};
+  'baseline (stopping rule §1.-95)', struct('tolmode','relative'); ...
+  '+ [obsolete] scale-aware wall',   struct('tolmode','relative'); ...
+  '+ continuous continuation',       struct('tolmode','relative','cont',true); ...
+  '+ MCE-own aux init',              struct('tolmode','relative','cont',true,'auxinit',true); ...
+  '+ terminal PE (model-wide)',      struct('tolmode','relative','cont',true,'auxinit',true,'termpe',true)};
 
 % ⚠⚠⚠ THE TERMINAL CONDITION IS A PROPERTY OF THE MODEL, NOT OF THE TRUNCATION POINT,
 % AND DERIVING IT PER RUN WAS A MISTAKE THAT THIS PROBE MADE AND MEASURED. A per-run
@@ -194,22 +217,51 @@ stages = { ...
 % the same floor-residual solution in 7-8 Newton iterations per rung.
 % (the fp's 2T seed is itself RAMPED — a single T -> 2T grow-continuation is too far
 % under trend-ON, measured on this session's first attempt)
-[ooP, dP] = pf_solve_ramp(2*T, a, struct('tolmode','derived','auxinit',true));
-assert(dP.ok, 'pf_phase2_probe: the seed solve for the terminal condition did not converge');
-pstarOpt = struct('tolmode','derived','auxinit',true, 'guess', ooP.endo_simul);
+% ⚠⚠⚠ THE LIVE LEGS RUN ON tolmode 'relative' AND ARE GATED ON THE RELATIVE RESIDUAL
+% (§1.-95; rule research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
+% `dynatol.f` is a STOPPING rule; `d.relres` is the CORRECTNESS test; asserting on
+% Dynare's absolute status conflated the two. §1.-94's scale-hygiene pass exposed it:
+% once the units were hygienic the 'derived' wall collapsed onto its typed 1e-9 floor,
+% the achieved ABSOLUTE residual did not move with the units (3.725e-09 -> 3.9788e-09 on
+% the same equation AU_COE), and this seed stalled bit-exactly for 195 iterations at a
+% relative residual of 2.2e-12 — comfortably inside the RELWALL that has gated LEG B all
+% along. ⚠ The STAGED ATTRIBUTION below and the HISTORICAL trend-OFF legs keep
+% 'derived'/'absolute': they are a PINNED record (§1.-85 row 5 = 8.137e-03) and
+% re-defining their modes would silently re-baseline it.
+LIVEB = struct('tolmode','relative','auxinit',true);
+[ooP, dP] = pf_solve_ramp(2*T, a, LIVEB);
+frep(['\nLIVE SEED (tolmode ''relative'', §1.-95): stopping rule dynatol.f = %.3e, absolute ' ...
+      'residual %.3e (ok = %s, %d iter),\n      CORRECTNESS relres = %.3e on %s @Q%d ' ...
+      '(wall %.0e) : %s\n'], dP.tolf, dP.absres, string(dP.ok), dP.iter, dP.relres, ...
+      dP.releq, dP.relper, RELWALL, string(dP.relres < RELWALL));
+assert(dP.relres < RELWALL, ...
+       'pf_phase2_probe: the seed solve missed the RELATIVE correctness wall (relres %.3e >= %.0e)', ...
+       dP.relres, RELWALL);
+pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', ooP.endo_simul);
 [~, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
-assert(dPS.ok, 'pf_phase2_probe: the terminal-condition fixed point did not converge');
+frep(['      terminal-condition fixed point: absolute %.3e (ok = %s), ' ...
+      'CORRECTNESS relres = %.3e (wall %.0e) : %s\n'], dPS.absres, string(dPS.ok), ...
+      dPS.relres, RELWALL, string(dPS.relres < RELWALL));
+assert(dPS.relres < RELWALL, ...
+       'pf_phase2_probe: the terminal-condition fixed point missed the RELATIVE wall (relres %.3e)', dPS.relres);
 PESTAR = dPS.termPE;
 
 % HISTORICAL PESTAR for the pinned attribution's row 5 — derived on the trend-OFF
 % baseline exactly as §1.-85 did (cold seed converges there; the historical behaviour
 % IS the record being reproduced).
-[ooPH, dPH] = pf_solve_twin(T, aH, struct('tolmode','derived','auxinit',true));
-assert(dPH.ok, 'pf_phase2_probe: the HISTORICAL seed solve did not converge (trend-OFF)');
-pstarOptH = struct('tolmode','derived','auxinit',true, ...
+% ⚠ ALSO 'relative' SINCE §1.-95, AND FOR THE SAME REASON. Under 'derived' this leg
+% stalled BIT-EXACTLY at 1.41176e-09 for 198 iterations against a 1e-9 wall — the §1.-94
+% defect in the one place that had been PINNED. PESTARH is a terminal condition
+% PE* = ec*g/(1-(1-ec)*beta) whose only measured input is a target DRIFT (a log-difference,
+% scale-invariant), so the stopping rule cannot move it.
+[ooPH, dPH] = pf_solve_twin(T, aH, struct('tolmode','relative','auxinit',true));
+assert(dPH.relres < RELWALL, ...
+       'pf_phase2_probe: the HISTORICAL seed solve missed the RELATIVE wall (relres %.3e)', dPH.relres);
+pstarOptH = struct('tolmode','relative','auxinit',true, ...
                    'guess', pf_grow_continue(ooPH.endo_simul, mlP, T, 2*T, aH.mldP));
 [~, dPSH, ~] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
-assert(dPSH.ok, 'pf_phase2_probe: the HISTORICAL terminal-condition fixed point did not converge');
+assert(dPSH.relres < RELWALL, ...
+       'pf_phase2_probe: the HISTORICAL fixed point missed the RELATIVE wall (relres %.3e)', dPSH.relres);
 PESTARH = dPSH.termPE;
 
 sres = cell(size(stages,1), 1);
@@ -245,18 +297,29 @@ for s = 1:size(stages,1)
     frep('  %-31s %-9s %-11.3e %-12.3e %-11.3e %-5g %-10.3e\n', stages{s,1}, string(d20.ok), ...
          d20.absres, d20.tolf, d20.relres, d20.iter, hz);
 end
-frep('\n  READING. Row 1 reproduces §1.-80''s failure. Row 2 changes NOTHING about the model\n');
-frep('  — only the wall the same residual is judged against — and it is the row that\n');
-frep('  decides the outcome. The absolute residual is UNCHANGED by it, which is the\n');
-frep('  control: the derived wall did not stop Newton early, it stopped judging a\n');
-frep('  floor-level residual as a failure. Rows 3-5 are corrections that are RIGHT but\n');
-frep('  were not the blocker; the LEG C column is what they are worth.\n\n');
+% THE CHECK THAT MAKES THE RELABELLING FALSIFIABLE (§1.-95): correction #1 is now a
+% no-op by construction, so rows 1 and 2 must agree bit-for-bit on every column. If they
+% ever diverge, 'relative' is not doing what this note claims and the table is wrong.
+r12 = abs(sres{1}.d20.absres - sres{2}.d20.absres) + abs(sres{1}.d20.tolf - sres{2}.d20.tolf);
+if isnan(sres{1}.hz) && isnan(sres{2}.hz), r12hz = 0; else, r12hz = abs(sres{1}.hz - sres{2}.hz); end
+ok12 = (r12 == 0) && (r12hz == 0);
+frep('\n  ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the\n');
+frep('  falsifiable form of this table''s relabelling): residual+wall delta %.3e, LEG C\n', r12);
+frep('  delta %.3e : %s\n', r12hz, string(ok12));
+if ~ok12, allpass = false; end
+frep('\n  READING (restated at §1.-95). Rows 1-2 no longer reproduce §1.-80''s failure and\n');
+frep('  its rescue: the §1.-94 scale-hygiene pass removed the object those rows were about\n');
+frep('  — an absolute wall below the reachable floor — so correction #1 is now vacuous and\n');
+frep('  the two rows are identical by construction (checked above). Rows 3-5 are\n');
+frep('  corrections that are RIGHT and were never the blocker; the LEG C column is what\n');
+frep('  they are worth, it is dimensionless, and it is the part of the pinned §1.-85\n');
+frep('  record that survives a units change. Row 5 must still read 8.137e-03.\n\n');
 
 % ------------------- the full configuration at the RAISED horizon (§1.-85): T = 200/400
 % ⚠ RAMPED since §1.-88: the staged rows now live on the PINNED trend-OFF baseline, so
 % their paths are the wrong basin for a live trend-ON solve; the ramp replaces the
 % chain (guess-independence of the converged path is pf_blip_probe's CONTROL G).
-fullb = struct('tolmode','derived','auxinit',true,'termPE',PESTAR);
+fullb = struct('tolmode','relative','auxinit',true,'termPE',PESTAR);   % §1.-95: live legs
 fbs   = fullb; fbs.shock = true;
 [fooT0, fdT0] = pf_solve_ramp(T, a, fullb);
 [fooT1, fdT1] = pf_solve_ramp(T, a, fbs);

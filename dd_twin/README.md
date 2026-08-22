@@ -619,6 +619,42 @@ for the production model.**
     at its first `pval` call through that route (fixed; `run_parity.m` always had it).
     And the battery must invoke parity/gates through `run_parity.m`/`run_gate_only.m` —
     the standing does-not-compile trap.
+- ⚠⚠⚠ **`dynatol.f` IS A STOPPING RULE; `d.relres` IS THE CORRECTNESS TEST — AND THE GATE NOW
+  SAYS SO** (§1.-95, the principal's R-S2 ruling; rule + memo in
+  `research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md` / `FINDINGS_RS2.md`).
+  `pf_solve_twin`'s header had stated this doctrine since §1.-81 and only the GATE had never been
+  moved onto it: `pf_phase2_probe` asserted on Dynare's absolute `status`. §1.-94's scale-hygiene
+  pass made that untenable — the `max(1e-9, 8*eps(scale))` wall collapsed onto its typed floor and
+  the seed stalled bit-exactly for 195 iterations at a relative residual of 2.2e-12, comfortably
+  inside the RELWALL that had gated LEG B all along.
+  - **New `opt.tolmode = 'relative'`**: `dynatol.f = TOL_REL*scale`, `TOL_REL = 1e-12`, stated
+    before the runs and NOT tuned to them. `'derived'`/`'absolute'` are UNTOUCHED. The live legs
+    of `pf_phase2_probe` and all four solves in `pf_exhibit_setup` use it; the gates are
+    `d.relres < RELWALL` (1e-10, unchanged), with `ok`/`absres`/`tolf` reported beside.
+  - ⚠ **Dropping the `max(1e-9, ...)` floor is MEASURED WRONG, not a fix**: at the failing rung
+    `8*eps(1.497e4)` = 2.66e-11, TIGHTER than the 1e-9 that already failed. The old wall was
+    always relative at ~1.78e-15 and only passed because the units were 1000x too big.
+  - **Result**: the 195-iteration stall converges in **7**, to a correctness residual of 6.297e-16.
+    `PF PHASE-2: PASS`, LEG C **1.178e-04** under the UNWIDENED 1e-3, §6.3 `ALL WALLS PASS`, every
+    negative control still firing.
+  - ⚠⚠⚠ **A RECORD PINNED BY AN ABSOLUTE TOLERANCE CANNOT SURVIVE A UNITS CHANGE, EVEN IF THE CODE
+    COMPUTING IT DOES NOT MOVE.** `pf_phase2_probe`'s staged attribution pinned rows 1-2 as "typed
+    1e-9 FAILS / the derived wall RESCUES it" — statements about a model whose largest scale was
+    1e7-1e8. After §1.-94 the two modes are the SAME wall and both stall above it (bit-exactly
+    1.41176e-09 for 198 iterations, in the one leg that had been pinned). The table is RESTATED
+    and the restatement is FALSIFIABLE: every row runs the stopping rule, **rows 1 and 2 must now
+    be IDENTICAL** (checked in-probe, reads 0.000e+00, and sets `allpass`), the DIMENSIONLESS
+    LEG C column is the part that crosses a units change, and the abs-resid/wall/iter columns are
+    labelled not-comparable with the published vintage cited. **Pin a record to a model VINTAGE,
+    not merely to a horizon and a baseline** — row 5's LEG C moved 8.137e-03 -> 9.836e-03 and the
+    cause is the LIVE STATE PORT (the twin-PF consumption peak moved +23% over the same interval),
+    not the wall.
+  - ⚠ **NAMED, NOT FIXED**: `TOL_REL` normalises by `max|endo|` while `relres` normalises PER
+    EQUATION, and that ratio runs to ~87 here — so 1e-12 permits a relative residual up to the
+    correctness wall itself, and §6.3's SR/E2 solves land at 8.76e-11 / 9.05e-11 against 1e-10.
+    Tightening is not free (1e-13 is BELOW the reachable floor). A per-equation stopping rule is
+    the principled answer and `options_.dynatol.f` is a single ∞-norm scalar that cannot express
+    one — the §1.-93 B1 tension one level milder.
 - ⚠⚠⚠ **THE TWIN IS ON A HYGIENIC SCALE, AND WHAT THAT PAID FOR** (§1.-94, the principal's
   ruling **S** on §1.-93; rule + before/after + memo in
   `research/dd_twin_scale_hygiene_2026-08-22/`; new `probes/scale_inventory.m`,

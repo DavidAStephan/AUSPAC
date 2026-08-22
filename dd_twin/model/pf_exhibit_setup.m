@@ -37,6 +37,11 @@ function S = pf_exhibit_setup(T, bwfn)
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. MATLAB segfaults at teardown
 % after PF runs (§1.-66) — callers judge by their report token, never the exit code.
 
+% ⚠ EVERY SOLVE HERE RUNS ON tolmode 'relative' SINCE §1.-95 (rule
+% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md). `dynatol.f` is the
+% STOPPING rule in the model's own units; the CORRECTNESS test is `d.relres`, which each
+% exhibit reports and gates on. The 'derived' mode is kept for pf_phase2_probe's PINNED
+% staged-attribution record only — see the long note there.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_exhibit_setup: CWD must be dd_twin/model');
 global M_
 
@@ -83,16 +88,16 @@ S.mlP = S.a.mlP;
 % ⚠ RAMPED since §1.-88: under the trend-ON default a cold flat guess at T = 200
 % DIVERGES (measured — see pf_solve_ramp); the ramp reaches the same solution at
 % floor residuals.
-[S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, struct('tolmode','derived','auxinit',true));
+[S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, struct('tolmode','relative','auxinit',true));
 assert(S.dT0.ok, 'pf_exhibit_setup: the seed solve for the terminal condition did not converge');
 % ⚠ the fp's 2T seed must itself be RAMPED: a single 200-quarter grow-continuation
 % (T -> 2T) is too far under trend-ON (measured — the fp's first solve failed on it;
 % the same path chained in <=100-quarter steps solves in 8 iterations per rung).
-[oo2Tseed, d2Tseed] = pf_solve_ramp(2*T, S.a, struct('tolmode','derived','auxinit',true));
+[oo2Tseed, d2Tseed] = pf_solve_ramp(2*T, S.a, struct('tolmode','relative','auxinit',true));
 assert(d2Tseed.ok, 'pf_exhibit_setup: the 2T ramp seed did not converge');
-pstarOpt = struct('tolmode','derived','auxinit',true, 'guess', oo2Tseed.endo_simul);
+pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', oo2Tseed.endo_simul);
 [S.oo2T0, S.d2T0, S.fpPS] = pf_solve_fp(2*T, S.a, pstarOpt, S.binfo, 1e-4, 40);
 assert(S.d2T0.ok, 'pf_exhibit_setup: the terminal-condition fixed point did not converge');
 S.PESTAR = S.d2T0.termPE;
-S.fullb  = struct('tolmode','derived','auxinit',true,'termPE',S.PESTAR);
+S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR);
 end
