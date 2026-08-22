@@ -1,0 +1,120 @@
+dd-twin consumption block — ESTIMABLE composite-target pilot
+companion: esat_consumption (var_model, 6 members since the §1.-90 state port:
+  AU_HH_OCOR_L growth [kind dd] · AU_I_GAP [ll @ a_c_i] · AU_PI_GAP [ll @ a_c_pi]
+  · AU_YH_RATIO [ll @ a_c_pv_yh, the §1.-72 54.6% state through the PV anchor]
+  · AU_Y_GAP [ll @ a_c_pv_ygap] · AU_U_GAP [ll @ a_c_pv_ugap] — the direct
+  loadings a_c_y = a_c_u = 0 stay production's own zeros; the Y/U weights are
+  pv-of-yh content, not direct target content)
+I(1)-idiom verdict (R-B2): every NEW member is STATIONARY — the question
+resolves to the existing §1.-71 kind-dd growth member; the {c_star, c_bel}
+pair idiom stays the recorded answer for genuinely trending members (trade's wdr).
+named debt: a_c_PAYG (-0.2387 companion-space) — no constructible tau_PAYG_gap
+on the bridge; NOT wired at an invented weight (the Check-J failure mode).
+
+estimated:
+  au_consumption_tar_const     = +5.0219521294
+  au_hh_ocor_drift             = +0.0071405104
+  au_hh_ocor_ar_L1             = +0.0811871813
+  au_i_gap_ar_L1               = +0.9706709324
+  au_c_pigap_ar_L1             = +0.1545886895
+  au_c_ygap_ar_L1              = +0.6652310319
+  au_c_ugap_ar_L1              = +0.8887432498
+  au_ecm_pac_consumption       = +0.1293375707
+  au_hh_cor_pac_L1             = -0.0985291850
+
+imposed (coefficient policy: targets imposed, disclosed):
+  au_hh_dir                    = +1.0000000000000000
+  a_c_i                        = -0.0114558472553699
+  au_beta_discount_consumption = +0.9800000000000000
+
+imposed-with-citation, READ from dynare/aux/model_object.json (§1.-90 state
+port; never typed — the .mod literals are placeholders overwritten at run time):
+  a_c_pi                       = +0.0114558472553699
+  a_c_yh                       = +1.0000000000000000
+  rho_yh_aux                   = +0.7837000000000000
+  a_yh_y                       = +0.1200000000000000
+  a_yh_u                       = -0.0700000000000000
+  w_qn_c_sum                   = +0.9786999999999999
+  (a_c_pi = live/100, the companion-space bridge; w_qn_c_sum = the four
+   industry weights whose weighted gap sum the aggregate AU_Y_GAP replaces;
+   AU_YH_RATIO is a deterministic belief filter, res identically 0, initial
+   condition 0 at the first jointly-finite gap date — burn-in to rangePAC
+   decays any initial displacement by rho^13 = 4.207e-02)
+
+PV-ANCHOR target weights, DERIVED from the twin's own companion (attempt-1
+restatement — au_pac.mod:2140 loads the yh channel as a_c_yh*pv_yh, a_c_pv=1;
+w' = (1-beta)*e_yh'*inv(I-beta*F) over [yh, Y_GAP, U_GAP]):
+  a_c_pv_yh                    = +0.0862165587522740
+  a_c_pv_ygap                  = +0.0285086415572117
+  a_c_pv_ugap                  = -0.0004583726184089
+  comparator (WARNING, never a wall): production's belief-companion pv_yh
+  literal loads yh_ratio_hat at +0.1534 (au_pac.mod:2753) vs the twin's
+  own-companion +0.0862 — different companions, same construction.
+
+comparators (production values; WARNINGS, never walls):
+  au_i_gap_ar_L1 vs belief a1_i     : +0.9707 vs +0.9300
+  au_ecm_pac_consumption vs b0_c    : +0.1293 vs +0.2006  (different objects:
+    EC onto a trending O-target vs onto the stationary c_hat gap — §7 of the scoping doc)
+
+minted PAC expectation parameters:
+  h_pac_consumption_component1_constant                    = +0.0073123814500874
+  h_pac_consumption_component1_var_AUX_DIFF_10_lag_1       = +0.0112813113545040
+  h_pac_consumption_component1_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_Y_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  pac_consumption_component1_pac_growth_neutrality_correction = +0.1463193627663620
+  h_pac_consumption_component2_constant                    = +0.0000000000000000
+  h_pac_consumption_component2_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_I_GAP_lag_1          = +0.1058506888142776
+  h_pac_consumption_component2_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_Y_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component3_constant                    = +0.0000000000000000
+  h_pac_consumption_component3_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_PI_GAP_lag_1         = +0.0033752178590429
+  h_pac_consumption_component3_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_Y_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component4_constant                    = +0.0000000000000000
+  h_pac_consumption_component4_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_YH_RATIO_lag_1       = +0.0431994559919971
+  h_pac_consumption_component4_var_AU_Y_GAP_lag_1          = +0.0149382505333120
+  h_pac_consumption_component4_var_AU_U_GAP_lag_1          = -0.0001627231431651
+  h_pac_consumption_component5_constant                    = +0.0000000000000000
+  h_pac_consumption_component5_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_Y_GAP_lag_1          = +0.0281308349878228
+  h_pac_consumption_component5_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component6_constant                    = +0.0000000000000000
+  h_pac_consumption_component6_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component6_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component6_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component6_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component6_var_AU_Y_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component6_var_AU_U_GAP_lag_1          = +0.0676179813915208
+
+unrolled PAC expectation (the SHAPE is the thing to read — it must load
+GROWTH states, not log levels):
+// This file has been generated by Dynare (22-Aug-2026 09:23:48).
+h_pac_consumption_component1_constant+a_c_i*h_pac_consumption_component2_constant+a_c_pi*h_pac_consumption_component3_constant+a_c_pv_yh*h_pac_consumption_component4_constant+a_c_pv_ygap*h_pac_consumption_component5_constant+a_c_pv_ugap*h_pac_consumption_component6_constant + (h_pac_consumption_component1_var_AUX_DIFF_10_lag_1+a_c_i*h_pac_consumption_component2_var_AUX_DIFF_10_lag_1+a_c_pi*h_pac_consumption_component3_var_AUX_DIFF_10_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AUX_DIFF_10_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AUX_DIFF_10_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AUX_DIFF_10_lag_1)*diff(AU_HH_OCOR_L(-1))
+ + (h_pac_consumption_component1_var_AU_I_GAP_lag_1+a_c_i*h_pac_consumption_component2_var_AU_I_GAP_lag_1+a_c_pi*h_pac_consumption_component3_var_AU_I_GAP_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AU_I_GAP_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AU_I_GAP_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_PI_GAP_lag_1+a_c_i*h_pac_consumption_component2_var_AU_PI_GAP_lag_1+a_c_pi*h_pac_consumption_component3_var_AU_PI_GAP_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AU_PI_GAP_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AU_PI_GAP_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YH_RATIO_lag_1+a_c_i*h_pac_consumption_component2_var_AU_YH_RATIO_lag_1+a_c_pi*h_pac_consumption_component3_var_AU_YH_RATIO_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AU_YH_RATIO_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AU_YH_RATIO_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AU_YH_RATIO_lag_1)*AU_YH_RATIO(-1)
+ + (h_pac_consumption_component1_var_AU_Y_GAP_lag_1+a_c_i*h_pac_consumption_component2_var_AU_Y_GAP_lag_1+a_c_pi*h_pac_consumption_component3_var_AU_Y_GAP_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AU_Y_GAP_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AU_Y_GAP_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_U_GAP_lag_1+a_c_i*h_pac_consumption_component2_var_AU_U_GAP_lag_1+a_c_pi*h_pac_consumption_component3_var_AU_U_GAP_lag_1+a_c_pv_yh*h_pac_consumption_component4_var_AU_U_GAP_lag_1+a_c_pv_ygap*h_pac_consumption_component5_var_AU_U_GAP_lag_1+a_c_pv_ugap*h_pac_consumption_component6_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+
+growth-neutrality term:
+// This file has been generated by Dynare (22-Aug-2026 09:23:48).
+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))
+
+pac.print on the composite target succeeded: true
+
+CONSUMPTION BLOCK: ESTIMATED

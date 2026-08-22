@@ -1,7 +1,9 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-22 08:25:53
+run stamp: 2026-08-22 14:11:28
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM at Q1
 horizon: 346 quarters from 2026Q1 (DERIVED)
+  T_shk   = 346  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
+            baseline; equals the requested horizon — no step-down)
   T_ec    = 346  (quarters the mining EC at 0.034715 needs to park)
   T_valid = 400  (FINE partition, EXIT-WITHOUT-SETTLING — the §1.-87 ruled criterion:
             a share outside [0.5x,2x] of launch invalidates only if NOT settling;
@@ -134,6 +136,11 @@ STEP 3 BEFORE/AFTER (§1.-87 — the ruled criterion is the VERDICT above; legac
 NEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+0.010012/q on res_AU_PCOM) —
   control horizon Q300; ruled criterion reads T_valid = Q30, firing: X, IB_M, IB_NM, IH
   the criterion FIRES with mining among the firing shares : true
+
+NEGATIVE CONTROL (§1.-91): the shocked-path solvability machinery — a x100 shock
+  at the full requested horizon Q346: solved = false
+  the mega-shock does NOT solve the full horizon: the Newton-death class that
+  crashed §1.-90 is caught by the ladder (UNAVAILABLE/step-down, not a crash) : true
 
 COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):
   certified ll R0, 10% eps_pcom: dln_ib peak +0.473% @Q2 — TOTAL business investment

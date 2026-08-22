@@ -1,0 +1,33 @@
+dd-twin NAIRU PROBE A — death quarter / divergence-vs-marginality / NAIRU sweep (§1.-93)
+run stamp: 2026-08-22 14:02:00
+
+LEG A1 exact death quarter (no override, maxit 200, dynatol.f 1e-09): D = 312 of 346
+  CONTROL parsed D inside the §1.-92 rung bracket (300, 312] : true
+
+LEG A2(i) numerical sensitivity of the death quarter:
+  baseline         : D = 312
+  maxit 1000       : D = 312
+  dynatol.f 1e-8   : D = 347
+  both             : D = 347
+
+LEG A2(ii) trajectory on the longest solvable path (Q1..Q311): last value | 20q growth ratio |x(end)|/|x(end-20)|
+  AU_I_GAP     : +3.47841 | 1.006
+  AU_PI_GAP    : +0.53901 | 0.965
+  AU_Y_GAP     : +0.06010 | 0.951
+  AU_U_GAP     : -4.77490 | 0.957
+  AU_S_GAP     : -10.40371 | 1.024
+  AU_I10Y_GAP  : +1.79114 | 1.006
+  AU_YH_RATIO  : +0.04866 | 0.958
+  AU_PIBAR     : +0.85928 | 1.002
+  log(C/Y)     : -0.62571 | 1.001
+  geometric-growth flags: 
+
+LEG A3 fixed NAIRU shift (AU_UBAR lowered flat by delta pp from Q1): delta | D | max|dU_GAP| (pp) | terminal Y_GAP
+  0.00 | 312 | n/a | n/a
+  0.05 | 321 | n/a | n/a
+  0.10 | 347 | 0.2502 | +0.05779
+  0.25 | 347 | 0.2169 | +0.05750
+  0.50 | 347 | 0.1837 | +0.05702
+  CONTROL delta = 0 reproduces D exactly : true
+
+PROBE A: MARGINAL (numerical legs move D by 35 quarters; max D = 347)

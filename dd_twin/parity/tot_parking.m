@@ -101,14 +101,35 @@ if isempty(bad),  T_valid_coarse_legacy = T_max; else, T_valid_coarse_legacy = b
 if isempty(badf), T_valid_fine_legacy   = T_max; else, T_valid_fine_legacy   = badf - 1; end
 [T_valid, ews_fired, ews_late] = tp_exit_without_settling(shrf, T_max, SETTLE_FLOOR);
 T        = min(T_ec, T_valid);
-horizon_capped = T_ec > T_valid;
-[init, innov0, exon, last] = twin_baseline(T);
-sim0 = simul_backward_model(init, T, innov0);
-
-ishk = find(strcmp(exon, 'res_AU_PCOM'));
-assert(~isempty(ishk), 'tot_parking: res_AU_PCOM is not an exogenous of the joint model');
-X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
-sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+% ⚠⚠ §1.-91: THE SHOCKED PATH IS PROBED FOR SOLVABILITY LIKE THE BASELINE — the
+% §1.-77 doctrine applied to the OTHER path. Until now only the no-shock ladder
+% above existed, and the script ASSUMED the shocked simulation solves the derived
+% horizon; §1.-90 measured the failure mode (a state-port candidate made the
+% shocked path die at Q312 < T_ec, and the backward Newton death surfaced through
+% Dynare 7.0's broken failure-reporting path as a CRASH — the walls never wrote).
+% Now: step DOWN until both the no-shock and shocked simulations solve; every wall
+% below reads the SOLVED horizon; T2/T3 go UNAVAILABLE (not false, not crashed)
+% when T_ec exceeds it. The firing control for this machinery is at the end of the
+% script (a x100 shock that must NOT solve to the full horizon).
+T_req = T;
+cands = unique(min([T 300 240 180 120], T), 'stable');
+T_shk = 0;
+for cand = cands
+    try
+        [init, innov0, exon, last] = twin_baseline(cand);
+        sim0 = simul_backward_model(init, cand, innov0);
+        ishk = find(strcmp(exon, 'res_AU_PCOM'));
+        assert(~isempty(ishk), 'tot_parking: res_AU_PCOM is not an exogenous of the joint model');
+        X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
+        sim1 = simul_backward_model(init, cand, dseries(X1, last+1, exon));
+        T_shk = cand; break
+    catch
+    end
+end
+assert(T_shk > 0, 'tot_parking: the SHOCKED path does not solve at any probe horizon');
+T = T_shk;
+T_use = min(T_valid, T_shk);          % the horizon the long-run walls can actually read
+horizon_capped = T_ec > T_use;
 
 rs      = (last+1):(last+T);
 d_pcom  = sim1.AU_PCOM_L(rs).data  - sim0.AU_PCOM_L(rs).data;
@@ -120,6 +141,13 @@ d_Y     = log(sim1.AU_YER(rs).data)    - log(sim0.AU_YER(rs).data);
 theta = pval('theta_ibm');
 frep('shock: PERMANENT +%.1f%% commodity price level (pin convention), applied to res_AU_PCOM at Q1\n', shock_pct);
 frep('horizon: %d quarters from %s (DERIVED)\n', T, char(last+1));
+frep('  T_shk   = %d  (§1.-91: the SHOCKED path''s own solvable horizon, probed like the\n', T_shk);
+if T_shk < T_req
+    frep('            baseline — STEPPED DOWN from the requested %d: the shocked simulation\n', T_req);
+    frep('            does not solve the full horizon and the walls below read the solved one)\n');
+else
+    frep('            baseline; equals the requested horizon — no step-down)\n');
+end
 frep('  T_ec    = %d  (quarters the mining EC at %.6f needs to park)\n', T_ec, ec_m);
 frep('  T_valid = %d  (FINE partition, EXIT-WITHOUT-SETTLING — the §1.-87 ruled criterion:\n', T_valid);
 frep('            a share outside [0.5x,2x] of launch invalidates only if NOT settling;\n');
@@ -186,7 +214,7 @@ parked    = parkgap < 1e-6;
 if horizon_capped
     frep('WALL T2 mining investment parks: |Q%d - Q%d| = %.3e — UNAVAILABLE, not passed.\n', ...
          T, T-20, parkgap);
-    frep('        The EC needs Q%d and the baseline is only usable to Q%d. Reporting a\n', T_ec, T_valid);
+    frep('        The EC needs Q%d and the path is only usable to Q%d. Reporting a\n', T_ec, T_use);
     frep('        parking verdict off a degenerate path would be the §1.-72 error repeated\n');
     frep('        inside a wall instead of inside a comment.\n');
 else
@@ -202,8 +230,8 @@ frep('WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = %.6f vs the IMPOSED th
      lr_ratio, theta);
 if horizon_capped
     frep('        |diff| = %.3e — UNAVAILABLE, not passed, for the same reason as T2: this\n', abs(lr_ratio - theta));
-    frep('        is a LONG-RUN LIMIT and the baseline cannot reach it (EC needs Q%d, the\n', T_ec);
-    frep('        baseline is usable to Q%d).\n', T_valid);
+    frep('        is a LONG-RUN LIMIT and the path cannot reach it (EC needs Q%d, the\n', T_ec);
+    frep('        path is usable to Q%d).\n', T_use);
 else
     frep('        |diff| = %.3e (wall 1e-4) : %s\n', abs(lr_ratio - theta), string(lr_ok));
     if ~lr_ok, allpass = false; end
@@ -423,7 +451,7 @@ frep('  never at the terminal one. Growth consistency arrives with the supply si
 % as a decision memo and the criterion above IS the ruling. What remains of STEP 3 is
 % the publication duty: the legacy launch-band horizons beside the ruled one, and the
 % T2/T3 re-read the ruling requires, off the SAME simulations as the shipped walls.
-Hf   = min(T_ec, T_valid_fine_legacy);
+Hf   = min([T_ec, T_valid_fine_legacy, T]);   % §1.-91: capped by the SOLVED horizon
 mshr = sim_probe.AU_IB_M(pr).data ./ yv;
 frep('\nSTEP 3 BEFORE/AFTER (§1.-87 — the ruled criterion is the VERDICT above; legacy re-read):\n');
 frep('  T_valid: ruled (fine, exit-without-settling) = Q%d | legacy fine launch-band = Q%d |\n', ...
@@ -483,6 +511,31 @@ else
     frep('  cannot be demonstrated and the run does NOT stand\n');
 end
 if ~ctrl_fired, allpass = false; end
+
+% --- NEGATIVE CONTROL (§1.-91): the SHOCKED-PATH SOLVABILITY LADDER must be seen
+% failing (the §1.-56 doctrine — availability machinery that cannot be seen firing
+% proves nothing). A x100 commodity shock (+1000% of the +10% log shock, ~+9.5 in
+% the log level) is far outside the mining block's basin and must NOT solve at the
+% full requested horizon; that is exactly the §1.-90 Newton-death class the ladder
+% now catches as a step-down instead of a crash. The control varies the SHOCK, not
+% the iteration cap — a warm maxit control genuinely converges (the §1.-88 lesson).
+shk_ctrl_solved_full = false;
+try
+    Xc2 = innov0.data; Xc2(1, ishk) = Xc2(1, ishk) + 100*shock;
+    simc2 = simul_backward_model(init, T_req, dseries(Xc2, last+1, exon)); %#ok<NASGU>
+    shk_ctrl_solved_full = true;
+catch
+end
+frep('\nNEGATIVE CONTROL (§1.-91): the shocked-path solvability machinery — a x100 shock\n');
+frep('  at the full requested horizon Q%d: solved = %s\n', T_req, string(shk_ctrl_solved_full));
+if shk_ctrl_solved_full
+    frep('  the mega-shock SOLVED the full horizon, so the ladder cannot be seen firing —\n');
+    frep('  the control is VACUOUS and the run does NOT stand\n');
+    allpass = false;
+else
+    frep('  the mega-shock does NOT solve the full horizon: the Newton-death class that\n');
+    frep('  crashed §1.-90 is caught by the ladder (UNAVAILABLE/step-down, not a crash) : true\n');
+end
 
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
