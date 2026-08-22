@@ -3,5 +3,13 @@ var
 	AU_HH_OCOR_L
 	AU_HH_TARGET
 	AU_I_GAP
+	AU_PI_GAP
+	AU_U_GAP
+	AU_YH_RATIO
+	AU_Y_GAP
+	pe_c_ugap
+	pe_c_ygap
 	pe_i_gap
-	pe_ocor;
+	pe_ocor
+	pe_pi_gap
+	pe_yh;

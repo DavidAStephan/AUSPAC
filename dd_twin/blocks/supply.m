@@ -125,10 +125,17 @@ fprintf(fid, '  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production''s y
 fprintf(fid, '             EXACTLY, so loadings on it port with NO bridge.\n');
 fprintf(fid, '  AU_U_GAP   PERCENT class (pp) while production''s u_gap is FRACTION — so\n');
 fprintf(fid, '             every consumer of it carries its own visible /100.\n');
-fprintf(fid, '  AU_K*      $bn, a VISIBLE /1000 from the cvm $m investment flows. Load-bearing,\n');
-fprintf(fid, '             not cosmetic: dynatol.f is an ABSOLUTE residual tolerance (§1.-73),\n');
-fprintf(fid, '             so a stock carried in $m at ~8e6 would floor its accumulation\n');
-fprintf(fid, '             residual at ~1e-9 — the gate''s own wall.\n');
+fprintf(fid, '  AU_K*      $bn — and since §1.-94 SO ARE THE FLOWS, so the accumulation carries\n');
+fprintf(fid, '             NO bridge at all: build_dbase.m applies M_PER_BN once per series and a\n');
+fprintf(fid, '             second division inside the identity would be the double-bridge 1000x\n');
+fprintf(fid, '             (the §1.-84 ik_closure_probe was VOID on exactly that). Why $bn is\n');
+fprintf(fid, '             unchanged: dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a\n');
+fprintf(fid, '             stock carried in $m at ~8e6 would floor its accumulation residual at\n');
+fprintf(fid, '             ~1e-9 — the gate''s own wall.\n');
+fprintf(fid, '  AU_N       MILLIONS of persons since §1.-94 (it was persons, ~1.5e7 at launch and\n');
+fprintf(fid, '             7.1e7 by Q346), and AU_NSTAR_L / AU_NSUP_L / AU_LSUP_L are the log of\n');
+fprintf(fid, '             the SAME head-count unit — the error corrections and AU_PROD_TR only\n');
+fprintf(fid, '             mean anything if the two sides share a unit.\n');
 
 fprintf(fid, '\nWHAT THIS BLOCK OWES THE GATE (new walls this pass):\n');
 fprintf(fid, '  WALL 7  the capital accumulation identity inverts to machine zero\n');

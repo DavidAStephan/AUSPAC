@@ -1,0 +1,36 @@
+dd-twin fiscal — government consumption, SIMPLE kind=dd target
+run stamp: 2026-08-22 14:46:28
+estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
+
+SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
+a behavioural block: the twin gives it the standard long-run closure (a stable
+government SHARE of output, unit elasticity IMPOSED) and lets res_AU_G be the eps_g
+analogue. That is what opens the third parity exercise.
+
+estimated:
+  au_fisc_tar_const        = -1.6560503804
+  au_g_o_drift             = +0.0079247162
+  au_g_o_ar_L1             = -0.0909153682
+  au_ecm_pac_g             = +0.0283617844
+  au_g_pac_L1              = +0.2529375588
+
+imposed (disclosed):
+  au_g_share               = +1.0000000000   (stable government share in the long run)
+
+DEMAND DECOMPOSITION at 2026Q1, checkable arithmetic rather than an assumption:
+  government consumption share of GDP = 0.2290
+  remainder after C, IB_M, IB_NM, IH, X-M and G = inventories + statistical
+  discrepancy, measured at -0.16% of GDP.
+  ⚠ PUBLIC INVESTMENT IS NOT SEPARATELY IDENTIFIED — the remainder is far too small
+  to contain it, so it already sits inside one of the investment series. Disclosed
+  rather than double-counted, which is why this block ships CONSUMPTION only.
+
+NAMED DEBT: production's fiscal RULE is not ported. The twin has no debt, no deficit
+and no tax block, so a rule reacting to any of them would be reacting to nothing.
+
+minted PAC expectation parameters:
+  pac_g_pac_growth_neutrality_correction               = +0.2458107530344645
+  h_pac_g_constant                                     = +0.0036584635901121
+  h_pac_g_var_AUX_DIFF_11_lag_1                        = -0.0023719163428119
+
+FISCAL BLOCK: ESTIMATED

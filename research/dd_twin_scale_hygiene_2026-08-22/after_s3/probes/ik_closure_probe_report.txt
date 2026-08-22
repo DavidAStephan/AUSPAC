@@ -1,0 +1,25 @@
+dd-twin I/K CLOSURE PROBE — step (ii) step 2 (§1.-84, diagnostic only)
+run stamp: 2026-08-21 18:58:30
+decision rule PRE-REGISTERED at research/dd_twin_step_ii_2026-08-21/DECISION_RULE_step2.md
+hypothesis: the EXACT PIM self-closes at I/K = g_lvl + delta once step 1 supplies g;
+production's au_pac.mod:2364 log-linearised form is then NOT ported.
+
+trend-ON (shipped bgp,bgp) — solves to Q400; late window last 40 quarters
+  g_lvl (path-derived) = 0.005259/q; targets: delta_k+g = 0.018659, delta_h+g = 0.012439
+  (IB_M+IB_NM)/KB late = 0.018569  (Q1 0.020779)  vs target: rel gap -0.0048  settled: true
+  IH/KH          late = 0.012393  (Q1 0.012477)  vs target: rel gap -0.0037  settled: true
+
+trend-OFF (the control: ratios must settle at ~delta alone, S1.-82) — solves to Q520; late window last 40 quarters
+  g_lvl (path-derived) = 0.000000/q; targets: delta_k+g = 0.013400, delta_h+g = 0.007180
+  (IB_M+IB_NM)/KB late = 0.013410  (Q1 0.020779)  vs target: rel gap +0.0008  settled: true
+  IH/KH          late = 0.007280  (Q1 0.012475)  vs target: rel gap +0.0139  settled: true
+
+THE VERDICT, read through the PRE-REGISTERED rule and nothing else
+  CONTROL (trend-OFF at ~delta, settled): true
+  P-2a business ratio within 10% of delta_k+g : true (-0.0048)
+  P-2b dwelling ratio within 10% of delta_h+g : true (-0.0037)
+  P-2c both ratios settled (last 100q < quarter of first 100q movement) : true
+  VERDICT: the exact PIM + the common trend ARE the closure. The §1.-77 debt is
+  PAID BY MEASUREMENT; production's :2364 log-linearised form is NOT ported.
+
+IK CLOSURE PROBE: MEASURED

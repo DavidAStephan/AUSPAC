@@ -1,8 +1,8 @@
 [name='AU_KB']
-AU_KB = (1-au_delta_k)*AU_KB(-1)+(AU_IB_M+AU_IB_NM)/1000+res_AU_KB;
+AU_KB = (1-au_delta_k)*AU_KB(-1)+AU_IB_M+AU_IB_NM+res_AU_KB;
 
 [name='AU_KH']
-AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH/1000+res_AU_KH;
+AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH;
 
 [name='AU_K']
 AU_K = AU_KB+AU_KH;

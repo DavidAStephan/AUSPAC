@@ -1,0 +1,66 @@
+dd-twin SCALE MAP CHECK — S2 of the scale-hygiene pass (register §1.-94)
+run stamp: 2026-08-22 14:45:50
+
+--- PREDICTED MOVERS, level ratio new/old (rule §2) --------------------------
+series              predicted       measured   max|rel dev|             ok
+AU_YER           1.000000e-03   1.000000e-03      2.220e-16             true
+AU_HH_COR        1.000000e-03   1.000000e-03      2.220e-16             true
+AU_IB_M          1.000000e-03   1.000000e-03      2.220e-16             true
+AU_IB_NM         1.000000e-03   1.000000e-03      2.220e-16             true
+AU_IH            1.000000e-03   1.000000e-03      0.000e+00             true
+AU_X             1.000000e-03   1.000000e-03      0.000e+00             true
+AU_M             1.000000e-03   1.000000e-03      2.220e-16             true
+AU_G             1.000000e-03   1.000000e-03      2.220e-16             true
+AU_ABS           1.000000e-03   1.000000e-03      2.220e-16             true
+AU_REST_DEM      1.000000e-03   1.000000e-03      5.218e-15             true
+AU_COE           1.000000e-03   1.000000e-03      2.220e-16             true
+AU_HH_DIR        1.000000e-03   1.000000e-03      2.220e-16             true
+AU_K             1.000000e+00   1.000000e+00      2.220e-16             true
+AU_KB            1.000000e+00   1.000000e+00      2.220e-16             true
+AU_KH            1.000000e+00   1.000000e+00      0.000e+00             true
+AU_PQ            1.000000e+00   1.000000e+00      0.000e+00             true
+AU_N             1.000000e-06   1.000000e-06      2.220e-16             true
+AU_W             1.000000e+03   1.000000e+03      2.220e-16             true
+
+--- PREDICTED MOVERS, log-level additive shift (rule §2) ---------------------
+series              predicted       measured       max|dev|  ok
+AU_NSUP_L          -13.815511     -13.815511      1.776e-15  true
+AU_NSTAR_L         -13.815511     -13.815511      1.776e-15  true
+AU_LSUP_L          -13.815511     -13.815511      3.553e-15  true
+AU_EFF_L            13.815511      13.815511      3.197e-14  true
+AU_YSTAR_L          -6.907755      -6.907755      2.576e-14  true
+AU_IAD_L            -6.907755      -6.907755      3.553e-15  true
+AU_PROD_TR           6.907755       6.907755      2.665e-14  true
+AU_ELS_L             0.000000      -0.000000      3.464e-14  true
+
+--- COMPOSITION INVARIANTS (both bridges at once — rule §2) -------------------
+  AU_ELS_L (lE gains +L6 from L_act, lstar loses L6)      max|dev| = 3.464e-14 : true
+  log(AU_W) - AU_PROD_TR  (the price target's ULC object)  max|dev| = 2.620e-14 : true
+  log(AU_COE/AU_YER)      (the price host's ULC leg)       max|dev| = 2.220e-16 : true
+  AU_COE = AU_W*AU_N in the new units                     max|dev| = 2.842e-14 : true
+
+--- INVARIANTS, untouched by either bridge: must be BIT-IDENTICAL ------------
+  AU_U_GAP       max|new-old| = 0.000e+00 : true
+  AU_U           max|new-old| = 0.000e+00 : true
+  AU_UBAR        max|new-old| = 0.000e+00 : true
+  AU_I_GAP       max|new-old| = 0.000e+00 : true
+  AU_PI_GAP      max|new-old| = 0.000e+00 : true
+  AU_PIBAR       max|new-old| = 0.000e+00 : true
+  AU_I10Y_GAP    max|new-old| = 0.000e+00 : true
+  AU_S_GAP       max|new-old| = 0.000e+00 : true
+  AU_RKB_GAP     max|new-old| = 0.000e+00 : true
+  AU_PCOM_L      max|new-old| = 0.000e+00 : true
+  AU_WDR_L       max|new-old| = 0.000e+00 : true
+  AU_YHAT_US     max|new-old| = 0.000e+00 : true
+
+--- INVARIANTS, DERIVED from moved objects: Tier A (<= 1e-10, re-rounding only) -
+  AU_Y_GAP       max|new-old| = 2.576e-14 : true
+  AU_PIW_GAP     max|new-old| = 8.915e-14 : true
+  AU_H_Q_YER     max|new-old| = 8.882e-16 : true
+
+  demand identity residual on the bridge, new units: 1.137e-13 : true
+
+NEGATIVE CONTROL — AU_N scored against the WRONG factor 1/1000: max|rel dev| =
+  9.990e-01, which must EXCEED the 1e-10 tolerance so the table can visibly fail : true
+
+SCALE MAP CHECK: ALL PASS

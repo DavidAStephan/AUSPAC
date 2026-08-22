@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-22 14:11:11
+run stamp: 2026-08-22 14:56:04
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -42,7 +42,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   au_ces_alpha             = +0.3500000000
   au_delta_k               = +0.0134000000
   au_delta_h               = +0.0071800000
-  au_ces_gamma_l           = +4.4738236926
+  au_ces_gamma_l           = -2.4339315863
   sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
   sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
   and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
@@ -76,10 +76,17 @@ UNITS, and they matter more here than anywhere else in the twin:
              EXACTLY, so loadings on it port with NO bridge.
   AU_U_GAP   PERCENT class (pp) while production's u_gap is FRACTION — so
              every consumer of it carries its own visible /100.
-  AU_K*      $bn, a VISIBLE /1000 from the cvm $m investment flows. Load-bearing,
-             not cosmetic: dynatol.f is an ABSOLUTE residual tolerance (§1.-73),
-             so a stock carried in $m at ~8e6 would floor its accumulation
-             residual at ~1e-9 — the gate's own wall.
+  AU_K*      $bn — and since §1.-94 SO ARE THE FLOWS, so the accumulation carries
+             NO bridge at all: build_dbase.m applies M_PER_BN once per series and a
+             second division inside the identity would be the double-bridge 1000x
+             (the §1.-84 ik_closure_probe was VOID on exactly that). Why $bn is
+             unchanged: dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a
+             stock carried in $m at ~8e6 would floor its accumulation residual at
+             ~1e-9 — the gate's own wall.
+  AU_N       MILLIONS of persons since §1.-94 (it was persons, ~1.5e7 at launch and
+             7.1e7 by Q346), and AU_NSTAR_L / AU_NSUP_L / AU_LSUP_L are the log of
+             the SAME head-count unit — the error corrections and AU_PROD_TR only
+             mean anything if the two sides share a unit.
 
 WHAT THIS BLOCK OWES THE GATE (new walls this pass):
   WALL 7  the capital accumulation identity inverts to machine zero

@@ -1,13 +1,13 @@
 au_ecm_pac_x = 0.04756448112451631;
-au_exp_tar_const = 10.5778128880796;
+au_exp_tar_const = 3.670057609097466;
 au_x_pac_L1 = 0.07154632828425653;
 au_x_us = 0.001953584701705454;
 au_x_wdr = 1;
 gamma_x_w = 0.003928;
-h_pac_x_component1_constant = 0.007371925576845994;
-h_pac_x_component1_var_AUX_DIFF_10_lag_1 = 0.01826457025178205;
+h_pac_x_component1_constant = 0.007371925576845972;
+h_pac_x_component1_var_AUX_DIFF_10_lag_1 = 0.0182645702517824;
 h_pac_x_component1_var_AU_S_GAP_lag_1 = 0;
 h_pac_x_component2_constant = 0;
 h_pac_x_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_x_component2_var_AU_S_GAP_lag_1 = 0.02466638563690491;
+h_pac_x_component2_var_AU_S_GAP_lag_1 = 0.02466638563690482;
 pac_x_component1_pac_growth_neutrality_correction = 0.2491778189520134;

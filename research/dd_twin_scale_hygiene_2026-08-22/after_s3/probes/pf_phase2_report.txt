@@ -1,0 +1,48 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+run stamp: 2026-08-22 14:47:23
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (3 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (3 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ      ec au_ecm_pac_pq            target AU_PQ_TARGET       (5 backward expectation terms replaced)
+  AU_W       ec au_ecm_pac_w             target AU_W_O             (2 backward expectation terms replaced)
+  AU_X       ec au_ecm_pac_x             target AU_X_TARGET        (3 backward expectation terms replaced)
+  AU_M       ec au_ecm_pac_m             target AU_M_TARGET        (4 backward expectation terms replaced)
+  AU_G       ec au_ecm_pac_g             target AU_G_O             (2 backward expectation terms replaced)
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      126 endogenous (was 118 — one PE state per PAC host)
+
+      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
+        backward-only, dropped by the transform : 41 (each a Dynare auxiliary whose
+          only reader was a retired growth-neutrality term)
+        MCE-only                                : 49, of which PE states 10
+        ⚠ MCE-only and NOT a PE state           : 39 — these carried NO initial
+          condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
+          by equation index and the transform adds ten equations, so the same object
+          has a different name in the two models. Reconstructed from the MCE model's
+          own generated dynamic_set_auxiliary_series (see pf_map_twin).
+        auxiliaries reconstructed               : 45 (39 new, 6 shared by name,
+          of which 3 had a DIFFERENT value under the MCE model's own definition —
+          a shared name is not a shared definition, so this is counted, not assumed)
+
+      dropped: AUX_DIFF_106 AUX_DIFF_LAG_95 AUX_DIFF_121 AUX_DIFF_LAG_125 AUX_DIFF_116 AUX_DIFF_138 
+               AUX_DIFF_164 AUX_DIFF_183 AUX_DIFF_LAG_188 AUX_DIFF_203 AUX_DIFF_254 AUX_DIFF_272 
+               AUX_DIFF_LAG_277 AUX_DIFF_293 AUX_DIFF_315 AUX_DIFF_333 AUX_DIFF_LAG_338 AUX_DIFF_375 
+               AUX_DIFF_458 AUX_DIFF_494 AUX_DIFF_500 AUX_DIFF_LAG_471 AUX_DIFF_515 AUX_DIFF_539 
+               AUX_DIFF_557 AUX_DIFF_LAG_562 AUX_DIFF_599 AUX_DIFF_635 AUX_DIFF_LAG_640 AUX_DIFF_701 
+               AUX_DIFF_689 AUX_DIFF_LAG_709 AUX_ENDO_LAG_7_1 AUX_ENDO_LAG_12_1 AUX_ENDO_LAG_50_1 AUX_ENDO_LAG_29_1 
+               AUX_ENDO_LAG_36_1 AUX_ENDO_LAG_44_1 AUX_ENDO_LAG_25_1 AUX_ENDO_LAG_4_1 AUX_EXO_LAG_240_0 
+
+STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
+historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
+§1.-87 default flip must not silently re-baseline a pinned record): this table is
+the §1.-80/§1.-84 record, its terminal PE derived at 2T = 400 on the SAME trend-OFF
+baseline, and it should reproduce §1.-85's published rows exactly.
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  

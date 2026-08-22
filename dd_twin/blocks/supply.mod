@@ -55,10 +55,16 @@
 // UNITS, unchanged and still the sharpest edge in the twin. AU_Y_GAP is FRACTION class
 // (0.01 = 1pp), matching production's yhat_nm_dem EXACTLY, so a_n_y ports with NO
 // bridge. AU_U_GAP is PERCENT class (pp) while production's u_gap is FRACTION, so every
-// consumer of it carries its own visible /100. AU_KB/AU_KH/AU_K are in $bn — a visible
-// /1000 from the cvm $m investment flows, and load-bearing rather than cosmetic:
-// dynatol.f is an ABSOLUTE residual tolerance (§1.-73) and a stock carried in $m at
-// ~8e6 would floor its accumulation residual at ~1e-9, which is the gate's own wall.
+// consumer of it carries its own visible /100. AU_KB/AU_KH/AU_K are in $bn — and SO
+// ARE THE INVESTMENT FLOWS SINCE §1.-94, so the /1000 that used to sit inside the two
+// accumulation identities below is GONE. It was there because the stocks were $bn and
+// the flows were $m; the scale-hygiene pass bridged every cvm flow ONCE at
+// data/build_dbase.m, so a division here would now be the DOUBLE-BRIDGE 1000x (the
+// §1.-84 ik_closure_probe was VOID on exactly that error, caught by its trend-OFF
+// control). Why $bn at all is unchanged: dynatol.f is an ABSOLUTE residual tolerance
+// (§1.-73) and a stock carried in $m at ~8e6 would floor its accumulation residual at
+// ~1e-9, which is the gate's own wall. pilot_gate WALL 7 asserts the identity to
+// machine zero and carries a negative control, so the removal is measured, not assumed.
 
 var
 AU_KB
@@ -118,10 +124,10 @@ model;
   // The residuals exist so the identity can be INVERTED and walled, not because
   // anything is meant to drive them.
   [name='AU_KB']
-  AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM)/1000 + res_AU_KB;
+  AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM) + res_AU_KB;
 
   [name='AU_KH']
-  AU_KH = (1 - au_delta_h)*AU_KH(-1) + AU_IH/1000 + res_AU_KH;
+  AU_KH = (1 - au_delta_h)*AU_KH(-1) + AU_IH + res_AU_KH;
 
   [name='AU_K']
   AU_K = AU_KB + AU_KH;

@@ -1,0 +1,53 @@
+dd-twin EFF-REGIME PROBE — ITEM 2, the terminal-regime g_prod (§1.-82, diagnostic only)
+run stamp: 2026-08-21 18:41:36
+decision rule PRE-REGISTERED at research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md
+⚠ MEASURES BOTH regardless of the shipped default. At this probe's first run the default
+was 'full' and the choice was flagged; §1.-83 then RULED (principal-delegated) that the
+default is 'terminal'. This probe stays the sensitivity record for that ruling.
+
+COMPARATORS (production, read from dynare/aux/model_object.json; WARNINGS never walls):
+  g_y      = 0.7500 %/q   (IMPOSED as g_prod + g_pop)
+  g_prod   = 0.4000 %/q   (implied: g_y - g_pop)
+  g_lambdaN = 0.4000 %/q  (calibrated; "the three regimes bracket it")
+
+C1  INERTNESS CONTROL: trend=false innov0 under 'full' vs 'terminal' — max|diff| =
+    0.000e+00 (must be EXACTLY 0) : true
+
+THE DERIVED RATES (read back off each projection — never typed):
+  AU_EFF_L drift, 'full'     = 0.325785 %/q  (full-sample mean, crosses two breaks)
+  AU_EFF_L drift, 'terminal' = 0.144188 %/q  (trailing constant segment, post-2008Q3)
+  C2 (>=8 bit-equal trailing diffs) asserted inside twin_baseline: HELD
+
+SIDE BY SIDE (trend-ON; each configuration's own last-40 window):
+                             full           terminal
+  solves to                  Q300           Q400
+  GDP growth late (%/q)      0.71432        0.57058
+  gap to production g_y      -0.0357        -0.1794
+
+  growth differentials vs GDP, late window (%/q):
+  component      full           terminal
+  AU_HH_COR      -0.00294       -0.02257
+  AU_IB_M        -0.00820       -0.04607
+  AU_IB_NM       -0.01227       -0.05301
+  AU_IH          -0.01639       -0.07046
+  AU_X           0.04925        0.15474
+  AU_M           0.03536        0.15069
+  AU_G           0.00267        0.00007
+  WORST |differential|   0.04925        0.15474
+  MEAN  |differential|   0.01815        0.07109
+  T_valid, finer partition   Q58          Q64
+
+THE TENSION, stated for the principal and not adjudicated here:
+  the terminal regime is the BGP-consistent choice — a full-sample average across two
+  structural breaks describes no regime, least of all the one the economy is heading
+  into — but it moves the twin's implied trend growth AWAY from production's g_y = 0.75,
+  with which the twin's own DATA agree to -0.0363 %/q on the one like-for-like row
+  (§1.-81; the g_pop/g_prod rows are an OBJECT MISMATCH and are not compared).
+  Which question the extrapolation should answer — "the regime the economy is in" or
+  "production's calibration" — was a principal ruling, and §1.-83 RULED IT
+  (delegated): opts.eff_regime defaults to 'terminal', 'full' kept for
+  sensitivity. opts.trend itself stays default-FALSE.
+
+⚠ This probe is DIAGNOSTIC. It walls nothing, fixes nothing, flips no default.
+
+EFF REGIME PROBE: MEASURED

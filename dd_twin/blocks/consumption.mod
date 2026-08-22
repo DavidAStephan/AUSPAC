@@ -46,6 +46,10 @@ AU_HH_COR
 AU_HH_COR_tmp
 AU_HH_TARGET
 AU_I_GAP
+AU_PI_GAP
+AU_YH_RATIO
+AU_Y_GAP
+AU_U_GAP
 ;
 
 varexo
@@ -53,12 +57,19 @@ AU_HH_DIR
 res_AU_HH_OCOR
 res_AU_HH_COR
 res_AU_I_GAP
+res_c_pigap
+res_AU_YH_RATIO
+res_c_ygap
+res_c_ugap
 ;
 
 parameters
 au_hh_ocor_drift
 au_hh_ocor_ar_L1
 au_i_gap_ar_L1
+au_c_pigap_ar_L1
+au_c_ygap_ar_L1
+au_c_ugap_ar_L1
 au_consumption_tar_const
 @#for el in pac_params
 @{el}
@@ -66,6 +77,15 @@ au_consumption_tar_const
 
 au_hh_dir
 a_c_i
+a_c_pi
+a_c_yh
+rho_yh_aux
+a_yh_y
+a_yh_u
+w_qn_c_sum
+a_c_pv_yh
+a_c_pv_ygap
+a_c_pv_ugap
 ;
 
 @#for el in 1:length(pac_params)
@@ -75,6 +95,9 @@ a_c_i
 au_hh_ocor_drift = 0.005;
 au_hh_ocor_ar_L1 = 0.30;
 au_i_gap_ar_L1   = 0.90;
+au_c_pigap_ar_L1 = 0.50;
+au_c_ygap_ar_L1  = 0.80;
+au_c_ugap_ar_L1  = 0.80;
 au_consumption_tar_const = 0.0;
 au_hh_dir = 1;
 
@@ -85,6 +108,25 @@ au_hh_dir = 1;
 // why AU_I_GAP must reach this equation in percent/quarter (see build_dbase.m).
 a_c_i = -0.011455847255369929;
 
+// §1.-90 STATE PORT (re-applied by research/dd_twin_d1_nairu_2026-08-22/apply_port.py
+// for the D1 probes). PLACEHOLDERS OVERWRITTEN AT ESTIMATION TIME by consumption.m,
+// READ from dynare/aux/model_object.json: a_c_pi = live/100 (companion-space bridge,
+// as a_c_i); a_c_yh = live 1.0; rho_yh_aux/a_yh_y/a_yh_u = production's belief income
+// law (§1.-51); w_qn_c_sum = the four industry weights the aggregate AU_Y_GAP replaces.
+a_c_pi     =  0.011455847255369929;
+a_c_yh     =  1.0;
+rho_yh_aux =  0.7837;
+a_yh_y     =  0.12;
+a_yh_u     = -0.07;
+w_qn_c_sum =  0.9787;
+// THE PV-ANCHOR WEIGHTS (§1.-90 attempt-1 restatement): the live model loads the yh
+// channel as a_c_yh*pv_yh (a_c_pv = 1, au_pac.mod:2140/:2755), not the raw state; the
+// twin's weights come from its OWN companion, w' = (1-beta) e_yh' inv(I - beta F) over
+// {AU_YH_RATIO, AU_Y_GAP, AU_U_GAP}. Placeholders, overwritten after sur.
+a_c_pv_yh   = 0.086;
+a_c_pv_ygap = 0.028;
+a_c_pv_ugap = -0.0005;
+
 // The companion. TREND ENTRY: the O-target's GROWTH is the companion member and
 // the component is declared kind dd — the pairing pac-tools/hVectors.m:60-64
 // prescribes ("dd = the target appears in FIRST DIFFERENCE as a dependent
@@ -93,7 +135,7 @@ a_c_i = -0.011455847255369929;
 // it mints an h that multiplies a log-LEVEL (~11.5) inside an equation whose LHS
 // is a quarterly growth rate (~0.005), and the host NLS degenerates
 // (au_hh_cor_pac_L1 = 1.0406, R^2 = -1.10). See dd_twin/probes/ variants C and D.
-var_model(model_name = esat_consumption, eqtags = ['AU_HH_OCOR_L', 'AU_I_GAP']);
+var_model(model_name = esat_consumption, eqtags = ['AU_HH_OCOR_L', 'AU_I_GAP', 'AU_PI_GAP', 'AU_YH_RATIO', 'AU_Y_GAP', 'AU_U_GAP']);
 
 pac_model(auxiliary_model_name = esat_consumption, discount = au_beta_discount_consumption, model_name = pac_consumption);
 
@@ -108,6 +150,22 @@ pac_target_info(pac_consumption);
 
   component AU_I_GAP;
     auxname pe_i_gap;
+    kind ll;
+
+  component AU_PI_GAP;
+    auxname pe_pi_gap;
+    kind ll;
+
+  component AU_YH_RATIO;
+    auxname pe_yh;
+    kind ll;
+
+  component AU_Y_GAP;
+    auxname pe_c_ygap;
+    kind ll;
+
+  component AU_U_GAP;
+    auxname pe_c_ugap;
     kind ll;
 
 end;
@@ -127,11 +185,23 @@ model;
   [name='AU_I_GAP']
   AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
 
-  // The COMPOSITE target: trend level + gap. This is the object the host
-  // error-corrects onto and forms expectations of. Components ONLY (see the
-  // measured API constraint at the top of this file).
+  // State port: perceived AR laws, estimation-unit ONLY (never cherrypicked).
+  [name='AU_PI_GAP']
+  AU_PI_GAP = au_c_pigap_ar_L1*AU_PI_GAP(-1) + res_c_pigap;
+  [name='AU_Y_GAP']
+  AU_Y_GAP = au_c_ygap_ar_L1*AU_Y_GAP(-1) + res_c_ygap;
+  [name='AU_U_GAP']
+  AU_U_GAP = au_c_ugap_ar_L1*AU_U_GAP(-1) + res_c_ugap;
+  // The belief income-ratio state (cherrypicked — its only law). UNITS: AU_Y_GAP
+  // fraction (no bridge); AU_U_GAP pp vs production's fraction u_gap -> VISIBLE /100.
+  [name='AU_YH_RATIO']
+  AU_YH_RATIO = rho_yh_aux*AU_YH_RATIO(-1) + a_yh_y*w_qn_c_sum*AU_Y_GAP(-1)
+              + a_yh_u*(AU_U_GAP(-1)/100) + res_AU_YH_RATIO;
+
+  // The COMPOSITE target: trend level + gaps, yh through the PV-anchor weights.
   [name='AU_HH_TARGET']
-  AU_HH_TARGET = AU_HH_OCOR_L + a_c_i*AU_I_GAP;
+  AU_HH_TARGET = AU_HH_OCOR_L + a_c_i*AU_I_GAP + a_c_pi*AU_PI_GAP
+               + a_c_pv_yh*AU_YH_RATIO + a_c_pv_ygap*AU_Y_GAP + a_c_pv_ugap*AU_U_GAP;
 
   // ⚠ THE HOST ERROR-CORRECTS TO THE *FULL* COMPOSITE TARGET, and the convention
   // recorded at §1.-71 — "the host EC term must be pac_target_nonstationary(...)" —

@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
-run stamp: 2026-08-22 14:11:35
+run stamp: 2026-08-22 14:56:28
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -14,16 +14,16 @@ horizon: 60 quarters from 2026Q1
 
 TWIN R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +1.584630 @Q3         +0.5820 @Q5        true
-  ln_C       +1.001864 @Q20        -0.3590 @Q13       false
-  ln_IB      +0.949723 @Q3         -0.4180 @Q14       false
-  ln_N       +0.636338 @Q4         +0.2740 @Q7        true
-  pi_au      +0.096637 @Q21        -0.0039 @Q14       false
+  yhat_au    +1.598538 @Q4         +0.5820 @Q5        true
+  ln_C       +1.369523 @Q22        -0.3590 @Q13       false
+  ln_IB      +0.955176 @Q3         -0.4180 @Q14       false
+  ln_N       +0.644420 @Q4         +0.2740 @Q7        true
+  pi_au      +0.105518 @Q23        -0.0039 @Q14       false
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 7494.869925 vs dC 0.000000 + dIB 0.000000 + dIH 288.296309 + dX 0.000000 - dM 0.000000 + dG 7206.573616
-        |residual| = 1.382e-10 : true
+        dY 7.493724 vs dC 0.000000 + dIB 0.000000 + dIH 0.288265 + dX 0.000000 - dM 0.000000 + dG 7.205459
+        |residual| = 7.105e-14 : true
         impact multiplier dY/dG = 1.0400
 
 --- ATTRIBUTION ---
@@ -41,9 +41,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak +0.329677 %/q @Q31
-  long rate    AU_I10Y_GAP peak +0.169761 %/q @Q31
-  unemployment AU_U_GAP   peak -0.887273 pp  @Q11
+  policy rate  AU_I_GAP   peak +0.372809 %/q @Q34
+  long rate    AU_I10Y_GAP peak +0.191971 %/q @Q34
+  unemployment AU_U_GAP   peak -0.933131 pp  @Q13
 The rule REACTS and in the right direction — spending raises output, unemployment
 falls, the rate rises. It is simply not enough to overturn the direct demand boost:
 consumption's only rate channel is the kind-ll AU_I_GAP component of its target at

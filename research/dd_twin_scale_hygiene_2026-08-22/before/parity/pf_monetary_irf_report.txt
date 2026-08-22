@@ -1,0 +1,82 @@
+dd-twin PARITY EXHIBIT §6.2 — monetary 100bp IRF, twin-PF vs certified ll-R1 (walled)
+and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
+run stamp: 2026-08-22 08:36:49
+
+R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
+item or conformance verdict may cite a PF path where a stochastic object exists.
+HORIZON DISCLOSURE (§1.-85): every forward number below carries a ~1.2e-04 relative
+horizon error (LEG C 1.183e-04 at T=200/400; ladder extrapolation 1.201e-04).
+G1 CHAIN (§1.-66): ll R1 stoch = ll PF at 1.55e-3 rel @100bp, so certified R1
+stochastic IRFs anchor a PF-vs-PF comparison without a stochastic MCE solve.
+BASELINE: trend-OFF (twin_baseline default; the flip is a stacked principal decision).
+T = 200 inside coarse T_valid = 520 (trend-OFF); fine-partition Q59 caveat disclosed,
+not adjudicated (§1.-84(5) — the wall redesign is the principal's).
+
+CERTIFIED ll R1/R2, TWO independent artefacts, both READ:
+  (a) dynare/pins/CURRENT_IRF_PINS.txt (mtime 2026-08-20 11:41:26) — magnitudes
+  (b) research/standard_shocks_2026-08-19/csv/eps_i.csv — full 200q per-regime paths
+  CROSS-CHECK worst |pin - csv| over the eight shared R1+R2 peaks = 3.90e-05 (wall 5e-4) : true
+    per-pair |diff|: 1.0e-06 3.9e-05 3.3e-05 2.4e-05 2.7e-05 1.9e-05 2.5e-05 1.0e-06 
+    (gdp_pct-vs-yhat_au excluded: level vs gap, not a shared object — restated after
+    run 1, where the check fired on exactly that pair at 6.09e-02)
+
+  pin yhat_au GAP troughs (context only; the GDP leg walls against csv gdp_pct):
+    R1 -0.5405% @Q7 | R2 -0.6397% @Q8
+  certified R1 (full-MCE, WALLED):   ln_C -0.5267% @Q8 | ln_IB -2.3207% @Q10 | ln_IH -0.9703% @Q6
+    pi_au -0.0951 %/q @Q4 | u_gap +0.2880 pp @Q10 | i_10y +0.2753 pp ann | s_gap -1.7500% @Q7 | gdp(csv) -0.5991% @Q8
+  certified R2 (HYBRID, context):    ln_C -0.7450% | ln_IB -2.4469% | ln_IH -0.9288% | pi_au -0.0750 %/q
+    u_gap +0.3719 pp | i_10y +0.2609 pp ann | s_gap -1.5670% | gdp(csv) -0.7006%
+
+SETUP (the §1.-85 configuration, via pf_exhibit_setup):
+  transform: 10 PAC hosts, beta = 0.9800 (READ from model_object.json)
+  PESTAR derived ONCE at 2T = 400 (fp 16 iterations, last move 7.7e-05), held fixed in
+  shocked AND unshocked runs (§1.-85 doctrine; per-run derivation measured 10x wrong)
+  shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
+SOLVES (correctness legs, not parity):
+  no-shock: converged true, iter 7, relative residual 1.894e-14 (wall 1e-10) : true
+  shocked : converged true, iter 5, relative residual 1.877e-14 (wall 1e-10) : true
+  NEGATIVE CONTROL (maxit = 3): relative residual Inf — the wall FIRES : true
+
+--- THE EIGHT LEGS (peaks over Q1-60; §6 provisional wall: twin-PF vs ll-R1 5e-2
+    relative on peaks, sign exact; peak quarter REPORTED, not walled; R2 context) ---
+  leg             twin-PF peak           certified R1         rel miss  sign   wall   vs R2 rel 
+  consumption       -0.1974 %    @Q19       -0.5267 @Q8       0.6251 true   false    0.7350
+  business inv      -0.0645 %    @Q10       -2.3207 @Q10      0.9722 true   false    0.9736
+  dwelling inv      -0.1146 %    @Q9        -0.9703 @Q6       0.8819 true   false    0.8766
+  prices (pi)       -0.0270 %/q  @Q15       -0.0951 @Q4       0.7163 true   false    0.6405
+  unemployment      +0.0975 pp   @Q24       +0.2880 @Q10      0.6616 true   false    0.7379
+  term structure    +0.5149 pp ann @Q1        +0.2753          0.8704 true   false    0.9737
+  exchange rate     -0.3114 %    @Q17       -1.7500 @Q7       0.8220 true   false    0.8012
+  GDP               -0.1366 %    @Q19       -0.5991 @Q8       0.7719 true   false    0.8050
+
+WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
+  (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0438/-0.0832/-0.1500/-0.2427/-0.2925]
+employment (AU_N): peak -0.0483% @Q11 — certified ln_N under eps_i is ABSENT from both
+  artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : true
+
+--- CONTEXT: the forward/backward ratio (the rule's pre-stated open question) ---
+  twin backward (R0) consumption peak  -0.5206% @Q25
+  twin forward  (PF) consumption peak  -0.1974% @Q19
+  ratio forward/backward               0.3793  (§1.-85 reference ratio 0.374, measured
+    there at the probe's own horizons; recomputed here, never quoted)
+  ll R1/R0 consumption ratio           0.7239  (pin components: -0.5267 / -0.7276)
+
+--- ATTRIBUTION (per-block, per the pre-registered rule) ---
+The walled misses (if any above) sit on the SAME absent layer parity 1 attributed:
+the twin's belief companions are 2-4-state reduced fits against production's 23-24
+state gap-space VARs. yh_ratio_hat alone is 54.6% of production's consumption
+expectation and has no twin state (§1.-72, unchanged) — under MCE that content is
+endogenized through the m=1 recursion on the twin's OWN composite target, so what
+the forward regime recovers is bounded by what the target carries. Business
+investment additionally has no term-structure channel into its target (parity-1
+attribution, unchanged). These close at stage 3 (the belief-layer STATE port),
+which is exactly what this exhibit feeds: it is the measured pre-stage-3 record.
+FORM CHANGE: none identifiable in this leg beyond the §1.-85 horizon disclosure —
+the transform is production's own recursion, verified bit-identical in form.
+
+EXIT READING: a red leg here is a stage-1 FINDING that feeds stages 2/5 (roadmap
+exit criterion) — the exhibit is measured, pre-registered, disclosed; not a blocker.
+
+PF PARITY (§6.2 monetary, twin-PF vs ll-R1): WALLS MISS — MEASURED, ATTRIBUTED
+  (8 of 8 magnitude legs outside the provisional 5e-2 wall; valid stage-1 exit)

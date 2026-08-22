@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL SUPPLY SIDE — construction record (register §1.-76)
-run stamp: 2026-08-22 14:11:04
+run stamp: 2026-08-22 14:55:56
 
 WHAT THIS REPLACES (§1.-75's three trailing-mean filters):
   AU_UBAR     40q trailing mean of u        -> full-history two-sided HP(1e5)
@@ -37,9 +37,10 @@ rho_ustar=0.97"), fitted over the labour series' full 1978Q1 history.
 TWO perpetual-inventory stocks, each at the compiled model's OWN rate:
   business (AU_IB_M + AU_IB_NM) at delta_k = 0.01340
   dwellings (AU_IH)             at delta_h = 0.00718
-Carried in $bn — a VISIBLE /1000 from the cvm $m flows, and load-bearing: dynatol.f
-is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock's identity residual
-would floor at ~1e-9, exactly the gate's wall. At $bn it floors at ~2e-12.
+Carried in $bn, and since §1.-94 so are the FLOWS — the /1000 that used to sit inside
+the accumulation is gone (one bridge per series, at build_dbase's M_PER_BN). Why $bn:
+dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock's identity
+residual would floor at ~1e-9, exactly the gate's wall. At $bn it floors at ~2e-12.
   PIM (shipped)        01-Jan-1993..01-Oct-2025 : 3423 -> 7972 $bn, mean dlogK 0.00645/q
   ABS annual-interp    same window        : 3423 -> 8793 $bn, mean dlogK 0.00720/q
   growth ratio 0.896, terminal level ratio 0.907, corr(dlogK) 0.666
@@ -59,7 +60,7 @@ would floor at ~1e-9, exactly the gate's wall. At $bn it floors at ~2e-12.
   0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate) and is printed
   here as a comparator only.
   scale gamma pinned by the wp1044 §3.1.2 normalisation K = E*L at a base period:
-    base = 01-Jan-2019, |u - NAIRU| = 0.0143 pp  ->  gamma = Y/K = 87.6914
+    base = 01-Jan-2019, |u - NAIRU| = 0.0143 pp  ->  gamma = Y/K = 0.0877
     ⚠ the base period is chosen STRUCTURALLY (closest to potential), NOT to centre
     the gap. That is what leaves the mean-zero check in gates/pilot_gate.m able to
     FAIL (§1.-56: a control that cannot visibly fail proves nothing).

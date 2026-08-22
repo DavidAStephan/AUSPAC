@@ -1,0 +1,54 @@
+dd-twin exports — COMPOSITE (Design II) target: world demand + competitiveness
+run stamp: 2026-08-22 14:11:22
+estimation range: target/companion 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
+
+THE DATA WAS NEVER MISSING. The Step-4 prompt marked exports/imports/ln_wdr
+[assumed-absent] and said to find them first. Found: ABS 5206 cvm exports
+(A2304114F) and imports (A2304115J), 267 obs to 2026Q1, already on
+data/model_data_quarterly.csv; world demand in the certified wdr_observable_q.csv
+(142 quarters). The mark did its job — it was checked, not trusted.
+
+AND THE PHASE-5 BLOCKER DOES NOT ARISE. The ll migration paused because a trending
+ln_wdr drove the target to I(2); in dd form world demand is just an I(1) log level
+in the O-target and the host differences it. No trend_component_model needed here.
+
+PRECONDITION: beta_x = 1, gamma_x = 0.3928 LIVE (competitiveness), w_x_res = 0.5158,
+w_x_ag = 0.1. Verdict: DESIGN II — and the first block whose live loading became
+constructible because an EARLIER PHASE supplied the state (the exchange rate).
+
+estimated:
+  au_exp_tar_const         = +10.5778128881
+  au_x_o_drift             = +0.0080000173
+  au_x_o_ar_L1             = +0.2826702298
+  au_s_gap_ar_L1           = +0.9392208093
+  au_ecm_pac_x             = +0.0475644811
+  au_x_pac_L1              = +0.0715463283
+  au_x_us                  = +0.0019535847
+
+imposed (disclosed):
+  au_x_wdr                 = +1.0000000000   (production beta_x = 1, unit world-demand elasticity)
+  gamma_x_w                = +0.0039280000   (= gamma_x/100; SIGN: AU_S_GAP < 0 is an appreciation, so a
+                              POSITIVE weight means a depreciation raises exports)
+
+comparators (production; WARNINGS, never walls):
+  au_ecm_pac_x vs b0_x              : +0.0476 vs +0.3749
+  au_x_pac_L1  vs b1_x              : +0.0715 vs +0.0979
+  au_x_us      vs b2_x              : +0.0020 vs +0.0220
+
+SUBSTITUTED, disclosed: production splits exports into resource, agriculture and
+other legs, and the first two scale on their own CAPACITY (ln_QN_m, ln_Q_ag) —
+together 61.6% of the weight. The twin has one aggregate export series and no
+sectoral capacity, so all of it scales on world demand. That overstates the
+world-demand elasticity and understates supply determination; it closes when the
+mining and agriculture output blocks migrate.
+
+minted PAC expectation parameters:
+  h_pac_x_component1_constant                          = +0.0073719255768460
+  h_pac_x_component1_var_AUX_DIFF_10_lag_1             = +0.0182645702517821
+  h_pac_x_component1_var_AU_S_GAP_lag_1                = +0.0000000000000000
+  pac_x_component1_pac_growth_neutrality_correction    = +0.2491778189520134
+  h_pac_x_component2_constant                          = +0.0000000000000000
+  h_pac_x_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
+  h_pac_x_component2_var_AU_S_GAP_lag_1                = +0.0246663856369049
+
+EXPORTS BLOCK: ESTIMATED

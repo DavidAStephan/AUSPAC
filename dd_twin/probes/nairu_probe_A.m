@@ -22,8 +22,30 @@ dfile = fullfile(root, 'probes', 'nairu_probe_A_diary.txt');
 % LEG A1 — exact death quarter
 [D, s1] = npa_death(P, 0, dfile);
 frep('LEG A1 exact death quarter (no override, maxit %d, dynatol.f %.0e): D = %d of %d\n', maxit0, tolf0, D, T);
-ctrl1 = D > 300 && D <= 312;
-frep('  CONTROL parsed D inside the §1.-92 rung bracket (300, 312] : %s\n', string(ctrl1));
+% ⚠ THE CONTROL IS RESTATED, NOT WIDENED — the ninth instance of that class in this
+% migration (§1.-74 T4, §1.-76 T6, §1.-79 EH, §1.-81 UBAR, §1.-83 window, §1.-84 C2,
+% §1.-86 maxit-3, §1.-88 W1). Its original form asserted `D` inside the §1.-92 rung
+% bracket (300, 312] — i.e. that the shocked path DIES there. That was true when it was
+% written and is FALSE BY DESIGN after the §1.-94 scale-hygiene pass, whose entire
+% purpose was to remove that death (measured: D = 347 of 346 at the UNCHANGED typed
+% 1e-9). A control may not assert something the change was ruled to falsify, and it may
+% not be deleted either — what it was actually protecting is that `D` is PARSED FROM THE
+% NEWTON and not defaulted to T+1 by a swallowed error. So: the historical bracket is
+% still PRINTED as the before/after record and no longer gates the verdict, and the
+% protection is restated against an INDEPENDENT, VISIBLY-FAILING leg — a deliberately
+% UNREACHABLE absolute tolerance (1e-13, below 8*eps of the post-hygiene S_max ~2.7e5 =
+% 4.66e-10) MUST still produce a death. If the parser were defaulting, that leg would
+% report the full horizon and the control fires.
+brk1 = D > 300 && D <= 312;
+frep('  historical §1.-92 bracket (300, 312] — the PRE-HYGIENE death, printed as the\n');
+frep('  before/after record, no longer a gate : %s\n', string(brk1));
+tolf_save = options_.dynatol.f;
+options_.dynatol.f = 1e-13;                       % below the double-precision floor
+Dctrl = npa_death(P, 0, dfile);
+options_.dynatol.f = tolf_save;
+ctrl1 = Dctrl <= T;
+frep('  CONTROL an UNREACHABLE dynatol.f = 1e-13 must still kill the path: D = %d of %d\n', Dctrl, T);
+frep('  (so the death quarter is parsed from the Newton, not defaulted) : %s\n', string(ctrl1));
 
 % LEG A2 (i) numerical legs
 frep('\nLEG A2(i) numerical sensitivity of the death quarter:\n');
@@ -70,8 +92,17 @@ frep('  CONTROL delta = 0 reproduces D exactly : %s\n', string(ctrl3));
 
 % verdict
 frep('\n');
+% ⚠ THE VERDICT LADDER GAINS ITS MISSING RUNG. It was written when the only outcomes
+% were DIVERGENT / MARGINAL / MIXED — every one of them a description of a path that
+% DIES. It had no way to say "the path solves the whole horizon in every numerical
+% configuration", which is what the §1.-94 pass was ruled to produce, and would have
+% reported that outcome as MARGINAL (because `max(Dn) > T` fires). The new rung is
+% checked FIRST and requires the full horizon under the TYPED wall, not a loosened one.
 if ~(ctrl1 && ctrl3)
     frep('PROBE A: RUN DOES NOT STAND (control)\n');
+elseif D > T && all(Dn > T)
+    frep(['PROBE A: FULL HORIZON — the shocked path solves all %d quarters at the TYPED ' ...
+          'dynatol.f = %.0e, in every numerical configuration (the §1.-90/§1.-93 death is gone)\n'], T, tolf0);
 elseif num_moves >= 20 || max(Dn) > T
     frep('PROBE A: MARGINAL (numerical legs move D by %d quarters; max D = %d)\n', num_moves, max(Dn));
 elseif num_moves <= 2 && ~isempty(geo)

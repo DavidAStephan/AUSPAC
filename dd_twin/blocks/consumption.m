@@ -14,15 +14,34 @@ dbase = dseries(fullfile('..', 'data', 'dbase.mat'));
 % equation is estimated on carries log(AU_HH_COR), not the level.
 dbase.AU_HH_COR_tmp = log(dbase.AU_HH_COR);
 
-% Estimation ranges: full panel minus the trend-observable burn-in.
+% State port: production constants READ from model_object.json (never typed).
+PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+port = struct();
+port.a_c_pi     = pprod('a_c_pi') / 100;
+port.a_c_yh     = pprod('a_c_yh');
+port.rho_yh_aux = pprod('rho_yh_aux');
+port.a_yh_y     = pprod('a_yh_y');
+port.a_yh_u     = pprod('a_yh_u');
+port.w_qn_c_sum = pprod('w_qn_m') + pprod('w_qn_nm') + pprod('w_qn_nmk') + pprod('w_qn_dw');
+ygap = dbase.AU_Y_GAP.data; ugap = dbase.AU_U_GAP.data;
+yh   = nan(size(ygap)); okg = find(isfinite(ygap) & isfinite(ugap)); yh(okg(1)) = 0;
+for t = okg(1)+1:okg(end)
+    yh(t) = port.rho_yh_aux*yh(t-1) + port.a_yh_y*port.w_qn_c_sum*ygap(t-1) + port.a_yh_u*(ugap(t-1)/100);
+end
+dbase.AU_YH_RATIO     = dseries(yh, dbase.dates(1), 'AU_YH_RATIO');
+dbase.res_AU_YH_RATIO = dseries(zeros(size(yh)), dbase.dates(1), 'res_AU_YH_RATIO');
 rangeOLS    = dates('1995Q1'):dates('2026Q1');
 rangeExtVar = dates('1995Q1'):dates('2026Q1');
-rangePAC    = dates('1996Q2'):dates('2026Q1');
+lastgap     = dbase.dates(okg(end));
+rangeVarNew = dates('1995Q1'):lastgap;
+rangePAC    = dates('1996Q2'):lastgap;
 
 if isfolder(sprintf('%s/+consumption', pwd())), rmdir('+consumption', 's'); end
 if isfolder(sprintf('%s/consumption', pwd())), rmdir('consumption', 's'); end
 
 dynare('consumption', 'nopreprocessoroutput', 'notime')
+for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
 
 % Target: constant estimated, income elasticity imposed at 1 (in the .mod). The
 % fitted value IS the log O-target, so no exp() transform (part 1 needed one
@@ -35,6 +54,12 @@ dbase = dyn_ols(dbase, {'AU_HH_OCOR_TARGET', 'AU_HH_OCOR_L'}, {'AU_HH_OCOR_TARGE
 % the block report — a comparator, not a wall.
 sur(dbase, {'au_hh_ocor_drift', 'au_hh_ocor_ar_L1', 'au_i_gap_ar_L1'}, ...
     {'AU_HH_OCOR_L', 'AU_I_GAP'}, 'AU_HH_OCOR_L', true, rangeExtVar);
+sur(dbase, {'au_c_pigap_ar_L1', 'au_c_ygap_ar_L1', 'au_c_ugap_ar_L1'}, ...
+    {'AU_PI_GAP', 'AU_Y_GAP', 'AU_U_GAP'}, 'AU_PI_GAP', true, rangeVarNew);
+betaC = pval('au_beta_discount_consumption');
+Fpv = [port.rho_yh_aux, port.a_yh_y*port.w_qn_c_sum, port.a_yh_u/100; 0, pval('au_c_ygap_ar_L1'), 0; 0, 0, pval('au_c_ugap_ar_L1')];
+wpv = (1 - betaC) * ([1 0 0] / (eye(3) - betaC*Fpv));
+set_param_value('a_c_pv_yh', port.a_c_yh*wpv(1)); set_param_value('a_c_pv_ygap', port.a_c_yh*wpv(2)); set_param_value('a_c_pv_ugap', port.a_c_yh*wpv(3));
 
 % PAC host by NLS on the COMPOSITE target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -63,7 +88,7 @@ end
 % own numbers are on the record beside the design2 article's.
 fid = fopen('consumption_block_report.txt', 'w');
 fprintf(fid, 'dd-twin consumption block — ESTIMABLE composite-target pilot\n');
-fprintf(fid, 'companion: esat_consumption (var_model, 2 members: AU_HH_OCOR level, AU_I_GAP gap)\n\n');
+fprintf(fid, 'companion: esat_consumption (var_model, 6 members — §1.-90 state port re-applied by apply_port.py)\n\n');
 fprintf(fid, 'estimated:\n');
 for nm = {'au_consumption_tar_const','au_hh_ocor_drift','au_hh_ocor_ar_L1','au_i_gap_ar_L1', ...
           'au_ecm_pac_consumption','au_hh_cor_pac_L1'}
@@ -71,6 +96,10 @@ for nm = {'au_consumption_tar_const','au_hh_ocor_drift','au_hh_ocor_ar_L1','au_i
 end
 fprintf(fid, '\nimposed (coefficient policy: targets imposed, disclosed):\n');
 for nm = {'au_hh_dir','a_c_i','au_beta_discount_consumption'}
+    fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
+end
+fprintf(fid, '\nported (READ) + PV-anchor weights (derived):\n');
+for nm = {'a_c_pi','a_c_yh','rho_yh_aux','a_yh_y','a_yh_u','w_qn_c_sum','a_c_pv_yh','a_c_pv_ygap','a_c_pv_ugap'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\ncomparators (production values; WARNINGS, never walls):\n');
@@ -100,7 +129,7 @@ fclose(fid);
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET', 'AU_YH_RATIO'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: estimated, cherrypicked, dbase_updated saved\n');

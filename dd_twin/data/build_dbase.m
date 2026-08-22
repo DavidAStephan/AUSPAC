@@ -86,9 +86,36 @@ T = readtable(csvpath);
 d1 = T.date(1);
 q1 = dates(sprintf('%dQ%d', year(d1), floor((month(d1)-1)/3)+1));
 
-AU_YER    = T.au_gdp_cvm;
-AU_HH_COR = T.au_consumption_cvm;
-AU_HH_DIR = T.au_coe ./ T.au_cpi;
+% ======================================================================
+% THE TWO SCALE BRIDGES (register §1.-94; rule
+% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md).
+%
+% ⚠⚠⚠ `options_.dynatol.f` IS AN ABSOLUTE ∞-NORM RESIDUAL TOLERANCE (`sim1.m:151/158`),
+% so the typed 1e-9 is a meaningful wall ONLY while every equation's own variables are
+% small enough that 1e-9 sits ABOVE the double-precision floor 8*eps(S) of the scale S
+% they are written on. Measured at §1.-93/§1.-94 (probes/scale_inventory_report.txt): on
+% the trend-ON baseline at T = T_ec = 346 the vector spanned `AU_COE` 2.73e+08 down to
+% `pe_pq_piw` 1.01e-04 — 12.4 orders of magnitude — and SEVEN variables had 8*eps(S)
+% ABOVE the typed wall, so their equations could not be solved to it at all. That, and
+% not economics, is what killed the §1.-90 state port at Q312 (§1.-93 probe A: the same
+% path solves the full 346 at dynatol.f = 1e-8, and nothing diverges). A DERIVED
+% absolute wall (§1.-93 B1) was refuted by its own correctness test — no single absolute
+% tolerance serves that span — so the pay is to SHRINK THE SPAN.
+%
+% Both bridges are VISIBLE, NAMED, and applied ONCE per series at the point the raw
+% series is read. Nothing downstream re-divides: every derived object (AU_ABS,
+% AU_REST_DEM, AU_HH_DIR, AU_W, the CES, AU_IAD_L) inherits the units, and writing a
+% second bridge into one of them is the double-bridge error class this pass audits.
+%
+% ⚠ These are SCALE bridges. They are NOT the /100 unit-class bridges between the
+% percent and fraction classes, which are untouched — confusing the two is the 100x
+% error class the repo has been bitten by repeatedly.
+M_PER_BN    = 1000;    % ABS cvm / nominal series arrive in $m; the twin carries $bn
+PER_MILLION = 1e6;     % ABS labour series arrive in persons; the twin carries millions
+
+AU_YER    = T.au_gdp_cvm / M_PER_BN;                 % $m -> $bn
+AU_HH_COR = T.au_consumption_cvm / M_PER_BN;         % $m -> $bn
+AU_HH_DIR = (T.au_coe / M_PER_BN) ./ T.au_cpi;       % $bn deflated by the CPI index
 
 dlgdp = [NaN; diff(log(AU_YER))];
 AU_H_Q_YER = NaN(size(dlgdp));
@@ -106,13 +133,13 @@ qkey = @(d) year(d)*4 + floor((month(d)-1)/3);
 mk   = qkey(T.date);
 
 M         = readtable(fullfile(root, '..', '..', 'data', 'mining_investment_quarterly_cvm.csv'));
-AU_IB_M   = align_on(qkey(M.date), M.mining_gfcf_cvm_q, mk);
+AU_IB_M   = align_on(qkey(M.date), M.mining_gfcf_cvm_q, mk) / M_PER_BN;   % $m -> $bn
 
 P         = readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.csv'));
 pcom      = align_on(qkey(P.date), P.GRCPAIAD, mk);
 AU_PCOM_L = log(pcom);
 
-AU_IB_NM   = T.au_nm_investment_cvm;
+AU_IB_NM   = T.au_nm_investment_cvm / M_PER_BN;      % $m -> $bn
 i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/quarter
 r_10y_q    = i_10y_q - pi_au_q_pre;
 AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
@@ -140,19 +167,26 @@ AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 % and it carries its date as year/quarter columns rather than a date column.
 D     = readtable(fullfile(root, '..', '..', 'data', 'dwelling_data_quarterly.csv'));
 dkey  = D.year*4 + (D.quarter - 1);
-AU_IH = align_on(dkey, D.I_dw_cvm_sa, mk);
+AU_IH = align_on(dkey, D.I_dw_cvm_sa, mk) / M_PER_BN;   % $m -> $bn
 
-AU_N   = T.au_employment;
+AU_N   = T.au_employment / PER_MILLION;              % persons -> millions of persons
+AU_PQ  = T.au_cpi;
+AU_COE = T.au_coe / M_PER_BN;                        % $m -> $bn
 % Nominal compensation PER EMPLOYEE — the wage block's host (§1.-74 Phase B). With
 % AU_N it reconstitutes AU_COE through an identity, which is what makes unit labour
 % cost, and therefore the price block's target, endogenous in both directions.
-AU_W   = T.au_coe ./ T.au_employment;
-AU_PQ  = T.au_cpi;
-AU_COE = T.au_coe;
+% ⚠ DERIVED FROM THE ALREADY-BRIDGED SERIES, never from the raw columns: it is the
+% one place the two bridges COMPOSE, and composing them here is what makes the
+% identity AU_COE = AU_W*AU_N hold in the new units by construction rather than by
+% coincidence. $bn / millions of persons = $'000 PER EMPLOYEE PER QUARTER (≈ 24 at
+% launch), which is also the unit that makes AU_W readable.
+AU_W   = AU_COE ./ AU_N;
 
 % Wage inflation per employee, percent/quarter, demeaned. Same unit class as
 % AU_I_GAP and AU_RKB_GAP, so the target weights carry the SAME visible /100 bridge.
-w_per_emp   = T.au_coe ./ T.au_employment;
+% A log-difference, so it is INVARIANT to both bridges — read off AU_W so there is
+% one definition of compensation per employee in this file, not two.
+w_per_emp   = AU_W;
 pi_w_q      = [NaN; 100*diff(log(w_per_emp))];
 AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
 
@@ -256,8 +290,8 @@ fprintf('  AU_PI_GAP mean %+.4f sd %.4f   corr(nominal gap, retired real gap) = 
 % world demand is the certified "demand addressed to Australia" observable built for
 % the P3 cross-model work. ⚠ The Step-4 prompt marked trade data [assumed-absent] and
 % said to find it first — found, and it was in the repo all along.
-AU_X = align_on(qkey(P.date), P.A2304114F, mk);       % exports of goods and services, cvm
-AU_M = align_on(qkey(P.date), P.A2304115J, mk);       % imports of goods and services, cvm
+AU_X = align_on(qkey(P.date), P.A2304114F, mk) / M_PER_BN;   % exports of g&s, cvm, $m -> $bn
+AU_M = align_on(qkey(P.date), P.A2304115J, mk) / M_PER_BN;   % imports of g&s, cvm, $m -> $bn
 
 W        = readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv'));
 wq       = W.q;                                        % '1991Q1' style keys
@@ -278,7 +312,7 @@ AU_ABS = AU_YER - AU_X + AU_M;
 
 % --- fiscal and supply blocks (register §1.-75). Government consumption completes the
 % demand identity; the labour series give the twin its first SLACK objects.
-AU_G = align_on(qkey(P.date), P.A2304080V, mk);        % govt final consumption expenditure, cvm
+AU_G = align_on(qkey(P.date), P.A2304080V, mk) / M_PER_BN;   % govt final consumption, cvm, $m -> $bn
 
 % ======================================================================
 % THE STRUCTURAL SUPPLY SIDE (register §1.-76). This replaces the §1.-75
@@ -286,11 +320,13 @@ AU_G = align_on(qkey(P.date), P.A2304080V, mk);        % govt final consumption 
 %
 %   AU_KB/AU_KH/AU_K — PERPETUAL-INVENTORY capital, from the twin's OWN
 %       investment flows at the compiled model's OWN depreciation rates
-%       (delta_k for business, delta_h for dwellings). In $bn: the /1000 is
-%       a VISIBLE unit bridge, and it is load-bearing — dynatol.f is an
-%       ABSOLUTE residual tolerance (§1.-73), so a stock carried in $m at
-%       ~8e6 would floor its identity residual at ~1e-9, exactly the gate's
-%       wall. At $bn it floors at ~2e-12.
+%       (delta_k for business, delta_h for dwellings). In $bn — and since
+%       §1.-94 SO ARE THE FLOWS, so the accumulation carries NO bridge at
+%       all (M_PER_BN is applied once, where each series is read; a second
+%       division inside the PIM would be the double-bridge 1000x). Why $bn:
+%       dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a stock
+%       carried in $m at ~8e6 would floor its identity residual at ~1e-9,
+%       exactly the gate's wall. At $bn it floors at ~2e-12.
 %   AU_ELS_L  — log EFFECTIVE trend labour input = trend efficiency x trend
 %       employment x trend hours. Exogenous: it is a trend.
 %   AU_NSTAR_L— log trend EMPLOYMENT (heads) = population x trend
@@ -340,7 +376,7 @@ UGAPl = Ul - UBARl;
 % and only the TREND one survives — which is why no ERP series is needed here at all
 % (data/abs_3101_erp_q.csv ends 2025Q3, a quarter before the labour panel, and would
 % have shortened every derived range for nothing).
-NSTARl = 1000 * LFl .* exp(LFPR_TR) ./ LFPRl .* (1 - UBARl/100);
+NSTARl = (1000/PER_MILLION) * LFl .* exp(LFPR_TR) ./ LFPRl .* (1 - UBARl/100);   % '000 -> millions
 LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour input, hours
 
 AU_UBAR    = align_on(lk, UBARl,        mk);
@@ -348,7 +384,7 @@ AU_U_GAP   = AU_U - AU_UBAR;                                   % PERCENT class (
 AU_NSTAR_L = align_on(lk, log(NSTARl),  mk);
 lstar_l    = align_on(lk, log(LSTARl),  mk);
 hrs_q      = align_on(lk, HRSl,         mk);
-kabs_q     = align_on(lk, L.capital_nonfarm_cvm_annual_interp, mk);   % $m, ANNUAL INTERP
+kabs_q     = align_on(lk, L.capital_nonfarm_cvm_annual_interp, mk) / M_PER_BN;   % $m -> $bn, ANNUAL INTERP
 
 % --- capital. Two stocks, because one depreciation rate cannot serve both: the
 % compiled model itself carries delta_k for business capital and delta_h for
@@ -395,7 +431,7 @@ lE = log(el.^(1/xi) ./ L_act);
 % factor; blocks/supply.mod multiplies it back in. Without this split a NAIRU shock —
 % one of the ten certified standard shocks — has no transmission at all in the twin,
 % because AU_UBAR would only ever have entered through data already built.
-AU_NSUP_L  = align_on(lk, log(1000*LFl .* exp(LFPR_TR) ./ LFPRl), mk);   % log trend heads ex-NAIRU
+AU_NSUP_L  = align_on(lk, log((1000/PER_MILLION)*LFl .* exp(LFPR_TR) ./ LFPRl), mk);   % log trend heads (MILLIONS) ex-NAIRU
 AU_LSUP_L  = AU_NSUP_L + align_on(lk, HRS_TR, mk);                       % log trend hours ex-NAIRU
 AU_EFF_L   = lEbar;                                                      % log trend efficiency
 AU_ELS_L   = lEbar + lstar_l;                                  % log effective trend labour
@@ -602,18 +638,19 @@ ok = find(isfinite(K) & isfinite(KABS));
 f('TWO perpetual-inventory stocks, each at the compiled model''s OWN rate:\n');
 f('  business (AU_IB_M + AU_IB_NM) at delta_k = %.5f\n', delta_k);
 f('  dwellings (AU_IH)             at delta_h = %.5f\n', delta_h);
-f('Carried in $bn — a VISIBLE /1000 from the cvm $m flows, and load-bearing: dynatol.f\n');
-f('is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock''s identity residual\n');
-f('would floor at ~1e-9, exactly the gate''s wall. At $bn it floors at ~2e-12.\n');
-g2 = diff(log(K(ok))); ga = diff(log(KABS(ok)/1000));
+f('Carried in $bn, and since §1.-94 so are the FLOWS — the /1000 that used to sit inside\n');
+f('the accumulation is gone (one bridge per series, at build_dbase''s M_PER_BN). Why $bn:\n');
+f('dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock''s identity\n');
+f('residual would floor at ~1e-9, exactly the gate''s wall. At $bn it floors at ~2e-12.\n');
+g2 = diff(log(K(ok))); ga = diff(log(KABS(ok)));
 f('  PIM (shipped)        %s..%s : %.0f -> %.0f $bn, mean dlogK %.5f/q\n', ...
    datestr(dts(ok(1))), datestr(dts(ok(end))), K(ok(1)), K(ok(end)), mean(g2,'omitnan'));
 f('  ABS annual-interp    same window        : %.0f -> %.0f $bn, mean dlogK %.5f/q\n', ...
-   KABS(ok(1))/1000, KABS(ok(end))/1000, mean(ga,'omitnan'));
+   KABS(ok(1)), KABS(ok(end)), mean(ga,'omitnan'));
 f('  growth ratio %.3f, terminal level ratio %.3f, corr(dlogK) %.3f\n', ...
-   mean(g2,'omitnan')/mean(ga,'omitnan'), K(ok(end))/(KABS(ok(end))/1000), corr(g2,ga));
+   mean(g2,'omitnan')/mean(ga,'omitnan'), K(ok(end))/KABS(ok(end)), corr(g2,ga));
 f('  business / dwelling split at the end: %.0f / %.0f $bn ; mean I/K %.5f/q\n', ...
-   KB(ok(end)), KH(ok(end)), mean(INV(ok)./(1000*K(ok)),'omitnan'));
+   KB(ok(end)), KH(ok(end)), mean(INV(ok)./K(ok),'omitnan'));
 f('  WHICH ONE IS USED, AND WHY — the PIM. (i) the ABS series is ANNUAL and linearly\n');
 f('  interpolated, so it carries no genuine quarterly information; (ii) only a stock\n');
 f('  accumulated from the twin''s OWN investment can be an endogenous state with an\n');
@@ -678,7 +715,7 @@ end
 f('  ⚠ THE DECISIVE FACT IS A WIRING FACT, NOT A CORRELATION. In the joint model\n');
 f('  AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L with AU_NSTAR_L and the efficiency trend\n');
 f('  EXOGENOUS, so the ONLY channel by which a shock can move trend productivity is\n');
-f('  the capital stock: at I/K = %.5f/q a sustained 0.02%% investment fall moves K by\n', mean(INV(ok)./(1000*K(ok)),'omitnan'));
+f('  the capital stock: at I/K = %.5f/q a sustained 0.02%% investment fall moves K by\n', mean(INV(ok)./K(ok),'omitnan'));
 f('  ~7e-3%% over 20 quarters and Y* by alpha times that — four orders below the\n');
 f('  certified inflation peak. The in-sample elasticity above is dominated by the\n');
 f('  COVID level shift and is NOT the model-side response.\n');
@@ -739,19 +776,27 @@ D2 = spdiags([e, -2*e, e], 0:2, ns-2, ns);
 trend(span) = (speye(ns) + lambda*(D2'*D2))\ys;
 end
 
-function K = pim_stock(I, delta, anchor_m)
-% Perpetual inventory in $bn from a cvm $m flow. ONE anchor: the first quarter where
-% both the flow and the benchmark stock are observed. Deliberately not re-benchmarked
-% afterwards — a re-benchmarked stock is no longer an exact accumulation of the
-% model's own investment and the identity wall would be testing nothing.
+function K = pim_stock(I, delta, anchor_bn)
+% Perpetual inventory in $bn from a flow ALREADY IN $bn. ONE anchor: the first quarter
+% where both the flow and the benchmark stock are observed. Deliberately not
+% re-benchmarked afterwards — a re-benchmarked stock is no longer an exact accumulation
+% of the model's own investment and the identity wall would be testing nothing.
+%
+% ⚠⚠⚠ THE /1000s THAT USED TO LIVE HERE ARE GONE, AND THAT IS THE POINT (§1.-94). They
+% existed because the stocks were $bn while the flows and the ABS benchmark were $m.
+% Both are now bridged ONCE at the point they are read (M_PER_BN in the caller), so a
+% second division here would be the DOUBLE-BRIDGE 1000x — the exact error the §1.-84
+% ik_closure_probe was declared VOID on. `blocks/supply.mod`'s two accumulation
+% identities carried the same pair and lost them in the same pass; pilot_gate WALL 7
+% is what asserts the two sides still agree to machine zero.
 K  = nan(size(I));
-ok = find(isfinite(I) & isfinite(anchor_m));
+ok = find(isfinite(I) & isfinite(anchor_bn));
 if isempty(ok), return, end
 i0 = ok(1) + 1;
-K(i0-1) = anchor_m(i0-1)/1000;
+K(i0-1) = anchor_bn(i0-1);
 for t = i0:numel(I)
     if isfinite(I(t)) && isfinite(K(t-1))
-        K(t) = (1 - delta)*K(t-1) + I(t)/1000;
+        K(t) = (1 - delta)*K(t-1) + I(t);
     end
 end
 end

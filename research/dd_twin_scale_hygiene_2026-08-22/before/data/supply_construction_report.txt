@@ -1,0 +1,98 @@
+dd-twin STRUCTURAL SUPPLY SIDE — construction record (register §1.-76)
+run stamp: 2026-08-22 14:11:04
+
+WHAT THIS REPLACES (§1.-75's three trailing-mean filters):
+  AU_UBAR     40q trailing mean of u        -> full-history two-sided HP(1e5)
+  AU_YSTAR_L  potential emp x cumulated MA  -> CES PRODUCTION FUNCTION over a
+                                               perpetual-inventory capital stock
+  AU_PROD_TR  cumulated MA of productivity  -> Y*/N*, the production function's own
+
+--- 1. THE NAIRU. ⚠⚠ STILL NOT A STRUCTURAL OBJECT, AND SAID PLAINLY -----
+Two structural constructions were built and BOTH FAILED, measured, before this one
+was adopted:
+  (a) WAGE PHILLIPS CURVE, NAIRU an unobserved AR(rho_ustar=0.97) state estimated by
+      maximum likelihood with a Kalman filter. ML PILED UP at signal/noise 1e-6 and
+      returned a CONSTANT NAIRU of 6.28pp with a slack coefficient of -0.019. That is
+      the repo's own `project_au_flat_phillips` finding arriving from a new direction.
+  (b) OKUN, NAIRU = u minus the output-gap-implied cycle, (rho,omega) chosen to make
+      the NAIRU as smooth as possible. DEGENERATE: the NAIRU re-enters potential
+      output through the labour-supply term (1-u*) at CES weight 1-alpha = 0.65, and
+      the fixed point collapses onto u* = u — y_gap sd 0.9%, u_gap sd 0.33pp, i.e. no
+      cycle at all. THE CIRCULARITY IS THE FINDING: an output-gap-identified NAIRU
+      cannot coexist with a NAIRU-dependent potential output.
+So AU_UBAR is a TREND OF THE UNEMPLOYMENT RATE — but production's own one, ported
+verbatim from data/build_u_meas_rep_observable.m ("slow-NAIRU proxy, consistent with
+rho_ustar=0.97"), fitted over the labour series' full 1978Q1 history.
+  NAIRU 01-Jan-1978..01-Oct-2025 : 6.41 -> 4.23 pp (min 4.23 max 8.54)
+  u_gap mean +0.0368 sd 0.8145 pp | sd(delta NAIRU) 0.03788 pp/q
+  ⚠ A DEFECT IN THE INCUMBENT, MEASURED: the 40-quarter trailing mean is ONE-SIDED.
+    At 01-Oct-2025 it reads 4.90 pp against an actual 4.26 and an HP trend of 4.23 — a
+    0.68 pp END-OF-SAMPLE BIAS, i.e. a permanent phantom unemployment gap of that
+    size sitting under every block that loads slack. corr(HP, trailing) = 0.826.
+  NAMED DEBT (open): a structural NAIRU. What it would take is a jointly estimated
+  wage-price system with a labour-supply block, i.e. the object (a) failed to
+  identify on 33 years of AU data with the twin's reduced-form wage equation.
+
+--- 2. CAPITAL ---------------------------------------------------------
+TWO perpetual-inventory stocks, each at the compiled model's OWN rate:
+  business (AU_IB_M + AU_IB_NM) at delta_k = 0.01340
+  dwellings (AU_IH)             at delta_h = 0.00718
+Carried in $bn — a VISIBLE /1000 from the cvm $m flows, and load-bearing: dynatol.f
+is an ABSOLUTE residual tolerance (§1.-73), so at $m the stock's identity residual
+would floor at ~1e-9, exactly the gate's wall. At $bn it floors at ~2e-12.
+  PIM (shipped)        01-Jan-1993..01-Oct-2025 : 3423 -> 7972 $bn, mean dlogK 0.00645/q
+  ABS annual-interp    same window        : 3423 -> 8793 $bn, mean dlogK 0.00720/q
+  growth ratio 0.896, terminal level ratio 0.907, corr(dlogK) 0.666
+  business / dwelling split at the end: 4938 / 3034 $bn ; mean I/K 0.01726/q
+  WHICH ONE IS USED, AND WHY — the PIM. (i) the ABS series is ANNUAL and linearly
+  interpolated, so it carries no genuine quarterly information; (ii) only a stock
+  accumulated from the twin's OWN investment can be an endogenous state with an
+  exact accumulation identity to wall-test, which is the whole point of making
+  potential output structural. A single-stock PIM at delta_k was also built: it
+  undershoots the ABS growth by 23% against the two-stock's 10%, which is what
+  settled the two-rate split. The residual ~9% level gap is PUBLIC INVESTMENT,
+  which §1.-75 already disclosed the twin does not separately identify.
+
+--- 3. THE CES PRODUCTION FUNCTION -------------------------------------
+  sigma_nm = 0.5366, alpha_nm = 0.35 — IMPOSED, both read off the compiled model.
+  They are the pair au_pac.mod:2480 actually writes into ln_QN_nm. sigma_ces =
+  0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate) and is printed
+  here as a comparator only.
+  scale gamma pinned by the wp1044 §3.1.2 normalisation K = E*L at a base period:
+    base = 01-Jan-2019, |u - NAIRU| = 0.0143 pp  ->  gamma = Y/K = 87.6914
+    ⚠ the base period is chosen STRUCTURALLY (closest to potential), NOT to centre
+    the gap. That is what leaves the mean-zero check in gates/pilot_gate.m able to
+    FAIL (§1.-56: a control that cannot visibly fail proves nothing).
+  trend efficiency = the wp1044 Eq-7 BROKEN DETERMINISTIC TREND of the inverted-CES
+  Solow residual (breaks 2002Q2 / 2008Q3 + a COVID level shift). Deterministic is
+  the point: a trend that cannot bend to the cycle cannot hand the price target a
+  procyclical unit labour cost — the §1.-75 pathology this item sits downstream of.
+    regime growth  pre-2002Q2 0.9146%/q | 2002Q2-2008Q3 0.2146%/q | post-2008Q3 0.1442%/q
+    g_prod (compiled comparator) = 0.40 %/q — the three regimes bracket it, and the
+    decline is the measured AU productivity slowdown, not a fitting artefact.
+    R2 0.9879, residual sd 0.01473
+  trend participation: cyclical coeff on u_gap -0.003532 /pp, R2 0.9181, regime growth 0.0504/0.0663/0.0360 %/q
+  trend hours        : cyclical coeff on u_gap -0.001562 /pp, R2 0.9552, regime growth -0.0338/-0.1270/-0.0567 %/q
+  both cyclical coefficients are NEGATIVE as theory requires (discouraged workers,
+  labour hoarding); production's comparators are alpha_lfp_u = -0.15 with rho_lfp =
+  0.85 and alpha_h_y = 0.50 with rho_h = 0.70 — DIFFERENT OBJECTS (production drives
+  hours off the OUTPUT gap), printed as comparators and never matched to.
+
+--- 4. THE OUTPUT GAP AND TREND PRODUCTIVITY ---------------------------
+  AU_Y_GAP 01-Jan-1993..01-Oct-2025 : mean -0.000134, sd 0.01005, min -0.0376, max +0.0227
+  drift: OLS slope -2.576e-06/q = -0.034 pp over the sample
+  ⚠ NOT RE-CENTRED. §1.-75's construction added mean(log Y - ystar) explicitly; this
+  one does not, and the mean above is what the production function delivers on its
+  own. That is the difference between a check and a tautology.
+  corr(AU_Y_GAP, -u_gap) = +0.492 — a GENUINE validation: u_gap is built from the
+  unemployment rate alone and y_gap from the production function alone, so their
+  agreement is not construction. (Under the rejected Okun NAIRU it would have been.)
+  AU_PROD_TR (production function Y*/N*) d PROD_TR / d log Y = +0.19515
+  incumbent cumulated trailing mean      d PROD_TR / d log Y = +0.03400
+  ⚠ THE DECISIVE FACT IS A WIRING FACT, NOT A CORRELATION. In the joint model
+  AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L with AU_NSTAR_L and the efficiency trend
+  EXOGENOUS, so the ONLY channel by which a shock can move trend productivity is
+  the capital stock: at I/K = 0.01726/q a sustained 0.02% investment fall moves K by
+  ~7e-3% over 20 quarters and Y* by alpha times that — four orders below the
+  certified inflation peak. The in-sample elasticity above is dominated by the
+  COVID level shift and is NOT the model-side response.

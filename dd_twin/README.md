@@ -619,6 +619,69 @@ for the production model.**
     at its first `pval` call through that route (fixed; `run_parity.m` always had it).
     And the battery must invoke parity/gates through `run_parity.m`/`run_gate_only.m` —
     the standing does-not-compile trap.
+- ⚠⚠⚠ **THE TWIN IS ON A HYGIENIC SCALE, AND WHAT THAT PAID FOR** (§1.-94, the principal's
+  ruling **S** on §1.-93; rule + before/after + memo in
+  `research/dd_twin_scale_hygiene_2026-08-22/`; new `probes/scale_inventory.m`,
+  `probes/scale_map_check.m`, `probes/pf_stall_probe.m`). `options_.dynatol.f` is an ABSOLUTE
+  ∞-norm residual tolerance, so the typed 1e-9 is a wall only while every equation's own
+  variables are small enough that 1e-9 sits ABOVE the double-precision floor `8*eps(S)`.
+  Measured before the pass: the vector spanned **12.4 orders** and **7 of 162** variables had
+  `8*eps(S)` above the typed wall, so their equations could not be solved to it at all.
+  - **TWO NAMED BRIDGES, ONE PER SERIES, AT `data/build_dbase.m`**: `M_PER_BN` = 1000
+    (`$m -> $bn`: every cvm flow, `AU_COE`, the ABS capital anchor) and `PER_MILLION` = 1e6
+    (`persons -> millions`: `AU_N` and the head-count log trends). Everything derived —
+    `AU_ABS`, `AU_REST_DEM`, `AU_HH_DIR`, `AU_W`, the CES, `AU_IAD_L` — INHERITS the units.
+    **Writing a second division into a derived object is the double-bridge error.**
+  - ⚠⚠⚠ **THE PIM `/1000`s ARE GONE.** `blocks/supply.mod`'s two accumulation identities and
+    `build_dbase.m`'s `pim_stock` carried `/1000` because the stocks were `$bn` and the flows
+    `$m`. The flows are `$bn` now, so that bridge is `/1` — the §1.-84 `ik_closure_probe` was
+    declared VOID on exactly this class. WALL 7 asserts it to machine zero.
+  - ⚠ **`AU_N` IS MILLIONS AND `AU_W` IS `$'000 PER EMPLOYEE PER QUARTER` (≈24 at launch).**
+    That unit is not cosmetic — it is the two bridges COMPOSING, and the composition is what
+    keeps `AU_COE = AU_W*AU_N` true and the price target's ULC object
+    `log(AU_W) - AU_PROD_TR` INVARIANT (both sides shift by +log 1000). `AU_EFF_L` shifts
+    **+log(1e6)** and `AU_LSUP_L` **−log(1e6)**, which is why `AU_ELS_L` (`supply.mod:148`) does
+    not move at all. If a future edit breaks either composition, `probes/scale_map_check.m` is
+    the thing that says so.
+  - **`S_max` 2.73e+08 -> 2.73e+05; 0 of 162 above the typed wall; span 12.4 -> 9.4 orders.**
+    ⚠ The largest scale was **`AU_COE`, not `AU_N`** — a NOMINAL flow growing 776x over `T_ec`
+    against `AU_N`'s 4.9x — and the equation it floors is the level identity
+    `AU_COE = AU_W*AU_N` (`simulation/identities/model.inc`). The §1.-93 driver predicted `AU_N`
+    and was refuted by the inventory; recorded, not re-scored.
+  - **What it bought, measured**: `pilot_gate` WALL 2 1.164e-10 -> **2.274e-13**; `govt_shock`'s
+    demand identity 1.382e-10 -> **7.816e-14**; **`tot_parking` `T_valid` 400 -> 520** (the 520
+    rung had died at Q457 since §1.-82); and on the re-applied §1.-90 state port **`PROBE A:
+    FULL HORIZON`, D = 347 of 346 at the UNCHANGED typed 1e-9** — the §1.-90 kill's death
+    quarter is gone with nothing loosened. Every O-target constant moved by EXACTLY
+    `-log(1000)`; `au_emp_tar_const` moved by `log(1e6)*(au_emp_scale - 1)` and closes to ten
+    significant figures; `au_consumption_tar_const`/`au_imp_tar_const` did NOT move because
+    their drivers carry an elasticity imposed at 1. The eight-leg `monetary_irf` exhibit is
+    CONTENT-IDENTICAL.
+  - ⚠ **A DERIVED WALL FROZEN INTO A LITERAL BECOMES A SILENT WEAKENING WHEN THE UNITS MOVE.**
+    `pilot_gate` WALL 2 was `1e-9*1e5` — "1e-9 relative on cvm levels ~1e5". Left alone it
+    would have been 100x looser in the terms it was written in. RESTATED (not widened) to
+    measure the identity's own scale, and both numbers are printed so the change is visibly a
+    TIGHTENING: 1.000e-04 -> **6.940e-07**.
+  - ⚠⚠⚠ **AND THE SAME CLASS SURVIVES ONE LEVEL DOWN, IN THE PF HARNESS — NAMED, NOT FIXED.**
+    `pf_solve_twin`'s wall is `max(1e-9, TOL_ULP*eps(scale))`. The `max`'s 1e-9 floor was inert
+    only because the scale was unhygienic; it now BINDS, and `pf_phase2_probe`'s PESTAR seed
+    ramp stalls bit-exactly at 3.9788e-09 (rung 100, 195 iterations). `pf_stall_probe` measures
+    why: the **absolute** residual is essentially UNMOVED by the rescale (3.725e-09 -> 3.9788e-09,
+    same equation `AU_COE`) while the wall fell 5.960e-08 -> 1.000e-09, and the twin's OWN stated
+    assertion — the RELATIVE residual — passes its 1e-10 wall on **both** sides
+    (2.197e-14 -> 2.2124e-12). ⚠ **Do not "fix" this by loosening**: every candidate is looser at
+    the failing rung, and dropping the floor is MEASURED WRONG (`8*eps(1.5e4)` = 1.5e-11, tighter
+    still). It is a wall redesign and it is the principal's — ⛔ R-S2 in the §1.-94 memo. The
+    standing doctrine it should land on is already written in `pf_solve_twin`'s own header: the
+    correctness assertion is `d.relres`, not Dynare's absolute `status`.
+  - **STATED LIMIT, disclosed in the rule before it was measured**: the fix is HORIZON-BOUNDED.
+    `AU_COE` is nominal and the price level has a unit root (D3, disclosed at §1.-91), so it
+    grows ~1.93 %/q forever: post-rescale the typed wall is valid at `T_ec` = 346 (margin 2.1x)
+    and at the ladder's working Q400 (margin 1.07x), and stops being valid around Q460. No
+    absolute tolerance can be valid at every horizon against a unit root; the standing answers
+    are the PF side's RELATIVE residual and paying D3, neither of which is in scope here.
+    Choosing an unnatural unit (`$tn`) to buy horizon the unit root will eat anyway would be
+    scale hygiene as cosmetics.
 - ⚠⚠⚠ **THE POLICY RATE WAS THE WRONG OBJECT FROM §1.-70 TO §1.-78, AND CORRECTING IT WAS WORTH
   NINE TENTHS OF THE TWIN'S MONETARY TRANSMISSION** (§1.-79, measured). Production's `i_gap` is the
   **NOMINAL** cash-rate gap (`au_pac.mod:110`, `:2261`; where it wants a real rate it writes

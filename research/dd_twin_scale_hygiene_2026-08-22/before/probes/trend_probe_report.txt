@@ -1,0 +1,86 @@
+dd-twin TREND PROBE — step (i) of the common-trend job (§1.-81 ITEM 3, diagnostic)
+run stamp: 2026-08-21 17:53:17
+decision rule PRE-REGISTERED at research/dd_twin_bgp_2026-08-21/DECISION_RULE_step_i.md
+
+PRODUCTION'S OWN, read from dynare/aux/model_object.json (never typed):
+  g_pop  = 0.3500 %/q      (au_pac.mod:1192, calibrated)
+  g_prod = 0.4000 %/q      (implied: g_y - g_pop)
+  g_y    = 0.7500 %/q      (:1194, IMPOSED as g_prod + g_pop)
+  g_ib   = 0.7500 %/q      (:1196, IMPOSED as g_y — "business investment drift = BGP")
+
+C1  DOES THE FORWARD BASELINE CARRY ANY EXOGENOUS TREND?
+  PREDICTION, made before this ran: all six are EXACTLY 0.000e+00, because
+  twin_baseline holds every exogenous at its last historical value.
+  driver         proj growth /q   hist growth /q   ratio proj/hist
+  AU_NSUP_L      0.000e+00        4.474e-03        0.000
+  AU_LSUP_L      0.000e+00        3.804e-03        0.000
+  AU_EFF_L       0.000e+00        3.158e-03        0.000
+  AU_UBAR        0.000e+00        -3.259e-02       -0.000
+  AU_WDR_L       0.000e+00        1.064e-02        0.000
+  AU_PCOM_L*     0.000e+00        1.076e-02        (ENDOGENOUS — own AR law)
+  * AU_PCOM_L is endogenous (:503), so it is not held flat; it follows its own law
+    with res_AU_PCOM zeroed. Reported for completeness, not part of the C1 claim.
+  ALL FIVE EXOGENOUS EXACTLY ZERO ON THE PROJECTION : true
+  ⚠⚠⚠ CONFIRMED. The twin's projection has NO population growth, NO efficiency
+  growth, NO world demand growth and NO commodity price drift. Whatever growth the
+  baseline shows comes only from block-internal constants, the PAC growth-neutrality
+  terms and capital accumulation. "The twin has no BGP" is therefore UPSTREAM OF
+  EVERY BLOCK — nothing pulls the blocks along a common trend because there is no
+  trend in the projection to be pulled along. Step (i) is "give the projection its
+  trends", not merely "declare three parameters".
+
+C2  THE TREND RATES IN THE TWIN'S OWN DATA (%/q; halves shown so instability is visible)
+  series         full         1st half     2nd half     stable (|d|<0.1)
+  AU_YER         0.7137       0.8387       0.5928       false
+  AU_NSUP_L      0.4474       0.4453       0.4493       true
+  AU_LSUP_L      0.3804       0.3678       0.3926       true
+  AU_EFF_L       0.3158       0.4933       0.1442       false
+  AU_UBAR        -3.2594      -4.7208      -1.8467      false
+  AU_IB_NM       0.9899       1.1677       0.8180       false
+  AU_K           0.6942       0.7007       0.6880       true
+  AU_WDR_L       1.0642       1.4010       0.7387       false
+
+  NEGATIVE CONTROL, RESTATED: AU_LSUP_L = AU_NSUP_L + HRS_TR (build_dbase.m:399), so
+  g(LSUP) - g(NSUP) must reproduce the trend-hours growth that
+  data/supply_construction_report.txt reports independently (-0.0338 / -0.1270 /
+  -0.0567 %/q by regime). measured -0.0669 %/q, inside that range : true
+  ⚠ The FIRST version of this control asserted AU_UBAR drifts at ~0. It measures
+  -3.2594 pp/q, and that is REAL — Australian unemployment fell from ~11% to ~4% over
+  the sample, so a NAIRU trend following it down is data. Restated, not widened.
+
+C3  THE TWO RELATIONS PRODUCTION IMPOSES, TESTED AGAINST THE TWIN'S OWN DATA
+  twin data: g_pop 0.4474, g_prod 0.3158, g_y 0.7137, g_ib 0.9899 (%/q)
+  (i)  ACCOUNTING  g_y - (g_prod + g_pop) = -0.0495 %/q
+       an identity up to measurement; a large gap means the twin's labour and output
+       data are not mutually consistent, which would itself be the finding
+  (ii) BGP         g_ib - g_y            = +0.2762 %/q
+       a RESTRICTION, not an identity — it need not hold in a finite sample. Reported,
+       not required, and IMPOSED regardless per the coefficient policy.
+
+C4  AGAINST PRODUCTION'S CALIBRATION, through the thresholds fixed BEFORE the numbers
+  rule: |gap| < 0.05 %/q -> adopt PRODUCTION's (not identified, comparability wins);
+        |gap| > 0.15 %/q -> DISCLOSED DISAGREEMENT, flagged, nothing adopted silently;
+        in between       -> adopt the TWIN's own, disclose the gap.
+  rate       twin data    production   gap         verdict
+  g_pop      0.4474       0.3500       0.0974      adopt TWIN, disclose
+  g_prod     0.3158       0.4000       -0.0842     adopt TWIN, disclose
+  g_y        0.7137       0.7500       -0.0363     adopt PRODUCTION
+  g_ib       0.9899       0.7500       0.2399      DISCLOSED DISAGREEMENT — flag
+
+  ⚠ Only g_pop and g_prod are free: g_y and g_ib are IMPOSED off them
+  (g_y = g_prod + g_pop, g_ib = g_y), so their rows are diagnostics, not choices.
+
+WHAT STEP (i) THEREFORE IS
+  NOT "declare three parameters". The projection has no trends at all, so step (i)
+  is to GIVE THE EXOGENOUS TRENDS THEIR DRIFT in twin_baseline — a change to the
+  object EVERY parity exercise and EVERY gate reads.
+  ⚠⚠ THAT IS A LOAD-BEARING, WIDE-BLAST-RADIUS CHANGE and it is NOT made in the
+  same pass as this measurement. It must be staged on its own with the before/after
+  published on the gate, the parity legs and the bgp_probe differentials — the
+  §1.-78 lesson, which cost a four-configuration sweep to recover an attribution
+  lost exactly this way.
+  ⚠ NOTHING INERT SHIPS: no parameter is declared into the compiled model here. A
+  parameter read by no equation is the Check-J failure mode this repo has hit three
+  times, and the constants stay in the derivation layer until step (ii) wires them.
+
+TREND PROBE: MEASURED

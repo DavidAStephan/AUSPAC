@@ -60,8 +60,8 @@ allpass = true;
 % shipped +backward_model/simul_nonlinear_model.m:83). The replication wall is
 % solver-tolerance-sized, so pin the tolerance well below the wall.
 %
-% ⚠ dynatol.f IS AN ABSOLUTE RESIDUAL TOLERANCE, and the demand identity is written
-% on cvm LEVELS of order 1e5, so double precision floors the achievable residual at
+% ⚠ dynatol.f IS AN ABSOLUTE RESIDUAL TOLERANCE, and the demand identity WAS written
+% on cvm LEVELS of order 1e5, so double precision floored the achievable residual at
 % ~1e-10 there. 1e-12 is therefore UNREACHABLE — measured 2026-08-20 (§1.-73), where
 % it surfaced as `Newton failed on iteration i = 1` and then as a SECOND, misleading
 % error, because Dynare's own failure-reporting path calls a function that does not
@@ -122,11 +122,24 @@ frep('derived sample: inversion %s..%s (last period with every model variable ob
 
 % --- WALL 2 (checked first, it needs only the residuals): the identity residual
 % res_AU_YER must invert to machine zero — AU_REST_DEM was built as AU_YER-AU_HH_COR.
+%
+% ⚠ RESTATED, NOT WIDENED, at §1.-94 (the scale-hygiene pass). The wall was written
+% as the literal `1e-9*1e5`, i.e. "1e-9 RELATIVE on cvm levels ~1e5" — a DERIVED wall
+% frozen into a literal. The scale-hygiene pass moved the cvm flows from $m to $bn, so
+% the literal would have become 100x LOOSER in the relative terms it was written in:
+% a silent weakening, which is the one thing a wall may never do quietly. The scale is
+% now MEASURED from the series the wall is read on (§1.-81's doctrine — measure the
+% offending equation's OWN scale, never infer it), so the wall means the same thing
+% before and after, and BOTH numbers are printed so the change can be seen to tighten
+% rather than loosen. Nothing about the criterion moved: 1e-9 relative, as always.
 r = residuals.res_AU_YER.data; r = r(isfinite(r));
 idmax = max(abs(r));
-frep('WALL 2 identity residual: max|res_AU_YER| = %.3e (wall 1e-9 on cvm levels ~1e5) : %s\n', ...
-    idmax, string(idmax < 1e-9*1e5));
-if ~(idmax < 1e-9*1e5), allpass = false; end
+sc2   = max(abs(dbase.AU_YER(firstinv:lastobs).data));      % the identity's OWN scale
+w2    = 1e-9*sc2;
+frep('WALL 2 identity residual: max|res_AU_YER| = %.3e (wall 1e-9 relative on the\n', idmax);
+frep('       identity''s own measured scale %.4e => %.3e; the retired §1.-73 literal\n', sc2, w2);
+frep('       1e-9*1e5 = 1.000e-04 would now be %.0fx looser) : %s\n', 1e-4/w2, string(idmax < w2));
+if ~(idmax < w2), allpass = false; end
 
 % --- WALL 1: replication. Simulate 2013Q1..2015Q4 with the INVERTED residuals;
 % the paths must reproduce the observed data. AU_HH_OCOR_L is already a LOG (the
@@ -265,7 +278,11 @@ end
 frep('\nWALL 6 twin-side zero-loaded-channel guard (declared kind-ll components must arrive\n');
 frep('       in the host with weight; contributions = |h| x std(state), not raw coefficients):\n');
 llblocks = { ...
-  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','a_c_i'}}; ...
+  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','a_c_i'}, ...
+                                                       {'component3','AU_PI_GAP','a_c_pi'}, ...
+                                                       {'component4','AU_YH_RATIO','a_c_pv_yh'}, ...
+                                                       {'component5','AU_Y_GAP','a_c_pv_ygap'}, ...
+                                                       {'component6','AU_U_GAP','a_c_pv_ugap'}}; ...
   'business_inv','h_pac_binv',        'AU_IB_NM_O',   {{'component2','AU_RKB_GAP','sigma_nm_w'}}; ...
   'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_I_GAP','a_ih_uc_w'}}; ...
   'prices',      'h_pac_pq',          'AU_PQ_O',      {{'component2','AU_PIW_GAP','a_pQ_w_w'}, ...

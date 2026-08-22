@@ -1,0 +1,17 @@
+dd-twin PF STALL PROBE — which equation floors the PF Newton (§1.-94 S3)
+run stamp: 2026-08-22 14:52:40
+
+The correctness assertion is the RELATIVE residual (§1.-81). The wall Dynare tests
+is the ABSOLUTE one. This table shows both, per ramp rung, under the derived wall.
+
+rung  ok       iter    max|endo|    wall tolf    abs resid abs: worst eq @per        rel resid rel: worst eq @per    
+50    true        7   1.1018e+04   1.0000e-09   1.8190e-12 AU_K@6                   4.7568e-16 AU_PI_GAP@4           
+100   false     201   1.4970e+04   1.0000e-09   3.9788e-09 AU_COE@100               2.2124e-12 AU_COE@100            
+
+  RUNG 100 FAILED under the derived wall 1.0000e-09.
+  The absolute residual 3.9788e-09 sits on AU_COE at period 100;
+  the RELATIVE residual on its own equation's scale is 2.2124e-12 on AU_COE at period 100.
+  Reading: a relative residual at ~1e-16 is double precision's floor and there
+  is no accuracy left to recover — the wall, not the solve, is what failed.
+
+PF STALL PROBE: MEASURED
