@@ -93,6 +93,7 @@ dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
 dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
 dbase{'res_AU_KH'}     = [];
+dbase{'res_AU_HD_GAP'} = [];   % §1.-96
 
 % The composite target replaces the single pac_expectation_pac_<model> variable of
 % part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the TARGET itself —
@@ -284,7 +285,8 @@ llblocks = { ...
                                                        {'component5','AU_Y_GAP','a_c_pv_ygap'}, ...
                                                        {'component6','AU_U_GAP','a_c_pv_ugap'}}; ...
   'business_inv','h_pac_binv',        'AU_IB_NM_O',   {{'component2','AU_RKB_GAP','sigma_nm_w'}}; ...
-  'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_I_GAP','a_ih_uc_w'}}; ...
+  'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_I_GAP','a_ih_uc_w'}, ...
+                                                   {'component3','AU_HD_GAP','a_ih_hd_w'}}; ...
   'prices',      'h_pac_pq',          'AU_PQ_O',      {{'component2','AU_PIW_GAP','a_pQ_w_w'}, ...
                                                        {'component3','AU_I_GAP','a_pQ_i_w'}, ...
                                                        {'component4','AU_Y_GAP','a_pQ_y_w'}}; ...
@@ -488,6 +490,46 @@ frep('WALL 11 NEGATIVE CONTROL — lambda_pibar wrong by 1e-6 would put %.3e in 
 frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
      ctrl11/1e-12, string(ctrl11 > 1e-12));
 if ~ok11 || ~(ctrl11 > 1e-12), allpass = false; end
+
+% --- WALL 12: THE DWELLINGS-PER-CAPITA SCARCITY GAP AGREES BETWEEN THE BRIDGE AND THE
+% COMPILED MODEL (register §1.-96; the WALL 10/11 pattern, third instance). AU_HD_GAP is
+% built twice by construction — once in data/build_dbase.m so the block can estimate the
+% perceived AR and the inversion has something to match, once in blocks/supply.mod as the
+% REALIZED law that makes it endogenous — and the two must be the same object.
+%
+% ⚠ WHAT THIS WALL IS ACTUALLY PROTECTING, stated so it is not mistaken for a formality.
+% The gap accumulates dlog(POP/K_dw) at a PORTED persistence, and it is the only state in
+% the twin whose law reads a CAPITAL STOCK the model itself builds. Three ways it could
+% silently stop being production's object: the bridge and the .mod drifting on rho_hd
+% (the §1.-79 class); a unit slip, since AU_POP_L is a log LEVEL in millions and AU_KH a
+% $bn LEVEL — their DIFFERENCE is unit-free but only if both are logs, and one raw level
+% here would read as an enormous drift rather than as an error; and the burn-in, since
+% the bridge seeds the recursion at zero and the .mod inherits whatever history hands it.
+% A residual that must invert to machine zero catches all three at once.
+frep('\nWALL 12 the dwellings-per-capita scarcity gap agrees between the bridge and the\n');
+frep('        compiled model (register §1.-96; the WALL 10/11 pattern):\n');
+ok12 = true;
+if ~ismember('res_AU_HD_GAP', residuals.name)
+    frep('        res_AU_HD_GAP ABSENT from the inverted residuals — the supply block did\n');
+    frep('                      not cherrypick the scarcity law\n');
+    ok12 = false;
+else
+    r12 = residuals.res_AU_HD_GAP.data; r12 = r12(isfinite(r12));
+    m12 = max(abs(r12));
+    sc12 = max(abs(dbase.AU_HD_GAP(firstinv:lastobs).data));
+    frep('        max|res_AU_HD_GAP| = %.3e (wall 1e-12; the gap''s own scale is %.4e, so\n', m12, sc12);
+    frep('        this is %.1e relative — a FRACTION-class object, no /100 anywhere) : %s\n', ...
+         m12/max(sc12,eps), string(m12 < 1e-12));
+    if ~(m12 < 1e-12), ok12 = false; end
+end
+% NEGATIVE CONTROL, same construction as WALL 11's: what a rho_hd wrong by 1e-6 would
+% put in this residual. Arithmetic on the inverted series, never a re-solve.
+ctrl12 = 1e-6*max(abs(dbase.AU_HD_GAP(firstinv:lastobs).data));
+frep('WALL 12 the scarcity identity inverts to machine zero : %s\n', string(ok12));
+frep('WALL 12 NEGATIVE CONTROL — au_rho_hd wrong by 1e-6 would put %.3e in this\n', ctrl12);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl12/1e-12, string(ctrl12 > 1e-12));
+if ~ok12 || ~(ctrl12 > 1e-12), allpass = false; end
 
 frep('\n');
 if allpass

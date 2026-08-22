@@ -77,6 +77,7 @@ dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
 dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
 dbase{'res_AU_KH'}     = [];
+dbase{'res_AU_HD_GAP'} = [];   % §1.-96: the scarcity-gap identity
 % §1.-91: the evaluate list is FACTORED — dd_twin/pe_eval_names.m is the one copy
 % (pilot_gate.m reads the same function). Extend THAT list when a block gains a
 % pac_target_info component; the §1.-90 attempt died at calibrateresiduals because

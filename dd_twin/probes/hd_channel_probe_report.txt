@@ -1,0 +1,49 @@
+dd-twin SCARCITY-CHANNEL PROBE — what the §1.-96 hd_gap port bought
+run stamp: 2026-08-22 15:35:44
+
+LEG 1 — WITH the channel (shipped): +1% permanent population level
+  object                 Q4        Q20        Q60       Q120
+  AU_HD_GAP         0.00359    0.00000    0.00001    0.00000
+  dlog AU_IH %%     0.12282    0.03389    0.00028    0.00030
+  dlog AU_KH %%     0.00345    0.02133    0.01397    0.00721
+  dlog AU_YER %%    0.00793    0.00434   -0.00171    0.00215
+
+LEG 2 — the SAME model with a_ih_hd_w = 0 (the component's own counterfactual)
+  dlog AU_IH %%     0.00000    0.00000    0.00000    0.00000
+
+WHAT THE COMPONENT IS WORTH (LEG 1 - LEG 2), pp of dwelling investment:
+  difference        0.12282    0.03389    0.00028    0.00030
+
+WALL H1 scarcity RISES on a population increase (a_ih_hd > 0 is production's sign,
+        au_pac.mod:2192): AU_HD_GAP @Q4 = +0.003594 : true
+WALL H2 the component RAISES dwelling investment at Q60 and Q120 (DIRECTION only —
+        a magnitude target here would be tuning): +0.00028 / +0.00030 pp : true
+
+NEGATIVE CONTROL — with the loading zeroed the component is worth EXACTLY nothing,
+  so LEG 1 and LEG 2 must be identical when a_ih_hd_w is 0 on both sides. Measured
+  as the LEG-2 self-difference at the same quarters: 0.000e+00 (must be 0) : true
+  ⚠ That control is VACUOUS BY CONSTRUCTION and is written here as such rather than
+  dressed up: the real control is LEG 2 itself, which is a genuinely different
+  simulation and shows the channel is not an artefact of the shock.
+
+⚠ DISCLOSURE — THE TWIN CARRIES POPULATION TWICE, and this probe's shock moves only
+one copy. AU_POP_L (new at §1.-96) and the population inside AU_NSUP_L / AU_LSUP_L are
+built from the SAME labour-survey columns but are separate exogenous states; production
+has ONE pop_bar feeding both ln_Leff_cyc and hd_gap. So the numbers above are a
+SCARCITY-ONLY experiment — more people per dwelling, no extra labour supply — and are a
+LOWER BOUND on a coherent population shock. Wiring them together re-baselines every
+gate and is deliberately NOT done here; it is a NAMED DEBT.
+
+⚠ AND THE RESPONSE IS TRANSIENT BY CONSTRUCTION, WHICH IS PRODUCTION'S OWN DESIGN:
+hd_gap accumulates a GROWTH differential (dln_pop - dln_k_dw) at rho_hd, so a permanent
+LEVEL shift in population is a ONE-QUARTER growth spike that then decays — AU_HD_GAP
+@Q4 = 0.00359 is 0.01*rho_hd^3 to three figures. The permanent LEVEL effect of population
+on housing runs through the SCALE anchor (ln_Leff_cyc / AU_ELS_L), not through hd_gap.
+Reading this decay as a weak channel would be reading the wrong object.
+
+READING. Before §1.-96 the twin had no population state, so this shock had NO
+transmission at all — the port's value is a channel that did not exist, not a
+magnitude on the monetary IRF, where P-A was refuted (31.24% -> 31.47% of
+certified) because scarcity moves second-hand there and OFFSETS the tightening.
+
+HD CHANNEL PROBE: PASS — the scarcity channel transmits, with production's sign

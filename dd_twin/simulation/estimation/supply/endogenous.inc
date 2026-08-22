@@ -1,5 +1,6 @@
 var
 	AU_ELS_L
+	AU_HD_GAP
 	AU_K
 	AU_KB
 	AU_KH

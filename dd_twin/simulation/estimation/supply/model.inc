@@ -25,3 +25,6 @@ AU_U_GAP = au_u_rho*AU_U_GAP(-1)-au_okun*AU_Y_GAP+res_AU_U_GAP;
 [name='AU_U']
 AU_U = AU_UBAR+AU_U_GAP;
 
+[name='AU_HD_GAP']
+AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L-log(AU_KH))+res_AU_HD_GAP;
+

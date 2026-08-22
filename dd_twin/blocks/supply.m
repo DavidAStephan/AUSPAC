@@ -33,6 +33,7 @@ assignp('au_delta_h',     C.delta_h);
 assignp('au_ces_sigma',   C.sigma_nm);
 assignp('au_ces_alpha',   C.alpha_nm);
 assignp('au_ces_gamma_l', C.au_ces_gamma_l);
+assignp('au_rho_hd',      C.au_rho_hd);      % §1.-96, ported from au_pac.mod:2533
 
 % Independent re-derivation of the production-function identity ON DATA, before the
 % model ever runs. If the .mod's algebra and build_dbase.m's algebra ever drift apart
@@ -153,7 +154,10 @@ fclose(fid);
 
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
-     'AU_PROD_TR', 'AU_U_GAP', 'AU_U'}, false);
+     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP'}, false);   % §1.-96: the REALIZED
+                                                               % scarcity law (the dwelling
+                                                               % block's is the perceived one
+                                                               % and is NOT cherrypicked)
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('supply block: estimated, cherrypicked\n');

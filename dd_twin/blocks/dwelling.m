@@ -11,7 +11,10 @@ dbase.AU_IH_tmp = log(dbase.AU_IH);   % the O-target block is written in logs
 % Ranges DERIVED from where every input of this block is observed. Dwelling
 % investment ends 2025Q4, a quarter before the consumption panel.
 ok       = find(isfinite(dbase.AU_IH.data) & isfinite(dbase.AU_I_GAP.data) ...
-              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_ELS_L.data));   % §1.-77
+              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_ELS_L.data) ...
+              & isfinite(dbase.AU_HD_GAP.data));   % §1.-77; +AU_HD_GAP §1.-96 — every block
+                                                   % that reads a supply state must add it to
+                                                   % its DERIVED range mask (README)
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -28,8 +31,8 @@ dbase = dyn_ols(dbase, {'AU_DWL_TARGET', 'AU_IH_O'}, {'AU_DWL_TARGET'}, {}, ...
 % gap are genuinely different series, so the cross-equation residual covariance is
 % nonsingular (the mining block's singularity was an O-target regressed on its own
 % single driver — §1.-72).
-sur(dbase, {'au_ih_o_drift', 'au_ih_o_ar_L1', 'au_i_gap_ar_L1'}, ...
-    {'AU_IH_O', 'AU_I_GAP'}, 'AU_IH_O', true, rangeOLS);
+sur(dbase, {'au_ih_o_drift', 'au_ih_o_ar_L1', 'au_i_gap_ar_L1', 'au_hd_gap_ar_L1'}, ...
+    {'AU_IH_O', 'AU_I_GAP', 'AU_HD_GAP'}, 'AU_IH_O', true, rangeOLS);
 
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -107,6 +110,23 @@ fprintf(fid, '(au_pac.mod:2192). ⚠ Production is explicit about why it is the 
 fprintf(fid, 'trend and NOT capital-inclusive potential: "housing chased its own capital ->\n');
 fprintf(fid, '+1.43 overshoot". The twin honours that distinction — dwelling reads AU_ELS_L,\n');
 fprintf(fid, 'business investment reads AU_YSTAR_L, exactly as production splits them.\n');
+% §1.-96: the two persistences of the scarcity gap, side by side. The PERCEIVED one is
+% estimated here; the REALIZED one is production's rho_hd, ported into supply.mod. They
+% are different objects and the gap between them is REPORTED, never assumed away.
+Chd = load(fullfile('..', 'data', 'supply_calib.mat'));
+fprintf(fid, '\nTHE SCARCITY GAP (§1.-96), perceived vs realized persistence:\n');
+fprintf(fid, '  au_hd_gap_ar_L1 = %+.10f   PERCEIVED (estimated here, a speed)\n', pval('au_hd_gap_ar_L1'));
+fprintf(fid, '  au_rho_hd       = %+.10f   REALIZED  (ported, au_pac.mod:2533, a theory persistence)\n', Chd.au_rho_hd);
+fprintf(fid, '  a_ih_hd_w       = %+.10f   the loading, RAW and lagged — production''s own\n', pval('a_ih_hd_w'));
+fprintf(fid, '    (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100\n');
+fprintf(fid, '    bridge — unlike a_ih_uc_w = %+.6f, which carries one because AU_I_GAP is\n', pval('a_ih_uc_w'));
+fprintf(fid, '    PERCENT. Two ll components, two unit classes, each bridge at its own weight.\n');
+fprintf(fid, '  ⚠ NOT ported, and why: a_ih_ph (0.0434, house-price gap) and a_ih_pnew (0.1736,\n');
+fprintf(fid, '    new-dwelling relative price) need a house-price index and an IH deflator, and\n');
+fprintf(fid, '    NEITHER exists anywhere in data/ (all three quarterly files checked). Disclosed\n');
+fprintf(fid, '    absences, unchanged. a_ih_i/a_ih_pi/a_ih_u are 0 in the live model — DEAD, and\n');
+fprintf(fid, '    declaring any of them would be the Check-J invented-weight failure mode.\n');
+
 fprintf(fid, '\nDWELLING BLOCK: ESTIMATED\n');
 fclose(fid);
 

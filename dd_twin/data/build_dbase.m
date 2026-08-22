@@ -379,6 +379,35 @@ UGAPl = Ul - UBARl;
 NSTARl = (1000/PER_MILLION) * LFl .* exp(LFPR_TR) ./ LFPRl .* (1 - UBARl/100);   % '000 -> millions
 LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour input, hours
 
+% ======================================================================
+% POPULATION AND THE DWELLINGS-PER-CAPITA SCARCITY GAP (register §1.-96; rule
+% research/dd_twin_ih_port_2026-08-22/DECISION_RULE.md).
+%
+% Production's dwelling target loads a SCARCITY gap at a_ih_hd = 0.301 — as large as the
+% income loading itself (au_pac.mod:2192), on
+%     hd_gap = rho_hd*hd_gap(-1) + (dln_pop_bar - dln_k_dw)          au_pac.mod:2533
+% i.e. it rises when population outgrows the dwelling stock. The twin could not carry it
+% at §1.-73 because it had neither a dwelling stock nor a population series. It has both
+% now: AU_KH is the twin's OWN perpetual-inventory dwelling stock (§1.-76, walled by
+% pilot_gate WALL 7 and settled at delta_h+g to -0.37% relative, §1.-84), and population
+% is EXACT from the labour survey's own two columns — labour force over participation
+% rate — the same pair NSTARl is built from a few lines below.
+%
+% ⚠ Two disclosures. (1) Production's is `pop_bar`, a TREND population; this is measured
+% population, which the labour survey already delivers smooth, and ONLY ITS GROWTH enters
+% hd_gap. (2) AU_KH is anchored on the nonfarm capital stock times a dwelling share, while
+% data/dwelling_data_quarterly.csv carries `K_dw_cvm_annual_june`, a DIRECT dwelling
+% benchmark — a better anchor exists and is deliberately NOT taken here (one change at a
+% time, §1.-78). Named follow-up.
+%
+% AU_HD_GAP is built here so the inversion has something to match; the LIVE law is
+% blocks/supply.mod's, and pilot_gate WALL 12 asserts the two are the same object.
+% LFPRl is a participation RATE in percent, so population = 100*LF/LFPR in the labour
+% file's own thousands; the /1000*PER_MILLION pair is the visible bridge to MILLIONS.
+POPl       = (1000/PER_MILLION) * 100 * LFl ./ LFPRl;        % persons -> MILLIONS
+AU_POP_L   = align_on(lk, log(POPl), mk);                    % log population, millions
+au_rho_hd  = 0.714;                                          % au_pac.mod:2533, PORTED not estimated
+
 AU_UBAR    = align_on(lk, UBARl,        mk);
 AU_U_GAP   = AU_U - AU_UBAR;                                   % PERCENT class (pp)
 AU_NSTAR_L = align_on(lk, log(NSTARl),  mk);
@@ -399,6 +428,19 @@ sh_dw   = 3113167/8888463;   % k_dwellings/k_all, 2025 (data/market_sector_capit
 AU_KB   = pim_stock(AU_IB_M + AU_IB_NM, delta_k, (1 - sh_dw)*kabs_q);
 AU_KH   = pim_stock(AU_IH,              delta_h, sh_dw       *kabs_q);
 AU_K    = AU_KB + AU_KH;
+
+% The scarcity gap itself, production's law evaluated on the twin's own data (§1.-96).
+% Written as ONE diff of a difference — dlog(POP/KH) — which is also the single-unary-op
+% form blocks/supply.mod must use (the §1.-73/§1.-78 preprocessor-abort shape).
+hdrv       = [NaN; diff(AU_POP_L - log(AU_KH))];             % dln_pop - dln_k_dw
+AU_HD_GAP  = nan(size(hdrv));
+okhd       = find(isfinite(hdrv));
+if ~isempty(okhd)
+    AU_HD_GAP(okhd(1)) = 0;                                  % stated burn-in: the AR(0.714)
+    for t = okhd(1)+1:okhd(end)                              % forgets it in ~30 quarters
+        AU_HD_GAP(t) = au_rho_hd*AU_HD_GAP(t-1) + hdrv(t);
+    end
+end
 
 % --- CES. sigma_nm and alpha_nm are IMPOSED from the compiled model: they are the
 % pair au_pac.mod:2480 actually writes into ln_QN_nm. The scale gamma is pinned by
@@ -445,7 +487,7 @@ AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;                          % TREND log labou
 % series were BUILT with and the constants the model SOLVES with cannot diverge.
 au_ces_gamma_l = log(au_ces_gamma);
 save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
-     'au_ces_gamma_l');
+     'au_ces_gamma_l', 'au_rho_hd');
 
 supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, AU_KH, ...
     kabs_q, AU_IB_M + AU_IB_NM + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
@@ -560,14 +602,14 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
-         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L'};
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP'};
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
-                 AU_NSUP_L AU_LSUP_L AU_EFF_L], q1, names);
+                 AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
@@ -576,7 +618,7 @@ for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N'
          'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
-         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR'}
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR','AU_POP_L','AU_HD_GAP'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));

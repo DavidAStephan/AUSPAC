@@ -76,6 +76,7 @@ AU_YSTAR_L
 AU_PROD_TR
 AU_U_GAP
 AU_U
+AU_HD_GAP
 ;
 
 varexo
@@ -87,9 +88,11 @@ AU_LSUP_L
 AU_EFF_L
 AU_UBAR
 AU_Y_GAP
+AU_POP_L
 res_AU_KB
 res_AU_KH
 res_AU_U_GAP
+res_AU_HD_GAP
 ;
 
 parameters
@@ -100,6 +103,7 @@ au_ces_alpha
 au_ces_gamma_l
 au_u_rho
 au_okun
+au_rho_hd
 ;
 
 // Placeholders only. supply.m OVERWRITES all five calibrated values from
@@ -114,6 +118,7 @@ au_ces_alpha   = 0.35;
 au_ces_gamma_l = 4.5;
 au_u_rho       = 0.80;
 au_okun        = 0.50;
+au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.mat
 
 model;
 
@@ -131,6 +136,32 @@ model;
 
   [name='AU_K']
   AU_K = AU_KB + AU_KH;
+
+  // ---- THE DWELLINGS-PER-CAPITA SCARCITY GAP (register §1.-96; rule
+  // research/dd_twin_ih_port_2026-08-22/DECISION_RULE.md). Production's own law,
+  // au_pac.mod:2533:  hd_gap = rho_hd*hd_gap(-1) + (dln_pop_bar - dln_k_dw)
+  // — it rises when population outgrows the dwelling stock, and the dwelling target
+  // loads it at a_ih_hd = 0.301, as large as the income loading itself. This is the
+  // REALIZED law and it lives HERE because AU_KH does; the dwelling block carries the
+  // agents' PERCEIVED AR(1) for its companion and is deliberately not cherrypicked —
+  // the twin's established perceived/realized convention (§1.-72), the same one
+  // AU_I_GAP already follows.
+  //
+  // ⚠ ONE diff() OF A DIFFERENCE, never two diff() terms combined with a minus: that
+  // shape aborts dynare-preprocessor 7.0 on an unguarded std::optional (§1.-73/§1.-78).
+  // It is also the clearer statement — hd_gap accumulates the growth of population PER
+  // DWELLING. FRACTION class (accumulated log differences), like production's, so
+  // a_ih_hd ports with NO /100 bridge; the block's other ll component AU_I_GAP is
+  // PERCENT and carries its bridge at its own weight.
+  //
+  // au_rho_hd is PORTED, not estimated — a theory-side persistence (coefficient policy:
+  // impose targets, estimate speeds, calibrate where unidentified and disclose).
+  // The loop it closes is NEGATIVE feedback and is broken by TWO lags: more building ->
+  // bigger AU_KH -> less scarcity -> lower AU_IH_TARGET(-1) -> less building, with the
+  // host reading the target at a further lag. pilot_gate WALL 12 asserts this identity
+  // inverts to machine zero against the bridge's own construction.
+  [name='AU_HD_GAP']
+  AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) + diff(AU_POP_L - log(AU_KH)) + res_AU_HD_GAP;
 
   // ---- trend labour input, WITH THE NAIRU CARRIED AS A LIVE FACTOR. AU_NSUP_L and
   // AU_LSUP_L are trend labour supply in heads and in hours EXCLUDING the (1 - u*/100)

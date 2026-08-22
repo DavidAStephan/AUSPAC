@@ -619,6 +619,52 @@ for the production model.**
     at its first `pval` call through that route (fixed; `run_parity.m` always had it).
     And the battery must invoke parity/gates through `run_parity.m`/`run_gate_only.m` —
     the standing does-not-compile trap.
+- ⚠⚠⚠ **THE PER-BLOCK PRECONDITION IS NOT A FORMALITY — `ih`'s RATE/INFLATION/SLACK LEGS ARE ALL
+  ZERO** (§1.-96, the `ih` state port; rule + memo in `research/dd_twin_ih_port_2026-08-22/`).
+  Read off the compiled model, `ih_hat` has `a_ih_i = a_ih_pi = a_ih_u = 0` — the three legs a
+  block like consumption loads are DEAD here and the live content is entirely housing-specific
+  (user cost, dwellings-per-capita scarcity, the price-to-cost pair). **A composite built by
+  analogy with consumption would have declared exactly the wrong states.** That is why the ruling
+  makes the read mandatory PER BLOCK and not per family.
+  - **The one newly constructible leg is `a_ih_hd` = 0.301 on `hd_gap`**, tied with the income
+    loading as the largest live gap coefficient in the target. `a_ih_ph` and `a_ih_pnew` stay
+    disclosed absences — there is no house-price index and no IH deflator anywhere in `data/`.
+  - ⚠ **It enters RAW AND LAGGED, with NO forward PV anchor.** Consumption's live target carries
+    `a_c_yh*pv_yh` (`:2140`); this one carries `a_ih_hd*hd_gap(-1)`. **Inventing a PV anchor here
+    would be the exact MIRROR of §1.-90's error** — which was reading a companion-space encoding
+    where the live model has a PV. The compiled model is authoritative in BOTH directions.
+  - **The REALIZED law lives in `supply.mod`** (where `AU_KH` does), the **PERCEIVED** AR(1) in
+    `dwelling.mod` for the companion, and the perceived one is DELIBERATELY NOT cherrypicked —
+    the same convention `AU_I_GAP` already follows. The two persistences differ a lot and the gap
+    is REPORTED, never assumed away: `au_hd_gap_ar_L1` = 0.9870 estimated against a ported
+    `au_rho_hd` = 0.714. Different objects, so a comparator, not a conflict.
+  - ⚠⚠ **Two ll components, two UNIT CLASSES, in one target**: `a_ih_hd_w` = 0.301 with NO bridge
+    (FRACTION both sides) three lines from `a_ih_uc_w` = −0.004966 which carries a `/100` because
+    `AU_I_GAP` is PERCENT. Each bridge visible at its own weight — the place this block could
+    silently acquire a 100×.
+  - ⚠⚠⚠ **A MATERIALLY LOADED COMPONENT CAN MOVE THE STANDARD IRF BY ALMOST NOTHING, AND THAT IS
+    NOT A WIRING FAILURE.** WALL 6 reads the new component at ratio 1.882 — LARGER than the
+    incumbent user-cost component — yet parity 1's dwelling leg moved only 31.24 → 31.47 % of
+    certified. Under a MONETARY shock scarcity moves second-hand and with the wrong sign for
+    amplification: a tightening cuts building, the stock grows more slowly, scarcity RISES, the
+    target RISES, and investment is partly OFFSET. It is a slow negative feedback (δ_h ≈ 0.7 %/q).
+    **Measure a channel on the shock it is about**: `probes/hd_channel_probe.m` shocks population
+    +1 % and reads +0.123 pp on dwelling investment against **EXACTLY 0.00000** with the loading
+    zeroed — which measures, rather than asserts, that the transmission was previously ABSENT
+    (the §1.-76 `eps_ustar` pattern). Reading "the port bought nothing" off parity 1 is the
+    §1.-77 error.
+  - ⚠⚠ **NAMED DEBT: THE TWIN NOW CARRIES POPULATION TWICE.** `AU_POP_L` and the population inside
+    `AU_NSUP_L`/`AU_LSUP_L` come from the SAME labour-survey columns but are separate exogenous
+    states; production has ONE `pop_bar` feeding both `ln_Leff_cyc` and `hd_gap`. So a shock to
+    `AU_POP_L` is a SCARCITY-ONLY experiment and a lower bound on a coherent population shock.
+    Wiring them together re-baselines every gate — not done, recorded.
+  - ⚠ **`hd_gap`'s response to a permanent LEVEL shock is transient BY CONSTRUCTION** — it
+    accumulates a GROWTH differential, so a level shift is a one-quarter spike decaying at
+    `rho_hd`. The permanent level effect of population on housing runs through the SCALE anchor.
+    Reading the decay as a weak channel is reading the wrong object.
+  - **NAMED, not taken**: `data/dwelling_data_quarterly.csv` carries `K_dw_cvm_annual_june`, a
+    DIRECT dwelling-stock benchmark, where `AU_KH` is anchored on nonfarm capital × a dwelling
+    share. A better anchor exists; one change at a time.
 - ⚠⚠⚠ **`dynatol.f` IS A STOPPING RULE; `d.relres` IS THE CORRECTNESS TEST — AND THE GATE NOW
   SAYS SO** (§1.-95, the principal's R-S2 ruling; rule + memo in
   `research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md` / `FINDINGS_RS2.md`).

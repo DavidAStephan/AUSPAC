@@ -62,6 +62,7 @@ AU_IH_O
 AU_IH_tmp
 AU_IH_TARGET
 AU_I_GAP
+AU_HD_GAP
 ;
 
 varexo
@@ -70,12 +71,14 @@ AU_ELS_L
 res_AU_IH
 res_AU_IH_O
 res_AU_I_GAP
+res_AU_HD_GAP
 ;
 
 parameters
 au_ih_o_drift
 au_ih_o_ar_L1
 au_i_gap_ar_L1
+au_hd_gap_ar_L1
 au_dwl_tar_const
 @#for el in pac_params
 @{el}
@@ -83,6 +86,7 @@ au_dwl_tar_const
 
 au_dwl_scale
 a_ih_uc_w
+a_ih_hd_w
 ;
 
 @#for el in 1:length(pac_params)
@@ -92,6 +96,7 @@ a_ih_uc_w
 au_ih_o_drift    = 0.005;
 au_ih_o_ar_L1    = 0.30;
 au_i_gap_ar_L1   = 0.90;
+au_hd_gap_ar_L1  = 0.70;
 au_dwl_tar_const = 0.0;
 
 // IMPOSED target coefficients (coefficient policy), both disclosed:
@@ -104,6 +109,23 @@ au_dwl_tar_const = 0.0;
 au_dwl_scale = 1.0;
 a_ih_uc_w    = -0.004966;
 
+// ⚠⚠ THE SCARCITY WEIGHT, AND IT CARRIES **NO** BRIDGE — WHICH IS THE POINT (§1.-96;
+// rule research/dd_twin_ih_port_2026-08-22/DECISION_RULE.md). Production loads
+// a_ih_hd*hd_gap at a_ih_hd = 0.301 (au_pac.mod:2192), and hd_gap is FRACTION class:
+// an accumulation of log differences. The twin's AU_HD_GAP is the same construction on
+// the twin's own dwelling stock, so the loading ports at its face value. Contrast
+// a_ih_uc_w three lines up, which DOES carry a /100 because AU_I_GAP is PERCENT class.
+// Two ll components, two unit classes, each bridge visible at its own weight — the
+// two-unit-class doctrine, and precisely where this block could acquire a silent 100x.
+//
+// ⚠ RAW AND LAGGED, NOT PV-ANCHORED, and that is read from the compiled model rather
+// than assumed: the live target carries `a_ih_hd*hd_gap(-1)` with no present-value
+// operator, unlike consumption's `a_c_yh*pv_yh` (au_pac.mod:2140). Inventing a PV anchor
+// here would be the exact MIRROR of §1.-90's error, which read a companion-space
+// encoding where the live model has a PV. The compiled model is authoritative in both
+// directions.
+a_ih_hd_w    = 0.301;
+
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
 // is kind dd (hVectors.m:60-64). The O-target's DRIVER is NOT a member — an O-target
 // and its single trending driver are the same series up to an affine map, which is what
@@ -114,7 +136,7 @@ a_ih_uc_w    = -0.004966;
 // block, and it is deliberately NOT cherrypicked: the realized law is the policy
 // block's AR(2) and the belief/realized wedge is structural, not an oversight
 // (§1.-72, and see pval_block.m).
-var_model(model_name = esat_ih, eqtags = ['AU_IH_O', 'AU_I_GAP']);
+var_model(model_name = esat_ih, eqtags = ['AU_IH_O', 'AU_I_GAP', 'AU_HD_GAP']);
 
 pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
 
@@ -131,6 +153,10 @@ pac_target_info(pac_ih);
     auxname pe_ih_igap;
     kind ll;
 
+  component AU_HD_GAP;
+    auxname pe_ih_hd;
+    kind ll;
+
 end;
 
 model;
@@ -145,10 +171,23 @@ model;
   [name='AU_I_GAP']
   AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
 
+  // Perceived law of the SCARCITY gap, an AR(1) — and, like AU_I_GAP above, this is the
+  // PERCEIVED law and is deliberately NOT cherrypicked (§1.-96). The REALIZED law is
+  // blocks/supply.mod's structural one, AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) +
+  // diff(AU_POP_L - log(AU_KH)) + res, which lives there because AU_KH does. The
+  // belief/realized wedge is the twin's established convention (§1.-72), not an
+  // oversight: agents perceive a persistent scarcity process, the economy generates it
+  // from its own building. The AR is ESTIMATED (a speed), while au_rho_hd in the
+  // realized law is PORTED (a theory-side persistence) — the coefficient policy applied
+  // to the two objects separately, and the gap between them is a measured, reported
+  // number in the block report rather than an assumption.
+  [name='AU_HD_GAP']
+  AU_HD_GAP = au_hd_gap_ar_L1*AU_HD_GAP(-1) + res_AU_HD_GAP;
+
   // The COMPOSITE target: trending desired scale plus the housing user-cost gap.
   // Components only (the target equation admits nothing else).
   [name='AU_IH_TARGET']
-  AU_IH_TARGET = AU_IH_O + a_ih_uc_w*AU_I_GAP;
+  AU_IH_TARGET = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP;
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
   // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the
