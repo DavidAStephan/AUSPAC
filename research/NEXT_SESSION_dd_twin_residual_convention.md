@@ -68,7 +68,27 @@ what the convention changes.
 **Recommendation: 3 first, then 1.** ⚠ Offered as a recommendation, not a finding — the previous
 recommendation in this same chain (B-b) was refuted **on sign** three passes later.
 
-> **STATUS 2026-08-22 (§1.-106): PASSES 1 AND 2 ARE DONE. PASS 2 WAS EXECUTED AND KILLED.**
+> **STATUS 2026-08-22 (§1.-107): PASSES 1–5 DONE. THE LIVE ITEM IS PASS 6.**
+> §1.-106's kill was **mis-attributed** — the live PF path *does* take the convention (rule M:
+> `pf_solve_ramp` 2T=400, relres 1.268e-11). What broke was a **pinned record** leg never re-pinned
+> against `res_carry`'s new default (⚠⚠⚠ **pinning is not a one-time act**). PASS 4 fixed the pin
+> (staged-attribution rows **bit-identical**) and the flip then delivered T7 **−0.00507 PASS**,
+> parity 2 / cutover / pilot gate / PF phase-0 / PF E2/E3 all green, PF LEG C **improved** — and
+> died on **LEG B** (relres 5.153e-10 vs 1e-10). ⚠ PASS 5's "stopping rule" verdict is **not
+> accepted**: its own P-P2 shows the device omitted `termPE` and did not reproduce the failure.
+> **The real object is the TERMINAL-CONDITION FIXED POINT, 6.621e-16 → 6.945e-11.** Memo
+> `FINDINGS_G.md`; rules `DECISION_RULE_{L,M,N,O}.md`. **The split design below is DROPPED.**
+>
+> **PASS 6 (live, and it is NOT "tighten the tolerance"):** measure the terminal-condition fixed
+> point directly under both conventions **with `termPE` in the call**, so the device reproduces the
+> failure. Then ask whether its degradation is a stopping rule, the fixed-point iteration's own
+> `FP_TOL`/`FP_MAX`, or conditioning. ⚠ Any tolerance change must apply to **every** leg, control
+> and shipped alike, with the shipped numbers re-published.
+>
+> ⚠ **Also outstanding:** `probes/{trade_drift,eff_regime,ygap_carrier}_probe.m` reproduce pinned
+> records and do not pin `res_carry`. Pin them to `'none'` **before they are next re-run**.
+
+> **STATUS 2026-08-22 (§1.-106, SUPERSEDED ABOVE): PASSES 1 AND 2 ARE DONE. PASS 2 WAS EXECUTED AND KILLED.**
 > PASS 1 landed (T7-D added, WALL T7 bit-identical). PASS 2 flipped the default to
 > `'hosts'`/`res_window = 12` and **it delivered** — WALL T7 **−0.00507 (PASS)**, `PARITY 2: ALL
 > WALLS PASS`, `CUTOVER: ALL WALLS PASS`, `PILOT GATE: ALL PASS`, every parity-1 sign wall intact,

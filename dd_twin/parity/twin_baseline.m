@@ -148,21 +148,22 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % forward exercise. It is inert for any exercise that DIFFERENCES two simulations (parity 1, the
 % shock IRFs — the residual cancels), and decisive only for the LEVEL, which is the one thing
 % WALL T7 reads. Do not read a change in T7 under this option as a change in the model.
-% ⚠⚠⚠ THE DEFAULT STAYS 'none', AND THAT IS A KILL, NOT AN OMISSION — §1.-106 PASS 2, rule
-% DECISION_RULE_K.md. The flip to 'hosts' / res_window = 12 WAS EXECUTED and it delivered: WALL T7
-% -0.00507 (PASS — the first level wall the twin's no-shock projection has ever satisfied), parity 2
-% ALL WALLS PASS, cutover package ALL WALLS PASS, PILOT GATE ALL PASS, every parity-1 SIGN wall
-% still true and most relative misses slightly IMPROVED (P5 0.9355 -> 0.9259, P7 0.6853 -> 0.6791).
-% ⚠ IT WAS REVERTED ON THE PRE-REGISTERED KILL CLAUSE 5: `pf_phase2_probe`'s HISTORICAL SEED SOLVE
-% DIVERGES under the carried residuals (`relres Inf`, the PF Newton runs to maxit at err = NaN)
-% where it solves at 1.177e-04 today. Clauses 2 and 5 both fire and the rule was fixed before the
-% run, so the default goes back. The option stays, and so does the finding: the level IS the
-% convention (probes/baseline_residual_probe_report.txt, res_window_probe_report.txt) — it simply
-% cannot ship while the PF seed cannot take it.
-% ⚠ The narrower design the kill points at — carry the residuals in the BACKWARD baseline but seed
-% the PF exhibits from 'none', on the ground that a PF seed needs a SOLVABLE trajectory rather than
-% a data-faithful one — is NOT taken here: rules are not edited after their run, and it needs its
-% own pre-registered pass.
+% ⚠⚠⚠ THE DEFAULT IS 'none', AND IT IS THERE BY A SECOND KILL — §1.-107 PASS 4, rule
+% DECISION_RULE_N.md clause 7. The flip to 'hosts'/res_window = 12 was re-attempted after rules L
+% and M corrected §1.-106's mis-attribution, and the re-attempt fixed what §1.-106 broke: the
+% pinned trend-OFF leg was pinned (pf_phase2_probe.m:128) and its staged-attribution rows came out
+% BIT-IDENTICAL to the pre-flip record. WALL T7 read -0.00507 (PASS), parity 2 and the cutover
+% package ALL WALLS PASS, PILOT GATE ALL PASS, PF phase-0 PASS, PF E2/E3 ALL WALLS PASS, and PF
+% LEG C actually IMPROVED (1.177e-04 -> 7.539e-05).
+% ⚠ IT WAS KILLED ON **LEG B**, the PF SOLUTION-ACCURACY wall: the stacked Newton converges to a
+% relative residual of 5.153e-10 against a 1e-10 correctness wall (absolute 3.607e-09 against a
+% derived 2.582e-08 — the ABSOLUTE test passes; only the RELATIVE one fails, in 4 iterations).
+% That is the §1.-95 distinction doing its job: dynatol.f is a STOPPING rule and d.relres is the
+% CORRECTNESS test, and under the carried residuals the solve stops before correctness is reached.
+% Whether a tighter STOPPING rule closes it is measured separately (probes/pf_legb_tol_probe.m) and
+% is NOT assumed here.
+% `opts.res_carry = 'hosts'` remains available and is what every level exhibit should pass
+% explicitly until the ship question is settled.
 res_carry = 'none';
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;

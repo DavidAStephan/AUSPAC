@@ -1,0 +1,43 @@
+dd-twin PF-RAMP CONVENTION PROBE (§1.-107 PASS 3, 2nd pass; rule DECISION_RULE_M.md, PRE-REGISTERED)
+run stamp: 2026-08-22 19:37:59
+
+§1 THE LEGS — pf_solve_ramp(Tn, ., struct('tolmode','relative','auxinit',true)),
+  the LIVE probe's own call (pf_phase2_probe.m:243).
+
+  leg  baseline                                                    Tn       relres       absres   solves
+  N0   trend=true,  res_carry=none      (TODAY'S LIVE SEED — CONTROL)   400    5.737e-16    1.164e-10     true
+  N1   trend=true,  res_carry=hosts/12  (the LIVE question)       400    1.268e-11    2.849e-10     true
+  N2   trend=false, res_carry=hosts/12  (informative; NOT a fix)   200    2.837e-11    8.235e-09     true
+
+  wall: relres < 1e-10 (RELWALL). Carried in from rule L (COLD pf_solve_twin, T = 200):
+  M0 trend-OFF/none 5.646e-16 SOLVES | M1 trend-OFF/hosts Inf | M2 trend-ON/hosts Inf |
+  M3 trend-ON/none Inf — ⚠ M3 is TODAY'S SHIPPED BASELINE and it diverges COLD, which is
+  §1.-88's measured fact and the whole reason the live leg ramps.
+
+§2 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_M.md, stated before this ran)
+  P-N1  N0 solves — CONTROL, VOID otherwise : true
+  P-N2  N1 solves — the LIVE PF path TAKES the convention : true
+  P-N3  N2 solves — M1's divergence is a SEED-BASIN problem, not a model one : true
+
+§3 THE PRE-REGISTERED RULE (DECISION_RULE_M.md), applied
+  clause 1: the live PF path takes the convention on the machinery that ships, confirming
+  what the §1.-106 abort's POSITION already implied (:250 and :258 passed before :271 failed).
+  FINDINGS_F's attribution — "a PF seed needs a solvable trajectory" — is CORRECTED: what the
+  kill caught was the PINNED HISTORICAL leg, whose COLD-seed convergence the convention costs,
+  left unpinned against a default flip ITS OWN COMMENT WARNED ABOUT (§1.-88).
+  THE SPLIT DESIGN IS DROPPED. PASS 4: pin res_carry='none' at the pinned-record call site,
+  re-flip the default, re-run the FULL battery — rule K's kill clauses UNCHANGED, plus:
+  THE PINNED ATTRIBUTION ROWS MUST COME OUT BIT-IDENTICAL to the pre-flip record.
+
+§4 WHAT STANDS REGARDLESS (rule L's clean pair)
+  UNDER TREND-OFF, WHERE THE COLD SEED DOES CONVERGE (M0, 5.646e-16 in 8 iterations), THE
+  CARRIED RESIDUALS COST IT THAT CONVERGENCE (M1, Inf). Any future work needing a cold
+  trend-OFF PF solve must pin res_carry = 'none' explicitly. Not contingent on this pass.
+
+§5 STATED LIMITS
+  - ONE solve per baseline; the fixed point, the staged attribution and LEG C are not run.
+    PASS 4's full battery is what decides whether anything ships.
+  - N2 is INFORMATIVE, NOT A FIX: the pinned historical leg may not be ramped, because that
+    would silently re-baseline the record it exists to reproduce.
+
+PF RAMP CONVENTION PROBE: ATTRIBUTION CORRECTED — the LIVE PF path takes the convention; §1.-106 killed a PINNED RECORD

@@ -125,7 +125,14 @@ for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 % (§1.-88): the attribution reproduces the §1.-80/-84 record, which is a TREND-OFF
 % fact — the §1.-87 default flip must not silently re-baseline a pinned record. Every
 % LIVE leg of this probe runs on the default (trend-ON) baseline above.
-[initH, innovH, ~, lastH] = twin_baseline(2*T, struct('trend', false));
+% ⚠⚠⚠ `res_carry` IS PINNED HERE FOR THE SAME REASON `trend` IS, AND THE OMISSION COST A
+% BATTERY RUN (§1.-106 -> §1.-107). When res_carry gained a default at §1.-106 this leg was not
+% re-pinned, so the flip silently re-baselined the very record the comment above forbids
+% re-baselining, and the cold seed — which converges here at 5.6e-16 in 8 iterations — diverged
+% to relres Inf (probes/pf_seed_convention_probe_report.txt M0 vs M1). THE GENERAL LESSON:
+% PINNING IS NOT A ONE-TIME ACT. A leg pinned against one option's default flip must be
+% re-pinned against every option that gains a default afterwards.
+[initH, innovH, ~, lastH] = twin_baseline(2*T, struct('trend', false, 'res_carry', 'none'));
 BinitH = zeros(numel(enames), mlB);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-mlB+1:lastH).data; end
 XallH  = zeros(2*T, numel(xnames));

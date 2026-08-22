@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-22 19:07:07
+run stamp: 2026-08-22 19:46:58
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM at Q1
 horizon: 346 quarters from 2026Q1 (DERIVED)
   T_shk   = 346  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
@@ -149,19 +149,22 @@ WALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y
   ⚠ FAILS ON THE SHIPPED BASELINE BY DESIGN: every drift/deviation/share wall above passes on
   a projection that is a permanent boom; this wall makes it un-ignorable. Not widened.
 
-T7-D (§1.-106, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)
+T7-D (§1.-107, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)
   the SAME statistic under res_carry = 'hosts', res_window = 12 (the PAC host residuals
   carried at their trailing 12-quarter mean instead of zeroed) = -0.00507, against T7's +0.06330.
   launch-disequilibrium ledger: max |carried host residual| = 2.516e-02; mining's target sits at
   2.04x actual mining investment at the launch quarter.
-  READING (§1.-105): zeroing the residuals does not hold the economy where the data left it —
-  it teleports each target to its fitted value, and the projection is the model sprinting to
-  its own fixed point. SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THAT FIXED
-  POINT: a FIT statistic, not a stability property.
-  ⚠⚠ THE CONVENTION WAS TRIED AS THE DEFAULT (§1.-106 PASS 2) AND KILLED on the pre-registered
-  clause: it gave T7 -0.00507 with parity 2 and the pilot gate all green, but pf_phase2's
-  HISTORICAL SEED SOLVE DIVERGES under the carried residuals. This wall fails by a KILL, not
-  by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS NOT A CHANGE IN THE MODEL.
+  READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data
+  left it — it teleports each target to its fitted value, and the projection is then the model
+  SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the
+  launch data sits from that fixed point — and NOT a stability property.
+  ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE. §1.-106's kill was mis-attributed and is
+  corrected (rules L/M: the LIVE PF path DOES take the convention); §1.-107 PASS 4 fixed the
+  pin and the flip then gave T7 -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and
+  PF E2/E3 all green and PF LEG C IMPROVED — killed on LEG B, relres 5.153e-10 vs a 1e-10 wall,
+  inherited from a terminal-condition fixed point that degrades 6.621e-16 -> 6.945e-11.
+  This wall fails by a KILL, not by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS
+  NOT A CHANGE IN THE MODEL.
 
 COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):
   certified ll R0, 10% eps_pcom: dln_ib peak +0.473% @Q2 — TOTAL business investment

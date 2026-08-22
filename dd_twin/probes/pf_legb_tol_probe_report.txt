@@ -1,0 +1,36 @@
+dd-twin PF LEG-B TOLERANCE PROBE (§1.-107 PASS 5; rule DECISION_RULE_O.md, PRE-REGISTERED)
+run stamp: 2026-08-22 19:45:21
+
+§1 THE LEGS — LEG B's own call, pf_solve_ramp(T = 200, ., tolmode 'relative', auxinit)
+
+  baseline     tolrel    dynatol.f       relres       absres    iter  < wall
+  none          1e-12    2.541e-08    4.187e-16    3.638e-12       7    true
+  hosts/12      1e-12    2.516e-08    2.865e-12    7.969e-11       6    true
+  hosts/12      1e-13    2.516e-09    2.865e-12    7.969e-11       6    true
+  hosts/12      1e-14    2.516e-10    2.865e-12    7.969e-11       6    true
+  hosts/12      1e-15    2.516e-11    2.865e-12    7.969e-11     201    true
+
+  correctness wall RELWALL = 1e-10. Carried in: the SHIPPED baseline reads 5.252e-16 and the
+  PASS-4 killed configuration read 5.153e-10.
+
+§2 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_O.md, stated before this ran)
+  P-P1  the 'none' control reproduces LEG B (~5.25e-16): 4.187e-16 : true
+  P-P2  'hosts' at tolrel 1e-12 reproduces 5.153e-10 +/- 20%: 2.865e-12 : false
+  P-P3  relres falls MONOTONICALLY as tolrel tightens: 2.87e-12 2.87e-12 2.87e-12 2.87e-12 : true
+  P-P4  some tolrel brings 'hosts' BELOW 1e-10 : true
+
+§3 THE PRE-REGISTERED RULE (DECISION_RULE_O.md), applied
+  clause 1: LEG B's failure is a STOPPING RULE, not the solution. PASS 6 is licensed:
+  re-flip with tolrel = 1e-12, full battery, rule N's kill clauses UNCHANGED.
+  ⚠ THE TIGHTENED tolrel MUST THEN APPLY TO EVERY LEG, control and shipped alike, and the
+  shipped 'none' numbers must be RE-PUBLISHED. A stopping rule changed for one
+  configuration only would be exactly the tuning this pass exists to avoid.
+
+§4 STATED LIMITS
+  - ONE leg (LEG B's T = 200 unshocked solve). LEG B's verdict also reads the shocked and 2T
+    solves; a tolrel that fixes this one is not yet shown to fix those, which is why clause 1
+    licenses a FULL BATTERY pass and not a default flip.
+  - Tightening a stopping rule costs iterations. Wall-clock is not measured here.
+  - NO RE-FLIP WAS DONE IN THIS PASS, whatever the verdict above says is licensed.
+
+PF LEG-B TOLERANCE PROBE: STOPPING RULE — tolrel 1e-12 brings LEG B inside the wall; PASS 6 licensed

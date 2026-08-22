@@ -1,0 +1,36 @@
+dd-twin PF-SEED CONVENTION PROBE (§1.-107 PASS 3; rule DECISION_RULE_L.md, PRE-REGISTERED)
+run stamp: 2026-08-22 19:35:28
+
+§1 THE LEGS — pf_solve_twin(T = 200, ., struct('tolmode','relative','auxinit',true)),
+  the EXACT call that aborted at pf_phase2_probe.m:271. COLD in every leg (no ramp).
+
+  leg  baseline                                                   relres       absres    iter   solves
+  M0   trend=false, res_carry=none  (the pinned leg TODAY — CONTROL)    5.646e-16    1.819e-12       8     true
+  M1   trend=false, res_carry=hosts/12 (the §1.-106 KILL)            Inf          Inf     201    false
+  M2   trend=true,  res_carry=hosts/12 (the LIVE baseline, COLD)          Inf          Inf     201    false
+  M3   trend=true,  res_carry=none      (live TODAY, COLD — CONTROL)          Inf          Inf     201    false
+
+  wall: relres < 1e-10 (RELWALL, pf_phase2_probe.m:84). A non-finite relres is the PF Newton
+  running to maxit at err = NaN — the §1.-106 symptom.
+
+§2 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_L.md, stated before this ran)
+  P-M1  M0 solves (relres < 1e-10) — CONTROL, VOID otherwise : true
+  P-M2  M1 DIVERGES — the §1.-106 kill reproduces from a standalone call site : true
+  P-M3  M2 solves — the LIVE baseline takes the convention even COLD : false
+  P-M4  M3 solves — so M1 is not "cold seeds do not like this model" : false
+
+§3 THE PRE-REGISTERED RULE (DECISION_RULE_L.md), applied
+  clause 3: cold M2 and cold M3 both fail, so this probe cannot separate the hypotheses.
+  A ramped variant is needed before anything is designed.
+
+§4 STATED LIMITS
+  - This probe reads ONE solve per baseline. It does not run the fixed point, the staged
+    attribution or LEG C; PASS 4's full battery is what decides whether anything ships.
+  - M2/M3 are COLD on purpose and are therefore HARDER than the live leg, which ramps. A cold
+    failure at M2 would NOT by itself condemn the live leg — clause 2 is written to send that
+    case to a ruling, not to a build.
+  - Ramping the historical leg is NOT tested and is NOT available: that leg's doctrine forbids
+    redefining its modes, because doing so would silently re-baseline the record it exists to
+    reproduce.
+
+PF SEED CONVENTION PROBE: INCONCLUSIVE — the COLD SEED is the confound

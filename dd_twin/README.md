@@ -1134,6 +1134,30 @@ for the production model.**
   (An unused *parameter* is only a warning, so the check is one-sided.) Met at §1.-77 when the
   business-investment scale driver moved from observed GDP to potential output and `AU_YER`
   stopped being read.
+- ⚠⚠⚠ **PINNING IS NOT A ONE-TIME ACT** (§1.-107, and it cost a battery run). `pf_phase2_probe.m`'s
+  historical leg was pinned `twin_baseline(2*T, struct('trend', false))` when `trend`'s default
+  flipped at §1.-87, under a comment reading *"the §1.-87 default flip must not silently re-baseline
+  a pinned record"*. When **`res_carry`** gained a default at §1.-106, that leg was **not re-pinned**
+  — so the flip did to it exactly what the comment forbids, its cold seed went from **5.646e-16 in 8
+  iterations to relres Inf**, and the whole battery aborted. **A leg that reproduces a pinned record
+  must pin EVERY option that has since gained a default.** Still outstanding on the same grounds:
+  `probes/{trade_drift,eff_regime,ygap_carrier}_probe.m` — pin `res_carry='none'` there **before
+  they are next re-run**. ⚠ And the mis-diagnosis is as instructive as the defect: the abort was read
+  as *"a PF seed cannot take the convention"* and written up that way, when the live PF path takes it
+  fine (`pf_solve_ramp` 2T=400, relres 1.268e-11). **The abort's POSITION in the script was the clue
+  and inference from execution order is not a measurement** — the asserts before it had passed.
+- ⚠⚠ **A WALL PASSING AT 7 % OF ITS BUDGET IS NOT EVIDENCE OF HEALTH** (§1.-107). Under the carried
+  residual convention the PF **terminal-condition fixed point** reads `relres 6.945e-11` against a
+  1e-10 wall — passing, no flag — where it read **6.621e-16** the day before. **LEG B**, which
+  consumes that leg's `PESTAR`, then lands at 5.153e-10 and fails. So LEG B was the symptom and the
+  fixed point was the object, and nothing in the battery pointed at it because it passed. When a
+  quantity moves five orders of magnitude and still passes, that IS the finding.
+- ⚠⚠ **A DIAGNOSTIC PROBE MUST REPRODUCE THE FAILURE BEFORE IT MAY EXPLAIN IT** (§1.-107). PASS 5
+  swept LEG B's tolerance and returned *"STOPPING RULE"* — on a device that read `2.865e-12`
+  (passing) where LEG B read `5.153e-10` (failing), because it omitted `termPE = PESTAR` from
+  LEG B's real call. **The verdict was recorded and NOT accepted**, on the strength of its own
+  pre-registered `P-P2` ("the device reproduces the failure"), which failed. Write that prediction
+  into every diagnostic rule: without it the clause list fires on the predictions that did hold.
 - ⚠⚠⚠ **ZEROING THE RESIDUALS IN A PROJECTION IS NOT "HOLDING THE ECONOMY WHERE THE DATA LEFT
   IT" — IT TELEPORTS EVERY TARGET TO ITS FITTED VALUE** (§1.-105, measured). `twin_baseline` sets
   every `res_*` to zero from Q1. Each PAC block enters the projection carrying a real

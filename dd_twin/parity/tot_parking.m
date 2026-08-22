@@ -588,14 +588,18 @@ t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND f
 % statistic reads about -0.005. Nothing is estimated, imposed, ported or tuned to get there.
 %
 % SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THE MODEL'S OWN FIXED POINT. That is
-% a FIT statistic, and it is not the same question as "is the projection stable". Both numbers are
-% printed here at equal prominence.
+% a FIT statistic, and it is not the same question as "is the projection stable".
 %
-% ⚠⚠ THE CONVENTION WAS TRIED AS THE DEFAULT AT §1.-106 PASS 2 AND WAS KILLED (rule
-% DECISION_RULE_K.md clauses 2 and 5): it delivered T7 -0.00507, parity 2 ALL WALLS PASS and the
-% pilot gate ALL PASS, but `pf_phase2_probe`'s HISTORICAL SEED SOLVE DIVERGES under the carried
-% residuals (relres Inf) where it solves at 1.177e-04 today. So the shipped baseline stays 'none'
-% and this wall stays failing — by a KILL, not by a preference.
+% ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE, AND THE SECOND KILL IS THE REAL ONE.
+% §1.-106's kill was MIS-ATTRIBUTED to "a PF seed cannot take the convention"; rules L and M
+% measured that the LIVE PF path takes it (pf_solve_ramp at 2T = 400, relres 1.268e-11), and what
+% had actually broken was pf_phase2_probe's PINNED trend-OFF leg, pinned against `trend`'s default
+% flip and never re-pinned against this one. PINNING IS NOT A ONE-TIME ACT. §1.-107 PASS 4 fixed
+% that pin (the staged-attribution rows came back BIT-IDENTICAL) and the flip then delivered T7
+% -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and PF E2/E3 all green and PF LEG C
+% IMPROVED — and was killed on **LEG B**, PF solution accuracy: relres 5.153e-10 against a 1e-10
+% wall, inherited from a TERMINAL-CONDITION FIXED POINT that degrades 6.621e-16 -> 6.945e-11 under
+% the convention. That is the open object (§1.-107 PASS 6).
 %
 % ⚠ res_carry='targets' is EXACTLY inert (every O-target series is the FITTED value of its own
 % regression, so res_*_O ~ 1e-15) and res_carry='all' EXPLODES (+68 %, it carries the identity and
@@ -615,20 +619,23 @@ try
 catch ME_t7d
     fprintf('NOTE T7-D diagnostic did not solve: %s\n', ME_t7d.message);
 end
-frep('\nT7-D (§1.-106, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)\n');
+frep('\nT7-D (§1.-107, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)\n');
 frep('  the SAME statistic under res_carry = ''hosts'', res_window = 12 (the PAC host residuals\n');
 frep('  carried at their trailing 12-quarter mean instead of zeroed) = %+.5f, against T7''s %+.5f.\n', ...
      t7d_mean, t7_mean);
 frep('  launch-disequilibrium ledger: max |carried host residual| = %.3e; mining''s target sits at\n', t7d_maxres);
 frep('  %.2fx actual mining investment at the launch quarter.\n', t7d_mining);
-frep('  READING (§1.-105): zeroing the residuals does not hold the economy where the data left it —\n');
-frep('  it teleports each target to its fitted value, and the projection is the model sprinting to\n');
-frep('  its own fixed point. SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THAT FIXED\n');
-frep('  POINT: a FIT statistic, not a stability property.\n');
-frep('  ⚠⚠ THE CONVENTION WAS TRIED AS THE DEFAULT (§1.-106 PASS 2) AND KILLED on the pre-registered\n');
-frep('  clause: it gave T7 -0.00507 with parity 2 and the pilot gate all green, but pf_phase2''s\n');
-frep('  HISTORICAL SEED SOLVE DIVERGES under the carried residuals. This wall fails by a KILL, not\n');
-frep('  by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS NOT A CHANGE IN THE MODEL.\n');
+frep('  READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data\n');
+frep('  left it — it teleports each target to its fitted value, and the projection is then the model\n');
+frep('  SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the\n');
+frep('  launch data sits from that fixed point — and NOT a stability property.\n');
+frep('  ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE. §1.-106''s kill was mis-attributed and is\n');
+frep('  corrected (rules L/M: the LIVE PF path DOES take the convention); §1.-107 PASS 4 fixed the\n');
+frep('  pin and the flip then gave T7 -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and\n');
+frep('  PF E2/E3 all green and PF LEG C IMPROVED — killed on LEG B, relres 5.153e-10 vs a 1e-10 wall,\n');
+frep('  inherited from a terminal-condition fixed point that degrades 6.621e-16 -> 6.945e-11.\n');
+frep('  This wall fails by a KILL, not by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS\n');
+frep('  NOT A CHANGE IN THE MODEL.\n');
 
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');

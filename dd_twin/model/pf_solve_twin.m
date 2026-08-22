@@ -202,8 +202,22 @@ switch tolmode
         % rung 8*eps(1.497e4) = 2.66e-11, TIGHTER than the 1e-9 that already fails.
         % TOL_REL is a stated safety factor in exactly the sense TOL_ULP is, and is
         % NOT what does the work — the caller must assert on d.relres.
+        % ⚠ `opt.tolrel` (§1.-107, rule DECISION_RULE_O.md; DEFAULT = TOL_REL, so this is
+        % bit-identical when unused). It moves the STOPPING rule only — never the correctness
+        % test, which stays d.relres and is the caller's assertion. It exists because PASS 4's
+        % LEG B failure (relres 5.153e-10 vs a 1e-10 wall under the carried-residual baseline)
+        % is EITHER a Newton stopped early OR a worse-conditioned system, and only a sweep can
+        % tell those apart. ⚠ If a tightened value is ever adopted it must apply to EVERY leg,
+        % control and shipped alike — a stopping rule tightened for one configuration only is
+        % the tuning this option exists to avoid.
+        tolrel = TOL_REL;
+        if isfield(opt, 'tolrel') && ~isempty(opt.tolrel)
+            tolrel = opt.tolrel;
+            assert(isscalar(tolrel) && isfinite(tolrel) && tolrel > 0, ...
+                   'pf_solve_twin: opt.tolrel must be a positive scalar');
+        end
         scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
-        options_.dynatol.f = TOL_REL * scale;
+        options_.dynatol.f = tolrel * scale;
     otherwise
         error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
 end
