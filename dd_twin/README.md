@@ -1134,6 +1134,167 @@ for the production model.**
   (An unused *parameter* is only a warning, so the check is one-sided.) Met at §1.-77 when the
   business-investment scale driver moved from observed GDP to potential output and `AU_YER`
   stopped being read.
+- ⛔ **§1.-107's LEG B KILL IS VOID ON THE CURRENT HARNESS — AND THE PASSING POINT IS NOT ROBUST**
+  (§1.-114). LEG B was the actual kill of the carried-residual convention (5.153e-10 vs a 1e-10
+  wall). Reproduced here to four digits — ⚠ **which took an explicit `tolrel = 1e-12` override,
+  because §1.-112 moved the default: reproducing a §1.-107 record now means pinning the option that
+  has since changed, §1.-107's own lesson applied to itself** — and then **cured by the re-pin
+  alone: 4.417e-16** at `TOL_REL` = 1e-13. The mechanism is the §1.-111/-112 class: leg A sat at
+  **14 % of its budget**, the *"a wall passing at 7 % of its budget is not evidence of health"*
+  regime. ⚠⚠ **BUT LEGS C AND D — small perturbations of the same setup (`PESTAR` derived 120
+  quarters further out; `PESTAR` derived at T = 200 itself) — NEITHER CONVERGES** (`ok` false at
+  `maxit`, `absres/tolf` 1.098 and 2.483). **The shipped configuration works; the neighbourhood is
+  thin**, and that belongs in any adoption decision. ⚠ Leg D also refutes the tempting reading that
+  `pf_exhibit_setup`'s "derive `PESTAR` once at 2T and hold it fixed" contradicts `pf_solve_fp`'s
+  per-run doctrine at a cost: removing the mismatch makes it **worse**, so the fixed `PESTAR` is
+  doing work.
+- ⚠⚠⚠ **A PREDICTION CAN IMPORT A PREMISE FROM THE CONTROL AND BE WRONG FOR THAT REASON — THE FIFTH
+  INSTANCE OF THE §1.-111 PATTERN, AND THE FIRST IN A PREDICTION RATHER THAN A CLAUSE** (§1.-114).
+  P-AA1 argued *"the wall is not binding at T = 200"* from the **control** leg's `absres/tolf` of
+  1.401e-03; under the treatment that ratio is **0.140**, a hundredfold different regime. **Check
+  binding-ness in the configuration you are predicting about, not in the one you happen to have
+  measured.** The pass still returned the right answer only because the clause list had been written
+  to cover the outcome I thought unlikely — which is the argument for writing the unlikely branch.
+- **DEFINE THE PREDICATE ONCE, PRECISELY, AND LET EACH PREDICTION REFER TO IT** (§1.-114, a new
+  failure mode). P-AA2's prose said *"leg C stays ≥ 1e-10"*; leg C's `relres` is **1.143e-11**, below
+  it, so the prose is **false**. The predicate scored **true** only because clause 8 had defined
+  **"clears" = `ok` true AND `relres` < 1e-10** and leg C does not converge. A loose restatement of a
+  predicate inside a prediction is a second, unpinned definition — and the two disagreed on the data.
+- ⭑ **THE CARRIED-RESIDUAL WEDGE IS A FIXED BOUNDARY PROPERTY THAT TRANSLATES WITH T — SO A LONGER
+  HORIZON WITH THE SAME REPORT WINDOW WORKS** (§1.-113, measured at the shipped defaults). `q(T)`
+  is **6.945e-11 at 2T = 400 and 7.255e-11 at 2T = 520** — invariant, +4.5 % over 120 extra
+  quarters — while the **fixed Q1-400 window goes 6.945e-11 → 4.360e-13**, a factor of **159**
+  against the predicted 0.9584¹²⁰ = 6.0e-3. The profile shows why: the same single geometric mode
+  (`AU_PQ_O` handing to `AU_W_O`) emerges from the floor at **Q140 when T = 400 and Q220 when
+  T = 520**, and the crossover moves **Q143 → Q254**, **+111 for a +120 extension**. **The wedge is
+  anchored to T, not to calendar time.** ⚠ A finding and a recommendation, **not an adoption** — it
+  does not settle which convention ships. ⛔ **And it does NOT clear §1.-107's kill**, which was
+  **LEG B** (the shocked solve consuming `PESTAR`), not the no-shock fixed point — that passed then
+  and passes now. Whether LEG B clears under `TOL_REL` = 1e-13 and/or 2T = 520 is **unmeasured**.
+- **A PREDICTION THAT CANNOT BE TESTED YET IS WORTH WRITING DOWN — RECORD IT `UNMEASURED`, NEVER AS
+  FALSE** (§1.-113). PASS 9 pre-registered three numeric bands and a point value for the horizon
+  question, then could not run the leg (the seed missed the wall) and recorded them **UNMEASURED**.
+  Five passes later the obstacle fell for an unrelated reason — the `TOL_REL` re-pin — and they were
+  scored **verbatim, bands unchanged**. All three held and the point prediction landed within
+  **3.8 %**. Had they been marked false, or silently dropped, that would have been unavailable.
+  This is what a leg-failure clause is *for*, beyond tidiness.
+- ⚠⚠ **`TOL_REL` IS 1e-13 SINCE §1.-112, AND THE USABLE WINDOW IS [1e-12, 1e-14] — DO NOT GO
+  TIGHTER.** The re-pin cures the 2T = 520 fixed point (8.622e-07 → 6.612e-16) and pays §1.-95's own
+  named §6.3 debt: `pf_e2_e3`'s SR/E2 solves, recorded there as *"passing with ~12 % margin"*
+  (8.78e-11 / 9.08e-11 against a 1e-10 wall), now sit **five orders inside** (4.40e-16 / 5.18e-16).
+  The battery was clean on every restated kill clause: **all eleven tokens unchanged**, LEG C
+  **1.177e-04 bit-identical**, the staged-attribution table's **dimensionless LEG C column identical
+  in all five rows**, **all eight twin-PF IRF peaks bit-identical**, and the backward half
+  **0 non-stamp lines changed across five reports** (the flip touches only PF solves). **Bounds:
+  1e-15 fails at 2T = 400** (`ok` false at `maxit` = 201) and **1e-16 diverges at both horizons**.
+  ⚠ **The one disclosed cost**: the **T = 60 rung** of `pf_phase2_probe`'s REPORT-ONLY horizon ladder
+  no longer converges and is dropped (the ladder's own disclosure number is unchanged). Clause 5
+  reads *"any battery **ITEM** fails to solve"* and the item passes, so it does not fire **as
+  written** — a stricter reading would, and that is recorded rather than absorbed. `[unexplained]`:
+  the achievable relative floor is **worse at T = 60 than at T = 400**, and nothing measured says
+  why a *shorter* horizon should be harder.
+- ⚠⚠⚠ **RULE N'S KILL CLAUSES DO NOT IMPORT TO A TOLERANCE CHANGE — CLAUSE 6 WOULD AUTO-KILL IT**
+  (§1.-112). Rule N was written for a **`res_carry`** flip, where the pinned staged-attribution rows
+  *should* be invariant. Those rows are **defined by the tolerance mode**, so under a `TOL_REL`
+  change the pin is **expected** to move and a bit-identity clause kills every such change by
+  construction. §1.-95 met the same problem when the units moved and answered it: **the
+  dimensionless LEG C column is the part that crosses the change**; the abs-resid / wall / iter
+  columns are labelled **not comparable** with the pre-flip vintage cited. Restate the clause, cite
+  the band you are quoting (§1.-95's 5 %), and say which columns you are declining to compare.
+  **Importing a clause list wholesale from another kind of change is the §1.-111 pattern with a
+  bigger blast radius.**
+- ⚠⚠⚠ **A BETTER WARM START WITH A LOOSE ∞-NORM WALL GIVES A *WORSE* ANSWER — AND THAT IS THE WHOLE
+  Q520 WALL** (§1.-111, measured; the cure is a `tolrel` value). `pf_solve_twin`'s `'relative'` mode
+  sets `dynatol.f = tolrel · max|endo|`, a **single ∞-norm scalar**, while `pf_resid_twin` measures
+  correctness **per equation**. Over 120 extra quarters the trend grows `max|endo|` **9.3×**
+  (1.090e+06 → 1.018e+07), so the wall grows with it; the fixed-point re-solve warm-starts from a
+  converged path; **Newton's SECOND iterate is already inside the grown wall and it stops** —
+  `iter` 2 at 520 against 4 at 400, `absres` 9.574e-06 against a wall of 1.018e-05, **94 % of
+  budget** — and `PE_MCE_AU_W`'s own small scale turns that into `relres` 8.622e-07. **The proof it
+  is the warm start and not the horizon is in the same table: the SEED at 2T = 520, same wall, same
+  convention, reads 6.595e-16.** Tightening `tolrel` 1e-12 → **1e-14** forces `iter` back to 4 and
+  takes 520 to **6.612e-16** — eleven orders, spike gone — while 400 stays at the floor (4.926e-16).
+  ⚠ **1e-16 diverges at BOTH horizons** (at a rung where `max|endo|` ≈ 1.1e4), so the usable range is
+  bounded and 1e-14…1e-16 is untested. ⛔ **NOT ADOPTED**: `TOL_REL` moves the stopping rule of every
+  PF solve in the twin, so it is a re-pinning pass across every leg, control and shipped alike.
+- ⚠⚠ **PRINT `d.ok`, `d.iter`, `d.tolf`, `d.absres` AND `d.fp` IN EVERY PF DIAGNOSTIC — THEY ARE FREE
+  AND THEY SEPARATE THE READINGS** (§1.-111). Four passes (§1.-107..110) argued about a PF residual
+  without printing one of them, and PASS 10 separated three competing explanations in a single run
+  the moment it did: Newton **converged** (`ok` true, `iter` 2 — not a stall), its ∞-norm test **was
+  satisfied** (`absres` ≤ `tolf` — not a residual exceeding the rule), and the terminal-condition
+  fixed point **converged at both horizons** (`d.fp` → exactly 0 at 520 — not the PE iteration).
+  A `relres` on its own cannot distinguish any of those.
+- ⚠⚠⚠ **A PRE-REGISTERED CLAUSE CAN FIRE ON ITS OWN PREDICATE'S CONSTRUCTION RATHER THAN ON THE
+  PHENOMENON — IT HAPPENED THREE PASSES RUNNING** (§1.-110, §1.-111). **P8** clause 4 (`GLOBAL`) fired
+  on a contiguity test drawn at the **control's maximum**, which one floor-level quarter breaks.
+  **P10** clause 2 (`the debt is NOW BINDING`) fired on a tightening value, 2.66e-13, **quoted from
+  §1.-94's failing rung** — six orders looser than what the same report's own 400 leg reaches, because
+  the scale-hygiene pass is exactly what changed it. **P11** clause 3 (`NOT ADOPTABLE — the knob fixes
+  520 and breaks 400`) fired on a control **quantified over "every tested `tolrel`"**, including the
+  value its own P-W2 had anticipated as a **floor probe** — and no tested value does what the clause
+  text says. In every case the measurement was right and the numbers reproduce. **Had any rule been
+  edited to fire the "right" clause there would be no pattern to see**, which is the argument for the
+  never-edit discipline in one sentence. The standing requirement for a clause list: **state what each
+  predicate RANGES OVER and WHERE its threshold came from, and check the threshold was measured in
+  THIS configuration.**
+- **A DIVERGED RAMP IS A MEASUREMENT; DO NOT SPEND A FIXED POINT ON IT** (§1.-111, and it cost a run).
+  A deliberately-too-tight `tolrel` makes `pf_solve_ramp` diverge; the path is then NaN, every
+  downstream Newton grinds to `maxit` = 200 without recovering, and `pf_solve_fp` will do up to 40 of
+  them before returning a garbage number reported beside real ones. Guard on **non-finite**
+  `dP.relres` only — a ramp that merely *misses* the 1e-10 wall must still get its fixed point, which
+  is exactly what PASS 9 lost a leg by asserting on. The diverged leg's `d.rampfail` rung is the
+  informative output: it locates the harness's reachable floor.
+- ⚠⚠ **A SUMMARY `relres` CANNOT SAY WHERE THE ERROR IS, AND "WHERE" WAS THE WHOLE QUESTION**
+  (§1.-110 PASS 8, measured). The carried-residual convention's fixed-point `relres` of 6.945e-11
+  is **neither a truncation statistic nor a global degradation**. Split by horizon it is INT
+  (Q1-380) **2.976e-11**, TERM (Q381-400) 6.945e-11, **LEGC (Q1-100) 4.458e-16** — and the
+  worst-per-quarter **profile** shows a floor of 2-4e-16 to Q120, then ONE clean geometric mode
+  (`AU_PQ_O`, handing to `AU_W_O` around Q340) rising ×2.35 per 20 quarters unbroken for 260
+  quarters into Q400. **One wedge at the boundary, reaching ≈250 quarters back.** Its backward rate
+  **0.9584** is `pf_solve_twin`'s own documented **(1−ec)·β** at β = 0.98, so **ec = 0.0221** — a
+  wage-host EC speed, in the block the wedge sits in. ⚠ **Report the profile, not two summary
+  numbers**: PASSES 6+7 had the right localisation from a top-5 table and could not have got the
+  reach from it.
+- ⚠⚠⚠ **A CONTIGUITY TEST DRAWN AT THE CONTROL'S *MAXIMUM* CANNOT DISTINGUISH FLOOR NOISE FROM A
+  SECOND SOURCE** (§1.-110, and it produced a wrong recorded verdict). PASS 8 pre-registered
+  `NOVER == RUN` at `CLEAN1` = the control's whole-field worst, to separate "one source at the
+  boundary reaching back" from "degraded everywhere, worst at the end". It fired **clause 4,
+  GLOBAL**, on `NOVER1` 254 against `RUN1` 253 — **one quarter** — whose substantive claim ("the
+  object is not the terminal condition, the horizon remedy is DEAD") the profile flatly contradicts.
+  Its successor's P-U5 named the stray: **Q143 at 7.016e-16 = 1.06× CLEAN1, under CLEAN10, in
+  `AU_PQ_O` — the ramp's OWN equation**, i.e. the ramp poking through the floor one quarter early;
+  the same test one order up is exactly contiguous (212 = 212). **The rule was NOT edited and the
+  verdict was NOT restated** (a wrong clause is recorded in its SUCCESSOR). The lesson is about the
+  threshold, not the measurement: draw a floor test at the control's max and one lucky quarter
+  breaks it. ⚠ And **a clause list over N legs needs an explicit LEG-FAILURE clause** — PASS 9's
+  had none, so a leg that never solved was described by its `else` branch as an out-of-band value
+  ("the wedge moved") when the wedge had not moved at all.
+- ⚠⚠⚠ **`T_valid` = 520 IS A DEMAND-SHARE RULING AND SAYS NOTHING ABOUT PF SOLVABILITY — THE
+  SHIPPED BASELINE DOES NOT SOLVE TO THE PF WALL THERE** (§1.-110 PASS 9, measured, and it blocks
+  the first-named remedy). `T_valid` was raised 400 → 520 at §1.-94 on `tot_parking`'s own
+  definition (the last quarter every demand share stays sane). **Nothing had ever measured the PF
+  terminal-condition fixed point at 520.** It reads `relres` **8.622e-07** against a 1e-10 wall
+  under the **SHIPPED `none` convention** — nine orders worse than the same control at 2T = 400 —
+  and the profile localises all of it to **ONE quarter, Q520, in `PE_MCE_AU_W`** (the wage host's
+  MCE present-value auxiliary), with Q1-Q500 entirely at 2-4e-16. A single terminal-quarter spike,
+  not a ramp. Under `hosts` the leg does not even seed (`pf_solve_ramp` 9.514e-10 vs the 1e-10
+  wall). **So "a longer horizon with the same report window" cannot be tested until that is paid,
+  and the blocker has nothing to do with `res_carry`.** ⚠ The only horizon-comparable carry number
+  points the other way and is `[inferred]`, not a verdict: the seed goes 1.268e-11 @400 (§1.-107)
+  → 9.514e-10 @520, **75× for 120 quarters**.
+- ⚠⚠ **LEG C'S OWN WINDOW IS CLEAN, SO §1.-108'S 8× IS A `PESTAR`-VALUE DEBT, NOT A RESIDUAL-FIELD
+  ONE** (§1.-110). Under the carry the residual field over **Q1-Q100 — exactly LEG C's report
+  window — sits at 4.458e-16**, the control's floor. So the LEG C degradation 1.510e-03 → 1.240e-02
+  is **not** contamination of the equations inside that window; it arrives through the terminal
+  condition's **VALUE** (`PESTAR`), which every downstream leg consumes. Different object, and it is
+  now a **named debt** rather than an assumed mechanism.
+- **A PROBE THAT RE-RUNS A CLOSED PASS'S REPORT DESTROYS THE EVIDENCE FOR IT** (§1.-110, avoided by
+  construction). PASSES 8 and 9 were written as **successors** — `pf_horizon_probe.m` and
+  `pf_horizon_ext_probe.m`, each with its own report — rather than as extensions of
+  `pf_fixedpoint_probe.m`, whose report is §1.-109's tracked record. Same class as "pinning is not
+  a one-time act", applied to a **report** rather than to an option. Both successors re-derive the
+  field independently and **cross-check `WHOLE` against `pf_solve_fp`'s own `d.relres`** (0.00e+00
+  in every leg), which is what makes a re-derivation admissible as evidence.
 - ⚠⚠⚠ **PINNING IS NOT A ONE-TIME ACT** (§1.-107, and it cost a battery run). `pf_phase2_probe.m`'s
   historical leg was pinned `twin_baseline(2*T, struct('trend', false))` when `trend`'s default
   flipped at §1.-87, under a comment reading *"the §1.-87 default flip must not silently re-baseline

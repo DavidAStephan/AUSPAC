@@ -39,8 +39,8 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 % parity exercise reads. innov0 under trend=false must be NUMERICALLY IDENTICAL under
 % 'full' vs 'half2'. Written to the report BEFORE the assert so a failure is visible
 % in the artefact, then asserted so nothing downstream runs on a contaminated path.
-[~, iv_w1] = twin_baseline(40, struct('trend', false, 'wdr_window', 'full'));
-[~, iv_w2] = twin_baseline(40, struct('trend', false, 'wdr_window', 'half2'));
+[~, iv_w1] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'wdr_window', 'full'));
+[~, iv_w2] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'wdr_window', 'half2'));
 c0 = max(abs(iv_w1.data(:) - iv_w2.data(:)));
 frep('C0  §1.-84 INERTNESS: trend=false innov0, ''full'' vs ''half2'' — max|diff| = %.3e (must be EXACTLY 0) : %s\n\n', ...
      c0, string(c0 == 0));
@@ -49,7 +49,7 @@ assert(c0 == 0, 'trade_drift_probe: wdr_window is NOT inert under trend=false �
 Tt = 0; sim = []; last = []; iv = [];
 for cand = [400 300 240 160]
     try
-        [init, iv, ~, last] = twin_baseline(cand, struct('trend', true));
+        [init, iv, ~, last] = twin_baseline(cand, struct('res_carry','none', 'trend', true));
         sim = simul_backward_model(init, cand, iv);
         Tt = cand; break
     catch
@@ -221,7 +221,7 @@ g_ship = iv.data(2, jw) - iv.data(1, jw);      % the shipped path's own incremen
 ok3 = false;
 for T3 = [Tt 240 160 120]
     try
-        [~, iv3] = twin_baseline(T3, struct('trend', true, 'wdr_window', 'full'));
+        [~, iv3] = twin_baseline(T3, struct('res_carry','none', 'trend', true, 'wdr_window', 'full'));
         sim3 = simul_backward_model(init, T3, iv3);
         ok3 = true; break
     catch

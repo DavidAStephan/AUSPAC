@@ -1,0 +1,165 @@
+dd-twin PF WEDGE-AT-520 PROBE (PASS 14; rule DECISION_RULE_P14.md, PRE-REGISTERED)
+run stamp: 2026-08-22 21:51:18
+
+§1 THE TWO HORIZONS AT THE SHIPPED DEFAULTS (TOL_REL = 1e-13, §1.-112; no per-leg override)
+
+  leg            2T     ok   iter    fp relres    q(T) bdry FIXED Q1-400       Q1-100     fitted r
+  none  @400    400   true      4    4.926e-16    1.886e-16    4.926e-16    4.077e-16       0.9938
+  hosts @400    400   true      3    6.945e-11    6.945e-11    6.945e-11    4.308e-16       0.9584
+  none  @520    520   true      4    6.612e-16    2.047e-16    4.420e-16    4.064e-16       0.9993
+  hosts @520    520   true      3    7.777e-11    7.255e-11    4.360e-13    4.422e-16       0.9568
+
+  leg         worst-rel equation         @Q          INT         TERM  seed relres
+  none  @400  AU_PQ_TARGET              395    4.428e-16    4.926e-16    5.737e-16
+  hosts @400  AU_W_O                    400    2.976e-11    6.945e-11    1.268e-11
+  none  @520  AU_HH_TARGET              401    6.612e-16    4.137e-16    6.595e-16
+  hosts @520  eq#113{AU_W}              519    3.110e-11    7.777e-11    1.572e-15
+
+  FIXED Q1-400 is the window that EXISTS AT BOTH HORIZONS — the like-for-like comparison.
+
+§2 THE CROSSOVER, each against ITS OWN horizon's control
+  leg              CLEAN1      XC1     RUN1   NOVER1   contig?
+  none  @400    4.926e-16    undef        0        0      true
+  hosts @400    4.926e-16     Q143      258      262     false
+  none  @520    6.612e-16    undef        0        0      true
+  hosts @520    6.612e-16     Q254      267      269     false
+
+§3 THE PROFILE at each horizon — every 20 quarters
+
+§3.1 none  @400
+    Q20    1.721e-16  AU_S_GAP
+    Q40    1.737e-16  AU_K
+    Q60    2.186e-16  AU_IH_TARGET
+    Q80    2.157e-16  AU_ABS
+    Q100   1.577e-16  AU_KH
+    Q120   3.249e-16  AU_YER
+    Q140   1.791e-16  AU_U
+    Q160   1.748e-16  AU_K
+    Q180   2.574e-16  AU_HH_TARGET
+    Q200   2.123e-16  AU_YER
+    Q220   2.498e-16  AU_HH_TARGET
+    Q240   3.440e-16  AU_YER
+    Q260   2.594e-16  AU_U_GAP
+    Q280   1.702e-16  AU_IH_TARGET
+    Q300   1.872e-16  AU_HD_GAP
+    Q320   1.900e-16  AU_KH
+    Q340   2.200e-16  AU_ABS
+    Q360   2.264e-16  AU_HH_TARGET
+    Q380   2.176e-16  AU_K
+    Q400   1.886e-16  AU_HD_GAP
+
+§3.2 hosts @400
+    Q20    2.061e-16  AU_IB_NM_TARGET
+    Q40    2.011e-16  AU_IB_NM_TARGET
+    Q60    2.036e-16  AU_PQ_TARGET
+    Q80    2.134e-16  AU_PQ_TARGET
+    Q100   2.096e-16  AU_S_GAP
+    Q120   2.711e-16  AU_HH_TARGET
+    Q140   5.455e-16  AU_PQ_O
+    Q160   1.486e-15  AU_PQ_O
+    Q180   4.304e-15  AU_PQ_O
+    Q200   1.135e-14  AU_PQ_O
+    Q220   2.718e-14  AU_PQ_O
+    Q240   6.391e-14  AU_PQ_O
+    Q260   1.508e-13  AU_PQ_O
+    Q280   3.556e-13  AU_PQ_O
+    Q300   8.376e-13  AU_PQ_O
+    Q320   1.970e-12  AU_PQ_O
+    Q340   5.279e-12  AU_W_O
+    Q360   1.269e-11  AU_W_O
+    Q380   2.976e-11  AU_W_O
+    Q400   6.945e-11  AU_W_O
+
+§3.3 none  @520
+    Q20    1.205e-16  AU_PIBAR
+    Q40    2.457e-16  AU_YER
+    Q60    2.186e-16  AU_IH_TARGET
+    Q80    2.007e-16  AU_YER
+    Q100   2.483e-16  AU_PI_GAP
+    Q120   1.780e-16  AU_KB
+    Q140   1.981e-16  AU_IH_TARGET
+    Q160   1.786e-16  AU_HD_GAP
+    Q180   1.817e-16  AU_U
+    Q200   2.123e-16  AU_YER
+    Q220   1.911e-16  AU_YER
+    Q240   2.592e-16  AU_PI_GAP
+    Q260   1.854e-16  AU_COE
+    Q280   3.012e-16  AU_ABS
+    Q300   1.849e-16  AU_S_GAP
+    Q320   1.876e-16  AU_HD_GAP
+    Q340   2.618e-16  AU_PI_GAP
+    Q360   1.981e-16  AU_ABS
+    Q380   1.894e-16  AU_S_GAP
+    Q400   3.226e-16  AU_KB
+    Q420   2.693e-16  AU_I_GAP
+    Q440   4.299e-16  AU_HH_TARGET
+    Q460   4.339e-16  AU_YER
+    Q480   1.953e-16  AU_YER
+    Q500   2.906e-16  AU_PQ_TARGET
+    Q520   2.047e-16  AU_HH_TARGET
+
+§3.4 hosts @520
+    Q20    1.840e-16  AU_PQ_TARGET
+    Q40    2.011e-16  AU_IB_NM_TARGET
+    Q60    2.385e-16  AU_YER
+    Q80    2.142e-16  AU_S_GAP
+    Q100   2.096e-16  AU_S_GAP
+    Q120   2.101e-16  AU_S_GAP
+    Q140   3.133e-16  AU_ABS
+    Q160   2.156e-16  AU_PIBAR
+    Q180   3.083e-16  AU_I_GAP
+    Q200   2.253e-16  AU_YER
+    Q220   2.175e-16  AU_PQ_O
+    Q240   6.499e-16  AU_PQ_O
+    Q260   9.711e-16  AU_PQ_O
+    Q280   2.150e-15  AU_PQ_O
+    Q300   5.140e-15  AU_PQ_O
+    Q320   1.216e-14  AU_PQ_O
+    Q340   3.291e-14  AU_W_O
+    Q360   7.885e-14  AU_W_O
+    Q380   1.856e-13  AU_W_O
+    Q400   4.360e-13  AU_W_O
+    Q420   1.025e-12  AU_W_O
+    Q440   2.407e-12  AU_W_O
+    Q460   5.654e-12  AU_W_O
+    Q480   1.327e-11  AU_W_O
+    Q500   3.110e-11  AU_W_O
+    Q520   7.255e-11  AU_W_O
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P14.md, stated before this ran)
+  P-Z0a REPRODUCTION — 'none' @520 now clears 1e-10 IN SITU under the flipped default
+        (it read 8.622e-07 at TOL_REL = 1e-12): 6.612e-16 : true
+  P-Z0b ⚠ CONTROL — 'hosts' @400 reproduces §1.-110's wedge 6.945e-11 within a factor of 2.
+        If it SHRINKS, the wedge was partly a stopping-rule artefact and §1.-110 must be
+        RESTATED (rule clause 5 gives that precedence): 6.945e-11 : true
+  P-Z1  [PASS 9 P-U1, VERBATIM] the wedge is HORIZON-INVARIANT — q(Q520) in [3e-11, 1.2e-10]:
+        7.255e-11 : true
+  P-Z2  [PASS 9 P-U2, VERBATIM] fitted backward rate at 2T = 520 in [0.950, 0.968]: 0.9568 : true
+  P-Z3  ⭑ [PASS 9 P-U3, VERBATIM — THE DECISIVE ONE] the FIXED Q1-400 window under 'hosts'
+        @520 reads < 1e-11 (point prediction 6.945e-11 * 0.9584^120 = 4.2e-13), at least an
+        order below the SAME window at 2T = 400 (6.945e-11): 4.360e-13 : true
+  P-Z4  [PASS 9 P-U4, VERBATIM] LEG C's window Q1-100 < 1e-14 in every leg: true
+        none  @400  4.077e-16
+        hosts @400  4.308e-16
+        none  @520  4.064e-16
+        hosts @520  4.422e-16
+  P-Z5  the 'hosts' @520 SEED now clears 1e-10 (it read 9.514e-10 at TOL_REL = 1e-12 — this is
+        what makes the leg runnable at all): 1.572e-15 : true
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_P14.md), applied
+  clause 1: the wedge at T is INVARIANT to the horizon (6.945e-11 at 400, 7.255e-11 at 520) and its
+  backward reach is finite, so pushing the boundary out cleans the report window at a
+  MEASURED rate — the fixed Q1-400 window goes 6.945e-11 -> 4.360e-13.
+  ⚠ A FINDING AND A RECOMMENDATION, NOT AN ADOPTION: a re-pinning pass with rule N's kill
+  clauses, and it does NOT settle which convention ships (⛔ still the principal's).
+
+§6 ⚠ WHAT THIS PASS DID NOT DO
+  - It ran at the SHIPPED defaults and changed nothing: no default flipped, no wall widened,
+    TOL_REL untouched by this pass, res_carry default still 'none'.
+  - TWO horizons, not a sequence, and 520 is the ruled coarse T_valid — nothing here tests
+    beyond it, and the projection's DEMAND-SHARE validity there is a separate question from
+    its PF solvability.
+  - No shock; one baseline per leg; LEG B and LEG C are not re-run.
+  - Nothing here bears on the ⛔ coupled convention / WALL-T7 ruling.
+
+PF WEDGE-AT-520 PROBE (PASS 14): THE HORIZON IS THE OBJECT — the wedge is a fixed boundary property with finite reach

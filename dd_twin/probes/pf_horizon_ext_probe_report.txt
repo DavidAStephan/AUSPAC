@@ -1,0 +1,154 @@
+dd-twin PF HORIZON-EXTENSION PROBE (PASS 9; rule DECISION_RULE_P9.md, PRE-REGISTERED)
+run stamp: 2026-08-22 20:36:11
+
+§1 THE TWO HORIZONS, SIDE BY SIDE (pf_solve_fp, termPE in the loop)
+
+  leg            2T    fp relres        WHOLE q(T) boundary FIXED Q1-400       Q1-100     fitted r
+  none  @400    400    6.621e-16    6.621e-16    6.621e-16    6.621e-16    4.287e-16       0.9996
+  hosts @400    400    6.945e-11    6.945e-11    6.945e-11    6.945e-11    4.458e-16       0.9584
+  none  @520    520    8.622e-07    8.622e-07    8.622e-07    6.436e-16    4.251e-16       0.9251
+  hosts @520    520   ERRORED — seed solve missed the wall: 9.514e-10
+
+  FIXED Q1-400 is the window that EXISTS AT BOTH HORIZONS. It is what makes the two runs a
+  like-for-like comparison rather than two summaries of two different objects.
+
+§2 THE CROSSOVER, each against ITS OWN horizon's control
+  leg             CLEAN1      XC1     RUN1   NOVER1     XC10    RUN10  NOVER10
+  none  @400   6.621e-16    undef        0        0    undef        0        0
+  hosts @400   6.621e-16     Q148      253      254     Q189      212      212
+  none  @520   8.622e-07    undef        0        0    undef        0        0
+
+  STRAY quarters — those BELOW XC1 that still exceed CLEAN1. These are what broke PASS 8's
+  contiguity test, and whether they exceed CLEAN10 is the difference between floor noise and
+  a second source:
+    none  @400  none
+    hosts @400  1 stray:  Q143 7.016e-16 (1.06x CLEAN1, under CLEAN10) [AU_PQ_O]
+    none  @520  none
+
+§3 THE PROFILE at each horizon — every 20 quarters
+
+§3.1 none  @400
+    Q20    3.520e-16  AU_M_TARGET
+    Q40    2.136e-16  AU_S_GAP
+    Q60    2.828e-16  AU_HH_TARGET
+    Q80    2.131e-16  AU_IH_TARGET
+    Q100   1.946e-16  AU_ABS
+    Q120   2.179e-16  AU_K
+    Q140   2.537e-16  AU_I_GAP
+    Q160   2.497e-16  AU_I_GAP
+    Q180   2.574e-16  AU_HH_TARGET
+    Q200   2.577e-16  AU_PI_GAP
+    Q220   2.498e-16  AU_HH_TARGET
+    Q240   2.461e-16  AU_HH_TARGET
+    Q260   1.817e-16  AU_S_GAP
+    Q280   2.611e-16  AU_I_GAP
+    Q300   2.609e-16  AU_PI_GAP
+    Q320   2.159e-16  AU_N_TARGET
+    Q340   1.873e-16  AU_S_GAP
+    Q360   1.990e-16  AU_KB
+    Q380   1.893e-16  AU_S_GAP
+    Q400   6.621e-16  AU_HH_TARGET
+
+§3.2 hosts @400
+    Q20    3.301e-16  AU_PI_GAP
+    Q40    2.672e-16  AU_I_GAP
+    Q60    4.072e-16  AU_PQ_TARGET
+    Q80    2.134e-16  AU_PQ_TARGET
+    Q100   2.755e-16  AU_HH_TARGET
+    Q120   2.263e-16  AU_PQ_O
+    Q140   5.455e-16  AU_PQ_O
+    Q160   1.403e-15  AU_PQ_O
+    Q180   4.404e-15  AU_PQ_O
+    Q200   1.157e-14  AU_PQ_O
+    Q220   2.697e-14  AU_PQ_O
+    Q240   6.391e-14  AU_PQ_O
+    Q260   1.511e-13  AU_PQ_O
+    Q280   3.558e-13  AU_PQ_O
+    Q300   8.375e-13  AU_PQ_O
+    Q320   1.970e-12  AU_PQ_O
+    Q340   5.279e-12  AU_W_O
+    Q360   1.269e-11  AU_W_O
+    Q380   2.976e-11  AU_W_O
+    Q400   6.945e-11  AU_W_O
+
+§3.3 none  @520
+    Q20    2.035e-16  AU_RKB_GAP
+    Q40    2.877e-16  AU_HH_TARGET
+    Q60    3.006e-16  AU_I_GAP
+    Q80    1.922e-16  AU_IB_NM_TARGET
+    Q100   4.157e-16  AU_IH_TARGET
+    Q120   1.781e-16  AU_U
+    Q140   1.981e-16  AU_IH_TARGET
+    Q160   1.936e-16  AU_IH_TARGET
+    Q180   2.160e-16  AU_COE
+    Q200   2.577e-16  AU_PI_GAP
+    Q220   2.111e-16  AU_PQ_TARGET
+    Q240   1.870e-16  AU_KB
+    Q260   1.854e-16  AU_COE
+    Q280   1.834e-16  AU_S_GAP
+    Q300   2.359e-16  AU_HH_TARGET
+    Q320   2.260e-16  AU_YER
+    Q340   2.199e-16  AU_ABS
+    Q360   2.264e-16  AU_HH_TARGET
+    Q380   2.770e-16  AU_KH
+    Q400   4.411e-16  AU_HH_TARGET
+    Q420   2.675e-16  AU_YER
+    Q440   3.843e-16  AU_S_GAP
+    Q460   2.169e-16  AU_YER
+    Q480   2.120e-16  AU_KB
+    Q500   4.142e-16  AU_HH_TARGET
+    Q520   8.622e-07  PE_MCE_AU_W
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P9.md, stated before this ran)
+  P-U0  REPRODUCTION of PASS 8 at 2T = 400, within a factor of 2:
+        none     6.621e-16 vs    6.621e-16 : true
+        hosts    6.945e-11 vs    6.945e-11 : true
+  P-U1  the boundary wedge is HORIZON-INVARIANT — q(Q520) in [3e-11, 1.2e-10], the same
+        order as 2T = 400's 6.945e-11: NaN : false
+  P-U2  the rate is HORIZON-INVARIANT — fitted r at 2T = 520 in [0.950, 0.968]: NaN : false
+  P-U3  ⭑ THE DECISIVE ONE — the FIXED Q1-400 window cleans up. At r = 0.9584 a 120-quarter
+        extension attenuates by 0.9584^120 = 6.0e-3, so 6.945e-11 -> 4.2e-13. Predicted
+        < 1e-11, i.e. at least an order below the SAME window at 2T = 400 (6.945e-11):
+        NaN : false
+  P-U4  LEG C's window stays at the FLOOR at both horizons — max q over Q1-100 < 1e-14 in
+        every leg: true
+        none  @400  4.287e-16
+        hosts @400  4.458e-16
+        none  @520  4.251e-16
+  P-U5  PASS 8's contiguity miss is a FLOOR ARTEFACT — at 2T = 400 under 'hosts' at most 3
+        strays below XC1 and NONE above CLEAN10: 1 stray, any over CLEAN10 = false : true
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_P9.md), applied
+  P-U1 failed and neither the 3x growth nor the 3x dilution clause fires (6.945e-11 -> NaN).
+  Reported; NO verdict taken. A band that excludes the measured value and clauses that do
+  not cover it is a defect in THIS rule, and it is recorded in the successor.
+
+§6 PASS 8's CLAUSE 4, ADJUDICATED SEPARATELY — its verdict is NOT restated
+  PASS 8 recorded clause 4, GLOBAL, on NOVER1 254 vs RUN1 253. That verdict STANDS AS
+  RECORDED — the rule is not edited and the report is not rewritten (driver §6).
+  What the evidence it was reading actually contains: 1 stray quarter(s) below XC1, NONE above CLEAN10
+  — and the same contiguity test one order up is EXACTLY contiguous (RUN10 212, NOVER10 212).
+  ⇒ P-U5 HOLDS: the miss is floor noise at the tightest threshold that can be drawn
+    (CLEAN1 is the control's MAXIMUM). Clause 4's substantive claim — "the ramp is not
+    the whole field, the object is not the terminal condition, the horizon remedy is
+    DEAD" — is NOT SUPPORTED by that evidence, and clause 3 (BACKWARD PROPAGATION FROM
+    THE BOUNDARY) is what the field says. ⚠ THE DEFECT IS IN THE CONTIGUITY TEST'S
+    THRESHOLD, not in the measurement: a test drawn at the control's maximum cannot
+    distinguish one floor-level quarter from a second source.
+
+§7 STATED LIMITS
+  - TWO horizons, not a sequence. A rate confirmed at 400 and 520 is not a rate confirmed
+    everywhere, and 520 is the ruled T_valid so nothing here can go further without paying
+    that debt first.
+  - The wedge is read at the fixed point of the NO-SHOCK baseline. LEG B and LEG C are
+    downstream and are NOT re-run: this pass does not re-measure either.
+  - A cleaner report window is not a cleaner ANSWER. R6 stands — a PF path certifies
+    EXISTENCE only.
+  - Nothing here ships a convention, flips a default, or re-scopes WALL T7.
+
+§8 CROSS-CHECK — the re-derived field against pf_solve_fp's own correctness test
+  none  @400  WHOLE 6.621049e-16 vs relres 6.621049e-16, rel diff 0.00e+00 : true
+  hosts @400  WHOLE 6.944832e-11 vs relres 6.944832e-11, rel diff 0.00e+00 : true
+  none  @520  WHOLE 8.621597e-07 vs relres 8.621597e-07, rel diff 0.00e+00 : true
+
+PF HORIZON-EXTENSION PROBE (PASS 9): OUT OF BAND — the wedge moved, but by less than the clause list resolves

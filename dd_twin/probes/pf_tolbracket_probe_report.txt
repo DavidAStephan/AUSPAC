@@ -1,0 +1,57 @@
+dd-twin PF TOLREL BRACKET PROBE (PASS 12; rule DECISION_RULE_P12.md, PRE-REGISTERED)
+run stamp: 2026-08-22 21:40:29
+
+§1 THE BRACKET — new legs (shipped res_carry = 'none'). Wall on relres is 1e-10, UNCHANGED.
+
+  leg              ok   iter    dynatol.f       absres       relres worst-rel equation       @Q  vs wall
+  400 @1e-13     true      4    1.090e-07    2.328e-10    4.926e-16 AU_PQ_TARGET            395     PASS
+  520 @1e-13     true      4    1.019e-06    1.863e-09    6.612e-16 AU_HH_TARGET            401     PASS
+  400 @1e-15    false    201    1.085e-09    3.260e-09    2.999e-15 AU_COE                  400     fail
+  520 @1e-15     true      4    1.019e-08    3.725e-09    6.604e-16 AU_HH_TARGET            403     PASS
+  520 @1e-14     true      4    1.019e-07    1.863e-09    6.612e-16 AU_HH_TARGET            401     PASS
+
+§2 THE FULL LADDER — PASS 11's values carried in as LITERALS, this pass's measured
+  tolrel     2T=400                 2T=520                 source
+  1e-12      6.621e-16 PASS         8.622e-07 fail         PASS 11 (literal)
+  1e-13      4.926e-16 PASS         6.612e-16 PASS         PASS 12
+  1e-14      4.926e-16 PASS  (P11 lit.) 6.612e-16 PASS         PASS 11 / repro here
+  1e-15      2.999e-15 fail         6.604e-16 PASS         PASS 12
+  1e-16      diverges               diverges               PASS 11 (literal)
+
+§3 ⭑ THE SELECTION RULE, APPLIED (fixed before the run; DECISION_RULE_P12.md)
+  "Adopt the LOOSEST tested value that CLEARS, provided it sits at least TWO ORDERS above
+   t_div. If no clearing value has two orders of margin, ADOPT NOTHING."
+
+  t_div (largest tested tolrel that DIVERGES at either horizon) = 1e-16
+  tolrel      clears? diverges? margin/t_div    >= 100?
+  1e-13          true    false        1e+03       true
+  1e-14          true    false          100       true
+  1e-15         false    false           10      false
+
+  ⇒ SELECTED: tolrel = 1e-13 (loosest clearing value with >= 2 orders of margin).
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P12.md, stated before this ran)
+  P-X0  REPRODUCTION — 520 @1e-14 returns relres 6.612e-16 vs PASS 11's 6.612e-16 (factor 2): true
+  P-X1  1e-13 CLEARS at both horizons (the 520 failure at 1e-12 sat at 94% of its wall, so
+        one order of tightening should force the next Newton step): true
+        520 @1e-13: iter 4, relres 6.612e-16
+  P-X2  1e-15 CLEARS at both horizons (PASS 11's 400 leg reaches 1.07e-16 of max|endo|,
+        so 1e-15 is an order above the demonstrated floor): false
+  P-X3  the SELECTED value is 1e-13 (loosest clearing, margin 1e3): 1e-13 : true
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_P12.md), applied
+  clause 1: a value is selected. ⚠⚠ SELECTION IS NOT ADOPTION — nothing is flipped here.
+  PASS 13 must flip TOL_REL to 1e-13, run the battery and DIFF-READ against the shipped
+  record under rule P12's RESTATED kill clauses (N's 1,2,3,4,5,7 unchanged; N's 6
+  restated as PF phase-2 LEG C within 5% of pre-flip, because the staged-attribution rows
+  are DEFINED by the tolerance mode and would auto-kill; plus new clause 8, the shipped
+  exhibits' economics inside pf_monetary_irf's 1e-2 relative walls).
+
+§6 ⚠ WHAT THIS PASS DID NOT DO
+  - It did NOT change TOL_REL, flip any default, widen the 1e-10 wall, or re-run the battery.
+  - CLEAR ranges over the TWO HORIZONS TESTED, not over the battery. A value that clears here
+    is a CANDIDATE, and the battery is what decides it (rule P12 clause 1).
+  - No shock; one no-shock baseline per horizon; LEG B and LEG C are not re-run.
+  - SHIPPED convention throughout, so nothing here bears on the ⛔ convention/WALL-T7 ruling.
+
+PF TOLREL BRACKET PROBE (PASS 12): SELECTED tolrel = 1e-13 — margin 1000x above t_div = 1e-16

@@ -48,8 +48,8 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 % ================================ C1: THE OPTION MUST BE INERT WHEN opts.trend IS FALSE
 % The shipped default path — every gate and every parity exercise — must be untouched by
 % the new option. innov0 under trend=false must be NUMERICALLY IDENTICAL either way.
-[~, iv_a] = twin_baseline(40, struct('trend', false, 'eff_regime', 'full'));
-[~, iv_b] = twin_baseline(40, struct('trend', false, 'eff_regime', 'terminal'));
+[~, iv_a] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'eff_regime', 'full'));
+[~, iv_b] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'eff_regime', 'terminal'));
 c1 = max(abs(iv_a.data(:) - iv_b.data(:)));
 frep('C1  INERTNESS CONTROL: trend=false innov0 under ''full'' vs ''terminal'' — max|diff| =\n');
 frep('    %.3e (must be EXACTLY 0) : %s\n\n', c1, string(c1 == 0));
@@ -66,7 +66,7 @@ for c = 1:2
     Tc = 0; simc = []; lastc = []; ivc = [];
     for cand = [400 300 240 160]
         try
-            [initc, ivc, ~, lastc] = twin_baseline(cand, struct('trend', true, 'eff_regime', CFG{c}));
+            [initc, ivc, ~, lastc] = twin_baseline(cand, struct('res_carry','none', 'trend', true, 'eff_regime', CFG{c}));
             simc = simul_backward_model(initc, cand, ivc);
             Tc = cand; break
         catch

@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-08-22 19:47:34
+run stamp: 2026-08-22 21:43:25
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -56,14 +56,14 @@ IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked b
 Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
   configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
 
-LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 3.044e-07, absolute residual 1.164e-10 (ok = true, 7 iter),
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 3.044e-08, absolute residual 1.164e-10 (ok = true, 7 iter),
       CORRECTNESS relres = 5.737e-16 on AU_PQ_TARGET @Q287 (wall 1e-10) : true
-      terminal-condition fixed point: absolute 1.164e-10 (ok = true), CORRECTNESS relres = 6.621e-16 (wall 1e-10) : true
-  baseline (stopping rule §1.-95) true      7.093e-09   1.111e-08    8.148e-11   7     9.739e-03 
-  + [obsolete] scale-aware wall   true      7.093e-09   1.111e-08    8.148e-11   7     9.739e-03 
-  + continuous continuation       true      1.819e-12   1.367e-08    4.467e-16   6     9.739e-03 
-  + MCE-own aux init              true      1.819e-12   1.366e-08    4.432e-16   6     9.711e-03 
-  + terminal PE (model-wide)      true      4.302e-09   1.366e-08    4.083e-12   5     9.840e-03 
+      terminal-condition fixed point: absolute 2.328e-10 (ok = true), CORRECTNESS relres = 4.926e-16 (wall 1e-10) : true
+  baseline (stopping rule §1.-95) true      1.819e-12   1.111e-09    4.434e-16   8     9.739e-03 
+  + [obsolete] scale-aware wall   true      1.819e-12   1.111e-09    4.434e-16   8     9.739e-03 
+  + continuous continuation       true      1.819e-12   1.367e-09    4.467e-16   6     9.739e-03 
+  + MCE-own aux init              true      1.819e-12   1.366e-09    4.432e-16   6     9.711e-03 
+  + terminal PE (model-wide)      true      1.819e-12   1.366e-09    4.432e-16   6     9.840e-03 
 
   ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the
   falsifiable form of this table's relabelling): residual+wall delta 0.000e+00, LEG C
@@ -79,10 +79,10 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 3.044e-07, ab
 
 LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
       converged = true   iterations = 5
-      absolute residual 3.638e-12 against a DERIVED wall of 2.597e-08, worst on AU_K @ Q124
+      absolute residual 3.638e-12 against a DERIVED wall of 2.597e-09, worst on AU_KB @ Q98
       ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
-      equation's scale, over every equation and period = 5.252e-16 (wall 1e-10) : true
-        worst on AU_YER @ Q106
+      equation's scale, over every equation and period = 4.381e-16 (wall 1e-10) : true
+        worst on AU_YER @ Q194
       An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
       the scale AU_COE is written on, so it was BELOW the double-precision floor
       from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).
@@ -164,9 +164,9 @@ LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, comp
 THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the
 principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
 of the horizon dependence and the disclosure it produces):
+  T = 60 : a solve did not converge (no shock false, shocked false) — RUNG DROPPED
   T      max|IRF-IRF160| step |IRF_k+1-IRF_k| relative to peak
-  40     5.1020e-02     4.8226e-02     2.101e-01
-  60     2.7940e-03     5.0911e-03     1.150e-02
+  40     5.1020e-02     5.3317e-02     2.101e-01
   80     2.2971e-03     9.0670e-04     9.458e-03
   100    1.3904e-03     9.8823e-04     5.725e-03
   120    4.0218e-04     3.5840e-04     1.656e-03
@@ -193,12 +193,12 @@ pre-registered prediction from the blip attribution, pf_blip_report.txt):
   180    2.9223e-05       2.0504e-05     0.754
   200    8.7182e-06       7.3999e-06     0.361
   220    1.3184e-06       1.4061e-06     0.190
-  240    9.9200e-08       6.3867e-08     0.045
+  240    9.9199e-08       6.3867e-08     0.045
   260    3.9608e-08       1.1536e-07     1.806
-  280    9.1456e-08       7.5449e-09     0.065
+  280    9.1456e-08       7.5450e-09     0.065
   300    9.1477e-08       3.8865e-08     5.151
   320    5.2612e-08       3.0598e-08     0.787
-  340    2.2014e-08       1.5171e-08     0.496
+  340    2.2014e-08       1.5170e-08     0.496
   360    6.8433e-09       5.5281e-09     0.364
   380    1.3152e-09       1.3152e-09     0.238
   400    0.0000e+00       NaN            NaN

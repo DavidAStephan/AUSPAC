@@ -1,0 +1,238 @@
+dd-twin PF HORIZON PROBE (§1.-109 clause 5 -> PASS 8; rule DECISION_RULE_P8.md, PRE-REGISTERED)
+run stamp: 2026-08-22 20:30:08
+
+§1 THE SPLIT — worst RELATIVE residual by window, at the fixed point (pf_solve_fp, 2T = 400)
+
+  baseline       fp relres        WHOLE   INT Q1-380 TERM Q381-400  LEGC Q1-100
+  none           6.621e-16    6.621e-16    4.948e-16    6.621e-16    4.287e-16
+  hosts/12       6.945e-11    6.945e-11    2.976e-11    6.945e-11    4.458e-16
+  hosts_real     2.204e-10    2.204e-10    7.359e-11    2.204e-10    4.309e-16
+
+  Where each window's worst sits:
+  baseline    INTERIOR worst equation      @Q   TERMINAL worst equation      @Q
+  none        AU_YER                      248   AU_HH_TARGET                400
+  hosts/12    AU_W_O                      380   AU_W_O                      400
+  hosts_real  eq#113{AU_W}                380   eq#113{AU_W}                399
+
+§2 THE CROSSOVER — how far back the terminal error reaches
+  CLEAN is DERIVED FROM THE CONTROL, not chosen: CLEAN1 = the control's whole-field worst
+  = 6.621e-16; CLEAN10 = 10x that = 6.621e-15.
+  XC = min{t : q(s) > CLEAN for EVERY s in t..400} — a CONTIGUOUS TERMINAL RUN, not a first
+  exceedance. NOVER = #{t : q(t) > CLEAN}. NOVER == RUN is the CONTIGUITY TEST.
+
+  baseline         XC1     RUN1   NOVER1   contig?       XC10    RUN10  NOVER10   contig?
+  none           undef        0        0      true      undef        0        0      true
+  hosts/12        Q148      253      254     false       Q189      212      212      true
+  hosts_real      Q123      278      278      true       Q169      232      232      true
+
+  Fitted BACKWARD decay rate of the profile (q(t) ~ q(400)*r^(400-t)):
+  baseline    r over last 40  r over last 4
+  none                0.9996         0.7252
+  hosts/12            0.9584         0.9587
+  hosts_real          0.9506         1.0472
+
+§3 THE PROFILE — worst-per-quarter ratio, so WHERE it turns up is visible
+
+§3.1 none — coarse grid (every 20 quarters)
+    Q20    3.520e-16  AU_M_TARGET
+    Q40    2.136e-16  AU_S_GAP
+    Q60    2.828e-16  AU_HH_TARGET
+    Q80    2.131e-16  AU_IH_TARGET
+    Q100   1.946e-16  AU_ABS
+    Q120   2.179e-16  AU_K
+    Q140   2.537e-16  AU_I_GAP
+    Q160   2.497e-16  AU_I_GAP
+    Q180   2.574e-16  AU_HH_TARGET
+    Q200   2.577e-16  AU_PI_GAP
+    Q220   2.498e-16  AU_HH_TARGET
+    Q240   2.461e-16  AU_HH_TARGET
+    Q260   1.817e-16  AU_S_GAP
+    Q280   2.611e-16  AU_I_GAP
+    Q300   2.609e-16  AU_PI_GAP
+    Q320   2.159e-16  AU_N_TARGET
+    Q340   1.873e-16  AU_S_GAP
+    Q360   1.990e-16  AU_KB
+    Q380   1.893e-16  AU_S_GAP
+    Q400   6.621e-16  AU_HH_TARGET
+  last 25 quarters, every quarter
+    Q376   2.622e-16  AU_PI_GAP
+    Q377   3.934e-16  AU_PI_GAP
+    Q378   1.892e-16  AU_S_GAP
+    Q379   1.893e-16  AU_S_GAP
+    Q380   1.893e-16  AU_S_GAP
+    Q381   2.025e-16  AU_N_TARGET
+    Q382   1.894e-16  AU_S_GAP
+    Q383   2.021e-16  AU_N_TARGET
+    Q384   1.885e-16  AU_HD_GAP
+    Q385   2.119e-16  AU_K
+    Q386   3.457e-16  AU_ABS
+    Q387   3.317e-16  AU_PQ_TARGET
+    Q388   2.011e-16  AU_N_TARGET
+    Q389   2.075e-16  AU_K
+    Q390   1.885e-16  AU_HD_GAP
+    Q391   2.054e-16  AU_K
+    Q392   2.624e-16  AU_PI_GAP
+    Q393   1.885e-16  AU_HD_GAP
+    Q394   2.214e-16  AU_HH_TARGET
+    Q395   1.656e-16  AU_KB
+    Q396   1.723e-16  AU_U
+    Q397   1.990e-16  AU_K
+    Q398   3.271e-16  AU_PQ_TARGET
+    Q399   2.207e-16  AU_HH_TARGET
+    Q400   6.621e-16  AU_HH_TARGET
+
+§3.2 hosts/12 — coarse grid (every 20 quarters)
+    Q20    3.301e-16  AU_PI_GAP
+    Q40    2.672e-16  AU_I_GAP
+    Q60    4.072e-16  AU_PQ_TARGET
+    Q80    2.134e-16  AU_PQ_TARGET
+    Q100   2.755e-16  AU_HH_TARGET
+    Q120   2.263e-16  AU_PQ_O
+    Q140   5.455e-16  AU_PQ_O
+    Q160   1.403e-15  AU_PQ_O
+    Q180   4.404e-15  AU_PQ_O
+    Q200   1.157e-14  AU_PQ_O
+    Q220   2.697e-14  AU_PQ_O
+    Q240   6.391e-14  AU_PQ_O
+    Q260   1.511e-13  AU_PQ_O
+    Q280   3.558e-13  AU_PQ_O
+    Q300   8.375e-13  AU_PQ_O
+    Q320   1.970e-12  AU_PQ_O
+    Q340   5.279e-12  AU_W_O
+    Q360   1.269e-11  AU_W_O
+    Q380   2.976e-11  AU_W_O
+    Q400   6.945e-11  AU_W_O
+  last 25 quarters, every quarter
+    Q376   2.510e-11  AU_W_O
+    Q377   2.619e-11  AU_W_O
+    Q378   2.733e-11  AU_W_O
+    Q379   2.852e-11  AU_W_O
+    Q380   2.976e-11  AU_W_O
+    Q381   3.106e-11  AU_W_O
+    Q382   3.240e-11  AU_W_O
+    Q383   3.381e-11  AU_W_O
+    Q384   3.528e-11  AU_W_O
+    Q385   3.681e-11  AU_W_O
+    Q386   3.841e-11  AU_W_O
+    Q387   4.007e-11  AU_W_O
+    Q388   4.181e-11  AU_W_O
+    Q389   4.362e-11  AU_W_O
+    Q390   4.551e-11  AU_W_O
+    Q391   4.748e-11  AU_W_O
+    Q392   4.954e-11  AU_W_O
+    Q393   5.168e-11  AU_W_O
+    Q394   5.391e-11  AU_W_O
+    Q395   5.624e-11  AU_W_O
+    Q396   5.867e-11  AU_W_O
+    Q397   6.120e-11  AU_W_O
+    Q398   6.383e-11  AU_W_O
+    Q399   6.658e-11  AU_W_O
+    Q400   6.945e-11  AU_W_O
+
+§3.3 hosts_real — coarse grid (every 20 quarters)
+    Q20    3.030e-16  AU_ABS
+    Q40    2.911e-16  AU_HH_TARGET
+    Q60    2.180e-16  AU_IH_TARGET
+    Q80    2.895e-16  AU_I_GAP
+    Q100   2.057e-16  AU_PQ_O
+    Q120   6.183e-16  AU_PQ_O
+    Q140   1.878e-15  AU_PQ_O
+    Q160   4.731e-15  AU_PQ_O
+    Q180   1.140e-14  AU_PQ_O
+    Q200   2.707e-14  AU_PQ_O
+    Q220   6.410e-14  AU_PQ_O
+    Q240   1.514e-13  AU_PQ_O
+    Q260   4.180e-13  AU_W_O
+    Q280   9.848e-13  AU_W_O
+    Q300   2.319e-12  AU_W_O
+    Q320   5.454e-12  AU_W_O
+    Q340   1.282e-11  AU_W_O
+    Q360   3.011e-11  AU_W_O
+    Q380   7.359e-11  eq#113{AU_W}
+    Q400   1.649e-10  AU_W_O
+  last 25 quarters, every quarter
+    Q376   5.957e-11  AU_W_O
+    Q377   6.216e-11  AU_W_O
+    Q378   6.566e-11  eq#113{AU_W}
+    Q379   6.951e-11  eq#113{AU_W}
+    Q380   7.359e-11  eq#113{AU_W}
+    Q381   7.791e-11  eq#113{AU_W}
+    Q382   8.249e-11  eq#113{AU_W}
+    Q383   8.735e-11  eq#113{AU_W}
+    Q384   9.249e-11  eq#113{AU_W}
+    Q385   9.794e-11  eq#113{AU_W}
+    Q386   1.037e-10  eq#113{AU_W}
+    Q387   1.099e-10  eq#113{AU_W}
+    Q388   1.164e-10  eq#113{AU_W}
+    Q389   1.233e-10  eq#113{AU_W}
+    Q390   1.306e-10  eq#113{AU_W}
+    Q391   1.383e-10  eq#113{AU_W}
+    Q392   1.466e-10  eq#113{AU_W}
+    Q393   1.553e-10  eq#113{AU_W}
+    Q394   1.646e-10  eq#113{AU_W}
+    Q395   1.745e-10  eq#113{AU_W}
+    Q396   1.849e-10  eq#113{AU_W}
+    Q397   1.961e-10  eq#113{AU_W}
+    Q398   2.079e-10  eq#113{AU_W}
+    Q399   2.204e-10  eq#113{AU_W}
+    Q400   1.649e-10  AU_W_O
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P8.md, stated before this ran)
+  P-T0  REPRODUCTION — WHOLE within a factor of 2 of PASS 6/7's published relres:
+        none           6.621e-16 vs    6.621e-16 : true
+        hosts/12       6.945e-11 vs    6.945e-11 : true
+        hosts_real     2.204e-10 vs    2.204e-10 : true
+        ⚠ the §1.-107 clause — a diagnostic must REPRODUCE the failure before it may
+        explain it. Without P-T0 nothing below is read.
+  P-T1  the backward decay rate over the terminal run is in [0.950, 0.968] (PASS 6's own
+        four rows gave 0.9587/0.9587/0.9588): 0.9584 : true
+  P-T2  the crossover is DEEP, not shallow (r = 0.9587 needs 274 quarters to fall from
+        6.945e-11 to the control's 6.621e-16):
+        XC1  in Q100..Q155 (point prediction Q126): Q148 : true
+        XC10 in Q155..Q210 (point prediction Q180): Q189 : true
+        XC1 < Q381 — NOT confined to the terminal band: true
+  P-T3  and therefore the INTERIOR is NOT clean — INT in [1e-11, 6e-11] (point prediction
+        6.945e-11 * 0.9587^20 = 2.99e-11): 2.976e-11 : true
+        ⚠ THIS CONTRADICTS THE DRIVER'S OWN LEADING READING. It is written down anyway
+        because it is what PASS 6's four measured points extrapolate to.
+  P-T4  but LEG C's OWN WINDOW is clean — LEGC < 1e-14 (the ramp is at 2.2e-16 by Q100):
+        4.458e-16 : true
+        If it holds, §1.-108's LEG C degradation (1.510e-03 -> 1.240e-02) is NOT residual-
+        field contamination inside LEG C's window — it propagates through the terminal
+        condition's VALUE (PESTAR), a distinct object and a distinct debt.
+  P-T5  NEGATIVE CONTROL — under 'none' there is NO terminal run: XC10 undefined and
+        RUN10 = 0: XC10 undef, RUN10 0 : true
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_P8.md), applied — clauses on INT under 'hosts'
+  clause 4: INT 2.976e-11 >= 1e-12 and the degraded set is NOT contiguous from T (NOVER1 254
+  vs RUN1 253). §1.-109's "localised at the terminal boundary" reading is INCOMPLETE and
+  the object is not the terminal condition. The horizon remedy is DEAD.
+
+§6 ARITHMETIC ON THE MEASURED RATE — NOT a tested remedy
+  At the fitted r = 0.9584 the ramp needs 272 quarters to fall from q(Q400) = 6.945e-11 to
+  CLEAN1 = 6.621e-16. For a report window of W quarters to sit below CLEAN1 the horizon would
+  have to exceed W + 272: W = 100 (LEG C) -> 2T >= 372; W = 200 -> 2T >= 472.
+  ⚠ THIS IS ARITHMETIC ON A MEASURED DECAY RATE, NOT A TESTED REMEDY. It assumes the rate
+  is horizon-invariant, which nothing here measures — a longer horizon changes the very
+  fixed point whose tail this is. It is reported so the next pass has a number to falsify.
+
+§7 STATED LIMITS
+  - ONE fixed point per convention, at 2T = 400 ONLY. Nothing here runs a second horizon, so
+    "a longer horizon fixes it" is NOT tested — it is the next pass's object.
+  - The residual field is RE-DERIVED here by the same rule pf_resid_twin uses. The guard that
+    the re-derivation is faithful is the WHOLE-vs-relres column in §1: they must agree.
+  - The profile reduces the field over EQUATIONS by a max. A quarter that is clean in the
+    profile is clean in every equation; a quarter that is dirty names only its WORST one.
+  - CLEAN is the control's own worst, so the crossover is measured against THIS harness's
+    double-precision floor and is not portable to another model or another horizon.
+  - LEG B and LEG C are downstream and are NOT re-run. P-T4 measures the residual field in
+    LEG C's WINDOW; it does not re-measure LEG C.
+  - Nothing here re-scopes WALL T7 or ships a convention. The coupled ruling reserved by
+    DECISION_RULE_H.md clause 1 stays with the principal.
+
+§8 CROSS-CHECK — the re-derived field against pf_solve_fp's own correctness test
+  none        WHOLE 6.621049e-16 vs relres 6.621049e-16, relative difference 0.00e+00 : true
+  hosts/12    WHOLE 6.944832e-11 vs relres 6.944832e-11, relative difference 0.00e+00 : true
+  hosts_real  WHOLE 2.204203e-10 vs relres 2.204203e-10, relative difference 0.00e+00 : true
+
+PF HORIZON PROBE (PASS 8): GLOBAL — the ramp is real but it is not the whole field

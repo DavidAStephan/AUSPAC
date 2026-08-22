@@ -1,0 +1,69 @@
+dd-twin PF TOLREL SWEEP PROBE (PASS 11; rule DECISION_RULE_P11.md, PRE-REGISTERED)
+run stamp: 2026-08-22 21:21:47
+
+§1 THE SWEEP — all res_carry = 'none' (SHIPPED). Wall on relres is 1e-10, UNCHANGED.
+
+  leg              ok   iter    dynatol.f absres (inf)       relres worst-rel equation       @Q  vs 1e-10
+  400 @1e-12     true      4    1.090e-06    1.164e-10    6.621e-16 AU_HH_TARGET            400      PASS
+  400 @1e-14     true      4    1.090e-08    2.328e-10    4.926e-16 AU_PQ_TARGET            395      PASS
+  400 @1e-16    false    201    1.101e-12          Inf          Inf eq#94{AU_PQ}            146      fail
+  520 @1e-12     true      2    1.018e-05    9.574e-06    8.622e-07 PE_MCE_AU_W             520      fail
+  520 @1e-14     true      4    1.019e-07    1.863e-09    6.612e-16 AU_HH_TARGET            401      PASS
+  520 @1e-16    false    201    1.101e-12          Inf          Inf eq#94{AU_PQ}            167      fail
+
+  ⚠ A DIVERGED RAMP is a MEASUREMENT (it locates the floor), not a failure — rule P11
+  clause 5. An ERRORED leg is neither, and is never described as a value.
+
+  The SEED (pf_solve_ramp) in every leg:
+    400 @1e-12   seed ok true  relres 5.737e-16
+    400 @1e-14   seed ok true  relres 5.737e-16
+    400 @1e-16   seed ok false relres 3.663e-16
+    520 @1e-12   seed ok true  relres 6.595e-16
+    520 @1e-14   seed ok true  relres 6.595e-16
+    520 @1e-16   seed ok false relres 3.663e-16
+
+§2 IS THE ITERATION BEING STOPPED ONE STEP SHORT?
+  leg                absres    dynatol.f  absres/wall absres/max|endo|
+  400 @1e-12      1.164e-10    1.090e-06    1.068e-04    1.068e-16
+  400 @1e-14      2.328e-10    1.090e-08    2.136e-02    2.136e-16
+  400 @1e-16            Inf    1.101e-12          Inf          Inf
+  520 @1e-12      9.574e-06    1.018e-05    9.401e-01    9.401e-13
+  520 @1e-14      1.863e-09    1.019e-07    1.827e-02    1.827e-16
+  520 @1e-16            Inf    1.101e-12          Inf          Inf
+
+  absres/wall near 1 = the wall BOUND the iteration. Far below 1 = Newton overshot it and
+  landed at its own floor, so the wall is not binding at all.
+
+§3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P11.md, stated before this ran)
+  P-W0  REPRODUCTION of PASS 10 at tolrel = 1e-12, within a factor of 2:
+        400    6.621e-16 vs    6.621e-16 : true
+        520    8.622e-07 vs    8.622e-07 (PE_MCE_AU_W @Q520) : true
+  P-W1  ⭑ THE KNOB DOES PAY IT — at 520, tolrel = 1e-14 forces iter >= 3 (against 2 at
+        default) and brings relres BELOW the 1e-10 wall (point prediction <= 1e-11):
+        iter 4, relres 6.612e-16 : true
+  P-W2  1e-16 still CONVERGES at 520 (PASS 10's 400 leg reaches 1.07e-16 of max|endo|, so
+        1e-16 sits AT the demonstrated floor): ok false, iter 201 : false
+  P-W3  ADOPTION CONTROL — at 2T = 400 EVERY tested tolrel keeps ok true and relres within
+        10x of 6.621e-16 (a tightened rule that breaks the shipped horizon is not adoptable):
+        400 @1e-12   ok true  relres 6.621e-16
+        400 @1e-14   ok true  relres 4.926e-16
+        400 @1e-16   ok false relres Inf
+        : false
+  P-W4  the 400 achieved absres is INVARIANT to tolrel (PASS 10 read 1.164e-10 at BOTH
+        1e-12 and 2.66e-13) — Newton lands at its own floor there: false
+
+§4 THE PRE-REGISTERED RULE (DECISION_RULE_P11.md), applied
+  clause 3: the tightened rule meets the wall at 520 and does NOT hold at 400. One scalar
+  cannot serve two horizons — the per-equation debt wearing different clothes. Both sides
+  reported; no recommendation.
+
+§5 ⚠ WHAT THIS PASS DID NOT DO
+  - It did NOT widen the 1e-10 correctness wall and it did NOT change TOL_REL's default.
+  - It establishes only WHETHER a value exists and WHICH. Adopting one is a separate,
+    pre-registered re-pinning pass across every leg, control and shipped alike.
+  - SHIPPED convention throughout, so nothing here bears on the ⛔ convention/WALL-T7 ruling.
+  - Two horizons and three tolrel values. A value that works at 400 and 520 is not a value
+    demonstrated to work everywhere — every leg of the battery would have to be re-run.
+  - No shock; LEG B and LEG C are not re-run.
+
+PF TOLREL SWEEP PROBE (PASS 11): NOT ADOPTABLE — the knob fixes 520 and breaks 400

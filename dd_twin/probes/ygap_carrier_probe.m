@@ -33,16 +33,16 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 
 % C0 — INERTNESS: neither new option may touch the trend-OFF path (every gate and
 % parity exercise reads it). Written to the report BEFORE the assert (§1.-84 pattern).
-[~, iv_a] = twin_baseline(40, struct('trend', false, 'wdr_window', 'half2', 'rest_growth', 'flat'));
-[~, iv_b] = twin_baseline(40, struct('trend', false, 'wdr_window', 'bgp',   'rest_growth', 'bgp'));
+[~, iv_a] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'wdr_window', 'half2', 'rest_growth', 'flat'));
+[~, iv_b] = twin_baseline(40, struct('res_carry','none', 'trend', false, 'wdr_window', 'bgp',   'rest_growth', 'bgp'));
 c0 = max(abs(iv_a.data(:) - iv_b.data(:)));
 frep('C0  INERTNESS: trend=false innov0, (half2,flat) vs (bgp,bgp) — max|diff| = %.3e (must be EXACTLY 0) : %s\n\n', ...
      c0, string(c0 == 0));
 assert(c0 == 0, 'ygap_carrier_probe: an option is NOT inert under trend=false — revert the wiring');
 
-CFGS  = {struct('trend', true, 'wdr_window', 'half2', 'rest_growth', 'flat'), ...
-         struct('trend', true, 'wdr_window', 'bgp',   'rest_growth', 'flat'), ...
-         struct('trend', true, 'wdr_window', 'bgp',   'rest_growth', 'bgp')};
+CFGS  = {struct('res_carry','none', 'trend', true, 'wdr_window', 'half2', 'rest_growth', 'flat'), ...
+         struct('res_carry','none', 'trend', true, 'wdr_window', 'bgp',   'rest_growth', 'flat'), ...
+         struct('res_carry','none', 'trend', true, 'wdr_window', 'bgp',   'rest_growth', 'bgp')};
 CNAME = {'A  half2+flat (shipped)', 'B  bgp+flat', 'C  bgp+bgp'};
 COMP  = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_REST_DEM'};
 SIGN  = [1 1 1 1 1 -1 1 1];

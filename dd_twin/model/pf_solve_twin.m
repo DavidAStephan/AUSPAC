@@ -77,11 +77,29 @@ function [oo, d] = pf_solve_twin(Tn, a, opt)
 global M_ options_ oo_
 if nargin < 3, opt = struct(); end
 TOL_ULP = 8;                       % stated safety factor; the relative residual is the test
-TOL_REL = 1e-12;                   % 'relative' tolmode (§1.-95): the STOPPING rule, in the
-                                   % model's own units. ~3.8x above the measured floor
-                                   % (2.66e-13 of max|endo| at the worst §1.-94 rung), stated
-                                   % before the runs and not tuned to them. The CORRECTNESS
-                                   % test is d.relres against the caller's own wall.
+TOL_REL = 1e-13;                   % 'relative' tolmode (§1.-95): the STOPPING rule, in the
+                                   % model's own units. [superseded] "~3.8x above the measured
+                                   % floor (2.66e-13 of max|endo| at the worst §1.-94 rung)" was the
+                                   % §1.-95 justification for 1e-12; that floor number was measured
+                                   % at §1.-94's FAILING rung and no longer characterises this
+                                   % harness -- 1e-13 is BELOW it and converges at both horizons,
+                                   % and the real boundary is between 1e-14 and 1e-15 (§1.-112).
+                                   % The CORRECTNESS test is d.relres against the caller's own wall.
+                                   % ⚠ RE-PINNED 1e-12 -> 1e-13 at §1.-112 (rule
+                                   % DECISION_RULE_P13.md), because 1e-12 was measured FAILING the
+                                   % 1e-10 correctness wall at 2T = 520: dynatol.f = TOL_REL*max|endo|
+                                   % grows 9.3x with the horizon, the fixed-point re-solve warm-starts
+                                   % from a converged path, and Newton's SECOND iterate was already
+                                   % inside the grown wall -- it stopped, leaving relres 8.622e-07
+                                   % (§1.-111). ⚠⚠ A BETTER WARM START WITH A LOOSER ABSOLUTE WALL
+                                   % GIVES A WORSE ANSWER; the SEED at the same horizon under the same
+                                   % wall read 6.595e-16. 1e-13 is the LOOSEST value clearing the wall
+                                   % at BOTH 400 and 520 (PASS 12's rule, fixed before the run);
+                                   % 1e-15 fails at 400 (ok false, maxit) and 1e-16 diverges at both,
+                                   % so the usable window is [1e-12, 1e-14] and this sits at its loose
+                                   % end ON PURPOSE -- a stopping rule further from the
+                                   % non-convergence boundary is safer on legs nothing has run.
+                                   % 'absolute' and 'derived' are UNTOUCHED (§1.-95's prohibition).
 
 options_.periods     = Tn;
 options_.dynatol.x   = 1e-12;

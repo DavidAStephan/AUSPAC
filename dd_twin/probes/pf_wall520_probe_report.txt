@@ -1,0 +1,86 @@
+dd-twin PF Q520 WALL PROBE (PASS 10; rule DECISION_RULE_P10.md, PRE-REGISTERED)
+run stamp: 2026-08-22 21:15:21
+
+§1 THE FIELDS NO PASS IN THIS CHAIN HAS EVER PRINTED (all res_carry = 'none', SHIPPED)
+
+  leg            tolrel     ok   iter    dynatol.f absres (inf)       relres worst-rel equation       @Q
+  400 default  1.00e-12   true      4    1.090e-06    1.164e-10    6.621e-16 AU_HH_TARGET            400
+  400 tight    2.66e-13   true      4    2.900e-07    1.164e-10    4.428e-16 AU_HH_TARGET            394
+  520 default  1.00e-12   true      2    1.018e-05    9.574e-06    8.622e-07 PE_MCE_AU_W             520
+  520 tight    2.66e-13   true      2    2.711e-06    1.977e-06    1.780e-07 PE_MCE_AU_W             520
+
+  The SEED (pf_solve_ramp, no termPE) beside it — reported, never asserted on:
+    400 default seed ok true  relres 5.737e-16
+    400 tight   seed ok true  relres 5.737e-16
+    520 default seed ok true  relres 6.595e-16
+    520 tight   seed ok true  relres 6.595e-16
+
+§2 THE SCALE DISPARITY — §1.-95 clause (6)'s named debt, measured
+  A solve that stops AT its wall leaves, on equation e, relres = tolrel * (max|endo| / S_e).
+  §1.-95 measured that ratio at ~87 at 2T = 400 and did not fix it.
+
+  leg            max|endo|  S(worst eq)        ratio    PERMITTED     ACHIEVED
+  400 default    1.090e+06    8.049e+00    1.354e+05    1.354e-07    6.621e-16
+  400 tight      1.090e+06    8.023e+00    1.359e+05    3.614e-08    4.428e-16
+  520 default    1.018e+07    1.110e+01    9.171e+05    9.171e-07    8.622e-07
+  520 tight      1.019e+07    1.111e+01    9.178e+05    2.441e-07    1.780e-07
+
+  PERMITTED = dynatol.f / S(worst eq) — the relative residual the STOPPING rule allows on
+  that equation. ACHIEVED = what the solve actually left. ACHIEVED << PERMITTED means Newton
+  overshot its wall (quadratic convergence); ACHIEVED ~ PERMITTED means the wall bound it.
+
+§3 THE FIXED-POINT CONTRACTION — pf_solve_fp's own sequence, never reported before
+  400 default 17 iterations, last 8.206e-05 (tol 1e-04) : CONVERGED
+    1.01  0.351  0.134  0.0762  0.0454  0.0267  0.0158  0.00934  0.00552  0.00326  0.00193  0.00114  ... 8.21e-05
+  400 tight   17 iterations, last 8.206e-05 (tol 1e-04) : CONVERGED
+    1.01  0.351  0.134  0.0762  0.0454  0.0267  0.0158  0.00934  0.00552  0.00326  0.00193  0.00114  ... 8.21e-05
+  520 default 14 iterations, last 0.000e+00 (tol 1e-04) : CONVERGED
+    1.01  0.352  0.132  0.0751  0.0448  0.0264  0.0156  0.00922  0.00545  0.00322  0.0019  0.00113  ... 0
+  520 tight   17 iterations, last 0.000e+00 (tol 1e-04) : CONVERGED
+    1.01  0.352  0.132  0.0751  0.0448  0.0264  0.0156  0.00922  0.00545  0.00322  0.0019  0.00113  ... 0
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P10.md, stated before this ran)
+  P-V0  REPRODUCTION — 520/default relres in [4.3e-07, 1.7e-06] with worst PE_MCE_AU_W @Q520:
+        8.622e-07, PE_MCE_AU_W @Q520 : true
+  P-V1  Newton CONVERGED by its own rule at 520 — ok true and iter < 50 (maxit 200):
+        ok true, iter 2 : true   [rules out reading (a), a stall]
+  P-V2  the INF-NORM test was SATISFIED — absres <= dynatol.f at 520: 9.574e-06 <= 1.018e-05 : true
+        [rules out reading (b), the residual exceeding what the stopping rule permits]
+  P-V3  ⭑ THE MECHANISM IS THE SCALE DISPARITY:
+        max|endo| / S(worst) at 520 in [3e5, 3e6] (point implication 8.6e5, vs §1.-95's ~87
+        at 2T = 400): 9.171e+05 : true
+        and PERMITTED within a factor of 10 of ACHIEVED: 9.171e-07 vs 8.622e-07 : true
+        (2T = 400's own ratio, for the comparison: 1.354e+05)
+  P-V4  THE KNOB CANNOT PAY IT — tightening tolrel to §1.-94's measured floor 2.66e-13 (a
+        3.76x tighten) improves relres by < 10x AND leaves it above the 1e-10 wall:
+        8.622e-07 -> 1.780e-07 (4.84x), still above 1e-10 = true : true
+  P-V5  NEGATIVE CONTROL — at 2T = 400 the same tightening leaves relres within 10x of
+        6.621e-16 (Newton overshoots its wall there by ~7 orders): 6.621e-16 -> 4.428e-16 : true
+  P-V6  the FIXED POINT is not the cause — d.fp(end) < 1e-04 in every leg that solved: true
+        [rules out reading (c)]
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_P10.md), applied
+  clause 2: Newton converged (iter 2) inside its own inf-norm wall (9.574e-06 <= 1.018e-05), and the
+  relative residual it leaves is what a SINGLE INF-NORM SCALAR permits on an equation whose
+  scale is 1.110e+01 against a path max of 1.018e+07 — a ratio of 9.171e+05, against §1.-95's ~87 at
+  2T = 400. Tightening to the measured floor buys 4.84x and leaves 1.780e-07, still above 1e-10.
+  ⇒ THE Q520 WALL FAILURE IS A HARNESS DEBT, NOT A TERMINAL-CONDITION FORM PROBLEM AND NOT
+  THE RESIDUAL CONVENTION. §1.-95's "the principled answer is a PER-EQUATION stopping rule
+  and options_.dynatol.f cannot express one" is CONFIRMED and now BINDING.
+  ⚠ NAMED, NOT FIXED HERE: a per-equation stopping rule replaces the convergence test of
+  EVERY PF solve in the twin. That is a WALL CHANGE — it needs its own pre-registration, a
+  visibly-failing negative control, application to every leg, and the shipped numbers
+  re-published. Nothing here proposes a form for one.
+
+§6 ⚠ WHAT THIS PASS DID NOT DO
+  - It did NOT widen the 1e-10 correctness wall. That is a gate wall, not a comparator, and a
+    pass that ends by loosening the number it failed is the move the hard rules forbid.
+  - It did NOT move any default. opt.tolrel was used at its documented purpose in two legs
+    and TOL_REL is untouched.
+  - It ran the SHIPPED convention throughout (res_carry = 'none'), so nothing here bears on
+    the ⛔ coupled convention/WALL-T7 ruling reserved for the principal.
+  - ONE baseline per horizon, no shock. LEG B and LEG C are not re-run.
+  - 2T = 520 is the ruled coarse T_valid. Nothing here tests beyond it, and the demand-share
+    validity of the projection there is a SEPARATE question from its PF solvability.
+
+PF Q520 WALL PROBE (PASS 10): THE PER-EQUATION STOPPING-RULE DEBT (§1.-95), NOW BINDING
