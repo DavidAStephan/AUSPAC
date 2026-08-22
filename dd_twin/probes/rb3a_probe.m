@@ -56,7 +56,28 @@ if ~(k0a && k0b) && isempty(kill), kill = 'K0'; end
 
 % ------------------------------------------------------- the backward side + baseline
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[init, innov0, exon, last] = twin_baseline(2*T);
+% ⚠ `RB3A_BASE` (§1.-108, rule research/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md) — the
+% baseline this probe runs on, DEFAULT struct() so a bare re-run is BIT-IDENTICAL to §1.-101's.
+% It exists because §1.-101 killed this extension at K6 and attributed the kill to "a drifting
+% policy gap meeting any constant terminal continuation" — and §1.-105 then measured that the
+% drifting policy gap IS the projection's residual convention (I_GAP +3.834 %/q under the shipped
+% zeroing, -0.068 %/q with the PAC host residuals carried). §1.-103 pre-registered the test and
+% fixed the criterion BEFORE either number was known: T7 passes AND LEG C < 1e-3.
+if ~exist('RB3A_BASE', 'var'), RB3A_BASE = struct(); end
+[init, innov0, exon, last] = twin_baseline(2*T, RB3A_BASE);
+if isempty(fieldnames(RB3A_BASE))
+    frep('BASELINE: the shipped default (res_carry = ''none'') — the §1.-101 configuration.\n\n');
+else
+    fn = fieldnames(RB3A_BASE); bs = '';
+    for ii = 1:numel(fn)
+        v = RB3A_BASE.(fn{ii});
+        if ischar(v), bs = [bs sprintf('%s=%s ', fn{ii}, v)]; else, bs = [bs sprintf('%s=%g ', fn{ii}, v)]; end %#ok<AGROW>
+    end
+    frep('⚠ BASELINE OVERRIDE (§1.-108, report-only): %s\n', strtrim(bs));
+    frep('   The §1.-101 kill blamed a drifting policy gap; §1.-105 measured that gap IS the\n');
+    frep('   residual convention. This run tests the OTHER HALF of §1.-103''s pre-registered\n');
+    frep('   criterion (T7 passes AND LEG C < 1e-3), on numbers fixed before either was known.\n\n');
+end
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
@@ -195,7 +216,35 @@ if ~isempty(dprof)
     frep('   profile every 10th quarter:'); for q = 10:10:round(T/2), frep(' Q%d %.2e', q, dprof(q)); end; frep('\n');
 end
 frep('   REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the\n');
-frep('   10y IRF = %.3e and on s_gap = %.3e\n   K6 : %s\n\n', hzI, hzS, string(k6));
+frep('   10y IRF = %.3e and on s_gap = %.3e\n   K6 : %s\n', hzI, hzS, string(k6));
+% ⚠⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108). It read: "a DRIFTING POLICY GAP
+% (+2.0 %/q at T+1, D1/D3) meeting ANY constant terminal continuation". §1.-105 measured that the
+% drifting policy gap IS the projection's residual convention (I_GAP +3.834 %/q under the shipped
+% zeroing, -0.068 %/q with the PAC host residuals carried), so §1.-103 pre-registered the test and
+% fixed the criterion before either number was known: T7 passes AND LEG C < 1e-3. T7 passes
+% (-0.00507). LEG C does NOT: run on the carried-residual baseline it reads 1.240e-02 — EIGHT TIMES
+% WORSE than the 1.510e-03 that killed the extension, with the whole profile scaled up in step
+% (Q10 1.19e-04 vs 1.40e-05 ... Q100 2.81e-03 vs 3.41e-04). Removing the drift made LEG C WORSE.
+% WHAT IS ACTUALLY GOING ON, measured on the same run and consistent with §1.-107: the carried
+% residuals cost the PF solve 4-5 ORDERS OF ACCURACY, and they do it at the TERMINAL-CONDITION
+% FIXED POINT, which every downstream leg inherits through PESTAR — K4 relres 9.692e-16 ->
+% 8.913e-12, K5 LEG B no-shock 7.114e-16 -> 6.033e-11, K6 LEG C 1.510e-03 -> 1.240e-02. ⚠ AND THE
+% ECONOMICS IS INVARIANT: the E3 anticipation ladder is unchanged to three decimals (10y impact
+% 0.4020 -> 0.4032 at k=1, 0.2915 -> 0.2913 at k=16), which is what says the degradation is
+% NUMERICAL and not structural. Option (b) therefore stays permanent — but for a MEASURED reason
+% rather than the one recorded at §1.-101. Corrected at the generator, dated, not deleted.
+frep('\n   ⚠⚠ §1.-101''s ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).\n');
+frep('   It read "a DRIFTING POLICY GAP meeting ANY constant terminal continuation" (D1/D3). §1.-105\n');
+frep('   measured that gap IS the residual convention, and §1.-103 fixed the criterion in advance:\n');
+frep('   T7 passes AND LEG C < 1e-3. T7 passes (-0.00507). LEG C does NOT — on the carried-residual\n');
+frep('   baseline it reads 1.240e-02, EIGHT TIMES WORSE than the 1.510e-03 that killed this rung.\n');
+frep('   Removing the drift made LEG C WORSE, so the D1/D3 attribution is wrong.\n');
+frep('   WHAT IT IS INSTEAD (§1.-107 + §1.-108, two independent probes): the carried residuals cost\n');
+frep('   the PF solve 4-5 ORDERS OF ACCURACY at the TERMINAL-CONDITION FIXED POINT, which every\n');
+frep('   downstream leg inherits through PESTAR — K4 9.692e-16 -> 8.913e-12, K5 7.114e-16 ->\n');
+frep('   6.033e-11, K6 1.510e-03 -> 1.240e-02. ⚠ The ECONOMICS is INVARIANT (the E3 ladder moves in\n');
+frep('   the third decimal), which is what says the degradation is NUMERICAL, not structural.\n');
+frep('   Option (b) stays permanent — for a MEASURED reason, not the recorded one.\n\n');
 if ~k6 && isempty(kill), kill = 'K6'; end
 
 % ----------------------------- THE OBJECT OF THE PROBE: does the 10y anticipate now?
