@@ -1295,6 +1295,36 @@ for the production model.**
   a one-time act", applied to a **report** rather than to an option. Both successors re-derive the
   field independently and **cross-check `WHOLE` against `pf_solve_fp`'s own `d.relres`** (0.00e+00
   in every leg), which is what makes a re-derivation admissible as evidence.
+- ⭑⭑⭑ **THE RAMPED PF PATH HAS NO STOPPING TOLERANCE SINCE §1.-117.** `model/pf_solve_ramp.m` runs
+  each rung through `model/pf_solve_pereq.m` until its **per-equation residual stops improving** —
+  its own Newton fixed point — and the caller's **unchanged 1e-10 wall** is the only test. §1.-95's
+  debt is **PAID** on the path that owns every solve that failed.
+  - **Scoped to the ramp on purpose**: `pf_solve_twin` has **16 direct call sites** (every seed,
+    negative control and exhibit leg) and `pf_solve_ramp` has **three**. Three, not sixteen, is why
+    the adoption is clean and revertable — and the two stopping rules now **coexist**, which the
+    battery passes with but which is a fact about this battery, not a proof it is harmless anywhere.
+  - ⚠ **`opt.maxit`, IF SET, ROUTES TO THE LEGACY SINGLE-CALL PATH.** That is what preserves every
+    negative control that stops Newton short to make a wall visibly fail. It also means **the
+    controls are not exercised under the new rule** — a disclosed coverage gap, not a hidden pass.
+  - ⚠⚠⚠ **A WALL YOU SET LOOSE SO IT "WON'T MATTER" STILL DECIDES WHEN THE SOLVER STOPS TRYING.**
+    PASS 21 set the inner `dynatol.f` LOOSE (1e-11) so it would "never bind inside a burst". Held
+    loose it binds as the burst's **stopping point**: `sim1` returns **without taking a Newton step**
+    once the iterate is inside it, and the outer loop reads that as a stall. `rb3a_probe` K3 went
+    `relres` 9.871e-16 → **7.279e-13**, 738x looser — **still inside the 1e-10 wall by 137x**.
+    Fixed by setting it to **1e-15, chosen BECAUSE §1.-112 measured it FAILING as a stopping rule**:
+    it must never be satisfied. **Third instance in this chain of a device meant to remove a wall's
+    influence re-creating it elsewhere** (§1.-111, §1.-116 PASS 19, here).
+  - ⚠⚠ **CLAUSE 10 IS THE TRANSFERABLE PART**: *"any solve's achieved `relres` worse than its
+    pre-change value by more than one order"*. **Eleven green tokens would have shipped PASS 21.**
+    A token-only battery check cannot see a solve that is three orders looser and still inside its
+    wall. **Any future stopping-rule or tolerance change needs this clause.**
+  - ⚠ **TWO PREDICTIONS REFUTED, BOTH IN THE GOOD DIRECTION**: nothing came out *tighter* — the
+    battery is **bit-identical**, and PASS 21's "tighter" solves were an artefact of where its loose
+    wall stopped Newton; and there is **no measurable slowdown** (PF half 49 s vs 59 s), so the
+    per-burst `perfect_foresight_setup` overhead I assumed mattered does not.
+  - **Test the fix on the single failing object BEFORE committing a battery to it** — PASS 22's leg A
+    ran `rb3a_probe` alone and came back **bit-identical**, which is what licensed the full run.
+
 - ⭑⭑⭑ **§1.-95's PER-EQUATION STOPPING-RULE DEBT IS MEASURED PAYABLE, AND THE PROTOTYPE DELIVERS
   THE RULED CONVENTION** (§1.-116; `model/pf_solve_pereq.m`, `model/pf_solve_ramp_pereq.m` — NEW,
   and NOTHING IN THE BATTERY CALLS THEM). The device: run Dynare's Newton in short bursts with

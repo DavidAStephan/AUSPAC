@@ -1,23 +1,23 @@
-# ⛔ DECISION MEMO — §1.-95's debt is **measured payable** and the prototype delivers the ruled convention. The question is now **adoption and staging**.
+# ⛔ DECISION MEMO — the stopping rule is **ADOPTED and battery-clean**. The convention flip is now a clean single-change pass.
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (dirty — §1.-115, §1.-116) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 27185d18 (dirty — §1.-117) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23, updated after §1.-117 -->
 
 **How to invoke:** *"read and implement research/NEXT_SESSION_dd_twin_stopping_rule.md"*.
 Supersedes `NEXT_SESSION_dd_twin_convention_ruling.md`. Standing driver:
-`research/NEXT_SESSION_dd_twin_roadmap.md` (ledger current as of §1.-116).
+`research/NEXT_SESSION_dd_twin_roadmap.md` (ledger current as of §1.-117).
 
-**Read first:** register **§1.-116**, then §1.-115, and §1.-95 (which named the debt);
-`research/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P20,P19,P18,P16}.md`; rules
-`DECISION_RULE_{P16..P20}.md`; `dd_twin/README.md` (the two newest trap blocks are this chain's).
+**Read first:** register **§1.-117**, then §1.-116 and §1.-115, and §1.-95 (which named the debt);
+`research/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P21_P22,P20,P19,P18,P16}.md`; rules
+`DECISION_RULE_{P16..P22}.md`; `dd_twin/README.md` (the three newest trap blocks are this chain's).
 Reports: `dd_twin/probes/pf_pereq2_probe_report.txt`, `pf_pereq_probe_report.txt`,
 `pf_convention_solve_probe_report.txt`, `pf_convention_window_probe_report.txt`,
 `pf_hostsreal_window_probe_report.txt`.
 
-⚠ **The tree is dirty and NOTHING IS ADOPTED.** `res_carry='none'`, `res_window=1`,
-`TOL_REL=1e-13` are all as they were; all eleven battery reports are the committed pre-flip record;
-`pf_solve_twin.m`, `pf_solve_ramp.m` and every battery item are **untouched**. The new files
-`dd_twin/model/pf_solve_pereq.m` and `pf_solve_ramp_pereq.m` are called by **two probes and nothing
-else**.
+⚠ **What IS adopted, and what is not.** ⭑ **Live**: the per-equation stopping rule on the ramped
+path — `dd_twin/model/pf_solve_ramp.m` + `pf_solve_pereq.m` (§1.-117, battery-clean).
+**Untouched**: `res_carry='none'`, `res_window=1`, `TOL_REL=1e-13`, the 1e-10 wall,
+`pf_solve_twin.m` and its 16 direct call sites, and every battery item. The eleven battery reports
+on disk are the **post-adoption** record and every token is unchanged from before it.
 
 ---
 
@@ -46,10 +46,29 @@ obstruction (§1.-116), with the same stalling equation, **even though it drops 
 different tolerance — and the shipped `none` control moves **0.00 %**. That is the test a
 stopping-rule change has to pass: it changes *where Newton lands*, not *what the model says*.
 
-## §2 ⛔ The question
+## §1a ⭑⭑⭑ UPDATE (§1.-117) — the solver question is SETTLED and the answer was (a)
 
-**Adopt the per-equation stopping rule?** And if so, **in what order**, because this is **two
-defaults** — the solver *and* the convention — and "one change at a time" is a hard rule.
+The solver-first staging I recommended in §3 was executed. **The per-equation rule is ADOPTED on the
+ramped path** and the battery is clean: **all eleven tokens unchanged, 0 non-stamp changed lines in
+8 of 11 reports**, LEG C 1.177e-04, the eight twin-PF peaks and the staged-attribution rows
+**bit-identical**, `T_valid` 520, every negative control firing, **no measurable slowdown**.
+
+⛔ PASS 21 was **killed first** — by its own loose inner wall, caught only by the accuracy clause
+(`rb3a` K3 738× looser and still inside the 1e-10 wall). PASS 22 fixed it and came back
+bit-identical. See `FINDINGS_P21_P22.md`.
+
+**So §2 below is superseded on its solver half.** What remains is the convention.
+
+## §2 ⛔ The question, as it now stands
+
+**The convention flip** — `res_carry` `'none'` → `'hosts'`, `res_window` 1 → 12 — is now a **clean
+single-change pass** on a battery-proven solver. §1.-116 measured all four `hosts` solves converging
+under this rule with LEG C **7.539e-05**; §1.-115 measured the level it delivers (WALL T7 −0.00507,
+`PARITY 2: ALL WALLS PASS`) and its one publication cost (business investment's monetary peak,
+**14.9 %** at `res_window` 12).
+
+[superseded] the staging question below — solver-first vs both-together vs neither — is **answered**:
+solver first, done, clean.
 
 **(a) Solver first, under `none`.** Adopt the per-equation rule as the twin's PF stopping rule with
 the shipped convention unchanged, run the full battery, publish. Then the convention flip is a
@@ -99,14 +118,18 @@ with the business-investment IRF re-published (**14.9 %**, measured at `res_wind
 
 ## §5 What is UNMEASURED, recorded as such
 
-* **The full battery under a per-equation rule.** Eleven tokens, `T_valid`, the eight twin-PF IRF
-  peaks, the pilot gate, the parity sign walls — none has been through it. LEG C alone is not the
-  battery, which is precisely §1.-115's lesson.
+* [superseded] *"The full battery under a per-equation rule"* — **measured at §1.-117 and clean**:
+  eleven tokens unchanged, 0 non-stamp lines in 8 of 11 reports, peaks and staged rows bit-identical.
+* **The battery under the per-equation rule AND `res_carry='hosts'` together.** §1.-116 measured
+  four solves and LEG C; the eleven tokens, `T_valid`, the peaks, the pilot gate and the parity sign
+  walls under that pair are **UNMEASURED**. LEG C alone is not the battery — §1.-115's own lesson.
+* **The negative controls under the new rule.** `opt.maxit` routes them to the legacy path by design,
+  so they are preserved but **not exercised** by it. A disclosed coverage gap.
 * **`hosts_real` under the new rule.** Its `PESTAR` obstruction (2.204e-10) is untested there and
   **course (b) is not reopened** by anything in §1.-116.
-* **Whether the per-equation rule makes `TOL_REL` moot.** If correctness is enforced directly, the
-  §1.-112 re-pin and its [1e-12, 1e-14] window may stop mattering. Untested, and a real
-  simplification if true.
+* **Whether the per-equation rule makes `TOL_REL` moot.** On the ramped path it already does — the
+  inner wall is pinned at 1e-15 and `TOL_REL` no longer reaches those solves. On `pf_solve_twin`'s
+  16 direct call sites it still binds. **Whether `TOL_REL` can be retired entirely is UNMEASURED.**
 * **The stall detector is a heuristic** (relative move in `relres` below 1e-3 over a burst), not a
   proof the iterate is at a fixed point. It is load-bearing for `mid_pereq = 0`.
 * `outer_max` = 60 throughout; every NON-CONVERGED verdict is relative to that budget.
