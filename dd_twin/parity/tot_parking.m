@@ -572,6 +572,64 @@ end
 if ~(t7_ok && t7h_ok), allpass = false; end
 t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND failing
 
+% --- T7-D: WHAT T7 IS ACTUALLY MEASURING (§1.-106, rule DECISION_RULE_J.md; DIAGNOSTIC, and it
+% carries NO pass/fail flag on purpose).
+%
+% ⚠ WALL T7 ABOVE IS NOT TOUCHED BY THIS BLOCK — same statistic, same 0.01 threshold, same
+% res_carry='none' baseline, same FAILING verdict, same token. §1.-105 found a convention under
+% which the same number passes, and re-scoping a wall until it goes green is precisely what the
+% hard rules forbid; so the wall stays failing and only the REPORT stops being mute about why.
+%
+% WHAT §1.-105 MEASURED (rules E..I, memo FINDINGS_E.md). twin_baseline zeroes every residual from
+% Q1. Each PAC block enters the projection carrying a real disequilibrium — at the launch quarter
+% mining's target sits at ~2x actual mining investment — and zeroing the residual removes the only
+% thing holding the block off its target, so the projection is the model SPRINTING to its own
+% internal fixed point. The sprint is the +6 %. Carry the PAC HOST residuals instead and the same
+% statistic reads about -0.005. Nothing is estimated, imposed, ported or tuned to get there.
+%
+% SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THE MODEL'S OWN FIXED POINT. That is
+% a FIT statistic, and it is not the same question as "is the projection stable". Both numbers are
+% printed here at equal prominence.
+%
+% ⚠⚠ THE CONVENTION WAS TRIED AS THE DEFAULT AT §1.-106 PASS 2 AND WAS KILLED (rule
+% DECISION_RULE_K.md clauses 2 and 5): it delivered T7 -0.00507, parity 2 ALL WALLS PASS and the
+% pilot gate ALL PASS, but `pf_phase2_probe`'s HISTORICAL SEED SOLVE DIVERGES under the carried
+% residuals (relres Inf) where it solves at 1.177e-04 today. So the shipped baseline stays 'none'
+% and this wall stays failing — by a KILL, not by a preference.
+%
+% ⚠ res_carry='targets' is EXACTLY inert (every O-target series is the FITTED value of its own
+% regression, so res_*_O ~ 1e-15) and res_carry='all' EXPLODES (+68 %, it carries the identity and
+% state-law residuals). 'hosts' is the only one of the three that isolates the disequilibrium.
+t7d_mean = NaN; t7d_maxres = NaN; t7d_mining = NaN;
+try
+    [initD, innovD, exonD, lastD] = twin_baseline(T, ...
+        struct('res_carry', 'hosts', 'res_decay', 1.0, 'res_window', 12));
+    simD  = simul_backward_model(initD, T, innovD);
+    ygD   = simD.AU_Y_GAP((lastD+1):(lastD+T)).data;
+    t7d_mean = mean(ygD(w7));
+    % the ledger, READ from the same objects the option acts on — never typed
+    hostn  = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
+              'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+    t7d_maxres = max(abs(innovD.data(1, ismember(exonD, hostn))));
+    t7d_mining = exp(init.AU_IB_M_O(last).data - log(init.AU_IB_M(last).data));
+catch ME_t7d
+    fprintf('NOTE T7-D diagnostic did not solve: %s\n', ME_t7d.message);
+end
+frep('\nT7-D (§1.-106, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)\n');
+frep('  the SAME statistic under res_carry = ''hosts'', res_window = 12 (the PAC host residuals\n');
+frep('  carried at their trailing 12-quarter mean instead of zeroed) = %+.5f, against T7''s %+.5f.\n', ...
+     t7d_mean, t7_mean);
+frep('  launch-disequilibrium ledger: max |carried host residual| = %.3e; mining''s target sits at\n', t7d_maxres);
+frep('  %.2fx actual mining investment at the launch quarter.\n', t7d_mining);
+frep('  READING (§1.-105): zeroing the residuals does not hold the economy where the data left it —\n');
+frep('  it teleports each target to its fitted value, and the projection is the model sprinting to\n');
+frep('  its own fixed point. SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THAT FIXED\n');
+frep('  POINT: a FIT statistic, not a stability property.\n');
+frep('  ⚠⚠ THE CONVENTION WAS TRIED AS THE DEFAULT (§1.-106 PASS 2) AND KILLED on the pre-registered\n');
+frep('  clause: it gave T7 -0.00507 with parity 2 and the pilot gate all green, but pf_phase2''s\n');
+frep('  HISTORICAL SEED SOLVE DIVERGES under the carried residuals. This wall fails by a KILL, not\n');
+frep('  by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS NOT A CHANGE IN THE MODEL.\n');
+
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
 frep('\nCOMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):\n');

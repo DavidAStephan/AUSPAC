@@ -135,13 +135,34 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %             lives. Which of these actually closes the level is MEASURED, not assumed.
 %   'all'     every residual carried from its terminal value
 % `opts.res_decay` (default 1.0, i.e. no decay) applies geometrically: a carried residual enters
-% quarter k at `terminal * res_decay^k`, so `res_decay < 1` reads the launch disequilibrium as
+% quarter k at `carried * res_decay^k`, so `res_decay < 1` reads the launch disequilibrium as
 % something the economy closes rather than something it keeps forever.
+%
+% ⚠ `opts.res_window` (default 1 = the terminal value alone, so the option is bit-identical when
+% unused). A TERMINAL RESIDUAL IS ONE DRAW, and shipping a default off one quarter is the
+% fragility this repo calls its dominant failure mode — rule H disclosed the weakness and rule K
+% pays it. With `res_window = W` the carried value is the TRAILING W-QUARTER MEAN of that
+% residual, which is the block's standing disequilibrium rather than its last realisation.
 %
 % ⚠ THE COST, DISCLOSED: a carried residual hard-codes a fitted mis-specification into every
 % forward exercise. It is inert for any exercise that DIFFERENCES two simulations (parity 1, the
 % shock IRFs — the residual cancels), and decisive only for the LEVEL, which is the one thing
 % WALL T7 reads. Do not read a change in T7 under this option as a change in the model.
+% ⚠⚠⚠ THE DEFAULT STAYS 'none', AND THAT IS A KILL, NOT AN OMISSION — §1.-106 PASS 2, rule
+% DECISION_RULE_K.md. The flip to 'hosts' / res_window = 12 WAS EXECUTED and it delivered: WALL T7
+% -0.00507 (PASS — the first level wall the twin's no-shock projection has ever satisfied), parity 2
+% ALL WALLS PASS, cutover package ALL WALLS PASS, PILOT GATE ALL PASS, every parity-1 SIGN wall
+% still true and most relative misses slightly IMPROVED (P5 0.9355 -> 0.9259, P7 0.6853 -> 0.6791).
+% ⚠ IT WAS REVERTED ON THE PRE-REGISTERED KILL CLAUSE 5: `pf_phase2_probe`'s HISTORICAL SEED SOLVE
+% DIVERGES under the carried residuals (`relres Inf`, the PF Newton runs to maxit at err = NaN)
+% where it solves at 1.177e-04 today. Clauses 2 and 5 both fire and the rule was fixed before the
+% run, so the default goes back. The option stays, and so does the finding: the level IS the
+% convention (probes/baseline_residual_probe_report.txt, res_window_probe_report.txt) — it simply
+% cannot ship while the PF seed cannot take it.
+% ⚠ The narrower design the kill points at — carry the residuals in the BACKWARD baseline but seed
+% the PF exhibits from 'none', on the ground that a PF seed needs a SOLVABLE trajectory rather than
+% a data-faithful one — is NOT taken here: rules are not edited after their run, and it needs its
+% own pre-registered pass.
 res_carry = 'none';
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
@@ -153,6 +174,12 @@ if isfield(opts, 'res_decay')
     res_decay = opts.res_decay;
     assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
            'twin_baseline: opts.res_decay must be a scalar in [0, 1]');
+end
+res_window = 1;
+if isfield(opts, 'res_window')
+    res_window = opts.res_window;
+    assert(isscalar(res_window) && res_window == round(res_window) && res_window >= 1, ...
+           'twin_baseline: opts.res_window must be a positive integer number of quarters');
 end
 if ~strcmp(res_carry, 'none')
     isres = startsWith(exon, 'res_');
@@ -173,8 +200,15 @@ if ~strcmp(res_carry, 'none')
     assert(any(sel), 'twin_baseline: opts.res_carry selected no residual');
     jj = find(sel);
     dk = res_decay .^ (1:T)';
+    % The trailing window is DERIVED from the inversion's own range, never a typed date, and it is
+    % asserted rather than silently truncated: a window longer than the inverted history would
+    % quietly become "whatever history there was", which is not the object the option names.
+    wfirst = last - (res_window - 1);
+    assert(wfirst >= firstinv + 2, ...
+           'twin_baseline: opts.res_window = %d reaches before the inverted range', res_window);
+    Wres = Xterm(wfirst:last).data;
     for k = 1:numel(jj)
-        X0(:, jj(k)) = Xterm(last).data(jj(k)) * dk;
+        X0(:, jj(k)) = mean(Wres(:, jj(k))) * dk;
     end
 end
 if opts.trend

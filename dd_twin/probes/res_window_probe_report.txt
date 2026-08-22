@@ -1,0 +1,30 @@
+dd-twin RES-WINDOW PROBE (§1.-106 PASS 2 step A; rule DECISION_RULE_K.md, PRE-REGISTERED)
+run stamp: 2026-08-22 19:02:08
+
+§1 THE LEGS — res_carry = 'hosts', res_decay = 1.0, mean AU_Y_GAP over Q41-200
+  res_window      Y_GAP   U_GAP pp  I_GAP %/q     PI_GAP max|carried|     T7
+  1            -0.00749     +0.573     -0.343    -0.0182    4.967e-02   true
+  4            -0.01174     +0.901     -0.218    +0.2287    3.430e-02  false
+  8            -0.00653     +0.511     -0.191    +0.1096    3.476e-02   true
+  12           -0.00507     +0.380     -0.068    +0.1214    2.516e-02   true
+
+  ⚠ max|carried| SHRINKING with the window is EXPECTED and is not a defect: a trailing mean
+  of a mean-reverting residual is smaller than its last draw. It is printed so the reader can
+  see the trade the window makes — less of a single draw, less of the disequilibrium carried.
+
+§2 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_K.md, stated before this ran)
+  P-K1  res_window = 1 reproduces T7-D (-0.00749): -0.00749 (|d| 4.24e-06) : true
+  P-K2  at least one window >= 4 passes T7 : true
+
+§3 THE SELECTION RULE (largest passing window; NOT smallest |mean|)
+  CHOSEN res_window = 12 — the LARGEST window that passes T7. The one-draw weakness rule H
+  disclosed is PAID: the shipped convention carries a 12-quarter standing disequilibrium,
+  not one quarter's realisation.
+
+§4 STATED LIMITS
+  - ONE statistic (WALL T7's). The chosen window still faces the FULL battery in step B, and
+    rule K's kill clauses are what decide whether it ships.
+  - The window is capped by the inverted range and twin_baseline ASSERTS rather than
+    truncates — a silently shortened window would not be the object this probe names.
+
+RES WINDOW PROBE: CHOSEN 12 — one-draw weakness PAID

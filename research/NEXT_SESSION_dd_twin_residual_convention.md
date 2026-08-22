@@ -68,6 +68,16 @@ what the convention changes.
 **Recommendation: 3 first, then 1.** ⚠ Offered as a recommendation, not a finding — the previous
 recommendation in this same chain (B-b) was refuted **on sign** three passes later.
 
+> **STATUS 2026-08-22 (§1.-106): PASSES 1 AND 2 ARE DONE. PASS 2 WAS EXECUTED AND KILLED.**
+> PASS 1 landed (T7-D added, WALL T7 bit-identical). PASS 2 flipped the default to
+> `'hosts'`/`res_window = 12` and **it delivered** — WALL T7 **−0.00507 (PASS)**, `PARITY 2: ALL
+> WALLS PASS`, `CUTOVER: ALL WALLS PASS`, `PILOT GATE: ALL PASS`, every parity-1 sign wall intact,
+> misses mostly improved — and it was ⛔ **KILLED on pre-registered clause 5**: `pf_phase2`'s
+> **historical seed solve diverges** under the carried residuals (`relres Inf` vs 1.177e-04). The
+> default is reverted and every battery report is restored byte-for-byte. Memo `FINDINGS_F.md`;
+> rules `DECISION_RULE_{J,K}.md`. **The live item is PASS 3 below, and it is a design question
+> before it is code.**
+
 ## §3 If the ruling is delegated — the passes, pre-scoped, one per pass
 
 * **PASS 1 (option 3) — re-scope WALL T7.** Rename what it reports and split its verdict:
@@ -81,7 +91,17 @@ recommendation in this same chain (B-b) was refuted **on sign** three passes lat
   to need re-reading against the certified pins. Pre-register the kill clause **before** running:
   any parity **sign** flip, `T_valid` falling, or PF LEG C leaving 1e-3 kills the pass. Publish
   before/after as §1.-88's trend flip did.
-* **PASS 3 — the standing debts, re-read on a sane baseline.** D1/D2 were named against a projection
+* ⛔ **PASS 3 (THE LIVE ITEM) — the split baseline, and it is a DESIGN QUESTION first.** The kill
+  says the PF seed and the backward baseline are **different objects**: the backward baseline wants
+  to be faithful to where the data left each block; a PF seed wants a **solvable trajectory** for a
+  Newton over 400 quarters, and ten persistent residuals are the same class of forcing that killed
+  R-B3(a) at §1.-101 (a drifting gap meeting a constant terminal continuation). The narrower design
+  is **carry in the backward baseline, seed the PF exhibits from `'none'`**. ⚠ **Answer the question
+  before writing the code:** *which of these two is the twin's baseline?* A convention that is one
+  object in `tot_parking` and another in `pf_phase2` needs that answered in the ruling, plus its own
+  control — and note the honest alternative, which is that the PF divergence is telling us something
+  about the twin's terminal condition rather than about the convention. Pre-register before running.
+* **PASS 4 — the standing debts, re-read on a sane baseline.** D1/D2 were named against a projection
   that was 6 % off. Re-run `run_rb3a_probe` (§1.-101's kill: LEG C 1.510e-03 — the pre-registered
   §1.-103 criterion was T7 passing **AND** LEG C < 1e-3) and `policy_drift_probe` under the adopted
   convention. **If LEG C lifts, the R-B3(a) kill was a baseline artefact and reopens.** If it does
