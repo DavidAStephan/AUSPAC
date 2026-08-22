@@ -74,6 +74,9 @@ fprintf(fid, '  %-24s = %+.10f   (unit LR elasticity; production imposes a_ih_y 
 fprintf(fid, '  %-24s = %+.10f   (= a_ih_uc/100, production a_ih_uc = -0.4966; the /100 is\n', ...
         'a_ih_uc_w', pval('a_ih_uc_w'));
 fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');
+fprintf(fid, '  %-24s = %+.10f   (= a_ih_hd, production''s own loading on hd_gap, NO bridge —\n', ...
+        'a_ih_hd_w', pval('a_ih_hd_w'));
+fprintf(fid, '                              both sides FRACTION class; §1.-96)\n');
 fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
 fprintf(fid, '  au_ecm_pac_ih vs b0_ih            : %+.4f vs +0.5397\n', pval('au_ecm_pac_ih'));
 fprintf(fid, '  au_ih_pac_L1  vs b1_ih            : %+.4f vs +0.2910\n', pval('au_ih_pac_L1'));

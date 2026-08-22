@@ -73,6 +73,10 @@ fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)\n', ...
         'theta_ibm', pval('theta_ibm'));
 fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_mining', pval('au_beta_discount_mining'));
+fprintf(fid, '  %-24s = %+.10f   (unit elasticity on AU_ELS_L — production writes ln_Leff_cyc into\n', ...
+        'au_ibm_leff', pval('au_ibm_leff'));
+fprintf(fid, '                              ib_m_hat at EXACTLY 1, au_pac.mod:2389; §1.-77. It reached the joint\n');
+fprintf(fid, '                              model with no tag until Check V (§1.-102) — a SILENT PORT for 12 sessions)\n');
 fprintf(fid, '  au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production''s\n');
 fprintf(fid, '  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and\n');
 fprintf(fid, '  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow\n');

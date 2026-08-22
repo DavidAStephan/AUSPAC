@@ -1,0 +1,86 @@
+dd-twin BRAKE-vs-LOOP PROBE (§1.-103 step 3a, 2nd pass; rule DECISION_RULE_F.md, PRE-REGISTERED)
+run stamp: 2026-08-22 18:40:14
+
+§1 THE PARAMETERS, read from the live compiled model (pval, never typed):
+  B-b  au_w_slack    = -0.0022195593   AU_U_GAP(-1) -> AU_WAGE_PAC        [ESTIMATED]
+  B-c  a_c_i         = -0.0114558473   AU_I_GAP   -> AU_HH_TARGET         [IMPOSED, disclosed]
+       sigma_nm_w    = -0.0053660000   AU_RKB_GAP -> AU_IB_NM_TARGET      [PORT of -sigma_nm/100]
+       a_ih_uc_w     = -0.0049660000   AU_I_GAP   -> AU_IH_TARGET         [PORT of a_ih_uc/100]
+  LOOP a_n_y_w       = +0.2570000000   AU_Y_GAP   -> AU_N_TARGET          (output -> employment)
+       a_yh_y        = +0.1200000000   AU_Y_GAP   -> AU_YH_RATIO          (perm. income gap leg)
+       a_yh_u        = -0.0700000000   AU_U_GAP   -> AU_YH_RATIO
+       a_c_pv_ygap   = +0.0285086416   AU_Y_GAP   -> AU_HH_TARGET + host PV leg
+       a_c_pv_ugap   = -0.0004583726   AU_U_GAP   -> AU_HH_TARGET + host PV leg
+  ⚠ ALL THREE B-c LOADINGS ARE PRODUCTION'S OWN NUMBERS. A multiplier materially above 1
+  on any of them is a FABRICATION, not a port — which is why the REQUIRED multiplier, not
+  the closure it buys, is this pass's headline.
+
+§2 THE LEGS — mean over Q41-200 of the trend-ON no-shock projection (T = 200)
+  leg  override                         fam        Y_GAP   U_GAP pp  I_GAP %/q     PI_GAP  logHHDIR-Y*     T7
+  L0   SHIPPED (control)                ctrl    +0.06330     -5.166     +3.834    +0.5817     -5.54080  false
+  S0   au_w_slack x 0                   S       +0.04852     -3.887     +2.479    +0.0846     -5.63730  false
+  S05  au_w_slack x 0.5                 S       +0.05435     -4.391     +3.049    +0.2938     -5.59668  false
+  S2   au_w_slack x 2                   S       +0.14509     -9.835     +5.147    +1.6957     -5.32973  false
+  S3   au_w_slack x 3                   S       NON-SOLVING at this multiplier (a measurement, not a probe failure)
+  R2   rate loadings x 2                R       +0.04355     -3.571     +2.832    +0.4300     -5.57478  false
+  R10  rate loadings x 10               R       +0.01524     -1.117     +0.902    +0.1854     -5.63037  false
+  R15  rate loadings x 15               R       +0.01177     -0.965     +0.679    +0.1751     -5.63477  false
+  D1   a_c_i x 25 alone                 Rd      +0.01848     -2.275     +0.814    +0.2917     -5.61703  false
+  D2   sigma_nm_w x 25 alone            Rd      +0.06357     -5.172     +3.833    +0.5846     -5.54082  false
+  D3   a_ih_uc_w x 25 alone             Rd      +0.06289     -5.078     +3.729    +0.5784     -5.54334  false
+  F1   a_n_y_w = 0 (Y->N killed)        F       +0.05639     -4.588     +3.447    +0.5237     -5.57472  false
+  F2   a_yh_y = a_yh_u = 0              F       +0.06136     -5.000     +3.720    +0.5652     -5.54444  false
+  F3   a_c_pv_ygap = a_c_pv_ugap = 0    F       +0.06153     -5.012     +3.722    +0.5661     -5.54424  false
+  carried in from rule E (same device, L0 control reproduced): au_w_slack x5 and x25
+  NON-SOLVING; rate loadings x5 -> +0.02361; x25 -> +0.00787 (PASSES); au_taylor_u_r x3 -> +0.02150
+
+§3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_F.md, stated before this ran)
+  P-F0  control: L0 = +0.06330 vs WALL T7 +0.06330, |d| 1.83e-06 : true
+  P-F1  mean Y_GAP MONOTONICALLY INCREASING in the au_w_slack multiplier (solving legs only):
+        x0    +0.04852   x0.5  +0.05435   x1    +0.06330   x2    +0.14509   x3    NON-SOLV   
+        : true   [x5, x25 NON-SOLVING — rule E]
+  P-F2  real labour income vs potential HIGHER with the slack leg on: x1 -5.54080 > x0 -5.63730 : true
+  P-F3  smallest rate multiplier passing T7 is > 10: measured smallest = x25 : true
+  P-F4  a_c_i ALONE closes more than either investment loading alone: |+0.01848| vs |+0.06357| |+0.06289| : true
+  P-F5  a LOOP leg closes more than the whole rate family at x25: best F1 |+0.05639| vs |+0.00787| : false
+
+§4 THE READING
+  BRAKE vs LOOP, closure in log points off the shipped +0.06330:
+    S0   au_w_slack x 0                     +1.478 lp
+    S05  au_w_slack x 0.5                   +0.895 lp
+    S2   au_w_slack x 2                     -8.180 lp
+    R2   rate loadings x 2                  +1.975 lp
+    R10  rate loadings x 10                 +4.806 lp
+    R15  rate loadings x 15                 +5.152 lp
+    D1   a_c_i x 25 alone                   +4.481 lp
+    D2   sigma_nm_w x 25 alone              -0.027 lp
+    D3   a_ih_uc_w x 25 alone               +0.041 lp
+    F1   a_n_y_w = 0 (Y->N killed)          +0.691 lp
+    F2   a_yh_y = a_yh_u = 0                +0.194 lp
+    F3   a_c_pv_ygap = a_c_pv_ugap = 0      +0.177 lp
+  ⚠ THE REAL POLICY GAP ALREADY IN THE SHIPPED PROJECTION: I_GAP +3.834 - PI_GAP +0.5817 =
+  +3.252 %/q (~+13.01 %/yr) with Y_GAP still +0.06330.
+
+PARAMETER RESTORATION asserted (no override is left applied): true (max |d| = 0.000e+00)
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_F.md), applied
+  clause 1: B-b is REFUTED ON SIGN. The wage Phillips slack leg AMPLIFIES the level
+  through real labour income; strengthening it makes the boom worse and, past x5, makes
+  the model non-solving. FINDINGS_D §3's recommendation was MINE and it was wrong about
+  the DIRECTION of the mechanism — it is withdrawn, with the reason recorded.
+  clause 2: B-c is REFUTED AS A COEFFICIENT CHANGE — closing the level needs x25 of three
+  numbers the twin PORTS or IMPOSES from production. The CHANNEL is live (rkb_channel_probe);
+  it is the LEVER that is refuted.
+  clause 5: no defensible lever found. Option C (disclose) is drafted for the principal.
+
+§6 STATED LIMITS
+  - A multiplier is not a specification, and family F's zeroings are DIAGNOSTIC AMPUTATIONS,
+    not proposals: killing a_n_y_w removes production's own output-elasticity content from
+    the employment target. What they measure is where the level's GAIN lives, nothing else.
+  - ONE statistic (WALL T7's). A leg that closes the level mean can still wreck a parity
+    sign or T_valid; those walls are not run here.
+  - NON-SOLVING is reported per multiplier and is NOT read as a T7 failure or pass.
+  - Rule E's x5/x25/au_taylor_u_r rows are carried in from a run whose L0 control matched
+    this one's to 2e-06; they are quoted, not re-measured.
+
+BRAKE LOOP PROBE: OPTION C — nothing in the twin's coefficient space closes the level defensibly

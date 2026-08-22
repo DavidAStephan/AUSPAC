@@ -541,6 +541,37 @@ else
     frep('  crashed §1.-90 is caught by the ladder (UNAVAILABLE/step-down, not a crash) : true\n');
 end
 
+% --- WALL T7 (new at §1.-103, option A of the principal's ruling; rule
+% research/NEXT_SESSION_dd_twin_level_boom.md STEP 2): THE PROJECTION OUTPUT-GAP LEVEL.
+% Every other wall here reads a DRIFT, a DEVIATION or a SHARE, and the no-shock baseline
+% passed all of them while parking at a +6 % output gap / -5 pp slack / +3.7 %/q cash-rate
+% gap (probes/policy_drift_report.txt). This wall reads the LEVEL: the window mean of
+% AU_Y_GAP over Q41..min(200, T_use) of the NO-SHOCK path must satisfy |mean| < 0.01
+% (1 %, a FRACTION-class object). The number was stated before the first run and is NOT
+% tuned to it: on the shipped baseline it FAILS, which is what it is for — the token reads
+% WALL FAILURE until the §1.-103 pay (option B) closes the level or option C is ruled.
+% The visible pair: the same criterion on the inversion HISTORY (the last 40 quarters the
+% gate's mean-zero wall already reads) must PASS, so the criterion is seen on both sides.
+T7_WALL = 0.01;
+w7 = 41:min(200, T_use);
+yg0 = sim0.AU_Y_GAP(rs).data;
+t7_mean = mean(yg0(w7));
+t7_ok   = abs(t7_mean) < T7_WALL;
+ygh = init.AU_Y_GAP(last-39:last).data;
+t7h_mean = mean(ygh);
+t7h_ok   = abs(t7h_mean) < T7_WALL;
+frep('\nWALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y_GAP over\n');
+frep('  Q%d-%d = %+.5f (wall |.| < %.2f) : %s\n', w7(1), w7(end), t7_mean, T7_WALL, string(t7_ok));
+frep('  the same criterion on the inversion HISTORY (last 40 quarters) = %+.5f : %s\n', t7h_mean, string(t7h_ok));
+frep('  (Q21-40 mean %+.5f; Q%d mean U_GAP %+.3f pp; I_GAP %+.3f %%/q — the boom §1.-103 measured)\n', ...
+     mean(yg0(21:40)), w7(end), mean(sim0.AU_U_GAP(rs).data(w7)), mean(sim0.AU_I_GAP(rs).data(w7)));
+if ~t7_ok
+    frep('  ⚠ FAILS ON THE SHIPPED BASELINE BY DESIGN: every drift/deviation/share wall above passes on\n');
+    frep('  a projection that is a permanent boom; this wall makes it un-ignorable. Not widened.\n');
+end
+if ~(t7_ok && t7h_ok), allpass = false; end
+t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND failing
+
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
 frep('\nCOMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):\n');
@@ -558,7 +589,8 @@ frep('\n');
 if allpass
     frep('PARITY 2 (permanent ToT parking): ALL WALLS PASS\n');
 else
-    frep('PARITY 2 (permanent ToT parking): WALL FAILURE\n');
+    frep('PARITY 2 (permanent ToT parking): WALL FAILURE%s\n', ...
+         char(string(ifelse_t7(exist('t7_ok','var') && ~t7_ok))));
 end
 fclose(fid);
 fprintf('tot_parking: report written to %s\n', report);
@@ -579,4 +611,10 @@ for c = 1:nsh
         Tv = min(Tv, ex - 1);
     end
 end
+end
+
+function s = ifelse_t7(fired)
+% the token names T7 when it is the (expected, §1.-103) failing wall, so a reader does not
+% mistake the red token for a regression of the parking walls themselves
+if fired, s = ' — T7 LEVEL WALL (§1.-103, fails by design until option B/C)'; else, s = ''; end
 end

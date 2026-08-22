@@ -1,0 +1,65 @@
+dd-twin TARGET-LEVEL PROBE (§1.-103 step 3a, 3rd pass; rule DECISION_RULE_G.md, PRE-REGISTERED)
+run stamp: 2026-08-22 18:43:51
+
+§A THE TARGET LEDGER — shipped model, one solve, NO override
+  control: mean AU_Y_GAP Q41-200 = +0.06330 vs WALL T7 +0.06330 (|d| 1.83e-06) : true
+
+  potential AU_YSTAR_L mean growth over the window = 0.5562 %/q
+
+  block         EC gap@0 EC gap Q41+    O growth     less Y*  own lvl-Y*
+                  (logs)     (logs)      (%%/q)      (pp/q)  @Q200 (%%)
+  consumption    +0.0370    +0.0094     +0.4694     -0.0868      +10.94
+  mining         +0.7108    -0.1748     +0.5245     -0.0317      +84.00
+  ib_nm          -0.2293    -0.0342     +0.5245     -0.0317      -27.47
+  dwelling       +0.1336    -0.0428     +0.5245     -0.0317       +8.61
+  exports        +0.1242    -0.1036     +0.5245     -0.0317      +11.35
+  imports        -0.2439    -0.1012     +0.4911     -0.0652       +6.02
+  government     -0.1949    -0.0391     +0.4907     -0.0656       -8.62
+  employment     -0.0074    -0.0359     +0.4453     -0.1109      -17.89
+
+  EC gap@0 = target - log(actual) at the LAUNCH quarter: how far the block is ALREADY
+  chasing its target before the projection starts. EC gap Q41+ = the same over the window.
+  "less Y*" is the GROWTH WEDGE: a nonzero column here is an object no constant can fix.
+
+§D THE DRIVER ELASTICITIES (no override) — a non-unit elasticity on a TRENDING driver is
+  a growth wedge, a different object from a constant:
+  consumption au_hh_dir        = +1.0000000000
+  mining      au_ibm_leff      = +1.0000000000
+  ib_nm       au_binv_scale    = +1.0000000000
+  dwelling    au_dwl_scale     = +1.0000000000
+  exports     au_x_wdr         = +1.0000000000
+  imports     au_m_abs         = +1.0000000000
+  government  au_g_share       = +1.0000000000
+  employment  au_emp_scale     = +0.9968980400   <- NOT UNITY
+
+§B/§C B-a — each target constant SHIFTED by minus its own launch EC gap, so the target
+  LANDS on its block's actual level at launch (FINDINGS_D §3's own formulation):
+  leg  override                              Y_GAP   U_GAP pp     T7
+  B    B-a on the 3 carriers              +0.02554     -2.086  false
+  C    B-a on all 7 demand blocks         +0.01235     -1.026  false
+  shifts applied (logs): consumption -0.0370  mining -0.7108  exports -0.1242  
+
+§2 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_G.md, stated before this ran)
+  P-G0  control reproduces WALL T7 (+0.06330): +0.06330 : true
+  P-G1  the three carriers' launch EC gaps are all |.| < 0.05: +0.0370 +0.7108 +0.1242 : false
+  P-G2  §B does NOT pass T7: +0.02554 : true
+  P-G3  §C does NOT pass T7: +0.01235 : true
+  P-G4  some O-target's growth differs from potential's by > 0.02 %/q: worst employment -0.1109 pp/q : true
+
+PARAMETER RESTORATION asserted (no override is left applied): true (max |d| = 0.000e+00)
+
+§3 THE PRE-REGISTERED RULE (DECISION_RULE_G.md), applied
+  clause 2: B-a is refuted and the object is a GROWTH WEDGE in a target's driver
+  elasticity — not a constant, not a brake, not a loop gain. Named OPTION B-e and
+  SCOPED here: it touches imposed elasticities, so it is a design ruling of its own.
+
+§4 STATED LIMITS
+  - The §B/§C shifts are DIAGNOSTIC, restored, and not proposals. Shifting a constant that
+    was ESTIMATED is exactly the objection FINDINGS_D recorded against B-a; this pass asks
+    whether it would even work, not whether it is allowed.
+  - ONE statistic (WALL T7's). Parity signs and T_valid are not read here.
+  - The growth-wedge column is a WINDOW mean over Q41-200. The mining block is inside a
+    346-quarter share transition (T_ec, tot_parking_report.txt:7), so its wedge is
+    TRANSITIONAL by construction and must not be read as a permanent one.
+
+TARGET LEVEL PROBE: OPTION B-e NAMED — a GROWTH WEDGE in a target driver (worst: employment -0.1109 pp/q)

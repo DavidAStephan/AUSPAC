@@ -27,6 +27,10 @@
 %   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
 %   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
+%   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL
+%                                         (⚠ EXPECTED since §1.-104: the new LEVEL wall fails by design on
+%                                          the +6 % no-shock boom until the §1.-103/-104 pay lands; T1-T6
+%                                          must still read PASS. Previously, and again once paid:)
 %   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): ALL WALLS PASS
 %                                         (these ARE walls — long-run identities, not comparisons)
 %                                         ⚠ GREEN SINCE §1.-82 (the commodity drift removed): the

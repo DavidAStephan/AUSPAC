@@ -41,6 +41,17 @@
 // zeroes every residual, delivers the PURE expectations response, and the same
 // residual is the term-premium shock a future `eps_tp` parity leg needs.
 //
+// ⚠ R-B3(a) PROBED AND KILLED (register §1.-101, research/dd_twin_rb3a_2026-08-22/). Under
+// PF the model-consistent EH object (1/40)*sum_{h=0}^{39} AU_I_GAP(+h) was built as a
+// generator option (model/build_joint_mce.m, default OFF): it compiles, solves, leaves the
+// PESTAR fixed point untouched, anticipates dated shocks (10y impact 0.4020 -> 0.2915 over
+// k = 1..16, from 0.5149 then exactly 0) — and FAILS LEG C at 1.510e-03 against 1e-3,
+// because the no-shock baseline's policy gap drifts (+2.0 %/q at Q201, D1/D3) and no
+// constant terminal continuation of a drifting gap is correct. So the PERCEIVED-law EH
+// weights below are the PERMANENT PF stance (option (b), §1.-89): a deliberate
+// belief/realized wedge, production's insulated-belief design read one way. Re-runnable in
+// one command if D1/D3 are ever paid: probes/run_rb3a_probe.m.
+//
 // OBJECT MISMATCH ON FX, disclosed: `AU_S_GAP` is built on the NOMINAL trade-weighted
 // index (production's `s_gap` is a REAL exchange rate gap) because a real TWI needs a
 // foreign price LEVEL the bridge does not carry. Sign convention is production's:

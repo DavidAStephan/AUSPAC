@@ -1,0 +1,60 @@
+dd-twin BRAKE-STRENGTH PROBE (§1.-103 step 3a; rule DECISION_RULE_E.md, PRE-REGISTERED)
+run stamp: 2026-08-22 18:35:57
+
+§1 THE BRAKES, read from the live compiled model (pval, never typed):
+  B-b  the wage Phillips slack leg
+    au_w_slack     = -0.0022195593   on AU_U_GAP(-1) in AU_WAGE_PAC (pp class)
+  B-c  the demand-side rate loadings into the composite TARGETS
+    a_c_i          = -0.0114558473   AU_I_GAP  -> AU_HH_TARGET
+    sigma_nm_w     = -0.0053660000   AU_RKB_GAP-> AU_IB_NM_TARGET
+    a_ih_uc_w      = -0.0049660000   AU_I_GAP  -> AU_IH_TARGET
+  the SIGNAL, for the separator leg
+    au_taylor_u_r  = -0.0228738145   AU_U_GAP(-1) -> the Taylor rule
+  every brake loading is NEGATIVE, so a multiplier > 1 STRENGTHENS it : true
+
+§2 THE LEGS — mean over Q41-200 of the trend-ON no-shock projection (T = 200)
+  leg override                       family        Y_GAP   U_GAP pp  I_GAP %/q     PI_GAP Y_GAP@Q200     T7
+  L0  SHIPPED (control)              control    +0.06330     -5.166     +3.834    +0.5817   +0.05431  false
+  L1  au_w_slack x 5                 B-b        DIVERGED — Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+  L2  au_w_slack x 25                B-b        DIVERGED — Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+  L3  au_w_slack = 0 (NULL control)  B-b        +0.04852     -3.887     +2.479    +0.0846   +0.04648  false
+  L4  rate loadings x 5              B-c        +0.02361     -1.874     +1.572    +0.2637   +0.02445  false
+  L5  rate loadings x 25             B-c        +0.00787     -2.048     +1.096    +0.3450   -0.63196   true
+  L6  au_taylor_u_r x 3 (signal only) signal     +0.02150     -1.734     +3.933    +0.2484   +0.03784  false
+
+§3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_E.md, stated before this ran)
+  P-E0  L0 reproduces WALL T7's +0.06330 (control; VOID otherwise): measured +0.06330, |d| 1.83e-06 : true
+  P-E1  NULL CONTROL — L3 (slack = 0) differs from L0 by > 1e-4: |d| = 1.478e-02 : true
+        ⚠ this is what makes P-E2 falsifiable: an inert leg could not be judged.
+  P-E2  L2 (slack x25) STILL FAILS T7 (|mean| >= 0.01): NaN : false
+  P-E3  L5 (rate x25) closes MORE than L2 (slack x25): |+0.00787| < |NaN| : false
+  P-E4  L6 (signal x3) moves |mean| by < 1 lp: |d| = 0.04179 : false
+  P-E5  NO leg reaches |mean| < 0.01: false   (reached by: L5)
+
+§4 WHAT MOVES THE LEVEL, per unit of brake — the closure per 1x of multiplier
+  (a LINEAR read of a NONLINEAR fixed point; it ranks the families, it does not extrapolate)
+  B-c   rate    x5  +0.02361   x25 +0.00787              |  closure at x25 = +5.54318 lp
+  signal u_r    x3  +0.02150                          |  closure at x3  = +4.17940 lp
+
+  ⚠ THE REAL POLICY GAP ALREADY IN THE SHIPPED PROJECTION: I_GAP +3.834 - PI_GAP +0.5817 =
+  +3.252 %/q (~+13.01 %/yr) with Y_GAP still +0.06330. Any leg that raises the SIGNAL without
+  raising TRANSMISSION is adding to a number that is already this large.
+
+PARAMETER RESTORATION asserted (no override is left applied): true (max |d| = 0.000e+00)
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_E.md), applied
+  outcome 5: the control did not reproduce T7, or a leg diverged. Nothing is concluded.
+
+§6 STATED LIMITS
+  - A multiplier is not a specification. Nothing here proposes a coefficient value, and a
+    25x override is not a candidate — it is the test of whether the family can move the
+    level AT ALL.
+  - The fixed point is nonlinear; the x5/x25 pair is reported so the reader can see the
+    curvature rather than trusting a single point.
+  - This probe reads ONE statistic (WALL T7's). A leg could close the level mean while
+    wrecking a parity sign or T_valid; those walls are not run here and a leg that wins
+    this probe still faces the full battery in its own pass.
+  - Trend-OFF is not run: T7 reads the trend-ON default and §1.-104 measured the trend-OFF
+    level at the same +6.4 lp, so the shape is not trend-conditional.
+
+BRAKE STRENGTH PROBE: VOID

@@ -59,10 +59,15 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n
 fprintf(fid, 'form: Design II BECAUSE production''s sigma_nm = 0.5366 is LIVE — the target\n');
 fprintf(fid, 'carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1','au_rkb_ar_L1', ...
+for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1', ...
           'au_ecm_pac_binv','au_ib_nm_pac_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
+fprintf(fid, '\nperceived companion law (estimated here, NOT cherrypicked — the LIVE AU_RKB_GAP law\n');
+fprintf(fid, 'is blocks/financial.mod''s realized one under the SAME parameter name; Check V found\n');
+fprintf(fid, 'this line tagging 0.5073 as if live against financial''s 0.2498, §1.-102):\n');
+fprintf(fid, '  %-24s = %+.10f   (perceived AR(1) of the user-cost gap, companion only)\n', ...
+        'au_rkb_ar_L1', pval('au_rkb_ar_L1'));
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (unit scale elasticity on AU_ELS_L)\n', 'au_binv_scale', pval('au_binv_scale'));
 fprintf(fid, '\n§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is\n');
@@ -101,7 +106,7 @@ fprintf(fid, 'creates, not causing one — so §1.-77''s attribution of the dege
 fprintf(fid, '"the ESTIMATED import elasticity on absorption (1.73)" is REFUTED by measurement.\n');
 fprintf(fid, 'The leg now carries (AU_Y_GAP(-1) - AU_Y_GAP(-2)): production''s object at\n');
 fprintf(fid, 'production''s lag. A PORT, not a tuning.\n');
-fprintf(fid, '  %-24s = %+.10f   (= -sigma_nm/100, production sigma_nm = 0.5366; the /100 is\n', ...
+fprintf(fid, '  %-24s = %+.10f   (PORTED: = -sigma_nm/100, production sigma_nm = 0.5366; the /100 is\n', ...
         'sigma_nm_w', pval('sigma_nm_w'));
 fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');
 fprintf(fid, '\nSUBSTITUTED, disclosed: observed GDP for production''s ln_QN_nm_cyc (de-drifted\n');

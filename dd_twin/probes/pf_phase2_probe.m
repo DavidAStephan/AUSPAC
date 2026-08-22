@@ -92,6 +92,14 @@ for k = 1:binfo.n_hosts
     frep('  %-10s ec %-24s target %-18s (%d backward expectation terms replaced)\n', ...
          binfo.hosts{k}, binfo.ec{k}, binfo.target{k}, binfo.npe(k));
 end
+if binfo.fin.on
+    frep('  R-B3(a) financial/FX extension ON: AU_I10Y_GAP = (1/%d)*sum_{h=0}^{%d} AU_I_GAP(+h) + res\n', ...
+         binfo.fin.H, binfo.fin.H-1);
+    frep('    (Form A, explicit leads; H READ from the block report; AU_S_GAP/AU_RKB_GAP read the\n');
+    frep('    10y contemporaneously and are NOT rewritten; rule research/dd_twin_rb3a_2026-08-22/)\n');
+else
+    frep('  R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))\n');
+end
 frep('\n');
 
 % -------------------------------------------------- the backward side, for reference
@@ -129,6 +137,11 @@ okA = (M_.maximum_lead == 1);
 frep('LEG A the MCE variant compiles WITH LEADS: maximum_lead = %d (was 0) : %s\n', ...
      M_.maximum_lead, string(okA));
 frep('      %d endogenous (was %d — one PE state per PAC host)\n', M_.endo_nbr, numel(enames));
+nLeadAux = 0; if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars), nLeadAux = sum([M_.aux_vars.type] == 0); end
+frep('      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = %d, carried by %d\n', ...
+     M_.orig_maximum_endo_lead, nLeadAux);
+frep('      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal\n');
+frep('      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)\n');
 if ~okA, allpass = false; end
 assert(M_.maximum_lag == mlB, 'pf_phase2_probe: maximum_lag moved between the two models');
 

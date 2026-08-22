@@ -1,4 +1,4 @@
-function info = build_joint_mce()
+function info = build_joint_mce(opts)
 % build_joint_mce — the twin's FORWARD-EXPECTATIONS (MCE) variant, for perfect
 % foresight. Register §1.-80 Phase 2. Runs with CWD = dd_twin/model/.
 %
@@ -42,6 +42,26 @@ function info = build_joint_mce()
 % their variables, the inversion machinery still sees them, and nothing reads them.
 % Deleting them would change the variable set and with it every by-name mapping the
 % probes rely on.
+
+% R-B3(a) (register §1.-89 ruling, probe research/dd_twin_rb3a_2026-08-22/): the
+% FINANCIAL/FX extension of the transform. The twin's 10y is ALREADY a 40-quarter
+% expectations-hypothesis average — computed off the PERCEIVED policy law
+% (au_i10y_i0/i1, DERIVED in blocks/financial.m from au_taylor_rho). Under perfect
+% foresight the model-consistent path is available, so the extension replaces that
+% expectation operator with the path itself:
+%     AU_I10Y_GAP = (1/H) * sum_{h=0}^{H-1} AU_I_GAP(+h) + res_AU_I10Y      (Form A)
+% H READ from the block report, never typed. AU_S_GAP and AU_RKB_GAP are NOT rewritten —
+% they read the 10y contemporaneously and become forward-looking THROUGH it. Units:
+% both objects are percent/quarter, so the sum carries no bridge; the x4 to annualised
+% pp stays a REPORTING bridge in the exhibits. ⚠ The preprocessor reduces the leads to
+% lead-1 auxiliaries (AUX_ENDO_LEAD_*), so M_.maximum_lead stays 1 while
+% orig_maximum_endo_lead becomes H-1 — and the terminal column now binds on those
+% auxiliaries (handled in pf_solve_twin). opts.fin overrides FIN_DEFAULT below; the
+% probe runs both settings and asserts the OFF setting is byte-identical to the
+% pre-extension generator.
+FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder); flipped only on a recorded PASS
+if nargin < 1 || ~isstruct(opts), opts = struct(); end
+if ~isfield(opts, 'fin') || isempty(opts.fin), opts.fin = FIN_DEFAULT; end
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 src  = fullfile(root, 'model', 'consumption_joint.mod');
@@ -98,6 +118,26 @@ for k = 1:numel(hosts)
                          pv, pv, h.ec, beta, pv, h.ec, h.target, h.target);
 end
 
+% ---- 2b. R-B3(a): the financial/FX extension (Form A, explicit leads) -------------
+fin = struct('on', logical(opts.fin), 'H', NaN, 'line', 0, 'eq', '');
+if opts.fin
+    rep = fileread(fullfile(root, 'blocks', 'financial_block_report.txt'));
+    tkH = regexp(rep, 'H = (\d+) quarters', 'tokens', 'once');
+    assert(~isempty(tkH), 'build_joint_mce: the EH horizon H is not in financial_block_report.txt');
+    fin.H = str2double(tkH{1});
+    pat = '^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)\+res_AU_I10Y;\s*$';
+    hit = find(~cellfun(@isempty, regexp(lines, pat, 'once')));
+    assert(numel(hit) == 1, ...
+        'build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP equation, found %d — the block shape has moved', numel(hit));
+    terms = cell(1, fin.H);
+    terms{1} = 'AU_I_GAP';
+    for h = 1:fin.H-1, terms{h+1} = sprintf('AU_I_GAP(+%d)', h); end
+    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)+res_AU_I10Y;', fin.H, strjoin(terms, '+'));
+    lines{hit} = fin.eq;
+    fin.line = hit;
+    assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');
+end
+
 % ---- 3. declare the new endogenous and append the equations ---------------------
 txt2 = strjoin(lines, newline);
 vblock = sprintf('\t%s\n', newvars{:});
@@ -112,7 +152,13 @@ info = struct('n_hosts', numel(hosts), 'beta', beta, ...
               'ec',    {arrayfun(@(h) h.ec, hosts, 'UniformOutput', false)}, ...
               'target',{arrayfun(@(h) h.target, hosts, 'UniformOutput', false)}, ...
               'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
+              'fin',   fin, ...
               'file',  dst);
 fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
         numel(hosts), beta);
+if fin.on
+    fprintf('build_joint_mce: R-B3(a) ON — AU_I10Y_GAP rewritten to the model-consistent %d-quarter EH average (Form A)\n', fin.H);
+else
+    fprintf('build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights\n');
+end
 end

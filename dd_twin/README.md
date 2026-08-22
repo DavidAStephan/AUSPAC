@@ -665,6 +665,57 @@ for the production model.**
   - **NAMED, not taken**: `data/dwelling_data_quarterly.csv` carries `K_dw_cvm_annual_june`, a
     DIRECT dwelling-stock benchmark, where `AU_KH` is anchored on nonfarm capital × a dwelling
     share. A better anchor exists; one change at a time.
+- ⚠⚠ **THE +6 % BOOM IS THREE TARGET LEVELS, AND WALL T7 NOW READS IT** (§1.-104; `probes/ygap_level_probe.m`,
+  memo `research/dd_twin_d1_nairu_2026-08-22/FINDINGS_D.md`). The §1.-84 identity device on the LEVEL:
+  consumption **+5.1 lp** (own level +11 % vs potential), mining investment **+3.3 lp** (+84 %, the §1.-82
+  2.01× transition), exports **+2.8 lp**; non-mining investment −2.6, government −1.8; the demand remainder
+  −0.2 (innocent). ELS-keyed targets inherit potential's GROWTH, their estimated constants decide where they
+  LAND. `tot_parking` **WALL T7** (|mean AU_Y_GAP| over Q41-200 < 0.01) **fails at +0.0633 by design** and
+  passes on history (−0.00011) — so `PARITY 2` reads `WALL FAILURE — T7 LEVEL WALL` until the §1.-104 step-3
+  pay lands or C is ruled; T1–T6 unchanged. ⚠ A red parity-2 token is NOT a regression while that suffix is
+  on it. ⛔ Step 3 (B-b the wage slack leg first; B-a re-basing; B-c rate channels; C disclose) is a ruling.
+- ⚠⚠⚠ **THE TWIN'S NO-SHOCK PROJECTION IS A PERMANENT +6 % OUTPUT-GAP BOOM, AND NO WALL EVER READ THE
+  LEVEL** (§1.-103; `probes/policy_drift_probe.m`, memo `research/dd_twin_d1_nairu_2026-08-22/FINDINGS_C.md`).
+  Launch 2025Q4: `Y_GAP` −0.9 %, `U_GAP` +0.03 pp, `I_GAP` −0.18 %/q. With every residual zero the
+  projection reaches **+14 % / −9.9 pp by Q21-40** and parks at **+6 % / −4.6 pp / cash-rate gap +3.3 %/q
+  (≈ 13 %/yr) / inflation 1.4 %/q** — trend-ON and trend-OFF alike. The §1.-82 "stationary point" is
+  stationary, not closed. `pilot_gate`'s mean-zero wall reads HISTORY; `tot_parking` reads SHARES; LEG C
+  and every parity exhibit read DEVIATIONS — which is why every gate passes on it. §1.-83's d(Y_GAP)
+  +0.118 %/q over fifty quarters IS this level; §1.-84 repaired the drift after it had accumulated.
+  - The policy-gap drift that killed R-B3(a) (§1.-101) is the rule's SLACK leg (share 0.83): D1, not D3.
+  - ⚠⚠ **§1.-93's "+6 % boom from the +10 % commodity shock" was the baseline itself** (same numbers to
+    two figures) — a right conclusion for a partly wrong reason, the §1.-100 class.
+  - **A drift repaired after a level has accumulated leaves the level; convert every settled drift into
+    the level it implies before declaring a baseline usable.** ⛔ Design options in the memo, none taken.
+- ⚠⚠⚠ **R-B3(a) — THE FINANCIAL/FX MCE EXTENSION — WAS BUILT, MEASURED AND KILLED AT LEG C; OPTION
+  (b) IS PERMANENT** (§1.-101; rule + memo + `before/` in `research/dd_twin_rb3a_2026-08-22/`;
+  `probes/rb3a_probe.m`, `probes/rb3a_termcond_probe.m`). `build_joint_mce(struct('fin',true))`
+  rewrites the MCE variant's 10y to the model-consistent 40-quarter average
+  `(1/40)Σ AU_I_GAP(+h)` (Form A; H READ from the block report; default **OFF**, `FIN_DEFAULT`).
+  Feasible in the harness — compile, map, seed, **PESTAR fixed point UNCHANGED (17 iter, 0.58)**,
+  LEG B 7e-16 with the jumper inside the FX loop — and the economics exactly as pre-registered:
+  10y impact **+0.5149 → +0.4020** toward the certified +0.2753, dated-shock impacts **nonzero and
+  declining in k** (0.4020 → 0.2915) where before they read exactly 0. **LEG C 1.510e-03 against
+  the unwidened 1e-3** (before 1.177e-04) — the kill clause, fired as written.
+  - ⚠⚠ **The kill is the DRIFTING POLICY GAP meeting a constant terminal continuation, not the
+    EH object and not the jumper.** On the trend-ON no-shock baseline `AU_I_GAP(T+1)` is **+2.0 %/q
+    and rising** (D1/D3); the 10y reads the path to T, so the T-solve's 10y sits **+0.81 %/q**
+    above the 2T-solve's at Q200, and the PE sums carry the wedge back into the window. Continuing
+    the gap at the rule's own ρ instead of flat makes it **WORSE** (4.090e-03) — it decays toward
+    zero while the truth rises. Production's "91 % of the determinacy-ray margin" is a BK object;
+    the stacked Newton met nothing of the kind.
+  - ⚠⚠ **Dynare 7 LEAD auxiliaries carry NO `orig_index`, only `orig_expr`** (`'AU_I_GAP(1)'`,
+    then `'AUX_ENDO_LEAD_356(1)'` down the chain). Resolve the led variable BY NAME and follow
+    the chain; `pf_solve_twin` now does, and sets every lead auxiliary's terminal column (the
+    pre-R-B3(a) comment *"the sole lead is PE(+1)"* is false once leads > 1 exist — a model with
+    `maximum_lead` = 1 after preprocessing can still bind 39 terminal values).
+  - ⚠ **A COUNT is the wrong instrument for a map criterion** — K2 predicted "MCE-only +38" and
+    read +39/+1 because `diff(log(AU_YER))` is `AUX_DIFF_461` in one model and `AUX_DIFF_544` in
+    the other; the same 47 auxiliaries were reconstructed. §1.-81's lesson, met while writing a
+    rule about it; the letter failed and is recorded, not re-scored.
+  - **P-H4 refuted for a transferable reason**: a harness prediction reasoned from the NEW
+    object's own truncation (the 10y's 40q window fits inside T) and ignored what READS it (the PE
+    sums, all the way to T). Predict from the reader, not the object.
 - ⚠⚠⚠ **CHECK T GAINED CLASS C (CAPABILITY CLAIMS) AND FOUND FIVE MORE STALE CLAIMS IN FOUR
   UNTOUCHED BLOCKS** (§1.-100). CLASS D and CLASS X read VARIABLE NAMES, so *"the twin has no
   supply block"* was invisible — the blind spot §1.-99 named and met one session later. CLASS C
@@ -746,6 +797,21 @@ for the production model.**
   names no `AU_*` variable. The guard's stated limit, met in practice one session after it was
   written. **When a block gains a new bridge series, grep the OTHER blocks for the sentence that
   said it did not exist** — Check T covers the variable-named half of that job and no more.
+- ⚠⚠ **EVERY LIVE COEFFICIENT NOW CARRIES A PROVENANCE TAG, AND A GUARD READS IT BACK —
+  `aux/check_provenance.py` (CHECK V, §1.-102; roadmap stage 4's exit criterion, MATLAB-free, ~1s).**
+  The LIVE set is `simulation/estimation/*/parameter-values.inc` (what `aggregate()` writes — never a
+  `.mod` placeholder); each parameter is classed ESTIMATED / IMPOSED / PORTED / DERIVED / MINTED from
+  the block reports' labelled sections; the printed value must be the live one; an untagged
+  parameter is a ratcheted failure (`aux/provenance_pin.txt`). **Run it after any block re-run.**
+  - ⚠⚠ **Its first run found a SILENT PORT 12 sessions old** — `au_ibm_leff` = 1 (production's unit
+    `ln_Leff_cyc` loading, §1.-77) reached the joint model named only in running prose — **and a tag on
+    a value that was not live**: `business_inv`'s report listed `au_rkb_ar_L1` = 0.5073 under
+    `estimated:` while the live value is `financial`'s 0.2498. Same name, two objects (the block's
+    PERCEIVED companion law vs the REALIZED one) — the `pval`/`pval_block` trap, in a tracked report.
+    **A "perceived companion law" header now marks such lines as not-a-live-claim.**
+  - Tags belong in the block GENERATOR, not in the pin; the pin is the ratchet and ships EMPTY.
+  - STATED LIMIT: the IMPOSED/PORTED split is label-derived (a continuation line can move the mode);
+    the test that matters — tagged, and at the live value — does not depend on it.
 - ⚠⚠⚠ **THE TWIN NOW HAS A PROSE GUARD — `aux/check_twin_claims.py` (CHECK T) — AND ITS FIRST
   RUN FOUND FOUR MORE STALE CLAIMS** (§1.-98). It is production's Check E for the mirror-image
   claim: "X has no driver / is driven by its own residual alone", resolved against the compiled
@@ -1068,6 +1134,47 @@ for the production model.**
   (An unused *parameter* is only a warning, so the check is one-sided.) Met at §1.-77 when the
   business-investment scale driver moved from observed GDP to potential output and `AU_YER`
   stopped being read.
+- ⚠⚠⚠ **ZEROING THE RESIDUALS IN A PROJECTION IS NOT "HOLDING THE ECONOMY WHERE THE DATA LEFT
+  IT" — IT TELEPORTS EVERY TARGET TO ITS FITTED VALUE** (§1.-105, measured). `twin_baseline` sets
+  every `res_*` to zero from Q1. Each PAC block enters the projection carrying a real
+  disequilibrium — measured at the launch quarter, **mining's target sits at 2.04× actual mining
+  investment** (EC gap +0.7108), imports −0.2439, `ib_nm` −0.2293, government −0.1949, dwelling
+  +0.1336, exports +0.1242 — and zeroing the residual removes the only thing holding the block
+  away from its target. The projection is then the model **sprinting to its own internal fixed
+  point**, and that sprint is the whole of the §1.-103 "+6 % baseline boom": carry the ten PAC
+  **host** residuals at their terminal values and mean `AU_Y_GAP` goes +0.06330 → **−0.00749**,
+  `U_GAP` −5.17 pp → +0.57, `I_GAP` +3.83 %/q → −0.34. `twin_baseline` now carries
+  `opts.res_carry` / `opts.res_decay` for this, **default `'none'` so the shipped path is
+  bit-identical**. Three traps inside the one finding:
+    * **`'targets'` is exactly inert and it looks like it should not be.** Every O-target series on
+      the database is the **fitted value of its own target regression**, so `calibrateresiduals`
+      returns `res_*_O` at 8.9e-16 — machine zero. The disequilibrium lives in the **HOST**
+      residual (max |host| 4.97e-02), because a target above actual shows up historically as a
+      persistently negative `res_AU_*` in the host. Target residual and host residual are different
+      objects, not two spellings.
+    * **`'all'` explodes** (+68 % `Y_GAP`): carrying the identity and state-law residuals forever
+      moves the *accounting* (`res_AU_YER` closes the demand identity, `res_AU_Y_GAP` the gap
+      definition), not the disequilibrium.
+    * **The convention is NOT inert for the shock exhibits, despite the differencing argument.**
+      Measured: signs all survive and `fx_ok` holds under both, but **business investment's peak
+      moves 23.3 % (−0.139 → −0.172) and its peak quarter Q14 → Q16** against `monetary_irf`'s 1e-2
+      relative walls — mining carries the largest launch residual and is inside a 346-quarter share
+      transition, so its weight inside "total business investment" is exactly what the convention
+      changes. Adopting the convention is a **RE-PINNING pass**, never a default flip.
+  ⚠ And the reading that outranks all of it: **a change in `WALL T7` under this option is not a
+  change in the model.** T7 as written measures how far the launch data sits from the model's own
+  fixed point — a **fit** statistic wearing a stability wall's clothes.
+- ⚠⚠ **A BRAKE AND A FEEDBACK GAIN ARE DIFFERENT OBJECTS, AND A "BRAKE" CAN BE SIGNED THE WRONG
+  WAY** (§1.-105). The wage Phillips slack leg was recommended as the thing that would self-limit
+  the boom. It **amplifies** it: `au_w_slack` × {0, 0.5, 1, 2} → mean `Y_GAP`
+  {+0.0485, +0.0544, +0.0633, +0.1451}, monotone increasing, non-solving from ×3. Slack raises
+  wage growth, wages outrun the price pass-through, real labour income rises — and real labour
+  income **is** consumption's target (`AU_HH_OCOR_L = const + log(AU_HH_DIR)`). **Measure the sign
+  with a null control before designing the pay**; the null control here moved in the direction
+  opposite to the recommendation that motivated the probe. Two further standing facts from the same
+  sweep: closing the level through the rate channels needs **×25** of three numbers the twin ports
+  or imposes, and within that family **`a_c_i` alone carries +4.48 lp of the +5.54 while the two
+  INVESTMENT rate loadings carry −0.03 and +0.04 — they are inert on the level**.
 - ⚠⚠ **A COMMENT IN `au_pac.mod` CONTRADICTS ITS OWN EQUATION about which object the non-mining
   investment target scales with** (§1.-77, a production READING — nothing in `dynare/` was
   touched). `:2489` says of `ln_Leff_cyc`: *"ib_hat keys off THIS (exogenous) instead of

@@ -104,6 +104,79 @@ X0(:, startsWith(exon, 'res_')) = 0;
 
 if nargin < 2, opts = struct(); end
 if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON default
+
+% ⚠⚠ `opts.res_carry` / `opts.res_decay` (§1.-105, rule DECISION_RULE_H.md). DEFAULT 'none',
+% and with the default this function is BIT-IDENTICAL to what it was before the option existed —
+% the line above still zeroes every residual and nothing below runs.
+%
+% WHAT THE OPTION IS FOR, and it is a measurement, not a preference. `target_level_probe`
+% measured each block's error-correction gap AT THE LAUNCH QUARTER — target minus log(actual),
+% which IS that block's target-equation residual — and they are not small: mining +0.7108 (its
+% target sits at 2.04x actual mining investment), imports -0.2439, ib_nm -0.2293, government
+% -0.1949, dwelling +0.1336, exports +0.1242, consumption +0.0370. Zeroing those residuals from
+% Q1 does not hold the economy where the data left it; it TELEPORTS every target to its fitted
+% value and the projection is then the model walking to its own internal fixed point. Shifting
+% the seven target CONSTANTS by minus those launch gaps takes the projection's mean AU_Y_GAP
+% from +0.06330 to +0.01235 — so roughly four fifths of the §1.-103 "+6 % boom" is LAUNCH
+% DISEQUILIBRIUM, not model dynamics.
+%
+% ⚠ THIS IS A BASELINE-CONSTRUCTION CHOICE AND IT OVERRIDES NO ESTIMATE. That is exactly what
+% distinguishes it from FINDINGS_D's option B-a, which proposed moving the estimated constants
+% themselves.
+%   'none'    (default) every residual zero from Q1 — the shipped convention
+%   'targets' the O-target residuals (res_*_O and res_AU_HH_OCOR) carried from their terminal
+%             value; every other residual still zero
+%   'hosts'   the PAC HOST residuals carried instead. ⚠ THIS IS THE ONE THE ARITHMETIC POINTS
+%             AT and the distinction is not cosmetic: each O-target series on the database is
+%             the FITTED value of its own target regression, so `calibrateresiduals` returns
+%             res_*_O ~ 0 and carrying it buys nothing. The launch disequilibrium is absorbed
+%             in HISTORY by the host residual — a target sitting above actual shows up as a
+%             persistently negative res_AU_* in the host — so the host residual is where it
+%             lives. Which of these actually closes the level is MEASURED, not assumed.
+%   'all'     every residual carried from its terminal value
+% `opts.res_decay` (default 1.0, i.e. no decay) applies geometrically: a carried residual enters
+% quarter k at `terminal * res_decay^k`, so `res_decay < 1` reads the launch disequilibrium as
+% something the economy closes rather than something it keeps forever.
+%
+% ⚠ THE COST, DISCLOSED: a carried residual hard-codes a fitted mis-specification into every
+% forward exercise. It is inert for any exercise that DIFFERENCES two simulations (parity 1, the
+% shock IRFs — the residual cancels), and decisive only for the LEVEL, which is the one thing
+% WALL T7 reads. Do not read a change in T7 under this option as a change in the model.
+res_carry = 'none';
+if isfield(opts, 'res_carry')
+    res_carry = opts.res_carry;
+    assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'all'})), ...
+           'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'' or ''all''');
+end
+res_decay = 1.0;
+if isfield(opts, 'res_decay')
+    res_decay = opts.res_decay;
+    assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
+           'twin_baseline: opts.res_decay must be a scalar in [0, 1]');
+end
+if ~strcmp(res_carry, 'none')
+    isres = startsWith(exon, 'res_');
+    switch res_carry
+      case 'targets'
+        sel = isres & (endsWith(exon, '_O') | strcmp(exon, 'res_AU_HH_OCOR'));
+      case 'hosts'
+        % The PAC host residuals, named explicitly rather than inferred: 'not a target
+        % residual' would also sweep in the identity and state-law residuals, which are a
+        % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
+        % definition) and carrying those would move the accounting, not the disequilibrium.
+        hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
+                 'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+        sel = ismember(exon, hosts);
+      otherwise
+        sel = isres;
+    end
+    assert(any(sel), 'twin_baseline: opts.res_carry selected no residual');
+    jj = find(sel);
+    dk = res_decay .^ (1:T)';
+    for k = 1:numel(jj)
+        X0(:, jj(k)) = Xterm(last).data(jj(k)) * dk;
+    end
+end
 if opts.trend
     % The genuine trend drivers, and only those. Each is a LOG LEVEL, so a linear
     % extrapolation in the log IS a constant growth rate. The drift is DERIVED from the

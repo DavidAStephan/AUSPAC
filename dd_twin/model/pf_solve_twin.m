@@ -132,12 +132,46 @@ if isfield(opt, 'auxinit') && opt.auxinit && isfield(a, 'auxIdx') && ~isempty(a.
 end
 
 % ---- terminal condition ---------------------------------------------------------
-% The ONLY terminal condition that binds: with maximum_lead = 1 the sole lead in the
-% model is PE(+1), so no other variable's terminal column is ever read.
+% Before R-B3(a) the ONLY terminal condition that bound was PE(+1): with maximum_lead
+% = 1 no other variable's terminal column was read. ⚠ THAT SENTENCE IS FALSE SINCE
+% THE FINANCIAL EXTENSION (research/dd_twin_rb3a_2026-08-22/): the model-consistent
+% 10y reads AU_I_GAP(+1..+H-1), which the preprocessor carries as AUX_ENDO_LEAD_*
+% chains, so the terminal column now binds on those auxiliaries too. The STATED
+% terminal condition (pre-registered, DECISION_RULE §2.2): each lead auxiliary's
+% terminal value is the LED VARIABLE'S OWN terminal value — the policy-rate gap is
+% held flat beyond T+1. Local to the tail by Form A's property; LEG C measures
+% whether it reaches the reported window. A no-op on a model with no lead auxiliaries.
 if isfield(opt, 'termPE') && ~isempty(opt.termPE)
     oo.endo_simul(a.ipe, end) = opt.termPE(:);
 else
     oo.endo_simul(a.ipe, end) = 0;
+end
+if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
+    % ⚠ Dynare 7 lead auxiliaries carry NO orig_index — only orig_expr ('AU_I_GAP(1)' or,
+    % down the chain, 'AUX_ENDO_LEAD_356(1)'), so the led variable is resolved BY NAME and
+    % the chain followed to its root (measured on this probe's first run: the orig_index
+    % read errored out).
+    % opt.leadterm: 'flat' (DEFAULT, the pre-registered condition) or 'ar' — the
+    % rb3a attribution probe's REPORT-ONLY alternative: the led variable decays at
+    % opt.leadrho per quarter beyond T+1. Never the default; measured, not adopted.
+    leadterm = 'flat'; leadrho = 1;
+    if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), leadterm = opt.leadterm; end
+    if strcmp(leadterm, 'ar'), leadrho = opt.leadrho; end
+    isLead = [M_.aux_vars.type] == 0;              % Dynare type 0 = endogenous lead
+    for av = M_.aux_vars(isLead)
+        nm = regexp(av.orig_expr, '^(\w+)\(', 'tokens', 'once'); nm = nm{1};
+        guard = 0; depth = 1;                      % depth h: the auxiliary carries y(T+1+h)
+        while startsWith(nm, 'AUX_ENDO_LEAD') && guard < 100
+            depth = depth + 1;
+            j = find(strcmp(M_.endo_names, nm), 1);
+            k = find([M_.aux_vars.endo_index] == j & isLead, 1);
+            nm = regexp(M_.aux_vars(k).orig_expr, '^(\w+)\(', 'tokens', 'once'); nm = nm{1};
+            guard = guard + 1;
+        end
+        src = find(strcmp(M_.endo_names, nm), 1);
+        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+        oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end);
+    end
 end
 
 % ---- the convergence wall, derived or typed -------------------------------------

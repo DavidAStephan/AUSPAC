@@ -128,6 +128,9 @@ fprintf(fid, '                              §1.-75 now the supply block constru
 fprintf(fid, '  %-24s = %+.10f   (= a_pQ_pi/100, production a_pQ_pi = %+.4f — WIRED at\n', ...
         'a_pQ_pi_w', pval('a_pQ_pi_w'), pprod('a_pQ_pi'));
 fprintf(fid, '                              §1.-97; READ from model_object.json, never typed)\n');
+fprintf(fid, '  %-24s = %+.10e   (= a_pQ_u*0.01/100, production a_pQ_u = %+.4f — WIRED at §1.-98;\n', ...
+        'a_pQ_u_w', pval('a_pQ_u_w'), pprod('a_pQ_u'));
+fprintf(fid, '                              TWO bridges, see below)\n');
 % ⚠ APPLIED at the §1.-97 follow-up: all four weights are now DERIVED, not typed. The
 % before/after is printed per weight so the change is visible as a change, not absorbed.
 fprintf(fid, '\n⚠ ALL FOUR TARGET WEIGHTS ARE NOW DERIVED FROM model_object.json, not TYPED\n');

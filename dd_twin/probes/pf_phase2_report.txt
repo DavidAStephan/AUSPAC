@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-08-22 17:07:36
+run stamp: 2026-08-22 18:03:05
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -15,9 +15,13 @@ THE TRANSFORM, generated from the compiled backward model (never hand-written):
   AU_X       ec au_ecm_pac_x             target AU_X_TARGET        (3 backward expectation terms replaced)
   AU_M       ec au_ecm_pac_m             target AU_M_TARGET        (4 backward expectation terms replaced)
   AU_G       ec au_ecm_pac_g             target AU_G_O             (2 backward expectation terms replaced)
+  R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))
 
 LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
       137 endogenous (was 129 — one PE state per PAC host)
+      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
+      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
 
       THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
         backward-only, dropped by the transform : 41 (each a Dynare auxiliary whose

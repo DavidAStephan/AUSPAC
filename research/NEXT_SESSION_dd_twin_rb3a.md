@@ -1,5 +1,9 @@
 # NEXT SESSION — dd-twin R-B3(a): the financial/FX MCE extension (**the last stage-3 item**)
 
+> **EXECUTED 2026-08-22 — RETIRED.** Outcome: **KILLED at K6** (LEG C 1.510e-03 > 1e-3), option (b)
+> permanent, stage 3 CLOSED. Register §1.-101; `research/dd_twin_rb3a_2026-08-22/{DECISION_RULE,FINDINGS}.md`.
+> The standing driver is `research/NEXT_SESSION_dd_twin_roadmap.md` (stages 4/5; D1 is the gating ruling).
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY — §1.-97..§1.-100 uncommitted) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 **How to invoke:** *"read and implement research/NEXT_SESSION_dd_twin_rb3a.md"* — the

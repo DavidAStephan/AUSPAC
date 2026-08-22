@@ -1,0 +1,37 @@
+dd-twin CONVENTION-IRF PROBE (§1.-103 step 3a, 5th pass; rule DECISION_RULE_I.md, PRE-REGISTERED)
+run stamp: 2026-08-22 18:50:22
+
+§1 THE SHOCK: 100bp eps_i = 0.2500 %/q, READ from dynare/pins/CURRENT_IRF_PINS.txt
+
+§2 SIGNED PEAKS UNDER EACH CONVENTION (T = 60)
+  object                           none    @Q          hosts    @Q   rel change  sign ok
+  consumption %                -0.61687    31       -0.61775    29       0.0014     true
+  business inv %               -0.13918    14       -0.17160    16       0.2329     true
+  dwelling inv %               -0.28493    11       -0.29133    11       0.0224     true
+  AU_PQ inflation %/q          -0.03271    39       -0.03155    37       0.0355     true
+  AU_I10Y_GAP %/q              +0.12873     1       +0.12873     1       0.0000     true
+  AU_S_GAP                     -0.31378    16       -0.31321    16       0.0018     true
+  AU_U_GAP pp                  +0.26610    32       +0.26012    29       0.0225     true
+
+§3 THE fx_ok GATE LEG (a WALL, not a comparator): AU_S_GAP <= 0 throughout Q1-Q12
+  none  : true (max over Q1-12 = -0.043774)
+  hosts : true (max over Q1-12 = -0.043774)
+
+§4 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_I.md, stated before this ran)
+  P-I1  every peak SIGN unchanged between conventions : true
+  P-I2  every peak MAGNITUDE changes by < 5% : worst business inv % 0.2329 : false
+  P-I3  fx_ok holds under BOTH conventions : true
+
+§5 THE PRE-REGISTERED RULE (DECISION_RULE_I.md), applied
+  clause 2: signs and the FX wall survive, but peak magnitudes move against 1e-2 parity
+  walls. B-f still explains the level; step 3b must be scoped as a RE-PINNING pass.
+  That is a COST, not a refutation.
+
+§6 STATED LIMITS
+  - Peaks only. Two IRFs can share a peak and differ over the tail; the parity walls read
+    peaks and peak quarters, which is why those are what is compared.
+  - The certified production pins are NOT re-read here. This probe compares the twin to
+    ITSELF under two conventions; whether either matches production is monetary_irf's job.
+  - res_decay = 1.0 only. A decayed carry would sit between the two columns.
+
+CONVENTION IRF PROBE: B-f MOVES MAGNITUDES (worst 23.3%) — step 3b is a RE-PINNING pass

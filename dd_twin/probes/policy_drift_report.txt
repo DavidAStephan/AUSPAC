@@ -1,0 +1,28 @@
+dd-twin POLICY-GAP DRIFT ATTRIBUTION (D1 step 4; rule DECISION_RULE_C.md, pre-registered)
+run stamp: 2026-08-22 18:18:32
+
+rule (READ from M_): i = 0.9616 i(-1) + 0.0411 PI_GAP(-1) + -0.0229 U_GAP(-1); sustained i = (pi_r PI + u_r U)/(1-rho)
+a +2.0 %/q sustained gap needs pi_r*PI + u_r*U = 0.0768: PI ~ +1.87 %/q alone, or U ~ -3.36 pp alone
+
+=== trend-ON (shipped default) — solved to T = 400 ===
+  LAUNCH (last historical quarter 2025Q4): I_GAP -0.1841  PI_GAP -0.1038  U_GAP +0.0283  Y_GAP -0.0092  PIBAR +0.6940
+  window         I_GAP    PI_GAP     U_GAP     Y_GAP     PIBAR      infl |    pi_r-leg     u_r-leg  adds-up
+  Q1  -20     +0.3498   +0.3119   -3.6372   +0.0704   +0.7021   +1.0140 |     +0.3338     +2.1654    false
+  Q21 -40     +2.9451   +0.9345   -9.8736   +0.1368   +0.8324   +1.7669 |     +0.9999     +5.8783    false
+  Q181-200    +3.7928   +0.5698   -4.9359   +0.0597   +0.8828   +1.4526 |     +0.6097     +2.9386    false
+  Q181-200 share of the sustained gap carried by the inflation leg = 0.172 -> CARRIER: U_GAP (D1)
+  P-C2 (0 < PI_GAP < 1 %/q): true
+  Q381-400    +3.2612   +0.5188   -4.6201   +0.0591   +0.8446   +1.3634 |     +0.5552     +2.7506     true
+
+=== trend-OFF (control) — solved to T = 400 ===
+  LAUNCH (last historical quarter 2025Q4): I_GAP -0.1841  PI_GAP -0.1038  U_GAP +0.0283  Y_GAP -0.0092  PIBAR +0.6940
+  window         I_GAP    PI_GAP     U_GAP     Y_GAP     PIBAR      infl |    pi_r-leg     u_r-leg  adds-up
+  Q1  -20     +0.4913   +0.3517   -4.8190   +0.0929   +0.7037   +1.0554 |     +0.3763     +2.8690    false
+  Q21 -40     +3.8499   +1.1894  -12.9020   +0.1784   +0.8771   +2.0664 |     +1.2727     +7.6813    false
+  Q181-200    +4.5245   +0.6413   -5.4001   +0.0633   +0.9342   +1.5755 |     +0.6862     +3.2150    false
+  Q381-400    +3.6774   +0.6009   -5.2972   +0.0678   +0.8753   +1.4763 |     +0.6430     +3.1537     true
+  P-C3 (control |i_gap| < 0.25 %/q in every window): false
+
+P-C1 (carrier = U_GAP, D1): true
+
+POLICY DRIFT PROBE: VOID — the trend-OFF control does not sit at the stationary point

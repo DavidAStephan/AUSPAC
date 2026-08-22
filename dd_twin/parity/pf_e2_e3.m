@@ -267,6 +267,13 @@ if ~wE3b, allpass = false; end
 if ~wE3c, allpass = false; end
 frep('\n10y IMPACT declines with k (production 0.2755 -> 0.1478 ann.): twin-PF %s\n', ...
      string(all(diff(abs(cellfun(@(E) E(1,4), E3))) < 0)));
+frep('  ⚠ DESIGN STATEMENT, PERMANENT (R-B3 ruled §1.-89; probe KILLED at K6, §1.-101,\n');
+frep('  research/dd_twin_rb3a_2026-08-22/): the twin-PF term structure and FX run the PERCEIVED\n');
+frep('  policy law under PF — a deliberate belief/realized wedge, production''s insulated-belief\n');
+frep('  design read one way — so dated shocks are NOT anticipated by the 10y or s_gap (impacts\n');
+frep('  exactly 0 for k > 1). The model-consistent EH object was built, anticipated correctly\n');
+frep('  (10y impact 0.4020 -> 0.2915 over k = 1..16) and failed LEG C at 1.510e-03 on the\n');
+frep('  drifting-policy-gap substrate (D1/D3), so option (b) is the recorded stance, not interim.\n');
 
 frep('\n');
 if void

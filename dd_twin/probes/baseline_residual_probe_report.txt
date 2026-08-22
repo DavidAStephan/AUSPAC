@@ -1,0 +1,59 @@
+dd-twin BASELINE-RESIDUAL PROBE (§1.-103 step 3a, 4th pass; rule DECISION_RULE_H.md, PRE-REGISTERED)
+run stamp: 2026-08-22 18:48:25
+
+§1 THE LEGS — mean over Q41-200 of the trend-ON no-shock projection (T = 200)
+  leg res_carry  decay      Y_GAP   U_GAP pp  I_GAP %/q     PI_GAP     T7 closure lp
+  H0  none        1.00   +0.06330     -5.166     +3.834    +0.5817  false     +0.000
+  H1  targets     1.00   +0.06330     -5.166     +3.834    +0.5817  false     +0.000
+  H2  hosts       1.00   -0.00749     +0.573     -0.343    -0.0182   true     +7.078
+  H3  all         1.00   +0.68246    -50.393    +21.682    +4.4650  false    -61.916
+  H4  hosts       0.99   +0.04315     -3.314     +1.983    +0.3857  false     +2.015
+  H5  hosts       0.95   +0.06814     -5.408     +3.610    +0.5966  false     -0.484
+  H6  all         0.99   +0.30472    -22.862    +10.989    +2.0919  false    -24.142
+
+§2 THE TERMINAL RESIDUALS BEING CARRIED — read off the 'all' leg's own innovation row 1,
+  which is WHY 'targets' and 'hosts' are different objects rather than two spellings:
+  HOST residual            terminal   TARGET residual          terminal
+  res_AU_HH_COR       -8.830373e-03   res_AU_HH_OCOR      +0.000000e+00
+  res_AU_IB_M         -4.966504e-02   res_AU_IB_M_O       +8.881784e-16
+  res_AU_IB_NM        +3.033091e-02   res_AU_IB_NM_O      +0.000000e+00
+  res_AU_IH           -2.246174e-02   res_AU_IH_O         +0.000000e+00
+  res_AU_X            -8.067903e-03   res_AU_X_O          -8.881784e-16
+  res_AU_M            +2.041643e-02   res_AU_M_O          +0.000000e+00
+  res_AU_G            +5.779834e-03   res_AU_G_O          +0.000000e+00
+  res_AU_N            -4.204222e-03   res_AU_N_O          +0.000000e+00
+  res_AU_PQ           -3.951617e-03   res_AU_PQ_O         +0.000000e+00
+  res_AU_W            +4.009017e-03   res_AU_W_O          +8.881784e-16
+  max |host| = 4.967e-02   max |target| = 8.882e-16
+
+§3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_H.md, stated before this ran)
+  P-H0  control: H0 = +0.06330 vs WALL T7 +0.06330 (|d| 1.83e-06) : true
+  P-H1  'targets' moves the level by < 0.5 lp (the O residuals are ~0): +0.000 lp : true
+  P-H2  'hosts' closes > 4 lp: +7.078 lp : true
+  P-H3  at least one leg PASSES T7: true   (H2)
+  P-H4  decay is MONOTONE |H5(0.95)| > |H4(0.99)| > |H2(1.00)|: +0.06814 +0.04315 -0.00749 : true
+
+§4 THE PRE-REGISTERED RULE (DECISION_RULE_H.md), applied
+  clause 1: at least one residual convention closes the level. B-f is the recommendation
+  for step 3b — change the projection's residual convention, then run the FULL BATTERY,
+  because a baseline convention touches far more than the level. WHICH mode and decay
+  ship is a DESIGN RULING and goes to the principal with this table, not chosen here.
+
+§5 THE COST, DISCLOSED — stated in the rule BEFORE the measurement
+  A carried residual HARD-CODES A FITTED MIS-SPECIFICATION into every forward exercise. It
+  is INERT for anything that differences two simulations (parity 1, the shock IRFs — the
+  residual cancels) and decisive only for the LEVEL, which is the one thing WALL T7 reads.
+  ⚠ A CHANGE IN T7 UNDER THIS OPTION IS NOT A CHANGE IN THE MODEL, and that must be said
+  wherever the number is quoted. It is also why a decay leg is in the table: res_decay < 1
+  reads the launch disequilibrium as something the economy closes rather than something it
+  keeps forever, and choosing between them is an economic judgement, not a fit statistic.
+
+§6 STATED LIMITS
+  - ONE statistic (WALL T7's). Parity signs, T_valid, the ladder and PF LEG C are NOT read
+    here, and a residual convention can move all of them. That is why clause 1 sends the
+    winner to a full-battery pass rather than to a default flip.
+  - A TERMINAL residual is ONE DRAW. None of these legs uses a trailing mean, and a reader
+    should not treat the terminal quarter as the block's standing disequilibrium.
+  - NON-SOLVING is reported per leg and read as neither a pass nor a failure.
+
+BASELINE RESIDUAL PROBE: OPTION B-f IS LIVE — the level is the RESIDUAL CONVENTION, not the model
