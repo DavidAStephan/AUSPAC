@@ -1,0 +1,62 @@
+dd-twin PF CONVENTION-SOLVE PROBE (PASS 16 kill; rule DECISION_RULE_P16.md)
+run stamp: 2026-08-23 07:59:14
+
+§1 THE 2x2 — CONVENTION x STOPPING RULE, and the FOUR solves LEG C needs
+  Each cell: pf_solve_ramp with fullb = tolmode 'relative', auxinit, termPE = PESTAR,
+  PESTAR derived ONCE at 2T = 400 under that leg's OWN convention (pf_exhibit_setup's
+  doctrine), tolrel pinned per leg. Outcome named by the taxonomy, NEVER by a value.
+
+--- LEG A hosts/1e-13 (the KILL)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     5   2.582e-09   3.638e-12   4.417e-16  AU_PIBAR @Q164
+  T=200 shocked  NON-CONVERGED   false   201   1.526e-09   2.047e-09   1.346e-11  AU_PQ_O @Q100   RAMP DIED AT RUNG T = 100
+  T=400 no shock CONVERGED        true     4   7.363e-09   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  NON-CONVERGED   false   201   1.526e-09   2.047e-09   1.346e-11  AU_PQ_O @Q100   RAMP DIED AT RUNG T = 100
+  => LEG C = NaN — NOT a value; at least one of the four is not CONVERGED (above)
+
+--- LEG B hosts/1e-12 (the §1.-107 configuration)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     4   2.582e-08   3.607e-09   5.153e-10  AU_PQ_O @Q172
+  T=200 shocked  CONVERGED        true     4   2.582e-08   3.438e-09   4.904e-10  AU_PQ_O @Q171
+  T=400 no shock CONVERGED        true     4   7.363e-08   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  CONVERGED        true     4   7.363e-08   2.513e-11   5.721e-13  AU_HH_DIR @Q397
+  => LEG C (T=200 vs 400 over Q1-100) = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+--- LEG C none /1e-13 (SHIPPED control)
+  PESTAR@2T=400: seed relres 5.737e-16 | fixed-point relres 4.926e-16 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     5   2.597e-09   3.638e-12   4.381e-16  AU_YER @Q194
+  T=200 shocked  CONVERGED        true     5   2.597e-09   3.638e-12   6.571e-16  AU_YER @Q194
+  T=400 no shock CONVERGED        true     5   1.111e-07   1.164e-10   4.423e-16  AU_HH_TARGET @Q396
+  T=400 shocked  CONVERGED        true     5   1.096e-07   2.328e-10   4.428e-16  AU_YER @Q192
+  => LEG C (T=200 vs 400 over Q1-100) = 1.177e-04 (wall 1e-3) : true, worst at Q100
+
+--- LEG D none /1e-12 (pre-§1.-112 control)
+  PESTAR@2T=400: seed relres 5.737e-16 | fixed-point relres 6.621e-16 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     5   2.597e-08   3.638e-12   5.252e-16  AU_YER @Q106
+  T=200 shocked  CONVERGED        true     5   2.597e-08   3.638e-12   6.643e-16  AU_PQ_TARGET @Q194
+  T=400 no shock CONVERGED        true     4   1.111e-06   1.679e-07   1.510e-13  AU_COE @Q400
+  T=400 shocked  CONVERGED        true     4   1.096e-06   1.658e-07   1.512e-13  AU_COE @Q400
+  => LEG C (T=200 vs 400 over Q1-100) = 1.177e-04 (wall 1e-3) : true, worst at Q100
+
+§2 DOES THE CONVENTION FLIP COMMUTE WITH §1.-112's TOL_REL RE-PIN?
+             tolrel 1e-13   tolrel 1e-12  
+  hosts/12   NON-CONVERGED(2) LEGC 7.539e-05
+  none       LEGC 1.177e-04 LEGC 1.177e-04
+
+  Reference values, each cited to where it was measured:
+    shipped LEG C (none, 1e-13)          1.177e-04  [PASS 16 K0 reproduction control]
+    §1.-107 LEG C (hosts/12, 1e-12)      7.539e-05  [register §1.-107, PASS 4]
+
+§3 STATED LIMITS
+  - FOUR solves and one derived PESTAR per cell. This locates the failing solve and the
+    interaction; it does not explain the MECHANISM, which is a successor's question.
+  - res_window is 12 throughout the hosts legs. window 1 is a DIFFERENT configuration
+    (rule P16 §0.3) and is not measured here.
+  - PESTAR is derived per leg at 2T = 400 under that leg's own convention, which is what
+    pf_phase2_probe does. A PESTAR held across conventions is not this probe's object.
+
+PF CONVENTION-SOLVE PROBE: MEASURED — the hosts/1e-13 cell does NOT deliver LEG C; 3 of 4 cells do

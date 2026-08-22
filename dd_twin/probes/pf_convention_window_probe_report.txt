@@ -1,0 +1,89 @@
+dd-twin PF CONVENTION-WINDOW PROBE (PASS 16 successor; rule DECISION_RULE_P17.md, PRE-REGISTERED)
+run stamp: 2026-08-23 08:02:46
+
+§1 D-LADDER — six tolrel rungs at res_carry = 'hosts', res_window = 12
+  Each rung: the FOUR solves pf_phase2_probe needs, via pf_solve_ramp with
+  fullb = tolmode 'relative', auxinit, termPE = PESTAR, PESTAR derived ONCE at 2T = 400
+  under 'hosts' (pf_exhibit_setup's doctrine), tolrel pinned per rung.
+  ⚠ Outcome named by D-LEGFAIL (rule P16 §2), NEVER described as a value. LEG B is the
+  T=200 no-shock solve; its CORRECTNESS test is d.relres < 1e-10, not d.ok.
+
+--- LEG W1 tolrel 1e-12  (§1.-107 anchor / control)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     4   2.582e-08   3.607e-09   5.153e-10  AU_PQ_O @Q172
+  T=200 shocked  CONVERGED        true     4   2.582e-08   3.438e-09   4.904e-10  AU_PQ_O @Q171
+  T=400 no shock CONVERGED        true     4   7.363e-08   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  CONVERGED        true     4   7.363e-08   2.513e-11   5.721e-13  AU_HH_DIR @Q397
+  => LEG C (T=200 vs 400 over Q1-100) = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+--- LEG W2 tolrel 5e-13  (interior)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     4   1.291e-08   3.607e-09   5.153e-10  AU_PQ_O @Q172
+  T=200 shocked  CONVERGED        true     4   1.291e-08   3.438e-09   4.904e-10  AU_PQ_O @Q171
+  T=400 no shock CONVERGED        true     4   3.681e-08   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  CONVERGED        true     4   3.681e-08   2.513e-11   5.721e-13  AU_HH_DIR @Q397
+  => LEG C (T=200 vs 400 over Q1-100) = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+--- LEG W3 tolrel 3e-13  (interior)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     4   7.745e-09   3.607e-09   5.153e-10  AU_PQ_O @Q172
+  T=200 shocked  CONVERGED        true     4   7.745e-09   3.438e-09   4.904e-10  AU_PQ_O @Q171
+  T=400 no shock CONVERGED        true     4   2.209e-08   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  CONVERGED        true     4   2.209e-08   2.513e-11   5.721e-13  AU_HH_DIR @Q397
+  => LEG C (T=200 vs 400 over Q1-100) = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+--- LEG W4 tolrel 2e-13  (interior)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     4   5.163e-09   3.607e-09   5.153e-10  AU_PQ_O @Q172
+  T=200 shocked  CONVERGED        true     4   5.163e-09   3.438e-09   4.904e-10  AU_PQ_O @Q171
+  T=400 no shock CONVERGED        true     4   1.473e-08   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  CONVERGED        true     4   1.473e-08   2.513e-11   5.721e-13  AU_HH_DIR @Q397
+  => LEG C (T=200 vs 400 over Q1-100) = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+--- LEG W5 tolrel 1e-13  (the PASS 16 KILL / control)
+  PESTAR@2T=400: seed relres 1.268e-11 | fixed-point relres 6.945e-11 (ok true, wall 1e-10) : true
+  solve          outcome            ok  iter        tolf      absres      relres  worst (rel)
+  T=200 no shock CONVERGED        true     5   2.582e-09   3.638e-12   4.417e-16  AU_PIBAR @Q164
+  T=200 shocked  NON-CONVERGED   false   201   1.526e-09   2.047e-09   1.346e-11  AU_PQ_O @Q100   RAMP DIED AT RUNG T = 100
+  T=400 no shock CONVERGED        true     4   7.363e-09   2.512e-11   5.641e-13  AU_HH_DIR @Q397
+  T=400 shocked  NON-CONVERGED   false   201   1.526e-09   2.047e-09   1.346e-11  AU_PQ_O @Q100   RAMP DIED AT RUNG T = 100
+  => LEG C = NaN — NOT a value; at least one of the four is not CONVERGED (above)
+
+--- LEG W6 tolrel 1e-14  (§1.-112 floor of the range)
+  PESTAR@2T=400: ERRORED — Unrecognized field name "termPE".
+
+§2 D-WINDOW — all four CONVERGED **and** LEG B relres < 1e-10 **and** LEG C < 1e-3
+  tolrel     4 solves         LEG B relres   LEG C          in?      first failing solve
+  1e-12      4 of 4 CONVERGED 5.153e-10      7.539e-05      false    -
+  5e-13      4 of 4 CONVERGED 5.153e-10      7.539e-05      false    -
+  3e-13      4 of 4 CONVERGED 5.153e-10      7.539e-05      false    -
+  2e-13      4 of 4 CONVERGED 5.153e-10      7.539e-05      false    -
+  1e-13      2 of 4 CONVERGED 4.417e-16      NaN            false    T=200 shocked (NON-CONVERGED)
+  1e-14      PESTAR ERRORED   -              -              no       -
+
+  D-WINDOW over D-LADDER: 0 of 6 rungs
+  ⇒ RULE CLAUSE 2: D-WINDOW is EMPTY. `hosts` is NOT SHIPPABLE under the current
+    infinity-norm stopping rule, and the blocker is §1.-95's NAMED per-equation
+    stopping-rule debt — promoted from "named, not fixed" to the object standing
+    between the twin and a level exhibit that is not a projection artefact.
+
+  Reference values, each cited to where it was measured:
+    shipped LEG C (none, 1e-13)          1.177e-04  [PASS 16 K0 reproduction control]
+    §1.-107 LEG C (hosts/12, 1e-12)      7.539e-05  [register §1.-107, PASS 4]
+    §1.-107 LEG B kill (hosts/12, 1e-12) 5.153e-10  [register §1.-107; wall 1e-10]
+    §1.-114 LEG B cure (hosts/12, 1e-13) 4.417e-16  [register §1.-114; wall 1e-10]
+
+§3 STATED LIMITS
+  - SIX rungs. D-WINDOW is empty OVER D-LADDER, which is not the same as empty over the
+    continuum; a rung between two tested ones is untested and is not claimed either way.
+  - res_window is 12 throughout. window 1 is a DIFFERENT configuration (rule P16 §0.3).
+  - This locates a window or its absence. It does NOT pay §1.-95's debt, and a
+    per-equation stopping rule is not prototyped here.
+  - maxit is pf_solve_twin's default (201) on every rung; a NON-CONVERGED verdict is
+    relative to that budget and not a statement that no Newton could get there.
+
+PF CONVENTION-WINDOW PROBE: MEASURED — D-WINDOW EMPTY over 6 rungs — clause 2, §1.-95's debt is the blocker

@@ -1295,6 +1295,86 @@ for the production model.**
   a one-time act", applied to a **report** rather than to an option. Both successors re-derive the
   field independently and **cross-check `WHOLE` against `pf_solve_fp`'s own `d.relres`** (0.00e+00
   in every leg), which is what makes a re-derivation admissible as evidence.
+- ⭑⭑⭑ **§1.-95's PER-EQUATION STOPPING-RULE DEBT IS MEASURED PAYABLE, AND THE PROTOTYPE DELIVERS
+  THE RULED CONVENTION** (§1.-116; `model/pf_solve_pereq.m`, `model/pf_solve_ramp_pereq.m` — NEW,
+  and NOTHING IN THE BATTERY CALLS THEM). The device: run Dynare's Newton in short bursts with
+  `opt.maxit`, feed `oo.endo_simul` back, and apply `d.relres` — **the correctness test, which
+  already existed** — as the stopping rule between bursts. `options_.dynatol.f` is a single ∞-norm
+  absolute scalar and cannot express that; an outer loop can.
+  - **Measured**: all four `hosts`/12 solves CONVERGE (4.417e-16 / 5.528e-16 / 5.641e-13 /
+    5.720e-13) and **LEG C = 7.539e-05 — §1.-107 PASS 4's EXACT value**, recovered under a
+    *different* stopping rule at a *different* tolerance. The `none` control moves **0.00 %**.
+    That is the test a stopping-rule change must pass: it changes **where Newton lands**, not
+    **what the model says**.
+  - ⚠⚠⚠ **IT TOOK TWO PASSES BECAUSE THE FIRST PROTOTYPE RAN §1.-111's MECHANISM BACKWARDS.**
+    PASS 19 applied the target at **every** ramp rung, so each intermediate rung stopped at *merely
+    good enough* and handed the next a **worse warm start**; the T = 400 pair then stalled at
+    2.357e-10 — **worse than the ∞-norm rule's 5.641e-13**. `pf_solve_ramp` already encoded the
+    fix — **`opt.maxit` applies to the FINAL RUNG ONLY** — and the copy carried that convention for
+    `outer_max` and not for the target. **`mid_pereq = 0`** runs intermediate rungs to their STALL
+    (a stall IS that rung's fixed point, so it is accepted and continued from). **Copy a
+    convention's REASON, not just its shape.**
+  - ⚠⚠ **A STALLED NEWTON CAN BE A FINISHED, CORRECT SOLVE.** The solve that killed the ruled flip
+    reaches `absres` 2.047e-09 / `relres` **1.346e-11** at **iteration 4** and then does not move for
+    197 more. It is **inside** the 1e-10 correctness wall the whole time; only the ∞-norm test
+    disagrees. **Print `relres` beside `ok` before calling anything a failure.**
+  - ⚠⚠⚠ **A PREDICATE CAN BE BUILT SO THE THING IT NAMES CANNOT SATISFY IT.** `D-FLOOR` was defined
+    as *"`absres` flat WHILE `relres` still moving"* — at a Newton fixed point **both** are flat, so
+    only a slowly-DESCENDING sequence could have satisfied it, which is the opposite of a floor.
+    Seventh instance of the §1.-111 pattern, and the first in a predicate written the same session.
+    The rule was **not edited**; the probe's own auto-generated verdict was superseded by its own
+    next leg.
+  - ⚠ **A NEGATIVE CONTROL MUST REACH ITS OBJECT.** PASS 19's applied its impossible target at every
+    rung, so it died at the **first** rung and never tested the final-rung path it was controlling.
+    Restated, it died at the final rung instead. **Check where a control fails, not just that it does.**
+  - ⛔ **NOT ADOPTED.** A solver-wide stopping-rule change is a re-pinning pass, and with the
+    convention it is **TWO defaults** — the staging is itself a ruling. Rule N's clause 6 **cannot
+    import** (a stopping-rule change redefines the staged-attribution rows, exactly as §1.-112's
+    tolerance change did; §1.-112's answer — the **dimensionless LEG C column** — is what transfers).
+- ⚠ **`hosts_real` IS NOT A WAY ROUND IT** (§1.-116, rule P18). D-WINDOW empty over six rungs, for
+  two independent reasons: its `PESTAR` fixed point reads **2.204e-10 at EVERY adjudicable rung**
+  (bit-identical while its seed goes to 1.7e-15 — so §1.-109's number is **not** a `TOL_REL` = 1e-12
+  artefact), and its shocked solve stalls exactly as `hosts`'s does. ⭑ **And the stalling equation is
+  `AU_PQ_O` @Q100 under BOTH conventions — even though `hosts_real` DROPS `res_AU_PQ`.** The stall is
+  not driven by the carried residual on the stalling equation.
+
+- ⚠⚠⚠ **A DIAGNOSTIC THAT PRINTS ONE OF FOUR SOLVES CANNOT LICENSE A CONFIGURATION THAT NEEDS
+  FOUR** (§1.-115, and it cost the ruled convention flip). `pf_phase2_probe.m:344-347` builds FOUR
+  full-configuration solves — T=200/400 x shocked/unshocked — and sets `LEG C = NaN` unless ALL
+  FOUR have `ok` true. Its **LEG B block prints `d.ok`/`iter`/`tolf`/`absres`/`relres` for `fdT0`
+  ONLY**, so the post-flip report read *"LEG B ... converged = true, relres 4.417e-16 : true"* beside
+  *"LEG C = NaN"* and named no culprit. The two that died were the **SHOCKED** pair, at ramp rung
+  T = 100.
+  - ⚠⚠ **AND THEY DIED BY THE STOPPING RULE WHILE CORRECTNESS WAS MET**: `relres` **1.346e-11**,
+    comfortably INSIDE the 1e-10 wall, while `absres` 2.047e-09 never gets under `dynatol.f`
+    1.526e-09 (a factor of 1.34) so Newton runs to `maxit` 201 and `pf_solve_ramp` aborts. **This is
+    §1.-95's per-equation-stopping-rule debt biting for the first time** — promoted from "named, not
+    fixed" to the active blocker.
+  - ⚠⚠⚠ **A NEW SPECIES OF THE §1.-111 PATTERN: A *SCOPE* ERROR, NOT A THRESHOLD ONE.** §1.-114's
+    LEG B ("VOID") is the **UNSHOCKED** solve, and all five of its legs varied tolerance, `PESTAR`
+    and convention on **that one object**. It was true, it is still true, and it was never
+    sufficient. **"State what the predicate ranges over" has to mean WHICH OBJECTS, not only which
+    parameter values.**
+  - ⭑⭑ **THE CONVENTION FLIP AND §1.-112's `TOL_REL` RE-PIN DO NOT COMMUTE**, and both prior records
+    reproduce to four digits: `hosts` x 1e-12 -> 4 of 4 CONVERGE but LEG B fails correctness at
+    **5.153e-10**; `hosts` x 1e-13 -> LEG B **4.417e-16** but the shocked pair stalls; `none` clean
+    at both. **Two separately-survivable changes can be jointly fatal — cross them before adopting.**
+  - ⭑ **THE TRANSITION IS ONE NEWTON ITERATION.** LEG B's `relres` is **bit-identical at 5.153e-10
+    across four rungs spanning an order of magnitude** (`iter` 4,4,4,4) then drops **six orders** at
+    the fifth (`iter` 5). `dynatol.f` is a *stopping* rule: while it exceeds what iteration 4
+    achieves, Newton stops there and the answer behind the wall is wrong by five orders. **D-WINDOW
+    (all four CONVERGED **and** LEG B < 1e-10 **and** LEG C < 1e-3) is EMPTY over six rungs**, and
+    the `[inferred]` band from the `tolf`/`absres` pairs is **~4 % wide** — against §1.-112's ruled
+    **two-order** margin criterion, so a hairline window would not be shippable even if real.
+  - ⚠ **A PREDICATE-PROVENANCE CATCH MADE *BEFORE* A RUN, for the first time in the chain.** The
+    driver memo's *"business investment's peak moves 23.3 %"* was measured by
+    `convention_irf_probe.m:32`, which passes **no `res_window`** — window **1**, not the shipped
+    **12**, where `max|carried|` is half. Rule P16 §0.3 predicted the mover and the direction and
+    **declined to predict a size**; measured **14.9 %**. Importing 23.3 % would have been refuted by
+    1.6x. **Check the call site for options the quoted run did not pass.**
+  - ⚠ **`git status` clean is the revert test.** Both flipped lines and all eleven battery reports
+    restored bit-for-bit; the reproduction control (K0) is what makes a post-flip diff attributable.
+
 - ⚠⚠⚠ **PINNING IS NOT A ONE-TIME ACT** (§1.-107, and it cost a battery run). `pf_phase2_probe.m`'s
   historical leg was pinned `twin_baseline(2*T, struct('trend', false))` when `trend`'s default
   flipped at §1.-87, under a comment reading *"the §1.-87 default flip must not silently re-baseline

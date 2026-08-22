@@ -1,0 +1,47 @@
+dd-twin PF PER-EQUATION STOPPING RULE, PASS 2 (rule DECISION_RULE_P20.md, PRE-REGISTERED)
+run stamp: 2026-08-23 08:23:42
+
+PESTAR@2T=400 (hosts): seed relres 1.268e-11 | fp relres 6.945e-11 (ok true, wall 1e-10) : true
+PESTAR@2T=400 (none): seed relres 5.737e-16 | fp relres 4.926e-16 (ok true, wall 1e-10) : true
+
+§1 THE CORRECTED PROTOTYPE — mid_pereq = 0 (intermediate rungs run to their STALL)
+  Final rung judged against pereq = 1e-10, unchanged. midmodes = what each INTERMEDIATE rung
+  did (P-FF4's object: if none STALLED, the option changed nothing and P-FF1 is
+  uninterpretable).
+
+  --- res_carry = hosts   [P-FF1/P-FF2, the ruled convention]
+  solve          D-PEREQ           outer       absres       relres  worst (rel)            intermediate rungs
+  T=200 no shock CONVERGED             3    3.638e-12    4.417e-16  AU_PIBAR @Q164         STALLED,STALLED,STALLED
+  T=200 shocked  CONVERGED             3    3.638e-12    5.528e-16  AU_PQ_TARGET @Q20      STALLED,STALLED,STALLED
+  T=400 no shock CONVERGED             2    2.512e-11    5.641e-13  AU_HH_DIR @Q397        STALLED,STALLED,STALLED,STALLED,STALLED,STALLED,STALLED
+  T=400 shocked  CONVERGED             2    2.513e-11    5.720e-13  AU_HH_DIR @Q397        STALLED,STALLED,STALLED,STALLED,STALLED,STALLED,STALLED
+  => LEG C = 7.539e-05 (wall 1e-3) : true, worst at Q100
+
+  --- res_carry = none   [P-FF3, the SHIPPED control]
+  solve          D-PEREQ           outer       absres       relres  worst (rel)            intermediate rungs
+  T=200 no shock CONVERGED             3    3.638e-12    4.381e-16  AU_YER @Q194           STALLED,STALLED,STALLED
+  T=200 shocked  CONVERGED             3    3.638e-12    6.571e-16  AU_YER @Q194           STALLED,STALLED,STALLED
+  T=400 no shock CONVERGED             2    1.683e-07    1.515e-13  AU_COE @Q400           STALLED,STALLED,STALLED,STALLED,STALLED,STALLED,STALLED
+  T=400 shocked  CONVERGED             2    1.660e-07    1.514e-13  AU_COE @Q400           STALLED,STALLED,STALLED,STALLED,STALLED,STALLED,STALLED
+  => LEG C = 1.177e-04 (wall 1e-3) : true, worst at Q100
+     vs the shipped 1.177e-04: 0.00% move (P-FF3 band 5%) : true
+
+§2 P-FF5 — THE RESTATED NEGATIVE CONTROL
+  ⚠ P19's leg D failed at the FIRST rung (target 1e-30 applied everywhere), so it never
+  reached the final-rung path it was meant to control. Restated: mid_pereq = 0 so the ramp
+  gets to the final rung, and pereq = 1e-30 there so the final rung cannot pass.
+  D-PEREQ STALLED at outer 4, relres 5.528e-16; intermediate rungs: STALLED,STALLED,STALLED; RAMP DIED AT RUNG T = 200
+  ⇒ the control FIRES (final rung does not reach 1e-30) : true
+
+§3 STATED LIMITS
+  - A PROTOTYPE. Nothing in the battery calls it; this is not the re-pinning pass adoption
+    would require, and LEG C here is pf_phase2_probe's statistic recomputed, not that probe run.
+  - outer_max = 60 at the final rung and per intermediate rung; every NON-CONVERGED verdict
+    is RELATIVE TO THAT BUDGET.
+  - mid_pereq = 0 means an intermediate rung runs to its STALL. A stall is detected as a
+    relative move in relres below 1e-3 over a burst, which is a HEURISTIC, not a proof that
+    the iterate is at a fixed point.
+  - Only two conventions and one horizon pair. The full battery under a per-equation rule is
+    UNMEASURED.
+
+PF PER-EQ PROBE 2: MEASURED — CLAUSE 1, the per-equation rule DELIVERS hosts/12 (LEG C 7.539e-05)

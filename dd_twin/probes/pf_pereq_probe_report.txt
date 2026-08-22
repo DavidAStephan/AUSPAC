@@ -1,0 +1,78 @@
+dd-twin PF PER-EQUATION STOPPING-RULE PROBE (rule DECISION_RULE_P19.md, PRE-REGISTERED)
+run stamp: 2026-08-23 08:19:50
+
+PESTAR@2T=400 (hosts): seed relres 1.268e-11 | fp relres 6.945e-11 (ok true, wall 1e-10) : true
+PESTAR@2T=400 (none): seed relres 5.737e-16 | fp relres 4.926e-16 (ok true, wall 1e-10) : true
+
+§1 LEG A — IS THE STALL A FLOOR, OR SLOW DESCENT? (D-FLOOR, rule P19 §4)
+  The §1.-115 stalling solve reproduced directly: hosts/12, tolrel = 1e-13, the SHOCKED
+  ramp to T = 100 (pf_solve_ramp applies opt.maxit to the FINAL rung only, so the T = 50
+  rung solves fully and the T = 100 rung is stopped at each budget below).
+  §1.-115 reference at maxit 201: absres 2.047e-09, tolf 1.526e-09, relres 1.346e-11
+
+   maxit     ok         tolf       absres       relres  worst (rel)
+       1  false    1.526e-09    6.888e-02    1.171e-02  AU_PIW_GAP @Q51
+       2  false    1.526e-09    2.041e-05    1.180e-06  AU_PQ_O @Q100
+       4  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+       8  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+      16  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+      32  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+      64  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+     128  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+     201  false    1.526e-09    2.047e-09    1.346e-11  AU_PQ_O @Q100
+
+  last three rungs: absres spread 0.00% (flat if <= 5%), relres spread 0.00%
+  ⇒ D-FLOOR (absres at a floor WHILE relres still moving) : false
+  ⚠ BOTH are flat — the iterate has stopped moving altogether. That is a STALL of the
+    Newton itself, NOT an absolute-vs-relative normalisation story, and it would make
+    the per-equation rule the WRONG instrument. Recorded, not explained away.
+
+§2 LEG B — DOES THE ITERATE ADVANCE BETWEEN maxit-CAPPED CALLS? (P19 §2's assumption)
+  If perfect_foresight_solver returns the GUESS unchanged when it stops at maxit, the outer
+  loop cannot advance and legs C-F are VOID rather than failed.
+  T = 50 rung: true, relres 6.509e-14 (the warm start)
+  burst 1 (maxit 1): max|d endo| vs guess   = 3.455e+02 | relres 1.171e-02 (ok false)
+  burst 2 (maxit 1): max|d endo| vs burst 1 = 1.962e+00 | relres 1.180e-06 (ok false)
+  ⇒ the iterate ADVANCES between capped calls : true
+
+§3 LEG C — THE PROTOTYPE on the solve that stalled, and LEG D its NEGATIVE CONTROL
+  leg                          D-PEREQ           outer       absres       relres
+  C prototype  (target 1e-10)  CONVERGED             3    2.047e-09    1.346e-11
+      descent path (outer, absres, relres), every burst:
+          1    6.888e-02    1.171e-02  dynare_ok 0
+          2    2.041e-05    1.180e-06  dynare_ok 0
+          3    2.047e-09    1.346e-11  dynare_ok 0
+  D neg control(target 1e-30)  STALLED               6    6.366e-12    6.509e-14
+
+§4 LEG E — THE PAYOFF: all FOUR solves under hosts/12 via the per-equation rule, then LEG C
+  ⚠ FOUR, not one — §1.-115's own lesson: a predicate over one solve cannot license an
+  item that needs four.
+
+  --- res_carry = hosts   [LEG E, the ruled convention]
+  solve          D-PEREQ           outer       absres       relres  worst (rel)
+  T=200 no shock CONVERGED             3    3.638e-12    4.417e-16  AU_PIBAR @Q164
+  T=200 shocked  CONVERGED             3    3.638e-12    5.528e-16  AU_PQ_TARGET @Q20
+  T=400 no shock STALLED               3    2.190e-09    2.357e-10  AU_PQ_O @Q233   RAMP DIED AT RUNG T = 250
+  T=400 shocked  STALLED               3    2.152e-09    2.381e-10  AU_PQ_O @Q234   RAMP DIED AT RUNG T = 250
+  => LEG C = NaN — NOT a value; at least one of the four is not CONVERGED (above)
+
+  --- res_carry = none   [LEG F, the SHIPPED control]
+  solve          D-PEREQ           outer       absres       relres  worst (rel)
+  T=200 no shock CONVERGED             3    3.638e-12    4.381e-16  AU_YER @Q194
+  T=200 shocked  CONVERGED             3    3.638e-12    6.571e-16  AU_YER @Q194
+  T=400 no shock CONVERGED             2    1.683e-07    1.515e-13  AU_COE @Q400
+  T=400 shocked  CONVERGED             2    1.660e-07    1.514e-13  AU_COE @Q400
+  => LEG C = 1.177e-04 (wall 1e-3) : true, worst at Q100
+     vs the shipped 1.177e-04 under the infinity-norm rule: 0.00% move (P-EE6 band 5%)
+
+§5 STATED LIMITS
+  - A PROTOTYPE. Nothing in the battery calls pf_solve_pereq/pf_solve_ramp_pereq, and this
+    probe is NOT the re-pinning pass adopting them would require.
+  - outer_max = 60, inner = 1. A NON-CONVERGED verdict is RELATIVE TO THAT BUDGET and is
+    never a claim that no Newton could get there.
+  - The inner Dynare wall is held LOOSE (tolrel 1e-11) on purpose, so it is not the binding
+    stop inside a burst. That is the device, and it is also a confound to name: a loose
+    inner wall means Dynare may declare success early within a burst.
+  - LEG C here is pf_phase2_probe's statistic recomputed, not that probe re-run. The full
+    battery under a per-equation rule is UNMEASURED.
+  - res_window is 12 throughout; window 1 is a different configuration (rule P16 §0.3).
