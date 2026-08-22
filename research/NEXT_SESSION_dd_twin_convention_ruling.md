@@ -1,3 +1,11 @@
+> **⛔ SUPERSEDED 2026-08-23 — DO NOT USE AS A DRIVER.** The ruling this memo reserved was
+> **given (course (a)), killed at §1.-115, and DELIVERED at §1.-118**: `res_carry='hosts'`/12 is
+> live, `WALL T7` −0.00507, `PARITY 2: ALL WALLS PASS`, T7 never touched. ⚠ Two numbers in here
+> are stale: §3's *"business investment's peak moves 23.3 %"* was measured at `res_window` = **1**,
+> not the shipped **12** (measured **14.88 %** — rule P16 §0.3), and §3's *"`TOL_REL` = 1e-13 is
+> uncommitted"* was already paid. Current driver:
+> **`research/NEXT_SESSION_dd_twin_cutover.md`**. Kept for the reasoning, not the state.
+
 # ⛔ DECISION MEMO — the residual-convention ruling. The PF blocker chain is measured out; the ruling is the only thing left.
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 (dirty — §1.-110..114 uncommitted, TOL_REL flip included) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->

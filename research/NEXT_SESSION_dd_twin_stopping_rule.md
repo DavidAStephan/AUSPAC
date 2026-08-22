@@ -4,7 +4,8 @@
 > executed. `res_carry='hosts'`/`res_window=12` is **LIVE**: `WALL T7` **−0.00507 : true**,
 > `PARITY 2: ALL WALLS PASS`, LEG C **7.539e-05** — and WALL T7 was never touched.
 > **Do not use this file as a driver.** The standing driver is
-> `research/NEXT_SESSION_dd_twin_roadmap.md`, whose next open item is **stage 6, cutover mechanics**.
+> `research/NEXT_SESSION_dd_twin_roadmap.md`, and the next session's driver is
+> **`research/NEXT_SESSION_dd_twin_cutover.md`** (stage 6, cutover mechanics).
 > Read `FINDINGS_P23.md` and register §1.-118 for what shipped and the four caveats that travel
 > with it. Kept for the reasoning, not the state.
 
