@@ -416,7 +416,20 @@ frep('        floor on a 1e5-scale identity — not a modelling tolerance) : %s\
 if ~t5a_ok, allpass = false; end
 
 % T5b: the impact GDP response the identity plus that coupling implies, solved exactly.
-resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(1))-1) - IH0*(exp(a_dy*gy)-1);
+% P49 RE-DERIVATION (same event as the dwelling accelerator that re-derived this wall
+% the first time — see the prose below): the §1.-136 port gave the consumption host
+% production's CONTEMPORANEOUS b3_c*AU_Y_GAP leg (au_pac.mod:2134 yhat_au*b3_c), so
+% consumption now responds at impact too: d dlog(C)(1) = b3_c*gy. The wall is
+% UNCHANGED at 1e-9; the exact reference gains the consumption term.
+C0     = sim0.AU_HH_COR(last+1).data;
+s_c    = C0/Y0;
+b3c    = pval('b3_c');
+% The b3_c leg reads the GAP, and potential moves AT IMPACT too (AU_KB carries
+% CONTEMPORANEOUS investment, so the mining jump raises AU_K -> AU_YSTAR_L at Q1):
+% d dlog(C)(1) = b3_c*(gy - dYSTAR(1)). dYSTAR(1) is read from the simulations,
+% exactly as d_ibm(1) is — solved objects exogenous to this one-unknown reference.
+dystar1  = sim1.AU_YSTAR_L(rs).data(1) - sim0.AU_YSTAR_L(rs).data(1);
+resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(1))-1) - IH0*(exp(a_dy*gy)-1) - C0*(exp(b3c*(gy - dystar1))-1);
 gy_pred  = fzero(resid_gy, d_ibm(1)*s_ibm);
 gy_err   = abs(gy_pred - d_Y(1));
 t5b_ok   = d_Y(1) > 0 && gy_err < 1e-9;
@@ -424,13 +437,14 @@ frep('WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = A
 frep('        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact dlog(Y) simulated %.8f vs\n', d_Y(1));
 frep('        the exact identity solution %.8f, |diff| = %.3e (wall 1e-9) : %s\n', ...
      gy_pred, gy_err, string(t5b_ok));
-frep('        first-order reading s_ibm/(1 - au_ih_dy*s_ih) = %.6f/(1 - %.4f*%.6f) = %.6f,\n', ...
-     s_ibm, a_dy, s_ih, s_ibm/(1 - a_dy*s_ih));
+frep('        first-order reading s_ibm/(1 - au_ih_dy*s_ih - b3_c*s_c) = %.6f/(1 - %.4f*%.6f - %.4f*%.6f) = %.6f,\n', ...
+     s_ibm, a_dy, s_ih, b3c, s_c, s_ibm/(1 - a_dy*s_ih - b3c*s_c));
 frep('        against a simulated ratio of %.6f — the linearisation misses by %.2e relative\n', ...
-     d_Y(1)/d_ibm(1), abs(d_Y(1)/d_ibm(1) - s_ibm/(1 - a_dy*s_ih))/(s_ibm/(1 - a_dy*s_ih)));
+     d_Y(1)/d_ibm(1), abs(d_Y(1)/d_ibm(1) - s_ibm/(1 - a_dy*s_ih - b3c*s_c))/(s_ibm/(1 - a_dy*s_ih - b3c*s_c)));
 frep('        on a 10%% shock, which is why the wall is stated on the exact solution.\n');
 frep('        The bare mining share %.6f is in any case now the WRONG prediction — it was\n', s_ibm);
-frep('        right until dwelling investment put a contemporaneous accelerator in the identity.\n');
+frep('        right until dwelling investment put a contemporaneous accelerator in the identity —\n');
+frep('        and the §1.-136 port added consumption''s b3_c leg as the second such term (P49).\n');
 if ~t5b_ok, allpass = false; end
 share_data = s_ibm;
 

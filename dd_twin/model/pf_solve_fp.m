@@ -35,7 +35,11 @@ for it = 1:maxit
     o = opt; o.termPE = termPE;
     if ~isempty(oo) && d.ok, o.guess = oo.endo_simul; end
     [oo, d] = pf_solve_twin(Tn, a, o);
-    if ~d.ok, return; end
+    % §1.-116/-117 (applied here at P49, the class's 4th instance): a STALLED
+    % Newton can be a FINISHED solve — d.ok is the STOPPING rule, d.relres the
+    % CORRECTNESS test. Accept a stalled-but-correct inner solve instead of
+    % discarding it; a solve that is neither ok nor correct still returns early.
+    if ~d.ok && ~(isfield(d, 'relres') && d.relres < 1e-10), return; end
     newPE = pf_termpe(binfo, oo.endo_simul, a.mlP, Tn);
     sc    = max(abs(oo.endo_simul(a.ipe, a.mlP+(1:Tn))), [], 2);
     fp(end+1) = max(abs(newPE - termPE) ./ max(sc, eps)); %#ok<AGROW>

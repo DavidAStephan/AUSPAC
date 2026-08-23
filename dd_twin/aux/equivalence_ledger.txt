@@ -1,0 +1,37 @@
+# equivalence_ledger.txt — THE RULED LEDGER, machine-readable (register §1.-139/-140; prose record:
+# research/dd_twin_irf_equiv_2026-08-24/PERMANENT_DIFFERENCE_LEDGER.md §0).
+# Read by dd_twin/parity/equivalence_battery.m (attribution) and dd_twin/aux/check_equivalence.py (Check Z).
+#
+# FORMAT  id | status | tiers | legs | shocks | cap | block | text
+#   status  RATIFIED  a PERMANENT difference (ruled 2026-08-24)  -> verdict ATTRIBUTED(<id>)
+#           PORT      an UNPORTED item on the ratchet             -> verdict ATTRIBUTED(unported:<block>)
+#           (anything else attributes NOTHING; Check Z fails on a leg citing it)
+#   tiers   subset of 123 (1 sign, 2 phase, 3 magnitude) the entry LICENSES; an entry covers a miss
+#           only if it licenses EVERY missed tier (rule P40 C6)
+#   legs    comma list of certified CSV columns, or *
+#   shocks  comma list of certified shock names, or *
+#   cap     max |ln(twin/cert)| the entry may license on tier 3 (blank = unbounded)
+#   block   the ratchet key for PORT rows (blank for RATIFIED rows)
+# --------------------------------------------------------------------------------------------------
+PD-1 | RATIFIED | 3 | consumption_pct,business_investment_pct,dwelling_investment_pct,cpi_inflation_qtr_pp,unemployment_gap_pp | * | 0.06 | | five-way industry disaggregation absent; industry VA gaps SUB'd by the aggregate (h-weights <= 5.8 %) — the twin's charter (S02)
+PD-4 | RATIFIED | | | | | | resource-fiscal satellite — reporting-layer, licenses nothing
+PD-5 | RATIFIED | | | | | | forecast / optimal-control modes — not model content, licenses nothing
+UP-mining | PORT | 23 | business_investment_pct,gdp_pct | * | | mining | companion + speeds (au_ecm_pac_mining 0.0347 vs 0.1269) + pcom bar/gap split (plan §1)
+UP-ib_nm | PORT | 23 | business_investment_pct,gdp_pct | * | | ib_nm | companion + speeds + tau_CIT; the §1.-79 D2 weak-rate-channel debt (plan §1)
+UP-employment | PORT | 23 | unemployment_rate_pp,unemployment_gap_pp,employment_pct,gdp_pct | * | | employment | companion + speeds (0.0717 vs 0.5034); participation leg (C-6) (plan §1)
+UP-employment-pop | PORT | 123 | unemployment_rate_pp,unemployment_gap_pp,employment_pct | eps_pop_bar | | employment | n_nm population leg KILLED at K7 (§1.-99) — the ONLY sign licence on a labour leg (FINDINGS_P40_P44 F3)
+UP-housing | PORT | 23 | dwelling_investment_pct,gdp_pct | * | | housing | companion + speeds (0.0790 vs 0.5397) + house-price/IH-deflator legs a_ih_ph/a_ih_pnew (ex PD-3)
+UP-pQ | PORT | 23 | cpi_inflation_qtr_pp,policy_rate_ann_pp,policy_rate_qtr_pp,real_exchange_rate_pct | * | | pQ | companion + speeds (0.0491 vs 0.2577) + tau_GST; D3 nominal near-unit-root (C-7)
+UP-wages | PORT | 23 | cpi_inflation_qtr_pp,consumption_pct | * | | wages | speeds-only port; D3 (C-7)
+UP-exports | PORT | 23 | exports_pct,gdp_pct | * | | exports | speeds (0.0476 vs 0.3749, 7.88x) + resource/agri weights w_x_res/w_x_ag (ex PD-2)
+UP-imports | PORT | 23 | imports_pct,gdp_pct | * | | imports | speeds + the expenditure-weighted basis (AU_M_O reads absorption alone)
+UP-fiscal | PORT | 123 | govt_consumption_pct,gdp_pct | * | | fiscal | AU_G_O share rule vs production's ln_G with phi_g = 0 — OPPOSITE SIGN BY CONSTRUCTION, read off the equation (C-2); speeds
+UP-policy | PORT | 23 | policy_rate_ann_pp,policy_rate_qtr_pp | * | | policy | speeds; endogenous AU_PIBAR with indexation vs production's exogenous pibar_au (C-3)
+UP-policy-pibar | PORT | 23 | * | eps_pibar_au | | policy | the instrument object itself differs on this shock (C-3): a residual impulse to an AR-with-indexation is not a clean target step
+UP-financial | PORT | 23 | real_exchange_rate_pct,policy_rate_ann_pp,policy_rate_qtr_pp,business_investment_pct | * | | financial | FX object (nominal TWI, one driver) vs production's real s_gap (C-1); foreign rate absent (ex PD-8); production's 10y form (ex PD-7). SIGN NOT LICENSED
+UP-financial-null | PORT | 123 | * | eps_ibar_us | | financial | the whole shock is a NULL PORT until the UIP foreign leg ports (ex PD-8)
+UP-supply | PORT | 23 | * | eps_ustar,eps_pop_bar | | supply | AU_UBAR exogenous LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq absent
+UP-supply-wdr | PORT | 23 | gdp_pct,unemployment_rate_pp,unemployment_gap_pp,exports_pct | eps_wdr | | supply | world demand into MARKET POTENTIAL (kappa_xq) absent — the theta-zero closure
+UP-belief | PORT | 3 | consumption_pct,business_investment_pct,dwelling_investment_pct,cpi_inflation_qtr_pp,policy_rate_ann_pp,policy_rate_qtr_pp | * | | belief-architecture | insulated belief-VAR (b_* copies) and the §1.-79 perceived/realized wedge — production's IRF-relevant design (ex PD-6)
+UP-consumption-remainder | PORT | 3 | consumption_pct | * | | consumption-remainder | live potential-level income leg (NW-m); wealth/HtM/DSR/deposit/wage-bill legs (NW-L) (plan §3)
+UP-yhat_nm | PORT | 3 | * | * | 0.30 | yhat_nm | non-mining output gap object SUB'd by AU_Y_GAP (plan §2.1) — bounded by the mining share of the gap

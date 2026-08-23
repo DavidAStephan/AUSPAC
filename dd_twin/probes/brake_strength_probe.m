@@ -44,7 +44,7 @@ T7_SHIPPED = 0.06330;             % tot_parking_report.txt:146, the control targ
 
 % ------------------------------------------------------------------ the wiring, READ
 SLACK = {'au_w_slack'};
-RATE  = {'a_c_i', 'sigma_nm_w', 'a_ih_uc_w'};
+RATE  = {'au_c_tw_i', 'sigma_nm_w', 'a_ih_uc_w'};
 SIG   = {'au_taylor_u_r'};
 ALLP  = [SLACK, RATE, SIG];
 keep  = struct();
@@ -54,12 +54,12 @@ frep('§1 THE BRAKES, read from the live compiled model (pval, never typed):\n')
 frep('  B-b  the wage Phillips slack leg\n');
 frep('    au_w_slack     = %+.10f   on AU_U_GAP(-1) in AU_WAGE_PAC (pp class)\n', keep.au_w_slack);
 frep('  B-c  the demand-side rate loadings into the composite TARGETS\n');
-frep('    a_c_i          = %+.10f   AU_I_GAP  -> AU_HH_TARGET\n', keep.a_c_i);
+frep('    au_c_tw_i          = %+.10f   AU_I_GAP  -> AU_HH_TARGET\n', keep.au_c_tw_i);
 frep('    sigma_nm_w     = %+.10f   AU_RKB_GAP-> AU_IB_NM_TARGET\n', keep.sigma_nm_w);
 frep('    a_ih_uc_w      = %+.10f   AU_I_GAP  -> AU_IH_TARGET\n', keep.a_ih_uc_w);
 frep('  the SIGNAL, for the separator leg\n');
 frep('    au_taylor_u_r  = %+.10f   AU_U_GAP(-1) -> the Taylor rule\n', keep.au_taylor_u_r);
-allneg = keep.au_w_slack < 0 && keep.a_c_i < 0 && keep.sigma_nm_w < 0 && ...
+allneg = keep.au_w_slack < 0 && keep.au_c_tw_i < 0 && keep.sigma_nm_w < 0 && ...
          keep.a_ih_uc_w < 0 && keep.au_taylor_u_r < 0;
 frep('  every brake loading is NEGATIVE, so a multiplier > 1 STRENGTHENS it : %s\n\n', string(allneg));
 

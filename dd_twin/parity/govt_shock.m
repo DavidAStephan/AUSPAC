@@ -165,7 +165,7 @@ frep('  unemployment AU_U_GAP   peak %+.6f pp  @Q%d\n', dU_pk, dU_q);
 frep('The rule REACTS and in the right direction — spending raises output, unemployment\n');
 frep('falls, the rate rises. It is simply not enough to overturn the direct demand boost:\n');
 frep('consumption''s only rate channel is the kind-ll AU_I_GAP component of its target at\n');
-frep('a_c_i, and business investment''s is AU_RKB_GAP through the long rate, both small\n');
+frep('au_c_tw_i, and business investment''s is AU_RKB_GAP through the long rate, both small\n');
 frep('against a 1pp-of-GDP spending impulse. ⚠ AND THE EH DERIVATION UNDERSTATES THE LONG\n');
 frep('RATE''S JOB HERE IN THE OTHER DIRECTION: blocks/financial.m excludes the rule''s own\n');
 frep('reaction legs from the expected policy path (a NAMED DEBT stated there), so the\n');

@@ -28,6 +28,20 @@ switch kind
     % the model rather than trusting the innovation matrix. `pval` reads the LIVE global M_
     % (never an anonymous handle — it captures M_ by value, §1.-71).
     b = (s1.AU_X_O(rs).data(end) - s0.AU_X_O(rs).data(end)) / pval('au_x_wdr');
+  case 'q1_AU_I_GAP'
+    % eps_i (P51): production normalises on i_au at Q1 (0.25 %/q). The residual enters
+    % AU_I_GAP directly, read BACK OFF the path rather than trusted.
+    b = s1.AU_I_GAP(rs).data(1) - s0.AU_I_GAP(rs).data(1);
+  case 'g_gdp_pk'
+    % eps_g (P51): 100*ln_G*w_g at its Q1:40 peak, launch-quarter share (govt_shock.m's w_gc).
+    dg = 100*(log(s1.AU_G(rs).data) - log(s0.AU_G(rs).data));
+    sg = s0.AU_G(last+1).data / s0.AU_YER(last+1).data;
+    w  = dg(1:min(40, numel(dg))) * sg;
+    [~, q] = max(abs(w)); b = w(q);
+  case 'lr_AU_PCOM_L'
+    % eps_tot_perm (P51): pcom_bar @Q399 in production is a log-level in log-points (x100);
+    % AU_PCOM_L is the twin's log level (tot_parking.m applies log(1+10/100) to it).
+    b = 100*(s1.AU_PCOM_L(rs).data(end) - s0.AU_PCOM_L(rs).data(end));
   otherwise
     error('shock_base_of: unknown normalisation base %s', kind);
 end

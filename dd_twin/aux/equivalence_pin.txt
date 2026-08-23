@@ -1,0 +1,39 @@
+# equivalence_pin.txt — the CHECK Z ratchet (dd_twin/aux/check_equivalence.py; rule P51; register §1.-140).
+#
+# DEFECT   | shock | leg | verdict | rule-or-note
+#   verdict OPEN                 the DEFECT stands; Check Z FAILS while any OPEN line exists (the driver ratchets
+#                                DEFECT at ZERO — there is no "expected" DEFECT)
+#           MAPPING-FIX-QUEUED   a pre-registered rule file (path from repo root) will fix the mapping
+#           RULED                the principal ruled the leg out of scope (cite the register entry)
+# UNPORTED | block | count       the ATTRIBUTED(unported:block) count may only FALL from this value
+#
+# FIRST ADJUDICATION 2026-08-24 (§1.-140). All fourteen are SIGN misses; the chase (FINDINGS_P51.md §3)
+# found NO unit-bridge / base / object / timing defect among them — each is production CONTENT the twin
+# does not yet carry, on a tier the ruled ledger deliberately refuses to license. They stay OPEN and are
+# handed to the port sessions as the acceptance test; the candidate block is named on each line.
+DEFECT | eps_s        | dwelling_investment_pct | OPEN | housing: production's ih falls on an appreciation through house-price/uc legs (a_ih_ph, a_ih_pnew); the twin's IH rises on its GDP-growth accelerator (T5a). Port item UP-housing; SIGN not licensed.
+DEFECT | eps_pibar_au | dwelling_investment_pct | OPEN | housing: as eps_s — the accelerator vs the rate/house-price legs.
+DEFECT | eps_pibar_au | policy_rate_ann_pp      | OPEN | policy (C-3) + pQ: the certified path CROSSES ZERO (−0.04 @Q5 … +0.15 @Q25 … −0.09 @Q100), so the peak-sign statistic is fragile on this leg — recorded, NOT used to soften the wall. The twin's endogenous AU_PIBAR-with-indexation is the object difference.
+DEFECT | eps_pibar_au | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
+DEFECT | eps_ustar    | imports_pct             | OPEN | imports: production's import target is expenditure-weighted (absorption + re-export content); the twin's AU_M_O reads AU_IAD_L alone and falls with the twin's early negative gap. Port item UP-imports; SIGN not licensed.
+DEFECT | eps_wdr      | real_exchange_rate_pct  | OPEN | financial (C-1): production's s_gap carries a world-demand/ToT leg; the twin's AU_S_GAP has one driver (the domestic 10y). Certified +0.019 is 2x the negligibility floor, so the sign counts. Port item UP-financial; SIGN not licensed.
+DEFECT | eps_g        | consumption_pct         | OPEN | consumption-remainder: THE ONE FINDING OF THIS PASS (FINDINGS_P51.md §3.1) — production's live c_hat income leg reads de-drifted POTENTIAL net of government output (ln_QN_cyc − ln_QN_g), so a G impulse does NOT lift the consumption target; the twin's target reads REAL LABOUR INCOME (AU_HH_DIR = COE/PQ) which the G boom raises. Same object as plan §3's "live potential-level income leg (NW-m)" — it is IRF-relevant on sign and must port before the consumption block can be called replicated.
+DEFECT | eps_g        | business_investment_pct | OPEN | ib_nm: the §1.-78 accelerator on the output-gap CHANGE dominates the (weak, D2) user-cost channel; production crowds out. Port item UP-ib_nm; SIGN not licensed.
+DEFECT | eps_g        | dwelling_investment_pct | OPEN | housing: as eps_s.
+DEFECT | eps_g        | imports_pct             | OPEN | imports: cert FALLS (−0.53) on a G boom — production's import content excludes government consumption; the twin's absorption basis includes AU_G. Port item UP-imports.
+DEFECT | eps_tot_perm | dwelling_investment_pct | OPEN | housing: as eps_s.
+DEFECT | eps_tot_perm | exports_pct             | OPEN | exports: production's resource exports rise permanently with the commodity price (w_x_res, 61.6 % of the block); the twin's AU_X_O carries world demand alone (−0.036, effectively zero). Port item UP-exports (ex PD-2); SIGN not licensed.
+DEFECT | eps_tot_perm | unemployment_rate_pp    | OPEN | inherits gdp_pct's decomposition -> exports (the missing resource-export leg).
+DEFECT | eps_tot_perm | unemployment_gap_pp     | OPEN | inherits gdp_pct (Okun) -> exports.
+UNPORTED | mining                | 1
+UNPORTED | ib_nm                 | 9
+UNPORTED | employment            | 15
+UNPORTED | housing               | 5
+UNPORTED | pQ                    | 4
+UNPORTED | wages                 | 5
+UNPORTED | exports               | 11
+UNPORTED | imports               | 10
+UNPORTED | fiscal                | 10
+UNPORTED | policy                | 13
+UNPORTED | financial             | 8
+UNPORTED | consumption-remainder | 2

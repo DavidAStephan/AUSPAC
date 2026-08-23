@@ -1,5 +1,17 @@
 # dd_twin — the parallel genuine-dd model on the native Dynare ECB stack
 
+> ⚠⚠ **P49 TRAPS (§1.-137, 2026-08-24).** (1) **A single block driver is NOT a unit of re-run —
+> the CHAIN is.** `blocks/consumption.m` is head-of-chain: it saves `data/dbase_updated.mat` from
+> `dbase.mat`, and every later block driver reads and re-saves it. Running one driver alone drops
+> the later blocks' series, and the symptom is `dseries::subsasgn: Can only assign dseries
+> object` inside `twin_baseline` — nowhere near the cause. Re-run `run_pilot.m`. (2) The
+> consumption target is SPLIT: the mint's `AU_HH_TARGET` carries the BELIEF income weight
+> (`au_c_tw_y`), the joint's live target (`AU_HH_TARGET_LIVE`, Zimic-renamed) carries the pv
+> chain only (`au_c_tw_y_live`) — putting the belief weight in the live target blew up every
+> shock (register §1.-137(2)). (3) `pilot_gate` WALL 6's `llblocks` row, `monetary_irf.m`,
+> `phase_probe`, `brake_*` and `fragility_probe` read the consumption weight NAMES — they are
+> consumers to update when the block's parameters change.
+
 Register §1.-68 (the ruling) / §1.-69 (Phase-0 probes + plan, see
 `research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). **The production ll model under
 `dynare/` — its gates, pins, and the RDP — stays authoritative and untouched until a
@@ -1490,10 +1502,12 @@ for the production model.**
     **neither converges**. The shipped configuration works; nearby ones do not.
   - ⚠ **`res_decay` STAYS 1.0**, so the launch disequilibrium is carried FOREVER rather than closed.
     Rule H's decay legs H4/H5 were **never ruled** and are a live design question, not a settled one.
-  - ⚠ **THE §6.2 EXHIBIT IS RE-PINNED BY THIS PASS** — twin-PF business inv **−0.0703 @Q11 →
-    −0.0783 @Q12**, GDP −0.1554 @Q20 → −0.1590 @Q19, parity-1 business inv **6.45 → 7.41 %** of
-    certified (**+14.88 %**). Every peak keeps its SIGN and its `wall` column. **Prose quoting the
-    old peaks is stale.**
+  - ⚠ **THE §6.2 EXHIBIT IS RE-PINNED BY THIS PASS** [superseded — re-pinned again at §1.-137's
+    consumption fidelity port] — twin-PF business inv −0.0703 @Q11 → −0.0783 @Q12, GDP −0.1554
+    @Q20 → −0.1590 @Q19, parity-1 business inv 6.45 → 7.41 % of certified (+14.88 %). Every peak
+    keeps its SIGN and its `wall` column. **Prose quoting the old peaks is stale.** ⚠ **P49
+    (§1.-137) re-pinned the exhibit again**: business inv **−0.1049**, GDP **−0.1952**, parity-1
+    business inv **12.47 %** — read the live reports, never this paragraph, for current values.
   - ⭑ **PREDICATE PROVENANCE TURNED AN UNPREDICTABLE NUMBER INTO A PREDICTED ONE, IN THREE PASSES.**
     Rule P16 §0.3 caught *before any run* that the "23.3 %" in circulation was measured at
     `res_window` = **1**, not the shipped **12**, so it predicted only the mover and the direction.
@@ -1946,3 +1960,11 @@ GUARD IS OVER-FIRING.** Check T went **FAIL** on the two new reports with three 
 candidates. All three turned out to be window artefacts of the deliberately over-inclusive detector
 — the no-driver claim was about a different variable each time — but that was established by
 **reading each sentence**, and the pin entries in `aux/twin_claims_pin.txt` say so.
+
+- ⭑⭑⭑ **THE TWIN HAS AN EQUIVALENCE TEST SINCE §1.-140 — `python3 dd_twin/aux/check_equivalence.py`
+  (CHECK Z)**, run after `matlab -batch "run('dd_twin/parity/run_equivalence_battery.m')"`. All ten
+  certified shocks on ONE 15-leg table; every leg `INSIDE | NEAR(chain) | ATTRIBUTED(PD-n) |
+  ATTRIBUTED(unported:blk) | NULL | DEFECT`. The ledger is `aux/equivalence_ledger.txt` (ruled
+  2026-08-24: only PD-1/4/5 permanent), the ratchet `aux/equivalence_pin.txt` (DEFECT at ZERO — an OPEN
+  line keeps Check Z FAILING; unported counts may only fall). **It is each port's acceptance test.**
+  Band: sign · |Δq| ≤ 1 · |ln ratio| ≤ 0.07 (certificate); 0.36/8q diagnostic. Rule P51.

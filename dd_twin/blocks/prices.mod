@@ -107,6 +107,7 @@ AU_PQ_O
 AU_PQ_tmp
 AU_PQ_TARGET
 AU_PIW_GAP
+AU_PIW_tmp
 AU_I_GAP
 AU_Y_GAP
 AU_PI_GAP
@@ -118,6 +119,7 @@ AU_YER
 AU_COE
 AU_W
 AU_PROD_TR
+AU_PIBAR
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
@@ -286,6 +288,15 @@ model;
   // Perceived law of the wage-inflation gap — the dominant cost leg.
   [name='AU_PIW_GAP']
   AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1) + res_AU_PIW_GAP;
+
+  // P50 (§1.-137 successor; stage 4): the REALIZED law, cherrypicked in place of the
+  // perceived AR above — the Zimic rename idiom, exactly the consumption tau pattern.
+  // Production's object is pi_w − pibar_au (au_pac.mod:2267), SS 0; on the twin's data
+  // the raw form parks at trend productivity (+0.288 %/q measured), so the twin-
+  // consistent construction nets it: mean +0.025 ≈ 0, corr 0.9988 with the dbase's
+  // demeaned series. AU_PIBAR is varexo HERE, endo in the joint via the policy block.
+  [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
+  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_TR)) - AU_PIBAR + res_AU_PIW_GAP;
 
   // Perceived law of the real rate gap.
   [name='AU_I_GAP']

@@ -1,6 +1,7 @@
 varexo
 	AU_COE
 	AU_I_GAP
+	AU_PIBAR
 	AU_PIW_GAP
 	AU_PI_GAP
 	AU_PQ_O

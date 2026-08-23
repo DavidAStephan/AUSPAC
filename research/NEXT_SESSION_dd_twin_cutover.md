@@ -48,8 +48,8 @@ Three commits closed the §1.-103 blocker. **`27185d18`**: the ruled convention 
 `relres` was 1.346e-11, **inside** the 1e-10 wall. **`bb119452`**: §1.-95's **per-equation stopping
 rule** adopted on the ramped path (`pf_solve_ramp` → `pf_solve_pereq`, run to the fixed point, no
 stopping tolerance), battery-clean. **`07b370e0`**: the flip re-attempted and **delivered** —
-`res_carry='hosts'`/`res_window=12` is live, **WALL T7 +0.06330 → −0.00507 : true**, **`PARITY 2:
-ALL WALLS PASS`**, LEG C 1.177e-04 → **7.539e-05**, and **WALL T7 was never touched**.
+`res_carry='hosts'`/`res_window=12` is live, **WALL T7 +0.06330 → [superseded §1.-137] −0.00507 : true**, **`PARITY 2:
+ALL WALLS PASS`**, LEG C 1.177e-04 → **7.539e-05 [superseded]**, and **WALL T7 was never touched**.
 
 **Live now**: `twin_baseline` carries the PAC host residuals at a 12-quarter trailing mean;
 `pf_solve_ramp` has no stopping tolerance. **Untouched**: `TOL_REL` = 1e-13, the 1e-10 correctness
@@ -79,9 +79,10 @@ their costs — and **stop for the ruling**. It should not pick a wall.
 **(1) ⚠⚠ There is no guard on twin IRF numbers in prose, and this pass just made some stale.**
 Production has **Check P** (`dynare/aux/check_paper_irf.py`) precisely because §11.1's whole regime
 table was found a vintage behind under a note claiming it was read from the pin file. **The twin has
-no analogue.** §1.-118 re-pinned the §6.2 exhibit (twin-PF business inv **−0.0703 @Q11 → −0.0783
-@Q12**, GDP **−0.1554 @Q20 → −0.1590 @Q19**, parity-1 business inv **6.45 → 7.41 %**), so any live
-doc quoting the old peaks is now wrong.
+no analogue.** §1.-118 re-pinned the §6.2 exhibit (twin-PF business inv **−0.0703 @Q11 → [superseded §1.-137]
+−0.0783 @Q12**, GDP **−0.1554 @Q20 → [superseded] −0.1590 @Q19**, parity-1 business inv **6.45 →
+[superseded] 7.41 %**), so any live doc quoting the old peaks is now wrong — and §1.-137's
+consumption fidelity port re-pinned them again.
 ⚠ **This is NOT a blind sweep.** A grep finds ~15 files, and most are **dated register entries,
 rules and findings** — history, which the repo's doctrine says never to touch. The task is
 (a) a **targeted** check of the files that state *current* twin state, and (b) a **guard** so the

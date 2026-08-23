@@ -407,10 +407,10 @@ frep('twin %+.6f %% vs certified %+.4f %% — the twin delivers %.2f%% of the ce
 frep('\nThe twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of\n');
 frep('the composite PAC target. The rate gap does not enter the error-correction term at all —\n');
 frep('pac_target_nonstationary() resolves to the trend alone — so the entire response runs\n');
-frep('through a_c_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.\n');
-frep('Effective loading on AU_I_GAP(-1) in the host = h1_igap + a_c_i*h2_igap = %+.6e.\n', ...
+frep('through au_c_tw_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.\n');
+frep('Effective loading on AU_I_GAP(-1) in the host = h1_igap + au_c_tw_i*h2_igap = %+.6e.\n', ...
      pval('h_pac_consumption_component1_var_AU_I_GAP_lag_1') + ...
-     pval('a_c_i')*pval('h_pac_consumption_component2_var_AU_I_GAP_lag_1'));
+     pval('au_c_tw_i')*pval('h_pac_consumption_component2_var_AU_I_GAP_lag_1'));
 % ⚠⚠⚠ THIS PARAGRAPH WAS STALE FOR FIVE SESSIONS AND ASSERTED THE OPPOSITE OF THE
 % COMPILED TWIN. Written at §1.-72/-73, it read: "NONE of that response comes from a rate
 % channel, because the twin has none for investment ... non-mining investment's kind-ll
@@ -481,11 +481,13 @@ frep('    AU_COE/AU_PQ when the wage block landed at §1.-74, and AU_COE = AU_W*
 frep('    tightening now reaches consumption through both the wage and the employment leg.\n');
 frep('    What remains absent on the income side is wealth and house prices\n');
 % The PERCEIVED rate law lives in the consumption block's var_model, which is not
-% cherrypicked, so au_i_gap_ar_L1 is absent from the joint model's M_. See
-% pval_block.m for why that is structural rather than an oversight.
-perceived_ar = pval_block(root, 'consumption_block_report.txt', 'au_i_gap_ar_L1');
+% cherrypicked, so its coefficients are absent from the joint model's M_. See
+% pval_block.m for why that is structural rather than an oversight. P48 (§1.-136)
+% replaced the natively-estimated au_i_gap_ar_L1 with PRODUCTION'S OWN belief
+% a1_i — the wedge below is now production's belief-vs-Taylor split, ported.
+perceived_ar = pval_block(root, 'consumption_block_report.txt', 'a1_i');
 frep('  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents''\n');
-frep('    perceived rate law (consumption.mod''s var_model, AR(1) %.4f) is a different spec\n', ...
+frep('    perceived rate law (consumption.mod''s var_model, PORTED belief a1_i %.4f) is a\n', ...
      perceived_ar);
 frep('    from the realized one (policy.mod, the TAYLOR RULE at own-lag %.4f plus two reaction\n', ...
      pval('au_taylor_rho'));

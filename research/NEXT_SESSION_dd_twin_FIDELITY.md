@@ -48,18 +48,25 @@ definition of done that requires it would be the trap the last driver warned abo
 
 1. **THE FIDELITY QUESTION IS RULED, ON A MEASUREMENT AND NOT AN ARGUMENT.** Which components of
    production are **ported** into the twin and which are **natively estimated** is decided, recorded,
-   and justified against AUSPAC's own coefficient policy. ⬜
+   and justified against AUSPAC's own coefficient policy. ✅ **RULED §1.-136 (2026-08-24): FULL
+   FIDELITY FIRST — companions AND estimated speeds/lags/short-run legs port; native estimates
+   archived; re-estimation is a later phase against the recreated baseline. Non-negotiable 3 and
+   the §1.-71 doctrine line are STRUCK for this phase by the principal.**
 2. **THE BELIEF-COMPANION PORT IS MEASURED ON AT LEAST ONE BLOCK.** How much of the parity gap
    closes when production's companion replaces the twin's diagonal AR(1)s — **measured, with a null
-   result an equally valid outcome.** ⬜ **This is the centrepiece; see §3.**
+   result an equally valid outcome.** ✅ **MEASURED §1.-137: phase gap HALVES (Q30→Q18 vs certified
+   Q10 — §1.-125's class (C) was the companion's property, not the form's); magnitude overshoots
+   136.5 % vs the diagonal's 84.8 %.**
 3. **THE COVERAGE GAP IS A PORT PLAN, NOT A LIST OF ABSENCES.** For every production block the twin
    lacks, a sized statement of what porting it would take — or a **ruling that it never ports**, with
    the reason. §1.-100's null-port verdicts answered *"does the twin have it?"*; this answers
-   *"what would it cost to have it?"* ⬜
+   *"what would it cost to have it?"* ✅ **`COVERAGE_PORT_PLAN.md` (§1.-138)**
 4. **`AU_PIW_GAP` IS PAID OR RE-ADJUDICATED.** The only OPEN guard item. It is **constructible from
-   objects already in the model** and it sits in the block §1.-134 measured as the twin's worst. ⬜
+   objects already in the model** and it sits in the block §1.-134 measured as the twin's worst.
+   ✅ **PAID (P50, §1.-138) — realized law live, CHECK X: PASS for the first time.**
 5. **EVERY BATTERY NUMBER THAT MOVES IS RULED, PRE-REGISTERED AND RE-SEALED.** §5's protocol, or
-   nothing. ⬜
+   nothing. ✅ **Two full seal cycles executed (§1.-137, §1.-138), refusal proved live both times,
+   every token deviation adjudicated.**
 
 ⚠⚠ **WHAT THIS EXPLICITLY DOES NOT REQUIRE**: that magnitudes match; that phase matches; that D3
 is solved; that the twin reaches production's block count. Those may all end as **recorded
@@ -128,11 +135,11 @@ That is a **derivable inventory** and it is stage 1.
 
 | # | stage | why here |
 |---|---|---|
-| **1** | **THE CONSTRUCTIBILITY INVENTORY.** For each of production's six companions, which of its states the twin can construct today, which it could with named work, and which it cannot. **Derived from both compiled models, never typed.** | §3's obstacle decides whether the centrepiece is even runnable. |
-| **2** | **PUT THE §2 RULING**, with stage 1's inventory as its evidence. ⛔ **STOP. Do not proceed without it.** | It is the principal's, and it is narrow enough to answer in one reading. |
-| **3** | **THE CONSUMPTION EXPERIMENT** — ported companion, re-minted `h`, measured IRF, against parity 1 and the battery. **Seal protocol applies.** | The centrepiece. |
-| **4** | **`AU_PIW_GAP`**, paid or re-adjudicated. | Independent of 1–3, and the only OPEN guard item. |
-| **5** | **THE COVERAGE PORT PLAN** (criterion 3) and the completion report. | Needs 1–3's measurements to size honestly. |
+| **1** | ✅ **DONE (P47, 2026-08-24)** — `research/dd_twin_fidelity_2026-08-23/CONSTRUCTIBILITY_INVENTORY.md`. Cross-check 6/6 PASS; today-shares 98/87/85/64/60/54 %; three named objects carry nearly all blocked weight. | §3's obstacle decides whether the centrepiece is even runnable. |
+| **2** | ✅ **RULED (§1.-136)** — **FULL FIDELITY FIRST**, broader than the narrow question: companions AND speeds port; consumption experiment builds BOTH blocked states (`tau_PAYG` ported, `yhat_nm` → `AU_Y_GAP` disclosed). | It is the principal's, and it is narrow enough to answer in one reading. |
+| **3** | ✅ **DONE (P48/P49, §1.-137, 2026-08-24)** — companion + speeds + tau ported; phase gap HALVED (Q30→Q18 vs certified Q10); magnitude overshoots (136.5 %); ten of eleven tokens byte-identical, RB3A K2→K0 adjudicated; re-sealed, Check W PASS. | The centrepiece. |
+| **4** | ✅ **PAID (P50, §1.-138)** — realized law `100·(dlogW − dPROD_TR) − AU_PIBAR` live; CHECK X PASS. | Independent of 1–3, and the only OPEN guard item. |
+| **5** | ✅ **DONE (§1.-138)** — `COVERAGE_PORT_PLAN.md` + `FIDELITY_COMPLETE.md`. | Needs 1–3's measurements to size honestly. |
 
 ⭑ **STAGE 1 BEFORE STAGE 2** because a ruling put without the inventory is a ruling on a guess.
 **STAGE 2 BEFORE STAGE 3** because stage 3 moves battery numbers and breaks the seal.

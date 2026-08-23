@@ -235,8 +235,10 @@ fclose(fid);
 % target equation does not — and since the host now error-corrects to the target
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
+% P50: the REALIZED wage-inflation-gap law ships to the joint (AU_PIW_LIVE, renamed);
+% the perceived AR stays companion-only. The Check X S1/S3 debt is paid here.
 cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
-    {'AU_PRICE_PAC', 'AU_PRICE_TARGET', 'AU_PQ_TARGET', 'AU_PIW_GAP'}, false);
+    {'AU_PRICE_PAC', 'AU_PRICE_TARGET', 'AU_PQ_TARGET', 'AU_PIW_LIVE'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('prices block: estimated, cherrypicked\n');

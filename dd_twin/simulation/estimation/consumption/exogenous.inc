@@ -2,10 +2,13 @@ varexo
 	AU_HH_DIR
 	AU_HH_OCOR_L
 	AU_I_GAP
+	AU_I_GAP_LAG
 	AU_PI_GAP
+	AU_TAU_PAYG_GAP
 	AU_U_GAP
 	AU_YH_RATIO
 	AU_Y_GAP
 	res_AU_HH_COR
 	res_AU_HH_OCOR
-	res_AU_YH_RATIO;
+	res_AU_YH_RATIO
+	res_c_taupayg;

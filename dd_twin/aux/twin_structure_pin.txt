@@ -25,7 +25,12 @@
 #     157,670x on the phase probe's drop-one control. What is dead is the COMPONENT.
 #   Ships to STAGE 5's debt ledger with a ruling of its own: wiring a dead channel is a MODEL
 #   CHANGE, not a guard-building edit (rule P33 §6).
-S1:AU_PIW_GAP | OPEN | UNPAID DEBT (§1.-125): live weight a_pQ_w_w on a state with no driver; contributes exactly zero on every shock. Stage 5 ledger.
+# PAID at P50 (register §1.-138, 2026-08-24): AU_PIW_GAP now carries the REALIZED law
+# 100*(dlogW - dPROD_TR) - AU_PIBAR (blocks/prices.mod AU_PIW_LIVE, Zimic-renamed at
+# cherrypick), derived from production's pi_w_gap = pi_w - pibar_au with the twin's
+# productivity netting measured on data (mean +0.025 ~ 0, corr 0.9988). The detector no
+# longer finds an autonomous live-weighted component; these entries record the payment.
+S1:AU_PIW_GAP | EXPECTED | PAID at P50 — realized law live (prices.mod AU_PIW_LIVE); was OPEN §1.-125..-137.
 
 # ================================ X-S2 : declared-but-unread names ==============================
 #
@@ -55,7 +60,7 @@ S2:count | EXPECTED | n=0 of 927 declared names across 19 hand-written block fil
 #   AU_PIW_GAP alone did not, so its PERCEIVED AR(1) silently does double duty as the realized
 #   law. ⚠ The analogous realized law is CONSTRUCTIBLE from objects already in the model — the
 #   twin has a wage host AU_W, exactly as it has a price host behind AU_PI_GAP.
-S3:AU_PIW_GAP | OPEN | UNPAID DEBT (§1.-125): the one companion member of seven never given a realized law at cherrypick. Stage 5 ledger.
+S3:AU_PIW_GAP | EXPECTED | PAID at P50 — realized law cherrypicked (the tau pattern); was OPEN §1.-125..-137.
 
 # ================================ X-S4 : exactly-zero live parameters ==========================
 #
@@ -63,7 +68,15 @@ S3:AU_PIW_GAP | OPEN | UNPAID DEBT (§1.-125): the one companion member of seven
 # exactly zero), so every off-diagonal h_pac_* entry is zero BY CONSTRUCTION. Counted separately
 # from the substantive population because a ratchet dominated by a build-time identity would never
 # fire on the population it was built for (rule P34 K8).
-S4:hpac_structural | EXPECTED | n=94 h_pac_* zeros, all forced by diagonal companions; the substantive population is adjudicated per name below.
+# P49 re-adjudication (register §1.-137): the §1.-136 consumption port retired 14 diagonal
+# zeros (the cross-state cells the ported companion made LIVE — the experiment's point) and
+# introduced 20 structural ones, net 94 -> 100: the AU_I_GAP_LAG column (a2_i = 0 in the
+# compiled production model, asserted by blocks/consumption.m) and the AU_TAU_PAYG_GAP
+# row/column (production's belief tau law is an autonomous AR, so no component forecasts tau
+# from other states and the tau expectation loads only tau). Every added zero matches
+# production's own belief-VAR structure — derived, not asserted: see
+# research/dd_twin_fidelity_2026-08-23/FINDINGS_P47_P48.md.
+S4:hpac_structural | EXPECTED | n=100 h_pac_* zeros: diagonal companions in the unported blocks + the ported consumption companion's structural zeros (ILAG col, a2_i=0; TAU row/col, autonomous belief AR).
 #
 # SUBSTANTIVE population. One member.
 # au_i10y_i1 -- the second-lag coefficient in the expectations-hypothesis map

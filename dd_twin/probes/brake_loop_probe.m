@@ -8,7 +8,7 @@
 %       +0.04852 against the shipped +0.06330, so REMOVING the wage slack leg makes the boom
 %       SMALLER. Traced here at multipliers that can solve.
 %   R   B-c's REQUIRED STRENGTH. Rate loadings x25 pass T7; x5 do not. But all three loadings are
-%       production's own numbers (sigma_nm_w and a_ih_uc_w are PORTS, a_c_i is IMPOSED), so the
+%       production's own numbers (sigma_nm_w and a_ih_uc_w are PORTS, au_c_tw_i is IMPOSED), so the
 %       multiplier a closure needs IS the finding: a leg needing x25 has not found a defect, it
 %       has found that the lever is elsewhere.
 %   F   THE LOOP ITSELF. §1.-104 named the mechanism — income -> consumption -> output -> slack ->
@@ -32,21 +32,21 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 T = 200; W7 = 41:200; T7_WALL = 0.01; T7_SHIPPED = 0.06330;
 
 SLACK = {'au_w_slack'};
-RATE  = {'a_c_i', 'sigma_nm_w', 'a_ih_uc_w'};
-LOOP  = {'a_n_y_w', 'a_yh_y', 'a_yh_u', 'a_c_pv_ygap', 'a_c_pv_ugap'};
+RATE  = {'au_c_tw_i', 'sigma_nm_w', 'a_ih_uc_w'};
+LOOP  = {'a_n_y_w', 'a_yh_y', 'a_yh_u', 'au_c_tw_y', 'au_c_tw_u'};
 ALLP  = [SLACK, RATE, LOOP];
 keep  = struct(); for k = 1:numel(ALLP), keep.(ALLP{k}) = pval(ALLP{k}); end
 
 frep('§1 THE PARAMETERS, read from the live compiled model (pval, never typed):\n');
 frep('  B-b  au_w_slack    = %+.10f   AU_U_GAP(-1) -> AU_WAGE_PAC        [ESTIMATED]\n', keep.au_w_slack);
-frep('  B-c  a_c_i         = %+.10f   AU_I_GAP   -> AU_HH_TARGET         [IMPOSED, disclosed]\n', keep.a_c_i);
+frep('  B-c  au_c_tw_i         = %+.10f   AU_I_GAP   -> AU_HH_TARGET         [IMPOSED, disclosed]\n', keep.au_c_tw_i);
 frep('       sigma_nm_w    = %+.10f   AU_RKB_GAP -> AU_IB_NM_TARGET      [PORT of -sigma_nm/100]\n', keep.sigma_nm_w);
 frep('       a_ih_uc_w     = %+.10f   AU_I_GAP   -> AU_IH_TARGET         [PORT of a_ih_uc/100]\n', keep.a_ih_uc_w);
 frep('  LOOP a_n_y_w       = %+.10f   AU_Y_GAP   -> AU_N_TARGET          (output -> employment)\n', keep.a_n_y_w);
 frep('       a_yh_y        = %+.10f   AU_Y_GAP   -> AU_YH_RATIO          (perm. income gap leg)\n', keep.a_yh_y);
 frep('       a_yh_u        = %+.10f   AU_U_GAP   -> AU_YH_RATIO\n', keep.a_yh_u);
-frep('       a_c_pv_ygap   = %+.10f   AU_Y_GAP   -> AU_HH_TARGET + host PV leg\n', keep.a_c_pv_ygap);
-frep('       a_c_pv_ugap   = %+.10f   AU_U_GAP   -> AU_HH_TARGET + host PV leg\n', keep.a_c_pv_ugap);
+frep('       au_c_tw_y   = %+.10f   AU_Y_GAP   -> AU_HH_TARGET + host PV leg\n', keep.au_c_tw_y);
+frep('       au_c_tw_u   = %+.10f   AU_U_GAP   -> AU_HH_TARGET + host PV leg\n', keep.au_c_tw_u);
 frep('  ⚠ ALL THREE B-c LOADINGS ARE PRODUCTION''S OWN NUMBERS. A multiplier materially above 1\n');
 frep('  on any of them is a FABRICATION, not a port — which is why the REQUIRED multiplier, not\n');
 frep('  the closure it buys, is this pass''s headline.\n\n');
@@ -60,12 +60,12 @@ LEGS = { ...
   struct('id','R2', 'lab','rate loadings x 2',            'fam','R',   'nms',{RATE}, 'mode','mult','v',2), ...
   struct('id','R10','lab','rate loadings x 10',           'fam','R',   'nms',{RATE}, 'mode','mult','v',10), ...
   struct('id','R15','lab','rate loadings x 15',           'fam','R',   'nms',{RATE}, 'mode','mult','v',15), ...
-  struct('id','D1', 'lab','a_c_i x 25 alone',             'fam','Rd',  'nms',{{'a_c_i'}},      'mode','mult','v',25), ...
+  struct('id','D1', 'lab','au_c_tw_i x 25 alone',             'fam','Rd',  'nms',{{'au_c_tw_i'}},      'mode','mult','v',25), ...
   struct('id','D2', 'lab','sigma_nm_w x 25 alone',        'fam','Rd',  'nms',{{'sigma_nm_w'}}, 'mode','mult','v',25), ...
   struct('id','D3', 'lab','a_ih_uc_w x 25 alone',         'fam','Rd',  'nms',{{'a_ih_uc_w'}},  'mode','mult','v',25), ...
   struct('id','F1', 'lab','a_n_y_w = 0 (Y->N killed)',    'fam','F',   'nms',{{'a_n_y_w'}},    'mode','mult','v',0), ...
   struct('id','F2', 'lab','a_yh_y = a_yh_u = 0',          'fam','F',   'nms',{{'a_yh_y','a_yh_u'}}, 'mode','mult','v',0), ...
-  struct('id','F3', 'lab','a_c_pv_ygap = a_c_pv_ugap = 0','fam','F',   'nms',{{'a_c_pv_ygap','a_c_pv_ugap'}}, 'mode','mult','v',0) };
+  struct('id','F3', 'lab','au_c_tw_y = au_c_tw_u = 0','fam','F',   'nms',{{'au_c_tw_y','au_c_tw_u'}}, 'mode','mult','v',0) };
 
 R = repmat(struct('id','','lab','','fam','','ok',false,'yg',NaN,'ug',NaN,'ig',NaN, ...
                   'pg',NaN,'inc',NaN,'yg200',NaN,'err',''), numel(LEGS), 1);
@@ -141,7 +141,7 @@ pF3 = rmin > 10;
 frep('  P-F3  smallest rate multiplier passing T7 is > 10: measured smallest = x%g : %s\n', rmin, string(pF3));
 dvals = [abs(gv('D1')) abs(gv('D2')) abs(gv('D3'))];
 pF4 = ok_('D1') && dvals(1) < min(dvals(2:3));
-frep('  P-F4  a_c_i ALONE closes more than either investment loading alone: |%+.5f| vs |%+.5f| |%+.5f| : %s\n', ...
+frep('  P-F4  au_c_tw_i ALONE closes more than either investment loading alone: |%+.5f| vs |%+.5f| |%+.5f| : %s\n', ...
      gv('D1'), gv('D2'), gv('D3'), string(pF4));
 R25 = 0.00787;   % rule E, rate loadings x25
 fids = {'F1','F2','F3'};

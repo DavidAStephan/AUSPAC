@@ -25,6 +25,6 @@ AU_PQ_O = res_AU_PQ_O+au_price_tar_const+au_pq_ulc*(log(AU_W(-1))-AU_PROD_TR(-1)
 [name='AU_PQ_TARGET']
 AU_PQ_TARGET = AU_PQ_O+AU_PIW_GAP*a_pQ_w_w+AU_I_GAP*a_pQ_i_w+AU_Y_GAP*a_pQ_y_w+AU_PI_GAP*a_pQ_pi_w+AU_U_GAP*a_pQ_u_w;
 
-[name='AU_PIW_GAP']
-AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1)+res_AU_PIW_GAP;
+[name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
+AU_PIW_GAP = res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_TR))-AU_PIBAR;
 

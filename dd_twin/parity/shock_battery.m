@@ -95,23 +95,7 @@ dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...
 % parity 1's `[d(1); diff(d)]` and uses builtins only.
 dpi = @(s1, s0) diff([0; dl(s1, s0, 'AU_PQ')]);
 
-LEGS = {
- 'gdp_pct',                        'AU_YER',            @(a,b) dl(a,b,'AU_YER')
- 'consumption_pct',                'AU_HH_COR',         @(a,b) dl(a,b,'AU_HH_COR')
- 'business_investment_pct',        'AU_IB_M+AU_IB_NM',  @(a,b) dib(a,b)
- 'dwelling_investment_pct',        'AU_IH',             @(a,b) dl(a,b,'AU_IH')
- 'govt_consumption_pct',           'AU_G',              @(a,b) dl(a,b,'AU_G')
- 'govt_investment_pct',            '<NULL>',            []
- 'exports_pct',                    'AU_X',              @(a,b) dl(a,b,'AU_X')
- 'imports_pct',                    'AU_M',              @(a,b) dl(a,b,'AU_M')
- 'unemployment_rate_pp',           'AU_U',              @(a,b) dlv(a,b,'AU_U')
- 'unemployment_gap_pp',            'AU_U_GAP',          @(a,b) dlv(a,b,'AU_U_GAP')
- 'cpi_inflation_qtr_pp',           'AU_PQ (CPI)',       @(a,b) dpi(a,b)
- 'gdp_deflator_inflation_qtr_pp',  '<NULL>',            []
- 'policy_rate_ann_pp',             '4*AU_I_GAP',        @(a,b) 4*dlv(a,b,'AU_I_GAP')
- 'policy_rate_qtr_pp',             'AU_I_GAP',          @(a,b) dlv(a,b,'AU_I_GAP')
- 'real_exchange_rate_pct',         'AU_S_GAP',          @(a,b) dlv(a,b,'AU_S_GAP')
-};
+LEGS = shock_legs(rs);   % factored out at rule P51 §4 — a NO-OP asserted by token identity (P51-A)
 
 % ================================================== THE ATTRIBUTION REGISTRY (rule P40 C6)
 % ⛔ WRITTEN BEFORE THE FIRST RUN AND FROZEN BY KILL CLAUSE K6. Adding an entry after seeing
@@ -136,7 +120,8 @@ ATTR = {
    'ABSENT AND PERMANENT — the twin has no house-price index and no IH deflator (§1.-96).']
  '*','cpi_inflation_qtr_pp','23', ['§1.-125 (C): the price peak is UNREACHABLE at any speed in ' ...
    'range, RULED and RED. Magnitude: AU_PIW_GAP carries production''s DOMINANT price loading ' ...
-   '(a_pQ_w = 0.4367) on a state with NO DRIVER — exactly zero on every shock (CHECK X, OPEN).']
+   '(a_pQ_w = 0.4367); DRIVERLESS until P50 (§1.-138) — its realized law is now live and ' ...
+   'CHECK X passes on it.']
  '*','exports_pct','3', ['exports'' w_x_res / w_x_ag are 61.6 % of that block''s weight and are ' ...
    'MEASURED ABSENT (§1.-100): the twin''s AU_X_O carries world demand alone.']
  '*','unemployment_rate_pp','3', ['object difference, disclosed: production''s u_meas_rep is a ' ...

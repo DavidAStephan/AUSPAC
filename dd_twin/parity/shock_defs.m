@@ -1,5 +1,10 @@
-function S = shock_defs()
+function S = shock_defs(mode)
 % shock_defs — THE SHOCK TABLE, in ONE place (rule DECISION_RULE_P41.md §1).
+%
+% shock_defs()              the seven stage-1 arms (UNCHANGED — shock_battery / phase_attribution)
+% shock_defs('equivalence') the same seven PLUS eps_i / eps_g / eps_tot_perm for the equivalence
+%                           harness (rule DECISION_RULE_P51.md §0/§4). A MODE rather than a flag
+%                           column keeps every existing call site byte-identical (P51-A).
 %
 % shock_battery.m and phase_attribution.m both need it and a duplicated table would drift:
 % this repo's dominant failure mode is a second copy of a fact that stops matching the first.
@@ -11,6 +16,7 @@ function S = shock_defs()
 % base_kind selects the certified normalisation, restated in twin objects and reproducing
 % research/standard_shocks_2026-08-19/make_shock_csvs.m's OWN `base` definition. The
 % target_size itself is NEVER typed — it is read from shock_index.csv at run time.
+if nargin < 1, mode = ''; end
 S = struct('cert', {}, 'label', {}, 'arm', {}, 'primary', {}, 'kind', {}, ...
            'exo', {}, 'base_kind', {}, 'decay', {}, 'note', {});
 add = @(c,l,a,p,k,e,bk,d,n) struct('cert',c,'label',l,'arm',a,'primary',p,'kind',k, ...
@@ -40,4 +46,19 @@ S(end+1) = add('eps_pop_bar', 'population +1% PERMANENT (ARM B: AU_POP_L + AU_NS
 S(end+1) = add('eps_wdr', 'world demand +1% PERMANENT', '', true, 'level', ...
     {'AU_WDR_L'}, 'lr_AU_WDR_L', NaN, ...
     'AU_WDR_L is trend-extrapolated on the baseline, so a constant addition is a permanent level shift ON TOP of the trend — the de-drifted object production''s ln_wdr_dd normalises on');
+
+if strcmp(mode, 'equivalence')
+    % ---- the three run_parity shocks, restated on the SAME machinery (P51 §0.1) ----
+    S(end+1) = add('eps_i', '100bp policy-rate tightening (1 quarter)', '', true, 'res', ...
+        {'res_AU_I_GAP'}, 'q1_AU_I_GAP', NaN, ...
+        'normalised on the Q1 policy-rate innovation itself (i_au_q1 = 0.25 %/q), monetary_irf.m''s own convention; the residual enters AU_I_GAP directly so pass 2 is exact');
+    S(end+1) = add('eps_g', 'govt consumption +1% of GDP at peak', '', true, 'res', ...
+        {'res_AU_G'}, 'g_gdp_pk', NaN, ...
+        'the certified base is 100*ln_G*w_g at its Q1:40 peak; the LAUNCH-QUARTER share is used (govt_shock.m''s own w_gc choice)');
+    S(end+1) = add('eps_tot_perm', 'commodity prices +10% PERMANENT', '', true, 'res', ...
+        {'res_AU_PCOM'}, 'lr_AU_PCOM_L', NaN, ...
+        'AU_PCOM_L is a random-walk LOG level (tot_parking.m), so a Q1 residual innovation IS a permanent shift; the certified pcombar base is pcom_bar @Q399 in log-points, restated as 100*dAU_PCOM_L at the horizon');
+elseif ~isempty(mode)
+    error('shock_defs: unknown mode ''%s''', mode);
+end
 end

@@ -2,6 +2,9 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: e74c964f62c3 | repo-head: 2a1429b3 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
+> ⚠ **HISTORICAL RECORD of the §1.-133 vintage** — every measured number below is
+> [superseded] by §1.-137's consumption fidelity port (2026-08-24). Read the live reports.
+
 Rules `DECISION_RULE_P40 … P44`, each pre-registered before its run and **none edited afterwards**.
 Artefacts: `dd_twin/parity/shock_battery{.m,_report.txt}`, `phase_attribution{.m,_report.txt}`,
 the three shared helpers `shock_defs.m` / `shock_run_arm.m` / `shock_base_of.m`, and
@@ -19,12 +22,12 @@ comparison with a measured attribution for every leg, or a recorded null-port ve
 
 ```
 SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 10 leg(s);
-  TIER 2 PHASE MISS on 71; 81 of 83 TIER-3 COMPARATORS OUTSIDE BAND; 25 UNATTRIBUTED
+  TIER 2 PHASE MISS on 71 [superseded]; 81 of 83 [superseded] TIER-3 COMPARATORS OUTSIDE BAND; 25 UNATTRIBUTED [superseded]
 PHASE ATTRIBUTION: 20 of 25 LOCALISED (I 12 / H-up 2 / H-speed 3 / S 3); 5 MULTI-SOURCE; 0 OPEN
 ```
 
 91 comparable legs · 14 NULL legs named · 6 CERT-NEGLIGIBLE (4 escalated) · 11 phase-unavailable or
-object-mismatched · **T1 sign PASS 73 / MISS 10** · **T2 phase PASS 3 / MISS 71** · T3 81 of 83
+object-mismatched · **T1 sign PASS 73 / MISS 10** · **T2 phase PASS 3 / MISS 71 [superseded]** · T3 81 of 83 [superseded]
 outside the retained band, **computing no flag**.
 
 ## §2 THE FIVE RESULTS THAT MATTER
@@ -39,7 +42,7 @@ outside the retained band, **computing no flag**.
    and is the primary. This is §1.-96's disclosed **double-carry**, and it is now *sized*: not a
    labelling nuisance but the difference between a shock that can and cannot be normalised.
 2. ⭑⭑ **AND ARM B IS THE TWIN'S SINGLE BEST PARITY RESULT ANYWHERE.** A permanent +1 % population
-   gives long-run GDP **+0.862 %** against a certified **+0.963 %** — a **10 %** miss, against a
+   gives long-run GDP **+0.862 % [superseded]** against a certified **+0.963 %** — a **10 %** miss, against a
    battery in which 81 of 83 magnitude comparators sit outside a 1 % band and misses of 50–500 %
    are ordinary. **The twin reproduces production's long-run supply multiplier closely and its
    short-run demand transmission poorly**, which is a coherent and reportable property.
@@ -51,7 +54,7 @@ outside the retained band, **computing no flag**.
    was KILLED at K7** (§1.-99, a perceived persistence of 0.9863 above the measured kind-ll
    ceiling). **Attributed to a named absence; not a new defect.**
 4. ⭑ **THE `eps_ustar` GDP SIGN — the driver's flagged trap, and the one prediction I refused to
-   band — PASSES.** Twin `+0.954 % @Q71` against a certified `+0.612 % @Q12`. A NAIRU cut raises
+   band — PASSES.** Twin `+0.954 % [superseded] @Q71` against a certified `+0.612 % @Q12`. A NAIRU cut raises
    effective labour, which lifts potential (pushing the gap *down*) **and** the three investment
    targets and the employment target (pushing demand *up*); I could not sign the net from the
    equations, and the net is **positive, as production's is.** Phase misses by 59 quarters and
@@ -69,7 +72,7 @@ outside the retained band, **computing no flag**.
 
 ## §3 THE ATTRIBUTION CHAIN, AND WHY IT TOOK FOUR RULES
 
-`shock_battery` returned **25 UNATTRIBUTED** legs — refuting P-G's band of 2–12 by a factor of two,
+`shock_battery` returned **25 UNATTRIBUTED [superseded]** legs — refuting P-G's band of 2–12 by a factor of two,
 because the frozen registry covers the four parity-1 PAC hosts and **nobody had ever measured a
 phase attribution for GDP, exports, imports, unemployment or the policy rate.**
 
@@ -88,7 +91,7 @@ it comes from the one thing they share, the **baseline solve**. `twin_baseline` 
 `dynatol.f = 1e-9`, an **absolute** Newton tolerance, and `AU_PI_GAP` carries a **×100 unit bridge**,
 so K = 101 amplifies it to ~1e-7. **P43** derived the floor from the solver — §1.-81's own device
 applied in the other direction — and **made the account falsifiable**: the baseline path's own
-identity residual, measured with no differencing, is **9.4268e-08**. Solver-sized. **P44** then
+identity residual, measured with no differencing, is **9.4268e-08 [superseded]**. Solver-sized. **P44** then
 fixed three defects found by *reading* P43's output.
 
 > ⭑⭑⭑ **THE TRANSFERABLE RULE: A KILL CLAUSE THAT NAMES ITS OWN DIAGNOSIS IS A HYPOTHESIS WEARING
@@ -137,7 +140,7 @@ measurement; unexamined is not.**
 | P41 | **P41-C** `eps_s` dwelling sign on `a_ih_uc_w*AU_I_GAP` | ✅ **104.5 %**, sign `+1` vs cert `-1` |
 | P41 | **P41-D** ⭑ OPEN — 0–6 multi-source | ✅ 1 (under P41's own decomposition) |
 | P41 | **P41-E** unemployment ≥ 90 % `AU_Y_GAP` | ⛔ **REFUTED — and the refutation exposed the own-lag defect** |
-| P43 | **P43-A** ⭑ the falsifier | ✅ **9.4268e-08**, solver-sized |
+| P43 | **P43-A** ⭑ the falsifier | ✅ **9.4268e-08 [superseded]**, solver-sized |
 | P43 | **P43-B** no assert fires | ✅ |
 | P43 | **P43-C** ≤1 node above 10 % of floor | ⚠ **HOLDS VACUOUSLY** — `AU_PI_GAP`, the node it was about, is never visited |
 | P43 | **P43-D** ⭑ OPEN — chains at `AU_HH_COR` | ✅ **ANSWERED: 5 of 20** |

@@ -266,12 +266,14 @@ def authority():
 # invisible to this guard -- that is Check P's trade, made knowingly.
 REGISTRY = [
     # -- dd_twin/README.md, the trap ledger's live 1.-118 entry
+    # P49 (§1.-137): the §1.-118 re-pin sentence is [superseded] in the README; these three
+    # rows now guard the P49 re-pin sentence that replaced it as the live claim.
     ('README 6.2 business inv peak', 'dd_twin/README.md',
-     r'twin-PF business inv \*\*-0\.0703 @Q11 -> (-[\d.]+) @Q12\*\*', ('pf62', 'business inv')),
+     r're-pinned the exhibit again\*\*: business inv \*\*(-[\d.]+)\*\*', ('pf62', 'business inv')),
     ('README 6.2 GDP peak', 'dd_twin/README.md',
-     r'GDP -0\.1554 @Q20 -> (-[\d.]+) @Q19', ('pf62', 'GDP')),
+     r're-pinned the exhibit again[^\n]*GDP \*\*(-[\d.]+)\*\*', ('pf62', 'GDP')),
     ('README parity-1 business inv %', 'dd_twin/README.md',
-     r'parity-1 business inv \*\*6\.45 -> ([\d.]+) %', ('p1pct', 'business inv')),
+     r'parity-1\s+business inv \*\*([\d.]+) %\*\*', ('p1pct', 'business inv')),
     # -- the standing roadmap ledger (stage-6 row)
     ('roadmap LEG C after flip', 'research/NEXT_SESSION_dd_twin_roadmap.md',
      r'LEG C 1\.177e-04 -> \*\*([\d.]+e-\d+)\*\* \(better\)', ('pf', 'legc')),
