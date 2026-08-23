@@ -34,7 +34,7 @@ pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 
-BASE = {'none', struct('trend', true); 'hosts/12', struct('trend', true, 'res_carry','hosts','res_window',12)};
+BASE = {'none', struct('res_carry','none', 'trend', true); 'hosts/12', struct('trend', true, 'res_carry','hosts','res_window',12)};
 A = cell(2,1);
 for k = 1:2
     [ik, ivk, exk, lk] = twin_baseline(2*T, BASE{k,2});

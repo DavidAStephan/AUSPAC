@@ -1,0 +1,39 @@
+CHECK U SECTION 3 — CONTROLS (rule P25 clause K5, prediction P-C)
+run: 2026-08-23 09:43:19
+
+⭑⭑ THESE ARE RETROSPECTIVE CONTROLS, NOT PLANTED ONES, AND THAT IS THE POINT.
+A guard that fires on a defect somebody wrote FOR it proves the plumbing works. A guard
+that fires on a REAL historical defect it did not help find — on the untouched report
+vintage that carried it — is evidence about the CLASS. Both defects below were found by
+hand, one of them five sessions after it was written.
+
+== BASELINE (live tree, both defects corrected at the generator) ==
+[twin-irf] Check U -- the twin exhibit numbers and declared defaults
+  S3 INTRA-REPORT CONSISTENCY: 0 claim(s) checked against their own walls
+[twin-irf] Check U PASS.
+
+== CONTROL 1 — the PRE-P24 report (the §1.-119 'prices miss sign' defect) ==
+  S3 A REPORT CONTRADICTS ITS OWN WALLS:
+  parity-1 prices sign-vs-phase      prose asserts "sign"                       but the wall reads true
+      the summary says prices miss SIGN; WALL P8 is the sign verdict
+  parity-1 phase on investment legs  prose asserts "both investment legs"       but the wall reads false
+      the summary claims phase is exact on business investment; WALL P5q decides it
+  -> Check U:   The generated reports are authoritative. Re-run the twin battery, then correct
+
+== CONTROL 2 — commit 6d4a5587, the vintage that INTRODUCED the phase claim ==
+   (P5q read false — Q13 vs Q11 — on that very report, so the sentence was false when
+    written; and the §1.-97 term-structure fossil was live there too)
+  S3 A REPORT CONTRADICTS ITS OWN WALLS:
+  parity-1 phase on investment legs  prose asserts "both investment legs"       but the wall reads false
+      the summary claims phase is exact on business investment; WALL P5q decides it
+  parity-1 term-structure absence    prose asserts "THERE IS STILL NO TERM STRUCTURE IN THE TWIN" but the wall reads true
+      the §1.-97 fossil; WALL P13 reads whether the long rate responds at all
+
+
+== RESTORE VERIFICATION ==
+  monetary_irf_report.txt restored byte-identical : true
+[twin-irf] Check U PASS.
+
+VERDICT: section 3 catches BOTH known historical instances of the class, unaided, on the
+untouched report vintages that carried them — including the §1.-97 fossil that took five
+sessions to find by hand. K5 satisfied for section 3; prediction P-C HELD.

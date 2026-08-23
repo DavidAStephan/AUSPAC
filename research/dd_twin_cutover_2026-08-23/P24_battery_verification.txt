@@ -1,0 +1,97 @@
+P24 BATTERY VERIFICATION — rule DECISION_RULE_P24.md clauses K1/K2/K4
+run: 2026-08-23 09:24:56   baseline: research/dd_twin_cutover_2026-08-23/pre/
+
+== K1 — THE ELEVEN TOKENS (driver §7 list, verbatim) ==
+  UNCHANGED  pf_phase0_report.txt
+             PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+  UNCHANGED  pf_phase2_report.txt
+             PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+  UNCHANGED  pf_monetary_irf_report.txt
+             PF PARITY (§6.2 monetary, twin-PF vs ll-R1): WALLS MISS — MEASURED, ATTRIBUTED
+  UNCHANGED  pf_e2_e3_report.txt
+             PF E2/E3 (§6.3): ALL WALLS PASS
+  UNCHANGED  pf_gates_twin_report.txt
+             PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+  UNCHANGED  pilot_gate_report.txt
+             PILOT GATE: ALL PASS
+  UNCHANGED  monetary_irf_report.txt
+             PARITY 1 (monetary, eight legs): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE
+  UNCHANGED  tot_parking_report.txt
+             PARITY 2 (permanent ToT parking): ALL WALLS PASS
+  UNCHANGED  govt_shock_report.txt
+             PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+  UNCHANGED  cutover_package_report.txt
+             CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+  UNCHANGED  rb3a_probe_report.txt
+             RB3A PROBE: KILL at K2 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+
+== K2 — LINE DIFF vs baseline, prose adjudicated ==
+  pf_phase0_report.txt                 4 changed line(s), 2 non-stamp
+  pf_phase2_report.txt                 2 changed line(s), 0 non-stamp
+  pf_monetary_irf_report.txt          40 changed line(s), 38 non-stamp
+  pf_e2_e3_report.txt                  9 changed line(s), 7 non-stamp
+  pf_gates_twin_report.txt             2 changed line(s), 0 non-stamp
+  pilot_gate_report.txt                2 changed line(s), 0 non-stamp
+  monetary_irf_report.txt             10 changed line(s), 8 non-stamp
+  tot_parking_report.txt              36 changed line(s), 34 non-stamp
+  govt_shock_report.txt                2 changed line(s), 0 non-stamp
+  cutover_package_report.txt          22 changed line(s), 20 non-stamp
+  rb3a_probe_report.txt                2 changed line(s), 0 non-stamp
+
+  (diff counts a changed line TWICE — once as `<`, once as `>`.)
+
+  Adjudication of every non-stamp line, by report:
+    pf_phase2 / pf_gates_twin / pilot_gate / govt_shock / rb3a : ZERO non-stamp lines.
+    pf_phase0                : 1 line, a WALL-CLOCK timing (2.1 s -> 1.6 s). Not a result;
+                               it varies run to run and is not a wall.
+    pf_monetary_irf          : header prose + the LEG C disclosure, now READ from
+                               pf_phase2_report.txt (1.183e-04 typed -> 7.539e-05 read),
+                               + the corrected §6.2 attribution. All eight peaks, both
+                               solve residuals, the cross-check and fx_ok BIT-IDENTICAL.
+    pf_e2_e3                 : header prose + the new resolved-baseline block. No result moved.
+    monetary_irf             : baseline description (typed -> resolved), the price magnitude
+                               (typed 3.6% -> DERIVED 42.3%), sign->phase. Every wall,
+                               peak and magnitude-table row BIT-IDENTICAL.
+    tot_parking              : the T7-D prose block. WALL T7 -0.00507, the history twin,
+                               U_GAP/I_GAP, the ledger and every parking wall BIT-IDENTICAL.
+    cutover_package          : baseline description + the §6 block, now READ from the three
+                               exhibit reports. Every shock-battery row BIT-IDENTICAL.
+
+== ⛔ A LATE FINDING, RECORDED WHERE IT HAPPENED ==
+  `rb3a_probe` was run LAST to close the eleventh token, and it left
+  `dd_twin/model/consumption_joint_mce.mod` in its COUNTERFACTUAL state — it calls
+  build_joint_mce(struct('fin', true)) and does not restore, against a FIN_DEFAULT of false,
+  so AU_I10Y_GAP was left as the 40-quarter forward average. Detected by `git status` on a
+  TRACKED generated artefact; NO gate reads it, NO token moves, and the probe prints
+  `KILL at K2` either way. Restored by re-running probes/run_pf_battery.m (its pf_phase2_probe
+  leg calls build_joint_mce() with no argument); `git diff` on the file is now EMPTY.
+  This is the twin's instance of the production hazard CLAUDE.md already documents ("running
+  the REGIME=1 gate LAST leaves the build artefacts in MCE state"). Trap written into
+  dd_twin/README.md. ⚠ RUN rb3a_probe BEFORE THE PF BATTERY, NEVER AFTER.
+  ⚠ Also recorded: a report read taken while the battery was still flushing showed
+  pf_monetary_irf_report.txt truncated and TOKENLESS. It was mid-write. Re-read after the run
+  settled: 104 lines, token present. Judge a report only after its run has finished.
+
+== K4 — CLAUSE 10, the accuracy-regression check ==
+  tot_parking_report.txt               1 solve(s), 1 differing
+
+K4 CLAUSE 10: 10 relres readings compared; worst degradation factor = 0.0261 at tot_parking_report.txt (5.153e-10 -> 1.346e-11)
+VERDICT: PASS — no solve worse than its pre-change value by more than one order
+  ⚠ The one differing reading is in tot_parking's PROSE — the §1.-107 LEG B figure
+    (5.153e-10) replaced by §1.-115's stall figure (1.346e-11) in the corrected kill-chain
+    narrative. Both are QUOTED HISTORY, not achieved residuals. NO SOLVE MOVED.
+
+== K3 — CHECK U on the corrected tree ==
+  S1 EXHIBIT NUMBERS: 11 registry claim(s) checked
+
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 8 candidate claim(s) swept
+
+[twin-irf] Check U PASS.
+
+== CHECK T and CHECK V, unchanged by this pass but re-run ==
+    re-detected and refuted by blocks/supply.mod : True
+
+CHECK T: PASS
+    value mismatch against the live 0.9615795805 : True
+
+CHECK V: PASS

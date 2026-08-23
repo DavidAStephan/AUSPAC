@@ -53,7 +53,12 @@ tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 
 % EVERY leg is res_carry = 'none' — THE SHIPPED CONVENTION. This failure is not the convention's.
-NONE = struct('trend', true);
+% ⚠⚠ PINNED AT §1.-121. §1.-118 made res_carry='hosts' the twin_baseline DEFAULT, so this
+% control arm — whose whole purpose is to be the UN-CARRIED baseline — silently became a
+% CARRIED one and duplicated the arm it exists to be compared against. THIRTEEN more went the
+% same way in that one flip: the 8th instance of "PINNING IS NOT A ONE-TIME ACT" (§1.-107),
+% and the largest. A convention a config NAMES, it must PIN. Check U section 4 enforces it.
+NONE = struct('res_carry','none', 'trend', true);
 LEG = {'400 default', 400, TOL_DEF;   '400 tight',  400, TOL_TIGHT; ...
        '520 default', 520, TOL_DEF;   '520 tight',  520, TOL_TIGHT};
 NL = size(LEG,1);

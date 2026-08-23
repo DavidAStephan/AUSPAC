@@ -1295,6 +1295,188 @@ for the production model.**
   a one-time act", applied to a **report** rather than to an option. Both successors re-derive the
   field independently and **cross-check `WHOLE` against `pf_solve_fp`'s own `d.relres`** (0.00e+00
   in every leg), which is what makes a re-derivation admissible as evidence.
+- ⭑⭑ **THE PARITY RECORD IS FROZEN AND HASHED — `python3 dd_twin/aux/check_frozen_parity.py`
+  (CHECK W).** §1.-68 accepted losing the R1/R2 BK uniqueness certificate **on the understanding
+  that the parity record carries the evidence instead**; that trade is only real if the record
+  cannot move. `dd_twin/parity/frozen_parity_record/` holds the eleven reports with a SHA-256
+  each, the twin `.mod`'s hash, and **the verdict token each carried when frozen**.
+  ⚠⚠ **The `SEALED` flag changes what a difference MEANS**: unsealed (now) drift is a NOTE, since
+  the battery legitimately re-runs; **sealed (at cutover) drift is a FAILURE**. Refresh with
+  `freeze_parity_record.py` — which **refuses to re-take a sealed record**, because a post-cutover
+  re-run is a register decision, not a command-line flag. ⚠ Never refresh to make a NOTE quiet:
+  read what moved first.
+  - ⭑ **A GUARD THAT THROWS ON THE VERY DEFECT IT DETECTS REPORTS NOTHING AT ALL.** Check W's own
+    control deleted a frozen report; S1 detected the absence correctly and S2 then died with
+    `FileNotFoundError` **before any verdict printed**, because the first draft guarded only the
+    LIVE side. Guard **both** sides of every comparison.
+- ⭑⭑ **THE TWIN HAS A MODEL OBJECT SINCE §1.-123** — `matlab -batch "addpath('dd_twin/aux');
+  export_twin_model_object"` → `dd_twin/aux/twin_model_object.json` (**129 endo / 49 aux / 47 exo
+  / 240 param**; the 240 cross-checks against Check V's independently counted 240). It is written
+  to **production's own schema deliberately**, so a consumer check is re-pointed by changing ONE
+  path. `python3 dd_twin/aux/check_repoint_readiness.py` costs that swap per check.
+  - It **does not compile or solve**: it truncates `+consumption_joint/driver.m` at the first
+    `save([M_.dname...)`, the first line touching the build directory — the twin's analogue of
+    production's cut at `stoch_simul`.
+  - ⚠ **TWO STALE-BUILD TRIPWIRES, and the second has no production analogue**: the `.mod` must
+    not be newer than the compile it is stamped onto (production was bitten live 2026-08-04), AND
+    — because the twin's `.mod` is **GENERATED** by `build_joint.m` — it must not be **older than
+    any block**, or the object describes a superseded model **while hashing clean**.
+  - ⚠⚠ **SCHEMA-READY IS NOT SEMANTICALLY READY.** Appendix C/D would describe 240 parameters
+    instead of 735; `check_paper_dims` goes RED until the RDP is rewritten; Check J's zero-loaded
+    sweep needs re-SCOPING, not re-pointing, because the twin mints its expectation vectors at
+    build time. **Conflating the two turns a one-line re-point into a silent content change.**
+- ⚠⚠⚠ **A MENTION IS NOT A READ** (§1.-123). The re-point sweep's first draft asked "does this
+  file contain the string `model_object.json`?" and returned **READY for
+  `check_target_convention.py`, whose own line 89 says it reads `au_pac.mod` only**. That is
+  **CLAUDE.md's documented `find_dead_names` failure in a new place** — *"is this name mentioned
+  in any source?"* versus *"does the code read it?"*, and the first is the one you ask by
+  accident. Detection now runs on the **AST** with docstrings excluded, and the hand-maintained
+  table is **cross-checked against it**. **A verdict from evidence that was never gathered is
+  worse than no verdict.**
+
+- ⛔⛔ **A STOPPING-RULE CHANGE CAN BE NUMERICALLY PERFECT AND STILL FAIL A GATE** (§1.-122,
+  `probes/pf_coexist_probe.m`). Extending the per-equation rule to the legacy call sites moves
+  **no number** — `relres` bit-identical on all four live solves, factor **1.000** — and
+  `TOL_REL` is **not load-bearing** anywhere shipped (`absres/dynatol.f` 0.001–0.011; Newton
+  overshoots the ∞-norm wall by 100–1000× and lands at its own floor). **But 1 of 4 solves flips
+  its `ok` flag at unchanged accuracy**, and `pf_gates_twin.m:58` computes
+  `okw1solve = dC.ok && dW.ok`, so **a gate reads `d.ok`**.
+  - On the per-equation path **`d.ok` is the LAST BURST's Dynare status, not a convergence
+    verdict.** All four legs return `pereq_mode = STALLED` and none returns `CONVERGED`, because
+    `pereq = 0` means *run to the fixed point* and the exit **is** the stall. **The only
+    correctness test on either path is `d.relres`** — §1.-95's distinction, now confirmed on the
+    live legacy solves rather than asserted.
+  - **So the cost of extending is a GATE-SEMANTICS REWRITE, not an accuracy loss**, and it is
+    invisible in every residual. Every site testing `d.ok` must be re-pointed at `d.relres`
+    against its wall, or the wrapper must synthesise `ok` from `relres`.
+  - ⭑ **The negative-control coverage gap is CLOSABLE**: `opt.maxit` routes controls to the legacy
+    path by design (`pf_solve_ramp.m:45`), and a per-equation analogue at **`outer_max = 1`**
+    fires (`relres` Inf, mode `DIVERGED`). An extension need not ship a wall nobody has seen fire.
+- ⚠⚠⚠ **A PROBE THAT REPRODUCES THE CALL BUT NOT THE SEED IS NOT MEASURING THE SHIPPED OBJECT.**
+  `pf_coexist_probe` run 1 called `pf_solve_twin` **cold** at T = 200 and diverged — `err. = NaN`
+  for 148 iterations — which is §1.-88's recorded *"cold flat guesses DIVERGE trend-ON"*. **No
+  exhibit does that**: every live legacy solve is warm-started (from the ramped seed, from the
+  converged no-shock path, or from a grown T = 100 solve). **The warm start is as much part of
+  "the shipped configuration" as the tolerance is, and it is the part invisible in the call
+  signature.** Same class as §1.-121's tolerance pin, one level out: *"check it was measured in
+  THIS configuration"* has to include the **seed**.
+
+- ⛔⛔ **A CONFIG THAT NAMES A CONVENTION MUST PIN IT — `NONE = struct('trend', true)` IS NOT A
+  `none` ARM.** §1.-118 made `res_carry='hosts'` the default and **fourteen probe control arms**
+  labelled `'none'` silently became CARRIED arms, each duplicating the arm it exists to be
+  compared against and **reporting a difference of zero as a finding**. Nothing could see it: a
+  struct OMISSION is not a prose claim, no number moved, no token changed. **8th instance of
+  "PINNING IS NOT A ONE-TIME ACT" (§1.-107) and the largest.** All fourteen pinned at §1.-121;
+  **Check U section 4** now enforces it, with a **retrospective** control (run against `HEAD` it
+  reports all fourteen). ⚠ Latent, not live — no battery item was affected.
+- ⚠⚠⚠ **A REPRODUCTION CONTROL THAT PINS A TOLERANCE IS RETIRED BY AN ADOPTION THAT OVERRIDES
+  THAT TOLERANCE.** `pf_solve_pereq.m:74` reads `o.tolrel = 1e-15;  % unconditional: a caller's
+  own tolrel must not re-loosen the inner wall` — §1.-117's fix, working as designed. So
+  `pf_legb_probe`'s leg A can never reproduce §1.-107's `5.153e-10` again and its **`VOID` token
+  will fire forever**, *reading like a failed run while being the consequence of an intended
+  change*. **9th D-FLOOR instance** (§1.-116), and §1.-121's own rule imported it, making 10.
+  **Check the SOLVER, not only the convention and the tolerance, before quoting a threshold.**
+- ⭑⭑ **THE THIN-NEIGHBOURHOOD CAVEAT IS HALVED, NOT RETIRED (§1.-121).** `pf_legb_probe` LEG C
+  (`PESTAR` at 2T = 520) **now converges** under the per-equation rule — 201 iters/1.143e-11 →
+  **4 iters/4.635e-16**, `absres/dynatol.f` 0.141, i.e. Newton overshot its wall and landed at its
+  own floor. LEG D (LEG B against its OWN fixed point at T = 200) is **bit-identical** to §1.-114
+  and still does not. ⭑ **The ratio separates them**: leg C's old 1.098 was *wall-bound* — a
+  stopping-rule failure, which is what the per-equation rule cures — while leg D's 2.483 means the
+  residual **never got under the wall at all**, so it fails to descend rather than stopping early.
+  Different objects, which is why they were never predicted to move together.
+
+- ⭑⭑⭑ **THE PARITY WALLS ARE THREE TIERS SINCE §1.-120** (the principal's ruling, option C).
+  **TIER 1 STRUCTURAL** (sign, `fx_ok`, direction legs) **BLOCKS**. **TIER 2 PHASE**
+  (peak quarter) **BLOCKS** — and is currently **RED**, 4 of 4. **TIER 3 MAGNITUDE** is a
+  **COMPARATOR**: the 1e-2 (twin-R0) and 5e-2 (twin-PF) bands are retained and printed with each
+  leg's multiple of the band, and compute **no flag**.
+  ⚠⚠ **THE COST, AND IT IS NOT SOFTENED: THE TWIN HAS NO BLOCKING TEST THAT ITS RESPONSES ARE
+  THE RIGHT SIZE.** By the 2026-08-18 ruling's own test — *does a gate script compute a pass/fail
+  flag from it?* — magnitude stopped being a wall. What justifies it is that every miss is
+  attributed to belief-layer content MEASURED ABSENT AND PERMANENT, so a blocking magnitude wall
+  tests the roadmap and not the model. **Scope: `monetary_irf.m` and `pf_monetary_irf.m` ONLY** —
+  `pf_gates_twin`'s `W3e` is a jumper-reversion CORRECTNESS wall and was not touched.
+  - ⛔ **A DEMOTED TIER MAY NEVER MAKE A TOKEN GREENER.** Seven and eight legs stopped being
+    tested; a bare `WALLS PASS` headline would have been the §1.-56 failure in its purest form.
+    Every token names the tier-3 count, at every read.
+  - ⚠⚠⚠ **KNOWING A CLASS EXISTS DOES NOT PROTECT YOU FROM IT; ONLY A MECHANICAL CHECK DOES.**
+    §1.-119 established that a report's attribution paragraph is where a ruling gets decided.
+    One pass later I read a *different* paragraph in the *same report* — *"PHASE exactly on both
+    investment legs"*, contradicted by `WALL P5q`/`P7q` on the screen above — and carried it into
+    the decision memo the principal ruled the wall question on. It was **false when written**
+    (`git show 6d4a5587`). **Phase was therefore NOT demoted**: the premise for including it in
+    the structural set had failed, and demoting it anyway would have been "widen until green"
+    arriving inside an executed ruling.
+  - ⭑⭑ **CHECK U SECTION 3 tests a report's prose against its OWN wall verdicts**, by explicit
+    registry (claim phrase ↔ deciding wall ID). It catches all three known instances of the class
+    **unaided, on untouched report vintages** — including the §1.-97 fossil that took five
+    sessions to find by hand. ⭑ **Retrospective controls beat planted ones**: nothing about those
+    reports was written for the test.
+  - ⚠ **A `[superseded]` MARKER NEEDS A MULTI-LINE WINDOW.** Section 3's first run fired on the
+    §1.-97 fossil where the report QUOTES it in order to correct it — with the marker on the
+    following line, because the quote is reflowed prose. The marker travels with the sentence,
+    not with the line.
+
+- ⛔⛔ **`rb3a_probe` LEAVES `consumption_joint_mce.mod` IN ITS COUNTERFACTUAL STATE. RUN IT
+  BEFORE THE PF BATTERY, NEVER AFTER** (§1.-119, hit in practice). It calls
+  `build_joint_mce(struct('fin', true))` at `rb3a_probe.m:43` and does **not** restore the
+  default, so the generated MCE model is left with `AU_I10Y_GAP` as the **40-quarter forward
+  average** (the model-consistent EH) instead of `au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1)`.
+  `build_joint_mce`'s own `FIN_DEFAULT` is **false**. Any later `pf_*` run that does not itself
+  rebuild would read the probe's counterfactual and report it as the twin.
+  **This is the twin's instance of the hazard CLAUDE.md documents for production** — *"running
+  the REGIME=1 gate LAST leaves the build artefacts in MCE state, and two battery items read
+  them"*. Same shape, different model, and it was not written down here until it happened.
+  **The fix is not to adjudicate the numbers — regenerate at the default** by re-running
+  `probes/run_pf_battery.m` (its `pf_phase2_probe` leg calls `build_joint_mce()` with no
+  argument), then confirm `git diff dd_twin/model/consumption_joint_mce.mod` is empty.
+  ⚠ **`git status` is the detector here, and only because the file is TRACKED.** No gate reads
+  it, no token moves, and the probe still prints `KILL at K2` either way.
+
+- ⭑⭑⭑ **THE TWIN HAS A CHECK P ANALOGUE SINCE §1.-119 — `python3 dd_twin/aux/check_twin_irf.py`
+  (CHECK U). Run it after any battery re-run, and after editing any doc that quotes a twin peak.**
+  S1 is an **explicit claim registry** (production's Check P doctrine): each entry names a claim
+  site, a regex, and the report quantity it must equal, so false positives are impossible and an
+  unguarded claim shows up as a **visible registry gap** rather than as silence. S2 checks every
+  prose statement of a twin option's **DEFAULT** against the live assignment, with a hand-adjudicated
+  ratchet in `aux/twin_irf_pin.txt`. ⚠ It reads GENERATED reports — **run the battery first**; a
+  report older than its generator is the one thing it cannot detect.
+  - ⚠⚠⚠ **A REPORT'S ATTRIBUTION PARAGRAPH IS WHERE A RULING IS ACTUALLY DECIDED, AND IT IS THE
+    LEAST-GUARDED TEXT IN THE PROJECT.** The §6.2 exhibit — the artefact the stage-6 wall
+    ratification reads — closed with *"These close at stage 3 ... it is the measured pre-stage-3
+    record"* when **stage 3 closed at §1.-100 and the misses did not close**, and repeated
+    *"business investment has no term-structure channel into its target"* which **§1.-97 had
+    already refuted in the parity-1 report that sentence cites as its source**. Every wall in that
+    exhibit was green-or-attributed and every number was live. Check T is blind to it by its own
+    stated limit: the phrase names no `AU_*` variable in its window.
+  - ⚠⚠ **A FLIP'S PROSE DEBT IS PAID AT THE FLIP OR NOT AT ALL.** §1.-118 marked two paragraphs
+    `[superseded]` and added its ruling note, and still left `twin_baseline.m`'s header, its
+    enumerated option list and its `res_window` line stating the OLD defaults as current — five
+    stale statements in the file the flip shipped in, one of them eighty lines above the
+    assignment it contradicted.
+  - ⭑⭑ **DERIVE, DON'T RESTATE.** `twin_baseline` now returns a **fifth output** `desc` — the
+    options **this call actually resolved** (purely additive; four-output call sites untouched) —
+    and `pf_exhibit_setup` passes it on as `S.bdesc`. Four reports print the baseline they RAN
+    instead of typing one; `cutover_package`'s §6 block READS the three exhibit reports; the price
+    magnitude and the horizon disclosure are computed. A corrected sentence goes stale at the next
+    flip; a derived one cannot. (What it replaced: *"all residuals zero except the shock"* in two
+    reports, `trend-OFF` in three files, a typed **3.6 %** where the live pair gives **42.3 %**,
+    and *"prices miss sign"* three lines above the same report's *"SIGN passes on ALL EIGHT legs"*.)
+  - ⚠⚠ **A READ THAT LOOKS RIGHT DOES NOT ANNOUNCE ITSELF.** A LEG C read anchored on the string
+    `"LEG C"` picks up a **narrative 4.977e-03 six screens above the wall line** — two orders wrong
+    — and that loose pattern had already gone into `pf_monetary_irf.m` before its own guard caught
+    it. Anchor a report read on the **wall line**, where the statistic and its wall appear together.
+  - ⚠ **A GUARD'S OWN EXPLANATION IS PART OF THE CORPUS IT SCANS.** Writing *"the bug was a comment
+    reading `DEFAULT 'none'`"* into `twin_baseline.m` put a `DEFAULT 'none'` in the file, and the
+    unanchored regex read it as the declaration. Anchor every prose pattern on its option name.
+  - ⚠ **THE UNICODE MINUS IS NOT COSMETIC.** Twin docs write peaks with U+2212 (−) and arrows with
+    U+2192 (→). A registry written in ASCII matched **nothing** and reported five "claim not found"
+    gaps that read like registry drift. Normalise both sides.
+  - ⛔ **`tot_parking`'s T7-D BLOCK IS NOW A TAUTOLOGY** and is labelled as one: it was built to run
+    `'hosts'`/12 as a counterfactual against a `'none'` wall, and §1.-118 made `'hosts'`/12 the
+    default, so it re-derives WALL T7 and reports that it agrees with itself. **Left computing
+    exactly what it computed** — inverting the counterfactual is a BEHAVIOUR change, not a prose fix.
+
 - ⭑⭑⭑ **THE PROJECTION CARRIES THE PAC HOST RESIDUALS SINCE §1.-118**: `twin_baseline`'s defaults are
   `res_carry = 'hosts'`, `res_window = 12` (the trailing 12-quarter mean). **`WALL T7` +0.06330 →
   −0.00507 : true** and **`PARITY 2` reads `ALL WALLS PASS`** — and **WALL T7 WAS NEVER TOUCHED**,
@@ -1615,3 +1797,152 @@ for the production model.**
 - Coefficient policy unchanged from production: impose targets, estimate speeds, disclose
   calibrations. Twin estimates are never tuned toward production values; parity is
   adjudicated at the IRF/property level (§6 of the scoping doc).
+
+### ⚠⚠⚠ `AU_PIW_GAP` IS AUTONOMOUS — a LIVE-WEIGHTED, PERMANENTLY-INERT TARGET COMPONENT (§1.-125)
+
+```
+AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1) + res_AU_PIW_GAP     (consumption_joint.mod:768)
+```
+
+The wage-inflation gap enters the **price target** at `a_pQ_w_w`, a weight ported from
+production's **dominant** price loading `a_pQ_w = 0.4367` — and it is **an AR(1) in its own
+residual with no driver whatever**, so `a_pQ_w_w*AU_PIW_GAP` contributes **exactly zero** to every
+shock the twin can produce. Swept over all seven composite targets, **it is the only autonomous
+component in the twin** (`probes/phase_probe.m` SECTION 3b re-runs the sweep).
+
+⚠⚠ **THIS IS THE BLIND SPOT `CLAUDE.md` NAMES FOR CHECK J, IN ITS OWN WORDS**: the guard catches
+*"the coefficient is orders of magnitude too small"* and **not** *"the coefficient is fine but the
+state never moves"*. Check J cannot see it, Check T does not ask, and **no twin guard asks either.**
+
+⭑ **THE CHERRYPICK CONVENTION HAS A FIFTH MEMBER THAT WAS NEVER COMPLETED.** Six perceived
+companion states receive a **realized** law from another block at cherrypick — `AU_I_GAP` (Taylor
+rule), `AU_Y_GAP` (supply identity), `AU_HD_GAP` (dwelling stock), `AU_PI_GAP` =
+`100*diff(log(AU_PQ))−AU_PIBAR`, `AU_U_GAP` (Okun), `AU_RKB_GAP` (10-year). **`AU_PIW_GAP` alone did
+not**, so its *perceived* AR(1) silently does double duty as the realized law. The analogous
+realized law is **constructible from objects already in the model** — the twin has a wage host
+`AU_W`, exactly as it has a price host behind `AU_PI_GAP`.
+
+⚠ **PARTLY KNOWN, AND THE OVERLAP MATTERS.** §1.-73 and this file (the perceived-persistence note
+above) already disclose that `AU_PIW_GAP`'s **minted h** is the twin's weakest (ρ 0.0117, "nearly
+white") and `pilot_gate` WALL 6 walls it at ratio 4.311e-03. **That is a weaker claim about the
+EXPECTATION weight.** This one is about the **state having no driver**: not weak, **dead**.
+
+⚠ **SCOPE — do not overclaim it.** The twin's wage→price channel is **not** absent: `AU_PQ_O` reads
+`AU_W` directly (§1.-75/-76) and the host carries `au_pq_ulc_sr*diff(log(AU_COE/AU_YER))` at
+157,670x on the drop-one control. What is dead is the **component**, specifically. **Not fixed** —
+wiring a dead channel is a model change and it sits in STAGE 5's debt ledger with its own ruling.
+
+### PHASE PARITY: WHAT IS RULED, AND WHAT MAY NOT BE RE-CHASED (§1.-125)
+
+All four peak-quarter legs carry a **measured** attribution and **phase stays BLOCKING and RED on
+all four** — which is the ruled outcome, not an open item:
+
+| leg | twin | cert | verdict |
+|---|---|---|---|
+| business inv | Q15 | Q11 | **(A) SPEED-EXPLAINED → S-3** — reachable at `au_ecm_pac_binv` ≈ 0.0848 |
+| dwelling | Q11 | Q7 | **(A) SPEED-EXPLAINED → S-3** — reachable at `au_ecm_pac_ih` ≈ 0.1827 |
+| consumption | Q30 | Q10 | **(C) STAYS RED** — unreachable at any speed in range |
+| prices | Q37 | Q5 | **(C) STAYS RED** — unreachable at any speed in range |
+
+⛔ **THE TWO S-3 LEGS ARE NOT A LICENCE TO RE-ESTIMATE.** They are *new economics*, recorded as
+sized opportunities; production's speeds are estimated on a **different object** (§1.-71: 0.1313 vs
+0.2006, "same order, different thing") and *never impose a stylised fact against a significant
+estimate*.
+
+⛔ **AND THE TWO (C) LEGS MUST NOT BE DEMOTED ON "THE FORCING IS LATE".** Their targets *do* peak
+late (Q28, Q27) — but the lateness is dominated by a component whose **derived** reference closure
+reaches a twin PAC host (`AU_HH_OCOR_L` 86.1 %, `AU_PQ_O` 99.9 %). That is **the same estimated-speed
+fact restated one equation upstream**, not measured-permanent absent belief content, and demoting on
+it would launder a speed result as a structural absence.
+
+⚠ **AND WHEN YOU CLASSIFY, DERIVE — DO NOT TYPE.** PASS 31 hand-typed those `[ENDOG]` flags and got
+two wrong (`AU_PI_GAP` reads `AU_PQ`; `AU_YH_RATIO` reads `AU_U_GAP`/`AU_Y_GAP`). The verdict
+survived, but a typed classification **inside an instrument** is this repo's dominant failure mode
+wearing a lab coat.
+
+### CHECK X — `dd_twin/aux/check_twin_structure.py` (§1.-126), and the two traps it was built from
+
+```
+python3 dd_twin/aux/check_twin_structure.py [--controls]
+```
+
+Three questions nothing else in the twin's guard set asks, all answered from the compiled model's
+own equations, MATLAB-free, all ratcheted against `dd_twin/aux/twin_structure_pin.txt`:
+
+* **X-S1** autonomous composite-target components — **closes the blind spot `CLAUDE.md` names for
+  Check J in its own words** (*"the coefficient is fine but the state never moves"*).
+* **X-S2** declared-but-unread names, asking **Dynare's** question ("does an equation read it?").
+* **X-S3** perceived-state completion — every non-O-target companion member must get a **realized**
+  law from another block at cherrypick.
+
+⛔ **`CHECK X: 2 OPEN/FAIL item(s)` IS THE EXPECTED TOKEN, NOT A REGRESSION.** `AU_PIW_GAP` is
+seeded **OPEN** in the pin because it is an **unpaid debt** (Stage 5), and an OPEN entry is
+reported on **every** run until it is paid or re-adjudicated. Do not "fix" the token by flipping it
+to `EXPECTED`.
+
+⚠⚠⚠ **TRAP 1 — ASK A LIVENESS QUESTION OF THE HAND-WRITTEN SOURCE, NEVER OF THE GENERATED ONE.**
+X-S2's first draft asked "declared but unread?" of `model/consumption_joint.mod` and returned **0 of
+367** — **a pass that could not have failed**, because the joint model is *generated* by
+`aggregate()` and a generator emits only what it references. It now sweeps the 19 hand-written
+`dd_twin/blocks/*.mod`, which are the twin's analogue of production's hand-written `au_pac.mod`.
+
+⚠⚠ **TRAP 2 — `@#for … in …` LOOPS LIVE *INSIDE* THE BLOCKS' DECLARATION SECTIONS.** A declaration
+parser that strips `//` comments but not `@#` directives reads the preprocessor's own keywords as
+declared names: the second draft reported **10 dead names, all the token `in`**. Strip `@#` from the
+declaration text as well as from the body.
+
+### STAGE 1 OF THE RDP DRIVER: FIVE TRAPS FROM THE SIX-SHOCK PARITY BATTERY (§1.-133)
+
+`parity/shock_battery.m` (+ `phase_attribution.m`, and the shared `shock_defs.m` /
+`shock_run_arm.m` / `shock_base_of.m`) compare the twin against the six certified standard shocks
+that had no comparison, and record the `eps_ibar_us` **null port**. Run them BY NAME with CWD =
+`dd_twin/model/` through `parity/run_shock_battery.m` / `run_phase_attribution.m`. Neither writes a
+sealed report and neither re-runs a battery item.
+
+⚠⚠⚠ **A NAMED COUNTERPART IS NOT NECESSARILY A NORMALISABLE ONE, AND `AU_POP_L` IS THE CASE.** The
+driver's own §2 table gives `AU_POP_L` as the twin's `eps_pop_bar` counterpart. Production
+normalises `pop_lr` on **effective labour** (`ln_Leff_cyc` @Q399), and **`AU_POP_L` reaches
+`AU_ELS_L` through NO path** — it enters exactly one equation, `AU_HD_GAP`, and it enters it **in
+DIFFERENCES**. The measured base is **exactly `0.000e+00`**, below `make_shock_csvs.m`'s own 1e-12
+skip floor, so the arm produces **no comparable leg at all**. The like-for-like instrument is
+`AU_POP_L + AU_NSUP_L + AU_LSUP_L`. ⭑ **Before running any new shock, DERIVE the twin object the
+certified normalisation is actually defined on** — read `make_shock_csvs.m`'s `base` switch, not
+the shock's name. §1.-96's double-carry is not a labelling nuisance; it decides whether a shock can
+be normalised at all.
+
+⚠⚠⚠ **AN AUTOREGRESSIVE OWN-LAG IS PROPAGATION, NOT SOURCE — AND A SHARE THRESHOLD CANNOT TELL
+THEM APART.** The first version of `phase_attribution` decomposed each linear filter into its own
+equation's terms *including* the lag, and **15 of its 16 attributions named the leg's own lag** at
+83–96 %: *this leg peaks late because it peaked late last quarter.* Its `(M) MULTI-SOURCE` guard —
+which fires when NO contributor reaches 50 % — **could not see it**, because one contributor
+reached 96 %: maximally confident, maximally uninformative. **Decompose a filter in CONVOLUTION
+form** (`y_t = Σ_k ρ^k Σ_j c_j x_{j,t-k}`, exact from `y_0 = 0`, which holds because every path here
+is a DIFFERENCE of two simulations that coincide before Q1) and the own-lag term disappears into
+each driver's `ρ^k` weight, where it belongs. Then follow the closure **transitively** to a twin PAC
+host or an exogenous — §1.-125's actual device.
+
+⚠⚠ **AN IDENTITY WALL MUST BE DERIVED FROM THE SOLVER, NOT TYPED.** A flat `1e-8` *relative* wall on
+a node identity **fires on nodes that are correct**: `twin_baseline` pins `dynatol.f = 1e-9`, an
+**ABSOLUTE** Newton tolerance (§1.-73), so each simulation satisfies every equation only to ~1e-9
+and a node amplifies that by its own coefficient scale K. `AU_PI_GAP` carries a **×100** unit bridge
+(%/q against a log level), K = 101, floor ≈ 2e-7 — and its measured error is 8.7e-08. **The floor is
+`2 · K · dynatol.f`, computed per node.** It keeps its teeth: a dropped ×100, a wrong sign or a
+missing term is wrong by an O(1) fraction of the terms, **five orders above the floor**. This is
+§1.-81's own device applied in the other direction (there, an ABSOLUTE wall below the fp floor was
+replaced by a derived one; here a RELATIVE wall below the SOLVER floor is).
+⭑ **AND THE TELL WAS THREE IDENTICAL NUMBERS**: three different shocks returned `8.7174e-08` to five
+significant figures, which arms cannot share unless the error comes from the one thing they share —
+the baseline solve. **When an error is identical across arms, look at what the arms have in
+common, not at what distinguishes them.**
+
+⛔⛔⛔ **A KILL CLAUSE THAT NAMES ITS OWN DIAGNOSIS IS A HYPOTHESIS WEARING A RULE'S CLOTHES.** The
+rule that fired above read *"the node table is wrong — do not adjust the tolerance"*. It offered
+exactly one explanation for a fired assert and forbade the alternative, **and it was the wrong
+one.** Obeying it literally would have meant "fixing" a correct node. **Kill on the SYMPTOM;
+diagnose afterwards.** Write *"stop and diagnose"*, never *"X is wrong"*.
+
+⭑ **AND WHEN A GUARD GOES RED ON A NEW ARTEFACT, ASK WHETHER THE CLAIM IS WRONG BEFORE ASSUMING THE
+GUARD IS OVER-FIRING.** Check T went **FAIL** on the two new reports with three absence-claim
+candidates. All three turned out to be window artefacts of the deliberately over-inclusive detector
+— the no-driver claim was about a different variable each time — but that was established by
+**reading each sentence**, and the pin entries in `aux/twin_claims_pin.txt` say so.

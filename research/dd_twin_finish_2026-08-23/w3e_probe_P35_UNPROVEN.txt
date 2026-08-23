@@ -1,0 +1,61 @@
+dd-twin W3e PROBE (PASS 35, driver STAGE 4; rule DECISION_RULE_P35.md, PRE-REGISTERED)
+run stamp: 2026-08-23 14:10:54
+
+SETUP reproduced from pf_gates_twin.m: T = 200, Wrev = Q186-190, 10 PAC hosts, beta 0.9800,
+  PESTAR at 2T = 400 (fp 17 iters, last move 7.0e-05), held fixed.
+
+SOLVES (K1: both must reach the UNWIDENED 1e-10 correctness wall)
+  control   : ok=1 iter=  4 relres=4.417e-16
+  permanent : ok=1 iter=  5 relres=3.996e-11
+  K1 : true
+
+K2 REPRODUCTION — W3e's own ratios, recomputed here. A probe that reproduces the CALL but
+   not the SEED is not measuring the shipped object (§1.-122), so this is checked FIRST.
+   host         ec       ratio here   published    rel diff     ok
+   AU_HH_COR    0.1293   3.971e-02    3.971e-02    1.67e-05     true
+   AU_N         0.0717   6.029e-03    6.029e-03    2.85e-05     true
+   AU_PQ        0.0491   8.147e-02    8.147e-02    4.18e-05     true
+   AU_W         0.0662   8.819e-02    8.819e-02    1.29e-05     true
+   K2 : true
+
+=== THE DIRECT TEST: quarterly DRIFT of the shock-differenced LOG LEVEL at Q190 ===
+W3b already certifies the SHOCK has parked flat (|d(Q190)-d(Q100)| = 0.000e+00), so any
+residual drift below belongs to the MODEL, not to the forcing.
+
+  series                         |g| @Q100      |g| @Q190      g(190)/g(100)
+  AU_W (NOMINAL wage level)      1.3579e-04     5.8241e-05     0.4289
+  AU_PQ (NOMINAL price level)    1.3106e-04     5.0858e-05     0.3881
+  AU_W - AU_PQ (the REAL WAGE)   4.7362e-06     7.3824e-06     1.5587
+  AU_HH_COR (real)               8.8623e-06     6.0401e-06     0.6815
+  AU_IH (real)                   3.3953e-06     4.3145e-07     -0.1271
+  AU_N (real)                    5.0776e-07     1.7766e-07     0.3499
+  AU_M (real)                    5.9060e-06     2.0787e-06     -0.3520
+  AU_X (real)                    4.1075e-06     9.8636e-07     0.2401
+  AU_G (real)                    1.2133e-05     3.8982e-06     0.3213
+
+--- THE FOUR PREDICTIONS, SCORED ---
+  T1 both NOMINAL levels still drifting at Q190 (|g| > 1e-6): AU_W 5.824e-05, AU_PQ 5.086e-05 : true
+  T2 the two drifts are a COMMON one (agree within 2x): ratio 1.1452 : true
+  T3 the REAL WAGE has settled (>= 10x below the smaller nominal drift):
+     real wage 7.382e-06 vs min nominal 5.086e-05 — factor 6.9 : false
+  T4 every REAL host has settled below the smaller nominal drift : true
+     worst real host |g| @Q190 = 6.040e-06 vs min nominal 5.086e-05
+
+--- P-6, WITHHELD BEFORE THE RUN: is the nominal drift CONSTANT or ACCELERATING? ---
+  AU_W  drift ratio g(190)/g(100) = 0.4289
+  AU_PQ drift ratio g(190)/g(100) = 0.3881
+  ⭑ A ratio near or below 1 = a DECAYING or CONSTANT drift: a level indeterminacy, which
+    ships DISCLOSED. A ratio materially above 1 = ACCELERATION, which is an INSTABILITY and
+    does NOT ship disclosed — it would be a correctness problem, and Stage 4 would have to
+    say so instead. ACCELERATING : false
+
+=== VERDICT ===
+ATTRIBUTION UNPROVEN. One or more of T1-T4 failed, so W3e stays RED with an INCOMPLETE
+attribution. That is the honest exit and no tidier story is asserted.
+
+⚠ REPORTED, NOT ACTED ON: the ec >= 0.05 exemption is load-bearing. AU_PQ sits at
+  ec = 0.0491, exempted by 0.0009, with the SECOND WORST ratio in the table (8.147e-02),
+  well outside the 5e-2 band. THE HONEST COUNT OF HOSTS OUTSIDE THE BAND IS TWO, NOT ONE.
+  ⛔ The cut is NOT changed — that would be re-scoping a wall.
+
+W3e PROBE: ATTRIBUTION UNPROVEN — W3e RED, attribution INCOMPLETE

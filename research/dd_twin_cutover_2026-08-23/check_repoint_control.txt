@@ -1,0 +1,42 @@
+RE-POINT READINESS — TABLE-vs-AST CONTROL
+run: 2026-08-23 10:17:11
+
+The CONSUMERS table is hand-maintained; whether a script reads a model object is a FACT
+about its code. The first draft asked the easy question — 'is model_object.json mentioned
+anywhere in the file?' — and returned READY for check_target_convention.py, whose own
+line 89 says it 'reads au_pac.mod only (no model_object.json)'. That is CLAUDE.md's
+documented find_dead_names failure: a MENTION is not a READ. Detection now runs on the
+AST, excluding docstrings, and the table is cross-checked against it.
+
+== BASELINE ==
+  consumer check                 schema    keys read
+  --------------------------------------------------------------------------
+  check_appendix_tables.py       READY     counts, endo, exo, param, stamp
+  check_appendix_b.py            READY     counts, endo, stamp
+  check_paper_dims.py            READY     aux, counts, endo, exo, param, stamp
+  check_zero_loaded.py           READY     param
+  check_target_convention.py     N/A       —  (reads no model object)
+  check_satellite_fidelity.py    N/A       —  (reads no model object)
+
+  SCHEMA VERDICT: 0 of 4 model-object consumers are BLOCKED on a missing key.
+  exit=0
+
+== CONTROL — plant a stale table entry (claim check_paper_dims reads nothing) ==
+  consumer check                 schema    keys read
+  --------------------------------------------------------------------------
+  check_appendix_tables.py       READY     counts, endo, exo, param, stamp
+  check_appendix_b.py            READY     counts, endo, stamp
+  check_paper_dims.py            MISMATCH  ⚠ TABLE SAYS reads=False, AST SAYS reads=True — table is stale
+  check_zero_loaded.py           READY     param
+  check_target_convention.py     N/A       —  (reads no model object)
+  check_satellite_fidelity.py    N/A       —  (reads no model object)
+
+  ⛔ 1 table entr(ies) disagree with the AST: check_paper_dims.py
+     The CONSUMERS table is hand-maintained; the AST is the fact. Fix the table.
+  exit=1
+
+== RESTORE ==
+  restored byte-identical : true
+  exit=0, table agrees with the AST
+
+VERDICT: the table/AST cross-check is SEEN FAILING on a planted stale entry and exits 1.

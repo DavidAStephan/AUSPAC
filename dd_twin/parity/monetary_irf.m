@@ -35,6 +35,39 @@ frep('certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtim
      char(datetime(dir(pinfile).datenum,'ConvertFrom','datenum','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
+% ⭑⭑⭑ THE THREE TIERS (§1.-120, executing the principal's ruling of 2026-08-23 on
+% research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C).
+%
+% WHAT WAS RULED AND WHY. 15 of 15 magnitude legs sat outside the provisional walls (this
+% exercise 15x-148x, §6.2 11x-19x) while SIGN passed on 15 of 15 and every structural wall was
+% green. The misses are attributed to belief-layer content that is MEASURED ABSENT AND
+% PERMANENT — yh_ratio_hat (54.6 % of production's consumption expectation, no constructible
+% twin state), ih's a_ih_ph/a_ih_pnew (no house-price index, no IH deflator, §1.-96), n_nm's
+% population leg (KILLED at K7 on a perceived persistence of 0.9863, above the MEASURED kind-ll
+% ceiling, §1.-99) and exports' w_x_res/w_x_ag (61.6 % of that block's weight, §1.-100). NO
+% SCHEDULED WORK CLOSES THESE, so a BLOCKING magnitude wall tests the roadmap, not the model.
+%
+% ⚠⚠ AND THE COST IS STATED, NOT MINIMISED: BY THE 2026-08-18 RULING'S OWN TEST — "does a gate
+% script compute a pass/fail flag from it?" — MAGNITUDE STOPS BEING A WALL HERE. THE TWIN SHIPS
+% WITH NO BLOCKING TEST THAT ITS RESPONSES ARE THE RIGHT SIZE. That is a real weakening and the
+% register carries it in those words.
+%
+%   TIER 1 STRUCTURAL  sign of every peak, fx_ok, the direction legs.  BLOCKS (t1_ok).
+%   TIER 2 PHASE       peak-quarter exactness.                        BLOCKS (t2_ok).
+%   TIER 3 MAGNITUDE   relative peak miss vs the RETAINED 1e-2 band.  COMPARATOR, NO FLAG.
+%
+% ⚠⚠⚠ TIER 2 IS **NOT** DEMOTED, AND THAT IS A CORRECTION TO THE MEMO THE RULING WAS TAKEN ON.
+% The memo said "PHASE is exact on both investment legs" and it is exact on NEITHER (P5q Q15 vs
+% Q11, P7q Q11 vs Q7). The sentence came from this file's own summary paragraph and was FALSE
+% WHEN WRITTEN — git show 6d4a5587 has P5q already false. Option C described the structural set
+% as sign + fx_ok + phase; phase is met nowhere, so keeping it BLOCKING is what the ruling
+% actually licences, and extending the demotion to cover it would be exactly the
+% "widen until it goes green" move the hard rules forbid. Phase stays RED and goes back to the
+% principal.
+t1_ok = true;    % TIER 1 structural
+t2_ok = true;    % TIER 2 phase
+t3_out = 0; t3_n = 0; t3_worst = 0; t3_worst_leg = '';
+BAND_R0 = 1e-2;  % the RETAINED reference band — still published, no longer a flag
 
 % ------------------------------------------------ the certified side (READ)
 pintxt = fileread(pinfile);
@@ -125,7 +158,7 @@ frep('  yhat_au peak (context)            = %+.4f %% @Q%d\n\n', ll_yhat_peak, ll
 % Baseline construction (inversion on history, then a no-shock forward path with
 % derived dates) is shared with every other parity exercise — see twin_baseline.m.
 T = 60;
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 
 % Shocked: +100bp (in the pin file's own units) on the policy-rate residual, Q1.
@@ -152,8 +185,17 @@ twin_IB_peak = irf_IB(iqb); twin_IB_peak_q = iqb;
 twin_peak   = irf_C(iq);
 twin_peak_q = iq;
 
-frep('TWIN R0 (backward simulation, %d quarters from %s, all residuals zero except the shock):\n', ...
-     T, char(last+1));
+% ⚠ THE BASELINE DESCRIPTION IS DERIVED, NOT TYPED (§1.-119). It read "all residuals zero
+% except the shock" from §1.-72 until §1.-119, which was true until §1.-118 made
+% res_carry='hosts'/res_window=12 the twin_baseline DEFAULT — after which this report
+% described a baseline the twin had stopped producing. The convention is INERT for this
+% exercise (parity 1 differences two simulations, so a carried residual cancels), which is
+% precisely why nothing here moved and nothing caught it. Read it off the function.
+frep('TWIN R0 (backward simulation, %d quarters from %s; baseline res_carry = ''%s'',\n', ...
+     T, char(last+1), bdesc.res_carry);
+frep('  res_window = %d, res_decay = %.3g, trend %s — READ from twin_baseline, never typed;\n', ...
+     bdesc.res_window, bdesc.res_decay, string(bdesc.trend));
+frep('  only the shock column differs between the two runs, so the carry cancels here):\n');
 frep('  policy-rate impulse Q1            = %+.4f %%/q  (decays at the estimated rule persistence)\n', irf_igap(1));
 frep('  AU_HH_COR peak                    = %+.6f %% @Q%d\n', twin_peak, twin_peak_q);
 frep('  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = %+.6f / %+.6f / %+.6f / %+.6f / %+.6f %%\n', ...
@@ -168,12 +210,13 @@ sign_ok = sign(twin_peak) == sign(ll_lnC_peak) && twin_peak ~= 0;
 frep('\n--- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak\n');
 frep('    quarter exact). NEVER tuned toward; every miss disclosed. ---\n');
 frep('WALL P1 sign of the consumption peak matches the certified ll answer : %s\n', string(sign_ok));
-if ~sign_ok, allpass = false; end
-frep('WALL P2 relative peak miss = %.4f (wall 1e-2) : %s\n', rel, string(rel < 1e-2));
-if ~(rel < 1e-2), allpass = false; end
-frep('WALL P3 peak quarter: twin Q%d vs certified Q%d : %s\n', ...
+if ~sign_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P2 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', rel, BAND_R0, rel/BAND_R0, string(rel < BAND_R0));
+t3_n = t3_n + 1; if ~(rel < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if rel/BAND_R0 > t3_worst, t3_worst = rel/BAND_R0; t3_worst_leg = 'consumption'; end
+frep('WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
      twin_peak_q, ss_lnC_q, string(twin_peak_q == ss_lnC_q));
-if twin_peak_q ~= ss_lnC_q, allpass = false; end
+if twin_peak_q ~= ss_lnC_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- second leg: business investment.
 relB = abs(twin_IB_peak - ll_lnIB_peak) / abs(ll_lnIB_peak);
@@ -182,12 +225,13 @@ frep('\nTWIN R0 business investment (AU_IB_M + AU_IB_NM):\n');
 frep('  peak %+.6f %% @Q%d against a certified ln_IB peak of %+.4f %%\n', ...
      twin_IB_peak, twin_IB_peak_q, ll_lnIB_peak);
 frep('WALL P4 sign of the business-investment peak matches : %s\n', string(signB_ok));
-if ~signB_ok, allpass = false; end
-frep('WALL P5 relative peak miss = %.4f (wall 1e-2) : %s\n', relB, string(relB < 1e-2));
-if ~(relB < 1e-2), allpass = false; end
-frep('WALL P5q peak quarter: twin Q%d vs certified Q%d : %s\n', ...
+if ~signB_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P5 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relB, BAND_R0, relB/BAND_R0, string(relB < BAND_R0));
+t3_n = t3_n + 1; if ~(relB < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relB/BAND_R0 > t3_worst, t3_worst = relB/BAND_R0; t3_worst_leg = 'business inv'; end
+frep('WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
      twin_IB_peak_q, ss_lnIB_q, string(twin_IB_peak_q == ss_lnIB_q));
-if twin_IB_peak_q ~= ss_lnIB_q, allpass = false; end
+if twin_IB_peak_q ~= ss_lnIB_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- third leg: DWELLING INVESTMENT, the first twin block with a live policy-rate
 % channel into investment (its kind-ll component is AU_I_GAP at the imposed a_ih_uc).
@@ -202,12 +246,13 @@ frep('  peak %+.6f %% @Q%d against a certified ln_IH peak of %+.4f %%\n', ...
 frep('  path Q1/Q2/Q4/Q8/Q20              = %+.6f / %+.6f / %+.6f / %+.6f / %+.6f %%\n', ...
      irf_IH(1), irf_IH(2), irf_IH(4), irf_IH(8), irf_IH(20));
 frep('WALL P6 sign of the dwelling-investment peak matches : %s\n', string(signH_ok));
-if ~signH_ok, allpass = false; end
-frep('WALL P7 relative peak miss = %.4f (wall 1e-2) : %s\n', relH, string(relH < 1e-2));
-if ~(relH < 1e-2), allpass = false; end
-frep('WALL P7q peak quarter: twin Q%d vs certified Q%d : %s\n', ...
+if ~signH_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P7 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relH, BAND_R0, relH/BAND_R0, string(relH < BAND_R0));
+t3_n = t3_n + 1; if ~(relH < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relH/BAND_R0 > t3_worst, t3_worst = relH/BAND_R0; t3_worst_leg = 'dwelling'; end
+frep('WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
      twin_IH_peak_q, ss_lnIH_q, string(twin_IH_peak_q == ss_lnIH_q));
-if twin_IH_peak_q ~= ss_lnIH_q, allpass = false; end
+if twin_IH_peak_q ~= ss_lnIH_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- fourth leg: PRICES. Object-matched against pi_au, the CONSUMER price line,
 % because the twin's price host is the CPI (the manual panel carries no VA deflator).
@@ -223,13 +268,19 @@ frep('  inflation peak %+.6f %%/q @Q%d against a certified pi_au peak of %+.4f %
      twin_pi_peak, twin_pi_peak_q, ll_piau_peak, ll_piau_q);
 frep('  price LEVEL Q4/Q8/Q20             = %+.6f / %+.6f / %+.6f %%\n', ...
      irf_PQ(4), irf_PQ(8), irf_PQ(20));
+% ⚠ DERIVED, NOT TYPED (§1.-119): the summary paragraph at the foot of this report said
+% "prices miss sign" from §1.-73 until §1.-119 — three lines above its own "SIGN passes on
+% ALL EIGHT legs" and contradicted by WALL P8 immediately below. §1.-75/-76 flipped that
+% sign and the summary was never re-read. What prices actually miss is PHASE (WALL P10).
+sigP_word = 'sign'; if signP_ok, sigP_word = 'phase'; end
 frep('WALL P8 sign of the inflation peak matches : %s\n', string(signP_ok));
-if ~signP_ok, allpass = false; end
-frep('WALL P9 relative peak miss = %.4f (wall 1e-2) : %s\n', relP, string(relP < 1e-2));
-if ~(relP < 1e-2), allpass = false; end
-frep('WALL P10 peak quarter: twin Q%d vs certified Q%d : %s\n', ...
+if ~signP_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P9 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relP, BAND_R0, relP/BAND_R0, string(relP < BAND_R0));
+t3_n = t3_n + 1; if ~(relP < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relP/BAND_R0 > t3_worst, t3_worst = relP/BAND_R0; t3_worst_leg = 'prices'; end
+frep('WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
      twin_pi_peak_q, ss_piau_q, string(twin_pi_peak_q == ss_piau_q));
-if twin_pi_peak_q ~= ss_piau_q, allpass = false; end
+if twin_pi_peak_q ~= ss_piau_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 frep('\n        THE PRICE LEG, and the history of its sign, because three sessions attributed\n');
 frep('        it wrongly before it was localised. §1.-73 measured the response POSITIVE on a\n');
 frep('        tightening and blamed the missing wage block; §1.-74 built wages, it HALVED and\n');
@@ -241,7 +292,12 @@ frep('        deliberately keeps it out of. §1.-75 moved the target to TREND un
 frep('        and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the\n');
 frep('        production function''s own Y*/N* — and the sign HELD, which is the load-bearing\n');
 frep('        result of this pass: the fix was not an artefact of the particular filter.\n');
-frep('        The magnitude is 3.6%% of certified and the peak is late, both attributed below.\n');
+% (single %% here, deliberately: the three neighbouring `%%%%` sites at :483/:491 and
+% tot_parking.m:360 are a PRE-EXISTING escape bug that prints a literal "%%" into the reports —
+% observed at §1.-119, NOT fixed, because it is malformed output rather than a stale claim and
+% this pass is scoped to the latter. Named in FINDINGS_P24.md §4 so it is a debt, not a shrug.)
+frep('        The magnitude is %.1f%% of certified and the peak is late, both attributed below.\n', ...
+     100*abs(twin_pi_peak)/abs(ll_piau_peak));
 
 % --- sixth leg: THE TERM STRUCTURE, new at §1.-74 and the reason the block was built.
 % The certified 10y peak is in the pin file in percent/quarter and in the components
@@ -263,9 +319,10 @@ frep('  peak %+.6f %%/q @Q%d = %+.4f pp annualised, against a certified %+.4f %%
      twin_i10y_peak, twin_i10y_peak_q, 4*twin_i10y_peak, ll_i10y_peak, ll_i10y_q);
 frep('  (= %+.4f pp ann. in the components table; the x4 is the only unit bridge here)\n', ll_i10y_ann);
 frep('WALL P13 the long rate RISES on a tightening : %s\n', string(signT_ok));
-if ~signT_ok, allpass = false; end
-frep('WALL P14 relative peak miss = %.4f (wall 1e-2) : %s\n', relT, string(relT < 1e-2));
-if ~(relT < 1e-2), allpass = false; end
+if ~signT_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P14 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relT, BAND_R0, relT/BAND_R0, string(relT < BAND_R0));
+t3_n = t3_n + 1; if ~(relT < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relT/BAND_R0 > t3_worst, t3_worst = relT/BAND_R0; t3_worst_leg = 'term structure'; end
 frep('        ATTRIBUTION, stated in blocks/financial.mod BEFORE this was run: the EH mapping\n');
 frep('        is IDENTICAL in both models — production''s long rate is the same identity — so\n');
 frep('        the whole difference is PERCEIVED PERSISTENCE. Production''s pv_i runs off the\n');
@@ -295,9 +352,10 @@ frep('  path Q1/Q2/Q4/Q8/Q12              = %+.6f / %+.6f / %+.6f / %+.6f / %+.6
 frep('WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,\n');
 frep('        peak negative). This is production''s own gate leg, ported the day the block\n');
 frep('        existed rather than after a wrong sign survived a re-pin cycle : %s\n', string(fx_ok));
-if ~fx_ok, allpass = false; end
-frep('WALL P16 relative peak miss = %.4f (wall 1e-2) : %s\n', relS, string(relS < 1e-2));
-if ~(relS < 1e-2), allpass = false; end
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P16 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relS, BAND_R0, relS/BAND_R0, string(relS < BAND_R0));
+t3_n = t3_n + 1; if ~(relS < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relS/BAND_R0 > t3_worst, t3_worst = relS/BAND_R0; t3_worst_leg = 'exchange rate'; end
 frep('        OBJECT MISMATCH, disclosed: the twin''s is a NOMINAL TWI gap, production''s a REAL\n');
 frep('        exchange rate gap. The sign and phase legs are unaffected by that; the magnitude\n');
 frep('        leg is not strictly comparable and is reported rather than leaned on.\n');
@@ -329,9 +387,10 @@ frep('\nTWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):\n');
 frep('  peak %+.6f pp @Q%d against a certified %+.4f pp @Q%d\n', ...
      twin_u_peak, twin_u_peak_q, ss_ugap_peak, ss_ugap_q);
 frep('WALL P17 unemployment RISES on a tightening : %s\n', string(signU_ok));
-if ~signU_ok, allpass = false; end
-frep('WALL P18 relative peak miss = %.4f (wall 1e-2) : %s\n', relU, string(relU < 1e-2));
-if ~(relU < 1e-2), allpass = false; end
+if ~signU_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+frep('COMPARATOR P18 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relU, BAND_R0, relU/BAND_R0, string(relU < BAND_R0));
+t3_n = t3_n + 1; if ~(relU < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
+if relU/BAND_R0 > t3_worst, t3_worst = relU/BAND_R0; t3_worst_leg = 'unemployment'; end
 frep('        The unemployment response inherits the whole magnitude gap of the output\n');
 frep('        response it is derived from, so this leg carries no independent information\n');
 frep('        about magnitude — sign and mechanism only. Its Okun persistence and slope are\n');
@@ -339,7 +398,7 @@ frep('        read from the block report rather than quoted here (§1.-76 re-est
 frep('        on the structural gap, and a quoted number would go stale the next time).\n');
 frep('WALL P12 sign: the certified u_gap peak is %+.4f pp @Q%d, so employment must FALL : %s\n', ...
      ss_ugap_peak, ss_ugap_q, string(signN_ok));
-if ~signN_ok, allpass = false; end
+if ~signN_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 
 % ------------------------------------------------------------- the attribution
 frep('\n--- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---\n');
@@ -446,19 +505,40 @@ frep('  is not what makes this number small — the missing model is.\n');
 
 frep('\nREAD THIS RESULT AS: the harness works, the magnitude gap is fully accounted for by\n');
 frep('absent blocks, and the twin now passes parity on TWO dimensions rather than one —\n');
-frep('SIGN on four of five legs, and PHASE exactly on both investment legs (business\n');
+% ⚠⚠⚠ DERIVED, NOT TYPED (§1.-120). This read "PHASE exactly on both investment legs" and it
+% was FALSE WHEN WRITTEN — git show 6d4a5587 has WALL P5q already false (Q13 vs Q11). It then
+% stood through every re-pin, three screens below the two walls that contradict it, and was
+% carried verbatim into the DECISION MEMO the principal ruled the wall question on. THIRD
+% instance of a summary paragraph contradicting its own report's walls (§1.-97 "no term
+% structure" vs P13/P14; §1.-119 "prices miss sign" vs P8). Check U section 3 now tests it.
+nph_ = (twin_IB_peak_q == ss_lnIB_q) + (twin_IH_peak_q == ss_lnIH_q);
+phw_ = {'NEITHER investment leg', 'ONE investment leg', 'BOTH investment legs'};
+frep('SIGN on four of five legs, and PHASE exact on %s (business\n', phw_{nph_+1});
 frep('investment peaks Q%d against a certified Q%d; dwelling Q%d against Q%d). Phase is the\n', ...
      twin_IB_peak_q, ss_lnIB_q, twin_IH_peak_q, ss_lnIH_q);
 frep('first parity dimension the twin has actually met, and it was not tuned for: the peak\n');
 frep('quarter is set by the EC speed, the AR lag and the expectation''s persistence, all\n');
 frep('estimated on twin data with no reference to the certified answer. Consumption misses\n');
-frep('phase (Q%d vs Q%d) and prices miss sign, both attributed above. It is NOT evidence for\n', ...
-     twin_peak_q, ss_lnC_q);
+frep('phase (Q%d vs Q%d) and prices miss %s, both attributed above. It is NOT evidence for\n', ...
+     twin_peak_q, ss_lnC_q, sigP_word);
 frep('or against the dd form, and it is NOT conformance evidence for production (R6).\n');
 
 frep('\n');
+% ⛔ THE TOKEN MUST CARRY THE DEMOTION, NEVER HIDE IT (rule P25 clause K3). A bare
+% "ALL WALLS PASS" here would be the §1.-56 failure in its purest form: seven legs stopped
+% being tested and the headline got GREENER. Every token below names the tier-3 count.
+frep('\n--- THE THREE TIERS, SINCE §1.-120 (the principal''s ruling, option C) ---\n');
+frep('  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : %s\n', string(t1_ok));
+frep('  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : %s\n', string(t2_ok));
+frep('  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG): %d of %d legs outside the %.0e reference\n', t3_out, t3_n, BAND_R0);
+frep('    band; worst %s at %.0fx the band. ⚠⚠ THE TWIN HAS NO BLOCKING TEST THAT ITS\n', t3_worst_leg, t3_worst);
+frep('    RESPONSES ARE THE RIGHT SIZE. That is what the ruling bought and it is disclosed\n');
+frep('    here, at every read, rather than recorded once in a register entry.\n');
+frep('  ⚠ TIER 2 WAS NOT DEMOTED. The memo the ruling was taken on said phase was "exact on\n');
+frep('    both investment legs"; it is exact on NEITHER, and that sentence came from THIS\n');
+frep('    file''s own summary and was false when written (§1.-120 §0). Phase stays BLOCKING.\n\n');
 if allpass
-    frep('PARITY 1 (monetary, eight legs): WALLS PASS\n');
+    frep('PARITY 1 (monetary): TIER 1+2 WALLS PASS; %d of %d TIER-3 COMPARATORS OUTSIDE BAND\n', t3_out, t3_n);
 else
     frep('  SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),\n  employment, unemployment, the term structure and the exchange rate (fx_ok).\n');
     % ⚠ THE SENTENCE THAT STOOD HERE — "Magnitudes remain 1-11%% of certified" — WAS
@@ -475,7 +555,11 @@ else
     for mk_ = 1:size(magleg,1)
         frep('    %-14s %8.2f%%%%\n', magleg{mk_,1}, 100*magleg{mk_,2}/magleg{mk_,3});
     end
-    frep('PARITY 1 (monetary, eight legs): WALLS MISS — EXPECTED AT THIS STAGE, ATTRIBUTED ABOVE\n');
+    if t1_ok && ~t2_ok
+        frep('PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; %d of %d TIER-3 COMPARATORS OUTSIDE BAND\n', t3_out, t3_n);
+    else
+        frep('PARITY 1 (monetary): TIER 1 STRUCTURAL MISS — a SIGN or DIRECTION leg failed, which is a REGRESSION\n');
+    end
 end
 fclose(fid);
 fprintf('monetary_irf: report written to %s\n', report);

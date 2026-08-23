@@ -1,0 +1,113 @@
+dd-twin PHASE PROBE (PASS 30, driver STAGE 1; rule DECISION_RULE_P30.md, PRE-REGISTERED)
+run stamp: 2026-08-23 13:01:18
+
+BASELINE, READ from twin_baseline and never typed: res_carry = 'hosts', res_window = 12,
+  res_decay = 1, trend true; T = 60 quarters; shock = +0.2500 on res_AU_I_GAP at Q1,
+  READ from dynare/pins/CURRENT_IRF_PINS.txt. Only the shock column differs between the
+  two runs, so every UNSHOCKED residual cancels EXACTLY in the difference — which is why
+  the res_* terms are omitted from the enumerated forcing below and why that omission is
+  not an approximation.
+
+=== SECTION 1 — THE STATIC ANATOMY: the mechanical determinants of phase ===
+Every twin value is READ from the compiled joint model (M_.params); every production value
+is the compiled au_pac.mod value (dynare/aux/model_facts.py, model-sha1 8115287...).
+⚠ THEY ARE NOT THE SAME OBJECT — §1.-71 measured the consumption pair 0.1313 vs 0.2006 and
+recorded "same order, different thing". The comparison is a diagnostic, never a target.
+
+  leg                         twin ec    prod ec    ratio      twin ar    prod ar
+  consumption                 +0.1293    +0.2006     1.55      -0.0985    +0.0100
+  business inv (AU_IB_NM)     +0.0586    +0.0960     1.64      -0.1937    +0.3300
+  dwelling (AU_IH)            +0.0790    +0.5397     6.83      +0.3014    +0.2910
+  prices (AU_PQ)              +0.0491    +0.2577     5.25      +0.3099    +0.3037
+
+  PERCEIVED PERSISTENCE of the expectation the monetary shock travels through
+  (the companions are DIAGONAL — §1.-97 measured every cross-state h exactly zero — so a
+   component's perceived law IS its own AR(1) coefficient):
+    au_i_gap_ar_L1           ABSENT from the joint model — consumption/dwelling/prices: the perceived POLICY-RATE law
+    au_c_ygap_ar_L1          ABSENT from the joint model — consumption: the perceived OUTPUT-GAP law
+    au_c_ugap_ar_L1          ABSENT from the joint model — consumption: the perceived UNEMPLOYMENT-GAP law
+    rho_yh_aux             = +0.783700   consumption: the perceived INCOME-RATIO law (the 54.6%% channel)
+    au_taylor_rho          = +0.961580   the REALIZED policy rule's own-lag persistence
+
+=== SECTION 2 — THE FOUR ARMS, PER LEG ===
+A0 REPRODUCTION (twin ec, twin ar) | A1 EC-ONLY | A2 AR-ONLY | A3 BOTH at production's.
+A1 and A2 are SEPARATED deliberately: on business investment ec pulls the peak IN and ar
+pushes it OUT, and a single combined arm would report a net with no way to read which did it.
+
+--- consumption   [peak read on the level, as parity 1 reads it] ---
+  A0 CONTROL  reproduction error = 3.816e-08 (wall 1e-10) : false
+  ⛔ K1 FIRES ON THIS LEG. The enumerated forcing does NOT reproduce the shipped host,
+     so the recursion is not measuring the shipped object. NO RULING IS TAKEN FROM IT.
+     A1/A2/A3 are printed below for the record and are NOT adjudicable.
+  shipped peak            -0.616907 @Q30       certified @Q10   (miss +20 quarters)
+  A0 twin ec / twin ar                     -> Q30 
+  A1 PROD ec / twin ar  (b0_c = 0.2006)  -> Q29   (-1 vs A0)
+  A2 twin ec / PROD ar  (b1_c = 0.0100)  -> Q29   (-1 vs A0)
+  A3 PROD ec / PROD ar                     -> Q28   (-2 vs A0)  peak -0.612715
+  FORCING PHASE: the composite target AU_HH_TARGET peaks @Q28; the enumerated non-EC forcing
+    peaks @Q3. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING ARRIVES.
+
+--- business inv (AU_IB_NM)   [peak read on the level, as parity 1 reads it] ---
+  A0 CONTROL  reproduction error = 1.088e-07 (wall 1e-10) : false
+  ⛔ K1 FIRES ON THIS LEG. The enumerated forcing does NOT reproduce the shipped host,
+     so the recursion is not measuring the shipped object. NO RULING IS TAKEN FROM IT.
+     A1/A2/A3 are printed below for the record and are NOT adjudicable.
+  shipped peak            -0.196640 @Q15       certified @Q11   (miss +4 quarters)
+  A0 twin ec / twin ar                     -> Q15 
+  A1 PROD ec / twin ar  (b0_ib = 0.0960)  -> Q13   (-2 vs A0)
+  A2 twin ec / PROD ar  (b1_ib = 0.3300)  -> Q12   (-3 vs A0)
+  A3 PROD ec / PROD ar                     -> Q10   (-5 vs A0)  peak -0.242622
+  FORCING PHASE: the composite target AU_IB_NM_TARGET peaks @Q3; the enumerated non-EC forcing
+    peaks @Q3. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING ARRIVES.
+
+--- dwelling (AU_IH)   [peak read on the level, as parity 1 reads it] ---
+  A0 CONTROL  reproduction error = 2.729e-09 (wall 1e-10) : false
+  ⛔ K1 FIRES ON THIS LEG. The enumerated forcing does NOT reproduce the shipped host,
+     so the recursion is not measuring the shipped object. NO RULING IS TAKEN FROM IT.
+     A1/A2/A3 are printed below for the record and are NOT adjudicable.
+  shipped peak            -0.290542 @Q11       certified @Q7   (miss +4 quarters)
+  A0 twin ec / twin ar                     -> Q11 
+  A1 PROD ec / twin ar  (b0_ih = 0.5397)  -> Q4    (-7 vs A0)
+  A2 twin ec / PROD ar  (b1_ih = 0.2910)  -> Q11   (+0 vs A0)
+  A3 PROD ec / PROD ar                     -> Q4    (-7 vs A0)  peak -0.198707
+  FORCING PHASE: the composite target AU_IH_TARGET peaks @Q1; the enumerated non-EC forcing
+    peaks @Q2. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING ARRIVES.
+
+--- prices (AU_PQ)   [peak read on the flow, as parity 1 reads it] ---
+  A0 CONTROL  reproduction error = 8.227e-08 (wall 1e-10) : false
+  ⛔ K1 FIRES ON THIS LEG. The enumerated forcing does NOT reproduce the shipped host,
+     so the recursion is not measuring the shipped object. NO RULING IS TAKEN FROM IT.
+     A1/A2/A3 are printed below for the record and are NOT adjudicable.
+  shipped peak            -0.031641 @Q37       certified @Q5   (miss +32 quarters)
+  A0 twin ec / twin ar                     -> Q37 
+  A1 PROD ec / twin ar  (b0_pQ = 0.2577)  -> Q29   (-8 vs A0)
+  A2 twin ec / PROD ar  (b1_pQ = 0.3037)  -> Q37   (+0 vs A0)
+  A3 PROD ec / PROD ar                     -> Q29   (-8 vs A0)  peak -0.038213
+  FORCING PHASE: the composite target AU_PQ_TARGET peaks @Q27; the enumerated non-EC forcing
+    peaks @Q27. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING ARRIVES.
+
+=== SECTION 3 — THE RULING, applied mechanically from DECISION_RULE_P30.md §5 ===
+(A) SPEED-EXPLAINED -> S-3  if |Q_A3 - Q_cert| <= 2
+(B) FORCING-BOUNDED -> DEMOTE  if Q_force >= Q_cert AND the responsible component is NAMED
+    with its already-measured reduced/absent status. "The forcing is late" alone is NOT
+    sufficient — the demotion route needs the SAME measured-permanent cause as magnitude.
+(C) NEITHER -> stays BLOCKING and RED.
+⚠ The 2-quarter band is a CLASSIFICATION band on a diagnostic, fixed before the numbers.
+  It touches NO wall: P3 / P5q / P7q / P10 remain EXACT peak-quarter equality.
+
+  consumption              VOID — A0 failed (K1). No ruling taken.
+  business inv (AU_IB_NM)  VOID — A0 failed (K1). No ruling taken.
+  dwelling (AU_IH)         VOID — A0 failed (K1). No ruling taken.
+  prices (AU_PQ)           VOID — A0 failed (K1). No ruling taken.
+
+--- WHAT THIS PROBE DOES NOT ESTABLISH, stated so nothing is read into it ---
+  * It is PARTIAL EQUILIBRIUM. The target and the enumerated forcing are HELD at their
+    shipped paths, so a faster host's feedback into GDP, prices and the rest is suppressed.
+    A3 is therefore a bound on what the host's own speed can do, not a re-simulation.
+  * (B2) — that a late forcing is late BECAUSE OF measured-permanent absent belief content —
+    is NOT decidable by this probe. It is adjudicated per leg in the memo against the
+    register, and a leg whose lateness cannot be NAMED goes to (C).
+  * Nothing here is evidence for or against the dd form (R6), and nothing here is
+    conformance evidence for production.
+
+PHASE PROBE: MEASURED — 0 SPEED-EXPLAINED (S-3), 0 FORCING-BOUNDED, 0 STAY RED, 4 VOID

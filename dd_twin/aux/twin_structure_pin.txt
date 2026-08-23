@@ -1,0 +1,79 @@
+# twin_structure_pin.txt — the CHECK X ratchet (register §1.-126).
+#
+# Format:  key | EXPECTED|OPEN | one-line reason
+# Extended rationale goes in the comment lines ABOVE an entry; the reason itself is ONE line so
+# the checker can print it whole.
+#
+# ⚠⚠⚠ A RATCHET SEEDED FROM "WHATEVER IS THERE TODAY" IS A GUARD THAT HAS NEVER FIRED — the
+# vacuous-control class of §1.-121. Every EXPECTED entry carries a REASON. An entry recording an
+# UNPAID DEBT is seeded OPEN, so CHECK X reports it on EVERY run until it is paid or
+# re-adjudicated. Rule P33 K6 forbids silencing a finding by its own ratchet in the pass that
+# introduces it.
+
+# ================================ X-S1 : autonomous composite-target components ================
+#
+# AU_PIW_GAP — found at §1.-125 and DELIBERATELY NOT FIXED there.
+#   The wage-inflation gap enters AU_PQ_TARGET at a_pQ_w_w, a weight ported from production's
+#   DOMINANT price loading a_pQ_w = 0.4367, and is an AR(1) in its own residual with no driver
+#   whatever, so the term contributes EXACTLY ZERO on every shock.
+#   ⚠ PARTLY KNOWN, and the overlap is stated rather than glossed: §1.-73 and dd_twin/README.md
+#     already disclose that its MINTED h is the twin's weakest (perceived persistence 0.0117,
+#     "nearly white") and pilot_gate WALL 6 walls it at ratio 4.311e-03. That is a WEAKER claim,
+#     about the EXPECTATION weight. This one is about the STATE having no driver: not weak, dead.
+#   ⚠ DO NOT OVERCLAIM IT as "the twin has no wage->price channel". The channel is alive via
+#     AU_PQ_O -> AU_W and the host's au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) term, which scores
+#     157,670x on the phase probe's drop-one control. What is dead is the COMPONENT.
+#   Ships to STAGE 5's debt ledger with a ruling of its own: wiring a dead channel is a MODEL
+#   CHANGE, not a guard-building edit (rule P33 §6).
+S1:AU_PIW_GAP | OPEN | UNPAID DEBT (§1.-125): live weight a_pQ_w_w on a state with no driver; contributes exactly zero on every shock. Stage 5 ledger.
+
+# ================================ X-S2 : declared-but-unread names ==============================
+#
+# Swept over the 19 HAND-WRITTEN dd_twin/blocks/*.mod, NOT the generated joint model — see the
+# module docstring for why the joint model cannot fail this question.
+# ⭑ MEASURED 0 OF 927 DECLARED NAMES, and the count is a genuine result rather than a parser
+#   artefact: the section's negative control NC4 injects a synthetic declared-but-unread parameter
+#   into a real block and confirms the same code path reports it.
+# ⚠ THE FIRST RUN REPORTED 10, ALL THE TOKEN "in" — the blocks put @#for/@#endfor loops INSIDE
+#   their declaration blocks, so the preprocessor's own keywords were being read as declared
+#   names. Fixed by stripping @# lines from the declaration text as well as from the body.
+# ⭑ The twin is CLEANER THAN PRODUCTION on this dimension: CLAUDE.md records find_dead_names
+#   reporting 0 dead against Dynare's ~99 for au_pac.mod. Seeding at n=0 makes this a TIGHT
+#   ratchet — any newly dead name fails on the commit that introduces it.
+S2:count | EXPECTED | n=0 of 927 declared names across 19 hand-written block files; NC4 proves the path can fail.
+
+# ================================ X-S3 : perceived-state completion =============================
+#
+# AU_PIW_GAP — the same object as S1, detected INDEPENDENTLY by a different question.
+#   Six perceived companion states receive a REALIZED law from another block at cherrypick:
+#     AU_I_GAP   -> the Taylor rule (policy.mod)
+#     AU_Y_GAP   -> the supply identity log(AU_YER) - AU_YSTAR_L
+#     AU_HD_GAP  -> au_rho_hd*AU_HD_GAP(-1) + diff(AU_POP_L - log(AU_KH))
+#     AU_PI_GAP  -> 100*diff(log(AU_PQ)) - AU_PIBAR
+#     AU_U_GAP   -> Okun on AU_Y_GAP
+#     AU_RKB_GAP -> AU_I10Y_GAP*au_rkb_i10y + ...
+#   AU_PIW_GAP alone did not, so its PERCEIVED AR(1) silently does double duty as the realized
+#   law. ⚠ The analogous realized law is CONSTRUCTIBLE from objects already in the model — the
+#   twin has a wage host AU_W, exactly as it has a price host behind AU_PI_GAP.
+S3:AU_PIW_GAP | OPEN | UNPAID DEBT (§1.-125): the one companion member of seven never given a realized law at cherrypick. Stage 5 ledger.
+
+# ================================ X-S4 : exactly-zero live parameters ==========================
+#
+# STRUCTURAL population. The twin's companions are DIAGONAL (§1.-97 measured every cross-state h
+# exactly zero), so every off-diagonal h_pac_* entry is zero BY CONSTRUCTION. Counted separately
+# from the substantive population because a ratchet dominated by a build-time identity would never
+# fire on the population it was built for (rule P34 K8).
+S4:hpac_structural | EXPECTED | n=94 h_pac_* zeros, all forced by diagonal companions; the substantive population is adjudicated per name below.
+#
+# SUBSTANTIVE population. One member.
+# au_i10y_i1 -- the second-lag coefficient in the expectations-hypothesis map
+#   AU_I10Y_GAP = au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y.
+#   It is DERIVED from the policy block's estimated rule, and §1.-79 replaced the twin's
+#   reduced-form AR(2) policy process with production's own TAYLOR RULE, which is AR(1)
+#   (au_taylor_rho = 0.9616). An AR(1) policy gap has no second-lag term, so the EH map's
+#   i_gap(-1) weight is legitimately ZERO -- a structural consequence of a ruled change, not an
+#   unestimated channel. Already disclosed at dd_twin/blocks/financial_block_report.txt:14
+#   ("weight on i_gap_{t-1}"), so this entry is a RE-STATEMENT of a known fact, not a finding.
+#   ⚠ If the policy rule ever regains a second lag, this must be re-derived, and this guard is
+#   where that will surface.
+S4:au_i10y_i1 | EXPECTED | AR(1) Taylor rule (§1.-79) leaves the EH map's second-lag weight legitimately zero; disclosed at financial_block_report.txt:14.

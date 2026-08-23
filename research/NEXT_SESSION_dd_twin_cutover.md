@@ -1,3 +1,7 @@
+# ⛔ [SUPERSEDED 2026-08-23 by `research/NEXT_SESSION_dd_twin_handover.md`] — §2 and all of §3 are
+# CLOSED (§1.-119..123); what remains is three rulings and the cutover itself. Kept as the record
+# of what stage 6 was scoped to be.
+
 # ⛔ NEXT SESSION — STAGE 6, CUTOVER MECHANICS. The §1.-103 blocker is closed; the first gate is a ratification, not a build.
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 07b370e0 (CLEAN, pushed) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
@@ -10,6 +14,30 @@ Supersedes `NEXT_SESSION_dd_twin_stopping_rule.md` and `NEXT_SESSION_dd_twin_con
 **Read first:** register **§1.-118**, §1.-117, §1.-116, §1.-115 — then the roadmap's **stage 6** row
 and scoping §6 tail + §8. Memos `research/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P23,P21_P22,P20,P18,P16}.md`.
 `dd_twin/README.md` — the newest trap blocks are this chain's.
+
+---
+
+## §0 STATUS after PASS 24 (§1.-119, 2026-08-23) — read this before §2 or §3
+
+* **§3(1) IS DONE.** The guard exists: `python3 dd_twin/aux/check_twin_irf.py` (**CHECK U**),
+  with `dd_twin/aux/twin_irf_pin.txt`. **16 stale live claims corrected at the generator**,
+  battery-clean (11/11 tokens, every achieved solve residual bit-identical).
+  ⛔⛔ **The worst was not an IRF number — it was the §6.2 exhibit's ATTRIBUTION paragraph,
+  i.e. the evidence §2's ratification reads**: it promised the misses *"close at stage 3"* when
+  stage 3 closed at §1.-100 and they did not, and repeated the *"no term-structure channel"*
+  claim §1.-97 had already refuted in the report it cites. **Read the corrected exhibit, not a
+  memory of it.** Memo `research/dd_twin_cutover_2026-08-23/FINDINGS_P24.md`.
+* **§2 IS PREPARED AND WAITING ON THE PRINCIPAL** —
+  `research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md`. It carries the measured record
+  (**15 of 15** magnitude legs outside their wall; **SIGN passes 15 of 15**), the attribution
+  (what remains absent is **largely permanent** — no scheduled work closes it), four costed
+  options with **C recommended and its cost stated**, and **§3(4)'s `res_decay` ruling in the
+  same memo**. ⛔ **No wall was chosen.** Nothing below §3(1) should start until it is ruled.
+* **STILL OPEN, unchanged:** §3(2) the coexisting stopping rules, §3(3) the controls' coverage
+  gap, §3(5) the thin-neighbourhood probe, §3(6) `hosts_real`. §4's cutover mechanics. D1.
+* ⚠ **NEW, named at §1.-119 and NOT done:** `tot_parking`'s **T7-D block is a tautology** since
+  the flip (both arms resolve to the shipped default). Inverting its counterfactual to the
+  superseded `'none'` arm is a **behaviour** change and wants its own pre-registered pass.
 
 ---
 

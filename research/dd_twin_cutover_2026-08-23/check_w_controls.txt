@@ -1,0 +1,54 @@
+CHECK W — NEGATIVE CONTROLS. Every new wall needs a visible-failing control (§1.-56).
+run: 2026-08-23 10:12:28
+
+⚠ CONTROL 2 FOUND A BUG IN THE GUARD ITSELF, and it is recorded rather than quietly fixed:
+  the first draft guarded only the LIVE file, so deleting a FROZEN report made S2 throw
+  FileNotFoundError — S1 had already detected the absence correctly and S2 then died before
+  any verdict printed. A GUARD THAT THROWS ON THE VERY DEFECT IT DETECTS REPORTS NOTHING.
+
+== BASELINE ==
+[frozen-parity] Check W PASS.
+
+== CONTROL 1 — S1 INTEGRITY: hand-edit a FROZEN report ==
+  S1 INTEGRITY: 11 frozen file(s) hashed
+
+  S1 THE FROZEN RECORD HAS BEEN MODIFIED:
+  tot_parking_report.txt             manifest 090b28fb812e2e3c...  actual 0e8461f3d168c17b...
+    A frozen report is EVIDENCE. If it needed to change, the change belongs in a
+    register entry, not in the file.
+
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+  exit=1
+
+== CONTROL 2 — S1 INTEGRITY: DELETE a frozen report ==
+  S1 INTEGRITY: 10 frozen file(s) hashed
+    ⛔ 1 file(s) named in the manifest are ABSENT: pilot_gate_report.txt
+
+  S2 CURRENCY: 10 frozen report(s) compared with their live counterparts
+    NOTE could not locate: pilot_gate_report.txt (frozen copy absent — see S1)
+    no drift: the frozen record matches the live reports line for line.
+
+  S3 TOKENS: 10 verdict token(s) compared
+  exit=1
+
+== CONTROL 3 — S2 CURRENCY + S3 TOKENS: move the LIVE report away from the freeze ==
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+    NOTE: drift, expected pre-cutover:
+  tot_parking_report.txt             2 non-stamp line(s) differ from parity/tot_parking_report.txt
+    The battery has legitimately re-run since the freeze. READ what moved, then
+    refresh with freeze_parity_record.py — never refresh to make this quiet.
+
+  S3 TOKENS: 11 verdict token(s) compared
+    ⚠ TOKEN CHANGED since the freeze — a different event from a numeric drift:
+  tot_parking_report.txt             frozen: PARITY 2 (permanent ToT parking): ALL WALLS PASS
+                                     live  : PARITY 2 (permanent ToT parking): WALL FAILURE — TEST
+
+[frozen-parity] Check W PASS.
+
+== RESTORE VERIFICATION ==
+  live tot_parking restored : true
+[frozen-parity] Check W PASS.
+
+VERDICT: S1 seen FAILING (exit 1) on both a hand-edit and a deletion. S2 and S3 seen
+reporting drift and a token change as a NOTE — correct pre-cutover, and a FAILURE once
+the manifest is sealed. K5 satisfied on all three sections.

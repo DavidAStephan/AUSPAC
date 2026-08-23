@@ -1,0 +1,81 @@
+dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
+the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
+run stamp: 2026-08-23 09:23:14
+
+R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
+the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
+
+K0 the generator is INERT when OFF: consumption_joint_mce.mod byte-identical to the
+   pre-extension tracked file (before/model/) : true
+   ON differs from OFF in exactly ONE line : true (1 lines differ; H = 40 READ from the
+   block report)
+   the rewritten equation: AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
+   perceived weights absent from it : true
+
+BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuration.
+
+K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
+   (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
+   1 unchanged : true | endogenous 175 (MCE before the extension: 137) | AU_I10Y_GAP is eq#24
+   K1 : true
+
+K2 the map, BOTH directions (pf_map_twin): dropped 42 (before 41) | MCE-only 88 (before 49,
+   predicted before + 38 lead auxiliaries = 87) | PE states 10 (before 10) | auxiliaries
+   reconstructed 47 (lead auxiliaries are NOT reconstructable from history — non-finite
+   beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
+   K2 : false
+
+K3 the seed solve, ramped to 2T = 400: converged true (5 iter, final rung), stopping rule
+   dynatol.f 7.275e-11, absolute 1.455e-11, CORRECTNESS relres 8.803e-16 on AU_I10Y_GAP @Q129 (wall 1e-10) : true
+
+K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
+   converged true in 16 iterations (before: 17), last move 6.5e-05 (before 8.2e-05), contraction
+   modulus ~0.55 (before ~0.58) | fixed-point solve: absolute 3.160e-10 (before 1.164e-10),
+   CORRECTNESS relres 8.913e-12 (before 6.621e-16; wall 1e-10) : true
+   moves: 1.0e+00 6.2e-01 7.0e-02 3.0e-02 2.0e-02 1.2e-02 6.9e-03 4.1e-03 2.4e-03 1.5e-03 8.7e-04 5.2e-04 ... 6.5e-05
+   K4 : true   (P-H2: iterations within +-2 of 17 AND modulus within 0.05 of 0.58 : true)
+
+K5 LEG B at T = 200: no-shock converged true (5 iter) relres 8.937e-16 | shocked true (5 iter) relres
+   6.734e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres Inf FIRES : true
+   K5 : true
+
+K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
+   worst relative difference 1.240e-02 (wall 1e-3 UNWIDENED; before 1.177e-04) : false, worst at Q100
+   profile every 10th quarter: Q10 1.19e-04 Q20 3.24e-04 Q30 5.36e-04 Q40 7.49e-04 Q50 9.72e-04 Q60 1.22e-03 Q70 1.52e-03 Q80 1.87e-03 Q90 2.30e-03 Q100 2.81e-03
+   REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
+   10y IRF = 1.737e-03 and on s_gap = 3.461e-03
+   K6 : false
+
+   ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
+   It read "a DRIFTING POLICY GAP meeting ANY constant terminal continuation" (D1/D3). §1.-105
+   measured that gap IS the residual convention, and §1.-103 fixed the criterion in advance:
+   T7 passes AND LEG C < 1e-3. T7 passes (-0.00507). LEG C does NOT — on the carried-residual
+   baseline it reads 1.240e-02, EIGHT TIMES WORSE than the 1.510e-03 that killed this rung.
+   Removing the drift made LEG C WORSE, so the D1/D3 attribution is wrong.
+   WHAT IT IS INSTEAD (§1.-107 + §1.-108, two independent probes): the carried residuals cost
+   the PF solve 4-5 ORDERS OF ACCURACY at the TERMINAL-CONDITION FIXED POINT, which every
+   downstream leg inherits through PESTAR — K4 9.692e-16 -> 8.913e-12, K5 7.114e-16 ->
+   6.033e-11, K6 1.510e-03 -> 1.240e-02. ⚠ The ECONOMICS is INVARIANT (the E3 ladder moves in
+   the third decimal), which is what says the degradation is NUMERICAL, not structural.
+   Option (b) stays permanent — for a MEASURED reason, not the recorded one.
+
+THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
+   IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
+   i_10y pp ann (x4)         +0.4032    +0.3781    +0.3490    +0.3211    +0.2913
+   s_gap %                   -0.0343    -0.0321    -0.0297    -0.0273    -0.0248
+   ln_C %                    -0.0382    -0.0268    -0.0169    -0.0111    -0.0076
+   before (perceived-AR 10y): i_10y +0.5149 then EXACTLY 0 for k>1; s_gap -0.0438 then 0.
+   production R1 10y impact declines 0.2755 -> 0.1478 over the same ladder (comparator).
+   PEAK Q1-60                    k=1        k=4        k=8       k=12       k=16
+   i_10y pp ann (x4)         +0.4032    +0.3794    +0.3537    +0.3330    +0.3160
+   s_gap %                   -0.2044    -0.2285    -0.2586    -0.2826    -0.2991
+   P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : true
+   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4032)
+   §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : true
+   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : true (walled in §6.2)
+
+NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,
+K8 = run_gate_only + run_parity content-identical.
+
+RB3A PROBE: KILL at K2 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)

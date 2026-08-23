@@ -1,0 +1,53 @@
+dd-twin PF COEXIST PROBE (PASS 28; rule DECISION_RULE_P28.md, PRE-REGISTERED)
+run stamp: 2026-08-23 10:05:58
+
+§1 IS THE INFINITY-NORM WALL BINDING AT ANY LIVE LEGACY SOLVE?
+  Every field printed for EVERY solve (§1.-115: an item that needs four solves must not
+  print one). ratio = absres/dynatol.f; BINDING means the WALL decided when Newton stopped.
+
+  solve                      ok   iter    dynatol.f       absres       relres     ratio  verdict
+  S6.2 no-shock  T=200     true      6    2.534e-09    3.638e-12    5.026e-15     0.001  floor
+  S6.2 shocked   T=200     true      5    2.557e-09    7.276e-12    4.609e-16     0.003  floor
+  S6.5 gate      T=100     true      5    1.493e-09    3.638e-12    1.827e-14     0.002  floor
+  S6.5 grown     T=200     true      5    2.662e-09    2.889e-11    1.009e-12     0.011  floor
+
+  K1 REPRODUCTION — the no-shock solve vs the shipped §6.2 record 5.026e-15: 5.026e-15 : true
+
+§2 DOES THE PER-EQUATION RULE MOVE THEM? (pereq = 0, run to the fixed point — what the
+  live ramped path passes). CLAUSE 10: worse than LEG 1 by more than ONE ORDER = regression.
+
+  solve                      ok  dynok     pereq_mode   outer relres(pereq)  relres(inf)      factor  clause 10
+  S6.2 no-shock  T=200     true   true        STALLED       5    5.026e-15    5.026e-15           1  pass
+  S6.2 shocked   T=200     true   true        STALLED       4    4.609e-16    4.609e-16           1  pass
+  S6.5 gate      T=100     true   true        STALLED       4    1.827e-14    1.827e-14           1  pass
+  S6.5 grown     T=200    false  false        STALLED       4    1.009e-12    1.009e-12           1  pass
+
+§3 THE NEGATIVE-CONTROL COVERAGE GAP (driver §3(3)). opt.maxit routes a control to the
+  LEGACY path BY DESIGN (pf_solve_ramp.m:45), which is what PRESERVES it — and is why no
+  control has ever fired under the per-equation rule. Both halves are run here.
+
+  (a) SHIPPED control, legacy path, maxit = 3   : relres Inf >= 1e-10 — FIRES : true
+  (b) PER-EQUATION analogue, outer_max = 1      : relres Inf >= 1e-10 — FIRES : true
+      (mode DIVERGED, outer 1 — a NON-CONVERGED verdict is relative to its budget)
+
+§4 WHAT THIS MEASURES, AND WHAT IT DOES NOT
+  - 0 of 4 live legacy solves are WALL-BOUND (ratio >= 0.5).
+    => TOL_REL is NOT determining any of these shipped numbers: Newton reaches its own
+       floor before the wall is consulted. Extending the per-equation rule to them would
+       be a NO-OP, and TOL_REL is retirable AS FAR AS THESE SOLVES GO.
+  - ⛔⛔ 1 solve(s) FLIP THE `ok` FLAG under the per-equation rule at an UNCHANGED relres
+    (worst: S6.5 grown     T=200). `pf_gates_twin.m:58` computes okw1solve = dC.ok && dW.ok, so A GATE READS
+    `d.ok`. AN EXTENSION WOULD THEREFORE FAIL A GATE WITHOUT LOSING ANY ACCURACY — the
+    numbers are identical and the STATUS means a different thing on the two paths. That is
+    the real cost of extending, and it is not visible in any residual.
+  - CLAUSE 10: 0 regression(s); worst factor 1 at S6.2 no-shock  T=200.
+  - CONTROL GAP: legacy control fires = true; per-equation analogue fires = true.
+    => THE GAP IS CLOSABLE: outer_max = 1 gives a per-equation control that visibly fails,
+       so a future extension need not ship without one. NOT adopted here — adding a
+       control to a battery item is a battery change and belongs with the extension.
+  ⚠ LIMITS. Four solves, not twenty: these are representative of the exhibit/gate class, and
+    say NOTHING about the staged-attribution or ladder legs, which are pinned historical
+    records. The 0.5 cut is a LABEL (ratios printed). NOTHING IS ADOPTED — the staging of a
+    solver-wide change is itself a ruling (§1.-116) and stays with the principal.
+
+PF COEXIST PROBE: MEASURED — 0 of 4 live solves wall-bound; control gap CLOSABLE

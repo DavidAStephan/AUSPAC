@@ -1,0 +1,24 @@
+P25 CLAUSE K5 — THE TIER-1 FLAG SEEN FIRING
+run: 2026-08-23 09:44:44
+
+Tier 3 was demoted; tier 1 now carries the whole blocking weight of this exercise. A flag
+nobody has seen fail is not a wall (§1.-56). Planted defect: force sign_ok = false at the
+consumption leg, run the real battery, read the token, revert, re-run.
+
+== WITH THE PLANTED SIGN FAILURE ==
+  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : false
+  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : false
+PARITY 1 (monetary): TIER 1 STRUCTURAL MISS — a SIGN or DIRECTION leg failed, which is a REGRESSION
+
+== AFTER REVERT (the live tree) ==
+  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : true
+  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : false
+PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+
+== SOURCE RESTORED? ==
+  monetary_irf.m byte-identical to pre-plant : true
+  planted lines remaining: 0
+
+VERDICT: TIER 1 is SEEN FAILING on a planted structural defect and its token changes to a
+REGRESSION reading; TIER 2 is seen failing on the LIVE tree (it is genuinely red). Both
+blocking tiers have a visible-failing control. K5 satisfied.

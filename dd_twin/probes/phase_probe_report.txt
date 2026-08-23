@@ -1,0 +1,304 @@
+dd-twin PHASE PROBE (PASS 32, driver STAGE 1; rule DECISION_RULE_P32.md, PRE-REGISTERED)
+⛔ TWO EARLIER ATTEMPTS DIED ON THEIR OWN CONTROLS, AND NEITHER RULE IS EDITED.
+   PASS 30: a RELATIVE 1e-10 wall over an ABSOLUTE floor measured at 4.8e-12..9.3e-11 —
+     eighth instance in this chain of a rule naming a floor it cannot reach.
+   PASS 31: a 100x drop-one cut, which fired on three terms that are EXACTLY ZERO on this
+     shock — a ruled design property (§1.-77), not an enumeration error; and the cut itself
+     violated PASS 31's own K7, written one file earlier.
+   Records: research/dd_twin_finish_2026-08-23/phase_probe_P30_VOID.txt, DECISION_RULE_P3{0,1,2}.md
+run stamp: 2026-08-23 13:19:06
+
+BASELINE, READ from twin_baseline and never typed: res_carry = 'hosts', res_window = 12,
+  res_decay = 1, trend true; T = 60 quarters; shock = +0.2500 on res_AU_I_GAP at Q1,
+  READ from dynare/pins/CURRENT_IRF_PINS.txt. Only the shock column differs between the
+  two runs, so every UNSHOCKED residual cancels EXACTLY in the difference — which is why
+  the res_* terms are omitted from the enumerated forcing below and why that omission is
+  not an approximation.
+
+DERIVED PAC-HOST SET (from the .mod, never typed): AU_HH_COR, AU_IB_M, AU_IB_NM, AU_IH, AU_N, AU_PQ, AU_W, AU_X, AU_M, AU_G
+
+=== SECTION 1 — THE STATIC ANATOMY: the mechanical determinants of phase ===
+Twin values READ from the compiled joint model (pval); production values are the compiled
+au_pac.mod values (model-sha1 8115287...). ⚠ THEY ARE NOT THE SAME OBJECT — §1.-71 measured
+the consumption pair 0.1313 vs 0.2006 and recorded "same order, different thing". This
+comparison is a DIAGNOSTIC, never a target, and nothing in this pass proposes a re-estimate.
+
+  leg                         twin ec    prod ec    ratio      twin ar    prod ar
+  consumption                 +0.1293    +0.2006     1.55      -0.0985    +0.0100
+  business inv (AU_IB_NM)     +0.0586    +0.0960     1.64      -0.1937    +0.3300
+  dwelling (AU_IH)            +0.0790    +0.5397     6.83      +0.3014    +0.2910
+  prices (AU_PQ)              +0.0491    +0.2577     5.25      +0.3099    +0.3037
+
+  ⭑ EVERY TWIN EC SPEED IS SLOWER THAN PRODUCTION'S, on all four legs. The ratio does NOT
+    order the phase misses (dwelling has the LARGEST ratio, 6.83, and one of the SMALLEST
+    misses, 4 quarters; consumption has the smallest ratio, 1.55, and a 20-quarter miss),
+    which is the first evidence that the four legs are not one phenomenon — as the driver
+    warned before any of this was measured.
+
+  PERCEIVED PERSISTENCE of the states the monetary shock travels through, READ from each
+  block report (the estimator artefact). ⚠ NOT available in the joint model: the companion
+  equations are dropped at cherrypick and survive only inside the frozen h-vectors.
+  The companions are DIAGONAL (§1.-97 measured every cross-state h exactly zero), so a
+  component's perceived law IS its own AR(1) coefficient.
+    consumption    au_i_gap_ar_L1       = +0.970671   perceived POLICY-RATE law (consumption companion)
+    consumption    au_hh_ocor_ar_L1     = +0.081187   perceived INCOME O-TARGET law
+    consumption    rho_yh_aux           = +0.783700   perceived INCOME-RATIO law (54.6%% of production's expectation)
+    business_inv   au_rkb_ar_L1         = +0.507339   perceived USER-COST law
+    business_inv   au_ib_nm_o_ar_L1     = +0.084631   perceived O-TARGET law
+    dwelling       au_i_gap_ar_L1       = +0.975580   perceived MORTGAGE-RATE law
+    dwelling       au_hd_gap_ar_L1      = +0.986985   perceived DWELLING-SCARCITY law
+    prices         au_i_gap_ar_L1       = +0.977539   perceived POLICY-RATE law (price companion)
+    prices         au_pq_ugap_ar_L1     = +0.919988   perceived UNEMPLOYMENT-GAP law
+    prices         au_ygap_ar_L1        = +0.731625   perceived OUTPUT-GAP law
+    (joint model)  au_taylor_rho        = +0.961580   the REALIZED policy rule's own-lag persistence
+  ⚠ THE BELIEF/REALIZED WEDGE IS PRODUCTION'S OWN DESIGN, not a defect (§1.-79, register §5
+    insulated-belief-VAR): the agents' perceived rate law is a different spec from the
+    realized Taylor rule, and the twin reproduces that split deliberately.
+
+=== SECTION 2 — THE CONTROL, REBUILT (rule P31 §1), THEN THE ARMS ===
+C-a' EXACT INERTNESS OR LOAD-BEARING — NO THRESHOLD. Every enumerated term is either
+   EXACTLY zero on this shock (max|term| == 0, machine zero, NOT "small"), in which case it
+   is NAMED below as an INERT CHANNEL because that is a finding and not a pass; or dropping
+   it moves the pointwise residual, and by how much is printed for the reader to re-cut.
+   ⚠ PASS 31's 100x cut is GONE. It voided three legs on terms that are inert BY RULING
+   (§1.-77 moved the demand channel out of the O-target and into the host), and it failed a
+   plainly load-bearing term at 24.9x. "Exactly zero" is a STRONGER claim than any cut.
+C-b PROPAGATION: the recursion's propagated error <= 1000x the leg's OWN MEASURED pointwise floor.
+C-c PHASE FIDELITY: A0's peak quarter EQUALS the shipped peak quarter, exactly.
+C-d VERDICT ROBUSTNESS — the one that protects the ruling. Perturb the forcing by the leg's
+   OWN measured floor at WORST-CASE SIGN and re-read EVERY arm's peak quarter. If any moves,
+   the solver floor can reach the verdict and the leg is VOID. No threshold: the perturbation
+   size is the MEASURED floor and the test is exact quarter equality.
+
+--- consumption   [peak read on the level, as parity 1 reads it] ---
+  POINTWISE FLOOR (the simulation's own per-quarter residual) = 9.2838e-09  [DERIVED, not typed]
+  C-a' — every enumerated term: EXACTLY INERT, or load-bearing. No threshold.
+        term                                         own size     drop-one  verdict
+        pe_ocor                                    2.5760e-04     27746.7x  true
+        GN*diff(AU_HH_OCOR_L(-1))                  3.3411e-03    359879.5x  true
+        a_c_i*pe_i_gap                             3.0315e-02   3265382.0x  true
+        a_c_pi*pe_pi_gap                           9.7534e-05     10505.9x  true
+        a_c_pv_yh*pe_yh                            1.7769e-03    191398.6x  true
+        a_c_pv_ygap*pe_c_ygap                      2.7758e-04     29899.5x  true
+        a_c_pv_ugap*pe_c_ugap                      8.0689e-04     86913.6x  true
+      C-a' : true   (0 inert, 7 load-bearing; weakest live term 10505.9x)
+  C-b PROPAGATION  2.3542e-08 = 2.5x the floor (limit 1000x) : true
+  C-c PHASE FIDELITY  A0 Q30 vs shipped Q30 : true
+  shipped peak -0.616907 @Q30    certified @Q10   (miss +20 quarters)
+    A0 twin ec / twin ar                        -> Q30 
+    A1 PROD ec / twin ar  (b0_c   = 0.2006)      -> Q29   (-1)
+    A2 twin ec / PROD ar  (b1_c   = 0.0100)      -> Q29   (-1)
+    A3 PROD ec / PROD ar                        -> Q28   (-2)  peak -0.612715
+  C-d VERDICT ROBUSTNESS  forcing perturbed by +/-9.284e-07 (the MEASURED floor, worst-case
+      sign); 0 of 8 arm-perturbations moved a peak quarter : true
+    SWEEP over 41 points from the twin's (ec,ar) to production's:
+      peak quarter runs Q30 -> Q28 (min Q28, max Q30)
+      ⛔ CERTIFIED Q10 IS NOT REACHED ANYWHERE IN THE RANGE.
+    FORCING PHASE: the composite target AU_HH_TARGET peaks @Q28; the enumerated non-EC
+      forcing peaks @Q3. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING.
+
+--- business inv (AU_IB_NM)   [peak read on the level, as parity 1 reads it] ---
+  POINTWISE FLOOR (the simulation's own per-quarter residual) = 2.0007e-09  [DERIVED, not typed]
+  C-a' — every enumerated term: EXACTLY INERT, or load-bearing. No threshold.
+        term                                         own size     drop-one  verdict
+        pe_ibnm_o                                  0.0000e+00           --  ⛔ EXACTLY INERT ON THIS SHOCK
+        GN*diff(AU_IB_NM_O(-1))                    0.0000e+00           --  ⛔ EXACTLY INERT ON THIS SHOCK
+        sigma_nm_w*pe_rkb                          2.3985e-04    119884.7x  true
+        au_binv_ygap*diff(AU_Y_GAP(-1))            3.8343e-02  19164931.6x  true
+      C-a' : true   (2 inert, 2 load-bearing; weakest live term 119884.7x)
+  C-b PROPAGATION  2.1390e-08 = 10.7x the floor (limit 1000x) : true
+  C-c PHASE FIDELITY  A0 Q15 vs shipped Q15 : true
+  shipped peak -0.196640 @Q15    certified @Q11   (miss +4 quarters)
+    A0 twin ec / twin ar                        -> Q15 
+    A1 PROD ec / twin ar  (b0_ib  = 0.0960)      -> Q13   (-2)
+    A2 twin ec / PROD ar  (b1_ib  = 0.3300)      -> Q12   (-3)
+    A3 PROD ec / PROD ar                        -> Q10   (-5)  peak -0.242622
+  C-d VERDICT ROBUSTNESS  forcing perturbed by +/-2.001e-07 (the MEASURED floor, worst-case
+      sign); 0 of 8 arm-perturbations moved a peak quarter : true
+    SWEEP over 41 points from the twin's (ec,ar) to production's:
+      peak quarter runs Q15 -> Q10 (min Q10, max Q15)
+      ⭑ CERTIFIED Q11 IS REACHED, at ec = 0.0848 / ar = +0.1729 (70% of the way to production's)
+    FORCING PHASE: the composite target AU_IB_NM_TARGET peaks @Q3; the enumerated non-EC
+      forcing peaks @Q3. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING.
+
+--- dwelling (AU_IH)   [peak read on the level, as parity 1 reads it] ---
+  POINTWISE FLOOR (the simulation's own per-quarter residual) = 4.7606e-10  [DERIVED, not typed]
+  C-a' — every enumerated term: EXACTLY INERT, or load-bearing. No threshold.
+        term                                         own size     drop-one  verdict
+        pe_ih_o                                    0.0000e+00           --  ⛔ EXACTLY INERT ON THIS SHOCK
+        GN*diff(AU_IH_O(-1))                       0.0000e+00           --  ⛔ EXACTLY INERT ON THIS SHOCK
+        a_ih_uc_w*pe_ih_igap                       8.1987e-03  17221893.3x  true
+        a_ih_hd_w*pe_ih_hd                         2.3150e-04    486280.5x  true
+        au_ih_dy*diff(log(AU_YER))                 2.8577e-02  60029104.6x  true
+      C-a' : true   (2 inert, 3 load-bearing; weakest live term 486280.5x)
+  C-b PROPAGATION  7.9296e-10 = 1.7x the floor (limit 1000x) : true
+  C-c PHASE FIDELITY  A0 Q11 vs shipped Q11 : true
+  shipped peak -0.290542 @Q11    certified @Q7   (miss +4 quarters)
+    A0 twin ec / twin ar                        -> Q11 
+    A1 PROD ec / twin ar  (b0_ih  = 0.5397)      -> Q4    (-7)
+    A2 twin ec / PROD ar  (b1_ih  = 0.2910)      -> Q11   (+0)
+    A3 PROD ec / PROD ar                        -> Q4    (-7)  peak -0.198707
+  C-d VERDICT ROBUSTNESS  forcing perturbed by +/-4.761e-08 (the MEASURED floor, worst-case
+      sign); 0 of 8 arm-perturbations moved a peak quarter : true
+    SWEEP over 41 points from the twin's (ec,ar) to production's:
+      peak quarter runs Q11 -> Q4 (min Q4, max Q11)
+      ⭑ CERTIFIED Q7 IS REACHED, at ec = 0.1827 / ar = +0.2991 (22% of the way to production's)
+    FORCING PHASE: the composite target AU_IH_TARGET peaks @Q1; the enumerated non-EC
+      forcing peaks @Q2. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING.
+
+--- prices (AU_PQ)   [peak read on the flow, as parity 1 reads it] ---
+  POINTWISE FLOOR (the simulation's own per-quarter residual) = 5.7518e-09  [DERIVED, not typed]
+  C-a' — every enumerated term: EXACTLY INERT, or load-bearing. No threshold.
+        term                                         own size     drop-one  verdict
+        pe_pq_o                                    1.1928e-04     20736.4x  true
+        GN*diff(AU_PQ_O(-1))                       5.1721e-03    899217.2x  true
+        a_pQ_w_w*pe_pq_piw                         0.0000e+00           --  ⛔ EXACTLY INERT ON THIS SHOCK
+        a_pQ_i_w*pe_pq_igap                        2.0411e-04     35485.6x  true
+        a_pQ_y_w*pe_pq_ygap                        2.2275e-06       386.5x  true
+        a_pQ_pi_w*pe_pq_pigap                      1.4912e-07        24.9x  true
+        a_pQ_u_w*pe_pq_ugap                        1.3298e-06       230.3x  true
+        au_pq_ulc_sr*diff(log(AU_COE/AU_YER))      9.0688e-04    157669.8x  true
+      C-a' : true   (1 inert, 7 load-bearing; weakest live term 24.9x)
+  C-b PROPAGATION  1.0030e-07 = 17.4x the floor (limit 1000x) : true
+  C-c PHASE FIDELITY  A0 Q37 vs shipped Q37 : true
+  shipped peak -0.031641 @Q37    certified @Q5   (miss +32 quarters)
+    A0 twin ec / twin ar                        -> Q37 
+    A1 PROD ec / twin ar  (b0_pQ  = 0.2577)      -> Q29   (-8)
+    A2 twin ec / PROD ar  (b1_pQ  = 0.3037)      -> Q37   (+0)
+    A3 PROD ec / PROD ar                        -> Q29   (-8)  peak -0.038213
+  C-d VERDICT ROBUSTNESS  forcing perturbed by +/-5.752e-07 (the MEASURED floor, worst-case
+      sign); 0 of 8 arm-perturbations moved a peak quarter : true
+    SWEEP over 41 points from the twin's (ec,ar) to production's:
+      peak quarter runs Q37 -> Q29 (min Q29, max Q37)
+      ⛔ CERTIFIED Q5 IS NOT REACHED ANYWHERE IN THE RANGE.
+    FORCING PHASE: the composite target AU_PQ_TARGET peaks @Q27; the enumerated non-EC
+      forcing peaks @Q27. ⭑ NO HOST SPEED WHATEVER CAN PUT THE PEAK BEFORE ITS FORCING.
+
+=== SECTION 3 — THE TARGET DECOMPOSITION, which is what decides (B2) and (B3) ===
+⭑⭑ THE CLAUSE THAT MATTERS IS (B3). The twin's composite targets read the twin's OWN gaps
+(AU_Y_GAP, AU_U_GAP, and income via AU_HH_OCOR_L = AU_COE/AU_PQ since §1.-74), and those
+gaps are late BECAUSE THE HOSTS FEEDING THEM ARE SLOW. If a target's lateness is dominated
+by such a gap, "the forcing is late" is THE SAME ESTIMATED-SPEED FACT RESTATED ONE EQUATION
+UPSTREAM — not absent belief content — and demoting on it would launder a speed result as a
+permanent structural absence. Marked [ENDOG] below; [EXOG-ish] is a component that reaches
+the target without passing through a twin PAC host on this shock.
+⚠⚠ THE CLASS IS DERIVED, NOT TYPED — a transitive reference closure over the joint model's
+own equations, computed at run time. PASS 31 typed this array and got AU_PI_GAP and
+AU_YH_RATIO wrong (both read a PAC host); the verdict did not change, but a hand-typed
+classification inside a probe is the restate-instead-of-derive defect, and it had survived a
+pre-registered rule.
+⚠ ONE DELIBERATE CAVEAT, STATED NOT HIDDEN: AU_I_GAP derives as [ENDOG] because the Taylor
+rule reads AU_PI_GAP, which reads the price host AU_PQ. That closure is correct, but on a
+MONETARY shock the policy rate is the IMPULSE ITSELF (its peak is Q1), so its feedback legs
+are second-order here. No verdict below turns on it — the one leg it dominates (dwelling)
+classifies (A) on reachability, where (B3) is never reached — but read it with that in mind.
+
+  --- consumption: AU_HH_TARGET peaks @Q28, contributions AT THAT QUARTER ---
+      component                                     value    share   own peak class
+      AU_HH_OCOR_L (income O-target)            -0.504575    86.1%       Q34 [ENDOG]
+      a_c_i*AU_I_GAP (policy rate)              -0.009803     1.7%        Q1 [ENDOG]
+      a_c_pi*AU_PI_GAP                          -0.027214     4.6%       Q34 [ENDOG]
+      a_c_pv_yh*AU_YH_RATIO                     -0.022554     3.9%       Q31 [ENDOG]
+      a_c_pv_ygap*AU_Y_GAP                      -0.009671     1.7%       Q24 [ENDOG]
+      a_c_pv_ugap*AU_U_GAP                      -0.011908     2.0%       Q29 [ENDOG]
+      DOMINANT: AU_HH_OCOR_L (income O-target) at 86.1% — [ENDOG] -> (B3) FAILS: this is a
+        host-speed result restated one equation upstream, not absent belief content.
+
+  --- business inv (AU_IB_NM): AU_IB_NM_TARGET peaks @Q3, contributions AT THAT QUARTER ---
+      component                                     value    share   own peak class
+      AU_IB_NM_O (O-target)                     +0.000000     0.0%        Q1 [EXOG-ish]
+      sigma_nm_w*AU_RKB_GAP (user cost)         -0.057712   100.0%        Q3 [ENDOG]
+      DOMINANT: sigma_nm_w*AU_RKB_GAP (user cost) at 100.0% — [ENDOG] -> (B3) FAILS: this is a
+        host-speed result restated one equation upstream, not absent belief content.
+
+  --- dwelling (AU_IH): AU_IH_TARGET peaks @Q1, contributions AT THAT QUARTER ---
+      component                                     value    share   own peak class
+      AU_IH_O (O-target)                        +0.000000     0.0%        Q1 [EXOG-ish]
+      a_ih_uc_w*AU_I_GAP (mortgage rate)        -0.124150   100.0%        Q1 [ENDOG]
+      a_ih_hd_w*AU_HD_GAP (scarcity)            +0.000000     0.0%       Q13 [ENDOG]
+      DOMINANT: a_ih_uc_w*AU_I_GAP (mortgage rate) at 100.0% — [ENDOG] -> (B3) FAILS: this is a
+        host-speed result restated one equation upstream, not absent belief content.
+
+  --- prices (AU_PQ): AU_PQ_TARGET peaks @Q27, contributions AT THAT QUARTER ---
+      component                                     value    share   own peak class
+      AU_PQ_O (trend-ULC O-target)              -0.642402    99.9%       Q60 [ENDOG]
+      a_pQ_w_w*AU_PIW_GAP (wage infl)           +0.000000     0.0%        Q1 [EXOG-ish]
+      a_pQ_i_w*AU_I_GAP (policy rate)           -0.000337     0.1%        Q1 [ENDOG]
+      a_pQ_y_w*AU_Y_GAP                         -0.000252     0.0%       Q24 [ENDOG]
+      a_pQ_pi_w*AU_PI_GAP                       -0.000163     0.0%       Q34 [ENDOG]
+      a_pQ_u_w*AU_U_GAP                         -0.000054     0.0%       Q29 [ENDOG]
+      DOMINANT: AU_PQ_O (trend-ULC O-target) at 99.9% — [ENDOG] -> (B3) FAILS: this is a
+        host-speed result restated one equation upstream, not absent belief content.
+
+=== SECTION 3b — AUTONOMOUS COMPOSITE-TARGET COMPONENTS (the inert-channel sweep) ===
+A component whose OWN equation reads no other endogenous can never respond to any shock,
+however live its weight. ⚠⚠⚠ THIS IS THE BLIND SPOT CLAUDE.md NAMES FOR CHECK J IN ITS OWN
+WORDS: "a loading ratio is not a variance contribution, so it catches 'the coefficient is
+orders of magnitude too small' and NOT 'the coefficient is fine but the state never moves'."
+Swept mechanically over EVERY composite target in the joint model, not just this exercise's four.
+
+  ⛔ AUTONOMOUS: AU_PIW_GAP     in AU_PQ_TARGET       reads NO other endogenous.
+       AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1)+res_AU_PIW_GAP
+
+  1 autonomous component(s) across 7 composite targets.
+  ⚠ SCOPE, so this is not overclaimed: an autonomous component is not necessarily a
+    missing CHANNEL — the same economics may reach the host by another live path, and
+    for the wage->price case it does (AU_PQ_O reads AU_W directly, and the host carries
+    au_pq_ulc_sr*diff(log(AU_COE/AU_YER))). What is dead is the COMPONENT, specifically.
+  ⚠ AND IT IS PARTLY KNOWN: §1.-73 and README:868 already disclose that AU_PIW_GAP's
+    MINTED h is the twin's weakest (perceived persistence ~0.0117, "nearly white"), and
+    pilot_gate WALL 6 walls it at ratio 4.311e-03. THAT IS A DIFFERENT AND WEAKER CLAIM:
+    it says the EXPECTATION weight is small. This says the STATE HAS NO DRIVER, so the
+    TARGET term is exactly zero on every shock, not merely weak.
+  ⭑ AND THE CONVENTION HAS A FIFTH MEMBER THAT WAS NEVER COMPLETED. Six perceived
+    companion states get a REALIZED law from another block at cherrypick —
+    AU_I_GAP (Taylor rule), AU_Y_GAP (supply identity), AU_HD_GAP (dwelling stock),
+    AU_PI_GAP (100*diff(log(AU_PQ))-AU_PIBAR), AU_U_GAP (Okun), AU_RKB_GAP (10y).
+    AU_PIW_GAP alone did not, so its PERCEIVED AR(1) silently does double duty as the
+    realized law. ⚠ The exactly analogous realized law is CONSTRUCTIBLE from objects
+    already in the model (the twin has a wage host AU_W, exactly as it has a price host
+    for AU_PI_GAP) — but WIRING IT IS A MODEL CHANGE AND THIS IS A DIAGNOSTIC PASS.
+    It goes to the debt ledger with a ruling of its own (rule P32 §6).
+
+=== SECTION 4 — THE RULING, applied mechanically from DECISION_RULE_P32.md §2 ===
+(A) SPEED-EXPLAINED -> S-3   if certified is REACHED by some (ec,ar) inside the
+    twin-to-production range. ⭑ THE LEG STAYS BLOCKING AND RED — S-3 is NOT a demotion.
+(B) FORCING-BOUNDED -> DEMOTE  only if (B1) the target peaks at or after certified, AND
+    (B2) the dominant late component has a NAMED, already-MEASURED reduced/absent status,
+    AND (B3) that component is NOT an endogenous twin gap.
+(C) NEITHER -> stays BLOCKING and RED.
+⚠ NO WALL IS TOUCHED BY ANY OF THIS. P3 / P5q / P7q / P10 remain EXACT peak-quarter equality.
+
+  consumption              (C) NEITHER -> STAYS BLOCKING AND RED.
+                               Certified Q10 is NOT reachable at any speed in the range (so not (A)),
+                               and (B3) FAILS: the target's lateness is dominated by AU_HH_OCOR_L (income O-target),
+                               an ENDOGENOUS TWIN GAP at 86.1% — the same host-speed fact one equation
+                               upstream, NOT measured-permanent absent belief content. Demoting on it
+                               would launder a speed result as a structural absence.
+  business inv (AU_IB_NM)  (A) SPEED-EXPLAINED -> S-3. Certified Q11 is REACHABLE inside the
+                               twin-to-production speed range (shipped Q15, A3 Q10).
+                               New economics — a re-estimation question, recorded as a sized
+                               opportunity and NOT chased inside this driver. STAYS BLOCKING AND RED.
+  dwelling (AU_IH)         (A) SPEED-EXPLAINED -> S-3. Certified Q7 is REACHABLE inside the
+                               twin-to-production speed range (shipped Q11, A3 Q4).
+                               New economics — a re-estimation question, recorded as a sized
+                               opportunity and NOT chased inside this driver. STAYS BLOCKING AND RED.
+  prices (AU_PQ)           (C) NEITHER -> STAYS BLOCKING AND RED.
+                               Certified Q5 is NOT reachable at any speed in the range (so not (A)),
+                               and (B3) FAILS: the target's lateness is dominated by AU_PQ_O (trend-ULC O-target),
+                               an ENDOGENOUS TWIN GAP at 99.9% — the same host-speed fact one equation
+                               upstream, NOT measured-permanent absent belief content. Demoting on it
+                               would launder a speed result as a structural absence.
+
+--- WHAT THIS PROBE DOES NOT ESTABLISH, stated so nothing is read into it ---
+  * It is PARTIAL EQUILIBRIUM. The target and the enumerated forcing are HELD at their
+    shipped paths, so a faster host's feedback into GDP, prices and the rest is suppressed.
+    Every arm is a bound on what the host's OWN speed can do, not a re-simulation. ⭑ And
+    that cuts BOTH ways on (B3): the feedback this probe suppresses is exactly the feedback
+    that makes a target late, so (B3) is if anything CONSERVATIVE about calling a leg endogenous.
+  * It does NOT propose a re-estimation. Production's speeds are estimated on different
+    objects (§1.-71) and "impose a stylised fact against a significant estimate" is forbidden.
+  * Nothing here is evidence for or against the dd form (R6), and nothing here is
+    conformance evidence for production.
+
+PHASE PROBE: MEASURED — 2 SPEED-EXPLAINED (S-3), 0 FORCING-BOUNDED, 2 STAY RED, 0 VOID

@@ -42,7 +42,7 @@ tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 
 CFG = struct('hosts', struct('trend',true,'res_carry','hosts','res_window',12), ...
-             'none',  struct('trend',true));
+             'none',  struct('res_carry','none', 'trend',true));
 AM = containers.Map();
 for cv = {'hosts','none'}
     [ik, ivk, exk, lk] = twin_baseline(2*T, CFG.(cv{1}));

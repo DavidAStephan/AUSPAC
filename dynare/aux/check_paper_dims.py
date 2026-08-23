@@ -30,6 +30,17 @@ ROOT = os.getcwd()
 def rp(*a): return os.path.join(ROOT, *a)
 
 MODEL_OBJ = rp('dynare', 'aux', 'model_object.json')
+# ⭑ THE SECOND MODEL OBJECT (§1.-133). Since the cutover the RDP describes TWO forms, and its
+# §2.7 "Two Model Forms" subsection states the dd/PF twin's own dimensions. Check I had no
+# concept of a second model and read them as stale PRODUCTION claims: on its first run after
+# that subsection landed it reported four FAILs -- "claims 129 endogenous; live [378, 430]" --
+# which are not defects but a guard asking the wrong authority.
+# ⛔ THE FIX IS A RE-SCOPE, NOT A WEAKENING, and it is §1.-127's own move for Checks J and M:
+# a TWIN-SCOPED claim is checked against the TWIN object, with FULL teeth -- it must match the
+# twin's compiled counts exactly. Removing the twin's dimensions from the paper (hiding the
+# twin again) or re-pointing Check I wholesale (losing the 36 production claims it correctly
+# guards) were the two alternatives, and both are worse.
+TWIN_OBJ = rp('dd_twin', 'aux', 'twin_model_object.json')
 MOD_FILE = rp('dynare', 'au_pac.mod')
 RDP = rp('documentation', 'rdp')
 
@@ -48,12 +59,35 @@ def normalize(line):
     return line.replace('~', ' ').replace('$', '')
 
 
+def twin_scoped(lines, i):
+    """Is the dimension claim on line i a claim about the TWIN?
+
+    The marker is the word 'twin' on the claim's own line or the two above it -- the same
+    context-window convention `check_twin_irf` uses for `[superseded]`, and needed for the
+    same reason: a claim wraps across lines, and this one does. ('The twin compiles to
+    \textbf{129 endogenous variables} (80 declared, 49 preprocessor / auxiliaries),
+    \textbf{47 exogenous shocks} and \textbf{240 parameters}' spans two lines, and only the
+    first says 'twin'.)
+
+    ⚠ DELIBERATELY OVER-INCLUSIVE IN THE SAFE DIRECTION, the Check M / Check J doctrine: a
+    PRODUCTION dimension claim never contains the word 'twin', so a false scope-in costs a
+    claim being checked against the twin object -- where it then FAILS unless it happens to
+    match the twin exactly. It cannot silently pass.
+    """
+    return 'twin' in ' '.join(lines[max(0, i - 3):i]).lower()
+
+
 def build_rules(mo):
     counts = mo['counts']
     hvec = sum(1 for p in mo['param'] if p['name'].startswith('h_pac_'))
     endo, orig, aux, exo, param = (counts['endo'], counts['orig_endo'], counts['aux'],
                                    counts['exo'], counts['param'])
-    aux_diff = sum(1 for a in mo['aux'] if a['type'] in (8, 9))
+    # the twin object records aux NAMES but not Dynare's type codes, so the split is derived
+    # from the name prefix there -- stated rather than silently defaulted.
+    if mo['aux'] and 'type' in mo['aux'][0]:
+        aux_diff = sum(1 for a in mo['aux'] if a['type'] in (8, 9))
+    else:
+        aux_diff = sum(1 for a in mo['aux'] if a['name'].startswith('AUX_DIFF'))
     aux_lag = aux - aux_diff
     N = r'(?<![\d.])(\d+)'   # standalone integer: not a decimal fragment
     return [
@@ -81,6 +115,9 @@ def main():
         return 1
     mo = json.load(open(MODEL_OBJ))
     rules = build_rules(mo)
+    twin_rules = None
+    if os.path.exists(TWIN_OBJ):
+        twin_rules = build_rules(json.load(open(TWIN_OBJ)))
 
     stale = False
     proc = subprocess.run(['git', 'hash-object', MOD_FILE], capture_output=True, text=True)
@@ -89,23 +126,32 @@ def main():
 
     failures = []
     checked = 0
+    twin_checked = 0
     for path in tex_files():
         rel = os.path.relpath(path, ROOT)
-        for i, raw in enumerate(open(path).read().split('\n'), 1):
+        lines = open(path).read().split('\n')
+        for i, raw in enumerate(lines, 1):
             if '[superseded]' in raw:
                 continue
             line = normalize(raw)
             line = re.sub(r'then-\d+', 'then-', line)  # self-declared historical count
-            for name, rx, allowed in rules:
+            use = rules
+            is_twin = twin_rules is not None and twin_scoped(lines, i)
+            if is_twin:
+                use = twin_rules
+            for name, rx, allowed in use:
                 for m in rx.finditer(line):
                     checked += 1
                     got = tuple(int(g) for g in m.groups()) if len(m.groups()) > 1 \
                         else int(m.group(1))
+                    if is_twin:
+                        twin_checked += 1
                     if got not in allowed:
                         failures.append((rel, i, name, got, sorted(allowed, key=str),
-                                         raw.strip()[:100]))
-    for rel, i, name, got, allowed, ctx in failures:
-        print(f"[FAIL] Check I: {rel}:{i} claims {got} {name}; live {allowed}\n"
+                                         raw.strip()[:100], is_twin))
+    for rel, i, name, got, allowed, ctx, is_twin in failures:
+        which = 'twin_model_object.json' if is_twin else 'model_object.json'
+        print(f"[FAIL] Check I: {rel}:{i} claims {got} {name}; live {allowed} [{which}]\n"
               f"       | {ctx}")
     if failures:
         return 1
@@ -113,8 +159,18 @@ def main():
         print(f"[WARN] Check I: {checked} dimension claims consistent, but model_object.json "
               "is STALE vs au_pac.mod -- re-run export_model_object and re-check")
         return 2
-    print(f"[PASS] Check I: {checked} dimension claims checked against model_object.json, "
-          "all consistent")
+    # ⭑ NEGATIVE CONTROL, non-negotiable 7: a re-scope that cannot be seen FAILING is
+    # indistinguishable from an exemption. Assert the twin rules reject production's counts.
+    ctrl = 'n/a'
+    if twin_rules is not None:
+        tc = json.load(open(TWIN_OBJ))['counts']
+        prod_endo = mo['counts']['endo']
+        endo_rule = next(a for n, _, a in twin_rules if n == 'endogenous')
+        ctrl = str(prod_endo not in endo_rule and tc['endo'] in endo_rule)
+    print(f"[PASS] Check I: {checked} dimension claims checked ({twin_checked} of them "
+          f"TWIN-scoped against twin_model_object.json), all consistent")
+    print(f"       negative control -- the twin rules REJECT production's endo count "
+          f"and ACCEPT the twin's : {ctrl}")
     return 0
 
 

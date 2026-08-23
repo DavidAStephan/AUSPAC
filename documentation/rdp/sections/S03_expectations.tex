@@ -577,7 +577,7 @@ oscillator above a threshold of $2.73$. The wage-Phillips consumer is re-scaled 
 this companion vintage: the underlying slope $\kappa_w = 0.3432$~per cent per quarter per
 percentage point of slack is applied to the present value $pv_{u,\mathrm{gap}}$, which the
 companion carries at $\lambda \approx 0.082254$ of the contemporaneous unemployment gap, yielding
-the model-native figure $\kappa_w = 34.32/0.12246936 = 280.23$ (fraction-class rescale and PV
+the model-native figure $\kappa_w = 34.32/0.11839458 = 289.8781$ (fraction-class rescale and PV
 normalisation; the economically meaningful slope-on-gap of $0.3432$~per cent per quarter per
 percentage point is unchanged). This slope is classified CALIBRATED-DISCLOSED, not
 ESTIMATED: current-vintage AENA re-estimation returns candidates of $0.06$--$0.26$, none
@@ -593,6 +593,66 @@ without repricing the present values. This dual information structure is the cle
 of the belief-insulation wedge: for world-demand shocks the live and belief channels diverge, and
 cross-regime differences measure that wedge.
 
+
+%% ---------------------------------------------------------------------------
+\subsection{How the dd/PF Twin Forms the Same Expectations}
+\label{sec:expectations:twin}
+
+Expectations are where the two model forms of Section~\ref{sec:overview:twoforms} differ most,
+and the difference is one of \emph{provenance} rather than of content.  This subsection states
+it, because a reader who takes the frozen $h$-vectors above to be intrinsic to the PAC
+framework would be drawing a conclusion the migration was built to test and refuted.
+
+\paragraph{Build-time minting replaces the frozen-literal splice.}
+In the \emph{ll} form the $h$-vectors of Table~\ref{tab:hvectors} are numeric literals pasted
+into \texttt{au\_pac.mod}: an auxiliary satellite model computes them, and a synchronisation
+procedure checks that the pasted numbers still match what the satellite produces.  The splice
+is a second artefact, and it can drift from the first; three separate guards exist in this
+project solely to notice if it does.  In the \emph{dd} form there is no splice.  Each block
+declares its companion inside its own model file as a \texttt{var\_model}, and Dynare's
+\texttt{pac.update.expectation} runs \emph{at build time}, in the same session that estimates
+the block.  There is no second artefact, and therefore no interval during which one could drift
+--- which is why the satellite-fidelity guard is retired rather than ported in the twin.
+
+The economically load-bearing result is that this changes nothing.  All six PAC blocks reproduce
+their frozen $h$-vector literals \emph{bit for bit} under build-time minting, in both the
+original and the corrected error-correction encodings.  The growth-neutrality scalar is
+confirmed to be a function of the error-correction speed, the autoregressive lag and the
+discount factor \emph{alone}, and not of the companion: perturbing a companion coefficient moves
+the $h$-vector while leaving the growth-neutrality scalar bit-identical.  Both halves of that
+test are required---one in which nothing moved would be vacuous---and both hold on all six real
+companions.  \textbf{The frozen literals of Section~\ref{sec:belief_var} are a storage
+convention, not a modelling assumption.}
+
+\paragraph{Diagonal companions, and a property that is not a footnote.}
+The two forms do differ in the \emph{size} of the belief companion, and this is the twin's
+principal disclosed limitation on the expectations side.  The \emph{ll} companion is a
+23--24-state gap-space system whose off-diagonal entries let one belief state forecast another.
+The twin's companions are per-block and \emph{diagonal}: each declared component's perceived law
+is an AR(1) in itself.  The consequence is exact and worth stating in its own sentence ---
+\textbf{every cross-state entry of every minted $h$-vector in the twin is exactly zero.}
+
+That is not a numerical accident to be noted and passed over.  It means the twin's forward
+channel for any block is the sum of independent one-state forecasts, while the \emph{ll} form's
+is a genuinely multivariate one, and it is the largest single reason the twin's response
+magnitudes fall short of the certified answers reported in Section~\ref{sec:properties}.  The
+dominant gap loading in the \emph{ll} consumption expectation, at 54.6 per cent of it, is the
+household income-ratio state; the twin carries no constructible counterpart, so that channel is
+absent rather than small.  A reader should therefore take the twin as authoritative for the
+\emph{form} of the expectation---which components enter, at what weights, under what
+growth-neutrality restriction---and take the \emph{ll} form as authoritative for how much
+forward-looking behaviour the estimated model actually delivers.
+
+\paragraph{The perfect-foresight route, and what it certifies.}
+The twin is solved by stacked-Newton perfect foresight rather than by a linear rational
+expectations solver, and it solves \emph{without a steady state}: the \emph{dd} form is written
+in trending levels with no balanced growth path, and there is nothing for a steady-state routine
+to find.  Perfect foresight certifies \emph{existence} of a solution path to a relative residual
+wall of $10^{-10}$, met unwidened.  It does not deliver the Blanchard--Kahn \emph{uniqueness}
+certificate that Section~\ref{sec:regimes} reports for \texttt{REGIME=1} and \texttt{REGIME=2},
+and no such certificate exists for the twin.  That is an accepted and recorded loss, not an
+oversight, and it is one of the reasons regime uniqueness remains a claim of the reference
+vintage in Table~\ref{tab:overview:authority}.
 
 %% ---------------------------------------------------------------------------
 \subsection{The Three Expectation Regimes}

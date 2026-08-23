@@ -1,4 +1,14 @@
-function [init, innov0, exon, last] = twin_baseline(T, opts)
+function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
+%
+% ⚠⚠ FIFTH OUTPUT `desc` (§1.-119), PURELY ADDITIVE — every existing four-output call site is
+% untouched. It returns the options THIS CALL ACTUALLY RESOLVED (`res_carry`, `res_window`,
+% `res_decay`, `trend`, `eff_regime`, `rest_g`), so a report can describe the baseline it ran
+% instead of typing one. THE REASON IT EXISTS: `monetary_irf.m` and `cutover_package.m` each
+% printed "all residuals zero except the shock" — true from §1.-72, FALSE from §1.-118, when
+% `res_carry` = 'hosts' became the default eighty lines below a comment still reading
+% `DEFAULT 'none'`. Both reports kept saying it because the convention is INERT for an exercise
+% that differences two simulations, so no number moved and no wall fired. A typed description of
+% a default is a claim nothing collects on; a returned one cannot go stale.
 % twin_baseline — the common setup every parity exercise needs: invert the
 % residuals on history, then build a no-shock forward baseline of T quarters in
 % which the exogenous LEVEL variables are held at their terminal values and every
@@ -105,9 +115,11 @@ X0(:, startsWith(exon, 'res_')) = 0;
 if nargin < 2, opts = struct(); end
 if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON default
 
-% ⚠⚠ `opts.res_carry` / `opts.res_decay` (§1.-105, rule DECISION_RULE_H.md). DEFAULT 'none',
-% and with the default this function is BIT-IDENTICAL to what it was before the option existed —
-% the line above still zeroes every residual and nothing below runs.
+% ⚠⚠ `opts.res_carry` / `opts.res_decay` (§1.-105, rule DECISION_RULE_H.md). **DEFAULT 'hosts'
+% SINCE §1.-118** — see the ruling note at the foot of this block, which is where the history
+% lives. [superseded] this line read "DEFAULT 'none', and with the default this function is
+% BIT-IDENTICAL to what it was before the option existed" from §1.-105 to §1.-118; it was left
+% standing by the flip and corrected at §1.-119, eighty lines above the assignment it contradicted.
 %
 % WHAT THE OPTION IS FOR, and it is a measurement, not a preference. `target_level_probe`
 % measured each block's error-correction gap AT THE LAUNCH QUARTER — target minus log(actual),
@@ -123,7 +135,8 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % ⚠ THIS IS A BASELINE-CONSTRUCTION CHOICE AND IT OVERRIDES NO ESTIMATE. That is exactly what
 % distinguishes it from FINDINGS_D's option B-a, which proposed moving the estimated constants
 % themselves.
-%   'none'    (default) every residual zero from Q1 — the shipped convention
+%   'none'    every residual zero from Q1 — the SENSITIVITY mode. [superseded] it was the
+%             default and the shipped convention from §1.-105 to §1.-117.
 %   'targets' the O-target residuals (res_*_O and res_AU_HH_OCOR) carried from their terminal
 %             value; every other residual still zero
 %   'hosts_real'  the PAC host residuals EXCLUDING the nominal pair `res_AU_W` and `res_AU_PQ`
@@ -143,12 +156,30 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %             persistently negative res_AU_* in the host — so the host residual is where it
 %             lives. Which of these actually closes the level is MEASURED, not assumed.
 %   'all'     every residual carried from its terminal value
-% `opts.res_decay` (default 1.0, i.e. no decay) applies geometrically: a carried residual enters
-% quarter k at `carried * res_decay^k`, so `res_decay < 1` reads the launch disequilibrium as
-% something the economy closes rather than something it keeps forever.
+% ⭑⭑⭑ `opts.res_decay` — **DEFAULT 1.0, AND RULED EXPLICITLY BY THE PRINCIPAL ON 2026-08-23**
+% (§1.-120; memo research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md §5). It applies
+% geometrically: a carried residual enters quarter k at `carried * res_decay^k`, so
+% `res_decay < 1` reads the launch disequilibrium as something the economy CLOSES rather than
+% something it keeps forever. ⚠ IT WAS 1.0 BY DEFAULT AND NOT BY DECISION from §1.-105 to
+% §1.-119 — rule H's decay legs H4/H5 (0.99 / 0.95) were MEASURED at §1.-105 and never put to
+% anyone. A default that has never been ruled is the §1.-105 pattern, and this chain spent
+% THIRTEEN passes on the last one.
+% THE RULING, and it is an ECONOMIC judgement rather than a fit statistic: 1.0 says the launch
+% gap is a STANDING feature of the economy the model does not represent, so a forward exercise
+% should keep it. That is the conservative choice for a LEVEL exhibit and it is what WALL T7
+% passes on.
+% ⚠ NAMED AND UNMEASURED, recorded so it is a debt and not a shrug: the model's own
+% error-correction terms assert the economy DOES close these gaps, which argues the carry should
+% decay at EACH BLOCK'S OWN EC SPEED rather than at any chosen constant. Nothing has measured
+% that variant. H4/H5's constant-decay legs are NOT it — they impose one rate on ten blocks
+% whose measured EC speeds run 0.0284 (AU_G) to 0.0790 (AU_IH).
+% ⚠⚠ AND CAVEAT 3 SURVIVES EITHER WAY: the convention hard-codes a fitted mis-specification into
+% every forward exercise. Decay bounds how long it is carried; it does not remove it.
 %
-% ⚠ `opts.res_window` (default 1 = the terminal value alone, so the option is bit-identical when
-% unused). A TERMINAL RESIDUAL IS ONE DRAW, and shipping a default off one quarter is the
+% ⚠ `opts.res_window` (**DEFAULT 12 SINCE §1.-118**; `res_window = 1` is the terminal value
+% alone. [superseded] the default was 1 from §1.-105 to §1.-117, where this line read
+% "so the option is bit-identical when unused" — corrected at §1.-119).
+% A TERMINAL RESIDUAL IS ONE DRAW, and shipping a default off one quarter is the
 % fragility this repo calls its dominant failure mode — rule H disclosed the weakness and rule K
 % pays it. With `res_window = W` the carried value is the TRAILING W-QUARTER MEAN of that
 % residual, which is the block's standing disequilibrium rather than its last realisation.
@@ -157,7 +188,9 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % forward exercise. It is inert for any exercise that DIFFERENCES two simulations (parity 1, the
 % shock IRFs — the residual cancels), and decisive only for the LEVEL, which is the one thing
 % WALL T7 reads. Do not read a change in T7 under this option as a change in the model.
-% ⚠⚠⚠ THE DEFAULT IS 'none', AND IT IS THERE BY A SECOND KILL — §1.-107 PASS 4, rule
+% [superseded] §1.-107..§1.-117 — kept because it is the record of the second of three kills,
+% and because §1.-114 VOIDED its LEG B measurement (4.417e-16 under §1.-112's TOL_REL re-pin).
+% It read: "THE DEFAULT IS 'none', AND IT IS THERE BY A SECOND KILL" — §1.-107 PASS 4, rule
 % DECISION_RULE_N.md clause 7. The flip to 'hosts'/res_window = 12 was re-attempted after rules L
 % and M corrected §1.-106's mis-attribution, and the re-attempt fixed what §1.-106 broke: the
 % pinned trend-OFF leg was pinned (pf_phase2_probe.m:128) and its staged-attribution rows came out
@@ -171,8 +204,9 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % CORRECTNESS test, and under the carried residuals the solve stops before correctness is reached.
 % Whether a tighter STOPPING rule closes it is measured separately (probes/pf_legb_tol_probe.m) and
 % is NOT assumed here.
-% `opts.res_carry = 'hosts'` remains available and is what every level exhibit should pass
-% explicitly until the ship question is settled.
+% [superseded] "`opts.res_carry = 'hosts'` remains available and is what every level exhibit
+% should pass explicitly until the ship question is settled" — the ship question WAS settled, by
+% the principal, at §1.-118; 'hosts' is no longer something a caller passes, it is the default.
 % ⭑⭑⭑ THE DEFAULT IS 'hosts' SINCE §1.-118 (rule DECISION_RULE_P23.md), EXECUTING THE PRINCIPAL'S
 % DECISION_RULE_H.md CLAUSE 1 RULING of 2026-08-23 — course (a), reserved at §1.-105 before the
 % answer was known and honoured by ten passes.
@@ -183,9 +217,23 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % measured 4.417e-16 under §1.-112's TOL_REL re-pin); and §1.-115's K5 was the SHOCKED solves
 % stalling against an INFINITY-NORM stopping rule while their relres was 1.346e-11, INSIDE the
 % 1e-10 correctness wall -- §1.-95's debt, PAID at §1.-117 by the per-equation rule on the ramp.
-% ⚠ THE CAVEAT THAT TRAVELS WITH IT (§1.-114(6), never dropped): the passing point is NOT robust.
-% Legs C and D of pf_legb_probe are small perturbations of it -- a PESTAR derived at 2T = 520, or at
-% T = 200 -- and NEITHER CONVERGES. The shipped configuration works; the neighbourhood is thin.
+% ⚠ THE CAVEAT THAT TRAVELS WITH IT (§1.-114(6)): the passing point is NOT robust. Legs C and D of
+% pf_legb_probe are small perturbations of it -- a PESTAR derived at 2T = 520, or at T = 200.
+% [superseded] "and NEITHER CONVERGES. The shipped configuration works; the neighbourhood is thin"
+% -- true from §1.-114 to §1.-120, measured under the INFINITY-NORM stopping rule.
+% ⭑⭑ THE CAVEAT IS HALVED BY MEASUREMENT AT §1.-121, NOT RETIRED. `pf_legb_probe`'s two
+% perturbations were re-measured under the per-equation rule §1.-117 adopted on the ramped path:
+%   LEG C (a `PESTAR` derived at 2T = 520 instead of 400) NOW CONVERGES — ok=false/201 iterations/
+%     1.143e-11 becomes ok=true/4 iterations/4.635e-16, with absres/dynatol.f = 0.141, i.e. Newton
+%     OVERSHOT its wall and landed at its own floor. Its old failure WAS a stopping-rule failure
+%     (ratio 1.098, wall-bound) and the per-equation rule is the right medicine for exactly that.
+%   LEG D (LEG B against ITS OWN fixed point at T = 200) DOES NOT — bit-identical to the §1.-114
+%     record in every field (false / 201 / 2.534e-09 / 6.293e-09 / 4.322e-11 / AU_HH_OCOR_L @Q200).
+%     Its ratio is 2.483: the residual never got UNDER the stopping wall at all, so it is not a
+%     solve stopping early but one failing to descend within `outer_max`. A different object, and
+%     §1.-115's lesson is why the two were never predicted to move together.
+% SO: the shipped configuration works, ONE named neighbour now works, and the per-run
+% fixed-point route at T = 200 still does not. Rules DECISION_RULE_P26/P27.md.
 res_carry = 'hosts';
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
@@ -373,4 +421,15 @@ end
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
+
+% THE RESOLVED DESCRIPTION (§1.-119). Built from the variables the body actually used, at the
+% end of the body, so it cannot describe anything other than this call. `eff_regime` and `rest_g`
+% are only resolved inside `if opts.trend`, so they are reported as 'n/a' when trend is off —
+% stating "the option did not apply" rather than quoting a default that never ran.
+desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res_decay, ...
+              'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a');
+if opts.trend
+    desc.eff_regime = effreg;
+    desc.rest_g     = restg;
+end
 end

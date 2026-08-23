@@ -37,12 +37,27 @@ frep('and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-regis
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery\n');
 frep('item or conformance verdict may cite a PF path where a stochastic object exists.\n');
-frep('HORIZON DISCLOSURE (§1.-85): every forward number below carries a ~1.2e-04 relative\n');
-frep('horizon error (LEG C 1.183e-04 at T=200/400; ladder extrapolation 1.201e-04).\n');
+% ⚠ THE HORIZON DISCLOSURE IS READ FROM THE PHASE-2 REPORT, NOT TYPED (§1.-119). It said
+% "LEG C 1.183e-04" from §1.-86; LEG C has since moved twice — 1.177e-04 (§1.-112's TOL_REL
+% re-pin) and 7.539e-05 (§1.-118's convention flip) — and this line tracked neither, in the
+% disclosure every forward number in this exhibit is qualified by. The assert above already
+% reads that report for its token; the number comes off the same read.
+% ⚠ ANCHORED ON THE WALL LINE, NOT ON "LEG C". A first draft matched the first
+% "LEG C ... <number>" in the report and picked up 4.977e-03 from a NARRATIVE sentence six
+% screens earlier — the §1.-111 class, a read that looks right and is off by two orders. The
+% wall line is the only place the measured statistic and its wall appear together.
+lc = regexp(p2, 'worst relative difference in the consumption IRF = ([0-9.]+e-[0-9]+) \(wall', ...
+            'tokens', 'once');
+assert(~isempty(lc), 'pf_monetary_irf: LEG C not found in the phase-2 report');
+frep('HORIZON DISCLOSURE (§1.-85): every forward number below carries the phase-2 LEG C\n');
+frep('horizon error, READ from pf_phase2_report.txt: %s (wall 1e-3).\n', lc{1});
 frep('G1 CHAIN (§1.-66): ll R1 stoch = ll PF at 1.55e-3 rel @100bp, so certified R1\n');
 frep('stochastic IRFs anchor a PF-vs-PF comparison without a stochastic MCE solve.\n');
-frep('BASELINE: trend-OFF (twin_baseline default; the flip is a stacked principal decision).\n');
-frep('T = 200 inside coarse T_valid = 520 (trend-OFF); fine-partition Q59 caveat disclosed,\n');
+frep('BASELINE: see the SETUP block below — res_carry / res_window / trend are READ from\n');
+frep('twin_baseline, never typed. [superseded] this line read "trend-OFF (twin_baseline\n');
+frep('default; the flip is a stacked principal decision)" from §1.-86 until §1.-119; the flip\n');
+frep('was RULED and executed at §1.-87/-88 and the default has been trend-ON since.\n');
+frep('T = 200 inside coarse T_valid = 520; fine-partition Q59 caveat disclosed,\n');
 frep('not adjudicated (§1.-84(5) — the wall redesign is the principal''s).\n\n');
 
 allpass = true; void = false;
@@ -134,6 +149,11 @@ T = 200;
 S = pf_exhibit_setup(T, @pf_mon_bw);
 global M_
 frep('SETUP (the §1.-85 configuration, via pf_exhibit_setup):\n');
+frep('  BASELINE, READ from twin_baseline and never typed: res_carry = ''%s'', res_window = %d,\n', ...
+     S.bdesc.res_carry, S.bdesc.res_window);
+frep('    res_decay = %.3g, trend %s, eff_regime %s, rest_g %s — the carry is INERT for the\n', ...
+     S.bdesc.res_decay, string(S.bdesc.trend), S.bdesc.eff_regime, S.bdesc.rest_g);
+frep('    eight legs below, which difference a shocked run against this same baseline.\n');
 frep('  transform: %d PAC hosts, beta = %.4f (READ from model_object.json)\n', S.binfo.n_hosts, S.binfo.beta);
 frep('  PESTAR derived ONCE at 2T = %d (fp %d iterations, last move %.1e), held fixed in\n', ...
      2*T, numel(S.fpPS), S.fpPS(end));
@@ -202,9 +222,25 @@ legs = { ...
   'exchange rate',  irf.S,  r1.sgap,                r1.sgap_q,                          r2.sgap,  '%';
   'GDP',            irf.Y,  cs.r1_gdp_pct(1),       cs.r1_gdp_pct(2),                   cs.r2_gdp_pct(1), '%'};
 
-frep('--- THE EIGHT LEGS (peaks over Q1-60; §6 provisional wall: twin-PF vs ll-R1 5e-2\n');
-frep('    relative on peaks, sign exact; peak quarter REPORTED, not walled; R2 context) ---\n');
-frep('  %-15s %-22s %-20s %-9s %-6s %-6s %-10s\n', 'leg', 'twin-PF peak', 'certified R1', 'rel miss', 'sign', 'wall', 'vs R2 rel');
+% ⭑⭑⭑ THE TWO TIERS, SINCE §1.-120 (the principal's ruling of 2026-08-23 on
+% research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C). Same ruling as parity
+% 1's; the reasoning is written out there and not repeated. Here the split is two-way, because
+% this exhibit's peak quarter was ALREADY reported-not-walled (§1.-86) — there was never a
+% phase tier to demote.
+%   TIER 1 STRUCTURAL   sign of every peak, fx_ok, employment falls.  BLOCKS.
+%   TIER 3 MAGNITUDE    rel miss vs the RETAINED 5e-2 band.           COMPARATOR, NO FLAG.
+% ⚠⚠ THE COST, STATED AT THE SITE: by the 2026-08-18 ruling's own test — does a gate script
+% compute a pass/fail flag from it? — MAGNITUDE STOPS BEING A WALL. THIS EXHIBIT NO LONGER
+% BLOCKS ON WHETHER THE TWIN'S FORWARD RESPONSES ARE THE RIGHT SIZE. What justifies it rather
+% than merely explaining it is that every miss is attributed to belief-layer content MEASURED
+% ABSENT AND PERMANENT (see the ATTRIBUTION block below), so a blocking magnitude wall tests
+% the roadmap and not the model.
+BAND_PF = 5e-2;   % the RETAINED reference band — still published, no longer a flag
+t1_ok = true; t3_out = 0; t3_n = 0; t3_worst = 0; t3_worst_leg = '';
+frep('--- THE EIGHT LEGS (peaks over Q1-60). TIER 1 = SIGN, BLOCKS. TIER 3 = rel miss against\n');
+frep('    the RETAINED %.0e reference band, COMPARATOR ONLY since §1.-120 — the `band` column\n', BAND_PF);
+frep('    is REPORTED and blocks NOTHING. Peak quarter reported, never walled. R2 context.\n');
+frep('  %-15s %-22s %-20s %-9s %-6s %-6s %-10s\n', 'leg', 'twin-PF peak', 'certified R1', 'rel miss', 'sign', 'band', 'vs R2 rel');
 nmiss = 0;
 for L = 1:size(legs,1)
     x = legs{L,2};
@@ -214,8 +250,12 @@ for L = 1:size(legs,1)
     rel  = abs(pk - cr) / abs(cr);
     rel2 = abs(pk - c2) / abs(c2);
     sok  = pk ~= 0 && sign(pk) == sign(cr);
-    wok  = sok && rel < 5e-2;
+    wok  = sok && rel < BAND_PF;          % REPORTED only since §1.-120
     if ~wok, nmiss = nmiss + 1; end
+    if ~sok, t1_ok = false; end           % TIER 1 STRUCTURAL: the sign leg still BLOCKS
+    t3_n = t3_n + 1;
+    if ~(rel < BAND_PF), t3_out = t3_out + 1; end
+    if rel/BAND_PF > t3_worst, t3_worst = rel/BAND_PF; t3_worst_leg = legs{L,1}; end
     if isnan(cq)
         frep('  %-15s %+9.4f %-4s @Q%-3d    %+9.4f       %9.4f %-6s %-6s %8.4f\n', ...
              legs{L,1}, pk, legs{L,6}, q, cr, rel, string(sok), string(wok), rel2);
@@ -223,7 +263,8 @@ for L = 1:size(legs,1)
         frep('  %-15s %+9.4f %-4s @Q%-3d    %+9.4f @Q%-4d %9.4f %-6s %-6s %8.4f\n', ...
              legs{L,1}, pk, legs{L,6}, q, cr, cq, rel, string(sok), string(wok), rel2);
     end
-    if ~wok, allpass = false; end
+    if ~sok, allpass = false; end   % TIER 1 only. `wok` folds in the magnitude band and is
+                                    % REPORTED, not enforced — that is the ruled demotion.
 end
 frep('\n');
 
@@ -234,13 +275,13 @@ fx_ok = all(fx <= 0) && irf.S(qs) < 0;
 frep('WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime\n');
 frep('  (s_gap <= 0 throughout, peak negative): %s   [path Q1/Q2/Q4/Q8/Q12 = %+.4f/%+.4f/%+.4f/%+.4f/%+.4f]\n', ...
      string(fx_ok), irf.S(1), irf.S(2), irf.S(4), irf.S(8), irf.S(12));
-if ~fx_ok, allpass = false; end
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 
 % employment: certified magnitude UNAVAILABLE (the parity-1 registry gap, unchanged)
 [~, qn] = max(abs(irf.N(W)));
 frep('employment (AU_N): peak %+.4f%% @Q%d — certified ln_N under eps_i is ABSENT from both\n', irf.N(qn), qn);
 frep('  artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : %s\n\n', string(irf.N(qn) < 0));
-if ~(irf.N(qn) < 0), allpass = false; end
+if ~(irf.N(qn) < 0), allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 
 % ================================ context and attribution ========================
 [pC, qC] = max(abs(irf.C(W))); pC = irf.C(qC);
@@ -252,30 +293,72 @@ frep('    there at the probe''s own horizons; recomputed here, never quoted)\n')
 frep('  ll R1/R0 consumption ratio           %.4f  (pin components: %+.4f / -0.7276)\n\n', ...
      abs(r1.lnC)/0.7276, r1.lnC);
 
+% ⚠⚠⚠ THIS BLOCK CARRIED TWO CLAIMS THAT WENT FALSE AND THAT BEAR DIRECTLY ON THE STAGE-6
+% WALL RATIFICATION — corrected at §1.-119, driver §3(1). They are the worst of the pass, not
+% because they were the largest but because THIS is the evidence the principal reads when
+% ratifying the 5e-2 wall, and both told them the misses were temporary.
+%   (i) "These close at stage 3 (the belief-layer STATE port) ... it is the measured
+%       pre-stage-3 record." STAGE 3 IS CLOSED (§1.-100: all six production PAC blocks read
+%       and adjudicated, the block rollout COMPLETE) AND THE MISSES DID NOT CLOSE. They
+%       narrowed: consumption's twin-PF leg went 37.4 -> 46.1 % of certified (§1.-95) and its
+%       backward leg 71.55 -> 84.79 % — real, measured, and still an order outside the wall.
+%   (ii) "Business investment additionally has no term-structure channel into its target."
+%       FALSE, and corrected in the very parity-1 report this sentence cites as its source —
+%       §1.-97 measured the chain AU_I_GAP -> AU_I10Y_GAP -> AU_RKB_GAP -> the target LIVE at
+%       every link, with the user-cost component carrying ~14 % of AU_IB_NM's peak and the
+%       §1.-78 demand accelerator the other ~87 %. It is a channel-STRENGTH result (the §1.-79
+%       D2 debt), NOT a target-CONTENT gap. Check T is blind to it: the phrase names no AU_*
+%       variable inside its window, which is that guard's own stated limit.
 frep('--- ATTRIBUTION (per-block, per the pre-registered rule) ---\n');
 frep('The walled misses (if any above) sit on the SAME absent layer parity 1 attributed:\n');
 frep('the twin''s belief companions are 2-4-state reduced fits against production''s 23-24\n');
 frep('state gap-space VARs. yh_ratio_hat alone is 54.6%% of production''s consumption\n');
 frep('expectation and has no twin state (§1.-72, unchanged) — under MCE that content is\n');
 frep('endogenized through the m=1 recursion on the twin''s OWN composite target, so what\n');
-frep('the forward regime recovers is bounded by what the target carries. Business\n');
-frep('investment additionally has no term-structure channel into its target (parity-1\n');
-frep('attribution, unchanged). These close at stage 3 (the belief-layer STATE port),\n');
-frep('which is exactly what this exhibit feeds: it is the measured pre-stage-3 record.\n');
+frep('the forward regime recovers is bounded by what the target carries.\n');
+frep('⛔⛔ AND STAGE 3 IS CLOSED (§1.-100), SO THIS IS NO LONGER A PRE-STAGE-3 RECORD AND THE\n');
+frep('MISSES ARE NOT WAITING ON A PORT. [superseded] this block read "Business investment\n');
+frep('additionally has no term-structure channel into its target (parity-1 attribution,\n');
+frep('unchanged). These close at stage 3 (the belief-layer STATE port), which is exactly what\n');
+frep('this exhibit feeds: it is the measured pre-stage-3 record." BOTH CLAUSES ARE FALSE NOW:\n');
+frep('  - the term-structure clause was already false when written — §1.-97 measured the chain\n');
+frep('    AU_I_GAP -> AU_I10Y_GAP -> AU_RKB_GAP -> the target LIVE at every link, the user-cost\n');
+frep('    component at ~14%% of AU_IB_NM''s peak against the demand accelerator''s ~87%%. The\n');
+frep('    business-investment miss is a channel-STRENGTH result (the §1.-79 D2 weak-rate debt),\n');
+frep('    NOT a target-CONTENT gap, and parity-1''s own report says so.\n');
+frep('  - the port DID run and the misses DID NOT close. Consumption narrowed (twin-PF 37.4 ->\n');
+frep('    46.1%% of certified, backward 71.55 -> 84.79%%) and stayed an order outside the wall.\n');
+frep('⚠ WHAT REMAINS ABSENT IS NOW LARGELY PERMANENT, WHICH IS THE FACT THE STAGE-6 WALL\n');
+frep('RATIFICATION TURNS ON: yh_ratio_hat has no twin state and no constructible one; ih''s\n');
+frep('a_ih_ph/a_ih_pnew want a house-price index and an IH deflator that do not exist (§1.-96);\n');
+frep('n_nm''s population leg was KILLED at K7 on a perceived persistence of 0.9863, above the\n');
+frep('MEASURED kind-ll ceiling (§1.-99); exports'' w_x_res/w_x_ag are 61.6%% of that block''s\n');
+frep('weight and unconstructible (§1.-100). A wall these legs are expected to reach is a wall\n');
+frep('waiting on work that is not scheduled, and that is a ruling, not a measurement.\n');
 frep('FORM CHANGE: none identifiable in this leg beyond the §1.-85 horizon disclosure —\n');
 frep('the transform is production''s own recursion, verified bit-identical in form.\n\n');
 
 frep('EXIT READING: a red leg here is a stage-1 FINDING that feeds stages 2/5 (roadmap\n');
 frep('exit criterion) — the exhibit is measured, pre-registered, disclosed; not a blocker.\n\n');
 
+% ⛔ THE TOKEN MUST CARRY THE DEMOTION, NEVER HIDE IT (rule P25 clause K3). A bare
+% "ALL WALLS PASS" here after eight legs stopped being tested would be the §1.-56 failure in
+% its purest form — the headline getting GREENER because the test was removed. Every token
+% below names the tier-3 count.
+frep('--- THE TWO TIERS, SINCE §1.-120 ---\n');
+frep('  TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : %s\n', string(t1_ok));
+frep('  TIER 3 MAGNITUDE (COMPARATOR, NO FLAG): %d of %d legs outside the %.0e reference band;\n', t3_out, t3_n, BAND_PF);
+frep('    worst %s at %.0fx the band. ⚠⚠ THIS EXHIBIT NO LONGER BLOCKS ON WHETHER THE TWIN''S\n', t3_worst_leg, t3_worst);
+frep('    FORWARD RESPONSES ARE THE RIGHT SIZE. Disclosed here, at every read.\n\n');
 if void
     frep('PF PARITY (§6.2 monetary, twin-PF vs ll-R1): VOID — a correctness leg failed or\n');
     frep('the negative control did not fire; nothing is adjudicated from this run\n');
 elseif allpass
-    frep('PF PARITY (§6.2 monetary, twin-PF vs ll-R1): ALL WALLS PASS\n');
+    frep('PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; %d of %d\n', t3_out, t3_n);
+    frep('  TIER-3 COMPARATORS OUTSIDE BAND — MEASURED, ATTRIBUTED, NOT WALLED\n');
 else
-    frep('PF PARITY (§6.2 monetary, twin-PF vs ll-R1): WALLS MISS — MEASURED, ATTRIBUTED\n');
-    frep('  (%d of 8 magnitude legs outside the provisional 5e-2 wall; valid stage-1 exit)\n', nmiss);
+    frep('PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or\n');
+    frep('  DIRECTION leg failed, which is a REGRESSION (%d of 8 legs also outside the band)\n', nmiss);
 end
 fclose(fid);
 fprintf('pf_monetary_irf: report written to %s\n', report);

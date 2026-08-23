@@ -1,0 +1,49 @@
+SESSION FINAL VERIFICATION — passes 24..29 (register §1.-119 .. §1.-123)
+run: 2026-08-23 10:21:11
+
+== THE ELEVEN BATTERY TOKENS ==
+  pf_phase0_report               PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+  pf_phase2_report               PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+  pf_monetary_irf_report         PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+  pf_e2_e3_report                PF E2/E3 (§6.3): ALL WALLS PASS
+  pf_gates_twin_report           PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+  pilot_gate_report              PILOT GATE: ALL PASS
+  monetary_irf_report            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+  tot_parking_report             PARITY 2 (permanent ToT parking): ALL WALLS PASS
+  govt_shock_report              PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+  cutover_package_report         CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+  rb3a_probe_report              RB3A PROBE: KILL at K2 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+
+  ⚠ TWO CHANGED BY DESIGN at §1.-120 (the principal's wall ruling). The change is a
+    DISCLOSURE, never a green-ing: a bare 'WALLS PASS' is forbidden by rule P25 K3.
+    Nine unchanged across the whole session.
+
+== THE GUARDS ==
+  check_twin_irf             [twin-irf] Check U PASS.
+  check_frozen_parity        [frozen-parity] Check W PASS.
+  check_twin_claims          CHECK T: PASS
+  check_provenance           CHECK V: PASS
+  check_repoint_ready        table agrees with the AST (exit 0)
+  S1 EXHIBIT NUMBERS: 11 registry claim(s) checked
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 8 candidate claim(s) swept
+  S4 CONVENTION PINNING: 24 labelled config(s) inspected
+  S3 INTRA-REPORT CONSISTENCY: 0 claim(s) checked against their own walls
+
+== PRODUCTION UNTOUCHED ==
+  files changed under dynare/ documentation/ data/ : 0
+== GENERATED ARTEFACTS CLEAN ==
+  consumption_joint_mce.mod : clean
+
+== WHAT THIS SESSION ADDED ==
+  guards      : check_twin_irf.py (U, 4 sections), check_frozen_parity.py (W, 3 sections),
+                check_repoint_readiness.py
+  artefacts   : frozen_parity_record/ (11 + MANIFEST), twin_model_object.json,
+                export_twin_model_object.m, freeze_parity_record.py, pf_coexist_probe.m
+  register    : §1.-119, -120, -121, -122, -123
+  drivers     : NEXT_SESSION_dd_twin_handover.md (new); cutover.md marked superseded
+
+== ⛔ WITH THE PRINCIPAL ==
+  (a) PHASE                      — DECISION_MEMO_walls.md §7 item 4
+  (b) solver-extension staging   — §1.-122 supplies the three facts
+  (c) THE CUTOVER ITSELF         — driver §4 items 2, 4, 5
+  ⚠ and D1's economics debt (the circular NAIRU, §1.-76) remains UNPAID and untouched.

@@ -45,11 +45,16 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
 T = 60;
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
-frep('horizon %d quarters from %s; twin-R0 (backward), all residuals zero except the shock\n\n', ...
-     T, char(last+1));
+% ⚠ DERIVED, NOT TYPED (§1.-119) — see the note at twin_baseline.m's fifth output. This line
+% said "all residuals zero except the shock" for six sessions after §1.-118 made res_carry =
+% 'hosts' the default, in the report the cutover package is read from.
+frep('horizon %d quarters from %s; twin-R0 (backward), res_carry = ''%s'' / res_window = %d,\n', ...
+     T, char(last+1), bdesc.res_carry, bdesc.res_window);
+frep('trend %s (READ from twin_baseline); only the shock column differs between the runs\n\n', ...
+     string(bdesc.trend));
 
 % ------------------------------------------------------------------ shock registry
 % Each certified shock, whether the twin can construct it, and HOW. A shock the twin
@@ -252,13 +257,36 @@ frep('(blocks/design2_mint.m) moves a companion parameter and requires the h-vec
 frep('MOVE while the GN scalar stays BIT-IDENTICAL. Six blocks, each with the control.\n');
 frep('See blocks/step5_belief_layer_report.txt.\n');
 
-frep('\n--- WHAT §6 STILL OWES, NAMED ------------------------------------------\n');
-frep('  §6.2  twin-PF vs ll R1/R2 through the G1 chain. NEEDS A PERFECT-FORESIGHT TWIN.\n');
-frep('        The twin is BACKWARD only; production has PFMODE (§1.-66) and the twin does\n');
-frep('        not. This is the single largest remaining piece of the cutover package.\n');
-frep('  §6.3  E2 double shock, E3 forward guidance. Same dependency.\n');
-frep('  §6.5  PF zero-path, jumper reversion, T400-vs-T600 horizon walls. Same dependency.\n');
-frep('  A per-regime record is meaningless until then: the twin has ONE regime analogue.\n');
+% ⚠⚠ THIS BLOCK IS DERIVED FROM THE ARTEFACTS, NOT TYPED (§1.-119, driver §3(1)). It carried a
+% hand-written list naming §6.2, §6.3 and §6.5 as OWED, on the stated ground that "the twin is
+% BACKWARD only ... this is the single largest remaining piece of the cutover package" — true
+% when written at §1.-76, FALSE since §1.-80 built the PF twin, and all three exhibits were
+% DELIVERED at §1.-86 (roadmap stage 1, DONE). It stood for six sessions and ~40 register entries
+% in the report a cutover reader starts from, three screens below this script's own ALL WALLS
+% PASS. Nothing could see it: it names no AU_* variable (so Check T's classes D and X are blind)
+% and no listed capability phrase (so class C is blind). The fix is not to re-write the sentence
+% — it is to stop writing sentences about what exists. Each item now reports the STATE OF ITS OWN
+% ARTEFACT, so it goes stale only if the artefact does.
+OWES = { '§6.2', 'twin-PF vs ll R1/R2 through the G1 chain', ...
+             fullfile(root, 'parity', 'pf_monetary_irf_report.txt'), 'PF PARITY'; ...
+         '§6.3', 'E2 double shock + E3 forward guidance', ...
+             fullfile(root, 'parity', 'pf_e2_e3_report.txt'), 'PF E2/E3'; ...
+         '§6.5', 'PF zero-path, jumper reversion, horizon walls', ...
+             fullfile(root, 'gates', 'pf_gates_twin_report.txt'), 'PF GATES' };
+frep('\n--- §6 COVERAGE, READ FROM THE ARTEFACTS ---------------------------------\n');
+for k = 1:size(OWES, 1)
+    if isfile(OWES{k,3})
+        rl = strtrim(strsplit(strtrim(fileread(OWES{k,3})), newline));
+        vt = rl(contains(rl, OWES{k,4}));
+        if isempty(vt), vt = {'(report present, verdict token not found)'}; end
+        frep('  %s  %s\n        DELIVERED — %s\n', OWES{k,1}, OWES{k,2}, strtrim(vt{end}));
+    else
+        frep('  %s  %s\n        OWED — %s is absent\n', OWES{k,1}, OWES{k,2}, OWES{k,3});
+    end
+end
+frep('  ⚠ ONE regime analogue, unchanged: the twin has a backward regime and a PF regime, and\n');
+frep('  the PF path certifies EXISTENCE only (R6). A per-regime record in production''s sense\n');
+frep('  (R0/R1/R2) does not exist here and is not owed — §1.-68 accepted that trade.\n');
 
 frep('\n');
 if allpass, frep('CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS\n');

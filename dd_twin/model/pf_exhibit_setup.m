@@ -14,9 +14,15 @@ function S = pf_exhibit_setup(T, bwfn)
 %   1. build_joint_mce()               — the MCE variant, GENERATED from the compiled
 %                                        backward model (never hand-written)
 %   2. compile the backward joint      — the twin's R0, for reference sims
-%   3. twin_baseline(2*T)              — the shared inversion-then-forward baseline
-%                                        (opts.trend DEFAULT FALSE — the flip is a
-%                                        stacked principal decision, NOT taken here)
+%   3. twin_baseline(2*T)              — the shared inversion-then-forward baseline, at
+%                                        WHATEVER twin_baseline's defaults now are. The
+%                                        resolved options come back as S.bdesc so an exhibit
+%                                        REPORTS the baseline it ran instead of typing one.
+%                                        [superseded] this line read "opts.trend DEFAULT
+%                                        FALSE — the flip is a stacked principal decision,
+%                                        NOT taken here"; the flip was ruled at §1.-87 and
+%                                        executed at §1.-88, and the line stood five sessions
+%                                        past it until §1.-119.
 %   4. compile the MCE variant, map it — pf_map_twin (the §1.-81 both-directions map)
 %   5. derive PESTAR ONCE at 2T        — §1.-85's doctrine: the terminal condition is a
 %                                        property of the MODEL, derived at the longest
@@ -25,6 +31,8 @@ function S = pf_exhibit_setup(T, bwfn)
 %                                        Deriving it per run measured 10x the wrong way.
 %
 % Returned struct S:
+%   bdesc                       — twin_baseline's RESOLVED options for this run (res_carry,
+%                                 res_window, res_decay, trend, eff_regime, rest_g)
 %   binfo, a, PESTAR, fpPS      — transform info, solve map, terminal condition + trace
 %   fullb                       — the §1.-85 solve options (derived wall, auxinit,
 %                                 termPE = PESTAR); copy and add .shock/.guess per solve
@@ -53,7 +61,7 @@ S.binfo = build_joint_mce();
 
 % ---- 2./3. the backward side and the shared baseline ----------------------------
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[S.init, S.innov0, S.exon, S.last] = twin_baseline(2*T);
+[S.init, S.innov0, S.exon, S.last, S.bdesc] = twin_baseline(2*T);
 S.enames = M_.endo_names; S.xnames = M_.exo_names;
 
 % the pin file's own shock convention, READ never typed (100bp eps_i = 0.25 %/q)

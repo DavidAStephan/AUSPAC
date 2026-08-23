@@ -1,5 +1,5 @@
 dd-twin PF LEG B PROBE (PASS 15; rule DECISION_RULE_P15.md, PRE-REGISTERED)
-run stamp: 2026-08-22 22:11:00
+run stamp: 2026-08-23 09:54:14
 
 §1 THE TERMINAL CONDITIONS, each derived at its OWN horizon and convention
   PESTAR from   seed relres    fp relres     ok
@@ -10,43 +10,41 @@ run stamp: 2026-08-22 22:11:00
 §2 LEG B AT T = 200 — five legs, and the FIELDS NO PASS HAS EVER PRINTED FOR IT
 
   leg             termPE from     ok   iter    dynatol.f       absres       relres worst-rel equation     @Q  vs wall
-  A hosts/1e-12   hosts@400     true      4    2.582e-08    3.607e-09    5.153e-10 AU_PQ_O               172     fail
-  B hosts/1e-13   hosts@400     true      5    2.582e-09    3.638e-12    4.417e-16 AU_PIBAR              164     PASS
-  C hosts/520PE   hosts@520    false    201    1.526e-09    1.676e-09    1.143e-11 AU_PQ_O               100     fail
+  A hosts/1e-12   hosts@400     true      4    2.582e-11    3.638e-12    4.417e-16 AU_PIBAR              164     PASS
+  B hosts/1e-13   hosts@400     true      4    2.582e-11    3.638e-12    4.417e-16 AU_PIBAR              164     PASS
+  C hosts/520PE   hosts@520     true      4    2.582e-11    3.638e-12    4.635e-16 AU_YER                 65     PASS
   D hosts/ownFP   OWN          false    201    2.534e-09    6.293e-09    4.322e-11 AU_HH_OCOR_L          200     fail
-  E none  (ctrl)  none@400      true      5    2.597e-09    3.638e-12    4.381e-16 AU_YER                194     PASS
+  E none  (ctrl)  none@400      true      4    2.597e-11    3.638e-12    4.381e-16 AU_YER                194     PASS
 
   absres/dynatol.f — near 1 means the WALL bound the iteration (the §1.-111 stopping-rule
   class); far below 1 means Newton overshot it and landed at its own floor:
-    A hosts/1e-12   1.397e-01
-    B hosts/1e-13   1.409e-03
-    C hosts/520PE   1.098e+00
+    A hosts/1e-12   1.409e-01
+    B hosts/1e-13   1.409e-01
+    C hosts/520PE   1.409e-01
     D hosts/ownFP   2.483e+00
-    E none  (ctrl)  1.401e-03
+    E none  (ctrl)  1.401e-01
 
 §3 THE PRE-REGISTERED PREDICTIONS (DECISION_RULE_P15.md, stated before this ran)
   P-AA0 REPRODUCTION — leg A reads §1.-107's 5.153e-10 within a factor of 2 AND fails the
         1e-10 wall (⚠ needs the EXPLICIT tolrel = 1e-12: §1.-112 moved the default, so
         reproducing a §1.-107 record means pinning the option that has since changed —
-        §1.-107's own lesson applied to itself): 5.153e-10 : true
+        §1.-107's own lesson applied to itself): 4.417e-16 : false
   P-AA1 the TOLERANCE alone does NOT fix it — leg B stays >= 1e-10 (under 'none' LEG B's
         absres sits three orders inside its wall, so the wall is not binding at T = 200):
         4.417e-16 : false
   P-AA2 a LONGER-HORIZON PESTAR does not fix it either — leg C stays >= 1e-10 (§1.-113
         measured the boundary wedge horizon-INVARIANT, so PE* at 400 and 520 differ
-        negligibly): 1.143e-11 : true
+        negligibly): 4.635e-16 : false
   P-AA3 ⭑ THE ONE PREDICTED TO CLEAR — leg D, LEG B against ITS OWN fixed point at T = 200,
         clears the wall AND sits at the floor (< 1e-14): 4.322e-11 : false
   P-AA4 leg A's absres is at least an ORDER INSIDE its wall — Newton was NOT at the wall,
-        so this is not the §1.-111 stopping-rule class: 3.607e-09 vs 2.582e-08 (ratio 1.397e-01) : false
+        so this is not the §1.-111 stopping-rule class: 3.638e-12 vs 2.582e-11 (ratio 1.409e-01) : false
   P-AA5 CONTROL — leg E (shipped 'none') at the floor, cf. the shipped report's 4.381e-16:
         4.381e-16 : true
 
 §4 THE PRE-REGISTERED RULE (DECISION_RULE_P15.md), applied
-  clause 2: leg B clears at 4.417e-16. §1.-107's kill is VOID ON THE CURRENT HARNESS, and the
-  convention's last PF objection would be gone. ⚠⚠ THAT IS A LARGE CLAIM AND THIS PASS
-  DOES NOT ESTABLISH IT: it needs the full convention battery, which is ADOPTION
-  territory and the ⛔ principal's. P-AA1 is REFUTED and recorded as such.
+  clause 5. ⚠ And if leg A no longer reads 5.153e-10 under tolrel = 1e-12, the §1.-107
+  RECORD itself needs restating — that takes precedence over this pass's question.
 
 §5 ⚠ WHAT THIS PASS DID NOT DO
   - No default moved: res_carry and TOL_REL are untouched, and the 'hosts' / 1e-12 legs use
@@ -57,4 +55,4 @@ run stamp: 2026-08-22 22:11:00
   - Nothing here adopts a convention: the ⛔ DECISION_RULE_H.md clause 1 ruling stays with
     the principal.
 
-PF LEG B PROBE (PASS 15): STOPPING RULE AFTER ALL — §1.-112's re-pin already cleared LEG B
+PF LEG B PROBE (PASS 15): VOID — leg A did not reproduce §1.-107's LEG B under the old tolerance

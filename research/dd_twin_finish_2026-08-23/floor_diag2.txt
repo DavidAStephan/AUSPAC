@@ -1,0 +1,38 @@
+PASS 30 AFTERMATH, CUT 2 — the DIFFERENCED pointwise residual, which is what the
+recursion propagates. run stamp: 2026-08-23 13:04:44
+
+STEP 1 — the constant identified, READ not assumed:
+  res_AU_HH_COR on the projection: min -6.452921e-03  max -6.452921e-03  (constant : true)
+  floor_diag's unexplained levels residual was 6.4529e-03. Match : false
+
+STEP 2 — the DIFFERENCED POINTWISE residual (log units), the per-quarter error the
+recursion propagates, beside the PROPAGATED error PASS 30 reported:
+
+  leg             pointwise max     propagated          ratio  peak Q ok
+  consumption        9.2838e-11     2.3542e-10            2.5       true
+  business inv       2.0007e-11     2.1390e-10           10.7       true
+  dwelling           4.7606e-12     7.9296e-12            1.7       true
+  prices             5.7518e-11     1.0030e-09           17.4       true
+
+  ⭑ READ THIS AS: pointwise = the per-quarter residual the SIMULATION leaves in the host
+    equation. propagated = what PASS 30's recursion accumulated. If the ratio is O(10-1000)
+    the recursion is faithfully carrying the SIMULATION's own floor forward, and no
+    enumeration can beat it. If the pointwise residual is itself ~1e-3, a term is MISSING.
+
+STEP 3 — DROP-ONE-TERM CONTROL on the DIFFERENCED pointwise residual, consumption.
+A term that genuinely belongs makes the residual ORDERS worse when removed. This is the
+control that cannot be tuned: it is a COMPARISON, not a tolerance.
+
+  term dropped                       max|resid|       x full
+  (none — full enumeration)          9.2838e-11            1
+  pe_ocor                            2.5760e-06      27746.7
+  GN*diff(AU_HH_OCOR_L(-1))          3.3411e-05     359879.5
+  a_c_i*pe_i_gap                     3.0315e-04    3265382.0
+  a_c_pi*pe_pi_gap                   9.7535e-07      10505.9
+  a_c_pv_yh*pe_yh                    1.7769e-05     191398.6
+  a_c_pv_ygap*pe_c_ygap              2.7758e-06      29899.5
+  a_c_pv_ugap*pe_c_ugap              8.0689e-06      86913.6
+  the EC term itself                 3.7042e-04    3989929.7
+  the AR term itself                 6.6366e-05     714859.2
+
+FLOOR DIAG 2: DONE

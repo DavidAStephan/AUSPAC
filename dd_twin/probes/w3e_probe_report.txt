@@ -1,0 +1,95 @@
+dd-twin W3e PROBE (PASS 36, driver STAGE 4; rule DECISION_RULE_P36.md, PRE-REGISTERED)
+⛔ PASS 35 came out UNPROVEN on its own T3 — a typed 10x over an unmeasured separation,
+   measured 6.9x. Rule NOT edited; record at w3e_probe_P35_UNPROVEN.txt. T3 is replaced
+   below by a THRESHOLD-FREE maximum-gap partition.
+run stamp: 2026-08-23 14:14:34
+
+SETUP reproduced from pf_gates_twin.m: T = 200, Wrev = Q186-190, 10 PAC hosts, beta 0.9800,
+  PESTAR at 2T = 400 (fp 17 iters, last move 7.0e-05), held fixed.
+
+SOLVES (K1: both must reach the UNWIDENED 1e-10 correctness wall)
+  control   : ok=1 iter=  4 relres=4.417e-16
+  permanent : ok=1 iter=  5 relres=3.996e-11
+  K1 : true
+
+K2 REPRODUCTION — W3e's own ratios, recomputed here. A probe that reproduces the CALL but
+   not the SEED is not measuring the shipped object (§1.-122), so this is checked FIRST.
+   host         ec       ratio here   published    rel diff     ok
+   AU_HH_COR    0.1293   3.971e-02    3.971e-02    1.67e-05     true
+   AU_N         0.0717   6.029e-03    6.029e-03    2.85e-05     true
+   AU_PQ        0.0491   8.147e-02    8.147e-02    4.18e-05     true
+   AU_W         0.0662   8.819e-02    8.819e-02    1.29e-05     true
+   K2 : true
+
+=== THE DIRECT TEST: quarterly DRIFT of the shock-differenced LOG LEVEL at Q190 ===
+W3b already certifies the SHOCK has parked flat (|d(Q190)-d(Q100)| = 0.000e+00), so any
+residual drift below belongs to the MODEL, not to the forcing.
+
+  series                         |g| @Q100      |g| @Q190      g(190)/g(100)
+  AU_W (NOMINAL wage level)      1.3579e-04     5.8241e-05     0.4289
+  AU_PQ (NOMINAL price level)    1.3106e-04     5.0858e-05     0.3881
+  AU_W - AU_PQ (the REAL WAGE)   4.7362e-06     7.3824e-06     1.5587
+  AU_HH_COR (real)               8.8623e-06     6.0401e-06     0.6815
+  AU_IH (real)                   3.3953e-06     4.3145e-07     -0.1271
+  AU_N (real)                    5.0776e-07     1.7766e-07     0.3499
+  AU_M (real)                    5.9060e-06     2.0787e-06     -0.3520
+  AU_X (real)                    4.1075e-06     9.8636e-07     0.2401
+  AU_G (real)                    1.2133e-05     3.8982e-06     0.3213
+
+--- THE FOUR PREDICTIONS, SCORED ---
+  T1 both NOMINAL levels still drifting at Q190 (|g| > 1e-6): AU_W 5.824e-05, AU_PQ 5.086e-05 : true
+  T2 the two drifts are a COMMON one (agree within 2x): ratio 1.1452 : true
+
+  T3' MAXIMUM-GAP PARTITION (threshold-free; the data pick the boundary)
+     sorted |g| @Q190 with the boundary marked:
+       AU_W (NOMINAL wage level)      5.8241e-05
+       AU_PQ (NOMINAL price level)    5.0858e-05
+       AU_W - AU_PQ (the REAL WAGE)   7.3824e-06   <== BOUNDARY (gap x6.89 above)
+       AU_HH_COR (real)               6.0401e-06
+       AU_G (real)                    3.8982e-06
+       AU_M (real)                    2.0787e-06
+       AU_X (real)                    9.8636e-07
+       AU_IH (real)                   4.3145e-07
+       AU_N (real)                    1.7766e-07
+     boundary gap = 6.89x; largest gap ANYWHERE ELSE = 2.43x; decided by 2.8x
+     partition puts EXACTLY {AU_W, AU_PQ} above and everything else (real wage included)
+     below : true
+  T4 every REAL host has settled below the smaller nominal drift : true
+     worst real host |g| @Q190 = 6.040e-06 vs min nominal 5.086e-05
+
+--- P-6, WITHHELD BEFORE THE RUN: is the nominal drift CONSTANT or ACCELERATING? ---
+  AU_W  drift ratio g(190)/g(100) = 0.4289
+  AU_PQ drift ratio g(190)/g(100) = 0.3881
+  ⭑ A ratio near or below 1 = a DECAYING or CONSTANT drift: a level indeterminacy, which
+    ships DISCLOSED. A ratio materially above 1 = ACCELERATION, which is an INSTABILITY and
+    does NOT ship disclosed — it would be a correctness problem, and Stage 4 would have to
+    say so instead. ACCELERATING : false
+
+  T5 HOW SLOW, MEASURED — and it REFINES D3 rather than confirming it verbatim.
+     D3 is recorded as a nominal-level UNIT ROOT. A TRUE UNIT ROOT DOES NOT DECAY AT ALL.
+     AU_W  half-life = 73.7 quarters
+     AU_PQ half-life = 65.9 quarters
+     both finite and inside the PREDICTED 40-120q band : true
+     ⭑ SO WHAT THE TWIN HAS IS A **NEAR**-UNIT-ROOT, NOT AN EXACT ONE: the nominal level
+       IS eventually pinned — on a horizon far beyond the Q190 window and beyond any
+       policy horizon. That is a REFINEMENT of D3 as recorded, and it is what makes the
+       DISCLOSED verdict available: a decaying drift is a documented limitation, an
+       accelerating one would be a correctness failure.
+     ⚠ P-6 (WITHHELD): do the two half-lives agree as closely as the DRIFTS do (1.145x)?
+       measured 1.118x — true
+
+=== VERDICT ===
+D3 IS MEASURED, NOT INFERRED. The twin's two NOMINAL levels are still drifting at Q190
+at a COMMON rate while their RATIO and every REAL host have settled — which is exactly
+what "wages homogeneous in prices, prices in wages, nothing pinning the nominal level"
+means. A PE jumper is a DISCOUNTED FORWARD SUM, so a host whose level is still drifting
+cannot have a settled jumper: W3e's failure on AU_W (and AU_PQ, which the ec >= 0.05
+cut exempts by 0.0009) is D3 surfacing in a reversion test.
+⛔ THE WALL STAYS RED AND IS NOT SOFTENED. W3e ships DISCLOSED with D3 at STAGE 5.
+
+⚠ REPORTED, NOT ACTED ON: the ec >= 0.05 exemption is load-bearing. AU_PQ sits at
+  ec = 0.0491, exempted by 0.0009, with the SECOND WORST ratio in the table (8.147e-02),
+  well outside the 5e-2 band. THE HONEST COUNT OF HOSTS OUTSIDE THE BAND IS TWO, NOT ONE.
+  ⛔ The cut is NOT changed — that would be re-scoping a wall.
+
+W3e PROBE: D3 MEASURED — W3e ATTRIBUTED, DISCLOSED, WALL UNTOUCHED

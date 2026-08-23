@@ -1,14 +1,19 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-08-23 08:48:05
+run stamp: 2026-08-23 09:40:30
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
-Baseline trend-OFF; T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.
+Baseline: reported below from twin_baseline's own resolved options, never typed.
+T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.
 
 TR decay: lambda_ibar = 0.9850 (READ from dynare/aux/model_object.json)
 Comparators (WARNINGS): FR-BDF TR leg ~ half of peak GDP/inflation; production GDP
 TR shares R0 0.57 / R2 0.44 / R1 0.53 (READ from dynare/pf/pf_e2_report.txt)
+
+BASELINE (READ from twin_baseline, never typed): res_carry = 'hosts', res_window = 12,
+  res_decay = 1, trend true, eff_regime terminal, rest_g bgp. The residual carry is INERT for
+  this exhibit — every leg differences a shocked run against the same baseline.
 
 SETUP: 10 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 17 iters, last move 7.0e-05),
 held fixed in every run. Shock = +0.2500 %/q (pin convention; x4 = +100bp ann.)

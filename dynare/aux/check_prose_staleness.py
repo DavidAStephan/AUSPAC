@@ -240,8 +240,30 @@ def scan_line(text, params, allowed):
     return out
 
 
+# ⭑⭑⭑ THE PAPER'S .tex IS PROSE TOO, AND UNTIL §1.-133 THIS GUARD COULD NOT SEE IT.
+# `is_prose` was `.md` ONLY, so NO GUARD IN THIS REPO READ A PARAMETER VALUE IN THE RDP:
+# Check F reads the pin file's provenance, Check G values (in .md), Check I dimensions,
+# Check P IRF numbers, Check E structural claims in the .mod. That is EXACTLY the gap shape
+# CLAUDE.md records as Check P's own origin -- "none reads an IRF number in prose" -- recurring
+# one file-type over.
+# ⛔ AND IT HAD A LIVE INSTANCE, PUBLISHED: `documentation/rdp/tables/tab_fiscal_demand.tex`
+# carried `$\phi_g$ ... -0.10` in a table whose own sentence says it "records the live values",
+# against a compiled `phi_g = 0` RETIRED 2026-08-18 -- and the surrounding S10 prose described a
+# LIVE counter-cyclical stabiliser that had been exactly zero for five days. Found by accident,
+# from an unrelated scope note, which is not a detection method.
+# ⚠ SAFE BY CONSTRUCTION: the BLOCKING form judges only the lines a commit ADDS, so extending the
+# scan cannot retroactively block a historical .tex line. The `--all` advisory form gains the
+# paper, which is the point.
+RDP_TEX = "documentation/rdp/"
+
+
 def is_prose(path):
-    return path.endswith(".md") and path.startswith(PROSE_DIRS)
+    if path.endswith(".md") and path.startswith(PROSE_DIRS):
+        return True
+    # the paper's own sources: sections, appendices, tables and the shell. NOT appendix/gen --
+    # generated, and guarded on its own terms by check_appendix_tables.
+    return (path.endswith(".tex") and path.startswith(RDP_TEX)
+            and "/appendix/gen/" not in path)
 
 
 # --------------------------------------------------------------------------- modes

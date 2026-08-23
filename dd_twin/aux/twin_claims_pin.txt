@@ -70,3 +70,31 @@ SCOPED      dd_twin/parity/tot_parking.m|no-policy-rule|817eea0af5              
 SCOPED      dd_twin/probes/hd_channel_probe.m|no-population-object|fe0a88d711      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
 SCOPED      dd_twin/probes/hd_channel_probe.m|no-population-object|919e8b797c      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
 SUPERSEDED  dd_twin/probes/rkb_channel_probe.m|no-term-structure|3383c73a7a        # the probe quotes the sentence it was built to refute
+
+# --- THIRD ADJUDICATION, 2026-08-23 (§1.-133, driver NEXT_SESSION_dd_twin_RDP.md STAGE 1).
+# Three candidates, raised by two NEW artefacts (parity/shock_battery.m and
+# parity/phase_attribution.m). ⭑ ALL THREE ARE WINDOW ARTEFACTS OF THE OVER-INCLUSIVE DETECTOR
+# — in each, the no-driver claim is about a DIFFERENT variable and the flagged name merely sits
+# inside the detector's window. That is the Check M / Check J / Check T doctrine working as
+# designed: detect wide, adjudicate once, fire on the NEXT case rather than restating these.
+# ⚠ Adjudicated by READING the sentence, not by assuming a new file's claims must be sound —
+# the guard went FAIL and the first question asked was whether the CLAIMS were wrong, not the
+# guard.
+SCOPED      dd_twin/parity/phase_attribution.m|AU_IB_NM|c52a4c13fc   # the "NO DRIVER" claim is about AU_PIW_GAP; AU_IB_NM is the NEXT `case` label in the switch, inside the window
+SCOPED      dd_twin/parity/phase_attribution.m|AU_PQ_O|c52a4c13fc    # same sentence: AU_PQ_O is named as the CLOSURE TARGET ("derived closure to AU_PQ_O, 99.9 %"), not as the subject of the no-driver claim
+SCOPED      dd_twin/parity/shock_battery.m|AU_U|6419c3008e           # the absence claim is that the twin has no PARTICIPATION LEG counterpart; AU_U is named in the following clause as being a LEVEL, which is a units statement, not a driver claim
+
+# --- FOURTH ADJUDICATION, 2026-08-23 (§1.-133, rule P46: the phi_g correction).
+# ⭑ A NEW CANDIDATE CLASS, WORTH NAMING: a no-driver claim about **PRODUCTION'S** variable,
+# written inside a TWIN file, matched to a TWIN variable. The sentence is
+#   "Production's ln_G has NO output-gap feedback at all -- au_pac.mod:1475 reads phi_g = 0"
+# which is TRUE of production (verified with model_facts.py: phi_g = 0, RETIRED 2026-08-18,
+# register §1.-60) and says nothing whatever about AU_G_O or AU_YER. Check T resolves against
+# the TWIN's compiled model, so a cross-model comparison written in a twin file is
+# structurally invisible to it -- and this pass's whole Stage 1 is cross-model comparison, so
+# expect more of this class as the parity battery grows.
+# ⚠ THE SENTENCE WAS READ BEFORE BEING ADJUDICATED, and it is the corrected form: it said
+# "phi_g = -0.1 (COUNTERcyclical)" until rule P46, which was a value copied out of a §1.-57-era
+# register paragraph instead of looked up. The guard is not being silenced over a wrong claim.
+SCOPED      dd_twin/parity/shock_battery.m|AU_G_O|e2e9b02605   # the no-driver claim is about PRODUCTION's ln_G, not about the twin's AU_G_O
+SCOPED      dd_twin/parity/shock_battery.m|AU_YER|e2e9b02605   # same sentence; AU_YER is named only as what the twin's share rule reads

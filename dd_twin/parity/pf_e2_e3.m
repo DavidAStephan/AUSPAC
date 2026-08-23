@@ -33,7 +33,11 @@ frep('twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never\n');
 frep('gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.\n');
-frep('Baseline trend-OFF; T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.\n\n');
+% [superseded] "Baseline trend-OFF" — true at §1.-86, false since the §1.-87 ruling was
+% executed at §1.-88, and it stood five sessions past that. Corrected at §1.-119 by NOT
+% describing the baseline here: it is printed below from S.bdesc, where it is resolved.
+frep('Baseline: reported below from twin_baseline''s own resolved options, never typed.\n');
+frep('T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.\n\n');
 
 allpass = true; void = false;
 T = 200; W40 = 1:40; W60 = 1:60;
@@ -65,6 +69,11 @@ tgtfn = @(shock) [repmat(shock, 16, 1); shock * lam.^((17:T)' - 16)];
 
 % ================================ setup + backward legs ==========================
 S = pf_exhibit_setup(T, @(Sp) pf_e23_bw(Sp, tgtfn));
+frep('BASELINE (READ from twin_baseline, never typed): res_carry = ''%s'', res_window = %d,\n', ...
+     S.bdesc.res_carry, S.bdesc.res_window);
+frep('  res_decay = %.3g, trend %s, eff_regime %s, rest_g %s. The residual carry is INERT for\n', ...
+     S.bdesc.res_decay, string(S.bdesc.trend), S.bdesc.eff_regime, S.bdesc.rest_g);
+frep('  this exhibit — every leg differences a shocked run against the same baseline.\n\n');
 global M_
 frep('SETUP: %d PAC hosts, beta %.4f; PESTAR at 2T = %d (fp %d iters, last move %.1e),\n', ...
      S.binfo.n_hosts, S.binfo.beta, 2*T, numel(S.fpPS), S.fpPS(end));

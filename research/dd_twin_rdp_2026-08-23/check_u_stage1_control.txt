@@ -1,0 +1,21 @@
+CHECK U — STAGE-1 EXTENSION, NEGATIVE CONTROL (driver §4 non-negotiable 7)
+run stamp: 2026-08-23 20:41:27
+
+The twelve new registry entries read the two STAGE-1 reports. A guard that only ever
+prints PASS proves nothing (§1.-56), so one quoted number was perturbed and the guard
+watched to FAIL, then restored.
+
+PERTURBED  FINDINGS_P40_P44.md 'long-run GDP **+0.862 %**' -> '**+0.999 %**'
+RESULT     S1 STALE: findings pop-B GDP long run  quoted 0.999  vs live 0.862204
+           [twin-irf] Check U FAIL.
+RESTORED   byte-for-byte; [twin-irf] Check U PASS.
+
+CONTROL FIRES : true
+
+Registry coverage after the extension:
+[twin-irf] Check U -- the twin exhibit numbers and declared defaults
+  S1 EXHIBIT NUMBERS: 23 registry claim(s) checked
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 8 candidate claim(s) swept
+  S4 CONVENTION PINNING: 24 labelled config(s) inspected
+  S3 INTRA-REPORT CONSISTENCY: 0 claim(s) checked against their own walls
+[twin-irf] Check U PASS.

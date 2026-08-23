@@ -1,0 +1,101 @@
+dd-twin FRAGILITY REGISTER + UNCERTAINTY FAN (PASS 39; rule DECISION_RULE_P39.md)
+the twin's C21 (guard gap OPEN-4) and C18 (OPEN-5), from one sweep.
+run stamp: 2026-08-23 14:35:00
+
+⚠⚠ THIS REGISTER RECORDS; IT DOES NOT GATE. Production's C21 measures fragility and writes
+it down. A twin analogue computing a pass/fail flag would be a NEW BLOCKING TEST invented at
+the last minute — the mirror image of widening a wall to pass. Nothing here blocks anything.
+
+BASELINE DRAW: solved true | consumption peak -0.616907 % @Q30 | sign legs 9 of 9 | reverts false
+  (the nine sign legs are parity 1's TIER 1 structural set: consumption, business inv,
+   dwelling, prices, unemployment, employment, term structure, FX peak, and fx_ok Q1-Q12)
+
+=== ARM A — FULLY COHERENT: parameters that appear in equations and NOWHERE in the
+    h_pac mint, so perturbing them leaves no stale forward weight. ===
+  parameter                       value    peak -10%    peak +10%    spread% solves/signs
+  a_c_i                        -0.01146    -0.588052    -0.647540      9.64% true/true
+  a_c_pi                       +0.01146    -0.614044    -0.619926      0.95% true/true
+  a_c_pv_yh                    +0.08622    -0.612594    -0.621403      1.43% true/true
+  a_c_pv_ygap                  +0.02851    -0.615223    -0.618621      0.55% true/true
+  a_c_pv_ugap                -0.0004584    -0.614703    -0.619188      0.73% true/true
+  au_binv_ygap                  +0.9954    -0.614300    -0.619586      0.86% true/true ⛔ +10%% CROSSES 1
+  sigma_nm_w                  -0.005366    -0.616487    -0.617326      0.14% true/true
+  a_ih_uc_w                   -0.004966    -0.616085    -0.617738      0.27% true/true
+  a_ih_hd_w                      +0.301    -0.616938    -0.616876      0.01% true/true
+  au_ih_dy                      +0.7402    -0.616081    -0.617770      0.27% true/true
+  a_pQ_w_w                    +0.004367    -0.616901    -0.616913      0.00% true/true
+  a_pQ_i_w                     -0.00021    -0.617253    -0.616561      0.11% true/true
+  a_pQ_y_w                   +0.0007376    -0.616923    -0.616890      0.01% true/true
+  a_pQ_u_w                     -2.1e-06    -0.616910    -0.616903      0.00% true/true
+  au_pq_ulc_sr                 -0.02279    -0.616311    -0.617544      0.20% true/true
+  au_w_slack                   -0.00222    -0.579446    -0.659943     13.05% true/true
+  au_w_prod_sr                  +0.2193    -0.615166    -0.618729      0.58% true/true
+  au_taylor_rho                 +0.9616    -0.273664    -8.202412   1285.24% true/true ⛔ +10%% CROSSES 1
+  au_taylor_pi_r               +0.04111    -0.618721    -0.615259      0.56% true/true
+  au_taylor_u_r                -0.02287    -0.631807    -0.603375      4.61% true/true
+  au_okun                        +13.08    -0.588188    -0.647705      9.65% true/true
+  au_u_rho                      +0.8332    -0.547454    -0.839474     47.34% true/false
+  au_rkb_i10y                   +0.6811    -0.616488    -0.617325      0.14% true/true
+  au_i10y_i0                    +0.5149    -0.601722    -0.632699      5.02% true/true
+  au_s_uip                        +0.34    -0.602143    -0.632284      4.89% true/true
+
+=== ARM B — EC SPEEDS AND AR LAGS. ⚠⚠ PARTIAL, AND DISCLOSED: these ARE the h mint's
+    inputs (+pac/+update/parameters.m:87), and the joint model carries the weights as
+    FROZEN LITERALS, so each draw runs a host that error-corrects at the perturbed
+    speed while looking forward with weights minted for the unperturbed one. Reported
+    SEPARATELY so it cannot be averaged with ARM A. Same caveat as §1.-125's
+    counterfactual, for the same reason. ===
+  parameter                       value    peak -10%    peak +10%    spread% solves/signs
+  au_ecm_pac_consumption        +0.1293    -0.615896    -0.617729      0.30% true/true
+  au_hh_cor_pac_L1             -0.09853    -0.618893    -0.615032      0.63% true/true
+  au_ecm_pac_binv              +0.05856    -0.618165    -0.615794      0.38% true/true
+  au_ib_nm_pac_L1               -0.1937    -0.617166    -0.616654      0.08% true/true
+  au_ecm_pac_ih                  +0.079    -0.618107    -0.615868      0.36% true/true
+  au_ih_pac_L1                  +0.3014    -0.616822    -0.617005      0.03% true/true
+  au_ecm_pac_pq                +0.04909    -0.626926    -0.608261      3.03% true/true
+  au_pq_pac_L1                  +0.3099    -0.622253    -0.611706      1.71% true/true
+
+=== THE C18 FAN (OPEN-5) — the distribution of the consumption peak across every draw ===
+  draws (incl. baseline)     : 67
+  baseline peak              : -0.616907 %
+  min / max                  : -8.202412 / -0.273664 %
+  full fan width             : 1285.24 % of the baseline peak
+  central 90% band           : -0.649541 .. -0.586761 %
+  ⚠ THIS IS A ONE-AT-A-TIME SENSITIVITY FAN, NOT A POSTERIOR. It has no covariance and no
+    parameter uncertainty behind it; it answers "how much does the answer move if one
+    coefficient is 10% wrong", which is what a fragility register is for. Production's C18
+    fan is a different object and the two must not be compared.
+
+=== THE FRAGILITY RANKING — which coefficients the answer actually depends on ===
+  parameter                  arm    peak spread as %% of baseline
+  au_taylor_rho              A      1285.24%
+  au_u_rho                   A      47.34%
+  au_w_slack                 A      13.05%
+  au_okun                    A      9.65%
+  a_c_i                      A      9.64%
+  au_i10y_i0                 A      5.02%
+  au_s_uip                   A      4.89%
+  au_taylor_u_r              A      4.61%
+  au_ecm_pac_pq              B      3.03%
+  au_pq_pac_L1               B      1.71%
+
+=== SUMMARY ===
+  draws that FAILED to solve            : 0
+  draws that LOST a parity-1 sign leg   : 1
+      au_u_rho +10%  LOST: business inv, dwelling, FX peak
+
+  ⚠⚠⚠ A +-10% RELATIVE STEP IS THE WRONG PERTURBATION FOR A PARAMETER ALREADY NEAR 1,
+    and this sweep proves it rather than assuming it. These cross 1 at +10%:
+      au_binv_ygap     0.9954 -> 1.0949   a LOADING, not a root — crossing 1 is NOT explosive
+      au_taylor_rho    0.9616 -> 1.0577   AR ROOT — the process becomes EXPLOSIVE
+    ⭑ FOR AN AR ROOT, that row measures "what happens when the process becomes
+      EXPLOSIVE", NOT "how fragile the twin is to a plausible mis-estimate" — which is
+      why au_taylor_rho tops the ranking at 1285%. The honest perturbation for a root is
+      in its DISTANCE FROM 1.
+    ⛔ THE STEP IS NOT TUNED AWAY. Substituting one silently would hide that these rows
+      are a DIFFERENT MEASUREMENT from the rest of the table. Read the ranking with the
+      AR-root rows set aside.
+  ⭑ RECORDED, NOT GATED. A nonzero count here is a fact about the twin's fragility, not a
+    test failure — this register has no wall and cannot fail.
+
+FRAGILITY REGISTER: 67 draws, 0 non-solving, 1 sign-losing, fan 1285.2% of baseline peak

@@ -420,7 +420,7 @@ $\lambda_{w} = 0.4979$ (corrected unconstrained 0.5056, $t = 6.46$).
 A log-of-logs construction error in the $\Delta\ln\mathrm{prod}$ regressor --- the
 estimator scripts divided two log levels then re-logged the ratio --- biased the
 constrained estimate downward (commit 061fcb7, based on the buggy construction, gave
-$\lambda_w = 0.356$; fix-fleet A3, 2026-07-24, gives the promoted 0.4979).
+$\lambda_w = 0.356$ \textbf{[superseded]}; fix-fleet A3, 2026-07-24, gives the promoted 0.4979).
 The trend-inflation anchor weight is accordingly $1-\lambda_w-\gamma_w = 0.5021$
 (previously $0.644$).
 
@@ -434,7 +434,7 @@ Work indexation story applies to award floors, a minority of the AENA aggregate
 \citep{fwc2024wagereview}.
 
 \paragraph{The $\kappa_{w}$ provenance.}
-The live slack coefficient $\kappa_{w} = 280.23$ is a two-step rescale of the
+The live slack coefficient $\kappa_{w} = 289.8781$ is a two-step rescale of the
 slope $0.3432$ per unit unemployment gap. That multiplicand is the constrained-QP
 estimate from \texttt{estimate\_wage\_phillips\_constrained.m} at commit \texttt{3829d8b}
 (2026-05-30), run on the \emph{then-current synthetic-ULC} $\pi_w$ regressand which the
@@ -449,13 +449,16 @@ $0.3432 \times 100 = 34.32$\,\%/q per pp, the coefficient appropriate when the s
 term is the contemporaneous gap in percent units. The second step accounts for the
 fact that the live equation applies the slope to $\PV(\tilde{u})$, the
 belief-discounted present value of the gap; under the companion VAR the contemporaneous
-gap maps to $\PV(\tilde{u}) \approx 0.12246936$ times its own level, so dividing gives
-$34.32 / 0.12246936 = 280.23$ (\texttt{au\_pac.mod}).  The divisor is a property of the belief
-companion, so it moves whenever the companion does: it was $0.0976$ (a Monte-Carlo estimate,
-giving $351.7$) until 2026-08-10, when the exact Lyapunov value was adopted; $0.082254$
-(giving $417.24$) until 2026-08-18 \textbf{[superseded]}, when the term-structure repair raised
-the belief rate persistence and moved the companion slope $+48.9$ per cent
-(register 1.-57, Section~\ref{sec:expectations}).  The re-pin is
+gap maps to $\PV(\tilde{u}) \approx 0.11839458$ times its own level, so dividing gives
+$34.32 / 0.11839458 = 289.8781$ (\texttt{au\_pac.mod}).  The divisor is a property of the belief
+companion, so it moves whenever the companion does, and it has moved four times: it was $0.0976$
+(a Monte-Carlo estimate, giving $351.7$) until 2026-08-10, when the exact Lyapunov value was
+adopted; $0.082254$ (giving $417.24$) until 2026-08-18 \textbf{[superseded]}, when the
+term-structure repair raised the belief rate persistence and moved the companion slope $+48.9$ per
+cent (register 1.-57, Section~\ref{sec:expectations}); and $0.12246936$, giving $280.23$, \textbf{[superseded]}
+until later the same day, when a conditional re-fit of the belief companion moved the
+companion slope a further $-3.3$ per cent \textbf{[superseded]} and the literal to its live value
+(register 1.-60).  The re-pin is
 enforced by the Tier-3 Leg~D guard, which exists precisely to stop the printed coefficient from
 silently ceasing to represent the intended economic slope \textbf{[supersedes $351.7$]}. The economic slope of
 approximately $0.34$\,\%/q per percentage point of unemployment gap is unchanged; only
@@ -472,16 +475,18 @@ contemporaneous slack slope on the current data vintage across four specificatio
 live AENA regressand: the estimates span $0.0595$--$0.2591$, and \emph{none is significant
 at the 5\% level} (every 95\% confidence interval contains both zero and the live
 $0.3432$). The Australian national-accounts wage rate therefore does not identify this
-slope. $\kappa_w = 280.23$ is accordingly a \emph{derived} literal, not a free choice: it is
+slope. $\kappa_w = 289.8781$ is accordingly a \emph{derived} literal, not a free choice: it is
 fixed by the companion-space pinning doctrine as $\kappa_w = 34.32/\lambda_{\text{companion}}$,
 where $34.32$ is the ESAT-BVAR wage-slack slope in model units and $\lambda_{\text{companion}}$
 is the belief companion's own $PV_t(u^{gap})$-on-$u^{gap}$ slope, so that the \emph{effective}
 slack slope in the wage curve reproduces its target whatever the companion vintage.  The
 identity $\kappa_w \cdot \lambda_{\text{companion}} = 34.32$ is asserted mechanically on every
-vintage by Leg~D of the Tier-3 sync gate, which has fired three times --- most recently at the
-2026-08-18 term-structure repair (register 1.-57), where the companion slope moved $+48.9$ per
-cent and the literal moved $417.24 \to 280.23$ \textbf{[superseded]} with the effective slope
-unchanged.
+vintage by Leg~D of the Tier-3 sync gate, which has fired \emph{four} times, twice on
+2026-08-18 alone: at the term-structure repair (register 1.-57) the companion slope moved $+48.9$
+per cent and the literal moved $417.24 \to 280.23$ \textbf{[superseded]}, and at the conditional
+belief re-fit later that day (register 1.-60) the slope moved a further $-3.3$ per cent and the
+literal $280.23 \to 289.8781$ \textbf{[superseded]}.  The effective slope is unchanged at every
+firing, which is the whole point of the identity.
 
 $\kappa_w$ is classified CALIBRATED-DISCLOSED rather than ESTIMATED because its \emph{target}
 ($0.3432$ in native units) is not identified on the AENA regressand, not because the literal is
@@ -498,7 +503,7 @@ of $-0.147$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended tro
 $-0.213$\,pp at Q6), inside the empirical RBA band of $-0.10$ to $-0.25$\,pp
 (\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}, current vintage).  The peak wage inflation
 response shifts from Q5 to Q5 ($-0.1401$\,\%/q at Q5; $-0.1401$ at Q5) under the higher
-own-lag persistence.  The previous $\lambda_w = 0.356$ vintage produced $\approx -0.11$\,pp.
+own-lag persistence.  The previous $\lambda_w = 0.356$ \textbf{[superseded]} vintage produced $\approx -0.11$\,pp.
 
 \begin{figure}[t]
   \centering
@@ -533,7 +538,7 @@ NAIRU is carried in the unemployment gap rather than as a separate wage-equation
 
 The candid limitations are as follows. The PAC, the wage-Phillips structural weights, and
 the sector employment elasticities are estimated and significant. The slack slope
-$\kappa_{w} = 280.23$ is \emph{not} in that category. It is a twice-rescaled transform
+$\kappa_{w} = 289.8781$ is \emph{not} in that category. It is a twice-rescaled transform
 ($\approx 0.34$\,\%/q per pp; see the paragraph on $\kappa_{w}$ provenance) of a slope
 estimated in May 2026 on a regressand the project has since retired, it is not reproduced by
 any current-vintage specification, and no current specification identifies it at conventional

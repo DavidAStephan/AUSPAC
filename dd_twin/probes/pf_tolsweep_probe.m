@@ -49,8 +49,13 @@ enames = M_.endo_names; xnames = M_.exo_names; mlB = M_.maximum_lag;
 pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
+% ⚠⚠ PINNED AT §1.-121. §1.-118 made res_carry='hosts' the twin_baseline DEFAULT, so this
+% control arm — whose whole purpose is to be the UN-CARRIED baseline — silently became a
+% CARRIED one and duplicated the arm it exists to be compared against. THIRTEEN more went the
+% same way in that one flip: the 8th instance of "PINNING IS NOT A ONE-TIME ACT" (§1.-107),
+% and the largest. A convention a config NAMES, it must PIN. Check U section 4 enforces it.
 
-NONE = struct('trend', true);
+NONE = struct('res_carry','none', 'trend', true);
 TOLS = [1e-12, 1e-14, 1e-16];
 HZ   = [400, 520];
 LEG = cell(numel(HZ)*numel(TOLS), 3); n = 0;

@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-23 08:48:48
+run stamp: 2026-08-23 09:56:57
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM at Q1
 horizon: 346 quarters from 2026Q1 (DERIVED)
   T_shk   = 346  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
@@ -145,24 +145,39 @@ NEGATIVE CONTROL (§1.-91): the shocked-path solvability machinery — a x100 sh
 WALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y_GAP over
   Q41-200 = -0.00507 (wall |.| < 0.01) : true
   the same criterion on the inversion HISTORY (last 40 quarters) = -0.00011 : true
-  (Q21-40 mean +0.00043; Q200 mean U_GAP +0.380 pp; I_GAP -0.068 %/q — the boom §1.-103 measured)
+  (Q21-40 mean +0.00043; Q200 mean U_GAP +0.380 pp; I_GAP -0.068 %/q — on the CARRIED baseline)
 
-T7-D (§1.-107, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)
-  the SAME statistic under res_carry = 'hosts', res_window = 12 (the PAC host residuals
-  carried at their trailing 12-quarter mean instead of zeroed) = -0.00507, against T7's -0.00507.
+T7-D (§1.-107, DIAGNOSTIC — no flag. ⛔ SUPERSEDED BY §1.-118 AND NOW A TAUTOLOGY: it
+  re-runs res_carry = 'hosts' / res_window = 12, which §1.-118 made the twin_baseline
+  DEFAULT, so it necessarily agrees with WALL T7 above. Left computing exactly what it
+  computed; inverting it to the superseded 'none' arm is a behaviour change and is a
+  named follow-up, not a side effect. WALL T7 above PASSES, on its own unedited terms.)
+  the same statistic under res_carry = 'hosts', res_window = 12 = -0.00507, against
+  T7's -0.00507 — equal by construction since §1.-118, and that is the point of this note.
   launch-disequilibrium ledger: max |carried host residual| = 2.516e-02; mining's target sits at
   2.04x actual mining investment at the launch quarter.
   READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data
   left it — it teleports each target to its fitted value, and the projection is then the model
   SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the
   launch data sits from that fixed point — and NOT a stability property.
-  ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE. §1.-106's kill was mis-attributed and is
-  corrected (rules L/M: the LIVE PF path DOES take the convention); §1.-107 PASS 4 fixed the
-  pin and the flip then gave T7 -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and
-  PF E2/E3 all green and PF LEG C IMPROVED — killed on LEG B, relres 5.153e-10 vs a 1e-10 wall,
-  inherited from a terminal-condition fixed point that degrades 6.621e-16 -> 6.945e-11.
-  This wall fails by a KILL, not by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS
-  NOT A CHANGE IN THE MODEL.
+  ⭑ THE FLIP WAS ATTEMPTED FIVE TIMES AND SHIPPED AT §1.-118, on the principal's ruling
+  (DECISION_RULE_H.md clause 1, course (a)). The three kills that held it off are each
+  closed BY MEASUREMENT: §1.-106's was MIS-ATTRIBUTED (rules L/M — the live PF path does
+  take the convention; what broke was an unpinned trend-OFF leg); §1.-107's LEG B is VOID
+  (§1.-114: 4.417e-16 under §1.-112's TOL_REL re-pin); and §1.-115's K5 was the SHOCKED
+  solves stalling against an infinity-norm STOPPING rule while relres 1.346e-11 sat INSIDE
+  the 1e-10 correctness wall — §1.-95's debt, PAID at §1.-117. WALL T7 was NEVER TOUCHED.
+  ⚠⚠ AND THE CAVEAT IS UNCHANGED BY ANY OF THAT: A CHANGE IN T7 UNDER THIS CONVENTION IS
+  NOT A CHANGE IN THE MODEL. T7 now reads a level produced under a carried-residual
+  projection; passing means the projection no longer teleports each block to its fitted
+  target, not that the model became stable. Three further caveats ship with it: the
+  passing point's neighbourhood is THIN, though HALVED at §1.-121 — of pf_legb_probe's two
+  small perturbations, LEG C (PESTAR at 2T = 520) NOW CONVERGES under the §1.-117
+  per-equation rule (201 iters/1.143e-11 -> 4 iters/4.635e-16, Newton at its own floor),
+  while LEG D (its OWN fixed point at T = 200) is BIT-IDENTICAL to the §1.-114 record and
+  still does not; the convention HARD-CODES A FITTED MIS-SPECIFICATION into every
+  forward exercise; and res_decay = 1.0 is UNRULED, so the launch disequilibrium is
+  carried forever rather than closed (rule H legs H4/H5, never put to the principal).
 
 COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):
   certified ll R0, 10% eps_pcom: dln_ib peak +0.473% @Q2 — TOTAL business investment

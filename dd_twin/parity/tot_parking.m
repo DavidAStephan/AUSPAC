@@ -563,22 +563,45 @@ t7h_ok   = abs(t7h_mean) < T7_WALL;
 frep('\nWALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y_GAP over\n');
 frep('  Q%d-%d = %+.5f (wall |.| < %.2f) : %s\n', w7(1), w7(end), t7_mean, T7_WALL, string(t7_ok));
 frep('  the same criterion on the inversion HISTORY (last 40 quarters) = %+.5f : %s\n', t7h_mean, string(t7h_ok));
-frep('  (Q21-40 mean %+.5f; Q%d mean U_GAP %+.3f pp; I_GAP %+.3f %%/q — the boom §1.-103 measured)\n', ...
+% [superseded] this line ended "— the boom §1.-103 measured". The boom was the +6.33 % Y_GAP
+% the ZEROED-residual baseline produced; §1.-105 showed it was the residual convention and
+% §1.-118 shipped the carry, taking the same statistic to -0.00507. The numbers printed here are
+% now the CARRIED-baseline ones and calling them a boom is a label from a projection that no
+% longer runs. Corrected at §1.-119.
+frep('  (Q21-40 mean %+.5f; Q%d mean U_GAP %+.3f pp; I_GAP %+.3f %%/q — on the CARRIED baseline)\n', ...
      mean(yg0(21:40)), w7(end), mean(sim0.AU_U_GAP(rs).data(w7)), mean(sim0.AU_I_GAP(rs).data(w7)));
 if ~t7_ok
     frep('  ⚠ FAILS ON THE SHIPPED BASELINE BY DESIGN: every drift/deviation/share wall above passes on\n');
     frep('  a projection that is a permanent boom; this wall makes it un-ignorable. Not widened.\n');
 end
 if ~(t7_ok && t7h_ok), allpass = false; end
-t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND failing
+% [superseded] `t7_pair_ok = t7h_ok && ~t7_ok;  % reported: the criterion is seen passing AND
+% failing`. TWO things were wrong with that line and §1.-119 records both rather than deleting
+% it quietly. (i) It was never REPORTED — assigned once, read by nothing, so the comment was a
+% claim about this script that this script did not honour. (ii) Its content is now vacuous: it
+% encoded "T7 fails while its history twin passes", which was the visible-failing pair while the
+% wall was red, and §1.-118 made T7 pass. The pair the wall is now seen against is the FIVE-pass
+% kill chain recorded in T7-D below, not a same-run companion.
 
 % --- T7-D: WHAT T7 IS ACTUALLY MEASURING (§1.-106, rule DECISION_RULE_J.md; DIAGNOSTIC, and it
 % carries NO pass/fail flag on purpose).
 %
-% ⚠ WALL T7 ABOVE IS NOT TOUCHED BY THIS BLOCK — same statistic, same 0.01 threshold, same
-% res_carry='none' baseline, same FAILING verdict, same token. §1.-105 found a convention under
-% which the same number passes, and re-scoping a wall until it goes green is precisely what the
-% hard rules forbid; so the wall stays failing and only the REPORT stops being mute about why.
+% ⛔⛔ THIS BLOCK IS NOW A TAUTOLOGY AND IS LABELLED AS ONE (§1.-119). It was built to run
+% res_carry='hosts'/12 as a COUNTERFACTUAL against a wall computed on res_carry='none'. §1.-118
+% made 'hosts'/12 the twin_baseline DEFAULT, so both arms now resolve to the same baseline and
+% the block re-derives WALL T7's own number and reports that it agrees with itself. It is left
+% COMPUTING EXACTLY WHAT IT COMPUTED — inverting the counterfactual to the superseded 'none' arm
+% is a BEHAVIOUR change, and this pass is prose-and-guard only (rule P24 §0, clause K2). The
+% inversion is named as the follow-up in FINDINGS_P24.md §4 and in the register, not slipped in.
+% What is corrected here is only what the block SAYS, which had gone false in five places.
+%
+% [superseded] "⚠ WALL T7 ABOVE IS NOT TOUCHED BY THIS BLOCK — same statistic, same 0.01
+% threshold, same res_carry='none' baseline, same FAILING verdict, same token. §1.-105 found a
+% convention under which the same number passes, and re-scoping a wall until it goes green is
+% precisely what the hard rules forbid; so the wall stays failing and only the REPORT stops being
+% mute about why." Every clause of that is still doctrine; only "res_carry='none'" and "FAILING"
+% are now wrong — the principal RULED the convention at §1.-118 and T7 passes on its own
+% unedited terms, which is what §1.-106's refusal to re-scope the wall was protecting.
 %
 % WHAT §1.-105 MEASURED (rules E..I, memo FINDINGS_E.md). twin_baseline zeroes every residual from
 % Q1. Each PAC block enters the projection carrying a real disequilibrium — at the launch quarter
@@ -590,7 +613,12 @@ t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND f
 % SO T7 AS WRITTEN MEASURES HOW FAR THE LAUNCH DATA SITS FROM THE MODEL'S OWN FIXED POINT. That is
 % a FIT statistic, and it is not the same question as "is the projection stable".
 %
-% ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE, AND THE SECOND KILL IS THE REAL ONE.
+% [superseded] §1.-106..§1.-117, kept as the record of a kill chain that is now closed by
+% measurement, NOT by argument: §1.-106's kill was MIS-ATTRIBUTED; §1.-107's LEG B is VOID
+% (§1.-114 measured 4.417e-16 under §1.-112's TOL_REL re-pin); §1.-115's K5 was the SHOCKED
+% solves stalling against an infinity-norm STOPPING rule while their relres sat INSIDE the
+% correctness wall — §1.-95's debt, PAID at §1.-117. The flip shipped at §1.-118. It read:
+% "⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE, AND THE SECOND KILL IS THE REAL ONE.
 % §1.-106's kill was MIS-ATTRIBUTED to "a PF seed cannot take the convention"; rules L and M
 % measured that the LIVE PF path takes it (pf_solve_ramp at 2T = 400, relres 1.268e-11), and what
 % had actually broken was pf_phase2_probe's PINNED trend-OFF leg, pinned against `trend`'s default
@@ -599,7 +627,9 @@ t7_pair_ok = t7h_ok && ~t7_ok;   % reported: the criterion is seen passing AND f
 % -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and PF E2/E3 all green and PF LEG C
 % IMPROVED — and was killed on **LEG B**, PF solution accuracy: relres 5.153e-10 against a 1e-10
 % wall, inherited from a TERMINAL-CONDITION FIXED POINT that degrades 6.621e-16 -> 6.945e-11 under
-% the convention. That is the open object (§1.-107 PASS 6).
+% the convention. That is the open object (§1.-107 PASS 6)." — CLOSED: see the [superseded] note
+% opening this paragraph. LEG C under the shipped convention reads 7.539e-05, BETTER than the
+% 1.177e-04 it replaced.
 %
 % ⚠ res_carry='targets' is EXACTLY inert (every O-target series is the FITTED value of its own
 % regression, so res_*_O ~ 1e-15) and res_carry='all' EXPLODES (+68 %, it carries the identity and
@@ -619,23 +649,37 @@ try
 catch ME_t7d
     fprintf('NOTE T7-D diagnostic did not solve: %s\n', ME_t7d.message);
 end
-frep('\nT7-D (§1.-107, DIAGNOSTIC — no flag; WALL T7 above is unchanged and still FAILS)\n');
-frep('  the SAME statistic under res_carry = ''hosts'', res_window = 12 (the PAC host residuals\n');
-frep('  carried at their trailing 12-quarter mean instead of zeroed) = %+.5f, against T7''s %+.5f.\n', ...
-     t7d_mean, t7_mean);
+frep('\nT7-D (§1.-107, DIAGNOSTIC — no flag. ⛔ SUPERSEDED BY §1.-118 AND NOW A TAUTOLOGY: it\n');
+frep('  re-runs res_carry = ''hosts'' / res_window = 12, which §1.-118 made the twin_baseline\n');
+frep('  DEFAULT, so it necessarily agrees with WALL T7 above. Left computing exactly what it\n');
+frep('  computed; inverting it to the superseded ''none'' arm is a behaviour change and is a\n');
+frep('  named follow-up, not a side effect. WALL T7 above PASSES, on its own unedited terms.)\n');
+frep('  the same statistic under res_carry = ''hosts'', res_window = 12 = %+.5f, against\n', t7d_mean);
+frep('  T7''s %+.5f — equal by construction since §1.-118, and that is the point of this note.\n', t7_mean);
 frep('  launch-disequilibrium ledger: max |carried host residual| = %.3e; mining''s target sits at\n', t7d_maxres);
 frep('  %.2fx actual mining investment at the launch quarter.\n', t7d_mining);
 frep('  READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data\n');
 frep('  left it — it teleports each target to its fitted value, and the projection is then the model\n');
 frep('  SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the\n');
 frep('  launch data sits from that fixed point — and NOT a stability property.\n');
-frep('  ⚠⚠ THE FLIP WAS ATTEMPTED TWICE AND KILLED TWICE. §1.-106''s kill was mis-attributed and is\n');
-frep('  corrected (rules L/M: the LIVE PF path DOES take the convention); §1.-107 PASS 4 fixed the\n');
-frep('  pin and the flip then gave T7 -0.00507 with parity 2, cutover, the pilot gate, PF phase-0 and\n');
-frep('  PF E2/E3 all green and PF LEG C IMPROVED — killed on LEG B, relres 5.153e-10 vs a 1e-10 wall,\n');
-frep('  inherited from a terminal-condition fixed point that degrades 6.621e-16 -> 6.945e-11.\n');
-frep('  This wall fails by a KILL, not by a preference, and A CHANGE IN T7 UNDER THE CONVENTION IS\n');
-frep('  NOT A CHANGE IN THE MODEL.\n');
+frep('  ⭑ THE FLIP WAS ATTEMPTED FIVE TIMES AND SHIPPED AT §1.-118, on the principal''s ruling\n');
+frep('  (DECISION_RULE_H.md clause 1, course (a)). The three kills that held it off are each\n');
+frep('  closed BY MEASUREMENT: §1.-106''s was MIS-ATTRIBUTED (rules L/M — the live PF path does\n');
+frep('  take the convention; what broke was an unpinned trend-OFF leg); §1.-107''s LEG B is VOID\n');
+frep('  (§1.-114: 4.417e-16 under §1.-112''s TOL_REL re-pin); and §1.-115''s K5 was the SHOCKED\n');
+frep('  solves stalling against an infinity-norm STOPPING rule while relres 1.346e-11 sat INSIDE\n');
+frep('  the 1e-10 correctness wall — §1.-95''s debt, PAID at §1.-117. WALL T7 was NEVER TOUCHED.\n');
+frep('  ⚠⚠ AND THE CAVEAT IS UNCHANGED BY ANY OF THAT: A CHANGE IN T7 UNDER THIS CONVENTION IS\n');
+frep('  NOT A CHANGE IN THE MODEL. T7 now reads a level produced under a carried-residual\n');
+frep('  projection; passing means the projection no longer teleports each block to its fitted\n');
+frep('  target, not that the model became stable. Three further caveats ship with it: the\n');
+frep('  passing point''s neighbourhood is THIN, though HALVED at §1.-121 — of pf_legb_probe''s two\n');
+frep('  small perturbations, LEG C (PESTAR at 2T = 520) NOW CONVERGES under the §1.-117\n');
+frep('  per-equation rule (201 iters/1.143e-11 -> 4 iters/4.635e-16, Newton at its own floor),\n');
+frep('  while LEG D (its OWN fixed point at T = 200) is BIT-IDENTICAL to the §1.-114 record and\n');
+frep('  still does not; the convention HARD-CODES A FITTED MIS-SPECIFICATION into every\n');
+frep('  forward exercise; and res_decay = 1.0 is UNRULED, so the launch disequilibrium is\n');
+frep('  carried forever rather than closed (rule H legs H4/H5, never put to the principal).\n');
 
 % --- COMPARATOR (a WARNING, never a wall — no flag is computed from it).
 tok = regexp(pintxt, '10% eps_pcom: dln_ib\s+peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');

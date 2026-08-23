@@ -1,0 +1,35 @@
+PASS 30 AFTERMATH — WHY DID K1 FIRE? measured, not guessed
+run stamp: 2026-08-23 13:03:25
+
+CONSUMPTION HOST RESIDUAL on the RAW simulated path (levels, no differencing, no recursion):
+  max |lhs - rhs| over Q2..Q60 = 6.4529e-03
+  median                       = 6.4529e-03
+  worst quarter                = Q32
+
+  ⭑ IF THIS IS ~1e-8 THEN NO ENUMERATION CAN REPRODUCE THE PATH BETTER, and the 1e-10
+    wall in DECISION_RULE_P30 K1 was set BELOW THE ACHIEVABLE FLOOR.
+
+SCALE, which is what turns a level tolerance into a log error:
+  AU_HH_COR level Q1 = 511.521
+  AU_IB_NM level Q1  = 134.767
+  AU_IH level Q1     = 50.3347
+  AU_PQ level Q1     = 234.462
+
+THE SOLVER'S OWN SETTINGS, read from options_ (never typed):
+  options_.dynatol.f  = 1.0000e-09
+  options_.dynatol.x  = 1.0000e-12
+  options_.simul.maxit = 200
+  options_.solve_tolf = 6.0555e-06
+  options_.solve_tolx = 3.6669e-11
+
+DROP-ONE-TERM CONTROL on the same raw residual — a term that belongs makes it worse:
+  term dropped                       max|resid|     x full
+  pe_ocor                            1.3600e-03        0.2
+  GN*diff(AU_HH_OCOR_L(-1))          6.0362e-03        0.9
+  a_c_i*pe_i_gap                     6.5426e-03        1.0
+  a_c_pi*pe_pi_gap                   6.4492e-03        1.0
+  a_c_pv_yh*pe_yh                    6.4836e-03        1.0
+  a_c_pv_ygap*pe_c_ygap              6.4589e-03        1.0
+  a_c_pv_ugap*pe_c_ugap              6.4665e-03        1.0
+
+FLOOR DIAG: DONE

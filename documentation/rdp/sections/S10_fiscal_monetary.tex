@@ -20,6 +20,21 @@ components, and endogenises corporate spreads through a business-credit leverage
 accelerator and household debt service through the variable-rate mortgage channel.
 
 %% ============================================================================
+\paragraph{Scope note: what the dd/PF twin carries of this block.}
+The twin carries a single government-spending host and the Taylor rule; it does not carry public
+investment, the tax-rate instruments, the resource-fiscal satellite or the debt-stabilising
+transfer rule.  One difference is behavioural rather than merely absent and is worth naming: the
+twin's government target is a \emph{share rule on lagged GDP}, so public spending moves
+\emph{with} output, whereas the \emph{ll} fiscal-demand rule of \S\ref{sec:fiscal_demand}
+now carries \emph{no} output-gap feedback at all --- its stabiliser $\phi_g$ was retired to zero
+on 2026-08-18 --- leaving the transfer stabiliser and the debt rule to do that work.  The two
+forms therefore respond with \emph{opposite signs} to a demand shock, by construction and not by
+defect --- which is why the government-consumption leg is the one systematic sign disagreement
+in the twin's parity battery.  On the monetary side the twin reproduces this section's rule form
+and estimates it freely onto values close to the ones reported here, but its term-structure
+chain stops at the ten-year rate: there is no bank-rate complex, no WACC decomposition and no
+leverage accelerator.  See Section~\ref{sec:overview:twoforms}.
+
 \subsection{Fiscal Policy}
 \label{sec:fiscal}
 
@@ -103,9 +118,14 @@ pull toward the potential target, and a countercyclical stabiliser:
 
 The level-EC term $(b_{0,g} > 0)$ prevents the government-spending shock $\varepsilon^g$
 from injecting a permanent drift into demand, making the long-run response steady-state
-neutral.  The stabiliser $\phi_g < 0$ shaves spending when the output gap is positive,
-providing mild automatic stabilisation.  Government investment mirrors the same structure
-without a stabiliser term and error-corrects to $\ln QN^{g,\text{tgt}}$.
+neutral.  The stabiliser term $\phi_g\,\gap{y}^{au}_t$ is written above because the equation retains
+it, but \textbf{it is inert in the current build}: $\phi_g$ was \textbf{retired to zero on
+2026-08-18} as a calibrated-and-never-tested device, so government consumption has no output-gap
+feedback and the automatic stabilisation in AUSPAC is carried entirely by the transfer rule of
+\S\ref{sec:debt_rule} and by the tax bases.  The specification below, and the data rejection it
+discloses, are reported as the estimation history that led to that retirement.  Government
+investment mirrors the same structure without a stabiliser term and error-corrects to
+$\ln QN^{g,\text{tgt}}$.
 
 The consumption anchor matters for more than bookkeeping.  Under the previous
 aggregate-potential rule, a shock that raised non-market potential specifically --- the
@@ -130,9 +150,12 @@ AR ($\rho_g = -0.19$, $t = -2.3$), a level-EC speed indistinguishable from zero
 $t = 1.6$).  The cointegrating elasticity $\ln G \sim \ln Y$ is $1.106$ (near unity in
 point estimate), but the residual fails to cointegrate (Engle--Granger ADF $t = 0.45$,
 threshold $< -2.9$; \texttt{results\_govt\_ec.txt}).  We therefore retain the
-FR-BDF/ECB-MC structure and calibrate its coefficients to two structural jobs --- making
+FR-BDF/ECB-MC structure and calibrated its coefficients to two structural jobs --- making
 the spending shock steady-state neutral, and delivering mild countercyclical automatic
-stabilisation --- while disclosing the AU data-rejection throughout.  Table~\ref{tab:fiscal_demand}
+stabilisation --- while disclosing the AU data-rejection throughout.  \textbf{The second of those
+two jobs has since been withdrawn}: the wrong-signed and insignificant OLS estimate above is why
+$\phi_g$ was set to zero in 2026, and the live build carries no output-gap term in this
+equation.  Table~\ref{tab:fiscal_demand}
 records the live values alongside the OLS estimates.
 
 \input{tables/tab_fiscal_demand}
