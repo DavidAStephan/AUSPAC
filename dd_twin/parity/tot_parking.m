@@ -517,6 +517,34 @@ d_IH_s = dl_s('AU_IH');   d_C_s = dl_s('AU_HH_COR');
 d_IBNM = dl_s('AU_IB_NM'); d_G_s = dl_s('AU_G');
 IBNM0  = sim0.AU_IB_NM(last+q0L).data;
 G0     = sim0.AU_G(last+q0L).data;
+
+% ⭑⭑⭑ SELF-ASSERTION (P68 closeout, register §1.-160): THIS REFERENCE MUST COVER EVERY
+% COMPONENT OF AU_YER'S IDENTITY, AND IT NOW CHECKS THAT INSTEAD OF ASSUMING IT.
+% T5a/T5b were RESTATED at FOUR CONSECUTIVE STEPS — P61, P63, P64, P65 — every time because a
+% port gave some component a contemporaneous response the hand-listed reference did not carry,
+% and every time the symptom was a NUMERIC miss (9.4e-06, 9.9e-06, 8.5e-06) that had to be
+% diagnosed from scratch. A wall that needs restating every step is not constraining anything.
+% So the component list is now READ FROM THE COMPILED IDENTITY and compared with what this
+% reference actually uses: a new term in AU_YER makes the wall SAY SO, by name, instead of
+% failing numerically and being re-derived by hand a fifth time.
+jmod   = fileread(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'model', 'consumption_joint.mod'));
+yline  = regexp(jmod, '^\s*AU_YER\s*=[^;]*;', 'match', 'lineanchors', 'once');
+assert(~isempty(yline), 'tot_parking T5b: AU_YER''s identity was not found in the joint model');
+idcomp = unique(regexp(yline, 'AU_[A-Z0-9_]+', 'match'));
+idcomp = setdiff(idcomp, {'AU_YER'});
+% What this reference models explicitly, plus what is EXOGENOUS on this shock and cannot move.
+REF_USES = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G'};
+REF_EXOG = {'AU_REST_DEM'};   % exogenous — contributes zero to the difference by construction
+missing  = setdiff(idcomp, [REF_USES, REF_EXOG]);
+assert(isempty(missing), ['tot_parking T5b: AU_YER''s identity gained component(s) {%s} that this ' ...
+       'reference does not carry. The wall is STALE, not failing — add them to REF_USES (read ' ...
+       'from the simulations, as the others are) or justify them in REF_EXOG. This assertion ' ...
+       'exists because the T5 pair was restated at four consecutive steps (§1.-160).'], ...
+       strjoin(missing, ', '));
+frep('WALL T5 SELF-CHECK: AU_YER''s identity carries %d components; the reference models %d and\n', ...
+     numel(idcomp), numel(REF_USES));
+frep('        declares %d exogenous (%s). No component is unaccounted for : true\n', ...
+     numel(REF_EXOG), strjoin(REF_EXOG, ', '));
 resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(q0))-1) - IH0*(exp(d_IH_s(q0))-1) - C0*(exp(d_C_s(q0))-1) ...
                  - IBNM0*(exp(d_IBNM(q0))-1) - G0*(exp(d_G_s(q0))-1) ...
                  - X0*(exp(d_X(q0))-1) + M0*(exp(d_M(q0))-1);   % P61/P64/P65: the FULL identity, every non-GDP component solved

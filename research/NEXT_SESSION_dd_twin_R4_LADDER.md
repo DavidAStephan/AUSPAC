@@ -92,12 +92,19 @@ python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin so
 python3 dd_twin/aux/check_twin_structure.py    # X
 python3 dd_twin/aux/check_ledger_freshness.py  # L  NEW §1.-156 — no ledger row licenses on PAID grounds
 python3 dd_twin/aux/check_claim_names.py       # R  NEW §1.-159 — model-state claims in rules name REAL objects
+python3 dd_twin/aux/check_cherrypick.py        # S  NEW §1.-161 — a block-defined equation SURVIVED into the joint model
 python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned at 14, live 27) — a diagnostic, not a gate
 ```
 ⚠ **Check R's stated limit: it checks EXISTENCE, not correctness.** It would have caught C-3 and
 `b_pibar_au`; it would NOT have caught P65's `pv_i_uip` mis-mapping.
-⚠ **Check J's named blind spot is LIVE and bit this ladder** — it cannot see "the coefficient is
-fine but the state never moves". P68 pass 3 is the worked example.
+⭑ **CHECK S CLOSES THE HALF OF CHECK J'S BLIND SPOT THAT BIT THIS LADDER** (§1.-161). Check J
+compares LOADINGS and cannot see "the coefficient is fine but the state never moves"; Check S
+compares WIRING — a variable a block gives an equation to must be ENDOGENOUS in the joint model,
+or the cherrypick dropped it and `aggregate()` is reading a data path. **Verified by
+reconstructing the P68 pass-3 state, where it detects both dead channels**, not by synthetic
+controls alone. ⚠ Its stated limit: it proves an equation SURVIVED, not that it is correct, and it
+still cannot see a state that is endogenous but never excited by any shock — that remainder is
+Check J's variance gap and is still open (driver §7.6).
 
 ## §6 STANDING TRAPS
 - **`pgrep -x MATLAB`** never matches — the process is `MATLAB_maca64`.
@@ -114,17 +121,23 @@ fine but the state never moves". P68 pass 3 is the worked example.
 1. **T7** reads −0.01630 vs `|.| < 0.01` since P66. Ruled at §1.-157 as not a K1 (it is a
    baseline-level wall with its own token branch, and on HISTORY the criterion reads −0.00011),
    but the §1.-103 baseline item behind it is still open.
-2. **PARITY 2's T5 pair was restated at FOUR consecutive steps** (P61/P63/P64/P65). Its
-   one-unknown design decays with every port. The durable replacement is a mechanical per-equation
-   residual check — **a wall REPLACEMENT, not taken unilaterally.**
+2. ✅ **PARITY 2's T5 decay is STOPPED (§1.-161), though the wall is not replaced.** Its
+   reference now READS `AU_YER`'s component list from the compiled identity and asserts it covers
+   every one, so a new term makes the wall **say so, by name**, instead of failing numerically and
+   being re-derived by hand a fifth time. It reports `AU_YER's identity carries 8 components; the
+   reference models 7 and declares 1 exogenous (AU_REST_DEM)`. ⚠ **Still open:** whether the
+   one-unknown design should be replaced outright — that IS a wall replacement and is not taken
+   unilaterally.
 3. **There is no FOREIGN BLOCK in the ladder.** `UP-financial` cannot be closed by coefficient
    porting at all (§1.-157); its count is a FLOOR. Adding one needs new bridge data.
 4. **§1.-84's common-trend work** — `AU_WDR_L` needs ONE rate across history, projection and the
    trend switch. **P68 is blocked on it** (§8).
 5. **C-4, the NAIRU's law** — §1.-76 measured the circularity; porting an AR law onto a
    gap-identified NAIRU makes it dynamic, not structural. **Needs a ruling, not a port.**
-6. **Check J's variance blind spot** — should it grow a leg comparing a state's variance across
-   the shock battery? A guard change.
+6. **Check J's variance blind spot, REMAINING HALF.** Check S (§1.-161) now catches a state
+   wired exogenous by a missed cherrypick. It does NOT catch a state that is properly endogenous
+   but never excited by any shock in the battery. Closing that needs a leg comparing a state's
+   VARIANCE across the shock battery — a guard change, and still your call.
 
 ## §8 P68, KILLED — READ BEFORE RE-ATTEMPTING
 `DECISION_RULE_P68.md` §7–§9; evidence `p68_killed/` (`p68_code.patch` is the full reverted diff).
