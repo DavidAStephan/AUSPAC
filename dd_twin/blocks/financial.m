@@ -123,6 +123,11 @@ PCOM_BRIDGE = 100;                % regressor percent -> fraction
 port_s = struct( ...
     'au_s_rho',    pprod('rho_s'), ...
     'au_s_tot',    pprod('beta_s_tot')    * S_BRIDGE * PCOM_BRIDGE);
+% ⭑ P67B: the Fisher term. Production's coefficient on pibar_au inside uc_k is EXACTLY 1
+% (read off au_pac.mod:2774 — it is a Jorgenson identity, not an estimate), and the steady
+% anchor is pi_ss_au, READ from the compiled model and never typed. Both %/q, so 1:1.
+set_param_value('au_rkb_fisher', 1.0);
+set_param_value('au_pi_ss', pprod('pi_ss_au'));
 for fn = fieldnames(port_s)', set_param_value(fn{1}, port_s.(fn{1})); end
 port_s_ok = true;
 for fn = fieldnames(port_s)'
@@ -251,6 +256,14 @@ fprintf(fid, '  NOT PORTED, S-3: alpha_s_nfa %+.6f (the twin carries no NFA stoc
 fprintf(fid, '  ABSENT, all FOREIGN and disclosed (the ledger''s ex PD-8 row, unchanged): pi_us_gap,\n');
 fprintf(fid, '  the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin''s legs are\n');
 fprintf(fid, '  the DOMESTIC halves of production''s differentials.\n');
+fprintf(fid, '\n=== P67B: PRODUCTION''S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====\n');
+fprintf(fid, '  %-16s = %+.10f   <- the coefficient on pibar_au inside uc_k is EXACTLY 1\n', 'au_rkb_fisher', pval('au_rkb_fisher'));
+fprintf(fid, '  %-16s = %+.10f   <- pi_ss_au, READ from model_object.json\n', 'au_pi_ss', pval('au_pi_ss'));
+fprintf(fid, '  A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives\n');
+fprintf(fid, '  production''s certified +5.122%% business-investment response to eps_pibar_au.\n');
+fprintf(fid, '  ⚠ NOT a belief object: §1.-149 attributed this cluster to `b_pibar_au`, which does\n');
+fprintf(fid, '  NOT EXIST in au_pac.mod (grep count 0), and the anchor''s only belief entry is\n');
+fprintf(fid, '  alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.\n');
 fprintf(fid, '\nestimated (dyn_ols):\n');
 for nm = {'au_rkb_i10y','au_rkb_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));

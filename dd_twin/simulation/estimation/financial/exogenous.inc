@@ -3,6 +3,7 @@ varexo
 	AU_I_GAP
 	AU_PCOM_BAR
 	AU_PCOM_L
+	AU_PIBAR
 	AU_RKB_GAP
 	AU_S_GAP
 	res_AU_I10Y

@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-08-24 20:43:02
+run stamp: 2026-08-24 21:01:56
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -69,9 +69,18 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
   the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin's legs are
   the DOMESTIC halves of production's differentials.
 
+=== P67B: PRODUCTION'S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====
+  au_rkb_fisher    = +1.0000000000   <- the coefficient on pibar_au inside uc_k is EXACTLY 1
+  au_pi_ss         = +0.6250000000   <- pi_ss_au, READ from model_object.json
+  A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives
+  production's certified +5.122% business-investment response to eps_pibar_au.
+  ⚠ NOT a belief object: §1.-149 attributed this cluster to `b_pibar_au`, which does
+  NOT EXIST in au_pac.mod (grep count 0), and the anchor's only belief entry is
+  alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.
+
 estimated (dyn_ols):
-  au_rkb_i10y              = +0.6811155003
-  au_rkb_ar_L1             = +0.2497796510
+  au_rkb_i10y              = +0.7326828797
+  au_rkb_ar_L1             = +0.2278184159
 
 comparators (WARNINGS, never walls — no gate flag is computed from these):
   the same term structure FITTED rather than imposed: +1.148121 on i_gap_t, -0.284007 on

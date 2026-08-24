@@ -65,6 +65,7 @@ AU_RKB_GAP
 
 varexo
 AU_I_GAP
+AU_PIBAR
 AU_PCOM_L
 AU_PCOM_BAR
 res_AU_I10Y
@@ -80,6 +81,8 @@ au_s_uip
 au_s_tot
 au_rkb_i10y
 au_rkb_ar_L1
+au_rkb_fisher
+au_pi_ss
 ;
 
 // IMPOSED, overwritten by financial.m with the expectations-hypothesis weights
@@ -98,6 +101,10 @@ au_s_uip     = 1.00;   // ESTIMATED (not ported) — see the map above
 au_s_tot     = 3.00;   // PORTED from beta_s_tot x100 x100
 au_rkb_i10y  = 0.50;
 au_rkb_ar_L1 = 0.50;
+// P67B: production's Fisher coefficient on pibar_au is EXACTLY 1 (read off au_pac.mod:2774,
+// not fitted); au_pi_ss is READ from pi_ss_au by financial.m. Placeholders only.
+au_rkb_fisher = 1.0;
+au_pi_ss      = 0.625;
 
 model;
 
@@ -162,7 +169,21 @@ model;
   // PERCEIVED law stays an AR(1) inside blocks/business_inv.mod and is NOT
   // cherrypicked — the same belief/realized split the policy block already makes for
   // AU_I_GAP, and a documented wedge rather than an oversight.
+  // ⭑⭑⭑ P67B (PROBE_P67A §5): PRODUCTION'S FISHER TERM. Production's Jorgenson REAL user cost
+  // (au_pac.mod:2772-2774) is
+  //     uc_k = (wacc - pibar_au) + 100*delta_k - (1-delta_k)*cg_k + ...
+  // and it DEDUCTS THE INFLATION ANCHOR ONE-FOR-ONE, so a +1pp anchor step cuts the real user
+  // cost by 1pp and non-mining business investment booms (certified +5.122 % @Q13 on
+  // eps_pibar_au). uc_k_gap = uc_k - uc_k_ss (:2783), so in GAP terms the contribution is
+  // -(pibar_au - pi_ss_au); rKB_hat = uc_k_gap/100 (:2149). Both sides are %/q here, so the map
+  // is 1:1 WITH NO UNIT BRIDGE.
+  // ⚠ WHY THIS IS HERE AND NOT IN THE BELIEF BLOCK: §1.-149 attributed the eps_pibar_au cluster
+  // to a belief state `b_pibar_au` that DOES NOT EXIST (grep count 0), and the anchor's only
+  // belief entry is alpha_pc_belief = -0.0002 — negligible. The mechanism is this term, and it
+  // is the financial block's. PROBE_P67A has the full derivation.
   [name='AU_RKB_GAP']
-  AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1) + res_AU_RKB_GAP;
+  AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1)
+  - au_rkb_fisher*(AU_PIBAR - au_pi_ss)
+  + res_AU_RKB_GAP;
 
 end;
