@@ -1,0 +1,54 @@
+MANIFEST -- the dd-twin FROZEN PARITY RECORD
+==============================================================================
+
+WHY THIS EXISTS. §1.-68 accepted the loss of the R1/R2 BK uniqueness certificate
+on the understanding that the PARITY RECORD carries the evidence in its place,
+anchored to the last certified ll vintage. A record that can be silently re-run or
+edited after cutover carries nothing. These hashes are what make it evidence.
+
+SEALED: no
+  -- UNSEALED 2026-08-24 (second cycle this session) under the seal protocol for rule P53:
+     P52's K3 fired; P53 adds production's host wage-bill leg (FINDINGS_P52.md §2).
+     Re-freeze + re-seal in the same session; Check W FAILS by design in between.
+taken:  2026-08-24
+twin model consumption_joint.mod sha256: 148236c3e1af25ec120aa3bd685c5df9e8f43175e96d0ac558e86ed690887ba0
+register: the twin battery as of §1.-122 (2026-08-23)
+
+file                               sha256                                                                bytes
+pf_phase0_report.txt               be85908dd192a466742bf83a05c8fdf0a8f477520ad473a57c7d4a82c72c1ae7       2908
+pf_phase2_report.txt               fea4fd105d1572dddb0d579b258a04d7bdb6c9033d62b11a38dd382845792693      16148
+pf_monetary_irf_report.txt         780c794b0b621d32d7d79aeba40b98ff761df1abe13dc0ab75e854d67e2702e4       8105
+pf_e2_e3_report.txt                46efce5dcec0e6a537cb00b484ce1adde01f6cafcf912ed4b39bec1e9d52dab6       6881
+pf_gates_twin_report.txt           195f6b15944f031c81e4b3044dac259146de9baced128d2f0851e86921ed968c       4581
+pilot_gate_report.txt              35130cc842982fcea2a5850e88efdb152cfcd3b97857e0cafeb80813826163e3      12278
+monetary_irf_report.txt            e3d7570788dfe91e898e2b0203c6d8a6aff52818250320403bd905725004c5cb      16759
+tot_parking_report.txt             dbfab0dbb06a4db4e68188dc57965f8c5c55f21b563e2075a454bf795e33ac47      14024
+govt_shock_report.txt              eea81a51f4f4b2882956ff65dba5e56b2e848b28b6693c1ab1bfcf5900abacbf       3617
+cutover_package_report.txt         5ee7e36bb75e49dfe46a88f2d64685eebae2a2855341dbeca3eaa9cee8dc86e3      11364
+rb3a_probe_report.txt              2ad8d634791b3b81ecc9306cf81f3683ec8f2c4ec15566cb20dc3d1443149945       6065
+
+source paths (under dd_twin/):
+  pf_phase0_report.txt               <- probes/pf_phase0_report.txt
+  pf_phase2_report.txt               <- probes/pf_phase2_report.txt
+  pf_monetary_irf_report.txt         <- parity/pf_monetary_irf_report.txt
+  pf_e2_e3_report.txt                <- parity/pf_e2_e3_report.txt
+  pf_gates_twin_report.txt           <- gates/pf_gates_twin_report.txt
+  pilot_gate_report.txt              <- gates/pilot_gate_report.txt
+  monetary_irf_report.txt            <- parity/monetary_irf_report.txt
+  tot_parking_report.txt             <- parity/tot_parking_report.txt
+  govt_shock_report.txt              <- parity/govt_shock_report.txt
+  cutover_package_report.txt         <- parity/cutover_package_report.txt
+  rb3a_probe_report.txt              <- probes/rb3a_probe_report.txt
+
+VERDICT TOKENS AT THE TIME OF FREEZING:
+  pf_phase0_report.txt               PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+  pf_phase2_report.txt               PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+  pf_monetary_irf_report.txt         PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+  pf_e2_e3_report.txt                PF E2/E3 (§6.3): ALL WALLS PASS
+  pf_gates_twin_report.txt           PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+  pilot_gate_report.txt              PILOT GATE: ALL PASS
+  monetary_irf_report.txt            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+  tot_parking_report.txt             PARITY 2 (permanent ToT parking): ALL WALLS PASS
+  govt_shock_report.txt              PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+  cutover_package_report.txt         CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+  rb3a_probe_report.txt              RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)

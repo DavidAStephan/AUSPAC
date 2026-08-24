@@ -2,6 +2,13 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything (§1.-139 F-1: it did not, once) | repo-head: read `git log -1` at session start | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
+> ⛔⛔ **STOPPED AT S-4 (2026-08-24, §1.-141).** Row 1 ran as P52 (K3 fired) and P53 (K1 fired) —
+> `research/dd_twin_port_order_2026-08-24/RULING_NEEDED_S4.md` carries the ask and the recommendation
+> (re-derive the order: policy + pQ before the income object). **Do not re-run row 1 without the
+> ruling.** The tree was restored to `0f27270f`; the code of both passes is `p52_p53_code.patch`.
+> **SUPERSEDED by `research/NEXT_SESSION_dd_twin_IRF_REPLICATION.md`** (2026-08-24), which executes the
+> memo's recommendation (A) on the principal's delegation.
+
 **How to invoke, every session, unchanged:**
 
 > *"read and implement research/NEXT_SESSION_dd_twin_PORT_ORDER.md"*
@@ -38,7 +45,7 @@ what has been put into it, and nothing else. The job is to put the rest in.
 
    | # | port | why this position | what it must move |
    |---|---|---|---|
-   | 1 | **consumption INCOME OBJECT** — production's live `c_hat` income leg: de-drifted potential net of government output (`ln_QN_cyc − ln_QN_g − φ_fo·mining`, `/norm_c_inc`) replacing `AU_HH_DIR` in the LIVE target | §1.-140(3): SIGN-relevant on `eps_g` — the only DEFECT inside the one "ported" block; small (NW-m: 2–4 eqs) | DEFECT `eps_g`/consumption → not DEFECT; `consumption-remainder` 2 → ≤ 1 |
+   | 1 ⛔ S-4 | **consumption INCOME OBJECT** — RAN as P52/P53 (§1.-141): predicted result delivered (eps_g sign restored, monetary phase Q10 = Q10) and KILLED at K3 then K1; ruling pending — production's live `c_hat` income leg: de-drifted potential net of government output (`ln_QN_cyc − ln_QN_g − φ_fo·mining`, `/norm_c_inc`) replacing `AU_HH_DIR` in the LIVE target | §1.-140(3): SIGN-relevant on `eps_g` — the only DEFECT inside the one "ported" block; small (NW-m: 2–4 eqs) | DEFECT `eps_g`/consumption → not DEFECT; `consumption-remainder` 2 → ≤ 1 |
    | 2 | **mining** (companion + speeds + pcom bar/gap split) | S-size, de-risked, the plan's own first | `mining` 1 → 0; `eps_tot_perm` IB leg |
    | 3 | **housing** (companion + speeds + `a_ih_ph`/`a_ih_pnew` house-price and IH-deflator legs — DATA objects needed) | **4 of 14 DEFECTs** are dwelling sign flips (accelerator vs house-price/rate legs) | `housing` 5 → lower; 4 DEFECTs |
    | 4 | **ib_nm** (companion + speeds + `tau_CIT`) | `eps_g`/IB DEFECT; ratchet 9 | `ib_nm` 9 → lower |
