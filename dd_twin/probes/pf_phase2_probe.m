@@ -199,6 +199,8 @@ frep('IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — che
 frep('Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.\n');
 frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s\n', 'configuration (cumulative)', ...
      'conv 2T', 'abs resid', 'wall dynatol', 'rel resid', 'iter', 'LEG C hz');
+frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s %-10s\n', '  (R4-4: hz gates on relres,', '', '', '', '', '', '', 'hz_ok = the');
+frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s %-10s\n', '   the §1.-95 correctness test)', '', '', '', '', '', '', 'OLD gate');
 % ⚠⚠⚠ THE TABLE'S FIRST TWO ROWS WERE DEFINED BY ABSOLUTE TOLERANCES ON UNITS THAT NO
 % LONGER EXIST, AND THAT IS WHY THEY ARE NO LONGER RE-COMPUTABLE (§1.-95). Row 1 was
 % "typed 1e-9 FAILS" and row 2 "the derived wall RESCUES it" — both statements about a
@@ -321,8 +323,26 @@ for s = 1:size(stages,1)
     [ooT1, dT1] = pf_solve_twin(T_ATT, aH, bs);
     o21 = bs; o21.guess = contfn(ooT1.endo_simul);
     [oo21, d21] = pf_solve_twin(2*T_ATT, aH, o21);
-    hz = NaN; irfM = NaN(T_ATT,1); qmx = 0;
-    if dT0.ok && d20.ok && dT1.ok && d21.ok
+    % ⚠⚠ RE-POINTED 2026-08-24 (RULING R4-4, principal-DELEGATED; register §1.-156). This gate
+    % read Dynare's `ok` flag — i.e. `dynatol.f`, which §1.-95 RULES is a STOPPING rule, where
+    % `d.relres` is the CORRECTNESS test. Under the old gate a solve that was CORRECT but had
+    % not satisfied the absolute stopping rule produced hz = NaN, which is what P64's rows 4-5
+    % printed (§1.-154). Applying §1.-95 here is ruled doctrine, not a new decision.
+    % ⚠⚠⚠ §1.-107 IS SATISFIED BY DISCLOSURE, NOT AVOIDANCE: this is a PINNED record, so BOTH
+    % readings are computed and printed — hz_ok (the pre-R4-4 stopping-rule gate) beside hz
+    % (the correctness gate) — so the re-baselining is visible, dated and attributable instead
+    % of silent. That is what §1.-107 actually demands.
+    RELC = 1e-10;
+    okC_new = (dT0.relres < RELC) && (d20.relres < RELC) && (dT1.relres < RELC) && (d21.relres < RELC);
+    okC_old = dT0.ok && d20.ok && dT1.ok && d21.ok;
+    hz = NaN; hz_ok = NaN; irfM = NaN(T_ATT,1); qmx = 0;
+    if okC_old
+        i0 = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T_ATT)))';
+        i2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(oo20.endo_simul(iC, mlP+1:mlP+T_ATT)))';
+        ww = 1:round(T_ATT/2);
+        hz_ok = max(abs(i2(ww) - i0(ww))) / max(abs(i0(ww)));
+    end
+    if okC_new
         irfM = 100*(log(ooT1.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(ooT0.endo_simul(iC, mlP+1:mlP+T_ATT)))';
         irf2 = 100*(log(oo21.endo_simul(iC, mlP+1:mlP+T_ATT)) - log(oo20.endo_simul(iC, mlP+1:mlP+T_ATT)))';
         w = 1:round(T_ATT/2);
@@ -332,10 +352,10 @@ for s = 1:size(stages,1)
     r = struct();
     r.dT0=dT0; r.d20=d20; r.dT1=dT1; r.d21=d21;
     r.ooT0=ooT0; r.oo20=oo20; r.ooT1=ooT1; r.oo21=oo21;
-    r.base=base; r.hz=hz; r.irfM=irfM; r.qmx=qmx;
+    r.base=base; r.hz=hz; r.hz_ok=hz_ok; r.irfM=irfM; r.qmx=qmx;
     sres{s} = r;
-    frep('  %-31s %-9s %-11.3e %-12.3e %-11.3e %-5g %-10.3e\n', stages{s,1}, string(d20.ok), ...
-         d20.absres, d20.tolf, d20.relres, d20.iter, hz);
+    frep('  %-31s %-9s %-11.3e %-12.3e %-11.3e %-5g %-10.3e %-10.3e\n', stages{s,1}, string(d20.ok), ...
+         d20.absres, d20.tolf, d20.relres, d20.iter, hz, hz_ok);
 end
 % THE CHECK THAT MAKES THE RELABELLING FALSIFIABLE (§1.-95): correction #1 is now a
 % no-op by construction, so rows 1 and 2 must agree bit-for-bit on every column. If they

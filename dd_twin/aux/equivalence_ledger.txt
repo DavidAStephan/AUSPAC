@@ -4,6 +4,7 @@
 #
 # FORMAT  id | status | tiers | legs | shocks | cap | block | text
 #   status  RATIFIED  a PERMANENT difference (ruled 2026-08-24)  -> verdict ATTRIBUTED(<id>)
+#           WITHDRAWN a licence the principal has WITHDRAWN         -> licenses NOTHING (RULING R4-3)
 #           PORT      an UNPORTED item on the ratchet             -> verdict ATTRIBUTED(unported:<block>)
 #           (anything else attributes NOTHING; Check Z fails on a leg citing it)
 #   tiers   subset of 123 (1 sign, 2 phase, 3 magnitude) the entry LICENSES; an entry covers a miss
@@ -13,21 +14,32 @@
 #   cap     max |ln(twin/cert)| the entry may license on tier 3 (blank = unbounded)
 #   block   the ratchet key for PORT rows (blank for RATIFIED rows)
 # --------------------------------------------------------------------------------------------------
+# ⚠⚠⚠ 2026-08-24, RULING R4-1/R4-3 (research/dd_twin_irf_replication_2026-08-24/RULING_R4_DELEGATED.md,
+# principal-DELEGATED; register §1.-156). NINE ROWS WERE RESTATED OR WITHDRAWN because the R3 ladder
+# PAID the grounds they licensed on — UP-mining/-employment/-housing/-pQ/-exports/-imports/-policy all
+# cited SPEED GAPS that P56..P64 ported to production's own values, and UP-policy-pibar rested on a
+# premise §1.-142(4) measured FALSE. A row whose grounds are paid still EXCUSES the miss, so Check Z
+# was WEAKER than the evidence warranted and a live IRF gap was hidden — the opposite of what the twin
+# exists to measure. Every restatement NARROWS or REMOVES an excuse; none widens one.
+# ⭑ THE DECAY IS NOW GUARDED: dd_twin/aux/check_ledger_freshness.py (CHECK L) re-reads each row's
+# cited numbers against the compiled twin at every run. It found FIVE of these rows, two of which a
+# hand pass had missed. It NEVER edits this file — restating a RULED licence is the principal's.
+# --------------------------------------------------------------------------------------------------
 PD-1 | RATIFIED | 3 | consumption_pct,business_investment_pct,dwelling_investment_pct,cpi_inflation_qtr_pp,unemployment_gap_pp | * | 0.06 | | five-way industry disaggregation absent; industry VA gaps SUB'd by the aggregate (h-weights <= 5.8 %) — the twin's charter (S02)
 PD-4 | RATIFIED | | | | | | resource-fiscal satellite — reporting-layer, licenses nothing
 PD-5 | RATIFIED | | | | | | forecast / optimal-control modes — not model content, licenses nothing
-UP-mining | PORT | 23 | business_investment_pct,gdp_pct | * | | mining | companion + speeds (au_ecm_pac_mining 0.0347 vs 0.1269) + pcom bar/gap split (plan §1)
+UP-mining | PORT | 3 | business_investment_pct,gdp_pct | * | | mining | [RESTATED 2026-08-24, RULING R4-1] speeds and the pcom bar/gap split PAID at P63 (§1.-153); the time-to-build capacity chain is live. REMAINING: the belief COMPANION (mining mints from its own AR, not production's belief VAR — P67), rho_ibm_aux and b_cn_pcom (S-3, no China gap). Tier 2 struck: the phase is no longer excused
 UP-ib_nm | PORT | 23 | business_investment_pct,gdp_pct | * | | ib_nm | companion + speeds + tau_CIT; the §1.-79 D2 weak-rate-channel debt (plan §1)
-UP-employment | PORT | 23 | unemployment_rate_pp,unemployment_gap_pp,employment_pct,gdp_pct | * | | employment | companion + speeds (0.0717 vs 0.5034); participation leg (C-6) (plan §1)
+UP-employment | PORT | 23 | unemployment_rate_pp,unemployment_gap_pp,employment_pct,gdp_pct | * | | employment | [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's unemployment law ports (P68)
 UP-employment-pop | PORT | 123 | unemployment_rate_pp,unemployment_gap_pp,employment_pct | eps_pop_bar | | employment | n_nm population leg KILLED at K7 (§1.-99) — the ONLY sign licence on a labour leg (FINDINGS_P40_P44 F3)
-UP-housing | PORT | 23 | dwelling_investment_pct,gdp_pct | * | | housing | companion + speeds (0.0790 vs 0.5397) + house-price/IH-deflator legs a_ih_ph/a_ih_pnew (ex PD-3)
-UP-pQ | PORT | 23 | cpi_inflation_qtr_pp,policy_rate_ann_pp,policy_rate_qtr_pp,real_exchange_rate_pct | * | | pQ | companion + speeds (0.0491 vs 0.2577) + tau_GST; D3 nominal near-unit-root (C-7)
+UP-housing | PORT | 23 | dwelling_investment_pct,gdp_pct | * | | housing | [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P61 (§1.-151). REMAINING: the house-price / IH-deflator legs a_ih_ph, a_ih_pnew and c_eg (ex PD-3) — P69's object, and §1.-151 measured they are why an appreciation LOWERS production's IH and RAISES the twin's; plus the belief COMPANION (P67)
+UP-pQ | PORT | 23 | cpi_inflation_qtr_pp,policy_rate_ann_pp,policy_rate_qtr_pp,real_exchange_rate_pct | * | | pQ | [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P58 (§1.-148; the companion half was already paid at §1.-97/-98). REMAINING: a_pQ_GST, theta_rer (needs a de-drifted VA price — the §1.-63 class), rho_pQ_aux, and D3 the nominal near-unit-root (C-7)
 UP-wages | PORT | 23 | cpi_inflation_qtr_pp,consumption_pct | * | | wages | speeds-only port; D3 (C-7)
-UP-exports | PORT | 23 | exports_pct,gdp_pct | * | | exports | speeds (0.0476 vs 0.3749, 7.88x) + resource/agri weights w_x_res/w_x_ag (ex PD-2)
-UP-imports | PORT | 23 | imports_pct,gdp_pct | * | | imports | speeds + the expenditure-weighted basis (AU_M_O reads absorption alone)
-UP-fiscal | PORT | 123 | govt_consumption_pct,gdp_pct | * | | fiscal | AU_G_O share rule vs production's ln_G with phi_g = 0 — OPPOSITE SIGN BY CONSTRUCTION, read off the equation (C-2); speeds
-UP-policy | PORT | 23 | policy_rate_ann_pp,policy_rate_qtr_pp | * | | policy | speeds; endogenous AU_PIBAR with indexation vs production's exogenous pibar_au (C-3)
-UP-policy-pibar | PORT | 23 | * | eps_pibar_au | | policy | the instrument object itself differs on this shock (C-3): a residual impulse to an AR-with-indexation is not a clean target step
+UP-exports | PORT | 3 | exports_pct,gdp_pct | * | | exports | [RESTATED 2026-08-24, RULING R4-1] speeds AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire prior basis. REMAINING: farm capacity ln_Q_ag substituted to the world-demand trend (no farm block); price competitiveness carried by the AU_S_GAP proxy, not production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of xdd_absm absent. Tier 2 struck: the phase is no longer excused
+UP-imports | PORT | 3 | imports_pct,gdp_pct | * | | imports | [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % energy sub-block folded into one series; the q_iad_* within-leg intensities absent; the relative import price carried by the AU_S_GAP proxy, not p_M_ne_level. Tier 2 struck: the phase is no longer excused
+UP-fiscal | PORT | 123 | govt_consumption_pct,gdp_pct | * | | fiscal | AU_G_O share rule on LAGGED ACTUAL GDP vs production's ln_G ECM to POTENTIAL with phi_g = 0 — OPPOSITE SIGN BY CONSTRUCTION, read off the equation (C-2); speeds. [2026-08-24: unchanged and still OPEN — P66 is the port that pays it]
+UP-policy | PORT | 3 | policy_rate_ann_pp,policy_rate_qtr_pp | * | | policy | [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds PAID at P59 (§1.-149). C-3 STRUCK — §1.-142(4) measured its premise FALSE against the compiled model: pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law term for term. REMAINING: the belief COMPANION's anticipation of the anchor (P67) and the §1.-79 perceived/realized wedge. Tier 2 struck
+UP-policy-pibar | WITHDRAWN | | | | | | [WITHDRAWN 2026-08-24, RULING R4-3] C-3's premise is FALSE against the compiled model (§1.-142(4)): it contrasted the twin's endogenous AU_PIBAR with 'production's exogenous pibar_au', but pibar_au IS endogenous and the twin's law is that law term for term at the same three constants. This row licensed tiers 2,3 on EVERY eps_pibar_au leg on that premise, and eps_pibar_au carries 9 of the 18 remaining DEFECTs. Withdrawing it makes that gap fully VISIBLE, which is what P67A and P67 exist to close. Status WITHDRAWN licenses nothing
 UP-financial | PORT | 23 | real_exchange_rate_pct,policy_rate_ann_pp,policy_rate_qtr_pp,business_investment_pct | * | | financial | FX object (nominal TWI, one driver) vs production's real s_gap (C-1); foreign rate absent (ex PD-8); production's 10y form (ex PD-7). SIGN NOT LICENSED
 UP-financial-null | PORT | 123 | * | eps_ibar_us | | financial | the whole shock is a NULL PORT until the UIP foreign leg ports (ex PD-8)
 UP-supply | PORT | 23 | * | eps_ustar,eps_pop_bar | | supply | AU_UBAR exogenous LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq absent
