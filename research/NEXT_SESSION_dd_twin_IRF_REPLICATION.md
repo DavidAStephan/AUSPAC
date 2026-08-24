@@ -2,6 +2,14 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (0f27270f + this file's commit at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
+> ⛔⛔ **SUPERSEDED 2026-08-24 by `research/NEXT_SESSION_dd_twin_NOMINAL_FIRST.md`** (register
+> §1.-142). Its row 1 ran as **P54**, landed the port exactly, kept every chain wall, and was killed
+> at K1 on PF PHASE-2's terminal-condition fixed point (2.633e-11 → 1.384e-10, wall 1e-10). A
+> pre-registered probe isolated the inflation leg, and **RE-ORDER RULE R1** swapped rows 1 and 2 —
+> pQ + wages now go first. **Do not run this file's order.** The successor carries the same goal,
+> walls and non-negotiables, R1's order, and three new traps P54 found. This file is kept as the
+> record of the order that was tried and why it moved.
+
 **How to invoke, every session, unchanged:**
 
 > *"read and implement research/NEXT_SESSION_dd_twin_IRF_REPLICATION.md"*
