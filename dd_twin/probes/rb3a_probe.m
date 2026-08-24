@@ -271,6 +271,19 @@ if k5
         pk(ki, :) = [dI(q1), dS(q2)];
     end
 end
+% ⭑ 2026-08-25 (§1.-163/-164): REPORT THE NON-SOLVE AS A FIRST-CLASS OUTCOME. Under P67C's
+% corrected user-cost bridge this ladder stopped solving, and the probe DIED here on
+% fprintf(string(NaN)) instead of saying so — "a probe that cannot report its own failure" is
+% the same class as "a gate report is not proof the gate ran". The numbers below are NaN when
+% the ladder does not solve, and a NaN table read without this banner looks like a measurement.
+if ~e3ok
+    frep('⛔⛔ THE E3 LADDER DID NOT SOLVE (k5 = %s). EVERY NUMBER IN THIS SECTION IS NaN AND NONE\n', string(k5));
+    frep('   OF IT IS EVIDENCE — do not read the table below as a measurement, and do not read the\n');
+    frep('   P-E1/P-E2/§11.1 lines below as refutations: a false from a NaN is not a finding.\n');
+    frep('   This is EXPECTED since P67C (register §1.-163 §4): R-B3(a) is a PERMANENTLY REJECTED\n');
+    frep('   variant (option (b), §1.-101/-108) and its verdict was ALREADY "KILL at K0", so this is\n');
+    frep('   NOT a K1 for any step — every LIVE PF wall still passes. It is recorded, not chased.\n\n');
+end
 frep('THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = %d:\n', T);
 frep('   %-22s', 'IMPACT (Q1)'); for ki = 1:numel(KS), frep(' %10s', sprintf('k=%d', KS(ki))); end; frep('\n');
 frep('   %-22s', 'i_10y pp ann (x4)'); frep(' %+10.4f', imp(:,1)); frep('\n');
@@ -292,7 +305,7 @@ if k5
     fx12 = all(dS1 <= 0);
 end
 frep('   §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : %s\n', string(s11));
-frep('   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : %s (walled in §6.2)\n\n', string(fx12));
+frep('   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : %s (walled in §6.2)\n\n', tf_or_na(fx12));
 if isempty(kill) && ~(e3ok && s11 && (isnan(fx12) || fx12)), kill = 'K7-preview'; end
 
 % ---------------------------------------------------------------------- verdict
@@ -300,12 +313,26 @@ frep('NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf
 frep('K8 = run_gate_only + run_parity content-identical.\n\n');
 if isempty(kill)
     frep('RB3A PROBE: PASS through K6 — the financial/FX extension survives the harness; K7/K8 next\n');
+elseif ~e3ok
+    frep('RB3A PROBE: NON-SOLVE at %s — the E3 ladder did not solve, so the probe reports NO evidence\n', kill);
+    frep('  either way. Option (b) remains the recorded permanent stance on its EARLIER measured\n');
+    frep('  grounds (§1.-101/-108), NOT on this run. Expected since P67C; not a K1 (register §1.-163).\n');
 else
     frep('RB3A PROBE: KILL at %s — option (b) becomes the recorded permanent stance (DECISION_RULE §4)\n', kill);
 end
 fclose(fid);
 fprintf('rb3a_probe: report written to %s\n', report);
 type(report);
+
+function s = tf_or_na(x)
+% Render a possibly-NaN logical for a report. string(NaN) is <missing>, which fprintf
+% REFUSES — that is what killed this probe on the P67C tree (rb3a_probe.m:295).
+if isempty(x) || (isnumeric(x) && any(isnan(x)))
+    s = 'n/a (did not solve)';
+else
+    s = char(string(logical(x)));
+end
+end
 
 function v = ifelse_num(fpPS)
 if isempty(fpPS), v = NaN; else, v = fpPS(end); end

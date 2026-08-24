@@ -25,10 +25,18 @@ pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 set_param_value('au_ib_nm_pac_L2', pprod('b2_ib'));
 set_param_value('au_binv_kacc',    pprod('lambda_kacc'));
 set_param_value('au_theta_kq',     pprod('theta_kq'));
+% ⭑ P67C (DECISION_RULE_P67C.md): the CES user-cost bridge is /uc_k_ss, NOT /100.
+% production's rKB_hat (au_pac.mod:2153) is rho*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100)
+% with a_rKB_uc = 100*(1-rho_rKB_aux)/uc_k_ss DERIVED (:4004), so the 100 cancels and the
+% long-run object is uc_k_gap/uc_k_ss — a PROPORTIONAL user-cost gap. AU_RKB_GAP is
+% PERCENT PER QUARTER (data/build_dbase.m:29,145), the analogue of uc_k_gap. Both values
+% are READ from model_object.json, never typed.
+set_param_value('au_uc_k_ss',      pprod('uc_k_ss'));
+set_param_value('sigma_nm_w',     -pprod('sigma_nm')/pprod('uc_k_ss'));
 % the declared lag state and the q-gap, with observed HISTORY on the dbase
 dln_ib = [NaN; diff(log(dbase.AU_IB_NM.data))];
 dbase.AU_DLN_IB1 = dseries([NaN; dln_ib(1:end-1)], dbase.dates(1), 'AU_DLN_IB1');
-q_raw  = dbase.AU_ELS_L.data - pprod('theta_kq')*dbase.AU_RKB_GAP.data/100 - log(dbase.AU_KB.data);
+q_raw  = dbase.AU_ELS_L.data - pprod('theta_kq')*dbase.AU_RKB_GAP.data/pprod('uc_k_ss') - log(dbase.AU_KB.data);   % P67C: /uc_k_ss, matching business_inv.mod's AU_Q_GAP. The SAME bridge is built in both places and they move together.
 q_launch = q_raw(find(isfinite(q_raw), 1, 'last'));
 assert(isfinite(q_launch), 'P62: no finite launch value for the q-gap');
 set_param_value('au_q_gap_launch', q_launch);
@@ -91,6 +99,7 @@ fprintf(fid, '  %-24s = %+.10f   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)
 fprintf(fid, '  %-24s = %+.10f   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))\n', 'au_binv_ygap', pval('au_binv_ygap'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_kacc on AU_Q_GAP(-1)\n', 'au_binv_kacc', pval('au_binv_kacc'));
 fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq', pval('au_theta_kq'));
+fprintf(fid, '  %-24s = %+.10f   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor\n', 'au_uc_k_ss', pval('au_uc_k_ss'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, 'derived (the q-gap''s launch value — a re-centring CONSTANT, no economics; P57 class):\n');
 fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)\n', 'au_q_gap_launch', pval('au_q_gap_launch'));
@@ -99,7 +108,11 @@ fprintf(fid, '  au_ecm_pac_binv native %+.10f   ported %+.10f   ratio %.2fx\n', 
 fprintf(fid, '  au_ib_nm_pac_L1 native %+.10f   ported %+.10f\n', nat_L1_b, pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  au_binv_ygap    native %+.10f   ported %+.10f\n', nat_yg_b, pval('au_binv_ygap'));
 fprintf(fid, '⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production''s ln_K_nm is\n');
-fprintf(fid, '  non-mining. AU_RKB_GAP/100 stands for rKB_hat (the block''s own bridge, sigma_nm_w).\n');
+fprintf(fid, '  non-mining. AU_RKB_GAP/uc_k_ss = %.6f stands for rKB_hat (the bridge, sigma_nm_w).\n', pval('au_uc_k_ss'));
+fprintf(fid, '  ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities\n');
+fprintf(fid, '    sigma_nm and theta_kq are dimensionless, so they multiply a PROPORTIONAL user-cost\n');
+fprintf(fid, '    gap d ln(uc_k) = uc_k_gap/uc_k_ss (a_rKB_uc''s 100 cancels the visible /100 at\n');
+fprintf(fid, '    au_pac.mod:2153/:4004). The /100 form understated both loadings by %.2fx.\n', 100/pval('au_uc_k_ss'));
 fprintf(fid, 'NOT PORTED, S-3: rho_ib_aux %+.4f (target AR; LR %.2fx impact); tau_CIT_gap (no CIT series).\n\n', pprod('rho_ib_aux'), 1/(1-pprod('rho_ib_aux')));
 fprintf(fid, 'estimated:\n');
 for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1'}
@@ -147,9 +160,10 @@ fprintf(fid, 'creates, not causing one — so §1.-77''s attribution of the dege
 fprintf(fid, '"the ESTIMATED import elasticity on absorption (1.73)" is REFUTED by measurement.\n');
 fprintf(fid, 'The leg now carries (AU_Y_GAP(-1) - AU_Y_GAP(-2)): production''s object at\n');
 fprintf(fid, 'production''s lag. A PORT, not a tuning.\n');
-fprintf(fid, '  %-24s = %+.10f   (PORTED: = -sigma_nm/100, production sigma_nm = 0.5366; the /100 is\n', ...
+fprintf(fid, '  %-24s = %+.10f   (PORTED: = -sigma_nm/uc_k_ss, production sigma_nm = 0.5366,\n', ...
         'sigma_nm_w', pval('sigma_nm_w'));
-fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');
+fprintf(fid, '                              uc_k_ss = %.6f; the PROPORTIONAL user-cost bridge, in ONE\n', pval('au_uc_k_ss'));
+fprintf(fid, '                              place. P67C: it was /100, understating this by 40.42x)\n');
 fprintf(fid, '\nSUBSTITUTED, disclosed: observed GDP for production''s ln_QN_nm_cyc (de-drifted\n');
 fprintf(fid, 'POTENTIAL non-market output) as the scale driver, and a real 10y gap for the real\n');
 fprintf(fid, 'WACC. The twin''s target therefore inherits demand cycles production''s does not.\n');

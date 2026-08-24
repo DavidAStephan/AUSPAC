@@ -40,7 +40,7 @@ keep  = struct(); for k = 1:numel(ALLP), keep.(ALLP{k}) = pval(ALLP{k}); end
 frep('§1 THE PARAMETERS, read from the live compiled model (pval, never typed):\n');
 frep('  B-b  au_w_slack    = %+.10f   AU_U_GAP(-1) -> AU_WAGE_PC         [PORTED at P58]\n', keep.au_w_slack);
 frep('  B-c  au_c_tw_i         = %+.10f   AU_I_GAP   -> AU_HH_TARGET         [IMPOSED, disclosed]\n', keep.au_c_tw_i);
-frep('       sigma_nm_w    = %+.10f   AU_RKB_GAP -> AU_IB_NM_TARGET      [PORT of -sigma_nm/100]\n', keep.sigma_nm_w);
+frep('       sigma_nm_w    = %+.10f   AU_RKB_GAP -> AU_IB_NM_TARGET  [PORT of -sigma_nm/uc_k_ss, P67C]\n', keep.sigma_nm_w);
 frep('       a_ih_uc_w     = %+.10f   AU_I_GAP   -> AU_IH_TARGET         [PORT of a_ih_uc/100]\n', keep.a_ih_uc_w);
 frep('  LOOP a_n_y_w       = %+.10f   AU_Y_GAP   -> AU_N_TARGET          (output -> employment)\n', keep.a_n_y_w);
 frep('       a_yh_y        = %+.10f   AU_Y_GAP   -> AU_YH_RATIO          (perm. income gap leg)\n', keep.a_yh_y);

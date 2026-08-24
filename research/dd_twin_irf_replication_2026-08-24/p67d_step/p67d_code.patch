@@ -1,0 +1,81 @@
+diff --git a/dd_twin/blocks/financial.m b/dd_twin/blocks/financial.m
+index e333d144..a0681297 100644
+--- a/dd_twin/blocks/financial.m
++++ b/dd_twin/blocks/financial.m
+@@ -126,7 +126,14 @@
+ % ⭑ P67B: the Fisher term. Production's coefficient on pibar_au inside uc_k is EXACTLY 1
+ % (read off au_pac.mod:2774 — it is a Jorgenson identity, not an estimate), and the steady
+ % anchor is pi_ss_au, READ from the compiled model and never typed. Both %/q, so 1:1.
+-set_param_value('au_rkb_fisher', 1.0);
++% ⛔ P67D (2026-08-25, DECISION_RULE_P67D.md): au_rkb_fisher = 1.0 was WRONG and is
++% [superseded]. Production's uc_k is a STATIC IDENTITY with no own-lag — all persistence
++% lives in rKB_hat, whose loading a_rKB_uc = 100*(1-rho_rKB_aux)/uc_k_ss (au_pac.mod:4004)
++% is DERIVED precisely so the long-run gain is 1/uc_k_ss INDEPENDENTLY of the AR.
++% AU_RKB_GAP carries its own AR at au_rkb_ar_L1, so a coefficient of 1 has long-run gain
++% 1/(1-au_rkb_ar_L1) = 1.295, not 1. P67C measured that overshoot at 1.364 and 1.313 from
++% two different drivers. The Fisher term is therefore set BELOW, AFTER the OLS that
++% estimates au_rkb_ar_L1 — setting it here would pin the gain to the .mod placeholder AR.
+ set_param_value('au_pi_ss', pprod('pi_ss_au'));
+ for fn = fieldnames(port_s)', set_param_value(fn{1}, port_s.(fn{1})); end
+ port_s_ok = true;
+@@ -168,6 +175,16 @@
+ 
+ dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);
+ 
++% ⭑ P67D: the Fisher coefficient, NOW that au_rkb_ar_L1 is estimated. Production's anchor
++% coefficient inside uc_k is an identity of exactly 1 and uc_k has NO own-lag, so the
++% portable object is the LONG-RUN gain: -au_rkb_fisher/(1-au_rkb_ar_L1) must equal -1.
++% Computed from the live estimate, never typed. The IMPACT path is deliberately not matched
++% (production -1 on impact, the twin -(1-ar) rising to -1): the AR is the twin's reduced
++% form for wacc's own persistence, which production carries structurally. DISCLOSED.
++set_param_value('au_rkb_fisher', 1 - pval('au_rkb_ar_L1'));
++assert(abs(pval('au_rkb_fisher')/(1 - pval('au_rkb_ar_L1')) - 1) < 1e-12, ...
++       'P67D: the Fisher long-run gain is not 1');
++
+ % Comparator only (a WARNING, never a wall): what the term structure would look like
+ % if it were FITTED rather than imposed. A large divergence is a statement about the
+ % term premium's correlation with the policy path, not a defect.
+@@ -257,7 +274,11 @@
+ fprintf(fid, '  the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin''s legs are\n');
+ fprintf(fid, '  the DOMESTIC halves of production''s differentials.\n');
+ fprintf(fid, '\n=== P67B: PRODUCTION''S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====\n');
+-fprintf(fid, '  %-16s = %+.10f   <- the coefficient on pibar_au inside uc_k is EXACTLY 1\n', 'au_rkb_fisher', pval('au_rkb_fisher'));
++fprintf(fid, '  %-16s = %+.10f   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on\n', 'au_rkb_fisher', pval('au_rkb_fisher'));
++fprintf(fid, '                     the anchor is EXACTLY 1, production''s Jorgenson identity inside uc_k\n');
++fprintf(fid, '                     (au_pac.mod:2772, a STATIC identity). P67D; it was 1.0 [superseded],\n');
++fprintf(fid, '                     which gave long-run gain 1/(1-ar) = %.4f. LR check = %.10f\n', ...
++        1/(1-pval('au_rkb_ar_L1')), pval('au_rkb_fisher')/(1-pval('au_rkb_ar_L1')));
+ fprintf(fid, '  %-16s = %+.10f   <- pi_ss_au, READ from model_object.json\n', 'au_pi_ss', pval('au_pi_ss'));
+ fprintf(fid, '  A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives\n');
+ fprintf(fid, '  production''s certified +5.122%% business-investment response to eps_pibar_au.\n');
+diff --git a/dd_twin/blocks/financial.mod b/dd_twin/blocks/financial.mod
+index 41fdc828..e8dc2092 100644
+--- a/dd_twin/blocks/financial.mod
++++ b/dd_twin/blocks/financial.mod
+@@ -103,7 +103,7 @@ au_rkb_i10y  = 0.50;
+ au_rkb_ar_L1 = 0.50;
+ // P67B: production's Fisher coefficient on pibar_au is EXACTLY 1 (read off au_pac.mod:2774,
+ // not fitted); au_pi_ss is READ from pi_ss_au by financial.m. Placeholders only.
+-au_rkb_fisher = 1.0;
++au_rkb_fisher = 0.7722;   // placeholder; SET by financial.m as 1 - au_rkb_ar_L1 (P67D)
+ au_pi_ss      = 0.625;
+ 
+ model;
+@@ -175,8 +175,15 @@ model;
+   // and it DEDUCTS THE INFLATION ANCHOR ONE-FOR-ONE, so a +1pp anchor step cuts the real user
+   // cost by 1pp and non-mining business investment booms (certified +5.122 % @Q13 on
+   // eps_pibar_au). uc_k_gap = uc_k - uc_k_ss (:2783), so in GAP terms the contribution is
+-  // -(pibar_au - pi_ss_au); rKB_hat = uc_k_gap/100 (:2149). Both sides are %/q here, so the map
+-  // is 1:1 WITH NO UNIT BRIDGE.
++  // -(pibar_au - pi_ss_au). Both sides are %/q here, so the map is 1:1 WITH NO UNIT BRIDGE.
++  // ⛔ P67B's line here read "rKB_hat = uc_k_gap/100 (:2149)" — that is [superseded] and FALSE.
++  // :2153 is rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100) with a_rKB_uc =
++  // 100*(1-rho_rKB_aux)/uc_k_ss DERIVED (:4004), so the 100 CANCELS and rKB_hat = uc_k_gap/uc_k_ss.
++  // P67C corrected the CES bridge in blocks/business_inv.mod (it was /100, understating both
++  // user-cost loadings by 40.42x) — see DECISION_RULE_P67C.md.
++  // ⭑ P67D: au_rkb_fisher is 1 - au_rkb_ar_L1, NOT 1. Production's uc_k is a STATIC identity, so
++  // its coefficient of 1 IS the long-run gain; AU_RKB_GAP has an own-lag, so a coefficient of 1
++  // here would give long-run gain 1/(1-ar) = 1.295. Set in financial.m AFTER the OLS.
+   // ⚠ WHY THIS IS HERE AND NOT IN THE BELIEF BLOCK: §1.-149 attributed the eps_pibar_au cluster
+   // to a belief state `b_pibar_au` that DOES NOT EXIST (grep count 0), and the anchor's only
+   // belief entry is alpha_pc_belief = -0.0002 — negligible. The mechanism is this term, and it

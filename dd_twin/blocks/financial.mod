@@ -103,7 +103,7 @@ au_rkb_i10y  = 0.50;
 au_rkb_ar_L1 = 0.50;
 // P67B: production's Fisher coefficient on pibar_au is EXACTLY 1 (read off au_pac.mod:2774,
 // not fitted); au_pi_ss is READ from pi_ss_au by financial.m. Placeholders only.
-au_rkb_fisher = 1.0;
+au_rkb_fisher = 0.7722;   // placeholder; SET by financial.m as 1 - au_rkb_ar_L1 (P67D)
 au_pi_ss      = 0.625;
 
 model;
@@ -175,8 +175,15 @@ model;
   // and it DEDUCTS THE INFLATION ANCHOR ONE-FOR-ONE, so a +1pp anchor step cuts the real user
   // cost by 1pp and non-mining business investment booms (certified +5.122 % @Q13 on
   // eps_pibar_au). uc_k_gap = uc_k - uc_k_ss (:2783), so in GAP terms the contribution is
-  // -(pibar_au - pi_ss_au); rKB_hat = uc_k_gap/100 (:2149). Both sides are %/q here, so the map
-  // is 1:1 WITH NO UNIT BRIDGE.
+  // -(pibar_au - pi_ss_au). Both sides are %/q here, so the map is 1:1 WITH NO UNIT BRIDGE.
+  // ⛔ P67B's line here read "rKB_hat = uc_k_gap/100 (:2149)" — that is [superseded] and FALSE.
+  // :2153 is rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100) with a_rKB_uc =
+  // 100*(1-rho_rKB_aux)/uc_k_ss DERIVED (:4004), so the 100 CANCELS and rKB_hat = uc_k_gap/uc_k_ss.
+  // P67C corrected the CES bridge in blocks/business_inv.mod (it was /100, understating both
+  // user-cost loadings by 40.42x) — see DECISION_RULE_P67C.md.
+  // ⭑ P67D: au_rkb_fisher is 1 - au_rkb_ar_L1, NOT 1. Production's uc_k is a STATIC identity, so
+  // its coefficient of 1 IS the long-run gain; AU_RKB_GAP has an own-lag, so a coefficient of 1
+  // here would give long-run gain 1/(1-ar) = 1.295. Set in financial.m AFTER the OLS.
   // ⚠ WHY THIS IS HERE AND NOT IN THE BELIEF BLOCK: §1.-149 attributed the eps_pibar_au cluster
   // to a belief state `b_pibar_au` that DOES NOT EXIST (grep count 0), and the anchor's only
   // belief entry is alpha_pc_belief = -0.0002 — negligible. The mechanism is this term, and it

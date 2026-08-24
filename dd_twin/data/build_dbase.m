@@ -29,7 +29,14 @@ function dbase = build_dbase()
 %   AU_RKB_GAP — business user-cost gap proxy, PERCENT PER QUARTER, demeaned: the
 %                real 10y rate (au_10y/4 - realised quarterly CPI inflation). The
 %                kind-ll component of the non-mining investment target and the
-%                analogue of production's rKB_hat, which sigma_nm = 0.5366 loads.
+%                analogue of production's uc_k_gap (NOT of rKB_hat, which is a
+%                FRACTION, au_pac.mod:287). ⭑ P67C, 2026-08-25: this comment read
+%                "the analogue of production's rKB_hat, which sigma_nm = 0.5366
+%                loads" [superseded] — and that claim is what carried the /100
+%                bridge into blocks/business_inv.mod for seven weeks. rKB_hat's
+%                long-run law is uc_k_gap/uc_k_ss (a_rKB_uc's 100 cancels the
+%                visible /100 at :2153/:4004), so the CES bridge is /uc_k_ss = /2.4739
+%                and the /100 form understated both loadings by 40.42x.
 %                PILOT-ONLY construction, disclosed: production's user cost is a
 %                real WACC built from the 10y, corporate spreads, depreciation and
 %                the relative price of capital; none of those are in the bridge.

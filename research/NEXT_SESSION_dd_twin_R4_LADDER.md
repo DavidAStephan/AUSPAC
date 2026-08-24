@@ -6,6 +6,10 @@
 
 > *"read and implement research/NEXT_SESSION_dd_twin_R4_LADDER.md"*
 
+> ⛔ **SUPERSEDED by `research/NEXT_SESSION_dd_twin_IRF_FINISH.md`** (2026-08-25), which
+> carries the same protocol sequenced for throughput, adds Check S, and encodes the
+> standing authority the principal delegated at §1.-156/§1.-161. Kept as the record.
+
 **Supersedes `NEXT_SESSION_dd_twin_PQ_FIRST.md`** and its three predecessors, all kept as the
 record of the orders that were tried. **Read `research/open project issues.md` §1.-146 through
 §1.-159 first** — that is the authoritative record and this driver is only its operating manual.

@@ -80,6 +80,7 @@ sigma_nm_w
 au_ib_nm_pac_L2
 au_binv_kacc
 au_theta_kq
+au_uc_k_ss
 au_q_gap_launch
 ;
 
@@ -95,16 +96,26 @@ au_binv_tar_const = 0.0;
 // IMPOSED target coefficients (coefficient policy), both disclosed:
 //  * unit accelerator elasticity of desired capital to the scale variable — the
 //    CES value production imposes on ln_QN_nm_cyc inside ib_hat;
-//  * the user-cost weight. Production loads -sigma_nm*rKB_hat where rKB_hat is a
-//    FRACTION (uc_k_gap/100) and sigma_nm = 0.5366. AU_RKB_GAP reaches this
-//    equation in PERCENT PER QUARTER, so the /100 bridge is carried here and is
-//    visible in exactly one place: -0.5366/100.
+//  * the user-cost weight. Production loads -sigma_nm*rKB_hat, and rKB_hat is a
+//    FRACTION (au_pac.mod:287) whose law is
+//        rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100)   (:2153)
+//    with a_rKB_uc = 100*(1 - rho_rKB_aux)/uc_k_ss DERIVED (:4004). The 100 in that
+//    numerator CANCELS the visible /100, so the long-run object is
+//        rKB_hat = uc_k_gap / uc_k_ss                (uc_k_ss = 2.4739 %/q)
+//    i.e. a PROPORTIONAL user-cost gap, d ln(uc_k) — the only object a dimensionless
+//    CES elasticity may multiply. AU_RKB_GAP reaches this equation in PERCENT PER
+//    QUARTER (data/build_dbase.m:29,145), so it is the analogue of uc_k_gap and the
+//    bridge is /uc_k_ss, NOT /100.
+//    ⭑ P67C (2026-08-25, DECISION_RULE_P67C.md): this bridge WAS /100, which
+//    understated every CES user-cost loading by 100/uc_k_ss = 40.42x and is the named
+//    cause of the §1.-79 D2 weak-rate-channel debt. [superseded] -0.005366.
 au_binv_scale = 1.0;
-sigma_nm_w    = -0.005366;
+sigma_nm_w    = -0.216903781;   // = -sigma_nm/uc_k_ss; SET by business_inv.m from model_object.json
 // P62 (R3) placeholders, set by business_inv.m from model_object.json:
 au_ib_nm_pac_L2 = 0.11;     // b2_ib
 au_binv_kacc    = 0.05;     // lambda_kacc
 au_theta_kq     = 0.8255;   // theta_kq
+au_uc_k_ss      = 2.4739;   // uc_k_ss — the CES bridge divisor (P67C); NEVER 100
 au_q_gap_launch = 0;        // the q-gap's launch value (re-centring constant, P57 class)
 
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the
@@ -212,12 +223,17 @@ model;
   // quarters); the accelerator is b3_ib/w_qn_nm on the gap CHANGE the twin already reads;
   // the Tobin-q leg is lambda_kacc on AU_Q_GAP = effective labour - theta_kq*(user cost)
   // - log capital, RE-CENTRED at launch (a constant, no economics — P57's fix for the
-  // level-cold-init class). AU_RKB_GAP/100 <-> rKB_hat is this block's own bridge
-  // (sigma_nm_w). ⚠ AU_KB is TOTAL business capital; production's ln_K_nm is non-mining.
+  // level-cold-init class). AU_RKB_GAP/au_uc_k_ss <-> rKB_hat is this block's bridge
+  // (P67C; it was /100 and that was a 40.42x understatement — see the sigma_nm_w note
+  // above and DECISION_RULE_P67C.md §2). theta_kq is a dimensionless CES elasticity, so
+  // what it multiplies MUST be a proportional user-cost gap.
+  // ⚠ THE SAME BRIDGE IS BUILT TWICE — here and in business_inv.m's q_raw on the dbase.
+  // They change together or the launch constant and au_binv_kacc decouple.
+  // ⚠ AU_KB is TOTAL business capital; production's ln_K_nm is non-mining.
   [name='AU_DLN_IB1']
   AU_DLN_IB1 = diff(log(AU_IB_NM(-1)));
   [name='AU_Q_GAP']
-  AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/100 - log(AU_KB) - au_q_gap_launch;
+  AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/au_uc_k_ss - log(AU_KB) - au_q_gap_launch;
 
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))

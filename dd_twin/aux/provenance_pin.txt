@@ -31,3 +31,10 @@ PORTED   au_w_ttb13   # = production w_ttb13 ; P63 §1 READ
 PORTED   au_w_ttb14   # = production w_ttb14 ; P63 §1 READ
 PORTED   au_w_ttb15   # = production w_ttb15 ; P63 §1 READ
 PORTED   au_w_ttb16   # = production w_ttb16 ; P63 §1 READ
+
+# --- P67C adjudication (2026-08-25): the CES user-cost bridge divisor. au_uc_k_ss is READ from
+# model_object.json (business_inv.m: set_param_value('au_uc_k_ss', pprod('uc_k_ss'))), never typed,
+# and is production's own uc_k_ss = 2.473908 (au_pac.mod:1778). It replaces the /100 in AU_Q_GAP —
+# see DECISION_RULE_P67C.md §2. The tag IS added to blocks/business_inv.m's report writer in the
+# same commit; pinned here because the report on disk regenerates on the next full block run.
+PORTED   au_uc_k_ss   # = production uc_k_ss 2.473908 (au_pac.mod:1778); P67C §4 READ, not typed
