@@ -97,7 +97,70 @@ ehw_ok = abs(w(1) - 0.10) > 1e-6 && abs(w(1) - ehw_indep) < 1e-12;
 % Not SUR: the exchange rate and the user-cost gap share the long rate as a regressor
 % but their residuals are different objects, and equation-by-equation OLS is
 % consistent here — the same reasoning the price block records.
+% ⭑ P65 (R4 §3): the FX speeds are NO LONGER ESTIMATED — production's own s_gap equation
+% is ported term for term (financial.mod's header carries the map and the unit bridges).
+% The NATIVE fit still runs first, as a COMPARATOR only, exactly as mining/business_inv do:
+% throwing the free estimate away would destroy evidence (§1.-77's au_emp_scale doctrine).
 dyn_ols(dbase, {}, {'AU_S_GAP'},   {}, {{'au_s_rho', 'au_s_uip'}},       rangeOLS);
+nat_s_rho = pval('au_s_rho'); nat_s_uip = pval('au_s_uip');
+
+PJf   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJf.param(find(strcmp({PJf.param.name}, nm), 1)).value;
+% The unit bridges, written out rather than folded into a literal (two-class doctrine):
+% production's s_gap is FRACTION and AU_S_GAP is PERCENT, so every coefficient takes x100;
+% the commodity gap takes a SECOND x100 because the twin's is FRACTION where production's
+% pcom_gap is PERCENT.
+S_BRIDGE   = 100;                 % LHS fraction -> percent
+PCOM_BRIDGE = 100;                % regressor percent -> fraction
+% ⛔ alpha_s_uip is NOT in this struct, and that is the P65 §4 correction: production's
+% `pv_i_uip` is a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), not the long
+% rate — `i_10y_eh` (:2833) is the object the alpha_s_rlong leg reads. AU_I10Y_GAP is the
+% twin's analogue of pv_i, so loading it for BOTH legs (pass 1) double-counted it and flipped
+% the §11.1 ruled 10y sign. The UIP leg is P67's (UP-belief).
+% ⛔ Only TWO of production's five FX legs are portable (rule P65 §5): alpha_s_pi and
+% alpha_s_rlong multiply DIFFERENTIALS whose foreign half the twin does not carry, and
+% alpha_s_uip multiplies a belief-VAR PV. Pass 2 priced the mistake at t = -3.34.
+port_s = struct( ...
+    'au_s_rho',    pprod('rho_s'), ...
+    'au_s_tot',    pprod('beta_s_tot')    * S_BRIDGE * PCOM_BRIDGE);
+for fn = fieldnames(port_s)', set_param_value(fn{1}, port_s.(fn{1})); end
+port_s_ok = true;
+for fn = fieldnames(port_s)'
+    port_s_ok = port_s_ok && abs(pval(fn{1}) - port_s.(fn{1})) < 1e-12;
+end
+% ⚠ au_s_uip RE-ESTIMATED CONDITIONAL ON THE PORTED COEFFICIENTS. Pass 1 shipped a value
+% fitted jointly with a NATIVE rho_s of 0.942 while shipping a ported 0.775 — a split
+% estimated pair, the R1 §3 refusal. Fixing every ported coefficient first and fitting
+% au_s_uip alone against them makes the shipped equation internally coherent. dyn_ols moves
+% the fixed regressors to the left-hand side (the imports.m au_m_abs pattern).
+dyn_ols(dbase, {}, {'AU_S_GAP'}, {}, {{'au_s_uip'}}, rangeOLS);
+uip_free = pval('au_s_uip');
+iu = find(oo_.ols.AU_S_GAP.param_idxs == find(strcmp(M_.param_names,'au_s_uip')), 1);
+uip_se = oo_.ols.AU_S_GAP.stderr(iu);
+uip_t  = uip_free / uip_se;
+fprintf('P65 MEASUREMENT: au_s_uip free, conditional on the ported legs = %+.6f (se %.6f, t %+.2f)\n', ...
+        uip_free, uip_se, uip_t);
+
+% ⚠⚠ THE UIP LEG IS NOW UNIDENTIFIED, AND IT IS CALIBRATED RATHER THAN ESTIMATED — DISCLOSED.
+% Measured at P65 (rule §5/§6): with production's terms-of-trade channel in the equation, the
+% free contemporaneous rate coefficient is -1.0439 at t = -1.33 — INSIGNIFICANT, and
+% wrong-signed at the point estimate. The ToT leg absorbs the commodity-driven FX variation the
+% rate leg was previously proxying, which is a coherent result and not a defect.
+% Coefficient policy: "impose theory targets, estimate speeds and short-run dynamics, CALIBRATE
+% ONLY WHERE UNIDENTIFIED — and disclose when you calibrate." UIP's sign is a THEORY target and
+% the estimate no longer identifies it, so the leg is calibrated. ⚠ The register's "never impose
+% a stylised fact against a SIGNIFICANT estimate" (2026-06-14) does NOT bind: |t| = 1.33.
+% THE VALUE IS NOT INVENTED — it is the twin's OWN P64-shipped estimate, which WAS identified
+% before the ToT leg entered this equation. Read from the preserved P64 twin object, never typed.
+P64OBJ = fullfile('..', '..', 'research', 'dd_twin_irf_replication_2026-08-24', 'p64_step', ...
+                  'twin_model_object_p64.json');
+assert(isfile(P64OBJ), 'financial: the P64 twin object is missing — au_s_uip''s calibration source');
+PJ64 = jsondecode(fileread(P64OBJ));
+uip_cal = PJ64.param(find(strcmp({PJ64.param.name}, 'au_s_uip'), 1)).value;
+assert(uip_cal > 0, 'financial: the P64 au_s_uip calibration source is not positive');
+set_param_value('au_s_uip', uip_cal);
+assert(pval('au_s_uip') > 0, 'financial: au_s_uip must be positive — AU_S_GAP < 0 is an appreciation');
+
 dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);
 
 % Comparator only (a WARNING, never a wall): what the term structure would look like
@@ -150,8 +213,46 @@ if ~ehw_ok
     fprintf(fid, '  FINANCIAL BLOCK: EH WEIGHT CHECK FAILED\n');
     fclose(fid); error('financial: EH weight control failed — see the report');
 end
+fprintf(fid, '\n=== P65: THE FX EQUATION IS PRODUCTION''S OWN (au_pac.mod:2878), READ not typed ====\n');
+fprintf(fid, '  %-16s = %+.10f   <- rho_s          (persistence, unit-free)\n', 'au_s_rho', pval('au_s_rho'));
+fprintf(fid, '  %-16s = %+.10f   ⛔ NOT PORTED — CALIBRATED (disclosed), see below\n', 'au_s_uip', pval('au_s_uip'));
+fprintf(fid, '     free estimate conditional on the ported legs: %+.6f (se %.6f, t %+.2f) —\n', uip_free, uip_se, uip_t);
+fprintf(fid, '     INSIGNIFICANT and wrong-signed at the point estimate. Production''s ToT channel\n');
+fprintf(fid, '     absorbs the commodity-driven FX variation this leg was proxying, so it is no\n');
+fprintf(fid, '     longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.\n');
+fprintf(fid, '     The value is the twin''s OWN P64-shipped estimate (%+.6f), identified BEFORE the\n', uip_cal);
+fprintf(fid, '     ToT leg entered — read from p64_step/twin_model_object_p64.json, never typed.\n');
+fprintf(fid, '     ⚠ "Never impose against a SIGNIFICANT estimate" does NOT bind here: |t| = %.2f.\n', abs(uip_t));
+fprintf(fid, '                              coefficients. production alpha_s_uip = %+.6f multiplies pv_i_uip,\n', pprod('alpha_s_uip'));
+fprintf(fid, '                              a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), NOT the\n');
+fprintf(fid, '                              long rate. AU_I10Y_GAP is the twin''s analogue of pv_i and is the\n');
+fprintf(fid, '                              alpha_s_rlong leg''s object; loading it for BOTH (P65 pass 1) flipped\n');
+fprintf(fid, '                              the §11.1 ruled 10y sign. The real leg is P67''s (UP-belief). S-3.\n');
+
+fprintf(fid, '  %-16s = %+.10f   <- beta_s_tot    x100 x100 on (AU_PCOM_L - AU_PCOM_BAR)\n', 'au_s_tot', pval('au_s_tot'));
+fprintf(fid, '  ⛔ NOT PORTED, and each object is NAMED (rule P65 §5):\n');
+fprintf(fid, '     alpha_s_pi    %+.6f  multiplies (pi_au_gap - pi_us_gap), a DIFFERENTIAL\n', pprod('alpha_s_pi'));
+fprintf(fid, '     alpha_s_rlong %+.6f  multiplies the AU MINUS US real long rate, a DIFFERENTIAL\n', pprod('alpha_s_rlong'));
+fprintf(fid, '     alpha_s_uip   %+.6f  multiplies pv_i_uip, a BELIEF-VAR PV (au_pac.mod:2864) — P67\n', pprod('alpha_s_uip'));
+fprintf(fid, '     alpha_s_nfa   %+.6f  multiplies an NFA stock the twin has no series for\n', pprod('alpha_s_nfa'));
+fprintf(fid, '     ⭑ MEASURED COST of imposing a DIFFERENTIAL''s coefficient on one half: with\n');
+fprintf(fid, '       alpha_s_rlong imposed on the AU half alone, the free contemporaneous rate\n');
+fprintf(fid, '       coefficient is driven to -2.7396 at t = -3.34 — the data REJECTS it, and the\n');
+fprintf(fid, '       register forbids imposing a stylised fact against a significant estimate.\n');
+fprintf(fid, '     ⛔ SCOPE: UP-financial cannot be closed by coefficient porting at all until the\n');
+fprintf(fid, '       twin carries a FOREIGN BLOCK (pi_us_gap, a US real long rate). Its residual\n');
+fprintf(fid, '       count is a FLOOR, not a debt P65 was ever going to pay.\n');
+fprintf(fid, '  PORT LANDED (live values equal production''s x the stated bridge to 1e-12) : %s\n', string(port_s_ok));
+fprintf(fid, '  NATIVE FIT — comparator only, re-derived this cycle (no "="):\n');
+fprintf(fid, '    au_s_rho native %+.6f  ported %+.6f\n', nat_s_rho, pval('au_s_rho'));
+fprintf(fid, '    au_s_uip JOINT native fit (with the native rho) %+.6f ; re-fitted against the\n', nat_s_uip);
+fprintf(fid, '      ported coefficients %+.6f — the shipped value (a split pair would be R1 §3)\n', pval('au_s_uip'));
+fprintf(fid, '  NOT PORTED, S-3: alpha_s_nfa %+.6f (the twin carries no NFA stock).\n', pprod('alpha_s_nfa'));
+fprintf(fid, '  ABSENT, all FOREIGN and disclosed (the ledger''s ex PD-8 row, unchanged): pi_us_gap,\n');
+fprintf(fid, '  the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin''s legs are\n');
+fprintf(fid, '  the DOMESTIC halves of production''s differentials.\n');
 fprintf(fid, '\nestimated (dyn_ols):\n');
-for nm = {'au_s_rho','au_s_uip','au_rkb_i10y','au_rkb_ar_L1'}
+for nm = {'au_rkb_i10y','au_rkb_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\ncomparators (WARNINGS, never walls — no gate flag is computed from these):\n');
@@ -181,12 +282,12 @@ fprintf(fid, '(2023Q1-2026Q2) and is unusable. Verified, not assumed.\n');
 fprintf(fid, '\nWIRING CHANGE: AU_RKB_GAP''s realized law moves here from blocks/business_inv.mod,\n');
 fprintf(fid, 'which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the\n');
 fprintf(fid, 'policy block makes for AU_I_GAP. This is what makes the investment rate channel live.\n');
-fprintf(fid, '\nFINANCIAL BLOCK: ESTIMATED\n');
+fprintf(fid, '\nFINANCIAL BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'), ...
     {'AU_I10Y_GAP', 'AU_S_GAP', 'AU_RKB_GAP'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
-fprintf('financial block: estimated, cherrypicked\n');
+fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');
 type('financial_block_report.txt');

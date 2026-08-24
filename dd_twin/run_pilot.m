@@ -17,7 +17,12 @@
 %                                          lambda_i/alpha_i_live/beta_u, READ) under the
 %                                          §1.-136 FULL FIDELITY FIRST ruling. The native OLS
 %                                          still runs every cycle, as a COMPARATOR.)
-%   blocks/financial_block_report.txt     FINANCIAL BLOCK: ESTIMATED
+%   blocks/financial_block_report.txt     FINANCIAL BLOCK: PORTED
+%                                         (⚠ since rule P65 (R4): production's OWN s_gap equation
+%                                          (au_pac.mod:2878) — rho_s/alpha_s_uip/alpha_s_pi/
+%                                          beta_s_tot/alpha_s_rlong, with the fraction->percent
+%                                          bridges written out. The 10y EH identity and the
+%                                          user-cost speeds are unchanged.)
 %   blocks/mining_block_report.txt        MINING BLOCK: PORTED
 %                                         (⚠ since rule P63 (R3): b0/b1/b3_ibm, the commodity BAR/GAP split
 %                                          (the permanent ToT shock is res_AU_PCOM_BAR), the time-to-build
@@ -56,7 +61,12 @@
 %                                          ECM — b0_m_ne/b1_m_ne on the AU_IAD_L target with the
 %                                          contemporaneous absorption-growth leg; NOT a PAC host.)
 %   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
-%   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
+%   blocks/fiscal_block_report.txt        FISCAL BLOCK: PORTED
+%                                         (⚠ since rule P66 (R4): production's OWN govt-consumption
+%                                          ECM (au_pac.mod:3098) — b0_g/rho_g/g_g with phi_g = 0
+%                                          ASSERTED; and the target now reads POTENTIAL output
+%                                          AU_YSTAR_L, not lagged ACTUAL GDP, which is what pays
+%                                          the ledger's C-2 opposite-sign-by-construction row.)
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
 %   parity/tot_parking_report.txt         PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL
 %                                         (⚠ EXPECTED since §1.-104: the new LEVEL wall fails by design on

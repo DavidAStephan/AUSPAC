@@ -24,7 +24,7 @@
 // the twin deliberately does not port — the twin has no debt, no deficit and no tax
 // block, so a rule reacting to any of them would be reacting to nothing. NAMED DEBT.
 
-@#define pac_params = ["au_beta_discount_g", "au_ecm_pac_g", "au_g_pac_L1"]
+@#define pac_params = ["au_ecm_pac_g", "au_g_pac_L1"]
 @#define pac_vals   = [0.98, 0.05, 0.20]
 
 eparams_g = struct();
@@ -39,7 +39,7 @@ AU_G_tmp
 ;
 
 varexo
-AU_YER
+AU_YSTAR_L
 res_AU_G
 res_AU_G_O
 ;
@@ -48,6 +48,7 @@ parameters
 au_g_o_drift
 au_g_o_ar_L1
 au_fisc_tar_const
+au_g_g
 @#for el in pac_params
 @{el}
 @#endfor
@@ -69,23 +70,41 @@ au_fisc_tar_const = 0.0;
 // long horizons and a spending shock is a genuine impulse rather than a target move.
 au_g_share = 1.0;
 
+// P66: production's own drift, READ by fiscal.m from model_object.json (placeholder here).
+au_g_g = 0.75;
+
+// P66: the companion is KEPT for the inversion and WALL 1 (nothing reads it as a PAC
+// expectation any more — production's govt equation is not a PAC block).
 var_model(model_name = esat_g, eqtags = ['AU_G_O']);
 
-pac_model(auxiliary_model_name = esat_g, discount = au_beta_discount_g,
-          model_name = pac_g, kind = dd, growth = diff(AU_G_O(-1)));
 
 model;
 
   [name='AU_G_O']
   diff(AU_G_O) = au_g_o_drift + au_g_o_ar_L1*diff(AU_G_O(-1)) + res_AU_G_O;
 
-  [name='AU_FISC_PAC']
-  diff(log(AU_G)) = au_ecm_pac_g*(AU_G_O(-1) - log(AU_G(-1)))
-  + au_g_pac_L1*diff(log(AU_G(-1)))
-  + pac_expectation(pac_g)
+  // ⭑ P66 (R4 §3): PRODUCTION'S OWN GOVERNMENT-CONSUMPTION ECM (au_pac.mod:3098), term for
+  // term. NOT a PAC host — production's equation carries no forward expectation and no
+  // growth-neutrality correction (the P58/P64 class):
+  //   dln_g = g_g + rho_g*(dln_g(-1) - g_g) + b0_g*(ln_QN_gc_target(-1) - ln_G(-1))
+  //         + phi_g*yhat_au + eps_g          with phi_g = 0 (RETIRED 2026-08-18, §1.-60)
+  // THE MAP, every value READ from model_object.json by fiscal.m (never typed):
+  //   rho_g 0.85 -> au_g_pac_L1 on the DEVIATION (dlog G(-1) - g_g/100)   1:1
+  //   b0_g  0.05 -> au_ecm_pac_g on the log gap                           1:1
+  //   g_g   0.75 -> au_g_g, the explicit drift (%/q, /100 in the fraction host)
+  //   phi_g 0    -> NO output-gap leg. Asserted zero in fiscal.m rather than assumed.
+  [name='AU_FISC_ECM']
+  diff(log(AU_G)) = au_g_g/100
+  + au_ecm_pac_g*(AU_G_O(-1) - log(AU_G(-1)))
+  + au_g_pac_L1*(diff(log(AU_G(-1))) - au_g_g/100)
   + res_AU_G;
 
   [name='AU_FISC_TARGET', rename='AU_G_tmp->AU_G_O']
-  AU_G_tmp = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) + res_AU_G_O;
+  // ⭑ P66: production's target CUMULATES POTENTIAL growth (ln_QN_gc_target, :3096, at
+  // (g_g - g_y) = 0 so it grows exactly with potential), so its LEVEL is potential output up
+  // to a constant. The twin's prior target read LAGGED ACTUAL GDP — a share rule that made
+  // government spending MOVE WITH the cycle, which is the ledger's C-2 "OPPOSITE SIGN BY
+  // CONSTRUCTION" row. Reading AU_YSTAR_L instead is what pays it.
+  AU_G_tmp = au_fisc_tar_const + au_g_share*AU_YSTAR_L(-1) + res_AU_G_O;
 
 end;

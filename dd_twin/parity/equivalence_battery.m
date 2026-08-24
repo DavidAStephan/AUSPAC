@@ -97,8 +97,36 @@ for k = 1:numel(S)
     C = readtable(fullfile(csvdir, [sh.cert '.csv'])); C = C(C.regime == 0, :); HC = height(C);
 
     % two-pass normalisation (P40 §2(3))
-    [s1, ~] = shock_run_arm(sh, 1.0, innov0, exon, init, T, last);
-    b1 = shock_base_of(sh.base_kind, s1, sim0, rs, last);
+    % ⚠⚠ THE PASS-1 PROBE SCALE STEPS DOWN (P66). It was fixed at 1.0, which is not an
+    % economic shock but a probe for the base — and a unit innovation is only safe while every
+    % host damps it. P66 ported production's own government ECM, where rho_g = 0.85 multiplies
+    % the GROWTH DEVIATION against an error correction of only b0_g = 0.05, so a unit res_AU_G
+    % compounds roughly 1/(1-0.85) before the EC bites and the backward solver dies inside
+    % Dynare rather than returning a flag. The MAP IS PRODUCTION'S OWN and is not the problem;
+    % the probe was. The ladder is the §1.-90/§1.-94 pattern already used for the mega-shock:
+    % step down until the run returns finite, and REPORT the scale used rather than hiding it.
+    % A base measured at a smaller probe is BETTER conditioned, not worse — the pass that
+    % follows rescales to the certified target either way.
+    p1 = 1.0; s1 = []; 
+    while true
+        try
+            [s1try, ~] = shock_run_arm(sh, p1, innov0, exon, init, T, last);
+            if all(isfinite(s1try.AU_YER(rs).data)), s1 = s1try; break; end
+        catch
+        end
+        p1 = p1 / 100;
+        if p1 < 1e-8
+            frep('  ⛔ PASS-1 PROBE FAILED at every scale down to 1e-8 — reported, not worked around\n');
+            break
+        end
+    end
+    if isempty(s1)
+        frep('  ⛔ NO FINITE PASS-1 RUN; this shock contributes no legs (P51 K3 class)\n'); continue
+    end
+    if p1 ~= 1.0
+        frep('  ⚠ pass-1 probe scale STEPPED DOWN to %.0e (the host is nonlinear at 1.0; P66)\n', p1);
+    end
+    b1 = shock_base_of(sh.base_kind, s1, sim0, rs, last) / p1;   % base is per UNIT probe
     if abs(b1) < 1e-12
         frep('  ⛔ NORMALISATION BASE %.3e BELOW THE 1e-12 FLOOR — MEASURED STRUCTURAL FACT, no legs (P51 K3)\n', b1); continue
     end

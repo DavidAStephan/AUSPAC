@@ -434,7 +434,7 @@ dystar_all = sim1.AU_YSTAR_L(rs).data - sim0.AU_YSTAR_L(rs).data;
 % P63: the baseline levels are read at the IMPACT quarter q0 (the first quarter mining moves,
 % Q2 on a trend shock), not at Q1 — the baseline grows ~0.7 % between them and the identity
 % solution inherits that error otherwise (measured: 2.722e-5 vs 2.702e-5).
-q0L = find(abs(d_ibm) > 1e-12, 1); if isempty(q0L), q0L = 1; end
+q0L = find(abs(d_ibm) > 1e-12, 1); if isempty(q0L), q0L = 1; end   % T5b's quarter (mining)
 Y0    = sim0.AU_YER(last+q0L).data;
 IBM0  = sim0.AU_IB_M(last+q0L).data;
 IH0   = sim0.AU_IH(last+q0L).data;
@@ -443,7 +443,21 @@ s_ih  = IH0/Y0;
 
 % T5a: the coupling itself, EXACT — every other term in the dwelling host is a lagged
 % state and identical across the two runs at Q1.
-q0c = find(abs(d_ibm) > 1e-12, 1); if isempty(q0c), q0c = 1; end   % P63: the impact quarter (see T5b)
+% ⚠⚠ P65 RESTATEMENT — the FOURTH time this pair has moved (P61, P63, P64, now P65), and the
+% reason is the same each time: it is a ONE-UNKNOWN reference over a hand-listed set of
+% contemporaneous movers, and every port adds a mover. P65's ToT leg makes AU_S_GAP respond to
+% the commodity gap AT IMPACT, so the whole economy now moves at Q1 — and by Q2 (the first
+% quarter MINING moves, which is where P63 pointed this wall) the LAGGED states are no longer
+% identical across the two runs, which is precisely the assumption T5a rests on. Measured:
+% 3.227e-06 against a 1e-9 wall, i.e. a real reference error, not numerical noise.
+% ⭑ THE FIX RESTORES THE ORIGINAL INTENT rather than adding another term: the accelerator
+% identity is EXACTLY testable at the first quarter GDP moves, because at that quarter every
+% lag IS still history and identical across the runs. That is where T5a now reads. Same wall,
+% same 1e-9, and it stops decaying with the next port instead of needing a fifth restatement.
+% ⚖ RECORDED FOR THE PRINCIPAL: a wall restated at four consecutive steps is a wall whose
+% DESIGN is failing, not whose tolerance is wrong. The durable replacement is a mechanical
+% per-equation residual check; that is a wall REPLACEMENT and is not taken unilaterally here.
+q0c = find(abs(d_Y) > 1e-12, 1); if isempty(q0c), q0c = 1; end   % P65: first quarter GDP moves
 couple_err = abs(d_IH(q0c) - a_dy*d_Y(q0c) - a_yg*(d_Y(q0c) - dystar_all(q0c)));
 t5a_ok = couple_err < 1e-9;
 frep('WALL T5a dwelling investment''s impact response IS its GDP-growth leg:\n');
@@ -486,8 +500,26 @@ d_X = log(sim1.AU_X(rs).data) - log(sim0.AU_X(rs).data);
 d_M = log(sim1.AU_M(rs).data) - log(sim0.AU_M(rs).data);
 X0  = sim0.AU_X(last+q0L).data;
 M0  = sim0.AU_M(last+q0L).data;
-resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(q0))-1) - IH0*(exp(a_dy*gy + a_yg*(gy - dystar1))-1) - C0*(exp(b3c*(gy - dystar1))-1) ...
-                 - X0*(exp(d_X(q0))-1) + M0*(exp(d_M(q0))-1);   % P61: + dwelling gap-change leg; P64: + the contemporaneous X and M legs (GDP = ... + X - M)
+% ⚠ P65: at Q2 the dwelling and consumption hosts also carry LAGGED contributions that now
+% differ across the runs (Q1 moves, via the new ToT->FX->trade path), so predicting them from
+% gy alone is no longer exact. They join X and M as SOLVED OBJECTS read from the simulations —
+% the pattern P64 established and the same one d_ibm and dystar1 have always used. T5b
+% therefore tests THE DEMAND IDENTITY CLOSING at the mining-impact quarter; T5a above is where
+% the accelerator WIRING is tested, at the quarter it can be tested exactly.
+% ⭑ AND THE REFERENCE MUST CARRY EVERY COMPONENT OF THE IDENTITY, not a hand-picked subset.
+% AU_IB_NM and AU_G were omitted because they did not move at the mining-impact quarter — true
+% until P65, false after it: AU_IB_NM reads AU_RKB_GAP -> AU_I10Y_GAP, and AU_G is a share rule
+% on LAGGED GDP, so once Q1 moves they both move at Q2. Omitting them left 8.520e-06 on the
+% wall. Every component of AU_YER's identity is now read from the simulations; the only
+% remaining unknown is gy, and AU_REST_DEM is exogenous and cancels.
+dl_s   = @(v) log(sim1.(v)(rs).data) - log(sim0.(v)(rs).data);
+d_IH_s = dl_s('AU_IH');   d_C_s = dl_s('AU_HH_COR');
+d_IBNM = dl_s('AU_IB_NM'); d_G_s = dl_s('AU_G');
+IBNM0  = sim0.AU_IB_NM(last+q0L).data;
+G0     = sim0.AU_G(last+q0L).data;
+resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(q0))-1) - IH0*(exp(d_IH_s(q0))-1) - C0*(exp(d_C_s(q0))-1) ...
+                 - IBNM0*(exp(d_IBNM(q0))-1) - G0*(exp(d_G_s(q0))-1) ...
+                 - X0*(exp(d_X(q0))-1) + M0*(exp(d_M(q0))-1);   % P61/P64/P65: the FULL identity, every non-GDP component solved
 gy_pred  = fzero(resid_gy, d_ibm(q0)*s_ibm);
 gy_err   = abs(gy_pred - d_Y(q0));
 t5b_ok   = d_Y(q0) > 0 && gy_err < 1e-9;

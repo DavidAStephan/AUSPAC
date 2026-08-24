@@ -65,6 +65,8 @@ AU_RKB_GAP
 
 varexo
 AU_I_GAP
+AU_PCOM_L
+AU_PCOM_BAR
 res_AU_I10Y
 res_AU_S_GAP
 res_AU_RKB_GAP
@@ -75,6 +77,7 @@ au_i10y_i0
 au_i10y_i1
 au_s_rho
 au_s_uip
+au_s_tot
 au_rkb_i10y
 au_rkb_ar_L1
 ;
@@ -85,8 +88,14 @@ au_rkb_ar_L1
 au_i10y_i0 = 0.10;
 au_i10y_i1 = 0.05;
 
-au_s_rho     = 0.80;
-au_s_uip     = 1.00;
+// P65: PLACEHOLDERS — every FX coefficient is OVERWRITTEN by financial.m from
+// model_object.json. The unit bridge is in ONE place and is visible: production's `s_gap`
+// is FRACTION (a log deviation) and the twin's AU_S_GAP is PERCENT (100*log), so every
+// coefficient carries x100 on the s side; a regressor that is itself 100x production's
+// (the commodity gap) carries a SECOND x100. Two-class doctrine, no implicit rescales.
+au_s_rho     = 0.775;  // PORTED from rho_s
+au_s_uip     = 1.00;   // ESTIMATED (not ported) — see the map above
+au_s_tot     = 3.00;   // PORTED from beta_s_tot x100 x100
 au_rkb_i10y  = 0.50;
 au_rkb_ar_L1 = 0.50;
 
@@ -102,8 +111,50 @@ model;
   // au_s_uip is the economically expected sign and the fx_ok wall tests it on the
   // simulated IRF rather than on the coefficient (a wrong sign passed every
   // magnitude gate in production once already).
+  // ⭑ P65 (R4 §3; rule DECISION_RULE_P65_P66.md): PRODUCTION'S OWN s_gap EQUATION
+  // (au_pac.mod:2878), term for term. Until P65 this was a one-driver AR — the ledger's
+  // C-1 "FX object ... one driver" — and §1.-154 measured it owning the eps_wdr/RER DEFECT.
+  //   s_gap = rho_s*s_gap(-1) - alpha_s_uip*pv_i_uip + alpha_s_pi*(pi_au_gap - pi_us_gap)
+  //         - beta_s_tot*pcom_gap - alpha_s_rlong*(real 10y AU - real long US) - ... nfa
+  // THE MAP, every value READ from model_object.json by financial.m (never typed):
+  //   rho_s         0.775    -> au_s_rho    1:1 (a persistence, unit-free)
+  //   alpha_s_uip   0.0185   -> ⛔ NOT PORTED (S-3). `pv_i_uip` is a BELIEF-COMPANION VAR-PV
+  //                                         LITERAL over TWELVE belief states (au_pac.mod:2864 —
+  //                                         b_u_gap -7.893, b_yhat_nm +2.049, b_i_gap +0.432, ...),
+  //                                         NOT the long rate. `i_10y_eh = pv_i + tp + cp_gap`
+  //                                         (:2833) is a DIFFERENT object and is what the
+  //                                         alpha_s_rlong leg reads. AU_I10Y_GAP is the twin's EH
+  //                                         analogue of pv_i, so it is right for rlong and WRONG
+  //                                         for uip. P65 pass 1 loaded it TWICE and flipped the
+  //                                         §11.1 ruled 10y sign (rule P65 §4). au_s_uip stays the
+  //                                         twin's OWN estimate, an approximation of a different
+  //                                         object, disclosed. The real leg is P67's (UP-belief).
+  //   alpha_s_pi    0.01     -> ⛔ NOT PORTED (S-3). It multiplies (pi_au_gap - pi_us_gap), a
+  //                                         DIFFERENTIAL; the twin carries the AU half only, and a
+  //                                         coefficient fitted on a difference applied to one side
+  //                                         OVER-WEIGHTS it (rule P65 §5).
+  //   beta_s_tot    0.0003   -> au_s_tot    x100 x100 on (AU_PCOM_L - AU_PCOM_BAR): the LHS
+  //                                         bridge AND the regressor bridge, because the
+  //                                         twin's commodity gap is FRACTION where
+  //                                         production's pcom_gap is PERCENT       = 3.00
+  //   alpha_s_rlong 0.02     -> ⛔ NOT PORTED (S-3). Same class: it multiplies the AU MINUS US
+  //                                         real long rate. P65 pass 2 PRICED the error — imposing
+  //                                         it on the AU half alone drove the free contemporaneous
+  //                                         rate coefficient to -2.74 at t = -3.34, i.e. the data
+  //                                         rejects the imposition (rule P65 §5). The register
+  //                                         forbids imposing against a significant estimate.
+  //   alpha_s_nfa   0.000844 -> S-3, NOT PORTED: the twin carries no NFA stock (disclosed)
+  // ABSENT AND DISCLOSED, all foreign: pi_us_gap, the US real-long leg (ibar_us, ustp_gap,
+  // pi_us) and cp_gap/i_ss/tp_ss. The twin's legs are the DOMESTIC halves of production's
+  // differentials, which is the ledger's "foreign rate absent (ex PD-8)" row, unchanged.
+  // SIGN: AU_S_GAP < 0 is an APPRECIATION, so a rise in the domestic rate must LOWER it —
+  // the fx_ok wall tests that on the simulated IRF, never on the coefficient (§1.-60: a
+  // wrong sign passed every magnitude gate in production once already).
   [name='AU_S_GAP']
-  AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP + res_AU_S_GAP;
+  AU_S_GAP = au_s_rho*AU_S_GAP(-1)
+  - au_s_uip*AU_I10Y_GAP
+  - au_s_tot*(AU_PCOM_L - AU_PCOM_BAR)
+  + res_AU_S_GAP;
 
   // THE BUSINESS USER COST, given a realized law at last. This equation is what makes
   // the investment rate channel live: `AU_RKB_GAP` is non-mining investment's kind-ll

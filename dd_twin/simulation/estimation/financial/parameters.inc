@@ -1,1 +1,1 @@
-parameters au_i10y_i0 au_i10y_i1 au_rkb_ar_L1 au_rkb_i10y au_s_rho au_s_uip ;
+parameters au_i10y_i0 au_i10y_i1 au_rkb_ar_L1 au_rkb_i10y au_s_rho au_s_tot au_s_uip ;

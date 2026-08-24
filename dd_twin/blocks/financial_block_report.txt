@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-08-24 19:45:22
+run stamp: 2026-08-24 20:43:02
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -31,9 +31,45 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
   economics, not an error — and walling it would force the rule's persistence
   down to make a wall pass, which is exactly backwards.
 
+=== P65: THE FX EQUATION IS PRODUCTION'S OWN (au_pac.mod:2878), READ not typed ====
+  au_s_rho         = +0.7750000000   <- rho_s          (persistence, unit-free)
+  au_s_uip         = +0.3400358480   ⛔ NOT PORTED — CALIBRATED (disclosed), see below
+     free estimate conditional on the ported legs: -1.043891 (se 0.785055, t -1.33) —
+     INSIGNIFICANT and wrong-signed at the point estimate. Production's ToT channel
+     absorbs the commodity-driven FX variation this leg was proxying, so it is no
+     longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.
+     The value is the twin's OWN P64-shipped estimate (+0.340036), identified BEFORE the
+     ToT leg entered — read from p64_step/twin_model_object_p64.json, never typed.
+     ⚠ "Never impose against a SIGNIFICANT estimate" does NOT bind here: |t| = 1.33.
+                              coefficients. production alpha_s_uip = +0.018500 multiplies pv_i_uip,
+                              a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), NOT the
+                              long rate. AU_I10Y_GAP is the twin's analogue of pv_i and is the
+                              alpha_s_rlong leg's object; loading it for BOTH (P65 pass 1) flipped
+                              the §11.1 ruled 10y sign. The real leg is P67's (UP-belief). S-3.
+  au_s_tot         = +3.0000000000   <- beta_s_tot    x100 x100 on (AU_PCOM_L - AU_PCOM_BAR)
+  ⛔ NOT PORTED, and each object is NAMED (rule P65 §5):
+     alpha_s_pi    +0.010000  multiplies (pi_au_gap - pi_us_gap), a DIFFERENTIAL
+     alpha_s_rlong +0.020000  multiplies the AU MINUS US real long rate, a DIFFERENTIAL
+     alpha_s_uip   +0.018500  multiplies pv_i_uip, a BELIEF-VAR PV (au_pac.mod:2864) — P67
+     alpha_s_nfa   +0.000844  multiplies an NFA stock the twin has no series for
+     ⭑ MEASURED COST of imposing a DIFFERENTIAL's coefficient on one half: with
+       alpha_s_rlong imposed on the AU half alone, the free contemporaneous rate
+       coefficient is driven to -2.7396 at t = -3.34 — the data REJECTS it, and the
+       register forbids imposing a stylised fact against a significant estimate.
+     ⛔ SCOPE: UP-financial cannot be closed by coefficient porting at all until the
+       twin carries a FOREIGN BLOCK (pi_us_gap, a US real long rate). Its residual
+       count is a FLOOR, not a debt P65 was ever going to pay.
+  PORT LANDED (live values equal production's x the stated bridge to 1e-12) : true
+  NATIVE FIT — comparator only, re-derived this cycle (no "="):
+    au_s_rho native +0.942008  ported +0.775000
+    au_s_uip JOINT native fit (with the native rho) +0.340036 ; re-fitted against the
+      ported coefficients +0.340036 — the shipped value (a split pair would be R1 §3)
+  NOT PORTED, S-3: alpha_s_nfa +0.000844 (the twin carries no NFA stock).
+  ABSENT, all FOREIGN and disclosed (the ledger's ex PD-8 row, unchanged): pi_us_gap,
+  the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin's legs are
+  the DOMESTIC halves of production's differentials.
+
 estimated (dyn_ols):
-  au_s_rho                 = +0.9420081442
-  au_s_uip                 = +0.3400358480
   au_rkb_i10y              = +0.6811155003
   au_rkb_ar_L1             = +0.2497796510
 
@@ -67,4 +103,4 @@ WIRING CHANGE: AU_RKB_GAP's realized law moves here from blocks/business_inv.mod
 which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the
 policy block makes for AU_I_GAP. This is what makes the investment rate channel live.
 
-FINANCIAL BLOCK: ESTIMATED
+FINANCIAL BLOCK: PORTED

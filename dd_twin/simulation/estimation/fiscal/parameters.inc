@@ -1,1 +1,1 @@
-parameters au_ecm_pac_g au_fisc_tar_const au_g_pac_L1 au_g_share h_pac_g_constant h_pac_g_var_AUX_DIFF_11_lag_1 pac_g_pac_growth_neutrality_correction ;
+parameters au_ecm_pac_g au_fisc_tar_const au_g_g au_g_pac_L1 au_g_share ;
