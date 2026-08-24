@@ -1,0 +1,120 @@
+dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
+run stamp: 2026-08-24 21:33:02
+estimation range: 1995Q1..2025Q4 (DERIVED)
+
+WHAT REPLACED WHAT (§1.-75 -> §1.-76):
+  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth
+              -> CES PRODUCTION FUNCTION over perpetual-inventory capital and
+                 trend effective labour, at the compiled model's own sigma_nm
+                 and alpha_nm. Capital accumulates the TWIN'S OWN investment,
+                 so potential output is ENDOGENOUS and reads ACTUAL capital —
+                 production's own standing ruling.
+  AU_PROD_TR  cumulated trailing-mean of measured productivity
+              -> AU_YSTAR_L - AU_NSTAR_L, the production function's own trend
+                 productivity, whose efficiency component is the wp1044 Eq-7
+                 BROKEN DETERMINISTIC TREND — a trend that cannot bend to the
+                 cycle, which is what the §1.-75 price-sign finding required.
+  AU_UBAR     40q ONE-SIDED trailing mean of the unemployment rate
+              -> production's OWN NAIRU proxy, the full-history two-sided
+                 HP(1e5) of data/build_u_meas_rep_observable.m.
+
+⚠⚠ THE NAIRU IS STILL NOT A STRUCTURAL OBJECT, AND THAT IS SAID PLAINLY.
+It is a trend of the unemployment rate. Two structural constructions were built
+and BOTH FAILED, measured (data/supply_construction_report.txt §1):
+  (a) a wage-Phillips-curve NAIRU as an unobserved AR(0.97) state estimated by
+      ML with a Kalman filter — PILED UP at signal/noise 1e-6 and returned a
+      CONSTANT 6.28pp NAIRU with a slack coefficient of -0.019. The repo's own
+      flat-AU-Phillips finding arriving from a new direction.
+  (b) an Okun-identified NAIRU — DEGENERATE, and the reason generalises: the
+      NAIRU re-enters potential output through the labour-supply term (1-u*) at
+      CES weight 1-alpha = 0.65, so a NAIRU identified FROM the output gap has
+      no independent content. The fixed point collapses onto u* = u: y_gap sd
+      falls to 0.9% and u_gap sd to 0.33pp, i.e. no cycle at all.
+  Production escapes the same circularity by making u_star_gap EXOGENOUS
+  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The twin now
+  does the same thing with the same object. NAMED DEBT, open.
+  What the swap DID fix, and it is not cosmetic: the trailing mean is ONE-SIDED
+  and carried a measured 0.68pp end-of-sample bias — a permanent phantom
+  unemployment gap under every block that loads slack.
+
+imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
+  au_ces_sigma             = +0.5366000000
+  au_ces_alpha             = +0.3500000000
+  au_delta_k               = +0.0134000000
+  au_delta_h               = +0.0071800000
+  au_ces_gamma_l           = -2.4339315863
+  sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
+  sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
+  and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
+  K = E*L at a base period chosen STRUCTURALLY (the quarter closest to
+  potential), NOT to centre the gap — which is what leaves the gate's mean-zero
+  wall able to fail.
+  CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
+
+estimated (dyn_ols):
+  au_u_rho                 = +0.8331907667   (unemployment-gap persistence)
+  au_okun                  = +13.0831353311   (Okun: pp of unemployment per unit of log output gap)
+  sign check — a POSITIVE output gap must LOWER unemployment, au_okun > 0 : true
+  implied LONG-RUN Okun ratio = 0.7843 pp per 1% output gap
+
+comparators (WARNINGS, never walls): the conventional Okun ratio is 0.5 and
+§1.-61 measured production's IMPLIED ratio at 0.66. Production has no single
+Okun coefficient to borrow — its unemployment comes out of a labour-supply
+block — so this is estimated, not ported. §1.-75's values on the filter gap
+were 0.9565 / 1.7651; they are NOT comparable, because the gap they were
+estimated on is a different object.
+
+⚠ THE OKUN ESTIMATE IS A GENUINE FREE ESTIMATE, AND UNDER ONE OF THE REJECTED
+DESIGNS IT WOULD NOT HAVE BEEN. Had the NAIRU been identified from the output
+gap (design (b) above), these coefficients would have BEEN the identifying
+restriction and this regression a tautology. The NAIRU is built from the
+unemployment rate alone and the output gap from the production function alone,
+so their agreement is evidence.
+
+UNITS, and they matter more here than anywhere else in the twin:
+  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production's yhat_nm_dem
+             EXACTLY, so loadings on it port with NO bridge.
+  AU_U_GAP   PERCENT class (pp) while production's u_gap is FRACTION — so
+             every consumer of it carries its own visible /100.
+  AU_K*      $bn — and since §1.-94 SO ARE THE FLOWS, so the accumulation carries
+             NO bridge at all: build_dbase.m applies M_PER_BN once per series and a
+             second division inside the identity would be the double-bridge 1000x
+             (the §1.-84 ik_closure_probe was VOID on exactly that). Why $bn is
+             unchanged: dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a
+             stock carried in $m at ~8e6 would floor its accumulation residual at
+             ~1e-9 — the gate's own wall.
+  AU_N       MILLIONS of persons since §1.-94 (it was persons, ~1.5e7 at launch and
+             7.1e7 by Q346), and AU_NSTAR_L / AU_NSUP_L / AU_LSUP_L are the log of
+             the SAME head-count unit — the error corrections and AU_PROD_TR only
+             mean anything if the two sides share a unit.
+
+WHAT THIS BLOCK OWES THE GATE (new walls this pass):
+  WALL 7  the capital accumulation identity inverts to machine zero
+  WALL 8  the production function holds END TO END THROUGH THE SIMULATION
+  WALL 9  the output gap is mean-zero and driftless WITHOUT being re-centred
+  and it makes AU_UBAR a LIVE MODEL STATE: the (1 - u*/100) margin is applied
+  INSIDE the model rather than folded into the bridge series, so a NAIRU shock —
+  one of the ten certified standard shocks — now has transmission. Without the
+  split it had NONE, because AU_U feeds no other equation. Live, still not
+  structural.
+  each with a negative control that can be seen failing (§1.-56).
+
+=== P68: WORLD DEMAND INTO MARKET POTENTIAL (kappa_xq), READ not typed ====
+  au_kappa_xq      = +0.2400000000   <- kappa_xq    on AU_WDR_CAP in the potential LEVEL
+  au_rho_wdrcap    = +0.9000000000   <- rho_wdrcap  (gradual absorption; LR gain 1)
+  au_g_world       = +0.5189313833   ⚠ the TWIN'S OWN bgp rate g_y* = g_EFF + g_LSUP, NOT
+                              production's g_world = 0.7500. Production IMPOSES g_world = g_y;
+                              the twin's analogue is its own derived rate, which is what
+                              twin_baseline projects AU_WDR_L at (§1.-84 'bgp'). Using
+                              production's value left a permanent -0.225%/q drift in the
+                              de-drifted state and diverged the PF seed (P68 pass 1, killed).
+  PORT LANDED : true   (chi_wdrcap = 1 asserted, so only the GRADUAL branch is live)
+  ⚠ SCOPE, stated: P68 is kappa_xq ONLY. The supply row still carries C-4 (the NAIRU
+  as an exogenous LEVEL vs production's AR u_star_gap) and C-5 (the population
+  double-carry). C-4 is NOT ported because §1.-76 MEASURED that the twin's NAIRU
+  re-enters potential through labour supply at CES weight 1-alpha = 0.65 and the
+  Okun construction collapses onto u* = u — porting an AR law onto a gap-identified
+  NAIRU makes the circularity DYNAMIC, it does not make it structural. That needs a
+  ruling, not a port.
+
+SUPPLY BLOCK: PORTED

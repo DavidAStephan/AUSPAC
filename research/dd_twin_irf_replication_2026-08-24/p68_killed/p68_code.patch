@@ -1,0 +1,263 @@
+diff --git a/dd_twin/blocks/supply.m b/dd_twin/blocks/supply.m
+index cb20f4e4..13756aaf 100644
+--- a/dd_twin/blocks/supply.m
++++ b/dd_twin/blocks/supply.m
+@@ -50,6 +50,45 @@
+ 
+ okun = pval('au_okun'); urho = pval('au_u_rho');
+ 
++% ---- P68: the kappa_xq export-capacity leg, READ from the compiled model ---------------
++% Production routes a permanent world-demand boom into POTENTIAL as well as into exports
++% (au_pac.mod:2425) — the theta-zero closure, and the whole of the ledger's UP-supply-wdr row.
++% chi_wdrcap = 1 in production, so only the GRADUAL absorption branch is live and only it is
++% ported; the assertion makes that a checked fact rather than a reading.
++PJs   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
++pprod = @(nm) PJs.param(find(strcmp({PJs.param.name}, nm), 1)).value;
++assert(pprod('chi_wdrcap') == 1, ['supply: production chi_wdrcap is not 1 — the CONTEMPORANEOUS ' ...
++       'kappa_xq branch is live again and P68 ported only the gradual one']);
++set_param_value('au_kappa_xq',   pprod('kappa_xq'));
++set_param_value('au_rho_wdrcap', pprod('rho_wdrcap'));
++% ⚠⚠ au_g_world is the TWIN's OWN bgp rate, NOT production's g_world — see build_dbase.m's
++% note. Production imposes g_world = g_y; the twin's faithful analogue is its own derived
++% g_y* = g_EFF(terminal) + g_LSUP, which is what twin_baseline projects AU_WDR_L at. Using
++% production's 0.0075 against the twin's 0.005252 left a permanent -0.225 %/q drift in the
++% de-drifted state and diverged the PF seed (P68 pass 1, killed). Read from supply_calib.mat,
++% which build_dbase.m writes from the SAME histories — one source, so a mismatch is impossible
++% rather than merely unlikely.
++% ⚠⚠⚠ DERIVED FROM THE SAME OBJECT twin_baseline READS, not from a stored copy. build_dbase
++% also computes a g_bgp, but from its IN-MEMORY arrays, and that came out 3.747e-03 on g_LSUP
++% where twin_baseline's projection uses 3.810e-03 — a 6.3e-05/q residual, small but a DRIFT,
++% and this leg's whole failure mode is a drift. So the rate is re-derived HERE from the saved
++% dbase, exactly as twin_baseline.m:381-414 does (terminal-segment drift for AU_EFF_L, mean
++% drift for AU_LSUP_L), so the de-drifting constant and the projection's drift are ONE object
++% and cannot disagree. The stored copy is reported beside it as a cross-check, not trusted.
++he = dbase.AU_EFF_L.data;  he = he(isfinite(he));
++d_e = diff(he); gT_e = d_e(end);
++ib_ = find(abs(d_e - gT_e) > 1e-10, 1, 'last');
++if isempty(ib_), rl_ = numel(d_e); else, rl_ = numel(d_e) - ib_; end
++assert(rl_ >= 8, 'supply: AU_EFF_L is no longer a deterministic broken trend (%d)', rl_);
++hl = dbase.AU_LSUP_L.data; hl = hl(isfinite(hl));
++g_bgp_live = gT_e + mean(diff(hl));
++set_param_value('au_g_world', 100*g_bgp_live);   % per-quarter fraction -> the .mod's %/q
++if isfield(C, 'g_bgp')
++    fprintf('P68: g_bgp live %.6e vs build_dbase stored %.6e (diff %.2e)\n', ...
++            g_bgp_live, C.g_bgp, abs(g_bgp_live - C.g_bgp));
++end
++kxq_ok = abs(pval('au_kappa_xq') - pprod('kappa_xq')) < 1e-12;
++
+ fid = fopen('supply_block_report.txt', 'w');
+ fprintf(fid, 'dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
+ fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+@@ -149,12 +188,36 @@
+ fprintf(fid, '  structural.\n');
+ fprintf(fid, '  each with a negative control that can be seen failing (§1.-56).\n');
+ 
+-fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
++fprintf(fid, '\n=== P68: WORLD DEMAND INTO MARKET POTENTIAL (kappa_xq), READ not typed ====\n');
++fprintf(fid, '  %-16s = %+.10f   <- kappa_xq    on AU_WDR_CAP in the potential LEVEL\n', 'au_kappa_xq', pval('au_kappa_xq'));
++fprintf(fid, '  %-16s = %+.10f   <- rho_wdrcap  (gradual absorption; LR gain 1)\n', 'au_rho_wdrcap', pval('au_rho_wdrcap'));
++fprintf(fid, '  %-16s = %+.10f   ⚠ the TWIN''S OWN bgp rate g_y* = g_EFF + g_LSUP, NOT\n', 'au_g_world', pval('au_g_world'));
++fprintf(fid, '                              production''s g_world = %.4f. Production IMPOSES g_world = g_y;\n', pprod('g_world'));
++fprintf(fid, '                              the twin''s analogue is its own derived rate, which is what\n');
++fprintf(fid, '                              twin_baseline projects AU_WDR_L at (§1.-84 ''bgp''). Using\n');
++fprintf(fid, '                              production''s value left a permanent -0.225%%/q drift in the\n');
++fprintf(fid, '                              de-drifted state and diverged the PF seed (P68 pass 1, killed).\n');
++fprintf(fid, '  PORT LANDED : %s   (chi_wdrcap = 1 asserted, so only the GRADUAL branch is live)\n', string(kxq_ok));
++fprintf(fid, '  ⚠ SCOPE, stated: P68 is kappa_xq ONLY. The supply row still carries C-4 (the NAIRU\n');
++fprintf(fid, '  as an exogenous LEVEL vs production''s AR u_star_gap) and C-5 (the population\n');
++fprintf(fid, '  double-carry). C-4 is NOT ported because §1.-76 MEASURED that the twin''s NAIRU\n');
++fprintf(fid, '  re-enters potential through labour supply at CES weight 1-alpha = 0.65 and the\n');
++fprintf(fid, '  Okun construction collapses onto u* = u — porting an AR law onto a gap-identified\n');
++fprintf(fid, '  NAIRU makes the circularity DYNAMIC, it does not make it structural. That needs a\n');
++fprintf(fid, '  ruling, not a port.\n');
++fprintf(fid, '\nSUPPLY BLOCK: PORTED\n');
+ fclose(fid);
+ 
+ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
+     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
+-     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP'}, false);   % §1.-96: the REALIZED
++     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...
++     'AU_WDR_DD', 'AU_WDR_CAP'}, false);   % ⚠⚠ P68: THESE TWO MUST BE HERE. Omitted in pass 3,
++                                           % aggregate() resolved AU_WDR_CAP as EXOGENOUS from the
++                                           % dbase — where P68 sets it to zero — so the kappa_xq
++                                           % leg multiplied a state that never moved and the
++                                           % eps_wdr legs came out BIT-IDENTICAL to P67B. That is
++                                           % CHECK J's OWN NAMED BLIND SPOT ("the coefficient is
++                                           % fine but the state never moves"), live.   % §1.-96: the REALIZED
+                                                                % scarcity law (the dwelling
+                                                                % block's is the perceived one
+                                                                % and is NOT cherrypicked)
+diff --git a/dd_twin/blocks/supply.mod b/dd_twin/blocks/supply.mod
+index 0fb7a51f..4cc9f557 100644
+--- a/dd_twin/blocks/supply.mod
++++ b/dd_twin/blocks/supply.mod
+@@ -67,6 +67,8 @@
+ // machine zero and carries a negative control, so the removal is measured, not assumed.
+ 
+ var
++AU_WDR_DD
++AU_WDR_CAP
+ AU_KB
+ AU_KH
+ AU_K
+@@ -80,6 +82,7 @@ AU_HD_GAP
+ ;
+ 
+ varexo
++AU_WDR_L
+ AU_IB_M
+ AU_IB_NM
+ AU_IH
+@@ -93,9 +96,13 @@ res_AU_KB
+ res_AU_KH
+ res_AU_U_GAP
+ res_AU_HD_GAP
++res_AU_WDR_DD
+ ;
+ 
+ parameters
++au_kappa_xq
++au_rho_wdrcap
++au_g_world
+ au_delta_k
+ au_delta_h
+ au_ces_sigma
+@@ -111,6 +118,16 @@ au_rho_hd
+ // construct the series — so there is one source and a mismatch is impossible rather
+ // than merely unlikely. Hardcoded baselines have silently decoupled from their source
+ // three times in this repo; this file is not allowed to be the fourth.
++// P68: PLACEHOLDERS — supply.m overwrites all three from model_object.json.
++// kappa_xq is the export-CAPACITY leg: production routes a permanent world-demand boom into
++// POTENTIAL as well as into exports (au_pac.mod:2425), which is why its permanent world-demand
++// shock opens almost no output gap. chi_wdrcap = 1 in production, so the LIVE form is the
++// GRADUAL absorption state and the contemporaneous branch is dead — only the gradual one is
++// ported. The one visible unit bridge is au_g_world/100 (AU_WDR_L is a log level, g_world %/q).
++au_kappa_xq   = 0.24;
++au_rho_wdrcap = 0.90;
++au_g_world    = 0.75;
++
+ au_delta_k     = 0.0134;
+ au_delta_h     = 0.00718;
+ au_ces_sigma   = 0.5366;
+@@ -186,11 +203,35 @@ model;
+   // all three are trends. Capital is NOT — that is where potential output becomes
+   // endogenous, and it is deliberate (memory project_capital_in_potential_output:
+   // potential reads ACTUAL capital, a standing production ruling).
++  // P68: de-drifted world demand (production's ln_wdr_dd, :2470; SS = 0).
++  // ⚠⚠⚠ THIS IDENTITY CARRIES A RESIDUAL, and that is what makes the leg installable at all.
++  // Production's ln_wdr_dd is SS = 0 because its dln_wdr has SS = g_world EXACTLY. The twin's
++  // AU_WDR_L has NO single rate that is both its historical mean (~1.09 %/q) and its projected
++  // BGP rate (0.519 %/q), so the state cannot be zero on history AND obey its own law:
++  //   * history FOLLOWS the law -> AU_WDR_CAP reaches 0.972, i.e. kappa_xq x 0.972 = 23 LOG
++  //     POINTS of extra potential, and pilot WALL 1 fails at 1.023e+01 on AU_U_GAP (P68 pass 2);
++  //   * history forced to ZERO   -> the law contradicts the data and WALL 1 fails at 2.055e-01
++  //     (P68 pass 4).
++  // The residual resolves it exactly as res_AU_IAD_L does for the import-content index: on
++  // history it inverts to -(diff(AU_WDR_L) - g_y*) so the state reproduces its observed ZERO
++  // path and WALL 1 replicates; in the projection it is not a host residual, so twin_baseline
++  // zeroes it and the state evolves by its own law from zero — stationary on the baseline
++  // (diff(AU_WDR_L) = g_y* there by construction) and MOVING on an eps_wdr shock, which is the
++  // only run this leg exists to affect.
++  [name='AU_WDR_DD']
++  AU_WDR_DD = AU_WDR_DD(-1) + (diff(AU_WDR_L) - au_g_world/100) + res_AU_WDR_DD;
++
++  // P68: GRADUAL capacity absorption (production's ln_wdr_cap, :2472; LR gain 1) — capacity
++  // follows a permanent world-demand shift with a build lag instead of jumping with it.
++  [name='AU_WDR_CAP']
++  AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1) + (1 - au_rho_wdrcap)*AU_WDR_DD;
++
+   [name='AU_YSTAR_L']
+   AU_YSTAR_L = au_ces_gamma_l + AU_ELS_L
+              + (au_ces_sigma/(au_ces_sigma - 1))
+                * log( au_ces_alpha*exp(((au_ces_sigma - 1)/au_ces_sigma)*(log(AU_K) - AU_ELS_L))
+-                      + (1 - au_ces_alpha) );
++                      + (1 - au_ces_alpha) )
++             + au_kappa_xq*AU_WDR_CAP;   // P68: production's kappa_xq export-capacity leg (:2425)
+ 
+   // ---- trend labour productivity: potential output per TREND head. This is the object
+   // the price block's target is a markup over (§1.-75), so it is the single most
+diff --git a/dd_twin/data/build_dbase.m b/dd_twin/data/build_dbase.m
+index 14b5130a..1b90b8d8 100644
+--- a/dd_twin/data/build_dbase.m
++++ b/dd_twin/data/build_dbase.m
+@@ -486,7 +486,19 @@
+ % placeholders and blocks/supply.m overwrites them from this file, so the constants the
+ % series were BUILT with and the constants the model SOLVES with cannot diverge.
+ au_ces_gamma_l = log(au_ces_gamma);
+-save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
++
++d_eff  = diff(AU_EFF_L(isfinite(AU_EFF_L)));
++gT_eff = d_eff(end);                                  % AU_EFF_L is a deterministic broken trend:
++ibad   = find(abs(d_eff - gT_eff) > 1e-10, 1, 'last');% its terminal segment is bit-constant, which
++if isempty(ibad), runlen = numel(d_eff); else, runlen = numel(d_eff) - ibad; end
++assert(runlen >= 8, ['build_dbase: AU_EFF_L''s trailing diff is constant for only %d quarters — ' ...
++       'the terminal-regime derivation twin_baseline uses no longer applies'], runlen);
++d_lsup = diff(AU_LSUP_L(isfinite(AU_LSUP_L)));
++g_bgp  = gT_eff + mean(d_lsup);                       % = twin_baseline's 'bgp' rate for AU_WDR_L
++fprintf('build_dbase: twin bgp rate g_y* = %.6e/q (g_EFF %.6e + g_LSUP %.6e); production g_world/100 = %.6e\n', ...
++        g_bgp, gT_eff, mean(d_lsup), pprod('g_world')/100);
++
++save(fullfile(root, 'supply_calib.mat'), 'g_bgp', 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
+      'au_ces_gamma_l', 'au_rho_hd');
+ 
+ supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, AU_KH, ...
+@@ -604,7 +616,7 @@
+          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
+          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
+          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
+-         'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'};
++         'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', 'AU_WDR_DD', 'AU_WDR_CAP'};
+ % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
+ % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
+ % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
+@@ -646,6 +658,41 @@
+        + pprod('w_ih')*pprod('mn_iad_ih')*(dl(AU_IH) - pprod('g_ih')/100) + pprod('w_gc')*pprod('mn_iad_g')*(dl(AU_G) - pprod('g_g')/100) ...
+        + pprod('chi_xddx')*pprod('mn_iad_xoth')*pprod('w_x')*(dl(AU_X) - pprod('g_x')/100);
+ 
++% ---- P68 (R4): the kappa_xq export-capacity states on history -------------------------------
++% ⚠⚠⚠ THE DE-DRIFTING RATE IS THE TWIN'S OWN, NOT PRODUCTION'S g_world, AND THAT DISTINCTION
++% KILLED P68 PASS 1. Production's ln_wdr_dd is SS = 0 BY CONSTRUCTION because its dln_wdr has
++% SS = g_world exactly. The twin's AU_WDR_L has no such guarantee: under the §1.-84 'bgp'
++% default twin_baseline projects it at the twin's OWN derived common rate
++% g_y* = g_EFF(terminal) + g_LSUP (twin_baseline.m:408-414). Pass 1 de-drifted with
++% production's g_world/100 = 0.0075 against a projected 0.005252, leaving a PERMANENT
++% -0.225 %/q drift that compounded through potential into AU_PROD_TR and diverged the PF seed
++% (relres Inf on AU_RW_L). Production IMPOSES g_world = g_y; the twin's faithful analogue is
++% therefore the TWIN's g_y*, derived here from the same histories twin_baseline uses, never
++% typed and never borrowed from production. The §1.-82/§1.-84 common-trend class.
++
++% production's ln_wdr_dd (:2470) and ln_wdr_cap (:2472). Both are SS = 0 objects, so history
++% starts at zero and accumulates; the constants are READ from the compiled model, never typed.
++rho_wdrcap_p = pprod('rho_wdrcap');
++% ⚠⚠⚠ THE HISTORY IS ZERO BY CONSTRUCTION, AND THAT IS THE POINT — measured at P68 pass 2.
++% Accumulated over the sample these states reach AU_WDR_CAP = 0.972, which at kappa_xq = 0.24
++% is 23 LOG POINTS of extra potential output, because history's world-trade growth ran far
++% above the twin's BGP rate for decades (the register's own AU_WDR_L note: full-sample 1.092
++% %/q vs a trailing half of ~0.758). Carrying that into the level BROKE pilot-gate WALL 1 at
++% 1.023e+01 on AU_U_GAP — the data bridge's AU_YSTAR_L and the model's equation disagreed by
++% exactly this term.
++% ⭑ THE ASYMMETRY IS REAL AND IS WHY THE LEVEL MUST NOT BE CARRIED: production's potential is
++% MODEL-GENERATED, so its capacity leg is part of how potential is built; the twin's potential
++% is MEASURED — a CES fitted to actual capital and effective labour — so whatever world-demand
++% capacity effect the sample contains is ALREADY INSIDE it. Adding the level would double-count
++% it and would re-baseline every block estimated against the current AU_Y_GAP.
++% So the leg carries the DEVIATION only: the states are zero across history and evolve from the
++% launch quarter forward. IRF parity is unaffected — an impulse response is a difference between
++% a shocked and a base run, and any common level cancels — which is exactly what P68 is for.
++AU_WDR_DD  = zeros(size(AU_WDR_L));
++AU_WDR_CAP = zeros(size(AU_WDR_L));
++AU_WDR_DD(~isfinite(AU_WDR_L))  = NaN;
++AU_WDR_CAP(~isfinite(AU_WDR_L)) = NaN;
++
+ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
+                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
+                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
+@@ -654,7 +701,7 @@
+                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
+                  AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
+                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
+-                 AU_QM_TREND AU_IB AU_QM_GAP AU_XDD], q1, names);
++                 AU_QM_TREND AU_IB AU_QM_GAP AU_XDD AU_WDR_DD AU_WDR_CAP], q1, names);
+ 
+ dbase.save(fullfile(root, 'dbase'), 'mat');
+ fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
