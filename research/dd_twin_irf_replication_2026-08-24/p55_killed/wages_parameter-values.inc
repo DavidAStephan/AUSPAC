@@ -1,0 +1,10 @@
+au_ecm_pac_w = 0.055;
+au_w_hom = 1;
+au_w_pac_L1 = 0.4979;
+au_w_prod_sr = 0.5021;
+au_w_prod_tr = 1;
+au_w_slack = -0.00183405663053253;
+au_wage_tar_const = -5.683703172448868;
+h_pac_w_constant = 0.003943607648015919;
+h_pac_w_var_AUX_DIFF_11_lag_1 = 0.0114060961665212;
+pac_w_pac_growth_neutrality_correction = 0.05465055879874914;

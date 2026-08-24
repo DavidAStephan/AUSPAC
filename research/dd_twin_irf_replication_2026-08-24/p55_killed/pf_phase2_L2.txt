@@ -1,0 +1,222 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+run stamp: 2026-08-24 12:08:36
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (8 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (4 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ      ec au_ecm_pac_pq            target AU_PQ_TARGET       (7 backward expectation terms replaced)
+  AU_W       ec au_ecm_pac_w             target AU_W_O             (2 backward expectation terms replaced)
+  AU_X       ec au_ecm_pac_x             target AU_X_TARGET        (3 backward expectation terms replaced)
+  AU_M       ec au_ecm_pac_m             target AU_M_TARGET        (4 backward expectation terms replaced)
+  AU_G       ec au_ecm_pac_g             target AU_G_O             (2 backward expectation terms replaced)
+  R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      141 endogenous (was 133 — one PE state per PAC host)
+      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
+      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
+
+      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
+        backward-only, dropped by the transform : 44 (each a Dynare auxiliary whose
+          only reader was a retired growth-neutrality term)
+        MCE-only                                : 52, of which PE states 10
+        ⚠ MCE-only and NOT a PE state           : 42 — these carried NO initial
+          condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
+          by equation index and the transform adds ten equations, so the same object
+          has a different name in the two models. Reconstructed from the MCE model's
+          own generated dynamic_set_auxiliary_series (see pf_map_twin).
+        auxiliaries reconstructed               : 49 (42 new, 7 shared by name,
+          of which 3 had a DIFFERENT value under the MCE model's own definition —
+          a shared name is not a shared definition, so this is counted, not assumed)
+
+      dropped: AUX_DIFF_LAG_326 AUX_DIFF_351 AUX_DIFF_LAG_355 AUX_DIFF_346 AUX_DIFF_368 AUX_DIFF_394 
+               AUX_DIFF_413 AUX_DIFF_LAG_418 AUX_DIFF_483 AUX_DIFF_520 AUX_DIFF_LAG_525 AUX_DIFF_544 
+               AUX_DIFF_569 AUX_DIFF_587 AUX_DIFF_LAG_592 AUX_DIFF_628 AUX_DIFF_449 AUX_DIFF_827 
+               AUX_DIFF_LAG_806 AUX_DIFF_829 AUX_DIFF_839 AUX_DIFF_857 AUX_DIFF_881 AUX_DIFF_899 
+               AUX_DIFF_LAG_904 AUX_DIFF_941 AUX_DIFF_977 AUX_DIFF_LAG_982 AUX_DIFF_1043 AUX_DIFF_1031 
+               AUX_DIFF_LAG_1051 AUX_DIFF_1146 AUX_ENDO_LAG_8_1 AUX_ENDO_LAG_13_1 AUX_ENDO_LAG_15_1 AUX_ENDO_LAG_53_1 
+               AUX_ENDO_LAG_30_1 AUX_ENDO_LAG_37_1 AUX_ENDO_LAG_46_1 AUX_ENDO_LAG_48_1 AUX_ENDO_LAG_26_1 AUX_ENDO_LAG_4_1 
+               AUX_EXO_LAG_355_0 AUX_EXO_LAG_352_0 
+
+STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
+historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
+§1.-87 default flip must not silently re-baseline a pinned record): this table is
+the §1.-80/§1.-84 record, its terminal PE derived at 2T = 400 on the SAME trend-OFF
+baseline. ⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED
+§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94
+scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the
+abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be
+IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked below.
+Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
+
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 7.246e-11, absolute residual 1.763e-09 (ok = true, 5 iter),
+      CORRECTNESS relres = 1.124e-13 on AU_COE @Q391 (wall 1e-10) : true
+      terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 5.669e-16 (wall 1e-10) : true
+  baseline (stopping rule §1.-95) true      1.819e-12   1.111e-09    4.486e-16   8     4.552e-05 
+  + [obsolete] scale-aware wall   true      1.819e-12   1.111e-09    4.486e-16   8     4.552e-05 
+  + continuous continuation       true      1.819e-12   1.373e-09    4.463e-16   6     4.552e-05 
+  + MCE-own aux init              true      1.819e-12   1.373e-09    4.765e-16   6     4.615e-05 
+  + terminal PE (model-wide)      true      1.819e-12   1.372e-09    4.499e-16   6     4.420e-05 
+
+  ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the
+  falsifiable form of this table's relabelling): residual+wall delta 0.000e+00, LEG C
+  delta 0.000e+00 : true
+
+  READING (restated at §1.-95). Rows 1-2 no longer reproduce §1.-80's failure and
+  its rescue: the §1.-94 scale-hygiene pass removed the object those rows were about
+  — an absolute wall below the reachable floor — so correction #1 is now vacuous and
+  the two rows are identical by construction (checked above). Rows 3-5 are
+  corrections that are RIGHT and were never the blocker; the LEG C column is what
+  they are worth, it is dimensionless, and it is the part of the pinned §1.-85
+  record that survives a units change. Row 5 must still read 8.137e-03.
+
+LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
+      converged = true   iterations = 4
+      absolute residual 3.638e-12 against a DERIVED wall of 2.572e-11, worst on AU_K @ Q124
+      ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
+      equation's scale, over every equation and period = 4.501e-16 (wall 1e-10) : true
+        worst on AU_HH_TARGET @ Q6
+      An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
+      the scale AU_COE is written on, so it was BELOW the double-precision floor
+      from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).
+      NEGATIVE CONTROL — the identical solve stopped at 3 Newton iterations:
+        converged false, absolute Inf, RELATIVE Inf on eq#96{AU_PQ} @ Q110
+        the relative wall FIRES on the control : true
+
+THE TERMINAL CONDITION, derived from the twin's own drift to a fixed point, ONCE, and
+held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition):
+  host         ec       g (/q)      PE* terminal  PE_T under 0  (1-ec)*beta  half-life q
+  AU_HH_COR    0.2006   5.263e-03   4.875e-03     2.110e-04     0.7834       2.8
+  AU_IB_M      0.0347   5.245e-03   3.371e-03     0.000e+00     0.9460       12.5
+  AU_IB_NM     0.0586   5.247e-03   3.971e-03     3.506e-06     0.9226       8.6
+  AU_IH        0.0790   5.249e-03   4.256e-03     1.180e-05     0.9026       6.8
+  AU_N         0.0717   4.452e-03   3.536e-03     -5.802e-06    0.9098       7.3
+  AU_PQ        0.2577   4.734e-03   4.477e-03     3.732e-04     0.7275       2.2
+  AU_W         0.0662   5.533e-03   4.316e-03     1.234e-04     0.9151       7.8
+  AU_X         0.0476   5.256e-03   3.753e-03     1.026e-05     0.9334       10.1
+  AU_M         0.0639   5.229e-03   4.044e-03     -2.539e-05    0.9174       8.0
+  AU_G         0.0284   5.266e-03   3.125e-03     1.182e-05     0.9522       14.2
+  ⚠ §1.-80 pinned PE_{T+1} = 0. The fifth column is what that does, measured on the
+  otherwise identical row-4 solve (at its own historical horizon T = 80): every one
+  of the ten states is dragged toward zero by its own terminal quarter. Real, and
+  NOT why the 2T solve failed.
+  FIXED POINT. g is measured on a path that was itself solved under a terminal
+  condition, so ONE PASS IS NOT A DERIVATION — the first version of this probe did one
+  pass and its own self-consistency check came back at 3.4. The map is a contraction:
+    derived ONCE at T = 400, no shock, and then HELD FIXED at every horizon and in
+    both the shocked and unshocked run — because the terminal condition is a
+    property of the MODEL, not of where the solve was truncated.
+    16 iterations, moves 1.0e+00 5.1e-01 1.3e-01 7.3e-02 4.0e-02 2.3e-02 1.3e-02 7.0e-03 3.9e-03 2.2e-03 1.2e-03 6.7e-04 ... 6.4e-05   converged : true
+    contraction modulus ~0.53; tolerance 1e-04, measured relative to the size of the PE
+    path itself (a relative move on a host whose g is ~1e-5 is arithmetic noise, so
+    the scale is the path, not g)
+  ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? mean dTARGET over four DISJOINT
+  20-quarter windows of the 2T no-shock path. A constant terminal condition exists
+  only if these agree:
+    host         Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
+    AU_HH_COR    5.455e-03   5.267e-03   5.238e-03   5.234e-03   0.04
+    AU_IB_M      5.245e-03   5.245e-03   5.245e-03   5.245e-03   0.00
+    AU_IB_NM     5.253e-03   5.247e-03   5.246e-03   5.246e-03   0.00
+    AU_IH        5.260e-03   5.248e-03   5.247e-03   5.246e-03   0.00
+    AU_N         4.449e-03   4.452e-03   4.452e-03   4.452e-03   0.00
+    AU_PQ        5.492e-03   4.950e-03   4.726e-03   4.578e-03   0.19
+    AU_W         6.490e-03   5.762e-03   5.509e-03   5.358e-03   0.20
+    AU_X         5.337e-03   5.257e-03   5.249e-03   5.248e-03   0.02
+    AU_M         5.192e-03   5.232e-03   5.230e-03   5.230e-03   0.01
+    AU_G         5.449e-03   5.272e-03   5.247e-03   5.243e-03   0.04
+  worst spread across windows, relative to the window mean = 0.20
+  ⚠ A spread of order 1 or more means the target has NO asymptotic drift, so NO
+  constant terminal condition is correct — which is §1.-72's "no balanced growth
+  path", seen from the forward side. It is not a defect of the transform: production's
+  REGIME==1 recursion is the SAME form (au_pac.mod:2125 and its five siblings), and it
+  works there because production's targets are GAP-SPACE objects whose changes are
+  mean-zero. ECB-MC gets to the same place by its growth-neutrality correction, which
+  loads the trending target ONLY AT LAG so the present-value operator runs on a
+  BOUNDED GAP by construction (wp3119 App E). The twin is in dd/LEVELS and has
+  neither device.
+    ⚠⚠ MEASURED AND RECORDED RATHER THAN QUIETLY FIXED: deriving this PER RUN — a
+    separate fixed point for the T and the 2T solve — took LEG C from 4.977e-03 to
+    5.054e-02. A terminal condition read off each run's own tail is horizon-dependent
+    by construction, so it ADDS to the very thing LEG C is measuring.
+
+LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, compared
+      over the first 100 quarters — the window a parity exercise would report:
+      worst relative difference in the consumption IRF = 5.570e-07 (wall 1e-3) : true
+      ⚠ WHERE the two horizons disagree is the evidence about WHY. Worst at Q100 of
+      the 100-quarter window; profile of |IRF(2T)-IRF(T)|, every 5th quarter:
+        Q5 3.53e-08  Q10 2.64e-08  Q15 6.32e-09  Q20 1.30e-08  Q25 2.69e-08  Q30 3.56e-08  Q35 4.12e-08  Q40 4.55e-08  Q45 4.98e-08  Q50 5.45e-08  Q55 5.97e-08  Q60 6.55e-08  Q65 7.21e-08  Q70 7.94e-08  Q75 8.77e-08  Q80 9.72e-08  Q85 1.08e-07  Q90 1.20e-07  Q95 1.34e-07  Q100 1.50e-07  
+      A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated
+      late. A profile that grows steadily from the FIRST quarters is truncation of
+      the FORWARD SUMS THEMSELVES: at AU_G's ec = 0.0284 the sum needs ~141
+      quarters to decay to 1e-3. §1.-85 raised T to 200 exactly so that sum FITS:
+      even the window's edge (Q100) keeps 100 quarters of horizon beyond it.
+      §1.-84(6)'s "the required horizon and the usable horizon are almost the same
+      number" was true AT T = 80 and is what this raise removes.
+      REPORT-ONLY context: over the 40-quarter parity window the same read is 1.691e-07
+
+THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the
+principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
+of the horizon dependence and the disclosure it produces):
+  T      max|IRF-IRF160| step |IRF_k+1-IRF_k| relative to peak
+  40     1.7682e-02     1.7080e-02     6.568e-02
+  60     6.0290e-04     5.9071e-04     2.239e-03
+  80     1.2194e-05     1.7926e-05     4.529e-05
+  100    5.7325e-06     4.8643e-06     2.129e-05
+  120    8.6818e-07     9.7482e-07     3.225e-06
+  140    1.9747e-07     1.9747e-07     7.335e-07
+  160    0.0000e+00     NaN            0.000e+00
+  successive-step ratio over the last three rungs rho = 0.2015 (geometric requires
+    0 < rho < 1) ; steps monotonically decreasing : true
+  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond
+  T = 160: 4.9829e-08 pp on the consumption IRF, i.e. 1.851e-07 RELATIVE to the peak of
+  0.2692%. Every forward number this twin reports carries that error, and §6.2 may
+  use one only with the disclosure attached. This is NOT a claim of horizon
+  independence; it is a measured bound on horizon dependence.
+  ladder criterion (REPORT-ONLY since §1.-87): true (monotone AND geometric)
+  ⚠ RETIRED AS A WALL by the principal at §1.-87 (memo
+  research/dd_twin_ladder_criterion_2026-08-22/): verdict M made non-monotone
+  |steps| a property of the model's mixed-sign modes, not a defect signal —
+  stalls recur (rungs 100 AND 180) and LEG C's own form is the wall. The ladder
+  keeps running for the DISCLOSURE it produces.
+
+REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the
+pre-registered prediction from the blip attribution, pf_blip_report.txt):
+  T      max|IRF-IRF400|  step           step ratio
+  160    2.5319e-07       1.4026e-07     NaN
+  180    1.1293e-07       6.7402e-08     0.481
+  200    4.5528e-08       2.7287e-08     0.405
+  220    1.8241e-08       1.0819e-08     0.396
+  240    7.4222e-09       4.3741e-09     0.404
+  260    3.0481e-09       1.8010e-09     0.412
+  280    1.2470e-09       7.4634e-10     0.414
+  300    5.0067e-10       3.0722e-10     0.412
+  320    1.9345e-10       1.2399e-10     0.404
+  340    6.9456e-11       4.8050e-11     0.388
+  360    2.1405e-11       1.6698e-11     0.348
+  380    4.7073e-12       4.7073e-12     0.282
+  400    0.0000e+00       NaN            NaN
+  steps monotone beyond T = 160 : true ; successive ratios in [0.282, 0.481]
+  scored vs the pre-registered band 0.15..0.55 per 20q (slowest mode 0.375):
+    all ratios in band = true ; step sizes are printed so a reader can see where
+    the sequence approaches the solver's own floor (LEG B's relative residual
+    is ~1e-12 of scale; steps below ~1e-8 pp are arithmetic dust, not modes)
+  ⚠ NO VERDICT ATTACHES — report-only; the walled criterion above is unchanged
+
+WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):
+  backward (h-vector, the twin's R0)  peak -0.884151 % @Q14
+  forward  (m=1 MCE, this probe)      peak -0.269233 % @Q9
+  ratio forward/backward              0.3045
+  ⚠ Horizon-independent to 5.6e-07 relative over the reported window (LEG C).
+  ⚠ REPORTED, NOT WALLED. R6: a PF path certifies EXISTENCE only, never
+  uniqueness, and no pin or battery item may cite it where a stochastic object
+  exists.
+
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime

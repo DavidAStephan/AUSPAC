@@ -8,9 +8,12 @@
 
 **Supersedes `NEXT_SESSION_dd_twin_IRF_REPLICATION.md`** (which superseded
 `NEXT_SESSION_dd_twin_PORT_ORDER.md`). Same goal, same walls, same non-negotiables — the ORDER is
-re-derived and three new traps are on the board. Read first: **register §1.-142**, then
-`research/dd_twin_irf_replication_2026-08-24/FINDINGS_P54.md` §2–§5 and `REORDER_RULE_R1.md`,
-then §1.-141 + `FINDINGS_P52.md` §2 (cancelling errors) and `FINDINGS_P53.md` §2 (cold init).
+re-derived and the trap list keeps growing. **Read first: register §1.-143**, then
+`research/dd_twin_irf_replication_2026-08-24/FINDINGS_P55.md` §2–§4 and `PROBE_P55A.md`'s two
+amendments — P55 ran row 1, kept every chain wall, was killed at K1, and its ladder isolates the
+whole kill to ONE coefficient. Then §1.-142 + `FINDINGS_P54.md` §2–§5 and `REORDER_RULE_R1.md`
+(⚠ R1's *mechanism* is refuted by P55's rung L1; its re-order is not), and §1.-141 +
+`FINDINGS_P52.md` §2 (cancelling errors) and `FINDINGS_P53.md` §2 (cold init).
 
 Standing rulings, unchanged: **§1.-136 FULL FIDELITY FIRST** (port companions AND speeds;
 re-estimate LATER, against the recreated baseline) · **§1.-140(1)** (a difference is permanent only
@@ -34,7 +37,8 @@ python3 dd_twin/aux/check_equivalence.py                          # CHECK Z
 and the per-block distance-to-certificate list. That certificate is the **re-estimation phase's
 admission ticket** — §1.-136's second half.
 
-Today's pinned state (`ff961077`, unchanged since §1.-140):
+Today's pinned state (unchanged since §1.-140; repo-head `2013b0c3`, and **P55 did not move it** —
+the tree was restored to HEAD and Check Z re-verified at exactly this token):
 
 ```
 EQUIVALENCE (DIAGNOSTIC): INSIDE 4; NEAR 9; ATTRIBUTED-UNPORTED 93 [employment 15, policy 13,
@@ -68,7 +72,7 @@ first. The policy port itself is correct, written, and re-creatable:
 
 | # | port | why this position (the measurement) | what it must move |
 |---|---|---|---|
-| **1** | **pQ + wages** — pQ companion (Design II) + host speeds `b0_pQ` 0.2577 / `b1_pQ` 0.3037 / `b2_pQ` −0.076 + the cost legs `gamma_ulc_nm` 0.3488 / `gamma_uck_nm` 0.1878 / `theta_rer` 0.0067 + `rho_pQ_aux` 0.334; wages = **derive the object first** (see §1a) | R1: P54 measured that the policy rule's ported inflation leg breaks the PF terminal condition while this block is native. D3 is no longer assumed | `pQ` 4, `wages` 5 — **and it must make row 2 admissible** |
+| **1** | **pQ + wages** — ⛔ **RAN AS P55 AND WAS KILLED AT K1** (register §1.-143). ⭑ **The pQ HALF IS DONE**: the whole price host — `b0_pQ` 0.2577 / `b1_pQ` 0.3037 / `b2_pQ` −0.076 / `gamma_ulc_nm` 0.3488 (on a `pibar`-netted regressor) / `gamma_uck_nm` 0.1878 on `diff(AU_RKB_GAP)` — passes at **4.425e-16**, five orders inside the PF wall, with every chain wall green (ladder rung L4). The companion half was already paid at §1.-97/-98. **What is left is WAGES**, and the kill isolates it to ONE coefficient: `lambda_w` 0.4979 → `au_w_pac_L1`, **ported without the `(1 − lambda_w)·pibar_au` anchor it is the complement of** — see §1a | R1's reason stands; ⛔ **R1's MECHANISM IS REFUTED** — it named `au_ecm_pac_pq` 0.0491 → 0.2577 as the suspect and that passes alone at 4.779e-16 | `pQ` 4, `wages` 5 — **and it must make row 2 admissible** |
 | **2** | **policy** (speeds; `p54_code.patch` re-creates it verbatim) | ⬇ moved down by R1; killed by its INPUT block, not by its own object. The activity leg was VERIFIED already exactly production's; ⛔ C-3 is FALSE (§1.-142(4)) | `policy` 13 → lower; the 2 `eps_pibar_au` rate DEFECTs. ⚠ predict 13 → 13 ± 2, not 13 → low — most of `eps_s`'s gap is **employment's** |
 | **3** | **consumption INCOME OBJECT re-applied** = `p52_p53_code.patch` with `AU_WB_L` RE-CENTRED to its launch value (a constant, no economics — kills the §1.-88 cold-init kick that fired P53's K1) | P52 delivered the phase closure (Q10 = Q10) and the `eps_g` retirement; re-applied once its mask is gone. Pre-register that P52's five DEFECTs do NOT reappear; if any does, that is a NEW measurement about rows 1–2, not a licence | `eps_g`/C stays retired; `consumption-remainder` 2 → ≤ 1; no unported pin rises |
 | 4 | **mining** (companion + speeds + pcom bar/gap split + the mining-capacity state that also pays P52's φ_fo slice) | S-size; owes the income base its mining slice | `mining` 1 → 0; `eps_tot_perm` IB leg |
@@ -89,6 +93,29 @@ example.
 - ⭑ **`AU_PIW_GAP` IS PAID** (§1.-138, P50): its realized law is
   `100·(dlogW − dPROD_TR) − AU_PIBAR`, Check X PASS. **The pQ companion port is UNBLOCKED** — that
   was the one standing blocker (a 17.8 % loading on a driverless state, the §1.-125 failure mode).
+- ⛔⛔ **P55's MEASUREMENT, and it is the successor rule's whole agenda.** `lambda_w` = 0.4979 alone,
+  on top of the complete price port, diverges the PF PHASE-2 **seed** (`relres Inf`). The ceiling is
+  measured and monotone, and it degrades **through the terminal condition first** — the same object
+  P54 died on: **native 4.425e-16 PASS · 0.10 → 4.403e-16 PASS · 0.25 → 1.649e-09 FAIL (16× over) ·
+  0.4979 → seed gone.** The twin's ceiling on wage-inflation persistence is in **(0.10, 0.25]**.
+  ⛔ **Neither 0.10 nor 0.25 is shippable** (R1 §3 verbatim: a third number nobody estimated).
+  ⭑ THE HYPOTHESIS TO TEST FIRST [inferred, not yet measured]: production's curve carries a **convex
+  combination** — `pi_w = 0.4979*pi_w(-1) + 0.5021*pibar_au + …`, `gamma_w` = 0 — so the lag and the
+  anchor are **two halves of one object**, and P55 ported only the first. **Port
+  `(1 − lambda_w)·AU_PIBAR/100` WITH `lambda_w`.** ⚠ P55's rule called the anchor "an encoding
+  difference, not a missing leg" on the grounds that the minted GN correction supplies it — that
+  argument must now be **MEASURED**, because §1.-143(5) established the GN moves with the host's own
+  coefficients (it moved 0.2202 → 0.0547 under this very port).
+- ⭑⭑ **RE-MINT AFTER PORTING A PAC HOST — this is a CORRECTNESS fix, not hygiene** (§1.-143(5)).
+  In Dynare's PAC the h-vector *and* the growth-neutrality correction are functions of the host's own
+  EC and lag coefficients, so `pac.estimate.nls` leaves them belonging to the NATIVE fit. Call
+  `pac.update.expectation` **after** `set_param_value`, as `blocks/consumption.m` always has. Nothing
+  in the battery catches the omission. The fix for `prices.m`/`wages.m` is in `p55_code.patch`.
+- ⭑ **`kappa_w` IS PORTABLE — the map, not the raw number** (§1.-143(1)): `pv_u_gap` is a linear
+  belief-VAR literal (`au_pac.mod:2691`), so
+  `au_w_slack = −kappa_w · pv_coef(b_u_gap) · 1e-4` = −0.001834057, **0.826×** the free estimate.
+  `wages.mod`'s "289.8781 is not a number the twin may borrow" was right about the number, wrong
+  about the map.
 - ⚠⚠ **WAGES IS NOT A SPEEDS COPY — DERIVE THE OBJECT.** Production's wage block is a **Phillips
   curve**, not a PAC block: `pi_w = lambda_w·pi_w(-1) + gamma_w·pi_c − kappa_w·pv_u_gap +
   (1−lambda_w−gamma_w)·pibar_au + (1−lambda_w)·dln_prod + kappa_spill·share_n_m·(…) −
@@ -108,9 +135,11 @@ example.
 - ⚠ **`au_ecm_pac_pq` 0.0491 → 0.2577 is a 5.2× FASTER error correction on the D3 near-unit-root
   loop.** P54 made `pf_phase2_probe`'s terminal fixed point a known-sensitive instrument for exactly
   this block — that is a gain, not a cost. Expect the PF walls to bind again and read them first.
-- **R1's pre-registered prediction, to be SCORED:** once row 1 lands, re-applying `p54_code.patch`
-  returns the terminal fixed point **inside 1e-10**. If it does not, that is a NEW measurement about
-  the pQ port — **not** a licence to widen the wall or to ship the half-port.
+- **R1's pre-registered prediction, STILL TO BE SCORED** (row 1 has not landed): once it does,
+  re-applying `p54_code.patch` returns the terminal fixed point **inside 1e-10**. If it does not,
+  that is a NEW measurement about the pQ port — **not** a licence to widen the wall or to ship the
+  half-port. ⭑ P55 makes it more likely: the pQ port alone moves the terminal fixed point from the
+  sealed 2.633e-11 to **4.425e-16**, five orders of headroom where P54 had 3.8×.
 - ⛔ **The half-port that PASSES is refused in advance** (R1 §3): `rho`+`beta_u` ported with `alpha`
   native clears the wall at 5.424e-11 and **must never be shipped**. It is neither model's rule and
   is worse economics than either. A configuration that passes because two errors were left in place
@@ -121,8 +150,8 @@ example.
 1. **Baseline, verified before anything:** eleven sealed tokens + Check W + guards T/U/V/W/X/Y +
    Check Z at its pinned state + `git hash-object dd_twin/model/consumption_joint.mod` =
    `twin_model_object.json`'s `stamp.mod_sha1` (§1.-139 F-1: it did not match, once).
-2. **Pre-register `DECISION_RULE_P5n.md`** (numbering tracks RUNS in order — P52, P53, P54 → **the
-   next is P55**) in `research/dd_twin_irf_replication_<date>/`: the block's ratchet number AFTER the
+2. **Pre-register `DECISION_RULE_P5n.md`** (numbering tracks RUNS in order — P52, P53, P54, P55 → **the
+   next is P56**) in `research/dd_twin_irf_replication_<date>/`: the block's ratchet number AFTER the
    port, which DEFECT lines it retires, WALL 6's verdict predicted from perceived persistence, and
    the kill clauses. **Never edited after the run.**
    **K3, as P52 wrote it, with P54's pre-registered accounting definition** (unused so far — P54
@@ -154,7 +183,34 @@ example.
    The SAME row failing twice **on its own object** → S-4, a ruling; a kill caused by an input block
    that has since been ported is a DIFFERENT run (stated so the S-4 count is not argued afterwards).
 
-## §3 STANDING TRAPS — cumulative; the ⭑NEW ones are P54's, all live at HEAD
+## §3 STANDING TRAPS — cumulative; the ⭑⭑NEW ones are P55's and P54's, all live at HEAD
+
+- ⭑⭑⭑ **NEW (P55) — PORTING A PAC HOST'S SPEEDS WITHOUT RE-MINTING SHIPS A WRONG EXPECTATION TERM,
+  AND NO WALL CATCHES IT.** In Dynare's PAC, h and the growth-neutrality correction are functions of
+  the HOST's own EC and lag coefficients — that is why the host is fitted by NLS — so
+  `pac.estimate.nls` re-mints h at every draw and the h's on disk afterwards belong to the NATIVE
+  fit. Overwrite the speeds without calling `pac.update.expectation` again and the block ships an
+  expectation derived from coefficients its equation no longer has. Measured on P55's discarded
+  first pass: wage GN **0.2202 vs 0.0547 (4×)**, every pQ h ≈ 21 % out. `blocks/consumption.m` has
+  the right order and always did — it has no NLS stage, so the ordering was invisible.
+  ⭑ Corollary, useful: **PHASE-2 never reads an h-vector** (the MCE transform replaces the whole
+  expectation with `PE = (1−ec)·beta·PE(+1) + ec·ΔTARGET`), so a mint error can only show up in
+  PHASE-0 and the backward battery.
+- ⭑⭑ **NEW (P55) — A REPORT READ IMMEDIATELY AFTER A RUN CAN BE A COMPLETE-LOOKING *PARTIAL* COPY.**
+  The other half of the stale-copy trap below. P55's L3 report read 62 lines with the verdict token
+  absent — indistinguishable from an abort — and settled at 222 lines reading PASS. Met again at L4.
+  **Check the line count has SETTLED, not only that the file exists and MATLAB has exited.**
+- ⭑⭑ **NEW (P55) — `pgrep -f <script>` DEADLOCKS when more than one wait-loop is alive**, because
+  each loop's own shell carries the pattern in its own command line, so the loops match each other
+  and none ever exits. §2 step 4 below *instructs* `until ! pgrep -f <runner>`; that is only safe
+  **one loop at a time**. Use `pgrep -x MATLAB`.
+- ⭑ **NEW (P55) — a probe that hand-writes into a GENERATED file inherits that file's FORMATTING
+  contract.** P55's ladder wrote `au_w_prod_sr = 0.2193280550` (a `%.10f` report field) where
+  `build_joint_pf` writes `0.219328055`; PF PHASE-0's LEG 1 is a **textual** file-identity check and
+  failed on the trailing zero. Numerically identical, textually not.
+- ⭑ **NEW (P55) — `blocks/wages.m:48` reads `au_ecm_pac_pq` by PARSING `prices_block_report.txt`**
+  (`pval_block`, first `name = [-+]number` match). This is the `financial.m:41` trap's **second
+  instance**: re-laying out a block report silently re-points a live coefficient in another block.
 
 - ⭑⭑⭑ **NEW — a probe that edits `simulation/estimation/*/parameter-values.inc` is a SILENT NO-OP
   for every MCE / phase-2 object.** `pf_phase0_probe:64` → `build_joint_pf`, which aggregates that
@@ -231,6 +287,12 @@ example.
   `au_pac.mod:3925`) and the bullet below it claiming the Taylor rule's *"free estimates land on
   production's"*. Land both in row 1's seal cycle and name the token in the register.
 - ⚠ `blocks/consumption.m`'s self-erasing native archive (§3) — a one-line fix, no numbers move.
+  ⭑ Written at P55 and **re-queued** with the two `monetary_irf.m` bullets, because the tree was
+  restored again; all three are in `p55_code.patch`, as is the re-mint correctness fix.
+- ⚖ **P55's successor decision, for the principal** (§1.-143(8)): the pQ half of row 1 is measured
+  DONE at ladder rung L4 (4.425e-16, every chain wall green). **Splitting row 1 so pQ lands on its
+  own, with wages deferred to P56, is a legitimate option** — ⚠ it would ship a PARTIAL row, which
+  this driver has not done before, so it is named here rather than taken.
 
 ## §6 LOOP PROTOCOL
 
