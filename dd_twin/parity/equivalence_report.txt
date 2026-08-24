@@ -1,6 +1,6 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-08-25 06:39:14
+run stamp: 2026-08-25 07:41:05
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
 TWIN .mod: git hash-object = 6bedf259de8e10aab131498e7b8f3a2168f56c52
@@ -681,3 +681,163 @@ SUMMARY
      the port sessions must drive down. Nothing here is conformance evidence for production (R6).
 
 EQUIVALENCE (DIAGNOSTIC): INSIDE 12; NEAR 29; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 75 [ib_nm 7, employment 15, housing 7, pQ 8, wages 2, exports 4, imports 5, fiscal 10, policy 2, financial 7, supply 7, consumption-remainder 1]; NULL 18; DEFECT 24
+
+
+================================================================================
+§3.1 BIPHASIC LOBE SWEEP — DIAGNOSTIC ONLY, SCORES NOTHING (driver §3.1)
+================================================================================
+  FRAGILE = biphasic and the two lobes sit within 20 % of each other (ratio >= 0.80).
+  gain    = the tiers the ALTERNATE (cert-signed) twin lobe would satisfy, of those now missed.
+  ⭑ CROSS-CANDIDATE = FRAGILE and the alternate lobe recovers tier 1 or tier 2.
+
+  shock         leg                              missed twin hump   twin tail    ratio alt lobe    gain  FLAG
+  --------------------------------------------------------------------------------------------------------------------------------
+  eps_c         gdp_pct                               - +0.75587@1  -0.14394@21  0.190 +0.75587@1  -     biphasic
+  eps_c         consumption_pct                       - +1.93618@1  -0.20246@25  0.105 +1.93618@1  -     biphasic
+  eps_c         business_investment_pct             123 +0.79203@3  -0.81388@15  0.973 +0.79203@3  12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_c         dwelling_investment_pct               - +0.16465@1  -0.06649@6   0.404 +0.16465@1  -     biphasic
+  eps_c         govt_consumption_pct                 23 +0.01188@14 -0.04302@34  0.276 -0.04302@34 -     biphasic cert-fragile
+  eps_c         exports_pct                           - +0.01647@7  -0.06707@1   0.246 -0.06707@1  -     biphasic
+  eps_c         imports_pct                           3 +1.06843@2  -0.21016@21  0.197 +1.06843@2  -     biphasic
+  eps_c         unemployment_rate_pp                  3 +0.06759@27 -0.25877@5   0.261 -0.25877@5  -     biphasic
+  eps_c         unemployment_gap_pp                   3 +0.06759@27 -0.25877@5   0.261 -0.25877@5  -     biphasic
+  eps_c         cpi_inflation_qtr_pp                123 +0.17699@3  -0.27503@1   0.644 +0.17699@3  1     biphasic T1:LOBE-ORDER
+  eps_c         policy_rate_ann_pp                   23 +0.22781@14 -0.01373@46  0.060 +0.22781@14 -     biphasic
+  eps_s         gdp_pct                               3 +0.26361@29 -1.21123@5   0.218 -1.21123@5  -     biphasic
+  eps_s         consumption_pct                     123 +0.55483@30 -0.46382@7   0.836 -0.46382@7  12    biphasic FRAGILE cert-fragile ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_s         business_investment_pct             123 +1.95744@20 -1.32032@5   0.675 -1.32032@5  12    biphasic cert-fragile T1:LOBE-ORDER
+  eps_s         dwelling_investment_pct             123 +0.16869@18 -0.16492@3   0.978 -0.16492@3  12    biphasic FRAGILE cert-fragile ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_s         govt_consumption_pct                 23 +0.12707@40 -0.02702@16  0.213 +0.12707@40 -     biphasic cert-fragile
+  eps_s         exports_pct                           - +0.06100@31 -3.64391@4   0.017 -3.64391@4  -     biphasic
+  eps_s         imports_pct                          23 +1.29164@20 -0.12661@1   0.098 +1.29164@20 -     biphasic cert-fragile
+  eps_s         unemployment_rate_pp                  2 +0.59866@9  -0.09636@34  0.161 +0.59866@9  -     biphasic
+  eps_s         unemployment_gap_pp                  23 +0.59866@9  -0.09636@34  0.161 +0.59866@9  -     biphasic
+  eps_s         cpi_inflation_qtr_pp                 23 +0.16695@2  -0.17132@13  0.974 -0.17132@13 -     biphasic FRAGILE
+  eps_s         real_exchange_rate_pct                - +0.09029@27 -10.00000@1   0.009 -10.00000@1  -     biphasic
+  eps_pibar_au  consumption_pct                      23 +0.25544@64 -0.08056@3   0.315 +0.25544@64 -     biphasic
+  eps_pibar_au  business_investment_pct               2 +5.39343@10 -0.02707@107  0.005 +5.39343@10 -     biphasic
+  eps_pibar_au  dwelling_investment_pct              23 +0.03750@5  -0.06142@24  0.611 -0.06142@24 -     biphasic
+  eps_pibar_au  exports_pct                         123 +0.01145@70 -0.03548@6   0.323 +0.01145@70 1     biphasic T1:LOBE-ORDER
+  eps_pibar_au  unemployment_rate_pp                  3 +0.09106@42 -0.20785@13  0.438 -0.20785@13 -     biphasic
+  eps_pibar_au  unemployment_gap_pp                   2 +0.09106@42 -0.20785@13  0.438 -0.20785@13 -     biphasic
+  eps_pibar_au  cpi_inflation_qtr_pp                  3 +0.16407@8  -0.07944@1   0.484 +0.16407@8  -     biphasic
+  eps_pibar_au  policy_rate_ann_pp                    3 +0.22177@24 -0.09177@63  0.414 +0.22177@24 -     biphasic
+  eps_pibar_au  policy_rate_qtr_pp                    3 +0.05544@24 -0.02294@63  0.414 +0.05544@24 -     biphasic
+  eps_pibar_au  real_exchange_rate_pct              123 +0.01628@67 -0.03788@28  0.430 +0.01628@67 1     biphasic T1:INVERTED
+  eps_ustar     gdp_pct                              23 +1.00848@200 -0.14587@2   0.145 +1.00848@200 -     biphasic
+  eps_ustar     consumption_pct                      23 +1.23635@200 -0.23586@2   0.191 +1.23635@200 -     biphasic
+  eps_ustar     business_investment_pct              23 +2.25922@16 -0.62593@3   0.277 +2.25922@16 -     biphasic
+  eps_ustar     dwelling_investment_pct               3 +1.22044@5  -0.14958@1   0.123 +1.22044@5  -     biphasic
+  eps_ustar     exports_pct                           2 +0.30449@200 -0.02254@6   0.074 +0.30449@200 -     biphasic
+  eps_ustar     imports_pct                          23 +1.02595@19 -0.25942@2   0.253 +1.02595@19 -     biphasic
+  eps_ustar     cpi_inflation_qtr_pp                123 +0.08966@3  -0.11059@8   0.811 +0.08966@3  1     biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:INVERTED
+  eps_pop_bar   gdp_pct                               - +0.97150@200 -0.09408@2   0.097 +0.97150@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   consumption_pct                       3 +1.19123@200 -0.22443@2   0.188 +1.19123@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   business_investment_pct              23 +2.14598@16 -0.55401@3   0.258 +2.14598@16 -     biphasic
+  eps_pop_bar   exports_pct                           3 +0.29318@200 -0.01919@6   0.065 +0.29318@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   imports_pct                           - +0.98365@200 -0.18552@2   0.189 +0.98365@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   cpi_inflation_qtr_pp                123 +0.09887@3  -0.10568@8   0.936 +0.09887@3  1     biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:INVERTED
+  eps_wdr       consumption_pct                      13 +0.04786@10 -0.12594@200  0.380 +0.04786@10 -     biphasic T1:T1b-NA LEVEL-AT-HORIZON
+  eps_wdr       business_investment_pct             123 +0.11736@7  -0.29013@33  0.404 +0.11736@7  1     biphasic T1:INVERTED
+  eps_wdr       dwelling_investment_pct              23 +0.01276@3  -0.03416@200  0.373 -0.03416@200 -     biphasic
+  eps_wdr       cpi_inflation_qtr_pp                 23 +0.02479@20 -0.01355@2   0.546 +0.02479@20 -     biphasic
+  eps_i         business_investment_pct               3 +0.01998@39 -2.80139@10  0.007 -2.80139@10 -     biphasic
+  eps_i         dwelling_investment_pct              23 +0.01793@32 -0.28719@4   0.062 -0.28719@4  -     biphasic
+  eps_i         unemployment_rate_pp                  2 +0.26626@14 -0.04724@45  0.177 +0.26626@14 -     biphasic
+  eps_i         unemployment_gap_pp                  23 +0.26626@14 -0.04724@45  0.177 +0.26626@14 -     biphasic
+  eps_i         cpi_inflation_qtr_pp                 23 +0.03410@2  -0.08403@18  0.406 -0.08403@18 -     biphasic
+  eps_i         policy_rate_ann_pp                    - +1.00000@1  -0.06359@33  0.064 +1.00000@1  -     biphasic
+  eps_i         policy_rate_qtr_pp                    - +0.25000@1  -0.01590@33  0.064 +0.25000@1  -     biphasic
+  eps_g         gdp_pct                               - +1.01080@5  -0.67304@19  0.666 +1.01080@5  -     biphasic
+  eps_g         consumption_pct                      23 +0.03094@4  -0.51779@18  0.060 -0.51779@18 -     biphasic
+  eps_g         business_investment_pct              23 +1.04057@5  -2.04530@17  0.509 -2.04530@17 -     biphasic cert-fragile
+  eps_g         dwelling_investment_pct               3 +0.11311@2  -0.16500@13  0.686 -0.16500@13 -     biphasic
+  eps_g         govt_consumption_pct                  3 +4.32572@6  -1.34503@20  0.311 +4.32572@6  -     biphasic
+  eps_g         exports_pct                          23 +0.01334@11 -0.05312@24  0.251 -0.05312@24 -     biphasic
+  eps_g         imports_pct                          23 +0.75979@6  -0.78818@19  0.964 -0.78818@19 -     biphasic FRAGILE cert-fragile
+  eps_g         unemployment_rate_pp                 23 +0.31017@23 -0.50079@8   0.619 -0.50079@8  -     biphasic cert-fragile
+  eps_g         unemployment_gap_pp                  23 +0.31017@23 -0.50079@8   0.619 -0.50079@8  -     biphasic
+  eps_g         cpi_inflation_qtr_pp                123 +0.13934@11 -0.11415@1   0.819 -0.11415@1  1     biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:INVERTED
+  eps_g         policy_rate_ann_pp                   23 +0.44155@15 -0.09091@34  0.206 +0.44155@15 -     biphasic
+  eps_g         policy_rate_qtr_pp                   23 +0.11039@15 -0.02273@34  0.206 +0.11039@15 -     biphasic
+  eps_g         real_exchange_rate_pct                3 +0.01197@39 -0.07071@18  0.169 -0.07071@18 -     biphasic
+  eps_tot_perm  consumption_pct                     123 +0.10543@14 -0.60561@200  0.174 +0.10543@14 1     biphasic T1:INVERTED
+  eps_tot_perm  dwelling_investment_pct              23 +0.01555@5  -0.12937@200  0.120 -0.12937@200 -     biphasic
+  eps_tot_perm  real_exchange_rate_pct                3 +0.75501@6  -0.09749@200  0.129 -0.09749@200 -     biphasic LEVEL-AT-HORIZON
+
+  SWEPT 117 legs (every non-NULL leg of all ten certified shocks).
+    twin path BIPHASIC                          : 72
+    twin path FRAGILE (lobes within 20 %)        : 8
+    ⭑ CROSS-CANDIDATE (fragile AND recovers T1/T2): 6
+    ⚠ AT RISK (tier 1 passes today, lobes within 20 %): 2
+    ⭑ TIER-1 MISSES CARRYING AN UNREPORTED CERT-SIGNED LOBE (threshold-free): 12
+    T1b — tier-1 misses labelled INVERTED / LOBE-ORDER / not-applicable: 12 / 6 / 2
+    certified path biphasic / fragile           : 73 / 11
+
+  ⛔ THE CROSS-CANDIDATES — on these legs the reported tier is NOT what its label implies.
+  ⚠ SPLIT BY VERDICT, because they do NOT all cost the same: only a DEFECT row is a scored
+    count this driver is trying to drive to zero. A CERT-NEGLIGIBLE leg is one where
+    PRODUCTION says nothing happens, so a lobe crossing there changes no scored tier and
+    the escalation flag it already carries is the honest reading.
+    eps_c         business_investment_pct        reported -0.81388 @Q15  ; alt lobe +0.79203 @Q3   ; cert +0.61500 @Q3   ; lobes within   2.7 % ; recovers tier(s) 12  ; DEFECT
+    eps_s         consumption_pct                reported +0.55483 @Q30  ; alt lobe -0.46382 @Q7   ; cert -0.29537 @Q6   ; lobes within  16.4 % ; recovers tier(s) 12  ; DEFECT
+    eps_s         dwelling_investment_pct        reported +0.16869 @Q18  ; alt lobe -0.16492 @Q3   ; cert -1.16842 @Q4   ; lobes within   2.2 % ; recovers tier(s) 12  ; DEFECT
+    eps_ustar     cpi_inflation_qtr_pp           reported -0.11059 @Q8   ; alt lobe +0.08966 @Q3   ; cert +0.00106 @Q6   ; lobes within  18.9 % ; recovers tier(s) 1   ; CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_pop_bar   cpi_inflation_qtr_pp           reported -0.10568 @Q8   ; alt lobe +0.09887 @Q3   ; cert +0.00101 @Q6   ; lobes within   6.4 % ; recovers tier(s) 1   ; CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_g         cpi_inflation_qtr_pp           reported +0.13934 @Q11  ; alt lobe -0.11415 @Q1   ; cert -0.00657 @Q14  ; lobes within  18.1 % ; recovers tier(s) 1   ; CERT-NEGLIGIBLE ⛔ ESCALATED
+    ⭑ OF THESE, 3 ARE SCORED DEFECTs — the reported TIER-1 sign miss on each is a LOBE
+      CROSSING, not an inversion, and the twin DOES carry a cert-signed response there.
+      ⚠ IT DOES NOT MAKE THEM PASS. Tier 3 (magnitude) is judged on the SAME alternate
+      lobe and is reported above; a leg can have the right sign in the right quarter and
+      still be several times too small, which is a DIFFERENT and still-open defect.
+
+  ⭑⭑⭑ T1b — EVERY SCORED **DEFECT** WHOSE TIER-1 MISS IS LABELLED, and the label is the
+    difference between "the twin responds the other way" and "the metric read the other lobe":
+    shock         leg                            cert @ its pk twin @ THAT q twin max|.|   T1 LABEL
+    eps_c         business_investment_pct        +0.61500@3  +0.79203     -0.81388@15 LOBE-ORDER
+    eps_s         consumption_pct                -0.29537@6  -0.42316     +0.55483@30 LOBE-ORDER
+    eps_s         business_investment_pct        -2.12014@6  -1.28363     +1.95744@20 LOBE-ORDER
+    eps_s         dwelling_investment_pct        -1.16842@4  -0.10958     +0.16869@18 LOBE-ORDER
+    eps_pibar_au  exports_pct                    +0.54226@17 +0.00351     -0.03548@6  LOBE-ORDER
+    eps_pibar_au  real_exchange_rate_pct         +0.91857@16 -0.01520     -0.03788@28 INVERTED
+    eps_wdr       consumption_pct                +0.20226@200      NaN     -0.12594@200 T1b-NA
+    eps_wdr       business_investment_pct        +0.14544@41 -0.27211     -0.29013@33 INVERTED
+    eps_wdr       real_exchange_rate_pct         +0.01945@11 -0.00373     -0.02572@200 INVERTED
+    eps_tot_perm  consumption_pct                +0.27378@91 -0.37096     -0.60561@200 INVERTED
+    eps_tot_perm  unemployment_rate_pp           +0.06870@11 -0.13091     -0.19186@200 INVERTED
+    eps_tot_perm  unemployment_gap_pp            +0.08893@13 -0.15160     -0.19186@200 INVERTED
+    ⭑ INVERTED 6 / LOBE-ORDER 5. ⛔ A LOBE-ORDER LABEL IS NOT A PASS — the leg still misses
+      tier 1 as SCORED and stays a DEFECT; what the label buys is that a port aimed at it is
+      aimed at a MAGNITUDE or SHAPE object, not at a sign reversal that is not there.
+
+  ⭑ EVERY TIER-1 MISS WHOSE TWIN PATH CARRIES A CERT-SIGNED LOBE ANYWAY (no threshold —
+    the ratio column is what separates "a lobe crossing" from "a dominant opposite response"):
+    shock         leg                            reported    cert-signed  ratio recovers verdict
+    eps_c         business_investment_pct        -0.81388@15 +0.79203@3   0.973 12       DEFECT
+    eps_c         cpi_inflation_qtr_pp           -0.27503@1  +0.17699@3   0.644 1        CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_s         consumption_pct                +0.55483@30 -0.46382@7   0.836 12       DEFECT
+    eps_s         business_investment_pct        +1.95744@20 -1.32032@5   0.675 12       DEFECT
+    eps_s         dwelling_investment_pct        +0.16869@18 -0.16492@3   0.978 12       DEFECT
+    eps_pibar_au  exports_pct                    -0.03548@6  +0.01145@70  0.323 1        DEFECT
+    eps_pibar_au  real_exchange_rate_pct         -0.03788@28 +0.01628@67  0.430 1        DEFECT
+    eps_ustar     cpi_inflation_qtr_pp           -0.11059@8  +0.08966@3   0.811 1        CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_pop_bar   cpi_inflation_qtr_pp           -0.10568@8  +0.09887@3   0.936 1        CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_wdr       business_investment_pct        -0.29013@33 +0.11736@7   0.404 1        DEFECT
+    eps_g         cpi_inflation_qtr_pp           +0.13934@11 -0.11415@1   0.819 1        CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_tot_perm  consumption_pct                -0.60561@200 +0.10543@14  0.174 1        DEFECT
+
+  ⚠ AT RISK — tier 1 PASSES today, but the lobes are within 20 %, so the NEXT step can
+    deepen one lobe a few per cent and the table will report a SIGN FLIP THAT DID NOT
+    HAPPEN. That is exactly what P67D did to eps_c. Check these FIRST when a step
+    appears to break a sign:
+    eps_s         cpi_inflation_qtr_pp           hump +0.16695 @Q2   vs tail -0.17132 @Q13  (within 2.6 %) ; ATTRIBUTED(unported:pQ) [pQ]
+    eps_g         imports_pct                    hump +0.75979 @Q6   vs tail -0.78818 @Q19  (within 3.6 %) ; DEFECT
+
+  ⭑ RECOMMENDATION (the change itself is the principal's, driver §7.1): report beside every
+    leg whether the twin path is biphasic and how close the lobes are, so a lobe crossing is
+    VISIBLE AS ONE. The cheapest form is this table, kept and read at every step; the stronger
+    form scores the CERT-SIGNED lobe on tiers 1-2 whenever the path is FRAGILE, which would
+    change what the harness scores on and is therefore NOT taken here.
+  ⚠ STATED LIMIT: this reads the SIGN STRUCTURE of a path, not its shape. Two paths with the
+    same two lobes can still differ everywhere between them, and a leg that is NOT fragile can
+    still be wrong. It removes one specific false reading; it certifies nothing.

@@ -175,6 +175,28 @@ assert(pval('au_s_uip') > 0, 'financial: au_s_uip must be positive — AU_S_GAP 
 
 dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);
 
+% ⭑⭑⭑ P67E PRECONDITION (driver NEXT_SESSION_dd_twin_RATE_LEG.md §3.2, 2026-08-25):
+% THE SIGNIFICANCE OF THIS ESTIMATE WAS NEVER PRINTED. au_rkb_i10y is the rate leg whose
+% long-run gain au_rkb_i10y/(1-au_rkb_ar_L1) sits 1.25x above production's WACC long-rate
+% weight, and the ONLY doctrine that decides whether that gap may be paid by trimming the
+% coefficient is "never impose a stylised fact against a SIGNIFICANT estimate" (2026-06-14).
+% Nobody could apply that rule, because nothing in this block ever reported a standard error
+% for it. It does now — the same oo_.ols extraction au_s_uip already uses above, so this is
+% an existing pattern applied to the coefficient that needs it, not a new mechanism.
+% ⚠ It is a MEASUREMENT and a DISCLOSURE. No gate flag is computed from it.
+RKB_T = struct('name', {}, 'beta', {}, 'se', {}, 't', {});
+try
+    ok_ = oo_.ols.AU_RKB_GAP;
+    for nm_ = {'au_rkb_i10y', 'au_rkb_ar_L1'}
+        ii_ = find(ok_.param_idxs == find(strcmp(M_.param_names, nm_{1})), 1);
+        b_  = pval(nm_{1}); se_ = ok_.stderr(ii_);
+        RKB_T(end+1) = struct('name', nm_{1}, 'beta', b_, 'se', se_, 't', b_/se_); %#ok<SAGROW>
+        fprintf('P67E PRECONDITION: %-14s = %+.6f (se %.6f, t %+.2f)\n', nm_{1}, b_, se_, b_/se_);
+    end
+catch ME_
+    fprintf('P67E PRECONDITION: oo_.ols.AU_RKB_GAP standard errors UNAVAILABLE (%s) — REPORTED, not worked around\n', ME_.message);
+end
+
 % ⭑ P67D: the Fisher coefficient, NOW that au_rkb_ar_L1 is estimated. Production's anchor
 % coefficient inside uc_k is an identity of exactly 1 and uc_k has NO own-lag, so the
 % portable object is the LONG-RUN gain: -au_rkb_fisher/(1-au_rkb_ar_L1) must equal -1.
@@ -288,6 +310,41 @@ fprintf(fid, '  alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.\n');
 fprintf(fid, '\nestimated (dyn_ols):\n');
 for nm = {'au_rkb_i10y','au_rkb_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
+end
+% ⭑ P67E PRECONDITION (driver §3.2): the SIGNIFICANCE of the rate leg, printed for the first
+% time. Whether au_rkb_i10y's long-run gain may be trimmed toward production's WACC weight is
+% decided by "never impose a stylised fact against a SIGNIFICANT estimate", and until now this
+% block reported the point estimate with no standard error, so that rule could not be applied.
+fprintf(fid, '\n=== P67E PRECONDITION: THE SIGNIFICANCE OF THE RATE LEG (driver §3.2) ====\n');
+if isempty(RKB_T)
+    fprintf(fid, '  ⛔ oo_.ols.AU_RKB_GAP standard errors UNAVAILABLE — stated, not assumed.\n');
+else
+    SIGTAG = {'NOT significant at |t| >= 2', 'SIGNIFICANT at |t| >= 2'};
+    for q = 1:numel(RKB_T)
+        fprintf(fid, '  %-14s = %+.10f   se %.6f   t %+8.2f   %s\n', RKB_T(q).name, RKB_T(q).beta, ...
+                RKB_T(q).se, RKB_T(q).t, SIGTAG{1 + (abs(RKB_T(q).t) >= 2)});
+    end
+    ii = find(strcmp({RKB_T.name}, 'au_rkb_i10y'), 1);
+    jj = find(strcmp({RKB_T.name}, 'au_rkb_ar_L1'), 1);
+    lrg = RKB_T(ii).beta / (1 - RKB_T(jj).beta);
+    % production's WACC, DERIVED from the compiled model object (never typed): uc_k reads wacc at
+    % coefficient 1 and wacc = w_COE*i_COE + w_LB_firms*i_LB_firms + w_BBB*i_BBB, each of which is
+    % omega*i_au + (1-omega)*i_10y + spread (au_pac.mod:2851-2860). So the user cost's LONG-RATE
+    % weight and its CASH-RATE weight are both structural and they sum to 1.
+    wlong = pprod('w_COE')*(1-pprod('omega_coe')) + pprod('w_LB_firms')*(1-pprod('omega_lb')) + pprod('w_BBB')*(1-pprod('omega_bbb'));
+    wcash = pprod('w_COE')*pprod('omega_coe')     + pprod('w_LB_firms')*pprod('omega_lb')     + pprod('w_BBB')*pprod('omega_bbb');
+    fprintf(fid, '  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = %.6f\n', lrg);
+    fprintf(fid, '  COMPARATOR (a WARNING, never a wall — no flag is computed from it):\n');
+    fprintf(fid, '    production uc_k reads wacc at coefficient 1; wacc loads i_10y at %.6f and\n', wlong);
+    fprintf(fid, '    i_au at %.6f (they sum to %.6f). DERIVED from model_object.json, never typed.\n', wcash, wlong+wcash);
+    fprintf(fid, '    twin / production long-rate weight = %.4fx\n', lrg/wlong);
+    fprintf(fid, '  ⚠⚠ AND THE COMPARISON IS NOT LIKE-FOR-LIKE, WHICH IS THE POINT: production''s user\n');
+    fprintf(fid, '    cost carries a CASH-RATE leg at %.6f that the twin''s AU_RKB_GAP DOES NOT HAVE\n', wcash);
+    fprintf(fid, '    AT ALL. The twin''s single 10y leg is therefore proxying BOTH, and a long-run\n');
+    fprintf(fid, '    gain ABOVE %.5f is what an estimated single-rate proxy SHOULD produce. Trimming\n', wlong);
+    fprintf(fid, '    it to %.5f without adding the cash leg would remove the whole cash-rate channel\n', wlong);
+    fprintf(fid, '    from the user cost, not correct an overshoot. Stated here so the P67E branch\n');
+    fprintf(fid, '    choice is made on the OBJECT and not on the ratio alone.\n');
 end
 fprintf(fid, '\ncomparators (WARNINGS, never walls — no gate flag is computed from these):\n');
 fprintf(fid, '  the same term structure FITTED rather than imposed: %+.6f on i_gap_t, %+.6f on\n', ...

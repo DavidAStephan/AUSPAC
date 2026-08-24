@@ -84,7 +84,7 @@ BLOCKS = {'mining','ib_nm','employment','housing','pQ','wages','exports','import
 
 tot = struct('inside',0,'near',0,'pd',0,'up',0,'null',0,'negl',0,'esc',0,'defect',0,'legs',0,'objm',0);
 UPC = containers.Map(BLOCKS, num2cell(zeros(1,numel(BLOCKS))));
-DEF = {}; ROWS = {};
+DEF = {}; ROWS = {}; LOB = {};   % LOB: §3.1 biphasic sweep, REPORT-ONLY (nothing here reaches a verdict)
 
 for k = 1:numel(S)
     sh = S(k);
@@ -192,6 +192,7 @@ for k = 1:numel(S)
             tot.objm = tot.objm + 1; v = 'OBJECT-MISMATCH/UNAVAILABLE'; why = 'P40 C4: production u_meas_rep is a cyclical deviation excluding the NAIRU shift; no comparable twin object';
             frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, '', '', '', v);
             ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
+            LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
             continue
         end
         if m.negl
@@ -199,6 +200,7 @@ for k = 1:numel(S)
             if m.esc, tot.esc = tot.esc + 1; v = 'CERT-NEGLIGIBLE ⛔ ESCALATED'; why = 'production says nothing happens, the twin says something does'; end
             frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, '', '', '', v);
             ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
+            LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
             continue
         end
         if m.inside
@@ -217,6 +219,7 @@ for k = 1:numel(S)
              ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v);
         if ~m.inside, frep('  %30s   tiers missed %-4s : %s\n', '', m.need, wrapt(why, 80, 38)); end
         ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>
+        LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
     end
 end
 
@@ -244,7 +247,168 @@ frep('     the port sessions must drive down. Nothing here is conformance eviden
 bl = ''; for b = 1:numel(BLOCKS), if UPC(BLOCKS{b}) > 0, bl = [bl sprintf('%s %d, ', BLOCKS{b}, UPC(BLOCKS{b}))]; end, end %#ok<AGROW>
 frep('\nEQUIVALENCE (DIAGNOSTIC): INSIDE %d; NEAR %d; ATTRIBUTED-LEDGER %d; ATTRIBUTED-UNPORTED %d [%s]; NULL %d; DEFECT %d\n', ...
      tot.inside, tot.near, tot.pd, tot.up, strtrim(regexprep(bl, ', $', '')), tot.null, tot.defect);
+% ===================================================================================
+% §3.1 THE BIPHASIC LOBE SWEEP — DIAGNOSTIC, REPORT-ONLY, AND IT SCORES NOTHING
+% ===================================================================================
+% Driver research/NEXT_SESSION_dd_twin_RATE_LEG.md §3.1, itself the recommendation
+% register §1.-165(4) made and did NOT take. THE PROBLEM IT MEASURES:
+%
+%   this harness reports the max|.| quarter. On a BIPHASIC path — one lobe positive,
+%   one negative — the reported extremum can switch lobes while the path barely moves,
+%   and the table then says SIGN MISS or a large phase jump for a response that did not
+%   invert. §1.-165 measured exactly that on eps_c/business_investment_pct: the two
+%   lobes sat within 4.4 %, P67D deepened the tail 8 %, and the argmax crossed.
+%   NOTHING in the harness distinguished "the response inverted" from "the reported
+%   extremum switched lobes". This section does, for EVERY certified leg.
+%
+% ⛔ IT IS PRINTED AFTER THE TOKEN AND IT CHANGES NO VERDICT, NO TIER, NO COUNT AND NO
+%   ROW OF equivalence_legs.csv. A METRIC CHANGE IS THE PRINCIPAL'S (driver §0/§7.1);
+%   this measures and recommends. The evidence that it is inert is the token itself,
+%   which must be byte-identical to P67D's.
+%
+% WHAT IS COMPUTED, per leg, on the SAME paths the verdicts were read from:
+%   twin hump  = max(x) @q       twin tail = min(x) @q       ratio = min|.|/max|.|
+%   FRAGILE    = biphasic AND ratio >= 0.80, i.e. the argmax is NEAR-DEGENERATE: an 20 %
+%                move in either lobe can flip which one is reported.
+%   alt-lobe   = the twin lobe whose sign MATCHES the certified reference.
+%   gain       = which CURRENTLY-MISSED tiers that alternate lobe would satisfy.
+%   ⭑ CROSS-CANDIDATE = FRAGILE and the alternate lobe recovers tier 1 or tier 2.
+%     Those, and only those, are legs where the reported sign/phase miss may be a lobe
+%     crossing rather than a structural difference.
+% ⚠ AN ALTERNATE LOBE EXISTING IS NOT A PASS. If the lobes are far apart the twin really
+%   does have a dominant opposite-signed response and the miss is structural — which is
+%   why the flag requires the RATIO, not merely the existence of the other lobe.
+% ⚠ Permanent shocks are scored at the HORIZON LEVEL, not at a peak (P40 C2), so no lobe
+%   verdict can apply to them; they are marked LEVEL-AT-HORIZON and reported anyway.
+frep('\n\n================================================================================\n');
+frep('§3.1 BIPHASIC LOBE SWEEP — DIAGNOSTIC ONLY, SCORES NOTHING (driver §3.1)\n');
+frep('================================================================================\n');
+frep('  FRAGILE = biphasic and the two lobes sit within 20 %% of each other (ratio >= 0.80).\n');
+frep('  gain    = the tiers the ALTERNATE (cert-signed) twin lobe would satisfy, of those now missed.\n');
+frep('  ⭑ CROSS-CANDIDATE = FRAGILE and the alternate lobe recovers tier 1 or tier 2.\n\n');
+frep('  %-13s %-30s %8s %-11s %-11s %6s %-11s %-5s %s\n', 'shock', 'leg', 'missed', 'twin hump', 'twin tail', 'ratio', 'alt lobe', 'gain', 'FLAG');
+frep('  %s\n', repmat('-',1,128));
+nb = 0; nfrag = 0; ncross = 0; ncertbi = 0; ncertfrag = 0; CROSS = {}; RISK = {}; UNREP = {};
+for q = 1:size(LOB,1)
+    r = LOB{q,1};
+    if r.bi, nb = nb + 1; end
+    if r.fragile, nfrag = nfrag + 1; end
+    if r.certbi, ncertbi = ncertbi + 1; end
+    if r.certfragile, ncertfrag = ncertfrag + 1; end
+    if r.cross, ncross = ncross + 1; CROSS{end+1} = r; end %#ok<SAGROW>
+    % ⭑ THE WIDER COUNT, AND IT IS THE ONE THAT MATTERS MOST. Fragility is a threshold and a
+    % threshold is a choice; THIS is not. A leg with '1' in its gain is one where the twin
+    % CARRIES a response of the certified sign and the max|.| metric reports the other lobe
+    % instead. Whether that is "a lobe crossing" or "a genuinely dominant opposite response"
+    % is what the ratio decides — but the fact that the cert-signed response EXISTS is a
+    % measurement, independent of any threshold, and a TIER-1 miss never says so.
+    if any(r.gain == '1'), UNREP{end+1} = r; end %#ok<SAGROW>
+    % ⭑ THE FORWARD-LOOKING HALF. A leg whose tier 1 currently PASSES but whose lobes are
+    % within 20 % is one where the NEXT step can deepen one lobe by a few percent and the
+    % table will report a SIGN FLIP that never happened — which is precisely what P67D did
+    % to eps_c. These are the legs to check FIRST when a step appears to break a sign.
+    if r.fragile && ~any(r.need == '1') && ~r.ph_un, RISK{end+1} = r; end %#ok<SAGROW>
+    if ~r.bi && isempty(r.gain), continue, end          % one-signed and nothing to say
+    frep('  %-13s %-30s %8s %+8.5f@%-2d %+8.5f@%-2d %6s %+8.5f@%-2d %-5s %s\n', ...
+         r.shock, r.leg, ternary(isempty(r.need),'-',r.need), r.hp, r.hq, r.tp, r.tq, ...
+         ternary(isnan(r.ratio),'  -  ',sprintf('%5.3f',r.ratio)), r.alt, r.altq, ...
+         ternary(isempty(r.gain),'-',r.gain), r.flag);
+end
+frep('\n  SWEPT %d legs (every non-NULL leg of all ten certified shocks).\n', size(LOB,1));
+frep('    twin path BIPHASIC                          : %d\n', nb);
+frep('    twin path FRAGILE (lobes within 20 %%)        : %d\n', nfrag);
+frep('    ⭑ CROSS-CANDIDATE (fragile AND recovers T1/T2): %d\n', ncross);
+frep('    ⚠ AT RISK (tier 1 passes today, lobes within 20 %%): %d\n', numel(RISK));
+frep('    ⭑ TIER-1 MISSES CARRYING AN UNREPORTED CERT-SIGNED LOBE (threshold-free): %d\n', numel(UNREP));
+frep('    T1b — tier-1 misses labelled INVERTED / LOBE-ORDER / not-applicable: %d / %d / %d\n', ...
+     sum(cellfun(@(r) strcmp(r.t1lab,'INVERTED'),   LOB)), ...
+     sum(cellfun(@(r) strcmp(r.t1lab,'LOBE-ORDER'), LOB)), ...
+     sum(cellfun(@(r) strcmp(r.t1lab,'T1b-NA'),     LOB)));
+frep('    certified path biphasic / fragile           : %d / %d\n', ncertbi, ncertfrag);
+if isempty(CROSS)
+    frep('\n  ⭑ NO LEG BESIDES THE ONES LISTED ABOVE IS A CROSS-CANDIDATE. On this measurement the\n');
+    frep('    eps_c case is NOT representative: the reported TIER-1/TIER-2 counts elsewhere are not\n');
+    frep('    inflated by lobe crossings, and §1.-165(4)''s "eps_c is unlikely to be the only affected\n');
+    frep('    leg" is REFUTED by measurement rather than carried forward as an assumption.\n');
+else
+    frep('\n  ⛔ THE CROSS-CANDIDATES — on these legs the reported tier is NOT what its label implies.\n');
+    frep('  ⚠ SPLIT BY VERDICT, because they do NOT all cost the same: only a DEFECT row is a scored\n');
+    frep('    count this driver is trying to drive to zero. A CERT-NEGLIGIBLE leg is one where\n');
+    frep('    PRODUCTION says nothing happens, so a lobe crossing there changes no scored tier and\n');
+    frep('    the escalation flag it already carries is the honest reading.\n');
+    nd = 0;
+    for q = 1:numel(CROSS)
+        r = CROSS{q}; if strncmp(r.verdict,'DEFECT',6), nd = nd + 1; end
+        frep('    %-13s %-30s reported %+8.5f @Q%-3d ; alt lobe %+8.5f @Q%-3d ; cert %+8.5f @Q%-3d ; lobes within %5.1f %% ; recovers tier(s) %-3s ; %s\n', ...
+             r.shock, r.leg, r.rep, r.repq, r.alt, r.altq, r.cert, r.certq, 100*(1-r.ratio), r.gain, r.verdict);
+    end
+    frep('    ⭑ OF THESE, %d ARE SCORED DEFECTs — the reported TIER-1 sign miss on each is a LOBE\n', nd);
+    frep('      CROSSING, not an inversion, and the twin DOES carry a cert-signed response there.\n');
+    frep('      ⚠ IT DOES NOT MAKE THEM PASS. Tier 3 (magnitude) is judged on the SAME alternate\n');
+    frep('      lobe and is reported above; a leg can have the right sign in the right quarter and\n');
+    frep('      still be several times too small, which is a DIFFERENT and still-open defect.\n');
+end
+% ---- T1b, on the SCORED DEFECTs only: which sign misses are real (§1.-167) ----
+DL = LOB(cellfun(@(r) strncmp(r.verdict,'DEFECT',6) && ~isempty(r.t1lab), LOB));
+if ~isempty(DL)
+    frep('\n  ⭑⭑⭑ T1b — EVERY SCORED **DEFECT** WHOSE TIER-1 MISS IS LABELLED, and the label is the\n');
+    frep('    difference between "the twin responds the other way" and "the metric read the other lobe":\n');
+    frep('    %-13s %-30s %-11s %-11s %-13s %s\n', 'shock', 'leg', 'cert @ its pk', 'twin @ THAT q', 'twin max|.|', 'T1 LABEL');
+    for q = 1:numel(DL)
+        r = DL{q};
+        frep('    %-13s %-30s %+8.5f@%-2d %+8.5f     %+8.5f@%-2d %s\n', r.shock, r.leg, ...
+             r.cert, r.certq, r.t1b_val, r.rep, r.repq, r.t1lab);
+    end
+    frep('    ⭑ INVERTED %d / LOBE-ORDER %d. ⛔ A LOBE-ORDER LABEL IS NOT A PASS — the leg still misses\n', ...
+         sum(cellfun(@(r) strcmp(r.t1lab,'INVERTED'), DL)), sum(cellfun(@(r) strcmp(r.t1lab,'LOBE-ORDER'), DL)));
+    frep('      tier 1 as SCORED and stays a DEFECT; what the label buys is that a port aimed at it is\n');
+    frep('      aimed at a MAGNITUDE or SHAPE object, not at a sign reversal that is not there.\n');
+end
+if ~isempty(UNREP)
+    frep('\n  ⭑ EVERY TIER-1 MISS WHOSE TWIN PATH CARRIES A CERT-SIGNED LOBE ANYWAY (no threshold —\n');
+    frep('    the ratio column is what separates "a lobe crossing" from "a dominant opposite response"):\n');
+    frep('    %-13s %-30s %-11s %-11s %6s %-8s %s\n', 'shock', 'leg', 'reported', 'cert-signed', 'ratio', 'recovers', 'verdict');
+    for q = 1:numel(UNREP)
+        r = UNREP{q};
+        frep('    %-13s %-30s %+8.5f@%-2d %+8.5f@%-2d %6.3f %-8s %s\n', r.shock, r.leg, ...
+             r.rep, r.repq, r.alt, r.altq, r.ratio, r.gain, r.verdict);
+    end
+end
+if ~isempty(RISK)
+    frep('\n  ⚠ AT RISK — tier 1 PASSES today, but the lobes are within 20 %%, so the NEXT step can\n');
+    frep('    deepen one lobe a few per cent and the table will report a SIGN FLIP THAT DID NOT\n');
+    frep('    HAPPEN. That is exactly what P67D did to eps_c. Check these FIRST when a step\n');
+    frep('    appears to break a sign:\n');
+    for q = 1:numel(RISK)
+        r = RISK{q};
+        frep('    %-13s %-30s hump %+8.5f @Q%-3d vs tail %+8.5f @Q%-3d (within %.1f %%) ; %s\n', ...
+             r.shock, r.leg, r.hp, r.hq, r.tp, r.tq, 100*(1-r.ratio), r.verdict);
+    end
+end
+frep('\n  ⭑ RECOMMENDATION (the change itself is the principal''s, driver §7.1): report beside every\n');
+frep('    leg whether the twin path is biphasic and how close the lobes are, so a lobe crossing is\n');
+frep('    VISIBLE AS ONE. The cheapest form is this table, kept and read at every step; the stronger\n');
+frep('    form scores the CERT-SIGNED lobe on tiers 1-2 whenever the path is FRAGILE, which would\n');
+frep('    change what the harness scores on and is therefore NOT taken here.\n');
+frep('  ⚠ STATED LIMIT: this reads the SIGN STRUCTURE of a path, not its shape. Two paths with the\n');
+frep('    same two lobes can still differ everywhere between them, and a leg that is NOT fragile can\n');
+frep('    still be wrong. It removes one specific false reading; it certifies nothing.\n');
+
 fclose(fid);
+
+% ---- the sweep, machine-readable (a SEPARATE file — equivalence_legs.csv is untouched) ----
+LR = cell(size(LOB,1), 23);
+for q = 1:size(LOB,1)
+    r = LOB{q,1};
+    LR(q,:) = {r.shock, r.leg, r.verdict, r.need, r.ph_un, r.rep, r.repq, r.cert, r.certq, ...
+               r.hp, r.hq, r.tp, r.tq, r.ratio, r.certratio, r.alt, r.altq, r.gain, r.bi, r.flag, ...
+               r.t1b_val, r.t1b, r.t1lab};
+end
+Tl = cell2table(LR, 'VariableNames', {'shock','leg','verdict','tiers_missed','level_at_horizon', ...
+     'reported','reported_q','cert','cert_q','twin_hump','twin_hump_q','twin_tail','twin_tail_q', ...
+     'twin_lobe_ratio','cert_lobe_ratio','alt_lobe','alt_lobe_q','alt_gain','biphasic','flag', ...
+     'twin_at_cert_peak','t1b_sign_ok','t1_label'});
+writetable(Tl, fullfile(root, 'parity', 'biphasic_legs.csv'));
 
 % ---- machine-readable legs ----
 Tb = cell2table(ROWS, 'VariableNames', {'shock','leg','cert','cert_q','twin','twin_q','tiers_missed','dq','lr','verdict','why'});
@@ -357,4 +521,73 @@ for i = 1:numel(words)
     line = [line words{i} ' ']; %#ok<AGROW>
 end
 s = [s strtrim(line)];
+end
+function r = lobe_row(shock, leg, m, v, DQ, LX, NEGL)
+% lobe_row — §3.1's per-leg lobe measurement. PURE: it reads m and returns a struct, and
+% NOTHING it returns is read by any verdict, tier, count or CSV row of the scoring path.
+x  = m.twinpath(:);  cv = m.certpath(:);
+[hp, hq] = max(x);   [tp, tq] = min(x);
+[chp, ~] = max(cv);  [ctp, ~] = min(cv);
+mx = max(abs(hp), abs(tp)); mn = min(abs(hp), abs(tp));
+r  = struct('shock', shock, 'leg', leg, 'verdict', v, 'need', m.need, 'ph_un', m.ph_un, ...
+            'rep', m.twin, 'repq', m.tq, 'cert', m.cert, 'certq', m.cq, ...
+            'hp', hp, 'hq', hq, 'tp', tp, 'tq', tq, 'ratio', NaN, 'certratio', NaN, ...
+            'alt', NaN, 'altq', NaN, 'gain', '', 'bi', false, 'certbi', false, ...
+            'fragile', false, 'certfragile', false, 'cross', false, 'flag', '', ...
+            't1b', false, 't1b_val', NaN, 't1b_ok', false, 't1lab', '');
+% BIPHASIC: both signs present, and the SMALLER lobe is above the harness's own negligibility
+% floor — a 1e-9 excursion of the other sign is numerical noise, not a lobe.
+r.bi = (hp > 0) && (tp < 0) && (mn > NEGL);
+if r.bi && mx > 0, r.ratio = mn/mx; end
+cmn = min(abs(chp), abs(ctp)); cmx = max(abs(chp), abs(ctp));
+r.certbi = (chp > 0) && (ctp < 0) && (cmn > NEGL);
+if r.certbi && cmx > 0, r.certratio = cmn/cmx; end
+r.fragile     = r.bi     && r.ratio     >= 0.80;
+r.certfragile = r.certbi && r.certratio >= 0.80;
+% the ALTERNATE lobe = the twin lobe carrying the CERTIFIED sign
+if ~isnan(m.cert) && m.cert ~= 0
+    if m.cert > 0, r.alt = hp; r.altq = hq; else, r.alt = tp; r.altq = tq; end
+end
+% which CURRENTLY-MISSED tiers that lobe would satisfy (a fact, not a verdict)
+if ~m.ph_un && ~isnan(r.alt) && ~isempty(m.need) && sign(r.alt) == sign(m.cert) && abs(r.alt) > NEGL
+    if any(m.need == '1'), r.gain = [r.gain '1']; end
+    if any(m.need == '2') && abs(r.altq - m.cq) <= DQ, r.gain = [r.gain '2']; end
+    if any(m.need == '3') && abs(log(abs(r.alt)/abs(m.cert))) <= LX, r.gain = [r.gain '3']; end
+end
+r.cross = r.fragile && (any(r.gain == '1') || any(r.gain == '2'));
+% ⭑⭑⭑ T1b — THE SIGN AT PRODUCTION'S OWN PEAK QUARTER (register §1.-167, a principal decision
+% delegated and taken). The scored tier 1 asks "does the twin's max|.| carry the certified sign",
+% which is DISCONTINUOUS on a biphasic path: an epsilon move flips which lobe is reported and the
+% table says SIGN MISS for a response that did not invert. T1b asks the continuous question
+% instead — AT THE QUARTER PRODUCTION PEAKS, does the twin have production's sign? — and it is
+% used ONLY to LABEL a tier-1 miss, never to score one:
+%     INVERTED    T1b also misses. The twin genuinely responds the other way. A real sign defect.
+%     LOBE-ORDER  T1b passes. The twin carries production's sign where production peaks, and the
+%                 max|.| statistic reports the other lobe. A magnitude/shape defect wearing a
+%                 sign defect's label — which is what misdirected the driver's whole STEP 3.
+% ⚠ NOT A SOFTENING. T1b is STRICTER than tier 1 in the other direction (a twin peaking with the
+% right sign in the wrong place can still miss production's sign at production's quarter), and it
+% is reported for EVERY leg so both directions are visible. It changes NO count, tier, verdict,
+% token or row of equivalence_legs.csv. Whether tier 1 should BECOME T1b is a metric change and is
+% NOT taken: the trigger to revisit is stated in §1.-167 — when the residual DEFECTs are all
+% LOBE-ORDER, the label is doing the scoring anyway and the change becomes free.
+if ~m.ph_un && ~isnan(m.cert) && m.cert ~= 0 && m.cq >= 1 && m.cq <= numel(x)
+    r.t1b_val = x(m.cq);
+    r.t1b     = (r.t1b_val ~= 0) && (sign(r.t1b_val) == sign(m.cert));
+    r.t1b_ok  = true;
+end
+if ~isempty(m.need) && any(m.need == '1')
+    if ~r.t1b_ok,    r.t1lab = 'T1b-NA';
+    elseif r.t1b,    r.t1lab = 'LOBE-ORDER';
+    else,            r.t1lab = 'INVERTED';
+    end
+end
+f = {};
+if r.bi,          f{end+1} = 'biphasic';        end
+if r.fragile,     f{end+1} = 'FRAGILE';         end
+if r.certfragile, f{end+1} = 'cert-fragile';    end
+if r.cross,       f{end+1} = '⭑ CROSS-CANDIDATE'; end
+if ~isempty(r.t1lab), f{end+1} = ['T1:' r.t1lab]; end
+if m.ph_un,       f{end+1} = 'LEVEL-AT-HORIZON'; end
+r.flag = strjoin(f, ' ');
 end

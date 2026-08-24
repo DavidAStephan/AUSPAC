@@ -1,40 +1,41 @@
 dd-twin USER-COST CHANNEL PROBE — is the ib_nm rate channel LIVE, and what does it carry?
-run stamp: 2026-08-22 15:54:25
+run stamp: 2026-08-25 07:22:00
 
 §1 THE CHAIN, read from the live compiled model (pval, not typed):
-  AU_I_GAP      -> AU_I10Y_GAP   au_i10y_i0   = +0.5149308491  (au_i10y_i1 = +0.0000000000)
-  AU_I10Y_GAP   -> AU_RKB_GAP    au_rkb_i10y  = +0.6811155003  (own lag +0.2497796510)
-  AU_RKB_GAP    -> AU_IB_NM_TARGET  sigma_nm_w = -0.0053660000  (= -sigma_nm/100, sigma_nm = 0.5366)
-  AU_Y_GAP      -> the HOST accelerator  au_binv_ygap = +0.9953929634 (§1.-78, diff form)
+  AU_I_GAP      -> AU_I10Y_GAP   au_i10y_i0   = +0.4854053822  (au_i10y_i1 = +0.0000000000)
+  AU_I10Y_GAP   -> AU_RKB_GAP    au_rkb_i10y  = +0.7209358307  (own lag +0.2328211852)
+  AU_RKB_GAP    -> AU_IB_NM_TARGET  sigma_nm_w = -0.2169037814  (= -sigma_nm/uc_k_ss,
+    sigma_nm = 0.5366, uc_k_ss = 2.473908; P67C corrected this bridge from /100)
+  AU_Y_GAP      -> the HOST accelerator  au_binv_ygap = +1.1835334477 (§1.-78, diff form)
   every link nonzero : true
-  impact gain of the rate leg, arithmetic: au_i10y_i0 * au_rkb_i10y = 0.350727 %/q of
-  user-cost gap per 1 %/q of policy gap, then weighted by |sigma_nm_w| = 5.366000e-03.
+  impact gain of the rate leg, arithmetic: au_i10y_i0 * au_rkb_i10y = 0.349946 %/q of
+  user-cost gap per 1 %/q of policy gap, then weighted by |sigma_nm_w| = 2.169038e-01.
 
 §2 THE SHOCK: 100bp eps_i = 0.2500 %/q, READ from dynare/pins/CURRENT_IRF_PINS.txt
   (read-only; the same convention parity 1 uses, never hardcoded here)
 
 §3 LEG 1 — the SHIPPED model, 100bp tightening (%, and pp for the gaps)
   object                    Q1        Q4        Q8       Q14       Q20       Q40
-  AU_I_GAP  %/q        0.25000   0.22177   0.18506   0.12956   0.07522  -0.06229
-  AU_I10Y_GAP %/q      0.12873   0.11419   0.09529   0.06671   0.03873  -0.03208
-  AU_RKB_GAP %/q       0.08768   0.10464   0.08794   0.06201   0.03655  -0.02840
-  dlog AU_IB_NM %      0.00000  -0.07393  -0.15393  -0.19079  -0.18438  -0.03239
-  dlog AU_IB (M+NM)    0.00000  -0.05814  -0.11737  -0.13918  -0.12931  -0.02061
+  AU_I_GAP  %/q        0.25000   0.21912   0.17179   0.09435   0.03103  -0.00889
+  AU_I10Y_GAP %/q      0.12135   0.10636   0.08339   0.04580   0.01506  -0.00432
+  AU_RKB_GAP %/q       0.08749   0.09981   0.08053   0.05043   0.02757   0.00657
+  dlog AU_IB_NM %      0.00000  -1.61591  -3.39473  -3.00208  -1.60417   0.02199
+  dlog AU_IB (M+NM)    0.00000  -1.29117  -2.67754  -2.36746  -1.27647   0.01776
 
 §4 LEG 2 — the SAME model with sigma_nm_w = 0 (the component's own counterfactual)
-  dlog AU_IB_NM %      0.00000  -0.06477  -0.13549  -0.16552  -0.15840  -0.02565
-  AU_RKB_GAP %/q       0.08768   0.10465   0.08796   0.06209   0.03671  -0.02815
+  dlog AU_IB_NM %      0.00000  -0.76927  -1.60815  -1.33447  -0.67125   0.02012
+  AU_RKB_GAP %/q       0.08749   0.10003   0.08160   0.05388   0.03250   0.00698
   ⚠ AU_RKB_GAP still MOVES in LEG 2 and it must — zeroing the TARGET WEIGHT does not
   silence the state's own realized law; it disconnects the state from the target. A
   control that killed the state too would not isolate the component.
 
 §5 LEG 3 — the SAME model with au_binv_ygap = 0 (the §1.-78 demand accelerator off)
-  dlog AU_IB_NM %      0.00000  -0.00851  -0.01712  -0.02400  -0.02534  -0.00857
+  dlog AU_IB_NM %      0.00000  -1.38041  -2.86186  -2.87334  -1.87153  -0.00582
 
 §6 THE DECOMPOSITION (LEG 1 minus each counterfactual), pp of non-mining investment:
-  RATE channel         0.00000  -0.00915  -0.01845  -0.02527  -0.02598  -0.00674
-  ACCELERATOR channel   0.00000  -0.06541  -0.13681  -0.16678  -0.15904  -0.02383
-  at the LEG-1 peak (Q16, -0.19193%): rate -0.02608 pp (13.59%), accelerator -0.16695 pp (86.98%)
+  RATE channel         0.00000  -0.84663  -1.78658  -1.66761  -0.93292   0.00187
+  ACCELERATOR channel   0.00000  -0.23550  -0.53287  -0.12873   0.26736   0.02781
+  at the LEG-1 peak (Q10, -3.55912%): rate -1.90427 pp (53.50%), accelerator -0.46529 pp (13.07%)
   ⚠ The two shares need not sum to 100%: the channels interact through the demand
   identity and each counterfactual is a full re-solve, not a linear attribution.
 
@@ -42,16 +43,16 @@ WALL R1 every link of AU_I_GAP -> AU_I10Y_GAP -> AU_RKB_GAP -> the target is non
         in the LIVE compiled model : true
 WALL R2 the user-cost component CARRIES response — LEG 1 differs from LEG 2, and with
         production's sign (a tightening raises the user cost and CUTS investment):
-        peak-quarter contribution -2.607693e-02 pp : true
-WALL R3 the user cost RISES on a tightening (Q1 +0.087682 %/q) : true
+        peak-quarter contribution -1.904269e+00 pp : true
+WALL R3 the user cost RISES on a tightening (Q1 +0.087487 %/q) : true
 
 NEGATIVE CONTROL — LEG 2 is a genuinely different simulation, and the control that
   makes WALL R2 falsifiable is LEG 2 itself: if the rate channel were absent (which is
   what the superseded parity prose asserts) LEG 1 and LEG 2 would be IDENTICAL. Measured
-  max|LEG1 - LEG2| over 60 quarters = 2.629094e-02 (must be > 0 for R2 to be true, and it is
+  max|LEG1 - LEG2| over 60 quarters = 1.904269e+00 (must be > 0 for R2 to be true, and it is
   what the wall reads). The MIRROR control is LEG 3, which shows a DIFFERENT nonzero
   channel and so proves LEG 2's difference is not an artefact of re-solving.
-  max|LEG1 - LEG3| = 1.672744e-01
+  max|LEG1 - LEG3| = 5.328707e-01
 
 PARAMETER RESTORATION asserted (no override is left applied): true
 

@@ -12,6 +12,10 @@ WHAT IT CHECKS
                     the only way to a PASS is a mapping fix or a ruled adjudication naming its rule)
         UNPORTED    each block's ATTRIBUTED(unported:blk) count must not RISE above its pin
                     (monotone downward as the ports land -- driver §0's ratchet)
+        TOTALGAP    DEFECT + ATTRIBUTED-UNPORTED must not RISE (register §1.-167). This is the
+                    quantity the DONE criterion names, and unlike the per-block counts it is
+                    monotone: a leg moving DEFECT -> ATTRIBUTED(unported) is an improvement that
+                    RAISES a per-block count while leaving the sum unchanged.
   Controls (--controls): three synthetic cases that must produce the stated verdicts:
         C1 a planted DEFECT row not in the pin -> FAIL ; C2 a leg citing a RATIFIED entry -> no failure ;
         C3 a leg citing an entry whose status is neither RATIFIED nor PORT -> FAIL.
@@ -38,7 +42,7 @@ def read_ledger(path):
     return L
 
 def read_pin(path):
-    pin = dict(defects={}, unported={})
+    pin = dict(defects={}, unported={}, totalgap=None)
     if not os.path.isfile(path): return pin
     for line in open(path, encoding='utf-8'):
         t = line.strip()
@@ -46,6 +50,7 @@ def read_pin(path):
         p = [x.strip() for x in t.split('|')]
         if p[0] == 'DEFECT':   pin['defects'][(p[1], p[2])] = (p[3], p[4] if len(p) > 4 else '')
         elif p[0] == 'UNPORTED': pin['unported'][p[1]] = int(p[2])
+        elif p[0] == 'TOTALGAP': pin['totalgap'] = int(p[1])
     return pin
 
 def token_from_rows(rows):
@@ -115,6 +120,19 @@ def run(rows, ledger, pin, report_token):
         elif b not in pin['unported']:
             fails.append(f"S3: unported:{b} = {c} is not pinned -- pin it (a new block on the ratchet must be introduced deliberately)")
     P(f"  S3 UNPORTED ratchet: " + ', '.join(f"{b} {c}" for b, c in sorted(blocks.items())))
+    # S4 THE TOTAL GAP -- the quantity that is actually monotone (register §1.-167).
+    # A leg moving DEFECT -> ATTRIBUTED(unported) is an IMPROVEMENT (its sign was paid) and yet
+    # it RAISES a per-block unported count, so the per-block ratchet alone reports progress as
+    # regression. Their SUM does not: it falls only when a leg reaches INSIDE or a RATIFIED
+    # entry, and it RISES when a stale ledger excuse is removed -- which is correct, and is what
+    # R4 (§1.-156) did. This is the ratchet the driver's DONE criterion actually names
+    # (DEFECT = 0 AND ATTRIBUTED-UNPORTED = 0).
+    total = n['defect'] + n['up']
+    if pin.get('totalgap') is None:
+        fails.append(f"S4: TOTALGAP = {total} is not pinned -- pin it (DEFECT + ATTRIBUTED-UNPORTED)")
+    elif total > pin['totalgap']:
+        fails.append(f"S4: TOTALGAP ROSE {pin['totalgap']} -> {total} (DEFECT {n['defect']} + UNPORTED {n['up']}); the ratchet is monotone downward")
+    P(f"  S4 TOTAL GAP (DEFECT {n['defect']} + UNPORTED {n['up']}) = {total} against a pin of {pin.get('totalgap')}")
     return fails, out.getvalue()
 
 def load_rows(path):
@@ -145,6 +163,16 @@ def controls(ledger, pin):
     rows = base + [dict(shock='eps_c', leg='consumption_pct', verdict='ATTRIBUTED(PD-X) [PD-X]')]
     f, _ = run(rows, L2, pin, tok(rows)); c3 = any('cites PD-X which is PROPOSED' in x for x in f)
     print(f"  C3 leg citing a PROPOSED entry -> FAIL : {c3}"); ok &= c3
+    # C4/C5 the TOTALGAP ratchet (§1.-167). A ratchet nobody has watched fail is not shipped.
+    P4 = dict(pin); P4['totalgap'] = 1
+    rows = base + [dict(shock='eps_zz', leg='l1', verdict='DEFECT'), dict(shock='eps_zz', leg='l2', verdict='DEFECT')]
+    P4 = dict(defects={**pin['defects'], ('eps_zz','l1'):('RULED',''), ('eps_zz','l2'):('RULED','')},
+              unported=pin['unported'], totalgap=1)
+    f, _ = run(rows, ledger, P4, tok(rows)); c4 = any(x.startswith('S4: TOTALGAP ROSE 1 -> 2') for x in f)
+    print(f"  C4 TOTALGAP 2 against a pin of 1 -> FAIL : {c4}"); ok &= c4
+    P5 = dict(defects=P4['defects'], unported=pin['unported'], totalgap=None)
+    f, _ = run(rows, ledger, P5, tok(rows)); c5 = any('TOTALGAP = 2 is not pinned' in x for x in f)
+    print(f"  C5 TOTALGAP unpinned -> FAIL : {c5}"); ok &= c5
     return ok
 
 def main():

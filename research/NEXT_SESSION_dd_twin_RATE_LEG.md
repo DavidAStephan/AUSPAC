@@ -1,13 +1,47 @@
+> ⛔⛔⛔ **SUPERSEDED 2026-08-25 by `research/NEXT_SESSION_dd_twin_INVERTED.md` (§1.-167). KEPT AS THE
+> RECORD.** Its §3.1 was BUILT and it then REFUTED this driver's own §3.2 (P67E, killed in both
+> branches), §3.3 (the "four wrong-signed legs" — one is corrected, not four) and §3.5 (P69's object
+> precondition does not clear). **Do not work from §3 below; work from the successor.**
+
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — the RATE LEG, the biphasic-metric blind spot, and the remaining clusters
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: 03ec7b67 (tree DIRTY) | flags: REGIME=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: 976c1ede (P67C/P67D/eps_c probe COMMITTED 2026-08-25; tree dirty again with §1.-166) | flags: REGIME=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/NEXT_SESSION_dd_twin_RATE_LEG.md"*
 
 **Supersedes `NEXT_SESSION_dd_twin_IRF_FINISH.md`** (kept as the record; its §3 STEP 1 was refuted —
-see §2 below). Read **`research/open project issues.md` §1.-146 … §1.-165** — that is authoritative;
+see §2 below). Read **`research/open project issues.md` §1.-146 … §1.-166** — that is authoritative;
 this is its operating manual. Protocol, guards, standing authority and non-negotiables are
 **unchanged** and are restated in §5–§8.
+
+---
+
+## §0-A ⛔⛔⛔ STATUS 2026-08-25 — STEPS 1, 2 AND 5 ARE DONE AND THEY REFUTED §3.2 AND §3.3
+
+**Read `research/open project issues.md` §1.-166 before anything below §3.1.** Findings:
+`FINDINGS_BIPHASIC_SWEEP.md`, `FINDINGS_P67E_PRECONDITION.md`, `SCOPING_P69_OBJECTS.md`.
+**No model change: twin `6bedf259de8e` unchanged and `equivalence_legs.csv` byte-identical.**
+
+| step | state |
+|---|---|
+| §3.1 biphasic sweep | ✅ **DONE.** Built into `equivalence_battery.m` §3.1 (report-only), regenerates every step. 117 legs; 72 biphasic; 8 fragile; 6 cross-candidates; **12 tier-1 misses carry an unreported cert-signed lobe**. |
+| §3.2 P67E rate leg | ⛔ **KILLED IN BOTH BRANCHES.** `au_rkb_i10y` **t = +5.49** (now printed by `financial.m`), so (a) is a claim against a significant estimate. And the **1.25× premise is an object error**: production's `uc_k` loads `i_10y` at 0.749360 **and `i_au` at 0.250640**; the twin has **no cash-rate leg**, so its single coefficient is the reduced form for both. Branch (b) would add loading on top of a long rate already **2.33× hot**. Successor named: **the perceived-persistence wedge (§1.-79 / "P67 BELIEF")**, not the WACC. |
+| §3.3 four wrong-signed legs | ⛔ **RE-SCOPED — the framing is dead.** `eps_s`/IB and `eps_wdr`/IB are **not sign defects** (62 % magnitude at Q5 vs cert Q6; 81 % magnitude 34q early). `eps_pibar_au`/exports and /RER **stand** as absent channels at 2 % of certified. **No common object, because no common defect.** `rb3a_probe`'s "the 10y RISES on a tightening : false" is unevidenced by this cluster. |
+| §3.4 P70 consumption | ⭕ **OPEN — now the largest implementable cluster.** `consumption_pct` is DEFECT on `eps_s` (lobe crossing, 1.57× hot at Q7), `eps_wdr` (horizon −0.126 vs +0.202) and `eps_tot_perm` (+0.105 @Q14 vs cert +0.274 @Q91, then permanently negative — P63 §5(2)'s ToT real-income object). ⚠ `eps_g`/consumption is **no longer a DEFECT**: §1.-137's port paid it (`AU_HH_YPOT` already nets `w_nm_g*AU_G`). |
+| §3.5 P69 housing | ⛔ **OBJECT PRECONDITION DOES NOT CLEAR.** The twin's only price level is `AU_PQ`. **P69a** (`ph_gap`/`dln_ph`/`a_ih_ph`/`c_eg`) is buildable but is a BLOCK BUILD; **P69b** (`a_ih_pnew`) is blocked on an absent deflator and is the **larger** leg (4.0× `a_ih_ph`, entering with a MINUS). **One step or neither.** |
+
+**⭑ NEW STANDING TRAP, and it is the one this pass paid for:** ⚠ **BEFORE calling any sign or phase
+change structural, read `equivalence_report.txt` §3.1.** Two legs — `eps_s`/CPI (lobes 2.6 % apart)
+and `eps_g`/imports (3.6 %) — pass tier 1 today and are **one step from a spurious flip**.
+
+**⛔ ADDED TO §7 (the principal's, not a session's):** the standing line *"Check Z FAILs at 24 vs its
+pinned 14, expected and not a gate"* has been hiding **three UNPORTED ratchet findings of a different
+class** since at least P67D: `unported:pQ` **ROSE 4 → 8**, `unported:housing` **ROSE 5 → 7**,
+`unported:supply` **= 7 and is NOT PINNED**. A ratchet may only fall.
+
+**✅ `equivalence_pin.txt` RE-ADJUDICATED:** nine stale lines retired (their tier-1 miss was PAID),
+nineteen live DEFECTs pinned OPEN with measured notes. **24 DEFECTs, 24 OPEN, 0 unpinned.** Nothing
+licensed; the ratchet is still at zero.
 
 ---
 
@@ -31,13 +65,17 @@ Check L clean; all chain/PF walls green; guards consistent on one tree.
 
 ## §1 STATE
 
-HEAD **`03ec7b67`**, **TREE DIRTY — P67C, P67D and the `eps_c` probe are UNCOMMITTED. The human
-commits; leave it dirty and report.** Twin `d62d3438fb25` → `c18a663544fa` (P67C) →
+HEAD **`976c1ede`** — P67C, P67D and the `eps_c` probe were **COMMITTED AND PUSHED 2026-08-25** at the
+principal's instruction. **The tree is DIRTY AGAIN with §1.-166 (the sweep, the P67E kill, the pin
+re-adjudication). The human commits; leave it dirty and report.** Twin `d62d3438fb25` → `c18a663544fa` (P67C) →
 **`6bedf259de8e`** (P67D). Param 299 → **300** (`au_uc_k_ss`).
 **Check Z `DEFECT 27 → 24`**; TIER-1 structural miss `17 → 12`; UNATTRIBUTED `28 → 24`; NEAR 23 → 29.
 ⚠ **Baseline is 34, not P64's 18** (RULING R4 removed sixteen stale excuses with NO model change,
 §1.-156). Landed: **P57–P66, P67B, P67C, P67D**. Killed: **P68**.
-Guards **V/T/X/L/R/S all PASS**. Check Z FAILs at 24 vs pinned 14 — expected, a diagnostic not a gate.
+Guards **V/T/X/L/R/S all PASS**. ⚠ **Check Z's "FAILs at 24 vs pinned 14 — expected, a diagnostic not
+a gate" IS NO LONGER THE WHOLE STORY (§1.-166(9)):** the pin is re-adjudicated (24 DEFECTs, 24 OPEN,
+0 unpinned) and **three of its 27 findings are UNPORTED RATCHET RISES of a different class** —
+`pQ` 4→8, `housing` 5→7, `supply` 7 unpinned. Those are the principal's.
 
 ## §2 ⭑⭑⭑ READ THIS FIRST — THE TWO LESSONS THAT COST THIS LADDER MOST
 
