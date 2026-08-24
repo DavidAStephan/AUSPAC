@@ -1,11 +1,45 @@
-% dd-twin policy block estimation — THE TAYLOR RULE (register §1.-79; the block was a
-% reduced-form AR(2) placeholder from §1.-70 to §1.-78). Runs with CWD =
-% dd_twin/blocks/ and cherrypicks to ../simulation/estimation/policy/ so AU_I_GAP,
-% AU_PIBAR and AU_PI_GAP all become ENDOGENOUS in the joint model.
+% dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79 built it;
+% rule P54 ports it). Runs with CWD = dd_twin/blocks/ and cherrypicks to
+% ../simulation/estimation/policy/ so AU_I_GAP, AU_PIBAR and AU_PI_GAP all become
+% ENDOGENOUS in the joint model.
+%
+% WHAT CHANGED AT P54 (driver NEXT_SESSION_dd_twin_IRF_REPLICATION.md §1 row 1, under
+% the §1.-136 FULL FIDELITY FIRST ruling). The rule's three speeds were NATIVE OLS
+% estimates from §1.-79; they are now PORTED — production's compiled lambda_i /
+% alpha_i_live / beta_u, READ from dynare/aux/model_object.json and re-expressed in the
+% twin's algebraically identical reduced form:
+%     au_taylor_rho  = lambda_i
+%     au_taylor_pi_r = (1 - lambda_i)*alpha_i_live
+%     au_taylor_u_r  = -(1 - lambda_i)*beta_u
+% The two forms are the SAME equation (au_pac.mod:2291); the twin writes the reduced one
+% because dyn_ols is linear in parameters and (1-rho)*alpha is not.
+%
+% ⚠⚠ NO 100x BRIDGE, AND ITS ABSENCE IS THE CORRECT PORT — verified, not assumed.
+% Production writes beta_u*(100*u_gap) because ITS u_gap is FRACTION class; the certified
+% column is unemployment_gap_pp = 100*u_gap (make_shock_csvs.m:123) and the twin's
+% AU_U_GAP is compared to it UNSCALED (parity/shock_legs.m:25), so 100*u_gap and
+% AU_U_GAP are the same object in percentage points and beta_u ports at face value.
+% AU_PI_GAP and pi_au_gap are both %/q. Carrying the 100* across would be a 100x error
+% of exactly the class the two-unit-classes doctrine exists to prevent.
+%
+% ⚠⚠⚠ THE NATIVE OLS IS KEPT AND RE-RUN EVERY CYCLE, and that is deliberate (rule P54
+% §4 F-1). The P48 archive template reads the superseded value out of
+% aux/twin_model_object.json — which the seal cycle RE-EXPORTS at the end of every
+% cycle, so by the next run the "archived native" IS the ported value. (Check it:
+% consumption_block_report.txt's ARCHIVED NATIVE au_ecm_pac_consumption +0.2006 is
+% byte-identical to its PORTED +0.2006 — the archive has already self-erased there, and
+% it survives only because those two coincide. The policy pair does NOT coincide.) A
+% native estimate that is RE-DERIVED FROM DATA every run cannot go stale, which is the
+% staleness doctrine's own answer, so the OLS runs first and the port overwrites it
+% before cherrypick. The native block is printed under a COMPARATOR header so
+% check_provenance.py (Check V) reads no provenance claim from a superseded number —
+% Check V compares EVERY tagged line against the live value, so a classified archive
+% line carrying a superseded number would be a hard FAIL, not a note.
 %
 % Reads ../data/dbase_updated.mat (written by the consumption block), so it runs AFTER
-% consumption. ⚠ It also reads AU_U_GAP and AU_PQ, both of which the BRIDGE supplies —
-% the supply block's estimation runs later and does not need to precede this.
+% consumption. It also reads AU_U_GAP and AU_PQ, both of which the BRIDGE supplies.
+% ⚠ blocks/financial.m DERIVES the 10y EH weights from au_taylor_rho and runs AFTER this
+% block — which is why the CHAIN is the unit of re-run, never a single block driver.
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_I_GAP_LAG = dbase.AU_I_GAP.lag(1);   % the Fix-C lag state, retained
@@ -19,24 +53,41 @@ ok       = find(isfinite(dbase.AU_I_GAP.data) & isfinite(dbase.AU_PI_GAP.data) .
               & isfinite(dbase.AU_U_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
+% ---- PORT: production values READ from model_object.json (never typed) --------------
+% R6 — read only; nothing here regenerates that artefact.
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+
+lambda_i     = pprod('lambda_i');       % au_pac.mod:2291 rate smoothing
+alpha_i_live = pprod('alpha_i_live');   % :1176 (= alpha_i; two assignments, last wins)
+beta_u       = pprod('beta_u');         % :1179 activity leg on the u-gap
+
+port = struct();
+port.au_taylor_rho   =  lambda_i;
+port.au_taylor_pi_r  =  (1 - lambda_i) * alpha_i_live;
+port.au_taylor_u_r   = -(1 - lambda_i) * beta_u;
+% The three anchor constants were TYPED LITERALS in policy.mod while build_dbase.m READ
+% the same three from model_object.json to build the AU_PIBAR series. Two copies of one
+% constant is the WALL 10 pattern this block's own header names; they are now READ here
+% too. Numerically a no-op today (the literals already equal the compiled values) — the
+% point is that they cannot silently diverge tomorrow.
+port.au_lambda_pibar = pprod('lambda_pibar');   % au_pac.mod:2335
+port.au_omega_pibar  = pprod('omega_pibar');
+port.au_pi_ss        = pprod('pi_ss_au');       % %/q; = 2.5%/yr, the RBA midpoint
+
 if isfolder(sprintf('%s/+policy', pwd())), rmdir('+policy', 's'); end
 if isfolder(sprintf('%s/policy', pwd())), rmdir('policy', 's'); end
 
 dynare('policy', 'nopreprocessoroutput', 'notime')
 
+% ---- NATIVE OLS first: re-derived from data, never remembered ------------------------
 dyn_ols(dbase, {}, {'AU_I_GAP_RULE'}, {}, ...
         {{'au_taylor_rho', 'au_taylor_pi_r', 'au_taylor_u_r'}}, rangeOLS);
 
-rho   = pval('au_taylor_rho');
-pi_r  = pval('au_taylor_pi_r');
-u_r   = pval('au_taylor_u_r');
-% Structural long-run coefficients, recovered from the reduced form. These — not the
-% reduced-form numbers — are what production's alpha_i_live and beta_u are comparable
-% with, and quoting the reduced form beside a structural comparator would be an object
-% mismatch of exactly the kind §1.-79 was opened to fix.
-alpha_lr = pi_r / (1 - rho);
-beta_lr  = -u_r / (1 - rho);   % sign flipped so it is comparable with beta_u > 0
-ii = strcmp(fieldnames(oo_.ols), 'AU_I_GAP_RULE');  %#ok<NASGU>
+nat_rho  = pval('au_taylor_rho');
+nat_pi_r = pval('au_taylor_pi_r');
+nat_u_r  = pval('au_taylor_u_r');
+nat_R2   = oo_.ols.AU_I_GAP_RULE.R2;
 se  = oo_.ols.AU_I_GAP_RULE.stderr;
 pnm = cell(numel(oo_.ols.AU_I_GAP_RULE.param_idxs),1);
 for k = 1:numel(pnm)
@@ -47,31 +98,49 @@ for k = 1:numel(pnm)
     end
 end
 se_of = @(nm) se(strcmp(pnm, nm));
+% Structural long-run coefficients of the NATIVE fit, recovered from the reduced form.
+% These — not the reduced-form numbers — are what production's alpha_i_live and beta_u
+% are comparable with; quoting the reduced form beside a structural comparator would be
+% an object mismatch of exactly the kind §1.-79 was opened to fix.
+nat_alpha = nat_pi_r / (1 - nat_rho);
+nat_beta  = -nat_u_r / (1 - nat_rho);   % sign flipped so it is comparable with beta_u > 0
 
-% WALL: the slack leg must come out NEGATIVE — a rise in unemployment must LOWER the
-% policy rate. It is written with a plus sign in the .mod precisely so that a
-% wrong-signed estimate cannot be disguised by the parameter's name (the fx_ok
-% lesson, ported to a new leg). This is the block's own negative control and it is
-% checked before anything downstream reads the rule.
-slack_ok = u_r < 0;
-% and the rule must be STABLE on its own: |rho| < 1.
+% ---- then the PORT overwrites, before anything downstream reads the rule -------------
+for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
+
+rho  = pval('au_taylor_rho');
+pi_r = pval('au_taylor_pi_r');
+u_r  = pval('au_taylor_u_r');
+
+% WALL: the slack leg that SHIPS must be NEGATIVE — a rise in unemployment must LOWER
+% the policy rate. It is written with a plus sign in the .mod precisely so that a
+% wrong-signed value cannot be disguised by the parameter's name (the fx_ok lesson,
+% ported to a new leg). It is asserted on the LIVE value, not on the native fit.
+slack_ok  = u_r < 0;
 stable_ok = abs(rho) < 1;
+% and the port must actually have landed: the live values must BE production's, to 1e-12.
+port_ok = abs(rho  - lambda_i) < 1e-12 ...
+       && abs(pi_r - (1 - lambda_i)*alpha_i_live) < 1e-12 ...
+       && abs(u_r  + (1 - lambda_i)*beta_u) < 1e-12;
+% the native fit's own sign control is retained as a COMPARATOR, not a wall
+nat_slack_ok = nat_u_r < 0;
 
 fid = fopen('policy_block_report.txt', 'w');
-fprintf(fid, 'dd-twin policy block — THE TAYLOR RULE (register §1.-79)\n');
+fprintf(fid, 'dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range %s..%s (DERIVED — AU_U_GAP ends a quarter before the panel)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)));
 
-fprintf(fid, '=== WHAT THIS REPLACES, AND WHY NOW =================================\n');
-fprintf(fid, 'From §1.-70 to §1.-78 this block was a reduced-form AR(2) that said of itself:\n');
-fprintf(fid, '"It is a DISCLOSED PLACEHOLDER and it is replaced — not extended — when the\n');
-fprintf(fid, 'nominal block migrates." §1.-78 promoted the missing rule from "the reason\n');
-fprintf(fid, 'parity 3''s crowding-out legs miss" (§1.-75) to THE REASON A WALL FAILS:\n');
-fprintf(fid, 'tot_parking WALL T6 fires because the twin''s slack gap never closes (AU_U_GAP\n');
-fprintf(fid, 'diverges to -2.60pp on a permanent ToT shock and is still widening), so the\n');
-fprintf(fid, 'wage host''s Phillips leg drives a permanent real-wage drift. A Phillips curve\n');
-fprintf(fid, 'is only well posed if the slack it reads MEAN-REVERTS.\n\n');
+fprintf(fid, '=== WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================\n');
+fprintf(fid, 'From §1.-70 to §1.-78 this block was a reduced-form AR(2) placeholder. §1.-78\n');
+fprintf(fid, 'promoted the missing rule from "the reason parity 3''s crowding-out legs miss"\n');
+fprintf(fid, '(§1.-75) to THE REASON A WALL FAILS: tot_parking WALL T6 fired because the twin''s\n');
+fprintf(fid, 'slack gap never closed, so the wage host''s Phillips leg drove a permanent real-wage\n');
+fprintf(fid, 'drift. A Phillips curve is only well posed if the slack it reads MEAN-REVERTS.\n');
+fprintf(fid, '§1.-79 migrated production''s FORM and estimated its three speeds natively.\n');
+fprintf(fid, 'P54 ports the SPEEDS: under the §1.-136 FULL FIDELITY FIRST ruling the twin is to\n');
+fprintf(fid, 'RECREATE production first and re-estimate later, so production''s compiled values\n');
+fprintf(fid, 'ship and the native fit becomes a comparator.\n\n');
 
 fprintf(fid, '=== ⚠⚠⚠ THE PRECONDITION FOUND AN OBJECT MISMATCH FIRST =============\n');
 fprintf(fid, 'Production''s i_gap is the NOMINAL cash-rate gap (au_pac.mod:110, :2261), and\n');
@@ -80,66 +149,99 @@ fprintf(fid, 'The twin''s AU_I_GAP was an EX-POST REAL gap from §1.-70 to §1.-
 fprintf(fid, 'header in build_dbase.m asserting "Same object class as production''s belief\n');
 fprintf(fid, 'state i_gap". It was not. A Taylor rule cannot be written on a real rate\n');
 fprintf(fid, 'without changing what its inflation coefficient means, so the OBJECT was\n');
-fprintf(fid, 'corrected first and measured on its own before this rule was added.\n\n');
+fprintf(fid, 'corrected first (§1.-79) and measured on its own before the rule was added.\n\n');
 
 fprintf(fid, '=== THE RULE, production''s form (au_pac.mod:2291) ===================\n');
 fprintf(fid, '  i_gap = lambda_i*i_gap(-1)\n');
 fprintf(fid, '        + (1-lambda_i)*(alpha_i_live*pi_au_gap(-1) - beta_u*(100*u_gap(-1)))\n');
 fprintf(fid, 'B1''s full swap put the activity leg on the UNEMPLOYMENT gap (MARTIN),\n');
 fprintf(fid, 'not the output gap, and the twin follows it.\n\n');
-fprintf(fid, '⚠⚠ THE 100x BRIDGE IS ABSENT HERE AND ITS ABSENCE IS THE CORRECT PORT.\n');
-fprintf(fid, 'Production writes 100*u_gap because ITS u_gap is FRACTION class. The twin''s\n');
-fprintf(fid, 'AU_U_GAP is already in PERCENTAGE POINTS (supply block, §1.-75/-76 — sd\n');
-fprintf(fid, '0.33pp, not 0.0033). Carrying the 100* across would be a 100x error of exactly\n');
-fprintf(fid, 'the class the two-unit-classes doctrine exists to prevent. AU_PI_GAP is %%/q,\n');
-fprintf(fid, 'production''s own class, so that leg needs no bridge either. [stated]\n\n');
+fprintf(fid, '⚠⚠ THE 100x BRIDGE IS ABSENT AND ITS ABSENCE IS THE CORRECT PORT — verified,\n');
+fprintf(fid, 'not assumed. The certified column is unemployment_gap_pp = 100*u_gap\n');
+fprintf(fid, '(make_shock_csvs.m:123) and the twin''s AU_U_GAP is compared to it UNSCALED\n');
+fprintf(fid, '(parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS\n');
+fprintf(fid, 'and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %%/q. [stated]\n\n');
 
-fprintf(fid, 'ESTIMATED (reduced form — dyn_ols is linear in parameters and (1-rho)*alpha\n');
-fprintf(fid, 'is not):\n');
-fprintf(fid, '  au_taylor_rho            = %+.10f  (s.e. %.6f)\n', rho,  se_of('au_taylor_rho'));
-fprintf(fid, '  au_taylor_pi_r           = %+.10f  (s.e. %.6f)\n', pi_r, se_of('au_taylor_pi_r'));
-fprintf(fid, '  au_taylor_u_r            = %+.10f  (s.e. %.6f)\n', u_r,  se_of('au_taylor_u_r'));
-fprintf(fid, '  R2                       = %.6f\n\n', oo_.ols.AU_I_GAP_RULE.R2);
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, 'THE LIVE VALUES. Production''s compiled constants, re-expressed in the twin''s\n');
+fprintf(fid, 'algebraically identical reduced form:\n');
+fprintf(fid, '  %-24s = %+.10f   <- lambda_i\n',                       'au_taylor_rho',  rho);
+fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_i)*alpha_i_live\n',      'au_taylor_pi_r', pi_r);
+fprintf(fid, '  %-24s = %+.10f   <- -(1-lambda_i)*beta_u\n',           'au_taylor_u_r',  u_r);
+fprintf(fid, 'production''s own three, READ (printed without "=" — they are not twin\n');
+fprintf(fid, 'parameters and must not be read as a provenance claim about one):\n');
+fprintf(fid, '  lambda_i     (au_pac.mod:2291)   %+.10f\n', lambda_i);
+fprintf(fid, '  alpha_i_live (au_pac.mod:1176)   %+.10f\n', alpha_i_live);
+fprintf(fid, '  beta_u       (au_pac.mod:1179)   %+.10f\n', beta_u);
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
 
-fprintf(fid, 'STRUCTURAL long-run coefficients, recovered — these are what production''s\n');
-fprintf(fid, 'numbers are comparable with, and the reduced form is NOT:\n');
-fprintf(fid, '  smoothing   rho          = %+.6f   vs production lambda_i     = 0.9576\n', rho);
-fprintf(fid, '  inflation   alpha        = %+.6f   vs production alpha_i_live = 0.3001\n', alpha_lr);
-fprintf(fid, '  slack       beta_u       = %+.6f   vs production beta_u       = 0.6440\n', beta_lr);
-fprintf(fid, '  ⚠ COMPARATORS, never walls (ruled 2026-08-18). A number outside these\n');
-fprintf(fid, '    obliges re-verification and disclosure, not tuning.\n\n');
-
-fprintf(fid, 'WALLS (this block''s own, checked before anything downstream reads the rule):\n');
-fprintf(fid, '  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy\n');
-fprintf(fid, '  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed\n');
-fprintf(fid, '  estimate cannot be disguised by the parameter''s name (the fx_ok lesson,\n');
-fprintf(fid, '  ported to a new leg) : %s\n', string(slack_ok));
-fprintf(fid, '  STABILITY: |rho| < 1 : %s\n\n', string(stable_ok));
-
-fprintf(fid, '=== THE NOMINAL ANCHOR =============================================\n');
-fprintf(fid, 'AU_PIBAR is production''s own law (au_pac.mod:2335) at production''s own\n');
-fprintf(fid, 'compiled constants, READ from dynare/aux/model_object.json in build_dbase.m\n');
-fprintf(fid, 'rather than typed (R6 — read only, never regenerated):\n');
-fprintf(fid, '  au_lambda_pibar          = %+.6f\n', pval('au_lambda_pibar'));
-fprintf(fid, '  au_omega_pibar           = %+.6f\n', pval('au_omega_pibar'));
-fprintf(fid, '  au_pi_ss                 = %+.6f %%/q  (= 2.5%%/yr, the RBA midpoint)\n', pval('au_pi_ss'));
-fprintf(fid, 'With the rule this closes §1.-74''s disclosed NOMINAL INDETERMINACY ("wages\n');
-fprintf(fid, 'homogeneous in prices and prices in wages => the nominal LEVEL has a unit\n');
-fprintf(fid, 'root"). The anchor DE-ANCHORS with lagged realized inflation at omega, so it\n');
-fprintf(fid, 'is a target with slack in it, not a hard peg — production''s own design.\n');
+fprintf(fid, 'THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED\n');
+fprintf(fid, 'LITERALS in policy.mod while build_dbase.m read the same three from\n');
+fprintf(fid, 'model_object.json to build the AU_PIBAR SERIES — two copies of one constant,\n');
+fprintf(fid, 'the WALL 10 pattern. P54 makes both sides read. Numerically a no-op today.\n');
+fprintf(fid, '  %-24s = %+.10f\n', 'au_lambda_pibar', pval('au_lambda_pibar'));
+fprintf(fid, '  %-24s = %+.10f\n', 'au_omega_pibar',  pval('au_omega_pibar'));
+fprintf(fid, '  %-24s = %+.10f   (%%/q; = 2.5%%/yr, the RBA midpoint)\n', 'au_pi_ss', pval('au_pi_ss'));
+fprintf(fid, '⭑ AND PRODUCTION''S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger''s\n');
+fprintf(fid, 'C-3 (equivalence_ledger.txt rows UP-policy / UP-policy-pibar) says the twin''s\n');
+fprintf(fid, '"endogenous AU_PIBAR with indexation" differs from "production''s exogenous\n');
+fprintf(fid, 'pibar_au". Against the compiled model that is FALSE: pibar_au is ENDOGENOUS\n');
+fprintf(fid, '(model_object.json; au_pac.mod:2335) and its law is this one, term for term, at\n');
+fprintf(fid, 'these same three constants, indexing to the same object (production''s pi_au is\n');
+fprintf(fid, 'CPI inflation; the twin''s 100*diff(log(AU_PQ)) is CPI inflation, AU_PQ = au_cpi,\n');
+fprintf(fid, 'build_dbase.m:173). The anchor is ALREADY a faithful port and there is no\n');
+fprintf(fid, '"exogenous target object" to move to. The ledger is a RULED artefact and is NOT\n');
+fprintf(fid, 'edited here; the finding is raised in FINDINGS_P54.md §5. [stated]\n');
 fprintf(fid, '⚠ ibar is NOT wired to pibar. Production keeps them independent and register\n');
 fprintf(fid, '§5.47 ruled that Fisher wiring "not worth doing"; porting it would be porting a\n');
 fprintf(fid, 'wiring production ruled against.\n\n');
 
+fprintf(fid, '=== NATIVE OLS — COMPARATOR ONLY, NOT THE LIVE VALUE =================\n');
+fprintf(fid, 'RE-RUN EVERY CYCLE, never archived: an estimate re-derived from data cannot go\n');
+fprintf(fid, 'stale, and the P48 archive template reads the superseded value out of\n');
+fprintf(fid, 'twin_model_object.json — which the seal cycle re-exports, so by the next run the\n');
+fprintf(fid, '"archive" is the PORTED value (visible today in consumption_block_report.txt,\n');
+fprintf(fid, 'whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).\n');
+fprintf(fid, 'Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):\n');
+fprintf(fid, '  au_taylor_rho    native  %+.10f  (s.e. %.6f)\n', nat_rho,  se_of('au_taylor_rho'));
+fprintf(fid, '  au_taylor_pi_r   native  %+.10f  (s.e. %.6f)\n', nat_pi_r, se_of('au_taylor_pi_r'));
+fprintf(fid, '  au_taylor_u_r    native  %+.10f  (s.e. %.6f)\n', nat_u_r,  se_of('au_taylor_u_r'));
+fprintf(fid, '  R2               native  %.6f\n', nat_R2);
+fprintf(fid, 'STRUCTURAL long-run coefficients of the native fit, against what SHIPS:\n');
+fprintf(fid, '  smoothing   rho     native %+.6f   ->  PORTED %+.6f\n', nat_rho,   rho);
+fprintf(fid, '  inflation   alpha   native %+.6f   ->  PORTED %+.6f   (x%.3f)\n', ...
+        nat_alpha, alpha_i_live, alpha_i_live/nat_alpha);
+fprintf(fid, '  slack       beta_u  native %+.6f   ->  PORTED %+.6f   (x%.3f)\n', ...
+        nat_beta,  beta_u, beta_u/nat_beta);
+fprintf(fid, '  ⚠ The native fit''s inflation response is %.2fx production''s and its slack\n', ...
+        nat_alpha/alpha_i_live);
+fprintf(fid, '    response %.2fx. Under §1.-136 these are COMPARATORS, and the re-estimation\n', ...
+        nat_beta/beta_u);
+fprintf(fid, '    phase — not this port — is where they are re-litigated against the\n');
+fprintf(fid, '    recreated baseline. A number outside a comparator obliges re-verification\n');
+fprintf(fid, '    and disclosure, never tuning (ruled 2026-08-18).\n');
+fprintf(fid, '  native slack-sign control (au_taylor_u_r < 0) : %s\n\n', string(nat_slack_ok));
+
+fprintf(fid, 'WALLS (asserted on the LIVE values, before anything downstream reads the rule):\n');
+fprintf(fid, '  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy\n');
+fprintf(fid, '  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed\n');
+fprintf(fid, '  value cannot be disguised by the parameter''s name (the fx_ok lesson, ported\n');
+fprintf(fid, '  to a new leg) : %s\n', string(slack_ok));
+fprintf(fid, '  STABILITY: |rho| < 1 : %s\n', string(stable_ok));
+fprintf(fid, '  PORT LANDED : %s\n\n', string(port_ok));
+
 fprintf(fid, 'DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin\n');
 fprintf(fid, 'declare their own PERCEIVED AR law for AU_I_GAP; this file declares the\n');
 fprintf(fid, 'REALIZED law. Production makes the same split and it IS the insulated-belief-\n');
-fprintf(fid, 'VAR property (register §5, closed). ⚠ They no longer coincide numerically —\n');
-fprintf(fid, 'the companions keep a reduced AR while the realized law gains two reaction\n');
-fprintf(fid, 'legs. That is production''s own configuration, disclosed rather than repaired.\n');
+fprintf(fid, 'VAR property (register §5, closed). The perceived/realized wedge is production''s\n');
+fprintf(fid, 'own configuration (ledger UP-belief), disclosed rather than repaired — and the\n');
+fprintf(fid, 'belief architecture is the LAST row of the port order, after the companions exist.\n');
+fprintf(fid, '⚠ CONSUMER: blocks/financial.m DERIVES the 10y EH weights au_i10y_i0/au_i10y_i1\n');
+fprintf(fid, 'from au_taylor_rho and runs AFTER this block, so the rho move propagates there.\n');
+fprintf(fid, 'That is why the CHAIN is the unit of re-run, never a single block driver.\n');
 
-if slack_ok && stable_ok
-    fprintf(fid, '\nPOLICY BLOCK: ESTIMATED\n');
+if slack_ok && stable_ok && port_ok
+    fprintf(fid, '\nPOLICY BLOCK: PORTED\n');
 else
     fprintf(fid, '\nPOLICY BLOCK: WALL FAILURE\n');
 end
@@ -150,5 +252,5 @@ cherrypick('policy', fullfile('..', 'simulation', 'estimation', 'policy'), ...
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 
-fprintf('policy block: estimated, cherrypicked\n');
+fprintf('policy block: PORTED, cherrypicked\n');
 type('policy_block_report.txt');

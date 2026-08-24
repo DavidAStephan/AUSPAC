@@ -59,6 +59,8 @@
 // the fact that inference happens to agree here is not a reason to rely on it.
 
 @#define pac_params = ["au_beta_discount_n", "au_ecm_pac_n", "au_n_pac_L1", "au_n_dy"]
+// P60 (R3): production's further host lags and its gap leg — PORTED, set by employment.m, not in pac_params
+// (nls holds them fixed). au_n_dy stays declared and is RETIRED at 0: production has no GDP-growth leg.
 @#define pac_vals   = [0.98, 0.20, 0.10, 0.20]
 
 eparams_n = struct();
@@ -72,6 +74,8 @@ AU_N_O
 AU_N_tmp
 AU_N_TARGET
 AU_Y_GAP
+AU_DLN_N1
+AU_DLN_N2
 ;
 
 varexo
@@ -93,6 +97,9 @@ au_emp_tar_const
 au_emp_scale
 a_n_y_w
 au_ygap_ar_L1
+au_n_pac_L2
+au_n_pac_L3
+au_n_ygap_sr
 ;
 
 @#for el in 1:length(pac_params)
@@ -105,10 +112,17 @@ au_emp_tar_const = 0.0;
 au_emp_scale     = 1.0;   // starting value only; dyn_ols estimates it (see below)
 au_ygap_ar_L1    = 0.85;
 
-// IMPOSED, and it is production's OWN number with NO unit bridge: a_n_y = 0.257 loads
-// yhat_nm_dem, a FRACTION-class output gap, and AU_Y_GAP is fraction class too
-// (build_dbase.m). The one loading in the whole twin that ports verbatim.
-a_n_y_w = 0.257;
+// ⚠⚠ CORRECTED AT P60 (R3): this read "production's OWN number with NO unit bridge:
+// a_n_y = 0.257 loads yhat_nm_dem ... ports verbatim" [superseded]. Production loads
+// (yhat_nm_dem(-1)/w_qn_nm)*a_n_y (au_pac.mod:2199) — the NON-MINING gap — so the twin's
+// weight on the AGGREGATE gap is a_n_y/w_qn_nm = 0.257/0.583 = 0.4408, the same
+// aggregate->non-mining bridge P55 applied to a_pQ_y. Both sides fraction class: no /100.
+// Placeholder; DERIVED in employment.m from model_object.json.
+a_n_y_w = 0.4408;
+// P60 placeholders, set by employment.m (READ from model_object.json):
+au_n_pac_L2  = -0.0048;   // b2_n
+au_n_pac_L3  =  0.0201;   // b3_n
+au_n_ygap_sr = -0.0396;   // b5_n / w_qn_nm
 
 // The companion: the O-target's growth, and NOTHING ELSE. Log GDP is deliberately
 // NOT a second member, even though the agents' forecast of desired employment is a
@@ -160,10 +174,29 @@ model;
   // ESTIMATED; production loads b5_n = -0.0231 on the output GAP, the twin loads
   // GDP GROWTH — a different object, disclosed. Production's b2_n/b3_n/b4_n further
   // AR lags are not ported (b4_n is itself zero).
+  // P60 (R3): production's host (au_pac.mod:2257) — speeds b0_n/b1_n, the further lags
+  // b2_n/b3_n (b4_n = 0) as SEPARATE additive regressors (§1.-73), and its contemporaneous
+  // gap leg b5_n on the non-mining gap = AU_Y_GAP/w_qn_nm. au_n_dy (GDP growth, the twin's
+  // own object) is RETIRED at 0 — production has no such leg.
+  // ⚠⚠ THE DEEP LAGS ARE DECLARED STATES, NOT INLINE diff(log(AU_N(-k))) (P60, pass 1 killed
+  // at calibrateresiduals): the inversion harness truncates the dbase to the window before
+  // Dynare builds its lag auxiliaries, so any lag deeper than TWO quarters is NaN at the
+  // window's first rows (AUX_DIFF_LAG_622/629, p60_nan_probe). AU_DLN_N1 = diff(log(AU_N(-1)))
+  // needs t-2 (the business_inv precedent, fine); AU_DLN_N2 = AU_DLN_N1(-1) is a declared
+  // state whose history employment.m puts on the dbase, so the host's b2_n/b3_n legs read
+  // AU_DLN_N2 and AU_DLN_N2(-1) with no auxiliary deeper than the harness supports.
+  [name='AU_DLN_N1']
+  AU_DLN_N1 = diff(log(AU_N(-1)));
+  [name='AU_DLN_N2']
+  AU_DLN_N2 = AU_DLN_N1(-1);
+
   [name='AU_EMP_PAC']
   diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1)))
   + au_n_pac_L1*diff(log(AU_N(-1)))
+  + au_n_pac_L2*AU_DLN_N2
+  + au_n_pac_L3*AU_DLN_N2(-1)
   + pac_expectation(pac_n)
+  + au_n_ygap_sr*AU_Y_GAP
   + au_n_dy*diff(log(AU_YER))
   + res_AU_N;
 

@@ -3,6 +3,8 @@ varexo
 	AU_HD_GAP
 	AU_IH_O
 	AU_I_GAP
+	AU_POP_L
 	AU_YER
+	AU_Y_GAP
 	res_AU_IH
 	res_AU_IH_O;

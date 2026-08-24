@@ -17,7 +17,7 @@ pe_pq_pigap = h_pac_pq_component5_constant + h_pac_pq_component5_var_AUX_DIFF_10
 pe_pq_ugap = h_pac_pq_component6_constant + h_pac_pq_component6_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component6_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component6_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component6_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_pq_component6_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component6_var_AU_U_GAP_lag_1*AU_U_GAP(-1);
 
 [name='AU_PRICE_PAC']
-diff(log(AU_PQ)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ(-1)))+au_pq_pac_L1*diff(log(AU_PQ(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+a_pQ_w_w*pe_pq_piw+a_pQ_i_w*pe_pq_igap+a_pQ_y_w*pe_pq_ygap+a_pQ_pi_w*pe_pq_pigap+a_pQ_u_w*pe_pq_ugap+au_pq_ulc_sr*diff(log(AU_COE/AU_YER))+res_AU_PQ;
+diff(log(AU_PQ)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ(-1)))+au_pq_pac_L1*diff(log(AU_PQ(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+a_pQ_w_w*pe_pq_piw+a_pQ_i_w*pe_pq_igap+a_pQ_y_w*pe_pq_ygap+a_pQ_pi_w*pe_pq_pigap+a_pQ_u_w*pe_pq_ugap+au_pq_ulc_sr*diff(log(AU_COE/AU_YER))-AU_PIBAR*au_pq_ulc_sr/100+AU_Y_GAP*au_pq_ygap_sr+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ;
 
 [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
 AU_PQ_O = res_AU_PQ_O+au_price_tar_const+au_pq_ulc*(log(AU_W(-1))-AU_PROD_TR(-1));

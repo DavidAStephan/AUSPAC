@@ -19,6 +19,22 @@ if isfolder(sprintf('%s/business_inv', pwd())), rmdir('business_inv', 's'); end
 
 dynare('business_inv', 'nopreprocessoroutput', 'notime')
 
+% ---- P62 (R3): production values READ from model_object.json (never typed) ------------
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+set_param_value('au_ib_nm_pac_L2', pprod('b2_ib'));
+set_param_value('au_binv_kacc',    pprod('lambda_kacc'));
+set_param_value('au_theta_kq',     pprod('theta_kq'));
+% the declared lag state and the q-gap, with observed HISTORY on the dbase
+dln_ib = [NaN; diff(log(dbase.AU_IB_NM.data))];
+dbase.AU_DLN_IB1 = dseries([NaN; dln_ib(1:end-1)], dbase.dates(1), 'AU_DLN_IB1');
+q_raw  = dbase.AU_ELS_L.data - pprod('theta_kq')*dbase.AU_RKB_GAP.data/100 - log(dbase.AU_KB.data);
+q_launch = q_raw(find(isfinite(q_raw), 1, 'last'));
+assert(isfinite(q_launch), 'P62: no finite launch value for the q-gap');
+set_param_value('au_q_gap_launch', q_launch);
+dbase.AU_Q_GAP = dseries(q_raw - q_launch, dbase.dates(1), 'AU_Q_GAP');
+assert(abs(dbase.AU_Q_GAP.data(find(isfinite(dbase.AU_Q_GAP.data),1,'last'))) < 1e-12, 'P62: AU_Q_GAP not zero at launch');
+
 % Target: constant estimated, scale elasticity imposed at 1 (in the .mod). The DEMAND
 % ACCELERATOR is a HOST leg (au_binv_ygap) and is estimated by NLS with the rest of the
 % host — production puts it there too (§1.-77). ⚠ It loads the CHANGE in the output gap,
@@ -43,6 +59,16 @@ pac.initialize('pac_binv');
 pac.update.expectation('pac_binv');
 pac.estimate.nls('AU_BINV_PAC', eparams_b, dbase, rangePAC, 'annealing');
 
+% ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
+nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_yg_b = pval('au_binv_ygap');
+set_param_value('au_ecm_pac_binv', pprod('b0_ib'));
+set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
+set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
+pac.update.expectation('pac_binv');
+port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
+       && abs(pval('au_binv_ygap') - pprod('b3_ib')/pprod('w_qn_nm')) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
+       && abs(pval('au_binv_kacc') - pprod('lambda_kacc')) < 1e-12;
+
 try
     pac.print('pac_binv', 'AU_BINV_PAC');
     pacprint_ok = true;
@@ -58,9 +84,25 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'form: Design II BECAUSE production''s sigma_nm = 0.5366 is LIVE — the target\n');
 fprintf(fid, 'carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.\n\n');
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P62 under R3) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_ib\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_ib\n', 'au_ib_nm_pac_L1', pval('au_ib_nm_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)\n', 'au_ib_nm_pac_L2', pval('au_ib_nm_pac_L2'));
+fprintf(fid, '  %-24s = %+.10f   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))\n', 'au_binv_ygap', pval('au_binv_ygap'));
+fprintf(fid, '  %-24s = %+.10f   <- lambda_kacc on AU_Q_GAP(-1)\n', 'au_binv_kacc', pval('au_binv_kacc'));
+fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq', pval('au_theta_kq'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, 'derived (the q-gap''s launch value — a re-centring CONSTANT, no economics; P57 class):\n');
+fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)\n', 'au_q_gap_launch', pval('au_q_gap_launch'));
+fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+fprintf(fid, '  au_ecm_pac_binv native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_b, pval('au_ecm_pac_binv'), pval('au_ecm_pac_binv')/nat_ec_b);
+fprintf(fid, '  au_ib_nm_pac_L1 native %+.10f   ported %+.10f\n', nat_L1_b, pval('au_ib_nm_pac_L1'));
+fprintf(fid, '  au_binv_ygap    native %+.10f   ported %+.10f\n', nat_yg_b, pval('au_binv_ygap'));
+fprintf(fid, '⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production''s ln_K_nm is\n');
+fprintf(fid, '  non-mining. AU_RKB_GAP/100 stands for rKB_hat (the block''s own bridge, sigma_nm_w).\n');
+fprintf(fid, 'NOT PORTED, S-3: rho_ib_aux %+.4f (target AR; LR %.2fx impact); tau_CIT_gap (no CIT series).\n\n', pprod('rho_ib_aux'), 1/(1-pprod('rho_ib_aux')));
 fprintf(fid, 'estimated:\n');
-for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1', ...
-          'au_ecm_pac_binv','au_ib_nm_pac_L1'}
+for nm = {'au_binv_tar_const','au_ib_nm_o_drift','au_ib_nm_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nperceived companion law (estimated here, NOT cherrypicked — the LIVE AU_RKB_GAP law\n');
@@ -81,8 +123,7 @@ fprintf(fid, '           + b3_ib*(yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm    
 fprintf(fid, 'with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend\n');
 fprintf(fid, 'and the user cost. Trend in the target, actual in the short-run leg — the §1.-76\n');
 fprintf(fid, 'rule, now applied to a third block.\n');
-fprintf(fid, '  %-24s = %+.10f   (ESTIMATED; production CALIBRATES b3_ib = 0.69 — a\n', 'au_binv_ygap', pval('au_binv_ygap'));
-fprintf(fid, '                              comparator, never a wall)\n');
+fprintf(fid, '  %-24s = %+.10f   (PORTED at P62 = b3_ib/w_qn_nm; was ESTIMATED [superseded])\n', 'au_binv_ygap', pval('au_binv_ygap'));
 fprintf(fid, '\n⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG''S FORM, AND THE CORRECTION IS LOAD-BEARING.\n');
 fprintf(fid, '§1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed\n');
 fprintf(fid, 'one deviation from production: the LAG. That was the wrong deviation to name.\n');
@@ -140,7 +181,7 @@ fprintf(fid, 'The consequence is arithmetic: long-run desired capital solves\n')
 fprintf(fid, 'k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is\n');
 fprintf(fid, '0.5366/0.65 = 0.8255 rather than sigma_nm = 0.5366 — a 53.8%% amplification.\n');
 fprintf(fid, 'The labour-supply elasticity is 1 either way, so the BGP is unaffected.\n');
-fprintf(fid, '\nBUSINESS INV BLOCK: ESTIMATED\n');
+fprintf(fid, '\nBUSINESS INV BLOCK: PORTED\n');
 fclose(fid);
 
 % AU_RKB_GAP is NOT cherrypicked here any more (§1.-74 Phase A): its REALIZED law now
@@ -153,7 +194,7 @@ fclose(fid);
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
 cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_inv'), ...
-    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET'}, false);
+    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET', 'AU_DLN_IB1', 'AU_Q_GAP'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('business_inv block: estimated, cherrypicked\n');

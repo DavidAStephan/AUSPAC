@@ -22,6 +22,16 @@ if isfolder(sprintf('%s/mining', pwd())), rmdir('mining', 's'); end
 
 dynare('mining', 'nopreprocessoroutput', 'notime')
 
+% ---- P63 (R3): production values READ from model_object.json (never typed) ------------
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+assert(pprod('sigma_ibm') == 0, 'P63: production sigma_ibm is nonzero — a rate leg must be ported into the target.');
+set_param_value('au_lambda_q_us', pprod('lambda_q_us'));
+for nm = {'lambda_pcom','rho_pcom','b_us_pcom','delta_k_m','g_y','kappa_qk_m'}
+    set_param_value(['au_' nm{1}], pprod(nm{1}));
+end
+for k = 4:16, set_param_value(sprintf('au_w_ttb%d', k), pprod(sprintf('w_ttb%d', k))); end
+
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
@@ -44,6 +54,15 @@ pac.initialize('pac_mining');
 pac.update.expectation('pac_mining');
 pac.estimate.nls('AU_MINING_PAC', eparams_m, dbase, rangePAC, 'annealing');
 
+% ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
+nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_m = pval('au_ib_m_pcom_sr');
+set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
+set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
+set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_L)
+pac.update.expectation('pac_mining');
+port_ok = abs(pval('au_ecm_pac_mining') - pprod('b0_ibm')) < 1e-12 && abs(pval('au_ib_m_pac_L1') - pprod('b1_ibm')) < 1e-12 ...
+       && abs(pval('au_ib_m_pcom_sr') - pprod('b3_ibm')) < 1e-12 && abs(pval('au_lambda_pcom') - pprod('lambda_pcom')) < 1e-12;
+
 % pac.print is what writes the .inc artefacts read below. It is guarded because it
 % crashes on COMPOSITE targets (print_expectations.m:442, measured on consumption);
 % mining's target is simple, so this is expected to succeed — the guard is there so
@@ -64,9 +83,27 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED fr
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
         M_.pac.pac_mining.kind);
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_ibm\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_ibm\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)\n', 'au_lambda_pcom', pval('au_lambda_pcom'));
+fprintf(fid, '  %-24s = %+.10f   <- rho_pcom (:3085)\n', 'au_rho_pcom', pval('au_rho_pcom'));
+fprintf(fid, '  %-24s = %+.10f   <- lambda_q_us (:2323): the US gap''s own law, so the projection does not hold it flat\n', 'au_lambda_q_us', pval('au_lambda_q_us'));
+fprintf(fid, '  %-24s = %+.10f   <- b_us_pcom on AU_YHAT_US/100 (percent gap -> fraction growth)\n', 'au_b_us_pcom', pval('au_b_us_pcom'));
+fprintf(fid, '  %-24s = %+.10f   <- delta_k_m (mining PIM)\n', 'au_delta_k_m', pval('au_delta_k_m'));
+fprintf(fid, '  %-24s = %+.10f   <- kappa_qk_m (capacity returns to reproducible capital)\n', 'au_kappa_qk_m', pval('au_kappa_qk_m'));
+fprintf(fid, '  au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum %.6f\n', sum(arrayfun(@(k) pval(sprintf('au_w_ttb%d',k)), 4:16)));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+fprintf(fid, '  au_ecm_pac_mining native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
+fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   ported %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
+fprintf(fid, '  au_ib_m_pcom_sr   native %+.10f   ported %+.10f\n', nat_pc_m, pval('au_ib_m_pcom_sr'));
+fprintf(fid, 'NOT PORTED, S-3: b_cn_pcom %+.4f on the China gap (no series); rho_ibm_aux %+.4f (target AR).\n', pprod('b_cn_pcom'), pprod('rho_ibm_aux'));
+fprintf(fid, 'HISTORY CONVENTION: AU_PCOM_BAR = AU_PCOM_L on the panel (gap zero, launch gap zero); the capacity\n');
+fprintf(fid, 'chain AU_DLN_KM/AU_QNM_CYC is built in data/build_dbase.m from AU_IB_M with a zero start.\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_mining_tar_const','au_ib_m_o_drift', ...
-          'au_ecm_pac_mining','au_ib_m_pac_L1','au_ib_m_pcom_sr'}
+for nm = {'au_mining_tar_const','au_ib_m_o_drift'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -83,10 +120,7 @@ fprintf(fid, '  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price c
 fprintf(fid, '  without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to\n');
 fprintf(fid, '  a driftless trend). Full argument beside the equation in mining.mod. It was\n');
 fprintf(fid, '  100%% of the mining target''s +0.9961%%/q projection drift (§1.-81).\n');
-fprintf(fid, '\ncomparators (production values; WARNINGS, never walls):\n');
-fprintf(fid, '  au_ecm_pac_mining vs b0_ibm       : %+.4f vs +0.1269\n', pval('au_ecm_pac_mining'));
-fprintf(fid, '  au_ib_m_pac_L1    vs b1_ibm       : %+.4f vs +0.0742\n', pval('au_ib_m_pac_L1'));
-fprintf(fid, '  au_ib_m_pcom_sr   vs b3_ibm       : %+.4f vs +0.0986\n', pval('au_ib_m_pcom_sr'));
+fprintf(fid, '\n(the old "comparators vs production" table is the NATIVE FIT section above since P63)\n');
 fprintf(fid, '\nOUTSIDE the target, disclosed: ln_Leff_cyc (production''s third driver). No supply\n');
 fprintf(fid, 'block exists in the twin, so the mining EC pins the commodity trend alone.\n');
 fprintf(fid, 'NOT declared: any kind-ll gap component. Production''s sigma_ibm = 0, so mining''s\n');
@@ -112,11 +146,11 @@ fprintf(fid, 'because production writes ln_Leff_cyc into ib_m_hat with coefficie
 fprintf(fid, '(au_pac.mod:2389): desired mining capital scales one-for-one with the effective\n');
 fprintf(fid, 'labour-supply input, so capital DEEPENS with population, the NAIRU, participation\n');
 fprintf(fid, 'and hours. This is one of three legs of the twin''s first SUPPLY -> DEMAND channel.\n');
-fprintf(fid, '\nMINING BLOCK: ESTIMATED\n');
+fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_PCOM_L'}, false);
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

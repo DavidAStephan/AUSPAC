@@ -1,0 +1,108 @@
+dd-twin employment — SIMPLE kind=dd PAC target (production's n_nm)
+run stamp: 2026-08-24 14:04:51
+estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
+
+declared kind =    (§1.-46: never left to inference, even where inference agrees)
+
+PER-BLOCK PRECONDITION (§1.-72), read off the compiled model — and this block is
+the case that gives the ruling a THIRD outcome:
+  a_n_i = 0   a_n_pi = 0   a_n_u = 0                 -> DEAD, as in mining
+  a_n_y = 0.257 (= 1 - rho_n_aux) on yhat_nm_dem     -> LIVE, on a stationary GAP
+  a_n_rw = -0.0159 on ln_rw_level/100 => 1.6e-4      -> live, NOT declared (§1.-99)
+  a_n_pop = 1 on dln_pop_bar                        -> LIVE and the LARGEST loading
+  WHERE EACH LOADING ENDED UP (read the table for what is LEFT OVER, not only for
+  what is wired — the §1.-97 lesson):
+    a_n_y   -> AU_Y_GAP (§1.-75)   a_n_i / a_n_pi / a_n_u -> DEAD in production
+    a_n_pop -> a MEASURED DEBT (§1.-99: ported, KILLED at K7, reverted)
+    a_n_rw  -> NOT DECLARED; its inherited raw-coefficient reason is retired
+  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-99 WAS "SIMPLE target
+  ... the twin CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —
+  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for
+  several sessions while this paragraph said otherwise.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P60 under R3) ====
+  au_ecm_pac_n             = +0.5034000000   <- b0_n
+  au_n_pac_L1              = +0.2391000000   <- b1_n
+  au_n_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
+  au_n_pac_L3              = +0.0201000000   <- b3_n (third lag; b4_n = 0 asserted)
+  au_n_ygap_sr             = -0.0396226415   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)
+  a_n_y_w                  = +0.4408233276   <- a_n_y / w_qn_nm  ⚠ CORRECTION: was typed 0.257 without the 1/w_qn_nm
+  au_n_dy                  = +0.0000000000   <- RETIRED: production has no GDP-growth host leg
+  PORT LANDED (live values equal production's to 1e-12) : true
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_n  native +0.0896894073   ported +0.5034000000   ratio 5.61x
+  au_n_pac_L1   native +0.1456834369   ported +0.2391000000
+  au_n_dy       native +0.3605765740   retired 0
+NOT PORTED, S-3, sized: rho_n_aux +0.7430 (target AR; LR gap response 1/(1-rho) = 3.89x impact — the pQ
+  S-3(a) class); a_n_pop +1.0000 (§1.-99 KILLED, licensed on eps_pop_bar); a_n_rw -0.0159 on AU_RW_L(-1)
+  (a marginal kind-ll contribution; recorded, not risked).
+
+estimated:
+  au_emp_tar_const         = +0.0124544569
+  au_emp_scale             = +0.9968980400
+  au_n_o_drift             = +0.0044309079
+  au_n_o_ar_L1             = +0.0766456380
+  au_ygap_ar_L1            = +0.8500000000
+
+⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.
+Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was
+the ONE twin target elasticity that was estimated — 0.6661 — disclosed at §1.-73
+with its reason: "the twin has no productivity trend to impose unit homogeneity
+against; imposing 1 would make employment grow at GDP's rate". THAT REASON IS
+VOID: the twin has a supply block, and production's own decomposition is
+ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x
+participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting
+only the GAP on top of it. The driver is now AU_NSTAR_L.
+THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at
+  au_emp_scale = +0.9968980400  against the theory value of 1.
+Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is
+an identity, not a regression), and the twin's data does not reject it. That is a
+stronger statement than imposing it would have been, and imposing would have
+destroyed the evidence — 0.6661 on observed GDP and ~1.00 on trend employment is
+the same data saying the second object is the right one.
+
+⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257
+sat on an output gap the twin could not construct — the third outcome,
+LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II
+and the loading is READ from production. ⚠ Until P60 this said "IMPOSED at
+production's own value with NO unit bridge ... ports verbatim" [superseded]: production
+loads yhat_nm_dem/w_qn_nm, so the aggregate-gap weight is a_n_y/w_qn_nm (above).
+
+imposed (disclosed):
+  au_beta_discount_n       = +0.9800000000
+
+(the old "comparators vs production" table is the NATIVE FIT section above since P60)
+
+⚠⚠ NOT PORTED, and both reasons were RE-ADJUDICATED at §1.-99 rather than inherited.
+THE POPULATION LEG (a_n_pop = 1, the LARGEST coefficient in production's target)
+stood unported because "the bridge carries no population trend" [superseded] —
+false since §1.-96 built AU_POP_L for the ih scarcity port. It WAS ported and the
+port was KILLED AT K7 and reverted: the perceived population-growth law estimates
+at rho = 0.9863, a near unit root in a kind-ll (stationary) slot, which halved this
+host's EC speed (0.0717 -> 0.0305) and slowed the PESTAR fixed-point contraction
+0.9097 -> 0.9501 until the terminal condition stopped solving to its correctness
+wall. It is now a MEASURED debt; the attempt is archived and four options are with
+the principal. ⚠ The kind-ll persistence ceiling is bracketed: 0.9775 works, 0.9863
+does not. THE REAL-WAGE LEG (a_n_rw): its "immaterial at 1.6e-4" is a
+RAW-COEFFICIENT argument of the class §1.-98 withdrew for a_pQ_u, and WALL 6 is a
+CONTRIBUTION test; its SECOND reason survives either way — the twin's real wage is
+ENTANGLED with employment itself (AU_W's host reads diff(log(AU_YER/AU_N))).
+Employment enters NO identity: it is a labour-block host, so it reads the demand
+side and does not feed back into it until wages migrate.
+
+minted PAC expectation parameters:
+  h_pac_n_component1_constant                          = +0.0034663914199255
+  h_pac_n_component1_var_AUX_DIFF_10_lag_1             = +0.0400642580938261
+  h_pac_n_component1_var_AU_Y_GAP_lag_1                = +0.0000000000000000
+  pac_n_component1_pac_growth_neutrality_correction    = -0.0015235851584219
+  h_pac_n_component2_constant                          = +0.0000000000000000
+  h_pac_n_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
+  h_pac_n_component2_var_AU_Y_GAP_lag_1                = +0.3935199592525050
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (24-Aug-2026 14:04:51).
+h_pac_n_component1_constant+a_n_y_w*h_pac_n_component2_constant + (h_pac_n_component1_var_AUX_DIFF_10_lag_1+a_n_y_w*h_pac_n_component2_var_AUX_DIFF_10_lag_1)*diff(AU_N_O(-1))
+ + (h_pac_n_component1_var_AU_Y_GAP_lag_1+a_n_y_w*h_pac_n_component2_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+
+
+EMPLOYMENT BLOCK: PORTED

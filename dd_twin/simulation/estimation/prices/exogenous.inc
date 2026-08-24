@@ -6,6 +6,7 @@ varexo
 	AU_PI_GAP
 	AU_PQ_O
 	AU_PROD_TR
+	AU_RKB_GAP
 	AU_U_GAP
 	AU_W
 	AU_YER

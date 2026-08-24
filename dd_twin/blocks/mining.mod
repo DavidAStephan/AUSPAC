@@ -44,13 +44,35 @@ AU_IB_M
 AU_IB_M_O
 AU_IB_M_tmp
 AU_PCOM_L
+AU_PCOM_BAR
+AU_DPCOM
+AU_DLN_KM
+AU_DLN_KM_L1
+AU_DLN_KM_L2
+AU_DLN_KM_L3
+AU_DLN_KM_L4
+AU_DLN_KM_L5
+AU_DLN_KM_L6
+AU_DLN_KM_L7
+AU_DLN_KM_L8
+AU_DLN_KM_L9
+AU_DLN_KM_L10
+AU_DLN_KM_L11
+AU_DLN_KM_L12
+AU_DLN_KM_L13
+AU_DLN_KM_L14
+AU_DLN_KM_L15
+AU_QNM_CYC
+AU_YHAT_US
 ;
 
 varexo
 AU_ELS_L
+res_AU_YHAT_US
 res_AU_IB_M
 res_AU_IB_M_O
 res_AU_PCOM
+res_AU_PCOM_BAR
 ;
 
 parameters
@@ -62,6 +84,27 @@ au_mining_tar_const
 
 theta_ibm
 au_ibm_leff
+// P63 (R3): production's commodity bar/gap split and time-to-build mining capacity — READ by mining.m
+au_lambda_q_us
+au_lambda_pcom
+au_rho_pcom
+au_b_us_pcom
+au_delta_k_m
+au_g_y
+au_kappa_qk_m
+au_w_ttb4
+au_w_ttb5
+au_w_ttb6
+au_w_ttb7
+au_w_ttb8
+au_w_ttb9
+au_w_ttb10
+au_w_ttb11
+au_w_ttb12
+au_w_ttb13
+au_w_ttb14
+au_w_ttb15
+au_w_ttb16
 ;
 
 @#for el in 1:length(pac_params)
@@ -83,6 +126,9 @@ theta_ibm = 0.994900;
 // labour-supply input, which is what makes capital deepen with population, the NAIRU,
 // participation and hours. §1.-77 pays the §1.-72 named debt.
 au_ibm_leff = 1.0;
+// P63 placeholders (set by mining.m from model_object.json):
+au_lambda_q_us = 0.8057; au_lambda_pcom = 0.1; au_rho_pcom = 0.3839; au_b_us_pcom = 0.2895; au_delta_k_m = 0.0154; au_g_y = 0.75; au_kappa_qk_m = 0.51;
+au_w_ttb4 = 0.05; au_w_ttb5 = 0.05; au_w_ttb6 = 0.05; au_w_ttb7 = 0.05; au_w_ttb8 = 0.05; au_w_ttb9 = 0.05; au_w_ttb10 = 0.05; au_w_ttb11 = 0.05; au_w_ttb12 = 0.05; au_w_ttb13 = 0.05; au_w_ttb14 = 0.05; au_w_ttb15 = 0.05; au_w_ttb16 = 0.05;
 
 // The companion: the O-target in LEVELS (so the kind below is dl), and NOTHING
 // ELSE. The commodity price stays a model variable but is NOT a companion member.
@@ -138,8 +184,65 @@ model;
   // The historical rise is carried where production carries it: as PERMANENT SHOCKS
   // to a driftless trend (eps_tot_perm there, res_AU_PCOM here), which the residual
   // inversion already recovers on history — not as a deterministic growth rate.
+  // P63 (R3): production's commodity price (au_pac.mod:2374-2378): a driftless RW TREND
+  // (pcom_bar, driven by the permanent ToT shock) and an observed LEVEL that error-corrects
+  // to it at lambda_pcom, driven by an AR growth law with the US gap (b_cn_pcom's China gap is
+  // absent in the twin — S-3). HISTORY convention (mining.m): AU_PCOM_BAR = AU_PCOM_L on the
+  // panel (gap zero in history), so the launch gap is zero and res_AU_PCOM absorbs the
+  // observed growth. The permanent ToT shock is res_AU_PCOM_BAR from P63 on (shock_defs,
+  // tot_parking, cutover_package, pf_gates_twin all read that name).
+  // P63: production's US output gap law (au_pac.mod:2323, AR lambda_q_us). The twin held the
+  // exogenous US gap FLAT at its last observation (+0.98 %) in the projection, which through
+  // AU_DPCOM's b_us_pcom leg would be a permanent commodity drift — the §1.-82 class. A
+  // realized law makes it decay as production's does; res_AU_YHAT_US inverts on history.
+  [name='AU_YHAT_US']
+  AU_YHAT_US = au_lambda_q_us*AU_YHAT_US(-1) + res_AU_YHAT_US;
+
+  [name='AU_PCOM_BAR']
+  AU_PCOM_BAR = AU_PCOM_BAR(-1) + res_AU_PCOM_BAR;
+  [name='AU_DPCOM']
+  AU_DPCOM = au_rho_pcom*AU_DPCOM(-1) + au_b_us_pcom*AU_YHAT_US/100 + res_AU_PCOM;
   [name='AU_PCOM_L']
-  AU_PCOM_L = AU_PCOM_L(-1) + res_AU_PCOM;
+  AU_PCOM_L = AU_PCOM_L(-1) + AU_DPCOM - au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1));
+
+  // P63: production's mining capital and time-to-build capacity (:2409, :2416, :2464), in
+  // de-drifted growth rates: dln_k_m = (1-d-g)dln_k_m(-1) + (d+g)(dln_ib_m - g). The 4..16
+  // quarter lags are DECLARED STATES with observed history (the P60 lesson: no inline lag
+  // deeper than two). AU_QNM_CYC cumulates the de-drifted capacity growth (SS = 0).
+  [name='AU_DLN_KM']
+  AU_DLN_KM = (1 - au_delta_k_m - au_g_y/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_y/100)*(diff(log(AU_IB_M)) - au_g_y/100);
+  [name='AU_DLN_KM_L1']
+  AU_DLN_KM_L1 = AU_DLN_KM(-1);
+  [name='AU_DLN_KM_L2']
+  AU_DLN_KM_L2 = AU_DLN_KM_L1(-1);
+  [name='AU_DLN_KM_L3']
+  AU_DLN_KM_L3 = AU_DLN_KM_L2(-1);
+  [name='AU_DLN_KM_L4']
+  AU_DLN_KM_L4 = AU_DLN_KM_L3(-1);
+  [name='AU_DLN_KM_L5']
+  AU_DLN_KM_L5 = AU_DLN_KM_L4(-1);
+  [name='AU_DLN_KM_L6']
+  AU_DLN_KM_L6 = AU_DLN_KM_L5(-1);
+  [name='AU_DLN_KM_L7']
+  AU_DLN_KM_L7 = AU_DLN_KM_L6(-1);
+  [name='AU_DLN_KM_L8']
+  AU_DLN_KM_L8 = AU_DLN_KM_L7(-1);
+  [name='AU_DLN_KM_L9']
+  AU_DLN_KM_L9 = AU_DLN_KM_L8(-1);
+  [name='AU_DLN_KM_L10']
+  AU_DLN_KM_L10 = AU_DLN_KM_L9(-1);
+  [name='AU_DLN_KM_L11']
+  AU_DLN_KM_L11 = AU_DLN_KM_L10(-1);
+  [name='AU_DLN_KM_L12']
+  AU_DLN_KM_L12 = AU_DLN_KM_L11(-1);
+  [name='AU_DLN_KM_L13']
+  AU_DLN_KM_L13 = AU_DLN_KM_L12(-1);
+  [name='AU_DLN_KM_L14']
+  AU_DLN_KM_L14 = AU_DLN_KM_L13(-1);
+  [name='AU_DLN_KM_L15']
+  AU_DLN_KM_L15 = AU_DLN_KM_L14(-1);
+  [name='AU_QNM_CYC']
+  AU_QNM_CYC = AU_QNM_CYC(-1) + au_kappa_qk_m*(au_w_ttb4*AU_DLN_KM_L3(-1) + au_w_ttb5*AU_DLN_KM_L4(-1) + au_w_ttb6*AU_DLN_KM_L5(-1) + au_w_ttb7*AU_DLN_KM_L6(-1) + au_w_ttb8*AU_DLN_KM_L7(-1) + au_w_ttb9*AU_DLN_KM_L8(-1) + au_w_ttb10*AU_DLN_KM_L9(-1) + au_w_ttb11*AU_DLN_KM_L10(-1) + au_w_ttb12*AU_DLN_KM_L11(-1) + au_w_ttb13*AU_DLN_KM_L12(-1) + au_w_ttb14*AU_DLN_KM_L13(-1) + au_w_ttb15*AU_DLN_KM_L14(-1) + au_w_ttb16*AU_DLN_KM_L15(-1));
 
   // The PAC host. b3-analogue short-run commodity-growth leg kept (production
   // b3_ibm = 0.0986 on dln_pcom/100; diff(AU_PCOM_L) is already a log difference,

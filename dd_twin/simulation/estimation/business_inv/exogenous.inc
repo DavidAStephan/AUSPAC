@@ -1,6 +1,8 @@
 varexo
 	AU_ELS_L
+	AU_IB_NM
 	AU_IB_NM_O
+	AU_KB
 	AU_RKB_GAP
 	AU_Y_GAP
 	res_AU_IB_NM

@@ -1,4 +1,14 @@
-# ⛔⛔ RUN-TO-COMPLETION DRIVER — REPLICATING PRODUCTION'S IRFs IN THE dd/PF TWIN, nominal block FIRST
+# ⛔⛔ SUPERSEDED — RUN-TO-COMPLETION DRIVER, nominal block FIRST (the order that was tried at P55)
+
+> ⛔ **THIS DRIVER IS SUPERSEDED by `research/NEXT_SESSION_dd_twin_PQ_FIRST.md`** (2026-08-24,
+> register §1.-144, **RE-ORDER RULE R2**). It is kept as the record of the order that was tried and
+> why it moved: its row 1 ran as **P55**, kept every chain wall, and was killed at K1 — and the
+> pre-registered ladder isolated the whole kill to ONE coefficient, `au_w_pac_L1` = production's
+> `lambda_w` = 0.4979, while the **entire price half passed at 4.425e-16**. R2 therefore SPLITS this
+> row: pQ lands alone, wages moves behind policy and consumption and gains the anchor term. ⚠ R1's
+> *re-order* stands; R1's *mechanism* — which named `au_ecm_pac_pq` as the suspect — is refuted by
+> P55's rung L1. **Do not invoke this file.**
+
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (ff961077 at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 

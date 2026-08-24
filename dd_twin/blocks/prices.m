@@ -1,6 +1,32 @@
-% dd-twin price block estimation (register §1.-73 Step 4). Runs with CWD =
-% dd_twin/blocks/. Cherrypicks to ../simulation/estimation/prices/ and re-saves
-% dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
+% dd-twin price block — the HOST FIDELITY-PORTED (register §1.-73 built it; rule P55
+% wrote the port and was killed on the WAGE side (§1.-143); rule P56 LANDS the price host
+% ALONE, driver NEXT_SESSION_dd_twin_PQ_FIRST.md §1 row 1 under RE-ORDER RULE R2).
+% Runs with CWD = dd_twin/blocks/. Cherrypicks to ../simulation/estimation/prices/ and
+% re-saves dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
+%
+% WHAT P55 CHANGED, and what it did NOT. The COMPANION half of the port order's row 1 was
+% already paid: every one of production's live piQ_hat loadings is a declared Design II
+% component with a weight DERIVED from model_object.json (§1.-97/-98). P55 ports the HOST
+% — production's b0_pQ / b1_pQ / b2_pQ speeds and its gamma_ulc_nm / gamma_uck_nm cost
+% legs, which had never been ported. theta_rer, rho_pQ_aux and a_pQ_GST are S-3 items,
+% sized and recorded in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_P55.md
+% §4; the derivation of every ported leg is in prices.mod's header.
+%
+% ⚠⚠⚠ THE NATIVE FIT IS KEPT AND RE-RUN EVERY CYCLE, and that is deliberate (rule P55 §5
+% F-2, P54's finding). The P48 "ARCHIVED NATIVE" template reads the superseded value out
+% of aux/twin_model_object.json — which the seal cycle RE-EXPORTS at the end of every
+% cycle, so by the next run the "archive" IS the ported value. check_provenance.py
+% (Check V) compares EVERY tagged value line against the live value, so a classified
+% archive line carrying a superseded number is a hard FAIL. An estimate RE-DERIVED FROM
+% DATA cannot go stale, so pac.estimate.nls runs first and the port overwrites it before
+% cherrypick; the natives are printed under a header containing the word "comparator",
+% which Check V's HEADER_RULES classifies to nothing.
+%
+% ⚠⚠ blocks/wages.m READS au_ecm_pac_pq OUT OF THIS BLOCK'S REPORT (pval_block, the first
+% `name = [-+]number` match) — the financial.m:41 trap, second instance. The PORTED value
+% must stay the FIRST `=`-form occurrence in prices_block_report.txt; the native
+% comparator is printed WITHOUT an `=`. Check pval_block callers before re-laying out
+% this report.
 
 rng(20260820, 'twister');
 
@@ -23,11 +49,29 @@ port_w = struct( ...
     'a_pQ_u_w',  pprod('a_pQ_u') * 0.01 / 100);                 % fraction -> pp, THEN percent -> log-level
 port_a_pQ_pi_w = port_w.a_pQ_pi_w;
 
+% ---- P55: THE HOST PORT. Production's compiled speeds and cost legs, READ (never typed).
+% Unit reasoning in prices.mod's header; every bridge is visible here and nowhere else.
+port_host = struct( ...
+    'au_ecm_pac_pq', pprod('b0_pQ'), ...                              % 1:1, both EC gaps own-unit
+    'au_pq_pac_L1',  pprod('b1_pQ'), ...                              % 1:1, lagged own inflation
+    'au_pq_ulc_sr',  pprod('gamma_ulc_nm'));                          % 1:1, on the DEMEANED ULC leg
+% the two NEW host legs, set BEFORE nls so it holds them fixed at the ported value
+port_new = struct( ...
+    'au_pq_ygap_sr', pprod('b2_pQ') / pprod('w_qn_nm') / 100, ...     % aggregate->non-mining, then percent->fraction
+    'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100);                    % percent/q -> fraction
+
 ok       = find(isfinite(dbase.AU_PQ.data) & isfinite(dbase.AU_COE.data) ...
               & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_PIW_GAP.data) ...
               & isfinite(dbase.AU_I_GAP.data) & isfinite(dbase.AU_Y_GAP.data) ...
               & isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PROD_TR.data) ...
-              & isfinite(dbase.AU_PI_GAP.data) & isfinite(dbase.AU_U_GAP.data));
+              & isfinite(dbase.AU_PI_GAP.data) & isfinite(dbase.AU_U_GAP.data) ...
+              & isfinite(dbase.AU_RKB_GAP.data) & isfinite(dbase.AU_PIBAR.data));
+% K6 (rule P55 §3): the new host regressor's mean-zero claim is ASSERTED, not assumed —
+% P53's kill was a level auxiliary at -5.7 whose cold init kicked its host. AU_RKB_GAP is
+% demeaned in build_dbase.m:145; diff() of a mean-zero state cannot carry that kick.
+rkb_mean = mean(dbase.AU_RKB_GAP.data(isfinite(dbase.AU_RKB_GAP.data)));
+assert(abs(rkb_mean) < 1e-3, ['prices: AU_RKB_GAP mean %.3e exceeds the 1e-3 K6 wall — ' ...
+       'the diff() host leg would carry a cold-init kick (the §1.-88 / P53 class)'], rkb_mean);
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -67,6 +111,17 @@ for fn = fieldnames(port_w)'
            fn{1}, port_w_typed.(fn{1}), rel, port_w.(fn{1}));
     set_param_value(fn{1}, port_w.(fn{1}));
 end
+% The two NEW host legs, same placeholder-assert-then-apply convention. They are NOT in
+% pac_params, so nls holds them fixed here while it fits the three native comparators.
+port_new_typed = struct();
+for fn = fieldnames(port_new)'
+    port_new_typed.(fn{1}) = pval(fn{1});
+    rel = abs(port_new_typed.(fn{1}) - port_new.(fn{1})) / max(abs(port_new.(fn{1})), eps);
+    assert(rel < 1e-3, ['prices: the .mod placeholder %s = %.12g is %.3e relative from the ' ...
+           'value derived from model_object.json (%.12g) — that is a typo, not rounding'], ...
+           fn{1}, port_new_typed.(fn{1}), rel, port_new.(fn{1}));
+    set_param_value(fn{1}, port_new.(fn{1}));
+end
 
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -77,6 +132,37 @@ dbase.res_AU_PQ = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_PQ');
 pac.initialize('pac_pq');
 pac.update.expectation('pac_pq');
 pac.estimate.nls('AU_PRICE_PAC', eparams_p, dbase, rangePAC, 'annealing');
+
+% ---- the NATIVE fit, captured BEFORE the port overwrites it --------------------------
+% Re-derived from data every cycle, never remembered (rule P55 §5 F-2). ⚠ It is now
+% conditional on the two new ported host legs and on the DEMEANED ULC regressor, which is
+% the right conditioning for a comparator and is stated so it is not read as the §1.-73
+% number.
+nat_ec_pq  = pval('au_ecm_pac_pq');
+nat_L1_pq  = pval('au_pq_pac_L1');
+nat_ulc_sr = pval('au_pq_ulc_sr');
+
+% ---- then the PORT overwrites, before cherrypick and before wages.m reads the report --
+for fn = fieldnames(port_host)', set_param_value(fn{1}, port_host.(fn{1})); end
+
+% ⚠⚠⚠ AND THE EXPECTATION IS RE-MINTED AT THE PORTED SPEEDS. This is NOT optional and it
+% is not cosmetic. In Dynare's PAC the h-vector and the growth-neutrality correction are
+% functions of the HOST's own error-correction and lag coefficients (that is precisely why
+% the host is fitted by NLS and not by OLS): pac.estimate.nls re-mints h at every parameter
+% draw, so the h's left on disk after it belong to the NATIVE fit. Overwriting the speeds
+% without re-minting would ship an expectation term derived from coefficients the equation
+% no longer has — an internally inconsistent block that every wall would pass, because
+% nothing downstream re-derives h. MEASURED on the first P55 pass: the native re-fit alone
+% moved the six h's and the GN correction by about +21 %, which is the size of the error
+% this call removes. blocks/consumption.m has always done it in this order (port, then
+% mint) — it simply never had an NLS stage to make the ordering visible.
+pac.update.expectation('pac_pq');
+
+port_ok = abs(pval('au_ecm_pac_pq') - pprod('b0_pQ'))        < 1e-12 ...
+       && abs(pval('au_pq_pac_L1')  - pprod('b1_pQ'))        < 1e-12 ...
+       && abs(pval('au_pq_ulc_sr')  - pprod('gamma_ulc_nm')) < 1e-12 ...
+       && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
+       && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15;
 
 try
     pac.print('pac_pq', 'AU_PRICE_PAC');
@@ -109,10 +195,71 @@ fprintf(fid, '  FOUR kind-ll components (TWO when the block was written at §1.-
 fprintf(fid, '  §1.-75, four at §1.-97). Nothing in the API restricts the count, and a multi-gap\n');
 fprintf(fid, '  composite had never been minted in this repo before this block — so the Design II\n');
 fprintf(fid, '  scaling answer is now measured across four, not asserted for two.\n\n');
-fprintf(fid, 'estimated:\n');
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_pQ        (1:1, both EC gaps own-unit)\n', ...
+        'au_ecm_pac_pq', pval('au_ecm_pac_pq'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_pQ        (1:1, lagged own inflation)\n', ...
+        'au_pq_pac_L1', pval('au_pq_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- gamma_ulc_nm (1:1, ON THE DEMEANED ULC LEG)\n', ...
+        'au_pq_ulc_sr', pval('au_pq_ulc_sr'));
+fprintf(fid, '  %-24s = %+.12f <- b2_pQ/w_qn_nm/100   (NEW leg)\n', ...
+        'au_pq_ygap_sr', pval('au_pq_ygap_sr'));
+fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
+        'au_pq_uck_sr', pval('au_pq_uck_sr'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, 'THE LIVE HOST. Rule P55 ports production''s speeds and cost legs under the\n');
+fprintf(fid, '§1.-136 FULL FIDELITY FIRST ruling; the native fit further down is a comparator.\n');
+fprintf(fid, '⚠ THE COMPANION HALF OF THE PORT ORDER''S ROW 1 WAS ALREADY PAID at §1.-97/-98 —\n');
+fprintf(fid, 'every live piQ_hat loading is a declared Design II component with a weight read\n');
+fprintf(fid, 'off the compiled model (the imposed block below). What had NEVER been ported\n');
+fprintf(fid, 'until now is the HOST: production''s speeds and its two cost legs.\n');
+fprintf(fid, 'production''s own five, READ (printed WITHOUT "=" — they are not twin\n');
+fprintf(fid, 'parameters and must not be read as a provenance claim about one):\n');
+fprintf(fid, '  b0_pQ        (au_pac.mod:3918)   %+.10f\n', pprod('b0_pQ'));
+fprintf(fid, '  b1_pQ        (au_pac.mod:3919)   %+.10f\n', pprod('b1_pQ'));
+fprintf(fid, '  b2_pQ        (au_pac.mod:3920)   %+.10f   ⚠ wrong-signed and insignificant in\n', pprod('b2_pQ'));
+fprintf(fid, '                                                production''s own comment; FULL FIDELITY\n');
+fprintf(fid, '                                                FIRST ports the live value, and the\n');
+fprintf(fid, '                                                re-fit is the later phase\n');
+fprintf(fid, '  gamma_ulc_nm (au_pac.mod:1113)   %+.10f\n', pprod('gamma_ulc_nm'));
+fprintf(fid, '  gamma_uck_nm (au_pac.mod:1114)   %+.10f\n', pprod('gamma_uck_nm'));
+fprintf(fid, '  w_qn_nm                          %+.10f\n', pprod('w_qn_nm'));
+fprintf(fid, '\n⚠⚠ THE gamma_ulc_nm LEG IS A REGRESSOR CORRECTION, NOT ONLY A COEFFICIENT.\n');
+fprintf(fid, 'The native leg was au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) — actual nominal ULC\n');
+fprintf(fid, 'growth, NOT demeaned. Production''s is gamma_ulc_nm*(dln_ulc - pibar_au), and\n');
+fprintf(fid, 'dln_ulc = pi_w - dln_prod (au_pac.mod:2679) IS nominal ULC growth. Setting the\n');
+fprintf(fid, 'coefficient to %.4f WITHOUT the demeaning would inject about %.4f x E[dln_ulc]\n', ...
+        pprod('gamma_ulc_nm'), pprod('gamma_ulc_nm'));
+fprintf(fid, '~ +0.2 %%/q of permanent extra inflation — a growth-neutrality BREAK, not a port.\n');
+fprintf(fid, 'So the host now carries "- au_pq_ulc_sr*AU_PIBAR/100" as a SECOND additive\n');
+fprintf(fid, 'regressor sharing the same parameter: one bracketed regressor combining two\n');
+fprintf(fid, 'unary-op terms is the measured preprocessor HARD ABORT (§1.-73, met four times).\n');
+fprintf(fid, '\n⚠ THE USER-COST LEG''S CARRIER IS PARTIAL, AND THE DISCLOSURE IS INHERITED, not\n');
+fprintf(fid, 'new. AU_RKB_GAP is the real 10y rate, %%/q, demeaned (build_dbase.m:145) and is\n');
+fprintf(fid, 'already production''s rKB_hat analogue (business_inv.mod:136). Production''s uc_k\n');
+fprintf(fid, '(au_pac.mod:2774) is the same unit class but also carries corporate spreads,\n');
+fprintf(fid, 'depreciation, capital gains and CIT — none of which is in the twin''s bridge.\n');
+fprintf(fid, 'That is build_dbase.m:33-35''s own standing disclosure. Mean of the series over\n');
+fprintf(fid, 'the panel: %+.3e (K6 wall 1e-3, asserted before the run — a level regressor with\n', rkb_mean);
+fprintf(fid, 'a zero cold init is what killed P53, and diff() of a mean-zero state cannot).\n');
+fprintf(fid, '\n⛔ NOT PORTED — S-3 items, SIZED AND RECORDED (DECISION_RULE_P55.md §4), never\n');
+fprintf(fid, 'silently dropped:\n');
+fprintf(fid, '  rho_pQ_aux  %+.4f  production''s target is an AR(1) in its gap composite;\n', pprod('rho_pQ_aux'));
+fprintf(fid, '              Design II''s composite is CONTEMPORANEOUS, so the twin''s LONG-RUN\n');
+fprintf(fid, '              target gap response is 1/(1-rho) = %.4fx TOO SMALL. Porting it\n', 1/(1-pprod('rho_pQ_aux')));
+fprintf(fid, '              collapses six components to two and re-opens §1.-98''s WALL 6\n');
+fprintf(fid, '              adjudication of a_pQ_u. The block''s largest remaining unported item.\n');
+fprintf(fid, '  theta_rer   %+.4f  production loads (pcm_aud_level(-1) - pQ_level_nm_cyc(-1)),\n', pprod('theta_rer'));
+fprintf(fid, '              both DE-DRIFTED percent levels. The twin''s AU_PCOM_L is a driftless\n');
+fprintf(fid, '              RW and log(AU_PQ) TRENDS at pi_ss_au, so the twin analogue is I(1)\n');
+fprintf(fid, '              WITH DRIFT — wiring it routes a trending object into a gap, the\n');
+fprintf(fid, '              §1.-63 / commodity-trend class this repo has ruled it never does.\n');
+fprintf(fid, '  a_pQ_GST    %+.4f  no GST or tax-rate series exists in the panel (unchanged).\n', pprod('a_pQ_GST'));
+fprintf(fid, '  theta_cost  %+.4f  CLOSED (register §5) — nothing to port.\n', pprod('theta_cost'));
+fprintf(fid, '\nestimated (the companion''s own AR laws and the target markup — the twin''s own\n');
+fprintf(fid, 'objects, which production has no counterpart to read):\n');
 for nm = {'au_price_tar_const','au_pq_o_drift','au_pq_o_ar_L1','au_piw_ar_L1', ...
-          'au_i_gap_ar_L1','au_ygap_ar_L1','au_pq_pigap_ar_L1','au_pq_ugap_ar_L1', ...
-          'au_ecm_pac_pq','au_pq_pac_L1','au_pq_ulc_sr'}
+          'au_i_gap_ar_L1','au_ygap_ar_L1','au_pq_pigap_ar_L1','au_pq_ugap_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -185,9 +332,21 @@ fprintf(fid, '⚠ What survives from §1.-75 either way is the ECONOMICS, unchan
 fprintf(fid, 'price TARGET responds to slack an order of magnitude less than to wage inflation, and\n');
 fprintf(fid, 'its demand response runs through WAGES. Only the quantitative immateriality claim was\n');
 fprintf(fid, 'withdrawn, and only because it was measured on the wrong test.\n');
-fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
-fprintf(fid, '  au_ecm_pac_pq vs b0_pQ            : %+.4f vs +0.2577\n', pval('au_ecm_pac_pq'));
-fprintf(fid, '  au_pq_pac_L1  vs b1_pQ            : %+.4f vs +0.3037\n', pval('au_pq_pac_L1'));
+fprintf(fid, '\nNATIVE FIT — comparator only, RE-DERIVED FROM DATA THIS CYCLE, never archived\n');
+fprintf(fid, '(rule P55 §5 F-2: an archive read back out of twin_model_object.json self-erases,\n');
+fprintf(fid, 'because the seal cycle re-exports that file at the end of every cycle. An estimate\n');
+fprintf(fid, 're-derived from data cannot go stale. Printed WITHOUT "=" so Check V reads no\n');
+fprintf(fid, 'provenance claim from a superseded number, and so pval_block''s first-match rule\n');
+fprintf(fid, 'in blocks/wages.m keeps finding the PORTED au_ecm_pac_pq above):\n');
+fprintf(fid, '  au_ecm_pac_pq  native %+.10f   ported %+.10f   ratio %.3fx\n', ...
+        nat_ec_pq, pval('au_ecm_pac_pq'), pval('au_ecm_pac_pq')/nat_ec_pq);
+fprintf(fid, '  au_pq_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_pq, pval('au_pq_pac_L1'));
+fprintf(fid, '  au_pq_ulc_sr   native %+.10f   ported %+.10f\n', nat_ulc_sr, pval('au_pq_ulc_sr'));
+fprintf(fid, '  ⚠ the native au_pq_ulc_sr is conditional on the DEMEANED regressor and on the\n');
+fprintf(fid, '    two new ported host legs, so it is NOT the §1.-73 number and is not comparable\n');
+fprintf(fid, '    with it. Stated rather than left to be discovered.\n');
+fprintf(fid, '  ⚠ COMPARATORS, never walls (ruled 2026-08-18). A number outside these obliges\n');
+fprintf(fid, '    re-verification and disclosure, not tuning.\n');
 fprintf(fid, '\n⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST (§1.-75), and this is the first thing in\n');
 fprintf(fid, 'the migration attributable to the dd FORM rather than to a missing block. Production''s\n');
 fprintf(fid, 'piQ_hat carries NO trend — actual ULC reaches it only as a SHORT-RUN host leg. The dd\n');
@@ -227,7 +386,7 @@ end
 incp = fullfile('prices','model','pac-expectations','pac_pq-expression.inc');
 if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
-fprintf(fid, '\nPRICES BLOCK: ESTIMATED\n');
+fprintf(fid, '\nPRICES BLOCK: PORTED\n');
 fclose(fid);
 
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).

@@ -1,0 +1,79 @@
+dd-twin imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
+final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
+run stamp: 2026-08-24 19:45:34
+estimation range: target constant + free-elasticity pass 1995Q1..2025Q4
+
+WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
+is a growth-form ECM with no forward expectation and no growth-neutrality term — the
+P58 wages class (R3 §5 amendment). The 5% energy sub-block is FOLDED (one twin series;
+b0_m_e/b1_m_e not carried, disclosed). TIMING is production's (:3007): the index
+contemporaneous in the target, the output gap at (-1) — the old twin target lagged the
+index and read the gap contemporaneously.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed) ====
+  au_ecm_pac_m             = +0.0480000000   <- b0_m_ne (EC speed on the log gap; the old NLS estimate was 0.0639)
+  au_m_pac_L1              = +0.0804000000   <- b1_m_ne on (dlog M(-1) - g_m/100)
+  au_g_m                   = +0.7500000000   <- g_m (%/q; /100 in the fraction host)
+  PORT LANDED (live values equal production's to 1e-12) : true
+
+derived (production arithmetic on READ values — the derivation is the tag):
+  au_g_iad                 = +0.0075000000   = SUM_i w_iad_i*g_i/100, the index's own steady growth
+                              (the deviation-form iad leg: diff(AU_IAD_L) - au_g_iad)
+
+=== THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======
+  au_m_abs FREE on the weighted index   = +1.486752  (OLS s.e. 0.015380, R2 0.989683)
+  IMPOSED (shipped)                     = +1.000000  (R2 0.904283)
+  gap                                   = +0.486752
+  R2 cost of the restriction            = -0.085401
+  ⚠ THE STANDARD ERROR IS NOT A TEST (levels regression of one log I(1) series
+    on another; printed as a scale, not as evidence). [stated]
+
+=== WHY THE TWO OBJECTS DIFFER, MEASURED (kept from §1.-78) ============
+  mean growth, weighted index AU_IAD_L  = +0.8450 %/q
+  mean growth, raw absorption AU_ABS    = +0.7899 %/q
+  difference                            = +0.0550 %/q over 124 quarters
+
+=== CHECK A: THE PORT IS PRODUCTION'S OWN CONSTRUCTION ================
+  w_iad_ne_c     twin 0.5146111234838946  vs production 0.5146111234838946  |diff| 0.000e+00
+  w_iad_ne_ib    twin 0.1771722719290163  vs production 0.1771722719290163  |diff| 0.000e+00
+  w_iad_ne_ih    twin 0.0475176159671648  vs production 0.0475176159671648  |diff| 0.000e+00
+  w_iad_ne_g     twin 0.0833189425690945  vs production 0.0833189425690945  |diff| 0.000e+00
+  w_iad_ne_x     twin 0.1316488967325409  vs production 0.1316488967325409  |diff| 0.000e+00
+  w_iad_ne_ig    twin 0.0457311493182888  vs production 0.0457311493182888  |diff| 0.000e+00
+  s_iad_ne_ibm   twin 0.1771722719290163  vs production 0.1771722719290163  |diff| 0.000e+00
+CHECK A worst |diff| = 0.000e+00 on  (wall 1e-14, a BIT-LEVEL claim) : true
+CHECK B the six twin weights sum to 0.9999999999999999 (wall |.-1| < 1e-14) : true
+CHECK C .mod weights == ../iad_weights.m (the bridge's own copy) : true
+
+THE SIX WEIGHTS ACTUALLY SHIPPED (effective loadings of au_pac.mod:2993):
+  w_iad_c      = 0.5146111235   household consumption
+  w_iad_ibnm   = 0.1856972441   non-mining business inv (ig FOLDED IN)
+  w_iad_ibm    = 0.0372061771   mining capex
+  w_iad_ih     = 0.0475176160   dwelling investment
+  w_iad_g      = 0.0833189426   government consumption
+  w_iad_x      = 0.1316488967   exports
+  ⚠ ig IS FOLDED, NOT DROPPED (AU_IB_NM contains government-owned entities'
+  capital formation, §1.-75; dropping it would silently impose 0.954). [stated]
+
+estimated:
+  au_imp_tar_const         = -0.3779899912
+  au_m_o_drift             = +0.0066720011   (perceived law, standalone-only — not shipped)
+  au_m_o_ar_L1             = +0.2875989271   (perceived law, standalone-only — not shipped)
+
+imposed (disclosed):
+  au_m_abs                 = +1.0000000000   (PRINCIPAL RULING — theory unit demand elasticity,
+                              production's own beta_m_ne = 1.00 at au_pac.mod:3008)
+  gamma_m_w                = -0.0086150000   (= gamma_m_pne/100 on AU_S_GAP; a depreciation (s_gap > 0)
+                              LOWERS desired imports — production's sign)
+  chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,
+                              no /100 — production's timing since P64)
+
+P64-RETIRED objects: pac_m, the h_pac_m mint, the GN correction, the perceived
+AU_S_GAP/AU_Y_GAP laws, the AU_M_TARGET composite, the AU_M_O companion AR law —
+production has none of them on this equation.
+
+STILL SIMPLIFIED, and stated: no ENERGY import twin (w_m_ne = 0.95/w_m_e = 0.05,
+one aggregate twin series) and no q_iad_* within-leg intensities (zero aggregate
+elasticity cost — every q_iad_* is a derived residual pinned to average 1). [stated]
+
+IMPORTS BLOCK: PORTED

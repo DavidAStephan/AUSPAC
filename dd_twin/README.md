@@ -11,6 +11,11 @@
 > shock (register §1.-137(2)). (3) `pilot_gate` WALL 6's `llblocks` row, `monetary_irf.m`,
 > `phase_probe`, `brake_*` and `fragility_probe` read the consumption weight NAMES — they are
 > consumers to update when the block's parameters change.
+>
+> ⚠ **P52 (§1.-141, 2026-08-24): the consumption target's INCOME OBJECT is `AU_HH_YPOT` =
+> `exp(AU_YSTAR_L) − w_nm_g·AU_G` (private domestic potential income, production's live `c_hat`
+> base in levels), read lagged — NOT real labour income `AU_HH_DIR`, which stays in the joint as
+> an identity nothing targets. PARITY-2 WALL T4 was RESTATED to the new object (the T6 precedent).
 
 Register §1.-68 (the ruling) / §1.-69 (Phase-0 probes + plan, see
 `research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). **The production ll model under
@@ -1686,7 +1691,7 @@ for the production model.**
   the boom. It **amplifies** it: `au_w_slack` × {0, 0.5, 1, 2} → mean `Y_GAP`
   {+0.0485, +0.0544, +0.0633, +0.1451}, monotone increasing, non-solving from ×3. Slack raises
   wage growth, wages outrun the price pass-through, real labour income rises — and real labour
-  income **is** consumption's target (`AU_HH_OCOR_L = const + log(AU_HH_DIR)`). **Measure the sign
+  income **was** consumption's target (`AU_HH_OCOR_L = const + log(AU_HH_DIR)` [superseded at P52: the target now reads private potential income `AU_HH_YPOT`]). **Measure the sign
   with a null control before designing the pay**; the null control here moved in the direction
   opposite to the recommendation that motivated the probe. Two further standing facts from the same
   sweep: closing the level through the rate channels needs **×25** of three numbers the twin ports

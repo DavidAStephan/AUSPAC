@@ -52,7 +52,7 @@ for k = 1:numel(ALLP), keep.(ALLP{k}) = pval(ALLP{k}); end
 
 frep('§1 THE BRAKES, read from the live compiled model (pval, never typed):\n');
 frep('  B-b  the wage Phillips slack leg\n');
-frep('    au_w_slack     = %+.10f   on AU_U_GAP(-1) in AU_WAGE_PAC (pp class)\n', keep.au_w_slack);
+frep('    au_w_slack     = %+.10f   on AU_U_GAP(-1) in AU_WAGE_PC (pp class)\n', keep.au_w_slack);
 frep('  B-c  the demand-side rate loadings into the composite TARGETS\n');
 frep('    au_c_tw_i          = %+.10f   AU_I_GAP  -> AU_HH_TARGET\n', keep.au_c_tw_i);
 frep('    sigma_nm_w     = %+.10f   AU_RKB_GAP-> AU_IB_NM_TARGET\n', keep.sigma_nm_w);

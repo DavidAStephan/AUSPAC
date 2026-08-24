@@ -1,0 +1,822 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)
+Note: 1 warning(s) encountered in the preprocessor
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+Note: 1 warning(s) encountered in the preprocessor
+
+Perfect foresight solution found.
+
+pf_phase0_probe: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/pf_phase0_report.txt
+
+dd-twin PF PHASE-0 PROBE — can the twin be solved by perfect foresight? (§1.-80)
+run stamp: 2026-08-24 19:18:29
+
+LEG 1 the PF variant is the SAME MODEL, differing only in the option line:
+      same line count true; differing lines: 1
+      backward line 1 : // --+ options: stochastic,json=compute +--
+      PF       line 1 : // --+ options: json=compute +--
+      ⚠ that one directive is the whole point: §1.-66 recorded `options: stochastic`
+      on line 1 as production's "unknown-#1 blocker" for PFMODE, and the twin's
+      joint model has carried it since §1.-70.
+LEG 1 : true
+
+LEG 2 backward baseline: 156 endogenous, 49 exogenous, maximum_lag 1, maximum_lead 0
+      horizon 60 quarters from 2026Q1
+      ⚠ maximum_lead = 0 IS WHAT MAKES THIS PROBE DECISIVE: with no leads the
+      stacked PF system is block lower-triangular, so its solution is unique and
+      must EQUAL the backward recursion. Any disagreement is a harness defect.
+
+      initial conditions: 156 of 156 endogenous from the inverted history (ALL of
+      them, auxiliaries included — see the code note)
+      comparison set: 105 of 156; simul_backward_model does not return the 51
+      AUX_* auxiliaries, which are deterministic functions of the rest
+
+LEG 3 perfect_foresight_setup/solver on the twin, 60 quarters:
+      initial guess: FLAT at the launch value (deliberately bad — see the header)
+      converged = true   wall = 2.2 s
+
+LEG 4 THE WALL — PF must reproduce the backward recursion (no leads => same system):
+      all finite = true
+      worst ABSOLUTE |PF - backward| = 0.000e+00 on AU_ABS (wall 1e-6, i.e. 1e3 x the
+        pinned dynatol.f — a solution error is not a residual error)
+      worst RELATIVE |PF - backward| = 0.000e+00 on AU_ABS (DISCLOSED, not walled: the
+        twin's endogenous span 1e5 down to ~1e-4 in one vector)
+LEG 4 : true
+      the FLAT initial guess was 3.892e+00 away from the answer in the same relative
+      units, i.e. 4e+08 times the wall — the solver did real work : true
+
+WHAT THIS DOES AND DOES NOT ESTABLISH:
+  ESTABLISHES: the PF harness works on the twin — initial conditions, exogenous
+  injection, the 1e5 levels scale and the solver settings — validated against an
+  answer that was already known. And it establishes it WITHOUT a steady state,
+  which is the thing production's PFMODE relies on and the twin cannot supply.
+  DOES NOT ESTABLISH: anything about MCE. maximum_lead is 0, so no expectation
+  in this model is forward-looking; this is a solver-equivalence result, not an
+  economics result. Scoping §6.2/§6.3 need the m=1 forward recursion, which adds
+  one lead per PAC block and with it a TERMINAL CONDITION the twin has no steady
+  state to supply. Production's own answer to that is gate G3 — horizon
+  insensitivity (T400 vs T600) — and it ports directly.
+
+PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+build_joint_mce: 7 PAC hosts rewritten to the m=1 forward recursion at beta = 0.9800
+build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights
+Note: 1 warning(s) encountered in the preprocessor
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+Note: 1 warning(s) encountered in the preprocessor
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 36.6624,	 time = 0.180892
+
+Total time of simulation: 0.181929.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 32.8407,	 time = 0.138186
+
+Total time of simulation: 0.138399.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.155889,	 time = 0.122145
+
+Total time of simulation: 0.122366.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.65484e-05,	 time = 0.097084
+
+Total time of simulation: 0.097279.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.81899e-12,	 time = 0.068269
+
+Total time of simulation: 0.068515.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 22.6993,	 time = 0.10953
+
+Total time of simulation: 0.110045.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.44988,	 time = 0.079018
+
+Total time of simulation: 0.079287.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00367798,	 time = 0.036532
+
+Total time of simulation: 0.036852.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.3043e-07,	 time = 0.041067
+
+Total time of simulation: 0.041391.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 3.63798e-12,	 time = 0.009604
+
+Total time of simulation: 0.009811.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 19.0457,	 time = 0.049729
+
+Total time of simulation: 0.050865.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.90325,	 time = 0.036779
+
+Total time of simulation: 0.03761.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00245709,	 time = 0.031545
+
+Total time of simulation: 0.032096.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 2.88808e-08,	 time = 0.030502
+
+Total time of simulation: 0.030998.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 3.63798e-12,	 time = 0.003433
+
+Total time of simulation: 0.003595.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 20.7008,	 time = 0.048537
+
+Total time of simulation: 0.049288.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 3.12235,	 time = 0.043623
+
+Total time of simulation: 0.043958.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00437084,	 time = 0.04315
+
+Total time of simulation: 0.043549.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 5.49821e-08,	 time = 0.033005
+
+Total time of simulation: 0.033453.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 3.63798e-12,	 time = 0.006447
+
+Total time of simulation: 0.006673.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 26.0866,	 time = 0.036194
+
+Total time of simulation: 0.036585.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 5.84455,	 time = 0.03142
+
+Total time of simulation: 0.03162.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00858804,	 time = 0.034359
+
+Total time of simulation: 0.034724.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.18818e-07,	 time = 0.032224
+
+Total time of simulation: 0.032448.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 7.27596e-12,	 time = 0.004014
+
+Total time of simulation: 0.004232.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 33.6651,	 time = 0.042247
+
+Total time of simulation: 0.04284.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 12.1902,	 time = 0.036246
+
+Total time of simulation: 0.036534.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.0182624,	 time = 0.037027
+
+Total time of simulation: 0.037383.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 2.5749e-07,	 time = 0.035906
+
+Total time of simulation: 0.036219.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 7.27596e-12,	 time = 0.004018
+
+Total time of simulation: 0.004278.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 43.7704,	 time = 0.045016
+
+Total time of simulation: 0.045767.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 28.6628,	 time = 0.044499
+
+Total time of simulation: 0.044704.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.0437821,	 time = 0.044211
+
+Total time of simulation: 0.044413.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 6.63101e-07,	 time = 0.04401
+
+Total time of simulation: 0.044207.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 7.27596e-12,	 time = 0.005106
+
+Total time of simulation: 0.005261.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 57.0174,	 time = 0.048129
+
+Total time of simulation: 0.048345.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 76.1068,	 time = 0.048908
+
+Total time of simulation: 0.049106.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.118463,	 time = 0.047847
+
+Total time of simulation: 0.048042.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.68498e-06,	 time = 0.047691
+
+Total time of simulation: 0.047882.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.45519e-11,	 time = 0.005828
+
+Total time of simulation: 0.006186.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.45519e-11,	 time = 0.005864
+
+Total time of simulation: 0.006011.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00847965,	 time = 0.049036
+Iter: 2,	 err. = 11.3348,	 time = 0.048652
+Iter: 3,	 err. = 0.00499268,	 time = 0.047599
+Iter: 4,	 err. = 3.09956e-09,	 time = 0.005754
+
+Total time of simulation: 0.151559.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.00130365,	 time = 0.046273
+Iter: 2,	 err. = 0.0806489,	 time = 0.051246
+Iter: 3,	 err. = 4.6326e-07,	 time = 0.049829
+Iter: 4,	 err. = 1.45519e-11,	 time = 0.006085
+
+Total time of simulation: 0.15397.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.000134037,	 time = 0.049898
+Iter: 2,	 err. = 0.000518361,	 time = 0.052109
+Iter: 3,	 err. = 1.45519e-11,	 time = 0.006234
+
+Total time of simulation: 0.10895.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.08295e-05,	 time = 0.052635
+Iter: 2,	 err. = 4.82083e-06,	 time = 0.05367
+Iter: 3,	 err. = 1.45519e-11,	 time = 0.006128
+
+Total time of simulation: 0.112788.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 9.84571e-07,	 time = 0.050599
+Iter: 2,	 err. = 4.38195e-08,	 time = 0.049352
+Iter: 3,	 err. = 1.45519e-11,	 time = 0.006268
+
+Total time of simulation: 0.106581.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 36.6624,	 time = 0.026474
+Iter: 2,	 err. = 59.0111,	 time = 0.026843
+Iter: 3,	 err. = 231.169,	 time = 0.026311
+Iter: 4,	 err. = 88.2868,	 time = 0.028346
+Iter: 5,	 err. = 20.5513,	 time = 0.024642
+Iter: 6,	 err. = 8.44361,	 time = 0.02524
+Iter: 7,	 err. = 7.38522,	 time = 0.025122
+Iter: 8,	 err. = 1.49687,	 time = 0.024764
+Iter: 9,	 err. = 0.0184342,	 time = 0.024083
+Iter: 10,	 err. = 1.15158e-06,	 time = 0.024263
+Iter: 11,	 err. = 2.32831e-10,	 time = 0.002858
+
+Total time of simulation: 0.259738.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 1.87505e+08,	 time = 0.086733
+Iter: 2,	 err. = 7.26972e+09,	 time = 0.088671
+Iter: 3,	 err. = 2.10325e+09,	 time = 0.082851
+Iter: 4,	 err. = 1.49077e+09,	 time = 0.083814
+Iter: 5,	 err. = 2.56364e+08,	 time = 0.100028
+Iter: 6,	 err. = 4.91561e+08,	 time = 0.084617
+Iter: 7,	 err. = 1.08858e+08,	 time = 0.084494
+Iter: 8,	 err. = 2.30262e+06,	 time = 0.08382
+Iter: 9,	 err. = 456.273,	 time = 0.089452
+Iter: 10,	 err. = 0.0078125,	 time = 0.089323
+Iter: 11,	 err. = 0.0078125,	 time = 0.086552
+Iter: 12,	 err. = 0.00390625,	 time = 0.006018
+
+Total time of simulation: 0.967634.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.0695128,	 time = 0.006239
+
+Total time of simulation: 0.006539.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.0695128,	 time = 0.012152
+
+Total time of simulation: 0.012444.
+--------------------------------------------------------
+
+
+Perfect foresight solution found.
+
+PF BATTERY: ABORTED
+Error using assert
+pf_phase2_probe: the HISTORICAL fixed point missed the RELATIVE wall (relres
+2.048e-03)
+
+Error in pf_phase2_probe (line 283)
+assert(dPSH.relres < RELWALL, ...
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pf_battery (line 21)
+    pf_phase2_probe;
+    ^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+--------------------------------------------------------------------------------
+          Segmentation violation detected at 2026-08-24 19:18:47 +1000
+--------------------------------------------------------------------------------
+
+Configuration:
+  Crash Decoding           : Disabled - No sandbox or build area path
+  Crash Mode               : continue (default)
+  Default Encoding         : UTF-8
+  Deployed                 : false
+  Graphics Driver          : Uninitialized hardware 
+  MATLAB Architecture      : maca64
+  MATLAB Entitlement ID    : 13890454
+  MATLAB Root              : /Applications/MATLAB_R2026a.app
+  MATLAB Version           : 26.1.0.3251617 (R2026a) Update 2
+  OpenGL                   : hardware
+  Operating System         : Mac OS Version 26.4.1 (Build 25E253)
+  Process ID               : 4147
+  Processor ID             : ABI64 ARM ARM64E
+  Session Key              : c9for1ooktfnmuft5cxbv4iz5
+  Window System            : Quartz
+
+Fault Count: 1
+
+
+Abnormal termination:
+Segmentation violation
+
+Current Thread: 'MCR 0 interpreter thread' id 0x16f11b000
+
+Register State (from fault):
+   X0 = 0000000b1fdc1540   X1 = ffffffbb44947b19
+   X2 = ffffffbb44947b19   X3 = 0000000fffffc088
+   X4 = 000000016f11ae10   X5 = 000000016f11ae6f
+   X6 = 0000000000000000   X7 = 0000000000004b00
+   X8 = 0000000154c4fe40   X9 = fffffffeab3b01bf
+  X10 = 0000000000001f39  X11 = 00000001099bc080
+  X12 = 00000000000014d6  X13 = 0000000000000001
+  X14 = 0000000000000000  X15 = 000000000000002f
+  X16 = 000000018a36b024  X17 = 00000001f77de800
+  X18 = 0000000000000000  X19 = 000000016f11b000
+  X20 = 0000000000000000  X21 = 000000016f11b8e0
+  X22 = 00000001f61bc030  X23 = 000000016f11b4c8
+  X24 = 000000016f11b130  X25 = 00000001f61b4000
+  X26 = 000000000000005d  X27 = 0000000000000000
+  X28 = 0000000000000000
+
+   FP = 000000016f11af90   LR = 000000018a39967c
+   SP = 000000016f11af40   PC = 0000000154c4fe40
+
+ CPSR = 80000800
+
+
+Stack Trace (from fault):
+[  0] 0x0000000102d8a5f8 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00009720 _ZN10foundation4core4diag15stacktrace_base7captureERKNS1_14thread_contextEm+00000064
+[  1] 0x0000000102d8d850 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00022608 _ZN10foundation4core4test17terminate_handledERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE+00002216
+[  2] 0x0000000102d8cc8c /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00019596 _ZN10foundation4core4diag13terminate_logEPKcPK17__darwin_ucontext+00000140
+[  3] 0x0000000114366208 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00565768 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00012072
+[  4] 0x0000000114364044 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00557124 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00003428
+[  5] 0x00000001143615bc /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00546236 mnFatalSignalHandler+00000136
+[  6] 0x000000018a3a57a4           /usr/lib/system/libsystem_platform.dylib+00014244 _sigtramp+00000056
+[  7] 0x000000018a39967c            /usr/lib/system/libsystem_pthread.dylib+00018044 _pthread_tsd_cleanup+00000488
+[  8] 0x000000018a39c334            /usr/lib/system/libsystem_pthread.dylib+00029492 _pthread_exit+00000084
+[  9] 0x000000018a39bc64            /usr/lib/system/libsystem_pthread.dylib+00027748 _pthread_start+00000148
+[ 10] 0x000000018a396c1c            /usr/lib/system/libsystem_pthread.dylib+00007196 thread_start+00000008
+
+** This crash report has been saved to disk as /Users/davidstephan/matlab_crash_dump.4147-1 **
+
+
+
+MATLAB is exiting because of fatal error

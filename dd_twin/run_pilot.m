@@ -6,24 +6,55 @@
 % Judge by the report FILES' final tokens, never the exit code (§1.-66):
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
-%   blocks/policy_block_report.txt        POLICY BLOCK: ESTIMATED
+%   blocks/policy_block_report.txt        POLICY BLOCK: PORTED
 %                                         (⚠ THE TAYLOR RULE since §1.-79 — it was a
 %                                          reduced-form AR(2) placeholder until then, and the
 %                                          twin's AU_I_GAP was a REAL rate gap where
 %                                          production's i_gap is NOMINAL. Both fixed together
-%                                          because the second blocked the first.)
+%                                          because the second blocked the first.
+%                                          ⚠⚠ THE TOKEN MOVED AT P54, from ESTIMATED: the
+%                                          three speeds are now PORTED (production's
+%                                          lambda_i/alpha_i_live/beta_u, READ) under the
+%                                          §1.-136 FULL FIDELITY FIRST ruling. The native OLS
+%                                          still runs every cycle, as a COMPARATOR.)
 %   blocks/financial_block_report.txt     FINANCIAL BLOCK: ESTIMATED
-%   blocks/mining_block_report.txt        MINING BLOCK: ESTIMATED
-%   blocks/business_inv_block_report.txt  BUSINESS INV BLOCK: ESTIMATED
+%   blocks/mining_block_report.txt        MINING BLOCK: PORTED
+%                                         (⚠ since rule P63 (R3): b0/b1/b3_ibm, the commodity BAR/GAP split
+%                                          (the permanent ToT shock is res_AU_PCOM_BAR), the time-to-build
+%                                          capacity chain AU_QNM_CYC, P52's phi_fo income slice.)
+%   blocks/business_inv_block_report.txt  BUSINESS INV BLOCK: PORTED
+%                                         (⚠ since rule P62 (R3): b0_ib/b1_ib/b2_ib, b3_ib/w_qn_nm on the gap
+%                                          change, lambda_kacc on the re-centred Tobin-q gap AU_Q_GAP.)
 %   gates/pilot_gate_report.txt           PILOT GATE: ALL PASS
 %   parity/monetary_irf_report.txt        PARITY 1 ... (a MISS here is expected and
 %                                         attributed — read the report, not the token)
-%   blocks/dwelling_block_report.txt      DWELLING BLOCK: ESTIMATED
-%   blocks/employment_block_report.txt    EMPLOYMENT BLOCK: ESTIMATED
-%   blocks/prices_block_report.txt        PRICES BLOCK: ESTIMATED
-%   blocks/wages_block_report.txt         WAGES BLOCK: ESTIMATED
-%   blocks/exports_block_report.txt       EXPORTS BLOCK: ESTIMATED
-%   blocks/imports_block_report.txt       IMPORTS BLOCK: ESTIMATED
+%   blocks/dwelling_block_report.txt      DWELLING BLOCK: PORTED
+%                                         (⚠ since rule P61 (R3): b0_ih/b1_ih, b3_ih on diff(AU_Y_GAP),
+%                                          kappa_ih_pop on diff(AU_POP_L); au_ih_dy retired at 0.)
+%   blocks/employment_block_report.txt    EMPLOYMENT BLOCK: PORTED
+%                                         (⚠ since rule P60 (R3): production's host speeds b0_n/b1_n,
+%                                          lags b2_n/b3_n, gap leg b5_n/w_qn_nm; a_n_y_w corrected to
+%                                          a_n_y/w_qn_nm; au_n_dy retired at 0.)
+%   blocks/prices_block_report.txt        PRICES BLOCK: PORTED
+%                                         (⚠ WAS "ESTIMATED" until rule P55 (killed) and rule P56 (landed), which port
+%                                          production's HOST — b0_pQ / b1_pQ / b2_pQ and the
+%                                          gamma_ulc_nm / gamma_uck_nm cost legs. The COMPANION
+%                                          half was already paid at §1.-97/-98.)
+%   blocks/wages_block_report.txt         WAGES BLOCK: PORTED
+%                                         (⚠ SINCE RULE P58 (R3): production's Phillips curve term
+%                                          for term, NOT a PAC host any more — P55 measured lambda_w
+%                                          inside the dd-PAC host diverging the PF seed; P56 measured
+%                                          the price block's pibar netting needing this block's
+%                                          pibar indexation. wages.mod's header has the map.)
+%   blocks/exports_block_report.txt       EXPORTS BLOCK: PORTED
+%                                         (⚠ since rule P64 (R3): production's growth-form export
+%                                          ECM — b0_x/b1_x/b2_x/b3_x, the capacity target leg
+%                                          w_x_res*(AU_QNM_CYC+AU_QM_TREND), the crowd-out AU_XDD,
+%                                          the mining gap AU_QM_GAP; NOT a PAC host any more.)
+%   blocks/imports_block_report.txt       IMPORTS BLOCK: PORTED
+%                                         (⚠ since rule P64 (R3): production's growth-form import
+%                                          ECM — b0_m_ne/b1_m_ne on the AU_IAD_L target with the
+%                                          contemporaneous absorption-growth leg; NOT a PAC host.)
 %   blocks/supply_block_report.txt        SUPPLY BLOCK: ESTIMATED
 %   blocks/fiscal_block_report.txt        FISCAL BLOCK: ESTIMATED
 %   parity/govt_shock_report.txt          PARITY 3 (1pp government spending)
@@ -81,13 +112,14 @@ try
     cd(fullfile(root, 'blocks'));
     consumption;
 
-    fprintf('=== PILOT step 4: policy block estimation (Step 2 minimal addition) ===\n');
+    fprintf('=== PILOT step 4: policy block — Taylor rule, speeds PORTED (P54) ===\n');
     cd(fullfile(root, 'blocks'));
     policy;
 
     fprintf('=== PILOT step 4b: financial / FX block (Phase A, term structure + FX) ===\n');
     cd(fullfile(root, 'blocks'));
-    financial;   % AFTER policy: the EH weights are derived from its estimated AR(2)
+    financial;   % AFTER policy: the EH weights are derived from au_taylor_rho, which
+                 % P54 moved from the native estimate to production's lambda_i
 
     fprintf('=== PILOT step 4c: supply / slack block (§1.-75, the Okun relation) ===\n');
     cd(fullfile(root, 'blocks'));

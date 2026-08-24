@@ -1,4 +1,6 @@
 var
+	AU_DLN_N1
+	AU_DLN_N2
 	AU_N
 	AU_N_O
 	AU_N_TARGET

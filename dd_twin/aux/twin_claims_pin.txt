@@ -80,8 +80,6 @@ SUPERSEDED  dd_twin/probes/rkb_channel_probe.m|no-term-structure|3383c73a7a     
 # ⚠ Adjudicated by READING the sentence, not by assuming a new file's claims must be sound —
 # the guard went FAIL and the first question asked was whether the CLAIMS were wrong, not the
 # guard.
-SCOPED      dd_twin/parity/phase_attribution.m|AU_IB_NM|c52a4c13fc   # the "NO DRIVER" claim is about AU_PIW_GAP; AU_IB_NM is the NEXT `case` label in the switch, inside the window
-SCOPED      dd_twin/parity/phase_attribution.m|AU_PQ_O|c52a4c13fc    # same sentence: AU_PQ_O is named as the CLOSURE TARGET ("derived closure to AU_PQ_O, 99.9 %"), not as the subject of the no-driver claim
 SCOPED      dd_twin/parity/shock_battery.m|AU_U|6419c3008e           # the absence claim is that the twin has no PARTICIPATION LEG counterpart; AU_U is named in the following clause as being a LEVEL, which is a units statement, not a driver claim
 
 # --- FOURTH ADJUDICATION, 2026-08-23 (§1.-133, rule P46: the phi_g correction).
@@ -98,3 +96,23 @@ SCOPED      dd_twin/parity/shock_battery.m|AU_U|6419c3008e           # the absen
 # register paragraph instead of looked up. The guard is not being silenced over a wrong claim.
 SCOPED      dd_twin/parity/shock_battery.m|AU_G_O|e2e9b02605   # the no-driver claim is about PRODUCTION's ln_G, not about the twin's AU_G_O
 SCOPED      dd_twin/parity/shock_battery.m|AU_YER|e2e9b02605   # same sentence; AU_YER is named only as what the twin's share rule reads
+
+# --- P63 adjudication (2026-08-24, post-landing closeout): nine candidates surfaced by the
+# P58/P60/P61/P63 comment edits, adjudicated once here. Two stale phase_attribution entries
+# pruned per the guard's own ADVISORY.
+SCOPED      dd_twin/blocks/employment.mod|AU_N|2077a0c7a8                    # "production has no such leg" is a claim about PRODUCTION's wage-bill leg (P60 retirement rationale), not about AU_N's drivers in the joint model
+SCOPED      dd_twin/blocks/employment.mod|AU_Y_GAP|2077a0c7a8                # same sentence, same scope: about production's absent leg, not AU_Y_GAP's drivers
+SCOPED      dd_twin/blocks/policy.m|AU_PQ|d317248e3c                         # report-generator narrative quoting §1.-142(4) (the anchor is already a faithful port); not a driver claim about AU_PQ
+TRUE        dd_twin/blocks/wages.mod|AU_N|4bbda9a803                         # correct as written: the P58 Phillips curve indexes productivity to the TREND (AU_PROD_TR), so measured Y/N has no leg in the wage equation
+TRUE        dd_twin/blocks/wages.mod|AU_YER|4bbda9a803                       # same sentence: AU_YER genuinely does not drive the wage equation (trend indexation, production :2676)
+SCOPED      dd_twin/blocks/wages.mod|AU_PQ|c5ba143760                        # "production's ln_rw_level(-1) has no such lag" is a claim about PRODUCTION's timing, not AU_PQ's drivers
+SCOPED      dd_twin/blocks/wages.mod|AU_PROD_TR|c5ba143760                   # same sentence, same scope
+TRUE        dd_twin/parity/tot_parking.m|AU_Y_GAP|726e81a2ac                 # correct as written: population IS exogenous on the ToT shock and au_ih_dy IS retired at 0 (P61); the T5 restatement rationale
+TRUE        dd_twin/probes/trend_probe.m|AU_PCOM_L|925ab5bc60                # correct on the P63 tree: AU_PCOM_L is endogenous and follows its own EC law to AU_PCOM_BAR (DECISION_RULE_P63 §1)
+
+# --- P64 adjudication (2026-08-24): three candidates from the trade re-specification.
+# The FIRST was a REAL defect and is fixed at the source, not pinned — exports.m claimed
+# "AU_QM_GAP is deterministic" when it is driven by AU_YHAT_US. Check T earned its keep.
+SCOPED      dd_twin/blocks/exports.mod|AU_QM_GAP|940a60f60c                  # the claim is that production's eps_q_m has no twin RESIDUAL (there is no res_AU_QM_GAP), not that AU_QM_GAP has no drivers
+SCOPED      dd_twin/blocks/exports.mod|AU_XDD|aedc175707                     # the claim is about SUB-TERMS of production's xdd_absm (IG, k_dw_use, x_res/x_ag) being absent from the twin's version, not about AU_XDD's drivers
+SCOPED      dd_twin/blocks/exports.m|AU_QM_GAP|550d705730                    # the CORRECTED sentence (P64): it says the RESIDUAL is absent and states explicitly that AU_QM_GAP is still driven by AU_YHAT_US — no longer a drivers claim

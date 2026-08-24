@@ -13,7 +13,7 @@ shock = log(1.10);
 [init, innov0, exon, last] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
-ishk = find(strcmp(exon,'res_AU_PCOM')); iub = find(strcmp(exon,'AU_UBAR'));
+ishk = find(strcmp(exon,'res_AU_PCOM_BAR'));   % P63: the permanent shock is the BAR residual iub = find(strcmp(exon,'AU_UBAR'));
 ugap0 = sim0.AU_U_GAP(rs).data;
 maxit0 = options_.simul.maxit; tolf0 = options_.dynatol.f;
 P = struct('init',init,'innov0',innov0,'exon',{exon},'last',last,'T',T,'ishk',ishk,'iub',iub,'shock',shock);

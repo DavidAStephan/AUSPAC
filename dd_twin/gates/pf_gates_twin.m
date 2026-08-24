@@ -53,7 +53,11 @@ frep('held fixed in every run below.\n\n');
 b100 = S.fullb; b100.guess = S.ooT0.endo_simul(:, 1:S.mlP+100+S.a.mldP);
 [oo100, d100] = pf_solve_twin(100, S.a, b100);
 bW = S.fullb;
-if d100.ok, bW.guess = pf_grow_continue(oo100.endo_simul, S.mlP, 100, T, S.a.mldP); end
+% P63: the seed is accepted by the CORRECTNESS criterion (relres < 1e-10), not by the Newton's
+% stopping rule alone — register §1.-95: dynatol.f is a STOPPING rule, d.relres the CORRECTNESS
+% test. Measured: the T=100 seed read ok=false at relres 3.22e-11 and the exhibit fell back to the
+% cold flat guess that §1.-88 measured as divergent, reading VOID for a seed that was correct.
+if d100.ok || d100.relres < 1e-10, bW.guess = pf_grow_continue(oo100.endo_simul, S.mlP, 100, T, S.a.mldP); end
 [ooW, dW] = pf_solve_twin(T, S.a, bW);
 okw1solve = dC.ok && dW.ok && dC.relres < 1e-10 && dW.relres < 1e-10;
 
@@ -71,6 +75,8 @@ frep('the trend-ON default (measured), so the pair is two independent guess PROV
 frep('(A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:\n');
 frep('  ramp-A solve: converged %s, rel resid %.2e | chain-B (via T=100): %s, %.2e\n', ...
      string(dC.ok), dC.relres, string(dW.ok), dW.relres);
+frep('  (chain-B''s T=100 warm seed: converged %s, rel resid %.2e — P63: printed so a seed failure is not read as a grown-solve failure)\n', ...
+     string(d100.ok), d100.relres);
 frep('  worst relative A-vs-B deviation over Q1-100 = %.3e (wall 1e-8) : %s\n', w1dev, string(w1));
 frep('  (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)\n\n');
 if ~okw1solve, void = true; end
@@ -110,8 +116,8 @@ if ~w2, allpass = false; end
 % ============================ W3: permanent-shock parking ========================
 % the same construction as parity 2 (tot_parking): +10% permanent commodity level
 pshk = log(1 + 0.10);
-ipc  = find(strcmp(S.xnames, 'res_AU_PCOM'));
-assert(~isempty(ipc), 'pf_gates_twin: res_AU_PCOM not an exogenous of the joint model');
+ipc  = find(strcmp(S.xnames, 'res_AU_PCOM_BAR'));   % P63 (R3): the permanent shock is the TREND residual
+assert(~isempty(ipc), 'pf_gates_twin: res_AU_PCOM_BAR not an exogenous of the joint model');
 aP = S.a;
 aP.Xall = S.a.Xall;
 aP.Xall(1, ipc) = S.a.Xall(1, ipc) + pshk;
@@ -120,16 +126,21 @@ bP = S.fullb; bP.guess = ooC.endo_simul;
 okP = dP.ok && dP.relres < 1e-10;
 if ~okP, void = true; end
 
-ipcL = find(strcmp(M_.endo_names, 'AU_PCOM_L'), 1);
+% P63 RESTATEMENT (the T4/T6 precedent): the object that PARKS FLAT is the TREND AU_PCOM_BAR;
+% AU_PCOM_L converges to it at lambda_pcom (0.9^100 x shock = 2.5e-6 at Q100, so W3b on the
+% level would fail by construction, not by defect). W3a/W3b read the BAR; W3c reads the LEVEL.
+ipcL = find(strcmp(M_.endo_names, 'AU_PCOM_BAR'), 1);
+ipcLv = find(strcmp(M_.endo_names, 'AU_PCOM_L'), 1);
 dpc  = ooP.endo_simul(ipcL, S.mlP+(1:T)) - ooC.endo_simul(ipcL, S.mlP+(1:T));
 w3a = abs(dpc(190) - pshk) <= 1e-9;
 w3b = abs(dpc(190) - dpc(100)) <= 1e-9;
-w3c = abs(dpc(190)) >= 0.5*pshk;
+dpcv = ooP.endo_simul(ipcLv, S.mlP+(1:T)) - ooC.endo_simul(ipcLv, S.mlP+(1:T));
+w3c = abs(dpcv(190)) >= 0.5*pshk;
 frep('W3 PERMANENT-SHOCK PARKING (+10%% commodity level on res_AU_PCOM, parity 2''s shock;\n');
 frep('AU_PCOM_L is the twin''s driftless-RW I(1) accumulator, §1.-82 = production pcom_bar):\n');
 frep('  W3a permanent : |d(Q190) - shock| = %.3e (wall 1e-9) : %s\n', abs(dpc(190) - pshk), string(w3a));
 frep('  W3b parks FLAT: |d(Q190) - d(Q100)| = %.3e (wall 1e-9) : %s\n', abs(dpc(190) - dpc(100)), string(w3b));
-frep('  W3c parks NONZERO: |d(Q190)| = %.4f >= 0.5*shock %.4f : %s\n', abs(dpc(190)), 0.5*pshk, string(w3c));
+frep('  W3c parks NONZERO (the LEVEL): |d(Q190)| = %.4f >= 0.5*shock %.4f : %s\n', abs(dpcv(190)), 0.5*pshk, string(w3c));
 if ~(w3a && w3b && w3c), allpass = false; end
 
 iibm = find(strcmp(M_.endo_names, 'AU_IB_M'), 1);

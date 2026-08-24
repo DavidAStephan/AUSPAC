@@ -370,7 +370,15 @@ if opts.trend
                'twin_baseline: opts.rest_growth must be ''flat'' or ''bgp''');
     end
     gder = struct();                       % per-series derived drifts, in loop order
-    TRENDS = {'AU_NSUP_L', 'AU_LSUP_L', 'AU_EFF_L', 'AU_WDR_L'};
+    % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
+    % TREND the export target reads at w_x_res, and P64 pass 1 declared it an ENDOGENOUS
+    % deterministic state — so it climbed at g_qm/100 under trend-OFF while every driver
+    % here was held flat, putting a counterpart-free 0.387 %/q drift into that target and
+    % breaking the PINNED trend-OFF PF leg (§1.-85 row 5; the §1.-82/§1.-84 class, and
+    % §1.-107's rule that a pinned leg must pin every option that gains a default). As an
+    % exogenous its drift is DERIVED below from its own history like the rest — that
+    % history is a deterministic g_qm ramp, so mean(diff(h)) IS g_qm/100, never typed.
+    TRENDS = {'AU_NSUP_L', 'AU_LSUP_L', 'AU_EFF_L', 'AU_WDR_L', 'AU_QM_TREND'};
     for k = 1:numel(TRENDS)
         j = find(strcmp(exon, TRENDS{k}), 1);
         assert(~isempty(j), 'twin_baseline: %s is not an exogenous of the joint model', TRENDS{k});

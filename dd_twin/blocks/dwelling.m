@@ -23,6 +23,13 @@ if isfolder(sprintf('%s/dwelling', pwd())), rmdir('dwelling', 's'); end
 
 dynare('dwelling', 'nopreprocessoroutput', 'notime')
 
+% ---- P61 (R3): production values READ from model_object.json (never typed) ------------
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+assert(pprod('b2_ih') == 0 && pprod('b_ph_ih') == 0, 'P61: a dead dwelling host leg came alive — port it.');
+set_param_value('au_ih_ygap_sr', pprod('b3_ih'));
+set_param_value('au_ih_pop',     pprod('kappa_ih_pop'));
+
 % Target: constant estimated, accelerator elasticity imposed at 1 (in the .mod).
 dbase = dyn_ols(dbase, {'AU_DWL_TARGET', 'AU_IH_O'}, {'AU_DWL_TARGET'}, {}, ...
                 {{'au_dwl_tar_const'}}, rangeOLS);
@@ -44,6 +51,15 @@ pac.initialize('pac_ih');
 pac.update.expectation('pac_ih');
 pac.estimate.nls('AU_DWL_PAC', eparams_h, dbase, rangePAC, 'annealing');
 
+% ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
+nat_ec_ih = pval('au_ecm_pac_ih'); nat_L1_ih = pval('au_ih_pac_L1'); nat_dy_ih = pval('au_ih_dy');
+set_param_value('au_ecm_pac_ih', pprod('b0_ih'));
+set_param_value('au_ih_pac_L1',  pprod('b1_ih'));
+set_param_value('au_ih_dy',      0);
+pac.update.expectation('pac_ih');
+port_ok = abs(pval('au_ecm_pac_ih') - pprod('b0_ih')) < 1e-12 && abs(pval('au_ih_pac_L1') - pprod('b1_ih')) < 1e-12 ...
+       && pval('au_ih_dy') == 0 && abs(pval('au_ih_ygap_sr') - pprod('b3_ih')) < 1e-12 && abs(pval('au_ih_pop') - pprod('kappa_ih_pop')) < 1e-12;
+
 try
     pac.print('pac_ih', 'AU_DWL_PAC');
     pacprint_ok = true;
@@ -63,9 +79,21 @@ fprintf(fid, '  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew 
 fprintf(fid, '  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFIC — the\n');
 fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, so a composite\n');
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_ih\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_ih (b2_ih = 0 asserted)\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)\n', 'au_ih_pop', pval('au_ih_pop'));
+fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_ih_dy', pval('au_ih_dy'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
+fprintf(fid, '  au_ih_pac_L1  native %+.10f   ported %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
+fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
+fprintf(fid, 'NOT PORTED, S-3, sized: c_eg %+.4f on dln_ph(-1), a_ih_ph %+.4f, a_ih_pnew %+.4f — no house-price /\n', pprod('c_eg'), pprod('a_ih_ph'), pprod('a_ih_pnew'));
+fprintf(fid, '  IH-deflator series in the twin (UP-housing); rho_ih_aux %+.4f (target AR; LR gap response %.2fx impact).\n\n', pprod('rho_ih_aux'), 1/(1-pprod('rho_ih_aux')));
 fprintf(fid, 'estimated:\n');
-for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1','au_i_gap_ar_L1', ...
-          'au_ecm_pac_ih','au_ih_pac_L1','au_ih_dy'}
+for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1','au_i_gap_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -77,11 +105,13 @@ fprintf(fid, '                              the percent/q -> fraction bridge, in
 fprintf(fid, '  %-24s = %+.10f   (= a_ih_hd, production''s own loading on hd_gap, NO bridge —\n', ...
         'a_ih_hd_w', pval('a_ih_hd_w'));
 fprintf(fid, '                              both sides FRACTION class; §1.-96)\n');
-fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
+fprintf(fid, '\n(the old "comparators vs production" table is the NATIVE FIT section above since P61)\n');
+if false
 fprintf(fid, '  au_ecm_pac_ih vs b0_ih            : %+.4f vs +0.5397\n', pval('au_ecm_pac_ih'));
 fprintf(fid, '  au_ih_pac_L1  vs b1_ih            : %+.4f vs +0.2910\n', pval('au_ih_pac_L1'));
 fprintf(fid, '  au_ih_dy      vs b3_ih            : %+.4f vs +0.2179 (GDP growth vs output-gap change)\n', ...
         pval('au_ih_dy'));
+end
 fprintf(fid, '\nSUBSTITUTED, disclosed: AU_I_GAP (real CASH-rate gap) for production''s uc_h_gap\n');
 fprintf(fid, '(a real HOUSING-LOAN-rate gap). Tighter than it looks — Australian mortgages are\n');
 fprintf(fid, 'predominantly variable-rate and priced off the cash rate — but it drops the\n');
@@ -133,7 +163,7 @@ fprintf(fid, '    NEITHER exists anywhere in data/ (all three quarterly files ch
 fprintf(fid, '    absences, unchanged. a_ih_i/a_ih_pi/a_ih_u are 0 in the live model — DEAD, and\n');
 fprintf(fid, '    declaring any of them would be the Check-J invented-weight failure mode.\n');
 
-fprintf(fid, '\nDWELLING BLOCK: ESTIMATED\n');
+fprintf(fid, '\nDWELLING BLOCK: PORTED\n');
 fclose(fid);
 
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).

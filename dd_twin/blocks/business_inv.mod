@@ -49,6 +49,8 @@ AU_IB_NM_O
 AU_IB_NM_tmp
 AU_IB_NM_TARGET
 AU_RKB_GAP
+AU_DLN_IB1
+AU_Q_GAP
 ;
 
 varexo
@@ -58,6 +60,7 @@ AU_Y_GAP
 // realised output any more. Dynare enforces this — a declared-but-unread exogenous is a
 // hard preprocessor ERROR ("AU_YER not used in model block"), a free liveness check.
 AU_ELS_L
+AU_KB
 res_AU_IB_NM
 res_AU_IB_NM_O
 res_AU_RKB_GAP
@@ -74,6 +77,10 @@ au_binv_tar_const
 
 au_binv_scale
 sigma_nm_w
+au_ib_nm_pac_L2
+au_binv_kacc
+au_theta_kq
+au_q_gap_launch
 ;
 
 @#for el in 1:length(pac_params)
@@ -94,6 +101,11 @@ au_binv_tar_const = 0.0;
 //    visible in exactly one place: -0.5366/100.
 au_binv_scale = 1.0;
 sigma_nm_w    = -0.005366;
+// P62 (R3) placeholders, set by business_inv.m from model_object.json:
+au_ib_nm_pac_L2 = 0.11;     // b2_ib
+au_binv_kacc    = 0.05;     // lambda_kacc
+au_theta_kq     = 0.8255;   // theta_kq
+au_q_gap_launch = 0;        // the q-gap's launch value (re-centring constant, P57 class)
 
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the
 // component is kind dd (hVectors.m:60-64). AU_YER is NOT a companion member — it is
@@ -195,11 +207,25 @@ model;
   // REFUTED by this table.
   //
   // The fix is a PORT, not a tuning: production's own object, at production's own lag.
+  // P62 (R3): production's host (au_pac.mod:2231). The second lag is a DECLARED state
+  // (the P60 lesson: the inversion harness cannot build a lag auxiliary deeper than two
+  // quarters); the accelerator is b3_ib/w_qn_nm on the gap CHANGE the twin already reads;
+  // the Tobin-q leg is lambda_kacc on AU_Q_GAP = effective labour - theta_kq*(user cost)
+  // - log capital, RE-CENTRED at launch (a constant, no economics — P57's fix for the
+  // level-cold-init class). AU_RKB_GAP/100 <-> rKB_hat is this block's own bridge
+  // (sigma_nm_w). ⚠ AU_KB is TOTAL business capital; production's ln_K_nm is non-mining.
+  [name='AU_DLN_IB1']
+  AU_DLN_IB1 = diff(log(AU_IB_NM(-1)));
+  [name='AU_Q_GAP']
+  AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/100 - log(AU_KB) - au_q_gap_launch;
+
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
+  + au_ib_nm_pac_L2*AU_DLN_IB1(-1)
   + pac_expectation(pac_binv)
   + au_binv_ygap*diff(AU_Y_GAP(-1))
+  + au_binv_kacc*AU_Q_GAP(-1)
   + res_AU_IB_NM;
 
   // The O-target's structural equation: desired capital scales with EFFECTIVE TREND

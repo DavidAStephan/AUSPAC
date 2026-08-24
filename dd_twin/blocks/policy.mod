@@ -1,5 +1,6 @@
 // --+ options: stochastic,json=compute +--
-// dd-twin policy block — THE TAYLOR RULE (register §1.-79). Replaces, not extends,
+// dd-twin policy block — THE TAYLOR RULE (register §1.-79; SPEEDS PORTED at P54, see
+// below). Replaces, not extends,
 // the §1.-70 reduced-form AR(2) placeholder, which said of itself: "It is a DISCLOSED
 // PLACEHOLDER and it is replaced — not extended — when the nominal block migrates
 // (production's live rule is a Taylor rule on the unemployment gap, register B1)."
@@ -42,10 +43,22 @@
 // here rather than left to be noticed. AU_PI_GAP is %/q, the same class as
 // production's pi_au_gap, so that leg needs no bridge either.
 //
-// ESTIMATED, NOT IMPOSED, and the reason is the coefficient policy. A policy reaction
-// function is a behavioural relation, not a theory target: impose targets, estimate
-// speeds. Production's three numbers are printed as COMPARATORS in the block report.
-// The rule is written in REDUCED FORM because dyn_ols is linear in parameters and
+// ⛔ NO LONGER ESTIMATED — PORTED AT P54 (driver NEXT_SESSION_dd_twin_IRF_REPLICATION.md
+// §1 row 1, under the §1.-136 FULL FIDELITY FIRST ruling). §1.-79 estimated the three
+// speeds natively, on the coefficient policy's reading that a policy reaction function
+// is a behavioural relation and not a theory target. That reading is not withdrawn — it
+// is DEFERRED: the twin is to RECREATE production first and re-estimate per block later,
+// against the recreated baseline, because otherwise a changed number cannot be told from
+// a wrong one. So policy.m now READS production's lambda_i / alpha_i_live / beta_u from
+// dynare/aux/model_object.json and sets
+//     au_taylor_rho  = lambda_i                       (0.9576)
+//     au_taylor_pi_r = (1 - lambda_i)*alpha_i_live    (long-run alpha 0.3001)
+//     au_taylor_u_r  = -(1 - lambda_i)*beta_u         (long-run beta_u 0.644)
+// The values initialised below are OLS START VALUES ONLY — set_param_value overwrites
+// them after the fit and before cherrypick, so what SHIPS is production's. The native
+// fit is still re-run every cycle and printed as a COMPARATOR (never archived to a file
+// that the seal cycle regenerates — see the policy.m header for why that matters).
+// The rule stays in REDUCED FORM because dyn_ols is linear in parameters and
 // (1-rho)*alpha is not; the structural long-run coefficients are recovered and
 // reported as alpha = au_taylor_pi_r/(1-au_taylor_rho) and likewise for the slack leg.
 //
@@ -64,9 +77,21 @@
 // configuration, and it is disclosed rather than repaired.
 //
 // THE NOMINAL ANCHOR. AU_PIBAR is production's own law (au_pac.mod:2335) at
-// production's own compiled constants, read from dynare/aux/model_object.json in
-// build_dbase.m rather than typed. It is what gives the twin an inflation TARGET for
-// the first time, and with the rule it closes §1.-74's disclosed nominal indeterminacy
+// production's own compiled constants, read from dynare/aux/model_object.json — in
+// build_dbase.m for the SERIES and, since P54, in policy.m for the PARAMETERS too
+// (they were typed literals here while build_dbase.m read them: two copies of one
+// constant, the WALL 10 pattern; the literals below are now placeholders).
+// ⭑ AND PRODUCTION'S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger's C-3
+// (dd_twin/aux/equivalence_ledger.txt rows UP-policy / UP-policy-pibar) contrasts the
+// twin's "endogenous AU_PIBAR with indexation" against "production's exogenous
+// pibar_au". Against the compiled model that is FALSE — pibar_au is ENDOGENOUS
+// (model_object.json; au_pac.mod:2335) and its law is the one below, term for term, at
+// the same three constants, indexing to the same object (production's pi_au is CPI
+// inflation; AU_PQ is au_cpi, build_dbase.m:173). The anchor is ALREADY a faithful port.
+// The ledger is a RULED artefact and is not edited from here; see
+// research/dd_twin_irf_replication_2026-08-24/FINDINGS_P54.md §5.
+// The anchor is what gives the twin an inflation TARGET at all, and with the rule it
+// closes §1.-74's disclosed nominal indeterminacy
 // ("wages homogeneous in prices and prices in wages => the nominal LEVEL has a unit
 // root"). ⚠ `ibar` is NOT wired to `pibar` — production keeps them independent and
 // register §5.47 ruled that Fisher wiring "not worth doing", so porting it would be
@@ -86,21 +111,24 @@ AU_U_GAP
 ;
 
 parameters
-au_taylor_rho     // rate smoothing            (production lambda_i     = 0.9576)
-au_taylor_pi_r    // REDUCED-FORM inflation leg = (1-rho)*alpha
-au_taylor_u_r     // REDUCED-FORM slack leg     = -(1-rho)*beta_u, expected NEGATIVE
+au_taylor_rho     // PORTED P54 = lambda_i                    (production 0.9576)
+au_taylor_pi_r    // PORTED P54 = (1-lambda_i)*alpha_i_live    (REDUCED FORM)
+au_taylor_u_r     // PORTED P54 = -(1-lambda_i)*beta_u         (REDUCED FORM, NEGATIVE)
 au_lambda_pibar   // anchor persistence        (production lambda_pibar = 0.93)
 au_omega_pibar    // de-anchoring weight       (production omega_pibar  = 0.30)
 au_pi_ss          // long-run inflation target (production pi_ss_au     = 0.625 %/q)
 ;
 
+// OLS START VALUES ONLY. policy.m overwrites all six of these with production's
+// compiled values (set_param_value) after the native fit and before cherrypick.
 au_taylor_rho   = 0.90;
 au_taylor_pi_r  = 0.02;
 au_taylor_u_r   = -0.02;
 
-// IMPOSED, and read from the compiled ll model in build_dbase.m — the same three
-// constants build the AU_PIBAR series there, so a divergence between the two copies
-// shows up as a non-zero res_AU_PIBAR at the gate. That is the WALL 10 pattern.
+// PLACEHOLDERS since P54 — READ from the compiled ll model in policy.m, and the same
+// three constants build the AU_PIBAR series in build_dbase.m, so a divergence between
+// the two copies shows up as a non-zero res_AU_PIBAR at the gate. That is the WALL 10
+// pattern, and P54 removed the hand-typed half of it.
 au_lambda_pibar = 0.93;
 au_omega_pibar  = 0.30;
 au_pi_ss        = 0.625;

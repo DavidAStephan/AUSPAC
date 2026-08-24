@@ -1,4 +1,6 @@
 varexo
+	AU_DLN_N1
+	AU_N
 	AU_NSTAR_L
 	AU_N_O
 	AU_YER

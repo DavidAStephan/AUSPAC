@@ -5,6 +5,7 @@ varexo
 	AU_IB_M
 	AU_IB_NM
 	AU_IH
+	AU_M
 	AU_M_O
 	AU_S_GAP
 	AU_X

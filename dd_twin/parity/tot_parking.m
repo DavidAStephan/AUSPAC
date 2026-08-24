@@ -60,7 +60,14 @@ shock     = log(1 + shock_pct/100);             % as a permanent LOG-level shift
 %            baseline lasts THE WALL IS UNAVAILABLE AND SAYS SO — it does not report a
 %            number read off a degenerate path.
 ec_m  = pval('au_ecm_pac_mining');
-T_ec  = ceil(20 + log(1e-5)/log(1 - ec_m));
+% P63 RESTATEMENT (R3; the T4/T6 class). Until P63 the commodity level was a random walk, so
+% T1 was exact at any horizon and the mining EC was the only clock. From P63 the LEVEL
+% converges to its TREND at lambda_pcom (production's :2376), so the long-run walls need the
+% horizon at which the level itself has parked to T1's 1e-9 — 0.9^t*0.095 < 1e-9 needs
+% t > 175 — as well as the EC's parking. Same walls, same tolerances; the object the model
+% imposes. ec_m at the ported 0.1269 alone gives 105, which reads T1/T2 before convergence.
+lam_pc = pval('au_lambda_pcom');
+T_ec  = ceil(20 + max(log(1e-5)/log(1 - ec_m), log(1e-9)/log(1 - lam_pc)));
 % ⚠ THE PROBE HORIZON IS ITSELF BOUNDED BY WHAT THE MODEL CAN SOLVE. Measured at
 % §1.-77: the backward Newton fails around Q558 on the no-shock baseline, because the
 % same composition drift that makes the path unusable eventually makes it unsolvable.
@@ -118,8 +125,8 @@ for cand = cands
     try
         [init, innov0, exon, last] = twin_baseline(cand);
         sim0 = simul_backward_model(init, cand, innov0);
-        ishk = find(strcmp(exon, 'res_AU_PCOM'));
-        assert(~isempty(ishk), 'tot_parking: res_AU_PCOM is not an exogenous of the joint model');
+        ishk = find(strcmp(exon, 'res_AU_PCOM_BAR'));   % P63 (R3): the permanent ToT shock is the TREND residual (production's eps_tot_perm -> pcom_bar)
+        assert(~isempty(ishk), 'tot_parking: res_AU_PCOM_BAR is not an exogenous of the joint model');
         X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
         sim1 = simul_backward_model(init, cand, dseries(X1, last+1, exon));
         T_shk = cand; break
@@ -139,7 +146,7 @@ d_C     = log(sim1.AU_HH_COR(rs).data) - log(sim0.AU_HH_COR(rs).data);
 d_Y     = log(sim1.AU_YER(rs).data)    - log(sim0.AU_YER(rs).data);
 
 theta = pval('theta_ibm');
-frep('shock: PERMANENT +%.1f%% commodity price level (pin convention), applied to res_AU_PCOM at Q1\n', shock_pct);
+frep('shock: PERMANENT +%.1f%% commodity price level (pin convention), applied to res_AU_PCOM_BAR at Q1 (P63: the TREND; the level converges at lambda_pcom)\n', shock_pct);
 frep('horizon: %d quarters from %s (DERIVED)\n', T, char(last+1));
 frep('  T_shk   = %d  (§1.-91: the SHOCKED path''s own solvable horizon, probed like the\n', T_shk);
 if T_shk < T_req
@@ -148,7 +155,7 @@ if T_shk < T_req
 else
     frep('            baseline; equals the requested horizon — no step-down)\n');
 end
-frep('  T_ec    = %d  (quarters the mining EC at %.6f needs to park)\n', T_ec, ec_m);
+frep('  T_ec    = %d  (quarters the mining EC at %.6f AND the commodity level at lambda_pcom %.4f need to park — P63)\n', T_ec, ec_m, lam_pc);
 frep('  T_valid = %d  (FINE partition, EXIT-WITHOUT-SETTLING — the §1.-87 ruled criterion:\n', T_valid);
 frep('            a share outside [0.5x,2x] of launch invalidates only if NOT settling;\n');
 frep('            settling = mean |dlog share| over the last 20 solvable quarters < %.0e)\n', SETTLE_FLOOR);
@@ -202,9 +209,15 @@ frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_PQ)', d_PQ(1), d_PQ(8), d_PQ
 % Wall relaxed from 1e-10 to 1e-9 at §1.-73, and the reason is the solver, not the
 % economics: dynatol.f is absolute and the demand identity sits on cvm levels ~1e5,
 % so the Newton's reachable residual floors at ~1e-10 (see gates/pilot_gate.m).
-pcom_perm = abs(d_pcom(end) - shock) < 1e-9;
-frep('\nWALL T1 the commodity shock is permanent: |Q%d - shock| = %.3e (wall 1e-9) : %s\n', ...
-     T, abs(d_pcom(end) - shock), string(pcom_perm));
+% P63 RESTATEMENT (R3; the T4/T6 class): the PERMANENT object is the commodity TREND
+% AU_PCOM_BAR (production's pcom_bar, the eps_tot_perm carrier); the LEVEL converges to it at
+% lambda_pcom and is REPORTED. Same wall, same 1e-9, on the object the model imposes.
+d_bar = sim1.AU_PCOM_BAR(rs).data - sim0.AU_PCOM_BAR(rs).data;
+pcom_perm = abs(d_bar(end) - shock) < 1e-9;
+frep('\nWALL T1 the commodity shock is permanent: |Q%d - shock| = %.3e on the TREND AU_PCOM_BAR (wall 1e-9) : %s\n', ...
+     T, abs(d_bar(end) - shock), string(pcom_perm));
+frep('        the LEVEL AU_PCOM_L at Q%d: %.6f (converging at lambda_pcom; |gap| %.3e — reported, P63)\n', ...
+     T, d_pcom(end), abs(d_pcom(end) - shock));
 if ~pcom_perm, allpass = false; end
 
 % --- WALL T2: mining investment PARKS — it converges and does not revert.
@@ -260,16 +273,25 @@ frep('        IMPACT tests. Nothing that could be evaluated was declared unavail
 % its response must EQUAL real labour income's, whatever the shock. It fails if the EC
 % stops pinning the target, if the elasticity is not 1, or if some other channel starts
 % moving consumption.
-d_HHDIR = log(sim1.AU_HH_DIR(rs).data) - log(sim0.AU_HH_DIR(rs).data);
-c_gap   = abs(d_C(end) - d_HHDIR(end));
+% ⚠ RESTATED at P52 (§1.-141), the §1.-76 T6 precedent: a wall written against a target
+% SPEC keeps passing vacuously once the spec changes. Until P52 the target was unit-
+% elastic in real labour income AU_HH_DIR; from P52 it is unit-elastic in PRIVATE
+% POTENTIAL INCOME AU_HH_YPOT(-1) (production's live c_hat income object). Same wall,
+% same 5e-3 tolerance, the object the model actually imposes. dlog(AU_HH_DIR) is still
+% PRINTED as the disclosed wedge — a quantity nothing in the twin now restricts.
+d_YPOT  = log(sim1.AU_HH_YPOT(rs).data) - log(sim0.AU_HH_YPOT(rs).data);
+d_HHDIR = log(sim1.AU_HH_DIR(rs).data)  - log(sim0.AU_HH_DIR(rs).data);
+c_gap   = abs(d_C(end) - d_YPOT(end));
 c_ok    = c_gap < 5e-3;
-frep('WALL T4 consumption inherits the ToT gain THROUGH REAL LABOUR INCOME and through\n');
-frep('        nothing else — its target is unit-elastic in AU_HH_DIR, so the two long-run\n');
-frep('        responses must coincide: dlog C @Q%d = %.6f vs dlog(AU_HH_DIR) = %.6f,\n', ...
-     T, d_C(end), d_HHDIR(end));
+frep('WALL T4 consumption inherits the ToT gain THROUGH PRIVATE POTENTIAL INCOME and through\n');
+frep('        nothing else — its target is unit-elastic in AU_HH_YPOT(-1) (P52), so the two\n');
+frep('        long-run responses must coincide: dlog C @Q%d = %.6f vs dlog(AU_HH_YPOT) = %.6f,\n', ...
+     T, d_C(end), d_YPOT(end));
 frep('        |diff| = %.3e (wall 5e-3) : %s\n', c_gap, string(c_ok));
+frep('        disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = %.6f (the pre-P52 object)\n', d_HHDIR(end));
 frep('        ⚠ REPLACES the old inertness control, which FIRED when the wage block gave\n');
 frep('        consumption this channel. Widening it would have hidden the new coupling.\n');
+frep('        RESTATED at P52 from AU_HH_DIR to AU_HH_YPOT — the T6 precedent, not a widening.\n');
 if ~c_ok, allpass = false; end
 
 % --- WALL T6 (new at §1.-74 Phase B; RESTATED at §1.-76 and the restatement is a
@@ -400,18 +422,32 @@ frep('        Taylor rule that was supposed to close it and named the next debt 
 % balanced growth path, so terminal shares are drift artefacts (see the note below).
 d_IH  = log(sim1.AU_IH(rs).data) - log(sim0.AU_IH(rs).data);
 a_dy  = pval('au_ih_dy');
-Y0    = sim0.AU_YER(last+1).data;
-IBM0  = sim0.AU_IB_M(last+1).data;
-IH0   = sim0.AU_IH(last+1).data;
+% P61 RESTATEMENT (R3; the T4/T6 precedent — a wall written against a target SPEC keeps
+% passing vacuously, or fails by construction, once the spec changes). Until P61 the dwelling
+% host's only contemporaneous leg was au_ih_dy*dlog(Y); from P61 it is production's
+% b3_ih*diff(AU_Y_GAP) (= dlogY - dYSTAR at impact) + kappa_ih_pop*diff(AU_POP_L) (zero on a
+% ToT shock: population is exogenous), and au_ih_dy is retired at 0. Same wall, same 1e-9,
+% the object the model actually imposes. a_dy stays in the formula (it is 0) so the
+% pre-P61 reading is recoverable from the same code.
+a_yg  = pval('au_ih_ygap_sr');
+dystar_all = sim1.AU_YSTAR_L(rs).data - sim0.AU_YSTAR_L(rs).data;
+% P63: the baseline levels are read at the IMPACT quarter q0 (the first quarter mining moves,
+% Q2 on a trend shock), not at Q1 — the baseline grows ~0.7 % between them and the identity
+% solution inherits that error otherwise (measured: 2.722e-5 vs 2.702e-5).
+q0L = find(abs(d_ibm) > 1e-12, 1); if isempty(q0L), q0L = 1; end
+Y0    = sim0.AU_YER(last+q0L).data;
+IBM0  = sim0.AU_IB_M(last+q0L).data;
+IH0   = sim0.AU_IH(last+q0L).data;
 s_ibm = IBM0/Y0;
 s_ih  = IH0/Y0;
 
 % T5a: the coupling itself, EXACT — every other term in the dwelling host is a lagged
 % state and identical across the two runs at Q1.
-couple_err = abs(d_IH(1) - a_dy*d_Y(1));
+q0c = find(abs(d_ibm) > 1e-12, 1); if isempty(q0c), q0c = 1; end   % P63: the impact quarter (see T5b)
+couple_err = abs(d_IH(q0c) - a_dy*d_Y(q0c) - a_yg*(d_Y(q0c) - dystar_all(q0c)));
 t5a_ok = couple_err < 1e-9;
 frep('WALL T5a dwelling investment''s impact response IS its GDP-growth leg:\n');
-frep('        |dlog IH(1) - au_ih_dy*dlog Y(1)| = %.3e (wall 1e-9, the Newton''s reachable\n', couple_err);
+frep('        |dlog IH(1) - au_ih_dy*dlog Y(1) - au_ih_ygap_sr*(dlog Y(1) - dY*(1))| = %.3e (wall 1e-9; RESTATED at P61, the Newton''s reachable\n', couple_err);
 frep('        floor on a 1e5-scale identity — not a modelling tolerance) : %s\n', string(t5a_ok));
 if ~t5a_ok, allpass = false; end
 
@@ -421,27 +457,56 @@ if ~t5a_ok, allpass = false; end
 % production's CONTEMPORANEOUS b3_c*AU_Y_GAP leg (au_pac.mod:2134 yhat_au*b3_c), so
 % consumption now responds at impact too: d dlog(C)(1) = b3_c*gy. The wall is
 % UNCHANGED at 1e-9; the exact reference gains the consumption term.
-C0     = sim0.AU_HH_COR(last+1).data;
+C0     = sim0.AU_HH_COR(last+q0L).data;   % P63: at the impact quarter
 s_c    = C0/Y0;
 b3c    = pval('b3_c');
 % The b3_c leg reads the GAP, and potential moves AT IMPACT too (AU_KB carries
 % CONTEMPORANEOUS investment, so the mining jump raises AU_K -> AU_YSTAR_L at Q1):
 % d dlog(C)(1) = b3_c*(gy - dYSTAR(1)). dYSTAR(1) is read from the simulations,
 % exactly as d_ibm(1) is — solved objects exogenous to this one-unknown reference.
-dystar1  = sim1.AU_YSTAR_L(rs).data(1) - sim0.AU_YSTAR_L(rs).data(1);
-resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(1))-1) - IH0*(exp(a_dy*gy)-1) - C0*(exp(b3c*(gy - dystar1))-1);
-gy_pred  = fzero(resid_gy, d_ibm(1)*s_ibm);
-gy_err   = abs(gy_pred - d_Y(1));
-t5b_ok   = d_Y(1) > 0 && gy_err < 1e-9;
+% P63 RESTATEMENT: the shock hits the TREND at Q1 and the level (hence mining) from Q2, so the
+% impact quarter of the identity walls is the FIRST quarter mining moves, q0, not Q1.
+q0 = find(abs(d_ibm) > 1e-12, 1); if isempty(q0), q0 = 1; end
+dystar1  = sim1.AU_YSTAR_L(rs).data(q0) - sim0.AU_YSTAR_L(rs).data(q0);
+% P64 RESTATEMENT (the T4/T6 class again, tolerance untouched at 1e-9). Trade is now
+% production's growth-form ECM, and BOTH trade equations read the identity's other components
+% CONTEMPORANEOUSLY: the export ECM's -au_x_xdd*AU_XDD term reads diff(log(AU_IB)) and
+% diff(log(AU_HH_COR)) in the same quarter, and the import ECM's diff(AU_IAD_L) leg reads
+% log(AU_IB_M), log(AU_HH_COR) and log(AU_X) in the same quarter. So exports and imports MOVE
+% AT IMPACT and the reference must carry them. Measured at P64 pass 1 with them omitted:
+% simulated 0.00001792 vs reference 0.00002730 — the simulated value LOWER, which is the
+% direction the omitted terms imply (mining lifts AU_XDD, crowding exports down, and lifts
+% AU_IAD_L, pulling imports up; both subtract from GDP).
+% d_X and d_M enter as SOLVED OBJECTS read from the simulations — exactly as d_ibm and dystar1
+% already do — which keeps this a ONE-UNKNOWN reference.
+% ⚠ STATED NARROWING: T5b therefore no longer tests the export/import wiring itself. It tests
+% the demand identity and the CONTEMPORANEOUS consumption and dwelling accelerators, which is
+% what it was built for; AU_XDD / AU_IAD_L are their own blocks' object and Check Z's business.
+d_X = log(sim1.AU_X(rs).data) - log(sim0.AU_X(rs).data);
+d_M = log(sim1.AU_M(rs).data) - log(sim0.AU_M(rs).data);
+X0  = sim0.AU_X(last+q0L).data;
+M0  = sim0.AU_M(last+q0L).data;
+resid_gy = @(gy) Y0*(exp(gy)-1) - IBM0*(exp(d_ibm(q0))-1) - IH0*(exp(a_dy*gy + a_yg*(gy - dystar1))-1) - C0*(exp(b3c*(gy - dystar1))-1) ...
+                 - X0*(exp(d_X(q0))-1) + M0*(exp(d_M(q0))-1);   % P61: + dwelling gap-change leg; P64: + the contemporaneous X and M legs (GDP = ... + X - M)
+gy_pred  = fzero(resid_gy, d_ibm(q0)*s_ibm);
+gy_err   = abs(gy_pred - d_Y(q0));
+t5b_ok   = d_Y(q0) > 0 && gy_err < 1e-9;
 frep('WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +\n');
-frep('        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact dlog(Y) simulated %.8f vs\n', d_Y(1));
+frep('        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact (Q%d, the first quarter mining moves — P63) dlog(Y) simulated %.8f vs\n', q0, d_Y(q0));
 frep('        the exact identity solution %.8f, |diff| = %.3e (wall 1e-9) : %s\n', ...
      gy_pred, gy_err, string(t5b_ok));
-frep('        first-order reading s_ibm/(1 - au_ih_dy*s_ih - b3_c*s_c) = %.6f/(1 - %.4f*%.6f - %.4f*%.6f) = %.6f,\n', ...
-     s_ibm, a_dy, s_ih, b3c, s_c, s_ibm/(1 - a_dy*s_ih - b3c*s_c));
+frep('        first-order reading s_ibm/(1 - (au_ih_dy+au_ih_ygap_sr)*s_ih - b3_c*s_c) = %.6f/(1 - %.4f*%.6f - %.4f*%.6f) = %.6f,\n', ...
+     s_ibm, a_dy+a_yg, s_ih, b3c, s_c, s_ibm/(1 - (a_dy+a_yg)*s_ih - b3c*s_c));
 frep('        against a simulated ratio of %.6f — the linearisation misses by %.2e relative\n', ...
-     d_Y(1)/d_ibm(1), abs(d_Y(1)/d_ibm(1) - s_ibm/(1 - a_dy*s_ih - b3c*s_c))/(s_ibm/(1 - a_dy*s_ih - b3c*s_c)));
+     d_Y(q0)/d_ibm(q0), abs(d_Y(q0)/d_ibm(q0) - s_ibm/(1 - (a_dy+a_yg)*s_ih - b3c*s_c))/(s_ibm/(1 - (a_dy+a_yg)*s_ih - b3c*s_c)));
 frep('        on a 10%% shock, which is why the wall is stated on the exact solution.\n');
+frep('        P64 — the CONTEMPORANEOUS TRADE legs, read from the simulations as solved objects:\n');
+frep('          exports  dlog X(Q%d) = %+.8f, level contribution %+.6f (crowd-out through AU_XDD)\n', ...
+     q0, d_X(q0), X0*(exp(d_X(q0))-1));
+frep('          imports  dlog M(Q%d) = %+.8f, level contribution %+.6f (absorption through AU_IAD_L)\n', ...
+     q0, d_M(q0), -M0*(exp(d_M(q0))-1));
+frep('        Omitting them (the pre-P64 reference) put the solution at 0.00002730 against a\n');
+frep('        simulated 0.00001792 — the T4/T6 class, and the restatement keeps the 1e-9 wall.\n');
 frep('        The bare mining share %.6f is in any case now the WRONG prediction — it was\n', s_ibm);
 frep('        right until dwelling investment put a contemporaneous accelerator in the identity —\n');
 frep('        and the §1.-136 port added consumption''s b3_c leg as the second such term (P49).\n');
@@ -503,7 +568,7 @@ for cand = [min(T_max, 400) 300 240 160]
     try
         [ic, in0c, exoc, lastc] = twin_baseline(cand);
         Xc = in0c.data;
-        Xc(:, strcmp(exoc, 'res_AU_PCOM')) = Xc(:, strcmp(exoc, 'res_AU_PCOM')) + drift82;
+        Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) = Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) + drift82;   % P63: the drift is a TREND drift
         simc = simul_backward_model(ic, cand, dseries(Xc, lastc+1, exoc));
         ctrl_T = cand; break
     catch
@@ -519,7 +584,7 @@ if ctrl_T > 0
     ctrl_fired = ctrl_Tv < ctrl_T && any(cf == 4);      % mining is column 4
     if ~isempty(cf), ctrl_names = strjoin(finenames(cf), ', '); end
 end
-frep('\nNEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+%.6f/q on res_AU_PCOM) —\n', drift82);
+frep('\nNEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+%.6f/q on res_AU_PCOM_BAR, the trend — P63) —\n', drift82);
 if ctrl_T > 0
     frep('  control horizon Q%d; ruled criterion reads T_valid = Q%d, firing: %s\n', ...
          ctrl_T, ctrl_Tv, ctrl_names);

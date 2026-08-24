@@ -24,10 +24,20 @@ switch kind
     b = s1.AU_ELS_L(rs).data(end) - s0.AU_ELS_L(rs).data(end);
   case 'lr_AU_WDR_L'
     % AU_WDR_L is exogenous, so its shift is measured THROUGH the only equation that reads it
-    % — AU_X_O = ... + au_x_wdr*AU_WDR_L(-1). That verifies the instrument actually reaches
-    % the model rather than trusting the innovation matrix. `pval` reads the LIVE global M_
-    % (never an anonymous handle — it captures M_ by value, §1.-71).
-    b = (s1.AU_X_O(rs).data(end) - s0.AU_X_O(rs).data(end)) / pval('au_x_wdr');
+    % — the export target. That verifies the instrument actually reaches the model rather than
+    % trusting the innovation matrix. `pval` reads the LIVE global M_ (never an anonymous
+    % handle — it captures M_ by value, §1.-71).
+    % ⚠ RESTATED AT P64 (rule P64 §4(1)). Until P64 the target was
+    % AU_X_O = c + au_x_wdr*AU_WDR_L(-1) and one division recovered the shift. Production's
+    % own target (au_pac.mod:2960), ported at P64, also carries the mining-capacity and
+    % competitiveness legs, so those are NETTED here before dividing by the world-demand
+    % coefficient — same measurement, same routing through the compiled equation, three terms
+    % instead of one. AU_QM_TREND is deterministic and identical across the two runs, so it
+    % cancels and is not netted.
+    dXO = s1.AU_X_O(rs).data(end) - s0.AU_X_O(rs).data(end);
+    dQC = s1.AU_QNM_CYC(rs).data(end) - s0.AU_QNM_CYC(rs).data(end);
+    dSG = s1.AU_S_GAP(rs).data(end)   - s0.AU_S_GAP(rs).data(end);
+    b = (dXO - pval('au_w_x_res')*dQC - pval('gamma_x_w')*dSG) / pval('au_x_wdr_eff');
   case 'q1_AU_I_GAP'
     % eps_i (P51): production normalises on i_au at Q1 (0.25 %/q). The residual enters
     % AU_I_GAP directly, read BACK OFF the path rather than trusted.

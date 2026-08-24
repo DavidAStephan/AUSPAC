@@ -356,9 +356,13 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{132 endogenous variables} (82 declared, 50 preprocessor
-auxiliaries), \textbf{48 exogenous shocks} and \textbf{265 parameters}, across thirteen blocks
-carrying ten error-correcting PAC hosts.  It is a deliberately smaller object: it reproduces the
+The twin compiles to \textbf{155 endogenous variables} (104 declared, 51 preprocessor
+auxiliaries), \textbf{50 exogenous shocks} and \textbf{300 parameters}, across thirteen blocks
+carrying \textbf{seven} error-correcting PAC hosts.  Three of the ten equations the twin
+originally encoded as PAC hosts --- the wage curve, and the export and import equations --- are
+\emph{not} PAC blocks in the \emph{ll} model: they carry no forward expectation and no
+growth-neutrality term, and they are now ported in the reduced-form the \emph{ll} model itself
+runs, a backward Phillips curve and two growth-form error-correction equations respectively.  It is a deliberately smaller object: it reproduces the
 \emph{ll} model's PAC engine and its principal demand, supply, labour, price, trade, fiscal and
 financial blocks, and it does not carry the five-way industry disaggregation, the housing-credit
 and leverage satellites, the resource-fiscal satellite, or the operational forecast and

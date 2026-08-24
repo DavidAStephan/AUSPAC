@@ -1,9 +1,10 @@
 varexo
-	AU_N
+	AU_PIBAR
 	AU_PQ
 	AU_PROD_TR
+	AU_RW_L
 	AU_U_GAP
+	AU_W
 	AU_W_O
-	AU_YER
 	res_AU_W
 	res_AU_W_O;

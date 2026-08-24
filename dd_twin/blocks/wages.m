@@ -1,7 +1,15 @@
-% dd-twin wage block estimation (register §1.-74 Phase B). Runs with CWD =
-% dd_twin/blocks/, after employment and prices. Cherrypicks to
-% ../simulation/estimation/wages/ and re-saves dbase_updated.
-% RNG seeded: pac.estimate.nls 'annealing' is stochastic.
+% dd-twin wage block — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58 under
+% RE-ORDER RULE R3; register §1.-146/-147). Runs with CWD = dd_twin/blocks/, after
+% employment and prices. Cherrypicks to ../simulation/estimation/wages/ and re-saves
+% dbase_updated. The block is no longer a PAC host (wages.mod's header says why); nothing
+% is fitted by NLS. The ONLY estimated objects are the wage norm's OLS markup (the constant
+% AU_RW_L is centred on) and the norm's own AR law (the twin's objects, no production
+% counterpart). Every wage coefficient is READ from the compiled model.
+%
+% ⚠⚠ PROVENANCE: the report tags the six production-derived coefficients PORTED, the two
+% norm objects ESTIMATED, the two unit elasticities IMPOSED (Check V). The derived slack map
+% follows P55 (register §1.-143(1)): pv_u_gap is a linear belief-VAR literal, so
+% au_w_slack = -kappa_w * pv_coef(b_u_gap) * 1e-4, two visible bridges.
 
 rng(20260820, 'twister');
 
@@ -9,148 +17,128 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_W_tmp = log(dbase.AU_W);   % the O-target block is written in logs
 
 ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ.data) ...
-              & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_N.data) ...
-              & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_TR.data));
+              & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_TR.data) ...
+              & isfinite(dbase.AU_PIBAR.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
-rangePAC = (rangeOLS(1)+5):rangeOLS(end);
+
+% ---- PORT: production values READ from model_object.json (never typed) ---------------
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+
+% kappa_w multiplies pv_u_gap, a LINEAR belief-VAR LITERAL inside an equation rather than
+% a parameter, so model_facts.py cannot answer for it and the .mod IS the authority for an
+% equation. Parsed with an asserted regexp; the matched line is echoed into the report.
+pv_src  = fileread(fullfile('..', '..', 'dynare', 'au_pac.mod'));
+pv_line = regexp(pv_src, '^\s*pv_u_gap\s*=[^;]*;', 'match', 'lineanchors', 'once');
+assert(~isempty(pv_line), 'wages: pv_u_gap equation not found in au_pac.mod');
+pv_tok  = regexp(pv_line, '([-+]?\d*\.?\d+)\s*\*\s*b_u_gap\(-1\)', 'tokens', 'once');
+assert(~isempty(pv_tok), 'wages: pv_u_gap carries no b_u_gap(-1) term — the map is void');
+pv_bu   = str2double(pv_tok{1});
+assert(isfinite(pv_bu) && pv_bu > 0, 'wages: pv_u_gap b_u_gap coefficient %g is not a positive finite number', pv_bu);
+
+lambda_w      = pprod('lambda_w');
+lambda_rw     = pprod('lambda_rw');
+lambda_rw_lvl = pprod('lambda_rw_lvl');
+kappa_w       = pprod('kappa_w');
+assert(pprod('gamma_w') == 0, 'wages: production gamma_w is nonzero — a price-indexation leg must be ported.');
+
+port_w = struct( ...
+    'au_w_pac_L1',  lambda_w, ...                      % 1:1 — lagged own wage inflation
+    'au_w_anchor',  1 - lambda_w, ...                  % (1-lambda_w-gamma_w) on AU_PIBAR/100
+    'au_w_prod_sr', 1 - lambda_w, ...                  % (1-lambda_w) on diff(AU_PROD_TR) = dln_prod
+    'au_w_slack',  -kappa_w * pv_bu * 1e-4, ...        % fraction->pp (x0.01) then percent->fraction (/100)
+    'au_w_rw_gap',  lambda_rw, ...                     % 1:1 — on diff(AU_RW_L(-1)) = rw_gap(-1)
+    'au_ecm_pac_w', lambda_rw_lvl);                    % 1:1 — on AU_RW_L(-1) = ln_rw_level(-1)
 
 if isfolder(sprintf('%s/+wages', pwd())), rmdir('+wages', 's'); end
 if isfolder(sprintf('%s/wages', pwd())), rmdir('wages', 's'); end
 
 dynare('wages', 'nopreprocessoroutput', 'notime')
 
-% Target: the real-wage norm's LEVEL estimated, both unit elasticities imposed.
+% Target: the real-wage norm's LEVEL estimated (the markup constant), both unit
+% elasticities imposed. This constant is what AU_RW_L is centred on.
 dbase = dyn_ols(dbase, {'AU_WAGE_TARGET', 'AU_W_O'}, {'AU_WAGE_TARGET'}, {}, ...
                 {{'au_wage_tar_const'}}, rangeOLS);
 
 % Single-equation companion: OLS, not SUR (one equation).
 dyn_ols(dbase, {}, {'AU_W_O'}, {}, {{'au_w_o_drift', 'au_w_o_ar_L1'}}, rangeOLS);
 
-dbase.res_AU_W = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_W');
-pac.initialize('pac_w');
-pac.update.expectation('pac_w');
-pac.estimate.nls('AU_WAGE_PAC', eparams_w, dbase, rangePAC, 'annealing');
-
-try
-    pac.print('pac_w', 'AU_WAGE_PAC');
-    pacprint_ok = true;
-catch ME_print
-    pacprint_ok = false;
-    fprintf('NOTE pac.print failed on the wage target: %s\n', ME_print.message);
+% ---- THE PORT (no NLS stage exists to order against) ----------------------------------
+for fn = fieldnames(port_w)', set_param_value(fn{1}, port_w.(fn{1})); end
+port_ok = true;
+for fn = fieldnames(port_w)'
+    port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12;
 end
+slack_ok = pval('au_w_slack') < 0;
 
-% The real-wage gap's adjustment speed, reported because it is what makes the
-% wage-price loop stable in the dimension that matters. With wages error-correcting to
-% P + productivity and prices to W - productivity, the REAL wage gap follows an AR(1)
-% with root 1 - (ec_wage + ec_price); the NOMINAL level has a unit root, which is the
-% disclosed consequence of the twin having no nominal anchor.
+% AU_RW_L on the dbase (the inversion needs its history) and its launch value: a
+% deviation from the norm, so a zero cold init of its lag auxiliary is a SMALL kick
+% (au_w_rw_gap x |AU_RW_L at launch|), reported — the P53/P57 class, sized not assumed.
+dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ.data) - dbase.AU_PROD_TR.data ...
+                        - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
+rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
+rw_kick   = pval('au_w_rw_gap') * abs(rw_launch);
+dbase.res_AU_W = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_W');
+
+% The real-wage gap's adjustment speed: with wages error-correcting to P + trend
+% productivity (level leg) and prices to W - productivity, the REAL wage gap follows an
+% AR(1) with root 1 - (ec_wage + ec_price); the NOMINAL level has a unit root (D3).
 ec_w = pval('au_ecm_pac_w');
 ec_p = pval_block(fullfile('..'), 'prices_block_report.txt', 'au_ecm_pac_pq');
 real_root = 1 - (ec_w + ec_p);
 
 fid = fopen('wages_block_report.txt', 'w');
-fprintf(fid, 'dd-twin wages — SIMPLE kind=dd PAC target; closes the wage -> ULC -> price loop\n');
+fprintf(fid, 'dd-twin wages — PRODUCTION''S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
-fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
-        char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
-fprintf(fid, 'declared kind = %s\n\n', M_.pac.pac_w.kind);
-fprintf(fid, 'PRECONDITION on a block that is NOT a PAC host in production — the read is of\n');
-fprintf(fid, 'production''s Phillips-curve LOADINGS (au_pac.mod:2705), and it is decisive twice:\n');
-fprintf(fid, '  gamma_w = 0        -> DEAD. No direct price-inflation indexation leg exists in\n');
-fprintf(fid, '                        production, so none is ported: prices reach wages through\n');
-fprintf(fid, '                        the TARGET only. Not an omission — the precondition obeyed.\n');
-fprintf(fid, '  kappa_w = 289.8781 -> LIVE, DOMINANT, and UNCONSTRUCTIBLE (pv_u_gap needs a\n');
-fprintf(fid, '                        labour FORCE; the bridge has employment, no participation).\n');
-fprintf(fid, '  lambda_rw = 0.03, lambda_rw_lvl = 0.055 -> LIVE, and these ARE the error\n');
-fprintf(fid, '                        correction: production''s Phillips curve is an ECM toward a\n');
-fprintf(fid, '                        real-wage norm, written in growth form.\n');
-fprintf(fid, '  verdict: the §1.-73 THIRD OUTCOME again — live-but-unavailable — so a SIMPLE\n');
-fprintf(fid, '  kind-dd target plus a NAMED DEBT for slack.\n\n');
-fprintf(fid, 'estimated:\n');
-for nm = {'au_wage_tar_const','au_w_o_drift','au_w_o_ar_L1','au_ecm_pac_w', ...
-          'au_w_pac_L1','au_w_prod_sr','au_w_slack'}
+fprintf(fid, 'estimation range: target/companion %s..%s (the only estimated objects)\n\n', ...
+        char(rangeOLS(1)), char(rangeOLS(end)));
+fprintf(fid, 'WHY NOT A PAC HOST (wages.mod header): production''s wage equation (au_pac.mod:2707) is a\n');
+fprintf(fid, 'backward Phillips curve with no forward expectation and no growth-neutrality term. The\n');
+fprintf(fid, 'twin''s dd-PAC encoding added both; §1.-143 measured that lambda_w = 0.4979 inside that\n');
+fprintf(fid, 'encoding diverges the PF seed, and §1.-145 that the price block''s pibar netting needs\n');
+fprintf(fid, 'this block''s pibar indexation. The architecture kept here is production''s own.\n\n');
+
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- lambda_w       (lagged own wage inflation)\n', 'au_w_pac_L1', pval('au_w_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
+fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod (the TREND)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));
+fprintf(fid, '  %-24s = %+.14f <- -kappa_w*pv_coef(b_u_gap)*1e-4 on AU_U_GAP(-1)\n', 'au_w_slack', pval('au_w_slack'));
+fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
+fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, '  WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage growth : %s\n', string(slack_ok));
+fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');
+fprintf(fid, '  NOT PORTED, sized: kappa_spill*share_n_m = %+.6f on 100*(dln_ib_m - dln_k_m) — no mining\n', pprod('kappa_spill')*pprod('share_n_m'));
+fprintf(fid, '    capital stock in the twin (S-3(d)); production''s own comment calls it "~0".\n');
+fprintf(fid, 'production''s own, READ (printed WITHOUT "=" — not twin parameters):\n');
+fprintf(fid, '  lambda_w       %+.10f   lambda_rw   %+.10f   lambda_rw_lvl  %+.10f   kappa_w  %+.10f\n', lambda_w, lambda_rw, lambda_rw_lvl, kappa_w);
+fprintf(fid, '  pv_u_gap b_u_gap(-1) literal  %+.12f   (au_pac.mod:2691; the matched line, ">>"-prefixed):\n', pv_bu);
+fprintf(fid, '    >> %s\n', strtrim(pv_line));
+fprintf(fid, '  ⚠ DISCLOSED LIMIT of the slack map: the OWN-STATE PV coefficient only; pv_u_gap''s other\n');
+fprintf(fid, '    eleven belief loadings are the belief-architecture row. Recorded, not licensed.\n\n');
+
+fprintf(fid, 'estimated (the wage norm — the twin''s own objects; production has no counterpart):\n');
+for nm = {'au_wage_tar_const','au_w_o_drift','au_w_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '\nSLACK IS NOW WIRED (§1.-75): au_w_slack = %+.10f on AU_U_GAP(-1), pp class.\n', pval('au_w_slack'));
-fprintf(fid, '  expected NEGATIVE — slack cuts wage growth — and this is the leg that decides\n');
-fprintf(fid, '  whether the price response finally signs correctly. sign ok : %s\n', ...
-        string(pval('au_w_slack') < 0));
-fprintf(fid, '  ESTIMATED, not ported: production''s kappa_w = 289.8781 loads a PV of the gap,\n');
-fprintf(fid, '  a different object from the gap itself, so its magnitude may not be borrowed.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
-fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level)\n', ...
-        'au_w_hom', pval('au_w_hom'));
-fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in TREND labour productivity —\n', ...
-        'au_w_prod_tr', pval('au_w_prod_tr'));
-fprintf(fid, '                              the real product wage equals TREND productivity,\n');
-fprintf(fid, '                              production''s ln_rw_level anchor)\n');
-fprintf(fid, '\n⚠⚠ THE PRODUCTIVITY CONCEPT CHANGED AT §1.-76, AND IT IS A DEFECT FIX, NOT A\n');
-fprintf(fid, 'REFINEMENT. This target used to read ACTUAL productivity, log(P*Y/N). The price\n');
-fprintf(fid, 'target has read TREND unit labour cost since §1.-75. So the wage EC pinned\n');
-fprintf(fid, 'log W - log P = log(Y/N) while the price EC pinned log W - log P = AU_PROD_TR:\n');
-fprintf(fid, 'the two agreed only while trend and actual productivity coincided, which they did\n');
-fprintf(fid, 'while AU_PROD_TR was a moving average OF actual productivity. That is why nothing\n');
-fprintf(fid, 'caught it, and it broke the moment potential output became a production function.\n');
-fprintf(fid, 'The symptom was tot_parking WALL T6 firing at 7.4e-03 against a 5e-03 wall on a\n');
-fprintf(fid, 'permanent ToT shock; the cause is real, because a permanent commodity boom raises\n');
-fprintf(fid, 'mining investment, hence capital, hence potential output and TREND productivity,\n');
-fprintf(fid, 'while ACTUAL productivity does not follow (output is demand-determined and the\n');
-fprintf(fid, 'employment target''s output elasticity is 0.666, not 1).\n');
-fprintf(fid, 'THE FIX IS A PORT: production''s wage equation indexes to dln_prod = dln_lambdaN,\n');
-fprintf(fid, 'the LABOUR-AUGMENTING TREND, not to measured productivity. Actual productivity\n');
-fprintf(fid, 'growth still reaches the wage through the SHORT-RUN leg au_w_prod_sr, which is\n');
-fprintf(fid, 'exactly where production puts it. Trend in the target, actual in the short-run\n');
-fprintf(fid, 'leg, now in BOTH the wage and the price block.\n');
-fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
-fprintf(fid, '  au_w_pac_L1 vs lambda_w           : %+.4f vs +0.4979 (wage-growth persistence)\n', ...
-        pval('au_w_pac_L1'));
-fprintf(fid, '  au_ecm_pac_w vs lambda_rw_lvl     : %+.4f vs +0.0550 (real-wage level correction;\n', ec_w);
-fprintf(fid, '                                      production splits it over a gap and a level leg)\n');
+fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level)\n', 'au_w_hom', pval('au_w_hom'));
+fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in TREND labour productivity)\n', 'au_w_prod_tr', pval('au_w_prod_tr'));
+
+fprintf(fid, '\nAU_RW_L = log(AU_W) - log(AU_PQ) - AU_PROD_TR - au_wage_tar_const (production''s ln_rw_level in\n');
+fprintf(fid, 'logs, centred on the estimated norm). Launch value %+.5f; a zero cold init of its lag\n', rw_launch);
+fprintf(fid, 'auxiliary kicks the host by au_w_rw_gap x |launch| = %.2e (the P53 class, SIZED: small).\n', rw_kick);
 fprintf(fid, '\nTHE LOOP, and where it is pinned:\n');
-fprintf(fid, '  wage EC %.6f + price EC %.6f -> the REAL wage gap is AR(1) with root %.6f\n', ...
-        ec_w, ec_p, real_root);
+fprintf(fid, '  wage level EC %.6f + price EC %.6f -> the REAL wage gap is AR(1) with root %.6f\n', ec_w, ec_p, real_root);
 fprintf(fid, '  stable in the real dimension : %s\n', string(abs(real_root) < 1));
-fprintf(fid, '  ⚠ the NOMINAL level has a unit root and that is EXPECTED, not a defect: wages are\n');
-fprintf(fid, '  homogeneous in prices and prices in wages, and nothing anchors the level because\n');
-fprintf(fid, '  the policy block is a reduced-form AR rather than a Taylor rule. Inflation\n');
-fprintf(fid, '  responses over a finite horizon stay meaningful (that is what parity compares);\n');
-fprintf(fid, '  the price LEVEL does not return, and no wall may be written as if it did.\n');
-fprintf(fid, '\n⚠ THIS BLOCK CORRECTS §1.-73''s ATTRIBUTION, and the correction matters more than\n');
-fprintf(fid, 'the block. §1.-73 said prices could not be parity-evaluated before WAGES migrated.\n');
-fprintf(fid, 'Building the block shows that was too generous: kappa_w (unemployment in the wage\n');
-fprintf(fid, 'equation), a_pQ_u and a_pQ_y (the unemployment and output gaps in the price target)\n');
-fprintf(fid, 'are ALL supply-side objects, and none of them arrives with wages. The mechanism is\n');
-fprintf(fid, 'visible in the twin''s own arithmetic: employment''s estimated output elasticity is\n');
-fprintf(fid, '0.67, so a 1%% output fall takes employment down 0.67%% and measured productivity\n');
-fprintf(fid, 'down 0.33%% — RAISING unit labour cost exactly when demand is weak. That is real\n');
-fprintf(fid, '(labour hoarding); production offsets it with slack legs the twin has not got.\n');
-fprintf(fid, 'CORRECTED CONSTRAINT: prices cannot be parity-evaluated before the SUPPLY BLOCK.\n');
-fprintf(fid, 'Whether the price sign flips with wages live is MEASURED, not predicted, in\n');
-fprintf(fid, 'parity/monetary_irf_report.txt.\n');
-fprintf(fid, '\nWHAT THIS BLOCK MAKES ENDOGENOUS (simulation/identities/):\n');
-fprintf(fid, '  AU_COE    = AU_W * AU_N          — so unit labour cost, the price target''s only\n');
-fprintf(fid, '                                     trend driver, now moves with BOTH wages and\n');
-fprintf(fid, '                                     employment instead of being exogenous\n');
-fprintf(fid, '  AU_HH_DIR = AU_COE / AU_PQ       — real labour income, consumption''s target\n');
-fprintf(fid, '                                     driver. §1.-73 deliberately did NOT wire this\n');
-fprintf(fid, '                                     because with COE fixed a tightening would RAISE\n');
-fprintf(fid, '                                     real income; with wages endogenous that\n');
-fprintf(fid, '                                     one-sidedness is gone and it is wired here.\n');
-fprintf(fid, '\nminted PAC expectation parameters:\n');
-for i = 1:numel(M_.param_names)
-    nm = M_.param_names{i};
-    if startsWith(nm, 'h_pac_w') || contains(nm, 'growth_neutrality')
-        fprintf(fid, '  %-52s = %+.16f\n', nm, M_.params(i));
-    end
-end
-incp = fullfile('wages','model','pac-expectations','pac_w-expression.inc');
-if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
-fprintf(fid, '\nWAGES BLOCK: ESTIMATED\n');
+fprintf(fid, '  ⚠ the NOMINAL level has a unit root (register debt D3) — production''s anchor law is the same\n');
+fprintf(fid, '  class (pibar_au is an AR with indexation). Inflation responses over a finite horizon stay\n');
+fprintf(fid, '  meaningful (that is what parity compares); no wall may be written as if the level returned.\n');
+fprintf(fid, '\nWAGES BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('wages', fullfile('..', 'simulation', 'estimation', 'wages'), ...
-    {'AU_WAGE_PAC', 'AU_WAGE_TARGET'}, false);
+           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
-fprintf('wages block: estimated, cherrypicked\n');
-type('wages_block_report.txt');
+fprintf('wages block: ported (Phillips curve), cherrypicked\n');

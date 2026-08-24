@@ -1,139 +1,184 @@
 // --+ options: stochastic,transform_unary_ops,json=compute +--
-// dd-twin exports (register §1.-74 Phase C).
+// dd-twin exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64 under RE-ORDER
+// RULE R3; register §1.-146/-153). Built at §1.-74 as a kind=dd PAC host; re-specified here.
 //
-// THE DATA WAS NEVER MISSING. The Step-4 prompt listed trade as
-// "exports/imports/ln_wdr — not located — [assumed-absent] — find it first". Found:
-// ABS 5206 chain-volume exports (A2304114F) and imports (A2304115J) are already on
-// data/model_data_quarterly.csv with 267 observations to 2026Q1, and world demand is
-// the certified `data/wdr_observable_q.csv` observable built for the P3 cross-model
-// work (142 quarters, 1991Q1-2026Q1). The [assumed-absent] mark did its job — it was
-// checked rather than trusted.
-//
-// AND THE PHASE-5 BLOCKER DOES NOT ARISE HERE. `project_levels_phase5_trade` paused
-// the ll-model trade migration because a trending `ln_wdr` drove the target to I(2).
-// In dd form there is nothing to route around: world demand enters the O-target as an
-// I(1) LOG LEVEL, exactly as observed GDP does for investment, and the host takes the
-// first difference. The native answer the scoping doc proposed (a trend_component_model
-// on the wdr trend) is not needed at this level of the block.
-//
-// THE PER-BLOCK PRECONDITION (§1.-72/§1.-73). Production's export target is
+// ⭑⭑⭑ WHY THIS BLOCK IS NOT A PAC HOST ANY MORE (the P58 wages class, R3 §5 amendment).
+// Production's export equation (au_pac.mod:2967) is NOT a PAC block. It is a growth-form ECM
+// with NO forward expectation and NO growth-neutrality term:
+//   dln_x = g_x + b0_x*x_gap(-1) + b1_x*(dln_x(-1)-g_x) + b2_x*yhat_us + b3_x*s_gap
+//         + chi_xsup*w_x_res*eta_xm*(q_m_gap - q_m_gap(-1)) + w_x_ag_val*dln_x_ag_use
+//         - chi_xdd*xdd_absm/(mn_xres_c*w_x) + eps_x
+//   x_gap = ln_x_eq - ln_x_level                                          (:2964)
 //   ln_x_eq = (1-w_x_res-w_x_ag)*beta_x*ln_wdr + w_x_res*ln_QN_m + w_x_ag*ln_Q_ag
-//           + gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100)          (au_pac.mod:2960)
-// with beta_x = 1, gamma_x = 0.3928 LIVE, w_x_res = 0.5158, w_x_ag = 0.1.
-// The competitiveness leg is live and CONSTRUCTIBLE in the twin — the exchange rate
-// arrived in Phase A — so this is a Design II composite: kind-dd world demand plus a
-// kind-ll competitiveness gap. First time in this migration that a live loading has
-// been constructible because an EARLIER PHASE supplied the state; every previous one
-// was either already on the bridge or a named debt.
+//           + gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100)             (:2960)
+// Under the §1.-136 FULL FIDELITY ruling and the principal's brief (architecture changes,
+// economics does not), the architecture to keep for a non-PAC equation is production's own.
+// The twin's dd-PAC encoding (forward PE + GN on an estimated EC speed 0.0476 vs
+// production's 0.3749) is replaced by the equation production actually runs.
 //
-// WHAT IS SUBSTITUTED, DISCLOSED. Production splits exports into resource, agriculture
-// and other legs, and the first two scale on their own CAPACITY (ln_QN_m, ln_Q_ag)
-// rather than on world demand — together 61.6% of the weight. The twin has one
-// aggregate export series and no sectoral capacity, so ALL of it scales on world
-// demand at production's beta_x = 1. That overstates the world-demand elasticity of
-// Australian exports and understates their supply-side determination; it closes when
-// the mining and agriculture output blocks migrate. Production's competitiveness term
-// is a foreign-price-in-AUD versus domestic-VA-price ratio; the twin uses its nominal
-// TWI gap, which is the same economic object one deflator short.
-
-@#define pac_params = ["au_beta_discount_x", "au_ecm_pac_x", "au_x_pac_L1", "au_x_us"]
-@#define pac_vals   = [0.98, 0.30, 0.10, 0.02]
-
-eparams_x = struct();
-@#for i in 2:length(pac_params)
-eparams_x.@{pac_params[i]}=@{pac_vals[i]};
-@#endfor
+// THE MAP, every ported value READ from model_object.json by exports.m (never typed):
+//   b0_x  0.3749  -> au_ecm_pac_x  (name kept: harness reads it)   1:1 on the log gap
+//   b1_x  0.0979  -> au_x_pac_L1   on (dlog X(-1) - au_g_x/100)     1:1
+//   b2_x  0.0220  -> au_x_us       on AU_YHAT_US/100  [twin gap PERCENT -> fraction]
+//   b3_x  0.10    -> au_x_fx       on AU_S_GAP/100    [twin gap PERCENT -> fraction]
+//   g_x   0.75    -> au_g_x        drift, %/q -> /100 everywhere it appears
+//   chi_xsup*w_x_res*eta_xm -> au_x_qm_sr on diff(AU_QM_GAP)  [both FRACTION, no bridge]
+//   chi_xdd/(mn_xres_c*w_x) -> au_x_xdd  on AU_XDD            [both FRACTION, no bridge]
+//   w_x_res 0.5158 -> au_w_x_res  on (AU_QNM_CYC + AU_QM_TREND) in the target
+//   (1-w_x_res-w_x_ag)*beta_x + w_x_ag -> au_x_wdr_eff on AU_WDR_L — the farm leg
+//     w_x_ag*ln_Q_ag SUBSTITUTED to the world-demand trend at the same weight (no farm
+//     block; the PD-1 class, disclosed)
+//   gamma_x/100 = 0.003928 -> gamma_x_w on AU_S_GAP (the existing S_GAP proxy for
+//     production's price-competitiveness object, one deflator short — unchanged convention)
+// SUBSTITUTED / ABSENT, disclosed: ln_Q_ag (above); the IG, k_dw_use, x_res_use and x_ag
+// sub-terms of xdd_absm (no series); eps_q_m (no residual on the twin's AU_QM_GAP).
+// The AU_X_O OLS constant is the ONLY estimated object — it absorbs the level of
+// production's ln_QN_m and the units of the substituted legs.
+//
+// THE CAPACITY LEG needs states, not series: AU_QNM_CYC arrived at P63 (mining's
+// time-to-build chain), AU_QM_TREND is the deterministic g_qm/100 capacity trend (zero at
+// launch, the constant absorbs its level) — ⚠ EXOGENOUS, not an endogenous state: it is a
+// TREND DRIVER and must respect twin_baseline's trend switch like AU_WDR_L does. Declared
+// endogenous in P64 pass 1, it kept climbing at 0.75 %/q under trend-OFF while every other
+// trend was held flat, putting a 0.387 %/q counterpart-free drift into this target and
+// breaking the PINNED trend-OFF PF leg (rule P64 §4(2); the §1.-82/§1.-84 class). Its history
+// is built in data/build_dbase.m and its projection drift is DERIVED there from that history.
+// AU_QM_GAP is production's mining output gap
+// (:2281-2282, psi_qm = 0 READ so the commodity-gap leg is dead in production too).
+// AU_XDD is production's xdd_absm (:3120) on the twin's five components; AU_IB is declared
+// as a state (the P53 unary-op-auxiliary trap) with history in build_dbase.m.
 
 var
 AU_X
 AU_X_O
 AU_X_tmp
-AU_X_TARGET
-AU_S_GAP
+AU_QM_GAP
+AU_XDD
+AU_IB
 ;
 
 varexo
 AU_WDR_L
+AU_QM_TREND
 AU_YHAT_US
+AU_S_GAP
+AU_PCOM_L
+AU_PCOM_BAR
+AU_QNM_CYC
+AU_HH_COR
+AU_IB_M
+AU_IB_NM
+AU_IH
+AU_G
 res_AU_X
 res_AU_X_O
-res_AU_S_GAP
 ;
 
 parameters
+au_exp_tar_const
 au_x_o_drift
 au_x_o_ar_L1
-au_s_gap_ar_L1
-au_exp_tar_const
-@#for el in pac_params
-@{el}
-@#endfor
-
-au_x_wdr
+au_x_wdr_eff
+au_w_x_res
 gamma_x_w
+au_ecm_pac_x
+au_x_pac_L1
+au_x_us
+au_x_fx
+au_g_x
+au_rho_qm
+au_psi_qm
+au_psi_qm_wd
+au_x_qm_sr
+au_x_xdd
+au_xdd_c
+au_xdd_ib
+au_xdd_ih
+au_xdd_g
+au_xdd_x
+au_g_c
+au_g_ib
+au_g_ih
+au_g_g
 ;
 
-@#for el in 1:length(pac_params)
-@{pac_params[el]} = @{pac_vals[el]};
-@#endfor
-
+// Placeholders — every ported/derived value is OVERWRITTEN by exports.m from
+// model_object.json; only au_exp_tar_const is estimated (OLS).
+au_exp_tar_const = 0.0;
 au_x_o_drift     = 0.008;
 au_x_o_ar_L1     = 0.30;
-au_s_gap_ar_L1   = 0.90;
-au_exp_tar_const = 0.0;
-
-// IMPOSED target coefficients (coefficient policy), both disclosed:
-//  * unit elasticity of desired exports to world demand — production's beta_x = 1;
-//  * the competitiveness weight. Production loads gamma_x on a FRACTION, so the
-//    percent -> fraction bridge is carried here and nowhere else: 0.3928/100. SIGN:
-//    AU_S_GAP is NEGATIVE for an appreciation, so a POSITIVE weight means a
-//    depreciation raises desired exports, which is production's sign too.
-au_x_wdr  = 1.0;
-gamma_x_w = 0.003928;
-
-var_model(model_name = esat_x, eqtags = ['AU_X_O', 'AU_S_GAP']);
-
-pac_model(auxiliary_model_name = esat_x, discount = au_beta_discount_x, model_name = pac_x);
-
-pac_target_info(pac_x);
-  target AU_X_TARGET;
-  auxname_target_nonstationary AU_X_TARGET_ns;
-
-  component AU_X_O;
-    auxname pe_x_o;
-    kind dd;
-    growth diff(AU_X_O(-1));
-
-  component AU_S_GAP;
-    auxname pe_x_s;
-    kind ll;
-
-end;
+au_x_wdr_eff  = 0.484212;
+au_w_x_res    = 0.515788;
+gamma_x_w     = 0.003928;
+au_ecm_pac_x  = 0.3749;
+au_x_pac_L1   = 0.0979;
+au_x_us       = 0.0220;
+au_x_fx       = 0.10;
+au_g_x        = 0.75;
+au_rho_qm     = 0.6352;
+au_psi_qm     = 0.0;
+au_psi_qm_wd  = 0.1987;
+au_x_qm_sr    = 0.515788;
+au_x_xdd      = 5.441851;
+au_xdd_c      = 0.006781;
+au_xdd_ib     = 0.003230;
+au_xdd_ih     = 0.001198;
+au_xdd_g      = 0.001234;
+au_xdd_x      = 0.014926;
+au_g_c        = 0.75;
+au_g_ib       = 0.75;
+au_g_ih       = 0.75;
+au_g_g        = 0.75;
 
 model;
 
+  // Perceived law of the trending export target — STANDALONE-ONLY (balances the
+  // AU_X_tmp/rename pair; NOT cherrypicked: the joint model reads only the structural
+  // target, with res_AU_X_O exogenous there, exactly as before P64).
   [name='AU_X_O']
   diff(AU_X_O) = au_x_o_drift + au_x_o_ar_L1*diff(AU_X_O(-1)) + res_AU_X_O;
 
-  // The agents' PERCEIVED exchange-rate law. NOT cherrypicked — the realized law is
-  // the financial block's, and the belief/realized wedge is structural (§1.-72).
-  [name='AU_S_GAP']
-  AU_S_GAP = au_s_gap_ar_L1*AU_S_GAP(-1) + res_AU_S_GAP;
+  // Total business investment as a declared state (the P53 unary-op-auxiliary trap:
+  // diff(log(AU_IB_M + AU_IB_NM)) inline would mint an aux the inversion cannot build;
+  // history in data/build_dbase.m).
+  [name='AU_IB']
+  AU_IB = AU_IB_M + AU_IB_NM;
 
-  [name='AU_X_TARGET']
-  AU_X_TARGET = AU_X_O + gamma_x_w*AU_S_GAP;
+  // production's mining output gap (:2281-2282). psi_qm = 0 READ — the commodity-gap leg
+  // is DEAD in production too and is carried at its compiled zero, not dropped. FRACTION:
+  // the AU_YHAT_US bridge /100 makes the twin state production's own fraction object.
+  // No residual: production's eps_q_m has no twin series (disclosed).
+  [name='AU_QM_GAP']
+  AU_QM_GAP = au_rho_qm*AU_QM_GAP(-1) + au_psi_qm*(AU_PCOM_L - AU_PCOM_BAR)
+            + au_psi_qm_wd*AU_YHAT_US(-1)/100;
 
-  // The host error-corrects to the FULL composite target (§1.-74). The US-demand leg
-  // is production's b2_x = 0.022 analogue and is ESTIMATED — the manual panel carries
-  // us_ygap, so unlike most of production's foreign block this one IS constructible.
-  [name='AU_EXP_PAC']
-  diff(log(AU_X)) = au_ecm_pac_x*(AU_X_TARGET(-1) - log(AU_X(-1)))
-  + au_x_pac_L1*diff(log(AU_X(-1)))
-  + pac_expectation(pac_x)
-  + au_x_us*AU_YHAT_US
+  // production's xdd_absm (:3120) — the PEER-B-residual crowd-out's absorption index — on
+  // the twin's five components, deviation-form FRACTION growths (g's are %/q -> /100).
+  // The IG, k_dw_use and x_res/x_ag sub-terms are absent (no series, disclosed).
+  [name='AU_XDD']
+  AU_XDD = au_xdd_c*(diff(log(AU_HH_COR)) - au_g_c/100)
+         + au_xdd_ib*(diff(log(AU_IB)) - au_g_ib/100)
+         + au_xdd_ih*(diff(log(AU_IH)) - au_g_ih/100)
+         + au_xdd_g*(diff(log(AU_G)) - au_g_g/100)
+         + au_xdd_x*(diff(log(AU_X)) - au_g_x/100);
+
+  // PRODUCTION'S EXPORT ECM (:2967), fraction/q. Not a PAC host: no pac_expectation, no
+  // growth-neutrality correction — production has neither.
+  [name='AU_EXP_ECM']
+  diff(log(AU_X)) = au_g_x/100
+  + au_ecm_pac_x*(AU_X_O(-1) - log(AU_X(-1)))
+  + au_x_pac_L1*(diff(log(AU_X(-1))) - au_g_x/100)
+  + au_x_us*AU_YHAT_US/100
+  + au_x_fx*AU_S_GAP/100
+  + au_x_qm_sr*diff(AU_QM_GAP)
+  - au_x_xdd*AU_XDD
   + res_AU_X;
 
+  // production's ln_x_eq (:2960) in twin states. The OLS constant is the only estimated
+  // object; the farm leg rides the world-demand trend at w_x_ag (disclosed above).
   [name='AU_EXP_TARGET', rename='AU_X_tmp->AU_X_O']
-  AU_X_tmp = au_exp_tar_const + au_x_wdr*AU_WDR_L(-1) + res_AU_X_O;
+  AU_X_tmp = au_exp_tar_const + au_x_wdr_eff*AU_WDR_L
+           + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND)
+           + gamma_x_w*AU_S_GAP + res_AU_X_O;
 
 end;

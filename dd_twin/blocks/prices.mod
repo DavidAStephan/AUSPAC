@@ -46,8 +46,57 @@
 //   AU_PQ_O = markup + 1.0*(log(AU_W(-1)) - AU_PROD_TR(-1))
 // with the unit elasticity IMPOSED (long-run homogeneity is a theory target, not an
 // estimate) and the markup ESTIMATED. Production's own short-run cost legs
-// gamma_ulc_nm*(dln_ulc - pibar_au) and gamma_uck_nm*dln_uc_k are the analogue of
-// the estimated au_pq_ulc_sr leg in the host below.
+// gamma_ulc_nm*(dln_ulc - pibar_au) and gamma_uck_nm*dln_uc_k are the au_pq_ulc_sr and
+// au_pq_uck_sr legs in the host below. ⚠ BOTH ARE PORTED SINCE RULE P55 — they were
+// "the estimated au_pq_ulc_sr leg" (singular) until then, and gamma_uck_nm had no leg
+// at all. See THE HOST PORT below.
+//
+// ═══ THE HOST PORT (written at rule P55, LANDED ALONE at rule P56 under RE-ORDER RULE R2,
+// driver NEXT_SESSION_dd_twin_PQ_FIRST.md §1 row 1; P55's own driver was NOMINAL_FIRST §1 row 1,
+// under RE-ORDER RULE R1 and the §1.-136 FULL FIDELITY FIRST ruling) ═══════════════
+// The COMPANION half of row 1 was already paid: every one of production's live piQ_hat
+// loadings is a declared Design II component with a derived weight (§1.-97/-98, the
+// table above). What P55 ports is the HOST — production's speeds and cost legs, which
+// had never been ported. Read off au_pac.mod:2211 (a PERCENT-class level equation; the
+// twin's host is a FRACTION-class log difference, so a PERCENT regressor carries /100):
+//   b0_pQ        0.2577   -> au_ecm_pac_pq   1:1   (both EC gaps are own-unit)
+//   b1_pQ        0.3037   -> au_pq_pac_L1    1:1   (lagged own inflation)
+//   b2_pQ       -0.076    -> au_pq_ygap_sr   = b2_pQ/w_qn_nm/100, the SAME two bridges
+//                                              a_pQ_y_w already carries
+//   gamma_ulc_nm 0.3488   -> au_pq_ulc_sr    1:1, ON A CORRECTED REGRESSOR (below)
+//   gamma_uck_nm 0.1878   -> au_pq_uck_sr    = gamma_uck_nm/100, on diff(AU_RKB_GAP)
+//   theta_rer    0.0067   -> S-3(b): NOT PORTED. Production loads a de-drifted PERCENT
+//                            level difference (pcm_aud_level - pQ_level_nm_cyc); the
+//                            twin's AU_PCOM_L is a driftless RW and log(AU_PQ) trends at
+//                            pi_ss_au, so the twin analogue is I(1) WITH DRIFT. Wiring
+//                            it would route a trending object into a gap — the §1.-63 /
+//                            commodity-trend class. Needs a de-drifted VA-price
+//                            companion. Sized and recorded in DECISION_RULE_P55.md §4.
+//   rho_pQ_aux   0.334    -> S-3(a): NOT PORTED. Production's target is an AR(1) in its
+//                            gap composite; Design II's composite is contemporaneous, so
+//                            the twin's LONG-RUN target gap response is 1/(1-0.334) =
+//                            1.5015x too small. Porting it collapses six components to
+//                            two and re-opens §1.-98's WALL 6 adjudication of a_pQ_u.
+//   theta_cost   0        -> CLOSED (register §5). Nothing to port.
+//   a_pQ_GST     0.05     -> S-3(c): NOT CONSTRUCTIBLE, as before.
+//
+// ⚠⚠ THE gamma_ulc_nm LEG IS A REGRESSOR CORRECTION, NOT ONLY A COEFFICIENT. The native
+// leg was au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) — actual nominal ULC growth, NOT demeaned.
+// Production's is gamma_ulc_nm*(dln_ulc - pibar_au), and dln_ulc = pi_w - dln_prod
+// (au_pac.mod:2679) IS nominal ULC growth. Setting the coefficient to 0.3488 without the
+// demeaning would inject 0.3488 x E[dln_ulc] ~ +0.21 %/q of permanent extra inflation —
+// a growth-neutrality BREAK, not a port. So the anchor is netted, and it is written as
+// TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER because one bracketed regressor combining
+// two unary-op terms is the measured preprocessor HARD ABORT documented at the host below.
+//
+// ⚠ gamma_uck_nm LOADS THE TWIN'S OWN DECLARED USER-COST CARRIER, and the proxy is
+// PARTIAL AND DISCLOSED. AU_RKB_GAP is the real 10y rate, PERCENT PER QUARTER, demeaned
+// (build_dbase.m:29,145) and is already production's rKB_hat analogue in
+// business_inv.mod:136. Production's uc_k (au_pac.mod:2774) is a real rate in the same
+// units but also carries corporate spreads, depreciation, capital gains and CIT — none of
+// which is in the twin's bridge. That is build_dbase.m:33-35's own standing disclosure,
+// inherited here rather than newly incurred. AU_RKB_GAP is mean-zero by construction, so
+// diff(AU_RKB_GAP) carries no P53 cold-init kick (the §1.-88 class).
 //
 // ⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST, AND THAT IS THE §1.-75 FIX FOR THE
 // PERVERSE PRICE SIGN. It is the first thing in this whole migration attributable to
@@ -120,6 +169,7 @@ AU_COE
 AU_W
 AU_PROD_TR
 AU_PIBAR
+AU_RKB_GAP
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
@@ -148,6 +198,8 @@ a_pQ_i_w
 a_pQ_y_w
 a_pQ_pi_w
 a_pQ_u_w
+au_pq_ygap_sr
+au_pq_uck_sr
 ;
 
 @#for el in 1:length(pac_params)
@@ -229,6 +281,22 @@ a_pQ_u_w = -0.0000021;      // placeholder; = a_pQ_u*0.01/100, derived in prices
 // piQ_hat is PERCENT class, so the twin's log-level weight is 0.043/0.583/100. The
 // /w_qn_nm converts the aggregate gap to a non-mining one and is carried here.
 a_pQ_y_w  = 0.000738;       // placeholder; = a_pQ_y/w_qn_nm/100, derived in prices.m
+
+// ⚠ THE TWO NEW HOST COST LEGS (rule P55). Both are PLACEHOLDERS, DERIVED in prices.m
+// from dynare/aux/model_object.json and asserted at 1e-3 relative before being applied —
+// the a_pQ_*_w convention, for the same §1.-97 reason (a hand-copied number stops
+// tracking the object it was copied from). They are NOT in pac_params, so pac.estimate.nls
+// holds them fixed at the ported value while it fits the three native comparators.
+//   au_pq_ygap_sr = b2_pQ/w_qn_nm/100. Production's SR activity leg is
+//   (yhat_nm_dem/w_qn_nm)*b2_pQ, CONTEMPORANEOUS, on a FRACTION-class gap in a
+//   PERCENT-class equation; the twin's AU_Y_GAP is percent and the host fraction, so the
+//   bridge is /w_qn_nm then /100 — bit for bit a_pQ_y_w's. ⚠ b2_pQ is wrong-signed and
+//   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
+//   live value anyway, and re-estimation is the later phase.
+au_pq_ygap_sr = -0.001304;  // placeholder; = b2_pQ/w_qn_nm/100, derived in prices.m
+//   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
+//   real rate in %/q, so the only bridge is percent -> fraction.
+au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m
 
 // ⚠ a_pQ_u = -0.021 IS LIVE IN PRODUCTION AND IS DELIBERATELY NOT DECLARED, and the
 // reason is arithmetic rather than availability — the supply block supplies the state.
@@ -345,11 +413,21 @@ model;
   // probe recorded as never reproducing; it reproduces on 7.0-arm64/R2026a. The
   // mathematically identical single-unary-op forms diff(log(X/Y)) and log(X(-1)/Y(-1))
   // compile and are used below.
+  //
+  // ⚠⚠⚠ AND THE SAME RULE IS WHY THE ULC LEG'S ANCHOR NETTING IS WRITTEN AS TWO TERMS.
+  // Production's leg is gamma_ulc_nm*(dln_ulc - pibar_au); writing that as one regressor
+  // au_pq_ulc_sr*(diff(log(AU_COE/AU_YER)) - AU_PIBAR/100) combines a unary-op term with
+  // another term inside ONE regressor, which is the shape the abort above was measured on.
+  // Two ADDITIVE regressors sharing one parameter are algebraically identical and safe.
+  // The /100 is the percent -> fraction bridge and is visible in exactly this one place.
   [name='AU_PRICE_PAC']
   diff(log(AU_PQ)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1) - log(AU_PQ(-1)))
   + au_pq_pac_L1*diff(log(AU_PQ(-1)))
   + pac_expectation(pac_pq)
   + au_pq_ulc_sr*diff(log(AU_COE/AU_YER))
+  - au_pq_ulc_sr*AU_PIBAR/100
+  + au_pq_ygap_sr*AU_Y_GAP
+  + au_pq_uck_sr*diff(AU_RKB_GAP)
   + res_AU_PQ;
 
   // The O-target's structural equation: a markup over nominal unit labour cost, at

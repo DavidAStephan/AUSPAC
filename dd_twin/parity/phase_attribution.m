@@ -589,8 +589,12 @@ end
 
 function [tgt, ecn, arn] = host_meta(host)
 switch host
-  case 'AU_X',  tgt = 'AU_X_TARGET';  ecn = 'au_ecm_pac_x';  arn = 'au_x_pac_L1';
-  case 'AU_M',  tgt = 'AU_M_TARGET';  ecn = 'au_ecm_pac_m';  arn = 'au_m_pac_L1';
+  % ⚠ P64 (rule P64 §4(1)): trade is production's growth-form ECM, not a PAC host, so the
+  % composite AU_X_TARGET / AU_M_TARGET are GONE — their stationary legs now sit inside the
+  % structural O-objects, which are what the hosts error-correct to. SHAPE 3 is unchanged:
+  % the target still decomposes, into the legs production itself wrote.
+  case 'AU_X',  tgt = 'AU_X_O';       ecn = 'au_ecm_pac_x';  arn = 'au_x_pac_L1';
+  case 'AU_M',  tgt = 'AU_M_O';       ecn = 'au_ecm_pac_m';  arn = 'au_m_pac_L1';
   case 'AU_IH', tgt = 'AU_IH_TARGET'; ecn = 'au_ecm_pac_ih'; arn = 'au_ih_pac_L1';
   otherwise, error('phase_attribution: %s is not a SHAPE-3 host', host);
 end
@@ -600,10 +604,15 @@ function [gp, gq, tab] = decomp_target(s1, s0, rs, tgt)
 % Each composite target is a LINEAR sum of an O-target and weighted gap components, read
 % straight off the compiled model. The weights are pval'd from the LIVE M_, never typed.
 switch tgt
-  case 'AU_X_TARGET'   % = AU_X_O + gamma_x_w*AU_S_GAP                            (:792)
-    P = {'AU_X_O', ''; 'AU_S_GAP', 'gamma_x_w'};
-  case 'AU_M_TARGET'   % = AU_M_O + gamma_m_w*AU_S_GAP + chi_m_cyc_w*AU_Y_GAP     (:810)
-    P = {'AU_M_O', ''; 'AU_S_GAP', 'gamma_m_w'; 'AU_Y_GAP', 'chi_m_cyc_w'};
+  % P64: production's own export target (au_pac.mod:2960) — world demand, mining capacity,
+  % competitiveness. AU_QM_TREND is deterministic (identical across runs) and contributes
+  % exactly zero to any shock decomposition, so the capacity leg is read off AU_QNM_CYC.
+  case 'AU_X_O'
+    P = {'AU_WDR_L', 'au_x_wdr_eff'; 'AU_QNM_CYC', 'au_w_x_res'; 'AU_S_GAP', 'gamma_x_w'};
+  % P64: production's own import target (au_pac.mod:3007) — the import-content-weighted
+  % absorption index, competitiveness, and the output gap at production's (-1) timing.
+  case 'AU_M_O'
+    P = {'AU_IAD_L', 'au_m_abs'; 'AU_S_GAP', 'gamma_m_w'; 'AU_Y_GAP', 'chi_m_cyc_w'};
   case 'AU_IH_TARGET'  % = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP     (:723)
     P = {'AU_IH_O', ''; 'AU_I_GAP', 'a_ih_uc_w'; 'AU_HD_GAP', 'a_ih_hd_w'};
 end

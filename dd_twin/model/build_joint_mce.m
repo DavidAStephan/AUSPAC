@@ -93,7 +93,10 @@ for i = 1:numel(lines)
                'ec', tk{1}, 'target', tk{2}, 'pe', {petms});
     hosts(end+1) = h; %#ok<AGROW>
 end
-assert(numel(hosts) >= 8, ...
+% P64 (R3): the floor is 6, not 8 — three of production's ten "hosts" were never PAC blocks
+% (wages re-specified as production's Phillips curve at P58; exports and imports as
+% production's growth-form ECMs at P64), so the joint model legitimately carries 7 PAC hosts.
+assert(numel(hosts) >= 6, ...
     'build_joint_mce: parsed only %d PAC hosts — the generated .mod shape has moved', numel(hosts));
 
 % ---- 2. rewrite each host and append its forward recursion -----------------------

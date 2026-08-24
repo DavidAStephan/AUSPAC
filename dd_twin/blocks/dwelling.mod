@@ -72,6 +72,8 @@ AU_HD_GAP
 ;
 
 varexo
+AU_POP_L
+AU_Y_GAP
 AU_YER
 AU_ELS_L
 res_AU_IH
@@ -93,6 +95,8 @@ au_dwl_tar_const
 au_dwl_scale
 a_ih_uc_w
 a_ih_hd_w
+au_ih_ygap_sr
+au_ih_pop
 ;
 
 @#for el in 1:length(pac_params)
@@ -113,6 +117,9 @@ au_dwl_tar_const = 0.0;
 //    PER QUARTER, so the /100 bridge is carried here and is visible in exactly one
 //    place: -0.4966/100.
 au_dwl_scale = 1.0;
+// P61 (R3) placeholders, set by dwelling.m from model_object.json:
+au_ih_ygap_sr = 0.2179;   // b3_ih on diff(AU_Y_GAP)
+au_ih_pop     = 1.0;      // kappa_ih_pop on diff(AU_POP_L)
 a_ih_uc_w    = -0.004966;
 
 // ⚠⚠ THE SCARCITY WEIGHT, AND IT CARRIES **NO** BRIDGE — WHICH IS THE POINT (§1.-96;
@@ -200,10 +207,17 @@ model;
   // output gap; the twin's object is GDP GROWTH, a different object (no potential),
   // disclosed. Production's c_eg*dln_ph and kappa_ih_pop*dln_pop_bar legs need a
   // house-price index and a population trend and are NOT ported.
+  // P61 (R3): production's host (au_pac.mod:2186) — b0_ih/b1_ih (b2_ih = 0), b3_ih on the
+  // aggregate gap CHANGE (replaces the twin's GDP-growth leg au_ih_dy, retired at 0), and
+  // kappa_ih_pop on population growth as a HOST regressor (production reads the TREND
+  // dln_pop_bar; the twin's AU_POP_L growth is actual — disclosed). c_eg*dln_ph(-1) and
+  // b_ph_ih: no house-price series (S-3) / dead.
   [name='AU_DWL_PAC']
   diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1) - log(AU_IH(-1)))
   + au_ih_pac_L1*diff(log(AU_IH(-1)))
   + pac_expectation(pac_ih)
+  + au_ih_ygap_sr*diff(AU_Y_GAP)
+  + au_ih_pop*diff(AU_POP_L)
   + au_ih_dy*diff(log(AU_YER))
   + res_AU_IH;
 

@@ -123,8 +123,9 @@ fprintf(fid, 'block. The §1.-72/§1.-73 precondition does not apply — there i
 fprintf(fid, 'gap loadings off — and reaching for a composite target here would invent a block\n');
 fprintf(fid, 'production does not have.\n\n');
 fprintf(fid, 'IMPOSED, DERIVED from the policy block''s TAYLOR RULE own-lag persistence\n');
-fprintf(fid, 'au_taylor_rho = %.6f (§1.-79; it read the retired AR(2) until then), H = %d quarters:\n', ...
-        r1, Hq);
+fprintf(fid, 'au_taylor_rho = %.6f (§1.-79 built the rule; ⚠ P54 PORTED its speeds, so this is\n', r1);
+fprintf(fid, 'now production''s lambda_i and no longer the native fit — the weights below move\n');
+fprintf(fid, 'with it, which is why the CHAIN is the unit of re-run), H = %d quarters:\n', Hq);
 fprintf(fid, '  %-24s = %+.10f   (weight on i_gap_t)\n',     'au_i10y_i0', pval('au_i10y_i0'));
 fprintf(fid, '  %-24s = %+.10f   (weight on i_gap_{t-1})\n', 'au_i10y_i1', pval('au_i10y_i1'));
 fprintf(fid, '  ⚠ THE RULE''S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the\n');

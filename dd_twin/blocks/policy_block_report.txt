@@ -1,16 +1,17 @@
-dd-twin policy block — THE TAYLOR RULE (register §1.-79)
-run stamp: 2026-08-24 07:43:27
+dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
+run stamp: 2026-08-24 19:45:21
 estimation range 1995Q1..2025Q4 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
-=== WHAT THIS REPLACES, AND WHY NOW =================================
-From §1.-70 to §1.-78 this block was a reduced-form AR(2) that said of itself:
-"It is a DISCLOSED PLACEHOLDER and it is replaced — not extended — when the
-nominal block migrates." §1.-78 promoted the missing rule from "the reason
-parity 3's crowding-out legs miss" (§1.-75) to THE REASON A WALL FAILS:
-tot_parking WALL T6 fires because the twin's slack gap never closes (AU_U_GAP
-diverges to -2.60pp on a permanent ToT shock and is still widening), so the
-wage host's Phillips leg drives a permanent real-wage drift. A Phillips curve
-is only well posed if the slack it reads MEAN-REVERTS.
+=== WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
+From §1.-70 to §1.-78 this block was a reduced-form AR(2) placeholder. §1.-78
+promoted the missing rule from "the reason parity 3's crowding-out legs miss"
+(§1.-75) to THE REASON A WALL FAILS: tot_parking WALL T6 fired because the twin's
+slack gap never closed, so the wage host's Phillips leg drove a permanent real-wage
+drift. A Phillips curve is only well posed if the slack it reads MEAN-REVERTS.
+§1.-79 migrated production's FORM and estimated its three speeds natively.
+P54 ports the SPEEDS: under the §1.-136 FULL FIDELITY FIRST ruling the twin is to
+RECREATE production first and re-estimate later, so production's compiled values
+ship and the native fit becomes a comparator.
 
 === ⚠⚠⚠ THE PRECONDITION FOUND AN OBJECT MISMATCH FIRST =============
 Production's i_gap is the NOMINAL cash-rate gap (au_pac.mod:110, :2261), and
@@ -19,7 +20,7 @@ The twin's AU_I_GAP was an EX-POST REAL gap from §1.-70 to §1.-78, under a
 header in build_dbase.m asserting "Same object class as production's belief
 state i_gap". It was not. A Taylor rule cannot be written on a real rate
 without changing what its inflation coefficient means, so the OBJECT was
-corrected first and measured on its own before this rule was added.
+corrected first (§1.-79) and measured on its own before the rule was added.
 
 === THE RULE, production's form (au_pac.mod:2291) ===================
   i_gap = lambda_i*i_gap(-1)
@@ -27,55 +28,84 @@ corrected first and measured on its own before this rule was added.
 B1's full swap put the activity leg on the UNEMPLOYMENT gap (MARTIN),
 not the output gap, and the twin follows it.
 
-⚠⚠ THE 100x BRIDGE IS ABSENT HERE AND ITS ABSENCE IS THE CORRECT PORT.
-Production writes 100*u_gap because ITS u_gap is FRACTION class. The twin's
-AU_U_GAP is already in PERCENTAGE POINTS (supply block, §1.-75/-76 — sd
-0.33pp, not 0.0033). Carrying the 100* across would be a 100x error of exactly
-the class the two-unit-classes doctrine exists to prevent. AU_PI_GAP is %/q,
-production's own class, so that leg needs no bridge either. [stated]
+⚠⚠ THE 100x BRIDGE IS ABSENT AND ITS ABSENCE IS THE CORRECT PORT — verified,
+not assumed. The certified column is unemployment_gap_pp = 100*u_gap
+(make_shock_csvs.m:123) and the twin's AU_U_GAP is compared to it UNSCALED
+(parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS
+and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 
-ESTIMATED (reduced form — dyn_ols is linear in parameters and (1-rho)*alpha
-is not):
-  au_taylor_rho            = +0.9615795805  (s.e. 0.017699)
-  au_taylor_pi_r           = +0.0411117118  (s.e. 0.013966)
-  au_taylor_u_r            = -0.0228738145  (s.e. 0.013825)
-  R2                       = 0.966674
+=== PORTED (READ from dynare/aux/model_object.json — never typed) ====
+THE LIVE VALUES. Production's compiled constants, re-expressed in the twin's
+algebraically identical reduced form:
+  au_taylor_rho            = +0.9576000000   <- lambda_i
+  au_taylor_pi_r           = +0.0127242400   <- (1-lambda_i)*alpha_i_live
+  au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
+production's own three, READ (printed without "=" — they are not twin
+parameters and must not be read as a provenance claim about one):
+  lambda_i     (au_pac.mod:2291)   +0.9576000000
+  alpha_i_live (au_pac.mod:1176)   +0.3001000000
+  beta_u       (au_pac.mod:1179)   +0.6440000000
+  PORT LANDED (live values equal production's to 1e-12) : true
 
-STRUCTURAL long-run coefficients, recovered — these are what production's
-numbers are comparable with, and the reduced form is NOT:
-  smoothing   rho          = +0.961580   vs production lambda_i     = 0.9576
-  inflation   alpha        = +1.070048   vs production alpha_i_live = 0.3001
-  slack       beta_u       = +0.595356   vs production beta_u       = 0.6440
-  ⚠ COMPARATORS, never walls (ruled 2026-08-18). A number outside these
-    obliges re-verification and disclosure, not tuning.
-
-WALLS (this block's own, checked before anything downstream reads the rule):
-  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy
-  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed
-  estimate cannot be disguised by the parameter's name (the fx_ok lesson,
-  ported to a new leg) : true
-  STABILITY: |rho| < 1 : true
-
-=== THE NOMINAL ANCHOR =============================================
-AU_PIBAR is production's own law (au_pac.mod:2335) at production's own
-compiled constants, READ from dynare/aux/model_object.json in build_dbase.m
-rather than typed (R6 — read only, never regenerated):
-  au_lambda_pibar          = +0.930000
-  au_omega_pibar           = +0.300000
-  au_pi_ss                 = +0.625000 %/q  (= 2.5%/yr, the RBA midpoint)
-With the rule this closes §1.-74's disclosed NOMINAL INDETERMINACY ("wages
-homogeneous in prices and prices in wages => the nominal LEVEL has a unit
-root"). The anchor DE-ANCHORS with lagged realized inflation at omega, so it
-is a target with slack in it, not a hard peg — production's own design.
+THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
+LITERALS in policy.mod while build_dbase.m read the same three from
+model_object.json to build the AU_PIBAR SERIES — two copies of one constant,
+the WALL 10 pattern. P54 makes both sides read. Numerically a no-op today.
+  au_lambda_pibar          = +0.9300000000
+  au_omega_pibar           = +0.3000000000
+  au_pi_ss                 = +0.6250000000   (%/q; = 2.5%/yr, the RBA midpoint)
+⭑ AND PRODUCTION'S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger's
+C-3 (equivalence_ledger.txt rows UP-policy / UP-policy-pibar) says the twin's
+"endogenous AU_PIBAR with indexation" differs from "production's exogenous
+pibar_au". Against the compiled model that is FALSE: pibar_au is ENDOGENOUS
+(model_object.json; au_pac.mod:2335) and its law is this one, term for term, at
+these same three constants, indexing to the same object (production's pi_au is
+CPI inflation; the twin's 100*diff(log(AU_PQ)) is CPI inflation, AU_PQ = au_cpi,
+build_dbase.m:173). The anchor is ALREADY a faithful port and there is no
+"exogenous target object" to move to. The ledger is a RULED artefact and is NOT
+edited here; the finding is raised in FINDINGS_P54.md §5. [stated]
 ⚠ ibar is NOT wired to pibar. Production keeps them independent and register
 §5.47 ruled that Fisher wiring "not worth doing"; porting it would be porting a
 wiring production ruled against.
 
+=== NATIVE OLS — COMPARATOR ONLY, NOT THE LIVE VALUE =================
+RE-RUN EVERY CYCLE, never archived: an estimate re-derived from data cannot go
+stale, and the P48 archive template reads the superseded value out of
+twin_model_object.json — which the seal cycle re-exports, so by the next run the
+"archive" is the PORTED value (visible today in consumption_block_report.txt,
+whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
+Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
+  au_taylor_rho    native  +0.9615795805  (s.e. 0.017699)
+  au_taylor_pi_r   native  +0.0411117118  (s.e. 0.013966)
+  au_taylor_u_r    native  -0.0228738145  (s.e. 0.013825)
+  R2               native  0.966674
+STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
+  smoothing   rho     native +0.961580   ->  PORTED +0.957600
+  inflation   alpha   native +1.070048   ->  PORTED +0.300100   (x0.280)
+  slack       beta_u  native +0.595356   ->  PORTED +0.644000   (x1.082)
+  ⚠ The native fit's inflation response is 3.57x production's and its slack
+    response 0.92x. Under §1.-136 these are COMPARATORS, and the re-estimation
+    phase — not this port — is where they are re-litigated against the
+    recreated baseline. A number outside a comparator obliges re-verification
+    and disclosure, never tuning (ruled 2026-08-18).
+  native slack-sign control (au_taylor_u_r < 0) : true
+
+WALLS (asserted on the LIVE values, before anything downstream reads the rule):
+  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy
+  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed
+  value cannot be disguised by the parameter's name (the fx_ok lesson, ported
+  to a new leg) : true
+  STABILITY: |rho| < 1 : true
+  PORT LANDED : true
+
 DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin
 declare their own PERCEIVED AR law for AU_I_GAP; this file declares the
 REALIZED law. Production makes the same split and it IS the insulated-belief-
-VAR property (register §5, closed). ⚠ They no longer coincide numerically —
-the companions keep a reduced AR while the realized law gains two reaction
-legs. That is production's own configuration, disclosed rather than repaired.
+VAR property (register §5, closed). The perceived/realized wedge is production's
+own configuration (ledger UP-belief), disclosed rather than repaired — and the
+belief architecture is the LAST row of the port order, after the companions exist.
+⚠ CONSUMER: blocks/financial.m DERIVES the 10y EH weights au_i10y_i0/au_i10y_i1
+from au_taylor_rho and runs AFTER this block, so the rho move propagates there.
+That is why the CHAIN is the unit of re-run, never a single block driver.
 
-POLICY BLOCK: ESTIMATED
+POLICY BLOCK: PORTED

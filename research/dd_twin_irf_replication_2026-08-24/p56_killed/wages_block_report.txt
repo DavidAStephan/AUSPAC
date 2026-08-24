@@ -1,0 +1,193 @@
+dd-twin wages — SIMPLE kind=dd PAC target; closes the wage -> ULC -> price loop
+run stamp: 2026-08-24 13:15:37
+estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
+
+declared kind = dd
+
+PRECONDITION on a block that is NOT a PAC host in production — the read is of
+production's Phillips-curve LOADINGS (au_pac.mod:2705). The driver's §1a: "WAGES
+IS NOT A SPEEDS COPY — DERIVE THE OBJECT. The ledger's speeds-only port is a
+MAPPING CLAIM, not a parameter list." Rule P55 derived it (and was KILLED
+porting it, register §1.-143); rule P56 under RE-ORDER RULE R2 keeps this
+block NATIVE and DEFERS the wage port to ROW 4. The derivation turns on one
+identification:
+  ⭑ PRODUCTION'S PHILLIPS CURVE *IS* AN ECM, AND THE TWIN'S EC TERM IS EXACTLY
+    ITS LEVEL LEG. ln_rw_level = ln_rw_level(-1) + rw_gap (au_pac.mod:3194) with
+    rw_gap = pi_w - piQ_dom - dln_prod (:3191), so ln_rw_level is the log real
+    product wage net of productivity, in PERCENT. The twin's EC regressor
+    AU_W_O(-1) - log(AU_W(-1)) is MINUS that object, in LOG units, up to the level
+    constant. Both equations' outputs are their own unit class, so 1:1.
+  gamma_w = 0        -> DEAD in production. No direct price-inflation indexation
+                        leg exists there, so none is ported: prices reach wages
+                        through the TARGET only. The precondition obeyed.
+
+estimated (the LIVE host — native NLS fit; the wage port is DEFERRED to row 4):
+  au_ecm_pac_w             = +0.0662229054
+  au_w_pac_L1              = -0.0005102947
+  au_w_prod_sr             = +0.2193280550
+  au_w_slack               = -0.0022195593
+  WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage
+  growth. Asserted on the LIVE value : true
+  CONTROL — the derived map below was NOT applied (live differs from derived) : true
+
+DERIVED FOR ROW 4 — comparator only, NOT APPLIED (printed WITHOUT "=": these are
+not the live values and must not be read as a provenance claim about them):
+  au_ecm_pac_w   derived +0.0550000000   <- lambda_rw_lvl  (1:1, the real-wage LEVEL correction)
+  au_w_pac_L1    derived +0.4979000000   <- lambda_w       (1:1, lagged own wage inflation)
+  au_w_prod_sr   derived +0.5021000000   <- (1 - lambda_w) (production's own restriction)
+  au_w_slack     derived -0.00183405663053 <- -kappa_w*pv_coef(b_u_gap)*1e-4
+  ⛔ WHY NOT APPLIED (register §1.-143, REORDER_RULE_R2.md): au_w_pac_L1 = 0.4979
+  alone, on the complete price port, diverges the PF PHASE-2 seed; the ceiling is
+  in (0.10, 0.25]. Production's curve is a CONVEX COMBINATION — 0.4979*pi_w(-1) +
+  0.5021*pibar_au — and the lag was ported without its anchor complement. Row 4
+  ports the pair together and tests that hypothesis. No third number is shipped.
+
+production's own, READ (printed WITHOUT "=" — they are not twin parameters and
+must not be read as a provenance claim about one):
+  lambda_rw_lvl (au_pac.mod:2705)   +0.0550000000   CLOSED item, register §5 — port it,
+                                                do not re-litigate it
+  lambda_w      (au_pac.mod:2705)   +0.4979000000
+  kappa_w       (au_pac.mod:2705)   +289.8781000000   CLOSED item, register §5
+  pv_u_gap b_u_gap(-1) literal      +0.063269927274   parsed from au_pac.mod:2691 with an
+                                                asserted regexp — pv_u_gap is an
+                                                equation literal, not a parameter,
+                                                so model_facts.py cannot answer for
+                                                it and the .mod IS the authority
+  the matched line, echoed so the read is auditable rather than trusted (the
+  ">>" prefix is load-bearing: without it check_provenance.py's value-line regex
+  reads "pv_u_gap = -0.0025..." as a tagged twin parameter, which it is not):
+    >> pv_u_gap = -0.002509161331*b_g_gap(-1) -0.000009974103*b_s_gap(-1) +0.000119938592*b_s_gap_lag(-1) -0.016875699368*b_yhat_nm(-1) -0.000238230171*b_q_m_gap(-1) -0.000363464884*b_yhat_nmk_gap(-1) -0.000580137262*b_yhat_dw_gap(-1) +0.001151323567*b_i_gap(-1) -0.000092105146*b_pi_au_gap(-1) +0.063269927274*b_u_gap(-1) -0.001616209902*b_yhat_us(-1) +0.000000108099*(piQ(-1)-pi_ss_au) -0.000002229259*(pi_m(-1)-pi_ss_au) -0.000000694578*dln_pcom(-1);
+
+⭑⭑⭑ HOW kappa_w BECOMES au_w_slack — AND WHY THIS BLOCK SAID FOR TEN SESSIONS
+THAT IT COULD NOT. From §1.-74 to rule P55 both wages.mod and this report said
+"ESTIMATED, not ported: production's kappa_w = 289.8781 loads a PV of the gap, a
+different object from the gap itself, so its magnitude may not be borrowed"
+[superseded]. That was right about the RAW NUMBER and wrong about the MAP.
+pv_u_gap is a LINEAR belief-VAR literal, so the wage response to the belief
+companion's own unemployment state reads straight off it:
+    pi_w response to b_u_gap = -kappa_w * 0.063269927274          [%/q per FRACTION]
+    per 1 pp                 = -0.183406 %/q
+    twin host is FRACTION/q and AU_U_GAP is pp, so divide by 100:
+    au_w_slack = -kappa_w * pv_coef * 1e-4 = -0.00221955930688
+TWO visible bridges (fraction->pp, then percent->fraction) — the a_pQ_u_w pattern,
+and the second place in the twin that carries two.
+⚠ DISCLOSED LIMIT: this carries the OWN-STATE PV coefficient ONLY. pv_u_gap's
+other eleven belief-state loadings (largest b_yhat_nm -0.016876) are the unported
+BELIEF ARCHITECTURE, the port order's LAST row; and b_u_gap (au_pac.mod:2106) is
+the belief companion's Okun combination, not the realised u_gap. Recorded, not
+licensed, and NOT a reason to widen anything.
+
+⛔ NOT PORTED — S-3 items, SIZED AND RECORDED (DECISION_RULE_P55.md §4), never
+silently dropped:
+  (1-lambda_w-gamma_w)*pibar_au = +0.5021 — P55 called this "an ENCODING difference,
+      NOT a missing leg" [superseded]; §1.-143(4) puts that in question: the GN
+      correction moves with the host's own coefficients, so "the GN already
+      supplies it" must be MEASURED. Row 4 ports it WITH lambda_w and measures.
+  lambda_rw   +0.0300  S-3(e). It is the DERIVATIVE of the EC term the twin already
+      carries: rw_gap(-1) = ln_rw_level(-1) - ln_rw_level(-2). Two encodings exist
+      and BOTH are object changes rather than coefficient moves — (i) three inline
+      lagged diff regressors, two of them new auxiliaries, against the §1.-73
+      preprocessor trap; (ii) AU_W_O/AU_W at lags 1 and 2, auxiliary-cheap but
+      carrying a ONE-QUARTER TIMING OFFSET, because the twin's target reads prices
+      at (-1). ⚠ Its sign is the DAMPING direction, so its absence leaves the
+      twin's nominal loop marginally LESS damped than production's. Stated
+      because that is the direction that hurts.
+  kappa_spill x share_n_m = +0.007816  on 100*(dln_ib_m - dln_k_m), the mining
+      build-phase wage spillover. The twin has AU_IB_M but NO mining capital stock,
+      so the regressor cannot be formed. Production's own comment calls it "~0".
+
+NATIVE vs DERIVED — comparator only (the native fit IS the live value this
+cycle; re-derived from data every cycle, never archived — rule P55 §5 F-2. Printed
+WITHOUT "=" so Check V reads no provenance claim from the derived number):
+  au_ecm_pac_w   native +0.0662229054   derived +0.0550000000
+  au_w_pac_L1    native -0.0005102947   derived +0.4979000000
+  au_w_prod_sr   native +0.2193280550   derived +0.5021000000
+  au_w_slack     native -0.0022195593   derived -0.0018340566   ratio 0.826x
+  ⭑ the DERIVED slack loading lands within a factor of about 1.2 of the free
+    estimate, same sign and same order — evidence the map above is the right one.
+    Reported as a comparator; it is never used as a wall (ruled 2026-08-18).
+
+estimated (the target markup and the companion's own AR law — the twin's own
+objects, which production has no counterpart to read):
+  au_wage_tar_const        = -5.6837031724
+  au_w_o_drift             = +0.0074717444
+  au_w_o_ar_L1             = +0.1738517885
+
+imposed (disclosed):
+  au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level)
+  au_w_prod_tr             = +1.0000000000   (long-run homogeneity in TREND labour productivity —
+                              the real product wage equals TREND productivity,
+                              production's ln_rw_level anchor)
+
+⚠⚠ THE PRODUCTIVITY CONCEPT CHANGED AT §1.-76, AND IT IS A DEFECT FIX, NOT A
+REFINEMENT. This target used to read ACTUAL productivity, log(P*Y/N). The price
+target has read TREND unit labour cost since §1.-75. So the wage EC pinned
+log W - log P = log(Y/N) while the price EC pinned log W - log P = AU_PROD_TR:
+the two agreed only while trend and actual productivity coincided, which they did
+while AU_PROD_TR was a moving average OF actual productivity. That is why nothing
+caught it, and it broke the moment potential output became a production function.
+The symptom was tot_parking WALL T6 firing at 7.4e-03 against a 5e-03 wall on a
+permanent ToT shock; the cause is real, because a permanent commodity boom raises
+mining investment, hence capital, hence potential output and TREND productivity,
+while ACTUAL productivity does not follow (output is demand-determined and the
+employment target's output elasticity is 0.666, not 1).
+THE FIX IS A PORT: production's wage equation indexes to dln_prod = dln_lambdaN,
+the LABOUR-AUGMENTING TREND, not to measured productivity. Actual productivity
+growth still reaches the wage through the SHORT-RUN leg au_w_prod_sr, which is
+exactly where production puts it. Trend in the target, actual in the short-run
+leg, now in BOTH the wage and the price block.
+
+⚠ The "comparators vs production" table lives in the NATIVE vs DERIVED section
+above (WARNINGS, never walls — ruled 2026-08-18). Production ALSO splits its
+real-wage correction over a GAP leg (lambda_rw) and the LEVEL leg derived here;
+the gap leg is S-3(e) above.
+
+THE LOOP, and where it is pinned:
+  wage EC 0.066223 + price EC 0.257700 -> the REAL wage gap is AR(1) with root 0.676077
+  stable in the real dimension : true
+  ⚠ the NOMINAL level has a unit root and that is EXPECTED, not a defect: wages are
+  homogeneous in prices and prices in wages. ⚠⚠ THE REASON THIS REPORT GAVE FOR IT
+  WAS STALE AND THE CONCLUSION IS NOT — it read "nothing anchors the level because
+  the policy block is a reduced-form AR rather than a Taylor rule" [superseded],
+  both halves false since §1.-79, which migrated production's AU_PIBAR law AND its
+  Taylor rule. wages.mod's copy of the sentence was corrected at §1.-99; this one
+  survived in the GENERATOR and is corrected at P55. The unit root is unchanged
+  and is register debt D3, still unpaid: an anchor law that is itself a random walk
+  in levels does not pin the level. Inflation responses over a finite horizon stay
+  meaningful (that is what parity compares); the price LEVEL does not return, and
+  no wall may be written as if it did.
+
+⚠ THIS BLOCK CORRECTS §1.-73's ATTRIBUTION, and the correction matters more than
+the block. §1.-73 said prices could not be parity-evaluated before WAGES migrated.
+Building the block shows that was too generous: kappa_w (unemployment in the wage
+equation), a_pQ_u and a_pQ_y (the unemployment and output gaps in the price target)
+are ALL supply-side objects, and none of them arrives with wages. The mechanism is
+visible in the twin's own arithmetic: employment's estimated output elasticity is
+0.67, so a 1% output fall takes employment down 0.67% and measured productivity
+down 0.33% — RAISING unit labour cost exactly when demand is weak. That is real
+(labour hoarding); production offsets it with slack legs the twin has not got.
+CORRECTED CONSTRAINT: prices cannot be parity-evaluated before the SUPPLY BLOCK.
+Whether the price sign flips with wages live is MEASURED, not predicted, in
+parity/monetary_irf_report.txt.
+
+WHAT THIS BLOCK MAKES ENDOGENOUS (simulation/identities/):
+  AU_COE    = AU_W * AU_N          — so unit labour cost, the price target's only
+                                     trend driver, now moves with BOTH wages and
+                                     employment instead of being exogenous
+  AU_HH_DIR = AU_COE / AU_PQ       — real labour income, consumption's target
+                                     driver. §1.-73 deliberately did NOT wire this
+                                     because with COE fixed a tightening would RAISE
+                                     real income; with wages endogenous that
+                                     one-sidedness is gone and it is wired here.
+
+minted PAC expectation parameters:
+  pac_w_pac_growth_neutrality_correction               = +0.2201950126672036
+  h_pac_w_constant                                     = +0.0069334046248900
+  h_pac_w_var_AUX_DIFF_11_lag_1                        = +0.0136911107061722
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (24-Aug-2026 13:15:37).
+h_pac_w_constant + h_pac_w_var_AUX_DIFF_11_lag_1*diff(AU_W_O(-1))
+
+
+WAGES BLOCK: ESTIMATED

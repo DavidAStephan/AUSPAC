@@ -1,10 +1,4 @@
 var
 	AU_IAD_L
 	AU_M
-	AU_M_O
-	AU_M_TARGET
-	AU_S_GAP
-	AU_Y_GAP
-	pe_m_o
-	pe_m_s
-	pe_m_ygap;
+	AU_M_O;

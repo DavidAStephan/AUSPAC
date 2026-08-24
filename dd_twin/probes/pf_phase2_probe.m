@@ -274,15 +274,35 @@ PESTAR = dPS.termPE;
 % defect in the one place that had been PINNED. PESTARH is a terminal condition
 % PE* = ec*g/(1-(1-ec)*beta) whose only measured input is a target DRIFT (a log-difference,
 % scale-invariant), so the stopping rule cannot move it.
-[ooPH, dPH] = pf_solve_twin(T, aH, struct('tolmode','relative','auxinit',true));
+% ⚠⚠ RAMPED SINCE P64 (rule P64 §5), AND FOR THE REASON THE LIVE LEG WAS RAMPED AT §1.-88.
+% Until P64 this leg solved at T and reached 2T by ONE pf_grow_continue. P64's trade port puts
+% P63's capacity accumulator AU_QNM_CYC into the export target at w_x_res = 0.5158 — SIX TIMES
+% the weight it carried at P63 (consumption's phi_fo slice, 0.0826) — and under trend-OFF that
+% target then swings 4.149 -> 5.628 -> 4.255 log points while every other driver is flat, so a
+% constant-growth extrapolation over 200 further quarters is too coarse a guess and the fixed
+% point diverged to relres Inf. MEASURED, not inferred: the trend-OFF SEED solve itself passes
+% at relres 3.882e-14 in 8 iterations (p64_hist_probe), i.e. the model is fine and the GUESS was
+% the failure — the §1.-88 finding ("a single T -> 2T grow-continuation is too far") arriving on
+% the other baseline. ⚠ NO WALL MOVED: RELWALL is unchanged and every assertion below is the one
+% that was there.
+% ⚠⚠⚠ §1.-107: THIS LEG REPRODUCES A PINNED RECORD (§1.-85 row 5), so the terminal condition it
+% derives is PRINTED — a seed change that silently moved PESTARH would be exactly the
+% re-baselining that comment forbids, and it is now visible instead of assumed.
+[ooPH, dPH] = pf_solve_ramp(2*T, aH, struct('tolmode','relative','auxinit',true));
 assert(dPH.relres < RELWALL, ...
        'pf_phase2_probe: the HISTORICAL seed solve missed the RELATIVE wall (relres %.3e)', dPH.relres);
-pstarOptH = struct('tolmode','relative','auxinit',true, ...
-                   'guess', pf_grow_continue(ooPH.endo_simul, mlP, T, 2*T, aH.mldP));
+pstarOptH = struct('tolmode','relative','auxinit',true, 'guess', ooPH.endo_simul);
 [~, dPSH, ~] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
+frep(['\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s ; ' ...
+      'fixed point relres %.3e : %s\n'], dPH.relres, RELWALL, string(dPH.relres < RELWALL), ...
+      dPSH.relres, string(dPSH.relres < RELWALL));
 assert(dPSH.relres < RELWALL, ...
        'pf_phase2_probe: the HISTORICAL fixed point missed the RELATIVE wall (relres %.3e)', dPSH.relres);
 PESTARH = dPSH.termPE;
+% PESTARH is a VECTOR (one terminal PE per host), so it is printed as one line — a %.12e
+% with a vector argument silently repeats the whole label per element.
+frep('      PESTARH (the PINNED record''s terminal condition, one per host) = [%s]\n', ...
+     strjoin(arrayfun(@(v) sprintf('%.12e', v), PESTARH(:)', 'UniformOutput', false), '  '));
 
 sres = cell(size(stages,1), 1);
 for s = 1:size(stages,1)

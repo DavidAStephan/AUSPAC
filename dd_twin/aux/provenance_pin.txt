@@ -11,3 +11,23 @@
 # (empty on first adjudication, 2026-08-22: the three first-run findings — au_ibm_leff,
 #  au_rkb_ar_L1's perceived/realized name clash, a_pQ_u_w/a_ih_hd_w tagged only in prose — were
 #  all fixed in the block GENERATORS, which is where a tag belongs)
+
+# --- P63 adjudication (2026-08-24, post-landing closeout): the mining time-to-build chain's
+# constants are READ from production 1:1 (DECISION_RULE_P63 §1: "δ 0.0154, g 0.75, κ 0.51,
+# w_ttb4..16 READ"; au_pac.mod's w_ttb4..w_ttb16 and g_y). The RIGHT fix is a tag in
+# blocks/mining.m's report writer — owed to the mining generator's next regeneration; pinned
+# here so the debt is adjudicated and visible rather than silent.
+PORTED   au_g_y       # = production g_y 0.75 (au_pac.mod:1198 class); DECISION_RULE_P63 §1 READ
+PORTED   au_w_ttb4    # = production w_ttb4  (time-to-build weight, au_pac.mod); P63 §1 READ
+PORTED   au_w_ttb5    # = production w_ttb5  ; P63 §1 READ
+PORTED   au_w_ttb6    # = production w_ttb6  ; P63 §1 READ
+PORTED   au_w_ttb7    # = production w_ttb7  ; P63 §1 READ
+PORTED   au_w_ttb8    # = production w_ttb8  ; P63 §1 READ
+PORTED   au_w_ttb9    # = production w_ttb9  ; P63 §1 READ
+PORTED   au_w_ttb10   # = production w_ttb10 ; P63 §1 READ
+PORTED   au_w_ttb11   # = production w_ttb11 ; P63 §1 READ
+PORTED   au_w_ttb12   # = production w_ttb12 ; P63 §1 READ
+PORTED   au_w_ttb13   # = production w_ttb13 ; P63 §1 READ
+PORTED   au_w_ttb14   # = production w_ttb14 ; P63 §1 READ
+PORTED   au_w_ttb15   # = production w_ttb15 ; P63 §1 READ
+PORTED   au_w_ttb16   # = production w_ttb16 ; P63 §1 READ

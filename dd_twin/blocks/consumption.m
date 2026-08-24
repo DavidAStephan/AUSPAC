@@ -12,6 +12,26 @@ rng(20260820, 'twister');
 % ---- ARCHIVE the native estimates BEFORE anything overwrites them -------------
 % Read from the tracked twin model object (the compiled record of the native
 % vintage); export_twin_model_object.m regenerates it only after the joint build.
+%
+% ⚠⚠⚠ THIS ARCHIVE SELF-ERASES, and P55 fixes the CONSEQUENCE rather than pretending
+% otherwise (driver §5's queued one-liner; the class was found at P54). The seal cycle
+% RE-EXPORTS aux/twin_model_object.json at the END of every cycle, so from the next run
+% on, `native` holds the PORTED value, not the native one. It is inert TODAY only because
+% this block's two archived values happen to equal their ported ones — check the report:
+% ARCHIVED au_ecm_pac_consumption +0.2006 is byte-identical to PORTED +0.2006. The moment
+% they diverge it becomes a false number in a tracked artefact.
+% THE HAZARD IS CLOSED TWO WAYS BELOW, and neither invents a number:
+%   (1) the section header now contains the word "comparator", which check_provenance.py's
+%       HEADER_RULES classifies to NOTHING — Check V compares every TAGGED value line
+%       against the live value, so a classified archive line carrying a superseded number
+%       would be a hard FAIL, not a note;
+%   (2) the values print WITHOUT "=", so they cannot be read as a value line at all.
+% ⛔ WHAT IS *NOT* FIXED, and is recorded rather than hidden: this block has no
+% pac.estimate.nls call any more (the host speeds are fully ported), so there is no native
+% estimate to RE-DERIVE FROM DATA the way blocks/policy.m, blocks/prices.m and
+% blocks/wages.m now do. Re-deriving it means restoring an NLS run purely to produce a
+% comparator, which is a behaviour change and not this rule's scope. Sized: two numbers,
+% both currently coincident with their ported values.
 TJ = jsondecode(fileread(fullfile('..', 'aux', 'twin_model_object.json')));
 tnat = @(nm) TJ.param(find(strcmp({TJ.param.name}, nm), 1)).value;
 native = struct('au_ecm_pac_consumption', tnat('au_ecm_pac_consumption'), ...
@@ -49,6 +69,22 @@ port.au_okun_map      = pprod('okun_coeff') * (pprod('w_okun_m') + pprod('w_okun
 port.au_ecm_pac_consumption = pprod('b0_c');
 port.au_hh_cor_pac_L1       = pprod('b1_c');
 port.b3_c                   = pprod('b3_c');
+% P52: the income OBJECT — production's own-production share of G (au_pac.mod:1640),
+% the w_nm_g in ln_QN_g's law (:2435); the level base is exp(AU_YSTAR_L) - w_nm_g*AU_G.
+port.w_nm_g                 = pprod('w_nm_g');
+port.phi_fo_w_qn_m          = pprod('phi_fo') * pprod('w_qn_m');   % P63: the mining slice of the income base
+% P53: the host's wage-bill leg (au_pac.mod:2134) — production's labour-income
+% transmission into consumption (its target legs are composition terms, its belief
+% companion holds wt_H_real_gap as a pure sink: FINDINGS_P52.md §2).
+port.alpha_c_wb             = pprod('alpha_c_wb');
+
+% ---- P52: the income base on DATA (the identity, evaluated on the dbase) ---------
+% AU_HH_YPOT = private domestic potential income, $bn. Both inputs are in dbase.mat at
+% this chain position (AU_YSTAR_L is built at the data stage, blocks/supply re-asserts
+% the CES on it). Needed by dyn_ols below AND by the baseline inversion's history.
+dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*dbase.AU_QNM_CYC.data) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');
+assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
+    'P52: the private potential-income base must be positive everywhere it is defined.');
 
 % ---- assertions: the port's premises, checked against the compiled model ------
 assert(pprod('a2_i') == 0, ...
@@ -61,6 +97,23 @@ assert(pprod('rho_c_aux') == 0, ...
     'P48: rho_c_aux ~= 0 — the static-legs target shape is no longer equivalent to c_hat; stop.');
 assert(abs(pprod('beta_pac') - 0.98) < 1e-12, ...
     'P48: production beta_pac moved off 0.98 — re-derive the twin discount before minting.');
+assert(pprod('b_HtM') == 0 && pprod('b_HtM_tr') == 0 && pprod('b_HtM_pr') == 0, ...
+    'P53: a production HtM host leg is nonzero — the host port is no longer complete with alpha_c_wb alone.');
+% P53 K6: the netted wage-bill object must be mean-zero on the twin's own data.
+wb_raw = diff(log(dbase.AU_HH_DIR.data)); wb_net = wb_raw - diff(dbase.AU_YSTAR_L.data);
+wb_ok  = isfinite(wb_net);
+% the declared level object (its history is needed by the baseline inversion)
+% P57 (R3): the level is RE-CENTRED to its launch-quarter value — a constant, no economics.
+wb_lvl_raw = log(dbase.AU_HH_DIR.data) - dbase.AU_YSTAR_L.data;
+wb_launch  = wb_lvl_raw(find(isfinite(wb_lvl_raw), 1, 'last'));
+assert(isfinite(wb_launch), 'P57: no finite launch value for the wage-bill level');
+dbase.AU_WB_L = dseries(wb_lvl_raw - wb_launch, dbase.dates(1), 'AU_WB_L');
+assert(abs(dbase.AU_WB_L.data(find(isfinite(dbase.AU_WB_L.data),1,'last'))) < 1e-12, 'P57: AU_WB_L is not zero at launch after re-centring');
+fprintf('P57 AU_WB_L re-centred: launch value %+.6f -> level at launch %+.3e\n', wb_launch, dbase.AU_WB_L.data(find(isfinite(dbase.AU_WB_L.data),1,'last')));
+fprintf('P53 wage-bill object on dbase: mean raw %+.5f, mean NET of trend %+.5f (K6 wall 1e-3)\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
+assert(abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is not mean-zero on the dbase.');
+assert(pprod('a_c_y') == 1 && pprod('chi_inc_norm') == 1, ...
+    'P52: production a_c_y/chi_inc_norm moved off 1 — the unit-elastic level base is no longer its log-linearisation; re-derive.');
 % b_i_gap slack leg: production writes -beta_u_belief*(100*b_u_gap), b_u_gap in
 % FRACTION. Twin AU_U_GAP is PERCENT, so the mapped leg -beta_u_belief*AU_U_GAP is
 % algebraically identical: beta_u_belief*(100*u_frac) == beta_u_belief*u_pct.
@@ -108,6 +161,8 @@ if isfolder(sprintf('%s/+consumption', pwd())), rmdir('+consumption', 's'); end
 if isfolder(sprintf('%s/consumption', pwd())), rmdir('consumption', 's'); end
 
 dynare('consumption', 'nopreprocessoroutput', 'notime')
+% P57 (R3): the re-centring constant, set once the block is compiled (a parameter must exist before set_param_value).
+set_param_value('au_wb_l_launch', wb_launch);
 for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
 
 % Target: constant estimated, income elasticity imposed at 1 (in the .mod).
@@ -172,21 +227,29 @@ end
 
 % ---- block report --------------------------------------------------------------
 fid = fopen('consumption_block_report.txt', 'w');
-fprintf(fid, 'dd-twin consumption block — FIDELITY-PORTED (register §1.-136, rule P48)\n');
+fprintf(fid, 'dd-twin consumption block — FIDELITY-PORTED (register §1.-136, rule P48; income object P52)\n');
 fprintf(fid, 'companion: esat_consumption (var_model, 8 members — production belief-VAR laws, state-mapped)\n\n');
 fprintf(fid, 'estimated (the disclosed exception: dd-form objects with no production counterpart):\n');
 for nm = {'au_consumption_tar_const','au_hh_ocor_drift','au_hh_ocor_ar_L1'}
     fprintf(fid, '  %-28s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '\nARCHIVED NATIVE (pre-§1.-136 twin estimates, superseded by the port):\n');
-fprintf(fid, '  au_ecm_pac_consumption       = %+.10f\n', native.au_ecm_pac_consumption);
-fprintf(fid, '  au_hh_cor_pac_L1             = %+.10f\n', native.au_hh_cor_pac_L1);
+fprintf(fid, '\nARCHIVED NATIVE — comparator only, and ⚠⚠⚠ IT SELF-ERASES (rule P55; the class\n');
+fprintf(fid, 'was found at P54). These are read from aux/twin_model_object.json, which the seal\n');
+fprintf(fid, 'cycle RE-EXPORTS at the end of every cycle — so from the next run on this "archive"\n');
+fprintf(fid, 'is the PORTED value. It is inert today ONLY because the two coincide. Printed\n');
+fprintf(fid, 'without "=" and under a header that classifies to nothing, so no provenance claim\n');
+fprintf(fid, 'is ever read off a superseded number. ⛔ It is NOT re-derived from data the way\n');
+fprintf(fid, 'policy/prices/wages now are: this block has no pac.estimate.nls call left, and\n');
+fprintf(fid, 'restoring one purely to produce a comparator is a behaviour change, recorded and\n');
+fprintf(fid, 'not taken here.\n');
+fprintf(fid, '  au_ecm_pac_consumption   archived %+.10f\n', native.au_ecm_pac_consumption);
+fprintf(fid, '  au_hh_cor_pac_L1         archived %+.10f\n', native.au_hh_cor_pac_L1);
 fprintf(fid, '\nPORTED (READ from dynare/aux/model_object.json — companion laws, host speeds):\n');
 for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));
 end
 fprintf(fid, '\nimposed (coefficient policy: targets imposed, disclosed):\n');
-for nm = {'au_hh_dir','au_beta_discount_consumption'}
+for nm = {'au_hh_ypot','au_beta_discount_consumption'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\ncombined target-leg weights (direct c_hat leg + a_c_yh x pv-anchor, DERIVED):\n');
@@ -197,6 +260,18 @@ fprintf(fid, '\ndropped companion legs (disclosed; production h_pac_c shares in 
 fprintf(fid, '  b_yhat_nm: delta*b_yhat_us [0.6%%], phi_g_belief*b_g_gap [0.4%%]\n');
 fprintf(fid, '  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01%% each]\n');
 fprintf(fid, '  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — stage 5\n');
+fprintf(fid, '  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-\n');
+fprintf(fid, '   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no\n');
+fprintf(fid, '   public GFCF in the twin. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.\n');
+fprintf(fid, '  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L: the\n');
+fprintf(fid, '   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in the twin);\n');
+fprintf(fid, '   dbase mean of the object: raw %+.5f, net of trend %+.5f (K6 wall 1e-3).\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
+fprintf(fid, '\nderived (P57, REORDER_RULE_R3 — the wage-bill level''s launch value, a re-centring CONSTANT\n');
+fprintf(fid, 'with no economics: AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch, so the level is\n');
+fprintf(fid, 'zero at launch and the PF cold path''s zero-initialised lag auxiliary is consistent — P53''s K1):\n');
+fprintf(fid, '  %-28s = %+.16f\n', 'au_wb_l_launch', pval('au_wb_l_launch'));
+fprintf(fid, '   Twin own-production share at launch: w_nm_g*G/Y* = %.4f (production 0.1154).\n', ...
+        port.w_nm_g * dbase.AU_G.data(find(isfinite(dbase.AU_G.data),1,'last')) / exp(dbase.AU_YSTAR_L.data(find(isfinite(dbase.AU_YSTAR_L.data),1,'last'))));
 fprintf(fid, '  (tau_PAYG: the LIVE alpha_tau stabiliser law IS ported — the Zimic rename\n');
 fprintf(fid, '   idiom carries it to the joint while the companion mints off the belief AR)\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
@@ -220,7 +295,7 @@ fclose(fid);
 % because their companion laws are their ONLY laws — every other companion state
 % keeps its live law from its own block in the joint model.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO', 'AU_TAU_PAYG_LIVE'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO', 'AU_TAU_PAYG_LIVE'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');

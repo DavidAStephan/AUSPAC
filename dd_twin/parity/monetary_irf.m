@@ -457,14 +457,17 @@ frep('demand channel moved from the target to the host, which is where productio
 frep('GDP carries consumption through the demand identity and consumption falls on the shock,\n');
 frep('so the blocks are genuinely coupled and the sign propagates correctly (WALL P4 passes).\n');
 frep('\nMISSING BLOCKS (the miss is theirs; each closes as its block migrates):\n');
-frep('  - the host''s DIRECT rate leg b2_c*i_gap(-1) (production b2_c = -0.0137) — not ported;\n');
+frep('  - the host''s DIRECT rate leg b2_c*i_gap(-1) — NOT ported, and correctly so: production b2_c = 0\n');
+frep('    (CLOSED NEGATIVE 2026-08-18, asserted by blocks/consumption.m). This bullet read "b2_c = -0.0137"\n');
+frep('    [superseded] until P52 — a stale value inside a sealed generator, corrected 2026-08-24;\n');
 frep('    it is a host regressor, not target content, and it arrives with the host''s full spec\n');
 frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:\n');
 frep('    production''s rule REACTS to the downturn and damps it; the twin''s policy process is\n');
 frep('    a reduced-form AR" [superseded]. §1.-79 MIGRATED THE RULE — blocks/policy.mod ships\n');
 frep('    production''s own form with the activity leg on the unemployment gap, and its free\n');
-frep('    estimates land on production''s (rho %.4f vs lambda_i 0.9576). What remains is the\n', ...
+frep('    speeds are PORTED at P59 (P54''s port, re-applied under R3): rho %.4f IS lambda_i 0.9576,\n', ...
      pval('au_taylor_rho'));
+frep('    and the native fit that used to land near it is a comparator, not the live value. What remains is the\n');
 frep('    BELIEF/REALIZED wedge below, which is production''s own design and not a defect\n');
 frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,\n');
 frep('    employment, wealth, house-price or FX response exists in the twin". Income,\n');

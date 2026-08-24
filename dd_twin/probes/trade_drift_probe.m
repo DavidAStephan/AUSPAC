@@ -66,7 +66,7 @@ frep('trend-ON baseline solves to Q%d; late window = last 40 quarters\n\n', Tt);
 % Sourcing pattern per §1.-80: simul_backward_model returns fewer variables than it
 % uses, so each series comes from whichever of {simulation output, exogenous path}
 % carries it, asserted rather than assumed.
-NEED = {'AU_M_TARGET','AU_IAD_L','AU_S_GAP','AU_Y_GAP','AU_X_TARGET','AU_WDR_L', ...
+NEED = {'AU_M_O','AU_IAD_L','AU_S_GAP','AU_Y_GAP','AU_X_O','AU_WDR_L','AU_QNM_CYC', ...
         'AU_M','AU_X','AU_YER','AU_YSTAR_L','AU_K','AU_ELS_L','AU_M_O','AU_X_O','AU_REST_DEM', ...
         'AU_PQ','AU_PI_GAP','AU_PIBAR','AU_I_GAP','AU_I10Y_GAP','AU_U_GAP','AU_YHAT_US'};
 D = struct(); simn = sim.name; exn = iv.name;
@@ -115,11 +115,11 @@ c2 = double(~(c2a == 0 && c2b < 1e-12));   % 0 iff both legs hold (verdict gate 
 
 % ------------------------------------------------- IMPORTS: the exact decomposition
 am  = pval('au_m_abs'); gmw = pval('gamma_m_w'); cmw = pval('chi_m_cyc_w');
-tM  = dr(D.AU_M_TARGET);
-cIAD = am*drL(D.AU_IAD_L); cS = gmw*dr(D.AU_S_GAP); cYG = cmw*dr(D.AU_Y_GAP);
+tM  = dr(D.AU_M_O);            % P64: the O-object IS the target
+cIAD = am*dr(D.AU_IAD_L);      % P64: production's timing — CONTEMPORANEOUS, not lagged cS = gmw*dr(D.AU_S_GAP); cYG = cmw*dr(D.AU_Y_GAP);
 gapM = tM - (cIAD + cS + cYG);
-frep('IMPORTS  d(AU_M_TARGET) = %+9.5f %%/q, decomposed (identity):\n', 100*tM);
-frep('  %-34s %+9.5f   (share %+6.2f)\n', 'au_m_abs * d(AU_IAD_L(-1))', 100*cIAD, cIAD/tM);
+frep('IMPORTS  d(AU_M_O) = %+9.5f %%/q, decomposed (identity):\n', 100*tM);
+frep('  %-34s %+9.5f   (share %+6.2f)\n', 'au_m_abs * d(AU_IAD_L)', 100*cIAD, cIAD/tM);
 frep('  %-34s %+9.5f   (share %+6.2f)\n', 'gamma_m_w * d(AU_S_GAP)',    100*cS,   cS/tM);
 frep('  %-34s %+9.5f   (share %+6.2f)\n', 'chi_m_cyc_w * d(AU_Y_GAP)',  100*cYG,  cYG/tM);
 frep('  C1(M) identity gap = %.3e (wall 1e-12 on %%/q scale) : %s\n', ...
@@ -130,12 +130,13 @@ frep('  the non-index drift = %+9.5f, of which the OUTPUT GAP carries %+6.2f\n\n
      100*(tM - cIAD), cYG/max(abs(tM - cIAD), realmin)*sign(tM - cIAD));
 
 % ------------------------------------------------- EXPORTS: the exact decomposition
-axw = pval('au_x_wdr'); gxw = pval('gamma_x_w');
-tX  = dr(D.AU_X_TARGET);
-cWDR = axw*drL(D.AU_WDR_L); cSx = gxw*dr(D.AU_S_GAP);
-gapX = tX - (cWDR + cSx);
-frep('EXPORTS  d(AU_X_TARGET) = %+9.5f %%/q, decomposed (identity):\n', 100*tX);
-frep('  %-34s %+9.5f   (share %+6.2f)\n', 'au_x_wdr * d(AU_WDR_L(-1))', 100*cWDR, cWDR/tX);
+axw = pval('au_x_wdr_eff'); gxw = pval('gamma_x_w'); awr = pval('au_w_x_res');   % P64
+tX  = dr(D.AU_X_O);            % P64: the O-object IS the target
+cWDR = axw*dr(D.AU_WDR_L); cSx = gxw*dr(D.AU_S_GAP); cQC = awr*dr(D.AU_QNM_CYC);   % P64: contemporaneous + the capacity leg
+gapX = tX - (cWDR + cSx + cQC);
+frep('EXPORTS  d(AU_X_O) = %+9.5f %%/q, decomposed (identity):\n', 100*tX);
+frep('  %-34s %+9.5f   (share %+6.2f)\n', 'au_x_wdr_eff * d(AU_WDR_L)', 100*cWDR, cWDR/tX);
+  frep('  %-34s %+9.5f   (share %+6.2f)\n', 'au_w_x_res * d(AU_QNM_CYC)', 100*cQC, cQC/tX);
 frep('  %-34s %+9.5f   (share %+6.2f)\n', 'gamma_x_w * d(AU_S_GAP)',    100*cSx,  cSx/tX);
 frep('  C1(X) identity gap = %.3e : %s\n', 100*abs(gapX), string(abs(gapX) < 1e-14));
 frep('  block vs target: g(AU_X) = %+9.5f vs target drift %+9.5f, wedge %+9.5f\n\n', ...
@@ -247,7 +248,7 @@ else
     frep('  %-24s %-12s %s\n', '', 'shipped(bgp)', 'full');
     rows = {'gY', @(S,f) f(log(S.AU_YER)); 'gYstar', @(S,f) f(S.AU_YSTAR_L); ...
             'd(AU_Y_GAP)', @(S,f) f(S.AU_Y_GAP); 'd(AU_S_GAP)', @(S,f) f(S.AU_S_GAP); ...
-            'd(AU_M_TARGET)', @(S,f) f(S.AU_M_TARGET); 'd(AU_X_TARGET)', @(S,f) f(S.AU_X_TARGET); ...
+            'd(AU_M_O)', @(S,f) f(S.AU_M_O); 'd(AU_X_O)', @(S,f) f(S.AU_X_O); ...
             'g(AU_M)', @(S,f) f(log(S.AU_M)); 'g(AU_X)', @(S,f) f(log(S.AU_X))};
     for r = 1:size(rows,1)
         frep('  %-24s %+-12.5f %+.5f\n', rows{r,1}, 100*rows{r,2}(D, dr), 100*rows{r,2}(G2, dr3));

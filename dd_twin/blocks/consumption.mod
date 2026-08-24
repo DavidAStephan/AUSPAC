@@ -34,6 +34,31 @@
 // Coefficient policy under §1.-136: target loadings and companion laws IMPOSED at
 // production's values (PORTED, tagged for Check V); speeds PORTED (natives
 // archived); trend/constant estimated; nothing calibrated silently.
+//
+// WHAT CHANGED AT P52 (2026-08-24, driver PORT_ORDER §1 row 1; register §1.-141):
+//   * the INCOME OBJECT of the O-target. Production's LIVE c_hat income leg
+//     (au_pac.mod:2140) reads (ln_QN_cyc − ln_QN_g − phi_fo*w_qn_m*ln_QN_m_cyc)/norm_c_inc:
+//     de-drifted POTENTIAL net of tax-financed government OUTPUT and the foreign-
+//     owned mining slice, normalised to private-income units (a_c_y = 1). That is
+//     the log-linearisation of PRIVATE DOMESTIC POTENTIAL INCOME; the twin is a
+//     levels model, so it carries the LEVEL: AU_HH_YPOT = exp(AU_YSTAR_L) − w_nm_g*AU_G
+//     (w_nm_g READ from model_object.json = production's own-production share of G),
+//     read LAGGED as production does. It replaces real labour income AU_HH_DIR =
+//     COE/PQ, which §1.-140(3) found SIGN-relevant on eps_g (a G boom RAISED the
+//     twin's target; production's falls).
+//   * NOT ported, disclosed: the phi_fo*w_qn_m mining slice (0.0826 of the base —
+//     needs a mining-capacity state, owed to port #2 mining) and the w_gi*n_gi
+//     government-investment term (0.00077; the twin carries no public GFCF).
+//   * AU_HH_DIR stays in the joint as an identity (WALL 1 / probes read it); no
+//     target reads it any more.
+//
+// WHAT CHANGED AT P53 (2026-08-24, P52's K3 fired — FINDINGS_P52.md §2): the HOST
+//   gains production's wage-bill leg alpha_c_wb*((pi_w-pi_c)/100 + diff(ln_n))
+//   (au_pac.mod:2134, 0.18 READ) — production's labour-income transmission into
+//   consumption lives in the HOST, not the target (its target legs beta_cl/ct/cp
+//   are composition terms; its belief companion holds wt_H_real_gap as a pure
+//   sink). Twin object: diff(log(AU_HH_DIR(-1))) net of trend labour-income growth
+//   diff(AU_YSTAR_L(-1)) — the P50 mean-zero construction; transfers dropped.
 
 @#define pac_params = ["au_beta_discount_consumption", "au_ecm_pac_consumption", "au_hh_cor_pac_L1"]
 @#define pac_vals   = [0.98, 0.20, 0.10]
@@ -44,6 +69,8 @@ eparams_c.@{pac_params[i]}=@{pac_vals[i]};
 @#endfor
 
 var
+AU_HH_YPOT
+AU_WB_L
 AU_HH_OCOR_L
 AU_HH_COR
 AU_HH_COR_tmp
@@ -60,6 +87,9 @@ AU_TAU_PAYG_GAP
 ;
 
 varexo
+AU_YSTAR_L
+AU_G
+AU_QNM_CYC
 AU_HH_DIR
 res_AU_HH_OCOR
 res_AU_HH_COR
@@ -79,7 +109,7 @@ au_consumption_tar_const
 @{el}
 @#endfor
 
-au_hh_dir
+au_hh_ypot
 // ---- PORTED companion coefficients (production belief VAR; set by consumption.m) ----
 lambda_q
 sigma_q
@@ -97,8 +127,13 @@ rho_yh_aux
 a_yh_y
 a_yh_u
 w_qn_c_sum
+w_nm_g
+phi_fo_w_qn_m
 // ---- PORTED host coefficients ----
 b3_c
+alpha_c_wb
+// ---- P57 (R3): the launch value of the wage-bill LEVEL object — a CONSTANT, no economics ----
+au_wb_l_launch
 // ---- combined target-leg weights (direct production leg + pv-anchor share; consumption.m) ----
 au_c_tw_i
 au_c_tw_pi
@@ -116,7 +151,7 @@ au_c_tw_y_live
 au_hh_ocor_drift = 0.005;
 au_hh_ocor_ar_L1 = 0.30;
 au_consumption_tar_const = 0.0;
-au_hh_dir = 1;
+au_hh_ypot = 1;
 
 // Placeholders — every one of these is OVERWRITTEN by consumption.m from
 // dynare/aux/model_object.json before anything is minted or evaluated.
@@ -126,6 +161,10 @@ lambda_pi_belief = 0.26;  kappa_pi_belief = 5.1;
 rho_u_gap = 0.83;  au_okun_map = -11.4;  rho_tau_PAYG = 0.92;  alpha_tau = 0.05;
 rho_yh_aux = 0.78;  a_yh_y = 0.12;  a_yh_u = -0.07;  w_qn_c_sum = 0.98;
 b3_c = 0.03;
+w_nm_g = 0.58;
+phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
+alpha_c_wb = 0.18;
+au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of log(AU_HH_DIR) - AU_YSTAR_L
 au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 0.09;
 au_c_tw_y = 0.9;    au_c_tw_u = -0.0005;  au_c_tw_tau = -0.24;
 au_c_tw_y_live = 0.03;
@@ -266,18 +305,50 @@ model;
   // PORTED (b0_c, b1_c — §1.-136); b3_c*AU_Y_GAP is production's contemporaneous
   // short-run output leg (au_pac.mod:2134 yhat_au*b3_c). b2_c NOT here: 0, CLOSED
   // NEGATIVE 2026-08-18.
+  // P53: the real wage-bill LEVEL relative to trend labour income — log(COE/PQ) less
+  // log potential (trend productivity + trend employment under the twin's own
+  // definitions). Its first difference is production's alpha_c_wb object net of trend.
+  // A DECLARED variable, not an inline log-ratio: (i) two diff() terms in a PAC host
+  // crash the preprocessor (§1.-73, pac_host_probe — reproduced at P53), and (ii) an
+  // inline diff(log(X(-1)/exp(Y(-1)))) spawns a unary-op auxiliary the PF seed cannot
+  // initialise (relres Inf on it, pf_phase2 — P53's second encoding). The
+  // business_inv host's diff(AU_Y_GAP(-1)) is the working precedent.
+  // P57 (REORDER_RULE_R3, register §1.-146): RE-CENTRED to its launch value. P53's K1 was the
+  // PF cold path zero-initialising this level's lag auxiliary at a value of about -5.7, so
+  // diff(AU_WB_L(-1)) read +5.7 in the first period and the host was kicked by 0.18 x 5.7
+  // (the §1.-88 class; FINDINGS_P53.md §2). Subtracting the launch-quarter value — a constant,
+  // no economics; diff() of it is identical — puts the level near zero where a zero cold init
+  // is consistent. The mean-zero K6 assertion in consumption.m is unchanged (a constant does
+  // not move a first difference).
+  [name='AU_WB_L']
+  AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch;
+
+  // P53: + alpha_c_wb x real wage-bill growth, LAGGED and net of trend labour-income
+  // growth (production :2134; the transfers term is dropped, disclosed).
   [name='AU_CONSUMPTION_PAC']
   diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))
   + au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))
   + b3_c*AU_Y_GAP
+  + alpha_c_wb*diff(AU_WB_L(-1))
   + pac_expectation(pac_consumption)
   + res_AU_HH_COR;
 
-  // The O-target's structural equation (income elasticity imposed at 1) —
-  // UNCHANGED (the Zimic rename idiom).
+  // P52: PRIVATE DOMESTIC POTENTIAL INCOME — the level whose log-linearisation is
+  // production's live c_hat income base (ln_QN_cyc − ln_QN_g)/norm_c_inc. Aggregate
+  // potential (the CES, supply block) less government OWN-PRODUCTION output
+  // (w_nm_g = production's non-market VA content of G). Units: $bn, as AU_G.
+  [name='AU_HH_YPOT']
+  // P63 (R3): the phi_fo*w_qn_m mining slice (P52's disclosed absence) — production nets
+  // phi_fo*w_qn_m*ln_QN_m_cyc from the log base; on the level base that is a factor
+  // (1 - phi_fo*w_qn_m*AU_QNM_CYC), zero at launch (AU_QNM_CYC is de-drifted, SS 0).
+  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*AU_QNM_CYC) - w_nm_g*AU_G;
+
+  // The O-target's structural equation (income elasticity IMPOSED at 1 — production's
+  // a_c_y = 1 on the normalised base). Reads the base LAGGED, as au_pac.mod:2140
+  // reads ln_QN_cyc(-1). The Zimic rename idiom, unchanged.
   [name='AU_HH_OCOR_TARGET', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
   AU_HH_COR_tmp = au_consumption_tar_const
-  + au_hh_dir * log(AU_HH_DIR)
+  + au_hh_ypot * log(AU_HH_YPOT(-1))
   + res_AU_HH_OCOR;
 
 end;

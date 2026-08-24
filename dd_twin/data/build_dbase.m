@@ -602,14 +602,59 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
-         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP'};
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
+         'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
+         'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'};
+% ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
+% (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
+% + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
+% block reads AU_QNM_CYC (P52's phi_fo slice) BEFORE mining runs, so the state is born here.
+delta_k_m = pprod('delta_k_m'); g_y = pprod('g_y'); kappa_qk_m = pprod('kappa_qk_m');
+w_ttb = arrayfun(@(k) pprod(sprintf('w_ttb%d', k)), 4:16);
+dln_ibm = [NaN; diff(log(AU_IB_M))];
+AU_DLN_KM = zeros(size(AU_IB_M));
+for t = 2:numel(AU_IB_M)
+    if isfinite(dln_ibm(t))
+        AU_DLN_KM(t) = (1 - delta_k_m - g_y/100)*AU_DLN_KM(t-1) + (delta_k_m + g_y/100)*(dln_ibm(t) - g_y/100);
+    else
+        AU_DLN_KM(t) = AU_DLN_KM(t-1);
+    end
+end
+AU_DLN_KM(~isfinite(AU_IB_M)) = NaN;
+lagk = @(x, k) [NaN(k,1); x(1:end-k)];
+AU_DLN_KM_L = zeros(numel(AU_IB_M), 15);
+for k = 1:15, AU_DLN_KM_L(:, k) = lagk(AU_DLN_KM, k); end
+dq = zeros(size(AU_IB_M));
+for j = 1:13, dq = dq + w_ttb(j) * lagk(AU_DLN_KM, j + 3); end   % w_ttb(j) = w_ttb{j+3} on dln_k_m(-(j+3))
+dq(~isfinite(dq)) = 0;
+AU_QNM_CYC = cumsum(kappa_qk_m * dq);
+AU_QNM_CYC(~isfinite(AU_IB_M)) = NaN;
+AU_PCOM_BAR = AU_PCOM_L;                          % history convention: bar = level (gap zero)
+AU_DPCOM    = [NaN; diff(AU_PCOM_L)];
+% ---- P64 (R3): trade ECM states on history ------------------------------------------------
+g_qm = pprod('g_qm'); rho_qm = pprod('rho_qm'); psi_qm_wd = pprod('psi_qm_wd');
+tq = (0:numel(AU_IB_M)-1)'; tl = find(isfinite(AU_IB_M), 1, 'last');
+AU_QM_TREND = (tq - tq(tl)) * g_qm/100;             % deterministic capacity trend, ZERO at launch
+AU_IB = AU_IB_M + AU_IB_NM;                          % total business investment (declared; the unary-op trap)
+AU_QM_GAP = zeros(size(AU_IB_M));                    % production's mining output gap on history (psi_qm = 0)
+for t = 2:numel(AU_QM_GAP)
+    yl = AU_YHAT_US(t-1); if ~isfinite(yl), yl = 0; end
+    AU_QM_GAP(t) = rho_qm*AU_QM_GAP(t-1) + psi_qm_wd*yl/100;
+end
+dl = @(x) [NaN; diff(log(x))];
+AU_XDD = pprod('w_c')*pprod('mn_iad_cnr')*(dl(AU_HH_COR) - pprod('g_c')/100) + pprod('w_ib')*pprod('mn_iad_ib')*(dl(AU_IB) - pprod('g_ib')/100) ...
+       + pprod('w_ih')*pprod('mn_iad_ih')*(dl(AU_IH) - pprod('g_ih')/100) + pprod('w_gc')*pprod('mn_iad_g')*(dl(AU_G) - pprod('g_g')/100) ...
+       + pprod('chi_xddx')*pprod('mn_iad_xoth')*pprod('w_x')*(dl(AU_X) - pprod('g_x')/100);
+
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
-                 AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP], q1, names);
+                 AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
+                 AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
+                 AU_QM_TREND AU_IB AU_QM_GAP AU_XDD], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...

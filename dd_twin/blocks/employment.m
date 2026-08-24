@@ -6,6 +6,10 @@ rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
+% P60: the deep-lag states of employment growth, with observed HISTORY (see employment.mod)
+dln_n = [NaN; diff(log(dbase.AU_N.data))];
+dbase.AU_DLN_N1 = dseries([NaN; dln_n(1:end-1)], dbase.dates(1), 'AU_DLN_N1');   % diff(log(AU_N(-1)))
+dbase.AU_DLN_N2 = dseries([NaN; NaN; dln_n(1:end-2)], dbase.dates(1), 'AU_DLN_N2'); % AU_DLN_N1(-1)
 
 ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
               & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data));
@@ -16,6 +20,18 @@ if isfolder(sprintf('%s/+employment', pwd())), rmdir('+employment', 's'); end
 if isfolder(sprintf('%s/employment', pwd())), rmdir('employment', 's'); end
 
 dynare('employment', 'nopreprocessoroutput', 'notime')
+
+% ---- P60 (R3): production values READ from model_object.json (never typed) ------------
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+assert(pprod('b4_n') == 0, 'P60: production b4_n is nonzero — a fourth lag must be ported.');
+assert(pprod('a_n_i') == 0 && pprod('a_n_pi') == 0 && pprod('a_n_u') == 0, 'P60: a dead target loading came alive.');
+port_n_pre = struct( ...
+    'a_n_y_w',      pprod('a_n_y') / pprod('w_qn_nm'), ...   % aggregate -> non-mining gap (CORRECTION, see .mod)
+    'au_n_pac_L2',  pprod('b2_n'), ...
+    'au_n_pac_L3',  pprod('b3_n'), ...
+    'au_n_ygap_sr', pprod('b5_n') / pprod('w_qn_nm'));
+for fn = fieldnames(port_n_pre)', set_param_value(fn{1}, port_n_pre.(fn{1})); end
 
 % Target: constant AND scale elasticity estimated. The elasticity is estimated here
 % and imposed in every other twin block, deliberately — the twin has no productivity
@@ -34,6 +50,17 @@ dbase.res_AU_N = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_N');
 pac.initialize('pac_n');
 pac.update.expectation('pac_n');
 pac.estimate.nls('AU_EMP_PAC', eparams_n, dbase, rangePAC, 'annealing');
+
+% ---- the NATIVE fit, captured BEFORE the port overwrites it (comparator only) ----------
+nat_ec_n = pval('au_ecm_pac_n'); nat_L1_n = pval('au_n_pac_L1'); nat_dy_n = pval('au_n_dy');
+port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', pprod('b1_n'), 'au_n_dy', 0);
+for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); end
+% ⚠⚠⚠ RE-MINT AT THE PORTED SPEEDS (§1.-143(5)): h and the GN correction are functions of the
+% host's own EC and lag coefficients; nls left them at the native fit.
+pac.update.expectation('pac_n');
+port_ok = abs(pval('au_ecm_pac_n') - pprod('b0_n')) < 1e-12 && abs(pval('au_n_pac_L1') - pprod('b1_n')) < 1e-12 ...
+       && pval('au_n_dy') == 0 && abs(pval('a_n_y_w') - port_n_pre.a_n_y_w) < 1e-12 ...
+       && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12;
 
 % Guarded even though this target is SIMPLE and pac.print is expected to succeed:
 % a shipped-code failure must never take down a run after the mint and before the
@@ -68,9 +95,24 @@ fprintf(fid, '  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-9
 fprintf(fid, '  ... the twin CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —\n');
 fprintf(fid, '  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for\n');
 fprintf(fid, '  several sessions while this paragraph said otherwise.\n\n');
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P60 under R3) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_n\n', 'au_ecm_pac_n', pval('au_ecm_pac_n'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_n\n', 'au_n_pac_L1', pval('au_n_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- b2_n (second lag, separate regressor)\n', 'au_n_pac_L2', pval('au_n_pac_L2'));
+fprintf(fid, '  %-24s = %+.10f   <- b3_n (third lag; b4_n = 0 asserted)\n', 'au_n_pac_L3', pval('au_n_pac_L3'));
+fprintf(fid, '  %-24s = %+.10f   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)\n', 'au_n_ygap_sr', pval('au_n_ygap_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- a_n_y / w_qn_nm  ⚠ CORRECTION: was typed 0.257 without the 1/w_qn_nm\n', 'a_n_y_w', pval('a_n_y_w'));
+fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_n_dy', pval('au_n_dy'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_n, pval('au_ecm_pac_n'), pval('au_ecm_pac_n')/nat_ec_n);
+fprintf(fid, '  au_n_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));
+fprintf(fid, '  au_n_dy       native %+.10f   retired 0\n', nat_dy_n);
+fprintf(fid, 'NOT PORTED, S-3, sized: rho_n_aux %+.4f (target AR; LR gap response 1/(1-rho) = %.2fx impact — the pQ\n', pprod('rho_n_aux'), 1/(1-pprod('rho_n_aux')));
+fprintf(fid, '  S-3(a) class); a_n_pop %+.4f (§1.-99 KILLED, licensed on eps_pop_bar); a_n_rw %+.4f on AU_RW_L(-1)\n', pprod('a_n_pop'), pprod('a_n_rw'));
+fprintf(fid, '  (a marginal kind-ll contribution; recorded, not risked).\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
-          'au_ygap_ar_L1','au_ecm_pac_n','au_n_pac_L1','au_n_dy'}
+for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1','au_ygap_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
@@ -92,17 +134,12 @@ fprintf(fid, 'the same data saying the second object is the right one.\n');
 fprintf(fid, '\n⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257\n');
 fprintf(fid, 'sat on an output gap the twin could not construct — the third outcome,\n');
 fprintf(fid, 'LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II\n');
-fprintf(fid, 'and the loading is IMPOSED at production''s own value with NO unit bridge: both\n');
-fprintf(fid, 'sides are FRACTION class. It is the one loading in the whole twin that ports\n');
-fprintf(fid, 'verbatim. This is what a named debt was for — a debt that can be paid.\n');
-fprintf(fid, '  a_n_y_w = %+.10f\n', pval('a_n_y_w'));
+fprintf(fid, 'and the loading is READ from production. ⚠ Until P60 this said "IMPOSED at\n');
+fprintf(fid, 'production''s own value with NO unit bridge ... ports verbatim" [superseded]: production\n');
+fprintf(fid, 'loads yhat_nm_dem/w_qn_nm, so the aggregate-gap weight is a_n_y/w_qn_nm (above).\n');
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f\n', 'au_beta_discount_n', pval('au_beta_discount_n'));
-fprintf(fid, '\ncomparators (production values; WARNINGS, never walls — different objects):\n');
-fprintf(fid, '  au_ecm_pac_n vs b0_n              : %+.4f vs +0.5034\n', pval('au_ecm_pac_n'));
-fprintf(fid, '  au_n_pac_L1  vs b1_n              : %+.4f vs +0.2391\n', pval('au_n_pac_L1'));
-fprintf(fid, '  au_n_dy      vs b5_n              : %+.4f vs -0.0231 (GDP growth vs output gap)\n', ...
-        pval('au_n_dy'));
+fprintf(fid, '\n(the old "comparators vs production" table is the NATIVE FIT section above since P60)\n');
 fprintf(fid, '\n⚠⚠ NOT PORTED, and both reasons were RE-ADJUDICATED at §1.-99 rather than inherited.\n');
 fprintf(fid, 'THE POPULATION LEG (a_n_pop = 1, the LARGEST coefficient in production''s target)\n');
 fprintf(fid, 'stood unported because "the bridge carries no population trend" [superseded] —\n');
@@ -132,11 +169,11 @@ if isfile(incp)
 else
     fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
 end
-fprintf(fid, '\nEMPLOYMENT BLOCK: ESTIMATED\n');
+fprintf(fid, '\nEMPLOYMENT BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
-    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET'}, false);
+    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('employment block: estimated, cherrypicked\n');
