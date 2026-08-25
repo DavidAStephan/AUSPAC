@@ -1,0 +1,191 @@
+dd-twin PERMANENT-CLOSURE PROBE — where does the twin's unemployment sign come from on a
+  PERMANENT shock, and does production's closure differ in STRUCTURE or only in SPEED?
+driver research/NEXT_SESSION_dd_twin_INVERTED.md §3.1 (STEP 1; predictions pre-registered in the script header)
+run stamp: 2026-08-25 08:13:09
+
+CERTIFIED ANCHOR dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
+TWIN .mod                          = 6bedf259de8e10aab131498e7b8f3a2168f56c52
+
+================================================================================
+§1 P4 — STRUCTURE OR SPEED? THE TWO CLOSURES, SCANNED MECHANICALLY FROM THE .mod FILES
+================================================================================
+  TWIN        AU_U_GAP    : AU_U_GAP =  au_u_rho*AU_U_GAP(-1)-au_okun*AU_Y_GAP+res_AU_U_GAP;
+  TWIN        AU_N_TARGET : AU_N_TARGET =  AU_N_O+AU_Y_GAP*a_n_y_w;
+  TWIN        AU_N_O      : AU_N_O =  res_AU_N_O+au_emp_tar_const+au_emp_scale*AU_NSTAR_L(-1);
+  PRODUCTION  u_gap       : u_gap = -ln_n_level + phi_lfp * lfp_gap;
+  PRODUCTION  n_hat       : n_hat = rho_n_aux*n_hat(-1)+(yhat_nm_dem(-1)/w_qn_nm)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+(ln_rw_level(-1)/100)*a_n_rw+eps_var_n;
+
+  scan                                                                     result
+  twin  AU_U_GAP reads the AGGREGATE output gap AU_Y_GAP                 true
+  twin  AU_U_GAP reads NO employment object                              true
+  prod  u_gap is an IDENTITY on ln_n_level                               true
+  prod  u_gap reads NO output gap                                        true
+  prod  n_hat reads NON-MINING demand (yhat_nm_dem)                      true
+  prod  n_hat reads the REAL WAGE (ln_rw_level)                          true
+  prod  n_hat reads POPULATION GROWTH (dln_pop_bar, a_n_pop)             true
+  twin  AU_N_TARGET reads the AGGREGATE output gap only                  true
+  twin  AU_N target carries NO real-wage and NO population leg           true
+  twin  has NO participation object at all (named omission for P3)       true
+
+  P4 (STRUCTURE, NOT SPEED) : true
+  ⭑ The two closures are not the same equation estimated differently. Production's
+  unemployment is an ACCOUNTING IDENTITY on a cyclical employment composite driven by
+  NON-MINING demand, the real wage and population GROWTH; the twin's is an ESTIMATED
+  OKUN REGRESSION on the AGGREGATE output gap. A speed difference cannot flip a sign
+  with the shock; a different driving object can, and does.
+
+  THE COEFFICIENTS, read from the live compiled models (pval / model_facts):
+    twin  au_okun       = +13.0831353311   au_u_rho     = +0.8331907667  (LR gain 0.7843 pp per 1% gap)
+    twin  au_emp_scale  = +0.9968980400   a_n_y_w      = +0.4408233276
+    prod  a_n_pop = 1 ; a_n_rw = -0.0159 ; a_n_y = 0.257 ; phi_lfp = 0.5  (au_pac.mod:2199/:2684)
+    ⚠ prod okun_coeff = -0.1143 / rho_u_gap = 0.8261 live ONLY in the INSULATED BELIEF VAR
+    (au_pac.mod:2106). The twin's au_okun/au_u_rho are estimated by dyn_ols in the twin's
+    own supply block (dd_twin/blocks/supply.m:49) and are NOT a port of those. The
+    "the twin ported the belief-VAR Okun" hypothesis is REFUTED BY READING, and is
+    recorded here rather than published as a finding it never was.
+
+================================================================================
+§2 THE INSTRUMENT — equivalence_battery.m's OWN machinery, reused not reinvented
+================================================================================
+  T = 200 from 2026Q1 ; res_carry 'hosts'/12 ; trend true ; eff_regime terminal
+  shock_defs / shock_run_arm / shock_base_of are the battery's helpers; the certified
+  target_size is READ from shock_index.csv, never typed.
+
+================================================================================
+§3 eps_pop_bar — THE LABOUR-SUPPLY DECOMPOSITION (P1, the driver's falsification clause)
+================================================================================
+  PRODUCTION'S OWN PEAK (read from the certified CSV, not typed):
+    unemployment_rate_pp -0.21092 @Q3 ; unemployment_gap_pp -0.21962 @Q3
+  ⭑ §2(C): the question is asked AT PRODUCTION'S OWN QUARTER. Production's own path is
+    biphasic here (Q1 +0.0325, Q2 -0.1460, Q3 -0.2109), so max|.| alone would not settle it.
+
+  LEG 1 SHIPPED (ARM B = AU_POP_L + AU_NSUP_L + AU_LSUP_L, PERMANENT level shift)
+    certified base lr_AU_ELS_L -> +0.010000 against target +0.010000 after 2 passes ; scale 0.01
+    LEG 2 = the SAME shock WITHOUT AU_LSUP_L (the only population content of AU_ELS_L,
+            hence of AU_YSTAR_L) -- i.e. the labour-supply/potential legs ZEROED.
+    LEG 3 = AU_LSUP_L ALONE -- the pure potential leg, the mirror control.
+    ⚠ LEG 2/LEG 3 run at LEG 1'S OWN SCALE (0.01): LEG 2's certified base is ZERO by
+      construction, so renormalising it is undefined. Same-size shock, different paths.
+
+  U_GAP (pp / %)
+  leg                          Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  LEG 1 SHIPPED            0.0813   0.1650   0.2244   0.2598   0.2786   0.2564   0.1896   0.1410   0.0363   0.0665   0.0880   0.1000
+  LEG 2 no AU_LSUP_L      -0.0051  -0.0043   0.0004   0.0000  -0.0060  -0.0088  -0.0070  -0.0048   0.0015   0.0016   0.0002   0.0001
+  LEG 3 AU_LSUP_L only     0.0865   0.1694   0.2240   0.2598   0.2846   0.2652   0.1966   0.1457   0.0348   0.0649   0.0877   0.0999
+
+  Y_GAP (fraction)
+  leg                          Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  LEG 1 SHIPPED           -0.0062  -0.0074  -0.0066  -0.0056  -0.0037  -0.0023  -0.0009  -0.0003  -0.0000  -0.0009  -0.0011  -0.0013
+  LEG 2 no AU_LSUP_L       0.0004   0.0000  -0.0003   0.0000   0.0003   0.0002   0.0000  -0.0000  -0.0001  -0.0000  -0.0000  -0.0000
+  LEG 3 AU_LSUP_L only    -0.0066  -0.0074  -0.0063  -0.0056  -0.0040  -0.0025  -0.0009  -0.0003   0.0000  -0.0009  -0.0011  -0.0013
+
+  YSTAR (pp / %)
+  leg                          Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  LEG 1 SHIPPED            0.6501   0.6495   0.6492   0.6500   0.6559   0.6671   0.6914   0.7100   0.7743   0.8904   1.0210   1.0995
+  LEG 2 no AU_LSUP_L       0.0016   0.0035   0.0046   0.0049   0.0052   0.0056   0.0060   0.0060   0.0048   0.0029   0.0020   0.0007
+  LEG 3 AU_LSUP_L only     0.6484   0.6460   0.6447   0.6451   0.6507   0.6615   0.6853   0.7040   0.7695   0.8875   1.0190   1.0988
+
+  YER (pp / %)
+  leg                          Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  LEG 1 SHIPPED            0.0284  -0.0941  -0.0148   0.0931   0.2848   0.4339   0.6049   0.6827   0.7732   0.7971   0.9079   0.9715
+  LEG 2 no AU_LSUP_L       0.0409   0.0039  -0.0258   0.0068   0.0319   0.0221   0.0087   0.0047  -0.0011   0.0022   0.0017   0.0006
+  LEG 3 AU_LSUP_L only    -0.0125  -0.0979   0.0109   0.0860   0.2528   0.4116   0.5962   0.6780   0.7744   0.7948   0.9062   0.9709
+
+  ⭑ AT PRODUCTION'S OWN PEAK QUARTER Q3 — cert -0.21092 (NEGATIVE):
+    LEG 1 SHIPPED        +0.22439   *** INVERTED ***
+    LEG 2 no AU_LSUP_L   +0.00035   *** INVERTED ***
+    LEG 3 AU_LSUP_L only +0.22404   *** INVERTED ***
+    P1 (LEG 1 POSITIVE and LEG 2 FLIPS to production's NEGATIVE sign) : false
+
+================================================================================
+§4 eps_tot_perm — THE SAME CLOSURE, THE OPPOSITE INVERSION
+================================================================================
+  PRODUCTION'S OWN PEAK: unemployment_rate_pp +0.06870 @Q11 ; unemployment_gap_pp +0.08893 @Q13
+  ⭑ production's own path REVERSES: Q1 -0.00019 Q2 -0.00315 Q3 -0.00262 then POSITIVE from Q4 --
+    an early demand boom that LOWERS unemployment, then a reversal that RAISES it. The
+    twin keeps the early sign and DEEPENS it. A pure-Okun object cannot reverse against
+    its own output gap; production's can, because its driver is NON-MINING employment
+    demand and the real wage, which move against aggregate output on a ToT gain.
+
+  LEG 1 SHIPPED: certified base lr_AU_PCOM_L -> +9.999998 against target +10.0000 after 2 passes ; scale 0.1
+  object                       Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  AU_U_GAP pp             -0.0008  -0.0045  -0.0121  -0.0233  -0.0533  -0.0869  -0.1309  -0.1516  -0.1689  -0.0985  -0.1509  -0.1919
+  AU_Y_GAP frac            0.0001   0.0003   0.0006   0.0010   0.0017   0.0022   0.0025   0.0025   0.0020   0.0012   0.0020   0.0025
+  AU_YSTAR_L %             0.0000   0.0001   0.0006   0.0016   0.0052   0.0107   0.0214   0.0294   0.0573   0.1125   0.1700   0.1317
+  AU_YER %                 0.0062   0.0294   0.0644   0.1028   0.1745   0.2283   0.2722   0.2824   0.2619   0.2317   0.3658   0.3780
+  ⭑ AT PRODUCTION'S OWN PEAK Q11 — cert +0.06870 (POSITIVE), twin -0.13091 : *** INVERTED ***
+
+================================================================================
+§5 P2 — THE CONTROL. au_okun = 0 MUST kill the twin's ENTIRE unemployment response.
+================================================================================
+  eps_pop_bar : max|AU_U_GAP| with au_okun = 0 is 0.000000e+00 (shipped 0.278580)
+  eps_tot_perm: max|AU_U_GAP| with au_okun = 0 is 0.000000e+00 (shipped 0.191856)
+  P2 (the response is 100 % AU_Y_GAP, nothing else reaches AU_U_GAP) : true
+  ⭑ This is what makes §3 a decomposition OF THE WHOLE RESPONSE rather than of a part.
+
+================================================================================
+§6 P3 — THE CLOSURE TEST. The SHIPPED runs read through PRODUCTION'S closure, using the
+   TWIN'S OWN employment block:  u_prod = -100*(dlog AU_N - au_emp_scale*dAU_NSTAR_L)
+================================================================================
+  ⚠ NAMED OMISSION: production also carries phi_lfp*lfp_gap (phi_lfp = 0.5). The twin has
+    NO participation object (§1 scan), so u_prod omits it and is a PARTIAL restatement.
+  ⚠ au_emp_scale = 0.996898; the row below is also shown at exactly 1.0 so the reading cannot
+    hinge on that choice.
+
+  EPS_POP_BAR
+  object                       Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  AU_N %                   0.0246  -0.1982   0.1207   0.3992   0.6569   0.7698   0.8879   0.9471   1.0044   0.9321   0.9172   0.9065
+  AU_NSTAR_L %             1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+  n_cyc (emp_scale)       -0.9723  -1.1951  -0.8761  -0.5977  -0.3400  -0.2271  -0.1090  -0.0498   0.0075  -0.0648  -0.0797  -0.0904
+  u_prod = -n_cyc          0.9723   1.1951   0.8761   0.5977   0.3400   0.2271   0.1090   0.0498  -0.0075   0.0648   0.0797   0.0904
+  u_prod @scale=1          0.9754   1.1982   0.8793   0.6008   0.3431   0.2302   0.1121   0.0529  -0.0044   0.0679   0.0828   0.0935
+  AU_U_GAP (shipped)       0.0813   0.1650   0.2244   0.2598   0.2786   0.2564   0.1896   0.1410   0.0363   0.0665   0.0880   0.1000
+    at production's own Q3 : cert -0.21092 | u_prod +0.87615 (*** INVERTED ***) | shipped AU_U_GAP +0.22439 (*** INVERTED ***)
+
+  EPS_TOT_PERM
+  object                       Q1       Q2       Q3       Q4       Q6       Q8      Q11      Q13      Q20      Q40      Q91     Q200
+  AU_N %                  -0.0002   0.0011   0.0099   0.0282   0.0798   0.1279   0.1698   0.1793   0.1550   0.0829   0.1376   0.1737
+  AU_NSTAR_L %             0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
+  n_cyc (emp_scale)       -0.0002   0.0011   0.0099   0.0282   0.0798   0.1279   0.1698   0.1793   0.1550   0.0829   0.1376   0.1737
+  u_prod = -n_cyc          0.0002  -0.0011  -0.0099  -0.0282  -0.0798  -0.1279  -0.1698  -0.1793  -0.1550  -0.0829  -0.1376  -0.1737
+  u_prod @scale=1          0.0002  -0.0011  -0.0099  -0.0282  -0.0798  -0.1279  -0.1698  -0.1793  -0.1550  -0.0829  -0.1376  -0.1737
+  AU_U_GAP (shipped)      -0.0008  -0.0045  -0.0121  -0.0233  -0.0533  -0.0869  -0.1309  -0.1516  -0.1689  -0.0985  -0.1509  -0.1919
+    at production's own Q11 : cert +0.06870 | u_prod -0.16979 (*** INVERTED ***) | shipped AU_U_GAP -0.13091 (*** INVERTED ***)
+
+  P3 (u_prod carries PRODUCTION'S sign at production's own quarter on BOTH shocks) : false
+
+PARAMETER RESTORATION asserted (no override left applied): true
+
+================================================================================
+§7 WHAT THIS SETTLES — gated on ALL FOUR predictions (§2: a green token set is not evidence)
+================================================================================
+  P1 false   P2 true   P3 false   P4 true
+
+  ⛔ (1) P1 IS FALSE AND THE DRIVER'S FALSIFICATION CLAUSE IS TRIGGERED. Zeroing the
+  labour-supply/potential legs does NOT move the eps_pop_bar unemployment sign
+  (LEG 1 +0.22439, LEG 2 +0.00035, cert -0.21092). ⭑ THE TREND ATTRIBUTION IS WITHDRAWN, NOT
+  RE-EXPLAINED (driver §3.1(3)). The cause is elsewhere and the next step must find it;
+  §6's u_prod row is the first place to look, because it reads the SAME simulation
+  through the other closure.
+
+  (2) ⛔ P3 IS FALSE AS STATED, AND THE FAILURE IS THE FINDING, not a nuisance. The twin's
+  employment block read through production's closure does NOT reproduce production's
+  sign on both shocks (eps_pop_bar u_prod +0.87615 vs cert -0.21092 ; eps_tot_perm u_prod
+  -0.16979 vs cert +0.06870). ⭑ SO THE CLOSURE ALONE IS NOT THE WHOLE CAUSE: the twin's
+  EMPLOYMENT TARGET is implicated too. It carries NO a_n_pop population-growth leg, NO
+  non-mining/mining split and NO real-wage leg (§1 scan) -- production's n_hat carries
+  all three. A P71 rule aimed at the closure ALONE would then be aimed at half the
+  object, and this probe says so BEFORE the rule is written rather than after it lands.
+  ⚠ WHICH HALF DOMINATES IS NOT SETTLED HERE and must not be asserted: this probe reads
+  SIGNS through two closures, not a variance decomposition between them.
+
+  ⚠ STATED LIMITS. (a) u_prod is a RESTATEMENT of the twin's own paths through a different
+  accounting identity, NOT a re-solve of the twin under production's closure -- wiring
+  AU_U_GAP to AU_N would feed back through the Taylor rule, the wage curve and the
+  consumption target, and this probe does not measure that. (b) It omits phi_lfp*lfp_gap,
+  which the twin has no object for. (c) It reads eps_pop_bar and eps_tot_perm ONLY;
+  eps_ustar is OBJECT-MISMATCH (P40 C4) and eps_wdr's two INVERTED legs (business
+  investment, the real exchange rate) are NOT unemployment and are NOT tested here.
+
+PERM CLOSURE PROBE: MEASURED — P1 false / P3 false ; the failing prediction is adjudicated in
+  §7 and its consequence is stated there. NOT a pass, and NOT re-explained to become one.

@@ -4,6 +4,20 @@
 
 **Invoke:** *"read and implement research/NEXT_SESSION_dd_twin_INVERTED.md"*
 
+> ⛔⛔⛔ **STATUS 2026-08-25 (§1.-168) — READ BEFORE §3. §3.1 STEP 1 IS DONE AND IT REFUTED THIS
+> DRIVER'S OWN §3 ATTRIBUTION.** Instrument `dd_twin/probes/perm_closure_probe.m`; findings
+> `research/dd_twin_irf_replication_2026-08-24/FINDINGS_PERM_CLOSURE.md` and
+> `SCOPING_P70_TOT_INCOME.md`. **The inverted cluster is NOT "the LONG-RUN CLOSURE"** — reading the
+> twin through PRODUCTION'S closure leaves both permanent-shock unemployment legs inverted and makes
+> `eps_pop_bar` **4× worse** (+0.87615 vs the shipped +0.22439 against cert −0.21092). The
+> falsification clause in §3.1(3) **fired**; the trend attribution is WITHDRAWN as an explanation of
+> the gap. **§3.2 STOPPED at the measurement** — it lands on the §1.-99 kill and on `PD-1`, a
+> RATIFIED charter row, both the principal's — so **no `DECISION_RULE_P71` exists**. **§3.3/P70 is
+> SCOPED OUT ON ARITHMETIC** (production's only direct ToT income leg, `alpha_prop_com`, closes
+> **3.6 %** of the leg; `rho_c_aux = 0`, no amplification) — **do not port it**. §3.4's legs are
+> stated in `SCOPING_P70_TOT_INCOME.md` §5. **No model change: twin `6bedf259de8e`, TOTALGAP still 99.**
+> ⚠ §1 STATE below is still accurate; §3's framing sentence is not.
+
 **Supersedes `NEXT_SESSION_dd_twin_RATE_LEG.md`** — which was refuted by its own §3.1 instrument
 (§1.-166/-167) and is kept as the record. Read **`research/open project issues.md` §1.-146 … §1.-167**;
 that is authoritative and this is its operating manual.
