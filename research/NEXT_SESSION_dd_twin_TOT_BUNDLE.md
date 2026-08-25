@@ -13,6 +13,12 @@ before anything else — this driver is their consequence.
 
 ---
 
+⭑⭑⭑ **THE STANDING PROGRAMME THIS DRIVER IS ONE SLICE OF is
+`research/WORKFLOW_dd_twin_IRF_ALIGNMENT.md`** — the full inventory of the 99, the leverage map, the
+four workstreams, the session SOP and the principal's queue. **Read its §3 W1.1 before §3 here:** it
+records a live ledger defect (`UP-fiscal`'s grounds are PAID by P66) that is larger than anything in
+this driver's §3 and is takeable without a ruling.
+
 ## §0 GOAL, CRITERION, STANDING AUTHORITY
 
 **Match production's standard-shock IRFs in the dd/PF twin.** Every judgement resolves by:

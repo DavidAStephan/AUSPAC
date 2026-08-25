@@ -378,6 +378,23 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
+> ⭑⭑⭑ **THE STANDING PROGRAMME is `research/WORKFLOW_dd_twin_IRF_ALIGNMENT.md`** (2026-08-25) — what
+> the whole job is, in what order, why that order, and how a session is run. A driver executes ONE
+> SLICE of it. ⭑ It carries the full inventory of the 99 (24 DEFECT + 75 UNPORTED by owning block),
+> the leverage map, the four workstreams, the session SOP, the kill clauses, the guards **with their
+> stated blind spots**, and the principal's queue ordered by reach. ⛔ **It is a POINTER, never
+> authoritative — re-derive every number before quoting it.**
+> ⛔⭑⭑⭑ **ITS W1.1 IS A LIVE LEDGER DEFECT FOUND WHILE WRITING IT, `[stated]`: `UP-fiscal`'s BOTH
+> stated grounds are PAID by P66** — the twin's `AU_G_O` reads `AU_YSTAR_L(-1)` (POTENTIAL) at
+> `consumption_joint.mod:1037`, which `fiscal.mod:107` says in terms *"is what pays it"*, and
+> `fiscal_block_report.txt` records the speeds **"PORT LANDED … to 1e-12 : true"**. **`UP-fiscal` is
+> one of only THREE rows that license a tier-1 SIGN and the ONLY one that does so on `*`, and it
+> covers 10 legs** — one of which (`eps_wdr`/govt_consumption, tiers `13`) is **using that sign
+> licence right now**. ⚠ **Check L did not catch it because the ground is stated in PROSE (the single
+> word "speeds") and as EQUATION STRUCTURE, and Check L matches PARAMETER NAMES** — a named blind
+> spot, with the fix in the workflow's W4.2.1. **The restatement is within standing authority (a
+> landed port paid it); the DEFECT re-pin it forces is the PRINCIPAL'S.**
+
 > ⭑ **THE LIVE DRIVER is `research/NEXT_SESSION_dd_twin_TOT_BUNDLE.md`** (§1.-169, 2026-08-25).
 > Invoke with *"read and implement research/NEXT_SESSION_dd_twin_TOT_BUNDLE.md"*.
 > ⭑⭑⭑ **THE LADDER HAS CONVERGED ONTO THREE PRINCIPAL-OWNED OBJECTS.** Of the 24 DEFECTs: **5 are
