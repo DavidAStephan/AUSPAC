@@ -1,0 +1,261 @@
+dd-twin TRADE PRICE PROBE — what is the trade price leg missing, and does restoring it close the cluster?
+driver research/NEXT_SESSION_dd_twin_TRADE_PRICE.md §3.1 (STEP 1); predictions pre-registered in the script header
+run stamp: 2026-08-25 19:05:23
+
+CERTIFIED ANCHOR dynare/au_pac.mod   = 81152876c356c591092d579de017fe671ace2b20  HOLDS: true
+TWIN            consumption_joint.mod = 6bedf259de8e10aab131498e7b8f3a2168f56c52  HOLDS: true
+
+================================================================================
+§1  THE READING — every claim below is a SCAN of a source file, not a narration
+================================================================================
+  R1  prod ln_x_eq price term                                : true   gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100)   au_pac.mod:2961
+  R2  pcm_aud_level identity                                 : true   pcm_aud_level = pcm_f_level + e_level              au_pac.mod:2648
+  R3a e_level carries 100*d(s_gap) + d(s_bar)                : true   e_level(-1) + eps_e_lvl + (100*d s_gap + d s_bar)  au_pac.mod:2623
+  R3b e_level carries the PPP EC onto s_bar                  : true   - lambda_ppp*(pcm_aud - pQ_cyc - s_bar)(-1)        au_pac.mod:2625
+  R3c PPPANCHOR default is 1                                 : true   the EC is LIVE in the certified build                au_pac.mod:38-39
+  R4  s_bar definition                                       : true   s_bar = -theta_rer_com*pcom_bar                     au_pac.mod:2381
+  R5a CERTIFIED RER column IS 100*s_gap + s_bar              : true   make_shock_csvs.m:128 — the column definition itself
+  R5b twin RER leg map is AU_S_GAP ALONE                     : true   shock_legs.m:30 — one term short of the certified column
+  R6a twin AU_X_O price term is AU_S_GAP*gamma_x_w           : true   consumption_joint.mod:1013
+  R6b twin AU_M_O price term is gamma_m_w*AU_S_GAP           : true   consumption_joint.mod:1028
+  R7a twin carries AU_PCOM_BAR                               : true   consumption_joint.mod:845 — a driftless RW, production's pcom_bar exactly
+  R7b AU_PCOM_BAR is EXOGENOUS (only res_AU_PCOM_BAR drives it) : true   so a res_AU_X_O / res_AU_M_O injection is an EXACT re-solve
+  R8a prod IMPORT price leg is gamma_m_pne on (p_M_ne_level - pQ_level_nm)/100 : true   au_pac.mod:3008 — NOT on the FX gap
+  R8b prod p_M_ne_star_level carries (1 - beta0_pm)          : true   au_pac.mod:3043 — LR pass-through of the competitiveness object
+  R8c twin gamma_m_w carries NO (1-beta0_pm) factor          : true   the twin applies gamma_m_pne DIRECTLY to the FX gap
+  R10 twin AU_PQ is a CPI, disclosed                         : true   build_dbase.m:180/:57 — no VA deflator in the panel
+  R11 twin has NO foreign price level and NO nominal FX level : true   scanned for the three names; none present
+
+  SCANS: 17/17 PASS
+  VALIDITY CONDITION — every scan must pass or the run is void : true
+
+  R9  §2(A) CHECK — run either way and recorded, per the driver's standing instruction:
+      gamma_x          = +0.392800  assigned as a LITERAL at au_pac.mod:1375 -> does NOT cancel the /100
+      gamma_m_pne      = -0.861500  assigned as a LITERAL at au_pac.mod:1740 -> does NOT cancel the /100
+      theta_rer_com    = +0.214000  assigned as a LITERAL at au_pac.mod:1297 -> does NOT cancel the /100
+      beta0_pm         = +0.440000  assigned as a LITERAL at au_pac.mod:1758 -> does NOT cancel the /100
+      IT DID NOT FIRE. Recorded because it was run (§1.-168(7) discipline).
+
+================================================================================
+§2  THE ARITHMETIC — read from model_object.json (production) and pval (twin)
+================================================================================
+  PRODUCTION  gamma_x +0.392800   gamma_m_pne -0.861500   gamma_m_pe -0.190000
+              theta_rer_com +0.214000   beta0_pm +0.440000   lambda_ppp +0.093700 (half-life 7.0 q)
+  TWIN        gamma_x_w +0.0039280000   gamma_m_w -0.0086150000
+  gamma_x_w == gamma_x/100 to 1e-12 : true
+  gamma_m_w == gamma_m_pne/100 to 1e-12 : true
+
+  THE DECOMPOSITION, derived from R1-R4 (an identity on production's own equations):
+    RER == pcm_aud_level - pQ_level_nm_cyc  error-corrects to s_bar at lambda_ppp,
+    so the LONG-RUN trade competitiveness object IS s_bar and nothing else.
+    The twin's AU_S_GAP is a stationary gap error-correcting to ZERO.
+    THE MISSING OBJECT IS EXACTLY s_bar = -theta_rer_com*pcom_bar.
+
+  At the certified normalisation pcom_bar = +10.0000 (READ from shock_index.csv):
+    s_bar (long run)                       = -2.14000  %
+    certified eps_tot_perm/RER @Q200       = -2.13303  %  (100*s_gap + s_bar)
+    => the certified RER LR is s_bar to    0.33 %
+
+  PREDICTED long-run trade-target shifts from restoring s_bar (pp on the log level):
+    exports  gamma_x*s_bar/100                       = -0.84059 pp
+    imports  gamma_m_pne*s_bar/100        (UNCORRECTED) = +1.84361 pp
+    imports  gamma_m_pne*(1-beta0_pm)*s_bar/100 (CORRECTED) = +1.03242 pp
+
+TWIN BASELINE (READ): T = 200 from 2026Q1 ; res_carry 'hosts'/12 ; trend true
+
+THE CONFIGURATIONS:
+  CFG0 SHIPPED                                (no parameter override)             inj [0 0]
+  CFG1 gamma_x_w = 0                          gamma_x_w = +0.0000000000           inj [0 0]
+  CFG2 gamma_m_w = 0                          gamma_m_w = +0.0000000000           inj [0 0]
+  CFG3 s_bar RESTORED (uncorrected)           (no parameter override)             inj [1 1]
+  CFG4 gamma_m_w x (1-beta0_pm) only          gamma_m_w = -0.0048244000           inj [0 0]
+  CFG5 s_bar RESTORED + import (1-beta0_pm)   gamma_m_w = -0.0048244000           inj [1 1]
+  CFG6 s_bar x (1-beta0_pm), gamma_m_w untouched  (no parameter override)             inj [1 5.600000e-01]
+
+THE BRIDGE: AU_S_BAR = -21.4000 * AU_PCOM_BAR   (= -theta_rer_com * 100; the x100 is the
+FRACTION->PERCENT bridge financial.mod:143 already documents for the commodity gap)
+
+  eps_tot_perm   normalisation err by config: 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 
+  eps_s          normalisation err by config: 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 
+  eps_pibar_au   normalisation err by config: 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 
+  eps_g          normalisation err by config: 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 
+  eps_i          normalisation err by config: 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 0.000% 
+
+================================================================================
+§3  LEG A — THE DRIVER'S LITERAL TEST: what does the twin's EXISTING price leg carry?
+================================================================================
+  shock          leg                            CERT    SHIPPED     ZEROED      carried
+  --------------------------------------------------------------------------------------
+  eps_tot_perm   exports_pct                +1.73155   +2.50439   +2.35095     +0.15344
+  eps_tot_perm   imports_pct                +1.64219   +0.35171   +1.13910     -0.78739
+  eps_s          exports_pct                -3.83332   -3.64391   -1.41144     -2.23248
+  eps_s          imports_pct                +0.70387   +1.29164   -1.01047     +2.30211
+  eps_pibar_au   exports_pct                +0.54226   -0.03548   -0.34132     +0.30584
+  eps_pibar_au   imports_pct                +1.07042   +1.49590   +1.40823     +0.08767
+  eps_g          exports_pct                -0.05778   -0.05312   -0.34294     +0.28982
+  eps_g          imports_pct                -0.53319   -0.78818   -0.86324     +0.07506
+  eps_i          exports_pct                -0.56529   -0.07640   -0.34358     +0.26717
+  eps_i          imports_pct                -0.94798   -1.15536   -1.27777     +0.12241
+
+  A1 zeroing gamma_x_w moves eps_tot_perm/exports by 0.15344 pp   (predicted < 0.05)  : false
+  A2 zeroing gamma_m_w moves eps_s/imports by       2.30211 pp   (predicted LARGE)   : true
+
+  ⭑ READ THIS AS §1.-168 TAUGHT: a channel's CONTRIBUTION is not the gap's CAUSE.
+  LEG A measures what AU_S_GAP carries. LEG B measures what the MISSING OBJECT would.
+
+================================================================================
+§4  LEG B — THE OBJECT RESTORED: AU_S_BAR = -21.4000 * AU_PCOM_BAR
+================================================================================
+  shock          leg                            CERT    SHIPPED     +s_bar +s_bar+corr gap closed
+  ----------------------------------------------------------------------------------------------
+  eps_tot_perm   exports_pct                +1.73155   +2.50439   +1.76798   +1.74543      98.2%
+  eps_tot_perm   imports_pct                +1.64219   +0.35171   +2.39332   +1.85169      83.8%
+  eps_tot_perm   real_exchange_rate_pct     -2.13303   -0.09749   +0.06080   +0.02627      -6.1%
+  eps_tot_perm   gdp_pct                    +0.75342   +0.37799   +0.33151   +0.35282      -6.7%
+  eps_s          exports_pct                -3.83332   -3.64391   -3.64391   -3.64575       1.0%
+  eps_s          imports_pct                +0.70387   +1.29164   +1.29164   +0.87480      70.9%
+  eps_s          real_exchange_rate_pct    -10.00000  -10.00000  -10.00000  -10.00000     100.0%
+  eps_s          gdp_pct                    -1.29821   -1.21123   -1.21123   -1.06001    -173.9%
+  eps_pibar_au   exports_pct                +0.54226   -0.03548   -0.03548   -0.03562      -0.0%
+  eps_pibar_au   imports_pct                +1.07042   +1.49590   +1.49590   +1.45734       9.1%
+  eps_pibar_au   real_exchange_rate_pct     +0.91857   -0.03788   -0.03788   -0.03946      -0.2%
+  eps_pibar_au   gdp_pct                    +0.57286   +0.49090   +0.49090   +0.50414      16.2%
+  eps_g          exports_pct                -0.05778   -0.05312   -0.05312   -0.05381      14.8%
+  eps_g          imports_pct                -0.53319   -0.78818   -0.78818   -0.82110     -12.9%
+  eps_g          real_exchange_rate_pct     -0.12755   -0.07071   -0.07071   -0.07178       1.9%
+  eps_g          gdp_pct                    +0.98556   +1.01080   +1.01080   +1.01835     -29.9%
+  eps_i          exports_pct                -0.56529   -0.07640   -0.07640   -0.07659       0.0%
+  eps_i          imports_pct                -0.94798   -1.15536   -1.15536   -1.20920     -26.0%
+  eps_i          real_exchange_rate_pct     -1.32022   -0.12668   -0.12668   -0.12674       0.0%
+  eps_i          gdp_pct                    -0.63593   -0.49674   -0.49674   -0.47952     -12.4%
+
+  THE RER LEG ON THE CERTIFIED COLUMN'S OWN DEFINITION (100*s_gap + s_bar), reported
+  BOTH ways so nothing is hidden — the map change is a CONSEQUENCE of the port, not a
+  metric change: the certified side and the tolerance are untouched.
+  shock                CERT   AU_S_GAP AU_S_GAP+AU_S_BAR
+  eps_tot_perm     -2.13303   -0.09749   -2.23749
+  eps_s           -10.00000  -10.00000  -10.00000
+  eps_pibar_au     +0.91857   -0.03788   -0.03788
+  eps_g            -0.12755   -0.07071   -0.07071
+  eps_i            -1.32022   -0.12668   -0.12668
+
+================================================================================
+§5  LEG C — THE (1-beta0_pm) IMPORT CORRECTION, ON ITS OWN
+================================================================================
+  production applies gamma_m_pne to the IMPORT DEFLATOR relative to the VA price,
+  which passes through only (1-beta0_pm) = 0.5600 of the competitiveness object in the
+  long run. The twin applies it to the FX gap DIRECTLY -> 1.786x too strong.
+
+  shock                CERT    SHIPPED   ln-ratio  x(1-b0pm)   ln-ratio
+  ----------------------------------------------------------------------
+  eps_tot_perm     +1.64219   +0.35171   -1.54097   +0.69045   -0.86644
+  eps_s            +0.70387   +1.29164   +0.60708   +0.87480   +0.21740
+  eps_pibar_au     +1.07042   +1.49590   +0.33468   +1.45734   +0.30856
+  eps_g            -0.53319   -0.78818   +0.39085   -0.82110   +0.43177
+  eps_i            -0.94798   -1.15536   +0.19783   -1.20920   +0.24338
+
+  predicted hotness from the missing factor: 1/0.5600 = 1.7857   (ln = +0.5798)
+  observed eps_s/imports ln-ratio, shipped : +0.6071
+
+================================================================================
+§5b THE TIER DETAIL — what a port would actually SCORE, and WHAT GETS WORSE
+================================================================================
+  ruled band: CERTIFICATE = sign & |dq| <= 1 & |ln(twin/cert)| <= 0.0677 ; permanent legs
+  (cert peak quarter >= 0.95*H) are level-at-horizon, no phase term.
+
+  shock          leg                      SHIPPED                      CFG3 s_bar only              CFG5 s_bar + gm scaled       CFG6 s_bar x (1-b0pm)       
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  eps_tot_perm   exports_pct               +2.50439 @Q200 dq  +0 lr+0.3690     +1.76798 @Q200 dq  +0 lr+0.0208 IN  +1.74543 @Q200 dq  +0 lr+0.0080 IN  +1.73519 @Q200 dq  +0 lr+0.0021 IN
+  eps_tot_perm   imports_pct               +0.35171 @Q87  dq -27 lr-1.5410     +2.39332 @Q147 dq +33 lr+0.3766     +1.85169 @Q106 dq  -8 lr+0.1201     +1.47974 @Q124 dq +10 lr-0.1042   
+  eps_tot_perm   real_exchange_rate_pct    -0.09749 @Q6   dq-194 lr-3.0856     +0.06080 @Q6   dq-194 lr    NaN     +0.02627 @Q6   dq-194 lr    NaN     +0.01101 @Q6   dq-194 lr    NaN   
+  eps_tot_perm   gdp_pct                   +0.37799 @Q143 dq -57 lr-0.6898     +0.33151 @Q200 dq  +0 lr-0.8210     +0.35282 @Q200 dq  +0 lr-0.7587     +0.34519 @Q200 dq  +0 lr-0.7805   
+  eps_s          exports_pct               -3.64391 @Q4   dq  +0 lr-0.0507 IN  -3.64391 @Q4   dq  +0 lr-0.0507 IN  -3.64575 @Q4   dq  +0 lr-0.0502 IN  -3.64391 @Q4   dq  +0 lr-0.0507 IN
+  eps_s          imports_pct               +1.29164 @Q20  dq  +6 lr+0.6071     +1.29164 @Q20  dq  +6 lr+0.6071     +0.87480 @Q22  dq  +8 lr+0.2174     +1.29164 @Q20  dq  +6 lr+0.6071   
+  eps_s          gdp_pct                   -1.21123 @Q5   dq  +1 lr-0.0694     -1.21123 @Q5   dq  +1 lr-0.0694     -1.06001 @Q4   dq  +0 lr-0.2027     -1.21123 @Q5   dq  +1 lr-0.0694   
+  eps_pibar_au   exports_pct               -0.03548 @Q6   dq -11 lr    NaN     -0.03548 @Q6   dq -11 lr    NaN     -0.03562 @Q6   dq -11 lr    NaN     -0.03548 @Q6   dq -11 lr    NaN   
+  eps_pibar_au   imports_pct               +1.49590 @Q11  dq  -3 lr+0.3347     +1.49590 @Q11  dq  -3 lr+0.3347     +1.45734 @Q11  dq  -3 lr+0.3086     +1.49590 @Q11  dq  -3 lr+0.3347   
+  eps_pibar_au   real_exchange_rate_pct    -0.03788 @Q28  dq +12 lr    NaN     -0.03788 @Q28  dq +12 lr    NaN     -0.03946 @Q28  dq +12 lr    NaN     -0.03788 @Q28  dq +12 lr    NaN   
+  eps_pibar_au   gdp_pct                   +0.49090 @Q11  dq  -4 lr-0.1544     +0.49090 @Q11  dq  -4 lr-0.1544     +0.50414 @Q11  dq  -4 lr-0.1278     +0.49090 @Q11  dq  -4 lr-0.1544   
+  eps_g          exports_pct               -0.05312 @Q24  dq  +5 lr-0.0841     -0.05312 @Q24  dq  +5 lr-0.0841     -0.05381 @Q24  dq  +5 lr-0.0712     -0.05312 @Q24  dq  +5 lr-0.0841   
+  eps_g          imports_pct               -0.78818 @Q19  dq  +4 lr+0.3909     -0.78818 @Q19  dq  +4 lr+0.3909     -0.82110 @Q19  dq  +4 lr+0.4318     -0.78818 @Q19  dq  +4 lr+0.3909   
+  eps_g          real_exchange_rate_pct    -0.07071 @Q18  dq  +1 lr-0.5899     -0.07071 @Q18  dq  +1 lr-0.5899     -0.07178 @Q18  dq  +1 lr-0.5750     -0.07071 @Q18  dq  +1 lr-0.5899   
+  eps_g          gdp_pct                   +1.01080 @Q5   dq  +0 lr+0.0253 IN  +1.01080 @Q5   dq  +0 lr+0.0253 IN  +1.01835 @Q5   dq  +0 lr+0.0327 IN  +1.01080 @Q5   dq  +0 lr+0.0253 IN
+  eps_i          exports_pct               -0.07640 @Q13  dq  +4 lr-2.0013     -0.07640 @Q13  dq  +4 lr-2.0013     -0.07659 @Q13  dq  +4 lr-1.9989     -0.07640 @Q13  dq  +4 lr-2.0013   
+  eps_i          imports_pct               -1.15536 @Q11  dq  +1 lr+0.1978     -1.15536 @Q11  dq  +1 lr+0.1978     -1.20920 @Q11  dq  +1 lr+0.2434     -1.15536 @Q11  dq  +1 lr+0.1978   
+  eps_i          real_exchange_rate_pct    -0.12668 @Q7   dq  -1 lr-2.3439     -0.12668 @Q7   dq  -1 lr-2.3439     -0.12674 @Q7   dq  -1 lr-2.3434     -0.12668 @Q7   dq  -1 lr-2.3439   
+  eps_i          gdp_pct                   -0.49674 @Q10  dq  +1 lr-0.2470     -0.49674 @Q10  dq  +1 lr-0.2470     -0.47952 @Q10  dq  +1 lr-0.2823     -0.49674 @Q10  dq  +1 lr-0.2470   
+
+  legs BETTER under CFG5: 10 ; legs WORSE under CFG5: 9
+  ⭑ CFG3 (s_bar alone) is SHOCK-SCOPED: AU_PCOM_BAR moves on eps_tot_perm ONLY, so every
+  other shock is byte-identical to SHIPPED. CFG5's import scalar touches EVERY shock.
+
+  THE RER LEG UNDER THE CERTIFIED COLUMN'S DEFINITION, with tiers:
+  eps_tot_perm   cert  -2.13303 | AU_S_GAP  -0.09749 @Q6   dq-194 lr-3.0856    | +AU_S_BAR  -2.07920 @Q200 dq  +0 lr-0.0256 IN
+  eps_s          cert -10.00000 | AU_S_GAP -10.00000 @Q1   dq  +0 lr+0.0000 IN | +AU_S_BAR -10.00000 @Q1   dq  +0 lr+0.0000 IN
+  eps_pibar_au   cert  +0.91857 | AU_S_GAP  -0.03788 @Q28  dq +12 lr    NaN    | +AU_S_BAR  -0.03788 @Q28  dq +12 lr    NaN   
+  eps_g          cert  -0.12755 | AU_S_GAP  -0.07071 @Q18  dq  +1 lr-0.5899    | +AU_S_BAR  -0.07071 @Q18  dq  +1 lr-0.5899   
+  eps_i          cert  -1.32022 | AU_S_GAP  -0.12668 @Q7   dq  -1 lr-2.3439    | +AU_S_BAR  -0.12668 @Q7   dq  -1 lr-2.3439   
+
+  §4c  EVERY CERTIFIED LEG ON eps_tot_perm — the shock s_bar actually moves.
+  ⭑ ADDED PASS 3, and the reason is stated: §1.-168 adjudicated this shock's two INVERTED
+  unemployment legs WITHOUT this channel in the twin. A missing Dutch-disease APPRECIATION
+  is exactly a channel that pushes unemployment UP on a permanent ToT gain, which is the
+  direction production goes and the twin does not. Measured, not assumed.
+
+  certified leg                   CERT SHIPPED                     CFG3 s_bar only             CFG5 gamma_m_w scaled       CFG6 s_bar x (1-b0pm)      
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
+  gdp_pct                     +0.75342  +0.37799 @Q143 dq -57 lr-0.6898       +0.33151 @Q200 dq  +0 lr-0.8210       +0.35282 @Q200 dq  +0 lr-0.7587       +0.34519 @Q200 dq  +0 lr-0.7805     
+  consumption_pct             +0.27378  -0.60561 @Q200 dq+109 lr    NaN       +0.25258 @Q71  dq -20 lr-0.0806    F  +0.14386 @Q69  dq -22 lr-0.6435    F  +0.09989 @Q58  dq -33 lr-1.0082    F
+  business_investment_pct     +2.67028  +1.14971 @Q17  dq -38 lr-0.8427       +2.47486 @Q54  dq  -1 lr-0.0760       +2.17571 @Q57  dq  +2 lr-0.2048       +2.03348 @Q51  dq  -4 lr-0.2724     
+  dwelling_investment_pct     -0.47690  -0.12937 @Q200 dq+192 lr-1.3046       +0.09998 @Q65  dq +57 lr    NaN    F  +0.06616 @Q66  dq +58 lr    NaN    F  +0.04596 @Q57  dq +49 lr    NaN    F
+  govt_consumption_pct        +0.76733  +0.13301 @Q95  dq-105 lr-1.7525       +0.47186 @Q200 dq  +0 lr-0.4862       +0.40348 @Q168 dq -32 lr-0.6428       +0.36489 @Q164 dq -36 lr-0.7433     
+  exports_pct                 +1.73155  +2.50439 @Q200 dq  +0 lr+0.3690       +1.76798 @Q200 dq  +0 lr+0.0208 IN    +1.74543 @Q200 dq  +0 lr+0.0080 IN    +1.73519 @Q200 dq  +0 lr+0.0021 IN  
+  imports_pct                 +1.64219  +0.35171 @Q87  dq -27 lr-1.5410       +2.39332 @Q147 dq +33 lr+0.3766       +1.85169 @Q106 dq  -8 lr+0.1201       +1.47974 @Q124 dq +10 lr-0.1042     
+  unemployment_rate_pp        +0.06870  -0.19186 @Q200 dq+189 lr    NaN       +0.17893 @Q34  dq +23 lr+0.9572    F  +0.11611 @Q40  dq +29 lr+0.5248    F  +0.08405 @Q36  dq +25 lr+0.2016    F
+  unemployment_gap_pp         +0.08893  -0.19186 @Q200 dq+187 lr    NaN       +0.17893 @Q34  dq +21 lr+0.6991    F  +0.11611 @Q40  dq +27 lr+0.2667    F  +0.08405 @Q36  dq +23 lr-0.0565    F
+  cpi_inflation_qtr_pp        +0.19653  +0.07171 @Q200 dq+199 lr-1.0081       -0.06243 @Q41  dq +40 lr    NaN    F  -0.04101 @Q47  dq +46 lr    NaN    F  -0.02943 @Q42  dq +41 lr    NaN    F
+  policy_rate_ann_pp          +0.14357  +0.53464 @Q200 dq  +0 lr+1.3148       -0.33012 @Q64  dq-136 lr    NaN    F  -0.14004 @Q65  dq-135 lr    NaN    F  -0.05825 @Q57  dq-143 lr    NaN    F
+  policy_rate_qtr_pp          +0.03589  +0.13366 @Q200 dq  +0 lr+1.3148       -0.08253 @Q64  dq-136 lr    NaN    F  -0.03501 @Q65  dq-135 lr    NaN    F  -0.01456 @Q57  dq-143 lr    NaN    F
+  real_exchange_rate_pct      -2.13303  -0.09749 @Q6   dq-194 lr-3.0856       +0.06080 @Q6   dq-194 lr    NaN    F  +0.02627 @Q6   dq-194 lr    NaN    F  +0.01101 @Q6   dq-194 lr    NaN    F
+  (F = the leg SIGN-FLIPPED against SHIPPED; read it beside the CERTIFIED sign, never alone)
+
+  GDP DECOMPOSITION, eps_tot_perm — where the residual gap actually sits:
+  component                       CERT   SHIPPED      CFG3      CFG6
+  consumption_pct             +0.27378  -0.60561  +0.25258  +0.09989
+  business_investment_pct     +2.67028  +1.14971  +2.47486  +2.03348
+  dwelling_investment_pct     -0.47690  -0.12937  +0.09998  +0.04596
+  govt_consumption_pct        +0.76733  +0.13301  +0.47186  +0.36489
+  exports_pct                 +1.73155  +2.50439  +1.76798  +1.73519
+  imports_pct                 +1.64219  +0.35171  +2.39332  +1.47974
+  gdp_pct                     +0.75342  +0.37799  +0.33151  +0.34519
+
+  THE RER LEG ON THE CERTIFIED COLUMN DEFINITION, eps_tot_perm, by config:
+    cert  -2.13303 | SHIPPED  -2.23749 @Q200 dq  +0 lr+0.0478 IN | CFG3  -2.07920 @Q200 dq  +0 lr-0.0256 IN | CFG6  -2.12899 @Q200 dq  +0 lr-0.0019 IN
+
+
+  ⛔ THE TWO PRE-REGISTERED PREDICTIONS THAT FAILED, at face value:
+  A1 zeroing gamma_x_w was predicted to move eps_tot_perm/exports < 0.05 pp; it moved
+     0.15344 pp. WHY: exports is an ECM LOG LEVEL, so even a STATIONARY target shift
+     leaves a PERMANENT level imprint. The prediction confused a stationary OBJECT with a
+     stationary EFFECT. The imprint is +0.15344 pp where the right object gives -0.73641 pp —
+     4.8x smaller AND opposite in sign, so the finding survives the failed prediction.
+  D4 the TARGET price leg was predicted to be the smaller half of eps_s/exports; it is the
+     LARGER half (61 % vs 39 %). Re-classified as a prediction in §0.2, NOT relaxed.
+
+================================================================================
+§6  CONTROLS — a green token set is not evidence; these must FIRE
+================================================================================
+  D2 zero injection vs shock_run_arm, max|d AU_X| = 0.000e+00  (must be 0)        : true
+  D3 injection on eps_i (AU_PCOM_BAR inert), max|d exports| = 0.000e+00 (must be 0): true
+  D4 eps_s/exports SHIPPED -3.64391 vs gamma_x_w=0 -1.41144 — both legs live & separable : true
+     (AMENDED pass 2, §0.2: the 50 % threshold was a PREDICTION, not a control, and it
+      FAILED — the TARGET leg carries 61 %, the HOST leg 39 %. Reported in §5b.)
+  D1 CFG0 vs equivalence_legs.csv (the shipped record) — checked below
+     20 legs compared, max|d| = 4.885e-15 (must be < 1e-6)                        : true
+
+§7  RESTORATION: max|d| on the two overridden parameters = 0.000e+00 (must be 0) : true
+
+CONTROLS ALL FIRE : true
+SCANS ALL PASS    : true
+
+TRADE PRICE PROBE: MEASURED

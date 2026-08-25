@@ -378,214 +378,33 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ## 1. Open now
 
-> ⭑ **THE LIVE DRIVER is `research/NEXT_SESSION_dd_twin_TRADE_PRICE.md`** (§1.-168, 2026-08-25).
-> Invoke with *"read and implement research/NEXT_SESSION_dd_twin_TRADE_PRICE.md"*.
-> **The successor object is the TRADE cluster — 7 DEFECTs (imports 4 + exports 3), sign already
-> right on 6 of them, and ONE named cause: the twin's trade price leg carries production's NUMBER
-> and the wrong OBJECT.** `gamma_x_w = 0.003928` is EXACTLY production's `gamma_x/100`, but it
-> multiplies `AU_S_GAP` — a mean-reverting nominal TWI GAP — where production multiplies a price-
-> COMPETITIVENESS LEVEL that its own comment says is *"NOT the RER gap"* (`au_pac.mod:2961`).
-> ⚠ **Its §3.1 is a SCOPING, not a port: the right object needs a foreign price in AUD and a
-> de-drifted VA price, and the twin has NEITHER** — so it may route like P69.
-> ⭑ **It also records that the FIVE `policy_rate` DEFECTs are INHERITED** (*"inherits the worse
-> Taylor input unemployment_gap_pp"*) and are NOT independent work.
-> It supersedes `NEXT_SESSION_dd_twin_INVERTED.md`, whose §3 attribution its own §3.1 probe REFUTED
-> (§1.-168) and whose §3.2 and §3.3 are both closed. `INVERTED`, `RATE_LEG`, `IRF_FINISH`,
-> `R4_LADDER` and their predecessors are all kept as the record.
-> ⛔⛔ **AND THE INVERTED DRIVER'S OWN §3 ATTRIBUTION IS NOW REFUTED TOO (§1.-168), by the probe its
-> §3.1 demanded: the inverted cluster is *NOT* "the LONG-RUN CLOSURE".** Reading the twin through
-> PRODUCTION'S closure leaves both permanent-shock unemployment legs inverted and makes `eps_pop_bar`
-> **4× worse** (+0.87615 vs the shipped +0.22439, cert −0.21092). **§3.1 STEP 1 IS DONE — do not re-run it.**
-> **§3.2 STOPPED at the measurement** (it lands on the §1.-99 kill and on `PD-1`, a RATIFIED charter row —
-> both the principal's), and **§3.3/P70 is SCOPED OUT ON ARITHMETIC**: production's only direct ToT income
-> leg closes **3.6 %** of the leg. Read `FINDINGS_PERM_CLOSURE.md` and `SCOPING_P70_TOT_INCOME.md`
-> **before** §3.2–§3.4.
-> ⚠ **IRF_FINISH's §3 STEP 1 WAS REFUTED BY §1.-163:** the 28× was NOT the missing WACC components — it was
-> ONE divisor (the CES user-cost bridge was `/100` where production's is `/uc_k_ss`). P67C LANDED,
-> `DEFECT 27 → 24`. Do not re-chase the WACC for the `eps_pibar_au` cluster.
-> ⚠⚠ **AND RATE_LEG's OWN §3.2 AND §3.3 ARE NOW REFUTED TOO (§1.-166), by its own §3.1:** P67E is killed in
-> BOTH branches (`au_rkb_i10y` is significant at **t = +5.49**, and the "1.25× hot" ratio compares the twin's
-> TOTAL rate loading against production's LONG-RATE component alone — the twin has no cash-rate leg); and two
-> of the four "wrong-signed legs" are **lobe crossings, not inversions**. **Read §1.-166 before §3.2–§3.5.**
-> The protocol it operates is
-> **REORDER_RULE_R3 §2 as amended by R4** (§1.-146;
-> `research/dd_twin_irf_replication_2026-08-24/REORDER_RULE_R3.md`): cumulative pre-registered
-> steps (`DECISION_RULE_P5n/P6n.md` in that directory), killed only on K1/K2/K4/K6, Check Z
-> recorded as a diagnostic at every step and enforced as the FINAL acceptance, the pin and the
-> sealed record frozen until then. **Steps P57–P64 are LANDED** (§1.-147..-154); the remaining
-> order (**RE-ORDER RULE R4**, §1.-155 — R3 §5 was incomplete against its own ledger): **Check L →
-> P65 financial → P66 fiscal → PROBE P67A → P67 belief → P68 supply → P69 housing house-prices →
-> P70 consumption-remainder**. ⚖ R4 also proposes a falsifiable `DONE` in place of `DEFECT 0` and
-> owes the principal five one-line rulings; R3's target stands until ruled. The prose drivers `NEXT_SESSION_dd_twin_PQ_FIRST.md` (R2, from §1.-144) and its
-> three predecessors are SUPERSEDED by R3 and kept as the record of the orders that were tried
-> and why they moved. **Goal: `DEFECT 0` on Check Z**
-> (`python3 dd_twin/aux/check_equivalence.py`), which is the re-estimation phase's admission
-> ticket; the seal cycle runs ONCE there (or when the principal stops the loop).
-> Open asks for the principal — led by the ruled ledger's C-3, whose
-> premise is FALSE against the compiled model and which is deliberately left untouched.
+> ⭑ **THE LIVE DRIVER is `research/NEXT_SESSION_dd_twin_TOT_BUNDLE.md`** (§1.-169, 2026-08-25).
+> Invoke with *"read and implement research/NEXT_SESSION_dd_twin_TOT_BUNDLE.md"*.
+> ⭑⭑⭑ **THE LADDER HAS CONVERGED ONTO THREE PRINCIPAL-OWNED OBJECTS.** Of the 24 DEFECTs: **5 are
+> the ToT expansion bundle** (`eps_tot_perm`), **4 are §1.-84's common trend** (`eps_wdr`), **3 are
+> `UP-pQ`'s de-drifted VA price** (`eps_pibar_au`), and **1 is closed-negative by P65**. The
+> remaining 11 (`eps_s` 4, `eps_g` 4, `eps_c` 3) are the session's own work.
+> ⭑⭑⭑ **THE TRADE OBJECT IS FOUND AND IT IS `s_bar`.** Production's competitiveness object carries
+> the PPP anchor (`PPPANCHOR` defaults to **1**), so it **ERROR-CORRECTS TO `s_bar =
+> −theta_rer_com*pcom_bar`** — the twin's `AU_S_GAP` error-corrects to **zero**, and the long-run
+> difference is **exactly that one term**. It is a **one-line PORT off `AU_PCOM_BAR`, which the twin
+> already carries: NO new data, NO substitution**, and production's own certificate confirms its size
+> to **0.33 %**. ⛔⛔ **AND IT DOES NOT LAND ALONE:** it takes `eps_tot_perm`/exports and /RER INSIDE
+> and pays **three tier-1 signs including BOTH INVERTED unemployment legs** — while flipping **four
+> right-signed legs wrong**, `TOTALGAP 99 → 101` against a ratchet at ZERO. **The ratchet decides it,
+> not a judgement call.** `s_bar` lands as a BUNDLE with the ToT expansion side or not at all — the
+> **P69 ruling (§1.-167(5)) generalised, and here the wrong-signed consequence is MEASURED.**
+> ⚠⚠ **SO THE TRADE_PRICE DRIVER'S §3.1 PREMISE IS DISSOLVED** (the object needs no foreign price and
+> no VA deflator) **and its headline leg is REFUTED**: `s_bar` is **byte-identical** on
+> `eps_pibar_au`/exports, which is `UP-pQ`'s blocker, not the trade block's.
+> ⭑ **TWO OF THE THREE EXPORT DEFECTS ARE THE FX GAP, NOT TRADE WORK** (§1.-169(6), `[inferred]` —
+> §3.2 of the new driver settles it by re-solve).
+> ⭑ **AND §1.-168(5)'s ROUTING OF THE `eps_tot_perm` UNEMPLOYMENT LEGS IS INCOMPLETE** — it rested on
+> a three-item list that did not contain `s_bar`, and `s_bar` flips both signs (§1.-169(3)/(11)).
+> `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
+> kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
-
-### 1.-48 ★★★ 2026-08-14: REGIME=1 BUSINESS INVESTMENT WAS WRONG-SIGNED ON THE MONETARY SHOCK — **RESOLVED same day (principal-instructed, "try C first"): RESOLUTION C IMPLEMENTED. The belief-VAR block is now compiled in ALL regimes as the financial-market expectation satellite, and the i_10y counter-cyclical premium reads the BELIEF `pv_u_gap` literal in every regime — its original calibration space — while the wage curve's full-MCE object is the new `pv_u_gap_mce`. The MCE premium reproduces the belief scale EXACTLY (peak 0.0151pp vs R0's 0.0150), all MCE components now fall on a tightening (IB −1.43%, IH −0.84%, C −1.73%), and §11.1 is RE-ADJUDICATED to MCE-DEEPEST. All three gates PASS; R0/R2 builds unchanged. The scaled-transport candidate below is retained as the record of the rejected first attempt.**
-
-<!-- model-sha1: f46af8e25a466638bfbd1143f9436061f55cff5a | repo-head: df7bb123 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-14 (au_pac.mod carries only a comment beyond this sha) -->
-
-**THE MEASUREMENT** (found the moment the battery gained investment rows, `df7bb123`; decomposition
-`research/shock_longrun_2026-08-14/mon_probe.m` + `mon_decompose.py`): under a 100bp `eps_i`,
-REGIME=1 business investment **rises +1.05% @Q11** (R0 −0.91, R2 −1.10), mirrored under the
-world-demand boom (R1 −0.22 vs R0/R2 +0.13/+0.11). Decomposed exactly (identity residual 6e-14):
-`pv_u_gap` under full-MCE is the forward PV of the true u path — peak **4.92e-4 vs 1.50e-4** for
-the belief-VAR literal (3.27×) — and `chi_i10y_pv = 4.00` was calibrated against the belief
-object (theta-zero closure, 2026-08-08). The premium term (−0.197 %/q) swamps `i_10y_eh` (+0.066),
-so the MCE 10y **RALLIES −0.58pp annualised on a 100bp hike** → WACC −0.056 → `uc_k_gap` −0.086 →
-`ib_hat` +1.44%. The wage curve shares the same 3.3× object (`kappa_w·pv_u_gap`) but
-re-equilibrates benignly (pi_w peaks nearly regime-identical); the premium leg is the one
-consumer that flips a sign. Empirical anchor: AU event studies put the 10y at **+20–40bp per
-+100bp cash surprise**; −58bp is far outside evidence.
-
-**THE CANDIDATE FIX, TESTED AND REVERTED** (evidence kept:
-`STANDARD_SHOCKS_chi_transport_variant.txt`, `check_bk_regime1_chi_transport_variant.txt`, both in
-the research folder): a `PVMODE_ugap==1`-guarded transport `chi_i10y_pv = 1.2224 = 4.00 × 0.3056` [superseded]
-(the measured monetary-shock pv ratio; R0/R2 byte-untouched). It works as intended — all MCE
-components fall (IB −1.29, IH −0.84, C −1.72), the premium lands at belief scale (−0.069 vs R0's
-−0.060), the MCE 10y is near-flat — **and it breaks three adjudicated objects**:
-1. **§11.1 (S11_properties.tex): MCE trough −0.592 @Q6 becomes the DEEPEST** (VAR −0.550, HYBRID
-   −0.526). The ruled MCE-shallowest ordering's *tested mechanism* is precisely this premium leg
-   ("financial conditions ease immediately", DIAG_PV.txt: the premium moves the MCE trough
-   −0.532→−0.327), and the paper cites ECB-(RE)BASE §2.1 keeping its VAR-expectations premium
-   unchanged across ALL expectation settings as the family precedent for `chi` surviving MCE
-   untransported.
-2. The **`tot_ok` pin fires**: the transport moves R1's `eps_tot_perm` GDP destination off 0.7645
-   by >0.02 (the premium re-prices commodity expectations too) — the §1.-47 guard doing its job.
-3. `fxphase` fires (ratio off the 0.227971 pin).
-MCE gate under the transport: `fxphase=0 tot=0 => FAIL` (drift/BK/nominal/pop all pass).
-
-**THE CONFLICT, STATED HONESTLY.** The §11.1 ruling and a right-signed MCE investment response
-are not simultaneously available at `chi=4.00`: the ordering was adjudicated on GDP troughs
-(2026-08-08) **before any battery row measured investment**, and the shallowness is delivered
-partly by an investment channel working in reverse. FR-BDF gets MCE-shallowest WITHOUT this
-(wp736 Fig 6.2.2/A.2: all MCE components fall; the damping runs through consumption/PAC
-expectations). The ECB-REBASE precedent cuts the other way: keep the premium untransported and
-accept its consequences. Options for the principal:
-- **(A) Keep §11.1 as ruled** (`chi=4.00` everywhere): document the MCE investment sign as a
-  known artifact of the premium's expectation content (battery note); cost — a wrong-signed
-  component response in the benchmark regime, and an MCE 10y far outside event-study evidence.
-- **(B) Land the transport** (`chi=1.2224` guarded): right-signed components, belief-scale
-  premium; cost — §11.1 re-adjudicated to MCE-deepest (spread −0.042pp vs VAR; earlier paper
-  vintages had MCE-deepest and called it knife-edge), S11 rewritten, `tot_ok`/`fxphase`/EIG
-  re-pinned, and the ECB-REBASE precedent argument retired from the paper.
-- **(C) Re-derive the premium under MCE properly** (a model-consistent term premium instead of a
-  scaled reduced form) — the theoretically clean version of (B), more work, same ruling cost.
-**Recommendation (this session's): (B) or (C)** — a component sign error plus a counterfactual
-10y response is a worse property than losing an ordering claim that was adjudicated blind to
-both facts. ~~NOT actioned~~ **ACTIONED same day: the principal instructed "try (C) first"; (C)
-landed cleanly** — see the header. Implementation details: belief declarations/equations/SS
-unguarded (12 `b_*` states now in every build; `b_s_gap`/`b_s_gap_lag` gained the explicit SS
-zeros they had always lacked; the R1-orphaned `g_dem_gap` SS line is now live in all regimes);
-`pv_u_gap` is the belief literal everywhere (single-sourced — the regen machinery's target line
-is untouched); `pv_u_gap_mce` (forward, §1.-47-anchored) is read by `pi_w` alone via a `WAGE_PV`
-preprocessor macro. R1 endo 420→433. **Verification:** MCE gate PASS with eig drift +9.6e-06
-INSIDE tol (no re-pin needed — the jumper complex barely moved), `pop_ok` 0.9736, **`tot_ok`
-+0.7467 vs pin 0.7645 INSIDE tol** (the destination held, unlike the rejected transport);
-`fxphase` re-pinned 0.227971→0.371863 with the adjudication note (spec change: less
-early-appreciation offset; still far below the 1.0 sign-reversal boundary). HYBRID and VAR gates
-PASS with R0/R2 battery rows unchanged. New monetary ordering: **VAR −0.550 @Q7, HYBRID −0.526
-@Q6, MCE −0.610 @Q6 (ln_Q) — MCE DEEPEST**; `repin_irf`'s ordering guard re-pointed to assert
-the re-adjudicated §11.1; S11 rewritten. The MCE wage/CPI responses deepen (pi_w −0.385, pi_au
-−0.121) but stay inside the nominal bounds with margin.
-
-### 1.-57 ★★★ 2026-08-18: ECB/FR-BDF ALIGNMENT PASS (principal-mandated) — **the R0 TERM STRUCTURE WAS DEAD (+5.8bp ann per 100bp, peak Q21, NEGATIVE Q4–Q8, and the "peak" was the cp_gap fiscal premium, not rate expectations) and it was the single root cause of BOTH headline divergences from ECB-(RE)BASE: the sign-reversed VAR→HYBRID ordering step and the 8×-compressed regime fan. FIXED: `a1_i` 0.85 → 0.93 (FR-BDF's E-SAT persistence, wp736 §3.1 verbatim; the band-implied market ρ; the untested middle of Fix-C's 0.85/0.96 bracket) with LR-preserving rule-leg rescale (`alpha_i_belief` 0.0441→0.0206, `beta_u_belief` 0.099→0.0462; belief-rule LR stays 0.294/0.66 ≈ live 0.3001/0.644), full Tier-2 regen (5 pv literals + 80 h_pac), Leg-D `kappa_w` re-pin 417.2426→280.2334 (lambda_companion +48.9%), and `chi_i10y_pv` 1.00→0 (unidentified — the 1.-21 instrument was never built; its PEER-B lineage already ruled reduced-form-stacked by 1.-50(b); at 1.00 it held the R0 10y at +0.048 ann @Q4, 4× below the AU event band; the i_10y equation's WP2315-p.37/48 citation supported the OPPOSITE sign and is fixed). COMMITTED + PUSHED this pass.**
-
-<!-- model-sha1: a1782a6603acd02ccb4e0b8633fc99b44fdb1e1d (pre-repin recompile; post-change) | repo-head: 08de1b88 (dirty) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-18 -->
-
-- **PROVENANCE OF THE DIAGNOSIS.** `research/ecb_shock_comparison_2026-08-18/` (3-regime × 7-shock
-  like-for-like matrix vs ECB-BASE WP2315 Figs D.3/D.7/D.8/D.9 + ECB-(RE)BASE WP2965 Figs 2/3/10/12,
-  figure-read tolerance stated) found: ECB's financial-MCE swap makes the 100bp contraction **24%
-  shallower** (−0.66→−0.50) while AUSPAC's made it **4% deeper**; whole fan 4% vs their 33%. Traced by
-  exact decomposition (`research/ecb_alignment_2026-08-18/p1_longrate_decomp.txt`, identity residual
-  4e-18) to `pv_i` pricing the cash path at the belief's half-life (4.3q vs live 16q — the divergence
-  §1.-33's re-read had already recorded as "noted, not reopened") plus the premium cancelling the
-  remainder (Q4: +0.054 EH vs −0.059 premium). The **model-consistent EH console on the live path**
-  ((1−κ)e′(I−κT)⁻¹X, closed form) gives +0.30/+0.24/+0.18 ann @Q1/Q4/Q8 — inside the AU event band
-  and on top of ECB-BASE's backward +0.245: the belief was the outlier, three ways (FR-BDF 0.93,
-  band-implied ρ≈0.93, ECB backward +0.245).
-- **MEASURED RESULT — the regime fan now matches the family.** yhat troughs VAR **−0.487** | HYBRID
-  **−0.379 (−22%)** | MCE **−0.322 (−34%)** vs ECB-(RE)BASE −0.66 | −0.50 (−24%) | −0.44 (−33%).
-  R0 10y +0.209 ann @Q2 (+0.17 @Q4, monotone decay, ECB-shaped); all three regimes' 10y now inside
-  the +20–40bp AU band (+0.209/+0.295/+0.251) — before the fix R0 sat at +0.058, 3–7× below the band
-  §1.-48 uses to adjudicate the other two. R0 FX −0.60→**−1.33** (between ECB backward −0.85 and
-  UIP-MCE −2.4); two-phase ratio 0.79→**0.33** (the depreciation overshoot no longer dominates —
-  the comparison's P5 largely resolves). R0 GDP −0.336→−0.487 vs ECB backward −0.53/−0.66.
-- **THE NOMINAL ORDERING FLIP RESOLVED ITSELF (P3 CLOSED, NO CHANGE).** MCE wage response was 2.04×
-  the VAR regime (family: MCE **lowers** inflation). At this vintage: `pi_w` R1/R0 = **1.06×**
-  (−0.1451 vs −0.1375 %/q), R1 front-loaded @Q4 vs @Q5 — WP2965's "front-loaded… does not come with
-  amplification" verbatim — and `pi_au` R1 −0.0505 **below** R0 −0.0742. Cause: the a1_i fix grew the
-  belief `pv_u_gap` (+49%) while Leg D cut `kappa_w` (−33%), closing the belief-vs-MCE object gap
-  from both sides. A `kappa_w_mce` transport was REJECTED (would triple R1 and re-break it);
-  `research/ecb_alignment_2026-08-18/p3_wage_mce_scale.txt` records the unconditional-slope caveat.
-- **BATTERY.** `check_bk_var` PASS (all legs, both FX guards); `check_bk` R2 PASS; R1 PASS after ONE
-  adjudicated eig re-pin (+2.99e-05 rel, the 1.-49/1.-50/1.-51 regen precedent class — the very
-  landmine §1.-33 flagged at 99% of budget); `repin_irf` end-to-end with §11.1 RULED PROPERTY
-  HOLDS in all three regimes; `derive_nominal_pins` 4/4 + `derive_supply_pins` PASS; Checks E/J/M/N +
-  dead-names PASS (J took the `chi_i10y_pv` zero into the ratchet with this entry as justification).
-  GN + C21 re-run at correct CWD (first attempts were path errors, not model failures) — see the
-  session log. **DISCLOSED (comparator, not a blocker — see the §3 ruling): year-ended CPI trough
-  −0.271 against the RBA comparator band −0.10..−0.25** (first-year −0.128 is inside; the nominal
-  gate WALL `pi_au<0.15` passed with headroom at −0.0742). The deeper real response carries the
-  y/y CPI ~8% past the band's deep edge. Double-checked as the band asks: the number reproduces
-  from two independent paths (pin file + `ecb_shock_matrix.m`), and it is the arithmetic
-  consequence of the repaired term structure — the same repair that moved GDP −0.336 → −0.487 and
-  put all three regimes' 10y inside their own comparator band. **Nothing is owed and nothing is to
-  be tuned**; the RDP states the value and the band together. C18 bands + appendix checks + paper §11.1/Check-P refresh in this session's
-  remaining log. **Tier-3 OWED AT COMMIT** (clean-tree gate).
-- **OWED.** (1) ESAT-BVAR conditional re-fit of the rescaled rule legs at `a1_i = 0.93` (the rescale
-  is a disclosed LR-preserving transcription, not an estimate). (2) The 1.-21 expected-gap
-  instrument — now ALSO the reopening trigger for `chi_i10y_pv = 0`. (3) The comparison's P6–P9
-  (C/GDP + N/GDP ratio disclosure, world-demand gap absorption, cost-push signs, pins housekeeping:
-  levels + `eps_wdr` + per-regime conditionals in `repin_irf`). (4) — *(discharged: the y/y CPI comparator is a
-  disclosure, per the §3 ruling, not an adjudication)*. **Fix-C's perimeter**: this entry re-adjudicates the 0.85 compromise on new quantitative
-  evidence under the principal's alignment mandate; Fix-C's other components (normalised FX weight,
-  backward production default) are UNTOUCHED.
-
-### 1.-58 ★★★ 2026-08-18: POST-FIX RE-READ OF THE ECB/FR-BDF COMPARISON — **the two reference models DISAGREE on the step §1.-57 just changed, and a claim this register used as a warrant was a MISREADING of FR-BDF. Corrected in `repin_irf.m` and RDP §11.1. Six items remain open, re-ranked at the new vintage; investigation only, `au_pac.mod` UNTOUCHED.**
-
-Full evidence: `research/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_2026-08-18.md` §7.
-
-- **⚠⚠ THE CITED WARRANT WAS WRONG.** `repin_irf.m` and the RDP both recorded *"FR-BDF gets
-  MCE-SHALLOWEST legitimately (wp736 Fig 6.2.2/A.2)"*, and §1.-48 leaned on it. wp736 Fig 6.2.2's
-  peak output responses are **VAR-based 0.148 < MCE 0.19 < Hybrid 0.28**: FR-BDF's *shallowest*
-  regime is VAR-BASED, and MCE is shallower only than Hybrid. FR-BDF says so in words —
-  *"forward-looking financial variables create an amplification effect"*. **The demotion of the
-  depth ranking to informational (§1.-56) SURVIVES** — the disagreement strengthens it — but the
-  FR-BDF citation may not be used to license an ordering. Both sites corrected this pass.
-- **⚠⚠ THE FAMILY SPLITS ON THE FINANCIAL STEP, AND WE ARE NOW ON ECB'S SIDE.** VAR→Hybrid:
-  AUSPAC **−22%**, ECB-(RE)BASE **−24%**, FR-BDF **+89%**. Hybrid→MCE: −15% / −12% / −32% (all
-  three agree in sign). Net VAR→MCE: −34% / −33% / **+28%**. A disclosed choice, not a validation.
-- **⚠⚠ AND WE REACH ECB'S ORDERING BY A DIFFERENT CHANNEL THAN ECB.** ECB's dampening runs through
-  the long rate (its backward 10y humps ABOVE the MCE one). Ours does not: R0 10y +0.209 is still
-  BELOW R2 +0.251 and R1 +0.295 — the FR-BDF configuration, which should amplify. The ordering is
-  delivered instead by the FX: **R0 `s_gap` −1.330 against R2 −0.386, a 3.4× backward-heavy split,
-  where ECB's forward FX is 2.8× its backward one and FR-BDF's forward exports 4× its VAR-based.**
-  AUSPAC is the only one of the three whose BACKWARD regime carries the strongest FX channel.
-  `pv_i_uip` is built from the companion §1.-57 re-tuned — the obvious next place to look.
-- **⚠ INVESTMENT'S LONG-RATE ELASTICITY IS ~9× ECB'S** (−5.31 %/pp of 10y on `eps_tp` vs −0.60)
-  **while its policy-rate elasticity is only 1.6×** (−3.54 vs −2.15). The anomaly is the
-  10y→WACC→`uc_k`→`ib_hat` chain specifically. Untouched by §1.-57 (`eps_tp` bypasses `pv_i`).
-  **Largest single unexplained magnitude gap left in the comparison.**
-- **⚠ OUR MONETARY IRF CARRIES AN ENDOGENOUS FISCAL EXPANSION; ECB-BASE's DOES NOT** (§4.2: *"All
-  impulse response functions are computed under exogenous fiscal and external blocks"*). On a 100bp
-  tightening `ln_G` rises **+0.927% @Q14** (≈+0.19pp of GDP) via `phi_g = −0.1`, plus the `tau_G`
-  transfer stabiliser (`alpha_tauG_y = 0.05`) — **both calibrated, never tested**. The peer
-  comparison is therefore not like-for-like and our contraction is understated against it. Cheap
-  first step: re-run with both at 0 and disclose the difference.
-- **COMPOSITION re-measured; P6's framing retired.** C/GDP 1.44 is **FR-BDF-shaped** (1.05), not an
-  outlier — ECB is the odd one at 0.45–0.53. IB/GDP 6.7 sits above *both* (4.1–5.0). **N/GDP 1.08
-  (Okun ≈1 against a conventional 0.5) is the remaining outlier**, 2–4× the family; memory
-  attributes it to the frozen `h_pac_n_nm` vector, which is testable.
-- **STILL OPEN, unchanged:** P7 (a permanent world-demand boom opens NO output gap and moves the
-  deflator +0.002pp — `kappa_xq` absorbs it 1:1 — against ECB's permanent +0.035pp); P8 (three
-  cost-push sign disagreements); P9 (pins housekeeping: levels, `eps_wdr`, per-regime conditionals).
-- **CLOSED as non-defects:** the near-zero impact-quarter response (FR-BDF's VAR-based output also
-  starts at ≈+0.01 — a backward-PAC family property, do not chase); P5 (superseded by the FX item).
+### 1.-169 ★★★ 2026-08-25: [dd-twin] ⭑⭑⭑ **THE TRADE PRICE OBJECT IS FOUND, NAMED AND SIZED — IT IS `s_bar`, IT IS A PORT NEEDING NO NEW DATA, IT REACHES THE INVERTED UNEMPLOYMENT CLUSTER — AND IT IS A MEASURABLY WRONG-SIGNED HALF-PORT, SO IT DOES NOT LAND.** Driver `NEXT_SESSION_dd_twin_TRADE_PRICE.md` §3.1 (STEP 1) and §3.2; instrument `dd_twin/probes/trade_price_probe.m` (token **`TRADE PRICE PROBE: MEASURED`**, 17/17 scans, 3 passes, the amendment recorded BETWEEN passes); findings `FINDINGS_TRADE_PRICE.md`, `SCOPING_P72_TRADE_PRICE.md`. **NO MODEL CHANGE: twin `6bedf259de8e` unchanged**, both parameter overrides restored with the restoration asserted (`max|d| = 0`), `TOTALGAP` unchanged at **99** (DEFECT 24 + UNPORTED 75). Guards **V/T/X/L/R/S all PASS**; Check Z **FAIL (24)**, `CONTROLS: ALL FIRE`. **(1) ⭑⭑⭑ THE OBJECT, AND THE DRIVER'S OWN §3.1 PREMISE IS DISSOLVED RATHER THAN ANSWERED.** §3.1 supposed the right object needs a foreign price in AUD and a de-drifted VA price, so it might route like P69. **It needs neither.** Production's competitiveness object `RER = pcm_aud_level − pQ_level_nm_cyc` carries the PPP anchor — `e_level` (`au_pac.mod:2623-2625`) has `− lambda_ppp*(pcm_aud_level(-1) − pQ_level_nm_cyc(-1) − s_bar(-1))` and **`PPPANCHOR` defaults to 1** (`:38-39`), so **`RER` ERROR-CORRECTS TO `s_bar` and its long run IS `s_bar` and nothing else**. The twin's `AU_S_GAP` error-corrects to **zero**. ⭑ **THE MISSING OBJECT IS EXACTLY `s_bar = −theta_rer_com*pcom_bar` (`:2381`, `theta_rer_com = 0.214` LITERAL at `:1297`), whose only input the twin ALREADY CARRIES as `AU_PCOM_BAR` (`consumption_joint.mod:845`, exogenous).** One line, one parameter, **no new data and no object substitution — a PORT.** Production's own rationale names the three destinations the twin lacks: *"Routed into the I(1) export/import LEVEL targets (`ln_x_eq`/`ln_m_*_eq`) + `e_level` ONLY -> the stationary `s_gap`/growths are untouched"*. **The twin ported `s_gap` faithfully and got none of `s_bar`.** **(2) ⭑⭑⭑ THE CERTIFICATE CONFIRMS THE SIZE WITHOUT PRODUCTION BEING RE-RUN.** At the certified normalisation `pcom_bar = 10` (READ from `shock_index.csv`), `s_bar = −2.14000`; the certified `eps_tot_perm`/RER at Q200 is **−2.13303** — **0.33 % apart**, the residual being `100*s_gap` having decayed. ⭑ **And the certified column IS `100*s_gap + s_bar`** (`make_shock_csvs.m:128`, scanned), while the twin's leg map is **`AU_S_GAP` alone** (`shock_legs.m:30`). **So `UP-financial`'s ledger ground — *"FX object (nominal TWI, one driver) vs production's real `s_gap`"* — MISDESCRIBES what is missing:** the twin's `AU_S_GAP` *is* production's `s_gap` ported term-for-term; the twin is **one named TERM short of the certified column**. Not edited — that is outside standing authority. **(3) ⭑⭑⭑ RESTORING `s_bar` REACHES THE INVERTED UNEMPLOYMENT CLUSTER, WHICH §1.-168 ROUTED ELSEWHERE.** Measured by EXACT re-solve (the injected term is a function of an exogenous, so `res_AU_X_O`/`res_AU_M_O` injection is a full-feedback re-solve, not open-loop — scan R7b). Best configuration **CFG6** (`s_bar` in both trade targets, scaled by `(1−beta0_pm)` in the import target only): `eps_tot_perm`/exports **`lr +0.369 → +0.0021`, INSIDE**; /RER on the certified column's own definition **`lr −3.086 → −0.0019`, INSIDE**; /imports **`lr −1.541 → −0.104`**; /business investment `dq −38 → −4`; and **the two INVERTED unemployment legs FLIP TO PRODUCTION'S SIGN**, with `unemployment_gap` landing `lr −0.0565` — **tiers 1 AND 3 PAID, phase only left** — and /consumption's sign paid too. **(4) ⛔⭑⭑⭑ AND IT COSTS FOUR WRONG-SIGNED LEGS, SO THE RATCHET DECIDES IT, NOT A JUDGEMENT CALL.** On `eps_tot_perm` CFG6 flips **dwelling** (`UP-housing` licenses 23), **cpi_inflation** (`UP-pQ`, 23), and **policy_rate_ann/qtr** (`UP-policy`, 3) from a licensed tier set to an unlicensed one — **four NEW DEFECTs — and takes gdp's magnitude from `lr −0.690` to `−0.781`. TOTALGAP 99 → 101 against a DEFECT ratchet pinned at ZERO.** ⭑ **THE CAUSE IS §1.-77 IN ITS PUREST FORM AND IS MEASURED RATHER THAN FEARED:** production's permanent ToT shock has **two opposing channels** and its EXPANSION dominates (GDP +0.753, CPI +0.197, policy rate +0.144, all positive); **the twin has part of the expansion and none of the contraction**, so porting the contraction alone tips the nominal block negative. The GDP decomposition sizes the bundle: business investment short **0.637** (`UP-ib_nm`/mining), dwelling **0.523 and wrong-signed** (P69, blocked on the deflator), govt **0.402** (`UP-fiscal`), consumption **0.174** (`UP-consumption-remainder`/`UP-belief`). ⭑ **This is §1.-167(5)'s P69 ruling generalised — and the consistent ruling is the same one: `s_bar` lands as ONE BUNDLE with the expansion side or not at all. NO `DECISION_RULE_P72` IS WRITTEN.** **(5) ⚠⚠⚠ A CORRECTION MADE BEFORE PUBLICATION, NOT AFTER.** Under **CFG3** (the uncorrected import coefficient) consumption lands +0.253 against a certified +0.274 — a 0.021 pp gap that P70's +0.023 pp would close entirely, which **would have overturned §1.-168(7)'s scope-out**, and it was drafted. **Withdrawn:** under the faithful CFG6 consumption is +0.100 and P70 closes **13 %**, because CFG3's consumption was bought by a **larger wrong-signed policy easing** (−0.330 against −0.058). ⭑ **A LEG THAT IMPROVES BECAUSE ANOTHER LEG WENT WRONG IS NOT AN IMPROVEMENT.** **§1.-168(7)'s P70 scope-out STANDS**, restated. **(6) ⭑⭑⭑ TWO OF THE THREE EXPORT DEFECTS ARE NOT TRADE-BLOCK WORK — they are the FX gap, and this is §3.0's `policy_rate` pattern one block over.** `[inferred]`, peak-to-peak superposition on the twin's own measured export-to-RER elasticity (0.3644 %/% off the `eps_s` arm), **not a re-solve**: `eps_i`'s RER is **10.4× too small** (twin −0.127 vs cert −1.320) and the missing RER implies −0.435 pp of exports, taking `eps_i`/exports from **`lr −2.001` to `−0.100`, ~90 % of the worst remaining export DEFECT**; `eps_pibar_au`'s RER is **wrong-signed** and restoring it **flips that export leg to production's sign**. Both are the **`financial`** block — the twin ports two of production's five `s_gap` legs and `alpha_s_pi`/`alpha_s_rlong`/`alpha_s_nfa` are **NOT PORTED by disclosed ruling** (P65 §5, the data rejected imposing differential coefficients on the AU half). ⚠ **Which of the three carries it is NOT settled and is not asserted**, and `eps_g`/exports goes the OTHER way (`lr −0.084 → +0.245`, worse) and is reported as such. **(7) ⛔ `s_bar` DOES NOTHING FOR THE DRIVER'S OWN HEADLINE LEG.** `eps_pibar_au`/exports (cert +0.54226, twin −0.03548, the 0.6 %-of-certified SIGN defect §3.1(1) named as *"exactly what that predicts"*) is **byte-identical across every configuration**. That leg is the **`pQ_level_nm_cyc` half** — `UP-pQ`'s named de-drifted-VA-price blocker — exactly as §3.1(2) suspected. **The hypothesis is CONFIRMED for `eps_tot_perm` and REFUTED for `eps_pibar_au`.** **(8) ⚖ THE FALSIFICATION CLAUSE WAS RUN ON ITS LETTER AND THE TEST IT SHOULD HAVE ASKED WAS ADDED — a §0(a) STRICTER-MEASUREMENT ruling, recorded.** Zeroing `gamma_x_w`/`gamma_m_w` measures what the twin's EXISTING channel carries; the hypothesis is about the OBJECT it multiplies, and §1.-168 established at the cost of a published attribution that those are different questions. Both legs were run and the verdict gated on both. **(9) TWO PRE-REGISTERED PREDICTIONS FAILED AND ARE REPORTED AT FACE VALUE.** **A1**: zeroing `gamma_x_w` moved `eps_tot_perm`/exports **0.153 pp** against a predicted `< 0.05` — **because exports is an ECM LOG LEVEL, so even a STATIONARY target shift leaves a PERMANENT level imprint**; the prediction confused a stationary OBJECT with a stationary EFFECT, and the imprint is 4.8× smaller and opposite in sign to the right object's, so the finding survives it. **C2**: `(1−beta0_pm)` was predicted to help every import leg; it makes **`eps_g`/imports WORSE** (`+0.391 → +0.432`) — which is why CFG6 scales only the permanent component. ⛔ **AND D4's CODE WAS STRICTER THAN D4's PROSE AND IS RE-CLASSIFIED, NOT RELAXED:** its coded 50 % threshold was an unstated substantive claim about which leg is bigger, and it FAILED — the **TARGET** price leg carries **61 %** of `eps_s`/exports against the host leg's 39 %. **A control that encodes a hypothesis is not a control** (§1.-56); the amendment is recorded in the script header BETWEEN passes and pass 1 is preserved. **(10) §3.3's GROUNDS VERIFIED AGAINST THE COMPILED MODEL, as the driver requires:** `w_m_e = 0.05`/`w_m_ne = 0.95` ✅, and production's `xdd_absm` (`:3121`) carries the `w_gi*mn_iad_ig`, `−s_crent*dln_k_dw_use` and `−w_x_res*dln_x_res_use − w_x_ag_val*dln_x_ag_use` terms that the twin's `AU_XDD` (`:1023`) lacks ✅. **All four are absent for want of an object or a series, so STEP 3 is a data/structure scoping, not a payable step.** **(11) ⚖ ROUTED TO THE PRINCIPAL, none taken:** whether `s_bar` lands as one bundle with the expansion side; whether the RER leg map becomes `AU_S_GAP + AU_S_BAR` (**changing what a tier SCORES on** is outside standing authority, and the reporting fix ALONE would take that leg inside the band without touching the model, which is why it is routed); and that **§1.-168(5)'s routing of the two `eps_tot_perm` unemployment legs to `UP-yhat_nm`/`PD-1` is INCOMPLETE** — it rested on a three-item list that did not contain `s_bar`, and `s_bar` flips both signs. §1.-168 did not over-claim (its §7.4 left the question unsettled) but its routing should be read with (3). **(12) ⚠ CHECK R FIRED ON THIS SESSION'S OWN PROSE AND WAS ADJUDICATED ONCE, WITH THE REASON** — the §1.-168 Check-T pattern, one guard over. Four names: **`gamma_m`** and **`AU_IG`**, which appear in the findings BECAUSE THEY DO NOT EXIST (production has no `gamma_m` — that IS the finding — and the twin folds government capital formation into `AU_IB_NM`), and **`AU_S_BAR`** ×2, the name PROPOSED for the port that is refused. Pinned in `claim_names_pin.txt` with a standing instruction that the two `AU_S_BAR` lines must be **PRUNED, not left standing, if P72 ever lands** — a pin that outlives its claim is the staleness the guards exist for. **The guard is working exactly as built: it checks EXISTENCE, and an ABSENCE claim is indistinguishable from a wrong one until a human adjudicates it.** **(13) NOTHING COMMITTED. The tree is dirty** — two probe scripts, the probe report, its log, four pin lines, the two memos, and the successor driver `NEXT_SESSION_dd_twin_TOT_BUNDLE.md`.
 
 ### 1.-168 ★★★ 2026-08-25: [dd-twin] ⛔⭑⭑⭑ **THE INVERTED CLUSTER IS *NOT* THE LONG-RUN CLOSURE — §1.-167(4)'s ATTRIBUTION IS PROBED AND REFUTED BY THE PROBE IT ASKED FOR, AND P70's NAMED OBJECT IS SCOPED OUT ON ARITHMETIC BEFORE A RULE WAS WRITTEN.** Driver `NEXT_SESSION_dd_twin_INVERTED.md` §3.1 (STEP 1); instrument `dd_twin/probes/perm_closure_probe.m`; findings `FINDINGS_PERM_CLOSURE.md`, `SCOPING_P70_TOT_INCOME.md`. **NO MODEL CHANGE: twin `6bedf259de8e` unchanged**, `au_okun` restored with the restoration asserted (`max|d| = 0`), `TOTALGAP` unchanged at **99** (DEFECT 24 + UNPORTED 75). Guards **V/T/X/L/R/S all PASS** (Check T fired on the new probe's own absence-claim and was adjudicated **SCOPED** — the guard working exactly as built); Check Z **FAIL (24)**, unchanged. **(1) ⛔⭑⭑⭑ THE HEADLINE, AND IT WITHDRAWS A CLAIM THIS DRIVER IS BUILT ON.** §1.-167(4) and driver §3 state *"a sign error that flips with the shock is not a coefficient; it is the LONG-RUN CLOSURE"*, marked `[inferred]` and required to be probed. **It is not the closure.** Reading the SHIPPED simulations through PRODUCTION'S OWN closure — the identity `u = -(cyclical employment)`, computed from the twin's own employment block — leaves **BOTH legs inverted and makes one FOUR TIMES WORSE**: `eps_pop_bar` @Q3 cert **−0.21092**, twin `AU_U_GAP` **+0.22439**, twin under production's closure **+0.87615**; `eps_tot_perm` @Q11 cert **+0.06870**, twin **−0.13091**, under production's closure **−0.16979**. **Swapping the closure recovers production's sign on neither shock; the cause is UPSTREAM of the closure.** **(2) ⭑ THE DRIVER'S OWN FALSIFICATION CLAUSE IS TRIGGERED, AND THE NUMBER SAYS SOMETHING SHARPER THAN EITHER BRANCH IT PRE-REGISTERED.** On `eps_pop_bar` at production's own Q3: LEG 1 SHIPPED **+0.22439**, LEG 2 (the same shock WITHOUT `AU_LSUP_L`, i.e. the labour-supply/potential legs zeroed) **+0.00035**, LEG 3 (`AU_LSUP_L` alone) **+0.22404**. **The trend/potential leg carries 99.84 % of the twin's response — but removing it does not deliver production's NEGATIVE response, it delivers NO response.** ⭑ **THE DISTINCTION: the trend layer is the source of the twin's RESPONSE and NOT the source of the DISCREPANCY. Production has a channel the twin lacks entirely.** The attribution is **WITHDRAWN as an explanation of the gap** and restated as the narrower thing the measurement supports — recorded as a withdrawal because the clause exists to stop a failed prediction being re-explained into a pass. **(3) ⭑⭑⭑ THE MISSING CHANNEL IS NAMED, AND IT IS A COEFFICIENT PRODUCTION HAS AND THE TWIN DOES NOT.** `AU_NSTAR_L` jumps **+1.000 %** on impact; the twin's `AU_N` is at **+0.025 %** at Q1 and **+0.121 %** at Q3, reaching its anchor only near Q20 — **the twin's employment LAGS a permanent labour-supply shift by years.** Production's does not, because `n_hat` carries **`dln_pop_bar(-1)*a_n_pop` with `a_n_pop = 1`** (`au_pac.mod:2199`) and every leaf of its composite is de-drifted by the same `dln_pop_bar` (`:2446/:2501/:2516`). `AU_N_TARGET` (joint :962) has no such leg. **(4) ⭑ P4 — STRUCTURE, NOT SPEED, ASSERTED BY TEN MECHANICAL SCANS OF BOTH `.mod` FILES, 10/10.** Twin `AU_U_GAP` reads the **aggregate output gap** and no employment object (joint :1061); production's `u_gap` is an **accounting identity on a cyclical employment composite** and reads no output gap (`au_pac.mod:2684`); production's `n_hat` reads **non-mining demand, the real wage and population growth**; the twin's `AU_N_TARGET` reads the **aggregate output gap** and `AU_NSTAR_L` only. **A speed difference cannot flip a sign with the shock; a different driving object can.** ⚠ **AND A HYPOTHESIS REFUTED BY READING BEFORE IT WAS PUBLISHED** (§2(B), the P67E class): the first candidate was that the twin had ported production's **belief-VAR** Okun law (`okun_coeff`/`rho_u_gap`, `au_pac.mod:2106`) as its LIVE closure. False — `au_okun`/`au_u_rho` are estimated by `dyn_ols` in the twin's own supply block (`dd_twin/blocks/supply.m:49`) and the values do not match (13.083/0.8332 vs −0.1143/0.8261). Recorded rather than published. **(5) ⭑⭑⭑ A GAP A RATIFIED LEDGER ROW DOES NOT COVER — AND IT IS THE PRINCIPAL'S.** `eps_pop_bar`'s legs land on **`UP-employment-pop`**, whose grounds are *"n_nm population leg KILLED at K7 (§1.-99)"* — the object this probe identifies **is that killed leg**, already licensed on tiers 1-2-3, so those legs are ATTRIBUTED and not DEFECTs. `eps_tot_perm`'s land on the **aggregate-for-non-mining substitution**: rows **`UP-yhat_nm | PORT | 3 | 0.30`** and, upstream, **`PD-1 | RATIFIED`** (bound 0.06). ⭑ **Both license that substitution as a bounded TIER-3 MAGNITUDE effect. On `eps_tot_perm` it produces a TIER-1 SIGN inversion — because a permanent terms-of-trade shock is precisely the shock that drives mining and non-mining output in OPPOSITE directions, so the aggregate is not a scaled proxy there, it is the wrong sign. A MAGNITUDE BOUND DOES NOT BOUND A SIGN, and neither row claims to** — which is why the legs correctly score DEFECT. The guard is right; the **ledger is silent on a consequence class it never covered**. **(6) ⚖ ROUTING: §3.2's STOP CONDITION IS MET, FOR A DIFFERENT REASON THAN IT ANTICIPATED.** It does **not** land on §1.-84's common-trend work. It lands on **a documented kill (§1.-99)** and on **`PD-1`, a RATIFIED charter absence** — and granting/restoring a licence and editing the ledger beyond a paid restatement are both outside standing authority. **So no `DECISION_RULE_P71` was written; the measurement is the deliverable.** ⚠ A proxy non-mining gap could be built from objects the twin already carries (`AU_QM_GAP` :1019, `AU_QNM_CYC` :899, `w_qn_m`) — that is a **new substitution, not a port**, and is named as the principal's call, not taken. **(7) ⛔⭑⭑⭑ §3.3 / P70: THE OBJECT THE DRIVER NAMES IS REAL, CORRECTLY IDENTIFIED, AND TOO SMALL — SCOPED OUT ON ARITHMETIC, NO RULE WRITTEN.** Production's **only** direct terms-of-trade income leg is `alpha_prop_com*(pcom_level(-1)/100)` in `prop_H_real_gap` (`au_pac.mod:3385`), whose own comment reads *"permanent ToT windfall durably lifts dividends/consumption"*; the twin has **no property-income object at all** (`AU_HH_TARGET`, joint :809, has seven terms and none is one). **§2(A) check performed and recorded: `alpha_prop_com = 0.01` is a LITERAL (`:4117`), so it does NOT cancel the `/100`.** ⭑ **But the chain closes only 3.6 % of the leg:** `rho_prop = 0.644` ⇒ LR gain 2.809; a permanent +10 % ToT gives `prop_H_real_gap` **2.809e−3**; netting by `w_sav_P/Σw = 0.1117` gives 2.495e−3; `beta_cp = 0.09371` gives **2.338e−4**; and **`rho_c_aux = 0`, so `c_hat` has NO amplification** ⇒ **+0.023 % on consumption against a 0.645 pp gap** (cert **+0.27378** @Q91 vs twin **−0.37096**). ⭑ **AND THE REST OF THE NW-L SET CARRIES NO COMMODITY TERM AT ALL** `[stated]` — `wt_H_real_gap` (:3375) and `wealth_gap` (:3392) read the output gap, unemployment and house prices — so its terms-of-trade content is **indirect, through the output gap, which the twin already carries** (`AU_Y_GAP*au_c_tw_y_live`), and `beta_cl = 0.513` is **5.5×** `beta_cp`. **This is §3.4's warning one section early: the T1b label stops a port aimed at a sign that is not there; this is the MIRROR case — a port aimed at an object that IS there and is too small.** ⚠ A dangling citation is corrected: driver §3.3 cites *"P63 §5(2)"* but `FINDINGS_P63.md` ends at §3 — it resolves to **`DECISION_RULE_P63.md` §5(2)**, which was an attribution with **two candidates joined by a slash** (`consumption-remainder` NW-L **/** belief anticipation) that was never narrowed. **(8) §3.4's LOBE-ORDER LEGS STATED** (`SCOPING_P70_TOT_INCOME.md` §5): the two extreme ones are **absent channels and therefore port-shaped** — `eps_s`/dwelling at **9 %** of certified and `eps_pibar_au`/exports at **0.6 %** — while `eps_c`/IB (1.29× hot, exact quarter), `eps_s`/IB (39 % short) and `eps_s`/consumption (1.4× hot) are coefficient work against **ported speeds** and must not be tuned against an estimate. **(9) STATED LIMITS, because the probe reads signs and not variances:** `u_prod` is a **restatement** of the twin's own paths through a different identity, **not a re-solve** under production's closure (feedback through the Taylor rule, the wage curve and the consumption target is unmeasured); it **omits** `phi_lfp*lfp_gap` because **the twin has no participation object at all** (verified mechanically, adjudicated SCOPED in `twin_claims_pin.txt`); `eps_ustar` was excluded by design (OBJECT-MISMATCH, P40 C4); and **which of the three named differences dominates is NOT settled and must not be asserted**. **(10) NOTHING COMMITTED. The tree is dirty** — two probe scripts, the probe report, its log, one adjudication line in `twin_claims_pin.txt`, and the two memos.
 
