@@ -1,5 +1,14 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — the ToT BUNDLE, and the honest news: the ladder has CONVERGED ONTO THREE PRINCIPAL-OWNED OBJECTS
 
+> ⛔⛔⛔ **SUPERSEDED 2026-08-25 by `research/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md`.**
+> **DO NOT WORK FROM THIS DOCUMENT.** It optimises the wrong objective: it treats the IRF gap as the
+> work-list and asks, per leg, whether a difference is *licensed*. The principal's ruling (§1.-136)
+> is that the twin must **RECREATE PRODUCTION**, so there are no differences to license. The five
+> "never ports" ledger rows this document's inventory is built on were ratified **one day after**
+> that ruling, under a delegated ledger ruling, on a cost/benefit §1.-168(5) has since measured
+> wrong. ⭑ **Its MEASUREMENTS all stand and are reused by the successor; its VERDICTS do not.**
+
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/NEXT_SESSION_dd_twin_TOT_BUNDLE.md"*
