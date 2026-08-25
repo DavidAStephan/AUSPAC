@@ -1,0 +1,95 @@
+# coverage_map_pin.txt — the ADJUDICATED production<->twin equation mapping.
+# Read by dd_twin/aux/make_coverage_inventory.py. FORMAT:
+#     <production eq_name> | <twin eq_name(s)> | <relation> | <note>
+# relation:
+#   PORT     the twin carries THE SAME OBJECT with production's coefficients. Coverage counts these.
+#   SUBST    a counterpart EXISTS but is a DIFFERENT OBJECT. ⛔ NOT coverage. Naming it here is the
+#            whole point: §1.-170 exists because "a counterpart is present" was allowed to read as
+#            "production is reproduced".
+#   PARTIAL  some of production's terms only; the missing ones are named in the note.
+#
+# ⚠ A NAME MATCH IS A HYPOTHESIS, NOT A MAPPING. production `ln_c_level` and twin `AU_HH_COR` are
+# the same equation and share no characters; `pQ_level` and `AU_PQ` look alike and are a
+# CPI-for-VA-deflator SUBSTITUTION. The generator's twin_candidate column is the heuristic; this
+# file is the adjudication. Anything absent from this file reports UNADJUDICATED and is counted as
+# such — a silent default would be the failure this whole artefact exists to prevent.
+#
+# FIRST ADJUDICATION 2026-08-25 (register §1.-171, M1). Every line below was checked against BOTH
+# .mod files; equations I could not defend are deliberately LEFT OUT and report UNADJUDICATED.
+
+# ---- consumption -------------------------------------------------------------------------------
+ln_c_level | AU_HH_COR | PORT | PAC host; speeds ported P56/P63 (consumption_block_report: PORT LANDED to 1e-12)
+c_hat | AU_HH_TARGET | PARTIAL | the NW-L wealth/HtM/DSR/deposit/property-income legs are absent (UP-consumption-remainder), and phi_fo's mining slice of the income base is owed
+yh_ratio_hat | AU_YH_RATIO | PORT | belief-companion income-ratio state
+tau_PAYG_gap | AU_TAU_PAYG_GAP | PORT | LIVE since §1.-137
+pac_expectation_pac_c | pe_ocor+pe_i_gap+pe_pi_gap+pe_yh+pe_c_ygap+pe_c_ugap+pe_c_tau | SUBST | 7 twin terms for 1 production equation. ⛔ THE OBJECT DIFFERS: production's h_pac_c_* literals come from an ESTIMATED 23-24-state gap-space belief VAR; the twin MINTS them from DIAGONAL AR(1) companions (every cross-state h exactly zero, §1.-97). WALL 5 proves the twin's machinery reproduces production's vector BIT-FOR-BIT (4.716e-17) when fed production's companion — so this is a WIRING gap, not a machinery gap (workflow §5)
+
+# ---- policy / nominal anchor -------------------------------------------------------------------
+i_gap | AU_I_GAP | PORT | NOMINAL cash-rate gap since §1.-79; speeds P58/P59
+pibar_au | AU_PIBAR | PORT | §1.-142(4) measured the twin's law is production's, term for term, at the same three constants
+pi_au_gap | AU_PI_GAP | SUBST | the twin's inflation is CPI (AU_PQ = au_cpi); production's piQ is a VA-deflator object
+yhat_au | AU_Y_GAP | PORT | aggregate output gap
+def_pi_w_gap | AU_PIW_GAP | SUBST | PILOT-ONLY construction, disclosed at build_dbase.m: the twin demeans wage growth by a SAMPLE MEAN where production measures it against the model's own wage norm
+
+# ---- mining ------------------------------------------------------------------------------------
+dln_ib_m | AU_IB_M | PORT | mining-investment host
+ib_m_hat | AU_IB_M_O | PORT | quasi-rent cash-flow target; kind='dl' DECLARED (§1.-46)
+pac_expectation_pac_ib_m | pac_expectation_pac_mining | SUBST | same belief-companion class as pac_expectation_pac_c: the twin mints from its own AR, not production's belief VAR (UP-mining)
+pcom_level | AU_PCOM_L | PORT | FRACTION class in the twin vs PERCENT in production; the x100 bridge is visible (financial.mod:143)
+pcom_bar | AU_PCOM_BAR | PORT | driftless RW; the eps_tot_perm carrier
+dln_pcom | AU_DPCOM | PARTIAL | production's b_cn_pcom China-IP leg is absent (no cn_gap series) — a DATA blocker
+dln_k_m | AU_DLN_KM | PORT | mining capital growth; AU_DLN_KM_L1..L15 are the twin's explicit lag chain for the same ttb weights
+q_m_gap | AU_QM_GAP | PARTIAL | production's eps_q_m has no twin counterpart, so AU_QM_GAP carries no residual (disclosed, exports_block_report)
+ln_QN_nm_cyc | AU_QNM_CYC | PORT | mining-capital -> non-mining capacity spillover
+
+# ---- business investment (non-mining) ----------------------------------------------------------
+ln_ib_level_nm | AU_IB_NM | PORT | PAC host; speeds P57
+ib_hat | AU_IB_NM_TARGET | PARTIAL | the CES user-cost target; tau_CIT absent (UP-ib_nm)
+pac_expectation_pac_ib_nm | pe_ibnm_o+pe_rkb | SUBST | belief-companion class, as above
+rKB_hat | AU_RKB_GAP | PORT | the a_rKB_uc bridge corrected at P67C (§1.-163)
+i_10y | AU_I10Y_GAP | PARTIAL | production's term-structure form is not ported (ex PD-7); R-B3(a) model-consistent EH measured and closed at §1.-101/-108
+ln_ib_level | AU_IB | PORT | the M+NM aggregate identity
+
+# ---- FX ----------------------------------------------------------------------------------------
+s_gap | AU_S_GAP | PARTIAL | ⛔ THREE of production's five legs NOT PORTED by disclosed ruling P65 §5 (alpha_s_pi, alpha_s_rlong, alpha_s_nfa) AND s_bar is absent entirely (§1.-169) — the certified RER column is 100*s_gap + s_bar
+
+# ---- housing -----------------------------------------------------------------------------------
+ln_ih_level | AU_IH | PORT | PAC host; speeds P61
+ih_hat | AU_IH_TARGET | PARTIAL | a_ih_ph / a_ih_pnew / c_eg absent — P69, blocked on a dwelling-investment deflator (DATA)
+pac_expectation_pac_ih | pe_ih_o+pe_ih_igap+pe_ih_hd | SUBST | belief-companion class
+hd_gap | AU_HD_GAP | PORT | housing-demand gap
+
+# ---- employment --------------------------------------------------------------------------------
+ln_n_level_nm | AU_N | PORT | PAC host
+n_hat | AU_N_TARGET | SUBST | ⛔ A DIFFERENT DRIVING OBJECT: production reads NON-MINING demand (yhat_nm_dem/w_qn_nm), the real wage and dln_pop_bar*a_n_pop; the twin reads the AGGREGATE output gap and AU_NSTAR_L only (§1.-168(3)/(4), ten mechanical scans)
+pac_expectation_pac_n_nm | pe_n_o+pe_n_ygap | SUBST | belief-companion class
+u_gap | AU_U_GAP | SUBST | ⛔ NOT THE SAME EQUATION: production's u_gap is an ACCOUNTING IDENTITY on a cyclical employment composite (-ln_n_level + phi_lfp*lfp_gap) reading no output gap; the twin's is an estimated Okun law on the aggregate output gap reading no employment object (§1.-168(2), 10/10 scans). The twin has NO participation object at all
+u_meas_rep | AU_U | PARTIAL | the measured rate; P40 C4 records the eps_ustar object break
+
+# ---- prices ------------------------------------------------------------------------------------
+pQ_level_nm | AU_PQ | SUBST | ⛔ OBJECT MISMATCH, disclosed at build_dbase.m:57 — AU_PQ is au_cpi, a CPI; production's pQ_level_nm is the NON-MINING VA DEFLATOR. The panel carries no VA deflator (DATA blocker). This single substitution is why theta_rer cannot port and why §1.-169's pQ_level_nm_cyc half of the trade object is unreachable
+piQ_hat | AU_PQ_TARGET | SUBST | same object mismatch, on the target
+pac_expectation_pac_pQ_nm | pe_pq_o+pe_pq_piw+pe_pq_igap+pe_pq_ygap+pe_pq_pigap+pe_pq_ugap | SUBST | belief-companion class
+
+# ---- wages -------------------------------------------------------------------------------------
+pi_w | AU_W | PORT | wage host; speeds-only port P58 (UP-wages)
+ln_rw_level | AU_RW_L | PORT | real-wage level anchor
+
+# ---- trade -------------------------------------------------------------------------------------
+dln_x | AU_X | PARTIAL | production's growth-form ECM ported term for term at P64; the IG/k_dw_use/x_res_use/x_ag sub-terms of xdd_absm are absent
+ln_x_eq | AU_X_O | SUBST | ⛔ gamma_x_w is EXACTLY gamma_x/100 but multiplies AU_S_GAP, a stationary FX gap, where production multiplies a competitiveness LEVEL that error-corrects to s_bar (§1.-169). Farm capacity ln_Q_ag is also substituted to the world-demand trend
+dln_m | AU_M | PARTIAL | the 5 % energy import sub-block is folded into one series; q_iad_* within-leg intensities absent
+ln_m_ne_eq | AU_M_O | SUBST | same class as ln_x_eq: gamma_m_w applies gamma_m_pne to the FX gap DIRECTLY, where production applies it to the import DEFLATOR relative to the VA price, which passes through only (1-beta0_pm) with a lag (§1.-169 R8)
+ln_d_iad_ne | AU_IAD_L | PARTIAL | non-energy only; the energy twin (w_m_e = 0.05) is folded in
+xdd_absm | AU_XDD | PARTIAL | four sub-terms absent, verified against the compiled model at §1.-169(10): w_gi*mn_iad_ig, -s_crent*dln_k_dw_use, -w_x_res*dln_x_res_use, -w_x_ag_val*dln_x_ag_use
+
+# ---- fiscal ------------------------------------------------------------------------------------
+dln_g | AU_G | PORT | production's own government ECM, ported at P66 to 1e-12
+ln_QN_gc_target | AU_G_O | PORT | reads AU_YSTAR_L(-1), POTENTIAL — this is what paid the ledger's C-2 row (fiscal.mod:107)
+
+# ---- supply / capital / foreign ----------------------------------------------------------------
+ln_K | AU_K | PORT | aggregate capital accumulator
+ln_Leff_cyc | AU_ELS_L | PORT | effective-labour cyclical component
+dln_y_star | AU_YSTAR_L | SUBST | ⛔ production's potential is a FIVE-WAY VA-weighted sum (w_qn_m/nm/nmk/dw/ag, au_pac.mod:2664); the twin has a two-way mining/non-mining split and NO non-market, agriculture or dwellings-VA objects. This is the absence PD-1 was withdrawn over (§1.-170)
+ln_lambdaN | AU_PROD_TR | PORT | labour-augmenting productivity trend
+yhat_us | AU_YHAT_US | PORT | US activity gap, exogenous both sides

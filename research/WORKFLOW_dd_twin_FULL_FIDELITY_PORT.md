@@ -45,15 +45,27 @@ Two aggravating facts, both `[stated]`:
 
 ## §1 THE MEASURED STARTING POINT — where the twin actually is
 
-| | production | twin | coverage |
-|---|---|---|---|
-| **tagged equations** | **382** | **85** | **≤ 22 %** |
-| endogenous | 430 | 152 | 35 % |
-| parameters | 735 | 300 | — |
-| exogenous | 92 | 50 | — |
+> ⛔⛔ **THIS TABLE WAS WRONG TWICE AND IS CORRECTED FROM THE M1 MEASUREMENT (§1.-171).** The
+> published *"85 of 382 tagged equations ⇒ a hard bound of ≤22 % coverage"* failed on both numbers:
+> the parser **silently dropped 18 twin equations** whose tag carries a `rename=` clause (the twin
+> has **103**, not 85), and **5 production equations live only in non-`REGIME=0` preprocessor
+> branches** (**377**, not 382). And 103/377 = 27 % was only ever an **UPPER BOUND** that assumed
+> every twin equation is a faithful port of a distinct production equation. **The adjudicated
+> mapping says 26 of them are.**
 
-⭑ **The 22 % is a HARD BOUND and does not depend on any name-matching heuristic:** the twin has 85
-equations, so it cannot cover more than 85 of production's 382 however they are mapped.
+| | production | twin | |
+|---|---|---|---|
+| **tagged equations (REGIME=0 build)** | **377** | **103** | |
+| **⭑ COVERAGE — `relation = PORT`** | | **26** | **6.9 %** |
+| counterpart present, fidelity NOT achieved | | SUBST **15** + PARTIAL **12** | ⛔ **not coverage** |
+| no counterpart adjudicated | | | **324 UNADJUDICATED** |
+| endogenous | 430 | 152 | |
+| parameters | 735 | 300 | |
+
+⭑ **6.9 % is the honest starting point**, and the gap between it and the 27 % upper bound is the
+whole content of the `relation` column: an equation being *present* and production being
+*reproduced* are different claims, and conflating them is how this project came to describe a
+one-quarter model as a port.
 
 **Twin parameter provenance (Check V, 300 live):**
 
@@ -210,10 +222,16 @@ comments have been wrong about that twice (`ln_K_g`, and the 2026-07-28 case), w
 exists. **Let the algorithm decide, and let the count fall where it falls.** A `REPORTING-ONLY`
 equation still ports eventually; it just sorts last.
 
-**P1.3 Build the dependency graph and topologically sort it.** An equation is **portable now** iff
-every variable in its `reads` set already exists in the twin. **The port order is a topological sort,
-not a judgement call** — that is the second half of the fix for "we inferred the work-list from IRF
-residuals".
+**P1.3 Build the dependency graph and level it.** An equation is **portable now** iff every variable
+in its `reads` set already exists in the twin.
+⛔⛔ **AND THE "PORT ORDER IS A TOPOLOGICAL SORT" CLAIM IN THIS DOCUMENT'S FIRST DRAFT IS WRONG, AND
+IS WITHDRAWN.** Measured at M1: levelling resolves only **48** equations into waves 1–3; the other
+**303 fall in ONE simultaneous block.** ⭑ **A macro model is not a DAG** — it is a strongly-connected
+system, and no ordering of individual equations exists. The levelling is still worth having because
+its **wave 1 is a concrete 33-equation work-list that needs no new upstream object**, but the unit of
+sequencing for the remaining 303 is the **BLOCK**, ordered by which block feeds which — which is what
+§6's recommended order already does, and it is a judgement informed by the graph rather than derived
+from it. Recorded rather than quietly amended.
 
 **P1.4 Ship `check_coverage.py` (Check C) as a RATCHET.** Regenerates the inventory, fails when
 coverage falls, when an `ABSENT` row's blocker changes without adjudication, or when a `DATA:` blocker
