@@ -26,12 +26,85 @@ PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 assert(pprod('b4_n') == 0, 'P60: production b4_n is nonzero — a fourth lag must be ported.');
 assert(pprod('a_n_i') == 0 && pprod('a_n_pi') == 0 && pprod('a_n_u') == 0, 'P60: a dead target loading came alive.');
+% ⛔ THE DEAD-LEG ASSERT ABOVE READS THE COMPILED MODEL, AND FOR THIS BLOCK THAT IS THE RIGHT
+% OBJECT -- but only because the SATELLITE agrees. Verified here rather than assumed, because
+% the dwelling block is the counter-example: there a_ih_i/a_ih_pi are 0 live and NONZERO in the
+% satellite, and Check N adjudicates the divergence deliberate (satellite_fidelity_pin.txt:57-58).
+assert(psat('aux_employment_nm.mod','a_n_i') == 0 && psat('aux_employment_nm.mod','a_n_pi') == 0 ...
+    && psat('aux_employment_nm.mod','a_n_u') == 0, ...
+    ['var_n: a dead target loading is alive IN THE SATELLITE. The compiled model says 0 but the ' ...
+     'COMPANION is what the mint sees -- port the leg (the dwelling a_ih_i case).']);
+
 port_n_pre = struct( ...
-    'a_n_y_w',      pprod('a_n_y') / pprod('w_qn_nm'), ...   % aggregate -> non-mining gap (CORRECTION, see .mod)
     'au_n_pac_L2',  pprod('b2_n'), ...
     'au_n_pac_L3',  pprod('b3_n'), ...
     'au_n_ygap_sr', pprod('b5_n') / pprod('w_qn_nm'));
 for fn = fieldnames(port_n_pre)', set_param_value(fn{1}, port_n_pre.(fn{1})); end
+
+% ---- THE BLOCK'S OWN TARGET LAW (production's var_n + var_dln_pop_bar). PORTED, not estimated.
+% ⚠ au_n_hat_y is a_n_y ITSELF, NOT a_n_y/w_qn_nm. The retired a_n_y_w carried that divisor
+% because the twin's AU_Y_GAP stood in for production's LIVE yhat_nm_dem (a VA-weighted
+% CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm directly, and
+% the shared core substitutes b_yhat_nm -> AU_Y_GAP one-for-one. Applying both is a double
+% bridge worth 1/w_qn_nm = 1.715x. A CHANGE OF CONVENTION, not a correction -- both numbers are
+% written to the block report below. (PORT_SPEC_n_nm.md §2 Term 2.)
+port_n_tgt = struct( ...
+    'au_n_hat_rho',  pprod('rho_n_aux'), ...
+    'au_n_hat_y',    pprod('a_n_y'), ...
+    'au_n_hat_pop',  pprod('a_n_pop'), ...
+    'au_n_dpop_rho', pprod('rho_pop'));
+for fn = fieldnames(port_n_tgt)', set_param_value(fn{1}, port_n_tgt.(fn{1})); end
+assert(abs(pval('au_n_hat_rho') + pval('au_n_hat_y') - 1) < 1e-12, ...
+    'var_n: rho_n_aux + a_n_y must be exactly 1 (unit long-run weight) -- production changed shape');
+assert(pval('au_n_hat_pop') == 1, 'var_n: a_n_pop is no longer exactly 1 -- re-derive the bridge');
+
+% ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
+% production model into belief_core_vals.inc, so they cannot drift; this asserts a sample of
+% them anyway, because a generated file that stops being regenerated is exactly the staleness
+% hazard the twin's guards exist for.
+bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
+     && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
+     && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
+     && abs(pval('bc_kappa_pi_belief') - pprod('kappa_pi_belief')) < 1e-12 ...
+     && abs(pval('bc_okun_map') - pprod('okun_coeff')*(pprod('w_okun_m')+pprod('w_okun_nm')+pprod('w_okun_nmk'))*100) < 1e-12;
+assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model -- regenerate with make_belief_core.py');
+dbase = belief_core_dbase(dbase, pprod);
+
+% ---- AU_DPOP_BAR: production's dln_pop_bar (au_pac.mod:3333 == aux_employment_nm.mod:197).
+% ⚠ DEMEANED, because production's rho_pop is the AR(1) of DEMEANED dln(WAP/ERP) (au_pac.mod:4073)
+% and the state has SS = 0 (au_pac.mod:3843). ⭑ A NON-DEMEANED SERIES IS WHAT THE §1.-99 ATTEMPT
+% REGRESSED, AND IT RETURNED rho = 0.9863 -- the number that killed the block. That kill is
+% structurally void here: rho_pop is a PORTED LITERAL and the mint reads the companion matrix,
+% not this series, so the history's own persistence can no longer BECOME the law.
+% ⚠ DISCLOSED, inherited not new: production's object is TREND growth; diff(AU_POP_L) is ACTUAL
+% growth. The twin already carries this substitution in the dwelling host (dwelling.mod:213) and
+% in build_dbase.m:403-405. Restated in the block report, never silently reused.
+dp = [NaN; diff(dbase.AU_POP_L.data)];        % AU_POP_L is ALREADY a log level (build_dbase.m:415)
+dp = dp - mean(dp(isfinite(dp)));             % SS = 0, as production's is
+dbase.AU_DPOP_BAR = dseries(dp, dbase.dates(1), 'AU_DPOP_BAR');
+% KILL-3, pre-registered: a near-constant history is a wired-but-weightless channel -- exactly
+% the defect Check B found in mining's belief layer. This is a KILL, not a warning.
+assert(std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))) > 1e-5, ...
+   'AU_DPOP_BAR is near-degenerate -- it would mint a weightless channel (Check J class)');
+
+% ---- AU_N_HAT: a CONSTRUCTED companion state, so PAC's NLS needs a history. Run its own
+% PORTED law on observed forcing (the AU_IH_HAT idiom). A zero series would mint exactly zero.
+% ⚠ Seed 0, not the first forcing value: AU_N_HAT is a zero-mean gap driven by two zero-mean
+% forcings, so seeding at a forcing level injects a spurious initial condition.
+rho_nh = pprod('rho_n_aux'); a_nhy = pprod('a_n_y'); a_nhp = pprod('a_n_pop');
+fy = dbase.AU_Y_GAP.data;  fp = dbase.AU_DPOP_BAR.data;
+nh = nan(size(fy));
+i0 = find(isfinite(fy) & isfinite(fp), 1);
+nh(1:i0) = 0;
+for t = i0+1:numel(fy)
+    if isfinite(fy(t-1)) && isfinite(fp(t-1))
+        nh(t) = rho_nh*nh(t-1) + a_nhy*fy(t-1) + a_nhp*fp(t-1);
+    else
+        nh(t) = nh(t-1);
+    end
+end
+dbase.AU_N_HAT = dseries(nh, dbase.dates(1), 'AU_N_HAT');
+assert(std(dbase.AU_N_HAT.data(isfinite(dbase.AU_N_HAT.data))) > 0, 'AU_N_HAT has no variation');
 
 % Target: constant AND scale elasticity estimated. The elasticity is estimated here
 % and imposed in every other twin block, deliberately — the twin has no productivity
@@ -59,8 +132,11 @@ for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); 
 % host's own EC and lag coefficients; nls left them at the native fit.
 pac.update.expectation('pac_n');
 port_ok = abs(pval('au_ecm_pac_n') - pprod('b0_n')) < 1e-12 && abs(pval('au_n_pac_L1') - pprod('b1_n')) < 1e-12 ...
-       && pval('au_n_dy') == 0 && abs(pval('a_n_y_w') - port_n_pre.a_n_y_w) < 1e-12 ...
-       && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12;
+       && pval('au_n_dy') == 0 && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12 ...
+       && abs(pval('au_n_hat_rho') - pprod('rho_n_aux')) < 1e-12 ...
+       && abs(pval('au_n_hat_y')   - pprod('a_n_y'))     < 1e-12 ...
+       && abs(pval('au_n_hat_pop') - pprod('a_n_pop'))   < 1e-12 ...
+       && abs(pval('au_n_dpop_rho')- pprod('rho_pop'))   < 1e-12;
 
 % Guarded even though this target is SIMPLE and pac.print is expected to succeed:
 % a shipped-code failure must never take down a run after the mint and before the
@@ -101,7 +177,20 @@ fprintf(fid, '  %-24s = %+.10f   <- b1_n\n', 'au_n_pac_L1', pval('au_n_pac_L1'))
 fprintf(fid, '  %-24s = %+.10f   <- b2_n (second lag, separate regressor)\n', 'au_n_pac_L2', pval('au_n_pac_L2'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_n (third lag; b4_n = 0 asserted)\n', 'au_n_pac_L3', pval('au_n_pac_L3'));
 fprintf(fid, '  %-24s = %+.10f   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)\n', 'au_n_ygap_sr', pval('au_n_ygap_sr'));
-fprintf(fid, '  %-24s = %+.10f   <- a_n_y / w_qn_nm  ⚠ CORRECTION: was typed 0.257 without the 1/w_qn_nm\n', 'a_n_y_w', pval('a_n_y_w'));
+fprintf(fid, '  %-24s = %+.10f   <- rho_n_aux (var_n own lag)\n', 'au_n_hat_rho', pval('au_n_hat_rho'));
+fprintf(fid, '  %-24s = %+.10f   <- a_n_y  ⚠ CONVENTION CHANGE, not a correction: the retired a_n_y_w was\n', 'au_n_hat_y', pval('au_n_hat_y'));
+fprintf(fid, '       a_n_y/w_qn_nm = %.4f/%.4f = %.4f, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a\n', pprod('a_n_y'), pprod('w_qn_nm'), pprod('a_n_y')/pprod('w_qn_nm'));
+fprintf(fid, '       VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm\n');
+fprintf(fid, '       directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of %.3fx.\n', 1/pprod('w_qn_nm'));
+fprintf(fid, '  %-24s = %+.10f   <- a_n_pop, EXACTLY 1, NO /100 (dln_pop_bar is FRACTION)\n', 'au_n_hat_pop', pval('au_n_hat_pop'));
+fprintf(fid, '  %-24s = %+.10f   <- rho_pop (DEMEANED dln(WAP/ERP); the §1.-99 kill regressed a NON-demeaned\n', 'au_n_dpop_rho', pval('au_n_dpop_rho'));
+fprintf(fid, '       series and got 0.9863 -- structurally void now that rho_pop is a ported literal)\n');
+fprintf(fid, 'imposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_n_hat_w', pval('au_n_hat_w'));
+fprintf(fid, '       pilot_gate WALL 6 can read the channel.\n');
+fprintf(fid, '  ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production''s dln_pop_bar is a TREND.\n');
+fprintf(fid, '       Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.\n');
+fprintf(fid, '       std(AU_DPOP_BAR) = %.3e (KILL-3 floor 1e-5)\n', std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))));
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_n_dy', pval('au_n_dy'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
@@ -109,10 +198,12 @@ fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', na
 fprintf(fid, '  au_n_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));
 fprintf(fid, '  au_n_dy       native %+.10f   retired 0\n', nat_dy_n);
 fprintf(fid, 'NOT PORTED, S-3, sized: rho_n_aux %+.4f (target AR; LR gap response 1/(1-rho) = %.2fx impact — the pQ\n', pprod('rho_n_aux'), 1/(1-pprod('rho_n_aux')));
-fprintf(fid, '  S-3(a) class); a_n_pop %+.4f (§1.-99 KILLED, licensed on eps_pop_bar); a_n_rw %+.4f on AU_RW_L(-1)\n', pprod('a_n_pop'), pprod('a_n_rw'));
+fprintf(fid, '  S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:\n');
+fprintf(fid, '  it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.\n');
+fprintf(fid, '  a_n_rw %+.4f on AU_RW_L(-1) is STILL NOT PORTED -- M4 (the real wage is entangled with employment).\n', pprod('a_n_rw'));
 fprintf(fid, '  (a marginal kind-ll contribution; recorded, not risked).\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1','au_ygap_ar_L1'}
+for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
@@ -172,8 +263,35 @@ end
 fprintf(fid, '\nEMPLOYMENT BLOCK: PORTED\n');
 fclose(fid);
 
+% ⛔ AU_N_HAT and AU_DPOP_BAR MUST be cherrypicked: each block law is that state's ONLY law, so
+% without them aggregate() silently resolves the state exogenous-from-dbase and the channel is
+% DEAD while every wall stays green (the AU_YH_RATIO / AU_IH_HAT case, and Check S's class).
+% ⚠ AU_N_TARGET stays the BELIEF form -- unlike dwelling there is NO _LIVE twin, because
+% production's belief and live employment targets agree on every leg this port carries (§3.3).
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
-    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2'}, false);
+    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2', ...
+     'AU_N_HAT', 'AU_DPOP_BAR'}, false);
+
+% ⭑ E7: THE ONE PLACE A GREEN CHECK B WOULD NOT BE PROOF. If a law is omitted from the
+% cherrypick list it "does not fail loudly" (§1.-99 FINDINGS §2) -- and here there is no
+% identity wall to catch it. The mint reads PARAMETERS, so h stays 0.588 and Check B reads
+% GREEN while the joint model's channel is dead. So assert the laws actually ARRIVED.
+% ⚠ cherrypick writes a DIRECTORY of .inc fragments, not a single <block>.inc. The first
+% version of this assert read '../simulation/estimation/employment.inc', which does not
+% exist -- so it ABORTED THE BLOCK for its own reasons AFTER the port had landed and the
+% report token was written, and it skipped dbase.save. That is §5.4's lesson exactly: a
+% verification step that fails for its own reasons is as misleading as none.
+cp_dir = fullfile('..', 'simulation', 'estimation', 'employment');
+cp_txt = fileread(fullfile(cp_dir, 'model.inc'));
+cp_end = fileread(fullfile(cp_dir, 'endogenous.inc'));
+for nm = {'AU_N_HAT', 'AU_DPOP_BAR'}
+    assert(contains(cp_txt, [nm{1} ' =']), ...
+        ['cherrypick: %s has no LAW in the aggregated block. aggregate() will resolve it ' ...
+         'exogenous-from-dbase and the channel will be DEAD while every wall stays green.'], nm{1});
+    assert(contains(cp_end, nm{1}), ...
+        'cherrypick: %s is not ENDOGENOUS in the aggregated block.', nm{1});
+end
+fprintf('cherrypick: AU_N_HAT and AU_DPOP_BAR arrived with their laws\n');
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('employment block: estimated, cherrypicked\n');

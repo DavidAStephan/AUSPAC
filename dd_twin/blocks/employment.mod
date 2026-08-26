@@ -73,17 +73,30 @@ AU_N
 AU_N_O
 AU_N_tmp
 AU_N_TARGET
-AU_Y_GAP
 AU_DLN_N1
 AU_DLN_N2
+// The block's OWN target law, ported as an EQUATION (production's var_n,
+// aux_employment_nm.mod:199-200). n_hat carries 30.0 % and dln_pop_bar 54.7 % of
+// production's h_pac_n_nm_* weight -- 84.7 % between them, and the shared core supplies
+// NEITHER. That is the whole content of this block's 14.9 % REPRODUCED score.
+AU_N_HAT
+AU_DPOP_BAR
+// ⚠ AU_Y_GAP IS NO LONGER DECLARED HERE. The SHARED BELIEF CORE supplies it, and the bare
+// AR(1) that stood here is replaced by production's own laws. NOT cherrypicked, so the joint
+// model keeps supply.mod's LIVE structural gap identity.
 ;
+
+// ---- THE SHARED BELIEF CORE (register §1.-173). GENERATED from the compiled production
+// model by dd_twin/aux/make_belief_core.py -- never edited here.
+@#include "belief_core_decl.inc"
 
 varexo
 AU_NSTAR_L
 AU_YER
 res_AU_N
 res_AU_N_O
-res_AU_Y_GAP
+res_b_nhat
+res_b_dpopbar
 ;
 
 parameters
@@ -95,8 +108,11 @@ au_emp_tar_const
 @#endfor
 
 au_emp_scale
-a_n_y_w
-au_ygap_ar_L1
+au_n_hat_rho
+au_n_hat_y
+au_n_hat_pop
+au_n_hat_w
+au_n_dpop_rho
 au_n_pac_L2
 au_n_pac_L3
 au_n_ygap_sr
@@ -110,15 +126,34 @@ au_n_o_drift     = 0.002;
 au_n_o_ar_L1     = 0.30;
 au_emp_tar_const = 0.0;
 au_emp_scale     = 1.0;   // starting value only; dyn_ols estimates it (see below)
-au_ygap_ar_L1    = 0.85;
-
-// ⚠⚠ CORRECTED AT P60 (R3): this read "production's OWN number with NO unit bridge:
-// a_n_y = 0.257 loads yhat_nm_dem ... ports verbatim" [superseded]. Production loads
-// (yhat_nm_dem(-1)/w_qn_nm)*a_n_y (au_pac.mod:2199) — the NON-MINING gap — so the twin's
-// weight on the AGGREGATE gap is a_n_y/w_qn_nm = 0.257/0.583 = 0.4408, the same
-// aggregate->non-mining bridge P55 applied to a_pQ_y. Both sides fraction class: no /100.
-// Placeholder; DERIVED in employment.m from model_object.json.
-a_n_y_w = 0.4408;
+// ⚠⚠ au_ygap_ar_L1 = 0.85 IS GONE with the bare AR(1) it drove. [superseded]
+//
+// ⭑⭑ THE COEFFICIENT ON THE GAP CHANGES 0.4408 -> 0.257, AND IT IS A CHANGE OF CONVENTION,
+// NOT A CORRECTION OF AN ERROR. Both numbers are recorded because the block report must
+// carry both (PORT_SPEC_n_nm.md §2 Term 2):
+//   OLD  a_n_y_w = a_n_y/w_qn_nm = 0.257/0.583 = 0.4408. Correct while the twin's AU_Y_GAP
+//        stood in for production's LIVE form, which writes (yhat_nm_dem(-1)/w_qn_nm)*a_n_y
+//        (au_pac.mod:2199) -- yhat_nm_dem is a VA-weighted CONTRIBUTION and the 1/w_qn_nm
+//        converts it to the gap. That is a bridge BETWEEN TWO PRODUCTION OBJECTS.
+//   NEW  au_n_hat_y = a_n_y = 0.257. The MINT SEES THE BELIEF FORM (var_n), which already
+//        writes a_n_y*yhat_nm with the conversion done, and the shared core substitutes
+//        b_yhat_nm -> AU_Y_GAP ONE-FOR-ONE (belief_core_decl.inc:19-21), as every core
+//        equation does. Applying BOTH would be a double bridge worth 1/0.583 = 1.715x.
+// ⇒ Read from model_object.json in employment.m; never typed.
+au_n_hat_rho     = 0.743;    // = rho_n_aux
+au_n_hat_y       = 0.257;    // = a_n_y   (NOT a_n_y/w_qn_nm -- see above)
+au_n_hat_pop     = 1.0;      // = a_n_pop, EXACTLY 1
+// ⛔ THE 100x TRAP, NAMED SO IT CANNOT HAPPEN: dln_pop_bar is FRACTION and so is AU_DPOP_BAR,
+// so au_n_hat_pop takes NO BRIDGE and 'AU_DPOP_BAR' takes NO entry in Check B's BRIDGE_CONST.
+// Three independent derivations agree (PORT_SPEC_n_nm.md §2 Term 3): the target's own
+// arithmetic, production's own `stderr 0.0005 // -> fraction` (au_pac.mod:4215), and the
+// dwelling host's already-gated au_ih_pop = kappa_ih_pop = 1.0 with no bridge. A *100 here
+// would move the Check B ratio from ~1.0 to ~100 -> verdict `scale` -> REPRODUCED loses
+// 54.7 PERCENTAGE POINTS while every wall stays green.
+au_n_dpop_rho    = 0.5579;   // = rho_pop
+// The ll component's target weight, 1 by construction, written as a NAMED parameter so the
+// pilot's WALL 6 can read the channel. A literal 1 would make it invisible to that guard.
+au_n_hat_w       = 1.0;
 // P60 placeholders, set by employment.m (READ from model_object.json):
 au_n_pac_L2  = -0.0048;   // b2_n
 au_n_pac_L3  =  0.0201;   // b3_n
@@ -130,7 +165,11 @@ au_n_ygap_sr = -0.0396;   // b5_n / w_qn_nm
 // both makes the cross-equation residual covariance singular and `sur` dies on chol
 // (sur.m:161) — the trap the mining block measured and §1.-72 ruled on. Declare one,
 // not both.
-var_model(model_name = esat_n, eqtags = ['AU_N_O', 'AU_Y_GAP']);
+@#include "belief_core_vals.inc"
+
+// The companion is now the SHARED CORE plus this block's own two states. `structural` is
+// REQUIRED: the core's laws are contemporaneously triangular (production's own A0).
+var_model(model_name = esat_n, structural, eqtags = ['AU_N_O', 'AU_N_HAT', 'AU_DPOP_BAR', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 // SIMPLE target, kind DECLARED (§1.-46). growth = the companion's growth member, so
 // the growth-neutrality term is the one the dd form prescribes.
@@ -150,8 +189,11 @@ pac_target_info(pac_n);
     kind dd;
     growth diff(AU_N_O(-1));
 
-  component AU_Y_GAP;
-    auxname pe_n_ygap;
+  // ⭑ THE BLOCK'S OWN TARGET LAW, as ONE ll component, replacing the loose AU_Y_GAP leg.
+  // AU_Y_GAP remains a COMPANION MEMBER -- it still predicts, it just no longer decomposes
+  // the target. Same shape as dwelling's AU_IH_HAT and prices' AU_PQ_HAT.
+  component AU_N_HAT;
+    auxname pe_n_hat;
     kind ll;
 
 end;
@@ -162,13 +204,47 @@ model;
   [name='AU_N_O']
   diff(AU_N_O) = au_n_o_drift + au_n_o_ar_L1*diff(AU_N_O(-1)) + res_AU_N_O;
 
-  // The agents' PERCEIVED output-gap law. NOT cherrypicked — the realized gap is the
-  // supply block's identity, and the belief/realized wedge is structural (§1.-72).
-  [name='AU_Y_GAP']
-  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+  // ⛔ THE BARE AR(1) THAT STOOD HERE IS GONE. It was
+  //       AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+  // -- a state whose law read NOTHING, so a DIAGONAL companion minted cross-state h of
+  // exactly zero (§1.-97, §1.-173(4)). The shared core replaces it with production's own laws.
+  // It is still NOT cherrypicked: the realized gap is the supply block's identity and the
+  // belief/realized wedge is structural (§1.-72).
+  @#include "belief_core_eqns.inc"
 
+  // ⭑ production's var_n (aux_employment_nm.mod:199-200), VERBATIM in the twin's namespace:
+  //     n_hat = rho_n_aux*n_hat(-1) + a_n_y*yhat_nm(-1) + a_n_i*i_gap(-1)
+  //           + a_n_pi*pi_au_gap(-1) + a_n_u*u_gap(-1) + a_n_pop*dln_pop_bar(-1)
+  // ⛔ a_n_i = a_n_pi = a_n_u = 0 EXACTLY in BOTH the companion and the live model
+  // (au_pac.mod:3968-3970; a_n_u is "tautological w/ u_gap = -ln_n"), so those three legs are
+  // NOT WRITTEN -- a term multiplied by a compiled zero is decoration.
+  // ⚠ THIS IS NOT THE dwelling CASE. There, a_ih_i/a_ih_pi are ZERO IN THE LIVE MODEL BUT
+  // NONZERO IN THE SATELLITE, and Check N adjudicates the divergence deliberate. Here the
+  // satellite and the live model AGREE at zero, so there is nothing to restore. The rule is
+  // the same in both: read the SATELLITE, not the compiled model -- employment.m does.
+  // rho_n_aux + a_n_y = 0.743 + 0.257 = 1 EXACTLY: a partial adjustment with UNIT long-run
+  // weight on the gap, the same shape as var_ih and var_ib. Asserted in employment.m.
+  [name='AU_N_HAT']
+  AU_N_HAT = au_n_hat_rho*AU_N_HAT(-1) + au_n_hat_y*AU_Y_GAP(-1)
+           + au_n_hat_pop*AU_DPOP_BAR(-1) + res_b_nhat;
+
+  // production's var_dln_pop_bar (aux_employment_nm.mod:196-197), which is IDENTICAL to the
+  // LIVE law (au_pac.mod:3332-3333) -- same parameter, same shock, same shape. So belief ==
+  // live and NO Zimic rename is needed. dln_pop_bar is exogenous-driven in production's live
+  // model too; every other live reference consumes it.
+  // ⭑ THIS LOADING IS A FUNCTION OF rho_pop AND NOTHING ELSE IN THE DATA: the satellite's own
+  // header records that syncing rho_pop 0.95 -> 0.5579 moved exactly one minted coefficient,
+  // h_pac_n_nm_var_dln_pop_bar_lag_1 from 0.694422 to 0.588090. Porting rho_pop rather than
+  // estimating it is what buys the 54.7 % of this block's weight that sits here.
+  [name='AU_DPOP_BAR']
+  AU_DPOP_BAR = au_n_dpop_rho*AU_DPOP_BAR(-1) + res_b_dpopbar;
+
+  // The COMPOSITE target. ⚠ Unlike dwelling, there is NO _LIVE twin: production's belief and
+  // live employment targets agree on every leg this port carries, so a rename would be
+  // decoration. (The live-only a_n_rw leg on ln_rw_level is M4 -- the twin's real wage is
+  // entangled with employment itself -- and it creates a rename obligation THEN, not now.)
   [name='AU_N_TARGET']
-  AU_N_TARGET = AU_N_O + a_n_y_w*AU_Y_GAP;
+  AU_N_TARGET = AU_N_O + au_n_hat_w*AU_N_HAT;
 
   // The PAC host. The b5_n-analogue contemporaneous demand leg is kept and
   // ESTIMATED; production loads b5_n = -0.0231 on the output GAP, the twin loads
@@ -217,7 +293,8 @@ model;
   // with ln_N_star carrying population x participation x (1 - u*), i.e. TREND EMPLOYMENT,
   // and the PAC block error-correcting only the GAP n_hat on top of it. The twin's host
   // is on the LEVEL log(AU_N), so its O-target must carry that trend — AU_NSTAR_L — and
-  // the gap content stays where Design II already puts it, in a_n_y_w*AU_Y_GAP.
+  // the gap content stays where Design II already puts it -- since M3 STAGE A that is
+  // au_n_hat_w*AU_N_HAT, production's own var_n, not the retired a_n_y_w*AU_Y_GAP leg.
   // Against AU_NSTAR_L a unit elasticity means employment grows at TREND EMPLOYMENT's
   // rate, which is the restriction production imposes BY CONSTRUCTION; against observed
   // GDP it would have meant growing at GDP's rate, which is what §1.-73 correctly

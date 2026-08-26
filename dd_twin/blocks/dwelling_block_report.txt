@@ -1,5 +1,5 @@
 dd-twin dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-08-26 20:39:21
+run stamp: 2026-08-26 21:33:46
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -15,19 +15,27 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)
   au_ih_pop                = +1.0000000000   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)
   au_ih_dy                 = +0.0000000000   <- RETIRED: production has no GDP-growth host leg
+  au_ih_hat_rho            = +0.6990000000   <- rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)
+  au_ih_hat_y              = +0.3010000000   <- a_ih_y      (the FULL income elasticity; the a_ih_y*w_qn_nm variant was REFUSED)
+  au_ih_hat_i              = -0.0049660000   <- a_ih_i  READ FROM THE SATELLITE aux_housing_inv.mod:110 via psat(), NOT pprod()
+  au_ih_hat_pi             = +0.0031320000   <- a_ih_pi READ FROM THE SATELLITE (the signed pair). ⛔ pprod() returns 0 for both --
+       the LIVE model retires them because it routes the rate through uc_h_gap, which the COMPANION
+       does not carry. Check N adjudicates the divergence DELIBERATE (satellite_fidelity_pin.txt:57-58).
+imposed (disclosed):
+  au_ih_hat_w              = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION (production's companion
+       target IS ih_hat). Written as a NAMED parameter so pilot_gate WALL 6 can read the channel.
   PORT LANDED (live values equal production's to 1e-12) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_ih native +0.0765919611   ported +0.5397000000   ratio 7.05x
-  au_ih_pac_L1  native +0.3100920987   ported +0.2910000000
-  au_ih_dy      native +0.4715582884   retired 0
+  au_ecm_pac_ih native +0.0586399718   ported +0.5397000000   ratio 9.20x
+  au_ih_pac_L1  native +0.3039099346   ported +0.2910000000
+  au_ih_dy      native +0.4381068095   retired 0
 NOT PORTED, S-3, sized: c_eg +0.5481 on dln_ph(-1), a_ih_ph +0.0434, a_ih_pnew +0.1736 — no house-price /
   IH-deflator series in the twin (UP-housing); rho_ih_aux +0.6990 (target AR; LR gap response 3.32x impact).
 
 estimated:
   au_dwl_tar_const         = -5.2376640134
-  au_ih_o_drift            = +0.0067012108
-  au_ih_o_ar_L1            = +0.1070250504
-  au_i_gap_ar_L1           = +0.9755804855
+  au_ih_o_drift            = +0.0067116625
+  au_ih_o_ar_L1            = +0.1071958288
 
 imposed (disclosed):
   au_dwl_scale             = +1.0000000000   (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)
@@ -56,25 +64,57 @@ standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU
 reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.
 
 minted PAC expectation parameters:
-  h_pac_ih_component1_constant                         = +0.0049173233831176
-  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0606162166342655
-  h_pac_ih_component1_var_AU_I_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_constant                         = +0.0049251731592525
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0607175414113401
   h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_Y_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_I_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component1_var_AU_PI_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_U_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_QM_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_S_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component1_var_AU_G_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_YHAT_US_lag_1             = +0.0000000000000000
+  h_pac_ih_component1_var_AU_DPCOM_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   pac_ih_component1_pac_growth_neutrality_correction   = -0.0068778880947509
   h_pac_ih_component2_constant                         = +0.0000000000000000
   h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
-  h_pac_ih_component2_var_AU_I_GAP_lag_1               = +0.5221979149829933
   h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
-  h_pac_ih_component3_constant                         = +0.0000000000000000
-  h_pac_ih_component3_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
-  h_pac_ih_component3_var_AU_I_GAP_lag_1               = +0.0000000000000000
-  h_pac_ih_component3_var_AU_HD_GAP_lag_1              = +0.5303762682994122
+  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.3295132375499349
+  h_pac_ih_component2_var_AU_Y_GAP_lag_1               = +0.1994824784401272
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0036467449455563
+  h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0019911292643359
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0000140425944513
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0017733993376566
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000017180348654
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0003916058294166
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = +0.0000000000000000
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (26-Aug-2026 20:39:21).
-h_pac_ih_component1_constant+a_ih_uc_w*h_pac_ih_component2_constant+a_ih_hd_w*h_pac_ih_component3_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+a_ih_uc_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1+a_ih_hd_w*h_pac_ih_component3_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
- + (h_pac_ih_component1_var_AU_I_GAP_lag_1+a_ih_uc_w*h_pac_ih_component2_var_AU_I_GAP_lag_1+a_ih_hd_w*h_pac_ih_component3_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
- + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+a_ih_uc_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1+a_ih_hd_w*h_pac_ih_component3_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
+// This file has been generated by Dynare (26-Aug-2026 21:33:46).
+h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
+ + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
+ + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
+ + (h_pac_ih_component1_var_AU_Y_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+ + (h_pac_ih_component1_var_AU_I_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_ih_component1_var_AU_PI_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_ih_component1_var_AU_U_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_ih_component1_var_AU_QM_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_ih_component1_var_AU_S_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_ih_component1_var_AU_G_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_ih_component1_var_AU_YHAT_US_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_ih_component1_var_AU_DPCOM_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_ih_component1_var_AU_PIBAR_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
 
 
 pac.print on the composite target succeeded: true
@@ -90,7 +130,7 @@ trend and NOT capital-inclusive potential: "housing chased its own capital ->
 business investment reads AU_YSTAR_L, exactly as production splits them.
 
 THE SCARCITY GAP (§1.-96), perceived vs realized persistence:
-  au_hd_gap_ar_L1 = +0.9869850406   PERCEIVED (estimated here, a speed)
+  au_hd_gap_ar_L1 = +0.9872723008   PERCEIVED (estimated here, a speed)
   au_rho_hd       = +0.7140000000   REALIZED  (ported, au_pac.mod:2533, a theory persistence)
   a_ih_hd_w       = +0.3010000000   the loading, RAW and lagged — production's own
     (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100

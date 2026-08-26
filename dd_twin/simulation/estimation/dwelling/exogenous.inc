@@ -1,10 +1,22 @@
 varexo
+	AU_DPCOM
 	AU_ELS_L
+	AU_G_GAP
 	AU_HD_GAP
+	AU_IH_HAT
 	AU_IH_O
 	AU_I_GAP
+	AU_I_GAP_LAG
+	AU_PIBAR
+	AU_PI_GAP
 	AU_POP_L
+	AU_QM_GAP
+	AU_S_GAP
+	AU_S_GAP_LAG
+	AU_U_GAP
 	AU_YER
+	AU_YHAT_US
 	AU_Y_GAP
 	res_AU_IH
-	res_AU_IH_O;
+	res_AU_IH_O
+	res_b_ihhat;

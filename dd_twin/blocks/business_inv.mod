@@ -48,13 +48,28 @@ AU_IB_NM
 AU_IB_NM_O
 AU_IB_NM_tmp
 AU_IB_NM_TARGET
+AU_IB_NM_TARGET_tmp
 AU_RKB_GAP
 AU_DLN_IB1
 AU_Q_GAP
+// The block's OWN target law, ported as an EQUATION (production's var_ib,
+// aux_business_inv_nm.mod:192). 75.8 % of this block's h-weight is the SHARED CORE and
+// 18.4 % is this one equation -- which is why ib_nm is the block the core does most for,
+// and why M2a/M2c failed: they hand-rolled a private five-state VAR instead of using it.
+AU_IB_NM_HAT
 ;
 
+// ---- THE SHARED BELIEF CORE (register §1.-173): 12 states, GENERATED from the compiled
+// production model by dd_twin/aux/make_belief_core.py -- never edited here. ⭑ THIS REPLACES
+// M2 AMENDMENT 3's HAND-ROLLED FIVE-STATE VAR and its ten hand-set coefficients; that
+// duplication is the whole difference between this port and the killed one.
+@#include "belief_core_decl.inc"
+
 varexo
-AU_Y_GAP
+// ⚠ AU_Y_GAP WAS DECLARED HERE AND IS NOW ENDOGENOUS: it is a companion member, and a
+// var_model member must be endogenous. It is NOT cherrypicked, so the joint model still
+// takes AU_Y_GAP's LIVE law from blocks/supply.mod.
+res_b_ibhat
 // ⚠ AU_YER is GONE from this block as of §1.-77 and its absence is the point: the scale
 // driver moved from observed GDP to effective trend labour supply, so nothing here reads
 // realised output any more. Dynare enforces this — a declared-but-unread exogenous is a
@@ -77,6 +92,13 @@ au_binv_tar_const
 
 au_binv_scale
 sigma_nm_w
+// ---- the belief-companion cross-link and the target law's own coefficients.
+// ⛔ au_binv_tw_y IS NOT CARRIED FORWARD. M2 Amendment 3 already recorded it superseded
+// ("kept declared, weight now inside var_ib"), and a declared-but-unread parameter is
+// exactly what find_dead_names.py and Check N S3 exist to catch.
+au_rkb_i_belief
+rho_ib_aux_w
+au_binv_hat_w
 au_ib_nm_pac_L2
 au_binv_kacc
 au_theta_kq
@@ -118,12 +140,31 @@ au_theta_kq     = 0.8255;   // theta_kq
 au_uc_k_ss      = 2.4739;   // uc_k_ss — the CES bridge divisor (P67C); NEVER 100
 au_q_gap_launch = 0;        // the q-gap's launch value (re-centring constant, P57 class)
 
+// Placeholders -- OVERWRITTEN by business_inv.m from the compiled production model and the
+// READ-ONLY companion. Literals here are never load-bearing (the consumption.mod:159 pattern).
+// au_rkb_i_belief = a_rKB_i * uc_k_ss. ⭑ IT IS *uc_k_ss, NEVER *100 -- the P67C bridge
+// (§1.-163) in REVERSE. AU_RKB_GAP = uc_k_ss*rKB_hat, so a coefficient landing ON AU_RKB_GAP
+// scales UP by uc_k_ss. Both i_gap and AU_I_GAP are PERCENT, so there is no /100 here.
+au_rkb_i_belief = 0.598686;   // = a_rKB_i (0.242, aux_business_inv_nm.mod:77) * uc_k_ss
+rho_ib_aux_w    = 0.694;      // = rho_ib_aux (au_pac.mod:4000)
+// The ll component's target weight, 1 by construction, written as a NAMED parameter so the
+// pilot's WALL 6 can read the channel -- as au_ih_hat_w and au_n_hat_w now do. Amendment 3
+// wrote a bare `+ AU_IB_NM_HAT`, i.e. a LITERAL 1, which would make this channel INVISIBLE to
+// the twin's own zero-loaded-channel guard.
+au_binv_hat_w   = 1.0;
+
+@#include "belief_core_vals.inc"
+
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the
 // component is kind dd (hVectors.m:60-64). AU_YER is NOT a companion member — it is
 // the O-target's only trending driver, and an O-target plus its single driver are
 // the same series up to an affine map, which is what made `sur` singular on the
 // mining block (§1.-72).
-var_model(model_name = esat_binv, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP']);
+// ⭑ EXTENDED from 2 states to 15: the shared core plus AU_IB_NM_HAT. Production's
+// h_pac_ib_nm_* puts 57.33 % of its weight on u_gap and 5.92 % on i_gap, NEITHER of which
+// this companion carried, while the one state it did carry (rKB_hat) is 5.29 %.
+// `structural` is REQUIRED: the core's laws are contemporaneously triangular.
+var_model(model_name = esat_binv, structural, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP', 'AU_IB_NM_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 pac_model(auxiliary_model_name = esat_binv, discount = au_beta_discount_binv, model_name = pac_binv);
 
@@ -136,8 +177,16 @@ pac_target_info(pac_binv);
     kind dd;
     growth diff(AU_IB_NM_O(-1));
 
-  component AU_RKB_GAP;
-    auxname pe_rkb;
+  // ⭑ ONE ll component carrying production's whole var_ib, replacing the loose AU_RKB_GAP leg.
+  // M2 Amendment 2 MEASURED why a loose gap leg is not enough: its own loading came out
+  // POSITIVE (+0.021554) but the undamped user-cost route contributed -0.034975, so the NET
+  // stayed WRONG-SIGNED at -0.013421 against production's +0.013740. The missing piece is the
+  // target's PARTIAL ADJUSTMENT -- production's target does not track its forcing
+  // contemporaneously, it error-corrects toward it at (1-rho_ib_aux), which damps BOTH legs.
+  // ⚠ AU_RKB_GAP remains a COMPANION MEMBER -- it still predicts, it just no longer
+  // decomposes the target.
+  component AU_IB_NM_HAT;
+    auxname pe_ibhat;
     kind ll;
 
 end;
@@ -150,13 +199,55 @@ model;
   diff(AU_IB_NM_O) = au_ib_nm_o_drift + au_ib_nm_o_ar_L1*diff(AU_IB_NM_O(-1)) + res_AU_IB_NM_O;
 
   // Perceived law of the user-cost gap.
+  // ⭑ THIS LAW WAS A BARE AR(1) READING NOTHING, and M2 pass 1 measured the consequence: a
+  // companion state carries weight only if it PREDICTS the target's components, so every state
+  // added to a DIAGONAL companion minted EXACTLY ZERO (§1.-97, §1.-173(4)). Production's belief
+  // law (aux_business_inv_nm.mod:195) is
+  //     rKB_hat = rho_rKB_aux*rKB_hat(-1) + a_rKB_i*i_gap(-1) + a_rKB_CIT*tau_CIT_gap(-1)
+  // and the a_rKB_i leg is what makes the companion non-diagonal.
+  // ⛔ THE a_rKB_CIT LEG IS A `DATA:` BLOCKER, NOT A SUBSTITUTION: no corporate-income-tax gap
+  // series exists in the twin's dbase. Worth 0.49 % of this block's |h|. The block does NOT
+  // stop, because the blocked leg drives a state the block already carries rather than being
+  // the state itself. Disclosed in the block report; only a new series pays it.
   [name='AU_RKB_GAP']
-  AU_RKB_GAP = au_rkb_ar_L1*AU_RKB_GAP(-1) + res_AU_RKB_GAP;
+  AU_RKB_GAP = au_rkb_ar_L1*AU_RKB_GAP(-1) + au_rkb_i_belief*AU_I_GAP(-1) + res_AU_RKB_GAP;
 
-  // The COMPOSITE target: trending desired scale plus the user-cost gap.
-  // Components only (the target equation admits nothing else).
+  // ---- THE SHARED BELIEF CORE. ⛔ NO CORE EQUATION IS EVER CHERRYPICKED: the joint model
+  // keeps its LIVE laws from policy/supply/prices/financial/fiscal/mining, and only the MINT
+  // sees these. Confusing the two cost register §1.-173 two reversals.
+  @#include "belief_core_eqns.inc"
+
+  // ⭑ production's var_ib (aux_business_inv_nm.mod:192), VERBATIM under the twin's bridge:
+  //     ib_hat = rho_ib_aux*ib_hat(-1)
+  //            + (1-rho_ib_aux)*(yhat_nm(-1) - sigma_nm*rKB_hat(-1))
+  // sigma_nm_w*AU_RKB_GAP IS -sigma_nm*rKB_hat under the P67C bridge (AU_RKB_GAP =
+  // uc_k_ss*rKB_hat, sigma_nm_w = -sigma_nm/uc_k_ss), so the bracket below is production's
+  // forcing term exactly. rho_ib_aux + (1-rho_ib_aux) = 1: a partial adjustment with UNIT
+  // long-run weight, the same shape as var_ih and var_n, and the same CES unit elasticity
+  // au_binv_scale already imposes. Asserted in business_inv.m.
+  // ⚠ SUBSTITUTION, DISCLOSED, NOT CLAIMED AS A PORT: AU_Y_GAP stands in for yhat_nm, the
+  // NON-MINING market gap. An OBJECT difference, not a unit one -- no bridge repairs it. It
+  // costs 10.71 % of this block's weight in ACCURACY, not in presence, and M3 STAGE B replaces
+  // it. ⭑ NOTE var_ib carries NO w_qn_* split at all, so if this block overshoots the way `ih`
+  // appeared to, the w_qn_* hypothesis cannot be the explanation.
+  // ⭑ THIS PAYS THE rho_ib_aux S-3 DEBT: ported at production's compiled value, not estimated.
+  [name='AU_IB_NM_HAT']
+  AU_IB_NM_HAT = rho_ib_aux_w*AU_IB_NM_HAT(-1)
+               + (1 - rho_ib_aux_w)*(AU_Y_GAP(-1) + sigma_nm_w*AU_RKB_GAP(-1)) + res_b_ibhat;
+
+  // The COMPOSITE target, BELIEF form -- what the mint sees.
   [name='AU_IB_NM_TARGET']
-  AU_IB_NM_TARGET = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP;
+  AU_IB_NM_TARGET = AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT;
+
+  // ⛔ THE LIVE TARGET, unchanged from what this block has always shipped. The rename IS
+  // NECESSARY here, not caution: production's LIVE ib_hat loads POTENTIAL (ln_QN_nm_cyc,
+  // au_pac.mod:2147), NOT the gap -- only the BELIEF form loads gaps. AU_IB_NM_O already
+  // supplies the live scale from AU_ELS_L, and the host already carries production's short-run
+  // accelerator as au_binv_ygap*diff(AU_Y_GAP(-1)) = b3_ib, so putting the gap in the live
+  // target too would DOUBLE-COUNT it. P48 measured that exact failure on consumption: it
+  // "exploded to +3.35 % @Q60 and PARITY 1/2/3 walls failed" (consumption.mod:283).
+  [name='AU_IB_NM_TARGET_LIVE', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
+  AU_IB_NM_TARGET_tmp = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP;
 
   // The PAC host.
   // ⚠ THE DEMAND ACCELERATOR LIVES IN THE HOST, NOT IN THE TARGET, AND §1.-77 PUTS IT

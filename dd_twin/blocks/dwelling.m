@@ -28,6 +28,66 @@ PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 assert(pprod('b2_ih') == 0 && pprod('b_ph_ih') == 0, 'P61: a dead dwelling host leg came alive — port it.');
 set_param_value('au_ih_ygap_sr', pprod('b3_ih'));
+
+% ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
+% production model into belief_core_vals.inc, so they cannot drift; this asserts a sample of
+% them anyway, because a generated file that stops being regenerated is exactly the staleness
+% hazard the twin's guards exist for.
+bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
+     && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
+     && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
+     && abs(pval('bc_kappa_pi_belief') - pprod('kappa_pi_belief')) < 1e-12 ...
+     && abs(pval('bc_okun_map') - pprod('okun_coeff')*(pprod('w_okun_m')+pprod('w_okun_nm')+pprod('w_okun_nmk'))*100) < 1e-12;
+assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model — regenerate with make_belief_core.py');
+dbase = belief_core_dbase(dbase, pprod);
+
+% ---- THE BLOCK'S OWN TARGET LAW (production's var_ih). PORTED, not estimated.
+set_param_value('au_ih_hat_rho', pprod('rho_ih_aux'));
+set_param_value('au_ih_hat_y',   pprod('a_ih_y'));
+% ⭑ THE RATE/INFLATION PAIR, READ FROM THE SATELLITE AND NOT FROM THE COMPILED MODEL.
+% ⛔ pprod('a_ih_i') returns 0 -- the LIVE value, which is the WRONG OBJECT for a belief
+% equation (the live target routes the rate through uc_h_gap; the companion has no uc_h_gap and
+% carries the channel here instead). Check N adjudicates the divergence DELIBERATE:
+% dynare/aux/satellite_fidelity_pin.txt:57-58. Using pprod here silently re-creates the exact
+% defect this port exists to fix -- see PORT_SPEC_ih.md §8.2(a).
+set_param_value('au_ih_hat_i',   psat('aux_housing_inv.mod', 'a_ih_i'));
+set_param_value('au_ih_hat_pi',  psat('aux_housing_inv.mod', 'a_ih_pi'));
+assert(abs(pval('au_ih_hat_i')  - (-0.004966)) < 1e-12 && ...
+       abs(pval('au_ih_hat_pi') -   0.003132)  < 1e-12, ...
+    ['var_ih: the satellite rate/inflation pair moved. aux_housing_inv.mod:110 is the source ' ...
+     'of record; re-read it and re-pin this assert deliberately.']);
+% ⭑ AND THE SAME NUMBER BY A SECOND ROUTE, as a live cross-check: the twin's a_ih_uc_w is
+% a_ih_uc/100 and production's satellite a_ih_i are the SAME OBJECT (register §1.-50(a)).
+assert(abs(pval('a_ih_uc_w') - pval('au_ih_hat_i')) < 1e-9, ...
+    'var_ih: a_ih_uc_w (%.9f) and the satellite a_ih_i (%.9f) should be the same object', ...
+    pval('a_ih_uc_w'), pval('au_ih_hat_i'));
+assert(abs(pval('au_ih_hat_rho') + pval('au_ih_hat_y') - 1) < 1e-12, ...
+    'var_ih: rho_ih_aux + a_ih_y must be exactly 1 (unit long-run weight) — production changed shape');
+% AU_IH_HAT is a CONSTRUCTED companion state, so PAC's NLS needs a history: run its own law on
+% the observed forcing (the AU_Q_GAP idiom). A zero series would mint a loading of exactly zero.
+% ⚠ THE HISTORY MUST MATCH THE EQUATION, or the NLS reads a series the equation cannot
+% generate. It now carries all three forcing legs (PORT_SPEC_ih.md §8.2(b)).
+rho_ihh = pprod('rho_ih_aux'); a_ihh = pprod('a_ih_y');
+ai_ihh  = pval('au_ih_hat_i'); api_ihh = pval('au_ih_hat_pi');
+f_ihh   = dbase.AU_Y_GAP.data;
+fi_ihh  = dbase.AU_I_GAP.data;
+fpi_ihh = dbase.AU_PI_GAP.data;
+ihh     = nan(size(f_ihh));
+i0      = find(isfinite(f_ihh), 1);
+ihh(1:i0) = f_ihh(i0);
+for t = i0+1:numel(f_ihh)
+    if isfinite(f_ihh(t-1))
+        ihh(t) = rho_ihh*ihh(t-1) + a_ihh*f_ihh(t-1);
+        % the rate/inflation legs are guarded SEPARATELY: a non-finite i_gap or pi_au_gap early
+        % in the sample must not blank the income leg that drives 97 % of this series.
+        if isfinite(fi_ihh(t-1)),  ihh(t) = ihh(t) + ai_ihh*fi_ihh(t-1);  end
+        if isfinite(fpi_ihh(t-1)), ihh(t) = ihh(t) + api_ihh*fpi_ihh(t-1); end
+    else
+        ihh(t) = ihh(t-1);
+    end
+end
+dbase.AU_IH_HAT = dseries(ihh, dbase.dates(1), 'AU_IH_HAT');
+assert(std(dbase.AU_IH_HAT.data(isfinite(dbase.AU_IH_HAT.data))) > 0, 'AU_IH_HAT has no variation');
 set_param_value('au_ih_pop',     pprod('kappa_ih_pop'));
 
 % Target: constant estimated, accelerator elasticity imposed at 1 (in the .mod).
@@ -38,8 +98,13 @@ dbase = dyn_ols(dbase, {'AU_DWL_TARGET', 'AU_IH_O'}, {'AU_DWL_TARGET'}, {}, ...
 % gap are genuinely different series, so the cross-equation residual covariance is
 % nonsingular (the mining block's singularity was an O-target regressed on its own
 % single driver — §1.-72).
-sur(dbase, {'au_ih_o_drift', 'au_ih_o_ar_L1', 'au_i_gap_ar_L1', 'au_hd_gap_ar_L1'}, ...
-    {'AU_IH_O', 'AU_I_GAP', 'AU_HD_GAP'}, 'AU_IH_O', true, rangeOLS);
+% au_i_gap_ar_L1 is GONE: the shared belief core supplies AU_I_GAP with production's own
+% b_i_gap law (ported coefficients), so there is no native AR speed left to estimate here.
+% ⚠ AU_I_GAP IS NO LONGER ESTIMATED HERE. It is a shared-core state carrying production's
+% ported b_i_gap law, and estimating a ported law would be the §1.-136 violation the whole
+% programme exists to avoid.
+sur(dbase, {'au_ih_o_drift', 'au_ih_o_ar_L1', 'au_hd_gap_ar_L1'}, ...
+    {'AU_IH_O', 'AU_HD_GAP'}, 'AU_IH_O', true, rangeOLS);
 
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -85,6 +150,15 @@ fprintf(fid, '  %-24s = %+.10f   <- b1_ih (b2_ih = 0 asserted)\n', 'au_ih_pac_L1
 fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)\n', 'au_ih_pop', pval('au_ih_pop'));
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_ih_dy', pval('au_ih_dy'));
+fprintf(fid, '  %-24s = %+.10f   <- rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)\n', 'au_ih_hat_rho', pval('au_ih_hat_rho'));
+fprintf(fid, '  %-24s = %+.10f   <- a_ih_y      (the FULL income elasticity; the a_ih_y*w_qn_nm variant was REFUSED)\n', 'au_ih_hat_y', pval('au_ih_hat_y'));
+fprintf(fid, '  %-24s = %+.10f   <- a_ih_i  READ FROM THE SATELLITE aux_housing_inv.mod:110 via psat(), NOT pprod()\n', 'au_ih_hat_i', pval('au_ih_hat_i'));
+fprintf(fid, '  %-24s = %+.10f   <- a_ih_pi READ FROM THE SATELLITE (the signed pair). ⛔ pprod() returns 0 for both --\n', 'au_ih_hat_pi', pval('au_ih_hat_pi'));
+fprintf(fid, '       the LIVE model retires them because it routes the rate through uc_h_gap, which the COMPANION\n');
+fprintf(fid, '       does not carry. Check N adjudicates the divergence DELIBERATE (satellite_fidelity_pin.txt:57-58).\n');
+fprintf(fid, 'imposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION (production''s companion\n', 'au_ih_hat_w', pval('au_ih_hat_w'));
+fprintf(fid, '       target IS ih_hat). Written as a NAMED parameter so pilot_gate WALL 6 can read the channel.\n');
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
@@ -93,7 +167,7 @@ fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
 fprintf(fid, 'NOT PORTED, S-3, sized: c_eg %+.4f on dln_ph(-1), a_ih_ph %+.4f, a_ih_pnew %+.4f — no house-price /\n', pprod('c_eg'), pprod('a_ih_ph'), pprod('a_ih_pnew'));
 fprintf(fid, '  IH-deflator series in the twin (UP-housing); rho_ih_aux %+.4f (target AR; LR gap response %.2fx impact).\n\n', pprod('rho_ih_aux'), 1/(1-pprod('rho_ih_aux')));
 fprintf(fid, 'estimated:\n');
-for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1','au_i_gap_ar_L1'}
+for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -172,7 +246,7 @@ fclose(fid);
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
 cherrypick('dwelling', fullfile('..', 'simulation', 'estimation', 'dwelling'), ...
-    {'AU_DWL_PAC', 'AU_DWL_TARGET', 'AU_IH_TARGET'}, false);
+    {'AU_DWL_PAC', 'AU_DWL_TARGET', 'AU_IH_TARGET_LIVE', 'AU_IH_HAT'}, false);   % the LIVE target via Zimic rename, never the belief form; AU_IH_HAT because its companion law is its ONLY law (the AU_YH_RATIO case) — a state left out here is resolved exogenous-from-dbase and the channel is dead
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('dwelling block: estimated, cherrypicked\n');

@@ -2,6 +2,27 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: f2f994491e73 | repo-head: 55bb1d08 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-26 -->
 
+> ## ✅ STATUS 2026-08-26 — §1 RULED AND BUILT, §2 ADJUDICATED, STAGE A COMPLETE. **STAGE B IS NEXT.**
+> Register **§1.-176**; findings `research/dd_twin_irf_replication_2026-08-24/FINDINGS_M3_STAGE_A.md`.
+> Twin `f2f994491e73` → **`a88a837bf64d`**. Nothing committed.
+> - **§1 → option (a) RESYNC**, built as `dd_twin/aux/regen_prod_h.py` (validated to **8.3e-17**
+>   against production's six frozen vectors). ⛔ **It is a NO-OP for five of six blocks** — only
+>   `ih` had PAC drift — so the driver's premise that all three lacked a valid comparator is
+>   **CORRECTED**: `ib_nm`'s and `n_nm`'s scores were real all along.
+> - **§2 adjudicated** with all ten leg movements; `ib_nm` 7→8 EXPECTED, `wages` 2→5 re-pinned
+>   with **one regression disclosed**. ⭑ Doing the arithmetic exposed that **TOTALGAP is not
+>   injective** — Check Z gains an **INSIDE ratchet (S5)** and a **regression register (S6)**.
+> - **STAGE A done:** `ih` 0.67→**86.04 %**, `n_nm` 14.92→**99.99 %**, `ib_nm` 5.29→**97.85 %**.
+>   ⛔ **MEAN(LIVE) is UNCHANGED at 85.6 %** — these three are DORMANT.
+> - ⛔ **TOTALGAP 99→103, INSIDE 12→8, LEFT FAILING FOR THE PRINCIPAL** (pre-registered, not a
+>   kill clause). ⭑ **Five of six new DEFECTs are `dwelling_investment_pct`** — the degradation is
+>   now **localised to the ported blocks**, the opposite of M2's pattern, and it is §1.-136's
+>   thesis as a measurement.
+> - ⚠ A **second ruling** was needed and taken: Check B's `INERT` adjudication now extends to
+>   **below-`H_FLOOR`** loadings, gated on a verdicts row. It exists for exactly one state today
+>   (`ib_nm/g_gap`), whose cause is **UNEXPLAINED after two refuted hypotheses**. **STAGE B must
+>   RETIRE that row, not restate it.**
+
 **Invoke:** *"read and implement research/WORKFLOW_dd_twin_M3_DORMANT_COMPARATOR.md"*
 
 ⭑⭑⭑ **THE STANDING PROGRAMME IS `research/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md`. READ IT

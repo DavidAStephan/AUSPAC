@@ -42,7 +42,7 @@ def read_ledger(path):
     return L
 
 def read_pin(path):
-    pin = dict(defects={}, unported={}, totalgap=None)
+    pin = dict(defects={}, unported={}, totalgap=None, inside=None, regressions={})
     if not os.path.isfile(path): return pin
     for line in open(path, encoding='utf-8'):
         t = line.strip()
@@ -51,6 +51,8 @@ def read_pin(path):
         if p[0] == 'DEFECT':   pin['defects'][(p[1], p[2])] = (p[3], p[4] if len(p) > 4 else '')
         elif p[0] == 'UNPORTED': pin['unported'][p[1]] = int(p[2])
         elif p[0] == 'TOTALGAP': pin['totalgap'] = int(p[1])
+        elif p[0] == 'INSIDE':   pin['inside'] = int(p[1])
+        elif p[0] == 'REGRESSION': pin['regressions'][(p[1], p[2])] = (p[3], p[4] if len(p) > 4 else '')
     return pin
 
 def token_from_rows(rows):
@@ -133,6 +135,24 @@ def run(rows, ledger, pin, report_token):
     elif total > pin['totalgap']:
         fails.append(f"S4: TOTALGAP ROSE {pin['totalgap']} -> {total} (DEFECT {n['defect']} + UNPORTED {n['up']}); the ratchet is monotone downward")
     P(f"  S4 TOTAL GAP (DEFECT {n['defect']} + UNPORTED {n['up']}) = {total} against a pin of {pin.get('totalgap')}")
+    # S5 THE INSIDE RATCHET -- added 2026-08-26 (register §1.-176) because TOTALGAP DID NOT FIRE
+    # on a leg that LEFT the certificate band. TOTALGAP = DEFECT + UNPORTED is monotone in the
+    # right direction but is NOT INJECTIVE: an INSIDE loss (+1) and an INSIDE gain (-1) in the
+    # same pass cancel exactly, so a pass that churns five legs out of the band and five in reads
+    # as NO CHANGE. That is precisely what M2 did (eps_i/consumption_pct out, eps_pibar_au/
+    # unemployment_gap_pp in; TOTALGAP stayed 99 BY CANCELLATION). INSIDE is the quantity that
+    # carries it, and it is monotone UPWARD -- a leg inside the band must never leave it silently.
+    if pin.get('inside') is None:
+        fails.append(f"S5: INSIDE = {n['inside']} is not pinned -- pin it (the band-membership ratchet)")
+    elif n['inside'] < pin['inside']:
+        fails.append(f"S5: INSIDE FELL {pin['inside']} -> {n['inside']} -- a leg LEFT the certificate band; the ratchet is monotone upward")
+    P(f"  S5 INSIDE ratchet (monotone UPWARD): {n['inside']} against a pin of {pin.get('inside')}")
+    # S6 the REGRESSION register -- printed, never suppressed, and it does NOT fail. A leg here
+    # has already been adjudicated by the principal and re-pinned; S5 is what fires on the NEXT one.
+    if pin.get('regressions'):
+        P(f"  S6 REGRESSION register ({len(pin['regressions'])} standing, DISCLOSED not licensed):")
+        for (sh, lg), (st, note) in sorted(pin['regressions'].items()):
+            P(f"       {st:<6} {sh}/{lg} -- {note[:110]}")
     return fails, out.getvalue()
 
 def load_rows(path):
@@ -173,6 +193,16 @@ def controls(ledger, pin):
     P5 = dict(defects=P4['defects'], unported=pin['unported'], totalgap=None)
     f, _ = run(rows, ledger, P5, tok(rows)); c5 = any('TOTALGAP = 2 is not pinned' in x for x in f)
     print(f"  C5 TOTALGAP unpinned -> FAIL : {c5}"); ok &= c5
+    # C6/C7 the INSIDE ratchet (§1.-176). A ratchet nobody has watched fail is not shipped, and
+    # THIS one exists because its absence hid a live regression -- so it gets the same treatment.
+    P6 = dict(defects=pin['defects'], unported=pin['unported'], totalgap=None,
+              inside=5, regressions={})
+    f, _ = run(base, ledger, P6, tok(base))   # base has exactly ONE INSIDE leg, pinned at 5
+    c6 = any(x.startswith('S5: INSIDE FELL 5 -> 1') for x in f)
+    print(f"  C6 INSIDE 1 against a pin of 5 -> FAIL : {c6}"); ok &= c6
+    P7 = dict(P6); P7['inside'] = None
+    f, _ = run(base, ledger, P7, tok(base)); c7 = any('INSIDE = 1 is not pinned' in x for x in f)
+    print(f"  C7 INSIDE unpinned -> FAIL : {c7}"); ok &= c7
     return ok
 
 def main():

@@ -288,9 +288,16 @@ llblocks = { ...
   ... % FROM component7 TO component5. ⛔ REMOVING A COMPONENT RENUMBERS EVERY LATER ONE, so a
   ... % surviving row can silently point at the WRONG state. Verified against the compiled
   ... % h_pac_consumption_component*_var_* names, not assumed.
-  'business_inv','h_pac_binv',        'AU_IB_NM_O',   {{'component2','AU_RKB_GAP','sigma_nm_w'}}; ...
-  'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_I_GAP','a_ih_uc_w'}, ...
-                                                   {'component3','AU_HD_GAP','a_ih_hd_w'}}; ...
+  ... % ⚠ M3/ib_nm 2026-08-26: the loose AU_RKB_GAP ll leg (@ sigma_nm_w) is replaced by ONE
+  ... % component carrying production's whole var_ib. AU_RKB_GAP stays a COMPANION member.
+  'business_inv','h_pac_binv',        'AU_IB_NM_O',   {{'component2','AU_IB_NM_HAT','au_binv_hat_w'}}; ...
+  ... % ⚠ M2/ih 2026-08-26: dwelling went 3 components -> 2. The two loose ll legs (AU_I_GAP @
+  ... % a_ih_uc_w, AU_HD_GAP @ a_ih_hd_w) are replaced by ONE carrying production's whole var_ih
+  ... % (aux_housing_inv.mod:171). AU_I_GAP and AU_HD_GAP remain COMPANION members -- they still
+  ... % predict, they just no longer decompose the target. ⛔ REMOVING A COMPONENT RENUMBERS THE
+  ... % SURVIVORS; this row was read from the compiled h_pac_ih_component*_var_* names, and the
+  ... % two asserts below now fail loudly rather than dying inside pval().
+  'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_IH_HAT','au_ih_hat_w'}}; ...
   ... % ⚠ M2/pQ 2026-08-26: prices went 6 components -> 2. Production's var_piQ_hat is ported as
   ... % ONE ll component (AU_PQ_HAT) in place of five loose legs, so a_pQ_w_w/i_w/y_w/pi_w/u_w are
   ... % all retired. ⭑ WALL 6 IS NOW MEASURING A DIFFERENT CHANNEL: the weight on this row is the
@@ -301,7 +308,10 @@ llblocks = { ...
   ... % P64 (R3): the exports/imports rows are GONE — trade is production's growth-form ECMs
   ... % since P64, not PAC hosts; there is no h_pac_x / h_pac_m mint to weigh any more. Their
   ... % stationary legs (gamma_x_w, gamma_m_w, chi_m_cyc_w) now sit INSIDE the O-objects.
-  'employment',  'h_pac_n',           'AU_N_O',       {{'component2','AU_Y_GAP','a_n_y_w'}} };
+  ... % ⚠ M3/n_nm 2026-08-26: the loose AU_Y_GAP ll leg (@ a_n_y_w, now RETIRED) is replaced by ONE
+  ... % component carrying production's whole var_n. AU_Y_GAP stays a COMPANION member.
+  'employment',  'h_pac_n',           'AU_N_O',       {{'component2','AU_N_HAT','au_n_hat_w'}} };
+
 ratio_wall = 1e-3;
 ok6 = true; ctrl_fires = true;
 for b = 1:size(llblocks,1)

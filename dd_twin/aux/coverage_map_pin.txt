@@ -44,8 +44,8 @@ ln_QN_nm_cyc | AU_QNM_CYC | PORT | mining-capital -> non-mining capacity spillov
 
 # ---- business investment (non-mining) ----------------------------------------------------------
 ln_ib_level_nm | AU_IB_NM | PORT | PAC host; speeds P57
-ib_hat | AU_IB_NM_TARGET | PARTIAL | the CES user-cost target; tau_CIT absent (UP-ib_nm)
-pac_expectation_pac_ib_nm | pe_ibnm_o+pe_rkb | SUBST | belief-companion class, as above
+ib_hat | AU_IB_NM_HAT | PORT | ⭑ M3 STAGE A: production's var_ib (aux_business_inv_nm.mod:192) ported as an EQUATION at rho_ib_aux = 0.694, with the sigma_nm_w = -sigma_nm/uc_k_ss bridge (P67C, NEVER /100). The LIVE target keeps its own form via the Zimic rename AU_IB_NM_TARGET_LIVE. ⚠ tau_CIT_gap remains a DATA: blocker (0.49 % of |h|)
+pac_expectation_pac_ib_nm | pe_ibnm_o+pe_ibhat | PARTIAL | ⭑ M3 STAGE A (§1.-176): the loose AU_RKB_GAP leg is replaced by ONE ll component carrying production's whole var_ib, on the SHARED BELIEF CORE. Check B REPRODUCED 5.29 -> 97.85 %, sign 1/1 -> 7/7. NOT `PORT`: the comparator is DORMANT (REGIME=0 runs kappa_pac_ib, au_pac.mod:2226), AU_Y_GAP still substitutes for yhat_nm (M3 STAGE B), tau_CIT_gap is a DATA: blocker, and AU_G_GAP is ADJUDICATED not reproduced
 rKB_hat | AU_RKB_GAP | PORT | the a_rKB_uc bridge corrected at P67C (§1.-163)
 i_10y | AU_I10Y_GAP | PARTIAL | production's term-structure form is not ported (ex PD-7); R-B3(a) model-consistent EH measured and closed at §1.-101/-108
 ln_ib_level | AU_IB | PORT | the M+NM aggregate identity
@@ -56,13 +56,13 @@ s_gap | AU_S_GAP | PARTIAL | ⛔ THREE of production's five legs NOT PORTED by d
 # ---- housing -----------------------------------------------------------------------------------
 ln_ih_level | AU_IH | PORT | PAC host; speeds P61
 ih_hat | AU_IH_TARGET | PARTIAL | a_ih_ph / a_ih_pnew / c_eg absent — P69, blocked on a dwelling-investment deflator (DATA)
-pac_expectation_pac_ih | pe_ih_o+pe_ih_igap+pe_ih_hd | SUBST | belief-companion class
+pac_expectation_pac_ih | pe_ih_o+pe_ih_hat | PARTIAL | ⭑ M3 STAGE A (§1.-176): the two loose ll legs are replaced by ONE component carrying production's whole var_ih, on the SHARED BELIEF CORE. Check B REPRODUCED 0.67 -> 86.04 %, sign 1/1 -> 7/7. NOT `PORT`: DORMANT comparator (kappa_pac_ih, au_pac.mod:2181) and 4 states still MISSING worth 13.7 % (yhat_nmk_gap/q_m_gap/yhat_dw_gap -> M3 STAGE B)
 hd_gap | AU_HD_GAP | PORT | housing-demand gap
 
 # ---- employment --------------------------------------------------------------------------------
 ln_n_level_nm | AU_N | PORT | PAC host
 n_hat | AU_N_TARGET | SUBST | ⛔ A DIFFERENT DRIVING OBJECT: production reads NON-MINING demand (yhat_nm_dem/w_qn_nm), the real wage and dln_pop_bar*a_n_pop; the twin reads the AGGREGATE output gap and AU_NSTAR_L only (§1.-168(3)/(4), ten mechanical scans)
-pac_expectation_pac_n_nm | pe_n_o+pe_n_ygap | SUBST | belief-companion class
+pac_expectation_pac_n_nm | pe_n_o+pe_n_hat | PARTIAL | ⭑ M3 STAGE A (§1.-176): the loose AU_Y_GAP leg is replaced by ONE component carrying production's whole var_n + var_dln_pop_bar, on the SHARED BELIEF CORE. Check B REPRODUCED 14.92 -> 99.99 %, sign 1/1 -> 8/8, MISSING 7 -> 0, every scored state at ratio 1.00. NOT `PORT`: the comparator is DORMANT (kappa_pac_n, au_pac.mod:2250) and AU_Y_GAP still substitutes for yhat_nm
 u_gap | AU_U_GAP | SUBST | ⛔ NOT THE SAME EQUATION: production's u_gap is an ACCOUNTING IDENTITY on a cyclical employment composite (-ln_n_level + phi_lfp*lfp_gap) reading no output gap; the twin's is an estimated Okun law on the aggregate output gap reading no employment object (§1.-168(2), 10/10 scans). The twin has NO participation object at all
 u_meas_rep | AU_U | PARTIAL | the measured rate; P40 C4 records the eps_ustar object break
 

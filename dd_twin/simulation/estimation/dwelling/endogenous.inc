@@ -1,9 +1,11 @@
 var
 	AU_HD_GAP
 	AU_IH
+	AU_IH_HAT
 	AU_IH_O
 	AU_IH_TARGET
 	AU_I_GAP
-	pe_ih_hd
-	pe_ih_igap
+	AU_PI_GAP
+	AU_Y_GAP
+	pe_ih_hat
 	pe_ih_o;

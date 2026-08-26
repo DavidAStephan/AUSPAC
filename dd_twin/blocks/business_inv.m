@@ -33,6 +33,41 @@ set_param_value('au_theta_kq',     pprod('theta_kq'));
 % are READ from model_object.json, never typed.
 set_param_value('au_uc_k_ss',      pprod('uc_k_ss'));
 set_param_value('sigma_nm_w',     -pprod('sigma_nm')/pprod('uc_k_ss'));
+
+% ---- THE BLOCK'S OWN TARGET LAW (production's var_ib) + the companion cross-link. PORTED.
+% ⚠ a_rKB_i and a_rKB_CIT are COMPANION-ONLY: model_object.json cannot see them, which is a
+% fact about that artefact, not about the model. Read from the READ-ONLY companion via psat().
+% ⭑ THE BRIDGE IS *uc_k_ss, NEVER *100 -- the P67C bridge (§1.-163) IN REVERSE. AU_RKB_GAP =
+% uc_k_ss*rKB_hat, so a coefficient landing ON AU_RKB_GAP scales UP by uc_k_ss. The /100 form
+% would understate it by 100/2.4739 = 40.4x, which is the exact error P67C corrected.
+set_param_value('au_rkb_i_belief', psat('aux_business_inv_nm.mod','a_rKB_i') * pprod('uc_k_ss'));
+set_param_value('rho_ib_aux_w',    pprod('rho_ib_aux'));
+assert(abs(pval('rho_ib_aux_w') + (1 - pval('rho_ib_aux_w')) - 1) < 1e-12 && ...
+       pval('rho_ib_aux_w') > 0 && pval('rho_ib_aux_w') < 1, ...
+    'var_ib: rho_ib_aux must lie in (0,1) with unit long-run weight -- production changed shape');
+assert(pval('au_binv_hat_w') == 1, 'var_ib: the ll component weight must be exactly 1');
+
+% ⚠ A SATELLITE-VS-LIVE DISCREPANCY, RECORDED, NOT ACTED ON (Check N S1's class, and
+% dynare/ is READ-ONLY so it is production's to adjudicate): the companion carries
+% sigma_nm = 0.545 while the compiled model carries 0.5366 -- a 1.6 % difference, far inside
+% Check B's 2x band, so it changes no verdict. The twin uses the COMPILED value above, because
+% the compiled model is this project's authority on model state. Recorded here so a future
+% ratio miss is not misattributed.
+sig_sat = psat('aux_business_inv_nm.mod','sigma_nm');
+if abs(sig_sat - pprod('sigma_nm')) > 1e-12
+    fprintf('business_inv: NOTE sigma_nm satellite %.4f vs compiled %.4f (Check N S1 class, recorded)\n', ...
+            sig_sat, pprod('sigma_nm'));
+end
+
+% ---- THE SHARED BELIEF CORE. Coefficients are generated literals, asserted anyway, because a
+% generated file that stops being regenerated is exactly this repo's staleness hazard.
+bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
+     && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
+     && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
+     && abs(pval('bc_kappa_pi_belief') - pprod('kappa_pi_belief')) < 1e-12 ...
+     && abs(pval('bc_okun_map') - pprod('okun_coeff')*(pprod('w_okun_m')+pprod('w_okun_nm')+pprod('w_okun_nmk'))*100) < 1e-12;
+assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model -- regenerate with make_belief_core.py');
+dbase = belief_core_dbase(dbase, pprod);
 % the declared lag state and the q-gap, with observed HISTORY on the dbase
 dln_ib = [NaN; diff(log(dbase.AU_IB_NM.data))];
 dbase.AU_DLN_IB1 = dseries([NaN; dln_ib(1:end-1)], dbase.dates(1), 'AU_DLN_IB1');
@@ -42,6 +77,25 @@ assert(isfinite(q_launch), 'P62: no finite launch value for the q-gap');
 set_param_value('au_q_gap_launch', q_launch);
 dbase.AU_Q_GAP = dseries(q_raw - q_launch, dbase.dates(1), 'AU_Q_GAP');
 assert(abs(dbase.AU_Q_GAP.data(find(isfinite(dbase.AU_Q_GAP.data),1,'last'))) < 1e-12, 'P62: AU_Q_GAP not zero at launch');
+
+% ---- AU_IB_NM_HAT: a CONSTRUCTED companion state, so PAC's NLS needs a history. Run its own
+% PORTED law on observed forcing (the AU_Q_GAP idiom), so the .m and the .mod cannot drift.
+% ⛔ A ZERO OR CONSTANT SERIES IS NOT AN ACCEPTABLE HISTORY -- it mints a loading of exactly
+% zero, Check J's class, and precisely the defect Check B found in mining's belief layer.
+rho_ibh   = pprod('rho_ib_aux');
+snw       = -pprod('sigma_nm') / pprod('uc_k_ss');          % == sigma_nm_w, rebuilt from source
+assert(abs(snw - pval('sigma_nm_w')) < 1e-12, 'AU_IB_NM_HAT history: sigma_nm_w rebuilt differently');
+force_ibh = dbase.AU_Y_GAP.data + snw * dbase.AU_RKB_GAP.data;
+ibh = nan(size(force_ibh));
+i0  = find(isfinite(force_ibh), 1);
+ibh(1:i0) = force_ibh(i0);                                   % stationary start: no launch transient
+for t = i0+1:numel(force_ibh)
+    if isfinite(force_ibh(t-1)), ibh(t) = rho_ibh*ibh(t-1) + (1-rho_ibh)*force_ibh(t-1);
+    else,                        ibh(t) = ibh(t-1); end
+end
+dbase.AU_IB_NM_HAT = dseries(ibh, dbase.dates(1), 'AU_IB_NM_HAT');
+assert(std(dbase.AU_IB_NM_HAT.data(isfinite(dbase.AU_IB_NM_HAT.data))) > 0, ...
+    'AU_IB_NM_HAT has no variation -- it would mint a loading of exactly zero');
 
 % Target: constant estimated, scale elasticity imposed at 1 (in the .mod). The DEMAND
 % ACCELERATOR is a HOST leg (au_binv_ygap) and is estimated by NLS with the rest of the
@@ -54,8 +108,24 @@ dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {},
 % Companion pair by SUR. Legitimate here, unlike on the mining block: the O-target's
 % growth and the user-cost gap are genuinely different series, so the cross-equation
 % residual covariance is nonsingular.
-sur(dbase, {'au_ib_nm_o_drift', 'au_ib_nm_o_ar_L1', 'au_rkb_ar_L1'}, ...
+% ⭑⭑ AMENDMENT A2 (M3 STAGE A, 2026-08-26): au_rkb_ar_L1 IS REMOVED FROM THE SUR AND PORTED.
+% It was ESTIMATED at 0.2946 where production's companion believes rho_rKB_aux = 0.162 -- a
+% 1.8x over-persistence that M2 Amendment 3 disclosed as OWED and did not pay. Two reasons it
+% is paid HERE and not deferred to M8:
+%   1. ⛔ ESTIMATING A PORTED LAW IS THE §1.-136 VIOLATION. AU_RKB_GAP's equation now carries
+%      production's own au_rkb_i_belief*AU_I_GAP(-1) leg, so fitting its own-lag on top of a
+%      ported term produces a hybrid that is neither production's law nor a clean native fit.
+%      The n_nm port dropped au_i_gap_ar_L1 from its SUR for exactly this reason.
+%   2. It was MEASURED as a contributor to this block's one wrong-signed loading. Re-running
+%      production's OWN h at the twin's 0.2946 (dd_twin/aux/regen_prod_h.py) moves h(g_gap)
+%      from +0.00061523 to +0.00044308 -- a 28 % erosion of the very loading that came out
+%      negative in the twin. ⚠ IT DOES NOT FLIP IT IN PRODUCTION'S ARITHMETIC, so this is a
+%      CONTRIBUTOR and NOT a demonstrated sole cause. Recorded as measured, not as diagnosis.
+sur(dbase, {'au_ib_nm_o_drift', 'au_ib_nm_o_ar_L1'}, ...
     {'AU_IB_NM_O', 'AU_RKB_GAP'}, 'AU_IB_NM_O', true, rangeOLS);
+nat_rkb_ar = pval('au_rkb_ar_L1');
+set_param_value('au_rkb_ar_L1', pprod('rho_rKB_aux'));
+assert(abs(pval('au_rkb_ar_L1') - pprod('rho_rKB_aux')) < 1e-12, 'A2: rho_rKB_aux did not land');
 
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -100,6 +170,15 @@ fprintf(fid, '  %-24s = %+.10f   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))\n', 'a
 fprintf(fid, '  %-24s = %+.10f   <- lambda_kacc on AU_Q_GAP(-1)\n', 'au_binv_kacc', pval('au_binv_kacc'));
 fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq', pval('au_theta_kq'));
 fprintf(fid, '  %-24s = %+.10f   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor\n', 'au_uc_k_ss', pval('au_uc_k_ss'));
+fprintf(fid, '  %-24s = %+.10f   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)\n', 'rho_ib_aux_w', pval('rho_ib_aux_w'));
+fprintf(fid, 'derived (from a SATELLITE value and a ported steady state):\n');
+fprintf(fid, '  %-24s = %+.10f   = a_rKB_i (%.4f, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (%.6f).\n', 'au_rkb_i_belief', pval('au_rkb_i_belief'), psat('aux_business_inv_nm.mod','a_rKB_i'), pprod('uc_k_ss'));
+fprintf(fid, '       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it\n');
+fprintf(fid, '       by 100/uc_k_ss = %.1fx. Without this cross-link the companion is DIAGONAL and every added\n', 100/pprod('uc_k_ss'));
+fprintf(fid, '       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).\n');
+fprintf(fid, 'imposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_binv_hat_w', pval('au_binv_hat_w'));
+fprintf(fid, '       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).\n');
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, 'derived (the q-gap''s launch value — a re-centring CONSTANT, no economics; P57 class):\n');
 fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)\n', 'au_q_gap_launch', pval('au_q_gap_launch'));
@@ -123,6 +202,10 @@ fprintf(fid, 'is blocks/financial.mod''s realized one under the SAME parameter n
 fprintf(fid, 'this line tagging 0.5073 as if live against financial''s 0.2498, §1.-102):\n');
 fprintf(fid, '  %-24s = %+.10f   (perceived AR(1) of the user-cost gap, companion only)\n', ...
         'au_rkb_ar_L1', pval('au_rkb_ar_L1'));
+fprintf(fid, '  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = %+.10f (was ESTIMATED %+.10f, %.2fx).\n', ...
+        pval('au_rkb_ar_L1'), nat_rkb_ar, nat_rkb_ar/pprod('rho_rKB_aux'));
+fprintf(fid, '  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists\n');
+fprintf(fid, '     in the twin dbase. Worth 0.49%% of this block''s |h|. NOT substituted; only a new series pays it.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (unit scale elasticity on AU_ELS_L)\n', 'au_binv_scale', pval('au_binv_scale'));
 fprintf(fid, '\n§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is\n');
@@ -207,8 +290,23 @@ fclose(fid);
 % target equation does not — and since the host now error-corrects to the target
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
+% ⛔ AU_IB_NM_HAT MUST be cherrypicked: its companion law is its ONLY law, so without it
+% aggregate() silently resolves it exogenous-from-dbase and the channel is DEAD while every
+% wall stays green (the AU_YH_RATIO case). ⛔ NO SHARED-CORE STATE is cherrypicked -- each has
+% a LIVE law in policy/supply/prices/financial/fiscal/mining and the joint model keeps those.
+% AU_IB_NM_TARGET_LIVE carries the Zimic rename and is what the joint model actually runs.
 cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_inv'), ...
-    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET', 'AU_DLN_IB1', 'AU_Q_GAP'}, false);
+    {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET_LIVE', 'AU_DLN_IB1', 'AU_Q_GAP', ...
+     'AU_IB_NM_HAT'}, false);
+
+% ⭑ The laws must ARRIVE, not just be listed: a missing cherrypick "does not fail loudly"
+% (§1.-99) and the mint reads PARAMETERS, so Check B would read GREEN over a dead channel.
+cp_dir = fullfile('..', 'simulation', 'estimation', 'business_inv');
+cp_txt = fileread(fullfile(cp_dir, 'model.inc'));
+cp_end = fileread(fullfile(cp_dir, 'endogenous.inc'));
+assert(contains(cp_txt, 'AU_IB_NM_HAT =') && contains(cp_end, 'AU_IB_NM_HAT'), ...
+    'cherrypick: AU_IB_NM_HAT has no law in the aggregated block -- the channel would be DEAD.');
+fprintf('cherrypick: AU_IB_NM_HAT arrived with its law\n');
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('business_inv block: estimated, cherrypicked\n');

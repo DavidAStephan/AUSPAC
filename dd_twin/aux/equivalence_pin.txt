@@ -84,12 +84,59 @@ DEFECT | eps_tot_perm | imports_pct             | OPEN | imports: twin +0.35169 
 # ⚠ A per-block RISE is still a finding. It is now expected to accompany a DEFECT fall, so the
 #   adjudication is: check the RETIRED list first, and if the rise is not matched by legs leaving
 #   DEFECT, it is a real regression.
+# ---------------------------------------------------------------------------------------------
+# M3 §2 ADJUDICATION 2026-08-26 (register §1.-176; driver WORKFLOW_dd_twin_M3_DORMANT_COMPARATOR.md
+# §2; PRINCIPAL RULED "re-pin, disclose the regression"). M2 left TWO per-block ratchets FAILING
+# ON PURPOSE for this session to adjudicate rather than silently re-baseline.
+#
+# ⭑ THE FULL TRANSITION SET — all TEN legs that moved between 70cbc41a (M1) and 55bb1d08 (M2).
+#   Measured by diffing dd_twin/parity/equivalence_legs.csv across the two commits, NOT inferred
+#   from the counts. Class totals: DEFECT 25 -> 26, UNPORTED 74 -> 73, INSIDE 12 -> 12.
+#
+#   IMPROVEMENTS (a TIER-1 sign miss was PAID; §1.-167(1) rules the per-block RISE EXPECTED):
+#     eps_c/business_investment_pct     DEFECT        -> UP:ib_nm    (+1 ib_nm)
+#     eps_s/consumption_pct             DEFECT        -> UP:wages    (+1 wages)
+#     eps_pibar_au/unemployment_gap_pp  UP:employment -> INSIDE      (-1 employment, TOTALGAP -1)
+#   TIGHTENINGS (an excuse was lost; shows as a WORSE score, which §1.-167(1) rules CORRECT):
+#     eps_pibar_au/gdp_pct              UP:ib_nm      -> DEFECT      (-1 ib_nm, +1 DEFECT)
+#     eps_tot_perm/govt_consumption_pct UP:fiscal     -> DEFECT      (-1 fiscal, +1 DEFECT)
+#     eps_wdr/gdp_pct                   UP:fiscal     -> DEFECT      (-1 fiscal, +1 DEFECT)
+#   RE-ATTRIBUTIONS (block-to-block, no tier change, net ZERO across blocks):
+#     eps_i/gdp_pct                     UP:exports    -> UP:ib_nm
+#     eps_tot_perm/gdp_pct              UP:imports    -> UP:mining
+#     eps_ustar/consumption_pct         UP:supply     -> UP:wages
+#   ⛔ REGRESSION — ONE, and it is NOT licensed by §1.-167(1):
+#     eps_i/consumption_pct             INSIDE        -> UP:wages    (+1 wages, TOTALGAP +1)
+#
+#   ⇒ unported:ib_nm 7 -> 8 RECONCILES EXACTLY: +1 improvement, +1 re-attribution, -1 tightening.
+#     ADJUDICATED EXPECTED under §1.-167(1). No regression component. Re-pinned at 8.
+#   ⇒ unported:wages 2 -> 5 RECONCILES EXACTLY: +1 improvement, +1 re-attribution, +1 REGRESSION.
+#     TWO THIRDS legitimate; the third is a leg that LEFT THE CERTIFICATE BAND. Re-pinned at 5
+#     ON THE PRINCIPAL'S RULING, with the regression recorded below as an OPEN finding in its
+#     own right. ⚠ Re-pinning is NOT an adjudication of that leg — it is pinned so the guard
+#     fires on the NEXT case, and the leg is tracked as REGRESSION-OPEN, not as licensed.
+#
+# ⛔⛔ A GUARD DEFECT FOUND BY DOING THIS ARITHMETIC, AND IT IS THE REASON THE REGRESSION WAS
+#   INVISIBLE. This pin's own text claims TOTALGAP "is a STRICTER guard than the per-block set
+#   alone because it fires on an INSIDE -> DEFECT regression that no per-block count would show."
+#   IT DOES NOT FIRE HERE. TOTALGAP = DEFECT + UNPORTED nets an INSIDE LOSS against an INSIDE
+#   GAIN: eps_i/consumption_pct left INSIDE (+1) in the SAME PASS as eps_pibar_au/unemployment_
+#   gap_pp reached INSIDE (-1), so TOTALGAP stayed at 99 BY CANCELLATION, NOT BY STASIS. A pass
+#   that loses five INSIDE legs and gains five reads as no change on every quantity Check Z pins.
+#   ⭑ TOTALGAP IS MONOTONE IN THE RIGHT DIRECTION BUT IS NOT INJECTIVE, and the claim above is
+#   CORRECTED, not deleted. The missing quantity is the INSIDE count itself, which Check Z
+#   computes (S1 field 1) and does NOT ratchet. Fixed in this pass: INSIDE is now pinned.
+# ---------------------------------------------------------------------------------------------
+# REGRESSION | shock | leg | status | note      a leg that LEFT the certificate band. Not licensed,
+#                                               not a DEFECT (its TIER-1 sign is still paid).
+REGRESSION | eps_i | consumption_pct | OPEN | INSIDE -> ATTRIBUTED(unported:wages) at M2. cert -0.727621 @Q10 against twin -0.626948 @Q14 (86 % of magnitude, 4 quarters late), lr -0.14892, tiers 23 missed. ⚠ CAUSE NOT DIAGNOSED — M2 re-minted c/pQ_nm/ib_m and this leg reads the wages->pQ chain; it may be M3 content (the AU_Y_GAP-for-yhat_nm substitution, measured 2.06x in c) rather than a repairable defect. Do NOT re-pin it INSIDE without a measurement.
+
 UNPORTED | mining                | 1
-UNPORTED | ib_nm                 | 7
+UNPORTED | ib_nm                 | 8
 UNPORTED | employment            | 15
 UNPORTED | housing               | 7
 UNPORTED | pQ                    | 8
-UNPORTED | wages                 | 2
+UNPORTED | wages                 | 5
 UNPORTED | exports               | 4
 UNPORTED | imports               | 5
 UNPORTED | fiscal                | 10
@@ -103,6 +150,64 @@ UNPORTED | consumption-remainder | 1
 #   DEFECT -> ATTRIBUTED(unported) leaves it unchanged; a leg reaching INSIDE or a RATIFIED entry
 #   LOWERS it; an INSIDE -> DEFECT regression RAISES it; and removing a stale ledger excuse RAISES
 #   it, which is CORRECT and is what R4 (§1.-156) did with no model change.
+# =============================================================================================
+# ⛔⛔ M3 STAGE A, 2026-08-26 (register §1.-176): **TWO RATCHETS ARE LEFT FAILING ON PURPOSE**,
+# exactly as M2 left two for this session. Raising a monotone ratchet is a LOOSENING, not a
+# measurement, and re-pinning TOTALGAP or INSIDE upward is a decision reserved to the principal.
+# The full arithmetic is here so the decision is made on evidence, not on a summary.
+#
+#   TOTALGAP  99 -> 103   (DEFECT 26 -> 31, UNPORTED 73 -> 72)     ✗ S4
+#   INSIDE    12 -> 8     (four legs LEFT the certificate band)     ✗ S5
+#
+# ⭑ S5 IS THE RATCHET THIS SESSION BUILT, AND IT FIRED ON ITS FIRST REAL USE, catching exactly
+#   the class it was built for. TOTALGAP also rose this time, so S5 was not strictly necessary
+#   here -- but it is S5 that says WHICH legs left the band, and at M2 the same four-in/four-out
+#   churn would have been invisible.
+#
+# ALL TWELVE MOVEMENTS, from git HEAD (20aebcba = M2) to this tree:
+#   LEFT the band (INSIDE -> attributed):
+#     eps_c/dwelling_investment_pct          INSIDE -> UP:housing
+#     eps_pibar_au/unemployment_gap_pp       INSIDE -> UP:employment
+#     eps_pop_bar/gdp_pct                    INSIDE -> UP:exports
+#     eps_pop_bar/imports_pct                INSIDE -> UP:imports
+#   became DEFECT (lost an attribution):
+#     eps_c/business_investment_pct          UP:ib_nm   -> DEFECT
+#     eps_g/dwelling_investment_pct          UP:housing -> DEFECT
+#     eps_pibar_au/dwelling_investment_pct   UP:housing -> DEFECT
+#     eps_tot_perm/dwelling_investment_pct   UP:housing -> DEFECT
+#     eps_wdr/dwelling_investment_pct        UP:housing -> DEFECT
+#     eps_wdr/imports_pct                    UP:imports -> DEFECT
+#   improved:
+#     eps_s/dwelling_investment_pct          DEFECT -> UP:housing
+#   re-attributed:
+#     eps_pop_bar/consumption_pct            UP:consumption-remainder -> UP:supply
+#
+# ⭑⭑⭑ THE PATTERN IS THE OPPOSITE OF M2'S, AND IT IS THE MOST INFORMATIVE THING HERE.
+#   §1.-173(6) recorded of the M2 amendments: "ACROSS BOTH AMENDMENTS AND THREE DISTINCT BELIEF
+#   VECTORS, NOT ONE NEW DEFECT WAS A BUSINESS-INVESTMENT LEG -- the ported block's own four legs
+#   never moved." Here **FIVE of the six new DEFECTs are `dwelling_investment_pct` and the sixth
+#   is `eps_c/business_investment_pct`** -- i.e. they land SQUARELY ON THE BLOCKS THAT WERE
+#   PORTED (ih 0.67 -> 86.04 %, ib_nm 5.29 -> 97.85 %). The belief port is now moving the blocks
+#   it ported instead of moving unrelated ones.
+#   ⇒ This is §1.-136's own thesis showing up as a measurement rather than a hypothesis: the
+#   twin's LIVE speeds were ESTIMATED against a weightless companion, so correcting the companion
+#   breaks a compensation that was doing real work -- ON THAT BLOCK'S OWN LEGS. It is expected to
+#   recover only at M8's re-estimation, which is phase two by the principal's own ruling.
+#
+# ⚠ THIS WAS PRE-REGISTERED AND IS **NOT** A KILL CLAUSE. PORT_SPEC_ib_nm.md §8 P6 and
+#   PORT_SPEC_n_nm.md §7 P7 both predict "TOTALGAP gets WORSE", both state it does not gate
+#   (workflow R2), and P6 adds: "⛔ It is NOT a kill clause and must not be used as one."
+#   Nothing was tuned to recover the number, and no ratchet was raised to hide it.
+#
+# ⚖ THE PRINCIPAL'S DECISION, and it is the same shape as §1.-167(1): a TIGHTENING that shows as
+#   a worse score is correct and the ratchets should be re-pinned; a genuine regression should
+#   not be. The four INSIDE departures are the ones that need adjudicating individually --
+#   `eps_pop_bar/gdp_pct` and `eps_pop_bar/imports_pct` in particular, because eps_pop_bar is the
+#   shock whose belief channel this port changed most (a_n_pop = 1 is the largest loading in
+#   var_n and it was previously absent from the twin entirely).
+# =============================================================================================
+
+INSIDE | 12
 TOTALGAP | 99
 
 # ---------------------------------------------------------------------------------------------

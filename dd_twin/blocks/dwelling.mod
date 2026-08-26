@@ -67,26 +67,43 @@ AU_IH
 AU_IH_O
 AU_IH_tmp
 AU_IH_TARGET
-AU_I_GAP
+AU_IH_TARGET_tmp
 AU_HD_GAP
+// The block's OWN target law, ported as an EQUATION (see below). 49.3 % of production's
+// h_pac_ih_* weight sits on ih_hat, and the shared core cannot supply it.
+AU_IH_HAT
+// ⚠ AU_I_GAP IS NO LONGER DECLARED HERE. The SHARED BELIEF CORE supplies it, with
+// production's real b_i_gap law (au_pac.mod:2097) instead of the bare AR(1) this block
+// used to carry. See the include below.
 ;
+
+// ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME 19
+// states rebuilt six times, so it is built ONCE and included. GENERATED from the compiled
+// production model by dd_twin/aux/make_belief_core.py -- never edited here.
+@#include "belief_core_decl.inc"
+
 
 varexo
 AU_POP_L
-AU_Y_GAP
+// ⚠ AU_Y_GAP moved from varexo to the CORE's endogenous set: a var_model member must be
+// endogenous. NOT cherrypicked, so the joint model keeps supply.mod's LIVE law.
 AU_YER
 AU_ELS_L
 res_AU_IH
 res_AU_IH_O
-res_AU_I_GAP
 res_AU_HD_GAP
+res_b_ihhat
 ;
 
 parameters
 au_ih_o_drift
 au_ih_o_ar_L1
-au_i_gap_ar_L1
 au_hd_gap_ar_L1
+au_ih_hat_rho
+au_ih_hat_y
+au_ih_hat_i
+au_ih_hat_pi
+au_ih_hat_w
 au_dwl_tar_const
 @#for el in pac_params
 @{el}
@@ -103,9 +120,19 @@ au_ih_pop
 @{pac_params[el]} = @{pac_vals[el]};
 @#endfor
 
+au_ih_hat_rho    = 0.699;   // = rho_ih_aux; SET by dwelling.m from the compiled model
+au_ih_hat_y      = 0.301;   // = a_ih_y;     SET by dwelling.m
+// ⭑ THE RATE / INFLATION PAIR OF production's var_ih. SET by dwelling.m FROM THE SATELLITE
+// (psat), never from the compiled model -- see the equation comment below and psat.m.
+au_ih_hat_i      = -0.004966;  // = aux_housing_inv.mod:110 a_ih_i
+au_ih_hat_pi     =  0.003132;  // = aux_housing_inv.mod:110 a_ih_pi
+// The ll component's target weight. It is 1 by construction — production's companion target
+// IS ih_hat — but it is written as a NAMED parameter rather than a literal so that the pilot's
+// WALL 6 (the twin-side zero-loaded-channel guard) can read it, as it does for every other
+// block's ll component. A literal 1 would make this channel invisible to that guard.
+au_ih_hat_w      = 1.0;
 au_ih_o_drift    = 0.005;
 au_ih_o_ar_L1    = 0.30;
-au_i_gap_ar_L1   = 0.90;
 au_hd_gap_ar_L1  = 0.70;
 au_dwl_tar_const = 0.0;
 
@@ -149,7 +176,12 @@ a_ih_hd_w    = 0.301;
 // block, and it is deliberately NOT cherrypicked: the realized law is the policy
 // block's AR(2) and the belief/realized wedge is structural, not an oversight
 // (§1.-72, and see pval_block.m).
-var_model(model_name = esat_ih, eqtags = ['AU_IH_O', 'AU_I_GAP', 'AU_HD_GAP']);
+@#include "belief_core_vals.inc"
+
+// The companion is now the SHARED CORE plus this block's own two states. Production's
+// h_pac_ih_* spans 20 states -- 19 shared core + ih_hat -- against the 3 this block carried,
+// which is why its REPRODUCED score was 1.1 % (Check B, register 1.-173(7)).
+var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
 
@@ -162,12 +194,18 @@ pac_target_info(pac_ih);
     kind dd;
     growth diff(AU_IH_O(-1));
 
-  component AU_I_GAP;
-    auxname pe_ih_igap;
-    kind ll;
-
-  component AU_HD_GAP;
-    auxname pe_ih_hd;
+  // ⭑ THE BLOCK'S OWN TARGET LAW, as ONE ll component. It replaces the two loose legs that
+  // stood here (pe_ih_igap on AU_I_GAP, pe_ih_hd on AU_HD_GAP), and the reason is MEASURED:
+  // with the shared core in and this component absent, Check B put AU_Y_GAP's effective
+  // loading at -0.001651 against production's +0.064574 — the WRONG SIGN — because the gap
+  // reached the target only through the contractionary user-cost route. The identical failure
+  // and the identical fix were measured on business investment (DECISION_RULE_M2.md §12.1/§13.1):
+  // adding the right TERM in the wrong STRUCTURE is not a port; production's target PARTIALLY
+  // ADJUSTS toward its forcing and that is what has to be ported.
+  // ⚠ AU_I_GAP and AU_HD_GAP remain COMPANION MEMBERS — they predict, they just no longer
+  // decompose the target.
+  component AU_IH_HAT;
+    auxname pe_ih_hat;
     kind ll;
 
 end;
@@ -180,9 +218,13 @@ model;
   [name='AU_IH_O']
   diff(AU_IH_O) = au_ih_o_drift + au_ih_o_ar_L1*diff(AU_IH_O(-1)) + res_AU_IH_O;
 
-  // Perceived law of the real rate gap (the housing user cost's driver).
-  [name='AU_I_GAP']
-  AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
+  // ⛔ THE BARE AR(1) THAT STOOD HERE IS GONE. It was
+  //       AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
+  // -- a state whose law read NOTHING. A companion state carries weight only if it PREDICTS
+  // the target's components, so a DIAGONAL companion mints cross-state h of exactly zero,
+  // which is what 1.-97 measured and 1.-173(4) explains. The shared core replaces it with
+  // production's own b_i_gap law.
+  @#include "belief_core_eqns.inc"
 
   // Perceived law of the SCARCITY gap, an AR(1) — and, like AU_I_GAP above, this is the
   // PERCEIVED law and is deliberately NOT cherrypicked (§1.-96). The REALIZED law is
@@ -197,10 +239,52 @@ model;
   [name='AU_HD_GAP']
   AU_HD_GAP = au_hd_gap_ar_L1*AU_HD_GAP(-1) + res_AU_HD_GAP;
 
-  // The COMPOSITE target: trending desired scale plus the housing user-cost gap.
-  // Components only (the target equation admits nothing else).
+  // ⭑ production's var_ih (aux_housing_inv.mod:171), VERBATIM in the twin's namespace:
+  //     ih_hat = rho_ih_aux*ih_hat(-1)
+  //            + a_ih_y*(w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1)
+  //                      + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1))
+  //            + a_ih_i*i_gap(-1) + a_ih_pi*pi_au_gap(-1) + a_ih_u*u_gap(-1)
+  //
+  // ⛔⛔ THE COMMENT THAT STOOD HERE WAS WRONG AND IS WITHDRAWN. It read: "with a_ih_i =
+  // a_ih_pi = a_ih_u = 0 in the compiled model, so the rate/inflation/slack legs are DEAD BY
+  // PRODUCTION'S OWN VALUES and are not written". That reads the LIVE model's values for a
+  // BELIEF equation, and the register says it is the wrong reading
+  // (dynare/aux/satellite_fidelity_pin.txt:57-58, Check N, adjudicated 2026-08-14):
+  //   "Live a_ih_i is RETIRED to 0 (XM-H1) because the live housing target routes the rate
+  //    through the composite uc_h_gap. The COMPANION does NOT carry uc_h_gap, so it reproduces
+  //    the same channel through the legs the live model retired ... Divergent by construction."
+  // In the SATELLITE those legs are LIVE: a_ih_i = -0.004966, a_ih_pi = +0.003132
+  // (aux_housing_inv.mod:110). The twin already carries the identical number by a second route --
+  // a_ih_uc_w = a_ih_uc/100 = -0.004966 -- the same object twice. Omitting them was a PORT ERROR;
+  // restoring them is a PORT, not a tune (PORT_SPEC_ih.md §B.2).
+  // ⚠ a_ih_u = 0 EXACTLY in BOTH models, so the slack leg is genuinely not written.
+  // ⚠ DISCLOSED: adding a_ih_pi does NOT improve the score against the frozen literal (it moves
+  // AU_PI_GAP 0.36x -> 2.37x) and lands at 1.07x against the correctly-discounted comparator.
+  // It is here because it is in production's equation. FIDELITY, NOT SCORE.
+  //
+  // rho_ih_aux + a_ih_y = 0.699 + 0.301 = 1 EXACTLY: a partial adjustment with UNIT long-run
+  // weight on the gap, the same shape as var_ib. The four-sector VA-weighted combo maps onto
+  // the aggregate AU_Y_GAP while nmk/dw are unbuilt — DISCLOSED, and M3 replaces it.
+  // ⛔ THE WEIGHTED VARIANT a_ih_y*w_qn_nm WAS REFUSED (PORT_SPEC_ih.md §B.1): it scores best
+  // (REPRODUCED 26.08 %) and it DISCARDS 40 % of production's income elasticity and breaks the
+  // unit-LR restriction a_ih_y == 1 - rho_ih_aux that the assert below enforces. The only
+  // argument for it was the score.
+  [name='AU_IH_HAT']
+  AU_IH_HAT = au_ih_hat_rho*AU_IH_HAT(-1) + au_ih_hat_y*AU_Y_GAP(-1)
+            + au_ih_hat_i*AU_I_GAP(-1) + au_ih_hat_pi*AU_PI_GAP(-1) + res_b_ihhat;
+
+  // The COMPOSITE target, BELIEF form — what the mint sees.
   [name='AU_IH_TARGET']
-  AU_IH_TARGET = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP;
+  AU_IH_TARGET = AU_IH_O + au_ih_hat_w*AU_IH_HAT;
+
+  // ⛔ THE LIVE TARGET, unchanged from what this block has always shipped. Production's LIVE
+  // ih_hat (au_pac.mod:2192) carries the housing user-cost and scarcity legs (a_ih_uc, a_ih_hd)
+  // that its COMPANION does not, so belief and live differ BY DESIGN and the mint must see only
+  // the belief form. Cherrypicked via the Zimic rename; P48 measured what happens when a belief
+  // target leaks into the live one — consumption "exploded to +3.35 % @Q60 and PARITY 1/2/3
+  // walls failed" (consumption.mod:283).
+  [name='AU_IH_TARGET_LIVE', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
+  AU_IH_TARGET_tmp = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP;
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
   // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the

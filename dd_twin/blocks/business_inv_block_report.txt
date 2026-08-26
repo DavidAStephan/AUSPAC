@@ -1,5 +1,5 @@
 dd-twin non-mining business investment — COMPOSITE (Design II) target
-run stamp: 2026-08-26 20:39:20
+run stamp: 2026-08-26 21:34:10
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 form: Design II BECAUSE production's sigma_nm = 0.5366 is LIVE — the target
@@ -13,13 +13,22 @@ carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block rulin
   au_binv_kacc             = +0.0500000000   <- lambda_kacc on AU_Q_GAP(-1)
   au_theta_kq              = +0.8255384615   <- theta_kq (inside AU_Q_GAP)
   au_uc_k_ss               = +2.4739080000   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor
+  rho_ib_aux_w             = +0.6940000000   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)
+derived (from a SATELLITE value and a ported steady state):
+  au_rkb_i_belief          = +0.5986857360   = a_rKB_i (0.2420, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (2.473908).
+       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it
+       by 100/uc_k_ss = 40.4x. Without this cross-link the companion is DIAGONAL and every added
+       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).
+imposed (disclosed):
+  au_binv_hat_w            = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
+       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).
   PORT LANDED (live values equal production's to 1e-12) : true
 derived (the q-gap's launch value — a re-centring CONSTANT, no economics; P57 class):
   au_q_gap_launch          = +0.4859619118   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_binv native +0.0089704418   ported +0.0960000000   ratio 10.70x
-  au_ib_nm_pac_L1 native -0.2087283670   ported +0.3300000000
-  au_binv_ygap    native +0.9476451087   ported +1.1835334477
+  au_ecm_pac_binv native +0.0258450629   ported +0.0960000000   ratio 3.71x
+  au_ib_nm_pac_L1 native -0.2042724197   ported +0.3300000000
+  au_binv_ygap    native +0.9486242134   ported +1.1835334477
 ⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production's ln_K_nm is
   non-mining. AU_RKB_GAP/uc_k_ss = 2.473908 stands for rKB_hat (the bridge, sigma_nm_w).
   ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities
@@ -30,13 +39,16 @@ NOT PORTED, S-3: rho_ib_aux +0.6940 (target AR; LR 3.27x impact); tau_CIT_gap (n
 
 estimated:
   au_binv_tar_const        = -4.7855451234
-  au_ib_nm_o_drift         = +0.0070323272
-  au_ib_nm_o_ar_L1         = +0.0846313513
+  au_ib_nm_o_drift         = +0.0062221600
+  au_ib_nm_o_ar_L1         = +0.1348071904
 
 perceived companion law (estimated here, NOT cherrypicked — the LIVE AU_RKB_GAP law
 is blocks/financial.mod's realized one under the SAME parameter name; Check V found
 this line tagging 0.5073 as if live against financial's 0.2498, §1.-102):
-  au_rkb_ar_L1             = +0.5073391570   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1             = +0.1620000000   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = +0.1620000000 (was ESTIMATED +0.9000000000, 5.56x).
+  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists
+     in the twin dbase. Worth 0.49% of this block's |h|. NOT substituted; only a new series pays it.
 
 imposed (disclosed):
   au_binv_scale            = +1.0000000000   (unit scale elasticity on AU_ELS_L)
@@ -86,18 +98,57 @@ POTENTIAL non-market output) as the scale driver, and a real 10y gap for the rea
 WACC. The twin's target therefore inherits demand cycles production's does not.
 
 minted PAC expectation parameters:
-  h_pac_binv_component1_constant                       = +0.0046139207645814
-  h_pac_binv_component1_var_AUX_DIFF_10_lag_1          = +0.0087859548041948
+  h_pac_binv_component1_constant                       = +0.0042765860718641
+  h_pac_binv_component1_var_AUX_DIFF_10_lag_1          = +0.0147004398709975
   h_pac_binv_component1_var_AU_RKB_GAP_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_Y_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PI_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_U_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_QM_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_G_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_US_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_DPCOM_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PIBAR_lag_1             = +0.0000000000000000
   pac_binv_component1_pac_growth_neutrality_correction = +0.0606392595621305
   h_pac_binv_component2_constant                       = +0.0000000000000000
   h_pac_binv_component2_var_AUX_DIFF_10_lag_1          = +0.0000000000000000
-  h_pac_binv_component2_var_AU_RKB_GAP_lag_1           = +0.0111981608913596
+  h_pac_binv_component2_var_AU_RKB_GAP_lag_1           = -0.0025972934407147
+  h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1         = +0.0228782713017992
+  h_pac_binv_component2_var_AU_Y_GAP_lag_1             = +0.0081244871448414
+  h_pac_binv_component2_var_AU_I_GAP_lag_1             = -0.0070479958668952
+  h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component2_var_AU_PI_GAP_lag_1            = -0.0002297978080707
+  h_pac_binv_component2_var_AU_U_GAP_lag_1             = +0.0007507497824737
+  h_pac_binv_component2_var_AU_QM_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component2_var_AU_S_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component2_var_AU_G_GAP_lag_1             = -0.0000475844646898
+  h_pac_binv_component2_var_AU_YHAT_US_lag_1           = -0.0000000489287815
+  h_pac_binv_component2_var_AU_DPCOM_lag_1             = -0.0001316399072674
+  h_pac_binv_component2_var_AU_PIBAR_lag_1             = +0.0000000000000000
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (26-Aug-2026 20:39:20).
-h_pac_binv_component1_constant+sigma_nm_w*h_pac_binv_component2_constant + (h_pac_binv_component1_var_AUX_DIFF_10_lag_1+sigma_nm_w*h_pac_binv_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IB_NM_O(-1))
- + (h_pac_binv_component1_var_AU_RKB_GAP_lag_1+sigma_nm_w*h_pac_binv_component2_var_AU_RKB_GAP_lag_1)*AU_RKB_GAP(-1)
+// This file has been generated by Dynare (26-Aug-2026 21:34:10).
+h_pac_binv_component1_constant+au_binv_hat_w*h_pac_binv_component2_constant + (h_pac_binv_component1_var_AUX_DIFF_10_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IB_NM_O(-1))
+ + (h_pac_binv_component1_var_AU_RKB_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_RKB_GAP_lag_1)*AU_RKB_GAP(-1)
+ + (h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1)*AU_IB_NM_HAT(-1)
+ + (h_pac_binv_component1_var_AU_Y_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_PI_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_binv_component1_var_AU_U_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_binv_component1_var_AU_QM_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_G_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_US_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_binv_component1_var_AU_DPCOM_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_binv_component1_var_AU_PIBAR_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
 
 
 pac.print on the composite target succeeded: true

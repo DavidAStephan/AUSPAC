@@ -1,5 +1,5 @@
 dd-twin employment — SIMPLE kind=dd PAC target (production's n_nm)
-run stamp: 2026-08-26 20:39:23
+run stamp: 2026-08-26 21:33:58
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 declared kind =    (§1.-46: never left to inference, even where inference agrees)
@@ -26,15 +26,30 @@ the case that gives the ruling a THIRD outcome:
   au_n_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
   au_n_pac_L3              = +0.0201000000   <- b3_n (third lag; b4_n = 0 asserted)
   au_n_ygap_sr             = -0.0396226415   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)
-  a_n_y_w                  = +0.4408233276   <- a_n_y / w_qn_nm  ⚠ CORRECTION: was typed 0.257 without the 1/w_qn_nm
+  au_n_hat_rho             = +0.7430000000   <- rho_n_aux (var_n own lag)
+  au_n_hat_y               = +0.2570000000   <- a_n_y  ⚠ CONVENTION CHANGE, not a correction: the retired a_n_y_w was
+       a_n_y/w_qn_nm = 0.2570/0.5830 = 0.4408, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a
+       VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm
+       directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of 1.715x.
+  au_n_hat_pop             = +1.0000000000   <- a_n_pop, EXACTLY 1, NO /100 (dln_pop_bar is FRACTION)
+  au_n_dpop_rho            = +0.5579000000   <- rho_pop (DEMEANED dln(WAP/ERP); the §1.-99 kill regressed a NON-demeaned
+       series and got 0.9863 -- structurally void now that rho_pop is a ported literal)
+imposed (disclosed):
+  au_n_hat_w               = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
+       pilot_gate WALL 6 can read the channel.
+  ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production's dln_pop_bar is a TREND.
+       Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.
+       std(AU_DPOP_BAR) = 1.232e-03 (KILL-3 floor 1e-5)
   au_n_dy                  = +0.0000000000   <- RETIRED: production has no GDP-growth host leg
   PORT LANDED (live values equal production's to 1e-12) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_n  native +0.0896894073   ported +0.5034000000   ratio 5.61x
-  au_n_pac_L1   native +0.1456834369   ported +0.2391000000
-  au_n_dy       native +0.3605765740   retired 0
+  au_ecm_pac_n  native +0.0659234409   ported +0.5034000000   ratio 7.64x
+  au_n_pac_L1   native +0.1626888484   ported +0.2391000000
+  au_n_dy       native +0.3683372905   retired 0
 NOT PORTED, S-3, sized: rho_n_aux +0.7430 (target AR; LR gap response 1/(1-rho) = 3.89x impact — the pQ
-  S-3(a) class); a_n_pop +1.0000 (§1.-99 KILLED, licensed on eps_pop_bar); a_n_rw -0.0159 on AU_RW_L(-1)
+  S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:
+  it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.
+  a_n_rw -0.0159 on AU_RW_L(-1) is STILL NOT PORTED -- M4 (the real wage is entangled with employment).
   (a marginal kind-ll contribution; recorded, not risked).
 
 estimated:
@@ -42,7 +57,6 @@ estimated:
   au_emp_scale             = +0.9968980400
   au_n_o_drift             = +0.0044309079
   au_n_o_ar_L1             = +0.0766456380
-  au_ygap_ar_L1            = +0.8500000000
 
 ⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.
 Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was
@@ -93,16 +107,55 @@ side and does not feed back into it until wages migrate.
 minted PAC expectation parameters:
   h_pac_n_component1_constant                          = +0.0034663914199255
   h_pac_n_component1_var_AUX_DIFF_10_lag_1             = +0.0400642580938261
+  h_pac_n_component1_var_AU_N_HAT_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_DPOP_BAR_lag_1             = +0.0000000000000000
   h_pac_n_component1_var_AU_Y_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_I_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_I_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_n_component1_var_AU_PI_GAP_lag_1               = +0.0000000000000000
+  h_pac_n_component1_var_AU_U_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_QM_GAP_lag_1               = +0.0000000000000000
+  h_pac_n_component1_var_AU_S_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_S_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_n_component1_var_AU_G_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_YHAT_US_lag_1              = +0.0000000000000000
+  h_pac_n_component1_var_AU_DPCOM_lag_1                = +0.0000000000000000
+  h_pac_n_component1_var_AU_PIBAR_lag_1                = +0.0000000000000000
   pac_n_component1_pac_growth_neutrality_correction    = -0.0015235851584219
   h_pac_n_component2_constant                          = +0.0000000000000000
   h_pac_n_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
-  h_pac_n_component2_var_AU_Y_GAP_lag_1                = +0.3935199592525050
+  h_pac_n_component2_var_AU_N_HAT_lag_1                = +0.3218655722649503
+  h_pac_n_component2_var_AU_DPOP_BAR_lag_1             = +0.5856872540991503
+  h_pac_n_component2_var_AU_Y_GAP_lag_1                = +0.1596915812076602
+  h_pac_n_component2_var_AU_I_GAP_lag_1                = -0.0002938551872083
+  h_pac_n_component2_var_AU_I_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_n_component2_var_AU_PI_GAP_lag_1               = +0.0003126279673617
+  h_pac_n_component2_var_AU_U_GAP_lag_1                = -0.0000042783274665
+  h_pac_n_component2_var_AU_QM_GAP_lag_1               = +0.0000000000000000
+  h_pac_n_component2_var_AU_S_GAP_lag_1                = +0.0000000000000000
+  h_pac_n_component2_var_AU_S_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_n_component2_var_AU_G_GAP_lag_1                = +0.0021057933709646
+  h_pac_n_component2_var_AU_YHAT_US_lag_1              = +0.0000023417840163
+  h_pac_n_component2_var_AU_DPCOM_lag_1                = +0.0000173791422428
+  h_pac_n_component2_var_AU_PIBAR_lag_1                = +0.0000000000000000
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (26-Aug-2026 20:39:23).
-h_pac_n_component1_constant+a_n_y_w*h_pac_n_component2_constant + (h_pac_n_component1_var_AUX_DIFF_10_lag_1+a_n_y_w*h_pac_n_component2_var_AUX_DIFF_10_lag_1)*diff(AU_N_O(-1))
- + (h_pac_n_component1_var_AU_Y_GAP_lag_1+a_n_y_w*h_pac_n_component2_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+// This file has been generated by Dynare (26-Aug-2026 21:33:58).
+h_pac_n_component1_constant+au_n_hat_w*h_pac_n_component2_constant + (h_pac_n_component1_var_AUX_DIFF_10_lag_1+au_n_hat_w*h_pac_n_component2_var_AUX_DIFF_10_lag_1)*diff(AU_N_O(-1))
+ + (h_pac_n_component1_var_AU_N_HAT_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_N_HAT_lag_1)*AU_N_HAT(-1)
+ + (h_pac_n_component1_var_AU_DPOP_BAR_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_DPOP_BAR_lag_1)*AU_DPOP_BAR(-1)
+ + (h_pac_n_component1_var_AU_Y_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_Y_GAP_lag_1)*AU_Y_GAP(-1)
+ + (h_pac_n_component1_var_AU_I_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_n_component1_var_AU_I_GAP_LAG_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_n_component1_var_AU_PI_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_n_component1_var_AU_U_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_n_component1_var_AU_QM_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_n_component1_var_AU_S_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_n_component1_var_AU_S_GAP_LAG_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_n_component1_var_AU_G_GAP_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_n_component1_var_AU_YHAT_US_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_n_component1_var_AU_DPCOM_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_n_component1_var_AU_PIBAR_lag_1+au_n_hat_w*h_pac_n_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
 
 
 EMPLOYMENT BLOCK: PORTED

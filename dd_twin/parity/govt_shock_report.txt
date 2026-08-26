@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
-run stamp: 2026-08-26 20:39:40
+run stamp: 2026-08-26 21:26:39
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -8,23 +8,23 @@ CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   ln_N       peak  +0.2740 @Q7
   pi_au      peak  -0.0039 @Q14
 
-shock: +1pp of GDP on government consumption = 0.0433 in log(G) at Q1
-       (government share of GDP at the launch point 2026Q1 = 0.2312, DERIVED)
+shock: +1pp of GDP on government consumption = 0.0432 in log(G) at Q1
+       (government share of GDP at the launch point 2026Q1 = 0.2313, DERIVED)
 horizon: 60 quarters from 2026Q1
 
 TWIN R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +3.086765 @Q5         +0.5820 @Q5        true
-  ln_C       -1.036507 @Q24        -0.3590 @Q13       true
-  ln_IB      -6.024489 @Q18        -0.4180 @Q14       true
-  ln_N       +2.203143 @Q7         +0.2740 @Q7        true
-  pi_au      +0.473742 @Q11        -0.0039 @Q14       false
+  yhat_au    +3.159140 @Q6         +0.5820 @Q5        true
+  ln_C       -1.712936 @Q24        -0.3590 @Q13       true
+  ln_IB      -8.800492 @Q19        -0.4180 @Q14       true
+  ln_N       +4.702110 @Q10        +0.2740 @Q7        true
+  pi_au      +0.602400 @Q7         -0.0039 @Q14       false
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 6.594074 vs dC 0.089405 + dIB 0.000000 + dIH 0.075253 + dX -0.050248 - dM 0.630883 + dG 7.110547
-        |residual| = 7.105e-14 : true
-        impact multiplier dY/dG = 0.9274
+        dY 6.590885 vs dC 0.089400 + dIB 0.000000 + dIH 0.074587 + dX -0.050231 - dM 0.630221 + dG 7.107349
+        |residual| = 1.421e-14 : true
+        impact multiplier dY/dG = 0.9273
 
 --- ATTRIBUTION ---
 THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before
@@ -41,9 +41,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak +0.348419 %/q @Q16
-  long rate    AU_I10Y_GAP peak +0.169125 %/q @Q16
-  unemployment AU_U_GAP   peak -1.535757 pp  @Q8
+  policy rate  AU_I_GAP   peak +0.368914 %/q @Q15
+  long rate    AU_I10Y_GAP peak +0.179073 %/q @Q15
+  unemployment AU_U_GAP   peak -1.603930 pp  @Q9
 The rule REACTS and in the right direction — spending raises output, unemployment
 falls, the rate rises. It is simply not enough to overturn the direct demand boost:
 consumption's only rate channel is the kind-ll AU_I_GAP component of its target at

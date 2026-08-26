@@ -39,6 +39,7 @@ PROD = os.path.join(ROOT, 'dynare', 'au_pac.mod')
 TWIN = os.path.join(ROOT, 'dd_twin', 'model', 'consumption_joint.mod')
 PIN  = os.path.join(ROOT, 'dd_twin', 'aux', 'belief_fidelity_pin.txt')
 VERD = os.path.join(ROOT, 'dd_twin', 'aux', 'belief_fidelity_verdicts.txt')
+RESYNC = os.path.join(ROOT, 'dd_twin', 'aux', 'prod_h_resync.json')
 
 # production PAC block <-> twin host equation. The twin's h-parameter family is derived
 # from the host's pe_* names, never assumed.
@@ -66,7 +67,35 @@ VERD = os.path.join(ROOT, 'dd_twin', 'aux', 'belief_fidelity_verdicts.txt')
 # ⭑ THE ROUTE BACK, and it is Check N's own instruction: recompute the comparator from
 # production's COMPILED values at the LIVE b0_*, read-only (no production run). Until that is
 # built, these three blocks have no acceptance test and no port should be scored on them.
-LIVE, DORMANT = 'LIVE', 'DORMANT'
+LIVE, DORMANT, RESYNCED = 'LIVE', 'DORMANT', 'DORM-RESYNC'
+
+def load_resync(path=None):
+    """production's h-vectors REGENERATED at its own LIVE PAC coefficients.
+
+    ⭑ THE 2026-08-26 RULING (register §1.-176) IS OPTION (a) RESYNC. dd_twin/aux/regen_prod_h.py
+    reimplements Dynare's hVectors.m in pure Python and reproduces production's SIX committed
+    frozen vectors to a worst 8.3e-17 at the satellite's own coefficients -- so it may then be
+    re-run at the LIVE coefficients to give the three DORMANT blocks a comparator that is at
+    least arithmetically correct.
+
+    ⛔ THE INSTRUMENT GUARDS ITSELF. A block whose validation did not reproduce the frozen
+    literal is REFUSED, not used: this whole ruling exists because a fidelity metric was
+    compared against the wrong object once already (driver §5.2). No file, or a stale one, and
+    the three blocks simply stay DORMANT and unratcheted -- the pre-ruling behaviour.
+    """
+    try:
+        R = json.load(open(path or RESYNC))
+    except Exception:
+        return {}, 'absent -- the three blocks stay DORMANT and unratcheted'
+    ok, bad = {}, []
+    for b, d in R.items():
+        w = d.get('validate_worst_abs_diff')
+        if w is None or not (abs(w) < 1e-12):
+            bad.append(f'{b} (validate {w})'); continue
+        ok[b] = d
+    note = f'{len(ok)} block(s) validated < 1e-12'
+    if bad: note += f'; REFUSED {", ".join(bad)}'
+    return ok, note
 BLOCKS = [
     ('c',      'AU_HH_COR', 'consumption',         LIVE,    'frozen h read at au_pac.mod:2127'),
     ('ib_nm',  'AU_IB_NM',  'business investment', DORMANT, 'REGIME=0 runs kappa_pac_ib, au_pac.mod:2226'),
@@ -108,6 +137,12 @@ STATE = {
     # that reads as a fix. Both states carry real production weight (pQ_nm yhat_us +0.00208,
     # g_gap +0.00192; c +0.00108 / +0.00081), well above H_FLOOR.
     'AU_YHAT_US': 'yhat_us',
+    # ⛔ NO BRIDGE ENTRY FOR THIS ONE. dln_pop_bar is FRACTION (production's own
+    # `stderr 0.0005 // -> fraction`, au_pac.mod:4215) and so is AU_DPOP_BAR, so a *100
+    # here would move the ratio from ~1.0 to ~100 -> verdict `scale` -> n_nm's REPRODUCED
+    # loses 54.7 PERCENTAGE POINTS while every wall stays green. Three independent
+    # derivations agree (PORT_SPEC_n_nm.md §2 Term 3).
+    'AU_DPOP_BAR': 'dln_pop_bar',
     'AU_G_GAP':   'g_gap',
     'AU_PCOM_BAR': 'pcom_bar',
     'AU_PCOM_GAP': 'pcom_gap',
@@ -206,6 +241,7 @@ def verdicts():
 def main():
     prod_txt, twin_txt = open(PROD).read(), open(TWIN).read()
     VD = verdicts()
+    RS, rs_note = load_resync()
     expected_hits = []
     P, T = params(prod_txt), params(twin_txt)
     findings, rows_all = [], []
@@ -214,6 +250,8 @@ def main():
     print("     production dynare/au_pac.mod (READ-ONLY) | twin dd_twin/model/consumption_joint.mod")
     print("     A LOADING IS NOT A VARIANCE CONTRIBUTION (Check J's limit). Sign is the robust reading.\n")
 
+    print(f"     RESYNC (register §1.-176, ruling (a)): {rs_note}\n")
+
     summary = []
     for pkey, host, label, status, cite in BLOCKS:
         pl = {}
@@ -221,6 +259,20 @@ def main():
             m = re.match(r'h_pac_' + pkey + r'_var_(.+)_lag_(\d+)$', k)
             if m:
                 pl[m.group(1)] = v
+        # ⭑ THE RESYNC. For a DORMANT block whose regeneration validated, the comparator becomes
+        # production's OWN h REGENERATED AT ITS LIVE PAC COEFFICIENTS. It is still a DORMANT
+        # object -- REGIME=0 runs kappa_pac_*, not these numbers -- so it is ratcheted separately
+        # and NEVER folded into MEAN(LIVE). What the resync buys is that the block now has an
+        # acceptance test that is arithmetically correct.
+        if status == DORMANT and pkey in RS:
+            d = RS[pkey]
+            drift = d.get('param_drift') or []
+            pl = {k: v for k, v in d['h_regen_live'].items() if k in pl}
+            status = RESYNCED
+            cite = ('regenerated at LIVE ' +
+                    (', '.join(f"{x['name']} {x['satellite']:g}->{x['live']:g}" for x in drift)
+                     if drift else 'coefficients -- IDENTICAL to the satellite, resync is a NO-OP')
+                    + f" | validate {d['validate_worst_abs_diff']:.1e}")
         if not pl:
             findings.append(f"production block {pkey}: no frozen literals found -- the parse is wrong, not the model")
             continue
@@ -275,12 +327,35 @@ def main():
                 # verdict must name the milestone that builds it, whereas excusing a WRONG-SIGNED
                 # loading would be a licence for a defect that is present and wrong -- which the
                 # charter forbids (a row may record only an IMPOSSIBILITY, never a preference).
-                adjudicated_inert = (ec == 0.0 and
-                                     VD.get(f"{pkey}/{pst}", ('OPEN',))[0] == 'EXPECTED')
+                # ⭑⭑ WIDENED 2026-08-26 (register §1.-176; PRINCIPAL RULED, and it CHANGES WHAT
+                # THIS TIER SCORES ON, which is why it is a ruling and not an edit).
+                # Previously only an EXACTLY-ZERO loading could be adjudicated out of the sign
+                # counts. It now extends to a loading BELOW H_FLOOR -- the very threshold this
+                # checker already uses to decide a PRODUCTION loading is too small to score.
+                # ⭑ THE ARGUMENT: a twin loading of -4.8e-5 against production's +6.2e-4 is a
+                # WIRED-BUT-WEIGHTLESS channel (Check J's class), not an inverted one. Counting
+                # it as a "sign disagreement" asserts the twin has the channel BACKWARDS when
+                # what it has is a channel that barely exists. Applying the floor to only ONE
+                # side of the comparison was the asymmetry.
+                # ⛔ IT STILL LICENSES NOTHING. It fires ONLY on an explicit EXPECTED row in
+                # belief_fidelity_verdicts.txt, and that row must name the milestone that pays
+                # it. Without the row a below-floor state counts exactly as before -- NC6.
+                # ⛔ AND IT STILL DOES NOT EXTEND TO `scale` OR TO A REPRODUCED FALL. A state
+                # excluded here is NOT counted as reproduced either; it is removed from the
+                # denominator, not moved into the numerator.
+                # ⚠ MEASURED SCOPE AT THE TIME OF THE RULING, so the widening cannot be quoted
+                # as bigger than it was: across ALL SIX blocks exactly TWO states are eligible,
+                # both in ib_nm (AU_G_GAP and AU_YHAT_US), and only ONE has a verdicts row.
+                key = f"{pkey}/{pst}"
+                vrow = VD.get(key, ('OPEN', 'not adjudicated'))
+                weightless = (ec == 0.0) or (abs(ec) < H_FLOOR)
+                adjudicated_inert = weightless and vrow[0] == 'EXPECTED'
                 if not adjudicated_inert:
                     scored += 1
                     if pv * ec > 0:
                         agree += 1
+                elif ec != 0.0:
+                    expected_hits.append((key, VD[key][1]))
                 if ec == 0.0:
                     v = 'INERT'
                     key = f"{pkey}/{pst}"
@@ -308,7 +383,9 @@ def main():
         sa = 100.0 * agree / scored if scored else 0.0
         summary.append((pkey, label, cov, agree, scored, sa, len(missing), rep, status, cite)); rows_all.append((pkey, rows, missing))
 
-        badge = '' if status == LIVE else '   ⛔ DORMANT COMPARATOR -- report-only'
+        badge = ('' if status == LIVE else
+                 '   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE)'
+                 if status == RESYNCED else '   ⛔ DORMANT COMPARATOR -- report-only')
         print(f"--- h_pac_{pkey}_*  ({label}; twin host {host}){badge} ---")
         print(f"    comparator: {cite}")
         if hbr != 1.0:
@@ -335,19 +412,35 @@ def main():
         print(f"  {pkey:10}{cov:>15.1f}%{rep:>12.1f}%{f'{agree}/{scored}':>10}{nm:>10}  {status}")
     live = [x for x in summary if x[8] == LIVE]
     dorm = [x for x in summary if x[8] == DORMANT]
+    resy = [x for x in summary if x[8] == RESYNCED]
     la = sum(x[3] for x in live); ls = sum(x[4] for x in live)
     lw = sum(x[2] for x in live) / len(live) if live else 0
     lr = sum(x[7] for x in live) / len(live) if live else 0
     print(f"  {'MEAN(LIVE)':10}{lw:>15.1f}%{lr:>12.1f}%{f'{la}/{ls}':>10}{sum(x[6] for x in live):>10}  <== THE FIDELITY NUMBER")
-    if dorm:
+    if resy:
+        ra = sum(x[3] for x in resy); rs_ = sum(x[4] for x in resy)
+        rw = sum(x[2] for x in resy) / len(resy)
+        rr = sum(x[7] for x in resy) / len(resy)
+        print(f"  {'MEAN(RESYNC)':10}{rw:>15.1f}%{rr:>12.1f}%{f'{ra}/{rs_}':>10}{sum(x[6] for x in resy):>10}"
+              f"  <== the DORMANT three, ratcheted separately")
+    if dorm or resy:
         aw = sum(x[2] for x in summary) / len(summary)
         ar = sum(x[7] for x in summary) / len(summary)
         print(f"  {'(all six)':10}{aw:>15.1f}%{ar:>12.1f}%{'':>10}{'':>10}  memo only -- NOT the acceptance number")
+    if dorm:
         print(f"  ⛔ {len(dorm)} block(s) DORMANT ({', '.join(x[0] for x in dorm)}): production REGIME=0 runs the")
         print("     analytical kappa_pac_* form, not these literals (au_pac.mod:2246-2249 calls them")
         print("     'dormant-but-regenerated'). They are MEASURED and PRINTED but NEITHER RATCHETED")
         print("     NOR AVERAGED, and they have NO acceptance test until the comparator is recomputed")
         print("     at the live b0_* (satellite_fidelity_pin.txt:60 -- Check N's own instruction).")
+    if resy:
+        print(f"  ⚖ {len(resy)} block(s) DORMANT-RESYNCED ({', '.join(x[0] for x in resy)}): the comparator is")
+        print("     production's OWN h REGENERATED at production's LIVE PAC coefficients")
+        print("     (dd_twin/aux/regen_prod_h.py, validated < 1e-12 against the frozen literals).")
+        print("     ⚠ STILL DORMANT: REGIME=0 runs the analytical kappa_pac_* form, so a perfect")
+        print("     score here is NOT evidence that production's live expectation is reproduced.")
+        print("     They are RATCHETED (they now have an arithmetically correct acceptance test)")
+        print("     but are NEVER averaged into MEAN(LIVE), which stays the headline fidelity number.")
     print("  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present")
     print("     and 0.0% reproduced, because it carries the state with a loading of exactly zero.")
 
@@ -372,7 +465,7 @@ def main():
                     "# The sign ratchet is on COUNTS: agreeing must not fall, disagreeing must not rise.\n"
                     "# A RATIO would penalise adding states (ih: 1/1 -> 4/5 is four right-signed where there was one).\n")
             for pkey, label, cov, agree, scored, sa, nm, rep, status, cite in summary:
-                if status != LIVE:
+                if status == DORMANT:
                     f.write(f"# {pkey} DORMANT -- not ratcheted ({cite})\n")
                     continue
                 f.write(f"{pkey} | {rep:.10f} | {agree} | {scored}\n")
@@ -384,11 +477,15 @@ def main():
             p = [x.strip() for x in ln.split('|')]
             pin[p[0]] = (float(p[1]), int(p[2]), int(p[3]))
         for pkey, label, cov, agree, scored, sa, nm, rep, status, cite in summary:
-            if status != LIVE:
+            if status == DORMANT:
                 print(f"  {pkey:10} DORMANT -- measured, printed, NOT ratcheted ({cite})")
                 continue
             if pkey not in pin:
-                findings.append(f"block {pkey} is not in the pin -- adjudicate it")
+                # Print the exact line rather than the bare complaint: the pin stores 10 decimals
+                # (a 4-decimal pin once made `ih 1.13% -> 1.13%` a FALSE POSITIVE), so a
+                # hand-transcribed baseline is a rounding bug waiting to happen.
+                findings.append(f"block {pkey} is not in the pin -- adjudicate it, then add:  "
+                                f"{pkey} | {rep:.10f} | {agree} | {scored}")
                 continue
             pc, pa, ps = pin[pkey]
             # TOL is absolute in PERCENTAGE POINTS and must exceed the pin's own write
@@ -409,7 +506,8 @@ def main():
                 findings.append(f"{pkey}: wrong-signed states ROSE {pdis} -> {disagree} "
                                 f"(right-signed {pa} -> {agree})")
             else:
-                print(f"  {pkey:10} reproduced {pc:.2f}% -> {rep:.2f}%   sign {pa}/{ps} -> {agree}/{scored}")
+                tag = '' if status == LIVE else '   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]'
+                print(f"  {pkey:10} reproduced {pc:.2f}% -> {rep:.2f}%   sign {pa}/{ps} -> {agree}/{scored}{tag}")
 
     # ---- negative controls ---------------------------------------------------------
     print("\n==== NEGATIVE CONTROLS (each must behave as stated) ====")
@@ -419,7 +517,26 @@ def main():
     print(f"  NC2 a real host name IS found, with components           : {nc2}")
     nc3 = comp_loadings(twin_txt, 'pe_not_a_component') == {}
     print(f"  NC3 a bogus component yields no loadings                 : {nc3}")
-    if not (nc1 and nc2 and nc3):
+    # NC4/NC5 guard the RESYNC itself. The whole §1.-176 ruling exists because a fidelity metric
+    # was compared against the wrong object, so the replacement comparator must prove it REFUSES a
+    # broken one rather than quietly scoring with it.
+    import tempfile
+    bad = dict(json.load(open(RESYNC))) if os.path.exists(RESYNC) else {}
+    for b in bad: bad[b] = dict(bad[b], validate_worst_abs_diff=1.0)
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as fh:
+        json.dump(bad, fh); tmp = fh.name
+    nc4 = (load_resync(tmp)[0] == {}) if bad else True
+    os.unlink(tmp)
+    print(f"  NC4 a resync that FAILED validation is refused, not used : {nc4}")
+    nc5 = load_resync(os.path.join(ROOT, 'no_such_resync.json'))[0] == {}
+    print(f"  NC5 a missing resync file leaves the blocks DORMANT      : {nc5}")
+    # NC6/NC7 guard the BELOW-FLOOR widening: it must do nothing without an explicit row.
+    _wl = lambda ec, verd: ((ec == 0.0) or (abs(ec) < H_FLOOR)) and verd == 'EXPECTED'
+    nc6 = not _wl(-4.8e-5, 'OPEN')          # below floor, NOT adjudicated -> still counted
+    print(f"  NC6 a below-floor state with NO verdicts row still counts : {nc6}")
+    nc7 = (not _wl(-4.8e-3, 'EXPECTED')) and _wl(-4.8e-5, 'EXPECTED')
+    print(f"  NC7 an ABOVE-floor state is NOT excused, even if EXPECTED : {nc7}")
+    if not (nc1 and nc2 and nc3 and nc4 and nc5 and nc6 and nc7):
         findings.append("a negative control did not behave as stated -- the instrument is not measuring")
 
     print()
