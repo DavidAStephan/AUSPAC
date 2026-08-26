@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-08-25 06:37:46
+run stamp: 2026-08-26 20:40:51
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -16,17 +16,17 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 194 (MCE before the extension: 137) | AU_I10Y_GAP is eq#50
+   1 unchanged : true | endogenous 191 (MCE before the extension: 137) | AU_I10Y_GAP is eq#49
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 41 (before 41) | MCE-only 83 (before 49,
+K2 the map, BOTH directions (pf_map_twin): dropped 43 (before 41) | MCE-only 85 (before 49,
    predicted before + 38 lead auxiliaries = 87) | PE states 6 (before 10) | auxiliaries
-   reconstructed 47 (lead auxiliaries are NOT reconstructable from history — non-finite
+   reconstructed 48 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
 K3 the seed solve, ramped to 2T = 400: converged false (1 iter, final rung), stopping rule
-   dynatol.f 3.121e-11, absolute Inf, CORRECTNESS relres Inf on AU_IAD_L @Q126 (wall 1e-10) : false
+   dynatol.f 4.435e-11, absolute Inf, CORRECTNESS relres Inf on AU_IAD_L @Q91 (wall 1e-10) : false
    ⚠ the ramp DIED at rung T = 150
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
@@ -60,6 +60,13 @@ K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, con
    the third decimal), which is what says the degradation is NUMERICAL, not structural.
    Option (b) stays permanent — for a MEASURED reason, not the recorded one.
 
+⛔⛔ THE E3 LADDER DID NOT SOLVE (k5 = false). EVERY NUMBER IN THIS SECTION IS NaN AND NONE
+   OF IT IS EVIDENCE — do not read the table below as a measurement, and do not read the
+   P-E1/P-E2/§11.1 lines below as refutations: a false from a NaN is not a finding.
+   This is EXPECTED since P67C (register §1.-163 §4): R-B3(a) is a PERMANENTLY REJECTED
+   variant (option (b), §1.-101/-108) and its verdict was ALREADY "KILL at K0", so this is
+   NOT a K1 for any step — every LIVE PF wall still passes. It is recorded, not chased.
+
 THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
    IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
    i_10y pp ann (x4)             NaN        NaN        NaN        NaN        NaN
@@ -73,3 +80,11 @@ THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 20
    P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : false
    P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : false (NaN)
    §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : false
+   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : n/a (did not solve) (walled in §6.2)
+
+NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,
+K8 = run_gate_only + run_parity content-identical.
+
+RB3A PROBE: NON-SOLVE at K0 — the E3 ladder did not solve, so the probe reports NO evidence
+  either way. Option (b) remains the recorded permanent stance on its EARLIER measured
+  grounds (§1.-101/-108), NOT on this run. Expected since P67C; not a K1 (register §1.-163).

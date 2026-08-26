@@ -196,15 +196,36 @@ assert(abs(wpv(iTAU)) < 1e-14, 'P48: the yh pv chain reached TAU — no such pat
 assert(abs(wpv(iIL)) < 1e-14 || port.a2_i ~= 0, 'P48: pv weight on ILAG with a2_i = 0 — the map is wrong.');
 
 % combined target-leg weights: direct production c_hat leg + a_c_yh * pv share
-set_param_value('au_c_tw_i',   direct_i   + a_c_yh*wpv(iI));
-set_param_value('au_c_tw_pi',  direct_pi  + a_c_yh*wpv(iPI));
-set_param_value('au_c_tw_yh',               a_c_yh*wpv(iYH));
-set_param_value('au_c_tw_y',   direct_y   + a_c_yh*wpv(iY));
-set_param_value('au_c_tw_u',                a_c_yh*wpv(iU));
+% ---- LIVE target weights: EXACTLY what the shared parameters held before this step, so the
+% joint model is bit-unchanged and the experiment is single-variable on the belief side.
+set_param_value('au_c_tw_i_live',   direct_i   + a_c_yh*wpv(iI));
+set_param_value('au_c_tw_pi_live',  direct_pi  + a_c_yh*wpv(iPI));
+set_param_value('au_c_tw_yh_live',               a_c_yh*wpv(iYH));
+set_param_value('au_c_tw_u_live',                a_c_yh*wpv(iU));
+
+% ---- ⭑⭑⭑ BELIEF target weights: production's COMPANION var_c, PORTED, no pv chain.
+% The companion has NO pv collapse -- that is the LIVE form's construction -- so the belief
+% weights are the DIRECT legs alone. a_c_i/a_c_pi are DISPLAY SPACE in au_pac.mod (x100), and
+% direct_i/direct_pi already carry the /100, which is why they equal the companion's own
+% -0.011455847255369929 / +0.011455847255369929 (aux_consumption.mod:96-97) exactly.
+set_param_value('au_c_tw_i',   direct_i);
+set_param_value('au_c_tw_pi',  direct_pi);
+set_param_value('au_c_tw_yh',  a_c_yh);            % 1.0, NOT a_c_yh*wpv(iYH) = 0.0862
 set_param_value('au_c_tw_tau', direct_tau);
+% Self-asserting: the belief legs must equal production's COMPANION values, not its live ones.
+assert(abs(pval('au_c_tw_yh') - 1.0) < 1e-12, ...
+    'M2/c: the belief yh weight must be the companion a_c_yh = 1.0, not the live/PV 0.0862');
+assert(abs(pval('au_c_tw_i')  - pprod('a_c_i')/100)  < 1e-15 && ...
+       abs(pval('au_c_tw_pi') - pprod('a_c_pi')/100) < 1e-15, ...
+    'M2/c: belief rate/inflation weights must be production display-space a_c_i,a_c_pi over 100');
+% ⚠ a_c_y = 0 and a_c_u = 0 in the COMPANION, so those legs are GONE from the belief target.
+% direct_y is retained ONLY to size the disclosure in the report below; it is not wired.
+assert(pprod('a_c_u') == 0, 'M2/c: a_c_u came alive in the compiled model -- port it.');
 % P49: the LIVE target's y leg — pv chain only (the belief a_c_y combo stays in
 % the MINT target above; the live potential-level income leg is stage-5 work).
 set_param_value('au_c_tw_y_live', a_c_yh*wpv(iY));
+% ⛔ au_c_tw_y / au_c_tw_u are RETIRED with the belief legs they carried (companion
+% a_c_y = a_c_u = 0). A declared-but-unread parameter is what Check N S3 exists to catch.
 
 % ---- host speeds PORTED (natives archived above) — then mint -------------------
 set_param_value('au_ecm_pac_consumption', port.au_ecm_pac_consumption);
@@ -253,7 +274,8 @@ for nm = {'au_hh_ypot','au_beta_discount_consumption'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\ncombined target-leg weights (direct c_hat leg + a_c_yh x pv-anchor, DERIVED):\n');
-for nm = {'au_c_tw_i','au_c_tw_pi','au_c_tw_yh','au_c_tw_y','au_c_tw_u','au_c_tw_tau','au_c_tw_y_live'}
+for nm = {'au_c_tw_i','au_c_tw_pi','au_c_tw_yh','au_c_tw_tau', ...
+          'au_c_tw_i_live','au_c_tw_pi_live','au_c_tw_yh_live','au_c_tw_u_live','au_c_tw_y_live'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\ndropped companion legs (disclosed; production h_pac_c shares in brackets):\n');

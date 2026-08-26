@@ -133,21 +133,35 @@ was calibrated to a model that is 22 % of production; it measured the *substitut
 | ledger's role | licences differences | **records IMPOSSIBILITIES only (§0)** |
 | headline metric | `TOTALGAP` | **`COVERAGE` = ported / (382 − regime-gated)**, with `TOTALGAP` kept as a regression check |
 
-### 2.1 ⚠ THE SOLVER FLOOR MUST BE MEASURED, NOT ASSUMED — Phase 1's first task
-The PF twin and production's BK solve are not identical machines: production has a steady state and
-the twin does not, production is `ll`-form in places where the twin is `dd`, and the PF horizon
-carries a boundary wedge (§1.-110). **How much IRF discrepancy is attributable to the solver alone
-is UNKNOWN and must be measured before any tolerance is set.**
+### 2.1 ✅ THE SOLVER FLOOR — **MEASURED 2026-08-25 (register §1.-172); the clause did NOT trigger**
 
-**Instrument (`solver_floor_probe.m`):** take the blocks where the twin is *already* a bit-exact port
-(the P56–P67 set, whose `PORT LANDED … to 1e-12 : true` lines the block reports carry), construct the
-smallest closed sub-system that production also solves standalone, and compare paths. **The measured
-maximum is the floor.** ⛔ **Falsification: if the floor exceeds the current 7 % band on any leg, the
-PF/BK difference — not the missing equations — is the binding constraint, and this whole workflow is
-re-scoped before Phase 2.** That result would be the single most important measurement on the board;
-it is cheap and it goes first.
-
----
+> ⭑ **RESULT: median floor 0.00768, 90th pct 0.03463, MAX 0.05800, against the band ln(1.07) =
+> 0.06766. 0 of 54 legs exceed it.** The falsification clause is **NOT** triggered: the solution
+> concept alone does not stop an exact port landing inside the band, so **the residual IRF gap is
+> the MODEL, not the solver.** Phase 2 proceeds. Full memo: `FINDINGS_SOLVER_FLOOR.md`.
+>
+> ⛔ **THIS DOCUMENT'S ORIGINAL §2.1 INSTRUMENT WAS IMPOSSIBLE AND IS WITHDRAWN.** It asked to
+> *"construct the smallest closed sub-system that PRODUCTION also solves standalone"* — but
+> production is **READ-ONLY and never re-run**, so there is no production-side run to compare
+> against. The design asked for something the project's own rules forbid.
+> ⭑ **The measurement needed no production run:** every certified path is a FIRST-ORDER decision-rule
+> IRF (`dr.ghu*u`, then `dr.ghx*Y(-1)`, `standard_shocks_run.m:55-56`) — **linear, exactly
+> scale-invariant by construction** — while the twin's battery differences two **nonlinear**
+> `simul_backward_model` runs launched from history. So running the twin at a ladder of shock sizes
+> and comparing the certified size against the small-size (linear) limit measures the gap directly:
+> **production IS that linear limit.**
+>
+> ⚠⚠ **AND THE HEADROOM IS THIN EXACTLY WHERE THE WORK IS.** The floor is **3–6× larger on the
+> PERMANENT shocks**: `eps_pibar_au` reaches **0.0580 (86 % of the band)** and `eps_tot_perm`
+> **0.0495 (73 %)** — and those two shocks carry **8 of the 25 DEFECTs**. On them an exact port must
+> land within ≈ **1.7 %**, not 7 %.
+> ⭑⭑⭑ **SO THE ACCEPTANCE TEST APPLIES THE FLOOR *PER LEG*, NEVER AS ONE NUMBER.** A single median
+> would license a leg whose own floor is 0.058; a single max would excuse 52 legs that deserve 0.008.
+> Both err in the direction that hides a gap.
+>
+> ⚠ STATED LIMITS, carried from the memo: this is a **LOWER BOUND**. It does **not** measure the
+> linearisation-point difference (steady state vs 2026Q1 launch) or PF-vs-backward, and it covers
+> six of the ten certified shocks.
 
 ## §3 PHASE 0 — RESET THE CHARTER  ✅ **EXECUTED 2026-08-25 (register §1.-170)**
 
@@ -196,7 +210,13 @@ W1.1): both its stated grounds are paid by P66. It folds into P0.2.
 
 ---
 
-## §4 PHASE 1 — THE COVERAGE INVENTORY  *(read-only; needs no ruling; START HERE)*
+## §4 PHASE 1 — THE COVERAGE INVENTORY  ✅ **DONE 2026-08-25 (register §1.-171/-172)**
+
+> Delivered: `dd_twin/aux/make_coverage_inventory.py` → `coverage_inventory.csv` (377 rows),
+> `coverage_map_pin.txt` (53 adjudicated mappings), **`check_coverage.py` = CHECK C** + its ratchet,
+> and the solver floor (§2.1). **COVERAGE = 26/377 = 6.9 %** with SUBST 15, PARTIAL 12, UNADJUDICATED
+> 324. ⚠ **324 mappings remain unadjudicated** — adjudicating them is ongoing work that rides the
+> block ports, not a separate phase: each port's rule adds its own pin lines.
 
 **This is the artefact that does not exist and whose absence caused everything above.** Today's
 ledger is a **licence list**. What is needed is a **coverage list**.
@@ -269,7 +289,13 @@ unaided; the `UP-belief` row is deleted, not restated.
 
 ---
 
-## §6 PHASE 3 — THE BLOCK PORTS  *(the bulk: ~300 equations, in topological order)*
+## §6 PHASE 3 — THE BLOCK PORTS  *(the bulk: ~300 equations, BY BLOCK)*
+
+> ⚠ **NOT "in topological order" — that claim was refuted at M1 and withdrawn (§1.-171(6)).**
+> Levelling resolves 48 equations; **303 fall in ONE simultaneous block. A macro model is not a DAG.**
+> The graph still earns its keep: **wave 1 is a 33-equation work-list needing no new upstream object**
+> (`coverage_inventory.csv`, column `wave`). Beyond it the unit is the BLOCK, ordered by which block
+> feeds which — a judgement *informed by* the graph, not derived from it.
 
 Work the P1.3 order. For **each block**:
 
@@ -372,7 +398,7 @@ source of truth this workflow ports FROM.
 | # | milestone | test |
 |---|---|---|
 | **M0** ✅ | charter reset — **DONE 2026-08-25, §1.-170** | 3 rows `WITHDRAWN` (the other two were `UP-*` PORT rows, already owed); ledger header restated; `UP-fiscal` tier-1 struck; DEFECT 24→25 disclosed |
-| **M1** | inventory + solver floor | `coverage_inventory.csv` generated, 382 rows adjudicated, Check C ratcheting, floor measured |
+| **M1** ✅ | inventory + solver floor — **DONE 2026-08-25, §1.-171/-172** | inventory generated (377 rows), Check C ratcheting, **coverage 26/377 = 6.9 %**, floor measured per leg (median 0.0077, max 0.0580) |
 | **M2** | belief layer | WALL 5/5b pass **unaided** at `< 1e-12`; `MINTED` = production's h-vectors |
 | **M3** | supply + industries | `PD-1`'s content live; `yhat_nm` constructed; `UP-yhat_nm` deleted |
 | **M4** | labour + nominal + FX | the VA deflator live; `UP-pQ`/`UP-employment` deleted |

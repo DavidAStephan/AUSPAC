@@ -46,6 +46,10 @@ AU_IB_M_tmp
 AU_PCOM_L
 AU_PCOM_BAR
 AU_DPCOM
+// M2 (PORT_SPEC_ib_m.md §7.2): production's transitory commodity gap, pcom_gap.
+// BELIEF form below; the LIVE identity arrives via the Zimic rename on AU_PCOM_GAP_tmp.
+AU_PCOM_GAP
+AU_PCOM_GAP_tmp
 AU_DLN_KM
 AU_DLN_KM_L1
 AU_DLN_KM_L2
@@ -76,7 +80,9 @@ res_AU_PCOM_BAR
 ;
 
 parameters
-au_ib_m_o_drift
+// au_ib_m_o_drift IS GONE: production's var_ib_m is a STATIC map with no own-lag and no
+// drift, and the twin's `drift + AU_IB_M_O(-1)` is exactly what cancelled the -b0 slot.
+au_rho_pcomgap
 au_mining_tar_const
 @#for el in pac_params
 @{el}
@@ -111,7 +117,10 @@ au_w_ttb16
 @{pac_params[el]} = @{pac_vals[el]};
 @#endfor
 
-au_ib_m_o_drift     = 0.01;
+// au_rho_pcomgap IS NOT pprod('rho_pcomgap'). The compiled rho_pcomgap = 0.745 is DEAD
+// AND DIVERGENT (Check N S1's own example); the load-bearing value is 1 - lambda_pcom.
+// Placeholder only -- mining.m SETS it from the compiled model.
+au_rho_pcomgap      = 0.90;
 au_mining_tar_const = 0.0;
 
 // IMPOSED (coefficient policy: impose targets, estimate speeds, disclose
@@ -150,7 +159,12 @@ au_w_ttb4 = 0.05; au_w_ttb5 = 0.05; au_w_ttb6 = 0.05; au_w_ttb7 = 0.05; au_w_ttb
 // is the correct expectation for an RW target, but it IS a reduction relative to
 // production, whose companion carries pcom_bar/pcom_gap and so has live forward
 // content. It closes when the commodity trend/gap split migrates.
-var_model(model_name = esat_mining, eqtags = ['AU_IB_M_O']);
+// M2: 1 companion state -> 4. Production's h_pac_ib_m_* is EXACTLY ZERO on all nineteen
+// shared-core states and nonzero on only these: ib_m_hat -0.1269000000, pcom_bar
+// +0.0012625281, pcom_gap +0.0008119812, dln_pcom +0.0010388440. The SHARED CORE buys
+// this block ~nothing (0.80 pp); its OWN TARGET LAW is 97.6 %. Measured, not assumed.
+var_model(model_name = esat_mining, structural,
+          eqtags = ['AU_IB_M_O', 'AU_PCOM_GAP', 'AU_PCOM_BAR', 'AU_DPCOM']);
 
 // kind = dl is DECLARED, never inferred (§1.-46).
 pac_model(auxiliary_model_name = esat_mining, discount = au_beta_discount_mining,
@@ -158,9 +172,34 @@ pac_model(auxiliary_model_name = esat_mining, discount = au_beta_discount_mining
 
 model;
 
-  // The O-target's perceived law: an I(1) level member of the companion.
+  // ⭑⭑⭑ production's var_ib_m (aux_business_inv_m.mod:189), VERBATIM in the twin's namespace:
+  //     ib_m_hat = (theta_ibm_cf*(1-s_rent_m)/100)*(pcom_gap(-1) + pcom_bar(-1)) + eps_var_ibm
+  // theta_ibm = 100*(theta_ibm_cf*(1-s_rent_m)/100) already carries the percent->fraction bridge
+  // and is UNCHANGED by this port.
+  //
+  // ⛔⛔ WHY THE OLD LAW MINTED EXACTLY ZERO, and this is the whole 97.6 %. Under kind='dl' the
+  // target's own h slot IS -b0 -- au_pac.mod:2395's own comment: "under kind='dl' this loading is
+  // EXACTLY -b0_ibm ... the -b0 slot exists to cancel the +b0*ib_m_hat(-1) in the EC term" -- and
+  // production's literal is -0.1269000000000000 = -b0_ibm to sixteen digits. The law that stood
+  // here was `AU_IB_M_O = drift + AU_IB_M_O(-1)`: own-lag coefficient ONE. The target predicted
+  // itself one-for-one, the forward sum contributed +b0 on that same slot, and the two CANCELLED.
+  // Production's law has NO own-lag term, so the cancellation cannot occur.
+  // ⛔ NO rho_ibm_aux term: 0.694 compiled and DEAD in both files -- writing it would restore
+  // register 1.-43's wrong-signed object AND re-destroy the -b0 slot this port exists to create.
   [name='AU_IB_M_O']
-  AU_IB_M_O = au_ib_m_o_drift + AU_IB_M_O(-1) + res_AU_IB_M_O;
+  AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1)) + res_AU_IB_M_O;
+
+  // production's var_pcom_gap (aux_business_inv_m.mod:176), the BELIEF law the mint must see.
+  // res_AU_PCOM_BAR maps production's -eps_tot_perm: a permanent trend innovation OPENS a
+  // negative gap, so the observed level is unchanged on impact and rises as the gap decays.
+  [name='AU_PCOM_GAP']
+  AU_PCOM_GAP = au_rho_pcomgap*AU_PCOM_GAP(-1) + AU_DPCOM(-1) - res_AU_PCOM_BAR;
+
+  // ⛔ THE LIVE IDENTITY (au_pac.mod:2378), cherrypicked via the Zimic rename so the joint model
+  // keeps `gap = level - trend` while the MINT sees the belief AR above. The two differ BY
+  // DESIGN, and P48/P49 measured what a belief target leaking into the live one costs.
+  [name='AU_PCOM_GAP_LIVE', rename='AU_PCOM_GAP_tmp->AU_PCOM_GAP']
+  AU_PCOM_GAP_tmp = AU_PCOM_L - AU_PCOM_BAR;
 
   // The commodity price level: a DRIFTLESS random walk — production's own form
   // (au_pac.mod:2374, `pcom_bar = pcom_bar(-1) + eps_tot_perm`, its comment reading

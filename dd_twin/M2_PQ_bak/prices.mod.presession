@@ -1,0 +1,439 @@
+// --+ options: stochastic,transform_unary_ops,json=compute +--
+// dd-twin prices (register §1.-73 Step 4, fourth block) — production's pQ_nm, and
+// the twin's widest composite target: FIVE components since the §1.-97 inflation-gap
+// state port (it was the first THREE-component target when written at §1.-73, gained the
+// output gap at §1.-75 and the CPI-inflation gap at §1.-97).
+//
+// THE PER-BLOCK PRECONDITION (§1.-72 ruling). Read off the COMPILED model,
+//   piQ_hat = rho_pQ_aux*piQ_hat(-1) + (yhat_nm_dem(-1)/w_qn_nm)*a_pQ_y
+//           + i_gap(-1)*a_pQ_i + pi_au_gap(-1)*a_pQ_pi + u_gap(-1)*a_pQ_u
+//           + pi_w_gap(-1)*a_pQ_w + tau_GST_gap(-1)*a_pQ_GST + eps_var_pQ
+// with (model_facts.py, 2026-08-20)
+//   a_pQ_w = 0.4367   <- LIVE and DOMINANT     a_pQ_i  = -0.021  <- LIVE
+//   a_pQ_u = -0.021   a_pQ_pi = 0.007          a_pQ_y  = 0.043   a_pQ_GST = 0.05
+// EVERY loading is live. This is the strongest Design II reading of the four Step-4
+// blocks, and unlike consumption's it is dominated by a COST leg rather than a rate
+// leg — so the composite declares the wage-inflation gap FIRST and the rate gap
+// second, in that order of economic weight.
+//
+// WHERE EACH LOADING ENDED UP, so the precondition table is read for what is LEFT OVER
+// and not only for what is wired (the §1.-97 lesson):
+//   a_pQ_w   0.4367  -> AU_PIW_GAP  (§1.-73)
+//   a_pQ_i  -0.021   -> AU_I_GAP    (§1.-73)
+//   a_pQ_y   0.043   -> AU_Y_GAP    (§1.-75, once the supply block built the gap)
+//   a_pQ_pi  0.007   -> AU_PI_GAP   (§1.-97, THIS PORT)
+//   a_pQ_u  -0.021   -> AU_U_GAP  (§1.-97 follow-up — DECLARED, after the §1.-75
+//                      "immaterial, 1:2000" argument failed re-verification in WALL 6's
+//                      own CONTRIBUTION units. WALL 6 decides whether it stays; see the
+//                      weight below and the block report's measurement)
+//   a_pQ_GST 0.05    -> NOT CONSTRUCTIBLE: there is no GST or tax-rate series anywhere
+//                      in data/manual_data_quarterly.csv or dd_twin/data/build_dbase.m
+//                      (both checked). A disclosed absence, the a_ih_ph / a_ih_pnew class.
+//
+// MULTIPLE kind-ll COMPONENTS — TWO when this block was written, FOUR now. Nothing in
+// the API restricted the count, and the question of whether a multi-gap composite mints
+// per-component h-vectors correctly had not been tested in this repo before this block:
+// it is a Design II scaling test as much as a price block. Consumption has since gone to
+// five (§1.-95) and this one to four, so the scaling answer is measured rather than
+// hoped for — WALL 6 reads every component's contribution separately, every run.
+//
+// THE TREND, and the one genuine theory restriction imposed here. Production's price
+// target has NO trend driver at all: piQ_hat is a PERCENT-CLASS target for the
+// DE-TRENDED VA price level (au_pac.mod:1875), so its trend lives elsewhere in the
+// ll model. In dd form the trend must be carried explicitly, and the family answer
+// is the standard one: the desired price level is a markup over NOMINAL UNIT LABOUR
+// COST, homogeneous of degree one in the long run. So
+//   AU_PQ_O = markup + 1.0*(log(AU_W(-1)) - AU_PROD_TR(-1))
+// with the unit elasticity IMPOSED (long-run homogeneity is a theory target, not an
+// estimate) and the markup ESTIMATED. Production's own short-run cost legs
+// gamma_ulc_nm*(dln_ulc - pibar_au) and gamma_uck_nm*dln_uc_k are the au_pq_ulc_sr and
+// au_pq_uck_sr legs in the host below. ⚠ BOTH ARE PORTED SINCE RULE P55 — they were
+// "the estimated au_pq_ulc_sr leg" (singular) until then, and gamma_uck_nm had no leg
+// at all. See THE HOST PORT below.
+//
+// ═══ THE HOST PORT (written at rule P55, LANDED ALONE at rule P56 under RE-ORDER RULE R2,
+// driver NEXT_SESSION_dd_twin_PQ_FIRST.md §1 row 1; P55's own driver was NOMINAL_FIRST §1 row 1,
+// under RE-ORDER RULE R1 and the §1.-136 FULL FIDELITY FIRST ruling) ═══════════════
+// The COMPANION half of row 1 was already paid: every one of production's live piQ_hat
+// loadings is a declared Design II component with a derived weight (§1.-97/-98, the
+// table above). What P55 ports is the HOST — production's speeds and cost legs, which
+// had never been ported. Read off au_pac.mod:2211 (a PERCENT-class level equation; the
+// twin's host is a FRACTION-class log difference, so a PERCENT regressor carries /100):
+//   b0_pQ        0.2577   -> au_ecm_pac_pq   1:1   (both EC gaps are own-unit)
+//   b1_pQ        0.3037   -> au_pq_pac_L1    1:1   (lagged own inflation)
+//   b2_pQ       -0.076    -> au_pq_ygap_sr   = b2_pQ/w_qn_nm/100, the SAME two bridges
+//                                              a_pQ_y_w already carries
+//   gamma_ulc_nm 0.3488   -> au_pq_ulc_sr    1:1, ON A CORRECTED REGRESSOR (below)
+//   gamma_uck_nm 0.1878   -> au_pq_uck_sr    = gamma_uck_nm/100, on diff(AU_RKB_GAP)
+//   theta_rer    0.0067   -> S-3(b): NOT PORTED. Production loads a de-drifted PERCENT
+//                            level difference (pcm_aud_level - pQ_level_nm_cyc); the
+//                            twin's AU_PCOM_L is a driftless RW and log(AU_PQ) trends at
+//                            pi_ss_au, so the twin analogue is I(1) WITH DRIFT. Wiring
+//                            it would route a trending object into a gap — the §1.-63 /
+//                            commodity-trend class. Needs a de-drifted VA-price
+//                            companion. Sized and recorded in DECISION_RULE_P55.md §4.
+//   rho_pQ_aux   0.334    -> S-3(a): NOT PORTED. Production's target is an AR(1) in its
+//                            gap composite; Design II's composite is contemporaneous, so
+//                            the twin's LONG-RUN target gap response is 1/(1-0.334) =
+//                            1.5015x too small. Porting it collapses six components to
+//                            two and re-opens §1.-98's WALL 6 adjudication of a_pQ_u.
+//   theta_cost   0        -> CLOSED (register §5). Nothing to port.
+//   a_pQ_GST     0.05     -> S-3(c): NOT CONSTRUCTIBLE, as before.
+//
+// ⚠⚠ THE gamma_ulc_nm LEG IS A REGRESSOR CORRECTION, NOT ONLY A COEFFICIENT. The native
+// leg was au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) — actual nominal ULC growth, NOT demeaned.
+// Production's is gamma_ulc_nm*(dln_ulc - pibar_au), and dln_ulc = pi_w - dln_prod
+// (au_pac.mod:2679) IS nominal ULC growth. Setting the coefficient to 0.3488 without the
+// demeaning would inject 0.3488 x E[dln_ulc] ~ +0.21 %/q of permanent extra inflation —
+// a growth-neutrality BREAK, not a port. So the anchor is netted, and it is written as
+// TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER because one bracketed regressor combining
+// two unary-op terms is the measured preprocessor HARD ABORT documented at the host below.
+//
+// ⚠ gamma_uck_nm LOADS THE TWIN'S OWN DECLARED USER-COST CARRIER, and the proxy is
+// PARTIAL AND DISCLOSED. AU_RKB_GAP is the real 10y rate, PERCENT PER QUARTER, demeaned
+// (build_dbase.m:29,145) and is already production's rKB_hat analogue in
+// business_inv.mod:136. Production's uc_k (au_pac.mod:2774) is a real rate in the same
+// units but also carries corporate spreads, depreciation, capital gains and CIT — none of
+// which is in the twin's bridge. That is build_dbase.m:33-35's own standing disclosure,
+// inherited here rather than newly incurred. AU_RKB_GAP is mean-zero by construction, so
+// diff(AU_RKB_GAP) carries no P53 cold-init kick (the §1.-88 class).
+//
+// ⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST, AND THAT IS THE §1.-75 FIX FOR THE
+// PERVERSE PRICE SIGN. It is the first thing in this whole migration attributable to
+// the dd FORM rather than to a missing block, so it is worth stating exactly.
+//   * Production's price target `piQ_hat` carries NO trend at all — it targets the
+//     DE-TRENDED price level, and actual unit labour cost enters only the HOST, as a
+//     SHORT-RUN leg (gamma_ulc_nm*dln_ulc).
+//   * The dd form REQUIRES the target to carry a trend. The only trend available is
+//     unit labour cost. So the twin was forced to put in the TARGET an object
+//     production keeps out of it.
+//   * With ACTUAL ULC there, a downturn raised the desired price level PERSISTENTLY,
+//     because employment falls less than output (the twin's own estimated elasticity
+//     is 0.67), measured productivity falls, and ULC = W - prod rises. §1.-73 and
+//     §1.-74 both measured that perverse response and attributed it first to wages and
+//     then to slack; §1.-75 built BOTH and it barely moved, which is what localised the
+//     cause here rather than in a missing block.
+//   * TREND productivity fixes it without touching the family form: firms price off
+//     NORMAL unit labour cost, cyclical productivity swings are not passed through, and
+//     the cyclical part still reaches prices through the short-run host leg — exactly
+//     where production puts it. AU_PROD_TR is the same trend path the supply block's
+//     potential output is built from, so nothing new is fabricated.
+//
+// OBJECT MISMATCH, DISCLOSED AND MATERIAL. Production's pQ_nm is the NON-MINING
+// MARKET VA DEFLATOR. The manual panel carries no VA deflator, so the twin's price
+// host is the CPI. They are different objects — the CPI includes imported goods,
+// indirect taxes and housing costs, and excludes mining VA prices — so the twin's
+// price block is compared against production's CONSUMER price line pi_au, with piQ
+// printed beside it as a comparator only. This is a data gap, not a design choice.
+//
+// ⚠⚠⚠ THE REAL-INCOME CHANNEL IS WIRED, AND THIS PARAGRAPH SAID THE OPPOSITE FOR SIX
+// SESSIONS. It read: *"It is NOT wired, deliberately: the twin has no wage block, so
+// nominal COE would stay fixed while prices moved ... until then AU_HH_DIR stays
+// exogenous"* [superseded]. That was correct at §1.-73. **§1.-74 built the wage block and
+// made AU_HH_DIR the identity `AU_COE / AU_PQ`** (`simulation/identities/model.inc:14`,
+// live in the joint model), which is precisely what the paragraph argued against doing —
+// and the argument's own premise ("the twin has no wage block") went false in the same
+// pass. The condition it set for closing, "this closes when wages migrate", was MET, and
+// nobody came back to the sentence.
+//
+// So the live state, read from the compiled joint model rather than asserted: consumption
+// DOES inherit a real-income channel from prices, and the sign concern the old paragraph
+// raised is answered by the wage block rather than by leaving the channel out — nominal
+// COE is no longer fixed, because AU_COE = AU_W*AU_N with AU_W an estimated wage host.
+// Found by `aux/check_twin_claims.py` (Check T), built at §1.-97 for exactly this class.
+
+@#define pac_params = ["au_beta_discount_pq", "au_ecm_pac_pq", "au_pq_pac_L1", "au_pq_ulc_sr"]
+@#define pac_vals   = [0.98, 0.10, 0.30, 0.10]
+
+eparams_p = struct();
+@#for i in 2:length(pac_params)
+eparams_p.@{pac_params[i]}=@{pac_vals[i]};
+@#endfor
+
+var
+AU_PQ
+AU_PQ_O
+AU_PQ_tmp
+AU_PQ_TARGET
+AU_PIW_GAP
+AU_PIW_tmp
+AU_I_GAP
+AU_Y_GAP
+AU_PI_GAP
+AU_U_GAP
+;
+
+varexo
+AU_YER
+AU_COE
+AU_W
+AU_PROD_TR
+AU_PIBAR
+AU_RKB_GAP
+res_AU_PQ
+res_AU_PQ_O
+res_AU_PIW_GAP
+res_AU_I_GAP
+res_AU_Y_GAP
+res_pq_pigap
+res_pq_ugap
+;
+
+parameters
+au_pq_o_drift
+au_pq_o_ar_L1
+au_piw_ar_L1
+au_i_gap_ar_L1
+au_ygap_ar_L1
+au_pq_pigap_ar_L1
+au_pq_ugap_ar_L1
+au_price_tar_const
+@#for el in pac_params
+@{el}
+@#endfor
+
+au_pq_ulc
+a_pQ_w_w
+a_pQ_i_w
+a_pQ_y_w
+a_pQ_pi_w
+a_pQ_u_w
+au_pq_ygap_sr
+au_pq_uck_sr
+;
+
+@#for el in 1:length(pac_params)
+@{pac_params[el]} = @{pac_vals[el]};
+@#endfor
+
+au_pq_o_drift      = 0.005;
+au_pq_o_ar_L1      = 0.30;
+au_piw_ar_L1       = 0.30;
+au_i_gap_ar_L1     = 0.90;
+au_ygap_ar_L1      = 0.85;
+au_pq_pigap_ar_L1  = 0.50;
+au_pq_ugap_ar_L1   = 0.85;
+au_price_tar_const = 0.0;
+
+// IMPOSED target coefficients (coefficient policy), every one disclosed:
+//  * long-run homogeneity of the desired price level in nominal unit labour cost;
+//  * the wage-inflation weight. Production loads a_pQ_w*pi_w_gap where piQ_hat is
+//    PERCENT-CLASS and pi_w_gap is percent/q, so 0.4367 is percent-of-price-level
+//    per percent/q. The twin's target is a LOG level (fraction class), so the
+//    percent -> fraction bridge is carried at the weight: a_pQ_w/100;
+//  * the rate-gap weight, same bridge: a_pQ_i/100.
+//
+// ⚠⚠ ALL FOUR TARGET WEIGHTS ARE PLACEHOLDERS AND ARE DERIVED IN prices.m FROM
+// dynare/aux/model_object.json (§1.-97 follow-up). They were TYPED decimal literals until
+// then, and one of them had already drifted: a_pQ_y_w was typed 0.000738 where
+// a_pQ_y/w_qn_nm/100 = 0.00073756432... — a 5.9e-04 relative error, tiny in size and
+// EXACTLY this repo's dominant failure class (a hand-copied number that stops tracking the
+// object it was copied from). consumption.m has derived its ported constants since §1.-90
+// for the same reason; there is no argument for two conventions in one twin. The literals
+// below are kept only so the block compiles standalone, and prices.m ASSERTS each is within
+// 1e-3 relative of the derived value before overwriting it — a typo guard, deliberately not
+// an equality test, because an equality test here would just re-freeze the drift.
+au_pq_ulc = 1.0;
+a_pQ_w_w  =  0.004367;      // placeholder; = a_pQ_w/100, derived in prices.m
+a_pQ_i_w  = -0.000210;      // placeholder; = a_pQ_i/100, derived in prices.m
+
+// ⚠⚠ THE INFLATION-GAP WEIGHT, wired at §1.-97 — and the reason it was missing is worth
+// writing down, because it was never a decision. a_pQ_pi = 0.007 is LIVE in production's
+// piQ_hat (au_pac.mod:2121) and this block LISTED it in the precondition table from the
+// day it was written, but it appears in neither the ported set nor the disclosed-absent
+// set: prices_block_report.txt's "NOT PORTED" line names "the u_gap, output-gap and GST
+// legs" and simply does not mention it. An UNDECLARED, UNDISCLOSED omission — the one
+// failure mode the three-outcome precondition table (§1.-73) exists to make impossible,
+// surviving because the table was read for what to WIRE and never for what was LEFT OVER.
+//
+// UNITS: production's piQ_hat is PERCENT class and pi_au_gap is percent/quarter, so
+// a_pQ_pi is percent-of-price-level per percent/q. The twin's target is a LOG LEVEL
+// (fraction class), so the bridge is the same /100 the other three weights carry, visible
+// here and nowhere else. ⚠ Note the contrast with c_hat, which writes the bridge INSIDE
+// the equation as (pi_au_gap(-1)/100)*a_c_pi (au_pac.mod:2140) because ITS target is a log
+// level already; piQ_hat writes pi_au_gap(-1)*a_pQ_pi RAW. Same economics, opposite
+// placement of the /100 — read the target's own unit class, never the sibling block's.
+// The value is OVERWRITTEN by prices.m from dynare/aux/model_object.json (never typed —
+// consumption.m:21's convention); this literal is a placeholder asserted against there.
+a_pQ_pi_w = 0.00007;        // placeholder; = a_pQ_pi/100, derived in prices.m
+
+// ⚠⚠⚠ THE SLACK WEIGHT, and it carries TWO bridges — the only weight in the twin that does.
+// It was excluded from §1.-75 to §1.-97 on the argument that it is "about 1:2000" against
+// a_pQ_w and therefore immaterial. That argument compares RAW COEFFICIENTS; WALL 6 — the twin's
+// Check J — is a CONTRIBUTION test, |w*h| x std(state), and a raw comparison is precisely the
+// percent-vs-fraction shortcut that wall exists to refuse. Redone in the wall's own units at
+// §1.-97 the upper bound came out 1.998e-03, ABOVE the 1e-3 wall, so the exclusion was neither
+// confirmed nor refuted and the question was re-opened. It could not be settled without
+// declaring the component, because the bound is loose exactly where the block estimates
+// nothing: h is a function of the state's OWN perceived persistence in a block-diagonal
+// companion, and AU_U_GAP had no perceived law here. So the component is declared and WALL 6
+// decides, on a rule pre-registered before the run
+// (research/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md).
+//
+// UNITS — TWO bridges, both visible, and this is where the block could acquire a 10,000x:
+//   production's u_gap is FRACTION class and the twin's AU_U_GAP is pp        -> x 0.01
+//   production's piQ_hat is PERCENT class and the twin's target is a LOG level -> / 100
+// so a_pQ_u_w = a_pQ_u * 0.01 / 100 = -2.1e-06. Derived in prices.m, never typed.
+a_pQ_u_w = -0.0000021;      // placeholder; = a_pQ_u*0.01/100, derived in prices.m
+
+// The OUTPUT-GAP weight, wired at §1.-75 now that the supply block constructs the gap.
+// Production loads a_pQ_y*(yhat_nm_dem/w_qn_nm) where yhat is FRACTION class and
+// piQ_hat is PERCENT class, so the twin's log-level weight is 0.043/0.583/100. The
+// /w_qn_nm converts the aggregate gap to a non-mining one and is carried here.
+a_pQ_y_w  = 0.000738;       // placeholder; = a_pQ_y/w_qn_nm/100, derived in prices.m
+
+// ⚠ THE TWO NEW HOST COST LEGS (rule P55). Both are PLACEHOLDERS, DERIVED in prices.m
+// from dynare/aux/model_object.json and asserted at 1e-3 relative before being applied —
+// the a_pQ_*_w convention, for the same §1.-97 reason (a hand-copied number stops
+// tracking the object it was copied from). They are NOT in pac_params, so pac.estimate.nls
+// holds them fixed at the ported value while it fits the three native comparators.
+//   au_pq_ygap_sr = b2_pQ/w_qn_nm/100. Production's SR activity leg is
+//   (yhat_nm_dem/w_qn_nm)*b2_pQ, CONTEMPORANEOUS, on a FRACTION-class gap in a
+//   PERCENT-class equation; the twin's AU_Y_GAP is percent and the host fraction, so the
+//   bridge is /w_qn_nm then /100 — bit for bit a_pQ_y_w's. ⚠ b2_pQ is wrong-signed and
+//   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
+//   live value anyway, and re-estimation is the later phase.
+au_pq_ygap_sr = -0.001304;  // placeholder; = b2_pQ/w_qn_nm/100, derived in prices.m
+//   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
+//   real rate in %/q, so the only bridge is percent -> fraction.
+au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m
+
+// ⚠ a_pQ_u = -0.021 IS LIVE IN PRODUCTION AND IS DELIBERATELY NOT DECLARED, and the
+// reason is arithmetic rather than availability — the supply block supplies the state.
+// Production's u_gap is FRACTION class and piQ_hat PERCENT class, so a_pQ_u re-expressed
+// on the twin's pp-class AU_U_GAP in a LOG target is -0.021 x 0.01 / 100 = -2.1e-6,
+// against a_pQ_w's 4.367e-3 per pp of wage inflation. That is a ratio of about 1:2000:
+// the leg is IMMATERIAL, exactly as a_n_rw was for employment. Declaring it would wire
+// a channel this gate's own WALL 6 exists to catch. THE FINDING IS THE ARITHMETIC:
+// production's price TARGET barely responds to slack directly — its demand response
+// runs through WAGES, which is why the wage block's slack leg is the one that matters.
+
+// The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
+// is kind dd. Neither AU_COE nor AU_YER is a member — the O-target is an exact
+// affine map of their log ratio, and an O-target plus its own driver as members is
+// the singular-`sur` trap (§1.-72).
+var_model(model_name = esat_pq, eqtags = ['AU_PQ_O', 'AU_PIW_GAP', 'AU_I_GAP', 'AU_Y_GAP', 'AU_PI_GAP', 'AU_U_GAP']);
+
+pac_model(auxiliary_model_name = esat_pq, discount = au_beta_discount_pq, model_name = pac_pq);
+
+pac_target_info(pac_pq);
+  target AU_PQ_TARGET;
+  auxname_target_nonstationary AU_PQ_TARGET_ns;
+
+  component AU_PQ_O;
+    auxname pe_pq_o;
+    kind dd;
+    growth diff(AU_PQ_O(-1));
+
+  component AU_PIW_GAP;
+    auxname pe_pq_piw;
+    kind ll;
+
+  component AU_I_GAP;
+    auxname pe_pq_igap;
+    kind ll;
+
+  component AU_Y_GAP;
+    auxname pe_pq_ygap;
+    kind ll;
+
+  component AU_PI_GAP;
+    auxname pe_pq_pigap;
+    kind ll;
+
+  component AU_U_GAP;
+    auxname pe_pq_ugap;
+    kind ll;
+
+end;
+
+model;
+
+  // Perceived law of the trending desired price level: AR(1) in growth.
+  [name='AU_PQ_O']
+  diff(AU_PQ_O) = au_pq_o_drift + au_pq_o_ar_L1*diff(AU_PQ_O(-1)) + res_AU_PQ_O;
+
+  // Perceived law of the wage-inflation gap — the dominant cost leg.
+  [name='AU_PIW_GAP']
+  AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1) + res_AU_PIW_GAP;
+
+  // P50 (§1.-137 successor; stage 4): the REALIZED law, cherrypicked in place of the
+  // perceived AR above — the Zimic rename idiom, exactly the consumption tau pattern.
+  // Production's object is pi_w − pibar_au (au_pac.mod:2267), SS 0; on the twin's data
+  // the raw form parks at trend productivity (+0.288 %/q measured), so the twin-
+  // consistent construction nets it: mean +0.025 ≈ 0, corr 0.9988 with the dbase's
+  // demeaned series. AU_PIBAR is varexo HERE, endo in the joint via the policy block.
+  [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
+  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_TR)) - AU_PIBAR + res_AU_PIW_GAP;
+
+  // Perceived law of the real rate gap.
+  [name='AU_I_GAP']
+  AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
+
+  // Perceived law of the output gap (§1.-75). NOT cherrypicked — the realized gap is
+  // the supply block's identity.
+  [name='AU_Y_GAP']
+  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
+
+  // Perceived law of the CPI-inflation gap (§1.-97). NOT cherrypicked — the REALIZED law
+  // is policy.mod:123, AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR, and pilot_gate WALL 11
+  // already asserts that identity inverts to machine zero. ⚠ So this port adds NO new
+  // state and needs NO new identity wall, which is stated rather than skipped: what is
+  // new is a WALL 6 row, not a WALL 12. The residual is named res_pq_pigap rather than
+  // res_AU_PI_GAP for the reason consumption.mod names its own res_c_pigap — the realized
+  // law owns that name, and the perceived/realized split is the twin's convention (§1.-72).
+  [name='AU_PI_GAP']
+  AU_PI_GAP = au_pq_pigap_ar_L1*AU_PI_GAP(-1) + res_pq_pigap;
+
+  // Perceived law of the unemployment gap (§1.-97 follow-up). NOT cherrypicked — the REALIZED
+  // gap is supply.mod's Okun identity, and AU_U_GAP is already carried by four other blocks'
+  // companions under the same perceived/realized split. No new state, so no new identity wall;
+  // what is new is a WALL 6 row, and that row is what decides whether this component stays.
+  [name='AU_U_GAP']
+  AU_U_GAP = au_pq_ugap_ar_L1*AU_U_GAP(-1) + res_pq_ugap;
+
+  // The COMPOSITE target: trending desired price level, the wage-inflation gap and
+  // the rate gap. Components only.
+  [name='AU_PQ_TARGET']
+  AU_PQ_TARGET = AU_PQ_O + a_pQ_w_w*AU_PIW_GAP + a_pQ_i_w*AU_I_GAP + a_pQ_y_w*AU_Y_GAP
+               + a_pQ_pi_w*AU_PI_GAP + a_pQ_u_w*AU_U_GAP;
+
+  // The PAC host. The short-run unit-labour-cost leg is production's gamma_ulc_nm
+  // analogue and is ESTIMATED.
+  //
+  // ⚠ WRITTEN AS ONE log OF A RATIO, NEVER AS A DIFFERENCE OF TWO LOGS, and that is
+  // not a style preference — it is the workaround for a preprocessor CRASH measured
+  // here on 2026-08-20 and reproduced minimally in
+  // probes/pac_host_two_difflog.mod. In a PAC host equation, a regressor that
+  // combines TWO diff(log(.)) terms with + or - aborts dynare-preprocessor with
+  //   .../c++/15/optional:1179: ... optional<int>::operator*() ...
+  //   Assertion 'this->_M_is_engaged()' failed.
+  // i.e. an unguarded std::optional dereference — a hard abort, not a diagnostic.
+  // This IS the historical Path-B `std::optional` signature that §1.-69's Phase-0
+  // probe recorded as never reproducing; it reproduces on 7.0-arm64/R2026a. The
+  // mathematically identical single-unary-op forms diff(log(X/Y)) and log(X(-1)/Y(-1))
+  // compile and are used below.
+  //
+  // ⚠⚠⚠ AND THE SAME RULE IS WHY THE ULC LEG'S ANCHOR NETTING IS WRITTEN AS TWO TERMS.
+  // Production's leg is gamma_ulc_nm*(dln_ulc - pibar_au); writing that as one regressor
+  // au_pq_ulc_sr*(diff(log(AU_COE/AU_YER)) - AU_PIBAR/100) combines a unary-op term with
+  // another term inside ONE regressor, which is the shape the abort above was measured on.
+  // Two ADDITIVE regressors sharing one parameter are algebraically identical and safe.
+  // The /100 is the percent -> fraction bridge and is visible in exactly this one place.
+  [name='AU_PRICE_PAC']
+  diff(log(AU_PQ)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1) - log(AU_PQ(-1)))
+  + au_pq_pac_L1*diff(log(AU_PQ(-1)))
+  + pac_expectation(pac_pq)
+  + au_pq_ulc_sr*diff(log(AU_COE/AU_YER))
+  - au_pq_ulc_sr*AU_PIBAR/100
+  + au_pq_ygap_sr*AU_Y_GAP
+  + au_pq_uck_sr*diff(AU_RKB_GAP)
+  + res_AU_PQ;
+
+  // The O-target's structural equation: a markup over nominal unit labour cost, at
+  // imposed unit elasticity, read at a lag. Written on the dummy and renamed at
+  // cherrypick time. Same single-unary-op rule as the host above.
+  [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
+  AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) + res_AU_PQ_O;
+
+end;

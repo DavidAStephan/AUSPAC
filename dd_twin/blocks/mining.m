@@ -46,7 +46,35 @@ dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, 
 % RW — production's pcom_bar form. The drift estimate was +0.010012/q and
 % SIGNIFICANT; it is imposed away on a THEORY TARGET (a relative price cannot grow
 % without bound on a BGP), with the full argument beside the equation in mining.mod.
-dyn_ols(dbase, {}, {'AU_IB_M_O'}, {}, {{'au_ib_m_o_drift'}}, rangeOLS);
+% ⛔ THE au_ib_m_o_drift OLS IS GONE WITH THE PARAMETER (M2, PORT_SPEC_ib_m.md §7.2).
+% AU_IB_M_O is no longer an estimated RW+drift: it is production's var_ib_m, a STATIC map of the
+% commodity level at theta_ibm, PORTED. There is no native speed left in it to estimate, and
+% estimating a ported law would be the 1.-136 violation this programme exists to avoid.
+% ---- M2: the belief gap's AR speed, PORTED. ⛔ NOT pprod('rho_pcomgap'): the compiled
+% rho_pcomgap is DEAD AND DIVERGENT (Check N S1's own worked example). The load-bearing value is
+% production's own 1 - lambda_pcom, which is what its level-EC actually runs at.
+set_param_value('au_rho_pcomgap', 1 - pprod('lambda_pcom'));
+assert(abs(pval('au_rho_pcomgap') - (1 - pprod('lambda_pcom'))) < 1e-12, ...
+    'M2: au_rho_pcomgap did not take');
+
+% ---- M2: AU_PCOM_GAP needs a dbase HISTORY -- PAC's NLS reads a series for every var_model
+% member. ⛔ NOT the live identity AU_PCOM_L - AU_PCOM_BAR: build_dbase.m:639 sets bar = level on
+% the whole panel, so that is IDENTICALLY ZERO and a constant series mints a loading of exactly
+% zero -- the very defect (h = 0) this port exists to remove. Run the state's OWN LAW on observed
+% forcing instead, the AU_IH_HAT / AU_G_GAP idiom.
+rho_pg = 1 - pprod('lambda_pcom');
+d      = dbase.AU_DPCOM.data;
+g      = nan(size(d));
+i0     = find(isfinite(d), 1);
+g(i0)  = 0;
+for t = i0+1:numel(d)
+    if isfinite(d(t-1)), g(t) = rho_pg*g(t-1) + d(t-1);
+    else,                g(t) = g(t-1); end
+end
+g = g - mean(g(isfinite(g)));                     % SS = 0, as production's pcom_gap is
+dbase.AU_PCOM_GAP = dseries(g, dbase.dates(1), 'AU_PCOM_GAP');
+assert(std(dbase.AU_PCOM_GAP.data(isfinite(dbase.AU_PCOM_GAP.data))) > 0, ...
+    'AU_PCOM_GAP has no variation -- it would mint a loading of exactly zero');
 
 % PAC host by NLS.
 dbase.res_AU_IB_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_M');
@@ -99,11 +127,15 @@ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (n
 fprintf(fid, '  au_ecm_pac_mining native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
 fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   ported %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
 fprintf(fid, '  au_ib_m_pcom_sr   native %+.10f   ported %+.10f\n', nat_pc_m, pval('au_ib_m_pcom_sr'));
-fprintf(fid, 'NOT PORTED, S-3: b_cn_pcom %+.4f on the China gap (no series); rho_ibm_aux %+.4f (target AR).\n', pprod('b_cn_pcom'), pprod('rho_ibm_aux'));
+fprintf(fid, 'NOT PORTED, S-3: b_cn_pcom %+.4f on the China gap (no series). rho_ibm_aux %+.4f is DEAD in\n', pprod('b_cn_pcom'), pprod('rho_ibm_aux'));
+fprintf(fid, '  BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).\n');
+fprintf(fid, 'M2 TARGET-LAW PORT: var_ib_m as an EQUATION (aux_business_inv_m.mod:189). The companion goes\n');
+fprintf(fid, '  1 state -> 4 (AU_PCOM_GAP/BAR/AU_DPCOM). au_rho_pcomgap = 1-lambda_pcom = %+.4f PORTED;\n', pval('au_rho_pcomgap'));
+fprintf(fid, '  au_ib_m_o_drift RETIRED with the RW law that cancelled the -b0 slot.\n');
 fprintf(fid, 'HISTORY CONVENTION: AU_PCOM_BAR = AU_PCOM_L on the panel (gap zero, launch gap zero); the capacity\n');
 fprintf(fid, 'chain AU_DLN_KM/AU_QNM_CYC is built in data/build_dbase.m from AU_IB_M with a zero start.\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_mining_tar_const','au_ib_m_o_drift'}
+for nm = {'au_mining_tar_const'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -150,7 +182,7 @@ fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

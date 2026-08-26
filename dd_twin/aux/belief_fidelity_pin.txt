@@ -1,0 +1,42 @@
+# belief_fidelity_pin.txt -- the CHECK B ratchet.
+# REPRODUCED weight must not FALL and sign agreement must not FALL, per block.
+# REPRODUCED = production |h| on states the twin carries RIGHT-SIGNED and within 2x.
+# It is NOT "states present": mining is 97.6 % present and 0.0 % reproduced (loading exactly 0).
+# FORMAT  <block> | <REPRODUCED_pct> | <sign_agree> | <sign_scored>
+#
+# ⛔⛔ RE-PINNED 2026-08-26 AFTER THREE INSTRUMENT CORRECTIONS. NONE OF THE MOVEMENT BELOW IS A
+# PORT GAIN -- not one line of model code changed. Recorded here so it can never be quoted as one.
+#
+#  1. DORMANT COMPARATORS REMOVED FROM THE RATCHET. ib_nm / ih / n_nm are NOT ratcheted and NOT
+#     averaged: production REGIME=0 runs the analytical kappa_pac_* form for all three
+#     (au_pac.mod:2226 / :2181 / :2250) and calls their h-vectors "dormant-but-regenerated"
+#     (:2246-2249). Scoring a port against an object production does not run has ALREADY reverted
+#     a correct one -- the ih port's 2.58x "overshoot" was the DISCOUNT (satellite b0_ih 0.2974 vs
+#     live 0.5397), exactly as satellite_fidelity_pin.txt:60 warned before the fact.
+#     ⭑ THE ROUTE BACK: recompute the comparator from production's compiled values at the live
+#     b0_*, read-only. Until then these three have NO acceptance test.
+#  2. pQ_nm HOST-UNIT BRIDGE (x100). Production's host pQ_level_nm is PERCENT (au_pac.mod:2211);
+#     the twin's is diff(log(AU_PQ)), FRACTION. pQ_nm is the only block of the six that needs it.
+#     ⚠ THIS MOVED pQ_nm's REPRODUCED 0.00 -> 2.23 % WITH NO PORT. Instrument, not gain.
+#  3. AN ADJUDICATED `INERT` LEFT THE SIGN COUNTS. ib_m 0/1 -> 0/0. R3 states that EXPECTED work
+#     must not turn the guard red; the code did not implement that, because `agree` needs
+#     pv*ec > 0 and an INERT has ec == 0. Applies to INERT ONLY -- `scale`, `SIGN` and a
+#     REPRODUCED-fall deliberately have NO adjudication path.
+#
+# BASELINE AT RE-PIN: MEAN(LIVE) states present 84.0 %, REPRODUCED 8.0 %, sign 10/11.
+# c RE-PINNED after M2 step c-A: REPRODUCED 21.82 -> 83.30 %, sign 6/6 held, states present 92.7 %.
+# THE FIX WAS ONE MISASSIGNED COEFFICIENT: the mint saw au_c_tw_yh = a_c_yh*wpv = 0.0862, the
+# LIVE/PV weight, where production's COMPANION loads yh_ratio_hat at a_c_yh = 1.0 -- an 11.6x
+# under-load on the state carrying 61.8 % of this block's belief weight. Belief-vs-live
+# confusion, register 1.-173's class. ⚠ REMAINING: AU_Y_GAP 2.06x and AU_U_GAP 7.89x are still
+# `scale` (both right-signed); AU_Y_GAP sits JUST outside the 2x band, so a small further
+c | 83.2977017506 | 6 | 6
+# --- RE-PINNED after M2 step pQ_nm (2026-08-26). pQ_nm 2.23 -> 73.53 %, sign 4/5 -> 8/8:
+#   the AU_U_GAP SIGN DISAGREEMENT IS REPAIRED (+0.0254 vs production +0.0250, ratio 1.02),
+#   and both equation ports land EXACTLY: AU_PIW_GAP 0.053387 = 0.053387, AU_PQ_HAT
+#   0.033248 = 0.033248. ⚠ Part of pQ_nm's rise is INSTRUMENT: the x100 host bridge (+2.23 pp,
+#   pinned earlier) and the AU_YHAT_US/AU_G_GAP STATE entries (+0.6 pp) are measurement
+#   completions, not port gains. The remaining ~69 pp is the port.
+c | 83.2977017506 | 6 | 6
+pQ_nm | 73.5063101921 | 8 | 8
+ib_m | 100.0000000000 | 4 | 4

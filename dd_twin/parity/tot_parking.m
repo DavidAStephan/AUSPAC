@@ -584,8 +584,17 @@ share_data = s_ibm;
 frep('\nDISCLOSED baseline artefact: the same ratio read at Q%d is %.4f, not %.4f. The twin''s\n', ...
      T, d_Y(end)/d_ibm(end), share_data);
 frep('  no-shock baseline is NOT a balanced growth path — each block drifts at its own\n');
-frep('  estimated rate (mining O-target %.4f/q) while AU_REST_DEM is held fixed, so GDP\n', ...
-     pval_block(root, 'mining_block_report.txt', 'au_ib_m_o_drift'));
+% ⚠ M2/ib_m 2026-08-26: au_ib_m_o_drift NO LONGER EXISTS. The mining O-target was an estimated
+% RW+drift; it is now production's var_ib_m, a STATIC map of the commodity level at theta_ibm
+% (aux_business_inv_m.mod:189), so the block has no own drift to report. That RW+drift is exactly
+% what cancelled the -b0 slot and made the mining belief channel mint EXACTLY ZERO, so its removal
+% is the port, not a regression. ⭑ THE DISCLOSURE ITSELF STILL STANDS -- the twin's baseline is
+% still not a balanced growth path -- but mining's contribution to it is now the commodity
+% trend's drift, which is IMPOSED AT ZERO (§1.-82), not an estimated block rate.
+frep('  estimated rate, while AU_REST_DEM is held fixed, so GDP\n');
+frep('  [superseded] mining''s own O-target drift was reported here until M2 (2026-08-26); the\n');
+frep('  ported var_ib_m has no drift term, and the commodity trend it now reads is a DRIFTLESS\n');
+frep('  random walk by the §1.-82 ruling.\n');
 frep('  composition drifts over a long run. Read long-horizon SHARES at the launch point,\n');
 frep('  never at the terminal one. Growth consistency arrives with the supply side.\n');
 

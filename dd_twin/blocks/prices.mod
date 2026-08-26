@@ -157,10 +157,13 @@ AU_PQ_tmp
 AU_PQ_TARGET
 AU_PIW_GAP
 AU_PIW_tmp
-AU_I_GAP
-AU_Y_GAP
-AU_PI_GAP
-AU_U_GAP
+// ⚠ AU_I_GAP / AU_Y_GAP / AU_PI_GAP / AU_U_GAP ARE NO LONGER DECLARED HERE. The SHARED BELIEF
+// CORE supplies all four with production's own b_* laws (au_pac.mod:2075/2097/2103/2106) in
+// place of the four DIAGONAL AR(1)s that stood here. A diagonal companion mints cross-state h
+// of exactly zero (§1.-97), which is one of the three causes of this block's five
+// order-of-magnitude `scale` misses. NONE of the core's equations is cherrypicked.
+// ⭑ THE BLOCK'S OWN TARGET LAW, production's var_piQ_hat, as ONE state.
+AU_PQ_HAT
 ;
 
 varexo
@@ -168,39 +171,43 @@ AU_YER
 AU_COE
 AU_W
 AU_PROD_TR
-AU_PIBAR
 AU_RKB_GAP
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
-res_AU_I_GAP
-res_AU_Y_GAP
-res_pq_pigap
-res_pq_ugap
+res_b_pqhat
 ;
 
 parameters
 au_pq_o_drift
 au_pq_o_ar_L1
-au_piw_ar_L1
-au_i_gap_ar_L1
-au_ygap_ar_L1
-au_pq_pigap_ar_L1
-au_pq_ugap_ar_L1
+// production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
+au_piw_rho
+au_piw_pi
+au_piw_u
+// production's var_piQ_hat (aux_pQ_nm.mod:211-212), leg by leg.
+au_pq_hat_rho
+au_pq_hat_y
+au_pq_hat_i
+au_pq_hat_pi
+au_pq_hat_u
+au_pq_hat_w
+au_pq_hat_tw
 au_price_tar_const
 @#for el in pac_params
 @{el}
 @#endfor
 
 au_pq_ulc
-a_pQ_w_w
-a_pQ_i_w
-a_pQ_y_w
-a_pQ_pi_w
-a_pQ_u_w
 au_pq_ygap_sr
 au_pq_uck_sr
 ;
+
+// ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
+// rebuilt six times, so it is built ONCE and included. GENERATED from the compiled production
+// model by dd_twin/aux/make_belief_core.py -- never edited here. decl/vals/eqns are THREE
+// includes and all three are required: eqns alone gives "Unknown symbol: AU_Y_GAP".
+@#include "belief_core_decl.inc"
 
 @#for el in 1:length(pac_params)
 @{pac_params[el]} = @{pac_vals[el]};
@@ -208,11 +215,20 @@ au_pq_uck_sr
 
 au_pq_o_drift      = 0.005;
 au_pq_o_ar_L1      = 0.30;
-au_piw_ar_L1       = 0.30;
-au_i_gap_ar_L1     = 0.90;
-au_ygap_ar_L1      = 0.85;
-au_pq_pigap_ar_L1  = 0.50;
-au_pq_ugap_ar_L1   = 0.85;
+// M2: production's own belief laws replace the five diagonal AR(1) speeds that stood here.
+// Placeholders only -- prices.m SETS every one, from the compiled model where it exists and from
+// the READ-ONLY companion (with a self-asserting guard) where production never compiled it.
+au_piw_rho = 0.21;  au_piw_pi = 0.35;  au_piw_u = -0.05;
+au_pq_hat_rho = 0.334;  au_pq_hat_y = 0.043;  au_pq_hat_i = -0.021;
+au_pq_hat_pi  = 0.007;  au_pq_hat_u = -0.00021;  au_pq_hat_w = 0.4367;
+// The ll component's target weight: production's companion target IS piQ_hat, so it is 1 by
+// construction -- but written as a NAMED parameter, not a literal, so pilot_gate's WALL 6 (the
+// twin-side zero-loaded-channel guard) can read this channel as it reads every other block's.
+// ⭑ It also carries the ONE host-unit bridge this block needs: production's piQ_hat is PERCENT
+// (pQ_level_nm, au_pac.mod:2211, + pi_ss_au = 0.625 %/q) and the twin's target is a LOG LEVEL
+// (fraction), so au_pq_hat_tw = 0.01. This is the same class error Check B itself carried until
+// 2026-08-26, and it is the reason this block read 100x small.
+au_pq_hat_tw = 0.01;
 au_price_tar_const = 0.0;
 
 // IMPOSED target coefficients (coefficient policy), every one disclosed:
@@ -234,8 +250,10 @@ au_price_tar_const = 0.0;
 // 1e-3 relative of the derived value before overwriting it — a typo guard, deliberately not
 // an equality test, because an equality test here would just re-freeze the drift.
 au_pq_ulc = 1.0;
-a_pQ_w_w  =  0.004367;      // placeholder; = a_pQ_w/100, derived in prices.m
-a_pQ_i_w  = -0.000210;      // placeholder; = a_pQ_i/100, derived in prices.m
+// a_pQ_w_w / a_pQ_i_w / a_pQ_pi_w / a_pQ_u_w / a_pQ_y_w ARE RETIRED with the five loose
+// components they weighted: production does not decompose its target along those states,
+// it PARTIALLY ADJUSTS toward a combination of them (var_piQ_hat). See AU_PQ_HAT below.
+
 
 // ⚠⚠ THE INFLATION-GAP WEIGHT, wired at §1.-97 — and the reason it was missing is worth
 // writing down, because it was never a decision. a_pQ_pi = 0.007 is LIVE in production's
@@ -255,7 +273,7 @@ a_pQ_i_w  = -0.000210;      // placeholder; = a_pQ_i/100, derived in prices.m
 // placement of the /100 — read the target's own unit class, never the sibling block's.
 // The value is OVERWRITTEN by prices.m from dynare/aux/model_object.json (never typed —
 // consumption.m:21's convention); this literal is a placeholder asserted against there.
-a_pQ_pi_w = 0.00007;        // placeholder; = a_pQ_pi/100, derived in prices.m
+
 
 // ⚠⚠⚠ THE SLACK WEIGHT, and it carries TWO bridges — the only weight in the twin that does.
 // It was excluded from §1.-75 to §1.-97 on the argument that it is "about 1:2000" against
@@ -274,13 +292,13 @@ a_pQ_pi_w = 0.00007;        // placeholder; = a_pQ_pi/100, derived in prices.m
 //   production's u_gap is FRACTION class and the twin's AU_U_GAP is pp        -> x 0.01
 //   production's piQ_hat is PERCENT class and the twin's target is a LOG level -> / 100
 // so a_pQ_u_w = a_pQ_u * 0.01 / 100 = -2.1e-06. Derived in prices.m, never typed.
-a_pQ_u_w = -0.0000021;      // placeholder; = a_pQ_u*0.01/100, derived in prices.m
+
 
 // The OUTPUT-GAP weight, wired at §1.-75 now that the supply block constructs the gap.
 // Production loads a_pQ_y*(yhat_nm_dem/w_qn_nm) where yhat is FRACTION class and
 // piQ_hat is PERCENT class, so the twin's log-level weight is 0.043/0.583/100. The
 // /w_qn_nm converts the aggregate gap to a non-mining one and is carried here.
-a_pQ_y_w  = 0.000738;       // placeholder; = a_pQ_y/w_qn_nm/100, derived in prices.m
+
 
 // ⚠ THE TWO NEW HOST COST LEGS (rule P55). Both are PLACEHOLDERS, DERIVED in prices.m
 // from dynare/aux/model_object.json and asserted at 1e-3 relative before being applied —
@@ -312,7 +330,23 @@ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in price
 // is kind dd. Neither AU_COE nor AU_YER is a member — the O-target is an exact
 // affine map of their log ratio, and an O-target plus its own driver as members is
 // the singular-`sur` trap (§1.-72).
-var_model(model_name = esat_pq, eqtags = ['AU_PQ_O', 'AU_PIW_GAP', 'AU_I_GAP', 'AU_Y_GAP', 'AU_PI_GAP', 'AU_U_GAP']);
+@#include "belief_core_vals.inc"
+
+// M2. `structural` is REQUIRED once the core is in: the core's laws are contemporaneously
+// triangular (AU_U_GAP loads AU_Y_GAP at t, AU_I_GAP loads AU_U_GAP at t -- belief_core_eqns.inc),
+// which is production's own A0 (aux_pQ_nm.mod:166,175). Omitting it silently changes what the
+// mint solves.
+// ⛔ FOUR CORE STATES ARE DELIBERATELY OMITTED, and this DEPARTS from the dwelling template.
+// AU_QM_GAP, AU_S_GAP, AU_S_GAP_LAG and AU_PIBAR have NO route to this target once the core's
+// aggregate substitution collapses production's four-sector combos onto AU_Y_GAP, and once pi_m
+// is not emitted (belief_core_decl.inc:11). Including them would mint a column of EXACT ZEROS --
+// the wired-and-weightless class Check J and WALL 6 exist to catch. Their weight (11.0 %) is
+// recorded as MISSING with a named milestone (M3 for q_m_gap, M4 for the FX pair and pibar_au),
+// which is the honest verdict; INERT would read as a defect the twin created.
+var_model(model_name = esat_pq, structural, eqtags = [
+    'AU_PQ_O', 'AU_PIW_GAP', 'AU_PQ_HAT',
+    'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
+    'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM']);
 
 pac_model(auxiliary_model_name = esat_pq, discount = au_beta_discount_pq, model_name = pac_pq);
 
@@ -325,24 +359,15 @@ pac_target_info(pac_pq);
     kind dd;
     growth diff(AU_PQ_O(-1));
 
-  component AU_PIW_GAP;
-    auxname pe_pq_piw;
-    kind ll;
-
-  component AU_I_GAP;
-    auxname pe_pq_igap;
-    kind ll;
-
-  component AU_Y_GAP;
-    auxname pe_pq_ygap;
-    kind ll;
-
-  component AU_PI_GAP;
-    auxname pe_pq_pigap;
-    kind ll;
-
-  component AU_U_GAP;
-    auxname pe_pq_ugap;
+  // ⭑ THE BLOCK'S OWN TARGET LAW AS ONE ll COMPONENT, replacing the five loose legs that stood
+  // here (pe_pq_piw, pe_pq_igap, pe_pq_ygap, pe_pq_pigap, pe_pq_ugap). Same reason measured on
+  // business investment and dwelling: production's target does NOT track its forcing
+  // contemporaneously along five separate channels, it PARTIALLY ADJUSTS toward a combination of
+  // them at rho_pQ_aux. Adding the right TERMS in the wrong STRUCTURE is not a port.
+  // ⚠ AU_PIW_GAP, AU_Y_GAP, AU_I_GAP, AU_PI_GAP and AU_U_GAP all REMAIN companion members --
+  // they still PREDICT; they simply no longer decompose the target.
+  component AU_PQ_HAT;
+    auxname pe_pq_hat;
     kind ll;
 
 end;
@@ -354,26 +379,43 @@ model;
   diff(AU_PQ_O) = au_pq_o_drift + au_pq_o_ar_L1*diff(AU_PQ_O(-1)) + res_AU_PQ_O;
 
   // Perceived law of the wage-inflation gap — the dominant cost leg.
+  // ---- THE SHARED BELIEF CORE: production's insulated belief VAR (au_pac.mod:2074-2108),
+  // generated from the compiled model by dd_twin/aux/make_belief_core.py. ⛔ NONE of these may be
+  // cherrypicked -- the joint model keeps its LIVE laws and only the MINT sees these.
+  @#include "belief_core_eqns.inc"
+
+  // ⭑ production's var_pi_w_gap (aux_pQ_nm.mod:203-204), replacing the bare AR(1). This is the
+  // SECOND equation port in this block and it carries 17.8 % of the vector -- MORE than
+  // piQ_hat's own 11.1 %. ⚠ Its three coefficients are COMPANION-ONLY (not in the compiled
+  // model), so prices.m types them from the read-only aux file behind a self-asserting guard --
+  // the one case where "never type a ported number" cannot be met, because the number is not in
+  // model_object.json to be read. UNITS: AU_PIW_GAP and AU_PI_GAP are both PERCENT so a_w_pi
+  // needs no bridge; production's u_gap is FRACTION against the twin's PERCENT AU_U_GAP, so
+  // a_w_u carries a VISIBLE /100.
   [name='AU_PIW_GAP']
-  AU_PIW_GAP = au_piw_ar_L1*AU_PIW_GAP(-1) + res_AU_PIW_GAP;
+  AU_PIW_GAP = au_piw_rho*AU_PIW_GAP(-1) + au_piw_pi*AU_PI_GAP(-1)
+             + au_piw_u*(AU_U_GAP(-1)/100) + res_AU_PIW_GAP;
 
   // P50 (§1.-137 successor; stage 4): the REALIZED law, cherrypicked in place of the
   // perceived AR above — the Zimic rename idiom, exactly the consumption tau pattern.
   // Production's object is pi_w − pibar_au (au_pac.mod:2267), SS 0; on the twin's data
   // the raw form parks at trend productivity (+0.288 %/q measured), so the twin-
   // consistent construction nets it: mean +0.025 ≈ 0, corr 0.9988 with the dbase's
-  // demeaned series. AU_PIBAR is varexo HERE, endo in the joint via the policy block.
+  // demeaned series.
+  // ⚠ AU_PIBAR WAS varexo HERE AND IS NOW ENDOGENOUS: the SHARED BELIEF CORE declares it and
+  // gives it production's own COMPANION law (var_pibar_au), which is the more faithful object --
+  // the mint should see agents' perceived inflation target, not an exogenous path. It is still
+  // NOT cherrypicked and NOT a var_model member (it has no route to this block's target), so the
+  // JOINT model still takes AU_PIBAR's LIVE law from the policy block exactly as before.
+  // ⛔ Its belief and live forms DIFFER by design: production's live pibar_au (au_pac.mod:2335)
+  // additionally loads omega_pibar*pi_au(-1); the companion's does not (belief_core_eqns.inc).
   [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
   AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_TR)) - AU_PIBAR + res_AU_PIW_GAP;
 
   // Perceived law of the real rate gap.
-  [name='AU_I_GAP']
-  AU_I_GAP = au_i_gap_ar_L1*AU_I_GAP(-1) + res_AU_I_GAP;
 
   // Perceived law of the output gap (§1.-75). NOT cherrypicked — the realized gap is
   // the supply block's identity.
-  [name='AU_Y_GAP']
-  AU_Y_GAP = au_ygap_ar_L1*AU_Y_GAP(-1) + res_AU_Y_GAP;
 
   // Perceived law of the CPI-inflation gap (§1.-97). NOT cherrypicked — the REALIZED law
   // is policy.mod:123, AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR, and pilot_gate WALL 11
@@ -382,21 +424,43 @@ model;
   // new is a WALL 6 row, not a WALL 12. The residual is named res_pq_pigap rather than
   // res_AU_PI_GAP for the reason consumption.mod names its own res_c_pigap — the realized
   // law owns that name, and the perceived/realized split is the twin's convention (§1.-72).
-  [name='AU_PI_GAP']
-  AU_PI_GAP = au_pq_pigap_ar_L1*AU_PI_GAP(-1) + res_pq_pigap;
 
   // Perceived law of the unemployment gap (§1.-97 follow-up). NOT cherrypicked — the REALIZED
   // gap is supply.mod's Okun identity, and AU_U_GAP is already carried by four other blocks'
   // companions under the same perceived/realized split. No new state, so no new identity wall;
   // what is new is a WALL 6 row, and that row is what decides whether this component stays.
-  [name='AU_U_GAP']
-  AU_U_GAP = au_pq_ugap_ar_L1*AU_U_GAP(-1) + res_pq_ugap;
 
-  // The COMPOSITE target: trending desired price level, the wage-inflation gap and
-  // the rate gap. Components only.
+  // ⭑ production's var_piQ_hat (aux_pQ_nm.mod:211-212), VERBATIM in the twin's namespace:
+  //     piQ_hat = rho_pQ_aux*piQ_hat(-1) + a_pQ_y*yhat_nm(-1) + a_pQ_i*i_gap(-1)
+  //             + a_pQ_pi*pi_au_gap(-1) + a_pQ_u*u_gap(-1) + a_pQ_w*pi_w_gap(-1)
+  //             + a_pQ_GST*tau_GST_gap(-1)
+  // ⛔ NO LEG IS DEAD at production's own values -- the opposite of dwelling. Every omission is a
+  // BLOCKER and is named: a_pQ_GST*tau_GST_gap is DATA (no GST series exists), worth 4.84 % of
+  // this block's |h|. Do NOT substitute for it.
+  // BRIDGES, derived: a_pQ_y / a_pQ_i / a_pQ_pi / a_pQ_w need none (all percent-on-percent, and
+  // AU_Y_GAP substitutes 1:1 for yhat_nm per belief_core_decl.inc:19); a_pQ_u carries a VISIBLE
+  // /100 because production's u_gap is FRACTION and AU_U_GAP is PERCENT.
+  // ⚠ THE /w_qn_nm THIS BLOCK USED TO CARRY IS RETIRED HERE, and it was wrong for the BELIEF
+  // form twice over: production's companion writes a_pQ_y*yhat_nm RAW (no division), and
+  // yhat_nm_dem is ALREADY share-scaled (au_pac.mod:3156) so dividing un-scales it rather than
+  // converting an aggregate. It multiplied this leg by 1/0.583 = 1.715x.
+  // ⚠ SCOPED OUT, recorded: the HOST leg au_pq_ygap_sr = b2_pQ/w_qn_nm/100 reads the same
+  // argument and is open to the same objection, but it is a host leg landed under P55 and this is
+  // a belief-layer port. NOT touched here.
+  [name='AU_PQ_HAT']
+  AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1) + au_pq_hat_y*AU_Y_GAP(-1) + au_pq_hat_i*AU_I_GAP(-1)
+            + au_pq_hat_pi*AU_PI_GAP(-1) + au_pq_hat_u*(AU_U_GAP(-1)/100)
+            + au_pq_hat_w*AU_PIW_GAP(-1) + res_b_pqhat;
+
+  // The COMPOSITE target. au_pq_hat_tw = 0.01 is the HOST-UNIT bridge: production's piQ_hat is
+  // PERCENT (pQ_level_nm, au_pac.mod:2211) and the twin's target is a LOG LEVEL (fraction).
+  // ⭑ NO Zimic rename here, and that is PROVED not assumed: production's belief and live
+  // piQ_hat (aux_pQ_nm.mod:211 vs au_pac.mod:2120) share every coefficient, the AR term and the
+  // shock name, and differ ONLY in the activity object (yhat_nm vs yhat_nm_dem/w_qn_nm) -- for
+  // which the twin has exactly ONE object. The disclosure that comes with that: the twin CANNOT
+  // represent production's belief/live wedge here, and M3 is what would restore it.
   [name='AU_PQ_TARGET']
-  AU_PQ_TARGET = AU_PQ_O + a_pQ_w_w*AU_PIW_GAP + a_pQ_i_w*AU_I_GAP + a_pQ_y_w*AU_Y_GAP
-               + a_pQ_pi_w*AU_PI_GAP + a_pQ_u_w*AU_U_GAP;
+  AU_PQ_TARGET = AU_PQ_O + au_pq_hat_tw*AU_PQ_HAT;
 
   // The PAC host. The short-run unit-labour-cost leg is production's gamma_ulc_nm
   // analogue and is ESTIMATED.

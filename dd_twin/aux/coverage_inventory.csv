@@ -14,7 +14,7 @@ b_yhat_us,2109,b_yhat_us,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,U
 pQ_level,2115,pQ_level,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_PQ,"UPSTREAM:pQ_level_nm,pQ_level_nm_cyc,p_Qdw_level,p_Qg_level,p_Qm_level",CYCLE,5,pQ_level_nm pQ_level_nm_cyc p_Qdw_level p_Qg_level p_Qm_level
 p_Qg_level,2117,p_Qg_level,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pi_g,pibar_au",CYCLE,2,pi_g pibar_au
 piQ_hat,2121,piQ_hat,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_PQ_TARGET,SUBST,,--,CYCLE,7,eps_var_pQ i_gap pi_au_gap pi_w_gap tau_GST_gap u_gap yhat_nm_dem
-pac_expectation_pac_c,2127,pac_expectation_pac_c,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,pe_ocor+pe_i_gap+pe_pi_gap+pe_yh+pe_c_ygap+pe_c_ugap+pe_c_tau,SUBST,,--,CYCLE,24,c_hat dln_pcom g_dem_gap i_gap ibar ln_QN_cyc ln_QN_g ln_QN_m_cyc piQ pi_au_gap pi_m pi_us_gap pibar_au pibar_us q_m_gap s_gap tau_PAYG_gap u_gap wt_H_real_gap yh_ratio_hat yhat_dw_gap yhat_nm yhat_nmk_gap yhat_us
+pac_expectation_pac_c,2127,pac_expectation_pac_c,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,pe_ocor+pe_i_gap+pe_pi_gap+pe_yh+pe_c_tau,SUBST,,--,CYCLE,24,c_hat dln_pcom g_dem_gap i_gap ibar ln_QN_cyc ln_QN_g ln_QN_m_cyc piQ pi_au_gap pi_m pi_us_gap pibar_au pibar_us q_m_gap s_gap tau_PAYG_gap u_gap wt_H_real_gap yh_ratio_hat yhat_dw_gap yhat_nm yhat_nmk_gap yhat_us
 ln_c_level,2134,ln_c_level,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_HH_COR,PORT,,--,0,16,DSR_gap c_hat dep_inc_gap dln_y_star eps_c i_gap ln_n_level pac_expectation_pac_c pi_c pi_w prop_H_real_gap pv_r_lh_gap tr_H_real_gap wealth_gap wt_H_real_gap yhat_au
 yh_ratio_hat,2137,yh_ratio_hat,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_YH_RATIO,PORT,,--,0,3,eps_var_yh u_gap yhat_au
 c_hat,2140,c_hat,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_HH_TARGET,PARTIAL,,--,CYCLE,16,eps_var_c i_gap ln_QN_cyc ln_QN_g ln_QN_m_cyc pi_au_gap prop_H_real_gap pv_yh tau_PAYG_gap tr_H_fisc tr_H_real_gap u_gap wealth_gap wt_H_real_gap yh_inc_agg yh_ratio_hat
@@ -26,7 +26,7 @@ ln_ih_level,2186,ln_ih_level,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LI
 ih_hat,2192,ih_hat,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_IH_TARGET,PARTIAL,,--,CYCLE,10,eps_var_ih hd_gap i_gap ln_Leff_cyc p_C_level p_IH_level ph_gap pi_au_gap u_gap uc_h_gap
 ln_n_level,2196,ln_n_level,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_N,"UPSTREAM:ln_N_ag,ln_N_m,ln_N_nmk,ln_n_level_nm",CYCLE,4,ln_N_ag ln_N_m ln_N_nmk ln_n_level_nm
 n_hat,2199,n_hat,supply/VA/GDP/exports/govt TRENDING closure,TRUE,LIVE,AU_N_TARGET,SUBST,,--,CYCLE,7,dln_pop_bar eps_var_n i_gap ln_rw_level pi_au_gap u_gap yhat_nm_dem
-pac_expectation_pac_pQ_nm,2207,pac_expectation_pac_pQ_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,pe_pq_o+pe_pq_piw+pe_pq_igap+pe_pq_ygap+pe_pq_pigap+pe_pq_ugap,SUBST,,--,CYCLE,20,dln_pcom g_dem_gap i_gap ibar piQ piQ_hat pi_au_gap pi_m pi_us_gap pi_w_gap pibar_au pibar_us q_m_gap s_gap tau_GST_gap u_gap yhat_dw_gap yhat_nm yhat_nmk_gap yhat_us
+pac_expectation_pac_pQ_nm,2207,pac_expectation_pac_pQ_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,pe_pq_o+pe_pq_hat,SUBST,,--,CYCLE,20,dln_pcom g_dem_gap i_gap ibar piQ piQ_hat pi_au_gap pi_m pi_us_gap pi_w_gap pibar_au pibar_us q_m_gap s_gap tau_GST_gap u_gap yhat_dw_gap yhat_nm yhat_nmk_gap yhat_us
 pQ_level_nm,2211,pQ_level_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_PQ,SUBST,,--,CYCLE,10,dln_uc_k dln_ulc eps_pQ_nm pQ_level_nm_cyc pac_expectation_pac_pQ_nm pcm_aud_level pcost_nm_rel piQ_hat pibar_au yhat_nm_dem
 pcost_nm_rel,2217,pcost_nm_rel,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pQ_level_nm_cyc,p_M_e_level,p_M_ne_level,pcm_aud_level",CYCLE,4,pQ_level_nm_cyc p_M_e_level p_M_ne_level pcm_aud_level
 pQ_level_nm_cyc,2220,pQ_level_nm_cyc,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:pQ_level_nm,CYCLE,1,pQ_level_nm
@@ -68,7 +68,7 @@ ln_QN,2369,ln_QN,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)"
 ln_QN_cyc,2371,ln_QN_cyc,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_y_star,CYCLE,1,dln_y_star
 pcom_bar,2374,pcom_bar,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_PCOM_BAR,PORT,AU_PCOM_BAR,--,0,1,eps_tot_perm
 pcom_level,2376,pcom_level,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_PCOM_L,PORT,AU_PCOM_L,--,0,2,dln_pcom pcom_bar
-pcom_gap,2378,pcom_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,2,pcom_bar pcom_level
+pcom_gap,2378,pcom_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_PCOM_GAP,NONE,1,2,pcom_bar pcom_level
 s_bar,2381,s_bar,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,pcom_bar
 cf_ibm_gap,2387,cf_ibm_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,pcom_level
 ib_m_hat,2389,ib_m_hat,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_IB_M_O,PORT,,--,0,3,cf_ibm_gap i_gap ln_Leff_cyc
@@ -219,7 +219,7 @@ ln_IBN,2917,ln_IBN,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNA
 ln_IHN,2919,ln_IHN,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:p_IH_level,CYCLE,2,ln_IH p_IH_level
 ln_GN,2921,ln_GN,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:p_Qg_level,CYCLE,2,ln_G p_Qg_level
 tbn_gdp,2923,tbn_gdp,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_MN,ln_XN,ln_YEN",CYCLE,3,ln_MN ln_XN ln_YEN
-tb_gap,2934,tb_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:m_e_gap,m_ne_gap,pcom_gap,x_gap",CYCLE,4,m_e_gap m_ne_gap pcom_gap x_gap
+tb_gap,2934,tb_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:m_e_gap,m_ne_gap,x_gap",CYCLE,4,m_e_gap m_ne_gap pcom_gap x_gap
 inc_out_gap,2936,inc_out_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:nfa_gdp,q_m_gap",CYCLE,3,nfa_gdp pcom_level q_m_gap
 nfa_gdp,2938,nfa_gdp,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:inc_out_gap,tb_gap",CYCLE,3,inc_out_gap s_gap tb_gap
 nfa_bar,2941,nfa_bar,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,pcom_bar

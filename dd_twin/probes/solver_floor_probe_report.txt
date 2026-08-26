@@ -1,0 +1,129 @@
+dd-twin SOLVER FLOOR PROBE — how much of the IRF gap is the SOLUTION CONCEPT, not the model?
+workflow WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §2.1 (P1.5); predictions pre-registered in the script header
+run stamp: 2026-08-25 20:55:56
+
+CERTIFIED ANCHOR 81152876c356c591092d579de017fe671ace2b20  HOLDS: true
+TWIN             6bedf259de8e10aab131498e7b8f3a2168f56c52  HOLDS: true
+
+================================================================================
+§1  THE READING — scans, not narration
+================================================================================
+  R1 production's certified paths are dr.ghu*u then dr.ghx*Y(-1)   : true
+     => LINEAR. EXACTLY scale-invariant by construction. standard_shocks_run.m:55-56
+  R2 the twin's battery differences two simul_backward_model runs  : true
+     => NONLINEAR, in levels/logs, launched from history not a steady state (§1.-80)
+  R3 the battery already records the twin being nonlinear          : true
+     (multi-pass normalisation + step-down ladder; eps_g 4.5% off at pass 2)
+  VALIDITY: every scan must pass : true
+
+TWIN BASELINE (READ): T = 200 from 2026Q1 ; res_carry 'hosts'/12 ; trend true
+SIZE LADDER (multiples of the CERTIFIED shock): [0.0625 0.125 0.25 0.5 1 2]
+
+================================================================================
+§2  THE LADDER — each leg RESCALED to certified size. A LINEAR model gives one number per row.
+================================================================================
+
+EPS_I  (certified-size scale +0.25)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                      -0.50272   -0.50232   -0.50152   -0.49991   -0.49674   -0.49050     0.01199      0.00080
+  consumption_pct              -0.70304   -0.70288   -0.70257   -0.70194   -0.70071   -0.69829     0.00331      0.00022
+  business_investment_pct      -2.81573   -2.81477   -2.81286   -2.80903   -2.80139   -2.78615     0.00511      0.00034
+  exports_pct                  -0.07640   -0.07640   -0.07640   -0.07640   -0.07640   -0.07641     0.00009      0.00001
+  imports_pct                  -1.15839   -1.15818   -1.15777   -1.15696   -1.15536   -1.15220     0.00262      0.00018
+  unemployment_gap_pp           0.26887    0.26869    0.26834    0.26764    0.26626    0.26352     0.00977      0.00065
+  cpi_inflation_qtr_pp         -0.08476   -0.08471   -0.08462   -0.08442   -0.08403   -0.08327     0.00864      0.00058
+  policy_rate_qtr_pp            0.25000    0.25000    0.25000    0.25000    0.25000    0.25000     0.00000      0.00000
+  real_exchange_rate_pct       -0.12667   -0.12667   -0.12667   -0.12668   -0.12668   -0.12669     0.00005      0.00000
+
+EPS_C  (certified-size scale +0.0191616)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                       0.75046    0.75082    0.75154    0.75298    0.75587    0.76167     0.00719      0.00048
+  consumption_pct               1.93604    1.93605    1.93606    1.93610    1.93618    1.93633     0.00007      0.00000
+  business_investment_pct      -0.81087   -0.81107   -0.81147   -0.81227   -0.81388   -0.81709     0.00371      0.00025
+  exports_pct                  -0.06706   -0.06706   -0.06706   -0.06706   -0.06707   -0.06708     0.00018      0.00001
+  imports_pct                   1.06704    1.06714    1.06732    1.06769    1.06843    1.06991     0.00130      0.00009
+  unemployment_gap_pp          -0.25735   -0.25744   -0.25763   -0.25801   -0.25877   -0.26029     0.00550      0.00037
+  cpi_inflation_qtr_pp         -0.27306   -0.27319   -0.27345   -0.27398   -0.27503   -0.27714     0.00719      0.00048
+  policy_rate_qtr_pp            0.05667    0.05669    0.05672    0.05680    0.05695    0.05726     0.00502      0.00033
+  real_exchange_rate_pct       -0.03785   -0.03786   -0.03789   -0.03794   -0.03804   -0.03825     0.00508      0.00034
+
+EPS_S  (certified-size scale -10)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                      -1.22117   -1.22051   -1.21918   -1.21652   -1.21123   -1.20073     0.00818      0.00055
+  consumption_pct               0.55598    0.55591    0.55575    0.55544    0.55483    0.55363     0.00208      0.00014
+  business_investment_pct       1.96020    1.96002    1.95965    1.95891    1.95744    1.95456     0.00141      0.00009
+  exports_pct                  -3.64367   -3.64369   -3.64372   -3.64379   -3.64391   -3.64417     0.00007      0.00000
+  imports_pct                   1.29385    1.29371    1.29341    1.29282    1.29164    1.28931     0.00171      0.00011
+  unemployment_gap_pp           0.60173    0.60152    0.60111    0.60029    0.59866    0.59542     0.00512      0.00034
+  cpi_inflation_qtr_pp         -0.17203   -0.17198   -0.17188   -0.17169   -0.17132   -0.17058     0.00411      0.00028
+  policy_rate_qtr_pp           -0.16050   -0.16046   -0.16038   -0.16022   -0.15990   -0.15927     0.00376      0.00025
+  real_exchange_rate_pct      -10.00000  -10.00000  -10.00000  -10.00000  -10.00000  -10.00000     0.00000      0.00000
+
+EPS_G  (certified-size scale +0.0145691)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                       0.99358    0.99472    0.99701    1.00159    1.01080    1.02942     0.01718      0.00115
+  consumption_pct              -0.51132   -0.51174   -0.51259   -0.51430   -0.51779   -0.52495     0.01258      0.00083
+  business_investment_pct      -2.02667   -2.02792   -2.03040   -2.03538   -2.04530   -2.06508     0.00915      0.00061
+  exports_pct                  -0.05251   -0.05255   -0.05263   -0.05279   -0.05312   -0.05378     0.01164      0.00078
+  imports_pct                  -0.78173   -0.78216   -0.78302   -0.78473   -0.78818   -0.79512     0.00821      0.00055
+  unemployment_gap_pp          -0.49307   -0.49358   -0.49460   -0.49666   -0.50079   -0.50912     0.01554      0.00104
+  cpi_inflation_qtr_pp          0.13782    0.13792    0.13812    0.13853    0.13934    0.14097     0.01100      0.00074
+  policy_rate_qtr_pp            0.10889    0.10898    0.10918    0.10958    0.11039    0.11201     0.01370      0.00091
+  real_exchange_rate_pct       -0.06973   -0.06980   -0.06993   -0.07019   -0.07071   -0.07177     0.01394      0.00093
+
+EPS_TOT_PERM  (certified-size scale +0.1)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                       0.35974    0.36092    0.36329    0.36811    0.37799    0.39881     0.04950      0.00328
+  consumption_pct              -0.60632   -0.60629   -0.60622   -0.60606   -0.60561   -0.60418     0.00117      0.00005
+  business_investment_pct       1.11660    1.11862    1.12267    1.13132    1.14971    1.18825     0.02923      0.00181
+  exports_pct                   2.50647    2.50634    2.50606    2.50551    2.50439    2.50209     0.00083      0.00005
+  imports_pct                   0.35423    0.35407    0.35374    0.35307    0.35171    0.34886     0.00713      0.00046
+  unemployment_gap_pp          -0.18571   -0.18612   -0.18692   -0.18855   -0.19186   -0.19865     0.03255      0.00217
+  cpi_inflation_qtr_pp          0.06941    0.06956    0.06986    0.07047    0.07171    0.07426     0.03268      0.00218
+  policy_rate_qtr_pp            0.12933    0.12962    0.13019    0.13133    0.13366    0.13845     0.03292      0.00219
+  real_exchange_rate_pct       -0.09433   -0.09453   -0.09495   -0.09579   -0.09749   -0.10099     0.03298      0.00220
+
+EPS_PIBAR_AU  (certified-size scale +0.25)
+  leg                            0.0625      0.125       0.25        0.5          1          2  FLOOR |ln|         conv
+  gdp_pct                       0.46662    0.46814    0.47119    0.47762    0.49090    0.51851     0.05073      0.00326
+  consumption_pct               0.25243    0.25263    0.25302    0.25382    0.25544    0.25873     0.01184      0.00078
+  business_investment_pct       5.33962    5.34319    5.35033    5.36465    5.39343    5.45165     0.01003      0.00067
+  exports_pct                  -0.03507   -0.03510   -0.03515   -0.03526   -0.03548   -0.03592     0.01152      0.00077
+  imports_pct                   1.48325    1.48407    1.48573    1.48907    1.49590    1.51015     0.00850      0.00056
+  unemployment_gap_pp          -0.19614   -0.19690   -0.19844   -0.20154   -0.20785   -0.22095     0.05800      0.00389
+  cpi_inflation_qtr_pp          0.16295    0.16303    0.16317    0.16347    0.16407    0.16529     0.00684      0.00045
+  policy_rate_qtr_pp            0.05254    0.05273    0.05311    0.05388    0.05544    0.05862     0.05383      0.00364
+  real_exchange_rate_pct       -0.03596   -0.03609   -0.03634   -0.03685   -0.03788   -0.03997     0.05188      0.00351
+
+================================================================================
+§3  THE VERDICT
+================================================================================
+  legs measured                                      : 54
+  P1 the twin is NOT scale-invariant (any floor > 0)  : true
+  P2 the ladder CONVERGES at the small end (median successive-halving |ln| = 0.000513)
+     validity condition: this must be MUCH smaller than the floor, or the spread is noise
+     median floor / median convergence = 15.0x : true
+  ⭑ MEDIAN FLOOR |ln(certified / linear-limit)|      : 0.00768
+    90th percentile                                  : 0.03463
+    MAX                                              : 0.05800
+    the certificate band ln(1.07)                    : 0.06766
+
+  P3 median floor BELOW the certificate band          : true
+  ⇒ THE WORKFLOW'S §2 ACCEPTANCE CRITERION SURVIVES. An exact port is not prevented from
+    landing inside the band by the solution concept alone; the residual gap is the MODEL.
+  ⚠ BUT 0 of 54 legs individually EXCEED the band, so a per-leg floor -- not one number --
+    is what a per-leg acceptance test must use. Named, not averaged away.
+
+§4  STATED LIMITS — what this does NOT measure
+  1. the LINEARISATION POINT. Production expands around a STEADY STATE; the twin launches
+     from 2026Q1 and HAS no steady state (§1.-80). That difference is NOT in this number.
+  2. PF vs backward. Both arms here are simul_backward_model, as the battery is. The PF
+     solution concept is a THIRD one and is not compared.
+  3. this is a LOWER BOUND on the floor, and is reported as one.
+  4. the smallest rung is a proxy for the linear limit, not the limit itself; §3's
+     convergence column is what makes that substitution checkable rather than assumed.
+
+SCANS ALL PASS   : true
+VALIDITY HOLDS   : true
+
+SOLVER FLOOR PROBE: MEASURED

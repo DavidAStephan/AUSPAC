@@ -135,12 +135,18 @@ alpha_c_wb
 // ---- P57 (R3): the launch value of the wage-bill LEVEL object — a CONSTANT, no economics ----
 au_wb_l_launch
 // ---- combined target-leg weights (direct production leg + pv-anchor share; consumption.m) ----
+// ⭑ M2: the BELIEF weights (au_c_tw_*) and the LIVE weights (au_c_tw_*_live) are now SEPARATE
+// parameters. They were SHARED, which forced the mint to see the LIVE/PV weight on the state
+// carrying 61.8 % of this block's belief weight -- an 11.6x under-load. See AU_HH_TARGET below.
+// au_c_tw_y and au_c_tw_u are GONE: production's COMPANION has a_c_y = a_c_u = 0 exactly.
 au_c_tw_i
 au_c_tw_pi
 au_c_tw_yh
-au_c_tw_y
-au_c_tw_u
 au_c_tw_tau
+au_c_tw_i_live
+au_c_tw_pi_live
+au_c_tw_yh_live
+au_c_tw_u_live
 au_c_tw_y_live
 ;
 
@@ -165,9 +171,10 @@ w_nm_g = 0.58;
 phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
 alpha_c_wb = 0.18;
 au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of log(AU_HH_DIR) - AU_YSTAR_L
-au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 0.09;
-au_c_tw_y = 0.9;    au_c_tw_u = -0.0005;  au_c_tw_tau = -0.24;
-au_c_tw_y_live = 0.03;
+// Placeholders only -- consumption.m SETS every one from the compiled model.
+au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
+au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01; au_c_tw_yh_live = 0.09;
+au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
 
 // The companion: production's belief VAR, state-mapped. AU_I_GAP_LAG is a member
 // (production's AR(2) rate belief) but NOT a target component — a2_i = 0 in the
@@ -199,13 +206,16 @@ pac_target_info(pac_consumption);
     auxname pe_yh;
     kind ll;
 
-  component AU_Y_GAP;
-    auxname pe_c_ygap;
-    kind ll;
-
-  component AU_U_GAP;
-    auxname pe_c_ugap;
-    kind ll;
+  // ⛔ THE AU_Y_GAP (pe_c_ygap) AND AU_U_GAP (pe_c_ugap) COMPONENTS ARE GONE, and their absence
+  // is the point. A `component` must appear in the equation defining the target -- Dynare's
+  // preprocessor enforces it, and enforced it here -- so they had to go with the belief target's
+  // y and u legs. Those legs are DEAD at production's own COMPANION values:
+  // a_c_y = 0 and a_c_u = 0 (aux_consumption.mod:96,98), against the LIVE a_c_y = 1.
+  // ⚠ a_c_y = 0 is LOAD-BEARING and must NOT be synced to the live value -- the companion file
+  // argues it at :72-83 and register 1.-55 rules it.
+  // ⭑ Both states REMAIN in the joint model with their live laws, and the LIVE target still
+  // carries them (au_c_tw_y_live / au_c_tw_u_live). Only the MINT stops decomposing the target
+  // along them, which is what production's companion does.
 
   component AU_TAU_PAYG_GAP;
     auxname pe_c_tau;
@@ -282,10 +292,21 @@ model;
   // pv chain; y from the BELIEF c_hat combo weight a_c_y*((1-phi_fo)*w_qn_m +
   // w_qn_nm + w_qn_nmk + w_qn_dw) plus the pv chain; u purely pv (a_c_u = 0);
   // tau purely direct (a_c_PAYG — no pv path into yh, asserted).
+  // ⭑⭑⭑ M2: production's var_c (aux_consumption.mod:231) VERBATIM, at production's own
+  // COMPANION values -- which are NOT its live ones, and that difference is the whole port.
+  //     c_hat = rho_c_aux*c_hat(-1) + a_c_y*(...) + a_c_i*i_gap(-1) + a_c_pi*pi_au_gap(-1)
+  //           + a_c_u*u_gap(-1) + a_c_yh*yh_ratio_hat(-1) + a_c_PAYG*tau_PAYG_gap(-1)
+  // ⛔ THREE LEGS ARE DEAD AT PRODUCTION'S OWN COMPANION VALUES AND ARE NOT WRITTEN:
+  // rho_c_aux = 0, a_c_y = 0, a_c_u = 0 (aux_consumption.mod:96,98). Writing them is decoration.
+  // ⚠ a_c_y = 0 is LOAD-BEARING and must NOT be "synced" to the live 1.0 -- the companion file
+  // says so in its own comment (:72-83) and register 1.-55 rules it.
+  // ⭑ THE DEFECT THIS FIXES: au_c_tw_yh used to be a_c_yh*wpv(iYH) = 0.0862, the LIVE/PV weight,
+  // where the COMPANION loads yh_ratio_hat at a_c_yh = 1.0 -- so the MINT saw the state carrying
+  // 61.8 % of this block's belief weight at 1/11.6 of its true loading. Belief-vs-live confusion,
+  // the class register 1.-173 names, in the one place it costs the most.
   [name='AU_HH_TARGET']
   AU_HH_TARGET = AU_HH_OCOR_L + au_c_tw_i*AU_I_GAP + au_c_tw_pi*AU_PI_GAP
-               + au_c_tw_yh*AU_YH_RATIO + au_c_tw_y*AU_Y_GAP + au_c_tw_u*AU_U_GAP
-               + au_c_tw_tau*AU_TAU_PAYG_GAP;
+               + au_c_tw_yh*AU_YH_RATIO + au_c_tw_tau*AU_TAU_PAYG_GAP;
 
   // ⛔ P49: the LIVE target. Production's LIVE c_hat (au_pac.mod:2140) reads a
   // de-drifted POTENTIAL level for its income leg, NOT the output gap — only the
@@ -297,8 +318,20 @@ model;
   // stage-5 named work. Every other leg is identical in production's live and
   // belief c_hat. Cherrypicked via the Zimic rename idiom; the mint never sees it.
   [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
-  AU_HH_TARGET_tmp = AU_HH_OCOR_L + au_c_tw_i*AU_I_GAP + au_c_tw_pi*AU_PI_GAP
-               + au_c_tw_yh*AU_YH_RATIO + au_c_tw_y_live*AU_Y_GAP + au_c_tw_u*AU_U_GAP
+  // ⚠ THIS EQUATION's COEFFICIENTS ARE UNCHANGED IN VALUE: only the parameter NAMES move, and
+  // consumption.m sets each *_live to exactly what the shared parameter held before.
+  // ⛔⛔ BUT DO NOT READ THAT AS "THE LIVE MODEL IS UNCHANGED" -- IT IS NOT, AND THE FIRST DRAFT
+  // OF THIS COMMENT SAID SO WRONGLY. The PAC host decomposes its expectation as the sum of the
+  // TARGET's component weights times each component's forecast, so the host equation carries
+  // `au_c_tw_i*pe_i_gap + au_c_tw_pi*pe_pi_gap + au_c_tw_yh*pe_yh + au_c_tw_tau*pe_c_tau` -- the
+  // BELIEF weights -- while its EC term reads AU_HH_TARGET(-1), the LIVE target. That IS the
+  // Zimic split working as designed, and it means correcting a belief weight CHANGES THE MODEL'S
+  // DYNAMICS, which is the entire point of the port. Two components also left the host with
+  // their target legs (pe_c_ygap, pe_c_ugap), taking the joint model 153 -> 151 endogenous.
+  // ⇒ Expect IRFs to move. TOTALGAP is NOT measured by the block check and is unknown until the
+  // full battery runs (workflow §5 predicts it worsens; that is recorded, not gating).
+  AU_HH_TARGET_tmp = AU_HH_OCOR_L + au_c_tw_i_live*AU_I_GAP + au_c_tw_pi_live*AU_PI_GAP
+               + au_c_tw_yh_live*AU_YH_RATIO + au_c_tw_y_live*AU_Y_GAP + au_c_tw_u_live*AU_U_GAP
                + au_c_tw_tau*AU_TAU_PAYG_GAP;
 
   // The PAC host. EC on the FULL composite target (§1.-74, unchanged); speeds
