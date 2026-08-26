@@ -5,12 +5,10 @@
 // production's own INSULATED BELIEF VAR (au_pac.mod:2074-2108), cited per line.
 // ============================================================================
 // model-sha1 : 81152876c356c591092d579de017fe671ace2b20
-// core       : 12 of production's 19 shared companion states
+// core       : 14 of production's 19 shared companion states
 // NOT EMITTED -- each names the milestone that owns it:
 //   piQ            DATA  the non-mining VA deflator; the twin AU_PQ is au_cpi (build_dbase.m:57)
 //   pi_m           M4    the import-price block (au_pac.mod:3056 is a two-way weighted composite)
-//   yhat_nmk_gap   M3    non-market public VA; reaches M3 via yhat_nm_dem (au_pac.mod:3156)
-//   yhat_dw_gap    M3    dwellings VA; reaches M3 via ph_gap and yhat_nm_dem
 // NOT EMITTED -- WEIGHTLESS, not blocked (|h| < 0.1 % of every block's vector):
 //   ibar
 //   pibar_us
@@ -42,6 +40,15 @@ bc_lambda_q_us_belief     = 0.8954;
 bc_w_okun_m               = 0.006637;
 bc_w_okun_nm              = 0.885216;
 bc_w_okun_nmk             = 0.108147;
+bc_w_qn_m                 = 0.118;
+bc_w_qn_nm                = 0.583;
+bc_w_qn_ag                = 0.0213;
+bc_w_qn_nmk               = 0.1849;
+bc_w_qn_dw                = 0.0928;
+bc_rho_nmk                = 0.2134;
+bc_rho_dw                 = 0.945;
+bc_beta_nmk_xed           = 0.08;
+bc_beta_nmk_c             = 0.12;
 bc_lambda_ibar            = 0.985;
 bc_lambda_pibar           = 0.93;
 bc_lambda_pibar_us        = 0.93;

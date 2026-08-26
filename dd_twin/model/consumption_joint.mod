@@ -267,6 +267,11 @@ parameters
 	au_xdd_ih
 	au_xdd_x
 	b3_c
+	bc_w_qn_ag
+	bc_w_qn_dw
+	bc_w_qn_m
+	bc_w_qn_nm
+	bc_w_qn_nmk
 	chi_m_cyc_w
 	gamma_m_w
 	gamma_x_w
@@ -284,6 +289,8 @@ parameters
 	h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1
 	h_pac_binv_component1_var_AU_S_GAP_lag_1
 	h_pac_binv_component1_var_AU_U_GAP_lag_1
+	h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_binv_component1_var_AU_YHAT_US_lag_1
 	h_pac_binv_component1_var_AU_Y_GAP_lag_1
 	h_pac_binv_component2_constant
@@ -300,6 +307,8 @@ parameters
 	h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1
 	h_pac_binv_component2_var_AU_S_GAP_lag_1
 	h_pac_binv_component2_var_AU_U_GAP_lag_1
+	h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_binv_component2_var_AU_YHAT_US_lag_1
 	h_pac_binv_component2_var_AU_Y_GAP_lag_1
 	h_pac_consumption_component1_constant
@@ -361,6 +370,8 @@ parameters
 	h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1
 	h_pac_ih_component1_var_AU_S_GAP_lag_1
 	h_pac_ih_component1_var_AU_U_GAP_lag_1
+	h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_ih_component1_var_AU_YHAT_US_lag_1
 	h_pac_ih_component1_var_AU_Y_GAP_lag_1
 	h_pac_ih_component2_constant
@@ -377,6 +388,8 @@ parameters
 	h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1
 	h_pac_ih_component2_var_AU_S_GAP_lag_1
 	h_pac_ih_component2_var_AU_U_GAP_lag_1
+	h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_ih_component2_var_AU_YHAT_US_lag_1
 	h_pac_ih_component2_var_AU_Y_GAP_lag_1
 	h_pac_mining_constant
@@ -398,6 +411,8 @@ parameters
 	h_pac_n_component1_var_AU_S_GAP_LAG_lag_1
 	h_pac_n_component1_var_AU_S_GAP_lag_1
 	h_pac_n_component1_var_AU_U_GAP_lag_1
+	h_pac_n_component1_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_n_component1_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_n_component1_var_AU_YHAT_US_lag_1
 	h_pac_n_component1_var_AU_Y_GAP_lag_1
 	h_pac_n_component2_constant
@@ -414,6 +429,8 @@ parameters
 	h_pac_n_component2_var_AU_S_GAP_LAG_lag_1
 	h_pac_n_component2_var_AU_S_GAP_lag_1
 	h_pac_n_component2_var_AU_U_GAP_lag_1
+	h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_n_component2_var_AU_YHAT_US_lag_1
 	h_pac_n_component2_var_AU_Y_GAP_lag_1
 	h_pac_pq_component1_constant
@@ -425,7 +442,10 @@ parameters
 	h_pac_pq_component1_var_AU_PIW_GAP_lag_1
 	h_pac_pq_component1_var_AU_PI_GAP_lag_1
 	h_pac_pq_component1_var_AU_PQ_HAT_lag_1
+	h_pac_pq_component1_var_AU_QM_GAP_lag_1
 	h_pac_pq_component1_var_AU_U_GAP_lag_1
+	h_pac_pq_component1_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_pq_component1_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_pq_component1_var_AU_YHAT_US_lag_1
 	h_pac_pq_component1_var_AU_Y_GAP_lag_1
 	h_pac_pq_component2_constant
@@ -437,7 +457,10 @@ parameters
 	h_pac_pq_component2_var_AU_PIW_GAP_lag_1
 	h_pac_pq_component2_var_AU_PI_GAP_lag_1
 	h_pac_pq_component2_var_AU_PQ_HAT_lag_1
+	h_pac_pq_component2_var_AU_QM_GAP_lag_1
 	h_pac_pq_component2_var_AU_U_GAP_lag_1
+	h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1
+	h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1
 	h_pac_pq_component2_var_AU_YHAT_US_lag_1
 	h_pac_pq_component2_var_AU_Y_GAP_lag_1
 	pac_binv_component1_pac_growth_neutrality_correction
@@ -595,24 +618,28 @@ h_pac_binv_component1_var_AU_RKB_GAP_lag_1 = 0;
 h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_binv_component1_var_AU_S_GAP_lag_1 = 0;
 h_pac_binv_component1_var_AU_U_GAP_lag_1 = 0;
+h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
+h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_binv_component1_var_AU_YHAT_US_lag_1 = 0;
 h_pac_binv_component1_var_AU_Y_GAP_lag_1 = 0;
 h_pac_binv_component2_constant = 0;
 h_pac_binv_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_binv_component2_var_AU_DPCOM_lag_1 = -0.0001316399072673566;
-h_pac_binv_component2_var_AU_G_GAP_lag_1 = -4.758446468983237e-05;
+h_pac_binv_component2_var_AU_DPCOM_lag_1 = -0.0001233479067379616;
+h_pac_binv_component2_var_AU_G_GAP_lag_1 = 0.0001705270717077608;
 h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1 = 0.02287827130179921;
 h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_binv_component2_var_AU_I_GAP_lag_1 = -0.007047995866895224;
+h_pac_binv_component2_var_AU_I_GAP_lag_1 = -0.007102063174625664;
 h_pac_binv_component2_var_AU_PIBAR_lag_1 = 0;
-h_pac_binv_component2_var_AU_PI_GAP_lag_1 = -0.000229797808070695;
-h_pac_binv_component2_var_AU_QM_GAP_lag_1 = 0;
+h_pac_binv_component2_var_AU_PI_GAP_lag_1 = -0.0002155350654460893;
+h_pac_binv_component2_var_AU_QM_GAP_lag_1 = -0.0003120277619733134;
 h_pac_binv_component2_var_AU_RKB_GAP_lag_1 = -0.002597293440714688;
 h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_binv_component2_var_AU_S_GAP_lag_1 = 0;
-h_pac_binv_component2_var_AU_U_GAP_lag_1 = 0.0007507497824736637;
-h_pac_binv_component2_var_AU_YHAT_US_lag_1 = -4.892878147663973e-08;
-h_pac_binv_component2_var_AU_Y_GAP_lag_1 = 0.008124487144841363;
+h_pac_binv_component2_var_AU_U_GAP_lag_1 = 0.0007563168192491739;
+h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1 = -0.0003771634996778146;
+h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1 = -0.0004952613071109362;
+h_pac_binv_component2_var_AU_YHAT_US_lag_1 = -4.997840546911264e-06;
+h_pac_binv_component2_var_AU_Y_GAP_lag_1 = 0.01037634841643209;
 pac_binv_component1_pac_growth_neutrality_correction = 0.06063925956213045;
 rho_ib_aux_w = 0.694;
 sigma_nm_w = -0.2169037813855649;
@@ -638,6 +665,11 @@ au_ih_hat_y = 0.301;
 au_ih_pac_L1 = 0.291;
 au_ih_pop = 1;
 au_ih_ygap_sr = 0.2179;
+bc_w_qn_ag = 0.0213;
+bc_w_qn_dw = 0.09279999999999999;
+bc_w_qn_m = 0.118;
+bc_w_qn_nm = 0.583;
+bc_w_qn_nmk = 0.1849;
 h_pac_ih_component1_constant = 0.004925173159252508;
 h_pac_ih_component1_var_AUX_DIFF_10_lag_1 = 0.0607175414113401;
 h_pac_ih_component1_var_AU_DPCOM_lag_1 = 0;
@@ -652,24 +684,28 @@ h_pac_ih_component1_var_AU_QM_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_ih_component1_var_AU_S_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_U_GAP_lag_1 = 0;
+h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
+h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_YHAT_US_lag_1 = 0;
 h_pac_ih_component1_var_AU_Y_GAP_lag_1 = 0;
 h_pac_ih_component2_constant = 0;
 h_pac_ih_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_ih_component2_var_AU_DPCOM_lag_1 = 0.0003916058294165906;
-h_pac_ih_component2_var_AU_G_GAP_lag_1 = 0.00177339933765661;
+h_pac_ih_component2_var_AU_DPCOM_lag_1 = 0.0004019806907061948;
+h_pac_ih_component2_var_AU_G_GAP_lag_1 = 0.001065981735977842;
 h_pac_ih_component2_var_AU_HD_GAP_lag_1 = 0;
 h_pac_ih_component2_var_AU_IH_HAT_lag_1 = 0.3295132375499349;
 h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.003646744945556291;
+h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.003563276257518818;
 h_pac_ih_component2_var_AU_PIBAR_lag_1 = 0;
-h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 0.001991129264335881;
-h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0;
+h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 0.00185989581158702;
+h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0.02316620707901363;
 h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_ih_component2_var_AU_S_GAP_lag_1 = 0;
-h_pac_ih_component2_var_AU_U_GAP_lag_1 = 1.404259445130581e-05;
-h_pac_ih_component2_var_AU_YHAT_US_lag_1 = 1.718034865353705e-06;
-h_pac_ih_component2_var_AU_Y_GAP_lag_1 = 0.1994824784401272;
+h_pac_ih_component2_var_AU_U_GAP_lag_1 = 1.878596639522264e-05;
+h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.01968220438550034;
+h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.03018253315341518;
+h_pac_ih_component2_var_AU_YHAT_US_lag_1 = 1.433953611720788e-05;
+h_pac_ih_component2_var_AU_Y_GAP_lag_1 = 0.122423576138264;
 pac_ih_component1_pac_growth_neutrality_correction = -0.006877888094750872;
 au_ecm_pac_n = 0.5034;
 au_emp_scale = 0.996898039967119;
@@ -698,24 +734,28 @@ h_pac_n_component1_var_AU_QM_GAP_lag_1 = 0;
 h_pac_n_component1_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_n_component1_var_AU_S_GAP_lag_1 = 0;
 h_pac_n_component1_var_AU_U_GAP_lag_1 = 0;
+h_pac_n_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
+h_pac_n_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_n_component1_var_AU_YHAT_US_lag_1 = 0;
 h_pac_n_component1_var_AU_Y_GAP_lag_1 = 0;
 h_pac_n_component2_constant = 0;
 h_pac_n_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_n_component2_var_AU_DPCOM_lag_1 = 1.737914224282506e-05;
+h_pac_n_component2_var_AU_DPCOM_lag_1 = 1.760584731496512e-05;
 h_pac_n_component2_var_AU_DPOP_BAR_lag_1 = 0.5856872540991503;
-h_pac_n_component2_var_AU_G_GAP_lag_1 = 0.002105793370964577;
+h_pac_n_component2_var_AU_G_GAP_lag_1 = 0.002111487525371482;
 h_pac_n_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_n_component2_var_AU_I_GAP_lag_1 = -0.0002938551872082511;
+h_pac_n_component2_var_AU_I_GAP_lag_1 = -0.0002948078793355051;
 h_pac_n_component2_var_AU_N_HAT_lag_1 = 0.3218655722649503;
 h_pac_n_component2_var_AU_PIBAR_lag_1 = 0;
-h_pac_n_component2_var_AU_PI_GAP_lag_1 = 0.0003126279673616596;
-h_pac_n_component2_var_AU_QM_GAP_lag_1 = 0;
+h_pac_n_component2_var_AU_PI_GAP_lag_1 = 0.0003131999627141178;
+h_pac_n_component2_var_AU_QM_GAP_lag_1 = 1.003497320832183e-05;
 h_pac_n_component2_var_AU_S_GAP_LAG_lag_1 = 0;
 h_pac_n_component2_var_AU_S_GAP_lag_1 = 0;
-h_pac_n_component2_var_AU_U_GAP_lag_1 = -4.278327466504266e-06;
-h_pac_n_component2_var_AU_YHAT_US_lag_1 = 2.34178401626324e-06;
-h_pac_n_component2_var_AU_Y_GAP_lag_1 = 0.1596915812076602;
+h_pac_n_component2_var_AU_U_GAP_lag_1 = -4.255309631026762e-06;
+h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1 = -1.141472896875597e-05;
+h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1 = 4.596049066988335e-05;
+h_pac_n_component2_var_AU_YHAT_US_lag_1 = 2.260057757981985e-06;
+h_pac_n_component2_var_AU_Y_GAP_lag_1 = 0.1596555229533936;
 pac_n_component1_pac_growth_neutrality_correction = -0.001523585158421881;
 au_ecm_pac_pq = 0.2577;
 au_pq_hat_i = -0.021;
@@ -740,21 +780,27 @@ h_pac_pq_component1_var_AU_I_GAP_lag_1 = 0;
 h_pac_pq_component1_var_AU_PIW_GAP_lag_1 = 0;
 h_pac_pq_component1_var_AU_PI_GAP_lag_1 = 0;
 h_pac_pq_component1_var_AU_PQ_HAT_lag_1 = 0;
+h_pac_pq_component1_var_AU_QM_GAP_lag_1 = 0;
 h_pac_pq_component1_var_AU_U_GAP_lag_1 = 0;
+h_pac_pq_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
+h_pac_pq_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_pq_component1_var_AU_YHAT_US_lag_1 = 0;
 h_pac_pq_component1_var_AU_Y_GAP_lag_1 = 0;
 h_pac_pq_component2_constant = 0;
 h_pac_pq_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_pq_component2_var_AU_DPCOM_lag_1 = 0.008918203952213878;
-h_pac_pq_component2_var_AU_G_GAP_lag_1 = 0.003024797339488326;
+h_pac_pq_component2_var_AU_DPCOM_lag_1 = 0.008883818291323268;
+h_pac_pq_component2_var_AU_G_GAP_lag_1 = 0.001922139538080258;
 h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_pq_component2_var_AU_I_GAP_lag_1 = -0.006867933614290955;
+h_pac_pq_component2_var_AU_I_GAP_lag_1 = -0.006683745950237968;
 h_pac_pq_component2_var_AU_PIW_GAP_lag_1 = 0.0533871447053588;
-h_pac_pq_component2_var_AU_PI_GAP_lag_1 = 0.0210877812982375;
+h_pac_pq_component2_var_AU_PI_GAP_lag_1 = 0.02096907092323378;
 h_pac_pq_component2_var_AU_PQ_HAT_lag_1 = 0.03324756660899748;
-h_pac_pq_component2_var_AU_U_GAP_lag_1 = 0.0002540547050007579;
-h_pac_pq_component2_var_AU_YHAT_US_lag_1 = 3.905945206490298e-06;
-h_pac_pq_component2_var_AU_Y_GAP_lag_1 = 0.1242233597296465;
+h_pac_pq_component2_var_AU_QM_GAP_lag_1 = 0.01348825005087198;
+h_pac_pq_component2_var_AU_U_GAP_lag_1 = 0.0002495582599003701;
+h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.01398088715535402;
+h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.01545270666612927;
+h_pac_pq_component2_var_AU_YHAT_US_lag_1 = 2.084426322356517e-05;
+h_pac_pq_component2_var_AU_Y_GAP_lag_1 = 0.07881480194976195;
 pac_pq_component1_pac_growth_neutrality_correction = 0.01160304415546853;
 au_ecm_pac_w = 0.055;
 au_w_anchor = 0.5021;
@@ -829,6 +875,8 @@ varexo
 	AU_S_GAP_LAG
 	AU_UBAR
 	AU_WDR_L
+	AU_YHAT_DW_GAP
+	AU_YHAT_NMK_GAP
 	res_AU_ABS
 	res_AU_COE
 	res_AU_G
@@ -1010,10 +1058,10 @@ model;
 	AU_QNM_CYC =  AU_QNM_CYC(-1)+au_kappa_qk_m*(AU_DLN_KM_L3(-1)*au_w_ttb4+AU_DLN_KM_L4(-1)*au_w_ttb5+AU_DLN_KM_L5(-1)*au_w_ttb6+AU_DLN_KM_L6(-1)*au_w_ttb7+AU_DLN_KM_L7(-1)*au_w_ttb8+AU_DLN_KM_L8(-1)*au_w_ttb9+AU_DLN_KM_L9(-1)*au_w_ttb10+AU_DLN_KM_L10(-1)*au_w_ttb11+AU_DLN_KM_L11(-1)*au_w_ttb12+AU_DLN_KM_L12(-1)*au_w_ttb13+AU_DLN_KM_L13(-1)*au_w_ttb14+AU_DLN_KM_L14(-1)*au_w_ttb15+au_w_ttb16*AU_DLN_KM_L15(-1));
 
 	[blockname='',name='pe_ibnm_o']
-	pe_ibnm_o =  h_pac_binv_component1_constant + h_pac_binv_component1_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component1_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_binv_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_ibnm_o =  h_pac_binv_component1_constant + h_pac_binv_component1_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component1_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_binv_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='pe_ibhat']
-	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_component2_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component2_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_component2_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component2_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='AU_IB_NM']
 	diff(log(AU_IB_NM)) =  au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+pe_ibnm_o+pac_binv_component1_pac_growth_neutrality_correction*diff(AU_IB_NM_O(-1))+au_binv_hat_w*pe_ibhat+au_binv_ygap*diff(AU_Y_GAP(-1))+au_binv_kacc*AU_Q_GAP(-1)+res_AU_IB_NM;
@@ -1043,10 +1091,10 @@ model;
 	AU_RKB_GAP =  AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+res_AU_RKB_GAP;
 
 	[blockname='',name='pe_ih_o']
-	pe_ih_o =  h_pac_ih_component1_constant + h_pac_ih_component1_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component1_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component1_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_ih_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_ih_o =  h_pac_ih_component1_constant + h_pac_ih_component1_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component1_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component1_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_ih_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='pe_ih_hat']
-	pe_ih_hat =  h_pac_ih_component2_constant + h_pac_ih_component2_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component2_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component2_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_ih_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_ih_hat =  h_pac_ih_component2_constant + h_pac_ih_component2_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component2_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component2_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_ih_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='AU_IH']
 	diff(log(AU_IH)) =  au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*diff(log(AU_IH(-1)))+pe_ih_o+pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))+au_ih_hat_w*pe_ih_hat+au_ih_ygap_sr*diff(AU_Y_GAP)+au_ih_pop*diff(AU_POP_L)+au_ih_dy*diff(log(AU_YER))+res_AU_IH;
@@ -1058,13 +1106,13 @@ model;
 	AU_IH_TARGET =  AU_IH_O+AU_I_GAP*a_ih_uc_w+AU_HD_GAP*a_ih_hd_w;
 
 	[blockname='',name='AU_IH_HAT']
-	AU_IH_HAT =  au_ih_hat_rho*AU_IH_HAT(-1)+AU_Y_GAP(-1)*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
+	AU_IH_HAT =  au_ih_hat_rho*AU_IH_HAT(-1)+(bc_w_qn_m*AU_QM_GAP(-1)+AU_Y_GAP(-1)*(bc_w_qn_nm+bc_w_qn_ag)+bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)+bc_w_qn_dw*AU_YHAT_DW_GAP(-1))*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
 
 	[blockname='',name='pe_n_o']
-	pe_n_o =  h_pac_n_component1_constant + h_pac_n_component1_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component1_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component1_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_n_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_n_o =  h_pac_n_component1_constant + h_pac_n_component1_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component1_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component1_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_n_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_n_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='pe_n_hat']
-	pe_n_hat =  h_pac_n_component2_constant + h_pac_n_component2_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component2_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component2_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_n_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
+	pe_n_hat =  h_pac_n_component2_constant + h_pac_n_component2_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component2_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component2_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_n_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1);
 
 	[blockname='',name='AU_N']
 	diff(log(AU_N)) =  au_ecm_pac_n*(AU_N_TARGET(-1)-log(AU_N(-1)))+diff(log(AU_N(-1)))*au_n_pac_L1+AU_DLN_N2*au_n_pac_L2+au_n_pac_L3*AU_DLN_N2(-1)+pe_n_o+pac_n_component1_pac_growth_neutrality_correction*diff(AU_N_O(-1))+au_n_hat_w*pe_n_hat+AU_Y_GAP*au_n_ygap_sr+au_n_dy*diff(log(AU_YER))+res_AU_N;
@@ -1088,10 +1136,10 @@ model;
 	AU_DPOP_BAR =  AU_DPOP_BAR(-1)*au_n_dpop_rho+res_b_dpopbar;
 
 	[blockname='',name='pe_pq_o']
-	pe_pq_o =  h_pac_pq_component1_constant + h_pac_pq_component1_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component1_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component1_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1);
+	pe_pq_o =  h_pac_pq_component1_constant + h_pac_pq_component1_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component1_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component1_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component1_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1);
 
 	[blockname='',name='pe_pq_hat']
-	pe_pq_hat =  h_pac_pq_component2_constant + h_pac_pq_component2_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component2_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component2_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1);
+	pe_pq_hat =  h_pac_pq_component2_constant + h_pac_pq_component2_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component2_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component2_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component2_var_AU_Y_GAP_lag_1*AU_Y_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1);
 
 	[blockname='',name='AU_PQ']
 	diff(log(AU_PQ)) =  au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ(-1)))+au_pq_pac_L1*diff(log(AU_PQ(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+au_pq_hat_tw*pe_pq_hat+au_pq_ulc_sr*diff(log(AU_COE/AU_YER))-AU_PIBAR*au_pq_ulc_sr/100+AU_Y_GAP*au_pq_ygap_sr+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ;

@@ -169,7 +169,7 @@ au_n_ygap_sr = -0.0396;   // b5_n / w_qn_nm
 
 // The companion is now the SHARED CORE plus this block's own two states. `structural` is
 // REQUIRED: the core's laws are contemporaneously triangular (production's own A0).
-var_model(model_name = esat_n, structural, eqtags = ['AU_N_O', 'AU_N_HAT', 'AU_DPOP_BAR', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
+var_model(model_name = esat_n, structural, eqtags = ['AU_N_O', 'AU_N_HAT', 'AU_DPOP_BAR', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 // SIMPLE target, kind DECLARED (§1.-46). growth = the companion's growth member, so
 // the growth-neutrality term is the one the dd form prescribes.

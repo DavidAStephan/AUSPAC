@@ -5,12 +5,10 @@
 // production's own INSULATED BELIEF VAR (au_pac.mod:2074-2108), cited per line.
 // ============================================================================
 // model-sha1 : 81152876c356c591092d579de017fe671ace2b20
-// core       : 12 of production's 19 shared companion states
+// core       : 14 of production's 19 shared companion states
 // NOT EMITTED -- each names the milestone that owns it:
 //   piQ            DATA  the non-mining VA deflator; the twin AU_PQ is au_cpi (build_dbase.m:57)
 //   pi_m           M4    the import-price block (au_pac.mod:3056 is a two-way weighted composite)
-//   yhat_nmk_gap   M3    non-market public VA; reaches M3 via yhat_nm_dem (au_pac.mod:3156)
-//   yhat_dw_gap    M3    dwellings VA; reaches M3 via ph_gap and yhat_nm_dem
 // NOT EMITTED -- WEIGHTLESS, not blocked (|h| < 0.1 % of every block's vector):
 //   ibar
 //   pibar_us
@@ -41,25 +39,55 @@
   [name='AU_I_GAP_LAG']
   AU_I_GAP_LAG = AU_I_GAP(-1) + res_bc_i_gap_lag;
 
-  // b_pi_au_gap (:2103). Production's four-sector VA-weighted gap combo equals the
-  // aggregate gap by def_yhat_au, so with nmk/dw not yet built the mapped leg is
-  // kappa_pi_belief*AU_Y_GAP -- exact in the aggregate, industry distribution lost
-  // (M3 restores it). The gamma_oil_belief leg IS ported: AU_DPCOM exists. The
+  // b_pi_au_gap (:2103). ⭑ M3 STAGE B RESTORED THE FOUR-SECTOR DISTRIBUTION. This leg
+  // read kappa_pi_belief*AU_Y_GAP at FULL weight -- exact in the AGGREGATE but with the
+  // industry distribution lost, and it gave AU_Y_GAP a COMPONENT's law (b_yhat_nm,
+  // :2075) together with an AGGREGATE's weight. That is the mechanical reason AU_Y_GAP
+  // read 2.06x in c, 1.63x in ih and 1.58x in pQ_nm, and why AU_QM_GAP -- read by NO
+  // equation -- minted EXACTLY ZERO in every block (Check J's class, in the core).
+  // ⛔ NO BRIDGE HERE: the weights are dimensionless and sum to EXACTLY 1.0 (w_qn_ag is
+  // folded into non-mining exactly as production writes (w_qn_nm + w_qn_ag)), so
+  // kappa_pi_belief is untouched. A /100 or *100 anywhere in this leg is an ERROR.
+  // The gamma_oil_belief leg IS ported: AU_DPCOM exists. The
   // alpha_pc_belief and beta_pc_m_belief legs read piQ/pi_m and are NOT ported -- DATA
   // and M4 respectively, named in the header.
   [name='AU_PI_GAP']
-  AU_PI_GAP = bc_lambda_pi_belief*AU_PI_GAP(-1) + bc_kappa_pi_belief*AU_Y_GAP(-1)
+  AU_PI_GAP = bc_lambda_pi_belief*AU_PI_GAP(-1)
+            + bc_kappa_pi_belief*( bc_w_qn_m*AU_QM_GAP(-1)
+                                 + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)
+                                 + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)
+                                 + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )
             + bc_gamma_oil_belief*(100*AU_DPCOM(-1)) + res_bc_pi_gap;
 
-  // b_u_gap (:2106). CONTEMPORANEOUS Okun combination; bc_okun_map carries the *100.
+  // b_u_gap (:2106). CONTEMPORANEOUS Okun combination over THREE sector gaps (there is
+  // no dwellings employment leg in production). bc_okun_map carries the *100 -- the
+  // VISIBLE fraction->percent bridge -- and the three w_okun_* sum to EXACTLY 1.0, so
+  // splitting the combination preserves the total exactly and changes no unit.
   [name='AU_U_GAP']
-  AU_U_GAP = bc_rho_u_gap*AU_U_GAP(-1) + bc_okun_map*AU_Y_GAP + res_bc_u_gap;
+  AU_U_GAP = bc_rho_u_gap*AU_U_GAP(-1)
+           + bc_okun_map*( bc_w_okun_m*AU_QM_GAP + bc_w_okun_nm*AU_Y_GAP
+                         + bc_w_okun_nmk*AU_YHAT_NMK_GAP )
+           + res_bc_u_gap;
 
   // b_q_m_gap (:2087). psi_qm multiplies the commodity-price GAP; the twin writes it
   // as AU_PCOM_L-AU_PCOM_BAR, which is what AU_QM_GAP's live law already uses.
   [name='AU_QM_GAP']
   AU_QM_GAP = bc_rho_qm_belief*AU_QM_GAP(-1) + bc_psi_qm*(100*AU_DPCOM(-1))
             + bc_psi_qm_wd_belief*(AU_YHAT_US(-1)/100) + res_bc_qm_gap;
+
+  // b_yhat_nmk_gap (:2090). DEMAND-DRIVEN: intl-education world demand (b_yhat_us) plus
+  // market demand (b_yhat_nm). ⚠ AU_YHAT_US is the twin's PERCENT copy of a production
+  // FRACTION state, so the /100 bridge is the same one AU_Y_GAP's own law carries.
+  [name='AU_YHAT_NMK_GAP']
+  AU_YHAT_NMK_GAP = bc_rho_nmk*AU_YHAT_NMK_GAP(-1)
+                  + bc_beta_nmk_xed*(AU_YHAT_US(-1)/100)
+                  + bc_beta_nmk_c*AU_Y_GAP(-1) + res_bc_yhat_nmk_gap;
+
+  // b_yhat_dw_gap (:2093). A PURE AR(1) in the BELIEF block -- production's LIVE
+  // yhat_dw_gap (:2288) additionally reads ph_gap and yhat_nm_dem, and THAT is the law
+  // the generator's withdrawn BLOCKED row was describing. The mint reads this one.
+  [name='AU_YHAT_DW_GAP']
+  AU_YHAT_DW_GAP = bc_rho_dw*AU_YHAT_DW_GAP(-1) + res_bc_yhat_dw_gap;
 
   // b_s_gap (:2081) and its lag state (:2084) -- the F5 FX belief pair.
   [name='AU_S_GAP']

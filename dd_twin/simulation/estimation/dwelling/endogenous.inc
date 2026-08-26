@@ -6,6 +6,9 @@ var
 	AU_IH_TARGET
 	AU_I_GAP
 	AU_PI_GAP
+	AU_QM_GAP
+	AU_YHAT_DW_GAP
+	AU_YHAT_NMK_GAP
 	AU_Y_GAP
 	pe_ih_hat
 	pe_ih_o;

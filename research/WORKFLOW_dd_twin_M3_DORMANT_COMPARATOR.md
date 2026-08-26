@@ -2,7 +2,19 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: f2f994491e73 | repo-head: 55bb1d08 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-26 -->
 
-> ## ✅ STATUS 2026-08-26 — §1 RULED AND BUILT, §2 ADJUDICATED, STAGE A COMPLETE. **STAGE B IS NEXT.**
+> ## ✅ STATUS 2026-08-27 — **STAGE B DONE TOO. `MEAN(LIVE)` 85.6 → 90.6 %.** Next: consumption onto the core.
+> Register **§1.-177**; rule `DECISION_RULE_M3B.md`; findings `FINDINGS_M3_STAGE_B.md`.
+> Twin `a88a837bf64d` → **`e7700e966cde`**.
+> - **The four-sector gap distribution is restored** in the shared core and in `dwelling`'s target
+>   law. `pQ_nm` 73.5→**88.6**, `ib_nm` →**98.8**, `ih` →**99.96**, MEAN(RESYNC) →**99.6 %**.
+> - ⛔ **`c` is UNCHANGED at 83.3 %** — `consumption.mod` does not include the core, and that was
+>   scoped BEFORE the run (`DECISION_RULE_M3B.md` §6.0), not discovered after. **It is the whole
+>   remaining LIVE prize and is the next registered step.**
+> - ⭑ The **§1.-176 `ib_nm/g_gap` adjudication is RETIRED** — right-signed now — and **my earlier
+>   refutation of its cause is WITHDRAWN**: it tested production's weights, but the twin's defect
+>   was a law/weight PAIRING production cannot express.
+>
+> ## ✅ STATUS 2026-08-26 — §1 RULED AND BUILT, §2 ADJUDICATED, STAGE A COMPLETE.
 > Register **§1.-176**; findings `research/dd_twin_irf_replication_2026-08-24/FINDINGS_M3_STAGE_A.md`.
 > Twin `f2f994491e73` → **`a88a837bf64d`**. Nothing committed.
 > - **§1 → option (a) RESYNC**, built as `dd_twin/aux/regen_prod_h.py` (validated to **8.3e-17**

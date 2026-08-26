@@ -181,7 +181,7 @@ a_ih_hd_w    = 0.301;
 // The companion is now the SHARED CORE plus this block's own two states. Production's
 // h_pac_ih_* spans 20 states -- 19 shared core + ih_hat -- against the 3 this block carried,
 // which is why its REPRODUCED score was 1.1 % (Check B, register 1.-173(7)).
-var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
+var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
 
@@ -270,7 +270,25 @@ model;
   // unit-LR restriction a_ih_y == 1 - rho_ih_aux that the assert below enforces. The only
   // argument for it was the score.
   [name='AU_IH_HAT']
-  AU_IH_HAT = au_ih_hat_rho*AU_IH_HAT(-1) + au_ih_hat_y*AU_Y_GAP(-1)
+  // ⭑⭑ M3 STAGE B AMENDMENT C7: the FOUR-SECTOR COMBINATION, restored HERE TOO.
+  // production's var_ih loads a_ih_y on the SAME VA-weighted combo the core's AU_PI_GAP and
+  // AU_U_GAP carry, not on yhat_nm alone. Until STAGE B built AU_YHAT_NMK_GAP and
+  // AU_YHAT_DW_GAP the twin had nowhere to put three of the four legs, so it loaded the whole
+  // elasticity on AU_Y_GAP -- which is why AU_Y_GAP read 1.62x here while the three new states
+  // minted at 0.02x. ⚠ Only `c` and `ih` have this combo in their target law; var_n, var_ib
+  // and var_piQ_hat read yhat_nm ALONE (checked, all five satellites).
+  // ⛔ THIS IS NOT THE VARIANT PORT_SPEC_ih.md §B.1 REFUSED. That one was a_ih_y*w_qn_nm on
+  // AU_Y_GAP alone, which DISCARDS 40 % of production's income elasticity and breaks
+  // a_ih_y = 1 - rho_ih_aux. This REDISTRIBUTES the same elasticity across the four states
+  // production splits it over: the weights sum to EXACTLY 1.0, so the long-run restriction is
+  // untouched and the assert in dwelling.m still holds. The refusal's premise -- that the other
+  // three sectors did not exist -- is GONE.
+  // ⛔ NO BRIDGE: all four gaps are FRACTION and the weights are dimensionless.
+  AU_IH_HAT = au_ih_hat_rho*AU_IH_HAT(-1)
+            + au_ih_hat_y*( bc_w_qn_m*AU_QM_GAP(-1)
+                          + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)
+                          + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)
+                          + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )
             + au_ih_hat_i*AU_I_GAP(-1) + au_ih_hat_pi*AU_PI_GAP(-1) + res_b_ihhat;
 
   // The COMPOSITE target, BELIEF form — what the mint sees.

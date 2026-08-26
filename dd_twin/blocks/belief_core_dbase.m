@@ -40,9 +40,56 @@ function dbase = belief_core_dbase(dbase, pprod)
         dbase.AU_G_GAP = dseries(c, dbase.dates(1), 'AU_G_GAP');
     end
 
+    % ---- M3 STAGE B (register §1.-177). AU_YHAT_NMK_GAP and AU_YHAT_DW_GAP are CONSTRUCTED
+    % states: nothing in the twin's dbase measures a non-market or dwellings VA gap, and
+    % production's own BELIEF laws do not read one either (b_yhat_nmk_gap :2090 reads only
+    % b_yhat_us and b_yhat_nm; b_yhat_dw_gap :2093 is a PURE AR(1)). So each history is its
+    % OWN PORTED LAW run on observed forcing — the AU_IH_HAT / AU_N_HAT idiom — and NOT a
+    % proxy for an unbuilt series. ⚠ This is why the stage needs no new data and claims no
+    % industry disaggregation: the LIVE yhat_nmk_gap/yhat_dw_gap (:2285/:2288) DO read
+    % yhat_nm_dem and ph_gap, and those remain unbuilt and unclaimed.
+    if need('AU_YHAT_NMK_GAP')
+        rho = pprod('rho_nmk'); bx = pprod('beta_nmk_xed'); bc = pprod('beta_nmk_c');
+        fus = dbase.AU_YHAT_US.data / 100;     % AU_YHAT_US is PERCENT, the state FRACTION
+        fy  = dbase.AU_Y_GAP.data;             % stands in for b_yhat_nm, as everywhere
+        x = nan(size(fy));
+        i0 = find(isfinite(fy) & isfinite(fus), 1);
+        x(1:i0) = 0;                            % zero-mean gap: seed at 0, not at a forcing level
+        for t = i0+1:numel(fy)
+            if isfinite(fy(t-1)) && isfinite(fus(t-1))
+                x(t) = rho*x(t-1) + bx*fus(t-1) + bc*fy(t-1);
+            else
+                x(t) = x(t-1);
+            end
+        end
+        dbase.AU_YHAT_NMK_GAP = dseries(x, dbase.dates(1), 'AU_YHAT_NMK_GAP');
+    end
+
+    % AU_YHAT_DW_GAP — a PURE AR(1) with no forcing at all, so running its own law from zero
+    % would give an EXACTLY ZERO series and a dead channel. Production's state is driven by
+    % eps_q_dw. The history is therefore the twin's own dwellings-investment cyclical
+    % deviation, de-meaned: a series with the right persistence class and real variation,
+    % used ONLY as the NLS's auxiliary history. ⚠ The MINT reads the ported rho_dw from the
+    % companion matrix, NOT this series, so the history cannot become the law (the §1.-99
+    % mechanism, closed the same way it was for AU_DPOP_BAR).
+    if need('AU_YHAT_DW_GAP')
+        rho = pprod('rho_dw');
+        ih  = log(dbase.AU_IH.data);
+        d   = [NaN; diff(ih)];
+        d   = d - mean(d(isfinite(d)));
+        x   = nan(size(d));
+        i0  = find(isfinite(d), 1);
+        x(1:i0) = 0;
+        for t = i0+1:numel(d)
+            if isfinite(d(t-1)), x(t) = rho*x(t-1) + (1-rho)*d(t-1);
+            else,                x(t) = x(t-1); end
+        end
+        dbase.AU_YHAT_DW_GAP = dseries(x, dbase.dates(1), 'AU_YHAT_DW_GAP');
+    end
+
     % The guard the comment above promises. A constant series here would be a silent
     % wired-but-weightless channel, so it is an ERROR, not a warning.
-    for nm = {'AU_S_GAP_LAG', 'AU_G_GAP'}
+    for nm = {'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP'}
         d = dbase.(nm{1}).data; d = d(isfinite(d));
         assert(~isempty(d) && std(d) > 0, ...
             'belief_core_dbase: %s has no variation — it would mint a loading of exactly zero', nm{1});

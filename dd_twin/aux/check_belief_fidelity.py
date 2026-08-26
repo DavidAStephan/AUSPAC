@@ -143,6 +143,14 @@ STATE = {
     # loses 54.7 PERCENTAGE POINTS while every wall stays green. Three independent
     # derivations agree (PORT_SPEC_n_nm.md §2 Term 3).
     'AU_DPOP_BAR': 'dln_pop_bar',
+    # ⭑ M3 STAGE B (register §1.-177). ⛔⛔ `AU_QM_GAP` HAD NO ENTRY, so the SAME STATE was
+    # counted TWICE IN OPPOSITE DIRECTIONS: `EXTRA` on the twin side and `q_m_gap` MISSING on
+    # production's. Adding it is an INSTRUMENT CORRECTION and is recorded as one, never as a
+    # gain. It was masked because AU_QM_GAP minted exactly 0.000000 in every block -- it was
+    # read by NO core equation until STAGE B un-collapsed the four-sector combination.
+    'AU_QM_GAP': 'q_m_gap',
+    'AU_YHAT_NMK_GAP': 'yhat_nmk_gap',
+    'AU_YHAT_DW_GAP': 'yhat_dw_gap',
     'AU_G_GAP':   'g_gap',
     'AU_PCOM_BAR': 'pcom_bar',
     'AU_PCOM_GAP': 'pcom_gap',

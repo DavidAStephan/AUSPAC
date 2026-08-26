@@ -346,6 +346,12 @@ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in price
 var_model(model_name = esat_pq, structural, eqtags = [
     'AU_PQ_O', 'AU_PIW_GAP', 'AU_PQ_HAT',
     'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
+    // ⭑ M3 STAGE B: the three OTHER sector gaps join the companion. They MUST, because the
+    // core's AU_PI_GAP and AU_U_GAP now READ them (production's four-sector VA-weighted
+    // combination, au_pac.mod:2103/:2106) instead of collapsing the combination onto
+    // AU_Y_GAP. A state the target's components depend on that is NOT a companion member
+    // cannot carry h weight -- the §1.-97 / §1.-173(4) mechanism.
+    'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP',
     'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM']);
 
 pac_model(auxiliary_model_name = esat_pq, discount = au_beta_discount_pq, model_name = pac_pq);

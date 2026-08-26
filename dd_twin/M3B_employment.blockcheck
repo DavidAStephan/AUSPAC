@@ -1,0 +1,26 @@
+== M3B_employment BLOCK CHECK (employment) ==
+dd_twin/M3B_employment_block.log:0
+dd_twin/M3B_employment_joint.log:0
+build_joint: consumption_joint compiled (155 endo, 59 exo)
+dd_twin/blocks/employment_block_report.txt   EMPLOYMENT BLOCK: PORTED
+-- CHECK B --
+==== SUMMARY ====
+  block       states present   REPRODUCED      sign   missing  comparator
+  c                    92.7%        83.3%       6/6         7  LIVE
+  ib_nm                98.8%        97.9%       7/8         4  DORM-RESYNC
+  ih                  100.0%        86.0%     10/10         1  DORM-RESYNC
+  n_nm                100.0%       100.0%       8/8         0  DORM-RESYNC
+  pQ_nm                88.6%        88.5%     11/11         5  LIVE
+  ib_m                100.0%       100.0%       4/4         0  LIVE
+  MEAN(LIVE)           93.8%        90.6%     21/21        12  <== THE FIDELITY NUMBER
+  MEAN(RESYNC)           99.6%        94.6%     25/26         5  <== the DORMANT three, ratcheted separately
+  (all six)            96.7%        92.6%                      memo only -- NOT the acceptance number
+  ⚖ 3 block(s) DORMANT-RESYNCED (ib_nm, ih, n_nm): the comparator is
+     production's OWN h REGENERATED at production's LIVE PAC coefficients
+     (dd_twin/aux/regen_prod_h.py, validated < 1e-12 against the frozen literals).
+     ⚠ STILL DORMANT: REGIME=0 runs the analytical kappa_pac_* form, so a perfect
+     score here is NOT evidence that production's live expectation is reproduced.
+     They are RATCHETED (they now have an arithmetically correct acceptance test)
+     but are NEVER averaged into MEAN(LIVE), which stays the headline fidelity number.
+  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present
+CHECK B: FAIL (2 finding(s))

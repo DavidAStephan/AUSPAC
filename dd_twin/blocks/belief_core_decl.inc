@@ -5,12 +5,10 @@
 // production's own INSULATED BELIEF VAR (au_pac.mod:2074-2108), cited per line.
 // ============================================================================
 // model-sha1 : 81152876c356c591092d579de017fe671ace2b20
-// core       : 12 of production's 19 shared companion states
+// core       : 14 of production's 19 shared companion states
 // NOT EMITTED -- each names the milestone that owns it:
 //   piQ            DATA  the non-mining VA deflator; the twin AU_PQ is au_cpi (build_dbase.m:57)
 //   pi_m           M4    the import-price block (au_pac.mod:3056 is a two-way weighted composite)
-//   yhat_nmk_gap   M3    non-market public VA; reaches M3 via yhat_nm_dem (au_pac.mod:3156)
-//   yhat_dw_gap    M3    dwellings VA; reaches M3 via ph_gap and yhat_nm_dem
 // NOT EMITTED -- WEIGHTLESS, not blocked (|h| < 0.1 % of every block's vector):
 //   ibar
 //   pibar_us
@@ -27,6 +25,8 @@ AU_I_GAP_LAG    // b_i_gap_lag    percent
 AU_PI_GAP       // b_pi_au_gap    percent
 AU_U_GAP        // b_u_gap        percent
 AU_QM_GAP       // b_q_m_gap      fraction
+AU_YHAT_NMK_GAP // b_yhat_nmk_gap fraction
+AU_YHAT_DW_GAP  // b_yhat_dw_gap  fraction
 AU_S_GAP        // b_s_gap        fraction
 AU_S_GAP_LAG    // b_s_gap_lag    fraction
 AU_G_GAP        // b_g_gap        fraction
@@ -42,6 +42,8 @@ res_bc_i_gap_lag     // shock to AU_I_GAP_LAG
 res_bc_pi_gap        // shock to AU_PI_GAP
 res_bc_u_gap         // shock to AU_U_GAP
 res_bc_qm_gap        // shock to AU_QM_GAP
+res_bc_yhat_nmk_gap  // shock to AU_YHAT_NMK_GAP
+res_bc_yhat_dw_gap   // shock to AU_YHAT_DW_GAP
 res_bc_s_gap         // shock to AU_S_GAP
 res_bc_s_gap_lag     // shock to AU_S_GAP_LAG
 res_bc_g_gap         // shock to AU_G_GAP
@@ -73,6 +75,15 @@ bc_lambda_q_us_belief
 bc_w_okun_m
 bc_w_okun_nm
 bc_w_okun_nmk
+bc_w_qn_m
+bc_w_qn_nm
+bc_w_qn_ag
+bc_w_qn_nmk
+bc_w_qn_dw
+bc_rho_nmk
+bc_rho_dw
+bc_beta_nmk_xed
+bc_beta_nmk_c
 bc_lambda_ibar
 bc_lambda_pibar
 bc_lambda_pibar_us

@@ -164,7 +164,7 @@ au_binv_hat_w   = 1.0;
 // h_pac_ib_nm_* puts 57.33 % of its weight on u_gap and 5.92 % on i_gap, NEITHER of which
 // this companion carried, while the one state it did carry (rKB_hat) is 5.29 %.
 // `structural` is REQUIRED: the core's laws are contemporaneously triangular.
-var_model(model_name = esat_binv, structural, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP', 'AU_IB_NM_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
+var_model(model_name = esat_binv, structural, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP', 'AU_IB_NM_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
 
 pac_model(auxiliary_model_name = esat_binv, discount = au_beta_discount_binv, model_name = pac_binv);
 
