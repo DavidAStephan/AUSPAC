@@ -274,7 +274,19 @@ def main():
     tnames = declared(tl, tlive)
     teqs = equations(tl, tlive, tnames)
     tvars = {e['lhs'] for e in teqs} | tnames
-    tnorm = {norm(v): v for v in tvars}
+    # ⛔⛔ SORTED, AND THAT IS LOAD-BEARING. `tvars` is a SET, so iterating it directly makes
+    # this dict comprehension's last-writer-wins NON-DETERMINISTIC whenever two twin names
+    # normalise to the same key -- and norm() strips a trailing `_L` (line above), so
+    # AU_IAD and AU_IAD_L both normalise to `iad`. The result was a 2-CYCLE: the generator
+    # alternated `twin_candidate` between the two on successive runs, which made Check C's
+    # S1 ("committed == regenerated") IMPOSSIBLE TO SATISFY -- it reported "STALE, commit it"
+    # forever, including immediately after committing. A guard that can never go green
+    # trains you to ignore it (§1.-181(8)'s lesson, second occurrence).
+    # ⭑ reverse=True makes the LEXICOGRAPHICALLY SMALLEST name the final writer, i.e. the
+    # SHORTER un-suffixed one (AU_IAD over AU_IAD_L) -- deterministic, and the better guess.
+    # ⚠ twin_candidate is documented as "a hypothesis, never a verdict", so WHICH name wins
+    # matters far less than that the same one wins every run.
+    tnorm = {norm(v): v for v in sorted(tvars, reverse=True)}
 
     pin = read_pin()
     rows = []
