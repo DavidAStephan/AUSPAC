@@ -25,7 +25,9 @@ COLUMNS
   liveness       LIVE | REPORTING-ONLY | REGIME-GATED  (mechanical; see below)
   twin_eq        the ADJUDICATED twin counterpart, or ABSENT, or UNADJUDICATED
   relation       PORT (same object, production's coefficients) | SUBST (a DIFFERENT object stands in
-                 -- counterpart present, fidelity NOT achieved) | PARTIAL (some terms only) | ABSENT.
+                 -- counterpart present, fidelity NOT achieved) | PARTIAL (some terms only) |
+                 DDFORM (the `ll -> dd` rewrite folds production's equation into a named twin one:
+                 the QUANTITY is reproduced, the EQUATION is not -- gate G9, 2026-08-27) | ABSENT.
                  ⭑ COVERAGE COUNTS **PORT** ONLY. This column exists because "an equation is present"
                  and "production is reproduced" are different claims, and conflating them is how a
                  22 %-coverage model came to be described as a port (§1.-170).
@@ -345,12 +347,15 @@ def main():
     prt = sum(r['relation'] == 'PORT' for r in rows)
     sub = sum(r['relation'].startswith('SUBST') for r in rows)
     par = sum(r['relation'].startswith('PARTIAL') for r in rows)
+    ddf = sum(r['relation'].startswith('DDFORM') for r in rows)
     now = sum(r['blocker'] == 'NONE' for r in rows)
     print(f"coverage_inventory.csv written: {n} production equations in the REGIME=0 build")
     print(f"  LIVE {liv}   REPORTING-ONLY {n-liv}")
     print(f"  mapping ADJUDICATED {adj}/{n}   (UNADJUDICATED {n-adj})")
     print(f"  COVERAGE (relation=PORT) {prt}/{n} = {100.0*prt/n:.1f} %"
           f"   [+ SUBST {sub}, PARTIAL {par} -- counterpart present, fidelity NOT achieved]")
+    print(f"  DDFORM {ddf} -- the `ll -> dd` rewrite folds production's equation into a named twin"
+          f" one (gate G9); the QUANTITY is reproduced, not the EQUATION. NEVER added to COVERAGE.")
     print(f"  PORTABLE NOW (every variable it reads already exists in the twin) {now}")
     from collections import Counter
     wc = Counter(str(r['wave']) for r in rows)

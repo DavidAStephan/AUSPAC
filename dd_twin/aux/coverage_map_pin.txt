@@ -147,3 +147,44 @@ ln_n_level | AU_N | SUBST | au_pac.mod:2196 is the share-weighted aggregation of
 #   is not the same as an equation the twin REPRODUCES, and "the twin has AU_WDR_L" would have read
 #   as coverage in a file whose entire purpose is to stop that reading. They stay UNADJUDICATED, and
 #   what they need is a class this file does not have (FINDINGS_M6_STAGE1.md §4).
+
+# ---- M6 STAGE 2, gate G9: the DDFORM class ------------------------------------------------------
+# ⭑⭑⭑ THE FOURTH RELATION, and it exists because THIRTEEN of the first twenty-two rows adjudicated
+# were none of the other three. Production carries an `ll`-form artefact — a de-drifted level, a
+# growth identity, or a TREND+CYCLE RECOMPOSITION — that the `ll -> dd` REWRITE folds into a named
+# twin equation. That rewrite is the ONE transformation a port is licensed to make (standing
+# workflow P3.b), so these are not defects; they are the rewrite's own residue.
+#   ⛔ DDFORM IS NOT COVERAGE. PORT would inflate the number with no equation behind it — the
+#   §1.-170 failure. SUBST is false (not a different object). PARTIAL is false (nothing missing).
+#   UNADJUDICATED is false, because somebody looked.
+#   ⭑ AND IT IS NOT AN ESCAPE HATCH: Check C's S2 still demands the named twin equation EXISTS,
+#   which is exactly what refused three rows above. Each line below names the twin equation that
+#   CONTAINS the computation, and every one of them is a real [name=...] in the joint model.
+#   ⚠ OPEN, DELIBERATELY NOT DECIDED HERE (gate G10): whether the standing workflow's
+#   `COVERAGE = 100 %` definition of done should read PORT + DDFORM. Until ruled, DDFORM adds to
+#   nothing. ⛔ `dln_k` (:2366) is LEFT OUT: it is a perpetual-inventory LAW with parameters, not a
+#   rewrite artefact, and the twin spreads it across AU_KB/AU_KH. I cannot defend it, so it stays
+#   UNADJUDICATED — this file's own rule.
+ln_IB | AU_IB | DDFORM | au_pac.mod:2596 = ln_IB_star + ln_ib_level, the TREND+CYCLE recomposition. Under dd the twin's AU_IB IS the recomposed raw level and carries its own trend, so the recomposition has no separate equation. ⭑ The cleanest example of the class.
+ln_IH | AU_IH | DDFORM | au_pac.mod:2602 = ln_IH_star + ln_ih_level. Same recomposition; the twin's AU_IH is the raw level.
+ln_N | AU_N | DDFORM | au_pac.mod:2608 = ln_N_star + ln_n_level. Same recomposition. ⚠ AU_N now serves THREE production rows in THREE classes — PORT (ln_n_level_nm, the PAC host), SUBST (ln_n_level, the four-sector aggregation the twin lacks) and DDFORM (this one). That is the honest statement that one twin series is doing three jobs, and the classes are what stop it being counted three times.
+dln_ib | AU_IB | DDFORM | au_pac.mod:2356 = (ln_ib_level - ln_ib_level(-1)) + g_ib. Production's ln_ib_level is DE-DRIFTED so the +g_ib restores the raw growth; the twin's AU_IB is already raw, so diff(log(AU_IB)) IS dln_ib and needs no equation.
+dln_ih | AU_IH | DDFORM | au_pac.mod:2359, same shape with g_ih. The twin's AU_IH equation is itself a growth law on the raw level.
+dln_n | AU_N | DDFORM | au_pac.mod:2362 = (ln_n_level - ln_n_level(-1)) + g_pop. Same; the twin's AU_N equation is a growth law on the raw level.
+ln_ib_m_level | AU_IB_M | DDFORM | au_pac.mod:2401 = lag + dln_ib_m + g_y, "trending I(1) at g_y (+g_y offset cancels detrend)" — production's own comment naming the ll-form artefact. The twin's AU_IB_M is the raw level and its host is a growth law.
+ln_G | AU_G | DDFORM | au_pac.mod:2641 = ln_G(-1) + dln_g. The twin gives AU_G its growth law directly (consumption_joint.mod:1501) and cumulates inline.
+ln_x_level | AU_X | DDFORM | au_pac.mod:2902 = ln_x_level(-1) + dln_x. Same; AU_X's law is the growth law.
+ln_m_level | AU_M | DDFORM | au_pac.mod:2905 = ln_m_level(-1) + dln_m, production's own comment: "TRENDING form; Dynare detrends via LT_M". The trend variable is exactly what dd does not carry.
+ln_IG | AU_IG | DDFORM | au_pac.mod:3104 = ln_IG(-1) + dln_ig, "de-drifted govt-investment level (SS=0)". ⚠ DE-DRIFTED against the twin's RAW AU_IG — that difference IS the ll -> dd rewrite and is why this is DDFORM and not PORT.
+ln_Q_nm_dem | AU_Q_NM_DEM_L | DDFORM | au_pac.mod:3152 = ln_Q_nm_dem(-1) + dln_Q_nm_dem. ⭑ The twin FUSES production's :3150 and :3152 into ONE equation, and :3150 is already PORT against the same twin equation. This row records the accumulation half so the second production equation is not silently uncounted.
+
+# ---- M6 STAGE 2, pass 2 tail: two more, and WHY THE SWEEP STOPS HERE ----------------------------
+# ⭑⭑⭑ A SHAPE SCAN OF THE .mod FOUND 42 MORE ACCUMULATION-SHAPED EQUATIONS, AND MOST OF THEM ARE
+# NOT DDFORM. DDFORM requires the twin to COMPUTE PRODUCTION'S QUANTITY inside a named equation.
+# ln_QN_m_cyc, ln_N_nmk, ln_K_dw, p_Qm_level, ln_C_star, ln_IB_star, ln_IH_star, ln_N_star and the
+# rest accumulate objects the twin DOES NOT HAVE AT ALL — the trend/cycle DECOMPOSITION itself is
+# what dd discards, so there is no quantity to point at. Marking them DDFORM would turn the class
+# into the escape hatch it was explicitly built not to be, one week after §1.-170.
+# ⇒ THEY STAY UNADJUDICATED. This file's own rule: leave what you cannot defend.
+ln_QN | AU_YSTAR_L | SUBST | au_pac.mod:2369 = ln_QN(-1) + dln_y_star, the AGGREGATE potential level. ⭑ IT INHERITS ITS OWN GROWTH RATE'S VERDICT: dln_y_star is already SUBST against AU_YSTAR_L because production's potential is a FIVE-WAY VA-weighted sum the twin does not carry. A level accumulated from a substituted growth rate is substituted too — it is NOT DDFORM, because DDFORM requires the QUANTITY to be reproduced and this one is not.
+ln_ib_m_cyc | AU_IB_M | DDFORM | au_pac.mod:2403 = ln_ib_m_cyc(-1) + dln_ib_m, the DE-DRIFTED mining-investment level against :2401's trending one. Both fold into the twin's single raw AU_IB_M, whose growth law is already PORT against dln_ib_m. The pair level/cyc differing only by the trend IS the ll -> dd residue.

@@ -14,6 +14,8 @@ WHAT IT CHECKS
                  REGIME=0 build, and a twin equation that EXISTS. ⭑ This is the guard Check R could
                  not be: R checks names in PROSE, this checks names in the MAPPING.
   S3 RATCHET     COVERAGE (relation=PORT) may not FALL; UNADJUDICATED may not RISE.
+  ⭑ DDFORM        a FOURTH relation (gate G9, 2026-08-27) for production equations the `ll -> dd`
+                 rewrite folds into a named twin equation. Reported, NEVER added to COVERAGE.
   S4 HONESTY     SUBST and PARTIAL are reported beside COVERAGE and never added to it. An equation
                  whose counterpart is a different object is NOT coverage, and this guard refuses to
                  let the two be summed.
@@ -87,6 +89,21 @@ def main():
     port = sum(r['relation'] == 'PORT' for r in rows)
     sub  = sum(r['relation'].startswith('SUBST') for r in rows)
     par  = sum(r['relation'].startswith('PARTIAL') for r in rows)
+    # ⭑⭑⭑ DDFORM (M6 STAGE 2, gate G9). The FOURTH class, and it exists because THIRTEEN of the
+    # first twenty-two rows adjudicated were none of the other three: production carries an
+    # `ll`-form artefact -- a de-drifted level, a growth identity, or a trend/cycle recomposition
+    # -- that the `ll -> dd` REWRITE (the standing workflow's own P3.b, the ONE transformation a
+    # port is licensed to make) folds into a named twin equation. The twin computes production's
+    # QUANTITY; it does not carry a separate EQUATION for it.
+    # ⛔ IT IS NOT COVERAGE, and that is the whole point of giving it a name: PORT would inflate
+    # the number with no equation behind it (§1.-170's failure), SUBST is false (it is not a
+    # different object), PARTIAL is false (nothing is missing), and UNADJUDICATED is false
+    # because somebody looked. ⭑ It is NOT an escape hatch either: S2 still demands that the
+    # named twin equation EXISTS, which is exactly what refused three rows on 2026-08-27.
+    # ⚠ OPEN, and deliberately not decided here (gate G10): whether `COVERAGE = 100 %` in the
+    # standing workflow's definition of done should read PORT + DDFORM. Until it is ruled, DDFORM
+    # is reported beside coverage and added to nothing.
+    ddf  = sum(r['relation'].startswith('DDFORM') for r in rows)
     una  = sum(r['relation'] == 'UNADJUDICATED' for r in rows)
     live = sum(r['liveness'] == 'LIVE' for r in rows)
     now  = sum(r['blocker'] == 'NONE' for r in rows)
@@ -94,6 +111,8 @@ def main():
     P(f'  S4 ⭑ COVERAGE = {port}/{n} = {100.0*port/n:.1f} %   (relation=PORT ONLY)')
     P(f'  S4   NOT coverage, reported beside it: SUBST {sub}, PARTIAL {par} -- a counterpart exists')
     P(f'  S4   and the object DIFFERS or is incomplete, so fidelity is NOT achieved')
+    P(f'  S4   NOT coverage, reported beside it: DDFORM {ddf} -- the `ll -> dd` rewrite folds')
+    P(f'  S4   production\'s equation into a named twin one; the QUANTITY is reproduced, not the EQUATION')
     P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the twin) {now}')
 
     rat = load_ratchet()
