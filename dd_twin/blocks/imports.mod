@@ -44,7 +44,11 @@ AU_IAD_L
 
 varexo
 AU_S_GAP
-AU_Y_GAP
+// ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
+// leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
+// unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
+// repoint reached every reader rather than most of them.
+AU_YHAT_NM_DEM
 AU_HH_COR
 AU_IB_NM
 AU_IB_M
@@ -184,6 +188,10 @@ model;
   // a -10.85 pp drift straight into this LEVEL target. DECISION_RULE_M5E.md §2.
   [name='AU_IMP_TARGET', rename='AU_M_tmp->AU_M_O']
   AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + gamma_m_w*AU_S_GAP
-           + chi_m_cyc_w*AU_Y_GAP(-1) + res_AU_M_O;
+           // ⭑⭑⭑ M6 STAGE 1: AU_YHAT_NM_DEM, production's own object at :3008
+           // (chi_m_cyc*(yhat_nm_dem(-1)/w_qn_nm)); chi_m_cyc_w = 0.5/0.583 already folded.
+           // The (-1) timing was ALREADY production's -- the M5E driver's claim that the twin
+           // read it contemporaneously was FALSE and is withdrawn. See DECISION_RULE_M6S1.md.
+           + chi_m_cyc_w*AU_YHAT_NM_DEM(-1) + res_AU_M_O;
 
 end;

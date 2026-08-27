@@ -39,13 +39,14 @@ condition is not on it, keep going.
 
 | # | question | options | ⭑ **DEFAULT IF UNANSWERED** |
 |---|---|---|---|
-| **G1** | **The trend seam (§3.1).** Ported balanced-growth constants (`au_g_c/ib/ih/g/x/m/y/qnm`, all **0.75 %/q**) meet twin data growing at **0.49 – 1.39 %/q** (§3.1's table). How is a *cumulated* object whose drift is ported repaired? | (a) declared normalisation per object; (b) drive the drift from twin data; (c) **anchor it to its own potential counterpart so the trends cancel by construction, as production does**; (d) give it a residual and let `calibrateresiduals` absorb the wedge on history | ⭑ **(c)**, falling back to (d) where no potential counterpart exists. **(b) is REFUSED as re-estimation (§1.-136).** (a) is refused on the §1.-188 measurement: **a constant cannot fix a trend** |
+| **G1** | **The trend seam (§3.1).** Ported balanced-growth constants (`au_g_c/ib/ih/g/x/m/y/qnm`, all **0.75 %/q**) meet twin data growing at **0.49 – 1.39 %/q** (§3.1's table). How is a *cumulated* object whose drift is ported repaired? | (a) declared normalisation per object; (b) drive the drift from twin data; (c) **anchor it to its own potential counterpart so the trends cancel by construction, as production does**; (d) give it a residual and let `calibrateresiduals` absorb the wedge on history | ⛔ **AMENDED 2026-08-27 BY M6 STAGE 1 — (c) ALONE BUYS 14 % OF THE PROBLEM.** Measured: 86 % of `AU_YHAT_NM_DEM`'s wedge is the **de-drifted components** (−0.0712 %/q), only 14 % the anchor (−0.0115). ⇒ **(c) AND (d) together**, never (c) alone. **(b) REFUSED as re-estimation (§1.-136); (a) refused — a constant cannot fix a trend.** ⚠ And STAGE 1 measured the whole question to be **LOW PRIORITY**: the trend is **not visible in the scored IRFs** |
 | **G2** | **Coverage adjudication (§3.2).** 298 rows are `UNADJUDICATED`. Adjudicating a mapping raises COVERAGE **with no model change**. Is that legitimate coverage? | (a) yes, it is the honest number the inventory was built to produce; (b) no, only new ports count | ⭑ **(a)** — the standing workflow §4 already says adjudication *"rides the block ports"*. ⛔ **But `coef_status = IDENTICAL` is required for `PORT`** (§9's risk row), so a present-but-native equation adjudicates `PARTIAL`, never `PORT` |
 | **G3** | **The VA deflator (§3.4).** `piQ` is the **only** core belief state not emitted, on a `DATA:` ground. `data/abs_rba/abs_5206_industry_gva.xlsx` and `abs_5206_ipd.xlsx` are **both in the repo** `[stated]`. Build a non-mining-market VA deflator from them? | (a) build it and retire the `DATA:` row; (b) leave it; (c) substitute the aggregate GDP deflator (`data/au_domestic_deflators_q.csv`, `gdp_ipd`) | ⭑ **(a) if the construction closes; (b) if it does not.** ⛔ **(c) IS REFUSED** — swapping one substitution for a closer one is still a substitution (§12) |
 | **G4** | **The twin-native Okun (§3.3).** `supply.mod:369` is a reduced-form Okun with **no production counterpart at all** — production's live `u_gap` (`:2684`) is the identity `-ln_n_level + phi_lfp*lfp_gap`. Retire it for the identity? | (a) yes, as part of the labour block; (b) keep it | ⭑ **(a)** — but **only inside STAGE 3**, never as a loose edit, because it changes what every slack-reading equation sees |
 | **G5** | **Re-estimation.** Any stage that finds a native coefficient where production has one. | (a) port; (b) re-estimate | ⭑ **(a). Always.** §1.-136: re-estimation is **M8**. This gate exists only so no session stops to re-confirm it |
 | **G6** | **A leg that gets worse.** | (a) revert; (b) disclose and continue | ⭑ **(b)**, unless a **gate wall** breaks (§2). §1.-167(1): a tightening correctly shows as a worse score. ⛔ **Never tune to the scoreboard** |
 | **G7** | **Ratchets.** `TOTALGAP` (pin 99), `INSIDE` (pin 12), Check F SHAREs, `EIG_PIN`, `zero_loaded_pin`, `target_convention_pin`. | (a) re-pin when they move; (b) never | ⭑ **(b) — NEVER, in either direction, in this whole programme.** They are the principal's, unadjudicated since §1.-176. **A stage that re-pins one has broken its own acceptance test** |
+| **G9** | ⭑⭑⭑ **THE MISSING RELATION CLASS (opened by M6 STAGE 1 §4.2).** `coverage_map_pin.txt` has `PORT`/`SUBST`/`PARTIAL`. **13 of the first 22 rows adjudicated are none of them**: the twin *computes* production's quantity but not as a separately-named equation (production writes `ln_G = ln_G(-1) + dln_g`; the twin gives `AU_G` its growth law directly and cumulates inline). `PORT` inflates coverage with no equation behind it, `SUBST` is false, `PARTIAL` is false. | (a) add a fourth class that is adjudicated but **NOT counted as coverage**; (b) leave them `UNADJUDICATED`; (c) count them as `PORT` | ⭑ **(a)** — but it changes `make_coverage_inventory.py` **and** Check C's ratchet, so it is **its own step** (§1.-78). ⛔ **(c) IS REFUSED**: coverage counts equations the twin *reproduces as equations*, and inflating it is what §1.-170 exists to prevent. Until (a) lands, (b) holds and the rows are listed in `FINDINGS_M6_STAGE1.md` §4.2 |
 | **G8** | **Batching.** How often does the full battery run? | (a) every change; (b) at stage boundaries | ⭑ **(b)** — see §4. A block check is ~1 min, the battery ~5. ⛔ **Hybrids are never IRF-scored** |
 
 ---
@@ -75,9 +76,16 @@ finding — is CONTENT, not a stop.** Record it and keep going.
 > kill clauses and a control shown to FAIL; land; write `FINDINGS_M6_STAGE<n>.md`; append to the run
 > ledger; **leave the tree dirty and do not commit unless asked.**
 
-### 3.1 ⭑⭑⭑ STAGE 1 — THE TREND SEAM, AND THE GUARD THAT WOULD HAVE CAUGHT IT
+### 3.1 ⭑⭑⭑ STAGE 1 — THE TREND SEAM  ✅ **EXECUTED 2026-08-27, AND ITS OWN PREMISE WAS REFUTED**
 
-**This is first because it is systemic and it is already blocking four live legs** (§1.-188(4)).
+> ⛔⛔ **THIS SECTION'S OPENING CLAIM — *"it is already blocking four live legs"* — IS WITHDRAWN.**
+> It was blocking them only under §1.-188's refusal, and **M6 STAGE 1 landed all four and measured
+> that refusal over-cautious**: a **3.39×** change in the regressor moved the certified legs by a
+> **median 0.990×** (p10–p90 0.928–1.035), zero sign flips, `pilot_gate` ALL PASS.
+> ⭑ **A HISTORY STATISTIC DOES NOT BOUND AN IRF** — the sibling of §1.-167(4). Full record:
+> `FINDINGS_M6_STAGE1.md`. **S1.1 (the guard) and S1.2 (the repair) are NOT done and are no longer
+> urgent**; the trend is a real port defect that the scored object cannot see. The evidence table
+> below stands — it is the diagnosis that was over-read, not the measurement.
 
 ⭑ **MEASURED 2026-08-27 `[stated]`**, ported constant vs the twin's own data, 131 quarters:
 

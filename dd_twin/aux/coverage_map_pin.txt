@@ -124,3 +124,26 @@ iv_ag | AU_IV_AG | PORT | au_pac.mod:3117; AU_YHAT_AG_GAP is M5 STEP B+C's, whic
 iv_m | AU_IV_M | PORT | au_pac.mod:3119, BOTH legs live. ⚠ chi_ivmcap = 1 in the compiled model while production's own comment on that line calls 0 the default — model state is never established by prose; asserted in supply.m
 yhat_dom | AU_YHAT_DOM | PORT | au_pac.mod:3110. Government enters ASYMMETRICALLY and it is production's economics: consumption at (1-w_nm_g)*w_gc, the market-input slice only, against investment at the full w_gi. AU_IG is M5 STEP B+C's
 yhat_nm | AU_YHAT_NM | PORT | au_pac.mod:2278, rho_ynm = 0.3. ⭑⭑⭑ THE OBJECT THAT FILLS THE h-VECTOR'S FIRST SLOT in pac_c/pac_pQ_nm/pac_ib_m (26.34 % of pQ_nm's |h|, 24.95 % of ih's, 14.92 % of n_nm's, 10.71 % of ib_nm's, 8.94 % of c's). Built INERT at STEP D; ⭑ SPENT AT M5 STEP E — the belief core's companion member is now AU_YHAT_NM (belief_core_decl.inc, production's var_yhat_nm) and the five block target laws read it. The UP-yhat_nm ledger row is DELETED, not restated.
+
+# ---- M6 STAGE 2, ADJUDICATION SWEEP pass 1 (2026-08-27, DECISION_RULE_M6S1.md) --------------------
+# Nine of the inventory's 22 rows that already carried a `twin_candidate`. Each was adjudicated by
+# READING BOTH EQUATIONS, per this file's own header. ⛔ THE OTHER THIRTEEN ARE DELIBERATELY LEFT
+# OUT and still report UNADJUDICATED — see FINDINGS_M6_STAGE1.md §4: they are a class the three
+# relations cannot express (the twin computes production's quantity, but not as a separately-named
+# equation), and inventing a verdict for them would inflate coverage exactly the way §1.-170 exists
+# to prevent.
+ln_wdr_dd | AU_WDR_DD | PORT | au_pac.mod:2470 = ln_wdr_dd(-1) + (dln_wdr - g_world); twin consumption_joint.mod:1564 = AU_WDR_DD(-1) + diff(AU_WDR_L) - au_g_world/100. VERBATIM: diff(AU_WDR_L) IS dln_wdr and au_g_world/100 is g_world in the twin's fraction class.
+ln_wdr_cap | AU_WDR_CAP | PORT | au_pac.mod:2472 = rho_wdrcap*lag + (1-rho_wdrcap)*ln_wdr_dd; twin :1567 identical with au_rho_wdrcap. Gradual capacity absorption, SS=0, LR gain 1.
+pcom_gap | AU_PCOM_GAP | PORT | au_pac.mod:2378 = pcom_level - pcom_bar; twin consumption_joint.mod:1312 = AU_PCOM_L - AU_PCOM_BAR. ⭑ THE LIVE identity, not mining.mod:196's AR law — that one is the BELIEF companion and is NOT cherrypicked, the Zimic split. Reading the block file instead of the joint model would have adjudicated this wrongly.
+ln_QN_nm | AU_QN_NM_L | PARTIAL | au_pac.mod:2482, the non-mining CES. The twin (:1570) reproduces every term — labour-augmented effective labour, the sigma/(sigma-1) CES core, and kappa_xq*((1-chi_wdrcap)*wdr_dd + chi_wdrcap*wdr_cap) — but ADDS au_ces_gamma_l, a DECLARED NORMALISATION from M5 STEP A rather than production's own level. Same reasoning that keeps yhat_nm_dem PARTIAL: an added constant that is not production's is not a completed port.
+pQ_level | AU_PQ | SUBST | au_pac.mod:2115 is a FOUR-SECTOR composite (w_pq_nm*pQ_level_nm + mining + non-market + dwellings). The twin has no sector price levels, and AU_PQ is au_cpi (build_dbase.m:57) — already SUBST for pQ_level_nm. This row records the SECOND, larger substitution: the composite itself is absent, not merely mis-measured.
+ln_n_level | AU_N | SUBST | au_pac.mod:2196 is the share-weighted aggregation of FOUR sector employment levels (nm, nmk, m, ag). The twin's AU_N is a single aggregate and is already PORTed against ln_n_level_nm (the NON-MINING host). ⇒ the aggregation is ABSENT, and the twin's one series is doing both jobs. ⛔ NOT counted twice.
+# ⛔⛔ THREE ROWS WERE WRITTEN HERE AND WITHDRAWN BY CHECK C's OWN S2, WHICH IS THE GUARD WORKING.
+#   pi_m -> AU_PI_M, dln_wdr -> AU_WDR_L, ln_wdr -> AU_WDR_L were adjudicated SUBST on the strength
+#   of the twin CARRYING THOSE OBJECTS. It does — but not as EQUATIONS. AU_WDR_L is OBSERVED DATA
+#   (no law at all) and AU_PI_M's only law is in the SHARED BELIEF CORE, which is never cherrypicked,
+#   so neither appears in the joint model's equation list. S2 refused all three by name.
+#   ⭑ THE LESSON, AND IT IS THE SAME ONE CHECK R KEEPS TEACHING ONE LEVEL UP: an object the twin HAS
+#   is not the same as an equation the twin REPRODUCES, and "the twin has AU_WDR_L" would have read
+#   as coverage in a file whose entire purpose is to stop that reading. They stay UNADJUDICATED, and
+#   what they need is a class this file does not have (FINDINGS_M6_STAGE1.md §4).

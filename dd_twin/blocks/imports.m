@@ -19,7 +19,8 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_M_tmp = log(dbase.AU_M);
 
 ok       = find(isfinite(dbase.AU_M.data) & isfinite(dbase.AU_IAD_L.data) ...
-              & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_Y_GAP.data));
+              & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_Y_GAP.data) ...
+              & isfinite(dbase.AU_YHAT_NM_DEM.data));   % M6 S1
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
 if isfolder(sprintf('%s/+imports', pwd())), rmdir('+imports', 's'); end

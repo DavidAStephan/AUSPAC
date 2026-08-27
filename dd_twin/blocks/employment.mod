@@ -91,13 +91,11 @@ AU_DPOP_BAR
 @#include "belief_core_decl.inc"
 
 varexo
-// ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
-// (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
-// production's actual var_yhat_nm (aux_consumption.mod:143 lists it; `yhat_au` is an UNTAGGED
-// identity there, :180, and is NOT a member). What still reads AU_Y_GAP in this block is LIVE
-// and its production counterpart genuinely reads yhat_au, so exogenous-from-dbase is correct
-// and cherrypick resolves it against identities/model.inc:8.
-AU_Y_GAP
+// ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
+// leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
+// unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
+// repoint reached every reader rather than most of them.
+AU_YHAT_NM_DEM
 AU_NSTAR_L
 AU_YER
 res_AU_N
@@ -289,7 +287,16 @@ model;
   // AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample (sd 0.0341, sd 0.0133 DETRENDED),
   // against production's, which is stationary BY CONSTRUCTION (:3728 cancels :2486). This is
   // a LEVEL leg, so it would inherit the whole trend. DECISION_RULE_M5E.md §2.
-  + au_n_ygap_sr*AU_Y_GAP
+  // ⭑⭑⭑ M6 STAGE 1 (DECISION_RULE_M6S1.md): THE OBJECT IS AU_YHAT_NM_DEM, production's own
+  // yhat_nm_dem. The coefficient ALREADY carried the /w_qn_nm fold, so only the object moved.
+  // ⚠ §1.-188 REFUSED THIS LEG ON A TREND MEASUREMENT (AU_YHAT_NM_DEM walks -10.85 pp across the
+  // sample), and that refusal stated its cost on the LEVEL PATH while the battery scores an IRF --
+  // a DIFFERENCE of two runs from one launch point, in which a deterministic drift largely
+  // cancels. The two were never connected. S1.0 lands the leg to MEASURE that, with both outcomes
+  // pre-registered: if a gate wall breaks the refusal is vindicated and the trend repair (S1.2)
+  // comes first. ⭑ A HISTORY STATISTIC DOES NOT BOUND AN IRF.
+  // Production's :2257 is (yhat_nm_dem/w_qn_nm)*b5_n; au_n_ygap_sr = b5_n/w_qn_nm (employment.m:41).
+  + au_n_ygap_sr*AU_YHAT_NM_DEM
   + au_n_dy*diff(log(AU_YER))
   + res_AU_N;
 

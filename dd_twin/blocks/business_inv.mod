@@ -66,14 +66,11 @@ AU_IB_NM_HAT
 @#include "belief_core_decl.inc"
 
 varexo
-// ⚠ AU_Y_GAP IS EXOGENOUS HERE AGAIN, AND THE ROUND TRIP IS THE ZIMIC SPLIT ARRIVING.
-// It was varexo, became a companion member (a var_model member must be endogenous), and at
-// M5 STEP E the companion member became AU_YHAT_NM -- production's actual var_yhat_nm. What
-// is left reading AU_Y_GAP in this block is the HOST leg au_binv_ygap*diff(AU_Y_GAP(-1)),
-// which is a LIVE regressor, not a companion state, so exogenous-from-dbase is correct and
-// cherrypick resolves it against the joint model's live identity (identities/model.inc:8).
-// ⭑ The idiom is imports.mod:47's; diff() on a varexo is dwelling.mod:326 / fiscal.mod:154.
-AU_Y_GAP
+// ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
+// leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
+// unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
+// repoint reached every reader rather than most of them.
+AU_YHAT_NM_DEM
 res_b_ibhat
 // ⚠ AU_YER is GONE from this block as of §1.-77 and its absence is the point: the scale
 // driver moved from observed GDP to effective trend labour supply, so nothing here reads
@@ -350,7 +347,18 @@ model;
   // makes the same difference stationary BY CONSTRUCTION (:3728 vs :2486). Through diff()
   // the trend becomes a CONSTANT: wiring it would add a permanent -0.098 %/q bias to
   // non-mining business-investment growth. DECISION_RULE_M5E.md §2; FINDINGS_M5_STEP_E.md.
-  + au_binv_ygap*diff(AU_Y_GAP(-1))
+  // ⭑⭑⭑ M6 STAGE 1 (DECISION_RULE_M6S1.md): THE OBJECT IS AU_YHAT_NM_DEM, production's own
+  // yhat_nm_dem. The coefficient ALREADY carried the /w_qn_nm fold, so only the object moved.
+  // ⚠ §1.-188 REFUSED THIS LEG ON A TREND MEASUREMENT (AU_YHAT_NM_DEM walks -10.85 pp across the
+  // sample), and that refusal stated its cost on the LEVEL PATH while the battery scores an IRF --
+  // a DIFFERENCE of two runs from one launch point, in which a deterministic drift largely
+  // cancels. The two were never connected. S1.0 lands the leg to MEASURE that, with both outcomes
+  // pre-registered: if a gate wall breaks the refusal is vindicated and the trend repair (S1.2)
+  // comes first. ⭑ A HISTORY STATISTIC DOES NOT BOUND AN IRF.
+  // ⭑ THIS ONE READS A DIFFERENCE, so the trend enters as a CONSTANT (-0.000828/q), not a
+  // drift: sd(diff) 0.008252 against AU_Y_GAP's 0.007489, a 1.10x change against 3.39x on the
+  // three LEVEL legs. Production's :2231 is ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib.
+  + au_binv_ygap*diff(AU_YHAT_NM_DEM(-1))
   + au_binv_kacc*AU_Q_GAP(-1)
   + res_AU_IB_NM;
 

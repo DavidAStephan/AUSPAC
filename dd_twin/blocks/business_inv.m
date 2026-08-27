@@ -11,7 +11,8 @@ dbase.AU_IB_NM_tmp = log(dbase.AU_IB_NM);   % the O-target block is written in l
 % Ranges DERIVED from where every input of this block is observed.
 ok       = find(isfinite(dbase.AU_IB_NM.data) & isfinite(dbase.AU_RKB_GAP.data) ...
               & isfinite(dbase.AU_ELS_L.data) & isfinite(dbase.AU_Y_GAP.data) ...
-              & isfinite(dbase.AU_YHAT_NM.data));   % §1.-77; AU_YHAT_NM added M5 STEP E
+              & isfinite(dbase.AU_YHAT_NM.data) ...
+              & isfinite(dbase.AU_YHAT_NM_DEM.data));   % §1.-77; AU_YHAT_NM M5 STEP E, AU_YHAT_NM_DEM M6 S1
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 

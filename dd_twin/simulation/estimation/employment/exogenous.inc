@@ -20,8 +20,8 @@ varexo
 	AU_YHAT_DW_GAP
 	AU_YHAT_NM
 	AU_YHAT_NMK_GAP
+	AU_YHAT_NM_DEM
 	AU_YHAT_US
-	AU_Y_GAP
 	res_AU_N
 	res_AU_N_O
 	res_b_dpopbar

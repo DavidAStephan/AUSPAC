@@ -13,7 +13,8 @@ dbase.AU_DLN_N2 = dseries([NaN; NaN; dln_n(1:end-2)], dbase.dates(1), 'AU_DLN_N2
 
 ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
               & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data) ...
-              & isfinite(dbase.AU_YHAT_NM.data));   % AU_YHAT_NM added M5 STEP E
+              & isfinite(dbase.AU_YHAT_NM.data) ...
+              & isfinite(dbase.AU_YHAT_NM_DEM.data));   % AU_YHAT_NM M5 STEP E, AU_YHAT_NM_DEM M6 S1
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
