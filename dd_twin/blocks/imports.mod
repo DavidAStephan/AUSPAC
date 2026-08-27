@@ -51,6 +51,7 @@ AU_IB_M
 AU_IH
 AU_G
 AU_X
+AU_IG          // M5 STEP B+C: the un-folded ig leg of the iad index
 res_AU_M
 res_AU_M_O
 res_AU_IAD_L
@@ -73,7 +74,7 @@ au_g_iad
 mu_iad_c mu_iad_ib chi_iad_ih mu_iad_ih mu_iad_g chi_iad_x mu_iad_x mu_iad_ig om_iad_ibm
 iad_w_c iad_w_ib iad_w_ih iad_w_gc iad_w_x iad_w_gi iad_w_ib_m
 N_iad_tw
-w_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x
+w_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig
 ;
 
 au_imp_tar_const = 0.0;
@@ -119,15 +120,20 @@ N_iad_tw = mu_iad_c*iad_w_c + mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m)
          + mu_iad_ih*iad_w_ih + mu_iad_g*iad_w_gc + mu_iad_x*iad_w_x
          + mu_iad_ig*iad_w_gi;
 
-// ig FOLDS INTO the non-mining investment leg (AU_IB_NM contains government-owned
-// entities' capital formation — §1.-75; dropping it would silently turn "impose 1"
-// into "impose 0.954", the failure mode CHECK B exists to catch).
+// ⛔⛔ ig IS NO LONGER FOLDED — M5 STEP B+C (DECISION_RULE_M5BC.md §1.3). The fold's
+// stated ground was "AU_IB_NM contains government-owned entities' capital formation —
+// §1.-75" [superseded], which rests on the -0.16% demand-remainder claim that
+// FINDINGS_M5_GOVT_INVESTMENT.md §2 refuted: the remainder is +4.25%, and the twin's
+// investment series are PRIVATE GFCF (-20.21 $bn against all sectors). This step builds
+// AU_IG, so the leg gets its own series. ⛔ THIS FILE AND dd_twin/iad_weights.m MUST STAY
+// IN LOCKSTEP — pilot_gate WALL 10 inverts res_AU_IAD_L to machine zero and is the guard.
 w_iad_c    =  mu_iad_c*iad_w_c / N_iad_tw;
-w_iad_ibnm = (mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m) + mu_iad_ig*iad_w_gi) / N_iad_tw;
+w_iad_ibnm =  mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m) / N_iad_tw;
 w_iad_ibm  =  om_iad_ibm*iad_w_ib*iad_w_ib_m / N_iad_tw;
 w_iad_ih   =  mu_iad_ih*iad_w_ih / N_iad_tw;
 w_iad_g    =  mu_iad_g*iad_w_gc / N_iad_tw;
 w_iad_x    =  mu_iad_x*iad_w_x / N_iad_tw;
+w_iad_ig   =  mu_iad_ig*iad_w_gi / N_iad_tw;   // == production's w_iad_ne_ig = 0.045731149318288825
 
 // IMPOSED (disclosed): the relative-import-price weight, production's gamma_m_pne with
 // the percent -> fraction bridge in one place; SIGN: a depreciation (s_gap > 0) LOWERS
@@ -150,6 +156,7 @@ model;
   [name='AU_IAD_L']
   AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log(AU_IB_NM) + w_iad_ibm*log(AU_IB_M)
            + w_iad_ih*log(AU_IH) + w_iad_g*log(AU_G) + w_iad_x*log(AU_X)
+           + w_iad_ig*log(AU_IG)
            + res_AU_IAD_L;
 
   // PRODUCTION'S IMPORT ECM (:3016), fraction/q, energy sub-block folded. Not a PAC

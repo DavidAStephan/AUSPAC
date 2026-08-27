@@ -81,6 +81,20 @@ AU_KB_NM
 AU_WDR_DD
 AU_WDR_CAP
 AU_QN_NM_L
+// ---- M5 STEP B+C: the market DEMAND aggregate and the two quasi-industry gaps ----
+AU_K_DW_G
+AU_K_DW_USE
+AU_X_RES_USE
+AU_YHAT_AG_GAP
+AU_X_AG_CAP
+AU_X_AG_USE
+AU_IAD
+AU_IAD_E
+AU_Q_NM_DEM_L
+AU_QNM_ABS
+AU_YHAT_NM_DEM
+AU_YHAT_NMK_GAP
+AU_YHAT_DW_GAP
 ;
 
 varexo
@@ -99,6 +113,23 @@ res_AU_KH
 res_AU_KB_NM
 res_AU_U_GAP
 res_AU_HD_GAP
+// ---- M5 STEP B+C inputs (all dbase series; endogenous in the joint model) ----
+AU_HH_COR
+AU_IB
+AU_G
+AU_X
+AU_M
+AU_IG
+AU_S_GAP
+AU_QNM_CYC
+AU_QM_GAP
+AU_XDD
+AU_IAD_L
+AU_IAD_E_L
+AU_YHAT_US
+res_AU_YHAT_AG_GAP
+res_AU_YHAT_NMK_GAP
+res_AU_YHAT_DW_GAP
 ;
 
 parameters
@@ -114,6 +145,19 @@ au_kappa_xq
 au_rho_wdrcap
 au_chi_wdrcap
 au_g_world
+// ---- M5 STEP B+C. ALL READ from dynare/aux/model_object.json by supply.m and asserted
+// equal to production's to 1e-12 in the block report. Placeholders below are never used.
+au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm au_g_iad_s au_g_iad_e
+au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
+au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
+au_w_c au_m_cnr au_s_crent au_m_crent
+au_w_ib au_m_ib au_w_ib_m au_phi_mcapex_dom
+au_w_ih au_m_ih au_w_gc au_m_g au_w_gi au_m_gi
+au_w_x au_m_xoth au_w_x_res au_m_xres au_w_x_ag_val au_m_xag
+au_phi_msub au_w_m au_w_m_ne au_w_m_e
+au_theta_dem au_w_qn_nm au_kappa_mqc au_rho_abs
+au_rho_nmk au_beta_nmk_xed au_beta_nmk_c au_rho_dw au_beta_dw_c
+au_yhat_nmdem_const
 ;
 
 // Placeholders only. supply.m OVERWRITES all five calibrated values from
@@ -135,6 +179,26 @@ au_rho_wdrcap  = 0.90;
 au_chi_wdrcap  = 1.00;
 au_g_world     = 0.75;
 au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.mat
+
+// M5 STEP B+C placeholders — supply.m OVERWRITES every one from the compiled production
+// model and ASSERTS equality to 1e-12. au_yhat_nmdem_const is the ONE exception: it is a
+// DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
+au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
+au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75; au_g_iad_s = 0.0075; au_g_iad_e = 0.0075;
+au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
+au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
+au_chi_xagcap = 1; au_chi_xag = 1;
+au_w_c = 0.55; au_m_cnr = 0.583593099397; au_s_crent = 0.217552; au_m_crent = 0.143806528467;
+au_w_ib = 0.13; au_m_ib = 0.625309159306; au_w_ib_m = 0.21; au_phi_mcapex_dom = 0.625309159306;
+au_w_ih = 0.06; au_m_ih = 0.766969862411; au_w_gc = 0.20; au_m_g = 0.310886456482;
+au_w_gi = 0.04; au_m_gi = 0.686627188928;
+au_w_x = 0.25; au_m_xoth = 0.645614813588; au_w_x_res = 0.515788; au_m_xres = 0.176129566508;
+au_w_x_ag_val = 0.040509; au_m_xag = 0.332606961056;
+au_phi_msub = 1; au_w_m = 0.23; au_w_m_ne = 0.95; au_w_m_e = 0.05;
+au_theta_dem = 0; au_w_qn_nm = 0.583; au_kappa_mqc = 0; au_rho_abs = 0.90;
+au_rho_nmk = 0.2134; au_beta_nmk_xed = 0.08; au_beta_nmk_c = 0.12;
+au_rho_dw = 0.945; au_beta_dw_c = 0.053;
+au_yhat_nmdem_const = 0;
 
 model;
 
@@ -291,5 +355,152 @@ model;
   // unemployment response instead of recording a registry gap.
   [name='AU_U']
   AU_U = AU_UBAR + AU_U_GAP;
+
+  // ======================================================================
+  // M5 STEP B+C — THE MARKET DEMAND AGGREGATE `yhat_nm_dem`, AND THE TWO
+  // QUASI-INDUSTRY GAPS THE MILESTONE IS FOR.
+  // Pre-registered in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M5BC.md.
+  //
+  // ⭑⭑⭑ WHY THIS IS ONE BLOCK AND NOT TWO. chi_csup = 1 makes dln_k_dw_use read
+  // yhat_dw_gap (au_pac.mod:2527), which reads yhat_nm_dem, which reads ln_Q_nm_dem,
+  // which reads dln_k_dw_use. A CLOSED LOOP — no smaller unit closes, so B and C are
+  // pre-registered and land together.
+  //
+  // ⛔⛔ UNITS. EVERY OBJECT HERE IS THE TWIN'S **FRACTION** CLASS (0.01 = 1pp), which is
+  // production's PERCENT class divided by 100. That is a BLOCK-WIDE common factor, not a
+  // per-state choice, and it is why every ported coefficient below carries over 1:1 with
+  // NO bridge: production's equations are linear and homogeneous of degree one in the
+  // scaling, so dividing every variable by 100 leaves every coefficient unchanged.
+  // ⭑ The twin's existing gap objects are already on this convention and PROVE it:
+  //   AU_Y_GAP    = log(AU_YER) - AU_YSTAR_L                       (build_dbase.m:559)
+  //   AU_QM_GAP   = ... + au_psi_qm_wd*AU_YHAT_US(-1)/100          (exports.mod)
+  //   AU_XDD      = au_xdd_c*(diff(log(AU_HH_COR)) - au_g_c/100)   (exports.mod)
+  //   belief_core_eqns.inc:67-68 sums bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1) ALONGSIDE
+  //   (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1) — the same weighted average, so the two
+  //   states are necessarily in the SAME unit as AU_Y_GAP. [stated]
+  // ⇒ THE ONLY VISIBLE BRIDGES NEEDED ARE ON THE INPUTS THAT ARE **NOT** FRACTION:
+  //   the g_* drifts (%/q, hence /100) and AU_YHAT_US / AU_S_GAP (PERCENT, hence /100).
+  // ⚠⚠ AN EARLIER DRAFT OF THE DECISION RULE (§2.3) CLAIMED THESE TWO BELIEF CHANNELS
+  // WERE ~100x TOO WEAK. THAT CLAIM IS WITHDRAWN. It read one state's scale per-state
+  // and never checked that the CONSUMERS carry the same factor — they do. It is the
+  // driver's §6 trap 6 exactly: a block-wide common factor looks like a per-state signal.
+
+  // [A] dwelling capital accumulator (au_pac.mod:2525). Needs dln_ih ALONE.
+  [name='AU_K_DW_G']
+  AU_K_DW_G = (1 - au_delta_h - au_g_y/100)*AU_K_DW_G(-1)
+            + (au_delta_h + au_g_y/100)*(diff(log(AU_IH)) - au_g_ih/100);
+
+  // [B] ...and its utilisation form (au_pac.mod:2527). ⭑ THE LOOP CLOSES HERE.
+  [name='AU_K_DW_USE']
+  AU_K_DW_USE = AU_K_DW_G + au_chi_csup*(AU_YHAT_DW_GAP - AU_YHAT_DW_GAP(-1));
+
+  // [C] resource-export use (au_pac.mod:2979). b_xres = 0 collapses the capacity leg onto
+  // diff(AU_QNM_CYC); the s_gap leg is WRITTEN and zero-weighted so Check J's class stays
+  // visible, with its PERCENT->FRACTION /100 bridge shown rather than folded away.
+  // ⚠ AU_XDD is itself a disclosed PARTIAL port of xdd_absm (exports.mod:155-157); this
+  // leg inherits that and does not claim otherwise.
+  [name='AU_X_RES_USE']
+  AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC) + au_b_xres*AU_S_GAP/100
+               + au_chi_xsup*au_eta_xm*diff(AU_QM_GAP)
+               - au_chi_xdd*AU_XDD/(au_mn_xres_c*au_w_x*au_w_x_res);
+
+  // [D] the farm gap (au_pac.mod:2510) — production's own comment: "GRAIN/weather gap
+  // (rainfall-driven, ACYCLICAL)". A PURE AR(1) on its own shock: no cross-state loading
+  // and NO DATA SERIES. SS = 0.
+  [name='AU_YHAT_AG_GAP']
+  AU_YHAT_AG_GAP = au_rho_ag*AU_YHAT_AG_GAP(-1) + res_AU_YHAT_AG_GAP;
+
+  // [E] farm-export capacity (au_pac.mod:2982) = eta_xag*(dln_y_star_ag - g_y), and
+  // dln_y_star_ag - g_y is the effective-labour-SUPPLY trend (:2506) — the identical sum
+  // production accumulates into ln_Leff_cyc (:2491), which is what AU_ELS_L carries.
+  [name='AU_X_AG_CAP']
+  AU_X_AG_CAP = au_eta_xag*diff(AU_ELS_L);
+
+  // [F] farm-export use (au_pac.mod:2984).
+  [name='AU_X_AG_USE']
+  AU_X_AG_USE = au_chi_xagcap*AU_X_AG_CAP
+              + au_chi_xag*au_eta_xag*(AU_YHAT_AG_GAP - AU_YHAT_AG_GAP(-1));
+
+  // [G] the two import-content absorption indices in DEVIATION-GROWTH form. AU_IAD is
+  // production's `iad` (:2993) and AU_IAD_E its energy twin `iad_e` (:2996); the twin
+  // carries both as log-level indices built in build_dbase.m from the SAME I-O primitives
+  // (dd_twin/iad_weights.m), so their deviation growth is production's object.
+  // ⭑⭑⭑ GATE 1, RULED: `iad_e` IS AN EQUATION, NOT A SERIES. The driver held a 1.1%
+  // residue open as the one place a `DATA:` row might be earned, because no energy-import
+  // VOLUME series exists in the repo. That is TRUE and IRRELEVANT — this equation reads no
+  // volume, and neither does AU_IAD_L. With both indices present the import term below
+  // collapses onto aggregate AU_M EXACTLY, and the residue is ZERO, not 1.1%.
+  [name='AU_IAD']
+  AU_IAD = diff(AU_IAD_L) - au_g_iad_s;
+  [name='AU_IAD_E']
+  AU_IAD_E = diff(AU_IAD_E_L) - au_g_iad_e;
+
+  // [H] ⭑⭑⭑ THE DEMAND AGGREGATE (au_pac.mod:3150 accumulated by :3152).
+  // ⭑ THE MINING-CAPEX PAIR CANCELS EXACTLY. phi_mcapex_dom and m_ib are the same number
+  // to every printed digit (0.625309159306, byte-equal in the compiled object), so the C4
+  // domestic-content add-back exactly annihilates the subtraction it offsets and
+  // dln_ib_m drops out. BOTH LEGS ARE WRITTEN ANYWAY, present and self-cancelling, so
+  // Check J's class is VISIBLE rather than silently dropped (M5 STEP A's chi_wdrcap
+  // precedent). If production ever separates the two values, this equation is already right.
+  // ⭑ THE IMPORT TERM IS PRODUCTION'S OWN IDENTITY :2988 SUBSTITUTED IN, NOT AN
+  // APPROXIMATION: with beta_m_ne = beta_m_e = 1,
+  //   -phi_msub*w_m*( w_m_ne*(dln_m_ne - iad) + w_m_e*(dln_m_e - iad_e) )
+  //   = -phi_msub*w_m*( (dln_m - g_m) - (w_m_ne*iad + w_m_e*iad_e) )
+  // because dln_m = w_m_ne*dln_m_ne + w_m_e*dln_m_e + g_m is an exact accounting identity.
+  // ⚠ theta_dem = 0 in the compiled model, so the -theta_dem*yhat_nm_dem(-1) self-reference
+  // is inert; written and zero-weighted.
+  [name='AU_Q_NM_DEM_L']
+  AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)
+    + au_w_c*( au_m_cnr*(diff(log(AU_HH_COR)) - au_g_c/100)
+             + au_s_crent*(au_m_crent - au_m_cnr)*AU_K_DW_USE )
+    + au_w_ib*au_m_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
+    + au_w_ih*au_m_ih*(diff(log(AU_IH)) - au_g_ih/100)
+    + au_w_gc*au_m_g*(diff(log(AU_G)) - au_g_g/100)
+    + au_w_gi*au_m_gi*(diff(log(AU_IG)) - au_g_g/100)
+    + au_w_x*( au_m_xoth*(diff(log(AU_X)) - au_g_x/100)
+             + au_w_x_res*(au_m_xres - au_m_xoth)*AU_X_RES_USE
+             + au_w_x_ag_val*(au_m_xag - au_m_xoth)*AU_X_AG_USE )
+    - au_phi_msub*au_w_m*( (diff(log(AU_M)) - au_g_m/100)
+                         - (au_w_m_ne*AU_IAD + au_w_m_e*AU_IAD_E) )
+    - au_theta_dem*AU_YHAT_NM_DEM(-1)
+    + au_w_qn_nm*au_g_qnm/100;
+
+  // [I] smoothed mining capacity (au_pac.mod:3154). kappa_mqc = 0 downstream, so this is
+  // inert today; written because the equation is production's and the zero is production's.
+  [name='AU_QNM_ABS']
+  AU_QNM_ABS = au_rho_abs*AU_QNM_ABS(-1) + (1 - au_rho_abs)*AU_QNM_CYC;
+
+  // [J] ⭑⭑⭑ THE MARKET DEMAND-SIDE OUTPUT GAP (au_pac.mod:3156).
+  // ⚠ au_yhat_nmdem_const IS A DECLARED NORMALISATION, not a ported value, and it is the
+  // only such number in this block. Production's ln_Q_nm_dem and ln_QN_nm are BOTH
+  // deviation objects starting from 0, so their difference needs no constant. The twin's
+  // AU_QN_NM_L is a RAW CES log level (M5 STEP A reused au_ces_gamma_l rather than mint a
+  // second level constant), so the difference carries that level. The DRIFTS still cancel
+  // exactly — AU_Q_NM_DEM_L accumulates +w_qn_nm*g_qnm/100 and w_qn_nm*AU_QN_NM_L trends at
+  // w_qn_nm*g_y/100, and g_qnm = g_y — so what is left is a CONSTANT, which supply.m fixes
+  // by zero-meaning the gap on history. That is production's SS = 0, arrived at by
+  // normalisation rather than by construction, and it is disclosed rather than absorbed.
+  [name='AU_YHAT_NM_DEM']
+  AU_YHAT_NM_DEM = au_yhat_nmdem_const + AU_Q_NM_DEM_L
+                 - au_w_qn_nm*AU_QN_NM_L - au_kappa_mqc*AU_QNM_ABS;
+
+  // [K] ⭑⭑⭑ THE NON-MARKET UTILISATION GAP (au_pac.mod:2285) — FROZEN UNTIL NOW.
+  // /100 on AU_YHAT_US is the twin's standing bridge for this state (AU_YHAT_US is
+  // PERCENT; exports.mod's AU_QM_GAP and belief_core_dbase.m both carry the same one).
+  [name='AU_YHAT_NMK_GAP']
+  AU_YHAT_NMK_GAP = au_rho_nmk*AU_YHAT_NMK_GAP(-1) + au_beta_nmk_xed*AU_YHAT_US/100
+                  + au_beta_nmk_c*AU_YHAT_NM_DEM(-1) + res_AU_YHAT_NMK_GAP;
+
+  // [L] ⭑⭑⭑ THE DWELLINGS UTILISATION GAP (au_pac.mod:2288) — FROZEN UNTIL NOW.
+  // ⛔ THE psi_dw*ph_gap(-1) LEG IS OMITTED, NOT SILENTLY DROPPED. psi_dw = 0 in the
+  // compiled model, so the leg is identically zero. Unlike the zero-weighted legs written
+  // out above, its right-hand object HAS NO TWIN COUNTERPART, and writing a name for an
+  // object that does not exist is what Check R exists to catch (driver §6 trap 7). The
+  // house-price index the twin DOES carry is not production's ph_gap and is not asserted
+  // to be. Recorded here so the omission is a stated fact, not an inferred absence.
+  [name='AU_YHAT_DW_GAP']
+  AU_YHAT_DW_GAP = au_rho_dw*AU_YHAT_DW_GAP(-1)
+                 + au_beta_dw_c*AU_YHAT_NM_DEM(-1) + res_AU_YHAT_DW_GAP;
 
 end;

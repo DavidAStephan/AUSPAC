@@ -17,7 +17,12 @@ function dbase = build_dbase()
 %                replacement when the supply side migrates.
 %   AU_YER     — GDP cvm (au_gdp_cvm). AU_REST_DEM is the demand remainder, built
 %                so the identity AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH +
-%                AU_X - AU_M + AU_REST_DEM holds EXACTLY on data by construction.
+%                AU_G + AU_X - AU_M + AU_REST_DEM holds EXACTLY on data by
+%                construction. ⚠ AU_G WAS MISSING FROM THIS LINE until M5 STEP B+C
+%                (driver §3.6). The identity was always right — consumption_joint.mod:1359
+%                has AU_G — but the COMMENT was stale, and evaluating the version written
+%                here leaves a residual of exactly -AU_G. It is what sent the first pass
+%                of the govt-investment check looking in the wrong place.
 %   AU_IB_M    — mining gross fixed capital formation, cvm, from
 %                data/mining_investment_quarterly_cvm.csv (read-only; builders read
 %                raw files). Demand-side, so it slots into the identity above.
@@ -48,8 +53,9 @@ function dbase = build_dbase()
 %   AU_IH      — dwelling investment, cvm, from data/dwelling_data_quarterly.csv
 %                (read-only; column I_dw_cvm_sa, 266 obs 1959Q3-2025Q4, aligned onto
 %                the manual panel's quarter keys). Demand-side, so it JOINS the GDP
-%                identity: AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH +
-%                AU_REST_DEM. Ends 2025Q4, like mining — ranges stay DERIVED.
+%                identity: AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G
+%                + AU_X - AU_M + AU_REST_DEM. Ends 2025Q4, like mining — ranges stay
+%                DERIVED. ⚠ Same stale-comment fix as above (driver §3.6).
 %   AU_N       — employment (persons, au_employment on the manual panel). NOT a
 %                demand component: it is the host of the twin's labour block and
 %                enters no identity.
@@ -320,6 +326,35 @@ AU_ABS = AU_YER - AU_X + AU_M;
 % --- fiscal and supply blocks (register §1.-75). Government consumption completes the
 % demand identity; the labour series give the twin its first SLACK objects.
 AU_G = align_on(qkey(P.date), P.A2304080V, mk) / M_PER_BN;   % govt final consumption, cvm, $m -> $bn
+
+% --- GENERAL-GOVERNMENT GFCF (M5 STEP B+C; DECISION_RULE_M5BC.md §3 D1). Production's
+% `dln_ig` (au_pac.mod:3102) drives THREE channels: the w_gi*m_gi demand term in
+% dln_Q_nm_dem (:3150), the non-market slice ln_QN_g (:2435), and the public capital
+% stock ln_K_g -> non-market potential (:2429/:2431). This step ports routes 1 and 3.
+%
+% ⛔ SELECTED BY DESCRIPTOR + SERIES TYPE + UNIT, NEVER BY COLUMN NUMBER. abs_5206_vol.csv
+% carries the SAME descriptor in Trend and Original blocks (cols 33 / 197, 0-based), and
+% picking the wrong one is this repo's documented Trend-vs-SA bug class. load_abs_csv_col
+% asserts 'Seasonally Adjusted' on the column it reads.
+% ⚠ THE COLUMN NUMBER IN SCOPING_M5_STEP_B.md §4.1 IS 0-BASED PYTHON. In MATLAB's 1-based
+% indexing it is 115, NOT 114 — col 114 is `General government - State and local`
+% (A2304107J), a DIFFERENT and smaller series. Recorded because the off-by-one is silent:
+% both are SA, both are $m/quarter, and only the WEIGHT TEST below separates them.
+% ⭑ IDENTIFIED BY WEIGHT, not assumed. At 2026Q1 against SA GDP $695,945m:
+%     A2304108K General government GFCF  27560 -> 0.0396  == production's w_gi = 0.04  ⭑
+%     A2304109L Public GFCF (incl PNFCs) 38862 -> 0.0558     40% too big, REJECTED
+%     A2304107J GenGov State and local   20714 -> 0.0298     the off-by-one, REJECTED
+% ⚠ 267 obs to 2026Q1 (SCOPING_M5_STEP_B.md §4.1 says 276; the file's own header says 267).
+% ⭑ REUSE the guarded reader rather than copy it: load_abs_csv_col carries the SA
+% assertion and the day-first ABS date parse, and copying a guarded helper is how this
+% repo's staleness failure mode starts. Path added locally, not globally, so nothing in
+% production's data/ can shadow a twin function.
+addpath(fullfile(root, '..', '..', 'data', 'pac_blocks', 'matlab_io'));
+[igk, igv, igType] = load_abs_csv_col(fullfile(root, '..', '..', 'data', 'abs_rba', ...
+                                     'abs_5206_vol.csv'), 115);
+assert(contains(igType, 'Seasonally Adjusted'), 'build_dbase: AU_IG series type = %s', igType);
+AU_IG = align_on(igk, igv, mk) / M_PER_BN;                   % genGov GFCF, cvm, $m -> $bn
+assert(any(isfinite(AU_IG)), 'build_dbase: AU_IG is all-NaN after alignment');
 
 % ======================================================================
 % THE STRUCTURAL SUPPLY SIDE (register §1.-76). This replaces the §1.-75
@@ -596,12 +631,23 @@ supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, A
     AU_NSTAR_L, ld, UBARl, Ul);
 
 % The demand identity now carries dwelling investment, net exports AND government
-% consumption, so it is computed HERE, after every component it nets out exists. What
-% is left is inventories plus the statistical discrepancy: measured at 2026Q1 it is
-% -0.16% of GDP, against government consumption's 22.9% — i.e. the decomposition is
-% checkable arithmetic, not an assumption. ⚠ Public investment is NOT separately
-% identified: the remainder above is too small to contain it, so it already sits
-% inside one of the investment series. Disclosed rather than double-counted.
+% consumption, so it is computed HERE, after every component it nets out exists.
+%
+% ⛔⛔ THE CLAIM THAT USED TO SIT HERE WAS WRONG AND IS WITHDRAWN. It read: "measured at
+% 2026Q1 it is -0.16% of GDP ... ⚠ Public investment is NOT separately identified: the
+% remainder above is too small to contain it, so it already sits inside one of the
+% investment series."  [superseded]  The -0.16% was a HARDCODED LITERAL in fiscal.m's
+% fprintf — nothing computed it — and FINDINGS_M5_GOVT_INVESTMENT.md §2 measured the
+% reverse on both halves: AU_REST_DEM is +4.25% of GDP at 2025Q4, and over 1993Q1-2025Q4
+% AU_IB_M + AU_IB_NM + AU_IH tracks PRIVATE GFCF (+1.64 $bn) while missing ALL-SECTORS
+% GFCF by -20.21 $bn. ⇒ PUBLIC INVESTMENT SITS IN AU_REST_DEM, NOT IN THE INVESTMENT
+% SERIES. AU_IG (above) is therefore a genuinely new series, not a re-slice of one the
+% twin already had.
+% ⚠ AND THAT MAKES A FUTURE DOUBLE-COUNT POSSIBLE, RECORDED WHILE IT IS FREE: nothing
+% double-counts today because AU_REST_DEM is EXOGENOUS and dln_Q_nm_dem is its own object
+% outside the AU_YER identity. The moment AU_REST_DEM becomes behavioural, or a fiscal
+% block ships public investment as an AU_YER component, public GFCF is in the identity
+% twice.
 AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU_G;
 
 % ======================================================================
@@ -657,16 +703,22 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 % constant (au_imp_tar_const), so the level form is exact and simpler:
 %     AU_IAD_L = SUM_i w_iad_i * log(X_i)
 %
-% THE ig LEG. Production carries general-government GFCF as its own leg at
-% mu_iad_ig = 0.2633 (the highest import content of the six). The twin has no public
-% investment series — and it does not need one: AU_IB_NM is the ABS 5204 T64
-% 15-market-industry GFCF benchmark, which CONTAINS government-owned entities'
-% capital formation, and §1.-75 established independently that public investment
-% must already sit inside one of the twin's investment series because the demand
-% remainder (-0.16% of GDP) is far too small to hold it. So the ig weight is FOLDED
-% INTO the non-mining business investment leg rather than dropped: the ig dollars
-% are in that series, so their import content rides on it. The weights still sum to
-% 1 exactly, and no production leg is discarded.
+% ⛔⛔ THE ig LEG IS NOW ITS OWN LEG, AND THE PARAGRAPH THAT USED TO SIT HERE IS
+% WITHDRAWN. It read: "The twin has no public investment series — and it does not need
+% one: AU_IB_NM ... CONTAINS government-owned entities' capital formation, and §1.-75
+% established independently that public investment must already sit inside one of the
+% twin's investment series because the demand remainder (-0.16% of GDP) is far too small
+% to hold it. So the ig weight is FOLDED INTO the non-mining business investment leg."
+% [superseded]  Both halves are false: the -0.16% was a hardcoded literal (it is +4.25%),
+% and the twin's investment series are PRIVATE GFCF, missing all-sectors GFCF by -20.21
+% $bn (FINDINGS_M5_GOVT_INVESTMENT.md §0). ⇒ mu_iad_ig = 0.2633, the HIGHEST import
+% content of the seven legs, was loaded onto a series that does not contain those dollars.
+% M5 STEP B+C builds AU_IG, so the leg is UN-FOLDED onto its own series (§1.3 of the rule).
+%
+% THE ENERGY TWIN. AU_IAD_E_L is production's `iad_e` (au_pac.mod:2996) — the SAME seven
+% legs on the energy weight set w_iad_e_*. ⭑ It needed NO new data: `iad_e` is an
+% I-O-weighted sum of final-demand growth, not an import volume, which is why the missing
+% energy-import volume series was never the blocker the driver held it open as.
 %
 % ⚠ THE WEIGHTS ARE COMPUTED HERE AND AGAIN IN blocks/imports.mod, FROM THE SAME
 % PORTED PRIMITIVES. That duplication is deliberate and it is GUARDED, not trusted:
@@ -676,7 +728,11 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 % ======================================================================
 iadw     = iad_weights();
 AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM) + iadw.ibm*log(AU_IB_M) ...
-         + iadw.ih  *log(AU_IH)     + iadw.g   *log(AU_G)     + iadw.x  *log(AU_X);
+         + iadw.ih  *log(AU_IH)     + iadw.g   *log(AU_G)     + iadw.x  *log(AU_X) ...
+         + iadw.ig  *log(AU_IG);
+AU_IAD_E_L = iadw.e.c   *log(AU_HH_COR) + iadw.e.ibnm*log(AU_IB_NM) + iadw.e.ibm*log(AU_IB_M) ...
+           + iadw.e.ih  *log(AU_IH)     + iadw.e.g   *log(AU_G)     + iadw.e.x  *log(AU_X) ...
+           + iadw.e.ig  *log(AU_IG);
 
 % The compositional difference, measured on the twin's own sample rather than argued.
 % If the two indices grew alike the whole exercise would be cosmetic; they do not.
@@ -706,7 +762,10 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
-         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L'};   % M5 STEP A
+         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
+         'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
+         'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
+         'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP'};
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -748,6 +807,198 @@ AU_XDD = pprod('w_c')*pprod('mn_iad_cnr')*(dl(AU_HH_COR) - pprod('g_c')/100) + p
        + pprod('w_ih')*pprod('mn_iad_ih')*(dl(AU_IH) - pprod('g_ih')/100) + pprod('w_gc')*pprod('mn_iad_g')*(dl(AU_G) - pprod('g_g')/100) ...
        + pprod('chi_xddx')*pprod('mn_iad_xoth')*pprod('w_x')*(dl(AU_X) - pprod('g_x')/100);
 
+% ======================================================================
+% M5 STEP B+C — THE MARKET DEMAND AGGREGATE, ON HISTORY.
+% DECISION_RULE_M5BC.md §3. Every history below is production's OWN EQUATION run on the
+% twin's observed forcing — the belief_core_dbase.m idiom — never a proxy for an unbuilt
+% series. They exist so the block can be estimated and seeded; the LAW is the .mod's.
+%
+% ⛔⛔ UNITS: FRACTION throughout (0.01 = 1pp), production's PERCENT class over 100. That
+% is a BLOCK-WIDE common factor, so every ported coefficient carries over 1:1. The only
+% visible bridges are the g_* drifts (%/q -> /100) and AU_YHAT_US / AU_S_GAP (PERCENT).
+% See the long note at the head of the M5 STEP B+C block in blocks/supply.mod.
+%
+% ⭑ THE "CLOSED LOOP" IS A LOOP THROUGH A LAG, WHICH IS WHY ONE FORWARD PASS RESOLVES IT:
+% AU_K_DW_USE(t) needs AU_YHAT_DW_GAP(t), which needs AU_YHAT_NM_DEM(t-1). Nothing at t
+% depends on AU_YHAT_NM_DEM(t). (It is still ONE simultaneous block in the MODEL, which is
+% why B and C are one step -- but the history is recursive.)
+% ======================================================================
+m5 = struct();
+for f = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','g_qnm','chi_csup','eta_xm','b_xres', ...
+         'chi_xsup','chi_xdd','mn_xres_c','rho_ag','eta_xag','chi_xagcap','chi_xag', ...
+         'w_c','m_cnr','s_crent','m_crent','w_ib','m_ib','w_ib_m','phi_mcapex_dom', ...
+         'w_ih','m_ih','w_gc','m_g','w_gi','m_gi','w_x','m_xoth','w_x_res','m_xres', ...
+         'w_x_ag_val','m_xag','phi_msub','w_m','w_m_ne','w_m_e','theta_dem','w_qn_nm', ...
+         'kappa_mqc','rho_abs','rho_nmk','beta_nmk_xed','beta_nmk_c','rho_dw','beta_dw_c'}
+    m5.(f{1}) = pprod(f{1});
+end
+assert(m5.phi_mcapex_dom == m5.m_ib, ...
+    'build_dbase: phi_mcapex_dom ~= m_ib — the mining-capex pair no longer cancels');
+
+% the two absorption indices' own steady growth. Both weight sets sum to 1 and every
+% component drifts at g/100, so both drifts are g_y/100 exactly.
+g_iad_s = m5.g_y/100;   g_iad_e = m5.g_y/100;
+
+nT   = numel(AU_YER);
+zz   = @() nan(nT,1);
+KDWG = zz(); KDWU = zz(); XRES = zz(); AGG = zz(); XAGC = zz(); XAGU = zz();
+IADv = zz(); IADE = zz(); QDEM = zz(); QABS = zz(); YNMD = zz(); NMK = zz(); DW = zz();
+
+dIADL = [NaN; diff(AU_IAD_L)];   dIADE = [NaN; diff(AU_IAD_E_L)];
+dELS  = [NaN; diff(AU_ELS_L)];   dQNMC = [NaN; diff(AU_QNM_CYC)];
+dQMG  = [NaN; diff(AU_QM_GAP)];
+dC    = dl(AU_HH_COR); dIB = dl(AU_IB); dIBM = dl(AU_IB_M); dIH = dl(AU_IH);
+dG    = dl(AU_G); dIG = dl(AU_IG); dX = dl(AU_X); dM = dl(AU_M);
+
+% au_yhat_nmdem_const is a DECLARED NORMALISATION (blocks/supply.mod [J]): it fixes the
+% level AU_QN_NM_L's raw CES constant leaves behind, and production's own object is SS = 0.
+% It feeds back through AU_YHAT_NM_DEM(-1), so it is solved as a FIXED POINT rather than
+% subtracted once — subtracting once would leave the feedback unbalanced.
+% NaN -> 0 on a leg whose input is not yet observed: the recursion must not poison the
+% whole path off one missing quarter at the start of a differenced series.
+fin = @(x) fillmissing(x, 'constant', 0);
+
+nmd_const = 0;
+for iter = 1:200
+    KDWG(:) = NaN; KDWU(:) = NaN; XRES(:) = NaN; AGG(:) = 0; XAGC(:) = NaN; XAGU(:) = NaN;
+    IADv(:) = NaN; IADE(:) = NaN; QDEM(:) = NaN; QABS(:) = NaN; YNMD(:) = NaN;
+    NMK(:) = NaN; DW(:) = NaN;
+    i0 = find(isfinite(AU_QN_NM_L) & isfinite(dIADL) & isfinite(dIADE) & isfinite(dQNMC), 1);
+    KDWG(i0) = 0; KDWU(i0) = 0; QABS(i0) = 0; NMK(i0) = 0; DW(i0) = 0; AGG(i0) = 0;
+    QDEM(i0) = m5.w_qn_nm*AU_QN_NM_L(i0);          % seed so the gap starts at ~0
+    YNMD(i0) = nmd_const + QDEM(i0) - m5.w_qn_nm*AU_QN_NM_L(i0);
+    for t = i0+1:nT
+        % [K],[L] the two quasi-industry gaps -- both read AU_YHAT_NM_DEM(-1) ONLY
+        yus = AU_YHAT_US(t); if ~isfinite(yus), yus = 0; end
+        NMK(t) = m5.rho_nmk*NMK(t-1) + m5.beta_nmk_xed*yus/100 + m5.beta_nmk_c*YNMD(t-1);
+        DW(t)  = m5.rho_dw *DW(t-1)                            + m5.beta_dw_c *YNMD(t-1);
+        % [A],[B] dwelling capital and its utilisation form
+        KDWG(t) = (1 - delta_h - m5.g_y/100)*KDWG(t-1) ...
+                + (delta_h + m5.g_y/100)*fin(dIH(t) - m5.g_ih/100);
+        KDWU(t) = KDWG(t) + m5.chi_csup*(DW(t) - DW(t-1));
+        % [C] resource-export use (b_xres = 0; AU_S_GAP leg inert, bridge shown)
+        sg = AU_S_GAP(t); if ~isfinite(sg), sg = 0; end
+        XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.b_xres*sg/100 ...
+                + m5.chi_xsup*m5.eta_xm*fin(dQMG(t)) ...
+                - m5.chi_xdd*fin(AU_XDD(t))/(m5.mn_xres_c*m5.w_x*m5.w_x_res);
+        % [D],[E],[F] the farm legs. AGG stays 0 on history: production drives it with
+        % eps_ag alone, so its own law run on observed forcing IS identically zero. That
+        % is the honest history for a purely shock-driven state, and it is DISCLOSED --
+        % not padded with a proxy (contrast AU_YHAT_DW_GAP's pre-M5 stand-in, which this
+        % step retires by giving the state a real law).
+        AGG(t)  = m5.rho_ag*AGG(t-1);
+        XAGC(t) = m5.eta_xag*fin(dELS(t));
+        XAGU(t) = m5.chi_xagcap*XAGC(t) + m5.chi_xag*m5.eta_xag*(AGG(t) - AGG(t-1));
+        % [G] the two absorption indices, deviation growth
+        IADv(t) = fin(dIADL(t)) - g_iad_s;
+        IADE(t) = fin(dIADE(t)) - g_iad_e;
+        % [H] the demand aggregate. The mining-capex pair is written out and cancels.
+        QDEM(t) = QDEM(t-1) ...
+          + m5.w_c*( m5.m_cnr*fin(dC(t) - m5.g_c/100) ...
+                   + m5.s_crent*(m5.m_crent - m5.m_cnr)*KDWU(t) ) ...
+          + m5.w_ib*m5.m_ib*( fin(dIB(t) - m5.g_ib/100) - m5.w_ib_m*fin(dIBM(t)) ) ...
+          + m5.w_ib*m5.phi_mcapex_dom*m5.w_ib_m*fin(dIBM(t)) ...
+          + m5.w_ih*m5.m_ih*fin(dIH(t) - m5.g_ih/100) ...
+          + m5.w_gc*m5.m_g *fin(dG(t)  - m5.g_g/100) ...
+          + m5.w_gi*m5.m_gi*fin(dIG(t) - m5.g_g/100) ...
+          + m5.w_x*( m5.m_xoth*fin(dX(t) - m5.g_x/100) ...
+                   + m5.w_x_res*(m5.m_xres - m5.m_xoth)*XRES(t) ...
+                   + m5.w_x_ag_val*(m5.m_xag - m5.m_xoth)*XAGU(t) ) ...
+          - m5.phi_msub*m5.w_m*( fin(dM(t) - m5.g_m/100) ...
+                               - (m5.w_m_ne*IADv(t) + m5.w_m_e*IADE(t)) ) ...
+          - m5.theta_dem*YNMD(t-1) ...
+          + m5.w_qn_nm*m5.g_qnm/100;
+        % [I],[J]
+        QABS(t) = m5.rho_abs*QABS(t-1) + (1 - m5.rho_abs)*fin(AU_QNM_CYC(t));
+        qn = AU_QN_NM_L(t); if ~isfinite(qn), qn = AU_QN_NM_L(t-1); end
+        YNMD(t) = nmd_const + QDEM(t) - m5.w_qn_nm*qn - m5.kappa_mqc*QABS(t);
+    end
+    mu = mean(YNMD(isfinite(YNMD)));
+    if abs(mu) < 1e-13, break; end
+    nmd_const = nmd_const - mu;
+end
+assert(abs(mean(YNMD(isfinite(YNMD)))) < 1e-10, ...
+    'build_dbase: AU_YHAT_NM_DEM normalisation did not converge (mean %.3e)', ...
+    mean(YNMD(isfinite(YNMD))));
+
+% ---- M5 STEP B+C, TIER B: the non-market supply chain on history (GATE 2, ruled).
+% Every one is a cumulator or an AR(1) in objects the twin already carries — no new data.
+f5 = struct();
+for f = {'rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk','w_nm_g','n_gi'}
+    f5.(f{1}) = pprod(f{1});
+end
+dYS = [NaN; diff(AU_YSTAR_L)];
+QNGT = zz(); KGG = zz(); KGL = zz(); NMT = zz(); YSNG = zz(); QNGL = zz(); QNGCT = zz();
+j0 = find(isfinite(dYS) & isfinite(dIG) & isfinite(dG), 1);
+QNGT(j0) = log(AU_IG(j0)); KGG(j0) = 0; KGL(j0) = 0; NMT(j0) = 0;
+YSNG(j0) = m5.g_y/100; QNGL(j0) = 0; QNGCT(j0) = AU_YSTAR_L(j0);
+for t = j0+1:nT
+    QNGT(t)  = QNGT(t-1) + fin(dYS(t)) + (m5.g_g - m5.g_y)/100;
+    KGG(t)   = (1 - f5.delta_k_g - m5.g_y/100)*KGG(t-1) ...
+             + (f5.delta_k_g + m5.g_y/100)*fin(dIG(t) - m5.g_g/100);
+    KGL(t)   = KGL(t-1) + KGG(t) + m5.g_y/100;
+    NMT(t)   = f5.rho_nt*NMT(t-1);                       % own shock only; SS = 0
+    YSNG(t)  = m5.g_y/100 + f5.kappa_qk_g*KGG(t-1) ...
+             + (1 - f5.kappa_qk_g)*(fin(dYS(t-1)) - m5.g_y/100) + NMT(t);
+    QNGL(t)  = QNGL(t-1) + m5.w_gc*f5.w_nm_g*fin(dG(t) - m5.g_g/100) ...
+             + m5.w_gi*f5.n_gi*fin(dIG(t) - m5.g_g/100);
+    QNGCT(t) = QNGCT(t-1) + f5.chi_gnmk*YSNG(t) + (1 - f5.chi_gnmk)*fin(dYS(t)) ...
+             + (m5.g_g - m5.g_y)/100;
+end
+% au_ig_tar_const — the DECLARED NORMALISATION carrying the level of the ig ECM target
+% (the au_fisc_tar_const idiom), so the error-correction term is mean-zero on history.
+ec_ig = QNGT - log(AU_IG);
+au_ig_tar_const = -mean(ec_ig(isfinite(ec_ig)));
+
+AU_QN_G_TARGET = QNGT;  AU_K_G_G = KGG;  AU_K_G_L = KGL;  AU_NMK_TREND = NMT;
+AU_YSTAR_NMK_G = YSNG;  AU_QN_G_L = QNGL;  AU_QN_GC_TARGET = QNGCT;
+
+fprintf('build_dbase: M5 STEP B+C TIER B non-market supply chain (GATE 2)\n');
+fprintf('  au_ig_tar_const = %+.10f  (DECLARED NORMALISATION, ig ECM level)\n', au_ig_tar_const);
+fprintf('  mean AU_YSTAR_NMK_G %.6f/q vs mean diff(AU_YSTAR_L) %.6f/q  (wedge %+.6f pp/q)\n', ...
+    mean(YSNG(isfinite(YSNG))), mean(dYS(isfinite(dYS))), ...
+    100*(mean(YSNG(isfinite(YSNG))) - mean(dYS(isfinite(dYS)))));
+fprintf('  AU_K_G_G sd %.6f   the kappa_qk_g = %.4f public-capital channel is LIVE\n', ...
+    std(KGG(isfinite(KGG))), f5.kappa_qk_g);
+
+% ⛔ THE EQUATION AND THE HISTORY MUST AGREE, so the normalisation ships from the SAME one
+% source that built the series — the au_g_world doctrine (M5 STEP A), applied again.
+au_yhat_nmdem_const = nmd_const;
+save(fullfile(root, 'supply_calib.mat'), 'au_yhat_nmdem_const', 'au_ig_tar_const', '-append');
+
+AU_K_DW_G = KDWG;  AU_K_DW_USE = KDWU;  AU_X_RES_USE = XRES;
+AU_YHAT_AG_GAP = AGG;  AU_X_AG_CAP = XAGC;  AU_X_AG_USE = XAGU;
+AU_IAD = IADv;  AU_IAD_E = IADE;  AU_Q_NM_DEM_L = QDEM;  AU_QNM_ABS = QABS;
+AU_YHAT_NM_DEM = YNMD;
+
+% ⭑⭑⭑ THE TWO QUASI-INDUSTRY STATES NOW SHIP FROM HERE, NOT FROM belief_core_dbase.m.
+% Until this step both were CONSTRUCTED states in the belief core, and AU_YHAT_DW_GAP's
+% history was an explicit STAND-IN: production's yhat_dw_gap is a pure AR(1) whose only
+% forcing is eps_q_dw, so "its own law run on observed forcing" would have been identically
+% ZERO and a dead channel — so the core used the twin's dwelling-investment cyclical
+% deviation instead, disclosed as "a series with the right persistence class", used only as
+% the NLS auxiliary. ⭑ THAT STAND-IN IS NOW RETIRED: the LIVE laws (au_pac.mod:2285/:2288)
+% read yhat_nm_dem, which this step builds, so both histories are production's OWN
+% EQUATIONS run on real forcing. belief_core_dbase.m's `need()` guard
+% (~ismember(n, dbase.name)) makes it stand down automatically once they are here.
+% ⛔ AND THE EQUATION AND THE HISTORY MUST AGREE OR THE MODEL CANNOT INVERT ITS OWN
+% IDENTITIES ON HISTORY: the first run of this step shipped the new laws with the OLD
+% proxy histories still in the dbase, and pilot_gate WALL 1 failed at 1.969e-04 on
+% AU_U_GAP with a -2.6e-04 residual on AU_K_DW_USE — the equation reading a
+% yhat_dw_gap the data did not contain. Recorded because the failure is the guard
+% working, and because it is the same class as M5 STEP A's au_g_world lesson.
+AU_YHAT_NMK_GAP = NMK;  AU_YHAT_DW_GAP = DW;
+
+fprintf('build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)\n');
+fprintf('  au_yhat_nmdem_const = %+.10f  (DECLARED NORMALISATION, fixed point in %d iters)\n', ...
+    nmd_const, iter);
+fprintf('  AU_YHAT_NM_DEM   sd %.6f  (AU_Y_GAP sd %.6f — SAME unit class, the P6 test)\n', ...
+    std(YNMD(isfinite(YNMD))), std(AU_Y_GAP(isfinite(AU_Y_GAP))));
+fprintf('  AU_YHAT_NMK_GAP  sd %.6f   AU_YHAT_DW_GAP sd %.6f\n', ...
+    std(NMK(isfinite(NMK))), std(DW(isfinite(DW))));
+fprintf('  AU_IG            sd(dln) %.6f   share of GDP at end %.4f\n', ...
+    std(dIG(isfinite(dIG))), AU_IG(find(isfinite(AU_IG),1,'last'))/AU_YER(find(isfinite(AU_YER),1,'last')));
+
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
@@ -757,7 +1008,10 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
-                 AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L], q1, names);   % M5 STEP A
+                 AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
+                 AU_IG AU_IAD_E_L ...   % M5 STEP B+C
+                 AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
+                 AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
@@ -767,7 +1021,7 @@ for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N'
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR','AU_POP_L','AU_HD_GAP', ...
-         'AU_KB_NM','AU_WDR_DD','AU_WDR_CAP','AU_QN_NM_L'}
+         'AU_KB_NM','AU_WDR_DD','AU_WDR_CAP','AU_QN_NM_L','AU_IG','AU_IAD_E_L','AU_Q_NM_DEM_L','AU_YHAT_NM_DEM'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));

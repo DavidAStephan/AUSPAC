@@ -1,6 +1,17 @@
 varexo
 	AU_G
 	AU_G_O
+	AU_IG
+	AU_K_G_G
+	AU_K_G_L
+	AU_NMK_TREND
+	AU_QN_GC_TARGET
+	AU_QN_G_L
+	AU_QN_G_TARGET
 	AU_YSTAR_L
+	AU_YSTAR_NMK_G
 	res_AU_G
-	res_AU_G_O;
+	res_AU_G_O
+	res_AU_IG
+	res_AU_NMK_TREND
+	res_AU_YSTAR_NMK_G;

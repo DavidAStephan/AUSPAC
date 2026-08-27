@@ -41,8 +41,8 @@ pi_us,2271,pi_us,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)"
 yhat_au,2275,yhat_au,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_Y_GAP,PORT,,--,0,2,ln_Q ln_QN
 yhat_nm,2278,yhat_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_q,yhat_dom",CYCLE,3,dln_ib_m eps_q yhat_dom
 q_m_gap,2282,q_m_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_QM_GAP,PARTIAL,,--,CYCLE,3,eps_q_m pcom_gap yhat_us
-yhat_nmk_gap,2285,yhat_nmk_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_YHAT_NMK_GAP,"UPSTREAM:eps_nmk,yhat_nm_dem",CYCLE,3,eps_nmk yhat_nm_dem yhat_us
-yhat_dw_gap,2288,yhat_dw_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_YHAT_DW_GAP,"UPSTREAM:eps_q_dw,ph_gap,yhat_nm_dem",CYCLE,3,eps_q_dw ph_gap yhat_nm_dem
+yhat_nmk_gap,2285,yhat_nmk_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_YHAT_NMK_GAP,PORT,AU_YHAT_NMK_GAP,--,0,3,eps_nmk yhat_nm_dem yhat_us
+yhat_dw_gap,2288,yhat_dw_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_YHAT_DW_GAP,PARTIAL,AU_YHAT_DW_GAP,--,CYCLE,3,eps_q_dw ph_gap yhat_nm_dem
 i_gap,2291,i_gap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_I_GAP,PORT,AU_I_GAP,--,0,3,eps_i pi_au_gap u_gap
 pi_au,2295,pi_au,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pi_Q_dw,pi_au_core,pi_au_energy,pi_au_food,pibar_au",CYCLE,5,pi_Q_dw pi_au_core pi_au_energy pi_au_food pibar_au
 def_p_C_level,2299,p_C_level,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pi_c,pibar_au",CYCLE,2,pi_c pibar_au
@@ -82,11 +82,11 @@ ln_K_m,2411,ln_K_m,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm
 dln_y_star_m,2419,dln_y_star_m,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_h_star,dln_k_m,dln_lambdaN,dln_lfp_star,dln_pop_bar",CYCLE,6,dln_emprate dln_h_star dln_k_m dln_lambdaN dln_lfp_star dln_pop_bar
 dln_k_nm,2423,dln_k_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_m,1,2,dln_k dln_k_m
 dln_y_star_nm,2425,dln_y_star_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_h_star,dln_k_nm,dln_lambdaN,dln_lfp_star,dln_pop_bar",CYCLE,8,dln_emprate dln_h_star dln_k_nm dln_lambdaN dln_lfp_star dln_pop_bar dln_wdr ln_wdr_cap
-dln_y_star_nmk,2427,dln_y_star_nmk,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_k_g,dln_y_star,eps_y_nmk,nmk_trend",CYCLE,4,dln_k_g dln_y_star eps_y_nmk nmk_trend
-dln_k_g,2429,dln_k_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_ig,CYCLE,1,dln_ig
-ln_K_g,2431,ln_K_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_g,CYCLE,1,dln_k_g
-nmk_trend,2433,nmk_trend,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:eps_nt,CYCLE,1,eps_nt
-ln_QN_g,2435,ln_QN_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_ig,CYCLE,2,dln_g dln_ig
+dln_y_star_nmk,2427,dln_y_star_nmk,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_YSTAR_NMK_G,PORT,,--,0,4,dln_k_g dln_y_star eps_y_nmk nmk_trend
+dln_k_g,2429,dln_k_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_K_G_G,PORT,AU_K_G_L,--,0,1,dln_ig
+ln_K_g,2431,ln_K_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_K_G_L,PORT,AU_K_G_L,--,0,1,dln_k_g
+nmk_trend,2433,nmk_trend,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_NMK_TREND,PORT,AU_NMK_TREND,--,0,1,eps_nt
+ln_QN_g,2435,ln_QN_g,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_QN_G_L,PORT,AU_QN_G_L,--,0,2,dln_g dln_ig
 dln_y_star_dw,2437,dln_y_star_dw,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_h_star,dln_lambdaN,dln_lfp_star,dln_pop_bar,dln_y_star_dw_rep",CYCLE,6,dln_emprate dln_h_star dln_lambdaN dln_lfp_star dln_pop_bar dln_y_star_dw_rep
 ln_Q_m,2440,ln_Q_m,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_m,q_m_gap",CYCLE,2,ln_QN_m q_m_gap
 dln_Q_m,2442,dln_Q_m,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_Q_m,CYCLE,1,ln_Q_m
@@ -101,33 +101,33 @@ ln_N_eff,2468,ln_N_eff,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_i
 ln_wdr_dd,2470,ln_wdr_dd,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_WDR_DD,NONE,1,1,dln_wdr
 ln_wdr_cap,2472,ln_wdr_cap,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_WDR_CAP,NONE,1,1,ln_wdr_dd
 ln_pot_trend,2476,ln_pot_trend,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,0,
-ln_nmk_resid,2479,ln_nmk_resid,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_y_nmk,nmk_trend",CYCLE,2,eps_y_nmk nmk_trend
+ln_nmk_resid,2479,ln_nmk_resid,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:eps_y_nmk,CYCLE,2,eps_y_nmk nmk_trend
 ln_QN_nm,2482,ln_QN_nm,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_QN_NM_L,"UPSTREAM:ln_K_nm,ln_N_eff,ln_lambdaN",CYCLE,5,ln_K_nm ln_N_eff ln_lambdaN ln_wdr_cap ln_wdr_dd
 ln_QN_nm_cyc,2486,ln_QN_nm_cyc,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_QNM_CYC,PORT,,--,0,1,dln_y_star_nm
 ln_Leff_cyc,2491,ln_Leff_cyc,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,AU_ELS_L,PORT,,--,0,5,dln_emprate dln_h_star dln_lambdaN dln_lfp_star dln_pop_bar
-ln_QN_nmk,2493,ln_QN_nmk,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_K_g,ln_QN_cyc,ln_nmk_resid,ln_pot_trend",CYCLE,4,ln_K_g ln_QN_cyc ln_nmk_resid ln_pot_trend
+ln_QN_nmk,2493,ln_QN_nmk,"non-mining-MARKET PAC CLONES (pac_pQ_nm, pac_n_nm, pac_ib_nm)",TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_cyc,ln_nmk_resid,ln_pot_trend",CYCLE,4,ln_K_g ln_QN_cyc ln_nmk_resid ln_pot_trend
 ln_Q_nmk,2497,ln_Q_nmk,NON-MARKET public (O+P+Q) VA level + Leontief employment leaf,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nmk,yhat_nmk_dem",CYCLE,2,ln_QN_nmk yhat_nmk_dem
 dln_Q_nmk,2499,dln_Q_nmk,NON-MARKET public (O+P+Q) VA level + Leontief employment leaf,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_Q_nmk,CYCLE,1,ln_Q_nmk
 ln_N_nmk,2501,ln_N_nmk,NON-MARKET public (O+P+Q) VA level + Leontief employment leaf,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_nmk,dln_emprate,dln_h_star,dln_lambdaN,dln_lfp_star,dln_pop_bar",CYCLE,7,dln_Q_nmk dln_emprate dln_h_star dln_lambdaN dln_lfp_star dln_pop_bar nmk_trend
 dln_y_star_ag,2506,dln_y_star_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_h_star,dln_lambdaN,dln_lfp_star,dln_pop_bar,eps_y_ag",CYCLE,6,dln_emprate dln_h_star dln_lambdaN dln_lfp_star dln_pop_bar eps_y_ag
 ln_QN_ag,2508,ln_QN_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_y_star_ag,CYCLE,1,dln_y_star_ag
-yhat_ag_gap,2510,yhat_ag_gap,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:eps_ag,CYCLE,1,eps_ag
-ln_Q_ag,2512,ln_Q_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_ag,yhat_ag_gap",CYCLE,2,ln_QN_ag yhat_ag_gap
+yhat_ag_gap,2510,yhat_ag_gap,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,AU_YHAT_AG_GAP,PORT,AU_YHAT_AG_GAP,--,0,1,eps_ag
+ln_Q_ag,2512,ln_Q_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_QN_ag,CYCLE,2,ln_QN_ag yhat_ag_gap
 dln_Q_ag,2514,dln_Q_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_Q_ag,CYCLE,1,ln_Q_ag
 ln_N_ag,2516,ln_N_ag,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_ag,dln_emprate,dln_h_star,dln_lambdaN,dln_lfp_star,dln_pop_bar",CYCLE,6,dln_Q_ag dln_emprate dln_h_star dln_lambdaN dln_lfp_star dln_pop_bar
 ln_QN_dw,2520,ln_QN_dw,AGRICULTURE (farm) quasi-industry (GAG = GAGU + GRAIN),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_K_dw,ln_Leff_cyc,ln_pot_trend",2,3,ln_K_dw ln_Leff_cyc ln_pot_trend
-dln_k_dw,2525,dln_k_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,dln_ih
-dln_k_dw_use,2527,dln_k_dw_use,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_dw,2,2,dln_k_dw yhat_dw_gap
-ln_K_dw,2529,ln_K_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_dw,2,1,dln_k_dw
+dln_k_dw,2525,dln_k_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,AU_K_DW_G,PORT,,--,0,1,dln_ih
+dln_k_dw_use,2527,dln_k_dw_use,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,AU_K_DW_USE,PORT,AU_K_DW_USE,--,0,2,dln_k_dw yhat_dw_gap
+ln_K_dw,2529,ln_K_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_dw,1,1,dln_k_dw
 hd_gap,2533,hd_gap,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,AU_HD_GAP,PORT,AU_HD_GAP,--,0,2,dln_k_dw dln_pop_bar
-dln_y_star_dw_rep,2536,dln_y_star_dw_rep,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_dw,2,1,dln_k_dw
+dln_y_star_dw_rep,2536,dln_y_star_dw_rep,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_k_dw,1,1,dln_k_dw
 pi_Q_dw,2539,pi_Q_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_pdw,pi_w_gap",CYCLE,2,eps_pdw pi_w_gap
 p_Qdw_level,2541,p_Qdw_level,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:pi_Q_dw,CYCLE,1,pi_Q_dw
 ln_Q_dw,2544,ln_Q_dw,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_QN_dw,3,2,ln_QN_dw yhat_dw_gap
 ln_QN_recon,2546,ln_QN_recon,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_ag,ln_QN_dw,ln_QN_m,ln_QN_nmk",CYCLE,5,ln_QN_ag ln_QN_dw ln_QN_m ln_QN_nm ln_QN_nmk
-ln_Q,2552,ln_Q,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:iv_gap,ln_Q_ag,ln_Q_dw,ln_Q_m,ln_Q_nmk,yhat_nm_dem",CYCLE,7,iv_gap ln_QN_nm ln_Q_ag ln_Q_dw ln_Q_m ln_Q_nmk yhat_nm_dem
+ln_Q,2552,ln_Q,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:iv_gap,ln_Q_ag,ln_Q_dw,ln_Q_m,ln_Q_nmk",CYCLE,7,iv_gap ln_QN_nm ln_Q_ag ln_Q_dw ln_Q_m ln_Q_nmk yhat_nm_dem
 share_Qm_nom,2555,share_Qm_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,ln_Q_m,p_Qm_level",CYCLE,4,ln_Q ln_Q_m pQ_level p_Qm_level
-share_Qnm_nom,2557,share_Qnm_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,pQ_level_nm,yhat_nm_dem",CYCLE,5,ln_Q ln_QN_nm pQ_level pQ_level_nm yhat_nm_dem
+share_Qnm_nom,2557,share_Qnm_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,pQ_level_nm",CYCLE,5,ln_Q ln_QN_nm pQ_level pQ_level_nm yhat_nm_dem
 share_Qnmk_nom,2559,share_Qnmk_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,ln_Q_nmk,p_Qg_level",CYCLE,4,ln_Q ln_Q_nmk pQ_level p_Qg_level
 share_Qdw_nom,2561,share_Qdw_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,ln_Q_dw,p_Qdw_level",CYCLE,4,ln_Q ln_Q_dw pQ_level p_Qdw_level
 share_Qag_nom,2563,share_Qag_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,ln_Q_ag,pQ_level_nm",CYCLE,4,ln_Q ln_Q_ag pQ_level pQ_level_nm
@@ -138,7 +138,7 @@ share_c_nom,2573,share_c_nom,DWELLINGS quasi-industry — Production-of-Rent cap
 share_ib_nom,2575,share_ib_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,p_IB_level",CYCLE,4,ln_IB ln_Q pQ_level p_IB_level
 share_ih_nom,2577,share_ih_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,p_IH_level",CYCLE,4,ln_IH ln_Q pQ_level p_IH_level
 share_g_nom,2579,share_g_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,p_Qg_level",CYCLE,4,ln_G ln_Q pQ_level p_Qg_level
-share_ig_nom,2581,share_ig_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_IG,ln_Q,p_Qg_level",CYCLE,4,ln_IG ln_Q pQ_level p_Qg_level
+share_ig_nom,2581,share_ig_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,p_Qg_level",CYCLE,4,ln_IG ln_Q pQ_level p_Qg_level
 share_E_sum_nom,2583,share_E_sum_nom,DWELLINGS quasi-industry — Production-of-Rent capacity (report-only),TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:share_c_nom,share_g_nom,share_ib_nom,share_ig_nom,share_ih_nom,share_m_nom",CYCLE,7,share_c_nom share_g_nom share_ib_nom share_ig_nom share_ih_nom share_m_nom share_x_nom
 ln_C_star,2587,ln_C_star,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_c_star_bar,CYCLE,1,dln_c_star_bar
 ln_C,2590,ln_C,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_C_star,ln_c_level",CYCLE,3,ln_C_star ln_c_level yhat_dw_gap
@@ -171,7 +171,7 @@ dln_ulc,2679,dln_ulc,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICAT
 u_gap,2684,u_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_U_GAP,SUBST,AU_U_GAP,--,CYCLE,2,lfp_gap ln_n_level
 pv_u_gap,2691,pv_u_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:b_g_gap,b_i_gap,b_pi_au_gap,b_q_m_gap,b_s_gap,b_s_gap_lag",CYCLE,14,b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us dln_pcom piQ pi_m
 pi_w,2708,pi_w,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_W,PORT,,--,0,8,dln_ib_m dln_k_m dln_prod eps_w ln_rw_level pi_c pibar_au rw_gap
-dln_n_star_bar,2711,dln_n_star_bar,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_lfp_star,dln_pop_bar,nmk_trend,rw_gap",CYCLE,5,dln_emprate dln_lfp_star dln_pop_bar nmk_trend rw_gap
+dln_n_star_bar,2711,dln_n_star_bar,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_emprate,dln_lfp_star,dln_pop_bar,rw_gap",CYCLE,5,dln_emprate dln_lfp_star dln_pop_bar nmk_trend rw_gap
 u_star_gap,2714,u_star_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:eps_ustar,CYCLE,1,eps_ustar
 dln_emprate,2717,dln_emprate,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:u_star_gap,CYCLE,1,u_star_gap
 dln_h_star,2720,dln_h_star,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:h_star_gap,CYCLE,1,h_star_gap
@@ -235,22 +235,22 @@ dln_x,2967,dln_x,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_X,PARTIAL,AU_X,--,CYCLE,7,
 dln_x_res,2970,dln_x_res,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_m,xdd_absm",CYCLE,3,dln_Q_m s_gap xdd_absm
 dln_x_nonres,2973,dln_x_nonres,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_x_res,CYCLE,2,dln_x dln_x_res
 dln_x_res_cap,2976,dln_x_res_cap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_QN_m,3,2,ln_QN_m s_gap
-dln_x_res_use,2979,dln_x_res_use,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_x_res_cap,q_m_gap,xdd_absm",CYCLE,3,dln_x_res_cap q_m_gap xdd_absm
-dln_x_ag_cap,2982,dln_x_ag_cap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_QN_ag,CYCLE,1,ln_QN_ag
-dln_x_ag_use,2984,dln_x_ag_use,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_x_ag_cap,yhat_ag_gap",CYCLE,2,dln_x_ag_cap yhat_ag_gap
+dln_x_res_use,2979,dln_x_res_use,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_X_RES_USE,PARTIAL,AU_X_RES_USE,--,CYCLE,3,dln_x_res_cap q_m_gap xdd_absm
+dln_x_ag_cap,2982,dln_x_ag_cap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_X_AG_CAP,PORT,AU_X_AG_CAP,--,0,1,ln_QN_ag
+dln_x_ag_use,2984,dln_x_ag_use,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_X_AG_USE,PORT,AU_X_AG_USE,--,0,2,dln_x_ag_cap yhat_ag_gap
 dln_m,2988,dln_m,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_M,PARTIAL,AU_M,--,CYCLE,2,dln_m_e dln_m_ne
-iad_ne,2993,iad,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_IAD_L,"UPSTREAM:dln_c,dln_ig,dln_k_dw_use,dln_x_ag_use,dln_x_res_use",CYCLE,10,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
-iad_e,2996,iad_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,dln_k_dw_use,dln_x_ag_use,dln_x_res_use",CYCLE,10,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
+iad_ne,2993,iad,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_IAD,PARTIAL,AU_IAD,--,1,10,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
+iad_e,2996,iad_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_IAD_E,PARTIAL,AU_IAD_E,--,1,10,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
 ln_m_ne_level,3000,ln_m_ne_level,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_m_ne,CYCLE,1,dln_m_ne
 ln_d_iad_ne,3004,ln_d_iad_ne,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_IAD_L,PARTIAL,,--,1,1,iad
 ln_m_ne_eq,3008,ln_m_ne_eq,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_M_O,SUBST,,--,CYCLE,4,ln_d_iad_ne pQ_level_nm p_M_ne_level yhat_nm_dem
 m_ne_gap,3012,m_ne_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_m_ne_eq,ln_m_ne_level",CYCLE,2,ln_m_ne_eq ln_m_ne_level
 dln_m_ne,3016,dln_m_ne,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_m_ne,m_ne_gap",CYCLE,3,eps_m_ne iad m_ne_gap
 ln_m_e_level,3020,ln_m_e_level,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_m_e,CYCLE,1,dln_m_e
-ln_d_iad_e,3024,ln_d_iad_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:iad_e,CYCLE,1,iad_e
+ln_d_iad_e,3024,ln_d_iad_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,iad_e
 ln_m_e_eq,3028,ln_m_e_eq,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_d_iad_e,pQ_level_nm,p_M_e_level",CYCLE,3,ln_d_iad_e pQ_level_nm p_M_e_level
 m_e_gap,3032,m_e_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_m_e_eq,ln_m_e_level",CYCLE,2,ln_m_e_eq ln_m_e_level
-dln_m_e,3036,dln_m_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_m_e,iad_e,m_e_gap",CYCLE,3,eps_m_e iad_e m_e_gap
+dln_m_e,3036,dln_m_e,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_m_e,m_e_gap",CYCLE,3,eps_m_e iad_e m_e_gap
 p_M_ne_star_level,3039,p_M_ne_star_level,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pQ_level_nm,pQ_level_nm_cyc,pcm_aud_level",CYCLE,3,pQ_level_nm pQ_level_nm_cyc pcm_aud_level
 pi_m_ne,3042,pi_m_ne,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_pm_ne,p_M_ne_level,p_M_ne_star_level,pcm_aud_level,piQ,pibar_au",CYCLE,6,eps_pm_ne p_M_ne_level p_M_ne_star_level pcm_aud_level piQ pibar_au
 p_M_e_star_level,3046,p_M_e_star_level,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:pQ_level_nm,pQ_level_nm_cyc,p_fuel_aud_level",CYCLE,3,pQ_level_nm pQ_level_nm_cyc p_fuel_aud_level
@@ -266,43 +266,43 @@ p_X_level,3078,p_X_level,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUD
 pi_x,3081,pi_x,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_px,p_X_level,p_X_star_level,p_oil_aud_level,piQ,pibar_au",CYCLE,6,eps_px p_X_level p_X_star_level p_oil_aud_level piQ pibar_au
 dln_pcom,3085,dln_pcom,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_DPCOM,PARTIAL,AU_PCOM_L,--,CYCLE,3,cn_gap eps_pcom yhat_us
 cn_gap,3088,cn_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:eps_cn,CYCLE,1,eps_cn
-ln_QN_g_target,3094,ln_QN_g_target,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_y_star,CYCLE,1,dln_y_star
-ln_QN_gc_target,3096,ln_QN_gc_target,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_G_O,PORT,,--,0,2,dln_y_star dln_y_star_nmk
+ln_QN_g_target,3094,ln_QN_g_target,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_QN_G_TARGET,PORT,AU_QN_G_TARGET,--,0,1,dln_y_star
+ln_QN_gc_target,3096,ln_QN_gc_target,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_QN_GC_TARGET,PORT,AU_QN_GC_TARGET,--,0,2,dln_y_star dln_y_star_nmk
 dln_g,3098,dln_g,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_G,PORT,AU_G,--,0,4,eps_g ln_G ln_QN_gc_target yhat_au
-dln_ig,3102,dln_ig,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_ig,ln_IG,ln_QN_g_target",CYCLE,3,eps_ig ln_IG ln_QN_g_target
-ln_IG,3104,ln_IG,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_ig,CYCLE,1,dln_ig
+dln_ig,3102,dln_ig,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_IG,PARTIAL,AU_IG,--,CYCLE,3,eps_ig ln_IG ln_QN_g_target
+ln_IG,3104,ln_IG,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_IG,NONE,1,1,dln_ig
 pi_g,3107,pi_g,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_pg,pi_w_nmk,pibar_au",CYCLE,3,eps_pg pi_w_nmk pibar_au
-yhat_dom,3110,yhat_dom,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,iv_ag,iv_gap,iv_m",CYCLE,10,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m
+yhat_dom,3110,yhat_dom,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,iv_ag,iv_gap,iv_m",CYCLE,10,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m
 iv_stock,3113,iv_stock,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_iv,yhat_au",CYCLE,2,eps_iv yhat_au
 iv_gap,3115,iv_gap,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:iv_stock,CYCLE,1,iv_stock
-iv_ag,3117,iv_ag,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:yhat_ag_gap,CYCLE,1,yhat_ag_gap
+iv_ag,3117,iv_ag,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,1,yhat_ag_gap
 iv_m,3119,iv_m,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_m_cyc,q_m_gap",CYCLE,2,ln_QN_m_cyc q_m_gap
-xdd_absm,3121,xdd_absm,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_XDD,PARTIAL,,--,CYCLE,9,dln_c dln_g dln_ib dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
+xdd_absm,3121,xdd_absm,end NOMINAL P*Q OVERLAY,TRUE,LIVE,AU_XDD,PARTIAL,,--,1,9,dln_c dln_g dln_ib dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use
 sup_rec_E,3124,sup_rec_E,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_nmk,eps_q",CYCLE,2,eps_nmk eps_q
-ln_Q_E,3126,ln_Q_E,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,iv_ag,iv_gap,iv_m,ln_Q",CYCLE,12,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m ln_Q sup_rec_E
+ln_Q_E,3126,ln_Q_E,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,iv_ag,iv_gap,iv_m,ln_Q,sup_rec_E",CYCLE,12,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m ln_Q sup_rec_E
 yhat_E,3128,yhat_E,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN,ln_Q_E",CYCLE,2,ln_QN ln_Q_E
-ln_Q_div,3130,ln_Q_div,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,iv_ag,iv_gap,iv_m",CYCLE,10,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m
+ln_Q_div,3130,ln_Q_div,end NOMINAL P*Q OVERLAY,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,iv_ag,iv_gap,iv_m",CYCLE,10,dln_c dln_g dln_ib dln_ig dln_ih dln_m dln_x iv_ag iv_gap iv_m
 yhat_div,3132,yhat_div,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN,ln_Q_div",CYCLE,2,ln_QN ln_Q_div
 sd_gap,3136,sd_gap,end NOMINAL P*Q OVERLAY,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:yhat_E,yhat_au",CYCLE,2,yhat_E yhat_au
 ln_Q_nonfarm,3142,ln_Q_nonfarm,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_Q,ln_Q_ag",CYCLE,2,ln_Q ln_Q_ag
-yhat_nonfarm,3144,yhat_nonfarm,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:yhat_ag_gap,yhat_au",CYCLE,2,yhat_ag_gap yhat_au
+yhat_nonfarm,3144,yhat_nonfarm,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:yhat_au,1,2,yhat_ag_gap yhat_au
 ln_N_nonfarm,3146,ln_N_nonfarm,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_N_ag,CYCLE,2,ln_N ln_N_ag
 dln_prod_nf,3148,dln_prod_nf,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_N_nonfarm,ln_Q_nonfarm",CYCLE,2,ln_N_nonfarm ln_Q_nonfarm
-dln_Q_nm_dem,3150,dln_Q_nm_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,dln_k_dw_use,dln_m_e,dln_m_ne,dln_x_ag_use",CYCLE,15,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_m_e dln_m_ne dln_x dln_x_ag_use dln_x_res_use iad iad_e yhat_nm_dem
-ln_Q_nm_dem,3152,ln_Q_nm_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_Q_nm_dem,CYCLE,1,dln_Q_nm_dem
-qn_m_abs,3154,qn_m_abs,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:ln_QN_m_cyc,CYCLE,1,ln_QN_m_cyc
-yhat_nm_dem,3156,yhat_nm_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_q,ln_Q_nm_dem,qn_m_abs",CYCLE,4,eps_q ln_QN_nm ln_Q_nm_dem qn_m_abs
-tilt_cst,3159,tilt_cst,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_nm_dem,dln_c,dln_ig,yhat_nm_dem",CYCLE,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
-tilt_gds,3161,tilt_gds,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_nm_dem,dln_c,dln_ig,yhat_nm_dem",CYCLE,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
-tilt_svc,3163,tilt_svc,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_Q_nm_dem,dln_c,dln_ig,yhat_nm_dem",CYCLE,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
-yhat_cst_rep,3165,yhat_cst_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:tilt_cst,yhat_nm_dem",CYCLE,2,tilt_cst yhat_nm_dem
-yhat_gds_rep,3167,yhat_gds_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:tilt_gds,yhat_nm_dem",CYCLE,2,tilt_gds yhat_nm_dem
-yhat_svc_rep,3169,yhat_svc_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:tilt_svc,yhat_nm_dem",CYCLE,2,tilt_svc yhat_nm_dem
-yhat_sat_sum_rep,3171,yhat_sat_sum_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:yhat_cst_rep,yhat_gds_rep,yhat_nm_dem,yhat_svc_rep",CYCLE,4,yhat_cst_rep yhat_gds_rep yhat_nm_dem yhat_svc_rep
-ln_q_cst_rep,3176,ln_q_cst_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_cst_rep",CYCLE,2,ln_QN_nm_cyc yhat_cst_rep
-ln_q_gds_rep,3178,ln_q_gds_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_gds_rep",CYCLE,2,ln_QN_nm_cyc yhat_gds_rep
-ln_q_svc_rep,3180,ln_q_svc_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_svc_rep",CYCLE,2,ln_QN_nm_cyc yhat_svc_rep
-dln_Q_nmk_dem,3183,dln_Q_nmk_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,dln_ig,dln_k_dw_use,dln_x_ag_use,dln_x_res_use,yhat_nmk_dem",CYCLE,11,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use yhat_nmk_dem
+dln_Q_nm_dem,3150,dln_Q_nm_dem,NON-FARM measures,TRUE,LIVE,AU_Q_NM_DEM_L,PORT,AU_Q_NM_DEM_L,--,0,15,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_m_e dln_m_ne dln_x dln_x_ag_use dln_x_res_use iad iad_e yhat_nm_dem
+ln_Q_nm_dem,3152,ln_Q_nm_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,AU_Q_NM_DEM_L,NONE,1,1,dln_Q_nm_dem
+qn_m_abs,3154,qn_m_abs,NON-FARM measures,TRUE,LIVE,AU_QNM_ABS,PORT,,--,0,1,ln_QN_m_cyc
+yhat_nm_dem,3156,yhat_nm_dem,NON-FARM measures,TRUE,LIVE,AU_YHAT_NM_DEM,PARTIAL,AU_YHAT_NM_DEM,--,CYCLE,4,eps_q ln_QN_nm ln_Q_nm_dem qn_m_abs
+tilt_cst,3159,tilt_cst,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_c,1,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
+tilt_gds,3161,tilt_gds,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_c,1,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
+tilt_svc,3163,tilt_svc,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_c,1,9,dln_Q_nm_dem dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_x yhat_nm_dem
+yhat_cst_rep,3165,yhat_cst_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:tilt_cst,2,2,tilt_cst yhat_nm_dem
+yhat_gds_rep,3167,yhat_gds_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:tilt_gds,2,2,tilt_gds yhat_nm_dem
+yhat_svc_rep,3169,yhat_svc_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:tilt_svc,2,2,tilt_svc yhat_nm_dem
+yhat_sat_sum_rep,3171,yhat_sat_sum_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:yhat_cst_rep,yhat_gds_rep,yhat_svc_rep",3,4,yhat_cst_rep yhat_gds_rep yhat_nm_dem yhat_svc_rep
+ln_q_cst_rep,3176,ln_q_cst_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_cst_rep",3,2,ln_QN_nm_cyc yhat_cst_rep
+ln_q_gds_rep,3178,ln_q_gds_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_gds_rep",3,2,ln_QN_nm_cyc yhat_gds_rep
+ln_q_svc_rep,3180,ln_q_svc_rep,NON-FARM measures,TRUE,REPORTING-ONLY,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:ln_QN_nm_cyc,yhat_svc_rep",3,2,ln_QN_nm_cyc yhat_svc_rep
+dln_Q_nmk_dem,3183,dln_Q_nmk_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,yhat_nmk_dem",CYCLE,11,dln_c dln_g dln_ib dln_ib_m dln_ig dln_ih dln_k_dw_use dln_x dln_x_ag_use dln_x_res_use yhat_nmk_dem
 ln_Q_nmk_dem,3185,ln_Q_nmk_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:dln_Q_nmk_dem,CYCLE,1,dln_Q_nmk_dem
 yhat_nmk_dem,3189,yhat_nmk_dem,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:eps_nmk,ln_QN_nmk,ln_Q_nmk_dem",CYCLE,3,eps_nmk ln_QN_nmk ln_Q_nmk_dem
 rw_gap,3192,rw_gap,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_prod,piQ_dom,pi_w",CYCLE,3,dln_prod piQ_dom pi_w
@@ -322,7 +322,7 @@ tau_F,3236,tau_F,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1
 tau_N,3239,tau_N,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,NONE,1,0,
 tau_G,3242,tau_G,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:b_G,w_G,yhat_au",CYCLE,3,b_G w_G yhat_au
 b_F,3245,b_F,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:i_F,tau_F",CYCLE,3,dln_ib i_F tau_F
-b_G,3248,b_G,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_ig,i_G,rev_res_gap,tau_CIT_gap,tau_G,tau_GST_gap",CYCLE,10,dln_g dln_ig i_G rev_res_gap tau_CIT_gap tau_G tau_GST_gap tau_PAYG_gap w_G yhat_au
+b_G,3248,b_G,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:i_G,rev_res_gap,tau_CIT_gap,tau_G,tau_GST_gap,w_G",CYCLE,10,dln_g dln_ig i_G rev_res_gap tau_CIT_gap tau_G tau_GST_gap tau_PAYG_gap w_G yhat_au
 b_H,3251,b_H,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,"UPSTREAM:dln_c,i_H,yhat_au",CYCLE,4,dln_c dln_ih i_H yhat_au
 b_N,3254,b_N,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:i_N,CYCLE,1,i_N
 w_F,3257,w_F,NON-FARM measures,TRUE,LIVE,UNADJUDICATED,UNADJUDICATED,,UPSTREAM:b_F,CYCLE,1,b_F

@@ -53,18 +53,40 @@ okA = chkA_worst < 1e-14;
 
 % CHECK B — the six twin weights sum to ONE (what makes "unit elasticity" a restriction
 % on the index rather than on the index times an arbitrary scale).
+% ⭑ SEVEN weights since M5 STEP B+C: ig is UN-FOLDED onto its own series AU_IG.
 W6 = [pval('w_iad_c') pval('w_iad_ibnm') pval('w_iad_ibm') ...
-      pval('w_iad_ih') pval('w_iad_g') pval('w_iad_x')];
+      pval('w_iad_ih') pval('w_iad_g') pval('w_iad_x') pval('w_iad_ig')];
 okB = abs(sum(W6) - 1) < 1e-14;
 
 % CHECK C — the .mod weights and ../iad_weights.m agree (the duplication's other guard
 % is pilot_gate WALL 10).
 iw   = iad_weights();
-okC  = max(abs(W6 - [iw.c iw.ibnm iw.ibm iw.ih iw.g iw.x])) < 1e-14;
+okC  = max(abs(W6 - [iw.c iw.ibnm iw.ibm iw.ih iw.g iw.x iw.ig])) < 1e-14;
 
-assert(okA && okB && okC, ...
-    'imports: I-O weight port failed (A %d worst %.3e on %s | B %d sum %.16f | C %d)', ...
-    okA, chkA_worst, chkA_worstname, okB, sum(W6), okC);
+% CHECK D — M5 STEP B+C. The UN-FOLDED ib_nm leg and the ig leg must now each equal
+% production's own compiled weight, which the FOLDED version could not: folding made
+% w_iad_ibnm a twin-only number with no production counterpart. ⭑ This is the assertion
+% the fold was hiding.
+okD = abs((iw.ibnm + iw.ibm) - pprod('w_iad_ne_ib')) < 1e-14 ...
+   && abs(iw.ig               - pprod('w_iad_ne_ig')) < 1e-14;
+
+% CHECK E — M5 STEP B+C, GATE 1. The ENERGY weight set reproduces production's
+% w_iad_e_* and N_iad_e. `iad_e` (au_pac.mod:2996) is an EQUATION, not a series: it
+% needed no import-volume data, which is why the 1.1%% residue was never a DATA: row.
+chkE = { 'w_iad_e_c',  iw.e.c; 'w_iad_e_ib', iw.e.ibnm + iw.e.ibm; ...
+         'w_iad_e_ih', iw.e.ih; 'w_iad_e_g',  iw.e.g; ...
+         'w_iad_e_x',  iw.e.x;  'w_iad_e_ig', iw.e.ig; 'N_iad_e', iw.Ne };
+chkE_worst = 0; chkE_worstname = '';
+for a = 1:size(chkE,1)
+    d = abs(chkE{a,2} - pprod(chkE{a,1}));
+    if d > chkE_worst, chkE_worst = d; chkE_worstname = chkE{a,1}; end
+end
+okE = chkE_worst < 1e-14;
+
+assert(okA && okB && okC && okD && okE, ...
+    ['imports: I-O weight port failed (A %d worst %.3e on %s | B %d sum %.16f | C %d' ...
+     ' | D %d | E %d worst %.3e on %s)'], ...
+    okA, chkA_worst, chkA_worstname, okB, sum(W6), okC, okD, okE, chkE_worst, chkE_worstname);
 
 % ---- PORT: the host speeds, READ from model_object.json (never typed) -----------------
 assert(pprod('beta_m_ne') == 1, 'imports: production beta_m_ne is not 1 — the elasticity map is void.');
@@ -76,7 +98,7 @@ port_m = struct( ...
 % production's component drifts (all %/q -> /100): the deviation-form iad leg needs it.
 g_iad_val = (pval('w_iad_c')*pprod('g_c') + (pval('w_iad_ibnm')+pval('w_iad_ibm'))*pprod('g_ib') ...
            + pval('w_iad_ih')*pprod('g_ih') + pval('w_iad_g')*pprod('g_g') ...
-           + pval('w_iad_x')*pprod('g_x')) / 100;
+           + pval('w_iad_x')*pprod('g_x') + pval('w_iad_ig')*pprod('g_g')) / 100;
 for fn = fieldnames(port_m)', set_param_value(fn{1}, port_m.(fn{1})); end
 set_param_value('au_g_iad', g_iad_val);
 port_ok = true;
@@ -164,15 +186,35 @@ fprintf(fid, 'CHECK A worst |diff| = %.3e on %s (wall 1e-14, a BIT-LEVEL claim) 
 fprintf(fid, 'CHECK B the six twin weights sum to %.16f (wall |.-1| < 1e-14) : %s\n', sum(W6), string(okB));
 fprintf(fid, 'CHECK C .mod weights == ../iad_weights.m (the bridge''s own copy) : %s\n\n', string(okC));
 
-fprintf(fid, 'THE SIX WEIGHTS ACTUALLY SHIPPED (effective loadings of au_pac.mod:2993):\n');
-wn = {'w_iad_c','w_iad_ibnm','w_iad_ibm','w_iad_ih','w_iad_g','w_iad_x'};
-wd = {'household consumption', 'non-mining business inv (ig FOLDED IN)', ...
-      'mining capex', 'dwelling investment', 'government consumption', 'exports'};
-for k = 1:6
+fprintf(fid, 'CHECK D ib_nm+ib_m == production w_iad_ne_ib, ig == w_iad_ne_ig : %s\n', string(okD));
+fprintf(fid, 'CHECK E energy weight set == production w_iad_e_* (worst %.3e on %s) : %s\n\n', ...
+    chkE_worst, chkE_worstname, string(okE));
+
+fprintf(fid, 'THE SEVEN WEIGHTS ACTUALLY SHIPPED (effective loadings of au_pac.mod:2993):\n');
+wn = {'w_iad_c','w_iad_ibnm','w_iad_ibm','w_iad_ih','w_iad_g','w_iad_x','w_iad_ig'};
+wd = {'household consumption', 'non-mining business inv', ...
+      'mining capex', 'dwelling investment', 'government consumption', 'exports', ...
+      'general-government GFCF (M5 STEP B+C: UN-FOLDED onto AU_IG)'};
+for k = 1:7
     fprintf(fid, '  %-12s = %.10f   %s\n', wn{k}, pval(wn{k}), wd{k});
 end
-fprintf(fid, '  ⚠ ig IS FOLDED, NOT DROPPED (AU_IB_NM contains government-owned entities''\n');
-fprintf(fid, '  capital formation, §1.-75; dropping it would silently impose 0.954). [stated]\n\n');
+fprintf(fid, '  ⛔ ig WAS FOLDED INTO w_iad_ibnm UNTIL M5 STEP B+C, on the ground that\n');
+fprintf(fid, '  "AU_IB_NM contains government-owned entities'' capital formation, §1.-75".\n');
+fprintf(fid, '  [superseded] That rests on the -0.16%% demand-remainder claim refuted by\n');
+fprintf(fid, '  FINDINGS_M5_GOVT_INVESTMENT.md §2: the remainder is +4.25%%, and the twin''s\n');
+fprintf(fid, '  investment series are PRIVATE GFCF (-20.21 $bn vs all sectors). mu_iad_ig =\n');
+fprintf(fid, '  0.2633, the HIGHEST import content of the seven, was riding on dollars that\n');
+fprintf(fid, '  are not in that series. AU_IG now carries it. [stated]\n\n');
+fprintf(fid, 'THE ENERGY WEIGHT SET (au_pac.mod:2996 `iad_e`; AU_IAD_E_L in the dbase):\n');
+en = {'c','ib_nm','ib_m','ih','g','x','ig'};
+ev = [iw.e.c iw.e.ibnm iw.e.ibm iw.e.ih iw.e.g iw.e.x iw.e.ig];
+for k = 1:7
+    fprintf(fid, '  w_iad_e_%-6s = %.10f\n', en{k}, ev(k));
+end
+fprintf(fid, '  N_iad_e      = %.16f  (production %.16f)\n', iw.Ne, pprod('N_iad_e'));
+fprintf(fid, '  ⭑ NEEDED NO NEW DATA. `iad_e` is an I-O-weighted sum of final-demand\n');
+fprintf(fid, '  GROWTH, not an import volume — the absent energy-import volume series the\n');
+fprintf(fid, '  driver held open as a possible DATA: row is an object this reads none of.\n\n');
 
 fprintf(fid, 'estimated:\n');
 fprintf(fid, '  %-24s = %+.10f\n', 'au_imp_tar_const', pval('au_imp_tar_const'));

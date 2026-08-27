@@ -1,1 +1,1 @@
-parameters au_ecm_pac_g au_fisc_tar_const au_g_g au_g_pac_L1 au_g_share ;
+parameters au_b_ig au_chi_gnmk au_delta_k_g au_ecm_pac_g au_fisc_tar_const au_g_g au_g_pac_L1 au_g_share au_g_y au_ig_tar_const au_kappa_qk_g au_n_gi au_rho_ig au_rho_nt au_w_gc au_w_gi au_w_nm_g ;

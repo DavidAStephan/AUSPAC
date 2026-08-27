@@ -70,6 +70,52 @@ fprintf('supply: au_g_world = %.6f %%/q (twin sample) vs production g_world = %.
 % (FINDINGS_M5_SCOPING.md §2) and are NOT asserted here — they belong to STEP B/C.
 assert(pprod('chi_wdrcap') == 1, 'supply: production chi_wdrcap is no longer 1 — the AU_WDR_DD leg of AU_QN_NM_L is now live and needs a test.');
 
+% ⭑⭑⭑ M5 STEP B+C — the demand aggregate's constants. Same doctrine: READ from the
+% compiled production model, never typed, each asserted to 1e-12. FIFTY-ONE values.
+m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','g_qnm','chi_csup','eta_xm', ...
+    'b_xres','chi_xsup','chi_xdd','mn_xres_c','rho_ag','eta_xag','chi_xagcap','chi_xag', ...
+    'w_c','m_cnr','s_crent','m_crent','w_ib','m_ib','w_ib_m','phi_mcapex_dom','w_ih', ...
+    'm_ih','w_gc','m_g','w_gi','m_gi','w_x','m_xoth','w_x_res','m_xres','w_x_ag_val', ...
+    'm_xag','phi_msub','w_m','w_m_ne','w_m_e','theta_dem','w_qn_nm','kappa_mqc', ...
+    'rho_abs','rho_nmk','beta_nmk_xed','beta_nmk_c','rho_dw','beta_dw_c'};
+m5worst = 0; m5worstname = '';
+for k = 1:numel(m5names)
+    tw = ['au_' m5names{k}];
+    assignp(tw, pprod(m5names{k}));
+    d = abs(pval(tw) - pprod(m5names{k}));
+    if d > m5worst, m5worst = d; m5worstname = tw; end
+end
+assert(m5worst < 1e-12, 'supply: M5 STEP B+C port failed, worst |diff| %.3e on %s', ...
+       m5worst, m5worstname);
+
+% The two absorption indices' own steady growth. Both weight sets sum to exactly 1 and
+% every component drifts at g_y, so both drifts are g_y/100 — DERIVED, not typed.
+assignp('au_g_iad_s', pprod('g_y')/100);
+assignp('au_g_iad_e', pprod('g_y')/100);
+
+% ⭑ THE MINING-CAPEX PAIR. phi_mcapex_dom and m_ib being EQUAL is what makes the C4
+% add-back annihilate the subtraction it offsets, so dln_ib_m leaves dln_Q_nm_dem
+% entirely. Both legs are written out in supply.mod; this asserts the cancellation is
+% still real rather than assumed, so if production ever separates them the twin fires
+% instead of quietly carrying a term nobody tested. (Check J's class, in an equation.)
+assert(pprod('phi_mcapex_dom') == pprod('m_ib'), ...
+    'supply: phi_mcapex_dom ~= m_ib — the mining-capex pair in AU_Q_NM_DEM_L no longer cancels');
+% The three structural zeros this step depends on, ASSERTED not assumed (the class
+% DECISION_RULE_M5A.md left explicitly to STEP B/C).
+assert(pprod('theta_dem')  == 0, 'supply: theta_dem is no longer 0 — the demand EC leg is live');
+assert(pprod('kappa_mqc')  == 0, 'supply: kappa_mqc is no longer 0 — AU_QNM_ABS is live in the gap');
+assert(pprod('psi_dw')     == 0, 'supply: psi_dw is no longer 0 — AU_YHAT_DW_GAP needs a ph_gap object the twin does not have');
+assert(pprod('b_xres')     == 0, 'supply: b_xres is no longer 0 — the s_gap leg of AU_X_RES_USE is live');
+assert(pprod('beta_m_ne') == 1 && pprod('beta_m_e') == 1, ...
+    'supply: beta_m_ne/beta_m_e are no longer 1 — the :2988 identity substitution in the import term is void');
+
+% au_yhat_nmdem_const — the DECLARED NORMALISATION (supply.mod [J]), read from the SAME
+% source that built the history so the equation and the series cannot disagree. It is the
+% only number in this block that is not production's.
+assignp('au_yhat_nmdem_const', C.au_yhat_nmdem_const);
+assert(abs(pval('au_yhat_nmdem_const') - C.au_yhat_nmdem_const) < 1e-12, ...
+    'supply: au_yhat_nmdem_const did not land');
+
 % Independent re-derivation of the production-function identity ON DATA, before the
 % model ever runs. If the .mod's algebra and build_dbase.m's algebra ever drift apart
 % this fires here rather than surfacing as an inexplicable replication miss ten steps
@@ -233,7 +279,10 @@ fclose(fid);
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
      'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...
-     'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L'}, false);   % M5 STEP A   % §1.-96: the REALIZED
+     'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
+     'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', ...
+     'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', ...
+     'AU_YHAT_NM_DEM', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP'}, false);   % M5 STEP B+C   % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one
                                                                % and is NOT cherrypicked)

@@ -38,3 +38,74 @@ PORTED   au_w_ttb16   # = production w_ttb16 ; P63 §1 READ
 # see DECISION_RULE_P67C.md §2. The tag IS added to blocks/business_inv.m's report writer in the
 # same commit; pinned here because the report on disk regenerates on the next full block run.
 PORTED   au_uc_k_ss   # = production uc_k_ss 2.473908 (au_pac.mod:1778); P67C §4 READ, not typed
+
+# ====================================================================
+# M5 STEP B+C — the market demand aggregate `yhat_nm_dem` and the two quasi-industry
+# gaps, plus TIER B's non-market supply chain (GATE 2, ruled by the principal).
+# DECISION_RULE_M5BC.md §3. Every PORTED line below is READ from
+# dynare/aux/model_object.json by blocks/supply.m or blocks/fiscal.m and ASSERTED equal
+# to production's to 1e-12 in the block report — none is typed into a .mod as a value.
+# ====================================================================
+PORTED   au_b_ig   # = production b_ig (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_b_xres   # = production b_xres (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_dw_c   # = production beta_dw_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_nmk_c   # = production beta_nmk_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_nmk_xed   # = production beta_nmk_xed (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_csup   # = production chi_csup (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_gnmk   # = production chi_gnmk (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xag   # = production chi_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xagcap   # = production chi_xagcap (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xdd   # = production chi_xdd (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xsup   # = production chi_xsup (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_delta_k_g   # = production delta_k_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_eta_xag   # = production eta_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_eta_xm   # = production eta_xm (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_g_iad_e   # = g_y/100: both iad weight sets sum to exactly 1 and every component
+#          drifts at g_y, so the index drift is g_y — DERIVED in supply.m, not typed
+DERIVED  au_g_iad_s   # = g_y/100: both iad weight sets sum to exactly 1 and every component
+#          drifts at g_y, so the index drift is g_y — DERIVED in supply.m, not typed
+PORTED   au_g_qnm   # = production g_qnm (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_ig_tar_const   # DECLARED NORMALISATION, not production's: fixes a LEVEL the twin's own
+#          construction leaves behind. Solved in data/build_dbase.m and read from
+#          supply_calib.mat so the equation and the history cannot disagree
+#          (the au_g_world doctrine, M5 STEP A).
+PORTED   au_kappa_mqc   # = production kappa_mqc (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_kappa_qk_g   # = production kappa_qk_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_cnr   # = production m_cnr (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_crent   # = production m_crent (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_g   # = production m_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_gi   # = production m_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_ib   # = production m_ib (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_ih   # = production m_ih (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xag   # = production m_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xoth   # = production m_xoth (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xres   # = production m_xres (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_mn_xres_c   # = production mn_xres_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_n_gi   # = production n_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_phi_mcapex_dom   # = production phi_mcapex_dom (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_phi_msub   # = production phi_msub (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_abs   # = production rho_abs (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ag   # = production rho_ag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_dw   # = production rho_dw (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ig   # = production rho_ig (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_nmk   # = production rho_nmk (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_nt   # = production rho_nt (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_s_crent   # = production s_crent (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_theta_dem   # = production theta_dem (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_c   # = production w_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_gc   # = production w_gc (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_gi   # = production w_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ib   # = production w_ib (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ib_m   # = production w_ib_m (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ih   # = production w_ih (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m   # = production w_m (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m_e   # = production w_m_e (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m_ne   # = production w_m_ne (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_nm_g   # = production w_nm_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_nm   # = production w_qn_nm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_x   # = production w_x (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_x_ag_val   # = production w_x_ag_val (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_yhat_nmdem_const   # DECLARED NORMALISATION, not production's: fixes a LEVEL the twin's own
+#          construction leaves behind. Solved in data/build_dbase.m and read from
+#          supply_calib.mat so the equation and the history cannot disagree
+#          (the au_g_world doctrine, M5 STEP A).

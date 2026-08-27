@@ -93,3 +93,27 @@ ln_Leff_cyc | AU_ELS_L | PORT | effective-labour cyclical component
 dln_y_star | AU_YSTAR_L | SUBST | ⛔ production's potential is a FIVE-WAY VA-weighted sum (w_qn_m/nm/nmk/dw/ag, au_pac.mod:2664); the twin has a two-way mining/non-mining split and NO non-market, agriculture or dwellings-VA objects. This is the absence PD-1 was withdrawn over (§1.-170)
 ln_lambdaN | AU_PROD_TR | PORT | labour-augmenting productivity trend
 yhat_us | AU_YHAT_US | PORT | US activity gap, exogenous both sides
+# ---- M5 STEP B+C (DECISION_RULE_M5BC.md). The market demand aggregate yhat_nm_dem, the
+# two quasi-industry gaps, and TIER B's non-market supply chain (GATE 2, ruled).
+# Every coefficient READ from the compiled model and asserted to 1e-12 in the block report.
+dln_k_dw | AU_K_DW_G | PORT | dwelling capital accumulator, au_pac.mod:2525, verbatim
+dln_k_dw_use | AU_K_DW_USE | PORT | au_pac.mod:2527 at chi_csup = 1 — the term that makes B and C one block
+dln_x_res_use | AU_X_RES_USE | PARTIAL | au_pac.mod:2979 verbatim at b_xres = 0, but AU_XDD is itself a disclosed PARTIAL port of xdd_absm (exports.mod:155-157), so this leg inherits that
+yhat_ag_gap | AU_YHAT_AG_GAP | PORT | pure acyclical AR(1) on its own shock, au_pac.mod:2510; rho_ag = 0.6766
+dln_x_ag_cap | AU_X_AG_CAP | PORT | au_pac.mod:2982; ln_QN_ag growth net of g_y IS the effective-labour-supply trend the twin carries as diff(AU_ELS_L)
+dln_x_ag_use | AU_X_AG_USE | PORT | au_pac.mod:2984, chi_xagcap = chi_xag = eta_xag = 1
+iad_ne | AU_IAD | PARTIAL | au_pac.mod:2993 in deviation-growth form. The q_iad_* WITHIN-LEG intensities are absent (the twin has no rent/non-rent consumption or resource/farm export split); each is a DERIVED residual pinned so the value-weighted average is exactly 1, so they carry ZERO aggregate elasticity — disclosed in iad_weights.m
+iad_e | AU_IAD_E | PARTIAL | au_pac.mod:2996, the energy twin, same construction and same q_iad_* caveat. ⭑ GATE 1: this equation needed NO new data — it reads no import volume, which is why the absent energy-import volume series was never the blocker it was held open as
+dln_Q_nm_dem | AU_Q_NM_DEM_L | PORT | au_pac.mod:3150 accumulated by :3152. The mining-capex pair is written out and cancels exactly (phi_mcapex_dom == m_ib); the import term is production's own :2988 identity substituted in, not an approximation
+qn_m_abs | AU_QNM_ABS | PORT | au_pac.mod:3154, rho_abs = 0.90; inert downstream at kappa_mqc = 0, written because the zero is production's
+yhat_nm_dem | AU_YHAT_NM_DEM | PARTIAL | au_pac.mod:3156. Production's ln_Q_nm_dem and ln_QN_nm are both deviation objects starting at 0 so their difference needs no constant; the twin's AU_QN_NM_L is a RAW CES log level, so au_yhat_nmdem_const carries the level as a DECLARED NORMALISATION. The DRIFTS cancel exactly (g_qnm = g_y); what is normalised is a constant
+yhat_nmk_gap | AU_YHAT_NMK_GAP | PORT | au_pac.mod:2285. FROZEN (varexo) until this step — Check F 4 -> 2
+yhat_dw_gap | AU_YHAT_DW_GAP | PARTIAL | au_pac.mod:2288. FROZEN until this step. The psi_dw*ph_gap(-1) leg is OMITTED, not dropped silently: psi_dw = 0 so it is identically zero, and its right-hand object has no twin counterpart — writing a name for an object that does not exist is what Check R catches
+ln_QN_g_target | AU_QN_G_TARGET | PORT | au_pac.mod:3094, cumulates potential growth
+dln_ig | AU_IG | PARTIAL | au_pac.mod:3102/:3104. Public GFCF becomes BEHAVIOURAL (it was a pure dbase series); au_ig_tar_const carries the ECM level as a DECLARED NORMALISATION, the au_fisc_tar_const idiom
+dln_k_g | AU_K_G_G | PORT | au_pac.mod:2429, public capital accumulator, delta_k_g = 0.01229
+ln_K_g | AU_K_G_L | PORT | au_pac.mod:2431 — ROUTE 3, the supply-side channel of public GFCF
+nmk_trend | AU_NMK_TREND | PORT | au_pac.mod:2433, AR(1) rho_nt = 0.95 on its own shock
+dln_y_star_nmk | AU_YSTAR_NMK_G | PORT | au_pac.mod:2427 — NON-MARKET potential growth, kappa_qk_g = 0.1079 of it public-capital growth
+ln_QN_g | AU_QN_G_L | PORT | au_pac.mod:2435 — ROUTE 2, the non-market slice at n_gi = 0.0192. Reporting-only in the twin (production's feeds a c_hat income base the twin does not carry)
+ln_QN_gc_target | AU_QN_GC_TARGET | PORT | au_pac.mod:3095 at chi_gnmk = 1. ⛔ THE FIDELITY REPAIR: the twin's fiscal target read the AGGREGATE AU_YSTAR_L where production reads NON-MARKET potential; SCOPING_M5_STEP_B.md §4.3 measured the stand-in as ~89% right with the missing 11% being exactly this ln_K_g channel

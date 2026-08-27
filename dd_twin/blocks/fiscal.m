@@ -50,6 +50,32 @@ for fn = fieldnames(port_g)'
     port_g_ok = port_g_ok && abs(pval(fn{1}) - port_g.(fn{1})) < 1e-12;
 end
 
+% ⭑⭑⭑ M5 STEP B+C, TIER B (GATE 2, ruled by the principal). Eleven more of production's
+% own constants, READ from the compiled model and asserted to 1e-12 — never typed.
+f5names = {'g_y','rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk', ...
+           'w_gc','w_nm_g','w_gi','n_gi'};
+f5worst = 0; f5worstname = '';
+for k = 1:numel(f5names)
+    tw = ['au_' f5names{k}];
+    set_param_value(tw, pprod(f5names{k}));
+    d = abs(pval(tw) - pprod(f5names{k}));
+    if d > f5worst, f5worst = d; f5worstname = tw; end
+end
+assert(f5worst < 1e-12, 'fiscal: TIER B port failed, worst |diff| %.3e on %s', f5worst, f5worstname);
+
+% ⛔ ASSERTED, NOT ASSUMED. chi_gnmk = 1 is what makes [F8]'s repair the faithful reading:
+% production's government-consumption target cumulates NON-MARKET potential at FULL weight.
+% If production ever moves it off 1, the (1-chi_gnmk)*dln_y_star leg goes live and this
+% fires rather than the twin quietly carrying a term nobody tested.
+assert(pprod('chi_gnmk') == 1, ...
+    'fiscal: production chi_gnmk is no longer 1 — the aggregate-potential leg of AU_QN_GC_TARGET is live and needs a test');
+
+% au_ig_tar_const — the DECLARED NORMALISATION for the ig ECM level, read from the SAME
+% source that built the history (build_dbase.m), never a second hand-copy.
+Cig = load(fullfile('..', 'data', 'supply_calib.mat'), 'au_ig_tar_const');
+set_param_value('au_ig_tar_const', Cig.au_ig_tar_const);
+assert(abs(pval('au_ig_tar_const') - Cig.au_ig_tar_const) < 1e-12, 'fiscal: au_ig_tar_const did not land');
+
 
 
 gshare = dbase.AU_G(rangeOLS(end)).data / dbase.AU_YER(rangeOLS(end)).data;
@@ -134,7 +160,9 @@ fprintf(fid, '\nFISCAL BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('fiscal', fullfile('..', 'simulation', 'estimation', 'fiscal'), ...
-    {'AU_FISC_ECM', 'AU_FISC_TARGET'}, false);
+    {'AU_FISC_ECM', 'AU_FISC_TARGET', ...
+     'AU_QN_G_TARGET', 'AU_IG', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', ...
+     'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET'}, false);   % M5 STEP B+C TIER B
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('fiscal block: estimated, cherrypicked\n');
