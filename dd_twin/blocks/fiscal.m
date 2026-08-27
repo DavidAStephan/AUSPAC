@@ -54,6 +54,29 @@ end
 
 gshare = dbase.AU_G(rangeOLS(end)).data / dbase.AU_YER(rangeOLS(end)).data;
 
+% ⭑⭑⭑ THE DEMAND REMAINDER, COMPUTED. Until 2026-08-27 the line below this printed a
+% HARDCODED "-0.16 %" under a heading that says "checkable arithmetic rather than an
+% assumption" — it was the assumption. The identity is consumption_joint.mod:1359:
+%   AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_REST_DEM
+% so the remainder IS AU_REST_DEM, and it is +4.25 % of GDP at 2025Q4, not -0.16 %.
+% ⛔ THE OLD NUMBER'S INFERENCE WAS ALSO BACKWARDS. Measured over 1993Q1-2025Q4 (n=132)
+% against ABS 5206 SA chain-volume GFCF:
+%   twin AU_IB_M+AU_IB_NM+AU_IH  vs  PRIVATE GFCF : mean gap +1.64 $bn, corr 0.9968
+%                                vs  ALL SECTORS  : mean gap -20.21 $bn
+%   twin AU_REST_DEM             vs  PUBLIC GFCF  : mean gap +1.28 $bn, corr 0.7845
+% ⇒ the twin's investment series ARE private GFCF, and PUBLIC INVESTMENT SITS IN THE
+% REMAINDER — the remainder is exactly the right size to hold it, and the investment
+% series do NOT contain it. The old text asserted the opposite of both.
+% ⚠ NOT rangeOLS(end). This block's range ends 2026Q1, but AU_REST_DEM inherits AU_IB_M's
+% 2025Q4 end, so evaluating there returns NaN — which is exactly what the first version of
+% this fix printed, and what running it caught. The hardcoded number it replaced "worked"
+% only because it never touched the data. Take the last FINITE observation and PRINT ITS
+% DATE, so the quarter is checkable rather than assumed to be the block's.
+rd_all   = dbase.AU_REST_DEM.data ./ dbase.AU_YER.data;
+rd_ok    = find(isfinite(rd_all), 1, 'last');
+rem_share = rd_all(rd_ok);
+rem_date  = char(dbase.dates(rd_ok));
+
 fid = fopen('fiscal_block_report.txt', 'w');
 fprintf(fid, 'dd-twin fiscal — government consumption, SIMPLE kind=dd target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -87,11 +110,17 @@ fprintf(fid, '  %-24s = %+.10f   (stable government share in the long run)\n', .
 fprintf(fid, '\nDEMAND DECOMPOSITION at %s, checkable arithmetic rather than an assumption:\n', ...
         char(rangeOLS(end)));
 fprintf(fid, '  government consumption share of GDP = %.4f\n', gshare);
-fprintf(fid, '  remainder after C, IB_M, IB_NM, IH, X-M and G = inventories + statistical\n');
-fprintf(fid, '  discrepancy, measured at -0.16%% of GDP.\n');
-fprintf(fid, '  ⚠ PUBLIC INVESTMENT IS NOT SEPARATELY IDENTIFIED — the remainder is far too small\n');
-fprintf(fid, '  to contain it, so it already sits inside one of the investment series. Disclosed\n');
-fprintf(fid, '  rather than double-counted, which is why this block ships CONSUMPTION only.\n');
+fprintf(fid, '  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M and G) = %+.4f %% of GDP at %s\n', 100*rem_share, rem_date);
+fprintf(fid, '  ⭑ COMPUTED, not asserted. This line read a HARDCODED "-0.16 %%" until 2026-08-27,\n');
+fprintf(fid, '    under a heading promising "checkable arithmetic rather than an assumption".\n');
+fprintf(fid, '  ⛔ AND ITS INFERENCE WAS BACKWARDS. It said public investment "already sits inside\n');
+fprintf(fid, '    one of the investment series" because the remainder was "far too small". Measured\n');
+fprintf(fid, '    over 1993Q1-2025Q4 (n=132) against ABS 5206 SA chain-volume GFCF: the twin''s\n');
+fprintf(fid, '    AU_IB_M+AU_IB_NM+AU_IH tracks PRIVATE GFCF (mean gap +1.64 $bn, corr 0.9968) and\n');
+fprintf(fid, '    NOT all sectors (-20.21 $bn), while AU_REST_DEM tracks PUBLIC GFCF (+1.28 $bn).\n');
+fprintf(fid, '  ⇒ PUBLIC INVESTMENT IS IN THE REMAINDER, NOT IN THE INVESTMENT SERIES. The block\n');
+fprintf(fid, '    still ships CONSUMPTION only, but the reason is scope, not double-counting — and\n');
+fprintf(fid, '    dln_ig (au_pac.mod:3102) is therefore PORTABLE without double-counting AU_IB_*.\n');
 fprintf(fid, '\nNAMED DEBT: production''s fiscal RULE is not ported. The twin has no debt, no deficit\n');
 fprintf(fid, 'and no tax block, so a rule reacting to any of them would be reacting to nothing.\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
